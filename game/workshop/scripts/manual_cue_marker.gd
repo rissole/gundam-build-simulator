@@ -182,8 +182,8 @@ static func clear_panel(point: Vector2, inset: Rect2, panel: Rect2) -> Vector2:
 		return Vector2(point.x,blocked.end.y)
 	return Vector2(blocked.position.x,inset.position.y)
 
-## Shows the turn cue round the axis `axis` through `pivot` (a stand's TURN
-## axis), just under `work`, the arc centred on the player's side. Its dashes
+## Shows the turn cue round the axis `axis` through `pivot` (the middle of a workbench's
+## hold), just under `work`, the arc centred on the player's side. Its dashes
 ## march into the arrowhead the positive way about `axis` when `direction` >= 0.
 func turn_around(axis: Vector3, pivot: Vector3, work: AABB, direction: float) -> void:
 	var up := axis.normalized()

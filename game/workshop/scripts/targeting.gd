@@ -5,8 +5,6 @@ const Names = preload("res://scripts/player_names.gd")
 ## How far up or down a rope a clear view is looked for, and in what steps (metres).
 const ROPE_LOOK_STEP := .2
 const ROPE_LOOKS := 10
-## Radians between the angles of a stand's TURN and TILT tried for a view.
-const LOOK := PI/12
 var pickup_surfaces = preload("res://scripts/pickup_surfaces.gd").new()
 var pickup_bodies: Dictionary = {}
 ## The interact key the visible prompt offers ("E", "Hold E" or ""). E explains a
@@ -246,7 +244,7 @@ func aimed_connection(scored: Array[Dictionary]) -> int:
 
 ## Aimed at and ready for the part in hand; then aimed at and highlighted by the
 ## manual (`cued`); then, hidden or out of the aim, where the part is `meant` for:
-## the step's own part or one in both hands still hears "Turn the stand" or its
+## the step's own part or one in both hands still comes round by a click or hears its
 ## machine's reason, not another hole's; then anything else aimed at; the rest.
 static func connection_rank(aimed: bool, ready: bool, cued: bool, meant: bool) -> int:
 	if aimed and ready:return 0
@@ -727,105 +725,17 @@ func snap_guidance_message() -> String:
 	if not equipment_error.is_empty():return equipment_error
 	if game.camera.global_position.distance_to(game.target.point) > game.REACH:return "Move closer to attach"
 	if game.target.get("discovery_obstructed",false) or not can_see(game.target.point,target_receivers(),target_allows_body_hit(),target_sight_depth()):
-		var request: String = stand_request(game.target.point,game.target.owner,target_sight_depth()) if game.target.get("type","") == "component" else ""
+		var request: String = stand_request(game.target.point,game.target.owner,target_sight_depth()) if game.target.get("type","") in ["component","mount"] and not target_allows_body_hit() else ""
 		if not request.is_empty():return request
 		return sight_refusal(game.target.point,target_receivers(),target_allows_body_hit(),target_sight_depth())
 	return "Aim at the highlighted connection to attach"
 
-## What brings `point`, hidden by its own work on a workbench stand, into sight: {"by": "turn" or
-## "tilt", "ways": how far it is either way round (ways_round())}, or {} when neither does or anything
-## else is in the way. TURN is the usual way, TILT where that is shorter; under work that only rolls
-## "turn" is its TILT wheel (work_stands.turn_control()).
-func way_to_see(point: Vector3, owner: String, depth: float) -> Dictionary:
-	var station := work_station(owner)
+## The refusal of a place on a workbench that its own work hides, and no turn a click makes
+## brings round (work_stands.gd), or "".
+func stand_request(point: Vector3, owner: String, depth: float) -> String:
 	var registry = game.get("equipment")
 	var stands = registry.get_equipment("work_stands") if registry != null and registry.has_method("get_equipment") else null
-	if station.is_empty() or stands == null or stands.turn_control(station).is_empty():return {}
-	var root: String = game.model.top_level(owner)
-	var body: Node3D = game.bodies.get(root)
-	var eye: Vector3 = game.camera.global_position
-	if body == null:return {}
-	var query = PhysicsRayQueryParameters3D.create(eye,point,game.WORLD_MASK)
-	query.exclude = _own_bodies()
-	var hit: Dictionary = game.get_world_3d().direct_space_state.intersect_ray(query)
-	if hit.is_empty() or hit.collider != body or hit.position.distance_to(point) < depth:return {}
-	var axis: Vector3 = stands.turn_axis(station)
-	var turn := ways_round(body,axis,point,depth,eye)
-	var least: float = minf(turn.x,turn.y)
-	if not rolls_only(root) and least > LOOK*2:
-		var along: Vector3 = stands.tilt_axis(station)
-		# From well along the bench the work's end may stand before it too: then from square on.
-		for from in [eye,eye+along*(point-eye).dot(along)]:
-			if from != eye and not _covers(body,from,point,depth):break
-			var tilt := ways_round(body,along,point,depth,from,minf(least-LOOK,PI))
-			if minf(tilt.x,tilt.y) < least-LOOK:return {"by":"tilt","ways":tilt}
-	# If coarse solids never uncover the seat, fall back to the side it lies on.
-	if is_inf(least):turn = _way_out(body,axis,point,eye)
-	return {} if is_inf(minf(turn.x,turn.y)) else {"by":"turn","ways":turn}
-
-## As ways_round(), for a `point` on the far side of the work's middle: how far that side is from
-## facing `eye`.
-func _way_out(body: Node3D, axis: Vector3, point: Vector3, eye: Vector3) -> Vector2:
-	var middle: Vector3 = body.global_transform*SolidHandling.bounds(body).get_center()
-	var outward: Vector3 = (point-middle).slide(axis)
-	var toward: Vector3 = (eye-middle).slide(axis)
-	var angle: float = outward.signed_angle_to(toward,axis) if outward.length() > .01 else 0.0
-	return Vector2(INF,INF) if absf(angle) < PI/3 else Vector2(wrapf(angle,0,TAU),wrapf(-angle,0,TAU))
-
-## How far the work `body` on a stand has to go round `axis` before it no longer covers `point`
-## from `eye`: x the positive way, y the other, radians; INF where it always does, or not within
-## `most`. The eye goes round the work instead, seeing only the work: a place opens where the work
-## leaves it open, which needn't be away from the middle.
-func ways_round(body: Node3D, axis: Vector3, point: Vector3, depth: float, eye: Vector3, most: float = PI) -> Vector2:
-	var pivot: Vector3 = body.get_parent().global_position
-	var ways := Vector2(INF,INF)
-	for step in range(1,floori(most/LOOK+.01)+1):
-		for side in 2:
-			if is_inf(ways[side]) and not _covers(body,pivot+(eye-pivot).rotated(axis,(step if side == 1 else -step)*LOOK),point,depth):ways[side] = step*LOOK
-		if is_finite(ways.x) and is_finite(ways.y):break
-	return ways
-
-## Whether `body` alone hides `point` from `eye`.
-func _covers(body: Node3D, eye: Vector3, point: Vector3, depth: float) -> bool:
-	var query := PhysicsRayQueryParameters3D.create(eye,point,body.collision_layer)
-	var others: Array[RID] = []
-	for attempt in 16:
-		query.exclude = others
-		var hit: Dictionary = game.get_world_3d().direct_space_state.intersect_ray(query)
-		if hit.is_empty():return false
-		if hit.collider == body:return hit.position.distance_to(point) > depth
-		others.append(hit.rid)
-	return true
-
-## Whether `build` hangs on a workbench it can roll on but not turn on.
-func rolls_only(build: String) -> bool:
-	return str(game.model.assemblies[build].location).begins_with("station:") and game.has_method("station_turns") and not game.station_turns(build)
-
-## The refusal that asks for it, or "": the stand's TURN, or its TILT, whose wheel then glows.
-func stand_request(point: Vector3, owner: String, depth: float) -> String:
-	var way := way_to_see(point,owner,depth)
-	if way.is_empty():return ""
-	if way.by == "turn":return turn_request(owner)
-	game.equipment.get_equipment("work_stands").tilt_asked = work_station(owner)
-	return "Tilt the stand"
-
-func turn_request(owner: String) -> String:
-	if not rolls_only(game.model.top_level(owner)):return "Turn the stand"
-	game.equipment.get_equipment("work_stands").tilt_asked = work_station(owner)
-	return "Tilt the stand"
-
-## A connection out of sight only because of its stand's own work: the way that brings it round,
-## else {}. The manual's turn cue asks this, as the refusal does.
-func turn_needed(owner: String, sid: String, point: Vector3) -> Dictionary:
-	var depth: float = game.components.sight_depth(owner,sid)
-	if can_see(point,game.components.receiving_bodies(owner,sid),game.components.service_access(owner,sid),depth):return {}
-	return way_to_see(point,owner,depth)
-
-## The workbench stand holding `owner`'s top-level build, or "".
-func work_station(owner: String) -> String:
-	if not game.model.assemblies.has(owner):return ""
-	var location := str(game.model.assemblies[game.model.top_level(owner)].location)
-	return location.get_slice(":",1) if location.begins_with("station:") else ""
+	return "Wrong side" if stands != null and stands.hides(owner,point,depth) else ""
 
 func snap_guidance_available() -> bool:
 	# Discovery is feedback only. Placement keeps its normal reach, carrying
