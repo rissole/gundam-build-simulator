@@ -1,4 +1,5 @@
 extends RefCounted
+const Refusal = preload("res://scripts/refusal.gd")
 ## The leg rig's interlock table (design/game/leg-holder-and-gantry-grip.md,
 ## "Controls, interlocks and ghosts"): which conditions each control needs.
 ## Conditions are evaluated against the rail; peer facts (front open, hip
@@ -46,28 +47,28 @@ static func conditions(rail) -> Dictionary:
 	var side: String="gallery_l" if rail.lane=="left" else "gallery_r"
 	var unfinished: String=game.model.finish_first(rail.active_assembly,"structural_ready")
 	var result={}
-	result.at_build=need("AT BUILD",rail.at_station(),"Move the table to the build station first.")
+	result.at_build=need("AT BUILD",rail.at_station(),rail.ask("kit:table","Move the table to BUILD") if rail.on_table() else rail.ask("kit:cart","Drive the leg cart back"))
 	result.turnover=need("TURNOVER LOWERED",rail.roll_deg==0 and rail.roll_height_m==0,rail.lower_next())
 	result.heads_gripping=need("HEADS GRIPPING",rail._heads_gripping(),rail.gripping_refusal())
 	result.heads_parked=need("HEADS PARKED",rail._heads_parked(),rail.parked_refusal())
-	result.clamps_closed=need("CLAMPS CLOSED",rail.release==0,"Close the leg clamps first.")
-	result.clamps_released=need("CLAMPS RELEASED",rail.release==5,"Release the leg clamps first.")
-	result.empty_released=need("CLAMPS RELEASED",rail.release==5,"Release the empty leg clamps first.")
+	result.clamps_closed=need("CLAMPS CLOSED",rail.release==0,rail.ask("kit:clamps_"+rail.lane,"Close the leg clamps"))
+	result.clamps_released=need("CLAMPS RELEASED",rail.release==5,rail.ask("kit:clamps_"+rail.lane,"Open the leg clamps"))
+	result.empty_released=need("CLAMPS RELEASED",rail.release==5,rail.ask("kit:clamps_"+rail.lane,"Open the leg clamps"))
 	result.braced=need("BRACES LOCKED",brace_error.is_empty(),brace_error)
-	result.foot_rig_clear=need("FOOT RIG CLEAR",not rail._leg_at_station() or rail._carrier_clear(),"Send the foot rig home first.")
-	result.strongback_stow=need("GALLERY STOWED",float(rail.get(side))<=rail.EPS,"Stow the "+("left" if rail.lane=="left" else "right")+" walkway first.")
+	result.foot_rig_clear=need("FOOT RIG CLEAR",not rail._leg_at_station() or rail._carrier_clear(),Refusal.to("foot_carrier","kit:drive","Drive the foot rig back"))
+	result.strongback_stow=need("GALLERY STOWED",float(rail.get(side))<=rail.EPS,rail.stow(rail.lane))
 	# The cart's rider passes under the right walkway's leaf in both lanes.
-	result.ride_stow=need("RIDE SIDE CLEAR",rail.gallery_r<=rail.EPS,"Stow the right walkway first.")
-	result.galleries_not_high=need("GALLERIES NOT HIGH",rail.gallery_l<1+rail.EPS and rail.gallery_r<1+rail.EPS,"Lower the walkways from HIGH first.")
-	result.on=need("LEG CART ON TABLE",rail.on_table(),"Drive the leg cart back onto the table first.")
-	result.at_hip=need("TABLE AT HIP",absf(rail.index_x-rail._lane_x())<=rail.EPS,"Move the table to the "+rail.lane+"-hip notch first.")
+	result.ride_stow=need("RIDE SIDE CLEAR",rail.gallery_r<=rail.EPS,rail.stow("right"))
+	result.galleries_not_high=need("GALLERIES NOT HIGH",rail.gallery_l<1+rail.EPS and rail.gallery_r<1+rail.EPS,rail.walkways_down())
+	result.on=need("LEG CART ON TABLE",rail.on_table(),rail.ask("kit:cart","Drive the leg cart back"))
+	result.at_hip=need("TABLE AT HIP",absf(rail.index_x-rail._lane_x())<=rail.EPS,rail.ask("kit:table","Move the table to "+("LEFT HIP" if rail.lane=="left" else "BUILD")))
 	result.flat=need("LEG LYING FLAT",rail.tilt_deg<=rail.EPS and rail.rise_m<=rail.EPS,rail.tower_next())
-	result.bay=need("LEG CART AT BAY",absf(rail.travel_z-float(spec.bay_z))<=rail.EPS,"Drive the leg cart to the bay first.")
-	result.front=need("LOWER GANTRY OPEN",front_open,"Open the lower gantry first.")
-	result.hip=need("HIP GANTRY SECURED",gantry==null or gantry.gantry_secured(),"Secure the hip assembly on the gantry first.")
+	result.bay=need("LEG CART AT BAY",absf(rail.travel_z-float(spec.bay_z))<=rail.EPS,rail.ask("kit:cart","Drive the leg cart forward"))
+	result.front=need("LOWER GANTRY OPEN",front_open,Refusal.gantry("lower","open"))
+	result.hip=need("HIP GANTRY SECURED",gantry==null or gantry.gantry_secured(),"Secure the hip")
 	result.complete=need("LEG COMPLETE",unfinished.is_empty() and latch_error.is_empty(),unfinished if not unfinished.is_empty() else latch_error)
 	result.neutral_roll=need("ROLL 0",rail.roll_deg==0,rail.lower_next())
-	result.raised=need("TURNOVER RAISED",rail.roll_height_m>=rail._lift_max()-rail.EPS,"Raise the leg fully with the foot clamp lift first.")
+	result.raised=need("TURNOVER RAISED",rail.roll_height_m>=rail._lift_max()-rail.EPS,rail.ask("kit:lift","Raise the leg fully"))
 	return result
 
 ## The conditions one control needs right now, in order.

@@ -49,6 +49,28 @@ About 30 minutes in the browser, new player, trackpad, to roughly halfway throug
   2. **Left-leg construction** (`./play.command -- --stage=left_leg_build`), STEP 32 OF 58, "Eye bearings". Is rolling the long cylinder with R clear?
   3. **Power core coils** (`./play.command -- --stage=core_coils`), STEP 3 OF 41, "Inner layer". Does the winding crank feel as good as the dial did?
 - [ ] **PT8 Error messages of two or three words, impossible to miss.** Decided (user, 2026-12-29): two words are fine when clear, in human language. An agent audits and rewrites them all. Also a stronger look and a small shake on a refused click; its look goes on a visual page. Rule updated in `AGENTS.md`.
+  - **Words done, not played yet** (shared words: [error-words.md](error-words.md)). 661 texts were audited; errors keep to five words, most have two or three. Old → new, by situation:
+    - full hands: "Set down the ‹part› first.", "Both hands are occupied. Set down the carried component first." → "Hands full"
+    - an earlier part is missing: "Fit the W-36 washer first.", "Crane the yoke on first." → "Washer first", "Lean yoke first"
+    - the part can't get in: "Outer rear rail hits the clamp beam. Try from another side." → "Wrong side"
+    - something loose or on wheels: "Roll the parts trolley away from the chest lift.", "The crane blocks the core's path. Move the crane clear." → "Move the parts trolley", "Move the crane"
+    - something fixed: "The crane hits the rope rig. Send it back.", "Leave the kneecap bracket in place." → "Blocked by the rope rig", "Held by the kneecap bracket"
+    - no name for it: "Clear the platform path." and its kind → "Something's in the way" (it is outlined)
+    - another place: "Lift the side beam with the crane.", "Put the hip cylinder on a workbench." → "Use the crane", "Use a workbench"
+    - another control first: "Raise the foot rig to the pallet first.", "Tip the foot upright first.", "Open the hip clamp and pull back the foot clamp first." → "Raise the foot rig", "Roll the foot upright", "Open the hip clamp" (one thing at a time)
+    - moving: "Wait for the foot rig to stop." → "Still moving" on its own controls, "Wait for the foot rig" elsewhere
+    - end of a handle's travel → "Other way"; you are in the way → "Step back"; stand or shelf taken → "Stand is taken", "No room left"
+    - crane: "Raise the ‹load› off the floor." → "Raise the crane"; "Stow every magnetic connector" → "Release the magnets"
+    - save: "Not saved: cannot write ‹path› (7)" → "Couldn't save: no access", "Couldn't save: disk full"
+    - the leg clamps' handle says Open, was Release, to match "Open the leg clamps".
+    - after the review: hooks name their side ("Close the left front hook"); a carried leg's clamps name the next move ("Move the table to LEFT HIP", "Drive the leg cart forward", "Dock the leg"); waist pins say "Push the twist lock in"; lifting a bolted load → "Load is bolted"; pulling the bolted keel out → "Keel is bolted"; a part on the floor hoist that fits the other side → "Other side"; no leg on the rig → "No leg here"; no foot on it → "Dock the foot".
+    - too far away: "Out of reach", "Move closer to attach" → "Get closer"; hidden: "Step to one side: the ‹part› is in the way." → "Can't see from here"; on a rope "Go lower to see past the ‹part›." → "Go lower", "Try another rope: …" → "Try another rope"
+    - wrong pocket part: "Select the H-24060 bolt." → "Wrong part" (its card is marked), "Wrong pocket" when yours is empty; not picked up yet → "Get the H-24060 bolt"
+    - empty drawer: "0 available", "Drawer is empty" → "None left"; a stand that is too small: "‹Build› is too big for that stand." → "Too big for that stand"; caught on something: "‹Part› is caught. Step back into clear space." → "Stuck: step back"
+    - a click or E that does nothing: "Select a compatible part and aim at a ready connection." → "Press E" where E works, else "Nothing in your hands"; "Aim near a part, bin, or mounting point." → "Nothing there"; "Aim at the highlighted connection to attach" → "Aim at the glow"
+    - orientation room lever: "Lock pin out" → "Insert the lock pin", and the pin lights
+  - **A refusal now lights its control apart from its words** (`scripts/refusal.gd`), so any wording may change, and two machines that say the same light their own. An error never names a control that is refused itself: it shows that one's own reason instead. New lights: the leg rig's own handles, the gantry panel for "Open the upper/lower gantry", the control that sets what a waiting part needs.
+  - **Playtest.** Load "Left-leg construction" (`./play.command -- --stage=left_leg_build`). Go to chapter "Left-leg construction", STEP 1 OF 58, "Dock the prepared foot": it shows as soon as the stage loads. Work the handles of the foot rig and the leg rig out of turn. **Judge:** does each error tell you what to do next, the first time you read it?
   - **Look built (29 December), awaiting playtest.** A refused click or E raises a red tag with a “no” icon just above the crosshair; it shakes once, stays 1.2 s (longer past five words) and shakes again on the next press. Aiming alone shows the same reason and icon in the prompt, where the action would be. The tag says what the prompt says. A machine held by something, a failed save and a refused stage use the same tag for 4 s without the shake, and so does a caught part until it is free. No wording changed here.
   - **Load:** Left-foot frame (`./play.command -- --stage=foot`). **Go to:** Left-foot frame, STEP 1 OF 18 “Outer rear rail”: take the rail and click its glowing place from too far away. **Judge:** could you miss that the click was refused?
 
@@ -66,7 +88,7 @@ About 30 minutes in the browser, new player, trackpad, to roughly halfway throug
 - [ ] **PT12 Zoom in the orientation room,** beside walk, jump and crouch. Built, for you to judge: a fourth row, ticked once the view has zoomed by about one mouse notch. The trackpad was broken too. In the browser (measured in Chrome) every small scroll arrives as a whole wheel notch, so nine of them ran the zoom from end to end; on the Mac desktop (engine source) a trackpad sends a different event, which the game ignored. Both now zoom by how far the fingers move, a pinch works on the desktop too, and you can zoom while driving the crane. A mouse notch is one step as before, except a slow one in Chrome on a Mac, which is now a small step. No real trackpad has been tried.
   - Text: “Zoom (Scroll)” (new). “Walk, jump and crouch.” → “Walk, jump, crouch and zoom.”: you had approved the old line; it changed because your playtest asked for zoom here. Pause menu “Mouse wheel” → “Scroll”.
   - Load: **Orientation** (`./play.command -- --stage=orientation`), and the browser build on a trackpad. Go to: pick up the FAB-1 Supervisor Manual; Orientation, STEP 1 OF 3, “Basic movement”. Judge: can you stop the zoom where you want it with two fingers?
-- [ ] **PT13 Picking up with full hands gives confusing prompts.** Today "Set down the ‹part› first." Do with PT8.
+- [ ] **PT13 Picking up with full hands gives confusing prompts.** Built with PT8, for you to judge: "Set down the ‹part› first." → "Hands full", on the prompt and on the click.
 
 ### Then: small bugs
 

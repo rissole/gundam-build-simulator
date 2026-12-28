@@ -12,7 +12,7 @@ class Crane extends "res://scripts/service_crane.gd":
 class Access extends "res://scripts/workshop_access.gd":
 	func _pose() -> void:pass
 class Ropes extends WorkshopEquipment:
-	const LEAF_REASON="Recall the front rope before opening the leaves."
+	func leaf_refusal() -> String:return "Unclip the rope"
 	var clear=true
 	var hanging=false
 	func front_ropes_clear() -> bool:return clear
@@ -141,7 +141,7 @@ func interlocks() -> void:
 	crane.progress=.83
 	var before=crane.progress
 	crane.physics(.2)
-	expect(crane.progress==before and crane.moving and crane.blocked_reason==Production.UPPER_WAIT,"crossing pauses with a named reason and keeps trip pending")
+	expect(crane.progress==before and crane.moving and crane.blocked_reason=="Open the upper gantry","crossing pauses with a named reason and keeps trip pending")
 	access.request("upper_open");access.physics(7)
 	crane.physics(.2)
 	expect(crane.progress>before and crane.blocked_reason.is_empty(),"open leaves automatically resume the same trip")
@@ -152,9 +152,9 @@ func interlocks() -> void:
 	# Reverse route reopens only at the crossing; a clipped front rope holds it.
 	crane.motion="go:source";crane.progress=.12;ropes.clear=false
 	before=crane.progress;crane.physics(.2)
-	expect(crane.progress==before and crane.moving and crane.blocked_reason==Production.UPPER_WAIT,"return crossing asks the player to open the upper leaves")
+	expect(crane.progress==before and crane.moving and crane.blocked_reason=="Open the upper gantry","return crossing asks the player to open the upper leaves")
 	access.request("upper_open");access.physics(7)
-	expect(access.blocked_reason==ropes.LEAF_REASON,"player opening still waits for the clipped front rope")
+	expect(access.blocked_reason==ropes.leaf_refusal(),"player opening still waits for the clipped front rope")
 	ropes.clear=true;access.physics(7);crane.physics(.2)
 	expect(crane.progress>before,"unclipping the front rope resumes the pending crossing")
 	select("left_arm")
@@ -172,7 +172,7 @@ func interlocks() -> void:
 		access.request("upper_open");access.physics(7)
 		expect(crane.upper_crossing_occupied(),"current "+str(loaded)+" loaded/empty cable envelope occupies crossing")
 		var refusal: String=access.request("upper_close");access.physics(.1)
-		expect(is_equal_approx(access.channels["20.6"].value,1) and refusal.begins_with("Move the ") and refusal.ends_with("before closing the upper gantry."),"Close refuses before any leaf movement into stopped crane cables")
+		expect(is_equal_approx(access.channels["20.6"].value,1) and refusal=="Move the crane","Close refuses before any leaf movement into stopped crane cables")
 		crane.station="receiver";crane.motion="down";crane.progress=0
 		expect(not crane.upper_crossing_occupied(),"current rig at Z26 releases upper close hold")
 		access.request("upper_close");access.physics(7)

@@ -29,8 +29,8 @@ func shortage(build: String) -> String:
 	for kind in needed:
 		var part := Names.inline(Names.part(game.model,kind))
 		var free: int = game.model.count_at(kind,"bin")+game.model.count_at(kind,"pocket")+_lying(kind,needed[kind]).size()
-		if free < needed[kind]:return "Return the %s to stock first."%part
-		if game.model.definitions.parts[kind].carry_class == "pocket" and game.model.pocket_for(kind) < 0 and not game.model.pockets.has(""):return "Empty a pocket for the %s first."%part
+		if free < needed[kind]:return Names.line(part)+" missing"
+		if game.model.definitions.parts[kind].carry_class == "pocket" and game.model.pocket_for(kind) < 0 and not game.model.pockets.has(""):return "Pockets full"
 	return ""
 
 ## Exchange a bare build in the hands or on its workbench for a finished one. Parts come off the shelves and out of the pockets, then off the floor.

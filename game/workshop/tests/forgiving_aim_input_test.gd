@@ -175,7 +175,7 @@ func wrong_part(kind: String) -> void:
 	driver.look(game.components.slot_point("foot",sid));await frames(1)
 	game.hud.toast_time=0
 	var went:=await click()
-	expect(shown().is_empty() and went.is_empty() and game.hud.toast_time>0 and game.hud.toast_label.text.begins_with("Select the"),"the wrong part at that hole is refused with its reason [%s] %s"%[game.hud.toast_label.text,str(went)])
+	expect(shown().is_empty() and went.is_empty() and game.hud.toast_time>0 and game.hud.toast_label.text.begins_with("Wrong part"),"the wrong part at that hole is refused with its reason [%s] %s"%[game.hud.toast_label.text,str(went)])
 	driver.select_kind(kind);await frames(1)
 
 ## With plates in the pocket and their holes around, the rig's own control still has the crosshair and E.

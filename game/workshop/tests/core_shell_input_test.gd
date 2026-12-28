@@ -92,7 +92,7 @@ func keel_rails() -> void:
 	expect(game.bodies[SHELL].global_transform.is_equal_approx(home),"the bare rail stands still on its shelf")
 	expect(game.components.shelf_of(SHELL) == game.bins["pc-201"],"and that is its own place on the shelf, not the floor in front "+str(home.origin))
 	expect((await cue()).work == "template:core" and insert_lit(),"INSERT is the first thing to do, and glows")
-	expect(saddles.station_error() == Saddles.INSERT_FIRST and saddles.refusal_controls(Saddles.INSERT_FIRST).size() == 1,"without the core supports the saddles refuse, and INSERT lights")
+	expect(saddles.station_error() == Saddles.INSERT_FIRST and game.equipment.answer_controls(Saddles.INSERT_FIRST).size() == 1,"without the core supports the saddles refuse, and INSERT lights")
 	expect(await aim_rail(),"the rail can be aimed at on its shelf: "+shown())
 	expect(shown() == "PC-201 · Narrow keel rail" and key_line() == "E Carry","there it is a part like any other: "+shown().replace("\n"," | ")+" / "+key_line())
 	driver.tap(KEY_E);await frames(3)

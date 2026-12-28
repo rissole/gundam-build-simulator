@@ -69,6 +69,7 @@ func run() -> void:
 func shared_queries() -> void:
 	var game = Game.new();root.add_child(game)
 	var equipment = Equipment.new();game.add_child(equipment);equipment.game = game;equipment.equipment_id = "probe";game.equipment.register(equipment)
+	game.model.definitions.parts["bracket"]={"title":"Test bracket"}
 	var part = WorkshopPart.new();part.kind = "bracket";part.freeze = true;part.collision_layer = Motion.PARTS
 	game.add_child(part);shape(part,Vector3(.002,.2,.2));part.position.x = .5
 	await frames(2)
@@ -359,7 +360,7 @@ func rail_motion() -> void:
 	var layout = Layout.new();game.add_child(layout);layout.cradle = preload("res://scripts/leg_cradle.gd").new();layout.add_child(layout.cradle);layout.cradle.setup(game,definition)
 	var rail = preload("res://scripts/indexed_leg_rail.gd").new();game.add_child(rail);rail.game = game;rail.layout = layout;rail.spec = definition;rail.equipment_id = "leg_rail";game.equipment.register(rail)
 	var payload = AnimatableBody3D.new();payload.sync_to_physics = false;game.add_child(payload);shape(payload,Vector3(.2,.2,.2));game.runtime.payload = payload
-	game.model.definitions = {"assemblies":{"leg":{"supplied_milestones":["structural_ready"],"slots":{}}}}
+	game.model.definitions = {"parts":{},"assemblies":{"leg":{"supplied_milestones":["structural_ready"],"slots":{}}}}
 	# One fitted member makes it a loaded leg (the empty-holder rule does not apply).
 	game.model.assemblies.left_leg = {"parent":"","location":"support:leg_holder","definition":"leg","slots":{"shin":"shin_1"}}
 	# The lever selects a notch and drives the real table until it stops.
@@ -372,7 +373,7 @@ func rail_motion() -> void:
 	rail.physics(.1)
 	expect(rail.index_x!=definition.station_x and rail.blocked_reason.is_empty(),"lever drives the table through the clear start of its route")
 	until_held(rail)
-	expect(rail.moving and rail.motion_obstruction.get("collider")==blocker and rail.blocked_reason=="Move the component out of the travel area.","table pauses and asks for its actual loose obstacle to be moved")
+	expect(rail.moving and rail.motion_obstruction.get("collider")==blocker and rail.blocked_reason=="Something's in the way","table pauses and asks for its actual loose obstacle to be moved")
 	var at: float=rail.index_x;rail.physics(.1)
 	expect(rail.index_x==at and rail.table_goal==definition.lanes.parking,"waiting table preserves progress and its selected notch")
 	expect(rail.throw_lever(definition.station_x).is_empty() and rail.index_x==at,"blocked table can retarget the build notch without a pose jump")
@@ -394,7 +395,7 @@ func rail_motion() -> void:
 	var start: float=rail.travel_z;rail.set_jog("travel+");rail.physics(1.0/60.0)
 	expect(rail.travel_z>start and rail.blocked_reason.is_empty(),"longitudinal rail starts along clear track")
 	until_held(rail)
-	expect(rail.moving and rail.motion_obstruction.get("collider")==blocker and rail.blocked_reason=="Move the component out of the travel area.","held TRAVEL waits for a thin obstacle in the loaded leg's path")
+	expect(rail.moving and rail.motion_obstruction.get("collider")==blocker and rail.blocked_reason=="Something's in the way","held TRAVEL waits for a thin obstacle in the loaded leg's path")
 	at=rail.travel_z;rail.physics(.1)
 	expect(rail.travel_z==at and rail.jog=="travel+","waiting TRAVEL preserves progress while its arrow stays held")
 	rail.set_jog("");rail.physics(.1)

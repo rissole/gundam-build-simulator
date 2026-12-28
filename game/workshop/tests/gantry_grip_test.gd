@@ -288,7 +288,7 @@ func tick(limit: int = 400) -> void:
 
 func interlock_checks() -> void:
 	game.set_paused(false)
-	expect(supports.request("jaw:0")=="Seat the hip on the gantry first.","a hook does not move with no hip on the gantry")
+	expect(supports.request("jaw:0")=="Hip goes on first","a hook does not move with no hip on the gantry")
 	# Seat the built hip as the crane leaves it: on the noses, waist locks in.
 	place_load(game.model,"pelvis","support:pelvis_gantry")
 	var state: Dictionary=supports.capture();state.locks={"yaw":true,"lean":true}
@@ -298,16 +298,16 @@ func interlock_checks() -> void:
 	expect(supports.seat_holds() and not supports.support_secured(),"the seated hip holds itself; it is not secured until the hooks close")
 	# Each aft hook works behind its closed fore hook; only fore hooks are cued.
 	for index in [1,3]:
-		expect(supports.request("jaw:"+str(index))=="Close the front hook first." and not supports.moving,"aft hook %d waits for its fore hook"%index)
+		expect(supports.request("jaw:"+str(index))=="Close the %s front hook"%("left" if index<2 else "right") and not supports.moving,"aft hook %d waits for its fore hook"%index)
 	expect(supports.manual_control_actions({"command":"close_jaws"})==["jaw:0","jaw:2"],"the manual cues the fore hooks first: "+str(supports.manual_control_actions({"command":"close_jaws"})))
 	var error: String=supports.request("jaw:0")
 	expect(error.is_empty() and supports.moving,"the left fore handle starts its hook closing: "+error)
 	tick()
 	expect(is_zero_approx(supports.jaws[0]) and supports.blocked_reason.is_empty(),"the hook closes onto the horn top")
-	expect(supports.request("jaw:0")=="Reattach all four magnetic connectors first.","opening a hook needs the crane back on the hip")
+	expect(supports.request("jaw:0")=="Attach all four magnets","opening a hook needs the crane back on the hip")
 	# Lowering a hip onto the gantry waits for all four hooks open.
 	place_load(game.model,"pelvis","support:crane_rigging")
-	expect(supports.receiving_error("pelvis")=="Open all four hold-down hooks first.","a closed hook refuses a descending hip")
+	expect(supports.receiving_error("pelvis")=="Open all four hooks","a closed hook refuses a descending hip")
 	place_load(game.model,"pelvis","support:pelvis_gantry")
 	# An obstruction on the horn top stops the aft hook as it lowers; Resume
 	# finishes it.
@@ -325,7 +325,7 @@ func interlock_checks() -> void:
 	expect(not supports.action_error("advance").is_empty(),"the rig waits for the stopped hook")
 	# One hook moves at a time: the others wait for the stopped one.
 	for index in [0,2]:
-		expect(supports.request("jaw:"+str(index))=="Resume the stopped hook at its handle." and not supports.moving and is_equal_approx(supports.jaws[1],stopped),"hook %d waits; the stopped hook does not move"%index)
+		expect(supports.request("jaw:"+str(index))=="Finish the other hook" and not supports.moving and is_equal_approx(supports.jaws[1],stopped),"hook %d waits; the stopped hook does not move"%index)
 	expect(supports.manual_control_actions({"command":"close_jaws"})==["jaw:1"],"the manual cues only the stopped hook")
 	# A save keeps the stopped stroke and pose.
 	var saved: Dictionary=supports.capture()
@@ -338,7 +338,7 @@ func interlock_checks() -> void:
 	error=supports.request("jaw:1")
 	tick()
 	expect(error.is_empty() and is_zero_approx(supports.jaws[1]) and supports.blocked_reason.is_empty(),"cleared, Resume finishes closing the aft hook: "+error)
-	expect(supports.request("jaw:0")=="Open the back hook first.","a fore hook opens only behind its open aft hook")
+	expect(supports.request("jaw:0")=="Open the left back hook","a fore hook opens only behind its open aft hook")
 	for index in [2,3]:
 		error=supports.request("jaw:"+str(index));tick()
 		expect(error.is_empty() and is_zero_approx(supports.jaws[index]),"hook %d closes"%index)
@@ -350,8 +350,8 @@ func interlock_checks() -> void:
 	var secured: Dictionary=supports.capture()
 	var opening: Dictionary=secured.duplicate(true);opening.jaws=[0.0,0.0,0.0,.6];opening.jaw_goals=[0.0,0.0,0.0,1.0];opening.moving=false
 	supports.apply(opening)
-	expect(supports.action_error("jaw:3")=="Reattach all four magnetic connectors first.","resuming an opening stroke needs the crane back on the hip")
-	expect(supports.action_error("jaw:2")=="Resume the stopped hook at its handle.","the right fore hook waits for its stopped aft hook")
+	expect(supports.action_error("jaw:3")=="Attach all four magnets","resuming an opening stroke needs the crane back on the hip")
+	expect(supports.action_error("jaw:2")=="Finish the other hook","the right fore hook waits for its stopped aft hook")
 	opening.jaws=[0.0,0.0,0.0,.4];opening.jaw_goals=[0.0,0.0,0.0,0.0]
 	supports.apply(opening)
 	expect(supports.action_error("jaw:3").is_empty(),"a stopped closing stroke resumes without the crane: "+supports.action_error("jaw:3"))

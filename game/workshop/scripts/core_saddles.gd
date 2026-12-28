@@ -14,10 +14,10 @@ const RIG := "core_saddles"
 const STAND := "core_shell_stand"
 const LOAD := "load"
 const MANUAL_COMMANDS := [LOAD]
-const INSERT_FIRST := "Press INSERT to fit the core supports first."
-const LOWER_FIRST := "Lower the heavy module rig first."
-const CORE_FIRST := "Crane the power core into the chest first."
-const RAIL_FIRST := "Take the narrow keel rail off the heavy module rig first."
+const INSERT_FIRST := "Press INSERT"
+const LOWER_FIRST := "Lower the heavy module rig"
+const CORE_FIRST := "Power core first"
+const RAIL_FIRST := "Move the keel rail"
 var supports: Node3D
 ## Place -> where the shell's first rail lies there.
 var places: Dictionary = {}
@@ -45,13 +45,13 @@ func lies_loose() -> bool:return _location() == "station:"+RIG
 func on_rig() -> bool:return _location() in ["station:"+RIG,"support:"+RIG]
 
 func station_error(_build: String = "") -> String:
-	if supports.template != PREPARED:return INSERT_FIRST
+	if supports.template != PREPARED:return ask("insert",INSERT_FIRST)
 	if supports.moving or supports.height != 0:return LOWER_FIRST
 	return "" if _location(PREPARED) == "support:core_store" or game.model.assemblies[PREPARED].parent == "chest" else CORE_FIRST
 
 func clearance_error() -> String:
 	if lies_loose():return RAIL_FIRST
-	return CORE_FIRST if game.model.milestone(BUILD,"ready") else "Finish the core shell first."
+	return CORE_FIRST if game.model.milestone(BUILD,"ready") else "Finish the core shell"
 
 ## The rig holds the shell once the second rail is on.
 func _model_changed() -> void:
@@ -100,7 +100,5 @@ func manual_effect(objective: Dictionary) -> Dictionary:return {"loaded":true} i
 func manual_control_actions(_objective: Dictionary) -> Array:return []
 func manual_load(objective: Dictionary) -> Dictionary:return {"build":BUILD,"station":RIG} if objective.get("command","") == LOAD else {}
 ## What readies the saddles: INSERT, while other supports are on the rig.
-func refusal_controls(reason: String) -> Array[Dictionary]:
-	var found: Array[Dictionary] = []
-	if reason == INSERT_FIRST:found.assign(supports.controls().filter(func(entry):return entry.get("cycle_templates",false)))
-	return found
+func way_controls(_way: Array) -> Array[Dictionary]:
+	return supports.controls().filter(func(entry):return entry.get("cycle_templates",false))

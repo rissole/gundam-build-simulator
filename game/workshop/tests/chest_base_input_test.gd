@@ -9,7 +9,7 @@ const BEAMS := ["side_beam_1","side_beam_2"]
 const SECOND := "CH-101__002"
 ## West of the left lift, in front of the closed gantry.
 const ROUND_Z := 20.0
-const FULL := "Finish the chest base before you lower the lift."
+const FULL := "Finish the chest base"
 var hoist: Node3D
 
 func run() -> void:
@@ -50,7 +50,7 @@ func racked() -> void:
 		var stands: Transform3D=body.global_transform
 		await driver.stage_aim("in the walkway before the rack",box.get_center()+Vector3.UP*.04,Vector3(-9.3,.05,place.z+.3))
 		var said: String=game.hud.target_label.text if game.hud.target_panel.visible else ""
-		expect(game.target.get("load")==body and said.contains("Lift the side beam with the crane."),"aimed at, it says how it goes: "+said.replace("\n"," / "))
+		expect(game.target.get("load")==body and said.contains("Use the crane"),"aimed at, it says how it goes: "+said.replace("\n"," / "))
 		driver.tap(KEY_E);await frames(3)
 		expect(body.global_transform.is_equal_approx(stands) and not game.model.hands_occupied(),"and hands leave it there")
 

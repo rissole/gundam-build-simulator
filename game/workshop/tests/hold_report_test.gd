@@ -5,9 +5,8 @@ class FakeHud:
 	func tell(reason: String) -> void:messages.append(reason)
 class FakeGame extends Node:
 	var hud = FakeHud.new()
-class FakeMachine extends Node:
-	var equipment_id := "lift"
-	var blocked_reason := ""
+class FakeMachine extends WorkshopEquipment:
+	func _init() -> void:equipment_id = "lift"
 class SelfReporting extends FakeMachine:
 	var reports_holds_itself := true
 

@@ -18,9 +18,9 @@ func run() -> void:
 	Staging.fill(game,BASE,supplied);await frames(6)
 	var ground: Array = preload("res://tests/kit/lift_ground.gd").standing(game)
 	expect(ground.is_empty(),"the raised base belongs on its lift: "+", ".join(ground))
-	expect(chest_lift.action_error("down") == "Finish the chest base before you lower the lift.","without its last screws it stays up: "+chest_lift.action_error("down"))
+	expect(chest_lift.action_error("down") == "Finish the chest base","without its last screws it stays up: "+chest_lift.action_error("down"))
 	Staging.fill(game,BASE,manual[down-1].slots);await frames(6)
-	expect(game.equipment.slot_state_error(BASE,manual[down+1].slots[0])=="Lower the chest lift first.","the dowels need the lowered floor")
+	expect(game.equipment.slot_state_error(BASE,manual[down+1].slots[0])=="Lower the chest lift","the dowels need the lowered floor")
 	await sent_down(down)
 	if not chest_lift._at_stop(-1):finish("CHEST_BASE_DOWN_INPUT");return
 	await walked_on()
@@ -41,7 +41,7 @@ func slide(sid: String, uid: String) -> void:
 	var action: String=target().action
 	var lowered: Dictionary=chest_lift.capture()
 	chest_lift.apply(lowered.merged({"height":chest_lift.data.head[1]},true));await frames(6)
-	var refusal := "Lower the chest lift first."
+	var refusal := "Lower the chest lift"
 	expect(target().get("action","")==action and shown().contains(refusal) and not key_line().contains("Slide in"),"lift up, the tread refuses E: "+shown()+" "+key_line())
 	driver.tap(KEY_E);await frames(6)
 	expect(not filled(BASE,sid) and game.model.items[uid].location=="trolley","E leaves the tread on the deck")
@@ -79,7 +79,7 @@ func sent_down(down: int) -> void:
 	expect(step.get("owner","") == BASE and int(step.get("page",-1)) == down,"the manual comes to the trip down: "+str(step).left(120))
 	expect((await cue()).work == "down","and lights Down")
 	await aim("under the floor",Vector3(-7.4,1.5,9.0),Vector3(-7.4,.05,10.4))
-	expect(chest_lift.action_error("down") == "Step out from under the chest base.","nobody is under it: "+chest_lift.action_error("down"))
+	expect(chest_lift.action_error("down") == "Step back","nobody is under it: "+chest_lift.action_error("down"))
 	var body: Node3D = game.runtime.node(BASE);var from := body.global_position.y
 	await hold("Down",func():return chest_lift._at_stop(-1))
 	expect(chest_lift._at_stop(-1) and chest_lift.blocked_reason.is_empty(),"held Down takes it all the way: %.2f %s"%[chest_lift.height,chest_lift.blocked_reason])

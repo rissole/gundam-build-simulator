@@ -100,9 +100,9 @@ func refusals() -> void:
 	var middle:=Vector3(0,.5,trolley.DECK_Z)
 	trolley._stand(Transform3D(Basis.IDENTITY,Vector3(6.0,0,1.3)))
 	var big: String=stocked.filter(func(kind):return trolley.room_for(kind).is_empty())[0]
-	expect(why.call(big,"top",middle)=="Carry the %s by hand."%part.call(big),"too big for it: "+why.call(big,"top",middle))
+	expect(why.call(big,"top",middle)=="Carry by hand","too big for it: "+why.call(big,"top",middle))
 	var tall: String=stocked.filter(func(kind):return not trolley.is_long(kind) and trolley.attitude(kind,"low").is_empty() and not trolley.attitude(kind,"top").is_empty())[0]
-	expect(why.call(tall,"low",middle)=="Put the %s on the top deck."%part.call(tall),"too tall for the lower deck: "+why.call(tall,"low",middle))
+	expect(why.call(tall,"low",middle)=="Use the top deck","too tall for the lower deck: "+why.call(tall,"low",middle))
 	# A full spot sends it to the nearest free one, without a word.
 	var flat: String=stocked.filter(func(kind):return not trolley.is_long(kind) and trolley.attitude(kind,"low").get("size",Vector3.ZERO).x>.5 and trolley.stack_limit(kind,"low")==1)[0]
 	trolley._add(uids(flat)[0],"low",[0,0])
@@ -110,7 +110,7 @@ func refusals() -> void:
 	var filled:=0
 	while filled<60 and not trolley.room_for(flat).is_empty():
 		var room: Array=trolley.room_for(flat);trolley.cargo.append({"at":room[0],"cell":room[1],"kind":flat,"uids":["x%d"%filled]});filled+=1
-	expect(why.call(flat,"low",middle)=="Take a part off the parts trolley first.","full: "+why.call(flat,"low",middle))
+	expect(why.call(flat,"low",middle)=="No room left","full: "+why.call(flat,"low",middle))
 	trolley.cargo=[];trolley._sync()
 	# Full but for its own pile: it goes on that, wherever the deck is pointed at.
 	var pile: Array=stocked.filter(func(kind):return trolley.stack_limit(kind,"top")>1)
@@ -127,10 +127,10 @@ func refusals() -> void:
 	trolley.cargo=[];trolley._sync()
 	var long: Array=stocked.filter(func(kind):return trolley.is_long(kind) and not trolley.attitude(kind,"rack").is_empty())
 	for i in 4:trolley.cargo.append({"at":"rack","cell":[i*12,0],"kind":long[0],"uids":["x%d"%i]})
-	expect(why.call(long[0],"rack",middle)=="Take a long part off the parts trolley first.","the rack is full: "+why.call(long[0],"rack",middle))
+	expect(why.call(long[0],"rack",middle)=="No room left","the rack is full: "+why.call(long[0],"rack",middle))
 	trolley.cargo=[];trolley._sync()
 	PlayerDriver.new(game).stage_pose("at the rack",trolley.to_global(Vector3(0,.02,.75)));await frames(3)
-	expect(why.call("fa-100-a","rack",middle)=="Step back from the parts trolley.","where the player stands: "+why.call("fa-100-a","rack",middle))
+	expect(why.call("fa-100-a","rack",middle)=="Step back","where the player stands: "+why.call("fa-100-a","rack",middle))
 	PlayerDriver.new(game).stage_pose("in the hall",Vector3(8.15,.02,4.0))
 	# A part thinner than the test's own margin still meets what stands there.
 	var thin: Array=stocked.filter(func(kind):return trolley.attitude(kind,"top").get("size",Vector3.ONE).y<.01)
@@ -140,7 +140,7 @@ func refusals() -> void:
 		expect(box.size[box.size.min_axis_index()]>0 and why.call(thin[0],"top",middle).is_empty(),"and lie on the top deck: "+why.call(thin[0],"top",middle))
 	expect(why.call(long[0],"rack",middle).is_empty(),"a long part goes on the empty rack")
 	trolley._stand(Transform3D(Basis(Vector3.UP,PI/2),Vector3(8.2,0,-1.2)))
-	expect(why.call("fa-100-a","rack",middle)=="Pull the parts trolley clear of the parts shelf first.","across an aisle: "+why.call("fa-100-a","rack",middle))
+	expect(why.call("fa-100-a","rack",middle)=="Blocked by the parts shelf","across an aisle: "+why.call("fa-100-a","rack",middle))
 	trolley.apply({})
 
 func lamps() -> void:

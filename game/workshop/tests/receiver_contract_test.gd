@@ -28,7 +28,7 @@ func run() -> void:
 	receiver.spec.requires=[{"milestone":"frame:retained","error":"Retain the frame first."}]
 	expect(receiver.receiving_error()=="Retain the frame first.","an authored requirement keeps its own refusal")
 	receiver.spec.requires=["frame:retained"]
-	expect(receiver.receiving_error()=="Complete frame · retained before delivery.","a plain requirement names its milestone")
+	expect(receiver.receiving_error()=="Finish the frame","a plain requirement names its build: "+receiver.receiving_error())
 	receiver.spec.erase("requires")
 	expect(receiver.gantry_occupant("upper").is_empty() and receiver.gantry_occupant("lower").is_empty(),"a fixed receiver does not reserve a gantry front")
 	game.zones.claim("prior_rig","previous")

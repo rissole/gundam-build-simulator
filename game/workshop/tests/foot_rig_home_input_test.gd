@@ -12,7 +12,7 @@ func run() -> void:
 	var times: Array=carrier.spec.durations
 	if not await whole_drive(-1,"back off the pallet","withdrawal",.5,carrier.RUNS.back_off):finish("FOOT_RIG_HOME_INPUT");return
 	if not await whole_lift(-1,"lower under the clamp","withdrawal",1.0,carrier.RUNS.lower):finish("FOOT_RIG_HOME_INPUT");return
-	await refused(carrier,"kit:down","Tip the foot rig upright.","at the bottom: down")
+	await refused(carrier,"kit:down","Tip the foot rig upright","at the bottom: down")
 	ring_clear("empty, low at the leg rig")
 	if not await whole_tip(-1,"tip upright",2.0):finish("FOOT_RIG_HOME_INPUT");return
 	if not await whole_drive(-1,"drive home","path",1.0,times[1]):finish("FOOT_RIG_HOME_INPUT");return

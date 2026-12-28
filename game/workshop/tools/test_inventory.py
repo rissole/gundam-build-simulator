@@ -197,6 +197,8 @@ ROUTINE = (
     'shoulder_content_test',
     'shelf_storage_test',
     'slot_state_gate_test',
+    'refusal_test',  # Which control a refusal lights, whatever its words (refusal.gd).
+    'refusal_light_test',  # Two machines' same words in the workshop: each toast lights its own control, a plain one none.
     'source_assets',
     'stage_contract_test',
     'stage_picker_test',

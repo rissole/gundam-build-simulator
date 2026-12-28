@@ -23,7 +23,7 @@ func run() -> void:
 	waist_gates()
 	if not stage("hip_waist"):finish();return
 	waist_built()
-	expect(fixture.source_error("pelvis")=="Finish the hip on the rig first.","the hip cannot leave before its armour: "+fixture.source_error("pelvis"))
+	expect(fixture.source_error("pelvis")=="Finish the hip","the hip cannot leave before its armour: "+fixture.source_error("pelvis"))
 	if not stage("hip_armour"):finish();return
 	expect(fixture.rig_built() and fixture.source_error("pelvis").is_empty(),"the built hip may leave the rig: "+fixture.source_error("pelvis"))
 	expect(not game.equipment.hold_error(hip,"couple:cassette_upper").is_empty(),"the fitted moving band holds the cassette tails coupled")
@@ -67,7 +67,7 @@ func bare_crossbeam() -> void:
 	# The foot (and its cradle trip) is done; the hip's rig trips open the group
 	# and none can fly yet, so the console names the first with its reason.
 	expect(crane.next_route()=="socket_l" and not offered("socket_l"),"the crane names the unprepared left socket first while the hip is a bare crossbeam: "+crane.next_route())
-	expect(fixture.source_error("pelvis")=="Finish the hip on the rig first.","the bare crossbeam cannot fly")
+	expect(fixture.source_error("pelvis")=="Finish the hip","the bare crossbeam cannot fly")
 	expect(not fixture.gantry_work_fitted(),"the crossbeam root is rig work, not gantry work")
 
 ## The socket is built bowl-up on its stand and flies only upright.
@@ -75,7 +75,7 @@ func socket_turnover() -> void:
 	expect(not hip.action_error("turn:socket_stand_l").is_empty(),"the bare socket's stand will not turn")
 	stages._fill("socket_l")
 	expect(game.model.milestone("socket_l","prepared"),"the liner, screws and catches prepare the socket")
-	expect(hip.source_error("socket_l")=="Turn the socket stand upright first.","the bowl-up socket cannot fly")
+	expect(hip.source_error("socket_l")=="Turn the socket upright","the bowl-up socket cannot fly")
 	expect(not offered("socket_l"),"the crane does not offer the bowl-up socket")
 	expect(command(hip,"turn:socket_stand_l"),"the stand turns the socket upright")
 	expect(hip.source_error("socket_l").is_empty() and offered("socket_l"),"the upright socket is the next trip: "+crane.next_route())
@@ -88,7 +88,7 @@ func socket_turnover() -> void:
 func rack_order() -> void:
 	stages._fill("yaw",stages._slots("yaw",["trunnion_1","trunnion_2","lean_stop_1","lean_stop_2","lean_pin"]))
 	expect(game.model.milestone("yaw","mountable") or true,"the yoke is dressed on its rack")
-	expect(not offered("hip_lean") and hip.receiving_error("lean")=="Crane the lean yoke on first.","the cradle trip waits for the yoke on the hip: "+crane.next_route())
+	expect(not offered("hip_lean") and hip.receiving_error("lean")=="Lean yoke first","the cradle trip waits for the yoke on the hip: "+crane.next_route())
 	stages._fill("yaw",stages._slots("yaw",["ring"]))
 	expect(stages._slots("yaw",["ring"]).all(func(sid):return game.model.assemblies.yaw.slots[sid].is_empty()),"the yoke's ring bolts wait for the yoke on the hip")
 
@@ -119,11 +119,11 @@ func bench_batch() -> void:
 	var body: Node3D=game.bodies.cyl_1;var span: Node3D=game.stations.bench_1_span
 	var axis: Vector3=(body.global_transform.basis*Vector3.DOWN).normalized()
 	expect(absf(axis.x)>.999 and (body.global_transform*Vector3(0,-1.3226/2,0)).distance_to(span.global_position)<.01,"held at mid-length, lying along the bench: axis "+str(axis))
-	expect(game.station_error("prep","roll_drive")=="Move the hip cylinder off that bench first.","stand A refuses work while the cartridge spans its bench: "+game.station_error("prep","roll_drive"))
+	expect(game.station_error("prep","roll_drive")=="Bench is taken","stand A refuses work while the cartridge spans its bench: "+game.station_error("prep","roll_drive"))
 	expect(game.station_error("prep3","roll_drive").is_empty(),"the next bench's stands are free")
-	expect(game.station_error("bench_1_span","cyl_2")=="Move the hip cylinder off that bench first.","a taken long hold names the cartridge on it: "+game.station_error("bench_1_span","cyl_2"))
+	expect(game.station_error("bench_1_span","cyl_2")=="Bench is taken","a taken long hold names the cartridge on it: "+game.station_error("bench_1_span","cyl_2"))
 	expect(game.model.move_assembly("cyl_3","station:prep3").is_empty(),"(model) cyl_3 set on stand C")
-	expect(game.station_error("bench_2_span","cyl_2")=="Move the hip cylinder off stand C first.","bench 2's long hold waits for stand C and names its work: "+game.station_error("bench_2_span","cyl_2"))
+	expect(game.station_error("bench_2_span","cyl_2")=="Clear stand C","bench 2's long hold waits for stand C and names its work: "+game.station_error("bench_2_span","cyl_2"))
 	expect(game.model.move_assembly("cyl_3","loose").is_empty(),"(model) cyl_3 back on its deck")
 	var stands=game.equipment.get_equipment("work_stands")
 	expect(stands.work_on("bench_1_span")=="cyl_1" and stands.hold_of("cyl_1")=="bench_1_span" and stands.freedom("bench_1_span")==Vector3.ZERO,"the cartridge turns any way on bench 1's long hold")
@@ -131,7 +131,7 @@ func bench_batch() -> void:
 	expect(game.model.assemblies.cyl_1.slots.index_pin.is_empty() and game.equipment.slot_state_error("cyl_1","index_pin").is_empty(),"no machine gates the index pin: "+game.equipment.slot_state_error("cyl_1","index_pin"))
 	stages._fill("cyl_1",["index_pin"])
 	expect(not game.model.assemblies.cyl_1.slots.index_pin.is_empty(),"the index pin goes in once its rail is fitted")
-	expect(Names.work_place(game.model,"cyl_2")=="workbench" and game.model.assembly_access_error("cyl_2","rod")=="Put the hip cylinder on the workbench first.","a loose cartridge's refusal names the workbench, not a stand: "+game.model.assembly_access_error("cyl_2","rod"))
+	expect(Names.work_place(game.model,"cyl_2")=="workbench" and game.model.assembly_access_error("cyl_2","rod")=="Use a workbench","a loose cartridge's refusal names the workbench, not a stand: "+game.model.assembly_access_error("cyl_2","rod"))
 	stages._fill("cyl_1")
 	expect(game.model.milestone("cyl_1","ready") and game.equipment.busy_reason("build:cyl_1").is_empty() and SolidHandling.fits_station(body,span,game.station_hold("cyl_1")),"the finished cartridge is free to lift and still fits its hold")
 

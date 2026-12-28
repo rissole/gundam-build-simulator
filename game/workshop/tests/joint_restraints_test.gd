@@ -103,7 +103,7 @@ func run() -> void:
 	var fixture=braces.fixtures[0]
 	var saved_spar: String=game.model.assemblies.left_leg.slots.spar
 	game.model.assemblies.left_leg.slots.spar=""
-	expect(braces.action_error("stow:left_leg:knee:outboard").contains("magnetic connectors"),"bare fork needs reacquired crane support before knee-brace correction")
+	expect(braces.action_error("stow:left_leg:knee:outboard")=="Attach both magnets","bare fork needs reacquired crane support before knee-brace correction")
 	game.model.assemblies.left_leg.slots.spar=saved_spar
 	game.equipment._remember_rest(game.equipment.all())
 	expect(braces.request("stow:"+fixture.id).is_empty(),"stationary fully supported leg permits local correction")
@@ -143,6 +143,7 @@ func run() -> void:
 	expect(fixture.locked and fixture.progress==1,"snapshot restore preserves engagement without inferring retention")
 	rail.release=3.0
 	expect(not braces.request("stow:"+fixture.id).is_empty(),"releasing holder clamps without the heads prevent brace correction")
+	expect(rail.bring_back("left_leg")=="Close the leg clamps" and braces.action_error("stow:"+fixture.id)==rail.bring_back("left_leg"),"and says what is still open: "+braces.action_error("stow:"+fixture.id))
 	rail.release=0.0;rail.engaged=false
 	expect(not braces.request("stow:"+fixture.id).is_empty(),"released rig cannot remove mounted joint support")
 	rail.engaged=true;rail.moving=true

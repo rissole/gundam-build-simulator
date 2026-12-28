@@ -197,7 +197,7 @@ def extend(trial, chest, arms, kinds, diagram):
         # contact; folded clamp geometry is swept before source ownership transfers.
         trial["equipment"][side+"_shoulder"]=dict(uid=uid,owner="chest",slot=uid,side=sign,seat=parent_point([0,0,0]),rotation_degrees=rotation,
             structural_slots=structure,service_slots=[service],
-            requires=[dict(milestone="pelvis:chest_secured",error="Secure the chest on the locked waist before shoulder delivery.")],
+            requires=[dict(milestone="pelvis:chest_secured",error="Secure the chest")],
             sweep_ignore=dict(equipment="arm_cassette",below_y=1.552))
         for name in ["crane_rigging"]:
             trial["supports"][name].setdefault("assemblies",[]).append(uid)

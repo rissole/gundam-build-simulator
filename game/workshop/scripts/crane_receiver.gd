@@ -1,5 +1,6 @@
 class_name CraneReceiver
 extends CraneParticipant
+const Names = preload("res://scripts/player_names.gd")
 ## A crane participant that receives one load into a slot of its owner.
 ## Prerequisites on other machines are data in `spec`, so a machine adds only
 ## _local_receiving_error() for its own motion state:
@@ -57,13 +58,13 @@ func prerequisite_error() -> String:
 		var requirement: String = entry if entry is String else entry.milestone
 		if game.model.milestone(requirement.get_slice(":",0),requirement.get_slice(":",1)):continue
 		if entry is Dictionary and entry.has("error"):return entry.error
-		return "Complete "+requirement.replace(":"," · ").replace("_"," ")+" before delivery."
+		return "Finish the %s" % Names.brief(Names.assembly(game.model,requirement.get_slice(":",0)))
 	for entry in spec.get("clear_zones",[]):
 		var zone: String = entry if entry is String else entry.zone
 		var holder: String = game.zones.holder(zone)
 		if holder.is_empty() or holder==equipment_id:continue
 		if entry is Dictionary and entry.has("error"):return entry.error
-		return "Stow every magnetic connector at "+zone.trim_suffix("_rig").replace("_"," ")+" before delivery."
+		return Refusal.crane(Refusal.MAGNETS_OFF)
 	return ""
 
 ## The machine's own reason to refuse the crane, after the authored prerequisites.

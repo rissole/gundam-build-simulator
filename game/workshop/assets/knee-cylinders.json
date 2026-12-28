@@ -2854,7 +2854,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "outer_cylinder/upper_pin": {
@@ -2877,7 +2877,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "outer_cylinder/upper_keeper": {
@@ -2900,7 +2900,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "outer_cylinder/upper_washer": {
@@ -2923,7 +2923,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "outer_cylinder/upper_bolt": {
@@ -2946,7 +2946,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "outer_cylinder/lower_pin": {
@@ -2969,7 +2969,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "outer_cylinder/lower_keeper": {
@@ -2992,7 +2992,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "outer_cylinder/lower_washer": {
@@ -3015,7 +3015,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "outer_cylinder/lower_bolt": {
@@ -3038,7 +3038,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "inner_cylinder": {
@@ -3077,7 +3077,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "inner_cylinder/upper_pin": {
@@ -3100,7 +3100,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "inner_cylinder/upper_keeper": {
@@ -3123,7 +3123,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "inner_cylinder/upper_washer": {
@@ -3146,7 +3146,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "inner_cylinder/upper_bolt": {
@@ -3169,7 +3169,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "inner_cylinder/lower_pin": {
@@ -3192,7 +3192,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "inner_cylinder/lower_keeper": {
@@ -3215,7 +3215,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "inner_cylinder/lower_washer": {
@@ -3238,7 +3238,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "inner_cylinder/lower_bolt": {
@@ -3261,7 +3261,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     }
    },

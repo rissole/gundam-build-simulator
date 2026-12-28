@@ -40,7 +40,7 @@ func trip() -> void:
 	expect(flown_saves==1,"a save with the cradle on the hook")
 	expect(filled(CRADLE) and not crane.secured(),"the leg holds the cradle before its bolts")
 	for control in [["roll",-1],["lift",-1],["hip",-1],["table",3]]:
-		expect(rail.kit_error(control[0],control[1])=="Secure the Engine cradle before moving the rig.","unbolted, it holds %s: %s"%[control[0],rail.kit_error(control[0],control[1])])
+		expect(rail.kit_error(control[0],control[1])=="Fasten the engine cradle","unbolted, it holds %s: %s"%[control[0],rail.kit_error(control[0],control[1])])
 	expect(HOLES.all(func(sid):return game.equipment.slot_state_error(LEG,sid).is_empty()),"its holes are open")
 	for side in SIDES:
 		if not await bolted_down(side):return
@@ -54,14 +54,14 @@ func on_calf(sid: String) -> bool:return super.on_calf(sid) or sid.get_slice("/"
 ## The page's rows in turn, each by its own control; after each, the crane and the holes name
 ## the next one that goes.
 func turned_up() -> bool:
-	expect(crane._ready_error("inner_shell").begins_with("Fit the LG-440 · Engine cradle before"),"the calf shell waits for the cradle: "+crane._ready_error("inner_shell"))
-	waits_for("headstock:grip","Close the hip clamp first.")
+	expect(crane._ready_error("inner_shell")=="Engine cradle first","the calf shell waits for the cradle: "+crane._ready_error("inner_shell"))
+	waits_for("headstock:grip","Close the hip clamp")
 	if not await whole_wheel(1,"hip clamp closed"):return false
-	waits_for("clamps:release","Release the leg clamps first.")
-	if not await clamps("clamps_left","leg clamps open","Release",-1):return false
-	waits_for("lift:up","Raise the leg and roll it rear up first.")
+	waits_for("clamps:release","Open the leg clamps")
+	if not await clamps("clamps_left","leg clamps open","Open",-1):return false
+	waits_for("lift:up","Raise the leg")
 	if not await whole_chain(1,"leg raised"):return false
-	waits_for("roll:180","Roll the leg rear up first.")
+	waits_for("roll:180","Roll the leg rear up")
 	if not await whole_roll(1,"rolled rear up"):return false
 	waits_for("ride_call","")
 	var seat: Transform3D=game.components.slot_pose(LEG,CRADLE);var lands: Transform3D=preload("res://scripts/hangar_layout.gd").authored_pose(crane.tasks[CRADLE].receiver_pose)
@@ -118,7 +118,7 @@ func jumped_off(side: String) -> bool:
 	driver.look(game.camera.global_position+in_way*5);await frames(2)
 	driver.key(KEY_W);await frames(12);driver.tap(KEY_SPACE);await frames(80);driver.key(KEY_W,false);await frames(20)
 	expect(game.player.global_position.y<1.0 and rail.get("gallery_"+side)==2.0,"a jump over the low rail lands under the leg, the walkway still HIGH: "+str(game.player.global_position))
-	expect(rail.kit_error("roll",-1)=="Lower the walkways from HIGH first.","which holds the roll: "+rail.kit_error("roll",-1))
+	expect(rail.kit_error("roll",-1)=="Lower the walkways","which holds the roll: "+rail.kit_error("roll",-1))
 	if not await up_stair(side,stair(side,true),false):return false
 	return await throw_walkway(side,1,"down from the stair")
 

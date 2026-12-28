@@ -22,7 +22,6 @@ const SWING_STEP = 1.0/120.0
 const BOARDING_CLEARANCE = 1.9
 const STOW_LENGTH = 1.8
 const BOARDING_DUCK = 0.75
-const LEAF_REASON = "Unclip from the front rope before the upper gantry moves"
 const EYE = 1.63
 const SAMPLE_STEP = 0.3
 const PREDICTIONS_PER_FRAME = 1
@@ -110,6 +109,14 @@ func stow_free_front() -> void:
 		if stations[id].edge=="front" and attachment!=id and ropes[id].deployed:ropes[id]={"deployed":false,"length":MIN_LENGTH}
 	physics(0)
 
+## The front rope the leaves wait for: the player on it, or one left hanging.
+func leaf_refusal() -> String:
+	for id in stations:
+		if stations[id].edge!="front":continue
+		if attachment==id:return "Unclip the rope"
+		if ropes[id].deployed:return ask("recall:"+id,"Recall the rope")
+	return ""
+
 func front_ropes_clear() -> bool:
 	for id in stations:
 		if stations[id].edge=="front" and (ropes[id].deployed or attachment==id):return false
@@ -121,7 +128,7 @@ func travel_error(carrier_id: String, _from: float, _to: float) -> String:
 	if not attached() or hanging:return ""
 	var carrier=game.equipment.get_equipment(carrier_id)
 	var floor=EquipmentRegistry.rider_floor(game)
-	if carrier!=null and floor!=null and carrier.carries(floor):return "Unclip the rope before riding this platform."
+	if carrier!=null and floor!=null and carrier.carries(floor):return "Unclip the rope"
 	return ""
 
 func front_available(id: String) -> bool:
@@ -240,16 +247,16 @@ func action_error(action: String) -> String:
 	var parts=action.split(":",true,1)
 	if parts.size()!=2 or not stations.has(parts[1]):return "Unknown rope station."
 	var id: String=parts[1]
-	if parts[0]!="recall" and not front_available(id):return "Close the upper gantry before using a rope."
+	if parts[0]!="recall" and not front_available(id):return Refusal.gantry("upper","close")
 	match parts[0]:
 		"recall":
-			if attachment==id:return "Unclip on a floor before recalling the rope."
-			return "" if ropes[id].deployed else "Clip in to let out the rope."
+			if attachment==id:return "Unclip the rope"
+			return "" if ropes[id].deployed else "Rope already up"
 		"clip","end":
-			if attached():return "Press Q on a floor to unclip first."
-			if not on_floor():return "Stand on a floor before clipping in."
-			if parts[0]=="end":return "" if ropes[id].deployed else "Clip in at the top to let out the rope."
-			if absf(game.player.global_position.y-deck_height(id))>.12:return "Use the hanging rope end from below."
+			if attached():return "Unclip the rope"
+			if not on_floor():return "Stand on a floor"
+			if parts[0]=="end":return "" if ropes[id].deployed else "Clip in from above"
+			if absf(game.player.global_position.y-deck_height(id))>.12:return "Clip in from below"
 			return ""
 	return "Unknown rope control."
 
@@ -259,8 +266,8 @@ func request(action: String) -> String:
 	var parts=action.split(":",true,1)
 	var id: String=parts[1]
 	var node: Node3D=fixtures[id][{"clip":"clip","end":"end","recall":"recall"}[parts[0]]]
-	if game.camera.global_position.distance_to(node.global_position)>game.REACH:return "Move within reach of the rope control."
-	if not game.targeting.can_see(node.global_position,[node]):return "Move to see the rope control."
+	if game.camera.global_position.distance_to(node.global_position)>game.REACH:return Refusal.CLOSER
+	if not game.targeting.can_see(node.global_position,[node]):return Refusal.UNSEEN
 	if parts[0]=="recall":ropes[id]={"deployed":false,"length":MIN_LENGTH}
 	else:
 		reset_motion();reset_swing()
@@ -272,8 +279,8 @@ func request(action: String) -> String:
 	return ""
 
 func unclip() -> String:
-	if not attached():return "Clip in at a rope station or hanging rope end."
-	if not on_floor():return "Land on a floor before unclipping."
+	if not attached():return "Not clipped in"
+	if not on_floor():return "Stand on a floor"
 	let_go()
 	return ""
 

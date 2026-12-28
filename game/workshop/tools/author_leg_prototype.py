@@ -814,7 +814,7 @@ def robot_documents(check=False):
         trial_leg["slots"][task]["source_supports"] = [crane]
         trial_leg["milestones"][task + "_secured"] = list(secured)
     # The cap goes on an axle driven home by the hand ram (knee_ram.gd).
-    trial_leg["slots"]["cap"].update(requires_state=dict(machine="knee_ram", state={"left_leg": "home"}), state_refusal="Drive the knee axle home first.")
+    trial_leg["slots"]["cap"].update(requires_state=dict(machine="knee_ram", state={"left_leg": "home"}), state_refusal="Drive the knee axle in")
     pages = []
     pages.append(dict(title="Prepared foot, empty leg rail", view="overview", slots=[], body="Build the leg on the finished foot. The hip assembly manual covers mounting it."))
     page(pages, "Deliver the foot", "", [], goal="Crane the finished foot from its store onto the foot rig.", objectives=[

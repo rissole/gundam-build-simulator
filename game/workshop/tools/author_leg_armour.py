@@ -158,7 +158,7 @@ BRACKET_ON = lambda name: [f"{name}_bracket/bolt_{n}" for n in range(1, 5)]
 PINNED = lambda side, *ends: [f"{side}_cylinder/{end}_bolt" for end in ends]  # author_knee_cylinders.py
 FASTENED = lambda sid: [f"{sid}/bolt_{n}" for n in range(1, 5)]
 LOOP_READY = [f"{sid}/bolt_{n}" for sid, count in (("service_block", 4), ("upper_clip", 2), ("lower_clip", 2)) for n in range(1, count + 1)]
-REAR_UP = (dict(machine="leg_rail", state=dict(lifted=True, roll=180)), "Roll the leg rear up first.")
+REAR_UP = (dict(machine="leg_rail", state=dict(lifted=True, roll=180)), "Roll the leg rear up")
 CLAMPS = [f"clamp_{n}/bolt_1" for n in range(1, 5)]
 def _couplings():
     """What the player joins at each run's ends (scripts/line_couplings.gd). `box` holds the end's own
@@ -243,7 +243,7 @@ PLATES = {
                                   # Behind the plate these two show from nowhere on the inner walkway.
                                   "knee_manifold/bolt_3", "knee_manifold/bolt_4", *RUNS, *CLAMPS_SECURED], group="thigh_armour_shell",
                         cells=([5.751, 6.0, 6.3, 6.65, 7.0, 7.4, 7.8, 8.1, 8.3, 8.506], [-.227, -.10, .15, .45, .70, .889]), step="A07",
-                        waits_on=["A00"], state=(dict(machine="line_couplings", state=JOINED), "Push the hose ends on first.")),
+                        waits_on=["A00"], state=(dict(machine="line_couplings", state=JOINED), "Push the hose ends on")),
     "outer_cheek": dict(part="LG-210-L", bolts=["S-36140", "S-24090"], requires=["outer_stay/bolt_1", "outer_stay/bolt_2"], group="thigh_armour_shell", docked=True,
                         cells=([5.751, 6.0, 6.3, 6.65, 7.0, 7.4, 7.8, 8.1, 8.3, 8.506], [-.241, -.10, .15, .45, .70, .89]), step="A05",
                         waits_on=["A00"]),
@@ -264,7 +264,7 @@ PLATES = {
     # for them to be home and then holds them there.
     "kneecap_bracket": dict(part="LG-310", bolts=["H-24090"], requires=["spar", *FLANGE], group="shin_frame", across=True,
                             cells=([4.499, 4.62, 4.80, 4.95, 5.05, 5.27, 5.45, 5.611], [-.257, -.206, -.147, -.05, .05, .147, .206, .257]), step="A24", waits_on=[],
-                            state=(dict(machine="joint_restraints", state={f"{OWNER}:beam:{side}": True for side in ("outboard", "inboard")}), "Slide both beam flange braces home.")),
+                            state=(dict(machine="joint_restraints", state={f"{OWNER}:beam:{side}": True for side in ("outboard", "inboard")}), "Lock the beam flange braces")),
     # The extension stops: an L each, its plate on the fork's cheek, its foot
     # under the beam brace's fixed arm.
     "outer_stop": dict(part="LG-155", bolts=["H-24070"], requires=CAP, group="thigh_frame", cells=STOP, step="S16", waits_on=[], page=KNEE_PAGE),
@@ -300,7 +300,7 @@ PLATES = {
     "inner_calf_stay": dict(part="LG-483-L", bolts=["H-24090"], requires=["spar", *FLANGE, *CLAMPS, *BRACKET_ON("inner_lower")], group="shin_frame", cells=CALF_STAY, step="A14", waits_on=[]),
     "inner_shell": dict(part="LG-415-L", bolts=["S-36140"], requires=[*CRADLE_SECURED, "inner_calf_stay/bolt_1", "inner_calf_stay/bolt_2", *PINNED("inner", "lower")], group="calf_armour_shell",
                         cells=([1.65, 1.90, 2.15, 2.45, 2.907, 3.967, 4.30, 4.591], [-.352, -.20, .10, .308, .65, .986, 1.101]), step="A17", waits_on=["E03", "E06"],
-                        state=(dict(machine="shin_latches", state=dict(shut=4)), "Close every harness clamp latch first.")),
+                        state=(dict(machine="shin_latches", state=dict(shut=4)), "Close the harness latches")),
     "inner_hatch": dict(part="LG-460-B", bolts=[], requires=[f"inner_shell/bolt_{n}" for n in range(1, 5)], group="", cells=([2.907, 3.10, 3.75, 3.967], [.308, .65, .986]), step="A20", waits_on=[]),
     "inner_hatch_pin": dict(part="LG-461", node="LG-461__002", bolts=["H-12030"], requires=["inner_hatch"], group="", cells=([2.978, 3.50, 4.014], [.936, 1.034]), step="A20", waits_on=[]),
     # The clamp's nose comes back through the window left open at (2.672 to 2.927, -.155 to .15).
@@ -668,7 +668,7 @@ def document():
             for other in slots:
                 if other.split("/")[0] == sid:
                     # Its own draw group: the plates bolted at the rig are finished long before.
-                    slots[other].update(access_policy="mounted", merge_group=plate["group"] + "_docked", requires_state=json.loads(json.dumps(hung)), state_refusal="Finish docking the left leg first.")
+                    slots[other].update(access_policy="mounted", merge_group=plate["group"] + "_docked", requires_state=json.loads(json.dumps(hung)), state_refusal="Finish docking the leg")
         if crane:  # like the leg's other crane members, unbolted only with the crane on it
             local = lambda p: [r(p[k] - origin[k]) for k in range(3)]
             low = [min(p[1] for t in triangles for p in t)]

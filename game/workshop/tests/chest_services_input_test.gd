@@ -53,13 +53,12 @@ func plug(sid: String) -> bool:
 	expect(on,"a click fits "+sid+": "+str(game.hud.target_label.text))
 	return on
 
-## Too high to see the plug's seat, the prompt says which way to go and what is in front, and
-## that way does show it.
+## Too high to see the plug's seat, the prompt says which way to go, and that way does show it.
 func told_the_way(sid: String) -> void:
 	var point: Vector3=game.components.slot_point(HIP,sid)
 	await hang_at(point,1.0);driver.look(point);await frames(4)
 	var said: String=game.hud.target_label.text.replace("\n"," | ")
-	expect(game.target.get("sid","")==sid and "Go lower to see past the" in said,"from above the prompt sends the player down: "+said)
+	expect(game.target.get("sid","")==sid and "Go lower" in said,"from above the prompt sends the player down: "+said)
 	driver.key(KEY_C)
 	await until(func():return game.targeting.can_see(point,game.targeting.target_receivers(),true,game.targeting.target_sight_depth()),400)
 	driver.key(KEY_C,false);await rest(10);driver.look(point);await frames(4)

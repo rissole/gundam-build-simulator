@@ -47,7 +47,6 @@ var coupled := {"services":false,"cassette_lower":false,"cassette_upper":false}
 ## Where each plug is along its tail while a hand moves it: 0 home .. 1 out.
 var plug_p := {"services":1.0,"cassette_lower":1.0,"cassette_upper":1.0}
 var moving := false
-var blocked_reason := ""
 ## The hand control whose mechanism blocked_reason holds up (its lamp shows red).
 var blocked_by := ""
 ## A push at the in end has tried to seat a keel left on the carriage.
@@ -323,29 +322,29 @@ func _coupling_available(id: String) -> bool:
 	return data.requires.all(func(pair):return game.model.assemblies.has(pair[0]) and not game.model.assemblies[pair[0]].slots[pair[1]].is_empty())
 
 func action_error(action: String) -> String:
-	if game.paused:return "Resume before operating the rig."
+	if game.paused:return Refusal.PAUSED
 	if action.begins_with("kit:"):return kit_error(action.trim_prefix("kit:"),0)
 	var verb: String=action.get_slice(":",0);var arg: String=action.get_slice(":",1)
 	match verb:
 		"turn":
 			if not stands.has(arg):return "Unknown stand."
-			if moving and not is_equal_approx(stands[arg],stand_goals[arg]):return "Wait for the socket stand to stop."
+			if moving and not is_equal_approx(stands[arg],stand_goals[arg]):return Refusal.MOVING
 			var error: String=_stand_error(arg,0)
 			if not error.is_empty():return error
 			# Turning back bowl-up is always allowed, so a removed part can be refitted.
-			if stand_goals[arg]<.5 and not game.model.milestone(HOLDS[arg],"prepared"):return "Fit the liner and catches first."
+			if stand_goals[arg]<.5 and not game.model.milestone(HOLDS[arg],"prepared"):return "Liner and catches first"
 		"slide":
-			if moving:return "Wait for the keel slide to stop."
-			if arg=="out" and slide_goal>.5:return "Push the keel slide in instead."
-			if arg=="in" and slide_goal<.5:return "Pull the keel slide out instead."
+			if moving:return Refusal.MOVING
+			if arg=="out" and slide_goal>.5:return Refusal.OTHER_WAY
+			if arg=="in" and slide_goal<.5:return Refusal.OTHER_WAY
 			var error: String=_slide_error(-1 if arg=="in" else 1)
 			if not error.is_empty():return error
 		"couple":
 			if not coupled.has(arg):return "Unknown coupling."
-			if not _coupling_available(arg):return "Fit both ends first."
+			if not _coupling_available(arg):return "Fit both ends"
 		"fasten":
 			var owner: String=arg;var sid: String=action.get_slice(":",2)
-			if not captive_nodes.has(owner+":"+sid) or not captive_nodes[owner+":"+sid].visible:return "Fit the panel first."
+			if not captive_nodes.has(owner+":"+sid) or not captive_nodes[owner+":"+sid].visible:return "Panel first"
 			var error: String=game.model.placement_error(owner,_washer_of(sid),game.model.slot_definition(owner,_washer_of(sid)).pose_source,game.model.slot_definition(owner,_washer_of(sid)).source_supports[0])
 			if not error.is_empty():return error
 		_:return "Unknown rig control."
@@ -355,10 +354,10 @@ func action_error(action: String) -> String:
 ## bowl-up, 0 either.
 func _stand_error(stand: String, direction: int) -> String:
 	var owner: String=HOLDS[stand]
-	if game.model.assemblies[owner].location!="support:"+stand:return "Put the %s on the socket stand first." % Names.inline(Names.assembly(game.model,owner))
+	if game.model.assemblies[owner].location!="support:"+stand:return "Use the socket stand"
 	var crane=game.equipment.get_equipment("service_crane")
-	if crane!=null and crane.task==owner and crane.attached_count()>0:return "Release the crane magnets first."
-	if direction>0 and not game.model.milestone(owner,"prepared"):return "Fit the liner and catches first."
+	if crane!=null and crane.task==owner and crane.attached_count()>0:return Refusal.crane(Refusal.MAGNETS_OFF)
+	if direction>0 and not game.model.milestone(owner,"prepared"):return "Liner and catches first"
 	return ""
 
 ## The keel slide's interlock: -1 in (seating the keel), +1 out.
@@ -367,13 +366,13 @@ func _slide_error(direction: int) -> String:
 		if game.model.assemblies.keel.location=="support:keel_slide":
 			var error: String=game.model.placement_error("pelvis","keel","keel","keel_slide")
 			if not error.is_empty():return error
-			if not game.model.milestone("keel","prepared"):return "Fit the manifold first."
+			if not game.model.milestone("keel","prepared"):return "Manifold first"
 	elif not game.model.assemblies.keel.parent.is_empty():
-		if _keel_bolted():return "Leave the keel bolted in place."
+		if _keel_bolted():return "Keel is bolted"
 		# Pulling out takes the keel back onto the carriage: it must be the
 		# hip's last step.
 		var history: Array=game.model.assemblies.pelvis.history
-		if not history.is_empty() and history.back().slot!="keel":return "Leave the %s in place." % game.equipment._gate_label("pelvis",str(history.back().slot))
+		if not history.is_empty() and history.back().slot!="keel":return "Held by the %s" % game.equipment._gate_label("pelvis",str(history.back().slot))
 	return ""
 
 func _keel_bolted() -> bool:
@@ -390,7 +389,7 @@ func request(action: String) -> String:
 				slide_goal=0.0
 				# Already in with the keel on the carriage (a stopped pull, a
 				# refused seat): running in again seats it.
-				if slide<=0.0 and _keel_on_carriage() and not _seat_keel():return blocked_reason
+				if slide<=0.0 and _keel_on_carriage() and not _seat_keel():return hold_reason()
 			else:
 				# The keel comes back onto the carriage before the slide pulls out.
 				if not game.model.assemblies.keel.parent.is_empty():
@@ -522,7 +521,7 @@ func kit_at_end(id: String, direction: int) -> bool:
 ## the drawer out or draws a plug out; -1 the other way. 0: refused only if
 ## every way it can still go is. The handle's own motion never refuses it.
 func kit_error(id: String, direction: int) -> String:
-	if game.paused:return "Resume before operating the rig."
+	if game.paused:return Refusal.PAUSED
 	if direction==0:
 		var reason:=""
 		for way in [1,-1]:
@@ -775,23 +774,23 @@ func neutral_action(action: String) -> bool:
 func placement_error(owner: String, sid: String) -> String:
 	if owner in ["socket_l","socket_r"] and sid!="root":
 		var stand: String="socket_stand_"+owner.get_slice("_",1)
-		if game.model.assemblies[owner].location=="support:"+stand and not stands[stand]<=0.0:return "Turn the socket stand bowl-up first."
-	if owner=="keel" and game.model.assemblies.keel.location=="support:keel_slide" and not (slide_goal>.5 and is_equal_approx(slide,1.0)):return "Pull the keel slide out first."
+		if game.model.assemblies[owner].location=="support:"+stand and not stands[stand]<=0.0:return ask("kit:"+stand.trim_prefix("socket_"),"Turn the bowl up")
+	if owner=="keel" and game.model.assemblies.keel.location=="support:keel_slide" and not (slide_goal>.5 and is_equal_approx(slide,1.0)):return ask("kit:keel","Pull the keel slide out")
 	return ""
 
 # Crane source and receiver ------------------------------------------------
 func source_error(uid: String = "") -> String:
 	for id in STANDS:
 		if HOLDS[id]==uid:
-			if not game.model.milestone(uid,"prepared"):return "Fit the liner and catches first."
-			if moving or stands[id]<1.0:return "Turn the socket stand upright first."
+			if not game.model.milestone(uid,"prepared"):return "Liner and catches first"
+			if moving or stands[id]<1.0:return ask("kit:"+str(id).trim_prefix("socket_"),"Turn the socket upright")
 	return ""
 
 func receiving_error(uid: String = "", _destination: String = "") -> String:
 	var fixture=game.equipment.get_equipment("module_supports")
-	if fixture==null or game.model.assemblies.pelvis.location!="support:bulky_fixture" or fixture.template!="pelvis" or fixture.moving or fixture.height!=0:return "Lower the hip assembly on the heavy module rig first."
+	if fixture==null or game.model.assemblies.pelvis.location!="support:bulky_fixture" or fixture.template!="pelvis" or fixture.moving or fixture.height!=0:return "Lower the heavy module rig"
 	# The cradle goes into the yoke only once the yoke is on the hip.
-	if uid=="lean" and game.model.assemblies.yaw.parent!="pelvis":return "Crane the lean yoke on first."
+	if uid=="lean" and game.model.assemblies.yaw.parent!="pelvis":return "Lean yoke first"
 	return ""
 
 func seat_holds(_uid: String = "") -> bool:return true

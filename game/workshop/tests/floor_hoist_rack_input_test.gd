@@ -60,9 +60,9 @@ func upright() -> bool:
 func too_high() -> void:
 	said.clear();await pump(func():return hoist.height>.99)
 	await push(KEY_W,func():return not said.is_empty(),300)
-	expect(said==["Lower the hook to roll under the chest rack."] and told(said[0]),"too high, the arm stops at the rack and says to lower it: "+str(said))
+	expect(said==["Lower the hook"] and told(said[0]),"too high, the arm stops at the rack and says to lower it: "+str(said))
 	expect(game.manual_control_guidance._lit_entries({}).map(func(entry):return entry.action)==["lower"],"the lowering knob glows")
-	expect(over()>hoist.BESIDE and hoist._hook_error(uid)=="Lower the hook, then roll it over the rear foot.","the foot asks for the same: "+hoist._hook_error(uid))
+	expect(over()>hoist.BESIDE and hoist._hook_error(uid)=="Lower the hook","the foot asks for the same: "+hoist._hook_error(uid))
 	said.clear();await let_down(func():return hoist.height<.8)
 	expect(hoist.height<.8 and said.is_empty(),"it goes down there: %.2f %s"%[hoist.height,said])
 	await push(KEY_W,func():return over()<hoist.BESIDE,300)
@@ -83,7 +83,7 @@ func in_and_up() -> void:
 	expect(upright(),"it lies the way up it goes into the chest")
 	expect((hoist.bodies[uid].get_node("Part").global_transform.origin as Vector3).distance_to(shown.origin)<.02 and hoist.bodies[uid].get_node("Part").global_basis.is_equal_approx(shown.basis),"where the rack showed it, as it lay")
 	await pump(func():return not said.is_empty(),4)
-	expect(said==["Roll the floor hoist clear of the chest rack."] and told(said[0]),"the arm stops under the beam and says why: "+str(said))
+	expect(said==["Blocked by the chest rack"] and told(said[0]),"the arm stops under the beam and says why: "+str(said))
 	expect(game.manual_control_guidance._lit_entries({}).map(func(entry):return entry.action)==["push"],"the push bar glows")
 	expect(hoist.height+.30<BEAM and not hoist.seated and hoist._gap()>.02,"the foot hangs %.3f m over what it lay on"%hoist._gap())
 	said.clear()
@@ -124,4 +124,4 @@ func against_post() -> void:
 	await push(KEY_W,func():return not said.is_empty(),200)
 	var short: float=hoist.hook().x-.06-FRONT
 	expect(short>-.05 and short<.06,"the hook stops %.3f m before the post"%short)
-	expect(said==["Roll the floor hoist clear of the chest rack."] and told(said[0]),"and says why: "+str(said))
+	expect(said==["Blocked by the chest rack"] and told(said[0]),"and says why: "+str(said))

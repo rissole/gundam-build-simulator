@@ -54,7 +54,7 @@ func close_shroud() -> void:
 	expect(asks(SHROUD)=="done" and filled(SHROUD) and not crane.secured() and crane.attached_count()==0,"the hook can leave the loose shroud on its hanger rails")
 	expect(rail.gallery_l==1 and rail.gallery_r==1 and rail.gallery_high()==SHROUD_HIGH,"no movement of the decks at the landing or on release")
 	for c in [["roll",-1],["lift",-1],["hip",-1],["table",3]]:
-		expect(rail.kit_error(c[0],c[1])=="Secure the Calf shroud before moving the rig.","loose shroud holds %s: %s"%[c[0],rail.kit_error(c[0],c[1])])
+		expect(rail.kit_error(c[0],c[1])=="Fasten the calf shroud","loose shroud holds %s: %s"%[c[0],rail.kit_error(c[0],c[1])])
 	if not await drawers(["lg-w36","s-36140"]):return
 	for side in ["l","r"]:
 		if not await pair(SHROUD,side,"lg-w36","s-36140"):return

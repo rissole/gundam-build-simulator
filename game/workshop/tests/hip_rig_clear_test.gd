@@ -26,7 +26,7 @@ const LEFT_THERE := [90.0,3.25,.95]
 const NOSE_IN := [0.0,2.75,.95]
 ## Its rail at the jaw bars' height.
 const JAMMED := [115.0,3.25,1.395]
-const IN_WAY := "Move the mobile platform away from the hip rig."
+const IN_WAY := "Move the mobile platform"
 ## The least the open jaws may stop short of the platform left there.
 const SHORT_OF := .015
 const Sweep := preload("res://scripts/motion_sweep.gd")

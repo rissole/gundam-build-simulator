@@ -6,8 +6,8 @@ const ROUND := -2.5
 const HIGH := 6.0
 const CAR := {"head_left":1,"head_right":2}
 ## What stops a piece taken low and straight. The two sides stand nested.
-const LIFT := "Steer the crane round the left lift."
-const TOLD := {"head_left":["Raise the crane over the right wraparound side.",LIFT]}
+const LIFT := "Go around the lift"
+const TOLD := {"head_left":["Go over the right wraparound side",LIFT]}
 const BASE: Array[String]=["head_baseplate","head_left","head_right","head_top"]
 
 func run() -> void:

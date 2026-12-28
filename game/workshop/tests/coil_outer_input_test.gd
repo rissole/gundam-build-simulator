@@ -21,7 +21,7 @@ func outer_layer() -> void:
 	var terminal: String = page_slots(COIL,5)[0]
 	await fetch("pc-312")
 	await at_crank("prep")
-	expect(target().get("action","") == "wind:prep" and shown().contains("Set down the terminal cover first."),"hands must be free for the outer layer: "+shown())
+	expect(target().get("action","") == "wind:prep" and shown().contains("Hands full"),"hands must be free for the outer layer: "+shown())
 	driver.tap(KEY_E)
 	await frames(3)
 	expect(not filled(COIL,outer) and winder.turns_of(COIL,"outer") == 0.0,"held hands take no strip")

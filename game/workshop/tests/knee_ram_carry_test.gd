@@ -35,7 +35,7 @@ func run() -> void:
 			driver.look(own.grip_point());await frames(1)
 			if not ram.blocked_reason.is_empty():break
 		print("HELD ",ram.blocked_reason," | ",game.hud.toast_label.text)
-		expect(ram.blocked_reason.begins_with("Move the ") and ram.blocked_reason.ends_with(" away from the knee ram.") and not ram.blocked_reason.contains("component"),"the ram waits for the cap in hand and names it, got "+ram.blocked_reason)
+		expect(ram.blocked_reason=="Move the axle retaining cap","the ram waits for the cap in hand and names it, got "+ram.blocked_reason)
 		game.components.drop(true);await frames(2)
 		await wait_ram(true)
 		rec.driven = Ram.BLOW;ram._pose_axle(leg,true);await wait_ram(true);await frames(40)

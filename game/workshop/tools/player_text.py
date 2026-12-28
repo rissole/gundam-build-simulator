@@ -19,9 +19,10 @@ from pathlib import Path
 PROJECT = Path(__file__).resolve().parents[1]
 # Keys whose string values are shown to the player.
 PLAYER_KEYS = {"title", "short_title", "label", "goal", "text", "where", "body", "state_refusal",
-               "you_do", "note", "notes", "caption", "prompt", "hint", "error", "message", "name_plate"}
-# Of those, the keys that ask the player to do something or refuse an action.
-INSTRUCTION_KEYS = {"goal", "you_do", "state_refusal", "error", "prompt", "hint", "message"}
+               "you_do", "note", "notes", "caption", "prompt", "hint", "error", "refusal", "message", "name_plate"}
+# Of those, the keys that ask the player to do something, and the ones that refuse an action.
+INSTRUCTION_KEYS = {"goal", "you_do", "prompt", "hint", "message"}
+ERROR_KEYS = {"state_refusal", "refusal", "error"}
 
 # Axis words: the model's axes, which players never see (playtest 2026-12-23:
 # "Rear rail with positive-X ledge" reached the game as a part title).
@@ -58,7 +59,8 @@ class Text:
     file: str      # project-relative path, e.g. "scripts/foot_jig.gd" or "assets/build-stages.json"
     where: str     # line number for scripts, JSON path for assets
     text: str
-    instruction: bool  # an instruction or refusal (must carry a verb), not a name or label
+    instruction: bool  # asks the player to do something (must carry a verb), not a name or label
+    error: bool = False  # refuses an action: needs no verb, as few words as are clear
 
 
 def asset_strings(node, path=""):
@@ -129,7 +131,13 @@ def script_templates(source: str):
 
 
 # Code just before a literal that makes it a refusal or toast, whatever its form.
-REFUSAL_CONTEXT = re.compile(r'"(?:error|refusal|state_refusal|reason)"\s*:\s*$|\btoast\s*\(\s*$')
+REFUSAL_CONTEXT = re.compile(r'"(?:error|refusal|state_refusal|reason)"\s*:\s*$|\btoast\s*\(\s*$|\bblocked_reason\s*=\s*$|'
+                             r'\b(?:ask|need|_first|_theirs|Refusal\.\w+)\([^"]*(?:"[^"]*"[^"]*)*$')
+# What a function of these returns is a refusal ("" is none).
+REFUSAL_FUNC = re.compile(r"error|refus|reason|blocked|_first\b|_next\b|^request|^_why|^fetch|^shortage|^_away|^_beside|^_occupant")
+RETURNED = re.compile(r"\breturn\b[^\"]*(?:\"[^\"]*\"[^\"]*)*$")
+# Shared words, all of them refusals (design/game/error-words.md).
+REFUSAL_FILE = "scripts/refusal.gd"
 
 
 # Functions whose strings are developer diagnostics: save validation and model
@@ -189,7 +197,7 @@ def file_texts(rel: str, content: str):
     if rel.startswith("assets/") and rel.endswith(".json"):
         for where, key, text in asset_strings(json.loads(content)):
             if prose(text):
-                yield Text(rel, where, text, key in INSTRUCTION_KEYS)
+                yield Text(rel, where, text, key in INSTRUCTION_KEYS, key in ERROR_KEYS)
     elif rel.startswith("scripts/") and rel.endswith(".gd"):
         funcs, current = {}, ""
         for number, line in enumerate(content.splitlines(), 1):
@@ -204,8 +212,10 @@ def file_texts(rel: str, content: str):
                 continue
             if _dev_context(before) or _is_key(after) or not prose(text):
                 continue
-            # A sentence in a script is a refusal, a toast or a prompt detail.
-            yield Text(rel, str(number), text, sentence(text) or bool(REFUSAL_CONTEXT.search(before)))
+            error = rel == REFUSAL_FILE or bool(REFUSAL_CONTEXT.search(before)) or bool(
+                RETURNED.search(before) and funcs.get(number) != "status_text" and (sentence(text) or REFUSAL_FUNC.search(funcs.get(number, ""))))
+            # Any other sentence in a script is a notice or a prompt detail.
+            yield Text(rel, str(number), text, sentence(text) and not error, error)
 
 
 def player_texts(project: Path = PROJECT):

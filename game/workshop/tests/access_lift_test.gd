@@ -250,7 +250,7 @@ func run() -> void:
 	expect(lift.request("up").is_empty() and lift.motion_obstruction.get("kind") == "hand_load" and lift.motion_obstruction.get("collider") == held,"A held body is still an obstacle when its operator is off the lift")
 	game.components.held_body = null
 	held.queue_free()
-	for lean in [[0.08,""],[0.18,""],[0.26,"Step back out of the lift doorway."]]:
+	for lean in [[0.08,""],[0.18,""],[0.26,"Step back"]]:
 		lift.apply({"height":3.8,"destination":3.8,"moving":false})
 		# Physics sees the raised deck only after a step.
 		await frames(2)

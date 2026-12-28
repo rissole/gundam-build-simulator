@@ -114,6 +114,7 @@ Two kinds of text are never cut, only shortened:
   relaxes the rule above: when the cue already lights the fix, the error may say
   only what is wrong, without a verb or the part's name. Keep a longer line only
   where two words would leave the player guessing.
+  Use the shared words in [error-words.md](design/game/error-words.md).
 - **Player text needs no approval (user, 2026-12-23):** "dont do a sheet for
   each wording, looks like youve got it now", then "stop asking for working
   approvals, you have learned from my feedback". This covers new text (signs,

@@ -154,7 +154,7 @@ func caught() -> void:
 	wall.add_collision_exception_with(game.player)
 	game.add_child(wall);wall.global_position=body.global_position;await frames(3)
 	body.global_position+=Vector3(0,30,0);await frames(6)
-	expect(body.recovery_waiting and tag().visible and not tag().shaking() and tag().label.text.ends_with("is caught. Step back into clear space."),"a caught part says so without a shake: "+tag().label.text)
+	expect(body.recovery_waiting and tag().visible and not tag().shaking() and tag().label.text=="Stuck: step back","a caught part says so without a shake: "+tag().label.text)
 	wall.free();await frames(30)
 	expect(not body.recovery_waiting and not tag().visible,"free again, its tag goes with the reason")
 

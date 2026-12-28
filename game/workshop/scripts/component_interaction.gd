@@ -3,6 +3,7 @@ extends Node
 const VisualModels = preload("res://scripts/visual_models.gd")
 const RenderGroup = preload("res://scripts/assembly_render_group.gd")
 const Names = preload("res://scripts/player_names.gd")
+const Refusal = preload("res://scripts/refusal.gd")
 const Rack = preload("res://scripts/waiting_rack.gd")
 ## Between a build set down and what it lies on.
 const GAP = .002
@@ -285,7 +286,7 @@ func access(check_approach: bool = true) -> String:
 	if brings != null:
 		var away: String = brings.away_error(game.target.owner,game.target.sid)
 		if not away.is_empty():return away
-	if game.camera.global_position.distance_to(game.target.point) > game.REACH:return "Out of reach"
+	if game.camera.global_position.distance_to(game.target.point) > game.REACH:return Refusal.CLOSER
 	var owner: String = game.target.owner
 	var policy_error: String = game.model.assembly_access_error(owner,game.target.sid)
 	if not policy_error.is_empty():return policy_error
@@ -315,10 +316,11 @@ func wrong_part(owner: String, sid: String, uid: String) -> Dictionary:
 	# the sole asks for its sole carrier, not for the foot on its side.
 	if next != sid and (carry != "pocket" or selected == spec.accepts):return {"error":model.fit_first(spec),"kind":""}
 	if carry not in ["pocket","hand","two_hand"] or selected == spec.accepts:return {}
-	if not model.held_item().is_empty():return {"error":model.set_down_first(),"kind":""}
-	if carry != "pocket":return {"error":"Get the %s." % Names.inline(Names.part(model,spec.accepts)),"kind":""}
+	if not model.held_item().is_empty():return {"error":Refusal.HANDS_FULL,"kind":""}
+	if carry != "pocket":return {"error":"Get the %s" % Names.inline(Names.part(model,spec.accepts)),"kind":""}
 	var pocketed: bool = model.pocket_for(spec.accepts) >= 0
-	return {"error":"%s the %s." % ["Select" if pocketed else "Get",Names.pocket_part(model,spec.accepts)],"kind":spec.accepts if pocketed else ""}
+	if pocketed:return {"error":"Wrong pocket" if selected.is_empty() else "Wrong part","kind":spec.accepts}
+	return {"error":"Get the %s" % Names.pocket_part(model,spec.accepts),"kind":""}
 
 ## A legacy child recipe may expose hardware owned by its receiving assembly.
 ## Keep that guidance with presentation, while model ownership/rules stay generic.
@@ -329,10 +331,10 @@ func placement_error(owner: String, sid: String, uid: String) -> String:
 	if not equipment_error.is_empty():return equipment_error
 	var a: Dictionary = game.model.assemblies[owner]
 	if a.parent.is_empty() and game.model.items.has(uid) and game.model.items[uid].kind in presentation.get(a.definition,{}).get("parent_hardware",[]):
-		return "Mount the %s on its carrier first." % preload("res://scripts/player_names.gd").inline(preload("res://scripts/player_names.gd").assembly(game.model,owner))
+		return "%s goes on first" % Names.line(Names.brief(Names.assembly(game.model,owner)))
 	var brings := mover(owner,sid)
 	if brings != null:
-		if game.model.hands_occupied():return game.model.set_down_first()
+		if game.model.hands_occupied():return game.Refusal.HANDS_FULL
 		if uid.is_empty() and str(a.slots[sid]).is_empty():return brings.fetch_error(owner,sid)
 		return game.model.placement_error(owner,sid,uid,brings.equipment_id)
 	return game.model.placement_error(owner,sid,uid)
@@ -346,12 +348,12 @@ func attach() -> void:
 		# The right part's card answers the click once.
 		if game.hud.get("pocket_bar") != null:game.hud.pocket_bar.pulse(wrong.kind)
 		return
-	var error = access()
+	var error = Refusal.asked(access)
 	if not error.is_empty():game.hud.toast(error);return
-	error = placement_error(t.owner,t.sid,item)
+	error = Refusal.asked(placement_error.bind(t.owner,t.sid,item))
 	if not error.is_empty():game.hud.toast(error);return
 	if mover(t.owner,t.sid) != null:
-		error = mover(t.owner,t.sid).slide_in(t.owner,t.sid,item)
+		error = Refusal.asked(mover(t.owner,t.sid).slide_in.bind(t.owner,t.sid,item))
 		if not error.is_empty():game.hud.toast(error)
 		game.hud.refresh();return
 	var result: Dictionary = game.model.install(t.owner,t.sid,item)
@@ -775,10 +777,10 @@ func put_home(owner: String) -> String:
 	if pose != null and not _fits(SolidHandling.shapes(body),pose,_others(owner)):
 		_set_down.erase(owner)
 		pose = set_down_pose(owner)
-	if pose == null:return "Put the %s on a workbench." % Names.inline(Names.assembly(game.model,owner))
+	if pose == null:return Refusal.use("workbench")
 	if glowed != null and not pose.is_equal_approx(glowed):return ""
 	if (pose*SolidHandling.bounds(body)).grow(.2).has_point(game.player.global_position+Vector3.UP*.1):
-		return "Step back to put the %s down." % Names.inline(Names.assembly(game.model,owner))
+		return Refusal.STEP_BACK
 	var error: String = game.model.move_assembly(owner,"loose")
 	if not error.is_empty():return error
 	if body.get_parent() != game:body.reparent(game)
@@ -864,16 +866,16 @@ func update_markers() -> void:
 
 func interact(all_stock: bool = false) -> void:
 	var target: Dictionary = game.target
-	if target.is_empty():game.hud.toast("Aim at a drawer, shelf or loose component.");return
+	if target.is_empty():game.hud.toast("Nothing there");return
 	if target.type == "equipment":
-		if target.get("input","") == "place":game.hud.toast("Aim and click to seat this supported component.");return
+		if target.get("input","") == "place":game.hud.toast("Click to place");return
 		var error: String = game.targeting.access(game.targeting.target_receivers())
-		if error.is_empty():error = target.controller.request(target.action)
+		if error.is_empty():error = Refusal.asked(target.controller.request.bind(target.action))
 		_report_request(target,error)
 		return
 	if target.type == "component":
 		var owner: String = game.model.top_level(target.owner)
-		if not game.builds.has(owner):game.hud.toast("Build on the %s where it stands." % Names.inline(Names.assembly(game.model,owner)));return
+		if not game.builds.has(owner):game.hud.toast("Stays where it is");return
 		var previous_target: Dictionary = target
 		game.target = {"type":"assembly","build":owner,"point":target.get("discovery_hit",target.point)}
 		interact(all_stock)
@@ -887,7 +889,7 @@ func interact(all_stock: bool = false) -> void:
 		"assembly":
 			var owner: String = target.build
 			var assembly: Dictionary = game.model.assemblies[owner]
-			if not assembly.parent.is_empty():game.hud.toast("Leave the %s mounted." % Names.inline(Names.assembly(game.model,owner)));return
+			if not assembly.parent.is_empty():game.hud.toast(Refusal.FITTED);return
 			if assembly.location == "held":return
 			# A fixture may hold a build on its station.
 			var held_by: String = game.equipment.busy_reason("build:"+owner)
@@ -909,15 +911,15 @@ func interact(all_stock: bool = false) -> void:
 func _report_request(target: Dictionary, error: String) -> void:
 	if not error.is_empty():game.hud.toast(error);return
 	var held = target.controller.get("blocked_reason")
-	if held is String and not held.is_empty():game.hud.toast(held)
+	if held is String and not held.is_empty():game.hud.toast(target.controller.hold_reason())
 	elif target.get("success_toast",false):game.hud.toast(target.controller.status_text(),true)
 
 func attach_target() -> void:
 	var target: Dictionary = game.target
 	if target.get("type","") == "equipment" and target.controller.click_operates:
-		if target.get("input","") == "pickup":game.hud.toast("Use E to pick up this equipment payload.");return
+		if target.get("input","") == "pickup":game.hud.toast("Press E");return
 		var error: String = game.targeting.access(game.targeting.target_receivers())
-		if error.is_empty():error = target.controller.request(target.action)
+		if error.is_empty():error = Refusal.asked(target.controller.request.bind(target.action))
 		_report_request(target,error)
 		return
 	if target.get("type","") == "component":attach();return
@@ -934,6 +936,6 @@ func attach_target() -> void:
 			var result: Dictionary = game.model.install(target.owner,target.mount,owner)
 			if not result.ok:game.hud.toast(result.error);return
 			game.mount_build(owner)
-		else:game.hud.toast("Select a compatible part and aim at a ready connection.")
-	else:game.hud.toast("Select a compatible part and aim at a ready connection.")
+		else:game.hud.toast(Refusal.WRONG_PLACE)
+	else:game.hud.toast("Press E" if not game.targeting.offered_key.is_empty() else Refusal.EMPTY_HANDED)
 	game.hud.refresh()

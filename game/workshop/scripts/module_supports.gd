@@ -29,12 +29,12 @@ const LOCK_SPRING=4.0
 const LOCK_HOME={"yaw":Vector3(0,.06,0),"lean":Vector3.ZERO}
 const LOCK_OUT={"yaw":Vector3.UP,"lean":Vector3.RIGHT}
 ## The chest trips and the chest inserts wait for both legs (2026-12-20).
-const LEGS_FIRST="Secure both legs at the hip first."
+const LEGS_FIRST="Secure both legs"
 ## The core's inserts wait for the chest on the waist, the backpack's inserts and
 ## trip for the core in the chest, and a core lifts only once it is built.
-const CHEST_FIRST="Bolt the chest to the waist first."
-const CORE_UNBUILT="Finish the power core first."
-const SHELL_FIRST="Finish the core shell first."
+const CHEST_FIRST="Bolt the chest down"
+const CORE_UNBUILT="Finish the power core"
+const SHELL_FIRST="Finish the core shell"
 ## Hook stroke: 0 closed (pin in, hook on the horn top) → 1 open. The pin
 ## sits 0.05 m in a keeper lug and withdraws 0.07 m, 0.02 m clear of it.
 const HOOK_LIFT=.10
@@ -48,7 +48,6 @@ var template="pelvis"
 var height: float=0.0
 var goal: float=0.0
 var moving=false
-var blocked_reason=""
 var source_release: float=0.0
 var jaw_groups: Array[String]=[]
 var jaws: Array[float]=[1,1,1,1]
@@ -120,10 +119,10 @@ func order_error(identity: String) -> String:
 		"chest":return "" if legs_secured() else LEGS_FIRST
 		"core":return "" if game.model.milestone("pelvis","chest_secured") else CHEST_FIRST
 		"backpack":
-			if game.model.assemblies.core.parent!="chest":return "Crane the power core into the chest first."
+			if game.model.assemblies.core.parent!="chest":return "Power core first"
 			var dock=game.equipment.get_equipment("core_guide")
 			if dock==null or dock.secured():return ""
-			return "Connect the power core first." if dock.retained() else "Fasten the power core's four bolts first."
+			return "Connect the power core" if dock.retained() else "Fasten the core bolts"
 	return ""
 
 ## The inserts INSERT offers: a chest or core taken off again comes first, then the
@@ -256,8 +255,9 @@ static func is_aft_hook(index: int) -> bool:return index%2==1
 func _hook_home(index: int, stroke: float) -> bool:
 	return is_equal_approx(jaws[index],stroke) and is_equal_approx(jaw_goals[index],stroke)
 func hook_order_error(index: int, opening: bool) -> String:
-	if is_aft_hook(index):return "" if _hook_home(index-1,0.0) else "Close the front hook first."
-	if opening and not _hook_home(index+1,1.0):return "Open the back hook first."
+	var side:="left" if index<2 else "right"
+	if is_aft_hook(index):return "" if _hook_home(index-1,0.0) else ask("jaw:"+str(index-1),"Close the %s front hook"%side)
+	if opening and not _hook_home(index+1,1.0):return ask("jaw:"+str(index+1),"Open the %s back hook"%side)
 	return ""
 
 func _location(model: AssemblyModel=null) -> String:return (game.model if model==null else model).assemblies.pelvis.location
@@ -325,25 +325,32 @@ func start_error(assembly: String) -> String:
 
 func receiving_error(assembly: String="pelvis", destination: String="pelvis_gantry") -> String:
 	if destination=="bulky_fixture":
-		if template!=assembly or moving or height!=0:return "Fit matching inserts on the lowered, stopped empty heavy module rig."
 		var occupant=game.model.support_occupant("bulky_fixture")
 		if not occupant.is_empty() and occupant!=assembly:return game.model.occupied_error("bulky_fixture")
+		var ready:=_lowered_error(assembly)
+		if not ready.is_empty():return ready
 		var shell: Node=game.equipment.get_equipment("core_saddles") if assembly=="core" else null
 		if shell!=null and shell.lies_loose():return shell.RAIL_FIRST
 		return clamps_error(assembly)
 	if assembly=="chest":
-		return "" if support_secured() else "Secure the hip assembly and waist lock pins first."
-	if assembly!="pelvis":return "Seat only the hip on the gantry bearings."
+		return "" if support_secured() else "Secure the hip"
+	if assembly!="pelvis":return Refusal.WRONG_LOAD
 	if _location()=="support:"+spec.receiver_support:return ""
 	if not game.model.support_occupant(spec.receiver_support).is_empty():return game.model.occupied_error(spec.receiver_support)
-	if moving or not jaws.all(func(value):return is_equal_approx(value,1)):return "Open all four hold-down hooks first."
+	if moving or not jaws.all(func(value):return is_equal_approx(value,1)):return "Open all four hooks"
 	return ""
 
+## The rig at its pickup stop with `assembly`'s inserts; INSERT itself works only down there.
+func _lowered_error(assembly: String) -> String:
+	if moving:return Refusal.MOVING
+	if height!=0:return ask("return","Lower the heavy module rig")
+	return "" if template==assembly else ask("template:"+next_template(),"Wrong inserts: press INSERT")
+
 func source_error(assembly: String="pelvis") -> String:
-	if template!=assembly:return "Fit the matching inserts before using this rig."
-	if moving or height!=0:return "Lower and stop the heavy module rig at its pickup stop."
-	if assembly=="pelvis" and not rig_built():return "Finish the hip on the rig first."
-	if assembly=="pelvis" and not waist_ready():return "Insert both waist lock pins first."
+	var ready:=_lowered_error(assembly)
+	if not ready.is_empty():return ready
+	if assembly=="pelvis" and not rig_built():return "Finish the hip"
+	if assembly=="pelvis" and not waist_ready():return "Waist lock pins first"
 	if assembly=="core" and not game.model.milestone("core","built"):return CORE_UNBUILT
 	return clamps_error(assembly)
 
@@ -357,19 +364,18 @@ func clamps_error(assembly: String) -> String:
 ## work behind the rig. Not in source_error, which also picks the crane's next load.
 func lift_error(assembly: String="pelvis") -> String:
 	if assembly!="pelvis" or source_release!=0 or _location()!="support:"+spec.source_support:return ""
-	return PLATFORM_IN_WAY if _is_platform(motion_contact(height,height,0,1,jaws,jaws).get("collider")) else ""
+	return Refusal.move("mobile platform") if _is_platform(motion_contact(height,height,0,1,jaws,jaws).get("collider")) else ""
 
-const PLATFORM_IN_WAY := "Move the mobile platform away from the hip rig."
 func _is_platform(collider: Variant) -> bool:
 	var platform: Node=game.equipment.get_equipment("mobile_platform")
 	return collider is Node and platform!=null and platform.is_ancestor_of(collider)
 
 func release_error(assembly: String="pelvis") -> String:
 	if assembly!="pelvis":
-		if game.model.assemblies[assembly].location=="support:bulky_fixture" and source_release!=0:return "Wait for the rig clamps to close."
+		if game.model.assemblies[assembly].location=="support:bulky_fixture" and source_release!=0:return "Wait for the rig clamps"
 		return ""
-	if not waist_ready():return "Insert both waist lock pins first."
-	if _location()=="support:"+spec.source_support and source_release!=0:return "Wait for the rig clamps to close."
+	if not waist_ready():return "Waist lock pins first"
+	if _location()=="support:"+spec.source_support and source_release!=0:return "Wait for the rig clamps"
 	return ""
 
 ## The hip seated on its gantry bearings carries itself: the crane lets go and
@@ -380,14 +386,20 @@ func seat_holds(assembly: String="pelvis") -> bool:
 func reacquire_error(assembly: String="pelvis") -> String:
 	if assembly!="pelvis" and game.model.assemblies[assembly].location=="support:bulky_fixture":return source_error(assembly)
 	if assembly=="chest":
-		if game.model.assemblies.chest.slots.values().any(func(value):return not value.is_empty()):return "Leave the chest on the hip."
-		return "" if support_secured() else "Keep the hold-down hooks closed and both waist lock pins in."
-	if gantry_work_fitted():return "Leave the hip assembly on the gantry."
-	if not jaws.all(func(value):return is_equal_approx(value,1)):return "Attach all four connectors and open the hold-down hooks first."
-	return "" if waist_ready() else "Insert both waist lock pins before lifting."
+		if game.model.assemblies.chest.slots.values().any(func(value):return not value.is_empty()):return Refusal.FITTED
+		return "" if support_secured() else "Hooks stay closed"
+	if gantry_work_fitted():return Refusal.FITTED
+	if not jaws.all(func(value):return is_equal_approx(value,1)):return "Attach all four magnets"
+	return "" if waist_ready() else "Waist lock pins first"
+
+## A connection that waits for a waist pin asks for the pin's own part while that is missing.
+func gate_refusal(reason: String, _machines: Array = []) -> String:
+	for key in locks:
+		if not locks[key] and not lock_fitted(key) and Refusal.sends(reason,equipment_id,"state:"+key):return action_error("lock:"+key)
+	return reason
 
 func action_error(action: String) -> String:
-	if game.paused:return "Resume before operating the support."
+	if game.paused:return Refusal.PAUSED
 	if action.begins_with("kit:"):return kit_error(action.trim_prefix("kit:"),0)
 	if action.begins_with("template:"):
 		var selected=action.get_slice(":",1)
@@ -396,9 +408,9 @@ func action_error(action: String) -> String:
 		if not order.is_empty():return order
 		var shell: Node=game.equipment.get_equipment("core_saddles")
 		if shell!=null and selected!="core" and shell.on_rig():return shell.clearance_error()
-		if moving or height!=0 or not game.model.support_occupant("bulky_fixture").is_empty():return "Empty, lower and stop the heavy module rig before exchanging inserts."
+		if moving or height!=0 or not game.model.support_occupant("bulky_fixture").is_empty():return "Clear the heavy module rig"
 		var crane=game.equipment.get_equipment("service_crane")
-		if crane.attached_count()>0 or not crane.motion.is_empty():return "Park the empty crane before exchanging inserts."
+		if crane.attached_count()>0 or not crane.motion.is_empty():return Refusal.crane("Park the crane")
 		var clamps=game.equipment.get_equipment("core_clamps") if selected=="core" and template!=selected else null
 		var place: String=clamps.place_error() if clamps!=null else ""
 		if not place.is_empty():return place
@@ -408,21 +420,21 @@ func action_error(action: String) -> String:
 	if action.begins_with("lock:"):
 		var key=action.get_slice(":",1)
 		if not locks.has(key):return "Unknown waist lock."
-		if not locks[key] and not lock_fitted(key):return "Fit the yaw lock first." if key=="yaw" else "Seat the cradle on the lean pin first."
-		if moving or _location() not in ["support:"+spec.source_support,"support:"+spec.receiver_support]:return "Seat the hip assembly first."
-		if locks[key] and gantry_work_fitted():return "Keep the waist locked while dependent gantry construction is fitted."
-		if locks[key] and _location()=="support:"+spec.receiver_support:return "Keep the waist lock pins in while the hip is on the gantry."
+		if not locks[key] and not lock_fitted(key):return "Twist lock first" if key=="yaw" else "Lean cradle first"
+		if moving or _location() not in ["support:"+spec.source_support,"support:"+spec.receiver_support]:return "Hip goes on first"
+		if locks[key] and gantry_work_fitted():return "Lock pins stay in"
+		if locks[key] and _location()=="support:"+spec.receiver_support:return "Lock pins stay in"
 		var crane=game.equipment.get_equipment("service_crane")
-		if crane!=null and crane.uid=="pelvis" and not crane.motion.is_empty():return "Finish the supported crane movement before changing a waist lock."
+		if crane!=null and crane.uid=="pelvis" and not crane.motion.is_empty():return "Wait for the crane"
 		return game.hands.error(equipment_id)
 	if action.begins_with("jaw:"):
 		var index=action.get_slice(":",1).to_int()
 		if index<0 or index>=4:return "Unknown hold-down hook."
-		if moving:return "Stop or finish the current support movement first."
-		if _location()!="support:"+spec.receiver_support:return "Seat the hip on the gantry first."
+		if moving:return Refusal.MOVING
+		if _location()!="support:"+spec.receiver_support:return "Hip goes on first"
 		# One hook moves at a time: another stopped stroke is resumed first.
 		for other in jaws.size():
-			if other!=index and not is_equal_approx(jaws[other],jaw_goals[other]):return "Resume the stopped hook at its handle."
+			if other!=index and not is_equal_approx(jaws[other],jaw_goals[other]):return "Finish the other hook"
 		var pending=not is_equal_approx(jaws[index],jaw_goals[index])
 		var opening: bool=jaw_goals[index]==1 if pending else jaws[index]<.5
 		var order=hook_order_error(index,opening)
@@ -430,18 +442,18 @@ func action_error(action: String) -> String:
 		# Opening, or resuming a stopped opening stroke, needs the crane back on.
 		if opening:
 			var crane=game.equipment.get_equipment("service_crane")
-			if crane.uid!="pelvis" or crane.attached_count()!=4 or crane.station!="receiver" or crane.raised or not crane.motion.is_empty():return "Reattach all four magnetic connectors first."
-			if gantry_work_fitted():return "Keep the hip hooks closed."
+			if crane.uid!="pelvis" or crane.attached_count()!=4 or crane.station!="receiver" or crane.raised or not crane.motion.is_empty():return "Attach all four magnets"
+			if gantry_work_fitted():return "Hooks stay closed"
 		return game.hands.error(equipment_id)
 	if action not in ["advance","return"]:return "Unknown heavy module rig command."
 	var shell: Node=game.equipment.get_equipment("core_saddles")
 	if shell!=null and shell.on_rig():return shell.clearance_error()
-	if moving:return "Stop the rig before changing direction."
-	if jaws!=jaw_goals:return "Resume the stopped hook at its handle."
-	if source_release!=0 and not game.model.support_occupant("bulky_fixture").is_empty():return "Close the rig clamps before adjusting the occupied rig."
+	if moving:return "Stop the rig"
+	if jaws!=jaw_goals:return "Finish the other hook"
+	if source_release!=0 and not game.model.support_occupant("bulky_fixture").is_empty():return "Close the rig clamps"
 	var crane=game.equipment.get_equipment("service_crane")
-	if crane!=null and crane.uid==template and (crane.attached_count()>0 or not crane.motion.is_empty()):return "Stow the magnetic connectors before adjusting the occupied rig."
-	if (action=="advance" and height==1) or (action=="return" and height==0):return "Lower the heavy module rig instead." if action=="advance" else "Raise the heavy module rig instead."
+	if crane!=null and crane.uid==template and (crane.attached_count()>0 or not crane.motion.is_empty()):return Refusal.crane(Refusal.MAGNETS_OFF)
+	if (action=="advance" and height==1) or (action=="return" and height==0):return Refusal.OTHER_WAY
 	return ""
 
 func request(action: String) -> String:
@@ -502,7 +514,7 @@ func source_contact(value: float, _assembly: String="pelvis") -> String:
 
 func motion_error(from_h: float,to_h: float,from_release: float,to_release: float,from_jaws: Array,to_jaws: Array) -> String:
 	var contact: Dictionary=motion_contact(from_h,to_h,from_release,to_release,from_jaws,to_jaws)
-	if from_release!=to_release and template=="pelvis" and _is_platform(contact.get("collider")):return PLATFORM_IN_WAY
+	if from_release!=to_release and template=="pelvis" and _is_platform(contact.get("collider")):return Refusal.move("mobile platform")
 	return contact.get("error","")
 
 ## The rig's own sweep of that move: {} when clear, else MotionSweep's contact.
@@ -524,11 +536,11 @@ func motion_contact(from_h: float,to_h: float,from_release: float,to_release: fl
 		var clamps: Array=[]
 		for i in range(4):clamps.append(lerpf(from_jaws[i],to_jaws[i],p))
 		return blockout.shapes_at(roots,frames_at(lerpf(from_h,to_h,p),lerpf(from_release,to_release,p),clamps))
-	var groups=[{"shapes_at":rig,"margin":.001,"error":"Clear the moving rig or hook ({collider})."}]
+	var groups=[{"shapes_at":rig,"margin":.001,"error":Refusal.IN_THE_WAY}]
 	if game.model.support_occupant("bulky_fixture")==template and from_h!=to_h:
 		var solids: Array[Dictionary]=[];var body=game.runtime.node(template)
 		Sweep.collect_shapes(body,body.global_transform.affine_inverse(),solids)
-		groups.append({"shapes":solids,"margin":.001,"error":"Clear the raised hip assembly route ({collider})."})
+		groups.append({"shapes":solids,"margin":.001,"error":Refusal.IN_THE_WAY})
 	return Sweep.sweep(get_world_3d().direct_space_state,groups,maxi(1,ceili(amount*30)),func(p: float)->Transform3D:return Layout.authored_pose(spec.templates[template]).translated(Vector3.UP*lerpf(from_h,to_h,p)*spec.height_travel),PhysicsLayers.ALL,ignored,equipment_id)
 
 func _pose() -> void:
@@ -560,11 +572,11 @@ func physics(delta: float) -> void:
 	height=next_h;jaws.assign(next_jaws);moving=height!=goal or jaws!=jaw_goals;_pose()
 
 func busy_reason(subject: String) -> String:
-	if moving and subject in ["crane","pelvis","bulky_fixture"]:return "Wait for the heavy module rig and gantry hooks to stop."
+	if moving and subject in ["crane","pelvis","bulky_fixture"]:return "Wait for the rig"
 	return ""
 
 func access_error(owner: String) -> String:
-	if owner=="pelvis" and not support_secured():return "Secure the hip assembly on the gantry first."
+	if owner=="pelvis" and not support_secured():return "Secure the hip"
 	return ""
 
 func capture() -> Dictionary:return {"version":1,"template":template,"height":height,"goal":goal,"moving":moving,"source_release":source_release,"jaws":jaws.duplicate(),"jaw_goals":jaw_goals.duplicate(),"locks":locks.duplicate()}

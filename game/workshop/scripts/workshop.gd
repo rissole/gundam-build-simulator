@@ -607,9 +607,8 @@ func apply_carry_intent(body: WorkshopPart, delta: float) -> void:
 	var was_waiting = body.recovery_waiting
 	body.update_grip(delta)
 	if body.recovery_waiting and not was_waiting:
-		var caught: String = preload("res://scripts/player_names.gd").body(model,body)
 		var id := body.get_instance_id()
-		hud.tell("%s is caught. Step back into clear space." % ("The part" if caught.is_empty() else caught),func():
+		hud.tell("Stuck: step back",func():
 			var part = instance_from_id(id)
 			return part != null and part.held and part.recovery_waiting)
 

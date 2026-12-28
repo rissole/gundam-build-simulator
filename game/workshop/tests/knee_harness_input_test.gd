@@ -16,7 +16,7 @@ func harness_and_guard() -> void:
 	stages._fill(LEG,["crossover_feed"])
 	var lines:=couplings()
 	expect(lines.branches.hank.visible and not lines.branches.x.visible and not lines.branches.ign_u_wait.visible,"only the hank shows beside the fitted trunk")
-	expect(game.equipment.slot_state_error(LEG,"crossover_harness")=="Tighten the thigh feed nut first.","no harness over a loose feed nut")
+	expect(game.equipment.slot_state_error(LEG,"crossover_harness")=="Tighten the thigh feed nut","no harness over a loose feed nut")
 	var error: String=stages._join_couplings(LEG)
 	expect(error.is_empty() and asks("crossover_feed")=="done","feed nuts all tight before the crossover: "+error)
 	game.manual_progress.pin(LEG,game.runtime.definition(LEG).manual.find_custom(func(page):return page.get("step_id")=="V12"))
@@ -27,7 +27,7 @@ func harness_and_guard() -> void:
 	expect(deployed(lines) and filled("harness"),"the trunk stays fitted and the igniter waits beside the connected branch")
 	expect(asks("inner_hoses")=="done" and asks("crossover_harness")=="crossover_collars","the inner hoses stay done and the harness needs both collars")
 	expect(not lines.request("shin_feed_nut_1").is_empty() and lines.made.shin_feed_nut_1,"no loosening the feed nuts under the harness")
-	expect(game.equipment.slot_state_error(LEG,"cable_guard")=="Turn the thigh harness collar first.","no guard over an open collar")
+	expect(game.equipment.slot_state_error(LEG,"cable_guard")=="Turn the thigh harness collar","no guard over an open collar")
 	lit=lights()
 	expect(lit.levers==["line_couplings thigh_collar","line_couplings shin_collar"],"both loose collars light: %s"%lit)
 	if not await worked("thigh_collar"):return

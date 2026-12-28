@@ -704,7 +704,7 @@ func action_error(action: String) -> String:
 		"lever":
 			if released:return "Unknown equipment control."
 			if not cog_seated():return "Drive cog missing"
-			return "" if pin else "Lock pin out"
+			return "" if pin else ask("pin","Insert the lock pin")
 	return "Unknown equipment control."
 
 func request(action: String) -> String:

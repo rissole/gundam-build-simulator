@@ -71,8 +71,8 @@ func settle() -> void:_last = _signature()
 
 ## Writes the workshop now. Returns why it could not, or empty.
 func save_now() -> String:
-	if not enabled():return "This launch is not saved."
-	if game.get("staging") == true:return "the stage is still being prepared."
+	if not enabled():return "This session won't save"
+	if game.get("staging") == true:return "Still loading"
 	var error: String = write(snapshot())
 	if error.is_empty():_last = _signature()
 	return error
@@ -81,11 +81,18 @@ func save_now() -> String:
 func write(data: Dictionary) -> String:
 	var temporary: String = path+".tmp"
 	var file = FileAccess.open(temporary,FileAccess.WRITE)
-	if file == null:return "cannot write "+temporary+" ("+str(FileAccess.get_open_error())+")"
-	file.store_string(JSON.stringify(data,"",false,true))
+	if file == null:return _failed("no access",temporary,FileAccess.get_open_error())
+	var stored: bool = file.store_string(JSON.stringify(data,"",false,true))
+	var refused: Error = file.get_error()
 	file.close()
+	if not stored:return _failed("disk full",temporary,refused)
 	var error = DirAccess.rename_absolute(ProjectSettings.globalize_path(temporary),ProjectSettings.globalize_path(path))
-	return "" if error == OK else "cannot replace "+path+" ("+str(error)+")"
+	return "" if error == OK else _failed("no access",path,error)
+
+## Why a save failed, for the player; the file and the system's code go to the log.
+func _failed(why: String, file: String, code: Error) -> String:
+	push_warning("Workshop save: "+why+": "+file+" ("+error_string(code)+")")
+	return "Couldn't save: "+why
 
 static func delete(save_path: String) -> void:
 	if save_path.is_empty():return
@@ -93,7 +100,7 @@ static func delete(save_path: String) -> void:
 		if FileAccess.file_exists(file):DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
 
 func discard(reason: String) -> void:
-	notice = "Your saved workshop was from an older version and was discarded."
+	notice = "Old save removed"
 	push_warning("Workshop save discarded: "+reason)
 	delete(path)
 

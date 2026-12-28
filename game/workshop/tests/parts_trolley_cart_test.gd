@@ -2,7 +2,7 @@ extends "res://tests/kit/rig_input_section.gd"
 ## A parts trolley left in the leg cart's way, the cart driven from its step by the
 ## player's own keys with the finished leg on it: it stops short, names the trolley, and
 ## goes on once that is moved. The table and foot clamp are supplied at the left hip.
-const CLEAR:="Move the parts trolley clear."
+const CLEAR:="Move the parts trolley"
 
 func run() -> void:
 	if not await begin("left_leg_dock"):finish("PARTS_TROLLEY_CART");return
