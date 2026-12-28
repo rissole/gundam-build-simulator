@@ -11,6 +11,8 @@ const BOLD = preload("res://assets/fonts/B612-Bold.ttf")
 const REFUSED = Color("f07a6e")
 const REFUSAL_ICON := 16
 const QUIET_SECONDS := 5.0
+## How far up from the bottom of the screen the quiet panel stands.
+const QUIET_ABOVE := 180.0
 const ManualBrowser = preload("res://scripts/manual_browser.gd")
 const StagePicker = preload("res://scripts/stage_picker.gd")
 const ActionBar = preload("res://scripts/action_bar.gd")
@@ -29,16 +31,16 @@ var target_panel: PanelContainer
 var target_action: HBoxContainer
 var target_key: PanelContainer
 var target_action_label: Label
-## Why the aimed thing would refuse, beside the same small icon as the red tag.
+## Why the aimed thing would refuse, beside the same small icon as the red banner.
 var target_refusal: HBoxContainer
 var target_refusal_label: Label
 var target_anchor: Vector2
 var target_layout_queued: bool = false
 var quiet_label: Label
 var quiet_panel: PanelContainer
-## The red tag above the crosshair (refusal_tag.gd).
+## The red banner above the pockets (refusal_tag.gd).
 var refusal_tag: RefusalTag
-## Whether the last thing said was a refusal: it stands on the red tag, and
+## Whether the last thing said was a refusal: it stands on the red banner, and
 ## everything else in the quiet panel at the bottom.
 var refused := false
 ## What the tag has to say, {"text", "left"}: the last refused press, and a reason nobody
@@ -265,7 +267,7 @@ func _ready() -> void:
 	crosshair.reset_size()
 	grip_ring = preload("res://scripts/grip_ring.gd").new()
 	root.add_child(grip_ring)
-	quiet_panel = panel_at(root,Vector2(0.5,1),Rect2(-250,-180,500,0))
+	quiet_panel = panel_at(root,Vector2(0.5,1),Rect2(-250,-QUIET_ABOVE,500,0))
 	quiet_panel.add_theme_stylebox_override("panel",style(SLATE,Color("a6bac322"),8))
 	quiet_label = label("",15)
 	quiet_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -398,7 +400,7 @@ func show_save_error(error: String) -> void:
 func show_pause(value: bool) -> void:
 	pause_panel.visible = value
 	pocket_bar.on_pause_changed(value)
-	# A red tag belongs to the hall or to the menu it came up in.
+	# A red banner belongs to the hall or to the menu it came up in.
 	if value != _in_menu:
 		_in_menu = value
 		_pressed = {}
@@ -462,7 +464,7 @@ func handle_manual_browser_input(event: InputEvent) -> bool:
 			return true
 	return browser.visible
 
-## A refused press shows its reason on the red tag, and shakes it. A click acts on the thing
+## A refused press shows its reason on the red banner, and shakes it. A click acts on the thing
 ## aimed at, so its reason is the one the prompt already shows, if any; a press for something
 ## else, Q's drop, gives its own. A success stands in the quiet panel, and leaves a reason
 ## nobody pressed for where it is.
@@ -517,7 +519,7 @@ func _show_said(shake: bool = false) -> void:
 	var said := _said()
 	# Said again while it shows, it stands where it is.
 	if not said.is_empty() and (shake or not refusal_tag.visible or refusal_tag.label.text != said.text):
-		refusal_tag.say(said.text,root.size,_aimed_boxes(),game.paused,shake)
+		refusal_tag.say(said.text,root.size,game.paused,shake)
 	refusal_tag.visible = not said.is_empty()
 
 func _step_said(delta: float) -> void:
@@ -535,28 +537,6 @@ func _step_said(delta: float) -> void:
 	else:_told = {}
 	_show_said()
 
-## Where the ghost, the thing aimed at, its prompt and the manual's arrow stand on the screen.
-func _aimed_boxes() -> Array[Rect2]:
-	var boxes: Array[Rect2] = []
-	if game.paused:return boxes
-	if target_panel.visible:boxes.append(target_panel.get_rect())
-	var cue = game.get("manual_cue_marker")
-	if is_instance_valid(cue) and cue.marker.visible:boxes.append(cue.marker.covers())
-	var aimed = game.target.get("node")
-	for shown in [game.ghost,aimed]:
-		if not is_instance_valid(shown) or not shown is MeshInstance3D or shown.mesh == null or not shown.is_visible_in_tree():continue
-		var solid: AABB = shown.mesh.get_aabb()
-		var box := Rect2()
-		for index in 8:
-			var corner: Vector3 = shown.global_transform*solid.get_endpoint(index)
-			if game.camera.is_position_behind(corner):
-				box = Rect2(Vector2.ZERO,root.size)
-				break
-			var at: Vector2 = game.camera.unproject_position(corner)
-			box = Rect2(at,Vector2.ZERO) if index == 0 else box.expand(at)
-		boxes.append(box)
-	return boxes
-
 func _process(delta: float) -> void:
 	pocket_bar.update_rope()
 	# Frame-time average with a short memory, redrawn ten times a second.
@@ -573,3 +553,5 @@ func _process(delta: float) -> void:
 	if game.paused:return
 	_quiet_left = maxf(0.0,_quiet_left-delta)
 	quiet_panel.visible = _quiet_left > 0.0
+	# Both at once, the quiet panel stands on the red banner.
+	quiet_panel.position.y = refusal_tag.position.y-quiet_panel.size.y-8 if refusal_tag.visible else root.size.y-QUIET_ABOVE

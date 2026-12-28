@@ -430,7 +430,7 @@ func record_rest(equipment: Node) -> void:
 	_rest[equipment.equipment_id] = equipment.capture()
 
 ## Errors always show text: a machine that becomes held by an obstruction or an
-## unmet condition says why once, on the red tag. Its first tick after start or load
+## unmet condition says why once, on the red banner. Its first tick after start or load
 ## only records, so a restored hold stays quiet until it changes. Machines that
 ## print their own reason (`reports_holds_itself`) are skipped.
 func _report_holds(items: Array, game: Node) -> void:
