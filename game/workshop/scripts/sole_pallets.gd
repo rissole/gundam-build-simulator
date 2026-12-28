@@ -195,6 +195,11 @@ func _lifting_right_foot() -> bool:
 func transport_shapes() -> Array[Dictionary]:
 	return _shapes if _lifting_right_foot() else []
 
+func lifted_visuals() -> Array:
+	if not _lifting_right_foot():return []
+	var home: Transform3D=_crane().load_body.global_transform.affine_inverse()
+	return pieces.map(func(piece):return [piece.visual.mesh,home*piece.visual.global_transform])
+
 ## The pallet's own supports where it is lifted from: the store stand under
 ## pallet #2, and the foot rig's pallet (still solid until the hook takes it)
 ## under pallet #1's model body.

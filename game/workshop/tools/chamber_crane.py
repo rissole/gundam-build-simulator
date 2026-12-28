@@ -62,8 +62,9 @@ def crane_tasks(layout, data, park):
             sign=False, up_y=high, console_position=data["crane"]["console"], park_position=list(park),
             overhead_y=23., endpoint_ids=["magnet_a", "magnet_b", "magnet_c"],
             magnetic_points=points, magnetic_normal=local((origin[0], origin[1]+1, origin[2])),
-            spreader_points=anchors, wedge_feet=list(FEET),
-            wedge_pads=[f"chamber_pad_{i}_{j}" for j in (1, 2, 3)],
+            spreader_points=anchors, rig_adapter="ring_catch", feet=list(FEET),
+            # Level over them the ring may touch what it stands on, and what it goes to.
+            level_contact=dict(lift=.05, seat=.3, rests=[f"chamber_pad_{i}_{j}" for j in (1, 2, 3)]),
             rig_clearance=3.215, sweep_rig=True, rack_contacts=[],
             source_pose=dict(position=start, rotation_degrees=rotation),
             receiver_pose=dict(position=seat, rotation_degrees=rotation),

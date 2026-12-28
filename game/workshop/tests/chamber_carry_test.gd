@@ -59,6 +59,7 @@ func carry(id: String) -> bool:
 	await caught_up(body)
 	if dest.x>corner and not await stride(body,KEY_A,Vector3.AXIS_X,dest.x+.1):return false
 	if not await stride(body,KEY_W,Vector3.AXIS_Z,-.22):return false
+	if id=="booster_ring_1":await wrong_stand(body)
 	driver.look(dest)
 	await caught_up(body)
 	expect(aimed("prep","station",station),"Offer "+station+" from the floor: "+told())
@@ -66,6 +67,28 @@ func carry(id: String) -> bool:
 	await frames(4)
 	expect(at(id)=="station:"+station,id+" stays on "+station+": "+toast())
 	return at(id)=="station:"+station
+
+## Held up to stand H, the first ring is refused with its own stand named and lit.
+func wrong_stand(body: WorkshopPart) -> void:
+	var other: String = game.runtime.definition("booster_ring_2").only_station
+	driver.look(game.stations[other].global_position)
+	await caught_up(body)
+	expect(target().get("station","")==other and shown().contains("Use stand G"),"at the wrong stand the prompt sends it to its own: "+str(target().get("station"))+" "+told()+" "+shown())
+	expect(not game.ghost.visible,"and no ghost shows there")
+	click()
+	await frames(4)
+	expect(at(build)=="held" and toast()=="Use stand G","a click there changes nothing: "+at(build)+" "+toast())
+	await frames(30)
+	var pads: Array = work.signs[station].pads
+	expect(game.manual_control_guidance.visible_controls==pads or not game.camera.is_position_in_frustum(pads[0].global_position),"stand G is lit: "+str(game.manual_control_guidance.visible_controls))
+	driver.look(pads[0].global_position)
+	await frames(4)
+	expect(game.manual_control_guidance.visible_controls==pads,"stand G glows: "+str(game.manual_control_guidance.visible_controls))
+	# Every other build with a place of its own is sent there the same way.
+	var words: String = work.send("bench_2_span")
+	expect(game.own_place("prep",BUILD)=="bench_2_span" and game.own_place("prep3",BUILD).is_empty() and words=="Use Workbench 2" and game.equipment.answer_controls(words).size()==2,"long work is sent to its workbench, both pads lit: "+words)
+	words = work.send(game.own_place("prep","power_core"))
+	expect(words=="Use the heavy module rig" and game.equipment.answer_controls(words).size()==1,"and the core's shell to its rig: "+words)
 
 func stride(body: WorkshopPart, code: Key, axis: int, goal: float) -> bool:
 	var direction := signf(goal-game.player.global_position[axis])

@@ -8,8 +8,10 @@ import struct
 from pathlib import Path
 
 
-def read(path):
-    raw = Path(path).read_bytes()
+def read(path): return decode(Path(path).read_bytes())
+
+
+def decode(raw):
     if len(raw) < 28 or struct.unpack_from('<III', raw) != (0x46546C67, 2, len(raw)):
         raise ValueError('Expected a complete GLB 2.0 file')
     chunks = {}; offset = 12
@@ -76,3 +78,21 @@ def subset(path, keep, stand=False, mirror={}):
     assert len(out["nodes"]) == len(keep) + len(mirror), (path, keep, mirror)
     out["buffers"][0]["byteLength"] = len(raw) + -len(raw) % 4
     return encode(out, bytes(raw))
+
+
+def refinish(raw, finishes):
+    """The GLB `raw` with some of its pieces in other materials: `finishes` is part number -> {old: new}."""
+    data, blob = decode(raw)
+    names = [m["name"] for m in data["materials"]]; changed = False
+    for node in data["nodes"]:
+        if "mesh" not in node: continue
+        new = finishes.get(node["extras"]["part_id"], {})
+        for p in data["meshes"][node["mesh"]]["primitives"]:
+            if not (want := new.get(names[p["material"]])): continue
+            if want not in names: data["materials"].append(dict(data["materials"][p["material"]], name=want)); names.append(want)
+            p["material"] = names.index(want); changed = True
+    if not changed: return raw
+    used = sorted({p["material"] for m in data["meshes"] for p in m["primitives"]}); data["materials"] = [data["materials"][i] for i in used]
+    for m in data["meshes"]:
+        for p in m["primitives"]: p["material"] = used.index(p["material"])
+    return encode(data, blob)

@@ -64,3 +64,67 @@ func fit_group(group: String) -> bool:
 func guide_at(command: String, ready: bool) -> bool:
 	var color: Color = latch.ghost.material.get_shader_parameter("glow_color")
 	return latch.ghost.is_visible_in_tree() and game.manual_control_guidance.objective.get("command","")==command and game.manual_progress.tracked().owner==build and color.is_equal_approx(Target.GHOST_READY_COLOR if ready else Target.GHOST_COLOR)
+
+## Pulls the catch knob by hand from the floor: all the way, or part way, which proves nothing.
+func stroke(full: bool) -> bool:
+	var state: Dictionary = latch.rings[build]
+	expect(guide_at("pull",false),"the catch has an amber pull target")
+	var selected := false
+	for x in [0.0,-.35,.35,-.7,.7]:
+		var entries: Array = latch._entries(build,"pull")
+		if entries.is_empty():break
+		await aim("knob",entries[0].point,front(station,x))
+		if aimed("equipment","action","pull:"+build):selected=true;break
+	expect(selected and game.player.is_on_floor(),"pull the catch from the floor: "+told()+" "+shown())
+	if not selected:return false
+	var pin: MeshInstance3D = latch._mesh(build,"BP-152")
+	var spring: MeshInstance3D = latch._mesh(build,"BP-153")
+	var rest := pin.position
+	driver.click()
+	await frames(1)
+	var event := InputEventMouseMotion.new()
+	var axis: Vector3 = game.runtime.node(build).global_basis*latch.OUT
+	var view: Basis = game.camera.global_basis
+	var toward := Vector2(axis.dot(view.x),-axis.dot(view.y))
+	event.relative = (toward.normalized() if toward.length()>.25 else Vector2.DOWN)*(58.0 if full else 24.0)
+	game.automation.send(event)
+	await frames(2)
+	expect(guide_at("pull",full),"green at full stroke only")
+	expect(not state.made.has("pull"),"wait for release")
+	expect(is_equal_approx(pin.position.distance_to(rest),.0135 if full else .00675) and spring.basis.determinant()<.8,"the spring compresses under the pin")
+	driver.click(MOUSE_BUTTON_LEFT,false,false)
+	await frames(12)
+	expect(pin.position.is_equal_approx(rest) and is_equal_approx(spring.basis.determinant(),1.0),"spring and catch return")
+	expect(state.made.has("pull")==full,"only a full pull proves the catch")
+	return state.made.has("pull")==full
+
+## All four from the front of the bench: what the ring hides, a click brings round. The aim may
+## meet another open place before the one meant, as good as it. With `save_after` screws in, the
+## bench is saved and loaded, and the rest goes on from there.
+func drive_screws(save_after := 0) -> bool:
+	var open: Array = latch.rings[build].groups["H-12035@track"].duplicate()
+	var brought := 0
+	while not open.is_empty():
+		var sid: String = open[0]
+		if not await taken(sid):return false
+		for x in [0.0,-.4,.4]:
+			await aim("workbench, at the screw's place",game.components.slot_point(build,sid),front(station,x))
+			if not _open_place(open) and work.offer().get("sid","") in open:
+				if await turning.brought(station):brought += 1
+				await aim("workbench, at the screw's place",game.components.slot_point(build,sid),front(station,x))
+			if _open_place(open):break
+		var place := str(target().get("sid",""))
+		expect(_open_place(open) and game.player.is_on_floor(),"reachable screw "+sid+": "+told())
+		if not _open_place(open):return false
+		click()
+		await frames(3)
+		expect(filled(build,place) and work.stands[station].pose.y==Vector3.UP,"seat "+place+": "+toast())
+		if not filled(build,place):return false
+		open.erase(place)
+		if 4-open.size()!=save_after:continue
+		await round_trip(1)
+		expect(open.all(func(id):return not filled(build,id)) and work.freedom(station)==Vector3.UP and not page_done(build,1),"loaded with %d of the four screws in, the ring still only spins"%save_after)
+	expect(brought>0,"a click brings the far screws' places round")
+	return true
+
+func _open_place(open: Array) -> bool:return open.any(func(sid):return aimed("component","sid",sid))

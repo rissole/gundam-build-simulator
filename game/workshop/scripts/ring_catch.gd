@@ -3,6 +3,7 @@ extends CraneParticipant
 ## to level on its stand (work_stands.gd) the ring catches there, and holds still for the crane.
 const Target = preload("res://scripts/rig_target.gd")
 const FinishedCopy = preload("res://scripts/finished_copy.gd")
+const Shoes = preload("res://scripts/ring_shoes.gd")
 const FIRST := "booster_ring_1"
 const SECOND := "booster_ring_2"
 const LABELS = {"pull":"Pull the catch knob and let go","level":"Turn the screw ring level"}
@@ -10,6 +11,7 @@ const OUT := Vector3(.70710678,0,-.70710678)
 const TRAVEL := .0135
 const PULL := "Pull the catch knob"
 const LEVEL := "Turn the ring level"
+const UNFINISHED := "Finish the screw ring"
 ## How near level (radians) the ring catches.
 const CATCH := .3
 var rings := {}
@@ -17,6 +19,7 @@ var wedge_owner := {}
 var ghost: Target
 var guided := ""
 var goal := ""
+var shoes: RefCounted
 
 func setup(workshop: Node) -> void:
 	game = workshop
@@ -24,6 +27,8 @@ func setup(workshop: Node) -> void:
 	ghost = Target.new(game.runtime)
 	ghost.name = "CatchTarget"
 	add_child(ghost)
+	shoes = Shoes.new(game)
+	_watch_crane.call_deferred()
 	for id in game.model.assemblies:
 		var d: Dictionary = game.runtime.definition(id)
 		if not d.has("ring_catch"):continue
@@ -117,9 +122,16 @@ func controls() -> Array[Dictionary]:
 
 func action_error(action: String) -> String:
 	var id := action.get_slice(":",1)
-	if action.begins_with("swap:"):return _copy().shortage(id) if _offer(id) else "Finish the first ring"
-	if action.begins_with("level:"):return "" if rings.has(id) and _can_level(id) else "Finish the screw ring"
-	return "" if rings.has(id) and _can_pull(id) else "Pull knob first"
+	if not rings.has(id):return super(action)
+	if action.begins_with("next:"):return ""
+	if action.begins_with("swap:"):return _copy().shortage(id) if _offer(id) else ask("next:"+FIRST,"Finish the first ring")
+	if action.begins_with("level:"):return "" if _can_level(id) else _unfinished(id)
+	return "" if _can_pull(id) else ask("next:"+id,"Fit the pull knob")
+
+## A screw ring that isn't ready for its wedge ring, with what comes next on it lit: the pull, else
+## the place of its next piece, or the ring where it lies before it hangs on its stand.
+func _unfinished(id: String) -> String:
+	return ask("pull:"+id,PULL) if _can_pull(id) else ask("next:"+id,UNFINISHED)
 
 func request(action: String) -> String:
 	var error := action_error(action)
@@ -206,7 +218,7 @@ func seat_work(station: String, pose: Basis) -> Basis:
 
 func work_goal(station: String) -> Variant:
 	var id := _on(station)
-	return Basis.IDENTITY if not id.is_empty() and guided==id and goal=="level" and not rings[id].made.has("level") else null
+	return Basis.IDENTITY if not id.is_empty() and guided==id and goal=="level" and _can_level(id) and not rings[id].made.has("level") else null
 
 func placement_error(id: String, sid: String) -> String:
 	return _crane_error(id) if rings.has(id) and sid in rings[id].groups["H-12035@track"] and _filled(id,"BP-156") else ""
@@ -214,8 +226,7 @@ func placement_error(id: String, sid: String) -> String:
 func start_error(uid: String) -> String:
 	var id: String = wedge_owner[uid]
 	if _filled(id,"BP-156"):return ""
-	if not _station(id) or not game.model.milestone(id,"pilot"):return "Finish the screw ring"
-	if not rings[id].made.has("pull"):return ask("pull:"+id,PULL)
+	if not _can_level(id):return _unfinished(id)
 	if not rings[id].made.has("level"):return ask("level:"+id,LEVEL)
 	return ""
 
@@ -223,6 +234,13 @@ func receiving_error(uid: String = "", _destination: String = "") -> String:
 	return start_error(uid)
 
 func seat_holds(_uid: String = "") -> bool:return true
+
+# The crane's rig adapter for the wedge rings (guided_receiver.gd, ring_shoes.gd).
+func _watch_crane() -> void:
+	_crane().changed.connect(func():if _crane()._adapter()!=self:shoes.put_away())
+func end_transform(frame: Transform3D, index: int) -> Transform3D:return shoes.end_transform(frame,index)
+func rig_solids(frame: Transform3D, _amount: float = 0.0) -> Array[Dictionary]:return shoes.solids(frame)
+func refresh_rig() -> void:shoes.pose()
 
 func manual_commands() -> Array:return LABELS.keys()
 func command_label(action: String, _task: String = "") -> String:return LABELS.get(action,"")
@@ -242,20 +260,38 @@ func _entries(id: String, work: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if work=="level":
 		result.append(control_entry(game.assembly_node(id),"level:"+id,"",0.0,{"point":game.stations[rings[id].stand].global_position}))
+	elif work=="next":
+		result.append(control_entry(game.assembly_node(id),"next:"+id,"",0.0,{"point":_next_place(id)}))
 	else:
 		for entry in controls():
 			if entry.action==work+":"+id:result.append(entry)
 	return result
 
+func _next_place(id: String) -> Vector3:
+	if _station(id):
+		for sid in game.runtime.definition(id).manual[0].slots:
+			if game.model.assemblies[id].slots[sid].is_empty():return game.slot_pose(id,sid).origin
+	return game.assembly_node(id).global_position
+
 func way_controls(way: Array) -> Array[Dictionary]:
 	return _entries(str(way[0]).get_slice(":",1),str(way[0]).get_slice(":",0))
 
 func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
+	var id := _tracked()
+	return _entries(id,objective.command) if not id.is_empty() and action_error(objective.command+":"+id).is_empty() else ([] as Array[Dictionary])
+
+## The wedge ring's page can be opened with the catch still to pull: that is lit instead.
+func _manual_refusal(objective: Dictionary) -> String:
+	var id := _tracked()
+	return action_error(objective.command+":"+id) if not id.is_empty() else ""
+
+func _tracked() -> String:
 	var id := str(game.manual_progress.tracked().get("owner",""))
-	if rings.has(id):return _entries(id,objective.command)
-	return []
+	return id if rings.has(id) else ""
 
 func _follow() -> void:
+	if guided.is_empty():return
+	if goal=="level" and _can_level(guided)!=ghost.visible:refresh_ghost()
 	if guided.is_empty() or not ghost.visible:return
 	var pose: Transform3D = game.runtime.node(guided).global_transform
 	if goal=="level":
@@ -267,10 +303,11 @@ func refresh_ghost() -> void:
 	guided = ""
 	var guide = game.get("manual_control_guidance")
 	if not guide is Object or guide.get("machine")!=self:ghost.clear();return
-	var id := str(game.manual_progress.tracked().get("owner",""))
-	if not rings.has(id) or not _station(id):ghost.clear();return
+	var id := _tracked()
+	if id.is_empty() or not _station(id):ghost.clear();return
 	guided = id
 	goal = guide.objective.command
+	if goal=="level" and not _can_level(id):ghost.clear();return
 	if goal=="level":
 		ghost.show_target(id,game.runtime.node(id).global_transform)
 		Target.show_ready(ghost.material,rings[id].made.has("level"))

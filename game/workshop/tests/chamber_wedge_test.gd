@@ -32,32 +32,12 @@ func seat_and_bolt() -> bool:
 	var spun: Basis = work.stands[station].pose
 	expect(spun.y==Vector3.UP and spun.get_euler().y>.2,"the loose wedge ring spins with the screw ring and never tips: "+str(spun.get_euler()))
 	await round_trip(1)
-	if not await drive_screws():return false
+	if not await drive_screws(2):return false
 	expect(page_done(build,1) and game.model.milestone(build,"ready"),"the four bolts secure the wedge")
 	var tipped := Basis(Vector3.RIGHT,.7)*Basis(Vector3.UP,.5)
 	await pose_to(station,tipped)
 	expect(work.freedom(station)==Vector3.ZERO,"bolted, it turns any way")
 	expect(not latch.busy_reason("build:"+build).is_empty(),"park on stand G")
-	return true
-
-## All four from the front of the bench: what the ring hides, a click brings round.
-func drive_screws() -> bool:
-	var brought := 0
-	for sid in latch.rings[build].groups["H-12035@track"]:
-		if not await taken(sid):return false
-		for x in [0.0,-.4,.4]:
-			await aim("workbench, at the screw's place",game.components.slot_point(build,sid),front(station,x))
-			if not aimed("component","sid",sid) and work.offer().get("sid","")==sid:
-				if await turning.brought(station):brought += 1
-				await aim("workbench, at the screw's place",game.components.slot_point(build,sid),front(station,x))
-			if aimed("component","sid",sid):break
-		expect(aimed("component","sid",sid) and game.player.is_on_floor(),"reachable screw "+sid+": "+told())
-		if not aimed("component","sid",sid):return false
-		click()
-		await frames(3)
-		expect(filled(build,sid) and work.stands[station].pose.y==Vector3.UP,"seat "+sid+": "+toast())
-		if not filled(build,sid):return false
-	expect(brought>0,"a click brings the far screws' places round")
 	return true
 
 func swap_catch() -> void:
