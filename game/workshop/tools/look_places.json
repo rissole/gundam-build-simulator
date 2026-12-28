@@ -2342,6 +2342,13 @@
    "hud": "play"
   },
   {
+   "id": "crane-landing-lamps",
+   "title": "The hip on the hook over the gantry, its two landing lamps on the bearing heads",
+   "stage": "pelvis",
+   "ride": "landing",
+   "look": [11.12, 11.0, 27.175]
+  },
+  {
    "id": "orientation-movement",
    "title": "Orientation room, the movement step with its Zoom row",
    "stage": "orientation",

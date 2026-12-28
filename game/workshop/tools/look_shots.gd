@@ -10,7 +10,7 @@ extends SceneTree
 ## objective "row" (from 0; what is already done is passed), as the cue walk does it. "by" a build: feet and look are measured from the stand it hangs on, "turned" there by TURN and TILT. "wound" sets how far a pipe or hose end is on, 0 to 1.
 ## "trolley" stands the parts trolley at x, z and turn ("at") with heavy kinds on its deck ("load").
 ## "lift" is how high the chest lift's frame stands (1.0, parked, without it).
-## "ride" stands the player on the crane with its controls taken, the hook that many metres over the next load's lifting points; 0 leaves it where it waits. Without a look, aimed at Operate.
+## "ride" stands the player on the crane with its controls taken, the hook that many metres over the next load's lifting points; 0 leaves it where it waits. Without a look, aimed at Operate. "landing" has that load on the hook over where it comes down.
 ## "blocked" is a point where something solid, unseen, stands in the way, for a control that shows what it refuses.
 ## --check draws nothing: it says whether the player fits there and what the view meets first.
 const PLACES = "res://tools/look_places.json"
@@ -199,7 +199,7 @@ func take(place: Dictionary, stage: String) -> void:
 		var problem := await prepare(place)
 		if not problem.is_empty():skip(place,problem);return
 	if place.has("ride"):
-		var problem := await ride(float(place.ride))
+		var problem: String = await (carry() if place.ride is String else ride(float(place.ride)))
 		if not problem.is_empty():skip(place,problem);return
 		feet = player.global_position
 	var lift: Node = game.equipment.get_equipment("chest_lift")
@@ -314,6 +314,18 @@ func ride(above: float) -> String:
 		driver.look(crane.ride.operate_cap.global_position);driver.tap(KEY_E)
 		for tick in 4:await physics_frame
 	return "" if crane.ride.controls_ui.is_open else "The crane's controls were not taken."
+
+func carry() -> String:
+	var crane: Node = game.equipment.get_equipment("service_crane")
+	var stages: RefCounted = load("res://scripts/build_stages.gd").new(game)
+	var error: String = stages.gantry_front("upper",true)
+	if error.is_empty():error = stages._commands(crane,(["pickup"] if crane.station != "source" else [])+["down"])
+	if not error.is_empty():return error
+	stages.supply_rig(crane,true)
+	error = stages._commands(crane,["up","go:receiver"])
+	game.player.global_position = crane.ride._deck_world()+Vector3.UP*.05;game.player.velocity = Vector3.ZERO
+	for tick in 4:await physics_frame
+	return error
 
 ## A place this version of the game can't show: a note in the index, not a failed run.
 func skip(place: Dictionary, reason: String) -> void:
