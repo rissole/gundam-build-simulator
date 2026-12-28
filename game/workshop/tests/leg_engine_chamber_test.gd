@@ -32,7 +32,7 @@ func knob_turned(move: String, title: String) -> bool:
 		await frames(20)
 		if not work.offer().is_empty():break
 	expect(not work.offer().is_empty() and game.hud.work_rows[0].is_visible_in_tree() and not game.manual_cue_marker.arc.visible,"the hand knob faces away: empty hands are offered the click, with no arrow round the engine: "+told())
-	expect(game.manual_control_guidance.outlines.any(func(outline):return is_instance_valid(outline.focused)) and game.manual_control_guidance.marked != null,"and it glows through the engine under the manual's arrow")
+	expect(game.manual_control_guidance.outlines.any(func(outline):return is_instance_valid(outline.focused)) and game.manual_control_guidance.marked != null,"and it glows through the engine under the manual's arrow: %s, %s"%[game.manual_control_guidance.visible_controls,game.interaction_outline.focused])
 	expect(await turning.brought(SPAN) and work.controls_on(SPAN).any(work.seen),"the click brings the hand knob round")
 	var done := await super.knob_turned(move,title)
 	await pose_to(SPAN,was)

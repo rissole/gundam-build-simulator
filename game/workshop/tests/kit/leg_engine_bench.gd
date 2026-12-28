@@ -188,26 +188,28 @@ func knob_turned(move: String, title: String) -> bool:
 			# Held open by the hand, shut by the spring as soon as it lets go.
 			driver.click(MOUSE_BUTTON_LEFT);await frames(1)
 			for step in 24:
-				var event := InputEventMouseMotion.new();event.relative = Vector2(way*24.0,0)
+				var event := InputEventMouseMotion.new();event.relative = way*24.0
 				game.automation.send(event);await frames(1)
 			await frames(20)
 			expect(crank().opened(BUILD) == 1.0,title+": the knob holds the throat open against the spring: %.2f"%crank().opened(BUILD))
 			expect(crank().engines[BUILD].made.has(move),title+": opening it is a move of its own")
 			driver.click(MOUSE_BUTTON_LEFT,false,false);await frames(1)
 			return crank().engines[BUILD].made.has(move)
-		await driver.drag(Vector2(way*(560.0 if goal > 0.0 else -560.0),0),24)
+		await driver.drag(way*(560.0 if goal > 0.0 else -560.0),24)
 	await frames(30)
 	expect(is_equal_approx(crank().opened(BUILD),goal) and crank().engines[BUILD].made.has(move),title+": "+move+" leaves the throttle "+("open" if goal > 0.0 else "shut")+": %.2f %s"%[crank().opened(BUILD),crank().engines[BUILD].made])
 	return crank().engines[BUILD].made.has(move)
 
 ## Which way along the screen the knob is pulled to open.
-func knob_way() -> float:
+func knob_way() -> Vector2:
 	var before: float = crank().engines[BUILD].angle
-	crank().engines[BUILD].angle = .5
-	crank().drag("crank:"+BUILD,Vector2(1,0))
-	var way: float = signf(crank().engines[BUILD].angle-.5)
+	var way := Vector2.ZERO
+	for along in [Vector2.RIGHT,Vector2.DOWN]:
+		crank().engines[BUILD].angle = .5
+		crank().drag("crank:"+BUILD,along)
+		way += along*(crank().engines[BUILD].angle-.5)
 	crank().engines[BUILD].angle = before
-	return way
+	return way.normalized()
 
 func at_knob(label: String) -> bool:
 	var knob: Node3D = crank()._mesh(BUILD,crank().engines[BUILD].spec.knob[0])

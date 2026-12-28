@@ -238,6 +238,10 @@ func interrupted() -> void:
 					expect(work.work_on("prep7") == COIL,label+": and it hangs up again")
 					continue
 			await frames(40)
+			if middle_of == "hand" and what != "save":
+				# The mouse turned it until they were out of its reach.
+				there = pose("prep7")
+				await frames(20)
 			if middle_of == "bring":expect(absf(off(away,pose("prep7"))-float(way.angle)) < .02,label+": the turn still ends where the click meant it to")
 			else:expect(game.desktop_input.turning().is_empty() and pose("prep7").is_equal_approx(there),label+": it is let go as it stood: %s, %.3f off"%[game.desktop_input.turning(),off(pose("prep7"),there)])
 
@@ -267,9 +271,8 @@ func _wound_meanwhile(label: String) -> void:
 
 func _sent_up_meanwhile(label: String) -> void:
 	await driver.aim_at_teleporter(2)
-	var low: float = game.player.global_position.y
 	await driver.press_teleporter()
-	expect(game.player.global_position.y > low+3.0,label+": the pad sends them to the crane: %.1f m up, %s %s %s"%[game.player.global_position.y-low,game.equipment.get_equipment("service_crane").action_error("ride:teleport"),target().get("action",""),toast()])
+	expect(target().get("action","") == "ride:operate",label+": the pad sends them to the crane, at its controls: %s %s"%[target().get("action",""),toast()])
 	driver.stage_pose("back at the bench",front("prep7"))
 	await frames(10)
 

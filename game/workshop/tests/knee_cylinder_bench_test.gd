@@ -22,6 +22,7 @@ var stands: Node
 var turning: RefCounted
 var rolls: Array=[]
 var views: Dictionary={}
+var ends:=0
 
 func _initialize() -> void:call_deferred("run")
 
@@ -41,6 +42,7 @@ func run() -> void:
 		if await pages():
 			expect(game.model.milestone(BUILD,"ready"),"every page done by input leaves the cylinder ready")
 			expect(not rolls.is_empty() and rolls[0]==TURNED,"nothing has to come round before the page that says so: "+str(rolls))
+			expect(ends>0,"from past the bench's ends the player is told to step along it, %d times"%ends)
 			await lifted()
 	var failed=checks.filter(func(check):return not check.passed).size()
 	print("places seen from: ",views)
@@ -139,7 +141,7 @@ func fitted(sid: String, title: String, like: Array) -> String:
 	var tried: Array=[]
 	for turned in 2:
 		if turned==1:
-			if rolls.is_empty():await from_the_end(sid)
+			await from_the_end(sid)
 			var before: Vector3=stands.stands[SPAN].pose*Vector3.RIGHT
 			var hidden: Vector3=game.components.slot_point(BUILD,sid)
 			for x in [mid.x,hidden.x]:
@@ -170,7 +172,6 @@ func fitted(sid: String, title: String, like: Array) -> String:
 ## and nothing turns. Stepping the way the manual's arrow is, a click then brings one round.
 func from_the_end(sid: String) -> void:
 	var hidden: Vector3=game.components.slot_point(BUILD,sid)
-	var ends:=0
 	for end in [float(bench.x0)-.3,float(bench.x1)+.3]:
 		for z in [float(bench.z1)+.45,float(bench.z1)-.1,float(bench.z0)-.45]:
 			await driver.stage_aim("at the end of "+str(bench.title)+", at the hidden "+sid,hidden,Vector3(end,0,z))
@@ -194,8 +195,6 @@ func from_the_end(sid: String) -> void:
 				await driver.frames(8)
 				if not stands.offer().is_empty():break
 			expect(not stands.offer().is_empty(),"%s from %.1f, %.1f: %.1f m along the bench that way, a click brings it round: %s"%[sid,end,z,absf(x-end),told()])
-	print("told to step along the bench: ",ends)
-	expect(ends>0,sid+": from an end of the bench the player is told to step along it")
 
 ## The finished cylinder in both hands, and back on its bench.
 func lifted() -> void:

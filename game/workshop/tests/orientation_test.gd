@@ -88,14 +88,16 @@ func ticks(game: Node) -> Array:
 	return game.manual_progress.evaluation("door_lock",0).get("ticked",[]).map(func(t):return bool(t))
 
 ## Holds one `kind` from the pockets, aims at the cog's `sid` from the aisle and
-## returns [the hold it says to turn, arc shown] once the cue settles.
+## returns [the hold it says to turn, whether the place glows through the cog and no arrow
+## says turn] once the cue settles.
 func turn_cue(game: Node, kind: String, sid: String) -> Array:
 	# The whole stack, as E at its drawer takes it.
 	if game.model.pocket_for(kind) < 0:game.model.stock_pocket(kind)
 	game.selected_kind = kind
 	var feet := Vector3(-21.65,game.equipment.get_equipment("orientation").spec.annex.floor+.03,2.3)
-	await preload("res://tests/kit/player_driver.gd").new(game).stage_aim(sid,game.components.slot_point("drive_cog",sid),feet,20)
-	return [game.manual_placement_guidance.turn_way.get("station",""),game.manual_cue_marker.arc.visible]
+	var driver := PlayerDriver.new(game)
+	await driver.stage_aim(sid,game.components.slot_point("drive_cog",sid),feet,20)
+	return [game.manual_placement_guidance.turn_way.get("station",""),WorkTurning.new(game,driver).glows_through("drive_cog",sid) and not game.manual_cue_marker.arc.visible]
 
 ## Clicks the aimed, hidden seat; true when that brought one of `sids` into sight and fitted none.
 func click_brings(game: Node, sids: Array) -> bool:
@@ -206,11 +208,11 @@ func run() -> void:
 	await frames(2)
 	expect(seen.call("OR-120__001") and not seen.call("H-12025__001") and not seen.call("H-12025__002"),"from the aisle the cell bore faces the player and the screw seats face the wall: "+str([seen.call("OR-120__001"),seen.call("H-12025__001"),seen.call("H-12025__002")]))
 	# The turn cue (game-wide): with the screws in hand every screw seat faces away,
-	# so an arc shows under the work; clicking the hidden seat fits nothing and brings
+	# so they glow through the cog; clicking the hidden seat fits nothing and brings
 	# it round. The cell comes on the same trip (the cue shows destinations once the trip is carried).
 	game.model.stock_pocket("or-120")
 	var screw_cue: Array=await turn_cue(game,"h-12025","H-12025__001")
-	expect(screw_cue==["prep5",true],"a screw in hand, every seat facing away: the arc shows the way round: "+str(screw_cue))
+	expect(screw_cue==["prep5",true],"a screw in hand, every seat facing away: they glow through the cog: "+str(screw_cue))
 	expect(await click_brings(game,["H-12025__001","H-12025__002"]),"clicking the hidden screw seat fits nothing and brings a seat round")
 	game.equipment.get_equipment("work_stands").set_pose("prep5",Basis.IDENTITY)
 	# Both seats are still physically hidden off to the side. A partial turn
@@ -234,7 +236,7 @@ func run() -> void:
 	game.automation.fill("drive_cog",-1,["H-12025__001","H-12025__002"])
 	# Turned round for the screws, the cell bore now faces away: the same cue.
 	var cell_cue: Array=await turn_cue(game,"or-120","OR-120__001")
-	expect(cell_cue==["prep5",true],"the cell in hand after the screws, its bore facing away: the arc again: "+str(cell_cue))
+	expect(cell_cue==["prep5",true],"the cell in hand after the screws, its bore facing away: it glows through too: "+str(cell_cue))
 	expect(await click_brings(game,["OR-120__001"]),"clicking the hidden cell bore fits nothing and brings it round")
 	game.model.transfer("or-120","pocket","bin")
 	stands.set_pose("prep5",Basis.IDENTITY)

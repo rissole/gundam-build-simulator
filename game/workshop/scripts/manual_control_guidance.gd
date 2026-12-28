@@ -188,9 +188,10 @@ func update() -> void:
 		if not game.camera.is_position_in_frustum(entry.get("point",node.global_position)):continue
 		# The cue rests while E holds this control, so the player knows they found it.
 		if _same(entry,held):continue
-		# Pickup/obstruction focus wins over the quieter manual cue.
+		# Pickup/obstruction focus wins over the quieter manual cue, but for a control on
+		# the aimed build: only its glow tells where on it that is, through it if need be.
 		var focus: Node3D = game.interaction_outline.focused
-		if is_instance_valid(focus) and (focus==node or focus.is_ancestor_of(node)):continue
+		if is_instance_valid(focus) and (focus==node or focus.is_ancestor_of(node) and not entry.has("on_build")):continue
 		if eligible.size()<MAX_CONTROLS and not eligible.has(node):eligible.append(node)
 	visible_controls = eligible
 	var eye: Vector3 = game.camera.global_position
