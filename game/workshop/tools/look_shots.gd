@@ -426,7 +426,7 @@ func take_part(kind: String) -> bool:
 	var at: Vector3 = game.storage.aim_point(bin)
 	for away in [1.2,.8,1.6]:
 		var feet: Vector3 = at+bin.global_basis.z*away
-		if await perform({"feet":[feet.x,0,feet.z],"look":[at.x,at.y,at.z]}) and game.hands.occupied():return true
+		if await perform({"feet":[feet.x,0,feet.z],"look":[at.x,at.y,at.z]}) and (game.hands.occupied() or game.model.pocket_for(kind) >= 0):return true
 	return false
 
 ## Where the player stands for this place: without feet or an eye, where the stage started them.

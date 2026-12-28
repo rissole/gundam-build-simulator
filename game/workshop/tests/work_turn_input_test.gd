@@ -166,10 +166,11 @@ func brought_round() -> void:
 			await frames(16)
 			way = work.offer()
 		var before := pose("prep7")
+		game.hud.toast_time = 0
 		var said := toast()
 		click()
 		await frames(5)
-		expect(not work.stands.prep7.bring.is_empty(),sid+": a click brings it round")
+		expect(not work.stands.prep7.bring.is_empty() and not game.hud.refusal_tag.visible,sid+": a click brings it round, with no refusal")
 		click()
 		for tick in 30:
 			await frames(1)

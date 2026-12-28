@@ -188,7 +188,8 @@ func update_target() -> void:
 	# One connection stands for them all, at the best score any of them has, so
 	# which one the aim means never changes how they rank against the controls,
 	# stock and builds around them.
-	var chosen := aimed_connection(scored)
+	var meant := aimed_connection(scored)
+	var chosen := _part_first(scored,meant)
 	if chosen >= 0:
 		for entry in scored:
 			if entry.candidate.type == "component" and not (precise_snap and entry.candidate.get("discovery_only",false)):scored[chosen].score = minf(scored[chosen].score,entry.score)
@@ -207,9 +208,11 @@ func update_target() -> void:
 		var entry: Dictionary = scored[i]
 		var candidate: Dictionary = entry.candidate
 		if candidate.type in ["component","mount"]:
-			if not on_work.is_empty() and candidate.get("discovery_only",false):continue
+			# A place that answers for the hole aimed at counts as that hole.
+			var stands_in: bool = i == chosen and chosen != meant
+			if not on_work.is_empty() and candidate.get("discovery_only",false) and not stands_in:continue
 			if control_ready and not candidate.get("compatible",true):continue
-			if control_aimed and candidate.type == "component" and not snap_candidate_valid(candidate,_valid_memo):continue
+			if control_aimed and candidate.type == "component" and (stands_in or not snap_candidate_valid(candidate,_valid_memo)):continue
 		if precise_snap and candidate.get("discovery_only",false):continue
 		if candidate.type == "component" and i != chosen:continue
 		if candidate.type == "bin" and game.bins[candidate.kind].has_meta("front") and _control_before(scored,candidate.point):continue
@@ -396,6 +399,20 @@ func aimed_connection(scored: Array[Dictionary]) -> int:
 			best = i
 			best_rank = rank
 	return best
+
+## `chosen`, or if that hole waits on the very part in hand, where that part goes first: a prompt
+## never asks for what the player holds (playtest 2026-12-29). None when that is out of the way.
+func _part_first(scored: Array[Dictionary], chosen: int) -> int:
+	var held: String = game.model.held_item()
+	var kind: String = game.model.items[held].kind if not held.is_empty() else (game.selected_kind if _fitting_part else "")
+	if chosen < 0 or kind.is_empty():return chosen
+	var hole: Dictionary = scored[chosen].candidate
+	var next: String = game.model.next_connection(hole.owner,hole.sid)
+	if next == hole.sid or game.model.slot_definition(hole.owner,next).get("accepts","") != kind:return chosen
+	for i in scored.size():
+		var candidate: Dictionary = scored[i].candidate
+		if candidate.type == "component" and candidate.owner == hole.owner and candidate.sid == next:return i
+	return -1
 
 ## Aimed at and ready for the part in hand; then aimed at and highlighted by the
 ## manual (`cued`); then, hidden or out of the aim, where the part is `meant` for:
@@ -894,7 +911,7 @@ func stand_request(point: Vector3, owner: String, depth: float) -> String:
 	var registry = game.get("equipment")
 	var stands = registry.get_equipment("work_stands") if registry != null and registry.has_method("get_equipment") else null
 	if stands == null or not stands.hides(owner,point,depth):return ""
-	return "Wrong side" if stands.turns_to(owner,game.target.get("sid",game.target.get("mount","")),game.target.get("build","")) else "Step along the bench"
+	return stands.wrong_side(owner,game.target.get("sid",game.target.get("mount","")),game.target.get("build",""))
 
 func snap_guidance_available() -> bool:
 	# Discovery is feedback only. Placement keeps its normal reach, carrying

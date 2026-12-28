@@ -59,10 +59,11 @@ class Stands extends Node:
 	func places(list: Array) -> Array:return list.map(func(p):return {"sid":p.sid,"point":Vector3.ZERO})
 	func seen(found: Dictionary) -> bool:return not hidden.get(found.sid,false)
 	func offer() -> Dictionary:return offered
+	func step_along() -> Dictionary:return {}
 	func way_round(at: String,_found: Array) -> Dictionary:return {"station":at,"axis":Vector3.UP*signf(angle),"angle":absf(angle)}
 	var at_work=false
 	func attended(id: String) -> bool:return at_work and id==station
-	func point_way(marker: Node3D,way: Dictionary) -> void:marker.turn_around(Vector3.UP*way.axis.y,Vector3(0,0,-2),.5)
+	func point_way(marker: Node3D,way: Dictionary) -> void:marker.turn_around(Vector3.DOWN,Vector3(0,0,-2),.5,-way.axis.y)
 class Registry extends RefCounted:
 	var stands: Node
 	func get_equipment(id: String) -> Node:return stands if id=="work_stands" else null
@@ -277,7 +278,7 @@ func turn_cue(cue) -> void:
 	stands.station="near";cue.update();game.paused=true;cue.update()
 	expect(cue.turn_way.is_empty() and not cue.cue_marker.arc.visible,"Pause clears the turn cue")
 	game.paused=false
-	cue.cue_marker.turn_around(Vector3.UP,Vector3(0,0,-2),.2)
+	cue.cue_marker.turn_around(Vector3.UP,Vector3(0,0,-2),.2,1.0)
 	cue.cue_marker.point_at(AABB(Vector3(0,0,-5),Vector3.ONE))
 	expect(cue.cue_marker.arc.visible,"Pointing the cone leaves the turn arc alone")
 	cue.cue_marker.clear()

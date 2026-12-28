@@ -10,7 +10,8 @@ extends Node3D
 ## over the middle of the group, and went out within reach).
 ## When every destination faces away from the player on a workbench's work, near enough to
 ## reach, their glows shine through that work more strongly, and so does any other place a
-## click on the work would bring round (work_stands.gd offer()). Until the player aims at the
+## click on the work would bring round (work_stands.gd offer()) or a step along the bench would
+## show, the marker then on the spot to step to (step_along()). Until the player aims at the
 ## work the marker's bent arrow shows the way a click takes it.
 ## Before the player carries what the step's next stretch of hand work takes,
 ## the cue points to where to get it instead, all in one trip (pickup_sources(),
@@ -654,7 +655,7 @@ func update() -> void:
 		_show_component(used,mesh,places[-1].frame,hidden_material if turning else ready_material if placement.get("ready",false) else material)
 		used += 1
 	if brought.has("build"):_show_assembly(brought,hidden_material)
-	elif not brought.is_empty() and used < component_ghosts.size():_show_component(used,game.source[game.model.slot_definition(brought.owner,brought.sid).pose_source].mesh,game.slot_pose(brought.owner,brought.sid),hidden_material)
+	elif brought.has("sid") and used < component_ghosts.size():_show_component(used,game.source[game.model.slot_definition(brought.owner,brought.sid).pose_source].mesh,game.slot_pose(brought.owner,brought.sid),hidden_material)
 	# Every source of the trip glows; the marker points at one.
 	var outline = game.get("interaction_outline")
 	var focus: Node3D = outline.focused if outline != null else null
@@ -676,6 +677,7 @@ func update() -> void:
 			place.merge({"box":box if box is AABB else AABB(),"frame":place["for"].node.global_transform})
 		var ready: bool = place.key == aimed.get("key") and sources.is_empty() and game.ghost_material.albedo_color == game.SNAP_READY_COLOR
 		cue_marker.mark(place.point,place.box,place.frame,"part",AABB(),ready)
+	if brought.has("spot"):cue_marker.mark(brought.spot,AABB(),Transform3D.IDENTITY,"step")
 	if turning and not _stands().attended(turn_way.station):_stands().point_way(cue_marker,turn_way)
 
 ## The point the player aims at to put or take the build of `placement`, and its
@@ -724,13 +726,20 @@ func _sees(place: Dictionary) -> bool:
 
 func _stands() -> Node:return game.equipment.get_equipment("work_stands") if game.get("equipment") != null else null
 
-## The connection a click on the aimed work brings round, as a placement, when it is none of
-## `list`: the step still has parts to fetch, or the part in hand is for another page. Or {}.
+## The connection a click on the aimed work brings round, or a step along the bench shows, as a
+## placement: without its "owner" and "sid" when `list` has it, else the step still has parts to
+## fetch, or the part in hand is for another page. "spot" is where to step. Or {}.
 func _brought_round(list: Array[Dictionary]) -> Dictionary:
 	var stands = _stands()
-	var way: Dictionary = stands.offer() if stands != null else {}
-	if not way.get("connection",false) or list.any(func(placement):return placement.has("build") and not way.child.is_empty() or placement.get("owner","") == way.owner and placement.get("sid","") == way.sid):return {}
-	return {"owner":way.owner,"sid":way.sid} if way.child.is_empty() else {"owner":way.owner,"sid":way.sid,"build":way.child}
+	if stands == null:return {}
+	var way: Dictionary = stands.offer()
+	if way.is_empty():way = stands.step_along()
+	if not way.get("connection",false):return {}
+	var result := {"spot":way.spot} if way.has("spot") else {}
+	if list.any(func(placement):return placement.has("build") and not way.child.is_empty() or placement.get("owner","") == way.owner and placement.get("sid","") == way.sid):return result
+	result.merge({"owner":way.owner,"sid":way.sid})
+	if not way.child.is_empty():result.build = way.child
+	return result
 
 func _show_component(index: int, mesh: Mesh, at: Transform3D, glow: ShaderMaterial) -> void:
 	var ghost := component_ghosts[index]

@@ -37,6 +37,10 @@ const OFF_AIM = 2.0
 const TIPPED = .4
 const CHANGE = .35
 const LOOK_SECONDS = .1
+## How far along the bench a place that no turn shows from here is looked for, and how closely.
+const STEP_ALONG = "Step along the bench"
+const STEP_REACH = 1.8
+const STEP = .3
 ## How far past the first sight of a place work that only rolls goes, in radians.
 const PAST = .25
 ## Station -> {"pose": how its work is turned from as it was hung, in the bench's frame,
@@ -54,8 +58,9 @@ var _offered_age := INF
 ## Station -> the way round to a control the step asks for, and seconds since they were looked for.
 var _ways := {}
 var _ways_age := INF
-## The last answer of turns_to(): {"key","at","shown"}.
+## The last answer of turns_to(): {"key","at","shown"}, and of _spot_for(): {"key","at","spot","away"}.
 var _turnable := {}
+var _stepped := {}
 
 func setup(workshop: Node) -> void:
 	game = workshop
@@ -322,12 +327,12 @@ func way_round(id: String, found: Array) -> Dictionary:
 	if not best.is_empty():_kept = {"key":best.owner+"/"+best.sid,"axis":best.axis}
 	return best
 
-func _way_to(id: String, found: Dictionary) -> Dictionary:
+func _way_to(id: String, found: Dictionary, from: Vector3 = game.camera.global_position) -> Dictionary:
 	var free: Variant = freedom(id)
 	var body: CollisionObject3D = game.bodies.get(work_on(id))
 	if free == null or body == null:return {}
 	var pivot: Vector3 = game.stations[id].global_position
-	var eye: Vector3 = game.camera.global_position-pivot
+	var eye := from-pivot
 	# Only the work itself is worth turning out of the way.
 	if found.through or not covers(body,pivot+eye,found.point,found.depth):return {}
 	var kept: Vector3 = _kept.axis if _kept.get("key","") == found.owner+"/"+found.sid else Vector3.ZERO
@@ -459,6 +464,51 @@ func hides(owner: String, point: Vector3, depth: float) -> bool:
 	var body: Variant = game.bodies.get(work_on(id))
 	return body != null and covers(body,game.camera.global_position,point,depth)
 
+## The refusal of a place the work hides: turn it, or where no turn shows the place from here, step
+## to where one does. step_along() has that spot.
+func wrong_side(owner: String, sid: String, child: String) -> String:
+	return "Wrong side" if turns_to(owner,sid,child) else STEP_ALONG
+
+## Where the player is to step for the aimed place, while its prompt says so: {"owner","sid","child",
+## "connection","spot": on the floor}, or {}.
+func step_along() -> Dictionary:
+	var target: Dictionary = game.target
+	if game.targeting.refusal != STEP_ALONG or not target.get("type","") in ["component","mount"]:return {}
+	var sid: String = target.get("sid",target.get("mount",""))
+	var child: String = target.get("build","")
+	var spot: Variant = _spot_for(target.owner,sid,child)
+	return {} if spot == null else {"owner":target.owner,"sid":sid,"child":child,"connection":true,"spot":spot}
+
+## The nearest spot along the bench from which the place is in sight, or a click brings it round. It
+## stays put while the player goes there, and is looked for again once they go another way.
+func _spot_for(owner: String, sid: String, child: String) -> Variant:
+	var id := hold_of(owner)
+	var key := "%s/%s|%s"%[owner,sid,stands[id].pose]
+	var now := Time.get_ticks_msec()
+	var feet: Vector3 = game.player.global_position
+	if _stepped.get("key","") == key and (now-int(_stepped.at) < 500 if _stepped.spot == null else feet.distance_to(_stepped.spot) < _stepped.away+.4):return _stepped.spot
+	_stepped = {"key":key,"at":now,"spot":null,"away":0.0}
+	var found := place(owner,sid,child)
+	var eye: Vector3 = game.camera.global_position
+	var along := _bench(id).x
+	if along.dot(found.point-eye) < 0.0:along = -along
+	var open := [true,true]
+	for step in range(1,roundi(STEP_REACH/STEP)+1):
+		for side in 2:
+			var from: Vector3 = eye+along*step*STEP*(1 if side == 0 else -1)
+			open[side] = open[side] and _walk_clear(eye,from)
+			if not open[side] or from.distance_to(found.point) > game.REACH-.05:continue
+			if not game.targeting.can_see(found.point,found.allowed,found.through,found.depth,from) and _way_to(id,found,from).is_empty():continue
+			_stepped.spot = Vector3(from.x,feet.y,from.z)
+			_stepped.away = feet.distance_to(_stepped.spot)
+			return _stepped.spot
+	return null
+
+func _walk_clear(from: Vector3, to: Vector3) -> bool:
+	var query := PhysicsRayQueryParameters3D.create(from,to,game.WORLD_MASK)
+	query.exclude = game.targeting._own_bodies()
+	return game.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+
 ## Whether some turn of the work shows the player the place at `sid` on `owner` from where they
 ## stand. Kept for LOOK_SECONDS: finding none takes the longest look.
 func turns_to(owner: String, sid: String, child := "") -> bool:
@@ -540,21 +590,22 @@ func turn_to(id: String, pose: Basis) -> Dictionary:
 func point_way(marker: Node3D, way: Dictionary) -> void:
 	var body: CollisionObject3D = game.bodies[work_on(way.station)]
 	var pivot: Vector3 = game.stations[way.station].global_position
-	# Round the lower half of the work, the player's right half, or the near one, whichever of
-	# those the axis runs to.
-	var end := Vector3.DOWN
-	for other in [game.camera.global_basis.x,game.camera.global_basis.z]:
-		if absf(other.dot(way.axis)) > absf(end.dot(way.axis))*1.5:end = other
-	var axis: Vector3 = way.axis*(1.0 if end.dot(way.axis) >= 0.0 else -1.0)
+	# Round the lower half of the work, the player's left half (the prompt is on the right), or
+	# the near one, whichever of those the axis runs to.
+	var half := Vector3.DOWN
+	for other in [-game.camera.global_basis.x,game.camera.global_basis.z]:
+		if absf(other.dot(way.axis)) > absf(half.dot(way.axis))*1.5:half = other
+	var side := 1.0 if half.dot(way.axis) >= 0.0 else -1.0
+	var end: Vector3 = way.axis*side
 	var box := SolidHandling.bounds(body)
 	var far := 0.0
 	var reach := 0.0
 	for corner in 8:
 		var offset := body.global_transform*box.get_endpoint(corner)-pivot
-		far = maxf(far,offset.dot(axis))
-		reach = maxf(reach,offset.slide(axis).length())
+		far = maxf(far,offset.dot(end))
+		reach = maxf(reach,offset.slide(end).length())
 	# A box's corners overstate a round work's reach.
-	marker.turn_around(way.axis,pivot+axis*far*.5,reach*.8)
+	marker.turn_around(end,pivot+end*far*.5,reach*.8,side)
 
 # ------------------------------------------------------------------ saves
 func capture() -> Dictionary:

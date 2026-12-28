@@ -55,6 +55,8 @@ const ARC_SPAN = deg_to_rad(100.0)
 const ARC_LEAD = 0.8
 const ARC_LENGTH = 2.6
 const ARC_POINTS = 24
+## Seen edge on it would look straight: it is drawn leaning at least this far open.
+const ARC_LEAN = deg_to_rad(28.0)
 ## A test holds the arrow still at its closest to the place with 0.
 var bob_share := MARKER_BOB
 var game: Node
@@ -331,21 +333,28 @@ static func take(place: Dictionary, last: Dictionary, eye: Vector3) -> Dictionar
 	last.eye = eye
 	return place
 
-## The turn cue: round `axis` at `center`, `radius` metres out, on the player's side of the
-## work there. It leads the positive way about the axis, and nudges that way as the edge
-## arrow does.
-func turn_around(axis: Vector3, center: Vector3, radius: float) -> void:
-	var up := axis.normalized()
+## The turn cue: `radius` metres round the axis `end`, on the player's side of the work, out from
+## its middle to `center`. `way` 1 leads the right-handed way about `end`, -1 the other, and
+## it nudges that way as the edge arrow does.
+func turn_around(end: Vector3, center: Vector3, radius: float, way: float) -> void:
+	var camera: Camera3D = game.camera
+	var toward := center.direction_to(camera.global_position)
+	var lean := asin(clampf(toward.dot(end.normalized()),-1.0,1.0))
+	if absf(lean) < ARC_LEAN and end.cross(toward).length() > 0.01:
+		# As it looks from the middle of the work, bulging outwards.
+		lean = ARC_LEAN if lean > ARC_LEAN*0.5 else -ARC_LEAN
+		end = end.slide(toward).normalized()*cos(lean)+toward*sin(lean)
+	var up := end.normalized()*way
 	var side := up.cross(Vector3.BACK if absf(up.dot(Vector3.BACK)) < 0.9 else Vector3.RIGHT).normalized()
 	# Arc space: the turn axis is +Y; angle phi lies at (cos phi, 0, -sin phi).
 	var frame := Basis(side,up,side.cross(up))
-	var camera: Camera3D = game.camera
 	var tall := camera.get_viewport().get_visible_rect().size.y
 	var long := tall*MARKER_SCREEN_SHARE
 	var away := maxf(camera.global_position.distance_to(center)-radius,0.1)
 	var metres := 2.0*away*tan(deg_to_rad(camera.fov)*0.5)/tall
 	radius = maxf(radius,ARC_LENGTH*long*metres/ARC_SPAN)
-	var eye: Vector3 = frame.inverse()*(camera.global_position-center)
+	# Seen along the axis, its lower side is the near one.
+	var eye: Vector3 = frame.inverse()*(camera.global_position-center-camera.global_basis.y*radius*0.3)
 	var nudge := tall*EDGE_NUDGE_SHARE*metres/radius*sin(Time.get_ticks_msec()*0.001*TAU/EDGE_NUDGE_SECONDS)
 	var start := atan2(-eye.z,eye.x)-ARC_SPAN*ARC_LEAD+nudge
 	var line := PackedVector2Array()

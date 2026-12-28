@@ -60,6 +60,7 @@ func run() -> void:
 	await wrong_part(plates)
 	await rig_control(jig)
 	stages._fill("foot",stages._step_slots("foot",["F08"]).filter(func(sid):return game.model.slot_definition("foot",sid).accepts==plates))
+	await what_the_hand_holds("w-12")
 	await neighbours("w-12")
 	finish("FORGIVING_AIM_INPUT")
 
@@ -124,6 +125,26 @@ func near_miss(kind: String) -> void:
 	expect(went==[expected],"and the click fits it where the ghost was (%s, %s)"%[expected,str(went)])
 
 ## The washers of the plates, a few centimetres from each other.
+## Looked at with the washers in hand, a screw hole that waits on a washer never asks for one: the
+## washer's own place answers for it (playtest 2026-12-29).
+func what_the_hand_holds(kind: String) -> void:
+	expect(game.model.stock_pocket(kind).ok,"the washers are in the pocket");driver.select_kind(kind);await frames(4)
+	var foot: Dictionary=game.model.assemblies.foot.slots
+	var looks:=0;var asked: Dictionary={};var answered: Dictionary={}
+	for sid in foot:
+		var next: String=game.model.next_connection("foot",sid)
+		if not str(foot[sid]).is_empty() or next==sid or str(game.model.slot_definition("foot",next).get("accepts",""))!=kind:continue
+		var places:=stands("foot",sid)
+		for i in mini(4,places.size()):
+			driver.stage_pose("a hole that waits on the washer",places[i*places.size()/mini(4,places.size())]);await frames(2)
+			driver.look(game.components.slot_point("foot",sid));await frames(1)
+			looks+=1
+			var said: String=game.hud.target_label.text if game.hud.target_panel.visible else ""
+			if said.contains("Fit the "+preload("res://scripts/player_names.gd").pocket_part(game.model,kind)):asked[sid]="%s %s: %s"%[game.target.get("type",""),game.target.get("sid",game.target.get("action","")),said]
+			elif str(game.target.get("type",""))=="component" and game.model.slot_definition("foot",game.target.sid).get("accepts","")==kind:answered[sid]=game.target.sid
+	expect(looks>=8 and asked.is_empty(),"no prompt asks for the washer in hand (%d looks): %s"%[looks,asked])
+	expect(answered.size()>0,"a washer's own place answers instead: "+str(answered))
+
 func neighbours(kind: String) -> void:
 	expect(game.model.stock_pocket(kind).ok,"the washers are in the pocket");driver.select_kind(kind);await frames(4)
 	var holes:=ready_for(kind);var tried:=0;var right:=0;var last:=""

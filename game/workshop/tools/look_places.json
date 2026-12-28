@@ -2382,6 +2382,7 @@
    "turned": [180, 0],
    "hud": "play",
    "first": [
+    {"take": "pc-f8x16"},
     {"take": "pc-311"}
    ],
    "holding": "PC-311"
@@ -2393,11 +2394,12 @@
    "page": "Terminals",
    "row": 1,
    "feet": [0.15, 0, 1.6],
-   "look": [-0.75, 0.3, 0],
+   "look": [-0.55, 0.3, 0],
    "by": "core_coil_1",
    "turned": [180, 0],
    "hud": "play",
    "first": [
+    {"take": "pc-f8x16"},
     {"take": "pc-311"}
    ],
    "holding": "PC-311"
@@ -2412,6 +2414,20 @@
    "look": [0, 0, 0],
    "by": "booster_pump_1",
    "hud": "play"
+  },
+  {
+   "id": "turn-step",
+   "title": "The knee cylinder's piston seen from the bench's end, where no roll shows it: the arrow is where to step",
+   "stage": "left_leg_build",
+   "page": "Piston rings",
+   "row": 0,
+   "feet": [-1.3, 0, 1.2],
+   "look": [0, 0, 0],
+   "by": "knee_1",
+   "hud": "play",
+   "first": [
+    {"take": "lg-355"}
+   ]
   },
   {
    "id": "turn-engine",
