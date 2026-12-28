@@ -262,7 +262,7 @@ func controls() -> Array[Dictionary]:
 	for build in coils:
 		var station := _stand_of(build)
 		if station.is_empty() or due(build).is_empty() or not cranks.has(station):continue
-		result.append(control_entry(cranks[station],"wind:"+station,"Winding crank",.078,{"point":cranks[station].global_position,"verb":"Wind"}))
+		result.append(control_entry(cranks[station],"wind:"+station,"Winding crank",ControlFinish.CRANK_RIM,{"point":cranks[station].global_position,"verb":"Wind"}))
 	for build in locked:
 		# Finished, its knobs rest: aimed at anywhere, it lifts.
 		if not str(game.model.assemblies[build].location).begins_with("station:") or finished(build):continue

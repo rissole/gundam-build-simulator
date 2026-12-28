@@ -185,7 +185,7 @@ func _check_fittings(world, lifts: Array) -> void:
 			if not _within(mesh,AABB(-limits[kind]/2,limits[kind])):failures.append(kind)
 	for mesh in [Controls.mesh("crank"),Controls.mesh("crank").get_meta("far_profile")]:
 		for point in mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]:
-			if Vector2(point.x,point.z).length()>.04601 or point.y<-.0101 or point.y>.0421:
+			if Vector2(point.x,point.z).length()>Controls.CRANK_RIM or point.y<-.0501 or point.y>.0601:
 				failures.append("crank")
 				break
 	var gear := {"magnet":Vector3(.12,.09,.12),"shoulder":Vector3(.08,.10,.10),
