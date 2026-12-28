@@ -27,7 +27,7 @@ const WAYS = [Vector2.DOWN,Vector2.RIGHT,Vector2.UP]
 ## From the marked point to the arrow's tip, in view heights: just clear of the
 ## thing there, never so close that it touches the crosshair on a small hole, and
 ## on a large thing's own face rather than far above the place on it.
-const MARKER_GAP = 0.004
+const MARKER_GAP = 0.007
 const CLEAR_MIN = 0.012
 const CLEAR_MAX = 0.1
 ## The bob, in arrow lengths.
@@ -55,6 +55,8 @@ const ARC_SPAN_DEGREES = 150.0
 const ARC_DASHES = 6
 const ARC_MARCH_SECONDS = 0.7
 const ARC_TUBE_SHARE = 0.06
+## A test holds the arrow still at its closest to the place with 0.
+var bob_share := MARKER_BOB
 var game: Node
 ## Over the place marked, and at the edge while that is off-screen.
 var marker: Arrow
@@ -227,7 +229,7 @@ func _stand(point: Vector3, ahead: float, box: AABB, frame: Transform3D, screen:
 	var axes: Basis = game.camera.global_basis.orthonormalized()
 	var view := 2.0*ahead*tan(deg_to_rad(game.camera.fov)*0.5)
 	var panel := _hud_box("manual")
-	var bob := marker.length*MARKER_BOB
+	var bob := marker.length*bob_share
 	var chosen := -1
 	var middles: Array[Vector2] = []
 	for i in WAYS.size():

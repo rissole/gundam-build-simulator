@@ -209,6 +209,7 @@ func one_place(cue) -> void:
 	var bolt:=AABB(Vector3(-.02,-.02,-.02),Vector3(.04,.04,.04))
 	var big: Mesh=game.source.bolt.mesh
 	game.source.bolt.mesh=BoxMesh.new();game.source.bolt.mesh.size=bolt.size
+	cue.cue_marker.bob_share=0.0
 	for away in [4.0,2.0,1.0,.5]:
 		for way in [Vector3(0,0,1),Vector3(.5,.7,.6),Vector3(0,.99,.1)]:
 			game.camera.position=Vector3(2,0,0)+way.normalized()*away;game.camera.look_at(Vector3(2,0,0));cue.update()
@@ -218,6 +219,7 @@ func one_place(cue) -> void:
 			var edge: float=aim.y
 			for corner in 8:edge=minf(edge,on_screen(Vector3(2,0,0)+bolt.get_endpoint(corner)).y)
 			expect(marker.visible and cue.cue_marker.pointed==Vector3(2,0,0) and absf(tip.x-aim.x)<.002 and tip.y<edge+.002 and aim.y-tip.y<maxf(.03,(aim.y-edge)*1.4+.02) and arrow.size.y<tall*.08,"%.1f m off along %s: the arrow's tip is just clear of the 4 cm bolt, %.3f of the view from its middle (its edge %.3f)"%[away,way,aim.y-tip.y,aim.y-edge])
+	cue.cue_marker.bob_share=Marker.MARKER_BOB
 	# Shifting weight between two places as near: the arrow keeps to one.
 	game.camera.rotation=Vector3.ZERO
 	var marks: Array=[]
