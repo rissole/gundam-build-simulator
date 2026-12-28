@@ -14,6 +14,8 @@ const PICKUP_SLACK := .09
 const STRAIGHT := .035
 ## A control beside a place is under the crosshair within this of its middle (metres).
 const CONTROL_REACH := .06
+## How much further off (metres) than the place aimed at a dropped part counts as behind it.
+const PLACE_BEHIND := .3
 ## The place already chosen keeps the aim until another is this much nearer to it (radians).
 const PLACE_KEEP := .0035
 var pickup_surfaces = preload("res://scripts/pickup_surfaces.gd").new()
@@ -290,7 +292,8 @@ func _connection_seen(candidate: Dictionary) -> bool:
 
 ## What the aim means before `place`, or {}: a control or a dropped part under the crosshair keeps
 ## the click. Outside a connection's own radius so do a pickup, a hole that wants another part and
-## the place the manual shows, each with its own reason.
+## the place the manual shows, each with its own reason. An `on_aim` surface (the parts trolley) has
+## its point wherever the look meets it, even far behind the place: only a rough aim gives way to it.
 func _place_rival(place: Dictionary, scored: Array[Dictionary]) -> Dictionary:
 	var placed := _place_key(place.candidate)
 	var hands_full: bool = game.model.hands_occupied()
@@ -317,9 +320,11 @@ func _place_rival(place: Dictionary, scored: Array[Dictionary]) -> Dictionary:
 			"mount","prep":meant = nearer and not rival.get("discovery_only",false) and _place_key(rival) != placed
 			"equipment","loose":
 				if rival.has("pickup_body"):
-					meant = entry.score < pickup_surfaces.EDGE_SCORE and not hands_full and distance <= game.REACH
+					# One behind a place looked straight at is only what shows past it.
+					var behind: bool = place.off < STRAIGHT and distance > game.camera.global_position.distance_to(place.candidate.point)+PLACE_BEHIND
+					meant = entry.score < pickup_surfaces.EDGE_SCORE and not hands_full and not behind and distance <= game.REACH
 					if meant:off = 0.0
-				elif (nearer and not place.near) or (off < place.point_off and sin(off)*distance < CONTROL_REACH):meant = can_see(rival.point,rival.get("allowed",[]),rival.get("allow_body_hit",false))
+				elif (nearer and not place.near) or (not rival.get("on_aim",false) and off < place.point_off and sin(off)*distance < CONTROL_REACH):meant = can_see(rival.point,rival.get("allowed",[]),rival.get("allow_body_hit",false))
 			"bin":
 				var takes: bool = not hands_full or game.model.definitions.parts[rival.kind].carry_class == "pocket"
 				meant = takes and nearer and not place.near and distance <= game.REACH and can_see(rival.point,[game.bins[rival.kind]]+game.storage.racks.loads(rival.kind))

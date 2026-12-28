@@ -277,7 +277,7 @@ func controls() -> Array[Dictionary]:
 	var hit: Variant = _aimed_at(shown)
 	if hit == null:return result
 	var build: String = shown.build
-	var extra := {"point":hit,"allowed":[game.bodies[build]],"allow_body_hit":true}
+	var extra := {"point":hit,"on_aim":true,"allowed":[game.bodies[build]],"allow_body_hit":true}
 	if shown.swap:
 		extra.verb = "Swap"
 		result.append(control_entry(rack_piece,"swap:"+build,SPARE[game.model.assemblies[build].definition],.05,extra))
