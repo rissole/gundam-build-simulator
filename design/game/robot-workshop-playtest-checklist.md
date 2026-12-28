@@ -14,11 +14,11 @@ About 30 minutes in the browser, new player, trackpad, to roughly halfway throug
 - [ ] **PT1 Arrow marks the part.** Always shown, also up close, and on the part itself. Found at a W-12 step (frame STEP 8, 9 or 10 OF 18): the cone stood above the real place. Code: `manual_cue_marker.point_at` puts one cone over the box round *all* targets and hides it within 2.35 m. The glow itself is already immediate. Point at the nearest single target and stop hiding it. The orientation room alone still holds cone and edge arrow back for 20 s (user, 2026-12-19); drop that too if "always" includes it. Covers "small parts are hard to spot" and "keep the glow on".
 - [ ] **PT2 Chain step points at the wrong thing.** Left-foot ankle and pitch drive, STEP 1 OF 28, "Raise the core prop": the arrow goes to the core prop, not its hand chain. Code: `manual_control_guidance.gd` lets a machine's ghost win over the control that moves it. Point at the control until it is in hand; check every page with a machine ghost.
 - [ ] **PT3 Screen-edge arrow much more prominent.** Code: about 25 px, plain amber, 40 px from the edge.
-- [ ] **PT4 A sound on every completed action** ("boop"), rising through a step. Today only a finished build chimes.
+- [ ] **PT4 A sound on every completed action** ("boop"). **Lower priority (user, 2026-12-29).** No more generated sounds: the user finds ours bad. Either find real recordings with a licence we can ship, through an agent that only does sound, or add none. The same pass replaces today's generated rig sounds (`rig_sounds.gd`, the finish chime).
 - [ ] **PT5 Progress bar that fills per action.** The panel has only "STEP n OF m". No added text. Look goes on a visual page.
 - [ ] **PT6 More forgiving placement** with the right part in hand. Must still tell neighbouring holes apart and refuse the wrong part at the hole aimed at.
-- [ ] **PT7 Workbench turning without a mouse drag.** Today left-drag on the stand controls or right-drag on the work, both hard on a trackpad. Add a held key; keep the drag.
-- [ ] **PT8 Error messages of about two words,** larger ("Wrong side"). 465 fixed refusals in the scripts, median 7 words. **Needs a decision:** it reverses the 23 Dec rule that errors name the part and the action.
+- [ ] **PT7 Turning work at the workbench: own design dive (user, 2026-12-29).** As intuitive as Garry's Mod or Blender. Ease of use now outranks the tactile dials on workbenches; the rigs' hand controls are not part of this. Today's faults (code, `work_stands.gd`): the tilt axis is fixed to the bench, so from the side or back the work moves the wrong way; once tilted, turning spins it round a leaning axis; the one gesture that does both is hidden on right-drag. Many laptops ignore the trackpad while a letter key is held, so turning needs a tap as well as a hold.
+- [ ] **PT8 Error messages of two or three words, impossible to miss.** Decided (user, 2026-12-29): two words are fine when clear, in human language. An agent audits and rewrites them all. Also a stronger look and a small shake on a refused click; its look goes on a visual page. Rule updated in `AGENTS.md`.
 
 ### Next: first-time teaching and payoff
 
@@ -35,7 +35,7 @@ About 30 minutes in the browser, new player, trackpad, to roughly halfway throug
 
 ### Direction, not tasks yet
 
-- **Six hours for the whole robot,** niche audience. **Needs a decision before more parts are detailed:** the designs' own estimates are 9.8 h for the chest, about 10 h for the backpack and boosters and at least 5 h for one arm, without walking, legs or head.
+- **Six hours for the whole robot:** set aside (user, 2026-12-29). Keep the build raw and detailed; the target may change, or automation may speed it up. For reference, the designs' own estimates are 9.8 h for the chest, about 10 h for the backpack and boosters and at least 5 h for one arm, without walking, legs or head.
 - **Finale:** the crane breaks and the player places the head by hand. Overlaps the parked "robot puts its own head on" ([list](rig-redesign/controls.md#set-pieces-are-construction-steps)). Parked.
 - **Rope for the upper sections:** finish later. **Automation:** later; the first version stays fully manual.
 
@@ -238,7 +238,7 @@ From the review of aisles 1, 3 and 4 (batch 22), small, not fixed:
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
-- [Second player's playtest](#second-players-playtest-2026-12-29): 15 tasks in priority order, two decisions.
+- [Second player's playtest](#second-players-playtest-2026-12-29): 15 tasks in priority order.
 - [Calf engine connections](#calf-engine-connections-2026-12-27) has four open checks.
 - [Knee crossover and cable guard](#knee-crossover-and-cable-guard-2026-12-27) has three open reach checks.
 - [Booster pumps](#booster-pumps-2026-12-27) has 28 open bench checks.

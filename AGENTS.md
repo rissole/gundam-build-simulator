@@ -109,6 +109,11 @@ Two kinds of text are never cut, only shortened:
   status update to the user, drop it; if this is a user instruction the ask
   needs to have a verb". A line with nothing for the player to do is status:
   show it with lamps or colour, or drop it.
+- **Errors as short as they can be and still be clear (user, 2026-12-29).** Aim for
+  two or three words in plain human language: "Wrong side", "Hands full". This
+  relaxes the rule above: when the cue already lights the fix, the error may say
+  only what is wrong, without a verb or the part's name. Keep a longer line only
+  where two words would leave the player guessing.
 - **Player text needs no approval (user, 2026-12-23):** "dont do a sheet for
   each wording, looks like youve got it now", then "stop asking for working
   approvals, you have learned from my feedback". This covers new text (signs,
