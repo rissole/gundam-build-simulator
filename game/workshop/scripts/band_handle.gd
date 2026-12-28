@@ -5,8 +5,8 @@ extends WorkshopEquipment
 const RigTarget = preload("res://scripts/rig_target.gd")
 const FinishedCopy = preload("res://scripts/finished_copy.gd")
 const LABELS = {"open":"Swing the clamp handle open","shut":"Snap the clamp handle shut"}
-const OPEN = "Close the clamp handle before fitting the pin."
-const UNTRIED = "Swing the clamp handle open and shut first."
+const OPEN = "Close the clamp handle"
+const UNTRIED = "Try the clamp handle"
 const SENSITIVITY := .006
 var bands := {}
 var flex: RefCounted
@@ -100,7 +100,7 @@ func _ready_to_turn(owner: String) -> bool:
 func busy_reason(subject: String) -> String:
 	var owner := subject.trim_prefix("build:")
 	if bands.has(owner) and _station(owner) and not game.model.assemblies[owner].history.is_empty():
-		return "Leave the clamp band on the workbench."
+		return "Finish the clamp band"
 	return ""
 
 func placement_error(owner: String, slot: String) -> String:
@@ -136,10 +136,10 @@ func controls() -> Array[Dictionary]:
 func action_error(action: String) -> String:
 	var owner := action.get_slice(":",1)
 	if action.begins_with("swap:"):
-		return FinishedCopy.new(game).shortage(owner) if _offer(owner) else "Finish the first clamp band."
+		return FinishedCopy.new(game).shortage(owner) if _offer(owner) else "Finish the first band"
 	if bands.has(owner) and _ready_to_turn(owner):return ""
-	if bands.has(owner) and not _filled(owner,bands[owner].spec.groups["BP-312"][0]):return "Finish fitting the clamp handle."
-	return "Leave the pinned clamp band on the workbench."
+	if bands.has(owner) and not _filled(owner,bands[owner].spec.groups["BP-312"][0]):return "Finish the clamp handle"
+	return "Already finished"
 
 func request(action: String) -> String:
 	var error := action_error(action)

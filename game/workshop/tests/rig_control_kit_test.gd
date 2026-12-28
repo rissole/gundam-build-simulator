@@ -137,7 +137,7 @@ class Dummy extends WorkshopEquipment:
 		turned = clampf(turned+turning*20.0*delta,0,90)
 		load = clampf(load+hauling*.5*delta,0,1)
 		if rate!=0 and not stopped:
-			if blocked:blocked_reason = "Step out of the travel area.";moving = true
+			if blocked:blocked_reason = "Step back";moving = true
 			else:
 				var before := x
 				x = clampf(x+rate*.5*delta,0,1);moving = not is_equal_approx(before,x)

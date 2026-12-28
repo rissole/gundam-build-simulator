@@ -580,7 +580,7 @@ func apply_carry_intent(body: WorkshopPart, delta: float) -> void:
 	body.update_grip(delta)
 	if body.recovery_waiting and not was_waiting:
 		var caught: String = preload("res://scripts/player_names.gd").body(model,body)
-		hud.toast("%s is caught. Step back into clear space." % ("The part" if caught.is_empty() else caught))
+		hud.toast("Stuck: step back")
 
 ## A build's solids: one collider a piece, all on the top build's body. Pocket hardware
 ## seldom has any, so most bolts change nothing and the solids already there stay.

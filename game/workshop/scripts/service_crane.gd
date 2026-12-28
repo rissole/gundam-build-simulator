@@ -19,7 +19,6 @@ const TOE_DROP := .045+FLANGE_BAR.y-FLANGE_TOE.y/2
 const TOE_REACH := (FLANGE_BAR.x+FLANGE_TOE.x)/2
 var shoes := {}
 var tongues := {}
-const UPPER_WAIT = "Open the upper gantry (UPPER GANTRY panel at 20.6 m beside the left lift)."
 var END_IDS: Array = []
 var POINT_IDS: Array = []
 var points: Array[Vector3] = []
@@ -105,8 +104,6 @@ var assisting: bool:
 
 func setup(workshop: Node3D, scene_layout: Node3D, contract: Dictionary = {}) -> void:
 	game = workshop;layout = scene_layout;config = contract;equipment_id = "service_crane"
-	hand_payload_hint = "Attach or Q-stow the held magnetic connector first."
-	hands_full_hint = "Set down what you are carrying first."
 	support = contract.get("support",support);source_support = contract.get("source_support",source_support);uid = contract.get("uid",uid)
 	var crane_spec: Dictionary = preload("res://scripts/hangar_layout.gd").layout().crane
 	tasks = crane_spec.tasks;task = crane_spec.task
@@ -286,13 +283,13 @@ func _teleporter_physics(delta: float) -> void:
 
 func console_access_error() -> String:
 	if _from_anywhere:return ""
-	if game.camera.global_position.distance_to(console_hand.global_position)>game.REACH:return "Move within reach of the crane teleporter."
-	if not game._visible(console_hand.global_position,[]):return "Move to see the crane teleporter."
+	if game.camera.global_position.distance_to(console_hand.global_position)>game.REACH:return Refusal.CLOSER
+	if not game._visible(console_hand.global_position,[]):return Refusal.UNSEEN
 	return ""
 
 func _interaction_error(point: Vector3, allowed: Array = []) -> String:
-	if game.camera.global_position.distance_to(point)>game.REACH:return "Move within reach of the magnetic connection."
-	if not game._visible(point,allowed,true):return "Move to see the magnetic connection."
+	if game.camera.global_position.distance_to(point)>game.REACH:return Refusal.CLOSER
+	if not game._visible(point,allowed,true):return Refusal.UNSEEN
 	return ""
 
 func manual_target(objective: Dictionary) -> Variant:
@@ -474,55 +471,55 @@ func _manual_delivered(route: String, visited: Array) -> bool:
 
 func action_error(action: String) -> String:
 	if action.begins_with("ride:"):return ride.action_error(action.trim_prefix("ride:"))
-	if game.paused:return "Resume the workshop before operating the crane."
+	if game.paused:return Refusal.PAUSED
 	if action in ["up","down","pickup","resume"] or action.begins_with("go:"):
 		var braces=game.equipment.get_equipment("joint_restraints")
-		if braces!=null and braces.moving:return "Wait for the transport brace to reach its stop."
+		if braces!=null and braces.moving:return "Wait for the brace"
 	if action.begins_with("guide:"):
-		return _guide().action_error(action.trim_prefix("guide:")) if _guided_live() else "Lower the matching crane at the supported connection first."
+		return _guide().action_error(action.trim_prefix("guide:")) if _guided_live() else Refusal.LOWER_CRANE
 	if action.begins_with("task:"):
 		if action.get_slice(":",1) not in tasks:return "Unknown crane task."
-		if station != "park" or not raised or not motion.is_empty() or attached_count()>0 or not hand_payload().is_empty():return "Park the empty crane first."
+		if station != "park" or not raised or not motion.is_empty() or attached_count()>0 or not hand_payload().is_empty():return "Park the crane"
 		return ""
 	if action == "stop":return ""  # a stop with nothing moving does nothing
-	if action == "resume":return "" if not moving and not motion.is_empty() else "Choose a crane move first."
-	if action == "stow":return "" if not hand_payload().is_empty() else "Pick up a magnetic connector first."
+	if action == "resume":return "" if not moving and not motion.is_empty() else "Nothing to resume"
+	if action == "stow":return "" if not hand_payload().is_empty() else "Grab a magnet"
 	if action.begins_with("pick:") or action.begins_with("detach:"):
 		var id = action.get_slice(":",1)
 		if not END_IDS.has(id):return "Unknown magnetic connector."
-		if raised or not motion.is_empty() or station == "park":return "Lower the crane at a work location before handling magnetic connectors."
-		if not hand_payload().is_empty():return "Attach or stow the magnetic connector already in your hand."
+		if raised or not motion.is_empty() or station == "park":return Refusal.LOWER_CRANE
+		if not hand_payload().is_empty():return Refusal.HANDS_FULL
 		var error = game.hands.error(equipment_id)
 		if not error.is_empty():return error
-		if action.begins_with("pick:") and endpoints[id].state != "stowed":return "Detach that magnetic connector first."
+		if action.begins_with("pick:") and endpoints[id].state != "stowed":return "Magnet already attached"
 		if action.begins_with("detach:"):
 			var rule_error := _detach_rule_error(id)
 			if not rule_error.is_empty():return rule_error
 		return _interaction_error(end_nodes[id].global_position,[load_body,receiver_mating_body()])
 	if action.begins_with("attach:"):
 		var point = action.get_slice(":",1)
-		if not POINT_IDS.has(point):return "Choose a marked magnetic attachment point."
-		if hand_payload().is_empty():return "Pick up a magnetic connector first."
-		if config.spec.get("point_ends",{}).has(point) and config.spec.point_ends[point]!=hand_payload():return "Choose the matching magnetic connector for this point."
+		if not POINT_IDS.has(point):return "Unknown magnet point."
+		if hand_payload().is_empty():return "Grab a magnet"
+		if config.spec.get("point_ends",{}).has(point) and config.spec.point_ends[point]!=hand_payload():return "Wrong magnet"
 		if _guided_live():
 			var guide_error: String=_guide().rig_error("attach",point)
 			if not guide_error.is_empty():return guide_error
-		if raised or not motion.is_empty() or station == "park":return "Lower the crane at the beam before attaching magnetic connectors."
+		if raised or not motion.is_empty() or station == "park":return Refusal.LOWER_CRANE
 		var held_by: String = game.equipment.busy_reason("rig:"+load_owner,equipment_id)
 		if not held_by.is_empty():return held_by
 		if station == "receiver":
 			var receiver_error = _receiver_error()
 			if not receiver_error.is_empty():return receiver_error
-		if station=="source" and not _waiting(task) or station=="receiver" and not _installed() and not _guided_live():return "Seat the %s here first." % _load_name()
+		if station=="source" and not _waiting(task) or station=="receiver" and not _installed() and not _guided_live():return Refusal.LOAD_DOWN
 		for end in endpoints.values():
-			if end.point == point:return "That point is occupied. Aim at the other marked point."
+			if end.point == point:return "Magnet already there"
 		return _interaction_error(handle_position(point),[load_body,receiver_mating_body()])
-	if not motion.is_empty():return "Finish or resume the current motion first."
-	if not hand_payload().is_empty():return "Attach or Q-stow the held magnetic connector first."
+	if not motion.is_empty():return Refusal.MOVING
+	if not hand_payload().is_empty():return "Put the magnet back"
 	if action == "up":
 		if _guided_live():return _guide().departure_error()
-		if raised:return "Press Down or choose a destination."
-		if attached_count()>0 and attached_count()!=required_ends:return "Attach all %d magnetic connectors first."%required_ends
+		if raised:return Refusal.OTHER_WAY
+		if attached_count()>0 and attached_count()!=required_ends:return attach_all()
 		if attached_count()==required_ends:
 			# An incomplete bench load no longer counts as waiting. A pickup
 			# must still pass the start check, while a return stays free.
@@ -535,15 +532,15 @@ func action_error(action: String) -> String:
 				if not source_error.is_empty():return source_error
 			if hardware_count()>0:return _retention_block(true)
 			if _installed():return _beam_undo_error()
-			if not game.model.support_occupant(support).is_empty():return "Land the crane's load first."
+			if not game.model.support_occupant(support).is_empty():return Refusal.LOAD_DOWN
 		return ""
 	if action == "pickup":
 		var next: String = next_route() if _empty() else ""
-		if next.is_empty():return "Finish the current manual page first." if _empty() else "Set the load down before collecting another."
+		if next.is_empty():return "Nothing to lift yet" if _empty() else Refusal.LOAD_DOWN
 		if next == task:
 			var held := _start_error(config.spec)
 			return action_error("go:source") if held.is_empty() else held
-		if not raised:return "Raise the crane before travelling to another location."
+		if not raised:return Refusal.RAISE_CRANE
 		return _ready_error(next)
 	if action == "down":
 		if station=="source" and config.spec.has("source_equipment"):
@@ -552,8 +549,8 @@ func action_error(action: String) -> String:
 		if station == "receiver":
 			var receiver_error = _receiver_error()
 			if not receiver_error.is_empty():return receiver_error
-		if not raised:return "Raise the crane instead."
-		if station == "park":return "Go to a work location before lowering."
+		if not raised:return Refusal.OTHER_WAY
+		if station == "park":return "Move the crane"
 		if _crane_owned():
 			if station == "source" and not game.model.support_occupant(source_support).is_empty():return game.model.occupied_error(source_support)
 			if station == "receiver":
@@ -566,10 +563,10 @@ func action_error(action: String) -> String:
 		if destination != "park":
 			var rail_error = _receiver_error()
 			if not rail_error.is_empty():return rail_error
-		if not raised:return "Raise the crane before travelling to another location."
-		if destination == station:return "Choose another crane destination."
+		if not raised:return Refusal.RAISE_CRANE
+		if destination == station:return "Already there"
 		if _crane_owned():
-			if destination == "park":return "Set the beam on its rig or receiving connection before parking."
+			if destination == "park":return Refusal.LOAD_DOWN
 			if destination == "source" and not game.model.support_occupant(source_support).is_empty():return game.model.occupied_error(source_support)
 			if destination == "receiver":
 				var error=_placement_error()
@@ -579,7 +576,7 @@ func action_error(action: String) -> String:
 
 ## Whether the load's support lets this attached connector go, ignoring reach.
 func _detach_rule_error(id: String) -> String:
-	if endpoints[id].state != "attached":return "Attach that magnetic connector first."
+	if endpoints[id].state != "attached":return "Magnet isn't attached"
 	if _guided_live():
 		var guide_error: String=_guide().rig_error("detach",endpoints[id].point)
 		if not guide_error.is_empty():return guide_error
@@ -740,31 +737,33 @@ func secured(model: AssemblyModel = null) -> bool:
 
 func busy_reason(subject: String) -> String:
 	if subject in ["rail","foot_transfer"]:
-		if attached_count()>0 or not motion.is_empty() and _crane_owned():return "Set the load down and stow the connectors first."
+		if attached_count()>0 or not motion.is_empty() and _crane_owned():return Refusal.crane("Finish the crane lift")
 		for key in tasks:
 			var spec: Dictionary = tasks[key]
 			if not spec.get("receiver_support","").is_empty():continue
 			var seated: bool = game.model.assemblies[spec.owner].slots[spec.slot] == spec.load_uid if spec.get("flange_shoes",false) else _record(game.model,spec.load_uid).location=="installed"
 			if seated and not game.model.milestone(spec.owner,spec.secured.milestone):
 				# On the rear of the leg the rider lifts the empty hook clear before fastening.
-				if key==task and spec.get("leg_pose","")=="rear_up" and station=="receiver" and not raised and motion.is_empty() and hand_payload().is_empty():return "Raise the crane first."
-				return "Secure the "+spec.title+" before moving the rig."
+				if key==task and spec.get("leg_pose","")=="rear_up" and station=="receiver" and not raised and motion.is_empty() and hand_payload().is_empty():return Refusal.crane(Refusal.RAISE_CRANE)
+				return "Fasten the %s"%PlayerNames.brief(spec.title)
 		return ""
 	if subject != "rail":return ""
-	if attached_count()>0:return "Detach and stow the crane cables before moving the leg rail."
-	if _installed() and not secured():return "Fit all four beam flange bolts first."
+	if attached_count()>0:return Refusal.crane(Refusal.MAGNETS_OFF)
+	if _installed() and not secured():return "Beam bolts first"
 	return ""
 
 func access_error(subject: String) -> String:
-	if subject == load_owner and not motion.is_empty():return "Wait for the crane to stop at the connection before fastening."
+	if subject == load_owner and not motion.is_empty():return "Wait for the crane"
 	return ""
 
 func drop() -> Dictionary:
 	if hand_payload().is_empty() and not (ride != null and ride.controls_ui.is_open):return {"handled":false,"error":""}
 	return {"handled":true,"error":cancel_hand()}
 
+func attach_all() -> String:return "Attach both magnets" if required_ends == 2 else "Attach all four magnets"
+
 func _beam_undo_error() -> String:
-	if raised or not motion.is_empty() or station != "receiver" or attached_count()!=required_ends:return "Attach the magnetic connectors first."
+	if raised or not motion.is_empty() or station != "receiver" or attached_count()!=required_ends:return attach_all()
 	if hardware_count()>0:return _retention_block(true)
 	if not slot.is_empty() and receiver_support.is_empty():
 		var gate: String=game.equipment.removal_gate_error(load_owner,slot)
@@ -851,8 +850,8 @@ func _access_error(next: float) -> String:
 	# A front that has started to open is open for the crossing.
 	if attached_count()==required_ends:
 		for front in config.spec.get("needs_front",[]):
-			if not access.front_opened(front):return "Open the lower gantry (LOWER GANTRY panel at 8.4 m beside the left lift)."
-	if _upper_crossing(next) and not access.front_opened("upper"):return UPPER_WAIT
+			if not access.front_opened(front):return Refusal.gantry(front,"open")
+	if _upper_crossing(next) and not access.front_opened("upper"):return Refusal.gantry("upper","open")
 	return ""
 
 func _load_beam(frame: Transform3D) -> Transform3D:
@@ -1145,19 +1144,14 @@ func _connection_name() -> String:
 	var label := ""
 	if not slot.is_empty() and game.model.assemblies.has(load_owner):
 		label = str(game.model.slot_definition(load_owner,slot).get("label",""))
-		var mark := " · "
-		var cut := label.find(mark)
-		if cut >= 0:label = label.substr(cut+mark.length())
+		label = label.get_slice(" · ",label.get_slice_count(" · ")-1)
 	if label.is_empty() and tasks.has(task):label = _load_title(task)
-	if label.is_empty():return "this connection"
-	return "the "+label.substr(0,1).to_lower()+label.substr(1)
+	return "load" if label.is_empty() else PlayerNames.brief(label)
 
 ## One refusal for a blocked release or lift. The manual already lists the work;
 ## this does not add a second progress count or change who may release.
 func _retention_block(lifting: bool) -> String:
-	var name := _connection_name()
-	if lifting:return "Leave %s in place."%name
-	return "Fasten %s first."%name
+	return Refusal.MAGNETS_OFF if lifting else "Fasten the %s"%_connection_name()
 
 func next_route() -> String:
 	return next_trip()
@@ -1232,10 +1226,6 @@ func with_route_memo(work: Callable) -> Variant:
 	if _route_memo_depth == 0:_route_memo = null
 	return result
 
-## The active load as a sentence names it: "knee fork".
-func _load_name() -> String:
-	return PlayerNames.inline(PlayerNames.short(_load_title(task))) if tasks.has(task) else "load"
-
 func _load_title(key: String) -> String:
 	var id: String = tasks[key].load_uid
 	return game.runtime.definition(id).get("title",tasks[key].title) if game.model.assemblies.has(id) else tasks[key].title
@@ -1267,7 +1257,7 @@ func _start_error(spec: Dictionary) -> String:
 		if not game.model.milestone(spec.load_uid,"ready"):return AssemblyModel.FINISH_ENGINE
 		var crank: Node = game.equipment.get_equipment("engine_crank")
 		if not crank.engines[spec.load_uid].made.has("index") or not game.runtime.node(spec.load_uid).global_transform.is_equal_approx(Layout.authored_pose(spec.source_pose)):
-			return "Turn and tilt the bell upright on Workbench 2."
+			return "Turn the bell upright"
 	var receiver: Node = game.equipment.get_equipment(spec.get("receiver_equipment",""))
 	return receiver.start_error(spec.load_uid) if receiver != null and receiver.has_method("start_error") else ""
 
@@ -1283,7 +1273,7 @@ func _ready_error(key: String) -> String:
 		for required in game.model.slot_definition(spec.owner,spec.slot).get("requires",[]):
 			if game.model.assemblies[spec.owner].slots[required].is_empty():
 				var dependency: Dictionary = game.model.slot_definition(spec.owner,required)
-				error = "Fit the "+dependency.get("label",required.replace("_"," "))+" before collecting the "+_load_title(key).to_lower()+".";break
+				error = PlayerNames.line(PlayerNames.brief(str(dependency.get("label",required.replace("_"," ")))))+" first";break
 	if error.is_empty() and spec.has("source_equipment"):error = (game.equipment.get_equipment(spec.source_equipment) as CraneParticipant).source_error(spec.load_uid)
 	return error
 
@@ -1300,7 +1290,7 @@ func validate(data: Variant, candidate: AssemblyModel = null, world: Dictionary 
 
 func placement_error(owner: String, sid: String) -> String:
 	var spec: Dictionary=game.model.slot_definition(owner,sid)
-	if spec.get("requires_crane_clear","")==uid and (attached_count()>0 or not hand_payload().is_empty()):return "Release and stow all magnetic connectors before connecting the chest services."
+	if spec.get("requires_crane_clear","")==uid and (attached_count()>0 or not hand_payload().is_empty()):return Refusal.crane(Refusal.MAGNETS_OFF)
 	return ""
 
 func apply(data: Dictionary) -> void:
@@ -1326,7 +1316,7 @@ func _station_title(at: String) -> String:
 func _receiver_error(route: Dictionary = {}) -> String:
 	var spec: Dictionary = config.spec if route.is_empty() else route
 	var receiver := game.equipment.get_equipment(spec.get("receiver_equipment","")) as CraneParticipant
-	if receiver==null:return "Land the %s at its own work place." % _load_name()
+	if receiver==null:return "Wrong spot"
 	return receiver.receiving_error(spec.load_uid,spec.get("receiver_support",""))
 
 ## A slot state gate on a route's receiving slot while it is still empty: it

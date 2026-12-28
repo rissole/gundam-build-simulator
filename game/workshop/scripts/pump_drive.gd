@@ -6,9 +6,9 @@ const FinishedCopy = preload("res://scripts/finished_copy.gd")
 const LABELS = {"spin":"Spin the inducer","lock":"Turn the inlet elbow","invert":"Tilt the pump turbine up"}
 const FIRST = "booster_pump_1"
 const SECOND = "booster_pump_2"
-const UNTRIED = "Spin the inducer first."
-const UNLOCKED = "Turn the inlet elbow over the front foot."
-const UPRIGHT = "Tilt the pump turbine up."
+const UNTRIED = "Spin the inducer"
+const UNLOCKED = "Turn the inlet elbow"
+const UPRIGHT = "Tilt the pump up"
 const TRAVEL = {"spin":TAU,"lock":PI/2}
 const APART = .005
 var pumps := {}
@@ -81,7 +81,7 @@ func _show_motion(id: String) -> void:
 func busy_reason(subject: String) -> String:
 	var id := subject.trim_prefix("build:")
 	if pumps.has(id) and _station(id) and not game.model.assemblies[id].history.is_empty():
-		return "Leave the pump on the workbench."
+		return "Finish the pump"
 	return ""
 
 func _can_operate(id: String, work: String) -> bool:
@@ -136,9 +136,9 @@ func action_error(action: String) -> String:
 	var id := action.get_slice(":",1)
 	var work := action.get_slice(":",0)
 	if not _can_operate(id,work):
-		if work=="swap":return "Finish the first pump."
-		if work=="lock":return "Fit the inlet elbow first."
-		return "Fit the speed sensor and tighten the locknut."
+		if work=="swap":return "Finish the first pump"
+		if work=="lock":return "Inlet elbow first"
+		return "Speed sensor first"
 	return FinishedCopy.new(game).shortage(id) if work=="swap" else ""
 
 func request(action: String) -> String:

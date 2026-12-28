@@ -42,8 +42,8 @@ func aim_insert() -> void:
 
 func gates() -> void:
 	expect(supports.template!="core" and not lid.fitted and lid.controls().is_empty() and not lid.rig.is_visible_in_tree(),"no clamps before the core's inserts are on")
-	expect(supports.action_error("template:backpack")=="Crane the power core into the chest first.","the backpack's inserts wait for the core: "+supports.action_error("template:backpack"))
-	expect(crane._ready_error("backpack_store")=="Crane the power core into the chest first.","the backpack's trip waits for the core: "+crane._ready_error("backpack_store"))
+	expect(supports.action_error("template:backpack")=="Power core first","the backpack's inserts wait for the core: "+supports.action_error("template:backpack"))
+	expect(crane._ready_error("backpack_store")=="Power core first","the backpack's trip waits for the core: "+crane._ready_error("backpack_store"))
 	# Setup: the chest with one waist bolt out.
 	var slots: Dictionary=game.model.assemblies.pelvis.slots
 	var bolt := ""
@@ -65,7 +65,7 @@ func platform_in_the_way() -> void:
 	parked.position=[Clamps.POST.x,0.0,Clamps.POST.z+.4]
 	platform.apply(parked);platform.force_update_transform()
 	await aim_insert()
-	expect(prompt().detail=="Move the mobile platform away from the heavy module rig first." and prompt().key.is_empty(),"INSERT names the platform in the way: "+_said(prompt()))
+	expect(prompt().detail=="Move the mobile platform" and prompt().key.is_empty(),"INSERT names the platform in the way: "+_said(prompt()))
 	var lit: Array=game.equipment.refusal_controls(prompt().detail)
 	expect(lit.size()==1 and lit[0].controller==platform,"and its Operate button is what lights")
 	driver.tap(KEY_E);await frames(3)

@@ -20,7 +20,7 @@ const SNAP_M := .05
 ## hand itself at its light speed).
 const HAND_RATE := 3.0
 ## Each joint's hardware a brace waits for, and its braces' name in plurals.
-const FASTEN := {"ankle":"Fasten the ankle flange first.","knee":"Fasten the knee axle cap first.","beam":"Fasten the beam flange first."}
+const FASTEN := {"ankle":"Fasten the ankle flange","knee":"Fasten the axle cap","beam":"Fasten the beam flange"}
 const PAIR := {"ankle":"ankle braces","knee":"knee braces","beam":"beam flange braces"}
 
 static func command_ids(specs: Array) -> Array:
@@ -193,9 +193,9 @@ func _brace_error(action: String, hand: bool) -> String:
 	if not action.begins_with("engage:") and not action.begins_with("stow:"):return "Unknown brace control."
 	var fixture = _fixture(action.substr(action.find(":")+1))
 	if fixture.is_empty():return "Unknown brace handle."
-	if game.paused:return "Resume before operating a brace."
+	if game.paused:return Refusal.PAUSED
 	var carrying: bool=hand and active==fixture.id
-	if moving and not carrying and (active!=fixture.id or blocked_reason.is_empty()):return "Wait for the brace to reach its stop."
+	if moving and not carrying and (active!=fixture.id or blocked_reason.is_empty()):return Refusal.MOVING
 	var rail = game.equipment.get_equipment("leg_rail")
 	# Raised or rolled, the leg is at its station: it only has to come down.
 	if rail!=null and rail.active_assembly==fixture.owner and not rail.lower_next().is_empty():return rail.lower_next()
@@ -203,25 +203,25 @@ func _brace_error(action: String, hand: bool) -> String:
 		# The braces carry the joint to the hip and back: only the leg back at
 		# its build station, its foot clamp in, lets them go (an unlock on the
 		# way to the dock would leave the cart and tower refusing).
-		if not _supported(fixture.owner):return "Return the "+fixture.owner.replace("_"," ")+" to the build station first."
-		if rail!=null and rail.tailstock_state()=="hold":return "Push the foot clamp in first."
-	if not _supported(fixture.owner):return "Return the leg rig to build height first."
+		if not _supported(fixture.owner):return rail.bring_back(fixture.owner)
+		if rail!=null and rail.tailstock_state()=="hold":return "Push the foot clamp in"
+	if not _supported(fixture.owner):return rail.bring_back(fixture.owner)
 	if action.begins_with("engage:") and not game.model.milestone(fixture.owner,fixture.spec.milestone):return _fasten_error(fixture)
 	var crane = game.equipment.get_equipment("service_crane")
-	if crane!=null and crane.moving:return "Stop the crane before operating a brace."
+	if crane!=null and crane.moving:return "Wait for the crane"
 	# The upper yoke contacts the beam at Y6.10; a bare fork stops at Y5.92.
 	# Until the beam is retained, its knee bridge can only open under the crane.
 	if action.begins_with("stow:") and fixture.spec.key=="knee" and not game.model.milestone(fixture.owner,"spar_secured"):
 		var supported: bool=crane!=null and crane.has_method("attached_count") and crane.load_owner==fixture.owner and crane.slot=="fork" and crane.station=="receiver" and not crane.raised and crane.motion.is_empty() and crane.attached_count()==crane.required_ends
-		if not supported:return "Reattach both magnetic connectors first."
+		if not supported:return "Attach both magnets"
 	return game.hands.error(equipment_id)
 
 ## The joint's hardware still missing; the left knee's stops go on after its cap.
 func _fasten_error(fixture: Dictionary) -> String:
 	var slots: Dictionary=game.model.assemblies[fixture.owner].slots
 	var missing: Array=game.runtime.definition(fixture.owner).milestones[fixture.spec.milestone].filter(func(sid):return str(slots[sid]).is_empty())
-	if missing.all(func(sid):return sid.get_slice("/",0).ends_with("_stop")):return "Bolt on both knee stops first."
-	return FASTEN.get(str(fixture.spec.key),"Fasten the joint first.")
+	if missing.all(func(sid):return sid.get_slice("/",0).ends_with("_stop")):return "Knee stops first"
+	return FASTEN.get(str(fixture.spec.key),"Fasten the joint")
 
 func request(action: String) -> String:
 	var error = action_error(action)
@@ -265,17 +265,17 @@ func motion_error(fixture: Dictionary, from: float, to: float) -> String:
 func required_error(owner: String, milestone: String="") -> String:
 	for fixture in fixtures:
 		if fixture.owner!=owner or (not milestone.is_empty() and fixture.spec.milestone!=milestone):continue
-		if game.model.milestone(owner,fixture.spec.milestone) and not fixture.locked:return "Slide the "+_subject(fixture).to_lower()+" home first."
+		if game.model.milestone(owner,fixture.spec.milestone) and not fixture.locked:return ask("kit:"+fixture.kit_id,"Lock the "+_subject(fixture).to_lower())
 	return ""
 
 ## A retained joint keeps crane support until its braces lock.
 func detach_error(owner: String, milestone: String = "") -> String:return required_error(owner,milestone)
 
 func busy_reason(subject: String) -> String:
-	if moving and subject in ["rail","source_roll","crane"]:return "Wait for the transport brace to lock."
+	if moving and subject in ["rail","source_roll","crane"]:return "Wait for the brace"
 	return ""
 func access_error(owner: String) -> String:
-	if moving and _fixture(active).owner==owner:return "Wait for the transport brace to reach its stop."
+	if moving and _fixture(active).owner==owner:return "Wait for the brace"
 	return ""
 func status_text() -> String:return blocked_reason
 

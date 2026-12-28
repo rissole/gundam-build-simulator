@@ -14,10 +14,10 @@ const RIG := "core_saddles"
 const STAND := "core_shell_stand"
 const LOAD := "load"
 const MANUAL_COMMANDS := [LOAD]
-const INSERT_FIRST := "Press INSERT to fit the core supports first."
-const LOWER_FIRST := "Lower the heavy module rig first."
-const CORE_FIRST := "Crane the power core into the chest first."
-const RAIL_FIRST := "Take the narrow keel rail off the heavy module rig first."
+const INSERT_FIRST := "Press INSERT"
+const LOWER_FIRST := "Lower the heavy module rig"
+const CORE_FIRST := "Power core first"
+const RAIL_FIRST := "Move the keel rail"
 var supports: Node3D
 ## Place -> where the shell's first rail lies there.
 var places: Dictionary = {}
@@ -51,7 +51,7 @@ func station_error(_build: String = "") -> String:
 
 func clearance_error() -> String:
 	if lies_loose():return RAIL_FIRST
-	return CORE_FIRST if game.model.milestone(BUILD,"ready") else "Finish the core shell first."
+	return CORE_FIRST if game.model.milestone(BUILD,"ready") else "Finish the core shell"
 
 ## The rig holds the shell once the second rail is on.
 func _model_changed() -> void:

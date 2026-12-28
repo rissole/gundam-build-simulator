@@ -45,7 +45,7 @@ func roll_passes_walkways() -> void:
 						stops["%s %.1f along, %.1f out, feet %.2f"%["left" if side<0 else "right",along,x,game.player.global_position.y]]="%d: %s"%[k*10,error];break
 					a=b
 	print("TURNOVER walkway: ",on_deck," places on deck, stops ",stops)
-	expect(stops.values().all(func(why):return str(why).contains("Step out")),"the roll waits only for a person: "+str(stops))
+	expect(stops.values().all(func(why):return str(why).contains("Step back")),"the roll waits only for a person: "+str(stops))
 	await step_off()
 
 func run() -> void:
@@ -53,25 +53,25 @@ func run() -> void:
 	pace=4
 	print("TURNOVER start ",rail.capture())
 	# Before the hip clamp holds the leg: what each control asks for.
-	await refused(rail,"kit:roll","Close the hip clamp first.","hip clamp parked: the ring")
-	await refused(rail,"kit:lift","Close the hip clamp first.","hip clamp parked: the chain")
+	await refused(rail,"kit:roll","Close the hip clamp","hip clamp parked: the ring")
+	await refused(rail,"kit:lift","Close the hip clamp","hip clamp parked: the chain")
 	if not await whole_wheel(1,"hip clamp closed"):finish("LEG_TURNOVER_INPUT");return
-	await refused(rail,"kit:lift","Release the leg clamps first.","leg clamps closed: the chain")
-	await refused(rail,"kit:table","Open the hip clamp and pull back the foot clamp first.","hip clamp closed: the table lever")
+	await refused(rail,"kit:lift","Open the leg clamps","leg clamps closed: the chain")
+	await refused(rail,"kit:table","Open the hip clamp","hip clamp closed: the table lever")
 	expect(rail.kit_error("hip",-1).is_empty(),"closed, the hip clamp opens again at once: "+rail.kit_error("hip",-1))
-	if not await clamps("clamps_left","leg clamps open","Release",-1):finish("LEG_TURNOVER_INPUT");return
-	await refused(rail,"kit:hip","Close the leg clamps first.","leg on both ends: the wheel")
-	await refused(rail,"kit:roll","Raise the leg fully with the foot clamp lift first.","leg low: the ring")
+	if not await clamps("clamps_left","leg clamps open","Open",-1):finish("LEG_TURNOVER_INPUT");return
+	await refused(rail,"kit:hip","Close the leg clamps","leg on both ends: the wheel")
+	await refused(rail,"kit:roll","Raise the leg fully","leg low: the ring")
 	if not await whole_chain(1,"leg raised"):finish("LEG_TURNOVER_INPUT");return
 	await reload("leg raised")
-	for side in ["l","r"]:expect(rail.kit_error("walkway_"+side,3)=="Roll the leg rear up first.","front up: walkway "+side+" stays off HIGH: "+rail.kit_error("walkway_"+side,3))
+	for side in ["l","r"]:expect(rail.kit_error("walkway_"+side,3)=="Roll the leg rear up","front up: walkway "+side+" stays off HIGH: "+rail.kit_error("walkway_"+side,3))
 	if not await walkways(1,"walkways low"):finish("LEG_TURNOVER_INPUT");return
 	await roll_passes_walkways()
 	if not await whole_roll(1,"rolled rear up"):finish("LEG_TURNOVER_INPUT");return
-	await refused(rail,"kit:lift","Roll the leg front up first.","rear up: the chain")
-	await refused(rail,"kit:clamps_left","Roll the leg front up first.","rear up: the leg clamps")
+	await refused(rail,"kit:lift","Roll the leg front up","rear up: the chain")
+	await refused(rail,"kit:clamps_left","Roll the leg front up","rear up: the leg clamps")
 	if not await walkways(2,"walkways high"):finish("LEG_TURNOVER_INPUT");return
-	await refused(rail,"kit:roll","Lower the walkways from HIGH first.","walkways high: the ring")
+	await refused(rail,"kit:roll","Lower the walkways","walkways high: the ring")
 	await reload("walkways high")
 	if not await walkways(1,"walkways low again"):finish("LEG_TURNOVER_INPUT");return
 	if not await whole_roll(-1,"rolled front up"):finish("LEG_TURNOVER_INPUT");return

@@ -212,7 +212,7 @@ static func gantry_occupant(crane, front: String) -> String:
 	if crane.config.is_empty():
 		return ""
 	if front=="upper":
-		return (crane._load_title(crane.task) if crane.attached_count()>0 else "crane cables") if crane.upper_crossing_occupied() else ""
+		return "crane" if crane.upper_crossing_occupied() else ""
 	if front!="lower":
 		return ""
 	# The rider platform hangs beside the hook and can sit in the lower swing.

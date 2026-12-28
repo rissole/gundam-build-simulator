@@ -283,8 +283,8 @@ func forefoot_pose(offset: float = carriage, degrees: float = roll_deg) -> Trans
 ## The prop takes the ring only at PREP; the carriage takes the forefoot only upright at BUILD.
 func station_error(build: String, station: String) -> String:
 	if station=="foot_prop":return "" if prop_stop()=="prep" and not moving else _raise_prop()
-	if roll_stop()!="0":return _first("Roll the foot upright first.","roll-")
-	return "" if carriage_stop()=="build" and not moving else ask("kit:carriage","Move the toe carriage to BUILD.")
+	if roll_stop()!="0":return _first("Roll the foot upright","roll-")
+	return "" if carriage_stop()=="build" and not moving else ask("kit:carriage","Wind the toe carriage in")
 
 func _location(id: String) -> String:return str(game.model.assemblies[id].location) if game.model.assemblies.has(id) else ""
 func foot_on_jig() -> bool:return _location(FOOT)=="support:foot_jig"
@@ -398,7 +398,7 @@ func kit_error(id: String, direction: int) -> String:
 		return reasons[0]
 	# The toe carriage wheel and both clamps roll with the frame: on its side
 	# they ride on top, out of reach.
-	if id in ["carriage","toe","clamps"] and roll_stop()!="0":return _first("Roll the foot upright first.","roll-")
+	if id in ["carriage","toe","clamps"] and roll_stop()!="0":return _first("Roll the foot upright","roll-")
 	if KIT[id].size()==1:
 		# A toggle only goes the other way from where it rests.
 		if (direction>0)==_kit_closed(id):return ""
@@ -481,15 +481,15 @@ static func _handle(action: String) -> String:return "kit:"+action.trim_suffix("
 var _asking: Array[String] = []
 
 func _raise_prop() -> String:
-	return ask("kit:prop","Raise the core prop to PREP.") if prop_stop()=="prep" else _first("Raise the core prop to PREP.","prop+")
+	return ask("kit:prop","Raise the core prop") if prop_stop()=="prep" else _first("Raise the core prop","prop+")
 
 ## An armour slot's gate asks for the rear clamps: the same rule holds for it.
 func gate_refusal(reason: String, _machines: Array = []) -> String:
 	if not rear_clamps_closed or not foot_on_jig():return reason
-	return _first("Open the rear clamps first.","clamps")
+	return _first("Open the rear clamps","clamps")
 
 func action_error(action: String) -> String:
-	if game.paused:return "Resume first."
+	if game.paused:return Refusal.PAUSED
 	if action.begins_with("kit:") and KIT.has(action.trim_prefix("kit:")):return kit_error(action.trim_prefix("kit:"),0)
 	if not (action in HOLDS or action in TAPS):return "Unknown foot cradle control."
 	var away := _beams_away(action)
@@ -498,65 +498,65 @@ func action_error(action: String) -> String:
 		"clamps":
 			if rear_clamps_closed:
 				if not foot_on_jig():return ""
-				if _rear_rails() and not sole_at_handover():return _carrier()._first("Raise the foot rig first.","lift+")
-				if toe_clamp_closed and forefoot_joined():return _first("Open the toe clamp first.","toe")
-				if not roll_stop()=="0":return _first("Roll the foot upright first.","roll-")
+				if _rear_rails() and not sole_at_handover():return _carrier()._first("Raise the foot rig","lift+")
+				if toe_clamp_closed and forefoot_joined():return _first("Open the toe clamp","toe")
+				if not roll_stop()=="0":return _first("Roll the foot upright","roll-")
 				# Let go, the beams spring up at once: the toe carriage rides them, stowed against the yoke.
-				if _rear_rails() and carriage_stop()!="stow":return _first("Stow the toe carriage first.","carriage+")
+				if _rear_rails() and carriage_stop()!="stow":return _first("Wind the toe carriage out","carriage+")
 				return ""
-			if not foot_on_jig():return "The foot is on the sole support. Use the foot rig."
-			if not sole_parked():return _carrier()._first("Lower the foot rig first.","lift-")
-			if roll_stop()!="0":return _first("Roll the foot upright first.","roll-")
-			if not _all_filled(FOOT,["FA-100__001","FA-100__002"]):return "Lay both rear rails first."
+			if not foot_on_jig():return "Use the foot rig"
+			if not sole_parked():return _carrier()._first("Lower the foot rig","lift-")
+			if roll_stop()!="0":return _first("Roll the foot upright","roll-")
+			if not _all_filled(FOOT,["FA-100__001","FA-100__002"]):return "Rear rails first"
 			return ""
 		"toe":
 			if toe_clamp_closed:
-				if forefoot_on_carriage():return "Join the forefoot first."
-				if forefoot_joined() and not _drives_pinned("toe_drive"):return "Pin the forefoot actuator first."
+				if forefoot_on_carriage():return "Join the forefoot"
+				if forefoot_joined() and not _drives_pinned("toe_drive"):return "Pin the forefoot actuator"
 				return ""
-			if not foot_on_jig():return "The foot is on the sole support. Use the foot rig."
-			if carriage_stop() not in ["build","joined"]:return ask("kit:carriage","Bring the carriage to the forefoot.")
+			if not foot_on_jig():return "Use the foot rig"
+			if carriage_stop() not in ["build","joined"]:return ask("kit:carriage","Wind the toe carriage in")
 			return ""
-	if not foot_on_jig() and not action.begins_with("carriage"):return "The foot is on the sole support. Use the foot rig."
+	if not foot_on_jig() and not action.begins_with("carriage"):return "Use the foot rig"
 	if action.begins_with("roll"):
-		if prop_stop()!="retracted":return _first("Retract the core prop first.","prop-")
-		if carriage_stop()=="between":return ask("kit:carriage","Bring the carriage to a stop.")
-		if not sole_parked():return _carrier()._first("Lower the foot rig first.","lift-")
-		if _rear_rails() and not rear_clamps_closed:return _first("Close the rear clamps first.","clamps")
-		if (forefoot_on_carriage() or (forefoot_joined() and not _forefoot_held())) and not toe_clamp_closed:return _first("Close the toe clamp first.","toe")
-		if action=="roll+" and roll_stop()=="90":return "The foot is on its side; roll it back upright."
-		if action=="roll-" and roll_stop()=="0":return "The foot is upright; roll it onto its side."
+		if prop_stop()!="retracted":return _first("Lower the core prop","prop-")
+		if carriage_stop()=="between":return ask("kit:carriage","Finish moving the toe carriage")
+		if not sole_parked():return _carrier()._first("Lower the foot rig","lift-")
+		if _rear_rails() and not rear_clamps_closed:return _first("Close the rear clamps","clamps")
+		if (forefoot_on_carriage() or (forefoot_joined() and not _forefoot_held())) and not toe_clamp_closed:return _first("Close the toe clamp","toe")
+		if action=="roll+" and roll_stop()=="90":return Refusal.OTHER_WAY
+		if action=="roll-" and roll_stop()=="0":return Refusal.OTHER_WAY
 		return ""
 	if action.begins_with("prop"):
-		if roll_stop()!="0":return _first("Roll the foot upright first.","roll-")
+		if roll_stop()!="0":return _first("Roll the foot upright","roll-")
 		var stop := prop_stop()
 		if action=="prop+":
-			if stop=="prep":return "The prop is at PREP; lower it instead."
-			if not sole_parked():return _carrier()._first("Lower the foot rig first.","lift-")
-			if _filled(FOOT,"FA-300__001"):return "Keep the prop below the sole carrier."
-			if ring_seated() and stop=="pin_line":return "The ring is pinned; retract the prop."
+			if stop=="prep":return Refusal.OTHER_WAY
+			if not sole_parked():return _carrier()._first("Lower the foot rig","lift-")
+			if _filled(FOOT,"FA-300__001"):return "Blocked by the sole carrier"
+			if ring_seated() and stop=="pin_line":return "Lower the core prop"
 			return ""
-		if stop=="retracted":return "The prop is retracted; raise it instead."
+		if stop=="retracted":return Refusal.OTHER_WAY
 		if ring_on_prop() and prop_y>float(spec.prop.stops.pin_line)+EPS:
-			if not game.model.milestone(RING,"prepared"):return "Fit both ring bushings first."
+			if not game.model.milestone(RING,"prepared"):return "Ring bushings first"
 			var error: String = game.model.placement_error(FOOT,RING,RING,"foot_prop")
 			if not error.is_empty():return error
 		if prop_y<=float(spec.prop.stops.pin_line)+EPS:
-			if ring_on_prop():return "Seat the ring first."
-			if ring_seated() and not (_drives_pinned("pitch") and _drives_pinned("roll_drive")):return "Pin both ankle drives first."
+			if ring_on_prop():return "Ankle ring first"
+			if ring_seated() and not (_drives_pinned("pitch") and _drives_pinned("roll_drive")):return "Pin both ankle drives"
 		return ""
 	# Toe carriage
-	if roll_stop()!="0":return _first("Roll the foot upright first.","roll-")
+	if roll_stop()!="0":return _first("Roll the foot upright","roll-")
 	if action=="carriage-":
-		if carriage<=EPS:return "The carriage is at JOINED; turn it out toward STOW."
+		if carriage<=EPS:return Refusal.OTHER_WAY
 		if forefoot_on_carriage() and carriage<=float(spec.carriage.offsets.build)+EPS:
-			if not toe_clamp_closed:return _first("Close the toe clamp first.","toe")
-			if not game.model.milestone(FOREFOOT,"joinable"):return "Fit the forefoot bushings first."
+			if not toe_clamp_closed:return _first("Close the toe clamp","toe")
+			if not game.model.milestone(FOREFOOT,"joinable"):return "Forefoot bushings first"
 			var join_error: String = game.model.placement_error(FOOT,FOREFOOT,FOREFOOT,"foot_carriage")
 			if not join_error.is_empty():return join_error
 		return ""
-	if carriage>=float(spec.carriage.offsets.stow)-EPS:return "The carriage is stowed; turn it in toward JOINED."
-	if forefoot_joined() and toe_clamp_closed:return _first("Open the toe clamp first.","toe")
+	if carriage>=float(spec.carriage.offsets.stow)-EPS:return Refusal.OTHER_WAY
+	if forefoot_joined() and toe_clamp_closed:return _first("Open the toe clamp","toe")
 	return ""
 
 ## Off their DOWN stop the beams carry nothing and nothing on them works; the
@@ -566,7 +566,7 @@ func action_error(action: String) -> String:
 func _beams_away(action: String) -> String:
 	if action=="clamps" and not beams_held.is_empty():return beams_held
 	if beams_stop()=="down" or action.begins_with("prop"):return ""
-	if not action.begins_with("carriage") and not foot_on_jig() and foot_between_beams():return "The foot is on the sole support. Use the foot rig."
+	if not action.begins_with("carriage") and not foot_on_jig() and foot_between_beams():return "Use the foot rig"
 	return beams_error(false)
 
 ## Where the clamp beams belong, degrees: up on end from the moment the rear
@@ -590,9 +590,9 @@ func _feet_fitted() -> bool:
 func beams_error(up: bool) -> String:
 	if beams_stop()==("up" if up else "down"):return ""
 	if not beams_held.is_empty():return beams_held
-	if (beams_goal()>0.0)==up:return "Wait for the clamp beams to stop."
-	if up:return _first("Open the rear clamps first.","clamps") if foot_on_jig() else "Wait for the clamp beams to stop."
-	return "Take the foot to the leg rig first." if foot_between_beams() else "Fit both feet to their legs first."
+	if (beams_goal()>0.0)==up:return Refusal.MOVING
+	if up:return _first("Open the rear clamps","clamps") if foot_on_jig() else Refusal.MOVING
+	return "Finish moving the foot" if foot_between_beams() else "Fit both feet"
 
 ## The crane is down over the cradle or the foot rig, or on its way down or
 ## back up there: its spreader hangs where the beams tip, so they wait for it
@@ -600,15 +600,14 @@ func beams_error(up: bool) -> String:
 func _crane_error() -> String:
 	var crane = game.equipment.get_equipment("service_crane")
 	if crane==null or crane.station=="park" or str(crane.config.spec.get(crane.station+"_equipment","")) not in [equipment_id,"foot_carrier"]:return ""
-	return "Raise the crane first." if not crane.raised or crane.motion in ["up","down"] else ""
+	return Refusal.crane(Refusal.RAISE_CRANE) if not crane.raised or crane.motion in ["up","down"] else ""
 
 ## What the beams' sweep met, as one thing to do: they have no control to send
 ## back, so the obstacle is what moves.
 func _beams_obstacle(hit: Dictionary) -> String:
-	if str(hit.get("kind",""))=="player":return "Step away from the clamp beams."
-	var named: String = Names.inline(Names.obstacle(game.model,hit.get("collider")))
-	if named.is_empty() and str(hit.get("kind",""))=="structure":return "Clear the way for the clamp beams."
-	return Refusal.away(named,"Move the %s away from the clamp beams." % (named if not named.is_empty() else "part"))
+	if str(hit.get("kind",""))=="player":return Refusal.STEP_BACK
+	var named: String = Names.brief(Names.obstacle(game.model,hit.get("collider")))
+	return Refusal.IN_THE_WAY if named.is_empty() else Refusal.move(named)
 
 ## The beams go where they belong by themselves, through the same guarded
 ## sweep as every jog: a person, a part or a machine in their way holds them
@@ -952,21 +951,21 @@ func placement_error(owner: String, sid: String) -> String:
 	if not foot_on_jig() or owner not in [FOOT,RING,FOREFOOT]:return ""
 	if owner==RING:return "" if prop_stop()=="prep" or not ring_on_prop() else _raise_prop()
 	var underside: bool = placement_rules.get(owner+"/"+sid,"")=="underside"
-	if underside and roll_stop()!="90":return _first("Roll the foot onto its side.","roll+")
-	if not underside and roll_stop()!="0":return _first("Roll the foot upright.","roll-")
+	if underside and roll_stop()!="90":return _first("Roll the foot sideways","roll+")
+	if not underside and roll_stop()!="0":return _first("Roll the foot upright","roll-")
 	return ""
 
 func busy_reason(subject: String) -> String:
-	if subject in ["foot_transfer","crane",FOOT] and moving:return beams_held if not beams_held.is_empty() else "Wait for the foot cradle to stop."
+	if subject in ["foot_transfer","crane",FOOT] and moving:return beams_held if not beams_held.is_empty() else "Wait for the foot cradle"
 	return ""
 
 # ------------------------------------------------------------------ crane station role
 ## The cradle lands on the upright jig with nothing moving.
 func receiving_error(_uid: String = "", _destination: String = "") -> String:
-	if not foot_on_jig():return "The foot is on the sole support. Use the foot rig."
-	if moving:return "Wait for the foot cradle to stop."
-	if roll_stop()!="0":return _first("Roll the foot upright first.","roll-")
-	if prop_stop()!="retracted":return _first("Retract the core prop first.","prop-")
+	if not foot_on_jig():return "Use the foot rig"
+	if moving:return "Wait for the foot cradle"
+	if roll_stop()!="0":return _first("Roll the foot upright","roll-")
+	if prop_stop()!="retracted":return _first("Lower the core prop","prop-")
 	return ""
 func seat_holds(_uid: String = "") -> bool:return true
 func validate_crane(_crane_state: Dictionary, _model: AssemblyModel, state: Dictionary = {}) -> Array[String]:

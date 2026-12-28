@@ -83,17 +83,17 @@ func has_point(point: String, state: Dictionary={}) -> bool:
 func retained(state: Dictionary={},_model: AssemblyModel=null) -> bool:return (bolts if state.is_empty() else state.bolts).all(func(value):return value)
 func secured(state: Dictionary={},_model: AssemblyModel=null) -> bool:return retained(state) and (connected if state.is_empty() else state.connected)
 func _local_receiving_error() -> String:
-	return "" if not moving else "Stop the guide before moving the crane."
+	return "" if not moving else "Stop the core guide"
 func accept() -> String:
 	var error=receiving_error()
 	if not error.is_empty():return error
-	if active:return "Press Back on the core guide first."
+	if active:return "Press Back"
 	active=true;travel=0;goal=0;_pose();return ""
 func departure_error() -> String:
-	if moving:return "Stop the guided insertion before moving the crane."
+	if moving:return "Stop the core guide"
 	if is_zero_approx(travel) and has_point(spec.front_point) and has_point(spec.aft_point):return ""
 	if is_equal_approx(travel,spec.travel) and retained() and _crane().attached_count()==0:return ""
-	return "Press Back on the core guide, or finish and stow the rear connector."
+	return "Press Back"
 func depart() -> void:
 	if is_zero_approx(travel):
 		active=false
@@ -163,47 +163,47 @@ func _arrived_stop() -> String:
 	return "approach"
 
 func rig_error(action: String, point: String) -> String:
-	if moving:return "Stop the guided core before handling magnetic connectors."
+	if moving:return "Stop the core guide"
 	if action=="detach":
 		if point==spec.front_point:
-			return "" if is_equal_approx(travel,spec.capture) and has_point(spec.aft_point) else "Keep the forward connector on until the guides capture the core."
-		return "" if (secured() or _ridden() and _seated()) and is_equal_approx(travel,spec.travel) else "Keep the rear connector on until the bolts are fastened and the rear plug is connected."
-	if point==spec.front_point and rig>0:return "Extend the forward connector at the captured stop first."
-	if point==spec.front_point and travel>spec.capture+.0001:return "Return to the captured-guide stop before refitting the forward magnetic connector."
+			return "" if is_equal_approx(travel,spec.capture) and has_point(spec.aft_point) else "Keep the front magnet on"
+		return "" if (secured() or _ridden() and _seated()) and is_equal_approx(travel,spec.travel) else "Keep the rear magnet on"
+	if point==spec.front_point and rig>0:return "Press Next"
+	if point==spec.front_point and travel>spec.capture+.0001:return "Press Back"
 	return ""
 
 func action_error(action: String) -> String:
-	if game.paused:return "Resume before operating the core guide."
+	if game.paused:return Refusal.PAUSED
 	if action=="stop":return ""  # a stop with nothing moving does nothing
-	if not active:return "Deliver the core to its rear approach with both magnetic connectors first."
+	if not active:return "Bring the core over"
 	var receiving=receiving_error()
 	if not receiving.is_empty():return receiving
-	if moving:return "Stop the guide before changing its operation."
+	if moving:return "Stop the core guide"
 	var error=game.hands.error(equipment_id)
 	if not error.is_empty():return error
 	if action.begins_with("bolt:"):
 		var index=action.get_slice(":",1).to_int()
 		if index<0 or index>=4:return "Unknown captive bolt."
-		if _record().parent!=spec.owner:return "Seat the core before fastening its bolts."
-		if bolts[index] and connected:return "Disconnect the rear plug before loosening the bolts."
-		if not has_point(spec.aft_point) and not _ridden():return "Refit the rear magnetic connector before changing core retention."
+		if _record().parent!=spec.owner:return "Core goes in first"
+		if bolts[index] and connected:return "Unplug the core"
+		if not has_point(spec.aft_point) and not _ridden():return "Attach the rear magnet"
 		return ""
 	if action in ["connection","isolation"]:
-		if _record().parent!=spec.owner or not bolts.all(func(value):return value):return "Seat the core and fasten its four bolts first."
-		if action=="connection" and not has_point(spec.aft_point) and not _ridden():return "Keep the rear magnetic connector attached through rear connection."
+		if _record().parent!=spec.owner or not bolts.all(func(value):return value):return "Fasten the core bolts"
+		if action=="connection" and not has_point(spec.aft_point) and not _ridden():return "Keep the rear magnet on"
 		return ""
 	if action not in ["advance","return"]:return "Unknown core guide command."
-	if connected or bolts.any(func(value):return value):return "Isolate the core and release its four bolts first."
+	if connected or bolts.any(func(value):return value):return "Undo the core bolts"
 	var crane=_crane()
-	if crane.uid!=spec.uid or crane.task!=_crane_task() or crane.station!="receiver" or crane.raised or not crane.motion.is_empty():return "Lower the matching crane at the rear guide before operating insertion."
-	if not has_point(spec.aft_point):return "Keep the rear magnetic connector attached during guided movement."
+	if crane.uid!=spec.uid or crane.task!=_crane_task() or crane.station!="receiver" or crane.raised or not crane.motion.is_empty():return Refusal.LOWER_CRANE
+	if not has_point(spec.aft_point):return "Keep the rear magnet on"
 	if action=="advance":
-		if is_equal_approx(travel,spec.travel):return "Fasten the core's four bolts next."
-		if travel<spec.capture-.0001 and not has_point(spec.front_point):return "Fit both magnetic connectors before guide capture."
-		if travel>=spec.capture-.0001 and (has_point(spec.front_point) or not crane.hand_payload().is_empty()):return "Stow the forward magnetic connector before advancing."
+		if is_equal_approx(travel,spec.travel):return "Fasten the core bolts"
+		if travel<spec.capture-.0001 and not has_point(spec.front_point):return "Attach both magnets"
+		if travel>=spec.capture-.0001 and (has_point(spec.front_point) or not crane.hand_payload().is_empty()):return "Remove the front magnet"
 	else:
-		if is_zero_approx(travel):return "Press Next on the core guide instead."
-		if travel<=spec.capture+.0001 and rig==0 and not has_point(spec.front_point):return "Refit the forward magnetic connector before returning."
+		if is_zero_approx(travel):return "Press Next"
+		if travel<=spec.capture+.0001 and rig==0 and not has_point(spec.front_point):return "Attach the front magnet"
 	return receiving_error()
 
 func request(action: String) -> String:
@@ -262,7 +262,7 @@ func motion_error(from: float,to: float) -> String:
 	var shapes: Array[Dictionary]=[];var body=game.runtime.node(spec.uid)
 	Sweep.collect_shapes(body,body.global_transform.affine_inverse(),shapes);shapes.append_array(transport_shapes())
 	var ignored: Array[RID]=game.leg_layout.blockout.rids_for_groups(["crane_bridge"]);Sweep.collect_rids(body,ignored)
-	var groups: Array=[{"shapes":shapes,"margin":0.0001,"error":"Clear the core's path ({collider})."},{"shapes_at":func(frame: Transform3D,_p: float)->Array:return rig_solids(frame,rig),"margin":.001,"error":"Clear the core rigging path ({collider})."}]
+	var groups: Array=[{"shapes":shapes,"margin":0.0001,"error":Refusal.IN_THE_WAY},{"shapes_at":func(frame: Transform3D,_p: float)->Array:return rig_solids(frame,rig),"margin":.001,"error":Refusal.IN_THE_WAY}]
 	_with_platform(groups,ignored,func(frame: Transform3D,_p: float)->Transform3D:return beam_pose(frame,rig))
 	return Sweep.sweep(get_world_3d().direct_space_state,groups,maxi(1,ceili(absf(to-from)/.01)),func(p: float)->Transform3D:return load_pose(lerpf(from,to,p)),PhysicsLayers.ALL,ignored,equipment_id).get("error","")
 
@@ -273,7 +273,7 @@ func _with_platform(groups: Array, ignored: Array[RID], beam_at: Callable) -> vo
 	if crane==null or crane.ride==null or not crane.ride.visible:return
 	ignored.append_array(crane.ride.platform_rids())
 	var ride=crane.ride
-	groups.append({"shapes_at":func(frame: Transform3D,p: float)->Array:return ride.platform_shapes_at(beam_at.call(frame,p)),"margin":.001,"error":"Clear the crane platform ({collider})."})
+	groups.append({"shapes_at":func(frame: Transform3D,p: float)->Array:return ride.platform_shapes_at(beam_at.call(frame,p)),"margin":.001,"error":Refusal.IN_THE_WAY})
 
 func physics(delta: float) -> void:
 	if game.paused:return
@@ -281,7 +281,7 @@ func physics(delta: float) -> void:
 		if not is_equal_approx(rig,rig_goal):
 			var next_rig=move_toward(rig,rig_goal,delta*.5)
 			var ignored: Array[RID]=game.leg_layout.blockout.rids_for_groups(["crane_bridge"]);Sweep.collect_rids(game.runtime.node(spec.uid),ignored)
-			var groups: Array=[{"shapes_at":func(frame: Transform3D,p: float)->Array:return rig_solids(frame,lerpf(rig,next_rig,p)),"margin":.001,"error":"Clear the folding core rig ({collider})."}]
+			var groups: Array=[{"shapes_at":func(frame: Transform3D,p: float)->Array:return rig_solids(frame,lerpf(rig,next_rig,p)),"margin":.001,"error":Refusal.IN_THE_WAY}]
 			_with_platform(groups,ignored,func(frame: Transform3D,p: float)->Transform3D:return beam_pose(frame,lerpf(rig,next_rig,p)))
 			blocked_reason=Sweep.sweep(get_world_3d().direct_space_state,groups,maxi(1,ceili(absf(next_rig-rig)*30)),func(_p: float)->Transform3D:return load_pose(),PhysicsLayers.ALL,ignored,equipment_id).get("error","")
 			if not blocked_reason.is_empty():moving=false;_pose();return

@@ -75,7 +75,7 @@ func run() -> void:
 		var braces=game.equipment.get_equipment("joint_restraints")
 		var outer: Dictionary=braces._fixture(side+"_leg:ankle:outboard")
 		if command=="support:away":
-			expect(braces.kit_error(outer.kit_id,-1)=="Push the foot clamp in first.","foot clamp back for the dock: the outer ankle brace refuses Pull: "+braces.kit_error(outer.kit_id,-1))
+			expect(braces.kit_error(outer.kit_id,-1)=="Push the foot clamp in","foot clamp back for the dock: the outer ankle brace refuses Pull: "+braces.kit_error(outer.kit_id,-1))
 		elif command=="rise":
 			expect(braces.kit_error(outer.kit_id,-1)=="Return the "+side+" leg to the build station first.","seated in the hip: the outer ankle brace refuses Pull: "+braces.kit_error(outer.kit_id,-1))
 	for title in ["Seat the leg in the hip assembly","Release the leg rig","Recover the sole pallet"]:

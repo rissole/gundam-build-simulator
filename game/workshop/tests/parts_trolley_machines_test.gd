@@ -5,7 +5,7 @@ extends "res://tests/kit/rig_input_section.gd"
 ## only. Each stops short of it, names it, and goes on once it is pushed clear. The trolley is stood in the way; the leg cart's case
 ## is parts_trolley_cart_test.
 const Trolley:=preload("res://scripts/parts_trolley.gd")
-const CLEAR:="Move the parts trolley clear."
+const CLEAR:="Move the parts trolley"
 var trolley: Node
 
 func run() -> void:
@@ -59,7 +59,7 @@ func foot_rig_drive() -> void:
 	for tick in 500:
 		await frames(1)
 		if not carrier.blocked_reason.is_empty():break
-	expect(carrier.blocked_reason=="The parts trolley blocks the foot rig. Move the parts trolley clear." and carrier.path>1.0 and carrier.path<2.0 and untouched(at),"the foot rig stops short of it at %.2f: %s"%[carrier.path,carrier.blocked_reason])
+	expect(carrier.blocked_reason=="Move the parts trolley" and carrier.path>1.0 and carrier.path<2.0 and untouched(at),"the foot rig stops short of it at %.2f: %s"%[carrier.path,carrier.blocked_reason])
 	await let_go()
 
 ## The keel's drawer runs out over the floor before the hip rig: its own sweep, as its
@@ -80,7 +80,7 @@ func crane() -> void:
 	await park(there)
 	await driver.aim_at_teleporter();await frames(2)
 	var reason: String=hook.action_error("ride:teleport")
-	expect(reason=="Move the parts trolley away from the crane teleporter." and game.hud.target_label.text.contains(reason) and game.targeting.offered_key.is_empty(),"the console asks for it to be moved: "+game.hud.target_label.text.replace("\n"," | "))
+	expect(reason=="Move the parts trolley" and game.hud.target_label.text.contains(reason) and game.targeting.offered_key.is_empty(),"the console asks for it to be moved: "+game.hud.target_label.text.replace("\n"," | "))
 	await park(Vector3(9.4,0,16.5))
 	await driver.teleport_to_crane()
 	expect(ride.rider()!=null,"moved, the console takes the player up")

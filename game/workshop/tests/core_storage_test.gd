@@ -370,4 +370,4 @@ func waiting_rack() -> void:
 		var error: String = Rack.put(game,build.id)
 		if not error.is_empty() or not Rack.holds(game,build.id) or not game.held_build().is_empty():stuck.append(build.id+" doesn't go back "+error)
 	expect(stuck.is_empty(),"E takes each off the rack from the walkway, and it goes back to its own place: %d %s"%[stuck.size(),str(stuck.slice(0,6))])
-	expect(Rack.put(game,"core_strut_1")=="Put the snatch strut on a workbench." and not Rack.holds(game,"core_strut_1"),"What has no place on the rack is refused: "+Rack.put(game,"core_strut_1"))
+	expect(Rack.put(game,"core_strut_1")=="Use a workbench" and not Rack.holds(game,"core_strut_1"),"What has no place on the rack is refused: "+Rack.put(game,"core_strut_1"))

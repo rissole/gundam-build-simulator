@@ -39,7 +39,7 @@ func bring(sids: Array, load: int) -> void:
 	var out: Vector3 = bin.global_basis.z*Vector3(1,0,1)
 	# Not beside it, the shelf says what to do.
 	await aim("the shelf",game.targeting._bin_point(bin),bin.global_position*Vector3(1,0,1)+out*1.3+Vector3.UP*.05)
-	expect(shown().contains("Roll the parts trolley up to the "),"without the trolley the shelf asks for it: "+shown())
+	expect(shown().contains("Bring the parts trolley"),"without the trolley the shelf asks for it: "+shown())
 	await roll_to(bin.global_position*Vector3(1,0,1)+out*1.0,atan2(-out.z,out.x)+PI/2)
 	for n in load:
 		stand = Vector3.ZERO
@@ -55,7 +55,7 @@ func bring(sids: Array, load: int) -> void:
 	if load > 1:await saves("the pile on the trolley",func(twin):return twin.equipment.get_equipment("parts_trolley").kinds() == trolley.kinds())
 	# Far from the lift the place says what to do.
 	stand = Vector3.ZERO
-	var early := await aim_from_floor("round the lift, at the place",func():return game.components.slot_point(BASE,sids[0]),func():return shown().contains("Roll the parts trolley up to the "))
+	var early := await aim_from_floor("round the lift, at the place",func():return game.components.slot_point(BASE,sids[0]),func():return shown().contains("Bring the parts trolley"))
 	expect(early,"without the trolley the place asks for it: "+shown())
 	await roll_to(at_lift,0)
 	for sid in sids:

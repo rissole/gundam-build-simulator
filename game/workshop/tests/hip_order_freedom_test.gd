@@ -46,9 +46,9 @@ class Rail extends RefCounted:
 	func _leg_at_station() -> bool:return false
 	func _heads_gripping() -> bool:return false
 	func _heads_parked() -> bool:return true
-	func gripping_refusal() -> String:return "Close the hip and foot clamps first."
+	func gripping_refusal() -> String:return "Close the hip clamp"
 	func parked_refusal() -> String:return ""
-	func tower_next() -> String:return "Lower the tower first."
+	func tower_next() -> String:return "Lower the tower"
 	func lower_next() -> String:return ""
 	func _carrier_clear() -> bool:return true
 	func at_station() -> bool:return true
@@ -77,11 +77,11 @@ func routes(game: Node, hip: Gate, foot: Gate) -> void:
 	# The foot frame is built up to the cradle step (stand-in identities).
 	for sid in game.model.slot_definition("foot","FA-103__001").get("requires",[]):game.model.assemblies.foot.slots[sid]="frame"
 	# The hip is not ready (pins out): the leg's first load (the foot's ankle cradle) is offered, not held up.
-	hip.source="Insert both waist lock pins first."
+	hip.source="Waist lock pins first"
 	expect(crane.next_route()=="foot_cradle" and crane._ready_error(crane.next_route()).is_empty(),"leg first: the cradle is offered while the hip waits on its rig, got "+crane.next_route())
 	expect(crane.action_error("pickup").is_empty(),"the crane can go to the cradle: "+crane.action_error("pickup"))
 	# Nothing ready: the first waiting load is named and says why.
-	foot.receiving="Close the rear clamps first."
+	foot.receiving="Close the rear clamps"
 	expect(crane.next_route()=="pelvis" and crane._ready_error(crane.next_route())==hip.source,"with no load ready the first waiting load explains itself: "+crane.next_route()+" "+crane._ready_error(crane.next_route()))
 	# Both ready: the authored order decides.
 	foot.receiving="";hip.source=""
@@ -104,7 +104,7 @@ func routes(game: Node, hip: Gate, foot: Gate) -> void:
 	ride.free()
 	memo(crane)
 	# The leg proceeds past the cradle while the hip still waits.
-	hip.source="Insert both waist lock pins first."
+	hip.source="Waist lock pins first"
 	expect(game.model.transfer_supported_item("FA-103__001","foot_cradle_pad","crane_rigging").is_empty() and game.model.install_supported("foot","FA-103__001","FA-103__001","crane_rigging").ok,"the cradle is delivered into the foot frame")
 	expect(crane._ready_error("shin").contains("foot") and crane.next_route()=="pelvis" and crane._ready_error(crane.next_route())==hip.source,"the shin waits for the fitted foot; with nothing ready the hip is named: "+crane.next_route()+" "+crane._ready_error(crane.next_route()))
 	game.model.assemblies.left_leg.slots.foot="foot"
@@ -152,7 +152,7 @@ func hip_lamp(game: Node) -> void:
 	gantry.locks={"yaw":true,"lean":true};gantry.source_release=0.0
 	expect(game.model.assemblies.pelvis.location=="support:bulky_fixture" and gantry.support_secured(),"the hip is clamped on the heavy module rig")
 	expect(not hip.call().ok,"HIP GANTRY SECURED stays off while the hip is on the heavy module rig")
-	expect(hip.call().refusal=="Secure the hip assembly on the gantry first.","the refusal stays one short reason")
+	expect(hip.call().refusal=="Secure the hip","the refusal stays one short reason")
 	expect(game.model.transfer_supported_assembly("pelvis","bulky_fixture","crane_rigging").is_empty() and game.model.transfer_supported_assembly("pelvis","crane_rigging","pelvis_gantry").is_empty(),"the hip lands on the gantry bearings")
 	expect(not hip.call().ok,"seated with open jaws the hip is not secured")
 	for i in gantry.jaws.size():gantry.jaws[i]=0.0

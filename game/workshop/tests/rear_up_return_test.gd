@@ -32,7 +32,7 @@ func back() -> void:
 	expect(asks(STAYS[0])=="roll:0","fitted late, with a calf shell on, the stays still ask for the leg back down: "+asks(STAYS[0]))
 	slots.inner_shell=""
 	var latches=game.equipment.get_equipment("shin_latches")
-	expect(latches.action_error("clamp_2")=="Roll the leg front up first.","a harness latch waits for the leg to come down: "+latches.action_error("clamp_2"))
+	expect(latches.action_error("clamp_2")=="Roll the leg front up","a harness latch waits for the leg to come down: "+latches.action_error("clamp_2"))
 
 	# The filled holes let the leg turn back, and stay filled.
 	expect(asks(STAYS[0])=="roll:0","the page asks for the leg front up: "+asks(STAYS[0]))

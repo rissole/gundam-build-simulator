@@ -111,7 +111,14 @@ func run() -> void:
 	# Gate: placement refuses with the slot's own reason while the lock is out.
 	expect(game.equipment.slot_state_error("frame","pin").is_empty(),"an ungated slot has no state refusal")
 	expect(game.equipment.slot_state_error("frame","plate") == "Engage the lock first.","a closed gate refuses with its state_refusal")
+	expect(game.equipment.refusal_controls(game.equipment.slot_state_error("frame","plate")).map(func(entry):return entry.action) == ["toggle","engage"],"and lights what sets the state it waits for")
+	var slots: Dictionary = game.model.definitions.assemblies.frame.slots
+	expect(game.equipment.slot_state_error("frame","module") == "Fit the plate first.","a gate on two things has one reason")
+	slots.module.requires_state.all[0] = LOCKED.merged({"refusal":"Lock first"})
+	expect(game.equipment.slot_state_error("frame","module") == "Lock first","unless the first of them to fail has its own")
 	lock.locked = true
+	expect(game.equipment.slot_state_error("frame","module") == "Fit the plate first.","then the next one's is said")
+	slots.module.requires_state.all[0] = LOCKED
 	expect(game.equipment.slot_state_error("frame","plate").is_empty(),"an open gate accepts")
 	lock.moving = true
 	expect(game.equipment.slot_state_error("frame","plate") == "Engage the lock first.","a gate refuses while a machine it reads is moving")

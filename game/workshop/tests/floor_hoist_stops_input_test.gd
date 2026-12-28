@@ -31,7 +31,7 @@ func under_the_arm() -> void:
 	driver.key(KEY_E);await frames(3);await mouse_by(Vector2(-20,0),12,1);await ticks(360)
 	var arm: float=hoist.height+.16
 	expect(arm>1.65 and arm<2.0 and hoist.lowering,"the arm stops over the player's head, at %.2f m"%arm)
-	expect(said==["Step clear of the hoist's arm."] and told(said[0]),"and says what to do: "+str(said))
+	expect(said==["Step back"] and told(said[0]),"and says what to do: "+str(said))
 	driver.key(KEY_E,false);await frames(5)
 	expect(game.player.is_on_floor() and Vector2(game.player.global_position.x-before.x,game.player.global_position.z-before.z).length()<.05,"the player wasn't pushed")
 	said.clear();await let_down(func():return hoist.height<arm-.6)
@@ -44,7 +44,7 @@ func open_pit() -> void:
 	var edge: float=chest.global_position.z+1.57
 	var wheels: float=hoist.global_position.z+hoist.AXLE
 	expect(wheels>edge-.13 and wheels<edge+.06,"the front wheels stop at the pit's edge: %.2f, %.2f"%[wheels,edge])
-	expect(said==["Raise the chest lift first."] and told(said[0]),"and it says what to do: "+str(said))
+	expect(said==["Raise the chest lift"] and told(said[0]),"and it says what to do: "+str(said))
 	expect(game.manual_control_guidance._lit_entries({}).any(func(entry):return entry.controller==chest and entry.action=="up"),"the lift's Up button glows")
 	var stood: float=hoist.global_position.z;said.clear()
 	await push(KEY_S,func():return hoist.global_position.z>stood+.5)
@@ -62,11 +62,11 @@ func on_the_plate() -> void:
 	expect(hoist.seated and absf(hoist.laid[uid].origin.y-.38)<.01,"it stands on the plate")
 	var out:=Vector3(1.15,0,.2)
 	await unhook(hoist.laid[uid].origin*Vector3(1,0,1)+out)
-	await down_refused("Lift the shoulder block off the lift with the floor hoist.")
+	await down_refused("Use the floor hoist")
 	var block: Transform3D=hoist.laid[uid];hoist.laid[uid].origin.z+=6;hoist._reconcile()
 	hoist._stand(Transform3D(Basis.IDENTITY,place+Vector3(0,0,.8)));await frames(4)
-	await down_refused("Roll the floor hoist off the lift.")
-	expect(game.equipment.refusal_controls("Roll the floor hoist off the lift.").any(func(entry):return entry.controller==hoist and entry.action=="push"),"the push bar glows")
+	await down_refused("Move the floor hoist")
+	expect(game.equipment.refusal_controls("Move the floor hoist").any(func(entry):return entry.controller==hoist and entry.action=="push"),"the push bar glows")
 	hoist.laid[uid]=block;hoist._reconcile()
 
 func down_refused(why: String) -> void:
@@ -89,7 +89,7 @@ func crate() -> void:
 	hang(Vector3(-4.2,0,12.2));await stand(Vector3(-4.2,0,13.9));hoist._bob=hoist.hook()+Vector3.DOWN*hoist._reach(uid);deepest=0.0
 	await push(KEY_W,func():return not said.is_empty(),500)
 	await ticks(200)
-	expect(said==["Roll the floor hoist clear of the crate."] and told(said[0]),"it stops at the crate and says why: "+str(said))
+	expect(said==["Blocked by the crate"] and told(said[0]),"it stops at the crate and says why: "+str(said))
 	var room: float=hoist._bob.z+hoist._box(uid).position.z-9.9
 	expect(room>-.01 and room<.12,"the block hangs %.3f m before it"%room)
 	expect(deepest==0.0,"and never swung into it: %.4f"%deepest)

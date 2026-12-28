@@ -5,6 +5,7 @@ extends RefCounted
 ## ancestor, by the part or assembly it is, by its equipment, or by a fixed
 ## word for the kind of scenery its id names.
 
+const Refusal = preload("res://scripts/refusal.gd")
 ## Equipment by id, as the hangar would paint it.
 const EQUIPMENT = {
 	"foot_jig":"Foot cradle","module_supports":"heavy module rig","core_guide":"core guide",
@@ -65,6 +66,16 @@ static func inline(name: String) -> String:
 	if name.length() > 1 and name[0] != name[0].to_lower() and name[1] == name[1].to_lower() and name[1] != name[1].to_upper():
 		return name[0].to_lower()+name.substr(1)
 	return name
+
+## The name a refusal has room for: no size, nothing after "with" or "/", and of a long
+## name its last three words ("inner rear thigh plate" -> "rear thigh plate"), which the
+## glow tells apart.
+static func brief(name: String) -> String:
+	var plain := inline(_size.sub(short(name),"")).get_slice(" / ",0).get_slice(" with ",0).trim_prefix("prepared ")
+	return " ".join(plain.split(" ",false).slice(-3))
+
+## "washer first" as its own line: "Washer first".
+static func line(words: String) -> String:return words.left(1).to_upper()+words.substr(1)
 
 static func part(model, kind: String) -> String:
 	var definition: Dictionary = model.definitions.parts.get(kind,{})
@@ -211,17 +222,12 @@ static func scenery(id: String) -> String:
 		if lower.contains(entry[0]):return entry[1]
 	return ""
 
-## The next action for a carried part refused on its way to a seat the player
-## can approach from anywhere.
-const ANOTHER_SIDE = "Try from another side."
-
-## One short refusal for a carried body that cannot reach its destination:
-## what is carried, what it hits, and what to do next (`next`).
-static func blocked(model, carried: Node, contact: Dictionary, next: String = ANOTHER_SIDE) -> String:
+## Why a carried body cannot reach its destination. What lies loose or hangs on the crane
+## can go; anything else is passed by coming from another side, where the player can (`round`).
+static func blocked(model, _carried: Node, contact: Dictionary, round: bool = true) -> String:
 	if contact.is_empty():return ""
-	var moving: String = body(model,carried)
-	if moving.is_empty():moving = "The part"
-	var hit: String = obstacle(model,contact.get("collider"))
-	if hit.is_empty():return "%s is blocked. %s" % [moving,next]
-	if hit == moving:return "%s hits the other %s. %s" % [moving,inline(hit),next]
-	return "%s hits the %s. %s" % [moving,inline(hit),next]
+	var met: Object = contact.get("collider")
+	var hit := brief(obstacle(model,met))
+	if met is WorkshopPart and met.collision_layer & PhysicsLayers.LOOSE_PARTS or hit == EQUIPMENT.service_crane:return Refusal.move(hit)
+	if round:return Refusal.WRONG_SIDE
+	return Refusal.IN_THE_WAY if hit.is_empty() else "Blocked by the %s" % hit

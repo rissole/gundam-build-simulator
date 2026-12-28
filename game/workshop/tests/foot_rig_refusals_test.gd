@@ -14,37 +14,23 @@ extends "res://tests/kit/stage_section.gd"
 ## that wait on them. Model states only, no physics or input.
 ## Each leg built and still on its rig is also turned over (design/legs/turnover.md,
 ## `turnover`), and there every refusal is followed until its control goes.
-## What a refusal opens with -> the control it sends the player to, and which way.
-const NAMED=[["Raise the foot rig","foot_carrier","up",1],["Lower the foot rig","foot_carrier","down",-1],
-	["Drive the foot rig home","foot_carrier","drive",-1],["Drive the foot rig","foot_carrier","drive",1],["Back the foot rig off","foot_carrier","drive",-1],
-	["Tip the foot rig onto","foot_carrier","turn",1],["Tip the foot","foot_carrier","turn",-1],
-	["Lower the foot clamp lift","leg_rail","lift",-1],["Raise the foot clamp lift","leg_rail","lift",1],
-	["Push the foot clamp in","leg_rail","clamp",1],["Open the foot clamp","leg_rail","clamp",-1],
-	["Retract the core prop","foot_jig","prop",-1],["Roll the foot upright","foot_jig","roll",-1],
-	["Open the rear clamps","foot_jig","clamps",-1],["Close the rear clamps","foot_jig","clamps",1],["Open the toe clamp","foot_jig","toe",-1],["Close the toe clamp","foot_jig","toe",1],
-	["Roll the foot onto its side","foot_jig","roll",1],["Raise the core prop","foot_jig","prop",1],
-	["Use the left leg clamps","leg_rail","clamps_left",0],["Use the right leg clamps","leg_rail","clamps_right",0],
-	["Close the left leg clamps","leg_rail","clamps_left",1],["Close the right leg clamps","leg_rail","clamps_right",1],
-	["Close the leg clamps","leg_rail","clamps_LANE",1],["Release the leg clamps","leg_rail","clamps_LANE",-1],["Release the empty leg clamps","leg_rail","clamps_LANE",-1],
-	["Seat the leg in the hip","leg_rail","tower_LANE",1],["Lower the leg on the tower","leg_rail","tower_LANE",-1],
-	["Raise the tower","leg_rail","tower_LANE",1],["Lower the tower","leg_rail","tower_LANE",-1],
-	["Move the table to the build station","leg_rail","table",2],["Move the table to the left-hip","leg_rail","table",3],["Move the table to the right-hip","leg_rail","table",2],
-	["Drive the leg cart back","leg_rail","cart",-1],["Drive the leg cart to the bay","leg_rail","cart",1],
-	["Stow the left walkway","leg_rail","walkway_l",1],["Stow the right walkway","leg_rail","walkway_r",1],
-	["Pull back the foot clamp","leg_rail","clamp",-1],
-	["Close the hip","leg_rail","hip",1],["Open the hip clamp","leg_rail","hip",-1],
-	["Raise the leg","leg_rail","lift",1],["Lower the leg with the foot clamp lift","leg_rail","lift",-1],
-	["Roll the leg rear up","leg_rail","roll",1],["Roll the leg front up","leg_rail","roll",-1]]
+## Which way a refusal's words say to work the controls it lights (refusal.gd).
+const Refusal=preload("res://scripts/refusal.gd")
+const WAYS={"Move the table to LEFT HIP":3,"Move the table to BUILD":2,"Lower the walkways":2,"Stow the":1,"Use the":0,
+	"Raise the":1,"Lower the":-1,"Drive the foot rig forward":1,"Drive the foot rig back":-1,"Drive the leg cart forward":1,"Drive the leg cart back":-1,
+	"Tip the foot rig over":1,"Tip the foot rig upright":-1,"Roll the foot upright":-1,"Roll the foot sideways":1,"Roll the leg rear up":1,"Roll the leg front up":-1,
+	"Push the":1,"Pull the":-1,"Open the":-1,"Close the":1,"Lock the":1}
+const RIGS=["foot_carrier","foot_jig","leg_rail","joint_restraints"]
 ## Refusals that name the work itself, by hand or by the crane.
-const WORK=["Pin both ankle drives first.","Fit all six sole pads first.","Finish the foot first.","Bolt the shin flange first.","Leave the foot on the leg.",
-	"Set the load down and stow the connectors first.","Detach the crane first.","Stow the empty pallet first.","Crane the prepared foot onto the foot rig first.",
-	"Seat the foot on the leg rig first.","Dock the leg in the hip first.","Open the lower gantry first.","Fit the hip retention and lock pins first.",
-	"Return the leg to the build station first.","Take the leg off the station first.","Leave the pallet on the foot clamp.",
-	"Dock the foot first.","Bring a leg to the build station first."]
+const WORK=["Pin both ankle drives","Sole pads first","Finish the foot","Bolt the shin flange","Already fitted",
+	"Finish the crane lift","Release the magnets","Put the pallet away","Foot goes on first",
+	"Foot goes on first","Dock the leg","Open the lower gantry","Hip pins first",
+	"Move the leg away","Pallet stays on",
+	"Foot goes on first","Bring a leg over"]
 ## The crane's lines about the foot rig, and the cradle's: judged only where they name a control.
 const CRANE=["pallet off","right foot on","left leg part on","right leg part on","outer calf shell on","inner calf shell on","engine cradle on"]
 const CRADLE="cradle "
-const REAR_LOADS={"engine_cradle":"Engine cradle","shroud":"Calf shroud"}
+const REAR_LOADS={"engine_cradle":"engine cradle","shroud":"calf shroud"}
 var lifted: Dictionary={}
 var fasten: Dictionary={}
 var seen: Dictionary={}
@@ -106,7 +92,7 @@ func judge(at: String) -> void:
 		if rail.kit_at_end(control[0],control[1]):continue
 		var name: String="rig %s %+d"%control
 		said[name]=rail.kit_error(control[0],control[1])
-		if said[name].ends_with(" instead."):_fault("%s says \"%s\", another control's end stop"%[name,said[name]],at)
+		if said[name]==Refusal.OTHER_WAY:_fault("%s says \"%s\", another control's end stop"%[name,said[name]],at)
 	# With a load on the hook only that load's own line is asked for.
 	if game.equipment.get_equipment("service_crane").attached_count()==0:_crane_lines(said)
 	_heard(said,at)
@@ -137,12 +123,12 @@ func _heard(said: Dictionary, at: String) -> void:
 func _rear_work(reason: String, at: String) -> bool:
 	var crane=game.equipment.get_equipment("service_crane")
 	if not REAR_LOADS.has(crane.task):return false
-	if reason=="Raise the crane first.":
+	if reason=="Raise the crane":
 		var error: String=crane.action_error("up")
 		if crane.attached_count()!=0 or not crane._installed() or not error.is_empty():_fault(reason+" but "+error,at)
 		lifted[crane.task]=true
 		return true
-	if reason!="Secure the "+REAR_LOADS[crane.task]+" before moving the rig.":return false
+	if reason!="Fasten the "+REAR_LOADS[crane.task]:return false
 	if not crane.raised or not crane._installed() or crane.secured():_fault(reason+" without an unbolted load and a raised hook",at)
 	var hole: String=crane.task+"/washer_3"
 	var error: String=game.equipment.slot_state_error(crane.load_owner,hole)
@@ -151,20 +137,13 @@ func _rear_work(reason: String, at: String) -> bool:
 	fasten[crane.task]=true
 	return true
 
-## The controls a refusal sends the player to, as [machine, control, way].
+## The controls a refusal lights, as [machine, control, way].
 func _named(reason: String) -> Array:
-	var rows: Array=NAMED.filter(func(n):return reason.begins_with(n[0])).slice(0,1)
-	# One line for both clamps names two.
-	if reason.begins_with("Close the hip and foot clamps"):rows.append(["","leg_rail","clamp",1])
-	if " and pull back the foot clamp" in reason:rows.append(["","leg_rail","clamp",-1])
-	var named: Array=rows.map(func(n):return [game.equipment.get_equipment(n[1]),str(n[2]).replace("LANE",rail.lane),n[3]])
-	if reason=="Lower the walkways from HIGH first.":
-		for side in ["l","r"]:
-			if rail.get("gallery_"+side)==2.0:named.append([rail,"walkway_"+side,2])
-	var braces=game.equipment.get_equipment("joint_restraints")
-	for fixture in braces.fixtures:
-		if fixture.owner==rail.active_assembly and reason=="Slide the "+braces._subject(fixture).to_lower()+" home first.":named.append([braces,fixture.kit_id,1])
-	return named
+	var asked: Dictionary=Refusal.way(reason)
+	if asked.get("machine","") not in RIGS or reason in WORK:return []
+	for words in WAYS:
+		if reason.begins_with(words):return asked.way.map(func(id):return [game.equipment.get_equipment(asked.machine),str(id).trim_prefix("kit:"),WAYS[words]])
+	return []
 
 func _goes(who: String, reason: String, control: Array, at: String) -> bool:
 	var own: String=control[0].kit_error(control[1],control[2])
@@ -238,7 +217,7 @@ func _follow(rig: Dictionary, control: Array, at: String) -> void:
 			return
 		path.append(reason)
 		# The clamps let a carried leg go at the hip: from here it leaves the station.
-		if reason=="Dock the leg in the hip first.":return
+		if reason=="Dock the leg":return
 		var named: Array=_named(reason)
 		if named.is_empty():_fault("%s says \"%s\", which this test does not know"%[who,reason],at);return
 		for next in named:

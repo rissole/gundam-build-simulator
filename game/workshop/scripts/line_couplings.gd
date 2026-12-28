@@ -9,6 +9,7 @@ extends "res://scripts/equipment.gd"
 ## - "ring": the harness connector's collar, a quarter turn (E).
 const Codec = preload("res://scripts/pose_codec.gd")
 const VisualModels = preload("res://scripts/visual_models.gd")
+const Names = preload("res://scripts/player_names.gd")
 const EquipmentButton = preload("res://scripts/equipment_button.gd")
 const RigSounds = preload("res://scripts/rig_sounds.gd")
 const STROKE := .18 # seconds, for a push or a quarter turn
@@ -132,28 +133,31 @@ func controls() -> Array[Dictionary]:
 
 func action_error(action: String) -> String:
 	if not specs.has(action):return "Unknown coupling."
-	if action=="upper_igniter" and engine.guiding():return "Wait for the upper feed hoses to seat."
+	if action=="upper_igniter" and engine.guiding():return "Wait for the hoses"
 	if specs[action].get("engine_service",false) and not fitted(action):
-		return "Fit the upper engine feed hoses first." if action=="upper_igniter" else "Bolt down the lower engine first."
-	if action=="lower_block" and made.lower_igniter:return "Unplug the lower igniter first."
-	if action=="lower_igniter" and not made.lower_block:return "Push the lower coupling block home first."
-	if _covered(action,game.model):return "Leave the %s connected."%str(specs[action].label).to_lower()
-	if game.paused:return "Resume before working the pipes."
+		return "Feed hoses first" if action=="upper_igniter" else "Bolt the lower engine"
+	if action=="lower_block" and made.lower_igniter:return "Unplug the lower igniter"
+	if action=="lower_igniter" and not made.lower_block:return "Push the coupling block in"
+	if _covered(action,game.model):return "Blocked by the cover"
+	if game.paused:return Refusal.PAUSED
 	var gate:=_pose_error(action)
 	return gate if not gate.is_empty() else game.hands.error(equipment_id)
 
 ## What the leg rig must do before this end can be worked.
 func _pose_error(id: String) -> String:
 	var spec: Dictionary=specs[id];var rail=game.equipment.get_equipment("leg_rail")
-	if rail==null or rail.active_assembly!=spec.owner or not rail.at_station():return "Return the leg rig to its build station first."
-	if rail.moving:return "Wait for the leg rig to stop."
+	if rail==null:return Refusal.WRONG_PLACE
+	if rail.active_assembly!=spec.owner or not rail.at_station():return rail.bring_back(spec.owner)
+	if rail.moving:return "Wait for the leg rig"
 	# The hose ends and leads show from the floor, the leg as it lies when built; the rest where their run goes on.
 	return rail.lower_next() if spec.get("front_up",false) else game.equipment.slot_state_error(spec.owner,spec.slot)
+
+func _name(id: String, verbs: Dictionary) -> String:return ask(id,"%s the %s"%[verbs[specs[id].kind],Names.brief(str(specs[id].label))])
 
 ## Of these ends, the first that can be worked as the leg lies, by name; if none can, what comes first.
 func _name_next(ids: Array, verbs: Dictionary) -> String:
 	for id in ids:
-		if _pose_error(id).is_empty():return "%s the %s first."%[verbs[specs[id].kind],str(specs[id].label).to_lower()]
+		if _pose_error(id).is_empty():return _name(id,verbs)
 	return _pose_error(ids[0])
 
 func request(action: String) -> String:
@@ -224,13 +228,12 @@ func gate_refusal(reason: String, machines: Array = []) -> String:
 		if not rail.rear_up_refusal().is_empty():return reason
 		open=open.filter(func(id):return not specs[id].get("front_up",false))
 		if open.is_empty():return reason
-		var spec: Dictionary=specs[open[0]]
-		return "%s the %s first."%[JOIN[spec.kind],str(spec.label).to_lower()]
+		return _name(open[0],JOIN)
 	return reason if open.is_empty() else _name_next(open,JOIN)
 
 func open_error(owner: String) -> String:
 	for id in specs:
-		if specs[id].owner==owner and not made[id]:return "%s the %s first."%[JOIN[specs[id].kind],str(specs[id].label).to_lower()]
+		if specs[id].owner==owner and not made[id]:return _name(id,JOIN)
 	return ""
 
 func _of(command: String) -> Array:return specs.keys().filter(func(id):return specs[id].group==command)

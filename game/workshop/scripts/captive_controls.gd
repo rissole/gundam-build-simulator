@@ -68,12 +68,12 @@ func action_effect(action: String) -> Dictionary:
 
 func action_error(action: String) -> String:
 	if not specs.has(action):return "Unknown captive control."
-	if game.paused:return "Resume before operating the lock."
-	if not available(action):return "Fit the hip cylinder before operating its lock pin."
+	if game.paused:return Refusal.PAUSED
+	if not available(action):return "Hip cylinder first"
 	var spec: Dictionary=specs[action]
 	var rail=game.equipment.get_equipment("leg_rail")
-	if rail==null or not rail.supports_seated(spec.support_assembly):return "Reacquire and lock the leg rig before changing a lock pin."
-	if not locked[action] and not spec.requires.all(func(sid):return not game.model.assemblies[spec.owner].slots[sid].is_empty()):return "Fit both eye pins and keepers first."
+	if rail==null or not rail.supports_seated(spec.support_assembly):return "Bring the leg rig back"
+	if not locked[action] and not spec.requires.all(func(sid):return not game.model.assemblies[spec.owner].slots[sid].is_empty()):return "Eye pins first"
 	return game.hands.error(equipment_id)
 
 func request(action: String) -> String:

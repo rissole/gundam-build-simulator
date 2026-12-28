@@ -51,15 +51,15 @@ func controls() -> Array[Dictionary]:
 	return result
 
 func action_error(action: String) -> String:
-	if game.paused:return "Resume before operating the arm rig."
+	if game.paused:return Refusal.PAUSED
 	if action=="stop":return ""  # a stop with nothing moving does nothing
-	if action=="resume":return "" if clamp_index>=0 and not moving else "Choose an arm rig clamp to move first."
-	if clamp_index>=0:return "Finish the moving arm rig clamp first."
+	if action=="resume":return "" if clamp_index>=0 and not moving else "Pick a clamp"
+	if clamp_index>=0:return "Finish the other clamp"
 	if not action.begins_with("clamp:") or not action.get_slice(":",1).is_valid_int():return "Unknown arm rig command."
 	var index=int(action.get_slice(":",1))
 	if index<0 or index>=clamps.size():return "Unknown arm rig clamp."
-	if not occupant().is_empty():return "Attach all four magnetic connectors before releasing the arm clamps."
-	if _record().location=="support:crane_rigging":return "Set the arm rig down before adjusting its clamps."
+	if not occupant().is_empty():return "Attach all four magnets"
+	if _record().location=="support:crane_rigging":return "Put the arm rig down"
 	return ""
 
 func request(action: String) -> String:
@@ -86,7 +86,7 @@ func _clamp_error(next: Array) -> String:
 		if index<0 or next[index]==clamps[index]:continue
 		var shape=BoxShape3D.new();shape.size=AssemblyRuntime.vec(piece.size)
 		var at=func(p: float)->Transform3D:return body.global_transform*_clamp_pose(uid,lerpf(clamps[index],next[index],p))
-		var error=Sweep.sweep(get_world_3d().direct_space_state,[{"shapes":[{"shape":shape,"transform":Transform3D.IDENTITY}],"margin":-.0005,"error":"Clear the arm rig clamp sweep ({collider})."}],maxi(1,ceili(absf(next[index]-clamps[index])*PI/2*.6/.015)),at,PhysicsLayers.ALL,[body.get_rid()]).get("error","")
+		var error=Sweep.sweep(get_world_3d().direct_space_state,[{"shapes":[{"shape":shape,"transform":Transform3D.IDENTITY}],"margin":-.0005,"error":Refusal.IN_THE_WAY}],maxi(1,ceili(absf(next[index]-clamps[index])*PI/2*.6/.015)),at,PhysicsLayers.ALL,[body.get_rid()]).get("error","")
 		if not error.is_empty():return error
 	return ""
 
@@ -105,25 +105,25 @@ func support_secured(uid: String="arm_cassette",model: AssemblyModel=null,state:
 
 func receiving_error(uid: String="arm_cassette",destination: String="cassette_station") -> String:
 	if uid!="arm_cassette":
-		if _record().location!="support:cassette_station" or not support_secured():return "Lock the arm rig in the Limb Bay before loading an arm."
-		if occupant() not in ["",uid]:return "Install the first arm before loading the second."
-		return "" if clamp_index<0 else "Finish the arm rig clamp movement first."
+		if _record().location!="support:cassette_station" or not support_secured():return "Put the arm rig down"
+		if occupant() not in ["",uid]:return "Fit the first arm"
+		return "" if clamp_index<0 else "Finish the other clamp"
 	if destination=="cassette_station":
 		var holder: String=game.zones.holder("limb_station")
-		if holder=="leg_rail":return "Move the leg rig to PARK first."
-		if holder=="foot_carrier":return "Clear the foot rig from the Limb Bay first."
+		if holder=="leg_rail":return "Move the table to PARK"
+		if holder=="foot_carrier":return "Drive the foot rig back"
 	return ""
 
 func source_error(uid: String="arm_cassette") -> String:
 	if uid!="arm_cassette":return receiving_error(uid)
-	if clamp_index>=0:return "Finish the arm rig clamp movement before lifting."
-	if not occupant().is_empty() and not clamps.all(func(value):return value==0):return "Close all six arm rig clamps before moving the retained arm."
+	if clamp_index>=0:return "Finish the other clamp"
+	if not occupant().is_empty() and not clamps.all(func(value):return value==0):return "Close all six clamps"
 	return ""
 
 func reacquire_error(uid: String="arm_cassette") -> String:return source_error(uid)
 func release_error(uid: String="arm_cassette") -> String:
 	if uid!="arm_cassette" and game.model.assemblies[uid].parent=="chest":return ""
-	return "" if support_secured(uid) else "Wait for the arm rig locks and clamps first."
+	return "" if support_secured(uid) else "Wait for the arm rig"
 
 func source_contact(release: float,uid: String="arm_cassette") -> String:
 	var error=source_error(uid)
@@ -137,7 +137,7 @@ func source_contact(release: float,uid: String="arm_cassette") -> String:
 	_pose();return ""
 
 func busy_reason(subject: String) -> String:
-	if subject in ["rail","foot_transfer","source_roll"] and _record().location!="support:cassette_park":return "Park the retained arm rig before using the Limb Bay."
+	if subject in ["rail","foot_transfer","source_roll"] and _record().location!="support:cassette_park":return "Park the arm rig"
 	return ""
 
 func transport_shapes() -> Array[Dictionary]:

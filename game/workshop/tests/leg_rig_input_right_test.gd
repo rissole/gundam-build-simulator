@@ -43,27 +43,27 @@ func run() -> void:
 	# themselves (clamp_beams_return_test).
 	var jig=game.equipment.get_equipment("foot_jig")
 	expect(stages.settle(jig).is_empty() and jig.beams_stop()=="down","the clamp beams lie down again")
-	await refused(rail,"tailstock","Seat the detachable knee fork with the crane.","right mid-build: the foot clamp")
-	await refused(carrier,"kit:up","Leave the pallet on the foot clamp.","right mid-build: foot rig lift")
+	await refused(rail,"tailstock","Detachable knee fork first","right mid-build: the foot clamp")
+	await refused(carrier,"kit:up","Pallet stays on","right mid-build: foot rig lift")
 	for task in ["right_fork","right_spar"]:
 		if not await supply_member("right_leg",task):finish("LEG_RIG_INPUT_RIGHT");return
 	expect(game.model.milestone("right_leg","structural_ready"),"supplied: the right leg is built")
 	# Right dock: the right lane is the build notch, so the table stays put.
 	if not await tap(rail,"tailstock","right dock: foot clamp","Pull back"):finish("LEG_RIG_INPUT_RIGHT");return
-	await refused(rail,"kit:cart","Stow the right walkway first.","right dock: the leg cart before stowing")
+	await refused(rail,"kit:cart","Stow the right walkway","right dock: the leg cart before stowing")
 	if not await drag("gallery_r",-UP,0.0,"right dock: right walkway lever to STOW"):finish("LEG_RIG_INPUT_RIGHT");return
 	if not await drive_cart(1,"right dock: leg cart to the bay"):finish("LEG_RIG_INPUT_RIGHT");return
 	await step_off()
 	await supply(rail,{"travel_z":float(rail.spec.bay_z)})
 	expect(stages.gantry_front("lower",true).is_empty(),"supplied: the lower gantry opens")
-	await refused(rail,"kit:tower_left","Use the right tower.","right dock: the left tower")
+	await refused(rail,"kit:tower_left","Use the right tower","right dock: the left tower")
 	if not await press_and_hold("tower_right","right dock: tower up","Raise","tilt_deg"):finish("LEG_RIG_INPUT_RIGHT");return
 	if not await seat_by_rise("right dock"):finish("LEG_RIG_INPUT_RIGHT");return
 	expect(rail.supports_seated("right_leg") and game.model.assemblies.right_leg.parent=="pelvis","the tower seats the right leg in the hip")
 	expect(stages.gantry_front("lower",false).is_empty(),"supplied: the lower gantry closes")
-	await refused(rail,"clamps","Fit the hip retention and lock pins first.","right seated: RELEASE before retention")
-	await refused(rail,"headstock","Bring a leg to the build station first.","right seated: the hip clamp")
-	await refused(carrier,"kit:up","Leave the pallet on the foot clamp.","right seated: foot rig lift")
+	await refused(rail,"clamps","Hip pins first","right seated: RELEASE before retention")
+	await refused(rail,"headstock","Bring a leg over","right seated: the hip clamp")
+	await refused(carrier,"kit:up","Pallet stays on","right seated: foot rig lift")
 	# Pallet #2 waits on the fork at HOLD; its tap would push in, never a dead end.
 	if await approach(rail,"tailstock","right seated: the foot clamp"):
 		var p: Dictionary=prompt()

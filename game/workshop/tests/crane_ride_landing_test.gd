@@ -85,7 +85,7 @@ func carry_and_land() -> bool:
 	driver.look(ride.operate_cap.global_position);await frames(3)
 	expect(ride.controls_ui.is_open and drawn_cue(ride.magnets_cap),"the magnet switch glows while the hook controls are open")
 	game.scripted_controls[KEY_SPACE]=true;await frames(20)
-	expect(ride.phase!="fly" and ride.blocked_reason=="Release the magnets first.","Space before the release says to release the magnets: "+ride.blocked_reason)
+	expect(ride.phase!="fly" and ride.blocked_reason=="Release the magnets","Space before the release says to release the magnets: "+ride.blocked_reason)
 	release_keys();await frames(2)
 	driver.look(ride.magnets_cap.global_position)
 	expect(game.target.get("action")=="ride:magnets" and game.targeting.offered_key=="E","while driving, aiming at the magnet switch offers E")

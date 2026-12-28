@@ -8,10 +8,6 @@ const Refusal = preload("res://scripts/refusal.gd")
 var game: Node
 var equipment_id: String = ""
 var motion_obstruction: Dictionary = {}
-## Reason given to other requesters while this equipment's payload is in hand.
-var hand_payload_hint: String = ""
-## Reason given when this equipment needs free hands and they are occupied.
-var hands_full_hint: String = "Set down the component in your hands first."
 ## Whether a click operates controls; E always does.
 var click_operates: bool = true
 ## Other machines whose actions some of this equipment's controls also perform,
@@ -119,9 +115,11 @@ func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 ## several: the manual's glow lights them while the refusal is fresh (refusal.gd).
 func ask(way: Variant, words: String) -> String:return Refusal.to(equipment_id,way,words)
 
-## The controls here that a refusal's `way` names: by default those with these actions.
+## The controls here that a refusal's `way` names: by default those with these actions, and for
+## "state:roll" those that change it (action_effect()).
 func way_controls(way: Array) -> Array[Dictionary]:
-	return controls().filter(func(entry):return way.has(entry.get("manual_command",entry.action)) or way.has(entry.action))
+	return controls().filter(func(entry):return way.has(entry.get("manual_command",entry.action)) or way.has(entry.action) or \
+		way.any(func(named):return str(named).begins_with("state:") and action_effect(entry.action).has(str(named).trim_prefix("state:"))))
 
 ## Words matched by the machine itself, until the last of them asks for its control by way.
 func refusal_controls(_reason: String) -> Array[Dictionary]:return []

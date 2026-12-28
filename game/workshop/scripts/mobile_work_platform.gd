@@ -145,9 +145,9 @@ func controls() -> Array[Dictionary]:
 	return result
 
 func operate_access_error() -> String:
-	if rider() == null:return "Step onto the platform to operate it."
-	if game.camera.global_position.distance_to(operate_button.global_position)>game.REACH:return "Move within reach of the platform control."
-	if not game._visible(operate_button.global_position,[deck]):return "Move to see the platform control."
+	if rider() == null:return "Get on the platform"
+	if game.camera.global_position.distance_to(operate_button.global_position)>game.REACH:return Refusal.CLOSER
+	if not game._visible(operate_button.global_position,[deck]):return Refusal.UNSEEN
 	return ""
 
 func hardware() -> Array[RID]:
@@ -156,13 +156,13 @@ func carries(body: CollisionObject3D) -> bool:return body == deck
 func cargo_decks() -> Array[Dictionary]:
 	return [{"body":deck,"bounds":AABB(Vector3(-spec.deck_size[0]/2,-.01,-spec.deck_size[1]/2),Vector3(spec.deck_size[0],.06,spec.deck_size[1]))}]
 func action_error(action: String) -> String:
-	if game.paused:return "Resume the workshop before operating the work platform."
+	if game.paused:return Refusal.PAUSED
 	if action=="operate":
-		if mode=="call":return "Wait for the platform to lower."
+		if mode=="call":return Refusal.MOVING
 		return operate_access_error()
 	if action=="call":
-		if height<=spec.heights[0]+.001:return "Ride the platform up first."
-		if drive_controls.is_open:return "Leave the controls before calling the platform."
+		if height<=spec.heights[0]+.001:return "Already down"
+		if drive_controls.is_open:return "Leave the controls"
 		return ""
 	return "Unknown work platform control."
 func request(action: String) -> String:
@@ -287,7 +287,7 @@ func parked() -> bool:
 	var centre = AssemblyRuntime.vec(spec.parking)
 	return bounds.position.x>=centre.x-size.x/2-.25 and bounds.end.x<=centre.x+size.x/2+.25 and bounds.position.z>=centre.z-size.z/2-.25 and bounds.end.z<=centre.z+size.z/2+.25 and is_equal_approx(height,spec.heights[0])
 func busy_reason(subject: String) -> String:
-	if subject in ["source_roll","arm_upend","bulky_tilt"] and (not parked() or moving):return "Return the movable work platform to parking first."
+	if subject in ["source_roll","arm_upend","bulky_tilt"] and (not parked() or moving):return Refusal.machine("mobile platform","Park the mobile platform")
 	return ""
 func capture() -> Dictionary:
 	return {"version":3,"position":Codec.vector(position),"yaw":rotation.y,"height":height}

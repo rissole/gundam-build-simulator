@@ -2,7 +2,7 @@ class_name HandSlot
 extends RefCounted
 ## The single answer to "what is in the player's hands": a model item or
 ## assembly, or an equipment payload such as a magnetic cable end.
-const HANDS_FULL = "Set down the component in your hands first."
+const Refusal = preload("res://scripts/refusal.gd")
 var game: Node
 
 func _init(workshop: Node) -> void:
@@ -25,8 +25,4 @@ func payload_holder() -> Node:
 ## Why `requester_id` cannot take something into hand now, or "".
 func error(requester_id: String = "") -> String:
 	var holder = payload_holder()
-	if holder != null and holder.equipment_id != requester_id:return holder.hand_payload_hint
-	if game.model.hands_occupied():
-		var requester = game.equipment.get_equipment(requester_id)
-		return requester.hands_full_hint if requester != null else HANDS_FULL
-	return ""
+	return Refusal.HANDS_FULL if holder != null and holder.equipment_id != requester_id or game.model.hands_occupied() else ""

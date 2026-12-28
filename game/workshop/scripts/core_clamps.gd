@@ -39,11 +39,10 @@ const ASIDE_STAND := Vector3(3.95,.05,11.45)
 const LEASH := 6.0
 const NAMES := {"up":"Lid clamps","down":"Lid clamps","bar":"Lid clamps"}
 
-const RAISE_FIRST := "Press Up to raise the clamps first."
-const OVER_FIRST := "Swing the clamps over the lid first."
-const ASIDE_FIRST := "Swing the clamps aside first."
-const CRANE_FIRST := "Raise the crane off the power core first."
-const CORE_FIRST := "Set the power core on the heavy module rig first."
+const RAISE_FIRST := "Raise the clamps"
+const OVER_FIRST := "Swing the clamps over"
+const ASIDE_FIRST := "Swing the clamps aside"
+const CORE_FIRST := "Power core first"
 ## Room INSERT wants round them, metres: a platform just brushing the post counts.
 const PLACE_GAP := .02
 ## The manual's one row for them, while they stand over the core and the crane waits.
@@ -191,10 +190,10 @@ func _way_error(to_lift: float, to_swing: float) -> String:
 		steps,func(_p: float) -> Transform3D:return Transform3D.IDENTITY,PhysicsLayers.ALL,ignored,equipment_id)
 	if hit.is_empty():return ""
 	var collider: Variant = hit.get("collider")
-	if collider == game.player:return "Step back from the clamps."
+	if collider == game.player:return Refusal.STEP_BACK
 	var platform: Node = game.equipment.get_equipment("mobile_platform")
-	if collider is Node and platform != null and platform.is_ancestor_of(collider):return Refusal.away(Names.EQUIPMENT.mobile_platform,"Move the mobile platform away from the clamps.")
-	return "Clear the parts away from the clamps."
+	if collider is Node and platform != null and platform.is_ancestor_of(collider):return Refusal.move(Names.EQUIPMENT.mobile_platform)
+	return Refusal.IN_THE_WAY
 
 ## What stands where the clamps and their button post come up, before the core's
 ## inserts are fitted: a machine left there would be shut in by them.
@@ -211,8 +210,7 @@ func place_error() -> String:
 	return ""
 
 func _away(machine: Node) -> String:
-	var named: String = Names.EQUIPMENT.get(machine.equipment_id,"machine")
-	return Refusal.away(named,"Move the %s away from the heavy module rig first." % named)
+	return Refusal.move(Names.EQUIPMENT.get(machine.equipment_id,"machine"))
 
 # --------------------------------------------------------------------- state
 func core_here() -> bool:return game.model.support_occupant("bulky_fixture") == CORE
@@ -303,7 +301,7 @@ func refresh_ghost() -> void:
 	RigTarget.show_ready(ghost.material,false)
 
 func action_error(action: String) -> String:
-	if game.paused:return "Resume before working the clamps."
+	if game.paused:return Refusal.PAUSED
 	if not action.begins_with("kit:") or not NAMES.has(action.trim_prefix("kit:")):return "Unknown clamp control."
 	return kit_error(action.trim_prefix("kit:"),0)
 
@@ -317,9 +315,9 @@ func neutral_action(_action: String) -> bool:return true
 func _running() -> bool:return kit.own.up.running or kit.own.down.running
 
 func kit_error(id: String, direction: int) -> String:
-	if not fitted:return "Fit the core's inserts first."
+	if not fitted:return "Press INSERT"
 	if id != "bar" and direction == 0 and _running():return ""
-	if _crane_over():return CRANE_FIRST
+	if _crane_over():return Refusal.crane(Refusal.RAISE_CRANE)
 	if not core_here() and clear():return CORE_FIRST
 	match id:
 		"bar":
@@ -333,8 +331,8 @@ func kit_error(id: String, direction: int) -> String:
 			return held
 		"down":
 			if swing > 0.0:return ask("kit:bar",OVER_FIRST)
-			return "Press Up to raise the clamps." if direction == 0 and lift <= 0.0 else ""
-		"up":return "Swing the clamps with their bar." if direction == 0 and lift >= 1.0 else ""
+			return Refusal.OTHER_WAY if direction == 0 and lift <= 0.0 else ""
+		"up":return "Use the bar" if direction == 0 and lift >= 1.0 else ""
 	return ""
 
 func kit_at_end(id: String, direction: int) -> bool:
@@ -350,7 +348,7 @@ func kit_rate(_id: String, value: float) -> void:
 	if value != 0.0 and is_zero_approx(rate):blocked_reason = ""
 	rate = value
 func kit_blocked(_id: String) -> String:return blocked_reason
-func kit_left(_id: String) -> String:return "Stay by the clamps while they move."
+func kit_left(_id: String) -> String:return Refusal.STAY_CLOSE
 func kit_halt(_id: String, reason: String) -> void:rate = 0.0;blocked_reason = reason
 ## Green down on the lid and up at the top, red held up.
 func kit_lamp(id: String) -> int:

@@ -1,6 +1,6 @@
 extends "res://tests/kit/harness.gd"
 ## A green ghost is a promise (playtest, 2026-12-23: F01 refused the outer rear
-## rail at its glowing seat with "Blocked. Pull it clear first."). From the foot
+## rail at its glowing seat as blocked). From the foot
 ## stage's staged save, the rail is taken from its shelf with E and walked to
 ## three stands round the Foot cradle, aimed at its seat: the hand's carry point
 ## lies inside the cradle, so the held rail rests against or under a rear clamp
@@ -65,19 +65,20 @@ func _excluded(body: WorkshopPart) -> Array[RID]:
 	for exception in body.get_collision_exceptions():excluded.append(exception.get_rid())
 	return excluded
 
-## Refusals say what is carried and what it hits, with the next action.
+## What can move is told to go; past anything else the part comes from another side.
 func _refusal_names() -> void:
 	var body: WorkshopPart=game.components.held_body
 	var clamp: Node=game.equipment.get_equipment("foot_jig").solids.filter(func(solid):return str(solid.name).begins_with("ClampBeamCollision")).front()
 	var named: String=Names.blocked(game.model,body,{"collider":clamp})
-	expect(named=="Outer rear rail hits the clamp beam. Try from another side.","a clamp beam is named in the refusal (got '%s')"%named)
-	var twin: String=Names.blocked(game.model,body,{"collider":body})
-	expect(twin=="Outer rear rail hits the other outer rear rail. Try from another side.","two of the same part read 'the other' (got '%s')"%twin)
+	expect(named=="Wrong side","a clamp beam sends the player round it (got '%s')"%named)
+	var loose: WorkshopPart=game.components.held_body.duplicate();loose.collision_layer=PhysicsLayers.LOOSE_PARTS;loose.kind=body.kind
+	var part: String=Names.blocked(game.model,body,{"collider":loose});loose.free()
+	expect(part=="Move the outer rear rail","a loose part in the way is told to go (got '%s')"%part)
 	var place: String=Names.work_place(game.model,"forefoot")
 	expect(place=="toe carriage","the forefoot frame's work place is the toe carriage, not a workbench stand (got '%s')"%place)
 	expect(Names.handler(game.model,"","",["crane_rigging"])=="crane","crane-seated connections name the crane")
-	var shelf: String=Names.blocked(game.model,body,{"collider":clamp},"Hold the outer rear rail clear and store again.")
-	expect(shelf.ends_with("Hold the outer rear rail clear and store again."),"a fixed seat gives its own next action (got '%s')"%shelf)
+	var shelf: String=Names.blocked(game.model,body,{"collider":clamp},false)
+	expect(shelf=="Blocked by the clamp beam","a fixed seat names what it hits (got '%s')"%shelf)
 	var floor_body: Node=game.find_child("floorSolid",true,false)
 	expect(floor_body!=null and Names.obstacle(game.model,floor_body)=="floor","the hangar floor is named 'floor'")
 	# What a crane is told to rise over, by the place the player knows (2026-12-26).
@@ -91,9 +92,7 @@ func _refusal_names() -> void:
 	var cold:=Time.get_ticks_usec()
 	var refusal: String=game._carry_placement_error(sunk,body,game.assembly_node("foot"))
 	print("PLACEMENT_APPROACH refusal with every approach tried: %.2f ms"%((Time.get_ticks_usec()-cold)/1000.0))
-	expect(refusal.begins_with("Outer rear rail hits the ") and refusal.ends_with(". Try from another side."),"an unreachable seat is refused by naming the rail and what it hits (got '%s')"%refusal)
-	var vague:=RegEx.create_from_string("(?i)\\b(it|this|that)\\b")
-	for text in [named,refusal]:expect(vague.search(text)==null,"no vague pronoun in '%s'"%text)
+	expect(refusal=="Wrong side","an unreachable seat is refused (got '%s')"%refusal)
 
 ## Review finding (2026-12-23): with the eye within 0.9 m of the seat, the
 ## held-up pose clamped onto the seat and skipped its sweep, so a seat sealed in

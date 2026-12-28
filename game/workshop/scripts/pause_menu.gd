@@ -154,7 +154,7 @@ func refresh_session_status() -> void:
 	# State only, plus the one warning that prevents lost work. The buttons
 	# already name what Save, Restart and Quit do.
 	var parts: Array = []
-	if not saving:parts.append("This launch is not saved.")
+	if not saving:parts.append("This session won't save")
 	elif game.save.unsaved():parts.append("Unsaved changes")
 	if saving and not fresh:parts.append("Save overwrites your workshop.")
 	elif saving and web and game.save.unsaved():parts.append("Closing the tab does not save.")
@@ -168,12 +168,12 @@ func refresh_session_status() -> void:
 func _save_clicked() -> void:
 	var error: String = hud.game.save.save_now()
 	confirm_quit = false
-	save_message = "Saved, with your position." if error.is_empty() else "Not saved: "+error
+	save_message = "Saved, with your position." if error.is_empty() else error
 	refresh_session_status()
 
 ## A refused Save & quit or window close keeps the game paused here with the reason.
 func show_save_error(error: String) -> void:
-	save_message = "Not saved: "+error
+	save_message = error
 	refresh_session_status()
 
 func _quit_clicked() -> void:

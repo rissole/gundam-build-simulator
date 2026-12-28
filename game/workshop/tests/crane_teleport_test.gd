@@ -149,11 +149,11 @@ func in_the_way() -> void:
 	var platform=game.equipment.get_equipment("mobile_platform");var home: Transform3D=platform.global_transform
 	platform.global_position=Vector3(spot.x,home.origin.y,spot.z);await frames(3)
 	var error: String=await teleport_to_crane()
-	expect(error=="Move the mobile platform away from the crane teleporter." and ride.rider()==null and ride.phase=="","a mobile platform on the boarding spot refuses, by name: "+error)
+	expect(error=="Move the mobile platform" and ride.rider()==null and ride.phase=="","a mobile platform on the boarding spot refuses, by name: "+error)
 	platform.global_transform=home;await frames(3)
 	var part: Node3D=loose_part(spot+Vector3(0,.4,0));await frames(20)
 	error=await teleport_to_crane()
-	expect(error.begins_with("Move the ") and error.ends_with(" away from the crane teleporter.") and ride.rider()==null,"so does a part lying there: "+error)
+	expect(error.begins_with("Move the ") and ride.rider()==null,"so does a part lying there: "+error)
 	clear_part(part);await frames(3)
 
 func loose_part(at: Vector3) -> Node3D:

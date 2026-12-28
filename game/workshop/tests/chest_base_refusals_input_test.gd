@@ -3,8 +3,8 @@ extends "res://tests/kit/crane_ride_check.gd"
 ## input: the lift raised first, the way to the rack that works, and what was rolled to where the
 ## platform comes down, at the rack and at the lift, refused before it goes down and named. The
 ## core, too, goes to its rig with the beams still on the rack.
-const ROUND := "Steer the crane round the left lift."
-const RAISE := "Raise the chest lift first."
+const ROUND := "Go around the lift"
+const RAISE := "Raise the chest lift"
 var chest_lift: Node3D
 var guide: Node3D
 var pickup: Vector3
@@ -51,7 +51,7 @@ func at_the_lift() -> void:
 	var home: Transform3D=trolley.global_transform
 	stand(trolley,under.call());await frames(4)
 	var said: Array=await heard([KEY_C],90)
-	expect(said.back()=="Roll the parts trolley away from the chest lift." and absf(crane.load_body.global_position.y-hung)<.02,"held C on goes no lower and says why: %s, %.2f"%[said,crane.load_body.global_position.y])
+	expect(said.back()=="Move the parts trolley" and absf(crane.load_body.global_position.y-hung)<.02,"held C on goes no lower and says why: %s, %.2f"%[said,crane.load_body.global_position.y])
 	stand(trolley,home.origin);trolley.global_transform=home;await frames(4)
 	await hold_key(KEY_C,func():return crane._installed() and crane.motion.is_empty(),1500)
 	expect(crane._installed(),"rolled away, held C lands the beam: "+ride.blocked_reason+" "+crane.blocked_reason)
@@ -66,10 +66,10 @@ func stand(machine: Node3D, at: Vector3) -> void:
 ## Each thing on wheels, left where the platform comes down: its place stays blue, held C leaves
 ## the hook where it is and names it, and what takes it away glows.
 func nothing_under(place: String, under: Callable) -> void:
-	for row in [["parts_trolley","Roll the parts trolley away from the %s."],["floor_hoist","Roll the floor hoist away from the %s."],["mobile_platform","Move the mobile platform away from the %s."]]:
+	for row in [["parts_trolley","Move the parts trolley"],["floor_hoist","Move the floor hoist"],["mobile_platform","Move the mobile platform"]]:
 		var machine: Node3D=game.equipment.get_equipment(row[0]);var home: Transform3D=machine.global_transform
 		stand(machine,under.call());await frames(20)
-		var at: Vector3=crane._beam_pose().origin;var told: String=row[1]%place
+		var at: Vector3=crane._beam_pose().origin;var told: String=row[1]
 		expect(not ride.ghost_ready,"the %s in its way at the %s, the platform's place is not green"%[row[0],place])
 		var said: Array=await heard([KEY_C],120)
 		expect(said.filter(func(text):return text!="")==[told] and crane._beam_pose().origin.distance_to(at)<.02,"held C says \"%s\" and stays up: %s, %.2f m"%[told,said,crane._beam_pose().origin.distance_to(at)])

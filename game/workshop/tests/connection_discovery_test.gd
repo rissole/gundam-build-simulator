@@ -45,9 +45,9 @@ func run():
 	game.model.stock_pocket("bolt");game.selected_kind = "bolt"
 	await frames(2)
 	aim(game,Vector3(.25,0,1),Vector3(.25,0,0))
-	expect(game.target.get("sid","") == "next" and game.hud.caption.contains("Fit the bolt first.") and not game.ghost.visible,"Unmet prerequisite remains discoverable with a reason and no placement preview")
+	expect(game.target.get("sid","") == "next" and game.hud.caption.contains("Bolt first") and not game.ghost.visible,"Unmet prerequisite remains discoverable with a reason and no placement preview")
 	click(game)
-	expect(game.model.assemblies.frame.slots.next.is_empty() and game.hud.message.contains("Fit the bolt first."),"Real click repeats prerequisite refusal without changing ownership")
+	expect(game.model.assemblies.frame.slots.next.is_empty() and game.hud.message.contains("Bolt first"),"Real click repeats prerequisite refusal without changing ownership")
 	# A ready control on the work, 5 cm off that hole and big enough for either aim: it takes
 	# the aim that is nearer to it, never the one on the hole, which still says what it needs.
 	var pin := Node3D.new();frame.add_child(pin);pin.position = Vector3(.3,0,.09)
@@ -119,9 +119,9 @@ func run():
 	frame.rotation = Vector3.ZERO
 	await frames(2)
 	aim(game,Vector3(0,0,1),Vector3.ZERO)
-	expect(game.target.get("sid","") == "bar" and game.hud.caption.contains("Bar is blocked. Try from another side.") and not game.ghost.visible,"Clear visible target still explains a real blocked insertion sweep without a placement preview")
+	expect(game.target.get("sid","") == "bar" and game.hud.caption.contains("Wrong side") and not game.ghost.visible,"Clear visible target still explains a real blocked insertion sweep without a placement preview")
 	click(game)
-	expect(game.model.assemblies.frame.slots.bar.is_empty() and game.hud.message.contains("Bar is blocked. Try from another side."),"Click preserves insertion-path collision after forgiving connection discovery")
+	expect(game.model.assemblies.frame.slots.bar.is_empty() and game.hud.message.contains("Wrong side"),"Click preserves insertion-path collision after forgiving connection discovery")
 	obstruction.free()
 	var passed = checks.all(func(c):return c.passed)
 	print("CONNECTION_DISCOVERY ","PASS " if passed else "FAIL ",checks.size()," checks")

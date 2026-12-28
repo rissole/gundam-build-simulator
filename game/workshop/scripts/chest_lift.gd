@@ -17,7 +17,7 @@ const Motion = preload("res://scripts/equipment_motion.gd")
 const Sweep = preload("res://scripts/motion_sweep.gd")
 const Names = preload("res://scripts/player_names.gd")
 const Hangar = preload("res://scripts/hangar_dressing.gd")
-const RAISE_FIRST := "Raise the chest lift first."
+const RAISE_FIRST := "Raise the chest lift"
 ## Two lamps meet over it, so it takes the hall's deeper yellow: the brighter ones burn out here.
 const PAINTS := {"yellow":"marking","steel":"worn"}
 ## Seconds from rest to full speed, and from full speed to rest.
@@ -55,8 +55,8 @@ const HELD = Color("e0503c")
 const BASE := "chest_base"
 const BED := "chest_lift_bed"
 const RACK := "chest_beam_rack_1"
-const FIRST_BEAM := "Set the first side beam on the chest lift first."
-const FINISH_FIRST := "Finish the chest base before you lower the lift."
+const FIRST_BEAM := "Side beam first"
+const FINISH_FIRST := "Finish the chest base"
 
 var data: Dictionary
 var head: AnimatableBody3D
@@ -238,7 +238,7 @@ func manual_effect(objective: Dictionary) -> Dictionary:return {"up":{"raised":t
 func action_error(action: String) -> String:
 	if action in ["up","down"]:return _obstruction(1 if action == "up" else -1)
 	if action != "climb":return super(action)
-	if not in_pit():return "Climb out from the lowered plate."
+	if not in_pit():return "Lower the lift"
 	var out := _way_out()
 	return "" if out.has("at") else _beside_ladder(out.get("body"))
 
@@ -274,9 +274,9 @@ func _way_out() -> Dictionary:
 
 func _beside_ladder(body: Object) -> String:
 	var named: String = Names.obstacle(game.model,body)
-	if named == Names.EQUIPMENT.service_crane:return Refusal.away(named,Motion.CRANE_IN_THE_WAY)
-	var away: String = Motion.away(game.model,body,"pit ladder")
-	return away if not away.is_empty() else "Clear the floor beside the pit ladder."
+	if named == Names.EQUIPMENT.service_crane:return Refusal.move(named)
+	var away: String = Motion.away(game.model,body)
+	return away if not away.is_empty() else Refusal.IN_THE_WAY
 
 ## Whether the player stands in the pit, on the lowered plate or the frame.
 func in_pit() -> bool:
@@ -409,16 +409,12 @@ func _lies_on_plate(body: Object) -> bool:
 ## One of the refusals for a `body` in its way; `other` for anything they don't name.
 func _refusal(body: Object, run: int, other: String) -> String:
 	if body == game.player or (body != null and body == carried_body()):
-		var frame := "lift frame" if _base_body() == null else "chest base"
-		return "Step out from under the %s."%frame if run < 0 else "Step clear of the %s."%frame
+		return Refusal.STEP_BACK
 	var named: String = Names.obstacle(game.model,body)
-	if named == Names.EQUIPMENT.parts_trolley:return Refusal.away(named,"Roll the parts trolley off the lift.")
-	if named == Names.EQUIPMENT.mobile_platform:return Refusal.away(named,"Move the mobile platform off the lift.")
-	if named == Names.EQUIPMENT.floor_hoist:return Refusal.away(named,"Roll the floor hoist off the lift.")
-	if body is Node and body.has_meta("hoist_load"):return "Lift the %s off the lift with the floor hoist."%named
-	if named == Names.EQUIPMENT.service_crane:return Refusal.away(named,Motion.CRANE_IN_THE_WAY)
+	if named in [Names.EQUIPMENT.parts_trolley,Names.EQUIPMENT.mobile_platform,Names.EQUIPMENT.floor_hoist,Names.EQUIPMENT.service_crane]:return Refusal.move(named)
+	if body is Node and body.has_meta("hoist_load"):return Refusal.use(Names.EQUIPMENT.floor_hoist)
 	if body is CollisionObject3D and body.collision_layer & (PhysicsLayers.LOOSE_PARTS | PhysicsLayers.ASSEMBLIES) and not named.is_empty():
-		return "Move the loose %s off the lift."%Names.inline(named)
+		return Refusal.move(Names.brief(named))
 	return other
 
 ## What the closed plate can't take down with it: a machine or a build standing on it,

@@ -97,16 +97,16 @@ func _fastened_count() -> int:
 	return done
 
 func action_error(action: String) -> String:
-	if game.paused:return "Resume before operating the local restraint."
+	if game.paused:return Refusal.PAUSED
 	if action.begins_with("fasten:"):
 		var sid=action.trim_prefix("fasten:")
 		if sid not in captive_nodes:return "Unknown captive fastener."
-		if not active or _has([sid]):return "Seat the component before tightening an unfinished captive fastener."
+		if not active or _has([sid]):return "Fit the panel first"
 		var error=placement_error(spec.owner,sid)
 		return game.hands.error(equipment_id) if error.is_empty() else error
 	var operation=action.get_slice(":",1)
 	if action.get_slice(":",0) not in ["release","engage"] or not released_operations.has(operation):return "Unknown receiver operation."
-	if action.begins_with("release:") and (not retained() or not _has(spec.closure_slots) or _attached()):return "Retain "+_title()+", release its rig and fit all closures before releasing "+spec.operations.filter(func(op):return op.id==operation)[0].label+"."
+	if action.begins_with("release:") and (not retained() or not _has(spec.closure_slots) or _attached()):return "Finish the %s"%Names.brief(_title())
 	return game.hands.error(equipment_id)
 
 func request(action: String) -> String:
@@ -194,7 +194,7 @@ func cable_position(frame: Transform3D, index: int) -> Vector3:
 func accept() -> String:
 	var error=receiving_error()
 	if not error.is_empty():return error
-	if spec.get("keyed",false) and not game.runtime.node(spec.uid).global_basis.is_equal_approx(load_pose().basis):return "Align the keyed front of "+_title()+" before seating."
+	if spec.get("keyed",false) and not game.runtime.node(spec.uid).global_basis.is_equal_approx(load_pose().basis):return "Turn the load around"
 	var result: Dictionary=game.model.install_supported(spec.owner,spec.slot,spec.uid,_crane().support)
 	if not result.ok:return result.error
 	game.runtime.mount(spec.owner,spec.slot,spec.uid);game.refresh_assembly_collision(spec.owner)
@@ -206,24 +206,24 @@ func _seat_holds() -> bool:
 	return active and not spec.get("item",false) and crane!=null and crane.ride!=null and crane.ride.seat_holds(_crane_task())
 
 func rig_error(action: String, _point: String) -> String:
-	if action=="detach" and not retained() and not _seat_holds():return "Fit all receiver retention before releasing a magnetic connector."
-	if action=="attach" and spec.closure_slots.any(func(sid):return _has([sid])):return "Leave the magnetic connectors off the "+_title().to_lower()+"."
+	if action=="detach" and not retained() and not _seat_holds():return "Fasten the load"
+	if action=="attach" and spec.closure_slots.any(func(sid):return _has([sid])):return Refusal.crane(Refusal.MAGNETS_OFF)
 	return ""
 
 func departure_error() -> String:
 	if not _attached() and (retained() or _seat_holds()):return ""
 	if rigged() and not spec.retention_slots.any(func(sid):return _has([sid])) and not spec.closure_slots.any(func(sid):return _has([sid])):return ""
-	return "Leave the %s in place." % _title().to_lower()
+	return "Held by the %s" % Names.brief(_title())
 
 func placement_error(owner: String, sid: String) -> String:
 	if owner!=spec.owner:return ""
 	if spec.get("item",false) and sid==spec.slot:return receiving_error()
 	if sid in spec.closure_slots:
-		return "Retain "+_title()+" and release every crane end before fitting its closures." if not retained() or _attached() else ""
+		return "Fasten the %s"%Names.brief(_title()) if not retained() else Refusal.crane(Refusal.MAGNETS_OFF) if _attached() else ""
 	if sid in spec.retention_slots:
-		if spec.get("item",false):return "Seat "+_title()+" on its local supports before fastening." if not active else ""
-		return "Keep the crane attached while fitting retention." if not active or not (rigged() or _seat_holds()) else ""
+		if spec.get("item",false):return Names.line(Names.brief(_title()))+" first" if not active else ""
+		return Refusal.MAGNETS_STAY if not active or not (rigged() or _seat_holds()) else ""
 	return ""
 
 func access_error(owner: String) -> String:
-	return "Seat the payload before working on it." if owner==spec.uid and not active else ""
+	return Refusal.LOAD_DOWN if owner==spec.uid and not active else ""

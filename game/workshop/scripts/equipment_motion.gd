@@ -59,17 +59,14 @@ static func _passable(equipment: Node, excluded: Array[RID]) -> Array[RID]:
 	result.append_array(rids)
 	return result
 
-## What takes away a thing that rolls or lies loose, standing at `place`; "" for anything else.
-static func away(model, body: Object, place: String) -> String:
+## What takes away a thing that rolls or lies loose; "" for anything else.
+static func away(model, body: Object) -> String:
 	var named: String = Names.obstacle(model,body)
-	if named in [Names.EQUIPMENT.parts_trolley,Names.EQUIPMENT.floor_hoist]:return Refusal.away(named,"Roll the %s away from the %s."%[named,place])
-	if named == Names.EQUIPMENT.mobile_platform:return Refusal.away(named,"Move the mobile platform away from the %s."%place)
+	if named in [Names.EQUIPMENT.parts_trolley,Names.EQUIPMENT.floor_hoist,Names.EQUIPMENT.mobile_platform]:return Refusal.move(named)
 	if named.is_empty() or not body is CollisionObject3D:return ""
-	if body.has_meta("hoist_load"):return "Lift the %s away from the %s with the floor hoist."%[Names.inline(named),place]
-	return "Move the loose %s away from the %s."%[Names.inline(named),place] if body.collision_layer & PARTS else ""
+	if body.has_meta("hoist_load"):return Refusal.use(Names.EQUIPMENT.floor_hoist)
+	return Refusal.move(Names.brief(named)) if body.collision_layer & PARTS else ""
 
-const CRANE_IN_THE_WAY := "Move the crane clear."
-const HITS := "The %s hits the %s. Send it back."
 static func describe(equipment: Node, hit: Dictionary) -> Dictionary:
 	if hit.is_empty():return {}
 	var body = hit.get("collider")
@@ -79,33 +76,31 @@ static func describe(equipment: Node, hit: Dictionary) -> Dictionary:
 	var hit_scenery = ""
 	if is_instance_valid(body):
 		if body == equipment.carried_body():
-			kind = "hand_load";message = "Move the component in your hands out of the travel area."
+			kind = "hand_load";message = Refusal.STEP_BACK
 		elif body == game.get("player") or body is CollisionObject3D and body.collision_layer & PLAYER:
-			kind = "player";message = "Step out of the travel area."
+			kind = "player";message = Refusal.STEP_BACK
 		elif body is WorkshopPart:
 			kind = "part"
-			var components = game.get("components")
-			var title: String = components.title(body.kind) if is_instance_valid(components) and components.has_method("title") else body.kind.replace("_"," ")
-			message = "Move the loose %s out of the travel area." % title
+			message = Refusal.move(Names.brief(Names.part(game.model,body.kind)) if game.get("model") is AssemblyModel else body.kind.replace("_"," "))
 		elif body is CollisionObject3D and body.collision_layer & (PARTS | ASSEMBLIES):
 			# Node names are internal ids, never player text.
-			kind = "part";message = "Move the component out of the travel area."
+			var loose := Names.movable(body)
+			kind = "part";message = Refusal.IN_THE_WAY if loose.is_empty() else Refusal.move(Names.brief(loose))
 			# The crane's rider can't move a load on its stand or a build in its rig, and may fly over (crane_ride.gd).
 			if str(equipment.get("equipment_id")) == "service_crane" and game.get("model") is AssemblyModel:
 				hit_scenery = Names.inline(Names.obstacle(game.model,body)).trim_prefix("prepared ")
-				if not hit_scenery.is_empty():message = HITS % ["crane",hit_scenery]
+				if not hit_scenery.is_empty():message = "Blocked by the %s" % Names.brief(hit_scenery)
 	if kind == "structure":
-		# Scenery: name the machine and what it hits (player_names.gd), then the way out.
+		# Scenery: what the machine hits (player_names.gd), or the machine in its way to move.
 		var machine: String = Names.EQUIPMENT.get(str(equipment.get("equipment_id")),"machine")
 		var hit_name: String = Names.obstacle(game.get("model"),body) if is_instance_valid(body) and game.get("model") is AssemblyModel else ""
 		# A dock button runs its tower one way only: move what can move.
-		if hit_name == Names.EQUIPMENT.mobile_platform and str(equipment.get("jog")).begins_with("rise"):message = Refusal.away(hit_name,"Move the mobile platform clear.")
-		elif hit_name == Names.EQUIPMENT.parts_trolley:message = Refusal.away(hit_name,"Move the parts trolley clear.")
-		elif hit_name == Names.EQUIPMENT.floor_hoist:message = Refusal.away(hit_name,"Roll the floor hoist clear.")
+		if hit_name == Names.EQUIPMENT.mobile_platform and str(equipment.get("jog")).begins_with("rise"):message = Refusal.move(hit_name)
+		elif hit_name in [Names.EQUIPMENT.parts_trolley,Names.EQUIPMENT.floor_hoist]:message = Refusal.move(hit_name)
 		# Left hanging over the leg by a rider who got off: its console, which then glows, flies it to its next trip.
-		elif hit_name == Names.EQUIPMENT.service_crane and machine != hit_name:message = Refusal.away(hit_name,CRANE_IN_THE_WAY)
+		elif hit_name == Names.EQUIPMENT.service_crane and machine != hit_name:message = Refusal.move(hit_name)
 		else:
-			message = (HITS % [Names.inline(machine),Names.inline(hit_name)]) if not hit_name.is_empty() else "The %s is blocked. Send it back." % Names.inline(machine)
+			message = "Blocked by the %s" % Names.brief(hit_name) if not hit_name.is_empty() else Refusal.IN_THE_WAY
 			hit_scenery = Names.inline(hit_name)
 	# `scenery` names what a machine was sent back from; a ridden crane may fly over it.
 	var result = {"error":message,"kind":kind,"collider":body,"scenery":hit_scenery}

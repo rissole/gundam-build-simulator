@@ -64,7 +64,7 @@ func swap_from_the_floor() -> void:
 func refusals(ring: String) -> void:
 	game.model.set_item_location(ring,"installed")
 	await aim_place(LAST)
-	var reason := "Return the cheek ring to stock first."
+	var reason := "Cheek ring missing"
 	expect(target().get("action","") == "swap:"+LAST and shown() == "Finished coil\n"+reason and key_line().is_empty(),"short a ring, the prompt says so: "+shown().replace("\n"," | ")+" / "+key_line())
 	driver.tap(KEY_E)
 	await frames(3)
@@ -72,5 +72,5 @@ func refusals(ring: String) -> void:
 	game.model.set_item_location(ring,"loose")
 	var pockets: Array = game.model.pockets.duplicate()
 	for index in pockets.size():game.model.pockets[index] = "pc-318"
-	expect(winder.action_error("swap:"+LAST) == "Empty a pocket for the short terminal first.","full pockets are refused by the part's name: "+winder.action_error("swap:"+LAST))
+	expect(winder.action_error("swap:"+LAST) == "Pockets full","full pockets are refused: "+winder.action_error("swap:"+LAST))
 	for index in pockets.size():game.model.pockets[index] = pockets[index]

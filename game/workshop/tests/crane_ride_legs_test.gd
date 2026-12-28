@@ -14,7 +14,7 @@ const LANE_Z := 13.0
 func fly_to(goal: Vector3, leg: String) -> bool:
 	if leg.ends_with("the loaded rise"):
 		var kept: Transform3D=ride.load_frame
-		var told: String="Raise the crane platform off the floor."
+		var told: String="Raise the crane"
 		ride.load_frame.origin=Vector3(10,kept.origin.y,2);crane._refresh()
 		ride.load_frame.origin.y+=ride.DECK_REST+.3-ride._deck_world().y;ride.velocity=Vector3.ZERO;crane._refresh();await board()
 		game.player.rotation.y=0

@@ -76,7 +76,7 @@ func ride_shin() -> bool:
 	expect(ride.docked(),"lowering in the zone seats the spreader on the lifting points: "+ride.blocked_reason+" phase "+ride.phase+" open "+str(ride.controls_ui.is_open)+" rider "+str(ride.rider()))
 	# Nothing lifts until the magnets engage (user, 2026-12-22).
 	game.scripted_controls[KEY_SPACE]=true;await frames(20)
-	expect(ride.docked() and ride.blocked_reason=="Engage the magnets first.","Space before the engage lifts nothing and says why: "+ride.blocked_reason)
+	expect(ride.docked() and ride.blocked_reason=="Engage the magnets","Space before the engage lifts nothing and says why: "+ride.blocked_reason)
 	game.scripted_controls[KEY_SPACE]=false;await frames(2)
 	var driver=PlayerDriver.new(game)
 	driver.look(ride.magnets_cap.global_position)

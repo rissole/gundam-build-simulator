@@ -162,7 +162,8 @@ func placement_error(owner: String, sid: String) -> String:
 ## (ManualObjectives.proves: {machine, state}, {owner, slot}, {all}, {any}),
 ## and `state_refusal`, one short reason. Hand placement, hand mounting, crane
 ## delivery into an empty slot and supplied progress refuse the slot with that
-## reason while the condition fails, or while a machine it reads is moving.
+## reason while the condition fails, or while a machine it reads is moving. A
+## condition under {all} may carry its own `refusal`, said while it is the first to fail.
 ## Gates refuse actions; they are not save invariants. A filled slot also holds
 ## its machines in that state (`_broken_gate`), unless the slot says
 ## `fitting_only`: a bolt fitted on the raised, rolled leg lets it turn back.
@@ -171,9 +172,15 @@ func slot_state_error(owner: String, sid: String) -> String:
 	var spec: Dictionary = game.model.slot_definition(owner,sid)
 	var condition = spec.get("requires_state")
 	if not condition is Dictionary or condition.is_empty():return ""
-	var refusal: String = str(spec.get("state_refusal","Set the equipment first."))
+	var refusal: String = str(spec.get("state_refusal","Machine isn't ready"))
 	var machines: Array = Objectives.machines(condition).map(get_equipment).filter(func(machine):return machine != null)
 	if not machines.any(func(machine):return machine.get("moving") == true) and Objectives.proves(game,Objectives._bind(condition,owner)):return ""
+	for part in condition.get("all",[condition]):
+		if Objectives.proves(game,Objectives._bind(part,owner)):continue
+		refusal = str(part.get("refusal",refusal))
+		# What sets the state it waits for lights (WorkshopEquipment.way_controls()).
+		if part.has("state"):refusal = Refusal.to(part.machine,part.state.keys().map(func(key):return "state:"+str(key)),refusal)
+		break
 	# The machine it waits on may first need something else done.
 	for machine in machines:refusal = machine.gate_refusal(refusal,machines)
 	return refusal
@@ -206,7 +213,7 @@ func _broken_gate(key: String, states: Dictionary) -> String:
 	for gate in _gate_index().get(key,[]):
 		if str(game.model.assemblies[gate.owner].slots[gate.slot]).is_empty():continue
 		if Objectives.proves(game,gate.condition) and not Objectives.proves(game,gate.condition,states):
-			return "Leave the "+_gate_label(gate.owner,gate.slot)+" in place."
+			return "Held by the "+_gate_label(gate.owner,gate.slot)
 	return ""
 
 ## A control may not leave a state that a filled slot's gate depends on.
@@ -236,7 +243,7 @@ func _gate_label(owner: String, sid: String) -> String:
 		label = str(definition.get("short_title",definition.get("title","")))
 	if label.is_empty() and spec.has("accepts"):label = Names.part(game.model,str(spec.accepts))
 	if label.is_empty():label = sid.replace("_"," ").replace("/"," ")
-	return Names.inline(Names.short(label))
+	return Names.brief(label)
 
 ## A control's refusal as the player meets it: the machine's own reason, then
 ## any slot state gate holding the machine, or a machine the control performs for.

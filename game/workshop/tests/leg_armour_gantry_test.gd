@@ -52,13 +52,13 @@ func run() -> void:
 	expect(PATHS.keys().all(func(sid):return not filled(sid)) and game.equipment.removal_gate_error("pelvis","cylinder_3/lower_pin").is_empty(),"no gantry plate is on yet, and nothing holds the hip pins in")
 	for sid in PATHS:path(sid)
 	expect(not crane._ready_error("outer_cheek").is_empty() == not game.model.milestone(LEG,"structural_ready"),"the outer plate may come: "+crane._ready_error("outer_cheek"))
-	expect(crane._ready_error("rear_inner_plate").begins_with("Fit the "),"the inner rear plate waits for its stay: "+crane._ready_error("rear_inner_plate"))
+	expect(crane._ready_error("rear_inner_plate").ends_with(" first"),"the inner rear plate waits for its stay: "+crane._ready_error("rear_inner_plate"))
 	expect(stages.gantry_front("upper",true).is_empty(),"the upper gantry opens for the crane plates")
 	ends_clear(["outer_cheek","rear_inner_plate","rear_outer_plate"],"hanging leg")
 	expect(stages.gantry_front("upper",false).is_empty(),"and closes again")
 	if checks.any(func(c):return not c.passed):finish_as("LEG_ARMOUR_GANTRY");return
 	if not await stay("rear_outer_stay") or not await bolt_up("rear_outer_stay") or not await stay("rear_inner_stay"):finish_as("LEG_ARMOUR_GANTRY");return
 	var held: String=game.equipment.removal_gate_error("pelvis","cylinder_3/lower_pin")
-	expect(held.begins_with("Leave the "),"the hip pins stay while a plate hangs on the leg: "+held)
+	expect(held.begins_with("Held by the "),"the hip pins stay while a plate hangs on the leg: "+held)
 	if not await bolt_up("rear_inner_stay"):finish_as("LEG_ARMOUR_GANTRY");return
 	finish_as("LEG_ARMOUR_GANTRY")
