@@ -2,12 +2,16 @@ extends Node3D
 ## The tracked objective selects controls only on manual updates. Availability
 ## checks stay live, so undo and equipment motion cannot leave a cue. Like the
 ## held part's destination glow, a cue shows at any distance and through models;
-## operating the control still checks reach and sight. From afar, the manual's
-## shared marker (manual_cue_marker.gd) points at the nearest cued control, as it
-## does for a held part's destinations.
+## operating the control still checks reach and sight. The manual's shared marker
+## (manual_cue_marker.gd) points at the nearest cued control until it is in hand,
+## then at the machine's ghost, where it has one: the player finds what to take
+## hold of first (playtest 2026-12-29: the arrow stood over the core prop's ghost
+## while its hand chain hung 2.5 m aside).
 const Outline = preload("res://scripts/interaction_outline.gd")
 const Marker = preload("res://scripts/manual_cue_marker.gd")
 const MAX_CONTROLS = 8
+## Metres of a kit handle a hand covers.
+const HAND = 0.1
 var game: Node
 var objective: Dictionary = {}
 var machine: Node
@@ -17,10 +21,9 @@ var visible_controls: Array[Node3D] = []
 ## The workshop's shared marker, or this cue's own when it runs alone (tests).
 var cue_marker: Node3D
 var owns_marker := false
-## The control the marker points at, if any, and where it is aimed at when it
-## is a kit handle (rig_controls.gd).
+## The control the marker points at, if any, and that choice (Marker.pick()).
 var marked: Node3D
-var marked_point: Variant = null
+var _marked: Dictionary = {}
 ## The refusal whose named control is lit, and for how much longer (heed()).
 const LIT_SECONDS = 4.0
 ## A prompt's refusal lights its control once read, not as the aim sweeps by.
@@ -158,54 +161,61 @@ func update() -> void:
 		clear()
 		return
 	var eligible: Array[Node3D] = []
+	var places: Array[Dictionary] = []
 	marked = null
 	if owns_marker:cue_marker.clear()
-	var nearest := INF
-	var found := false
+	var aimed := {}
+	var in_hand := false
 	var held: Dictionary = game.desktop_input.held_control()
+	var asked := asked_entries()
+	# Where the machine must end up, while it shows. With nothing asked for, the machine
+	# is under way (a ridden crane): a control a refusal named a moment ago only glows.
+	var target: Variant = machine.manual_target(objective) if is_instance_valid(machine) and not fetching() else null
 	var entries: Array = _lit_entries(held) if lit_left > 0.0 else []
-	entries.append_array(asked_entries())
+	if target is AABB and asked.is_empty():in_hand = true
+	entries.append_array(asked)
 	var rope = game.equipment.get_equipment("rope_access")
 	if rope!=null and not objective.is_empty():entries.append_array(rope.access_control_entries(objective,objective_owner,machine))
 	for entry in entries:
 		var node = entry.get("node") as Node3D
 		if not is_instance_valid(node) or not node.is_visible_in_tree():continue
-		# The marker points at the nearest cued control, on screen or not; aiming
-		# at or holding a cued control means it has been found.
-		if _aimed(entry,held):found = true
-		var distance: float = game.camera.global_position.distance_to(entry.get("point",node.global_position))
-		if distance < nearest:
-			nearest = distance;marked = node
-			marked_point = entry.get("point") if entry.has("kit") else null
+		# The marker points at one cued control, on screen or not: the aimed one,
+		# else the nearest.
+		if _same(entry,held):in_hand = true
+		places.append({"key":str(entry.get("controller"))+str(entry.get("action","")),"point":entry.get("point",node.global_position),"node":node,"kit":entry.has("kit")})
+		if _same(entry,game.target):aimed = places[-1]
 		# Offscreen controls would only take a slot from visible ones.
 		if not game.camera.is_position_in_frustum(entry.get("point",node.global_position)):continue
 		# The cue rests while E holds this control, so the player knows they found it.
-		if not held.is_empty() and held.get("controller")==entry.get("controller") and held.get("action")==entry.get("action"):continue
+		if _same(entry,held):continue
 		# Pickup/obstruction focus wins over the quieter manual cue.
 		var focus: Node3D = game.interaction_outline.focused
 		if is_instance_valid(focus) and (focus==node or focus.is_ancestor_of(node)):continue
-		if not eligible.has(node):eligible.append(node)
-		if eligible.size()==MAX_CONTROLS:break
+		if eligible.size()<MAX_CONTROLS and not eligible.has(node):eligible.append(node)
 	visible_controls = eligible
-	if found:marked = null
-	# A ghost target (where to bring the load) wins over the control that moves it.
-	var target: Variant = machine.manual_target(objective) if is_instance_valid(machine) and not fetching() else null
-	if target is AABB:marked = null;cue_marker.point_at(target)
-	elif marked != null:cue_marker.point_at(marker_bounds(marked,marked_point))
+	var eye: Vector3 = game.camera.global_position
+	var place: Dictionary = Marker.pick(places,_marked,eye) if aimed.is_empty() else Marker.take(aimed,_marked,eye)
+	if in_hand or place.is_empty():
+		# Nothing left to take hold of.
+		if target is AABB:cue_marker.point_at(target,"control")
+	else:
+		marked = place.node
+		var spot := marker_spot(place.node,place.point,place.kit)
+		cue_marker.mark(place.point,spot.box,spot.frame,"control",spot.get("whole",AABB()))
 	for i in outlines.size():
 		if i<eligible.size():outlines[i].focus(eligible[i])
 		else:outlines[i].clear()
 
-## What the cone stands over for a cued control: its meshes' box. A kit handle
-## is aimed at one point (its knob, its rim, the middle of its bar), so there
-## the cone stands over that point, above the top of the part that glows.
-static func marker_bounds(node: Node3D, point: Variant = null) -> AABB:
-	var box: Variant = Marker.bounds_of(node)
-	var bounds: AABB = box if box is AABB else AABB(node.global_position,Vector3.ZERO)
-	if point is Vector3:return AABB(point,Vector3(0,maxf(0.0,bounds.end.y-(point as Vector3).y),0))
-	return bounds
+## What the arrow stands clear of at a cued control: its meshes, in their own axes.
+## A kit handle is taken at one point (its knob, its rim, the middle of its bar),
+## so there it is just a hand's width round that, and the `whole` of it apart.
+static func marker_spot(node: Node3D, point: Vector3, kit: bool) -> Dictionary:
+	var box: Variant = Marker.bounds_of(node,not kit)
+	if kit:return {"box":AABB(point-Vector3.ONE*HAND*0.5,Vector3.ONE*HAND),"frame":Transform3D.IDENTITY,"whole":box if box is AABB else AABB()}
+	return {"box":box if box is AABB else AABB(),"frame":node.global_transform}
 
-func _aimed(entry: Dictionary, held: Dictionary) -> bool:
-	var target: Dictionary = game.target
-	if not held.is_empty() and held.get("controller")==entry.get("controller") and held.get("action")==entry.get("action"):return true
-	return target.get("controller")==entry.get("controller") and target.get("action")==entry.get("action")
+## Whether `entry` is the control `other` (the target, or what is in hand) is.
+func _same(entry: Dictionary, other: Dictionary) -> bool:
+	return not other.is_empty() and other.get("controller")==entry.get("controller") and other.get("action")==entry.get("action")
+
+func _aimed(entry: Dictionary, held: Dictionary) -> bool:return _same(entry,held) or _same(entry,game.target)

@@ -39,6 +39,16 @@ class Components extends RefCounted:
 	func selected_uid(_kind: String) -> String:return uid
 	func placement_error(owner: String,sid: String,item: String) -> String:return model.placement_error(owner,sid,item)
 	func slot_point(_owner: String,sid: String) -> Vector3:return Vector3(1 if sid=="bolt_a" else 2,0,0)
+	func receiving_bodies(_owner: String,sid: String) -> Array:return [sid]
+	func service_access(_owner: String,_sid: String) -> bool:return false
+	func sight_depth(_owner: String,_sid: String) -> float:return .065
+## The sightlines to the places, set by hand.
+class Sight extends RefCounted:
+	var covered=[]
+	var looks:=0
+	func can_see(_point: Vector3,allowed: Array,_body_hit: bool,_depth: float) -> bool:
+		looks+=1
+		return not allowed[0] in covered
 ## The work's sightlines and the way round (work_stands.gd), set by hand.
 class Stands extends Node:
 	var station="near"
@@ -64,6 +74,7 @@ class World extends Node3D:
 	const SNAP_READY_COLOR=Color(0.35,1.0,0.73,0.40)
 	const SNAP_DISTANT_COLOR=Color(1.0,0.78,0.12,0.55)
 	const REACH=2.35
+	const SNAP_DISCOVERY_RANGE=6.0
 	var model=Model.new()
 	var components=Components.new()
 	var manual_progress=Progress.new()
@@ -74,6 +85,7 @@ class World extends Node3D:
 	var paused=false
 	var target={}
 	var ghost: MeshInstance3D
+	var ghost_material:=StandardMaterial3D.new()
 	var camera: Camera3D
 	var bodies={}
 	var stations={}
@@ -86,6 +98,7 @@ class World extends Node3D:
 	func interactable_assembly(owner: String) -> bool:return owner=="frame"
 	func slot_pose(_owner: String,sid: String) -> Transform3D:return Transform3D(Basis.IDENTITY,Vector3(1 if sid=="bolt_a" else 2,0,0))
 	func assembly_node(_owner: String) -> Node3D:return self
+	func mount_point(_sid: String,_owner: String,_child: String) -> Vector3:return Vector3(0,2,0)
 var game: World
 func _initialize() -> void:run.call_deferred()
 
@@ -118,22 +131,19 @@ func run() -> void:
 	expect(sids(cue)==["bolt_a","bolt_b"] and shown(cue)==2,"A held bolt glows at every empty bolt connection of the current objective")
 	expect(cue.component_ghosts[0].global_position==Vector3(1,0,0) and cue.component_ghosts[0].mesh==game.source.bolt.mesh,"The glow uses the part's mesh at its seated pose")
 	expect(cue.material.shader.code.contains("depth_test_disabled"),"The glow renders through intervening geometry")
-	game.camera.position=Vector3(1.5,0,10);cue.update()
-	expect(cue.cue_marker.marker.visible and Vector2(cue.cue_marker.marker.global_position.x,cue.cue_marker.marker.global_position.z).is_equal_approx(Vector2(1.5,0)) and cue.cue_marker.marker.global_position.y>0.5,"From afar, one marker hovers above the centre of every destination")
-	expect(cue.cue_marker.material.shader==cue.material.shader and cue.cue_marker.marker.material_override==cue.cue_marker.material,"The marker shares the glow's shader, so it needs no extra compile")
-	var near_size: float=cue.cue_marker.marker.global_basis.get_scale().y
-	game.camera.position=Vector3(1.5,0,20);cue.update()
-	expect(is_equal_approx(cue.cue_marker.marker.global_basis.get_scale().y/near_size,(20.0-0.5)/(10.0-0.5)) or cue.cue_marker.marker.global_basis.get_scale().y>near_size*1.8,"The marker grows with distance to keep its screen size")
+	game.camera.position=Vector3(3,0,10);cue.update()
+	expect(cue.cue_marker.marker.visible and cue.cue_marker.pointed==Vector3(2,0,0),"From afar, the cone points at the nearest destination itself, not between them")
+	expect(cue.cue_marker.material.shader==cue.material.shader and cue.cue_marker.arc_head.material_override==cue.cue_marker.material,"The turn arc shares the glow's shader, so it needs no extra compile")
+	var near_size: Vector2=cue.cue_marker.marker.covers().size
+	game.camera.position=Vector3(3,0,20);cue.update()
+	expect(cue.cue_marker.marker.covers().size.is_equal_approx(near_size) and near_size.y>30,"The arrow keeps its size on screen at any distance: "+str(near_size))
 	expect(not cue.cue_marker.edge_arrow.visible,"No edge arrow while the destination is on screen")
 	game.camera.position=Vector3(1.5,0,-10);cue.update()
 	var screen: Rect2=cue.cue_marker.edge_arrow.get_viewport().get_visible_rect()
 	expect(cue.cue_marker.edge_arrow.visible and is_equal_approx(cue.cue_marker.edge_arrow.rotation,0.0) and cue.cue_marker.edge_arrow.position.y<screen.end.y*(1.0-Marker.EDGE_BOTTOM_SHARE),"Straight behind, the edge arrow points to a side, clear of the pocket bar")
 	game.camera.position=Vector3(-8,0,-10);cue.update()
 	expect(cue.cue_marker.edge_arrow.visible and is_equal_approx(cue.cue_marker.edge_arrow.rotation,0.0),"Behind and to one side, the edge arrow points the way to turn")
-	game.camera.position=Vector3(1.5,0,2);cue.update()
-	expect(not cue.cue_marker.marker.visible and shown(cue)==2,"In reach, the marker hides and the glow stays")
-	game.camera.position=Vector3(1.5,1.2,1.2);game.camera.look_at(Vector3(1.5,0,0));cue.update();game.camera.rotation=Vector3.ZERO
-	expect(not cue.cue_marker.edge_arrow.visible,"No edge arrow while the destination is in view, even if the cone's point is not")
+	one_place(cue)
 	game.camera.position=Vector3.ZERO
 	expect(Marker.edge_point(Rect2(10,10,180,80),Vector2(1,0))==Vector2(190,50) and Marker.edge_point(Rect2(10,10,180,80),Vector2(1,1))==Vector2(140,90),"The edge arrow sits where its bearing leaves the inset screen")
 	var glow: Color=cue.material.get_shader_parameter("glow_color")
@@ -146,7 +156,12 @@ func run() -> void:
 	expect(sids(cue)==["pin"],"Each held kind glows only at connections that accept it")
 	game.target={"type":"component","owner":"frame","sid":"pin"};game.ghost.visible=true;cue.update()
 	expect(shown(cue)==0,"The aimed snap preview replaces the glow at that connection")
-	expect(not cue.cue_marker.marker.visible and not cue.cue_marker.edge_arrow.visible,"Aiming at the destination hides the marker and edge arrow")
+	expect(cue.cue_marker.pointed==Vector3(2,0,0) and cue.cue_marker.marker.color==Marker.AMBER,"and the arrow stays on it, amber while a click would not fit it")
+	var stood: Transform3D=game.camera.transform
+	game.camera.transform=Transform3D(Basis.IDENTITY,Vector3(2,0,3))
+	game.ghost_material.albedo_color=game.SNAP_READY_COLOR;cue.update()
+	game.camera.transform=stood
+	expect(cue.cue_marker.marker.color==Marker.READY and Color(game.SNAP_READY_COLOR,1)==Marker.READY,"green like its place once a click fits it")
 	game.ghost.visible=false;game.target={}
 	game.manual_progress.locked=true;cue.update();expect(shown(cue)==0,"A locked step shows no destination")
 	game.manual_progress.locked=false
@@ -174,6 +189,57 @@ func run() -> void:
 	var passed=checks.all(func(check):return check.passed)
 	print("MANUAL_PLACEMENT_GUIDANCE ","PASS" if passed else "FAIL"," ",checks.size()," checks")
 	quit(0 if passed else 1)
+
+func aim_of(bin: Node3D) -> Vector3:return preload("res://scripts/part_storage.gd").aim_point(bin)
+
+## Where `at` shows on screen, in view heights from the top left.
+func on_screen(at: Vector3) -> Vector2:
+	return game.camera.unproject_position(at)/game.camera.get_viewport().get_visible_rect().size.y
+
+## The arrow marks one place, up close too, clear of what is aimed at, and keeps to it
+## (playtest 2026-12-29: it hung over the middle of four washers and went out in reach).
+func one_place(cue) -> void:
+	var marker: Control=cue.cue_marker.marker
+	var tall: float=marker.get_viewport().get_visible_rect().size.y
+	var bolt:=AABB(Vector3(-.02,-.02,-.02),Vector3(.04,.04,.04))
+	var big: Mesh=game.source.bolt.mesh
+	game.source.bolt.mesh=BoxMesh.new();game.source.bolt.mesh.size=bolt.size
+	cue.cue_marker.bob_share=0.0
+	for away in [4.0,2.0,1.0,.5]:
+		for way in [Vector3(0,0,1),Vector3(.5,.7,.6),Vector3(0,.99,.1)]:
+			game.camera.position=Vector3(2,0,0)+way.normalized()*away;game.camera.look_at(Vector3(2,0,0));cue.update()
+			var aim:=on_screen(Vector3(2,0,0))
+			var arrow: Rect2=marker.covers()
+			var tip:=Vector2(arrow.get_center().x,arrow.end.y)/tall
+			var edge: float=aim.y
+			for corner in 8:edge=minf(edge,on_screen(Vector3(2,0,0)+bolt.get_endpoint(corner)).y)
+			expect(marker.visible and cue.cue_marker.pointed==Vector3(2,0,0) and absf(tip.x-aim.x)<.002 and tip.y<edge+.002 and aim.y-tip.y<maxf(.03,(aim.y-edge)*1.4+.02) and arrow.size.y<tall*.08,"%.1f m off along %s: the arrow's tip is just clear of the 4 cm bolt, %.3f of the view from its middle (its edge %.3f)"%[away,way,aim.y-tip.y,aim.y-edge])
+	cue.cue_marker.bob_share=Marker.MARKER_BOB
+	# Shifting weight between two places as near: the arrow keeps to one.
+	game.camera.rotation=Vector3.ZERO
+	var marks: Array=[]
+	for tick in 60:
+		game.camera.position=Vector3(1.5+.2*sin(tick*.7),0,1.5);cue.update();marks.append(cue.cue_marker.pointed)
+	expect(marks.all(func(at):return at==marks[0]),"Between two places about as near, the arrow keeps to one as the player shifts")
+	game.camera.position=Vector3(.6,0,1.5);cue.update()
+	expect(cue.cue_marker.pointed==Vector3(1,0,0),"Gone over to the other, it moves there")
+	# The place near the top of the view, with no room for the arrow above it.
+	game.camera.position=Vector3(1,0,2);game.camera.rotation.x=-.6;cue.update()
+	var over: float=on_screen(Vector3(1,0,0)).y
+	expect(over>0 and over<.08 and marker.visible and marker.covers().end.x/tall<on_screen(Vector3(1,0,0)).x and marker.covers().position.y>0,"At the top of the view (%.3f down) the arrow points from its left, whole on screen: %s"%[over,marker.covers()])
+	game.camera.rotation.x=0
+	# A nearer place out of sight gives way to one the player sees, once that has settled.
+	var turns:=Sight.new();game.targeting=turns;turns.covered=["bolt_a"]
+	cue._sight.clear();cue.update()
+	expect(cue.cue_marker.pointed==Vector3(2,0,0),"The nearest place is behind the work: the arrow is on the next one in sight")
+	turns.covered=["bolt_b"];turns.looks=0;cue.update()
+	expect(cue.cue_marker.pointed==Vector3(2,0,0) and turns.looks<=cue.LOOKS_PER_FRAME,"A change of sight moves nothing at once, and a frame takes only a few looks (%d)"%turns.looks)
+	cue.sight_settle_seconds=0.0;cue.update();cue.sight_settle_seconds=.4
+	expect(cue.cue_marker.pointed==Vector3(1,0,0),"Settled, the arrow goes to the place in sight now: "+str(cue.cue_marker.pointed))
+	turns.covered=["bolt_a","bolt_b"];cue._sight.clear();cue.update()
+	expect(cue.cue_marker.pointed!=null,"None in sight: it still marks one")
+	game.targeting=null
+	game.source.bolt.mesh=big
 
 ## Destinations that all face away on a stand's work turn the cue to the stand.
 func turn_cue(cue) -> void:
@@ -238,7 +304,9 @@ func pickup_cue(cue) -> void:
 	game.camera.position=Vector3(6,1,0);cue.update()
 	expect(fetched(cue)==["bolt","pin"] and cue.source.get("bin","")=="bolt" and cue.source.node==game.bins.bolt and cue.placements().is_empty(),"Empty hands: every bin stocking a part of the trip is a source; the cue's is the nearest")
 	expect(glowing(cue)==[game.bins.pin,game.bins.bolt],"Both bins glow at once, as cued controls do, in trip order")
-	expect(cue.cue_marker.marker.visible and Vector2(cue.cue_marker.marker.global_position.x,cue.cue_marker.marker.global_position.z).is_equal_approx(Vector2(10,0)),"From afar, the cone hovers over the nearest bin, not between them")
+	expect(cue.cue_marker.pointed==aim_of(game.bins.bolt),"From afar, the marker points at the nearest bin, not between them")
+	game.camera.position=Vector3(5.7,1,0);cue.update()
+	expect(cue.source.get("bin","")=="bolt","A step on the spot leaves it there")
 	game.camera.position=Vector3(-6,1,0);cue.update()
 	expect(cue.source.get("bin","")=="pin" and glowing(cue)==[game.bins.pin,game.bins.bolt],"The cone follows the nearest; both still glow, each keeping its glow as the player moves")
 	game.model.put("p1","installed");cue.update()
@@ -266,7 +334,7 @@ func pickup_cue(cue) -> void:
 	expect(fetched(cue)==["b3","nut","pin"],"A loose part nearer than its bin is that kind's source")
 	game.loose={};game.model.items.erase("b3");part.queue_free()
 	game.target={"type":"bin","kind":"pin"};cue.update()
-	expect(cue.source.get("bin","")=="pin" and not game.bins.pin in glowing(cue) and not cue.cue_marker.marker.visible and game.bins.bolt in glowing(cue),"Aiming at the cued bin hands over to its pickup outline; the trip's other bins keep glowing")
+	expect(cue.source.get("bin","")=="pin" and not game.bins.pin in glowing(cue) and cue.cue_marker.pointed==aim_of(game.bins.pin) and game.bins.bolt in glowing(cue),"Aiming at a cued bin hands over to its pickup outline, the marker on it; the trip's other bins keep glowing")
 	game.target={}
 	game.model.put("b1","pocket");game.model.pockets[2]="bolt";cue.update()
 	expect(fetched(cue)==["bolt","nut","pin"],"A stack short of what the trip fits is topped up on the same trip")

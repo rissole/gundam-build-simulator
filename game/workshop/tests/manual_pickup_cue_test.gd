@@ -2,8 +2,8 @@ extends "res://tests/kit/harness.gd"
 ## The manual cue's pickup sources (manual_placement_guidance.gd pickup_sources()):
 ## until the player carries what the step's next stretch of hand work takes,
 ## every stocked bin, drawer or shelf holding a part of it glows at once and the
-## cone points at the nearest; E at each takes its part, and once everything is
-## carried the cone moves to the destinations. From the foot stage's staged save:
+## cone points at the nearest, or the aimed one; E at each takes its part, and once
+## everything is carried the cone moves to a destination. From the foot stage's staged save:
 ## the foot's first rail (a shelf in the hall's foot aisles), then by supplied
 ## stages the forefoot's bushings (a drawer), the hip's pedestal with its washers
 ## and bolts (a shelf and two drawers, one trip) and the left leg's ankle flange
@@ -81,21 +81,19 @@ func view_from(label: String, feet: Vector3) -> void:
 	driver.stage_pose(label,feet)
 	await frames(2)
 
-## Whether the cone shows, hovering over `box`.
-func marker_over(box: Variant) -> bool:
-	var marker: MeshInstance3D=cue.cue_marker.marker
-	if not box is AABB or not marker.visible:return false
-	var at: Vector3=marker.global_position
-	return at.x>=box.position.x-.05 and at.x<=box.end.x+.05 and at.z>=box.position.z-.05 and at.z<=box.end.z+.05 and at.y>box.end.y
+## Whether the arrow is on the thing in `box`: the cone, or off-screen the edge arrow to it.
+func marker_on(box: Variant) -> bool:
+	var marker=cue.cue_marker
+	return box is AABB and marker.pointed is Vector3 and (box as AABB).grow(.1).has_point(marker.pointed) and marker.marker.visible!=marker.edge_arrow.visible
 
-## The bounds of the destination glows the cue shows now.
-func destination_bounds() -> Variant:
-	var box: Variant=null
-	for ghost in cue.component_ghosts:
-		if not ghost.visible:continue
-		var part: AABB=ghost.global_transform*ghost.mesh.get_aabb()
-		box=part if box==null else box.merge(part)
-	return box
+func where() -> String:
+	var marker=cue.cue_marker
+	var at: Variant=marker.pointed
+	return "%s, on screen %s, cone %s, edge arrow %s"%[at,game.camera.unproject_position(at) if at is Vector3 else "-",marker.marker.visible,marker.edge_arrow.visible]
+
+## The places the held part goes, as the player aims at them.
+func destinations() -> Array:
+	return cue.placements().map(func(goal):return game.components.slot_point(goal.owner,goal.sid))
 
 ## The bin kinds the cue's sources are, sorted.
 func source_kinds() -> Array:
@@ -124,10 +122,10 @@ func glows(kind: String) -> bool:
 
 ## One fetching trip on `owner`'s tracked step (playtest 2026-12-23, "pick up
 ## washer and screws" together): with empty hands every bin in `kinds` glows at
-## once and the cone hovers over the nearest; E at each in turn takes its part
+## once and the cone is on the nearest; E at each in turn takes its part
 ## (a hand part first, the pocket parts while holding it), and each bin stops
 ## glowing once its part is carried while the others keep glowing. With
-## everything carried, the cone moves to the destinations.
+## everything carried, the cone moves to one of the destinations.
 func pickup(label: String, owner: String, kinds: Array) -> bool:
 	var step: Dictionary=game.manual_progress.tracked()
 	expect(str(step.get("owner",""))==owner,label+": the tracked step is "+owner+"'s (%s p%s)"%[step.get("owner",""),step.get("page","")])
@@ -136,7 +134,7 @@ func pickup(label: String, owner: String, kinds: Array) -> bool:
 	await view_from(label+": above the aisle, away from the "+kinds[0]+" bin",game.storage.aim_point(first)+first.global_basis.z*4+Vector3.UP*4)
 	expect(source_kinds()==wanted,label+": with empty hands the cue's sources are the bins of "+", ".join(kinds)+" (got "+", ".join(source_kinds())+")")
 	expect(kinds.all(glows),label+": every bin of the trip glows at once")
-	expect(not cue.source.is_empty() and marker_over(Marker.bounds_of(cue.source.get("node"))),label+": the cone hovers over the nearest of them")
+	expect(not cue.source.is_empty() and marker_on(Marker.bounds_of(cue.source.get("node"))),label+": the arrow is on the nearest of them: "+where())
 	for n in kinds.size():
 		var kind: String=kinds[n]
 		var pocket: bool=game.model.definitions.parts[kind].carry_class=="pocket"
@@ -146,7 +144,7 @@ func pickup(label: String, owner: String, kinds: Array) -> bool:
 		await driver.stage_aim(label+": at the "+kind+" bin",front,feet)
 		await frames(2)
 		expect(game.target.get("type","")=="bin" and game.target.get("kind","")==kind,label+": aiming at the "+kind+" bin targets it")
-		expect(not cue.cue_marker.marker.visible and not glows(kind),label+": aimed at, the "+kind+" bin's pickup outline replaces the cue")
+		expect(cue.source.get("bin","")==kind and marker_on(Marker.bounds_of(cue.source.node)) and not glows(kind),label+": aimed at, the "+kind+" bin's pickup outline replaces its glow, the arrow still on it")
 		if bin.get_meta("drawer"):expect(drawer_outline(kind,game.interaction_outline),label+": the drawer keeps its pickup contour")
 		driver.tap(KEY_E)
 		await frames(3)
@@ -157,11 +155,11 @@ func pickup(label: String, owner: String, kinds: Array) -> bool:
 		expect(source_kinds()==rest,label+": carrying the "+kind+", the cue's sources are "+(", ".join(rest) if not rest.is_empty() else "none")+" (got "+", ".join(source_kinds())+")")
 		if not rest.is_empty():expect(rest.all(glows),label+": the trip's other bins still glow")
 	expect(cue.source.is_empty() and not cue.placements().is_empty(),label+": carrying everything, the cue leaves the bins for the destinations")
-	var box: Variant=destination_bounds()
-	expect(box is AABB,label+": the destinations glow")
-	if not box is AABB:return false
-	await view_from(label+": away from the destinations",box.get_center()+Vector3(4,4,0))
-	expect(cue.source.is_empty() and marker_over(destination_bounds()),label+": from afar, the cone hovers over the destinations")
+	var goals:=destinations()
+	expect(not goals.is_empty() and cue.component_ghosts.any(func(ghost):return ghost.visible),label+": the destinations glow")
+	if goals.is_empty():return false
+	await view_from(label+": away from the destinations",goals[0]+Vector3(4,4,0))
+	expect(cue.source.is_empty() and cue.cue_marker.pointed in destinations(),label+": from afar, the arrow is on one of the %d destinations: %s"%[goals.size(),cue.cue_marker.pointed])
 	return true
 
 ## The held part dropped loose: nearer than any other stock, it is the source;
@@ -174,7 +172,7 @@ func loose_source(kind: String) -> void:
 	if uid.is_empty():return
 	var body: Node3D=game.loose[uid]
 	await view_from("beside the dropped "+kind,body.global_position+Vector3(0,4,3))
-	expect(cue.source.get("loose","")==uid and marker_over(Marker.bounds_of(body)),"the dropped "+kind+" is the nearest source: the cone hovers over it")
+	expect(cue.source.get("loose","")==uid and marker_on(Marker.bounds_of(body)),"the dropped "+kind+" is the nearest source: the arrow is on it: "+where())
 	if game.model.count_at(kind,"bin")==0:
 		var bin: Node3D=game.bins[kind]
 		await view_from("at the empty "+kind+" bin",game.storage.aim_point(bin)+bin.global_basis.z*1.25)
