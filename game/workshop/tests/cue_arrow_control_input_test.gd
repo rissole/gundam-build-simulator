@@ -38,9 +38,43 @@ func run() -> void:
 		driver.key(KEY_S,false);await let_go();await frames(20)
 		var now: Dictionary=game.manual_progress.tracked()
 		expect(jig.prop_stop()=="prep" and (now.title!=step.title),"raised to PREP, the manual goes on: "+str(now.title))
+	await between_two()
 	finish("CUE_ARROW_CONTROL_INPUT")
 
 func on(at: Vector3) -> bool:return marker.pointed is Vector3 and marker.pointed.is_equal_approx(at)
+
+## STEP 12, Roll pins: walked up to with the gaze held midway between the two retainers' places,
+## alike and as near (2026-12-29: the arrow went from one to the other 38 times).
+func between_two() -> void:
+	var walk=preload("res://tests/kit/manual_walk.gd").new(game)
+	await walk.walk("actuator",9999,12,1);walk.close();await frames(3)
+	var step: Dictionary=game.manual_progress.tracked()
+	expect(step.title=="Roll pins" and int(step.index)==12,"the page is STEP 12, Roll pins: "+str(step.title))
+	for kind in ["washer","h-24060","h-24070"]:game.components.collect(kind)
+	var shelf: Vector3=game.storage.aim_point(game.bins["fa-209"])
+	await driver.stage_aim("at the retainers' shelf",shelf,Vector3(shelf.x+1.3,.05,shelf.z));await frames(3)
+	driver.tap(KEY_E);await frames(6)
+	var goals: Array=game.manual_placement_guidance.placements()
+	expect(goals.size()==2 and game.manual_placement_guidance.sources.is_empty(),"a retainer in hand, its two places glow: "+str(goals.map(func(goal):return goal.sid)))
+	if goals.size()!=2:return
+	var seats: Array=goals.map(func(goal):return game.components.slot_point(goal.owner,goal.sid))
+	var middle: Vector3=(seats[0]+seats[1])*.5
+	driver.stage_pose("across the bay",Vector3(middle.x+9.2,.05,seats[0].z));driver.look(middle);await frames(3)
+	var marks: Array=[marker.pointed];var aims:=0;var was:="";var colours:=0;var colour: Color=marker.marker.color
+	driver.key(KEY_W)
+	for tick in 600:
+		await frames(1);driver.look(middle)
+		var sid:=str(game.target.get("sid",""))
+		if sid!=was:aims+=1;was=sid
+		if marks[-1]!=marker.pointed:marks.append(marker.pointed)
+		if marker.marker.color!=colour:colours+=1;colour=marker.marker.color
+		if game.player.global_position.x-middle.x<1.4:break
+	driver.key(KEY_W,false);await frames(3)
+	print("BETWEEN aim changed ",aims," times, arrow at ",marks," colours ",colours," end ",game.player.global_position)
+	expect(marks.size()<=2 and marks.all(func(at):return at in seats),"walked in midway between them, the arrow moves once at most, while the aim changes %d times: %s"%[aims,marks])
+	expect(colours<=2,"nor does its colour flicker (%d changes)"%colours)
+	driver.look(seats[1] if marker.pointed==seats[0] else seats[0]);await frames(2)
+	expect(game.target.get("type","")=="component" and marker.pointed==game.components.slot_point(game.target.owner,game.target.sid),"aimed straight at the other, the arrow is on it at once: "+str(marker.pointed))
 
 ## Turned right round on the spot by the mouse, looking level, up and down: the cone or the
 ## edge arrow shows in every frame, never both, and the arrow is whole on screen, off the
@@ -69,6 +103,13 @@ func turned(chain: Vector3) -> void:
 				if hits[name]:over[name]=int(over.get(name,0))+1
 	expect(edged>100 and dark==0 and both==0,"turning right round, the cone or the edge arrow shows, never both (%d edge, %d neither, %d both)"%[edged,dark,both])
 	expect(over.is_empty(),"the edge arrow is whole on screen and off the HUD: "+str(over))
+	# A prompt where the arrow over the chain would stand: it points from another side.
+	driver.look(chain);await frames(2)
+	var stood: Rect2=marker.marker.covers()
+	game.hud.present_target("Hand chain","E","Haul",stood.position,true);game.hud.target_panel.global_position=stood.position
+	var in_way: Rect2=game.hud.target_panel.get_global_rect()
+	marker.clear();guide.update()
+	expect(marker.marker.visible and in_way.intersects(stood) and not marker.marker.covers().intersects(in_way),"a prompt over the arrow's place %s moves it aside: %s"%[in_way,marker.marker.covers()])
 	expect(marker.edge_arrow.length>=view.size.y*.08,"it is %.0f px long on a %.0f px view (25 before)"%[marker.edge_arrow.length,view.size.y])
 	# Straight behind, a small turn to either side: it keeps its side.
 	var away: Vector3=eye-chain

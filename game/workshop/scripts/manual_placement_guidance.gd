@@ -24,6 +24,8 @@ extends Node3D
 ## Each glows like a cued control; aiming at one hands over to its pickup
 ## outline, as aiming at a destination does. Once everything is carried, the cue
 ## moves to the destinations as above.
+
+## The most connections glowing at once, besides the one aimed at and the one marked.
 const MAX_COMPONENTS = 12
 ## The most pickup sources glowing at once (a trip's pocket kinds and one hand part).
 const MAX_SOURCES = 8
@@ -52,6 +54,15 @@ var turn_look_seconds := 0.1
 ## how many it looks at a frame (a look casts several rays).
 var sight_settle_seconds := 0.4
 const LOOKS_PER_FRAME = 2
+## Seconds the aim must stay on another place before the marker goes there. It goes at
+## once when the crosshair is this much nearer to it (a share of the way to the place
+## marked): midway between two alike the aim hops with every step.
+var aim_settle_seconds := 0.15
+const AIM_CLEARLY = 0.5
+var _aimed := ""
+var _aimed_for := 0.0
+## Whether a click fits the part in hand, as the arrow last showed it.
+var _fits := false
 var _turn_age := INF
 var _turn_list: Array[Dictionary] = []
 var _turn_seen := {}
@@ -114,7 +125,7 @@ func setup(workshop: Node) -> void:
 	hidden_material = Marker.glow_material()
 	hidden_material.set_shader_parameter("dim_alpha",0.45)
 	hidden_material.set_shader_parameter("bright_alpha",0.85)
-	for i in MAX_COMPONENTS:
+	for i in MAX_COMPONENTS+2:
 		var ghost = MeshInstance3D.new()
 		ghost.material_override = material
 		ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -284,20 +295,28 @@ func objective_slots(step: Dictionary) -> Array:
 ## build) and that the build would accept now.
 func _destinations(owner: String, slots: Array, what: String, build: bool) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	for entry in slots:
-		var sid := str(entry)
-		if not str(game.model.assemblies[owner].slots.get(sid,"")).is_empty():continue
-		var definition: Dictionary = game.model.slot_definition(owner,sid)
-		if build:
-			if definition.get("assembly","")!=game.model.assemblies[what].definition:continue
-			if not game.model.placement_error(owner,sid,what).is_empty():continue
-			result.append({"owner":owner,"sid":sid,"build":what})
-		else:
-			if definition.get("accepts","")!=game.model.items.get(what,{}).get("kind"):continue
-			if not game.components.placement_error(owner,sid,what).is_empty():continue
-			result.append({"owner":owner,"sid":sid})
-		if result.size()==MAX_COMPONENTS:break
+	for i in slots.size():
+		if _goes_in(owner,str(slots[i]),what,build):result.append({"owner":owner,"sid":str(slots[i])})
+		if result.size()<MAX_COMPONENTS:continue
+		# Past the most that glow, still the ones aimed at and marked (2026-12-29: aimed
+		# at a turbine wheel's 14th blade, the arrow stood on another).
+		var rest := slots.slice(i+1)
+		for sid in rest:
+			if _is_aimed(owner,str(sid)) or "sid:%s/%s"%[owner,sid]==_marked.get("key",""):
+				if _goes_in(owner,str(sid),what,build):result.append({"owner":owner,"sid":str(sid)})
+		break
+	if build:
+		for found in result:found.build = what
 	return result
+
+func _goes_in(owner: String, sid: String, what: String, build: bool) -> bool:
+	if not str(game.model.assemblies[owner].slots.get(sid,"")).is_empty():return false
+	var definition: Dictionary = game.model.slot_definition(owner,sid)
+	if build:return definition.get("assembly","")==game.model.assemblies[what].definition and game.model.placement_error(owner,sid,what).is_empty()
+	return definition.get("accepts","")==game.model.items.get(what,{}).get("kind") and game.components.placement_error(owner,sid,what).is_empty()
+
+func _is_aimed(owner: String, sid: String) -> bool:
+	return game.target.get("owner","")==owner and str(game.target.get("sid",game.target.get("mount","")))==sid
 
 ## Where what is in the hands goes when it is for a later one of the page's hand objectives,
 ## taken before the lit one, and could go in now (2026-12-26: with foot
@@ -670,7 +689,7 @@ func update() -> void:
 		# Pickup focus (aiming near the source) wins over the quieter cue.
 		if i<source_outlines.size() and not (is_instance_valid(focus) and (focus==found.node or focus.is_ancestor_of(found.node))):source_outlines[i].focus(found.node)
 	var eye: Vector3 = game.camera.global_position
-	var place: Dictionary = Marker.pick(_in_sight(places),_marked,eye) if aimed.is_empty() else Marker.take(aimed,_marked,eye)
+	var place: Dictionary = Marker.take(aimed,_marked,eye) if _aim_settled(aimed,places) else Marker.pick(_in_sight(places),_marked,eye)
 	if not sources.is_empty():source = place.get("for",{})
 	# Of hidden ones, the one a click brings round.
 	var offered: Dictionary = _stands().offer() if _stands() != null else {}
@@ -682,8 +701,9 @@ func update() -> void:
 		if not place.has("box"):
 			var box: Variant = Marker.bounds_of(place["for"].node,true)
 			place.merge({"box":box if box is AABB else AABB(),"frame":place["for"].node.global_transform})
-		var ready: bool = place.key == aimed.get("key") and sources.is_empty() and game.ghost_material.albedo_color == game.SNAP_READY_COLOR
-		cue_marker.mark(place.point,place.box,place.frame,"part",AABB(),ready)
+		# While the aim hops between places a click fits one or the other: it keeps its colour.
+		_fits = not aimed.is_empty() and sources.is_empty() and (_fits or place.key == aimed.key) and game.ghost_material.albedo_color == game.SNAP_READY_COLOR
+		cue_marker.mark(place.point,place.box,place.frame,"part",AABB(),_fits)
 	if brought.has("spot"):cue_marker.step_to(brought.spot)
 	if turning and not _stands().attended(turn_way.station):_stands().point_way(cue_marker,turn_way)
 
@@ -692,6 +712,17 @@ func _arrow_on(place: Dictionary) -> String:
 	if place.is_empty():return ""
 	var found: Dictionary = place["for"]
 	return _stands().arrow_on(found.owner,found.sid,place.point,game.components.sight_depth(found.owner,found.sid)) if _stands() != null and found.has("sid") and not found.has("build") else "place"
+
+## Whether the marker goes to the place aimed at, {} for none.
+func _aim_settled(aimed: Dictionary, places: Array[Dictionary]) -> bool:
+	_aimed_for = _aimed_for+get_process_delta_time() if aimed.get("key","") == _aimed else 0.0
+	_aimed = aimed.get("key","")
+	if aimed.is_empty():return false
+	var marked := places.find_custom(func(place):return place.key == _marked.get("key",""))
+	if marked < 0 or places[marked].key == aimed.key or _aimed_for >= aim_settle_seconds:return true
+	var ahead: Vector3 = -game.camera.global_basis.z
+	var eye: Vector3 = game.camera.global_position
+	return ahead.angle_to(aimed.point-eye) < ahead.angle_to(places[marked].point-eye)*AIM_CLEARLY
 
 ## The point the player aims at to put or take the build of `placement`, and its
 ## ghost's box in the ghost's own axes.
@@ -721,15 +752,20 @@ func _in_sight(places: Array[Dictionary]) -> Array[Dictionary]:
 	_sight_clock += get_process_delta_time()
 	var known := _sight
 	_sight = {}
+	var fresh: Array[Dictionary] = []
 	for place in places:
-		_sight[place.key] = known[place.key] if known.has(place.key) else {"seen":_sees(place),"looked":_sight_clock,"other":0.0}
-	for n in mini(LOOKS_PER_FRAME,places.size()):
+		if known.has(place.key):_sight[place.key] = known[place.key]
+		else:fresh.append(place)
+	# New ones first, the nearest of them first; until one shows, the marker stays put.
+	fresh.sort_custom(func(a,b):return eye.distance_squared_to(a.point) < eye.distance_squared_to(b.point))
+	for place in fresh.slice(0,LOOKS_PER_FRAME):_sight[place.key] = {"seen":_sees(place),"looked":_sight_clock,"other":0.0}
+	for n in (mini(LOOKS_PER_FRAME,places.size()) if fresh.is_empty() else 0):
 		_sight_turn = (_sight_turn+1)%places.size()
 		var look: Dictionary = _sight[places[_sight_turn].key]
 		look.other = 0.0 if _sees(places[_sight_turn]) == look.seen else look.other+_sight_clock-look.looked
 		look.looked = _sight_clock
 		if look.other >= sight_settle_seconds:look.merge({"seen":not look.seen,"other":0.0},true)
-	var seen := places.filter(func(place):return _sight[place.key].seen)
+	var seen := places.filter(func(place):return _sight.get(place.key,{}).get("seen",false))
 	return seen if not seen.is_empty() else places
 
 func _sees(place: Dictionary) -> bool:

@@ -2442,13 +2442,19 @@
   },
   {
    "id": "refused-press",
-   "title": "A click refused: the red tag above the crosshair, the ghost clear below it",
+   "title": "A click refused: the red tag above the crosshair, the arrow and the ghost clear below it",
    "stage": "foot",
-   "feet": [11.6, 0, 7.3],
-   "look": [13.62, 0.917, 5.1],
+   "page": "Rear crossmember",
+   "row": 0,
+   "feet": [14.1, 0, 8.9],
+   "look": [14.1, 0.883, 5.86],
    "hud": "play",
-   "first": [{"feet": [10.3, 0, -1.74], "look": [11.9, 0.5, -1.74], "press": "E"}],
-   "holding": "FA-100",
+   "first": [
+    {"feet": [3.66, 0, 0.47], "look": [3.6635, 1.19, -0.63], "press": "E"},
+    {"feet": [4.39, 0, 0.47], "look": [4.391, 0.56, -0.63], "press": "E"},
+    {"feet": [10.35, 0, -3.45], "look": [11.63, 0.37, -3.45], "press": "E"}
+   ],
+   "holding": "FA-101",
    "click": true
   },
   {
