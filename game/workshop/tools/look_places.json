@@ -2325,6 +2325,29 @@
    "look": [0, -0.03, 0.2],
    "by": "leg_engine_1",
    "turned": [180, 0]
+  },
+  {
+   "id": "crane-keys-waiting",
+   "title": "The crane's keys as the controls are first taken, aimed at Operate",
+   "stage": "pelvis",
+   "ride": 0,
+   "hud": "play"
+  },
+  {
+   "id": "crane-keys-load",
+   "title": "The crane's keys over the hip, looking down at it",
+   "stage": "pelvis",
+   "ride": 1.0,
+   "look": [3.25, 1.2, 13],
+   "hud": "play"
+  },
+  {
+   "id": "orientation-movement",
+   "title": "Orientation room, the movement step with its Zoom row",
+   "stage": "orientation",
+   "first": [{"feet": [-33.6, 5.04, 3.2], "look": [-31.96, 6.0, 2.29], "press": "E"}],
+   "look": [-28, 6.2, 3.2],
+   "hud": "play"
   }
  ]
 }
