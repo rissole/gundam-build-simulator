@@ -20,17 +20,21 @@ const SNAP = PI/4
 const BRING_SECONDS = .4
 ## How far from its hold's middle work may reach (the long hold's radius).
 const ROOM = .8
-const HOVER = Color("7f959d")
+const HOVER = Color("9fb6be")
 const HELD = Color("59f0ba")
+## How far (metres) behind the work its contour lies: only the outside of the whole shows.
+const BEHIND = .22
 ## Where a place can be seen from is tried from this many sides, this far off, and a side
 ## counts as open by how much of what lies within WIDE of it is open too.
 const SIDES = 128
 const OFF = 1.2
 const WIDE = PI/6
 ## What a way round costs in radians beside its own turn: a place seen edge on, one that
-## lands off the crosshair, and changing the way already shown.
+## lands off the crosshair, work tipped over that could have spun, and changing the way
+## already shown.
 const EDGE_ON = 1.2
 const OFF_AIM = 2.0
+const TIPPED = .4
 const CHANGE = .35
 const LOOK_SECONDS = .1
 ## How far past the first sight of a place work that only rolls goes, in radians.
@@ -65,6 +69,7 @@ func setup(workshop: Node) -> void:
 			game.sign_text(self,spec.letter,Vector3(spec.x,bench.top+.025,spec.z+.162),20,INK,.0014)
 		if bench.has("span"):_hold(bench.span.id)
 	outline = Outline.new()
+	outline.outline_material.set_shader_parameter("behind",BEHIND)
 	add_child(outline)
 	game.model.changed.connect(func():square.call_deferred())
 
@@ -380,7 +385,7 @@ func _any_way(id: String, body: CollisionObject3D, found: Dictionary, eye: Vecto
 		var angle := turn.get_angle()
 		if angle < .02:continue
 		var axis := turn.get_axis().normalized()
-		var cost: float = angle+entry[1]+OFF_AIM*(turn*offset-eye).angle_to(gaze)-(CHANGE if kept.dot(axis) > .7 else 0.0)
+		var cost: float = angle+entry[1]+OFF_AIM*(turn*offset-eye).angle_to(gaze)+TIPPED*(1.0-absf(axis.y))-(CHANGE if kept.dot(axis) > .7 else 0.0)
 		result.append({"axis":axis,"angle":angle,"cost":cost})
 	result.sort_custom(func(a,b):return a.cost < b.cost)
 	return result.slice(0,24)
@@ -463,13 +468,16 @@ func _process(_delta: float) -> void:
 	_prompt(id,not held.is_empty())
 	_point_way()
 
-## The pickup outline says enough by itself: only work it isn't on gets the quiet one.
+## A quiet contour round work that turns, brighter in the hand. It takes the place of the pickup's
+## white one; anything else under the crosshair keeps its own.
 func _outline(id: String, held: bool) -> void:
-	if id.is_empty() or not held and is_instance_valid(game.interaction_outline.focused):
+	var pickup: Node3D = game.interaction_outline
+	if id.is_empty() or not held and is_instance_valid(pickup.focused) and pickup.focused != game.bodies[work_on(id)]:
 		outline.clear()
 		return
+	pickup.clear()
 	outline.outline_material.set_shader_parameter("outline_color",HELD if held else HOVER)
-	outline.outline_material.set_shader_parameter("width_pixels",1.6 if held else 1.0)
+	outline.outline_material.set_shader_parameter("width_pixels",2.2 if held else 1.5)
 	outline.focus(game.bodies[work_on(id)])
 
 ## In the hand, the work has all the attention. Else its keys stand under the prompt it has,

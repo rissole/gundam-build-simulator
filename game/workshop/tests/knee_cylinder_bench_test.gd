@@ -81,9 +81,15 @@ func hung() -> bool:
 
 func pages() -> bool:
 	for page in game.runtime.definition(BUILD).manual:
-		for sid in page.slots:
+		var open: Array=page.slots.duplicate()
+		while not open.is_empty():
+			var sid: String=open[0]
 			if not await taken(sid):return false
-			if not await fitted(sid,str(page.title)):return false
+			var kind: String=game.model.slot_definition(BUILD,sid).accepts
+			# The part goes in any place like it: one in sight beats one the work hides.
+			var fit: String=await fitted(sid,str(page.title),open.filter(func(at):return game.model.slot_definition(BUILD,at).accepts==kind))
+			if fit.is_empty():return false
+			open.erase(fit)
 		if page.title==SAVED_AFTER:await saved()
 	return true
 
@@ -127,8 +133,8 @@ func taken(sid: String) -> bool:
 	if game.model.pocket_for(kind)>=0:driver.select_kind(kind);await driver.frames(2)
 	return held
 
-## A click on its place, from the first standing place around the bench that sees it.
-func fitted(sid: String, title: String) -> bool:
+## A click on its place or one of those `like` it, from the first standing place around the bench that sees it.
+func fitted(sid: String, title: String, like: Array) -> String:
 	var mid: Vector3=game.stations[SPAN].global_position
 	var tried: Array=[]
 	for turned in 2:
@@ -148,16 +154,16 @@ func fitted(sid: String, title: String) -> bool:
 		for x in [point.x,mid.x,point.x-.5,point.x+.5,mid.x-.9,mid.x+.9]:
 			await driver.stage_aim("by "+str(bench.title)+", at "+sid,point,Vector3(x,0,float(bench.z1)+.45))
 			await driver.frames(1)
-			if aimed("component","sid",sid):
+			for at in like.filter(func(each):return aimed("component","sid",each)):
 				driver.click();driver.click(MOUSE_BUTTON_LEFT,false,false)
 				await driver.frames(2)
-				var there: bool=not game.model.assemblies[BUILD].slots[sid].is_empty()
-				expect(there,title+", "+sid+": a click fits it: "+told())
-				views[sid]=snappedf(x-mid.x,.1)
-				return there
+				var there: bool=not game.model.assemblies[BUILD].slots[at].is_empty()
+				expect(there,title+", "+at+": a click fits it: "+told())
+				views[at]=snappedf(x-mid.x,.1)
+				return at if there else ""
 			tried.append("%.1f: %s"%[x-mid.x,told()])
 	expect(false,title+", "+sid+": its place is in sight and in reach from in front of the bench: "+"; ".join(tried))
-	return false
+	return ""
 
 ## The finished cylinder in both hands, and back on its bench.
 func lifted() -> void:

@@ -26,8 +26,9 @@ const EDGE_MARGIN = 40.0
 const EDGE_BOTTOM_SHARE = 0.24
 ## The turn cue's arc: its span centred on the player's side, its dashes, the
 ## time one dash takes to march one place, and its tube as a share of its radius.
-const ARC_SPAN_DEGREES = 150.0
-const ARC_DASHES = 6
+## Short enough for the arrowhead at its end to point across the view, not away from it.
+const ARC_SPAN_DEGREES = 100.0
+const ARC_DASHES = 5
 const ARC_MARCH_SECONDS = 0.7
 const ARC_TUBE_SHARE = 0.06
 var game: Node

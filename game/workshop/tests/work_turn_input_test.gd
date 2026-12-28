@@ -40,7 +40,7 @@ func held_and_let_go() -> void:
 	await at_work("prep3",Vector3(0,0,1.1))
 	await frames(4)
 	expect(work.aimed() == "prep3" and rows() == [false,true],"aimed at, the work offers R alone: "+str(rows()))
-	expect(is_instance_valid(work.outline.focused) or is_instance_valid(game.interaction_outline.focused),"and is outlined")
+	expect(is_instance_valid(work.outline.focused) and not is_instance_valid(game.interaction_outline.focused),"and has the quiet contour, not the pickup's")
 	var before := pose()
 	var view: Basis = game.camera.global_basis
 	await turning.held(Vector2(PI/2/work.SPEED,0))
