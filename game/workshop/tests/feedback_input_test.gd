@@ -1,6 +1,6 @@
 extends "res://tests/wrong_part_input_test.gd"
 ## What the game says back to the player, by real input (second playtest,
-## 2026-12-29): a refused click raises the red tag and shakes it again (PT8), and
+## 2026-12-29): a refused click raises the red banner and shakes it again (PT8), and
 ## each fitted bolt moves the chapter's bar until its segment flashes (PT5).
 const Tag = preload("res://scripts/refusal_tag.gd")
 const HOLES = ["H-24060__3001","H-24060__3002"]
