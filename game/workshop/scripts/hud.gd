@@ -525,11 +525,13 @@ func _step_said(delta: float) -> void:
 	else:_told = {}
 	_show_said()
 
-## Where the ghost, the thing aimed at and its prompt stand on the screen.
+## Where the ghost, the thing aimed at, its prompt and the manual's arrow stand on the screen.
 func _aimed_boxes() -> Array[Rect2]:
 	var boxes: Array[Rect2] = []
 	if game.paused:return boxes
 	if target_panel.visible:boxes.append(target_panel.get_rect())
+	var cue = game.get("manual_cue_marker")
+	if is_instance_valid(cue) and cue.marker.visible:boxes.append(cue.marker.covers())
 	var aimed = game.target.get("node")
 	for shown in [game.ghost,aimed]:
 		if not is_instance_valid(shown) or not shown is MeshInstance3D or shown.mesh == null or not shown.is_visible_in_tree():continue

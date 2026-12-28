@@ -38,7 +38,11 @@ class Components extends RefCounted:
 	var uid=""
 	func selected_uid(_kind: String) -> String:return uid
 	func placement_error(owner: String,sid: String,item: String) -> String:return model.placement_error(owner,sid,item)
-	func slot_point(_owner: String,sid: String) -> Vector3:return Vector3(1 if sid=="bolt_a" else 2,0,0)
+	func slot_point(_owner: String,sid: String) -> Vector3:return Components.at(sid)
+	## "m0" on: a row of many.
+	static func at(sid: String) -> Vector3:
+		if sid.begins_with("m"):return Vector3(int(sid.trim_prefix("m"))*.1,-3,0)
+		return Vector3(1 if sid=="bolt_a" else 2,0,0)
 	func receiving_bodies(_owner: String,sid: String) -> Array:return [sid]
 	func service_access(_owner: String,_sid: String) -> bool:return false
 	func sight_depth(_owner: String,_sid: String) -> float:return .065
@@ -101,7 +105,7 @@ class World extends Node3D:
 	var equipment: RefCounted
 	func held_build() -> String:return held
 	func interactable_assembly(owner: String) -> bool:return owner=="frame"
-	func slot_pose(_owner: String,sid: String) -> Transform3D:return Transform3D(Basis.IDENTITY,Vector3(1 if sid=="bolt_a" else 2,0,0))
+	func slot_pose(_owner: String,sid: String) -> Transform3D:return Transform3D(Basis.IDENTITY,Components.at(sid))
 	func assembly_node(_owner: String) -> Node3D:return self
 	func mount_point(_sid: String,_owner: String,_child: String) -> Vector3:return Vector3(0,2,0)
 var game: World
@@ -243,8 +247,53 @@ func one_place(cue) -> void:
 	expect(cue.cue_marker.pointed==Vector3(1,0,0),"Settled, the arrow goes to the place in sight now: "+str(cue.cue_marker.pointed))
 	turns.covered=["bolt_a","bolt_b"];cue._sight.clear();cue.update()
 	expect(cue.cue_marker.pointed!=null,"None in sight: it still marks one")
+	var plain: Color=game.ghost_material.albedo_color
+	game.ghost_material.albedo_color=game.SNAP_READY_COLOR
+	many_places(cue,turns)
+	between_two(cue)
+	game.ghost_material.albedo_color=plain
 	game.targeting=null
 	game.source.bolt.mesh=big
+
+## Twenty alike (a turbine wheel's blades): 12 glow, and the one aimed at is always among
+## those the arrow may mark. Their first looks are spread over frames too.
+func many_places(cue, turns: Turns) -> void:
+	var objective: Dictionary=game.manual_progress.definition.objectives[0]
+	var before: Array=objective.slots
+	objective.slots=range(20).map(func(n):return "m%d"%n)
+	for sid in objective.slots:
+		game.model.assemblies.frame.slots[sid]="";game.model.slots[sid]={"accepts":"bolt","pose_source":"bolt"}
+	turns.covered=["m0","m1","m2"];cue._sight.clear();cue._marked.clear()
+	game.camera.transform=Transform3D(Basis.IDENTITY,Vector3(0,-3,2))
+	var most:=0;var places: Array=[]
+	for frame in 8:
+		turns.looks=0;cue.update();most=maxi(most,turns.looks)
+		if places.is_empty() or places[-1]!=cue.cue_marker.pointed:places.append(cue.cue_marker.pointed)
+	expect(most==cue.LOOKS_PER_FRAME,"Come up to 12 places at once, a frame still takes only %d looks (%d)"%[cue.LOOKS_PER_FRAME,most])
+	expect(places.size()<=2 and places[-1]==Components.at("m3"),"and the arrow is soon on the nearest in sight, by one move at most: "+str(places))
+	turns.covered=[]
+	game.camera.position.x=1.7;game.target={"type":"component","owner":"frame","sid":"m17"};game.ghost.visible=true
+	cue.update()
+	expect(shown(cue)==12 and sids(cue).has("m17") and cue.cue_marker.pointed==Components.at("m17") and cue.cue_marker.marker.color==Marker.READY,"Aimed at the 18th of 20, the arrow is on it at once and green, with 12 others glowing")
+	game.target={};game.ghost.visible=false;cue.update()
+	expect(shown(cue)==13 and cue.cue_marker.pointed==Components.at("m17"),"Aimed away, it stays there and that place glows")
+	objective.slots=before
+
+## The aim midway between two alike hops from one to the other with every step
+## (2026-12-29: 38 times on one walk up to the core's retainers).
+func between_two(cue) -> void:
+	game.camera.transform=Transform3D(Basis.IDENTITY,Vector3(1.5,0,2))
+	game.ghost.visible=true;cue._marked.clear();cue.aim_settle_seconds=10.0
+	var marks: Array=[]
+	for frame in 20:
+		game.target={"type":"component","owner":"frame","sid":["bolt_a","bolt_b"][frame%2]};cue.update()
+		marks.append([cue.cue_marker.pointed,cue.cue_marker.marker.color])
+	expect(marks.all(func(mark):return mark==[Vector3(1,0,0),Marker.READY]),"The aim hopping between two places moves neither the arrow nor its colour")
+	cue.aim_settle_seconds=0.0;cue.update()
+	expect(cue.cue_marker.pointed==Vector3(2,0,0),"It goes to the place the aim has stayed on")
+	cue.aim_settle_seconds=10.0;game.camera.position.x=1.0;game.target.sid="bolt_a";cue.update()
+	expect(cue.cue_marker.pointed==Vector3(1,0,0),"and at once to one aimed at straight")
+	cue.aim_settle_seconds=0.15;game.target={};game.ghost.visible=false;cue.update()
 
 ## Destinations that all face away on a stand's work turn the cue to the stand.
 func turn_cue(cue) -> void:

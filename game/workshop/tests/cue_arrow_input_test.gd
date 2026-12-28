@@ -32,11 +32,11 @@ func run() -> void:
 	var middle:=Vector3.ZERO
 	for sid in seats:middle+=seats[sid]/4.0
 	# Walked up to from across the bay, round the end of the cradle's bed: on one of the places at
-	# every step. Followed, the arrow stays put. Looking between the places, it goes only where a
-	# click now goes, and never back.
-	for follow in [false,true]:
+	# every step. Followed, the arrow stays put. Looking between the places, it goes only where the
+	# aim has stayed 0.15 s, and never back.
+	for follow in [true,false]:
 		driver.stage_pose("across from the cradle",Vector3(middle.x-5.0,.05,middle.z+1.7));driver.look(middle);await frames(3)
-		var out:=0;var astray:=0;var apart:=0;var longest:=0;var marks: Array=[]
+		var out:=0;var astray:=0;var apart:=0;var longest:=0;var marks: Array=[];var was:=""
 		driver.key(KEY_W)
 		for tick in 600:
 			await frames(1)
@@ -45,17 +45,27 @@ func run() -> void:
 			if not marker.pointed in seats.values():astray+=1
 			elif marks.is_empty() or marks[-1]!=marker.pointed:marks.append(marker.pointed)
 			var fits: bool=game.ghost.visible and game.target.get("type","")=="component" and seats.has(game.target.get("sid",""))
-			apart=apart+1 if fits and marker.pointed!=seats[game.target.sid] else 0
+			apart=apart+1 if fits and marker.pointed!=seats[game.target.sid] and game.target.sid==was else 0
+			was=game.target.get("sid","")
 			longest=maxi(longest,apart)
 			if Vector2(game.player.global_position.x-middle.x,game.player.global_position.z-middle.z).length()<1.35:break
 		driver.key(KEY_W,false);await frames(12)
 		var gaze: String="following it" if follow else "looking between the places"
 		expect(out==0 and astray==0,"walking up %s, the arrow never goes out (%d frames) nor off the places (%d frames)"%[gaze,out,astray])
-		expect(longest<=1,"nor stays apart from the place a click fits (%d frames)"%longest)
-		if follow:expect(marks.size()==1,"and it keeps to one place: "+str(marks))
+		expect(longest<=(1 if follow else 10),"nor stays off a place the aim rests on (%d frames)"%longest)
+		if follow:
+			expect(marks.size()==1,"and it keeps to one place: "+str(marks))
+			expect(is_nearest(seats),"the arrow is on the nearest place")
 		else:expect(marks.all(func(at):return marks.count(at)==1),"and goes back to none it left: "+str(marks))
 	expect(game.camera.global_position.distance_to(marker.pointed)<game.REACH,"it is within reach now, %.2f m"%game.camera.global_position.distance_to(marker.pointed))
-	expect(is_nearest(seats),"the arrow is on the nearest place")
+	# Aimed straight at each in turn, the arrow is there before a click can be.
+	var straight:=0
+	for sid in seats:
+		driver.look(seats[sid]);await frames(2)
+		if game.target.get("sid","")!=sid:continue
+		straight+=1
+		expect(marker.pointed==seats[sid] and marker.marker.color==marker.READY,"aimed straight at %s, the arrow is on it at once, green"%sid)
+	expect(straight>=2,"%d of the four are in reach there"%straight)
 	# Shifting weight, a step to each side and back.
 	var kept: Vector3=marker.pointed
 	var swayed:=0.0;var from: Vector3=game.player.global_position;var hops:=0
@@ -78,6 +88,13 @@ func run() -> void:
 	seats.erase(sid)
 	expect(marker.pointed in seats.values() or marker.pointed!=null and cue.placements().is_empty(),"and the arrow goes on to a place still open: "+str(marker.pointed))
 	expect(marker.marker.visible or marker.edge_arrow.visible,"at once")
+	# Clicked from too far: the red tag goes above the arrow, not over it.
+	var open: Vector3=seats.values()[0]
+	driver.stage_pose("three metres off",Vector3(open.x-2.8,.05,open.z+1));driver.look(open);await frames(12)
+	driver.click();await frames(2)
+	var tag: Control=game.hud.refusal_tag
+	expect(tag.visible and marker.marker.visible,"a click from too far raises the red tag: "+tag.label.text)
+	expect(not tag.get_global_rect().grow(tag.SHAKE).intersects(marker.marker.covers()),"the tag %s is off the arrow %s"%[tag.get_global_rect(),marker.marker.covers()])
 	finish("CUE_ARROW_INPUT")
 
 ## The drawer glows with the arrow on it from afar and at arm's length, and E takes one.

@@ -229,20 +229,24 @@ func _stand(point: Vector3, ahead: float, box: AABB, frame: Transform3D, screen:
 	var axes: Basis = game.camera.global_basis.orthonormalized()
 	var view := 2.0*ahead*tan(deg_to_rad(game.camera.fov)*0.5)
 	var panel := _hud_box("manual")
+	var others: Array[Rect2] = [_hud_box("target_panel"),_hud_box("pocket_bar","action_bar")]
 	var bob := marker.length*bob_share
 	var chosen := -1
 	var middles: Array[Vector2] = []
 	for i in WAYS.size():
 		var out: Vector3 = axes.y*WAYS[i].y-axes.x*WAYS[i].x
 		middles.append(screen-WAYS[i]*(_clearance(point,out,box,frame,view)/view*rect.size.y+marker.reach()))
-	# Clear of the whole thing, or if it is in every way, of the screen's edge and step panel.
-	for kept_clear in [whole,Rect2()]:
+	# Clear of the whole thing, the prompt and the pocket bar; if one is in every way, of
+	# those two; at the least of the screen's edge and the step panel.
+	for tries in 3:
+		var kept_clear := whole if tries == 0 else Rect2()
 		for i in WAYS.size():
 			# Back to a better way only with room to spare.
 			var hold: float = rect.size.y*SCREEN_HOLD if i < int(last.way) else 0.0
 			var at := Rect2(middles[i],Vector2.ZERO)
 			var room := at.grow(marker.reach()+bob+hold)
 			if not rect.encloses(room) or panel.intersects(room):continue
+			if tries < 2 and others.any(func(box):return box.intersects(room)):continue
 			if kept_clear.intersection(at.grow(marker.length*0.5+hold)).get_area() > marker.length*marker.length*0.1:continue
 			chosen = i
 			break
@@ -306,10 +310,12 @@ func _lead_off_screen(point: Vector3, ahead: float, rect: Rect2, last: Dictionar
 	edge_arrow.rotation = heading.angle()
 	edge_arrow.visible = true
 
-## Where a HUD panel is on screen (the step panel, the aimed prompt), or an empty box far off it.
-func _hud_box(id: String) -> Rect2:
+## Where a HUD panel is on screen (the step panel, the aimed prompt), or an empty box far off
+## it. `inside`: the panel of the thing named (the pocket bar's).
+func _hud_box(id: String, inside: String = "") -> Rect2:
 	var hud = game.get("hud")
-	var panel: Control = hud.get(id) if hud != null else null
+	var holder = hud.get(id) if hud != null else null
+	var panel: Control = holder.get(inside) if holder != null and not inside.is_empty() else holder
 	return panel.get_global_rect() if is_instance_valid(panel) and panel.is_visible_in_tree() else Rect2(-1e6,-1e6,0,0)
 
 static func clear_panel(point: Vector2, inset: Rect2, panel: Rect2, room: float = 20.0) -> Vector2:
