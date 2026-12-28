@@ -15,7 +15,6 @@ var geometry_key=""
 var clamp_index=-1
 var clamp_goal=0.0
 var moving=false
-var blocked_reason=""
 
 func setup(workshop: Node3D, geometry: Node3D, definition: Dictionary) -> void:
 	game=workshop;blockout=geometry;spec=definition;equipment_id="arm_cassette"

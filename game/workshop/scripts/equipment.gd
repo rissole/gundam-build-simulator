@@ -8,6 +8,13 @@ const Refusal = preload("res://scripts/refusal.gd")
 var game: Node
 var equipment_id: String = ""
 var motion_obstruction: Dictionary = {}
+## What holds this machine still, "" for nothing. It outlives the ask that found it, so the
+## control it sends the player to is kept with it (refusal.gd).
+var blocked_reason: String = "":
+	set(words):
+		blocked_reason = words
+		blocked_way = Refusal.way(words)
+var blocked_way: Dictionary = {}
 ## Whether a click operates controls; E always does.
 var click_operates: bool = true
 ## Other machines whose actions some of this equipment's controls also perform,
@@ -15,6 +22,9 @@ var click_operates: bool = true
 ## "performs": {"machine": id, "action": that machine's action}, and the manual
 ## cues it whenever it cues that machine's own control for the action.
 var performs_for: Array[String] = []
+
+## blocked_reason as an answer.
+func hold_reason() -> String:return Refusal.again(blocked_reason,blocked_way)
 
 func save_version() -> int:return SAVE_VERSION
 func controls() -> Array[Dictionary]:return []
@@ -66,17 +76,18 @@ func manual_by_hand(_objective: Dictionary) -> bool:return false
 ## Why nothing here can serve the objective yet ("" when something can): the
 ## place of its manual_load refuses, or every control for it does. The control
 ## that reason asks for is cued instead (way_controls()).
-func manual_refusal(objective: Dictionary) -> String:
+func manual_refusal(objective: Dictionary) -> String:return Refusal.answer(_manual_refusal.bind(objective))
+func _manual_refusal(objective: Dictionary) -> String:
 	var taken := manual_load(objective)
 	if not taken.is_empty():return game.station_error(str(taken.station),str(taken.build))
 	var actions := manual_control_actions(objective)
-	var refusal := ""
+	var refusal := "";var sent := {}
 	for entry in controls():
 		if not actions.has(str(entry.get("manual_command",entry.action))):continue
-		var error := action_error(str(entry.action))
+		var error := Refusal.asked(action_error.bind(str(entry.action)))
 		if error.is_empty():return ""
-		if refusal.is_empty():refusal = error
-	return refusal
+		if refusal.is_empty():refusal = error;sent = Refusal.way(error)
+	return Refusal.again(refusal,sent)
 
 ## World bounds of a ghost target this machine shows for the objective (where
 ## to bring its load), or null. The manual's marker points there instead of at a
@@ -132,7 +143,8 @@ func placement_error(_owner: String, _slot: String) -> String:return ""
 ## The build that keeps `build` from its next work here on `station`, to be moved first, or "".
 func in_the_way(_build: String, _station: String) -> String:return ""
 ## A slot gate's `reason` that names one of this machine's controls, or what that
-## control waits for itself while it can't move. `_machines` are all the gate reads.
+## control waits for itself while it can't move, or "" when only a part is missing.
+## `_machines` are all the gate reads.
 func gate_refusal(reason: String, _machines: Array = []) -> String:return reason
 func access_error(_owner: String) -> String:return ""
 func hand_payload() -> String:return ""

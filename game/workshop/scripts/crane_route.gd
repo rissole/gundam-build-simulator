@@ -220,7 +220,7 @@ static func gantry_occupant(crane, front: String) -> String:
 		var deck: AABB=crane.ride.bounds_at(crane._beam_pose())
 		for band in lower_bands():
 			if deck.intersects(band):
-				return "crane platform"
+				return "crane"
 	if crane.attached_count()==0 or not is_instance_valid(crane.load_body):
 		return ""
 	var envelopes: Array[AABB]=[]

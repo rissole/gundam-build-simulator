@@ -22,6 +22,7 @@ not both. The shared ones are constants in `game/workshop/scripts/refusal.gd`.
 | A handle pushed past its end | Other way |
 | Another control comes first | Open, Close, Raise, Lower, Roll or Drive the … |
 | The crane still holds the load | Release the magnets / Put the load down |
+| A fitted thing is asked to come off again | … is bolted ("Load is bolted") |
 
 Names come from `player_names.gd`: `brief()` gives at most the last three words. A bolt or washer keeps its number
 ("Get the H-24070 bolt"), because its noun fits several.
@@ -30,7 +31,19 @@ Names come from `player_names.gd`: `brief()` gives at most the last three words.
 things: "Clear stand B", "Wrong inserts: press INSERT", "Raise the leg fully". Over five words,
 `tools/review_rules.py` prints a warning.
 
-**The words light nothing.** A refusal that sends the player to a control says so apart from its text:
-`ask(control, words)` in the machine itself, `Refusal.to(machine, control, words)` for another one,
-`Refusal.move(name)` and `Refusal.use(name)` for whatever drives the thing named. Tests check that with
-`Refusal.sends(words, machine, control)`.
+**Name the control that goes now.** An error that sends the player to a control that is refused itself is no help.
+A machine that knows what comes first says that. Whatever slips through is caught where the player reads it:
+`EquipmentRegistry.lead()` shows the refusal of the named control instead, unless that only waits for the
+player ("Get closer") or for something still moving.
+
+**The words light nothing.** Many refusals share them. One that sends the player to a control says so apart from
+its text: `ask(control, words)` in the machine itself, `Refusal.to(machine, control, words)` for another one,
+`Refusal.move(name)` and `Refusal.use(name)` for whatever drives the thing named. The control belongs to that one
+answer, until the next ask:
+
+- Show an answer straight after asking for it (`hud.toast`, a prompt).
+- Keep one for later with its `Refusal.way(words)`, and give both back with `Refusal.again()`. A machine's
+  `blocked_reason` does that itself: read it with `hold_reason()`.
+- Several asks for one answer go through `Refusal.asked()`, so that an answer thrown away leaves nothing behind.
+
+Tests read it with `Refusal.sends(words, machine, control)` or `equipment.answer_controls(words)` right after the ask.

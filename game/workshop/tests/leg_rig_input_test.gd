@@ -51,13 +51,13 @@ func wheel(way: int, label: String) -> bool:
 
 func run() -> void:
 	if not await begin("left_leg_build"):finish("LEG_RIG_INPUT");return
-	var waiting: String="Foot goes on first"
+	var waiting: String="Dock the foot"
 	for id in ["lift","table","clamps_left","cart","tower_left","walkway_l","walkway_r"]:
 		await refused(rail,"kit:"+id,waiting,"fresh rig, foot on the foot rig: "+id,id=="cart")
 	# The fork's handle rides the carriage parked 3.25 m up: out of reach, so
 	# its machine's refusal is read here.
 	expect(rail.action_error("kit:clamp")==waiting,"fresh rig: the foot clamp refuses with \""+waiting+"\", got "+rail.action_error("kit:clamp"))
-	await refused(rail,"kit:tower_right","Use the left tower","fresh rig: the right tower")
+	await refused(rail,"kit:tower_right","Dock the foot","fresh rig: the right tower")
 	await refused(rail,"kit:clamps_right",waiting,"fresh rig: the right leg clamps wait for what the left ones do")
 	# The foot rig at HANDOVER with the foot: one control per mechanism, and a
 	# button for each way of the lift.

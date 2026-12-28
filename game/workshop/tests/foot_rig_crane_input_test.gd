@@ -25,10 +25,10 @@ func stopped() -> void:
 	expect(crane.console_node in guide.visible_controls,"the crane teleporter glows: "+str(guide.visible_controls.map(func(node):return str(node.name))))
 	# The other machine that stops for the crane in its own words.
 	var beams: String=game.equipment.get_equipment("foot_jig")._beams_obstacle({"kind":"structure","collider":crane})
-	expect(game.equipment.refusal_controls(beams).any(func(entry):return entry.controller==crane),"so it does for the foot cradle's clamp beams: "+beams)
+	expect(game.equipment.answer_controls(beams).any(func(entry):return entry.controller==crane),"so it does for the foot cradle's clamp beams: "+beams)
 	# And for the rigs that sweep a load along its way (core, backpack, shoulders, arms): the hanging crane met.
 	var swept: String=met(crane)
-	expect(swept=="Move the crane" and game.equipment.refusal_controls(swept).any(func(entry):return entry.controller==crane),"so it does for the core's way: "+swept)
+	expect(swept=="Move the crane" and game.equipment.answer_controls(swept).any(func(entry):return entry.controller==crane),"so it does for the core's way: "+swept)
 	# A crane load on its stand is the part it is, hanging it is the crane; a build is named too.
 	var stood: Array=crane.stock_bodies.keys().filter(func(uid):return game.model.items.has(uid) and crane.stock_bodies[uid].visible)
 	expect(not stood.is_empty(),"a crane load stands on its stand: "+str(stood))

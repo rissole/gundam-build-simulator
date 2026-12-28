@@ -377,7 +377,9 @@ static func _check_proof(value, definitions: Dictionary, machines: Dictionary, p
 	elif str(value.get("machine","")) in ["engine_crank","band_handle","pump_drive"]:
 		if value.size()!=3 or value.get("owner")!="@self" or str(value.get("turned","")).is_empty():found.append(prefix+"invalid bench motion evidence")
 	elif value.has("state"):
-		if value.size()!=2 or not value.state is Dictionary or value.state.is_empty():found.append(prefix+"invalid completion state")
+		# A gate's condition may carry its own words (EquipmentRegistry.slot_state_error()).
+		var extra := 1 if str(value.get("refusal","")) != "" else 0
+		if value.size()!=2+extra or not value.state is Dictionary or value.state.is_empty():found.append(prefix+"invalid completion state")
 	elif value.size()!=3 or value.get("machine")!="service_crane" or str(value.get("task","")).is_empty() or value.get("phase") not in ["arrived","delivered","released","parked"]:found.append(prefix+"invalid transport evidence")
 
 static func _seat_label(game, owner: String, objective: Dictionary) -> Dictionary:

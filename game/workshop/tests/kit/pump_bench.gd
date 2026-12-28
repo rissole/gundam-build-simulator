@@ -128,7 +128,7 @@ func prove(command: String, page: int) -> bool:
 	var key: String = {"spin":"OR-218","lock":"H-06016@elbow","invert":"BP-127"}[command]
 	var tag: String = drive.pumps[build].spec.groups[key][0]
 	var reason: String = drive.placement_error(build,tag)
-	expect(not reason.is_empty() and not game.equipment.refusal_controls(reason).is_empty(),"guard the unfinished "+command)
+	expect(not reason.is_empty() and not game.equipment.answer_controls(reason).is_empty(),"guard the unfinished "+command)
 	if command!="invert":
 		if not await taken(tag):return false
 		var point: Vector3 = game.components.slot_point(build,tag)

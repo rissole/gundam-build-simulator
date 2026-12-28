@@ -14,19 +14,38 @@ extends "res://tests/kit/stage_section.gd"
 ## that wait on them. Model states only, no physics or input.
 ## Each leg built and still on its rig is also turned over (design/legs/turnover.md,
 ## `turnover`), and there every refusal is followed until its control goes.
-## Which way a refusal's words say to work the controls it lights (refusal.gd).
 const Refusal=preload("res://scripts/refusal.gd")
-const WAYS={"Move the table to LEFT HIP":3,"Move the table to BUILD":2,"Lower the walkways":2,"Stow the":1,"Use the":0,
-	"Raise the":1,"Lower the":-1,"Drive the foot rig forward":1,"Drive the foot rig back":-1,"Drive the leg cart forward":1,"Drive the leg cart back":-1,
-	"Tip the foot rig over":1,"Tip the foot rig upright":-1,"Roll the foot upright":-1,"Roll the foot sideways":1,"Roll the leg rear up":1,"Roll the leg front up":-1,
-	"Push the":1,"Pull the":-1,"Open the":-1,"Close the":1,"Lock the":1}
+## What each refusal's words mean, written here on its own: [words, machine, controls, way].
+## The controls a refusal lights (refusal.gd) must be these. LANE is the leg on the rig; BRACE
+## the brace the words name.
+const NAMED=[["Raise the foot rig","foot_carrier",["up"],1],["Lower the foot rig","foot_carrier",["down"],-1],
+	["Drive the foot rig forward","foot_carrier",["drive"],1],["Drive the foot rig back","foot_carrier",["drive"],-1],
+	["Tip the foot rig over","foot_carrier",["turn"],1],["Tip the foot rig upright","foot_carrier",["turn"],-1],
+	["Raise the foot clamp","leg_rail",["lift"],1],["Lower the foot clamp","leg_rail",["lift"],-1],
+	["Raise the leg","leg_rail",["lift"],1],["Lower the leg","leg_rail",["lift"],-1],
+	["Push the foot clamp in","leg_rail",["clamp"],1],["Pull the foot clamp back","leg_rail",["clamp"],-1],["Open the foot clamp","leg_rail",["clamp"],-1],
+	["Raise the core prop","foot_jig",["prop"],1],["Lower the core prop","foot_jig",["prop"],-1],
+	["Roll the foot upright","foot_jig",["roll"],-1],["Roll the foot sideways","foot_jig",["roll"],1],
+	["Wind the toe carriage in","foot_jig",["carriage"],-1],["Wind the toe carriage out","foot_jig",["carriage"],1],
+	["Open the rear clamps","foot_jig",["clamps"],-1],["Close the rear clamps","foot_jig",["clamps"],1],
+	["Open the toe clamp","foot_jig",["toe"],-1],["Close the toe clamp","foot_jig",["toe"],1],
+	["Use the left leg clamps","leg_rail",["clamps_left"],0],["Use the right leg clamps","leg_rail",["clamps_right"],0],
+	["Close the left leg clamps","leg_rail",["clamps_left"],1],["Close the right leg clamps","leg_rail",["clamps_right"],1],
+	["Close the leg clamps","leg_rail",["clamps_LANE"],1],["Open the leg clamps","leg_rail",["clamps_LANE"],-1],
+	["Raise the tower","leg_rail",["tower_LANE"],1],["Lower the tower","leg_rail",["tower_LANE"],-1],["Dock the leg","leg_rail",["tower_LANE"],1],
+	["Move the table to BUILD","leg_rail",["table"],2],["Move the table to LEFT HIP","leg_rail",["table"],3],
+	["Drive the leg cart forward","leg_rail",["cart"],1],["Drive the leg cart back","leg_rail",["cart"],-1],
+	["Lower the walkways","leg_rail",["walkway_l","walkway_r"],2],["Stow the left walkway","leg_rail",["walkway_l"],1],["Stow the right walkway","leg_rail",["walkway_r"],1],
+	["Close the hip clamp","leg_rail",["hip"],1],["Open the hip clamp","leg_rail",["hip"],-1],
+	["Roll the leg rear up","leg_rail",["roll"],1],["Roll the leg front up","leg_rail",["roll"],-1],
+	["Lock the ","joint_restraints",["BRACE"],1]]
 const RIGS=["foot_carrier","foot_jig","leg_rail","joint_restraints"]
+## The leg's way from its station to its hip.
+const LEAVES=["Move the table to","Drive the leg cart forward","Dock the leg"]
 ## Refusals that name the work itself, by hand or by the crane.
 const WORK=["Pin both ankle drives","Sole pads first","Finish the foot","Bolt the shin flange","Already fitted",
-	"Finish the crane lift","Release the magnets","Put the pallet away","Foot goes on first",
-	"Foot goes on first","Dock the leg","Open the lower gantry","Hip pins first",
-	"Move the leg away","Pallet stays on",
-	"Foot goes on first","Bring a leg over"]
+	"Finish the crane lift","Release the magnets","Load is bolted","Put the pallet away","Foot goes on first",
+	"Dock the foot","Open the lower gantry","Hip pins first","Move the leg away","Pallet stays on","No leg here"]
 ## The crane's lines about the foot rig, and the cradle's: judged only where they name a control.
 const CRANE=["pallet off","right foot on","left leg part on","right leg part on","outer calf shell on","inner calf shell on","engine cradle on"]
 const CRADLE="cradle "
@@ -69,48 +88,54 @@ func _judge_leg_rig_half_way(action: String, at: String) -> void:
 
 func judge(at: String) -> void:
 	var said: Dictionary={}
-	for way in [["up",1],["down",-1],["drive",1],["drive",-1],["turn",1],["turn",-1]]:said["%s %+d"%way]=carrier.kit_error(way[0],way[1])
+	for way in [["up",1],["down",-1],["drive",1],["drive",-1],["turn",1],["turn",-1]]:said["%s %+d"%way]=_told(carrier.kit_error(way[0],way[1]))
 	var jig=game.equipment.get_equipment("foot_jig")
-	if jig.rear_clamps_closed and jig.roll_stop()=="0":said["rear clamps"]=jig.kit_error("clamps",-1)
+	if jig.rear_clamps_closed and jig.roll_stop()=="0":said["rear clamps"]=_told(jig.kit_error("clamps",-1))
 	if jig.foot_on_jig():
 		for id in ["prop","roll","carriage","toe","clamps"]:
 			for way in [1,-1]:
-				if not jig.kit_at_end(id,way):said["%s%s %+d"%[CRADLE,id,way]]=jig.kit_error(id,way)
-		said[CRADLE+"sole hole"]=jig.placement_error("foot","FA-300__001")
-		said[CRADLE+"upright hole"]=jig.placement_error("foot","FA-402__001")
-		said[CRADLE+"heel cover"]=game.equipment.slot_state_error("foot","FA-402__001")
-	said["pallet off"]=carrier.source_error(carrier.PALLET)
-	said["right foot on"]=carrier.receiving_error("right_foot")
+				if not jig.kit_at_end(id,way):said["%s%s %+d"%[CRADLE,id,way]]=_told(jig.kit_error(id,way))
+		said[CRADLE+"sole hole"]=_told(jig.placement_error("foot","FA-300__001"))
+		said[CRADLE+"upright hole"]=_told(jig.placement_error("foot","FA-402__001"))
+		said[CRADLE+"heel cover"]=_told(game.equipment.slot_state_error("foot","FA-402__001"))
+	said["pallet off"]=_told(carrier.source_error(carrier.PALLET))
+	said["right foot on"]=_told(carrier.receiving_error("right_foot"))
 	for id in ["clamps_left","clamps_right"]:
 		for way in [1,-1]:
-			if not rail.kit_at_end(id,way):said["%s %+d"%[id,way]]=rail.kit_error(id,way)
+			if not rail.kit_at_end(id,way):said["%s %+d"%[id,way]]=_told(rail.kit_error(id,way))
 	for control in [["cart",1],["cart",-1],["table",1],["table",2],["table",3],["tower_left",0],["tower_right",0]]:
-		var reason: String=rail.kit_error(control[0],control[1])
-		if "leg clamps" in reason or rail.roll_height_m>0 and control[0]=="cart":said["%s %d"%control]=reason
+		var told:=_told(rail.kit_error(control[0],control[1]))
+		if "leg clamps" in told.reason or rail.roll_height_m>0 and control[0]=="cart":said["%s %d"%control]=told
 	# The leg rig's turnover controls, from the first part to the dock: never an end stop's line.
 	for control in [["lift",1],["lift",-1],["walkway_l",3],["walkway_r",3]]+([["roll",1],["hip",1]] if rail._leg_at_station() else []):
 		if rail.kit_at_end(control[0],control[1]):continue
 		var name: String="rig %s %+d"%control
-		said[name]=rail.kit_error(control[0],control[1])
-		if said[name]==Refusal.OTHER_WAY:_fault("%s says \"%s\", another control's end stop"%[name,said[name]],at)
+		said[name]=_told(rail.kit_error(control[0],control[1]))
+		if said[name].reason==Refusal.OTHER_WAY:_fault("%s says \"%s\", another control's end stop"%[name,said[name].reason],at)
 	# With a load on the hook only that load's own line is asked for.
 	if game.equipment.get_equipment("service_crane").attached_count()==0:_crane_lines(said)
 	_heard(said,at)
 
+## An answer, with the control it sends the player to: read straight after the ask, as a prompt does.
+func _told(reason: String) -> Dictionary:
+	var told:={"reason":reason,"sent":Refusal.way(reason)}
+	Refusal.fresh()
+	return told
+
 func _crane_lines(said: Dictionary) -> void:
-	said["outer calf shell on"]=rail.receiving_error("LG-410-L__001");said["inner calf shell on"]=rail.receiving_error("LG-415-L__001")
-	said["engine cradle on"]=rail.receiving_error(CRADLE_LOAD)
-	said["left leg part on"]=rail.receiving_error("LG-100__001");said["right leg part on"]=rail.receiving_error("R-LG-100__001")
+	said["outer calf shell on"]=_told(rail.receiving_error("LG-410-L__001"));said["inner calf shell on"]=_told(rail.receiving_error("LG-415-L__001"))
+	said["engine cradle on"]=_told(rail.receiving_error(CRADLE_LOAD))
+	said["left leg part on"]=_told(rail.receiving_error("LG-100__001"));said["right leg part on"]=_told(rail.receiving_error("R-LG-100__001"))
 
 func _heard(said: Dictionary, at: String) -> void:
 	for who in said:
-		var reason: String=said[who]
+		var reason: String=said[who].reason
 		if reason.is_empty():continue
 		var heard: Array=[who,reason,carrier.path,carrier.park,carrier.withdrawal]
 		if not seen.has(heard):print("SAYS %-14s %-58s path %.2f park %.2f off %.2f  %s"%[who,reason,carrier.path,carrier.park,carrier.withdrawal,at])
 		seen[heard]=true
 		if _rear_work(reason,at):continue
-		var named: Array=_named(reason)
+		var named: Array=_named(who,said[who],at)
 		if named.is_empty():
 			# The leg rig names the part an unfinished leg waits for.
 			if reason==game.model.finish_first(rail.active_assembly,"structural_ready") or reason==rail._beam_first():continue
@@ -137,13 +162,20 @@ func _rear_work(reason: String, at: String) -> bool:
 	fasten[crane.task]=true
 	return true
 
-## The controls a refusal lights, as [machine, control, way].
-func _named(reason: String) -> Array:
-	var asked: Dictionary=Refusal.way(reason)
-	if asked.get("machine","") not in RIGS or reason in WORK:return []
-	for words in WAYS:
-		if reason.begins_with(words):return asked.way.map(func(id):return [game.equipment.get_equipment(asked.machine),str(id).trim_prefix("kit:"),WAYS[words]])
-	return []
+## The controls a refusal's words mean, as [machine, control, way]: the ones it must light.
+func _named(who: String, told: Dictionary, at: String) -> Array:
+	var rows: Array=NAMED.filter(func(row):return told.reason.begins_with(row[0])).slice(0,1)
+	var sent: Dictionary=told.sent
+	if rows.is_empty() or told.reason in WORK:
+		if sent.get("machine","") in RIGS:_fault("%s says \"%s\" and lights %s %s, which this list does not know"%[who,told.reason,sent.machine,sent.way],at)
+		return []
+	var row: Array=rows[0];var braces=game.equipment.get_equipment("joint_restraints")
+	var meant: Array=row[2].map(func(id):return "kit:"+str(id).replace("LANE",rail.lane)) if row[2]!=["BRACE"] else \
+		braces.fixtures.filter(func(f):return told.reason=="Lock the "+braces._subject(f).to_lower()).map(func(f):return "kit:"+f.kit_id)
+	if sent.get("machine","")!=row[1] or sent.way.is_empty() or not sent.way.all(func(id):return id in meant):
+		_fault("%s says \"%s\" and lights %s, not %s %s"%[who,told.reason,sent,row[1],meant],at)
+		return []
+	return sent.way.map(func(id):return [game.equipment.get_equipment(row[1]),str(id).trim_prefix("kit:"),row[3]])
 
 func _goes(who: String, reason: String, control: Array, at: String) -> bool:
 	var own: String=control[0].kit_error(control[1],control[2])
@@ -209,7 +241,8 @@ func _follow(rig: Dictionary, control: Array, at: String) -> void:
 	var who: String="%s %+d"%[control[1],control[2]] if not load else str(control[1])+"'s crane trip"
 	var path: Array=[]
 	while path.size()<12:
-		var reason: String=control[0].kit_error(control[1],control[2]) if not load else rail.receiving_error(control[1])
+		var told:=_told(control[0].kit_error(control[1],control[2]) if not load else rail.receiving_error(control[1]))
+		var reason: String=told.reason
 		if reason.is_empty():
 			var stuck: String=_work(control) if not load else ("" if load_waits(control[1]) else "the leg isn't as it needs it")
 			if not stuck.is_empty():_fault("%s goes, but %s"%[who,stuck],at)
@@ -217,8 +250,8 @@ func _follow(rig: Dictionary, control: Array, at: String) -> void:
 			return
 		path.append(reason)
 		# The clamps let a carried leg go at the hip: from here it leaves the station.
-		if reason=="Dock the leg":return
-		var named: Array=_named(reason)
+		if LEAVES.any(func(words):return reason.begins_with(words)):return
+		var named: Array=_named(who,told,at)
 		if named.is_empty():_fault("%s says \"%s\", which this test does not know"%[who,reason],at);return
 		for next in named:
 			if not _goes(who,reason,next,at):return

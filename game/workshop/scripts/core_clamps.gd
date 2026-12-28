@@ -56,7 +56,6 @@ var kit: RigControls
 var lift := 1.0
 var swing := 1.0
 var moving := false
-var blocked_reason := ""
 var rate := 0.0
 var fitted := false
 var rig: Node3D
@@ -347,7 +346,7 @@ func kit_status(id: String) -> String:return "stop" if kit_at_end(id,kit_way(id)
 func kit_rate(_id: String, value: float) -> void:
 	if value != 0.0 and is_zero_approx(rate):blocked_reason = ""
 	rate = value
-func kit_blocked(_id: String) -> String:return blocked_reason
+func kit_blocked(_id: String) -> String:return hold_reason()
 func kit_left(_id: String) -> String:return Refusal.STAY_CLOSE
 func kit_halt(_id: String, reason: String) -> void:rate = 0.0;blocked_reason = reason
 ## Green down on the lid and up at the top, red held up.

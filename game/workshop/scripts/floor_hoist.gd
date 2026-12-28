@@ -106,7 +106,6 @@ var lowering := false
 var stroke := 8.0
 var pull := 8.0
 var opening := 0.0
-var blocked_reason := ""
 var moving: bool:
 	get:return speed != 0.0 or spin != 0.0 or lowering or pumping
 ## Where each part it set down stands: uid -> its balance point's transform, eyes up.
@@ -144,6 +143,7 @@ var _rolled := 0.0
 var _pressed := 0.0
 var _why := ""
 var _held_why := ""
+var _held_way := {}
 var _got := 0.0
 ## The connections the hoist fills, [owner, slot], and the one the part on the hook goes into next:
 ## {"owner", "sid", "to", "way", "far"}, `to` where it hangs when it is home, `way` the way out.
@@ -750,9 +750,9 @@ func _free() -> void:_pressed = 0.0;_got = 0.0;blocked_reason = ""
 
 ## Creeping up to a thing and off it again is still being held up by it.
 func _press(delta: float) -> void:
-	if not _why.is_empty():_held_why = _why
+	if not _why.is_empty():_held_why = _why;_held_way = Refusal.way(_why)
 	_pressed += delta
-	if _pressed > HELD_UP:blocked_reason = _held_why
+	if _pressed > HELD_UP:blocked_reason = Refusal.again(_held_why,_held_way)
 
 func _bump() -> void:
 	if absf(speed) > .6:_say("clunk",-10)
@@ -949,7 +949,7 @@ func fetch_error(owner: String, sid: String) -> String:
 	if cart != null and cart.heavy(kind) and _kind(load_uid) != kind and not laid.keys().any(func(uid):return _kind(uid) == kind):
 		if cart.heavy_piece(kind).is_empty():return cart.fetch_error(owner,sid)
 		if _cart_far(owner,sid):return cart._roll_up()
-	return Refusal.WRONG_SIDE if _kind(load_uid) == kind else "Hook on the %s"%named
+	return "Other side" if _kind(load_uid) == kind else "Hook on the %s"%named
 
 func lets_in(owner: String, sid: String) -> bool:
 	# A freshly hooked load still rests on its rack, shelf or trolley.
@@ -995,7 +995,7 @@ func heavy_sources(owner: String, sids: Array) -> Array[Dictionary]:
 			if _cart().grip == 0:result.append({"push":true,"node":_cart()._near_bar().node,"point":_cart()._near_bar().point})
 			break
 		# Beside it, what brings the hook onto it; else the bar.
-		var asked: Array = Refusal.way(_hook_error(uid)).get("way",[]) if _under() == uid else ["push"]
+		var asked: Array = Refusal.way(Refusal.asked(_hook_error.bind(uid))).get("way",[]) if _under() == uid else ["push"]
 		for control in [["push",parts.Bar],["pump",parts.Handle],["lower",parts.Knob]]:
 			if asked.has(control[0]):result.append({"push":true,"node":control[1],"point":control[1].global_position})
 		break

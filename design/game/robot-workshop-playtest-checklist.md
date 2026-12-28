@@ -40,7 +40,8 @@ About 30 minutes in the browser, new player, trackpad, to roughly halfway throug
     - crane: "Raise the ‹load› off the floor." → "Raise the crane"; "Stow every magnetic connector" → "Release the magnets"
     - save: "Not saved: cannot write ‹path› (7)" → "Couldn't save: no access", "Couldn't save: disk full"
     - the leg clamps' handle says Open, was Release, to match "Open the leg clamps".
-  - **A refusal now lights its control apart from its words** (`scripts/refusal.gd`), so any wording may change. New lights: the leg rig's own handles, the gantry panel for "Open the upper/lower gantry", the control that sets what a waiting part needs.
+    - after the review: hooks name their side ("Close the left front hook"); a carried leg's clamps name the next move ("Move the table to LEFT HIP", "Drive the leg cart forward", "Dock the leg"); waist pins say "Push the twist lock in"; lifting a bolted load → "Load is bolted"; pulling the bolted keel out → "Keel is bolted"; a part on the floor hoist that fits the other side → "Other side"; no leg on the rig → "No leg here"; no foot on it → "Dock the foot".
+  - **A refusal now lights its control apart from its words** (`scripts/refusal.gd`), so any wording may change, and two machines that say the same light their own. An error never names a control that is refused itself: it shows that one's own reason instead. New lights: the leg rig's own handles, the gantry panel for "Open the upper/lower gantry", the control that sets what a waiting part needs.
   - **Playtest.** Load "Left-leg construction" (`./play.command -- --stage=left_leg_build`). Go to chapter "Left-leg construction", STEP 1 OF 58, "Dock the prepared foot": it shows as soon as the stage loads. Work the handles of the foot rig and the leg rig out of turn. **Judge:** does each error tell you what to do next, the first time you read it?
 
 ### Next: first-time teaching and payoff

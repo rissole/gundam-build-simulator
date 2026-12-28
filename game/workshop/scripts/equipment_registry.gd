@@ -91,7 +91,10 @@ func physics(delta: float) -> void:
 	_deck_cargo.refresh(game,items)
 	var floor = rider_floor(game)
 	var before = floor.global_transform if floor != null else Transform3D.IDENTITY
-	for equipment in items:equipment.physics(delta)
+	for equipment in items:
+		Refusal.fresh()
+		equipment.physics(delta)
+	Refusal.fresh()
 	_deck_cargo.move_cargo(game)
 	_remember_rest(items)
 	_report_holds(items,game)
@@ -147,16 +150,20 @@ static func carried_body(game: Node) -> CollisionObject3D:
 	return null
 
 func access_error(owner: String) -> String:
+	var outer := Refusal.open()
 	for equipment in all():
+		Refusal.fresh()
 		var error: String = equipment.access_error(owner)
-		if not error.is_empty():return error
-	return ""
+		if not error.is_empty():return Refusal.close(outer,error)
+	return Refusal.close(outer,"")
 
 func placement_error(owner: String, sid: String) -> String:
+	var outer := Refusal.open()
 	for equipment in all():
+		Refusal.fresh()
 		var error: String=equipment.placement_error(owner,sid)
-		if not error.is_empty():return error
-	return ""
+		if not error.is_empty():return Refusal.close(outer,error)
+	return Refusal.close(outer,"")
 
 ## Slot state gates. A slot may declare `requires_state`, a manual condition
 ## (ManualObjectives.proves: {machine, state}, {owner, slot}, {all}, {any}),
@@ -168,6 +175,10 @@ func placement_error(owner: String, sid: String) -> String:
 ## its machines in that state (`_broken_gate`), unless the slot says
 ## `fitting_only`: a bolt fitted on the raised, rolled leg lets it turn back.
 func slot_state_error(owner: String, sid: String) -> String:
+	var outer := Refusal.open()
+	return Refusal.close(outer,_slot_state_error(owner,sid))
+
+func _slot_state_error(owner: String, sid: String) -> String:
 	if game == null or not game.model.assemblies.has(owner):return ""
 	var spec: Dictionary = game.model.slot_definition(owner,sid)
 	var condition = spec.get("requires_state")
@@ -182,8 +193,12 @@ func slot_state_error(owner: String, sid: String) -> String:
 		if part.has("state"):refusal = Refusal.to(part.machine,part.state.keys().map(func(key):return "state:"+str(key)),refusal)
 		break
 	# The machine it waits on may first need something else done.
-	for machine in machines:refusal = machine.gate_refusal(refusal,machines)
-	return refusal
+	var own := refusal
+	for machine in machines:own = machine.gate_refusal(own,machines)
+	if not own.is_empty():return own
+	# No machine has anything left to do: a part is missing.
+	var next: String = game.model.next_connection(owner,sid)
+	return game.model.fit_first(game.model.slot_definition(owner,next)) if next != sid else refusal
 
 ## Every gated slot that holds its machines, indexed by each machine id its condition reads and by
 ## "slot:<owner>/<slot>" for each slot it names.
@@ -248,6 +263,10 @@ func _gate_label(owner: String, sid: String) -> String:
 ## A control's refusal as the player meets it: the machine's own reason, then
 ## any slot state gate holding the machine, or a machine the control performs for.
 func control_error(controller: Object, action: String, performs: Dictionary = {}) -> String:
+	var outer := Refusal.open()
+	return Refusal.close(outer,_control_error(controller,action,performs))
+
+func _control_error(controller: Object, action: String, performs: Dictionary) -> String:
 	var error: String = controller.action_error(action)
 	if not error.is_empty():return error
 	error = hold_error(controller,action)
@@ -319,35 +338,68 @@ func in_the_way(build: String, station: String) -> String:
 		if not other.is_empty():return other
 	return ""
 
-## The controls a refusal sends the player to, whichever machine gave it.
-func refusal_controls(reason: String) -> Array[Dictionary]:
-	var result: Array[Dictionary] = []
-	if reason.is_empty():return result
-	var asked := Refusal.way(reason)
-	var machine = get_equipment(asked.machine) if not asked.is_empty() else null
-	if machine != null:result.append_array(machine.way_controls(asked.way))
-	for equipment in all():result.append_array(equipment.refusal_controls(reason))
+## The controls the refusal `words` sends the player to: the one they were shown, or the answer
+## manual_refusal() just gave (refusal.gd). Right after asking anything else, use answer_controls().
+func refusal_controls(words: String) -> Array[Dictionary]:
+	var result := controls_at(Refusal.take(words))
+	if not words.is_empty():
+		for equipment in all():result.append_array(equipment.refusal_controls(words))
 	return result
 
+## The answer as the player reads it. An error that names a control names one that goes now: where
+## all it would light refuse too, their refusal is read instead, and so on. What only holds the
+## player up for now (Refusal.passing()) leaves it as it is, and so do two that wait on each other.
+func lead(words: String) -> String:
+	var first := Refusal.way(words)
+	var said := words;var sent := first;var heard: Array[String] = []
+	while true:
+		heard.append(said)
+		var next := _their_refusal(sent)
+		if next.is_empty() or Refusal.passing(next.words):break
+		if next.words in heard:return Refusal.again(words,first)
+		said = next.words;sent = next.sent
+	return Refusal.again(said,sent)
+
+## Why none of the controls `sent` leads to goes, {"words","sent"}, or {} when one does.
+func _their_refusal(sent: Dictionary) -> Dictionary:
+	var result: Dictionary = {}
+	for entry in controls_at(sent):
+		var own := Refusal.asked(control_error.bind(entry.controller,str(entry.action),entry.get("performs",{})))
+		if own.is_empty():return {}
+		if result.is_empty() or Refusal.passing(own):result = {"words":own,"sent":Refusal.way(own)}
+	return result
+
+func answer_controls(words: String) -> Array[Dictionary]:return controls_at(Refusal.way(words))
+
+func controls_at(sent: Dictionary) -> Array[Dictionary]:
+	var machine = get_equipment(sent.machine) if not sent.is_empty() else null
+	return machine.way_controls(sent.way) if machine != null else ([] as Array[Dictionary])
+
 func busy_reason(subject: String, except_id: String = "") -> String:
+	var outer := Refusal.open()
 	for equipment in all():
 		if equipment.equipment_id == except_id:continue
+		Refusal.fresh()
 		var reason: String = equipment.busy_reason(subject)
-		if not reason.is_empty():return reason
-	return ""
+		if not reason.is_empty():return Refusal.close(outer,reason)
+	return Refusal.close(outer,"")
 
 func detach_error(owner: String, milestone: String = "") -> String:
+	var outer := Refusal.open()
 	for equipment in all():
+		Refusal.fresh()
 		var error: String = equipment.detach_error(owner,milestone)
-		if not error.is_empty():return error
-	return ""
+		if not error.is_empty():return Refusal.close(outer,error)
+	return Refusal.close(outer,"")
 
 func travel_error(carrier_id: String, from: float, to: float) -> String:
+	var outer := Refusal.open()
 	for equipment in all():
 		if equipment.equipment_id == carrier_id:continue
+		Refusal.fresh()
 		var error: String = equipment.travel_error(carrier_id,from,to)
-		if not error.is_empty():return error
-	return ""
+		if not error.is_empty():return Refusal.close(outer,error)
+	return Refusal.close(outer,"")
 
 func carrier_moved(carrier_id: String) -> void:
 	for equipment in all():
@@ -387,7 +439,7 @@ func _report_holds(items: Array, game: Node) -> void:
 		if not reason is String or equipment.get("reports_holds_itself") == true:continue
 		var id: String = equipment.equipment_id
 		var known: bool = _held.has(id)
-		if known and reason != _held[id] and not reason.is_empty() and game != null and is_instance_valid(game.get("hud")):game.hud.toast(reason)
+		if known and reason != _held[id] and not reason.is_empty() and game != null and is_instance_valid(game.get("hud")):game.hud.toast(equipment.hold_reason())
 		_held[id] = reason
 
 ## Save state for every machine except `skipped`: live when at rest, otherwise

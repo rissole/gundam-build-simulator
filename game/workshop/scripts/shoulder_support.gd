@@ -9,7 +9,6 @@ var tension: float=0.0
 var goal: float=0.0
 var moving=false
 var motion=""
-var blocked_reason=""
 var mass: Dictionary
 var rig_nodes: Array[MeshInstance3D]=[]
 
@@ -64,7 +63,7 @@ func departure_error() -> String:
 	if not motion.is_empty():return "Finish the shoulder"
 	if _crane().attached_count()==0 and retained() and tension==0:return ""
 	if rigged() and tension==1 and not _any(spec.structural_slots.filter(func(sid):return sid!=spec.slot)+spec.service_slots):return ""
-	return Refusal.FITTED
+	return "Finish the shoulder"
 func depart() -> void:
 	if _crane().attached_count()==4:active=false;tension=0;goal=0;brakes=false;released=false
 func rig_changed() -> void:
@@ -113,7 +112,9 @@ func action_error(action: String) -> String:
 	if not rigged():return "Attach all four magnets"
 	if action=="check_brakes":return "" if _has(spec.structural_slots) else "Ring, brace, drives first"
 	if action=="transfer_weight":return "" if retained() and tension>0 else "Check the shoulder brakes"
-	if action=="take_weight":return "" if tension<1 and not _any(spec.service_slots) else Refusal.FITTED
+	if action=="take_weight":
+		if tension>=1:return "Weight already taken"
+		return "" if not _any(spec.service_slots) else "Finish the shoulder"
 	return "Unknown shoulder operation."
 func request(action: String) -> String:
 	var error=action_error(action)

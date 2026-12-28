@@ -2,6 +2,7 @@ extends RefCounted
 ## Aim scoring, sightlines, discovery, access, prompts and placement previews.
 var game: Node
 const Names = preload("res://scripts/player_names.gd")
+const Refusal = preload("res://scripts/refusal.gd")
 ## How far up or down a rope a clear view is looked for, and in what steps (metres).
 const ROPE_LOOK_STEP := .2
 const ROPE_LOOKS := 10
@@ -658,6 +659,7 @@ func _present_outline(pickup: Node3D = null) -> void:
 	else:game.interaction_outline.clear()
 
 func present_target(access_error: String) -> void:
+	var access_way := Refusal.way(access_error)
 	offered_key = ""
 	if game.target.is_empty() or game.paused:
 		game.hud.present_target("")
@@ -730,19 +732,19 @@ func present_target(access_error: String) -> void:
 			usable = true
 		"mount":
 			caption = game.model.slot_definition(game.target.owner,game.target.mount).get("label",game.target.mount)
-			detail = game.model.placement_error(game.target.owner,game.target.mount,game.target.build)
+			detail = Refusal.asked(game.model.placement_error.bind(game.target.owner,game.target.mount,game.target.build))
 			usable = detail.is_empty()
 		"component":
 			var spec = game.model.slot_definition(game.target.owner,game.target.sid)
 			caption = game.components.title(spec.accepts)
 			var selected: String = game.components.part_for(game.target.owner,game.target.sid)
 			if game.components.slot_presentation(game.target.owner,game.target.sid).get("selected_caption",false) and game.model.items.has(selected):caption = game.components.title(game.model.items[selected].kind)
-			detail = game.components.placement_error(game.target.owner,game.target.sid,selected)
+			detail = Refusal.asked(game.components.placement_error.bind(game.target.owner,game.target.sid,selected))
 			# The wrong part: the one line names the right one, so no title.
 			if not game.components.wrong_part(game.target.owner,game.target.sid,selected).is_empty():caption = ""
 			usable = detail.is_empty()
 	if not access_error.is_empty():
-		detail = snap_guidance_message() if game.target.get("type","") in ["component","mount"] and (game.target.get("discovery_only",false) or game.camera.global_position.distance_to(game.target.point) > game.REACH) else access_error
+		detail = snap_guidance_message() if game.target.get("type","") in ["component","mount"] and (game.target.get("discovery_only",false) or game.camera.global_position.distance_to(game.target.point) > game.REACH) else Refusal.again(access_error,access_way)
 		usable = false
 	if not usable:
 		action_key = ""
@@ -755,7 +757,9 @@ func present_target(access_error: String) -> void:
 	if usable and action_key.is_empty():
 		game.hud.present_target("")
 		return
-	if not usable and not detail.is_empty():_heed(detail)
+	if not usable and not detail.is_empty():
+		if game.get("equipment") is EquipmentRegistry:detail = game.equipment.lead(detail)
+		_heed(detail)
 	if not detail.is_empty():caption += ("\n" if not caption.is_empty() else "")+detail
 	offered_key = action_key if action_key.ends_with("E") else ""
 	game.hud.present_target(caption,action_key,action_label,game.camera.unproject_position(presentation_point),usable)
@@ -763,7 +767,9 @@ func present_target(access_error: String) -> void:
 ## A refusal on the prompt that names a control lights it (manual_control_guidance.gd).
 func _heed(refusal: String) -> void:
 	var guidance = game.get("manual_control_guidance")
-	if is_instance_valid(guidance):guidance.read(refusal)
+	if not is_instance_valid(guidance):return
+	Refusal.show(refusal)
+	guidance.read(refusal)
 
 func target_sight_depth() -> float:
 	if game.target.get("type","") != "component":return 0.065
@@ -804,7 +810,8 @@ func sight_refusal(point: Vector3, allowed: Array = [], allow_body_hit: bool = f
 			return ("Go lower" if way < 0 else "Go higher")+(" for a clear view." if blocker.is_empty() else " to see past the %s." % blocker)
 	return "Try another rope for a clear view." if blocker.is_empty() else "Try another rope: the %s is in the way." % blocker
 
-func access(allowed: Array = [], check_approach: bool = true) -> String:
+func access(allowed: Array = [], check_approach: bool = true) -> String:return Refusal.asked(_access.bind(allowed,check_approach))
+func _access(allowed: Array, check_approach: bool) -> String:
 	if game.target.is_empty(): return "Aim near a part, bin, or mounting point."
 	if game.target.get("discovery_only",false):return snap_guidance_message()
 	if game.target.type == "component":return game.components.access(check_approach)

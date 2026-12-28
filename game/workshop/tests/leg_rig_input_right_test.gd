@@ -62,7 +62,7 @@ func run() -> void:
 	expect(rail.supports_seated("right_leg") and game.model.assemblies.right_leg.parent=="pelvis","the tower seats the right leg in the hip")
 	expect(stages.gantry_front("lower",false).is_empty(),"supplied: the lower gantry closes")
 	await refused(rail,"clamps","Hip pins first","right seated: RELEASE before retention")
-	await refused(rail,"headstock","Bring a leg over","right seated: the hip clamp")
+	await refused(rail,"headstock","No leg here","right seated: the hip clamp")
 	await refused(carrier,"kit:up","Pallet stays on","right seated: foot rig lift")
 	# Pallet #2 waits on the fork at HOLD; its tap would push in, never a dead end.
 	if await approach(rail,"tailstock","right seated: the foot clamp"):

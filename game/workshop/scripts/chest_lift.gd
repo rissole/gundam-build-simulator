@@ -74,7 +74,6 @@ var moving: bool:
 ## The way its held button runs it: 1 up, -1 down, 0 let go.
 var way := 0
 ## Why it stands though a button is held.
-var blocked_reason := ""
 ## Its cable ran out in this hold: a fresh press takes it again.
 var _spent := false
 var _buttons: Dictionary = {}
@@ -329,8 +328,9 @@ func _obstruction(run: int) -> String:
 	if _asked_at != Engine.get_physics_frames():_asked = {};_asked_at = Engine.get_physics_frames()
 	if not _asked.has(run):
 		motion_obstruction = {}
-		_asked[run] = _in_the_way(run)
-	return _asked[run]
+		var words := _in_the_way(run)
+		_asked[run] = {"words":words,"way":Refusal.way(words)}
+	return Refusal.again(_asked[run].words,_asked[run].way)
 
 func _in_the_way(run: int) -> String:
 	if _at_stop(run):return ""

@@ -7073,7 +7073,7 @@
        "lean": true
       }
      },
-     "state_refusal": "Tilt lock first"
+     "state_refusal": "Push the tilt lock in"
     },
     "lean_cartridge_1/lower_pin": {
      "accepts": "pv-p40120",
@@ -7107,7 +7107,7 @@
        "lean": true
       }
      },
-     "state_refusal": "Tilt lock first"
+     "state_refusal": "Push the tilt lock in"
     },
     "lean_cartridge_2/lower_pin": {
      "accepts": "pv-p40120",
@@ -13537,7 +13537,7 @@
        }
       ]
      },
-     "state_refusal": "Twist lock first"
+     "state_refusal": "Push the twist lock in"
     },
     "guard_bracket_l1": {
      "accepts": "pv-502",

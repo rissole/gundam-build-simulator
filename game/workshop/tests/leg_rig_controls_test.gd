@@ -190,8 +190,8 @@ func run() -> void:
 
 	# The empty holder rule: nothing carried, every holder move needs release 5.
 	refusal("lever","Open the leg clamps","empty holder at release 0 cannot index")
-	expect(rail.stroke_tailstock("in")=="Foot goes on first","an empty station gives the tailstock nothing to take")
-	expect(rail.tap_stroke()=="in" and rail.action_error("tailstock")=="Foot goes on first","the tailstock tap would push in, and its prompt says why it can't")
+	expect(rail.stroke_tailstock("in")=="Dock the foot","an empty station gives the tailstock nothing to take")
+	expect(rail.tap_stroke()=="in" and rail.action_error("tailstock")=="Dock the foot","the tailstock tap would push in, and its prompt says why it can't")
 	var tail_entry: Dictionary=rail.controls().filter(func(c):return c.action=="kit:clamp")[0]
 	expect(tail_entry.label=="Foot clamp" and tail_entry.verb=="Push","the fork's handle reads as the foot clamp, pushed in next: "+str([tail_entry.label,tail_entry.get("verb","")]))
 	# The empty hand waits for the next part towards the beam (this model's beam waits for nothing).
@@ -205,7 +205,7 @@ func run() -> void:
 		game.model.items[pair[0]].owner="left_leg";game.model.items[pair[0]].slot=pair[1];game.model.set_item_location(pair[0],"installed");game.model.assemblies.left_leg.slots[pair[1]]=pair[0]
 	game.model.changed.emit()
 	carrier.home=false
-	expect(rail.stroke_tailstock("in")=="Foot goes on first","IN waits for the foot rig to seat the pallet")
+	expect(rail.stroke_tailstock("in")=="Dock the foot","IN waits for the foot rig to seat the pallet")
 	carrier.bolted=true
 	carrier.frame=holder.cradle.spindle_frame(float(spec.lying_y),0.0)
 	expect(rail.manual_state().tailstock=="open","the tailstock starts open")

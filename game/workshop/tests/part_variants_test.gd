@@ -40,7 +40,7 @@ func install_slot(assembly: String, sid: String) -> void:
 		expect(collect(wrong), "Collect incompatible variant: " + wrong)
 		var location: String = model.items[wrong].location
 		var result: Dictionary = model.install(assembly, sid, wrong)
-		expect(not result.ok and result.error.begins_with("Compatible next component:"), "Reject incompatible variant at ready slot: " + sid)
+		expect(not result.ok and result.error == model.get_part(slot.accepts) and result.error != model.get_part(model.items[wrong].kind), "Reject incompatible variant at ready slot %s and name the right one: %s" % [sid,result.error])
 		expect(model.items[wrong].location == location and model.assemblies[assembly].slots[sid].is_empty(), "Rejected variant preserves stock and empty slot: " + sid)
 		return_stock(wrong)
 		rejected_variants.append(family)

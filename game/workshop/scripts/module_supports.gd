@@ -48,7 +48,6 @@ var template="pelvis"
 var height: float=0.0
 var goal: float=0.0
 var moving=false
-var blocked_reason=""
 var source_release: float=0.0
 var jaw_groups: Array[String]=[]
 var jaws: Array[float]=[1,1,1,1]
@@ -256,8 +255,9 @@ static func is_aft_hook(index: int) -> bool:return index%2==1
 func _hook_home(index: int, stroke: float) -> bool:
 	return is_equal_approx(jaws[index],stroke) and is_equal_approx(jaw_goals[index],stroke)
 func hook_order_error(index: int, opening: bool) -> String:
-	if is_aft_hook(index):return "" if _hook_home(index-1,0.0) else ask("jaw:"+str(index-1),"Close the front hook")
-	if opening and not _hook_home(index+1,1.0):return ask("jaw:"+str(index+1),"Open the back hook")
+	var side:="left" if index<2 else "right"
+	if is_aft_hook(index):return "" if _hook_home(index-1,0.0) else ask("jaw:"+str(index-1),"Close the %s front hook"%side)
+	if opening and not _hook_home(index+1,1.0):return ask("jaw:"+str(index+1),"Open the %s back hook"%side)
 	return ""
 
 func _location(model: AssemblyModel=null) -> String:return (game.model if model==null else model).assemblies.pelvis.location
@@ -325,9 +325,10 @@ func start_error(assembly: String) -> String:
 
 func receiving_error(assembly: String="pelvis", destination: String="pelvis_gantry") -> String:
 	if destination=="bulky_fixture":
-		if template!=assembly or moving or height!=0:return "Wrong inserts: press INSERT"
 		var occupant=game.model.support_occupant("bulky_fixture")
 		if not occupant.is_empty() and occupant!=assembly:return game.model.occupied_error("bulky_fixture")
+		var ready:=_lowered_error(assembly)
+		if not ready.is_empty():return ready
 		var shell: Node=game.equipment.get_equipment("core_saddles") if assembly=="core" else null
 		if shell!=null and shell.lies_loose():return shell.RAIL_FIRST
 		return clamps_error(assembly)
@@ -339,9 +340,15 @@ func receiving_error(assembly: String="pelvis", destination: String="pelvis_gant
 	if moving or not jaws.all(func(value):return is_equal_approx(value,1)):return "Open all four hooks"
 	return ""
 
+## The rig at its pickup stop with `assembly`'s inserts; INSERT itself works only down there.
+func _lowered_error(assembly: String) -> String:
+	if moving:return Refusal.MOVING
+	if height!=0:return ask("return","Lower the heavy module rig")
+	return "" if template==assembly else ask("template:"+next_template(),"Wrong inserts: press INSERT")
+
 func source_error(assembly: String="pelvis") -> String:
-	if template!=assembly:return "Wrong inserts: press INSERT"
-	if moving or height!=0:return "Lower the heavy module rig"
+	var ready:=_lowered_error(assembly)
+	if not ready.is_empty():return ready
 	if assembly=="pelvis" and not rig_built():return "Finish the hip"
 	if assembly=="pelvis" and not waist_ready():return "Waist lock pins first"
 	if assembly=="core" and not game.model.milestone("core","built"):return CORE_UNBUILT
@@ -384,6 +391,12 @@ func reacquire_error(assembly: String="pelvis") -> String:
 	if gantry_work_fitted():return Refusal.FITTED
 	if not jaws.all(func(value):return is_equal_approx(value,1)):return "Attach all four magnets"
 	return "" if waist_ready() else "Waist lock pins first"
+
+## A connection that waits for a waist pin asks for the pin's own part while that is missing.
+func gate_refusal(reason: String, _machines: Array = []) -> String:
+	for key in locks:
+		if not locks[key] and not lock_fitted(key) and Refusal.sends(reason,equipment_id,"state:"+key):return action_error("lock:"+key)
+	return reason
 
 func action_error(action: String) -> String:
 	if game.paused:return Refusal.PAUSED

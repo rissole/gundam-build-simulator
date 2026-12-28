@@ -5,6 +5,7 @@ extends CanvasLayer
 ## their nodes, state and methods stay reachable here under their original names.
 const SLATE = Color("202d35")
 const Icons = preload("res://scripts/screen_icons.gd")
+const Refusal = preload("res://scripts/refusal.gd")
 const BOLD = preload("res://assets/fonts/B612-Bold.ttf")
 const ManualBrowser = preload("res://scripts/manual_browser.gd")
 const StagePicker = preload("res://scripts/stage_picker.gd")
@@ -392,11 +393,14 @@ func handle_manual_browser_input(event: InputEvent) -> bool:
 
 func toast(text: String, success: bool = false) -> void:
 	if quiet_errors and not success:return
+	if not success and game.get("equipment") is EquipmentRegistry:text = game.equipment.lead(text)
 	toast_label.text = text
 	toast_label.add_theme_color_override("font_color",Color("f6f2e7") if success else tone)
 	toast_time = 5.0
 	var guidance = game.get("manual_control_guidance")
-	if not success and is_instance_valid(guidance):guidance.heed(text)
+	if success or not is_instance_valid(guidance):return
+	Refusal.show(text)
+	guidance.heed(text)
 
 func _process(delta: float) -> void:
 	pocket_bar.update_rope()

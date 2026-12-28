@@ -67,7 +67,12 @@ var hook = Vector3.ZERO
 ## The load frame while flying loaded; the beam follows it as the crane rigs it.
 var load_frame := Transform3D.IDENTITY
 var velocity = Vector3.ZERO
-var blocked_reason = ""
+## With the control it sends the rider to, as WorkshopEquipment keeps it.
+var blocked_reason: String = "":
+	set(words):
+		blocked_reason = words
+		blocked_way = Refusal.way(words)
+var blocked_way: Dictionary = {}
 var weight = 0.0
 var glide_from = Transform3D.IDENTITY
 var glide_to = Transform3D.IDENTITY
@@ -740,7 +745,10 @@ func physics(delta: float) -> void:
 	elif not held_motion.is_empty():crane.moving = false
 	# A refusal on the platform's panel lights the control it names, as a prompt's does.
 	var guide: Variant = game.get("manual_control_guidance")
-	if controls_ui.is_open and not blocked_reason.is_empty() and is_instance_valid(guide):guide.heed(blocked_reason)
+	if controls_ui.is_open and not blocked_reason.is_empty() and is_instance_valid(guide):
+		# The teleporter on the floor is no use to who is already up here.
+		Refusal.show(blocked_reason,{} if blocked_way.get("way") == ["ride:teleport"] else blocked_way)
+		guide.heed(blocked_reason)
 	_pose()
 
 ## Held input from the platform controls: x/z in the world, y up/down, each -1..1.
@@ -795,8 +803,8 @@ const CARRIED_ON := .1
 var _refused := {}
 func _hold_reason(input: Vector3, grounded: String) -> void:
 	var push := input.normalized();var at: Vector3 = crane._beam_pose().origin
-	if not blocked_reason.is_empty():_refused = {"reason":blocked_reason,"push":push,"at":at}
-	elif not _refused.is_empty() and push.dot(_refused.push) >= SAME_PUSH and (at-_refused.at).dot(push) < CARRIED_ON:blocked_reason = _refused.reason
+	if not blocked_reason.is_empty():_refused = {"reason":blocked_reason,"sent":blocked_way,"push":push,"at":at}
+	elif not _refused.is_empty() and push.dot(_refused.push) >= SAME_PUSH and (at-_refused.at).dot(push) < CARRIED_ON:blocked_reason = Refusal.again(_refused.reason,_refused.sent)
 	else:_refused = {};blocked_reason = grounded
 
 ## The highest the hook goes.
@@ -1144,12 +1152,12 @@ func _route_hold(input: Vector3, _dt: float) -> void:
 			_way_asked = crane.blocked_reason.is_empty()
 		crane.moving = input.y < 0 and _way_asked
 		if crane.moving:crane.blocked_reason = ""
-		blocked_reason = crane.blocked_reason
+		blocked_reason = crane.hold_reason()
 		return
 	if held_motion == "up":
 		if crane.motion != "up":held_motion = "";return
 		crane.moving = input.y > 0
-		blocked_reason = crane.blocked_reason
+		blocked_reason = crane.hold_reason()
 		if crane.path >= LIFT_OFF_PATH and crane._crane_owned() and _lift_through() <= 1:_lift_off()
 		return
 	# A guided receiver still has travel: held C drives the load in (the core).
@@ -1160,7 +1168,7 @@ func _route_hold(input: Vector3, _dt: float) -> void:
 			return
 	if not crane.motion.is_empty() or input.y <= 0:return
 	# Seated on the lifting points: nothing lifts until the magnets engage.
-	if docked():blocked_reason = "Engage the magnets";return
+	if docked():blocked_reason = Refusal.to(crane.equipment_id,"ride:magnets","Engage the magnets");return
 	if crane.station == "source" and not crane.raised and crane.attached_count() == crane.required_ends:
 		var error: String = crane.request("up")
 		if not error.is_empty():blocked_reason = error;return
@@ -1169,7 +1177,7 @@ func _route_hold(input: Vector3, _dt: float) -> void:
 		if crane.attached_count() > 0:
 			# Landed loads stay; lifting one back off is not offered from the hook.
 			var error := release_error()
-			blocked_reason = Refusal.MAGNETS_OFF if error.is_empty() else error
+			blocked_reason = Refusal.to(crane.equipment_id,"ride:magnets",Refusal.MAGNETS_OFF) if error.is_empty() else error
 			return
 		hook = crane._beam_pose().origin;crane.raised = true;phase = "fly";velocity = Vector3.UP*.2
 		return

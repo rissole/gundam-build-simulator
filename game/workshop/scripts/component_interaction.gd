@@ -3,6 +3,7 @@ extends Node
 const VisualModels = preload("res://scripts/visual_models.gd")
 const RenderGroup = preload("res://scripts/assembly_render_group.gd")
 const Names = preload("res://scripts/player_names.gd")
+const Refusal = preload("res://scripts/refusal.gd")
 const Rack = preload("res://scripts/waiting_rack.gd")
 ## Between a build set down and what it lies on.
 const GAP = .002
@@ -346,12 +347,12 @@ func attach() -> void:
 		# The right part's card answers the click once.
 		if game.hud.get("pocket_bar") != null:game.hud.pocket_bar.pulse(wrong.kind)
 		return
-	var error = access()
+	var error = Refusal.asked(access)
 	if not error.is_empty():game.hud.toast(error);return
-	error = placement_error(t.owner,t.sid,item)
+	error = Refusal.asked(placement_error.bind(t.owner,t.sid,item))
 	if not error.is_empty():game.hud.toast(error);return
 	if mover(t.owner,t.sid) != null:
-		error = mover(t.owner,t.sid).slide_in(t.owner,t.sid,item)
+		error = Refusal.asked(mover(t.owner,t.sid).slide_in.bind(t.owner,t.sid,item))
 		if not error.is_empty():game.hud.toast(error)
 		game.hud.refresh();return
 	var result: Dictionary = game.model.install(t.owner,t.sid,item)
@@ -868,7 +869,7 @@ func interact(all_stock: bool = false) -> void:
 	if target.type == "equipment":
 		if target.get("input","") == "place":game.hud.toast("Aim and click to seat this supported component.");return
 		var error: String = game.targeting.access(game.targeting.target_receivers())
-		if error.is_empty():error = target.controller.request(target.action)
+		if error.is_empty():error = Refusal.asked(target.controller.request.bind(target.action))
 		_report_request(target,error)
 		return
 	if target.type == "component":
@@ -909,7 +910,7 @@ func interact(all_stock: bool = false) -> void:
 func _report_request(target: Dictionary, error: String) -> void:
 	if not error.is_empty():game.hud.toast(error);return
 	var held = target.controller.get("blocked_reason")
-	if held is String and not held.is_empty():game.hud.toast(held)
+	if held is String and not held.is_empty():game.hud.toast(target.controller.hold_reason())
 	elif target.get("success_toast",false):game.hud.toast(target.controller.status_text(),true)
 
 func attach_target() -> void:
@@ -917,7 +918,7 @@ func attach_target() -> void:
 	if target.get("type","") == "equipment" and target.controller.click_operates:
 		if target.get("input","") == "pickup":game.hud.toast("Use E to pick up this equipment payload.");return
 		var error: String = game.targeting.access(game.targeting.target_receivers())
-		if error.is_empty():error = target.controller.request(target.action)
+		if error.is_empty():error = Refusal.asked(target.controller.request.bind(target.action))
 		_report_request(target,error)
 		return
 	if target.get("type","") == "component":attach();return

@@ -12,7 +12,6 @@ const HolderLook = preload("res://scripts/leg_holder_look.gd")
 var fixtures: Array[Dictionary] = []
 var moving = false
 var active = ""
-var blocked_reason = ""
 var kit: RigControls
 ## The shoe snaps home over its last 5 cm (leg.md ⑧).
 const SNAP_M := .05

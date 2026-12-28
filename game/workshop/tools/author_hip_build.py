@@ -676,7 +676,7 @@ class Hip:
         gate_yaw = {"all": [{"machine": "module_supports", "state": {"yaw": True}},
                             {"machine": "hip_rig", "state": {"cassette_lower": True}, "refusal": "Plug in the cassette"}]}
         ysid = self.child(P, "yaw", "hip_yaw", "mountable", YAW, ring + [lock, cassette], "Lean yoke",
-                          support_required=True, source_supports=["crane_rigging"], requires_state=gate_yaw, state_refusal="Twist lock first")
+                          support_required=True, source_supports=["crane_rigging"], requires_state=gate_yaw, state_refusal="Push the twist lock in")
         self.crane_page("hip_waist", P, "Lean yoke", "Crane the yoke from the heavy-part rack onto the upper ring.", ysid, "hip_yaw", "HW-10")
         Y = "hip_yaw"
         # The ring bolts go into the bearing's upper ring: only with the yoke on the hip.
@@ -709,7 +709,7 @@ class Hip:
         for n, x in enumerate((-.66, .66), 1):
             cart = self.part(Y, f"lean_cartridge_{n}", "PV-330", [x, .06, -.50], [tube([0, .13, 0], .05, 0, .26), tube([0, .34, -.01], .02, 0, .25),
                              tube([0, 0, 0], .055, .025, .08, "x"), tube([0, .47, -.02], .055, .025, .08, "x")], [lsid],
-                             requires_state=gate_lean, state_refusal="Tilt lock first")
+                             requires_state=gate_lean, state_refusal="Push the tilt lock in")
             pins = []
             for end, at in (("lower", [x, .06, -.50]), ("upper", [x, .53, -.52])):
                 pins.append(self.part(Y, f"lean_cartridge_{n}/{end}_pin", "PV-P40120", at, [tube([0, 0, 0], .02, 0, .12, "x")], [cart]))

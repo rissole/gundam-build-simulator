@@ -14,7 +14,6 @@ var latches: Array[bool]=[false,false]
 var covers: Array[bool]=[false,false]
 var motion=""
 var moving=false
-var blocked_reason=""
 ## _pose_signature() at the last _pose.
 var _pose_key: Array=[]
 ## The colliders' local poses (struts, covers, latches): a change bumps the

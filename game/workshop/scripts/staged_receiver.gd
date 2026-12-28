@@ -207,7 +207,7 @@ func _seat_holds() -> bool:
 
 func rig_error(action: String, _point: String) -> String:
 	if action=="detach" and not retained() and not _seat_holds():return "Fasten the load"
-	if action=="attach" and spec.closure_slots.any(func(sid):return _has([sid])):return Refusal.crane(Refusal.MAGNETS_OFF)
+	if action=="attach" and spec.closure_slots.any(func(sid):return _has([sid])):return "Leave magnets off"
 	return ""
 
 func departure_error() -> String:

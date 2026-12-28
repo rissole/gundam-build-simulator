@@ -82,7 +82,7 @@ func lift_first() -> void:
 	chest_lift.height=float(chest_lift.data.head[0]);chest_lift._pose();await frames(12)
 	expect(guide.objective.get("machine","")=="chest_lift" and lit()==["chest_lift up"],"the lift lowered, only its Up glows: "+str(lit()))
 	var error: String=game.equipment.get_equipment("service_crane")._ready_error("side_beam_1")
-	expect(error==RAISE and game.equipment.refusal_controls(RAISE).size()==1,"and the crane's trip asks for the same: "+error)
+	expect(error==RAISE and game.equipment.answer_controls(RAISE).size()==1,"and the crane's trip asks for the same: "+error)
 	var post: Vector3=chest_lift.to_global(chest_lift.boom.position)*Vector3(1,0,1)
 	var button: Vector3=chest_lift.pendant.global_transform*chest_lift.RigKit.at("lift_pendant","Up").origin
 	await driver.stage_aim("in front of the lift's pendant",button,post+(chest_lift._rest.origin-chest_lift.boom.position)*Vector3(1,0,1)*2.0)

@@ -21,7 +21,6 @@ var destination = 0.15
 var moving = false
 ## Only landing calls use a timed ease-out. Obstruction/pause time is excluded.
 var _call_remaining = 0.0
-var blocked_reason = ""
 var _buttons: Array[Dictionary] = []
 var _gate_mesh: MeshInstance3D
 var _hardware: Array[RID] = []

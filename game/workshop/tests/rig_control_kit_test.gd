@@ -49,7 +49,6 @@ class Automation extends RefCounted:
 class Dummy extends WorkshopEquipment:
 	var kit
 	var moving := false
-	var blocked_reason := ""
 	var blocked := false
 	var lock_dir := 0
 	var x := .5

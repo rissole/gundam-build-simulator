@@ -80,7 +80,6 @@ var _loaded := false
 var jog := ""
 var jog_done := false
 var moving := false
-var blocked_reason := ""
 ## Which mechanism the blocked_reason holds up (its lamp shows red).
 var blocked_by := ""
 ## The ring's and the chain's pull scale the jog's speed (1 for automation).
@@ -284,7 +283,12 @@ func forefoot_pose(offset: float = carriage, degrees: float = roll_deg) -> Trans
 func station_error(build: String, station: String) -> String:
 	if station=="foot_prop":return "" if prop_stop()=="prep" and not moving else _raise_prop()
 	if roll_stop()!="0":return _first("Roll the foot upright","roll-")
-	return "" if carriage_stop()=="build" and not moving else ask("kit:carriage","Wind the toe carriage in")
+	if carriage_stop()!="build":return _to_build()
+	return "" if not moving else Refusal.MOVING
+
+## The way from here to the toe carriage's BUILD stop.
+func _to_build() -> String:
+	return _first("Wind the toe carriage in","carriage-") if carriage>float(spec.carriage.offsets.build) else _first("Wind the toe carriage out","carriage+")
 
 func _location(id: String) -> String:return str(game.model.assemblies[id].location) if game.model.assemblies.has(id) else ""
 func foot_on_jig() -> bool:return _location(FOOT)=="support:foot_jig"
@@ -352,9 +356,9 @@ func manual_subject(objective: Dictionary) -> String:
 ## The two commands no handle performs: the player sets a build on the cradle.
 const LOADS = {"carriage:load":{"build":FOREFOOT,"station":"foot_carriage"},"prop:load":{"build":RING,"station":"foot_prop"}}
 func manual_load(objective: Dictionary) -> Dictionary:return LOADS.get(str(objective.get("command","")),{})
-func manual_refusal(objective: Dictionary) -> String:
+func _manual_refusal(objective: Dictionary) -> String:
 	var id := _command_control(objective)
-	return super.manual_refusal(objective) if id.is_empty() else kit_error(id,int(COMMAND_DIRECTION.get(str(objective.get("command","")),0)))
+	return super._manual_refusal(objective) if id.is_empty() else kit_error(id,int(COMMAND_DIRECTION.get(str(objective.get("command","")),0)))
 ## Every handle is an on-rig control: the manual cues the one its command uses.
 func manual_control_actions(objective: Dictionary) -> Array:
 	var id := _command_control(objective)
@@ -515,7 +519,7 @@ func action_error(action: String) -> String:
 				if forefoot_joined() and not _drives_pinned("toe_drive"):return "Pin the forefoot actuator"
 				return ""
 			if not foot_on_jig():return "Use the foot rig"
-			if carriage_stop() not in ["build","joined"]:return ask("kit:carriage","Wind the toe carriage in")
+			if carriage_stop() not in ["build","joined"]:return _to_build()
 			return ""
 	if not foot_on_jig() and not action.begins_with("carriage"):return "Use the foot rig"
 	if action.begins_with("roll"):

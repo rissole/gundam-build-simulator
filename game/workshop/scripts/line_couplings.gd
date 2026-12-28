@@ -218,7 +218,7 @@ func _show_hand(id: String) -> void:
 	var off: bool=held!=id or spent or game.camera.is_position_behind(at)
 	game.hud.show_grip(Vector2(-1,-1) if off else game.camera.unproject_position(at)+Vector2.UP.rotated(hand)*RING_PX)
 
-## Names the end still to join, for a part that waits for them all.
+## Names the end still to join, for a part that waits for them all; "" once every line that hangs is joined.
 func gate_refusal(reason: String, machines: Array = []) -> String:
 	var open: Array=specs.keys().filter(func(id):return fitted(id) and not made[id])
 	# The two rear-up covers wait only for the connections worked up
@@ -227,9 +227,8 @@ func gate_refusal(reason: String, machines: Array = []) -> String:
 	if machines.has(rail):
 		if not rail.rear_up_refusal().is_empty():return reason
 		open=open.filter(func(id):return not specs[id].get("front_up",false))
-		if open.is_empty():return reason
-		return _name(open[0],JOIN)
-	return reason if open.is_empty() else _name_next(open,JOIN)
+		return "" if open.is_empty() else _name(open[0],JOIN)
+	return "" if open.is_empty() else _name_next(open,JOIN)
 
 func open_error(owner: String) -> String:
 	for id in specs:

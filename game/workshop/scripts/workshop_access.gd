@@ -25,7 +25,6 @@ var channels: Dictionary = {}
 const FRONTS = {"upper":["20.6"],"lower":["8.4","rear"]}
 const MANUAL_COMMANDS = ["upper_open","upper_close","lower_open","lower_close"]
 var moving = false
-var blocked_reason = ""
 ## Per front: button, rest, head, lamp, leaves, press, sound, shown (the
 ## phase the leaves last drew).
 var stations: Dictionary = {}

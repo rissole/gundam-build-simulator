@@ -72,7 +72,7 @@ func action_error(action: String) -> String:
 	if not available(action):return "Hip cylinder first"
 	var spec: Dictionary=specs[action]
 	var rail=game.equipment.get_equipment("leg_rail")
-	if rail==null or not rail.supports_seated(spec.support_assembly):return "Bring the leg rig back"
+	if rail==null or not rail.supports_seated(spec.support_assembly):return "Lock pin stays in" if locked[action] else "Bring the leg rig back"
 	if not locked[action] and not spec.requires.all(func(sid):return not game.model.assemblies[spec.owner].slots[sid].is_empty()):return "Eye pins first"
 	return game.hands.error(equipment_id)
 

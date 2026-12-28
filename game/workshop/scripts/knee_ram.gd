@@ -52,7 +52,6 @@ const RING := 9.0
 var rams := {}
 var kit: RigControls
 var layout: Node
-var blocked_reason := ""
 var ghost: RigTarget
 var _boxes: Array[BoxShape3D] = []
 

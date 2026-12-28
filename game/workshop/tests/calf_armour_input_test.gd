@@ -94,7 +94,7 @@ func outer() -> bool:
 	expect(error.is_empty() and asks("outer_shell")=="ride_call","then for the crane: "+error+asks("outer_shell"))
 	if not await ride_route("outer_shell"):return false
 	expect(filled("outer_shell") and not crane.secured(),"the stay holds the shell before its screws")
-	expect(rail.kit_error("clamps_left",1).to_lower()=="secure the outer calf shell before moving the rig.","the leg clamps wait for its screws: "+rail.kit_error("clamps_left",1))
+	expect(rail.kit_error("clamps_left",1)=="Fasten the outer calf shell","the leg clamps wait for its screws: "+rail.kit_error("clamps_left",1))
 	var scene: Array=await looked(NEAR)
 	expect(side_way("outer_shell",.6).is_empty(),"the shell comes in from its side past the rig as drawn: "+str(side_way("outer_shell",.6)))
 	if not in_sight("outer_shell",scene) or not await bolt("outer_shell",scene,1,2):return false

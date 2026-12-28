@@ -83,7 +83,6 @@ var last_phase = 3.0
 var path = 0.0
 var goal = 0.0
 var moving = false
-var blocked_reason = ""
 var cradle: Node3D
 var mast: MeshInstance3D
 var bogie: MeshInstance3D
@@ -429,7 +428,7 @@ func kit_verb(id: String) -> String:
 
 ## A pressed lift: what holds it up now, why it stops when you leave it, and
 ## the stop itself, which keeps its reason and a red lamp until it runs again.
-func kit_blocked(id: String) -> String:return blocked_reason if jog in KIT[id] else ""
+func kit_blocked(id: String) -> String:return hold_reason() if jog in KIT[id] else ""
 func kit_left(_id: String) -> String:return Refusal.STAY_CLOSE
 func kit_halt(id: String, reason: String) -> void:
 	set_jog("");blocked_reason = reason;held_up = MECHANISM[id]
@@ -942,7 +941,7 @@ func pit_rids() -> Array[RID]:
 	return result
 
 func busy_reason(subject: String) -> String:
-	if subject=="rail" and carrying():return "Foot goes on first"
+	if subject=="rail" and carrying():return "Dock the foot"
 	if subject in ["rail",receiving_assembly] and moving:return "Wait for the foot rig"
 	return ""
 

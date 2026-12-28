@@ -46,7 +46,6 @@ var raised = true
 var motion = ""
 var progress: float = 0.0
 var moving = false
-var blocked_reason = ""
 # Load path is derived from station, motion and progress; never a saved waypoint.
 var path: float:
 	get:return _path(station,raised,motion,progress)
@@ -1151,7 +1150,8 @@ func _connection_name() -> String:
 ## One refusal for a blocked release or lift. The manual already lists the work;
 ## this does not add a second progress count or change who may release.
 func _retention_block(lifting: bool) -> String:
-	return Refusal.MAGNETS_OFF if lifting else "Fasten the %s"%_connection_name()
+	if not lifting:return "Fasten the %s"%_connection_name()
+	return "Load is bolted" if END_IDS.any(func(id):return endpoints[id].state=="attached" and not _detach_rule_error(id).is_empty()) else Refusal.MAGNETS_OFF
 
 func next_route() -> String:
 	return next_trip()

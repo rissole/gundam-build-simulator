@@ -47,7 +47,6 @@ var coupled := {"services":false,"cassette_lower":false,"cassette_upper":false}
 ## Where each plug is along its tail while a hand moves it: 0 home .. 1 out.
 var plug_p := {"services":1.0,"cassette_lower":1.0,"cassette_upper":1.0}
 var moving := false
-var blocked_reason := ""
 ## The hand control whose mechanism blocked_reason holds up (its lamp shows red).
 var blocked_by := ""
 ## A push at the in end has tried to seat a keel left on the carriage.
@@ -369,7 +368,7 @@ func _slide_error(direction: int) -> String:
 			if not error.is_empty():return error
 			if not game.model.milestone("keel","prepared"):return "Manifold first"
 	elif not game.model.assemblies.keel.parent.is_empty():
-		if _keel_bolted():return "Already bolted"
+		if _keel_bolted():return "Keel is bolted"
 		# Pulling out takes the keel back onto the carriage: it must be the
 		# hip's last step.
 		var history: Array=game.model.assemblies.pelvis.history
@@ -390,7 +389,7 @@ func request(action: String) -> String:
 				slide_goal=0.0
 				# Already in with the keel on the carriage (a stopped pull, a
 				# refused seat): running in again seats it.
-				if slide<=0.0 and _keel_on_carriage() and not _seat_keel():return blocked_reason
+				if slide<=0.0 and _keel_on_carriage() and not _seat_keel():return hold_reason()
 			else:
 				# The keel comes back onto the carriage before the slide pulls out.
 				if not game.model.assemblies.keel.parent.is_empty():

@@ -6,7 +6,6 @@ var rig_goal: float=0.0
 var travel: float=0.0
 var goal: float=0.0
 var moving=false
-var blocked_reason=""
 var bolts: Array[bool]=[false,false,false,false]
 var connected=false
 var buttons: Array[Dictionary]=[]
@@ -63,8 +62,8 @@ func ride_drives() -> bool:return active and _ridden() and not _seated()
 func ride_drive(held: bool) -> String:
 	if not held:
 		if moving:moving=false;_pose()
-		return blocked_reason
-	if moving:return blocked_reason
+		return hold_reason()
+	if moving:return hold_reason()
 	if travel>=spec.capture-.0001 and has_point(spec.front_point):
 		var crane=_crane()
 		crane.endpoints[crane.config.spec.point_ends[spec.front_point]]={"state":"stowed","point":""}
@@ -87,13 +86,21 @@ func _local_receiving_error() -> String:
 func accept() -> String:
 	var error=receiving_error()
 	if not error.is_empty():return error
-	if active:return "Press Back"
+	if active:return _back()
 	active=true;travel=0;goal=0;_pose();return ""
 func departure_error() -> String:
 	if moving:return "Stop the core guide"
 	if is_zero_approx(travel) and has_point(spec.front_point) and has_point(spec.aft_point):return ""
 	if is_equal_approx(travel,spec.travel) and retained() and _crane().attached_count()==0:return ""
-	return "Press Back"
+	if is_equal_approx(travel,spec.travel):
+		if not retained():return "Fasten the core bolts"
+		return "Release the rear magnet" if connected or _ridden() else "Connect the power core"
+	return "Attach both magnets" if is_zero_approx(travel) else _back()
+## Back takes the core out again: what stands in its way, or its own button.
+func _back() -> String:
+	if connected:return "Unplug the core"
+	if bolts.any(func(value):return value):return "Undo the core bolts"
+	return ask("return","Press Back")
 func depart() -> void:
 	if is_zero_approx(travel):
 		active=false
@@ -168,8 +175,8 @@ func rig_error(action: String, point: String) -> String:
 		if point==spec.front_point:
 			return "" if is_equal_approx(travel,spec.capture) and has_point(spec.aft_point) else "Keep the front magnet on"
 		return "" if (secured() or _ridden() and _seated()) and is_equal_approx(travel,spec.travel) else "Keep the rear magnet on"
-	if point==spec.front_point and rig>0:return "Press Next"
-	if point==spec.front_point and travel>spec.capture+.0001:return "Press Back"
+	# Back at the capture stop, it reaches forward again.
+	if point==spec.front_point and (rig>0 or travel>spec.capture+.0001):return _back()
 	return ""
 
 func action_error(action: String) -> String:
@@ -193,7 +200,7 @@ func action_error(action: String) -> String:
 		if action=="connection" and not has_point(spec.aft_point) and not _ridden():return "Keep the rear magnet on"
 		return ""
 	if action not in ["advance","return"]:return "Unknown core guide command."
-	if connected or bolts.any(func(value):return value):return "Undo the core bolts"
+	if connected or bolts.any(func(value):return value):return _back()
 	var crane=_crane()
 	if crane.uid!=spec.uid or crane.task!=_crane_task() or crane.station!="receiver" or crane.raised or not crane.motion.is_empty():return Refusal.LOWER_CRANE
 	if not has_point(spec.aft_point):return "Keep the rear magnet on"
@@ -202,7 +209,7 @@ func action_error(action: String) -> String:
 		if travel<spec.capture-.0001 and not has_point(spec.front_point):return "Attach both magnets"
 		if travel>=spec.capture-.0001 and (has_point(spec.front_point) or not crane.hand_payload().is_empty()):return "Remove the front magnet"
 	else:
-		if is_zero_approx(travel):return "Press Next"
+		if is_zero_approx(travel):return ask("advance","Press Next") if action_error("advance").is_empty() else action_error("advance")
 		if travel<=spec.capture+.0001 and rig==0 and not has_point(spec.front_point):return "Attach the front magnet"
 	return receiving_error()
 

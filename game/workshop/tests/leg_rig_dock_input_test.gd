@@ -119,9 +119,9 @@ func run() -> void:
 
 	# The right leg's start: the empty right hand, pallet #1 on the foot rig.
 	# The towers and the strongback-side walkway follow the new lane.
-	expect(rail.action_error("kit:clamp")=="Foot goes on first","right leg, empty: the foot clamp, parked high: "+rail.action_error("kit:clamp"))
+	expect(rail.action_error("kit:clamp")=="Dock the foot","right leg, empty: the foot clamp, parked high: "+rail.action_error("kit:clamp"))
 	await refused(carrier,"kit:up","Put the pallet away","pallet #1 home: up",true)
-	await refused(rail,"kit:tower_left","Use the right tower","right hand: the left tower")
-	await refused(rail,"kit:tower_right","Drive the leg cart forward","right hand: the right tower at the table")
+	await refused(rail,"kit:tower_left","Open the leg clamps","right hand: the left tower")
+	await refused(rail,"kit:tower_right","Open the leg clamps","right hand: the right tower at the table")
 	await refused(rail,"kit:cart","Open the leg clamps","right hand, walkway resting at STOW: the leg cart with the empty clamps closed")
 	finish("LEG_RIG_DOCK_INPUT")
