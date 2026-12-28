@@ -4,6 +4,7 @@ extends Node3D
 ## controls, blocks nothing, holds nothing and saves nothing.
 ## Constants cannot be redeclared in GDScript subclasses; override save_version().
 const SAVE_VERSION = 1
+const Refusal = preload("res://scripts/refusal.gd")
 var game: Node
 var equipment_id: String = ""
 var motion_obstruction: Dictionary = {}
@@ -68,7 +69,7 @@ func manual_by_hand(_objective: Dictionary) -> bool:return false
 
 ## Why nothing here can serve the objective yet ("" when something can): the
 ## place of its manual_load refuses, or every control for it does. The control
-## that reason names is cued instead (refusal_controls()).
+## that reason asks for is cued instead (way_controls()).
 func manual_refusal(objective: Dictionary) -> String:
 	var taken := manual_load(objective)
 	if not taken.is_empty():return game.station_error(str(taken.station),str(taken.build))
@@ -114,9 +115,15 @@ func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 		if action_error(str(entry.action)).is_empty():result.append(entry)
 	return result
 
-## The control one of the workshop's refusals tells the player to use, when it is
-## this machine's ("Retract the core prop first." -> the core prop's chain).
-## The manual's glow lights it while the refusal is fresh.
+## A refusal whose words send the player to this machine's control `way`, or to
+## several: the manual's glow lights them while the refusal is fresh (refusal.gd).
+func ask(way: Variant, words: String) -> String:return Refusal.to(equipment_id,way,words)
+
+## The controls here that a refusal's `way` names: by default those with these actions.
+func way_controls(way: Array) -> Array[Dictionary]:
+	return controls().filter(func(entry):return way.has(entry.get("manual_command",entry.action)) or way.has(entry.action))
+
+## Words matched by the machine itself, until the last of them asks for its control by way.
 func refusal_controls(_reason: String) -> Array[Dictionary]:return []
 
 ## The cue for a control here that performs another machine's cued action.
@@ -126,9 +133,9 @@ func physics(_delta: float) -> void:pass
 func placement_error(_owner: String, _slot: String) -> String:return ""
 ## The build that keeps `build` from its next work here on `station`, to be moved first, or "".
 func in_the_way(_build: String, _station: String) -> String:return ""
-## A slot gate's `reason` that names one of this machine's controls, or what
-## that control waits for itself while it can't move.
-func gate_refusal(reason: String) -> String:return reason
+## A slot gate's `reason` that names one of this machine's controls, or what that
+## control waits for itself while it can't move. `_machines` are all the gate reads.
+func gate_refusal(reason: String, _machines: Array = []) -> String:return reason
 func access_error(_owner: String) -> String:return ""
 func hand_payload() -> String:return ""
 func drop() -> Dictionary:return {"handled":false,"error":""}

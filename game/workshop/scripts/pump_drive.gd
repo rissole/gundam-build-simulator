@@ -98,19 +98,13 @@ func placement_error(id: String, sid: String) -> String:
 	var state: Dictionary = pumps[id]
 	var group: Dictionary = state.spec.groups
 	if sid in group["OR-218"] or sid in group["D-08020@volute"]:
-		if not state.made.has("spin") and _can_operate(id,"spin"):return UNTRIED
-	if sid in group["H-06016@elbow"] and not state.made.has("lock") and _can_operate(id,"lock"):return UNLOCKED
-	if sid in group["BP-127"] and _can_operate(id,"invert") and not state.made.has("invert"):return UPRIGHT
+		if not state.made.has("spin") and _can_operate(id,"spin"):return ask("spin:"+id,UNTRIED)
+	if sid in group["H-06016@elbow"] and not state.made.has("lock") and _can_operate(id,"lock"):return ask("lock:"+id,UNLOCKED)
+	if sid in group["BP-127"] and _can_operate(id,"invert") and not state.made.has("invert"):return ask("invert:"+id,UPRIGHT)
 	return ""
 
-func refusal_controls(reason: String) -> Array[Dictionary]:
-	var result: Array[Dictionary] = []
-	var work: String = {UNTRIED:"spin",UNLOCKED:"lock",UPRIGHT:"invert"}.get(reason,"")
-	if work.is_empty():return result
-	for id in pumps:
-		if not _can_operate(id,work) or pumps[id].made.has(work):continue
-		result.append_array(_entries(id,work))
-	return result
+func way_controls(way: Array) -> Array[Dictionary]:
+	return _entries(str(way[0]).get_slice(":",1),str(way[0]).get_slice(":",0))
 
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []

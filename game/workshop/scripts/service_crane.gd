@@ -250,10 +250,9 @@ func controls() -> Array[Dictionary]:
 func console_entries() -> Array[Dictionary]:
 	return [control_entry(console_node,"ride:teleport","Crane teleporter",.28,{"point":console_hand.global_position,"input":"use","verb":command_label("ride_call"),"success_toast":false})]
 
-## A machine stopped by the crane lights the console that takes it away, however the machine
-## says the rest of it: "The crane blocks the foot rig. Move the crane clear.".
-func refusal_controls(reason: String) -> Array[Dictionary]:
-	return console_entries() if "Move the crane " in reason else []
+## A machine stopped by the crane sends the player to the teleporter that takes it away (refusal.gd).
+func way_controls(way: Array) -> Array[Dictionary]:
+	return console_entries() if way == ["ride:teleport"] else super(way)
 
 ## E at the button. A second one while it goes down adds nothing.
 func _press_teleporter() -> String:

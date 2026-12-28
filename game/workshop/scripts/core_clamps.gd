@@ -193,7 +193,7 @@ func _way_error(to_lift: float, to_swing: float) -> String:
 	var collider: Variant = hit.get("collider")
 	if collider == game.player:return "Step back from the clamps."
 	var platform: Node = game.equipment.get_equipment("mobile_platform")
-	if collider is Node and platform != null and platform.is_ancestor_of(collider):return "Move the mobile platform away from the clamps."
+	if collider is Node and platform != null and platform.is_ancestor_of(collider):return Refusal.away(Names.EQUIPMENT.mobile_platform,"Move the mobile platform away from the clamps.")
 	return "Clear the parts away from the clamps."
 
 ## What stands where the clamps and their button post come up, before the core's
@@ -211,7 +211,8 @@ func place_error() -> String:
 	return ""
 
 func _away(machine: Node) -> String:
-	return "Move the %s away from the heavy module rig first." % Names.EQUIPMENT.get(machine.equipment_id,"machine")
+	var named: String = Names.EQUIPMENT.get(machine.equipment_id,"machine")
+	return Refusal.away(named,"Move the %s away from the heavy module rig first." % named)
 
 # --------------------------------------------------------------------- state
 func core_here() -> bool:return game.model.support_occupant("bulky_fixture") == CORE
@@ -222,7 +223,7 @@ func clear() -> bool:return not fitted or (lift >= 1.0 and swing >= 1.0)
 ## thing to do about the clamps.
 func crane_error() -> String:
 	if clear():return ""
-	return RAISE_FIRST if lift < 1.0 else ASIDE_FIRST
+	return ask("kit:up",RAISE_FIRST) if lift < 1.0 else ask("kit:bar",ASIDE_FIRST)
 
 ## The crane is over the core on this rig: hooked on, coming down or not yet
 ## raised again.
@@ -274,11 +275,6 @@ func controls() -> Array[Dictionary]:
 		if not entry.is_empty():result.append(entry)
 	return result
 
-## The control a refusal names glows while it is fresh.
-func refusal_controls(reason: String) -> Array[Dictionary]:
-	var named: Dictionary = {RAISE_FIRST:"kit:up",OVER_FIRST:"kit:bar",ASIDE_FIRST:"kit:bar"}
-	return _entry(named[reason]) if named.has(reason) else ([] as Array[Dictionary])
-
 func _entry(action: String) -> Array[Dictionary]:
 	return controls().filter(func(entry):return entry.action == action)
 
@@ -327,7 +323,7 @@ func kit_error(id: String, direction: int) -> String:
 	if not core_here() and clear():return CORE_FIRST
 	match id:
 		"bar":
-			if lift < 1.0:return RAISE_FIRST
+			if lift < 1.0:return ask("kit:up",RAISE_FIRST)
 			if direction != 0:return "" if kit_at_end(id,direction) else _way_error(lift,clampf(swing+direction*.02,0.0,1.0))
 			var held := ""
 			for way in [-1,1]:
@@ -336,7 +332,7 @@ func kit_error(id: String, direction: int) -> String:
 				if held.is_empty():return ""
 			return held
 		"down":
-			if swing > 0.0:return OVER_FIRST
+			if swing > 0.0:return ask("kit:bar",OVER_FIRST)
 			return "Press Up to raise the clamps." if direction == 0 and lift <= 0.0 else ""
 		"up":return "Swing the clamps with their bar." if direction == 0 and lift >= 1.0 else ""
 	return ""

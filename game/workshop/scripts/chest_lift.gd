@@ -152,7 +152,7 @@ func _sync_base() -> void:
 
 # The crane's trips ----------------------------------------------------------
 func start_error(uid: String = "") -> String:
-	if moving or not _at_stop(1):return RAISE_FIRST
+	if moving or not _at_stop(1):return ask("up",RAISE_FIRST)
 	return "" if uid in ["",BASE] or _base_at() == BED else FIRST_BEAM
 func receiving_error(uid: String = "", _destination: String = "") -> String:return start_error(uid)
 func seat_holds(_uid: String = "") -> bool:return true
@@ -227,10 +227,6 @@ func controls() -> Array[Dictionary]:
 		result.append(control_entry(ladder,"climb","Pit ladder",.25,{"point":global_transform*at,"verb":"Climb out"}))
 	return result
 
-## Its open pit stops what has wheels; the button that closes it glows.
-func refusal_controls(reason: String) -> Array[Dictionary]:
-	return controls().filter(func(entry):return entry.action == "up") if reason == RAISE_FIRST else ([] as Array[Dictionary])
-
 # In the manual the crane's trips to it ask for Up while it is down, and the finished floor for Down (author_chest_build.py).
 const MANUAL_COMMANDS = ["up","down"]
 func manual_commands() -> Array:return MANUAL_COMMANDS
@@ -278,7 +274,7 @@ func _way_out() -> Dictionary:
 
 func _beside_ladder(body: Object) -> String:
 	var named: String = Names.obstacle(game.model,body)
-	if named == Names.EQUIPMENT.service_crane:return Motion.CRANE_IN_THE_WAY
+	if named == Names.EQUIPMENT.service_crane:return Refusal.away(named,Motion.CRANE_IN_THE_WAY)
 	var away: String = Motion.away(game.model,body,"pit ladder")
 	return away if not away.is_empty() else "Clear the floor beside the pit ladder."
 
@@ -416,11 +412,11 @@ func _refusal(body: Object, run: int, other: String) -> String:
 		var frame := "lift frame" if _base_body() == null else "chest base"
 		return "Step out from under the %s."%frame if run < 0 else "Step clear of the %s."%frame
 	var named: String = Names.obstacle(game.model,body)
-	if named == Names.EQUIPMENT.parts_trolley:return "Roll the parts trolley off the lift."
-	if named == Names.EQUIPMENT.mobile_platform:return "Move the mobile platform off the lift."
-	if named == Names.EQUIPMENT.floor_hoist:return "Roll the floor hoist off the lift."
+	if named == Names.EQUIPMENT.parts_trolley:return Refusal.away(named,"Roll the parts trolley off the lift.")
+	if named == Names.EQUIPMENT.mobile_platform:return Refusal.away(named,"Move the mobile platform off the lift.")
+	if named == Names.EQUIPMENT.floor_hoist:return Refusal.away(named,"Roll the floor hoist off the lift.")
 	if body is Node and body.has_meta("hoist_load"):return "Lift the %s off the lift with the floor hoist."%named
-	if named == Names.EQUIPMENT.service_crane:return Motion.CRANE_IN_THE_WAY
+	if named == Names.EQUIPMENT.service_crane:return Refusal.away(named,Motion.CRANE_IN_THE_WAY)
 	if body is CollisionObject3D and body.collision_layer & (PhysicsLayers.LOOSE_PARTS | PhysicsLayers.ASSEMBLIES) and not named.is_empty():
 		return "Move the loose %s off the lift."%Names.inline(named)
 	return other
@@ -464,7 +460,7 @@ func pit_error(footprint: AABB, pose: Transform3D) -> String:
 	for corner in [Vector2(0,0),Vector2(1,0),Vector2(1,1),Vector2(0,1)]:
 		var at := pose*(footprint.position+footprint.size*Vector3(corner.x,0,corner.y))
 		wheels.append(Vector2(at.x,at.z))
-	return "" if Geometry2D.intersect_polygons(pit,wheels).is_empty() else RAISE_FIRST
+	return "" if Geometry2D.intersect_polygons(pit,wheels).is_empty() else ask("up",RAISE_FIRST)
 
 func _pose() -> void:
 	head.position.y = height

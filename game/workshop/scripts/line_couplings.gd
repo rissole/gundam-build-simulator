@@ -215,13 +215,13 @@ func _show_hand(id: String) -> void:
 	game.hud.show_grip(Vector2(-1,-1) if off else game.camera.unproject_position(at)+Vector2.UP.rotated(hand)*RING_PX)
 
 ## Names the end still to join, for a part that waits for them all.
-func gate_refusal(reason: String) -> String:
+func gate_refusal(reason: String, machines: Array = []) -> String:
 	var open: Array=specs.keys().filter(func(id):return fitted(id) and not made[id])
 	# The two rear-up covers wait only for the connections worked up
 	# there. Keep the rig's own refusal until the leg is in position.
-	if reason=="Roll the leg rear up first.":
-		var rail=game.equipment.get_equipment("leg_rail")
-		if not rail.gate_refusal(reason).is_empty():return reason
+	var rail=game.equipment.get_equipment("leg_rail")
+	if machines.has(rail):
+		if not rail.rear_up_refusal().is_empty():return reason
 		open=open.filter(func(id):return not specs[id].get("front_up",false))
 		if open.is_empty():return reason
 		var spec: Dictionary=specs[open[0]]

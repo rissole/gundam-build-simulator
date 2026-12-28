@@ -151,7 +151,6 @@ var _takes: Array = []
 var _takes_of := -1
 var _place: Dictionary = {}
 var _came_out := true
-var _asked: Dictionary = {}
 
 func setup(workshop: Node3D, layout: Node) -> void:
 	game = workshop;equipment_id = "floor_hoist";name = "FloorHoist"
@@ -319,7 +318,7 @@ func _cart_place() -> Dictionary:
 
 ## Whether the trolley may not roll: a part on its deck hangs on this hook (parts_trolley.gd).
 func holds_cart() -> String:
-	return "" if _cart_place().is_empty() else _ask(["pump","unhook"],"Pump the %s off the parts trolley, or unhook it."%_named(load_uid))
+	return "" if _cart_place().is_empty() else ask(["pump","unhook"],"Pump the %s off the parts trolley, or unhook it."%_named(load_uid))
 
 ## A bay shows its next copy only once the last one is out of it.
 func _keep_back() -> void:
@@ -358,10 +357,10 @@ static func _flat(at: Vector3) -> Vector2:return Vector2(at.x,at.z)
 func _hook_error(uid: String) -> String:
 	var off := hook()-_stands(uid).origin
 	if _flat(off).length() > BESIDE:
-		if off.y > _reach(uid)+.002 and _covered(uid):return _ask(["lower","push"],"Lower the hook, then roll it over the %s."%_named(uid))
-		return _ask(["push"],"Roll the hook over the %s."%_named(uid))
-	if off.y > _reach(uid)+.002:return _ask(["lower"],"Lower the hook to the %s."%_named(uid))
-	if off.y < _reach(uid)-SLACK-.02:return _ask(["pump"],"Pump the hook up over the %s."%_named(uid))
+		if off.y > _reach(uid)+.002 and _covered(uid):return ask(["lower","push"],"Lower the hook, then roll it over the %s."%_named(uid))
+		return ask(["push"],"Roll the hook over the %s."%_named(uid))
+	if off.y > _reach(uid)+.002:return ask(["lower"],"Lower the hook to the %s."%_named(uid))
+	if off.y < _reach(uid)-SLACK-.02:return ask(["pump"],"Pump the hook up over the %s."%_named(uid))
 	return ""
 
 ## Something lies over the part, too low for the arm to come in at this height.
@@ -399,18 +398,11 @@ func controls() -> Array[Dictionary]:
 
 func _knob(spun: Dictionary) -> Dictionary:return control_entry(parts.Knob,"lower","Floor hoist",.07,spun.merged({"point":parts.Knob.global_transform*Vector3(0,.02,0),"verb":"Lower"}))
 
-## A refusal that names controls to use: they glow while it is fresh (manual_control_guidance.gd).
-func _ask(actions: Array, refusal: String) -> String:
-	_asked[refusal] = actions
-	return refusal
-
-func refusal_controls(reason: String) -> Array[Dictionary]:
+func way_controls(asked: Array) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	# Another machine asks for it to be rolled away in the same words (chest_lift.gd, equipment_motion.gd).
-	var asked: Array = ["push"] if reason.begins_with("Roll the floor hoist") else _asked.get(reason,[])
 	# At the bar the way on is already in hand, unless it is the knob.
 	if gripped and asked == ["lower"]:result.append(_knob({"allowed":[body],"allow_body_hit":true}))
-	if gripped or asked.is_empty():return result
+	if gripped:return result
 	if asked.has("push"):result.append(_bar())
 	for entry in controls():
 		if entry.action != "push" and asked.has(entry.get("manual_command",entry.action)):result.append(entry)
@@ -433,14 +425,14 @@ func action_error(action: String) -> String:
 		"push":
 			if not gripped and game.model.hands_occupied():return game.model.set_down_first()
 			if seated and not _cart_place().is_empty():return holds_cart()
-			return _ask(["pump","unhook"],("Unhook the %s, or pump it up." if home_in() else "Pump the %s clear, or unhook it.")%_named(load_uid)) if seated else ""
+			return ask(["pump","unhook"],("Unhook the %s, or pump it up." if home_in() else "Pump the %s clear, or unhook it.")%_named(load_uid)) if seated else ""
 		"pump","lower":return game.model.set_down_first() if game.model.hands_occupied() else ""
 		"hook":
-			if not load_uid.is_empty():return _ask(["unhook"],"Unhook the %s first."%_named(load_uid))
+			if not load_uid.is_empty():return ask(["unhook"],"Unhook the %s first."%_named(load_uid))
 			if not laid.has(uid) and not waiting.has(uid):return "Unknown floor hoist control."
 			return game.model.set_down_first() if game.model.hands_occupied() else _hook_error(uid)
 		"turn":return game.model.set_down_first() if game.model.hands_occupied() else ""
-		"unhook":return "" if seated else _ask(["lower"],"Lower the %s to the floor first."%_named(load_uid))
+		"unhook":return "" if seated else ask(["lower"],"Lower the %s to the floor first."%_named(load_uid))
 	return "Unknown floor hoist control."
 
 func request(action: String) -> String:
@@ -585,10 +577,10 @@ func _rolls(tops: Array) -> Object:
 func _ground_error() -> String:
 	var tops := _tops(.2);var rolls := _rolls(tops)
 	var named := Names.inline(Names.obstacle(game.model,rolls)) if rolls != null else ""
-	if not named.is_empty():return _ask(["push"],"Roll the %s off the %s."%[_named(load_uid),named])
+	if not named.is_empty():return ask(["push"],"Roll the %s off the %s."%[_named(load_uid),named])
 	var level := _hang().origin.y+_box(load_uid).position.y
 	if rolls == null and tops.all(func(top):return not top.is_empty() and level-top.position.y <= .03):return ""
-	return _ask(["push"],"Roll the %s over flat floor."%_named(load_uid))
+	return ask(["push"],"Roll the %s over flat floor."%_named(load_uid))
 
 func _seat() -> void:
 	seated = true;_bob = Vector3(_bob.x,_bob.y-_gap(),_bob.z);_drift = Vector2.ZERO;_yaw_speed = 0.0
@@ -719,7 +711,7 @@ func _in_the_way(pose: Transform3D, rise: float) -> String:
 func _clear_of(against: Object) -> String:
 	if against == game.player or against == carried_body():return "Step clear of the hoist's arm."
 	if not _place.is_empty() and against == game.assembly_node(game.model.top_level(_place.owner)):return away_error(_place.owner,_place.sid)
-	return "Roll the floor hoist clear of the %s."%_called(against)
+	return ask("push","Roll the floor hoist clear of the %s."%_called(against))
 
 func _called(against: Object) -> String:
 	var named: String = Names.obstacle(game.model,against)
@@ -779,7 +771,7 @@ func _try(along: float, yaw: float, stuck: float) -> bool:
 	if deep > 0.0 and (stuck <= 0.0 or deep >= stuck):
 		if not _why.is_empty():return false
 		var against := _met
-		return _held_by(_ask(["lower"],"Lower the hook to roll under the %s."%_called(against)) if _fits_lower(to) else _clear_of(against))
+		return _held_by(ask(["lower"],"Lower the hook to roll under the %s."%_called(against)) if _fits_lower(to) else _clear_of(against))
 	for wheel in [Vector3(-.395,0,AXLE),Vector3(.395,0,AXLE),Vector3(-.33,0,.47),Vector3(.33,0,.47)]:
 		if not _floored(to*wheel,0.0):return _held_by(_no_floor(to))
 	if gripped:
@@ -811,7 +803,7 @@ func _held_by(reason: String) -> bool:
 
 func _no_floor(to: Transform3D) -> String:
 	var open: String = game.equipment.get_equipment("chest_lift").pit_error(ROUND,to)
-	return "Roll the floor hoist over flat floor." if open.is_empty() else open
+	return ask("push","Roll the floor hoist over flat floor.") if open.is_empty() else open
 
 func _strain(pose: Transform3D, feet: Vector3) -> Vector2:
 	var stood: Vector3 = pose.affine_inverse()*feet
@@ -969,19 +961,19 @@ func lets_in(owner: String, sid: String) -> bool:
 func away_error(owner: String, sid: String) -> String:
 	if _place.get("sid","") != sid or _place.owner != owner:return fetch_error(owner,sid) if piece_for(owner,sid).is_empty() else "Roll the %s up to its place."%_named(load_uid)
 	var named := _named(load_uid)
-	if home_in():return _ask(["unhook"],"Unhook the %s."%named)
-	if _guided(_hang()):return _ask(["lower"],"Lower the %s in."%named) if _down() else _ask(["push"],"Roll the %s in."%named)
+	if home_in():return ask(["unhook"],"Unhook the %s."%named)
+	if _guided(_hang()):return ask(["lower"],"Lower the %s in."%named) if _down() else ask(["push"],"Roll the %s in."%named)
 	var beside := _beside(_hang())
 	# The longer beams need to turn before the arms obstruct them. Offer the turn
 	# as soon as it can line up the part, including a diagonal approach from behind.
 	var away := _flat(_hang().origin-_place.to.origin).length()
-	if away >= (TURN_BY if _down() else AT_WORK):return _ask(["push"],"Roll the %s up to the %s."%[named,Names.inline(Names.assembly(game.model,owner))])
-	if absf(_askew(_hang())) > GUIDE_TURN:return _ask(["turn"],"Turn the %s."%named)
+	if away >= (TURN_BY if _down() else AT_WORK):return ask(["push"],"Roll the %s up to the %s."%[named,Names.inline(Names.assembly(game.model,owner))])
+	if absf(_askew(_hang())) > GUIDE_TURN:return ask(["turn"],"Turn the %s."%named)
 	if _down():
-		if _along(_hang()) < _place.far*OVER_IT:return _ask(["pump"],"Pump the %s up over its place."%named)
-	elif beside.y > GUIDE_HIGH:return _ask(["lower"],"Lower the %s to its place."%named)
-	elif beside.y < -GUIDE_HIGH:return _ask(["pump"],"Pump the %s up to its place."%named)
-	return _ask(["push"],"Roll the %s in line with its place."%named)
+		if _along(_hang()) < _place.far*OVER_IT:return ask(["pump"],"Pump the %s up over its place."%named)
+	elif beside.y > GUIDE_HIGH:return ask(["lower"],"Lower the %s to its place."%named)
+	elif beside.y < -GUIDE_HIGH:return ask(["pump"],"Pump the %s up to its place."%named)
+	return ask(["push"],"Roll the %s in line with its place."%named)
 
 func slide_in(owner: String, sid: String, _uid: String) -> String:return away_error(owner,sid)
 
@@ -1005,7 +997,7 @@ func heavy_sources(owner: String, sids: Array) -> Array[Dictionary]:
 			if _cart().grip == 0:result.append({"push":true,"node":_cart()._near_bar().node,"point":_cart()._near_bar().point})
 			break
 		# Beside it, what brings the hook onto it; else the bar.
-		var asked: Array = _asked.get(_hook_error(uid),[]) if _under() == uid else ["push"]
+		var asked: Array = Refusal.way(_hook_error(uid)).get("way",[]) if _under() == uid else ["push"]
 		for control in [["push",parts.Bar],["pump",parts.Handle],["lower",parts.Knob]]:
 			if asked.has(control[0]):result.append({"push":true,"node":control[1],"point":control[1].global_position})
 		break

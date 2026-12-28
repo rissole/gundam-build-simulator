@@ -514,7 +514,8 @@ func _end_reason(action: String) -> String:
 	return jog_error("drive-" if path>=last_phase-EPS else "lift+")
 func _runs(jog_action: String) -> bool:return jog_error(jog_action).is_empty() and not _jog_plan(jog_action).is_empty()
 ## What a jog asks for, in the player's words, from where the foot rig stands.
-func _ask(action: String) -> String:
+func _ask(action: String) -> String:return ask(control_action(action),_asks(action))
+func _asks(action: String) -> String:
 	var seat: bool = path>=last_phase-EPS
 	match action:
 		"lift+":return "Raise the foot rig."
@@ -530,19 +531,12 @@ func _ask(action: String) -> String:
 ## lever to the core prop to the ankle pins).
 func _first(reason: String, action: String) -> String:
 	var own := jog_error(action)
-	return reason if own.is_empty() else own
-## The control a refusal that names one of the foot rig's own moves sends the player to.
-func refusal_controls(reason: String) -> Array[Dictionary]:
-	var result: Array[Dictionary] = []
-	for action in JOGS:
-		if _ask(action)!=reason.replace(" first.",".") or not _runs(action) or kit==null:continue
-		var entry: Dictionary = kit.entry_for(control_action(action).trim_prefix("kit:"))
-		if not entry.is_empty():result.append(entry)
-	return result
+	return ask(control_action(action),reason) if own.is_empty() else own
 ## The same for a handle of the leg rig (its foot clamp) or the foot cradle.
 func _theirs(reason: String, machine: Node, id: String, direction: int) -> String:
 	var own: String = machine.kit_error(id,direction) if machine!=null and machine.get("kit")!=null else ""
-	return reason if own.is_empty() else own
+	if machine==null or not own.is_empty():return reason if own.is_empty() else own
+	return Refusal.to(machine.equipment_id,"kit:"+id,reason)
 func _clamp_in() -> String:return _theirs("Push the foot clamp in first.",_rail(),"clamp",1)
 func _clamp_open() -> String:return _theirs("Open the foot clamp first.",_rail(),"clamp",-1)
 
@@ -932,7 +926,7 @@ func motion_error(from: float, to: float, pullback: float = -1, park_to: float =
 		var named: String = PlayerNames.obstacle(game.model,collider)
 		if not named.is_empty():
 			named = PlayerNames.inline(named)
-			return "The "+named+" blocks the foot rig. Move the "+named+" clear."
+			return Refusal.away(named,"The "+named+" blocks the foot rig. Move the "+named+" clear.")
 	return str(hit.get("error",""))
 
 ## The floor and the pit's own solids: the support passes through the slotted floor plate.

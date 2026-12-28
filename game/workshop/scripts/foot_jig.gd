@@ -284,7 +284,7 @@ func forefoot_pose(offset: float = carriage, degrees: float = roll_deg) -> Trans
 func station_error(build: String, station: String) -> String:
 	if station=="foot_prop":return "" if prop_stop()=="prep" and not moving else _raise_prop()
 	if roll_stop()!="0":return _first("Roll the foot upright first.","roll-")
-	return "" if carriage_stop()=="build" and not moving else "Move the toe carriage to BUILD."
+	return "" if carriage_stop()=="build" and not moving else ask("kit:carriage","Move the toe carriage to BUILD.")
 
 func _location(id: String) -> String:return str(game.model.assemblies[id].location) if game.model.assemblies.has(id) else ""
 func foot_on_jig() -> bool:return _location(FOOT)=="support:foot_jig"
@@ -475,28 +475,18 @@ func _first(reason: String, action: String) -> String:
 	_asking.append(action)
 	var error := action_error(action)
 	_asking.erase(action)
-	return reason if error.is_empty() else error
+	return ask(_handle(action),reason) if error.is_empty() else error
+## The kit handle that does `action` ("prop-", "clamps").
+static func _handle(action: String) -> String:return "kit:"+action.trim_suffix("+").trim_suffix("-")
 var _asking: Array[String] = []
 
 func _raise_prop() -> String:
-	return "Raise the core prop to PREP." if prop_stop()=="prep" else _first("Raise the core prop to PREP.","prop+")
+	return ask("kit:prop","Raise the core prop to PREP.") if prop_stop()=="prep" else _first("Raise the core prop to PREP.","prop+")
 
 ## An armour slot's gate asks for the rear clamps: the same rule holds for it.
-func gate_refusal(reason: String) -> String:
+func gate_refusal(reason: String, _machines: Array = []) -> String:
 	if not rear_clamps_closed or not foot_on_jig():return reason
 	return _first("Open the rear clamps first.","clamps")
-
-## The control each of these refusals sends the player to.
-const REFUSAL_CONTROLS = {"Retract the core prop first.":"prop","Raise the core prop to PREP.":"prop",
-	"Roll the foot upright first.":"roll","Roll the foot upright.":"roll","Roll the foot onto its side.":"roll",
-	"Close the rear clamps first.":"clamps","Open the rear clamps first.":"clamps","Close the toe clamp first.":"toe","Open the toe clamp first.":"toe",
-	"Bring the carriage to a stop.":"carriage","Bring the carriage to the forefoot.":"carriage","Move the toe carriage to BUILD.":"carriage","Stow the toe carriage first.":"carriage"}
-func refusal_controls(reason: String) -> Array[Dictionary]:
-	var result: Array[Dictionary] = []
-	if REFUSAL_CONTROLS.has(reason) and kit != null:
-		var entry: Dictionary = kit.entry_for(REFUSAL_CONTROLS[reason])
-		if not entry.is_empty():result.append(entry)
-	return result
 
 func action_error(action: String) -> String:
 	if game.paused:return "Resume first."
@@ -525,12 +515,12 @@ func action_error(action: String) -> String:
 				if forefoot_joined() and not _drives_pinned("toe_drive"):return "Pin the forefoot actuator first."
 				return ""
 			if not foot_on_jig():return "The foot is on the sole support. Use the foot rig."
-			if carriage_stop() not in ["build","joined"]:return "Bring the carriage to the forefoot."
+			if carriage_stop() not in ["build","joined"]:return ask("kit:carriage","Bring the carriage to the forefoot.")
 			return ""
 	if not foot_on_jig() and not action.begins_with("carriage"):return "The foot is on the sole support. Use the foot rig."
 	if action.begins_with("roll"):
 		if prop_stop()!="retracted":return _first("Retract the core prop first.","prop-")
-		if carriage_stop()=="between":return "Bring the carriage to a stop."
+		if carriage_stop()=="between":return ask("kit:carriage","Bring the carriage to a stop.")
 		if not sole_parked():return _carrier()._first("Lower the foot rig first.","lift-")
 		if _rear_rails() and not rear_clamps_closed:return _first("Close the rear clamps first.","clamps")
 		if (forefoot_on_carriage() or (forefoot_joined() and not _forefoot_held())) and not toe_clamp_closed:return _first("Close the toe clamp first.","toe")
@@ -618,7 +608,7 @@ func _beams_obstacle(hit: Dictionary) -> String:
 	if str(hit.get("kind",""))=="player":return "Step away from the clamp beams."
 	var named: String = Names.inline(Names.obstacle(game.model,hit.get("collider")))
 	if named.is_empty() and str(hit.get("kind",""))=="structure":return "Clear the way for the clamp beams."
-	return "Move the %s away from the clamp beams." % (named if not named.is_empty() else "part")
+	return Refusal.away(named,"Move the %s away from the clamp beams." % (named if not named.is_empty() else "part"))
 
 ## The beams go where they belong by themselves, through the same guarded
 ## sweep as every jog: a person, a part or a machine in their way holds them

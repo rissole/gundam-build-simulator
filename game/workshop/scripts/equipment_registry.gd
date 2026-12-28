@@ -8,6 +8,7 @@ const Sweep = preload("res://scripts/motion_sweep.gd")
 const Motion = preload("res://scripts/equipment_motion.gd")
 const Objectives = preload("res://scripts/manual_objectives.gd")
 const Names = preload("res://scripts/player_names.gd")
+const Refusal = preload("res://scripts/refusal.gd")
 var _deck_cargo = preload("res://scripts/loose_deck_cargo.gd").new()
 ## How far above a deck a jumping player still counts as riding it. A full jump
 ## (JUMP_SPEED 5.2 m/s against 14 m/s² gravity) peaks at 0.97 m; dropping the rider
@@ -174,7 +175,7 @@ func slot_state_error(owner: String, sid: String) -> String:
 	var machines: Array = Objectives.machines(condition).map(get_equipment).filter(func(machine):return machine != null)
 	if not machines.any(func(machine):return machine.get("moving") == true) and Objectives.proves(game,Objectives._bind(condition,owner)):return ""
 	# The machine it waits on may first need something else done.
-	for machine in machines:refusal = machine.gate_refusal(refusal)
+	for machine in machines:refusal = machine.gate_refusal(refusal,machines)
 	return refusal
 
 ## Every gated slot that holds its machines, indexed by each machine id its condition reads and by
@@ -311,10 +312,13 @@ func in_the_way(build: String, station: String) -> String:
 		if not other.is_empty():return other
 	return ""
 
-## The controls a refusal names, whichever machine gave it.
+## The controls a refusal sends the player to, whichever machine gave it.
 func refusal_controls(reason: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if reason.is_empty():return result
+	var asked := Refusal.way(reason)
+	var machine = get_equipment(asked.machine) if not asked.is_empty() else null
+	if machine != null:result.append_array(machine.way_controls(asked.way))
 	for equipment in all():result.append_array(equipment.refusal_controls(reason))
 	return result
 

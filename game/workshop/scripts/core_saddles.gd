@@ -45,7 +45,7 @@ func lies_loose() -> bool:return _location() == "station:"+RIG
 func on_rig() -> bool:return _location() in ["station:"+RIG,"support:"+RIG]
 
 func station_error(_build: String = "") -> String:
-	if supports.template != PREPARED:return INSERT_FIRST
+	if supports.template != PREPARED:return ask("insert",INSERT_FIRST)
 	if supports.moving or supports.height != 0:return LOWER_FIRST
 	return "" if _location(PREPARED) == "support:core_store" or game.model.assemblies[PREPARED].parent == "chest" else CORE_FIRST
 
@@ -100,7 +100,5 @@ func manual_effect(objective: Dictionary) -> Dictionary:return {"loaded":true} i
 func manual_control_actions(_objective: Dictionary) -> Array:return []
 func manual_load(objective: Dictionary) -> Dictionary:return {"build":BUILD,"station":RIG} if objective.get("command","") == LOAD else {}
 ## What readies the saddles: INSERT, while other supports are on the rig.
-func refusal_controls(reason: String) -> Array[Dictionary]:
-	var found: Array[Dictionary] = []
-	if reason == INSERT_FIRST:found.assign(supports.controls().filter(func(entry):return entry.get("cycle_templates",false)))
-	return found
+func way_controls(_way: Array) -> Array[Dictionary]:
+	return supports.controls().filter(func(entry):return entry.get("cycle_templates",false))

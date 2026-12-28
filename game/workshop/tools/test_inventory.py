@@ -192,6 +192,7 @@ ROUTINE = (
     'shoulder_content_test',
     'shelf_storage_test',
     'slot_state_gate_test',
+    'refusal_test',  # Which control a refusal lights, whatever its words (refusal.gd).
     'source_assets',
     'stage_contract_test',
     'stage_picker_test',

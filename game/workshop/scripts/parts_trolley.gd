@@ -609,7 +609,7 @@ func away_error(owner: String, sid: String) -> String:
 ## For the glow at a connection: green waits for the aim here (targeting.gd's own ghost).
 func lets_in(_owner: String, _sid: String) -> bool:return false
 
-func _roll_up(owner: String) -> String:return "Roll the parts trolley up to the %s."%Names.inline(Names.assembly(game.model,owner))
+func _roll_up(owner: String) -> String:return ask("push","Roll the parts trolley up to the %s."%Names.inline(Names.assembly(game.model,owner)))
 
 ## The heavy part on its shelf the player aims at.
 func _shelf_entry() -> Dictionary:
@@ -952,11 +952,11 @@ func _move(from: Transform3D, to: Transform3D, yaw: float) -> void:
 	game.player.rotate_y(yaw)
 	_place_player()
 
-## The bars glow while a refusal asks for the trolley (manual_control_guidance.gd).
-func refusal_controls(reason: String) -> Array[Dictionary]:
-	var result: Array[Dictionary] = []
-	if reason.begins_with("Roll the parts trolley") and grip==0:result.assign([_bar(1),_bar(-1)])
-	return result
+## Asked to be rolled, both its bars glow (refusal.gd), from anywhere.
+func way_controls(_way: Array) -> Array[Dictionary]:
+	var bars_to_push: Array[Dictionary] = []
+	if grip==0:bars_to_push.assign([_bar(1),_bar(-1)])
+	return bars_to_push
 
 func _stand(at: Transform3D) -> void:
 	global_transform = at

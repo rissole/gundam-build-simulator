@@ -3,6 +3,7 @@ extends RefCounted
 ## and intentional contact exclusions; this owns the horizon and obstacle feedback.
 const Sweep = preload("res://scripts/motion_sweep.gd")
 const Names = preload("res://scripts/player_names.gd")
+const Refusal = preload("res://scripts/refusal.gd")
 const LOOKAHEAD = 0.25
 const STRUCTURE = PhysicsLayers.WORLD
 const PARTS = PhysicsLayers.LOOSE_PARTS
@@ -61,8 +62,8 @@ static func _passable(equipment: Node, excluded: Array[RID]) -> Array[RID]:
 ## What takes away a thing that rolls or lies loose, standing at `place`; "" for anything else.
 static func away(model, body: Object, place: String) -> String:
 	var named: String = Names.obstacle(model,body)
-	if named in [Names.EQUIPMENT.parts_trolley,Names.EQUIPMENT.floor_hoist]:return "Roll the %s away from the %s."%[named,place]
-	if named == Names.EQUIPMENT.mobile_platform:return "Move the mobile platform away from the %s."%place
+	if named in [Names.EQUIPMENT.parts_trolley,Names.EQUIPMENT.floor_hoist]:return Refusal.away(named,"Roll the %s away from the %s."%[named,place])
+	if named == Names.EQUIPMENT.mobile_platform:return Refusal.away(named,"Move the mobile platform away from the %s."%place)
 	if named.is_empty() or not body is CollisionObject3D:return ""
 	if body.has_meta("hoist_load"):return "Lift the %s away from the %s with the floor hoist."%[Names.inline(named),place]
 	return "Move the loose %s away from the %s."%[Names.inline(named),place] if body.collision_layer & PARTS else ""
@@ -98,11 +99,11 @@ static func describe(equipment: Node, hit: Dictionary) -> Dictionary:
 		var machine: String = Names.EQUIPMENT.get(str(equipment.get("equipment_id")),"machine")
 		var hit_name: String = Names.obstacle(game.get("model"),body) if is_instance_valid(body) and game.get("model") is AssemblyModel else ""
 		# A dock button runs its tower one way only: move what can move.
-		if hit_name == Names.EQUIPMENT.mobile_platform and str(equipment.get("jog")).begins_with("rise"):message = "Move the mobile platform clear."
-		elif hit_name == Names.EQUIPMENT.parts_trolley:message = "Move the parts trolley clear."
-		elif hit_name == Names.EQUIPMENT.floor_hoist:message = "Roll the floor hoist clear."
+		if hit_name == Names.EQUIPMENT.mobile_platform and str(equipment.get("jog")).begins_with("rise"):message = Refusal.away(hit_name,"Move the mobile platform clear.")
+		elif hit_name == Names.EQUIPMENT.parts_trolley:message = Refusal.away(hit_name,"Move the parts trolley clear.")
+		elif hit_name == Names.EQUIPMENT.floor_hoist:message = Refusal.away(hit_name,"Roll the floor hoist clear.")
 		# Left hanging over the leg by a rider who got off: its console, which then glows, flies it to its next trip.
-		elif hit_name == Names.EQUIPMENT.service_crane and machine != hit_name:message = CRANE_IN_THE_WAY
+		elif hit_name == Names.EQUIPMENT.service_crane and machine != hit_name:message = Refusal.away(hit_name,CRANE_IN_THE_WAY)
 		else:
 			message = (HITS % [Names.inline(machine),Names.inline(hit_name)]) if not hit_name.is_empty() else "The %s is blocked. Send it back." % Names.inline(machine)
 			hit_scenery = Names.inline(hit_name)

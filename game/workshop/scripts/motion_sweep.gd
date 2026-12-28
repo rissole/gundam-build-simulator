@@ -366,5 +366,6 @@ static func _report(error: String, collider: Object, index: int, label: String) 
 		var named: String = names.movable(collider)
 		if not named.is_empty():
 			error = "The "+named+" blocks "+error.trim_prefix("Clear ").replace(" ({collider})","")+" Move the "+named+" clear."
+			error = preload("res://scripts/refusal.gd").away(named,error)
 	# Node names are internal ids: players see the outlined obstacle instead.
 	return {"error":error.replace(" ({collider})","").replace("{collider}","the obstruction"),"index":index,"collider":collider}

@@ -17,6 +17,7 @@ const GHOST_READY = RigTarget.GHOST_READY_COLOR
 const Sweep = preload("res://scripts/motion_sweep.gd")
 const CraneRoute = preload("res://scripts/crane_route.gd")
 const Names = preload("res://scripts/player_names.gd")
+const Refusal = preload("res://scripts/refusal.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
 const RigSounds = preload("res://scripts/rig_sounds.gd")
 ## The GLB origin is the cable seat on top of the hook block; by default it hangs
@@ -737,7 +738,7 @@ func _teleport_ignored() -> Array[RID]:
 
 func _in_the_way(hit: Dictionary, place: String) -> String:
 	var named: String = Names.obstacle(game.model,hit.get("collider"))
-	return "Clear the space at the %s."%place if named.is_empty() else "Move the %s away from the %s."%[Names.inline(named),place]
+	return "Clear the space at the %s."%place if named.is_empty() else Refusal.away(named,"Move the %s away from the %s."%[Names.inline(named),place])
 
 func halt() -> void:
 	velocity = Vector3.ZERO;_refused = {};_over_judged = {}

@@ -106,14 +106,8 @@ func busy_reason(subject: String) -> String:
 func placement_error(owner: String, slot: String) -> String:
 	if not bands.has(owner) or slot != bands[owner].spec.groups["BP-312"][0]:return ""
 	if not _ready_to_turn(owner):return ""
-	if bands[owner].made.has("open") and bands[owner].at != 0.0:return OPEN
-	return "" if bands[owner].made.has("shut") else UNTRIED
-
-func refusal_controls(reason: String) -> Array[Dictionary]:
-	if reason not in [UNTRIED,OPEN]:return []
-	return controls().filter(func(entry):
-		var owner: String = entry.on_build
-		return placement_error(owner,bands[owner].spec.groups["BP-312"][0]) == reason)
+	if bands[owner].made.has("open") and bands[owner].at != 0.0:return ask("swing:"+owner,OPEN)
+	return "" if bands[owner].made.has("shut") else ask("swing:"+owner,UNTRIED)
 
 
 func _offer(owner: String) -> bool:

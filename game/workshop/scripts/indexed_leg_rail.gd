@@ -237,9 +237,12 @@ func _rear_up_next() -> String:
 	return _first("Roll the leg rear up first.","roll",1) if absf(roll_deg-180)>EPS else ""
 
 ## A slot fitted only with the leg rear up asks for the roll: the same way there.
-func gate_refusal(reason: String) -> String:
-	if reason!="Roll the leg rear up first.":return reason
-	return "Wait for the leg rig to stop." if moving else _rear_up_next()
+func gate_refusal(reason: String, _machines: Array = []) -> String:
+	var own := rear_up_refusal()
+	return reason if own.is_empty() else own
+
+## What keeps the leg from lying rear up now, or "" once it does.
+func rear_up_refusal() -> String:return "Wait for the leg rig to stop." if moving else _rear_up_next()
 
 ## What a walkway waits for before the leg can be raised for it: a leg at the build
 ## station with its beam on, held at both ends, then whatever the lift waits for.

@@ -3,6 +3,7 @@ extends RefCounted
 ## Input-independent ownership, compatibility, prerequisites and build history.
 signal changed
 const Names = preload("res://scripts/player_names.gd")
+const Refusal = preload("res://scripts/refusal.gd")
 var definitions: Dictionary = {}
 var items: Dictionary = {}
 var assemblies: Dictionary = {}
@@ -602,7 +603,7 @@ func machine_takes(kind: String) -> bool:
 ## "Lift the ‹part› with the crane." for parts hands cannot carry.
 func _machine_move(verb: String, kind: String) -> String:
 	# What the floor hoist can't reach on its shelf comes to it on the trolley.
-	if verb == "Lift" and (definitions.parts[kind].get("carry","") == "trolley" or support_definitions.get("parts_trolley",{}).get("parts",[]).has(kind)):return "Roll the parts trolley up to the %s." % _part_name(kind)
+	if verb == "Lift" and (definitions.parts[kind].get("carry","") == "trolley" or support_definitions.get("parts_trolley",{}).get("parts",[]).has(kind)):return Refusal.away("parts trolley","Roll the parts trolley up to the %s." % _part_name(kind))
 	return "%s the %s with the %s." % [verb,_part_name(kind),Names.inline(Names.handler(self,kind))]
 
 ## "Set down the ‹held part or build› first."

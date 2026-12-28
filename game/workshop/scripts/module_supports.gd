@@ -357,7 +357,7 @@ func clamps_error(assembly: String) -> String:
 ## work behind the rig. Not in source_error, which also picks the crane's next load.
 func lift_error(assembly: String="pelvis") -> String:
 	if assembly!="pelvis" or source_release!=0 or _location()!="support:"+spec.source_support:return ""
-	return PLATFORM_IN_WAY if _is_platform(motion_contact(height,height,0,1,jaws,jaws).get("collider")) else ""
+	return Refusal.away("mobile platform",PLATFORM_IN_WAY) if _is_platform(motion_contact(height,height,0,1,jaws,jaws).get("collider")) else ""
 
 const PLATFORM_IN_WAY := "Move the mobile platform away from the hip rig."
 func _is_platform(collider: Variant) -> bool:
@@ -502,7 +502,7 @@ func source_contact(value: float, _assembly: String="pelvis") -> String:
 
 func motion_error(from_h: float,to_h: float,from_release: float,to_release: float,from_jaws: Array,to_jaws: Array) -> String:
 	var contact: Dictionary=motion_contact(from_h,to_h,from_release,to_release,from_jaws,to_jaws)
-	if from_release!=to_release and template=="pelvis" and _is_platform(contact.get("collider")):return PLATFORM_IN_WAY
+	if from_release!=to_release and template=="pelvis" and _is_platform(contact.get("collider")):return Refusal.away("mobile platform",PLATFORM_IN_WAY)
 	return contact.get("error","")
 
 ## The rig's own sweep of that move: {} when clear, else MotionSweep's contact.
