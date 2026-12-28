@@ -1,158 +1,543 @@
 extends WorkshopEquipment
-## The bench frame stays fixed. Each station is the parent of its suspended
-## build, so a change of basis carries the whole assembly between physics ticks.
-const INK = Color("eef5f4")
-const SENSITIVITY = .006
-const Names = preload("res://scripts/player_names.gd")
-var stands := {}
-## A bench's long hold -> {"stands", "turn", "tilt"}. Either of its two
-## stands' pods turns the long work while it hangs there
-## (workshop_world._make_span).
-var spans := {}
-var span_of := {}
-var entries: Array[Dictionary] = []
+## Work hung on a workbench turns in the player's hand: R held or tapped over it, or the
+## right button, then the mouse (desktop_input.gd). It follows the hand from wherever they
+## stand, so its axes are the camera's, never the bench's. A click that means a place the
+## work itself hides brings that place round to them (offer()), and the manual's arc shows
+## that same way. The bench stays still: each station is the parent of its suspended build,
+## so a change of basis carries the whole assembly between physics ticks. A hold only takes
+## work with room to turn any way (SolidHandling.fits_station()).
+## Three machines have a say in how their work goes round: work_freedom(station), the ways
+## it is free to go, seat_work(station,pose), how it sits when turned to that, and
+## work_goal(station), how the manual wants it now.
+## Saved: how the work on each hold is turned.
 const Finish = preload("res://scripts/control_finish.gd")
-var dark: Material
+const Outline = preload("res://scripts/interaction_outline.gd")
+const MACHINES = ["coil_winder","engine_crank","pump_drive"]
+const INK = Color("eef5f4")
+## Radians a pixel: a comfortable swipe is about a quarter turn.
+const SPEED = .010
+const SNAP = PI/4
+const BRING_SECONDS = .4
+## How far from its hold's middle work may reach (the long hold's radius).
+const ROOM = .8
+const HOVER = Color("7f959d")
+const HELD = Color("59f0ba")
+## Where a place can be seen from is tried from this many sides, this far off, and a side
+## counts as open by how much of what lies within WIDE of it is open too.
+const SIDES = 128
+const OFF = 1.2
+const WIDE = PI/6
+## What a way round costs in radians beside its own turn: a place seen edge on, one that
+## lands off the crosshair, and changing the way already shown.
+const EDGE_ON = 1.2
+const OFF_AIM = 2.0
+const CHANGE = .35
+const LOOK_SECONDS = .1
+## How far past the first sight of a place work that only rolls goes, in radians.
+const PAST = .25
+## Station -> {"pose": how its work is turned from as it was hung, in the bench's frame,
+## "hand": where the hand has it, before any snap or catch, "snap", "bring": {}}.
+var stands := {}
+var outline: Node3D
+static var _sides: PackedVector3Array = []
+static var _beside: Array[PackedInt32Array] = []
+var _openings := {}
+## The way last shown: {"key","axis"}.
+var _kept := {}
+var _offered := {}
+var _offered_for := ""
+var _offered_age := INF
 
 func setup(workshop: Node) -> void:
 	game = workshop
 	equipment_id = "work_stands"
 	click_operates = false
-	dark = game.material(Color("233940"))
+	var dark: Material = game.material(Color("233940"))
 	for bench in preload("res://scripts/workshop_world.gd").benches():
-		for spec in bench.stations:_stand(spec,bench.top)
-		if bench.has("span"):
-			spans[bench.span.id] = {"stands":bench.stations.map(func(spec):return spec.id),"turn":0.0,"tilt":0.0}
-			for spec in bench.stations:span_of[spec.id] = bench.span.id
+		for spec in bench.stations:
+			_hold(spec.id)
+			var pad: MeshInstance3D = game.box(self,Vector3(spec.x,bench.top+.025,spec.z),Vector3(.50,.05,.32),dark,true)
+			var table := MeshInstance3D.new()
+			table.mesh = Finish.mesh("table")
+			table.position = Vector3.UP*.026
+			table.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			pad.add_child(table)
+			game.sign_text(self,spec.letter,Vector3(spec.x,bench.top+.025,spec.z+.162),20,INK,.0014)
+		if bench.has("span"):_hold(bench.span.id)
+	outline = Outline.new()
+	add_child(outline)
+	game.model.changed.connect(func():square.call_deferred())
 
-func _part(parent: Node3D, kind: String, at: Vector3) -> MeshInstance3D:
-	var node := MeshInstance3D.new()
-	node.mesh = Finish.mesh(kind)
-	node.position = at
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	parent.add_child(node)
-	return node
+func _hold(id: String) -> void:
+	stands[id] = {"pose":Basis.IDENTITY,"hand":Basis.IDENTITY,"snap":false,"bring":{}}
 
-func _stand(spec: Dictionary, top: float) -> void:
-	var pad: MeshInstance3D = game.box(self,Vector3(spec.x,top+.025,spec.z),Vector3(.50,.05,.32),dark,true)
-	_part(pad,"table",Vector3.UP*.026)
-	var pod: Dictionary = spec.pod
-	var z: float = (pod.z0+pod.z1)/2
-	var height: float = pod.top-top
-	var size := Vector3(pod.x1-pod.x0,height,pod.z1-pod.z0)
-	var housing: MeshInstance3D = game.box(self,Vector3(spec.x,top+height/2,z),size,dark,true)
-	housing.mesh = Finish.mesh("pod",size)
-	housing.material_override = null
-	var dial := _part(self,"turn",Vector3(pod.turn,pod.top+.012,z))
-	var wheel := _part(self,"tilt",Vector3(pod.tilt,pod.top+.024,z))
-	wheel.rotation.z = PI/2
-	for axis in ["turn","tilt"]:
-		var control := dial if axis=="turn" else wheel
-		var action: String = axis+":"+spec.id
-		control.name = spec.id+"_"+axis
-		entries.append(control_entry(control,action,"Stand %s %s"%[spec.letter,axis],.078,
-			{"input":"drag","point":control.global_position}))
-	game.sign_text(self,spec.letter,Vector3(spec.x,top+height/2,pod.z1+.002),20,INK,.0014)
-	stands[spec.id] = {"turn":0.0,"tilt":0.0,"dial":dial,"wheel":wheel,"pad":pad}
-
-## The winder takes over its stand dial while winding.
-func controls() -> Array[Dictionary]:
-	var winder: Node = game.equipment.get_equipment("coil_winder")
-	return entries if winder == null else entries.filter(func(entry):return not winder.claims(entry.action))
-
-func action_error(action: String) -> String:
-	if not stands.has(action.get_slice(":",1)) or action.get_slice(":",0) not in ["turn","tilt"]:return "Unknown stand control."
-	var long := rolling(driven(action.get_slice(":",1)))
-	return "" if long.is_empty() or action.begins_with("tilt:") else "Tilt the %s instead."%Names.inline(Names.assembly(game.model,long))
-
-## The build on station `id` that only rolls there, or "": one too long to swing
-## round on its bench (station_hold `turns` false, the knee cylinder).
-func rolling(id: String) -> String:
-	if not spans.has(id):return ""
-	for build in game.model.assemblies:
-		if str(game.model.assemblies[build].location) == "station:"+id:return "" if game.station_turns(build) else build
-	return ""
-
-## Before `build` hangs on a long hold it can't turn on, every free one swings
-## back in line with its bench and level (another build may have left it turned).
-func square(build: String) -> void:
-	if game.station_turns(build):return
-	for id in spans:
-		if spans[id].turn == 0.0 and spans[id].tilt == 0.0 or game.model.assemblies.keys().any(func(other):return other != build and str(game.model.assemblies[other].location).trim_prefix("station:") in [id]+spans[id].stands):continue
-		spans[id].turn = 0.0
-		spans[id].tilt = 0.0
-		_pose(id)
-
-## The station a stand's pods turn: its bench's long hold while long work hangs
-## there, else the stand itself.
-func driven(id: String) -> String:
-	var span: String = span_of.get(id,"")
-	if span.is_empty():return id
-	for build in game.model.assemblies:
-		if str(game.model.assemblies[build].location) == "station:"+span:return span
-	return id
-
-func drag(action: String, motion: Vector2, reset := false) -> void:
-	var id := driven(action.get_slice(":",1))
-	var axis := action.get_slice(":",0)
-	var winder: Node = game.equipment.get_equipment("coil_winder")
-	if winder != null and axis != "tilt" and winder.holds(id):return
-	var stand: Dictionary = spans[id] if spans.has(id) else stands[id]
-	if axis in ["turn","both"] and (reset or rolling(id).is_empty()):
-		stand.turn = 0.0 if reset else wrapf(stand.turn+motion.x*SENSITIVITY,-PI,PI)
-	if axis in ["tilt","both"]:
-		stand.tilt = 0.0 if reset else wrapf(stand.tilt+motion.y*SENSITIVITY,-PI,PI)
-	var crank: Node = game.equipment.get_equipment("engine_crank")
-	if crank != null and spans.has(id):crank.index_bell(id,stand)
-	var pump: Node = game.equipment.get_equipment("pump_drive")
-	if pump != null and axis in ["tilt","both"]:pump.index_pump(id,stand)
-	_pose(id)
-
-## Poses the table, dial and wheel.
-func _pose(id: String) -> void:
-	var stand: Dictionary = spans[id] if spans.has(id) else stands[id]
-	var turn := Basis(Vector3.UP,stand.turn)
-	var tilt := Basis(Vector3.RIGHT,stand.tilt)
-	# The fixed bench axle tilts the entire rotating table.
-	game.stations[id].basis = tilt*turn*game.PREP_BASIS
-	for pod in (spans[id].stands if spans.has(id) else [id]):
-		stands[pod].dial.basis = turn
-		stands[pod].wheel.basis = tilt*Basis(Vector3.BACK,PI/2)
-
-## The control entry that brings stand `id`'s work round, or {}: its TURN dial,
-## or its TILT wheel under work that only rolls.
-func turn_control(id: String) -> Dictionary:
-	var action: String = "turn:" if rolling(id).is_empty() else "tilt:"
-	if spans.has(id):id = spans[id].stands[0]
-	for entry in entries:
-		if entry.action == action+id:return entry
-	return {}
-
-## Stand `id`'s TILT wheel, or {}.
-func tilt_control(id: String) -> Dictionary:
-	if spans.has(id):id = spans[id].stands[0]
-	for entry in entries:
-		if entry.action == "tilt:"+id:return entry
-	return {}
-
-## The stand whose work last asked to be tilted (targeting.gd stand_request()): its wheel glows with that refusal while the work hangs there.
-var tilt_asked := ""
-func refusal_controls(reason: String) -> Array[Dictionary]:
-	var result: Array[Dictionary] = []
-	if reason == "Tilt the stand" and not tilt_asked.is_empty() and game.model.assemblies.values().any(func(a):return str(a.location) == "station:"+tilt_asked):result.append(tilt_control(tilt_asked))
+# ------------------------------------------------------------------ what hangs where
+## Station -> the build on it.
+func hung() -> Dictionary:
+	var result := {}
+	for id in stands:
+		var build := work_on(id)
+		if not build.is_empty():result[id] = build
 	return result
 
-## The world axis, through the station, that a positive TURN spins stand `id`'s
-## work about (right-handed), or a positive TILT where work only rolls. The tilt
-## and the bench's own pose tip it.
-func turn_axis(id: String) -> Vector3:
-	if not rolling(id).is_empty():return tilt_axis(id)
-	var tilt: float = spans[id].tilt if spans.has(id) else stands[id].tilt
-	return (_bench(id)*(Basis(Vector3.RIGHT,tilt)*Vector3.UP)).normalized()
+func work_on(id: String) -> String:
+	if not is_instance_valid(game.stations.get(id)):return ""
+	for child in game.stations[id].get_children():
+		if child is WorkshopPart and child.has_meta("assembly_id") and str(game.model.assemblies[child.get_meta("assembly_id")].location) == "station:"+id:return child.get_meta("assembly_id")
+	return ""
 
-## The same for a positive TILT.
-func tilt_axis(id: String) -> Vector3:return (_bench(id)*Vector3.RIGHT).normalized()
+## The workbench hold `owner`'s top-level build hangs on, or "".
+func hold_of(owner: String) -> String:
+	if not game.model.assemblies.has(owner):return ""
+	var location := str(game.model.assemblies[game.model.top_level(owner)].location)
+	var id := location.trim_prefix("station:")
+	return id if location.begins_with("station:") and stands.has(id) else ""
+
+## The build on `id` that only rolls there, or "": one too long to swing round on its
+## bench (station_hold `turns` false, the knee cylinder).
+func rolling(id: String) -> String:
+	var build := work_on(id)
+	return "" if build.is_empty() or game.station_turns(build) else build
+
+## A hold that nothing hangs on goes back as it was, so all work is hung the same way.
+func square() -> void:
+	for id in stands:
+		if stands[id].pose == Basis.IDENTITY or not is_instance_valid(game.stations.get(id)):continue
+		if not game.stations[id].get_children().any(func(child):return child is CollisionObject3D):set_pose(id,Basis.IDENTITY)
+
+func _machines() -> Array:
+	return MACHINES.map(func(id):return game.equipment.get_equipment(id)).filter(func(machine):return machine != null)
+
+## Which ways the work on `id` turns now: ZERO any way, an axis in the bench's frame about
+## that alone, null not at all.
+func freedom(id: String) -> Variant:
+	var build := work_on(id)
+	if build.is_empty():return null
+	if not game.station_turns(build):return Vector3.RIGHT
+	for machine in _machines():
+		var way: Variant = machine.work_freedom(id)
+		if way == null or way != Vector3.ZERO:return way
+	return Vector3.ZERO
 
 func _bench(id: String) -> Basis:
-	var bench: Node = game.stations[id].get_parent()
-	return bench.global_basis if bench is Node3D else Basis.IDENTITY
+	return (game.stations[id].get_parent() as Node3D).global_basis.orthonormalized()
+
+# ------------------------------------------------------------------ in the hand
+## The hold whose work is under the crosshair, in sight and in reach, or "". `fresh` looks
+## again; otherwise this frame's aim answers (targeting.gd).
+func aimed(fresh := false) -> String:
+	var eye: Vector3 = game.camera.global_position
+	var nearest: float = game.REACH
+	var found := ""
+	var works := hung()
+	for id in works:
+		var build: String = works[id]
+		if not game.bodies.has(build) or eye.distance_to(game.stations[id].global_position) > game.REACH+ROOM:continue
+		if fresh or game.targeting.discovered(build):
+			var hit: Variant = game.targeting.assembly_discovery_hit(build) if fresh else game.targeting._discovery_hits[build]
+			if hit == null or eye.distance_to(hit) > nearest:continue
+			nearest = eye.distance_to(hit)
+			found = id
+	return found
+
+## Whether the hand can keep hold of the work on `id`: still there, still turning, in reach.
+func holds(id: String) -> bool:
+	var build := work_on(id)
+	if build.is_empty() or freedom(id) == null:return false
+	var box: AABB = game.bodies[build].global_transform*SolidHandling.bounds(game.bodies[build])
+	var eye: Vector3 = game.camera.global_position
+	return eye.distance_to(eye.clamp(box.position,box.end)) <= game.REACH
+
+func take(id: String) -> void:
+	stands[id].bring = {}
+	stands[id].hand = stands[id].pose
+
+func let_go(id: String) -> void:
+	stands[id].snap = false
+	stands[id].hand = stands[id].pose
+
+## Shift: the work goes in eighths of a turn.
+func snap(id: String, on: bool) -> void:
+	if stands[id].snap == on:return
+	if not on:stands[id].hand = stands[id].pose
+	stands[id].snap = on
+	_show(id)
+
+## `motion` in pixels: right takes the near side right, up rolls it up.
+func turn(id: String, motion: Vector2) -> void:
+	var way: Variant = freedom(id)
+	if way == null:return
+	var view: Basis = _bench(id).inverse()*game.camera.global_basis.orthonormalized()
+	var by := Basis(view.x,motion.y*SPEED)*Basis(view.y,motion.x*SPEED) if way == Vector3.ZERO else Basis(way,motion.dot(_pull(id,way,view))*SPEED)
+	stands[id].hand = (by*stands[id].hand).orthonormalized()
+	_show(id)
+
+## The way across the screen the near surface goes for a positive turn about `axis`. Seen
+## along the axis that is the top.
+func _pull(id: String, axis: Vector3, view: Basis) -> Vector2:
+	var station: Node3D = game.stations[id]
+	var toward: Vector3 = (_bench(id).inverse()*(game.camera.global_position-station.global_position)).normalized()
+	var way := axis.cross((toward+view.y*.25).slide(axis).normalized())
+	return Vector2(way.dot(view.x),-way.dot(view.y)).normalized()
+
+func set_pose(id: String, pose: Basis) -> void:
+	stands[id].hand = pose.orthonormalized()
+	stands[id].bring = {}
+	_show(id)
+
+func _show(id: String) -> void:
+	var pose: Basis = stands[id].hand
+	if stands[id].snap:pose = snapped_to(pose)
+	for machine in _machines():pose = machine.seat_work(id,pose)
+	stands[id].pose = pose.orthonormalized()
+	if not stands[id].snap:stands[id].hand = stands[id].pose
+	game.stations[id].basis = stands[id].pose*game.PREP_BASIS
+	# The sight checks of this same frame must meet the work where it now is.
+	for child in game.stations[id].get_children():
+		if child is CollisionObject3D:child.force_update_transform()
+
+static func snapped_to(pose: Basis) -> Basis:
+	return Basis.from_euler((pose.get_euler(EULER_ORDER_YXZ)/SNAP).round()*SNAP,EULER_ORDER_YXZ)
+
+# ------------------------------------------------------------------ brought round
+## A click at the work under the crosshair: brings round the place it means when the work
+## hides it. False when there is nothing to bring, and the click is for fitting.
+func bring_aimed() -> bool:
+	# On its way already: the next click is for the place once it is there.
+	if stands.values().any(func(stand):return not stand.bring.is_empty()):return true
+	var id := aimed(true)
+	if id.is_empty():return false
+	var way := _look(id)
+	if way.is_empty():return false
+	bring(id,way)
+	return true
+
+func bring(id: String, way: Dictionary) -> void:
+	stands[id].hand = stands[id].pose
+	stands[id].bring = {"from":stands[id].pose,"axis":(_bench(id).inverse()*(way.axis as Vector3)).normalized(),"angle":float(way.angle),"time":0.0}
+	_offered_age = INF
+
+func physics(delta: float) -> void:
+	_offered_age += delta
+	if game.paused:return
+	for id in stands:
+		var bringing: Dictionary = stands[id].bring
+		if bringing.is_empty():continue
+		bringing.time = minf(bringing.time+delta,BRING_SECONDS)
+		stands[id].hand = Basis(bringing.axis,bringing.angle*smoothstep(0.0,1.0,bringing.time/BRING_SECONDS))*bringing.from
+		if bringing.time >= BRING_SECONDS:stands[id].bring = {}
+		_show(id)
+
+## What a click on the aimed work brings round: way_to()'s answer, or {}. Looked for again
+## a few times a second, and at once when the aim or the part changes.
+func offer() -> Dictionary:
+	var id := aimed()
+	var target: Dictionary = game.target
+	var key := "%s|%s|%s|%s|%s"%[id,target.get("owner",""),target.get("sid",target.get("mount","")),game.selected_kind,game.model.held_item()]
+	if key != _offered_for or _offered_age >= LOOK_SECONDS:
+		_offered = {} if id.is_empty() or not stands[id].bring.is_empty() else _look(id)
+		_offered_for = key
+		_offered_age = 0.0
+	return _offered
+
+func _look(id: String) -> Dictionary:
+	for found in _meant(id):
+		var way := way_round(id,found)
+		if not way.is_empty():return way
+	return {}
+
+## The places on `id`'s work a click there is for, what it means most first: the hidden one
+## aimed at, those the manual shows for the part in hand, the one the aim settled on; with
+## empty hands the step's own controls on the work. [] when the click has its own answer.
+func _meant(id: String) -> Array:
+	var target: Dictionary = game.target
+	if not _in_hand():return [] if target.get("type","") == "equipment" else [controls_on(id)]
+	if not target.get("type","") in ["component","mount"]:return []
+	var owner: String = target.owner
+	if hold_of(owner) != id or not game.targeting.snap_candidate_valid(target):return []
+	var child: String = target.get("build","")
+	var own := place(owner,target.get("sid",target.get("mount","")),child)
+	# A whole module's place is aimed at through the work.
+	if not target.get("discovery_only",false) and (child.is_empty() or seen(own)):return []
+	var guidance = game.get("manual_placement_guidance")
+	var shown: Array = places(guidance.placements()) if is_instance_valid(guidance) else []
+	shown = shown.filter(func(found):return hold_of(found.owner) == id and found.child == child and game.targeting.snap_candidate_valid({"type":target.type,"owner":found.owner,"build":child,"sid":found.sid,"mount":found.sid}))
+	return [[own],shown] if game.targeting.aim_score(own.point,target.radius) != INF or shown.is_empty() else [shown,[own]]
+
+func _in_hand() -> bool:
+	return not game.held_build().is_empty() or not game.components.selected_uid(game.selected_kind).is_empty()
+
+## The manual's placements that are connections, as places.
+func places(placements: Array) -> Array:
+	return placements.filter(func(found):return found.has("sid")).map(func(found):return place(found.owner,found.sid,found.get("build","")))
+
+func place(owner: String, sid: String, child := "") -> Dictionary:
+	if child.is_empty():return {"owner":owner,"sid":sid,"child":"","point":game.components.slot_point(owner,sid),"depth":game.components.sight_depth(owner,sid),
+		"allowed":game.components.receiving_bodies(owner,sid),"through":game.components.service_access(owner,sid)}
+	return {"owner":owner,"sid":sid,"child":child,"point":game.mount_point(sid,owner,child),"depth":.065,
+		"allowed":[game.bodies[child],game.assembly_node(game.model.top_level(owner))],"through":game.components.service_access(owner,sid)}
+
+## The controls the current objective asks for that are on `id`'s work (a hand knob).
+func controls_on(id: String) -> Array:
+	var guidance = game.get("manual_control_guidance")
+	if not is_instance_valid(guidance):return []
+	return guidance.asked_entries().filter(func(entry):return entry.has("on_build") and hold_of(entry.on_build) == id).map(func(entry):
+		return {"owner":entry.on_build,"sid":entry.action,"child":"","point":entry.point,"depth":.065,"allowed":entry.get("allowed",[]),"through":entry.get("allow_body_hit",false)})
+
+func seen(found: Dictionary) -> bool:
+	return game.targeting.can_see(found.point,found.allowed,found.through,found.depth)
+
+## The shortest way round that shows the player one of `found`, all on `id`'s work:
+## {"station","axis","angle","owner","sid"}, the axis in the world and the angle in radians the
+## right-handed way. {} when one is in sight as it is, or no turn shows any.
+func way_round(id: String, found: Array) -> Dictionary:
+	if found.is_empty() or found.any(seen):return {}
+	var eye: Vector3 = game.camera.global_position
+	var pivot: Vector3 = game.stations[id].global_position
+	if found.size() > 1:
+		found = found.duplicate()
+		found.sort_custom(func(a,b):return (a.point-pivot).angle_to(eye-pivot) < (b.point-pivot).angle_to(eye-pivot))
+	var best := {}
+	for one in found.slice(0,4):
+		var way := _way_to(id,one)
+		if not way.is_empty() and (best.is_empty() or way.cost < best.cost):best = way
+	if not best.is_empty():_kept = {"key":best.owner+"/"+best.sid,"axis":best.axis}
+	return best
+
+func _way_to(id: String, found: Dictionary) -> Dictionary:
+	var free: Variant = freedom(id)
+	var body: CollisionObject3D = game.bodies.get(work_on(id))
+	if free == null or body == null:return {}
+	var pivot: Vector3 = game.stations[id].global_position
+	var eye: Vector3 = game.camera.global_position-pivot
+	# Only the work itself is worth turning out of the way.
+	if found.through or not covers(body,pivot+eye,found.point,found.depth):return {}
+	var kept: Vector3 = _kept.axis if _kept.get("key","") == found.owner+"/"+found.sid else Vector3.ZERO
+	var ways: Array = _about(_bench(id)*(free as Vector3),kept) if free != Vector3.ZERO else _any_way(id,body,found,eye,kept)
+	for way in ways:
+		if not _shows(body,found,pivot,eye,Quaternion(way.axis,way.angle)):continue
+		# On one axis the first that shows it shows it edge on: a little further, if that does too.
+		if free != Vector3.ZERO and _shows(body,found,pivot,eye,Quaternion(way.axis,minf(PI,way.angle+PAST))):way.angle = minf(PI,way.angle+PAST)
+		return {"station":id,"axis":way.axis,"angle":way.angle,"owner":found.owner,"sid":found.sid,"cost":way.cost}
+	return {}
+
+## Whether `found` is in sight and in reach once the work has gone round by `turn`. The eye
+## goes round the work instead; then everything but the work, from where the eye is.
+func _shows(body: CollisionObject3D, found: Dictionary, pivot: Vector3, eye: Vector3, turn: Quaternion) -> bool:
+	var point: Vector3 = pivot+turn*(found.point-pivot)
+	if point.distance_to(pivot+eye) > game.REACH-.02 or covers(body,pivot+turn.inverse()*eye,found.point,found.depth):return false
+	var query := PhysicsRayQueryParameters3D.create(pivot+eye,point,game.WORLD_MASK)
+	var mine: Array[RID] = game.targeting._own_bodies()
+	mine.append(body.get_rid())
+	query.exclude = mine
+	var hit: Dictionary = game.get_world_3d().direct_space_state.intersect_ray(query)
+	return hit.is_empty() or hit.position.distance_to(point) < found.depth
+
+## Every way about one axis, the shortest first.
+func _about(axis: Vector3, kept: Vector3) -> Array:
+	var result: Array = []
+	for step in range(1,25):
+		for side in [1,-1]:result.append({"axis":axis*side,"angle":step*PI/24,"cost":step*PI/24-(CHANGE if kept.dot(axis*side) > .5 else 0.0)})
+	result.sort_custom(func(a,b):return a.cost < b.cost)
+	return result
+
+func _any_way(id: String, body: CollisionObject3D, found: Dictionary, eye: Vector3, kept: Vector3) -> Array:
+	var openings := _open_sides(body,found)
+	var pivot: Vector3 = game.stations[id].global_position
+	var toward := eye.normalized()
+	var gaze: Vector3 = -game.camera.global_basis.z if aimed() == id else -toward
+	var from := body.global_basis.orthonormalized()
+	var sides: Array = openings.map(func(side):
+		var way: Vector3 = from*side.from
+		return {"way":way,"cost":way.angle_to(toward)+EDGE_ON*(1.0-side.open),"open":side.open})
+	sides.sort_custom(func(a,b):return a.cost < b.cost)
+	var offset: Vector3 = found.point-pivot
+	var turns: Array = []
+	var held := _held_ways(id)
+	if held.is_empty():
+		for side in sides.slice(0,10):
+			var first := _arc(side.way,toward)
+			# About the line of sight as well, for the place to come up under the crosshair.
+			var at: Vector3 = first*offset
+			var ahead := gaze.dot(toward)
+			var meant: Vector3 = (eye+gaze*(at.dot(toward)-eye.length())/ahead).slide(toward) if ahead < -.1 else Vector3.ZERO
+			var twist: float = at.slide(toward).signed_angle_to(meant,toward) if at.slide(toward).length() > .02 and meant.length() > .02 else 0.0
+			for share in [0.0,.5,1.0]:turns.append([Quaternion(toward,twist*share)*first,EDGE_ON*(1.0-side.open)])
+	else:
+		for turn in held:
+			for side in sides.slice(0,3):turns.append([turn,EDGE_ON*(1.0-side.open)+1.5*(turn*(side.way as Vector3)).angle_to(toward)])
+	var result: Array = []
+	for entry in turns:
+		var turn: Quaternion = entry[0]
+		if turn.w < 0.0:turn = -turn
+		var angle := turn.get_angle()
+		if angle < .02:continue
+		var axis := turn.get_axis().normalized()
+		var cost: float = angle+entry[1]+OFF_AIM*(turn*offset-eye).angle_to(gaze)-(CHANGE if kept.dot(axis) > .7 else 0.0)
+		result.append({"axis":axis,"angle":angle,"cost":cost})
+	result.sort_custom(func(a,b):return a.cost < b.cost)
+	return result.slice(0,24)
+
+## The turns a machine leaves work that is neither free nor on one axis, or [].
+func _held_ways(id: String) -> Array:
+	for machine in _machines():
+		var ways: Array = machine.work_ways(id) if machine.has_method("work_ways") else []
+		if not ways.is_empty():return ways.map(func(way):return (_bench(id)*way*_bench(id).inverse()).get_rotation_quaternion())
+	return []
+
+## The shortest turn of `from` onto `to`; straight behind, round the upright.
+static func _arc(from: Vector3, to: Vector3) -> Quaternion:
+	if from.dot(to) < -.9995:return Quaternion(Vector3.UP.slide(to).normalized() if absf(to.y) < .95 else Vector3.RIGHT.slide(to).normalized(),PI)
+	return Quaternion(from,to)
+
+## The sides `found` can be seen from past the work alone: [{"from": in the work's frame,
+## "open": 0..1}]. It only changes with the work itself.
+func _open_sides(body: CollisionObject3D, found: Dictionary) -> Array:
+	var local: Vector3 = body.global_transform.affine_inverse()*found.point
+	var key := "%d|%s|%s"%[body.get_instance_id(),body.get_meta("collision_revision",0),local.snappedf(.02)]
+	if _openings.has(key):return _openings[key]
+	if _openings.size() > 256:_openings.clear()
+	_make_sides()
+	var pivot: Vector3 = (body.get_parent() as Node3D).global_position
+	var from := body.global_basis.orthonormalized()
+	var open := PackedByteArray()
+	var others: Array[RID] = []
+	for side in _sides:open.append(0 if covers(body,pivot+from*side*OFF,found.point,found.depth,others) else 1)
+	var result: Array = []
+	for i in SIDES:
+		if open[i] == 0:continue
+		var beside := 0
+		for j in _beside[i]:beside += open[j]
+		result.append({"from":_sides[i],"open":float(beside)/_beside[i].size()})
+	_openings[key] = result
+	return result
+
+static func _make_sides() -> void:
+	if not _sides.is_empty():return
+	for i in SIDES:
+		var y := 1.0-2.0*(i+.5)/SIDES
+		_sides.append(Vector3(cos(i*2.39996323),0,sin(i*2.39996323))*sqrt(1.0-y*y)+Vector3.UP*y)
+	for a in _sides:
+		var near := PackedInt32Array()
+		for i in SIDES:
+			if a.angle_to(_sides[i]) < WIDE:near.append(i)
+		_beside.append(near)
+
+## Whether `body` alone hides `point` from `eye`.
+func covers(body: CollisionObject3D, eye: Vector3, point: Vector3, depth: float, others: Array[RID] = []) -> bool:
+	var query := PhysicsRayQueryParameters3D.create(eye,point,body.collision_layer)
+	for attempt in 24:
+		query.exclude = others
+		var hit: Dictionary = game.get_world_3d().direct_space_state.intersect_ray(query)
+		if hit.is_empty():return false
+		if hit.collider == body:return hit.position.distance_to(point) > depth
+		others.append(hit.rid)
+	return true
+
+## Whether the work of the hold `owner` hangs on is what hides `point` from the player.
+func hides(owner: String, point: Vector3, depth: float) -> bool:
+	var id := hold_of(owner)
+	if id.is_empty() or freedom(id) == null:return false
+	var body: Variant = game.bodies.get(work_on(id))
+	return body != null and covers(body,game.camera.global_position,point,depth)
+
+# ------------------------------------------------------------------ what it looks like
+func _process(_delta: float) -> void:
+	var input = game.get("desktop_input")
+	if input == null or not game.get("started") or input.world_blocked():
+		outline.clear()
+		game.hud.offer_work(false,false)
+		return
+	var held: String = input.turning()
+	var id := held
+	if id.is_empty() and input.dragged().is_empty() and input.held_control().is_empty():id = aimed()
+	if not id.is_empty() and freedom(id) == null:id = ""
+	_outline(id,not held.is_empty())
+	_prompt(id,not held.is_empty())
+	_point_way()
+
+## The pickup outline says enough by itself: only work it isn't on gets the quiet one.
+func _outline(id: String, held: bool) -> void:
+	if id.is_empty() or not held and is_instance_valid(game.interaction_outline.focused):
+		outline.clear()
+		return
+	outline.outline_material.set_shader_parameter("outline_color",HELD if held else HOVER)
+	outline.outline_material.set_shader_parameter("width_pixels",1.6 if held else 1.0)
+	outline.focus(game.bodies[work_on(id)])
+
+## In the hand, the work has all the attention. Else its keys stand under the prompt it has,
+## but never under a refusal, nor over a green ghost.
+func _prompt(id: String, held: bool) -> void:
+	if held:game.hud.present_target("")
+	var brings: bool = not held and not id.is_empty() and not offer().is_empty()
+	if brings and _in_hand():game.hud.present_target("","Click","Bring round",game.get_viewport().get_visible_rect().size/2,true)
+	var turns: bool = not held and not id.is_empty() and (game.hud.target_action.visible if game.hud.target_panel.visible else not game.ghost.visible)
+	game.hud.offer_work(brings and not _in_hand(),turns)
+
+## The arc for work that a machine move wants turned, or whose control faces away. For a part
+## in hand it is the manual's (manual_placement_guidance.gd); while that still points at
+## parts to fetch, the aimed work shows its own.
+func _point_way() -> void:
+	var marker = game.get("manual_cue_marker")
+	if not is_instance_valid(marker):return
+	if _in_hand():
+		var guidance = game.manual_placement_guidance
+		if not guidance.sources.is_empty() and not offer().is_empty() and not places(guidance.placements()).any(seen):point_way(marker,offer())
+		return
+	for id in hung():
+		if game.camera.global_position.distance_to(game.stations[id].global_position) > game.manual_placement_guidance.TURN_RANGE:continue
+		var way := {}
+		for machine in _machines():
+			var goal: Variant = machine.work_goal(id)
+			if goal is Basis:way = turn_to(id,goal)
+		if way.is_empty():
+			var wanted := controls_on(id)
+			if wanted.is_empty():continue
+			way = way_round(id,wanted)
+		if not way.is_empty():point_way(marker,way)
+
+## The turn that brings `id`'s work to `pose`, or {} when it is there.
+func turn_to(id: String, pose: Basis) -> Dictionary:
+	var turn: Quaternion = (_bench(id)*pose*stands[id].pose.inverse()*_bench(id).inverse()).get_rotation_quaternion()
+	if turn.w < 0.0:turn = -turn
+	return {} if turn.get_angle() < .02 else {"station":id,"axis":turn.get_axis().normalized(),"angle":turn.get_angle()}
+
+func point_way(marker: Node3D, way: Dictionary) -> void:
+	var station: Node3D = game.stations[way.station]
+	var work: Variant = marker.bounds_of(station)
+	if not work is AABB:work = AABB(station.global_position,Vector3.ZERO).grow(.15)
+	# The arc lies under the work, on the player's right of it, or before it, whichever end of
+	# the axis that is.
+	var up := Vector3.UP
+	for end in [-game.camera.global_basis.x,-game.camera.global_basis.z]:
+		if absf(end.dot(way.axis)) > absf(up.dot(way.axis))*1.5:up = end
+	var side: float = 1.0 if (way.axis as Vector3).dot(up) >= 0.0 else -1.0
+	marker.turn_around(way.axis*side,station.global_position,work,side)
+
+# ------------------------------------------------------------------ saves
+func capture() -> Dictionary:
+	var turned := {}
+	for id in hung():
+		if stands[id].pose == Basis.IDENTITY:continue
+		# Untouched since a load, it is saved as it was loaded: nothing drifts save by save.
+		var loaded: Dictionary = stands[id].get("loaded",{})
+		if not loaded.is_empty() and stands[id].pose == loaded.pose:
+			turned[id] = loaded.turn
+			continue
+		var turn: Quaternion = stands[id].pose.get_rotation_quaternion()
+		turned[id] = [turn.x,turn.y,turn.z,turn.w]
+	return {"turned":turned}
+
+func validate(data: Variant, _candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
+	var bad: Array[String] = ["Invalid workbench work."]
+	if not data is Dictionary or not data.get("turned") is Dictionary:return bad
+	for id in data.turned:
+		var turn: Variant = data.turned[id]
+		if not stands.has(id) or not PoseCodec.valid_vector(turn,4) or absf(Quaternion(turn[0],turn[1],turn[2],turn[3]).length()-1.0) > .001:return bad
+	return []
+
+func apply(data: Dictionary) -> void:
+	for id in stands:
+		var turn: Variant = data.get("turned",{}).get(id)
+		set_pose(id,Basis(Quaternion(turn[0],turn[1],turn[2],turn[3]).normalized()) if turn is Array else Basis.IDENTITY)
+		stands[id].loaded = {"pose":stands[id].pose,"turn":turn} if turn is Array else {}

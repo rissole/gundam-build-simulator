@@ -1,16 +1,18 @@
 extends WorkshopEquipment
 ## A hand test of the turbine and a bayonet elbow, both on the upright
-## shaft axis. The stand's own TILT wheel turns the hot end up.
+## shaft axis. Turned over on its stand (work_stands.gd), the pump catches hot end up.
 const RigTarget = preload("res://scripts/rig_target.gd")
 const FinishedCopy = preload("res://scripts/finished_copy.gd")
-const LABELS = {"spin":"Spin the inducer","lock":"Turn the inlet elbow","invert":"Tilt the pump turbine up"}
+const LABELS = {"spin":"Spin the inducer","lock":"Turn the inlet elbow","invert":"Turn the pump turbine up"}
 const FIRST = "booster_pump_1"
 const SECOND = "booster_pump_2"
 const UNTRIED = "Spin the inducer first."
 const UNLOCKED = "Turn the inlet elbow over the front foot."
-const UPRIGHT = "Tilt the pump turbine up."
+const UPRIGHT = "Turn the pump turbine up."
 const TRAVEL = {"spin":TAU,"lock":PI/2}
 const APART = .005
+## How near upside down (radians) the pump catches.
+const CATCH = .3
 var pumps := {}
 var ghost: RigTarget
 var guided := ""
@@ -182,16 +184,13 @@ func turn(id: String, work: String, value: float) -> void:
 
 func _held(id: String, work: String) -> bool:
 	var drag_state: Dictionary = game.desktop_input.dragged() if game.get("desktop_input")!=null else {}
-	if work=="invert":return drag_state.get("action","")=="tilt:"+pumps[id].stand
 	return drag_state.get("controller")==self and drag_state.get("action")==work+":"+id
 
 func _release(id: String) -> void:
 	var state: Dictionary = pumps[id]
 	var work: String = state.drag
 	state.drag = ""
-	if work=="invert":
-		if _inverted(id):state.made.invert = true
-	elif state[work] == 1.0:state.made[work] = true
+	if state[work] == 1.0:state.made[work] = true
 
 func _blink(id: String) -> void:
 	var state: Dictionary = pumps[id]
@@ -212,30 +211,44 @@ func _blink(id: String) -> void:
 	state.flash = .1
 	state.lamp.visible = true
 
-func _stand(id: String) -> Dictionary:
-	return game.equipment.get_equipment("work_stands").stands[pumps[id].stand]
-
-func _inverted(id: String) -> bool:
-	return is_equal_approx(absf(_stand(id).tilt),PI)
-
-## Catch the wheel as the pump reaches the inverted position. After the
-## nozzle seats the operator can tilt again to reach the outlet screws.
-func index_pump(stand_id: String, stand: Dictionary) -> void:
+## The pump whose hot end goes up now on `station`, or "".
+func _turned_over_on(station: String) -> String:
 	for id in pumps:
-		var state: Dictionary = pumps[id]
-		if state.stand != stand_id or not _station(id):continue
-		if not _can_operate(id,"invert"):return
-		if state.made.has("invert") or absf(stand.tilt)>PI-.12:stand.tilt = -PI
-		if not _inverted(id):state.made.erase("invert")
-		state.drag = "invert"
-		if not _held(id,"invert"):_release(id)
-		if guided==id and goal=="invert":RigTarget.show_ready(ghost.material,_inverted(id))
+		if pumps[id].stand == station and _can_operate(id,"invert"):return id
+	return ""
+
+## Caught hot end up it only spins there, until the nozzle is on: then it is turned again
+## to reach the outlet screws.
+func work_freedom(station: String) -> Variant:
+	var id := _turned_over_on(station)
+	return Vector3.UP if not id.is_empty() and pumps[id].made.has("invert") else Vector3.ZERO
+
+func seat_work(station: String, pose: Basis) -> Basis:
+	var id := _turned_over_on(station)
+	if id.is_empty():return pose
+	var state: Dictionary = pumps[id]
+	if not state.made.has("invert"):
+		if (pose*Vector3.DOWN).angle_to(Vector3.UP) > CATCH:return pose
+		state.made.invert = true
+		if guided==id and goal=="invert":RigTarget.show_ready(ghost.material,true)
+	return _over(pose)
+
+## `pose` with the shaft exactly upside down, by the shortest way.
+static func _over(pose: Basis) -> Basis:
+	var top := pose*Vector3.DOWN
+	var axis := top.cross(Vector3.UP)
+	if axis.length() < .00001:return pose if top.y > 0.0 else Basis(Vector3.RIGHT,PI)*pose
+	return Basis(axis.normalized(),top.angle_to(Vector3.UP))*pose
+
+func work_goal(station: String) -> Variant:
+	var id := _turned_over_on(station)
+	return _over(_pose_of(id)) if not id.is_empty() and guided==id and goal=="invert" and not pumps[id].made.has("invert") else null
+
+func _pose_of(id: String) -> Basis:return game.equipment.get_equipment("work_stands").stands[pumps[id].stand].pose
 
 func _invert(id: String) -> void:
-	var pod := _stand(id)
-	pod.tilt = -PI
 	pumps[id].made.invert = true
-	game.equipment.get_equipment("work_stands")._pose(pumps[id].stand)
+	game.equipment.get_equipment("work_stands").set_pose(pumps[id].stand,_over(_pose_of(id)))
 
 ## The second disc can take a whole pocket in one sweep. Every blade
 ## leaves its pocket for a distinct free slot through the normal model API.
@@ -335,7 +348,7 @@ func manual_proves(condition: Dictionary) -> bool:
 func _entries(id: String, work: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if work=="invert":
-		result.append(game.equipment.get_equipment("work_stands").tilt_control(pumps[id].stand))
+		result.append(control_entry(game.assembly_node(id),"invert:"+id,"",0.0,{"point":game.stations[pumps[id].stand].global_position}))
 	else:
 		for entry in controls():
 			if entry.action==work+":"+id:result.append(entry)
@@ -351,8 +364,7 @@ func _follow() -> void:
 	var pose: Transform3D = game.runtime.node(guided).global_transform
 	if goal=="invert":
 		var stand: Node3D = game.stations[pumps[guided].stand]
-		var basis: Basis = Basis(Vector3.RIGHT,-PI)*Basis(Vector3.UP,_stand(guided).turn)*game.PREP_BASIS
-		pose = Transform3D(stand.get_parent_node_3d().global_basis*basis,stand.global_position)*game.station_hold(guided)
+		pose = Transform3D(stand.get_parent_node_3d().global_basis*_over(_pose_of(guided))*game.PREP_BASIS,stand.global_position)*game.station_hold(guided)
 	ghost.global_transform = pose
 
 func refresh_ghost() -> void:
@@ -367,7 +379,7 @@ func refresh_ghost() -> void:
 	var state: Dictionary = pumps[id]
 	if work=="invert":
 		ghost.show_target(id,game.runtime.node(id).global_transform)
-		RigTarget.show_ready(ghost.material,_inverted(id))
+		RigTarget.show_ready(ghost.material,state.made.has("invert"))
 	else:
 		var parts := []
 		var group: Dictionary = state.spec.groups
@@ -382,11 +394,7 @@ func capture() -> Dictionary:
 	var saved := {}
 	for id in pumps:
 		var state: Dictionary = pumps[id]
-		var record := {"spin":state.spin,"lock":state.lock,"made":state.made.duplicate()}
-		if _station(id):
-			record.turn = _stand(id).turn
-			record.tilt = _stand(id).tilt
-		saved[id] = record
+		saved[id] = {"spin":state.spin,"lock":state.lock,"made":state.made.duplicate()}
 	return saved
 
 func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
@@ -399,10 +407,7 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 		var state: Variant = data.get(id)
 		if not state is Dictionary or not state.get("made") is Dictionary:return bad
 		var supported: bool = model.assemblies[id].location=="station:"+pumps[id].stand
-		if supported:
-			for key in ["turn","tilt"]:
-				if not state.get(key) is float or not is_finite(state[key]) or absf(state[key])>PI+.0001:return bad
-		elif not state.made.is_empty() or not model.assemblies[id].history.is_empty():return bad
+		if not supported and (not state.made.is_empty() or not model.assemblies[id].history.is_empty()):return bad
 		for step in state.made:
 			if not LABELS.has(step) or state.made[step]!=true:return bad
 		for key in ["spin","lock"]:
@@ -413,9 +418,7 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 		if not state.made.has("spin") and (not slots[group["OR-218"][0]].is_empty() or group["D-08020@volute"].any(func(sid):return not slots[sid].is_empty())):return bad
 		if not state.made.has("lock") and not slots[group["H-06016@elbow"][0]].is_empty():return bad
 		if not state.made.has("invert") and not slots[group["BP-127"][0]].is_empty():return bad
-		if state.made.has("invert"):
-			if slots[group["H-06016@elbow"][0]].is_empty():return bad
-			if slots[group["BP-127"][0]].is_empty() and not is_equal_approx(absf(state.tilt),PI):return bad
+		if state.made.has("invert") and slots[group["H-06016@elbow"][0]].is_empty():return bad
 	return []
 
 func apply(data: Dictionary) -> void:
@@ -428,9 +431,5 @@ func apply(data: Dictionary) -> void:
 		state.spring = 0.0
 		state.sensor = 0.0
 		for key in ["spin","lock","made"]:state[key] = data[id][key]
-		if _station(id):
-			var stand := _stand(id)
-			stand.tilt = data[id].tilt
-			stand.turn = data[id].turn
-			game.equipment.get_equipment("work_stands")._pose(state.stand)
+		if _station(id) and state.made.has("invert") and _can_operate(id,"invert"):_invert(id)
 		_show_motion(id)

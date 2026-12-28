@@ -59,7 +59,7 @@ def content(sources: dict, layout: dict) -> dict:
                                  target_offset=[0.05, 0.11, 0], label="Gear ring")}
     for uid, (_, _, source, _) in zip(BOLTS, ITEMS[3:]):
         # Seen through the ring from the front the seats are 57 mm deep; reach them
-        # from the back, where they are 9 mm deep, by turning the stand.
+        # from the back, where they are 9 mm deep, by turning the cog.
         slots[uid] = dict(accepts="h-12025", requires=["OR-110__001"], pose_source=source,
                           sight_depth=0.04, label="M12 × 25 screw")
     slots["OR-120__001"] = dict(accepts="or-120", requires=["base"], pose_source="OR-120__001", label="Power cell")
@@ -70,7 +70,7 @@ def content(sources: dict, layout: dict) -> dict:
                             view="prepare", slots=fitted,
                             objectives=[dict(op="fit", slots=["OR-110__001"]), dict(op="fit", slots=BOLTS),
                                         dict(op="fit", slots=["OR-120__001"])],
-                            note=dict(at=1, text="Turn the stand to reach the back."))])
+                            note=dict(at=1, text="Hold or tap R, then move the mouse to turn the cog."))])
     lock = dict(title="Door lock", work_locations=["fixture"],
                 milestones=dict(complete=["cog"], cog_secured=["cog"]),
                 slots=dict(cog=dict(assembly="drive_cog", milestone="prepared", requires=[],

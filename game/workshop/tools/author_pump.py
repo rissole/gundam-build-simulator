@@ -31,7 +31,7 @@ GOALS = [
     "Fit the seal and pin the return ring halves between the impellers.",
     "Fit the seal and bolt the upper housing through the volute.",
     "Seat the seal and inlet elbow. Swing the pipe over the front foot and fit the lock screw.",
-    "Tilt the pump until the turbine faces up. Pin the nozzle ring and fit the copper ring.",
+    "Turn the pump over until the turbine faces up. Pin the nozzle ring and fit the copper ring.",
     "Bolt the hot scroll to the exhaust ring.",
     "Fit the outlet seal and pipe. Screw the clamp halves together.",
 ]

@@ -2,6 +2,8 @@ extends "res://scripts/rig_builder.gd"
 ## Visual parts only. Centres, parents and motion belong to the original
 ## switches. Keep each part inside the old key, pod or rotating disc.
 static var shared := {}
+## The winding crank's wheel on its stand, leaning to the player.
+const CRANK = Transform3D(Basis(Vector3(1,0,0),Vector3(0,.766,.643),Vector3(0,-.643,.766)),Vector3(0,.068,0))
 
 static func mesh(kind: String, size := Vector3.ZERO) -> ArrayMesh:
 	if kind in ["clip","recall"]:return preload("res://scripts/hoist_finish.gd").fixture(kind)
@@ -9,13 +11,14 @@ static func mesh(kind: String, size := Vector3.ZERO) -> ArrayMesh:
 	if not shared.has(key):
 		var tool = new()
 		match kind:
-			"tilt","turn":tool._wheel(kind=="tilt")
-			"pod","car","call":tool._housing(kind,size)
+			"crank":tool._crank()
+			"crank_base":tool._crank_base()
+			"car","call":tool._housing(kind,size)
 			"table":tool._table()
 			"end","line","gate":tool._rope(kind)
 			_:tool._key(kind)
 		var full: Mesh = tool.baked_mesh()
-		if kind not in ["line","pod"]:
+		if kind != "line":
 			var far = new()
 			far._profile(kind,full.get_aabb())
 			full.set_meta("far_profile",far.baked_mesh())
@@ -34,10 +37,9 @@ func _profile(kind: String, bounds: AABB) -> void:
 				for side in [-1,1]:
 					var d := 1 if kind=="up" else -1
 					block("arrow",Vector3(side*.017,0,.02675),Vector3(.055,.015,.0015),"metal","key",Basis(Vector3.BACK,-side*d*.78))
-		"turn":tube("dial",Vector3.DOWN*.012,Vector3.UP*.012,.046,"metal","pod",10)
-		"tilt":
-			tube("rim",Vector3.DOWN*.006,Vector3.UP*.006,.046,"grip","pod",10)
-			tube("axle",Vector3.DOWN*.0185,Vector3.UP*.0185,.007,"chrome","fork",6)
+		"crank":
+			tube("dial",Vector3.DOWN*.010,Vector3.UP*.008,.046,"metal","axle",10)
+			tube("grip",Vector3(0,.008,.034),Vector3(0,.042,.034),.009,"grip","dial",6)
 		"gate":block("arm",bounds.get_center(),size,"rail","anchor")
 		"table":block("top",bounds.get_center(),size,"screw","pad")
 		"end":tube("hook",Vector3.UP*.078,Vector3.DOWN*.067,.036,"grip","rope",6)
@@ -61,22 +63,6 @@ func _key(kind: String) -> void:
 
 func _housing(kind: String, size: Vector3) -> void:
 	var h := size/2
-	if kind=="pod":
-		# A slot under the wheel for the full rotation, with cheeks
-		# 21 mm either side of the axle. The dial seats on the left.
-		var slot := .024
-		block("foot",Vector3.DOWN*slot/2,size-Vector3.UP*slot,"foundation","bench")
-		for side in [-1,1]:
-			var edge: float = .090+side*.021
-			var width: float = h.x-side*edge
-			var x: float = edge+side*width/2
-			# Each fork cheek ends under the spindle and outside the
-			# spinning rim. Its top lies inside the former disc.
-			block("fork",Vector3(.090+side*.013,h.y-.0035,0),Vector3(.006,.041,.016),"screw","foot")
-			block("bearing",Vector3(x,h.y-slot/2,0),Vector3(width,slot,size.z),"frame","foot")
-			block("rim",Vector3(x,h.y-.003,.046),Vector3(width-.004,.006,.008),"metal","bearing")
-			tube("stud",Vector3(.151*side,0,h.z-.004),Vector3(.151*side,0,h.z),.006,"metal","case",6)
-		return
 	box("case",Vector3.DOWN*.004,size-Vector3(0,.008,.003),"foundation","post",Basis.IDENTITY,.008)
 	block("lid",Vector3.UP*(h.y-.004),Vector3(size.x*.97,.008,size.z*.97),"metal","case")
 	for side in [-1,1]:
@@ -90,29 +76,24 @@ func _table() -> void:
 		for i in 5:
 			block("pole",Vector3(side*(.022+i*.034),0,0),Vector3(.028,.002,.274),"screw","pad")
 
-func _wheel(tilt: bool) -> void:
-	# Both axes spin about local Y. The tilt wheel has open spokes
-	# and an index on both cheeks. Its rim sweeps the old 46 mm radius.
-	if tilt:
-		for i in 16:
-			var angle := TAU*i/16
-			var a := Vector3.BACK.rotated(Vector3.UP,angle)*.040
-			var b := Vector3.BACK.rotated(Vector3.UP,angle+TAU/16)*.040
-			tube("rim",a,b,.0059,"chrome" if i in [3,4,11,12] else "graphite","spoke",6)
-		for i in 3:
-			var arm := Basis(Vector3.UP,TAU*i/3)
-			block("spoke",arm*Vector3.RIGHT*.023,Vector3(.034,.007,.008),"metal","hub",arm)
-		tube("hub",Vector3.DOWN*.009,Vector3.UP*.009,.012,"grip","axle",12)
-		for side in [-1,1]:
-			tube("nut",Vector3.UP*side*.009,Vector3.UP*side*.0185,.007,"chrome","hub",6)
-	else:
-		tube("skirt",Vector3.DOWN*.012,Vector3.UP*.007,.046,"grip","axle",24)
-		tube("top",Vector3.UP*.007,Vector3.UP*.012,.040,"metal","skirt",24)
-		tube("rubber",Vector3.UP*.012,Vector3.UP*.013,.034,"pad","top",20)
-		for i in 16:
-			var axis := Basis(Vector3.UP,TAU*i/16)
-			block("knurl",axis*Vector3(0,.001,.044),Vector3(.009,.014,.003),"screw","skirt",axis)
-		block("index",Vector3(0,.01375,.025),Vector3(.007,.0015,.034),"chrome","top")
+## Turns about local Y, by the grip off its middle.
+func _crank() -> void:
+	tube("skirt",Vector3.DOWN*.010,Vector3.UP*.004,.046,"graphite","axle",24)
+	tube("top",Vector3.UP*.004,Vector3.UP*.008,.041,"metal","skirt",24)
+	tube("hub",Vector3.UP*.008,Vector3.UP*.014,.011,"chrome","top",6)
+	for i in 16:
+		var axis := Basis(Vector3.UP,TAU*i/16)
+		block("knurl",axis*Vector3(0,-.003,.0442),Vector3(.009,.012,.003),"screw","skirt",axis)
+	tube("pin",Vector3(0,.008,.034),Vector3(0,.016,.034),.005,"chrome","top",8)
+	tube("grip",Vector3(0,.013,.034),Vector3(0,.042,.034),.009,"grip","pin",12)
+
+func _crank_base() -> void:
+	block("foot",Vector3.UP*.006,Vector3(.10,.012,.09),"foundation","bench")
+	for x in [-.038,.038]:
+		for z in [-.032,.032]:bolt(Vector3(x,.012,z),Vector3.UP,.4)
+	var axis: Vector3 = CRANK.basis.y
+	tube("post",Vector3(0,.010,-.030),CRANK.origin-axis*.022,.015,"frame","foot",12)
+	tube("bearing",CRANK.origin-axis*.026,CRANK.origin-axis*.010,.022,"metal","post",16)
 
 func _rope(kind: String) -> void:
 	match kind:

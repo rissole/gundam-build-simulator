@@ -692,14 +692,14 @@ func suspend_build(owner: String, station: String) -> void:
 	body.gravity_scale = 1
 	body.linear_velocity = Vector3.ZERO
 	body.angular_velocity = Vector3.ZERO
-	square_benches(owner)
+	square_benches()
 	body.reparent(stations[station])
 	body.transform = station_hold(owner)
 	refresh_assembly_collision(owner)
 
-func square_benches(build: String) -> void:
+func square_benches() -> void:
 	var stands: Node = equipment.get_equipment("work_stands")
-	if stands != null:stands.square(build)
+	if stands != null:stands.square()
 
 func mount_build(owner: String) -> void:
 	var assembly: Dictionary = model.assemblies[owner]
@@ -804,6 +804,8 @@ func save_and_quit() -> void:
 	hud.show_save_error(error)
 
 func _notification(what: int) -> void:
+	# What the hand holds is let go with the window: the release would never arrive.
+	if what in [NOTIFICATION_WM_WINDOW_FOCUS_OUT,NOTIFICATION_APPLICATION_FOCUS_OUT] and desktop_input != null:desktop_input.release_control()
 	if what != NOTIFICATION_WM_CLOSE_REQUEST or not started or not save.enabled():return
 	# A stage launch saves on close only once the player has changed the build,
 	# so inspecting a stage never overwrites the saved workshop.

@@ -22,6 +22,8 @@ var target_label: Label
 var target_panel: PanelContainer
 var target_action: HBoxContainer
 var target_key: PanelContainer
+## What the aimed work on a workbench offers beside its own prompt (offer_work()).
+var work_rows: Array[HBoxContainer] = []
 var target_action_label: Label
 var target_anchor: Vector2
 var target_layout_queued: bool = false
@@ -204,6 +206,7 @@ func _ready() -> void:
 	target_action_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	target_action_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	target_action.add_child(target_action_label)
+	work_rows = [_key_row(target_content,"Click","Bring round"),_key_row(target_content,"R","Turn")]
 	target_panel.hide()
 	crosshair = label("+",15,Color("dcebe7a6"))
 	root.add_child(crosshair)
@@ -274,6 +277,29 @@ func present_target(text: String, action_key: String = "", action_label: String 
 	if not target_layout_queued:
 		target_layout_queued = true
 		_fit_target.call_deferred()
+
+## Under the aimed prompt, or alone: a click brings the step's place on the work round, R turns it.
+func offer_work(brings: bool, turns: bool) -> void:
+	work_rows[0].visible = brings
+	work_rows[1].visible = turns
+	if not brings and not turns:return
+	if not target_panel.visible:
+		target_label.hide();target_action.hide()
+		target_panel.custom_minimum_size.x = 0
+		target_anchor = Vector2(-1,-1)
+		target_panel.show()
+	if not target_layout_queued:
+		target_layout_queued = true
+		_fit_target.call_deferred()
+
+func _key_row(parent: Control, key: String, action: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation",7)
+	row.add_child(keycap(key,15))
+	row.add_child(label(action,15))
+	parent.add_child(row)
+	row.hide()
+	return row
 
 func _fit_target() -> void:
 	target_layout_queued = false

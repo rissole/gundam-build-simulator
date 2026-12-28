@@ -7,7 +7,7 @@ extends SceneTree
 ## A place with an eye and a fov instead matches a painted view exactly.
 ## "first" lists what the player does before the picture (stand, look, press E); "holding" is the part it must give.
 ## "page" is a manual page's title: the stage's work is done as the manual tracks it up to that page, or to its
-## objective "row" (from 0; what is already done is passed), as the cue walk does it. "by" a build: feet and look are measured from the stand it hangs on, "turned" there by TURN and TILT. "wound" sets how far a pipe or hose end is on, 0 to 1.
+## objective "row" (from 0; what is already done is passed), as the cue walk does it. "by" a build: feet and look are measured from the stand it hangs on, "turned" there by degrees round itself, then rolled along the bench. "wound" sets how far a pipe or hose end is on, 0 to 1.
 ## "trolley" stands the parts trolley at x, z and turn ("at") with heavy kinds on its deck ("load").
 ## "lift" is how high the chest lift's frame stands (1.0, parked, without it).
 ## "blocked" is a point where something solid, unseen, stands in the way, for a control that shows what it refuses.
@@ -120,8 +120,8 @@ func set_hoist(wanted: Dictionary) -> void:
 	game.model.changed.emit()
 	hoist.apply({"version":1,"at":[at[0],at[1],deg_to_rad(at[2])],"height":hoist.height,"load":uid,"seated":wanted.has("stands"),"turned":0.0,"laid":laid})
 
-## A place "by" a build is measured from the workbench stand it hangs on, wherever the work hung it; "turned" swings
-## it there as TURN and TILT do, in degrees.
+## A place "by" a build is measured from the workbench stand it hangs on, wherever the work hung it; "turned" turns
+## it there: round itself, then rolled along the bench, in degrees.
 var _swung := ""
 func beside(place: Dictionary) -> Dictionary:
 	var stands: Node = game.equipment.get_equipment("work_stands")
@@ -136,8 +136,7 @@ func beside(place: Dictionary) -> Dictionary:
 	return here
 
 func _swing(stands: Node, station: String, turned: Array) -> void:
-	var stand: Dictionary = stands.spans[station] if stands.spans.has(station) else stands.stands[station]
-	stand.turn = deg_to_rad(turned[0]);stand.tilt = deg_to_rad(turned[1]);stands._pose(station)
+	stands.set_pose(station,Basis(Vector3.RIGHT,deg_to_rad(turned[1]))*Basis(Vector3.UP,deg_to_rad(turned[0])))
 
 ## The parts trolley where a place wants it, with heavy parts from their shelves on it.
 func set_trolley(wanted: Dictionary) -> void:

@@ -379,13 +379,11 @@ func _report_holds(items: Array, game: Node) -> void:
 		if known and reason != _held[id] and not reason.is_empty() and game != null and is_instance_valid(game.get("hud")):game.hud.toast(reason)
 		_held[id] = reason
 
-## Save state for every machine except `skipped`: live when at rest, otherwise
-## its last stop.
-func save_capture(skipped: Array = []) -> Dictionary:
+## Save state for every machine: live when at rest, otherwise its last stop.
+func save_capture() -> Dictionary:
 	var result = {}
 	for equipment in all():
 		var id: String = equipment.equipment_id
-		if id in skipped:continue
 		var moving: bool = equipment.get("moving") == true
 		var state: Dictionary = (_rest[id] if moving and _rest.has(id) and not equipment.saves_in_motion() else equipment.capture()).duplicate(true)
 		if moving and equipment.saves_in_motion():

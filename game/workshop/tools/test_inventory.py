@@ -74,7 +74,7 @@ ROUTINE = (
     'core_build_content_test',  # Playable coils, leads and earth cap: stock, pages, poses, the core_coils stage.
     'core_parts_test',
     'coil_winder_input_test',  # The first coil's strip got on by real input: tube to stand, two pages, reel clipped on (refused while stand B holds work), what the reel holds.
-    'coil_winding_input_test',  # Its inner layer by real input: tipped, hold TURN, let go, the sleeve refused.
+    'coil_winding_input_test',  # Its inner layer by real input: rolled, the crank held, let go, the sleeve refused.
     'coil_outer_input_test',  # The layer sleeve by hand, then the outer layer from stock by the first hold, wound.
     'coil_winder_finish_input_test',  # Cover, shoe and straps by real input to the finished coil, all from the bench's front.
     'coil_leads_input_test',  # A lead built and locked by drag.
@@ -232,7 +232,7 @@ ROUTINE = (
     'backpack_struts_input_test',  # "Attach the backpack struts" from the rear ropes by keys and mouse; stands for the page's nine known reach findings.
     'calf_armour_outer_input_test',  # calf_armour_input_test's second half: the outer shell and hatch by real input, a half-fastened save.
     'manual_order_test',  # The whole robot manual followed row by row from a fresh workshop: the open page is always the first unfinished one.
-    'knee_cylinder_bench_test',  # A knee cylinder built from its bare rod by real input: every place seen from the floor, one half turn.
+    'knee_cylinder_bench_test',  # A knee cylinder built from its bare rod by real input: every place seen from the floor, the far side rolled round by a click.
     'pump_carry_test',
     'pump_wheel_test',
     'pump_bearings_test',
@@ -254,9 +254,9 @@ ROUTINE = (
     'leg_engine_chamber_test',  # Its chamber sealed, carried over and pinned all round; the throat opened by the knob and shut by its spring; saved.
     'leg_engine_bell_test',  # Its bell from the bare liner on the next bench to the clamp round its joint.
     'leg_engine_trolley_test',  # The twelve carbon bricks on one parts trolley, from aisle 1 to the engine on the bench.
-    'leg_engine_arc_test',  # The manual's turn arc on the half-built engine, followed by the TURN dial alone from either side until each place is in sight.
+    'leg_engine_arc_test',  # The manual's turn arc on the half-built engine, followed by hand until each place is in sight.
     'calf_engine_ride_test',  # Ridden pickup, tipped approach, release and the ring screws on both real engines.
-    'leg_engine_head_test',  # Its belt, motor, ignition, cover and valve block, then TURN and TILT for crane pickup.
+    'leg_engine_head_test',  # Its belt, motor, ignition, cover and valve block, then turned upright for crane pickup.
     # Split from the coil suites.
     'rack_last_coil_input_test',  # The last untouched coil at the rack: built by hand, swapped, parts taken off the floor and the trolley, refused by name.
     'coil_bench_room_input_test',  # Room on the benches: what to move glows, then where it goes; never a stand in the locked room.
@@ -270,7 +270,8 @@ ROUTINE = (
     'cylinder_set_down_input_test',  # A cylinder out of the way comes down when the part under it is taken, a filled place passes its glow on, and a washer pocketed looks for no room (2026-12-26).
     'save_player_place_test',  # The next launch puts the player where they saved: mid-hall, and where the parts trolley was before it was pushed (2026-12-26).
     'foot_rig_crane_input_test',  # The foot rig stopped by the crane on the right leg's dock: its refusal lights the crane teleporter, whose E clears it (2026-12-26).
-    'coil_strap_tilt_input_test',  # A coil strap's seat under the winding from every place along the bench: it asks for the tilt, lights the wheel and then fits (2026-12-26).
+    'work_turn_input_test',  # Work on a workbench turned by hand: R held or tapped from three sides, Shift, what lets go, a click that brings a hidden place round, long work, the pose saved.
+    'coil_strap_tilt_input_test',  # A coil strap's seat under the winding from every place along the bench: a click brings it round and the next fits.
     'empty_stands_test',  # A crane rack or store is gone once its part has left and back before the part returns; the finished hall, saved and reloaded.
     'bridge_input_test',  # A bridge across the shroud, a rail each flank, final turnover and transfer to the clamps.
     'shroud_input_test',  # Second turnover, shroud flown and released, both pairs through the recessed holes at HIGH.
@@ -424,6 +425,7 @@ STAGED = {
     'save_player_place_test': 'pelvis',
     'foot_rig_crane_input_test': 'right_leg_build',
     'coil_strap_tilt_input_test': 'core_coils',
+    'work_turn_input_test': 'core_coils',
     'adapter_stand_input_test': 'actuator',
     'keel_manifold_input_test': 'hip_frame',
     'bridge_input_test': 'left_calf',

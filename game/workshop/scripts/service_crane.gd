@@ -1268,7 +1268,7 @@ func _start_error(spec: Dictionary) -> String:
 		if not game.model.milestone(spec.load_uid,"ready"):return AssemblyModel.FINISH_ENGINE
 		var crank: Node = game.equipment.get_equipment("engine_crank")
 		if not crank.engines[spec.load_uid].made.has("index") or not game.runtime.node(spec.load_uid).global_transform.is_equal_approx(Layout.authored_pose(spec.source_pose)):
-			return "Turn and tilt the bell upright on Workbench 2."
+			return "Turn the bell upright on Workbench 2."
 	var receiver: Node = game.equipment.get_equipment(spec.get("receiver_equipment",""))
 	return receiver.start_error(spec.load_uid) if receiver != null and receiver.has_method("start_error") else ""
 

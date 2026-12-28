@@ -154,7 +154,7 @@ turns the stand over, a lever runs the keel slide out or in, couplings plug in t
 services and the cassette ends, and each fitted armour panel's captive screws are
 pressed one at a time. The six hip cylinders are built on the workbenches: a
 1.49 m cartridge hangs between a bench's two stands (the bench's long hold,
-`bench_N_span`), and either stand's pods turn it. Its kit cart and barrel rack
+`bench_N_span`), and turns there in the hand. Its kit cart and barrel rack
 stand beside the benches ([design](../../design/game/rig-redesign/hip-cylinders-on-workbench.md)).
 The side galleries come from the platform kit (`scripts/platform_kit.gd`, data
 `equipment.platforms`): decks on posts with base plates, ochre rails on the outer
@@ -515,9 +515,10 @@ Backpack hinge access remains an open design challenge.
 | Left click | Attach the selected small part, or place the carried component/assembly |
 | Q | While clipped on a floor, unclip; hanging with full hands, drop; otherwise set down the carried component or assembly |
 | B | Clear the selected pocket anywhere; its stack returns to storage |
-| Right-drag a suspended part | Move sideways to turn and up or down to tilt. Your view stays fixed until release. |
-| Left-drag a stand control | Use the flat dial for TURN or the upright wheel for TILT. Both drag modes pause walking and keep your aim steady. |
-| Double-click TURN or TILT | Reset just that axis |
+| Right-drag work on a workbench | The same as holding R |
+| Hold R at work on a workbench, then the mouse | Turn it any way; the near side follows the hand and the view holds still. A tap of R keeps hold until R, a click or Esc |
+| Hold Shift while turning | Turn in eighths |
+| Click a place the work hides | Bring it round; the next click fits |
 | Mouse wheel | Inspect zoom |
 | Tab | Show/hide the current step panel |
 | M | Open/close the manual; Escape also closes it. ↑/↓ select a step, Enter tracks it |
@@ -531,7 +532,7 @@ Each of the ten pockets holds one small-part type, with up to 20 copies per stac
 - Metre-scale source geometry: the preserved 745-mesh foot, with 135 active identities in the foot build, plus procedural leg, hip assembly, torso, arm and head blockouts.
 - One final-assembly hangar hosts the whole build: parts hall and workbenches, foot bay, gantry, indexed leg holder, personnel lifts with shelves, mobile platform, service crane and module fixtures. Equipment preserves real support ownership while players fit reachable hardware.
 - Firm two-handed carrying. A collision-aware kinematic grip follows the camera without a spring or angular momentum. Translation is swept against scenery and turning checks intermediate orientations. Dropping restores normal rigid-body physics. Placement still checks the swept approach and destination against scenery and loose obstacles.
-- Each workbench stand turns and tilts independently. Its orientation resets on reload. The foot uses a mechanically supported cradle with controlled work positions and an access platform/ramp; the crane collects it from the fixture. Equipment movement preserves mounted child poses and physical identities; parent construction waits until it is stationary in the assembly bay.
+- Work on each workbench stand turns freely in the hand (`scripts/work_stands.gd`) and is saved as it was turned; an empty stand goes back as it was. The foot uses a mechanically supported cradle with controlled work positions and an access platform/ramp; the crane collects it from the fixture. Equipment movement preserves mounted child poses and physical identities; parent construction waits until it is stationary in the assembly bay.
 - Reachable pickup and collection targets under the crosshair get a thin contour; fixed equipment keeps its Operate prompt without a contour. Up to four recently focused objects reuse hidden contours, which inherit their source meshes' motion and visibility. Geometry, material and assembly changes invalidate the relevant cache; stable focus avoids hierarchy scans and renderer transform updates. Compact world prompts follow the object and use keyboard keycaps; obstacles hide both. With no part selected, unfinished builds keep one whole-assembly pickup prompt. With a selected part, nearby connections take priority; E still picks up their containing assembly. Aiming at the whole in-progress workpiece uses its cached bounds to reveal a compatible, ready destination in yellow within 6 m. The prompt asks you to move closer or aim at the highlighted connection; precise, reachable aim turns it green. Yellow guidance alone never permits attachment. Scenery, missing prerequisites and moving equipment suppress distant guidance. A valid green attachment preview stands on its own, while blocked or incompatible actions retain explanatory feedback. Placement never outlines the entire receiving assembly. Prompt and preview share one approach check per update; actual clicks recheck collision, and settled carried parts skip redundant rotation sweeps.
 - Translucent in-game manual, notification and inventory panels; opaque pause/help and manual-browser windows with the workshop visible around them. The compact ten-pocket bar uses square cards with readable IDs, functional variants and counts. Hand and two-hand components are centered by their geometry, with size-aware forward clearance and solid collision.
 - Toggle crouch (C) movement with a lower camera/collision capsule and an overhead clearance check before standing.
@@ -797,7 +798,7 @@ through `author_core_hardware.py`, makes the plain screws and dowels.
 the holes in the models (15 s).
 
 `scripts/coil_winder.gd` is the coil winder, on any workbench: the reel hangs on
-the bench's other stand, and holding E on the coil's TURN dial winds twelve turns
+the bench's other stand, and holding E on the winding crank in front of the coil winds twelve turns
 a layer. It also works the quarter-turn locks of the leads and earth cap, and saves
 the turns and locks. On the waiting rack it offers two things for the build in the
 hands: in a bare coil's or lead's own place, once another is built, a finished one
