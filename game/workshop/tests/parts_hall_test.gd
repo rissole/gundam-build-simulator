@@ -39,6 +39,12 @@ var layout: Dictionary
 var hall: Dictionary
 var stands: Node
 
+## One control in front of the drawers.
+class Dial extends WorkshopEquipment:
+	var entry := {}
+	func controls() -> Array[Dictionary]:return [entry]
+	func action_error(_action: String) -> String:return ""
+
 func _initialize() -> void:run.call_deferred()
 
 func setup() -> void:
@@ -65,6 +71,7 @@ func setup() -> void:
 	game.leg_content.equipment = {}
 	game.equipment_factory.build(["work_stands"])
 	stands = game.equipment.get_equipment("work_stands")
+	stands.set_process(false)
 	game.hud = Prompt.new()
 	game.add_child(game.hud)
 	game._make_ghost()
@@ -562,15 +569,21 @@ func hardware_aim() -> void:
 	# So does a control, out to its edge, with the drawers in plain sight past it.
 	build.global_position.y -= 5
 	await frames(2)
-	var dial: Dictionary = stands.controls().filter(func(c):return c.action=="turn:prep4").front()
-	dial.point = Vector3((bank.x0+bank.x1)/2,1.2,bank.z1+.6)
+	var control := Dial.new()
+	control.game = game;control.equipment_id = "dial"
+	game.add_child(control)
+	var at := Vector3((bank.x0+bank.x1)/2,1.2,bank.z1+.6)
+	control.entry = control.control_entry(game.stations.prep4,"dial","Dial",.078,{"point":at})
+	game.equipment.register(control)
+	var dial: Dictionary = control.entry
 	var lost := []
 	for turn in 8:
 		for out in [0.0,.5,.9]:
 			game.automation.look_at_point(dial.point+Vector3(cos(turn*PI/4),sin(turn*PI/4),0)*out*dial.radius)
 			game._update_target()
-			if game.target.get("action","")!="turn:prep4":lost.append("%d, %.1f: %s"%[turn,out,str(game.target.get("kind",game.target.get("type","none")))])
+			if game.target.get("action","")!="dial":lost.append("%d, %.1f: %s"%[turn,out,str(game.target.get("kind",game.target.get("type","none")))])
 	expect(lost.is_empty(),"A control in front of the bank keeps the aim out to its edge: "+str(lost))
+	control.entry.point = Vector3.DOWN*50
 
 ## The drawn part's faces cut down to a box in `frame`: what of the part is in it.
 func inside(prop: MeshInstance3D, frame: Transform3D, box: AABB) -> PackedVector3Array:
@@ -684,9 +697,6 @@ func geometry() -> void:
 		var actual: AABB = visual.global_transform*visual.mesh.get_aabb()
 		var authored := AABB(Vector3(bench.x0,0,bench.z0),Vector3(bench.x1-bench.x0,bench.top,bench.z1-bench.z0))
 		expect(actual.is_equal_approx(authored),bench.id+" mesh fits its footprint and support height")
-	for stand in stands.stands.values():
-		expect(stand.pad.mesh is BoxMesh and stand.pad.mesh.size.is_equal_approx(Vector3(.50,.05,.32)),
-			"Magnetic pad has a rectangular footprint")
 	var errors := []
 	var obstacles: Array[AABB] = []
 	for parent in [game.storage,game.get_node("bench_1"),game.get_node("bench_2"),stands]:
@@ -849,108 +859,58 @@ func recover_motor() -> void:
 		absf((root_mesh.global_transform*root_mesh.mesh.get_aabb()).position.y-.8)<.005 and
 		motor.angular_velocity.is_zero_approx(),"Recovered motor returns flat to its workbench")
 
-func controls() -> void:
-	expect(game.stations.keys().filter(func(id):return id.begins_with("prep"))==["prep","prep2","prep3","prep4","prep7","prep8","prep9","prep10","prep5","prep6"] and stands.controls().size()==20,"Eight Foot Bay stands and the orientation room's two, each with two controls")
+func key(pressed: bool, code := KEY_R) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = code
+	event.pressed = pressed
+	game.handle_desktop_input(event)
+
+func turned_by_hand() -> void:
+	expect(game.stations.keys().filter(func(id):return id.begins_with("prep"))==["prep","prep2","prep3","prep4","prep7","prep8","prep9","prep10","prep5","prep6"] and stands.controls().is_empty(),"Eight Foot Bay stands and the orientation room's two, with no controls of their own")
 	var station: Node3D = game.stations.prep4
 	expect(game.automation.suspend_at_station("junction_box","prep4").is_empty(),"The junction box fits the fourth stand")
+	var pad: WorkshopPart = game.bodies.junction_box
 	var input := InputEventMouseMotion.new()
-	var quarter_turn := Basis(Vector3.UP,PI/2)
-	var tipped := Basis(Vector3.RIGHT,-.36)
-	for axis in ["turn","tilt"]:
-		var entry: Dictionary = stands.controls().filter(func(c):return c.action==axis+":prep4").front()
-		aim(entry.point,3.0)
-		button(true)
-		expect(not game.desktop_input.dragging(),"No remote drag")
-		aim(entry.point)
-		expect(game.target.get("action")==entry.action and game.hud.key=="Drag" and game.hud.action==axis.capitalize(),"Aim offers Drag "+axis)
-		var aim_basis: Basis = game.camera.global_basis
-		var yaw: float = game.player.rotation.y
-		button(true)
-		input.relative = Vector2.ZERO
+	input.relative = Vector2(40,-30)
+	for grab in ["R","right button"]:
+		var hold := func(pressed):
+			if grab=="R":key(pressed)
+			else:button(pressed,false,MOUSE_BUTTON_RIGHT)
+		stands.set_pose("prep4",Basis.IDENTITY)
+		aim(station.global_position,3.1)
+		hold.call(true)
+		expect(game.desktop_input.turning().is_empty(),grab+" can't grab distant work")
+		hold.call(false)
+		aim(station.global_position)
+		var blocker := StaticBody3D.new()
+		game.add_child(blocker)
+		blocker.position = game.camera.global_position.lerp(station.global_position,.5)
+		var wall := CollisionShape3D.new()
+		wall.shape = BoxShape3D.new()
+		wall.shape.size = Vector3(.4,.4,.05)
+		blocker.add_child(wall)
+		blocker.force_update_transform()
+		hold.call(true)
+		expect(game.desktop_input.turning().is_empty(),"nor work behind another solid")
+		hold.call(false)
+		blocker.free()
+		aim(station.global_position)
+		var view: Basis = game.camera.global_basis
+		hold.call(true)
+		expect(game.desktop_input.turning()=="prep4",grab+" takes the suspended pad in hand")
+		game.desktop_input.physics(.3)
+		expect(game.camera.global_basis.is_equal_approx(view) and station.basis.is_equal_approx(game.PREP_BASIS),"held without moving, nothing moves")
 		game.handle_desktop_input(input)
-		game.desktop_input.physics(.25)
-		expect(game.camera.global_basis.is_equal_approx(aim_basis),"Holding "+axis+" without moving leaves aim unchanged")
-		# Track the face nearest the player before each drag, including after a quarter turn.
-		var near_face := station.basis.inverse()*Vector3.BACK
-		input.relative = Vector2(PI/4/.006,0) if axis=="turn" else Vector2(0,-30)
-		game.handle_desktop_input(input)
-		var moved := station.basis*near_face
-		expect(moved.x>0 if axis=="turn" else moved.y>0,axis+" moves the near face in the drag direction")
-		expect(game.desktop_input.dragging() and is_equal_approx(game.player.rotation.y,yaw),"Drag captures mouse look")
-		game.scripted_controls[KEY_W] = true
-		game.desktop_input.physics(.1)
-		game.player_controller.physics(.016)
-		game.scripted_controls.clear()
-		expect(game.player.velocity.z==0 and game.camera.global_basis.is_equal_approx(aim_basis),"Walking and view stay fixed while dragging")
-		game.desktop_input.physics(.25)
-		expect(game.camera.global_basis.is_equal_approx(aim_basis),"No delayed camera recentering")
-		game.handle_desktop_input(input)
-		var stand: Dictionary = stands.stands.prep4
-		var tilt := tipped if axis=="tilt" else Basis.IDENTITY
-		var wheel_basis := tilt*Basis(Vector3.BACK,PI/2)
-		expect(stand.pad.basis.is_equal_approx(Basis.IDENTITY) and stand.dial.basis.is_equal_approx(quarter_turn) and stand.wheel.basis.is_equal_approx(wheel_basis),"Rectangular pad stays fixed and controls follow their axes")
-		var pad: WorkshopPart = game.bodies.junction_box
+		var pose := Basis(view.x,-30*stands.SPEED)*Basis(view.y,40*stands.SPEED)*game.PREP_BASIS
+		expect(station.basis.is_equal_approx(pose) and game.camera.global_basis.is_equal_approx(view),"the mouse turns it about the view's own axes and the view holds still")
 		pad.force_update_transform()
 		var physical: Transform3D = PhysicsServer3D.body_get_state(pad.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM)
 		expect(physical.is_equal_approx(station.global_transform) and pad.get_child(0).global_transform.is_equal_approx(physical),"Pad mesh and physics follow before the next tick")
-		button(false)
-		expect(not game.desktop_input.dragging() and game.bodies.junction_box.global_transform.is_equal_approx(station.global_transform),"Release leaves suspended work at the new pose")
-		var pose := tilt*quarter_turn*game.PREP_BASIS
-		expect(station.basis.is_equal_approx(pose) and game.stations.prep2.basis.is_equal_approx(game.PREP_BASIS),"Only "+axis+" changes, on stand D")
-	for axis in ["turn","tilt"]:
-		aim(stands.stands.prep4["dial" if axis=="turn" else "wheel"].global_position)
-		var before: Basis = game.camera.global_basis
-		button(true)
-		game.desktop_input.physics(.08)
-		expect(game.camera.global_basis.is_equal_approx(before),"First click on "+axis+" holds aim")
-		button(false)
-		game._update_target()
-		button(true,true)
-		button(false)
-		expect(game.camera.global_basis.is_equal_approx(before),"Double-click on "+axis+" leaves aim unchanged")
-		var expected := tipped*game.PREP_BASIS if axis=="turn" else game.PREP_BASIS
-		expect(station.basis.is_equal_approx(expected),"Double-click resets only "+axis)
-	aim(station.global_position,3.1)
-	button(true,false,MOUSE_BUTTON_RIGHT)
-	expect(not game.desktop_input.dragging(),"Can't grab distant work")
-	aim(station.global_position)
-	var blocker := StaticBody3D.new()
-	game.add_child(blocker)
-	blocker.position = game.camera.global_position.lerp(station.global_position,.5)
-	var wall := CollisionShape3D.new()
-	wall.shape = BoxShape3D.new()
-	wall.shape.size = Vector3(.4,.4,.05)
-	blocker.add_child(wall)
-	blocker.force_update_transform()
-	button(true,false,MOUSE_BUTTON_RIGHT)
-	expect(not game.desktop_input.dragging(),"Can't rotate work through another solid")
-	button(false,false,MOUSE_BUTTON_RIGHT)
-	blocker.free()
-	var view: Basis = game.camera.global_basis
-	button(true,false,MOUSE_BUTTON_RIGHT)
-	expect(game.desktop_input.dragging(),"Right drag grabs the suspended pad")
-	input.relative = Vector2(40,-30)
-	game.handle_desktop_input(input)
-	game.desktop_input.physics(.3)
-	button(false,false,MOUSE_BUTTON_RIGHT)
-	var expected_pose := Basis(Vector3.RIGHT,-.18)*Basis(Vector3.UP,.24)*game.PREP_BASIS
-	expect(station.basis.is_equal_approx(expected_pose) and game.camera.global_basis.is_equal_approx(view),
-		"Dragging the pad drives both axes without moving the camera")
-	expect(not game.desktop_input.dragging(),"Right release restores mouse look")
-	expect(stands.capture().is_empty(),"Stand orientation stays out of saves")
-
-## The geometry behind the manual's turn cue.
-func turn_hint() -> void:
-	var station: Node3D = game.stations.prep4
-	var stand: Dictionary = stands.stands.prep4
-	var axis: Vector3 = stands.turn_axis("prep4")
-	var pivot := station.global_position
-	var probe := pivot+Vector3(.3,.1,-.2)
-	var held := station.global_transform.affine_inverse()*probe
-	stands.drag("turn:prep4",Vector2(.3/stands.SENSITIVITY,0))
-	expect((station.global_transform*held).distance_to(pivot+Basis(axis,.3)*(probe-pivot))<.001,"A positive turn spins the work about turn_axis(), through the station, even tilted")
-	stands.drag("turn:prep4",Vector2(-.3/stands.SENSITIVITY,0))
-	expect(stands.turn_control("prep4").get("action","")=="turn:prep4" and stands.turn_control("nope").is_empty(),"Each stand names its TURN dial for the manual's cue")
+		hold.call(false)
+		expect(game.desktop_input.turning().is_empty() and station.basis.is_equal_approx(pose) and game.stations.prep2.basis.is_equal_approx(game.PREP_BASIS),"let go, it stays as it is, and no other stand has moved")
+		game.handle_desktop_input(input)
+		expect(not game.camera.global_basis.is_equal_approx(view),"and the mouse looks round again")
+	expect(stands.capture().turned.keys()==["prep4"],"How it is turned is saved")
 
 func run() -> void:
 	setup()
@@ -987,8 +947,7 @@ func run() -> void:
 		if is_instance_valid(part):game.components.drop(true)
 	collect_and_hang()
 	finished_builds()
-	controls()
-	turn_hint()
+	turned_by_hand()
 	await hardware_aim()
 	var passed := checks.all(func(c):return c.passed)
 	print("PARTS_HALL ","PASS " if passed else "FAIL ",checks.size()," checks")

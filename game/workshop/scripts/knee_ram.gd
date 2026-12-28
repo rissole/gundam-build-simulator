@@ -52,7 +52,6 @@ const RING := 9.0
 var rams := {}
 var kit: RigControls
 var layout: Node
-var blocked_reason := ""
 var ghost: RigTarget
 var _boxes: Array[BoxShape3D] = []
 
@@ -240,8 +239,8 @@ func _hit(ram: Dictionary, shapes_at: Callable, samples: int, striking: bool, le
 	if striking:Sweep.collect_rids(game.runtime.node(game.model.top_level(ram.leg)),excluded)
 	var hit: Dictionary = EquipmentRegistry.Motion.sweep(self,[{"shapes_at":shapes_at}],samples,func(_t):return Transform3D.IDENTITY,excluded)
 	match str(hit.get("kind","")):
-		"player":return "Step back from the knee ram."
-		"hand_load":return "Move the %s away from the knee ram." % Names.inline(Names.body(game.model,hit.collider))
+		"player":return Refusal.STEP_BACK
+		"hand_load":return Refusal.move(Names.brief(Names.body(game.model,hit.collider)))
 	return str(hit.get("error",""))
 
 # ------------------------------------------------------------------ a blow
@@ -301,11 +300,11 @@ func controls() -> Array[Dictionary]:
 func action_error(action: String) -> String:
 	var id := action.trim_prefix("kit:")
 	if not kit.specs.has(id):return "Unknown knee ram control."
-	if not standing(_by_kit(id).leg):return "Put the knee axle in first."
+	if not standing(_by_kit(id).leg):return "Knee axle first"
 	return kit_error(id,1)
 
 func kit_error(_id: String, _direction: int) -> String:
-	return "Resume before swinging the knee ram." if game.paused else game.hands.error(equipment_id)
+	return Refusal.PAUSED if game.paused else game.hands.error(equipment_id)
 func kit_value(id: String) -> float:return _by_kit(id).driven
 func kit_lamp(id: String) -> int:
 	if not standing(_by_kit(id).leg):return 0
@@ -345,8 +344,8 @@ func manual_target(objective: Dictionary) -> Variant:
 func busy_reason(subject: String) -> String:
 	if not subject in ["rail","source_roll"]:return ""
 	for leg in rams:
-		if fitted(leg) and rams[leg].driven < PROUD:return "Drive the knee axle home first."
-		if rams[leg].out:return "Wait for the knee ram to fold away."
+		if fitted(leg) and rams[leg].driven < PROUD:return ask("kit:"+str(rams[leg].id),"Drive the knee axle in")
+		if rams[leg].out:return "Wait for the knee ram"
 	return ""
 
 # ------------------------------------------------------------------ saves

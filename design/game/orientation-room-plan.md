@@ -90,7 +90,7 @@ wording, to be cut further at implementation:
 
 1. **Build the drive cog** — Goal: "Build the cog at the workbench."
    - Fit OR-100 (on a stand), Fit OR-110, Fasten 2 × H-12030, Fit OR-120.
-   - Note on the fasten objective only: "Turn the stand to reach the back."
+   - Note on the fasten objective only: "Hold or tap R, then move the mouse to turn the cog."
 2. **Fit the drive cog** — Goal: "Fit the cog to the door lock."
    - Seat the drive cog, Insert lock pin, Pull door lever.
 

@@ -13,8 +13,9 @@ Rules:
   existing stages, groups, diagram modules, builds, pages, steps and slots.
 - text: the AGENTS.md "Player-facing text" rules on every player string
   (tools/player_text.py): axis words, "jig", machine-shop jargon, fore/aft,
-  "it"/"this" without a noun, instructions and refusals without a verb, and
-  internal ids. Reviewed hits live in tests/player_text_exceptions.json, which
+  "it"/"this" without a noun, instructions without a verb, and internal ids.
+  An error needs no verb (design/game/error-words.md); one over five words is
+  listed as a warning, for a reviewer to judge. Reviewed hits live in tests/player_text_exceptions.json, which
   only shrinks: a new hit fails, and an entry no longer hit fails (drop it).
 - zones: tools/workshop_zones.py's layout check (its KNOWN list ratchets).
 - ratchets (with --base): tests/layout_limits.json, the equipment clearance
@@ -32,7 +33,7 @@ import json
 import re
 import subprocess
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 TOOLS = Path(__file__).resolve().parent
@@ -502,6 +503,28 @@ def imperative(text: str) -> bool:
     return False
 
 
+# An error is as short as it can be and still be clear (user, 2026-12-29): longer ones are listed.
+ERROR_WORDS = 5
+
+
+def long_error(text: player_text.Text) -> Finding | None:
+    """A warning for an error of more than ERROR_WORDS words, a filled-in name counting as one."""
+    if not text.error or INTERNAL.search(text.text):
+        return None
+    words = re.findall(r"\{\}|%[sd]|[^\s·:,.!?]+", text.text)
+    return Finding("text.long", text.file, text.where, text.text, f"{len(words)} words: say it in two or three"
+                   ) if len(words) > ERROR_WORDS else None
+
+
+def long_errors(project: Path = PROJECT) -> list[Finding]:
+    found: dict[tuple, Finding] = {}
+    for text in player_text.player_texts(project):
+        finding = long_error(text)
+        if finding:
+            found.setdefault(finding.key(), finding)
+    return list(found.values())
+
+
 def text_findings(text: player_text.Text) -> list[Finding]:
     found = []
     value = text.text
@@ -522,7 +545,7 @@ def text_findings(text: player_text.Text) -> list[Finding]:
     match = FORE_AFT.search(value)
     if match:
         add("fore-aft", f"{match.group(0)!r}: say front/back")
-    if text.instruction or player_text.sentence(value):
+    if text.instruction or text.error or player_text.sentence(value):
         match = IT.search(value)
         if match and not ANTECEDENT.search(value[:match.start()]):
             add("pronoun", '"it" with nothing named before it')
@@ -648,6 +671,7 @@ def check_ratchets(base: Source, head: Source) -> list[Finding]:
 class Report:
     findings: dict[str, list[Finding]]   # rule -> failures
     notes: dict[str, str]                # rule -> one-line summary
+    warnings: list[Finding] = field(default_factory=list)  # to read, not failures
 
     @property
     def passed(self) -> bool:
@@ -660,6 +684,7 @@ def run(rules=RULES, base: str | None = None, head_revision: str | None = None) 
     head = Source()
     findings: dict[str, list[Finding]] = {}
     notes: dict[str, str] = {}
+    warnings: list[Finding] = []
     content = compose(head) if {"pages", "stages"} & set(rules) else None
     if "pages" in rules:
         findings["pages"] = check_pages(head, content)
@@ -674,14 +699,16 @@ def run(rules=RULES, base: str | None = None, head_revision: str | None = None) 
         findings["text"] = new + [Finding("text.stale", e["file"], "exception", e["text"],
                                           f"{e['rule']} no longer hit: drop it from player_text_exceptions.json")
                                   for e in stale]
-        notes["text"] = f"{len({f.key() for f in hits})} known hits in {len(exceptions)} reviewed exceptions"
+        warnings = long_errors()
+        notes["text"] = (f"{len({f.key() for f in hits})} known hits in {len(exceptions)} reviewed exceptions, "
+                         f"{len(warnings)} errors over {ERROR_WORDS} words")
     if "zones" in rules:
         findings["zones"] = check_zones()
         notes["zones"] = "workshop_zones audit"
     if "ratchets" in rules and base:
         findings["ratchets"] = check_ratchets(Source(base), Source(head_revision))
         notes["ratchets"] = f"against {base}"
-    return Report(findings, notes)
+    return Report(findings, notes, warnings)
 
 
 # Who owns the fix of a seeded hit (2026-12-23 tracks), by file; the first match
@@ -750,6 +777,8 @@ def main(argv=None) -> int:
             print("   " + finding.line())
         if len(items) > 40:
             print(f"   ... {len(items) - 40} more")
+    for finding in report.warnings:
+        print("WARN " + finding.line())
     print("REVIEW_RULES " + ("PASS" if report.passed else "FAIL"))
     return 0 if report.passed else 1
 

@@ -2,21 +2,40 @@ extends RefCounted
 ## Aim scoring, sightlines, discovery, access, prompts and placement previews.
 var game: Node
 const Names = preload("res://scripts/player_names.gd")
+const Refusal = preload("res://scripts/refusal.gd")
 ## How far up or down a rope a clear view is looked for, and in what steps (metres).
 const ROPE_LOOK_STEP := .2
 const ROPE_LOOKS := 10
-## Radians between the angles of a stand's TURN and TILT tried for a view.
-const LOOK := PI/12
+## How far off the aim may be for what is in hand, as a share of half the view's height, so a place
+## far off is no harder to hit than one close up: 12 degrees each way in the usual view.
+const PLACE_SLACK := .28
+## The same for a dropped part, past its edge: 4 degrees.
+const PICKUP_SLACK := .09
+## A hole aimed at this straight is meant, whatever else is near (radians).
+const STRAIGHT := .035
+## A control beside a place is under the crosshair within this of its middle (metres).
+const CONTROL_REACH := .06
+## How much further off (metres) than the place aimed at a dropped part counts as behind it.
+const PLACE_BEHIND := .3
+## The place already chosen keeps the aim until another is this much nearer to it (radians).
+const PLACE_KEEP := .0035
 var pickup_surfaces = preload("res://scripts/pickup_surfaces.gd").new()
 var pickup_bodies: Dictionary = {}
 ## The interact key the visible prompt offers ("E", "Hold E" or ""). E explains a
 ## failure only for an action its prompt offered.
 var offered_key := ""
+## Why the visible prompt's action would be refused, or "" (hud.gd draws it).
+var refusal := ""
+## The control that reason sends the player to (refusal.gd way()).
+var refusal_way: Dictionary = {}
 # One update_target pass: model and equipment state stay unchanged while it
 # scores, so discovery hits and connection checks are shared across candidates.
 var _discovery_hits: Dictionary = {}
 var _valid_memo: Dictionary = {}
 var _fitting_part := false
+## Connections seen or not in this pass, and the last place chosen.
+var _seen_memo: Dictionary = {}
+var _kept_place := ""
 
 func _init(workshop: Node) -> void:
 	game = workshop
@@ -113,10 +132,13 @@ func update_target() -> void:
 		if candidate.has("pickup_body"):pickup_bodies[candidate.pickup_body] = true
 	_discovery_hits = {}
 	_valid_memo = {}
+	_seen_memo = {}
 	_fitting_part = fitting_part
+	var place := nearest_place(candidates)
 	# Connections the loop below would drop (outside the aim cone on a workpiece
-	# the aim ray misses) are never built; see component_in_view.
-	if held.is_empty():candidates.append_array(game.components.candidates(self))
+	# the aim ray misses) are never built; see component_in_view. With a place that
+	# takes the part right at the aim, no other connection has anything to say.
+	if held.is_empty() and not place.get("near",false):candidates.append_array(game.components.candidates(self))
 	var scored: Array[Dictionary] = []
 	var focused_connections: Dictionary = {}
 	var discovery_hits: Dictionary = _discovery_hits
@@ -146,7 +168,7 @@ func update_target() -> void:
 		var connection = candidate.type in ["component","mount"]
 		var connection_visible = true
 		if candidate.type == "component" and score != INF:
-			connection_visible = can_see(candidate.point,game.components.receiving_bodies(candidate.owner,candidate.sid),game.components.service_access(candidate.owner,candidate.sid),game.components.sight_depth(candidate.owner,candidate.sid))
+			connection_visible = _connection_seen(candidate)
 		if score == INF or not connection_visible:
 			if not connection:continue
 			var owner: String = game.model.top_level(candidate.get("owner",candidate.get("build","")))
@@ -169,7 +191,8 @@ func update_target() -> void:
 	# One connection stands for them all, at the best score any of them has, so
 	# which one the aim means never changes how they rank against the controls,
 	# stock and builds around them.
-	var chosen := aimed_connection(scored)
+	var meant := aimed_connection(scored)
+	var chosen := _part_first(scored,meant)
 	if chosen >= 0:
 		for entry in scored:
 			if entry.candidate.type == "component" and not (precise_snap and entry.candidate.get("discovery_only",false)):scored[chosen].score = minf(scored[chosen].score,entry.score)
@@ -188,9 +211,11 @@ func update_target() -> void:
 		var entry: Dictionary = scored[i]
 		var candidate: Dictionary = entry.candidate
 		if candidate.type in ["component","mount"]:
-			if not on_work.is_empty() and candidate.get("discovery_only",false):continue
+			# A place that answers for the hole aimed at counts as that hole.
+			var stands_in: bool = i == chosen and chosen != meant
+			if not on_work.is_empty() and candidate.get("discovery_only",false) and not stands_in:continue
 			if control_ready and not candidate.get("compatible",true):continue
-			if control_aimed and candidate.type == "component" and not snap_candidate_valid(candidate,_valid_memo):continue
+			if control_aimed and candidate.type == "component" and (stands_in or not snap_candidate_valid(candidate,_valid_memo)):continue
 		if precise_snap and candidate.get("discovery_only",false):continue
 		if candidate.type == "component" and i != chosen:continue
 		if candidate.type == "bin" and game.bins[candidate.kind].has_meta("front") and _control_before(scored,candidate.point):continue
@@ -206,12 +231,146 @@ func update_target() -> void:
 		if score < best:
 			best = score
 			game.target = candidate
+	if not place.is_empty():
+		var rival := _place_rival(place,scored)
+		game.target = place.candidate if rival.is_empty() else rival
+	elif game.target.is_empty() and not game.model.hands_occupied():game.target = _near_pickup(candidates)
+	_kept_place = _place_key(game.target)
 	# Share one current access result between prompt and preview. Actual clicks
 	# always recheck access, and incompatible parts never run a placement sweep.
 	var access_error = access(target_receivers(),game.target.type == "prep" or snap_candidate_valid(game.target,_valid_memo)) if not game.target.is_empty() else ""
 	_valid_memo = {}
 	present_target(access_error)
 	update_ghost(access_error)
+
+## The ready place nearest to the aim for what is in hand, as {candidate, off, point_off, near}, or
+## {}. `off` is the angle to the part's shape there: a rail is aimed at anywhere along it. `near`:
+## within the connection's own radius. Further out it has to be in reach and free to take the part.
+func nearest_place(candidates: Array[Dictionary]) -> Dictionary:
+	var held: String = game.held_build()
+	var slack := _slack(PLACE_SLACK)
+	var found: Array[Dictionary] = []
+	if held.is_empty():
+		for candidate in game.components.places(self,tan(slack)):
+			var seat: Array = game.components.seat_box(candidate.owner,candidate.sid) if candidate.span > candidate.radius*0.5 else []
+			_add_place(found,candidate,candidate.near,seat,slack)
+	else:
+		var bounds: AABB = SolidHandling.bounds(game.bodies[held])
+		for candidate in candidates:
+			if candidate.type not in ["mount","prep"] or game.camera.global_position.distance_to(candidate.point) > game.SNAP_DISCOVERY_RANGE:continue
+			var pose: Transform3D = game.mount_transform(candidate.mount,candidate.owner,held) if candidate.type == "mount" else game.stations[candidate.station].global_transform*game.station_hold(held)
+			_add_place(found,candidate,aim_score(candidate.point,candidate.radius) != INF,[pose,bounds],slack)
+	found.sort_custom(func(a,b):return a.rank < b.rank)
+	for place in found:
+		if _takes_part(place):return place
+	return {}
+
+func _add_place(found: Array[Dictionary], candidate: Dictionary, near: bool, seat: Array, slack: float) -> void:
+	var point_off := off_aim(candidate.point)
+	var off := point_off if seat.is_empty() else minf(point_off,_off_box(seat[0],seat[1]))
+	if not near and off > slack:return
+	# Of places the aim meets alike, the one it meets nearer its middle, then the nearer one.
+	var rank: float = off+point_off*.05+game.camera.global_position.distance_to(candidate.point)*.0013
+	if _place_key(candidate) == _kept_place:rank -= PLACE_KEEP
+	# Its own copy: scoring marks the shared one as out of the aim.
+	found.append({"candidate":candidate.duplicate(),"off":off,"point_off":point_off,"near":near,"rank":rank})
+
+func _place_key(candidate: Dictionary) -> String:
+	match candidate.get("type",""):
+		"component":return str(candidate.owner)+"/"+str(candidate.sid)
+		"mount":return str(candidate.owner)+"/"+str(candidate.mount)
+		"prep":return str(candidate.station)
+	return ""
+
+func _takes_part(place: Dictionary) -> bool:
+	var candidate: Dictionary = place.candidate
+	if candidate.type != "prep" and not snap_candidate_valid(candidate,_valid_memo):return false
+	if candidate.type == "component" and not _connection_seen(candidate):return false
+	if place.near and candidate.type == "component":return true
+	var aimed: Dictionary = game.target
+	game.target = candidate
+	var refusal := access(target_receivers(),false)
+	game.target = aimed
+	return refusal.is_empty()
+
+func _connection_seen(candidate: Dictionary) -> bool:
+	var key := _place_key(candidate)
+	if not _seen_memo.has(key):_seen_memo[key] = can_see(candidate.point,game.components.receiving_bodies(candidate.owner,candidate.sid),game.components.service_access(candidate.owner,candidate.sid),game.components.sight_depth(candidate.owner,candidate.sid))
+	return _seen_memo[key]
+
+## What the aim means before `place`, or {}: a control or a dropped part under the crosshair keeps
+## the click. Outside a connection's own radius so do a pickup, a hole that wants another part and
+## the place the manual shows, each with its own reason. An `on_aim` surface (the parts trolley) has
+## its point wherever the look meets it, even far behind the place: only a rough aim gives way to it.
+func _place_rival(place: Dictionary, scored: Array[Dictionary]) -> Dictionary:
+	var placed := _place_key(place.candidate)
+	var hands_full: bool = game.model.hands_occupied()
+	var wanted: Dictionary = {}
+	if place.candidate.type == "component" and not place.near:
+		var guidance = game.get("manual_placement_guidance")
+		if is_instance_valid(guidance):wanted = guidance.open_connections()
+	var best := {}
+	var least := INF
+	for entry in scored:
+		var rival: Dictionary = entry.candidate
+		var off := off_aim(rival.point)
+		var nearer: bool = off < place.off
+		var distance: float = game.camera.global_position.distance_to(rival.point)
+		var meant := false
+		if off >= least:continue
+		match rival.type:
+			"component":
+				if place.near or snap_candidate_valid(rival,_valid_memo):continue
+				var cued: bool = wanted.has(_place_key(rival))
+				# One out of sight never beats a place in sight that takes the part.
+				if rival.compatible:meant = cued and not wanted.has(placed) and _connection_seen(rival)
+				elif nearer and not rival.get("discovery_only",false):meant = cued or (off < STRAIGHT and game.model.next_connection(rival.owner,rival.sid) == rival.sid)
+			"mount","prep":meant = nearer and not rival.get("discovery_only",false) and _place_key(rival) != placed
+			"equipment","loose":
+				if rival.has("pickup_body"):
+					# One behind a place looked straight at is only what shows past it.
+					var behind: bool = place.off < STRAIGHT and distance > game.camera.global_position.distance_to(place.candidate.point)+PLACE_BEHIND
+					meant = entry.score < pickup_surfaces.EDGE_SCORE and not hands_full and not behind and distance <= game.REACH
+					if meant:off = 0.0
+				elif (nearer and not place.near) or (not rival.get("on_aim",false) and off < place.point_off and sin(off)*distance < CONTROL_REACH):meant = can_see(rival.point,rival.get("allowed",[]),rival.get("allow_body_hit",false))
+			"bin":
+				var takes: bool = not hands_full or game.model.definitions.parts[rival.kind].carry_class == "pocket"
+				meant = takes and nearer and not place.near and distance <= game.REACH and can_see(rival.point,[game.bins[rival.kind]]+game.storage.racks.loads(rival.kind))
+			"assembly":
+				if hands_full or place.near or place.off == 0.0 or distance > game.REACH or rival.build == game.model.top_level(place.candidate.owner):continue
+				meant = nearer and can_see(rival.point,[game.bodies[rival.build],rival.shelf]) if rival.has("shelf") else assembly_discovery_hit(rival.build) != null
+		if not meant:continue
+		best = rival
+		least = off
+	return best
+
+## The dropped or supported part the aim just misses, when it is on nothing else.
+func _near_pickup(candidates: Array[Dictionary]) -> Dictionary:
+	var best := {}
+	var least := INF
+	for candidate in candidates:
+		if not candidate.has("pickup_body"):continue
+		var hit: Dictionary = pickup_surfaces.near_hit(candidate.pickup_body,game.camera,game.REACH,_slack(PICKUP_SLACK))
+		if hit.is_empty() or hit.off >= least or not can_see(hit.point,[candidate.pickup_body]):continue
+		least = hit.off
+		best = candidate
+		best.point = hit.point
+	return best
+
+## A share of half the view's height as an angle (radians).
+func _slack(share: float) -> float:
+	return atan(share*tan(deg_to_rad(game.camera.fov)*0.5))
+
+## How far the aim passes off a box at `pose`, as an angle: 0 where it meets it.
+func _off_box(pose: Transform3D, box: AABB) -> float:
+	var to_box := pose.affine_inverse()
+	var eye: Vector3 = to_box*game.camera.global_position
+	var way: Vector3 = (to_box.basis*-game.camera.global_basis.z).normalized()
+	if box.has_point(eye) or box.intersects_ray(eye,way) != null:return 0.0
+	# The nearest pair of points on the look and the box, each found from the other.
+	var at := box.get_center()
+	for step in 6:at = (eye+way*maxf(0.0,(at-eye).dot(way))).clamp(box.position,box.end)
+	return way.angle_to(at-eye)
 
 ## A control the player can see and work now.
 func _control_ready(control: Dictionary) -> bool:
@@ -244,9 +403,23 @@ func aimed_connection(scored: Array[Dictionary]) -> int:
 			best_rank = rank
 	return best
 
+## `chosen`, or if that hole waits on the very part in hand, where that part goes first: a prompt
+## never asks for what the player holds (playtest 2026-12-29). None when that is out of the way.
+func _part_first(scored: Array[Dictionary], chosen: int) -> int:
+	var held: String = game.model.held_item()
+	var kind: String = game.model.items[held].kind if not held.is_empty() else (game.selected_kind if _fitting_part else "")
+	if chosen < 0 or kind.is_empty():return chosen
+	var hole: Dictionary = scored[chosen].candidate
+	var next: String = game.model.next_connection(hole.owner,hole.sid)
+	if next == hole.sid or game.model.slot_definition(hole.owner,next).get("accepts","") != kind:return chosen
+	for i in scored.size():
+		var candidate: Dictionary = scored[i].candidate
+		if candidate.type == "component" and candidate.owner == hole.owner and candidate.sid == next:return i
+	return -1
+
 ## Aimed at and ready for the part in hand; then aimed at and highlighted by the
 ## manual (`cued`); then, hidden or out of the aim, where the part is `meant` for:
-## the step's own part or one in both hands still hears "Turn the stand" or its
+## the step's own part or one in both hands still comes round by a click or hears its
 ## machine's reason, not another hole's; then anything else aimed at; the rest.
 static func connection_rank(aimed: bool, ready: bool, cued: bool, meant: bool) -> int:
 	if aimed and ready:return 0
@@ -453,6 +626,8 @@ func snap_candidate_valid(candidate: Dictionary, memo: Variant = null) -> bool:
 	# querying every equipment interlock for these non-connection candidates.
 	var type: String = candidate.get("type","")
 	if type not in ["component","mount"]:return false
+	# Another part never goes in, so its connection's machines and rules aren't asked.
+	if not candidate.get("compatible",true):return false
 	var owner: String = candidate.get("owner",candidate.get("build",""))
 	var sid := str(candidate.get("sid",candidate.get("mount","")))
 	if memo == null:return _snap_valid(candidate,type,owner,sid,{})
@@ -504,7 +679,8 @@ func _present_outline(pickup: Node3D = null) -> void:
 	else:game.interaction_outline.clear()
 
 func present_target(access_error: String) -> void:
-	offered_key = ""
+	var access_way := Refusal.way(access_error)
+	offered_key = "";refusal = "";refusal_way = {}
 	if game.target.is_empty() or game.paused:
 		game.hud.present_target("")
 		_present_outline()
@@ -543,7 +719,7 @@ func present_target(access_error: String) -> void:
 			var count: int = game.model.count_at(game.target.kind,"bin")+game.storage.racks.loads(game.target.kind).size()
 			var pocket: bool = game.model.definitions.parts[game.target.kind].carry_class == "pocket"
 			caption = game.components.title(game.target.kind)
-			detail = "%d available" % count
+			detail = "" if count > 0 else Refusal.NONE_LEFT
 			if count > 0 and game.model.definitions.parts[game.target.kind].carry_class == "equipment":
 				# In stock before its machine is: just the name.
 				detail = game.model._machine_move("Lift",game.target.kind) if game.model.machine_takes(game.target.kind) else ""
@@ -551,7 +727,7 @@ func present_target(access_error: String) -> void:
 				action_key = "E"
 				action_label = "Take" if pocket else "Carry"
 				usable = true
-			elif count > 0:detail = "Set down the %s first." % _in_hands()
+			elif count > 0:detail = Refusal.HANDS_FULL
 		"assembly":
 			pickup_target = true
 			caption = game.build_label(game.target.build)
@@ -561,7 +737,7 @@ func present_target(access_error: String) -> void:
 				action_key = "E"
 				action_label = "Carry"
 				usable = true
-			else:detail = "Set down the %s first." % _in_hands()
+			else:detail = Refusal.HANDS_FULL
 		"loose":
 			pickup_target = true
 			caption = game.components.title(game.model.items[game.target.uid].kind)
@@ -569,26 +745,26 @@ func present_target(access_error: String) -> void:
 				action_key = "E"
 				action_label = "Carry"
 				usable = true
-			else:detail = "Set down the %s first." % _in_hands()
+			else:detail = Refusal.HANDS_FULL
 		"prep":
 			caption = Names.obstacle(game.model,game.stations[game.target.station]) if _machine_place() else "Workbench stand"
 			caption = caption.left(1).to_upper()+caption.substr(1)
 			usable = true
 		"mount":
 			caption = game.model.slot_definition(game.target.owner,game.target.mount).get("label",game.target.mount)
-			detail = game.model.placement_error(game.target.owner,game.target.mount,game.target.build)
+			detail = Refusal.asked(game.model.placement_error.bind(game.target.owner,game.target.mount,game.target.build))
 			usable = detail.is_empty()
 		"component":
 			var spec = game.model.slot_definition(game.target.owner,game.target.sid)
 			caption = game.components.title(spec.accepts)
 			var selected: String = game.components.part_for(game.target.owner,game.target.sid)
 			if game.components.slot_presentation(game.target.owner,game.target.sid).get("selected_caption",false) and game.model.items.has(selected):caption = game.components.title(game.model.items[selected].kind)
-			detail = game.components.placement_error(game.target.owner,game.target.sid,selected)
+			detail = Refusal.asked(game.components.placement_error.bind(game.target.owner,game.target.sid,selected))
 			# The wrong part: the one line names the right one, so no title.
 			if not game.components.wrong_part(game.target.owner,game.target.sid,selected).is_empty():caption = ""
 			usable = detail.is_empty()
 	if not access_error.is_empty():
-		detail = snap_guidance_message() if game.target.get("type","") in ["component","mount"] and (game.target.get("discovery_only",false) or game.camera.global_position.distance_to(game.target.point) > game.REACH) else access_error
+		detail = snap_guidance_message() if game.target.get("type","") in ["component","mount"] and (game.target.get("discovery_only",false) or game.camera.global_position.distance_to(game.target.point) > game.REACH) else Refusal.again(access_error,access_way)
 		usable = false
 	if not usable:
 		action_key = ""
@@ -601,15 +777,21 @@ func present_target(access_error: String) -> void:
 	if usable and action_key.is_empty():
 		game.hud.present_target("")
 		return
-	if not usable and not detail.is_empty():_heed(detail)
+	if not usable and not detail.is_empty():
+		if game.get("equipment") is EquipmentRegistry:detail = game.equipment.lead(detail)
+		_heed(detail)
 	if not detail.is_empty():caption += ("\n" if not caption.is_empty() else "")+detail
 	offered_key = action_key if action_key.ends_with("E") else ""
+	refusal = "" if usable else detail
+	refusal_way = Refusal.way(refusal)
 	game.hud.present_target(caption,action_key,action_label,game.camera.unproject_position(presentation_point),usable)
 
 ## A refusal on the prompt that names a control lights it (manual_control_guidance.gd).
 func _heed(refusal: String) -> void:
 	var guidance = game.get("manual_control_guidance")
-	if is_instance_valid(guidance):guidance.read(refusal)
+	if not is_instance_valid(guidance):return
+	Refusal.show(refusal)
+	guidance.read(refusal)
 
 func target_sight_depth() -> float:
 	if game.target.get("type","") != "component":return 0.065
@@ -628,30 +810,23 @@ func target_allows_body_hit() -> bool:
 func _machine_place() -> bool:
 	return game.target.get("type","") == "prep" and game.stations[game.target.get("station","prep")].has_meta("accepts_builds")
 
-## What stands between the player's eye and `point`, and what to do about it.
+## What to do about something between the player's eye and `point`.
 func sight_refusal(point: Vector3, allowed: Array = [], allow_body_hit: bool = false, depth: float = 0.065) -> String:
 	var eye: Vector3 = game.camera.global_position
-	var query := PhysicsRayQueryParameters3D.create(eye,point,game.WORLD_MASK)
-	var excluded := _own_bodies()
-	if allow_body_hit:
-		for receiver in allowed:
-			if is_instance_valid(receiver) and receiver is CollisionObject3D:excluded.append(receiver.get_rid())
-	query.exclude = excluded
-	var hit: Dictionary = game.get_world_3d().direct_space_state.intersect_ray(query)
-	var blocker: String = "" if hit.is_empty() else Names.inline(Names.seen(game.model,hit))
 	var registry = game.get("equipment")
 	var rope = registry.get_equipment("rope_access") if registry != null and registry.has_method("get_equipment") else null
-	if rope == null or not rope.attached():return "Step to one side for a clear view." if blocker.is_empty() else "Step to one side: the %s is in the way." % blocker
+	if rope == null or not rope.attached():return Refusal.UNSEEN
 	# On a gantry rope the player only goes up and down: the nearer way that shows it.
 	for step in range(1,ROPE_LOOKS+1):
 		for way in [-1,1]:
 			var from: Vector3 = eye+Vector3.UP*way*step*ROPE_LOOK_STEP
 			if from.distance_to(point) > game.REACH or not can_see(point,allowed,allow_body_hit,depth,from):continue
-			return ("Go lower" if way < 0 else "Go higher")+(" for a clear view." if blocker.is_empty() else " to see past the %s." % blocker)
-	return "Try another rope for a clear view." if blocker.is_empty() else "Try another rope: the %s is in the way." % blocker
+			return "Go lower" if way < 0 else "Go higher"
+	return "Try another rope"
 
-func access(allowed: Array = [], check_approach: bool = true) -> String:
-	if game.target.is_empty(): return "Aim near a part, bin, or mounting point."
+func access(allowed: Array = [], check_approach: bool = true) -> String:return Refusal.asked(_access.bind(allowed,check_approach))
+func _access(allowed: Array, check_approach: bool) -> String:
+	if game.target.is_empty(): return "Nothing there"
 	if game.target.get("discovery_only",false):return snap_guidance_message()
 	if game.target.type == "component":return game.components.access(check_approach)
 	if game.target.type == "mount":
@@ -659,17 +834,17 @@ func access(allowed: Array = [], check_approach: bool = true) -> String:
 		if not equipment_error.is_empty():return equipment_error
 		var gate_error: String = EquipmentRegistry.gate_error(game,game.target.get("owner",""),game.target.get("mount",""))
 		if not gate_error.is_empty():return gate_error
-	if game.camera.global_position.distance_to(game.target.point) > game.REACH: return "Out of reach"
+	if game.camera.global_position.distance_to(game.target.point) > game.REACH: return Refusal.CLOSER
 	if not can_see(game.target.point,allowed,target_allows_body_hit()): return sight_refusal(game.target.point,allowed,target_allows_body_hit())
 	if game.target.type == "equipment":return EquipmentRegistry.control_refusal(game,game.target.controller,game.target.action,game.target.get("performs",{}))
 	if game.target.type == "prep":
 		var station: Node3D = game.stations[game.target.get("station","prep")]
-		if not SolidHandling.fits_station(game.bodies[game.target.build],station,game.station_hold(game.target.build),game.station_turns(game.target.build)):return "%s is too big for that stand." % Names.assembly(game.model,game.target.build)
+		if not SolidHandling.fits_station(game.bodies[game.target.build],station,game.station_hold(game.target.build),game.station_turns(game.target.build)):return "Too big for that stand"
 		if game.has_method("station_error"):
 			var refusal: String = game.station_error(game.target.get("station","prep"),game.target.build)
 			if not refusal.is_empty():return refusal
 		for id in game.builds:
-			if id != game.target.build and game.model.assemblies[id].location == "station:"+game.target.get("station","prep"):return "Move the %s off that stand first." % Names.inline(Names.assembly(game.model,id))
+			if id != game.target.build and game.model.assemblies[id].location == "station:"+game.target.get("station","prep"):return Refusal.STAND_TAKEN
 	if game.target.type in ["prep","mount"] and game.model.assemblies[game.target.build].location == "held" and check_approach:
 		return game._carry_placement_error(game.placement_destination(),game.bodies[game.target.build],game.assembly_node(game.target.owner) if game.target.has("owner") else null)
 	return ""
@@ -677,10 +852,10 @@ func access(allowed: Array = [], check_approach: bool = true) -> String:
 func carry_placement_error(destination: Transform3D, carried: WorkshopPart = null, receiving: PhysicsBody3D = null) -> String:
 	if carried == null:
 		var held: String = game.held_build()
-		if held.is_empty():return "Pick up a build first."
+		if held.is_empty():return Refusal.EMPTY_HANDED
 		carried = game.bodies[held]
 	if carried.global_position.distance_to(game.camera.global_position) > game.REACH+0.75+maxf(0.0,SolidHandling.bounds(carried).size.length()-1.0)*0.7:
-		return "%s is caught. Step closer." % Names.body(game.model,carried)
+		return "Stuck: step closer"
 	var excluded: Array[RID] = [carried.get_rid()]
 	for exception in carried.get_collision_exceptions():excluded.append(exception.get_rid())
 	if receiving:
@@ -725,112 +900,20 @@ func snap_guidance_message() -> String:
 		if not reason.is_empty():return reason
 	var equipment_error: String = game.equipment_access_error(game.target.get("owner",game.target.get("build","")))
 	if not equipment_error.is_empty():return equipment_error
-	if game.camera.global_position.distance_to(game.target.point) > game.REACH:return "Move closer to attach"
+	if game.camera.global_position.distance_to(game.target.point) > game.REACH:return Refusal.CLOSER
 	if game.target.get("discovery_obstructed",false) or not can_see(game.target.point,target_receivers(),target_allows_body_hit(),target_sight_depth()):
-		var request: String = stand_request(game.target.point,game.target.owner,target_sight_depth()) if game.target.get("type","") == "component" else ""
+		var request: String = stand_request(game.target.point,game.target.owner,target_sight_depth()) if game.target.get("type","") in ["component","mount"] and not target_allows_body_hit() else ""
 		if not request.is_empty():return request
 		return sight_refusal(game.target.point,target_receivers(),target_allows_body_hit(),target_sight_depth())
-	return "Aim at the highlighted connection to attach"
+	return Refusal.AIM
 
-## What brings `point`, hidden by its own work on a workbench stand, into sight: {"by": "turn" or
-## "tilt", "ways": how far it is either way round (ways_round())}, or {} when neither does or anything
-## else is in the way. TURN is the usual way, TILT where that is shorter; under work that only rolls
-## "turn" is its TILT wheel (work_stands.turn_control()).
-func way_to_see(point: Vector3, owner: String, depth: float) -> Dictionary:
-	var station := work_station(owner)
+## The refusal of the aimed place on a workbench that its own work hides (work_stands.gd), or "":
+## the work is to be turned, or where no turn shows it from here, the player is to move.
+func stand_request(point: Vector3, owner: String, depth: float) -> String:
 	var registry = game.get("equipment")
 	var stands = registry.get_equipment("work_stands") if registry != null and registry.has_method("get_equipment") else null
-	if station.is_empty() or stands == null or stands.turn_control(station).is_empty():return {}
-	var root: String = game.model.top_level(owner)
-	var body: Node3D = game.bodies.get(root)
-	var eye: Vector3 = game.camera.global_position
-	if body == null:return {}
-	var query = PhysicsRayQueryParameters3D.create(eye,point,game.WORLD_MASK)
-	query.exclude = _own_bodies()
-	var hit: Dictionary = game.get_world_3d().direct_space_state.intersect_ray(query)
-	if hit.is_empty() or hit.collider != body or hit.position.distance_to(point) < depth:return {}
-	# A load loose on its pilot cannot be tilted to reach the far fixings.
-	if game.runtime.definition(root).has("ring_catch") and not stands.action_error("tilt:"+station).is_empty():
-		return {"by":"walk"}
-	var axis: Vector3 = stands.turn_axis(station)
-	var turn := ways_round(body,axis,point,depth,eye)
-	var least: float = minf(turn.x,turn.y)
-	if not rolls_only(root) and least > LOOK*2:
-		var along: Vector3 = stands.tilt_axis(station)
-		# From well along the bench the work's end may stand before it too: then from square on.
-		for from in [eye,eye+along*(point-eye).dot(along)]:
-			if from != eye and not _covers(body,from,point,depth):break
-			var tilt := ways_round(body,along,point,depth,from,minf(least-LOOK,PI))
-			if minf(tilt.x,tilt.y) < least-LOOK:return {"by":"tilt","ways":tilt}
-	# If coarse solids never uncover the seat, fall back to the side it lies on.
-	if is_inf(least):turn = _way_out(body,axis,point,eye)
-	return {} if is_inf(minf(turn.x,turn.y)) else {"by":"turn","ways":turn}
-
-## As ways_round(), for a `point` on the far side of the work's middle: how far that side is from
-## facing `eye`.
-func _way_out(body: Node3D, axis: Vector3, point: Vector3, eye: Vector3) -> Vector2:
-	var middle: Vector3 = body.global_transform*SolidHandling.bounds(body).get_center()
-	var outward: Vector3 = (point-middle).slide(axis)
-	var toward: Vector3 = (eye-middle).slide(axis)
-	var angle: float = outward.signed_angle_to(toward,axis) if outward.length() > .01 else 0.0
-	return Vector2(INF,INF) if absf(angle) < PI/3 else Vector2(wrapf(angle,0,TAU),wrapf(-angle,0,TAU))
-
-## How far the work `body` on a stand has to go round `axis` before it no longer covers `point`
-## from `eye`: x the positive way, y the other, radians; INF where it always does, or not within
-## `most`. The eye goes round the work instead, seeing only the work: a place opens where the work
-## leaves it open, which needn't be away from the middle.
-func ways_round(body: Node3D, axis: Vector3, point: Vector3, depth: float, eye: Vector3, most: float = PI) -> Vector2:
-	var pivot: Vector3 = body.get_parent().global_position
-	var ways := Vector2(INF,INF)
-	for step in range(1,floori(most/LOOK+.01)+1):
-		for side in 2:
-			if is_inf(ways[side]) and not _covers(body,pivot+(eye-pivot).rotated(axis,(step if side == 1 else -step)*LOOK),point,depth):ways[side] = step*LOOK
-		if is_finite(ways.x) and is_finite(ways.y):break
-	return ways
-
-## Whether `body` alone hides `point` from `eye`.
-func _covers(body: Node3D, eye: Vector3, point: Vector3, depth: float) -> bool:
-	var query := PhysicsRayQueryParameters3D.create(eye,point,body.collision_layer)
-	var others: Array[RID] = []
-	for attempt in 16:
-		query.exclude = others
-		var hit: Dictionary = game.get_world_3d().direct_space_state.intersect_ray(query)
-		if hit.is_empty():return false
-		if hit.collider == body:return hit.position.distance_to(point) > depth
-		others.append(hit.rid)
-	return true
-
-## Whether `build` hangs on a workbench it can roll on but not turn on.
-func rolls_only(build: String) -> bool:
-	return str(game.model.assemblies[build].location).begins_with("station:") and game.has_method("station_turns") and not game.station_turns(build)
-
-## The refusal that asks for it, or "": the stand's TURN, or its TILT, whose wheel then glows.
-func stand_request(point: Vector3, owner: String, depth: float) -> String:
-	var way := way_to_see(point,owner,depth)
-	if way.is_empty():return ""
-	if way.by == "walk":return "Walk around the workbench to reach the screw."
-	if way.by == "turn":return turn_request(owner)
-	game.equipment.get_equipment("work_stands").tilt_asked = work_station(owner)
-	return "Tilt the stand"
-
-func turn_request(owner: String) -> String:
-	if not rolls_only(game.model.top_level(owner)):return "Turn the stand"
-	game.equipment.get_equipment("work_stands").tilt_asked = work_station(owner)
-	return "Tilt the stand"
-
-## A connection out of sight only because of its stand's own work: the way that brings it round,
-## else {}. The manual's turn cue asks this, as the refusal does.
-func turn_needed(owner: String, sid: String, point: Vector3) -> Dictionary:
-	var depth: float = game.components.sight_depth(owner,sid)
-	if can_see(point,game.components.receiving_bodies(owner,sid),game.components.service_access(owner,sid),depth):return {}
-	var way := way_to_see(point,owner,depth)
-	return {} if way.get("by")=="walk" else way
-
-## The workbench stand holding `owner`'s top-level build, or "".
-func work_station(owner: String) -> String:
-	if not game.model.assemblies.has(owner):return ""
-	var location := str(game.model.assemblies[game.model.top_level(owner)].location)
-	return location.get_slice(":",1) if location.begins_with("station:") else ""
+	if stands == null or not stands.hides(owner,point,depth):return ""
+	return stands.wrong_side(owner,game.target.get("sid",game.target.get("mount","")),game.target.get("build",""))
 
 func snap_guidance_available() -> bool:
 	# Discovery is feedback only. Placement keeps its normal reach, carrying
@@ -874,6 +957,3 @@ func update_markers() -> void:
 	game.components.update_markers()
 
 ## The part or build in the hands, by name.
-func _in_hands() -> String:
-	var uid: String = game.model.held_item()
-	return Names.inline(Names.part(game.model,game.model.items[uid].kind) if not uid.is_empty() else Names.assembly(game.model,game.held_build()))

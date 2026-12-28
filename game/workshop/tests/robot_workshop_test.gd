@@ -28,7 +28,7 @@ func run() -> void:
 	expect(game.model.milestone("right_foot","complete"),"right foot is still supplied complete")
 	expect(str(game.manual_progress.tracked().get("title",""))=="Outer rear rail","the first foot-frame step is tracked first")
 	expect(stages.stage_errors("foot").is_empty(),"fresh game starts at the foot stage: "+str(stages.stage_errors("foot")))
-	expect(jig.action_error("clamps")=="Lay both rear rails first.","the rear clamps name one reason before the rails are laid")
+	expect(jig.action_error("clamps")=="Rear rails first","the rear clamps name one reason before the rails are laid")
 
 	# The kit stands in the parts hall's foot aisles (reorganise 2026-12-22:
 	# one parts hall); the bench interludes are a short walk from the jig panel.

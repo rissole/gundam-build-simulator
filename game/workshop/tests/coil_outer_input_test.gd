@@ -20,16 +20,16 @@ func outer_layer() -> void:
 	var outer: String = winder.coils[COIL].outer
 	var terminal: String = page_slots(COIL,5)[0]
 	await fetch("pc-312")
-	await at_dial("prep")
-	expect(target().get("action","") == "wind:prep" and shown().contains("Set down the terminal cover first."),"hands must be free for the outer layer: "+shown())
+	await at_crank("prep")
+	expect(target().get("action","") == "wind:prep" and shown().contains("Hands full"),"hands must be free for the outer layer: "+shown())
 	driver.tap(KEY_E)
 	await frames(3)
 	expect(not filled(COIL,outer) and winder.turns_of(COIL,"outer") == 0.0,"held hands take no strip")
-	expect(winder.placement_error(COIL,terminal) == "Hold TURN to wind the outer layer first.","the terminals wait for the outer layer: "+winder.placement_error(COIL,terminal))
+	expect(winder.placement_error(COIL,terminal) == "Wind the outer layer","the terminals wait for the outer layer: "+winder.placement_error(COIL,terminal))
 	driver.tap(KEY_Q)
 	await frames(10)
-	await at_dial("prep")
-	expect(target().get("action","") == "wind:prep","hands empty, stand A's TURN winds again: "+str(target().get("action",""))+" "+shown())
+	await at_crank("prep")
+	expect(target().get("action","") == "wind:prep","hands empty, the crank winds again: "+str(target().get("action",""))+" "+shown())
 	winder.cues.tick = 0
 	winder.cues.clunk = 0
 	driver.key(KEY_E)
@@ -41,7 +41,7 @@ func outer_layer() -> void:
 	await frames(3)
 	expect(turns_drawn(COIL,"outer") == 2 and layer_mesh(COIL,"inner").visible,"the outer turns come back down over the inner layer")
 	expect(winder.turns_of(COIL,"inner") == 12.0 and winder._reels.has(COIL),"the inner layer and the strip stay")
-	await at_dial("prep")
+	await at_crank("prep")
 	await wind(COIL,"outer",12.0)
 	await frames(8)
 	expect(winder.turns_of(COIL,"outer") == 12.0 and winder.cues.tick == 12 and winder.cues.clunk == 1,"twelve turns, ticks %d, clunk %d"%[winder.cues.tick,winder.cues.clunk])

@@ -28,10 +28,12 @@ func run() -> void:
 	expect(low and behind>.12,"it comes down %.2f m behind the flange"%behind)
 	expect(local(guide.yoke.global_position).length()<.001,"then slides home: %s"%local(guide.yoke.global_position))
 	expect(crane.end_nodes.magnet_b.global_position.distance_to(game.runtime.node("core").global_transform*Vector3(0,.545,1.245))<.01,"the magnet holds its back")
+	expect(not guide.panel.visible and not guide.controls().any(func(entry):return entry.action=="advance"),"no button box hangs behind the chest before the core comes")
 	var error: String=dock_core()
 	expect(error.is_empty(),"the core rides into the chest and is bolted and connected: "+error)
 	await frames(80)
 	expect(game.model.assemblies.core.parent=="chest" and guide.secured(),"docked")
+	expect(not guide.panel.visible,"nor once the core is bolted in")
 	print("CORE_CRANE_ENDS ","PASS " if checks.all(func(c):return c.passed) else "FAIL ",checks.size()," checks")
 	var ok: bool=checks.all(func(c):return c.passed)
 	game.free();quit(0 if ok else 1)
@@ -95,6 +97,7 @@ func dock_core() -> String:
 	var error: String=stages.gantry_front("upper",true)
 	if error.is_empty():error=stages._commands(crane,["up","go:receiver","down"])
 	if not error.is_empty():return error
+	expect(guide.panel.visible and guide.controls().any(func(entry):return entry.action=="advance"),"the guide's buttons are there while they can move the core")
 	error=stages.command(guide,"advance")
 	if not error.is_empty():return error
 	var state: Dictionary=crane.capture()

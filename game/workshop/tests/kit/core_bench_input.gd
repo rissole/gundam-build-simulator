@@ -4,7 +4,9 @@ extends "res://tests/kit/harness.gd"
 ## front of wherever a build or part is found. Each suite starts from the core_coils stage's staged
 ## save; supplied progress is only ever setup, never what a suite checks.
 const World = preload("res://scripts/workshop_world.gd")
-const Stands = preload("res://scripts/work_stands.gd")
+const Turning = preload("res://tests/kit/work_turning.gd")
+## The coil's other end up, as the winder has it.
+const FRONT_UP = Basis(Vector3.RIGHT,Vector3.UP*-1,Vector3.BACK*-1)
 const Rack = preload("res://scripts/waiting_rack.gd")
 const Layout = preload("res://scripts/hangar_layout.gd")
 const LETTERS = {"prep":"A","prep2":"B","prep3":"C","prep4":"D"}
@@ -14,6 +16,7 @@ var game: Node
 var driver: PlayerDriver
 var winder: Node
 var work: Node
+var turning: RefCounted
 var started := 0
 
 func begin() -> void:
@@ -25,6 +28,7 @@ func adopt(workshop: Node) -> void:
 	driver = PlayerDriver.new(game)
 	winder = game.equipment.get_equipment("coil_winder")
 	work = game.equipment.get_equipment("work_stands")
+	turning = Turning.new(game,driver)
 
 func finish(name: String) -> void:
 	var failed := checks.filter(func(check):return not check.passed).size()
@@ -44,13 +48,15 @@ func click() -> void:
 
 func bench_of(station: String) -> Dictionary:
 	for bench in World.benches():
-		if bench.stations.any(func(spec):return spec.id == station):return bench
+		if holds_of(bench).any(func(spec):return spec.id == station):return bench
 	return {}
+
+func holds_of(bench: Dictionary) -> Array:return bench.stations+([bench.span] if bench.has("span") else [])
 
 ## A standing place on the floor at the front of `station`'s bench.
 func front(station: String, along := 0.0) -> Vector3:
 	var bench: Dictionary = bench_of(station)
-	var x: float = bench.stations.filter(func(spec):return spec.id == station)[0].x
+	var x: float = holds_of(bench).filter(func(spec):return spec.id == station)[0].x
 	return Vector3(x+along,.025,float(bench.z1)+.7)
 
 func aim(label: String, point: Vector3, feet: Vector3) -> void:
@@ -309,40 +315,28 @@ func stand_up() -> void:
 	driver.tap(KEY_C)
 	await frames(20)
 
-## Drags a stand's TURN dial or TILT wheel to `goal` radians, from the front.
-func turn_to(station: String, axis: String, goal: float) -> void:
-	var delta: float = wrapf(goal-float(work.stands[station][axis]),-PI,PI)
-	if absf(delta) < .02:return
-	var node: Node3D = work.stands[station].dial if axis == "turn" else work.stands[station].wheel
-	await aim("at the front of the bench, at the stand "+axis,node.global_position,front(station))
-	expect(target().get("action","") == axis+":"+station,"the "+axis+" control of "+station+" is aimed at: "+str(target().get("action","")))
-	var motion: float = delta/Stands.SENSITIVITY
-	await driver.drag(Vector2(motion,0) if axis == "turn" else Vector2(0,motion),6)
+## Turns the work on `station` to `pose` with R held, from the bench's front.
+func pose_to(station: String, pose: Basis) -> void:
+	if (work.stands[station].pose as Basis).is_equal_approx(pose):return
+	await aim("at the front of the bench, at the work on "+station,middle(work.work_on(station)),front(station))
+	await turning.look_at_work(station)
+	expect(await turning.to(station,pose),"R held and the mouse turn the work on "+station+": "+str(work.stands[station].pose.get_euler()))
 
-## The TURN angle that brings `point` round to the player's side, at this TILT.
-func facing(station: String, point: Vector3) -> float:
-	var offset: Vector3 = point-game.stations[station].global_position
-	var about: float = work.turn_axis(station).y
-	if absf(about) < .3 or Vector2(offset.x,offset.z).length() < .03:return work.stands[station].turn
-	return wrapf(float(work.stands[station].turn)-atan2(offset.x,offset.z)*signf(about),-PI,PI)
-
-## Poses `station` and looks from the bench's front until `seen` says the point
-## `of` is under the crosshair and usable. Tries the pose as it is first, then
-## TILT and TURN; returns what it saw when nothing worked, else "".
+## Looks from the bench's front until `seen` says the point `of` is under the crosshair and
+## usable: as the work hangs, then by the click it offers to bring it round, then with the work
+## turned by hand. Returns what it saw when nothing worked, else "".
 func find_view(station: String, of: Callable, seen: Callable, label: String) -> String:
 	var tried: Array = []
-	for tilt in [null,PI,0.0,PI/2,-PI/2]:
-		if tilt != null:await turn_to(station,"tilt",tilt)
-		var turned: Array = [null] if tilt == null else ([facing(station,of.call()),facing(station,of.call())+PI/2,facing(station,of.call())-PI/2] if not winder.holds(station) else [null])
-		for turn in turned:
-			if turn != null:
-				if winder.holds(station):continue
-				await turn_to(station,"turn",wrapf(turn,-PI,PI))
-			for along in ALONG:
+	for pose in [null,FRONT_UP,Basis.IDENTITY,Basis(Vector3.RIGHT,PI/2),Basis(Vector3.RIGHT,-PI/2)]:
+		if pose != null:await pose_to(station,pose)
+		for along in ALONG:
+			await aim(label,of.call(),front(station,along))
+			if seen.call():return ""
+			if not work.offer().is_empty() and await turning.brought(station):
 				await aim(label,of.call(),front(station,along))
 				if seen.call():return ""
-				var found := target()
-				tried.append("%s %s %s"%[found.get("type",""),found.get("sid",found.get("action","")),game.automation.access_error()])
+			var found := target()
+			tried.append("%s %s %s"%[found.get("type",""),found.get("sid",found.get("action","")),game.automation.access_error()])
 	return "; ".join(tried.slice(-6))
 
 ## A connection's prompt and click with the part in hand, without fitting it.
@@ -356,7 +350,7 @@ func refused(build: String, sid: String, reason: String) -> void:
 	await frames(2)
 	expect(toast() == reason and not filled(build,sid),sid+": a click is refused with the same words ("+toast()+")")
 
-## One connection fitted by hand: the part fetched, the stand posed, the ghost
+## One connection fitted by hand: the part fetched, its place brought round, the ghost
 ## green, a click.
 func fit(build: String, sid: String) -> void:
 	var kind: String = game.model.slot_definition(build,sid).accepts
@@ -376,15 +370,14 @@ func fit(build: String, sid: String) -> void:
 	await frames(3)
 	expect(filled(build,sid),build+" "+sid+": a click fits the "+kind+" "+toast())
 
-## Aims at `station`'s TURN dial from the bench's front, stepping along the bench
+## Aims at `station`'s winding crank from the bench's front, stepping along the bench
 ## if a connection on the build is in the way.
-func at_dial(station: String) -> void:
-	var dial: Node3D = work.stands[station].dial
+func at_crank(station: String) -> void:
 	for along in ALONG:
-		await aim("at the front of the bench, at the stand's TURN",dial.global_position,front(station,along))
-		if str(target().get("action","")).ends_with(":"+station):return
+		await aim("at the front of the bench, at the winding crank",winder.cranks[station].global_position,front(station,along))
+		if target().get("action","") == "wind:"+station:return
 
-## Holds E on the dial until `layer` has `turns` turns, then lets go unless
+## Holds E on the crank until `layer` has `turns` turns, then lets go unless
 ## `keep`. Returns the physics ticks it took.
 func wind(build: String, layer: String, turns: float, keep := false) -> int:
 	driver.key(KEY_E)
@@ -426,7 +419,7 @@ func supply(build: String, station: String, pages: int) -> void:
 ## pages: where winding its inner layer starts.
 func clip_strip(build: String) -> void:
 	await supply(build,"prep",2)
-	await turn_to("prep","tilt",PI)
+	await pose_to("prep",FRONT_UP)
 	await fit(build,page_slots(build,2)[0])
 	await frames(3)
 	expect(winder.reel_stand(build) == "prep2" and turns_drawn(build,"inner") == 0,"setup: the strip is clipped on, the reel on stand B, no turn yet")
@@ -437,7 +430,7 @@ func knobs(build: String) -> Array:return winder.locked[build]
 func as_modelled(build: String, lock: Dictionary) -> bool:
 	return [lock.rod,lock.knob].all(func(sid):return winder._slot_mesh(build,sid).transform.is_equal_approx(game.runtime.local_slot_pose(build,sid)))
 
-## Poses the stand until the knob's drag is under the crosshair.
+## Turns the work until the knob's drag is under the crosshair.
 func aim_knob(build: String, lock: Dictionary) -> void:
 	var station: String = at(build).trim_prefix("station:")
 	var action: String = "lock:%s/%s"%[build,lock.name]

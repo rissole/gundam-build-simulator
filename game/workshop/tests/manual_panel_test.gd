@@ -15,6 +15,8 @@ func run() -> void:
 	expect(panel.step_number.text=="STEP 1 OF 18" and panel.page_title.text=="Outer rear rail" and panel.page_title.get_parent()==panel.step_number.get_parent(),"the step number sits beside the part name")
 	expect(panel.goal_label.text=="Lay FA-100-A in the outer rear jaws.","The frame goal names the starting piece and the rig jaws")
 	expect(not panel.objective_rows.visible and panel.objective_rows.get_child_count()==0 and not panel.goal_rule.visible,"a single instruction has no duplicate row or extra rule")
+	var ahead: Dictionary = game.manual_progress.tracked().chapter.steps[10]
+	expect(ahead.title=="Roll upright" and game.manual_progress.status("foot",8)=="done" and not true in panel.strip.shown.done,"on the bar, a cradle that already stands right is no step done")
 	expect(panel.diagram.find_children("*","Label",true,false).is_empty(),"the HUD drawing has no repeated caption")
 	for surface in [panel.manual,game.hud.target_panel]:
 		expect(surface.get_theme_stylebox("panel").bg_color==Color("202d35"),"solid slate behind the panel and prompt")
@@ -23,11 +25,12 @@ func run() -> void:
 	var box := Rect2(1184,24,392,400)
 	var tip: Vector2 = marker.clear_panel(Vector2(1560,362),inset,box)
 	expect(tip.x==1560 and tip.y>=box.end.y+15 and tip.y<inset.end.y,"the amber arrow stays outside the panel")
+	# Only the refusal banner is bigger, as the user picked it (2026-12-29).
 	var off_theme := []
 	for control in game.hud.find_children("*","Control",true,false):
 		if not (control is Label or control is Button):continue
 		var font: Font = control.get_theme_font("font")
-		if font not in [preload("res://assets/fonts/B612-Regular.ttf"),preload("res://assets/fonts/B612-Bold.ttf")] or control.get_theme_font_size("font_size") not in [12,15,20,26]:
+		if font not in [preload("res://assets/fonts/B612-Regular.ttf"),preload("res://assets/fonts/B612-Bold.ttf")] or control.get_theme_font_size("font_size") not in ([32] if control==game.hud.refusal_tag.label else [12,15,20,26]):
 			off_theme.append(control.get_path())
 	expect(off_theme.is_empty(),"HUD, manual and pause controls share four sizes and both B612 weights: "+str(off_theme.slice(0,5)))
 	# Every page: whatever number a row or caption has, the panel shows somewhere.

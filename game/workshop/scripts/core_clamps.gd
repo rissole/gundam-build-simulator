@@ -39,11 +39,10 @@ const ASIDE_STAND := Vector3(3.95,.05,11.45)
 const LEASH := 6.0
 const NAMES := {"up":"Lid clamps","down":"Lid clamps","bar":"Lid clamps"}
 
-const RAISE_FIRST := "Press Up to raise the clamps first."
-const OVER_FIRST := "Swing the clamps over the lid first."
-const ASIDE_FIRST := "Swing the clamps aside first."
-const CRANE_FIRST := "Raise the crane off the power core first."
-const CORE_FIRST := "Set the power core on the heavy module rig first."
+const RAISE_FIRST := "Raise the clamps"
+const OVER_FIRST := "Swing the clamps over"
+const ASIDE_FIRST := "Swing the clamps aside"
+const CORE_FIRST := "Power core first"
 ## Room INSERT wants round them, metres: a platform just brushing the post counts.
 const PLACE_GAP := .02
 ## The manual's one row for them, while they stand over the core and the crane waits.
@@ -57,7 +56,6 @@ var kit: RigControls
 var lift := 1.0
 var swing := 1.0
 var moving := false
-var blocked_reason := ""
 var rate := 0.0
 var fitted := false
 var rig: Node3D
@@ -191,10 +189,10 @@ func _way_error(to_lift: float, to_swing: float) -> String:
 		steps,func(_p: float) -> Transform3D:return Transform3D.IDENTITY,PhysicsLayers.ALL,ignored,equipment_id)
 	if hit.is_empty():return ""
 	var collider: Variant = hit.get("collider")
-	if collider == game.player:return "Step back from the clamps."
+	if collider == game.player:return Refusal.STEP_BACK
 	var platform: Node = game.equipment.get_equipment("mobile_platform")
-	if collider is Node and platform != null and platform.is_ancestor_of(collider):return "Move the mobile platform away from the clamps."
-	return "Clear the parts away from the clamps."
+	if collider is Node and platform != null and platform.is_ancestor_of(collider):return Refusal.move(Names.EQUIPMENT.mobile_platform)
+	return Refusal.IN_THE_WAY
 
 ## What stands where the clamps and their button post come up, before the core's
 ## inserts are fitted: a machine left there would be shut in by them.
@@ -211,7 +209,7 @@ func place_error() -> String:
 	return ""
 
 func _away(machine: Node) -> String:
-	return "Move the %s away from the heavy module rig first." % Names.EQUIPMENT.get(machine.equipment_id,"machine")
+	return Refusal.move(Names.EQUIPMENT.get(machine.equipment_id,"machine"))
 
 # --------------------------------------------------------------------- state
 func core_here() -> bool:return game.model.support_occupant("bulky_fixture") == CORE
@@ -222,7 +220,7 @@ func clear() -> bool:return not fitted or (lift >= 1.0 and swing >= 1.0)
 ## thing to do about the clamps.
 func crane_error() -> String:
 	if clear():return ""
-	return RAISE_FIRST if lift < 1.0 else ASIDE_FIRST
+	return ask("kit:up",RAISE_FIRST) if lift < 1.0 else ask("kit:bar",ASIDE_FIRST)
 
 ## The crane is over the core on this rig: hooked on, coming down or not yet
 ## raised again.
@@ -274,11 +272,6 @@ func controls() -> Array[Dictionary]:
 		if not entry.is_empty():result.append(entry)
 	return result
 
-## The control a refusal names glows while it is fresh.
-func refusal_controls(reason: String) -> Array[Dictionary]:
-	var named: Dictionary = {RAISE_FIRST:"kit:up",OVER_FIRST:"kit:bar",ASIDE_FIRST:"kit:bar"}
-	return _entry(named[reason]) if named.has(reason) else ([] as Array[Dictionary])
-
 func _entry(action: String) -> Array[Dictionary]:
 	return controls().filter(func(entry):return entry.action == action)
 
@@ -307,7 +300,7 @@ func refresh_ghost() -> void:
 	RigTarget.show_ready(ghost.material,false)
 
 func action_error(action: String) -> String:
-	if game.paused:return "Resume before working the clamps."
+	if game.paused:return Refusal.PAUSED
 	if not action.begins_with("kit:") or not NAMES.has(action.trim_prefix("kit:")):return "Unknown clamp control."
 	return kit_error(action.trim_prefix("kit:"),0)
 
@@ -321,13 +314,13 @@ func neutral_action(_action: String) -> bool:return true
 func _running() -> bool:return kit.own.up.running or kit.own.down.running
 
 func kit_error(id: String, direction: int) -> String:
-	if not fitted:return "Fit the core's inserts first."
+	if not fitted:return "Press INSERT"
 	if id != "bar" and direction == 0 and _running():return ""
-	if _crane_over():return CRANE_FIRST
+	if _crane_over():return Refusal.crane(Refusal.RAISE_CRANE)
 	if not core_here() and clear():return CORE_FIRST
 	match id:
 		"bar":
-			if lift < 1.0:return RAISE_FIRST
+			if lift < 1.0:return ask("kit:up",RAISE_FIRST)
 			if direction != 0:return "" if kit_at_end(id,direction) else _way_error(lift,clampf(swing+direction*.02,0.0,1.0))
 			var held := ""
 			for way in [-1,1]:
@@ -336,9 +329,9 @@ func kit_error(id: String, direction: int) -> String:
 				if held.is_empty():return ""
 			return held
 		"down":
-			if swing > 0.0:return OVER_FIRST
-			return "Press Up to raise the clamps." if direction == 0 and lift <= 0.0 else ""
-		"up":return "Swing the clamps with their bar." if direction == 0 and lift >= 1.0 else ""
+			if swing > 0.0:return ask("kit:bar",OVER_FIRST)
+			return Refusal.OTHER_WAY if direction == 0 and lift <= 0.0 else ""
+		"up":return "Use the bar" if direction == 0 and lift >= 1.0 else ""
 	return ""
 
 func kit_at_end(id: String, direction: int) -> bool:
@@ -353,8 +346,8 @@ func kit_status(id: String) -> String:return "stop" if kit_at_end(id,kit_way(id)
 func kit_rate(_id: String, value: float) -> void:
 	if value != 0.0 and is_zero_approx(rate):blocked_reason = ""
 	rate = value
-func kit_blocked(_id: String) -> String:return blocked_reason
-func kit_left(_id: String) -> String:return "Stay by the clamps while they move."
+func kit_blocked(_id: String) -> String:return hold_reason()
+func kit_left(_id: String) -> String:return Refusal.STAY_CLOSE
 func kit_halt(_id: String, reason: String) -> void:rate = 0.0;blocked_reason = reason
 ## Green down on the lid and up at the top, red held up.
 func kit_lamp(id: String) -> int:

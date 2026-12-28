@@ -19,6 +19,7 @@ const FRONT_HOLES:=3
 ## What stands round the cradle and the knee manifold.
 const REAR:=AABB(Vector3(-2.6,.8,-2.6),Vector3(5.2,6.6,5.2))
 var flown_saves:=0
+var check_fit_cues:=false
 var scene: Array
 
 func run() -> void:
@@ -39,7 +40,7 @@ func trip() -> void:
 	expect(flown_saves==1,"a save with the cradle on the hook")
 	expect(filled(CRADLE) and not crane.secured(),"the leg holds the cradle before its bolts")
 	for control in [["roll",-1],["lift",-1],["hip",-1],["table",3]]:
-		expect(rail.kit_error(control[0],control[1])=="Secure the Engine cradle before moving the rig.","unbolted, it holds %s: %s"%[control[0],rail.kit_error(control[0],control[1])])
+		expect(rail.kit_error(control[0],control[1])=="Fasten the engine cradle","unbolted, it holds %s: %s"%[control[0],rail.kit_error(control[0],control[1])])
 	expect(HOLES.all(func(sid):return game.equipment.slot_state_error(LEG,sid).is_empty()),"its holes are open")
 	for side in SIDES:
 		if not await bolted_down(side):return
@@ -53,14 +54,14 @@ func on_calf(sid: String) -> bool:return super.on_calf(sid) or sid.get_slice("/"
 ## The page's rows in turn, each by its own control; after each, the crane and the holes name
 ## the next one that goes.
 func turned_up() -> bool:
-	expect(crane._ready_error("inner_shell").begins_with("Fit the LG-440 · Engine cradle before"),"the calf shell waits for the cradle: "+crane._ready_error("inner_shell"))
-	waits_for("headstock:grip","Close the hip clamp first.")
+	expect(crane._ready_error("inner_shell")=="Engine cradle first","the calf shell waits for the cradle: "+crane._ready_error("inner_shell"))
+	waits_for("headstock:grip","Close the hip clamp")
 	if not await whole_wheel(1,"hip clamp closed"):return false
-	waits_for("clamps:release","Release the leg clamps first.")
-	if not await clamps("clamps_left","leg clamps open","Release",-1):return false
-	waits_for("lift:up","Raise the leg and roll it rear up first.")
+	waits_for("clamps:release","Open the leg clamps")
+	if not await clamps("clamps_left","leg clamps open","Open",-1):return false
+	waits_for("lift:up","Raise the leg")
 	if not await whole_chain(1,"leg raised"):return false
-	waits_for("roll:180","Roll the leg rear up first.")
+	waits_for("roll:180","Roll the leg rear up")
 	if not await whole_roll(1,"rolled rear up"):return false
 	waits_for("ride_call","")
 	var seat: Transform3D=game.components.slot_pose(LEG,CRADLE);var lands: Transform3D=preload("res://scripts/hangar_layout.gd").authored_pose(crane.tasks[CRADLE].receiver_pose)
@@ -117,7 +118,7 @@ func jumped_off(side: String) -> bool:
 	driver.look(game.camera.global_position+in_way*5);await frames(2)
 	driver.key(KEY_W);await frames(12);driver.tap(KEY_SPACE);await frames(80);driver.key(KEY_W,false);await frames(20)
 	expect(game.player.global_position.y<1.0 and rail.get("gallery_"+side)==2.0,"a jump over the low rail lands under the leg, the walkway still HIGH: "+str(game.player.global_position))
-	expect(rail.kit_error("roll",-1)=="Lower the walkways from HIGH first.","which holds the roll: "+rail.kit_error("roll",-1))
+	expect(rail.kit_error("roll",-1)=="Lower the walkways","which holds the roll: "+rail.kit_error("roll",-1))
 	if not await up_stair(side,stair(side,true),false):return false
 	return await throw_walkway(side,1,"down from the stair")
 
@@ -145,14 +146,15 @@ func on_deck(side: String, height: float) -> bool:
 	return absf(at.y-height)<.05 and (at.x<rail.index_x)==(side=="l") and game.player.is_on_floor()
 
 ## The walkway's lever, from where the player stands: aimed at, held, moved to its notch, let go.
-func throw_walkway(side: String, notch: int, label: String) -> bool:
+func throw_walkway(side: String, notch: int, label: String, from_below := false) -> bool:
 	var id: String="walkway_"+side
 	driver.look(control(rail,"kit:"+id).point);await frames(1)
 	var p: Dictionary=prompt()
 	expect(game.target.get("action","")=="kit:"+id and p.key=="Hold E" and p.verb=="Move","%s: the lever is at hand where the player stands, got %s"%[label,_said(p)])
 	driver.key(KEY_E);await frames(1)
 	var spec: Dictionary=rail.kit.specs[id]
-	await look_to(handle_frame(rail,id)*(Basis(Vector3.BACK,-deg_to_rad(float(spec.notches[notch].angle)))*Vector3(0,float(spec.length),0)),24)
+	var pivot: Transform3D=rail.kit.parts[id].lower.root.global_transform if from_below else handle_frame(rail,id)
+	await look_to(pivot*(Basis(Vector3.BACK,-deg_to_rad(float(spec.notches[notch].angle)))*Vector3(0,float(spec.length),0)),24)
 	await frames(24);await let_go()
 	await travel(700,at_rest)
 	expect(rail.get("gallery_"+side)==float(notch),"%s: the walkway gets there (%.2f) %s"%[label,rail.get("gallery_"+side),rail.blocked_reason])
@@ -171,6 +173,12 @@ func bracket_bolts(bracket: String) -> bool:
 ## held up in front of the player, which hides its own seat).
 func walked_fit(sid: String, enough: int = 10, settle_ticks: int = 3) -> bool:
 	var here: Vector3=game.player.global_position
+	if check_fit_cues:
+		driver.look(here+Vector3(0,1.63,-3));await frames(3)
+		var guide=game.manual_placement_guidance
+		var glow: Color=guide.material.get_shader_parameter("glow_color")
+		var targets: Array=guide.placements().map(func(goal):return goal.get("sid",""))
+		expect(sid in targets and glow.is_equal_approx(Color(game.SNAP_DISTANT_COLOR,1.0)) and guide.component_ghosts.any(func(ghost):return ghost.visible),sid+" shows in amber before aiming: "+str(targets))
 	var within:=floor_places(sid);var stands: Array=within.filter(func(feet):return enough==0 or open_view(feet,sid,scene))
 	print("REAR_UP_SIGHT %s %d of %d places"%[sid,stands.size(),within.size()])
 	expect(not stands.is_empty() and stands.size()>=enough,"%s shows from this floor: %d of %d places in reach, standing"%[sid,stands.size(),within.size()])
@@ -179,6 +187,7 @@ func walked_fit(sid: String, enough: int = 10, settle_ticks: int = 3) -> bool:
 		game.set_process(false);await driver.walk(feet,240,.05,2);game.set_process(true)
 		driver.look(game.components.slot_point(LEG,sid));await frames(settle_ticks)
 		if game.target.get("sid","")!=sid:continue
+		if check_fit_cues:expect(game.ghost.visible and game.ghost_material.albedo_color.is_equal_approx(game.SNAP_READY_COLOR),sid+" turns green before the click")
 		driver.click();await frames(2)
 		if filled(sid):return true
 	expect(false,"%s goes in from where the player walked to: %s %s"%[sid,game.player.global_position,str(game.hud.target_label.text)])

@@ -4,14 +4,14 @@ extends "res://tests/kit/harness.gd"
 ## aisle 1 and hangs it on a bench's long hold, then works the eleven pages: E at
 ## each part's drawer or shelf, a click on its place from the floor around the
 ## bench. The manual's order must work as written: the valve side faces the
-## player for the first seven pages and every page after the half turn is worked
-## from the rail side, so TILT is turned once. Half built, it is there again
-## after a load. Then it is lifted off, ready.
+## player for the first seven pages; what is out of sight after them comes round by the click that is
+## offered for it, and only rolls. Half built, it is there again after a load, as it was turned. Then
+## it is lifted off, ready.
 const Roundtrip=preload("res://tests/kit/save_roundtrip.gd")
-const WorkStands=preload("res://scripts/work_stands.gd")
+const Turning=preload("res://tests/kit/work_turning.gd")
 const BUILD="knee_1"
 const SPAN="bench_1_span"
-## The first page worked with the cylinder rolled half a turn, as its text says.
+## The first page with a place on the far side, as its text says.
 const TURNED="Eye bearings"
 const SAVED_AFTER="Check valve"
 const PATH="user://knee-cylinder-bench.json"
@@ -19,8 +19,11 @@ var game: Node
 var driver: PlayerDriver
 var bench: Dictionary
 var stands: Node
-var tilts: Array=[]
+var turning: RefCounted
+var rolls: Array=[]
 var views: Dictionary={}
+var ends:=0
+var sideways:=0
 
 func _initialize() -> void:call_deferred("run")
 
@@ -29,16 +32,19 @@ func run() -> void:
 	game=await boot_workshop("left_leg_build")
 	driver=PlayerDriver.new(game)
 	stands=game.equipment.get_equipment("work_stands")
+	turning=Turning.new(game,driver)
 	bench=preload("res://scripts/workshop_world.gd").benches().filter(func(b):return b.get("span",{}).get("id","")==SPAN)[0]
 	await driver.frames(30)
 	for build in ["knee_1","knee_2"]:
 		expect(game.bodies[build].global_position.distance_to(game.home_position(build))<.02,build+": its rod lies still on the shelf, %.3f m from home"%game.bodies[build].global_position.distance_to(game.home_position(build)))
-	# As the cylinder before it left the bench: half a turn over.
-	stands.drag("both:"+SPAN,Vector2(0,PI/WorkStands.SENSITIVITY))
+	# Turned over with nothing on it, as it might be left.
+	stands.set_pose(SPAN,Basis(Vector3.RIGHT,PI))
 	if await hung():
 		if await pages():
 			expect(game.model.milestone(BUILD,"ready"),"every page done by input leaves the cylinder ready")
-			expect(tilts==[TURNED],"TILT turns it once, on the page that says so: "+str(tilts))
+			expect(not rolls.is_empty() and rolls[0]==TURNED,"nothing has to come round before the page that says so: "+str(rolls))
+			expect(ends>0,"from past the bench's ends the player is told to step along it, %d times"%ends)
+			expect(sideways>0,"and the arrow at the edge shows to which side, %d times"%sideways)
 			await lifted()
 	var failed=checks.filter(func(check):return not check.passed).size()
 	print("places seen from: ",views)
@@ -74,14 +80,20 @@ func hung() -> bool:
 	await driver.frames(3)
 	expect(game.model.assemblies[BUILD].location=="station:"+SPAN,"a click hangs it there: "+game.model.assemblies[BUILD].location)
 	var along: Vector3=(body.global_transform.basis*Vector3.UP).normalized()
-	expect(along.x>.999,"it lies along the bench, its rod-eye end at the player's right: "+str(along))
+	expect(along.x>.999 and stands.stands[SPAN].pose.is_equal_approx(Basis.IDENTITY),"it lies along the bench, its rod-eye end at the player's right: "+str(along))
 	return game.model.assemblies[BUILD].location=="station:"+SPAN
 
 func pages() -> bool:
 	for page in game.runtime.definition(BUILD).manual:
-		for sid in page.slots:
+		var open: Array=page.slots.duplicate()
+		while not open.is_empty():
+			var sid: String=open[0]
 			if not await taken(sid):return false
-			if not await fitted(sid,str(page.title)):return false
+			var kind: String=game.model.slot_definition(BUILD,sid).accepts
+			# The part goes in any place like it: one in sight beats one the work hides.
+			var fit: String=await fitted(sid,str(page.title),open.filter(func(at):return game.model.slot_definition(BUILD,at).accepts==kind))
+			if fit.is_empty():return false
+			open.erase(fit)
 		if page.title==SAVED_AFTER:await saved()
 	return true
 
@@ -89,7 +101,6 @@ func on() -> Array:
 	return game.model.assemblies[BUILD].slots.values().filter(func(uid):return not str(uid).is_empty())
 
 func saved() -> void:
-	expect(stands.action_error("turn:"+str(stands.spans[SPAN].stands[0]))=="Tilt the knee cylinder instead.","its TURN dial says what to do: "+stands.action_error("turn:"+str(stands.spans[SPAN].stands[0])))
 	await driver.frames(4)
 	game.save.path=PATH
 	var error: String=game.save.save_now()
@@ -126,30 +137,71 @@ func taken(sid: String) -> bool:
 	if game.model.pocket_for(kind)>=0:driver.select_kind(kind);await driver.frames(2)
 	return held
 
-## A click on its place, from the first standing place around the bench that sees it.
-func fitted(sid: String, title: String) -> bool:
+## A click on its place or one of those `like` it, from the first standing place around the bench that sees it.
+func fitted(sid: String, title: String, like: Array) -> String:
 	var mid: Vector3=game.stations[SPAN].global_position
 	var tried: Array=[]
+	if views.size()<3:await from_the_end(sid)
 	for turned in 2:
 		if turned==1:
-			var wheel: Node3D=game.find_child(str(stands.turn_control(SPAN).node.name),true,false)
-			await driver.stage_aim("in front of "+str(bench.title)+", at its TILT wheel",wheel.global_position,Vector3(mid.x,0,float(bench.z1)+.45))
-			await driver.drag(Vector2(0,PI/WorkStands.SENSITIVITY),12)
-			tilts.append(title)
+			var before: Vector3=stands.stands[SPAN].pose*Vector3.RIGHT
+			var hidden: Vector3=game.components.slot_point(BUILD,sid)
+			for x in [mid.x,hidden.x]:
+				await driver.stage_aim("by "+str(bench.title)+", at the hidden "+sid,hidden,Vector3(x,0,float(bench.z1)+.45))
+				await driver.frames(2)
+				# A wrong hole in front of it answers for itself: the look moves along the work.
+				if stands.offer().is_empty():await turning.look_at_work(SPAN);await driver.frames(2)
+				if not stands.offer().is_empty():break
+			var offered: bool=game.hud.target_panel.visible and game.hud.target_action_label.text=="Bring round"
+			expect(offered and await turning.brought(SPAN) and before.distance_to(stands.stands[SPAN].pose*Vector3.RIGHT)<.001,title+", "+sid+": the click offered rolls its place round: "+told())
+			rolls.append(title)
 		var point: Vector3=game.components.slot_point(BUILD,sid)
 		for x in [point.x,mid.x,point.x-.5,point.x+.5,mid.x-.9,mid.x+.9]:
 			await driver.stage_aim("by "+str(bench.title)+", at "+sid,point,Vector3(x,0,float(bench.z1)+.45))
 			await driver.frames(1)
-			if aimed("component","sid",sid):
+			for at in like.filter(func(each):return aimed("component","sid",each)):
 				driver.click();driver.click(MOUSE_BUTTON_LEFT,false,false)
 				await driver.frames(2)
-				var there: bool=not game.model.assemblies[BUILD].slots[sid].is_empty()
-				expect(there,title+", "+sid+": a click fits it: "+told())
-				views[sid]=snappedf(x-mid.x,.1)
-				return there
+				var there: bool=not game.model.assemblies[BUILD].slots[at].is_empty()
+				expect(there,title+", "+at+": a click fits it: "+told())
+				views[at]=snappedf(x-mid.x,.1)
+				return at if there else ""
 			tried.append("%.1f: %s"%[x-mid.x,told()])
 	expect(false,title+", "+sid+": its place is in sight and in reach from in front of the bench: "+"; ".join(tried))
-	return false
+	return ""
+
+## From the bench's ends no roll shows some hidden places: the prompt says to step along it, a click
+## turns nothing and says the same, and the arrow is on the floor where one does. From there the
+## place is in sight, or a click brings it round.
+func from_the_end(sid: String) -> void:
+	var hidden: Vector3=game.components.slot_point(BUILD,sid)
+	for end in [float(bench.x0)-.3,float(bench.x0)+.2,float(bench.x1)-.2,float(bench.x1)+.3]:
+		for z in [float(bench.z1)+.45,float(bench.z0)-.45]:
+			var from: String="%s from %.1f, %.1f"%[sid,end-game.stations[SPAN].global_position.x,z]
+			await driver.stage_aim("at the end of "+str(bench.title)+", at the hidden "+sid,hidden,Vector3(end,0,z))
+			await driver.frames(8)
+			var said: String=game.hud.target_label.text if game.hud.target_panel.visible else ""
+			if not said.contains("Step along the bench"):
+				expect(not said.contains("Wrong side") or not stands.offer().is_empty(),from+": \"Wrong side\" is only said where a turn helps: "+said)
+				continue
+			ends+=1
+			var pose: Basis=stands.stands[SPAN].pose
+			driver.click();driver.click(MOUSE_BUTTON_LEFT,false,false)
+			await driver.frames(4)
+			expect(stands.stands[SPAN].pose.is_equal_approx(pose) and game.hud.toast_label.text=="Step along the bench",from+": a click there is refused in the same words: "+game.hud.toast_label.text)
+			expect(turning.glows_through(BUILD,sid),from+": its place glows through the work")
+			var spot: Variant=stands.shown_instead().get("spot")
+			var marker: Node=game.manual_cue_marker
+			expect(spot is Vector3 and marker.pointed==spot and (marker.marker.visible or marker.edge_arrow.visible),from+": the arrow is on the floor where to step: %s, %s"%[spot,marker.pointed])
+			if not spot is Vector3:continue
+			var aside: float=(spot-game.camera.global_position).dot(game.camera.global_basis.x)
+			if marker.edge_arrow.visible and absf(aside)>.15:
+				expect(Vector2.from_angle(marker.edge_arrow.rotation).x*signf(aside)>.99,from+": off screen, the arrow points to the side they step")
+				sideways+=1
+			expect((spot.z-game.stations[SPAN].global_position.z)*(z-game.stations[SPAN].global_position.z)>0.0,from+": on their side of the bench")
+			await driver.stage_aim("a step along "+str(bench.title),hidden,Vector3(spot.x,0,spot.z))
+			await driver.frames(8)
+			expect(aimed("component","sid",sid) or not stands.offer().is_empty(),from+": %.1f m along the bench it is in sight or a click brings it round: %s"%[spot.x-end,told()])
 
 ## The finished cylinder in both hands, and back on its bench.
 func lifted() -> void:

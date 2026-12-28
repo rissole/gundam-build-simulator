@@ -41,7 +41,7 @@ func manifolds() -> void:
 	if not await bolted("feed_manifold",[3],"w-12","h-12040"):return
 	await saved([2,1],func(loaded):return not str(loaded.model.assemblies[LEG].slots["feed_manifold/bolt_3"]).is_empty() and str(loaded.model.assemblies[LEG].slots["feed_manifold/washer_4"]).is_empty() and absf(loaded.player.global_position.y-3.2)<.1,"half bolted, the player up on the walkway")
 	if not await bolted("feed_manifold",[4],"w-12","h-12040"):return
-	expect(rail.kit_error("roll",-1)=="Lower the walkways from HIGH first.","up there the walkway holds the roll: "+rail.kit_error("roll",-1))
+	expect(rail.kit_error("roll",-1)=="Lower the walkways","up there the walkway holds the roll: "+rail.kit_error("roll",-1))
 	if not await down("inner_lower_bracket","l"):return
 	expect(asks("inner_lower_bracket")=="done" and asks("knee_manifold")=="done" and rail.kit_error("roll",-1).is_empty(),"all four pages stay done and the leg may turn: %s %s"%[asks("inner_lower_bracket"),asks("knee_manifold")])
 	error=stages.turn_front_up(rail)
@@ -126,6 +126,7 @@ func knee_done() -> bool:
 	stages._fill(LEG,stages._slots(LEG,SERVICES))
 	var error: String=stages._transfer(CRADLE)
 	stages._fill(LEG,game.model.definitions.assemblies[LEG].slots.keys().filter(func(sid):return sid.begins_with(CRADLE+"/") or sid.contains("er_bracket") or sid.contains("_manifold")))
+	expect(filled("rear_lug/bolt_1") and filled("rear_lug/bolt_2"),"the supplied cradle trip includes both rear hip lug bolts")
 	if error.is_empty():error=stages._knee_cylinders()
 	stages._fill(LEG,["outer_hoses"])
 	if error.is_empty():error=stages._park()

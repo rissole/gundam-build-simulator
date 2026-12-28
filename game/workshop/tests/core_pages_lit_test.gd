@@ -122,6 +122,7 @@ func clamps_in_the_way() -> void:
 		driver.stage_pose("by the lid clamps",lid.STAND);driver.look(lid.kit.grip_point(str(at[2]).trim_prefix("kit:")));await frames(6)
 		var cued: Array=cue.machine.manual_control_entries(cue.objective).map(func(entry):return entry.action) if is_instance_valid(cue.machine) else []
 		expect(cue.machine==lid and cued==[at[2]] and lid.ghost.visible,"the page asks for the clamps, by %s: %s"%[at[2],cued])
+		expect(game.manual_cue_marker.pointed==lid._entry(at[2])[0].point,"and the arrow is on it, not on the clamps' ghost: "+str(game.manual_cue_marker.pointed))
 	await reloaded()
 	expect((await teleport_to_crane()).is_empty(),"the console still takes a rider up")
 	var beside_console: Vector3=ride.hook

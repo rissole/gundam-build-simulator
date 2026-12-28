@@ -26,6 +26,12 @@ def hits(text, instruction=True, file="scripts/x.gd"):
     return sorted({f.rule for f in rules.text_findings(player_text.Text(file, "1", text, instruction))})
 
 
+def errors(text):
+    """The rules an error breaks, with the warning for a long one."""
+    error = player_text.Text("scripts/x.gd", "1", text, False, True)
+    return sorted({f.rule for f in rules.text_findings(error) + [rules.long_error(error)] if f})
+
+
 class ShippedData(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -111,6 +117,26 @@ class TextCatch(unittest.TestCase):
         self.assertIn("text.verb", hits("The outer strip needs restocking."))
         self.assertEqual(hits("Open the toe clamp to take off the forefoot frame."), [])
         self.assertEqual(hits("The rail hits the rear clamp. Try from another side."), [])
+
+    def test_errors_are_short_and_need_no_verb(self):
+        # 2026-12-29: two or three words, a verb only where they would leave the player guessing.
+        for good in ("Hands full", "Wrong side", "Washer first", "Blocked by the {}", "Move the parts trolley"):
+            self.assertEqual(errors(good), [], good)
+        self.assertEqual(errors("Set down the carried component before you pick up the bolt."), ["text.long"])
+        self.assertEqual(errors("Move the {} off stand %s first."), ["text.long"])
+        self.assertIn("text.pronoun", errors("Move it."))
+        self.assertEqual(errors("Unknown leg rig control for that stand and lane."), [])
+
+    def test_errors_are_told_from_instructions(self):
+        source = ('func action_error(a):\n\tif a:return "Hands full"\n\treturn _first("Open the clamps","clamps")\n'
+                  'func f():\n\tblocked_reason = "Still moving"\n\treturn "Rear rail"\n')
+        self.assertEqual([(t.text, t.error) for t in player_text.file_texts("scripts/x.gd", source)],
+                         [("Hands full", True), ("Open the clamps", True), ("Still moving", True), ("Rear rail", False)])
+        shared = list(player_text.file_texts("scripts/refusal.gd", 'const HANDS_FULL = "Hands full"\n'))
+        self.assertTrue(shared[0].error)
+        page = json.dumps({"goal": "Fit the rail.", "state_refusal": "Rail first", "refusal": "Clamps first"})
+        self.assertEqual([(t.instruction, t.error) for t in player_text.file_texts("assets/x.json", page)],
+                         [(True, False), (False, True), (False, True)])
 
     def test_each_rule(self):
         self.assertIn("text.jig", hits("Roll the jig to 90°."))

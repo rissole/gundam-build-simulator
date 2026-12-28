@@ -76,6 +76,7 @@ func deliver(i: int) -> bool:
 	expect(crane._installed() and game.model.assemblies[owner].slots[spec.slot]==spec.load_uid,label+"down onto the dowel: "+ride.blocked_reason+" "+crane.blocked_reason)
 	if not crane._installed():return false
 	check_feet(label,true)
+	expect(ride.lamps.size()==2 and ride.lamps.all(func(lamp):return lamp.visible),label+"two landing lamps stand on the bench: "+str(ride.lamps.map(func(lamp):return [lamp.visible,lamp.global_position])))
 	expect(crane.hardware_count()==0 and not crane.secured() and ride.release_error().is_empty(),label+"pilot supports the wedge before the four screws")
 	driver.look(ride.magnets_cap.global_position)
 	expect(game.target.get("action")=="ride:magnets" and game.target.get("label")=="Magnets · Release",label+"aim at Release")

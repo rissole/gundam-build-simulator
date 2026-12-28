@@ -9,7 +9,6 @@ var tension: float=0.0
 var goal: float=0.0
 var moving=false
 var motion=""
-var blocked_reason=""
 var mass: Dictionary
 var rig_nodes: Array[MeshInstance3D]=[]
 
@@ -51,7 +50,7 @@ func secured(state: Dictionary={},model: AssemblyModel=null) -> bool:
 	var data=capture() if state.is_empty() else state
 	return retained(data,model) and data.tension==0 and data.motion.is_empty() and _has(spec.service_slots,model)
 func _local_receiving_error() -> String:
-	return "" if motion.is_empty() else "Finish the shoulder load transfer before moving the crane."
+	return "" if motion.is_empty() else "Finish the shoulder"
 func accept() -> String:
 	var error=receiving_error()
 	if not error.is_empty():return error
@@ -61,10 +60,10 @@ func accept() -> String:
 	game.runtime.mount(spec.owner,spec.slot,spec.uid);game.refresh_assembly_collision(spec.owner)
 	return ""
 func departure_error() -> String:
-	if not motion.is_empty():return "Finish the shoulder load transfer first."
+	if not motion.is_empty():return "Finish the shoulder"
 	if _crane().attached_count()==0 and retained() and tension==0:return ""
 	if rigged() and tension==1 and not _any(spec.structural_slots.filter(func(sid):return sid!=spec.slot)+spec.service_slots):return ""
-	return "Leave the arm on the shoulder."
+	return "Finish the shoulder"
 func depart() -> void:
 	if _crane().attached_count()==4:active=false;tension=0;goal=0;brakes=false;released=false
 func rig_changed() -> void:
@@ -73,8 +72,8 @@ func rig_changed() -> void:
 		tension=0;goal=0
 		_model_changed()
 func rig_error(action: String,_point: String) -> String:
-	if not motion.is_empty():return "Finish the shoulder load transfer first."
-	if action=="detach" and not secured() and not _self_held():return "Finish the shoulder steps before releasing."
+	if not motion.is_empty():return "Finish the shoulder"
+	if action=="detach" and not secured() and not _self_held():return "Finish the shoulder"
 	return ""
 const MANUAL_COMMANDS=["check_brakes","transfer_weight"]
 # Both commands run from the crane (guide:), which gets no cue.
@@ -105,15 +104,17 @@ func _weight_on_shoulder() -> bool:
 	if moving and motion=="tension":return false
 	return brakes and is_equal_approx(tension,0.0)
 func action_error(action: String) -> String:
-	if game.paused:return "Resume before operating the shoulder support."
-	if not active:return "Seat the arm with its four magnetic connectors first."
+	if game.paused:return Refusal.PAUSED
+	if not active:return "Bring the arm over"
 	if action=="stop":return ""  # a stop with nothing moving does nothing
-	if action=="resume":return "" if not motion.is_empty() and not moving and rigged() else "Refit all four magnetic connectors to resume this load transfer."
-	if not motion.is_empty():return "Finish or resume the current shoulder load transfer."
-	if not rigged():return "Lower the matching crane and attach all four magnetic connectors."
-	if action=="check_brakes":return "" if _has(spec.structural_slots) else "Fit the ring, brace and drives first."
-	if action=="transfer_weight":return "" if retained() and tension>0 else "Check the fully retained shoulder brakes before transferring weight."
-	if action=="take_weight":return "" if tension<1 and not _any(spec.service_slots) else "Leave the arm on the shoulder."
+	if action=="resume":return "" if not motion.is_empty() and not moving and rigged() else "Attach all four magnets"
+	if not motion.is_empty():return Refusal.MOVING
+	if not rigged():return "Attach all four magnets"
+	if action=="check_brakes":return "" if _has(spec.structural_slots) else "Ring, brace, drives first"
+	if action=="transfer_weight":return "" if retained() and tension>0 else "Check the shoulder brakes"
+	if action=="take_weight":
+		if tension>=1:return "Weight already taken"
+		return "" if not _any(spec.service_slots) else "Finish the shoulder"
 	return "Unknown shoulder operation."
 func request(action: String) -> String:
 	var error=action_error(action)
@@ -131,7 +132,7 @@ func physics(delta: float) -> void:
 	var ignored=game.leg_layout.blockout.rids_for_groups(["crane_bridge"])
 	Sweep.collect_rids(game.runtime.node(spec.uid),ignored)
 	var frame=load_pose()
-	var groups=[{"shapes_at":func(_frame: Transform3D,p: float)->Array:return Geometry.rig(frame,mass.center,23,.24,.04*lerpf(tension,next,p)),"margin":.001,"error":"Clear the shoulder rig during load transfer ({collider})."}]
+	var groups=[{"shapes_at":func(_frame: Transform3D,p: float)->Array:return Geometry.rig(frame,mass.center,23,.24,.04*lerpf(tension,next,p)),"margin":.001,"error":Refusal.IN_THE_WAY}]
 	blocked_reason=Sweep.sweep(get_world_3d().direct_space_state,groups,2,func(_p: float)->Transform3D:return frame,PhysicsLayers.ALL,ignored).get("error","")
 	if not blocked_reason.is_empty():moving=false;return
 	tension=next
@@ -140,10 +141,10 @@ func physics(delta: float) -> void:
 func placement_error(owner: String,sid: String) -> String:
 	if owner!=spec.owner or sid not in spec.structural_slots+spec.service_slots:return ""
 	if sid==spec.slot:return ""
-	if not active:return "Seat the arm before shoulder handwork."
-	if not motion.is_empty():return "Finish the shoulder load transfer before handwork."
-	if sid in spec.service_slots:return "" if retained() and tension==0 else "Check brakes and transfer weight first."
-	return "" if rigged() and tension==1 or _self_held() and _crane_released() else "Keep all four connectors on while fitting retention."
+	if not active:return "Arm goes on first"
+	if not motion.is_empty():return "Finish the shoulder"
+	if sid in spec.service_slots:return "" if retained() and tension==0 else "Check the shoulder brakes"
+	return "" if rigged() and tension==1 or _self_held() and _crane_released() else Refusal.MAGNETS_STAY
 func transport_shapes() -> Array[Dictionary]:return []
 func rig_solids(frame: Transform3D,_amount: float=0) -> Array[Dictionary]:return Geometry.rig(frame,mass.center,23,.24,.04*tension if active else 0.0)
 func refresh_rig() -> void:

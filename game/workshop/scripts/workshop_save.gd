@@ -19,6 +19,9 @@ var _player: Array = []
 ## Saved {build: pose} of those that stood still, placed with the other loose ones once
 ## the hall is whole; null when nothing was loaded.
 var _standing: Variant = null
+## Loaded {"owner#page": [rows]} of the manual that no work of the player's put right
+## (manual_panel.gd). It only draws a bar: a save without it, or with it odd, still loads.
+var given: Dictionary = {}
 
 func _init(workshop: Node, save_path: String) -> void:
 	game = workshop
@@ -39,10 +42,7 @@ func normalised_model() -> Dictionary:
 		if data.assemblies[id].location == "held":data.assemblies[id].location = "loose"
 	return data
 
-## The model owns stand occupancy. The viewing angles are temporary, so
-## registering the controls need not change the on-disk machine schema.
-func _equipment_snapshot() -> Dictionary:
-	return game.equipment.save_capture(["work_stands"])
+func _equipment_snapshot() -> Dictionary:return game.equipment.save_capture()
 
 func snapshot() -> Dictionary:
 	# Mid-ride, the player goes back to the stop the machine reloads at.
@@ -53,7 +53,12 @@ func snapshot() -> Dictionary:
 	var lift = game.equipment.get_equipment("chest_lift")
 	if (rope!=null and rope.attached()) or (lift!=null and lift.rider()!=null):player = game.player.global_transform
 	return {"format":FORMAT,"model":normalised_model(),"equipment":_equipment_snapshot(),"standing":game.components.standing(),
-		"player":[player.origin.x,player.origin.y,player.origin.z,player.basis.get_euler().y,game.camera.rotation.x]}
+		"player":[player.origin.x,player.origin.y,player.origin.z,player.basis.get_euler().y,game.camera.rotation.x],
+		"given":_given_rows()}
+
+func _given_rows() -> Dictionary:
+	var panel = game.hud.get("step_panel") if is_instance_valid(game.get("hud")) else null
+	return panel.given if panel != null else {}
 
 func _signature() -> int:
 	return JSON.stringify([normalised_model(),_equipment_snapshot()]).hash()
@@ -66,8 +71,8 @@ func settle() -> void:_last = _signature()
 
 ## Writes the workshop now. Returns why it could not, or empty.
 func save_now() -> String:
-	if not enabled():return "This launch is not saved."
-	if game.get("staging") == true:return "the stage is still being prepared."
+	if not enabled():return "This session won't save"
+	if game.get("staging") == true:return "Still loading"
 	var error: String = write(snapshot())
 	if error.is_empty():_last = _signature()
 	return error
@@ -76,11 +81,18 @@ func save_now() -> String:
 func write(data: Dictionary) -> String:
 	var temporary: String = path+".tmp"
 	var file = FileAccess.open(temporary,FileAccess.WRITE)
-	if file == null:return "cannot write "+temporary+" ("+str(FileAccess.get_open_error())+")"
-	file.store_string(JSON.stringify(data,"",false,true))
+	if file == null:return _failed("no access",temporary,FileAccess.get_open_error())
+	var stored: bool = file.store_string(JSON.stringify(data,"",false,true))
+	var refused: Error = file.get_error()
 	file.close()
+	if not stored:return _failed("disk full",temporary,refused)
 	var error = DirAccess.rename_absolute(ProjectSettings.globalize_path(temporary),ProjectSettings.globalize_path(path))
-	return "" if error == OK else "cannot replace "+path+" ("+str(error)+")"
+	return "" if error == OK else _failed("no access",path,error)
+
+## Why a save failed, for the player; the file and the system's code go to the log.
+func _failed(why: String, file: String, code: Error) -> String:
+	push_warning("Workshop save: "+why+": "+file+" ("+error_string(code)+")")
+	return "Couldn't save: "+why
 
 static func delete(save_path: String) -> void:
 	if save_path.is_empty():return
@@ -88,7 +100,7 @@ static func delete(save_path: String) -> void:
 		if FileAccess.file_exists(file):DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
 
 func discard(reason: String) -> void:
-	notice = "Your saved workshop was from an older version and was discarded."
+	notice = "Old save removed"
 	push_warning("Workshop save discarded: "+reason)
 	delete(path)
 
@@ -110,6 +122,9 @@ func load_saved() -> bool:
 				for gate in game.equipment.state_gate_errors():push_warning("Restored save: "+gate)
 			_player = data.get("player",[])
 			_standing = data.get("standing",{})
+			var rows: Variant = data.get("given",{})
+			for page in rows if rows is Dictionary else {}:
+				if rows[page] is Array:given[page] = rows[page].filter(func(row):return row is float).map(func(row):return int(row))
 			notice = "Restored your saved workshop."
 			restored = true
 		else:discard(error)

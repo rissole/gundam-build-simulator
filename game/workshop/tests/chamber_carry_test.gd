@@ -5,6 +5,8 @@ extends "res://tests/kit/leg_engine_bench.gd"
 func run() -> void:
 	started = Time.get_ticks_msec()
 	adopt(await boot_workshop("foot"))
+	for chapter in game.manual_progress._data.chapters:
+		if chapter.id=="booster_rings":chapter.after=[]
 	var stages := Stages.new(game)
 	var error := stages._booster_bands()
 	if error.is_empty():error = stages._booster_pumps()
@@ -23,6 +25,10 @@ func carry(id: String) -> bool:
 	station = game.runtime.definition(id).only_station
 	var shelf: Node3D = game.bins["bp-151"]
 	var point: Vector3 = game.storage.aim_point(shelf)
+	game.manual_progress.pin(id,0)
+	await frames(4)
+	var cue: Node = game.manual_placement_guidance
+	expect(cue.placements()==[{"pickup":id,"build":id}] and cue.assembly_ghost.visible and cue.assembly_ghost.global_position.distance_to(game.bodies[id].global_position)<.01,"the manual lights "+id+" on its card: "+str([cue.placements(),cue.assembly_ghost.visible]))
 	await aim("in aisle 8 at the screw rings",point,Vector3(18.275,.025,point.z))
 	expect(game.components.shelf_of(id)==shelf and aimed("assembly","build",id),id+" on the shared card: "+told())
 	if not aimed("assembly","build",id):return false
@@ -30,6 +36,7 @@ func carry(id: String) -> bool:
 	await frames(6)
 	expect(game.held_build()==id,"Take "+id+" from the aisle: "+toast())
 	if game.held_build()!=id:return false
+	expect(cue.placements()==[{"station":station,"build":id}] and cue.assembly_ghost.visible,"in hand, its stand is the only cue: "+str(cue.placements()))
 	var body: WorkshopPart = game.bodies[id]
 	# Level the grip and step away from the rack before turning south.
 	driver.look_angles(PI/2)

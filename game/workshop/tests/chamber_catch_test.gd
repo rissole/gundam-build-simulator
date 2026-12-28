@@ -6,7 +6,7 @@ func run() -> void:
 	finish("CHAMBER_CATCH")
 
 func test_catch() -> void:
-	await turn(Vector2(0,-3*PI/4))
+	await pose_to(station,Basis(Vector3.UP,-3*PI/4))
 	for group in ["BP-152","BP-153","BP-154","H-06016@catch","BP-155"]:
 		if not await fit_group(group):return
 	if not await stroke(false):return
@@ -17,23 +17,25 @@ func test_catch() -> void:
 	game.manual_progress.pin(build,1)
 	await frames(4)
 	var wedge: String = latch.rings[build].wedge
-	expect(latch.start_error(wedge)==latch.LEVEL and guide_at("level",false),"show the level target and block an off-index pickup")
-	var dial: Node3D = work.turn_control(station).node
-	await aim("stand",dial.global_position,front(station))
-	expect(aimed("equipment","action","turn:"+station),"the stand dial is in reach")
-	driver.click()
-	await frames(1)
-	var motion := InputEventMouseMotion.new()
-	motion.relative = Vector2(3*PI/4/Stands.SENSITIVITY,0)
-	game.automation.send(motion)
-	await frames(2)
-	expect(guide_at("level",true) and latch.start_error(wedge)==latch.LEVEL,"green at the index, before releasing the dial")
-	driver.click(MOUSE_BUTTON_LEFT,false,false)
+	var state: Dictionary = latch.rings[build]
+	expect(latch.start_error(wedge)==latch.LEVEL and not game.equipment.answer_controls(latch.LEVEL).is_empty(),"no pickup while the ring stands turned, and that names the ring")
+	expect(guide_at("level",false),"the ring's level place shows")
+	await aim("workbench, at the screw ring",middle(build),front(station))
+	await turning.look_at_work(station)
 	await frames(4)
-	expect(latch.start_error(wedge).is_empty(),"the level pilot lets the wedge approach")
+	var cue: Node = game.manual_cue_marker
+	expect(cue.arc.visible and not cue.marker.visible and not cue.edge_arrow.visible,"and the arc alone the way there")
+	await turning.held(Vector2(60,0))
+	expect(not state.made.has("level") and guide_at("level",false),"part way it is not level")
+	await turning.to(station,Basis(Vector3.UP,-.2))
+	expect(state.made.has("level") and work.stands[station].pose==Basis.IDENTITY and latch.start_error(wedge).is_empty(),"near enough it catches level, ready for the wedge ring")
+	await frames(4)
+	expect(not cue.arc.visible,"and the arc is gone")
+	await turning.held(Vector2(60,80))
+	expect(work.stands[station].pose==Basis.IDENTITY and work.freedom(station)==null,"caught, it holds still for the crane")
 	var bad: Dictionary = latch.capture()
-	bad[build].tilt = .5
-	expect(not latch.validate(bad).is_empty(),"reject a turned stand claiming to be level")
+	bad[build].made.erase("pull")
+	expect(not latch.validate(bad).is_empty(),"reject a level ring with an unproved catch")
 	await round_trip(1)
 
 func stroke(full: bool) -> bool:

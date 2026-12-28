@@ -4,13 +4,17 @@ extends Node3D
 ## controls, blocks nothing, holds nothing and saves nothing.
 ## Constants cannot be redeclared in GDScript subclasses; override save_version().
 const SAVE_VERSION = 1
+const Refusal = preload("res://scripts/refusal.gd")
 var game: Node
 var equipment_id: String = ""
 var motion_obstruction: Dictionary = {}
-## Reason given to other requesters while this equipment's payload is in hand.
-var hand_payload_hint: String = ""
-## Reason given when this equipment needs free hands and they are occupied.
-var hands_full_hint: String = "Set down the component in your hands first."
+## What holds this machine still, "" for nothing. It outlives the ask that found it, so the
+## control it sends the player to is kept with it (refusal.gd).
+var blocked_reason: String = "":
+	set(words):
+		blocked_reason = words
+		blocked_way = Refusal.way(words)
+var blocked_way: Dictionary = {}
 ## Whether a click operates controls; E always does.
 var click_operates: bool = true
 ## Other machines whose actions some of this equipment's controls also perform,
@@ -18,6 +22,9 @@ var click_operates: bool = true
 ## "performs": {"machine": id, "action": that machine's action}, and the manual
 ## cues it whenever it cues that machine's own control for the action.
 var performs_for: Array[String] = []
+
+## blocked_reason as an answer.
+func hold_reason() -> String:return Refusal.again(blocked_reason,blocked_way)
 
 func save_version() -> int:return SAVE_VERSION
 func controls() -> Array[Dictionary]:return []
@@ -68,22 +75,23 @@ func manual_by_hand(_objective: Dictionary) -> bool:return false
 
 ## Why nothing here can serve the objective yet ("" when something can): the
 ## place of its manual_load refuses, or every control for it does. The control
-## that reason names is cued instead (refusal_controls()).
-func manual_refusal(objective: Dictionary) -> String:
+## that reason asks for is cued instead (way_controls()).
+func manual_refusal(objective: Dictionary) -> String:return Refusal.answer(_manual_refusal.bind(objective))
+func _manual_refusal(objective: Dictionary) -> String:
 	var taken := manual_load(objective)
 	if not taken.is_empty():return game.station_error(str(taken.station),str(taken.build))
 	var actions := manual_control_actions(objective)
-	var refusal := ""
+	var refusal := "";var sent := {}
 	for entry in controls():
 		if not actions.has(str(entry.get("manual_command",entry.action))):continue
-		var error := action_error(str(entry.action))
+		var error := Refusal.asked(action_error.bind(str(entry.action)))
 		if error.is_empty():return ""
-		if refusal.is_empty():refusal = error
-	return refusal
+		if refusal.is_empty():refusal = error;sent = Refusal.way(error)
+	return Refusal.again(refusal,sent)
 
 ## World bounds of a ghost target this machine shows for the objective (where
-## to bring its load), or null. The manual's marker points there instead of at a
-## control while it is shown.
+## to bring its load), or null. The manual's marker points there while the
+## player has hold of the cued control, or once none is left to take hold of.
 func manual_target(_objective: Dictionary) -> Variant:return null
 
 ## Shows this machine's ghost target for the tracked objective, or none when it
@@ -114,10 +122,15 @@ func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 		if action_error(str(entry.action)).is_empty():result.append(entry)
 	return result
 
-## The control one of the workshop's refusals tells the player to use, when it is
-## this machine's ("Retract the core prop first." -> the core prop's chain).
-## The manual's glow lights it while the refusal is fresh.
-func refusal_controls(_reason: String) -> Array[Dictionary]:return []
+## A refusal whose words send the player to this machine's control `way`, or to
+## several: the manual's glow lights them while the refusal is fresh (refusal.gd).
+func ask(way: Variant, words: String) -> String:return Refusal.to(equipment_id,way,words)
+
+## The controls here that a refusal's `way` names: by default those with these actions, and for
+## "state:roll" those that change it (action_effect()).
+func way_controls(way: Array) -> Array[Dictionary]:
+	return controls().filter(func(entry):return way.has(entry.get("manual_command",entry.action)) or way.has(entry.action) or \
+		way.any(func(named):return str(named).begins_with("state:") and action_effect(entry.action).has(str(named).trim_prefix("state:"))))
 
 ## The cue for a control here that performs another machine's cued action.
 func cue_entry(entry: Dictionary) -> Dictionary:return entry
@@ -126,9 +139,10 @@ func physics(_delta: float) -> void:pass
 func placement_error(_owner: String, _slot: String) -> String:return ""
 ## The build that keeps `build` from its next work here on `station`, to be moved first, or "".
 func in_the_way(_build: String, _station: String) -> String:return ""
-## A slot gate's `reason` that names one of this machine's controls, or what
-## that control waits for itself while it can't move.
-func gate_refusal(reason: String) -> String:return reason
+## A slot gate's `reason` that names one of this machine's controls, or what that
+## control waits for itself while it can't move, or "" when only a part is missing.
+## `_machines` are all the gate reads.
+func gate_refusal(reason: String, _machines: Array = []) -> String:return reason
 func access_error(_owner: String) -> String:return ""
 func hand_payload() -> String:return ""
 func drop() -> Dictionary:return {"handled":false,"error":""}

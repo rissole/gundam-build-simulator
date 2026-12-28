@@ -172,14 +172,14 @@ func _span_error(build: String, span: String, stands: Array) -> String:
 	if not error.is_empty():return error
 	for stand in stands:
 		var held := _work_on(stand[0],build)
-		if not held.is_empty():return "Move the %s off stand %s first."%[Names.inline(Names.assembly(game.model,held)),stand[1]]
+		if not held.is_empty():return "Clear stand %s"%stand[1]
 	return ""
 
 ## A stand refuses while long work spans its bench.
 func _stand_error(build: String, span: String) -> String:
 	var held := _work_on(span,build)
 	if held.is_empty():return ""
-	return "Move the %s off that bench first."%Names.inline(Names.assembly(game.model,held))
+	return "Bench is taken"
 
 ## The build other than `build` hanging on `station`, or "".
 func _work_on(station: String, build: String) -> String:

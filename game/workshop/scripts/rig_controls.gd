@@ -242,7 +242,15 @@ func _lever(spec: Dictionary, record: Dictionary, model: String) -> void:
 	var hand: float = (RigKit.at(model,"Lever").affine_inverse()*RigKit.at(model,"Hand")).origin.y
 	var top: float = RigKit.mesh(model,"Lever").get_aabb().end.y
 	record.grip.position = Vector3(0,length,0)
-	RigKit.add(record.grip,model,"Lever",Transform3D(Basis.from_scale(Vector3(1,(length-(hand-top))/top,1)),Vector3(0,-length,0)))
+	var shaft := Transform3D(Basis.from_scale(Vector3(1,(length-(hand-top))/top,1)),Vector3(0,-length,0))
+	if spec.has("under_grip"):
+		# Each side of the linked selector takes one draw, including its knob.
+		var shape := RigShape.new()
+		shape.mesh(RigKit.mesh(model,"Lever"),shaft)
+		shape.mesh(RigKit.mesh(model,"Knob"))
+		_mark_hand(record,shape.commit(record.grip,"Lever"),model,"Knob")
+		return
+	RigKit.add(record.grip,model,"Lever",shaft)
 	_mark_hand(record,RigKit.add(record.grip,model,"Knob"),model,"Knob")
 
 ## Marks where the kit model's `Hand` falls on `part` (its node `node`, just
@@ -320,6 +328,21 @@ func _build_selector(spec: Dictionary, record: Dictionary) -> void:
 		_base(record,root,under.get_center(),Vector2(under.size.x,under.size.z))
 	fixed.frame = holder.global_transform.affine_inverse()*root.global_transform
 	fixed.mesh(RigKit.mesh(model,"SelectorTable" if table else "Selector3Way"),face)
+	if spec.has("under_grip"):
+		# A second pivot on the underside of the deck beam. Both ends always
+		# turn together. From the stair only the lower end comes to hand.
+		var at: Vector3 = spec.under_grip
+		# The bracket overhangs the inner beam to miss the strongback beneath.
+		fixed.box(Transform3D(Basis.IDENTITY,at+Vector3(0,.07,-signf(at.z)*.105)),Vector3(.10,.02,.29),"foundation")
+		fixed.box(Transform3D(Basis.IDENTITY,at+Vector3.UP*.03),Vector3(.10,.06,.06),"foundation")
+		fixed.rod(at-Vector3.BACK*.044,at+Vector3.BACK*.044,.04,"metal")
+		var base := Node3D.new();base.name = "LowerPivot";root.add_child(base)
+		base.transform = Transform3D(Basis(Vector3.BACK,PI),at)
+		var arm := Node3D.new();arm.name = "Arm";base.add_child(arm)
+		var grip := Node3D.new();grip.name = "Grip";arm.add_child(grip)
+		record["lower"] = {"root":base,"arm":arm,"grip":grip}
+		_lever(spec,record.lower,model)
+		EquipmentButton.set_hold_handler(grip,_hold.bind(id))
 	fixed.commit(holder,"Selector")
 	_lens(spec,record,root,model,"Lamp",face)
 	var seat := Node3D.new();seat.name = "Seat";record.arm.add_child(seat)
@@ -570,8 +593,18 @@ func controls() -> Array[Dictionary]:
 		if not entry.is_empty():result.append(entry)
 	return result
 
+## One entry and one highlight even when the lever has a grip on both sides
+## of a deck. Keep the same end in hand until released.
+func _handle(id: String) -> Dictionary:
+	var record: Dictionary = parts[id]
+	if not record.has("lower"):return record
+	var deck := _floor(specs[id])
+	var below: bool = deck>float(specs[id].under_above)+.001 and game.camera.global_position.y<deck
+	if held_id()==id:below = grab.get("lower",below)
+	return record.lower if below else record
+
 func entry_for(id: String) -> Dictionary:
-	var spec: Dictionary = specs[id];var record: Dictionary = parts[id]
+	var spec: Dictionary = specs[id];var record := _handle(id)
 	if not record.grip.is_visible_in_tree():return {}
 	var extra := {"point":grip_point(id),"verb":verb(id),"kit":self,"kit_id":id,"allowed":spec.get("allowed",[]),"allow_body_hit":spec.get("allow_body_hit",false)}
 	if spec.type=="wheel":extra.merge({"input":"spin","drag_target":self},true)
@@ -584,7 +617,7 @@ func grip_point(id: String) -> Vector3:
 	var record: Dictionary = parts[id]
 	if own.has(id):return own[id].grip_point()
 	if specs[id].type=="wheel":return record.root.global_transform*Vector3(0,float(specs[id].get("radius",.2))*.7,0)
-	return record.grip.global_position
+	return _handle(id).grip.global_position
 
 func verb(id: String) -> String:
 	var spec: Dictionary = specs[id]
@@ -640,6 +673,7 @@ func _begin(id: String) -> void:
 	# The offset keeps the grab point where you aimed, not at the grip's centre.
 	var depth := clampf((point-eye.origin).dot(forward),.35,1.4)
 	grab = {"id":id,"distance":depth,"offset":point-(eye.origin+forward*depth),"spent":false,"side":0,"latched":0,"told":false,"input":0.0,"push":0.0}
+	if parts[id].has("lower"):grab["lower"] = _handle(id).grip==parts[id].lower.grip
 	var lv: Dictionary = live[id]
 	grab["goal"] = lv.theta
 	match str(specs[id].type):
@@ -693,7 +727,7 @@ func _cap(id: String, radius: float) -> float:return float(WEIGHT.get(str(specs[
 ## as far as your hand, so a knob whose path runs at your eye (a toggle you
 ## pull toward you) does not leap at a small nudge.
 func _follow(id: String, theta: float, lo: float, hi: float) -> float:
-	var record: Dictionary = parts[id]
+	var record := _handle(id)
 	if not grab.has("arm_grip"):grab.arm_grip = record.arm.global_transform.affine_inverse()*record.grip.global_position
 	var eye := _eye().origin
 	var to_hand: Vector3 = hand()-eye
@@ -1007,6 +1041,7 @@ func _ease_rest(id: String, delta: float) -> void:
 ## `lift`, toward the operator) while held or on its way, and seats back
 ## upright in the notch it rests at.
 func _seat(id: String, goal: float, delta: float) -> void:
+	if parts[id].has("lower"):parts[id].lower.arm.basis = parts[id].arm.basis
 	var lv: Dictionary = live[id]
 	if is_equal_approx(float(lv.seat),goal):return
 	lv.seat = move_toward(float(lv.seat),goal,90.0*delta)

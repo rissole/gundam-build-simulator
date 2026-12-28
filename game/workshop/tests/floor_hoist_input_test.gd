@@ -30,7 +30,7 @@ func roll() -> void:
 	var stood: Vector3=hoist.global_position
 	await push(KEY_S,func():return hoist.global_position.distance_to(stood)>.4)
 	expect(hoist.global_position.distance_to(stood)>.35,"S draws it back")
-	await asks("hook:",eyes,PLACE+Vector3(.9,0,0),"Roll the hook over the shoulder block.","push")
+	await asks("hook:",eyes,PLACE+Vector3(.9,0,0),"Hook over the shoulder block","push")
 	await push(KEY_W,func():return hoist._flat(PLACE-hoist.hook()).length()<.09)
 	expect(hoist._flat(PLACE-hoist.hook()).length()<hoist.BESIDE,"rolled over the block: %.2f m beside"%hoist._flat(PLACE-hoist.hook()).length())
 
@@ -53,7 +53,7 @@ func hook_it() -> void:
 	await aim("hook:",eyes,beside_block())
 	expect(game.interaction_outline.focused==hoist.bodies[uid],"aimed at, the block is outlined")
 	await hook_on(beside_block())
-	expect(hoist.action_error("push").begins_with("Pump the"),"standing, it isn't dragged")
+	expect(hoist.action_error("push").begins_with("Raise the hook"),"standing, it isn't dragged")
 	slack_chain()
 
 ## The slack chain keeps its length and lies on the block, not in it.

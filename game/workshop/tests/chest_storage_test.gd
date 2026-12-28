@@ -247,7 +247,7 @@ func taken(kind: String) -> void:
 			# What the hoist can't reach in its shelf comes to it on the trolley.
 			if supply.parts[kind].carry=="hoist" and game.model.support_definitions.parts_trolley.parts.has(kind):machine = "parts trolley"
 			var says: String = game.model.carry_item(game.model.find_item(kind,"bin"))
-			var named: bool = says.begins_with("Roll the parts trolley up to the ") if machine=="parts trolley" else says.ends_with(" with the %s."%machine)
+			var named: bool = says==("Bring the parts trolley" if machine=="parts trolley" else "Use the "+machine)
 			expect(not is_instance_valid(held) and game.model.count_at(kind,"bin")==before and named,"Hands leave %s to the %s: %s"%[kind,machine,says])
 			# Where no machine takes it yet the prompt is its name alone; else it says what to bring. E is silent.
 			var brings: String = "\n"+says if game.model.machine_takes(kind) else ""

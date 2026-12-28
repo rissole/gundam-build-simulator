@@ -14,6 +14,13 @@ func run() -> void:
 	var titles: Array[String]=[]
 	# The robot stages begin with the frame-up hip on its rig (hip_frame).
 	expect((await stages.run_to("hip_frame",func(title):titles.append(title))).is_empty() and titles==[Stages.TITLES.orientation,Stages.TITLES.foot,Stages.TITLES.actuator,Stages.TITLES.foot_drives,Stages.TITLES.foot_sole,Stages.TITLES.hip_frame],"fresh workshop supplies the foot and reports each stage up to the hip frame boundary: "+str(titles))
+	# A landing lamp hides when nothing solid is under it (crane_ride.gd _stands).
+	var crane: Node=game.equipment.get_equipment("service_crane")
+	var landed: Dictionary={};var floating: Dictionary={}
+	crane.changed.connect(func():
+		if crane.ride.lamp_state!="green":return
+		landed[crane.task]=true
+		if crane.ride.lamps.any(func(lamp):return not lamp.visible):floating[crane.task]=true)
 	for stage in Stages.STAGES:
 		var errors: Array[String]=stages.stage_errors(stage)
 		expect(errors.is_empty(),stage+" starts at its boundary: "+str(errors))
@@ -32,6 +39,7 @@ func run() -> void:
 			expect(Stages.CYLINDER_BENCHES.all(func(span):return game.model.assemblies.values().all(func(a):return str(a.location)!="station:"+span)),"batch A has left the workbenches free for batch B")
 		if stage==Stages.STAGES.front():expect(not (await stages.run_to("chest")).is_empty(),"stage runner rejects a non-fresh workshop")
 		await process_frame
+	expect(landed.size()>40 and floating.is_empty(),"on every one of %d trips the landing lamps stand on something as the load is down: %s"%[landed.size(),floating.keys()])
 	var passed=checks.all(func(check):return check.passed)
 	write_evidence("res://verification/stage-sequence.json",{"scope":"shared supplied happy path through the complete retained/connected head and parked crane; no walking/access/rendered review","checks":checks})
 	print("STAGE_SEQUENCE ","PASS " if passed else "FAIL ",checks.size()," checks")

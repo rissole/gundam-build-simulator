@@ -259,14 +259,14 @@ func clamps(id: String, label: String, verb: String, way: int = 1, finish: Dicti
 	await heave(way*420.0,24,20)
 	var over: bool=rail.kit.grab.get("spent",false)
 	await let_go();await frames(6)
-	var running: bool=rail.moving and rail.service_goal==(5.0 if verb=="Release" else 0.0)
+	var running: bool=rail.moving and rail.service_goal==(5.0 if verb=="Open" else 0.0)
 	expect(over and running,label+": over centre, the clamps run by themselves (over %s, release %.2f) %s"%[over,rail.release,rail.blocked_reason])
 	if not over or not running:return false
 	if not finish.is_empty():
 		await step_off();await supply(rail,finish)
 		return true
 	await travel(240,at_rest)
-	expect(not rail.moving and rail.release==(5.0 if verb=="Release" else 0.0),label+": they finish (release %.2f) %s"%[rail.release,rail.blocked_reason])
+	expect(not rail.moving and rail.release==(5.0 if verb=="Open" else 0.0),label+": they finish (release %.2f) %s"%[rail.release,rail.blocked_reason])
 	return not rail.moving
 
 ## The roll ring in hand pulled `degrees` of its arc (negative: pushed up) by the
@@ -584,7 +584,7 @@ func cradle_trip(owner: String = "left_leg") -> bool:
 	var rail=game.equipment.get_equipment("leg_rail")
 	var error: String=stages.hold_by_ends(rail)
 	await supply(rail,{"roll_height_m":rail._lift_max(),"roll_deg":180.0})
-	var on: Array=game.model.definitions.assemblies[owner].slots.keys().filter(func(sid):return sid.begins_with("engine_cradle") or sid.contains("_front_stay") or sid.contains("er_bracket") or sid.contains("_manifold"))
+	var on: Array=game.model.definitions.assemblies[owner].slots.keys().filter(func(sid):return sid.begins_with("engine_cradle") or sid.begins_with("rear_lug") or sid.contains("_front_stay") or sid.contains("er_bracket") or sid.contains("_manifold"))
 	stages._fill(owner,on)
 	if error.is_empty():error=stages._knee_cylinders()
 	on+=stages.THIGH_RUNS+stages._slots(owner,stages.PIPE_CLAMPS+["crossover_harness","cable_guard"])

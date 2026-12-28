@@ -18,51 +18,46 @@ func seat_and_bolt() -> bool:
 	expect(error.is_empty(),"deliver the wedge: "+error)
 	if not error.is_empty():return false
 	var first: String = latch.rings[build].groups["H-12035@track"][0]
-	expect(latch.placement_error(build,first)==latch.RELEASE,"no bolts under the magnets")
+	var crane: Node = game.equipment.get_equipment("service_crane")
+	expect(latch.placement_error(build,first)==latch.Refusal.MAGNETS_OFF or crane.attached_count()==0 and latch.placement_error(build,first)==latch.Refusal.RAISE_CRANE,"no screws under the crane: "+latch.placement_error(build,first))
+	expect(work.freedom(station)==null,"and the ring holds still under it")
 	error=stages._park()
 	expect(error.is_empty(),"clear the crane: "+error)
 	if not error.is_empty():return false
 	game.manual_progress.pin(build,1)
 	await frames(4)
-	await turn(Vector2(0,.5))
-	expect(not work.action_error("turn:"+station).is_empty() and work.stands[station].turn==0.0,"keep the pilot level while unbolted")
+	await aim("workbench, at the wedge ring",middle(build),front(station))
+	await turning.look_at_work(station)
+	await turning.held(Vector2(60,80))
+	var spun: Basis = work.stands[station].pose
+	expect(spun.y==Vector3.UP and spun.get_euler().y>.2,"the loose wedge ring spins with the screw ring and never tips: "+str(spun.get_euler()))
 	await round_trip(1)
 	if not await drive_screws():return false
 	expect(page_done(build,1) and game.model.milestone(build,"ready"),"the four bolts secure the wedge")
-	await turn(Vector2(.7,.5))
-	expect(is_equal_approx(work.stands[station].turn,.5) and is_equal_approx(work.stands[station].tilt,.7),"turn and tilt the secured wedge")
+	var tipped := Basis(Vector3.RIGHT,.7)*Basis(Vector3.UP,.5)
+	await pose_to(station,tipped)
+	expect(work.freedom(station)==Vector3.ZERO,"bolted, it turns any way")
 	expect(not latch.busy_reason("build:"+build).is_empty(),"park on stand G")
 	return true
 
-## The unbolted wedge sits on the dowel by weight. Walk around the
-## bench for the far heads. Neither dial may turn with the wedge loose.
+## All four from the front of the bench: what the ring hides, a click brings round.
 func drive_screws() -> bool:
-	# Seat both near screws first. Otherwise aim assist can select the
-	# near one instead of the blocked far one behind it.
-	var screws: Array = latch.rings[build].groups["H-12035@track"].duplicate()
-	screws.reverse()
-	for sid in screws:
+	var brought := 0
+	for sid in latch.rings[build].groups["H-12035@track"]:
 		if not await taken(sid):return false
-		var point: Vector3 = game.components.slot_point(build,sid)
-		var mid: Vector3 = game.stations[station].global_position
-		if sid==latch.rings[build].groups["H-12035@track"][0]:
-			await aim("far screw from the front",point,Vector3(point.x,.025,float(bench.z1)+.6))
-			var blocked: bool = target().get("sid","")==sid and game.automation.access_error().begins_with("Walk around")
-			expect(blocked,"the locked stand gives a route to "+sid+": "+told())
-			if not blocked:return false
-			click()
-			await frames(2)
-			expect(not filled(build,sid),"no fastening through the wedge")
-		var z: float = bench.z0-.63 if point.z<mid.z else bench.z1+.63
-		for x in [point.x,mid.x,point.x-.4,point.x+.4]:
-			await aim("above the bolt head",point,Vector3(x,.025,z))
+		for x in [0.0,-.4,.4]:
+			await aim("workbench, at the screw's place",game.components.slot_point(build,sid),front(station,x))
+			if not aimed("component","sid",sid) and work.offer().get("sid","")==sid:
+				if await turning.brought(station):brought += 1
+				await aim("workbench, at the screw's place",game.components.slot_point(build,sid),front(station,x))
 			if aimed("component","sid",sid):break
-		expect(aimed("component","sid",sid) and game.player.is_on_floor(),"reachable bolt "+sid+": "+told())
+		expect(aimed("component","sid",sid) and game.player.is_on_floor(),"reachable screw "+sid+": "+told())
 		if not aimed("component","sid",sid):return false
 		click()
 		await frames(3)
-		expect(filled(build,sid),"seat "+sid+": "+toast())
+		expect(filled(build,sid) and work.stands[station].pose.y==Vector3.UP,"seat "+sid+": "+toast())
 		if not filled(build,sid):return false
+	expect(brought>0,"a click brings the far screws' places round")
 	return true
 
 func swap_catch() -> void:

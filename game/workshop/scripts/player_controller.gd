@@ -94,7 +94,8 @@ func physics(delta: float) -> void:
 		if standing:game.jump_requested = false
 		var move = Vector2.ZERO if standing or _arriving else Vector2(_step(KEY_D)-_step(KEY_A),_step(KEY_S)-_step(KEY_W)).normalized()
 		var direction = game.player.basis*Vector3(move.x,0,move.y)
-		var speed = 4.5 if movement_pressed(KEY_SHIFT) else 2.8
+		# With work in the hand Shift snaps its turn (work_stands.gd) instead.
+		var speed = 4.5 if movement_pressed(KEY_SHIFT) and game.desktop_input.turning().is_empty() else 2.8
 		if game.crouched: speed = 1.5
 		game.player.velocity.x = move_toward(game.player.velocity.x,direction.x*speed,delta*16)
 		game.player.velocity.z = move_toward(game.player.velocity.z,direction.z*speed,delta*16)

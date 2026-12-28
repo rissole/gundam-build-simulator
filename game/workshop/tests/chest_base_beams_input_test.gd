@@ -31,7 +31,7 @@ func loaded(sid: String) -> bool:
 		var lit: Dictionary=await cue()
 		expect(lit.fetch.any(func(row):return row.get("bin","")==kind),kind+" glows on its shelf: "+str(lit.fetch).left(300))
 		expect(not lit.fetch.any(func(row):return row.has("hook")),"and asks for no hook there")
-		if kind=="ch-120-r":expect((await asks(sid,before(sid))).contains("Load the track beam on the parts trolley."),"the place says so: "+shown())
+		if kind=="ch-120-r":expect((await asks(sid,before(sid))).contains("Use the parts trolley"),"the place says so: "+shown())
 		# Beside the bay, so the shelf stays in view past it.
 		await roll((bin.global_position+bin.global_basis.x*1.1)*Vector3(1,0,1)+out,atan2(-out.z,out.x)+PI/2)
 		for n in 2:
@@ -39,7 +39,7 @@ func loaded(sid: String) -> bool:
 			await driver.tap(KEY_E);await frames(100)
 			expect(trolley.kinds().get(kind,0)==n+1,"%d of %s on the deck: %s"%[n+1,kind,game.hud.toast_label.text])
 	expect(trolley.pieces()==4,"all four lie on the trolley")
-	expect((await asks(sid,before(sid))).contains("Roll the parts trolley up to the chest base."),"far off, the place asks for the trolley: "+shown())
+	expect((await asks(sid,before(sid))).contains("Bring the parts trolley"),"far off, the place asks for the trolley: "+shown())
 	await roll(AT_LIFT,PI/2)
 	return trolley.pieces()==4
 
@@ -58,7 +58,7 @@ func fetch() -> void:
 	expect(trolley.pieces()==trolley.holders.size() and not trolley.holders.has(uid),"on the hook it is the hoist's")
 	if first:
 		var told: String=trolley.action_error("push")
-		expect(told=="Pump the track beam off the parts trolley, or unhook it.","hooked on its deck, the trolley stays: "+told)
+		expect(told=="Raise the hook","hooked on its deck, the trolley stays: "+told)
 		await aim("unhook:",eyes,beside());await driver.tap(KEY_E);await frames(5)
 		expect(trolley.holders.has(uid) and hoist.load_uid.is_empty(),"unhooked there, it is the trolley's again")
 		await hook_on(beside())

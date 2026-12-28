@@ -31,7 +31,7 @@ func calf() -> void:
 	if not dock(carrier) or not await supplied():return
 	var latches=game.equipment.get_equipment("shin_latches")
 	expect(CALF.keys().filter(on_calf).all(func(sid):return not filled(sid)) and crane.next_route()=="inner_shell","with the thigh plate on nothing of the calf is, and its shell is the next trip: "+crane.next_route())
-	expect(rail_refuses("Fit the outer calf stay first."),"the leg can't leave the rig without its calf")
+	expect(rail_refuses("Outer calf stay first"),"the leg can't leave the rig without its calf")
 
 	# Both stays, then their bolts.
 	expect(asks("outer_calf_stay")=="fit","the manual asks for the stays")
@@ -48,14 +48,14 @@ func calf() -> void:
 	# The shell waits for the latches behind it, then holds them shut.
 	expect(asks("inner_shell")=="ride_call","the manual asks for the crane: "+asks("inner_shell"))
 	var error: String=latches.request("clamp_2")
-	expect(error.is_empty() and game.equipment.slot_state_error(LEG,"inner_shell")=="Close every harness clamp latch first.","an open latch keeps the shell off: "+error+game.equipment.slot_state_error(LEG,"inner_shell"))
+	expect(error.is_empty() and game.equipment.slot_state_error(LEG,"inner_shell")=="Close the harness latches","an open latch keeps the shell off: "+error+game.equipment.slot_state_error(LEG,"inner_shell"))
 	error=latches.request("clamp_2")
 	expect(error.is_empty() and crane._ready_error("inner_shell").is_empty(),"latched again, the shell may come: "+error+crane._ready_error("inner_shell"))
 	if not await ride_route("inner_shell",13.0):return
 	expect(filled("inner_shell") and not crane.secured(),"the stay holds the shell before its screws")
-	expect(game.equipment.control_error(latches,"clamp_2")=="Leave the inner calf shell in place.","the shell holds the latches behind it shut: "+game.equipment.control_error(latches,"clamp_2"))
+	expect(game.equipment.control_error(latches,"clamp_2")=="Held by the inner calf shell","the shell holds the latches behind it shut: "+game.equipment.control_error(latches,"clamp_2"))
 	var refused: String=game.model.placement_error(LEG,"inner_hatch","LG-460-B__001")
-	expect(refused=="Fit the W-36 washer first.","the hatch waits for the shell's screws: "+refused)
+	expect(refused=="Washer first","the hatch waits for the shell's screws: "+refused)
 	scene=await looked(NEAR)
 	expect(asks("inner_shell/bolt_1")=="fit","the next page asks for the screws")
 	if not in_sight("inner_shell",scene) or not await bolt("inner_shell",scene,1,2):return
@@ -70,7 +70,7 @@ func calf() -> void:
 	scene=await looked(NEAR)
 	expect(side_way("inner_hatch",.3).is_empty(),"the hatch comes in from its side past the rig as drawn: "+str(side_way("inner_hatch",.3)))
 	if not in_sight("inner_hatch_pin",scene) or not await bolt("inner_hatch_pin",scene):return
-	expect(asks("inner_hatch")=="done" and rail_refuses("Seat the outer calf shell with the crane."),"the hatch's page is done; the outer shell is next")
+	expect(asks("inner_hatch")=="done" and rail_refuses("Outer calf shell first"),"the hatch's page is done; the outer shell is next")
 	expect(crouched.is_empty(),"everything on the calf goes on standing: "+str(crouched))
 	drawn_once(23)
 
@@ -83,18 +83,19 @@ func outer() -> bool:
 	var back: String=stages.back_to_clamps(rail)
 	expect(back.is_empty(),"the leg goes back to its clamps: "+back)
 	expect(asks("outer_shell")=="headstock:grip" and crane.next_route()=="outer_shell","the manual asks for the hip clamp: "+asks("outer_shell"))
-	expect(crane._ready_error("outer_shell")=="Close the hip clamp first.","and so does the crane: "+crane._ready_error("outer_shell"))
+	expect(crane._ready_error("outer_shell")=="Close the hip clamp","and so does the crane: "+crane._ready_error("outer_shell"))
 	var error: String=stages.head_stroke(rail,"grip")
-	expect(error.is_empty() and asks("outer_shell")=="clamps:release" and crane._ready_error("outer_shell")=="Release the leg clamps first.","then for the leg clamps: "+error+asks("outer_shell")+crane._ready_error("outer_shell"))
+	expect(error.is_empty() and asks("outer_shell")=="clamps:release" and crane._ready_error("outer_shell")=="Open the leg clamps","then for the leg clamps: "+error+asks("outer_shell")+crane._ready_error("outer_shell"))
 	var row:={"command":"clamps:release"}
 	expect(rail.command_label("clamps:release")=="push the handle up" and rail.manual_hint(row).is_empty(),"whose handle goes up on a lying leg")
 	error=stages.command(rail,"clamps")
 	expect(error.is_empty() and asks("outer_shell")=="gallery_l:low" and crane._ready_error("outer_shell").is_empty(),"then for the walkway; the crane may come: "+error+asks("outer_shell")+crane._ready_error("outer_shell"))
 	error=stages.gallery_to(rail,"gallery_l",1)
 	expect(error.is_empty() and asks("outer_shell")=="ride_call","then for the crane: "+error+asks("outer_shell"))
+	await bar_saved()
 	if not await ride_route("outer_shell"):return false
 	expect(filled("outer_shell") and not crane.secured(),"the stay holds the shell before its screws")
-	expect(rail.kit_error("clamps_left",1).to_lower()=="secure the outer calf shell before moving the rig.","the leg clamps wait for its screws: "+rail.kit_error("clamps_left",1))
+	expect(rail.kit_error("clamps_left",1)=="Fasten the outer calf shell","the leg clamps wait for its screws: "+rail.kit_error("clamps_left",1))
 	var scene: Array=await looked(NEAR)
 	expect(side_way("outer_shell",.6).is_empty(),"the shell comes in from its side past the rig as drawn: "+str(side_way("outer_shell",.6)))
 	if not in_sight("outer_shell",scene) or not await bolt("outer_shell",scene,1,2):return false
@@ -107,14 +108,14 @@ func outer() -> bool:
 	scene=await looked(NEAR)
 	expect(side_way("outer_hatch",.3).is_empty(),"the hatch comes in from its side past the rig as drawn: "+str(side_way("outer_hatch",.3)))
 	if not in_sight("outer_hatch_pin",scene) or not await bolt("outer_hatch_pin",scene):return false
-	expect(asks("outer_hatch")=="clamps:grab" and rail.kit_error("hip",-1)=="Close the leg clamps first.","then the leg goes back to its clamps: "+asks("outer_hatch")+rail.kit_error("hip",-1))
+	expect(asks("outer_hatch")=="done" and rail.kit_error("hip",-1)=="Close the leg clamps","the leg stays on the heads for the shroud: "+asks("outer_hatch")+rail.kit_error("hip",-1))
 	error=stages.command(rail,"clamps")
-	expect(error.is_empty() and asks("outer_hatch")=="headstock:park","and the hip clamp opens last: "+error+asks("outer_hatch"))
+	expect(error.is_empty() and asks("outer_hatch")=="done","the player can return to clamps early: "+error+asks("outer_hatch"))
 	# The noses stand in the shell's window; closed before the hatch, they leave its way in clear too.
 	await looked(NEAR)
 	expect(side_way("outer_shell",.01).is_empty() and side_way("outer_hatch",.3).is_empty(),"the closed clamps clear the shell and the hatch's way in: %s %s"%[str(side_way("outer_shell",.01)),str(side_way("outer_hatch",.3))])
 	error=stages.head_stroke(rail,"park")
-	expect(error.is_empty() and asks("outer_hatch")=="done" and rail.can_construct() and rail_refuses("Fit the kneecap bracket first."),"the page is done; only the kneecap bracket is missing: "+error)
+	expect(error.is_empty() and asks("outer_hatch")=="done" and rail.can_construct() and rail_refuses("Kneecap bracket first"),"the page is done; kneecap bracket and rear closures remain: "+error)
 	expect(crouched.is_empty(),"everything on the outer side goes on standing: "+str(crouched))
 	return true
 
@@ -179,6 +180,23 @@ func side_way(sid: String, reach: float) -> Array:
 			if crosses(moved,m) or crosses(m,moved):met.append("%s %s at %.2f m"%[game.get_path_to(m),m.global_transform*m.mesh.get_aabb(),reach*step/10.0])
 	moved.free()
 	return met
+
+## The walkway just set stays on the chapter's bar through a save (playtest review,
+## 2026-12-29); a save without the bar's rows, or with odd ones, still loads.
+func bar_saved() -> void:
+	var strip: Control=game.hud.step_panel.strip
+	# Past the flash of the step before.
+	await frames(100)
+	expect(strip.shown.fill>0.0 and strip.shown.fill<1.0,"the walkway counts on the bar: %.2f"%strip.shown.fill)
+	for kept in [true,false]:
+		var data: Dictionary=game.save.snapshot()
+		if not kept:data.given={"left_leg#x":7,"left_leg#0":["one"]}
+		var error: String=Roundtrip.Save.new(game,PATH).write(data)
+		var loaded: Node=await Roundtrip.boot_isolated(self,PATH)
+		var there: Dictionary=loaded.hud.step_panel.strip.shown
+		expect(error.is_empty() and loaded.restored_save and there.index==strip.shown.index and there.done==strip.shown.done,"it loads on the same step: "+error)
+		if kept:expect(is_equal_approx(there.fill,strip.shown.fill),"the bar stands where it stood: %.2f, then %.2f"%[strip.shown.fill,there.fill])
+		loaded.get_parent().free();await frames(2)
 
 ## Half screwed on, a shell saves and loads through the game's own save file.
 func saved_and_loaded(shell: String) -> void:

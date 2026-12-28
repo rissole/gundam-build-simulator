@@ -252,7 +252,7 @@ func run() -> void:
 	expect(access.front_open("upper") and access.front_closed("lower") and access.validate(access.capture()).is_empty(),"Lower request preserves upper crossing and its snapshot is valid independently of mode")
 	var crane=CraneOccupancy.new();game.add_child(crane);crane.equipment_id="service_crane";game.equipment.register(crane)
 	access.request("lower_open");access.request("upper_close");access.physics(.2)
-	expect(access.channels["20.6"].value==1 and access.blocked_reason=="Wait for the crane cables to clear the upper gantry." and access.channels["8.4"].value>0,"Stopped crane occupancy holds upper closing before the crane tick while lower access moves")
+	expect(access.channels["20.6"].value==1 and access.blocked_reason=="Move the crane" and access.channels["8.4"].value>0,"Stopped crane occupancy holds upper closing before the crane tick while lower access moves")
 	crane.occupied=false;access.physics(1)
 	expect(access.front_closed("upper") and access.front_open("lower"),"Pending upper close finishes once the crane is clear")
 	crane.occupied=true;access.request("upper_open");access.physics(1)
@@ -271,7 +271,7 @@ func run() -> void:
 	expect(lower.button.position==lower.rest and is_equal_approx(lower.leaves[0].rotation.z,PI/2) and is_equal_approx(lower.leaves[1].rotation.z,-PI/2) and access.lamp_state("lower")=="green" and is_zero_approx(access.stations.upper.leaves[0].rotation.z),"the lower display shows open with a green lamp; the upper display still shows shut")
 	expect(aim_panel("lower_close"),"Lower Close is targetable at normal reach")
 	game.paused=true;key(KEY_E,true);key(KEY_E,false);access.physics(1)
-	expect(access.front_open("lower") and access.request("lower_close").contains("Resume"),"Paused E and direct requests cannot move the lower front")
+	expect(access.front_open("lower") and access.request("lower_close")=="Game is paused","Paused E and direct requests cannot move the lower front")
 	game.paused=false;key(KEY_E,true);key(KEY_E,false);access.physics(1)
 	expect(access.front_closed("lower") and access.front_closed("upper"),"Lower Close preserves the upper front")
 	expect(is_zero_approx(lower.leaves[0].rotation.z) and is_zero_approx(lower.leaves[1].rotation.z) and access.lamp_state("lower")=="green","the same button closed the lower front and its display shows shut")
@@ -279,11 +279,11 @@ func run() -> void:
 	expect(rope.on_floor() and aim_panel("upper_open"),"Upper panel stands beside a supported fixed landing and is normally targetable")
 	rope.ropes[FRONT].deployed=true;rope.attachment=FRONT
 	key(KEY_E,true);key(KEY_E,false);access.physics(.1)
-	expect(access.blocked_reason==Rope.LEAF_REASON and game.hud.message==Rope.LEAF_REASON and access.channels["20.6"].value==0 and rope.ropes[FRONT].deployed,"Physical Open reports the named clipped-rope hold through normal interaction")
+	expect(access.blocked_reason==rope.leaf_refusal() and game.hud.message==rope.leaf_refusal() and access.channels["20.6"].value==0 and rope.ropes[FRONT].deployed,"Physical Open reports the named clipped-rope hold through normal interaction")
 	expect(access.lamp_state("upper")=="red" and is_zero_approx(access.stations.upper.leaves[0].rotation.z),"the held upper trip turns its lamp red with the leaves still shut")
 	expect(aim_panel("upper_open") and access.manual_control_entries({"command":"upper_open"}).size()==1,"a held Open keeps offering Open and keeps the manual's Open cue")
 	key(KEY_E,true);key(KEY_E,false);access.physics(.1)
-	expect(access.channels["20.6"].value==0 and game.hud.message==Rope.LEAF_REASON and access.lamp_state("upper")=="red","pressing again while clipped repeats the reason")
+	expect(access.channels["20.6"].value==0 and game.hud.message==rope.leaf_refusal() and access.lamp_state("upper")=="red","pressing again while clipped repeats the reason")
 	# Unclipped away from the davit, the rope still hangs and still holds the trip;
 	# one more press stows it and the leaves go.
 	rope.attachment="";access.physics(.1)
@@ -299,7 +299,7 @@ func run() -> void:
 	var parked_crane=CraneOccupancy.new();game.add_child(parked_crane);parked_crane.equipment_id="service_crane";game.equipment.register(parked_crane)
 	expect(aim_panel("upper_close"),"Upper Close button is targetable from its fixed landing")
 	key(KEY_E,true);key(KEY_E,false);access.physics(.1)
-	expect(access.blocked_reason.contains("crane cables") and game.hud.message.contains("crane cables") and access.channels["20.6"].value==1,"Physical Close reports the named stopped-crane occupancy hold through normal interaction")
+	expect(access.blocked_reason=="Move the crane" and game.hud.message=="Move the crane" and access.channels["20.6"].value==1,"Physical Close reports the named stopped-crane occupancy hold through normal interaction")
 	parked_crane.occupied=false;access.physics(1);parked_crane.free()
 	place(Vector3(5.25,20.6,23.55));await frames(1)
 	# The panel now faces the fixed landing; a leaf rider sees its back.
@@ -332,7 +332,7 @@ func run() -> void:
 	expect(rope.attached(),"E clips through the normal desktop and component interaction route")
 	expect(game.hud.message.is_empty() and rope.status_text().contains("Q unclip"),"Successful clip keeps permanent rope status without a duplicate temporary toast")
 	key(KEY_E,true);key(KEY_E,false)
-	expect(game.hud.message.contains("to unclip first"),"Quiet clip success still reports interaction errors")
+	expect(game.hud.message=="Unclip the rope","Quiet clip success still reports interaction errors")
 	expect(game.crouched,"Top clip uses the normal crouch shape beneath the authored davit")
 	expect(rope.gate_passable(FRONT) and not game.player.test_move(game.player.global_transform,Vector3(0,0,.8)),"Only the attached station opens its gate")
 	expect(not rope.gate_passable("front_l_10.8") and not rope.front_ropes_clear(),"Other gates remain guarded and occupied front line interlocks leaves")
@@ -341,7 +341,7 @@ func run() -> void:
 	expect(rope.hanging and absf(game.player.position.y-20.6)<.02,"Stepping beyond support locks height without free fall")
 	expect(not rope.unclip().is_empty() and rope.attached(),"Hanging player cannot unclip")
 	key(KEY_Q,true);key(KEY_Q,false)
-	expect(rope.attached() and game.drops==0 and game.hud.message.contains("Land on a floor"),"Q with empty hands refuses an airborne unclip")
+	expect(rope.attached() and game.drops==0 and game.hud.message.contains("Stand on a floor"),"Q with empty hands refuses an airborne unclip")
 	game.hands.full=true
 	key(KEY_Q,true);key(KEY_Q,false)
 	expect(rope.attached() and game.drops==1,"Hanging with something in hand, Q is the hand's drop")
@@ -392,7 +392,7 @@ func run() -> void:
 	key(KEY_SPACE,true);await tick(130);key(KEY_SPACE,false)
 	expect(absf(game.player.position.y-20.65)<.02 and absf(rope.ropes[FRONT].length-Rope.MIN_LENGTH)<.02,"Ascent stops below the anchor at the top boarding height")
 	access.request("upper_open");access.physics(.1)
-	expect(rope.gate_passable(FRONT) and access.blocked_reason==Rope.LEAF_REASON,"Waiting leaf trip keeps the occupied gate open for the player's return")
+	expect(rope.gate_passable(FRONT) and access.blocked_reason==rope.leaf_refusal(),"Waiting leaf trip keeps the occupied gate open for the player's return")
 	access.request("upper_close");access.request("lower_close")
 	# Return pose supplied; capsule drops onto real walkway without teleport in mode.
 	place(Vector3(9.3,20.6,24.2));await tick();expect(rope.unclip().is_empty(),"Top walkway supports landing and unclipping")

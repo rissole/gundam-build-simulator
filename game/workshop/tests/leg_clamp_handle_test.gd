@@ -53,7 +53,7 @@ func watch_clamps(lane: String, way: int, label: String) -> void:
 
 ## A whole throw by hand: held short it springs back, then past the centre.
 func whole_throw(lane: String, verb: String, way: int, label: String) -> void:
-	var id: String="clamps_"+lane;var done: float=5.0 if verb=="Release" else 0.0;var was: float=5.0-done
+	var id: String="clamps_"+lane;var done: float=5.0 if verb=="Open" else 0.0;var was: float=5.0-done
 	# Back at rest after a refused pull just before.
 	await frames(20)
 	if not await take(rail,id,label,verb):return
@@ -87,7 +87,7 @@ func whole_throw(lane: String, verb: String, way: int, label: String) -> void:
 ## The other way while they run: the clamps turn round and grip again.
 func turn_back() -> void:
 	var id: String="clamps_"+side()
-	if not await take(rail,id,"docked, thrown and thrown back","Release"):return
+	if not await take(rail,id,"docked, thrown and thrown back","Open"):return
 	await heave(420.0,24,20);await let_go();await frames(20)
 	if not await take(rail,id,"docked, thrown back while they run","Close"):return
 	await heave(-420.0,24,20);await let_go()
@@ -111,13 +111,13 @@ func applied_part_way() -> void:
 		var part: Dictionary=rail.capture()
 		expect(rail.moving and rail.validate(part).is_empty(),label+": release %.1f is a valid state"%rail.release)
 		rail.apply(part);await frames(3)
-		var verb: String="Close" if goal==5 else "Release"
+		var verb: String="Close" if goal==5 else "Open"
 		expect(rail.moving and rail.service_goal==goal and rail.kit.verb("clamps_"+side())==verb,label+": it runs on and offers %s, got %.0f %s"%[verb,rail.service_goal,rail.kit.verb("clamps_"+side())])
 		for tick in 120:
 			if not rail.moving:break
 			await frames(1)
 		var tower: String=rail.kit_error("tower_"+side(),0)
-		expect(rail.release==goal and rail.engaged==(goal==0) and (tower=="Release the leg clamps first.")==(goal==0),label+": it ends there (%.1f), and the tower agrees: %s"%[rail.release,tower])
+		expect(rail.release==goal and rail.engaged==(goal==0) and (tower=="Open the leg clamps")==(goal==0),label+": it ends there (%.1f), and the tower agrees: %s"%[rail.release,tower])
 	rail.apply(gripping);await frames(3)
 
 ## The bar's height from the floor, closed and open.
@@ -130,7 +130,7 @@ func run() -> void:
 	if not await begin(side()+"_leg_dock"):finish(tag());return
 	var id: String="clamps_"+side()
 	placed(side(),.47,.80,"at the leg rig")
-	await refused(rail,"kit:"+id,"Pull back the foot clamp first.","at the leg rig, holding the leg",true)
+	await refused(rail,"kit:"+id,"Pull the foot clamp back","at the leg rig, holding the leg",true)
 	await step_off()
 	var error: String=stages.tail_stroke(rail,"away")
 	if error.is_empty():error=stages.index_to(rail,rail.spec.lanes[side()])
@@ -140,7 +140,7 @@ func run() -> void:
 	if error.is_empty():error=stages.gantry_front("lower",true)
 	if error.is_empty():error=stages.seat_leg(rail)
 	expect(error.is_empty() and rail.supports_seated(side()+"_leg"),"supplied: the leg docked: "+error)
-	await refused(rail,"kit:"+id,"Fit the hip retention and lock pins first.","docked, the hip not yet retained",true)
+	await refused(rail,"kit:"+id,"Hip pins first","docked, the hip not yet retained",true)
 	await step_off()
 	stages._fill("pelvis")
 	expect(stages._mount_cylinders(side()).is_empty(),"supplied: the cylinders")
@@ -151,26 +151,26 @@ func run() -> void:
 		if pin.begins_with(side()+"_"):locks.request(pin)
 	stages.settle(game.equipment.get_equipment("workshop_access"))
 	placed(side(),2.25,1.92,"docked")
-	await whole_throw(side(),"Release",1,"docked, release")
+	await whole_throw(side(),"Open",1,"docked, release")
 	expect(not rail.engaged and rail.release==5,"the hip carries the leg")
 	await whole_throw(side(),"Close",-1,"docked, grab again")
 	expect(rail.engaged and rail.release==0,"the strongback holds the leg again")
 	if side()=="left":
 		await turn_back()
 		await applied_part_way()
-	if not await clamps(id,"docked, release again","Release",1):finish(tag());return
+	if not await clamps(id,"docked, release again","Open",1):finish(tag());return
 	await step_off()
 	error=stages.jog(rail,"rise-")
 	expect(error.is_empty(),"supplied: the empty tower down: "+error)
 	placed(side(),.47,.80,"lowered in the bay")
-	await refused(rail,"kit:"+id,"Open the lower gantry first.","lowered in the bay",true)
+	await refused(rail,"kit:"+id,"Open the lower gantry","lowered in the bay",true)
 	await step_off()
 	error=stages.jog(rail,"travel-")
 	if error.is_empty():error=stages.index_to(rail,rail.spec.station_x)
 	expect(error.is_empty(),"supplied: the rig home: "+error)
 	if side()=="left":
-		await refused(rail,"kit:clamps_left","Use the right leg clamps.","home, the left leg on its hip")
-		expect(crane_says("right_leg")=="Close the right leg clamps first.","home, the right leg's crane trip names its clamps: "+crane_says("right_leg"))
+		await refused(rail,"kit:clamps_left","Use the right leg clamps","home, the left leg on its hip")
+		expect(crane_says("right_leg")=="Close the right leg clamps","home, the right leg's crane trip names its clamps: "+crane_says("right_leg"))
 		await whole_throw("right","Close",1,"home, close the right clamps")
 		expect(crane_says("right_leg").is_empty(),"and its crane trip is free to land: "+crane_says("right_leg"))
 		expect(rail.active_assembly=="right_leg" and rail.lane=="right" and rail.hand()==1 and rail.release==0,"closing the right clamps makes the right leg active")

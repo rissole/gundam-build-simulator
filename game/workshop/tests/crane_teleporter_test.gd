@@ -81,7 +81,7 @@ func obstacle() -> StaticBody3D:
 	machine.position=ride._boarding(ride.spec.routes[ride.trip()])+Vector3.UP*.5
 	game.add_child(machine);return machine
 
-const IN_THE_WAY = "Move the work lift away from the crane teleporter."
+const IN_THE_WAY = "Move the work lift"
 
 func blocked_in_the_press() -> void:
 	var pad: Node3D=crane.teleporter

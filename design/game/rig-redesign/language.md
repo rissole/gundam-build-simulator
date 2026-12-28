@@ -200,7 +200,7 @@ Count: the leg rig has 17 controls today and would have about 12 with the kit.
   to line, arc and polyline paths.
 - **Camera-locked drag.** `desktop_input._capture_drag` / `dragging()` with
   `controller.drag(action, relative)` already sends mouse motion to a control
-  and stops look and walking (the bench stand dials). Spin starts it from E
+  and stops look and walking. Spin starts it from E
   instead of a mouse button.
 - **Selector data and release:** the leg rig's `notches()`, `_drag_end`,
   `throw_lever` and `throw_gallery`.

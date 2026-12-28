@@ -791,6 +791,8 @@ def main(argv=None) -> int:
     report["tiers"]["d"] = {"status": "LIST", "checks": checks}
     strings = changed_strings(changed, base, head_src)
     report["strings"] = strings
+    added = {(rel, new) for rel, _, new in strings if new}
+    report["long_errors"] = [f.line() for f in rules.warnings if (f.file, f.text) in added]
     report["seconds"] = round(time.monotonic() - started, 1)
     if args.json:
         Path(args.json).write_text(json.dumps(report, indent=1, default=list) + "\n")
@@ -869,6 +871,8 @@ def summary(report: dict, why_case: dict, off_head: bool, dirty: list[str]) -> N
     strings = report["strings"]
     print(f"For a person: look (the author's screenshots; none made here), feel, design intent,")
     print(f"  and the wording of {sum(1 for s in strings if s[2])} new or changed player strings against AGENTS.md:")
+    for line in report["long_errors"][:8]:
+        print(f"      WARN {line[:150]}")
     for rel, old, new in [s for s in strings if s[2]][:8]:
         print(f"      {Path(rel).name}: {new[:110]!r}")
     print(f"Full report: {report['output']}/review.json")

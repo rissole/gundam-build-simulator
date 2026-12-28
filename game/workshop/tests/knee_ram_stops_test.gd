@@ -72,14 +72,14 @@ func in_the_way() -> void:
 	driver.key(KEY_S);await frames(90)
 	var tail: float = own.x
 	expect(tail > -own.DRAW+.02,"the draw stops short of the player behind it (%.2f m)"%tail)
-	expect(game.hud.toast_label.text == "Step back from the knee ram.","and says why, got "+game.hud.toast_label.text)
+	expect(game.hud.toast_label.text == "Step back","and says why, got "+game.hud.toast_label.text)
 	expect(game.player.global_position.distance_to(before) < .02,"the player isn't pushed")
 	driver.key(KEY_S,false);driver.key(KEY_E,false);await rest_ram()
 	rec.driven = Ram.BLOW;ram._pose_axle(leg,true);rec.follow = Ram.BLOW;ram._pose_arm(rec)
 
 ## The rig, the crane and the cap while the axle is part-way in.
 func meanwhile() -> void:
-	expect(game.equipment.slot_state_error(leg,"cap") == "Drive the knee axle home first.","the cap waits for the axle")
-	expect(ram.busy_reason("rail") == "Drive the knee axle home first." and not game.equipment.busy_reason("rail").is_empty(),"the leg rig waits for the axle")
+	expect(game.equipment.slot_state_error(leg,"cap") == "Drive the knee axle in","the cap waits for the axle")
+	expect(ram.busy_reason("rail") == "Drive the knee axle in" and not game.equipment.busy_reason("rail").is_empty(),"the leg rig waits for the axle")
 	var crane = game.equipment.get_equipment("service_crane")
 	expect(not game.equipment.control_error(crane,"up").is_empty(),"the crane keeps hold of the fork")

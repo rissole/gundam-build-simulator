@@ -2,6 +2,7 @@ extends "res://tests/pickup_surfaces_test.gd"
 ## Isolated actual aim/prompt/click cases. No player walking or access sweep.
 class ConnectionEquipment extends Equipment:
 	func placement_error(_owner,_sid):return ""
+	func get_equipment(_id):return null
 class ConnectionFixture extends Fixture:
 	var foot: Node3D
 	var prepared_flags = {}
@@ -45,42 +46,42 @@ func run():
 	game.model.stock_pocket("bolt");game.selected_kind = "bolt"
 	await frames(2)
 	aim(game,Vector3(.25,0,1),Vector3(.25,0,0))
-	expect(game.target.get("sid","") == "next" and game.hud.caption.contains("Fit the bolt first.") and not game.ghost.visible,"Unmet prerequisite remains discoverable with a reason and no placement preview")
+	expect(game.target.get("sid","") == "first" and not game.hud.caption.containsn("bolt first"),"A hole that waits on the bolt in hand gives way to where that bolt goes first: "+game.hud.caption)
 	click(game)
-	expect(game.model.assemblies.frame.slots.next.is_empty() and game.hud.message.contains("Fit the bolt first."),"Real click repeats prerequisite refusal without changing ownership")
+	expect(game.model.assemblies.frame.slots.next.is_empty() and game.model.assemblies.frame.slots.first.is_empty() and not game.hud.message.is_empty() and not game.hud.message.containsn("bolt first"),"A real click at the later hole fits nothing and does not ask for the bolt either: "+game.hud.message)
 	# A ready control on the work, 5 cm off that hole and big enough for either aim: it takes
-	# the aim that is nearer to it, never the one on the hole, which still says what it needs.
+	# the aim that is nearer to it, never the one on the hole, whose bolt's own place answers.
 	var pin := Node3D.new();frame.add_child(pin);pin.position = Vector3(.3,0,.09)
 	var ready := ReadyControl.new()
 	game.equipment.entries.append({"type":"equipment","control_id":"pin","controller":ready,"action":"pin","label":"Pin: Close","node":pin,"point":pin.position,"radius":.1,"on_work":true,"allowed":[frame]})
-	for at in [[Vector3(.25,0,0),"next"],[Vector3(.27,0,.045),"next"],[Vector3(.29,0,.09),""],[Vector3(.3,0,.09),""]]:
+	for at in [[Vector3(.25,0,0),"first"],[Vector3(.27,0,.045),"first"],[Vector3(.29,0,.09),""],[Vector3(.3,0,.09),""]]:
 		aim(game,Vector3(at[0].x,0,1),at[0])
 		expect(game.target.get("sid","") == at[1] and (game.target.get("action","") == "pin") == at[1].is_empty(),"Aimed at %s beside a ready control on the work, a hole that can't take its bolt yet is %s: %s"%[at[0],"kept" if not at[1].is_empty() else "passed over",game.target.get("sid",game.target.get("action","none"))])
 	game.equipment.entries.clear();pin.free()
 	game.model.stock_pocket("wrong");game.selected_kind = "wrong"
 	aim(game,Vector3(-.25,0,1),Vector3(-.25,0,0))
-	expect(game.target.get("sid","") == "first" and game.hud.caption == "Select the bolt." and not game.ghost.visible,"Wrong selected part still reveals the exposed connection and required component")
+	expect(game.target.get("sid","") == "first" and game.hud.caption == "Wrong part" and not game.ghost.visible,"Wrong selected part still reveals the exposed connection and required component")
 	click(game)
-	expect(game.model.assemblies.frame.slots.first.is_empty() and game.hud.message == "Select the bolt.","Wrong-part click preserves the real model's compatibility gate")
+	expect(game.model.assemblies.frame.slots.first.is_empty() and game.hud.message == "Wrong part","Wrong-part click preserves the real model's compatibility gate")
 	# Aim at workpiece material beyond the small point radius. This used to be
 	# discarded because the selected part did not have placement permission.
 	aim(game,Vector3(-.37,0,1),Vector3(-.37,0,0))
-	expect(game.target.get("discovery_only",false) and game.hud.caption == "Select the bolt." and not game.ghost.visible,"Visible-workpiece discovery explains a wrong part beyond the precise hotspot")
+	expect(game.target.get("discovery_only",false) and game.hud.caption == "Wrong part" and not game.ghost.visible,"Visible-workpiece discovery explains a wrong part beyond the precise hotspot")
 	game.selected_kind = "bolt";game.model.stock_pocket("bolt")
 	aim(game,Vector3(-.299,0,1),Vector3(-.299,0,0))
 	expect(game.target.get("sid","") == "first" and not game.target.get("discovery_only",false) and game.ghost.visible,"A 9 mm aim offset beyond the small hotspot is assisted at an exposed connection")
 	expect(game.targeting.access(game.targeting.target_receivers()).is_empty(),"A 15 mm shallow proxy excess is accepted only after checking actual receiver material")
 	# Move the same fixture beyond reach; the normal point remains discoverable.
 	aim(game,Vector3(-.25,0,2.5),Vector3(-.25,0,0))
-	expect(game.target.get("sid","") == "first" and game.hud.caption.contains("Move closer"),"Out-of-reach exposed connection gives a useful approach instruction")
+	expect(game.target.get("sid","") == "first" and game.hud.caption.contains("Get closer"),"Out-of-reach exposed connection gives a useful approach instruction")
 	click(game)
 	expect(game.model.assemblies.frame.slots.first.is_empty(),"Out-of-reach click cannot fit the component")
 	# Proxy leniency cannot look through actual thick receiver material.
 	receiver_mesh.size.z = .16
 	aim(game,Vector3(-.25,0,1),Vector3(-.25,0,0))
-	expect(game.target.get("discovery_only",false) and game.hud.caption.contains("Step to one side") and not game.ghost.visible,"Actual receiver material blocks the same shallow route and leaves only surface context")
+	expect(game.target.get("discovery_only",false) and game.hud.caption.contains("Can't see from here") and not game.ghost.visible,"Actual receiver material blocks the same shallow route and leaves only surface context")
 	click(game)
-	expect(game.model.assemblies.frame.slots.first.is_empty() and game.hud.message.begins_with("Step to one side"),"Click agrees that the actual receiver obstruction still prevents fitting")
+	expect(game.model.assemblies.frame.slots.first.is_empty() and game.hud.message.begins_with("Can't see from here"),"Click agrees that the actual receiver obstruction still prevents fitting")
 	receiver_mesh.size.z = .10
 	var wall = StaticBody3D.new();wall.collision_layer = 1;game.add_child(wall)
 	var wall_shape = CollisionShape3D.new();var wall_box = BoxShape3D.new();wall_box.size = Vector3(2,2,.1);wall_shape.shape = wall_box;wall.add_child(wall_shape);wall.position.z = .5
@@ -119,9 +120,9 @@ func run():
 	frame.rotation = Vector3.ZERO
 	await frames(2)
 	aim(game,Vector3(0,0,1),Vector3.ZERO)
-	expect(game.target.get("sid","") == "bar" and game.hud.caption.contains("Bar is blocked. Try from another side.") and not game.ghost.visible,"Clear visible target still explains a real blocked insertion sweep without a placement preview")
+	expect(game.target.get("sid","") == "bar" and game.hud.caption.contains("Wrong side") and not game.ghost.visible,"Clear visible target still explains a real blocked insertion sweep without a placement preview")
 	click(game)
-	expect(game.model.assemblies.frame.slots.bar.is_empty() and game.hud.message.contains("Bar is blocked. Try from another side."),"Click preserves insertion-path collision after forgiving connection discovery")
+	expect(game.model.assemblies.frame.slots.bar.is_empty() and game.hud.message.contains("Wrong side"),"Click preserves insertion-path collision after forgiving connection discovery")
 	obstruction.free()
 	var passed = checks.all(func(c):return c.passed)
 	print("CONNECTION_DISCOVERY ","PASS " if passed else "FAIL ",checks.size()," checks")

@@ -60,7 +60,7 @@ func over(what: String, high: float) -> void:
 			return not said.is_empty(),220)
 		await ticks(120)
 		expect(sunk<.0015,called+"the block never stands in it: %.1f mm"%(sunk*1000))
-		expect(said==["Roll the floor hoist clear of the %s."%what],called+"W says why it stops: "+str(said))
+		expect(said==["Blocked by the %s"%what],called+"W says why it stops: "+str(said))
 		said.clear();var from: Vector3=hoist.global_position
 		if way=="back":
 			await push(KEY_S,func():return hoist.global_position.distance_to(from)>.6,240);await ticks(60)
@@ -89,7 +89,7 @@ func not_on(what: String, high: float) -> void:
 	expect(hoist._mark.visible and hoist._mark.get_child(0).material_override==hoist._glow.far,"the mark on the %s is amber"%what)
 	await let_down(func():return hoist.seated or not said.is_empty(),400)
 	expect(not hoist.seated and absf(bottom()-high)<.006,"let down on the %s, it hangs %.1f mm over it"%[what,(bottom()-high)*1000])
-	expect(said==["Roll the shoulder block off the %s."%what] and told(said[0]),"and it says why: "+str(said))
+	expect(said==["Find flat floor"] and told(said[0]),"and it says why: "+str(said))
 	await frames(4);var lit: Array=game.manual_control_guidance._lit_entries({})
 	expect(lit.size()==1 and lit[0].action=="push" and lit[0].controller==hoist,"the push bar glows: "+str(lit.map(func(entry):return entry.action)))
 	said.clear();var from: Vector3=hoist.global_position

@@ -1,4 +1,5 @@
 extends RefCounted
+const Refusal = preload("res://scripts/refusal.gd")
 ## The power core's waiting rack, between the benches and the rig: 23 named places
 ## (workshop-layout.json core_rack, from tools/core_storage.py), one for each
 ## finished sub-assembly. The rack itself is layout solids; this puts builds on it.
@@ -46,7 +47,7 @@ static func home(game: Node, build: String) -> bool:
 ## Sets a build down in its place from the player's hands, a bench or the floor.
 ## Returns the refusal, or "" when it stands there.
 static func put(game: Node, build: String) -> String:
-	if not has(build):return "Put the %s on a workbench." % PlayerNames.inline(PlayerNames.assembly(game.model,build))
+	if not has(build):return Refusal.use("workbench")
 	if game.model.assemblies[build].location != "loose":
 		var error: String = game.model.move_assembly(build,"loose")
 		if not error.is_empty():return error

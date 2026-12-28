@@ -6,6 +6,7 @@ extends "res://tests/kit/cue_walk.gd"
 ## `from` and `to` limit the looks, not the work, so a long stage can be split. It stops before
 ## objective `row` of page `to`, for a picture of the page as the player finds it (tools/look_shots.gd).
 const Stages=preload("res://scripts/build_stages.gd")
+const Refusal=preload("res://scripts/refusal.gd")
 const Rack=preload("res://scripts/waiting_rack.gd")
 const Roundtrip=preload("res://tests/kit/save_roundtrip.gd")
 ## Stages whose chapters are not named like them.
@@ -109,11 +110,15 @@ func close() -> void:
 	loaded.get_parent().free();loaded=null
 
 ## A refusal the work ran into that lights its own way out is followed, as a player would,
-## and the objective tried once more. The live guide is shown the whole text, as the toast does it.
+## and the objective tried once more. The live guide is shown the refusal itself, as the toast does it.
 func _asides(at: Dictionary, error: String) -> bool:
 	var reason:=error.get_slice(": ",error.get_slice_count(": ")-1).trim_prefix("The jog did not reach its stop. ")
+	# What holds a machine still is the end of the runner's text.
+	for stopped in game.equipment.all():
+		if not stopped.blocked_reason.is_empty() and error.ends_with(stopped.blocked_reason):reason=stopped.hold_reason()
 	_let_go(at.objective)
 	guide.lit_left=0.0
+	Refusal.show(reason)
 	guide.heed(reason)
 	if guide.lit_left<=0.0:return false
 	var crane: Node=stages._equipment("service_crane")
@@ -306,19 +311,15 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 		"knee_ram":m.rams[arg].driven=m.PROUD;return ""
 		"ring_catch":
 			if command=="pull":
-				# Turn to see the pull knob, then actually index the landing.
-				stages._equipment("work_stands").drag("turn:"+m.rings[owner].stand,Vector2(-390,0))
+				# Turned round to see the pull knob, it is turned back for the landing.
+				stages._equipment("work_stands").set_pose(m.rings[owner].stand,Basis(Vector3.UP,-3*PI/4))
 				m.pull(owner,1.0)
 				m.physics(.2)
 			else:
-				var pod: Node=stages._equipment("work_stands")
-				pod.drag("both:"+m.rings[owner].stand,Vector2.ZERO,true)
+				stages._equipment("work_stands").set_pose(m.rings[owner].stand,Basis.IDENTITY)
 			return ""
 		"pump_drive":
-			if command=="invert":
-				var stands: Node=stages._equipment("work_stands")
-				var stand: String=m.pumps[owner].stand
-				stands.drag("tilt:"+stand,Vector2(0,(PI-stands.stands[stand].tilt)/stands.SENSITIVITY))
+			if command=="invert":m._invert(owner)
 			else:m.turn(owner,command,1.0)
 			return ""
 		"band_handle":

@@ -183,7 +183,7 @@ def document():
         if groups:
             work["objectives"] = [operate(c, completed_by=done) for c in up] + [operate(f"gallery_{side}:high", hide_when_met=True, completed_by=done) for side in galleries] + [dict(op="fit", slots=list(g)) for g in groups]
             if step.startswith("C05"):
-                work["objectives"] += [operate(f"gallery_{side}:low", requires_state=done, completed_by=dict(any=[dict(machine="leg_rail", state=dict(roll=0)), dict(owner="pelvis", slot=OWNER)])) for side in galleries]
+                work["objectives"] += [operate(f"gallery_{side}:low", requires_state=done, completed_by=dict(any=[dict(machine="leg_rail", state=dict(roll=0)), dict(owner="pelvis", slot=OWNER), dict(owner=OWNER, slot="outer_shell")])) for side in galleries]
         else:
             from author_crane_ride import ride_pickup, ride, phase
             task = ids[0]
@@ -270,7 +270,7 @@ def crane_tasks(layout, data, park):
             **plan(start, seat, lift=[up(1.1), up(r(8-start[1]))], rotations=dict(source=upright, lift=[upright,tipped], carry=tipped),
                    approach=[[0,r(8-seat[1]),-.22], [r(.55*v) for v in out], [0,0,0]]))
         crane["ride"]["routes"][key] = dict(side=[1 if i == 1 else -1,0,0],offset=3.8,deck_y=-1.5,boarding_offset=[1.,.035,2.72],lift_through=2,
-            pickup_capture=dict(radius=.55,height=1.1),landing_capture=dict(radius=.4,height=.85),lamp_offsets=[[-.5,.1,0],[.5,.1,0]])
+            pickup_capture=dict(radius=.55,height=1.1),landing_capture=dict(radius=.4,height=.85))
         crane["places"][support] = dict(title=place,supports=[support])
         if key in group:group.remove(key)
         group.insert(group.index(previous)+1,key)

@@ -54,18 +54,6 @@ func matches_source_geometry(visual: MeshInstance3D, expected: Transform3D, sour
 		if (visual.global_transform*actual_vertices[i]).distance_to(expected*source_vertices[i]) > 0.00001:return false
 	return true
 
-func start_axis(axis: String, reset := false) -> void:
-	var controls: Array = game.equipment.get_equipment("work_stands").controls()
-	var entry: Dictionary = controls.filter(func(c):return c.action==axis+":prep3").front()
-	await aim(entry.point,1.1)
-	expect(game.target.get("action")==entry.action,"Aim at "+entry.label)
-	var event := InputEventMouseButton.new()
-	event.button_index = MOUSE_BUTTON_LEFT
-	event.pressed = true
-	event.double_click = reset
-	game.handle_desktop_input(event)
-	if reset:click(MOUSE_BUTTON_LEFT,false,false)
-
 func collect_kind(kind: String) -> void:
 	var bin: Node3D = game.bins[kind]
 	var point: Vector3 = game.storage.aim_point(bin)
@@ -198,7 +186,7 @@ func run(workshop: Node) -> void:
 	var foot_parts: Array = JSON.parse_string(FileAccess.get_file_as_string("res://assets/pitch-workshop.json")).parts
 	expect(foot_parts.size()==135 and foot_parts.all(func(record):return game.model.items.has(record.instance_id)) and game.source.size()>=745,"135 active foot identities from the complete 745-piece source")
 	expect(["roll_drive","toe_drive","pitch"].all(func(id):return game.builds.has(id)) and game.stations.has("prep3"),"The actuators are independent bench builds")
-	expect(game.model.assemblies.pitch.slots.size()==91,"Actuator definition contains all 91 physical pieces")
+	expect(game.model.assemblies.pitch.slots.size()==96,"Actuator definition contains all 96 physical pieces")
 	expect(game.hud.action_slots.size()==10,"All manuals share ten persistent pocket slots")
 	expect(game.model.items["FA-510__001"].location=="bin" and game.bodies.pitch.get_child(0).get_meta("source_uid")=="FA-513__001","Start with the motor while the casing remains on its shelf")
 	# Collect the starting motor and suspend it through normal input.
@@ -213,14 +201,14 @@ func run(workshop: Node) -> void:
 	var cap: String = "FA-511__001"
 	game.model.transfer(game.model.items[cap].kind,"bin","pocket")
 	var rejected: Dictionary = game.model.install("pitch",cap,cap)
-	expect(not rejected.ok and rejected.error.contains("prerequisite"),"Cap cannot close over unfinished internals")
+	expect(not rejected.ok and rejected.error.ends_with(" first."),"Cap cannot close over unfinished internals")
 	game.model.transfer(game.model.items[cap].kind,"pocket","bin")
 	var pin: String = "FA-221__001"
 	game.model.transfer(game.model.items[pin].kind,"bin","pocket")
 	expect(not game.model.install("foot","pitch/"+pin,pin).ok,"Eye pin requires the mounted complete actuator")
 	game.model.transfer(game.model.items[pin].kind,"pocket","bin")
-	# All 90 remaining pieces are collected and fitted via real input/rays.
-	for page_index in range(13):
+	# All 95 remaining pieces are collected and fitted via real input/rays.
+	for page_index in range(14):
 		if not await complete_page("pitch",page_index):await conclude();return
 		expect(game.model.integrity_errors().is_empty(),"Identity and dependency integrity after actuator page %d"%(page_index+1))
 		var geometry_correct = true
@@ -237,16 +225,18 @@ func run(workshop: Node) -> void:
 			expect(housing_is_opaque(),"Housing retains its opaque material after actuator page %d"%(page_index+1))
 		if page_index == 0:
 			expect(game.model.assemblies.pitch.slots["FA-510__001"].is_empty(),"First manual page completes with no casing in the fixture")
-			await start_axis("turn")
+			await aim(game.stations.prep3.global_position,1.1)
+			player_driver().key(KEY_R)
+			await frames(20)
 			var motion := InputEventMouseMotion.new()
 			motion.relative = Vector2(65,40)
 			game.handle_desktop_input(motion)
-			click(MOUSE_BUTTON_LEFT,false,false)
+			player_driver().key(KEY_R,false)
 			await frames(15)
-			expect(game.bodies.pitch.global_transform.is_equal_approx(game.stations.prep3.global_transform),"Actuator follows stand rotation after physics settles")
-			await start_axis("turn",true)
+			expect(not game.stations.prep3.basis.is_equal_approx(game.PREP_BASIS) and game.bodies.pitch.global_transform.is_equal_approx(game.stations.prep3.global_transform),"Actuator turned by hand stays with its stand after physics settles")
+			game.equipment.get_equipment("work_stands").set_pose("prep3",Basis.IDENTITY)
 			await frames(15)
-	expect(game.model.milestone("pitch","prepared") and installed_count==90,"Complete 91-piece actuator includes its starting motor and later housing")
+	expect(game.model.milestone("pitch","prepared") and installed_count==95,"Complete 96-piece actuator includes its starting motor and later housing")
 	var total_triangles = 0
 	var visible_triangles = 0
 	var hidden_count = 0
@@ -287,7 +277,7 @@ func run(workshop: Node) -> void:
 	game.automation.refresh_target()
 	game.automation.refresh_presentation()
 	expect(game.target.get("mount","")=="pitch" and game.ghost.visible,"Completed actuator previews at its receiving connections")
-	var complete_preview = game.ghost.get_child_count()==91
+	var complete_preview = game.ghost.get_child_count()==96
 	for visual in game.ghost.get_children():
 		var uid: String = visual.get_meta("component_uid")
 		var sid: String = game.model.items[uid].slot
@@ -295,7 +285,7 @@ func run(workshop: Node) -> void:
 		var expected: Transform3D = game.ghost.global_transform*game.source["FA-510__001"].transform.affine_inverse()*game.source[source_id].transform
 		complete_preview = complete_preview and matches_source_geometry(visual,expected,source_id)
 		complete_preview = complete_preview and visual.visible == (not game.model.slot_definition("pitch",sid).get("enclosed",false))
-	expect(complete_preview,"Mount preview retains all 91 source poses and hides enclosed internals")
+	expect(complete_preview,"Mount preview retains all 96 source poses and hides enclosed internals")
 	await review_checkpoint("foot","mount-preview","pitch")
 	click()
 	expect(game.model.assemblies.foot.slots.pitch=="pitch","Mount the physical actuator once at both clevises")

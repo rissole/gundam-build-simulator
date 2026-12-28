@@ -634,7 +634,7 @@ class Hip:
         base = self.part(P, "baseplate", "PV-103", [0, 1.12, 0], [box([0, 0, 0], [1.0, .06, 1.0])], ["brace_l", "brace_r", "keel/bolt_4"] + [f"keel/bolt_{n}" for n in (1, 2, 3)] +
                          [f"brace_{s}/bolt_{n}" for s in "lr" for n in (3, 4)], group="waist-base",
                          # The waist runs on the coupled services: fitted, it holds them coupled.
-                         requires_state={"machine": "hip_rig", "state": {"services": True}}, state_refusal="Couple the services first.")
+                         requires_state={"machine": "hip_rig", "state": {"services": True}}, state_refusal="Service plug first")
         ids = self.bolted(P, "baseplate", "PV-H24080", "W-24", circle(12, .42, 1.15, math.pi / 12), [base], group="waist-base")
         self.page("hip_waist", P, "Baseplate", "Bolt the baseplate over the pedestal box.", [base] + ids, step="HW-01")
         doc.kind("pv-300", "PV-300", *KINDS["PV-300"])
@@ -673,13 +673,14 @@ class Hip:
         lean = self.assembly("hip_lean", "Lean cradle", "PV-320", "PV-320__001", self.cradle_shapes(), "equipment", ["support"], access_policy="mounted",
                              service_access="assisted")
         doc.item("PV-320__001", "pv-320", "PV-320", "support:heavy_rack_cradle")
-        gate_yaw = {"all": [{"machine": "module_supports", "state": {"yaw": True}}, {"machine": "hip_rig", "state": {"cassette_lower": True}}]}
+        gate_yaw = {"all": [{"machine": "module_supports", "state": {"yaw": True}},
+                            {"machine": "hip_rig", "state": {"cassette_lower": True}, "refusal": "Plug in the cassette"}]}
         ysid = self.child(P, "yaw", "hip_yaw", "mountable", YAW, ring + [lock, cassette], "Lean yoke",
-                          support_required=True, source_supports=["crane_rigging"], requires_state=gate_yaw, state_refusal="Lock yaw, plug the cassette first.")
+                          support_required=True, source_supports=["crane_rigging"], requires_state=gate_yaw, state_refusal="Push the twist lock in")
         self.crane_page("hip_waist", P, "Lean yoke", "Crane the yoke from the heavy-part rack onto the upper ring.", ysid, "hip_yaw", "HW-10")
         Y = "hip_yaw"
         # The ring bolts go into the bearing's upper ring: only with the yoke on the hip.
-        on_hip = dict(requires_state={"owner": "pelvis", "slot": "yaw"}, state_refusal="Crane the yoke on first.")
+        on_hip = dict(requires_state={"owner": "pelvis", "slot": "yaw"}, state_refusal="Lean yoke first")
         ring2 = self.bolted(Y, "ring", "PV-H24080", "W-24", circle(24, .55, .085, math.pi / 24), ["root"], group="yoke", **on_hip)
         self.page("hip_waist", Y, "Yoke bolts", "Bolt the yoke to the upper ring all round.", ring2, step="HW-11")
         bearings = [self.part(Y, f"trunnion_{n}", "PV-311", [x, .31, 0], [tube([0, 0, 0], .08, .05, .10, "x")], ["root"], group="yoke")
@@ -708,7 +709,7 @@ class Hip:
         for n, x in enumerate((-.66, .66), 1):
             cart = self.part(Y, f"lean_cartridge_{n}", "PV-330", [x, .06, -.50], [tube([0, .13, 0], .05, 0, .26), tube([0, .34, -.01], .02, 0, .25),
                              tube([0, 0, 0], .055, .025, .08, "x"), tube([0, .47, -.02], .055, .025, .08, "x")], [lsid],
-                             requires_state=gate_lean, state_refusal="Insert the tilt lock first.")
+                             requires_state=gate_lean, state_refusal="Push the tilt lock in")
             pins = []
             for end, at in (("lower", [x, .06, -.50]), ("upper", [x, .53, -.52])):
                 pins.append(self.part(Y, f"lean_cartridge_{n}/{end}_pin", "PV-P40120", at, [tube([0, 0, 0], .02, 0, .12, "x")], [cart]))
@@ -798,7 +799,7 @@ class Hip:
                   (families[2], [-half_x, side_y, 0], [t, side_height, 1.474], "x", 1, [[-half_x - .004, screw_y, z] for z in (-side_z, side_z)]),
                   (families[3], [half_x, side_y, 0], [t, side_height, 1.474], "x", -1, [[half_x + .004, screw_y, z] for z in (side_z, -side_z)])]
         for n, (family, at, size, axis, sign, points) in enumerate(layout, 1):
-            extra = dict(requires_state=gate, state_refusal="Couple the cassette tails first.") if gate else {}
+            extra = dict(requires_state=gate, state_refusal="Plug in the cassette") if gate else {}
             panel = self.part(owner, f"{prefix}_{n}", family, at, [box([0, 0, 0], size)], requires, group=group, **extra)
             panels.append(panel)
             screws += self.bolted(owner, f"{prefix}_{n}", "S-24090", "W-24", [[r(v) for v in p] for p in points], [panel], axis=axis, sign=sign, group=group, captive=True)

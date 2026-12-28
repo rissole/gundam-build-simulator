@@ -4,6 +4,7 @@ extends RefCounted
 ## equipment, carried bodies and the player. Callers own their sample counts,
 ## margins and player-facing messages; this owns the physics queries.
 ## Set WORKSHOP_SWEEP_DIAGNOSTIC to print every reported contact.
+const Refusal = preload("res://scripts/refusal.gd")
 const DIAGNOSTIC_ENV = "WORKSHOP_SWEEP_DIAGNOSTIC"
 
 ## Reuse a rigid load's local geometry, never a collision result. Owners must
@@ -362,9 +363,10 @@ static func _report(error: String, collider: Object, index: int, label: String) 
 	# What can be moved is named and told to go: the crane (its console glows with that,
 	# service_crane.gd refusal_controls()), a build, or a part on its stand.
 	var names := preload("res://scripts/player_names.gd")
-	if collider is Node and error.begins_with("Clear ") and not error.begins_with("Clear the crane "):
+	if collider is Node and error == Refusal.IN_THE_WAY:
 		var named: String = names.movable(collider)
-		if not named.is_empty():
-			error = "The "+named+" blocks "+error.trim_prefix("Clear ").replace(" ({collider})","")+" Move the "+named+" clear."
+		var fixed: String = names.brief(names.obstacle(null,collider)) if named.is_empty() else ""
+		if not named.is_empty():error = Refusal.move(names.brief(named))
+		elif not fixed.is_empty():error = "Blocked by the %s" % fixed
 	# Node names are internal ids: players see the outlined obstacle instead.
 	return {"error":error.replace(" ({collider})","").replace("{collider}","the obstruction"),"index":index,"collider":collider}

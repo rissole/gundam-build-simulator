@@ -14,7 +14,6 @@ var latches: Array[bool]=[false,false]
 var covers: Array[bool]=[false,false]
 var motion=""
 var moving=false
-var blocked_reason=""
 ## _pose_signature() at the last _pose.
 var _pose_key: Array=[]
 ## The colliders' local poses (struts, covers, latches): a change bumps the
@@ -71,7 +70,7 @@ func retained(state: Dictionary={},model: AssemblyModel=null) -> bool:
 	return (data.angle==0 and data.locks.all(func(v):return v)) or (data.angle==1 and data.latches.all(func(v):return v))
 func secured(state: Dictionary={},model: AssemblyModel=null) -> bool:return retained(state,model)
 func _local_receiving_error() -> String:
-	return "" if motion.is_empty() else "Finish or stop the backpack operation before moving the crane."
+	return "" if motion.is_empty() else "Wait for the backpack"
 func accept() -> String:
 	var error=receiving_error()
 	if not error.is_empty():return error
@@ -80,18 +79,18 @@ func accept() -> String:
 	if not result.ok:active=false;tension=0;return result.error
 	game.runtime.mount(spec.owner,spec.slot,spec.uid);game.refresh_assembly_collision(spec.owner);_pose();return ""
 func departure_error() -> String:
-	if not motion.is_empty():return "Finish the backpack operation before moving the crane."
+	if not motion.is_empty():return "Finish the backpack"
 	if _crane().attached_count()==0 and retained():return ""
 	if rigged() and angle==0 and struts==[0.0,0.0] and not _any(spec.hinge_slots+spec.strut_slots+spec.service_slots):return ""
-	return "Close the backpack first."
+	return "Close the backpack"
 func depart() -> void:
 	if _crane().attached_count()==2:
 		active=false
 		tension=0
 		_sync_claims()
 func rig_error(action: String,_point: String) -> String:
-	if not motion.is_empty():return "Finish or resume the backpack movement before handling magnetic connectors."
-	if action=="detach" and not retained() and not _self_held():return "Pin the hinges and struts, then lock or latch, before releasing."
+	if not motion.is_empty():return "Finish moving the backpack"
+	if action=="detach" and not retained() and not _self_held():return "Fasten the backpack"
 	return ""
 func rig_changed() -> void:
 	if _crane().uid!=spec.uid or _crane().attached_count()!=2:tension=0
@@ -200,43 +199,43 @@ func _closed_stop() -> bool:
 	return is_equal_approx(angle,1.0)
 
 func action_error(action: String) -> String:
-	if game.paused:return "Resume before operating the backpack."
-	if not active:return "Seat the open backpack with both magnetic connectors first."
+	if game.paused:return Refusal.PAUSED
+	if not active:return "Bring the backpack over"
 	if action=="stop":return ""  # a stop with nothing moving does nothing
-	if action=="resume":return "" if not motion.is_empty() and not moving and (rigged() or _self_held()) else "Keep both magnetic connectors fitted to resume the stopped operation."
-	if not motion.is_empty():return "Stop/Resume the current backpack operation first."
+	if action=="resume":return "" if not motion.is_empty() and not moving and (rigged() or _self_held()) else "Attach both magnets"
+	if not motion.is_empty():return "Finish moving the backpack"
 	var error=game.hands.error(equipment_id)
 	if not error.is_empty():return error
 	if action=="take_weight":
-		if not rigged():return "Refit both magnetic connectors with the matching crane down at the backpack."
-		return "" if tension<1 else "The crane already holds the backpack. Close the backpack next."
+		if not rigged():return "Attach both magnets"
+		return "" if tension<1 else "Close the backpack"
 	if action.begins_with("cover:"):
 		var i=action.get_slice(":",1).to_int()
 		if i not in [0,1]:return "Unknown service cover."
-		if angle!=1 or not retained() or not _has(spec.service_slots):return "Close and latch the connected backpack before operating service covers."
-		if _crane().uid==spec.uid and (_crane().attached_count()>0 or not _crane().hand_payload().is_empty()):return "Stow the magnetic connectors before closing the covers."
+		if angle!=1 or not retained() or not _has(spec.service_slots):return "Latch the backpack"
+		if _crane().uid==spec.uid and (_crane().attached_count()>0 or not _crane().hand_payload().is_empty()):return Refusal.crane(Refusal.MAGNETS_OFF)
 		return ""
-	if not _carried():return "Refit both magnetic connectors and take backpack weight first."
-	if covers.any(func(v):return v):return "Open both service covers before moving the backpack."
+	if not _carried():return "Take the weight first"
+	if covers.any(func(v):return v):return "Open both covers"
 	if action.begins_with("strut:"):
 		var i=action.get_slice(":",1).to_int()
 		if i not in [0,1]:return "Unknown strut."
-		if angle!=0 or not _has(spec.hinge_slots):return "Retain both hinges in the fully open pose before extending a strut."
-		if locks[i] or _any(["backpack/strut_pin_"+str(i+1),"backpack/strut_keeper_"+str(i+1)]):return "Release this strut's lock, keeper and base pin before retracting it."
+		if angle!=0 or not _has(spec.hinge_slots):return "Pin both hinges"
+		if locks[i] or _any(["backpack/strut_pin_"+str(i+1),"backpack/strut_keeper_"+str(i+1)]):return "Undo the strut pin"
 		return ""
 	if action.begins_with("lock:"):
 		var i=action.get_slice(":",1).to_int()
 		if i not in [0,1]:return "Unknown strut lock."
-		if angle!=0 or struts[i]!=1 or not _has(spec.hinge_slots+spec.strut_slots):return "Extend and pin both struts before locking."
+		if angle!=0 or struts[i]!=1 or not _has(spec.hinge_slots+spec.strut_slots):return "Pin both struts"
 		return ""
 	if action.begins_with("latch:"):
 		var i=action.get_slice(":",1).to_int()
 		if i not in [0,1]:return "Unknown lower latch."
-		return "" if angle==1 and _has(spec.hinge_slots+spec.strut_slots) else "Reach the closed locator stop before operating lower latches."
+		return "" if angle==1 and _has(spec.hinge_slots+spec.strut_slots) else "Close the backpack"
 	if action in ["close","open"]:
-		if not _has(spec.hinge_slots+spec.strut_slots+spec.service_slots):return "Complete hinge/strut retention and both service connections before cover movement."
-		if locks.any(func(v):return v) or latches.any(func(v):return v):return "Release both positive open locks or lower latches before moving."
-		if (action=="close" and angle==1) or (action=="open" and angle==0):return "Open the backpack instead." if action=="close" else "Close the backpack instead."
+		if not _has(spec.hinge_slots+spec.strut_slots+spec.service_slots):return "Pins and hoses first"
+		if locks.any(func(v):return v) or latches.any(func(v):return v):return "Undo both locks"
+		if (action=="close" and angle==1) or (action=="open" and angle==0):return Refusal.OTHER_WAY
 		return ""
 	return "Unknown backpack operation."
 
@@ -299,10 +298,10 @@ func motion_error(next_angle: float,next_struts: Array) -> String:
 		Sweep.collect_shapes(col,body.global_transform.affine_inverse(),shapes)
 	var ignored: Array[RID]=game.leg_layout.blockout.rids_for_groups(["crane_bridge"]);Sweep.collect_rids(body,ignored)
 	var from=load_pose();var to=load_pose(next_angle)
-	var groups=[{"shapes":shapes,"margin":.0001,"error":"Clear the moving backpack ({collider})."},
-		{"shapes_at":func(frame: Transform3D,p: float)->Array:return strut_solids(frame,[lerpf(struts[0],next_struts[0],p),lerpf(struts[1],next_struts[1],p)]),"margin":.0001,"error":"Clear the backpack strut ({collider})."},
-		{"shapes_at":func(frame: Transform3D,_p: float)->Array:return _crane().rig_solids(frame,Vector3.UP*.06*tension) if rigged() else [],"margin":.001,"error":"Clear the backpack rigging ({collider})."},
-		{"shapes_at":func(frame: Transform3D,p: float)->Array:return service_solids(frame,lerpf(angle,next_angle,p)),"margin":.0001,"error":"Clear the backpack hoses ({collider})."}]
+	var groups=[{"shapes":shapes,"margin":.0001,"error":Refusal.IN_THE_WAY},
+		{"shapes_at":func(frame: Transform3D,p: float)->Array:return strut_solids(frame,[lerpf(struts[0],next_struts[0],p),lerpf(struts[1],next_struts[1],p)]),"margin":.0001,"error":Refusal.IN_THE_WAY},
+		{"shapes_at":func(frame: Transform3D,_p: float)->Array:return _crane().rig_solids(frame,Vector3.UP*.06*tension) if rigged() else [],"margin":.001,"error":Refusal.IN_THE_WAY},
+		{"shapes_at":func(frame: Transform3D,p: float)->Array:return service_solids(frame,lerpf(angle,next_angle,p)),"margin":.0001,"error":Refusal.IN_THE_WAY}]
 	return Sweep.sweep(get_world_3d().direct_space_state,groups,maxi(Sweep.steps(from,to,3,.01),ceili(maxf(absf(next_struts[0]-struts[0]),absf(next_struts[1]-struts[1]))*350)),func(p: float)->Transform3D:return from.interpolate_with(to,p),PhysicsLayers.ALL,ignored,equipment_id).get("error","")
 
 func physics(delta: float) -> void:
@@ -313,7 +312,7 @@ func physics(delta: float) -> void:
 		if motion=="tension":
 			var next_tension=move_toward(tension,1,delta*.6)
 			var ignored: Array[RID]=game.leg_layout.blockout.rids_for_groups(["crane_bridge"]);Sweep.collect_rids(game.runtime.node(spec.uid),ignored)
-			blocked_reason=Sweep.sweep(get_world_3d().direct_space_state,[{"shapes_at":func(frame: Transform3D,p: float)->Array:return _crane().rig_solids(frame,Vector3.UP*.06*lerpf(tension,next_tension,p)),"margin":.001,"error":"Clear the crane while taking weight ({collider})."}],2,func(_p: float)->Transform3D:return load_pose(),PhysicsLayers.ALL,ignored,equipment_id).get("error","")
+			blocked_reason=Sweep.sweep(get_world_3d().direct_space_state,[{"shapes_at":func(frame: Transform3D,p: float)->Array:return _crane().rig_solids(frame,Vector3.UP*.06*lerpf(tension,next_tension,p)),"margin":.001,"error":Refusal.IN_THE_WAY}],2,func(_p: float)->Transform3D:return load_pose(),PhysicsLayers.ALL,ignored,equipment_id).get("error","")
 			if not blocked_reason.is_empty():moving=false;_pose();return
 			tension=next_tension
 		elif motion=="hinge":next_angle=move_toward(angle,goal,delta*.12)
@@ -367,12 +366,12 @@ func _pose() -> void:
 
 func placement_error(owner: String,sid: String) -> String:
 	if owner!=spec.owner or not sid.begins_with("backpack/"):return ""
-	if not active or angle!=0 or not motion.is_empty():return "Keep the backpack stopped fully open for its external connections."
+	if not active or angle!=0 or not motion.is_empty():return "Open the backpack"
 	if sid in spec.service_slots:
-		if not retained() or not locks.all(func(v):return v):return "Engage both positive open locks before connecting services."
-		return "" if _crane().uid!=spec.uid or (_crane().attached_count()==0 and _crane().hand_payload().is_empty()) else "Release and stow both magnetic connectors before connecting the service runs."
-	if not _carried():return "Keep both magnetic connectors on during pin work."
-	if "strut_" in sid and struts[sid.right(1).to_int()-1]!=1:return "Extend this strut to its chest clevis first."
+		if not retained() or not locks.all(func(v):return v):return "Lock the backpack open"
+		return "" if _crane().uid!=spec.uid or (_crane().attached_count()==0 and _crane().hand_payload().is_empty()) else Refusal.crane(Refusal.MAGNETS_OFF)
+	if not _carried():return Refusal.MAGNETS_STAY
+	if "strut_" in sid and struts[sid.right(1).to_int()-1]!=1:return "Extend the strut"
 	return ""
 func status_text() -> String:
 	return "BACKPACK / "+("awaiting delivery" if not active else "moving" if moving else "closed" if angle==1 else "open" if angle==0 else "stopped partway")+"\n"+(blocked_reason if not blocked_reason.is_empty() else "%d / 2 open locks · %d / 2 lower latches"%[locks.count(true),latches.count(true)])

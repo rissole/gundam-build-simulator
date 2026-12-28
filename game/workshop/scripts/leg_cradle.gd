@@ -87,7 +87,7 @@ func slide_frame(axis: float, quill: float, roll_deg: float) -> Transform3D:
 func geometry(at: Dictionary) -> Array[Dictionary]:
 	var records: Array[Dictionary] = []
 	var active: int = at.hand
-	records.append_array(_section("table",[at.table_x,at.galleries,at.get("rams",[false,false])],func(add):_table(add,at)))
+	records.append_array(_section("table",[at.table_x,at.galleries,at.get("gallery_high"),at.get("rams",[false,false])],func(add):_table(add,at)))
 	records.append_array(_section("bogie",[at.bogie_x,at.bogie_z],func(add):_bogie(add,at)))
 	for hand in [-1,1]:
 		var frame: Transform3D = at.holder if hand==active else lying_frame(at.bogie_x,at.bogie_z)
@@ -142,7 +142,7 @@ func _table(add: Callable, at: Dictionary) -> void:
 		var name: String = "Gallery"+("L" if side<0 else "R")
 		var value: float = at.galleries[0 if side<0 else 1]
 		var out: float = clampf(value,0,1)
-		var deck: float = lerpf(g.heights[1],g.heights[2],clampf(value-1,0,1))
+		var deck: float = lerpf(g.heights[1],at.get("gallery_high",g.heights[2]),clampf(value-1,0,1))
 		var thick: float = g.thickness
 		var d := _span(side,g.deck[0],g.deck[1])
 		add.call(name+"_Deck",world,Vector3(x+d.x,deck-thick,g.z[0]),Vector3(x+d.y,deck,g.z[1]),"collision")

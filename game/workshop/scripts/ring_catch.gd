@@ -1,15 +1,17 @@
 extends CraneParticipant
-## A spring-loaded catch in each screw ring and indexed landing on its dowel.
+## A spring-loaded catch in each screw ring and a level landing on its dowel. Turned near enough
+## to level on its stand (work_stands.gd) the ring catches there, and holds still for the crane.
 const Target = preload("res://scripts/rig_target.gd")
 const FinishedCopy = preload("res://scripts/finished_copy.gd")
 const FIRST := "booster_ring_1"
 const SECOND := "booster_ring_2"
-const LABELS = {"pull":"Pull the catch knob and let go","level":"Turn and tilt the stand level"}
+const LABELS = {"pull":"Pull the catch knob and let go","level":"Turn the screw ring level"}
 const OUT := Vector3(.70710678,0,-.70710678)
 const TRAVEL := .0135
-const PULL := "Pull the catch knob and let go."
-const LEVEL := "Turn and tilt the stand level."
-const RELEASE := "Release the wedge ring magnets."
+const PULL := "Pull the catch knob"
+const LEVEL := "Turn the ring level"
+## How near level (radians) the ring catches.
+const CATCH := .3
 var rings := {}
 var wedge_owner := {}
 var ghost: Target
@@ -56,9 +58,6 @@ func _shoes(stand: String) -> Node3D:
 func _station(id: String) -> bool:
 	return game.model.assemblies[id].location=="station:"+rings[id].stand
 
-func _stand(id: String) -> Dictionary:
-	return game.equipment.get_equipment("work_stands").stands[rings[id].stand]
-
 func _filled(id: String, key: String) -> bool:
 	return rings[id].groups[key].all(func(sid):return not game.model.assemblies[id].slots[sid].is_empty())
 
@@ -86,7 +85,7 @@ func _show(id: String) -> void:
 func busy_reason(subject: String) -> String:
 	var id := subject.trim_prefix("build:")
 	if rings.has(id) and _station(id) and not game.model.assemblies[id].history.is_empty():
-		return "Leave the chamber rings on the workbench."
+		return "Finish the chamber"
 	return ""
 
 func _can_pull(id: String) -> bool:
@@ -118,15 +117,15 @@ func controls() -> Array[Dictionary]:
 
 func action_error(action: String) -> String:
 	var id := action.get_slice(":",1)
-	if action.begins_with("swap:"):return _copy().shortage(id) if _offer(id) else "Finish the first wedge ring."
-	return "" if rings.has(id) and _can_pull(id) else "Fit the pull knob first."
+	if action.begins_with("swap:"):return _copy().shortage(id) if _offer(id) else "Finish the first ring"
+	if action.begins_with("level:"):return "" if rings.has(id) and _can_level(id) else "Finish the screw ring"
+	return "" if rings.has(id) and _can_pull(id) else "Pull knob first"
 
 func request(action: String) -> String:
 	var error := action_error(action)
 	if error.is_empty() and action.begins_with("swap:"):
 		_copy().complete(SECOND)
 		rings[SECOND].made.pull = true
-		_index(SECOND)
 	return error
 
 func drag(action: String, motion: Vector2, reset := false) -> void:
@@ -160,58 +159,64 @@ func physics(delta: float) -> void:
 		if not state.drag and state.stroke>0.0:
 			state.stroke = maxf(0.0,state.stroke-9*delta)
 			_show(id)
-		if state.made.has("pull") and not state.made.has("level"):_index(id)
+		# Hung level and never turned, it catches as the dowel goes in.
+		if _can_level(id) and not state.made.has("level") and _pose_of(id).is_equal_approx(Basis.IDENTITY):state.made.level = true
 	_follow()
 
-func _level(id: String) -> bool:
-	var pod := _stand(id)
-	return pod.turn==0.0 and pod.tilt==0.0
+func _pose_of(id: String) -> Basis:return game.equipment.get_equipment("work_stands").stands[rings[id].stand].pose
 
-func _dial(id: String) -> String:
-	if game.get("desktop_input")==null:return ""
-	var action: String = game.desktop_input.dragged().get("action","")
-	return action.get_slice(":",0) if action.get_slice(":",1)==rings[id].stand else ""
+## The wedge ring may come down once the catch is proved, the dowel in and the ring level.
+func _can_level(id: String) -> bool:
+	return _station(id) and rings[id].made.has("pull") and game.model.milestone(id,"pilot") and not _filled(id,"BP-156")
 
-func _index(id: String) -> void:
-	if _filled(id,"BP-156") or not rings[id].made.has("pull"):return
-	if _level(id) and _dial(id).is_empty():rings[id].made.level = true
-	else:rings[id].made.erase("level")
+## The wedge ring rests on the dowel, its screws still to come.
+func _resting(id: String) -> bool:
+	return _station(id) and _filled(id,"BP-156") and not game.model.milestone(id,"ready")
 
-func index_stand(station: String, pod: Dictionary) -> void:
+func _on(station: String) -> String:
 	for id in rings:
-		if rings[id].stand!=station or not _station(id) or not rings[id].made.has("pull") or _filled(id,"BP-156"):continue
-		if absf(pod.turn)<.05:pod.turn = 0.0
-		if absf(pod.tilt)<.05:pod.tilt = 0.0
-		_index(id)
-		if guided==id and goal=="level":Target.show_ready(ghost.material,_level(id))
+		if rings[id].stand==station and _station(id):return id
+	return ""
 
+## What the crane has to do before the wedge ring is left to the player, or "".
 func _crane_error(id: String) -> String:
 	var crane := _crane()
 	if crane==null or crane.task!=rings[id].task:return ""
-	if crane.attached_count()>0:
-		return RELEASE if _filled(id,"BP-156") else "Seat the wedge ring with the crane."
-	if crane.station=="receiver" and not crane.raised:return "Lift the crane clear of the wedge ring."
-	return ""
+	if crane.attached_count()>0:return Refusal.crane(Refusal.MAGNETS_OFF)
+	return Refusal.crane(Refusal.RAISE_CRANE) if crane.station=="receiver" and not crane.raised else ""
 
-func stand_error(station: String) -> String:
-	for id in rings:
-		if rings[id].stand!=station or not _station(id):continue
-		var error := _crane_error(id)
-		if not error.is_empty():return error
-		if _filled(id,"BP-156") and not game.model.milestone(id,"ready"):return "Bolt the wedge ring to the screw ring."
-	return ""
+## Caught level it holds still for the crane. With the wedge ring only resting on the dowel it
+## spins, never tips.
+func work_freedom(station: String) -> Variant:
+	var id := _on(station)
+	if id.is_empty():return Vector3.ZERO
+	if _resting(id):return Vector3.UP if _crane_error(id).is_empty() else null
+	return null if _can_level(id) and rings[id].made.has("level") else Vector3.ZERO
+
+func seat_work(station: String, pose: Basis) -> Basis:
+	var id := _on(station)
+	if id.is_empty():return pose
+	if _resting(id):return Basis(Vector3.UP,pose.get_euler(EULER_ORDER_YXZ).y)
+	if not _can_level(id):return pose
+	if not rings[id].made.has("level"):
+		if Basis.IDENTITY.get_rotation_quaternion().angle_to(pose.get_rotation_quaternion())>CATCH:return pose
+		rings[id].made.level = true
+		if guided==id and goal=="level":Target.show_ready(ghost.material,true)
+	return Basis.IDENTITY
+
+func work_goal(station: String) -> Variant:
+	var id := _on(station)
+	return Basis.IDENTITY if not id.is_empty() and guided==id and goal=="level" and not rings[id].made.has("level") else null
 
 func placement_error(id: String, sid: String) -> String:
-	if not rings.has(id):return ""
-	if sid in rings[id].groups["H-12035@track"]:return _crane_error(id)
-	return ""
+	return _crane_error(id) if rings.has(id) and sid in rings[id].groups["H-12035@track"] and _filled(id,"BP-156") else ""
 
 func start_error(uid: String) -> String:
 	var id: String = wedge_owner[uid]
 	if _filled(id,"BP-156"):return ""
-	if not _station(id) or not game.model.milestone(id,"pilot"):return "Fit the catch and dowel to the screw ring."
-	if not rings[id].made.has("pull"):return PULL
-	if not rings[id].made.has("level"):return LEVEL
+	if not _station(id) or not game.model.milestone(id,"pilot"):return "Finish the screw ring"
+	if not rings[id].made.has("pull"):return ask("pull:"+id,PULL)
+	if not rings[id].made.has("level"):return ask("level:"+id,LEVEL)
 	return ""
 
 func receiving_error(uid: String = "", _destination: String = "") -> String:
@@ -236,21 +241,14 @@ func manual_proves(condition: Dictionary) -> bool:
 func _entries(id: String, work: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if work=="level":
-		var stands: Node = game.equipment.get_equipment("work_stands")
-		var station: String = rings[id].stand
-		if _stand(id).turn!=0.0 or _dial(id)=="turn":result.append(stands.turn_control(station))
-		if _stand(id).tilt!=0.0 or _dial(id)=="tilt":result.append(stands.tilt_control(station))
+		result.append(control_entry(game.assembly_node(id),"level:"+id,"",0.0,{"point":game.stations[rings[id].stand].global_position}))
 	else:
 		for entry in controls():
-			if entry.action=="pull:"+id:result.append(entry)
+			if entry.action==work+":"+id:result.append(entry)
 	return result
 
-func refusal_controls(reason: String) -> Array[Dictionary]:
-	var result: Array[Dictionary] = []
-	if reason not in [PULL,LEVEL]:return result
-	for id in rings:
-		if start_error(rings[id].wedge)==reason:result.append_array(_entries(id,"pull" if reason==PULL else "level"))
-	return result
+func way_controls(way: Array) -> Array[Dictionary]:
+	return _entries(str(way[0]).get_slice(":",1),str(way[0]).get_slice(":",0))
 
 func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 	var id := str(game.manual_progress.tracked().get("owner",""))
@@ -260,7 +258,9 @@ func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 func _follow() -> void:
 	if guided.is_empty() or not ghost.visible:return
 	var pose: Transform3D = game.runtime.node(guided).global_transform
-	if goal=="level":pose.basis = Basis.IDENTITY
+	if goal=="level":
+		var stand: Node3D = game.stations[rings[guided].stand]
+		pose = Transform3D(stand.get_parent_node_3d().global_basis*game.PREP_BASIS,stand.global_position)*game.station_hold(guided)
 	ghost.global_transform = pose
 
 func refresh_ghost() -> void:
@@ -273,7 +273,7 @@ func refresh_ghost() -> void:
 	goal = guide.objective.command
 	if goal=="level":
 		ghost.show_target(id,game.runtime.node(id).global_transform)
-		Target.show_ready(ghost.material,_level(id))
+		Target.show_ready(ghost.material,rings[id].made.has("level"))
 	else:
 		var parts := []
 		for key in ["BP-152","BP-155"]:
@@ -286,15 +286,14 @@ func refresh_ghost() -> void:
 func supplied(id: String, sid: String) -> void:
 	if rings.has(id) and sid==rings[id].wedge:
 		rings[id].made = {"pull":true,"level":true}
+		if _station(id):_settle(id)
+
+## The ring as it may sit now, from however its stand was turned.
+func _settle(id: String) -> void:game.equipment.get_equipment("work_stands").set_pose(rings[id].stand,_pose_of(id))
 
 func capture() -> Dictionary:
 	var saved := {}
-	for id in rings:
-		var row := {"made":rings[id].made.duplicate(),"stroke":rings[id].stroke}
-		if _station(id):
-			row.turn = _stand(id).turn
-			row.tilt = _stand(id).tilt
-		saved[id] = row
+	for id in rings:saved[id] = {"made":rings[id].made.duplicate(),"stroke":rings[id].stroke}
 	return saved
 
 func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
@@ -309,15 +308,11 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 		if a.location!="station:"+rings[id].stand:
 			if not saved.made.is_empty() or saved.stroke!=0.0 or not a.history.is_empty():return bad
 			continue
-		for key in ["tilt","turn"]:
-			if not saved.get(key) is float or not is_finite(saved[key]) or absf(saved[key])>PI+.0001:return bad
 		for key in saved.made:
 			if not LABELS.has(key) or saved.made[key]!=true:return bad
 		if (saved.stroke>0.0 or saved.made.has("pull")) and a.slots[rings[id].groups["BP-155"][0]].is_empty():return bad
-		if saved.made.has("level") and not saved.made.has("pull"):return bad
-		var seated: bool = not a.slots[rings[id].wedge].is_empty()
-		if seated and not saved.made.has("level"):return bad
-		if (not seated and saved.made.has("level") or seated and not model.milestone(id,"ready")) and (saved.turn!=0.0 or saved.tilt!=0.0):return bad
+		if saved.made.has("level") and not (saved.made.has("pull") and model.milestone(id,"pilot")):return bad
+		if not a.slots[rings[id].wedge].is_empty() and not saved.made.has("level"):return bad
 	return []
 
 func apply(data: Dictionary) -> void:
@@ -328,8 +323,5 @@ func apply(data: Dictionary) -> void:
 		state.made = data[id].made.duplicate()
 		state.support.visible = _station(id)
 		if not state.support.visible:continue
-		var pod := _stand(id)
-		pod.turn = data[id].turn
-		pod.tilt = data[id].tilt
-		game.equipment.get_equipment("work_stands")._pose(state.stand)
+		if state.made.has("level"):_settle(id)
 		_show(id)

@@ -704,7 +704,6 @@ func fill(owner: String, permitted: Array) -> void:
 ## Check each control before moving it and each seat before supplying it.
 func _fill_pump(owner: String, pages: Array, allowed: Array) -> void:
 	var drive: Node = game.equipment.get_equipment("pump_drive")
-	var stands: Node = game.equipment.get_equipment("work_stands")
 	var state: Dictionary = drive.pumps[owner]
 	for page in pages:
 		for objective in page.objectives:
@@ -727,7 +726,7 @@ func _fill_pump(owner: String, pages: Array, allowed: Array) -> void:
 				"spin","lock":
 					drive.turn(owner,command,1.0)
 				"invert":
-					stands.drag(entries[0].action,Vector2(0,(PI-stands.stands[state.stand].tilt)/stands.SENSITIVITY))
+					drive._invert(owner)
 			if not state.made.has(command):
 				push_error("GEOMETRY_SNAPSHOT cannot complete "+owner+" "+command)
 				return

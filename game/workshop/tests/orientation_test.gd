@@ -6,6 +6,8 @@ extends "res://tests/kit/harness.gd"
 ## FAB-1's wreck and the backup manual's case at the stair foot, saved state, the
 ## stair down to the hangar, and later stages starting past the room.
 const Stages = preload("res://scripts/build_stages.gd")
+const WorkTurning = preload("res://tests/kit/work_turning.gd")
+var CRANE_KEYS := "user://crane-keys-orientation-test-%d.json"%OS.get_process_id()
 func _initialize() -> void:call_deferred("run")
 
 func step_title(game: Node) -> String:
@@ -33,44 +35,94 @@ func key(game: Node, code: Key, pressed: bool = true) -> void:
 	event.pressed = pressed
 	game.handle_desktop_input(event)
 
+## The Zoom row by every way there is to scroll (playtest 2026-12-29: a new
+## player, trackpad, browser). The events are what the engine makes of each:
+## measured in Chrome for the browser, godot_content_view.mm for the Mac desktop.
+func zoom(game: Node, room: Node) -> void:
+	var driver := PlayerDriver.new(game)
+	var camera: Camera3D=game.camera
+	var wide: float=camera.fov
+	game.desktop_input.sized_wheel=true
+	# Two fingers resting on the trackpad: a pixel or two.
+	for i in 3:driver.wheel(false,.03)
+	await frames(2)
+	expect(wide-camera.fov<room.ZOOM_DEGREES and not room.zoomed,"a finger resting on the trackpad is no zoom: "+str(wide-camera.fov))
+	# A short swipe: 60 pixels in 3 pixel events. Each once counted as a whole notch, 100 degrees.
+	var before: float=camera.fov
+	for i in 20:driver.wheel(false,.09)
+	expect(before-camera.fov>6.0 and before-camera.fov<13.0,"in the browser a short two-finger swipe zooms in a little, not to the end: "+str(before-camera.fov))
+	await frames(2)
+	expect(room.zoomed and ticks(game)==[false,false,true,true],"zooming ticks Zoom on its own")
+	for i in 200:driver.wheel(true,.09)
+	expect(is_equal_approx(camera.fov,85.0),"a long swipe reaches the widest view and stops: "+str(camera.fov))
+	# A mouse in the browser: a whole notch as on the desktop, a slow Mac one (4 pixels) still felt.
+	before=camera.fov;driver.wheel(false,3.0)
+	expect(is_equal_approx(before-camera.fov,5.0),"a mouse notch in the browser zooms one step: "+str(before-camera.fov))
+	OS.delay_msec(game.desktop_input.SCROLL_REST_MSEC+10)
+	before=camera.fov;driver.wheel(false,.12)
+	expect(is_equal_approx(before-camera.fov,2.0),"a slow mouse notch in Chrome on a Mac is still felt: "+str(before-camera.fov))
+	# The Mac desktop: its trackpad pans, its mouse sends wheel presses of any size.
+	game.desktop_input.sized_wheel=false
+	before=camera.fov
+	for i in 20:driver.pan(-.09)
+	expect(before-camera.fov>6.0 and before-camera.fov<13.0,"on the Mac desktop the same swipe zooms in as much: "+str(before-camera.fov))
+	before=camera.fov;driver.pan(0.0,.5)
+	expect(camera.fov==before,"a swipe sideways does not zoom")
+	before=camera.fov
+	for i in 5:driver.pinch(1.03)
+	expect(before-camera.fov>6.0 and before-camera.fov<13.0,"and two fingers moving apart zoom in: "+str(before-camera.fov))
+	for i in 5:driver.pinch(1/1.03)
+	expect(is_equal_approx(camera.fov,before),"and back again when they close: "+str(camera.fov))
+	before=camera.fov;driver.wheel(true,.03)
+	expect(is_equal_approx(camera.fov-before,5.0),"a mouse notch on the desktop zooms one step, as before: "+str(camera.fov-before))
+	# As the engine delivers it: through the viewport, past the HUD.
+	var event := InputEventPanGesture.new();event.delta=Vector2(0,-1)
+	game.automated_test=false
+	before=camera.fov;root.push_input(event)
+	game.automated_test=true
+	expect(is_equal_approx(before-camera.fov,5.0),"a two-finger scroll gets past the HUD to the view: "+str(before-camera.fov))
+	camera.fov=wide
+
 func ticks(game: Node) -> Array:
 	game.manual_progress.refresh()
 	return game.manual_progress.evaluation("door_lock",0).get("ticked",[]).map(func(t):return bool(t))
 
 ## Holds one `kind` from the pockets, aims at the cog's `sid` from the aisle and
-## returns [turn station, arc shown, stand E's dial cued] once the cue settles.
+## returns [the hold it says to turn, whether the place glows through the cog and no arrow
+## says turn] once the cue settles.
 func turn_cue(game: Node, kind: String, sid: String) -> Array:
 	# The whole stack, as E at its drawer takes it.
 	if game.model.pocket_for(kind) < 0:game.model.stock_pocket(kind)
 	game.selected_kind = kind
 	var feet := Vector3(-21.65,game.equipment.get_equipment("orientation").spec.annex.floor+.03,2.3)
-	await preload("res://tests/kit/player_driver.gd").new(game).stage_aim(sid,game.components.slot_point("drive_cog",sid),feet,20)
-	var dial: Node3D = game.equipment.get_equipment("work_stands").stands.prep5.dial
-	return [game.manual_placement_guidance.turn_station,game.manual_cue_marker.arc.visible,game.manual_control_guidance.visible_controls.has(dial)]
+	var driver := PlayerDriver.new(game)
+	await driver.stage_aim(sid,game.components.slot_point("drive_cog",sid),feet,20)
+	return [game.manual_placement_guidance.turn_way.get("station",""),WorkTurning.new(game,driver).glows_through("drive_cog",sid) and not game.manual_cue_marker.arc.visible]
 
-## Clicks the aimed seat; true when the refusal left stand E where it was.
-func refused_click_holds(game: Node) -> bool:
+## Clicks the aimed, hidden seat; true when that brought one of `sids` into sight and fitted none.
+func click_brings(game: Node, sids: Array) -> bool:
 	var stands = game.equipment.get_equipment("work_stands")
-	var turn: float = stands.stands.prep5.turn
-	var pose: Basis = game.stations.prep5.basis
-	var driver = preload("res://tests/kit/player_driver.gd").new(game)
-	driver.click()
-	driver.click(MOUSE_BUTTON_LEFT,false,false)
-	await frames(2)
-	return stands.stands.prep5.turn == turn and game.stations.prep5.basis.is_equal_approx(pose)
+	if not await preload("res://tests/kit/work_turning.gd").new(game,PlayerDriver.new(game)).brought("prep5"):return false
+	return sids.any(func(sid):return stands.seen(stands.place("drive_cog",sid))) and sids.all(func(sid):return game.model.assemblies.drive_cog.slots[sid].is_empty())
 
 ## True when every wreck effect (eye flicker, sparks, smoke) is `on`.
 func effects_all(room: Node, on: bool) -> bool:
 	var state: Array = room.effects_state()
 	return state.size() == 3 and state.all(func(effect):return effect.on == on)
 
+func used_crane_keys() -> void:
+	var file := FileAccess.open(CRANE_KEYS,FileAccess.WRITE);file.store_string('["W"]');file.close()
+
 func ray_hits(game: Node, from: Vector3, to: Vector3, body: Node) -> bool:
 	var hit: Dictionary = game.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from,to,PhysicsLayers.WORLD))
 	return not hit.is_empty() and hit.collider == body
 
 func run() -> void:
-	var game=instantiate_workshop(self)
+	# Somebody rode the crane on this computer before: a new workshop forgets it.
+	used_crane_keys()
+	var game=instantiate_workshop(self,{"crane_keys_path":CRANE_KEYS})
 	await settle(game)
+	expect(not FileAccess.file_exists(CRANE_KEYS),"a new workshop teaches the crane's keys again")
 	var room=game.equipment.get_equipment("orientation")
 	var spec: Dictionary=room.spec
 	expect(room!=null and room.manual=="none" and room.door=="closed" and not room.released,"a fresh workshop has no manual and a closed door")
@@ -121,13 +173,14 @@ func run() -> void:
 	await settle(game)
 	expect(not browser.visible and not game.paused,"Esc closes the manual and returns to play")
 	expect(step_title(game)=="Basic movement" and game.hud.manual.visible and game.hud.step_number.text=="STEP 1 OF 3" and not game.hud.diagram.visible,"the panel shows the movement step, with no figure")
-	expect(game.hud.objective_rows.get_child_count()==3,"the three distinct movement instructions stay in the panel")
-	expect(ticks(game)==[false,false,false],"no movement has counted yet")
+	expect(game.hud.objective_rows.get_child_count()==4,"the four distinct movement instructions stay in the panel")
+	expect(ticks(game)==[false,false,false,false],"no movement has counted yet")
 	# Each row ticks from real input, in any order.
 	key(game,KEY_C);key(game,KEY_C,false)
 	await frames(20)
-	expect(room.crouched and ticks(game)==[false,false,true],"crouching ticks Crouch on its own")
+	expect(room.crouched and ticks(game)==[false,false,true,false],"crouching ticks Crouch on its own")
 	key(game,KEY_C);key(game,KEY_C,false)
+	await zoom(game,room)
 	game.player.rotation.y=deg_to_rad(spec.start[3])
 	key(game,KEY_W)
 	await frames(30)
@@ -137,15 +190,15 @@ func run() -> void:
 	key(game,KEY_SPACE,false)
 	await frames(60)
 	await settle(game)
-	expect(room.walked and room.jumped and room.crouched,"walking and jumping count too")
+	expect(room.walked and room.jumped and room.crouched and room.zoomed,"walking and jumping count too")
 	expect(step_title(game)=="Build the drive cog","the movement step is done and the cog build is next")
 	expect(room.action_error("lever")=="Drive cog missing" and room.action_error("pin")=="Drive cog missing","the lock refuses without the cog")
 	# Supplied construction at the room's bench (not player evidence).
 	expect(game.automation.suspend_at_station("drive_cog","prep5").is_empty(),"the hub hangs on the room's stand")
 	expect(game.stations.prep5.global_position.distance_to(game.bodies.drive_cog.global_position)<.01,"the stand holds the hub")
 	# The cog's axis (build frame -Y) runs from its back face to the cell.
-	expect((-game.bodies.drive_cog.global_basis.y).dot(Vector3.BACK)>.999,"on the stand the cell faces the player and the screw face the wall: turn the stand to reach it")
-	# The ring first; then the screw seats face the wall until the stand turns.
+	expect((-game.bodies.drive_cog.global_basis.y).dot(Vector3.BACK)>.999,"on the stand the cell faces the player and the screw face the wall: turn the cog to reach it")
+	# The ring first; then the screw seats face the wall until the cog turns.
 	await frames(2)
 	var eye=Vector3(-21.65,spec.annex.floor+1.6,2.3)
 	var seen=func(sid):return game.targeting.can_see(game.components.slot_point("drive_cog",sid),game.components.receiving_bodies("drive_cog",sid),game.components.service_access("drive_cog",sid),game.components.sight_depth("drive_cog",sid),eye)
@@ -155,13 +208,13 @@ func run() -> void:
 	await frames(2)
 	expect(seen.call("OR-120__001") and not seen.call("H-12025__001") and not seen.call("H-12025__002"),"from the aisle the cell bore faces the player and the screw seats face the wall: "+str([seen.call("OR-120__001"),seen.call("H-12025__001"),seen.call("H-12025__002")]))
 	# The turn cue (game-wide): with the screws in hand every screw seat faces away,
-	# so an arc shows under the work and stand E's TURN dial is cued; clicking the
-	# hidden seat fits nothing and leaves the stand still. The cell comes on the
-	# same trip (the cue shows destinations once the trip is carried).
+	# so they glow through the cog; clicking the hidden seat fits nothing and brings
+	# it round. The cell comes on the same trip (the cue shows destinations once the trip is carried).
 	game.model.stock_pocket("or-120")
 	var screw_cue: Array=await turn_cue(game,"h-12025","H-12025__001")
-	expect(screw_cue==["prep5",true,true],"a screw in hand, every seat facing away: turn arc and the TURN dial cued: "+str(screw_cue))
-	expect(await refused_click_holds(game) and game.model.assemblies.drive_cog.slots["H-12025__001"].is_empty(),"clicking the hidden screw seat fits nothing and leaves the stand still")
+	expect(screw_cue==["prep5",true],"a screw in hand, every seat facing away: they glow through the cog: "+str(screw_cue))
+	expect(await click_brings(game,["H-12025__001","H-12025__002"]),"clicking the hidden screw seat fits nothing and brings a seat round")
+	game.equipment.get_equipment("work_stands").set_pose("prep5",Basis.IDENTITY)
 	# Both seats are still physically hidden off to the side. A partial turn
 	# exposes the nearer one. The two seats are closer than the aim radius,
 	# so the exposed, ready one wins even when looking at its hidden twin.
@@ -170,23 +223,23 @@ func run() -> void:
 	var side_driver:=PlayerDriver.new(game)
 	var side_seen:=func():return ["H-12025__001","H-12025__002"].map(func(sid):return game.targeting.can_see(game.components.slot_point("drive_cog",sid),game.components.receiving_bodies("drive_cog",sid),false,game.components.sight_depth("drive_cog",sid)))
 	await side_driver.stage_aim("hidden screw seat",game.components.slot_point("drive_cog","H-12025__001"),side_feet,20)
-	expect(side_seen.call()==[false,false] and game.target.get("sid","")=="H-12025__001" and game.manual_placement_guidance.turn_station=="prep5" and game.manual_cue_marker.arc.visible,"from the side the hidden seats still show the turn arc")
+	expect(side_seen.call()==[false,false] and game.target.get("sid","")=="H-12025__001" and game.manual_placement_guidance.turn_way.get("station","")=="prep5" and not game.manual_cue_marker.arc.visible and WorkTurning.new(game,side_driver).glows_through("drive_cog","H-12025__001"),"from the side the hidden seats glow through the cog, and a click brings one round")
 	var part_turn:=.5
-	stands.drag("turn:prep5",Vector2(part_turn/stands.SENSITIVITY,0))
+	stands.set_pose("prep5",Basis(Vector3.UP,part_turn))
 	await physics_frame
 	await side_driver.stage_aim("partly turned cog",game.components.slot_point("drive_cog","H-12025__001"),side_feet,22)
 	expect(side_seen.call()==[false,true] and game.target.get("sid","")=="H-12025__002" and not game.manual_cue_marker.arc.visible,"the first seat in view takes the screw without a further turn")
 	game.model.transfer("h-12025","pocket","bin")
-	stands.drag("turn:prep5",Vector2((PI-part_turn)/stands.SENSITIVITY,0))
+	stands.set_pose("prep5",Basis(Vector3.UP,PI))
 	await physics_frame
-	expect(seen.call("H-12025__001") and seen.call("H-12025__002"),"turning the stand brings both screw seats round")
+	expect(seen.call("H-12025__001") and seen.call("H-12025__002"),"half a turn brings both screw seats round")
 	game.automation.fill("drive_cog",-1,["H-12025__001","H-12025__002"])
 	# Turned round for the screws, the cell bore now faces away: the same cue.
 	var cell_cue: Array=await turn_cue(game,"or-120","OR-120__001")
-	expect(cell_cue==["prep5",true,true],"the cell in hand after the screws, its bore facing away: turn arc and the TURN dial cued: "+str(cell_cue))
-	expect(await refused_click_holds(game) and game.model.assemblies.drive_cog.slots["OR-120__001"].is_empty(),"clicking the hidden cell bore fits nothing and leaves the stand still")
+	expect(cell_cue==["prep5",true],"the cell in hand after the screws, its bore facing away: it glows through too: "+str(cell_cue))
+	expect(await click_brings(game,["OR-120__001"]),"clicking the hidden cell bore fits nothing and brings it round")
 	game.model.transfer("or-120","pocket","bin")
-	stands.drag("turn:prep5",Vector2.ZERO,true)
+	stands.set_pose("prep5",Basis.IDENTITY)
 	await physics_frame
 	game.automation.fill("drive_cog")
 	var cog_bounds: AABB=SolidHandling.bounds(game.bodies.drive_cog)
@@ -215,10 +268,10 @@ func run() -> void:
 		game.model.move_assembly("drive_cog","held");game.model.install("door_lock","cog","drive_cog");game.mount_build("drive_cog")
 	var seat=Vector3(spec.lock.cog_seat[0],spec.lock.cog_seat[1],spec.lock.cog_seat[2])
 	expect(game.bodies.drive_cog.global_position.distance_to(seat)<.005 and (-game.bodies.drive_cog.global_basis.y).dot(Vector3.LEFT)>.999,"the cog sits on the shaft, facing into the room")
-	expect(room.action_error("lever")=="Lock pin out","the lever refuses with the pin out")
+	expect(room.action_error("lever")=="Insert the lock pin","the lever refuses with the pin out")
 	var at_lock=Vector3(-15.3,floor_y,5.4)
 	expect(await aim(game,"pin",at_lock)=="","the lock pin is in reach and unobstructed from the room")
-	expect(await aim(game,"lever",at_lock)=="Lock pin out","the lever is aimed at from the room and refuses with one reason")
+	expect(await aim(game,"lever",at_lock)=="Insert the lock pin","the lever is aimed at from the room and refuses with one reason")
 	var pin_out: Vector3=room.parts.pin.global_position
 	expect(room.request("pin").is_empty() and room.pin and is_equal_approx(room.parts.pin.global_position.x-pin_out.x,room.PIN_TRAVEL),"the pin goes in, toward the wall")
 	await settle(game)
@@ -292,8 +345,8 @@ func run() -> void:
 	# Saved state round-trips; inconsistent snapshots are refused.
 	var saved: Dictionary=room.capture()
 	expect(room.validate(saved).is_empty(),"the locked room's snapshot validates")
-	expect(saved.walked and saved.jumped and saved.crouched,"the movement rows are saved")
-	for bad in [{"door":"closed"},{"pin":false},{"manual":"other"},{"released":false},{"walked":"yes"},{"manual":"none","pin":false,"released":false,"door":"closed"}]:
+	expect(saved.walked and saved.jumped and saved.crouched and saved.zoomed,"the movement rows are saved")
+	for bad in [{"door":"closed"},{"pin":false},{"manual":"other"},{"released":false},{"walked":"yes"},{"zoomed":"yes"},{"manual":"none","pin":false,"released":false,"door":"closed"}]:
 		var broken: Dictionary=saved.duplicate();broken.merge(bad,true)
 		expect(not room.validate(broken).is_empty(),"an inconsistent snapshot is refused: "+str(bad))
 	room.apply(saved)
@@ -331,8 +384,10 @@ func run() -> void:
 	game.free()
 	await frames(2)
 	# A stage launch supplies the room and starts in the hangar.
-	var staged=instantiate_workshop(self)
+	var staged=instantiate_workshop(self,{"crane_keys_path":CRANE_KEYS})
 	await frames(2)
+	used_crane_keys()
+	expect((await staged.run_stage("orientation")).is_empty() and not FileAccess.file_exists(CRANE_KEYS),"and so does the orientation room picked as a stage")
 	staged.set_paused(false)
 	var error: String=await Stages.new(staged).run_to("foot")
 	await frames(2)

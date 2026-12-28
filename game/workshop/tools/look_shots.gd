@@ -5,12 +5,16 @@ extends SceneTree
 ## The launch, stage preparation, camera, light and quality settings are the player's own.
 ## A place is where a player's feet stand, so every picture is a view the game can give.
 ## A place with an eye and a fov instead matches a painted view exactly.
-## "first" lists what the player does before the picture (stand, look, press E); "holding" is the part it must give.
+## "first" lists what the player does before the picture (stand, look, press E, or "take" a kind from its drawer or shelf); "holding" is the part it must give.
+## "turning" is how far the mouse moves with R held, in pixels: the picture is taken with R down.
 ## "page" is a manual page's title: the stage's work is done as the manual tracks it up to that page, or to its
-## objective "row" (from 0; what is already done is passed), as the cue walk does it. "by" a build: feet and look are measured from the stand it hangs on, "turned" there by TURN and TILT. "wound" sets how far a pipe or hose end is on, 0 to 1.
+## objective "row" (from 0; what is already done is passed), as the cue walk does it. "by" a build: feet and look are measured from the stand it hangs on, "turned" there by degrees round itself, then rolled along the bench. "wound" sets how far a pipe or hose end is on, 0 to 1.
 ## "trolley" stands the parts trolley at x, z and turn ("at") with heavy kinds on its deck ("load").
 ## "lift" is how high the chest lift's frame stands (1.0, parked, without it).
+## "ride" stands the player on the crane with its controls taken, the hook that many metres over the next load's lifting points; 0 leaves it where it waits. Without a look, aimed at Operate. "landing" has that load on the hook over where it comes down; feet then stand elsewhere than on the platform.
 ## "blocked" is a point where something solid, unseen, stands in the way, for a control that shows what it refuses.
+## "click" presses the left button as the picture is taken and holds what the press shows. "payoff" runs the light of a
+## finished build ("owner", "section") to so many seconds in ("at"); with "timed" it prints what that cost as drawn here.
 ## --check draws nothing: it says whether the player fits there and what the view meets first.
 const PLACES = "res://tools/look_places.json"
 const SIZE = Vector2i(1600,900)
@@ -79,7 +83,8 @@ func run() -> void:
 	# Places that put a part in the hands go last: nothing puts it back.
 	var paged: Array=places.filter(func(at):return at.has("page"))
 	paged.sort_custom(func(a,b):return page_number(a,stage)*100+int(a.get("row",0))<page_number(b,stage)*100+int(b.get("row",0)))
-	for place in places.filter(func(at):return not at.has("first") and not at.has("page"))+paged+places.filter(func(at):return at.has("first") and not at.has("page")):
+	var acts := func(at):return at.has("first") or at.has("ride")
+	for place in places.filter(func(at):return not acts.call(at) and not at.has("page"))+paged+places.filter(func(at):return acts.call(at) and not at.has("page")):
 		var problem := await work_to(place,stage)
 		if not problem.is_empty():fail(problem);return
 		await take(place,stage)
@@ -120,8 +125,8 @@ func set_hoist(wanted: Dictionary) -> void:
 	game.model.changed.emit()
 	hoist.apply({"version":1,"at":[at[0],at[1],deg_to_rad(at[2])],"height":hoist.height,"load":uid,"seated":wanted.has("stands"),"turned":0.0,"laid":laid})
 
-## A place "by" a build is measured from the workbench stand it hangs on, wherever the work hung it; "turned" swings
-## it there as TURN and TILT do, in degrees.
+## A place "by" a build is measured from the workbench stand it hangs on, wherever the work hung it; "turned" turns
+## it there: round itself, then rolled along the bench, in degrees.
 var _swung := ""
 func beside(place: Dictionary) -> Dictionary:
 	var stands: Node = game.equipment.get_equipment("work_stands")
@@ -136,8 +141,7 @@ func beside(place: Dictionary) -> Dictionary:
 	return here
 
 func _swing(stands: Node, station: String, turned: Array) -> void:
-	var stand: Dictionary = stands.spans[station] if stands.spans.has(station) else stands.stands[station]
-	stand.turn = deg_to_rad(turned[0]);stand.tilt = deg_to_rad(turned[1]);stands._pose(station)
+	stands.set_pose(station,Basis(Vector3.RIGHT,deg_to_rad(turned[1]))*Basis(Vector3.UP,deg_to_rad(turned[0])))
 
 ## The parts trolley where a place wants it, with heavy parts from their shelves on it.
 func set_trolley(wanted: Dictionary) -> void:
@@ -196,6 +200,10 @@ func take(place: Dictionary, stage: String) -> void:
 	if place.has("first"):
 		var problem := await prepare(place)
 		if not problem.is_empty():skip(place,problem);return
+	if place.has("ride"):
+		var problem: String = (await carry()) if place.ride is String else (await ride(float(place.ride)))
+		if not problem.is_empty():skip(place,problem);return
+		if not place.has("feet"):feet = player.global_position
 	var lift: Node = game.equipment.get_equipment("chest_lift")
 	if lift != null:lift.apply({"version":1,"height":float(place.get("lift",1.0)),"boom":0.0})
 	set_hoist(place.get("hoist",{}))
@@ -212,16 +220,19 @@ func take(place: Dictionary, stage: String) -> void:
 	# Walking sets the eye's height every tick; a painted view has its own.
 	if place.has("eye"):game.set_physics_process(false)
 	aim(place)
-	var row := {"stage":stage,"standing":standing(place),"meets":meets(),"held":game.hands.occupant()}
+	if place.has("turning"):await turn_work(place.turning)
+	var row := {"stage":stage,"standing":standing(place),"meets":meets(),"held":game.hands.occupant(),"prompt":prompt()}
 	game.hud.visible = place.has("hud")
 	match str(place.get("hud","")):
+		"play":game.hud.browser.close_browser()
 		"manual":game.hud.browser.open_browser()
 		"paused":game.set_paused(true)
 		"stages":game.hud.stage_picker.open_picker(false)
 	if check:
 		if block != null:block.free()
 		taken += 1
-		print("CHECK\t",place.id,"\t",row.standing,"\t",row.meets,"\t",row.held)
+		print("CHECK\t",place.id,"\t",row.standing,"\t",row.meets,"\t",row.held,"\t",row.prompt)
+		let_go()
 		close_panels(place)
 		return
 	var compiled := -1
@@ -239,6 +250,13 @@ func take(place: Dictionary, stage: String) -> void:
 		var now := pipelines()
 		steady = steady+1 if now == compiled else 0
 		compiled = now;frames += 1
+	if place.get("click",false):
+		var press := InputEventMouseButton.new()
+		press.button_index = MOUSE_BUTTON_LEFT;press.pressed = true
+		game.automation.send(press)
+		game.hud.toast_time = 60.0
+		for tick in 6:await RenderingServer.frame_post_draw
+	if place.has("payoff") and game.get("payoff") != null:await light_up(place)
 	if block != null:block.free()
 	var picture := root.get_texture().get_image()
 	if picture == null or picture.is_empty():fail("No picture for "+place.id);return
@@ -262,9 +280,35 @@ func take(place: Dictionary, stage: String) -> void:
 	var file := FileAccess.open(out.path_join(place.id+".json"),FileAccess.WRITE)
 	if file == null:fail("Cannot write in "+out);return
 	file.store_string(JSON.stringify(row,"\t"));file.close()
+	if game.get("payoff") != null:game.payoff.cancel()
 	taken += 1
+	let_go()
 	print("SHOT\t",place.id,"\t",row.seconds," s\t",frames," frames\t",row.view.draws," draws\t",row.view.triangles," tris\t",row.standing)
 	close_panels(place)
+
+## Holds a payoff where the place wants it. "timed" runs it twice first: a shader compiled at its start would make
+## the first run's slowest frame stand out from the second's.
+func light_up(place: Dictionary) -> void:
+	var payoff: Node = game.payoff
+	var wanted: Dictionary = place.payoff
+	var said := []
+	for run in ["rest","first","second"] if wanted.get("timed",false) else []:
+		if run != "rest":payoff.celebrate(wanted.owner,wanted.get("section",false))
+		var spent: Array = [];var draws := 0;var compiled := pipelines()
+		var last := Time.get_ticks_usec()
+		for tick in 8:
+			await RenderingServer.frame_post_draw
+			var now := Time.get_ticks_usec()
+			spent.append((now-last)/1000.0);last = now
+			draws = maxi(draws,RenderingServer.viewport_get_render_info(root.get_viewport_rid(),RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE,RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME))
+		var slowest: float = spent.max();spent.sort()
+		said.append("%s: %.0f ms, slowest %.0f, %d draws, %d compiled" % [run,spent[spent.size()/2],slowest,draws,pipelines()-compiled])
+		payoff.cancel()
+	if not said.is_empty():print("PAYOFF\t",place.id,"\t","; ".join(said))
+	payoff.celebrate(wanted.owner,wanted.get("section",false))
+	payoff.set_process(false)
+	for tick in int(float(wanted.at)*20):payoff.step(.05)
+	for tick in 4:await RenderingServer.frame_post_draw
 
 func blocking(place: Dictionary) -> StaticBody3D:
 	if not place.has("blocked"):return null
@@ -279,6 +323,37 @@ func close_panels(place: Dictionary) -> void:
 		"paused":game.set_paused(false)
 		"stages":game.hud.stage_picker.close_picker();game.set_paused(false)
 
+## R held at the crosshair and the mouse moved, through the events a player sends.
+func turn_work(motion: Array) -> void:
+	game.automation.refresh_target()
+	await process_frame
+	press(KEY_R,true)
+	_swung = game.desktop_input.turning()
+	for step in 10:
+		var event := InputEventMouseMotion.new()
+		event.relative = Vector2(motion[0],motion[1])/10
+		game.automation.send(event)
+		await process_frame
+
+func let_go() -> void:
+	press(KEY_R,false)
+	# So short a press counts as a tap, which keeps hold of the work.
+	if not game.desktop_input.turning().is_empty():press(KEY_R,true);press(KEY_R,false)
+
+func press(code: Key, down: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = code;event.pressed = down
+	game.automation.send(event)
+
+## What the prompt at the crosshair says.
+func prompt() -> String:
+	var hud = game.hud
+	if not hud.target_panel.visible:return ""
+	var said := [hud.target_label.text.replace("\n"," ")] if hud.target_label.visible else []
+	for keys in [hud.target_action]+hud.work_rows:
+		if keys.visible:said.append(" ".join(keys.find_children("","Label",true,false).map(func(each):return each.text)))
+	return " | ".join(said)
+
 ## Does a place's "first" acts once, and says why its picture can't be taken.
 func prepare(place: Dictionary) -> String:
 	if game.hands.occupied():
@@ -288,6 +363,37 @@ func prepare(place: Dictionary) -> String:
 	done_first = place.first
 	var held: String = game.hands.occupant()
 	return "" if held.begins_with(place.get("holding","")) else "The hands took %s, not %s." % [held if not held.is_empty() else "nothing",place.holding]
+
+## Onto the crane by its teleporter and E at Operate, as the player goes, the hook then placed.
+func ride(above: float) -> String:
+	var crane: Node = game.equipment.get_equipment("service_crane")
+	var driver: RefCounted = load("res://tests/kit/player_driver.gd").new(game)
+	if crane.ride.rider() == null:
+		var error: String = await driver.teleport_to_crane()
+		if not error.is_empty():return error
+	if above > 0:
+		var stood: Vector3 = game.player.global_position-crane.ride._deck_world()
+		crane.ride.controls_ui.shut()
+		crane.ride.hook = crane.ride._pickup_beam().origin+Vector3.UP*above
+		crane.ride.velocity = Vector3.ZERO;crane._refresh();crane.ride._pose()
+		game.player.global_position = crane.ride._deck_world()+stood;game.player.velocity = Vector3.ZERO
+		for tick in 4:await physics_frame
+	if not crane.ride.controls_ui.is_open:
+		driver.look(crane.ride.operate_cap.global_position);driver.tap(KEY_E)
+		for tick in 4:await physics_frame
+	return "" if crane.ride.controls_ui.is_open else "The crane's controls were not taken."
+
+func carry() -> String:
+	var crane: Node = game.equipment.get_equipment("service_crane")
+	var stages: RefCounted = load("res://scripts/build_stages.gd").new(game)
+	var error: String = stages.gantry_front("upper",true)
+	if error.is_empty():error = stages._commands(crane,(["pickup"] if crane.station != "source" else [])+["down"])
+	if not error.is_empty():return error
+	stages.supply_rig(crane,true)
+	error = stages._commands(crane,["up","go:receiver"])
+	game.player.global_position = crane.ride._deck_world()+Vector3.UP*.05;game.player.velocity = Vector3.ZERO
+	for tick in 4:await physics_frame
+	return error
 
 ## A place this version of the game can't show: a note in the index, not a failed run.
 func skip(place: Dictionary, reason: String) -> void:
@@ -299,6 +405,7 @@ func skip(place: Dictionary, reason: String) -> void:
 
 ## One of a place's "first" acts, through the aim and E the player uses.
 func perform(act: Dictionary) -> bool:
+	if act.has("take"):return await take_part(act.take)
 	game.automation.place_player(point(act.feet)+Vector3.UP*.03)
 	aim({})
 	for tick in 4:await physics_frame
@@ -308,6 +415,19 @@ func perform(act: Dictionary) -> bool:
 	game.interact()
 	for tick in 40:await physics_frame
 	return true
+
+## A kind out of its drawer or off its shelf, from in front.
+func take_part(kind: String) -> bool:
+	var slot: int = game.model.pocket_for(kind)
+	if slot >= 0:
+		press([KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_7,KEY_8,KEY_9,KEY_0][slot],true)
+		return true
+	var bin: Node3D = game.bins[kind]
+	var at: Vector3 = game.storage.aim_point(bin)
+	for away in [1.2,.8,1.6]:
+		var feet: Vector3 = at+bin.global_basis.z*away
+		if await perform({"feet":[feet.x,0,feet.z],"look":[at.x,at.y,at.z]}) and (game.hands.occupied() or game.model.pocket_for(kind) >= 0):return true
+	return false
 
 ## Where the player stands for this place: without feet or an eye, where the stage started them.
 func feet_of(place: Dictionary) -> Vector3:
@@ -320,7 +440,7 @@ func aim(place: Dictionary) -> void:
 	camera.fov = place.get("fov",field_of_view)
 	if place.has("eye"):camera.global_position = point(place.eye)
 	if place.has("look"):game.automation.look_at_point(point(place.look))
-	else:game.player.global_basis = start.basis;camera.rotation = Vector3.ZERO
+	elif not place.has("ride"):game.player.global_basis = start.basis;camera.rotation = Vector3.ZERO
 
 func point(at: Array) -> Vector3:
 	return Vector3(at[0],at[1],at[2])

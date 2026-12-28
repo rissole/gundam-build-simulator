@@ -71,8 +71,7 @@ def crane_tasks(layout, data, park):
             **plan(start, seat, lift=[up(high-start[1])], approach=[up(high-seat[1]), up(.5), up(0)], order="xz"))
         crane["ride"]["routes"][task] = dict(
             side=[0,0,1], offset=2.35, deck_y=-1.7, boarding_offset=[1.,.035,2.72],
-            pickup_capture=dict(radius=.55, height=1.1), landing_capture=dict(radius=.4, height=.85),
-            lamp_offsets=[[-.45,-.64,.49],[.45,-.64,.49]])
+            pickup_capture=dict(radius=.55, height=1.1), landing_capture=dict(radius=.4, height=.85))
         if task in crane["order"]:
             crane["order"].remove(task)
         crane["order"].insert(crane["order"].index("backpack_store"), task)

@@ -78,7 +78,7 @@ amber cue glows at every seat through the part, so the back seats look like fron
 aiming at a hidden seat changes nothing in 3D (only the prompt text); green needs a seat
 that is both visible and in reach; and amber means three things. Recommended: when every
 remaining seat faces away, an amber arc arrow circles under the work in the short turning
-direction and the TURN dial gets the control cue; far-side seat ghosts drop to a faint
+direction; far-side seat ghosts drop to a faint
 steady glow; the panel note is cut. (A refused click also rocked the stand ~10°; removed
 2026-12-19 after playtest.) Covers the turn
 back for the power cell too. The arc also shows while the player aims at a seat that faces
@@ -140,9 +140,9 @@ fewest words that tell it. Nothing here goes on a sign or a toast.
 - Numbers: if a line needs counts, compute the manual's real counts from data. The
   approved story text below uses none.
 - Case prompt keeps "How to Build a Big Mecha Robot"; the red case says "backup".
-- Cog clarity: the arc arrow + TURN dial cue + far-side seats faded (the refused-click
+- Cog clarity: the arc arrow + far-side seats faded (the refused-click
   rock was cut, user, 2026-12-19), **as a systematic, game-wide fix** (heel pads, pitch actuator, any stand
-  build), not cog-specific. **Keep** the panel note "Turn the stand to reach the back."
+  build), not cog-specific. The panel note teaches the R key (2026-12-29).
 - **Flavour lives in the full-screen manual, not the step panel** (the panel mockup was
   rejected: "the flavour doesn't belong in the existing manual system"). Pressing E on
   the first manual picks it up and opens the full-screen manual on its first page.
@@ -169,10 +169,11 @@ Untracked story pages, then the tracked Orientation chapter.
 > Nevertheless, unfortunately human supervisors are still required and must be trained. Even you should be able to clear this simple orientation. Then you'll be able to sit back, relax, and watch FAB-1 do its thing while you earn your contractually agreed $33.71 an hour.
 
 **Chapter 3: Orientation** (tracked, as built): a movement step (rows Walk W A S D · Jump
-Space · Crouch C, ticking from play), Build the drive cog, Fit the drive cog.
+Space · Crouch C · Zoom Scroll, ticking from play), Build the drive cog, Fit the drive cog.
 
 User confirmed (2026-12-19): "bare minimum" (typo fixed); the movement step is titled
-"Basic movement" with the goal "Walk, jump and crouch."
+"Basic movement" with the goal "Walk, jump and crouch." (now "Walk, jump, crouch and
+zoom.": Zoom was added after the playtest of 2026-12-29).
 
 ## Later changes (user, 2026-12-19, after playing)
 

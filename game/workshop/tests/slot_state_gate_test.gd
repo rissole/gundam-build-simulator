@@ -79,7 +79,7 @@ func definitions() -> Dictionary:
 				"pin":{"accepts":"pin","requires":["plate"]},
 				"bolt":{"accepts":"bolt","label":"Rear bolt","requires_state":LOCKED,"state_refusal":"Engage the lock first.","fitting_only":true},
 				"cover":{"accepts":"cover","label":"LG-200 cover","requires_state":{"owner":"side","slot":"tab"},"state_refusal":"Fit the side tab first."},
-				"module":{"assembly":"module","milestone":"ready","requires_state":{"all":[LOCKED,{"owner":"frame","slot":"plate"}]},"state_refusal":"Fit the plate first."}},
+				"module":{"assembly":"module","milestone":"ready","requires_state":{"all":[LOCKED,{"owner":"frame","slot":"plate"}]},"state_refusal":"Plate first"}},
 				"milestones":{"done":["root","plate","pin"]}},
 			"side":{"root_slot":"root","work_locations":["fixture"],"slots":{"root":{"accepts":"base"},"tab":{"accepts":"tab"}},"milestones":{"done":["root","tab"]}},
 			"module":{"root_slot":"root","work_locations":["station"],"slots":{"root":{"accepts":"module"}},"milestones":{"ready":["root"]}}}}
@@ -111,7 +111,14 @@ func run() -> void:
 	# Gate: placement refuses with the slot's own reason while the lock is out.
 	expect(game.equipment.slot_state_error("frame","pin").is_empty(),"an ungated slot has no state refusal")
 	expect(game.equipment.slot_state_error("frame","plate") == "Engage the lock first.","a closed gate refuses with its state_refusal")
+	expect(game.equipment.answer_controls(game.equipment.slot_state_error("frame","plate")).map(func(entry):return entry.action) == ["toggle","engage"],"and lights what sets the state it waits for")
+	var slots: Dictionary = game.model.definitions.assemblies.frame.slots
+	expect(game.equipment.slot_state_error("frame","module") == "Plate first","a gate on two things has one reason")
+	slots.module.requires_state.all[0] = LOCKED.merged({"refusal":"Lock first"})
+	expect(game.equipment.slot_state_error("frame","module") == "Lock first","unless the first of them to fail has its own")
 	lock.locked = true
+	expect(game.equipment.slot_state_error("frame","module") == "Plate first","then the next one's is said")
+	slots.module.requires_state.all[0] = LOCKED
 	expect(game.equipment.slot_state_error("frame","plate").is_empty(),"an open gate accepts")
 	lock.moving = true
 	expect(game.equipment.slot_state_error("frame","plate") == "Engage the lock first.","a gate refuses while a machine it reads is moving")
@@ -137,10 +144,10 @@ func run() -> void:
 	crane.tasks = {"trip":trip};crane.config = {"spec":trip}
 	crane.load_owner = "frame";crane.slot = "module";crane.uid = "module"
 	lock.locked = false
-	expect(crane._ready_error("trip") == "Fit the plate first.","the crane does not offer a trip into a gated slot")
-	expect(crane._placement_error() == "Fit the plate first.","travelling to and lowering into a gated slot refuse")
+	expect(crane._ready_error("trip") == "Plate first","the crane does not offer a trip into a gated slot")
+	expect(crane._placement_error() == "Plate first","travelling to and lowering into a gated slot refuse")
 	var before := snapshot(game.model)
-	expect(crane._seat() == "Fit the plate first." and snapshot(game.model) == before,"the seat re-checks the gate and lands nothing")
+	expect(crane._seat() == "Plate first" and snapshot(game.model) == before,"the seat re-checks the gate and lands nothing")
 	expect(crane._receiver_error(trip).is_empty(),"the receiver check stays free of the gate, so a return to the source is never refused")
 
 	# Supplied progress fills only open gates.
@@ -152,9 +159,9 @@ func run() -> void:
 	expect(crane._ready_error("trip").is_empty(),"the crane trip opens once its whole condition holds")
 
 	# Hold: the filled plate keeps the lock in; other actions stay free.
-	expect(game.equipment.control_error(lock,"toggle") == "Leave the top plate in place.","a filled gated slot holds its control with one reason")
-	expect(game.equipment.hold_error(lock,"toggle") == "Leave the top plate in place.","stage runners meet the same hold")
-	expect(game.equipment.control_error(panel,"flip",{"machine":"test_lock","action":"toggle"}) == "Leave the top plate in place.","a control performing for the gated machine is held too")
+	expect(game.equipment.control_error(lock,"toggle") == "Held by the top plate","a filled gated slot holds its control with one reason")
+	expect(game.equipment.hold_error(lock,"toggle") == "Held by the top plate","stage runners meet the same hold")
+	expect(game.equipment.control_error(panel,"flip",{"machine":"test_lock","action":"toggle"}) == "Held by the top plate","a control performing for the gated machine is held too")
 	expect(game.equipment.control_error(lock,"engage").is_empty(),"an action that keeps the gated state is free")
 	expect(game.equipment.control_error(lock,"bogus") == "Unknown lock control.","the machine's own refusal comes first")
 	expect(game.equipment.gate_coverage_errors().is_empty(),"every control of a gated machine declares an effect or neutrality")
@@ -167,9 +174,9 @@ func run() -> void:
 	var before_mount: Dictionary = game.model.capture()
 	expect(game.model.move_assembly("module","held").is_empty() and game.model.install("frame","module","module").ok,"the module mounts")
 	lock.locked = false
-	expect(crane._slot_gate_error(trip).is_empty() and crane._placement_error() != "Fit the plate first.","an installed load meets no gate on lift-off or reacquire")
+	expect(crane._slot_gate_error(trip).is_empty() and crane._placement_error() != "Plate first","an installed load meets no gate on lift-off or reacquire")
 	lock.locked = true
-	expect(game.equipment.removal_gate_error("frame","plate") == "Leave the module in place.","emptying a slot a filled gate names is refused")
+	expect(game.equipment.removal_gate_error("frame","plate") == "Held by the module","emptying a slot a filled gate names is refused")
 
 	# Cross-owner slot conditions: the side tab is held by the cover.
 	game.model.transfer("tab","bin","pocket","tab_1")
@@ -177,13 +184,13 @@ func run() -> void:
 	expect(game.equipment.slot_state_error("frame","cover").is_empty(),"the cover's gate opens with the other owner's tab")
 	expect(game.model.carry_item("cover_1").is_empty() and game.model.install("frame","cover","cover_1").ok,"the cover fits")
 	var held: String = game.equipment.removal_gate_error("side","tab")
-	expect(held == "Leave the LG-200 cover in place.","another owner protects the tab")
+	expect(held == "Held by the LG-200 cover","another owner protects the tab")
 	expect(game.equipment.state_gate_errors().is_empty(),"a held workshop has no gate contradictions")
 
 	# A save that contradicts a gate loads anyway (warning only).
 	var path := "user://slot-gate-test-%d.json"%OS.get_process_id()
 	var save := Save.new(game,path)
-	var data := {"format":Save.FORMAT,"model":save.normalised_model(),"equipment":game.equipment.save_capture(["work_stands"]),"player":[]}
+	var data := {"format":Save.FORMAT,"model":save.normalised_model(),"equipment":game.equipment.save_capture(),"player":[]}
 	data.equipment.test_lock.locked = false
 	expect(save.write(data).is_empty(),"a contradicting save writes")
 	expect(game.model.restore(before_mount).is_empty(),"Start from before the gated placements")

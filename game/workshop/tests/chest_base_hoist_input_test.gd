@@ -66,7 +66,7 @@ func bring(sid: String, last: bool) -> bool:
 	if uid.is_empty():return false
 	var way: Vector3=hoist._out_of(BASE,sid);var out:=way.normalized()
 	var round: Vector3=game.components.slot_point(BASE,sid)*Vector3(1,0,1)+out*.9+Vector3.UP*.05
-	expect((await asks(sid,round)).contains("Hook the rear foot on the floor hoist."),"with nothing on the hook the place asks for it: "+shown())
+	expect((await asks(sid,round)).contains("Hook on the rear foot"),"with nothing on the hook the place asks for it: "+shown())
 	# At the rack, its hook over the eyes.
 	var at: Transform3D=hoist._stands(uid)
 	await stood(at.origin,Vector3.RIGHT,at.origin.y+hoist._reach(uid))
@@ -80,12 +80,12 @@ func bring(sid: String, last: bool) -> bool:
 	lit=await cue()
 	expect(lit.fetch.is_empty() and lit.place.any(func(row):return row.get("sid","")==sid) and lit.place.size()==1,"%s: only its place glows with the foot on the hook: %s"%[sid,str(lit).left(300)])
 	if absf(hoist._askew(hoist._hang()))>.3:
-		expect((await asks(sid,round+out.cross(Vector3.UP)*.9)).contains("Turn the rear foot."),"hanging across, the place says to turn it: "+shown())
+		expect((await asks(sid,round+out.cross(Vector3.UP)*.9)).contains("Turn the rear foot"),"hanging across, the place says to turn it: "+shown())
 		await aim("turn:",eyes,beside());await driver.tap(KEY_E);await ticks(240)
 		expect(absf(hoist._askew(hoist._hang()))<.05,"E turns it as it goes in: %.2f"%hoist._askew(hoist._hang()))
-	expect((await asks(sid,round+out.cross(Vector3.UP)*.9)).contains("Lower the rear foot to its place."),"too high, the place says to lower it: "+shown())
+	expect((await asks(sid,round+out.cross(Vector3.UP)*.9)).contains("Lower the rear foot"),"too high, the place says to lower it: "+shown())
 	said.clear();await push(KEY_W,func():return not said.is_empty(),240)
-	expect(said==["Lower the rear foot to its place."],"rolled in too high, the hoist says the same: "+str(said))
+	expect(said==["Lower the rear foot"],"rolled in too high, the hoist says the same: "+str(said))
 	await push(KEY_S,func():return hoist._along(hoist._hang())>.55,240)
 	await let_down(func():return hoist._hang().origin.y<home.origin.y+.03)
 	said.clear();await ticks(120)

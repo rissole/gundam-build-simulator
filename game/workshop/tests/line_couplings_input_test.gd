@@ -30,7 +30,7 @@ func ride_up() -> void:
 	if not await seated("rear_pipe_clamp") or not await bolted("rear_pipe_clamp",[1,2],"w-12","h-12030"):return
 	expect(asks("inner_hoses")=="inner_nuts","then for the hoses and their nuts: "+asks("inner_hoses"))
 	if not await worked("inner_nut_1") or not await worked("inner_nut_2"):return
-	expect(couplings().action_error("inner_end_1")=="Lower the walkways from HIGH first.","the hose ends wait for the leg front up: "+couplings().action_error("inner_end_1"))
+	expect(couplings().action_error("inner_end_1")=="Lower the walkways","the hose ends wait for the leg front up: "+couplings().action_error("inner_end_1"))
 	if not await down("inner_hoses","l"):return
 	expect(asks("inner_hoses")=="done" and asks("thigh_harness")=="done" and rail.kit_error("roll",-1).is_empty(),"all the pages stay done and the leg may turn: %s"%asks("inner_hoses"))
 

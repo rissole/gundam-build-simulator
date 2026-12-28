@@ -83,7 +83,7 @@ func stage_errors(stage: String) -> Array[String]:
 	_need(errors,crane.station=="park" and crane.raised and crane.attached_count()==0 and not crane.moving and crane.motion.is_empty(),"Park the empty crane raised with no motion.")
 	var room=_equipment("orientation")
 	if stage in ORIENTATION_STAGES:
-		_need(errors,room!=null and room.manual=="none" and not room.released and not room.pin and room.door=="closed" and not (room.walked or room.jumped or room.crouched),"Close the fresh orientation room's door, with no manual held.")
+		_need(errors,room!=null and room.manual=="none" and not room.released and not room.pin and room.door=="closed" and not (room.walked or room.jumped or room.crouched or room.zoomed),"Close the fresh orientation room's door, with no manual held.")
 		_location(errors,"drive_cog","loose")
 		_need(errors,model.assemblies.drive_cog.slots.keys().all(func(sid):return sid=="base" or model.assemblies.drive_cog.slots[sid].is_empty()),"The drive cog must be unbuilt.")
 		_need(errors,model.items.keys().all(func(uid):return not model.items[uid].owner.is_empty() or model.items[uid].location==game.part_defs[uid].get("location","bin")),"Fresh workshop stock must remain at its authored source.")
@@ -210,7 +210,7 @@ func stage_errors(stage: String) -> Array[String]:
 			for id in ["booster_ring_1","booster_ring_2"]:
 				if stage=="backpack":
 					_location(errors,id,"station:"+game.runtime.definition(id).only_station)
-					_need(errors,model.milestone(id,"ready"),"Bolt the wedge ring to the screw ring.")
+					_need(errors,model.milestone(id,"ready"),"Finish the chamber rings on Workbench 4.")
 				else:_location(errors,id,"loose")
 			for id in ["booster_pump_1","booster_pump_2"]:
 				if stage in ["booster_rings","backpack"]:
@@ -485,6 +485,8 @@ func _transfer(task: String) -> String:
 	if error.is_empty() and crane.tasks[task].get("leg_clamps","")=="open":error=hold_by_ends(_equipment("leg_rail"))
 	if error.is_empty() and crane.tasks[task].get("leg_pose","")=="rear_up":error=turn_rear_up(_equipment("leg_rail"))
 	if not error.is_empty():return error
+	# Every supplied cradle trip starts just after H08, including the input fixtures.
+	if task=="engine_cradle":_fill("left_leg",_slots("left_leg",["rear_lug"]))
 	for front in crane.tasks[task].get("needs_front",[]):
 		error=gantry_front(front,true)
 		if not error.is_empty():return error
@@ -690,7 +692,7 @@ func _booster_rings() -> String:
 	for id in ["booster_ring_1","booster_ring_2"]:
 		var definition: Dictionary = game.runtime.definition(id)
 		var error: String = game.automation.suspend_at_station(id,definition.only_station)
-		if not error.is_empty():return "Clear Workbench 4 for the screw ring."
+		if not error.is_empty():return "Clear Workbench 4"
 		for sid in definition.manual[0].slots:_fill(id,[sid])
 		var latch: Node = _equipment("ring_catch")
 		if observer!=null:observer.before_control(latch,"pull:"+id)
@@ -700,7 +702,7 @@ func _booster_rings() -> String:
 		if error.is_empty():error = _park()
 		if not error.is_empty():return error
 		_fill(id,definition.ring_catch.groups["H-12035@track"])
-		if not game.model.milestone(id,"ready"):return "Bolt the wedge ring to the screw ring."
+		if not game.model.milestone(id,"ready"):return "Finish the chamber rings"
 	return ""
 
 func _booster_pumps() -> String:
@@ -795,7 +797,7 @@ func _pelvis() -> String:
 ## A leg's crane trips after its foot, in order; the right leg's armour is not
 ## built yet.
 static func leg_trips(side: String) -> Array:
-	return ["shin","fork","spar","engine_cradle","inner_cheek","inner_shell","outer_shell"] if side=="left" else ["shin","fork","spar"]
+	return ["shin","fork","spar","engine_cradle","inner_cheek","inner_shell","outer_shell","shroud"] if side=="left" else ["shin","fork","spar"]
 
 ## Connections the player fills by hand: no crane or machine brings the part.
 ## `docked`: those fitted on the hanging leg (author_leg_armour.py `docked`).
@@ -848,8 +850,7 @@ func _bench_engine() -> String:
 
 func index_engine() -> String:
 	var work = _equipment("work_stands")
-	var span: Dictionary = work.spans.bench_2_span
-	work.drag("both:"+span.stands[0],Vector2(PI-span.turn,PI/2-span.tilt)/work.SENSITIVITY)
+	work.set_pose("bench_2_span",_equipment("engine_crank").UPRIGHT)
 	return _equipment("service_crane")._ready_error("upper_engine")
 
 func _fit_engines() -> String:
@@ -906,13 +907,15 @@ func _leg_build(side: String, calf := false) -> String:
 		var trip: String=task if side=="left" else "right_"+task
 		error=_transfer(trip)
 		if not error.is_empty():return error
-		# On a leg rear up the crane lets the load go before its bolts, and only what is fitted
-		# there goes on, never before; the rest once the leg is front up again.
 		var rear_up: bool=crane.tasks[trip].get("leg_pose","")=="rear_up"
-		if rear_up:supply_rig(crane,false)
+		# On a gravity seat the rider releases and lifts the empty hook. Move it
+		# clear before the first walkway rises past the shroud to its screws.
+		if rear_up:
+			error=_park()
+			if not error.is_empty():return error
 		_fill(owner,hand_slots(owner).filter(func(sid):return game.model.slot_definition(owner,sid).get("fitting_only",false)==rear_up and not sid in THIGH_RUNS and sid!="lower_feeds" and not later.has(sid)))
 		error=_shut_latches(owner)
-		if error.is_empty() and rear_up:error=_knee_cylinders()
+		if error.is_empty() and task=="engine_cradle":error=_knee_cylinders()
 		if not error.is_empty():return error
 		if not crane.secured():return owner+" "+task+": Supplied structural fastening did not secure the load."
 		var braces=_equipment("joint_restraints")
@@ -920,8 +923,8 @@ func _leg_build(side: String, calf := false) -> String:
 			if fixture.owner!=owner or fixture.spec.milestone!=task+"_secured":continue
 			error=command(braces,"engage:"+fixture.id)
 			if not error.is_empty():return error
-		error=_park()
-		if error.is_empty() and rear_up and side=="left":
+		if not rear_up:error=_park()
+		if error.is_empty() and task=="engine_cradle":
 			error=_thigh_runs()
 			for gallery in ["gallery_l","gallery_r"]:
 				if error.is_empty():error=gallery_to(rail,gallery,1)

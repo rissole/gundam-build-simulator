@@ -8,6 +8,7 @@ extends "res://tests/kit/crane_ride_section.gd"
 ## the player is staged at the console and the hook is placed between phases;
 ## crane_teleport_input_test walks and flies.
 const Save=preload("res://scripts/workshop_save.gd")
+const Names=preload("res://scripts/player_names.gd")
 const AWAY := Vector3(5.5,.02,26.5)
 
 func run() -> void:
@@ -149,11 +150,12 @@ func in_the_way() -> void:
 	var platform=game.equipment.get_equipment("mobile_platform");var home: Transform3D=platform.global_transform
 	platform.global_position=Vector3(spot.x,home.origin.y,spot.z);await frames(3)
 	var error: String=await teleport_to_crane()
-	expect(error=="Move the mobile platform away from the crane teleporter." and ride.rider()==null and ride.phase=="","a mobile platform on the boarding spot refuses, by name: "+error)
+	expect(error=="Move the mobile platform" and ride.rider()==null and ride.phase=="","a mobile platform on the boarding spot refuses, by name: "+error)
 	platform.global_transform=home;await frames(3)
 	var part: Node3D=loose_part(spot+Vector3(0,.4,0));await frames(20)
 	error=await teleport_to_crane()
-	expect(error.begins_with("Move the ") and error.ends_with(" away from the crane teleporter.") and ride.rider()==null,"so does a part lying there: "+error)
+	var named: String=Names.brief(Names.part(game.model,game.model.items[part.uid].kind))
+	expect(error=="Move the "+named and ride.rider()==null,"so does a part lying there, the %s: %s"%[named,error])
 	clear_part(part);await frames(3)
 
 func loose_part(at: Vector3) -> Node3D:

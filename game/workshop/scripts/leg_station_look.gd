@@ -16,13 +16,19 @@ extends RefCounted
 ##   their slotted steel tips. LatchBolts and CarriageChain: a MultiMesh each.
 ## - Table: the flush deck, both walkways' ram sleeves and stairs.
 ## - Cart: side members on four wheels, drives, cradles, the clamp levers' arms.
-## - Per walkway: deck, leaf, HIGH work edge, two ram stages, two drop bars.
+## - Per walkway: deck, leaf, HIGH work edge, four ram stages, two drop bars.
 ##
 ## Places come from the layout (workshop.rail) and the controls' own constants
 ## (leg_rig_panel.gd); the numbers below are this drawing's own sections.
 const Kit = preload("res://scripts/rig_builder.gd")
 const PlatformKit = preload("res://scripts/platform_kit.gd")
 const RigPanel = preload("res://scripts/leg_rig_panel.gd")
+## The four tubes share the lift from the fixed collar to the deck's ram head.
+## At LOW their collars stack 21 mm apart. Even at the shroud stop (4.35 m)
+## each metre tube still has over 260 mm in the sleeve below.
+const RAM_RADII := [.122,.096,.070,.044]
+const RAM_COLLAR := 1.045
+const RAM_HEAD := .37
 
 ## Lead screws, as heavy as the legs' channels take: distance from the lane's
 ## centre, core radius (the thread stands out to 1.25 of it), metres per turn.
@@ -61,7 +67,7 @@ var slides: Node3D
 var screws: MultiMeshInstance3D
 var latches: MultiMeshInstance3D
 var chain: MultiMeshInstance3D
-## side (-1, 1) -> {deck, leaf, work_edge, stages, end_bar, head_bar, low, high, side}.
+## side (-1, 1) -> {deck, leaf, work_edge, stages, end_bar, head_bar, low, side}.
 var walkways: Dictionary = {}
 var _tip := 0.0
 var _latched := -1.0
@@ -365,7 +371,7 @@ func _walkway(side: int, segments: Array) -> void:
 	var d0: float = g.deck[0];var d1: float = g.deck[1];var z0: float = g.z[0];var z1: float = g.z[1]
 	var off := Kit.TUBE+.012
 	var deck := _node(title+"Deck",table);var leaf := _node("Leaf",deck);var edge := _node("WorkEdge",leaf)
-	walkways[side].merge({"deck":deck,"leaf":leaf,"work_edge":edge,"stages":[],"low":float(g.heights[1]),"high":float(g.heights[2]),"side":side})
+	walkways[side].merge({"deck":deck,"leaf":leaf,"work_edge":edge,"stages":[],"low":float(g.heights[1]),"side":side})
 	# The deck (y 0 at the walking surface): plates over the leaf's pocket, a
 	# 300 mm girder outside for the 5.3 m between the rams.
 	kit.begin(deck,title+"_deck")
@@ -388,9 +394,9 @@ func _walkway(side: int, segments: Array) -> void:
 	for k in g.towers.size():
 		var tz: Array = g.towers[k]
 		_s("%s_bolster%d"%[title,k],0,side,rx,Vector2(pocket-.30,pocket),Vector2(tz[0],tz[1]),"moving",gird)
-		_s("%s_ram_head%d"%[title,k],0,side,Vector2(g.tower_x[0],d1),Vector2(-.37,pocket-.30),Vector2(tz[0],tz[1]),"moving","%s_ram%d_stage2"%[title,k])
+		_s("%s_ram_head%d"%[title,k],0,side,Vector2(g.tower_x[0],d1),Vector2(-RAM_HEAD,pocket-.30),Vector2(tz[0],tz[1]),"moving","%s_ram%d_stage%d"%[title,k,RAM_RADII.size()])
 		for x: float in [rx.x+.05,d1-.05]:
-			for z: float in [float(tz[0])+.05,float(tz[1])-.05]:kit.bolt(Vector3(side*x,-.37,z),Vector3.DOWN,1.3)
+			for z: float in [float(tz[0])+.05,float(tz[1])-.05]:kit.bolt(Vector3(side*x,-RAM_HEAD,z),Vector3.DOWN,1.3)
 	# Rails to B6: outer edge, head end, a knee rail at the inner foot corner
 	# (the rolled calf passes over it), its end post the end bar's rest.
 	kit.rail_run(title+"_outer",Vector3(side*(d1+off),0,z0+.04),Vector3(side*(d1+off),0,z1+off),0.0,Vector3(-side,0,0),"moving",gird,"moving")
@@ -444,15 +450,16 @@ func _walkway(side: int, segments: Array) -> void:
 		kit.tube(id+"_rail",Vector3(side*.047,.476,seg.x+.036),Vector3(side*.047,.476,seg.y-.036),Kit.TUBE,"moving",id+"_post")
 	kit.finish()
 	# Both rams' stages move together: one node per stage.
-	for j in [1,2]:
+	for j in range(1,RAM_RADII.size()+1):
 		var stage := _node("%sStage%d"%[title,j],table)
 		kit.begin(stage,"%s_stage%d"%[title,j])
-		var r: float = .122 if j == 1 else .092
+		var r: float = RAM_RADII[j-1]
+		var inner := j == RAM_RADII.size()
 		for k in g.towers.size():
 			var c := _ram(side,k);var id := "%s_ram%d_stage%d"%[title,k,j]
-			# The outer stage ends just under its collar's top face.
-			kit.tube(id,c+Vector3(0,-1.02,0),c-Vector3(0,.002 if j == 1 else 0.0,0),r,"moving" if j == 1 else "chrome",("%s_ram%d_collar" if j == 1 else "%s_ram%d_stage1")%[title,k],16)
-			if j == 1:kit.tube(id+"_collar",c+Vector3(0,-.035,0),c,r+.014,"grip",id,16)
+			var carrier := "%s_ram%d_collar"%[title,k] if j == 1 else "%s_ram%d_stage%d"%[title,k,j-1]
+			kit.tube(id,c-Vector3.UP,c-Vector3(0,0.0 if inner else .002,0),r,"moving" if j == 1 else "chrome",carrier,12)
+			if not inner:kit.tube(id+"_collar",c+Vector3(0,-.018,0),c,r+.014,"grip",id,12)
 		kit.finish()
 		walkways[side].stages.append(stage)
 
@@ -472,7 +479,7 @@ func _table_walkway(side: int) -> void:
 		for dx: float in [-.165,.165]:
 			for dz: float in [-.135,.165]:kit.bolt(c+Vector3(dx,top+.03,dz),Vector3.UP,1.6)
 		kit.tube(id+"_sleeve",c+Vector3(0,top+.03,0),c+Vector3(0,.98,0),.145,"frame",id+"_base",16)
-		kit.tube(id+"_collar",c+Vector3(0,.98,0),c+Vector3(0,1.045,0),.165,"foundation",id+"_sleeve",16)
+		kit.tube(id+"_collar",c+Vector3(0,.98,0),c+Vector3(0,RAM_COLLAR,0),.165,"foundation",id+"_sleeve",16)
 		for dir: Vector3 in [Vector3.RIGHT,Vector3.LEFT,Vector3.FORWARD,Vector3.BACK]:
 			kit.gusset(id+"_gusset",c+dir*.138+Vector3(0,top+.03,0),dir,Vector3.UP,.055 if dir != Vector3.FORWARD else .03,.26,.018,"frame",id+"_base")
 	for k in 2:
@@ -656,12 +663,12 @@ func _pose_chain(axis: float) -> void:
 static func _pose_walkway(nodes: Dictionary, deck: float, inner: float) -> void:
 	_shift(nodes.deck,Vector3(0,deck,0))
 	_shift(nodes.leaf,Vector3(float(nodes.side)*inner,0,0))
-	var low: float = nodes.low;var high: float = nodes.high
+	var low: float = nodes.low
 	if nodes.work_edge.visible != (deck > low+.001):nodes.work_edge.visible = deck > low+.001
 	# The stages share the stroke: the inner stage's head stays under the deck.
-	var f := clampf((deck-low)/maxf(high-low,.001),0,1)
-	_shift(nodes.stages[0],Vector3(0,lerpf(low-.41,high-1.26,f),0))
-	_shift(nodes.stages[1],Vector3(0,deck-.37,0))
+	for j in RAM_RADII.size():
+		var y := lerpf(RAM_COLLAR,deck-RAM_HEAD,float(j+1)/RAM_RADII.size())
+		_shift(nodes.stages[j],Vector3(0,y,0))
 	# Both bars close as soon as the deck leaves its lowest working height.
 	var raised := 1.0-clampf((deck-low-.02)/.08,0,1)
 	PlatformKit.pose_bar(nodes.end_bar,raised);PlatformKit.pose_bar(nodes.head_bar,raised)

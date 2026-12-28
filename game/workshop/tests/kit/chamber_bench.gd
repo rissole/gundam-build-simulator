@@ -43,8 +43,9 @@ func round_trip(page: int) -> void:
 		var b: Dictionary = loaded.model.assemblies[id]
 		expect(a.location==b.location and a.slots==b.slots,id+" keeps all pieces fitted")
 		expect(before[id].made==after[id].made,id+" same test stops")
-		for key in ["stroke","turn","tilt"]:
-			expect(is_equal_approx(before[id].get(key,0.0),after[id].get(key,0.0)),id+" restores "+key)
+		expect(is_equal_approx(before[id].stroke,after[id].stroke),id+" restores the knob")
+	var turned: Basis = loaded.equipment.get_equipment("work_stands").stands[station].pose
+	expect(turned.is_equal_approx(work.stands[station].pose),"hangs there as it was turned: "+str(turned.get_euler()))
 	game.free()
 	adopt_ring(loaded)
 	game.manual_progress.pin(build,page)
