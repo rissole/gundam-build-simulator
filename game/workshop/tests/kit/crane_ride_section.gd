@@ -47,6 +47,21 @@ func fly_to(goal: Vector3, loaded: bool, tolerance: float = .12, limit: int = 15
 	if required:expect(false,"rider reaches "+str(goal)+" from "+str(ride.load_frame.origin if loaded else crane._beam_pose().origin)+": "+ride.blocked_reason)
 	return false
 
+## The landing lamps drawn anywhere, housing and lens together, and whether each has something solid within 3 cm under it.
+func lamps_drawn() -> Array:
+	var drawn: Array=[]
+	for node in ride.get_children():
+		if node is MeshInstance3D and node.mesh==ride.lamp_model.mesh and node.is_visible_in_tree():drawn.append(node)
+	return drawn
+
+func lamps_stand(when: String) -> void:
+	var drawn := lamps_drawn()
+	expect(drawn.size()==2,"the trip's two landing lamps are drawn "+when+": "+str(drawn.size()))
+	for lamp in drawn:
+		var at: Vector3=lamp.global_position
+		var under: Dictionary=game.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(at+Vector3.UP*.02,at+Vector3.DOWN*.03,PhysicsLayers.WORLD_MASK))
+		expect(not under.is_empty() and lamp.get_node("Lens").is_visible_in_tree(),"and each stands on something, its lens between base and cap: "+str(at))
+
 ## No crane rig part may pass through the platform where the rider stands.
 func rig_clear(when: String) -> void:
 	var deck: Vector3=ride._deck_world()

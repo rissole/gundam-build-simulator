@@ -14,6 +14,7 @@ const World = preload("res://scripts/workshop_world.gd")
 const EquipmentFactory = preload("res://scripts/equipment_factory.gd")
 const ShaderWarmup = preload("res://scripts/shader_warmup.gd")
 const VisualModels = preload("res://scripts/visual_models.gd")
+const Payoff = preload("res://scripts/payoff.gd")
 ## Pad-era placement lives in workshop_world.gd; these are read through `game`.
 const FOOT_CENTER = World.FOOT_CENTER
 const PREP_BASIS = World.PREP_BASIS
@@ -74,6 +75,8 @@ var stage_notice: String = ""
 var staging: bool = false
 ## The save slot. Empty (no saving) unless this is a normal launch; tests opt in.
 var save_path: String = ""
+## Where the crane keys a player has used are kept (crane_keys.gd). A player's launch only, as the save is; tests name their own.
+var crane_keys_path: String = ""
 var save: RefCounted
 var scripted_controls: Dictionary = {}
 var config: Dictionary
@@ -86,9 +89,11 @@ var part_defs: Dictionary = {}
 var type_sources: Dictionary = {}
 var ghost: MeshInstance3D
 var ghost_material: StandardMaterial3D
-## Template for the green completion flash. Each flash fades its own copy; the
-## template exists from startup so the browser shader warm-up compiles it.
-var milestone_material: StandardMaterial3D
+## Template for the light on a finished build (payoff.gd). Each runs its own copy;
+## the template exists from startup so the browser shader warm-up compiles it.
+var milestone_material: ShaderMaterial
+## The dimmed hall and the band of light when a build or a section is finished.
+var payoff: Node
 var ghost_assembly_signature: String = ""
 ## The manual's one cone and edge arrow, shared by control and placement cues.
 var manual_cue_marker: Node3D
@@ -117,6 +122,8 @@ var chime: AudioStreamPlayer
 var started: bool = false
 ## The loading bar while startup or stage preparation runs; null otherwise.
 var loading: LoadingScreen
+## No sound until the player is in (_hush); null when nothing was hushed.
+var silence: Node
 ## First-run step times (ms; native desktop, warm-up from Chrome on an M2, 2026-12-19)
 ## until a run stores its own.
 const STARTUP_MS = {"content":50,"world":125,"foot":220,"leg sources":440,"mirrored sources":305,
@@ -157,6 +164,7 @@ func _ready() -> void:
 	steps.append_array([["equipment",_build_equipment_and_builds],["save",_open_save],
 		["stock",_place_player_and_stock],["interface",func():_make_ghost();_make_guidance();_make_hud()]])
 	if not automated_test:
+		_hush()
 		var names: Array = steps.map(func(entry):return entry[0])
 		names.append("state")
 		if ShaderWarmup.needed(self):names.append("warmup")
@@ -234,8 +242,9 @@ func _open_save() -> String:
 	# Player launches keep a save; tests and tools (custom SceneTree scripts) never
 	# touch it. A --stage launch starts from its stage, never the save, but Save
 	# overwrites the slot with the progress made from there.
-	if save_path.is_empty() and not automated_test and get_tree().get_script() == null:
-		save_path = Save.PATH
+	if not automated_test and get_tree().get_script() == null:
+		if save_path.is_empty():save_path = Save.PATH
+		crane_keys_path = preload("res://scripts/crane_keys.gd").PATH
 	save = Save.new(self,save_path)
 	staging = not start_stage.is_empty()
 	# Closing the window is Save & quit (see _notification).
@@ -244,7 +253,7 @@ func _open_save() -> String:
 	restored_save = not staging and save.load_saved()
 	# Restored and supplied milestones are not new: no toast or chime at startup.
 	for id in builds:
-		prepared_flags[id] = build_prepared(id)
+		prepared_flags[id] = build_finished(id)
 		completed_flags[id] = build_complete(id)
 	return flag
 
@@ -253,6 +262,7 @@ func _place_player_and_stock() -> void:
 	# A fresh workshop starts in the orientation room behind the west wall.
 	var room = equipment.get_equipment("orientation")
 	if room != null and not room.released:player_controller.spawn(room.start_pose())
+	_teach_again()
 	storage = preload("res://scripts/part_storage.gd").new(self)
 	add_child(storage)
 	storage.setup()
@@ -261,9 +271,15 @@ func _place_player_and_stock() -> void:
 	save.place_builds()
 	save.place_player()
 
+## Play starting in the orientation room, by a new workshop or that stage, may be a
+## second person's on this computer: what the last one learnt is forgotten.
+func _teach_again() -> void:
+	var room = equipment.get_equipment("orientation")
+	if staging or room == null or room.released:return
+	equipment.get_equipment("service_crane").ride.controls_ui.teach_again()
+
 func _make_ghost() -> void:
-	milestone_material = primitives.new_material(Color(0.25,0.95,0.68,0.6),0,true)
-	milestone_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	milestone_material = Payoff.new_material()
 	ghost_material = primitives.new_material(SNAP_READY_COLOR,0.0)
 	ghost_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
 	ghost_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -289,10 +305,14 @@ func _make_guidance() -> void:
 	manual_placement_guidance = preload("res://scripts/manual_placement_guidance.gd").new()
 	add_child(manual_placement_guidance)
 	manual_placement_guidance.setup(self)
+	payoff = Payoff.new()
+	add_child(payoff)
+	payoff.setup(self)
 
 func _make_hud() -> void:
 	hud = HUD.new()
 	hud.game = self
+	hud.step_panel.given = save.given
 	add_child(hud)
 	hud.open_manual("foot")
 
@@ -308,6 +328,7 @@ func _start(flag: String) -> void:
 	if loading != null:
 		loading.finish()
 		loading = null
+	if silence != null:silence.finish()
 	set_paused(false)
 	started = true
 	if automated_test:
@@ -402,12 +423,19 @@ func set_paused(value: bool) -> void:
 	if value and is_instance_valid(manual_control_guidance):manual_control_guidance.clear()
 	if value and is_instance_valid(manual_placement_guidance):manual_placement_guidance.clear()
 	if value and is_instance_valid(manual_cue_marker):manual_cue_marker.clear()
+	if value and is_instance_valid(payoff):payoff.cancel()
 	if desktop_input != null:desktop_input.capture_mouse(not value)
 	if hud:
 		hud.pause_panel.visible = value
 		hud.crosshair.visible = not value
 		if value: hud.target_panel.visible = false
 		hud.show_pause(value)
+
+func _hush() -> void:
+	if silence == null:
+		silence = preload("res://scripts/build_silence.gd").new()
+		add_child(silence)
+	silence.begin()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if loading != null and not started:return
@@ -580,7 +608,10 @@ func apply_carry_intent(body: WorkshopPart, delta: float) -> void:
 	body.update_grip(delta)
 	if body.recovery_waiting and not was_waiting:
 		var caught: String = preload("res://scripts/player_names.gd").body(model,body)
-		hud.toast("%s is caught. Step back into clear space." % ("The part" if caught.is_empty() else caught))
+		var id := body.get_instance_id()
+		hud.tell("%s is caught. Step back into clear space." % ("The part" if caught.is_empty() else caught),func():
+			var part = instance_from_id(id)
+			return part != null and part.held and part.recovery_waiting)
 
 ## A build's solids: one collider a piece, all on the top build's body. Pocket hardware
 ## seldom has any, so most bolts change nothing and the solids already there stay.
@@ -769,24 +800,22 @@ func _state_changed() -> void:
 		for id in _variant_owners():components.refresh_model_variants(id)
 	if storage:storage.refresh()
 	for id in builds:
-		if build_prepared(id) and not prepared_flags.get(id,false):_milestone(id)
+		if build_finished(id) and not prepared_flags.get(id,false):_milestone(id,build_prepared(id))
 		if build_complete(id) and not completed_flags.get(id,false):_milestone(id)
-		prepared_flags[id] = build_prepared(id)
+		prepared_flags[id] = build_finished(id)
 		completed_flags[id] = build_complete(id)
 	var errors = model.integrity_errors()
 	assert(errors.is_empty(),"; ".join(errors))
 
-## A finished build glows and chimes; the build itself and the step panel show
-## the result, so no toast (AGENTS.md "Player-facing text", rule 5).
-func _milestone(owner: String) -> void:
-	if chime and DisplayServer.get_name() != "headless":chime.play()
-	var glow: StandardMaterial3D = milestone_material.duplicate()
-	var glowing_mesh: MeshInstance3D = bodies[owner].get_child(0)
-	glowing_mesh.material_overlay = glow
-	var tween = create_tween()
-	tween.tween_property(glow,"albedo_color:a",0.0,1.8)
-	tween.tween_callback(func():
-		if is_instance_valid(glowing_mesh) and glowing_mesh.material_overlay == glow:glowing_mesh.material_overlay = null)
+## A finished build dims the hall and lights up, and chimes; the build itself and
+## the step panel show the result, so no toast (AGENTS.md "Player-facing text",
+## rule 5). Nothing while a stage is prepared: that work isn't the player's. A build
+## finished by its "ready" milestone has never chimed, and adds no sound now
+## (user, 2026-12-29).
+func _milestone(owner: String, chimes: bool = true) -> void:
+	if staging or payoff == null:return
+	if chimes and chime and DisplayServer.get_name() != "headless":chime.play()
+	payoff.celebrate(owner)
 
 func reset_demo() -> void:
 	# Reloading restores the saved workshop, if any, or re-runs a --stage launch or
@@ -833,13 +862,14 @@ func run_stage(stage: String) -> String:
 		var unknown = "Unknown stage '"+stage+"'. Use one of: "+", ".join(Stages.ALL)
 		staging = false
 		set_paused(true)
-		if is_instance_valid(hud):hud.toast(unknown)
+		if is_instance_valid(hud):hud.tell(unknown)
 		# Headless suites already record the returned message. push_error would
 		# fail the regression runner, which treats every ERROR line as a failure.
 		if not automated_test:push_error(unknown)
 		return unknown
 	var title: String = Stages.TITLES[stage]
 	staging = true
+	_hush()
 	# Asked before automated_test is raised below, which would always say no.
 	var warm: bool = ShaderWarmup.needed(self)
 	# Block live input before the loading bar's first frame, not after it appears.
@@ -865,12 +895,17 @@ func run_stage(stage: String) -> String:
 	automated_test = was_automated
 	if warm:await ShaderWarmup.run(self,stage_loading)
 	if stage_loading != null:stage_loading.finish()
+	silence.finish()
 	stage_notice=("Started at "+title+" · earlier steps supplied") if error.is_empty() else ("Stage preparation stopped: "+error)
 	# The prepared stage is the baseline: only the player's own progress is unsaved.
 	save.settle()
 	staging = false
+	_teach_again()
 	set_paused(not error.is_empty())
-	if is_instance_valid(hud):hud.toast(stage_notice,error.is_empty());hud.refresh_session_status()
+	if is_instance_valid(hud):
+		if error.is_empty():hud.toast(stage_notice,true)
+		else:hud.tell(stage_notice)
+		hud.refresh_session_status()
 	if not error.is_empty():push_error("Stage "+stage+": "+error)
 	return error
 

@@ -11,11 +11,24 @@ const EquipmentButton = preload("res://scripts/equipment_button.gd")
 var _held_control: Dictionary = {}
 var _interact_held = false
 var _drag := {}
+## While a click acts on the thing aimed at: a refusal gives the reason on its prompt (hud.gd toast()).
+var clicking := false
 ## After a spin that ended in hand: seconds its leftover pull is kept from the
 ## view, and its way (1 down the screen, -1 up).
 const PULL_SETTLE = .2
 var _pull_left := 0.0
 var _pull_way := 0
+## Zoom: camera degrees a mouse notch, and the narrowest and widest view.
+const ZOOM_STEP = 5.0
+const ZOOM_RANGE = [42.0,85.0]
+## A wheel event this long after the last one starts a new scroll, and counts for
+## at least this much of a notch: a slow mouse notch in Chrome on a Mac is 4 pixels.
+const SCROLL_REST_MSEC = 150
+const SCROLL_FIRST = .4
+## Whether a wheel event says how far it scrolled. The browser sends a trackpad's
+## every small scroll as a wheel press; on a Mac's desktop only a mouse sends those.
+var sized_wheel := not OS.has_feature("macos")
+var _scrolled_msec := -SCROLL_REST_MSEC
 # Browser pointer lock. Only menus free the mouse; see watch_pointer_lock().
 var _lock_wanted := false
 var _lock_held := false
@@ -223,11 +236,34 @@ func handle(event: InputEvent) -> void:
 		var control_click = (OS.has_feature("macos") or OS.has_feature("web_macos")) and event.button_index == MOUSE_BUTTON_RIGHT and event.ctrl_pressed
 		if event.button_index == MOUSE_BUTTON_LEFT or control_click:
 			if event.double_click:game._update_target()
+			clicking = true
 			if game.target.get("input","")=="drag":_begin_drag(event)
 			else:game.attach()
+			clicking = false
 		elif event.button_index == MOUSE_BUTTON_RIGHT:_grab_work()
-		elif event.button_index == MOUSE_BUTTON_WHEEL_UP: game.camera.fov = maxf(42,game.camera.fov-5)
-		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN: game.camera.fov = minf(85,game.camera.fov+5)
+	if not dragging():zoom_with(event)
+
+## Zooms if `event` is a wheel, or two fingers scrolling or pinching on a Mac's trackpad, on the
+## desktop: a browser sends both as a wheel, whose unit the scroll shares. Also for a modal handler
+## that leaves the player the view (the crane).
+func zoom_with(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:_zoom(-_notches(event))
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:_zoom(_notches(event))
+	elif event is InputEventPanGesture:_zoom(event.delta.y)
+	elif event is InputEventMagnifyGesture and event.factor > 0.0:
+		game.camera.fov = clampf(game.camera.fov/event.factor,ZOOM_RANGE[0],ZOOM_RANGE[1])
+
+func _zoom(notches: float) -> void:
+	game.camera.fov = clampf(game.camera.fov+clampf(notches,-1.0,1.0)*ZOOM_STEP,ZOOM_RANGE[0],ZOOM_RANGE[1])
+
+## How much of a mouse notch a wheel event is. Counting each as a whole one, a
+## single swipe on a trackpad ran the zoom from end to end in the browser.
+func _notches(event: InputEventMouseButton) -> float:
+	var now := Time.get_ticks_msec()
+	var first := now-_scrolled_msec >= SCROLL_REST_MSEC
+	_scrolled_msec = now
+	return maxf(event.factor,SCROLL_FIRST if first else 0.0) if sized_wheel else 1.0
 
 ## E at the aimed target: latch a hold control, otherwise interact.
 func _use_target(shift: bool) -> void:

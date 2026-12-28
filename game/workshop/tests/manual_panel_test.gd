@@ -15,6 +15,8 @@ func run() -> void:
 	expect(panel.step_number.text=="STEP 1 OF 18" and panel.page_title.text=="Outer rear rail" and panel.page_title.get_parent()==panel.step_number.get_parent(),"the step number sits beside the part name")
 	expect(panel.goal_label.text=="Lay FA-100-A in the outer rear jaws.","The frame goal names the starting piece and the rig jaws")
 	expect(not panel.objective_rows.visible and panel.objective_rows.get_child_count()==0 and not panel.goal_rule.visible,"a single instruction has no duplicate row or extra rule")
+	var ahead: Dictionary = game.manual_progress.tracked().chapter.steps[10]
+	expect(ahead.title=="Roll upright" and game.manual_progress.status("foot",8)=="done" and not true in panel.strip.shown.done,"on the bar, a cradle that already stands right is no step done")
 	expect(panel.diagram.find_children("*","Label",true,false).is_empty(),"the HUD drawing has no repeated caption")
 	for surface in [panel.manual,game.hud.target_panel]:
 		expect(surface.get_theme_stylebox("panel").bg_color==Color("202d35"),"solid slate behind the panel and prompt")

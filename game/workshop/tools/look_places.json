@@ -2327,6 +2327,118 @@
    "turned": [180, 0]
   },
   {
+   "id": "refused-press",
+   "title": "A click refused: the red tag above the crosshair, the ghost clear below it",
+   "stage": "foot",
+   "feet": [11.6, 0, 7.3],
+   "look": [13.62, 0.917, 5.1],
+   "hud": "play",
+   "first": [{"feet": [10.3, 0, -1.74], "look": [11.9, 0.5, -1.74], "press": "E"}],
+   "holding": "FA-100",
+   "click": true
+  },
+  {
+   "id": "bar-half",
+   "title": "The chapter's bar with the current step part done",
+   "stage": "actuator",
+   "page": "Close the housing",
+   "row": 3,
+   "by": "pitch",
+   "feet": [0.2, 0, 1.2],
+   "look": [0, -0.03, 0],
+   "hud": "play"
+  },
+  {
+   "id": "bar-long",
+   "title": "The bar of the longest chapter, 58 steps",
+   "stage": "left_leg_build",
+   "page": "Feed manifold and outer hoses",
+   "row": 7,
+   "feet": [16.2, 3.25, 16.0],
+   "look": [14.28, 4.05, 16.05],
+   "hud": "play"
+  },
+  {
+   "id": "payoff-bench",
+   "title": "The pitch drive finished on the bench, the light halfway",
+   "stage": "actuator",
+   "page": "Seat & pin actuator",
+   "by": "pitch",
+   "feet": [0.2, 0, 1.6],
+   "look": [0, -0.03, 0],
+   "hud": "play",
+   "payoff": {"owner": "pitch", "at": 0.7}
+  },
+  {
+   "id": "payoff-bench-glow",
+   "title": "The pitch drive at the end of its light, all of it glowing",
+   "stage": "actuator",
+   "page": "Seat & pin actuator",
+   "by": "pitch",
+   "feet": [0.2, 0, 1.6],
+   "look": [0, -0.03, 0],
+   "hud": "play",
+   "payoff": {"owner": "pitch", "at": 1.4}
+  },
+  {
+   "id": "payoff-foot",
+   "title": "The finished left foot, the light halfway along",
+   "stage": "hip_frame",
+   "feet": [10.6, 0, 4.4],
+   "look": [14.1, 1.3, 5.3],
+   "hud": "play",
+   "payoff": {"owner": "foot", "section": true, "at": 1.3, "timed": true}
+  },
+  {
+   "id": "payoff-leg",
+   "title": "The finished left leg in its rig, the light halfway along",
+   "stage": "left_leg_dock",
+   "feet": [21.4, 0, 11.6],
+   "look": [14.1, 2.6, 9.0],
+   "hud": "play",
+   "payoff": {"owner": "left_leg", "section": true, "at": 1.3}
+  },
+  {
+   "id": "payoff-robot",
+   "title": "The whole robot at its last screw, the light at its chest",
+   "stage": "complete",
+   "feet": [13, 0, 9.0],
+   "look": [13, 9.5, 29],
+   "hud": "play",
+   "payoff": {"owner": "pelvis", "section": true, "at": 1.6, "timed": true}
+  },
+  {
+   "id": "crane-keys-waiting",
+   "title": "The crane's keys as the controls are first taken, aimed at Operate",
+   "stage": "pelvis",
+   "ride": 0,
+   "hud": "play"
+  },
+  {
+   "id": "crane-keys-load",
+   "title": "The crane's keys over the hip, looking down at it",
+   "stage": "pelvis",
+   "ride": 1.0,
+   "look": [3.25, 1.2, 13],
+   "hud": "play"
+  },
+  {
+   "id": "crane-landing-lamps",
+   "title": "The right arm on the hook over the Limb Bay, its two landing lamps on the floor beside the rig",
+   "stage": "right_arm",
+   "ride": "landing",
+   "feet": [10.9, 0, 15.6],
+   "look": [13.2, 0.6, 13.6]
+  },
+  {
+   "id": "orientation-movement",
+   "title": "Orientation room, the movement step with its Zoom row",
+   "stage": "orientation",
+   "first": [{"feet": [-33.6, 5.04, 3.2], "look": [-31.96, 6.0, 2.29], "press": "E"}],
+   "look": [-28, 6.2, 3.2],
+   "hud": "play"
+  },
+  {
    "id": "cue-drawers",
    "title": "Arrow on the drawers a step fetches from",
    "stage": "foot",

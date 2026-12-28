@@ -367,7 +367,7 @@ func record_rest(equipment: Node) -> void:
 	_rest[equipment.equipment_id] = equipment.capture()
 
 ## Errors always show text: a machine that becomes held by an obstruction or an
-## unmet condition says why once, as a toast. Its first tick after start or load
+## unmet condition says why once, on the red tag. Its first tick after start or load
 ## only records, so a restored hold stays quiet until it changes. Machines that
 ## print their own reason (`reports_holds_itself`) are skipped.
 func _report_holds(items: Array, game: Node) -> void:
@@ -376,7 +376,7 @@ func _report_holds(items: Array, game: Node) -> void:
 		if not reason is String or equipment.get("reports_holds_itself") == true:continue
 		var id: String = equipment.equipment_id
 		var known: bool = _held.has(id)
-		if known and reason != _held[id] and not reason.is_empty() and game != null and is_instance_valid(game.get("hud")):game.hud.toast(reason)
+		if known and reason != _held[id] and not reason.is_empty() and game != null and is_instance_valid(game.get("hud")):game.hud.tell(reason)
 		_held[id] = reason
 
 ## Save state for every machine except `skipped`: live when at rest, otherwise

@@ -122,7 +122,7 @@ static func evaluate(game, owner: String, page: Dictionary) -> Dictionary:
 				var count: Vector2i = machine.manual_count(objective)
 				if count.y >= 0:counts[i] = "%d/%d"%[count.x,count.y]
 				# An independent objective ticks on its own effect, in any order
-				# (the movement rows: walk, jump, crouch).
+				# (the movement rows: walk, jump, crouch, zoom).
 				if bool(objective.get("independent",false)):
 					var effect: Dictionary = machine.manual_effect(objective)
 					ticked[i] = not effect.is_empty() and _state_matches(effect,machine.manual_state())
@@ -196,6 +196,36 @@ static func evaluate(game, owner: String, page: Dictionary) -> Dictionary:
 			var op := str(objectives[i].get("op",""))
 			if (op == "fit" or op == "seat" or (op == "operate" and objectives[i].get("slots") is Array)) and not ticked[i]:fits_complete = false
 	return {"ticked":ticked,"counts":counts,"current":current,"fits_complete":fits_complete,"machine_complete":sequence.is_empty() or latest == sequence.size()-1,"started":started}
+
+## Rows that say nothing of the player's work: right before the page began.
+static func already_right(page: Dictionary, state: Dictionary) -> Array:
+	var objectives: Array = page.get("objectives",[])
+	return range(objectives.size()).filter(func(i):return bool(objectives[i].get("hide_when_met",false)) and state.get("ticked",[]).size() > i and state.ticked[i])
+
+## Whether a page has parts to fit, and not only machines to work.
+static func takes_parts(page: Dictionary) -> bool:
+	var objectives: Array = page.get("objectives",[])
+	return objectives.is_empty() or objectives.any(func(objective):return str(objective.get("op","")) != "operate" or objective.get("slots") is Array)
+
+## How far a page is, 0 to 1. Every action weighs the same: each piece or turn a
+## row counts, and each row without a count. `given` rows are left out.
+static func fraction(game, owner: String, page: Dictionary, state: Dictionary, given: Array = []) -> float:
+	var total := 0
+	var done := 0
+	var ticked: Array = state.get("ticked",[])
+	for i in ticked.size():
+		if i in given:continue
+		var count: PackedStringArray = str(state.counts[i]).split("/")
+		var pieces: int = maxi(1,int(count[1])) if count.size() == 2 else 1
+		total += pieces
+		if ticked[i]:done += pieces
+		elif count.size() == 2:done += mini(pieces,int(count[0]))
+	# A page without rows is its slots.
+	if ticked.is_empty():
+		for sid in page.get("slots",[]):
+			total += 1
+			if _filled(game,owner,str(sid)):done += 1
+	return float(done)/total if total > 0 else 0.0
 
 ## `evals` may carry evaluate() results already computed for `steps`.
 static func done_states(game, steps: Array, evals: Array = []) -> Array[bool]:

@@ -82,7 +82,7 @@ func build(root: Control) -> void:
 	col.add_child(grid)
 	grid.add_child(_control_group("Move & inspect",[
 		[["W","A","S","D"],"Walk / pump rope swing"],[["~Mouse"],"Look around"],[["~Hold","Shift"],"Walk faster"],
-		[["Space"],"Jump / rope up"],[["C"],"Crouch / stand · hold: rope down"],[["~Mouse wheel"],"Zoom in / out"]]))
+		[["Space"],"Jump / rope up"],[["C"],"Crouch / stand · hold: rope down"],[["~Scroll"],"Zoom in / out"]]))
 	grid.add_child(_control_group("Parts & pockets",[
 		[["E"],"Stock / carry / operate equipment"],[["1","~–","0"],"Select pocket"],
 		[["Q"],"Unclip rope / set down component"],[["B"],"Clear selected pocket"]]))
@@ -168,13 +168,17 @@ func refresh_session_status() -> void:
 func _save_clicked() -> void:
 	var error: String = hud.game.save.save_now()
 	confirm_quit = false
-	save_message = "Saved, with your position." if error.is_empty() else "Not saved: "+error
+	if not error.is_empty():
+		show_save_error(error)
+		return
+	save_message = "Saved, with your position."
 	refresh_session_status()
 
 ## A refused Save & quit or window close keeps the game paused here with the reason.
 func show_save_error(error: String) -> void:
 	save_message = "Not saved: "+error
 	refresh_session_status()
+	hud.tell(save_message)
 
 func _quit_clicked() -> void:
 	if not _saving() or confirm_quit or not hud.game.save.unsaved():

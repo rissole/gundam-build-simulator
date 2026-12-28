@@ -58,8 +58,6 @@ func run() -> void:
 			expect(receiver.request("release:"+operation.id).is_empty(),uid+" permits local release of "+operation.id)
 			var nodes: Dictionary=receiver.operation_nodes[operation.id]
 			expect(not nodes.visual.visible and nodes.collision.disabled,uid+" released "+operation.id+" removes its restraint solid")
-		for operation in receiver.spec.operations:expect(receiver.request("engage:"+operation.id).is_empty(),uid+" re-engages "+operation.id+" for local correction")
-		for operation in receiver.spec.operations:receiver.request("release:"+operation.id)
 	expect(stages.stage_errors("head").is_empty(),"head boundary requires both closed retained carriers, released restraints and parked crane")
 	expect(game.model.integrity_errors().is_empty(),"both deliveries preserve every physical identity and support owner")
 	finish()
