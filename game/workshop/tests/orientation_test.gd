@@ -6,6 +6,7 @@ extends "res://tests/kit/harness.gd"
 ## FAB-1's wreck and the backup manual's case at the stair foot, saved state, the
 ## stair down to the hangar, and later stages starting past the room.
 const Stages = preload("res://scripts/build_stages.gd")
+const WorkTurning = preload("res://tests/kit/work_turning.gd")
 var CRANE_KEYS := "user://crane-keys-orientation-test-%d.json"%OS.get_process_id()
 func _initialize() -> void:call_deferred("run")
 
@@ -220,7 +221,7 @@ func run() -> void:
 	var side_driver:=PlayerDriver.new(game)
 	var side_seen:=func():return ["H-12025__001","H-12025__002"].map(func(sid):return game.targeting.can_see(game.components.slot_point("drive_cog",sid),game.components.receiving_bodies("drive_cog",sid),false,game.components.sight_depth("drive_cog",sid)))
 	await side_driver.stage_aim("hidden screw seat",game.components.slot_point("drive_cog","H-12025__001"),side_feet,20)
-	expect(side_seen.call()==[false,false] and game.target.get("sid","")=="H-12025__001" and game.manual_placement_guidance.turn_way.get("station","")=="prep5" and game.manual_cue_marker.arc.visible,"from the side the hidden seats still show the turn arc")
+	expect(side_seen.call()==[false,false] and game.target.get("sid","")=="H-12025__001" and game.manual_placement_guidance.turn_way.get("station","")=="prep5" and not game.manual_cue_marker.arc.visible and WorkTurning.new(game,side_driver).glows_through("drive_cog","H-12025__001"),"from the side the hidden seats glow through the cog, and a click brings one round")
 	var part_turn:=.5
 	stands.set_pose("prep5",Basis(Vector3.UP,part_turn))
 	await physics_frame

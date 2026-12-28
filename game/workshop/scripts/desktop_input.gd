@@ -331,6 +331,9 @@ func _grab_work(button: int) -> void:
 ## The hold whose work is in the hand, or "".
 func turning() -> String:return _turn.get("station","")
 
+## Whether it stays there by itself, R having been tapped.
+func turn_latched() -> bool:return _turn.get("latched",false)
+
 func _keep_turning(delta: float) -> void:
 	_turn.time += delta
 	var stands: Node = game.equipment.get_equipment("work_stands")

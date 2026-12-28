@@ -87,8 +87,8 @@ func build(root: Control) -> void:
 		[["E"],"Stock / carry / operate equipment"],[["1","~–","0"],"Select pocket"],
 		[["Q"],"Unclip rope / set down component"],[["B"],"Clear selected pocket"]]))
 	grid.add_child(_control_group("Build & rotate",[
-		[["LMB"],"Attach at the preview · bring its place round"],[["R","~+ mouse"],"Turn work on a workbench"],
-		[["~Hold","Shift"],"Turn in eighths"]]))
+		[["LMB"],"Attach · bring a hidden place round"],[["R","~+ mouse"],"Turn work on a workbench"],
+		[["~Hold","Shift"],"Snap while turning"]]))
 	grid.add_child(_control_group("Manual & menu",[
 		[["M","~Manual ·","Tab"],"Hide panel"],[["Esc"],"Pause / resume"]]))
 	session_label = hud.label("",12,hud.muted)

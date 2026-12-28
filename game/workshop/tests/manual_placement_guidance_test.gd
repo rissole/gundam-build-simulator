@@ -60,7 +60,9 @@ class Stands extends Node:
 	func seen(found: Dictionary) -> bool:return not hidden.get(found.sid,false)
 	func offer() -> Dictionary:return offered
 	func way_round(at: String,_found: Array) -> Dictionary:return {"station":at,"axis":Vector3.UP*signf(angle),"angle":absf(angle)}
-	func point_way(marker: Node3D,way: Dictionary) -> void:marker.turn_around(Vector3.UP,Vector3(0,0,-2),AABB(Vector3(-.5,-.5,-2.5),Vector3.ONE),way.axis.y)
+	var at_work=false
+	func attended(id: String) -> bool:return at_work and id==station
+	func point_way(marker: Node3D,way: Dictionary) -> void:marker.turn_around(Vector3.UP*way.axis.y,Vector3(0,0,-2),.5)
 class Registry extends RefCounted:
 	var stands: Node
 	func get_equipment(id: String) -> Node:return stands if id=="work_stands" else null
@@ -108,7 +110,7 @@ func shown(cue) -> int:return cue.component_ghosts.filter(func(g):return g.visib
 func lead(cue) -> float:
 	var pivot: Vector3=game.stations.near.global_position
 	var to_eye: Vector3=game.camera.global_position-pivot;to_eye.y=0
-	var to_head: Vector3=cue.cue_marker.arc_head.global_position-pivot;to_head.y=0
+	var to_head: Vector3=cue.cue_marker.arc_line[-1]-pivot;to_head.y=0
 	return to_eye.cross(to_head).y
 
 func run() -> void:
@@ -133,7 +135,6 @@ func run() -> void:
 	expect(cue.material.shader.code.contains("depth_test_disabled"),"The glow renders through intervening geometry")
 	game.camera.position=Vector3(3,0,10);cue.update()
 	expect(cue.cue_marker.marker.visible and cue.cue_marker.pointed==Vector3(2,0,0),"From afar, the cone points at the nearest destination itself, not between them")
-	expect(cue.cue_marker.material.shader==cue.material.shader and cue.cue_marker.arc_head.material_override==cue.cue_marker.material,"The turn arc shares the glow's shader, so it needs no extra compile")
 	var near_size: Vector2=cue.cue_marker.marker.covers().size
 	game.camera.position=Vector3(3,0,20);cue.update()
 	expect(cue.cue_marker.marker.covers().size.is_equal_approx(near_size) and near_size.y>30,"The arrow keeps its size on screen at any distance: "+str(near_size))
@@ -250,10 +251,14 @@ func turn_cue(cue) -> void:
 	cue.update()
 	expect(cue.turn_way.is_empty() and not cue.cue_marker.arc.visible and cue.component_ghosts[0].material_override==cue.material,"Destinations in view keep their pulse, with no turn cue")
 	stands.hidden={"bolt_a":true,"bolt_b":true};cue.update()
-	expect(cue.turn_way.get("station","")=="near" and cue.cue_marker.arc.visible and shown(cue)==2 and cue.component_ghosts.slice(0,2).all(func(g):return g.material_override==cue.faint_material),"When every destination faces away on its bench, the arc shows and their glows go faint")
-	expect(cue.faint_material.shader==cue.material.shader and cue.faint_material.get_shader_parameter("dim_alpha")==cue.faint_material.get_shader_parameter("bright_alpha"),"The faint glow is the same shader, held steady")
-	expect(cue.cue_marker.arc_head.material_override==cue.cue_marker.material and cue.cue_marker.arc_dashes.all(func(d):return d.material_override==cue.cue_marker.material),"The arc is drawn in the marker's own glow")
-	expect(cue.cue_marker.arc_head.global_position.y<game.stations.near.global_position.y-0.15,"The arc sits under the work")
+	expect(cue.turn_way.get("station","")=="near" and cue.cue_marker.arc.visible and shown(cue)==2 and cue.component_ghosts.slice(0,2).all(func(g):return g.material_override==cue.hidden_material),"When every destination faces away on its bench, the arc shows and they glow through the work")
+	expect(cue.hidden_material.shader==cue.material.shader and cue.hidden_material.get_shader_parameter("dim_alpha")>=.4,"That glow is the same shader, never weak")
+	var arc: Control=cue.cue_marker.arc
+	expect(arc.color==Marker.AMBER and arc._layers.map(func(layer):return layer[1])==cue.cue_marker.marker._layers.map(func(layer):return layer[1]),"The arc is drawn as the arrow is: amber, a dark rim, a pale hairline")
+	expect(arc._layers.all(func(layer):return not Geometry2D.triangulate_polygon(layer[0]).is_empty()),"in whole shapes")
+	stands.at_work=true;cue.update()
+	expect(not arc.visible and cue.component_ghosts.slice(0,2).all(func(g):return g.visible and g.material_override==cue.hidden_material),"At the work a click does it: the arc goes and the places still glow through")
+	stands.at_work=false;cue.update()
 	expect(lead(cue)>0,"The arrowhead leads the way round")
 	stands.angle=-1.0;cue.update()
 	expect(lead(cue)<0,"and the other way when that is shorter")
@@ -272,7 +277,7 @@ func turn_cue(cue) -> void:
 	stands.station="near";cue.update();game.paused=true;cue.update()
 	expect(cue.turn_way.is_empty() and not cue.cue_marker.arc.visible,"Pause clears the turn cue")
 	game.paused=false
-	cue.cue_marker.turn_around(Vector3.UP,Vector3.ZERO,AABB(Vector3(-.1,-.1,-.1),Vector3(.2,.2,.2)),1.0)
+	cue.cue_marker.turn_around(Vector3.UP,Vector3(0,0,-2),.2)
 	cue.cue_marker.point_at(AABB(Vector3(0,0,-5),Vector3.ONE))
 	expect(cue.cue_marker.arc.visible,"Pointing the cone leaves the turn arc alone")
 	cue.cue_marker.clear()

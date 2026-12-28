@@ -8,16 +8,16 @@ Branch `swarm/PT7`. Not merged. Delete this page with the merge.
 - Other lanes' files are in one commit, "Point the manual's arc...": `targeting.gd`, `component_interaction.gd`, `manual_placement_guidance.gd`, `manual_control_guidance.gd`, `manual_cue_marker.gd`.
 - Tests: `tests/work_turn_input_test.gd`, `tests/kit/work_turning.gd`; the bench builds' own cases turn by hand now.
 
-- Look, from pictures of the running game: work that turns has one quiet contour round the whole instead of the pickup's white one (`interaction_outline.gdshader` `behind`), green in the hand; the turn arc is shorter and its head points across the view; the click spins work in preference to tipping it; the winding crank is the rig kit's hand wheel.
+- Look, from pictures of the running game: work that turns has one quiet contour round the whole instead of the pickup's white one (`interaction_outline.gdshader` `behind`), green in the hand; the turn arc is the manual's flat arrow bent round the work (`manual_cue_marker.gd` `turn_around()`), only until the work is aimed at or for a machine's turn, with hidden places glowing through the work instead; the click spins work in preference to tipping it; the winding crank is the rig kit's hand wheel.
 
 ## Known
 
-- A click brings round only what a turn can show from where the player stands. Some rings on the knee cylinder's piston need a step along the bench first: "Wrong side".
+- A click brings round only what a turn can show from where the player stands. Some rings on the knee cylinder's piston need a step along the bench first: "Step along the bench", with the arrow over the place that way.
 - In every rotation the drawn work clears its pad: 51 mm at the tightest (pitch actuator), so nothing is lifted.
 - `pitch_desktop_test` (named diagnostic): its counts were stale on main since 2026-12-22 (five rod clevis pieces were added) and are corrected. It still fails for its own reasons before the turning part: "Manual page fits viewport: pitch 1", "Collect and attach FA-514__001".
 - Not proven: the trackpad with a key down in a browser.
 
 ## Next
 
-1. `swarm/PT6` (c1d9938d) is merged in. When the coordinator says so, take `swarm/PT1` in and rerun `work_turn_input_test`, `forgiving_aim_test`, `forgiving_aim_input_test`, `manual_placement_guidance_test`, `manual_control_guidance_test`, `leg_engine_arc_test`, `leg_engine_chamber_test`, `coil_winder_input_test`, `connection_discovery_test`, `targeting_candidates_test`, `orientation_test`.
+1. Main (12eb02da: PT6, PT9) and `swarm/PT1` (8ce1e05c) are merged in. Cases for this branch: `work_turn_input_test`, `forgiving_aim_test`, `forgiving_aim_input_test`, `manual_placement_guidance_test`, `manual_control_guidance_test`, `leg_engine_arc_test`, `leg_engine_chamber_test`, `coil_winder_input_test`, `connection_discovery_test`, `targeting_candidates_test`, `orientation_test`, `knee_cylinder_bench_test`, `pump_hot_test`, `cue_arrow_input_test`, `cue_arrow_control_input_test`.
 2. Branch review. Pictures: `look_shots.py photograph --only crank-2m crank-close turn-hover turn-held turn-bring turn-engine`.

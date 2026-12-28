@@ -8,11 +8,10 @@ extends Node3D
 ## very point the player aims at: the aimed one, else the nearest in sight. It stays
 ## on it up close and until another is clearly nearer (playtest 2026-12-29: it stood
 ## over the middle of the group, and went out within reach).
-## When every destination faces away from the player on a workbench stand's
-## work, out of sight only because of that work and near enough to reach, the
-## marker's turn arc shows the way the work goes round to bring one to them, the way
-## a click on it takes it (work_stands.gd way_round()), and their glows drop to a faint
-## steady tint, so they no longer read as holes in the near face.
+## When every destination faces away from the player on a workbench's work, near enough to
+## reach, their glows shine through that work more strongly, and so does any other place a
+## click on the work would bring round (work_stands.gd offer()). Until the player aims at the
+## work the marker's bent arrow shows the way a click takes it.
 ## Before the player carries what the step's next stretch of hand work takes,
 ## the cue points to where to get it instead, all in one trip (pickup_sources(),
 ## playtest 2026-12-23: "pick up washer and screws" together): every pocket kind
@@ -36,8 +35,8 @@ const READY = Color("5fe08a")
 const ComponentInteraction = preload("res://scripts/component_interaction.gd")
 var game: Node
 var material: ShaderMaterial
-## The same glow, faint and steady, for destinations on the far side.
-var faint_material: ShaderMaterial
+## The same glow, stronger, for destinations seen through the work that hides them.
+var hidden_material: ShaderMaterial
 ## And green, while what brings the part lets it in from where it is (the floor hoist).
 var ready_material: ShaderMaterial
 ## The way round that brings a destination to the player (work_stands.gd way_round()), or {}.
@@ -110,11 +109,9 @@ func setup(workshop: Node) -> void:
 	material = Marker.glow_material()
 	ready_material = Marker.glow_material()
 	ready_material.set_shader_parameter("glow_color",READY)
-	faint_material = Marker.glow_material()
-	faint_material.set_shader_parameter("dim_alpha",0.05)
-	faint_material.set_shader_parameter("bright_alpha",0.05)
-	faint_material.set_shader_parameter("rim_alpha",0.15)
-	faint_material.set_shader_parameter("brightness",1.0)
+	hidden_material = Marker.glow_material()
+	hidden_material.set_shader_parameter("dim_alpha",0.45)
+	hidden_material.set_shader_parameter("bright_alpha",0.85)
 	for i in MAX_COMPONENTS:
 		var ghost = MeshInstance3D.new()
 		ghost.material_override = material
@@ -636,6 +633,7 @@ func update() -> void:
 		for found in sources:
 			if found.has("build"):list = [found]
 	var turning := _update_turn(list)
+	var brought := _brought_round(list)
 	# Where the marker may point: every destination, or every source of the trip.
 	var places: Array[Dictionary] = []
 	var aimed := {}
@@ -646,19 +644,17 @@ func update() -> void:
 		places.append({"key":_key(placement),"for":placement})
 		if previewed:aimed = places[-1]
 		if placement.has("build"):
-			_show_assembly(placement)
+			_show_assembly(placement,hidden_material if turning else material)
 			assembly_ghost.visible = not previewed
 			places[-1].merge(_build_place(placement))
 			continue
 		var mesh: Mesh = game.source[game.model.slot_definition(placement.owner,placement.sid).pose_source].mesh
 		places[-1].merge({"point":game.components.slot_point(placement.owner,placement.sid),"box":mesh.get_aabb(),"frame":game.slot_pose(placement.owner,placement.sid)})
 		if previewed:continue
-		var ghost: MeshInstance3D = component_ghosts[used]
-		ghost.mesh = mesh
-		ghost.global_transform = places[-1].frame
-		ghost.material_override = faint_material if turning else ready_material if placement.get("ready",false) else material
-		ghost.visible = true
+		_show_component(used,mesh,places[-1].frame,hidden_material if turning else ready_material if placement.get("ready",false) else material)
 		used += 1
+	if brought.has("build"):_show_assembly(brought,hidden_material)
+	elif not brought.is_empty() and used < component_ghosts.size():_show_component(used,game.source[game.model.slot_definition(brought.owner,brought.sid).pose_source].mesh,game.slot_pose(brought.owner,brought.sid),hidden_material)
 	# Every source of the trip glows; the marker points at one.
 	var outline = game.get("interaction_outline")
 	var focus: Node3D = outline.focused if outline != null else null
@@ -680,7 +676,7 @@ func update() -> void:
 			place.merge({"box":box if box is AABB else AABB(),"frame":place["for"].node.global_transform})
 		var ready: bool = place.key == aimed.get("key") and sources.is_empty() and game.ghost_material.albedo_color == game.SNAP_READY_COLOR
 		cue_marker.mark(place.point,place.box,place.frame,"part",AABB(),ready)
-	if turning:game.equipment.get_equipment("work_stands").point_way(cue_marker,turn_way)
+	if turning and not _stands().attended(turn_way.station):_stands().point_way(cue_marker,turn_way)
 
 ## The point the player aims at to put or take the build of `placement`, and its
 ## ghost's box in the ghost's own axes.
@@ -726,6 +722,23 @@ func _sees(place: Dictionary) -> bool:
 	var sid: String = place["for"].sid
 	return game.targeting.can_see(place.point,game.components.receiving_bodies(owner,sid),game.components.service_access(owner,sid),game.components.sight_depth(owner,sid))
 
+func _stands() -> Node:return game.equipment.get_equipment("work_stands") if game.get("equipment") != null else null
+
+## The connection a click on the aimed work brings round, as a placement, when it is none of
+## `list`: the step still has parts to fetch, or the part in hand is for another page. Or {}.
+func _brought_round(list: Array[Dictionary]) -> Dictionary:
+	var stands = _stands()
+	var way: Dictionary = stands.offer() if stands != null else {}
+	if not way.get("connection",false) or list.any(func(placement):return placement.has("build") and not way.child.is_empty() or placement.get("owner","") == way.owner and placement.get("sid","") == way.sid):return {}
+	return {"owner":way.owner,"sid":way.sid} if way.child.is_empty() else {"owner":way.owner,"sid":way.sid,"build":way.child}
+
+func _show_component(index: int, mesh: Mesh, at: Transform3D, glow: ShaderMaterial) -> void:
+	var ghost := component_ghosts[index]
+	ghost.mesh = mesh
+	ghost.global_transform = at
+	ghost.material_override = glow
+	ghost.visible = true
+
 ## Whether every destination in `list` is a connection on one workbench's work, near, and hidden
 ## only because it faces away: then the cue shows the turn. Gone as soon as the work can't be
 ## turned for them; otherwise a changed sightline verdict must hold for turn_settle_seconds first.
@@ -746,7 +759,7 @@ func _update_turn(list: Array[Dictionary]) -> bool:
 
 ## The workbench hold with the work every one of `list` is a connection on, near enough, or "".
 func _turn_station(list: Array[Dictionary]) -> String:
-	var stands = game.equipment.get_equipment("work_stands") if game.get("equipment") != null else null
+	var stands = _stands()
 	if stands == null or list.is_empty():return ""
 	var station: String = stands.hold_of(list[0].get("owner",""))
 	if station.is_empty() or list.any(func(placement):return not placement.has("sid") or stands.hold_of(placement.owner) != station):return ""
@@ -755,7 +768,7 @@ func _turn_station(list: Array[Dictionary]) -> String:
 
 ## The way round a click on the work brings one of them, {} when one is in sight.
 func _turn_candidate(list: Array[Dictionary], station: String) -> Dictionary:
-	var stands = game.equipment.get_equipment("work_stands")
+	var stands = _stands()
 	var found: Array = stands.places(list)
 	if found.any(stands.seen):return {}
 	var offered: Dictionary = stands.offer()
@@ -782,7 +795,7 @@ func _previewed(placement: Dictionary) -> bool:
 	if placement.has("build"):return target.get("type","")=="mount" and target.get("owner","")==placement.owner and target.get("mount","")==placement.sid
 	return target.get("type","")=="component" and target.get("owner","")==placement.owner and target.get("sid","")==placement.sid
 
-func _show_assembly(placement: Dictionary) -> void:
+func _show_assembly(placement: Dictionary, glow: ShaderMaterial) -> void:
 	var build: String = placement.build
 	var key := build
 	for member in game.runtime.descendants(build):key += ":"+member+":"+str(game.assembly_node(member).get_meta("visual_revision",0))
@@ -794,7 +807,6 @@ func _show_assembly(placement: Dictionary) -> void:
 			var preview = MeshInstance3D.new()
 			preview.mesh = piece.visual.mesh
 			preview.transform = piece.transform
-			preview.material_override = material
 			preview.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			preview.set_meta("body_visual",piece.visual)
 			assembly_ghost.add_child(preview)
@@ -802,6 +814,7 @@ func _show_assembly(placement: Dictionary) -> void:
 	for child in assembly_ghost.get_children():
 		var visual = child.get_meta("body_visual")
 		child.visible = is_instance_valid(visual) and visual.visible
+		child.material_override = glow
 	if placement.has("pickup"):assembly_ghost.global_transform = game.assembly_node(build).global_transform
 	elif placement.has("home"):assembly_ghost.global_transform = game.components.set_down_pose(build)
 	elif placement.has("station"):assembly_ghost.global_transform = game.stations[placement.station].global_transform*(game.station_hold(build) if game.has_method("station_hold") else Transform3D.IDENTITY)

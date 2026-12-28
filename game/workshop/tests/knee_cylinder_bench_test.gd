@@ -139,6 +139,7 @@ func fitted(sid: String, title: String, like: Array) -> String:
 	var tried: Array=[]
 	for turned in 2:
 		if turned==1:
+			if rolls.is_empty():await from_the_end(sid)
 			var before: Vector3=stands.stands[SPAN].pose*Vector3.RIGHT
 			var hidden: Vector3=game.components.slot_point(BUILD,sid)
 			for x in [mid.x,hidden.x]:
@@ -164,6 +165,37 @@ func fitted(sid: String, title: String, like: Array) -> String:
 			tried.append("%.1f: %s"%[x-mid.x,told()])
 	expect(false,title+", "+sid+": its place is in sight and in reach from in front of the bench: "+"; ".join(tried))
 	return ""
+
+## From past the bench's ends no roll shows some hidden places: the prompt says to step along it,
+## and nothing turns. Stepping the way the manual's arrow is, a click then brings one round.
+func from_the_end(sid: String) -> void:
+	var hidden: Vector3=game.components.slot_point(BUILD,sid)
+	var ends:=0
+	for end in [float(bench.x0)-.3,float(bench.x1)+.3]:
+		for z in [float(bench.z1)+.45,float(bench.z1)-.1,float(bench.z0)-.45]:
+			await driver.stage_aim("at the end of "+str(bench.title)+", at the hidden "+sid,hidden,Vector3(end,0,z))
+			await driver.frames(8)
+			var said: String=game.hud.target_label.text if game.hud.target_panel.visible else ""
+			if not said.contains("Step along the bench"):
+				expect(not said.contains("Wrong side") or not stands.offer().is_empty(),"%s from %.1f, %.1f: \"Wrong side\" is only said where a turn helps: %s"%[sid,end,z,said])
+				continue
+			ends+=1
+			var pose: Basis=stands.stands[SPAN].pose
+			driver.click();driver.click(MOUSE_BUTTON_LEFT,false,false)
+			await driver.frames(4)
+			expect(stands.offer().is_empty() and stands.stands[SPAN].pose.is_equal_approx(pose) and game.hud.toast_label.text=="Step along the bench","a click there is refused in the same words: "+game.hud.toast_label.text)
+			var x: float=end
+			var marked: Variant=game.manual_cue_marker.pointed
+			expect(marked is Vector3 and absf(marked.x-x)>.1,"the arrow is on a place along the bench: "+str(marked))
+			if not marked is Vector3:continue
+			for step in 12:
+				x+=.2*signf(marked.x-end)
+				await driver.stage_aim("a step along "+str(bench.title),hidden,Vector3(x,0,z))
+				await driver.frames(8)
+				if not stands.offer().is_empty():break
+			expect(not stands.offer().is_empty(),"%s from %.1f, %.1f: %.1f m along the bench that way, a click brings it round: %s"%[sid,end,z,absf(x-end),told()])
+	print("told to step along the bench: ",ends)
+	expect(ends>0,sid+": from an end of the bench the player is told to step along it")
 
 ## The finished cylinder in both hands, and back on its bench.
 func lifted() -> void:

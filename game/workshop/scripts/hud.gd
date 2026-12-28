@@ -206,7 +206,7 @@ func _ready() -> void:
 	target_action_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	target_action_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	target_action.add_child(target_action_label)
-	work_rows = [_key_row(target_content,"Click","Bring round"),_key_row(target_content,"R","Turn")]
+	work_rows = [_key_row(target_content,"Click","Bring round"),_key_row(target_content,"R","Turn"),_key_row(target_content,"R","Let go")]
 	target_panel.hide()
 	crosshair = label("+",15,Color("dcebe7a6"))
 	root.add_child(crosshair)
@@ -278,11 +278,13 @@ func present_target(text: String, action_key: String = "", action_label: String 
 		target_layout_queued = true
 		_fit_target.call_deferred()
 
-## Under the aimed prompt, or alone: a click brings the step's place on the work round, R turns it.
-func offer_work(brings: bool, turns: bool) -> void:
+## Under the aimed prompt, or alone: a click brings the step's place on the work round, R takes
+## the work in hand and, tapped, lets go of it.
+func offer_work(brings: bool, turns: bool, lets_go: bool) -> void:
 	work_rows[0].visible = brings
 	work_rows[1].visible = turns
-	if not brings and not turns:return
+	work_rows[2].visible = lets_go
+	if not brings and not turns and not lets_go:return
 	if not target_panel.visible:
 		target_label.hide();target_action.hide()
 		target_panel.custom_minimum_size.x = 0

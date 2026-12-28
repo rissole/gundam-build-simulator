@@ -2387,6 +2387,33 @@
    "holding": "PC-311"
   },
   {
+   "id": "turn-arrow",
+   "title": "The long terminal in hand and the coil not aimed at yet, its place round the back",
+   "stage": "core_coils",
+   "page": "Terminals",
+   "row": 1,
+   "feet": [0.15, 0, 1.6],
+   "look": [-0.75, 0.3, 0],
+   "by": "core_coil_1",
+   "turned": [180, 0],
+   "hud": "play",
+   "first": [
+    {"take": "pc-311"}
+   ],
+   "holding": "PC-311"
+  },
+  {
+   "id": "turn-pump",
+   "title": "The booster pump to be turned over, under the crosshair",
+   "stage": "booster_pumps",
+   "page": "Nozzle ring",
+   "row": 0,
+   "feet": [0.15, 0, 1.25],
+   "look": [0, 0, 0],
+   "by": "booster_pump_1",
+   "hud": "play"
+  },
+  {
    "id": "turn-engine",
    "title": "The calf engine on its bench under the crosshair, hands empty",
    "stage": "leg_engine",

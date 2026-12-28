@@ -65,6 +65,15 @@ func to(station: String, pose: Basis) -> bool:
 	await driver.frames(2)
 	return (work.stands[station].pose as Basis).get_rotation_quaternion().angle_to(pose.get_rotation_quaternion()) < .02
 
+## Whether the connection `sid` on `owner` glows amber through the work that hides it.
+func glows_through(owner: String, sid: String) -> bool:
+	var cue: Node = game.manual_placement_guidance
+	if game.model.slot_definition(owner,sid).has("assembly"):
+		return cue.assembly_ghost.visible and cue.assembly_ghost.get_children().all(func(piece):return piece.material_override == cue.hidden_material) \
+			and cue.assembly_ghost.global_position.distance_to(game.runtime.mount_pose(owner,sid,game.held_build()).origin) < .001
+	var at: Transform3D = game.slot_pose(owner,sid)
+	return cue.component_ghosts.any(func(ghost):return ghost.visible and ghost.material_override == cue.hidden_material and ghost.global_transform.is_equal_approx(at))
+
 func click() -> void:
 	driver.click()
 	driver.click(MOUSE_BUTTON_LEFT,false,false)

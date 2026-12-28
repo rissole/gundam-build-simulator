@@ -16,7 +16,7 @@ func fitted(open: Array, title: String) -> String:
 	await in_front(game.components.slot_point(BUILD,"chamber"),.75)
 	await caught_up(game.bodies[game.held_build()])
 	var way: Dictionary = work.offer()
-	expect(not way.is_empty() and key_line() == "Click Bring round" and game.manual_cue_marker.arc.visible,"the seat for the chamber in both hands faces away: a click is offered and the arc shows the way: "+told()+" "+key_line())
+	expect(not way.is_empty() and key_line() == "Click Bring round" and not game.manual_cue_marker.arc.visible and turning.glows_through(BUILD,"chamber"),"the seat for the chamber in both hands faces away: a click is offered and the seat glows through the engine: "+told()+" "+key_line())
 	expect(await turning.brought(SPAN) and not filled(BUILD,"chamber") and work.seen(work.place(BUILD,"chamber",game.held_build())),"the click brings the seat round and keeps the chamber in hand")
 	var sid := await super.fitted(open,title)
 	await pose_to(SPAN,was)
@@ -31,7 +31,8 @@ func knob_turned(move: String, title: String) -> bool:
 		await turning.look_at_work(SPAN)
 		await frames(20)
 		if not work.offer().is_empty():break
-	expect(not work.offer().is_empty() and game.hud.work_rows[0].is_visible_in_tree() and game.manual_cue_marker.arc.visible,"the hand knob faces away: empty hands are offered the click and the arc shows the way: "+told())
+	expect(not work.offer().is_empty() and game.hud.work_rows[0].is_visible_in_tree() and not game.manual_cue_marker.arc.visible,"the hand knob faces away: empty hands are offered the click, with no arrow round the engine: "+told())
+	expect(game.manual_control_guidance.outlines.any(func(outline):return is_instance_valid(outline.focused)) and game.manual_control_guidance.marked != null,"and it glows through the engine under the manual's arrow")
 	expect(await turning.brought(SPAN) and work.controls_on(SPAN).any(work.seen),"the click brings the hand knob round")
 	var done := await super.knob_turned(move,title)
 	await pose_to(SPAN,was)

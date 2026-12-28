@@ -2,8 +2,8 @@ extends WorkshopEquipment
 ## Work hung on a workbench turns in the player's hand: R held or tapped over it, or the
 ## right button, then the mouse (desktop_input.gd). It follows the hand from wherever they
 ## stand, so its axes are the camera's, never the bench's. A click that means a place the
-## work itself hides brings that place round to them (offer()), and the manual's arc shows
-## that same way. The bench stays still: each station is the parent of its suspended build,
+## work itself hides brings that place round to them (offer()); until they aim at the work the
+## manual's arrow round it shows that same way. The bench stays still: each station is the parent of its suspended build,
 ## so a change of basis carries the whole assembly between physics ticks. A hold only takes
 ## work with room to turn any way (SolidHandling.fits_station()).
 ## Three machines have a say in how their work goes round: work_freedom(station), the ways
@@ -51,6 +51,11 @@ var _kept := {}
 var _offered := {}
 var _offered_for := ""
 var _offered_age := INF
+## Station -> the way round to a control the step asks for, and seconds since they were looked for.
+var _ways := {}
+var _ways_age := INF
+## The last answer of turns_to(): {"key","at","shown"}.
+var _turnable := {}
 
 func setup(workshop: Node) -> void:
 	game = workshop
@@ -224,6 +229,7 @@ func bring(id: String, way: Dictionary) -> void:
 
 func physics(delta: float) -> void:
 	_offered_age += delta
+	_ways_age += delta
 	if game.paused:return
 	for id in stands:
 		var bringing: Dictionary = stands[id].bring
@@ -294,14 +300,14 @@ func controls_on(id: String) -> Array:
 	var guidance = game.get("manual_control_guidance")
 	if not is_instance_valid(guidance):return []
 	return guidance.asked_entries().filter(func(entry):return entry.has("on_build") and hold_of(entry.on_build) == id).map(func(entry):
-		return {"owner":entry.on_build,"sid":entry.action,"child":"","point":entry.point,"depth":.065,"allowed":entry.get("allowed",[]),"through":entry.get("allow_body_hit",false)})
+		return {"owner":entry.on_build,"sid":entry.action,"child":"","control":true,"point":entry.point,"depth":.065,"allowed":entry.get("allowed",[]),"through":entry.get("allow_body_hit",false)})
 
 func seen(found: Dictionary) -> bool:
 	return game.targeting.can_see(found.point,found.allowed,found.through,found.depth)
 
 ## The shortest way round that shows the player one of `found`, all on `id`'s work:
-## {"station","axis","angle","owner","sid"}, the axis in the world and the angle in radians the
-## right-handed way. {} when one is in sight as it is, or no turn shows any.
+## {"station","axis","angle","owner","sid","child","connection"}, the axis in the world and the
+## angle in radians the right-handed way, `connection` false for a control. {} when one is in sight as it is, or no turn shows any.
 func way_round(id: String, found: Array) -> Dictionary:
 	if found.is_empty() or found.any(seen):return {}
 	var eye: Vector3 = game.camera.global_position
@@ -330,7 +336,7 @@ func _way_to(id: String, found: Dictionary) -> Dictionary:
 		if not _shows(body,found,pivot,eye,Quaternion(way.axis,way.angle)):continue
 		# On one axis the first that shows it shows it edge on: a little further, if that does too.
 		if free != Vector3.ZERO and _shows(body,found,pivot,eye,Quaternion(way.axis,minf(PI,way.angle+PAST))):way.angle = minf(PI,way.angle+PAST)
-		return {"station":id,"axis":way.axis,"angle":way.angle,"owner":found.owner,"sid":found.sid,"cost":way.cost}
+		return {"station":id,"axis":way.axis,"angle":way.angle,"owner":found.owner,"sid":found.sid,"child":found.child,"connection":not found.has("control"),"cost":way.cost}
 	return {}
 
 ## Whether `found` is in sight and in reach once the work has gone round by `turn`. The eye
@@ -453,6 +459,15 @@ func hides(owner: String, point: Vector3, depth: float) -> bool:
 	var body: Variant = game.bodies.get(work_on(id))
 	return body != null and covers(body,game.camera.global_position,point,depth)
 
+## Whether some turn of the work shows the player the place at `sid` on `owner` from where they
+## stand. Kept for LOOK_SECONDS: finding none takes the longest look.
+func turns_to(owner: String, sid: String, child := "") -> bool:
+	var key := "%s/%s|%s|%s"%[owner,sid,game.camera.global_position.snappedf(.05),stands[hold_of(owner)].pose]
+	var now := Time.get_ticks_msec()
+	if _turnable.get("key","") != key or now-int(_turnable.at) > LOOK_SECONDS*1000:
+		_turnable = {"key":key,"at":now,"shown":not way_round(hold_of(owner),[place(owner,sid,child)]).is_empty()}
+	return _turnable.shown
+
 # ------------------------------------------------------------------ what it looks like
 func _process(_delta: float) -> void:
 	var input = game.get("desktop_input")
@@ -460,7 +475,7 @@ func _process(_delta: float) -> void:
 	if input == null or game.get("hud") == null:return
 	if not game.started or input.world_blocked():
 		outline.clear()
-		game.hud.offer_work(false,false)
+		game.hud.offer_work(false,false,false)
 		return
 	var held: String = input.turning()
 	var id := held
@@ -482,38 +497,38 @@ func _outline(id: String, held: bool) -> void:
 	outline.outline_material.set_shader_parameter("width_pixels",2.2 if held else 1.5)
 	outline.focus(game.bodies[work_on(id)])
 
-## In the hand, the work has all the attention. Else its keys stand under the prompt it has,
-## but never under a refusal, nor over a green ghost.
+## In the hand, the work has all the attention: only how to let go of it, once tapped. Else its
+## keys stand under the prompt it has, but never under a refusal, nor over a green ghost.
 func _prompt(id: String, held: bool) -> void:
 	if held:game.hud.present_target("")
 	var brings: bool = not held and not id.is_empty() and not offer().is_empty()
 	var fits: bool = brings and _in_hand() and game.target.get("type","") in ["component","mount"]
 	if fits:game.hud.present_target("","Click","Bring round",game.get_viewport().get_visible_rect().size/2,true)
 	var turns: bool = not held and not id.is_empty() and (game.hud.target_action.visible if game.hud.target_panel.visible else not game.ghost.visible)
-	game.hud.offer_work(brings and not fits,turns)
+	game.hud.offer_work(brings and not fits,turns,held and game.desktop_input.turn_latched())
 
-## The arc for work that a machine move wants turned, or whose control faces away. For a part
-## in hand it is the manual's (manual_placement_guidance.gd); while that still points at
-## parts to fetch, or the part is for no place of the step, the aimed work shows its own.
+## Whether the player has the work on `id` under the crosshair or in hand. What it hides glows
+## through it then, and a click brings that round: no arrow has to show the way.
+func attended(id: String) -> bool:return aimed() == id or game.desktop_input.turning() == id
+
+## The arrow round work that a machine move wants turned, or before the player aims at it one
+## whose control faces away. For a part in hand it is the manual's (manual_placement_guidance.gd).
 func _point_way() -> void:
 	var marker = game.get("manual_cue_marker")
 	if not is_instance_valid(marker):return
-	var guidance = game.manual_placement_guidance
-	if _in_hand() and guidance.turn_way.is_empty() and not offer().is_empty():
-		var shown := places(guidance.placements())
-		if (shown.is_empty() or not guidance.sources.is_empty()) and not shown.any(seen):
-			point_way(marker,offer())
-			return
-	for id in hung():
-		if game.camera.global_position.distance_to(game.stations[id].global_position) > game.manual_placement_guidance.TURN_RANGE:continue
+	var near: Array = hung().keys().filter(func(id):return game.camera.global_position.distance_to(game.stations[id].global_position) <= game.manual_placement_guidance.TURN_RANGE)
+	var look := _ways_age >= LOOK_SECONDS
+	if look:
+		_ways = {}
+		_ways_age = 0.0
+	for id in near:
 		var way := {}
 		for machine in _machines():
 			var goal: Variant = machine.work_goal(id)
 			if goal is Basis:way = turn_to(id,goal)
-		if way.is_empty():
-			var wanted := controls_on(id)
-			if wanted.is_empty():continue
-			way = way_round(id,wanted)
+		if way.is_empty() and not attended(id):
+			if look:_ways[id] = way_round(id,controls_on(id))
+			way = _ways.get(id,{})
 		if not way.is_empty():point_way(marker,way)
 
 ## The turn that brings `id`'s work to `pose`, or {} when it is there.
@@ -523,16 +538,23 @@ func turn_to(id: String, pose: Basis) -> Dictionary:
 	return {} if turn.get_angle() < .02 else {"station":id,"axis":turn.get_axis().normalized(),"angle":turn.get_angle()}
 
 func point_way(marker: Node3D, way: Dictionary) -> void:
-	var station: Node3D = game.stations[way.station]
-	var work: Variant = marker.bounds_of(station)
-	if not work is AABB:work = AABB(station.global_position,Vector3.ZERO).grow(.15)
-	# The arc lies under the work, on the player's right of it, or before it, whichever end of
-	# the axis that is.
-	var up := Vector3.UP
-	for end in [-game.camera.global_basis.x,-game.camera.global_basis.z]:
-		if absf(end.dot(way.axis)) > absf(up.dot(way.axis))*1.5:up = end
-	var side: float = 1.0 if (way.axis as Vector3).dot(up) >= 0.0 else -1.0
-	marker.turn_around(way.axis*side,station.global_position,work,side)
+	var body: CollisionObject3D = game.bodies[work_on(way.station)]
+	var pivot: Vector3 = game.stations[way.station].global_position
+	# Round the lower half of the work, the player's right half, or the near one, whichever of
+	# those the axis runs to.
+	var end := Vector3.DOWN
+	for other in [game.camera.global_basis.x,game.camera.global_basis.z]:
+		if absf(other.dot(way.axis)) > absf(end.dot(way.axis))*1.5:end = other
+	var axis: Vector3 = way.axis*(1.0 if end.dot(way.axis) >= 0.0 else -1.0)
+	var box := SolidHandling.bounds(body)
+	var far := 0.0
+	var reach := 0.0
+	for corner in 8:
+		var offset := body.global_transform*box.get_endpoint(corner)-pivot
+		far = maxf(far,offset.dot(axis))
+		reach = maxf(reach,offset.slide(axis).length())
+	# A box's corners overstate a round work's reach.
+	marker.turn_around(way.axis,pivot+axis*far*.5,reach*.8)
 
 # ------------------------------------------------------------------ saves
 func capture() -> Dictionary:

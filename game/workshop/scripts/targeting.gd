@@ -885,12 +885,13 @@ func snap_guidance_message() -> String:
 		return sight_refusal(game.target.point,target_receivers(),target_allows_body_hit(),target_sight_depth())
 	return "Aim at the highlighted connection to attach"
 
-## The refusal of a place on a workbench that its own work hides, and no turn a click makes
-## brings round (work_stands.gd), or "".
+## The refusal of the aimed place on a workbench that its own work hides (work_stands.gd), or "":
+## the work is to be turned, or where no turn shows it from here, the player is to move.
 func stand_request(point: Vector3, owner: String, depth: float) -> String:
 	var registry = game.get("equipment")
 	var stands = registry.get_equipment("work_stands") if registry != null and registry.has_method("get_equipment") else null
-	return "Wrong side" if stands != null and stands.hides(owner,point,depth) else ""
+	if stands == null or not stands.hides(owner,point,depth):return ""
+	return "Wrong side" if stands.turns_to(owner,game.target.get("sid",game.target.get("mount","")),game.target.get("build","")) else "Step along the bench"
 
 func snap_guidance_available() -> bool:
 	# Discovery is feedback only. Placement keeps its normal reach, carrying

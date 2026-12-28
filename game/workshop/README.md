@@ -517,7 +517,7 @@ Backpack hinge access remains an open design challenge.
 | B | Clear the selected pocket anywhere; its stack returns to storage |
 | Right-drag work on a workbench | The same as holding R |
 | Hold R at work on a workbench, then the mouse | Turn it any way; the near side follows the hand and the view holds still. A tap of R keeps hold until R, a click or Esc |
-| Hold Shift while turning | Turn in eighths |
+| Hold Shift while turning | Snap to eighths of a turn |
 | Click a place the work hides | Bring it round; the next click fits |
 | Mouse wheel, or two fingers on a trackpad | Inspect zoom |
 | Tab | Show/hide the current step panel |

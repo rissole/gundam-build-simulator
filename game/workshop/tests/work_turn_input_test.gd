@@ -2,11 +2,13 @@ extends "res://tests/kit/core_bench_input.gd"
 ## Work on a workbench turned by hand (PT7, 2026-12-29): R held or tapped, from the front, the
 ## end and across the bench, what lets go of it, Shift, a click that brings a hidden place round
 ## and the next that fits, what keeps the click from that (a place in sight, a dropped part), long
-## work that only rolls, and the pose saved.
+## work that only rolls, and the pose saved. Half way round and in the hand, the work is taken off the
+## bench, the game paused and saved, and the winding crank and the crane's pad used.
 const LEAD = "core_lead_1"
 const COIL = "core_coil_1"
 const OTHER = "core_coil_2"
 const LONG = "booster_band_2"
+const WOUND = "core_coil_3"
 
 func _init() -> void:run()
 
@@ -18,6 +20,8 @@ func run() -> void:
 	await follows_the_hand()
 	await snaps()
 	await lets_go()
+	await interrupted()
+	await supply(COIL,"prep7",6)
 	await brought_round()
 	await rough_aim()
 	await long_work_rolls()
@@ -39,10 +43,15 @@ func at_work(station: String, from: Vector3) -> void:
 func held_and_let_go() -> void:
 	await at_work("prep3",Vector3(0,0,1.1))
 	await frames(4)
-	expect(work.aimed() == "prep3" and rows() == [false,true],"aimed at, the work offers R alone: "+str(rows()))
+	expect(work.aimed() == "prep3" and rows() == [false,true,false],"aimed at, the work offers R alone: "+str(rows()))
 	expect(is_instance_valid(work.outline.focused) and not is_instance_valid(game.interaction_outline.focused),"and has the quiet contour, not the pickup's")
 	var before := pose()
 	var view: Basis = game.camera.global_basis
+	driver.key(KEY_R)
+	await frames(18)
+	expect(rows() == [false,false,false],"held down, R needs no word: "+str(rows()))
+	driver.key(KEY_R,false)
+	await frames(2)
 	await turning.held(Vector2(PI/2/work.SPEED,0))
 	expect(absf(off(before,pose())-PI/2) < .02 and game.camera.global_basis.is_equal_approx(view),"R held, a swipe of %d pixels turns it a quarter and the view holds still"%roundi(PI/2/work.SPEED))
 	expect(game.desktop_input.turning().is_empty(),"R let go lets go")
@@ -55,7 +64,7 @@ func tapped() -> void:
 		await at_work("prep3",Vector3(0,0,1.1))
 		driver.key(KEY_R);await frames(3);driver.key(KEY_R,false)
 		await frames(40)
-		expect(game.desktop_input.turning() == "prep3","a tap keeps hold of it")
+		expect(game.desktop_input.turning() == "prep3" and rows() == [false,false,true] and not game.hud.target_label.visible,"a tap keeps hold of it, and only R lets go stands there: "+str(rows()))
 		var before := pose()
 		await turning.move(Vector2(0,-50))
 		expect(absf(off(before,pose())-50*work.SPEED) < .01,"and the mouse turns it")
@@ -120,7 +129,6 @@ func lets_go() -> void:
 ## The places of a coil's last pages, each put out of sight, brought round by one click and fitted
 ## by the next.
 func brought_round() -> void:
-	await supply(COIL,"prep7",6)
 	await wrong_place()
 	var count := 0
 	for sid in page_slots(COIL,6)+page_slots(COIL,7):
@@ -138,12 +146,25 @@ func brought_round() -> void:
 			print("never out of sight: ",sid)
 			continue
 		count += 1
-		expect(game.manual_cue_marker.arc.visible,sid+": out of sight, the arc shows the way round")
-		expect(key_line() == "Click Bring round" and rows() == [false,true],sid+": the prompt offers the click and R: "+shown()+" / "+key_line()+str(rows()))
+		expect(key_line() == "Click Bring round" and rows() == [false,true,false],sid+": the prompt offers the click and R: "+shown()+" / "+key_line()+str(rows()))
 		var way: Dictionary = work.offer()
+		expect(not game.manual_cue_marker.arc.visible and turning.glows_through(COIL,way.sid),sid+": its place glows through the work, and no arrow says turn")
 		var shown_way: Dictionary = game.manual_placement_guidance.turn_way
-		# With more of the page still to fetch, the manual's cue is at its drawer and the arc is this click's.
+		# With more of the page still to fetch, the manual's cue is at its drawer and the arc its own.
 		if not shown_way.is_empty():expect((shown_way.axis as Vector3).dot(way.axis) > .99 and absf(float(shown_way.angle)-float(way.angle)) < .1,sid+": and is the way a click takes")
+		if not shown_way.is_empty():
+			# Looked away from, before they aim at the work.
+			await at_work("prep7",Vector3(0,0,1.1))
+			var facing: Vector3 = game.camera.global_basis*Vector3(.55,.25,-1)
+			driver.look(game.camera.global_position+facing)
+			await frames(20)
+			var cue: Node = game.manual_cue_marker
+			expect(work.aimed().is_empty() and cue.arc.visible and turning.glows_through(COIL,way.sid),sid+": not aimed at yet, the arrow round it shows the way, and the place glows")
+			var ahead: Vector3 = (game.manual_placement_guidance.turn_way.axis as Vector3).cross(cue.arc_line[-1]-game.stations.prep7.global_position)
+			expect(ahead.dot(cue.arc_line[-1]-cue.arc_line[-2]) > 0,sid+": and its head goes the way the near side does")
+			await at_work("prep7",Vector3(0,0,1.1))
+			await frames(16)
+			way = work.offer()
 		var before := pose("prep7")
 		var said := toast()
 		click()
@@ -164,6 +185,93 @@ func brought_round() -> void:
 		await frames(3)
 		expect(filled(COIL,way.sid),sid+": the next click fits it "+toast())
 	expect(count >= 3,"places brought round: %d"%count)
+
+## Half way round after the click, and then with the work in hand by a tap of R: E takes it off the
+## bench, Esc pauses and it is saved, the winding crank on another bench is wound and the crane's
+## pad sends the player up. Each does what it always does, and the work ends whole on its bench.
+func interrupted() -> void:
+	await clip_strip(WOUND)
+	await supply(COIL,"prep7",5)
+	Staging.fill(game,COIL,page_slots(COIL,5).slice(0,2))
+	game.refresh_assembly_collision(COIL)
+	game.manual_progress.pin(COIL,5)
+	var sid: String = page_slots(COIL,5)[2]
+	if not await fetch(game.model.slot_definition(COIL,sid).accepts):return
+	var away: Variant = null
+	for turn in [FRONT_UP,Basis(Vector3.UP,PI),Basis(Vector3.RIGHT,PI/2),Basis(Vector3.RIGHT,-PI/2),Basis.IDENTITY]:
+		work.set_pose("prep7",turn)
+		await at_work("prep7",Vector3(0,0,1.1))
+		await frames(12)
+		if work.offer().get("angle",0.0) > .8:
+			away = turn
+			break
+	expect(away != null,"setup: a place of the coil is well out of sight")
+	if away == null:return
+	for middle_of in ["bring","hand"]:
+		for what in ["save","crank","crane","take"]:
+			var label: String = what+(" half way round" if middle_of == "bring" else " with it in hand")
+			work.set_pose("prep7",away)
+			await at_work("prep7",Vector3(0,0,1.1))
+			await frames(12)
+			var way: Dictionary = work.offer()
+			if middle_of == "bring":
+				turning.click()
+				await frames(8)
+				expect(not work.stands.prep7.bring.is_empty() and off(away,pose("prep7")) > .05,label+": it is on its way")
+			else:
+				driver.tap(KEY_R)
+				await frames(4)
+				await turning.move(Vector2(70,0))
+				expect(game.desktop_input.turning() == "prep7" and off(away,pose("prep7")) > .5,label+": it is held")
+			var there := pose("prep7")
+			match what:
+				"save":await _saved_half_way(label)
+				"crank":await _wound_meanwhile(label)
+				"crane":await _sent_up_meanwhile(label)
+				"take":
+					driver.tap(KEY_E)
+					await frames(4)
+					expect(game.held_build() == COIL and work.work_on("prep7").is_empty() and game.desktop_input.turning().is_empty(),label+": E takes the coil off the bench "+told()+" "+toast())
+					await frames(30)
+					expect(work.stands.prep7.bring.is_empty() and pose("prep7") == Basis.IDENTITY and game.held_build() == COIL,label+": the empty hold goes back square, and nothing turns")
+					await hang(COIL,"prep7")
+					expect(work.work_on("prep7") == COIL,label+": and it hangs up again")
+					continue
+			await frames(40)
+			if middle_of == "bring":expect(absf(off(away,pose("prep7"))-float(way.angle)) < .02,label+": the turn still ends where the click meant it to")
+			else:expect(game.desktop_input.turning().is_empty() and pose("prep7").is_equal_approx(there),label+": it is let go as it stood: %s, %.3f off"%[game.desktop_input.turning(),off(pose("prep7"),there)])
+
+## Esc, the save, and the same work loaded from it.
+func _saved_half_way(label: String) -> void:
+	# The first Esc lets go of work in the hand.
+	if not game.desktop_input.turning().is_empty():driver.tap(KEY_ESCAPE)
+	driver.tap(KEY_ESCAPE)
+	await frames(2)
+	var there := pose("prep7")
+	await frames(30)
+	expect(game.paused and pose("prep7").is_equal_approx(there),label+": paused, it stands still")
+	var data: Dictionary = JSON.parse_string(JSON.stringify(game.save.snapshot()))
+	var error: String = game.save._check(data)
+	var turn: Array = data.equipment.work_stands.turned.get("prep7",[0,0,0,1])
+	expect(error.is_empty() and Quaternion(turn[0],turn[1],turn[2],turn[3]).angle_to(there.get_rotation_quaternion()) < .001,label+": it is saved as it stands "+error)
+	driver.tap(KEY_ESCAPE)
+	await frames(2)
+	expect(not game.paused,label+": and Esc goes on")
+
+func _wound_meanwhile(label: String) -> void:
+	await at_crank("prep")
+	expect(target().get("action","") == "wind:prep",label+": the winding crank is aimed at: "+shown())
+	var was: float = winder.turns_of(WOUND,"inner")
+	await wind(WOUND,"inner",was+.5)
+	expect(winder.turns_of(WOUND,"inner") >= was+.5,label+": E held on the crank winds "+toast())
+
+func _sent_up_meanwhile(label: String) -> void:
+	await driver.aim_at_teleporter(2)
+	var low: float = game.player.global_position.y
+	await driver.press_teleporter()
+	expect(game.player.global_position.y > low+3.0,label+": the pad sends them to the crane: %.1f m up, %s %s %s"%[game.player.global_position.y-low,game.equipment.get_equipment("service_crane").action_error("ride:teleport"),target().get("action",""),toast()])
+	driver.stage_pose("back at the bench",front("prep7"))
+	await frames(10)
 
 ## A place in plain sight that the part in hand isn't for is refused, and the work stays put.
 func wrong_place() -> void:
