@@ -41,8 +41,8 @@ var refusal_tag: RefusalTag
 ## everything else in the quiet panel at the bottom.
 var refused := false
 ## What the tag has to say, {"text", "left"}: the last refused press, and a reason nobody
-## pressed for, which comes back when the press's is done. That one's "holds" says whether
-## it still stands, and "sure" is how long it stays all the same: a press asked for it too.
+## pressed for, which comes back when the press's is done. That one's "holds", if valid,
+## says whether it still stands.
 var _pressed := {}
 var _told := {}
 ## _told as the menu found it: it waits there for the hall, and the menu's own stays in it.
@@ -472,7 +472,7 @@ func toast(text: String, success: bool = false) -> void:
 		var reason: String = target_refusal_label.text if prompted else text
 		var up := RefusalTag.seconds(reason,false)
 		if _told.get("text","") == reason:
-			_told.merge({"left":maxf(_told.left,up),"sure":up},true)
+			_told.left = maxf(_told.left,up)
 			_pressed = {}
 		else:_pressed = {"text":reason,"left":up}
 		_refuse(reason,true)
@@ -485,10 +485,10 @@ func toast(text: String, success: bool = false) -> void:
 
 ## A refusal nobody just pressed for (a machine held by something in its way, a failed save, a
 ## stage that couldn't start): the same tag without the shake, up long enough to read, or until
-## `holds` says that the reason is gone.
+## `holds` says that the reason is gone. A machine clears its reason as soon as its control is
+## let go, with the obstacle still there, so that is no sign of it.
 func tell(reason: String, holds: Callable = Callable()) -> void:
-	_told = {"text":reason,"left":RefusalTag.seconds(reason,true),"holds":holds,
-		"sure":_pressed.left if _pressed.get("text","") == reason else 0.0}
+	_told = {"text":reason,"left":RefusalTag.seconds(reason,true),"holds":holds}
 	_pressed = {}
 	_refuse(reason,false)
 
@@ -512,14 +512,13 @@ func _show_said(shake: bool = false) -> void:
 
 func _step_said(delta: float) -> void:
 	if not _told.is_empty() and _told.holds.is_valid() and not _told.holds.call():
-		if _pressed.is_empty():_told.left = minf(_told.left,maxf(_told.sure,RefusalTag.FADE))
+		if _pressed.is_empty():_told.left = minf(_told.left,RefusalTag.FADE)
 		else:_told = {}
 	var said := _said()
 	if said.is_empty():
 		refusal_tag.hide()
 		return
 	said.left -= delta
-	if said.has("sure"):said.sure -= delta
 	refusal_tag.step(delta,said.left)
 	if said.left > 0.0:return
 	if is_same(said,_pressed):_pressed = {}

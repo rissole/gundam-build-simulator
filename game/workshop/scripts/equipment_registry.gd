@@ -376,8 +376,7 @@ func _report_holds(items: Array, game: Node) -> void:
 		if not reason is String or equipment.get("reports_holds_itself") == true:continue
 		var id: String = equipment.equipment_id
 		var known: bool = _held.has(id)
-		if known and reason != _held[id] and not reason.is_empty() and game != null and is_instance_valid(game.get("hud")):
-			game.hud.tell(reason,func():return _held.get(id,"") == reason)
+		if known and reason != _held[id] and not reason.is_empty() and game != null and is_instance_valid(game.get("hud")):game.hud.tell(reason)
 		_held[id] = reason
 
 ## Save state for every machine except `skipped`: live when at rest, otherwise
