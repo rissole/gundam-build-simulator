@@ -13,6 +13,11 @@ Worktree `.claude/worktrees/BPI1`. Slice one is on `swarm/BPI3a`; pages c3 and c
 - The wedge trips' landing lamps stand on the bench top's front corners (`landing_lamps`).
 - Any build with its own workbench stand is cued where it lies (`manual_placement_guidance.gd _bench_build`), with no list of builds.
 
+## The left leg's cue cases, split on the same branch
+
+- Seven cases instead of eight. `_4` to `_7` start from `left_leg_lugged`, a save made once at page 22 (`tests/kit/stage_recipes.gd`). All 58 pages are in exactly one range.
+- After a green GitHub run, `python3 game/workshop/tools/ci_seconds.py <run id>` refreshes `tests/case_seconds.json`, which still has the old cases' times.
+
 ## Next: c3 and c4 with the low bed
 
 Read `design/torso/backpack/parts/chamber.md`, `chamber.csv`, `chamber.py`, `storage.csv` and the low bed in `design/game/rig-redesign/mast.md` and `mast_cart.md`. Models are in `models/boosters/output/`. A model that is only on `swarm/M7` is copied by path and scanned with `game/workshop/verification/paused-bpi1/swarm-check-private.py`; that branch is never merged or pushed.
