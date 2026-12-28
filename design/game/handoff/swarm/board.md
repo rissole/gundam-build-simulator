@@ -14,7 +14,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | M32 fan review | Reviewer | `M7`, Blender in turn | Changes nothing |
 | AM1 left arm models: Astra briefs first, then runs | Modelling, then Astra | `AM1`, `swarm/AM1`; Blender after L8 | `models/arms/` |
 
-**Astra for modelling** (user, 29 Dec): the Modelling lead is authorised to launch Astra and "must use astra for any detailed modelling work". One Astra job at a time, L8 before AM1, through `astra.lock` then `blender.lock` in this lead's scratch folder, after the quota check below.
+**Astra for modelling** (user, 29 Dec): the Modelling lead is authorised to launch Astra and "must use astra for any detailed modelling work". One Astra job at a time, L8 before AM1, through `astra.lock` then `blender.lock` in this lead's scratch folder, after the quota check below. **On hold:** auto mode blocked passing the leads the command that runs Astra with its sandbox off (29 Dec). No sandbox-off launch until the user answers. Briefs and check scripts carry on; L8 may use Astra with its sandbox on, with the lead running Blender.
 
 Playtest lane: PT1 to PT3 and PT5 to PT15 are merged and reviewed; they wait for the user to play them ([checklist](../../robot-workshop-playtest-checklist.md#second-players-playtest-2026-12-29)). PT4, sound, is stopped by the user: don't start sound work again. The user does performance as a separate task: no speed measurements.
 
