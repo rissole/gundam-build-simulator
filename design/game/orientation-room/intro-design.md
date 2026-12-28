@@ -169,10 +169,11 @@ Untracked story pages, then the tracked Orientation chapter.
 > Nevertheless, unfortunately human supervisors are still required and must be trained. Even you should be able to clear this simple orientation. Then you'll be able to sit back, relax, and watch FAB-1 do its thing while you earn your contractually agreed $33.71 an hour.
 
 **Chapter 3: Orientation** (tracked, as built): a movement step (rows Walk W A S D · Jump
-Space · Crouch C, ticking from play), Build the drive cog, Fit the drive cog.
+Space · Crouch C · Zoom Scroll, ticking from play), Build the drive cog, Fit the drive cog.
 
 User confirmed (2026-12-19): "bare minimum" (typo fixed); the movement step is titled
-"Basic movement" with the goal "Walk, jump and crouch."
+"Basic movement" with the goal "Walk, jump and crouch." (now "Walk, jump, crouch and
+zoom.": Zoom was added after the playtest of 2026-12-29).
 
 ## Later changes (user, 2026-12-19, after playing)
 

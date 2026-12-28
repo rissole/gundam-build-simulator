@@ -246,7 +246,7 @@ func book() -> String:
 
 func movement() -> String:
 	var ticked: Array = game.manual_progress.evaluation("door_lock",0).get("ticked",[])
-	return "walk %s, jump %s, crouch %s (rows %s)" % [room.walked,room.jumped,room.crouched,str(ticked)]
+	return "walk %s, jump %s, crouch %s, zoom %s (rows %s)" % [room.walked,room.jumped,room.crouched,room.zoomed,str(ticked)]
 
 func observe(what: String) -> void:
 	# A detail line with no action offered is a refusal; with an action it is information.
@@ -390,12 +390,16 @@ func play() -> void:
 	await tick(10)
 	observe("jumping: "+movement())
 	await tick(50)
+	driver.wheel(false)
+	await tick(10)
+	observe("zoomed: "+movement())
+	driver.wheel(true)
 	# East along the room's axis, south of the lectern.
 	await walk_to(floor_point(-31.0,3.2),6.0)
 	await tick(4)
 	observe("walked: "+movement())
 	await shot("movement rows ticked")
-	if room.walked and room.jumped and room.crouched and game.hud.page_title.text == "Build the drive cog":passed("C, Space and W ticked their rows; the panel moved on to '%s'" % game.hud.page_title.text)
+	if room.walked and room.jumped and room.crouched and room.zoomed and game.hud.page_title.text == "Build the drive cog":passed("C, Space, the wheel and W ticked their rows; the panel moved on to '%s'" % game.hud.page_title.text)
 	else:stuck(movement()+"; panel '%s'" % game.hud.page_title.text)
 
 	beat("Walk up to the closed door")

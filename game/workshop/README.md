@@ -518,7 +518,7 @@ Backpack hinge access remains an open design challenge.
 | Right-drag a suspended part | Move sideways to turn and up or down to tilt. Your view stays fixed until release. |
 | Left-drag a stand control | Use the flat dial for TURN or the upright wheel for TILT. Both drag modes pause walking and keep your aim steady. |
 | Double-click TURN or TILT | Reset just that axis |
-| Mouse wheel | Inspect zoom |
+| Mouse wheel, or two fingers on a trackpad | Inspect zoom |
 | Tab | Show/hide the current step panel |
 | M | Open/close the manual; Escape also closes it. ↑/↓ select a step, Enter tracks it |
 | Page Up / Page Down | Scroll steps that still use prose |

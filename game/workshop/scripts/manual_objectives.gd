@@ -122,7 +122,7 @@ static func evaluate(game, owner: String, page: Dictionary) -> Dictionary:
 				var count: Vector2i = machine.manual_count(objective)
 				if count.y >= 0:counts[i] = "%d/%d"%[count.x,count.y]
 				# An independent objective ticks on its own effect, in any order
-				# (the movement rows: walk, jump, crouch).
+				# (the movement rows: walk, jump, crouch, zoom).
 				if bool(objective.get("independent",false)):
 					var effect: Dictionary = machine.manual_effect(objective)
 					ticked[i] = not effect.is_empty() and _state_matches(effect,machine.manual_state())

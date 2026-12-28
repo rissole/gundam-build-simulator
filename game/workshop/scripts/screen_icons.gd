@@ -14,17 +14,19 @@ const PATHS = {
 }
 static var _textures := {}
 
-static func texture(kind: String) -> Texture2D:
-	if not _textures.has(kind):
+## `sharp` times 16 px across.
+static func texture(kind: String, sharp: int = 1) -> Texture2D:
+	var key := kind+str(sharp)
+	if not _textures.has(key):
 		var svg := '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><path d="%s" fill="none" stroke="white" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>' % PATHS[kind]
 		var image := Image.new()
-		if image.load_svg_from_string(svg) != OK:return null
-		_textures[kind] = ImageTexture.create_from_image(image)
-	return _textures[kind]
+		if image.load_svg_from_string(svg,sharp) != OK:return null
+		_textures[key] = ImageTexture.create_from_image(image)
+	return _textures[key]
 
 static func make(kind: String, ink: Color, span: int = 16) -> TextureRect:
 	var icon := TextureRect.new()
-	icon.texture = texture(kind)
+	icon.texture = texture(kind,ceili(span/16.0))
 	icon.modulate = ink
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

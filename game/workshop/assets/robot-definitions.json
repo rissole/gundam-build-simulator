@@ -22615,11 +22615,7 @@
               ],
               "context_padding": 0.08
             }
-          ],
-          "note": {
-            "at": 1,
-            "text": "Re-engage the restraints before reopening a panel."
-          }
+          ]
         },
         {
           "title": "Right pauldron: deliver carrier",
@@ -22905,11 +22901,7 @@
               ],
               "context_padding": 0.08
             }
-          ],
-          "note": {
-            "at": 1,
-            "text": "Re-engage the restraints before reopening a panel."
-          }
+          ]
         },
         {
           "title": "Bring the head baseplate to the heavy module rig",

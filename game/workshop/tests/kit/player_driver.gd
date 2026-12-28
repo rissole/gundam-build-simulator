@@ -24,6 +24,27 @@ func click(button: MouseButton = MOUSE_BUTTON_LEFT, ctrl: bool = false, pressed:
 	event.button_index = button;event.ctrl_pressed = ctrl;event.pressed = pressed
 	game.automation.send(event)
 
+## One wheel event, out (down) or in. `factor` is its size in notches as the engine gives it:
+## 1 or more for a mouse, 0.03 a pixel for a trackpad in the browser.
+func wheel(out: bool, factor: float = 1.0) -> void:
+	for pressed in [true,false]:
+		var event = InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_WHEEL_DOWN if out else MOUSE_BUTTON_WHEEL_UP
+		event.factor = factor;event.pressed = pressed
+		game.automation.send(event)
+
+## One two-finger scroll event of a Mac's trackpad on the desktop, 0.03 a pixel, down positive.
+func pan(down: float, across: float = 0.0) -> void:
+	var event = InputEventPanGesture.new()
+	event.delta = Vector2(across,down)
+	game.automation.send(event)
+
+## One pinch event of a Mac's trackpad on the desktop: above 1, the fingers move apart.
+func pinch(factor: float) -> void:
+	var event = InputEventMagnifyGesture.new()
+	event.factor = factor
+	game.automation.send(event)
+
 ## Press a mouse button, move the mouse by `motion` in `steps` frames, release:
 ## a drag on an aimed drag control (left) or the aimed workpiece (right).
 func drag(motion: Vector2, steps: int = 12, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
