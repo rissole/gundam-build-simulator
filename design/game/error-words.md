@@ -1,0 +1,36 @@
+# Error words
+
+The same situation always gets the same words. Two or three words, no full stop: say what is wrong or what to do,
+not both. The shared ones are constants in `game/workshop/scripts/refusal.gd`.
+
+| Situation | Words |
+|---|---|
+| Something already in your hands / nothing in them | Hands full / Nothing in your hands |
+| The right part is in another pocket / not picked up | Wrong part / Get the … |
+| An earlier part is missing | … first ("Washer first") |
+| A build or a step is unfinished | Finish the … |
+| The part can't get in from where you stand | Wrong side |
+| Something loose or on wheels is in the way | Move the … |
+| Something fixed is in the way / a fitted part holds the control | Blocked by the … / Held by the … |
+| Something is in the way and has no name (it is outlined) | Something's in the way |
+| You are in the way | Step back |
+| Too far / no line of sight | Get closer / Can't see from here |
+| It belongs on another machine or stand | Use the … |
+| Stand, bench or shelf is full | Stand is taken / Bench is taken / No room left |
+| Nothing left to do there | Already fitted / Already there |
+| The machine is moving: its own control / another that waits | Still moving / Wait for the … |
+| A handle pushed past its end | Other way |
+| Another control comes first | Open, Close, Raise, Lower, Roll or Drive the … |
+| The crane still holds the load | Release the magnets / Put the load down |
+
+Names come from `player_names.gd`: `brief()` gives at most the last three words. A bolt or washer keeps its number
+("Get the H-24070 bolt"), because its noun fits several.
+
+**Write a longer one only when two words would leave the player guessing** which side, which stand or which of two
+things: "Clear stand B", "Wrong inserts: press INSERT", "Raise the leg fully". Over five words,
+`tools/review_rules.py` prints a warning.
+
+**The words light nothing.** A refusal that sends the player to a control says so apart from its text:
+`ask(control, words)` in the machine itself, `Refusal.to(machine, control, words)` for another one,
+`Refusal.move(name)` and `Refusal.use(name)` for whatever drives the thing named. Tests check that with
+`Refusal.sends(words, machine, control)`.

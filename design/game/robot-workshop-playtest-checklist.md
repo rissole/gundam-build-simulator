@@ -19,6 +19,22 @@ About 30 minutes in the browser, new player, trackpad, to roughly halfway throug
 - [ ] **PT6 More forgiving placement** with the right part in hand. Must still tell neighbouring holes apart and refuse the wrong part at the hole aimed at.
 - [ ] **PT7 Turning work at the workbench.** **Decided (user, 2026-12-29): "I love the hold R and roll - with the subtle highlight on mouseover. go with recommended."** [Test bench](https://claude.ai/artifact/4XnU2H912nc4Lw5zY8HvBb). Hold R and move, or tap R to grab and tap or click to let go; the work follows the hand from wherever the player stands; clicking a hidden hole brings it round, the next click fits; Shift snaps to 45°; a subtle highlight on the work; the dials go. Long work keeps its one axis; coil winding needs a crank of its own. Rigs' hand controls are not part of this.
 - [ ] **PT8 Error messages of two or three words, impossible to miss.** Decided (user, 2026-12-29): two words are fine when clear, in human language. An agent audits and rewrites them all. Also a stronger look and a small shake on a refused click; its look goes on a visual page. Rule updated in `AGENTS.md`.
+  - **Words done, not played yet** (shared words: [error-words.md](error-words.md)). 661 texts were audited; errors keep to five words, most have two or three. Old → new, by situation:
+    - full hands: "Set down the ‹part› first.", "Both hands are occupied. Set down the carried component first." → "Hands full"
+    - an earlier part is missing: "Fit the W-36 washer first.", "Crane the yoke on first." → "Washer first", "Lean yoke first"
+    - the part can't get in: "Outer rear rail hits the clamp beam. Try from another side." → "Wrong side"
+    - something loose or on wheels: "Roll the parts trolley away from the chest lift.", "The crane blocks the core's path. Move the crane clear." → "Move the parts trolley", "Move the crane"
+    - something fixed: "The crane hits the rope rig. Send it back.", "Leave the kneecap bracket in place." → "Blocked by the rope rig", "Held by the kneecap bracket"
+    - no name for it: "Clear the platform path." and its kind → "Something's in the way" (it is outlined)
+    - another place: "Lift the side beam with the crane.", "Put the hip cylinder on a workbench." → "Use the crane", "Use a workbench"
+    - another control first: "Raise the foot rig to the pallet first.", "Tip the foot upright first.", "Open the hip clamp and pull back the foot clamp first." → "Raise the foot rig", "Roll the foot upright", "Open the hip clamp" (one thing at a time)
+    - moving: "Wait for the foot rig to stop." → "Still moving" on its own controls, "Wait for the foot rig" elsewhere
+    - end of a handle's travel → "Other way"; you are in the way → "Step back"; stand or shelf taken → "Stand is taken", "No room left"
+    - crane: "Raise the ‹load› off the floor." → "Raise the crane"; "Stow every magnetic connector" → "Release the magnets"
+    - save: "Not saved: cannot write ‹path› (7)" → "Couldn't save: no access", "Couldn't save: disk full"
+    - the leg clamps' handle says Open, was Release, to match "Open the leg clamps".
+  - **A refusal now lights its control apart from its words** (`scripts/refusal.gd`), so any wording may change. New lights: the leg rig's own handles, the gantry panel for "Open the upper/lower gantry", the control that sets what a waiting part needs.
+  - **Playtest.** Load "Left-leg construction" (`./play.command -- --stage=left_leg_build`). Go to chapter "Left-leg construction", STEP 1 OF 58, "Dock the prepared foot": it shows as soon as the stage loads. Work the handles of the foot rig and the leg rig out of turn. **Judge:** does each error tell you what to do next, the first time you read it?
 
 ### Next: first-time teaching and payoff
 
@@ -26,7 +42,7 @@ About 30 minutes in the browser, new player, trackpad, to roughly halfway throug
 - [ ] **PT10 Ghost at the workbench shows which way to turn.** A marching arc exists but only when every place faces away; the ghost shows only the end pose.
 - [ ] **PT11 Payoff when a sub-assembly is finished,** bigger than PT4's sound. Today a chime and a glow.
 - [ ] **PT12 Zoom in the orientation room,** beside walk, jump and crouch. Listed only in the pause menu.
-- [ ] **PT13 Picking up with full hands gives confusing prompts.** Today "Set down the ‹part› first." Do with PT8.
+- [ ] **PT13 Picking up with full hands gives confusing prompts.** Today "Set down the ‹part› first." Do with PT8. **Refusals say "Hands full"** and nothing else; the prompt at a part follows with the held scripts.
 
 ### Then: small bugs
 

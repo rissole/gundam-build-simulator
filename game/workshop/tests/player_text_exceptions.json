@@ -2,10 +2,7 @@
  "exceptions": [
   {"rule": "text.verb", "file": "scripts/pause_menu.gd", "text": "Closing the tab does not save.", "owner": "menu and save notices: status, not an instruction (lead: confirm false positive)"},
   {"rule": "text.verb", "file": "scripts/pause_menu.gd", "text": "Saved, with your position.", "owner": "menu and save notices: status, not an instruction (lead: confirm false positive)"},
-  {"rule": "text.verb", "file": "scripts/pause_menu.gd", "text": "This launch is not saved.", "owner": "menu and save notices: status, not an instruction (lead: confirm false positive)"},
   {"rule": "text.verb", "file": "scripts/stage_picker.gd", "text": "Unsaved changes will be lost.", "owner": "menu and save notices: status, not an instruction (lead: confirm false positive)"},
-  {"rule": "text.verb", "file": "scripts/workshop_save.gd", "text": "Restored your saved workshop.", "owner": "menu and save notices: status, not an instruction (lead: confirm false positive)"},
-  {"rule": "text.verb", "file": "scripts/workshop_save.gd", "text": "This launch is not saved.", "owner": "menu and save notices: status, not an instruction (lead: confirm false positive)"},
-  {"rule": "text.verb", "file": "scripts/workshop_save.gd", "text": "Your saved workshop was from an older version and was discarded.", "owner": "menu and save notices: status, not an instruction (lead: confirm false positive)"}
+  {"rule": "text.verb", "file": "scripts/workshop_save.gd", "text": "Restored your saved workshop.", "owner": "menu and save notices: status, not an instruction (lead: confirm false positive)"}
  ]
 }

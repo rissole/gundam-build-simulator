@@ -96,8 +96,9 @@ For a person: <what only play or the user can decide>
   and names existing slots, parts, assemblies, machines and commands; stages,
   chapters, `build_stages.gd` and staged fixtures name existing things; the
   player-text rules (axis words, "jig", machine-shop jargon, fore/aft, "it" or
-  "this" with nothing named, instructions and refusals without a verb,
-  internal ids; developer diagnostics are skipped: save validation and model
+  "this" with nothing named, instructions without a verb, internal ids; an error
+  of more than five words is a `WARN` line, for the reviewer to judge against
+  [error-words.md](error-words.md); developer diagnostics are skipped: save validation and model
   invariants (`validate`, `integrity_errors` and kin in `tools/player_text.py`
   `DEV_FUNCS`), `assert` and `push_*` messages and the stage runner; a question
   counts as asking for a choice); the zone check; and the ratchets: layout limits, the clearance
