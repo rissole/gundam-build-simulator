@@ -16,6 +16,10 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 3. **Lanes.** The user has twice asked for five instead of the plan's two (26 and 27 Dec). This Mac's limits stand: one Blender, two Godots. Builders never all stop for look work.
 4. Merging to main when tests, `stage_sequence_test` and a fresh review pass is authorised. `/private/tmp` is cleared by a restart: keep evidence in `game/workshop/verification/`.
 
+### First lane: the playtest
+
+[PT1 to PT15](../../robot-workshop-playtest-checklist.md#second-players-playtest-2026-12-29), in that order, because every step in the game feels them. Mostly guidance, input and HUD scripts, so it runs beside the packets below. Two packets: arrows and sound (PT1 to PT4), then placement and turning (PT6, PT7). PT5 waits for the look page, PT8 and PT13 for the wording decision.
+
 ### Open packets, in this order where they share files
 
 | Packet | Where | State | Next action |
@@ -41,6 +45,8 @@ Free worktrees: `A4` (`swarm/WB4`, merged; keep the two untracked mast pictures)
 
 ### With the user
 
+- **Error length** (PT8): two words, against the 23 Dec rule to name the part and the action.
+- **Six-hour robot:** chest, boosters and one arm are designed at about 25 h. Don't detail or model more parts until answered; finished models may still go in.
 - **Left calf walkway.** L7 made HIGH rise to 4.35 m instead of 3.20 m once both calf shells are on. The leg rig is accepted equipment and no yes is recorded. Judge at `--stage=left_calf`, Left calf, STEP 27 OF 30, "Bridge panel". Until answered, don't extend it to the right leg.
 - No player verdict is recorded for anything added in batches 32 to 41: [playtest checklist](../../robot-workshop-playtest-checklist.md).
 - Decided 26 and 27 Dec: no player undo; engine look A, brighter metal only; finished booster models go to main with their playable steps.
