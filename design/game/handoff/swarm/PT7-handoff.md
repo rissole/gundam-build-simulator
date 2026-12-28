@@ -12,10 +12,10 @@ Branch `swarm/PT7`. Not merged. Delete this page with the merge.
 
 - A click brings round only what a turn can show from where the player stands. Some rings on the knee cylinder's piston need a step along the bench first: "Wrong side".
 - In every rotation the drawn work clears its pad: 51 mm at the tightest (pitch actuator), so nothing is lifted.
-- Not proven: the look of the outline, the prompt rows and the winding crank in the running game; the trackpad with a key down in a browser.
-- `pitch_desktop_test` (named diagnostic) fails before it reaches its turning part: it still expects 91 pieces.
+- `pitch_desktop_test` (named diagnostic): its counts were stale on main since 2026-12-22 (five rod clevis pieces were added) and are corrected. It still fails for its own reasons before the turning part: "Manual page fits viewport: pitch 1", "Collect and attach FA-514__001".
+- Not proven: the trackpad with a key down in a browser.
 
 ## Next
 
-1. When PT6 and PT1 are in main: merge main, rerun `work_turn_input_test`, `manual_placement_guidance_test`, `manual_control_guidance_test`, `leg_engine_arc_test`, `coil_winder_input_test`, `connection_discovery_test`, `targeting_candidates_test`, `orientation_test`.
-2. Branch review.
+1. `swarm/PT6` (adb5923e) is merged in. When the coordinator says so, take `swarm/PT1` in and rerun `work_turn_input_test`, `forgiving_aim_test`, `forgiving_aim_input_test`, `manual_placement_guidance_test`, `manual_control_guidance_test`, `leg_engine_arc_test`, `leg_engine_chamber_test`, `coil_winder_input_test`, `connection_discovery_test`, `targeting_candidates_test`, `orientation_test`.
+2. Branch review. Pictures: `look_shots.py photograph --only crank-2m crank-close turn-hover turn-held turn-bring turn-engine`.

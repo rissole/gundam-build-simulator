@@ -951,6 +951,7 @@ along the part's own shape there. It must be in reach and in sight. A control or
 part under the crosshair keeps the aim (`_place_rival`), and beyond a connection's own
 radius so do a pickup, a hole that wants another part and the place the manual shows. A
 dropped part is picked up to 4 degrees past its edge when nothing else is aimed at.
+A click brings a hidden place round (`work_stands.gd` `offer()`) only when none of these take it.
 `forgiving_aim_test` checks the angles, `forgiving_aim_input_test` the left foot's first
 steps by mouse and keys.
 
