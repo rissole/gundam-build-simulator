@@ -205,8 +205,7 @@ def extend(trial, chest, arms, kinds, layout, diagram):
             page("front closure","Fit the front panel.",[panels[0]],
                 [dict(op="fit", slots=[panels[0]])], dict(at=0, text="Take the front panel up on the left lift's shelf to ROPE ACCESS, then carry the panel down a workshop-side rope.")),
             page("rear closure","Fit the rear strip, then release the arm's joint restraints.",[panels[1]],
-                [dict(op="fit", slots=[panels[1]])]+releases,
-                dict(at=1, text="Re-engage the restraints before reopening a panel."))]
+                [dict(op="fit", slots=[panels[1]])]+releases)]
     for support in trial["supports"]:
         if support.startswith(("left_shelf_", "right_shelf_")):
             trial["supports"][support]["parts"] += ["pd-front", "pd-rear"]

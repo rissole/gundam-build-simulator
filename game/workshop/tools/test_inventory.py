@@ -33,6 +33,7 @@ ROUTINE = (
     'floor_hoist_stops_input_test',  # What stops the floor hoist: the player under its arm, the open pit, a crate; its part on the lift's plate.
     'chest_lift_input_test',  # The chest lift by real input: Down held onto the plate, the ride, the ladder out, Up, the cable's end.
     'crane_ride_right_leg_test',  # The right leg's trips' ends; the right shin ridden (crane ride clearance).
+    'crane_keys_test',  # The crane's key caps by real keys: each gone once it has moved the crane, the rest back next ride, clear of the rest of the screen (playtest 2026-12-29).
     'crane_teleporter_test',  # The teleporter walked onto from the hall by real keys, pressed, and the player on the crane; the rail stops who comes from behind; no waiting crane over the pad.
     'crane_teleport_test',  # The crane teleporter brings the player aboard from every phase of the hip's trip, live and reloaded (softlock, playtest 2026-12-24).
     'crane_teleport_input_test',  # The report itself by real input: the shin picked up, a jump off at height, the console, E, and the shin landed.
@@ -197,6 +198,7 @@ ROUTINE = (
     'source_assets',
     'stage_contract_test',
     'stage_picker_test',
+    'stage_sound_test',  # A player's launch into a stage: no machine or chime is heard while it builds, the first press after it is (playtest 2026-12-29).
     'staging_policy_test',
     'targeting_candidates_test',
     'forgiving_aim_input_test',  # The same on the left foot's first steps from the floor, by mouse and keys, with the foot rig's controls beside the work.
@@ -393,6 +395,7 @@ STAGED = {
     'crane_teleporter_test': 'pelvis',
     'crane_teleport_test': 'pelvis',
     'crane_teleport_input_test': 'left_leg_build',
+    'crane_keys_test': 'pelvis',
     'crane_console_refusal_test': 'left_leg_dock',
     'crane_controls_test': 'foot',
     'parts_trolley_test': 'foot',

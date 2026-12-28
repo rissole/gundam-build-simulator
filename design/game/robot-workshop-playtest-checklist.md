@@ -46,16 +46,23 @@ About 30 minutes in the browser, new player, trackpad, to roughly halfway throug
 
 ### Next: first-time teaching and payoff
 
-- [ ] **PT9 First crane ride teaches W A S D, Space and C** until each is used. C is also crouch.
+- [ ] **PT9 First crane ride teaches W A S D, Space and C** until each is used. C is also crouch. Built, for you to judge. Nothing named the keys before: the manual says only “Hold C”, at the end of a trip. Now key caps stand between the crosshair and the pockets while you ride: W A S D as on the keyboard, Space with an up arrow, C with a down arrow. A cap goes once its key has moved the crane 10 cm, so a refused key stays. What is left shows on the next ride, and a used key stays gone while you play on from a save. A new workshop and the orientation room, where a launch without a save starts, forget them all, so the next person on this computer is taught too.
+  - Text (new): “W”, “A”, “S”, “D”, “Space”, “C”, in the HUD's own key caps.
+  - Load: **Hip assembly delivery** (`./play.command -- --stage=pelvis`). Go to: STEP 1 OF 1, “Deliver the prepared hip assembly”: teleport to the crane and press E at Operate. Judge: do you see at a glance which keys raise and lower the crane? To see them all again, start **Orientation** once first: that counts as a new player.
 - [ ] **PT10 Ghost at the workbench shows which way to turn.** A marching arc exists but only when every place faces away; the ghost shows only the end pose.
 - [ ] **PT11 Payoff when a sub-assembly is finished,** bigger than PT4's sound. Today a chime and a glow.
-- [ ] **PT12 Zoom in the orientation room,** beside walk, jump and crouch. Listed only in the pause menu.
+- [ ] **PT12 Zoom in the orientation room,** beside walk, jump and crouch. Built, for you to judge: a fourth row, ticked once the view has zoomed by about one mouse notch. The trackpad was broken too. In the browser (measured in Chrome) every small scroll arrives as a whole wheel notch, so nine of them ran the zoom from end to end; on the Mac desktop (engine source) a trackpad sends a different event, which the game ignored. Both now zoom by how far the fingers move, a pinch works on the desktop too, and you can zoom while driving the crane. A mouse notch is one step as before, except a slow one in Chrome on a Mac, which is now a small step. No real trackpad has been tried.
+  - Text: “Zoom (Scroll)” (new). “Walk, jump and crouch.” → “Walk, jump, crouch and zoom.”: you had approved the old line; it changed because your playtest asked for zoom here. Pause menu “Mouse wheel” → “Scroll”.
+  - Load: **Orientation** (`./play.command -- --stage=orientation`), and the browser build on a trackpad. Go to: pick up the FAB-1 Supervisor Manual; Orientation, STEP 1 OF 3, “Basic movement”. Judge: can you stop the zoom where you want it with two fingers?
 - [ ] **PT13 Picking up with full hands gives confusing prompts.** Today "Set down the ‹part› first." Do with PT8. **Refusals say "Hands full"** and nothing else; the prompt at a part follows with the held scripts.
 
 ### Then: small bugs
 
-- [ ] **PT14 Loose pieces float on the full rig model.** Stage and part not recorded; needs a picture.
-- [ ] **PT15 Rig sounds play while the stage picker builds a stage.** Likely cause: the stage runner works the real machines. Mute until the player is in.
+- [ ] **PT14 Loose pieces float on the full rig model.** Built, for you to judge. Found in the finished robot's stage: they were the crane's landing lamps. After every trip the game took the glass out of the last lamps and left their boxes and caps hanging, a new pair each time; most hung in mid-air to begin with, up to 8 m over anything. Now a lamp goes with its trip, shows only while its load is on the way or just down, and only where something solid is under it. 25 trips keep theirs, moved onto the rig, deck or floor their load comes down to. 33 have none, over the leg rig, on the robot and high in the chest base, where nothing solid is near; the green landing ghost marks those as before. Three more pieces hung loose on the robot: a small box with three buttons behind the chest, which now shows only while it can move the core, and a yellow handle beside each hand, which now goes with the restraint it takes off.
+  - Text: the manual note “Re-engage the restraints before reopening a panel.” is gone from both pauldrons' last page: they stay off once released.
+  - Load: **Robot structure complete** (`./play.command -- --stage=complete`). Go to: shows as soon as the stage loads; look up at the robot from the floor, then from the hip deck. Judge: does anything still hang in mid-air?
+- [ ] **PT15 Rig sounds play while the stage picker builds a stage.** Built, for you to judge. Cause reproduced: the stage runner works the real machines, and their sounds played on the open master bus. Now that bus is muted from launch, and again while a stage builds; what still rings at the end, finish chime included, is cut off. Then the bus goes back to how it was, muted or not. No text, no new sounds.
+  - Load: **Left-foot sole and armour** (`./play.command -- --stage=foot_sole`). Go to: the loading bar, then the first machine you work. Judge: is it silent until you are in, with sound afterwards?
 
 ### Direction, not tasks yet
 

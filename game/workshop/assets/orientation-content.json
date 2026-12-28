@@ -337,7 +337,7 @@
    "manual": [
     {
      "title": "Basic movement",
-     "goal": "Walk, jump and crouch.",
+     "goal": "Walk, jump, crouch and zoom.",
      "view": "install",
      "slots": [],
      "figure": false,
@@ -358,6 +358,12 @@
        "op": "operate",
        "machine": "orientation",
        "command": "crouch",
+       "independent": true
+      },
+      {
+       "op": "operate",
+       "machine": "orientation",
+       "command": "zoom",
        "independent": true
       }
      ]

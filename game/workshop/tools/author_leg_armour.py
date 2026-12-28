@@ -372,7 +372,7 @@ PLATES = {
 # `rig` hangs the spreader clear of the hip above it (`clearance` over the
 # lifting points; without it, over the plate's middle), and the platform rides
 # (`side`, `offset`, `deck_y`) over the gantry's rails at the seat and clear of
-# the orientation stair at the stand. `lamps` stand on the deck edge. `clamps`:
+# the orientation stair at the stand. `lamps` stand on the deck, whole. `clamps`:
 # the leg clamps the crane needs at the rig, when not closed (indexed_leg_rail.gd).
 # `leg_pose` "rear_up": lands straight down on the leg raised and rolled rear up,
 # and lies that way on its stand too; `travel`: how high it crosses the hall.
@@ -402,15 +402,15 @@ STANDS = dict(
     outer_cheek=dict(support="outer_thigh_plate_stand", place="Outer thigh plate stand", at=[-8.98, 3.95],
                      points=dict(plate_front=[-1.149, 8.2, 0], plate_rear=[-.993, 8.2, .6]), normal=[-1, 0, 0],
                      posts=[[-.8, .02], [-.8, .45]], out=[[-.5, .9, 0], [-.5, 0, 0]],
-                     rig=[-.75, 0, 0], clearance=1.3, spreader=[[0, 0, -.3], [0, 0, .3]], side=[0, 0, 1], offset=3.7, deck_y=-1.35, lamps=[[-1.75, 7.06, -.6], [-1.75, 7.06, -1.2]]),
+                     rig=[-.75, 0, 0], clearance=1.3, spreader=[[0, 0, -.3], [0, 0, .3]], side=[0, 0, 1], offset=3.7, deck_y=-1.35, lamps=[[-1.75, 7.0, -.6], [-1.75, 7.0, -1.2]]),
     rear_inner_plate=dict(support="rear_inner_plate_stand", place="Inner rear plate stand", at=[-8.98, 3.17],
                           points=dict(plate_left=[.3, 8.1, .935], plate_right=[.6, 8.1, .935]), normal=[0, 0, 1],
                           posts=[[.4, .8], [.66, .76]], out=[[0, .9, .5], [0, 0, .5]],
-                          rig=[.25, 0, .45], clearance=1.6, spreader=[[-.15, 0, 0], [.15, 0, 0]], side=[-1, 0, 0], offset=3.1, deck_y=-1.45, lamps=[[.2, 7.06, 1.58], [.85, 7.06, 1.58]]),
+                          rig=[.25, 0, .45], clearance=1.6, spreader=[[-.15, 0, 0], [.15, 0, 0]], side=[-1, 0, 0], offset=3.1, deck_y=-1.45, lamps=[[.2, 7.0, 1.7], [.85, 7.0, 1.7]]),
     rear_outer_plate=dict(support="rear_outer_plate_stand", place="Outer rear plate stand", at=[-8.98, 2.78],
                           points=dict(plate_left=[-.7, 8.1, .935], plate_right=[-.35, 8.1, .935]), normal=[0, 0, 1],
                           posts=[[-.7, .78], [-.45, .78]], out=[[.5, 0, .5], [0, 0, .5]],
-                          rig=[.4, 0, .55], clearance=1.6, spreader=[[-.18, 0, 0], [.18, 0, 0]], side=[-1, 0, 0], offset=3.2, deck_y=-1.45, lamps=[[-.95, 7.06, 1.58], [-.2, 7.06, 1.58]]),
+                          rig=[.4, 0, .55], clearance=1.6, spreader=[[-.18, 0, 0], [.18, 0, 0]], side=[-1, 0, 0], offset=3.2, deck_y=-1.45, lamps=[[-.95, 7.0, 1.7], [-.2, 7.0, 1.7]]),
 )
 # A standing plate's lowest point above the floor: its top stays under the leg
 # members' crane corridor (workshop_zones.py CORRIDORS).

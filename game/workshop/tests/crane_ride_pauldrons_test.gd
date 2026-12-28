@@ -54,6 +54,9 @@ func run() -> void:
 		stages._fill(receiver.spec.owner,receiver.spec.retention_slots)
 		stages._fill(receiver.spec.owner,receiver.spec.closure_slots)
 		for operation in receiver.spec.operations:
+			var handle: Node3D=receiver.operation_nodes[operation.id].handle
+			expect(handle.visible,side[0]+" "+operation.id+" has its handle")
 			var error: String=receiver.request("release:"+operation.id)
 			expect(error.is_empty(),side[0]+" "+operation.id+" lets go: "+error)
+			expect(not handle.visible and not receiver.controls().any(func(entry):return entry.node==handle),side[0]+" "+operation.id+" leaves no handle hanging beside the arm")
 	finish_as("CRANE_RIDE_PAULDRONS")

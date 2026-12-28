@@ -96,7 +96,8 @@ var upper_cap: MeshInstance3D
 var magnets_cap: MeshInstance3D
 var spot: SpotLight3D
 var lamp_model: Node3D
-var lamps: Array[MeshInstance3D] = []
+## The route's landing lamps, lens and housing in one, where its load lands.
+var lamps: Array[Node3D] = []
 var lamp_state = ""
 var controls_ui: CanvasLayer
 var clang: AudioStreamPlayer3D
@@ -238,9 +239,9 @@ func _configure_route() -> void:
 	for shape in body.get_children():
 		if shape is CollisionShape3D:shape.position = _shape_at(shape,deck_local)
 	for at in r.get("lamps",[]):
-		var lamp: Node3D = lamp_model.duplicate();add_child(lamp);lamp.top_level = true;lamp.visible = true
+		var lamp: Node3D = lamp_model.duplicate();add_child(lamp);lamp.top_level = true
 		lamp.global_position = AssemblyRuntime.vec(at)
-		lamps.append(lamp.get_node("Lens"))
+		lamps.append(lamp)
 	lamp_state = "?"
 	_pose()
 
@@ -299,10 +300,16 @@ func _update_cues() -> void:
 	var state := "green" if seated else "amber" if carrying() and in_landing_zone() or seating() or held_motion == "down" else "off"
 	if seated and not was_seated and crane.task in spec.get("routes",{}):clunk.play()
 	was_seated = seated
+	# Drawn only while a load is on its way to them or just down on its seat, and
+	# only on something solid: a walkway folded away since leaves none in the air.
+	for lamp in lamps:lamp.visible = (crane._crane_owned() or state == "green") and _stands(lamp.global_position)
 	if r.is_empty() or state == lamp_state:return
 	lamp_state = state
 	var colour: Color = LAMP_COLOURS[state]
-	for lens in lamps:lens.material_override = game.material(colour,0,state != "off")
+	for lamp in lamps:lamp.get_node("Lens").material_override = game.material(colour,0,state != "off")
+
+func _stands(at: Vector3) -> bool:
+	return not get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(at+Vector3.UP*.02,at+Vector3.DOWN*.03,PhysicsLayers.WORLD_MASK)).is_empty()
 
 ## The target: over an empty hook's waiting load, the spreader seated on its
 ## lifting points; while carrying, the route's final approach with its load.

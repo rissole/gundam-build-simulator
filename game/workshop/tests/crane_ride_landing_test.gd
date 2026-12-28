@@ -15,6 +15,7 @@ func run() -> void:
 	if not await start("pelvis_flight"):finish();return
 	bind()
 	expect(ride.carrying() and crane._crane_owned() and game.model.assemblies.pelvis.location=="support:crane_rigging","the hip hangs on the hook in free flight")
+	lamps_stand("while the hip hangs on the hook")
 	game.player.global_position=ride._deck_world()+Vector3(0,.05,0);await frames(4)
 	expect(ride.rider()!=null,"the rider stands on the platform")
 	driver=PlayerDriver.new(game)
@@ -86,6 +87,7 @@ func carry_and_land() -> bool:
 	expect(lowest==LAND_STEP,"the manual stays on the landing step all the way down (lowest step %d)"%lowest)
 	expect(crane._installed() and game.model.assemblies.pelvis.location=="support:pelvis_gantry","held C plays the final approach and seats the hip on its bearings")
 	expect(ride.lamp_state=="green","lamps go green on seating")
+	lamps_stand("on the seated hip")
 	rig_clear("seated")
 	expect(crane.attached_count()==crane.required_ends and current_step()==RELEASE_STEP,"the hip stays on the magnets until released; the manual asks for the release: step "+str(current_step()))
 	expect(cued(ride.magnets_cap),"the release step cues the platform's magnet switch")

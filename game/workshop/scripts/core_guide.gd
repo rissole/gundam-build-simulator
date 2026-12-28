@@ -9,6 +9,8 @@ var moving=false
 var bolts: Array[bool]=[false,false,false,false]
 var connected=false
 var buttons: Array[Dictionary]=[]
+## The buttons' box behind the chest, there only while they can move the core: it hangs on nothing.
+var panel: Node3D
 var bolt_nodes: Array[Node3D]=[]
 var connection_nodes: Dictionary={}
 var bridge: Node3D
@@ -23,7 +25,7 @@ var hook: float=-1.0
 
 func setup(workshop: Node3D, definition: Dictionary) -> void:
 	game=workshop;spec=definition;equipment_id="core_guide"
-	var panel=Node3D.new();game.runtime.node(spec.owner).add_child(panel);panel.position=AssemblyRuntime.vec(spec.panel)
+	panel=Node3D.new();game.runtime.node(spec.owner).add_child(panel);panel.position=AssemblyRuntime.vec(spec.panel)
 	game.box(panel,Vector3.ZERO,Vector3(.26,.34,.12),game.material(Color("263a43")))
 	for i in range(3):
 		var node=game.box(panel,Vector3(0,.11-i*.11,.08),Vector3(.16,.08,.06),game.material(Color("e8b46b")))
@@ -109,6 +111,7 @@ func depart() -> void:
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary]=[]
 	for entry in buttons:
+		if not panel.visible:break
 		var control=entry.duplicate();control.point=control.node.global_position;result.append(control)
 	for i in range(4):result.append(control_entry(bolt_nodes[i],"bolt:"+str(i),"Core: "+("Loosen" if bolts[i] else "Fasten")+" bolt",.065,{"point":bolt_nodes[i].global_position}))
 	for key in connection_nodes:result.append(control_entry(connection_nodes[key],key,"Core: Connect rear plug" if key=="connection" else "Core: Disconnect rear plug",.08,{"point":connection_nodes[key].global_position}))
@@ -349,6 +352,7 @@ func _pose() -> void:
 	for i in range(4):
 		bolt_nodes[i].rotation.z=PI/2 if bolts[i] else 0
 		bolt_nodes[i].material_override=game.material(Color("7cc7a7") if bolts[i] else Color("e8b46b"))
+	if panel!=null:panel.visible=active and not bolts.any(func(value):return value)
 	if _crane()!=null:_crane()._refresh()
 	refresh_rig()
 
