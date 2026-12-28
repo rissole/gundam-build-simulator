@@ -10,11 +10,11 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | Running | Agent | Worktree, slot | Owns |
 | --- | --- | --- | --- |
 | BPI3 merge with main, then chamber pages c3 and c4 | Integration | `BPI1`, one Godot | The seven files shared with L8 |
-| L8 bracket webs, model only | Modelling, then Astra | `L6d`, Blender, one Godot | `models/leg-3d02/`, the thigh armour GLB |
+| M33 fan washer BP-528 flat then bent, collar BP-527 in ring BP-531 | Modelling | `M7`, `swarm/M7`, Blender in turn | The fan files only |
 | AM1 left arm models: recheck the two briefs, then Astra runs 1 bone box and 2 elbow | Modelling, then Astra | `AM1`, `swarm/AM1` from `c52d0528`; Blender after L8 | `models/arms/`, `design/arms/model-briefs/` |
 | A10 arm questions: roll ring motor wiring, wrist boot AR-480, wrist ram jaw lip, shoulder motor eye notches, shell lip AR-747, hose bends, hand cart features | Build Sequence | `A10`, `swarm/A10` | `design/arms/parts/`, `hand_cart.py` |
 
-**Astra for modelling** (user, 29 Dec): the Modelling lead is authorised to launch Astra and "must use astra for any detailed modelling work". One Astra job at a time, L8 before AM1, through `astra.lock` then `blender.lock` in this lead's scratch folder, after the quota check below. Sandbox-off runs are authorised for the leads (user, 29 Dec: "sandbox bypass astra AUTHORISED").
+**Astra for modelling** (user, 29 Dec): the Modelling lead is authorised to launch Astra and "must use astra for any detailed modelling work". One Astra job at a time, through `astra.lock` then `blender.lock` in this lead's scratch folder, after the quota check below. Sandbox-off runs are authorised for the leads (user, 29 Dec: "sandbox bypass astra AUTHORISED").
 
 Playtest lane: PT1 to PT3 and PT5 to PT15 are merged and reviewed; they wait for the user to play them ([checklist](../../robot-workshop-playtest-checklist.md#second-players-playtest-2026-12-29)). PT4, sound, is stopped by the user: don't start sound work again. The user does performance as a separate task: no speed measurements.
 
@@ -38,7 +38,7 @@ What a builder has to know from it:
 | Packet | Where | State | Next action |
 | --- | --- | --- | --- |
 | **BPI3 booster chambers** | `BPI1`, `swarm/BPI3a` `9f372307`, clean, pushed | Built, run 52055139672 green. **Not reviewed.** Conflicts with main in `regions.json`, `workshop-layout.json` and `shelf_aim_test.gd` | Merge main in, keep the hand-kept `restraints`, regenerate layout and lettering, fix the test by hand. Push, green run, fresh review of the whole branch, merge. Then chamber pages c3 and c4, the low bed |
-| **L8 front thigh** | `L6d`, `swarm/L8` `91bf7a19`, clean, local only | Checkpoint, not for merge. H06 and H07 work, but `leg_armour_test` fails: webs of LG-260-A and B block the driver at the upper two seats of each bracket. `L8-handoff.md` is on the branch | Open the webs in `models/leg-3d02/leg-3d02.blend`, `detail_export.py` and `leg-3d02-thigh-armour.glb`, run `author_visual_models.py`, rerun the driver and gantry checks. Then D04 and D05. **Shares seven files with BPI3: merge BPI3 first**, then main into L8 |
+| **L8 front thigh** | `L6d`, `swarm/L8` `983cdf16`, clean, local only | Bracket models done by Astra 29 Dec: a driver reaches all eight seats (29.7 mm free or more; a 58 mm socket needs 29). `leg_armour_test`, `leg_armour_gantry_test`, `gantry_bracket_input_test` pass. Looked at by the lead, not reviewed. `author_leg_armour.py --check` fails until rerun | After BPI3 merges, a fresh Integration lead: merge main in with the new error words, rerun `author_leg_armour.py`, commit `output/detail/triangles.csv` and `export.json`, move Astra's `work/L8/reshape.py` to `models/leg-3d02/src/` with its paths fixed, then D04 and D05 (LG-200 as its own part). One review of the whole branch. Pictures in main's `game/workshop/verification/l8-brackets/` |
 | **M32 fan fixes** | `M7`, `swarm/M7` `fd21d7ec`, clean, **never push** | Reviewed 29 Dec: **merge after fixes**. Both fits are right. Must-fix, older than M32: washer BP-528 is modelled with its tab already bent up, so nut BP-529 can't be turned home (`fan.py:171`) | Model a flat-tab washer and its bent state, and turn the nut against it in `fan_check.py`. Check BP-527 in BP-531's bore (up to 0.245 mm overlap). With the steps: give the core dowels, coils, rotor bench place, tab bend, two threaded ring holes, spin and lip turn an obvious target. M29's fan files must go across too |
 
 Free worktree: `A4` (merged; keep the two untracked mast pictures). Private, never push: `swarm/M2`, `M3`, `M3-tree`, `M7`, `BP1`, `CH1`, `R1` (the branch, not the worktree). Copy finished files by path to a branch from main, clean and scan them (`swarm-check-private.py` in `BPI1/game/workshop/verification/paused-bpi1/`), one squashed commit.
@@ -204,7 +204,7 @@ Coordinator replaces this block as work changes. Follow [Dispatch and recovery](
 | L6b thigh pipes, hoses, harness | Integration | merged with F10 in batch 11 | `b968167f` | |
 | L5 | Integration | EN3 and EN4 merged | 03cd8813 | |
 | L6c–L7 | Integration | on main (batches 36 to 41) | `8b9f4d77` | |
-| L8 front thigh plate and brackets | Integration | webs running since 29 Dec | `91bf7a19` | LG-260 webs, then D04 and D05 after BPI3 merges |
+| L8 front thigh plate and brackets | Integration | models done, see Current shift | `983cdf16` | D04 and D05 after BPI3 merges |
 | L9 right leg | Integration | not started | | user plays the left leg |
 | BPI1, BPI2 booster bands and pumps | Integration | on main | `bc6ff961`, `6d7a98da` | |
 | BPI3 booster chambers | Integration | running since 29 Dec | `9f372307` | merge conflicts, new error words, review |
@@ -214,9 +214,9 @@ Coordinator replaces this block as work changes. Follow [Dispatch and recovery](
 
 | Slot | Booked by |
 | --- | --- |
-| Blender (1) | L8, then AM1 |
-| Godot (2) | BPI3 and L8. Long runs on GitHub |
-| Astra (1) | L8 bracket webs, then AM1. Check the quota status first |
+| Blender (1) | AM1 and M33, in turn |
+| Godot (2) | BPI3; one free. Long runs on GitHub |
+| Astra (1) | AM1. Check the quota status first |
 
 ## Rulings
 
