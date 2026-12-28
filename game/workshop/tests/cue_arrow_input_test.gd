@@ -62,7 +62,7 @@ func run() -> void:
 	var sid: String=seats.find_key(marker.pointed)
 	driver.look(marker.pointed);await frames(3);game.automation.refresh_target();await frames(1)
 	expect(game.target.get("sid","")==sid and game.ghost.visible and game.ghost_material.albedo_color==game.SNAP_READY_COLOR,"aimed where the arrow points, the place turns green: "+str(game.target.get("sid","")))
-	expect(marker.marker.visible and marker.pointed==seats[sid],"the arrow is still on it")
+	expect(marker.marker.visible and marker.pointed==seats[sid] and marker.marker.color==marker.READY,"the arrow is still on it, green as well")
 	clear_of(sid)
 	driver.click();await frames(4)
 	expect(not str(game.model.assemblies.foot.slots[sid]).is_empty(),"a click fits the washer there")
@@ -88,15 +88,15 @@ func is_nearest(seats: Dictionary) -> bool:
 	var eye: Vector3=game.camera.global_position
 	return seats.values().all(func(at):return eye.distance_to(marker.pointed)<=eye.distance_to(at)+marker.CLOSER+.1)
 
-## On screen the whole cone is off the part's place and off the crosshair.
+## On screen the whole arrow is off the part's place and off the crosshair.
 func clear_of(sid: String) -> void:
 	var view: Rect2=game.camera.get_viewport().get_visible_rect()
 	var mesh: Mesh=game.source[game.model.slot_definition("foot",sid).pose_source].mesh
 	var spot: Rect2=drawn(game.slot_pose("foot",sid),mesh.get_aabb())
-	var cone: Rect2=drawn(marker.marker.global_transform,marker.marker.mesh.get_aabb())
+	var arrow: Rect2=marker.marker.covers()
 	var cross:=Rect2(view.get_center(),Vector2.ZERO).grow(6)
-	expect(not cone.intersects(spot) and not cone.intersects(cross),"the cone %s covers neither the washer's place %s nor the crosshair"%[cone,spot])
-	expect(cone.size.y>view.size.y*.045 and cone.get_center().distance_to(spot.get_center())<view.size.y*.08,"and stands right by it, %.0f px of %.0f"%[cone.get_center().distance_to(spot.get_center()),view.size.y])
+	expect(not arrow.intersects(spot) and not arrow.intersects(cross),"the arrow %s covers neither the washer's place %s nor the crosshair"%[arrow,spot])
+	expect(arrow.size.y>view.size.y*.05 and arrow.get_center().distance_to(spot.get_center())<view.size.y*.08,"and stands right by it, %.0f px of %.0f"%[arrow.get_center().distance_to(spot.get_center()),view.size.y])
 
 func drawn(pose: Transform3D, box: AABB) -> Rect2:
 	var result:=Rect2(game.camera.unproject_position(pose*box.get_center()),Vector2.ZERO)

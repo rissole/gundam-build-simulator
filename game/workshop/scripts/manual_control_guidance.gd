@@ -206,17 +206,17 @@ func update() -> void:
 	else:
 		marked = place.node
 		var spot := marker_spot(place.node,place.point,place.kit)
-		cue_marker.mark(place.point,spot.box,spot.frame,"control")
+		cue_marker.mark(place.point,spot.box,spot.frame,"control",spot.get("whole",AABB()))
 	for i in outlines.size():
 		if i<eligible.size():outlines[i].focus(eligible[i])
 		else:outlines[i].clear()
 
-## What the cone stands clear of at a cued control: its meshes, in their own axes.
+## What the arrow stands clear of at a cued control: its meshes, in their own axes.
 ## A kit handle is taken at one point (its knob, its rim, the middle of its bar),
-## so there it is just a hand's width round that.
+## so there it is just a hand's width round that, and the `whole` of it apart.
 static func marker_spot(node: Node3D, point: Vector3, kit: bool) -> Dictionary:
-	if kit:return {"box":AABB(point-Vector3.ONE*HAND*0.5,Vector3.ONE*HAND),"frame":Transform3D.IDENTITY}
-	var box: Variant = Marker.bounds_of(node,true)
+	var box: Variant = Marker.bounds_of(node,not kit)
+	if kit:return {"box":AABB(point-Vector3.ONE*HAND*0.5,Vector3.ONE*HAND),"frame":Transform3D.IDENTITY,"whole":box if box is AABB else AABB()}
 	return {"box":box if box is AABB else AABB(),"frame":node.global_transform}
 
 ## Whether `entry` is the control `other` (the target, or what is in hand) is.

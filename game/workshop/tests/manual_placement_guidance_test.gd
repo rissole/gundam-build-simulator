@@ -90,6 +90,7 @@ class World extends Node3D:
 	var paused=false
 	var target={}
 	var ghost: MeshInstance3D
+	var ghost_material:=StandardMaterial3D.new()
 	var camera: Camera3D
 	var bodies={}
 	var stations={}
@@ -137,10 +138,10 @@ func run() -> void:
 	expect(cue.material.shader.code.contains("depth_test_disabled"),"The glow renders through intervening geometry")
 	game.camera.position=Vector3(3,0,10);cue.update()
 	expect(cue.cue_marker.marker.visible and cue.cue_marker.pointed==Vector3(2,0,0),"From afar, the cone points at the nearest destination itself, not between them")
-	expect(cue.cue_marker.material.shader==cue.material.shader and cue.cue_marker.marker.material_override==cue.cue_marker.material,"The marker shares the glow's shader, so it needs no extra compile")
-	var near_size: float=cue.cue_marker.marker.global_basis.get_scale().y
+	expect(cue.cue_marker.material.shader==cue.material.shader and cue.cue_marker.arc_head.material_override==cue.cue_marker.material,"The turn arc shares the glow's shader, so it needs no extra compile")
+	var near_size: Vector2=cue.cue_marker.marker.covers().size
 	game.camera.position=Vector3(3,0,20);cue.update()
-	expect(is_equal_approx(cue.cue_marker.marker.global_basis.get_scale().y,near_size*2.0),"The marker grows with distance to keep its screen size")
+	expect(cue.cue_marker.marker.covers().size.is_equal_approx(near_size) and near_size.y>30,"The arrow keeps its size on screen at any distance: "+str(near_size))
 	expect(not cue.cue_marker.edge_arrow.visible,"No edge arrow while the destination is on screen")
 	game.camera.position=Vector3(1.5,0,-10);cue.update()
 	var screen: Rect2=cue.cue_marker.edge_arrow.get_viewport().get_visible_rect()
@@ -160,7 +161,12 @@ func run() -> void:
 	expect(sids(cue)==["pin"],"Each held kind glows only at connections that accept it")
 	game.target={"type":"component","owner":"frame","sid":"pin"};game.ghost.visible=true;cue.update()
 	expect(shown(cue)==0,"The aimed snap preview replaces the glow at that connection")
-	expect(cue.cue_marker.pointed==Vector3(2,0,0),"and the marker stays on it")
+	expect(cue.cue_marker.pointed==Vector3(2,0,0) and cue.cue_marker.marker.color==Marker.AMBER,"and the arrow stays on it, amber while a click would not fit it")
+	var stood: Transform3D=game.camera.transform
+	game.camera.transform=Transform3D(Basis.IDENTITY,Vector3(2,0,3))
+	game.ghost_material.albedo_color=game.SNAP_READY_COLOR;cue.update()
+	game.camera.transform=stood
+	expect(cue.cue_marker.marker.color==Marker.READY and Color(game.SNAP_READY_COLOR,1)==Marker.READY,"green like its place once a click fits it")
 	game.ghost.visible=false;game.target={}
 	game.manual_progress.locked=true;cue.update();expect(shown(cue)==0,"A locked step shows no destination")
 	game.manual_progress.locked=false
@@ -198,7 +204,8 @@ func on_screen(at: Vector3) -> Vector2:
 ## The arrow marks one place, up close too, clear of what is aimed at, and keeps to it
 ## (playtest 2026-12-29: it hung over the middle of four washers and went out in reach).
 func one_place(cue) -> void:
-	var marker: MeshInstance3D=cue.cue_marker.marker
+	var marker: Control=cue.cue_marker.marker
+	var tall: float=marker.get_viewport().get_visible_rect().size.y
 	var bolt:=AABB(Vector3(-.02,-.02,-.02),Vector3(.04,.04,.04))
 	var big: Mesh=game.source.bolt.mesh
 	game.source.bolt.mesh=BoxMesh.new();game.source.bolt.mesh.size=bolt.size
@@ -206,11 +213,11 @@ func one_place(cue) -> void:
 		for way in [Vector3(0,0,1),Vector3(.5,.7,.6),Vector3(0,.99,.1)]:
 			game.camera.position=Vector3(2,0,0)+way.normalized()*away;game.camera.look_at(Vector3(2,0,0));cue.update()
 			var aim:=on_screen(Vector3(2,0,0))
-			var tip:=on_screen(marker.global_position-marker.global_basis.y*.5)
-			var top:=on_screen(marker.global_position+marker.global_basis.y*.5)
+			var arrow: Rect2=marker.covers()
+			var tip:=Vector2(arrow.get_center().x,arrow.end.y)/tall
 			var edge: float=aim.y
 			for corner in 8:edge=minf(edge,on_screen(Vector3(2,0,0)+bolt.get_endpoint(corner)).y)
-			expect(marker.visible and cue.cue_marker.pointed==Vector3(2,0,0) and absf(tip.x-aim.x)<.002 and tip.y<edge+.002 and aim.y-tip.y<maxf(.03,(aim.y-edge)*1.4+.02) and absf(tip.y-top.y-Marker.MARKER_SCREEN_SHARE)<.002,"%.1f m off along %s: the cone's tip is just clear of the 4 cm bolt, %.3f of the view from its middle (its edge %.3f)"%[away,way,aim.y-tip.y,aim.y-edge])
+			expect(marker.visible and cue.cue_marker.pointed==Vector3(2,0,0) and absf(tip.x-aim.x)<.002 and tip.y<edge+.002 and aim.y-tip.y<maxf(.03,(aim.y-edge)*1.4+.02) and arrow.size.y<tall*.08,"%.1f m off along %s: the arrow's tip is just clear of the 4 cm bolt, %.3f of the view from its middle (its edge %.3f)"%[away,way,aim.y-tip.y,aim.y-edge])
 	# Shifting weight between two places as near: the arrow keeps to one.
 	game.camera.rotation=Vector3.ZERO
 	var marks: Array=[]
@@ -219,10 +226,10 @@ func one_place(cue) -> void:
 	expect(marks.all(func(at):return at==marks[0]),"Between two places about as near, the arrow keeps to one as the player shifts")
 	game.camera.position=Vector3(.6,0,1.5);cue.update()
 	expect(cue.cue_marker.pointed==Vector3(1,0,0),"Gone over to the other, it moves there")
-	# The place near the top of the view, with no room for the cone above it.
+	# The place near the top of the view, with no room for the arrow above it.
 	game.camera.position=Vector3(1,0,2);game.camera.rotation.x=-.6;cue.update()
 	var over: float=on_screen(Vector3(1,0,0)).y
-	expect(over>0 and over<.08 and marker.visible and on_screen(marker.global_position).y>over,"At the top of the view (%.3f down) the cone points up from below"%over)
+	expect(over>0 and over<.08 and marker.visible and marker.covers().end.x/tall<on_screen(Vector3(1,0,0)).x and marker.covers().position.y>0,"At the top of the view (%.3f down) the arrow points from its left, whole on screen: %s"%[over,marker.covers()])
 	game.camera.rotation.x=0
 	# A nearer place out of sight gives way to one the player sees, once that has settled.
 	var turns:=Turns.new();turns.station="";game.targeting=turns;turns.covered=["bolt_a"]

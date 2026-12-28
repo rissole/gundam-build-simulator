@@ -232,7 +232,7 @@ func run() -> void:
 	node.hide();cue.update();expect(cue.visible_controls.is_empty(),"Hidden handles cannot leave a stale cue")
 	node.show();game.camera.position=Vector3(0,0,200);cue.update();expect(cue.visible_controls==[node],"A control 200 m away keeps its cue: there is no range limit")
 	var marker=cue.cue_marker
-	expect(cue.marked==node and marker.marker.visible and marker.pointed==node.global_position and absf(marker.marker.global_position.x)<.01 and marker.marker.global_position.y>.05,"From afar, the shared marker cone stands over the cued control")
+	expect(cue.marked==node and marker.marker.visible and marker.pointed==node.global_position and absf(marker.marker.position.x-game.camera.unproject_position(node.global_position).x)<1.0 and marker.marker.covers().end.y<game.camera.unproject_position(node.global_position).y,"From afar, the shared arrow stands over the cued control")
 	expect(marker.material.shader==material.shader and material.shader==preload("res://scripts/manual_cue_marker.gd").GLOW,"Control cue, marker and part destinations share one glow shader")
 	game.camera.position=Vector3.ZERO;game.camera.rotation.y=PI;cue.update();expect(cue.visible_controls.is_empty(),"Offscreen controls have no cue")
 	game.camera.position=Vector3(0,0,10);cue.update()

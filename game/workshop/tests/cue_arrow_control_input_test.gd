@@ -22,6 +22,8 @@ func run() -> void:
 	if await approach(jig,"kit:prop","K01 core prop"):
 		await frames(3)
 		expect(on(jig.kit.grip_point("prop")) and marker.marker.visible,"at the chain and aimed at it, the arrow is still there: "+str(marker.pointed))
+		var links: Rect2=marker._drawn(preload("res://scripts/manual_cue_marker.gd").bounds_of(guide.marked))
+		expect(links.has_area() and not marker.marker.covers().intersects(links) and not marker.marker.covers().intersects(game.hud.target_panel.get_global_rect()),"beside the chain %s and its prompt, over neither: %s"%[links,marker.marker.covers()])
 		driver.key(KEY_E);await frames(3)
 		expect(game.desktop_input.held_control().get("kit_id","")=="prop" and marker.pointed is Vector3 and ghost.has_point(marker.pointed),"the chain in hand, the arrow is on the prop's ghost: %s in %s"%[marker.pointed,ghost])
 		expect(marker.marker.visible or marker.edge_arrow.visible,"in view, or the way to it is")

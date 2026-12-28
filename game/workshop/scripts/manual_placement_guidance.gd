@@ -688,7 +688,8 @@ func update() -> void:
 		if not place.has("box"):
 			var box: Variant = Marker.bounds_of(place["for"].node,true)
 			place.merge({"box":box if box is AABB else AABB(),"frame":place["for"].node.global_transform})
-		cue_marker.mark(place.point,place.box,place.frame,"part")
+		var ready: bool = place.key == aimed.get("key") and sources.is_empty() and game.ghost_material.albedo_color == game.SNAP_READY_COLOR
+		cue_marker.mark(place.point,place.box,place.frame,"part",AABB(),ready)
 	if turning:_show_turn()
 
 ## The point the player aims at to put or take the build of `placement`, and its
