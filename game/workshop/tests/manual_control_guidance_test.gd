@@ -3,6 +3,7 @@ extends "res://tests/kit/harness.gd"
 ## tiny fixture. No workshop construction, walked acceptance or rendered review.
 const Guidance = preload("res://scripts/manual_control_guidance.gd")
 const Objectives = preload("res://scripts/manual_objectives.gd")
+const Refusal = preload("res://scripts/refusal.gd")
 class Progress extends RefCounted:
 	signal updated
 	var _queued=false
@@ -21,7 +22,6 @@ class Fixture extends "res://scripts/equipment.gd":
 	func controls() -> Array[Dictionary]:return entries
 	func action_error(action: String) -> String:return "Unavailable" if action in unavailable else ""
 	func manual_target(_objective: Dictionary) -> Variant:return ghost_box
-	func refusal_controls(reason: String) -> Array[Dictionary]:return entries.filter(func(entry):return reason==entry.action+" first.")
 class Supports extends "res://scripts/module_supports.gd":
 	var entries: Array[Dictionary]=[]
 	func controls() -> Array[Dictionary]:return entries
@@ -48,10 +48,6 @@ class Crane extends "res://scripts/service_crane.gd":
 class HeldInput extends RefCounted:
 	var held: Dictionary={}
 	func held_control() -> Dictionary:return held
-## The held part's cue, offering a stand's TURN dial while every seat faces away.
-class TurnCue extends Node:
-	var controls: Array=[]
-	func turn_controls() -> Array:return controls
 class World extends Node3D:
 	const WORLD_MASK=15
 	const SNAP_DISTANT_COLOR=Color(1.0,0.78,0.12,0.55)
@@ -169,7 +165,7 @@ func ghost_after_control(cue, machine: Fixture, control: Dictionary, node: Node3
 	expect(marker.pointed==ghost.get_center(),"While the machine runs by itself and takes no hand, the arrow is on the ghost")
 	var clear:=mesh();clear.position=Vector3(.3,0,-2)
 	machine.entries.append(entry(machine,"clear",clear))
-	cue.heed("clear first.");cue.update()
+	Refusal.show("Clear it",{"machine":"fixture","way":["clear"]});cue.heed("Clear it");cue.update()
 	expect(marker.pointed==ghost.get_center() and cue.visible_controls.has(clear),"A control a refusal named just before glows, the arrow still on the ghost")
 	cue.lit_left=0.0;machine.entries.pop_back();clear.free()
 	machine.unavailable=[];machine.ghost_box=null
@@ -214,12 +210,6 @@ func run() -> void:
 	expect(cue.visible_controls==[node],"Undo and loaded/restaged manual updates restore the cue")
 	game.manual_progress.definition={"objectives":[{"op":"fit","slots":["pin"]}]};game.manual_progress.updated.emit();cue.update()
 	expect(cue.visible_controls.is_empty(),"An earlier fitting objective supersedes the machine action")
-	var dial=mesh();var turn_cue=TurnCue.new();game.add_child(turn_cue);game.manual_placement_guidance=turn_cue
-	turn_cue.controls=[entry(machine,"turn:prep",dial)];cue.update()
-	expect(cue.visible_controls==[dial],"While every seat faces away on a stand, the fitting objective cues the stand's TURN dial")
-	turn_cue.controls=[];cue.update()
-	expect(cue.visible_controls.is_empty(),"Once a seat comes round, the dial's cue goes")
-	game.manual_placement_guidance=null
 	game.manual_progress.definition={"objectives":[{"op":"seat","slot":"shin","via":{"machine":"fixture","command":control.manual_command}}]};game.manual_progress.updated.emit();cue.update()
 	expect(cue.visible_controls==[node],"Seat-via objective resolves its typed machine action")
 	game.manual_progress.locked=true;game.manual_progress.updated.emit();cue.update()
@@ -233,7 +223,7 @@ func run() -> void:
 	node.show();game.camera.position=Vector3(0,0,200);cue.update();expect(cue.visible_controls==[node],"A control 200 m away keeps its cue: there is no range limit")
 	var marker=cue.cue_marker
 	expect(cue.marked==node and marker.marker.visible and marker.pointed==node.global_position and absf(marker.marker.position.x-game.camera.unproject_position(node.global_position).x)<1.0 and marker.marker.covers().end.y<game.camera.unproject_position(node.global_position).y,"From afar, the shared arrow stands over the cued control")
-	expect(marker.material.shader==material.shader and material.shader==preload("res://scripts/manual_cue_marker.gd").GLOW,"Control cue, marker and part destinations share one glow shader")
+	expect(material.shader==preload("res://scripts/manual_cue_marker.gd").GLOW,"Control cue and part destinations share one glow shader")
 	game.camera.position=Vector3.ZERO;game.camera.rotation.y=PI;cue.update();expect(cue.visible_controls.is_empty(),"Offscreen controls have no cue")
 	game.camera.position=Vector3(0,0,10);cue.update()
 	expect(cue.marked==node and marker.edge_arrow.visible,"Behind the player, the shared edge arrow points to the cued control")

@@ -2,6 +2,7 @@ extends "res://tests/pickup_surfaces_test.gd"
 ## Isolated actual aim/prompt/click cases. No player walking or access sweep.
 class ConnectionEquipment extends Equipment:
 	func placement_error(_owner,_sid):return ""
+	func get_equipment(_id):return null
 class ConnectionFixture extends Fixture:
 	var foot: Node3D
 	var prepared_flags = {}
@@ -45,15 +46,15 @@ func run():
 	game.model.stock_pocket("bolt");game.selected_kind = "bolt"
 	await frames(2)
 	aim(game,Vector3(.25,0,1),Vector3(.25,0,0))
-	expect(game.target.get("sid","") == "next" and game.hud.caption.contains("Bolt first") and not game.ghost.visible,"Unmet prerequisite remains discoverable with a reason and no placement preview")
+	expect(game.target.get("sid","") == "first" and not game.hud.caption.containsn("bolt first"),"A hole that waits on the bolt in hand gives way to where that bolt goes first: "+game.hud.caption)
 	click(game)
-	expect(game.model.assemblies.frame.slots.next.is_empty() and game.hud.message.contains("Bolt first"),"Real click repeats prerequisite refusal without changing ownership")
+	expect(game.model.assemblies.frame.slots.next.is_empty() and game.model.assemblies.frame.slots.first.is_empty() and not game.hud.message.is_empty() and not game.hud.message.containsn("bolt first"),"A real click at the later hole fits nothing and does not ask for the bolt either: "+game.hud.message)
 	# A ready control on the work, 5 cm off that hole and big enough for either aim: it takes
-	# the aim that is nearer to it, never the one on the hole, which still says what it needs.
+	# the aim that is nearer to it, never the one on the hole, whose bolt's own place answers.
 	var pin := Node3D.new();frame.add_child(pin);pin.position = Vector3(.3,0,.09)
 	var ready := ReadyControl.new()
 	game.equipment.entries.append({"type":"equipment","control_id":"pin","controller":ready,"action":"pin","label":"Pin: Close","node":pin,"point":pin.position,"radius":.1,"on_work":true,"allowed":[frame]})
-	for at in [[Vector3(.25,0,0),"next"],[Vector3(.27,0,.045),"next"],[Vector3(.29,0,.09),""],[Vector3(.3,0,.09),""]]:
+	for at in [[Vector3(.25,0,0),"first"],[Vector3(.27,0,.045),"first"],[Vector3(.29,0,.09),""],[Vector3(.3,0,.09),""]]:
 		aim(game,Vector3(at[0].x,0,1),at[0])
 		expect(game.target.get("sid","") == at[1] and (game.target.get("action","") == "pin") == at[1].is_empty(),"Aimed at %s beside a ready control on the work, a hole that can't take its bolt yet is %s: %s"%[at[0],"kept" if not at[1].is_empty() else "passed over",game.target.get("sid",game.target.get("action","none"))])
 	game.equipment.entries.clear();pin.free()

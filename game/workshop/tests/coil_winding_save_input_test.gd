@@ -21,7 +21,7 @@ func run() -> void:
 	finish("COIL_WINDING_SAVE_INPUT")
 
 func saved_part_wound() -> void:
-	await at_dial("prep")
+	await at_crank("prep")
 	winder.cues.tick = 0
 	await wind(COIL,"inner",4.3)
 	var turns: float = winder.turns_of(COIL,"inner")
@@ -35,11 +35,11 @@ func saved_part_wound() -> void:
 	adopt(await boot_workshop("",8,{"save_path":PATH}))
 	await frames(8)
 	expect(game.restored_save and winder.turns_of(COIL,"inner") == turns and at(COIL) == "station:prep","the save restores %.2f turns (%.2f)"%[turns,winder.turns_of(COIL,"inner")])
-	expect(turns_drawn(COIL,"inner") == 4 and not layer_mesh(COIL,"inner").visible and winder._reels.has(COIL) and winder.holds("prep"),"and draws the four turns, the reel and the hold")
+	expect(turns_drawn(COIL,"inner") == 4 and not layer_mesh(COIL,"inner").visible and winder._reels.has(COIL) and work.freedom("prep") == Vector3.RIGHT and winder.cranks.prep.is_visible_in_tree(),"and draws the four turns, the reel and the hold")
 	expect(winder.validate(winder.capture(),game.model).is_empty(),"the winder's snapshot validates")
 
 func to_twelve() -> void:
-	await at_dial("prep")
+	await at_crank("prep")
 	var cues: int = winder.cues.tick
 	var ticks := await wind(COIL,"inner",12.0,true)
 	await frames(30)
@@ -49,5 +49,5 @@ func to_twelve() -> void:
 	expect(winder.cues.tick-cues == 8 and winder.cues.clunk == 1,"a tick a turn and a clunk at twelve: %d, %d"%[winder.cues.tick-cues,winder.cues.clunk])
 	expect(layer_mesh(COIL,"inner").visible and turns_drawn(COIL,"inner") == 0 and winder._reels.has(COIL),"the layer is whole again and the strip stays on for the outer one")
 	expect(page_done(COIL,2) and int(game.manual_progress.tracked().get("page",-1)) == 3,"the manual ticks the page and moves to the layer sleeve")
-	await at_dial("prep")
-	expect(target().get("action","") == "turn:prep","between the layers the dial drags: "+str(target().get("action","")))
+	await at_crank("prep")
+	expect(target().get("action","") != "wind:prep" and winder.cranks.prep.is_visible_in_tree(),"between the layers the crank rests: "+str(target().get("action","")))

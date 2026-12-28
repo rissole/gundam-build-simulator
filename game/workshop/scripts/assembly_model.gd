@@ -600,7 +600,6 @@ func _machine_move(verb: String, kind: String) -> String:
 	if verb == "Lift" and (definitions.parts[kind].get("carry","") == "trolley" or support_definitions.get("parts_trolley",{}).get("parts",[]).has(kind)):return Refusal.machine("parts trolley","Bring the parts trolley")
 	return Refusal.use(Names.inline(Names.handler(self,kind)))
 
-func set_down_first() -> String:return Refusal.HANDS_FULL
 
 ## What a connection takes, by name, for refusals.
 func _slot_name(s: Dictionary) -> String:

@@ -827,8 +827,7 @@ func _bench_engine() -> String:
 
 func index_engine() -> String:
 	var work = _equipment("work_stands")
-	var span: Dictionary = work.spans.bench_2_span
-	work.drag("both:"+span.stands[0],Vector2(PI-span.turn,PI/2-span.tilt)/work.SENSITIVITY)
+	work.set_pose("bench_2_span",_equipment("engine_crank").UPRIGHT)
 	return _equipment("service_crane")._ready_error("upper_engine")
 
 func _fit_engines() -> String:

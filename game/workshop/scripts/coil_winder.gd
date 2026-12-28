@@ -1,7 +1,7 @@
 extends WorkshopEquipment
 ## The coil winder on the workbenches (design/torso/core/coil.md, "The winding"
 ## and "The build"): a reel of copper strip on the bench's other stand, one
-## press-and-hold on the coil's own TURN dial, the quarter-turn locks of the
+## press-and-hold on the hand crank in front of the coil, the quarter-turn locks of the
 ## leads and earth cap, and the waiting rack's two offers on the build in the
 ## hands: a finished coil or lead to swap a bare one for, once one is built, and
 ## the place a finished one goes. Saved: the turns on each coil's two layers and
@@ -14,6 +14,7 @@ const RigSounds = preload("res://scripts/rig_sounds.gd")
 const HoldButton = preload("res://scripts/equipment_button.gd")
 const Names = preload("res://scripts/player_names.gd")
 const Finish = preload("res://scripts/robot_kit_finish.gd")
+const ControlFinish = preload("res://scripts/control_finish.gd")
 const Rack = preload("res://scripts/waiting_rack.gd")
 const MANUAL_COMMANDS = ["wind_inner","wind_outer","lock_lead","lock_cap"]
 const LABELS = {"wind_inner":"Wind the inner layer","wind_outer":"Wind the outer layer",
@@ -30,9 +31,9 @@ const RATE = 1.0
 const QUICK_RATE = 3.0
 ## Seconds from rest to full speed. Letting go stops dead.
 const RAMP = .6
-## Radians a second the stand eases to front up before it winds.
+## Radians a second the coil eases to front up before it winds.
 const LEVEL_SPEED = 2.5
-## A lock's drag, as the stand dials, and where it snaps home.
+## A lock's drag in radians a pixel, and where it snaps home.
 const SENSITIVITY = .006
 const SNAP = .7
 ## How far a shut lock's rod and knob have drawn out along the pin.
@@ -58,8 +59,10 @@ var locks: Dictionary = {}
 var coils: Dictionary = {}
 ## Lead or cap build -> [{"name","rod","knob"}].
 var locked: Dictionary = {}
-## Stand -> {"letter","partner","span"}.
+## Stand -> {"letter","partner","span", "at": its crank's place on the bench's front edge}.
 var stands: Dictionary = {}
+## Stand -> its winding crank, there while a reel is out.
+var cranks: Dictionary = {}
 ## The coil turning under the hold, "" when none, and its speed in turns a second.
 var holding: String = ""
 var speed := 0.0
@@ -87,7 +90,8 @@ func setup(workshop: Node) -> void:
 		var ids: Array = bench.stations.map(func(spec):return spec.id)
 		var span: String = bench.get("span",{}).get("id","")
 		for index in ids.size():
-			stands[ids[index]] = {"letter":bench.stations[index].letter,"partner":ids[1-index] if ids.size() == 2 else "","span":span}
+			stands[ids[index]] = {"letter":bench.stations[index].letter,"partner":ids[1-index] if ids.size() == 2 else "","span":span,
+				"at":Vector3(bench.stations[index].x-.09,bench.top,bench.z1-.06)}
 			_wrap_station(ids[index])
 		if not span.is_empty():_wrap_station(span)
 	for sound in ["tick","clunk","snap","hum"]:
@@ -157,18 +161,11 @@ func due(build: String) -> String:
 	if not _filled(build,coil.sleeve):return ""
 	return "outer" if turns_of(build,"outer") < TURNS else ""
 
-## The coil whose TURN dial on `station` is the winding hold, "" when none.
+## The coil on `station` that its crank winds now, "" when none.
 func _claimed(station: String) -> String:
 	for build in coils:
 		if _stand_of(build) == station and not due(build).is_empty():return build
 	return ""
-
-## Whether stand `id`'s TURN winds instead of turning by drag (work_stands.gd).
-func holds(id: String) -> bool:
-	return stands.has(id) and not _claimed(id).is_empty()
-
-func claims(action: String) -> bool:
-	return action.get_slice(":",0) == "turn" and holds(action.get_slice(":",1))
 
 ## The stand `build`'s reel hangs on, "" when its strip isn't out.
 func reel_stand(build: String) -> String:
@@ -191,7 +188,7 @@ func in_the_way(build: String, station: String) -> String:
 func _occupied(station: String, build: String) -> String:
 	var held := _work_on(station,build)
 	if held.is_empty():return ""
-	return "Move the %s off stand %s first."%[Names.inline(Names.assembly(game.model,held)),stands[station].letter]
+	return "Clear stand %s"%stands[station].letter
 
 ## A stand or long hold also refuses work while a reel hangs on it, and a coil
 ## with its strip out needs its bench's other stand free.
@@ -205,7 +202,7 @@ func _station_error(build: String, station: String, before: Callable) -> String:
 	var taken: Array = [station] if stands.has(station) else stands.keys().filter(func(id):return stands[id].span == station)
 	for coil in coils:
 		if coil != build and reel_stand(coil) in taken:
-			return "Finish winding the coil on stand %s first."%stands[_stand_of(coil)].letter
+			return ask("wind:"+_stand_of(coil),"Finish the coil")
 	if coils.has(build) and stands.has(station) and not str(stands[station].partner).is_empty() and _filled(build,coils[build].inner) and turns_of(build,"outer") < TURNS:
 		var error := _occupied(stands[station].partner,build)
 		if not error.is_empty():return error
@@ -222,16 +219,18 @@ func placement_error(owner: String, sid: String) -> String:
 	var coil: Dictionary = coils[owner]
 	if sid == coil.inner:
 		var station := _stand_of(owner)
-		if station.is_empty() or str(stands[station].partner).is_empty():return "Hang the coil on a workbench stand first."
+		if station.is_empty() or str(stands[station].partner).is_empty():return "Use a bench stand"
 		var error := _occupied(stands[station].partner,owner)
 		if not error.is_empty():return error
-		var long := _work_on(stands[station].span,owner)
-		return "" if long.is_empty() else "Move the %s off that bench first."%Names.inline(Names.assembly(game.model,long))
+		return "" if _work_on(stands[station].span,owner).is_empty() else "Bench is taken"
 	var waits: String = "outer" if sid == coil.outer else str(coil.after.get(sid,""))
 	if waits.is_empty():return ""
-	if (waits == "inner" or sid == coil.outer) and turns_of(owner,"inner") < TURNS:return "Hold TURN to wind the inner layer first."
-	if sid == coil.outer:return "Hold TURN to wind the outer layer."
-	return "" if turns_of(owner,waits) >= TURNS else "Hold TURN to wind the %s layer first."%waits
+	if (waits == "inner" or sid == coil.outer) and turns_of(owner,"inner") < TURNS:return _wind(owner,"inner")
+	if sid == coil.outer:return _wind(owner,"outer")
+	return "" if turns_of(owner,waits) >= TURNS else _wind(owner,waits)
+
+## The layer that has to be on first: its stand's crank winds it.
+func _wind(build: String, layer: String) -> String:return ask("wind:"+_stand_of(build),"Wind the %s layer"%layer)
 
 ## A coil stays on its stand while a layer is part wound.
 func busy_reason(subject: String) -> String:
@@ -239,7 +238,7 @@ func busy_reason(subject: String) -> String:
 	if build == subject or not coils.has(build):return ""
 	for layer in LAYERS:
 		var wound := turns_of(build,layer)
-		if wound > 0.0 and wound < TURNS:return "Hold TURN to wind the %s layer first."%layer
+		if wound > 0.0 and wound < TURNS:return _wind(build,layer)
 	return ""
 
 func supplied(owner: String, sid: String) -> void:
@@ -262,12 +261,10 @@ func _work_stands() -> Node:return game.equipment.get_equipment("work_stands")
 
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	var work := _work_stands()
 	for build in coils:
 		var station := _stand_of(build)
-		if station.is_empty() or due(build).is_empty() or work == null:continue
-		var dial: Node3D = work.stands[station].dial
-		result.append(control_entry(dial,"wind:"+station,"Stand %s turn"%stands[station].letter,.078,{"point":dial.global_position,"verb":"Wind"}))
+		if station.is_empty() or due(build).is_empty() or not cranks.has(station):continue
+		result.append(control_entry(cranks[station],"wind:"+station,"Winding crank",ControlFinish.CRANK_RIM,{"point":cranks[station].global_position,"verb":"Wind"}))
 	for build in locked:
 		# Finished, its knobs rest: aimed at anywhere, it lifts.
 		if not str(game.model.assemblies[build].location).begins_with("station:") or finished(build):continue
@@ -296,22 +293,22 @@ func action_error(action: String) -> String:
 	match action.get_slice(":",0):
 		"wind":
 			var build := _claimed(rest)
-			if build.is_empty():return "Clip the inner winding onto the start bar first."
-			if due(build) == "outer" and not _filled(build,coils[build].outer) and game.model.hands_occupied():return game.model.set_down_first()
+			if build.is_empty():return "Inner winding first"
+			if due(build) == "outer" and not _filled(build,coils[build].outer) and game.model.hands_occupied():return Refusal.HANDS_FULL
 			return ""
 		"lock":
 			var build := rest.get_slice("/",0)
 			for lock in locked.get(build,[]):
 				if lock.name == rest.get_slice("/",1) and _filled(build,lock.knob):return ""
-			return "Fit the lock knob first."
+			return "Lock knob first"
 		"swap":
-			return _short(rest) if rest == offered() else "Pick up the bare %s first."%Names.inline(Names.assembly(game.model,rest))
+			return _short(rest) if rest == offered() else "Get the %s"%Names.brief(Names.assembly(game.model,rest))
 		"put":
-			return "" if rest == carried() else "Pick up the %s first."%Names.inline(Names.assembly(game.model,rest))
+			return "" if rest == carried() else "Get the %s"%Names.brief(Names.assembly(game.model,rest))
 	return "Unknown winder control."
 
 func request(action: String) -> String:
-	# A click on the winding dial does nothing: the prompt already says Hold E.
+	# A click on the winding crank does nothing: the prompt already says Hold E.
 	var error := action_error(action)
 	if not error.is_empty():return error
 	match action.get_slice(":",0):
@@ -321,19 +318,15 @@ func request(action: String) -> String:
 	game.hud.refresh()
 	return error
 
-func refusal_controls(reason: String) -> Array[Dictionary]:
-	if not reason.begins_with("Hold TURN to wind"):return []
-	return controls().filter(func(entry):return str(entry.action).begins_with("wind:"))
-
 # ------------------------------------------------------------------ winding
 func _another_finished(build: String) -> bool:
 	return coils.keys().any(func(other):return other != build and finished(other))
 
-## +1 when a positive TURN draws the strip in from the partner stand's side.
+## Which way about its own front the coil goes to draw the strip in from the partner's side.
 func _direction(station: String) -> float:
 	return signf(game.stations[stands[station].partner].global_position.x-game.stations[station].global_position.x)
 
-## One physics tick of the held dial; `held` false once, on release.
+## One physics tick of the held crank; `held` false once, on release.
 func _hold(held: bool, delta: float, station: String) -> void:
 	if not held:
 		_halt()
@@ -353,12 +346,12 @@ func _hold(held: bool, delta: float, station: String) -> void:
 			return
 	holding = build
 	var work := _work_stands()
-	var stand: Dictionary = work.stands[station]
+	if not work.stands[station].bring.is_empty():return
+	var pose: Basis = work.stands[station].pose
 	# First level, front up.
-	var level: float = PI if stand.tilt >= 0.0 else -PI
-	if not is_equal_approx(stand.tilt,level):
-		stand.tilt = move_toward(stand.tilt,level,LEVEL_SPEED*delta)
-		work._pose(station)
+	var tipped := _tip(pose)
+	if absf(tipped) > .0001:
+		work.set_pose(station,Basis(Vector3.RIGHT,move_toward(tipped,0.0,LEVEL_SPEED*delta)-tipped)*pose)
 		return
 	var rate: float = QUICK_RATE if _another_finished(build) else RATE
 	speed = move_toward(speed,rate,rate/RAMP*delta)
@@ -366,8 +359,8 @@ func _hold(held: bool, delta: float, station: String) -> void:
 	var after := minf(TURNS,before+speed*delta)
 	if after > TURNS-.0001:after = TURNS
 	var angle := (after-before)*TAU
-	stand.turn = wrapf(stand.turn+_direction(station)*angle,-PI,PI)
-	work._pose(station)
+	work.set_pose(station,Basis(Vector3.UP,-_direction(station)*angle)*pose)
+	cranks[station].rotate_object_local(Vector3.UP,-_direction(station)*angle)
 	_set_turns(build,layer,after)
 	if _reels.has(build):
 		var record: Dictionary = _reels[build]
@@ -384,6 +377,50 @@ func _hold(held: bool, delta: float, station: String) -> void:
 		hum.pitch_scale = lerpf(.5,.8,speed/rate)
 		if not hum.playing:hum.play()
 
+## How far the coil on a hold is rolled from front up, about the bench's length.
+static func _tip(pose: Basis) -> float:
+	var front := pose*Vector3.DOWN
+	return atan2(front.z,front.y)
+
+## With its strip out the coil only rolls along the bench and spins on itself, so the strip
+## stays between it and the reel; with a layer due the crank has the spinning.
+func work_freedom(station: String) -> Variant:
+	return Vector3.RIGHT if not _claimed(station).is_empty() else Vector3.ZERO
+
+func _tethered(station: String) -> bool:
+	return coils.keys().any(func(build):return _stand_of(build) == station and not reel_stand(build).is_empty())
+
+func seat_work(station: String, pose: Basis) -> Basis:
+	# On its way there (_ease()).
+	if not stands.has(station) or not _tethered(station) or not _work_stands().stands[station].bring.is_empty():return pose
+	return Basis(_straight(pose))*pose
+
+## The turn that lays the coil's own axis across the bench again.
+static func _straight(pose: Basis) -> Quaternion:
+	var front := pose*Vector3.DOWN
+	var flat := front.slide(Vector3.RIGHT)
+	return Quaternion(front,flat.normalized()) if flat.length() > .001 else Quaternion(Vector3.BACK,signf(front.x)*PI/2)
+
+func work_goal(_station: String) -> Variant:return null
+
+## Every way the coil can still go round with its strip out, in steps, for work_stands.gd.
+func work_ways(station: String) -> Array:
+	if not stands.has(station) or not _tethered(station):return []
+	var pose: Basis = _work_stands().stands[station].pose
+	var result: Array = []
+	for roll in 16:
+		for spin in 16:
+			if roll+spin > 0:result.append(Basis(Vector3.RIGHT,roll*TAU/16)*pose*Basis(Vector3.UP,spin*TAU/16)*pose.inverse())
+	return result
+
+## The strip just went on a coil that lies askew: it comes straight.
+func _ease(build: String) -> void:
+	var station := _stand_of(build)
+	var work := _work_stands()
+	if work == null or reel_stand(build).is_empty() or not work.stands[station].bring.is_empty():return
+	var turn := _straight(work.stands[station].pose)
+	if turn.get_angle() > .001 and turn.get_angle() < TAU-.001:work.bring(station,{"axis":turn.get_axis().normalized(),"angle":turn.get_angle()})
+
 func _halt() -> void:
 	speed = 0.0
 	holding = ""
@@ -391,9 +428,9 @@ func _halt() -> void:
 
 ## The outer layer is the same strip: the first hold takes it from stock.
 func _take_outer(build: String) -> String:
-	if game.model.hands_occupied():return game.model.set_down_first()
+	if game.model.hands_occupied():return Refusal.HANDS_FULL
 	var uid: String = game.model.find_item(OUTER,"bin")
-	if uid.is_empty():return "Restock the outer strip first."
+	if uid.is_empty():return Refusal.NONE_LEFT
 	var error: String = game.model.carry_item(uid)
 	if not error.is_empty():return error
 	var result: Dictionary = game.model.install(build,coils[build].outer,uid)
@@ -582,7 +619,7 @@ func _refresh() -> void:
 	for build in coils:_draw_coil(build)
 	for build in locked:_draw_locks(build)
 	_draw_rack()
-	_set_dials()
+	_draw_cranks()
 
 ## The mesh the build draws in `sid`, or null.
 func _slot_mesh(build: String, sid: String) -> MeshInstance3D:
@@ -689,8 +726,8 @@ func _make_reel() -> Dictionary:
 	add_child(strip)
 	return {"root":root,"copper":copper,"strip":strip,"spin":0.0}
 
-## The reel on the other stand and the strip from it to the coil. Both stands tilt
-## about one line, so the reel tips with the coil and the strip stays between them.
+## The reel on the other stand and the strip from it to the coil. The coil rolls
+## about the line between them, so the reel tips with it and the strip stays straight.
 func _draw_reel(build: String) -> void:
 	var partner := reel_stand(build)
 	if partner.is_empty():
@@ -699,11 +736,13 @@ func _draw_reel(build: String) -> void:
 			_reels[build].strip.queue_free()
 			_reels.erase(build)
 		return
-	if not _reels.has(build):_reels[build] = _make_reel()
+	if not _reels.has(build):
+		_reels[build] = _make_reel()
+		_ease(build)
 	var record: Dictionary = _reels[build]
 	var centre: Vector3 = game.stations[partner].global_position
 	# How far the coil is tipped from front up; everything below is drawn level, then tipped.
-	var tip := Basis(Vector3.RIGHT,float(_work_stands().stands[_stand_of(build)].tilt)-PI)
+	var tip := Basis(Vector3.RIGHT,_tip(_work_stands().stands[_stand_of(build)].pose))
 	var tipped := Transform3D(tip,centre-tip*centre)
 	record.root.transform = Transform3D(tip*Basis(Vector3.UP,record.spin),centre)
 	var radius := _reel_radius(build)
@@ -750,13 +789,25 @@ func _draw_locks(build: String) -> void:
 			var pose := Transform3D(turned*seat.basis,hub+turned*(seat.origin-hub)-axis*DRAW*open)
 			if not mesh.transform.is_equal_approx(pose):mesh.transform = pose
 
-## A claimed TURN dial is a hold; the rest stay drags.
-func _set_dials() -> void:
-	var work := _work_stands()
-	if work == null:return
-	for id in stands:
-		if not work.stands.has(id):continue
-		var dial: Node3D = work.stands[id].dial
-		if holds(id):
-			if not dial.has_meta("hold_handler"):HoldButton.set_hold_handler(dial,_hold.bind(id))
-		elif dial.has_meta("hold_handler"):dial.remove_meta("hold_handler")
+## The winding crank stands on the bench's front edge, before the coil, while its reel is out.
+func _draw_cranks() -> void:
+	var wanted := {}
+	for build in coils:
+		if not reel_stand(build).is_empty():wanted[_stand_of(build)] = true
+	for station in wanted:
+		if not cranks.has(station):cranks[station] = _make_crank(station)
+	for station in cranks:cranks[station].get_parent().visible = wanted.has(station)
+
+func _make_crank(station: String) -> Node3D:
+	var base := MeshInstance3D.new()
+	base.name = "WindingCrank_"+station
+	base.mesh = ControlFinish.mesh("crank_base")
+	add_child(base)
+	base.global_position = stands[station].at
+	var wheel := MeshInstance3D.new()
+	wheel.name = "Wheel"
+	wheel.mesh = ControlFinish.mesh("crank")
+	wheel.transform = ControlFinish.CRANK
+	base.add_child(wheel)
+	HoldButton.set_hold_handler(wheel,_hold.bind(station))
+	return wheel

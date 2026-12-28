@@ -93,7 +93,7 @@ All are kept:
 - the walkway lift (STOW/LOW/HIGH) and its leaf;
 - the table slide that carries the walkways and their stairs;
 - the fixed hip walkways (same heights and footprints);
-- the lifts, the gantry decks, the mobile platform's scissor, rope access and the work-stand dials.
+- the lifts, the gantry decks, the mobile platform's scissor, and rope access.
 
 The stair-head bar is a new automatic part. It is posed from the walkway's state: no control and no
 save field.
@@ -111,7 +111,6 @@ The platforms add no controls and no buttons.
 | Walkway lever ×2 | The same gate (STOW/LOW/HIGH), hand-follow, on a P4 mount on the deck's edge beam inside the rail | 3 selector | On the walkway | Its deck and ram stages | "Walkway lever" (approved), verb per language E6 | 2 → 2 | The leg designer owns it, including any STOW cut |
 | Left lift ↑ / ↓ / CALL, for the LOWER GANTRY trips | Unchanged; the stair tower takes these trips | Accepted | — | — | Approved | **8–12 → 0** | The lift stays for carrying |
 | Mobile platform Operate, CALL ↓ | Unchanged | Accepted | — | — | Approved | Free use | — |
-| Work stand dials | Unchanged | Accepted | — | — | Approved | Free use | — |
 | Walkway end bar; new stair-head bar | Automatic | — | — | — | None | 0 | No prompt |
 
 ## Structure and look

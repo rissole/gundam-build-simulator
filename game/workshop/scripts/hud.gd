@@ -30,6 +30,8 @@ var target_label: Label
 var target_panel: PanelContainer
 var target_action: HBoxContainer
 var target_key: PanelContainer
+## What the aimed work on a workbench offers beside its own prompt (offer_work()).
+var work_rows: Array[HBoxContainer] = []
 var target_action_label: Label
 ## Why the aimed thing would refuse, beside the same small icon as the red banner.
 var target_refusal: HBoxContainer
@@ -258,6 +260,7 @@ func _ready() -> void:
 	target_refusal.add_child(target_refusal_label)
 	# The label keeps the whole prompt, and draws the name without the reason.
 	target_label.visible_characters_behavior = TextServer.VC_CHARS_BEFORE_SHAPING
+	work_rows = [_key_row(target_content,"Click","Bring round"),_key_row(target_content,"R","Turn"),_key_row(target_content,"R","Let go")]
 	target_panel.hide()
 	crosshair = label("+",15,Color("dcebe7a6"))
 	root.add_child(crosshair)
@@ -339,6 +342,31 @@ func present_target(text: String, action_key: String = "", action_label: String 
 	if not target_layout_queued:
 		target_layout_queued = true
 		_fit_target.call_deferred()
+
+## Under the aimed prompt, or alone: a click brings the step's place on the work round, R takes
+## the work in hand and, tapped, lets go of it.
+func offer_work(brings: bool, turns: bool, lets_go: bool) -> void:
+	work_rows[0].visible = brings
+	work_rows[1].visible = turns
+	work_rows[2].visible = lets_go
+	if not brings and not turns and not lets_go:return
+	if not target_panel.visible:
+		target_label.hide();target_action.hide();target_refusal.hide()
+		target_panel.custom_minimum_size.x = 0
+		target_anchor = Vector2(-1,-1)
+		target_panel.show()
+	if not target_layout_queued:
+		target_layout_queued = true
+		_fit_target.call_deferred()
+
+func _key_row(parent: Control, key: String, action: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation",7)
+	row.add_child(keycap(key,15))
+	row.add_child(label(action,15))
+	parent.add_child(row)
+	row.hide()
+	return row
 
 func _fit_target() -> void:
 	target_layout_queued = false
