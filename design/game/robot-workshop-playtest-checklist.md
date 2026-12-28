@@ -22,7 +22,9 @@ About 30 minutes in the browser, new player, trackpad, to roughly halfway throug
 
 ### Next: first-time teaching and payoff
 
-- [ ] **PT9 First crane ride teaches W A S D, Space and C** until each is used. C is also crouch.
+- [ ] **PT9 First crane ride teaches W A S D, Space and C** until each is used. C is also crouch. Built, for you to judge. Nothing named the keys before: the manual says only “Hold C”, at the end of a trip. Now key caps stand between the crosshair and the pockets while you ride: W A S D as on the keyboard, Space with an up arrow, C with a down arrow. A cap goes once its key has moved the crane 10 cm, so a refused key stays. What is left shows on the next ride, and a used key never comes back, also not in another stage or a new workshop.
+  - Text (new): “W”, “A”, “S”, “D”, “Space”, “C”, in the HUD's own key caps.
+  - Load: **Hip assembly delivery** (`./play.command -- --stage=pelvis`). Go to: STEP 1 OF 1, “Deliver the prepared hip assembly”: teleport to the crane and press E at Operate. Judge: do you see at a glance which keys raise and lower the crane? They show once per player; deleting `crane-keys.json` beside the save brings them back.
 - [ ] **PT10 Ghost at the workbench shows which way to turn.** A marching arc exists but only when every place faces away; the ghost shows only the end pose.
 - [ ] **PT11 Payoff when a sub-assembly is finished,** bigger than PT4's sound. Today a chime and a glow.
 - [ ] **PT12 Zoom in the orientation room,** beside walk, jump and crouch. Built, for you to judge: a fourth row, ticked once the view has zoomed by about one mouse notch. The trackpad was broken too. In the browser (measured in Chrome) every small scroll arrives as a whole wheel notch, so nine of them ran the zoom from end to end; on the Mac desktop (engine source) a trackpad sends a different event, which the game ignored. Both now zoom by how far the fingers move. A mouse notch is one step as before, except a slow one in Chrome on a Mac, which is now a small step. No real trackpad has been tried.

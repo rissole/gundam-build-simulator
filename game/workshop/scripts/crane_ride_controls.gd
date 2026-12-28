@@ -3,14 +3,22 @@ extends CanvasLayer
 ## the rider looks, Space/C raise and lower and the mouse looks freely. A drive
 ## mode: aim, prompts and manual cues stay live, and E operates the aimed
 ## platform switch (gantry, magnets) without leaving. E at nothing usable, E at
-## Operate, Q or Esc leaves. The panel shows only a hold or refusal reason; the
-## manual teaches the keys.
+## Operate, Q or Esc leaves. The panel shows only a hold or refusal reason; key
+## caps (crane_keys.gd) teach each key until it has been used.
+const Keys = preload("res://scripts/crane_keys.gd")
 var ride: Node3D
 ## Declared to desktop_input: the world stays interactive under this modal.
 var world_interactive := true
 var is_open = false
 var panel: PanelContainer
 var reason: Label
+## Made on the first ride: the HUD, whose caps it uses, comes after the crane.
+var keys: Keys
+## Where the used keys are kept. A player's launch only, as the save is; tests name their own.
+var keys_path := ""
+## The hook a tick ago, and the way each key held then drives it.
+var _hook_was := Vector3.ZERO
+var _held := {}
 
 func setup(controller: Node3D) -> void:
 	ride = controller;layer = 40
@@ -22,6 +30,7 @@ func setup(controller: Node3D) -> void:
 	reason.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	reason.add_theme_font_size_override("font_size",15)
 	panel.hide()
+	if not ride.game.automated_test and ride.game.is_inside_tree() and ride.game.get_tree().get_script() == null:keys_path = Keys.PATH
 
 func open() -> String:
 	var error: String = ride.operate_error()
@@ -34,12 +43,17 @@ func open() -> String:
 	ride.halt()
 	ride.take_over()
 	game.desktop_input.capture_mouse(true)
+	if keys == null and is_instance_valid(game.get("hud")):
+		keys = Keys.new();add_child(keys);keys.setup(game.hud,keys_path)
+	if keys != null:keys.begin()
+	_held = {}
 	_refresh()
 	return ""
 
 func shut() -> void:
 	if not is_open:return
 	is_open = false;panel.hide()
+	if keys != null:keys.hide()
 	ride.game.desktop_input.pop_modal(self)
 	ride.game.scripted_controls.clear()
 	ride.halt()
@@ -55,8 +69,16 @@ func physics(delta: float) -> void:
 	var vertical = float(input.movement_pressed(KEY_SPACE))-float(input.movement_pressed(KEY_C))
 	var forward: Vector3 = -game.player.global_basis.z;forward.y = 0
 	var right: Vector3 = game.player.global_basis.x;right.y = 0
-	var horizontal: Vector3 = forward.normalized()*ahead+right.normalized()*strafe
+	forward = forward.normalized();right = right.normalized()
+	var horizontal: Vector3 = forward*ahead+right*strafe
 	if horizontal.length()>1:horizontal = horizontal.normalized()
+	# What last tick's keys did: the crane's own motions run after this.
+	var hook: Vector3 = ride.crane._beam_pose().origin
+	if keys != null:keys.carried(hook-_hook_was,_held)
+	_hook_was = hook;_held = {}
+	var ways := {KEY_W:forward,KEY_S:-forward,KEY_D:right,KEY_A:-right,KEY_SPACE:Vector3.UP,KEY_C:Vector3.DOWN}
+	for code in ways:
+		if input.movement_pressed(code):_held[code] = ways[code]
 	ride.drive(Vector3(horizontal.x,vertical,horizontal.z),delta)
 	_refresh()
 
