@@ -6,8 +6,7 @@ extends Node3D
 ## (manual_cue_marker.gd) points at the nearest cued control until it is in hand,
 ## then at the machine's ghost, where it has one: the player finds what to take
 ## hold of first (playtest 2026-12-29: the arrow stood over the core prop's ghost
-## while its hand chain hung 2.5 m aside). While every destination of a fitting
-## objective faces away on a stand's work, the stand's TURN dial is cued too.
+## while its hand chain hung 2.5 m aside).
 const Outline = preload("res://scripts/interaction_outline.gd")
 const Marker = preload("res://scripts/manual_cue_marker.gd")
 const MAX_CONTROLS = 8
@@ -177,25 +176,22 @@ func update() -> void:
 	entries.append_array(asked)
 	var rope = game.equipment.get_equipment("rope_access")
 	if rope!=null and not objective.is_empty():entries.append_array(rope.access_control_entries(objective,objective_owner,machine))
-	# Every destination faces away on a stand's work: its TURN dial is the control
-	# to use (decided by the held part's cue, manual_placement_guidance.gd).
-	var placement = game.get("manual_placement_guidance")
-	if is_instance_valid(placement):entries.append_array(placement.turn_controls())
 	for entry in entries:
 		var node = entry.get("node") as Node3D
 		if not is_instance_valid(node) or not node.is_visible_in_tree():continue
 		# The marker points at one cued control, on screen or not: the aimed one,
 		# else the nearest.
 		if _same(entry,held):in_hand = true
-		places.append({"key":str(entry.get("controller"))+str(entry.get("action","")),"point":entry.get("point",node.global_position),"node":node,"kit":entry.has("kit")})
+		places.append({"key":str(entry.get("controller"))+str(entry.get("action","")),"point":entry.get("point",node.global_position),"node":node,"kit":entry.has("kit"),"on_build":entry.get("on_build",""),"action":entry.action})
 		if _same(entry,game.target):aimed = places[-1]
 		# Offscreen controls would only take a slot from visible ones.
 		if not game.camera.is_position_in_frustum(entry.get("point",node.global_position)):continue
 		# The cue rests while E holds this control, so the player knows they found it.
 		if _same(entry,held):continue
-		# Pickup/obstruction focus wins over the quieter manual cue.
+		# Pickup/obstruction focus wins over the quieter manual cue, but for a control on
+		# the aimed build: only its glow tells where on it that is, through it if need be.
 		var focus: Node3D = game.interaction_outline.focused
-		if is_instance_valid(focus) and (focus==node or focus.is_ancestor_of(node)):continue
+		if is_instance_valid(focus) and (focus==node or focus.is_ancestor_of(node) and not entry.has("on_build")):continue
 		if eligible.size()<MAX_CONTROLS and not eligible.has(node):eligible.append(node)
 	visible_controls = eligible
 	var eye: Vector3 = game.camera.global_position
@@ -206,7 +202,11 @@ func update() -> void:
 	else:
 		marked = place.node
 		var spot := marker_spot(place.node,place.point,place.kit)
-		cue_marker.mark(place.point,spot.box,spot.frame,"control",spot.get("whole",AABB()))
+		# One the work on a workbench hides (work_stands.gd arrow_on()).
+		var stands = game.equipment.get_equipment("work_stands") if not place.on_build.is_empty() else null
+		match stands.arrow_on(place.on_build,place.action,place.point) if stands != null else "place":
+			"place":cue_marker.mark(place.point,spot.box,spot.frame,"control",spot.get("whole",AABB()))
+			"work":stands.mark_work(cue_marker,place.on_build,"control")
 	for i in outlines.size():
 		if i<eligible.size():outlines[i].focus(eligible[i])
 		else:outlines[i].clear()

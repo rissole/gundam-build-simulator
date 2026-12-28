@@ -898,7 +898,7 @@ func interact(all_stock: bool = false) -> void:
 			if not carry_error.is_empty():game.hud.toast(carry_error);return
 			var body: WorkshopPart = game.bodies[owner]
 			body.reparent(game)
-			game.square_benches(owner)
+			game.square_benches()
 			body.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC;body.freeze = true
 			body.linear_velocity = Vector3.ZERO;body.angular_velocity = Vector3.ZERO
 			body.held = true;body.gravity_scale = 0

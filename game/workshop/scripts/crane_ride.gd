@@ -289,7 +289,7 @@ func _pose() -> void:
 ## Pickup glow, receiver lamps and the landing clunk follow the crane's state.
 func _update_cues() -> void:
 	var r := route()
-	var waiting: bool = crane._empty() and crane.attached_count()==0 and crane._waiting(crane.task) and crane.task in spec.get("routes",{})
+	var waiting: bool = crane._empty() and crane.attached_count()==0 and crane._waiting(crane.task) and crane.task in spec.get("routes",{}) and _load_in_place()
 	for id in crane.markers:
 		var marker: MeshInstance3D = crane.markers[id]
 		if waiting and id in crane.POINT_IDS:
@@ -307,6 +307,13 @@ func _update_cues() -> void:
 	lamp_state = state
 	var colour: Color = LAMP_COLOURS[state]
 	for lamp in lamps:lamp.get_node("Lens").material_override = game.material(colour,0,state != "off")
+
+## Whether the waiting load stands as the crane lifts it. Work on a bench the player turns: a
+## finished engine still on its side had its lifting points lit in the air beside it.
+func _load_in_place() -> bool:
+	if not crane.config.spec.get("source_station",false):return true
+	var at: Transform3D = crane.load_body.global_transform;var lifted: Transform3D = crane.source_pose
+	return at.origin.distance_to(lifted.origin) < .05 and at.basis.get_rotation_quaternion().angle_to(lifted.basis.get_rotation_quaternion()) < .05
 
 func _stands(at: Vector3) -> bool:
 	return not get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(at+Vector3.UP*.02,at+Vector3.DOWN*.03,PhysicsLayers.WORLD_MASK)).is_empty()

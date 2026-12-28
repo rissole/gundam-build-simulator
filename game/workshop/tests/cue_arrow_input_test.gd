@@ -88,12 +88,12 @@ func run() -> void:
 	seats.erase(sid)
 	expect(marker.pointed in seats.values() or marker.pointed!=null and cue.placements().is_empty(),"and the arrow goes on to a place still open: "+str(marker.pointed))
 	expect(marker.marker.visible or marker.edge_arrow.visible,"at once")
-	# Clicked from too far: the red tag goes above the arrow, not over it.
+	# Clicked from too far: the red banner stays off the arrow.
 	var open: Vector3=seats.values()[0]
 	driver.stage_pose("three metres off",Vector3(open.x-2.8,.05,open.z+1));driver.look(open);await frames(12)
 	driver.click();await frames(2)
 	var tag: Control=game.hud.refusal_tag
-	expect(tag.visible and marker.marker.visible,"a click from too far raises the red tag: "+tag.label.text)
+	expect(tag.visible and marker.marker.visible,"a click from too far raises the red banner: "+tag.label.text)
 	expect(not tag.get_global_rect().grow(tag.SHAKE).intersects(marker.marker.covers()),"the tag %s is off the arrow %s"%[tag.get_global_rect(),marker.marker.covers()])
 	finish("CUE_ARROW_INPUT")
 

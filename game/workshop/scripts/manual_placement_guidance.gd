@@ -7,15 +7,14 @@ extends Node3D
 ## The manual's shared marker (manual_cue_marker.gd) points at one of them, at the
 ## very point the player aims at: the aimed one, else the nearest in sight. It stays
 ## on it up close and until another is clearly nearer (playtest 2026-12-29: it stood
-## over the middle of the group, and went out within reach).
-## When every destination faces away from the player on a workbench stand's
-## work, out of sight only because of that work and near enough to reach, the
-## cue turns to the stand: the marker's turn arc under the work shows which way
-## TURN (or TILT, where that is shorter) brings them round, the stand's dial or
-## wheel is cued (turn_controls(), read by manual_control_guidance.gd) and their
-## glows drop to a faint steady tint, so they no longer read as holes in the near
-## face. Any build, any stand: the test is the one behind the "Turn the stand" and
-## "Tilt the stand" refusals (targeting.turn_needed()).
+## over the middle of the group, and went out within reach). One that work on a workbench hides
+## has it only while a click brings it round; from further off it is on the work as a whole.
+## When every destination faces away from the player on a workbench's work, near enough to
+## reach, their glows shine through that work more strongly, and so does any other place a
+## click on the work would bring round (work_stands.gd offer()), a step along the bench would
+## show, the marker then on the spot to step to, or the prompt sends the aim to
+## (shown_instead()). Until the player aims at the work the marker's bent arrow shows the way a
+## click takes it.
 ## Before the player carries what the step's next stretch of hand work takes,
 ## the cue points to where to get it instead, all in one trip (pickup_sources(),
 ## playtest 2026-12-23: "pick up washer and screws" together): every pocket kind
@@ -39,24 +38,18 @@ const Rack = preload("res://scripts/waiting_rack.gd")
 const TURN_RANGE = 3.5
 const READY = Color("5fe08a")
 const ComponentInteraction = preload("res://scripts/component_interaction.gd")
-## With less than this between them (radians) either way round is about as short:
-## the arc keeps the way it showed rather than flip as the player shifts.
-const TURN_DECISIVE = 0.6
 var game: Node
 var material: ShaderMaterial
-## The same glow, faint and steady, for destinations on the far side.
-var faint_material: ShaderMaterial
+## The same glow, stronger, for destinations seen through the work that hides them.
+var hidden_material: ShaderMaterial
 ## And green, while what brings the part lets it in from where it is (the floor hoist).
 var ready_material: ShaderMaterial
-## The stand whose work must turn to bring every destination round, or "", and
-## the way (+1 the dial's positive way, -1 the other), by its TURN or its TILT.
-var turn_station := ""
-var turn_sign := 1.0
-var turn_by := "turn"
+## The way round that brings a destination to the player (work_stands.gd way_round()), or {}.
+var turn_way := {}
 ## Seconds of play a changed sightline verdict must hold before the cue follows
 ## it, so a sightline grazing an edge cannot flicker it.
 var turn_settle_seconds := 0.2
-## Seconds between two looks round the work: a look tries every angle, for each destination.
+## Seconds between two looks round the work.
 var turn_look_seconds := 0.1
 ## Seconds a destination must stay in or out of sight before the marker minds, and
 ## how many it looks at a frame (a look casts several rays).
@@ -73,8 +66,7 @@ var _aimed_for := 0.0
 var _fits := false
 var _turn_age := INF
 var _turn_list: Array[Dictionary] = []
-var _turn_found := {}
-var _turn_seen := ""
+var _turn_seen := {}
 var _turn_seen_for := 0.0
 ## The workshop's shared marker, or this cue's own when it runs alone (tests).
 var cue_marker: Node3D
@@ -131,11 +123,9 @@ func setup(workshop: Node) -> void:
 	material = Marker.glow_material()
 	ready_material = Marker.glow_material()
 	ready_material.set_shader_parameter("glow_color",READY)
-	faint_material = Marker.glow_material()
-	faint_material.set_shader_parameter("dim_alpha",0.05)
-	faint_material.set_shader_parameter("bright_alpha",0.05)
-	faint_material.set_shader_parameter("rim_alpha",0.15)
-	faint_material.set_shader_parameter("brightness",1.0)
+	hidden_material = Marker.glow_material()
+	hidden_material.set_shader_parameter("dim_alpha",0.45)
+	hidden_material.set_shader_parameter("bright_alpha",0.85)
 	for i in MAX_COMPONENTS+2:
 		var ghost = MeshInstance3D.new()
 		ghost.material_override = material
@@ -665,6 +655,7 @@ func update() -> void:
 		for found in sources:
 			if found.has("build"):list = [found]
 	var turning := _update_turn(list)
+	var brought := _brought_round(list)
 	# Where the marker may point: every destination, or every source of the trip.
 	var places: Array[Dictionary] = []
 	var aimed := {}
@@ -675,19 +666,17 @@ func update() -> void:
 		places.append({"key":_key(placement),"for":placement})
 		if previewed:aimed = places[-1]
 		if placement.has("build"):
-			_show_assembly(placement)
+			_show_assembly(placement,hidden_material if turning else material)
 			assembly_ghost.visible = not previewed
 			places[-1].merge(_build_place(placement))
 			continue
 		var mesh: Mesh = game.source[game.model.slot_definition(placement.owner,placement.sid).pose_source].mesh
 		places[-1].merge({"point":game.components.slot_point(placement.owner,placement.sid),"box":mesh.get_aabb(),"frame":game.slot_pose(placement.owner,placement.sid)})
 		if previewed:continue
-		var ghost: MeshInstance3D = component_ghosts[used]
-		ghost.mesh = mesh
-		ghost.global_transform = places[-1].frame
-		ghost.material_override = faint_material if turning else ready_material if placement.get("ready",false) else material
-		ghost.visible = true
+		_show_component(used,mesh,places[-1].frame,hidden_material if turning else ready_material if placement.get("ready",false) else material)
 		used += 1
+	if brought.has("build"):_show_assembly(brought,hidden_material)
+	elif brought.has("sid") and used < component_ghosts.size():_show_component(used,game.source[game.model.slot_definition(brought.owner,brought.sid).pose_source].mesh,game.slot_pose(brought.owner,brought.sid),hidden_material)
 	# Every source of the trip glows; the marker points at one.
 	var outline = game.get("interaction_outline")
 	var focus: Node3D = outline.focused if outline != null else null
@@ -703,14 +692,27 @@ func update() -> void:
 	var eye: Vector3 = game.camera.global_position
 	var place: Dictionary = Marker.take(aimed,_marked,eye) if _aim_settled(aimed,places) else Marker.pick(_in_sight(places),_marked,eye)
 	if not sources.is_empty():source = place.get("for",{})
-	if not place.is_empty():
+	# Of hidden ones, the one a click brings round.
+	var offered: Dictionary = _stands().offer() if _stands() != null else {}
+	for each in places:
+		if not offered.is_empty() and each["for"].get("owner","") == offered.get("owner") and each["for"].get("sid","") == offered.get("sid"):place = Marker.take(each,_marked,eye)
+	var on := _arrow_on(place)
+	if on == "work":_stands().mark_work(cue_marker,place["for"].owner,"part")
+	elif on == "place":
 		if not place.has("box"):
 			var box: Variant = Marker.bounds_of(place["for"].node,true)
 			place.merge({"box":box if box is AABB else AABB(),"frame":place["for"].node.global_transform})
 		# While the aim hops between places a click fits one or the other: it keeps its colour.
 		_fits = not aimed.is_empty() and sources.is_empty() and (_fits or place.key == aimed.key) and game.ghost_material.albedo_color == game.SNAP_READY_COLOR
 		cue_marker.mark(place.point,place.box,place.frame,"part",AABB(),_fits)
-	if turning:_show_turn()
+	if brought.has("spot"):cue_marker.step_to(brought.spot)
+	if turning and _stands().shows_way(turn_way.station):_stands().point_way(cue_marker,turn_way)
+
+## What the arrow stands on for `place`: "place", "work" or "" (work_stands.gd arrow_on()).
+func _arrow_on(place: Dictionary) -> String:
+	if place.is_empty():return ""
+	var found: Dictionary = place["for"]
+	return _stands().arrow_on(found.owner,found.sid,place.point,game.components.sight_depth(found.owner,found.sid)) if _stands() != null and found.has("sid") and not found.has("build") else "place"
 
 ## Whether the marker goes to the place aimed at, {} for none.
 func _aim_settled(aimed: Dictionary, places: Array[Dictionary]) -> bool:
@@ -772,96 +774,70 @@ func _sees(place: Dictionary) -> bool:
 	var sid: String = place["for"].sid
 	return game.targeting.can_see(place.point,game.components.receiving_bodies(owner,sid),game.components.service_access(owner,sid),game.components.sight_depth(owner,sid))
 
-## The TURN dial or TILT wheel to cue while every destination faces away on its stand.
-func turn_controls() -> Array:
-	if turn_station.is_empty():return []
-	var stands = game.equipment.get_equipment("work_stands")
-	if stands == null:return []
-	var entry: Dictionary = stands.tilt_control(turn_station) if turn_by == "tilt" else stands.turn_control(turn_station)
-	return [] if entry.is_empty() else [entry]
+func _stands() -> Node:return game.equipment.get_equipment("work_stands") if game.get("equipment") != null else null
 
-## Whether every destination in `list` is a connection on one stand's work,
-## near, and hidden only because it faces away: then the cue shows the turn.
-## Leaving the stand or the range ends it at once; a changed sightline verdict
-## must hold for turn_settle_seconds first.
+## The connection a click on the aimed work brings round, a step along the bench shows, or the
+## prompt sends the aim to, as a placement: without its "owner" and "sid" when `list` has it, else
+## the step still has parts to fetch, or the part in hand is for another page. "spot" is where to
+## step. Or {}.
+func _brought_round(list: Array[Dictionary]) -> Dictionary:
+	var stands = _stands()
+	if stands == null:return {}
+	var way: Dictionary = stands.offer()
+	if way.is_empty():way = stands.shown_instead()
+	if not way.get("connection",false):return {}
+	var result := {"spot":way.spot} if way.has("spot") else {}
+	if list.any(func(placement):return placement.has("build") and not way.child.is_empty() or placement.get("owner","") == way.owner and placement.get("sid","") == way.sid):return result
+	result.merge({"owner":way.owner,"sid":way.sid})
+	if not way.child.is_empty():result.build = way.child
+	return result
+
+func _show_component(index: int, mesh: Mesh, at: Transform3D, glow: ShaderMaterial) -> void:
+	var ghost := component_ghosts[index]
+	ghost.mesh = mesh
+	ghost.global_transform = at
+	ghost.material_override = glow
+	ghost.visible = true
+
+## Whether every destination in `list` is a connection on one workbench's work, near, and hidden
+## only because it faces away: then the cue shows the turn. Gone as soon as the work can't be
+## turned for them; otherwise a changed sightline verdict must hold for turn_settle_seconds first.
 func _update_turn(list: Array[Dictionary]) -> bool:
 	_turn_age += get_process_delta_time()
+	_turn_seen_for += get_process_delta_time()
 	if _turn_age >= turn_look_seconds or list != _turn_list:
-		_turn_found = _turn_candidate(list)
+		var station := _turn_station(list)
+		if station.is_empty() or station != turn_way.get("station",station):_reset_turn()
+		if station.is_empty():return false
+		var way := _turn_candidate(list,station)
+		if way.is_empty() != _turn_seen.is_empty():_turn_seen_for = 0.0
+		_turn_seen = way
 		_turn_list = list
 		_turn_age = 0.0
-	var candidate := _turn_found
-	if candidate.is_empty():
-		_reset_turn()
-		return false
-	var verdict: String = candidate.way.by+":"+candidate.station if not candidate.way.is_empty() else ""
-	if verdict != _turn_seen:
-		_turn_seen = verdict
-		_turn_seen_for = 0.0
-	else:_turn_seen_for += get_process_delta_time()
-	var fresh := false
-	if verdict != (turn_by+":"+turn_station if not turn_station.is_empty() else "") and _turn_seen_for >= turn_settle_seconds:
-		fresh = turn_station.is_empty() or verdict.get_slice(":",0) != turn_by
-		turn_station = verdict.get_slice(":",1)
-		if not verdict.is_empty():turn_by = verdict.get_slice(":",0)
-	if turn_station.is_empty() or turn_station != candidate.station:return false
-	if candidate.way.is_empty() or candidate.way.by != turn_by:return true
-	# The short way round. Straight behind either way is as short: keep the
-	# way already shown, so the arc cannot flip as the player shifts.
-	var ways: Vector2 = candidate.way.ways
-	if fresh or absf(ways.y-ways.x) > TURN_DECISIVE:turn_sign = -1.0 if ways.y < ways.x else 1.0
-	return true
+	if _turn_seen.is_empty() == turn_way.is_empty() or _turn_seen_for >= turn_settle_seconds:turn_way = _turn_seen
+	return not turn_way.is_empty()
 
-## {"station","way"} when every destination is a connection on the same stand's
-## work within TURN_RANGE; "way" is what brings the nearest to it round
-## (targeting.way_to_see()) when none can be seen, or the aimed one when that faces
-## away, else {}. Otherwise {}.
-func _turn_candidate(list: Array[Dictionary]) -> Dictionary:
-	var targeting = game.get("targeting")
-	var registry = game.get("equipment")
-	if targeting == null or registry == null or list.is_empty():return {}
-	if registry.get_equipment("work_stands") == null:return {}
-	var station := ""
-	var points: Array = []
-	var nearest := INF
+## The workbench hold with the work every one of `list` is a connection on, near enough, or "".
+func _turn_station(list: Array[Dictionary]) -> String:
+	var stands = _stands()
+	if stands == null or list.is_empty():return ""
+	var station: String = stands.hold_of(list[0].get("owner",""))
+	if station.is_empty() or list.any(func(placement):return not placement.has("sid") or stands.hold_of(placement.owner) != station):return ""
 	var eye: Vector3 = game.camera.global_position
-	for placement in list:
-		if not placement.has("sid") or placement.has("build"):return {}
-		var at: String = targeting.work_station(placement.owner)
-		if at.is_empty() or not game.stations.has(at) or (not station.is_empty() and at != station):return {}
-		station = at
-		var point: Vector3 = game.components.slot_point(placement.owner,placement.sid)
-		points.append(point)
-		nearest = minf(nearest,eye.distance_to(point))
-	if nearest > TURN_RANGE:return {}
-	# Match the refusal on the seat the player aims at, even if a different
-	# seat is in sight or could be reached by a shorter turn.
-	var aimed: Dictionary = game.target
-	if aimed.get("type","") == "component":
-		for i in list.size():
-			if aimed.get("owner","") == list[i].owner and aimed.get("sid","") == list[i].sid:
-				return {"station":station,"way":targeting.turn_needed(list[i].owner,list[i].sid,points[i])}
-	var way := {}
-	for i in list.size():
-		var needed: Dictionary = targeting.turn_needed(list[i].owner,list[i].sid,points[i])
-		if needed.is_empty():return {"station":station,"way":{}}
-		if way.is_empty() or minf(needed.ways.x,needed.ways.y) < minf(way.ways.x,way.ways.y):way = needed
-	return {"station":station,"way":way}
+	return station if stands.places(list).any(func(found):return eye.distance_to(found.point) <= TURN_RANGE) else ""
+
+## The way round a click on the work brings one of them, {} when one is in sight.
+func _turn_candidate(list: Array[Dictionary], station: String) -> Dictionary:
+	var stands = _stands()
+	var found: Array = stands.places(list)
+	if found.any(stands.seen):return {}
+	var offered: Dictionary = stands.offer()
+	return offered if offered.get("station","") == station else stands.way_round(station,found)
 
 func _reset_turn() -> void:
-	turn_station = ""
-	_turn_seen = ""
+	turn_way = {}
+	_turn_seen = {}
 	_turn_age = INF
-
-func _turn_axis() -> Vector3:
-	var stands = game.equipment.get_equipment("work_stands")
-	return stands.tilt_axis(turn_station) if turn_by == "tilt" else stands.turn_axis(turn_station)
-
-func _show_turn() -> void:
-	var station: Node3D = game.stations[turn_station]
-	var work: Variant = Marker.bounds_of(station)
-	if not work is AABB:work = AABB(station.global_position,Vector3.ZERO).grow(0.15)
-	cue_marker.turn_around(_turn_axis(),station.global_position,work,turn_sign)
 
 func _previewed(placement: Dictionary) -> bool:
 	var target: Dictionary = game.target
@@ -879,7 +855,7 @@ func _previewed(placement: Dictionary) -> bool:
 	if placement.has("build"):return target.get("type","")=="mount" and target.get("owner","")==placement.owner and target.get("mount","")==placement.sid
 	return target.get("type","")=="component" and target.get("owner","")==placement.owner and target.get("sid","")==placement.sid
 
-func _show_assembly(placement: Dictionary) -> void:
+func _show_assembly(placement: Dictionary, glow: ShaderMaterial) -> void:
 	var build: String = placement.build
 	var key := build
 	for member in game.runtime.descendants(build):key += ":"+member+":"+str(game.assembly_node(member).get_meta("visual_revision",0))
@@ -891,7 +867,6 @@ func _show_assembly(placement: Dictionary) -> void:
 			var preview = MeshInstance3D.new()
 			preview.mesh = piece.visual.mesh
 			preview.transform = piece.transform
-			preview.material_override = material
 			preview.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			preview.set_meta("body_visual",piece.visual)
 			assembly_ghost.add_child(preview)
@@ -899,6 +874,7 @@ func _show_assembly(placement: Dictionary) -> void:
 	for child in assembly_ghost.get_children():
 		var visual = child.get_meta("body_visual")
 		child.visible = is_instance_valid(visual) and visual.visible
+		child.material_override = glow
 	if placement.has("pickup"):assembly_ghost.global_transform = game.assembly_node(build).global_transform
 	elif placement.has("home"):assembly_ghost.global_transform = game.components.set_down_pose(build)
 	elif placement.has("station"):assembly_ghost.global_transform = game.stations[placement.station].global_transform*(game.station_hold(build) if game.has_method("station_hold") else Transform3D.IDENTITY)

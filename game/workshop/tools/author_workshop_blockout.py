@@ -594,9 +594,7 @@ def parts_hall():
         stations = []
         for uid, letter, offset in zip(ids, letters, (.65, 1.95)):
             x = round(x0+offset, 3)
-            pod = dict(x0=round(x-.18,3), x1=round(x+.18,3), z0=round(z0+.7,3), z1=round(z0+.8,3), top=.84,
-                       turn=round(x-.09,3), tilt=round(x+.09,3))
-            stations.append(dict(id=uid, letter=letter, x=x, z=round(z0+.4,3), y=1.45, radius=.55, pod=pod))
+            stations.append(dict(id=uid, letter=letter, x=x, z=round(z0+.4,3), y=1.45, radius=.55))
         # The long hold: work too long for one stand (the 1.49 m hip cylinder)
         # hangs between both, centred on the bench, while neither stand holds
         # anything. Its sphere clears the pads: top 0.80 + pad 0.05 + 0.80.
@@ -695,9 +693,7 @@ def orientation():
         return dict(id=f"stair_flight_{n}", center=[-12.75, round(y0-7*rise, 3), round(z0+run/2, 3)],
                     pitch=pitch, length=slope, width=1.80)
     def station(uid, letter, x):
-        pod = dict(x0=round(x-.18,3), x1=round(x+.18,3), z0=1.35, z1=1.45, top=round(floor+.84,3),
-                   turn=round(x-.09,3), tilt=round(x+.09,3))
-        return dict(id=uid, letter=letter, x=x, z=1.05, y=round(floor+1.45,3), radius=.55, pod=pod)
+        return dict(id=uid, letter=letter, x=x, z=1.05, y=round(floor+1.45,3), radius=.55)
     return dict(
         annex=dict(x0=-36.15, x1=-14.15, z0=.2, z1=6.2, floor=floor, ceiling=9.54, wall=.2),
         # [x, y, z, yaw degrees]: facing +X down the room on the door axis, the

@@ -153,7 +153,7 @@ PAGES = [
     ("Valve block", "Seal both ports, then bolt the valve block over them.", ["port_seal_1", "port_seal_2", "valve", *small("valve", 4)]),
     ("Check valve", "Drop the poppet and its spring into the block, then plug the block's holes.", ["poppet", "spring", "valve_plug", "port_plug_1", "port_plug_2"]),
     ("Position sensor", "Bolt the sensor along the barrel.", ["sensor", *small("sensor", 2)]),
-    ("Eye bearings", "Tilt the cylinder half a turn. Press a bearing into each eye, ring it and fit its grease nipple.",
+    ("Eye bearings", "Roll the cylinder half a turn. Press a bearing into each eye, ring it and fit its grease nipple.",
      ["bearing_1", "bearing_2", "bearing_ring_1", "bearing_ring_2", "nipple_1", "nipple_2"]),
     ("Lock collar", "Bolt the collar round the rod eye's thread.", ["collar", *small("collar", 2)]),
     ("Index rail", "Bolt the rail to the collar.", ["rail", *small("rail", 2)]),

@@ -42,10 +42,7 @@ func normalised_model() -> Dictionary:
 		if data.assemblies[id].location == "held":data.assemblies[id].location = "loose"
 	return data
 
-## The model owns stand occupancy. The viewing angles are temporary, so
-## registering the controls need not change the on-disk machine schema.
-func _equipment_snapshot() -> Dictionary:
-	return game.equipment.save_capture(["work_stands"])
+func _equipment_snapshot() -> Dictionary:return game.equipment.save_capture()
 
 func snapshot() -> Dictionary:
 	# Mid-ride, the player goes back to the stop the machine reloads at.

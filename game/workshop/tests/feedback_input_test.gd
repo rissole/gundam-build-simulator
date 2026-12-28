@@ -1,6 +1,6 @@
 extends "res://tests/wrong_part_input_test.gd"
 ## What the game says back to the player, by real input (second playtest,
-## 2026-12-29): a refused click raises the red tag and shakes it again (PT8), and
+## 2026-12-29): a refused click raises the red banner and shakes it again (PT8), and
 ## each fitted bolt moves the chapter's bar until its segment flashes (PT5).
 const Tag = preload("res://scripts/refusal_tag.gd")
 const HOLES = ["H-24060__3001","H-24060__3002"]
@@ -43,7 +43,8 @@ func refusals() -> void:
 	expect(tag().shaking(),"it shakes")
 	var middle: Vector2=game.hud.root.size*.5
 	var box: Rect2=tag().get_rect()
-	expect(box.end.y<=middle.y-Tag.GAP and box.end.y>=middle.y-Tag.LIFT and absf(box.get_center().x-middle.x)<=Tag.SHAKE+1,"just above the crosshair: %s of %s"%[box,game.hud.root.size])
+	expect(is_equal_approx(box.end.y,game.hud.root.size.y-Tag.ABOVE_BOTTOM) and box.position.y>middle.y*1.5 and absf(box.get_center().x-middle.x)<=Tag.SHAKE+1,"at the bottom, in the middle: %s of %s"%[box,game.hud.root.size])
+	expect(not box.intersects(game.hud.action_bar.get_global_rect()) and not box.intersects(game.hud.target_panel.get_global_rect()),"clear of the pockets and the prompt")
 	expect(tag().mouse_filter==Control.MOUSE_FILTER_IGNORE,"it takes no input")
 	await frames(30)
 	expect(tag().visible and not tag().shaking(),"it stands still after the shake")
@@ -78,8 +79,12 @@ func told() -> void:
 	expect(game.paused and not tag().visible,"the menu opens without the hall's tag")
 	driver.tap(KEY_ESCAPE);await frames(2,false)
 	expect(tag().visible and tag().label.text==held and not tag().shaking() and game.hud.toast_time>Tag.TOLD-.2,"and closing it brings the machine's reason back: %.1f s left"%game.hud.toast_time)
+	game.hud.toast("A long line that takes up several rows of the quiet panel. ".repeat(6),true);await frames(3,false)
+	var tall: float=game.hud.quiet_panel.size.y
 	game.hud.toast("Done",true);await frames(2,false)
+	expect(tall>80 and game.hud.quiet_panel.size.y<50 and game.hud.quiet_panel.position.y>middle.y,"after a long text the quiet panel is small again: %.0f, then %s"%[tall,game.hud.quiet_panel.get_rect()])
 	expect(tag().visible and tag().label.text==held and game.hud.quiet_panel.visible,"a success leaves it up beside the quiet panel")
+	expect(not tag().get_rect().intersects(game.hud.quiet_panel.get_rect()),"neither covers the other: %s, %s"%[tag().get_rect(),game.hud.quiet_panel.get_rect()])
 	# A press while it is up: its own reason, then the machine's again.
 	driver.click();await frames(1,false)
 	var pressed: String=tag().label.text
@@ -188,7 +193,7 @@ func progress() -> void:
 		for index in [0,count/2,count-1]:
 			strip._snap({"chapter":chapter.id,"index":index,"done":range(count).map(func(i):return i<index),"fill":.5})
 			var row: Array=strip.segments()
-			var joined: bool=count>1 and absf(row[(index+2)%count][0]-row[(index+1)%count][0])<Tag.GAP and count>45
+			var joined: bool=count>1 and absf(row[(index+2)%count][0]-row[(index+1)%count][0])<58 and count>45
 			var narrow: float=row.map(func(entry):return entry[1]).min()
 			if row[-1][0]+row[-1][1]>strip.size.x+.5 or row[index][1]<strip.CURRENT_WIDTH-.5 or (narrow<strip.THINNEST and not joined):
 				expect(false,"%s's %d segments fit the panel at %d: %s"%[chapter.id,count,index,row])

@@ -15,7 +15,7 @@ rod stop and their strings ([decisions](README.md#decisions-2026-12-23)).
 - **The six PV-200 cartridges are built on the four Foot Bay workbenches**, one
   cartridge per bench. A cartridge is 1.49 m long, too long for one magnetic stand (a
   0.55 m sphere), so it hangs **between a bench's two stands**, centred on the bench and
-  lying along it. Either stand's TURN and TILT pods turn it.
+  lying along it. It turns there in the hand (R and the mouse).
 - **The cylinder jig goes**, with its bed, wheel, clamp bar, three stations, the jig
   kit cart's place and the barrels' spot in the Heavy Module Bay. Its kit cart and the
   six barrels move beside the benches (east end, against the wall), on a new barrel rack.

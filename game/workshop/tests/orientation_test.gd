@@ -6,6 +6,7 @@ extends "res://tests/kit/harness.gd"
 ## FAB-1's wreck and the backup manual's case at the stair foot, saved state, the
 ## stair down to the hangar, and later stages starting past the room.
 const Stages = preload("res://scripts/build_stages.gd")
+const WorkTurning = preload("res://tests/kit/work_turning.gd")
 var CRANE_KEYS := "user://crane-keys-orientation-test-%d.json"%OS.get_process_id()
 func _initialize() -> void:call_deferred("run")
 
@@ -87,26 +88,22 @@ func ticks(game: Node) -> Array:
 	return game.manual_progress.evaluation("door_lock",0).get("ticked",[]).map(func(t):return bool(t))
 
 ## Holds one `kind` from the pockets, aims at the cog's `sid` from the aisle and
-## returns [turn station, arc shown, stand E's dial cued] once the cue settles.
+## returns [the hold it says to turn, whether the place glows through the cog and no arrow
+## says turn] once the cue settles.
 func turn_cue(game: Node, kind: String, sid: String) -> Array:
 	# The whole stack, as E at its drawer takes it.
 	if game.model.pocket_for(kind) < 0:game.model.stock_pocket(kind)
 	game.selected_kind = kind
 	var feet := Vector3(-21.65,game.equipment.get_equipment("orientation").spec.annex.floor+.03,2.3)
-	await preload("res://tests/kit/player_driver.gd").new(game).stage_aim(sid,game.components.slot_point("drive_cog",sid),feet,20)
-	var dial: Node3D = game.equipment.get_equipment("work_stands").stands.prep5.dial
-	return [game.manual_placement_guidance.turn_station,game.manual_cue_marker.arc.visible,game.manual_control_guidance.visible_controls.has(dial)]
+	var driver := PlayerDriver.new(game)
+	await driver.stage_aim(sid,game.components.slot_point("drive_cog",sid),feet,20)
+	return [game.manual_placement_guidance.turn_way.get("station",""),WorkTurning.new(game,driver).glows_through("drive_cog",sid) and not game.manual_cue_marker.arc.visible]
 
-## Clicks the aimed seat; true when the refusal left stand E where it was.
-func refused_click_holds(game: Node) -> bool:
+## Clicks the aimed, hidden seat; true when that brought one of `sids` into sight and fitted none.
+func click_brings(game: Node, sids: Array) -> bool:
 	var stands = game.equipment.get_equipment("work_stands")
-	var turn: float = stands.stands.prep5.turn
-	var pose: Basis = game.stations.prep5.basis
-	var driver = preload("res://tests/kit/player_driver.gd").new(game)
-	driver.click()
-	driver.click(MOUSE_BUTTON_LEFT,false,false)
-	await frames(2)
-	return stands.stands.prep5.turn == turn and game.stations.prep5.basis.is_equal_approx(pose)
+	if not await preload("res://tests/kit/work_turning.gd").new(game,PlayerDriver.new(game)).brought("prep5"):return false
+	return sids.any(func(sid):return stands.seen(stands.place("drive_cog",sid))) and sids.all(func(sid):return game.model.assemblies.drive_cog.slots[sid].is_empty())
 
 ## True when every wreck effect (eye flicker, sparks, smoke) is `on`.
 func effects_all(room: Node, on: bool) -> bool:
@@ -200,8 +197,8 @@ func run() -> void:
 	expect(game.automation.suspend_at_station("drive_cog","prep5").is_empty(),"the hub hangs on the room's stand")
 	expect(game.stations.prep5.global_position.distance_to(game.bodies.drive_cog.global_position)<.01,"the stand holds the hub")
 	# The cog's axis (build frame -Y) runs from its back face to the cell.
-	expect((-game.bodies.drive_cog.global_basis.y).dot(Vector3.BACK)>.999,"on the stand the cell faces the player and the screw face the wall: turn the stand to reach it")
-	# The ring first; then the screw seats face the wall until the stand turns.
+	expect((-game.bodies.drive_cog.global_basis.y).dot(Vector3.BACK)>.999,"on the stand the cell faces the player and the screw face the wall: turn the cog to reach it")
+	# The ring first; then the screw seats face the wall until the cog turns.
 	await frames(2)
 	var eye=Vector3(-21.65,spec.annex.floor+1.6,2.3)
 	var seen=func(sid):return game.targeting.can_see(game.components.slot_point("drive_cog",sid),game.components.receiving_bodies("drive_cog",sid),game.components.service_access("drive_cog",sid),game.components.sight_depth("drive_cog",sid),eye)
@@ -211,13 +208,13 @@ func run() -> void:
 	await frames(2)
 	expect(seen.call("OR-120__001") and not seen.call("H-12025__001") and not seen.call("H-12025__002"),"from the aisle the cell bore faces the player and the screw seats face the wall: "+str([seen.call("OR-120__001"),seen.call("H-12025__001"),seen.call("H-12025__002")]))
 	# The turn cue (game-wide): with the screws in hand every screw seat faces away,
-	# so an arc shows under the work and stand E's TURN dial is cued; clicking the
-	# hidden seat fits nothing and leaves the stand still. The cell comes on the
-	# same trip (the cue shows destinations once the trip is carried).
+	# so they glow through the cog; clicking the hidden seat fits nothing and brings
+	# it round. The cell comes on the same trip (the cue shows destinations once the trip is carried).
 	game.model.stock_pocket("or-120")
 	var screw_cue: Array=await turn_cue(game,"h-12025","H-12025__001")
-	expect(screw_cue==["prep5",true,true],"a screw in hand, every seat facing away: turn arc and the TURN dial cued: "+str(screw_cue))
-	expect(await refused_click_holds(game) and game.model.assemblies.drive_cog.slots["H-12025__001"].is_empty(),"clicking the hidden screw seat fits nothing and leaves the stand still")
+	expect(screw_cue==["prep5",true],"a screw in hand, every seat facing away: they glow through the cog: "+str(screw_cue))
+	expect(await click_brings(game,["H-12025__001","H-12025__002"]),"clicking the hidden screw seat fits nothing and brings a seat round")
+	game.equipment.get_equipment("work_stands").set_pose("prep5",Basis.IDENTITY)
 	# Both seats are still physically hidden off to the side. A partial turn
 	# exposes the nearer one. The two seats are closer than the aim radius,
 	# so the exposed, ready one wins even when looking at its hidden twin.
@@ -226,23 +223,23 @@ func run() -> void:
 	var side_driver:=PlayerDriver.new(game)
 	var side_seen:=func():return ["H-12025__001","H-12025__002"].map(func(sid):return game.targeting.can_see(game.components.slot_point("drive_cog",sid),game.components.receiving_bodies("drive_cog",sid),false,game.components.sight_depth("drive_cog",sid)))
 	await side_driver.stage_aim("hidden screw seat",game.components.slot_point("drive_cog","H-12025__001"),side_feet,20)
-	expect(side_seen.call()==[false,false] and game.target.get("sid","")=="H-12025__001" and game.manual_placement_guidance.turn_station=="prep5" and game.manual_cue_marker.arc.visible,"from the side the hidden seats still show the turn arc")
+	expect(side_seen.call()==[false,false] and game.target.get("sid","")=="H-12025__001" and game.manual_placement_guidance.turn_way.get("station","")=="prep5" and not game.manual_cue_marker.arc.visible and WorkTurning.new(game,side_driver).glows_through("drive_cog","H-12025__001"),"from the side the hidden seats glow through the cog, and a click brings one round")
 	var part_turn:=.5
-	stands.drag("turn:prep5",Vector2(part_turn/stands.SENSITIVITY,0))
+	stands.set_pose("prep5",Basis(Vector3.UP,part_turn))
 	await physics_frame
 	await side_driver.stage_aim("partly turned cog",game.components.slot_point("drive_cog","H-12025__001"),side_feet,22)
 	expect(side_seen.call()==[false,true] and game.target.get("sid","")=="H-12025__002" and not game.manual_cue_marker.arc.visible,"the first seat in view takes the screw without a further turn")
 	game.model.transfer("h-12025","pocket","bin")
-	stands.drag("turn:prep5",Vector2((PI-part_turn)/stands.SENSITIVITY,0))
+	stands.set_pose("prep5",Basis(Vector3.UP,PI))
 	await physics_frame
-	expect(seen.call("H-12025__001") and seen.call("H-12025__002"),"turning the stand brings both screw seats round")
+	expect(seen.call("H-12025__001") and seen.call("H-12025__002"),"half a turn brings both screw seats round")
 	game.automation.fill("drive_cog",-1,["H-12025__001","H-12025__002"])
 	# Turned round for the screws, the cell bore now faces away: the same cue.
 	var cell_cue: Array=await turn_cue(game,"or-120","OR-120__001")
-	expect(cell_cue==["prep5",true,true],"the cell in hand after the screws, its bore facing away: turn arc and the TURN dial cued: "+str(cell_cue))
-	expect(await refused_click_holds(game) and game.model.assemblies.drive_cog.slots["OR-120__001"].is_empty(),"clicking the hidden cell bore fits nothing and leaves the stand still")
+	expect(cell_cue==["prep5",true],"the cell in hand after the screws, its bore facing away: it glows through too: "+str(cell_cue))
+	expect(await click_brings(game,["OR-120__001"]),"clicking the hidden cell bore fits nothing and brings it round")
 	game.model.transfer("or-120","pocket","bin")
-	stands.drag("turn:prep5",Vector2.ZERO,true)
+	stands.set_pose("prep5",Basis.IDENTITY)
 	await physics_frame
 	game.automation.fill("drive_cog")
 	var cog_bounds: AABB=SolidHandling.bounds(game.bodies.drive_cog)

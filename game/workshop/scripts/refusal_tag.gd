@@ -1,25 +1,22 @@
 extends Control
-## The red tag a refused press raises just above the crosshair, where the player
-## is looking (playtest 2026-12-29, PT8). It shakes once, stays a moment and
-## fades. A second press takes its place and shakes again; a reason nobody pressed
-## for doesn't shake. Tags never stack and never take input. All of its look is in the constants below.
+## The big red banner a refused press raises just above the pockets, clear of the
+## work (playtest 2026-12-29, PT8; place chosen by the user). It shakes once, stays a
+## moment and fades. A second press takes its place and shakes again; a reason nobody pressed
+## for doesn't shake. Banners never stack and never take input. All of its look is in the constants below.
 const Icons = preload("res://scripts/screen_icons.gd")
 const RED = Color("c62828")
 const INK = Color.WHITE
 const FONT = preload("res://assets/fonts/B612-Bold.ttf")
-const TEXT_SIZE := 26
-const ICON_SIZE := 26.0
-const PADDING := Vector2(14,8)
+const TEXT_SIZE := 32
+const ICON_SIZE := 30.0
+const PADDING := Vector2(72,9)
 const SPACE := 10.0
 const CORNER := 5
-## Longer reasons wrap at this width, below the step panel's edge.
-const WIDEST := 440.0
-## Clear screen between the crosshair and the tag.
-const GAP := 58.0
-## How far above the crosshair the tag may go to clear the thing aimed at. A
-## bigger thing it can't clear, so it stays close.
-const LIFT := 230.0
-const MARGIN := 12.0
+## Longer reasons wrap at this width, about the pocket bar's.
+const WIDEST := 800.0
+## Its lower edge, up from the bottom of the screen: just above the line that names what is
+## carried, and one line of text stays below the crane's key caps (crane_keys.gd).
+const ABOVE_BOTTOM := 136.0
 ## Over a menu the tag stands at the top of the screen, off the buttons.
 const MENU_TOP := 28.0
 const SHAKE := 10.0
@@ -60,8 +57,7 @@ static func seconds(text: String, told: bool) -> float:
 	if told:return TOLD+FADE
 	return STAY+WORD_SECONDS*maxi(0,text.split(" ",false).size()-5)+FADE
 
-## Puts `text` up clear of the `busy` screen boxes.
-func say(text: String, screen: Vector2, busy: Array[Rect2], over_menu: bool, shake: bool) -> void:
+func say(text: String, screen: Vector2, over_menu: bool, shake: bool) -> void:
 	if _icon == null:_icon = Icons.texture("no",3)
 	label.text = text
 	var line: float = FONT.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,TEXT_SIZE).x
@@ -71,22 +67,10 @@ func say(text: String, screen: Vector2, busy: Array[Rect2], over_menu: bool, sha
 	label.position = Vector2(PADDING.x+ICON_SIZE+SPACE,PADDING.y)
 	label.size = words
 	size = Vector2(label.position.x+words.x+PADDING.x,maxf(words.y,ICON_SIZE)+PADDING.y*2)
-	_rest = Vector2((screen.x-size.x)*.5,MENU_TOP) if over_menu else _above_crosshair(screen,busy)
+	_rest = Vector2((screen.x-size.x)*.5,MENU_TOP if over_menu else screen.y-ABOVE_BOTTOM-size.y)
 	_shaken = 0.0 if shake else SHAKE_SECONDS
 	queue_redraw()
 	step(0.0,1.0)
-
-## The tag's place: right above the crosshair, or higher where that clears a box.
-func _above_crosshair(screen: Vector2, busy: Array[Rect2]) -> Vector2:
-	var at := Vector2((screen.x-size.x)*.5,screen.y*.5-GAP-size.y)
-	var floor_y := screen.y*.5-GAP
-	for pass_number in busy.size():
-		for box in busy:
-			var over := box.position.y-MARGIN
-			if screen.y*.5-over > LIFT or over-size.y < MARGIN:continue
-			if box.intersects(Rect2(at.x-SHAKE,floor_y-size.y,size.x+SHAKE*2,size.y)):floor_y = over
-	at.y = floor_y-size.y
-	return at
 
 ## One frame: the shake, and the fade over the last of the `left` seconds.
 func step(delta: float, left: float) -> void:

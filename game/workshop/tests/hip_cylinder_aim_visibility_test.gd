@@ -14,7 +14,7 @@ extends "res://tests/kit/harness.gd"
 ## so it can be lifted off and hung back.
 const Stages=preload("res://scripts/build_stages.gd")
 const Audit=preload("res://tests/kit/aim_visibility.gd")
-const WorkStands=preload("res://scripts/work_stands.gd")
+const Turning=preload("res://tests/kit/work_turning.gd")
 const BATCH=["cyl_1","cyl_2","cyl_3"]
 ## A cartridge's nine connections after its barrel.
 const PER_CARTRIDGE=9
@@ -132,6 +132,7 @@ func pages_by_input(cue: Node3D, build: String) -> void:
 	var worked: Array=[]
 	var turned: Array=[]
 	var stands=game.equipment.get_equipment("work_stands")
+	var turning=Turning.new(game,driver)
 	for page in PER_CARTRIDGE:
 		var step: Dictionary=game.manual_progress.tracked()
 		if str(step.get("owner",""))!=build:
@@ -154,17 +155,15 @@ func pages_by_input(cue: Node3D, build: String) -> void:
 		if held.is_empty():return
 		var from:=""
 		var tried: Array=[]
-		# Facing away, the cue says "Turn the stand": the player drags a pod
-		# (TURN half a turn, then TILT a quarter and a half) and looks again.
-		for turn in [Vector2.ZERO,Vector2(PI/WorkStands.SENSITIVITY,0),Vector2(0,PI/2/WorkStands.SENSITIVITY),Vector2(0,PI/WorkStands.SENSITIVITY)]:
-			if turn!=Vector2.ZERO:
-				if not tried.any(func(t):return t.ends_with("Turn the stand")):break
-				var control: Dictionary=stands.turn_control(span)
-				var axis: String="turn" if turn.x!=0 else "tilt"
-				var node: Node3D=control.node if axis=="turn" else game.find_child(str(control.node.name).replace("_turn","_tilt"),true,false)
-				await driver.stage_aim("in front of "+str(bench.title)+", at its stand "+axis+" control",node.global_position,places[0][1])
-				await driver.drag(turn,12)
-				turned.append(sid+" "+axis)
+		# Facing away, the click offered brings it round.
+		for turn in 2:
+			if turn==1:
+				for place in places:
+					await driver.stage_aim("by "+str(bench.title)+" ("+str(place[0])+"), at the hidden "+sid,game.components.slot_point(build,sid),place[1])
+					await driver.frames(2)
+					if not stands.offer().is_empty():break
+				if not await turning.brought(span):break
+				turned.append(sid)
 			for place in places:
 				await driver.stage_aim("by "+str(bench.title)+" ("+str(place[0])+"), at "+build+" "+sid,game.components.slot_point(build,sid),place[1])
 				await driver.frames(2)
@@ -179,5 +178,5 @@ func pages_by_input(cue: Node3D, build: String) -> void:
 		await driver.frames(3)
 		expect(not game.model.assemblies[build].slots[sid].is_empty(),build+" "+sid+": a click fits the "+kind+" (from the "+from+")")
 		worked.append(sid+" from the "+from)
-	print(build+" worked by input: ",", ".join(worked),"; stand turned for: ",", ".join(turned))
+	print(build+" worked by input: ",", ".join(worked),"; brought round for: ",", ".join(turned))
 	expect(game.model.milestone(build,"ready"),build+": every page done by input leaves the cartridge ready")

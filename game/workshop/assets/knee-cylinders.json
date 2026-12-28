@@ -2051,7 +2051,7 @@
     },
     {
      "title": "Eye bearings",
-     "goal": "Tilt the cylinder half a turn. Press a bearing into each eye, ring it and fit its grease nipple.",
+     "goal": "Roll the cylinder half a turn. Press a bearing into each eye, ring it and fit its grease nipple.",
      "slots": [
       "bearing_1",
       "bearing_2",
