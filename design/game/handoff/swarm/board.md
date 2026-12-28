@@ -5,7 +5,15 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## Current shift
 
-**29 Dec 2026: the playtest lane is finished and on main. The packets below still HOLD until the user says so.** PT1 to PT3 and PT5 to PT15 are merged and reviewed; they wait for the user to play them ([checklist](../../robot-workshop-playtest-checklist.md#second-players-playtest-2026-12-29)). PT4, sound, is stopped by the user: don't start sound work again. The user does performance as a separate task: no speed measurements.
+**Running since 29 Dec 2026 08:35 AEDT.** The user told this lead to hold only until the playtest work was finished; it is on main, so the open packets have started.
+
+| Running | Agent | Worktree, slot | Owns |
+| --- | --- | --- | --- |
+| BPI3 merge with main, then chamber pages c3 and c4 | Integration | `BPI1`, one Godot | The seven files shared with L8 |
+| L8 bracket webs, model only | Modelling | `L6d`, Blender, one Godot | `models/leg-3d02/`, the thigh armour GLB |
+| M32 fan review | Reviewer | `M7`, Blender in turn | Changes nothing |
+
+Playtest lane: PT1 to PT3 and PT5 to PT15 are merged and reviewed; they wait for the user to play them ([checklist](../../robot-workshop-playtest-checklist.md#second-players-playtest-2026-12-29)). PT4, sound, is stopped by the user: don't start sound work again. The user does performance as a separate task: no speed measurements.
 
 What a builder has to know from it:
 
@@ -193,18 +201,18 @@ Coordinator replaces this block as work changes. Follow [Dispatch and recovery](
 | L6b thigh pipes, hoses, harness | Integration | merged with F10 in batch 11 | `b968167f` | |
 | L5 | Integration | EN3 and EN4 merged | 03cd8813 | |
 | L6c–L7 | Integration | on main (batches 36 to 41) | `8b9f4d77` | |
-| L8 front thigh plate and brackets | Integration | checkpoint, see Current shift | `91bf7a19` | LG-260 webs |
+| L8 front thigh plate and brackets | Integration | webs running since 29 Dec | `91bf7a19` | LG-260 webs, then D04 and D05 after BPI3 merges |
 | L9 right leg | Integration | not started | | user plays the left leg |
 | BPI1, BPI2 booster bands and pumps | Integration | on main | `bc6ff961`, `6d7a98da` | |
-| BPI3 booster chambers | Integration | see Current shift | `9f372307` | merge conflicts, review |
+| BPI3 booster chambers | Integration | running since 29 Dec | `9f372307` | merge conflicts, new error words, review |
 | A3b–A3g, A5–A9 left arm from single pieces | Build Sequence | designs on main | `09a01a94` | models |
 
 ## Slots on this Mac
 
 | Slot | Booked by |
 | --- | --- |
-| Blender (1) | Free |
-| Godot (2) | Free. Long runs on GitHub |
+| Blender (1) | L8 and the M32 review, in turn |
+| Godot (2) | BPI3 and L8. Long runs on GitHub |
 | Astra (1) | Free. Check the quota status first |
 
 ## Rulings
