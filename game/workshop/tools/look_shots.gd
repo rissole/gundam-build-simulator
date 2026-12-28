@@ -11,6 +11,7 @@ extends SceneTree
 ## "trolley" stands the parts trolley at x, z and turn ("at") with heavy kinds on its deck ("load").
 ## "lift" is how high the chest lift's frame stands (1.0, parked, without it).
 ## "blocked" is a point where something solid, unseen, stands in the way, for a control that shows what it refuses.
+## "click" presses the left button as the picture is taken and holds what the press shows.
 ## --check draws nothing: it says whether the player fits there and what the view meets first.
 const PLACES = "res://tools/look_places.json"
 const SIZE = Vector2i(1600,900)
@@ -239,6 +240,12 @@ func take(place: Dictionary, stage: String) -> void:
 		var now := pipelines()
 		steady = steady+1 if now == compiled else 0
 		compiled = now;frames += 1
+	if place.get("click",false):
+		var press := InputEventMouseButton.new()
+		press.button_index = MOUSE_BUTTON_LEFT;press.pressed = true
+		game.automation.send(press)
+		game.hud.toast_time = 60.0
+		for tick in 6:await RenderingServer.frame_post_draw
 	if block != null:block.free()
 	var picture := root.get_texture().get_image()
 	if picture == null or picture.is_empty():fail("No picture for "+place.id);return

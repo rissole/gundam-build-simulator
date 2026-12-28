@@ -580,7 +580,7 @@ func apply_carry_intent(body: WorkshopPart, delta: float) -> void:
 	body.update_grip(delta)
 	if body.recovery_waiting and not was_waiting:
 		var caught: String = preload("res://scripts/player_names.gd").body(model,body)
-		hud.toast("%s is caught. Step back into clear space." % ("The part" if caught.is_empty() else caught))
+		hud.tell("%s is caught. Step back into clear space." % ("The part" if caught.is_empty() else caught))
 
 ## A build's solids: one collider a piece, all on the top build's body. Pocket hardware
 ## seldom has any, so most bolts change nothing and the solids already there stay.
@@ -833,7 +833,7 @@ func run_stage(stage: String) -> String:
 		var unknown = "Unknown stage '"+stage+"'. Use one of: "+", ".join(Stages.ALL)
 		staging = false
 		set_paused(true)
-		if is_instance_valid(hud):hud.toast(unknown)
+		if is_instance_valid(hud):hud.tell(unknown)
 		# Headless suites already record the returned message. push_error would
 		# fail the regression runner, which treats every ERROR line as a failure.
 		if not automated_test:push_error(unknown)
@@ -870,7 +870,10 @@ func run_stage(stage: String) -> String:
 	save.settle()
 	staging = false
 	set_paused(not error.is_empty())
-	if is_instance_valid(hud):hud.toast(stage_notice,error.is_empty());hud.refresh_session_status()
+	if is_instance_valid(hud):
+		if error.is_empty():hud.toast(stage_notice,true)
+		else:hud.tell(stage_notice)
+		hud.refresh_session_status()
 	if not error.is_empty():push_error("Stage "+stage+": "+error)
 	return error
 

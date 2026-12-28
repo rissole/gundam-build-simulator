@@ -2325,6 +2325,17 @@
    "look": [0, -0.03, 0.2],
    "by": "leg_engine_1",
    "turned": [180, 0]
+  },
+  {
+   "id": "refused-press",
+   "title": "A click refused: the red tag above the crosshair, the ghost clear below it",
+   "stage": "foot",
+   "feet": [11.6, 0, 7.3],
+   "look": [13.62, 0.917, 5.1],
+   "hud": "play",
+   "first": [{"feet": [10.3, 0, -1.74], "look": [11.9, 0.5, -1.74], "press": "E"}],
+   "holding": "FA-100",
+   "click": true
   }
  ]
 }
