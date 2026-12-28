@@ -2584,11 +2584,12 @@ def landing_lamps(layout, on_decks):
     the armour's, on the gantry's walkways (author_leg_armour.py `lamps`)."""
     bay_x, bay_z = HEAVY_BAY
     front = [[r(bay_x+x),RIG_FOOT,r(bay_z+1.2)] for x in (-.65,.65)]
+    hip = [[r(bay_x+x),RIG_FOOT,r(bay_z+.95)] for x in (-.55,.65)]  # clear of the hip's columns
     head = GRIP["head"]
     robot = layout["workshop"]["robot"]["origin"]
     places = dict(
         pelvis=[[r(robot[0]+s*(head["x"][0]+head["x"][1])/2),r(robot[1]+head["z"][1]),r(robot[2]-(head["y"][0]+head["y"][1])/2)] for s in (-1,1)],
-        chest_store=front, hip_bearing=front, hip_yaw=front, hip_lean=front,
+        chest_store=front, hip_bearing=hip, hip_yaw=hip, hip_lean=hip,
         # The platform hangs north of the stands: the floor before them.
         **{key:[[r(at+x),0,r(bay_z-1.05)] for x in (-.65,.65)] for key,at in (("socket_l",bay_x-1.1),("socket_r",bay_x+1.1))},
         # East and west of the rig, one foot carries both.

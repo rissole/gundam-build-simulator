@@ -46,8 +46,9 @@ func controls() -> Array[Dictionary]:
 			var fasten := "fasten:"+str(sid)
 			result.append(control_entry(visual,fasten,manual_subject({"command":fasten})+": "+command_label(fasten),.07,{"point":visual.global_position,"allowed":[game.runtime.node(spec.owner)],"allow_body_hit":true}))
 	for operation in spec.get("operations",[]):
+		if released_operations[operation.id]:continue
 		var nodes: Dictionary=operation_nodes[operation.id]
-		var action := ("engage:" if released_operations[operation.id] else "release:")+str(operation.id)
+		var action := "release:"+str(operation.id)
 		result.append(control_entry(nodes.handle,action,manual_subject({"command":action})+": "+command_label(action),.12,{"point":nodes.handle.global_position,"allowed":[nodes.owner],"allow_body_hit":true}))
 	return result
 
@@ -118,10 +119,16 @@ func request(action: String) -> String:
 		if result.ok:game.components.sync(spec.owner);game.hud.refresh()
 		return "" if result.ok else result.error
 	var operation=action.get_slice(":",1);var released=action.begins_with("release:")
-	released_operations[operation]=released
-	operation_nodes[operation].visual.visible=not released
-	operation_nodes[operation].collision.disabled=released
+	_set_released(operation,released)
 	return ""
+
+## A restraint taken off goes with its handle, which would hang loose beside the arm.
+func _set_released(operation: String, released: bool) -> void:
+	released_operations[operation]=released
+	var nodes: Dictionary=operation_nodes[operation]
+	nodes.visual.visible=not released
+	nodes.handle.visible=not released
+	nodes.collision.disabled=released
 
 func operations_released() -> bool:return released_operations.values().all(func(value):return value)
 
@@ -129,10 +136,7 @@ func capture() -> Dictionary:return {"released_operations":released_operations.d
 
 func apply(data: Dictionary) -> void:
 	for operation in released_operations:
-		var released: bool = data.get("released_operations",{}).get(operation,false) == true
-		released_operations[operation] = released
-		operation_nodes[operation].visual.visible = not released
-		operation_nodes[operation].collision.disabled = released
+		_set_released(operation,data.get("released_operations",{}).get(operation,false) == true)
 	_sync()
 
 func _sync() -> void:

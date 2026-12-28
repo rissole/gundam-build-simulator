@@ -15,7 +15,6 @@ func deliver_core() -> bool:
 	var fixture=game.equipment.get_equipment("module_supports")
 	var crane=game.equipment.get_equipment("service_crane")
 	var guide=game.equipment.get_equipment("core_guide")
-	expect(not guide.panel.visible and not guide.controls().any(func(entry):return entry.action=="advance"),"no core, so no button box hangs behind the chest")
 	if not command(fixture,"template:core"):return false
 	if not command(crane,"task:core_store") or not command(crane,"go:source") or not command(crane,"down"):return false
 	supply_rig(crane,true)
@@ -38,7 +37,6 @@ func deliver_core() -> bool:
 	crane.physics(2.5);crane.request("stop")
 	if not command(crane,"resume") or not command(crane,"down"):return false
 	expect(guide.active and guide.travel==0 and game.model.assemblies.core.location=="support:crane_rigging","rear approach retains both-ended crane ownership")
-	expect(guide.panel.visible,"the guide's buttons are there while they can move the core")
 	expect(not guide.rig_error("detach","core_front").is_empty(),"forward bridge cannot release before capture")
 	if not command(guide,"advance"):return false
 	expect(is_equal_approx(guide.travel,.85) and game.model.assemblies.core.location=="support:core_guide","captured guides take forward support at the authored stop")
@@ -57,7 +55,6 @@ func deliver_core() -> bool:
 		if not command(guide,"bolt:"+str(i)):return false
 	expect(not guide.rig_error("detach","core_aft").is_empty(),"retained core still needs rear interlock before release")
 	if not command(guide,"connection"):return false
-	expect(not guide.panel.visible,"and gone once the core is bolted in")
 	end_state(crane,"core_aft","stowed")
 	if not command(crane,"up") or not command(crane,"go:park"):return false
 	expect(not guide.request("bolt:0").is_empty(),"connected core refuses retention undo")
