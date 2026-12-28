@@ -600,6 +600,8 @@ func snap_candidate_valid(candidate: Dictionary, memo: Variant = null) -> bool:
 	# querying every equipment interlock for these non-connection candidates.
 	var type: String = candidate.get("type","")
 	if type not in ["component","mount"]:return false
+	# Another part never goes in, so its connection's machines and rules aren't asked.
+	if not candidate.get("compatible",true):return false
 	var owner: String = candidate.get("owner",candidate.get("build",""))
 	var sid := str(candidate.get("sid",candidate.get("mount","")))
 	if memo == null:return _snap_valid(candidate,type,owner,sid,{})

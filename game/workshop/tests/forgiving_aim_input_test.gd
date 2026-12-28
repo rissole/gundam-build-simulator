@@ -4,6 +4,8 @@ extends "res://tests/kit/rig_input_section.gd"
 ## degrees go in, the nearer of two holes wins, the wrong part is refused at the hole aimed at,
 ## and the foot rig's own controls keep E.
 const MISS := 10.0
+## Holes this alike in angle (radians) are a tie: the one already shown stays.
+const KEEP := .006
 
 ## Clear floor round a connection from which it is seen in reach, the furthest first.
 func stands(owner: String, sid: String) -> Array[Vector3]:
@@ -54,19 +56,20 @@ func run() -> void:
 	var plates: String=game.model.slot_definition("foot",stages._step_slots("foot",["F08"])[0]).accepts
 	game.model.stock_pocket(plates);driver.select_kind(plates);await frames(2)
 	await near_miss(plates)
-	await neighbours(plates)
 	await wrong_part(plates)
 	await rig_control(jig)
+	stages._fill("foot",stages._step_slots("foot",["F08"]).filter(func(sid):return game.model.slot_definition("foot",sid).accepts==plates))
+	await neighbours("w-12")
 	finish("FORGIVING_AIM_INPUT")
 
 ## The first rail, looked at 60 cm from its middle, where its place glows.
 func rail_by_its_end() -> void:
 	var sid: String=stages._step_slots("foot",["F01"])[0]
 	game.components.collect(game.model.slot_definition("foot",sid).accepts);await frames(20)
-	var seat: Array=game.components.seat_box("foot",sid)
-	var long: int=seat[1].size.max_axis_index()
-	var end: Vector3=seat[1].get_center();end[long]+=seat[1].size[long]*.38
-	var at: Vector3=seat[0]*end
+	var box: AABB=game.source[game.model.slot_definition("foot",sid).pose_source].mesh.get_aabb()
+	var long: int=box.size.max_axis_index()
+	var end:=box.get_center();end[long]+=box.size[long]*.38
+	var at: Vector3=game.slot_pose("foot",sid)*end
 	expect(at.distance_to(game.components.slot_point("foot",sid))>.5,"the rail's end is well off its middle")
 	var went:=[]
 	for feet in stands("foot",sid):
@@ -92,22 +95,25 @@ func near_miss(kind: String) -> void:
 	var went:=await click()
 	expect(went==[expected],"and the click fits it where the ghost was (%s, %s)"%[expected,str(went)])
 
+## The washers of the plates, a few centimetres from each other.
 func neighbours(kind: String) -> void:
-	var holes:=ready_for(kind);var tried:=0;var right:=0;var gaps:=[]
+	expect(game.model.stock_pocket(kind).ok,"the washers are in the pocket");driver.select_kind(kind);await frames(4)
+	var holes:=ready_for(kind);var tried:=0;var right:=0;var last:=""
 	for a in holes:
 		for b in holes:
 			var gap: float=game.components.slot_point("foot",a).distance_to(game.components.slot_point("foot",b))
-			if a<b:gaps.append(snappedf(gap,.01))
-			if a>=b or gap<.05 or gap>.6 or tried>=12:continue
+			if a>=b or gap<.03 or gap>.6:continue
 			var both:=stands("foot",a).filter(func(feet):return seen("foot",b,feet+Vector3(0,1.63,0)))
 			if both.is_empty():continue
 			driver.stage_pose("neighbours",both[0]);await frames(2)
-			for share in [.35,.65]:
+			for share in [.25,.75]:
 				driver.look(game.components.slot_point("foot",a).lerp(game.components.slot_point("foot",b),share))
 				var nearest: float=holes.filter(func(sid):return seen("foot",sid,game.camera.global_position)).map(off).min()
-				tried+=1
-				if not shown().is_empty() and off(shown())<=nearest+game.targeting.PLACE_KEEP+.002:right+=1
-	expect(tried>=6 and right==tried,"between two holes the nearer one shows (%d of %d, %s m apart)"%[right,tried,str(gaps)])
+				last=shown();tried+=1
+				if not last.is_empty() and off(last)<=nearest+KEEP:right+=1
+	expect(tried>=6 and right==tried,"between two washer holes the nearer one shows (%d of %d looks, %d holes)"%[right,tried,holes.size()])
+	var went:=await click()
+	expect(went==[last],"and the click fits that one (%s, %s)"%[last,str(went)])
 
 func wrong_part(kind: String) -> void:
 	var sid: String=ready_for(kind)[0]
