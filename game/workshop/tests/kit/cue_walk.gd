@@ -303,7 +303,14 @@ func _arrow(at: Dictionary, state: String, asked: Array) -> void:
 	marker.clear();guide.update()
 	# Read again: some points face the player (a pump's inducer).
 	on=guide.asked_entries().filter(func(entry):return is_instance_valid(entry.get("node")))
-	var marks: Array=on.filter(func(entry):return entry.node==guide.marked and marker.pointed is Vector3 and marker.pointed.is_equal_approx(entry.get("point",entry.node.global_position)))
+	# One that the work on a workbench hides from there has the arrow on that work.
+	var stands: Node=game.equipment.get_equipment("work_stands")
+	var marks: Array=on.filter(func(entry):
+		var point: Vector3=entry.get("point",entry.node.global_position)
+		if stands!=null and entry.has("on_build") and stands.arrow_on(entry.on_build,str(entry.action),point)=="work":
+			var work: CollisionObject3D=game.bodies[stands.work_on(stands.hold_of(entry.on_build))]
+			point=work.global_transform*SolidHandling.bounds(work).get_center()
+		return entry.node==guide.marked and marker.pointed is Vector3 and marker.pointed.is_equal_approx(point))
 	var seen:=row(at)
 	if marks.is_empty():fault(at,state,"the arrow is not on a lit control: at %s, %s lit"%[marker.pointed,", ".join(on.map(func(entry):return str(entry.action)))])
 	else:
@@ -474,7 +481,9 @@ func _green(at: Dictionary, _state: String, aimed: Callable, point: Vector3, nam
 		else:
 			why=game.components.access() if game.target.type=="component" else game.targeting.access(game.targeting.target_receivers())
 			# Hidden by its own work on a workbench, a click has to bring it round.
-			if why=="Wrong side":why=""
+			if why=="Wrong side" and game.target.type in ["component","mount"]:
+				var depth: float=game.components.sight_depth(game.target.owner,game.target.sid) if game.target.type=="component" else .065
+				if game.targeting.stand_request(game.target.point,game.target.owner,depth)==why:why=""
 			# In line on the floor hoist's hook, the place is green and says how it goes on in.
 			var brings: Node=game.components.mover(game.target.owner,game.target.sid) if game.target.type=="component" else null
 			if brings!=null and brings.lets_in(game.target.owner,game.target.sid) and why==brings.away_error(game.target.owner,game.target.sid):why=""

@@ -25,7 +25,7 @@ func outer_layer() -> void:
 	driver.tap(KEY_E)
 	await frames(3)
 	expect(not filled(COIL,outer) and winder.turns_of(COIL,"outer") == 0.0,"held hands take no strip")
-	expect(winder.placement_error(COIL,terminal) == "Wind the outer layer first.","the terminals wait for the outer layer: "+winder.placement_error(COIL,terminal))
+	expect(winder.placement_error(COIL,terminal) == "Wind the outer layer","the terminals wait for the outer layer: "+winder.placement_error(COIL,terminal))
 	driver.tap(KEY_Q)
 	await frames(10)
 	await at_crank("prep")

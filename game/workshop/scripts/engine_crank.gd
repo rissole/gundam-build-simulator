@@ -14,7 +14,7 @@ const Names = preload("res://scripts/player_names.gd")
 const MOVES := {"open":{"to":1.0,"after":"","throat":false},"shut":{"to":0.0,"after":"open","throat":false},
 	"throttle":{"to":1.0,"after":"","throat":true},"let_go":{"to":0.0,"after":"throttle","throat":true}}
 const LABELS := {"index":"Turn the bell upright for the crane","open":"Turn the hand knob open","shut":"Turn the hand knob shut","throttle":"Turn the hand knob open","let_go":"Let go of the hand knob"}
-const UNTRIED := "Open the throat with the hand knob and let go first."
+const UNTRIED := "Try the hand knob"
 ## Radians a pixel; how near an end it goes the rest of the way by itself;
 ## how fast the spring throws it shut.
 const SENSITIVITY := .006
@@ -168,11 +168,7 @@ func supplied(owner: String, slot: String) -> void:
 func placement_error(owner: String, slot: String) -> String:
 	if not engines.has(owner) or slot != engines[owner].spec.get("cover","") or engines[owner].made.has("let_go"):return ""
 	# Let the model name the missing hardware before asking for the test.
-	return UNTRIED if _secured(owner) else ""
-
-func refusal_controls(reason: String) -> Array[Dictionary]:
-	if reason != UNTRIED:return []
-	return controls().filter(func(entry):return not engines[entry.on_build].made.has("let_go"))
+	return ask("crank:"+owner,UNTRIED) if _secured(owner) else ""
 
 # ------------------------------------------------------------------ the knob
 func controls() -> Array[Dictionary]:
@@ -198,8 +194,8 @@ func action_error(action: String) -> String:
 	if action.begins_with("index:"):return ""
 	var build := action.trim_prefix("crank:")
 	if not engines.has(build):return "Unknown engine control."
-	if covered(build):return "Leave the covered crank in place."
-	return "" if turns(build) else "Screw the hand knob on first."
+	if covered(build):return "Already finished"
+	return "" if turns(build) else "Hand knob first"
 
 func request(action: String) -> String:return action_error(action)
 

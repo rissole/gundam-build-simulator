@@ -140,7 +140,7 @@ func what_the_hand_holds(kind: String) -> void:
 			driver.look(game.components.slot_point("foot",sid));await frames(1)
 			looks+=1
 			var said: String=game.hud.target_label.text if game.hud.target_panel.visible else ""
-			if said.contains("Fit the "+preload("res://scripts/player_names.gd").pocket_part(game.model,kind)):asked[sid]="%s %s: %s"%[game.target.get("type",""),game.target.get("sid",game.target.get("action","")),said]
+			if said.contains(game.model.fit_first(game.model.slot_definition("foot",next))):asked[sid]="%s %s: %s"%[game.target.get("type",""),game.target.get("sid",game.target.get("action","")),said]
 			elif str(game.target.get("type",""))=="component" and game.model.slot_definition("foot",game.target.sid).get("accepts","")==kind:answered[sid]=game.target.sid
 	expect(looks>=8 and asked.is_empty(),"no prompt asks for the washer in hand (%d looks): %s"%[looks,asked])
 	expect(answered.size()>0,"a washer's own place answers instead: "+str(answered))

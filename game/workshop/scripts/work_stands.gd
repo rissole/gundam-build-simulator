@@ -470,7 +470,7 @@ func hides(owner: String, point: Vector3, depth: float) -> bool:
 ## The refusal of a place the work hides: turn it, or where no turn shows the place from here, step
 ## to where one does. step_along() has that spot.
 func wrong_side(owner: String, sid: String, child: String) -> String:
-	return "Wrong side" if turns_to(owner,sid,child) else STEP_ALONG
+	return Refusal.WRONG_SIDE if turns_to(owner,sid,child) else STEP_ALONG
 
 ## Where the player is to step for the aimed place, while its prompt says so: {"owner","sid","child",
 ## "connection","spot": on the floor}, or {}.

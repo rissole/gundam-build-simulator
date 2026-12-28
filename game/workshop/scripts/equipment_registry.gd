@@ -341,10 +341,7 @@ func in_the_way(build: String, station: String) -> String:
 ## The controls the refusal `words` sends the player to: the one they were shown, or the answer
 ## manual_refusal() just gave (refusal.gd). Right after asking anything else, use answer_controls().
 func refusal_controls(words: String) -> Array[Dictionary]:
-	var result := controls_at(Refusal.take(words))
-	if not words.is_empty():
-		for equipment in all():result.append_array(equipment.refusal_controls(words))
-	return result
+	return controls_at(Refusal.take(words))
 
 ## The answer as the player reads it. An error that names a control names one that goes now: where
 ## all it would light refuse too, their refusal is read instead, and so on. What only holds the

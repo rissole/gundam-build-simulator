@@ -188,7 +188,7 @@ func in_the_way(build: String, station: String) -> String:
 func _occupied(station: String, build: String) -> String:
 	var held := _work_on(station,build)
 	if held.is_empty():return ""
-	return "Move the %s off stand %s first."%[Names.inline(Names.assembly(game.model,held)),stands[station].letter]
+	return "Clear stand %s"%stands[station].letter
 
 ## A stand or long hold also refuses work while a reel hangs on it, and a coil
 ## with its strip out needs its bench's other stand free.
@@ -202,7 +202,7 @@ func _station_error(build: String, station: String, before: Callable) -> String:
 	var taken: Array = [station] if stands.has(station) else stands.keys().filter(func(id):return stands[id].span == station)
 	for coil in coils:
 		if coil != build and reel_stand(coil) in taken:
-			return "Finish winding the coil on stand %s first."%stands[_stand_of(coil)].letter
+			return ask("wind:"+_stand_of(coil),"Finish the coil")
 	if coils.has(build) and stands.has(station) and not str(stands[station].partner).is_empty() and _filled(build,coils[build].inner) and turns_of(build,"outer") < TURNS:
 		var error := _occupied(stands[station].partner,build)
 		if not error.is_empty():return error
@@ -219,16 +219,18 @@ func placement_error(owner: String, sid: String) -> String:
 	var coil: Dictionary = coils[owner]
 	if sid == coil.inner:
 		var station := _stand_of(owner)
-		if station.is_empty() or str(stands[station].partner).is_empty():return "Hang the coil on a workbench stand first."
+		if station.is_empty() or str(stands[station].partner).is_empty():return "Use a bench stand"
 		var error := _occupied(stands[station].partner,owner)
 		if not error.is_empty():return error
-		var long := _work_on(stands[station].span,owner)
-		return "" if long.is_empty() else "Move the %s off that bench first."%Names.inline(Names.assembly(game.model,long))
+		return "" if _work_on(stands[station].span,owner).is_empty() else "Bench is taken"
 	var waits: String = "outer" if sid == coil.outer else str(coil.after.get(sid,""))
 	if waits.is_empty():return ""
-	if (waits == "inner" or sid == coil.outer) and turns_of(owner,"inner") < TURNS:return "Wind the inner layer first."
-	if sid == coil.outer:return "Wind the outer layer first."
-	return "" if turns_of(owner,waits) >= TURNS else "Wind the %s layer first."%waits
+	if (waits == "inner" or sid == coil.outer) and turns_of(owner,"inner") < TURNS:return _wind(owner,"inner")
+	if sid == coil.outer:return _wind(owner,"outer")
+	return "" if turns_of(owner,waits) >= TURNS else _wind(owner,waits)
+
+## The layer that has to be on first: its stand's crank winds it.
+func _wind(build: String, layer: String) -> String:return ask("wind:"+_stand_of(build),"Wind the %s layer"%layer)
 
 ## A coil stays on its stand while a layer is part wound.
 func busy_reason(subject: String) -> String:
@@ -236,7 +238,7 @@ func busy_reason(subject: String) -> String:
 	if build == subject or not coils.has(build):return ""
 	for layer in LAYERS:
 		var wound := turns_of(build,layer)
-		if wound > 0.0 and wound < TURNS:return "Wind the %s layer first."%layer
+		if wound > 0.0 and wound < TURNS:return _wind(build,layer)
 	return ""
 
 func supplied(owner: String, sid: String) -> void:
@@ -291,18 +293,18 @@ func action_error(action: String) -> String:
 	match action.get_slice(":",0):
 		"wind":
 			var build := _claimed(rest)
-			if build.is_empty():return "Clip the inner winding onto the start bar first."
-			if due(build) == "outer" and not _filled(build,coils[build].outer) and game.model.hands_occupied():return game.model.set_down_first()
+			if build.is_empty():return "Inner winding first"
+			if due(build) == "outer" and not _filled(build,coils[build].outer) and game.model.hands_occupied():return Refusal.HANDS_FULL
 			return ""
 		"lock":
 			var build := rest.get_slice("/",0)
 			for lock in locked.get(build,[]):
 				if lock.name == rest.get_slice("/",1) and _filled(build,lock.knob):return ""
-			return "Fit the lock knob first."
+			return "Lock knob first"
 		"swap":
-			return _short(rest) if rest == offered() else "Pick up the bare %s first."%Names.inline(Names.assembly(game.model,rest))
+			return _short(rest) if rest == offered() else "Get the %s"%Names.brief(Names.assembly(game.model,rest))
 		"put":
-			return "" if rest == carried() else "Pick up the %s first."%Names.inline(Names.assembly(game.model,rest))
+			return "" if rest == carried() else "Get the %s"%Names.brief(Names.assembly(game.model,rest))
 	return "Unknown winder control."
 
 func request(action: String) -> String:
@@ -315,10 +317,6 @@ func request(action: String) -> String:
 		_:return ""
 	game.hud.refresh()
 	return error
-
-func refusal_controls(reason: String) -> Array[Dictionary]:
-	if not (reason.begins_with("Wind the ") and reason.ends_with(" layer first.")):return []
-	return controls().filter(func(entry):return str(entry.action).begins_with("wind:"))
 
 # ------------------------------------------------------------------ winding
 func _another_finished(build: String) -> bool:
@@ -430,9 +428,9 @@ func _halt() -> void:
 
 ## The outer layer is the same strip: the first hold takes it from stock.
 func _take_outer(build: String) -> String:
-	if game.model.hands_occupied():return game.model.set_down_first()
+	if game.model.hands_occupied():return Refusal.HANDS_FULL
 	var uid: String = game.model.find_item(OUTER,"bin")
-	if uid.is_empty():return "Restock the outer strip first."
+	if uid.is_empty():return Refusal.NONE_LEFT
 	var error: String = game.model.carry_item(uid)
 	if not error.is_empty():return error
 	var result: Dictionary = game.model.install(build,coils[build].outer,uid)

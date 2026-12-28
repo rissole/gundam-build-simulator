@@ -31,7 +31,7 @@ func run() -> void:
 func clip_refused_then_clipped() -> void:
 	var sid: String = page_slots(COIL,2)[0]
 	await fetch("pc-307")
-	await refused(COIL,sid,"Move the coil off stand B first.")
+	await refused(COIL,sid,"Clear stand B")
 	driver.tap(KEY_Q)
 	await frames(20)
 	var reel: String = ""
@@ -62,10 +62,10 @@ func the_reel_holds_its_stand() -> void:
 	await caught_up(game.bodies[OTHER])
 	await aim("at the front of the bench, at stand B",game.stations.prep2.global_position,front("prep2"))
 	await frames(2)
-	expect(game.automation.access_error() == "Finish winding the coil on stand A first.","stand B refuses work while the reel hangs there: "+game.automation.access_error())
+	expect(game.automation.access_error() == "Finish the coil","stand B refuses work while the reel hangs there: "+game.automation.access_error())
 	click()
 	await frames(3)
-	expect(at(OTHER) == "held" and toast() == "Finish winding the coil on stand A first.","and a click says so: "+toast())
+	expect(at(OTHER) == "held" and toast() == "Finish the coil","and a click says so: "+toast())
 	await hang(OTHER,"prep3")
 	await pose_to("prep3",Basis(Vector3(1,2,3).normalized(),1.0))
 	await at_crank("prep")

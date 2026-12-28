@@ -258,7 +258,7 @@ func one_place(cue) -> void:
 
 ## Twenty alike (a turbine wheel's blades): 12 glow, and the one aimed at is always among
 ## those the arrow may mark. Their first looks are spread over frames too.
-func many_places(cue, turns: Turns) -> void:
+func many_places(cue, turns: Sight) -> void:
 	var objective: Dictionary=game.manual_progress.definition.objectives[0]
 	var before: Array=objective.slots
 	objective.slots=range(20).map(func(n):return "m%d"%n)

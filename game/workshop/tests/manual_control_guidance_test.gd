@@ -3,6 +3,7 @@ extends "res://tests/kit/harness.gd"
 ## tiny fixture. No workshop construction, walked acceptance or rendered review.
 const Guidance = preload("res://scripts/manual_control_guidance.gd")
 const Objectives = preload("res://scripts/manual_objectives.gd")
+const Refusal = preload("res://scripts/refusal.gd")
 class Progress extends RefCounted:
 	signal updated
 	var _queued=false
@@ -21,7 +22,6 @@ class Fixture extends "res://scripts/equipment.gd":
 	func controls() -> Array[Dictionary]:return entries
 	func action_error(action: String) -> String:return "Unavailable" if action in unavailable else ""
 	func manual_target(_objective: Dictionary) -> Variant:return ghost_box
-	func refusal_controls(reason: String) -> Array[Dictionary]:return entries.filter(func(entry):return reason==entry.action+" first.")
 class Supports extends "res://scripts/module_supports.gd":
 	var entries: Array[Dictionary]=[]
 	func controls() -> Array[Dictionary]:return entries
@@ -165,7 +165,7 @@ func ghost_after_control(cue, machine: Fixture, control: Dictionary, node: Node3
 	expect(marker.pointed==ghost.get_center(),"While the machine runs by itself and takes no hand, the arrow is on the ghost")
 	var clear:=mesh();clear.position=Vector3(.3,0,-2)
 	machine.entries.append(entry(machine,"clear",clear))
-	cue.heed("clear first.");cue.update()
+	Refusal.show("Clear it",{"machine":"fixture","way":["clear"]});cue.heed("Clear it");cue.update()
 	expect(marker.pointed==ghost.get_center() and cue.visible_controls.has(clear),"A control a refusal named just before glows, the arrow still on the ghost")
 	cue.lit_left=0.0;machine.entries.pop_back();clear.free()
 	machine.unavailable=[];machine.ghost_box=null

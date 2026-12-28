@@ -132,9 +132,6 @@ func way_controls(way: Array) -> Array[Dictionary]:
 	return controls().filter(func(entry):return way.has(entry.get("manual_command",entry.action)) or way.has(entry.action) or \
 		way.any(func(named):return str(named).begins_with("state:") and action_effect(entry.action).has(str(named).trim_prefix("state:"))))
 
-## Words matched by the machine itself, until the last of them asks for its control by way.
-func refusal_controls(_reason: String) -> Array[Dictionary]:return []
-
 ## The cue for a control here that performs another machine's cued action.
 func cue_entry(entry: Dictionary) -> Dictionary:return entry
 

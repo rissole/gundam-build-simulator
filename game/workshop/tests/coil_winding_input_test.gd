@@ -66,11 +66,12 @@ func first_turns() -> void:
 	expect(absf(wrapf(turned-start-winder._direction("prep")*turns*TAU,-PI,PI)) < .05 and winder._direction("prep") == 1.0,"the coil turned with the strip it took, towards the reel's side")
 	expect(absf(spin) > turns*TAU*.9 and winder._reel_radius(COIL) < .232,"the reel spun the matching way and is thinner")
 	await lift(COIL)
-	expect(at(COIL) == "station:prep" and toast() == "Wind the inner layer first.","the part-wound coil stays on its stand: "+toast())
+	expect(at(COIL) == "station:prep" and toast() == "Wind the inner layer","the part-wound coil stays on its stand: "+toast())
 
 ## The sleeve waits for the twelfth turn; it can be carried while winding.
 func sleeve_waits() -> void:
 	await fetch("pc-308")
-	await refused(COIL,page_slots(COIL,3)[0],"Wind the inner layer first.")
+	await refused(COIL,page_slots(COIL,3)[0],"Wind the inner layer")
+	expect(game.equipment.refusal_controls(toast()).map(func(entry):return entry.action) == ["wind:prep"],"and the winding crank lights: "+str(game.equipment.refusal_controls(toast()).map(func(entry):return entry.action)))
 	driver.tap(KEY_Q)
 	await frames(10)
