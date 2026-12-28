@@ -6,6 +6,7 @@ extends "res://tests/kit/harness.gd"
 ## FAB-1's wreck and the backup manual's case at the stair foot, saved state, the
 ## stair down to the hangar, and later stages starting past the room.
 const Stages = preload("res://scripts/build_stages.gd")
+var CRANE_KEYS := "user://crane-keys-orientation-test-%d.json"%OS.get_process_id()
 func _initialize() -> void:call_deferred("run")
 
 func step_title(game: Node) -> String:
@@ -33,6 +34,54 @@ func key(game: Node, code: Key, pressed: bool = true) -> void:
 	event.pressed = pressed
 	game.handle_desktop_input(event)
 
+## The Zoom row by every way there is to scroll (playtest 2026-12-29: a new
+## player, trackpad, browser). The events are what the engine makes of each:
+## measured in Chrome for the browser, godot_content_view.mm for the Mac desktop.
+func zoom(game: Node, room: Node) -> void:
+	var driver := PlayerDriver.new(game)
+	var camera: Camera3D=game.camera
+	var wide: float=camera.fov
+	game.desktop_input.sized_wheel=true
+	# Two fingers resting on the trackpad: a pixel or two.
+	for i in 3:driver.wheel(false,.03)
+	await frames(2)
+	expect(wide-camera.fov<room.ZOOM_DEGREES and not room.zoomed,"a finger resting on the trackpad is no zoom: "+str(wide-camera.fov))
+	# A short swipe: 60 pixels in 3 pixel events. Each once counted as a whole notch, 100 degrees.
+	var before: float=camera.fov
+	for i in 20:driver.wheel(false,.09)
+	expect(before-camera.fov>6.0 and before-camera.fov<13.0,"in the browser a short two-finger swipe zooms in a little, not to the end: "+str(before-camera.fov))
+	await frames(2)
+	expect(room.zoomed and ticks(game)==[false,false,true,true],"zooming ticks Zoom on its own")
+	for i in 200:driver.wheel(true,.09)
+	expect(is_equal_approx(camera.fov,85.0),"a long swipe reaches the widest view and stops: "+str(camera.fov))
+	# A mouse in the browser: a whole notch as on the desktop, a slow Mac one (4 pixels) still felt.
+	before=camera.fov;driver.wheel(false,3.0)
+	expect(is_equal_approx(before-camera.fov,5.0),"a mouse notch in the browser zooms one step: "+str(before-camera.fov))
+	OS.delay_msec(game.desktop_input.SCROLL_REST_MSEC+10)
+	before=camera.fov;driver.wheel(false,.12)
+	expect(is_equal_approx(before-camera.fov,2.0),"a slow mouse notch in Chrome on a Mac is still felt: "+str(before-camera.fov))
+	# The Mac desktop: its trackpad pans, its mouse sends wheel presses of any size.
+	game.desktop_input.sized_wheel=false
+	before=camera.fov
+	for i in 20:driver.pan(-.09)
+	expect(before-camera.fov>6.0 and before-camera.fov<13.0,"on the Mac desktop the same swipe zooms in as much: "+str(before-camera.fov))
+	before=camera.fov;driver.pan(0.0,.5)
+	expect(camera.fov==before,"a swipe sideways does not zoom")
+	before=camera.fov
+	for i in 5:driver.pinch(1.03)
+	expect(before-camera.fov>6.0 and before-camera.fov<13.0,"and two fingers moving apart zoom in: "+str(before-camera.fov))
+	for i in 5:driver.pinch(1/1.03)
+	expect(is_equal_approx(camera.fov,before),"and back again when they close: "+str(camera.fov))
+	before=camera.fov;driver.wheel(true,.03)
+	expect(is_equal_approx(camera.fov-before,5.0),"a mouse notch on the desktop zooms one step, as before: "+str(camera.fov-before))
+	# As the engine delivers it: through the viewport, past the HUD.
+	var event := InputEventPanGesture.new();event.delta=Vector2(0,-1)
+	game.automated_test=false
+	before=camera.fov;root.push_input(event)
+	game.automated_test=true
+	expect(is_equal_approx(before-camera.fov,5.0),"a two-finger scroll gets past the HUD to the view: "+str(before-camera.fov))
+	camera.fov=wide
+
 func ticks(game: Node) -> Array:
 	game.manual_progress.refresh()
 	return game.manual_progress.evaluation("door_lock",0).get("ticked",[]).map(func(t):return bool(t))
@@ -58,13 +107,19 @@ func effects_all(room: Node, on: bool) -> bool:
 	var state: Array = room.effects_state()
 	return state.size() == 3 and state.all(func(effect):return effect.on == on)
 
+func used_crane_keys() -> void:
+	var file := FileAccess.open(CRANE_KEYS,FileAccess.WRITE);file.store_string('["W"]');file.close()
+
 func ray_hits(game: Node, from: Vector3, to: Vector3, body: Node) -> bool:
 	var hit: Dictionary = game.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from,to,PhysicsLayers.WORLD))
 	return not hit.is_empty() and hit.collider == body
 
 func run() -> void:
-	var game=instantiate_workshop(self)
+	# Somebody rode the crane on this computer before: a new workshop forgets it.
+	used_crane_keys()
+	var game=instantiate_workshop(self,{"crane_keys_path":CRANE_KEYS})
 	await settle(game)
+	expect(not FileAccess.file_exists(CRANE_KEYS),"a new workshop teaches the crane's keys again")
 	var room=game.equipment.get_equipment("orientation")
 	var spec: Dictionary=room.spec
 	expect(room!=null and room.manual=="none" and room.door=="closed" and not room.released,"a fresh workshop has no manual and a closed door")
@@ -115,13 +170,14 @@ func run() -> void:
 	await settle(game)
 	expect(not browser.visible and not game.paused,"Esc closes the manual and returns to play")
 	expect(step_title(game)=="Basic movement" and game.hud.manual.visible and game.hud.step_number.text=="STEP 1 OF 3" and not game.hud.diagram.visible,"the panel shows the movement step, with no figure")
-	expect(game.hud.objective_rows.get_child_count()==3,"the three distinct movement instructions stay in the panel")
-	expect(ticks(game)==[false,false,false],"no movement has counted yet")
+	expect(game.hud.objective_rows.get_child_count()==4,"the four distinct movement instructions stay in the panel")
+	expect(ticks(game)==[false,false,false,false],"no movement has counted yet")
 	# Each row ticks from real input, in any order.
 	key(game,KEY_C);key(game,KEY_C,false)
 	await frames(20)
-	expect(room.crouched and ticks(game)==[false,false,true],"crouching ticks Crouch on its own")
+	expect(room.crouched and ticks(game)==[false,false,true,false],"crouching ticks Crouch on its own")
 	key(game,KEY_C);key(game,KEY_C,false)
+	await zoom(game,room)
 	game.player.rotation.y=deg_to_rad(spec.start[3])
 	key(game,KEY_W)
 	await frames(30)
@@ -131,7 +187,7 @@ func run() -> void:
 	key(game,KEY_SPACE,false)
 	await frames(60)
 	await settle(game)
-	expect(room.walked and room.jumped and room.crouched,"walking and jumping count too")
+	expect(room.walked and room.jumped and room.crouched and room.zoomed,"walking and jumping count too")
 	expect(step_title(game)=="Build the drive cog","the movement step is done and the cog build is next")
 	expect(room.action_error("lever")=="Drive cog missing" and room.action_error("pin")=="Drive cog missing","the lock refuses without the cog")
 	# Supplied construction at the room's bench (not player evidence).
@@ -286,8 +342,8 @@ func run() -> void:
 	# Saved state round-trips; inconsistent snapshots are refused.
 	var saved: Dictionary=room.capture()
 	expect(room.validate(saved).is_empty(),"the locked room's snapshot validates")
-	expect(saved.walked and saved.jumped and saved.crouched,"the movement rows are saved")
-	for bad in [{"door":"closed"},{"pin":false},{"manual":"other"},{"released":false},{"walked":"yes"},{"manual":"none","pin":false,"released":false,"door":"closed"}]:
+	expect(saved.walked and saved.jumped and saved.crouched and saved.zoomed,"the movement rows are saved")
+	for bad in [{"door":"closed"},{"pin":false},{"manual":"other"},{"released":false},{"walked":"yes"},{"zoomed":"yes"},{"manual":"none","pin":false,"released":false,"door":"closed"}]:
 		var broken: Dictionary=saved.duplicate();broken.merge(bad,true)
 		expect(not room.validate(broken).is_empty(),"an inconsistent snapshot is refused: "+str(bad))
 	room.apply(saved)
@@ -325,8 +381,10 @@ func run() -> void:
 	game.free()
 	await frames(2)
 	# A stage launch supplies the room and starts in the hangar.
-	var staged=instantiate_workshop(self)
+	var staged=instantiate_workshop(self,{"crane_keys_path":CRANE_KEYS})
 	await frames(2)
+	used_crane_keys()
+	expect((await staged.run_stage("orientation")).is_empty() and not FileAccess.file_exists(CRANE_KEYS),"and so does the orientation room picked as a stage")
 	staged.set_paused(false)
 	var error: String=await Stages.new(staged).run_to("foot")
 	await frames(2)

@@ -10,10 +10,13 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | Tasks | Worktree, branch | Owns |
 | --- | --- | --- |
 | PT1 to PT3 arrows | `R1`, `swarm/PT1` | `manual_cue_marker.gd`, `manual_control_guidance.gd`, `manual_placement_guidance.gd` |
-| PT6 placement | `A4`, `swarm/PT6` | `component_interaction.gd`, `targeting.gd` |
-| PT9, PT12, PT15 first crane ride, zoom, stage-picker sounds | `PT9`, `swarm/PT9` | `crane_ride_controls.gd`, the orientation room, sound muting |
+| PT6 placement | merged 29 Dec | |
+| PT5, PT8 look, PT11 feedback on screen | `PT5`, `swarm/PT5` | `hud.gd`, `manual_panel.gd`, `workshop.gd` `_milestone` |
+| PT7, PT10 workbench turning | `PT7`, `swarm/PT7` | `work_stands.gd`, `desktop_input.gd`, `coil_winder.gd`, `engine_crank.gd` |
+| PT8 wording, PT13 full hands | `PT8`, `swarm/PT8` | Refusals everywhere else first; the files above last, after their merges |
+| PT9, PT12, PT14, PT15 crane keys, zoom, silence, floating lamps | merged 29 Dec | |
 
-PT7 waits for the user's pick on the [test bench](https://claude.ai/artifact/4XnU2H912nc4Lw5zY8HvBb). PT8's wording lands after these three merge, because it touches strings in all of their files.
+PT7 and PT10, workbench turning: decided 29 Dec, building in `PT7`, `swarm/PT7`; merges after PT1 and PT6, whose files it touches. The user is asleep and said not to block on them: the error, progress and payoff looks go in as recommended, with the page left for their verdict.
 
 **Main:** game code is batch 41, `471837d8`, all runs green, web build deployed 28 Dec 13:00. Later commits are documents and Codex setup only. Batches 32 to 41 were led by Astra in Codex.
 

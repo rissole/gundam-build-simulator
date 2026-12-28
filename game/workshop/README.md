@@ -519,7 +519,7 @@ Backpack hinge access remains an open design challenge.
 | Hold R at work on a workbench, then the mouse | Turn it any way; the near side follows the hand and the view holds still. A tap of R keeps hold until R, a click or Esc |
 | Hold Shift while turning | Turn in eighths |
 | Click a place the work hides | Bring it round; the next click fits |
-| Mouse wheel | Inspect zoom |
+| Mouse wheel, or two fingers on a trackpad | Inspect zoom |
 | Tab | Show/hide the current step panel |
 | M | Open/close the manual; Escape also closes it. ↑/↓ select a step, Enter tracks it |
 | Page Up / Page Down | Scroll steps that still use prose |

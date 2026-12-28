@@ -78,11 +78,11 @@ def content(sources: dict, layout: dict) -> dict:
                                     target_offset=[0, -0.1, 0], label="Drive cog")),
                 # Page 0 is the orientation's first step: basic movement, its rows
                 # ticking from play in any order (title and goal user-approved
-                # 2026-12-19). No figure: the keys are on the rows.
-                manual=[dict(title="Basic movement", goal="Walk, jump and crouch.", view="install", slots=[],
+                # 2026-12-19, zoom added 2026-12-29). No figure: the keys are on the rows.
+                manual=[dict(title="Basic movement", goal="Walk, jump, crouch and zoom.", view="install", slots=[],
                              figure=False,
                              objectives=[dict(op="operate", machine="orientation", command=command, independent=True)
-                                         for command in ["walk", "jump", "crouch"]]),
+                                         for command in ["walk", "jump", "crouch", "zoom"]]),
                         dict(title="Fit the drive cog", goal="Fit the cog to the door lock.",
                              view="install", child_slot="cog", slots=["cog"],
                              objectives=[dict(op="seat", slot="cog"),

@@ -1935,7 +1935,7 @@ def right_foot_ride(ride, receiver):
     lands, between the cradle rack and the kit table; at the staging area it
     hangs on the clear floor between the arm cassette and the store and rest
     (reorganise 2026-12-22; the benches now stand east of the jig)."""
-    ride.update(side=[-1,0,0],offset=RIGHT_FOOT_DECK,lamp_offsets=[[.83,-.8625,.72],[.83,-.8625,1.18]])
+    ride.update(side=[-1,0,0],offset=RIGHT_FOOT_DECK)
     deck=receiver[0]-RIGHT_FOOT_DECK
     table=LIMB_X-2.35-.5
     assert deck+.8<=table-.2, ("right foot ride platform on the kit table", deck)
@@ -1966,10 +1966,6 @@ def leg_member_rides(rides, tasks, data):
     for key in ("shin","right_shin"):
         rides[key].update(side=[r(math.cos(turn)),0,r(math.sin(turn))],offset=5.15)
     rides["fork"].update(side=[0,0,1],offset=3.7)
-    # Receiver lamps outboard of the fork's cheeks, which came down through them.
-    for key in ("fork","right_fork"):
-        y,z=rides[key]["lamp_offsets"][1][1:]
-        rides[key]["lamp_offsets"]=[[-.93,y,z],[.93,y,z]]
     # The hook block hangs high enough for the platform's arm to pass over the
     # raised knee ram on the hip side's walkway (F10, 2026-12-26).
     for key in ("spar","right_spar"):rides[key]["hook_above"]=1.2
@@ -2126,8 +2122,7 @@ def hip_tasks(layout, data, park):
             inward = 1 if key == "socket_l" else -1
             place = dict(side=[r(inward*math.sin(turn)),0,r(-math.cos(turn))],offset=2.15,boarding_offset=[.02,.035,2.1])
         ride[key] = dict(side=place["side"],offset=place["offset"],deck_y=-1.72,boarding_offset=place["boarding_offset"],
-                         pickup_capture=dict(radius=.85,height=1.1),landing_capture=dict(radius=.65,height=.85),
-                         lamp_offsets=[[-.65,.35,1.05],[.65,.35,1.05]])
+                         pickup_capture=dict(radius=.85,height=1.1),landing_capture=dict(radius=.65,height=.85))
     places = layout["crane"]["places"]
     places["socket_stands"] = dict(title="Socket stands",supports=["socket_stand_l","socket_stand_r"])
     places["heavy_part_rack"] = dict(title="Heavy-part rack",supports=["heavy_rack_bearing","heavy_rack_yoke","heavy_rack_cradle"])
@@ -2150,7 +2145,9 @@ def armour_tasks(layout, data, park):
     """The leg's crane plates (author_leg_armour.py `cranes`), from their stands
     in the module stores. The first goes on the leg lying at the rig: down
     beside it, then level onto its stay. The `docked` ones go on the leg hanging
-    at the gantry: over the open upper front, down beside the leg, and in."""
+    at the gantry: over the open upper front, down beside the leg, and in.
+    Returns those last ones' landing lamps, from the seat."""
+    lamps = {}
     from crane_routes import plan, up
     group = [step for step in layout["crane"]["order"] if isinstance(step,list)][0]
     after = "spar"
@@ -2172,7 +2169,8 @@ def armour_tasks(layout, data, park):
                 sweep_rig=True, mate_top_level=True, sign=False, source_pose=pose(source), receiver_pose=pose(seat),
                 approach=dict(axis=[r(-c) for c in _unit(spec["out"][-1])],distance=max(abs(c) for c in spec["out"][-1])),
                 **plan(source,seat,lift=[up(r(travel-source[1]))],approach=[*spec["out"],[0,0,0]],order="lane",lane_z=TRANSFER_LANE["z"]))
-            ride.update(side=spec["side"],offset=spec["offset"],deck_y=spec["deck_y"],lamp_offsets=spec["lamps"])
+            ride.update(side=spec["side"],offset=spec["offset"],deck_y=spec["deck_y"])
+            lamps[key] = spec["lamps"]
         elif spec.get("leg_pose") == "rear_up":
             # The seat in the leg raised and rolled rear up: leg x, y, z -> world -x, z, y,
             # as it lies on its stand. Straight down onto the leg from the crossing.
@@ -2180,7 +2178,7 @@ def armour_tasks(layout, data, park):
             task.update(up_y=6.88, source_pose=pose(source,REAR_UP), receiver_pose=pose(seat,REAR_UP), approach=dict(axis=[0,-1,0],distance=.5),
                 leg_pose=spec["leg_pose"], sign=False, rig_clearance=spec["clearance"], rack_base=_on_shelving(layout["workshop"]["parts_hall"],spec),
                 **plan(source,seat,lift=[up(r(spec["travel"]-source[1]))],approach=[[0,r(spec["travel"]-seat[1]),0],[0,.5,0],[0,0,0]]))
-            ride.update(side=spec["side"],offset=spec["offset"],lamp_offsets=[[-.75,.1,-.9],[-.75,.1,.9]])
+            ride.update(side=spec["side"],offset=spec["offset"])
         else:
             # The seat in the leg lying front up at the rig: leg x, y, z -> world x, z, -y.
             # The platform hangs beyond the hip end of the leg, clear of its walkways.
@@ -2191,9 +2189,6 @@ def armour_tasks(layout, data, park):
             travel, out = 7.1 if "on" in spec else 6.2, spec["approach_out"]
             task.update(up_y=6.88, source_pose=pose(source,[90,0,0]), receiver_pose=pose(seat,[90,0,0]), approach=dict(axis=[-1 if out > 0 else 1,0,0],distance=abs(out)),
                 **plan(source,seat,lift=[up(r(travel-source[1]))],approach=[[out,r(travel-seat[1]),0],[out,0,0],[0,0,0]]))
-            hand = 1 if out > 0 else -1
-            # Off the plate's two ends: beside it, the plate came in through them.
-            ride.update(lamp_offsets=[[.35*hand,-.2,-1.6],[.35*hand,-.2,1.6]])
             if "side" in spec:
                 task.update(sign=False,rig_clearance=spec["clearance"])
                 ride.update(side=spec["side"],offset=spec["offset"])
@@ -2207,6 +2202,7 @@ def armour_tasks(layout, data, park):
         after = key
     _plate_stand_frame(layout["crane"]["tasks"])
     _leg_stock_frame(layout["crane"]["tasks"])
+    return lamps
 
 
 def chest_base_tasks(layout, data, park):
@@ -2234,7 +2230,7 @@ def chest_base_tasks(layout, data, park):
                                   key,(180-math.degrees(math.asin((-10.3-source[0])/2.6)),2.6,[-.15,.035,2.0]))
         side = [r(math.sin(math.radians(turn))),0,r(-math.cos(math.radians(turn)))]
         layout["crane"]["ride"]["routes"][key] = dict(side=side,offset=offset,deck_y=r(.07-source[1]-.05-1.5),boarding_offset=wait,
-            pickup_capture=dict(radius=.6,height=1.1),landing_capture=dict(radius=.4,height=r(straight+.35)),lamp_offsets=[[r(x-seat[0]),-.09,.58] for x in (-7.7,-7.1)])  # On the lift frame's front bar, between the beams.
+            pickup_capture=dict(radius=.6,height=1.1),landing_capture=dict(radius=.4,height=r(straight+.35)))
         if key in order:order.remove(key)
         order.insert(order.index("core_store"),key)
     layout["crane"]["aside"] = [spec["task"] for spec in build["cranes"]]  # service_crane.gd _passes_aside
@@ -2376,15 +2372,13 @@ def delivery_inputs(layout, data):
     if "foot_cradle" not in order[0]:order[0].insert(1,"foot_cradle")
     rides=layout["crane"]["ride"]["routes"]
     if "foot" in rides:rides["foot_cradle"]=rides.pop("foot")
-    # Receiver lamps stand just outboard of and above the cradle's two pads.
-    lamps=[[r(at[0]+math.copysign(.06,at[0])),r(at[1]+.05),.37] for at in cradle_points()[0].values()]
     # The deck hangs CRADLE_DECK_Y under the beam. The magnets clamp on with the
     # beam 0.88 m over the cradle's frame, so the deck must stay above the floor
     # there: the prepared foot's -2.12, kept since the cradle replaced it, put
     # it 0.64 m under the floor and the pickup glide stalled (Phase 4 route
     # check). At the jig the deck lands 0.80 m up, 3.9 m out: clear of the kit
     # table.
-    rides["foot_cradle"].update(side=[-1,0,0],offset=3.9,deck_y=CRADLE_DECK_Y,lamp_offsets=lamps)
+    rides["foot_cradle"].update(side=[-1,0,0],offset=3.9,deck_y=CRADLE_DECK_Y)
     layout["crane"]["places"]["left_foot_store"]["supports"]=["foot_cradle_pad"]
     foot_bay_audit(layout,data)
     # Leg holder Revision 3.3: both pallet trips lift by the pallet's four lift
@@ -2429,8 +2423,8 @@ def delivery_inputs(layout, data):
         approach=dict(axis=[0,-1,0],distance=.08))
     if "empty_pallet" not in order:order.insert(order.index("right_foot"),"empty_pallet")
     right_foot_ride(rides["right_foot"],position(carrier["source_pose"]))
-    # Its ride: the right foot's, with the receiver lamps beside the rest pads.
-    rides["empty_pallet"]=dict(deepcopy(rides["right_foot"]),lamp_offsets=[[1.2,-.25,r(pallet["centre"]+x)] for x in (-1.2,1.2)])
+    # Its ride: the right foot's.
+    rides["empty_pallet"]=deepcopy(rides["right_foot"])
     store_place=layout["crane"]["places"]["right_foot_store"]
     if "pallet_rest" not in store_place["supports"]:store_place["supports"].append("pallet_rest")
     layout["crane"]["tasks"]["pelvis"]=dict(title="Hip assembly",payload="assembly",load_uid="pelvis",owner="pelvis",slot="",
@@ -2445,12 +2439,8 @@ def delivery_inputs(layout, data):
     # The left shoulder lies far to the rider's right, past the platform's
     # controls: this trip's rider arrives beside them, where they hide none of it.
     rides["left_arm"]["standing"]=[.25,-.3]
-    # Receiver lamps on the gantry's bearing heads, beside the hip's rear corners.
-    head=GRIP["head"]
-    layout["crane"]["ride"]["routes"]["pelvis"]["lamp_offsets"]=[
-        [r(s*(head["x"][0]+head["x"][1])/2),r(head["z"][1]-9.2),r(-(head["y"][0]+head["y"][1])/2)] for s in (-1,1)]
     hip_tasks(layout,data,park)
-    armour_tasks(layout,data,park)
+    deck_lamps=armour_tasks(layout,data,park)
     import author_engine_fit
     author_engine_fit.crane_tasks(layout,data,park)
     chest_base_tasks(layout,data,park)
@@ -2562,20 +2552,53 @@ def delivery_inputs(layout, data):
     # The deck hangs on the hall's side of the arm, as the left arm's does: on
     # the other side it hung outside the east wall at the store, so the ride was
     # refused at the wall and nothing else fetches the arm (F10, 2026-12-26).
-    layout["crane"]["ride"]["routes"]["right_arm_store"].update(side=[-1,0,0],offset=3.35,
-        lamp_offsets=[[-1.02,-.15,2.5],[-1.02,-.15,4.12]])
+    layout["crane"]["ride"]["routes"]["right_arm_store"].update(side=[-1,0,0],offset=3.35)
     # East of the arm rig its deck came down through the parked left walkway's
     # guard rail and floor (F10, 2026-12-26). Nearer the rig, the controls hide a
     # lifting point (crane_controls_test), so the deck hangs west, as the arms' does.
-    layout["crane"]["ride"]["routes"]["cassette"].update(side=[-1,0,0],
-        lamp_offsets=[[-1.21,.1,2.87],[-1.21,.1,4.46]])
+    layout["crane"]["ride"]["routes"]["cassette"].update(side=[-1,0,0])
     from author_pauldrons import routes
     layout["workshop"]=data
     routes(layout)
     from author_head import routes as head_routes
     head_routes(layout)
     module_store_rides(layout["crane"]["ride"]["routes"])
+    landing_lamps(layout,deck_lamps)
     return layout
+
+
+# The heavy module rig's two feet (their tops) and the chest lift frame's front bar.
+RIG_FOOT, LIFT_BAR = .24, dict(y=.9, z=10.98, x=(-7.7,-7.1))
+
+
+def landing_lamps(layout, on_decks):
+    """Where each trip's two landing lamps stand, their bases flat on the rig, deck
+    or floor its load comes down to, beside its way in and in the rider's sight.
+    A trip not named here has none: over the leg rig and on the robot nothing
+    solid is that near the landing, and lamps in the air looked like loose parts
+    (playtest 2026-12-29, PT14). The landing ghost marks every trip. `on_decks`:
+    the armour's, on the gantry's walkways (author_leg_armour.py `lamps`)."""
+    bay_x, bay_z = HEAVY_BAY
+    front = [[r(bay_x+x),RIG_FOOT,r(bay_z+1.2)] for x in (-.65,.65)]
+    hip = [[r(bay_x+x),RIG_FOOT,r(bay_z+.95)] for x in (-.55,.65)]  # clear of the hip's columns
+    head = GRIP["head"]
+    robot = layout["workshop"]["robot"]["origin"]
+    places = dict(
+        pelvis=[[r(robot[0]+s*(head["x"][0]+head["x"][1])/2),r(robot[1]+head["z"][1]),r(robot[2]-(head["y"][0]+head["y"][1])/2)] for s in (-1,1)],
+        chest_store=front, hip_bearing=hip, hip_yaw=hip, hip_lean=hip,
+        # The platform hangs north of the stands: the floor before them.
+        **{key:[[r(at+x),0,r(bay_z-1.05)] for x in (-.65,.65)] for key,at in (("socket_l",bay_x-1.1),("socket_r",bay_x+1.1))},
+        # East and west of the rig, one foot carries both.
+        **{key:[[r(bay_x+.85),RIG_FOOT,r(bay_z+z)] for z in (0,1.3)] for key in ("core_store","backpack_store")},
+        **{key:[[r(bay_x-.85),RIG_FOOT,r(bay_z+z)] for z in (0,1.3)] for key in layout["crane"]["tasks"] if key.startswith("head_") and key.endswith("_to_fixture")},
+        **{key:[[x,LIFT_BAR["y"],LIFT_BAR["z"]] for x in LIFT_BAR["x"]] for key in ("side_beam_1","side_beam_2","cross_beam_1")},
+        # On the floor beside the arm rig and the pallet rest, and on the Foot cradle's floor plate.
+        **{key:[[r(LIMB_X-1.21),0,z] for z in (12.77,14.36)] for key in ("cassette","right_arm_store")},
+        **{key:[[r(LIMB_X-.98),.012,z] for z in (4.4,5.4)] for key in ("foot_cradle","right_foot")},
+        empty_pallet=[[r(PALLET_REST[0]-1.25),0,r(PALLET_REST[1]+z)] for z in (-1,1)])
+    for key, ride in layout["crane"]["ride"]["routes"].items():
+        seat = layout["crane"]["tasks"][key]["receiver_pose"]["position"]
+        ride["lamp_offsets"] = on_decks.get(key) or [[r(a-b) for a,b in zip(at,seat)] for at in places.get(key,[])]
 
 
 def module_store_rides(rides):
