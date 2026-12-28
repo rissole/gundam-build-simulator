@@ -9,7 +9,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 | Tasks | Worktree, branch | Owns |
 | --- | --- | --- |
-| PT1 to PT3 arrows | `R1`, `swarm/PT1` | `manual_cue_marker.gd`, `manual_control_guidance.gd`, `manual_placement_guidance.gd` |
+| PT1 to PT3 arrows | merged 29 Dec | |
 | PT6 placement | merged 29 Dec | |
 | PT5, PT8 look, PT11 feedback on screen | merged 29 Dec | |
 | PT7, PT10 workbench turning | `PT7`, `swarm/PT7` | `work_stands.gd`, `desktop_input.gd`, `coil_winder.gd`, `engine_crank.gd` |
