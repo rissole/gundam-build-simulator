@@ -157,6 +157,7 @@ func work(row: Dictionary, text: String) -> bool:
 				await keel_held_short(text)
 				await stopped_pull(text)
 				await reseat_at_in_end(text)
+				await bar_goes_back(text)
 			return true
 		"couple":
 			var id: String=hip._command_kit(command)
@@ -269,6 +270,21 @@ func stopped_pull(label: String) -> void:
 	await let_go()
 	box.queue_free();await frames(4)
 
+## The keel pulled back off its seat takes the chapter's bar back by that row and no more.
+func bar_goes_back(label: String) -> void:
+	var strip: Control=game.hud.step_panel.strip
+	var stood:=func():return [strip.shown.chapter,strip.shown.index,strip.shown.done.count(true),snappedf(strip.shown.fill,.001)]
+	await frames(4)
+	var seated: Array=stood.call()
+	if not await walk_keel(1.0,label+": pulled back out","Pull"):return
+	expect(game.model.assemblies.keel.parent.is_empty(),label+": pulled out, the keel is off its seat")
+	var off: Array=stood.call()
+	if not await walk_keel(0.0,label+": pushed in again","Push"):return
+	var again: Array=stood.call()
+	print("HIP_BAR ",[seated,off,again])
+	expect(off!=seated and off[1]+off[3]<seated[1]+seated[3] and seated[1]+seated[3]-off[1]-off[3]<=1.0 and seated[2]-off[2]<=1,label+": the bar goes back by the keel's row: %s to %s"%[seated,off])
+	expect(again==seated,label+": and comes on again as it was: "+str(again))
+
 ## The keel left on the carriage at the in end (a seat refused, say): the
 ## ghost is not green, and pushing the T-bar in seats it with one clunk.
 func reseat_at_in_end(label: String) -> void:
@@ -318,6 +334,23 @@ func plugs_ride_the_trip() -> void:
 		var at: Vector3=game.runtime.slot_pose(data.owner,data.slot).translated_local(hip._v(data.offset)).origin
 		worst=maxf(worst,hip.kit.parts[kit_id].root.global_position.distance_to(at))
 	expect(moved>.2 and worst<.002,"mid-trip (the hip %.2f m along), every plug rides its coupling: worst %.4f m off"%[moved,worst])
+	await payoff_on_the_hook()
+
+## The hip finishes while it hangs from the crane: its light travels with it, and the
+## hall's comes back.
+func payoff_on_the_hook() -> void:
+	var payoff: Node=game.payoff;var env: Environment=game.get_world_3d().environment
+	payoff.cancel();payoff.celebrate("pelvis",true);await frames(40)
+	var start: Vector3=game.runtime.node("pelvis").global_position
+	expect(payoff.running.size()==1 and env.tonemap_exposure<payoff.bright*.5,"the payoff runs on the hook: %.2f of the hall's light"%(env.tonemap_exposure/payoff.bright))
+	if payoff.running.is_empty():return
+	var copies: Array=payoff.running[0].copies
+	for tick in 20:crane.physics(.1)
+	await frames(1)
+	var off: Array=copies.filter(func(copy):return not is_instance_valid(copy) or not copy.global_transform.is_equal_approx(copy.get_parent().global_transform))
+	expect(copies.size()>20 and off.is_empty() and game.runtime.node("pelvis").global_position.distance_to(start)>.2,"all %d lit pieces ride with the hip, %.2f m on"%[copies.size(),game.runtime.node("pelvis").global_position.distance_to(start)])
+	await frames(260)
+	expect(payoff.running.is_empty() and env.tonemap_exposure==payoff.bright and copies.all(func(copy):return not is_instance_valid(copy)),"then nothing of it is left on the hook")
 
 ## A seated plug held 5 mm short of home for 30 frames stays coupled.
 func held_short(machine: Node, id: String, label: String) -> void:

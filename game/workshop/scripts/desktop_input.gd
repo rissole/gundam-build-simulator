@@ -223,8 +223,10 @@ func handle(event: InputEvent) -> void:
 		var control_click = (OS.has_feature("macos") or OS.has_feature("web_macos")) and event.button_index == MOUSE_BUTTON_RIGHT and event.ctrl_pressed
 		if event.button_index == MOUSE_BUTTON_LEFT or control_click:
 			if event.double_click:game._update_target()
+			game.hud.answers_aim = true
 			if game.target.get("input","")=="drag":_begin_drag(event)
 			else:game.attach()
+			game.hud.answers_aim = false
 		elif event.button_index == MOUSE_BUTTON_RIGHT:_grab_work()
 		elif event.button_index == MOUSE_BUTTON_WHEEL_UP: game.camera.fov = maxf(42,game.camera.fov-5)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN: game.camera.fov = minf(85,game.camera.fov+5)

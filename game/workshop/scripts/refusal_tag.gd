@@ -1,8 +1,8 @@
 extends Control
 ## The red tag a refused press raises just above the crosshair, where the player
 ## is looking (playtest 2026-12-29, PT8). It shakes once, stays a moment and
-## fades. A second refusal takes its place and shakes again; tags never stack
-## and never take input. All of its look is in the constants below.
+## fades. A second press takes its place and shakes again; a reason nobody pressed
+## for doesn't shake. Tags never stack and never take input. All of its look is in the constants below.
 const Icons = preload("res://scripts/screen_icons.gd")
 const RED = Color("c62828")
 const INK = Color.WHITE
@@ -60,8 +60,8 @@ static func seconds(text: String, told: bool) -> float:
 	if told:return TOLD+FADE
 	return STAY+WORD_SECONDS*maxi(0,text.split(" ",false).size()-5)+FADE
 
-## Puts `text` up clear of the `busy` screen boxes, and shakes it.
-func say(text: String, screen: Vector2, busy: Array[Rect2], over_menu: bool) -> void:
+## Puts `text` up clear of the `busy` screen boxes.
+func say(text: String, screen: Vector2, busy: Array[Rect2], over_menu: bool, shake: bool) -> void:
 	if _icon == null:_icon = Icons.texture("no",3)
 	label.text = text
 	var line: float = FONT.get_string_size(text,HORIZONTAL_ALIGNMENT_LEFT,-1,TEXT_SIZE).x
@@ -72,7 +72,7 @@ func say(text: String, screen: Vector2, busy: Array[Rect2], over_menu: bool) -> 
 	label.size = words
 	size = Vector2(label.position.x+words.x+PADDING.x,maxf(words.y,ICON_SIZE)+PADDING.y*2)
 	_rest = Vector2((screen.x-size.x)*.5,MENU_TOP) if over_menu else _above_crosshair(screen,busy)
-	_shaken = 0.0
+	_shaken = 0.0 if shake else SHAKE_SECONDS
 	queue_redraw()
 	step(0.0,1.0)
 

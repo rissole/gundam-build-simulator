@@ -17,9 +17,13 @@ var body_scroll: ScrollContainer
 var step_number: Label
 ## One segment for each step of the chapter (progress_strip.gd).
 var strip: ProgressStrip
-## The step the strip shows, and its rows that were already right when it opened.
+## The step the strip shows, and its rows that were already right when it first came up:
+## no work of the player's.
 var _strip_step: Array = []
 var _given: Array = []
+## Those rows for every page seen so far, {"owner#page": [rows]}. The save keeps them, as
+## after a load the player's own machine work stands just as right.
+var given: Dictionary = {}
 var goal_count: Label
 var goal_label: Label
 var goal_rule: ColorRect
@@ -290,7 +294,7 @@ func refresh_step_panel() -> void:
 	diagram.visible = show_figure
 	if diagram_rule != null:
 		diagram_rule.visible = show_figure
-	var signature := _step_signature(step)
+	var signature := _step_signature(step)+str(game.staging)
 	if signature == _panel_signature:
 		return
 	_panel_signature = signature
@@ -308,8 +312,9 @@ func _show_progress(step: Dictionary) -> void:
 	var state: Dictionary = progress.evaluation(at[0],at[1])
 	var finished: bool = not _strip_step.is_empty() and progress.status(_strip_step[0],_strip_step[1]) == "done"
 	if at != _strip_step:
-		_strip_step = at
-		_given = ManualObjectives.already_right(step.definition,state)
+		# While a stage is prepared, no page is the player's yet.
+		_strip_step = [] if game.staging else at
+		_given = _given_rows("%s#%d"%at,step.definition,state)
 	var done: Array = []
 	for other in chapter.get("steps",[]):
 		# Ahead of the player, a machine that happens to stand right is no work done.
@@ -319,6 +324,14 @@ func _show_progress(step: Dictionary) -> void:
 		for i in int(step.get("count",1)):done.append(i+1 < int(step.get("index",1)))
 	strip.show_step({"chapter":str(chapter.get("id","")),"index":int(step.get("index",1))-1,"done":done,
 		"fill":ManualObjectives.fraction(game,at[0],step.definition,state,_given)},finished)
+
+func _given_rows(key: String, definition: Dictionary, state: Dictionary) -> Array:
+	var right: Array = ManualObjectives.already_right(definition,state)
+	if game.staging:return right
+	# Seen before: what has come undone since is work again, and nothing is given later.
+	if given.has(key):right = right.filter(func(row):return row in given[key])
+	if definition.get("objectives",[]).any(func(row):return bool(row.get("hide_when_met",false))):given[key] = right
+	return right
 
 func _fill_step_panel(step: Dictionary) -> void:
 	_free_children(objective_rows)

@@ -8,6 +8,7 @@ const ID := "adapter"
 var payoff: Node
 var env: Environment
 var before: Dictionary
+var payoff_bright: float
 
 func run() -> void:
 	if not await begin("actuator"):finish("PAYOFF_INPUT");return
@@ -23,7 +24,7 @@ func run() -> void:
 
 func bind() -> void:
 	payoff=game.payoff;env=game.get_world_3d().environment
-	payoff.cancel();before=light()
+	payoff.cancel();before=light();payoff_bright=payoff.bright
 
 ## All that lights the hall; the manual's pictures have lamps of their own.
 func light() -> Dictionary:
@@ -121,6 +122,38 @@ func section() -> void:
 	expect(absf(seen.darkest-payoff.DIM)<.02 and seen.head>.5,"dark while the band runs the foot's length")
 	await saved()
 	await watch(2.2);rests("4.6 s on")
+	broadest_first()
+	# Esc in the frame that finishes a section: the manual's word of it comes after.
+	payoff._finished.left_foot_sole=false;driver.tap(KEY_ESCAPE);game.manual_progress.updated.emit();await frames(4,false)
+	expect(game.paused and payoff._finished.left_foot_sole and payoff.due.is_empty(),"finished as the menu opens, nothing starts behind it");rests("in the menu")
+	driver.tap(KEY_ESCAPE);await frames(4)
+	rests("and after it")
+	closed()
+
+## With little to spend, the broadest pieces get the light and no broader one stays dark.
+func broadest_first() -> void:
+	var area:=func(piece):
+		var box: Vector3=(piece.global_transform*piece.mesh.get_aabb()).size
+		return box.x*box.y*box.z/minf(box.x,minf(box.y,box.z))
+	var members: Array[String]=game.runtime.descendants("foot")
+	var every: Array=payoff._pieces(members,100000);var lit: Array=payoff._pieces(members,40)
+	var dark: Array=every.filter(func(piece):return piece not in lit)
+	var draws: int=lit.reduce(func(sum,piece):return sum+piece.mesh.get_surface_count(),0)
+	expect(not lit.is_empty() and draws<=40 and not dark.is_empty() and dark.map(area).max()<=lit.map(area).min(),"40 draws go to the foot's %d broadest pieces of %d: %d draws, %.2f m2 dark at most and %.2f m2 lit at least"%[lit.size(),every.size(),draws,dark.map(area).max(),lit.map(area).min()])
+
+## The window closed with the light on: it saves and quits, with nothing left to free.
+## Last, as the game quits here.
+func closed() -> void:
+	var path:="user://payoff-%d.json"%OS.get_process_id()
+	game.save.path=path;game.start_stage=""
+	payoff.celebrate("foot",true);payoff._process(0.0);payoff._process(.5)
+	expect(not payoff.running.is_empty() and env.tonemap_exposure<payoff.bright,"dark as the window is closed")
+	game.notification(Node.NOTIFICATION_WM_CLOSE_REQUEST)
+	var kept: Variant=JSON.parse_string(FileAccess.get_file_as_string(path))
+	expect(not game.paused and kept is Dictionary and game.save._check(kept).is_empty(),"it saves and quits: "+game.hud.toast_label.text)
+	game.free()
+	expect(env.tonemap_exposure==payoff_bright and not is_instance_valid(payoff),"and the hall's light is given back as it goes")
+	Roundtrip.Save.delete(path)
 
 ## Saved with the light on, the foot loads finished and unlit.
 func saved() -> void:

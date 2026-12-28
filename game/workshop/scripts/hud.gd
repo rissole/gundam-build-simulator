@@ -19,6 +19,9 @@ const RefusalTag = preload("res://scripts/refusal_tag.gd")
 var game: Node
 ## Set while E acts on a target whose prompt offered no E: refusals stay silent.
 var quiet_errors := false
+## Set while a click acts on the thing aimed at: a refusal gives the reason its prompt
+## already shows, if any. A press for something else, Q's drop, gives its own.
+var answers_aim := false
 var root: Control
 var pocket_bar: ActionBar
 var step_panel: ManualPanel
@@ -40,6 +43,16 @@ var refusal_tag: RefusalTag
 ## Whether the last thing said was a refusal: it stands on the red tag, and
 ## everything else in the quiet panel at the bottom.
 var refused := false
+## What the tag has to say, {"text", "left"}: the last refused press, and a reason nobody
+## pressed for, which comes back when the press's is done. That one's "holds" says whether
+## it still stands, and "sure" is how long it stays all the same: a press asked for it too.
+var _pressed := {}
+var _told := {}
+## _told as the menu found it: it waits there for the hall, and the menu's own stays in it.
+var _waiting := {}
+var _in_menu := false
+## Seconds the quiet panel has left.
+var _quiet_left := 0.0
 ## The last thing said, wherever it stands.
 var toast_label: Label:
 	get:
@@ -54,8 +67,16 @@ var fps_label: Label
 var fps_estimate: float = 0.0
 var fps_refresh: float = 0.0
 var browser: Control
-## Seconds the last thing said has left.
-var toast_time: float = 0.0
+## Seconds the last thing said has left; 0 takes it away.
+var toast_time: float:
+	get:
+		return float(_said().get("left",0.0)) if refused else _quiet_left
+	set(value):
+		if not refused:_quiet_left = value
+		elif value > 0.0 and not _said().is_empty():_said().left = value
+		else:
+			_pressed = {}
+			_told = {}
 var tone = Color("ffba32")
 var muted = Color("b1bcc0")
 
@@ -377,10 +398,15 @@ func show_save_error(error: String) -> void:
 func show_pause(value: bool) -> void:
 	pause_panel.visible = value
 	pocket_bar.on_pause_changed(value)
-	# A red tag belongs to what was on screen when it came up.
-	if refused:
-		toast_time = 0.0
-		refusal_tag.hide()
+	# A red tag belongs to the hall or to the menu it came up in.
+	if value != _in_menu:
+		_in_menu = value
+		_pressed = {}
+		var kept := _waiting
+		_waiting = _told if value else {}
+		_told = {} if value else kept
+		refused = not _told.is_empty()
+		_show_said()
 	if value:
 		target_panel.hide()
 		quiet_panel.hide()
@@ -436,30 +462,68 @@ func handle_manual_browser_input(event: InputEvent) -> bool:
 			return true
 	return browser.visible
 
-## A refused press shows its reason on the red tag; a success, in the quiet panel.
+## A refused press shows its reason on the red tag, and shakes it; a success stands in the
+## quiet panel, and leaves a reason nobody pressed for where it is.
 func toast(text: String, success: bool = false) -> void:
 	if not success:
-		if not quiet_errors:_refuse(text,false)
+		if quiet_errors:return
+		var shown_reason: String = target_refusal_label.text if answers_aim and target_panel.visible and target_refusal.visible else ""
+		var reason := text if shown_reason.is_empty() else shown_reason
+		var up := RefusalTag.seconds(reason,false)
+		if _told.get("text","") == reason:
+			_told.merge({"left":maxf(_told.left,up),"sure":up},true)
+			_pressed = {}
+		else:_pressed = {"text":reason,"left":up}
+		_refuse(reason,true)
 		return
 	refused = false
-	refusal_tag.hide()
+	_pressed = {}
+	_show_said()
 	quiet_label.text = text
-	toast_time = QUIET_SECONDS
+	_quiet_left = QUIET_SECONDS
 
-## A refusal nobody just pressed for (a machine held by something in its way, a
-## failed save, a stage that couldn't start): the same tag, up long enough to
-## read. A press that was just refused the same way has said it already.
-func tell(reason: String) -> void:
-	if not refused or toast_time <= 0.0 or refusal_tag.label.text != reason:_refuse(reason,true)
+## A refusal nobody just pressed for (a machine held by something in its way, a failed save, a
+## stage that couldn't start): the same tag without the shake, up long enough to read, or until
+## `holds` says that the reason is gone.
+func tell(reason: String, holds: Callable = Callable()) -> void:
+	_told = {"text":reason,"left":RefusalTag.seconds(reason,true),"holds":holds,
+		"sure":_pressed.left if _pressed.get("text","") == reason else 0.0}
+	_pressed = {}
+	_refuse(reason,false)
 
-func _refuse(reason: String, told: bool) -> void:
+func _refuse(reason: String, shake: bool) -> void:
 	refused = true
+	_quiet_left = 0.0
 	quiet_panel.hide()
-	toast_time = RefusalTag.seconds(reason,told)
-	refusal_tag.say(reason,root.size,_aimed_boxes(),game.paused)
-	refusal_tag.show()
+	_show_said(shake)
 	var guidance = game.get("manual_control_guidance")
 	if is_instance_valid(guidance):guidance.heed(reason)
+
+## What the tag says now, {} for nothing.
+func _said() -> Dictionary:return _told if _pressed.is_empty() else _pressed
+
+func _show_said(shake: bool = false) -> void:
+	var said := _said()
+	# Said again while it shows, it stands where it is.
+	if not said.is_empty() and (shake or not refusal_tag.visible or refusal_tag.label.text != said.text):
+		refusal_tag.say(said.text,root.size,_aimed_boxes(),game.paused,shake)
+	refusal_tag.visible = not said.is_empty()
+
+func _step_said(delta: float) -> void:
+	if not _told.is_empty() and _told.holds.is_valid() and not _told.holds.call():
+		if _pressed.is_empty():_told.left = minf(_told.left,maxf(_told.sure,RefusalTag.FADE))
+		else:_told = {}
+	var said := _said()
+	if said.is_empty():
+		refusal_tag.hide()
+		return
+	said.left -= delta
+	if said.has("sure"):said.sure -= delta
+	refusal_tag.step(delta,said.left)
+	if said.left > 0.0:return
+	if is_same(said,_pressed):_pressed = {}
+	else:_told = {}
+	_show_said()
 
 ## Where the ghost, the thing aimed at and its prompt stand on the screen.
 func _aimed_boxes() -> Array[Rect2]:
@@ -493,7 +557,7 @@ func _process(delta: float) -> void:
 		if fps_refresh >= 0.1:
 			fps_refresh = 0.0
 			fps_label.text = "%.1f FPS" % fps_estimate
-	if game.paused and not refused:return
-	toast_time = maxf(0.0,toast_time-delta)
-	toast_panel.visible = toast_time > 0.0
-	if refused:refusal_tag.step(delta,toast_time)
+	_step_said(delta)
+	if game.paused:return
+	_quiet_left = maxf(0.0,_quiet_left-delta)
+	quiet_panel.visible = _quiet_left > 0.0

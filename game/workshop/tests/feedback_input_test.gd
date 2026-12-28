@@ -26,6 +26,8 @@ func run() -> void:
 	await frames(40)
 	expect(game.manual_progress.tracked().title=="Forefoot axle","the manual is on Forefoot axle")
 	await refusals()
+	await told()
+	await same_words()
 	await progress()
 	finish("FEEDBACK_INPUT")
 
@@ -52,22 +54,103 @@ func refusals() -> void:
 	# E where the prompt offers no E stays silent.
 	driver.tap(KEY_E);await frames(2,false)
 	expect(not tag().visible,"E that the prompt doesn't offer is silent")
-	# A machine held by something, with nobody pressing: up long enough to read, one shake.
-	game.hud.tell("Move the tool cart clear.");await frames(30)
-	game.hud.tell("Move the tool cart clear.");await frames(1,false)
-	expect(tag().visible and not tag().shaking() and game.hud.toast_time>Tag.STAY,"told the same again it stays without another shake")
+	# A success after a refused press takes the tag's place.
+	driver.click();await frames(1,false)
 	game.hud.toast("Done",true);await frames(2,false)
 	expect(not tag().visible and game.hud.quiet_panel.visible and game.hud.toast_label.text=="Done","a success keeps the quiet panel")
 	game.hud.toast_time=0.0
-	# Over the pause menu, for a save that failed.
-	game.set_paused(true);game.hud.show_save_error("The disk is full.");await frames(2,false)
-	expect(tag().visible and tag().position.y<middle.y*.5 and tag().label.text.contains("The disk is full."),"a failed save shows over the menu, off its buttons")
-	game.set_paused(false);await frames(1,false)
-	expect(not tag().visible,"and goes with the menu")
 	var long:="Move the parts trolley away from the crane teleporter before the rig is rolled over."
 	game.hud.tell(long);await frames(1,false)
 	expect(tag().size.x<=Tag.WIDEST+1 and tag().label.get_line_count()>1 and tag().label.get_minimum_size().y<=tag().size.y,"a long reason wraps inside the tag: %s, %d lines"%[tag().size,tag().label.get_line_count()])
 	game.hud.toast_time=0.0
+
+## Reasons nobody pressed for: a machine held by something, a save or a stage that failed,
+## a carried part that caught.
+func told() -> void:
+	var held:="Move the tool cart clear."
+	var middle: Vector2=game.hud.root.size*.5
+	await frames(2);expect(not tag().visible,"no tag to begin with")
+	game.hud.tell(held);await frames(1,false)
+	expect(tag().visible and tag().label.text==held and not tag().shaking(),"told, not pressed: the tag comes up still")
+	await frames(30);game.hud.tell(held);await frames(1,false)
+	expect(tag().visible and not tag().shaking() and game.hud.toast_time>Tag.TOLD,"told again, it stays, still")
+	driver.tap(KEY_ESCAPE);await frames(2,false)
+	expect(game.paused and not tag().visible,"the menu opens without the hall's tag")
+	driver.tap(KEY_ESCAPE);await frames(2,false)
+	expect(tag().visible and tag().label.text==held and not tag().shaking() and game.hud.toast_time>Tag.TOLD-.2,"and closing it brings the machine's reason back: %.1f s left"%game.hud.toast_time)
+	game.hud.toast("Done",true);await frames(2,false)
+	expect(tag().visible and tag().label.text==held and game.hud.quiet_panel.visible,"a success leaves it up beside the quiet panel")
+	# A press while it is up: its own reason, then the machine's again.
+	driver.click();await frames(1,false)
+	var pressed: String=tag().label.text
+	expect(pressed==shown() and pressed!=held and tag().shaking(),"a refused click takes the tag: "+pressed)
+	await frames(110)
+	expect(tag().visible and tag().label.text==held and not tag().shaking(),"and gives it back")
+	game.hud.toast_time=0.0;await frames(1,false)
+	expect(not tag().visible,"cleared, both are gone")
+	driver.click();await frames(1,false);game.hud.tell(pressed);await frames(1,false)
+	expect(tag().shaking() and game.hud.toast_time>Tag.TOLD,"told what the click was just refused for, the same tag stays up longer: %.1f s"%game.hud.toast_time)
+	game.hud.toast_time=0.0
+	# Over the pause menu.
+	for failed in [func():game.hud.show_save_error("The disk is full."),func():game.run_stage("no such stage")]:
+		game.set_paused(true);failed.call();await frames(2,false)
+		expect(game.paused and tag().visible and not tag().shaking() and tag().position.y<middle.y*.5,"it shows over the menu, off its buttons: "+tag().label.text)
+		game.set_paused(false);await frames(1,false)
+		expect(not tag().visible,"and goes with the menu")
+
+## At its shelf, aimed at the kind's own place; whether the prompt is for it.
+func aim_bin(kind: String) -> bool:
+	var bin: Node3D=game.bins[kind];var point: Vector3=game.storage.aim_point(bin)
+	driver.stage_pose(kind,Vector3(point.x,.05,point.z)+bin.global_basis.z*1.25);await frames(2)
+	driver.look(point);await frames(3)
+	return game.target.get("type","")=="bin" and game.target.get("kind","")==kind
+
+## A refused click says what the prompt already shows, whatever the click itself would say.
+func same_words() -> void:
+	# Too far off a hole to fit its screw.
+	driver.select_kind("h-24060")
+	var sid: String=HOLES[0] if await aim_at(HOLES[0]) else HOLES[1]
+	var near: Vector3=stands("foot",sid)[0];var point: Vector3=game.components.slot_point("foot",sid)
+	var away: Vector3=Vector3(near.x-point.x,0,near.z-point.z).normalized()
+	for step in 12:
+		driver.stage_pose("backing off",near+away*step*.15);await frames(1)
+		driver.look(point);await frames(2)
+		if game.target.get("sid","")==sid and game.camera.global_position.distance_to(point)>game.REACH:break
+	await one_reason("too far from "+sid)
+	# Hands full, at the shelves.
+	var kinds: Array=game.bins.keys().filter(func(kind):return game.model.pocket_for(kind)<0 and game.model.count_at(kind,"bin")>0 and str(game.model.definitions.parts.get(kind,{}).get("carry_class",""))!="pocket")
+	for kind in kinds:
+		if not await aim_bin(kind):continue
+		driver.tap(KEY_E);await frames(4)
+		if not game.model.held_item().is_empty():break
+	expect(not game.model.held_item().is_empty(),"E takes a part off its shelf")
+	var met:=0
+	for kind in kinds:
+		if met==3:break
+		if not await aim_bin(kind) or not game.hud.target_refusal.visible:continue
+		met+=1;await one_reason("hands full at "+kind)
+	expect(met==3,"three shelves refuse full hands")
+	await caught()
+	game.model.release_item();await frames(4)
+
+func one_reason(when: String) -> void:
+	game.hud.toast_time=0.0;await frames(2)
+	var said: String=game.hud.target_refusal_label.text
+	expect(game.hud.target_refusal.visible and not said.is_empty(),when+", the prompt refuses: "+said)
+	driver.click();await frames(1,false)
+	expect(tag().visible and tag().shaking() and tag().label.text==said,when+", the click's tag says the same: "+tag().label.text)
+	game.hud.toast_time=0.0
+
+## The carried part catches (supplied: a wall where it is held), and comes free.
+func caught() -> void:
+	var body: WorkshopPart=game.components.held_body
+	var wall:=StaticBody3D.new();wall.collision_layer=PhysicsLayers.WORLD
+	var shape:=CollisionShape3D.new();shape.shape=BoxShape3D.new();shape.shape.size=Vector3(4,4,4);wall.add_child(shape)
+	game.add_child(wall);wall.global_position=body.global_position
+	body.global_position+=Vector3(0,30,0);await frames(6)
+	expect(body.recovery_waiting and tag().visible and not tag().shaking() and tag().label.text.ends_with("is caught. Step back into clear space."),"a caught part says so without a shake: "+tag().label.text)
+	wall.free();await frames(30)
+	expect(not body.recovery_waiting and not tag().visible,"free again, its tag goes with the reason")
 
 func progress() -> void:
 	var strip: Control=game.hud.step_panel.strip

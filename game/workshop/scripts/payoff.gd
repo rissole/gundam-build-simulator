@@ -27,9 +27,9 @@ const BROWSER_LIGHT := .6
 ## The band's width: a share of the piece's length, within these in metres.
 const WIDTH_SHARE := .16
 const WIDTH_METRES = [.02,.7]
-## The largest pieces get the light, up to so many draw calls (one for each surface
-## of a copy). On a build of hundreds the rest are hardware too small for it to show.
-const MOST_DRAWS := 320
+## The pieces with the broadest side get the light, up to so many draw calls (one for each
+## surface of a copy). On a build of hundreds the rest are too small for it to show.
+const MOST_DRAWS := 340
 ## Chapters whose last step finishes a whole section, and what it is.
 const SECTIONS = {"left_foot_sole":"foot","hip_armour":"pelvis","left_calf":"left_leg","right_leg_build":"right_leg",
 	"chest_base_floor":"chest_base","core":"core","face":"pelvis"}
@@ -74,8 +74,10 @@ static func new_material() -> ShaderMaterial:
 
 ## Runs the payoff on a finished assembly, whatever it stands or hangs on. One
 ## that comes while another runs keeps the hall dark; the hall comes back once.
-## Starts on the next frame, once the piece that finished it is in the scene.
+## Starts on the next frame, once the piece that finished it is in the scene. Not behind
+## the menu: Esc can beat the manual's word of a finished section by a moment.
 func celebrate(owner: String, section: bool = false) -> void:
+	if game.paused:return
 	due.append([owner,section])
 	set_process(true)
 
@@ -102,21 +104,28 @@ func _start(owner: String, section: bool) -> void:
 	_measure(entry,pieces)
 	running.append(entry)
 
-## The meshes drawn for these assemblies, the largest first.
-func _pieces(members: Array[String]) -> Array:
+## The meshes drawn for these assemblies, the broadest first. By area, not length: a long
+## thin rod shows less than a compact armour plate.
+func _pieces(members: Array[String], most: int = MOST_DRAWS) -> Array:
 	var found: Dictionary = {}
 	for member in members:
 		var node: Node3D = game.runtime.node(member)
 		if node.is_visible_in_tree():_drawn(node,found)
-	var row: Array = found.keys().map(func(piece):return [(piece.global_transform*piece.mesh.get_aabb()).size.length_squared(),piece])
+	var row: Array = found.keys().map(func(piece):
+		var box: Vector3 = (piece.global_transform*piece.mesh.get_aabb()).size
+		return [maxf(box.x*box.y,maxf(box.y*box.z,box.z*box.x)),piece])
 	row.sort_custom(func(a,b):return a[0] > b[0])
-	var pieces: Array = []
 	var draws := 0
-	for entry in row:
-		draws += entry[1].mesh.get_surface_count()
-		if draws > MOST_DRAWS:break
-		pieces.append(entry[1])
-	return pieces
+	var fit := 0
+	while fit < row.size():
+		draws += row[fit][1].mesh.get_surface_count()
+		if draws > most:break
+		fit += 1
+	# A pair stays alike: with no room for the right one, the left stays dark too.
+	if fit < row.size():
+		var next: float = row[fit][0]
+		while fit > 0 and row[fit-1][0] < next*1.01:fit -= 1
+	return row.slice(0,fit).map(func(entry):return entry[1])
 
 ## A supplied module keeps its parts in a node of their own below its body.
 func _drawn(node: Node, found: Dictionary) -> void:

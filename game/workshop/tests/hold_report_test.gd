@@ -2,7 +2,7 @@ extends "res://tests/kit/harness.gd"
 ## Errors always show text: a machine that becomes held says why once.
 class FakeHud:
 	var messages: Array[String] = []
-	func tell(reason: String) -> void:messages.append(reason)
+	func tell(reason: String, _holds: Callable = Callable()) -> void:messages.append(reason)
 class FakeGame extends Node:
 	var hud = FakeHud.new()
 class FakeMachine extends Node:

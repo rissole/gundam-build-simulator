@@ -298,6 +298,7 @@ func _make_guidance() -> void:
 func _make_hud() -> void:
 	hud = HUD.new()
 	hud.game = self
+	hud.step_panel.given = save.given
 	add_child(hud)
 	hud.open_manual("foot")
 
@@ -586,7 +587,10 @@ func apply_carry_intent(body: WorkshopPart, delta: float) -> void:
 	body.update_grip(delta)
 	if body.recovery_waiting and not was_waiting:
 		var caught: String = preload("res://scripts/player_names.gd").body(model,body)
-		hud.tell("%s is caught. Step back into clear space." % ("The part" if caught.is_empty() else caught))
+		var id := body.get_instance_id()
+		hud.tell("%s is caught. Step back into clear space." % ("The part" if caught.is_empty() else caught),func():
+			var part = instance_from_id(id)
+			return part != null and part.held and part.recovery_waiting)
 
 ## A build's solids: one collider a piece, all on the top build's body. Pocket hardware
 ## seldom has any, so most bolts change nothing and the solids already there stay.
