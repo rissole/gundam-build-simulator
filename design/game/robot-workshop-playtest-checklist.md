@@ -34,7 +34,9 @@ About 30 minutes in the browser, new player, trackpad, to roughly halfway throug
 
 ### Then: small bugs
 
-- [ ] **PT14 Loose pieces float on the full rig model.** Stage and part not recorded; needs a picture.
+- [ ] **PT14 Loose pieces float on the full rig model.** Built, for you to judge. Found in the finished robot's stage: they were the crane's landing lamps. After every trip the game took the glass out of the last lamps and left their boxes and caps hanging, a new pair each time; most hung in mid-air to begin with, up to 8 m over anything. Now a lamp goes with its trip, shows only while its load is on the way or just down, and only where something solid is under it. 25 trips keep theirs, moved onto the rig, deck or floor their load comes down to. 33 have none, over the leg rig, on the robot and high in the chest base, where nothing solid is near; the green landing ghost marks those as before. One more loose piece hung behind the chest, a small box with three buttons for the core's guide; it now shows only while it can move the core.
+  - Text: none.
+  - Load: **Robot structure complete** (`./play.command -- --stage=complete`). Go to: shows as soon as the stage loads; look up at the robot from the floor, then from the hip deck. Judge: does anything still hang in mid-air?
 - [ ] **PT15 Rig sounds play while the stage picker builds a stage.** Built, for you to judge. Cause reproduced: the stage runner works the real machines, and their sounds played on the open master bus. Now that bus is muted from launch, and again while a stage builds; what still rings at the end, finish chime included, is cut off. Then the bus goes back to how it was, muted or not. No text, no new sounds.
   - Load: **Left-foot sole and armour** (`./play.command -- --stage=foot_sole`). Go to: the loading bar, then the first machine you work. Judge: is it silent until you are in, with sound afterwards?
 
