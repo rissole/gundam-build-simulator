@@ -2441,6 +2441,17 @@
    "hud": "play"
   },
   {
+   "id": "turn-engine-up",
+   "title": "Close by the finished calf engine: the turn arrow for standing it up, all on the screen",
+   "stage": "leg_engine",
+   "page": "Valve block",
+   "row": 7,
+   "feet": [0, 0, 0.97],
+   "look": [0, 0, 0],
+   "by": "leg_engine_1",
+   "hud": "play"
+  },
+  {
    "id": "refused-press",
    "title": "A click refused: the red tag above the crosshair, the arrow and the ghost clear below it",
    "stage": "foot",
