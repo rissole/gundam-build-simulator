@@ -82,8 +82,10 @@ func _above_crosshair(screen: Vector2, busy: Array[Rect2]) -> Vector2:
 	var floor_y := screen.y*.5-GAP
 	for pass_number in busy.size():
 		for box in busy:
-			if box.intersects(Rect2(at.x-SHAKE,floor_y-size.y,size.x+SHAKE*2,size.y)):floor_y = box.position.y-MARGIN
-	if screen.y*.5-floor_y <= LIFT and floor_y-size.y >= MARGIN:at.y = floor_y-size.y
+			var over := box.position.y-MARGIN
+			if screen.y*.5-over > LIFT or over-size.y < MARGIN:continue
+			if box.intersects(Rect2(at.x-SHAKE,floor_y-size.y,size.x+SHAKE*2,size.y)):floor_y = over
+	at.y = floor_y-size.y
 	return at
 
 ## One frame: the shake, and the fade over the last of the `left` seconds.

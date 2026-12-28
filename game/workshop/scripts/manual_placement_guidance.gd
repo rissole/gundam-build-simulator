@@ -4,8 +4,10 @@ extends Node3D
 ## anywhere. Recipe order still applies: only placements the build would accept
 ## now glow. Reach, access and sightlines are not checked, so the cue never uses
 ## the ready green; only the aimed snap preview turns green, when a click works.
-## From afar, the manual's shared marker (manual_cue_marker.gd) points at the
-## step's destinations, as it does for the controls a step asks for.
+## The manual's shared marker (manual_cue_marker.gd) points at one of them, at the
+## very point the player aims at: the aimed one, else the nearest in sight. It stays
+## on it up close and until another is clearly nearer (playtest 2026-12-29: it stood
+## over the middle of the group, and went out within reach).
 ## When every destination faces away from the player on a workbench stand's
 ## work, out of sight only because of that work and near enough to reach, the
 ## cue turns to the stand: the marker's turn arc under the work shows which way
@@ -18,12 +20,14 @@ extends Node3D
 ## the cue points to where to get it instead, all in one trip (pickup_sources(),
 ## playtest 2026-12-23: "pick up washer and screws" together): every pocket kind
 ## still short glows at once, with one hand part or build when the current
-## objective needs one, and the marker points at the nearest. The sources are a
-## stocked bin, drawer or shelf, a loose part, or a build lying loose or on a
-## stand (a kit table's ring, a bench's actuator). Empty bins are never cued.
+## objective needs one, and the marker points at the aimed or the nearest one. The
+## sources are a stocked bin, drawer or shelf, a loose part, or a build lying loose
+## or on a stand (a kit table's ring, a bench's actuator). Empty bins are never cued.
 ## Each glows like a cued control; aiming at one hands over to its pickup
 ## outline, as aiming at a destination does. Once everything is carried, the cue
 ## moves to the destinations as above.
+
+## The most connections glowing at once, besides the one aimed at and the one marked.
 const MAX_COMPONENTS = 12
 ## The most pickup sources glowing at once (a trip's pocket kinds and one hand part).
 const MAX_SOURCES = 8
@@ -54,6 +58,19 @@ var turn_by := "turn"
 var turn_settle_seconds := 0.2
 ## Seconds between two looks round the work: a look tries every angle, for each destination.
 var turn_look_seconds := 0.1
+## Seconds a destination must stay in or out of sight before the marker minds, and
+## how many it looks at a frame (a look casts several rays).
+var sight_settle_seconds := 0.4
+const LOOKS_PER_FRAME = 2
+## Seconds the aim must stay on another place before the marker goes there. It goes at
+## once when the crosshair is this much nearer to it (a share of the way to the place
+## marked): midway between two alike the aim hops with every step.
+var aim_settle_seconds := 0.15
+const AIM_CLEARLY = 0.5
+var _aimed := ""
+var _aimed_for := 0.0
+## Whether a click fits the part in hand, as the arrow last showed it.
+var _fits := false
 var _turn_age := INF
 var _turn_list: Array[Dictionary] = []
 var _turn_found := {}
@@ -64,8 +81,16 @@ var cue_marker: Node3D
 var owns_marker := false
 ## The build last cued to be moved out of the step's way.
 var _moved := ""
-var _bounds := AABB()
-var _has_bounds := false
+## The choice of place the marker points at, and of the source each kind comes
+## from (Marker.pick()).
+var _marked: Dictionary = {}
+var _fetched: Dictionary = {}
+## Key -> {"seen","looked","other"} of the destinations near enough to look at:
+## whether the player sees each, when it was last looked at, and for how long a
+## look has said otherwise.
+var _sight: Dictionary = {}
+var _sight_clock := 0.0
+var _sight_turn := 0
 var component_ghosts: Array[MeshInstance3D] = []
 var assembly_ghost: Node3D
 var assembly_signature := ""
@@ -73,7 +98,7 @@ var assembly_signature := ""
 ## part), one per entry of `sources`, in its order.
 var source_outlines: Array[Node3D] = []
 ## Every source the trip still fetches from this frame, in trip order ([] when
-## none); `source` is the nearest, the one the marker points at ({} when none).
+## none); `source` is the one the marker points at ({} when none).
 var sources: Array[Dictionary] = []
 var source: Dictionary = {}
 ## Kind -> whether its bin has stock, until the model next changes: the bin
@@ -111,7 +136,7 @@ func setup(workshop: Node) -> void:
 	faint_material.set_shader_parameter("bright_alpha",0.05)
 	faint_material.set_shader_parameter("rim_alpha",0.15)
 	faint_material.set_shader_parameter("brightness",1.0)
-	for i in MAX_COMPONENTS:
+	for i in MAX_COMPONENTS+2:
 		var ghost = MeshInstance3D.new()
 		ghost.material_override = material
 		ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -281,20 +306,28 @@ func objective_slots(step: Dictionary) -> Array:
 ## build) and that the build would accept now.
 func _destinations(owner: String, slots: Array, what: String, build: bool) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	for entry in slots:
-		var sid := str(entry)
-		if not str(game.model.assemblies[owner].slots.get(sid,"")).is_empty():continue
-		var definition: Dictionary = game.model.slot_definition(owner,sid)
-		if build:
-			if definition.get("assembly","")!=game.model.assemblies[what].definition:continue
-			if not game.model.placement_error(owner,sid,what).is_empty():continue
-			result.append({"owner":owner,"sid":sid,"build":what})
-		else:
-			if definition.get("accepts","")!=game.model.items.get(what,{}).get("kind"):continue
-			if not game.components.placement_error(owner,sid,what).is_empty():continue
-			result.append({"owner":owner,"sid":sid})
-		if result.size()==MAX_COMPONENTS:break
+	for i in slots.size():
+		if _goes_in(owner,str(slots[i]),what,build):result.append({"owner":owner,"sid":str(slots[i])})
+		if result.size()<MAX_COMPONENTS:continue
+		# Past the most that glow, still the ones aimed at and marked (2026-12-29: aimed
+		# at a turbine wheel's 14th blade, the arrow stood on another).
+		var rest := slots.slice(i+1)
+		for sid in rest:
+			if _is_aimed(owner,str(sid)) or "sid:%s/%s"%[owner,sid]==_marked.get("key",""):
+				if _goes_in(owner,str(sid),what,build):result.append({"owner":owner,"sid":str(sid)})
+		break
+	if build:
+		for found in result:found.build = what
 	return result
+
+func _goes_in(owner: String, sid: String, what: String, build: bool) -> bool:
+	if not str(game.model.assemblies[owner].slots.get(sid,"")).is_empty():return false
+	var definition: Dictionary = game.model.slot_definition(owner,sid)
+	if build:return definition.get("assembly","")==game.model.assemblies[what].definition and game.model.placement_error(owner,sid,what).is_empty()
+	return definition.get("accepts","")==game.model.items.get(what,{}).get("kind") and game.components.placement_error(owner,sid,what).is_empty()
+
+func _is_aimed(owner: String, sid: String) -> bool:
+	return game.target.get("owner","")==owner and str(game.target.get("sid",game.target.get("mount","")))==sid
 
 ## Where what is in the hands goes when it is for a later one of the page's hand objectives,
 ## taken before the lit one, and could go in now (2026-12-26: with foot
@@ -448,10 +481,10 @@ func pickup_sources() -> Array[Dictionary]:
 		var candidates: Array[Dictionary] = []
 		for kind in hand_kinds:candidates.append_array(_part_sources(kind))
 		candidates.append_array(_build_sources(hand_builds))
-		var nearest := _nearest(candidates,eye)
+		var nearest := _nearest(candidates,eye,"hands")
 		if not nearest.is_empty():found.append(nearest)
 	for kind in _pocket_fetch(pocket_need,pocket_current,fits_now):
-		var nearest := _nearest(_part_sources(kind),eye)
+		var nearest := _nearest(_part_sources(kind),eye,kind)
 		if not nearest.is_empty():found.append(nearest)
 	return found
 
@@ -541,15 +574,21 @@ func _lying(id: String) -> Array[Dictionary]:
 	if str(build.get("parent","")).is_empty() and (location=="loose" or location.begins_with("station:")):result.append({"pickup":id,"build":id,"point":game.bodies[id].global_position})
 	return result
 
-func _nearest(candidates: Array[Dictionary], eye: Vector3) -> Dictionary:
-	var found := {}
-	var nearest := INF
-	for candidate in candidates:
-		var distance := eye.distance_squared_to(candidate.point)
-		if distance<nearest:
-			nearest = distance
-			found = candidate
-	return found
+## The nearest place to take `what` from, kept until another is clearly nearer.
+func _nearest(candidates: Array[Dictionary], eye: Vector3, what: String) -> Dictionary:
+	var places := candidates.map(func(found):return {"key":_key(found),"point":found.point,"for":found})
+	var last: Dictionary = _fetched.get_or_add(what,{})
+	# One that has just come there (a part set down) may be nearer from here.
+	var keys := places.map(func(place):return place.key)
+	if keys.any(func(key):return key not in last.get("among",[])):last.clear()
+	last.among = keys
+	return Marker.pick(places,last,eye).get("for",{})
+
+## What tells one destination or source from the others.
+func _key(place: Dictionary) -> String:
+	for id in ["sid","bin","loose","trolley","hook","pickup","station","home"]:
+		if place.has(id):return "%s:%s/%s"%[id,place.get("owner",""),place[id]]
+	return str(place.get("node"))
 
 ## The nearest station that is empty and large enough for the build, one where its work
 ## can go on before one where another build must be moved first; none on bench `except`.
@@ -617,55 +656,121 @@ func update() -> void:
 	var hud = game.get("hud")
 	if hud != null and hud.get("pocket_bar") != null:hud.pocket_bar.mark(next_pocket())
 	var used := 0
-	var aimed := false
-	_has_bounds = false
 	# Something the trip takes still to fetch: cue where to get it, not where
 	# it goes. A build to fetch glows where it lies, as the step's own build does.
 	var list: Array[Dictionary] = []
 	sources = pickup_sources()
 	if sources.is_empty():list = placements()
 	else:
-		source = _nearest(sources,game.camera.global_position)
 		for found in sources:
 			if found.has("build"):list = [found]
 	var turning := _update_turn(list)
+	# Where the marker may point: every destination, or every source of the trip.
+	var places: Array[Dictionary] = []
+	var aimed := {}
 	for placement in list:
 		# The aimed snap preview already shows this destination: green when a
 		# click would place it, amber otherwise. The pulse would only double it.
-		if _previewed(placement):
-			aimed = true
-			continue
+		var previewed := _previewed(placement)
+		places.append({"key":_key(placement),"for":placement})
+		if previewed:aimed = places[-1]
 		if placement.has("build"):
 			_show_assembly(placement)
-			# While fetching, the marker points only at the nearest source (below).
-			if not sources.is_empty() and placement!=source:continue
-			for child in assembly_ghost.get_children():
-				if child.visible:_merge(assembly_ghost.global_transform*child.transform*child.mesh.get_aabb())
+			assembly_ghost.visible = not previewed
+			places[-1].merge(_build_place(placement))
 			continue
+		var mesh: Mesh = game.source[game.model.slot_definition(placement.owner,placement.sid).pose_source].mesh
+		places[-1].merge({"point":game.components.slot_point(placement.owner,placement.sid),"box":mesh.get_aabb(),"frame":game.slot_pose(placement.owner,placement.sid)})
+		if previewed:continue
 		var ghost: MeshInstance3D = component_ghosts[used]
-		ghost.mesh = game.source[game.model.slot_definition(placement.owner,placement.sid).pose_source].mesh
-		ghost.global_transform = game.slot_pose(placement.owner,placement.sid)
+		ghost.mesh = mesh
+		ghost.global_transform = places[-1].frame
 		ghost.material_override = faint_material if turning else ready_material if placement.get("ready",false) else material
 		ghost.visible = true
-		_merge(ghost.global_transform*ghost.mesh.get_aabb())
 		used += 1
-	# Every source of the trip glows; the marker points at the nearest.
+	# Every source of the trip glows; the marker points at one.
 	var outline = game.get("interaction_outline")
 	var focus: Node3D = outline.focused if outline != null else null
 	for i in sources.size():
 		var found: Dictionary = sources[i]
 		if not found.has("node"):continue
+		places.append({"key":_key(found),"for":found,"point":found.point})
 		if _previewed(found):
-			aimed = true
+			aimed = places[-1]
 			continue
 		# Pickup focus (aiming near the source) wins over the quieter cue.
 		if i<source_outlines.size() and not (is_instance_valid(focus) and (focus==found.node or focus.is_ancestor_of(found.node))):source_outlines[i].focus(found.node)
-		if found==source:
-			var box: Variant = Marker.bounds_of(found.node)
-			_merge(box if box is AABB else AABB(found.point,Vector3.ZERO))
-	# Aiming at a destination means it has been found; the preview takes over.
-	if _has_bounds and not aimed:cue_marker.point_at(_bounds)
+	var eye: Vector3 = game.camera.global_position
+	var place: Dictionary = Marker.take(aimed,_marked,eye) if _aim_settled(aimed,places) else Marker.pick(_in_sight(places),_marked,eye)
+	if not sources.is_empty():source = place.get("for",{})
+	if not place.is_empty():
+		if not place.has("box"):
+			var box: Variant = Marker.bounds_of(place["for"].node,true)
+			place.merge({"box":box if box is AABB else AABB(),"frame":place["for"].node.global_transform})
+		# While the aim hops between places a click fits one or the other: it keeps its colour.
+		_fits = not aimed.is_empty() and sources.is_empty() and (_fits or place.key == aimed.key) and game.ghost_material.albedo_color == game.SNAP_READY_COLOR
+		cue_marker.mark(place.point,place.box,place.frame,"part",AABB(),_fits)
 	if turning:_show_turn()
+
+## Whether the marker goes to the place aimed at, {} for none.
+func _aim_settled(aimed: Dictionary, places: Array[Dictionary]) -> bool:
+	_aimed_for = _aimed_for+get_process_delta_time() if aimed.get("key","") == _aimed else 0.0
+	_aimed = aimed.get("key","")
+	if aimed.is_empty():return false
+	var marked := places.find_custom(func(place):return place.key == _marked.get("key",""))
+	if marked < 0 or places[marked].key == aimed.key or _aimed_for >= aim_settle_seconds:return true
+	var ahead: Vector3 = -game.camera.global_basis.z
+	var eye: Vector3 = game.camera.global_position
+	return ahead.angle_to(aimed.point-eye) < ahead.angle_to(places[marked].point-eye)*AIM_CLEARLY
+
+## The point the player aims at to put or take the build of `placement`, and its
+## ghost's box in the ghost's own axes.
+func _build_place(placement: Dictionary) -> Dictionary:
+	var box: Variant = null
+	for child in assembly_ghost.get_children():
+		if not child.visible:continue
+		var part: AABB = child.transform*child.mesh.get_aabb()
+		box = part if box == null else box.merge(part)
+	if box == null:box = AABB()
+	var point: Vector3 = assembly_ghost.global_transform*box.get_center()
+	if placement.has("station"):point = game.stations[placement.station].global_position
+	elif placement.has("sid"):point = game.mount_point(placement.sid,placement.owner,placement.build)
+	return {"point":point,"box":box,"frame":assembly_ghost.global_transform}
+
+## Those of `places` the player sees, once near enough to use one: the marker
+## never leads through the work to its far side while a place on this side is free.
+## All of them while none shows, and for anything but connections on a build.
+func _in_sight(places: Array[Dictionary]) -> Array[Dictionary]:
+	var targeting = game.get("targeting")
+	var eye: Vector3 = game.camera.global_position
+	if places.size() < 2 or targeting == null or not targeting.has_method("can_see") \
+			or places.any(func(place):return not place["for"].has("sid") or place["for"].has("build")) \
+			or not places.any(func(place):return eye.distance_to(place.point) <= game.SNAP_DISCOVERY_RANGE):
+		_sight.clear()
+		return places
+	_sight_clock += get_process_delta_time()
+	var known := _sight
+	_sight = {}
+	var fresh: Array[Dictionary] = []
+	for place in places:
+		if known.has(place.key):_sight[place.key] = known[place.key]
+		else:fresh.append(place)
+	# New ones first, the nearest of them first; until one shows, the marker stays put.
+	fresh.sort_custom(func(a,b):return eye.distance_squared_to(a.point) < eye.distance_squared_to(b.point))
+	for place in fresh.slice(0,LOOKS_PER_FRAME):_sight[place.key] = {"seen":_sees(place),"looked":_sight_clock,"other":0.0}
+	for n in (mini(LOOKS_PER_FRAME,places.size()) if fresh.is_empty() else 0):
+		_sight_turn = (_sight_turn+1)%places.size()
+		var look: Dictionary = _sight[places[_sight_turn].key]
+		look.other = 0.0 if _sees(places[_sight_turn]) == look.seen else look.other+_sight_clock-look.looked
+		look.looked = _sight_clock
+		if look.other >= sight_settle_seconds:look.merge({"seen":not look.seen,"other":0.0},true)
+	var seen := places.filter(func(place):return _sight.get(place.key,{}).get("seen",false))
+	return seen if not seen.is_empty() else places
+
+func _sees(place: Dictionary) -> bool:
+	var owner: String = place["for"].owner
+	var sid: String = place["for"].sid
+	return game.targeting.can_see(place.point,game.components.receiving_bodies(owner,sid),game.components.service_access(owner,sid),game.components.sight_depth(owner,sid))
 
 ## The TURN dial or TILT wheel to cue while every destination faces away on its stand.
 func turn_controls() -> Array:
@@ -757,10 +862,6 @@ func _show_turn() -> void:
 	var work: Variant = Marker.bounds_of(station)
 	if not work is AABB:work = AABB(station.global_position,Vector3.ZERO).grow(0.15)
 	cue_marker.turn_around(_turn_axis(),station.global_position,work,turn_sign)
-
-func _merge(box: AABB) -> void:
-	_bounds = _bounds.merge(box) if _has_bounds else box
-	_has_bounds = true
 
 func _previewed(placement: Dictionary) -> bool:
 	var target: Dictionary = game.target

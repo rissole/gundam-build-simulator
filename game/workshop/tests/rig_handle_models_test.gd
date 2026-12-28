@@ -58,9 +58,8 @@ func run() -> void:
 			expect(not moving.is_empty(),label+": the part you hold is drawn under its grip")
 			var aim: Vector3=kit.grip_point(id)
 			_aim(kit,id,label,aim,moving)
-			var cone: AABB=Guidance.marker_bounds(record.grip,aim)
-			var off:=Vector2(cone.get_center().x-aim.x,cone.get_center().z-aim.z).length()
-			expect(off<=float(spec.radius) and cone.end.y>=aim.y,label+": the cue cone stands over the aim point (%.3f m off in plan, aim radius %.2f)"%[off,float(spec.radius)])
+			var spot: AABB=Guidance.marker_spot(record.grip,aim,true).box
+			expect(spot.get_center().is_equal_approx(aim) and spot.get_longest_axis_size()<=.101,label+": the cue cone stands a hand's width off the aim point")
 			var pieces: Array=[]
 			_meshes(record.root,pieces)
 			var lamp=record.lamp as MeshInstance3D

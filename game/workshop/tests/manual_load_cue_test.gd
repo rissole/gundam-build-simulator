@@ -4,7 +4,7 @@ extends "res://tests/kit/rig_input_section.gd"
 ## glow"): the build glows where it lies, in hand its place on the machine glows
 ## amber in the pose it is held in, the aimed place turns green and a click sets it
 ## there. While the place would refuse it, the control that readies the machine
-## glows instead, with the machine's own stop shown. The Foot cradle's two: the
+## glows instead with the arrow on it, and the machine's own stop shown. The Foot cradle's two: the
 ## outer forefoot rail in the toe jaws (F03) and, in
 ## manual_load_cue_ring_test, the ankle ring on the core prop (K02).
 ## Pickups and placing are desktop input; the pages between are supplied.
@@ -31,13 +31,10 @@ func done() -> void:finish("MANUAL_LOAD_CUE")
 
 func page() -> String:return str(game.manual_progress.tracked().get("definition",{}).get("step",""))
 
-func marker_near(box: Variant) -> bool:
-	var marker: Node3D=cue.cue_marker.marker
-	if not box is AABB:return false
-	# Within reach the glow is enough: the cone stands only beyond it.
-	var eye: Vector3=game.camera.global_position
-	if eye.distance_to(eye.clamp(box.position,box.end))<=game.REACH:return not marker.visible
-	return marker.visible and (box as AABB).grow(.35).has_point(Vector3(marker.global_position.x,(box as AABB).get_center().y,marker.global_position.z)) and marker.global_position.y>(box as AABB).position.y
+## Whether the arrow is on something in `box`: the cone there, or off-screen the edge arrow to it.
+func arrow_on(box: Variant) -> bool:
+	var marker: Node3D=cue.cue_marker
+	return box is AABB and marker.pointed is Vector3 and (box as AABB).grow(.05).has_point(marker.pointed) and (marker.marker.visible or marker.edge_arrow.visible)
 
 ## The place refuses: its control glows with the stop it goes to, and nothing sends the player for the part.
 func unready(step: String, id: String, off: Dictionary, ready: Dictionary, shown: String = "") -> void:
@@ -45,7 +42,7 @@ func unready(step: String, id: String, off: Dictionary, ready: Dictionary, shown
 	await driver.stage_aim(step+": before the cradle",Vector3(jig.axis.x,.7,4.2),Vector3(jig.axis.x-3.4,.05,4.2))
 	expect(page()==(step if shown.is_empty() else shown),step+", not ready: the page is "+page())
 	expect(cue.sources.is_empty() and guide.visible_controls.has(jig.kit.entry_for(id).node),step+": with the "+id+" away from its stop, the "+id+" control glows, not the part")
-	expect(jig.ghost.visible and marker_near(Marker.bounds_of(jig.ghost)),step+": and the machine's stop is shown, the cone over it")
+	expect(jig.ghost.visible and Marker.bounds_of(jig.ghost) is AABB and cue.cue_marker.pointed is Vector3 and cue.cue_marker.pointed.is_equal_approx(jig.kit.grip_point(id)),step+": and the machine's stop is shown, the arrow on the control that brings it there: %s"%cue.cue_marker.pointed)
 	await supply(jig,ready)
 
 ## From a stand where the foot hides the place, the prompt says to step aside.
@@ -56,7 +53,7 @@ func set_on(step: String, build: String, station: String, route: Array, pose: Ca
 	var body: Node3D=game.bodies[build]
 	await driver.stage_aim(step+": across the bay",body.global_position+Vector3(0,3,0),body.global_position+Vector3(-3.5,0,0)*Vector3(1,0,1)+Vector3(0,.05-body.global_position.y,0))
 	expect(cue.source.get("pickup","")==build and cue.assembly_ghost.visible and cue.assembly_ghost.global_transform.is_equal_approx(body.global_transform),step+": with empty hands the "+build+" glows where it lies")
-	expect(marker_near(Marker.bounds_of(body)),step+": the cone stands over it")
+	expect(arrow_on(Marker.bounds_of(body)),step+": the arrow is on it")
 	var stood:=false
 	for side in [Vector3(1.1,0,0),Vector3(0,0,-1.1)]:
 		var feet: Vector3=body.global_position+side;feet.y=.05
@@ -70,7 +67,7 @@ func set_on(step: String, build: String, station: String, route: Array, pose: Ca
 	await driver.walk(route[0],600,.12)
 	driver.look(pose.call().origin+Vector3(3,0,0));await frames(20)
 	expect(cue.sources.is_empty() and cue.placements()==[{"build":build,"station":station}],step+": in hand, its place on the cradle is the only cue (%s)"%[cue.placements()])
-	expect(cue.assembly_ghost.visible and cue.assembly_ghost.global_transform.is_equal_approx(pose.call()) and marker_near(Marker.bounds_of(cue.assembly_ghost)),step+": the place glows in the pose the cradle holds it in, the cone over it from beyond reach")
+	expect(cue.assembly_ghost.visible and cue.assembly_ghost.global_transform.is_equal_approx(pose.call()) and arrow_on(Marker.bounds_of(cue.assembly_ghost)),step+": the place glows in the pose the cradle holds it in, the arrow on it from beyond reach: %s"%cue.cue_marker.pointed)
 	await hidden(step,station)
 	# Walked to the place, as a two-hand part has to be: green, and a click sets it.
 	var at: Vector3=game.stations[station].global_position
@@ -81,7 +78,7 @@ func set_on(step: String, build: String, station: String, route: Array, pose: Ca
 	expect(arrived,step+": the player walks there with the "+build)
 	if not ready:print(step," refused: ",game.target.get("type",""),"/",game.target.get("station",game.target.get("sid","")),", '",game.targeting.access(game.targeting.target_receivers()) if not game.target.is_empty() else "","' from ",game.player.global_position)
 	expect(ready and game.ghost.global_transform.is_equal_approx(pose.call()),step+": aimed at from the floor beside the cradle, the place turns green")
-	expect(not cue.assembly_ghost.visible,step+": and the amber gives way to it")
+	expect(not cue.assembly_ghost.visible and cue.cue_marker.pointed is Vector3 and cue.cue_marker.pointed.is_equal_approx(at),step+": and the amber gives way to it, the arrow still there")
 	driver.click();await frames(4)
 	expect(taken.call(),step+": a click sets it on the cradle (%s)"%game.model.assemblies[build].location)
 	expect(page()!=step,step+": the page is done, the manual goes on ("+page()+")")

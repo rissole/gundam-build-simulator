@@ -2328,13 +2328,19 @@
   },
   {
    "id": "refused-press",
-   "title": "A click refused: the red tag above the crosshair, the ghost clear below it",
+   "title": "A click refused: the red tag above the crosshair, the arrow and the ghost clear below it",
    "stage": "foot",
-   "feet": [11.6, 0, 7.3],
-   "look": [13.62, 0.917, 5.1],
+   "page": "Rear crossmember",
+   "row": 0,
+   "feet": [14.1, 0, 8.9],
+   "look": [14.1, 0.883, 5.86],
    "hud": "play",
-   "first": [{"feet": [10.3, 0, -1.74], "look": [11.9, 0.5, -1.74], "press": "E"}],
-   "holding": "FA-100",
+   "first": [
+    {"feet": [3.66, 0, 0.47], "look": [3.6635, 1.19, -0.63], "press": "E"},
+    {"feet": [4.39, 0, 0.47], "look": [4.391, 0.56, -0.63], "press": "E"},
+    {"feet": [10.35, 0, -3.45], "look": [11.63, 0.37, -3.45], "press": "E"}
+   ],
+   "holding": "FA-101",
    "click": true
   },
   {
@@ -2436,6 +2442,98 @@
    "stage": "orientation",
    "first": [{"feet": [-33.6, 5.04, 3.2], "look": [-31.96, 6.0, 2.29], "press": "E"}],
    "look": [-28, 6.2, 3.2],
+   "hud": "play"
+  },
+  {
+   "id": "cue-drawers",
+   "title": "Arrow on the drawers a step fetches from",
+   "stage": "foot",
+   "page": "Cradle nut plates",
+   "row": 0,
+   "feet": [3.9, 0, 1.6],
+   "look": [3.9, 1.3, -0.63],
+   "hud": "play"
+  },
+  {
+   "id": "cue-washer-far",
+   "title": "Arrow on a washer's place, from across the bay",
+   "stage": "foot",
+   "page": "Cradle nut plates",
+   "row": 1,
+   "first": [
+    {"feet": [3.66, 0, 0.47], "look": [3.6635, 1.33, -0.63], "press": "E"},
+    {"feet": [4.03, 0, 0.47], "look": [4.02725, 1.435, -0.63], "press": "E"}
+   ],
+   "feet": [9.4, 0, 7.0],
+   "look": [13.86, 1.2, 5.3],
+   "hud": "play"
+  },
+  {
+   "id": "cue-washer-near",
+   "title": "Arrow on a washer's place, 1.3 m away",
+   "stage": "foot",
+   "page": "Cradle nut plates",
+   "row": 1,
+   "first": [
+    {"feet": [3.66, 0, 0.47], "look": [3.6635, 1.33, -0.63], "press": "E"},
+    {"feet": [4.03, 0, 0.47], "look": [4.02725, 1.435, -0.63], "press": "E"}
+   ],
+   "feet": [12.65, 0, 5.75],
+   "look": [13.86, 1.35, 6.0],
+   "hud": "play"
+  },
+  {
+   "id": "cue-washer-aimed",
+   "title": "Arrow on a washer's place, aimed at",
+   "stage": "foot",
+   "page": "Cradle nut plates",
+   "row": 1,
+   "first": [
+    {"feet": [3.66, 0, 0.47], "look": [3.6635, 1.33, -0.63], "press": "E"},
+    {"feet": [4.03, 0, 0.47], "look": [4.02725, 1.435, -0.63], "press": "E"}
+   ],
+   "feet": [12.65, 0, 5.75],
+   "look": [13.861, 1.6, 5.3],
+   "hud": "play"
+  },
+  {
+   "id": "cue-chain",
+   "title": "Arrow on the core prop's chain, the prop's ghost beside it",
+   "stage": "actuator",
+   "feet": [15.6, 0, 8.6],
+   "look": [15.6, 1.2, 5.1],
+   "hud": "play"
+  },
+  {
+   "id": "cue-chain-near",
+   "title": "Arrow on the core prop's chain, aimed at",
+   "stage": "actuator",
+   "feet": [16.4, 0, 6.7],
+   "look": [16.4, 1.45, 5.09],
+   "hud": "play"
+  },
+  {
+   "id": "cue-edge-right",
+   "title": "Screen-edge arrow: the chain to the right",
+   "stage": "actuator",
+   "feet": [16.4, 0, 8.1],
+   "look": [6, 1.4, 8.1],
+   "hud": "play"
+  },
+  {
+   "id": "cue-edge-left",
+   "title": "Screen-edge arrow: the chain to the left",
+   "stage": "actuator",
+   "feet": [16.4, 0, 8.1],
+   "look": [24, 1.4, 8.1],
+   "hud": "play"
+  },
+  {
+   "id": "cue-edge-behind",
+   "title": "Screen-edge arrow: the chain straight behind",
+   "stage": "actuator",
+   "feet": [16.4, 0, 8.1],
+   "look": [16.4, 1.4, 20],
    "hud": "play"
   }
  ]
