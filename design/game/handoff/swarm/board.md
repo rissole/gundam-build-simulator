@@ -9,7 +9,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 | Running | Agent | Worktree, slot | Owns |
 | --- | --- | --- | --- |
-| BPI3 merge with main, then chamber pages c3 and c4 | Integration | `BPI1`, one Godot | The seven files shared with L8 |
+| BPI3a chamber rings: review of `9c0323df`, routine run 52398239645 green | Reviewer | `RV1`, one Godot | Changes nothing |
+| BPI3b chamber pages c3 and c4, the low bed | Integration | `BPI1`, `swarm/BPI3b`, one Godot | The seven files shared with L8 |
 | M33 fan washer BP-528 flat then bent, collar BP-527 in ring BP-531 | Modelling | `M7`, `swarm/M7`, Blender in turn | The fan files only |
 | AM1 left arm models: recheck the two briefs, then Astra runs 1 bone box and 2 elbow | Modelling, then Astra | `AM1`, `swarm/AM1` from `c52d0528`; Blender after L8 | `models/arms/`, `design/arms/model-briefs/` |
 | A10 arm questions: roll ring motor wiring, wrist boot AR-480, wrist ram jaw lip, shoulder motor eye notches, shell lip AR-747, hose bends, hand cart features | Build Sequence | `A10`, `swarm/A10` | `design/arms/parts/`, `hand_cart.py` |
@@ -37,7 +38,7 @@ What a builder has to know from it:
 
 | Packet | Where | State | Next action |
 | --- | --- | --- | --- |
-| **BPI3 booster chambers** | `BPI1`, `swarm/BPI3a` `9f372307`, clean, pushed | Built, run 52055139672 green. **Not reviewed.** Conflicts with main in `regions.json`, `workshop-layout.json` and `shelf_aim_test.gd` | Merge main in, keep the hand-kept `restraints`, regenerate layout and lettering, fix the test by hand. Push, green run, fresh review of the whole branch, merge. Then chamber pages c3 and c4, the low bed |
+| **BPI3 booster chambers** | `BPI1`, `swarm/BPI3a` `9c0323df`, pushed | Main merged in, green, in review | On "merge": `stage_sequence_test` on it as `swarm/merge-42`, then main. Then L8, and main into BPI3b |
 | **L8 front thigh** | `L6d`, `swarm/L8` `983cdf16`, clean, local only | Bracket models done by Astra 29 Dec: a driver reaches all eight seats (29.7 mm free or more; a 58 mm socket needs 29). `leg_armour_test`, `leg_armour_gantry_test`, `gantry_bracket_input_test` pass. Looked at by the lead, not reviewed. `author_leg_armour.py --check` fails until rerun | After BPI3 merges, a fresh Integration lead: merge main in with the new error words, rerun `author_leg_armour.py`, commit `output/detail/triangles.csv` and `export.json`, move Astra's `work/L8/reshape.py` to `models/leg-3d02/src/` with its paths fixed, then D04 and D05 (LG-200 as its own part). One review of the whole branch. Pictures in main's `game/workshop/verification/l8-brackets/` |
 | **M32 fan fixes** | `M7`, `swarm/M7` `fd21d7ec`, clean, **never push** | Reviewed 29 Dec: **merge after fixes**. Both fits are right. Must-fix, older than M32: washer BP-528 is modelled with its tab already bent up, so nut BP-529 can't be turned home (`fan.py:171`) | Model a flat-tab washer and its bent state, and turn the nut against it in `fan_check.py`. Check BP-527 in BP-531's bore (up to 0.245 mm overlap). With the steps: give the core dowels, coils, rotor bench place, tab bend, two threaded ring holes, spin and lip turn an obvious target. M29's fan files must go across too |
 
@@ -215,7 +216,7 @@ Coordinator replaces this block as work changes. Follow [Dispatch and recovery](
 | Slot | Booked by |
 | --- | --- |
 | Blender (1) | AM1 and M33, in turn |
-| Godot (2) | BPI3; one free. Long runs on GitHub |
+| Godot (2) | BPI3b and the BPI3a review. Long runs on GitHub |
 | Astra (1) | AM1. Check the quota status first |
 
 ## Rulings
