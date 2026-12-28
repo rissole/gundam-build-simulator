@@ -450,13 +450,13 @@ func _aim_entry() -> Dictionary:
 		if met.is_empty():return {}
 		var uid: String = met.uids.back()
 		if heavy(met.kind):return _heavy_entry(met.kind,uid,to_global(at_point))
-		return control_entry(holders[uid],"take:"+uid,game.components.title(met.kind),.3,{"point":to_global(at_point),"input":"pickup","allowed":[body],"allow_body_hit":true})
+		return control_entry(holders[uid],"take:"+uid,game.components.title(met.kind),.3,{"point":to_global(at_point),"on_aim":true,"input":"pickup","allowed":[body],"allow_body_hit":true})
 	var kind: String = game.model.items[held].kind if not held.is_empty() else ""
 	if deck.is_empty():
 		var rack: Variant = AABB(Vector3(-HALF.x,.15,RACK_Z-.05),Vector3(HALF.x*2,.8,.25)).intersects_ray(eye,way)
 		if rack == null or eye.distance_to(rack) > game.REACH+.25:return {}
 		at_point = rack;deck = "rack"
-	var entry := {"point":to_global(at_point),"input":"place","allowed":[body],"allow_body_hit":true}
+	var entry := {"point":to_global(at_point),"on_aim":true,"input":"place","allowed":[body],"allow_body_hit":true}
 	if held.is_empty():return control_entry(self,"store:build",Names.assembly(game.model,build),.3,entry)
 	_spot = _place(kind,deck,at_point)
 	return control_entry(self,"store:%s:%d:%d"%[_spot.at,_spot.cell[0],_spot.cell[1]],"Parts trolley",.3,entry)
