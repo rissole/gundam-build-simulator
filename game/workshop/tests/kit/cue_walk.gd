@@ -9,7 +9,9 @@ extends RefCounted
 ##            take it;
 ##   green    from some floor the player fits on, within reach and in sight, the
 ##            place turns ready with the part in hand, or asks for the stand's turn;
-##   control  machine work glows a visible control the machine accepts now.
+##   control  machine work glows a visible control the machine accepts now;
+##   arrow    the arrow is on that control until it is in hand, then on the
+##            machine's ghost where it shows one (playtest 2026-12-29).
 ## It looks again after the first and the middle piece, and after the
 ## machines are saved and loaded. Supplied progress between looks, never player
 ## evidence: nobody walks here and no press is made.
@@ -160,7 +162,7 @@ func label(at: Dictionary) -> String:
 	return "%s p%d.%d %s"%[at.step.owner,at.step.page,at.index+1,at.step.definition.get("step",at.step.get("title",""))]
 
 func row(at: Dictionary) -> Dictionary:
-	return rows.get_or_add("%s %d %d"%[at.step.owner,at.step.page,at.index],{"page":label(at),"title":at.step.get("title",""),"fetch":"","place":"","green":"","control":"","tries":0,"greens":0})
+	return rows.get_or_add("%s %d %d"%[at.step.owner,at.step.page,at.index],{"page":label(at),"step":"%s STEP %d OF %d"%[at.step.chapter.title,at.step.index,at.step.count],"title":at.step.get("title",""),"fetch":"","place":"","green":"","control":"","tries":0,"greens":0})
 
 func fault(at: Dictionary, state: String, what: String) -> void:
 	var text:="%s (%s): %s"%[label(at),state,what]
@@ -195,6 +197,7 @@ func probe(state: String) -> void:
 		fault(at,state,"nothing is lit with empty hands"+_why(owner,slots))
 		return
 	if not load.is_empty():
+		if not asked.is_empty():_arrow(at,state,asked)
 		if game.station_error(load.station,load.build).is_empty():carry_build(load.build,func():return _green(at,state,func(target):return target.get("station","")==load.station,game.stations[load.station].global_position),at,state)
 		return
 	if state=="opens":_other_order(at,slots)
@@ -283,7 +286,39 @@ func _control(at: Dictionary, state: String) -> String:
 		if not error.is_empty():fault(at,state,"the lit control %s %s refuses: '%s'"%[entry.controller.equipment_id,entry.action,error])
 		elif not is_instance_valid(node) or not node.is_visible_in_tree() or not _draws(node,entry.get("point",node.global_position)):fault(at,state,"the lit control %s %s draws nothing"%[entry.controller.equipment_id,entry.action])
 		else:shown.append(str(entry.controller.equipment_id)+" "+str(entry.action))
+	_arrow(at,state,asked)
 	return ", ".join(shown)
+
+## The arrow from across the way: on one of the lit controls, and with that one in hand on
+## the machine's ghost, if it has one.
+func _arrow(at: Dictionary, state: String, asked: Array) -> void:
+	var on: Array=asked.filter(func(entry):return is_instance_valid(entry.get("node")) and entry.node.is_visible_in_tree())
+	if on.is_empty():return
+	var marker: Node3D=game.manual_cue_marker
+	var was: Transform3D=game.camera.global_transform
+	var held: Dictionary=game.desktop_input._held_control
+	var from: Vector3=on[0].get("point",on[0].node.global_position)
+	_eye(from+Vector3(3.5,1.0,3.5),from)
+	game.target={};game.desktop_input._held_control={}
+	marker.clear();guide.update()
+	# Read again: some points face the player (a pump's inducer).
+	on=guide.asked_entries().filter(func(entry):return is_instance_valid(entry.get("node")))
+	var marks: Array=on.filter(func(entry):return entry.node==guide.marked and marker.pointed is Vector3 and marker.pointed.is_equal_approx(entry.get("point",entry.node.global_position)))
+	var seen:=row(at)
+	if marks.is_empty():fault(at,state,"the arrow is not on a lit control: at %s, %s lit"%[marker.pointed,", ".join(on.map(func(entry):return str(entry.action)))])
+	else:
+		# A ridden crane's lever is in hand while its platform's controls are open.
+		var ride: Node3D=marks[0].controller.ride if marks[0].action=="ride:operate" else null
+		if ride!=null:ride.controls_ui.is_open=true
+		else:game.desktop_input._held_control=marks[0]
+		marker.clear();guide.update()
+		var ghost: Variant=guide.machine.manual_target(guide.objective)
+		if ghost is AABB:
+			if marker.pointed is Vector3 and ghost.has_point(marker.pointed):seen.arrow="%s %s, in hand its ghost"%[marks[0].controller.equipment_id,marks[0].action]
+			else:fault(at,state,"with %s in hand the arrow is not on the ghost: %s"%[marks[0].action,marker.pointed])
+		if ride!=null:ride.controls_ui.is_open=false
+	game.desktop_input._held_control=held
+	marker.clear();game.camera.global_transform=was
 
 ## Why a lit control refuses a player who has gone to it: some only answer from their own
 ## deck or step, or with the player beside them.
@@ -532,4 +567,6 @@ func table() -> Array[String]:
 	for key in rows:
 		var r: Dictionary=rows[key]
 		lines.append("CUE | %s | %s | %s | %s | %s"%[r.page,r.title,r.fetch if not r.fetch.is_empty() else "-",r.control if not r.control.is_empty() else (r.place if not r.place.is_empty() else "-"),"%d of %d%s"%[r.greens,r.tries,"".join([" crouched %d"%r.low if r.has("low") else "",", platform %d"%r.lifted if r.has("lifted") else "",", rope %d"%r.roped if r.has("roped") else ""])] if r.tries>0 else "-"])
+	for key in rows:
+		if rows[key].has("arrow"):lines.append("ARROW | %s | %s | %s | %s"%[rows[key].step,rows[key].page,rows[key].title,rows[key].arrow])
 	return lines

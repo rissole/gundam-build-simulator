@@ -157,6 +157,8 @@ ROUTINE = (
     'manual_load_cue_test',  # A build set on a machine by hand (foot F03, K02) glows where it lies, then its place glows and turns green (playtest 2026-12-25).
     'manual_load_cue_ring_test',
     'manual_pickup_cue_test',  # Every bin of a step's hand work glows at once, the cone at the nearest, then the destination (playtests 2026-12-22, 2026-12-23).
+    'cue_arrow_input_test',  # Foot STEP 9's washers by real input: the arrow on one exact place, from afar to the click (playtest 2026-12-29).
+    'cue_arrow_control_input_test',  # Core STEP 1 by real input: the arrow on the hand chain until it is in hand, then the ghost; the edge arrow clear of the HUD (playtest 2026-12-29).
     'manual_objectives_test',
     'manual_panel_test',
     'manual_progress_test',
@@ -486,6 +488,8 @@ STAGED = {
     'manual_load_cue_test': 'foot',
     'manual_load_cue_ring_test': 'actuator',
     'manual_pickup_cue_test': 'foot',
+    'cue_arrow_input_test': 'foot',
+    'cue_arrow_control_input_test': 'actuator',
     'placement_approach_test': 'foot',
     'sole_placement_test': 'foot_sole',
     'clamp_beams_test': 'foot_sole',

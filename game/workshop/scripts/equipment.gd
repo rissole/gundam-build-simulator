@@ -82,8 +82,8 @@ func manual_refusal(objective: Dictionary) -> String:
 	return refusal
 
 ## World bounds of a ghost target this machine shows for the objective (where
-## to bring its load), or null. The manual's marker points there instead of at a
-## control while it is shown.
+## to bring its load), or null. The manual's marker points there while the
+## player has hold of the cued control, or once none is left to take hold of.
 func manual_target(_objective: Dictionary) -> Variant:return null
 
 ## Shows this machine's ghost target for the tracked objective, or none when it
