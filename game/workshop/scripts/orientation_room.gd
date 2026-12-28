@@ -19,7 +19,7 @@ const MODELS = {"annex":"res://assets/orientation-annex.glb","door":"res://asset
 ## Only the largest (the main body) is solid: the scatter has no collision.
 const WRECK = "res://assets/orientation-wreck.json"
 const MANUALS = ["none","orientation","robot"]
-const MANUAL_COMMANDS = ["pin","open","take:orientation","take:robot","walk","jump","crouch"]
+const MANUAL_COMMANDS = ["pin","open","take:orientation","take:robot","walk","jump","crouch","zoom"]
 ## The orientation booklet's name (user-approved, 2026-12-19).
 const ORIENTATION_MANUAL = "FAB-1 Supervisor Manual"
 ## The emergency case door swings this far open when the backup manual is taken.
@@ -48,6 +48,12 @@ var door := "closed"
 var walked := false
 var jumped := false
 var crouched := false
+var zoomed := false
+## The view must change by this many degrees to count: a mouse notch does, a
+## finger resting on a trackpad does not.
+const ZOOM_DEGREES := 4.0
+## The view before any zoom that counts; none until the first tick.
+var _view := NAN
 ## 0 closed .. 1 open.
 var lift := 0.0
 var moving := false
@@ -475,14 +481,16 @@ func physics(delta: float) -> void:
 	_sync()
 
 ## The movement step's rows tick from play once the orientation manual is held:
-## walking on the floor, leaving it upward, and crouching.
+## walking on the floor, leaving it upward, crouching and zooming.
 func _note_movement() -> void:
-	if manual != "orientation" or (walked and jumped and crouched):return
+	if manual != "orientation" or is_nan(_view):_view = game.camera.fov
+	if manual != "orientation" or (walked and jumped and crouched and zoomed):return
 	var velocity: Vector3 = game.player.velocity
 	if not walked and game.player.is_on_floor() and Vector2(velocity.x,velocity.z).length() > 1.0:walked = true
 	# Airborne and rising: a ramp's slide along its slope does not count.
 	if not jumped and not game.player.is_on_floor() and velocity.y > 1.5:jumped = true
 	if not crouched and bool(game.get("crouched")):crouched = true
+	if not zoomed and absf(game.camera.fov-_view) >= ZOOM_DEGREES:zoomed = true
 
 # --- Wreck effects -------------------------------------------------------------
 
@@ -725,8 +733,8 @@ func _open_book() -> void:
 func manual_commands() -> Array:return MANUAL_COMMANDS
 func command_label(action: String, _task: String = "") -> String:
 	return {"pin":"Insert lock pin","open":"Pull door lever","take:orientation":"Pick up the FAB-1 Supervisor Manual",
-		"take:robot":"Pick up the Human Manual","walk":"Walk (W A S D)","jump":"Jump (Space)","crouch":"Crouch (C)"}.get(action,"")
-func manual_state() -> Dictionary:return {"manual":manual,"pin":pin,"released":released,"walked":walked,"jumped":jumped,"crouched":crouched}
+		"take:robot":"Pick up the Human Manual","walk":"Walk (W A S D)","jump":"Jump (Space)","crouch":"Crouch (C)","zoom":"Zoom (Scroll)"}.get(action,"")
+func manual_state() -> Dictionary:return {"manual":manual,"pin":pin,"released":released,"walked":walked,"jumped":jumped,"crouched":crouched,"zoomed":zoomed}
 func manual_effect(objective: Dictionary) -> Dictionary:
 	match str(objective.get("command","")):
 		"pin":return {"pin":true}
@@ -734,6 +742,7 @@ func manual_effect(objective: Dictionary) -> Dictionary:
 		"walk":return {"walked":true}
 		"jump":return {"jumped":true}
 		"crouch":return {"crouched":true}
+		"zoom":return {"zoomed":true}
 	return {}
 func manual_control_actions(objective: Dictionary) -> Array:
 	var command := str(objective.get("command",""))
@@ -744,18 +753,18 @@ func manual_control_actions(objective: Dictionary) -> Array:
 		# housing. Cue it once the doorway is fully open, or from the balcony side.
 		"take:robot":return [command] if (door == "open" and not moving) or (is_instance_valid(game.player) and game.player.global_position.x > spec.door.x1) else []
 		# Movement has no control to cue: the keys are on the rows.
-		"walk","jump","crouch":return []
+		"walk","jump","crouch","zoom":return []
 	return [command]
 
-const SNAPSHOT_KEYS = ["version","manual","pin","released","door","walked","jumped","crouched","wreck_effects"]
+const SNAPSHOT_KEYS = ["version","manual","pin","released","door","walked","jumped","crouched","zoomed","wreck_effects"]
 
 func capture() -> Dictionary:
-	return {"version":1,"manual":manual,"pin":pin,"released":released,"door":door,"walked":walked,"jumped":jumped,"crouched":crouched,"wreck_effects":wreck_effects}
+	return {"version":1,"manual":manual,"pin":pin,"released":released,"door":door,"walked":walked,"jumped":jumped,"crouched":crouched,"zoomed":zoomed,"wreck_effects":wreck_effects}
 
 func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
 	if not data is Dictionary or not data.has_all(SNAPSHOT_KEYS) or data.size() != SNAPSHOT_KEYS.size() or data.version != 1:return ["Invalid orientation room snapshot."]
-	if data.manual not in MANUALS or data.door not in DOORS or not [data.pin,data.released,data.walked,data.jumped,data.crouched].all(func(flag):return flag is bool):return ["Invalid orientation room state."]
-	if data.manual == "none" and (data.walked or data.jumped or data.crouched):return ["Movement counts only once the orientation manual is held."]
+	if data.manual not in MANUALS or data.door not in DOORS or not [data.pin,data.released,data.walked,data.jumped,data.crouched,data.zoomed].all(func(flag):return flag is bool):return ["Invalid orientation room state."]
+	if data.manual == "none" and (data.walked or data.jumped or data.crouched or data.zoomed):return ["Movement counts only once the orientation manual is held."]
 	if not (data.wreck_effects is float or data.wreck_effects is int) or data.wreck_effects < 0 or data.wreck_effects > WRECK_EFFECT_SECONDS or (not data.released and data.wreck_effects > 0):return ["Invalid orientation room state."]
 	if data.pin and not cog_seated(candidate):return ["The lock pin has no seated drive cog."]
 	if data.released != (data.door != "closed") or (data.released and not data.pin):return ["The door and its lock disagree."]
@@ -769,6 +778,7 @@ func apply(data: Dictionary) -> void:
 	walked = data.walked
 	jumped = data.jumped
 	crouched = data.crouched
+	zoomed = data.zoomed
 	wreck_effects = float(data.wreck_effects)
 	if not wreck_effects_on():_stop_effects()
 	lift = 1.0 if door == "open" else 0.0
@@ -779,7 +789,7 @@ func apply(data: Dictionary) -> void:
 
 ## Stage supply: the room as the player leaves it, door locked behind them.
 func supply_complete() -> void:
-	apply({"version":1,"manual":"robot","pin":true,"released":true,"door":"locked","walked":true,"jumped":true,"crouched":true,"wreck_effects":WRECK_EFFECT_SECONDS})
+	apply({"version":1,"manual":"robot","pin":true,"released":true,"door":"locked","walked":true,"jumped":true,"crouched":true,"zoomed":true,"wreck_effects":WRECK_EFFECT_SECONDS})
 
 ## Where a player starts in a fresh workshop: [x, y, z, yaw radians].
 func start_pose() -> Array:

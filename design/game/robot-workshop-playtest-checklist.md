@@ -25,7 +25,9 @@ About 30 minutes in the browser, new player, trackpad, to roughly halfway throug
 - [ ] **PT9 First crane ride teaches W A S D, Space and C** until each is used. C is also crouch.
 - [ ] **PT10 Ghost at the workbench shows which way to turn.** A marching arc exists but only when every place faces away; the ghost shows only the end pose.
 - [ ] **PT11 Payoff when a sub-assembly is finished,** bigger than PT4's sound. Today a chime and a glow.
-- [ ] **PT12 Zoom in the orientation room,** beside walk, jump and crouch. Listed only in the pause menu.
+- [ ] **PT12 Zoom in the orientation room,** beside walk, jump and crouch. Built, for you to judge: a fourth row, ticked once the view has zoomed by about one mouse notch. The trackpad was broken too. In the browser (measured in Chrome) every small scroll arrives as a whole wheel notch, so nine of them ran the zoom from end to end; on the Mac desktop (engine source) a trackpad sends a different event, which the game ignored. Both now zoom by how far the fingers move. A mouse notch is one step as before, except a slow one in Chrome on a Mac, which is now a small step. No real trackpad has been tried.
+  - Text: “Zoom (Scroll)” (new). “Walk, jump and crouch.” → “Walk, jump, crouch and zoom.” Pause menu “Mouse wheel” → “Scroll”.
+  - Load: **Orientation** (`./play.command -- --stage=orientation`), and the browser build on a trackpad. Go to: pick up the FAB-1 Supervisor Manual; Orientation, STEP 1 OF 3, “Basic movement”. Judge: can you stop the zoom where you want it with two fingers?
 - [ ] **PT13 Picking up with full hands gives confusing prompts.** Today "Set down the ‹part› first." Do with PT8.
 
 ### Then: small bugs
