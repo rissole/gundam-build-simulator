@@ -75,6 +75,8 @@ var stage_notice: String = ""
 var staging: bool = false
 ## The save slot. Empty (no saving) unless this is a normal launch; tests opt in.
 var save_path: String = ""
+## Where the crane keys a player has used are kept (crane_keys.gd). A player's launch only, as the save is; tests name their own.
+var crane_keys_path: String = ""
 var save: RefCounted
 var scripted_controls: Dictionary = {}
 var config: Dictionary
@@ -120,6 +122,8 @@ var chime: AudioStreamPlayer
 var started: bool = false
 ## The loading bar while startup or stage preparation runs; null otherwise.
 var loading: LoadingScreen
+## No sound until the player is in (_hush); null when nothing was hushed.
+var silence: Node
 ## First-run step times (ms; native desktop, warm-up from Chrome on an M2, 2026-12-19)
 ## until a run stores its own.
 const STARTUP_MS = {"content":50,"world":125,"foot":220,"leg sources":440,"mirrored sources":305,
@@ -160,6 +164,7 @@ func _ready() -> void:
 	steps.append_array([["equipment",_build_equipment_and_builds],["save",_open_save],
 		["stock",_place_player_and_stock],["interface",func():_make_ghost();_make_guidance();_make_hud()]])
 	if not automated_test:
+		_hush()
 		var names: Array = steps.map(func(entry):return entry[0])
 		names.append("state")
 		if ShaderWarmup.needed(self):names.append("warmup")
@@ -237,8 +242,9 @@ func _open_save() -> String:
 	# Player launches keep a save; tests and tools (custom SceneTree scripts) never
 	# touch it. A --stage launch starts from its stage, never the save, but Save
 	# overwrites the slot with the progress made from there.
-	if save_path.is_empty() and not automated_test and get_tree().get_script() == null:
-		save_path = Save.PATH
+	if not automated_test and get_tree().get_script() == null:
+		if save_path.is_empty():save_path = Save.PATH
+		crane_keys_path = preload("res://scripts/crane_keys.gd").PATH
 	save = Save.new(self,save_path)
 	staging = not start_stage.is_empty()
 	# Closing the window is Save & quit (see _notification).
@@ -256,6 +262,7 @@ func _place_player_and_stock() -> void:
 	# A fresh workshop starts in the orientation room behind the west wall.
 	var room = equipment.get_equipment("orientation")
 	if room != null and not room.released:player_controller.spawn(room.start_pose())
+	_teach_again()
 	storage = preload("res://scripts/part_storage.gd").new(self)
 	add_child(storage)
 	storage.setup()
@@ -263,6 +270,13 @@ func _place_player_and_stock() -> void:
 	# After the hall's shelving exists, so a saved spot it now fills is seen.
 	save.place_builds()
 	save.place_player()
+
+## Play starting in the orientation room, by a new workshop or that stage, may be a
+## second person's on this computer: what the last one learnt is forgotten.
+func _teach_again() -> void:
+	var room = equipment.get_equipment("orientation")
+	if staging or room == null or room.released:return
+	equipment.get_equipment("service_crane").ride.controls_ui.teach_again()
 
 func _make_ghost() -> void:
 	milestone_material = Payoff.new_material()
@@ -314,6 +328,7 @@ func _start(flag: String) -> void:
 	if loading != null:
 		loading.finish()
 		loading = null
+	if silence != null:silence.finish()
 	set_paused(false)
 	started = true
 	if automated_test:
@@ -415,6 +430,12 @@ func set_paused(value: bool) -> void:
 		hud.crosshair.visible = not value
 		if value: hud.target_panel.visible = false
 		hud.show_pause(value)
+
+func _hush() -> void:
+	if silence == null:
+		silence = preload("res://scripts/build_silence.gd").new()
+		add_child(silence)
+	silence.begin()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if loading != null and not started:return
@@ -848,6 +869,7 @@ func run_stage(stage: String) -> String:
 		return unknown
 	var title: String = Stages.TITLES[stage]
 	staging = true
+	_hush()
 	# Asked before automated_test is raised below, which would always say no.
 	var warm: bool = ShaderWarmup.needed(self)
 	# Block live input before the loading bar's first frame, not after it appears.
@@ -873,10 +895,12 @@ func run_stage(stage: String) -> String:
 	automated_test = was_automated
 	if warm:await ShaderWarmup.run(self,stage_loading)
 	if stage_loading != null:stage_loading.finish()
+	silence.finish()
 	stage_notice=("Started at "+title+" · earlier steps supplied") if error.is_empty() else ("Stage preparation stopped: "+error)
 	# The prepared stage is the baseline: only the player's own progress is unsaved.
 	save.settle()
 	staging = false
+	_teach_again()
 	set_paused(not error.is_empty())
 	if is_instance_valid(hud):
 		if error.is_empty():hud.toast(stage_notice,true)

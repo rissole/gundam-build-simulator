@@ -270,7 +270,7 @@ def crane_tasks(layout, data, park):
             **plan(start, seat, lift=[up(1.1), up(r(8-start[1]))], rotations=dict(source=upright, lift=[upright,tipped], carry=tipped),
                    approach=[[0,r(8-seat[1]),-.22], [r(.55*v) for v in out], [0,0,0]]))
         crane["ride"]["routes"][key] = dict(side=[1 if i == 1 else -1,0,0],offset=3.8,deck_y=-1.5,boarding_offset=[1.,.035,2.72],lift_through=2,
-            pickup_capture=dict(radius=.55,height=1.1),landing_capture=dict(radius=.4,height=.85),lamp_offsets=[[-.5,.1,0],[.5,.1,0]])
+            pickup_capture=dict(radius=.55,height=1.1),landing_capture=dict(radius=.4,height=.85))
         crane["places"][support] = dict(title=place,supports=[support])
         if key in group:group.remove(key)
         group.insert(group.index(previous)+1,key)
