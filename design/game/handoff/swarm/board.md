@@ -9,7 +9,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 | Running | Agent | Worktree, slot | Owns |
 | --- | --- | --- | --- |
-| BPI3a chamber rings: review of `9c0323df`, routine run 52398239645 green | Reviewer | `RV1`, one Godot | Changes nothing |
+| BPI3a chamber rings, fixes after review: pickup marks on the ring, "Use stand G" at the wrong stand, ring geometry out of the shared crane | Integration | `RV1`, `swarm/BPI3a`, one Godot | The seven files shared with L8 |
+| WM1 low bed and ring stand models, blocking BPI3a | Workshop, then Astra | `WM1`, `swarm/WM1` from `9c0323df` | `models/workshop/` |
 | BPI3b chamber pages c3 and c4, the low bed | Integration | `BPI1`, `swarm/BPI3b`, one Godot | The seven files shared with L8 |
 | M33 fan washer BP-528 flat then bent, collar BP-527 in ring BP-531 | Modelling | `M7`, `swarm/M7`, Blender in turn | The fan files only |
 | AM1 left arm models: bone box built (11 pieces, 872 KB), square outer edges to chamfer (brief 01c), then the elbow | Modelling, then Astra | `AM1`, `swarm/AM1` from `66a29769`; Blender | `models/arms/`, `design/arms/model-briefs/` |
@@ -43,7 +44,7 @@ What a builder has to know from it:
 
 | Packet | Where | State | Next action |
 | --- | --- | --- | --- |
-| **BPI3 booster chambers** | `BPI1`, `swarm/BPI3a` `9c0323df`, pushed | Main merged in, green, in review | On "merge": `stage_sequence_test` on it as `swarm/merge-42`, then main. Then L8, and main into BPI3b |
+| **BPI3 booster chambers** | `RV1`, `swarm/BPI3a` `9c0323df`, pushed | Reviewed 29 Dec: **merge after fixes**, four must-fixes (floating pickup marks, ring held by nothing, bare low bed, "Nothing there" at the wrong stand). Pages and cues pass | Fixes and WM1 models in, green, a short recheck, `stage_sequence_test` as `swarm/merge-42`, then main. Then L8, and main into BPI3b |
 | **L8 front thigh** | `L6d`, `swarm/L8` `983cdf16`, clean, local only | Bracket models done by Astra 29 Dec: a driver reaches all eight seats (29.7 mm free or more; a 58 mm socket needs 29). `leg_armour_test`, `leg_armour_gantry_test`, `gantry_bracket_input_test` pass. Looked at by the lead, not reviewed. `author_leg_armour.py --check` fails until rerun | After BPI3 merges, a fresh Integration lead: merge main in with the new error words, rerun `author_leg_armour.py`, commit `output/detail/triangles.csv` and `export.json`, move Astra's `work/L8/reshape.py` to `models/leg-3d02/src/` with its paths fixed, then D04 and D05 (LG-200 as its own part). One review of the whole branch. Pictures in main's `game/workshop/verification/l8-brackets/` |
 | **M32 fan fixes** | `M7`, `swarm/M7` `fd21d7ec`, clean, **never push** | Reviewed 29 Dec: **merge after fixes**. Both fits are right. Must-fix, older than M32: washer BP-528 is modelled with its tab already bent up, so nut BP-529 can't be turned home (`fan.py:171`) | Model a flat-tab washer and its bent state, and turn the nut against it in `fan_check.py`. Check BP-527 in BP-531's bore (up to 0.245 mm overlap). With the steps: give the core dowels, coils, rotor bench place, tab bend, two threaded ring holes, spin and lip turn an obvious target. M29's fan files must go across too |
 
