@@ -160,6 +160,8 @@ ROUTINE = (
     'manual_pickup_cue_test',  # Every bin of a step's hand work glows at once, the cone at the nearest, then the destination (playtests 2026-12-22, 2026-12-23).
     'manual_objectives_test',
     'manual_panel_test',
+    'feedback_input_test',  # A refused click's red tag and shake, the quiet prompt, and the chapter's bar at each bolt, by real input (second playtest, PT5 and PT8).
+    'payoff_input_test',  # The hall dims and the light runs along the last bench part and the finished foot by real input, and every light comes back exactly (second playtest, PT11).
     'manual_progress_test',
     'manual_walk_test',
     'mobile_platform_test',
