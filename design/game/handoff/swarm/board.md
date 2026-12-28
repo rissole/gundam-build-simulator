@@ -13,7 +13,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | PT6 placement | `A4`, `swarm/PT6` | `component_interaction.gd`, `targeting.gd` |
 | PT9, PT12, PT15 first crane ride, zoom, stage-picker sounds | `PT9`, `swarm/PT9` | `crane_ride_controls.gd`, the orientation room, sound muting |
 
-PT7 waits for the user's pick on the [test bench](https://claude.ai/artifact/4XnU2H912nc4Lw5zY8HvBb). PT8's wording lands after these three merge, because it touches strings in all of their files.
+PT7 and PT10, workbench turning: decided 29 Dec, building in `PT7`, `swarm/PT7`; merges after PT1 and PT6, whose files it touches. The user is asleep and said not to block on them: the error, progress and payoff looks go in as recommended, with the page left for their verdict. PT8's wording lands after these three merge, because it touches strings in all of their files.
 
 **Main:** game code is batch 41, `471837d8`, all runs green, web build deployed 28 Dec 13:00. Later commits are documents and Codex setup only. Batches 32 to 41 were led by Astra in Codex.
 
