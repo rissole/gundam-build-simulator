@@ -129,18 +129,20 @@ def pieces(mesh):
 
 
 def section(T, y):
-    """Area of metal cut by a plane across the bolts in the zone (overlaps counted once), mm2."""
-    hits = []
-    grid = 0.0025
-    xs, zs = np.arange(0.28, 0.43, grid), np.arange(*ZONE, grid)
-    t = tree(T)
-    side = 1 if T[:, :, 0].mean() > 0 else -1
+    """Area of metal cut by a plane across the bolts in the zone (overlapping pieces counted once), mm2."""
+    grid, side = 0.0025, 1 if T[:, :, 0].mean() > 0 else -1
+    T = T[T[:, :, 1].max(1) > y]
+    a, b, c = T[:, 0], T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]
+    face = b[:, 2] * c[:, 0] - b[:, 0] * c[:, 2]                # above 0: the triangle faces forward
+    keep = np.abs(face) > 1e-14
+    a, b, c, face = a[keep], b[keep], c[keep], face[keep]
     n = 0
-    for x in xs:
-        for z in zs:
-            # inside if the first face met going back towards the leg or forwards faces away
-            hit = t.ray_cast(Vector((side * x, y, z)), Vector((0, 1, 0)), 0.5)
-            n += hit[0] is not None and hit[1].y > 0
+    for x in np.arange(0.28, 0.43, grid) + 1e-5:
+        for z in np.arange(*ZONE, grid) + 1e-5:
+            dx, dz = side * x - a[:, 0], z - a[:, 2]
+            u, v = (dz * c[:, 0] - dx * c[:, 2]) / face, (b[:, 2] * dx - b[:, 0] * dz) / face
+            ahead = (u >= 0) & (v >= 0) & (u + v <= 1) & (a[:, 1] + u * b[:, 1] + v * c[:, 1] > y)
+            n += np.sign(face[ahead]).sum() > 0                 # inside at least one closed piece
     return n * grid * grid * 1e6
 
 
