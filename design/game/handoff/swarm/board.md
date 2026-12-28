@@ -12,7 +12,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | BPI3a chamber rings: review of `9c0323df`, routine run 52398239645 green | Reviewer | `RV1`, one Godot | Changes nothing |
 | BPI3b chamber pages c3 and c4, the low bed | Integration | `BPI1`, `swarm/BPI3b`, one Godot | The seven files shared with L8 |
 | M33 fan washer BP-528 flat then bent, collar BP-527 in ring BP-531 | Modelling | `M7`, `swarm/M7`, Blender in turn | The fan files only |
-| AM1 left arm models: recheck the two briefs, then Astra runs 1 bone box and 2 elbow | Modelling, then Astra | `AM1`, `swarm/AM1` from `c52d0528`; Blender after L8 | `models/arms/`, `design/arms/model-briefs/` |
+| AM1 left arm models: bone box built (11 pieces, 872 KB), square outer edges to chamfer (brief 01c), then the elbow | Modelling, then Astra | `AM1`, `swarm/AM1` from `66a29769`; Blender | `models/arms/`, `design/arms/model-briefs/` |
 | A10 arm questions: roll ring motor wiring, wrist boot AR-480, wrist ram jaw lip, shoulder motor eye notches, shell lip AR-747, hose bends, hand cart features | Build Sequence | `A10`, `swarm/A10` | `design/arms/parts/`, `hand_cart.py` |
 
 **Astra for modelling** (user, 29 Dec): the Modelling lead is authorised to launch Astra and "must use astra for any detailed modelling work". One Astra job at a time, through `astra.lock` then `blender.lock` in this lead's scratch folder, after the quota check below. Sandbox-off runs are authorised for the leads (user, 29 Dec: "sandbox bypass astra AUTHORISED").
