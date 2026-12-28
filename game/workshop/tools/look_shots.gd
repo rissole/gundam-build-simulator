@@ -199,7 +199,7 @@ func take(place: Dictionary, stage: String) -> void:
 		var problem := await prepare(place)
 		if not problem.is_empty():skip(place,problem);return
 	if place.has("ride"):
-		var problem: String = await (carry() if place.ride is String else ride(float(place.ride)))
+		var problem: String = (await carry()) if place.ride is String else (await ride(float(place.ride)))
 		if not problem.is_empty():skip(place,problem);return
 		feet = player.global_position
 	var lift: Node = game.equipment.get_equipment("chest_lift")
