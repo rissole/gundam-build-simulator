@@ -215,9 +215,9 @@ func places(view: Object, slack: float) -> Array[Dictionary]:
 	var eye: Vector3 = game.camera.global_position
 	var forward: Vector3 = -game.camera.global_basis.z
 	for owner in game.model.assemblies:
+		if not game.interactable_assembly(owner) or not view.component_owner(owner):continue
 		var geometry := candidate_geometry(owner)
 		if geometry.brought.is_empty() and not geometry.takes.has(kind):continue
-		if not game.interactable_assembly(owner) or not view.component_owner(owner):continue
 		var slots: Dictionary = game.model.assemblies[owner].slots
 		var pose: Transform3D = game.assembly_node(owner).global_transform
 		for record in geometry.takes.get(kind,[])+geometry.brought:
