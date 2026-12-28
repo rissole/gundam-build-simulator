@@ -26,8 +26,10 @@ const EDGE_MARGIN = 40.0
 const EDGE_BOTTOM_SHARE = 0.24
 ## The turn cue's arc: its span centred on the player's side, its dashes, the
 ## time one dash takes to march one place, and its tube as a share of its radius.
-## Short enough for the arrowhead at its end to point across the view, not away from it.
 const ARC_SPAN_DEGREES = 100.0
+## How much of the arc lies before the point nearest the player: its head, just past that,
+## points across their view and not away from them.
+const ARC_LEAD = .8
 const ARC_DASHES = 5
 const ARC_MARCH_SECONDS = 0.7
 const ARC_TUBE_SHARE = 0.06
@@ -184,7 +186,7 @@ static func clear_panel(point: Vector2, inset: Rect2, panel: Rect2) -> Vector2:
 	return Vector2(blocked.position.x,inset.position.y)
 
 ## Shows the turn cue round the axis `axis` through `pivot` (the middle of a workbench's
-## hold), just under `work`, the arc centred on the player's side. Its dashes
+## hold), just under `work`, the arc on the player's side. Its dashes
 ## march into the arrowhead the positive way about `axis` when `direction` >= 0.
 func turn_around(axis: Vector3, pivot: Vector3, work: AABB, direction: float) -> void:
 	var up := axis.normalized()
@@ -206,7 +208,7 @@ func turn_around(axis: Vector3, pivot: Vector3, work: AABB, direction: float) ->
 	var eye: Vector3 = frame.inverse()*(game.camera.global_position-center)
 	var way := -1.0 if direction < 0 else 1.0
 	var span := deg_to_rad(ARC_SPAN_DEGREES)
-	var start := atan2(-eye.z,eye.x)-way*span*0.5
+	var start := atan2(-eye.z,eye.x)-way*span*ARC_LEAD
 	var spacing := span/ARC_DASHES
 	var dash := arc_dashes[0].mesh as CylinderMesh
 	var length := radius*spacing*0.55
