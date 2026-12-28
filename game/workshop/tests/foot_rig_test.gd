@@ -420,7 +420,7 @@ func empty_pallet_trip(game: Node, carrier: Node) -> void:
 	# The right foot's refusal names the leg rig's next step (supplied rig states).
 	var home_z: float=rail.travel_z
 	rail.travel_z=home_z+1.0
-	expect(carrier.receiving_error("right_foot")=="Bring the leg rig back","the leg rig away from the table: "+carrier.receiving_error("right_foot"))
+	expect(carrier.receiving_error("right_foot")=="Drive the leg cart back","the leg rig away from the table: "+carrier.receiving_error("right_foot"))
 	rail.travel_z=home_z;rail.active_assembly="right_leg";rail.release=5.0
 	expect(carrier.receiving_error("right_foot")=="Close the right leg clamps","the right hand chosen but still folded: "+carrier.receiving_error("right_foot"))
 	rail.release=0.0

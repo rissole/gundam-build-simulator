@@ -24,7 +24,7 @@ func cylinders() -> void:
 	if not error.is_empty():return
 	for side in FIT:
 		var first: String=game.model.fit_first(game.model.slot_definition(LEG,game.model.next_connection(LEG,side+"_cylinder/upper_bolt")))
-		expect(first=="%s knee cylinder first"%side,side+": what closes the knee asks for the cylinder by name: "+first)
+		expect(first=="%s knee cylinder first"%side.capitalize(),side+": what closes the knee asks for the cylinder by name: "+first)
 		asked_for(FIT[side][0])
 		if not await fitted_by_hand(side):return
 		if side=="outer":
@@ -116,7 +116,7 @@ func fitted_by_hand(side: String) -> bool:
 	driver.click();await frames(4)
 	expect(str(game.model.assemblies[LEG].slots[hung])==build,side+": a click drops it in: "+str(game.hud.target_label.text))
 	if not filled(hung):return false
-	var held: String="Pin the knee cylinder"%side
+	var held: String="Pin the knee cylinder"
 	expect(rail.action_error("roll-")==held and rail.action_error("lift-")==held,side+": unpinned, it holds the leg where it is: "+rail.action_error("roll-"))
 	scene=await looked(NEAR)
 	driver.stage_pose("back on the walkway",up);await frames(4)

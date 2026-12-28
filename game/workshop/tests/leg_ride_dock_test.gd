@@ -201,7 +201,7 @@ func dock_leg() -> bool:
 	await refused(rail,"kit:"+id,"Open the lower gantry","at the bay, the gantry shut")
 	await step_off()
 	expect(stages.gantry_front("lower",true).is_empty(),"supplied: the lower gantry opens")
-	await refused(rail,"kit:"+other,"Use the "+side()+" tower.","the other tower")
+	await refused(rail,"kit:"+other,"Use the "+side()+" tower","the other tower")
 	# Let go on the way: it stops there, and a fresh press goes on up.
 	await hold_button(id,"Raise","up, first part",func():return rail.tilt_deg>40)
 	await let_go();await frames(24)

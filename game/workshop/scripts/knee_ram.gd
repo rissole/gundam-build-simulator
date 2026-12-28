@@ -345,7 +345,7 @@ func manual_target(objective: Dictionary) -> Variant:
 func busy_reason(subject: String) -> String:
 	if not subject in ["rail","source_roll"]:return ""
 	for leg in rams:
-		if fitted(leg) and rams[leg].driven < PROUD:return "Drive the knee axle in"
+		if fitted(leg) and rams[leg].driven < PROUD:return ask("kit:"+str(rams[leg].id),"Drive the knee axle in")
 		if rams[leg].out:return "Wait for the knee ram"
 	return ""
 

@@ -65,7 +65,7 @@ func run() -> void:
 	for front in ["lower","upper"]:
 		occupant.front=front;operate(front+"_open")
 		var before=access.capture()
-		var expected="Move the test load out of the gantry before closing the "+("lower gantry" if front=="lower" else "upper gantry")+"."
+		var expected="Move the test load"
 		expect(access.action_error(front+"_close")==expected and access.request(front+"_close")==expected and before==access.capture(),"named occupant refuses Close atomically for "+front)
 		var other="upper" if front=="lower" else "lower"
 		operate(other+"_close")

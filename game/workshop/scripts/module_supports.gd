@@ -256,8 +256,8 @@ static func is_aft_hook(index: int) -> bool:return index%2==1
 func _hook_home(index: int, stroke: float) -> bool:
 	return is_equal_approx(jaws[index],stroke) and is_equal_approx(jaw_goals[index],stroke)
 func hook_order_error(index: int, opening: bool) -> String:
-	if is_aft_hook(index):return "" if _hook_home(index-1,0.0) else "Close the front hook"
-	if opening and not _hook_home(index+1,1.0):return "Open the back hook"
+	if is_aft_hook(index):return "" if _hook_home(index-1,0.0) else ask("jaw:"+str(index-1),"Close the front hook")
+	if opening and not _hook_home(index+1,1.0):return ask("jaw:"+str(index+1),"Open the back hook")
 	return ""
 
 func _location(model: AssemblyModel=null) -> String:return (game.model if model==null else model).assemblies.pelvis.location

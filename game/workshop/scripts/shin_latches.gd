@@ -75,11 +75,8 @@ func action_error(action: String) -> String:
 	if game.paused:return Refusal.PAUSED
 	var rail=game.equipment.get_equipment("leg_rail")
 	if rail==null:return Refusal.WRONG_PLACE
-	if rail.active_assembly!=specs[action].owner:return rail.bring_back(specs[action].owner)
 	# Like the braces, a latch works on the lying leg in its leg clamps or held by its ends.
-	if not rail.supports_construction(specs[action].owner):
-		var back: String=rail.bring_back(specs[action].owner)
-		return back if not back.is_empty() else rail.gripping_refusal()
+	if not rail.supports_construction(specs[action].owner):return rail.bring_back(specs[action].owner)
 	if not bolted(action):return "Bolt the harness clamp"
 	return game.hands.error(equipment_id)
 
@@ -90,7 +87,7 @@ func request(action: String) -> String:
 
 func open_error(owner: String) -> String:
 	for id in specs:
-		if specs[id].owner==owner and not shut[id]:return "Close the harness latches"
+		if specs[id].owner==owner and not shut[id]:return ask(id,"Close the harness latches")
 	return ""
 
 func _shut_count() -> int:return shut.values().count(true)

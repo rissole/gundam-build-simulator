@@ -2,6 +2,7 @@ extends Node3D
 var paused = false
 var equipment = EquipmentRegistry.new()
 var model = AssemblyModel.new()
+func _init() -> void:model.definitions["parts"]={} # names are looked up there
 var source: Dictionary = {}
 var primitives = preload("res://scripts/primitives.gd").new()
 func material(color: Color, metal: float = 0.0, emissive: bool = false) -> Material:return primitives.material(color,metal,emissive)

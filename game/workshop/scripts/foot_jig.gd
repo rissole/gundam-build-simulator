@@ -534,7 +534,7 @@ func action_error(action: String) -> String:
 			if stop=="prep":return Refusal.OTHER_WAY
 			if not sole_parked():return _carrier()._first("Lower the foot rig","lift-")
 			if _filled(FOOT,"FA-300__001"):return "Blocked by the sole carrier"
-			if ring_seated() and stop=="pin_line":return "Lower the core prop"
+			if ring_seated() and stop=="pin_line":return _first("Lower the core prop","prop-")
 			return ""
 		if stop=="retracted":return Refusal.OTHER_WAY
 		if ring_on_prop() and prop_y>float(spec.prop.stops.pin_line)+EPS:

@@ -33,7 +33,7 @@ func stopped() -> void:
 	var stood: Array=crane.stock_bodies.keys().filter(func(uid):return game.model.items.has(uid) and crane.stock_bodies[uid].visible)
 	expect(not stood.is_empty(),"a crane load stands on its stand: "+str(stood))
 	if not stood.is_empty():
-		var name: String=Names.brief(Names.part(game.model,game.model.items[stood[0]].kind))
+		var name: String=Names.brief(Names.inline(Names.part(game.model,game.model.items[stood[0]].kind)))
 		swept=met(crane.stock_bodies[stood[0]])
 		expect(swept=="Move the %s"%name,"a load on its stand is named, not the crane: "+swept)
 		var record: Dictionary=game.model.items[stood[0]];var location: String=record.location

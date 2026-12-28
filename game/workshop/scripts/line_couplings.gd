@@ -136,8 +136,8 @@ func action_error(action: String) -> String:
 	if action=="upper_igniter" and engine.guiding():return "Wait for the hoses"
 	if specs[action].get("engine_service",false) and not fitted(action):
 		return "Feed hoses first" if action=="upper_igniter" else "Bolt the lower engine"
-	if action=="lower_block" and made.lower_igniter:return "Unplug the lower igniter"
-	if action=="lower_igniter" and not made.lower_block:return "Push the coupling block in"
+	if action=="lower_block" and made.lower_igniter:return ask("lower_igniter","Unplug the lower igniter")
+	if action=="lower_igniter" and not made.lower_block:return ask("lower_block","Push the coupling block in")
 	if _covered(action,game.model):return "Blocked by the cover"
 	if game.paused:return Refusal.PAUSED
 	var gate:=_pose_error(action)

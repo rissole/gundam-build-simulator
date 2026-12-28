@@ -204,7 +204,7 @@ func _brace_error(action: String, hand: bool) -> String:
 		# its build station, its foot clamp in, lets them go (an unlock on the
 		# way to the dock would leave the cart and tower refusing).
 		if not _supported(fixture.owner):return rail.bring_back(fixture.owner)
-		if rail!=null and rail.tailstock_state()=="hold":return "Push the foot clamp in"
+		if rail!=null and rail.tailstock_state()=="hold":return rail.ask("kit:clamp","Push the foot clamp in")
 	if not _supported(fixture.owner):return rail.bring_back(fixture.owner)
 	if action.begins_with("engage:") and not game.model.milestone(fixture.owner,fixture.spec.milestone):return _fasten_error(fixture)
 	var crane = game.equipment.get_equipment("service_crane")

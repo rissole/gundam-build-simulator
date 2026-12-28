@@ -531,7 +531,10 @@ func _asks(action: String) -> String:
 func _first(reason: String, action: String) -> String:
 	var own := jog_error(action)
 	return ask(control_action(action),reason) if own.is_empty() else own
-func _home_first() -> String:return _first("Drive the foot rig back","drive-")
+## What brings the foot rig home from here.
+func _home_first() -> String:
+	var own := kit_error("drive",-1)
+	return _ask("drive-") if own.is_empty() else own
 ## The same for a handle of the leg rig (its foot clamp) or the foot cradle.
 func _theirs(reason: String, machine: Node, id: String, direction: int) -> String:
 	var own: String = machine.kit_error(id,direction) if machine!=null and machine.get("kit")!=null else ""
@@ -612,7 +615,7 @@ func _travel_error() -> String:
 func _travel_wait() -> String:
 	var rail = _rail()
 	if carrying():
-		if rail != null and (not rail.can_construct() or rail.active_assembly!=receiving_assembly):return rail.bring_back(receiving_assembly) if not rail.bring_back(receiving_assembly).is_empty() else rail._close_next()
+		if rail != null and (not rail.can_construct() or rail.active_assembly!=receiving_assembly):return rail.bring_back(receiving_assembly)
 		if path<EPS and not game.model.milestone(assembly_id,"complete"):return "Finish the foot"
 		return ""
 	if _fork_holds():

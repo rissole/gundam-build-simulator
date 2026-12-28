@@ -271,7 +271,7 @@ func run() -> void:
 	expect(lower.button.position==lower.rest and is_equal_approx(lower.leaves[0].rotation.z,PI/2) and is_equal_approx(lower.leaves[1].rotation.z,-PI/2) and access.lamp_state("lower")=="green" and is_zero_approx(access.stations.upper.leaves[0].rotation.z),"the lower display shows open with a green lamp; the upper display still shows shut")
 	expect(aim_panel("lower_close"),"Lower Close is targetable at normal reach")
 	game.paused=true;key(KEY_E,true);key(KEY_E,false);access.physics(1)
-	expect(access.front_open("lower") and access.request("lower_close").contains("Resume"),"Paused E and direct requests cannot move the lower front")
+	expect(access.front_open("lower") and access.request("lower_close")=="Game is paused","Paused E and direct requests cannot move the lower front")
 	game.paused=false;key(KEY_E,true);key(KEY_E,false);access.physics(1)
 	expect(access.front_closed("lower") and access.front_closed("upper"),"Lower Close preserves the upper front")
 	expect(is_zero_approx(lower.leaves[0].rotation.z) and is_zero_approx(lower.leaves[1].rotation.z) and access.lamp_state("lower")=="green","the same button closed the lower front and its display shows shut")

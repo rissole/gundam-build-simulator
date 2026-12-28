@@ -69,6 +69,7 @@ func run() -> void:
 func shared_queries() -> void:
 	var game = Game.new();root.add_child(game)
 	var equipment = Equipment.new();game.add_child(equipment);equipment.game = game;equipment.equipment_id = "probe";game.equipment.register(equipment)
+	game.model.definitions.parts["bracket"]={"title":"Test bracket"}
 	var part = WorkshopPart.new();part.kind = "bracket";part.freeze = true;part.collision_layer = Motion.PARTS
 	game.add_child(part);shape(part,Vector3(.002,.2,.2));part.position.x = .5
 	await frames(2)
@@ -359,7 +360,7 @@ func rail_motion() -> void:
 	var layout = Layout.new();game.add_child(layout);layout.cradle = preload("res://scripts/leg_cradle.gd").new();layout.add_child(layout.cradle);layout.cradle.setup(game,definition)
 	var rail = preload("res://scripts/indexed_leg_rail.gd").new();game.add_child(rail);rail.game = game;rail.layout = layout;rail.spec = definition;rail.equipment_id = "leg_rail";game.equipment.register(rail)
 	var payload = AnimatableBody3D.new();payload.sync_to_physics = false;game.add_child(payload);shape(payload,Vector3(.2,.2,.2));game.runtime.payload = payload
-	game.model.definitions = {"assemblies":{"leg":{"supplied_milestones":["structural_ready"],"slots":{}}}}
+	game.model.definitions = {"parts":{},"assemblies":{"leg":{"supplied_milestones":["structural_ready"],"slots":{}}}}
 	# One fitted member makes it a loaded leg (the empty-holder rule does not apply).
 	game.model.assemblies.left_leg = {"parent":"","location":"support:leg_holder","definition":"leg","slots":{"shin":"shin_1"}}
 	# The lever selects a notch and drives the real table until it stops.

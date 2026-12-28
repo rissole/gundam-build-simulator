@@ -191,7 +191,7 @@ func run() -> void:
 	var authored_motor_pose = authored_carrier_pose*Transform3D(Basis.IDENTITY,Vector3(-0.2,-0.3,0))
 	expect(game.assembly_node("carrier_a").global_transform.is_equal_approx(authored_carrier_pose) and game.assembly_node("carrier_a").get_child(0).global_transform.is_equal_approx(authored_motor_pose),"Authored child frame and offset starter mesh match independent expected poses after mounting")
 
-	expect(game.model.assembly_access_error("frame_a","left").begins_with("Held by the "),"Mounted internal work is locked by the explicit default access policy")
+	expect(game.model.assembly_access_error("frame_a","left")=="Already fitted","Mounted internal work is locked by the explicit default access policy")
 	game.model.definitions.assemblies.frame.access_policy = "mounted"
 	game.model.definitions.assemblies.frame.work_locations.append("fixture")
 	expect(game.model.assembly_access_error("frame_a","left").is_empty(),"Authored mounted access traverses to the stationary outer owner")

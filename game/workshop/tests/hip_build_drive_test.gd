@@ -33,7 +33,7 @@ func run() -> void:
 	# the leg build and the dock that mounts the batch are
 	# stage_sequence_test's (diagnostic).
 	var refusals: Array=stages.stage_errors("left_leg_dock")
-	expect("Use a workbench" in refusals and not refusals.any(func(e):return e.contains("cyl_")),"the dock's stage start names an unbuilt cartridge without its id: "+"; ".join(refusals.filter(func(e):return e.contains("cylinder") or e.contains("cyl_"))))
+	expect("Build the first hip cylinder on a workbench." in refusals and not refusals.any(func(e):return e.contains("cyl_")),"the dock's stage start names an unbuilt cartridge without its id: "+"; ".join(refusals.filter(func(e):return e.contains("cylinder") or e.contains("cyl_"))))
 	bench_batch()
 	roll_only()
 	# Stand C (bench 2) holds work, so the runner skips bench 2.
@@ -135,7 +135,7 @@ func bench_batch() -> void:
 	expect(game.model.assemblies.cyl_1.slots.index_pin.is_empty() and game.equipment.slot_state_error("cyl_1","index_pin").is_empty(),"no machine gates the index pin: "+game.equipment.slot_state_error("cyl_1","index_pin"))
 	stages._fill("cyl_1",["index_pin"])
 	expect(not game.model.assemblies.cyl_1.slots.index_pin.is_empty(),"the index pin goes in once its rail is fitted")
-	expect(Names.work_place(game.model,"cyl_2")=="workbench" and game.model.assembly_access_error("cyl_2","rod")=="Put the hip cylinder on the workbench first.","a loose cartridge's refusal names the workbench, not a stand: "+game.model.assembly_access_error("cyl_2","rod"))
+	expect(Names.work_place(game.model,"cyl_2")=="workbench" and game.model.assembly_access_error("cyl_2","rod")=="Use a workbench","a loose cartridge's refusal names the workbench, not a stand: "+game.model.assembly_access_error("cyl_2","rod"))
 	stages._fill("cyl_1")
 	expect(game.model.milestone("cyl_1","ready") and game.equipment.busy_reason("build:cyl_1").is_empty() and SolidHandling.fits_station(body,span,game.station_hold("cyl_1")),"the finished cartridge is free to lift and still fits its hold")
 

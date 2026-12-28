@@ -261,10 +261,12 @@ func _raise_first() -> String:
 func _beam_first() -> String:
 	return game.model.fit_first(game.model.slot_definition(active_assembly,game.model.next_connection(active_assembly,"spar")))
 
-## What brings `leg` back to where it is built.
+## What brings `leg` back to where it is built, clamped. Never "": who asks refuses with it.
 func bring_back(leg: String) -> String:
 	if active_assembly!=leg:return _first("Close the "+leg.replace("_"," ")+" clamps","clamps_"+leg.trim_suffix("_leg"),1)
-	return "Wait for the leg rig" if moving else _station_first() if not at_station() else lower_next()
+	if moving:return "Wait for the leg rig"
+	if not at_station():return _station_first()
+	return _close_next() if release!=0 or not lower_next().is_empty() else "Bring the leg rig back"
 
 func _station_first() -> String:
 	return _first("Move the table to BUILD","table",2) if on_table() else _first("Drive the leg cart back","cart",-1)
@@ -299,7 +301,7 @@ func _tail_error(kind: String) -> String:
 				return ""
 			# A carried leg away from the station keeps its pallet at HOLD:
 			# only the build station takes the clamp back in.
-			if hold_now and _loaded() and not at_station():return ask("kit:table","Move the table to BUILD")
+			if hold_now and _loaded() and not at_station():return _station_first()
 			return "" if hold_now else "Foot goes on first"
 		"away":
 			if not engaged_now:return ask("kit:clamp","Push the foot clamp in")

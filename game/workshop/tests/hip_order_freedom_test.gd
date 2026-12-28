@@ -50,6 +50,9 @@ class Rail extends RefCounted:
 	func parked_refusal() -> String:return ""
 	func tower_next() -> String:return "Lower the tower"
 	func lower_next() -> String:return ""
+	func walkways_down() -> String:return "Lower the walkways"
+	func stow(side: String) -> String:return "Stow the "+side+" walkway"
+	func ask(_way: Variant,words: String) -> String:return words
 	func _carrier_clear() -> bool:return true
 	func at_station() -> bool:return true
 	func on_table() -> bool:return true
@@ -106,7 +109,7 @@ func routes(game: Node, hip: Gate, foot: Gate) -> void:
 	# The leg proceeds past the cradle while the hip still waits.
 	hip.source="Waist lock pins first"
 	expect(game.model.transfer_supported_item("FA-103__001","foot_cradle_pad","crane_rigging").is_empty() and game.model.install_supported("foot","FA-103__001","FA-103__001","crane_rigging").ok,"the cradle is delivered into the foot frame")
-	expect(crane._ready_error("shin").contains("foot") and crane.next_route()=="pelvis" and crane._ready_error(crane.next_route())==hip.source,"the shin waits for the fitted foot; with nothing ready the hip is named: "+crane.next_route()+" "+crane._ready_error(crane.next_route()))
+	expect(crane._ready_error("shin").containsn("foot") and crane.next_route()=="pelvis" and crane._ready_error(crane.next_route())==hip.source,"the shin waits for the fitted foot; with nothing ready the hip is named: "+crane.next_route()+" "+crane._ready_error(crane.next_route()))
 	game.model.assemblies.left_leg.slots.foot="foot"
 	expect(crane.next_route()=="shin" and crane._ready_error(crane.next_route()).is_empty(),"with the foot fitted the shin is offered before the hip is delivered")
 	game.model.assemblies.left_leg.slots.foot=""
@@ -121,7 +124,7 @@ func order_gate(game: Node, crane: Node, hip: Gate, foot: Gate) -> void:
 	hip.also=["core","head_baseplate"];var carrier:=gate(game,"foot_carrier","");carrier.also=["right_foot"]
 	var cassette:=gate(game,"arm_cassette","arm_cassette")
 	expect(crane._ready_error("core_store").is_empty() and crane._ready_error("head_baseplate_to_fixture").is_empty() and crane._ready_error("cassette").is_empty() and crane._ready_error("right_foot").is_empty(),"later trips whose receivers accept are ready")
-	expect(crane.next_route()=="shin" and crane._ready_error(crane.next_route()).contains("foot"),"the shin, waiting for its fitted foot, still holds them back: "+crane.next_route()+" "+crane._ready_error(crane.next_route()))
+	expect(crane.next_route()=="shin" and crane._ready_error(crane.next_route()).containsn("foot"),"the shin, waiting for its fitted foot, still holds them back: "+crane.next_route()+" "+crane._ready_error(crane.next_route()))
 	hip.also=[];carrier.also=[]
 
 ## A console refresh or ride tick asks several times and gets one answer; a

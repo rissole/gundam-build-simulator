@@ -77,7 +77,7 @@ func run() -> void:
 		if command=="support:away":
 			expect(braces.kit_error(outer.kit_id,-1)=="Push the foot clamp in","foot clamp back for the dock: the outer ankle brace refuses Pull: "+braces.kit_error(outer.kit_id,-1))
 		elif command=="rise":
-			expect(braces.kit_error(outer.kit_id,-1)=="Return the "+side+" leg to the build station first.","seated in the hip: the outer ankle brace refuses Pull: "+braces.kit_error(outer.kit_id,-1))
+			expect(braces.kit_error(outer.kit_id,-1)=="Lower the tower","seated in the hip: the outer ankle brace refuses Pull: "+braces.kit_error(outer.kit_id,-1))
 	for title in ["Seat the leg in the hip assembly","Release the leg rig","Recover the sole pallet"]:
 		expect(pages_done.has(title),"the chapter's rig page \""+title+"\" was cued row by row")
 	# T06: the fork opens low, then the foot clamp lift's own row raises it.

@@ -775,8 +775,8 @@ func neutral_action(action: String) -> bool:
 func placement_error(owner: String, sid: String) -> String:
 	if owner in ["socket_l","socket_r"] and sid!="root":
 		var stand: String="socket_stand_"+owner.get_slice("_",1)
-		if game.model.assemblies[owner].location=="support:"+stand and not stands[stand]<=0.0:return "Turn the bowl up"
-	if owner=="keel" and game.model.assemblies.keel.location=="support:keel_slide" and not (slide_goal>.5 and is_equal_approx(slide,1.0)):return "Pull the keel slide out"
+		if game.model.assemblies[owner].location=="support:"+stand and not stands[stand]<=0.0:return ask("kit:"+stand.trim_prefix("socket_"),"Turn the bowl up")
+	if owner=="keel" and game.model.assemblies.keel.location=="support:keel_slide" and not (slide_goal>.5 and is_equal_approx(slide,1.0)):return ask("kit:keel","Pull the keel slide out")
 	return ""
 
 # Crane source and receiver ------------------------------------------------
@@ -784,7 +784,7 @@ func source_error(uid: String = "") -> String:
 	for id in STANDS:
 		if HOLDS[id]==uid:
 			if not game.model.milestone(uid,"prepared"):return "Liner and catches first"
-			if moving or stands[id]<1.0:return "Turn the socket upright"
+			if moving or stands[id]<1.0:return ask("kit:"+str(id).trim_prefix("socket_"),"Turn the socket upright")
 	return ""
 
 func receiving_error(uid: String = "", _destination: String = "") -> String:

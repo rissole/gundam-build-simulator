@@ -189,7 +189,7 @@ func run() -> void:
 	expect(rail.manual_control_actions({"command":"lift:up"})==["kit:lift"] and rail.manual_control_actions({"command":"headstock:park"})==["kit:hip"] and rail.manual_control_actions({"command":"next_leg"}).is_empty(),"the turnover's rows cue its chain and wheel; NEXT LEG cues nothing")
 
 	# The empty holder rule: nothing carried, every holder move needs release 5.
-	refusal("lever","Release the empty leg clamps","empty holder at release 0 cannot index")
+	refusal("lever","Open the leg clamps","empty holder at release 0 cannot index")
 	expect(rail.stroke_tailstock("in")=="Foot goes on first","an empty station gives the tailstock nothing to take")
 	expect(rail.tap_stroke()=="in" and rail.action_error("tailstock")=="Foot goes on first","the tailstock tap would push in, and its prompt says why it can't")
 	var tail_entry: Dictionary=rail.controls().filter(func(c):return c.action=="kit:clamp")[0]
@@ -205,7 +205,7 @@ func run() -> void:
 		game.model.items[pair[0]].owner="left_leg";game.model.items[pair[0]].slot=pair[1];game.model.set_item_location(pair[0],"installed");game.model.assemblies.left_leg.slots[pair[1]]=pair[0]
 	game.model.changed.emit()
 	carrier.home=false
-	expect(rail.stroke_tailstock("in").contains("Drive the foot rig forward"),"IN waits for the foot rig to seat the pallet")
+	expect(rail.stroke_tailstock("in")=="Foot goes on first","IN waits for the foot rig to seat the pallet")
 	carrier.bolted=true
 	carrier.frame=holder.cradle.spindle_frame(float(spec.lying_y),0.0)
 	expect(rail.manual_state().tailstock=="open","the tailstock starts open")
@@ -229,9 +229,9 @@ func run() -> void:
 	head("grip")
 	expect(rail.kit_error("lift",1)=="Open the leg clamps" and rail.kit_error("clamps_left",-1).is_empty() and rail.kit_error("hip",-1).is_empty(),"held at both ends, the chain lifts the leg once its clamps are open; the hip clamp still opens")
 	expect(rail.headstock==1 and rail._heads_gripping(),"the headstock closes its cup on the ball")
-	refusal("lift+","Release the leg clamps","lift needs the clamps released")
+	refusal("lift+","Open the leg clamps","lift needs the clamps released")
 	refusal("lever","Open the hip clamp","the table needs the heads parked")
-	refusal("lift+","Release the leg clamps","turnover before release is refused")
+	refusal("lift+","Open the leg clamps","turnover before release is refused")
 	# A player on the left gallery deck, which the fold does not move, rides
 	# the rig but is in the struts' way: the fold waits, then resumes.
 	var player=CharacterBody3D.new();player.collision_layer=PhysicsLayers.PLAYER;player.collision_mask=0
@@ -262,21 +262,21 @@ func run() -> void:
 	expect(is_equal_approx(rail.kit_value("lift"),1.25*rail.LEG_GEAR/3.25) and rail.kit_lamp("lift")==1,"the chain has run as far as its gear takes it")
 	expect(is_equal_approx(rail.roll_height_m,rail._lift_max()),"the heads lift the bare leg to the 3.6 m roll axis")
 	jog("roll+")
-	refusal("lift-","front up first","lowering needs the roll back at 0")
+	refusal("lift-","Roll the leg front up","lowering needs the roll back at 0")
 	expect(["hip","clamps_left","lift"].all(func(id):return rail.kit_error(id,1 if id=="clamps_left" else -1)=="Roll the leg front up") and rail.kit_error("roll",-1).is_empty(),"rolled over, every control on the way back sends the player to the ring, and the ring goes")
 	expect(rail.roll_deg==180,"ROLL runs to its 180 stop")
 	var rolled: Transform3D=rail.snapshot_pose(rail._state()).frame
 	expect(is_equal_approx(rolled.origin.y,lying.origin.y+1.25) and rolled.basis.is_equal_approx(Basis(Vector3.RIGHT,PI/2)*Basis(Vector3.UP,PI)),"rolled 180 about the leg axis at 3.6 m")
 	gallery("gallery_l",2);gallery("gallery_r",2)
 	expect(rail.gallery_l==2 and rail.gallery_r==2 and rail.manual_state().gallery_l=="high","galleries go HIGH with the rear open")
-	refusal("roll-","walkways from HIGH","HIGH galleries lock the roll")
+	refusal("roll-","Lower the walkways","HIGH galleries lock the roll")
 	gallery("gallery_l",1);gallery("gallery_r",1)
 	jog("roll-");jog("lift-")
 	expect(rail.roll_deg==0 and rail.roll_height_m==0,"the leg rolls back and lowers onto the holder")
 	clamps();expect(rail.release==0,"GRAB unfolds the struts and extends the noses")
 	head("park");stroke("away")
 	expect(rail.tailstock_state()=="hold" and rail._heads_parked() and rail.manual_state().tailstock=="hold","D01: the cup opens and backs off; AWAY takes the pallet to HOLD")
-	refusal("travel+","left-hip notch","travel needs this leg's hip notch")
+	refusal("travel+","LEFT HIP","travel needs this leg's hip notch")
 
 	# Table lever: three notches; the leg indexes with the galleries on the table.
 	var notches: Array=rail.notches()
@@ -313,11 +313,11 @@ func run() -> void:
 	expect(rail.ghost.global_transform.is_equal_approx(ghost_pose),"the ghost stays fixed while travel moves")
 	hold("travel+");rail.set_jog("")
 	expect(rail.travel_z==spec.bay_z,"TO BAY stops exactly at the tower")
-	refusal("lever","onto the table","an off-table bogie locks the lever")
+	refusal("lever","Drive the leg cart back","an off-table bogie locks the lever")
 	refusal("rise+_left","lower gantry","the closed lower front refuses RISE")
 	expect(rail.action_error("rise+_right")=="Use the left tower","the other lane's tower refuses: "+rail.action_error("rise+_right"))
 	access.opened=true;gantry.secured=false
-	refusal("rise+","on the gantry","RISE requires the secured hip");gantry.secured=true
+	refusal("rise+","Secure the hip","RISE requires the secured hip");gantry.secured=true
 	game.manual_control_guidance.objective={"command":"rise"};rail._refresh()
 	expect(rail.ghost.visible and rail.ghost.global_transform.is_equal_approx(game.runtime.mount_pose("pelvis","left_leg","left_leg")),"the RISE ghost equals the runtime mount pose")
 	var installs={"count":0,"parent":""}
@@ -351,7 +351,7 @@ func run() -> void:
 	tick(5);rail.set_jog("")
 	expect(installs.count==1 and game.model.assemblies.left_leg.parent=="pelvis","the second hold installs exactly once")
 	expect(rail.kit_way("tower_left")==-1 and rail.kit_verb("tower_left")=="Lower" and rail.kit_error("tower_left",0).is_empty(),"Lower is available directly after seating")
-	refusal("clamps","hip retention","RELEASE needs complete retention")
+	refusal("clamps","Hip pins first","RELEASE needs complete retention")
 	var where: String=game.model.items.ring1.location
 	var ring=func(on: bool) -> void:
 		game.model.items.ring1.owner="pelvis" if on else "";game.model.items.ring1.slot="ring" if on else ""

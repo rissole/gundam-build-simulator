@@ -238,7 +238,7 @@ func manual_effect(objective: Dictionary) -> Dictionary:return {"up":{"raised":t
 func action_error(action: String) -> String:
 	if action in ["up","down"]:return _obstruction(1 if action == "up" else -1)
 	if action != "climb":return super(action)
-	if not in_pit():return "Lower the lift"
+	if not in_pit():return ask("down","Lower the lift")
 	var out := _way_out()
 	return "" if out.has("at") else _beside_ladder(out.get("body"))
 
