@@ -92,6 +92,7 @@ func outer() -> bool:
 	expect(error.is_empty() and asks("outer_shell")=="gallery_l:low" and crane._ready_error("outer_shell").is_empty(),"then for the walkway; the crane may come: "+error+asks("outer_shell")+crane._ready_error("outer_shell"))
 	error=stages.gallery_to(rail,"gallery_l",1)
 	expect(error.is_empty() and asks("outer_shell")=="ride_call","then for the crane: "+error+asks("outer_shell"))
+	await bar_saved()
 	if not await ride_route("outer_shell"):return false
 	expect(filled("outer_shell") and not crane.secured(),"the stay holds the shell before its screws")
 	expect(rail.kit_error("clamps_left",1)=="Fasten the outer calf shell","the leg clamps wait for its screws: "+rail.kit_error("clamps_left",1))
@@ -179,6 +180,23 @@ func side_way(sid: String, reach: float) -> Array:
 			if crosses(moved,m) or crosses(m,moved):met.append("%s %s at %.2f m"%[game.get_path_to(m),m.global_transform*m.mesh.get_aabb(),reach*step/10.0])
 	moved.free()
 	return met
+
+## The walkway just set stays on the chapter's bar through a save (playtest review,
+## 2026-12-29); a save without the bar's rows, or with odd ones, still loads.
+func bar_saved() -> void:
+	var strip: Control=game.hud.step_panel.strip
+	# Past the flash of the step before.
+	await frames(100)
+	expect(strip.shown.fill>0.0 and strip.shown.fill<1.0,"the walkway counts on the bar: %.2f"%strip.shown.fill)
+	for kept in [true,false]:
+		var data: Dictionary=game.save.snapshot()
+		if not kept:data.given={"left_leg#x":7,"left_leg#0":["one"]}
+		var error: String=Roundtrip.Save.new(game,PATH).write(data)
+		var loaded: Node=await Roundtrip.boot_isolated(self,PATH)
+		var there: Dictionary=loaded.hud.step_panel.strip.shown
+		expect(error.is_empty() and loaded.restored_save and there.index==strip.shown.index and there.done==strip.shown.done,"it loads on the same step: "+error)
+		if kept:expect(is_equal_approx(there.fill,strip.shown.fill),"the bar stands where it stood: %.2f, then %.2f"%[strip.shown.fill,there.fill])
+		loaded.get_parent().free();await frames(2)
 
 ## Half screwed on, a shell saves and loads through the game's own save file.
 func saved_and_loaded(shell: String) -> void:

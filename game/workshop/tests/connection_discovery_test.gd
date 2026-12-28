@@ -59,13 +59,13 @@ func run():
 	game.equipment.entries.clear();pin.free()
 	game.model.stock_pocket("wrong");game.selected_kind = "wrong"
 	aim(game,Vector3(-.25,0,1),Vector3(-.25,0,0))
-	expect(game.target.get("sid","") == "first" and game.hud.caption == "Select the bolt." and not game.ghost.visible,"Wrong selected part still reveals the exposed connection and required component")
+	expect(game.target.get("sid","") == "first" and game.hud.caption == "Wrong part" and not game.ghost.visible,"Wrong selected part still reveals the exposed connection and required component")
 	click(game)
-	expect(game.model.assemblies.frame.slots.first.is_empty() and game.hud.message == "Select the bolt.","Wrong-part click preserves the real model's compatibility gate")
+	expect(game.model.assemblies.frame.slots.first.is_empty() and game.hud.message == "Wrong part","Wrong-part click preserves the real model's compatibility gate")
 	# Aim at workpiece material beyond the small point radius. This used to be
 	# discarded because the selected part did not have placement permission.
 	aim(game,Vector3(-.37,0,1),Vector3(-.37,0,0))
-	expect(game.target.get("discovery_only",false) and game.hud.caption == "Select the bolt." and not game.ghost.visible,"Visible-workpiece discovery explains a wrong part beyond the precise hotspot")
+	expect(game.target.get("discovery_only",false) and game.hud.caption == "Wrong part" and not game.ghost.visible,"Visible-workpiece discovery explains a wrong part beyond the precise hotspot")
 	game.selected_kind = "bolt";game.model.stock_pocket("bolt")
 	aim(game,Vector3(-.299,0,1),Vector3(-.299,0,0))
 	expect(game.target.get("sid","") == "first" and not game.target.get("discovery_only",false) and game.ghost.visible,"A 9 mm aim offset beyond the small hotspot is assisted at an exposed connection")
@@ -78,9 +78,9 @@ func run():
 	# Proxy leniency cannot look through actual thick receiver material.
 	receiver_mesh.size.z = .16
 	aim(game,Vector3(-.25,0,1),Vector3(-.25,0,0))
-	expect(game.target.get("discovery_only",false) and game.hud.caption.contains("Step to one side") and not game.ghost.visible,"Actual receiver material blocks the same shallow route and leaves only surface context")
+	expect(game.target.get("discovery_only",false) and game.hud.caption.contains("Can't see from here") and not game.ghost.visible,"Actual receiver material blocks the same shallow route and leaves only surface context")
 	click(game)
-	expect(game.model.assemblies.frame.slots.first.is_empty() and game.hud.message.begins_with("Step to one side"),"Click agrees that the actual receiver obstruction still prevents fitting")
+	expect(game.model.assemblies.frame.slots.first.is_empty() and game.hud.message.begins_with("Can't see from here"),"Click agrees that the actual receiver obstruction still prevents fitting")
 	receiver_mesh.size.z = .10
 	var wall = StaticBody3D.new();wall.collision_layer = 1;game.add_child(wall)
 	var wall_shape = CollisionShape3D.new();var wall_box = BoxShape3D.new();wall_box.size = Vector3(2,2,.1);wall_shape.shape = wall_box;wall.add_child(wall_shape);wall.position.z = .5

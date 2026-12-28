@@ -6,7 +6,8 @@ not both. The shared ones are constants in `game/workshop/scripts/refusal.gd`.
 | Situation | Words |
 |---|---|
 | Something already in your hands / nothing in them | Hands full / Nothing in your hands |
-| The right part is in another pocket / not picked up | Wrong part / Get the … |
+| Another pocket holds the right part, yours the wrong one / nothing | Wrong part / Wrong pocket |
+| The right part isn't picked up yet / its drawer is empty | Get the … / None left |
 | An earlier part is missing | … first ("Washer first") |
 | A build or a step is unfinished | Finish the … |
 | The part can't get in from where you stand | Wrong side |
@@ -15,6 +16,9 @@ not both. The shared ones are constants in `game/workshop/scripts/refusal.gd`.
 | Something is in the way and has no name (it is outlined) | Something's in the way |
 | You are in the way | Step back |
 | Too far / no line of sight | Get closer / Can't see from here |
+| No line of sight from a rope | Go lower, Go higher / Try another rope |
+| What you carry is caught | Stuck: step back, Stuck: step closer |
+| Click where E is meant / nothing aimed at | Press E / Nothing there |
 | It belongs on another machine or stand | Use the … |
 | Stand, bench or shelf is full | Stand is taken / Bench is taken / No room left |
 | Nothing left to do there | Already fitted / Already there |
@@ -41,7 +45,7 @@ its text: `ask(control, words)` in the machine itself, `Refusal.to(machine, cont
 `Refusal.move(name)` and `Refusal.use(name)` for whatever drives the thing named. The control belongs to that one
 answer, until the next ask:
 
-- Show an answer straight after asking for it (`hud.toast`, a prompt).
+- Show an answer straight after asking for it: `hud.toast` for a press, `hud.tell` when nobody pressed, or a prompt.
 - Keep one for later with its `Refusal.way(words)`, and give both back with `Refusal.again()`. A machine's
   `blocked_reason` does that itself: read it with `hold_reason()`.
 - Several asks for one answer go through `Refusal.asked()`, so that an answer thrown away leaves nothing behind.

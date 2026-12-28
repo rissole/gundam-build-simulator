@@ -270,9 +270,9 @@ func _teleporter_physics(delta: float) -> void:
 		sending = maxf(0,sending-delta)
 		if sending == 0:
 			teleporter.pressed = false
-			var error := _way_error()
+			var error := Refusal.asked(_way_error)
 			if error.is_empty():ride.teleport()
-			else:game.hud.toast(error)
+			else:game.hud.tell(error)
 	_look_in -= delta
 	if _look_in <= 0:
 		_look_in = LOOK_SECONDS

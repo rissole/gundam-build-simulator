@@ -14,6 +14,7 @@ const World = preload("res://scripts/workshop_world.gd")
 const EquipmentFactory = preload("res://scripts/equipment_factory.gd")
 const ShaderWarmup = preload("res://scripts/shader_warmup.gd")
 const VisualModels = preload("res://scripts/visual_models.gd")
+const Payoff = preload("res://scripts/payoff.gd")
 ## Pad-era placement lives in workshop_world.gd; these are read through `game`.
 const FOOT_CENTER = World.FOOT_CENTER
 const PREP_BASIS = World.PREP_BASIS
@@ -88,9 +89,11 @@ var part_defs: Dictionary = {}
 var type_sources: Dictionary = {}
 var ghost: MeshInstance3D
 var ghost_material: StandardMaterial3D
-## Template for the green completion flash. Each flash fades its own copy; the
-## template exists from startup so the browser shader warm-up compiles it.
-var milestone_material: StandardMaterial3D
+## Template for the light on a finished build (payoff.gd). Each runs its own copy;
+## the template exists from startup so the browser shader warm-up compiles it.
+var milestone_material: ShaderMaterial
+## The dimmed hall and the band of light when a build or a section is finished.
+var payoff: Node
 var ghost_assembly_signature: String = ""
 ## The manual's one cone and edge arrow, shared by control and placement cues.
 var manual_cue_marker: Node3D
@@ -250,7 +253,7 @@ func _open_save() -> String:
 	restored_save = not staging and save.load_saved()
 	# Restored and supplied milestones are not new: no toast or chime at startup.
 	for id in builds:
-		prepared_flags[id] = build_prepared(id)
+		prepared_flags[id] = build_finished(id)
 		completed_flags[id] = build_complete(id)
 	return flag
 
@@ -276,8 +279,7 @@ func _teach_again() -> void:
 	equipment.get_equipment("service_crane").ride.controls_ui.teach_again()
 
 func _make_ghost() -> void:
-	milestone_material = primitives.new_material(Color(0.25,0.95,0.68,0.6),0,true)
-	milestone_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	milestone_material = Payoff.new_material()
 	ghost_material = primitives.new_material(SNAP_READY_COLOR,0.0)
 	ghost_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_DEPTH_PRE_PASS
 	ghost_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -303,10 +305,14 @@ func _make_guidance() -> void:
 	manual_placement_guidance = preload("res://scripts/manual_placement_guidance.gd").new()
 	add_child(manual_placement_guidance)
 	manual_placement_guidance.setup(self)
+	payoff = Payoff.new()
+	add_child(payoff)
+	payoff.setup(self)
 
 func _make_hud() -> void:
 	hud = HUD.new()
 	hud.game = self
+	hud.step_panel.given = save.given
 	add_child(hud)
 	hud.open_manual("foot")
 
@@ -417,6 +423,7 @@ func set_paused(value: bool) -> void:
 	if value and is_instance_valid(manual_control_guidance):manual_control_guidance.clear()
 	if value and is_instance_valid(manual_placement_guidance):manual_placement_guidance.clear()
 	if value and is_instance_valid(manual_cue_marker):manual_cue_marker.clear()
+	if value and is_instance_valid(payoff):payoff.cancel()
 	if desktop_input != null:desktop_input.capture_mouse(not value)
 	if hud:
 		hud.pause_panel.visible = value
@@ -600,8 +607,10 @@ func apply_carry_intent(body: WorkshopPart, delta: float) -> void:
 	var was_waiting = body.recovery_waiting
 	body.update_grip(delta)
 	if body.recovery_waiting and not was_waiting:
-		var caught: String = preload("res://scripts/player_names.gd").body(model,body)
-		hud.toast("Stuck: step back")
+		var id := body.get_instance_id()
+		hud.tell("Stuck: step back",func():
+			var part = instance_from_id(id)
+			return part != null and part.held and part.recovery_waiting)
 
 ## A build's solids: one collider a piece, all on the top build's body. Pocket hardware
 ## seldom has any, so most bolts change nothing and the solids already there stay.
@@ -790,24 +799,22 @@ func _state_changed() -> void:
 		for id in _variant_owners():components.refresh_model_variants(id)
 	if storage:storage.refresh()
 	for id in builds:
-		if build_prepared(id) and not prepared_flags.get(id,false):_milestone(id)
+		if build_finished(id) and not prepared_flags.get(id,false):_milestone(id,build_prepared(id))
 		if build_complete(id) and not completed_flags.get(id,false):_milestone(id)
-		prepared_flags[id] = build_prepared(id)
+		prepared_flags[id] = build_finished(id)
 		completed_flags[id] = build_complete(id)
 	var errors = model.integrity_errors()
 	assert(errors.is_empty(),"; ".join(errors))
 
-## A finished build glows and chimes; the build itself and the step panel show
-## the result, so no toast (AGENTS.md "Player-facing text", rule 5).
-func _milestone(owner: String) -> void:
-	if chime and DisplayServer.get_name() != "headless":chime.play()
-	var glow: StandardMaterial3D = milestone_material.duplicate()
-	var glowing_mesh: MeshInstance3D = bodies[owner].get_child(0)
-	glowing_mesh.material_overlay = glow
-	var tween = create_tween()
-	tween.tween_property(glow,"albedo_color:a",0.0,1.8)
-	tween.tween_callback(func():
-		if is_instance_valid(glowing_mesh) and glowing_mesh.material_overlay == glow:glowing_mesh.material_overlay = null)
+## A finished build dims the hall and lights up, and chimes; the build itself and
+## the step panel show the result, so no toast (AGENTS.md "Player-facing text",
+## rule 5). Nothing while a stage is prepared: that work isn't the player's. A build
+## finished by its "ready" milestone has never chimed, and adds no sound now
+## (user, 2026-12-29).
+func _milestone(owner: String, chimes: bool = true) -> void:
+	if staging or payoff == null:return
+	if chimes and chime and DisplayServer.get_name() != "headless":chime.play()
+	payoff.celebrate(owner)
 
 func reset_demo() -> void:
 	# Reloading restores the saved workshop, if any, or re-runs a --stage launch or
@@ -854,7 +861,7 @@ func run_stage(stage: String) -> String:
 		var unknown = "Unknown stage '"+stage+"'. Use one of: "+", ".join(Stages.ALL)
 		staging = false
 		set_paused(true)
-		if is_instance_valid(hud):hud.toast(unknown)
+		if is_instance_valid(hud):hud.tell(unknown)
 		# Headless suites already record the returned message. push_error would
 		# fail the regression runner, which treats every ERROR line as a failure.
 		if not automated_test:push_error(unknown)
@@ -894,7 +901,10 @@ func run_stage(stage: String) -> String:
 	staging = false
 	_teach_again()
 	set_paused(not error.is_empty())
-	if is_instance_valid(hud):hud.toast(stage_notice,error.is_empty());hud.refresh_session_status()
+	if is_instance_valid(hud):
+		if error.is_empty():hud.toast(stage_notice,true)
+		else:hud.tell(stage_notice)
+		hud.refresh_session_status()
 	if not error.is_empty():push_error("Stage "+stage+": "+error)
 	return error
 

@@ -271,10 +271,10 @@ func run() -> void:
 		game.model.move_assembly("drive_cog","held");game.model.install("door_lock","cog","drive_cog");game.mount_build("drive_cog")
 	var seat=Vector3(spec.lock.cog_seat[0],spec.lock.cog_seat[1],spec.lock.cog_seat[2])
 	expect(game.bodies.drive_cog.global_position.distance_to(seat)<.005 and (-game.bodies.drive_cog.global_basis.y).dot(Vector3.LEFT)>.999,"the cog sits on the shaft, facing into the room")
-	expect(room.action_error("lever")=="Lock pin out","the lever refuses with the pin out")
+	expect(room.action_error("lever")=="Insert the lock pin","the lever refuses with the pin out")
 	var at_lock=Vector3(-15.3,floor_y,5.4)
 	expect(await aim(game,"pin",at_lock)=="","the lock pin is in reach and unobstructed from the room")
-	expect(await aim(game,"lever",at_lock)=="Lock pin out","the lever is aimed at from the room and refuses with one reason")
+	expect(await aim(game,"lever",at_lock)=="Insert the lock pin","the lever is aimed at from the room and refuses with one reason")
 	var pin_out: Vector3=room.parts.pin.global_position
 	expect(room.request("pin").is_empty() and room.pin and is_equal_approx(room.parts.pin.global_position.x-pin_out.x,room.PIN_TRAVEL),"the pin goes in, toward the wall")
 	await settle(game)

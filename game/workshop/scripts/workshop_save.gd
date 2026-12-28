@@ -19,6 +19,9 @@ var _player: Array = []
 ## Saved {build: pose} of those that stood still, placed with the other loose ones once
 ## the hall is whole; null when nothing was loaded.
 var _standing: Variant = null
+## Loaded {"owner#page": [rows]} of the manual that no work of the player's put right
+## (manual_panel.gd). It only draws a bar: a save without it, or with it odd, still loads.
+var given: Dictionary = {}
 
 func _init(workshop: Node, save_path: String) -> void:
 	game = workshop
@@ -53,7 +56,12 @@ func snapshot() -> Dictionary:
 	var lift = game.equipment.get_equipment("chest_lift")
 	if (rope!=null and rope.attached()) or (lift!=null and lift.rider()!=null):player = game.player.global_transform
 	return {"format":FORMAT,"model":normalised_model(),"equipment":_equipment_snapshot(),"standing":game.components.standing(),
-		"player":[player.origin.x,player.origin.y,player.origin.z,player.basis.get_euler().y,game.camera.rotation.x]}
+		"player":[player.origin.x,player.origin.y,player.origin.z,player.basis.get_euler().y,game.camera.rotation.x],
+		"given":_given_rows()}
+
+func _given_rows() -> Dictionary:
+	var panel = game.hud.get("step_panel") if is_instance_valid(game.get("hud")) else null
+	return panel.given if panel != null else {}
 
 func _signature() -> int:
 	return JSON.stringify([normalised_model(),_equipment_snapshot()]).hash()
@@ -117,6 +125,9 @@ func load_saved() -> bool:
 				for gate in game.equipment.state_gate_errors():push_warning("Restored save: "+gate)
 			_player = data.get("player",[])
 			_standing = data.get("standing",{})
+			var rows: Variant = data.get("given",{})
+			for page in rows if rows is Dictionary else {}:
+				if rows[page] is Array:given[page] = rows[page].filter(func(row):return row is float).map(func(row):return int(row))
 			notice = "Restored your saved workshop."
 			restored = true
 		else:discard(error)

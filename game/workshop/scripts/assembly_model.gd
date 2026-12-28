@@ -357,7 +357,7 @@ func stock_pocket(kind: String) -> Dictionary:
 		changed.emit()
 		return {"ok":true,"index":index,"taken":0,"returned":0}
 	# Empty stock must never evict an unrelated stack.
-	if find_item(kind,"bin").is_empty():return {"ok":false,"error":"Drawer is empty"}
+	if find_item(kind,"bin").is_empty():return {"ok":false,"error":Refusal.NONE_LEFT}
 	if index < 0:index = pockets.find("")
 	var returned = 0
 	if index < 0:

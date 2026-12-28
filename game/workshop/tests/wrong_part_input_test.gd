@@ -73,7 +73,7 @@ func run() -> void:
 
 	driver.select_kind("h-24070");await frames(4)
 	var said: Array=await aim_all("foot","W-24__3001")
-	expect(said==["Select the W-24 washer."],"with H-24070 selected, the highlighted hole asks for its washer first, from every side ("+str(said)+")")
+	expect(said==["Wrong part"],"with H-24070 selected, the highlighted hole refuses it, from every side ("+str(said)+")")
 	expect(marked("washer") and not marked("h-24060") and not marked("h-24070"),"the washer's card is marked: it goes in before the bolt")
 	for sid in ["W-24__3001","W-24__3002"]:expect(game.model.install("foot",sid,game.model.find_item("washer","pocket")).ok,"supplied "+sid)
 	game.components.sync("foot");await frames(4)
@@ -86,7 +86,7 @@ func run() -> void:
 		said=await aim_all("foot",sid)
 		if said.is_empty():continue
 		seen+=1
-		expect(said==["Select the H-24060 bolt."],sid+" with H-24070 selected names the right bolt from every side ("+str(said)+")")
+		expect(said==["Wrong part"],sid+" with H-24070 selected refuses it from every side ("+str(said)+")")
 	expect(seen>0,"an H-24060 hole can be aimed at")
 	# Off the hole the sole's own holes answer; their carrier isn't fitted, so
 	# rolling the foot would not help (review 2026-12-24: 559 of 1,573 looks).
@@ -99,7 +99,7 @@ func run() -> void:
 	said=await aim_all("foot","H-24060__3002")
 	game.hud.toast_time=0
 	driver.click()
-	expect(toast()=="Select the H-24060 bolt." and str(game.model.assemblies.foot.slots["H-24060__3002"]).is_empty(),"the click says the same and fits nothing ("+toast()+")")
+	expect(toast()=="Wrong part" and str(game.model.assemblies.foot.slots["H-24060__3002"]).is_empty(),"the click says the same and fits nothing ("+toast()+")")
 	var lit: Color=card("h-24060").bg_color
 	expect(lit.r>.9 and lit.a>.5,"the click pulses the H-24060 card")
 	await frames(60)

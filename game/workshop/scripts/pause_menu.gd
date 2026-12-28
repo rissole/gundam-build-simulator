@@ -168,13 +168,17 @@ func refresh_session_status() -> void:
 func _save_clicked() -> void:
 	var error: String = hud.game.save.save_now()
 	confirm_quit = false
-	save_message = "Saved, with your position." if error.is_empty() else error
+	if not error.is_empty():
+		show_save_error(error)
+		return
+	save_message = "Saved, with your position."
 	refresh_session_status()
 
 ## A refused Save & quit or window close keeps the game paused here with the reason.
 func show_save_error(error: String) -> void:
 	save_message = error
 	refresh_session_status()
+	hud.tell(save_message)
 
 func _quit_clicked() -> void:
 	if not _saving() or confirm_quit or not hud.game.save.unsaved():

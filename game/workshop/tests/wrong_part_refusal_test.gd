@@ -91,14 +91,14 @@ func check(owner: String, page: Dictionary, carried: Array, wrong: Array[String]
 			var item: String = rival_uid(selected)
 			game.selected_kind = selected
 			var hidden: Array = others.get(selected,[])
-			# In another pocket: "Select"; in none: "Get". The card to pick is marked either way.
+			# In another pocket: "Wrong part"; in none: "Get the …". The card to pick is marked either way.
 			game.model.pockets[0] = "";game.model.pockets[1] = selected
 			var name: String = Names.pocket_part(game.model,right)
 			var got := refusal(aimed,hidden,item)
-			if got.at!=aimed.sid or got.text!="Get the %s."%name:wrong.append(pair+": "+str(got))
+			if got.at!=aimed.sid or got.text!="Get the %s"%name:wrong.append(pair+": "+str(got))
 			game.model.pockets[0] = right
 			got = refusal(aimed,hidden,item)
-			if got.at!=aimed.sid or got.text!="Select the %s."%name:wrong.append(pair+": "+str(got))
+			if got.at!=aimed.sid or got.text!="Wrong part":wrong.append(pair+": "+str(got))
 			if game.manual_placement_guidance.next_pocket().is_empty() and not open.values().has(selected):wrong.append(pair+": no card marked")
 			game.target = {"type":"component","owner":aimed.owner,"sid":aimed.sid}
 			var outlined: String = game.manual_placement_guidance.next_pocket()
@@ -119,8 +119,8 @@ func right_part() -> void:
 func hand_part() -> void:
 	var uid: String = rival_uid("pv-103")
 	var said := func():return game.components.placement_error("pelvis","pedestal",uid)
-	expect(said.call()=="Get the central pedestal.","an empty-handed player is told to get the hand part ("+said.call()+")")
-	expect(game.model.carry_item(uid).is_empty() and said.call()==game.model.set_down_first(),"with another in hand, to set that down first ("+said.call()+")")
+	expect(said.call()=="Get the central pedestal","an empty-handed player is told to get the hand part ("+said.call()+")")
+	expect(game.model.carry_item(uid).is_empty() and said.call()=="Hands full","with another in hand, that they are full ("+said.call()+")")
 	game.model.release_item("bin")
 	game.model.assemblies.pelvis.slots.pedestal = ""
 	for held in [uid,rival_uid("pv-102-l")]:

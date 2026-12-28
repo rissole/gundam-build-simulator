@@ -11,7 +11,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | --- | --- | --- |
 | PT1 to PT3 arrows | `R1`, `swarm/PT1` | `manual_cue_marker.gd`, `manual_control_guidance.gd`, `manual_placement_guidance.gd` |
 | PT6 placement | merged 29 Dec | |
-| PT5, PT8 look, PT11 feedback on screen | `PT5`, `swarm/PT5` | `hud.gd`, `manual_panel.gd`, `workshop.gd` `_milestone` |
+| PT5, PT8 look, PT11 feedback on screen | merged 29 Dec | |
 | PT7, PT10 workbench turning | `PT7`, `swarm/PT7` | `work_stands.gd`, `desktop_input.gd`, `coil_winder.gd`, `engine_crank.gd` |
 | PT8 wording, PT13 full hands | `PT8`, `swarm/PT8` | Refusals everywhere else first; the files above last, after their merges |
 | PT9, PT12, PT14, PT15 crane keys, zoom, silence, floating lamps | merged 29 Dec | |
