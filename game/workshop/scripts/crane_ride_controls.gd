@@ -14,8 +14,6 @@ var panel: PanelContainer
 var reason: Label
 ## Made on the first ride: the HUD, whose caps it uses, comes after the crane.
 var keys: Keys
-## Where the used keys are kept. A player's launch only, as the save is; tests name their own.
-var keys_path := ""
 ## The hook a tick ago, and the way each key held then drives it.
 var _hook_was := Vector3.ZERO
 var _held := {}
@@ -30,7 +28,6 @@ func setup(controller: Node3D) -> void:
 	reason.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	reason.add_theme_font_size_override("font_size",15)
 	panel.hide()
-	if not ride.game.automated_test and ride.game.is_inside_tree() and ride.game.get_tree().get_script() == null:keys_path = Keys.PATH
 
 func open() -> String:
 	var error: String = ride.operate_error()
@@ -44,11 +41,17 @@ func open() -> String:
 	ride.take_over()
 	game.desktop_input.capture_mouse(true)
 	if keys == null and is_instance_valid(game.get("hud")):
-		keys = Keys.new();add_child(keys);keys.setup(game.hud,keys_path)
+		keys = Keys.new();add_child(keys);keys.setup(game.hud,game.crane_keys_path)
 	if keys != null:keys.begin()
 	_held = {}
 	_refresh()
 	return ""
+
+## A new player: the next ride shows every key again.
+func teach_again() -> void:
+	Keys.forget(ride.game.crane_keys_path)
+	if keys != null:keys.queue_free()
+	keys = null
 
 func shut() -> void:
 	if not is_open:return

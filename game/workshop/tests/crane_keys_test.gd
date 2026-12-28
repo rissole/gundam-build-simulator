@@ -12,8 +12,8 @@ func run() -> void:
 	if not await start("pelvis"):finish();return
 	bind();driver=PlayerDriver.new(game)
 	await frames(2)
-	expect(ride.controls_ui.keys_path.is_empty(),"a test never writes the player's own file")
-	ride.controls_ui.keys_path=KEPT
+	expect(game.crane_keys_path.is_empty(),"a test never writes the player's own file")
+	game.crane_keys_path=KEPT
 	var error: String=await driver.teleport_to_crane()
 	expect(error.is_empty() and ride.rider()!=null and ride.controls_ui.keys==null,"on the platform, nothing shows before the controls are taken: "+error)
 	await take_controls()
@@ -47,7 +47,8 @@ func run() -> void:
 	driver.tap(KEY_Q);await frames(2)
 	await take_controls()
 	expect(ride.controls_ui.is_open and not ride.controls_ui.keys.visible,"with every key used, the next ride shows none")
-	# Another launch, another stage or a new workshop reads the same file.
+	driver.tap(KEY_Q);await frames(2)
+	# Another launch reads the same file. A new player starts without it (orientation_test).
 	var again := Keys.new();root.add_child(again);again.setup(game.hud,KEPT);again.begin()
 	expect(again.done() and not again.visible,"nor does the next launch")
 	again.free()
@@ -55,7 +56,9 @@ func run() -> void:
 	again=Keys.new();root.add_child(again);again.setup(game.hud,KEPT);again.begin()
 	expect(again.visible and not again.done(),"a spoilt file only teaches the keys again")
 	again.free()
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(KEPT))
+	ride.controls_ui.teach_again()
+	await take_controls()
+	expect(shown()=="W A S D Space C" and not FileAccess.file_exists(KEPT),"a new player's first ride shows every key: "+shown())
 	finish()
 
 func take_controls() -> void:

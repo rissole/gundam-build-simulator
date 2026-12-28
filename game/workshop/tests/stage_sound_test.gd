@@ -4,6 +4,7 @@ extends "res://tests/kit/harness.gd"
 ## the loading bar, then the stage runner working the real machines. The finish
 ## chime never plays headless, so this plays it all through the build.
 const STAGE := "foot_sole"
+var CRANE_KEYS := "user://crane-keys-stage-test-%d.json"%OS.get_process_id()
 var game: Node
 ## What played with the sound on, by player.
 var heard := {}
@@ -36,13 +37,16 @@ func names(from: Dictionary) -> String:return str(from.keys().map(func(player):r
 func run() -> void:
 	var Workshop = load("res://scripts/workshop.gd")
 	Workshop.menu_start = STAGE
-	game = instantiate_workshop(self,{"automated_test":false})
+	var used := FileAccess.open(CRANE_KEYS,FileAccess.WRITE);used.store_string('["W"]');used.close()
+	game = instantiate_workshop(self,{"automated_test":false,"crane_keys_path":CRANE_KEYS})
 	while not game.started or game.staging:
 		await process_frame
 		if game.staging and game.chime != null and not game.chime.playing:game.chime.play()
 		listen()
 	Workshop.menu_start = null
 	expect(game.stage_notice.begins_with("Started at"),"the stage picker's launch builds the stage: "+game.stage_notice)
+	expect(FileAccess.file_exists(CRANE_KEYS),"whoever picks a later stage still knows the crane's keys they used")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(CRANE_KEYS))
 	expect(played.size() > 2 and played.has(game.chime),"machines and the chime play while it builds: "+names(played))
 	expect(heard.is_empty(),"none of them is heard: "+names(heard))
 	expect(not game.chime.playing,"a chime still ringing at the end is cut off, not let through")

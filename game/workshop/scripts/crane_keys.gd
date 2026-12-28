@@ -1,9 +1,10 @@
 extends HBoxContainer
 ## The crane's keys, on screen while the player rides until each one has moved the
 ## crane: W A S D as they lie on the keyboard, Space up and C down (on foot C
-## crouches). A used key's cap goes and never comes back; what is left shows on the
+## crouches). A used key's cap goes and stays away; what is left shows on the
 ## next ride (playtest 2026-12-29). Remembered beside the save, not in it: whoever
-## starts another stage or a new workshop still knows the keys.
+## restarts or picks another stage still knows the keys. Forgotten when a game starts
+## in the orientation room, where a new player does (workshop.gd _teach_again).
 const PATH = "user://crane-keys.json"
 const LETTERS = {KEY_W:"W",KEY_A:"A",KEY_S:"S",KEY_D:"D",KEY_SPACE:"Space",KEY_C:"C"}
 const TRAVEL = [KEY_W,KEY_A,KEY_S,KEY_D]
@@ -97,6 +98,9 @@ func _recall() -> void:
 	if json.parse(FileAccess.get_file_as_string(path)) != OK or not json.data is Array:return
 	for code in LETTERS:
 		if LETTERS[code] in json.data:used[code] = true
+
+static func forget(kept: String) -> void:
+	if not kept.is_empty() and FileAccess.file_exists(kept):DirAccess.remove_absolute(ProjectSettings.globalize_path(kept))
 
 func _remember() -> void:
 	if path.is_empty():return

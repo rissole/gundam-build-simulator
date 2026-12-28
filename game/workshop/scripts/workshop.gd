@@ -74,6 +74,8 @@ var stage_notice: String = ""
 var staging: bool = false
 ## The save slot. Empty (no saving) unless this is a normal launch; tests opt in.
 var save_path: String = ""
+## Where the crane keys a player has used are kept (crane_keys.gd). A player's launch only, as the save is; tests name their own.
+var crane_keys_path: String = ""
 var save: RefCounted
 var scripted_controls: Dictionary = {}
 var config: Dictionary
@@ -237,8 +239,9 @@ func _open_save() -> String:
 	# Player launches keep a save; tests and tools (custom SceneTree scripts) never
 	# touch it. A --stage launch starts from its stage, never the save, but Save
 	# overwrites the slot with the progress made from there.
-	if save_path.is_empty() and not automated_test and get_tree().get_script() == null:
-		save_path = Save.PATH
+	if not automated_test and get_tree().get_script() == null:
+		if save_path.is_empty():save_path = Save.PATH
+		crane_keys_path = preload("res://scripts/crane_keys.gd").PATH
 	save = Save.new(self,save_path)
 	staging = not start_stage.is_empty()
 	# Closing the window is Save & quit (see _notification).
@@ -256,6 +259,7 @@ func _place_player_and_stock() -> void:
 	# A fresh workshop starts in the orientation room behind the west wall.
 	var room = equipment.get_equipment("orientation")
 	if room != null and not room.released:player_controller.spawn(room.start_pose())
+	_teach_again()
 	storage = preload("res://scripts/part_storage.gd").new(self)
 	add_child(storage)
 	storage.setup()
@@ -263,6 +267,13 @@ func _place_player_and_stock() -> void:
 	# After the hall's shelving exists, so a saved spot it now fills is seen.
 	save.place_builds()
 	save.place_player()
+
+## Play starting in the orientation room, by a new workshop or that stage, may be a
+## second person's on this computer: what the last one learnt is forgotten.
+func _teach_again() -> void:
+	var room = equipment.get_equipment("orientation")
+	if staging or room == null or room.released:return
+	equipment.get_equipment("service_crane").ride.controls_ui.teach_again()
 
 func _make_ghost() -> void:
 	milestone_material = primitives.new_material(Color(0.25,0.95,0.68,0.6),0,true)
@@ -881,6 +892,7 @@ func run_stage(stage: String) -> String:
 	# The prepared stage is the baseline: only the player's own progress is unsaved.
 	save.settle()
 	staging = false
+	_teach_again()
 	set_paused(not error.is_empty())
 	if is_instance_valid(hud):hud.toast(stage_notice,error.is_empty());hud.refresh_session_status()
 	if not error.is_empty():push_error("Stage "+stage+": "+error)

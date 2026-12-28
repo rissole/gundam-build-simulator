@@ -6,6 +6,7 @@ extends "res://tests/kit/harness.gd"
 ## FAB-1's wreck and the backup manual's case at the stair foot, saved state, the
 ## stair down to the hangar, and later stages starting past the room.
 const Stages = preload("res://scripts/build_stages.gd")
+var CRANE_KEYS := "user://crane-keys-orientation-test-%d.json"%OS.get_process_id()
 func _initialize() -> void:call_deferred("run")
 
 func step_title(game: Node) -> String:
@@ -107,13 +108,19 @@ func effects_all(room: Node, on: bool) -> bool:
 	var state: Array = room.effects_state()
 	return state.size() == 3 and state.all(func(effect):return effect.on == on)
 
+func used_crane_keys() -> void:
+	var file := FileAccess.open(CRANE_KEYS,FileAccess.WRITE);file.store_string('["W"]');file.close()
+
 func ray_hits(game: Node, from: Vector3, to: Vector3, body: Node) -> bool:
 	var hit: Dictionary = game.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from,to,PhysicsLayers.WORLD))
 	return not hit.is_empty() and hit.collider == body
 
 func run() -> void:
-	var game=instantiate_workshop(self)
+	# Somebody rode the crane on this computer before: a new workshop forgets it.
+	used_crane_keys()
+	var game=instantiate_workshop(self,{"crane_keys_path":CRANE_KEYS})
 	await settle(game)
+	expect(not FileAccess.file_exists(CRANE_KEYS),"a new workshop teaches the crane's keys again")
 	var room=game.equipment.get_equipment("orientation")
 	var spec: Dictionary=room.spec
 	expect(room!=null and room.manual=="none" and room.door=="closed" and not room.released,"a fresh workshop has no manual and a closed door")
@@ -375,8 +382,10 @@ func run() -> void:
 	game.free()
 	await frames(2)
 	# A stage launch supplies the room and starts in the hangar.
-	var staged=instantiate_workshop(self)
+	var staged=instantiate_workshop(self,{"crane_keys_path":CRANE_KEYS})
 	await frames(2)
+	used_crane_keys()
+	expect((await staged.run_stage("orientation")).is_empty() and not FileAccess.file_exists(CRANE_KEYS),"and so does the orientation room picked as a stage")
 	staged.set_paused(false)
 	var error: String=await Stages.new(staged).run_to("foot")
 	await frames(2)

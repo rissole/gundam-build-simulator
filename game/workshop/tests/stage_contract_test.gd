@@ -21,6 +21,7 @@ class Handover extends "res://scripts/workshop.gd":
 	func _init() -> void:save=SettledSave.new()
 	func _ready() -> void:pass
 	func set_paused(value: bool) -> void:paused=value
+	func _teach_again() -> void:pass
 	func create_stage_runner() -> RefCounted:return runner
 func _initialize() -> void:call_deferred("run")
 func run() -> void:
