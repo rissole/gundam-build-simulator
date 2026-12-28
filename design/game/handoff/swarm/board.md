@@ -5,20 +5,49 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## Current shift
 
-**Codex weekly guard, including after compaction.** Every worker and coordinator checks `~/.local/share/christmas-swarm/PAUSE` and adjacent `status.json` before dispatch, merge or new scope and at least every 15 minutes while working. Bound waits. Relay the guard in all briefs. Hold work when `checkpoint_now` is true or the sample is missing, expired or older than 15 minutes. The probe uses the lower of fresh session and live weekly readings, and warns if another interval’s drop plus one point could reach the reserve. A sticky PAUSE or actual weekly remaining at or below 35% stops new work immediately. Alert everyone, finish only the smallest safe write, preserve staged and dirty edits and jobs. No killing, forced commits, merges or cleanup. Record each packet's refs, changes, checks, jobs, blockers and exact next action here. Report and end turns. No automatic restart on reset. Resume only by explicit direction and after checking the guard and dispatch procedure.
+**HOLD, 29 Dec 2026 00:10 AEDT. Prepared for a new lead; nothing is running.** Start only when the user says so. The user is giving feedback first: it gets planned here before the start and outranks the order below.
 
-**Resumed by user 27 Dec 10:24 AEDT. Five simultaneous delivery lanes for this run.** **HOLD 15:26 AEDT, 36% live and session, checkpoint_now true.** Guard margin reaches reserve even with zero further drop. All agents stood down. No automatic restart. On explicit resume check guard, jobs and refs first. Main follow-up 52056582305 still running at checkpoint AEDT, reset 3 Jan 09:31 AEDT. All agents check guard before transitions and within 15 minutes, waits ≤5 minutes. Plan context limits. Eight trees. Local recovery file `pause-20261227.md`. No raw private history on GitHub.
+**Main:** game code is batch 41, `471837d8`, all runs green, web build deployed 28 Dec 13:00. Later commits are documents and Codex setup only. Batches 32 to 41 were led by Astra in Codex.
 
-- **Batch 40 published on main df31312c, remote verified.** Routine 52050159515, stage 52050177499 and main follow-up 52051887082 passed. User reconfirmed stage_sequence_test once per batch. Six remote branches retired. **Batch 41 published on main 471837d8, remote verified.** Routine 52054923015 and stage 52054937004 passed. Five remote branches retired. Includes A9 09a01a94 CI 52048779283, WB4 635c8377 CI 52051028415, BT1 63c3cd35 CI 52052566389 and L7 8b9f4d77 CI 52052214440. Independent reviews passed. Combined checks /private/tmp/m41-leg.log passed, timing warning.
-- Integration BPI3 c1–2 chambers in BPI1 swarm/BPI3a 9f372307 from fa33e36d with four audited M28 paths from f48c12f3. 79 paths scanned. d6a4a529 CI 52053165889 failed manual_order_test only. Walker now records individual stops, all 1447 rows passed. CI 52055139672 session 34245 still running at hold. Collect result. Evidence verification/bpi3. Fresh review on green fa33e36d..9f372307. /private/tmp/swarm41-rings.py checks four pages. Keep compact delivery. Next c3–4 low bed.
-- Integration L8 harness in L6d swarm/L8 from 8b9f4d77. H06/07 left gantry then D04/05. Leg generator, gameplay, stage, manual, stock, tests and L8 handoff. Workshop beam_support owns restraint, holder, authored layout recipe and tests to clear LG-260 and LG-200. Held, no commits. Next correct LG-260-A/B webs in models/leg-3d02/leg-3d02.blend, detail_export.py and leg-3d02-thigh-armour.glb, regenerate via author_visual_models.py then rerun driver and gantry checks. L8-handoff.md and Godot 1 result regressions-20261227T041525.242801Z. LG-260-A/B holes 3 and 4 need axial driver clearance in leg-3d02.blend and thigh GLB. 94 inputs passed. Beam guides in layout, passive_joint_restraints and leg_holder_look, tests. Isolated restraint rerun /private/tmp/L8-beam-3.log passed all eight cases (116.6 s). No active jobs. No L9 before player feedback.
-- Modelling M32 fan_fixes private M7 swarm/M7 812beb91..fd21d7ec. m32_review held, no verdict. Blender session 57692 exited, collect verification/review-20261227T152628/fan.log and check texture EXIF and GLB images before verdict. BP-529 flats and BP-532 lip corrected per M29, source and GLB passed. M32 handoff and texture scan complete. See models/boosters/work/m32/{design,build1,verify1}.log. Small fan source, blend, GLB, fan.py, checks and handoff. All 559 BP numbers accounted for. M30 blockers fixed M31 reviewed. Follow M31 transfer list for neck, brow and fin. Turn left BP-667 and regenerate catch fastener poses when activated. M21–22 and M24–32 explicit files only alongside gameplay. Never publish private history.
-- Build Sequence BT1 and Workshop WB4 reviewed and integrated. R1 and A4 available, preserve two untracked mast concepts. Look cleared C+B and waits for new designs. Keep head set piece parked.
+### Start here
 
-Player questions stay in the [playtest checklist](../../robot-workshop-playtest-checklist.md). No player acceptance or rendered review inferred. Timing warnings remain. See [recovery](../../christmas-swarm-plan.md#dispatch-and-recovery).
+1. Read this section, then [Dispatch and recovery](../../christmas-swarm-plan.md#dispatch-and-recovery). Check `git worktree list`, `git status` in each worktree, and that no Godot, Blender or agent is running.
+2. **Quota.** The 35% weekly reserve is Codex's only (user, 27 Dec). It read 100% at 00:01 on 29 Dec. Before any Astra job read `~/.local/share/christmas-swarm/status.json`: no launch if `PAUSE` exists, `checkpoint_now` is true or the reading is over 15 minutes old. The probe doesn't run while the Mac sleeps. A lead running in Codex follows `.codex/swarm.md` as well.
+3. **Lanes.** The user has twice asked for five instead of the plan's two (26 and 27 Dec). This Mac's limits stand: one Blender, two Godots. Builders never all stop for look work.
+4. Merging to main when tests, `stage_sequence_test` and a fresh review pass is authorised. `/private/tmp` is cleared by a restart: keep evidence in `game/workshop/verification/`.
+
+### Open packets, in this order where they share files
+
+| Packet | Where | State | Next action |
+| --- | --- | --- | --- |
+| **BPI3 booster chambers** | `BPI1`, `swarm/BPI3a` `9f372307`, clean, pushed | Built, run 52055139672 green. **Not reviewed.** Conflicts with main in `regions.json`, `workshop-layout.json` and `shelf_aim_test.gd` | Merge main in, keep the hand-kept `restraints`, regenerate layout and lettering, fix the test by hand. Push, green run, fresh review of the whole branch, merge. Then chamber pages c3 and c4, the low bed |
+| **L8 front thigh** | `L6d`, `swarm/L8` `91bf7a19`, clean, local only | Checkpoint, not for merge. H06 and H07 work, but `leg_armour_test` fails: webs of LG-260-A and B block the driver at the upper two seats of each bracket. `L8-handoff.md` is on the branch | Open the webs in `models/leg-3d02/leg-3d02.blend`, `detail_export.py` and `leg-3d02-thigh-armour.glb`, run `author_visual_models.py`, rerun the driver and gantry checks. Then D04 and D05. **Shares seven files with BPI3: merge BPI3 first**, then main into L8 |
+| **M32 fan fixes** | `M7`, `swarm/M7` `fd21d7ec`, clean, **never push** | Source and model checks pass; review stopped without a verdict | Fresh review of `812beb91..fd21d7ec` with `verification/review-20261227T152628/fan.log`. Six files go to main only with the fan's playable steps (`M32-handoff.md`, then `M31`, on the branch) |
+
+Free worktrees: `A4` (`swarm/WB4`, merged; keep the two untracked mast pictures) and `R1` (`swarm/BT1`, merged). Private, never push: `swarm/M2`, `M3`, `M3-tree`, `M7`, `BP1`, `CH1`, `R1` (the branch, not the worktree). Copy finished files by path to a branch from main, clean and scan them (`swarm-check-private.py` in `BPI1/game/workshop/verification/paused-bpi1/`), one squashed commit.
+
+### Where the robot stands
+
+| Part | Playable | Modelled or designed, not playable |
+| --- | --- | --- |
+| Left leg | All but L8 | |
+| Right leg | Short build | L9 waits until the user has played the left leg |
+| Chest | Base, 215 pieces, 49 pages | 3,776 more pieces in `assets/chest/rest/`, loaded by nothing ([how to add a page](CM1-handoff.md)) |
+| Boosters and backpack | Bands and pumps on the benches; the robot still wears the old compact pack | Remaining booster models on `swarm/M7`; 348 pages designed |
+| Arms | Old delivery | [Whole left arm](A3g-handoff.md) designed, 2,406 pieces. No models. A3g, A8 and A9 list the open checks |
+| Head | Old delivery | Not started |
+
+**Proposed next, not yet approved:** on 27 Dec the user said "i still see no properly modelled backpack, chest, helm". So one lane shows the finished chest and booster models on the visible robot before their steps exist, and Look restarts the head. Left leg and chambers go on beside it. It must keep to the web build's size: the unloaded chest models alone are 49 MB.
+
+### With the user
+
+- **Left calf walkway.** L7 made HIGH rise to 4.35 m instead of 3.20 m once both calf shells are on. The leg rig is accepted equipment and no yes is recorded. Judge at `--stage=left_calf`, Left calf, STEP 27 OF 30, "Bridge panel". Until answered, don't extend it to the right leg.
+- No player verdict is recorded for anything added in batches 32 to 41: [playtest checklist](../../robot-workshop-playtest-checklist.md).
+- Decided 26 and 27 Dec: no player undo; engine look A, brighter metal only; finished booster models go to main with their playable steps.
 
 ## Earlier shifts
 
+- **27 Dec 15:26: Astra's run stopped at the Codex reserve (36%).** Batch 41 on main `471837d8`: A9 `09a01a94`, WB4 `635c8377`, BT1 `63c3cd35`, L7 `8b9f4d77`; runs 52054923015, 52054937004 and main's 52056582305 green. Batch 40 on main `df31312c`: runs 52050159515, 52050177499, 52051887082 green. All reviewed.
 - Batch 39 includes A6 486411c1, A7 9be3958d, A3d 5fefba22, A3e 7d8292f4 and cheek correction 1326aba8, WB2 4d90cd7d with 48/45 drawer correction and L6f a19ce120. Reviews passed. CI 52035880476, 52039554432, 52037744073 and 52040974763 after fixing incomplete command list failure 52039284166. Five combined cases passed.
 
 
@@ -157,15 +186,20 @@ Coordinator replaces this block as work changes. Follow [Dispatch and recovery](
 | L6a service block, U-loop, manifolds | Integration | on main; left leg 63 steps; stage check green (run 51741656613). Each arrives as one lump: single-piece proposal for Build Sequence in `L6-handoff.md` | `c4cd6d35` | |
 | L6b thigh pipes, hoses, harness | Integration | merged with F10 in batch 11 | `b968167f` | |
 | L5 | Integration | EN3 and EN4 merged | 03cd8813 | |
-| L6c–L9 | Integration | V08 merged, V10 and V12 next, L7–9 waiting | `cfaf46af` | L9 needs finished left leg played |
+| L6c–L7 | Integration | on main (batches 36 to 41) | `8b9f4d77` | |
+| L8 front thigh plate and brackets | Integration | checkpoint, see Current shift | `91bf7a19` | LG-260 webs |
+| L9 right leg | Integration | not started | | user plays the left leg |
+| BPI1, BPI2 booster bands and pumps | Integration | on main | `bc6ff961`, `6d7a98da` | |
+| BPI3 booster chambers | Integration | see Current shift | `9f372307` | merge conflicts, review |
+| A3b–A3g, A5–A9 left arm from single pieces | Build Sequence | designs on main | `09a01a94` | models |
 
 ## Slots on this Mac
 
 | Slot | Booked by |
 | --- | --- |
-| Blender (1) | M27 power coils in M7 |
-| Godot (2) | One for L6f, one BPI2. Long runs on GitHub |
-| Astra (1) | No external job active. Power coils use Blender. Recheck remaining chest jobs against the current inventory before booking |
+| Blender (1) | Free |
+| Godot (2) | Free. Long runs on GitHub |
+| Astra (1) | Free. Check the quota status first |
 
 ## Rulings
 
