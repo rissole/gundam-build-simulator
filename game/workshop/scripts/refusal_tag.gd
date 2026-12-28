@@ -13,7 +13,7 @@ const PADDING := Vector2(72,9)
 const SPACE := 10.0
 const CORNER := 5
 ## Longer reasons wrap at this width, about the pocket bar's.
-const WIDEST := 760.0
+const WIDEST := 800.0
 ## Its lower edge, up from the bottom of the screen: just above the line that names what is
 ## carried, and one line of text stays below the crane's key caps (crane_keys.gd).
 const ABOVE_BOTTOM := 136.0

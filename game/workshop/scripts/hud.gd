@@ -581,5 +581,6 @@ func _process(delta: float) -> void:
 	if game.paused:return
 	_quiet_left = maxf(0.0,_quiet_left-delta)
 	quiet_panel.visible = _quiet_left > 0.0
-	# Both at once, the quiet panel stands on the red banner.
+	# It never shrinks by itself after a longer text. Both at once, it stands on the red banner.
+	quiet_panel.size.y = 0
 	quiet_panel.position.y = refusal_tag.position.y-quiet_panel.size.y-8 if refusal_tag.visible else root.size.y-QUIET_ABOVE

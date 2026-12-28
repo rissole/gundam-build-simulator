@@ -79,7 +79,10 @@ func told() -> void:
 	expect(game.paused and not tag().visible,"the menu opens without the hall's tag")
 	driver.tap(KEY_ESCAPE);await frames(2,false)
 	expect(tag().visible and tag().label.text==held and not tag().shaking() and game.hud.toast_time>Tag.TOLD-.2,"and closing it brings the machine's reason back: %.1f s left"%game.hud.toast_time)
+	game.hud.toast("A long line that takes up several rows of the quiet panel. ".repeat(6),true);await frames(3,false)
+	var tall: float=game.hud.quiet_panel.size.y
 	game.hud.toast("Done",true);await frames(2,false)
+	expect(tall>80 and game.hud.quiet_panel.size.y<50 and game.hud.quiet_panel.position.y>middle.y,"after a long text the quiet panel is small again: %.0f, then %s"%[tall,game.hud.quiet_panel.get_rect()])
 	expect(tag().visible and tag().label.text==held and game.hud.quiet_panel.visible,"a success leaves it up beside the quiet panel")
 	expect(not tag().get_rect().intersects(game.hud.quiet_panel.get_rect()),"neither covers the other: %s, %s"%[tag().get_rect(),game.hud.quiet_panel.get_rect()])
 	# A press while it is up: its own reason, then the machine's again.
