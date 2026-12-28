@@ -1,13 +1,16 @@
-"""Chamber screw and wedge rings at Workbench 4. Run after author_booster_parts.py."""
+"""Chamber screw and wedge rings at Workbench 4, and the two chambers on the low bed.
+Run after author_booster_parts.py."""
 import argparse
 import json
 import math
+import re
 import struct
 import sys
 from collections import defaultdict
 from itertools import product
 
 sys.dont_write_bytecode = True
+import chamber_storage
 from author_core_parts import act, mul, flip, about, from_quaternion
 from author_pump import HERE, ROOT, ASSETS, OUT, SHARED, text
 from glb_io import read, subset
@@ -17,6 +20,10 @@ from glb_io import read, subset
 LEVEL = from_quaternion([.0075085, .0970332, -.0767842, .9922864])
 PIVOT = [-.01379301044, -2.07269506809, -.00272361296]
 TITLE = "Booster chamber rings"
+CHAMBERS = "Booster chambers"
+# The flares' solids by height on the engine axis: [from, to, radius, radius at the top].
+FLARE = [(-1.935,-1.90,.478,.478), (-1.90,-1.73,.385,.362), (-1.73,-1.54,.338,.264),
+         (-1.54,-1.365,.264,.171), (-1.365,-1.345,.285,.285)]
 
 
 def vec(v):
@@ -171,11 +178,97 @@ def ring(reg, unit, pages, profiles):
     return build,assembly
 
 
+def chamber_solids(family, height):
+    """Round solids for the pieces round the flare's axis, open where the piece is. The fuel
+    ring's stays inside its screws' pockets, so a hand and an eye reach their heads."""
+    def ring(low, high, radius, far, bore=None):
+        solid = dict(type="ring",radius=radius,far=far,height=round(high-low,4),position=[0,round((low+high)/2-height,5),0])
+        return solid if bore is None else dict(solid,bore=bore)
+    if family=="BP-157":
+        return [ring(*band) for band in FLARE]
+    if family=="BP-159":
+        return [ring(-1.345,-1.2375,.256,.256,.205)]
+    if family=="BP-161":
+        return [ring(-1.765,-1.735,.5,.5,.47)]
+    return []
+
+
+def chamber(reg, unit, pages):
+    """One flare on its pads on the low bed, the way up it is drawn (WB3)."""
+    name = "booster_chamber_"+str(unit)
+    ids = [slot for page in pages for slot in page["slots"]]
+    groups = defaultdict(list)
+    for uid in ids:
+        groups[reg["sources"][uid]["seat"]].append(uid)
+    root = ids[0]
+    assert len(set(ids)) == 28 and groups["BP-157"] == [root]
+    requires = {"BP-157":[], "BP-158":["BP-157"], "BP-159":["BP-158"], "H-10035@fuel":["BP-159"],
+                "BP-160":["H-10035@fuel"], "BP-161":["BP-160"], "H-10035@armour":["BP-161"]}
+    # Aim at the metal beside the axis, where it is seen from both long sides of the bed.
+    rim = {"BP-158":.158, "BP-159":.23, "BP-161":.485}
+    slots = {}
+    for uid in ids:
+        s = reg["sources"][uid]
+        kind = reg["shared_kinds"].get(s["family"],s["family"].lower())
+        spec = dict(accepts=kind,label=reg["parts"][kind]["title"],pose_source=uid,
+                    requires=[sid for key in requires[s["seat"]] for sid in groups[key]])
+        solids = chamber_solids(s["family"],s["position"][1])
+        if solids:
+            spec["collision_shapes"] = solids
+        if s["seat"] in rim:
+            spec["target_offset"] = [rim[s["seat"]],0,0]
+        slots[uid] = spec
+
+    def fit(key):
+        return dict(op="fit",slots=groups[key])
+
+    def view(title, sources, context, direction, offsets):
+        return [dict(title=title,sources=sources,context=context,direction=direction,up=[0,1,0],
+                     offsets=offsets,context_padding=.04)]
+
+    first, second = [page["slots"] for page in pages]
+    lift = {"BP-158":.12, "BP-159":.24, "H-10035@fuel":.42, "BP-161":.24}
+    offsets = {uid:[0,lift[key],0] for key in lift for uid in groups[key]}
+    for key, out in (("BP-160",.09),("H-10035@armour",.10)):
+        for uid in groups[key]:
+            x, _, z = reg["sources"][uid]["position"]
+            offsets[uid] = vec([x/math.hypot(x,z)*out,0,z/math.hypot(x,z)*out])
+    manual = [
+        dict(title="Flare",goal="Lay the throat ring in the groove on the flare's neck. Set the lower fuel ring on it and drive the eight screws.",
+             slots=first[1:],view="components",objectives=[fit(k) for k in ("BP-158","BP-159","H-10035@fuel")],
+             diagram_views=view("Flare",first,[],[.7,.75,1],{k:offsets[k] for k in first[1:]})),
+        dict(title="Armour ring",goal="Screw the eight spokes into the flare's rib. Lower the armour ring round their tips and drive the eight screws.",
+             slots=second,view="components",objectives=[fit(k) for k in ("BP-160","BP-161","H-10035@armour")],
+             diagram_views=view("Armour ring",second,first,[.7,.75,1],{k:offsets[k] for k in second}))]
+    support = "chamber_bed_"+str(unit)
+    # The drawing's height on the engine axis, stood on the pads by the flare's wide end.
+    home = [chamber_storage.FLARES[unit-1], round(chamber_storage.PAD-FLARE[0][0]+reg["sources"][root]["position"][1],5), chamber_storage.ROW_Z]
+    parent = dict(id=name,definition=name,label="Booster chamber",base=root,location="support:"+support,
+                  home=home,home_rotation_degrees=[0,0,0])
+    assembly = dict(title="Booster chamber",carry_class="equipment",interaction="components",root_slot=root,
+                    frame_source=root,render_groups=True,milestones=dict(ready=ids),slots=slots,manual=manual)
+    return parent,assembly,support
+
+
+def chapters(lines, made):
+    """The generated chapters, in order, before the backpack's."""
+    for name, *_ in made:
+        i = next((i for i,l in enumerate(lines) if l.startswith(f'    {{"id": "{name}"')),None)
+        if i is not None:
+            del lines[i:i+2]
+    i = next(i for i,l in enumerate(lines) if l.startswith('    {"id": "backpack"'))
+    after = "booster_pumps"
+    for name, title, steps in made:
+        lines[i:i] = [f'    {{"id": "{name}", "title": "{title}", "after": ["{after}"],','     "steps": '+json.dumps(steps)+'},']
+        i, after = i+2, name
+    lines[i] = re.sub(r'"after": \["\w+"\]',f'"after": ["{after}"]',lines[i])
+
+
 def generate():
     import chamber_crane
     reg = json.loads((OUT/"rest/booster-rest.json").read_text())
     files, models, profiles, sources, parts, assemblies = {},{},{},{},{},{}
-    items, builds, steps = [],[],[]
+    items, builds, steps, parents, supports, chamber_steps = [],[],[],[],{},[]
     keep = defaultdict(dict)
     for unit in (1,2):
         pages = [p for p in reg["order"] if p["sub"]=="chamber" and p["unit"]==unit and p["page"] in ("c1","c2")]
@@ -195,6 +288,25 @@ def generate():
         builds.append(build)
         assemblies[build["id"]] = assembly
         steps.extend([[build["id"],i] for i in range(2)])
+    for unit in (1,2):
+        pages = [p for p in reg["order"] if p["sub"]=="chamber" and p["unit"]==unit and p["page"] in ("c3","c4")]
+        for uid in (uid for page in pages for uid in page["slots"]):
+            s = sources[uid] = reg["sources"][uid]
+            keep[s["model"]][s["node"]] = s["node"]
+            kind = reg["shared_kinds"].get(s["family"],s["family"].lower())
+            parts[kind] = reg["parts"][kind]
+            solids = chamber_solids(s["family"],s["position"][1])
+            if solids:
+                parts[kind]["collision_shapes"] = solids
+            if s["family"] in ("BP-159","BP-161"):
+                # Carried face on, as they stand on the shelf (WB3).
+                parts[kind]["handling"] = dict(rotation_degrees=[90,0,0])
+            items.append(dict(instance_id=uid,source_id=uid,part_id=s["family"],kind=kind,location="bin"))
+        parent,assembly,support = chamber(reg,unit,pages)
+        parents.append(parent)
+        assemblies[parent["id"]] = assembly
+        supports[support] = dict(assemblies=[parent["definition"]],assembly_ids=[parent["id"]])
+        chamber_steps.extend([[parent["id"],i] for i in range(len(pages))])
     for key,wanted in keep.items():
         path = ROOT / reg["models"][key]
         game_path = path
@@ -203,21 +315,14 @@ def generate():
             files[game_path] = subset(path,wanted,stand=True)
         models[key] = "res://"+game_path.relative_to(HERE.parent).as_posix()
     doc = dict(version=1,about="Generated by tools/author_chamber.py",parts=parts,models=models,sources=sources,
-               items=items,supports={},assemblies=assemblies,builds=builds)
+               items=items,supports=supports,assemblies=assemblies,builds=builds,parents=parents)
     # Loose crane loads use the part profile before the receiving slot takes over.
     parts["bp-156"]["collision_shapes"] = profiles["BP-156"]
     chamber_crane.register(doc)
     files[OUT/"chamber.json"] = text(doc).encode()
     path = ASSETS/"manual-chapters.json"
     lines = path.read_text().splitlines()
-    prefix = '    {"id": "booster_rings"'
-    for i,line in enumerate(lines):
-        if line.startswith(prefix):
-            del lines[i:i+2]
-            break
-    i = next(i for i,l in enumerate(lines) if l.startswith('    {"id": "backpack"'))
-    lines[i] = lines[i].replace('["booster_pumps"]','["booster_rings"]')
-    lines[i:i] = [prefix+', "title": "'+TITLE+'", "after": ["booster_pumps"],','     "steps": '+json.dumps(steps)+'},']
+    chapters(lines,[("booster_rings",TITLE,steps),("booster_chambers",CHAMBERS,chamber_steps)])
     files[path] = ("\n".join(lines)+"\n").encode()
     return files
 
@@ -231,4 +336,4 @@ if __name__ == "__main__":
             assert path.exists() and path.read_bytes() == data, path
         else:
             path.write_bytes(data)
-    print("CHAMBER 2 × 13 ring pieces, 4 pages", "OK" if args.check else "written")
+    print("CHAMBER 2 × 13 ring pieces and 2 × 28 chamber pieces, 8 pages", "OK" if args.check else "written")

@@ -1,4 +1,5 @@
-"""Both playable screw and wedge ring sets against the registered c1–2 build."""
+"""Both playable screw and wedge ring sets against the registered c1–2 build, and both
+flares against c3–4."""
 from collections import Counter
 import json
 from pathlib import Path
@@ -24,9 +25,9 @@ class ChamberParts(unittest.TestCase):
 
     def test_stock_and_seats(self):
         stock = {i["instance_id"]: i for i in self.doc["items"]}
-        self.assertEqual(len(stock), 26)
-        self.assertEqual(len(self.doc["items"]), 26)
-        self.assertEqual(len(self.doc["parts"]), 8)
+        self.assertEqual(len(stock), 82)
+        self.assertEqual(len(self.doc["items"]), 82)
+        self.assertEqual(len(self.doc["parts"]), 14)
         self.assertEqual({i["kind"] for i in stock.values()}-self.doc["parts"].keys(), {"h-06016"})
         fitted = set()
         for unit, build in enumerate(self.doc["builds"], 1):
@@ -54,14 +55,47 @@ class ChamberParts(unittest.TestCase):
             self.assertEqual(wedge["collision_shapes"], self.doc["parts"]["bp-156"]["collision_shapes"])
             self.assertEqual(stock[uid]["location"], f"support:wedge_stand_{unit}")
             self.assertTrue(wedge["support_required"])
+        for unit, parent in enumerate(self.doc["parents"], 1):
+            assembly = self.doc["assemblies"][parent["definition"]]
+            self.assertEqual(parent["location"], f"support:chamber_bed_{unit}")
+            self.assertEqual(self.doc["supports"][f"chamber_bed_{unit}"]["assembly_ids"], [parent["id"]])
+            self.assertEqual(assembly["slots"].keys(), set(assembly["milestones"]["ready"]))
+            self.assertEqual(len(assembly["slots"]), 28)
+            pages = [p for p in self.reg["order"] if p["sub"]=="chamber" and p["unit"]==unit and p["page"] in ("c3","c4")]
+            self.assertEqual([step["title"] for step in assembly["manual"]], [p["title"] for p in pages])
+            for index, (step, planned) in enumerate(zip(assembly["manual"], pages)):
+                seats = step["slots"] if index else [parent["base"]] + step["slots"]
+                self.assertEqual(seats, planned["slots"])
+                self.assertEqual(sorted(sid for o in step["objectives"] for sid in o["slots"]), sorted(step["slots"]))
+                for uid in seats:
+                    spec = assembly["slots"][uid]
+                    self.assertEqual((spec["accepts"], spec["pose_source"]), (stock[uid]["kind"], uid))
+                    self.assertLessEqual(set(spec["requires"]), fitted)
+                    self.assertNotIn(uid, fitted)
+                    fitted.add(uid)
         self.assertEqual(fitted, stock.keys())
+
+    def test_flares_stand_on_their_pads(self):
+        """The wide end is the lowest of the flare, and its pads are under the lip."""
+        layout = json.loads((GAME / "assets/workshop-layout.json").read_text())
+        solids = {s["id"]: s for s in layout["workshop"]["solids"]}
+        for unit, parent in enumerate(self.doc["parents"], 1):
+            x, y, z = parent["home"]
+            lip = min(solid["position"][1]-solid["height"]/2 for solid in self.doc["parts"]["bp-157"]["collision_shapes"])
+            for j in range(6):
+                seat = solids[f"chamber_seat_{unit}_{j+1}"]
+                at, size = seat["position"], seat["size"]
+                self.assertAlmostEqual(y+lip, at[1]+size[1]/2, 4)
+                radius = ((at[0]-x)**2+(at[2]-z)**2)**.5
+                self.assertLess(.376, radius-size[0])
+                self.assertLess(radius+size[0], .478)
 
     def test_sources(self):
         nodes = {}
         for model, filename in self.doc["models"].items():
             glb, _ = read(GAME / filename.removeprefix("res://"))
             nodes[model] = {n.get("extras", {}).get("instance_id") for n in glb["nodes"]}
-        self.assertEqual(len(self.doc["sources"]), 26)
+        self.assertEqual(len(self.doc["sources"]), 82)
         for uid, source in self.doc["sources"].items():
             self.assertEqual(source, self.reg["sources"][uid])
             self.assertIn(source["node"], nodes[source["model"]])

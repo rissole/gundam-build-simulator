@@ -2521,6 +2521,93 @@
    "hud": "play"
   },
   {
+   "id": "flare-bed",
+   "title": "Both flares and the wedge rings on the low bed, from across the walkway",
+   "stage": "booster_chambers",
+   "feet": [
+    3.6,
+    0,
+    -0.6
+   ],
+   "look": [
+    3.2,
+    0.5,
+    2.05
+   ]
+  },
+  {
+   "id": "flare-screws",
+   "title": "The fuel ring on the flare, its eight screws to come",
+   "stage": "booster_chambers",
+   "page": "Flare",
+   "row": 2,
+   "feet": [
+    -0.2,
+    0,
+    -1.05
+   ],
+   "look": [
+    0,
+    0.35,
+    0
+   ],
+   "by": "booster_chamber_1",
+   "hud": "play"
+  },
+  {
+   "id": "flare-spokes",
+   "title": "The spokes to be screwed into the flare's rib",
+   "stage": "booster_chambers",
+   "page": "Armour ring",
+   "row": 0,
+   "feet": [
+    -0.3,
+    0,
+    -1.2
+   ],
+   "look": [
+    0,
+    -0.1,
+    0
+   ],
+   "by": "booster_chamber_1",
+   "hud": "play"
+  },
+  {
+   "id": "flare-armour",
+   "title": "The armour ring round the spokes, its eight screws to come",
+   "stage": "booster_chambers",
+   "page": "Armour ring",
+   "row": 2,
+   "feet": [
+    -0.3,
+    0,
+    -1.2
+   ],
+   "look": [
+    0,
+    -0.1,
+    0
+   ],
+   "by": "booster_chamber_1",
+   "hud": "play"
+  },
+  {
+   "id": "flare-done",
+   "title": "Both finished flares from the south side",
+   "stage": "backpack",
+   "feet": [
+    3.6,
+    0,
+    4.2
+   ],
+   "look": [
+    3.6,
+    0.7,
+    2.05
+   ]
+  },
+  {
    "id": "turn-step",
    "title": "The knee cylinder's piston seen from the bench's end, where no roll shows it: the arrow is where to step",
    "stage": "left_leg_build",

@@ -248,6 +248,8 @@ ROUTINE = (
     'chamber_wedge_test',
     'chamber_carry_test',
     'chamber_catch_test',
+    'chamber_bed_test',
+    'chamber_haul_test',
     'pump_carry_test',
     'pump_wheel_test',
     'pump_bearings_test',
@@ -348,6 +350,8 @@ DIAGNOSTIC = (
 # it (tests/kit/stage_fixtures.gd, made once per run) instead of each staging
 # from scratch. Name -> the stage they start at. Diagnostics always stage.
 STAGED = {
+    'chamber_bed_test': 'booster_chambers',
+    'chamber_haul_test': 'booster_chambers',
     'chamber_ride_test': 'booster_rings',
     'chamber_wedge_test': 'booster_rings',
     'core_pages_lit_test': 'core_shell',
@@ -585,6 +589,7 @@ CUE_WALKS = {
     'cue_core_coils_4': 'core_coils:33:9999',
     'cue_core': 'core',
     'cue_booster_rings': 'booster_rings',
+    'cue_booster_chambers': 'booster_chambers',
     'cue_booster_bands': 'booster_bands',
     'cue_booster_pumps_1': 'booster_pumps:1:7',
     'cue_booster_pumps_2': 'booster_pumps:8:14',
