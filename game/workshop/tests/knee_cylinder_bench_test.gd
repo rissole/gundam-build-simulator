@@ -190,7 +190,7 @@ func from_the_end(sid: String) -> void:
 			await driver.frames(4)
 			expect(stands.stands[SPAN].pose.is_equal_approx(pose) and game.hud.toast_label.text=="Step along the bench",from+": a click there is refused in the same words: "+game.hud.toast_label.text)
 			expect(turning.glows_through(BUILD,sid),from+": its place glows through the work")
-			var spot: Variant=stands.step_along().get("spot")
+			var spot: Variant=stands.shown_instead().get("spot")
 			var marker: Node=game.manual_cue_marker
 			expect(spot is Vector3 and marker.pointed==spot and (marker.marker.visible or marker.edge_arrow.visible),from+": the arrow is on the floor where to step: %s, %s"%[spot,marker.pointed])
 			if not spot is Vector3:continue
@@ -198,7 +198,7 @@ func from_the_end(sid: String) -> void:
 			if marker.edge_arrow.visible and absf(aside)>.15:
 				expect(Vector2.from_angle(marker.edge_arrow.rotation).x*signf(aside)>.99,from+": off screen, the arrow points to the side they step")
 				sideways+=1
-			expect(absf(spot.z-z)<.1,from+": on their side of the bench")
+			expect((spot.z-game.stations[SPAN].global_position.z)*(z-game.stations[SPAN].global_position.z)>0.0,from+": on their side of the bench")
 			await driver.stage_aim("a step along "+str(bench.title),hidden,Vector3(spot.x,0,spot.z))
 			await driver.frames(8)
 			expect(aimed("component","sid",sid) or not stands.offer().is_empty(),from+": %.1f m along the bench it is in sight or a click brings it round: %s"%[spot.x-end,told()])

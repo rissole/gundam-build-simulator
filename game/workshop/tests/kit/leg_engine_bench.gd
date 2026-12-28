@@ -142,11 +142,27 @@ func page_built(step: Dictionary) -> bool:
 					open.erase(sid)
 			"operate":
 				if objective.command == "index":
+					await stands_up_by_the_arrow()
 					await turn(Vector2(PI/2,0))
 					expect(crank().engines[BUILD].made.has("index"),"turned up, the finished engine catches upright")
 				elif not await knob_turned(str(objective.command),title):return false
 	if title == saved_after:await saved()
 	return true
+
+## Close by the bench, however the finished engine lies: the turn arrow for standing it up is all there
+## on the screen, alone.
+func stands_up_by_the_arrow() -> void:
+	var cue: Node = game.manual_cue_marker
+	var mid: Vector3 = game.stations[station].global_position
+	var was: Basis = work.stands[station].pose
+	for pose in [was,Basis.IDENTITY,Basis(Vector3.RIGHT,PI),Basis(Vector3.RIGHT,.6)]:
+		work.set_pose(station,pose)
+		await aim("close by "+str(bench.title)+", at the finished engine",mid,Vector3(mid.x,.025,float(bench.z1)+.55))
+		await turning.look_at_work(station)
+		await frames(12)
+		expect(cue.arc.visible and not cue.marker.visible and not cue.edge_arrow.visible,"lying at %s, the turn arrow shows how to stand the engine up"%pose.get_euler().snappedf(.1))
+	work.set_pose(station,was)
+	await frames(2)
 
 ## The finished sub-assembly for `sid`, off the next bench and into both hands.
 func carried_over(sid: String) -> bool:

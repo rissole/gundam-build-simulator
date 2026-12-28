@@ -42,6 +42,11 @@ const AWAY_SECONDS = .2
 const STEP_ALONG = "Step along the bench"
 const STEP_REACH = 1.8
 const STEP = .3
+## The room (metres) that person is left at the sides, and the step of the floor they walk over.
+const ELBOWS = .02
+const KERB = .15
+## The shares of the work that the arrow round it takes, the first that is on the screen.
+const ARC_SIZES = [1.0,.6,.3]
 ## How far past the first sight of a place work that only rolls goes, in radians.
 const PAST = .25
 ## Station -> {"pose": how its work is turned from as it was hung, in the bench's frame,
@@ -59,11 +64,13 @@ var _offered_age := INF
 ## Station -> the way round to a control the step asks for, and seconds since they were looked for.
 var _ways := {}
 var _ways_age := INF
-## The last answer of turns_to(): {"key","at","shown"}, and of _spot_for(): {"key","at","spot","away"}.
-var _turnable := {}
+## The last answer of wrong_side(): {"key","at","words","open"}, of _spot_for(): {"key","at","spot","away"},
+## and of _faces_away(): {"key","at","seen","away"}.
+var _wrong := {}
 var _stepped := {}
-## And of _faces_away(): {"key","at","since","away"}.
 var _away := {}
+## Which of ARC_SIZES the arrow has, since when, and the view it was tried in: {"size","at","view"}.
+var _arrow := {"size":0,"at":0,"view":Transform3D.IDENTITY}
 
 func setup(workshop: Node) -> void:
 	game = workshop
@@ -283,12 +290,16 @@ func _hidden(id: String, target: Dictionary) -> Array:
 	var child: String = target.get("build","")
 	var own := place(target.owner,target.get("sid",target.get("mount","")),child)
 	if seen(own):return []
-	var guidance = game.get("manual_placement_guidance")
-	var shown: Array = places(guidance.placements()) if is_instance_valid(guidance) else []
-	shown = shown.filter(func(found):return hold_of(found.owner) == id and found.child == child and game.targeting.snap_candidate_valid({"type":target.type,"owner":found.owner,"build":child,"sid":found.sid,"mount":found.sid}))
+	var shown := _shown(id,target.type,child)
 	if shown.is_empty():return [[own]]
 	# With one of them in sight a click elsewhere on the work turns nothing.
 	return [[own],shown] if game.targeting.aim_score(own.point,target.radius) != INF else [shown]
+
+## The places on `id`'s work that the manual shows for what is in hand.
+func _shown(id: String, type: String, child: String) -> Array:
+	var guidance = game.get("manual_placement_guidance")
+	var shown: Array = places(guidance.placements()) if is_instance_valid(guidance) else []
+	return shown.filter(func(found):return hold_of(found.owner) == id and found.child == child and game.targeting.snap_candidate_valid({"type":type,"owner":found.owner,"build":child,"sid":found.sid,"mount":found.sid}))
 
 func _in_hand() -> bool:
 	return not game.held_build().is_empty() or not game.components.selected_uid(game.selected_kind).is_empty()
@@ -339,7 +350,8 @@ func _way_to(id: String, found: Dictionary, from: Vector3 = game.camera.global_p
 	# Only the work itself is worth turning out of the way.
 	if found.through or not covers(body,pivot+eye,found.point,found.depth):return {}
 	var kept: Vector3 = _kept.axis if _kept.get("key","") == found.owner+"/"+found.sid else Vector3.ZERO
-	var ways: Array = _about(_bench(id)*(free as Vector3),kept) if free != Vector3.ZERO else _any_way(id,body,found,eye,kept)
+	# Looked for from another spot (_spot_for()), every other turn is enough.
+	var ways: Array = _about(_bench(id)*(free as Vector3),kept,1 if from == game.camera.global_position else 2) if free != Vector3.ZERO else _any_way(id,body,found,eye,kept)
 	for way in ways:
 		if not _shows(body,found,pivot,eye,Quaternion(way.axis,way.angle)):continue
 		# On one axis the first that shows it shows it edge on: a little further, if that does too.
@@ -359,10 +371,10 @@ func _shows(body: CollisionObject3D, found: Dictionary, pivot: Vector3, eye: Vec
 	var hit: Dictionary = game.get_world_3d().direct_space_state.intersect_ray(query)
 	return hit.is_empty() or hit.position.distance_to(point) < found.depth
 
-## Every way about one axis, the shortest first.
-func _about(axis: Vector3, kept: Vector3) -> Array:
+## Every `stride`th way about one axis, the shortest first.
+func _about(axis: Vector3, kept: Vector3, stride: int) -> Array:
 	var result: Array = []
-	for step in range(1,25):
+	for step in range(stride,25,stride):
 		for side in [1,-1]:result.append({"axis":axis*side,"angle":step*PI/24,"cost":step*PI/24-(CHANGE if kept.dot(axis*side) > .5 else 0.0)})
 	result.sort_custom(func(a,b):return a.cost < b.cost)
 	return result
@@ -467,59 +479,88 @@ func hides(owner: String, point: Vector3, depth: float) -> bool:
 	var body: Variant = game.bodies.get(work_on(id))
 	return body != null and covers(body,game.camera.global_position,point,depth)
 
-## The refusal of a place the work hides: turn it, or where no turn shows the place from here, step
-## to where one does. step_along() has that spot.
+## The refusal of the aimed place the work hides: with it or another for the part in sight, that is
+## where to aim; else the work is to be turned, or where no turn shows the place from here, the
+## player to step to where one does. shown_instead() has that place and that spot.
 func wrong_side(owner: String, sid: String, child: String) -> String:
-	return Refusal.WRONG_SIDE if turns_to(owner,sid,child) else STEP_ALONG
+	var id := hold_of(owner)
+	var key := "%s/%s|%s|%s|%s"%[owner,sid,game.selected_kind,game.camera.global_position.snappedf(.05),stands[id].pose]
+	var now := Time.get_ticks_msec()
+	if _wrong.get("key","") != key or now-int(_wrong.at) > LOOK_SECONDS*1000:
+		var own := place(owner,sid,child)
+		var open: Array = ([own]+_shown(id,game.target.get("type","component"),child)).filter(seen)
+		open.sort_custom(func(a,b):return game.targeting.off_aim(a.point) < game.targeting.off_aim(b.point))
+		var words: String = Refusal.WRONG_SIDE
+		if not open.is_empty():words = Refusal.AIM
+		elif way_round(id,[own]).is_empty() and _spot_for(owner,sid,child) != null:words = STEP_ALONG
+		_wrong = {"key":key,"at":now,"words":words,"open":{} if open.is_empty() else open[0]}
+	return _wrong.words
 
-## Where the player is to step for the aimed place, while its prompt says so: {"owner","sid","child",
-## "connection","spot": on the floor}, or {}.
-func step_along() -> Dictionary:
+## What the manual is to show while the prompt refuses the aimed place that the work hides:
+## {"owner","sid","child","connection"}, the place to aim at instead, or the aimed one with
+## "spot", where on the floor to step for it. Or {}.
+func shown_instead() -> Dictionary:
 	var target: Dictionary = game.target
-	if game.targeting.refusal != STEP_ALONG or not target.get("type","") in ["component","mount"]:return {}
+	var said: String = game.targeting.refusal
+	if not said in [Refusal.AIM,STEP_ALONG,Refusal.CLOSER] or not target.get("type","") in ["component","mount"]:return {}
+	if hold_of(target.owner).is_empty():return {}
 	var sid: String = target.get("sid",target.get("mount",""))
 	var child: String = target.get("build","")
+	if said == Refusal.AIM:
+		if not str(_wrong.get("key","")).begins_with(target.owner+"/"+sid+"|") or Time.get_ticks_msec()-int(_wrong.at) > LOOK_SECONDS*2000 or _wrong.open.is_empty():return {}
+		return {"owner":_wrong.open.owner,"sid":_wrong.open.sid,"child":child,"connection":true}
+	if said == Refusal.CLOSER and seen(place(target.owner,sid,child)):return {}
 	var spot: Variant = _spot_for(target.owner,sid,child)
 	return {} if spot == null else {"owner":target.owner,"sid":sid,"child":child,"connection":true,"spot":spot}
 
-## The nearest spot along the bench from which the place is in sight, or a click brings it round. It
-## stays put while the player goes there, and is looked for again once they go another way.
+## The nearest spot along the bench, or a step back from it, that the player can walk straight to and
+## from which the place is in sight or a click brings it round. It stays put while they go there,
+## and is looked for again once they go another way or stand on it.
 func _spot_for(owner: String, sid: String, child: String) -> Variant:
 	var id := hold_of(owner)
 	var key := "%s/%s|%s"%[owner,sid,stands[id].pose]
 	var now := Time.get_ticks_msec()
 	var feet: Vector3 = game.player.global_position
-	if _stepped.get("key","") == key and (now-int(_stepped.at) < 500 if _stepped.spot == null else feet.distance_to(_stepped.spot) < _stepped.away+.4):return _stepped.spot
+	if _stepped.get("key","") == key:
+		var off: float = INF if _stepped.spot == null else feet.distance_to(_stepped.spot)
+		if now-int(_stepped.at) < 500 if off == INF else off > STEP/2 and off < _stepped.away+.4:return _stepped.spot
 	_stepped = {"key":key,"at":now,"spot":null,"away":0.0}
 	var found := place(owner,sid,child)
-	var eye: Vector3 = game.camera.global_position
-	var along := _bench(id).x
-	if along.dot(found.point-eye) < 0.0:along = -along
-	var open := [true,true]
+	var eye: Vector3 = game.camera.global_position-feet
+	var bench := _bench(id)
+	var along := bench.x if bench.x.dot(found.point-feet) >= 0.0 else -bench.x
+	var back := bench.z if bench.z.dot(feet-found.point) >= 0.0 else -bench.z
 	for step in range(1,roundi(STEP_REACH/STEP)+1):
-		for side in 2:
-			var from: Vector3 = eye+along*step*STEP*(1 if side == 0 else -1)
-			open[side] = open[side] and _walk_clear(eye,from)
-			if not open[side] or from.distance_to(found.point) > game.REACH-.05:continue
-			if not game.targeting.can_see(found.point,found.allowed,found.through,found.depth,from) and _way_to(id,found,from).is_empty():continue
-			_stepped.spot = Vector3(from.x,feet.y,from.z)
-			_stepped.away = feet.distance_to(_stepped.spot)
-			return _stepped.spot
+		for way in [along*step,along*step+back,-along*step,-along*step+back]:
+			var spot: Vector3 = feet+way*STEP
+			if (spot+eye).distance_to(found.point) > game.REACH-.05 or not _walks_to(feet,spot):continue
+			if not game.targeting.can_see(found.point,found.allowed,found.through,found.depth,spot+eye) and _way_to(id,found,spot+eye).is_empty():continue
+			_stepped.spot = spot
+			_stepped.away = feet.distance_to(spot)
+			return spot
 	return null
 
-func _walk_clear(from: Vector3, to: Vector3) -> bool:
-	var query := PhysicsRayQueryParameters3D.create(from,to,game.WORLD_MASK)
+## Whether the player can walk straight from `from` to `to`, and stand there on the same floor.
+func _walks_to(from: Vector3, to: Vector3) -> bool:
+	var body: CapsuleShape3D = game.player_collision.shape
+	var top: float = game.player_collision.position.y+body.height/2
+	var person := CapsuleShape3D.new()
+	person.radius = body.radius+ELBOWS
+	person.height = top-KERB
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = person
+	query.transform.origin = to+Vector3.UP*(KERB+person.height/2)
+	query.collision_mask = game.player.collision_mask
 	query.exclude = game.targeting._own_bodies()
-	return game.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
-
-## Whether some turn of the work shows the player the place at `sid` on `owner` from where they
-## stand. Kept for LOOK_SECONDS: finding none takes the longest look.
-func turns_to(owner: String, sid: String, child := "") -> bool:
-	var key := "%s/%s|%s|%s"%[owner,sid,game.camera.global_position.snappedf(.05),stands[hold_of(owner)].pose]
-	var now := Time.get_ticks_msec()
-	if _turnable.get("key","") != key or now-int(_turnable.at) > LOOK_SECONDS*1000:
-		_turnable = {"key":key,"at":now,"shown":not way_round(hold_of(owner),[place(owner,sid,child)]).is_empty()}
-	return _turnable.shown
+	var space: PhysicsDirectSpaceState3D = game.get_world_3d().direct_space_state
+	if not space.intersect_shape(query,1).is_empty():return false
+	var floor_there := PhysicsRayQueryParameters3D.create(to+Vector3.UP*KERB,to+Vector3.DOWN*KERB,query.collision_mask,query.exclude)
+	if space.intersect_ray(floor_there).is_empty():return false
+	# On the way, as wide as they are: they may well stand against the bench.
+	person.radius = body.radius-.01
+	query.transform.origin += from-to
+	query.motion = to-from
+	return space.cast_motion(query)[0] >= 1.0
 
 # ------------------------------------------------------------------ what it looks like
 func _process(_delta: float) -> void:
@@ -565,27 +606,40 @@ func _prompt(id: String, held: bool) -> void:
 func attended(id: String) -> bool:return aimed() == id or game.desktop_input.turning() == id
 
 ## What the manual's arrow may stand on for the place `sid` on `owner`, at `point`: "place" itself
-## in sight, or while a click brings it round; the "work" that hides it, from further off; at that
-## work "" (its glow, and where to step or the refusal, say the rest).
+## in sight, or while a click brings it round; else the "work" that hides it, or "" while that goes
+## round, in the hand or after the click.
 func arrow_on(owner: String, sid: String, point: Vector3, depth := .065) -> String:
 	var id := hold_of(owner)
-	if id.is_empty() or not _faces_away(id,owner+"/"+sid,point,depth):return "place"
+	if id.is_empty() or not _faces_away(id,owner,sid,point,depth):return "place"
 	var way := offer()
 	if way.get("owner","") == owner and way.get("sid","") == sid:return "place"
-	return "" if attended(id) else "work"
+	return "" if _going_round(id) else "work"
 
-## Whether the work on `id` hides `point`. A change has to hold for AWAY_SECONDS, so that a look
-## along an edge doesn't flicker.
-func _faces_away(id: String, key: String, point: Vector3, depth: float) -> bool:
+func _going_round(id: String) -> bool:return game.desktop_input.turning() == id or not stands[id].bring.is_empty()
+
+## Whether the manual's arrow round `id`'s work is to show the way: until the player has it under
+## the crosshair, and then where a click there does something else.
+func shows_way(id: String) -> bool:return not attended(id) or offer().is_empty() and not _going_round(id)
+
+## Whether the work on `id` hides the place or control `sid` at `point`: never one a click there
+## takes (seen()), and only once it has been hidden for AWAY_SECONDS, so that a look along an edge
+## doesn't flicker.
+func _faces_away(id: String, owner: String, sid: String, point: Vector3, depth: float) -> bool:
+	var key := owner+"/"+sid
 	var now := Time.get_ticks_msec()
-	if _away.get("key","") == key and now-int(_away.at) < LOOK_SECONDS*1000:return _away.away
+	var known: bool = _away.get("key","") == key
+	if known and now-int(_away.at) < LOOK_SECONDS*1000:return _away.away
 	var body: Variant = game.bodies.get(work_on(id))
-	var away: bool = body != null and covers(body,game.camera.global_position,point,depth)
-	if _away.get("key","") != key:_away = {"key":key,"away":away,"since":now}
-	elif away == _away.away:_away.since = now
-	elif now-int(_away.since) >= AWAY_SECONDS*1000:_away.merge({"away":away,"since":now},true)
+	var hidden: bool = body != null and covers(body,game.camera.global_position,point,depth) and not _in_sight(id,owner,sid)
+	if not known:_away = {"key":key,"seen":now,"away":hidden}
+	if not hidden:_away.seen = now
+	_away.away = hidden and (_away.away or now-int(_away.seen) >= AWAY_SECONDS*1000)
 	_away.at = now
 	return _away.away
+
+func _in_sight(id: String, owner: String, sid: String) -> bool:
+	if game.model.assemblies[owner].slots.has(sid):return seen(place(owner,sid))
+	return controls_on(id).any(func(found):return found.owner == owner and found.sid == sid and seen(found))
 
 ## The arrow on the whole of the work that `owner` is on.
 func mark_work(marker: Node3D, owner: String, by: String) -> void:
@@ -636,8 +690,17 @@ func point_way(marker: Node3D, way: Dictionary) -> void:
 		var offset := body.global_transform*box.get_endpoint(corner)-pivot
 		far = maxf(far,offset.dot(end))
 		reach = maxf(reach,offset.slide(end).length())
-	# A box's corners overstate a round work's reach.
-	marker.turn_around(end,pivot+end*far*.5,reach*.8,side)
+	# A box's corners overstate a round work's reach. Close to long work the arrow round the whole of
+	# it is off the screen: then nearer its middle, and out again once the player has looked round.
+	var now := Time.get_ticks_msec()
+	var view: Transform3D = game.camera.global_transform
+	if now-int(_arrow.at) > AWAY_SECONDS*2000 and not view.is_equal_approx(_arrow.view):_arrow = {"size":0,"at":now,"view":view}
+	for size in range(_arrow.size,ARC_SIZES.size()):
+		marker.turn_around(end,pivot+end*far*.5*ARC_SIZES[size],reach*.8*ARC_SIZES[size],side)
+		if not marker.arc.visible:continue
+		_arrow.size = size
+		return
+	_arrow.size = 0
 
 # ------------------------------------------------------------------ saves
 func capture() -> Dictionary:

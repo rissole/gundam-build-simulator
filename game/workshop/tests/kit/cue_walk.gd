@@ -303,12 +303,14 @@ func _arrow(at: Dictionary, state: String, asked: Array) -> void:
 	marker.clear();guide.update()
 	# Read again: some points face the player (a pump's inducer).
 	on=guide.asked_entries().filter(func(entry):return is_instance_valid(entry.get("node")))
-	# One that the work on a workbench hides from there has the arrow on that work.
+	# One that the work on a workbench hides from there has the arrow on that work, if a turn of it
+	# shows the control to someone at the bench.
 	var stands: Node=game.equipment.get_equipment("work_stands")
 	var marks: Array=on.filter(func(entry):
 		var point: Vector3=entry.get("point",entry.node.global_position)
 		if stands!=null and entry.has("on_build") and stands.arrow_on(entry.on_build,str(entry.action),point)=="work":
 			var work: CollisionObject3D=game.bodies[stands.work_on(stands.hold_of(entry.on_build))]
+			if not _turns_up(stands,entry,point):fault(at,state,"no turn shows the hidden "+str(entry.action))
 			point=work.global_transform*SolidHandling.bounds(work).get_center()
 		return entry.node==guide.marked and marker.pointed is Vector3 and marker.pointed.is_equal_approx(point))
 	var seen:=row(at)
@@ -326,6 +328,19 @@ func _arrow(at: Dictionary, state: String, asked: Array) -> void:
 		if ride!=null:ride.controls_ui.is_open=false
 	game.desktop_input._held_control=held
 	marker.clear();game.camera.global_transform=was
+
+## Whether the control `entry` at `point`, hidden by the work it is on, is brought round to somebody
+## standing at the bench.
+func _turns_up(stands: Node, entry: Dictionary, point: Vector3) -> bool:
+	var id: String=stands.hold_of(entry.on_build)
+	var found: Array=stands.controls_on(id).filter(func(control):return control.owner==entry.on_build and control.sid==str(entry.action))
+	var was: Transform3D=game.camera.global_transform
+	var shown:=false
+	for eye in _stands(point):
+		_eye(eye,point)
+		if not stands.way_round(id,found).is_empty():shown=true;break
+	game.camera.global_transform=was
+	return shown
 
 ## Why a lit control refuses a player who has gone to it: some only answer from their own
 ## deck or step, or with the player beside them.
@@ -481,9 +496,10 @@ func _green(at: Dictionary, _state: String, aimed: Callable, point: Vector3, nam
 		else:
 			why=game.components.access() if game.target.type=="component" else game.targeting.access(game.targeting.target_receivers())
 			# Hidden by its own work on a workbench, a click has to bring it round.
-			if why=="Wrong side" and game.target.type in ["component","mount"]:
-				var depth: float=game.components.sight_depth(game.target.owner,game.target.sid) if game.target.type=="component" else .065
-				if game.targeting.stand_request(game.target.point,game.target.owner,depth)==why:why=""
+			if why in ["Wrong side","Aim at the glow"] and game.target.type in ["component","mount"]:
+				var brought: Node=game.equipment.get_equipment("work_stands")
+				var id: String=brought.hold_of(game.target.owner)
+				if not id.is_empty() and not brought.way_round(id,[brought.place(game.target.owner,game.target.get("sid",game.target.get("mount","")),game.target.get("build",""))]).is_empty():why=""
 			# In line on the floor hoist's hook, the place is green and says how it goes on in.
 			var brings: Node=game.components.mover(game.target.owner,game.target.sid) if game.target.type=="component" else null
 			if brings!=null and brings.lets_in(game.target.owner,game.target.sid) and why==brings.away_error(game.target.owner,game.target.sid):why=""

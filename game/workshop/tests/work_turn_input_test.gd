@@ -3,7 +3,10 @@ extends "res://tests/kit/core_bench_input.gd"
 ## end and across the bench, what lets go of it, Shift, a click that brings a hidden place round
 ## and the next that fits, what keeps the click from that (a place in sight, a dropped part), long
 ## work that only rolls, and the pose saved. Half way round and in the hand, the work is taken off the
-## bench, the game paused and saved, and the winding crank and the crane's pad used.
+## bench, the game paused and saved, and the winding crank and the crane's pad used. Every place a
+## click fits has the arrow, and a save made half way round is loaded.
+const Save = preload("res://scripts/workshop_save.gd")
+const PATH = "user://work-turn-input.json"
 const LEAD = "core_lead_1"
 const COIL = "core_coil_1"
 const OTHER = "core_coil_2"
@@ -12,6 +15,9 @@ const WOUND = "core_coil_3"
 ## Frames with the turn arrow on screen, and those of them with the manual's arrow too.
 var arcs := 0
 var both := 0
+## Frames on end with a green place on the work and no arrow at all, and the most of them.
+var bare := 0
+var barest := 0
 
 func _init() -> void:run()
 
@@ -30,7 +36,9 @@ func run() -> void:
 	await rough_aim()
 	await long_work_rolls()
 	await saved()
+	await loaded_half_way()
 	expect(arcs > 0 and both == 0,"the turn arrow is never beside the manual's arrow: %d of %d frames"%[both,arcs])
+	expect(barest < 24,"a place that a click fits is never long without an arrow: %d frames"%barest)
 	finish("WORK_TURN_INPUT")
 
 func pose(station := "prep3") -> Basis:return work.stands[station].pose
@@ -208,11 +216,37 @@ func marked_at(point: Vector3) -> bool:
 	var at: Variant = game.manual_cue_marker.pointed
 	return pointing() and at is Vector3 and at.distance_to(point) < .002
 
-## Every frame of the run: the turn arrow and the manual's arrow are never on screen together.
+## Every frame of the run: the turn arrow and the manual's arrow are never on screen together, and
+## some arrow is while a place on the work is green.
 func watch_arrows() -> void:
-	if game != null and is_instance_valid(game.manual_cue_marker) and game.manual_cue_marker.arc.visible:
+	if not is_instance_valid(game) or not is_instance_valid(game.manual_cue_marker):return
+	var turn: bool = game.manual_cue_marker.arc.visible
+	if turn:
 		arcs += 1
 		if pointing():both += 1
+	var green: bool = not game.paused and game.ghost.visible and game.ghost_material.albedo_color == game.SNAP_READY_COLOR and game.target.get("type","") == "component"
+	bare = bare+1 if green and not turn and not pointing() else 0
+	barest = maxi(barest,bare)
+
+## From the front and beyond the bench's end, the coil turned three ways: a screw hole that a click
+## fits has the arrow, also where the coil's rough outline lies over it and the hole itself is open.
+func marked_where_it_fits(holes: Array) -> void:
+	var at: Vector3 = game.stations.prep7.global_position
+	var front_z: float = float(bench_of("prep7").z1)+.55-at.z
+	var fits := 0
+	var covered := 0
+	for x in [0.0,-1.15]:
+		for turn in [Basis.IDENTITY,Basis(Vector3.RIGHT,PI),Basis(Vector3.UP,2.2)]:
+			for sid in holes:
+				work.set_pose("prep7",turn)
+				await aim("beside the bench, at "+sid,game.components.slot_point(COIL,sid),Vector3(at.x+x,.025,at.z+front_z))
+				await frames(24)
+				if target().get("type","") != "component" or not game.automation.access_error().is_empty():continue
+				var hole: Vector3 = game.components.slot_point(COIL,target().sid)
+				fits += 1
+				if work.covers(game.bodies[COIL],game.camera.global_position,hole,game.components.sight_depth(COIL,target().sid)):covered += 1
+				expect(holes.any(func(each):return marked_at(game.components.slot_point(COIL,each))),"%s, %.1f along, turned %s: a click fits it and the arrow is on it"%[target().sid,x,turn.get_euler().snappedf(.1)])
+	expect(fits >= 3 and covered >= 1,"screw holes a click fits: %d, under the coil's outline: %d"%[fits,covered])
 
 ## Half way round after the click, and then with the work in hand by a tap of R: E takes it off the
 ## bench, Esc pauses and it is saved, the winding crank on another bench is wound and the crane's
@@ -234,6 +268,7 @@ func interrupted() -> void:
 			away = turn
 			break
 	expect(away != null,"setup: a place of the coil is well out of sight")
+	await marked_where_it_fits(page_slots(COIL,5).slice(2))
 	if away == null:return
 	for middle_of in ["bring","hand"]:
 		for what in ["save","crank","crane","take"]:
@@ -431,3 +466,49 @@ func saved() -> void:
 	for id in before:work.set_pose(id,Basis.IDENTITY)
 	work.apply(JSON.parse_string(JSON.stringify(data.equipment.work_stands)))
 	for id in before:expect(off(before[id],pose(id)) < .001,id+" stands as it was saved")
+
+## Saved while a click brings a strap's place round, and loaded: the coil stands as far round as it
+## was, still, and a click brings the place the rest of the way for the next to fit.
+func loaded_half_way() -> void:
+	var straps: Array = page_slots(OTHER,7).filter(func(sid):return not filled(OTHER,sid))
+	game.manual_progress.pin(OTHER,7)
+	if straps.is_empty() or not await fetch(game.model.slot_definition(OTHER,straps[0]).accepts):
+		expect(false,"setup: a strap is left to fit")
+		return
+	expect(await posed(func():return not straps.any(in_sight) and float(work.way_round("prep8",straps.map(func(sid):return work.place(OTHER,sid))).get("angle",0.0)) > .9),"setup: the straps' places are well out of sight")
+	await turning.look_at_work("prep8")
+	await frames(12)
+	var from := pose("prep8")
+	turning.click()
+	await frames(6)
+	var there := pose("prep8")
+	expect(not work.stands.prep8.bring.is_empty() and off(from,there) > .05,"setup: a click has the coil on its way round")
+	game.save.path = PATH
+	var error: String = game.save.save_now()
+	there = pose("prep8")
+	expect(not work.stands.prep8.bring.is_empty(),"setup: saved before it is there")
+	game.free()
+	await frames(2)
+	Save.notice = ""
+	adopt(await boot_workshop("",8,{"save_path":PATH}))
+	Save.delete(PATH)
+	await frames(8)
+	expect(error.is_empty() and game.restored_save and work.work_on("prep8") == OTHER and off(there,pose("prep8")) < .01,"the save loads with the coil part way round, %.4f off "%off(there,pose("prep8"))+error+" "+work.work_on("prep8"))
+	await frames(40)
+	expect(off(there,pose("prep8")) < .01 and work.stands.prep8.bring.is_empty(),"and it stands still there")
+	game.manual_progress.pin(OTHER,7)
+	if not await fetch(game.model.slot_definition(OTHER,straps[0]).accepts):return
+	await at_work("prep8",Vector3(0,0,1.1))
+	await frames(12)
+	var sid: String = work.offer().get("sid","")
+	if sid.is_empty():
+		var open: Array = straps.filter(in_sight)
+		expect(not open.is_empty(),"part way round, a strap's place shows or a click is offered: "+told())
+		if open.is_empty():return
+		sid = open[0]
+	else:expect(await turning.brought("prep8") and in_sight(sid),"a click brings "+sid+" the rest of the way")
+	driver.look(game.components.slot_point(OTHER,sid))
+	await frames(6)
+	click()
+	await frames(4)
+	expect(filled(OTHER,sid),"and the next click fits it "+told()+" "+toast())

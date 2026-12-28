@@ -71,7 +71,7 @@ func followed(sid: String, as_hung: bool) -> void:
 			return
 		var way: Dictionary = cue.turn_way
 		if way.is_empty():break
-		expect(cue.cue_marker.arc.visible != work.attended(SPAN),sid+": the arrow shows the way until the engine is aimed at")
+		expect(cue.cue_marker.arc.visible == work.offer().is_empty(),sid+": the arrow shows the way until a click does it")
 		expect(float(way.angle) < left+.2,"%s: each pull along the arc brings it nearer: %.2f after %.2f"%[sid,way.angle,left])
 		left = way.angle
 		# Looking for the target again wrote the prompt afresh: a frame puts the keys back.

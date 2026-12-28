@@ -11,9 +11,10 @@ extends Node3D
 ## has it only while a click brings it round; from further off it is on the work as a whole.
 ## When every destination faces away from the player on a workbench's work, near enough to
 ## reach, their glows shine through that work more strongly, and so does any other place a
-## click on the work would bring round (work_stands.gd offer()) or a step along the bench would
-## show, the marker then on the spot to step to (step_along()). Until the player aims at the
-## work the marker's bent arrow shows the way a click takes it.
+## click on the work would bring round (work_stands.gd offer()), a step along the bench would
+## show, the marker then on the spot to step to, or the prompt sends the aim to
+## (shown_instead()). Until the player aims at the work the marker's bent arrow shows the way a
+## click takes it.
 ## Before the player carries what the step's next stretch of hand work takes,
 ## the cue points to where to get it instead, all in one trip (pickup_sources(),
 ## playtest 2026-12-23: "pick up washer and screws" together): every pocket kind
@@ -705,7 +706,7 @@ func update() -> void:
 		_fits = not aimed.is_empty() and sources.is_empty() and (_fits or place.key == aimed.key) and game.ghost_material.albedo_color == game.SNAP_READY_COLOR
 		cue_marker.mark(place.point,place.box,place.frame,"part",AABB(),_fits)
 	if brought.has("spot"):cue_marker.step_to(brought.spot)
-	if turning and not _stands().attended(turn_way.station):_stands().point_way(cue_marker,turn_way)
+	if turning and _stands().shows_way(turn_way.station):_stands().point_way(cue_marker,turn_way)
 
 ## What the arrow stands on for `place`: "place", "work" or "" (work_stands.gd arrow_on()).
 func _arrow_on(place: Dictionary) -> String:
@@ -775,14 +776,15 @@ func _sees(place: Dictionary) -> bool:
 
 func _stands() -> Node:return game.equipment.get_equipment("work_stands") if game.get("equipment") != null else null
 
-## The connection a click on the aimed work brings round, or a step along the bench shows, as a
-## placement: without its "owner" and "sid" when `list` has it, else the step still has parts to
-## fetch, or the part in hand is for another page. "spot" is where to step. Or {}.
+## The connection a click on the aimed work brings round, a step along the bench shows, or the
+## prompt sends the aim to, as a placement: without its "owner" and "sid" when `list` has it, else
+## the step still has parts to fetch, or the part in hand is for another page. "spot" is where to
+## step. Or {}.
 func _brought_round(list: Array[Dictionary]) -> Dictionary:
 	var stands = _stands()
 	if stands == null:return {}
 	var way: Dictionary = stands.offer()
-	if way.is_empty():way = stands.step_along()
+	if way.is_empty():way = stands.shown_instead()
 	if not way.get("connection",false):return {}
 	var result := {"spot":way.spot} if way.has("spot") else {}
 	if list.any(func(placement):return placement.has("build") and not way.child.is_empty() or placement.get("owner","") == way.owner and placement.get("sid","") == way.sid):return result

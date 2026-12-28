@@ -905,7 +905,7 @@ func snap_guidance_message() -> String:
 		var request: String = stand_request(game.target.point,game.target.owner,target_sight_depth()) if game.target.get("type","") in ["component","mount"] and not target_allows_body_hit() else ""
 		if not request.is_empty():return request
 		return sight_refusal(game.target.point,target_receivers(),target_allows_body_hit(),target_sight_depth())
-	return "Aim at the glow"
+	return Refusal.AIM
 
 ## The refusal of the aimed place on a workbench that its own work hides (work_stands.gd), or "":
 ## the work is to be turned, or where no turn shows it from here, the player is to move.

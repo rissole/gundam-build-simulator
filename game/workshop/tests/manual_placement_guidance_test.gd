@@ -63,13 +63,14 @@ class Stands extends Node:
 	func places(list: Array) -> Array:return list.map(func(p):return {"sid":p.sid,"point":Vector3.ZERO})
 	func seen(found: Dictionary) -> bool:return not hidden.get(found.sid,false)
 	func offer() -> Dictionary:return offered
-	func step_along() -> Dictionary:return {}
+	func shown_instead() -> Dictionary:return {}
 	func way_round(at: String,_found: Array) -> Dictionary:return {"station":at,"axis":Vector3.UP*signf(angle),"angle":absf(angle)}
 	var at_work=false
 	func attended(id: String) -> bool:return at_work and id==station
 	func arrow_on(owner: String,sid: String,_point: Vector3,_depth := .065) -> String:
 		if hold_of(owner).is_empty() or not hidden.get(sid,false) or offered.get("sid","")==sid:return "place"
-		return "" if attended(station) else "work"
+		return "work"
+	func shows_way(id: String) -> bool:return not attended(id)
 	func mark_work(marker: Node3D,_owner: String,by: String) -> void:marker.mark(Vector3(0,0,-2),AABB(),Transform3D.IDENTITY,by)
 	func point_way(marker: Node3D,way: Dictionary) -> void:marker.turn_around(Vector3.DOWN,Vector3(0,0,-2),.5,-way.axis.y)
 class Registry extends RefCounted:
