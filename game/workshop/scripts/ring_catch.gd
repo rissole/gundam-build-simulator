@@ -4,6 +4,7 @@ extends CraneParticipant
 const Target = preload("res://scripts/rig_target.gd")
 const FinishedCopy = preload("res://scripts/finished_copy.gd")
 const Shoes = preload("res://scripts/ring_shoes.gd")
+const Stand = preload("res://scripts/ring_stand.gd")
 const FIRST := "booster_ring_1"
 const SECOND := "booster_ring_2"
 const LABELS = {"pull":"Pull the catch knob and let go","level":"Turn the screw ring level"}
@@ -36,29 +37,10 @@ func setup(workshop: Node) -> void:
 		var wedge: String = groups["BP-156"][0]
 		wedge_owner[wedge] = id
 		rings[id] = {"groups":groups,"stand":d.only_station,"task":d.ring_catch.task,"wedge":wedge,
-			"made":{},"stroke":0.0,"drag":false,"support":_shoes(d.only_station)}
+			"made":{},"stroke":0.0,"drag":false,"support":Stand.new()}
+		rings[id].support.setup(game.stations[d.only_station])
 		for key in ["BP-152","BP-153","BP-155"]:
 			game.runtime.mounted_poses[id+"."+groups[key][0]] = _pose.bind(id,key)
-
-## The work stand carries three radial arms with seated shoes. Their holes
-## leave the inner lip clear for the fingers of the overhead lifting frame.
-func _shoes(stand: String) -> Node3D:
-	var frame := Node3D.new()
-	game.stations[stand].add_child(frame)
-	frame.rotation.x = PI/2
-	frame.visible = false
-	var steel: Material = game.material(Color("445061"))
-	var brass: Material = game.material(Color("ddb64c"))
-	var centre := Vector3(-.018,-.185,0)
-	game.box(frame,centre*.5,Vector3(.045,.185,.045),steel)
-	game.box(frame,centre,Vector3(.09,.046,.09),steel)
-	for angle in [45,165,285]:
-		var axis := Basis(Vector3.UP,deg_to_rad(angle))
-		var arm: MeshInstance3D = game.box(frame,centre+axis.x*.244,Vector3(.468,.028,.032),steel)
-		arm.basis = axis
-		var shoe: MeshInstance3D = game.box(frame,centre+axis.x*.477+Vector3.UP*.019,Vector3(.012,.038,.012),brass)
-		shoe.basis = axis
-	return frame
 
 func _station(id: String) -> bool:
 	return game.model.assemblies[id].location=="station:"+rings[id].stand
@@ -163,7 +145,7 @@ func _held(id: String) -> bool:
 func physics(delta: float) -> void:
 	for id in rings:
 		var state: Dictionary = rings[id]
-		state.support.visible = _station(id)
+		state.support.hold(_station(id))
 		if not state.support.visible:continue
 		if state.drag and not _held(id):
 			state.drag = false
@@ -358,7 +340,7 @@ func apply(data: Dictionary) -> void:
 		state.stroke = data[id].stroke
 		state.drag = false
 		state.made = data[id].made.duplicate()
-		state.support.visible = _station(id)
+		state.support.hold(_station(id))
 		if not state.support.visible:continue
 		if state.made.has("level"):_settle(id)
 		_show(id)

@@ -1070,7 +1070,7 @@ def contract():
     box("crane_trolley",[0,0,0],[.55,.25,.5],"yellow","crane_trolley")
     # The leg rig's table, bogie, portal, headstock, galleries and towers are
     # equipment (scripts/leg_cradle.gd); the floor carries no track marks.
-    chamber_storage.bed(box)
+    chamber_storage.bed(data, box)
     # The ring and the first forefoot rail start on this table beside the jig.
     jig=foot_jig(data)
     box("foot_kit_table",jig["kit_table"]["center"],jig["kit_table"]["size"],"dark")
