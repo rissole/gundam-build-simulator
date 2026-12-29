@@ -2849,6 +2849,10 @@
    "feet": [16.4, 0, 8.1],
    "look": [16.4, 1.4, 20],
    "hud": "play"
-  }
+  },
+  {"id": "brace-parked", "title": "The outer beam brace parked, from the floor beside it", "stage": "left_leg_build", "page": "Fasten the Upper-leg beam flange", "row": 1, "feet": [12.6, 0.02, 14.4], "look": [13.45, 2.8, 15.3]},
+  {"id": "brace-locked", "title": "The same brace locked", "stage": "left_leg_build", "page": "Fasten the Upper-leg beam flange", "row": 3, "feet": [12.6, 0.02, 14.4], "look": [13.45, 2.8, 15.3]},
+  {"id": "brace-parked-deck", "title": "The outer beam brace parked, from the outer walkway", "stage": "left_leg_build", "page": "Fasten the Upper-leg beam flange", "row": 1, "feet": [11.5, 1.51, 15.3], "look": [13.45, 2.75, 15.35]},
+  {"id": "brace-locked-deck", "title": "The same brace locked, from the outer walkway", "stage": "left_leg_build", "page": "Fasten the Upper-leg beam flange", "row": 3, "feet": [11.5, 1.51, 15.3], "look": [13.45, 2.75, 15.35]}
  ]
 }
