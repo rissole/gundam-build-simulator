@@ -32,9 +32,10 @@ func run() -> void:
 func empty_handed(flare: Node3D) -> void:
 	await aim("beside the low bed, at the flare",flare.global_position+Vector3.DOWN*.15,Vector3(flare.global_position.x,.025,SOUTH+.6))
 	var met := target()
+	var offered: String = game.targeting.offered_key
 	driver.tap(KEY_E)
 	await frames(4)
-	expect(not game.model.hands_occupied() and at(build).begins_with("support:") and shown().find("E ")<0,"empty-handed at the flare: "+str(met.get("type",""))+" '"+shown()+"' '"+toast()+"'")
+	expect(not game.model.hands_occupied() and at(build).begins_with("support:") and offered.is_empty(),"empty-handed at the flare: "+str(met.get("type",""))+" '"+shown()+"' '"+toast()+"'")
 
 func tracked() -> Array:
 	var step: Dictionary = game.manual_progress.tracked()

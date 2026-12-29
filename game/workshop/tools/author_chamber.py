@@ -151,7 +151,7 @@ def ring(reg, unit, pages, profiles):
         return dict(op="operate", machine="service_crane",command="ride_"+command,task=task,completed_by=done)
 
     first = ("Hang the screw ring on stand G. Fit the catch, pull the knob and press in the dowel."
-             if unit==1 else "Hang the screw ring on stand H. Swap for a tested catch or fit and test the catch and dowel.")
+             if unit==1 else "Hang the screw ring on stand H. Swap in a tested catch, or build it again.")
     catch = [fit(key) for key in ["BP-152","BP-153","BP-154","H-06016@catch","BP-155"]]
     catch += [test("pull"),fit("D-10030")]
     trip = [test("level"),ride("call"),ride("pickup"),ride("engage"),ride("carry"),

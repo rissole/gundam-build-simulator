@@ -118,6 +118,8 @@ Load **Booster chambers** (`./play.command -- --stage=booster_chambers`). The ch
 
 Steps 3 and 4 are the same two pages on the second flare. New names “Flare”, “Throat ring”, “Lower fuel ring”, “Spoke”, “Armour ring”, “low bed”. Stage checks “Finish the booster chambers on the low bed.”, “Clear the flares on the low bed.”
 
+Changed on the chamber rings and everywhere: finished work that its bench keeps for a later step (rings, pumps, clamp bands) no longer offers “E Carry” and then refuses. The rings' STEP 3 goal: “Swap for a tested catch or fit and test the catch and dowel.” → “Swap in a tested catch, or build it again.”
+
 ## Booster chamber rings, 2026-12-29
 
 Load **Booster chamber rings** (`./play.command -- --stage=booster_rings`). The chapter **Booster chamber rings** opens at STEP 1 OF 4. Stage text “Build both catches and fit the wedge rings on Workbench 4.”
@@ -126,7 +128,7 @@ Load **Booster chamber rings** (`./play.command -- --stage=booster_rings`). The 
 |---|---|---|
 | ☐ STEP 1 OF 4 · Screw ring | Hang the screw ring on stand G. Fit the catch, pull the knob and press in the dowel. | Can you see the pin come back when you let go of the knob? |
 | ☐ STEP 2 OF 4 · Wedge ring | Seat the wedge ring on the dowel. Lift the crane clear and drive the four screws. | Is it clear the ring has to be turned level before the crane, and does the click that spins the pair to the far screws feel right? |
-| ☐ STEP 3 OF 4 · Screw ring | Hang the screw ring on stand H. Swap for a tested catch or fit and test the catch and dowel. | Can you tell which pieces the swap includes? |
+| ☐ STEP 3 OF 4 · Screw ring | Hang the screw ring on stand H. Swap in a tested catch, or build it again. | Can you tell which pieces the swap includes? |
 | ☐ STEP 4 OF 4 · Wedge ring | Seat the wedge ring on the dowel. Lift the crane clear and drive the four screws. | Do the three green plates on the waiting wedge ring show where the crane takes it? |
 | ☐ STEP 4 OF 4 · Wedge ring, with all four screws in | The same page. Tip the finished pair and swing it right round. | The stand's yellow arm changes sides quickly behind the ring. Does that look right? |
 
