@@ -1,4 +1,4 @@
-"""Hold the stands' and the stud's GLBs against spec.json, then draw them: each by itself, the stands beside the lift, with the beam and the hoist, and close to.
+"""Hold the stands' and the stud's GLBs against spec.json, then draw them: each by itself, the stands up and down beside the lift, with the beam and the hoist, and close to.
 
     blender -b --factory-startup --python-exit-code 1 -P models/rigs/chest-stands/check.py -- [nosheet]
 
@@ -46,6 +46,11 @@ def islands(o):
         out.append(dict(co=c, vol=sum(co[a].dot(co[b].cross(co[d])) for a, b, d in g)/6, bvh=BVHTree.FromPolygons(c, [[re[i] for i in f] for f in g]), lo=Vector([min(p[i] for p in c) for i in range(3)]), hi=Vector([max(p[i] for p in c) for i in range(3)])))
     return out, sum(v != 0 for v in net.values())
 def inside(p, b, t): return all(b[2*i]-t <= p[i] <= b[2*i+1]+t for i in range(3))
+def crosses(b, pts, tree):
+    """Whether a point of the mesh lies in box b, or a face passes through it."""
+    c = [(b[0]+b[1])/2, (b[2]+b[3])/2, (b[4]+b[5])/2]; e = [(b[1]-b[0])/2-.001, (b[3]-b[2])/2-.001, (b[5]-b[4])/2-.001]
+    v = [Vector([c[i]+e[i]*k[i] for i in range(3)]) for k in ((-1, -1, -1), (1, -1, -1), (1, 1, -1), (-1, 1, -1), (-1, -1, 1), (1, -1, 1), (1, 1, 1), (-1, 1, 1))]
+    return any(inside(p, b, -.001) for p in pts) or bool(BVHTree.FromPolygons(v, [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (2, 3, 7, 6), (0, 3, 7, 4), (1, 2, 6, 5)]).overlap(tree))
 def check(name, s):
     bpy.ops.wm.read_factory_settings(use_empty=True); bad = []
     if not (DIR/"output"/f"{name}.glb").exists(): return ["no such GLB"], 0
@@ -89,9 +94,26 @@ def check(name, s):
         got = [tree.ray_cast(Vector((cos(k*pi/4+.1)*.05, y, sin(k*pi/4+.1)*.05)), Vector((-cos(k*pi/4+.1), 0, -sin(k*pi/4+.1))), .05)[3] for k in range(8)]
         if any(t is None or abs(.05-t-r) > .0005 for t in got): bad.append(f"at height {y:.4f} the radius should be {r}, is "+("open" if None in got else f"{.05-max(got):.4f} to {.05-min(got):.4f}"))
     for b in s.get("empty", []):
-        c = [(b[0]+b[1])/2, (b[2]+b[3])/2, (b[4]+b[5])/2]; e = [(b[1]-b[0])/2-.001, (b[3]-b[2])/2-.001, (b[5]-b[4])/2-.001]
-        v = [Vector([c[i]+e[i]*k[i] for i in range(3)]) for k in ((-1, -1, -1), (1, -1, -1), (1, 1, -1), (-1, 1, -1), (-1, -1, 1), (1, -1, 1), (1, 1, 1), (-1, 1, 1))]
-        if any(inside(p, [b[0]+.001, b[1]-.001, b[2]+.001, b[3]-.001, b[4]+.001, b[5]-.001], 0) for p in pts) or BVHTree.FromPolygons(v, [(0, 1, 2, 3), (4, 5, 6, 7), (0, 1, 5, 4), (2, 3, 7, 6), (0, 3, 7, 4), (1, 2, 6, 5)]).overlap(tree): bad.append(f"something stands in the way kept free, x {b[0]:.2f}..{b[1]:.2f}, z {b[4]:.2f}..{b[5]:.2f}")
+        if crosses(b, pts, tree): bad.append(f"something stands in the way kept free, x {b[0]:.2f}..{b[1]:.2f}, z {b[4]:.2f}..{b[5]:.2f}")
+    child = lambda o, n: o is not None and (o.name == n or child(o.parent, n)); of = lambda ns: [gd(o.matrix_world @ v.co) for o in meshes if any(child(o, n) for n in ns) for v in o.data.vertices]
+    for n, up in s.get("parents", {}).items():
+        if n in byname and (byname[n].parent.name if byname[n].parent else "") != up: bad.append(f"node {n} should be "+(f"a child of {up}" if up else "without a parent"))
+    for n, b in s.get("within", {}).items():
+        out = [p for p in of([n]) if not inside(p, b, .0005)]
+        if out: bad.append(f"{n}: {len(out)} points outside the box it moves in, first {mm(out[0])}")
+    if "sinks" in s:
+        k = s["sinks"]; high = max([p.y-k["by"] for p in of(k["nodes"])]+[p.y for p in of([o.name for o in meshes if not any(child(o, n) for n in k["nodes"])])])
+        if high > k["top"]: bad.append(f"with the stands down something still stands {high:.3f} high, {k['top']} allowed")
+    if s.get("way", {}).get("node") in byname and byname[s["way"]["node"]].type == "MESH":
+        w = s["way"]; o = byname[w["node"]]; gp = [gd(o.matrix_world @ v.co) for v in o.data.vertices]; gt = BVHTree.FromPolygons(gp, [list(t.vertices) for t in o.data.loop_triangles])
+        for b in w["boxes"]:
+            if crosses(b, gp, gt): bad.append(f"{w['node']}: something stands in a stand's way down, x {b[0]:.2f}..{b[1]:.2f}")
+        for x, z in w["bores"]:
+            if any(gt.ray_cast(Vector((x+cos(k*pi/8)*w["r"]*.99, w["y"][1], z+sin(k*pi/8)*w["r"]*.99)), Vector((0, -1, 0)), w["y"][1]-w["y"][0])[0] is not None for k in range(16)): bad.append(f"{w['node']}: the ram's way at x {x:+.3f}, z {z:+.3f}, radius {w['r']}, is not open")
+    for x, z in s.get("rods", {}).get("at", []):
+        for y in s["rods"]["y"]:
+            r, far = s["rods"]["r"], .03; got = [tree.ray_cast(Vector((x+c*(r+far), y, z+q*(r+far))), Vector((-c, 0, -q)), r+far)[3] for c, q in ((cos(k*pi/4+.1), sin(k*pi/4+.1)) for k in range(8))]
+            if any(d is None or abs(far-d) > .0007 for d in got): bad.append(f"the ram at x {x:+.3f}, z {z:+.3f} has not radius {r} at height {y}"); break
     return bad, tris
 
 # --- pictures ---------------------------------------------------------------------------------
@@ -115,13 +137,17 @@ def sheet():
         sc = scene(); floor = SPEC["floor"][pose]
         for n, at in places.items():
             for o in load(n):
+                if o.parent is None and pose in SPEC["down"] and o.name.split(".")[0] in SPEC["parts"].get(n, {}).get("sinks", {}).get("nodes", []): o.matrix_world = Matrix.Translation(bl((0, -SPEC["rise"], 0))) @ o.matrix_world
                 if o.parent is None: o.matrix_world = Matrix.Translation(bl(at)) @ Matrix.Rotation(radians(at[3] if len(at) > 3 else 0), 4, "Z") @ o.matrix_world
-        h = floor["hole"]; g = (.42, .43, .44)
-        for b in ((-9, 9, -.02, 0, -9, h[2]), (-9, 9, -.02, 0, h[3], 9), (-9, h[0], -.02, 0, h[2], h[3]), (h[1], 9, -.02, 0, h[2], h[3])) if h else ((-9, 9, -.02, 0, -9, 9),): solid(b, g)
+        x0, _, z0 = places["chest_stands"]; cut = [[h[0]+x0, h[1]+x0, h[2]+z0, h[3]+z0] for h in SPEC["holes"]]+([floor["hole"]] if floor["hole"] else [])
+        xs, zs = [sorted({-9, 9, *(h[i] for h in cut for i in k)}) for k in ((0, 1), (2, 3))]          # the floor in tiles, open at the pit and the shafts
+        for a, b in zip(xs, xs[1:]):
+            for c, d in zip(zs, zs[1:]):
+                if not any(h[0] < (a+b)/2 < h[1] and h[2] < (c+d)/2 < h[3] for h in cut): solid((a, b, -.02, 0, c, d), (.42, .43, .44))
         for b in SPEC["loads"].get(SPEC["ghost"].get(pose), []): solid(b, (.45, .47, .5))
         m = floor.get("man", [2.5, -2.2]); solid((m[0]-.2, m[0]+.2, 0, 1.45, m[1]-.12, m[1]+.12), (.12, .25, .42)); solid((m[0]-.11, m[0]+.11, 1.48, 1.75, m[1]-.11, m[1]+.11), (.12, .25, .42))
         for k, e in enumerate(floor["eyes"]): f = work/f"pose_{pose}{k}.png"; shot(sc, f, e, floor["at"], 52); shots.append(f)
-    im = [bpy.data.images.load(str(f)) for f in shots]; w, h = im[0].size; cols = 4; rows = -(-len(im)//cols); import numpy as np; page = np.ones((rows*h, cols*w, 4), np.float32)
+    im = [bpy.data.images.load(str(f)) for f in shots]; w, h = im[0].size; cols = 3; rows = -(-len(im)//cols); import numpy as np; page = np.ones((rows*h, cols*w, 4), np.float32)
     for i, m in enumerate(im): a = np.empty(w*h*4, np.float32); m.pixels.foreach_get(a); r = rows-1-i//cols; page[r*h:(r+1)*h, i % cols*w:(i % cols+1)*w] = a.reshape(h, w, 4)
     o = bpy.data.images.new("sheet", cols*w, rows*h); o.pixels.foreach_set(page.ravel()); o.scale(1600, 1600*rows*h//(cols*w)); o.file_format = "JPEG"; o.filepath_raw = str(DIR/"output/contact-sheet.jpg"); o.save()
     for f in shots: f.unlink()

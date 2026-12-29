@@ -75,6 +75,13 @@ def ray(p, d, far, T):
         s = p-a; u = s.dot(h)/det; q = s.cross(e); v = d.dot(q)/det; t = f.dot(q)/det
         if u >= -1e-6 and v >= -1e-6 and u+v <= 1+1e-6 and 0 <= t <= far and (best is None or t < best): best = t
     return best
+def blocked(b, points, T):
+    """What stands in box b: a point of the mesh, or a face that passes through."""
+    q = [v+(.001 if i % 2 == 0 else -.001) for i, v in enumerate(b)]; hit = [p for p in points if all(q[2*i] <= p[i] <= q[2*i+1] for i in range(3))]
+    if hit: return "("+", ".join(f"{v:+.3f}" for v in hit[0])+")"
+    step = [[q[2*i]+(q[2*i+1]-q[2*i])*k/3 for k in range(4)] for i in range(3)]
+    through = any(ray(Vector((x, y, q[4])), Vector((0, 0, 1)), q[5]-q[4], T) is not None for x in step[0] for y in step[1]) or any(ray(Vector((q[0], y, z)), Vector((1, 0, 0)), q[1]-q[0], T) is not None for y in step[1] for z in step[2])
+    return "a face through it" if through else ""
 def export(name):
     nodes = NODES[:]; NODES.clear(); SEEN.add(name)
     if ONLY and name not in ONLY: return
@@ -111,11 +118,31 @@ def export(name):
     for y, r in s.get("round", []):         # a turned part's radius at height y, seen from eight sides
         got = [ray(Vector((math.cos(k*math.pi/4+.1)*.05, y, math.sin(k*math.pi/4+.1)*.05)), Vector((-math.cos(k*math.pi/4+.1), 0, -math.sin(k*math.pi/4+.1))), .05, T) for k in range(8)]
         if any(t is None or abs(.05-t-r) > .0005 for t in got): bad.append(f"at height {y:.4f} the radius should be {r}, is "+("open" if None in got else f"{.05-max(got):.4f} to {.05-min(got):.4f}"))
+    child = lambda o, n: o is not None and (o.name == n or child(o.parent, n)); at_ = lambda ns: [(o.w @ p) for o in nodes if any(child(o, n) for n in ns) for k in o.solids for p in k["pts"]]
+    for n, up in s.get("parents", {}).items():
+        if n in by and (by[n].parent.name if by[n].parent else "") != up: bad.append(f"node {n} should be "+(f"a child of {up}" if up else "without a parent"))
+    for n, b in s.get("within", {}).items():
+        out = [p for p in at_([n]) if not inside(p, b, .0005)]
+        if out: bad.append(f"{n}: {len(out)} points outside the box it moves in, first {mm(out[0])}")
+    if "sinks" in s:
+        low = [p-Vector((0, s["sinks"]["by"], 0)) for p in at_(s["sinks"]["nodes"])]+[o.w @ p for o in nodes if not any(child(o, n) for n in s["sinks"]["nodes"]) for k in o.solids for p in k["pts"]]
+        if low and max(p[1] for p in low) > s["sinks"]["top"]: bad.append(f"with the stands down something still stands {max(p[1] for p in low):.3f} high, {s['sinks']['top']} allowed")
+    if "way" in s:
+        w, G = s["way"], []
+        for k in by[s["way"]["node"]].solids if s["way"]["node"] in by else []:
+            for f in k["faces"]:
+                f = [Vector(p) for p in f]
+                for i in range(1, len(f)-1): t = (f[0], f[i], f[i+1]); G.append((*t, *[[g(p[j] for p in t) for j in range(3)] for g in (min, max)]))
+        for b in w["boxes"]: bad += [f"{w['node']}: something stands in a stand's way down, x {b[0]:.2f}..{b[1]:.2f}: {hit}" for hit in [blocked(b, [p for t in G for p in t[:3]], G)] if hit]
+        for x, z in w["bores"]:
+            if any(ray(Vector((x+math.cos(k*math.pi/8)*w["r"]*.99, w["y"][1], z+math.sin(k*math.pi/8)*w["r"]*.99)), Vector((0, -1, 0)), w["y"][1]-w["y"][0], G) is not None for k in range(16)): bad.append(f"{w['node']}: the ram's way at x {x:+.3f}, z {z:+.3f}, radius {w['r']}, is not open")
+    for x, z in s.get("rods", {}).get("at", []):
+        for y in s["rods"]["y"]:
+            r, far = s["rods"]["r"], .03; got = [ray(Vector((x+c*(r+far), y, z+q*(r+far))), Vector((-c, 0, -q)), r+far, T) for c, q in ((math.cos(k*math.pi/4+.1), math.sin(k*math.pi/4+.1)) for k in range(8))]
+            if any(t is None or abs(far-t) > .0007 for t in got): bad.append(f"the ram at x {x:+.3f}, z {z:+.3f} has not radius {r} at height {y}"); break
     for b in s.get("empty", []):
-        q = [v+(.001 if i % 2 == 0 else -.001) for i, v in enumerate(b)]; hit = [m for p, m in P if inside(p, q, 0)]
-        step = [[q[2*i]+(q[2*i+1]-q[2*i])*k/3 for k in range(4)] for i in range(3)]
-        through = any(ray(Vector((x, y, q[4])), Vector((0, 0, 1)), q[5]-q[4], T) is not None for x in step[0] for y in step[1]) or any(ray(Vector((q[0], y, z)), Vector((1, 0, 0)), q[1]-q[0], T) is not None for y in step[1] for z in step[2])
-        if hit or through: bad.append(f"something stands in the way kept free, x {b[0]:.2f}..{b[1]:.2f}, z {b[4]:.2f}..{b[5]:.2f}: "+(hit[0] if hit else "a face through it"))
+        hit = blocked(b, [p for p, _ in P], T)
+        if hit: bad.append(f"something stands in the way kept free, x {b[0]:.2f}..{b[1]:.2f}, z {b[4]:.2f}..{b[5]:.2f}: {hit}")
     FAULTS.extend(bad)
     if not QUIET: print(f"{'FAIL' if bad else 'PASS'} {name}: {tris} of {s['tris']} triangles, {sum(len(o.solids) for o in nodes)} solids"); [print("  NO", b) for b in bad[:14]]
     if not QUIET and MODE == "build" and not bad and tris < .45*s["tris"]: print(f"  thin: {tris} triangles is less than half of what {name} may use; the brief lists more detail")
@@ -139,30 +166,47 @@ def end(bad=0):
 # --- plain blocks, and the faults planted in them ----------------------------------------------
 def blocks(fault=""):
     """Both models as plain bevelled blocks that keep every size of the spec; `fault` spoils one thing."""
-    f, Part, X, Y = fault.__eq__, kit.Part, .787, (0, 1, 0)
-    p = Part()
-    for s in (-1, 1):
-        x = s*X+(.004 if f("a stand 4 mm aside") and s > 0 else 0); B = lambda m, a, b, c, d, e, g, bev=.003: p.span(m, (x+a, c, e), (x+b, d, g), bev)
-        B("deck", -.18, .18, 0, .02, -.38, .38); B("deep_slate", -.17, .17, .018, .04, -.37, .37)
-        for i in (-1, 1):
-            for k in (-1, 1): p.anchor(x+i*.13, .04, k*.33)
-            q = sorted((i*.21, i*.34)); B("slate", -.1, .1, .039, .8, *q, 0 if f("a leg as a sharp box") else .003); q = sorted((i*.34, i*.36)); B("slate", -.16, .16, .039, .29, *q)
-        B("slate", -.1, .1, .72, .825, -.35, .35)
-        if f("a plate across the window"): B("slate", -.09, .09, .38, .64, -.01, .01)
-        if f("a bolt head in the strap's way"): p.hexa("steel", (x+.099, .75, 0), (1, 0, 0), .012, .012)
-        if not f("a strip left out") or s > 0: B("slate", -.07, .07, 0, .012, -3.5, -.37)
-    w = .55 if f("the low rail floating") else .62; p.span("slate", (-w, .06 if w < .6 else .034, -.05), (w, .115, .05), .003); st = kit.obj("Stands", p)
+    f, Part, X, Y = fault.__eq__, kit.Part, .787, (0, 1, 0); g = Part(); Z = (-.24, .24)
+    for a, b in zip((-3.43, -2.88, -2.33, -1.78, -1.23, -.60), (-2.88, -2.33, -1.78, -1.23, -.60, -.10)):
+        g.span("deck", (-.1, -.026, a), (.1, .004, b), 0 if f("a cover plate as a sharp box") else .003)
+    g.span("deck", (-.637, -.026, -.1), (.637, .004, .1), .003); g.span("deep_slate", (-.112, .003, -.945), (.112, .010, -.655), .002)
+    for s in (-1, 1): g.prism("slate", [(-.945, .009), (-.655, .009), (-.655, .048), (-.945, .034)], "x", s*.108-.004, s*.108+.004)
+    g.rod("steel", (-.113, .02, -.925), (.113, .02, -.925), .005, 10); stands = {}
     for s, n in ((-1, "L"), (1, "R")):
-        q = Part(); q.span("rubber" if not f("a colour nobody knows") else "red", (-.1, -.001, -.35), (.1, .025 if not f("a pad 3 mm low") else .022, .35), .004)
-        if not (f("a pad left out") and s > 0): kit.obj("Pad_"+n, q, at=(s*X, .825, 0), parent=st)
-        kit.obj("Seat_"+n, None, at=(s*X, .85, 0), parent=st)
+        x = s*X; B = lambda q, m, a, b, c, d, e, h, bev=.003: q.span(m, (x+a, c, e), (x+b, d, h), bev); top = -.265 if f("a guide plate too high") else -.28
+        for i in (-1, 1):
+            if not (f("a curb with a side left out") and i > 0): B(g, "yellow", *sorted((i*.11, i*.15)), -.02, .003, -.40, .40)
+            B(g, "yellow", -.15, .15, -.02, .003, *sorted((i*.36, i*.40))); B(g, "steel", *sorted((i*.109, i*.12)), -.02, .001, -.37, .37, 0); B(g, "slate", *sorted((i*.11, i*.122)), -.30, -.016, -.372, .372, 0); B(g, "slate", -.111, .111, -.30, -.016, *sorted((i*.36, i*.372)), 0)
+        B(g, "deep_slate", -.115, .115, -.30, top, -.365, .365, 0)
+        if f("a shutter across the shaft") and s > 0: B(g, "deep_slate", -.11, .11, -.01, .001, -.36, .36)
+        for z in Z:
+            bore = .044 if f("a gland too tight for its ram") and s > 0 else .0505
+            for m, a, b, r in (("steel", -.281, -.266, .086), ("yellow", -.267, -.248, .064), ("rubber", -.249, -.232 if not f("a wiper too high") else -.20, .068)): g.ring_solid(m, (x, a, z), Y, [(0, r), (b-a, r)], bore, 32)
+        q = Part(); dx = .004 if f("a stand 4 mm aside") and s > 0 else 0; C = lambda m, a, b, c, d, e, h, bev=.003: q.span(m, (a, c, e), (b, d, h), bev)
+        for z in Z:
+            q.rod("steel", (0, -.32, z), (0, .67, z), .044 if f("thin rams") else .05, 32); q.lathe("yellow", (0, .632, z), Y, [(0, .06), (.017, .06), (.017, .08), (.033, .08)], 24)
+        for a, b in ((.664, .684), (.806, .826)): C("yellow", -.098, .098, a, b, -.348, .348)
+        for i in (-1, 1):
+            C("yellow", *sorted((i*.058, i*.070)), .683, .807, -.34, .34, .002); C("yellow", *sorted((i*.088, i*.098)), .825, .842, -.348, .348, .002); C("yellow", -.098, .098, .825, .842, *sorted((i*.338, i*.348)), .002)
+        if f("a plate between the rams"): C("yellow", -.09, .09, .3, .68, -.01, .01)
+        if f("a bolt head in the strap's way"): q.hexa("steel", (.098, .75, 0), (1, 0, 0), .012, .012)
+        if f("a rail to the other stand") and s < 0: C("yellow", 0, .8, .70, .73, -.02, .02)
+        stands[n] = o = kit.obj("Stand_"+n, q, at=(x+dx, 0, 0)); q = Part(); q.span("rubber" if not f("a colour nobody knows") else "red", (-.086, 0, -.336), (.086, .025 if not f("a pad 3 mm low") else .022, .336), .004)
+        loose = f("a pad on no stand") and s > 0; at = (x, .825, 0) if loose else (0, .825, 0)
+        if not (f("a pad left out") and s > 0): kit.obj("Pad_"+n, q, at=at, parent=None if loose else o)
+        kit.obj("Seat_"+n, None, at=(0, .85, 0), parent=o)
+    if f("a post beside the stands"): g.span("slate", (-.05, 0, -.05), (.05, .09, .05), .003)
+    kit.obj("Ground", g); q = Part()
+    with q.frame(kit.rot((1, 0, 0), -5 if not f("a pedal lying flat") else 0)): q.span("yellow", (-.098, -.003, -.012), (.098, .003, .255), .001)
+    kit.obj("Pedal", q, at=(0, .02, -.925))
     kit.export("chest_stands"); p = Part(); L = lambda *a: p.lathe("steel", (0, 0, 0), Y, a, 32)
     head = .016 if f("a head of 32") else .015; h = .010 if f("a head 10 high") else .008
     L((0, head-.002), (.002, head), (h, head)); L((h-.001, .009), (.031, .009)); L((.030, .028), (.036, .028)); L((.035, .009), (.11, .009))
     if f("a thread on the shank"): [p.ring_solid("steel", (0, y/1000, 0), Y, [(0, .010), (.001, .010)], .008, 12) for y in range(12, 28, 3)]
     p.lathe("yellow", (0, .11, -.06), (0, 0, 1), [(0, .009), (.004, .013), (.03, .0115), (.05, .013), (.07, .013), (.09, .0115), (.116, .013), (.12, .009)], 24); kit.obj("Stud", p)
     q = Part(); q.ring_solid("steel", (0, 0, 0), Y, [(0, .031), (.034, .031)], .016 if not f("a bore of 30") else .015, 32); q.lathe("steel", (0, 0, 0), Y, [(0, .017), (.003, .017)], 32); kit.obj("Socket", q, at=(.12, 0, 0)); kit.export("test_stud")
-PLANTED = ("a stand 4 mm aside", "a leg as a sharp box", "a plate across the window", "a bolt head in the strap's way", "a strip left out", "the low rail floating", "a colour nobody knows", "a pad 3 mm low", "a pad left out",
+PLANTED = ("a stand 4 mm aside", "a cover plate as a sharp box", "a plate between the rams", "a bolt head in the strap's way", "a rail to the other stand", "a colour nobody knows", "a pad 3 mm low", "a pad left out", "a pad on no stand", "thin rams",
+           "a guide plate too high", "a wiper too high", "a gland too tight for its ram", "a shutter across the shaft", "a curb with a side left out", "a post beside the stands", "a pedal lying flat",
            "a head of 32", "a head 10 high", "a thread on the shank", "a bore of 30")
 
 # --- the place in the hall ----------------------------------------------------------------------
@@ -180,9 +224,9 @@ def place(at, loud=True, fit=False):
     bad = []; lift = json.loads((DIR.parent/"chest-lift/spec.json").read_text()); own = [b for b in ALL["solids"]]; L = lambda bs: shift(bs, at)
     def rule(what, got, need):
         ok = got >= need-1e-9; bad.extend([] if ok else [f"{what}: {got:.2f}, needs {need:.2f}"]); loud and print(f"{'PASS' if ok else 'FAIL'} {what}: {got:.2f} m, needs {need:.2f}")
-    strips = [b for b in SPEC["chest_stands"]["space"] if b[4] < -3]; hole = lift["floor"]["hole"]; plate = max(b[5] for b in lift["parts"]["lift_plate"]["space"])
-    if fit: strips = [[*b[:4], 1.50-at[2], b[5]] for b in strips]      # a planted place gets strips of its own length, so that only its real fault counts
-    ends = L(strips); rule("strips' ends lie on the pit's curb, clear of the moving plate", min(b[4] for b in ends)-plate, .05); rule("strips reach over the curb's outer edge", 1.57-max(b[4] for b in ends), .05); rule("strips keep to the curb's straight part", 1.65-max(abs(v) for b in ends for v in b[:2]), .05)
+    cover = L([min(SPEC["chest_stands"]["space"], key=lambda b: b[4])]); curb = max(b[5] for b in lift["parts"]["lift_pit"]["space"])
+    if fit: cover = [[*b[:4], curb, b[5]] for b in cover]              # a planted place gets a cover of its own length, so that only its real fault counts
+    rule("cover's end against the outer edge of the pit's curb, off by", -abs(cover[0][4]-curb), -.002); rule("cover keeps to the curb's straight part", 1.65-max(abs(v) for v in cover[0][:2]), .05)
     moving = {n: lift["parts"][n]["space"] for n in ("lift_head", "lift_plate")}; ways = [(n, [0, lift["poses"]["down"][n][1]+k/20*(lift["poses"]["up"][n][1]-lift["poses"]["down"][n][1]), 0]) for n in moving for k in range(21)]
     fixed = [b for n in ("lift_ground", "lift_power", "lift_boom") for b in shift(lift["parts"][n]["space"], lift["poses"]["up"][n][:3])]
     hoist = boxes("chest-hoist", "hoist_base")+shift(boxes("chest-hoist", "hoist_mast"), (0, 1.175/2, 0)); carriage = lambda y: shift(boxes("chest-hoist", "hoist_carriage"), (0, y, 0)); hook = 1.55; man = [-.26, .26, 0, 1.8, .85, 1.37]     # the player, 0.52 thick, half a metre behind the bar
@@ -205,7 +249,7 @@ def place(at, loud=True, fit=False):
 
 if MODE == "place":
     FAULTS += place(ALL["place"]["at"]); print("planted places:")
-    for what, (at, why) in {"at the pit's edge": ((.3, 0, 2.2), "chest's back"), "where the hoist stands at the chest's back": ((.3, 0, 3.6), "chest's back"), "the left block's hoist in the wreck": ((0, 0, 5.0), "left block, 0.30 out"), "out in the walkway": ((.3, 0, 5.45), "stores zone"), "too far east for the curb": ((1.2, 0, 5.0), "straight part")}.items():
+    for what, (at, why) in {"at the pit's edge": ((.3, 0, 2.2), "chest's back"), "where the hoist stands at the chest's back": ((.3, 0, 3.6), "chest's back"), "the left block's hoist in the wreck": ((0, 0, 5.0), "left block, 0.30 out"), "out in the walkway": ((.3, 0, 5.45), "stores zone"), "too far east for the curb": ((1.6, 0, 5.0), "straight part")}.items():
         got = [g for g in place(at, False, True) if why in g]; print(f"{'refused' if got else 'NOT REFUSED'}: {what}: {got[0] if got else ''}"); got or FAULTS.append(what)
     end()
 if MODE != "build":
