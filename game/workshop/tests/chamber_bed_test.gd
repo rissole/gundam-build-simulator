@@ -33,11 +33,15 @@ func run() -> void:
 	expect(tracked()[0]=="chest","the manual goes on to the backpack: "+str(tracked()))
 	finish("CHAMBER_BED")
 
-## The flare stays on its bed: hands are offered nothing there, and nothing without a name.
+## The flare stays on its bed: hands are offered nothing there, and nothing without a name. The second
+## one, with the first chamber built, offers the finished copy instead (chamber_swap_test takes it).
 func empty_handed(flare: Node3D) -> void:
 	await aim("beside the low bed, at the flare",flare.global_position+Vector3.DOWN*.15,Vector3(flare.global_position.x,.025,SOUTH+.6))
 	var met := target()
 	var offered: String = game.targeting.offered_key
+	if build == CHAMBERS[1]:
+		expect(aimed("equipment","action","swap:"+build) and offered == "E","empty-handed at the second flare the swap is offered: "+told()+" '"+offered+"'")
+		return
 	driver.tap(KEY_E)
 	await frames(4)
 	expect(not game.model.hands_occupied() and at(build).begins_with("support:") and offered.is_empty(),"empty-handed at the flare: "+str(met.get("type",""))+" '"+shown()+"' '"+toast()+"'")
