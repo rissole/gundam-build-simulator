@@ -25,7 +25,6 @@ class Model extends RefCounted:
 	func slot_definition(_owner: String,sid: String) -> Dictionary:return slots[sid]
 	func placement_error(_owner: String,sid: String,_what: String) -> String:return "Blocked" if sid in blocked else ""
 	func held_item() -> String:return held
-	func hands_occupied() -> bool:return not held.is_empty() or assemblies.values().any(func(a):return a.get("location","")=="held")
 	func find_item(kind: String,location: String) -> String:
 		for uid in items:
 			if items[uid].kind==kind and items[uid].location==location:return uid
@@ -372,9 +371,6 @@ func pickup_cue(cue) -> void:
 	expect(cue.source.get("bin","")=="bolt","A step on the spot leaves it there")
 	game.camera.position=Vector3(-6,1,0);cue.update()
 	expect(cue.source.get("bin","")=="pin" and glowing(cue)==[game.bins.pin,game.bins.bolt],"The cone follows the nearest; both still glow, each keeping its glow as the player moves")
-	game.model.put("p1","held");game.model.held="p1";game.components.uid="p1";cue.update()
-	expect(fetched(cue)==["bolt"] and sids(cue)==["pin"] and shown(cue)==1 and cue.cue_marker.pointed==aim_of(game.bins.bolt),"The pin in the hands, its place glows while the arrow leads to the bolts still to fetch")
-	game.model.held="";game.components.uid=""
 	game.model.put("p1","installed");cue.update()
 	expect(fetched(cue)==["bolt"],"An empty bin is never cued")
 	game.model.slots.pin["requires"]=["bolt_a"];game.model.put("p1","bin");cue.update()

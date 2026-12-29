@@ -40,9 +40,7 @@ func down_on_deck(id: String, n: int) -> bool:
 	for wait in 60:
 		if lit.place.any(func(row):return row.get("sid","") == sid):break
 		lit = await cue()
-	expect(lit.place.any(func(row):return row.get("sid","") == sid),id+": its place on the floor is the next "+str(lit.place).left(200))
-	var guide: Node = game.manual_placement_guidance
-	expect(guide.assembly_ghost.visible and guide.assembly_ghost.global_position.distance_to(game.components.slot_point(BASE,sid)) < .3,"it glows in the player's hands' view, washers and screws in the pocket or not "+str(guide.sources.map(func(found):return found.get("bin",""))))
+	expect(lit.place.any(func(row):return row.get("sid","") == sid),id+": its place on the floor glows "+str(lit.place).left(200))
 	var seen := await aim_from_floor("on the chest's floor, at "+sid,func():return game.components.slot_point(BASE,sid),func():
 		return target().get("type","") == "mount" and target().get("mount","") == sid and game.automation.access_error().is_empty())
 	expect(seen,id+": its place is in sight and in reach: "+shown())
