@@ -1195,6 +1195,12 @@ func next_trip() -> String:
 	if _route_memo_depth>0:_route_memo = result
 	return result
 
+## Whether the hook is still down at what it put down and the manual's row is about that trip:
+## one that ends with the crane raised.
+func still_down() -> bool:
+	var guide: Variant = game.get("manual_control_guidance")
+	return station == "receiver" and not raised and is_instance_valid(guide) and guide.objective.get("task","") == task
+
 ## The trip the manual's page asks for, while its load still waits; else "".
 func _page_trip() -> String:
 	var progress: Variant = game.get("manual_progress")

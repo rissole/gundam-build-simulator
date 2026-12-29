@@ -167,6 +167,9 @@ static func evaluate(game, owner: String, page: Dictionary) -> Dictionary:
 		# latched backpack hinges no longer need crane tension).
 		if not proves(game,_bind(objective.get("completed_by",{}),owner)):
 			expected.merge(machine.manual_effect(effect_objective),true)
+		# A crane trip that is over doesn't keep the crane from its next one.
+		else:
+			for key in scope.get(machine_id,{}):expected.erase(key)
 		cumulative[machine_id] = expected
 		if blind.is_empty() and _machines_match(game,cumulative) and guards.all(func(guard):return proves(game,guard)):latest = k
 	for k in sequence.size():

@@ -29,8 +29,6 @@ PIPES = "Booster engine pipes"
 VALVE = "Booster main valve"
 OVER = "Booster turnover"
 SECOND = "Second booster chamber"
-# A ring brought by crane has its screws once the hook is up and away.
-AWAY = dict(op="operate",machine="chamber_frames",command="away",completed_by=dict(machine="chamber_frames",owner="@self",turned="away"))
 # The flares' solids by height on the engine axis: [from, to, radius, radius at the top].
 FLARE = [(-1.935,-1.90,.478,.478), (-1.90,-1.73,.385,.362), (-1.73,-1.54,.338,.264),
          (-1.54,-1.365,.264,.171), (-1.365,-1.345,.285,.285)]
@@ -38,6 +36,13 @@ FLARE = [(-1.935,-1.90,.478,.478), (-1.90,-1.73,.385,.362), (-1.73,-1.54,.338,.2
 # the shelf, as the calf engine's bright works and its lighter castings do (author_leg_engine.py).
 BRIGHT = {**{n: {"K.Steel": "K.Machined"} for n in ("BP-151", "BP-160", "BP-164", "BP-165", "BP-172", "BP-173")},
           **{n: {"K.Frame": "K.Cast"} for n in ("BP-157", "BP-159", "BP-161", "BP-162", "BP-177")}}
+
+
+def hook_up(command, task):
+    """The row that ends a crane trip: a ring's screws go in once the hook is up and away, and a
+    chamber put down is done with then."""
+    return dict(op="operate",machine="chamber_frames",command=command,task=task,
+                completed_by=dict(machine="chamber_frames",owner="@self",turned=command))
 
 
 def vec(v):
@@ -167,7 +172,7 @@ def ring(reg, unit, pages, profiles):
     trip = [test("level"),ride("call"),ride("pickup"),ride("engage"),ride("carry"),
             dict(op="seat",slot=wedge,task=task,via=dict(machine="service_crane",command="ride_seat"),
                  requires_state=dict(machine="service_crane",task=task,phase="arrived"),completed_by=done),
-            ride("release"),AWAY,fit("H-12035@track")]
+            ride("release"),hook_up("away",task),fit("H-12035@track")]
     diagram = dict(up=[0,1,0],context_padding=.04)
     outward = [.80,.12,-.58]
     offsets = {sid:vec(d*k for d in outward) for k,sid in zip((.065,.115,.165,.215,.215,.270),ids[1:7])}
@@ -639,19 +644,20 @@ def chamber(reg, unit, pages):
         landing.update(requires_state=dict(machine="service_crane",task=task,phase="arrived"),completed_by=done)
         return [ride("call"),ride("pickup"),ride("engage"),over,ride("carry"),landing,ride("release")], done
     task = "chamber_over_"+str(unit)
+    clear = hook_up("clear",task)
     trips, done = trip(task,"chamber",dict(op="operate",machine="service_crane",command="ride_land",task=task))
     # The second chamber's page is where a finished one is offered once more, for who built it by hand.
     down = lambda views:[dict(v,up=[0,-1,0]) for v in views]
     pieces = [uid for page in pages[:-1] for uid in page["slots"]]
     manual.append(dict(title=turned["title"],goal="Take the crane, turn the chamber over in the air and stand it on its guide vanes."+(" Or swap in a finished chamber." if unit==2 else ""),
-                       slots=[],view="components",objectives=trips,machine_scope=dict(service_crane=dict(task=task)),completed_by=dict(all=[done]),
+                       slots=[],view="components",objectives=trips+[clear],machine_scope=dict(service_crane=dict(task=task)),completed_by=dict(all=[done,clear["completed_by"]]),
                        diagram_views=down(view(turned["title"],pieces,[],[.7,-.45,1],{}))))
     task = "rings_over_"+str(unit)
     trips, done = trip(task,"rings",dict(op="seat",slot="ring",task=task,via=dict(machine="service_crane",command="ride_seat")))
     level = dict(op="operate",machine="ring_catch",command="lift",completed_by=dict(machine="chamber_frames",owner="@self",turned="level"))
     ring_pieces = [uid for page in reg["order"] if page["sub"]=="chamber" and page["unit"]==unit and page["page"] in ("c1","c2") for uid in page["slots"]]
-    manual.append(dict(title="Chamber rings",goal="Turn the finished rings level on their stand. Fetch them by crane, turned over. Crouch and drive the sixteen screws up from below.",
-                       slots=["ring"]+turned["slots"],view="components",objectives=[level]+trips+[AWAY,dict(op="fit",slots=turned["slots"])],
+    manual.append(dict(title="Chamber rings",goal="Turn the finished rings level on their stand. Turn the rings over on the crane. Drive the sixteen screws up from below: crouch for the hidden ones.",
+                       slots=["ring"]+turned["slots"],view="components",objectives=[level]+trips+[hook_up("away",task),dict(op="fit",slots=turned["slots"])],
                        machine_scope=dict(service_crane=dict(task=task)),completed_by=dict(all=[dict(owner=name,slot="ring"),done]),
                        diagram_views=down(view("Chamber rings",ring_pieces+turned["slots"],[root]+second,[.7,-.45,1],
                                                {**{uid:[0,-.30,0] for uid in ring_pieces},**{uid:[0,.16,0] for uid in turned["slots"]}}))))

@@ -600,10 +600,11 @@ func _boarding_beam(data: Dictionary) -> Transform3D:
 	return Transform3D(Basis.IDENTITY,_boarding(data)-_deck_offset(data))
 
 ## The trip the teleporter brings the player to: the one the hook is on, while it
-## holds a load, a magnet is in hand or its load can still be fetched and the
-## manual wasn't turned to another; else the next one. With no load left, the hook where it is.
+## holds a load, a magnet is in hand, the manual still wants it up off what it put
+## down, or its load can still be fetched and the manual wasn't turned to another;
+## else the next one. With no load left, the hook where it is.
 func trip() -> String:
-	if not crane._empty():return crane.task
+	if not crane._empty() or crane.still_down():return crane.task
 	var turned: String = crane.turned_to()
 	if ridden(turned):return turned
 	if flying() and crane._waiting(crane.task) and crane._ready_error(crane.task).is_empty():return crane.task

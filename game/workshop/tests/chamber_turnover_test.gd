@@ -217,9 +217,10 @@ func landed(key: String, label: String) -> bool:
 	expect(game.target.get("action") == "ride:magnets" and game.target.get("label") == "Magnets · Release",label+"aim at Release")
 	driver.tap(KEY_E);await frames(2)
 	expect(crane.attached_count() == 0 and crane._installed(),label+"release leaves it standing")
-	var height: float = ride._deck_world().y
 	var guide: Node = game.manual_control_guidance
-	if key == RINGS:expect(guide.objective.get("command","") == "away" and frames_.manual_refusal(guide.objective).is_empty(),label+"the manual wants the crane raised first: "+str(guide.objective))
+	await comes_back(label)
+	var height: float = ride._deck_world().y
+	expect(guide.objective.get("command","") == ("away" if key == RINGS else "clear") and frames_.manual_refusal(guide.objective).is_empty(),label+"the manual wants the crane raised first: "+str(guide.objective))
 	game.scripted_controls[KEY_SPACE] = true;await frames(4)
 	expect(ride.phase != "fly" and ride.blocked_reason == "Wait for the frame",label+"the hook waits for its frame: "+ride.blocked_reason)
 	await travel(600,func():return ride._deck_world().y > height+1)
@@ -231,6 +232,19 @@ func landed(key: String, label: String) -> bool:
 	game.player.global_position = PlayerDriver.on_pad(crane);game.player.velocity = Vector3.ZERO
 	await frames(4)
 	return ride.phase == "fly"
+
+## Off the platform before the hook is up, the teleporter brings the player back to it, not to the next trip.
+func comes_back(label: String) -> void:
+	var guide: Node = game.manual_control_guidance
+	var asked: Dictionary = guide.objective
+	var trip: String = crane.task
+	ride.controls_ui.shut()
+	var at: Vector3 = ride._deck_world()
+	var error: String = await teleport_to_crane()
+	await frames(4)
+	expect(error.is_empty() and ride.rider() != null and crane.task == trip and ride._deck_world().is_equal_approx(at) and not crane.raised,label+"stepped off, they come back to the same hook: %s %s"%[error,crane.task])
+	expect(guide.objective == asked and not lit().is_empty(),label+"still to be raised: %s %s"%[guide.objective.get("command",""),lit()])
+	await board()
 
 func chamber_over() -> bool:
 	var label := "chamber: "
@@ -267,4 +281,9 @@ func rings_over() -> bool:
 	if not await fly_legs([[Vector3(at.x,high,at.z),"loaded rise"],[Vector3(dest.x,high,at.z),"transverse carry"],[Vector3(dest.x,high,dest.z),"line up"],[dest,"loaded descent"]],label):return false
 	if not await landed(RINGS,label):return false
 	expect(game.model.assemblies[CHAMBER].slots.ring == RINGS and game.model.milestone(CHAMBER,"ringed"),label+"they lie on the flare")
+	# The crane sent on to its next load, the page still asks for the screws and nothing before them.
+	var error: String = await teleport_to_crane()
+	await frames(4)
+	var guide: Node = game.manual_control_guidance
+	expect(error.is_empty() and crane.task != "rings_over_1" and tracked() == [CHAMBER,12] and guide.objective.get("op","") == "fit",label+"on its next trip, the screws are still asked for: %s %s %s"%[error,crane.task,guide.objective.get("command",guide.objective.get("op",""))])
 	return true

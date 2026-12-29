@@ -6,7 +6,8 @@ extends CraneParticipant
 const RigKit = preload("res://scripts/rig_kit.gd")
 const Layout = preload("res://scripts/hangar_layout.gd")
 const WayArrows = preload("res://scripts/way_arrows.gd")
-const LABELS := {"chamber":"Turn the chamber over","rings":"Turn the rings over","away":"Raise the crane"}
+const RAISED := "Raise the crane"
+const LABELS := {"chamber":"Turn the chamber over","rings":"Turn the rings over","away":RAISED,"clear":RAISED}
 const BUTTON := "over"
 const BUTTON_AT := Vector3(-.455,.89,.52)
 const BUTTON_SCALE := .65
@@ -365,6 +366,7 @@ func manual_proves(condition: Dictionary) -> bool:
 		"chamber":return _is_over(id)
 		"rings":return _is_over(pairs[id])
 		"level":return game.equipment.get_equipment("ring_catch").lifting(pairs[id])
+		"clear":return _is_over(id) and not _carried(id) and (_crane().uid != id or _up())
 	return false
 
 ## Whether the crane has brought `id` what its trips put on it and is out of the way of the screws.
@@ -378,7 +380,7 @@ func _up() -> bool:return _crane().raised or _crane().station != "receiver"
 ## Up first, at the crane's own controls; then the button.
 func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 	if ride == null:return []
-	if objective.command == "away":return ride.manual_control_entries("ride_carry")
+	if LABELS[objective.command] == RAISED:return ride.manual_control_entries("ride_carry")
 	if ride.out_of_reach():return _crane().console_entries()
 	if turn_ready():return controls()
 	return ride.manual_control_entries("ride_carry")
@@ -386,7 +388,7 @@ func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 func manual_target(_objective: Dictionary) -> Variant:
 	return ride.load_ghost.bounds() if ride != null and ride.load_ghost.visible else null
 
-func _manual_refusal(objective: Dictionary) -> String:return kit_error(BUTTON,1) if objective.command != "away" else ""
+func _manual_refusal(objective: Dictionary) -> String:return kit_error(BUTTON,1) if LABELS[objective.command] != RAISED else ""
 
 ## A chamber turned over stands on the bed as it was put down.
 func stand(id: String) -> void:
