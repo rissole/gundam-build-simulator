@@ -72,9 +72,22 @@ func pose(sid: String) -> Transform3D:
 		"HD-641","HD-643":frame = _rotate(frame,frame.origin,Vector3.BACK,TAU*5*focus)
 	if lenses.has(sid) or number in ["HD-638","HD-640"]:frame.origin.z -= .01*focus
 	# The stand tips the complete foot. Only the turntable swivels.
-	if turning.has(sid):frame = frame.rotated(Vector3.UP,yaw)
+	if turning.has(sid) or number=="HD-602":frame = frame.rotated(Vector3.UP,yaw)
 	if lit:frame = frame.rotated(Vector3.RIGHT,pitch*smoothstep(.52,.9,amount))
 	return frame
+
+func show_motion() -> void:
+	super()
+	var lead := _mesh(seats["HD-602"][0])
+	if lead==null:return
+	var home := super.pose(seats["HD-602"][0])
+	if lead.material_override==null:
+		var wire := ShaderMaterial.new()
+		wire.shader = preload("res://scripts/eye_lead.gdshader")
+		wire.set_shader_parameter("axis",home.affine_inverse()*Vector3.ZERO)
+		lead.material_override = wire
+	var turn := lead.basis*home.basis.inverse()
+	lead.material_override.set_shader_parameter("yaw",atan2(turn.z.x,turn.x.x))
 
 func controls() -> Array[Dictionary]:
 	if not _on_stand():return []
