@@ -1,14 +1,27 @@
 """Rebuild with blender -b -t 2 --factory-startup -P game/workshop/tools/author_fabrication_bench.py
 
-Metres, origin on floor at centre. Blender -Y faces the player (Godot +Z).
+Append -- --bench-4 to rebuild the longer bench after author_workshop_blockout.py.
+Metres, origin on floor at centre of the original 2.6 m width. Blender -Y faces the player (Godot +Z).
 The magnetic stands, controls and loose starting builds are separate in Godot.
 """
+import json
+import sys
 from math import pi
 from pathlib import Path
 
 import bpy
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
+assets = Path(__file__).resolve().parents[1] / "assets"
+# The fixture grid and drawer stay centred on the stands. Extend the plate
+# before boring it, so its triangulation follows the unchanged holes.
+reach = 0.0
+if "--bench-4" in sys.argv:
+    hall = json.loads((assets / "workshop-layout.json").read_text())["workshop"]["parts_hall"]
+    bench = next(b for b in hall["benches"] if b["id"] == "bench_4")
+    reach = bench["reach"]
+    assert abs(bench["x1"] - bench["x0"] - 2.6 - reach) < .0001
+
 front = (pi / 2, 0, 0)
 across = (0, pi / 2, 0)
 
@@ -70,7 +83,7 @@ def cut(obj, cutter):
 
 
 def plate():
-    slab = box(steel, (0, 0, .77), (2.6, .8, .06), .007)
+    slab = box(steel, (reach / 2, 0, .77), (2.6 + reach, .8, .06), .007)
     drill = pin(iron, (-1.2, -.3, .77), .014, .1, sides=12)
     for count, offset in [(25, (.1, 0, 0)), (7, (0, .1, 0))]:
         array = drill.modifiers.new("Fixture pattern", "ARRAY")
@@ -82,24 +95,25 @@ def plate():
     cut(slab, drill)
     bevel(slab, .0014)
     # Dark underside of the tooling plate, visible down the bores.
-    box(iron, (0, 0, .735), (2.53, .73, .01))
+    box(iron, (reach / 2, 0, .735), (2.53 + reach, .73, .01))
 
 
 def trestle(side):
-    x = side * 1.119
+    shift = reach if side > 0 else 0.0
+    x = side * 1.119 + shift
     for y in [-.25, .25]:
         pin(grip, (x, y, .012), .093, .024)
         pin(steel, (x, y, .032), .086, .016)
         pin(iron, (x, y, .055), .037, .03, sides=8)
         box(paint, (x, y, .401), (.232, .146, .578), .006)
-        box(paint, (side * .898, y, .56), (.092, .106, .397),
+        box(paint, (side * .898 + shift, y, .56), (.092, .106, .397),
             .005, (0, -side * pi / 4, 0))
     for z in [.091, .709]:
         box(paint, (x, 0, z), (.266, .678, .042), .005)
     box(paint, (x, 0, .192), (.12, .5, .09))
-    box(iron, (side * 1.04, 0, .192), (.038, .095, .162))
+    box(iron, (side * 1.04 + shift, 0, .192), (.038, .095, .162))
     for z in [.131, .253]:
-        pin(chrome, (side * 1.04, -.054, z), .011, .014, front, 6)
+        pin(chrome, (side * 1.04 + shift, -.054, z), .011, .014, front, 6)
     for dx in [-.099, .099]:
         for z in [.124, .675]:
             pin(iron, (x + dx, -.329, z), .009, .012, front, 6)
@@ -143,20 +157,20 @@ def clamp(x, bottom):
 plate()
 for side in [-1, 1]:
     trestle(side)
-    box(paint, (0, side * .25, .694), (1.972, .082, .072))
-box(iron, (0, 0, .192), (2.042, .082, .088), .005)
+    box(paint, (reach / 2, side * .25, .694), (1.972 + reach, .082, .072))
+box(iron, (reach / 2, 0, .192), (2.042 + reach, .082, .088), .005)
 drawer()
 clamp(-1.141, .473)
 clamp(-1.034, .39)
 for i in range(3):
-    spanner(1.045 + i * .077, .36 - .044 * i, .034 - .004 * i)
+    spanner(reach + 1.045 + i * .077, .36 - .044 * i, .034 - .004 * i)
 
-# Both benches instance one mesh, with one surface per finish.
+# One mesh per bench length with one surface per finish.
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.object.join()
 bench = bpy.context.object
 bench.name = bench.data.name = "FabricationBench"
 bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
-assert all(abs(a - b) < .0001 for a, b in zip(bench.dimensions, (2.6, .8, .8)))
-out = Path(__file__).resolve().parents[1] / "assets" / "fabrication-bench.glb"
+assert all(abs(a - b) < .0001 for a, b in zip(bench.dimensions, (2.6 + reach, .8, .8)))
+out = assets / ("fabrication-bench-4.glb" if reach else "fabrication-bench.glb")
 bpy.ops.export_scene.gltf(filepath=str(out), export_format="GLB", export_yup=True)

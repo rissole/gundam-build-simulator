@@ -566,7 +566,7 @@ func _spot_for(owner: String, sid: String, child: String) -> Variant:
 	for step in range(1,roundi(STEP_REACH/STEP)+1):
 		for way in [along*step,along*step+back,-along*step,-along*step+back]:
 			var spot: Vector3 = feet+way*STEP
-			if (spot+eye).distance_to(found.point) > game.REACH-.05 or not _walks_to(feet,spot):continue
+			if (spot+eye).distance_to(found.point) > game.REACH-.05 or not walks_to(feet,spot):continue
 			if not game.targeting.can_see(found.point,found.allowed,found.through,found.depth,spot+eye) and _way_to(id,found,spot+eye).is_empty():continue
 			_stepped.spot = spot
 			_stepped.away = feet.distance_to(spot)
@@ -574,7 +574,7 @@ func _spot_for(owner: String, sid: String, child: String) -> Variant:
 	return null
 
 ## Whether the player can walk straight from `from` to `to`, and stand there on the same floor.
-func _walks_to(from: Vector3, to: Vector3) -> bool:
+func walks_to(from: Vector3, to: Vector3) -> bool:
 	var body: CapsuleShape3D = game.player_collision.shape
 	var top: float = game.player_collision.position.y+body.height/2
 	var person := CapsuleShape3D.new()
@@ -588,7 +588,14 @@ func _walks_to(from: Vector3, to: Vector3) -> bool:
 	var space: PhysicsDirectSpaceState3D = game.get_world_3d().direct_space_state
 	if not space.intersect_shape(query,1).is_empty():return false
 	var floor_there := PhysicsRayQueryParameters3D.create(to+Vector3.UP*KERB,to+Vector3.DOWN*KERB,query.collision_mask,query.exclude)
-	if space.intersect_ray(floor_there).is_empty():return false
+	# Sample the path too: a floor on the far side of a gap is no way off a deck.
+	var steps := ceili(from.distance_to(to)/body.radius)
+	for i in range(steps,0,-1):
+		var feet := from.lerp(to,float(i)/steps)
+		floor_there.from = feet+Vector3.UP*KERB
+		floor_there.to = feet+Vector3.DOWN*KERB
+		var hit := space.intersect_ray(floor_there)
+		if hit.is_empty() or hit.normal.y < cos(game.player.floor_max_angle):return false
 	# On the way, as wide as they are: they may well stand against the bench.
 	person.radius = body.radius-.01
 	query.transform.origin += from-to

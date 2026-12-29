@@ -341,7 +341,8 @@ func wrong_part(owner: String, sid: String, uid: String) -> Dictionary:
 
 ## A legacy child recipe may expose hardware owned by its receiving assembly.
 ## Keep that guidance with presentation, while model ownership/rules stay generic.
-func placement_error(owner: String, sid: String, uid: String) -> String:
+## A machine that asks for what already hangs or lies on it leaves the hands out: `by_hand` false.
+func placement_error(owner: String, sid: String, uid: String, by_hand := true) -> String:
 	var wrong := wrong_part(owner,sid,uid)
 	if not wrong.is_empty():return wrong.error
 	var equipment_error: String=game.equipment.placement_error(owner,sid)
@@ -351,7 +352,7 @@ func placement_error(owner: String, sid: String, uid: String) -> String:
 		return "%s goes on first" % Names.line(Names.brief(Names.assembly(game.model,owner)))
 	var brings := mover(owner,sid)
 	if brings != null:
-		if game.model.hands_occupied():return game.Refusal.HANDS_FULL
+		if by_hand and game.model.hands_occupied():return Refusal.HANDS_FULL
 		if uid.is_empty() and str(a.slots[sid]).is_empty():return brings.fetch_error(owner,sid)
 		return game.model.placement_error(owner,sid,uid,brings.equipment_id)
 	return game.model.placement_error(owner,sid,uid)
@@ -370,7 +371,7 @@ func attach() -> void:
 		# The right part's card answers the click once.
 		if game.hud.get("pocket_bar") != null:game.hud.pocket_bar.pulse(wrong.kind)
 		return
-	var error = Refusal.asked(access)
+	var error: String = game.targeting.crouch_first(Refusal.asked(access))
 	if not error.is_empty():game.hud.toast(error);return
 	error = Refusal.asked(placement_error.bind(t.owner,t.sid,item))
 	if not error.is_empty():game.hud.toast(error);return
@@ -962,7 +963,7 @@ func interact(all_stock: bool = false) -> void:
 	if target.is_empty():game.hud.toast("Nothing there");return
 	if target.type == "equipment":
 		if target.get("input","") == "place":game.hud.toast("Click to place");return
-		var error: String = game.targeting.access(game.targeting.target_receivers())
+		var error: String = game.targeting.press_error()
 		if error.is_empty():error = Refusal.asked(target.controller.request.bind(target.action))
 		_report_request(target,error)
 		return
@@ -974,7 +975,7 @@ func interact(all_stock: bool = false) -> void:
 		interact(all_stock)
 		game.target = previous_target
 		return
-	var error: String = game.targeting.access(game.targeting.target_receivers())
+	var error: String = game.targeting.press_error()
 	if not error.is_empty():game.hud.toast(error);return
 	if game.hands.payload_holder() != null:game.hud.toast(game.hands.error());return
 	match target.type:
@@ -1012,12 +1013,12 @@ func attach_target() -> void:
 	var target: Dictionary = game.target
 	if target.get("type","") == "equipment" and target.controller.click_operates:
 		if target.get("input","") == "pickup":game.hud.toast("Press E");return
-		var error: String = game.targeting.access(game.targeting.target_receivers())
+		var error: String = game.targeting.press_error()
 		if error.is_empty():error = Refusal.asked(target.controller.request.bind(target.action))
 		_report_request(target,error)
 		return
 	if target.get("type","") == "component":attach();return
-	var error: String = game.targeting.access(game.targeting.target_receivers())
+	var error: String = game.targeting.press_error()
 	if not error.is_empty():game.hud.toast(error);return
 	var owner: String = target.get("build",game.held_build())
 	if not owner.is_empty() and game.model.assemblies[owner].location == "held":

@@ -1,9 +1,9 @@
 {
   "nodes": 99,
   "unique_meshes": 16,
-  "triangles": 94486,
+  "triangles": 96158,
   "merge_groups": {
-    "thigh_armour_brackets": 20072,
+    "thigh_armour_brackets": 21744,
     "thigh_armour_shell": 74414
   },
   "materials": [

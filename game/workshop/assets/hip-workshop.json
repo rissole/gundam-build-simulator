@@ -38357,6 +38357,17 @@
     ]
    }
   },
+  "rack_bed": {
+   "x": [
+    0.9,
+    6.2
+   ],
+   "z": [
+    3.9,
+    4.9
+   ],
+   "top": 0.1
+  },
   "couplings": {
    "services": {
     "owner": "pelvis",

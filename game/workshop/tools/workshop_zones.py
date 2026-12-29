@@ -110,6 +110,9 @@ KEEP_CLEAR = {
     # its way past the parked arm rig, and its parking by the benches and by the core's rig.
     "trolley_home": (7.35, 8.95, -1.05, -.05), "trolley_way": (12.6, 16.3, -.45, .2),
     "trolley_benches": (19.6, 21.6, 6.7, 7.7), "trolley_rig": (5.6, 7.6, 15.58, 16.58),
+    # The boosters' lifting frame waits here, on the east end of the hip stands' bed. It is 1.36 m
+    # tall at most; the Foot cradle's ride platform passes over it with its deck at 3.7 m or more.
+    "lifting_frame": (6.22, 7.52, 3.8, 5.0),
 }
 
 # Violations that stand today -> why. The list only shrinks.
@@ -295,6 +298,8 @@ def units(layout, hip):
         unit("socket_stands", "module").add(rect(s["center"][0], s["center"][2], 2 * (s["half_span"] + .15), 1.56), 1.4)
     for sid, s in eq["rack"].items():
         unit("heavy_part_rack", "module").add(rect(s["position"][0], s["position"][2], 1.0, 1.0), s["stand_height"])
+    bed = eq["rack_bed"]  # under all three
+    unit("heavy_part_rack", "module").add((*bed["x"], *bed["z"]), bed["top"])
     # The keel drawer pushed in: its T-bar at the hip's front plane (it pulls
     # out over the open floor in front of the hip).
     handle = eq["slide"]["handle"]
@@ -302,6 +307,8 @@ def units(layout, hip):
     panel = W["bulky_fixture"]["panel"]
     unit("module_supports_panel", "module").add((panel[0] - .02, panel[0] + .12, panel[2] - .35, panel[2] + .35), 1.3)
 
+    for x in (-.55, .55):  # the pallet rest's rails, onto the right foot's store
+        unit("pallet_rest", "staging").add((W["pallet_rest"]["position"][0] + x - .05, W["pallet_rest"]["position"][0] + x + .05, *W["pallet_rest_rails"]), .255)
     jig = layout["foot_jig"]
     foot_jig = unit("foot_jig", "foot")
     head = jig["head"]
@@ -316,6 +323,8 @@ def units(layout, hip):
     xs = [at[0] + c[0] for c in cradle["rack_contacts"]]
     zs = [at[2] + c[2] for c in cradle["rack_contacts"]]
     unit("cradle_rack", "foot").add((min(xs) - .1, max(xs) + .1, min(zs) - .1, max(zs) + .1), .6)
+    for tie in cradle["rack_ties"]:  # onto the kit table
+        unit("cradle_rack", "foot").add(rect(tie["center"][0], tie["center"][2], tie["size"][0], tie["size"][2]), .2)
 
     for stand in hall["stands"]:  # the pauldrons standing on them reach past their posts
         unit("pauldron_stores", "assembly_stores").add(rect(stand["x"], stand["z"], stand["w"], stand["d"]), 1.0)
@@ -328,6 +337,14 @@ def units(layout, hip):
         if plate:  # upright beside it, for the hanging leg
             at = plate["source_pose"]["position"]
             unit("thigh_plate_stand", "stores").add(rect(at[0], at[2], w, d), 2.96)
+    plate = layout["crane"]["tasks"].get("front_plate")
+    if plate:  # tied to the wall column
+        at = plate["source_pose"]["position"]
+        stand = unit("front_thigh_plate_stand", "foot")
+        stand.add(rect(at[0], at[2], 2.3, 1.0), 2.98)
+        # Its floor rail, then the length of it that runs along the wall, past the bay's end.
+        for u, tie in zip((stand, unit("front_thigh_plate_wall_rail", None)), plate["rack_ties"]):
+            u.add(rect(tie["center"][0], tie["center"][2], tie["size"][0], tie["size"][2]), .12)
 
     rail = W["rail"]
     table = rail["table"]
@@ -341,6 +358,8 @@ def units(layout, hip):
             u.add((a, b, gal["z"][0], gal["z"][1]), 2.6)
             a, b = sorted((x + s * gal["stair"]["x"][0], x + s * gal["stair"]["x"][1]))
             u.add((a, b, gal["stair"]["z"][0], gal["stair"]["z"][1]), 1.5)
+        # The leg cart's step (leg_ride_dock_test), out past the table's end.
+        u.add((x + 1.23, x + 2.08, 8.92, 10.01), 1.0)
     station = rail["station_x"]
     tail = rail["tailstock"]
     for s in (-1, 1):

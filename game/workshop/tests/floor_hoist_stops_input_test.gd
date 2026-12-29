@@ -61,6 +61,10 @@ func on_the_plate() -> void:
 	await ticks(200);await let_down(func():return hoist.seated)
 	expect(hoist.seated and absf(hoist.laid[uid].origin.y-.38)<.01,"it stands on the plate")
 	var out:=Vector3(1.15,0,.2)
+	var spare: String=game.model.uids_at("bin").filter(func(id):return game.model.definitions.parts[game.model.items[id].kind].carry_class=="hand")[0]
+	game.model.set_item_location(spare,"held")
+	expect(hoist.action_error("unhook:"+uid)=="Hands full" and hoist.load_uid==uid,"with hands full it stays hooked: "+hoist.action_error("unhook:"+uid))
+	game.model.set_item_location(spare,"bin")
 	await unhook(hoist.laid[uid].origin*Vector3(1,0,1)+out)
 	await down_refused("Use the floor hoist")
 	var block: Transform3D=hoist.laid[uid];hoist.laid[uid].origin.z+=6;hoist._reconcile()

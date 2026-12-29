@@ -20,7 +20,7 @@ func carry() -> void:
 		return
 	var body: WorkshopPart = game.bodies[SECOND]
 	var dest: Vector3 = game.stations[station].global_position
-	for leg in [Vector3(6.125,0,.50),Vector3(17.32,0,.50),Vector3(17.32,0,5.02),Vector3(17.62,0,5.02),
+	for leg in [Vector3(6.125,0,.50),Vector3(16.3,0,.50),Vector3(16.3,0,5.02),Vector3(17.62,0,5.02),
 		Vector3(17.62,0,6.55),Vector3(dest.x,0,6.55)]:
 		if not await driver.walk(leg,530,.08,4):
 			expect(false,"walk to "+str(leg)+", reached "+str(game.player.global_position)+" "+toast())

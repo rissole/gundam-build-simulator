@@ -127,9 +127,12 @@ func fetching() -> bool:
 	return is_instance_valid(placement) and placement.fetching_first()
 
 ## The controls the objective asks for now. Refused where it stands, the machine
-## cues what its refusal asks for instead.
+## cues what its refusal asks for instead. For a part to fit, what brings on the one on the hoist's hook.
 func asked_entries() -> Array:
-	if objective.is_empty() or not is_instance_valid(machine) or fetching():return []
+	if objective.is_empty() or fetching():return []
+	if not is_instance_valid(machine):
+		var hoist = game.equipment.get_equipment("floor_hoist") if objective.get("op","")=="fit" else null
+		return hoist.next_controls() if hoist!=null else []
 	var asked: Array = machine.manual_control_entries(objective)
 	asked.append_array(_performing_entries())
 	return asked if not asked.is_empty() else game.equipment.refusal_controls(machine.manual_refusal(objective))

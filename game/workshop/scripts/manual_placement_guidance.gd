@@ -210,6 +210,12 @@ func _places() -> Array[Dictionary]:
 			for found in _destinations(owner,[sid],game.components.part_for(owner,str(sid)),false):
 				found.ready = game.components.mover(owner,str(sid)).lets_in(owner,str(sid))
 				result.append(found)
+	# Rolled up on the trolley, what the hoist takes off its deck shows where it goes, too.
+	var cart = game.equipment.get_equipment("parts_trolley") if game.get("equipment") is EquipmentRegistry else null
+	if result.is_empty() and cart != null and cart.grip != 0:
+		for sid in slots:
+			var spec: Dictionary = game.model.slot_definition(owner,str(sid));var assembly: Dictionary = game.model.assemblies[owner]
+			if _brought(spec) and str(assembly.slots[sid]).is_empty() and not cart.heavy_piece(spec.accepts).is_empty() and _prerequisites_met(assembly,spec,{}):result.append({"owner":owner,"sid":str(sid)})
 	if result.is_empty():result = _taken_early(step)
 	# A part the objective takes, waiting in another pocket, counts as in hand:
 	# the one that goes in next, which the action bar marks (next_pocket()).
@@ -533,7 +539,8 @@ func _trip() -> Array[Dictionary]:
 		if not ready.has(sid):continue
 		if slot.has("assembly"):hand_builds[what] = str(slot.get("milestone",""))
 		else:hand_kinds[what] = true
-	if not heavy.is_empty() and not game.model.hands_occupied():
+	# With a later part taken first that can't go in yet, the machine stays lit: there the work goes on.
+	if not heavy.is_empty() and (not game.model.hands_occupied() or not _holds(hand_wanted) and _taken_early(step).is_empty()):
 		for machine in heavy:found.append_array(game.equipment.get_equipment(machine).heavy_sources(owner,heavy[machine]))
 	var eye: Vector3 = game.camera.global_position
 	_in_hand = _holds(hand_wanted)
@@ -776,6 +783,9 @@ func update() -> void:
 		if i<source_outlines.size() and not (is_instance_valid(focus) and (focus==found.node or focus.is_ancestor_of(found.node))):source_outlines[i].focus(found.node)
 	var eye: Vector3 = game.camera.global_position
 	var place: Dictionary = Marker.take(aimed,_marked,eye) if _aim_settled(aimed,places) else Marker.pick(_in_sight(places),_marked,eye)
+	# The place a machine holds its load over is the one it goes in, whichever is nearest.
+	for each in places:
+		if each["for"].get("ready",false):place = Marker.take(each,_marked,eye)
 	if place.get("for") in sources:source = place["for"]
 	# Prefer the hidden place indicated by the turn cue.
 	var offered: Dictionary = _stands().offer() if _stands() != null else {}
@@ -789,7 +799,7 @@ func update() -> void:
 			var box: Variant = Marker.bounds_of(place["for"].node,true)
 			place.merge({"box":box if box is AABB else AABB(),"frame":place["for"].node.global_transform})
 		# While the aim hops between places a click fits one or the other: it keeps its colour.
-		_fits = not aimed.is_empty() and not aimed["for"] in sources and (_fits or place.key == aimed.key) and game.ghost_material.albedo_color == game.SNAP_READY_COLOR
+		_fits = not aimed.is_empty() and not aimed["for"] in sources and (_fits or place.key == aimed.key) and game.ghost_material.albedo_color == game.SNAP_READY_COLOR or place["for"].get("ready",false)
 		cue_marker.mark(place.point,place.box,place.frame,"part",AABB(),_fits)
 	if brought.has("spot"):cue_marker.step_to(brought.spot)
 	if offered.get("connection",false):_stands().point_way(cue_marker,offered)
