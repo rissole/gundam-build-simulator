@@ -28,6 +28,8 @@ const MAGNET := .045
 ## a twelfth of the turn apart.
 const HOOP := {"rim":Vector2(-.400,.64),"ring":Vector2(-.015,.64)}
 const HEADS := 3
+## Places round the hoop that may show them.
+const SPOTS := 16
 const HEAD := 2.2
 ## Of two places on the hoop, how much one on its far side counts against one the player looks at.
 const FAR_SIDE := .3
@@ -51,6 +53,8 @@ var pins := 0.0
 var rate := 0.0
 var post: CollisionShape3D
 var arrows: WayArrows
+## A place on the turn's way while all of it is out of the player's view, or null.
+var out_of_view: Variant = null
 
 func setup(workshop: Node, crane: Node) -> void:
 	game = workshop
@@ -99,10 +103,10 @@ func _build_button() -> void:
 	kit.add({"id":BUTTON,"type":"press","label":"Load","mount":ride.platform,"at":BUTTON_AT,"basis":toward.scaled(Vector3.ONE*BUTTON_SCALE),
 		"post":true,"stand_on_mount":true,"radius":.13,"lamp":true,"allowed":[ride.body],"stand_offset":Vector3(.355,0,-.37)})
 	# The platform's own body has the post, so that it goes along in the crane's sweeps.
-	kit.parts[BUTTON].post.collision_layer = 0
-	post = CollisionShape3D.new();post.name = "Collision_TurnPost"
-	post.shape = BoxShape3D.new();post.shape.size = Vector3(.1,BUTTON_AT.y,.1)
-	post.set_meta("authored",ride.MODEL_PLATFORM+Vector3(BUTTON_AT.x,BUTTON_AT.y/2,BUTTON_AT.z))
+	var column: StaticBody3D = kit.parts[BUTTON].post
+	column.collision_layer = 0
+	post = column.get_child(0).duplicate();post.name = "Collision_TurnPost"
+	post.set_meta("authored",ride.MODEL_PLATFORM+ride.platform.global_transform.affine_inverse()*column.global_position)
 	ride.body.add_child(post)
 	_show_button()
 
@@ -285,8 +289,9 @@ func _turn(delta: float) -> void:
 	ride.load_frame = to
 	_crane()._refresh()
 
-## The way the hoop is about to go, on the side of it where the player sees it go furthest.
+## The way the hoop is about to go, where the player sees it go furthest: in view, if any of it is.
 func _show_way() -> void:
+	out_of_view = null
 	if rate > 0.0 or _trip().is_empty() or not turn_ready():arrows.clear();return
 	var trip := _trip()
 	var now := _over_at(ride.load_frame)
@@ -295,16 +300,33 @@ func _show_way() -> void:
 	var hoop: Vector2 = HOOP[trip.kind]
 	var best := []
 	var furthest := 0.0
-	for i in 8:
-		var spot: Vector3 = AssemblyRuntime.vec(trip.pivot)+Vector3(0,hoop.x,hoop.y).rotated(Vector3.UP,TAU*i/8+deg_to_rad(trip.yaw))
+	var some := false
+	for i in SPOTS:
+		var spot: Vector3 = AssemblyRuntime.vec(trip.pivot)+Vector3(0,hoop.x,hoop.y).rotated(Vector3.UP,TAU*i/SPOTS+deg_to_rad(trip.yaw))
 		var points: Array = range(HEADS+1).map(func(k):return _turned(minf(1.0,now+k/12.0),axis)*spot)
 		var seen: float = (points[1]-points[0]).slide((eye-points[0]).normalized()).length()
 		# Past half way the whole hoop can lie beyond its pins: the way still shows then, through it.
 		if (points[0]-axis).slide(Vector3.UP).dot((eye-axis).slide(Vector3.UP)) < -.01:seen *= FAR_SIDE
+		var shown: int = points.slice(1).filter(_in_view).size()
+		if shown > 0 and not some:furthest = 0.0;some = true
+		if some:seen *= float(shown)/HEADS
 		if seen > furthest+.001:
 			furthest = seen
 			best = points
 	arrows.along(best,eye,HEAD)
+	if not some and not best.is_empty():out_of_view = best[1]
+
+## Whether an arrowhead there is all on the screen.
+func _in_view(point: Vector3) -> bool:
+	var camera: Camera3D = game.camera
+	if camera.is_position_behind(point):return false
+	var screen := camera.get_viewport().get_visible_rect()
+	var long: float = arrows.head.mesh.get_aabb().size.length()*.5*HEAD
+	var axes := camera.global_basis
+	return [axes.x,-axes.x,axes.y,-axes.y].all(func(way):return screen.has_point(camera.unproject_position(point+way*long)))
+
+## Where to look for the turn's way, while none of it is in view; else null.
+func manual_way() -> Variant:return out_of_view
 
 func kit_way(_id: String) -> int:return 1 if _held() and not _is_over(_crane().uid) else 0
 func kit_value(_id: String) -> float:return float(_held() and _is_over(_crane().uid))
@@ -331,6 +353,10 @@ func action_error(action: String) -> String:
 	return kit_error(BUTTON,0)
 
 # ------------------------------------------------------------------ the low bed as a station
+## Whether the row asks for the crane up off what its trip `task` put down, and still does.
+func wants_raised(row: Dictionary, task: String, id: String) -> bool:
+	return row.get("machine","") == equipment_id and LABELS.get(row.get("command",""),"") == RAISED and row.get("task","") == task and not manual_proves({"owner":id,"turned":row.command})
+
 ## A load goes down only turned over; the rings only on a chamber that is.
 func receiving_error(uid: String = "", _destination: String = "") -> String:
 	if ride.carrying() and _carried(uid) and not _is_over(uid):return ask("kit:"+BUTTON,LABELS["chamber" if pairs.has(uid) else "rings"])

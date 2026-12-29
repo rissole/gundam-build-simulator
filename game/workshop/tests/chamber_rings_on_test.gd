@@ -100,6 +100,7 @@ func from_below(sid: String) -> void:
 	var point: Vector3 = game.components.slot_point(FIRST,sid)
 	await frames(6)
 	expect(marker.pointed is Vector3 and marker.pointed.is_equal_approx(point),sid+": the arrow is on it: %s"%marker.pointed)
+	points_up(sid,"refused, ")
 	driver.look(point+Vector3(0,.25,0));await frames(60)
 	var on: Array = open_screws().filter(func(id):return marker.pointed is Vector3 and marker.pointed.is_equal_approx(game.components.slot_point(FIRST,id)))
 	if on.is_empty() or not marker.marker.visible:expect(false,sid+": looked past, the arrow is on a hole left: %s"%marker.pointed);return
@@ -108,6 +109,17 @@ func from_below(sid: String) -> void:
 	var up: bool = is_equal_approx(marker.marker.rotation,Vector2.UP.angle())
 	expect(up == (shows == [false,true]),"%s: the arrow points %s at %s, standing and crouched it shows: %s"%[sid,"up" if up else "down",on[0],shows])
 	if up:below += 1
+	# Crouched, the same.
+	driver.tap(KEY_C);await frames(20)
+	driver.look(point);await frames(6)
+	points_up(sid,"crouched, ")
+	driver.tap(KEY_C);await frames(20)
+
+## At the hole aimed at the arrow points up, whatever the prompt covers, and stands clear of that.
+func points_up(sid: String, how: String) -> void:
+	var cue: Node3D = game.manual_cue_marker
+	var prompt: Rect2 = cue._hud_box("target_panel")
+	expect(cue.marker.visible and is_equal_approx(cue.marker.rotation,Vector2.UP.angle()) and not prompt.intersects(cue.marker.covers()),sid+": "+how+"the arrow points up, beside the prompt: %s %.2f %s %s"%[cue.marker.visible,cue.marker.rotation,cue.marker.covers(),prompt])
 
 func refusal() -> String:return shown().replace("\n"," | ").get_slice(" | ",1)
 

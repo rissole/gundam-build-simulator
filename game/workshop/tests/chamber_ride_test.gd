@@ -55,6 +55,7 @@ func deliver(i: int) -> bool:
 	var why: String = crane._ready_error(key)
 	var lit: Array = game.equipment.answer_controls(why)
 	expect(not why.is_empty() and lit.size()==1 and lit[0].node==game.assembly_node(owner),key+" cannot be collected before the catch and dowel, and the screw ring is lit: "+why)
+	expect(crane._start_error(crane.tasks["rings_over_"+str(i)]) == "Finish the chamber rings","unfinished, the rings don't go: "+crane._start_error(crane.tasks["rings_over_"+str(i)]))
 	for sid in definition.manual[0].slots:stages._fill(owner,[sid])
 	var latch: Node = game.equipment.get_equipment("ring_catch")
 	latch.pull(owner,1.0)

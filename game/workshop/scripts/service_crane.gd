@@ -1195,11 +1195,13 @@ func next_trip() -> String:
 	if _route_memo_depth>0:_route_memo = result
 	return result
 
-## Whether the hook is still down at what it put down and the manual's row is about that trip:
-## one that ends with the crane raised.
+## Whether the hook is still down at what it put down and the manual's page has it raised before it goes on.
 func still_down() -> bool:
-	var guide: Variant = game.get("manual_control_guidance")
-	return station == "receiver" and not raised and is_instance_valid(guide) and guide.objective.get("task","") == task
+	if station != "receiver" or raised:return false
+	var progress: Variant = game.get("manual_progress")
+	var page: Dictionary = progress.tracked() if progress != null else {}
+	var frames: Node = game.equipment.get_equipment("chamber_frames")
+	return frames != null and not page.is_empty() and page.definition.get("objectives",[]).any(func(row):return frames.wants_raised(row,task,str(page.owner)))
 
 ## The trip the manual's page asks for, while its load still waits; else "".
 func _page_trip() -> String:
@@ -1286,7 +1288,7 @@ func _waiting(key: String) -> bool:
 ## A receiver may hold back starting a delivery without refusing one under way.
 func _start_error(spec: Dictionary) -> String:
 	if spec.get("source_station",false) and _record(game.model,spec.load_uid).location=="station:"+spec.source_support:
-		if not game.model.milestone(spec.load_uid,"ready"):return AssemblyModel.FINISH_ENGINE
+		if not game.model.milestone(spec.load_uid,"ready"):return game.model.finish_error(spec.load_uid)
 		if spec.has("source_equipment"):return (game.equipment.get_equipment(spec.source_equipment) as CraneParticipant).source_error(spec.load_uid)
 		var crank: Node = game.equipment.get_equipment("engine_crank")
 		if not crank.engines[spec.load_uid].made.has("index") or not game.runtime.node(spec.load_uid).global_transform.is_equal_approx(Layout.authored_pose(spec.source_pose)):
