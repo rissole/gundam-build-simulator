@@ -220,10 +220,13 @@ func run() -> void:
 		if game.runtime.definition(owner).has("ring_catch"):rings.rings[owner]={"made":{"pull":true,"level":true}}
 	var chambers=machine(preload("res://scripts/chamber_build.gd"),"chamber_build")
 	for owner in game.model.assemblies:
-		if game.runtime.definition(owner).has("chamber"):chambers.chambers[owner]={"made":{"turn":true}}
+		if game.runtime.definition(owner).has("chamber"):chambers.chambers[owner]={"made":{"turn":true,"drive":true,"tighten":true},"drawn":{},"spec":game.runtime.definition(owner).chamber}
 	var pump=machine(preload("res://scripts/pump_drive.gd"),"pump_drive")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("pump"):pump.pumps[owner]={"made":{"spin":true,"lock":true,"invert":true}}
+	var latch=machine(preload("res://scripts/mount_latch.gd"),"mount_latch")
+	for owner in game.model.assemblies:
+		if game.runtime.definition(owner).has("latch"):latch.mounts[owner]={"made":{"pull":true,"push":true,"test":true,"free":true,"shut":true}}
 	var handle=machine(preload("res://scripts/band_handle.gd"),"band_handle")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("band"):handle.bands[owner]={"made":{"open":true,"shut":true}}

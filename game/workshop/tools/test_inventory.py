@@ -93,6 +93,10 @@ ROUTINE = (
     'chest_base_beams_input_test',  # The chest base's track beams from their shelf over the parts trolley onto the hoist's hook and down onto the arms by real input.
     'chest_base_deck_input_test',  # The chest base's hand-built floor pages over the player's head, from the side floors to the kerb screws, by real input.
     'chest_base_down_input_test',  # The finished chest base lowered by hand with the lift, walked on, its last pages from above, and up again with the player on it.
+    'mount_bench_test',  # The first cockpit mount on its workbench stand by real input: its base from the drawer, every piece to both jaws, without a turn.
+    'mount_latch_test',  # The rest of the first mount: the cap shuts the slide, the ring pulled and pushed, the cone refused until then, saved open, the test stud pressed in, lifted and freed.
+    'swap_hands_mount_test',  # The finished cockpit mount with something in the hands: refused, cut short or used up, each saved and loaded.
+    'mount_deck_test',  # Finished mounts carried to the chest's lowered floor and screwed down; the second one swapped on the stand; saved.
     'chest_base_ledges_input_test',  # The chest base's hand-built spine and ledge pages, from the spine nuts to the ledge pins, by real input.
     'chest_base_spine_input_test',  # The chest base's spine blocks and heads flown from the chest rack down over the tie rods, and its front floor, by real input.
     'chest_base_hand_input_test',  # The chest base's hand-built pages by real input: every piece from its shelf into its place on the raised chest lift.
@@ -259,6 +263,10 @@ ROUTINE = (
     'swap_hands_test',  # The finished band and pump with something in the hands: refused, cut short or used up, each saved and loaded.
     'swap_hands_chamber_test',  # The same for the ring catch and the chamber with what goes into it.
     'chamber_jacket_test',  # The first chamber's cooling jacket and copper liner by hand: seals on the low bed, the jacket turned home, half turned over a load.
+    'chamber_casing_test',  # The first chamber's air casing, its band drawn shut, and both crossover pipes by hand, their seals rolled on at the bed.
+    'chamber_pipes_test',  # The first chamber's mounting ring, its guide vanes knocked home, and both pipes by hand, their nuts wound tight, one half wound over a load.
+    'chamber_finished_test',  # The second chamber's stage as it loads: its Swap lit and arrowed to, then pressed.
+    'chamber_injector_test',  # The first chamber's air swirler, injectors and igniters by hand; the bare swirler and the early plate refused.
     'pump_carry_test',
     'pump_wheel_test',
     'pump_bearings_test',
@@ -367,6 +375,10 @@ STAGED = {
     'swap_hands_test': 'booster_bands',
     'swap_hands_chamber_test': 'booster_rings',
     'chamber_jacket_test': 'booster_chambers',
+    'chamber_injector_test': 'booster_injectors',
+    'chamber_casing_test': 'booster_casing',
+    'chamber_pipes_test': 'booster_pipes',
+    'chamber_finished_test': 'booster_chamber_second',
     'chamber_ride_test': 'booster_rings',
     'chamber_wedge_test': 'booster_rings',
     'chamber_second_test': 'booster_rings',
@@ -405,6 +417,10 @@ STAGED = {
     'chest_base_beams_input_test': 'chest_base',
     'chest_base_deck_input_test': 'chest_base',
     'chest_base_down_input_test': 'chest_base',
+    'mount_deck_test': 'chest_mounts',
+    'swap_hands_mount_test': 'chest_mounts',
+    'mount_bench_test': 'foot',
+    'mount_latch_test': 'foot',
     'chest_base_ledges_input_test': 'chest_base',
     'chest_base_spine_input_test': 'chest_base',
     'chest_base_legs_input_test': 'chest_base',
@@ -598,6 +614,9 @@ CUE_WALKS = {
     'cue_chest_base_legs_2': 'chest_base_legs:10:9999',
     'cue_chest_base_floor_1': 'chest_base_floor:1:9',
     'cue_chest_base_floor_2': 'chest_base_floor:10:9999',
+    'cue_chest_mounts_1': 'chest_mounts:1:8',
+    'cue_chest_mounts_2': 'chest_mounts:9:16',
+    'cue_chest_mounts_3': 'chest_mounts:17:9999',
     'cue_core_shell': 'core_shell',
     'cue_core_coils_1': 'core_coils:1:11',
     'cue_core_coils_2': 'core_coils:12:23',
@@ -606,6 +625,10 @@ CUE_WALKS = {
     'cue_core': 'core',
     'cue_booster_rings': 'booster_rings',
     'cue_booster_chambers': 'booster_chambers',
+    'cue_booster_injectors': 'booster_injectors',
+    'cue_booster_casing': 'booster_casing',
+    'cue_booster_pipes': 'booster_pipes',
+    'cue_booster_chamber_second': 'booster_chamber_second',
     'cue_booster_bands': 'booster_bands',
     'cue_booster_pumps_1': 'booster_pumps:1:7',
     'cue_booster_pumps_2': 'booster_pumps:8:14',

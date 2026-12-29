@@ -157,6 +157,13 @@
       "you_do": "Build the cockpit's track and floor over your head, then lower them."
     },
     {
+      "id": "chest_mounts",
+      "title": "Cockpit mounts",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build, test and fit each cockpit mount."
+    },
+    {
       "id": "core_shell",
       "title": "Power core shell",
       "group": "torso",
@@ -203,7 +210,35 @@
       "title": "Booster chambers",
       "group": "torso",
       "modules": ["backpack"],
-      "you_do": "Build both chambers on the low bed, up to the copper liner."
+      "you_do": "Build the first chamber on the low bed, up to the copper liner."
+    },
+    {
+      "id": "booster_injectors",
+      "title": "Booster injectors",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Fit the first chamber's air swirler, injectors and igniters."
+    },
+    {
+      "id": "booster_casing",
+      "title": "Booster air casing",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Clamp the air casing on and push in both crossover pipes."
+    },
+    {
+      "id": "booster_pipes",
+      "title": "Booster engine pipes",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Fit the mounting ring and its guide vanes, then join the fuel and hot-gas pipes."
+    },
+    {
+      "id": "booster_chamber_second",
+      "title": "Second booster chamber",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Swap in a finished second chamber, or build it."
     },
     {
       "id": "backpack",

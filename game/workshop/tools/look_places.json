@@ -2120,6 +2120,220 @@
    }
   },
   {
+   "id": "mount-half",
+   "title": "The first cockpit mount on its stand, slide and jaws in, the end cap to come",
+   "stage": "chest_mounts",
+   "page": "Flag and end cap",
+   "row": 0,
+   "by": "chest_mount_1",
+   "feet": [
+    0.55,
+    0,
+    1.15
+   ],
+   "look": [
+    0,
+    -0.22,
+    0
+   ],
+   "lift": -1.1,
+   "fov": 50
+  },
+  {
+   "id": "mount-stud",
+   "title": "The latch shut on the test stud",
+   "stage": "chest_mounts",
+   "page": "Guide cone",
+   "row": 3,
+   "by": "chest_mount_1",
+   "feet": [
+    0.55,
+    0,
+    1.15
+   ],
+   "look": [
+    0,
+    -0.22,
+    0
+   ],
+   "lift": -1.1,
+   "fov": 50
+  },
+  {
+   "id": "mount-shut",
+   "title": "The finished mount on its stand, its latch shut",
+   "stage": "chest_mounts",
+   "page": "Rear right mount",
+   "row": 0,
+   "by": "chest_mount_1",
+   "feet": [
+    0.55,
+    0,
+    1.15
+   ],
+   "look": [
+    0,
+    -0.22,
+    0
+   ],
+   "lift": -1.1,
+   "fov": 50
+  },
+  {
+   "id": "mount-chest",
+   "title": "The first cockpit mount screwed to the chest's lowered floor",
+   "stage": "chest_mounts",
+   "page": "Front right mount",
+   "row": 0,
+   "feet": [
+    -5.35,
+    0,
+    10.3
+   ],
+   "look": [
+    -6.58,
+    0.1,
+    10.7
+   ],
+   "lift": -1.1,
+   "fov": 45
+  },
+  {
+   "id": "mount-drawer",
+   "title": "The drawer of the first mount's base, lit, from the aisle",
+   "stage": "chest_mounts",
+   "lift": -1.1,
+   "page": "Mount base",
+   "row": 0,
+   "feet": [
+    -10.0,
+    0,
+    -11.7
+   ],
+   "look": [
+    -11.53,
+    0.9,
+    -11.8
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "mount-ring-pull",
+   "title": "The pull ring on, to be pulled, as the player stands",
+   "stage": "chest_mounts",
+   "lift": -1.1,
+   "page": "Pull ring",
+   "row": 2,
+   "by": "chest_mount_1",
+   "feet": [
+    0,
+    0,
+    0.95
+   ],
+   "look": [
+    0,
+    -0.02,
+    0
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "mount-ring-open",
+   "title": "The pull ring out, to be pushed in, as the player stands",
+   "stage": "chest_mounts",
+   "lift": -1.1,
+   "page": "Pull ring",
+   "row": 3,
+   "by": "chest_mount_1",
+   "feet": [
+    0,
+    0,
+    0.95
+   ],
+   "look": [
+    0,
+    -0.02,
+    0
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "mount-stud-ready",
+   "title": "The test stud in its socket beside the mount, as the player stands",
+   "stage": "chest_mounts",
+   "lift": -1.1,
+   "page": "Guide cone",
+   "row": 2,
+   "by": "chest_mount_1",
+   "feet": [
+    0.1,
+    0,
+    0.95
+   ],
+   "look": [
+    0.1,
+    -0.2,
+    0
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "mount-swap",
+   "title": "The second mount's bare base with the finished one beside it to swap for",
+   "stage": "chest_mounts",
+   "lift": -1.1,
+   "page": "Mount base",
+   "of": "chest_mount_2",
+   "row": 0,
+   "hang": "chest_mount_2",
+   "by": "chest_mount_2",
+   "feet": [
+    -0.05,
+    0,
+    0.95
+   ],
+   "look": [
+    -0.16,
+    -0.45,
+    0.03
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "mount-places",
+   "title": "The second mount in the hands at the chest's floor, its place glowing",
+   "stage": "chest_mounts",
+   "lift": -1.1,
+   "page": "Front right mount",
+   "row": 0,
+   "first": [
+    {
+     "feet": [
+      18.65,
+      0,
+      5.55
+     ],
+     "look": [
+      18.65,
+      1.31,
+      4.44
+     ],
+     "press": "E"
+    }
+   ],
+   "feet": [
+    -5.35,
+    0,
+    10.1
+   ],
+   "look": [
+    -6.75,
+    0.1,
+    10.4
+   ],
+   "hud": "play"
+  },
+  {
    "id": "core-shell-bench",
    "title": "Core shell: the heavy module rig as the player comes up to it",
    "stage": "core_shell",
@@ -2595,6 +2809,7 @@
    "stage": "booster_chambers",
    "page": "Jacket seals",
    "row": 0,
+   "hung": true,
    "feet": [
     1.6,
     0,
@@ -2626,6 +2841,25 @@
    "hud": "play"
   },
   {
+   "id": "liner-seal",
+   "title": "The copper liner upside down on the low bed, its seal to come",
+   "stage": "booster_chambers",
+   "page": "Liner seal",
+   "row": 0,
+   "hung": true,
+   "feet": [
+    1.6,
+    0,
+    0.85
+   ],
+   "look": [
+    1.82,
+    0.5,
+    2.05
+   ],
+   "hud": "play"
+  },
+  {
    "id": "liner-in",
    "title": "The copper liner's place in the cooling jacket",
    "stage": "booster_chambers",
@@ -2639,6 +2873,203 @@
    "look": [
     3.0,
     1.2,
+    2.05
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "swirler-vanes",
+   "title": "The air swirler flat on the low bed, its vanes to come",
+   "stage": "booster_injectors",
+   "page": "Air swirler",
+   "row": 1,
+   "feet": [
+    1.6,
+    0,
+    0.85
+   ],
+   "look": [
+    1.82,
+    0.35,
+    2.05
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "injector-plate",
+   "title": "The injector plate in the chamber, its eighteen injectors to come",
+   "stage": "booster_injectors",
+   "page": "Injector",
+   "row": 2,
+   "feet": [
+    2.8,
+    0,
+    0.95
+   ],
+   "look": [
+    3.0,
+    1.3,
+    2.05
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "igniters",
+   "title": "The bolted injector cover, its igniters to come",
+   "stage": "booster_injectors",
+   "page": "Igniters",
+   "row": 3,
+   "feet": [
+    2.8,
+    0,
+    0.95
+   ],
+   "look": [
+    3.0,
+    1.35,
+    2.05
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "casing-band",
+   "title": "The air casing on, its two band halves to come",
+   "stage": "booster_casing",
+   "page": "Air casing",
+   "row": 1,
+   "feet": [
+    2.8,
+    0,
+    0.95
+   ],
+   "look": [
+    3.0,
+    1.3,
+    2.05
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "pipe-seals",
+   "title": "A crossover pipe on its back on the low bed, its seals to come",
+   "stage": "booster_casing",
+   "page": "Pipe seals",
+   "row": 0,
+   "hung": true,
+   "feet": [
+    2.3,
+    0,
+    0.75
+   ],
+   "look": [
+    2.35,
+    0.42,
+    1.64
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "crossover-in",
+   "title": "The first crossover pipe's place in the chamber",
+   "stage": "booster_casing",
+   "page": "Crossover pipes",
+   "row": 0,
+   "feet": [
+    2.5,
+    0,
+    0.95
+   ],
+   "look": [
+    2.85,
+    1.3,
+    1.85
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "mounting-ring",
+   "title": "The casing's notches with both elbows and leads in, the mounting ring to come",
+   "stage": "booster_pipes",
+   "page": "Mounting ring",
+   "row": 2,
+   "feet": [
+    2.8,
+    0,
+    0.95
+   ],
+   "look": [
+    3.0,
+    1.4,
+    2.05
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "guide-vanes",
+   "title": "The mounting ring screwed down, its guide vanes to come",
+   "stage": "booster_pipes",
+   "page": "Mounting ring",
+   "row": 4,
+   "feet": [
+    2.8,
+    0,
+    0.95
+   ],
+   "look": [
+    3.0,
+    1.45,
+    2.0
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "union-nuts",
+   "title": "The fuel pipe's place through its two loose nuts",
+   "stage": "booster_pipes",
+   "page": "Fuel and hot gas",
+   "row": 3,
+   "feet": [
+    3.4,
+    0,
+    0.95
+   ],
+   "look": [
+    3.2,
+    1.2,
+    1.85
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "hot-gas-pipe",
+   "title": "The hot-gas pipe's place through its two nuts",
+   "stage": "booster_pipes",
+   "page": "Fuel and hot gas",
+   "row": 3,
+   "feet": [
+    2.5,
+    0,
+    3.15
+   ],
+   "look": [
+    2.75,
+    1.25,
+    2.25
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "chamber-swap",
+   "title": "The second flare as its stage loads, a finished chamber on offer",
+   "stage": "booster_chamber_second",
+   "feet": [
+    4.6,
+    0,
+    3.4
+   ],
+   "look": [
+    4.0,
+    0.9,
     2.05
    ],
    "hud": "play"

@@ -260,6 +260,9 @@ func offer() -> Dictionary:
 		_offered_age = 0.0
 	return _offered
 
+## The way last offered. Asking what is lit from in here again would go round for ever.
+func last_offer() -> Dictionary:return _offered
+
 func _look(id: String) -> Dictionary:
 	for found in _meant(id):
 		var way := way_round(id,found)
