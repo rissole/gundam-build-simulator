@@ -216,6 +216,9 @@ func physics(delta: float) -> void:
 		_pull(delta)
 		_wire()
 	_tool()
+	# R can uncover the crank without a state change. Reproject the arrows
+	# when the player moves around the stand, before a grip starts.
+	if grip.is_empty() and not pending().is_empty():refresh_ghost()
 
 func work_freedom(station: String) -> Variant:
 	if not _here(station):return Vector3.ZERO

@@ -59,7 +59,7 @@ func tried(command: String) -> bool:
 		return latch.stored()
 	if command=="curl" and is_zero_approx(latch.bend()):
 		await pose_to(station,Basis(Vector3.RIGHT,PI/2))
-		expect(latch._needs_roll() and latch.manual_control_entries({"command":command}).is_empty(),"Turn before winding a vertical finger")
+		expect(latch._needs_roll() and not latch.arrows.visible and latch.manual_control_entries({"command":command}).is_empty(),"Turn before winding a vertical finger")
 	if command in latch.WIND:await pose_to(station,Basis.IDENTITY)
 	if not await at_hand(command):return false
 	expect(latch.arrows.visible,command+" direction before touching")
@@ -101,6 +101,8 @@ func tried(command: String) -> bool:
 	return latch.made.has(command)
 
 func taken(sid: String) -> bool:
+	for page in pages():
+		if page.slots.has(sid):moved.erase(page.title)
 	var part: Dictionary = latch.records[sid]
 	if part.family in ["AR-551","AR-552","AR-553","AR-554","H-08050","AR-556","R-32"]:
 		var way: Array = preload("res://scripts/core_parts.gd").data(latch.Core.FINGER).ways[sid][0]
@@ -108,8 +110,14 @@ func taken(sid: String) -> bool:
 	return await super(sid)
 
 func turned(title: String) -> bool:
-	var index: int = moved.get(title,0)
-	if index>=3:return false
-	moved[title] = index+1
-	await pose_to(station,Basis(Vector3.RIGHT,[PI,PI/2,-PI/2][index]))
-	return true
+	# Try the full set of rolls for this part even if an earlier one on
+	# the same page also needed turning.
+	var angles := [0.0,PI,PI/2,-PI/2]
+	while moved.get(title,0)<angles.size():
+		var index: int = moved.get(title,0)
+		moved[title] = index+1
+		var roll := Basis(Vector3.RIGHT,angles[index])
+		if work.stands[station].pose.is_equal_approx(roll):continue
+		await pose_to(station,roll)
+		return true
+	return false

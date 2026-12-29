@@ -60,6 +60,9 @@ def build(data):
                     "AR-541","AR-551","AR-552","AR-553","AR-555","AR-558","AR-560",
                     "AR-562","AR-563","AR-564","AR-565","AR-568","AR-559"} else []
                 if number=="AR-555":
+                    # Use the exposed square end even when the last side
+                    # screw leaves the quadrant between the eye and the fork.
+                    spec["target_offset"] = [-.051,.115,0]
                     # The fork is open between the two tines. A filled box
                     # would hide the saddle behind the flange's outer edge.
                     spec["collision_shapes"] = [
