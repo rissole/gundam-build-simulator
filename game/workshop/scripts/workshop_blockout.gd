@@ -46,6 +46,9 @@ func setup(workshop: Node3D, definition: Dictionary) -> void:
 			shape.shape = box;body.add_child(shape);piece.body = body;piece.shape = shape
 		pieces[entry.id] = piece
 	LowStand.join_feet(pieces)
+	for entry in spec.get("models",[]):
+		var model: MeshInstance3D = preload("res://scripts/rig_kit.gd").add(self,entry.model,entry.node,Transform3D(Basis(Vector3.UP,deg_to_rad(float(entry.turn))),AssemblyRuntime.vec(entry.position)))
+		model.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	_index_pieces()
 	# A store's plate inherits its support's pose and visibility, including stowage.
 	for id in spec.plates:

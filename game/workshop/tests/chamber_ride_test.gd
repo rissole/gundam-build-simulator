@@ -7,6 +7,7 @@ func run() -> void:
 	if await begin("booster_rings"):
 		bind()
 		check_marks()
+		check_bed()
 		for i in [1,2]:
 			if not await deliver(i):break
 	finish_as("CHAMBER_RIDE")
@@ -23,6 +24,16 @@ func check_marks() -> void:
 	expect(crane.tasks.size()>50 and bare.is_empty(),"every lift has its pickup marks on the load: "+str(bare))
 	crane._select_route(now)
 	crane._refresh()
+
+## The bed and its stools are seen as models over bodies that only the crane and the player meet.
+func check_bed() -> void:
+	var world: Node3D=game.leg_layout.blockout
+	var boxes: Array=world.pieces.values().filter(func(piece):return piece.spec.id.begins_with("chamber_"))
+	var models: Array=world.spec.models.filter(func(entry):return entry.model=="bed_stool")
+	expect(boxes.size()==44 and boxes.all(func(piece):return not piece.visual.visible and piece.body.collision_layer!=0),"the bed's boxes are bodies only: "+str(boxes.size()))
+	expect(models.size()==18 and models.all(func(entry):
+		var at: Vector3=AssemblyRuntime.vec(entry.position)
+		return world.pieces.values().any(func(piece):return (piece.spec.id.begins_with("chamber_pad_") or piece.spec.id.begins_with("chamber_seat_")) and absf(piece.body.position.x-at.x)<.001 and absf(piece.body.position.z-at.z)<.001)),"a stool stands at each pad of the rings and the flares")
 
 ## Lit over the waiting ring, each plate has the ring itself close under it.
 func plates_lie(key: String, label: String) -> void:
@@ -102,6 +113,7 @@ func deliver(i: int) -> bool:
 	expect(crane._installed() and game.model.assemblies[owner].slots[spec.slot]==spec.load_uid,label+"down onto the dowel: "+ride.blocked_reason+" "+crane.blocked_reason)
 	if not crane._installed():return false
 	check_feet(label,true)
+	await stand_clear(label)
 	expect(ride.lamps.size()==2 and ride.lamps.all(func(lamp):return lamp.visible),label+"two landing lamps stand on the bench: "+str(ride.lamps.map(func(lamp):return [lamp.visible,lamp.global_position])))
 	expect(crane.hardware_count()==0 and not crane.secured() and ride.release_error().is_empty(),label+"pilot supports the wedge before the four screws")
 	driver.look(ride.magnets_cap.global_position)
@@ -132,3 +144,31 @@ func check_feet(label: String, extended: bool) -> void:
 		var radius := Vector2(edge.x,edge.z).length()
 		expect(foot.is_visible_in_tree() and absf(radius-(.452 if extended else .350))<.0001 and absf(edge.y-(0 if extended else -.004))<.0001,
 			label+id+(" under the lip" if extended else " clear of the lip")+": "+str(edge))
+
+## The lifting gear stands in the ring's bore, feet out, and touches nothing of the stand under it.
+func stand_clear(label: String) -> void:
+	const ALONE := 1<<30
+	var latch: Node = game.equipment.get_equipment("ring_catch")
+	var body := StaticBody3D.new()
+	body.collision_layer = ALONE
+	game.add_child(body)
+	for piece: MeshInstance3D in latch.rings[latch.wedge_owner[crane.config.spec.load_uid]].support.get_children():
+		var shape := CollisionShape3D.new()
+		shape.shape = piece.mesh.create_trimesh_shape()
+		body.add_child(shape)
+		shape.global_transform = piece.global_transform
+	await frames(2)
+	var space: PhysicsDirectSpaceState3D = game.get_world_3d().direct_space_state
+	var met := []
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.collision_mask = ALONE
+	for solid in latch.shoes.solids(crane.load_pose()):
+		query.shape = solid.shape
+		query.transform = solid.world
+		for hit in space.intersect_shape(query,4):met.append([hit.shape,solid.world.origin])
+	var probe := SphereShape3D.new();probe.radius = .03
+	query.shape = probe
+	query.transform = Transform3D(Basis.IDENTITY,body.get_child(1).global_transform*Vector3(-.60,0,0))
+	expect(not space.intersect_shape(query,1).is_empty(),label+"the check finds the stand's own arm")
+	expect(met.is_empty(),label+"the lifting gear is clear of the stand: "+str(met))
+	body.free()

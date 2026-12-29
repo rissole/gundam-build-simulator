@@ -28,7 +28,17 @@ func hang_ring() -> void:
 	expect(error.is_empty(),build+" on "+station+": "+error)
 	game.manual_progress.pin(build,0)
 	await frames(4)
-	expect(latch.rings[build].support.is_visible_in_tree(),build+" held on three supports")
+	expect(latch.rings[build].support.is_visible_in_tree(),build+" held by its stand")
+
+## The stand has no body, so a click passes it: nothing of it may hide what the player is sent to.
+func seen_past_stand(point: Vector3, label: String) -> void:
+	var eye: Vector3 = game.camera.global_position
+	var hidden := []
+	for piece: MeshInstance3D in latch.rings[build].support.get_children():
+		var to_piece: Transform3D = piece.global_transform.affine_inverse()
+		var hit: Dictionary = piece.mesh.generate_triangle_mesh().intersect_segment(to_piece*eye,to_piece*point)
+		if not hit.is_empty() and (piece.global_transform*hit.position).distance_to(point)>.02:hidden.append("%s %.3f before it"%[piece.name,(piece.global_transform*hit.position).distance_to(point)])
+	expect(hidden.is_empty(),label+" shows past the stand: "+", ".join(hidden))
 
 func round_trip(page: int) -> void:
 	var filename := "user://chamber-%d.json"%OS.get_process_id()
@@ -58,6 +68,7 @@ func fit_group(group: String) -> bool:
 		if not await taken(open[0]):return false
 		var sid := await fitted(open,group)
 		if sid.is_empty():return false
+		seen_past_stand(game.components.slot_point(build,sid),sid)
 		open.erase(sid)
 	return true
 
@@ -77,6 +88,7 @@ func stroke(full: bool) -> bool:
 		if aimed("equipment","action","pull:"+build):selected=true;break
 	expect(selected and game.player.is_on_floor(),"pull the catch from the floor: "+told()+" "+shown())
 	if not selected:return false
+	seen_past_stand(latch._entries(build,"pull")[0].point,"the knob")
 	var pin: MeshInstance3D = latch._mesh(build,"BP-152")
 	var spring: MeshInstance3D = latch._mesh(build,"BP-153")
 	var rest := pin.position
@@ -116,6 +128,7 @@ func drive_screws(save_after := 0) -> bool:
 		var place := str(target().get("sid",""))
 		expect(_open_place(open) and game.player.is_on_floor(),"reachable screw "+sid+": "+told())
 		if not _open_place(open):return false
+		seen_past_stand(game.components.slot_point(build,place),place)
 		click()
 		await frames(3)
 		expect(filled(build,place) and work.stands[station].pose.y==Vector3.UP,"seat "+place+": "+toast())

@@ -26304,7 +26304,8 @@
           1.29
         ],
         "material": "dark",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_base",
@@ -26320,7 +26321,8 @@
           1.12
         ],
         "material": "dark",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_web_0",
@@ -26336,7 +26338,8 @@
           1.04
         ],
         "material": "steel",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_web_1",
@@ -26352,7 +26355,8 @@
           1.04
         ],
         "material": "steel",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_web_2",
@@ -26368,7 +26372,8 @@
           1.04
         ],
         "material": "steel",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_web_3",
@@ -26384,7 +26389,8 @@
           1.04
         ],
         "material": "steel",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_web_4",
@@ -26400,7 +26406,8 @@
           1.04
         ],
         "material": "steel",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_bed",
@@ -26416,7 +26423,8 @@
           1.12
         ],
         "material": "steel",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_stop_1_1",
@@ -26432,7 +26440,8 @@
           0.052
         ],
         "material": "yellow",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_pad_1_1",
@@ -26448,7 +26457,8 @@
           0.012
         ],
         "material": "dark",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_stop_1_2",
@@ -26464,7 +26474,8 @@
           0.052
         ],
         "material": "yellow",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_pad_1_2",
@@ -26480,7 +26491,8 @@
           0.012
         ],
         "material": "dark",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_stop_1_3",
@@ -26496,7 +26508,8 @@
           0.052
         ],
         "material": "yellow",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_pad_1_3",
@@ -26512,7 +26525,8 @@
           0.012
         ],
         "material": "dark",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_stop_2_1",
@@ -26528,7 +26542,8 @@
           0.052
         ],
         "material": "yellow",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_pad_2_1",
@@ -26544,7 +26559,8 @@
           0.012
         ],
         "material": "dark",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_stop_2_2",
@@ -26560,7 +26576,8 @@
           0.052
         ],
         "material": "yellow",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_pad_2_2",
@@ -26576,7 +26593,8 @@
           0.012
         ],
         "material": "dark",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_stop_2_3",
@@ -26592,7 +26610,8 @@
           0.052
         ],
         "material": "yellow",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_pad_2_3",
@@ -26608,7 +26627,8 @@
           0.012
         ],
         "material": "dark",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_post_1_1",
@@ -26624,7 +26644,8 @@
           0.052
         ],
         "material": "yellow",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_seat_1_1",
@@ -26640,7 +26661,8 @@
           0.012
         ],
         "material": "dark",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_post_1_2",
@@ -26656,7 +26678,8 @@
           0.052
         ],
         "material": "yellow",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_seat_1_2",
@@ -26672,7 +26695,8 @@
           0.012
         ],
         "material": "dark",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_post_1_3",
@@ -26688,7 +26712,8 @@
           0.052
         ],
         "material": "yellow",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_seat_1_3",
@@ -26704,7 +26729,8 @@
           0.012
         ],
         "material": "dark",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_post_1_4",
@@ -26720,7 +26746,8 @@
           0.052
         ],
         "material": "yellow",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_seat_1_4",
@@ -26736,7 +26763,8 @@
           0.012
         ],
         "material": "dark",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_post_1_5",
@@ -26752,7 +26780,8 @@
           0.052
         ],
         "material": "yellow",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_seat_1_5",
@@ -26768,7 +26797,8 @@
           0.012
         ],
         "material": "dark",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_post_1_6",
@@ -26784,7 +26814,8 @@
           0.052
         ],
         "material": "yellow",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_seat_1_6",
@@ -26800,7 +26831,8 @@
           0.012
         ],
         "material": "dark",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_post_2_1",
@@ -26816,7 +26848,8 @@
           0.052
         ],
         "material": "yellow",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_seat_2_1",
@@ -26832,7 +26865,8 @@
           0.012
         ],
         "material": "dark",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_post_2_2",
@@ -26848,7 +26882,8 @@
           0.052
         ],
         "material": "yellow",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_seat_2_2",
@@ -26864,7 +26899,8 @@
           0.012
         ],
         "material": "dark",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_post_2_3",
@@ -26880,7 +26916,8 @@
           0.052
         ],
         "material": "yellow",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_seat_2_3",
@@ -26896,7 +26933,8 @@
           0.012
         ],
         "material": "dark",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_post_2_4",
@@ -26912,7 +26950,8 @@
           0.052
         ],
         "material": "yellow",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_seat_2_4",
@@ -26928,7 +26967,8 @@
           0.012
         ],
         "material": "dark",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_post_2_5",
@@ -26944,7 +26984,8 @@
           0.052
         ],
         "material": "yellow",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_seat_2_5",
@@ -26960,7 +27001,8 @@
           0.012
         ],
         "material": "dark",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_post_2_6",
@@ -26976,7 +27018,8 @@
           0.052
         ],
         "material": "yellow",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "chamber_seat_2_6",
@@ -26992,7 +27035,8 @@
           0.012
         ],
         "material": "dark",
-        "solid": true
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "foot_kit_table",
@@ -36875,6 +36919,208 @@
           28.3
         ],
         "edge": "rear"
+      }
+    ],
+    "models": [
+      {
+        "model": "chamber_bed",
+        "node": "Bed",
+        "position": [
+          2.425,
+          0,
+          2.05
+        ],
+        "turn": 0
+      },
+      {
+        "model": "chamber_bed",
+        "node": "Tie",
+        "position": [
+          2.425,
+          0,
+          2.05
+        ],
+        "turn": 0
+      },
+      {
+        "model": "bed_stool",
+        "node": "Stool",
+        "position": [
+          0.958198,
+          0.3,
+          1.731802
+        ],
+        "turn": 45
+      },
+      {
+        "model": "bed_stool",
+        "node": "Stool",
+        "position": [
+          0.205333,
+          0.3,
+          1.933531
+        ],
+        "turn": 165
+      },
+      {
+        "model": "bed_stool",
+        "node": "Stool",
+        "position": [
+          0.756469,
+          0.3,
+          2.484667
+        ],
+        "turn": 285
+      },
+      {
+        "model": "bed_stool",
+        "node": "Stool",
+        "position": [
+          2.138198,
+          0.3,
+          1.731802
+        ],
+        "turn": 45
+      },
+      {
+        "model": "bed_stool",
+        "node": "Stool",
+        "position": [
+          1.385333,
+          0.3,
+          1.933531
+        ],
+        "turn": 165
+      },
+      {
+        "model": "bed_stool",
+        "node": "Stool",
+        "position": [
+          1.936469,
+          0.3,
+          2.484667
+        ],
+        "turn": 285
+      },
+      {
+        "model": "bed_stool",
+        "node": "Stool",
+        "position": [
+          3.368061,
+          0.3,
+          1.8375
+        ],
+        "turn": 30
+      },
+      {
+        "model": "bed_stool",
+        "node": "Stool",
+        "position": [
+          3.0,
+          0.3,
+          1.625
+        ],
+        "turn": 90
+      },
+      {
+        "model": "bed_stool",
+        "node": "Stool",
+        "position": [
+          2.631939,
+          0.3,
+          1.8375
+        ],
+        "turn": 150
+      },
+      {
+        "model": "bed_stool",
+        "node": "Stool",
+        "position": [
+          2.631939,
+          0.3,
+          2.2625
+        ],
+        "turn": 210
+      },
+      {
+        "model": "bed_stool",
+        "node": "Stool",
+        "position": [
+          3.0,
+          0.3,
+          2.475
+        ],
+        "turn": 270
+      },
+      {
+        "model": "bed_stool",
+        "node": "Stool",
+        "position": [
+          3.368061,
+          0.3,
+          2.2625
+        ],
+        "turn": 330
+      },
+      {
+        "model": "bed_stool",
+        "node": "Stool",
+        "position": [
+          4.598061,
+          0.3,
+          1.8375
+        ],
+        "turn": 30
+      },
+      {
+        "model": "bed_stool",
+        "node": "Stool",
+        "position": [
+          4.23,
+          0.3,
+          1.625
+        ],
+        "turn": 90
+      },
+      {
+        "model": "bed_stool",
+        "node": "Stool",
+        "position": [
+          3.861939,
+          0.3,
+          1.8375
+        ],
+        "turn": 150
+      },
+      {
+        "model": "bed_stool",
+        "node": "Stool",
+        "position": [
+          3.861939,
+          0.3,
+          2.2625
+        ],
+        "turn": 210
+      },
+      {
+        "model": "bed_stool",
+        "node": "Stool",
+        "position": [
+          4.23,
+          0.3,
+          2.475
+        ],
+        "turn": 270
+      },
+      {
+        "model": "bed_stool",
+        "node": "Stool",
+        "position": [
+          4.598061,
+          0.3,
+          2.2625
+        ],
+        "turn": 330
       }
     ]
   },

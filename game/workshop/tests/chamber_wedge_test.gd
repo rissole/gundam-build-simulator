@@ -38,7 +38,38 @@ func seat_and_bolt() -> bool:
 	await pose_to(station,tipped)
 	expect(work.freedom(station)==Vector3.ZERO,"bolted, it turns any way")
 	expect(not latch.busy_reason("build:"+build).is_empty(),"park on stand G")
+	await stand_follows()
 	return true
+
+## Tipped and swung right round, both ways: the stand's arm never comes before the player and never
+## jumps, and once the ring rests all of the stand is in line with it.
+func stand_follows() -> void:
+	var stand: Node3D = latch.rings[build].support
+	var jump := 0.0
+	var front := -INF
+	var apart := 0.0
+	var ends := []
+	for tip in [.5,-1.2]:
+		for way in [1,-1]:
+			for i in 64:
+				var before: Basis = stand.arm.basis
+				var yoke: Basis = stand.yoke.basis
+				var ring := Basis(Vector3.UP,way*i*TAU/64)*Basis(Vector3.RIGHT,tip)
+				# Resumed as a frame begins, so that the stand has had one frame for each pose.
+				if i==0:await process_frame
+				work.set_pose(station,ring)
+				await process_frame
+				if i==0:continue
+				var most: float = stand.SWING*maxf(root.get_process_delta_time(),1.0/60)
+				jump = maxf(jump,before.get_rotation_quaternion().angle_to(stand.arm.basis.get_rotation_quaternion())/most)
+				front = maxf(front,(stand.arm.basis*Vector3.LEFT).z)
+				apart = maxf(apart,stand.cradle.basis.get_rotation_quaternion().angle_to(work.stands[station].pose.get_rotation_quaternion()))
+				jump = maxf(jump,yoke.get_rotation_quaternion().angle_to(stand.yoke.basis.get_rotation_quaternion())/(most+TAU/64+.01))
+			await frames(30)
+			var arm: Vector3 = stand.arm.basis*Vector3.LEFT
+			ends.append([snappedf(arm.x,.01),snappedf(arm.z,.01)])
+			expect((stand.yoke.basis*Vector3.LEFT).is_equal_approx(arm) and stand.yoke.basis.y.is_equal_approx(work.stands[station].pose.y),"at rest the yoke is on the arm's pin and under the ring: "+str([stand.yoke.basis*Vector3.LEFT,arm]))
+	expect(jump<=1.01 and front<=stand.FRONT+.001 and apart<.001,"the arm goes round behind, a little each frame, with the cradle on the ring: %.2f %.3f %.4f %s"%[jump,front,apart,ends])
 
 func swap_catch() -> void:
 	work_on(SECOND)

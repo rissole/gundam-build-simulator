@@ -20,7 +20,8 @@ Worktree `.claude/worktrees/BPI1`. Slice one is on `swarm/BPI3a`, slice two on `
 - **The ring's lifting gear** is in `scripts/ring_shoes.gd`; `ring_catch.gd` is the lift's rig adapter, like the arm rig. The crane keeps two general things: the adapter calls it already had, and `level_contact` in the task data (a load that may touch its rests and its seat only straight over them).
 - **Refusals light what comes next:** the pull, else the place of the ring's next piece. The wedge ring's page opened with the catch untried shows the pull, and no level place.
 - **The screw ring was dark on the bench** because K.Steel mirrors the dark hall; its shelf in aisle 8 is outside the hall's reflection probe and mirrors the bright painted sky. It is K.Machined in the game now (`author_chamber.py BRIGHT`), as the calf engine's works are.
-- Two models are still to come from packet WM1: the stand's post and base for `ring_catch.gd _shoes()`, and the low bed (`chamber_*` solids).
+- **The stand and the low bed are WM1's models** (`WM1-handoff.md`). `scripts/ring_stand.gd` holds the ring: the yoke goes round with the arm, and the arm comes back to the player's left when the ring is level. `chamber_storage.py bed()` hides the boxes and lists the kit models in the layout's new `models`, which `workshop_blockout.gd` draws; any later stand can use it.
+- **Measured in the game:** changing sides takes 0.2 s. For ten frames the arm's bearing stands off the yoke, by 0.08 m with the ring tipped 9° and 0.58 m at 69°. In 1,924 ways to hold the ring with the knob in sight, the arm never hides it; the cradle does in 50 and the yoke in 8, mostly from underneath. Nothing a page asks for is hidden, and the crane's lifting gear is clear of the stand.
 - `render_part_images.py` now knows K.Machined, K.Milled and K.Cast. Sixteen of the calf engine's pictures would come out lighter; they are left as they are.
 
 ## The left leg's cue cases, split on `swarm/BPI3a`

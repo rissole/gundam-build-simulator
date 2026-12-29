@@ -55,8 +55,12 @@ def ring_shelf(doc):
     return stands
 
 
-def bed(box):
-    """Tie the wedge and flare bases to the hip yaw stand."""
+def bed(data, box):
+    """Tie the wedge and flare bases to the hip yaw stand. The boxes are its solids; the
+    rig kit's bed and stools are what is seen (models/workshop/chamber_bed.py)."""
+    first = len(data["solids"])
+    models = data["models"] = [dict(model="chamber_bed", node=node, position=[2.425, 0, ROW_Z], turn=0)
+                               for node in ("Bed", "Tie")]
     box("chamber_tie", [3.25, .05, 3.255], [.18, .10, 1.29], "dark")
     box("chamber_base", [2.425, .05, ROW_Z], [4.73, .10, 1.12], "dark")
     for i, x in enumerate([.16, 1.23, 2.41, 3.615, 4.69]):
@@ -69,6 +73,7 @@ def bed(box):
             z = round(ROW_Z-.450*math.sin(math.radians(angle)), 6)
             box(f"chamber_stop_{i}_{j}", [x, .35, z], [.052, .10, .052], "yellow")
             box(f"chamber_pad_{i}_{j}", [x, PAD-.020, z], [.012, .040, .012], "dark")
+            models.append(dict(model="bed_stool", node="Stool", position=[x, .30, z], turn=angle))
     # Each flare stands on its wide end, on six pads. The crane's forks get in between them later.
     for i, centre in enumerate(FLARES, 1):
         for j in range(6):
@@ -76,6 +81,9 @@ def bed(box):
             x, z = round(centre+.425*math.cos(angle), 6), round(ROW_Z-.425*math.sin(angle), 6)
             box(f"chamber_post_{i}_{j+1}", [x, .35, z], [.052, .10, .052], "yellow")
             box(f"chamber_seat_{i}_{j+1}", [x, PAD-.020, z], [.012, .040, .012], "dark")
+            models.append(dict(model="bed_stool", node="Stool", position=[x, .30, z], turn=30+60*j))
+    for solid in data["solids"][first:]:
+        solid["hidden"] = True
 
 
 def shelved(doc):
