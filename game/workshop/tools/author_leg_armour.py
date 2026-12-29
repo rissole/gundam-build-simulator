@@ -724,8 +724,14 @@ def document():
         return [s for s in slots if s.startswith(sid + "/")]
 
     def page(title, goal, page_slots, objectives, context, **extra):
+        view = dict(title=title, sources=[uids[s] for s in page_slots], context=context, offsets={}, direction=[1, 1, 1], up=[0, 1, 0], context_padding=.08)
+        # The front brackets hide all four washers from behind. Look from the
+        # bolt heads and draw the bolts out just enough to expose the washers.
+        if extra.get("step_id") in ("H06", "H07"):
+            view.update(direction=[-1 if extra["step_id"] == "H06" else 1, 1, -1],
+                        offsets={uid: [0, 0, -.055] for uid in view["sources"] if uid.startswith("H-")})
         return dict(title=title, goal=goal, slots=page_slots, objectives=objectives, view="components", context_sources=context,
-                    diagram_views=[dict(title=title, sources=[uids[s] for s in page_slots], context=context, offsets={}, direction=[1, 1, 1], up=[0, 1, 0], context_padding=.08)], **extra)
+                    diagram_views=[view], **extra)
 
     def delivery(sid, goal, step, context, rig=()):
         """The ridden trip and the seat, then the plate's own washers and screws.
