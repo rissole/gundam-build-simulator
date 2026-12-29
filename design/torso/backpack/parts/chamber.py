@@ -177,7 +177,7 @@ pieces = [
 
     # c4 armour ring
     Piece("BP-160", "Spoke", "c4", spin([spoke(.347, .362, -1.75, .008), spoke(.362, .4695, -1.75, .013), hexa((.366, 0, -1.75), (1, 0, 0), .016, .032)], 11.25), "Carries the armour ring clear of the hot flare", "Thread M16 in the flare's rib", "Its thread", cut=spin([spoke(.450, .48, -1.75, .005)], 11.25), around=(8, O, Z), way=[out(11.25, .16)], mat="steel", tool="torque wrench", carry="pocket", apart=out(11.25, .17)),
-    Piece("BP-161", "Armour ring", "c4", [lathe([(-1.765, .470, .500, -1.735, .470, .500)], 64)], "The lower armour's ribs grip over it", "Eight screws into the spokes' ends", "Rests round the spokes' tips, by hand", cut=[s for a in ring_of(8, 11.25) for s in spin([spoke(.46, .51, -1.75, .0055), spoke(.4895, .51, -1.75, .0085)], a)],
+    Piece("BP-161", "Armour ring", "c4", [lathe([(-1.765, .462, .500, -1.735, .462, .500)], 64)], "The lower armour's ribs grip over it", "Eight screws into the spokes' ends", "Its lip rests on the spokes' tips, a notch over each", cut=[s for a in ring_of(8, 11.25) for s in spin([spoke(.455, .470, -1.75, .0135), box(.455, .470, -.0135, .0135, -1.77, -1.75)], a)]+[s for a in ring_of(8, 11.25) for s in spin([spoke(.46, .51, -1.75, .0055), spoke(.4895, .51, -1.75, .0085)], a)],
           way=[(0, 0, .55)], carry="two-hand", made="steel", apart=(0, 0, .40)),
     Piece("H-10035@armour", "Screw M10×35", "c4", spin(screw((.490, 0, -1.75), (-1, 0, 0), .035, .010), 11.25), "Holds the armour ring; its head is sunk so the armour slides over", "Threads in a spoke", "Its thread", around=(8, O, Z), way=[out(11.25, .12)], mat="yellow", tool="torque wrench", carry="pocket", apart=out(11.25, .12, .40)),
 

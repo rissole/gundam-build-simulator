@@ -749,12 +749,18 @@ func manual_control_actions(objective: Dictionary) -> Array:
 	match command:
 		"pin":return [] if pin else ["pin"]
 		"open":return ["lever"]
-		# The cue draws through walls: from the lock the book sits right behind the
-		# housing. Cue it once the doorway is fully open, or from the balcony side.
-		"take:robot":return [command] if (door == "open" and not moving) or (is_instance_valid(game.player) and game.player.global_position.x > spec.door.x1) else []
+		# The book lies past the wall and under the floor: until the player is through the
+		# doorway, that is what is cued (manual_target()).
+		"take:robot":return [command] if is_instance_valid(game.player) and game.player.global_position.x > spec.door.x1 else []
 		# Movement has no control to cue: the keys are on the rows.
 		"walk","jump","crouch","zoom":return []
 	return [command]
+
+## The way out, from the lever on, while the player is still in the room.
+func manual_target(objective: Dictionary) -> Variant:
+	if objective.get("command","") != "take:robot" or not released or not manual_control_actions(objective).is_empty():return null
+	var d: Dictionary = spec.door
+	return AABB(Vector3(d.x0,d.y0,d.z0),Vector3(d.x1-d.x0,d.y1-d.y0,d.z1-d.z0))
 
 const SNAPSHOT_KEYS = ["version","manual","pin","released","door","walked","jumped","crouched","zoomed","wreck_effects"]
 

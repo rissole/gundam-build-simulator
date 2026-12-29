@@ -77,6 +77,6 @@ func the_reel_holds_its_stand() -> void:
 	expect(cued.marked == crank or cued.visible_controls.has(crank),"the manual's glow cues the crank")
 	# The crank has the spinning: by hand the coil only rolls along the bench.
 	var pose: Basis = work.stands.prep.pose
-	await driver.drag(Vector2(0,90),4,MOUSE_BUTTON_RIGHT)
+	await turning.held(Vector2(0,90))
 	var turned: Quaternion = ((work.stands.prep.pose as Basis)*pose.inverse()).get_rotation_quaternion()
-	expect(absf(turned.get_angle()-90*work.SPEED) < .02 and absf(turned.get_axis().x) > .999,"a right-drag rolls the coil on its strip: %.2f about %s"%[turned.get_angle(),turned.get_axis()])
+	expect(absf(turned.get_angle()-90*work.SPEED) < .02 and absf(turned.get_axis().x) > .999,"holding R rolls the coil on its strip: %.2f about %s"%[turned.get_angle(),turned.get_axis()])

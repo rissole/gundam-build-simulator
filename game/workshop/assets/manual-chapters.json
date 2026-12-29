@@ -1,5 +1,4 @@
 {
-  "hint_delay_seconds": 20,
   "chapters": [
     {"id": "welcome", "title": "Welcome, Supervisor!", "manual": "orientation",
      "story": [{"title": "Welcome", "image": "res://assets/manual-art/finished-mecha.png", "paragraphs": [
@@ -9,7 +8,7 @@
                {"title": "The FAB-1", "image": "res://assets/manual-art/fab-1.png", "paragraphs": [
         "Contrary to popular belief, Mecha War Corp isn't a war company, it's a technology company. The FAB-1 you'll be supervising here is the foundation the global artificial workforce started from. Rest assured, it is far more reliable, skilled, and intelligent than you.",
         "Nevertheless, unfortunately human supervisors are still required and must be trained. Even you should be able to clear this simple orientation. Then you'll be able to sit back, relax, and watch FAB-1 do its thing while you earn your contractually agreed $33.71 an hour."]}]},
-    {"id": "orientation", "title": "Orientation", "manual": "orientation", "after": [], "delayed_hints": true,
+    {"id": "orientation", "title": "Orientation", "manual": "orientation", "after": [],
      "steps": [["door_lock", 0], ["drive_cog", 0], ["door_lock", 1]]},
     {"id": "read_this_first", "title": "FAB-1 Failure Protocol", "manual": "robot",
      "story": [{"title": "Do Not Panic", "image": "res://assets/branding/mecha-war-corp.svg", "paragraphs": [
@@ -73,7 +72,7 @@
     {"id": "booster_rings", "title": "Booster chamber rings", "after": ["booster_pumps"],
      "steps": [["booster_ring_1", 0], ["booster_ring_1", 1], ["booster_ring_2", 0], ["booster_ring_2", 1]]},
     {"id": "booster_chambers", "title": "Booster chambers", "after": ["booster_rings"],
-     "steps": [["booster_chamber_1", 0], ["booster_chamber_1", 1], ["booster_chamber_2", 0], ["booster_chamber_2", 1]]},
+     "steps": [["booster_chamber_1", 0], ["booster_chamber_1", 1], ["booster_jacket_1", 0], ["booster_chamber_1", 2], ["booster_liner_1", 0], ["booster_chamber_1", 3], ["booster_chamber_2", 0], ["booster_chamber_2", 1], ["booster_jacket_2", 0], ["booster_chamber_2", 2], ["booster_liner_2", 0], ["booster_chamber_2", 3]]},
     {"id": "backpack", "title": "Backpack delivery", "after": ["booster_chambers"],
      "steps": [["chest", 4], ["chest", 5], ["chest", 6], ["chest", 7], ["chest", 8], ["chest", 9]]},
     {"id": "left_arm", "title": "Left-arm delivery", "after": ["backpack"],

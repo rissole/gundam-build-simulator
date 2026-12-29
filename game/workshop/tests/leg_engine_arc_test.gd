@@ -47,7 +47,7 @@ func followed(sid: String, as_hung: bool) -> void:
 	var mid: Vector3 = game.stations[SPAN].global_position
 	driver.stage_pose("in front of "+str(bench.title),Vector3(mid.x,.025,float(bench.z1)+.6))
 	await frames(3)
-	# From a little short of or past half a turn a click still brings it round.
+	# From a little short of or past half a turn a turn still brings it round.
 	for offset in [] if as_hung else OFFSETS:
 		work.set_pose(SPAN,Basis(Vector3.UP,offset))
 		await frames(2)
@@ -71,12 +71,12 @@ func followed(sid: String, as_hung: bool) -> void:
 			return
 		var way: Dictionary = cue.turn_way
 		if way.is_empty():break
-		expect(cue.cue_marker.arc.visible == work.offer().is_empty(),sid+": the arrow shows the way until a click does it")
+		expect(cue.cue_marker.arc.visible,sid+": the arrow shows the way even while aimed")
 		expect(float(way.angle) < left+.2,"%s: each pull along the arc brings it nearer: %.2f after %.2f"%[sid,way.angle,left])
 		left = way.angle
 		# Looking for the target again wrote the prompt afresh: a frame puts the keys back.
 		await frames(1)
-		if not work.offer().is_empty():expect(key_line() == "Click Bring round",sid+": a click is offered for it too: "+shown().replace("\n"," | ")+" / "+key_line())
+		if not work.offer().is_empty():expect(key_line() == "Hold R Turn",sid+": Hold R is offered for it too: "+shown().replace("\n"," | ")+" / "+key_line())
 		await turning.look_at_work(SPAN)
 		var view: Basis = game.camera.global_basis
 		await turning.held(Vector2((way.axis as Vector3).dot(view.y),(way.axis as Vector3).dot(view.x))*minf(PULL,left)/work.SPEED)

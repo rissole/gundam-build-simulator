@@ -74,14 +74,6 @@ var _last: Dictionary = {}
 ## The turn cue, and where it runs in the world, tail to tip.
 var arc: BentArrow
 var arc_line := PackedVector3Array()
-## Delayed hints: where a cue declares a delay (manual_progress.hint_delay()), the
-## arrow waits until the player has made no progress for that many
-## seconds of play; any change in the cue's target or objective restarts the wait.
-## Glows and the turn arc stay immediate. 0 shows them at once.
-var hint_delay := 0.0
-var _hint_key := ""
-var _hint_idle := 0.0
-
 ## The mark: one outlined arrow, over a place or at the screen's edge.
 class Arrow extends Control:
 	const DARK = Color(0.05,0.07,0.09)
@@ -168,18 +160,6 @@ func _on_layer(layer: int, arrows: Array) -> void:
 	add_child(canvas)
 	for arrow in arrows:canvas.add_child(arrow)
 
-## Called once a frame of play with the current cue's progress key and delay.
-func hold_hints(key: String, delay: float, delta: float) -> void:
-	if key != _hint_key:
-		_hint_key = key
-		_hint_idle = 0.0
-	else:_hint_idle += delta
-	hint_delay = delay
-
-## Whether the arrow may show now.
-func hint_ready() -> bool:
-	return hint_delay <= 0.0 or _hint_idle >= hint_delay
-
 func clear() -> void:
 	_clear_pointer()
 	if is_instance_valid(arc):arc.visible = false
@@ -195,13 +175,12 @@ func point_at(bounds: AABB, by: String = "") -> void:
 
 ## The arrow's tip at `point`, just clear of what is there (`box`, in `frame`), or
 ## the edge arrow towards it while it is off-screen or under the step panel.
-## Neither shows before hint_ready(). `by` names the cue. `whole` is all of the thing
+## `by` names the cue. `whole` is all of the thing
 ## in the world, for one marked at a single point (a chain, a long lever): the arrow
 ## stands where it covers none of it, if it can. `ready`: a click fits the part now.
 ## Never beside the turn cue.
 func mark(point: Vector3, box: AABB = AABB(), frame: Transform3D = Transform3D.IDENTITY, by: String = "", whole: AABB = AABB(), ready: bool = false) -> void:
 	clear()
-	if not hint_ready():return
 	pointed = point
 	var last: Dictionary = _last.get_or_add(by,{"off":false,"way":0})
 	var camera: Camera3D = game.camera

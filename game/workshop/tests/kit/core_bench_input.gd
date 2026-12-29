@@ -323,7 +323,7 @@ func pose_to(station: String, pose: Basis) -> void:
 	expect(await turning.to(station,pose),"R held and the mouse turn the work on "+station+": "+str(work.stands[station].pose.get_euler()))
 
 ## Looks from the bench's front until `seen` says the point `of` is under the crosshair and
-## usable: as the work hangs, then by the click it offers to bring it round, then with the work
+## usable: as the work hangs, then by the turn it suggests to bring it round, then with the work
 ## turned by hand. Returns what it saw when nothing worked, else "".
 func find_view(station: String, of: Callable, seen: Callable, label: String) -> String:
 	var tried: Array = []

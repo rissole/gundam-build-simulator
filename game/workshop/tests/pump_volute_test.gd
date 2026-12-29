@@ -8,7 +8,7 @@ func run() -> void:
 	finish("PUMP_VOLUTE")
 
 ## The second pump with half of its return ring on and the other half in hand, turned about: the
-## manual's arrow is on the half's place only in sight or while a click brings it round, and never
+## manual's arrow is on the half's place only in sight, and never
 ## beside the turn arrow.
 func ring_out_of_sight() -> void:
 	work_on(SECOND)
@@ -34,6 +34,6 @@ func ring_out_of_sight() -> void:
 			var seen: bool = work.seen(work.place(SECOND,page[2]))
 			if not seen:away += 1
 			if brings:offered += 1
-			expect(on_it==(seen or brings) and not (arrow and cue.arc.visible),"%s turned %s, from %.2f: in sight %s, a click brings it %s, arrow on it %s, turn arrow %s: %s"%[page[2],turn.get_euler(),x,seen,brings,on_it,cue.arc.visible,shown()])
+			expect(on_it==seen and (not brings or cue.arc.visible) and not (arrow and cue.arc.visible),"%s turned %s, from %.2f: in sight %s, holding R brings it %s, arrow on it %s, turn arrow %s: %s"%[page[2],turn.get_euler(),x,seen,brings,on_it,cue.arc.visible,shown()])
 			if brings:expect(turning.glows_through(SECOND,page[2]),page[2]+": and it glows through the pump")
-	expect(away>0 and offered>0,"the place was out of sight %d times, a click offered %d"%[away,offered])
+	expect(away>0 and offered>0,"the place was out of sight %d times, a turn offered %d"%[away,offered])

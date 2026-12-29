@@ -34,6 +34,7 @@ func build() -> void:
 	# Resolve small joints within this room instead of allocating shadow detail
 	# across a distant outdoor scene.
 	sun.directional_shadow_max_distance = 32.0
+	sun.shadow_caster_mask = 0xffffffff & ~preload("res://scripts/hangar_shell.gd").LAYER
 	game.add_child(sun)
 	var fill = OmniLight3D.new()
 	fill.position = Vector3(-2,4,3)

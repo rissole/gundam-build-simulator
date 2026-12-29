@@ -232,15 +232,35 @@ def solids(piece):
 
 
 def stacked(add):
-    """Turned pieces standing end to end on one axis as one outline: joined as solids, their ring-shaped faces leave flaps."""
-    if len(add) < 2 or any(s[0] != 'turn' or s[4] or len(s[3]) != 4 for s in add): return add
+    """Turned stretches as few outlines as they make: each run of them that share an edge is one, whatever else the part has. Joined as solids, their ring-shaped faces leave flaps, and
+    stretches of unequal width get unequal numbers of sides, whose corners stand out of each other as slivers."""
+    whole = _outline(add)
+    if whole: return whole
+    rest, out = list(add), []
+    while rest:
+        run = [rest.pop(0)]
+        while nxt := next((s for s in rest if any(_runs_on(s, t) for t in run)), None): rest.remove(nxt); run.append(nxt)
+        out += _outline(run) or run
+    return out
+
+
+def _runs_on(s, t):
+    """Whether one turned stretch starts at the very edge, outside and in, where the other ends."""
+    if any(x[0] != 'turn' or x[4] or len(x[3]) != 4 for x in (s, t)) or math.dist(s[1], t[1]) > 1e-6 or math.dist(s[2], t[2]) > 1e-9: return False
+    ends = lambda line: ((line[0], line[3]), (line[1], line[2]))
+    return any(max(math.dist(p, q) for p, q in zip(e, f)) < 1e-6 for e in ends(s[3]) for f in ends(t[3]))
+
+
+def _outline(add):
+    """All of them as one outline, if they stand end to end on one axis."""
+    if len(add) < 2 or any(s[0] != 'turn' or s[4] or len(s[3]) != 4 for s in add): return None
     o, d = add[0][1:3]; segs = []
     for _, p, e, line, _ in add:
         k = kit._dot([a-b for a, b in zip(p, o)], d); same = kit._dot(d, e)
-        if abs(abs(same)-1) > 1e-9 or math.dist([a-b for a, b in zip(p, o)], [k*v for v in d]) > 1e-6: return add
+        if abs(abs(same)-1) > 1e-9 or math.dist([a-b for a, b in zip(p, o)], [k*v for v in d]) > 1e-6: return None
         (a, r), (b, r2), (_, q2), (_, q) = [(k+t*same, r) for t, r in line]; segs.append((a, b, r, r2, q, q2) if a < b else (b, a, r2, r, q2, q))
     segs.sort()
     for a, b in zip(segs, segs[1:]):
-        if abs(a[1]-b[0]) > 1e-6 or max(a[5], b[4]) > min(a[3], b[2])-1e-4: return add
+        if abs(a[1]-b[0]) > 1e-6 or max(a[5], b[4]) > min(a[3], b[2])-1e-4: return None
     line = [p for a, b, r, r2, _, _ in segs for p in ((a, r), (b, r2))]+[p for a, b, _, _, q, q2 in reversed(segs) for p in ((b, q2), (a, q))]
     return [('turn', o, d, [p for i, p in enumerate(line) if math.dist(p, line[i-1]) > 1e-9], 0)]
