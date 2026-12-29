@@ -20,7 +20,8 @@ ASSETS = Path(__file__).resolve().parents[1] / 'assets'
 KIT = {'K.Ivory': 'd2c8bc', 'K.Frame': '4c4c4b', 'K.Ochre': 'd4861d', 'K.Red': 'c2332a', 'K.Chrome': 'd6d4d0',
        'K.Steel': '898881', 'K.Bronze': 'b97a39', 'K.Rubber': '202024', 'K.Gap': '111116', 'K.Grey': '777674',
        'K.Copper': 'aa6840', 'K.CoreGlass': 'f59a0a', 'K.CoreGlow': 'f59a0a',
-       'K.Glass': 'cfdad8', 'K.BlueGlass': '12303f', 'K.Leather': '4a3024', 'K.MotorGreen': '3a5e4b'}
+       'K.Glass': 'cfdad8', 'K.BlueGlass': '12303f', 'K.Leather': '4a3024', 'K.MotorGreen': '3a5e4b',
+       'K.Machined': 'dcdad3', 'K.Milled': '8f8e89', 'K.Cast': '6f6f6b'}
 def linear(hex_colour): return [(int(hex_colour[i:i+2], 16)/255)**2.2 for i in (0, 2, 4)]
 glbs = {name: read(fs.DIR/name) for name in fs.GLBS}
 nodes = {}
@@ -77,7 +78,7 @@ def bake(kind,gltf,binary,meshes):
     im=Image.new('RGBA',(size,size));draw=ImageDraw.Draw(im)
     for _,face,color in sorted(triangles,key=lambda t:t[0]):draw.polygon([(256+(p[0]-cx)*scale,256-(p[1]-cy)*scale) for p in face],fill=color)
     im.resize((192,192),Image.Resampling.LANCZOS).save(output/(kind+'.png'))
-only = {"--bands-only":"boosters/band.json", "--pumps-only":"boosters/pump.json"}
+only = {"--bands-only":"boosters/band.json", "--pumps-only":"boosters/pump.json","--chamber-only":"boosters/chamber.json"}
 selected = {path for flag,path in only.items() if flag in sys.argv}
 for kind,uid in source.items():
     if selected:break
@@ -86,7 +87,7 @@ for kind,uid in source.items():
     bake(kind,gltf,binary,[(node['mesh'],lambda p:tuple(a+b for a,b in zip(fs.rotate(offset['quaternion'],p),offset['position'])))])
 # The power core's, the chest's and the calf engine's kinds (author_core_parts.py, author_chest_parts.py, author_leg_engine.py), each from its own model node and, for a winding, its turns.
 count=0 if selected else len(source)
-for path in ('power-core/core-parts.json','chest/chest-parts.json','leg-engine/engine-parts.json','boosters/band.json','boosters/pump.json'):
+for path in ('power-core/core-parts.json','chest/chest-parts.json','leg-engine/engine-parts.json','boosters/band.json','boosters/pump.json','boosters/chamber.json'):
     if selected and path not in selected:continue
     core=json.loads((ASSETS/path).read_text());count+=len(core['parts'])
     files={name:read(ASSETS/path.removeprefix('res://assets/')) for name,path in core['models'].items()}

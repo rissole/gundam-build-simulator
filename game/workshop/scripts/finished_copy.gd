@@ -5,13 +5,19 @@ const Staging = preload("res://scripts/supplied_progress.gd")
 const Names = preload("res://scripts/player_names.gd")
 var game: Node
 
-func _init(workshop: Node) -> void:game = workshop
+## Only the bench steps may be exchanged when a crane trip follows.
+var permitted: Array
+
+func _init(workshop: Node, slots: Array = []) -> void:
+	game = workshop
+	permitted = slots
 
 ## Kind -> how many of it `build` still needs.
 func _needed(build: String) -> Dictionary:
 	var slots: Dictionary = game.model.definitions.assemblies[game.model.assemblies[build].definition].slots
 	var result := {}
 	for sid in slots:
+		if not permitted.is_empty() and sid not in permitted:continue
 		if str(game.model.assemblies[build].slots[sid]).is_empty():result[slots[sid].accepts] = result.get(slots[sid].accepts,0)+1
 	return result
 
@@ -53,7 +59,7 @@ func complete(build: String) -> void:
 			game.loose[uid].queue_free()
 			game.loose.erase(uid)
 	assembly.location = "station:fill"
-	Staging.fill(game,build)
+	Staging.fill(game,build,permitted)
 	assembly.location = where
 	game.model.selected_pocket = selected
 	game.model.set_block_signals(false)

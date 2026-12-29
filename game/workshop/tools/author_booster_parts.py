@@ -32,13 +32,18 @@ from glb_io import read  # noqa: E402
 import design  # noqa: E402  # installs the booster kit before it reads the pieces
 from design import kit, whole  # noqa: E402
 
-# Reuse stock hardware checked against the band and pump seats.
+# Reuse stock hardware checked against the band, pump and chamber seats.
 # Nominal stock numbers elsewhere still need an interface decision before
 # promotion. For example the gear bridge takes a 21 mm high N-36 and the
 # chest's nut is 29 mm high. Preserve the actual booster drawing for now.
 SHARED = {"W-24": "washer", "H-08025": "h-08025", "H-06016": "h-06016"}
-# Same rubber volume, different installed thickness at each mating face.
-PUMP_SEALS = {"OR-072@pipe": "OR-072__pipe", "OR-218@return": "OR-218__return"}
+# The mesh includes any shift to the groove floor. Keep the stock pose.
+FITTED_SEALS = {
+    ("pump", "OR-072@pipe"): "OR-072__pipe",
+    ("pump", "OR-218@return"): "OR-218__return",
+    ("chamber", "OR-327@cover"): "OR-327__cover",
+}
+INSERTION_NODES = {("pump", "R-62"): "R-62__squeezed", ("chamber", "OR-410"): "OR-410__turn"}
 CARRY = {"pocket": "pocket", "hand": "hand", "two-hand": "two_hand", "crane": "equipment"}
 PIN = "P-03025"
 
@@ -267,9 +272,8 @@ def author():
                     else:
                         mesh = found[number][number]
                         A, at = hardware_pose(q, mesh)
-                    # Both seal variants sit on the same lower face as the
-                    # stock mesh. Measure the fitted shape at the actual seat.
-                    fitted = found[number][PUMP_SEALS[q.key]] if name == "pump" and q.key in PUMP_SEALS else mesh
+                    seal = FITTED_SEALS.get((name, q.key))
+                    fitted = found[number][seal] if seal else mesh
                     if unit == 1:
                         errors[number] = max(errors[number], miss(fitted, A, at, q))
                     sources[uid] = dict(**slot, model=fitted["model"], node=fitted["node"], **pose(A, at))
@@ -278,8 +282,9 @@ def author():
                     if fitted is not mesh:
                         assert fitted["model"] == mesh["model"]
                         sources[uid]["stock_node"] = mesh["node"]
-                    if name == "pump" and number == "R-62":
-                        squeezed = found[number]["R-62__squeezed"]
+                    insertion = INSERTION_NODES.get((name, number))
+                    if insertion:
+                        squeezed = found[number][insertion]
                         assert squeezed["model"] == mesh["model"]
                         sources[uid]["insertion_node"] = squeezed["node"]
                     if number not in SHARED and number.lower() not in parts:
@@ -300,6 +305,9 @@ def author():
         pump = [r for r in order if r["sub"] == "pump" and r["unit"] == unit]
         assert len(pump) == 14 and sum(len(r["slots"]) for r in pump) == 108
         assert all(uid in sources for r in pump for uid in r["slots"])
+        chamber = [r for r in order if r["sub"] == "chamber" and r["unit"] == unit]
+        assert len(chamber) == 15 and sum(len(r["slots"]) for r in chamber) == 159
+        assert all(uid in sources for r in chamber for uid in r["slots"])
         band = [r for r in order if r["sub"] == "band" and r["unit"] == unit]
         assert [len(r["slots"]) for r in band] == [18, 15, 8, 11, 1, 16, 0]
         assert all(uid in sources for r in band for uid in r["slots"])

@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import chamber_storage  # noqa: E402  screw rings and wedge bed
 import pump_storage  # noqa: E402  aisle 8 behind staging
 import author_band  # noqa: E402  clamp bands on the end wall of aisle 2
 import chest_storage  # noqa: E402  aisle 6's new half
@@ -401,7 +402,7 @@ def aisle_furniture(hall):
              "FA-104-B": (1.56, -.02, 0)}
     # Bring the two small bottom pieces forward under the lip. Keep
     # their card and the centre of the opening on the original pitch.
-    hall["furniture"]["forward"] = {"PV-205": .135, "PV-502": .060}
+    hall["furniture"]["forward"] = {"PV-205": .135, "PV-502": .060, "BP-151": chamber_storage.BACK}
     hall["furniture"]["shelves"].update(fresh["shelves"])
     hall["furniture"]["drawers"].update(fresh["drawers"])
     runs = {}
@@ -541,7 +542,8 @@ def parts_hall():
         # Whole builds lying on a deck kept for them, not stock in a bin (part_storage.gd).
         for column, planned_here in zip([c for c in bins if c["face"] == "west"], deep["west"]):
             for family in set(planned_here[1]) & set(knee["rests"]):column.setdefault("rests", {})[str(planned_here[1].index(family))] = family
-    room, section, units, bins = deep_half(pump_storage.AISLE, pump_storage.RUN, [], pump_storage.STOCK, standalone=True)
+    room, section, units, bins = deep_half(pump_storage.AISLE, chamber_storage.RUN, [],
+                                            pump_storage.STOCK + chamber_storage.STOCK, standalone=True)
     out["deep"].append(room)
     out["sections"].append(section)
     out["units"].extend(units)
@@ -579,6 +581,8 @@ def parts_hall():
         if stands and stands.get("lean"):
             stands["rail"] = leg_engine_storage.bearing(family, stands, pumps)
         shelved[family] = stands
+    rings = json.loads((ASSETS / "boosters/chamber.json").read_text())
+    shelved["BP-151"] = chamber_storage.ring_shelf(rings)
     assert all(shelved.values()), ("no way to stand on its shelf", [f for f, stands in shelved.items() if not stands])
     out["rotations"].update({f: stands["rotation"] for f, stands in shelved.items()})
     # The rail a leaning part rests on: how high, and how far back of its middle.
@@ -1066,6 +1070,7 @@ def contract():
     box("crane_trolley",[0,0,0],[.55,.25,.5],"yellow","crane_trolley")
     # The leg rig's table, bogie, portal, headstock, galleries and towers are
     # equipment (scripts/leg_cradle.gd); the floor carries no track marks.
+    chamber_storage.bed(data, box)
     # The ring and the first forefoot rail start on this table beside the jig.
     jig=foot_jig(data)
     box("foot_kit_table",jig["kit_table"]["center"],jig["kit_table"]["size"],"dark")
@@ -2443,6 +2448,8 @@ def delivery_inputs(layout, data):
     deck_lamps=armour_tasks(layout,data,park)
     import author_engine_fit
     author_engine_fit.crane_tasks(layout,data,park)
+    import chamber_crane
+    chamber_crane.crane_tasks(layout,data,park)
     chest_base_tasks(layout,data,park)
     chest_common=dict(payload="assembly",load_uid="chest",support="crane_rigging",
         endpoint_ids=["magnet_a","magnet_b","magnet_c","magnet_d"],
@@ -2595,6 +2602,8 @@ def landing_lamps(layout, on_decks):
         # On the floor beside the arm rig and the pallet rest, and on the Foot cradle's floor plate.
         **{key:[[r(LIMB_X-1.21),0,z] for z in (12.77,14.36)] for key in ("cassette","right_arm_store")},
         **{key:[[r(LIMB_X-.98),.012,z] for z in (4.4,5.4)] for key in ("foot_cradle","right_foot")},
+        # On the front corners of Workbench 4, outside the rings.
+        **{f"wedge_{i}":[[r(at["x"]+x),bench["top"],r(at["z"]+.34)] for x in (-.55,.55)] for bench in layout["workshop"]["parts_hall"]["benches"] if bench["id"]=="bench_4" for i,at in enumerate(bench["stations"],1)},
         empty_pallet=[[r(PALLET_REST[0]-1.25),0,r(PALLET_REST[1]+z)] for z in (-1,1)])
     for key, ride in layout["crane"]["ride"]["routes"].items():
         seat = layout["crane"]["tasks"][key]["receiver_pose"]["position"]

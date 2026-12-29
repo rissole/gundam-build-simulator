@@ -6,13 +6,14 @@ extends WorkshopEquipment
 ## manual's arrow round it shows that same way. The bench stays still: each station is the parent of its suspended build,
 ## so a change of basis carries the whole assembly between physics ticks. A hold only takes
 ## work with room to turn any way (SolidHandling.fits_station()).
-## Three machines have a say in how their work goes round: work_freedom(station), the ways
+## Four machines have a say in how their work goes round: work_freedom(station), the ways
 ## it is free to go, seat_work(station,pose), how it sits when turned to that, and
 ## work_goal(station), how the manual wants it now.
 ## Saved: how the work on each hold is turned.
 const Finish = preload("res://scripts/control_finish.gd")
 const Outline = preload("res://scripts/interaction_outline.gd")
-const MACHINES = ["coil_winder","engine_crank","pump_drive"]
+const Names = preload("res://scripts/player_names.gd")
+const MACHINES = ["coil_winder","engine_crank","pump_drive","ring_catch"]
 const INK = Color("eef5f4")
 ## Radians a pixel: a comfortable swipe is about a quarter turn.
 const SPEED = .010
@@ -52,6 +53,8 @@ const PAST = .25
 ## Station -> {"pose": how its work is turned from as it was hung, in the bench's frame,
 ## "hand": where the hand has it, before any snap or catch, "snap", "bring": {}}.
 var stands := {}
+## Station -> how the player knows it ("stand G", "Workbench 2") and its pads, for send().
+var signs := {}
 var outline: Node3D
 static var _sides: PackedVector3Array = []
 static var _beside: Array[PackedInt32Array] = []
@@ -87,7 +90,10 @@ func setup(workshop: Node) -> void:
 			table.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			pad.add_child(table)
 			game.sign_text(self,spec.letter,Vector3(spec.x,bench.top+.025,spec.z+.162),20,INK,.0014)
-		if bench.has("span"):_hold(bench.span.id)
+			signs[spec.id] = {"named":"stand "+spec.letter,"pads":[pad]}
+		if bench.has("span"):
+			_hold(bench.span.id)
+			signs[bench.span.id] = {"named":bench.title,"pads":bench.stations.map(func(spec):return signs[spec.id].pads[0])}
 	outline = Outline.new()
 	outline.outline_material.set_shader_parameter("behind",BEHIND)
 	add_child(outline)
@@ -320,6 +326,21 @@ func controls_on(id: String) -> Array:
 	if not is_instance_valid(guidance):return []
 	return guidance.asked_entries().filter(func(entry):return entry.has("on_build") and hold_of(entry.on_build) == id).map(func(entry):
 		return {"owner":entry.on_build,"sid":entry.action,"child":"","control":true,"point":entry.point,"depth":.065,"allowed":entry.get("allowed",[]),"through":entry.get("allow_body_hit",false)})
+
+## The player is to take a build to `station`, the one place it is made in: said, and lit.
+func send(station: String) -> String:
+	if signs.has(station):return ask("place:"+station,"Use "+signs[station].named)
+	return ask("place:"+station,Refusal.use(Names.obstacle(game.model,game.stations[station])))
+
+func action_error(action: String) -> String:return "" if action.begins_with("place:") else super(action)
+
+func way_controls(way: Array) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for named in way:
+		var station := str(named).trim_prefix("place:")
+		for node in signs[station].pads if signs.has(station) else [game.stations[station]]:
+			result.append(control_entry(node,str(named),"",0.0,{"point":node.global_position}))
+	return result
 
 func seen(found: Dictionary) -> bool:
 	return game.targeting.can_see(found.point,found.allowed,found.through,found.depth)

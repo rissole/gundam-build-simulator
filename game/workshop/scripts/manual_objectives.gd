@@ -1,5 +1,6 @@
 extends RefCounted
 ## Checklist text, live ticking and load-time checks for manual objectives.
+const PlayerNames = preload("res://scripts/player_names.gd")
 const OPS = ["fit","seat","operate","connect","detach"]
 const MACHINE_OPS = ["operate","connect","detach"]
 
@@ -404,7 +405,7 @@ static func _check_proof(value, definitions: Dictionary, machines: Dictionary, p
 	if str(value.get("machine","")) == "coil_winder":
 		var wound: bool = value.get("winding") in ["inner","outer"] or value.get("locks") == "shut"
 		if value.size()!=3 or value.get("owner")!="@self" or not wound:found.append(prefix+"invalid winder evidence")
-	elif str(value.get("machine","")) in ["engine_crank","band_handle","pump_drive"]:
+	elif str(value.get("machine","")) in ["engine_crank","band_handle","pump_drive","ring_catch"]:
 		if value.size()!=3 or value.get("owner")!="@self" or str(value.get("turned","")).is_empty():found.append(prefix+"invalid bench motion evidence")
 	elif value.has("state"):
 		# A gate's condition may carry its own words (EquipmentRegistry.slot_state_error()).
@@ -421,7 +422,7 @@ static func _seat_label(game, owner: String, objective: Dictionary) -> Dictionar
 		var slot_label := str(spec.get("label",""))
 		if not slot_label.is_empty():return {"label":slot_label.substr(0,1).to_lower()+slot_label.substr(1),"slot":true}
 		return {"label":str(child.get("title","")),"slot":false}
-	if spec.has("accepts"):return {"label":str(game.model.definitions.parts[str(spec.accepts)].get("family","")),"slot":false}
+	if spec.has("accepts"):return {"label":PlayerNames.inline(PlayerNames.part(game.model,str(spec.accepts))),"slot":true}
 	return {"label":"","slot":false}
 
 static func _filled(game, owner: String, sid: String) -> bool:

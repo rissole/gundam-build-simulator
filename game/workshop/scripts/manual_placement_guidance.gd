@@ -167,7 +167,7 @@ func placements() -> Array[Dictionary]:
 	# A workbench build not yet started lies loose (on its bench or wherever it
 	# was set down); nothing fits until it hangs on a stand, so cue the build.
 	var builds = game.get("builds")
-	if held_build.is_empty() and builds is Dictionary and builds.has(owner) and (not game.runtime.definition(owner).has("only_station") or game.runtime.definition(owner).get("bench_span",false) or game.runtime.definition(owner).has("pump")) and str(game.model.assemblies[owner].get("location",""))=="loose":
+	if held_build.is_empty() and builds is Dictionary and builds.has(owner) and _bench_build(owner) and str(game.model.assemblies[owner].get("location",""))=="loose":
 		var first := _clears_stand(owner) if _free_station(owner).is_empty() else ""
 		_moved = first
 		if first.is_empty():first = owner
@@ -773,6 +773,11 @@ func _sees(place: Dictionary) -> bool:
 	var owner: String = place["for"].owner
 	var sid: String = place["for"].sid
 	return game.targeting.can_see(place.point,game.components.receiving_bodies(owner,sid),game.components.service_access(owner,sid),game.components.sight_depth(owner,sid))
+
+## Whether `owner` is worked on on a workbench: on any stand, or on its own one there.
+func _bench_build(owner: String) -> bool:
+	var only: Variant = game.runtime.definition(owner).get("only_station")
+	return only == null or _stands() != null and _stands().stands.has(only)
 
 func _stands() -> Node:return game.equipment.get_equipment("work_stands") if game.get("equipment") != null else null
 

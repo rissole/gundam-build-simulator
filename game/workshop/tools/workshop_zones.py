@@ -208,6 +208,7 @@ SOLID_UNITS = [
     ("right_foot_store_", "right_foot_store", "staging"),
     ("pallet_rest_pad_", "pallet_rest", "staging"),
     ("bulky_", "heavy_module_rig", "module"),
+    ("chamber_", "chamber_bed", "module"),
     ("core_rack_", "core_rack", "module"),
     ("chest_store_", "chest_store", "assembly_stores"),
     ("core_store", "core_store", "assembly_stores"),

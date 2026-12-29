@@ -45,6 +45,7 @@ func _init(workshop: Node) -> void:
 		_row("engine_crank",preload("res://scripts/engine_crank.gd"),32,32,_setup_plain),
 		_row("band_handle",preload("res://scripts/band_handle.gd"),33,33,_setup_plain),
 		_row("pump_drive",preload("res://scripts/pump_drive.gd"),34,34,_setup_plain),
+		_row("ring_catch",preload("res://scripts/ring_catch.gd"),35,35,_setup_plain),
 	]
 	_rows.sort_custom(func(a,b):return a.build_order < b.build_order)
 

@@ -90,7 +90,8 @@ func update_target() -> void:
 			candidates.append({"type":"assembly","build":id,"point":point,"radius":0.40})
 	if not held.is_empty():
 		for station in game.stations:
-			if game.has_method("station_accepts") and not game.station_accepts(station,held):continue
+			# A wrong stand under the aim is one to say so at (_access()).
+			if game.has_method("station_accepts") and not game.station_accepts(station,held) and game.own_place(station,held).is_empty():continue
 			candidates.append({"type":"prep","build":held,"station":station,"point":game.stations[station].global_position,"radius":0.48})
 		for owner in game.model.assemblies:
 			if owner == held or not game.interactable_assembly(owner):continue
@@ -834,6 +835,9 @@ func _access(allowed: Array, check_approach: bool) -> String:
 		if not equipment_error.is_empty():return equipment_error
 		var gate_error: String = EquipmentRegistry.gate_error(game,game.target.get("owner",""),game.target.get("mount",""))
 		if not gate_error.is_empty():return gate_error
+	if game.target.type == "prep" and game.has_method("own_place"):
+		var own: String = game.own_place(game.target.get("station","prep"),game.target.build)
+		if not own.is_empty():return game.equipment.get_equipment("work_stands").send(own)
 	if game.camera.global_position.distance_to(game.target.point) > game.REACH: return Refusal.CLOSER
 	if not can_see(game.target.point,allowed,target_allows_body_hit()): return sight_refusal(game.target.point,allowed,target_allows_body_hit())
 	if game.target.type == "equipment":return EquipmentRegistry.control_refusal(game,game.target.controller,game.target.action,game.target.get("performs",{}))

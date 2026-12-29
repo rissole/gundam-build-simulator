@@ -2416,6 +2416,111 @@
    "hud": "play"
   },
   {
+   "id": "ring-shelf",
+   "title": "Booster engines: the chamber's screw rings, aisle 8",
+   "stage": "foot",
+   "feet": [
+    18.9,
+    0,
+    -14.65
+   ],
+   "look": [
+    16.55,
+    0.75,
+    -14.65
+   ]
+  },
+  {
+   "id": "ring-bed",
+   "title": "The wedge rings on the low bed, from 2 m",
+   "stage": "booster_rings",
+   "feet": [
+    1.2,
+    0,
+    0.1
+   ],
+   "look": [
+    1.2,
+    0.4,
+    2.05
+   ]
+  },
+  {
+   "id": "ring-bench",
+   "title": "The first screw ring on its three supports, from across the aisle",
+   "stage": "booster_rings",
+   "page": "Screw ring",
+   "row": 5,
+   "feet": [
+    -0.5,
+    0,
+    1.55
+   ],
+   "look": [
+    0,
+    -0.1,
+    0
+   ],
+   "by": "booster_ring_1"
+  },
+  {
+   "id": "ring-knob",
+   "title": "The catch knob to be pulled, at working distance",
+   "stage": "booster_rings",
+   "page": "Screw ring",
+   "row": 5,
+   "feet": [
+    0.35,
+    0,
+    1.1
+   ],
+   "look": [
+    0.3,
+    -0.15,
+    0.3
+   ],
+   "by": "booster_ring_1",
+   "hud": "play"
+  },
+  {
+   "id": "ring-level",
+   "title": "The screw ring hung turned, to be turned level for the wedge ring",
+   "stage": "booster_rings",
+   "page": "Wedge ring",
+   "row": 0,
+   "feet": [
+    0,
+    0,
+    1.4
+   ],
+   "look": [
+    0,
+    -0.1,
+    0
+   ],
+   "by": "booster_ring_1",
+   "hud": "play"
+  },
+  {
+   "id": "ring-screws",
+   "title": "The wedge ring down on the dowel, its four screws to come",
+   "stage": "booster_rings",
+   "page": "Wedge ring",
+   "row": 7,
+   "feet": [
+    0.3,
+    0,
+    1.3
+   ],
+   "look": [
+    0,
+    0,
+    0
+   ],
+   "by": "booster_ring_1",
+   "hud": "play"
+  },
+  {
    "id": "turn-step",
    "title": "The knee cylinder's piston seen from the bench's end, where no roll shows it: the arrow is where to step",
    "stage": "left_leg_build",

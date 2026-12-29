@@ -192,6 +192,13 @@
       "you_do": "Build and test both pumps on Workbench 3."
     },
     {
+      "id": "booster_rings",
+      "title": "Booster chamber rings",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Build both catches and fit the wedge rings on Workbench 4."
+    },
+    {
       "id": "backpack",
       "title": "Backpack delivery",
       "group": "torso",
