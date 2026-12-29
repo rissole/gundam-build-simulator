@@ -78,6 +78,21 @@ func twins(game, progress) -> void:
 	expect(not shows.call("knee_2",2) and progress.status("knee_2",2) == "done","its page done, the manual goes on")
 	progress.unpin()
 
+## Whichever of several alike builds is taken first is the one the manual goes on with, though a
+## later chapter names it.
+func taken_first(game, progress) -> void:
+	var alike := {}
+	for chapter in progress._data.chapters:
+		if chapter.get("distinct",false):continue
+		for entry in chapter.get("steps",[]):
+			if int(entry[1]) == 0 and game.model.assemblies.has(str(entry[0])):alike.get_or_add(game.model.assemblies[str(entry[0])].definition,[]).append(str(entry[0]))
+	var pairs := alike.values().filter(func(builds):return builds.size() > 1)
+	expect(pairs.any(func(builds):return "booster_swirler_1" in builds) and pairs.any(func(builds):return "cyl_6" in builds),"alike builds of two chapters are found: "+str(pairs))
+	for builds in pairs:
+		game.model.assemblies[builds[-1]].location = "station:prep1";progress.refresh()
+		expect(progress._bound.get(builds[0]+"#0") == builds[-1] and progress._bound.get(builds[-1]+"#0") != builds[-1],"%s, taken first, is the one built at %s's step: %s"%[builds[-1],builds[0],progress._bound.get(builds[0]+"#0")])
+		game.model.assemblies[builds[-1]].location = "loose";progress.refresh()
+
 func run() -> void:
 	var game = preload("res://tests/kit/model_workshop.gd").new();root.add_child(game)
 	expect(game.setup().is_empty(),"authored stock configures")
@@ -89,6 +104,7 @@ func run() -> void:
 	crane.endpoints = {"a":{"state":"stowed","point":""},"b":{"state":"stowed","point":""}}
 	crane.station = "park";crane.raised = true;crane.motion = "";crane.moving = false
 	var progress = Progress.new(game)
+	taken_first(game,progress)
 	var registry=JSON.parse_string(FileAccess.get_file_as_string("res://assets/manual-chapters.json")).procedures
 	var registered: Dictionary={}
 	for chapter in progress.chapters():
@@ -176,9 +192,6 @@ func run() -> void:
 	var covered: Dictionary = {}
 	for step in listed:
 		covered[str(step.owner)+":"+str(int(step.page))] = true
-		# A chapter that builds one of several alike covers the others' same pages.
-		for twin in progress._data.chapters.reduce(func(all,chapter):return all+chapter.get("twins",[]),[]):
-			if game.model.assemblies[twin].definition == game.model.assemblies[str(step.owner)].definition:covered[twin+":"+str(int(step.page))] = true
 	var missing: Array[String] = []
 	for owner in game.model.assemblies:
 		if skip.has(str(owner)):continue

@@ -20,12 +20,17 @@ WEST = [
     ("L", ["BP-162", "BP-163"]),
 ]
 EAST = [
-    ("L", [None, None]),
-    ("s", ["BP-158", None, None]),
-    ("s", ["OR-327", None, "OR-410"]),
+    ("L", ["BP-164", None]),
+    ("s", ["BP-158", "BP-165", "BP-167"]),
+    ("s", ["OR-327", "BP-169", "OR-410"]),
 ]
-STOCK = [pn for _, places in WEST+EAST for pn in places if pn]
-RUN = dict(pump_storage.RUN, west=pump_storage.WEST+WEST, east=pump_storage.EAST+EAST)
+# The injector's drawers are in the empty first cabinet across the aisle: in this one they would take
+# the looks at the pumps' copper ring that pass its front (shelf_aim_test.gd).
+SMALL = pump_storage.bp(166, 168, 170)
+FIRST, *PUMPS = pump_storage.EAST
+assert FIRST == ("m", [None]*23)
+STOCK = [pn for _, places in WEST+EAST for pn in places if pn]+SMALL
+RUN = dict(pump_storage.RUN, west=pump_storage.WEST+WEST, east=[("m", SMALL+[None]*(23-len(SMALL)))]+PUMPS+EAST)
 BACK = -.095
 WEDGES = (.64, 1.82)
 FLARES = (3.00, 4.23)
@@ -34,6 +39,7 @@ PAD = .44
 # Where a jacket or a liner stands upside down for its seals: the second wedge ring's place, once
 # that is on its screw ring (scripts/chamber_build.gd).
 REST = "chamber_bed_rest"
+DECK, REST_Y = .30, .4335
 
 
 def ring_shelf(doc):

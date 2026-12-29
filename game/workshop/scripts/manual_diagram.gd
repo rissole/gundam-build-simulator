@@ -7,9 +7,13 @@ extends TextureRect
 const AMBIENT = 0.45
 const KEY = 0.85
 const FILL = 0.3
-## Rubber is as dark as the panel behind it, so a drawing shows it this much lighter: a round
-## seal is a pixel or two thick there, and its edges blend towards black.
+## Rubber is as dark as the panel behind it, so a drawing shows a thin seal or strip this much
+## lighter: one no thicker than THIN metres and at least SLENDER times as long. A round seal is
+## under a pixel thick there: its cord is drawn at least SEAL_DRAWN of the picture's pixels in radius.
 const RUBBER_DRAWN = Color("b4b4bc")
+const THIN = .0125
+const SLENDER = 5.0
+const SEAL_DRAWN = 2.5
 var viewport: SubViewport
 var stage: Node3D
 var camera: Camera3D
@@ -18,7 +22,7 @@ var panels: HBoxContainer
 static var context_shader: Shader
 ## One environment for every drawing, so the sky's reflections are filtered once.
 static var studio: Environment
-static var _rubber: ShaderMaterial
+var _rubber: StandardMaterial3D
 ## Unset clip uniforms keep everything: automatic diagrams frame the whole assembly.
 const CONTEXT_SHADER = """
 shader_type spatial;
@@ -108,13 +112,41 @@ static func studio_environment() -> Environment:
 	studio.sky.radiance_size = Sky.RADIANCE_SIZE_64
 	return studio
 
-## The kit's rubber as a drawing shows it; null, its own material, for anything else.
-static func _readable(made: Material) -> Material:
-	if made == null or made.resource_name != "K.Rubber":return null
+## A thin rubber seal's material in a drawing; null, its own, for anything else.
+func _readable(piece: Mesh) -> Material:
+	var made: Material = piece.surface_get_material(0) if piece.get_surface_count() == 1 else null
+	var size: Vector3 = piece.get_aabb().size
+	if made == null or made.resource_name != "K.Rubber" or size[size.min_axis_index()] > THIN or size[size.max_axis_index()] < SLENDER*size[size.min_axis_index()]:return null
 	if _rubber == null:
-		_rubber = preload("res://scripts/robot_kit_finish.gd").material("K.Rubber").duplicate()
-		_rubber.set_shader_parameter("base",RUBBER_DRAWN)
+		_rubber = StandardMaterial3D.new()
+		_rubber.albedo_color = RUBBER_DRAWN
+		_rubber.roughness = .85
 	return _rubber
+
+## Whether a flat box is as wide as it is deep, as a ring's is.
+func _round(size: Vector3) -> bool:
+	var low: float = size[size.min_axis_index()]
+	var across: float = size[size.max_axis_index()]
+	return absf(size.x+size.y+size.z-low-2.0*across) < across*.02
+
+## The step's round seals (OR-) as rings of the same middle, their cords thick enough to see.
+func _thicken(seals: Array[MeshInstance3D]) -> void:
+	for drawn in seals:
+		var box: AABB = drawn.mesh.get_aabb()
+		var axis: int = box.size.min_axis_index()
+		var across: float = box.size[box.size.max_axis_index()]
+		var cord := box.size[axis]*.5
+		var middle := across*.5-cord
+		cord = maxf(cord,SEAL_DRAWN*camera.size/viewport.size.y)
+		var ring := TorusMesh.new()
+		ring.inner_radius = middle-cord
+		ring.outer_radius = middle+cord
+		ring.rings = 96
+		ring.ring_segments = 12
+		ring.material = _readable(drawn.mesh)
+		drawn.set_surface_override_material(0,null)
+		drawn.mesh = ring
+		drawn.transform = drawn.transform*Transform3D(Basis(Quaternion(Vector3.UP,[Vector3.RIGHT,Vector3.UP,Vector3.BACK][axis])),box.get_center())
 
 func show_parts(game: Node, entries: Array, views: Array = [], options: Dictionary = {}) -> void:
 	# Authored panels show a fixed instructional figure. Installation progress is
@@ -173,6 +205,7 @@ func show_parts(game: Node, entries: Array, views: Array = [], options: Dictiona
 	var first = true
 	var authored = options.has("direction")
 	var context_materials: Array[ShaderMaterial] = []
+	var seals: Array[MeshInstance3D] = []
 	if context_shader == null:
 		context_shader = Shader.new()
 		context_shader.code = CONTEXT_SHADER
@@ -186,8 +219,10 @@ func show_parts(game: Node, entries: Array, views: Array = [], options: Dictiona
 		mesh.transform = ref.transform
 		# The step's parts draw in their shelf materials.
 		mesh.material_override = null
-		for surface in mesh.mesh.get_surface_count():mesh.set_surface_override_material(surface,_readable(mesh.mesh.surface_get_material(surface)))
+		var rubber := _readable(mesh.mesh)
+		if rubber != null:mesh.set_surface_override_material(0,rubber)
 		var highlight: bool = entry.get("highlight",false)
+		if highlight and str(entry.source).begins_with("OR-") and rubber != null and _round(mesh.mesh.get_aabb().size):seals.append(mesh)
 		if highlight:
 			if not authored and not entry.get("installed",false):mesh.position.y -= 0.055
 			if options.get("offsets",{}).has(entry.source):
@@ -226,7 +261,9 @@ func show_parts(game: Node, entries: Array, views: Array = [], options: Dictiona
 		camera.near = 0.001
 		var projected = camera.transform.affine_inverse()*bounds
 		camera.size = maxf(maxf(projected.size.y,projected.size.x/float(viewport.size.x)*viewport.size.y)*1.2,0.085)
+		_thicken(seals)
 		return
 	camera.position = center+Vector3(0.35,-1.8,0.65)
 	camera.look_at(center,Vector3.FORWARD)
 	camera.size = maxf(bounds.size.length()*0.95,0.6)
+	_thicken(seals)
