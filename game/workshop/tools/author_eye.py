@@ -25,10 +25,11 @@ GOALS = [
 WORK = {"foot":"lift", "table":"turn", "worm":"wind", "iris":"close", "cap":"run"}
 
 
+RANGE_WORK = {"hinge": ["press"], "catch": ["raise", "pull", "fold"]}
 RANGE_GOALS = [
     "Hang the foot on a free stand. Fit the socket, ring and buffers.",
     "Pin the mast base and press it down.",
-    "Fit the catch. Lift the base, pull the knob and fold the base.",
+    "Lower the base and fit the catch. Lift the base, pull the knob and fold the base.",
     "Lift the mast base. Scroll to zoom in on the clamp screws.",
     "Drop the glasses and spacers into the sender tube.",
     "Fit the glass and red filter in the receiver tube.",
@@ -57,6 +58,11 @@ def build(eye, finder=False):
             objectives.append(dict(op="operate", machine=machine, command=command,
                                    completed_by=dict(machine=machine, owner="@self", turned=command)))
         for kind, group in groupby(pieces, kinds.get):
+            if finder and kind == "hd-671":
+                operate("lower")
+            if finder and kind == "hd-673":
+                operate("release")
+                operate("lift")
             ids = list(group)
             if kind == "hd-644":
                 operate("focus")
@@ -82,6 +88,9 @@ def build(eye, finder=False):
             operate(WORK[page["page"]])
             if page["page"] == "cap":
                 operate("shelve")
+        if finder:
+            for command in RANGE_WORK.get(page["page"], []):
+                operate(command)
         rear = page["page"] in ("irismotor","sensor","rods","focus","signal","cap")
         view = dict(title=page["title"], sources=pieces, context=shown[:-len(pieces)], offsets={},
                     direction=[.45,.55,1 if rear else -1], up=[0,1,0], context_padding=.02)
@@ -90,7 +99,7 @@ def build(eye, finder=False):
     definition = dict(title=title, carry_class="two_hand", interaction="components", root_slot=root,
                       frame_source=root, work_locations=["station"], milestones=dict(ready=list(slots)),
                       drawer_root=True, workbench_stands=True, station_hold=dict(rotation_degrees=[-78,180,0], position=[0,-.21,-.1]),
-                      handling=dict(distance=.8), slots=slots, manual=manual, triggers=triggers)
+                      handling=dict(distance=.8), drive=machine, slots=slots, manual=manual, triggers=triggers)
     if finder:
         definition["station_hold"] = dict(rotation_degrees=[90,0,0], position=[0,.17,-.21])
     base = dict(id=owner, definition=owner, label=title, base=root, home=[0,0,0],

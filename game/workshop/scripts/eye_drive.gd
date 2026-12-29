@@ -1,24 +1,14 @@
-extends WorkshopEquipment
+extends "res://scripts/head_drive.gd"
 ## The camera in its foot's local frame. Distances in metres.
 const ID = "head_eye"
-const Target = preload("res://scripts/rig_target.gd")
-const Core = preload("res://scripts/core_parts.gd")
 const LABELS = {"lift":"Lift the lock pin","turn":"Turn the table","wind":"Spin the worm","close":"Close the iris","focus":"Spin the focus wheel","run":"Test the eye","shelve":"Carry the eye to aisle 6"}
 const PART = {"lift":"HD-603","turn":"HD-608","wind":"HD-614","close":"HD-625","focus":"HD-643","run":"HD-653"}
 const NAME = {"lift":"Lock pin","turn":"Turning table","wind":"Worm","close":"Slot ring","focus":"Focus wheel","run":"Camera"}
 const AXIS = Vector3(0,.15,0)
-var made := {}
-var triggers := {}
 var turning := {}
 var lenses := {}
 var plate := {}
 var separated := false
-var seats := {}
-var amount := 0.0
-var grip := ""
-var winding: RefCounted
-var arrows: Node3D
-var head: MeshInstance3D
 var spring := 0.0
 var returning := ""
 var return_amount := 0.0
@@ -30,54 +20,19 @@ const DURATION := 3.4
 var pitch := 0.0
 var lit := false
 var last_motion := Vector3.INF
-const Names = preload("res://scripts/player_names.gd")
+
+func _init() -> void:
+	build_id = ID
+	labels = LABELS
 
 func setup(workshop: Node) -> void:
-	game = workshop
-	equipment_id = "eye_drive"
-	if not game.model.assemblies.has(ID):return
-	game.model.changed.connect(_unpack)
-	triggers = game.runtime.definition(ID).triggers
+	setup_drive(workshop,ID,"eye_drive",LABELS)
+	if triggers.is_empty():return
 	var data := Core.data(Core.EYE)
 	for sid in data.motions.camera_1.sources:turning[sid] = true
 	for sid in data.order[9].slots:plate[sid] = true
 	for page in data.order.slice(4,9):
 		for sid in page.slots:lenses[sid] = true
-	for sid in data.sources:
-		seats.get_or_add(data.sources[sid].family,[]).append(sid)
-		game.runtime.mounted_poses[ID+"."+sid] = pose.bind(sid)
-	winding = preload("res://scripts/nut_wind.gd").new(game)
-	arrows = Target.new(game.runtime)
-	add_child(arrows)
-	arrows.material.render_priority = 11
-	arrows.material.set_shader_parameter("dim_alpha",.95)
-	head = preload("res://scripts/chamber_build.gd").arrowhead()
-	add_child(head)
-
-func _unpack() -> void:
-	if game.model.assemblies[ID].location == "loose" and game.model.bare_piece(ID):return
-	if _mesh(game.runtime.definition(ID).root_slot)==null:
-		game.components.draw_root(ID)
-		game.refresh_assembly_collision(ID)
-	if game.model.changed.is_connected(_unpack):game.model.changed.disconnect(_unpack)
-
-func pending() -> String:
-	for key in triggers:
-		if not made.has(key):
-			return key if not str(game.model.assemblies[ID].slots[triggers[key]]).is_empty() else ""
-	return ""
-
-func _on_stand() -> bool:
-	return not triggers.is_empty() and str(game.model.assemblies[ID].location).begins_with("station:")
-
-func _mesh(sid: String) -> MeshInstance3D:
-	for child in game.runtime.node(ID).get_children():
-		if child is MeshInstance3D and child.get_meta("slot_id","") == sid:return child
-	return null
-
-func _rotate(frame: Transform3D, point: Vector3, axis: Vector3, angle: float) -> Transform3D:
-	return frame.translated(-point).rotated(axis,angle).translated(point)
-
 ## Keep the rear plate beside the lens until all four rods can take it.
 func _apart() -> bool:
 	return game.model.assemblies[ID].slots[seats["HD-639"].back()] == ""
@@ -119,12 +74,6 @@ func pose(sid: String) -> Transform3D:
 	if lit:frame = frame.rotated(Vector3.RIGHT,pitch*smoothstep(.52,.9,amount))
 	return frame
 
-func show_motion() -> void:
-	for node in game.runtime.node(ID).get_children():
-		var sid: String = node.get_meta("slot_id","")
-		if node is MeshInstance3D and not sid.is_empty():node.transform = pose(sid)
-	game.refresh_assembly_collision(ID)
-
 func controls() -> Array[Dictionary]:
 	if not _on_stand():return []
 	var cmd := pending()
@@ -163,22 +112,14 @@ func request(action: String) -> String:
 
 	return ""
 
-func _lift_axis() -> Vector2:
-	var up: Vector3 = game.runtime.node(ID).global_basis.y
-	var view: Basis = game.camera.global_basis
-	var axis := Vector2(up.dot(view.x),-up.dot(view.y))
-	return axis.normalized() if axis.length()>.2 else Vector2.DOWN
+func direction(cmd: String) -> Vector3:
+	return Vector3.UP if cmd=="lift" else Vector3.ZERO
 
-func drag(action: String, motion: Vector2, reset := false) -> void:
-	if reset or not action_error(action).is_empty():return
-	var cmd := pending()
-	if grip.is_empty():
-		grip = cmd
-		winding.take(cmd)
-	if cmd == "lift":
-		amount = clampf(amount+motion.dot(_lift_axis())/85,0,1)
-	else:winding.move(motion)
-	show_motion()
+func turns_needed(cmd: String) -> float:
+	return {"turn":.5,"wind":3.66667,"close":.18,"focus":5.0}[cmd]
+
+func can_carry() -> bool:return made.has("run")
+func is_running() -> bool:return running
 
 func physics(delta: float) -> void:
 	if game.paused or triggers.is_empty():return
@@ -207,26 +148,16 @@ func physics(delta: float) -> void:
 	if spring > 0:
 		spring = maxf(0,spring-delta*6)
 		show_motion()
-	if grip.is_empty():return
-	var held: Dictionary = game.desktop_input.dragged()
-	if held.get("controller") != self:
-		var cmd := grip
-		grip = ""
-		winding.let_go()
-		if cmd == "lift":
-			spring = amount
-			if amount < 1:amount = 0
-		if amount >= 1:
-			if cmd in ["wind","close","focus"]:
-				returning = cmd
-				return_amount = 1
-			work(ID,cmd)
-		return
-	if grip != "lift":
-		var turns: float = winding.turns(delta,_mesh(seats[PART[grip]][0]).global_position)
-		amount = clampf(amount+turns/{"turn":.5,"wind":3.66667,"close":.18,"focus":5.0}[grip],0,1)
-		show_motion()
-	refresh_ghost()
+	handle_grip(delta)
+
+func released(cmd: String) -> void:
+	if cmd == "lift":
+		spring = amount
+		if amount < 1:amount = 0
+	if amount>=1 and cmd in ["wind","close","focus"]:
+		returning = cmd
+		return_amount = 1
+	super(cmd)
 
 func work(_id: String, command: String) -> void:
 	made[command] = true
@@ -235,51 +166,6 @@ func work(_id: String, command: String) -> void:
 	show_motion()
 	arrows.clear()
 	game.model.changed.emit()
-
-func placement_error(owner: String, _sid: String) -> String:
-	if owner != ID or pending().is_empty():return ""
-	return ask(pending()+":"+ID,LABELS[pending()])
-
-func busy_reason(subject: String) -> String:
-	if subject!="build:"+ID or not _on_stand() or made.has("run") or game.model.bare_piece(ID):return ""
-	if running:return Refusal.MOVING
-	if game.model.hands_occupied():return Refusal.HANDS_FULL
-	if not pending().is_empty():return ask(pending()+":"+ID,LABELS[pending()])
-	for sid in game.runtime.definition(ID).slots:
-		if game.model.assemblies[ID].slots[sid].is_empty():
-			var kind: String = game.model.slot_definition(ID,sid).accepts
-			return "Fit the "+Names.brief(Names.part(game.model,kind))
-	return ""
-
-func manual_commands() -> Array:return LABELS.keys()
-func command_label(action: String, _task: String = "") -> String:return LABELS.get(action,"")
-func manual_effect(_objective: Dictionary) -> Dictionary:return {"unproven":true}
-func manual_state() -> Dictionary:return {"done":",".join(made.keys())}
-func manual_proves(condition: Dictionary) -> bool:return condition.get("owner")==ID and made.has(condition.get("turned",""))
-func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
-	return controls() if objective.command == pending() and not game.model.hands_occupied() else []
-
-func refresh_ghost() -> void:
-	if arrows == null:return
-	var guide = game.get("manual_control_guidance")
-	var entries := controls()
-	if pending() in ["run","shelve"] or entries.is_empty() or guide == null or guide.get("machine") != self or game.model.hands_occupied():
-		arrows.clear()
-		return
-	var cmd := pending()
-	var axis := _lift_axis()
-	var at: Vector3 = entries[0].point
-	var view: Basis = game.camera.global_basis
-	var parts := []
-	for i in 3:
-		var a := -.7+.7*i
-		var way := Vector3(axis.x,-axis.y,0) if cmd=="lift" else Vector3.RIGHT.rotated(Vector3.FORWARD,a)
-		var offset := way*(.022+.017*i) if cmd=="lift" else Vector3.UP.rotated(Vector3.FORWARD,a)*.042
-		var basis := Basis(way,Vector3.BACK,way.cross(Vector3.BACK)).scaled(Vector3.ONE*.22)
-		parts.append({"node":head,"pose":Transform3D(view*basis,at+view*(offset+Vector3.BACK*.035))})
-	arrows.show_parts(parts,cmd)
-	Target.show_ready(arrows.material,amount>=1)
-	arrows.material.set_shader_parameter("bright_alpha",1.0)
 
 func capture() -> Dictionary:
 	var record := {"made":made.duplicate(),"amount":amount,"gaze":gaze,"pitch":pitch}
@@ -321,13 +207,6 @@ func _dark() -> void:
 	for sid in seats["HD-624"]:
 		var leaf := _mesh(sid)
 		if leaf!=null:leaf.material_override = null
-
-func stored() -> bool:
-	if not made.has("run") or game.model.assemblies[ID].location!="loose":return false
-	var deck: Node3D = game.components.finished_rest(ID)
-	if deck==null:return false
-	var at: Vector3 = deck.to_local(game.bodies[ID].global_position)
-	return absf(at.x)<.55 and absf(at.z)<.17 and absf(at.y-.03)<.02
 
 func _track(delta: float) -> void:
 	var body: Node3D = game.runtime.node(ID)

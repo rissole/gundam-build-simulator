@@ -169,6 +169,7 @@
       "handling": {
         "distance": 0.8
       },
+      "drive": "eye_drive",
       "slots": {
         "HD-601__HD_camera_1_001": {
           "accepts": "hd-601",
@@ -3928,6 +3929,7 @@
       "handling": {
         "distance": 0.8
       },
+      "drive": "range_drive",
       "slots": {
         "HD-661__HD_range_1_001": {
           "accepts": "hd-661",
@@ -4796,6 +4798,16 @@
               "slots": [
                 "R-10__HD_range_1_001"
               ]
+            },
+            {
+              "op": "operate",
+              "machine": "range_drive",
+              "command": "press",
+              "completed_by": {
+                "machine": "range_drive",
+                "owner": "@self",
+                "turned": "press"
+              }
             }
           ],
           "diagram_views": [
@@ -4834,7 +4846,7 @@
         },
         {
           "title": "Catch",
-          "goal": "Fit the catch. Lift the base, pull the knob and fold the base.",
+          "goal": "Lower the base and fit the catch. Lift the base, pull the knob and fold the base.",
           "slots": [
             "HD-671__HD_range_1_001",
             "HD-670__HD_range_1_001",
@@ -4843,6 +4855,16 @@
           ],
           "view": "components",
           "objectives": [
+            {
+              "op": "operate",
+              "machine": "range_drive",
+              "command": "lower",
+              "completed_by": {
+                "machine": "range_drive",
+                "owner": "@self",
+                "turned": "lower"
+              }
+            },
             {
               "op": "fit",
               "slots": [
@@ -4866,6 +4888,36 @@
               "slots": [
                 "HD-672__HD_range_1_001"
               ]
+            },
+            {
+              "op": "operate",
+              "machine": "range_drive",
+              "command": "raise",
+              "completed_by": {
+                "machine": "range_drive",
+                "owner": "@self",
+                "turned": "raise"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "range_drive",
+              "command": "pull",
+              "completed_by": {
+                "machine": "range_drive",
+                "owner": "@self",
+                "turned": "pull"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "range_drive",
+              "command": "fold",
+              "completed_by": {
+                "machine": "range_drive",
+                "owner": "@self",
+                "turned": "fold"
+              }
             }
           ],
           "diagram_views": [
@@ -4926,6 +4978,26 @@
           ],
           "view": "components",
           "objectives": [
+            {
+              "op": "operate",
+              "machine": "range_drive",
+              "command": "release",
+              "completed_by": {
+                "machine": "range_drive",
+                "owner": "@self",
+                "turned": "release"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "range_drive",
+              "command": "lift",
+              "completed_by": {
+                "machine": "range_drive",
+                "owner": "@self",
+                "turned": "lift"
+              }
+            },
             {
               "op": "fit",
               "slots": [
@@ -5939,7 +6011,15 @@
           ]
         }
       ],
-      "triggers": {}
+      "triggers": {
+        "press": "R-10__HD_range_1_001",
+        "lower": "R-10__HD_range_1_001",
+        "raise": "HD-672__HD_range_1_001",
+        "pull": "HD-672__HD_range_1_001",
+        "fold": "HD-672__HD_range_1_001",
+        "release": "HD-672__HD_range_1_001",
+        "lift": "HD-672__HD_range_1_001"
+      }
     }
   },
   "builds": [

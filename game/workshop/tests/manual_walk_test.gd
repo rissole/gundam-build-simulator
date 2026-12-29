@@ -62,7 +62,7 @@ func perform(owner: String, objective: Dictionary, crane: WalkMachine) -> void:
 	# effect ("unproven") must never enter the state reported by the walker:
 	# that would let the first pull tick both stands' untaken level stops.
 	var benches := {"chamber_build":"chambers","mount_latch":"mounts","ring_catch":"rings","pump_drive":"pumps","band_handle":"bands","engine_crank":"engines"}
-	if machine_id=="eye_drive":
+	if machine_id in ["eye_drive","range_drive"]:
 		walker.real.made[str(effect_objective.command)] = true
 		walker.state = walker.real.manual_state()
 		return
@@ -119,6 +119,7 @@ func run() -> void:
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("pump"):pump.real.pumps[owner]={"made":{}}
 	machine(preload("res://scripts/eye_drive.gd"),"eye_drive")
+	machine(preload("res://scripts/range_drive.gd"),"range_drive")
 	var latch := machine(preload("res://scripts/mount_latch.gd"),"mount_latch")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("latch"):latch.real.mounts[owner]={"made":{}}

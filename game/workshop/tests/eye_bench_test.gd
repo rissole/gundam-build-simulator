@@ -66,7 +66,7 @@ func tried(command: String) -> bool:
 		return latch.made.has(command)
 	expect(latch.arrows.visible,command+" direction before touching")
 	if command == "lift":
-		expect(latch._lift_axis().y>0,"With the foot turned over, lift points down")
+		expect(latch.screen_axis("lift").y>0,"With the foot turned over, lift points down")
 		await stroke("lift",game.runtime.node(build).global_basis.y)
 	else:
 		driver.click()
@@ -89,13 +89,13 @@ func aim(label: String, point: Vector3, feet: Vector3) -> void:
 
 func section(first: int, last: int) -> void:
 	await begin()
-	await supply_eye_pages(first)
+	await supply_bench_pages(first)
 	await fit_pages(first,last)
 	finish("EYE_SECTION")
 
-func supply_eye_pages(first: int) -> void:
+func supply_bench_pages(first: int) -> void:
 	var error: String = game.automation.suspend_at_station(build,station)
-	expect(error.is_empty(),"Hang the camera foot "+error)
+	expect(error.is_empty(),"Hang "+build+" "+error)
 	for page in pages().slice(0,first):
 		for row in page.objectives:
 			if row.op=="operate":latch.work(build,row.command)
