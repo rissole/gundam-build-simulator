@@ -341,16 +341,17 @@ def narrow(direct: list[str], changed: list[str], stages: dict, words: set[str])
         return direct, []
     changed_suites = {Path(p).stem for p in changed if p.startswith(PREFIX + "tests/")}
 
-    def names_it(name: str) -> bool:
+    def names_it(name: str) -> int:
+        """How often: the suite about the file comes before one that calls it once."""
         case = cases[name]
         if "--script" not in case.arguments:
-            return False
+            return 0
         text = (PROJECT / case.arguments[case.arguments.index("--script") + 1]).read_text(errors="replace")
-        return any(re.search(r"\b" + re.escape(word) + (r"\(" if "." not in word and word[:1].islower() else r"\b"), text)
+        return sum(len(re.findall(r"\b" + re.escape(word) + (r"\(" if "." not in word and word[:1].islower() else r"\b"), text))
                    for word in words)
 
     ranked = ([n for n in godot if n in changed_suites] + [n for n in godot if n == SMOKE]
-              + [n for n in godot if names_it(n)] + [n for n in godot if STAGED.get(n, "").split("_flight")[0] in stages])
+              + sorted(filter(names_it, godot), key=names_it, reverse=True) + [n for n in godot if STAGED.get(n, "").split("_flight")[0] in stages])
     keep = list(dict.fromkeys(ranked))[:CAP]
     for must in (CLEARANCE, SMOKE):
         if must in godot and must not in keep:
