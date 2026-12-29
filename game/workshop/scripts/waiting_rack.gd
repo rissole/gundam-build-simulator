@@ -200,7 +200,11 @@ func _look(build: String, whole := true) -> Mesh:
 	var meshes: Array[ImporterMesh] = []
 	var poses: Array[Transform3D] = []
 	for sid in fitted:
-		meshes.append(RenderGroup.without_lods(game.source[slots[sid].pose_source].mesh))
+		if slots[sid].has("assembly"):
+			var child: String = game.model.assemblies[build].slots[sid]
+			if child.is_empty():continue
+			meshes.append(RenderGroup.without_lods(_look(child,false)))
+		else:meshes.append(RenderGroup.without_lods(game.source[slots[sid].pose_source].mesh))
 		poses.append(game.runtime.local_slot_pose(build,sid))
 	var merged := RenderGroup.merge_by_material(meshes,poses)
 	_looks[key] = RenderGroup.finished(merged,RenderGroup.detail(merged))

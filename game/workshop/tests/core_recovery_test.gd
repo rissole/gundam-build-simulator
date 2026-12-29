@@ -27,7 +27,7 @@ func run() -> void:
 	held_at_store()
 	var partial: Dictionary = game.save.normalised_model()
 	complete_core()
-	expect(game.model.milestone(SHELL,"ready") and crane.ride._pickup_error().is_empty(),"the nose cover opens the trip after the coils")
+	expect(game.model.milestone(SHELL,"ready") and crane.ride._pickup_error().is_empty(),"the door opens the trip after the nose cover")
 	var finished: Dictionary = game.save.normalised_model()
 	var error: String = stages._core()
 	expect(error.is_empty() and game.equipment.get_equipment("core_guide").secured(),"the crane delivers the core and it connects: "+error)
@@ -48,6 +48,7 @@ func complete_core() -> void:
 	expect(stages.finish_core_shell().is_empty(),"fit the shell through the front contact")
 	expect(not game.model.milestone(SHELL,"ready"),"the shell still waits for its coils")
 	expect(stages._core_coils().is_empty(),"seat the coils, plugs and nose cover")
+	expect(stages.finish_door().is_empty(),"hang the pressure door")
 
 func held_at_store() -> void:
 	expect(crane.next_trip()=="core_store" and crane.request("pickup")==supports.SHELL_FIRST,"the assigned hook refuses early pickup")

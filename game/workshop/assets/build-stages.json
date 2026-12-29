@@ -185,6 +185,13 @@
       "you_do": "Wind and seat four coils, lock the leads and earth cap, then fit the nose cover."
     },
     {
+      "id": "core_door",
+      "title": "Power core door",
+      "group": "torso",
+      "modules": ["core"],
+      "you_do": "Build the pressure door, test the eight bolts and hang the door on the ring."
+    },
+    {
       "id": "core",
       "title": "Core delivery",
       "group": "torso",

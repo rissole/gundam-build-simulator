@@ -19,5 +19,5 @@ func cover() -> void:
 		await fit(id,sid)
 		if not filled(id,sid):return
 	await carry_to_rig("nose_cover")
-	expect(game.model.milestone(SHELL,"ready"),"the nose cover completes the coil chapter")
+	expect(game.model.milestone(SHELL,"wound"),"the nose cover completes the coil chapter")
 	await saved("the covered nose")

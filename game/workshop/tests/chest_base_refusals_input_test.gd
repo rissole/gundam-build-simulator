@@ -133,7 +133,9 @@ func core_without_beams() -> void:
 	var manual: RefCounted=game.manual_progress
 	expect(crane.next_trip()=="side_beam_1","first the crane goes for the first beam: "+crane.next_trip())
 	var built: String=stages._core_shell()
-	expect(built.is_empty(),"the core's shell is built: "+built)
+	if built.is_empty():built=stages._core_coils()
+	if built.is_empty():built=stages.finish_door()
+	expect(built.is_empty(),"the core is ready for its trip: "+built)
 	manual.pin("chest",1);manual.refresh()
 	expect(page()==["chest",1] and crane._waiting("core_store"),"its shell built, the manual turns to the core's trip: %s, %s"%[page(),manual.status("chest",1)])
 	expect(crane.next_trip()=="core_store","and the crane with it, the beams still on the rack: "+crane.next_trip())

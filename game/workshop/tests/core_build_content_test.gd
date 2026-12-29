@@ -33,10 +33,13 @@ func pages(data: Dictionary) -> void:
 	var errors: Array = model.configure(data,{"version":1,"parts":data.items,"parents":[],"builds":data.builds})
 	expect(errors.is_empty(),"the playable core data configures: "+str(errors.slice(0,4)))
 	if not errors.is_empty():return
-	expect(data.items.size() == 345 and data.builds.size() == 18,"345 pieces make eighteen builds")
+	expect(data.items.size() == 553 and data.builds.size() == 49,"553 pieces make 49 builds")
 	expect(data.items.filter(func(item):return model.assemblies[SHELL].slots.has(item.instance_id)).size() == 131,"131 direct shell parts")
 	var used := 0
-	for build in data.builds.filter(func(b):return b.id!=SHELL)+data.builds.filter(func(b):return b.id==SHELL):
+	var order: Array = data.builds.duplicate()
+	var rank := {"core_latch":1,"core_hinge_block":1,"core_door":2,"power_core":3}
+	order.sort_custom(func(a,b):return rank.get(a.definition,0)<rank.get(b.definition,0))
+	for build in order:
 		var definition: Dictionary = data.assemblies[build.definition]
 		var paged: Array = [definition.root_slot]
 		for page in definition.manual:paged.append_array(page.slots)
@@ -47,17 +50,17 @@ func pages(data: Dictionary) -> void:
 		for page in definition.manual:
 			for objective in page.objectives:
 				if objective.op=="seat" and error.is_empty():
-					var child: String="core_"+objective.slot
+					var child: String=build.id.replace("latch","tail") if objective.slot=="tail" else "core_"+objective.slot
 					error=model.move_assembly(child,"held")
 					if error.is_empty():
-						var result=model.install(SHELL,objective.slot,child)
+						var result=model.install(build.id,objective.slot,child)
 						if not result.ok:error=result.error
 				for sid in objective.get("slots",[]):
 					if error.is_empty():error = fit(model,build.id,sid)
 		expect(error.is_empty() and model.milestone(build.id,"ready"),build.id+" goes together in page order "+error)
 		used += 1+model.assemblies[build.id].history.size()
 		model.move_assembly(build.id,"loose")
-	expect(used == 345+17 and data.items.all(func(item):return model.items[item.instance_id].owner != ""),"the eighteen builds use every piece")
+	expect(used == 553+48 and data.items.all(func(item):return model.items[item.instance_id].owner != ""),"the 49 builds use every piece")
 
 ## A slot and its manual page name a mesh by a source id of their own: an item's
 ## id draws that item, and the inner winding's stock is a reel.
@@ -127,6 +130,10 @@ func stage(data: Dictionary) -> void:
 	var error: String = await stages.complete("core_coils")
 	await frames(60)
 	expect(error.is_empty(),"the core_coils stage completes: "+error)
+	expect(stages.stage_errors("core_door").is_empty(),"the pressure door starts at the covered nose")
+	error = await stages.complete("core_door")
+	expect(error.is_empty(),"the door hangs on the rear ring: "+error)
+	await frames(5)
 	var unfinished: Array = []
 	var astray: Array = []
 	var misplaced: Array = []
@@ -135,17 +142,21 @@ func stage(data: Dictionary) -> void:
 		var definition: Dictionary = data.assemblies[build.definition]
 		if not game.model.milestone(build.id,"ready"):unfinished.append(build.id)
 		var body: Node3D = game.bodies[build.id]
-		if build.id!=SHELL and assembly.parent!=SHELL:astray.append(build.id)
+		if build.id!=SHELL and game.model.top_level(build.id)!=SHELL:astray.append(build.id)
 		var frame: Transform3D = Core.seat(definition.slots[definition.root_slot].pose_source)
 		for sid in definition.slots:
 			if definition.slots[sid].has("assembly"):
+				if assembly.slots[sid].is_empty():
+					misplaced.append(build.id+"/"+sid)
+					continue
 				var root: String = game.model.assemblies[assembly.slots[sid]].slots[game.runtime.definition(assembly.slots[sid]).root_slot]
-				var seat: Transform3D = frame*game.runtime.local_slot_pose(build.id,sid)
+				if sid=="tail":root="PC-524__001" # shared latch template
+				var seat: Transform3D = frame*game.runtime.local_slot_pose(build.id,sid,false)
 				if seat.origin.distance_to(Core.seat(root).origin)>.00002 or not seat.basis.is_equal_approx(Core.seat(root).basis):misplaced.append(sid)
 				continue
 			var expected: Transform3D = frame.affine_inverse()*Core.seat(definition.slots[sid].pose_source)
-			if not game.runtime.local_slot_pose(build.id,sid).is_equal_approx(expected):misplaced.append(build.id+"/"+sid)
-	expect(unfinished.is_empty(),"all eighteen builds are finished "+str(unfinished))
+			if not game.runtime.local_slot_pose(build.id,sid,false).is_equal_approx(expected):misplaced.append(build.id+"/"+sid)
+	expect(unfinished.is_empty(),"all 49 builds are finished "+str(unfinished))
 	expect(astray.is_empty(),"all bench builds are mounted on the shell "+str(astray))
 	var saddles: Node = game.equipment.get_equipment("core_saddles")
 	expect(game.model.assemblies[SHELL].location == "support:"+saddles.RIG and game.bodies[SHELL].global_transform.is_equal_approx(saddles.places[saddles.RIG]),"and the shell on the heavy module rig: "+str(game.model.assemblies[SHELL].location))

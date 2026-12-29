@@ -214,6 +214,12 @@ func run() -> void:
 	for owner in game.model.assemblies:
 		winder._read_definition(str(owner),game.runtime.definition(owner).get("slots",{}))
 		for sid in game.model.assemblies[owner].slots:winder.supplied(str(owner),str(sid))
+	for plug in winder.locked:game.model.assemblies[plug].parent="power_core"
+	var hands=machine(preload("res://scripts/core_controls.gd"),"core_controls")
+	for owner in game.model.assemblies:
+		for step in game.runtime.definition(owner).get("manual",[]):
+			for objective in step.get("objectives",[]):
+				if objective.get("machine","")=="core_controls":hands.made[owner+":"+objective.completed_by.turned]=true
 	# The completed bench engine has passed the throttle check and indexed for lifting.
 	var rings=machine(preload("res://scripts/ring_catch.gd"),"ring_catch")
 	for owner in game.model.assemblies:

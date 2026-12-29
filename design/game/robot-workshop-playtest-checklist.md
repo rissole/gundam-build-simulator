@@ -739,6 +739,52 @@ test stud is caught but not lifted: "Lift the mount". Unfinished work a bench ke
 ("Finish the mount", "Wind the inner layer") instead of "Unfinished" and an "E Carry" that was then refused. "Cable clip first" with that very clip in the hands is "Wrong place", on every build. A Swap that can't be finished puts all back
 and says what is missing ("M8 × 25 screw missing"). Open for you: the finished mounts are carried 26 to 28 m from the stand to the chest, four times.
 
+## Power core door — 2026-12-30
+
+Load **Power core door** (`./play.command -- --stage=core_door`). Player feedback remains open.
+
+- [ ] Go to Power core door · STEP 1 OF 64, “Hinge barrels”. Can you pick the barrel off the upper deck when the stage opens?
+- [ ] Go to Power core door · STEP 9 OF 64, “Plate and rim”. Does the cue show which pieces to move to clear the long hold?
+- [ ] Go to Power core door · STEP 18 OF 64, “First latch”. Can you tell how the first latch sits in its gap?
+- [ ] Go to Power core door · STEP 57 OF 64, “Window frames”. Can you see which two frames each screw holds?
+- [ ] Go to Power core door · STEP 63 OF 64, “Bench test”. Can you feel the lever pass the point where the spring takes over?
+- [ ] Go to Power core door · STEP 64 OF 64, “Hang the door”. Can you see both barrels meet the ring as you push?
+
+New stage text reads “Build the pressure door, test the eight bolts and hang the door on the ring.”
+New controls and prompts include “Heavy door”, “Door lever”, “Tighten”, “Turn”, “Slide”, “Tap”, “Press”, “Seat the seal”, “Pinch”, “Squeeze”, “Bend the tab”, “Push the door”, “Haul the lever”, “Lift the lever”, “Test the door lever”, “Check the manual” and “Hang the door”. The smaller builds use the existing parts list names.
+
+New manual text, listed once per different page.
+
+- **Hinge barrels** — Load the spring and pins, screw in the studs and pinch the pins together.
+- **Rim dowels** — Tap both dowels into the rim block.
+- **Plate and rim** — Press the six rim blocks onto the plate.
+- **Grab bar** — Bolt the grab bar into the block and tap in the dowels.
+- **Grab block** — Press the grab block onto the free edge.
+- **Hinge side** — Bolt both barrels into the hinge block and tap in the dowels.
+- **Hinge block** — Press the hinge block onto the opposite edge.
+- **Latch guide** — Press the bush into the latch guide.
+- **Cam follower** — Spin the follower into the tail.
+- **Bolt and spring** — Slide in the bolt and spring. Squeeze the tail against the spring.
+- **Latch dowel** — Tap the dowel below the foot.
+- **First latch** — Seat the first latch and tighten both screws.
+- **Round the clock** — Seat the other seven latches and tighten their screws.
+- **Shaft key** — Press the key into the shaft.
+- **Lever shaft** — Press in the bush and slide the shaft through.
+- **Slotted disc** — Fit the disc over the rollers and squeeze the ring onto the shaft.
+- **Rim screws** — Turn the door over and tighten the ten rim screws.
+- **First window** — Press the panes and gasket into the recess and seat the frame.
+- **Spring strut** — Slide the spring and rod into the tube.
+- **Snatch springs** — Secure the crank, fit the dowels and squeeze both struts onto the pins.
+- **Glass and gaskets** — Press seven more pairs of panes around their gaskets.
+- **Window frames** — Seat seven frames and tighten the eight shared screws.
+- **Two rubbers** — Run a thumb around each seal.
+- **Front cover** — Lower the cover over the dowels and tighten the four screws.
+- **Lever arm** — Slide the arm into the boss and tighten both long screws.
+- **Grip** — Slide the sleeve and five rings onto the arm. Turn the collar home.
+- **Lever on** — Turn the door back. Fit the lever, washer and nut, then bend the tab.
+- **Bench test** — Haul the lever down, then lift the lever back up.
+- **Hang the door** — Push the open door into the hinge pockets on the rear ring.
+
 ## Power core shell — 2026-12-26
 
 New refusal on 27 December at the crane before the shell is complete — “Finish the core shell first.” This applies to forward pickup only. A core already on the magnets can still return. Older saves with the core delivered first move the shell to its stand intact.

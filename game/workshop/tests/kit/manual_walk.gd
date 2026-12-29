@@ -237,7 +237,9 @@ func _make_room(at: Dictionary) -> String:
 		var lit: Array=place.pickup_sources()
 		if lit.is_empty():lit=place.placements()
 		var wanted: Array=place.objective_slots(at.step).map(func(sid):return game.model.slot_definition(owner,sid).get("assembly",""))
-		lit=lit.filter(func(found):return found.has("pickup") and found.pickup!=owner and game.model.assemblies[found.pickup].definition not in wanted)
+		# A needed child may itself be occupying the long hold's stand.
+		var waiting: bool = game.model.assemblies[owner].location=="loose"
+		lit=lit.filter(func(found):return found.has("pickup") and found.pickup!=owner and (waiting or game.model.assemblies[found.pickup].definition not in wanted))
 		if lit.is_empty():return ""
 		var other: String=lit[0].pickup
 		probe("opens")
@@ -322,6 +324,9 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 		"pump_drive":
 			if command=="invert":m._invert(owner)
 			else:m.turn(owner,command,1.0)
+			return ""
+		"core_controls":
+			m.finish(owner+":"+objective.completed_by.turned)
 			return ""
 		"mount_latch":
 			m.work(owner,command)

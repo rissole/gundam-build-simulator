@@ -221,7 +221,11 @@ func stage_errors(stage: String) -> Array[String]:
 			_location(errors,"power_core","support:core_saddles")
 			for build in CORE_BUILDS:
 				_need(errors,model.assemblies[build].location=="loose" and model.assemblies[build].history.is_empty(),"Put the bare "+CORE_BUILDS[build]+" back on the waiting rack.")
+		"core_door":
+			_need(errors,model.milestone("power_core","wound"),"Fit the nose cover.")
+			_location(errors,"power_core","support:core_saddles")
 		"core":
+			_need(errors,_equipment("core_controls").made.has("power_core:hang.door"),"Hang the door")
 			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
 			_need(errors,model.support_occupant("bulky_fixture").is_empty(),"Clear the heavy module rig.")
 			_location(errors,"core","support:core_store")
@@ -312,6 +316,7 @@ func complete(stage: String) -> String:
 		"chest_ribs":return _chest_grown("ribbed",true)
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()
+		"core_door":return finish_door()
 		"core":return _core()
 		"booster_bands":return _booster_bands()
 		"booster_pumps":return _booster_pumps()
@@ -772,7 +777,32 @@ func _core_coils() -> String:
 		error = _mount_cylinder(build,"power_core",sid)
 		if not error.is_empty():return error
 		_equipment("coil_winder").seat_locks(build,1.0)
-	return "" if game.model.milestone("power_core","ready") else "Fit the nose cover."
+	return "" if game.model.milestone("power_core","wound") else "Fit the nose cover."
+
+## Build children first on the free stands, with a long hold for the plate.
+func finish_door(before: int = -1) -> String:
+	var machine := _equipment("core_controls")
+	var order: Array = JSON.parse_string(FileAccess.get_file_as_string("res://assets/manual-chapters.json")).chapters.filter(func(c):return c.id=="core_door")[0].steps
+	for i in order.size():
+		if i==before:break
+		var id: String = order[i][0]
+		var page: Dictionary = game.runtime.definition(id).manual[order[i][1]]
+		if game.model.assemblies[id].location=="loose":
+			var error: String = game.automation.suspend_at_station(id,"bench_1_span") if id=="core_door" else _on_stand(id)
+			if not error.is_empty():return error
+		for objective in page.objectives:
+			match objective.op:
+				"fit":_fill(id,objective.slots)
+				"seat":
+					var sid: String = objective.slot
+					var child: String = "core_"+sid if sid!="tail" else id.replace("latch","tail")
+					var error := _mount_cylinder(child,id,sid)
+					if not error.is_empty():return error
+				"operate":machine.finish(id+":"+objective.completed_by.turned)
+		if id!= "power_core" and id!="core_door" and game.model.assemblies[id].parent.is_empty():
+			var error: String = preload("res://scripts/waiting_rack.gd").put(game,id)
+			if not error.is_empty():return error
+	return ""
 
 ## A cylinder hung on a free workbench, unless it hangs there already, and built.
 func _bench_build(build: String, named: String) -> String:
