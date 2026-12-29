@@ -22,14 +22,16 @@ PIVOT = [-.01379301044, -2.07269506809, -.00272361296]
 TITLE = "Booster chamber rings"
 CHAMBERS = "Booster chambers"
 INJECTORS = "Booster injectors"
+CASING = "Booster air casing"
+PIPES = "Booster engine pipes"
 SECOND = "Second booster chamber"
 # The flares' solids by height on the engine axis: [from, to, radius, radius at the top].
 FLARE = [(-1.935,-1.90,.478,.478), (-1.90,-1.73,.385,.362), (-1.73,-1.54,.338,.264),
          (-1.54,-1.365,.264,.171), (-1.365,-1.345,.285,.285)]
 # K.Steel and K.Frame mirror the dark hall and read as black up close. These show their own colour, there and on
 # the shelf, as the calf engine's bright works and its lighter castings do (author_leg_engine.py).
-BRIGHT = {**{n: {"K.Steel": "K.Machined"} for n in ("BP-151", "BP-160", "BP-164", "BP-165")},
-          **{n: {"K.Frame": "K.Cast"} for n in ("BP-157", "BP-159", "BP-161", "BP-162")}}
+BRIGHT = {**{n: {"K.Steel": "K.Machined"} for n in ("BP-151", "BP-160", "BP-164", "BP-165", "BP-172", "BP-173")},
+          **{n: {"K.Frame": "K.Cast"} for n in ("BP-157", "BP-159", "BP-161", "BP-162", "BP-177")}}
 
 
 def vec(v):
@@ -225,7 +227,35 @@ def chamber_solids(family, height):
     if family=="BP-169":
         return [ring(-1.0595,-1.045,.168,.168,.151), ring(-1.0445,-1.035,.1845,.1845,.151),
                 ring(-1.035,-.998,.168,.168,.151), ring(-.998,-.990,.168,.168)]
+    # The casing slides over the swirler. The band's halves are open arcs.
+    if family=="BP-171":
+        return [ring(-1.0795,-1.055,.3,.3,.2965), ring(-1.055,-.975,.3,.3,.291), ring(-.975,-.960,.345,.345,.291)]
+    if family=="BP-172":
+        return [dict(type="box",size=[.012,.030,.150],position=vec([.312*math.cos(a),0,.1605-.312*math.sin(a)]),rotation_degrees=[0,round(math.degrees(a),3),0])
+                for a in (math.radians(15+30*i) for i in range(6))]
+    if family=="BP-177":
+        return [ring(-.960,-.930,.42,.42,.300)]
     return []
+
+
+# The runs of the elbows and the two pipes, on the engine's radius at their bearing: [bearing, radius, height] each.
+RUNS = {"BP-174": [(45,.2546,-.975),(45,.2546,-1.02),(45,.300,-1.02)], "BP-175": [(225,.2546,-.91),(225,.2546,-1.02),(225,.300,-1.02)],
+        "BP-180": [(45,.350,-1.03),(45,.350,-1.09),(45,.328,-1.17),(45,.328,-1.278)],
+        "BP-181": [(225,.350,-1.03),(225,.350,-1.065),(214,.346,-1.135),(210,.332,-1.18)]}
+
+
+def run_boxes(family, position):
+    """A bent pipe's solids: a box along each stretch, a little slimmer than drawn."""
+    points = [[r*math.cos(math.radians(a)),h,-r*math.sin(math.radians(a))] for a,r,h in RUNS[family]]
+    solids = []
+    for a, b in zip(points,points[1:]):
+        way = minus(b,a)
+        flat = math.hypot(way[0],way[2])
+        turned = mul(about(1,math.degrees(math.atan2(way[0],way[2]))),about(0,math.degrees(math.atan2(flat,way[1]))))
+        assert abs(sum(p*q for p,q in zip(act(turned,[0,1,0]),way))-math.hypot(flat,way[1])) < .0001
+        solids.append(dict(type="box",size=[.044,round(math.hypot(flat,way[1]),4),.044],
+                           position=vec((p+q)/2-c for p,q,c in zip(a,b,position)),rotation_degrees=angles(turned)))
+    return solids
 
 
 def lined(reg, page):
@@ -278,10 +308,46 @@ def swirler(reg, page):
                 handling=dict(distance=1.1),slots=slots,manual=manual)
 
 
+def crossover(reg, page):
+    """One crossover pipe with its two round seals: it stands on its back on the low bed, both plugs up.
+    All four are one drawing."""
+    root = page["slots"][0]
+    source = reg["sources"]
+    x, height, z = source[root]["position"]
+    inward = [-x/math.hypot(x,z),0,-z/math.hypot(x,z)]
+    seals = [uid for uid in page["slots"] if source[uid]["seat"]=="OR-037" and x*source[uid]["position"][0]>0]
+    assert [source[root]["seat"],len(seals)] == ["BP-173",2] and x < 0
+    def local(radius, level):
+        return vec([-inward[0]*radius-x,level-height,-inward[2]*radius-z])
+    # The pipe's back and its two arms, a little slimmer than the pipe.
+    turned = [0,round(math.degrees(math.atan2(inward[0],inward[2])),5),0]
+    back = dict(type="box",size=[.034,.130,.034],position=local(.345,-1.069),rotation_degrees=turned)
+    arms = [dict(type="box",size=[.030,.030,round(.330-tip,4)],position=local((.330+tip)/2,level),rotation_degrees=turned)
+            for tip,level in ((.166,-1.02),(.299,-1.118))]
+    slots = {root:dict(accepts="bp-173",label=reg["parts"]["bp-173"]["title"],pose_source=root,requires=[],collision_shapes=[back]+arms)}
+    for uid in seals:
+        # Aimed at past the plug's end, where the seal is rolled on.
+        upper = source[uid]["position"][1] > height
+        slots[uid] = dict(accepts="or-037",label=reg["parts"]["or-037"]["title"],pose_source=uid,requires=[root],collision_shapes=[],
+                          target=local(.150 if upper else .283,-1.02 if upper else -1.118))
+    # Turned so that both plugs point up.
+    upright = mul(about(0,-90),about(1,-turned[1]))
+    assert max(abs(a-b) for a,b in zip(act(upright,inward),[0,1,0])) < .0001
+    outward = [-.07*v for v in inward]
+    manual = [dict(title="Pipe seals",goal="Lay the crossover pipe on the low bed. Roll a round seal onto each plug.",slots=seals,view="components",
+                   objectives=[dict(op="fit",slots=seals)],
+                   # Drawn as it stands on the bed, seen from the bed's north side.
+                   diagram_views=[dict(title="Pipe seals",sources=[root]+seals,context=[],direction=vec(act(flip(upright),[.55,.45,-1])),up=vec(inward),
+                                       offsets={uid:vec(-v for v in outward) for uid in seals},context_padding=.04)])]
+    return dict(title="Crossover pipe",carry_class="hand",interaction="components",root_slot=root,frame_source=root,
+                work_locations=["station"],only_station=chamber_storage.PIPE_REST,milestones=dict(ready=[root]+seals),
+                station_hold=dict(rotation_degrees=angles(upright),position=[0,0,0]),handling=dict(distance=.8),slots=slots,manual=manual)
+
+
 def chamber(reg, unit, pages):
     """One flare on its pads on the low bed, the way up it is drawn (WB3)."""
     name = "booster_chamber_"+str(unit)
-    pages, inner, (swirl, plate, cover) = pages[:2], pages[2:4], pages[4:]
+    pages, inner, (swirl, plate, cover, casing, pipes, mount, lines) = pages[:2], pages[2:4], pages[4:]
     ids = [slot for page in pages for slot in page["slots"]]
     groups = defaultdict(list)
     for uid in ids:
@@ -381,15 +447,112 @@ def chamber(reg, unit, pages):
     manual.append(dict(title=cover["title"],goal="Lay the round seal in the plate's groove and bolt the injector cover over it. Screw in both igniters.",
                        slots=cover["slots"],view="components",objectives=[fit(k) for k in ("OR-327@cover","BP-169","H-08025@cover","BP-170")],
                        diagram_views=view(cover["title"],cover["slots"],swirl["slots"]+plate["slots"],[.7,.75,1],raised(cover))))
+    closed = lined+["swirler"]+plate["slots"]+cover["slots"]
+    # The air casing slides over the swirler and two half bands pull its lip onto the jacket's.
+    groups = defaultdict(list)
+    for uid in casing["slots"]+pipes["slots"]:
+        groups[reg["sources"][uid]["seat"]].append(uid)
+    requires = {"BP-171":groups_of(reg,cover,"H-08025@cover","BP-170"), "BP-172":groups["BP-171"], "H-08025@band":groups["BP-172"]}
+    seen = {"BP-171":[.30,-.03,0], "BP-172":[0,0,-.153]}
+    for uid in casing["slots"]:
+        s = reg["sources"][uid]
+        kind = s["family"].lower()
+        slots[uid] = dict(accepts=kind,label=SHARED[kind] if kind in SHARED else reg["parts"][kind]["title"],pose_source=uid,requires=requires[s["seat"]])
+        if s["family"] in ("BP-171","BP-172"):
+            slots[uid]["collision_shapes"] = chamber_solids("BP-171",s["position"][1]) if s["family"]=="BP-171" else []
+        if s["seat"] in seen:
+            slots[uid]["target_offset"] = seen[s["seat"]]
+    band, band_screws = groups["BP-172"], groups["H-08025@band"]
+    for uid in band:
+        slots[uid]["render"] = "separate"         # drawn shut by its screws (scripts/chamber_build.gd)
+    apart = {uid:[0,.16,0] for uid in groups["BP-171"]}
+    for key, out in (("BP-172",.10),("H-08025@band",.20)):
+        for uid in groups[key]:
+            z = reg["sources"][uid]["position"][2]
+            apart[uid] = [0,0,math.copysign(out,z)]
+    manual.append(dict(title=casing["title"],goal="Lower the air casing over the swirler. Hook both band halves round the joint and draw them shut with the two screws.",
+                       slots=casing["slots"],view="components",objectives=[fit(k) for k in ("BP-171","BP-172","H-08025@band")],
+                       diagram_views=view(casing["title"],casing["slots"],swirl["slots"]+cover["slots"],[.7,.75,1],apart)))
+    # Each crossover pipe is pushed in from its side of the bed, its seals on, and one screw holds it.
+    across = []
+    for i, root_pipe in enumerate(groups["BP-173"],1):
+        x, y, z = reg["sources"][root_pipe]["position"]
+        away = [x/math.hypot(x,z),0,z/math.hypot(x,z)]
+        screw = min(groups["H-06016@cross"],key=lambda uid:math.dist(reg["sources"][uid]["position"],[x,y,z]))
+        slots[f"crossover_{i}"] = dict(requires=groups["H-08025@band"],assembly="booster_crossover",milestone="ready",label="Crossover pipe",
+                                       snap_position=vec([x,y-centre,z]),snap_rotation_degrees=[0,0 if i==1 else 180,0],
+                                       target=vec([away[0]*.312,-1.02-centre,away[2]*.312]),
+                                       # Its outer limb, straight out and past the casing on either side.
+                                       outside=[vec([away[0]*.37+away[2]*side,-1.04-centre,away[2]*.37-away[0]*side]) for side in (0,.03,-.03)])
+        slots[screw] = dict(accepts="h-06016",label=SHARED["h-06016"],pose_source=screw,requires=[f"crossover_{i}"])
+        across.append((f"crossover_{i}",screw))
+        for uid in pipes["slots"]:
+            p = reg["sources"][uid]["position"]
+            if p[0]*x > 0:
+                apart[uid] = vec(v*(.34 if uid==screw else .20) for v in away)
+    manual.append(dict(title=pipes["title"],goal="Push both crossover pipes into the injector and the jacket. Lock each with its screw.",
+                       slots=[sid for pair in across for sid in pair],view="components",
+                       objectives=[dict(op="seat",slot=pipe) for pipe,_ in across]+[dict(op="fit",slots=[screw for _,screw in across])],
+                       diagram_views=view(pipes["title"],pipes["slots"],casing["slots"],[1,.7,.35],{uid:apart[uid] for uid in pipes["slots"]})))
+    cased = closed+casing["slots"]+manual[-1]["slots"]
+    # Elbows and leads lie in the casing's notches, the ring closes over them, and the guide vanes are knocked home.
+    # Then the two pipes outside, each pushed in through two loose nuts.
+    groups = defaultdict(list)
+    for uid in mount["slots"]+lines["slots"]:
+        groups[reg["sources"][uid]["seat"]].append(uid)
+    # Each copper ring and nut goes with the end it seals: the elbow, the fuel ring's mouth, the other elbow, the tap.
+    ends = groups["BP-174"]+groups_of(reg,pages[0],"BP-159")+groups["BP-175"]+groups["BP-179"]
+    through = {groups["BP-180"][0]:groups["BP-183"][:2], groups["BP-181"][0]:groups["BP-183"][2:]}
+    under = groups["BP-174"]+groups["BP-175"]+groups["BP-176"]
+    requires = {**{uid:[screw for _,screw in across] for uid in under}, **{uid:under for uid in groups["BP-177"]},
+                **{uid:groups["BP-177"] for uid in groups["H-10035@ring"]},
+                **{uid:groups["H-10035@ring"] for uid in groups["BP-178"]+groups["BP-179"]+groups["BP-184"]},
+                **{seal:groups["H-10035@ring"]+[end] for seal,end in zip(groups["BP-182"],ends)},
+                **{nut:[seal] for nut,seal in zip(groups["BP-183"],groups["BP-182"])}, **through}
+    seen = {"BP-174":[-.015,.036,.015], "BP-175":[0,.06,0], "BP-177":[.37,.015,0], "BP-181":[-.032,.005,.041]}
+    apart = {}
+    for uid in mount["slots"]+lines["slots"]:
+        s = reg["sources"][uid]
+        kind = reg["shared_kinds"].get(s["family"],s["family"].lower())
+        slots[uid] = dict(accepts=kind,label=SHARED[kind] if kind in SHARED else reg["parts"][kind]["title"],pose_source=uid,requires=requires[uid],
+                          collision_shapes=run_boxes(s["family"],s["position"]) if s["family"] in RUNS else chamber_solids(s["family"],s["position"][1]))
+        if s["seat"] in seen:
+            slots[uid]["target_offset"] = seen[s["seat"]]
+        x, _, z = s["position"]
+        out = {"BP-182":.055,"BP-183":.12,"BP-180":.22,"BP-181":.22,"BP-179":.02,"BP-184":.10}.get(s["seat"])
+        apart[uid] = vec([x/math.hypot(x,z)*out,0,z/math.hypot(x,z)*out]) if out else [0,{"BP-177":.16,"H-10035@ring":.26,"BP-178":.28}.get(s["seat"],.05),0]
+    for uid in groups["BP-178"]+groups["BP-183"]:
+        slots[uid]["render"] = "separate"         # moved home by hand (scripts/chamber_build.gd)
+    near_vane = max(groups["BP-178"],key=lambda uid:.7*reg["sources"][uid]["position"][0]+reg["sources"][uid]["position"][2])
+    placed = lambda *keys:dict(op="fit",slots=[uid for key in keys for uid in groups[key]])
+    work = lambda command:dict(op="operate",machine="chamber_build",command=command,completed_by=dict(machine="chamber_build",owner="@self",turned=command))
+    manual.append(dict(title=mount["title"],goal="Lay both elbows and both igniter leads in the casing's notches. Screw the mounting ring down over them and set in the six guide vanes. Tap each guide vane three times.",
+                       slots=mount["slots"],view="components",
+                       objectives=[placed("BP-174","BP-175"),placed("BP-176"),placed("BP-177"),placed("H-10035@ring"),placed("BP-178"),work("drive")],
+                       # And one vane by itself, as small as they are against the ring.
+                       diagram_views=view(mount["title"],mount["slots"],casing["slots"],[.7,.75,1],{uid:apart[uid] for uid in mount["slots"]})
+                                     + view("Guide vanes",[near_vane],groups["BP-177"],[.7,.75,1],{near_vane:[0,.05,0]})))
+    sides = [[uid for uid in lines["slots"] if (reg["sources"][uid]["position"][0]>0)==east] for east in (True,False)]
+    manual.append(dict(title=lines["title"],goal="Screw in the tap and the sensor. Start a union nut over each copper ring, push both pipes through and wind the nuts tight.",
+                       slots=lines["slots"],view="components",
+                       objectives=[placed("BP-179","BP-184"),placed("BP-182"),placed("BP-183"),placed("BP-180","BP-181"),work("tighten")],
+                       diagram_views=[v for title,side,way in zip(("Fuel pipe","Hot-gas pipe"),sides,([.35,.35,-1],[-.35,.35,1]))
+                                      for v in view(title,side,casing["slots"]+first+groups["BP-174"]+groups["BP-175"],way,{uid:apart[uid] for uid in side})]))
     support = "chamber_bed_"+str(unit)
     # The drawing's height on the engine axis, stood on the pads by the flare's wide end.
     home = [chamber_storage.FLARES[unit-1], round(chamber_storage.PAD-FLARE[0][0]+reg["sources"][root]["position"][1],5), chamber_storage.ROW_Z]
     parent = dict(id=name,definition=name,label="Booster chamber",base=root,location="support:"+support,
                   home=home,home_rotation_degrees=[0,0,0])
     assembly = dict(title="Booster chamber",carry_class="equipment",interaction="components",root_slot=root,
-                    frame_source=root,render_groups=True,milestones=dict(lined=[root]+lined,ready=list(slots)),slots=slots,manual=manual,
-                    chamber=dict(jacket="jacket",inner=["jacket","liner","swirler"],locks=locks))
+                    frame_source=root,render_groups=True,milestones=dict(lined=[root]+lined,closed=[root]+closed,cased=[root]+cased,ready=list(slots)),slots=slots,manual=manual,
+                    chamber=dict(jacket="jacket",inner=["jacket","liner","swirler","crossover_1","crossover_2"],locks=locks,
+                                 band=band,band_screws=band_screws,vanes=groups["BP-178"],
+                                 nuts={nut:pipe for pipe,nuts in through.items() for nut in nuts}))
     return parent,assembly,support
+
+
+def groups_of(reg, page, *seats):
+    return [uid for uid in page["slots"] if reg["sources"][uid]["seat"] in seats]
 
 
 def chapters(lines, made):
@@ -431,7 +594,7 @@ def generate():
         assemblies[build["id"]] = assembly
         steps.extend([[build["id"],i] for i in range(2)])
     for unit in (1,2):
-        pages = [p for p in reg["order"] if p["sub"]=="chamber" and p["unit"]==unit and p["page"] in ("c3","c4","c5","c6","c7","c8","c9")]
+        pages = [p for p in reg["order"] if p["sub"]=="chamber" and p["unit"]==unit and p["page"] in ("c3","c4","c5","c6","c7","c8","c9","c10","c11","c12","c13")]
         for uid in (uid for page in pages for uid in page["slots"]):
             s = sources[uid] = reg["sources"][uid]
             keep[s["model"]][s["node"]] = s["node"]
@@ -443,7 +606,7 @@ def generate():
             solids = chamber_solids(s["family"],s["position"][1])
             if solids:
                 parts[kind]["collision_shapes"] = solids
-            if s["family"] in ("BP-159","BP-161"):
+            if s["family"] in ("BP-159","BP-161","BP-171","BP-177"):
                 # Carried face on, as they stand on the shelf (WB3).
                 parts[kind]["handling"] = dict(rotation_degrees=[90,0,0])
         parent,assembly,support = chamber(reg,unit,pages)
@@ -459,7 +622,15 @@ def generate():
             builds.append(dict(id=f"booster_{part}_{unit}",definition="booster_"+part,label=sub["title"],base=first,
                                home=[0,0,0],home_rotation_degrees=[0,0,0],home_shelf=True,home_aside=round(.35*(2*unit-3),2)))
             steps_here.extend([[f"booster_{part}_{unit}",0],[parent["id"],2+n]])
-        steps_here.append([parent["id"],5])
+        steps_here.extend([[parent["id"],5],[parent["id"],6]])
+        page = pages[8]
+        assemblies.setdefault("booster_crossover",crossover(reg,page))
+        for i, first in enumerate((uid for uid in page["slots"] if sources[uid]["family"]=="BP-173"),1):
+            n = 2*unit-2+i
+            builds.append(dict(id=f"booster_crossover_{n}",definition="booster_crossover",label="Crossover pipe",base=first,
+                               home=[0,0,0],home_rotation_degrees=[0,0,0],home_shelf=True,home_aside=round(.195*(2.5-n),4)))
+            steps_here.append([f"booster_crossover_{n}",0])
+        steps_here.extend([[parent["id"],i] for i in (7,8,9)])
     for key,wanted in keep.items():
         path = ROOT / reg["models"][key]
         game_path = path
@@ -477,7 +648,8 @@ def generate():
     lines = path.read_text().splitlines()
     # The first chamber in parts, each with its own stage, then the second whole, for its Swap.
     chapters(lines,[("booster_rings",TITLE,steps),("booster_chambers",CHAMBERS,chamber_steps[1][:6]),
-                    ("booster_injectors",INJECTORS,chamber_steps[1][6:]),("booster_chamber_second",SECOND,chamber_steps[2])])
+                    ("booster_injectors",INJECTORS,chamber_steps[1][6:9]),
+                    ("booster_casing",CASING,chamber_steps[1][9:13]),("booster_pipes",PIPES,chamber_steps[1][13:]),("booster_chamber_second",SECOND,chamber_steps[2])])
     files[path] = ("\n".join(lines)+"\n").encode()
     return files
 
@@ -491,4 +663,4 @@ if __name__ == "__main__":
             assert path.exists() and path.read_bytes() == data, path
         else:
             path.write_bytes(data)
-    print("CHAMBER 2 × 13 ring pieces and 2 × 78 chamber pieces, 22 pages", "OK" if args.check else "written")
+    print("CHAMBER 2 × 13 ring pieces and 2 × 120 chamber pieces, 33 pages", "OK" if args.check else "written")

@@ -16,7 +16,7 @@ func run() -> void:
 		build = FIRST
 		if await fits(4) and await fits(5):
 			expect(sides.size() == 2,"it is closed from both long sides of the bed: "+str(sides))
-			expect(game.model.milestone(FIRST,"ready") and tracked() == ["booster_chamber_2",0],"the first chamber is built: "+str(tracked()))
+			expect(game.model.milestone(FIRST,"closed") and tracked() == [FIRST,6],"the first chamber is closed: "+str(tracked()))
 			await kept("the closed injector")
 	expect(game.model.integrity_errors().is_empty(),"every piece is in one place: "+str(game.model.integrity_errors()))
 	finish("CHAMBER_INJECTOR")
