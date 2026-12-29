@@ -262,7 +262,8 @@ def stud(o):
     def thread(first,count):
         return [(first+5*i+d,rad) for i in range(count)
                 for d,rad in [(-1.5,24),(0,22),(1.5,24)]]
-    profile = [(-400,20),(-396,24)] + thread(-392,17)
+    # HD-581 bears along the rear shank. Keep its full 48 mm land.
+    profile = [(-400,20),(-396,24)]
     profile += [(-300,24),(-300,46),(-296,50),(-103.5,50),(-100.5,47),(-100.5,24)]
     profile += thread(58,7)+[(96,24),(100,20)]
     turn(o,profile,24,True)

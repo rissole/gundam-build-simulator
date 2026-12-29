@@ -121,6 +121,9 @@ def match(meshes):
                 if not options:
                     continue
                 bounds = q
+                # The lamp branch is appended after the iris cable was placed.
+                if number == "HD-645":
+                    bounds = kit.Placed(p, q.off, q.rot, q.key)
                 if number == "HD-734":
                     # Placed measures the uncut cone. The split plane removes
                     # one side, including the clearance between the halves.

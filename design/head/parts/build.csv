@@ -100,9 +100,9 @@ step,file,page,title,where,control,pieces,minutes,kg,parts,goal,try result,try g
 99,wiring,ring,Coupling ring,bench,press,7,0.9,0.7,HD-737x1 HD-738x1 HD-739x1 HD-740x3 HD-741x1,Press the studs into the coupling ring.,,
 100,wiring,pins,Neck plug,bench,"thread on, then wind",13,1.4,1.5,HD-731x1 HD-732x1 HD-733x1 HD-735x5 HD-736x1 R-75x1 OR-080x1 HD-734x2,Fit the plug's five pins and wind the cable nut home.,,
 101,wiring,plugin,Power,stand,push and turn,0,0.3,0.0,,Push the stand’s neck plug into the socket and turn the ring.,"Three lamps light, the fan starts and both eyes turn to you",neck plug → keyed socket → ring clicks
-102,face,mask,Mask,bench,torque,11,1.3,132.1,HD-311x1 HD-312-Rx1 HD-312-Lx1 L-08020x2 L-08020x2 L-08020x2 L-08020x2,Screw the forks to the mask.,,
+102,face,mask,Mask,bench,torque,11,1.3,139.4,HD-311x1 HD-312-Rx1 HD-312-Lx1 L-08020x2 L-08020x2 L-08020x2 L-08020x2,Screw the forks to the mask.,,
 103,face,cheeks,Cheek plates,bench,bolts,20,1.9,25.6,HD-314x2 HD-314x2 HD-314x2 HD-313-Rx1 HD-313-Lx1 L-08070x2 N-08x2 L-08070x2 N-08x2 L-08070x2 N-08x2,Fit the cheek plates.,,
-104,face,door,Faceplate,bench,screw in,13,1.6,45.8,HD-301x1 HD-306-Rx1 HD-306-Lx1 HD-302-Rx1 HD-302-Lx1 L-08020x2 L-08020x2 L-08020x2 L-08020x2,Screw the forks to the faceplate.,,
+104,face,door,Faceplate,bench,screw in,13,1.6,46.4,HD-301x1 HD-306-Rx1 HD-306-Lx1 HD-302-Rx1 HD-302-Lx1 L-08020x2 L-08020x2 L-08020x2 L-08020x2,Screw the forks to the faceplate.,,
 105,face,strap,Pull strap,bench,thread,2,0.3,0.2,HD-304x1 HD-305x1,Thread the pull strap.,,
 106,face,hangf,Faceplate on,stand,drop the pin,4,0.6,1.6,HD-303x2 L-06016x2,Hang the faceplate on its hinge.,,
 107,face,hangm,Mask on,stand,"hoist, then pin",4,0.6,1.8,HD-315x2 L-06016x2,Hang the mask on its hinge.,,

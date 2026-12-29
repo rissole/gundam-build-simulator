@@ -101,6 +101,8 @@ LISTED = {id(q): i for i, (_, q) in enumerate(PLACED)}          # which of two p
 ROOM = 1.6                                                      # a round part may have this many times its plain solid's triangles
 # The most triangles for one: the robot's face to the world gets forged depth.
 # Preserve the shared motor allowance even on the cross-drilled variant.
+# Individual casting limits, see design/head/model-briefs/8-inside.md.
+copies.FORGED.update({'HD-648': 3244, 'HD-649': 1440, 'HD-658': 860})
 copies.FORGED['HD-620-T'] = 300
 copies.FORGED['N-24019'] = 280  # inherited N-24 ceiling for the thinner locknut
 copies.FORGED.update({'HD-101': 9000, 'HD-102': 8000, 'HD-103': 9000, 'HD-111': 1600, 'HD-112': 1600, 'HD-113': 1600, 'HD-121': 500,

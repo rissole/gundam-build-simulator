@@ -9,7 +9,7 @@ import sys
 
 sys.dont_write_bytecode = True
 root = Path('models/head')
-work = Path(os.environ['SWARM_SCRATCH'])/'HD9'
+work = Path(os.environ['SWARM_SCRATCH'])/'HD10'
 out = root/'output'
 
 
@@ -133,6 +133,16 @@ def render():
         t=math.radians(a)
         studio.view(f'whole{i}',(980,960),(math.sin(t),math.cos(t),math.tan(math.radians(e))),
                     visible(),padding=1.045)
+    # A small bounce into the opening from below the brow. Keep the
+    # outside comparison and the section under the original softboxes.
+    fill = bpy.data.lights.new('Aisle bounce','AREA')
+    fill.shape = 'DISK'
+    fill.size = .85
+    fill.energy = 24
+    bounce = bpy.data.objects.new('Aisle bounce',fill)
+    scene.collection.objects.link(bounce)
+    bounce.location = (.06,1.30,16.12)
+    bounce.rotation_euler = (Vector((0,.30,16.40))-bounce.location).to_track_quat('-Z','Y').to_euler()
     closed={}
     for o in parts:
         closed[o]=o.matrix_world.copy()
@@ -162,6 +172,7 @@ def render():
     camera.data.lens=16
     studio.view('detail',(1600,580),eye-target,parts,target=target,scale=4.4)
     bpy.app.handlers.render_pre.remove(position)
+    bounce.hide_render=True
     camera.data.type='ORTHO'
     for o in parts:
         o.matrix_world=closed[o]

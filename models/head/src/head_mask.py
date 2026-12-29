@@ -152,6 +152,16 @@ def mask(o):
         r.cut(o,r.solid('prism',octagon(x,0),'y',.80,1.05,on=o))
         r.cut(o,r.solid('chunk',[(u,muzzle(z)-d,z) for d in (-.002,.006)
                         for u,z in octagon(x,.005-d)],on=o))
+    # Hang the liner off the top return, leaving the three throats open.
+    fold = [(.007,16.163),(.057,16.163),(.060,16.166),
+            (.060,16.171),(.058,16.173),(.007,16.173)]
+    r.join(o,r.solid('prism',[(muzzle(z)-d,z) for d,z in fold],'x',-.109,.109,on=o))
+    rim = [(-.111,.056),(.111,.056),(.113,.058),(.113,.060),
+           (.111,.062),(-.111,.062),(-.113,.060),(-.113,.058)]
+    r.join(o,loft(o,[[(x*k,muzzle(z)-.059-(d-.059)*scale,z) for x,d in rim]
+                     for z,k,scale in ((15.768,.982,.30),(15.770,1,1),(16.168,1,1),(16.170,.982,.30))]))
+    r.paint(o,'K.Rubber',lambda c,m: abs(c.x)<.114 and 15.767<c.z<16.174 and
+            .043 < muzzle(c.z)-c.y < .063)
     # The first three design tools are rectangular slot blanks. Cut just
     # the fasteners here so the octagonal corners remain intact.
     part = r.parts[o.name]

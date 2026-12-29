@@ -36,8 +36,8 @@ HD-222,Brow marker,bowl,1,1,red,K.Red,red vinyl,head_brow,pocket,180x38x27
 L-10030,"Cap screw M10 x 30, low head",bowl,6,6,machined steel,K.Steel,steel,Plain hardware,pocket,36x17x16
 HD-231,Crest stud,bowl,1,1,machined steel,K.Steel,"turned, M48 at its end",head_crest,hand,494x181x100
 HD-301,Faceplate,face,1,1,dark steel,K.Frame,"steel plate 10 mm, folded",head_face,two-hand,1270x478x406
-HD-306-R,Lamp light guide,face,1,1,amber light,K.CoreGlow,clear optical glass,head_face,hand,388x122x88
-HD-306-L,Lamp light guide,face,1,1,amber light,K.CoreGlow,clear optical glass,head_face,hand,388x122x88
+HD-306-R,Lamp light guide,face,1,1,amber light,K.CoreGlow,clear optical glass,head_face,hand,388x134x90
+HD-306-L,Lamp light guide,face,1,1,amber light,K.CoreGlow,clear optical glass,head_face,hand,388x134x90
 HD-303,Faceplate pin,face,2,2,dark steel,K.Frame,"steel, blackened, 25 mm, with a flange",head_face,hand,162x60x60
 L-06016,"Cap screw M6 x 16, low head",face,34,23,machined steel,K.Steel,steel,head_bolts,pocket,20x10x10
 HD-302-R,Faceplate fork,face,1,1,dark steel,K.Frame,"steel, blackened: a plate with two arms, a barrel on each",head_face,hand,237x155x137
