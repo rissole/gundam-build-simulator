@@ -18,7 +18,9 @@ You are PW3, the lead of this lane, and you do all of it yourself: design checks
 
 ## The packet
 
-(PW2 finished; its handoff `PW2-handoff.md` is your start. There is no checkpoint commit.) PW2's part images are accepted by eye. Two things are left before this branch goes to main.
+(PW2 finished; its handoff `PW2-handoff.md` is your start. There is no checkpoint commit.) PW2's part images are accepted by eye. Since then I merged `swarm/BPI5-s1` (the booster injectors) under you, because it changes `manual_diagram.gd` and `render_part_images.py` too. Both branches had written a depth test for the part pictures: `draw_part` now has the boosters' version, `visible_faces` is yours for the registered models. Three things are left before this branch goes to main.
+
+0. **One picture tool.** Keep a single depth-tested drawing in `render_part_images.py` (the simpler of the two, used by `bake` and `model_picture`), run the tool, commit the images that really change and see that `--check` passes. Read what the boosters changed in `manual_diagram.gd` before you touch it: it stays working.
 
 1. **Shipped lettering sheets.** Run `author_lettering.py`, import headless, check again, commit only the sheets that changed (PW2 names seven). Pixels outside the affected cells stay byte for byte.
 2. **The manual's page pictures and the step panel** (`game/workshop/scripts/manual_diagram.gd`, `show_parts`) draw `game.source[...]`'s mesh, the old blockout, for every part whose model comes from `visual-models.json`: hip, legs, waist, plates. The player sees blocks on the page and a real part on the shelf. Fix it as one rule: a drawing uses the look the game itself gives that part (`visual_models.gd`, `apply_part` and what it calls), with cuts, mirrors, grouped nodes and part poses; for the step's own parts and for the faint context parts. A part without a registered look draws as before.
