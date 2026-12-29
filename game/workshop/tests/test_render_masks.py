@@ -8,7 +8,8 @@ PROPERTY = r"(?:layers|light_cull_mask|shadow_caster_mask)"
 WRITE = re.compile(
     rf"""(?:\b{PROPERTY}\b|\[\s*&?['"]{PROPERTY}['"]\s*\])\s*(?:[+*/%&|^-]|<<|>>)?=(?!=)"""
     rf"""|\bset(?:_deferred|_indexed)?\s*\(\s*&?['"]{PROPERTY}['"]"""
-    r"""|\b(?:set_layer_mask_value|set_layer_mask|set_light_cull_mask|set_shadow_caster_mask|"""
+    rf"""|\btween_property\s*\([^,\n]*,\s*\^?['"]{PROPERTY}['"]"""
+    r"""|\b(?:set_layer_mask_value|set_layer_mask|set_cull_mask|set_shadow_caster_mask|"""
     r"""instance_set_layer_mask|light_set_cull_mask|light_set_shadow_caster_mask)\b"""
 )
 # Constructor, assignment and first attachment must occur in order in one
@@ -25,7 +26,9 @@ SETUP = {
 
 
 def violations(path, source):
-    source = re.sub(r"#[^\n]*", "", source).replace("\\\n", " ")
+    # Strings first, so that a colour such as "#fff" doesn't start a comment.
+    source = re.sub(r"""("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|#[^\n]*""",
+                    lambda found: found[1] or "", source).replace("\\\n", " ")
     for body in re.split(r"(?m)^(?:static )?func ", source):
         name = body.partition("(")[0].strip()
         for match in WRITE.finditer(body):
@@ -51,6 +54,8 @@ class RenderMasks(unittest.TestCase):
     def test_planted_faults(self):
         for write in ("mesh.layers = 0", "lamp.light_cull_mask &= ~1",
                       "mesh.set_layer_mask_value(1,false)", 'lamp.set("light_cull_mask",1)',
+                      'tween.tween_property(mesh, "layers", 0, 0.2)', "lamp.set_cull_mask(1)",
+                      'mesh.tint = Color("#fff"); mesh.layers = 0',
                       "RenderingServer.instance_set_layer_mask(rid,0)",
                       "RenderingServer.light_set_cull_mask(rid,1)"):
             self.assertTrue(list(violations("live.gd", "func draw():\n\t" + write)), write)
