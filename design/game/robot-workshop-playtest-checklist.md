@@ -672,7 +672,9 @@ the parts trolley."; every title and goal in `PAGES` of `game/workshop/tools/che
 with the floor hoist and screw it on."; crane loads "First header half", "Second header half", "First rear fork", "Second rear fork", "Spine foot";
 refusal "Go round the pit" when the hoist or the trolley is pushed over the lowered chest (was "Raise the chest lift" there); the crane says "Lower the
 chest lift" for these loads while the chest is up; the lift says "Raise the crane" while the hook hangs over the chest; the manual's row "Crane: Fly clear
-of the chest lift" (new); the floor hoist pushed against the crane says "Move the crane" (was "Blocked by the crane platform").
+of the chest lift" (new); the floor hoist pushed against the crane says "Move the crane" (was "Blocked by the crane platform"); a long part turned on the
+hoist's hook where it has no room says "No room to turn" (new; before, it turned into what stood there); "Unhook" with a part in the hands says "Hands
+full" (new; before, it let go).
 
 ## Cockpit mounts — 2026-12-29
 

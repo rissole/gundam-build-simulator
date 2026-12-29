@@ -390,7 +390,9 @@ func controls() -> Array[Dictionary]:
 		var verb := "unhook" if uid == load_uid else "hook"
 		var part: Node3D = bodies[uid] if bodies.has(uid) else _shown(uid)
 		var extra := {"point":(bodies[uid].global_transform if bodies.has(uid) else _stands(uid))*Vector3(0,.03,0),"allowed":[part,body],"allow_body_hit":true,
-			"verb":"Unhook" if uid == load_uid else "Hook on","outline":true,"manual_command":verb}
+			"verb":"Unhook" if uid == load_uid else "Hook on","outline":true,"manual_command":verb,
+			# Aimed at it is meant, not a place in the work behind it that takes a screw left in the pocket.
+			"on_work":true}
 		if _on_cart(uid):extra.allowed = [_cart().body,body]
 		elif not bodies.has(uid):
 			var bin: Node3D = game.bins[_kind(uid)]
@@ -436,7 +438,9 @@ func action_error(action: String) -> String:
 			if not laid.has(uid) and not waiting.has(uid):return "Unknown floor hoist control."
 			return Refusal.HANDS_FULL if game.model.hands_occupied() else _hook_error(uid)
 		"turn":return Refusal.HANDS_FULL if game.model.hands_occupied() else _turn_error(_turned_for())
-		"unhook":return "" if seated else ask(["lower"],"Lower the %s"%_named(load_uid))
+		"unhook":
+			if game.model.hands_occupied():return Refusal.HANDS_FULL
+			return "" if seated else ask(["lower"],"Lower the %s"%_named(load_uid))
 	return "Unknown floor hoist control."
 
 func request(action: String) -> String:
