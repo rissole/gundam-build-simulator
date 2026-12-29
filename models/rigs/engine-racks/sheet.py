@@ -39,5 +39,21 @@ def pits():
         shot('pit%d'%i,(-.85,1.63,1.83 if i==1 else (-2.98 if i==2 else -2.38)),(0,.67 if i==2 else .02,0),42,(528,482))
 
 
+def racks():
+    from seats import plates, swing
+    from math import radians
+    for i in (0,1):
+        scene.hall()
+        nodes = fixture('engine_plate_rack')
+        for name,o in nodes.items():
+            if name.startswith('Rest') and int(name[-2])<2*i:
+                o.rotation_mode = 'XYZ'
+                o.rotation_euler.z = radians(swing(name))
+        metal(list(plates(b))[2*i:])
+        shot('plate%d'%i,(1.17,1.63,2.47),(0,.47,0),36,(792,550))
+
+
 if __name__=='__main__':
+    sys.path.insert(0,str(HERE))
+    racks()
     pits()
