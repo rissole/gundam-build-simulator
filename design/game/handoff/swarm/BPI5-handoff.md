@@ -1,6 +1,6 @@
 # BPI5 booster chambers: handoff
 
-Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645d65`. Pages c1 to c6 are done (below); c5 and c6 are in review.
+Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645d65`. Pages c1 to c6 are done and reviewed; c7 to c9 are built (below).
 
 ## From c7 to the chamber's end
 
@@ -19,6 +19,15 @@ Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645
 - **Shelves:** every number has its place kept in aisle 8 by WB3's plan. No limit goes up.
 - **Order:** all of chamber 1 first, then chamber 2, which its Swap finishes in one go, as in `chamber.md`. Each slice gets its own stage, so c7 can be played without building c3 to c6, and chamber 2 gets a stage where the Swap shows at once.
 - **Agreed with the coordinator:** "Booster chambers" still starts in the picker and ends on a finished page; the checklist's items get their new stage, step and title in the same commit; the Swap glows on the second chamber when its stage loads. The frames, pads and paint marks for c15 are being modelled. The turn button is ours: the kit's hold button, and say so before slice 4 if the platform's panel has no room.
+
+## Injector pages: c7 to c9 of chamber 1, and chamber 2's own stage
+
+- Three stages now: "Booster chambers" (chamber 1, c3 to c6), "Booster injectors" (c7 to c9, starts with the chamber lined) and "Second booster chamber" (starts with chamber 1 done). `build_stages.gd CHAMBER_BUILT` says how far each start is built.
+- **The swirler** is a build of its own (`booster_swirler_1/2`), laid flat on the low bed where the jacket and liner stood. Rings, then twelve vanes, then both hands lower it in.
+- `chamber.json`'s `inner` lists what goes into a chamber whole (jacket, liner, swirler); the bed and the Swap both read it.
+- The Swap on the second chamber glows from its page's start while it is offered (`chamber_build.gd manual_control_entries`), until the player picks up the first piece by hand.
+- **The review of `2b645d65`:** fixed on `swarm/BPI4`, one commit a fault, and merged here.
+- Test: `chamber_injector_test`; cue cases `cue_booster_injectors` and `cue_booster_chamber_second` on GitHub.
 
 ## Slice three: pages c5 and c6 of both chambers
 
@@ -74,9 +83,9 @@ Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645
 - Flares aren't stock: they are counted as `parents` of `chamber.json` in `robot_content_test`, `core_parts_test`, `parts_hall_test` and `review_rules.py`. Later parents need nothing more.
 - `chamber_haul_test` walks both wide rings from aisle 8. The parts trolley parks across WB3's way at z -0.22, so the walk goes west at z 0.5.
 
-## Next: c7
+## Next: c10
 
-Page 7 in `design/torso/backpack/parts/chamber.md`. Each new page adds its slots after the liner's.
+Page 10 in `design/torso/backpack/parts/chamber.md`. Each new page adds its slots after the igniters'.
 
 ## Dead ends
 

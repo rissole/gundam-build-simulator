@@ -1,7 +1,8 @@
 extends WorkshopEquipment
 ## The two combustion chambers on the low bed. Each piece goes on the chamber whose place is lit, the
 ## second chamber may be swapped for a finished one, and the cooling jacket is turned home by hand
-## under the fuel ring's teeth. A jacket or a liner stands upside down on the bed for its seals.
+## under the fuel ring's teeth. A jacket or a liner stands upside down on the bed for its seals, and
+## the air swirler is put together there.
 const FinishedCopy = preload("res://scripts/finished_copy.gd")
 const RigTarget = preload("res://scripts/rig_target.gd")
 const FIRST := "booster_chamber_1"
@@ -17,8 +18,8 @@ const TRAVEL := PI/6
 ## Arrowheads outside its rim show the way round and how far is left: a turn of a round part shows nothing.
 const HEADS := 3
 const HEAD_AT := Vector2(.36,.14)
-## Where the seals go on: the second wedge ring's place on the bed's deck, its middle half the
-## jacket's height up. The liner is as high.
+## Where what goes in whole is made ready: the second wedge ring's place on the bed's deck, its middle
+## half the jacket's height up. The liner is as high.
 const REST := "chamber_bed_rest"
 const REST_AT := Vector3(1.82,.4335,2.05)
 const WEDGE := "BP-156__002"
@@ -48,7 +49,8 @@ func setup(workshop: Node) -> void:
 	place.set_meta("player_name","low bed")
 	add_child(place)
 	place.global_position = REST_AT
-	place.set_meta("accepts_builds",["booster_jacket_1","booster_jacket_2","booster_liner_1","booster_liner_2"])
+	var inner: Array = chambers.values()[0].spec.inner.map(func(sid):return "booster_"+sid)
+	place.set_meta("accepts_builds",game.builds.keys().filter(func(id):return game.model.assemblies[id].definition in inner))
 	place.set_meta("station_error",_rest_error)
 	place.set_meta("work_volume",Vector3.ONE*3.0)
 	place.set_meta("work_radius",1.5)
@@ -121,10 +123,10 @@ func request(action: String) -> String:
 	if error.is_empty() and action.begins_with("swap:"):_swap()
 	return error
 
-## The jacket and the liner the second chamber gets, by slot: the ones not in the first.
+## What the second chamber gets whole (jacket, liner, swirler), by slot: the ones not in the first.
 func _inner() -> Dictionary:
 	var result := {}
-	for sid in [chambers[SECOND].spec.jacket,chambers[SECOND].spec.liner]:
+	for sid in chambers[SECOND].spec.inner:
 		var wanted: String = game.model.slot_definition(SECOND,sid).assembly
 		result[sid] = game.builds.keys().filter(func(id):return game.model.assemblies[id].definition == wanted and game.model.assemblies[id].parent.is_empty())[0]
 	return result
@@ -211,7 +213,12 @@ func _entries(action: String) -> Array[Dictionary]:
 
 func way_controls(way: Array) -> Array[Dictionary]:return _entries(str(way[0]))
 
+## The finished chamber is lit while its page's first piece isn't in hand: then that piece's place is.
 func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
+	if objective.op == "fit":
+		var carried: Array = game.model.pockets+[str(game.model.items.get(game.model.held_item(),{}).get("kind",""))]
+		if not _offer() or not _shortage().is_empty() or objective.slots.any(func(sid):return game.model.slot_definition(SECOND,sid).accepts in carried):return []
+		return _entries("swap:"+SECOND)
 	return _entries(str(objective.command)+":"+str(game.manual_progress.tracked().get("owner","")))
 
 func refresh_ghost() -> void:

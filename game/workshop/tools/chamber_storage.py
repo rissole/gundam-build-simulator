@@ -12,7 +12,7 @@ from workshop_zones import ASSETS, euler_basis
 # already have a drawer in the common bank. BP-156 waits on the bed.
 # Keep H-12035 low and H-10035 to the right, so that a side look at the inlet elbow still takes it.
 WEST = [
-    ("m", pump_storage.bp(152, 153, 154, 155, 160) + [None]*12 +
+    ("m", pump_storage.bp(152, 153, 154, 155, 160, 166, 168, 170) + [None]*9 +
      ["D-10030", None, None, "H-10035", None, "H-12035"]),
     ("P", ["BP-151"]),
     ("P", ["BP-161"]),
@@ -20,9 +20,9 @@ WEST = [
     ("L", ["BP-162", "BP-163"]),
 ]
 EAST = [
-    ("L", [None, None]),
-    ("s", ["BP-158", None, None]),
-    ("s", ["OR-327", None, "OR-410"]),
+    ("L", ["BP-164", None]),
+    ("s", ["BP-158", "BP-165", "BP-167"]),
+    ("s", ["OR-327", "BP-169", "OR-410"]),
 ]
 STOCK = [pn for _, places in WEST+EAST for pn in places if pn]
 RUN = dict(pump_storage.RUN, west=pump_storage.WEST+WEST, east=pump_storage.EAST+EAST)
@@ -34,6 +34,7 @@ PAD = .44
 # Where a jacket or a liner stands upside down for its seals: the second wedge ring's place, once
 # that is on its screw ring (scripts/chamber_build.gd).
 REST = "chamber_bed_rest"
+DECK, REST_Y = .30, .4335
 
 
 def ring_shelf(doc):

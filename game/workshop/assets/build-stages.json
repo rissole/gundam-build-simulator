@@ -203,7 +203,21 @@
       "title": "Booster chambers",
       "group": "torso",
       "modules": ["backpack"],
-      "you_do": "Build both chambers on the low bed, up to the copper liner."
+      "you_do": "Build the first chamber on the low bed, up to the copper liner."
+    },
+    {
+      "id": "booster_injectors",
+      "title": "Booster injectors",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Fit the first chamber's air swirler, injectors and igniters."
+    },
+    {
+      "id": "booster_chamber_second",
+      "title": "Second booster chamber",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Swap in a finished second chamber, or build it."
     },
     {
       "id": "backpack",
