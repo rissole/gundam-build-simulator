@@ -42,7 +42,8 @@ const PATHS={"outer_stay":[Vector3(-.6,0,0)],"inner_stay":[Vector3(.6,0,0)],"inn
 	"outer_calf_stay":[Vector3(-.5,0,0)],"inner_calf_stay":[Vector3(.5,0,0)],"inner_shell":[Vector3(.6,0,0),Vector3(0,0,-2.0)],
 	"inner_hatch":[Vector3(.4,0,0)],"inner_hatch_pin":[Vector3(0,1.1,0)],
 	"outer_shell":[Vector3(-.6,0,0),Vector3(0,0,-2.0)],"outer_hatch":[Vector3(-.4,0,0)],"outer_hatch_pin":[Vector3(0,1.1,0)],
-	"outer_cheek":[Vector3(-.5,0,0),Vector3(0,3.0,0)],"rear_inner_plate":[Vector3(0,0,.5),Vector3(0,3.0,0)],"rear_outer_plate":[Vector3(0,0,.5),Vector3(.5,0,0),Vector3(0,3.0,0)]}
+	"outer_cheek":[Vector3(-.5,0,0),Vector3(0,3.0,0)],"rear_inner_plate":[Vector3(0,0,.5),Vector3(0,3.0,0)],"rear_outer_plate":[Vector3(0,0,.5),Vector3(.5,0,0),Vector3(0,3.0,0)],
+	"front_plate":[Vector3(0,0,-1.1),Vector3(0,3.0,0)]}
 ## A plate rests on its stay: its last few millimetres are contact.
 const REST=.006
 ## How far a driver needs in front of a bolt head.

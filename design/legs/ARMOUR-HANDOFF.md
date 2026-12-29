@@ -2,7 +2,7 @@
 
 Thigh: on `main`. Knee: branch `worktree-agent-a03c131b4dc5208d6`, not merged.
 
-**Next:** the kneecap shield LG-300 (see Measured), the front thigh plate LG-200, the last thigh pair LG-260-A/B (waits for the user's answer below), then the rest of the calf.
+**Next:** the kneecap shield LG-300 (see Measured), then the rest of the calf.
 
 **Plate stands:** the four share one low floor frame (0.12 m high), so they count as one obstacle with the right pauldron's stand. Layout: 89 islands and 29 narrow gaps, exactly the limits; any new free-standing stand goes over. `author_workshop_blockout.py` `_plate_stand_frame` makes the frame from the posts (`rack_ties` on `outer_cheek`). The stands themselves didn't move: at x −7.93 instead of −7.83 the inner plate's spreader can't come down.
 
@@ -18,6 +18,8 @@ Thigh: on `main`. Knee: branch `worktree-agent-a03c131b4dc5208d6`, not merged.
 | LG-270-L, LG-271-L rear stays | gantry rear deck | hand, 2 bolts each; lower bolts easiest crouched |
 | LG-210-L outer | gantry | ridden crane, 8 screws (4 M36, 4 M24) |
 | LG-225-L, LG-220-L rear | gantry | ridden crane, M36 screws |
+| LG-260-A, LG-260-B front brackets | gantry front deck | hand, 4 bolts each; the lower ones crouched |
+| LG-200 front | gantry, both fronts open | ridden crane; then the lower front shut, 8 screws from its deck (4 M36, 4 M24) |
 | LG-125 ×2 neck collar | leg rig table | hand, 4 M24; every half before any bolt |
 | LG-240-L, LG-242-L hip lugs | leg rig table | hand, 2 M24 each; before the stays, which cover their bolts |
 | LG-482-L, LG-483-L calf stays | leg rig table | hand, 2 M24 each; the inner one after the harness clamps it covers |
@@ -27,8 +29,6 @@ Thigh: on `main`. Knee: branch `worktree-agent-a03c131b4dc5208d6`, not merged.
 | LG-460-A outer calf hatch, LG-461 hinge pin | leg rig table | hand, one M12 screw in the pin; then the leg clamps close and the hip clamp opens |
 
 ## Still pops on at docking
-- LG-200: needs a lower front standing place at the gantry, or a split plate.
-- LG-260-A/B: need the beam-brace decision below.
 - Knee: LG-300 (below).
 - Calf: front stays LG-480, front plate LG-400, grab rails LG-470, rear LG-420 and LG-430. Where each goes on: [L1b-access](../game/handoff/swarm/L1b-access.md).
 - Whole right leg: waits until the left is settled.
@@ -37,7 +37,7 @@ Thigh: on `main`. Knee: branch `worktree-agent-a03c131b4dc5208d6`, not merged.
 - LG-210: not at the rig. With the leg clamps released only the foot clamp holds the leg; the hip clamp in note H4 is parked with no player control. Clear at the gantry.
 - LG-270/271 and LG-220/225: reach, path and crane clear at the gantry.
 - LG-260: the player can stow the beam brace once the flange is bolted, and it then clears. But the rig won't travel or rise unless every brace is locked, and the locked brace hits LG-260. At the gantry the lower bolts are out of reach.
-- LG-200: 0.99 m deep against a slot of about 0.5 m at the gantry; its path hits PV-505, PV-502 and the cylinders, and six lower screws can't be reached. At the rig it covers hip and lower cylinder pins needed for docking.
+- LG-200: 0.99 m deep against a slot of about 0.5 m between the hip and the gantry's lower leaf. With that leaf open it comes down 1.1 m in front of its seat and straight back, clear of the hip, the leg and both brackets. At the rig it covers hip and lower cylinder pins needed for docking.
 
 - LG-155: the beam brace's drawn fixed bar and arm start at Y 5.579 (were 5.565), 2 mm over the stop; their solids at 5.58, 3 mm over it. The contact pad is unchanged. Its shoe parks at 5.66 (was 5.62).
 - LG-155 and the knee brace: its drawn sliding pad went through the stop and its bolts over the last 17% of the stroke. It is now smaller (73 × 80 mm, was 130 × 110, no lip), rides 15 mm further back and comes in over the last 12 mm. Drawing only: solids, handle, stroke, lock and refusals are the same.

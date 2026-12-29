@@ -44,6 +44,7 @@ KINDS = {
     "LG-210-L": ("Outer thigh plate", "equipment"),
     "LG-225-L": ("Inner rear thigh plate", "equipment"),
     "LG-220-L": ("Outer rear thigh plate", "equipment"),
+    "LG-200": ("Front thigh plate", "equipment"),
     "LG-330": ("Knee bearing cover", "two_hand"),
     "LG-320-L": ("Outer knee guard", "two_hand"),
     "LG-325-L": ("Inner knee guard", "two_hand"),
@@ -373,6 +374,12 @@ PLATES = {
                                      cells=([6.117, 6.17, 6.20, 6.30, 6.46, 6.70, 6.88, 7.05, 7.30, 7.65, 8.013],
                                             [-.845, -.78, -.715, -.64, -.60, -.48, -.38, -.314]))
        for side, hand, step in [("outer", "A", "H06"), ("inner", "B", "H07")]},
+    # Over both brackets, four screws into their pads, and between the side plates. Its wings
+    # stand in front of both side plates' front screws.
+    "front_plate": dict(part="LG-200", bolts=["S-36140", "S-24090"], requires=[*(f"{side}_front_bracket/bolt_{n}" for side in ("outer", "inner") for n in range(1, 5)),
+                                                                             *(f"outer_cheek/bolt_{n}" for n in range(1, 9)), *(f"inner_cheek/bolt_{n}" for n in range(1, 5))],
+                        group="thigh_armour_shell", docked=True, across=True, step="D04", waits_on=[],
+                        cells=([5.728, 5.95, 6.3, 6.65, 7.0, 7.4, 7.8, 8.15, 8.36, 8.506], [-1.15, -1.0, -.85, -.7, -.6, -.5, -.3, .3, .5, .6, .7, .85, .999])),
 }
 # The crane plates' stands in the module stores, one island north of the chest lift's ground
 # (KEEP_CLEAR in workshop_zones.py) and west of the way out of the outer calf stay's end bay, each plate turned as it hangs or lies on the
@@ -422,6 +429,13 @@ STANDS = dict(
                           points=dict(plate_left=[-.7, 8.1, .935], plate_right=[-.35, 8.1, .935]), normal=[0, 0, 1],
                           posts=[[-.7, .78], [-.45, .78]], out=[[.5, 0, .5], [0, 0, .5]],
                           rig=[.4, 0, .55], clearance=1.6, spreader=[[-.18, 0, 0], [.18, 0, 0]], side=[-1, 0, 0], offset=3.2, deck_y=-1.45, lamps=[[-.95, 7.0, 1.7], [-.2, 7.0, 1.7]]),
+    # In Leg parking, by the hall's wall: the way there from the crane's console, and from there to the
+    # leg's front, passes both leaves of the lower gantry. 0.99 m deep, the plate can't come down between
+    # the hip and the shut leaf, so that front stands open.
+    front_plate=dict(support="front_thigh_plate_stand", place="Front thigh plate stand", at=[23.6, 8.7],
+                     points=dict(plate_left=[-.3, 8.1, -.961], plate_right=[.3, 8.1, -.961]), normal=[0, 0, -1],
+                     posts=[[-.71, -.36], [.66, -.36]], out=[[0, .9, -1.1], [0, 0, -1.1]], fronts=["lower"],
+                     rig=[0, 0, -.35], clearance=1.6, spreader=[[-.15, 0, 0], [.15, 0, 0]], side=[-1, 0, 0], offset=3.3, deck_y=-1.45, lamps=[]),
 )
 # A standing plate's lowest point above the floor: its top stays under the leg
 # members' crane corridor (workshop_zones.py CORRIDORS).
@@ -659,11 +673,14 @@ def document():
         assert bool(seats) == bool(plate["bolts"]), node
         for n, (seat, axis, family) in enumerate(seats, 1):
             k = max(range(3), key=lambda i: abs(axis[i]))
-            assert abs(axis[k]) > .999, (node, axis)
             # The model's axis may point either way along the hole: outward is away from the leg's middle.
             sign = 1 if seat[k] > 0 else -1
             along = lambda d: [sign * d if i == k else 0.0 for i in range(3)]
             name = "xyz"[k]
+            if abs(axis[k]) < .999:  # square to a sloping face: the front plate's ribs
+                sign = math.copysign(1, axis[k] * seat[k])
+                along = lambda d: [sign * d * v for v in axis]
+                name = [r(v) for v in axis]
             outer, bore, thick = WASHERS[WASHER[family]]
             shank, length = BOLTS[family]
             washer, bolt = f"{sid}/washer_{n}", f"{sid}/bolt_{n}"
@@ -692,7 +709,8 @@ def document():
                          milestone=sid + "_secured", position=at, seat=origin, points={k: local(p) for k, p in crane["points"].items()}, contacts=contacts)
             if "at" in crane:
                 entry.update(docked=True, out=crane["out"], normal=crane["normal"], rig=crane["rig"], clearance=crane["clearance"], spreader=crane["spreader"],
-                             side=crane["side"], offset=crane["offset"], deck_y=crane["deck_y"], lamps=[local(p) for p in crane["lamps"]])
+                             side=crane["side"], offset=crane["offset"], deck_y=crane["deck_y"], lamps=[local(p) for p in crane["lamps"]],
+                             **{k: crane[k] for k in ("fronts",) if k in crane})
             else:
                 entry.update({k: crane[k] for k in ("approach_out", "clearance", "side", "offset", "on", "clamps", "leg_pose", "travel") if k in crane})
             cranes.append(entry)
@@ -714,18 +732,22 @@ def document():
         done = dict(machine="service_crane", task=sid, phase="released")
         ride = lambda command: dict(op="operate", machine="service_crane", command=command, task=sid, completed_by=dict(done))
         # Over the gantry's front the hook needs the upper leaves open.
-        front = [dict(op="operate", machine="workshop_access", command="upper_open", completed_by=dict(done))] if PLATES[sid].get("docked") else []
+        gantry = lambda command, by: dict(op="operate", machine="workshop_access", command=command, completed_by=by)
+        front = [gantry("upper_open", dict(done))] if PLATES[sid].get("docked") else []
+        # `fronts` opens from the 8.4 m deck, so before the ride; shut again it is the deck the screws are turned from.
+        deck = [gantry(f + "_open", dict(done)) for f in STANDS[sid].get("fronts", [])]
+        shut = [gantry(f + "_close", dict(all=[dict(owner=OWNER, slot=s) for s in fasteners(sid)])) for f in STANDS[sid].get("fronts", [])]
         name = KINDS[PLATES[sid]["part"]][0]
         step_id = lambda n: "%s%02d" % (step[0], int(step[1:]) + n)
         return [
             page("Deliver the " + name, goal, [sid],
                  [dict(op="operate", machine="leg_rail", command=c, completed_by=dict(done), **hide) for c, hide in rig]
-                 + [ride(c) for c in ("ride_call", "ride_pickup", "ride_engage")] + front + [ride("ride_carry"),
+                 + deck + [ride(c) for c in ("ride_call", "ride_pickup", "ride_engage")] + front + [ride("ride_carry"),
                   dict(op="seat", slot=sid, task=sid, via=dict(machine="service_crane", command="ride_seat"),
                        requires_state=dict(machine="service_crane", task=sid, phase="arrived"), completed_by=dict(done)), ride("ride_release")],
                  [uids.get(c, c) for c in context], step_id=step_id(0), machine_scope=dict(service_crane=dict(task=sid)),
                  completed_by=dict(all=[dict(owner=OWNER, slot=sid), dict(done)])),
-            page("Fasten the " + name, "Fit a washer and a captive screw in each hole.", fasteners(sid), [dict(op="fit", slots=fasteners(sid))], [uids[sid]], step_id=step_id(1)),
+            page("Fasten the " + name, "Fit a washer and a captive screw in each hole.", fasteners(sid), shut + [dict(op="fit", slots=fasteners(sid))], [uids[sid]], step_id=step_id(1)),
         ]
 
     def by_hand(title, goal, plates, step, context, facing_up="", last=()):
@@ -910,6 +932,7 @@ def document():
         *delivery("outer_cheek", "Crane LG-210-L from its stand onto the outer stay.", "A05", ["outer_stay"]),
         *delivery("rear_inner_plate", "Crane LG-225-L from its stand onto the inner rear stay.", "A32", ["rear_inner_stay"]),
         *delivery("rear_outer_plate", "Crane LG-220-L from its stand onto the outer rear stay.", "A30", ["rear_outer_stay"]),
+        *delivery("front_plate", "Crane LG-200 from its stand onto both front brackets.", "D04", ["outer_front_bracket", "inner_front_bracket"]),
     ]
     # The shin's wiring (author_leg_wiring.py) goes on before the armour.
     milestones = json.loads((ASSETS / "leg-wiring.json").read_text())["assembly_patches"][OWNER]["set"]["milestones"]

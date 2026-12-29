@@ -328,6 +328,13 @@ def units(layout, hip):
         if plate:  # upright beside it, for the hanging leg
             at = plate["source_pose"]["position"]
             unit("thigh_plate_stand", "stores").add(rect(at[0], at[2], w, d), 2.96)
+    plate = layout["crane"]["tasks"].get("front_plate")
+    if plate:  # tied to the wall column
+        at = plate["source_pose"]["position"]
+        stand = unit("front_thigh_plate_stand", "leg_parking")
+        stand.add(rect(at[0], at[2], 2.3, 1.0), 2.98)
+        for tie in plate["rack_ties"]:
+            stand.add(rect(tie["center"][0], tie["center"][2], tie["size"][0], tie["size"][2]), .12)
 
     rail = W["rail"]
     table = rail["table"]

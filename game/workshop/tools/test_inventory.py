@@ -47,6 +47,7 @@ ROUTINE = (
     'leg_armour_test',  # Left leg armour: order, coverage, each plate's path and its model (playtest 2026-12-24: it popped on).
     'leg_armour_gantry_test',  # The plates fitted on the hanging leg: way in, and real aim and clicks from the deck.
     'gantry_bracket_input_test',  # Hip pins in, both front outriggers fastened at the lower gantry.
+    'front_plate_input_test',  # The front thigh plate ridden in between both open fronts, then screwed on from the shut lower one.
     'leg_armour_ride_test',  # The outer thigh plate ridden in to the hanging leg and screwed on from the decks.
     'leg_save_test',  # The left leg part-built, finished on the rig and docked through the game's own save and load.
     'leg_save_docked_test',  # leg_save_test's finished leg goes on to its dock, saved and loaded at both ends.
@@ -437,6 +438,7 @@ STAGED = {
     'leg_armour_gantry_test': 'left_leg_hung',
     'leg_armour_ride_test': 'left_leg_hung',
     'gantry_bracket_input_test': 'left_leg_hung',
+    'front_plate_input_test': 'left_leg_plated',
     'hip_cylinder_aim_visibility_test': 'hip_cylinders_a',
     'knee_cylinder_bench_test': 'left_leg_build',
     'knee_cylinder_fit_test': 'left_leg_build',
@@ -571,7 +573,8 @@ CUE_WALKS = {
     'cue_left_calf_10': 'left_calf:27:9999',
     'cue_hip_cylinders_a': 'hip_cylinders_a',
     'cue_left_leg_dock_1': 'left_leg_dock:1:10',
-    'cue_left_leg_dock_2': 'left_leg_dock:11:9999',
+    'cue_left_leg_dock_2': 'left_leg_dock:11:22',
+    'cue_left_leg_dock_3': 'left_leg_dock:23:9999:left_leg_plated',
     'cue_right_leg_build': 'right_leg_build',
     'cue_hip_cylinders_b': 'hip_cylinders_b',
     'cue_right_leg_dock_1': 'right_leg_dock:1:10',

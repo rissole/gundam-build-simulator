@@ -43,7 +43,7 @@ func brackets() -> void:
 		expect(await driver.walk(at+Vector3.BACK*2.2,220) and not game.model.held_item().is_empty(),"carry "+kind+" out of the end bay")
 		if not await seat_from_deck(sid):return
 		var held: String=game.equipment.removal_gate_error("pelvis","cylinder_3/lower_pin")
-		expect(held.begins_with("Leave the "),"the fitted bracket keeps the pin home: "+held)
+		expect(held.begins_with("Held by the "),"the fitted bracket keeps the pin home: "+held)
 		scene=await looked(FRONT)
 		for n in range(1,5):
 			var washer: String=sid+"/washer_"+str(n)
@@ -51,7 +51,7 @@ func brackets() -> void:
 			if n==1:
 				driver.select_kind("h-24090");await frames(3)
 				var wrong: String=game.model.placement_error(LEG,bolt,game.model.slot_definition(LEG,bolt).pose_source)
-				expect(wrong.begins_with("Fit the ") and not filled(bolt),"a bolt waits for its washer: "+wrong)
+				expect(wrong=="Washer first" and not filled(bolt),"a bolt waits for its washer: "+wrong)
 			driver.select_kind("washer");await frames(3)
 			if not await seat_from_deck(washer):return
 			driver.select_kind("h-24090");await frames(3)

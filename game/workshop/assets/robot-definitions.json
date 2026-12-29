@@ -7277,6 +7277,130 @@
                     "machine": "service_crane",
                     "task": "empty_pallet",
                     "phase": "delivered"
+                  },
+                  {
+                    "all": [
+                      {
+                        "owner": "pelvis",
+                        "slot": "left_leg"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "ring_1"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "ring_2"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "ring/washer_1"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "ring/bolt_1"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "ring/washer_2"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "ring/bolt_2"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "ring/washer_3"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "ring/bolt_3"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "ring/washer_4"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "ring/bolt_4"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "stop_half_1"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "stop_half_2"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "stop/washer_1"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "stop/bolt_1"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "stop/washer_2"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "stop/bolt_2"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "stop/washer_3"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "stop/bolt_3"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "stop/washer_4"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "stop/bolt_4"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "cylinder_1"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "cylinder_1/upper_pin"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "cylinder_1/lower_pin"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "cylinder_2"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "cylinder_2/upper_pin"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "cylinder_2/lower_pin"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "cylinder_3"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "cylinder_3/upper_pin"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "cylinder_3/lower_pin"
+                      }
+                    ]
                   }
                 ]
               }
@@ -7960,6 +8084,130 @@
                     "machine": "service_crane",
                     "task": "chest_store",
                     "phase": "delivered"
+                  },
+                  {
+                    "all": [
+                      {
+                        "owner": "pelvis",
+                        "slot": "right_leg"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "right/ring_1"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "right/ring_2"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "right/ring/washer_1"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "right/ring/bolt_1"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "right/ring/washer_2"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "right/ring/bolt_2"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "right/ring/washer_3"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "right/ring/bolt_3"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "right/ring/washer_4"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "right/ring/bolt_4"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "right/stop_half_1"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "right/stop_half_2"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "right/stop/washer_1"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "right/stop/bolt_1"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "right/stop/washer_2"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "right/stop/bolt_2"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "right/stop/washer_3"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "right/stop/bolt_3"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "right/stop/washer_4"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "right/stop/bolt_4"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "right/cylinder_1"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "right/cylinder_1/upper_pin"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "right/cylinder_1/lower_pin"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "right/cylinder_2"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "right/cylinder_2/upper_pin"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "right/cylinder_2/lower_pin"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "right/cylinder_3"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "right/cylinder_3/upper_pin"
+                      },
+                      {
+                        "owner": "pelvis",
+                        "slot": "right/cylinder_3/lower_pin"
+                      }
+                    ]
                   }
                 ]
               }

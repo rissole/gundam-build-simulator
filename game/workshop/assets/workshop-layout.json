@@ -35,7 +35,8 @@
         "shroud",
         "outer_cheek",
         "rear_inner_plate",
-        "rear_outer_plate"
+        "rear_outer_plate",
+        "front_plate"
       ],
       "empty_pallet",
       "right_foot",
@@ -1774,6 +1775,29 @@
               0.340865
             ]
           ]
+        },
+        "front_plate": {
+          "side": [
+            -1,
+            0,
+            0
+          ],
+          "offset": 3.3,
+          "deck_y": -1.45,
+          "boarding_offset": [
+            1.0,
+            0.035,
+            2.72
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
         }
       }
     },
@@ -2043,6 +2067,12 @@
         "supports": [
           "prep9",
           "prep10"
+        ]
+      },
+      "front_thigh_plate_stand": {
+        "title": "Front thigh plate stand",
+        "supports": [
+          "front_thigh_plate_stand"
         ]
       }
     },
@@ -10373,6 +10403,187 @@
             1.495966,
             1.749135
           ]
+        ]
+      },
+      "front_plate": {
+        "support": "crane_rigging",
+        "source_support": "front_thigh_plate_stand",
+        "load_uid": "LG-200__001",
+        "owner": "left_leg",
+        "slot": "front_plate",
+        "title": "Front thigh plate",
+        "secured": {
+          "milestone": "front_plate_secured"
+        },
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "plate_left": [
+            -0.2246,
+            0.9832,
+            -0.4552
+          ],
+          "plate_right": [
+            0.3754,
+            0.9832,
+            -0.4552
+          ]
+        },
+        "rack_contacts": [
+          [
+            -0.6346,
+            -1.3891,
+            0.1458
+          ],
+          [
+            0.7354,
+            -1.3892,
+            0.1458
+          ]
+        ],
+        "receiver_equipment": "leg_rail",
+        "up_y": 20.2168,
+        "magnetic_normal": [
+          0,
+          0,
+          -1
+        ],
+        "spreader_points": [
+          [
+            -0.15,
+            0,
+            0
+          ],
+          [
+            0.15,
+            0,
+            0
+          ]
+        ],
+        "rig_center_offset": [
+          0,
+          0,
+          -0.35
+        ],
+        "rig_clearance": 1.6,
+        "sweep_rig": true,
+        "mate_top_level": true,
+        "sign": false,
+        "source_pose": {
+          "position": [
+            23.6,
+            1.5892,
+            8.7
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            11.8246,
+            8.5168,
+            25.4942
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "distance": 1.1
+        },
+        "route_positions": [
+          [
+            23.6,
+            1.5892,
+            8.7
+          ],
+          [
+            23.6,
+            17.2168,
+            8.7
+          ],
+          [
+            23.6,
+            17.2168,
+            13.0
+          ],
+          [
+            11.8246,
+            17.2168,
+            13.0
+          ],
+          [
+            11.8246,
+            17.2168,
+            24.3942
+          ],
+          [
+            11.8246,
+            9.4168,
+            24.3942
+          ],
+          [
+            11.8246,
+            8.5168,
+            24.3942
+          ],
+          [
+            11.8246,
+            8.5168,
+            25.4942
+          ]
+        ],
+        "needs_front": [
+          "lower"
+        ],
+        "rack_ties": [
+          {
+            "center": [
+              24.3127,
+              0.06,
+              8.8458
+            ],
+            "size": [
+              2.8146,
+              0.12,
+              0.12
+            ]
+          },
+          {
+            "center": [
+              25.66,
+              0.06,
+              9.2779
+            ],
+            "size": [
+              0.12,
+              0.12,
+              0.7442
+            ]
+          }
         ]
       }
     },
