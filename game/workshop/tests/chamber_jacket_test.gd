@@ -23,6 +23,7 @@ func run() -> void:
 	expect(error.is_empty(),"setup: "+error)
 	var said: String = game.equipment.get_equipment("work_stands").send("chamber_bed_rest")
 	expect(said == "Use the low bed","a workbench sends the jacket to the bed: "+said)
+	await liner_early()
 	if await sealed("booster_jacket_1") and await seated("booster_jacket_1","jacket",2):
 		await locks_refused()
 		await turned_home()
@@ -31,6 +32,29 @@ func run() -> void:
 			await kept("the finished chamber")
 	expect(game.model.integrity_errors().is_empty(),"every piece is in one place: "+str(game.model.integrity_errors()))
 	finish("CHAMBER_JACKET")
+
+## The bed takes a liner before the jacket is on. Then the jacket is refused there, and the liner is
+## what is lit, with the jacket in the hands or not, until it is off the bed.
+func liner_early() -> void:
+	if not await hung("booster_liner_2"):return
+	var lit_up := func() -> Array:return game.manual_placement_guidance.placements().map(func(place):return place.get("pickup",""))
+	expect(tracked() == ["booster_jacket_1",0] and lit_up.call() == ["booster_liner_2"],"the liner on the bed is lit, to be taken off: "+str(lit_up.call()))
+	var point := middle("booster_jacket_1")
+	await aim("in the aisle, at the cooling jacket",point,Vector3(point.x+1.35,.025,point.z))
+	driver.tap(KEY_E);await frames(3)
+	build = "booster_jacket_1"
+	await to_hold()
+	game.hud.toast_time = 0
+	click();await frames(3)
+	expect(at("booster_jacket_1") == "held" and toast() == "Stand is taken" and lit_up.call() == ["booster_liner_2"],"the bed is taken, and the liner lit: '%s' %s"%[toast(),lit_up.call()])
+	driver.tap(KEY_Q);await frames(6)
+	build = "booster_liner_2"
+	if await grasped():
+		driver.tap(KEY_Q);await frames(6)
+	expect(lit_up.call() == ["booster_jacket_1"],"with the liner off, the jacket is lit again: "+str(lit_up.call()))
+	# Setup only: both back on their shelves for what follows.
+	for id in ["booster_jacket_1","booster_liner_2"]:game.components.place_at_home(id)
+	await frames(6)
 
 func filled_slot(sid: String) -> bool:return filled(FIRST,sid)
 
