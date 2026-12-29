@@ -1,6 +1,13 @@
 # BPI3 booster chambers: handoff
 
-Worktree `.claude/worktrees/BPI1`. Slice one is on `swarm/BPI3a`, slice two on `swarm/BPI3b`.
+Worktree `.claude/worktrees/BPI1`, branch `swarm/BPI3b`. Slice one (the chamber rings) is on main since `2a726aa8`. Slice two (the flares) is built and tested, not reviewed.
+
+## Do this first
+
+1. Merge main into `swarm/BPI3b`. The rings' code is the same on both. Expect conflicts in the playtest checklist (the question about the stand's arm moved to STEP 1), this page, and generated files: run their generators again, in the order under slice one.
+2. Push, and read GitHub's run. The last full run, 52425792722 on `9eb4ae67`, failed only `shelf_aim_deep_test`. That is mended: H-10035's drawer hid the inlet elbow from the side, and the count now has the flare's three shelves.
+3. Order the pictures: `look_shots.py photograph --out DIR --only flare-bed flare-screws flare-spokes flare-armour flare-done`. Run 52424331149 drew only `flare-bed` and `flare-done`: the other three asked for a workbench stand, and now have places in the hall.
+4. Tell the coordinator the commit, for a fresh review.
 
 ## Slice one: pages c1 and c2 of both chambers
 
@@ -24,10 +31,10 @@ Worktree `.claude/worktrees/BPI1`. Slice one is on `swarm/BPI3a`, slice two on `
 - **Measured in the game:** changing sides takes 0.2 s. For ten frames the arm's bearing stands off the yoke, by 0.08 m with the ring tipped 9° and 0.58 m at 69°. In 3,834 ways to hold the ring with the knob in sight, the arm never hides it; the cradle or the yoke does in 92, mostly from underneath, and turning the ring by at most 30° always shows it again. Nothing a page asks for is hidden, and the crane's lifting gear is clear of the stand.
 - `render_part_images.py` now knows K.Machined, K.Milled and K.Cast. Sixteen of the calf engine's pictures would come out lighter; they are left as they are.
 
-## The left leg's cue cases, split on `swarm/BPI3a`
+## The left leg's cue cases, split with slice one
 
 - Seven cases instead of eight. `_4` to `_7` start from `left_leg_lugged`, a save made once at page 22 (`tests/kit/stage_recipes.gd`). All 58 pages are in exactly one range.
-- Slice one is green at `9c0323df`, GitHub run 52398239645. The slowest of the seven took 92.9 s there. `tests/case_seconds.json` on `swarm/BPI3b` has that run's times.
+- `tests/case_seconds.json` has the times of GitHub run 52421558852. `chamber_bed_test`, `chamber_haul_test` and `cue_booster_chambers` have none yet: `python3 game/workshop/tools/ci_seconds.py <run id>` adds them after a green run.
 
 ## Slice two: pages c3 and c4 of both chambers, on `swarm/BPI3b`
 
@@ -35,7 +42,7 @@ Worktree `.claude/worktrees/BPI1`. Slice one is on `swarm/BPI3a`, slice two on `
 - Same generator chain as slice one, with `render_part_images.py` before `author_lettering.py` for new pieces. That script also redraws calf engine pictures that differ from main's: put those back.
 - The flares stand on the low bed from the start, on six pads each. They are parents on a support (`chamber_bed_1`, `chamber_bed_2`), as the chest base is on its lift, so hands can't lift them and the crane can take them for page c15.
 - The player works from the bed's two long sides. Each flare has eight screws, spokes and armour screws all round, and the aim points of the rings lie on the rim to the east.
-- Aisle 8: BP-160 and H-10035 in the west drawers, BP-161 in its own rack, BP-159 on the next shelf, BP-158 on the east side.
+- Aisle 8: BP-160 and H-10035 in the west drawers (H-10035 to the right, or it hides the inlet elbow from the side), BP-161 in its own rack, BP-159 on the next shelf, BP-158 on the east side.
 - The bed and its stools are WM1's models here too: six of the same stools under each flare, at radius 0.425, where its foot is flat from 0.392 to 0.475. Steel and frame pieces show K.Machined and K.Cast (`author_chamber.py BRIGHT`).
 - Finished work that its bench keeps for a later step offers no "E Carry" (`targeting.gd _done_and_kept`), for every bench.
 - Flares aren't stock: they are counted as `parents` of `chamber.json` in `robot_content_test`, `core_parts_test`, `parts_hall_test` and `review_rules.py`. Later parents need nothing more.
