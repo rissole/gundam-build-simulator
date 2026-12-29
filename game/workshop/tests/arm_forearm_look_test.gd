@@ -125,3 +125,27 @@ func fist(bench: Node) -> void:
 		if f==2.55:
 			var glove: Vector3 = mast.to_global(Vector3(1.7075,1.02,-1.96))
 			expect(eye.distance_to(glove)<game.REACH and ray(eye,glove)=="Glove","west glove visible and in reach")
+
+func check_finishes() -> void:
+	var finish = preload("res://scripts/robot_kit_finish.gd")
+	var counts := {}
+	var wrong := []
+	for group in [mast.trip.fixed,mast.trip.links,mast.trip.frame]:
+		for mesh in group.get_children():
+			for i in mesh.mesh.get_surface_count():
+				var source = mesh.mesh.surface_get_material(i)
+				if not source or not finish.FINISHES.has(source.resource_name):continue
+				var key: String = source.resource_name
+				counts[key] = counts.get(key,0)+1
+				if mesh.get_active_material(i)!=finish.material(key):wrong.append(mesh.name)
+	expect(wrong.is_empty() and counts.has_all(["K.Chrome","K.Steel","K.Bronze"]),"kit surfaces "+str(counts)+" wrong "+str(wrong))
+	var head = mast.rig.head.find_child("Head",true,false)
+	var a: Array = head.mesh.surface_get_arrays(0)
+	var seat := 0
+	var tails := 0
+	for i in a[Mesh.ARRAY_INDEX]:
+		if absf(a[Mesh.ARRAY_COLOR][i].a-.2)>.01:continue
+		if a[Mesh.ARRAY_VERTEX][i].length()>.36:tails += 1
+		else:seat += 1
+	expect(seat>0 and tails==0,"rubber seat retained without old pilot tails")
+	expect(mast.rig.head.get_node("PilotUnions").transform==Transform3D.IDENTITY,"pilot lines and sockets share the tipping head")

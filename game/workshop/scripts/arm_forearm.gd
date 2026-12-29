@@ -95,6 +95,7 @@ func build(owner_mast: Node) -> void:
 	guard.collision_mask = 0
 	for id in ["arms_frame","arms_elbow_simple","arms_elbow_forged"]:
 		var source: Node3D = load(Kit.DIR+"arm-mast/"+id+".glb").instantiate()
+		preload("res://scripts/robot_kit_finish.gd").apply(source)
 		for mesh in source.get_children():
 			var number := int(str(mesh.name).substr(3,3))
 			if number==262:

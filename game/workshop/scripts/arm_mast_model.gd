@@ -28,7 +28,29 @@ func _part(id: String, parent: Node3D, at := Vector3.ZERO, turn := Basis.IDENTIT
 	for mesh in root.find_children("*","MeshInstance3D",true,false):
 		var skip := ["rubber"] if mesh.name=="Carriage" else []
 		mesh.mesh = Kit.mesh(path,str(mesh.name),skip,{"lamp":"grip"})
+		if mesh.name=="Head":mesh.mesh = _without_pilots(mesh.mesh)
 	return root
+
+# The rubber seat shares a surface with the two pilot lines. Only the seat
+# lies inside the 357 mm ball socket. Keep its triangles and all metalwork.
+static var shell: ArrayMesh
+static func _without_pilots(source: ArrayMesh) -> ArrayMesh:
+	if shell:return shell
+	var arrays := source.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var colours: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var kept := PackedInt32Array()
+	var pad: Color = Kit.color("rubber")
+	for i in range(0,indices.size(),3):
+		var j := indices[i]
+		if points[j].length()>.36 and absf(colours[j].a-pad.a)<.01:continue
+		for k in 3:kept.append(indices[i+k])
+	arrays[Mesh.ARRAY_INDEX] = kept
+	shell = ArrayMesh.new()
+	shell.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+	shell.surface_set_material(0,Kit.material())
+	return shell
 
 func _hardware(parent: Node3D, model: String, only := "") -> void:
 	for piece in Kit.parts(model):
@@ -92,14 +114,18 @@ func _oil_unions() -> void:
 			Vector3(x,.205,.873)],.012,"rubber",8)
 		fittings.rod(Vector3(x,.202,.855),Vector3(x,.206,.881),.021,"steel",6)
 	fittings.commit(carriage,"OilUnions")
-	# Both pilot lines are on Head, independent of the spreading jaws.
-	# Seat the curved entries below the yellow web in a common manifold.
+	# The pilot hoses and both pairs of sockets tip as one with Head.
+	# Run below the web into the two steel collars, clear of the ring.
 	var pilot := Shape.new()
 	pilot.box(Transform3D(Basis.IDENTITY,Vector3(.414,.637,-.30)),Vector3(.12,.076,.148),"deep_slate")
 	for side in [-1,1]:
-		var socket := Vector3(.37,.634,-.30-side*.045)
-		var feed := Vector3(.16+side*.026,.524,-.178)
-		pilot.rod(socket.lerp(feed,.24),socket,.024,"steel",6)
+		var z: float = -.30-side*.045
+		var x: float = .16+side*.026
+		pilot.rod(Vector3(.308,.634,z),Vector3(.373,.634,z),.021,"steel",6)
+		pilot.rod(Vector3(x,.134,.421),Vector3(x,.134,.477),.019,"steel",6)
+		pilot.tube([Vector3(.334,.634,z),Vector3(.275,.634,z),
+			Vector3(x,.524,-.178),Vector3(x,.504,.12),Vector3(x,.401,.344),
+			Vector3(x,.286,.456),Vector3(x,.134,.395),Vector3(x,.134,.45)],.012,"rubber",8)
 	pilot.commit(head,"PilotUnions")
 
 func _box(at: Vector3, size: Vector3, frame := "", turn := Basis.IDENTITY) -> void:
