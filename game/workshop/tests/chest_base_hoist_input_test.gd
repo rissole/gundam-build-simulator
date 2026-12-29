@@ -5,7 +5,8 @@ extends "res://tests/kit/floor_hoist_section.gd"
 ## and the drive from the rack to the lift (floor_hoist_rack_input_test and its section have
 ## the way out of the rack).
 const RoundTrip=preload("res://tests/kit/save_roundtrip.gd")
-const BASE:="chest_base"
+## The build it brings to.
+var BASE:="chest_base"
 var page_title:="Rear feet"
 var said: Array[String]=[]
 

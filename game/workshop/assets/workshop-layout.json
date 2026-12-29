@@ -11369,6 +11369,11 @@
           ]
         ],
         "source_equipment": "chest_stands",
+        "level_contact": {
+          "lift": 0,
+          "seat": 0.6,
+          "rests": []
+        },
         "rig_adapter": "chest_stands",
         "handle_points": {
           "strap_left": [

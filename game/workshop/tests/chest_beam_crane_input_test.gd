@@ -19,7 +19,7 @@ func run() -> void:
 
 func fill_to(owner: String, until: String) -> void:
 	for page in game.runtime.definition(owner).manual:
-		if page.title==until:break
+		if until in page.slots:break
 		Staging.fill(game,owner,page.slots.filter(func(sid):return game.model.assemblies[owner].slots[sid].is_empty()))
 	await frames(6)
 
@@ -47,7 +47,7 @@ func beam() -> void:
 	expect(stands.action_error("down").is_empty(),"the stands may go down again")
 
 func rib(trip: String) -> void:
-	await fill_to(BASE,crane.tasks[trip].title)
+	await fill_to(BASE,crane.tasks[trip].load_uid)
 	expect(crane.next_trip()==trip and crane._ready_error(trip).is_empty(),"the crane goes for it next: "+crane.next_trip()+" "+crane._ready_error(trip))
 	ends_clear([trip],BASE);ways_clear([trip],BASE)
 	if not await ride_route(trip,ROUND_Z):return
