@@ -24,6 +24,17 @@ part of the left leg: both front brackets (H06, H07) and the front plate over th
   step shuts it. That page now also counts as done once every hip pin is home (`author_manual_progress.py`).
 - Hardware square to a sloping face: `author_leg_armour.py` writes the axis as a vector.
 
+- **The beam braces on the leg rig changed, on both legs. They were accepted, so this waits for the user's yes.** The
+  hanging leg keeps every brace locked, and the old one's bar ran 88 mm through each front bracket (measured on the drawn
+  models: 377 cm³ shared, the new one 0). The shoe now runs on two fixed guides: stroke 24 cm (was 64), handle at x 0.455
+  (was 0.77) and z -0.393 (was -0.5), parked at 5.696 (was 5.66), locked at 5.94 (was 6.30). Numbers:
+  `workshop-layout.json` `restraints`, key `beam`, from `author_workshop_blockout.py`; its drawing: `BRACES` in
+  `leg_holder_look.gd`. Pictures: `brace-parked` and `brace-locked` in `look_places.json`.
+- **"Crouch":** `targeting.gd` `crouch_first()` puts it in place of "Get closer" and "Can't see from here", for every target,
+  only on a prompt or a refused press. Choosing a target never asks.
+- **The lower gantry:** while a seated load is on the magnets its Close asks for "Release the magnets". Both bracket pages
+  ask for Close when the player has opened it again (`from_deck` in `author_leg_armour.py`).
+
 ## To regenerate
 
 `author_leg_prototype`, `author_leg_armour`, `author_knee_cylinders`, `author_engine_fit`,
@@ -42,4 +53,5 @@ state `left_leg_plated` is the hanging leg with everything but this plate.
 - The S-36140 drawer card shows its head beside its shank. `leg_source_geometry.gd` `_axis_basis` has no case for
   "z", so it draws such tubes upright. In play these screws come from their GLB. A fix there also turns the rings of
   the hip's lifting lugs (PV-C-LIFT, no GLB), which are accepted, so it waits for a decision.
-- Playtest questions and new text are in the report to the coordinator.
+- Playtest questions and new text: the checklist's "Left front thigh armour, 2026-12-29".
+- The plate's stand, a 3 m plate on small grey blocks, gets a shaped cradle from Astra later.

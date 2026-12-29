@@ -36,20 +36,20 @@ Thigh: on `main`. Knee: branch `worktree-agent-a03c131b4dc5208d6`, not merged.
 ## Measured
 - LG-210: not at the rig. With the leg clamps released only the foot clamp holds the leg; the hip clamp in note H4 is parked with no player control. Clear at the gantry.
 - LG-270/271 and LG-220/225: reach, path and crane clear at the gantry.
-- LG-260: the player can stow the beam brace once the flange is bolted, and it then clears. But the rig won't travel or rise unless every brace is locked, and the locked brace hits LG-260. At the gantry the lower bolts are out of reach.
+- LG-260: a leg travels, rises and hangs with every brace locked. The old beam brace ran through both brackets there: 88 mm of its 56 mm bar in each, 377 cm³ in all. The slimmer one (29 Dec) shares nothing with them. From the gantry's front deck the lower bolts are reached crouched.
 - LG-200: 0.99 m deep against a slot of about 0.5 m between the hip and the gantry's lower leaf. With that leaf open it comes down 1.1 m in front of its seat and straight back, clear of the hip, the leg and both brackets. At the rig it covers hip and lower cylinder pins needed for docking.
 
-- LG-155: the beam brace's drawn fixed bar and arm start at Y 5.579 (were 5.565), 2 mm over the stop; their solids at 5.58, 3 mm over it. The contact pad is unchanged. Its shoe parks at 5.66 (was 5.62).
+- LG-155: the beam brace's fixed bar and arm start at Y 5.598, drawn and solid, 21 mm over the stop (2 mm until 29 Dec). The contact pad is unchanged. Its shoe parks at 5.696 and locks at 5.94 (were 5.66 and 6.30 until 29 Dec).
 - LG-155 and the knee brace: its drawn sliding pad went through the stop and its bolts over the last 17% of the stroke. It is now smaller (73 × 80 mm, was 130 × 110, no lip), rides 15 mm further back and comes in over the last 12 mm. Drawing only: solids, handle, stroke, lock and refusals are the same.
 - Done 2026-12-24 (the real fork is in, `fork_fit_test`): the stops' plates touch its cheeks and their bolts end in its holes. The knee brace's pad now presses on the cheek's front end (Z +0.413 forward, height 5.49–5.55).
 - LG-300 stays attached: no gantry or rig place sees its screws. Rig: from a LOW walkway the eye is at 3.11 m; the upper screws show from 3.31 m, the lower ones from 3.76 m; HIGH walkways need the leg rolled to 180. Gantry, with the front thigh armour drawn: 5 places in reach on the 7.0 m deck and 5 on the 3.0 m deck, none sees them standing; one crouched place sees one screw. The aim check ignores the leg's own body, so the game would let it be screwed on unseen from the floor: not used.
-- LG-310: clear of both knee braces. The beam braces' shoes, slid back, are drawn 5 mm clear of it since they park at 5.66, but their solids still meet it, so its slot needs them home (`requires_state`) and they then can't be pulled back. With every brace home and the walkways LOW, bolts 1 and 3 show standing, 2 and 4 crouched. The game says nothing about crouching, as at the rear stays' lower bolts.
+- LG-310: clear of both knee braces. The beam braces' shoes, slid back, are drawn 5 mm clear of it since they park at 5.696, but their solids still meet it, so its slot needs them home (`requires_state`) and they then can't be pulled back. With every brace home and the walkways LOW, bolts 1 and 3 show standing, 2 and 4 crouched. The prompt says "Crouch" there, as at the rear stays' lower bolts.
 - Knee ram: its beam passes through the thin rods of the parked outer beam brace for a moment as it hoists away, on both legs. On `main` too; not touched.
 
 - Hip end: LG-120's collision solids still include the collar and front lugs (both legs share them), so every beam clearance is checked as if they were on.
 
 ## Decisions
-- Needs the user's yes: waive only the beam brace in the travel interlock once an outrigger is fitted (changes an accepted rule). Not built.
+- Needs the user's yes: the slimmer beam brace (29 Dec) in place of the accepted one. If it's a no, the old brace needs a way to be parked on the hanging leg before the brackets go on, which breaks today's rule that every brace stays home there.
 - Hip pins can't be undone while a gantry plate is on. Landed crane plates can't be undone, like every crane load.
 - Outer plate's platform rides on the rear side, the rear plates' on the outer side: other sides hit the orientation stair or the gantry.
 - Saves work within this version only. Loading older saves was dropped on the lead's instruction.
