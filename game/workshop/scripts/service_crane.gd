@@ -253,7 +253,9 @@ func console_entries() -> Array[Dictionary]:
 
 ## A machine stopped by the crane sends the player to the teleporter that takes it away (refusal.gd).
 func way_controls(way: Array) -> Array[Dictionary]:
-	return console_entries() if way == ["ride:teleport"] else super(way)
+	if way == ["ride:teleport"]:return console_entries()
+	# With the platform's controls in hand, Operate would only take them away again.
+	return super(way).filter(func(entry):return entry.action != "ride:operate" or not ride.controls_ui.is_open)
 
 ## E at the button. A second one while it goes down adds nothing.
 func _press_teleporter() -> String:

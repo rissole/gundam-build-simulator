@@ -111,6 +111,8 @@ func bottom() -> float:
 func turned(id: String, label: String) -> bool:
 	if not await at_button(label):return false
 	expect(prompt().detail == Refusal.RAISE_CRANE,label+"on its place it can't be turned: "+_said(prompt()))
+	await board()
+	await driven(label+"still low, ")
 	await hold_key(KEY_SPACE,func():return ride.phase == "fly")
 	expect(ride.carrying(),label+"lift: "+ride.blocked_reason+" "+crane.blocked_reason)
 	if not ride.carrying():return false
@@ -157,9 +159,20 @@ func turned(id: String, label: String) -> bool:
 	expect(prompt().key.is_empty(),label+"and no further: "+_said(prompt()))
 	return frames_.over == 1.0
 
+## With the crane's controls in hand the arrow is on the load's ghost, never on Operate.
+func driven(label: String) -> void:
+	var guide: Node = game.manual_control_guidance
+	var marker: Node3D = game.manual_cue_marker
+	for i in 20:
+		await frames(1)
+		var ghost: Variant = frames_.manual_target(guide.objective)
+		if ride.controls_ui.is_open and guide.marked == null and ghost is AABB and marker.pointed is Vector3 and ghost.has_point(marker.pointed):continue
+		expect(false,label+"driving, the arrow is on the ghost: %s %s %s"%[guide.marked,marker.pointed,ghost]);return
+	expect(true,label+"driving, the arrow is on the ghost")
+
 ## Before the button is pressed three arrowheads on the hoop, in the rider's view, show the way it goes.
 func arrows_true(label: String) -> void:
-	var heads: Array = frames_.arrows.ghost.get_children()
+	var heads: Array = frames_.arrows.ghost.get_children().filter(func(head):return head.visible)
 	expect(frames_.arrows.ghost.is_visible_in_tree() and heads.size() == 3,label+"arrowheads show the turn: %d"%heads.size())
 	if heads.size() != 3:return
 	var axis: Vector3 = frames_._axis(ride.load_frame)
