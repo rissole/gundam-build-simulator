@@ -105,6 +105,7 @@ func action_error(action: String) -> String:
 		return ""
 	if action.trim_prefix("kit:")==trip.step and trip.active():
 		if game.hands.occupied():return Refusal.HANDS_FULL
+		if trip.tool_blocked(trip.step):return "Path blocked"
 		return trip.reason
 	return kit_error(action.trim_prefix("kit:"),0)
 

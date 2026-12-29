@@ -16,6 +16,13 @@ func move_grip(id: String, x: float, f: float) -> void:
 		expect(mast.trip.progress>.35 and mast.trip.progress<.7,"partial "+id)
 		await checkpoint("partial "+id)
 		if not await take(mast,id,id):return
+	if id.begins_with("catch") or id.begins_with("screw"):
+		driver.look(game.camera.global_position+Vector3.UP*6-game.camera.global_basis.z*.5)
+		await travel(20,func():return mast.trip.progress>.32)
+		await let_go()
+		expect(mast.trip.step==id and mast.trip.progress>.3,"lift interrupted "+id)
+		await checkpoint("partial "+id)
+		if not await take(mast,id,id):return
 	var spec: Dictionary = mast.trip.handles[id]
 	var axis: Vector3 = mast.global_basis*spec.axis
 	var walking := id in ["draw","home"]
@@ -53,7 +60,7 @@ func spin(id: String, x: float, f: float, turns: float) -> void:
 func run() -> void:
 	await setup_trip("catch_top")
 	for end in ["top","low"]:
-		await move_grip("catch_"+end,-1.20,1)
+		await move_grip("catch_"+end,-1.30,1.28)
 		await move_grip("screw_"+end,1.95,-.80)
 		await spin("press_"+end,2.25,.38,5)
 	await move_grip("draw",1.30,.10)

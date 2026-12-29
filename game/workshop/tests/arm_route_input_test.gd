@@ -32,6 +32,7 @@ func run() -> void:
 		expect(mast!=null and mast.capture()==previous,"load the preceding mast and cart positions")
 		if failed():finish("ARM_ROUTE");return
 	await frames(4)
+	physics_frame.connect(sweep)
 	for i in range(first,SECTIONS.size() if section=="" else first+1):
 		var part: String = SECTIONS[i]
 		var page: Dictionary = game.manual_progress.tracked()
@@ -45,6 +46,8 @@ func run() -> void:
 		if folder!="":
 			game.save.path = folder.path_join(part+".json")
 			expect(game.save.save_now()=="",part+" saved")
+	physics_frame.disconnect(sweep)
+	expect(crossings.is_empty(),"moving meshes clear the player "+str(crossings))
 	finish("ARM_ROUTE")
 
 func failed() -> bool:return checks.any(func(c):return not c.passed)
@@ -122,7 +125,7 @@ func crank(id: String, x: float, f: float, turns: int) -> void:
 func _axles() -> void:
 	for end in ["top","low"]:
 		await path_to([[-1.2,2.7]])
-		await move_handle("catch_"+end,-1.20,1)
+		await move_handle("catch_"+end,-1.30,1.28)
 		await path_to([[-1.2,2.7],[1.24,2.7],[1.2,1.1],[1.95,.2]])
 		await move_handle("screw_"+end,1.95,-.80)
 		await path_to([[1.95,.2]])
@@ -154,3 +157,38 @@ func _return() -> void:
 	await move_handle("open_L",-1.40,.8)
 	await path_to([[-1.15,1.8],[1.15,1.8]])
 	await move_handle("home",1.78,.95)
+
+# Sample the actual walk, including the bar turns, folding supports, wheels,
+# pins, and both loads. Ignore stationary scenery and the destination ghost.
+var moving_meshes := []
+var previous_pose := {}
+var crossings := {}
+var vertices := {}
+
+func sweep() -> void:
+	if moving_meshes.is_empty():
+		for mesh in mast.find_children("*","MeshInstance3D",true,false):
+			if mesh.mesh and not mast.guide.goal.is_ancestor_of(mesh):moving_meshes.append(mesh)
+	var body: CollisionShape3D = game.player_collision
+	var capsule: CapsuleShape3D = body.shape
+	var dy := Vector3.UP*(capsule.height*.5-capsule.radius)
+	var a := body.global_position-dy
+	var b := body.global_position+dy
+	for mesh in moving_meshes:
+		if not is_instance_valid(mesh) or not mesh.is_visible_in_tree():continue
+		var at: Transform3D = mesh.global_transform
+		var was = previous_pose.get(mesh)
+		previous_pose[mesh] = at
+		if was==null or at.is_equal_approx(was) or crossings.has(mesh.name):continue
+		var bounds: AABB = at*mesh.mesh.get_aabb()
+		if bounds.grow(capsule.radius).intersects_segment(a,b)==null:continue
+		if not vertices.has(mesh.mesh):
+			var points := PackedVector3Array()
+			for i in mesh.mesh.get_surface_count():
+				points.append_array(mesh.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX])
+			vertices[mesh.mesh] = points
+		for v in vertices[mesh.mesh]:
+			var pt: Vector3 = at*v
+			if pt.distance_to(Geometry3D.get_closest_point_to_segment(pt,a,b))<capsule.radius:
+				crossings[mesh.name] = [mast.guide.cue,pt,game.player.global_position]
+				break

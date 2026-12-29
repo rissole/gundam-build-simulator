@@ -31,6 +31,7 @@ var holds := {}
 var table: Node3D
 var screw: Node3D
 var screw_rest: Transform3D
+var paths := {}
 var catcher: Node3D
 var valve: Node3D
 var guard := AnimatableBody3D.new()
@@ -257,6 +258,9 @@ func goal(id: String, target: float) -> void:
 func _move(target: float) -> void:
 	target = clampf(target,0,1)
 	if target==progress:return
+	if tool_blocked(step):
+		reason = "Path blocked"
+		return
 	# An input event can span a whole detent. Sample the outermost
 	# wrist edge through the arc even on a fast spin.
 	var arc: float = {"straight":2.5,"bend":.56,"level":.56,"draw":1.40,"home":1.046}.get(step,0.0)
@@ -347,30 +351,63 @@ func _cart_pose(lift: float) -> void:
 			var r: Vector3 = eye.get_parent().global_basis.inverse()*(pair[1-i].global_position-eye.global_position)
 			eye.rotation.x = (pair[i+2] as Vector3).signed_angle_to(r,Vector3.RIGHT)
 
+# Turn the tail upwards beside the bed, not out through the operator.
+# Keep the screw upright until the wheel has passed the hook-side stance.
+func _path(id: String) -> Array:
+	if paths.has(id):return paths[id]
+	var axle := TOP if id.ends_with("top") else TOP+Vector3(0,-RUN,-RUN)
+	var target := Transform3D(Basis.IDENTITY,axle)
+	var local: Transform3D = mast.global_transform.affine_inverse()
+	var path: Array
+	if id.begins_with("catch"):
+		var rest: Transform3D = local*cart.bed.find_child("Mount_Catcher",true,false).global_transform
+		var outside := rest.translated(Vector3.LEFT*.43)
+		var upright := Transform3D(Basis(Vector3.FORWARD,PI/2),Vector3(-.72,.39,axle.z))
+		path = [rest,outside,upright,target.translated(Vector3.LEFT*.12),target]
+	else:
+		var rest := local*screw_rest
+		var up := rest.translated(Vector3.UP*.09)
+		var clear := up.translated(Vector3.RIGHT*.29)
+		var level := Transform3D(up.basis,Vector3(1.24,.64,axle.z))
+		path = [rest,up,clear,level,target.translated(Vector3.RIGHT*.49),target.translated(Vector3.RIGHT*.41)]
+	paths[id] = path
+	return path
+
+func _along(path: Array, fraction: float) -> Transform3D:
+	var part := fraction*(path.size()-1)
+	var i := mini(floori(part),path.size()-2)
+	return mast.global_transform*path[i].interpolate_with(path[i+1],part-i)
+
+# Bound the cage, shaft, nut and spinner by capsules along the tool axis.
+# Include the entire stroke on re-grip (both directions are possible).
+# At most 2.6 m translation + pi * 1.65 m rotation per span. With
+# 128 intervals the nearest sample misses by at most 31 mm.
+func tool_blocked(id: String) -> bool:
+	var cage := id.begins_with("catch")
+	if not cage and not id.begins_with("screw"):return false
+	var body: CollisionShape3D = mast.game.player_collision
+	var capsule: CapsuleShape3D = body.shape
+	var half := Vector3.UP*(capsule.height*.5-capsule.radius)
+	var mid: Vector3 = mast.to_local(body.global_position)
+	var path := _path(id)
+	var radius := capsule.radius+.031+(.136 if cage else .235)
+	for i in path.size()-1:
+		for j in 129:
+			var at: Transform3D = path[i].interpolate_with(path[i+1],j/128.0)
+			var near := Geometry3D.get_closest_points_between_segments(mid-half,mid+half,
+				at*Vector3.RIGHT*(-1.45 if cage else -.056),at*Vector3.RIGHT*(-.23 if cage else 1.65))
+			if near[0].distance_to(near[1])<radius:return true
+	return false
+
 func _press_pose() -> void:
-	var rest: Transform3D = cart.bed.find_child("Mount_Catcher",true,false).global_transform
-	var low := step.ends_with("low")
-	var axle := TOP if not low else TOP+Vector3(0,-RUN,-RUN)
-	var at := Transform3D(Basis.IDENTITY,axle)
+	var end := "low" if step.ends_with("low") else "top"
 	var seating := step.begins_with("screw")
 	var t := progress if step.begins_with("catch") else float(seating or wheel()=="press")
-	# Clear the channel to the left before turning the cage across the bore.
-	var outside := rest.translated(mast.global_basis*Vector3.LEFT*.42)
-	var target: Transform3D = mast.global_transform*at
-	var approach := target.translated(mast.global_basis*Vector3.LEFT*.42)
-	if t<.22:catcher.global_transform = rest.interpolate_with(outside,t/.22)
-	elif t<.82:catcher.global_transform = outside.interpolate_with(approach,(t-.22)/.60)
-	else:catcher.global_transform = approach.interpolate_with(target,(t-.82)/.18)
-	cart.tool_solids[2].disabled = t!=0
-	var inserted := target.translated(mast.global_basis*Vector3.RIGHT*.41)
-	var up := screw_rest.translated(Vector3.UP*.07)
-	var clear := up.translated(mast.global_basis*Vector3.RIGHT*.5)
-	var level := inserted.translated(mast.global_basis*Vector3.RIGHT*.85)
 	var u := progress if seating else float(wheel()=="press")
-	if u<.08:screw.global_transform = screw_rest.interpolate_with(up,u/.08)
-	elif u<.25:screw.global_transform = up.interpolate_with(clear,(u-.08)/.17)
-	elif u<.75:screw.global_transform = clear.interpolate_with(level,(u-.25)/.50)
-	else:screw.global_transform = level.interpolate_with(inserted,(u-.75)/.25)
+	var rest: Node3D = cart.bed.find_child("Mount_Catcher",true,false)
+	catcher.global_transform = rest.global_transform if t==0 else _along(_path("catch_"+end),t)
+	cart.tool_solids[2].disabled = t!=0
+	screw.global_transform = screw_rest if u==0 else _along(_path("screw_"+end),u)
 	screw.find_child("Nut_Plate",true,false).position.x = 1.2-1.01*value("press")
 	catcher.find_child("Draw_Rod",true,false).position.x = .68*value("press")
 

@@ -126,7 +126,7 @@ Run `python3 -B design/game/rig-redesign/mast_cart.py` from the repository root.
 
 The [floor comparison](../workshop-upper-body/arm-cart-way.jpg) supersedes the route above in this stage. The 640 mm projection on the cooler side of AR-346 sets the crossing. The deck alone cleared at hall z −0.105, but the load stopped. At −0.19 the projected load clears the parked bench by 30 mm. Cross the recessed strips square to their grooves. Keep the open floor behind the bar for the turn.
 
-Rows a–j use the shared wheel, walk and grab controls. Pump with E held and the view fixed for six mouse strokes down and back. Each downstroke raises the load 10 mm on the diagonal. Lift the catcher on the far side, then lift the screw from the rack from (1.95, −0.80). The guides take each to its bore. Wind from (2.25, 0.38). The press stroke includes the lock. The stage returns both tools with each axle seated. No separate unlocking turn in this trial.
+Rows a–j use the shared wheel, walk and grab controls. Pump with E held and the view fixed for six mouse strokes down and back. Each downstroke raises the load 10 mm on the diagonal. Lift the catcher from (−1.30, 1.28) on the far side, then lift the screw from the rack from (1.95, −0.80). The guides take each to its bore. Wind from (2.25, 0.38). The press stroke includes the lock. The stage returns both tools with each axle seated. No separate unlocking turn in this trial.
 
 Draw from (1.30, 0.10) with S. Push home from (1.78, 0.95) with W. A stationary reach ran short. At x 1.50 a resumed push can meet the oil post 44 mm short. If interrupted during post lowering, press the cart button again. The shoes and the arm stay supported. The powered trial and service trip remain later work.
 
