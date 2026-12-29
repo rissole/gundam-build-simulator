@@ -113,6 +113,8 @@ func _offer(key: String, out: Array[Dictionary]) -> void:
 	var node := _mesh(move.build,move.sid)
 	if node == null:return
 	var at := node.global_transform*node.mesh.get_aabb().get_center()
+	# Grip the loose half, clear of the frame behind the middle.
+	if move.action=="stretch":at += node.global_basis.x*.09
 	if move.action=="tap":at += node.global_basis.y*.014
 	if move.action=="thread":at += game.runtime.node(move.build).global_basis.y*.006
 	if move.action in ["slow","jerk"]:at += node.global_basis.y*.13
@@ -269,6 +271,7 @@ func _present(key: String, t: float) -> void:
 		return
 	var way: Vector2 = {"stretch":Vector2.RIGHT,"tap":Vector2.DOWN,"lower":Vector2.DOWN}.get(move.action,Vector2.UP)
 	var point := node.global_transform*node.mesh.get_aabb().get_center()
+	if move.action=="stretch":point += node.global_basis.x*.09
 	if move.action in ["slow","jerk"]:point += node.global_basis.y*.13
 	show_arrows(point,way,move.action in ["thread","wind","quarter"],t>=1)
 
