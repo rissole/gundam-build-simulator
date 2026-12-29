@@ -2391,6 +2391,117 @@
    "fov": 55
   },
   {
+   "id": "ribs-shelf",
+   "title": "The rib feet's shelf, lit, from the aisle",
+   "stage": "chest_ribs",
+   "page": "Rib feet",
+   "row": 0,
+   "feet": [
+    -9.9,
+    0,
+    -15.7
+   ],
+   "look": [
+    -8.4,
+    0.9,
+    -16.3
+   ],
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "ribs-lower",
+   "title": "A rib foot on the floor hoist beside the pit, its place glowing",
+   "stage": "chest_ribs",
+   "page": "Rib feet",
+   "row": 0,
+   "hoist": {
+    "at": [
+     -4.598,
+     9.4,
+     90
+    ],
+    "height": 1.17,
+    "load": "CH-201__001"
+   },
+   "feet": [
+    -4.7,
+    0,
+    10.4
+   ],
+   "look": [
+    -5.95,
+    0.45,
+    9.6
+   ],
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "ribs-pin",
+   "title": "A rib foot's pin in the hands, its place glowing",
+   "stage": "chest_ribs",
+   "page": "Rib feet",
+   "row": 1,
+   "first": [
+    {
+     "take": "d-40210"
+    }
+   ],
+   "feet": [
+    -6.1,
+    0,
+    8.5
+   ],
+   "look": [
+    -6.65,
+    0.15,
+    9.35
+   ],
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "ribs-ride",
+   "title": "The header's first half on the crane, on its way to its place",
+   "stage": "chest_ribs",
+   "page": "First header half",
+   "row": 4,
+   "ride": 0,
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "ribs-channel",
+   "title": "Two rib channels on the parts trolley beside the pit, their places glowing",
+   "stage": "chest_ribs",
+   "page": "Leaning ribs",
+   "row": 0,
+   "trolley": {
+    "at": [
+     -4.8,
+     10.4,
+     90
+    ],
+    "load": [
+     "ch-203",
+     "ch-203"
+    ]
+   },
+   "feet": [
+    -4.6,
+    0,
+    12.1
+   ],
+   "look": [
+    -5.9,
+    0.8,
+    10.6
+   ],
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
    "id": "core-shell-bench",
    "title": "Core shell: the heavy module rig as the player comes up to it",
    "stage": "core_shell",
