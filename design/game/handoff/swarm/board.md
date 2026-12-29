@@ -23,7 +23,7 @@ An Astra lead does its whole packet alone and commits on its own branch: `bin/as
 
 **Next into main:** the finger or the booster valve, whichever is ready first; shoulder beam; seat and pedals; the core. Each takes the main of that moment before its last pair of runs.
 
-**Later, in order:** left arm (`swarm/arm-base`: shoulder and closed elbow covers modelled, local only; its old commits hold scratch paths, so push it as one clean commit); the head's signal box, frame and stand as playable steps; the parts trolley for finished builds. **Astra's quota was 41% at 09:56, reserve 35%, reset 5 January 10:33:** the core gets what is left.
+**Later, in order:** left arm (`swarm/arm-base`: shoulder and closed elbow covers modelled, local only; its old commits hold scratch paths, so push it as one clean commit); the head's signal box, frame and stand as playable steps; the parts trolley for finished builds. **Astra's quota was 41% at 09:56, reserve 20% (user, 30 Dec), reset 5 January 10:33:** the core first, then the left arm and the head.
 
 **Accepted by eye:** the whole hand bench and arm mast, head A outside and its frame, stand and latch, the hand, the forearm's new shape with the shoulder armour, the part pictures on drawers and cards, the pedals, the ribs, the booster turnover, the engine stands and racks, the whole head, the running eye, the seat.
 
@@ -44,7 +44,7 @@ What a builder has to know from the playtest lane (PT1 to PT15, all on main):
 ### Start here
 
 1. Read this section, then [Dispatch and recovery](../../christmas-swarm-plan.md#dispatch-and-recovery). Check `git worktree list`, `git status` in each worktree, and that no Godot, Blender or agent is running.
-2. **Quota.** The 35% weekly reserve is Codex's only (user, 27 Dec). It read 100% at 00:01 on 29 Dec. Before any Astra job read `~/.local/share/christmas-swarm/status.json`: no launch if `PAUSE` exists, `checkpoint_now` is true or the reading is over 15 minutes old. The probe doesn't run while the Mac sleeps. A lead running in Codex follows `.codex/swarm.md` as well.
+2. **Quota.** The weekly reserve is Codex's only: 20% (user, 30 Dec; 35% before). It read 100% at 00:01 on 29 Dec. Before any Astra job read `~/.local/share/christmas-swarm/status.json`: no launch if `PAUSE` exists, `checkpoint_now` is true or the reading is over 15 minutes old. The probe doesn't run while the Mac sleeps. A lead running in Codex follows `.codex/swarm.md` as well.
 3. **Lanes.** The user has twice asked for five instead of the plan's two (26 and 27 Dec). This Mac's limits: four Blenders, two Godots, three Astra runs. Builders never all stop for look work.
 4. Merging to main when tests, `stage_sequence_test` and a fresh review pass is authorised. The scratch folder is cleared by a restart: keep evidence in `game/workshop/verification/`.
 
