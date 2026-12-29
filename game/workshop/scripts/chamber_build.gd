@@ -164,7 +164,7 @@ func _to_move(id: String, command: String) -> Array:
 	return state.spec.nuts.keys().filter(func(sid):return _filled(id,state.spec.nuts[sid]) and (state.drawn[sid] < 1.0 or grip.held == id+":"+sid))
 
 func _all_home(id: String, command: String) -> bool:
-	return (chambers[id].spec.vanes if command == "drive" else chambers[id].spec.nuts.keys()).all(func(sid):return _filled(id,sid) and chambers[id].drawn[sid] == 1.0)
+	return (chambers[id].spec.vanes if command == "drive" else chambers[id].spec.nuts.keys()).all(func(sid):return _filled(id,sid) and chambers[id].drawn.get(sid,0.0) == 1.0)
 
 ## The vane to knock in next: the nearest one first, then round the ring from the last.
 func _next_vane(id: String) -> String:
@@ -404,12 +404,12 @@ func manual_count(objective: Dictionary) -> Vector2i:
 	if not str(objective.get("command","")) in ["drive","tighten"]:return super(objective)
 	var id: String = objective.completed_by.owner
 	var pieces: Array = chambers[id].spec.vanes if objective.command == "drive" else chambers[id].spec.nuts.keys()
-	return Vector2i(pieces.filter(func(sid):return chambers[id].drawn[sid] == 1.0).size(),pieces.size())
+	return Vector2i(pieces.filter(func(sid):return chambers[id].drawn.get(sid,0.0) == 1.0).size(),pieces.size())
 
 func manual_proves(condition: Dictionary) -> bool:
 	var id := str(condition.get("owner",""))
 	var command := str(condition.get("turned",""))
-	return chambers.has(id) and (_all_home(id,command) if command in ["drive","tighten"] else chambers[id].made.has(command))
+	return chambers.has(id) and (chambers[id].made.has(command) or command in ["drive","tighten"] and _all_home(id,command))
 
 func _entries(action: String) -> Array[Dictionary]:
 	return controls().filter(func(entry):return entry.action == action)

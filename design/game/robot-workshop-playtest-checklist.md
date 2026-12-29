@@ -147,7 +147,7 @@ Load **Booster air casing** (`./play.command -- --stage=booster_casing`). The ch
 
 STEP 3 is the second pipe's seals, the same as STEP 2.
 
-Load **Booster engine pipes** (`./play.command -- --stage=booster_pipes`). The chapter **Booster engine pipes** opens at STEP 1 OF 2; the first chamber's casing is closed. Stage text (new): “Knock the mounting ring's guide vanes home and join the fuel and hot-gas pipes.”
+Load **Booster engine pipes** (`./play.command -- --stage=booster_pipes`). The chapter **Booster engine pipes** opens at STEP 1 OF 2; the first chamber's casing is closed. Stage text (new): “Fit the mounting ring and its guide vanes, then join the fuel and hot-gas pipes.”
 
 | Go to | New goal | Judge |
 |---|---|---|

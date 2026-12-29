@@ -224,7 +224,7 @@
       "title": "Booster engine pipes",
       "group": "torso",
       "modules": ["backpack"],
-      "you_do": "Knock the mounting ring's guide vanes home and join the fuel and hot-gas pipes."
+      "you_do": "Fit the mounting ring and its guide vanes, then join the fuel and hot-gas pipes."
     },
     {
       "id": "booster_chamber_second",
