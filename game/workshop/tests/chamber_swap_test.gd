@@ -44,9 +44,25 @@ func other_flare() -> void:
 	expect(not filled(SECOND,RING%2) and toast() == "Aim at the glow" and "Aim at the glow" in said and not game.ghost.visible,"the flare that isn't lit refuses the ring: '%s' '%s'"%[said.replace("\n"," | "),toast()])
 	expect(lit() == FIRST and (game.model.pocket_for("bp-158") >= 0 or game.model.items.get(game.model.held_item(),{}).get("kind","") == "bp-158"),"the ring stays in hand and the first flare lit: "+lit())
 
+## The swap answers wherever the flare is looked at, at these heights over its middle: not in one small spot.
+func found_all_over(heights: Array, how: String) -> void:
+	var middle: Vector3 = game.runtime.node(SECOND).global_position
+	var side: Vector3 = (game.camera.global_position-middle).slide(Vector3.UP).normalized().cross(Vector3.UP)
+	var missed: Array = []
+	for up in heights:
+		for across in [-.12,0.0,.12]:
+			driver.look(middle+Vector3.UP*up+side*across)
+			game.automation.refresh_target()
+			game.hud.refresh()
+			if key_line() != "E Swap":missed.append("%.2f, %.2f: %s"%[up,across,told()])
+	expect(missed.is_empty(),"the swap answers all over the flare "+how+": "+"; ".join(missed))
+
+## The point aimed at is the neck's nearest to the player, so walk there first.
 func at_swap() -> void:
-	var entries: Array = game.equipment.get_equipment("chamber_build").controls()
-	await aim("beside the low bed, at the second flare's neck",entries[0].point,Vector3(game.runtime.node(SECOND).global_position.x,.025,SOUTH+.45))
+	var flare: Node3D = game.runtime.node(SECOND)
+	var feet := Vector3(flare.global_position.x,.025,SOUTH+.45)
+	await aim("beside the low bed, facing the second flare",flare.global_position+Vector3.UP*.29,feet)
+	await aim("beside the low bed, at the second flare's neck",game.equipment.get_equipment("chamber_build").controls()[0].point,feet)
 
 ## Anything else in the hands is in the way, and the prompt says so.
 func hands_full() -> void:
@@ -70,11 +86,14 @@ func swapped() -> void:
 		if entries.is_empty():return
 		await aim("beside the low bed, at the second flare's neck",entries[0].point,feet)
 		expect(aimed("equipment","action","swap:"+SECOND) and key_line() == "E Swap","the swap is offered from z %.2f: %s '%s'"%[z,told(),key_line()])
+		found_all_over([-.15,-.05,.05,.14,.24],"with empty hands, from z %.2f"%z)
 	await hands_full()
 	build = SECOND
 	# The throat ring the second flare wants first, in the hands already, goes in with the rest.
 	if not await taken(RING%2):return
 	expect(game.model.items.get(game.model.held_item(),{}).get("kind","") == "bp-158","setup: the second flare's throat ring is in the hands")
+	await at_groove(SECOND)
+	found_all_over([-.15,-.05,.05],"below its neck, with its throat ring in the hands")
 	await at_swap()
 	expect(aimed("equipment","action","swap:"+SECOND) and key_line() == "E Swap","with its throat ring in the hands the swap is offered: %s '%s'"%[told(),shown().replace("\n"," | ")])
 	game.hud.toast_time = 0
