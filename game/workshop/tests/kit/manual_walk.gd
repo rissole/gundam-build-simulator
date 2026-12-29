@@ -322,6 +322,10 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 			if command=="invert":m._invert(owner)
 			else:m.turn(owner,command,1.0)
 			return ""
+		"chamber_build":
+			m.turn(owner,1.0)
+			m.physics(0.0)
+			return ""
 		"band_handle":
 			m.turn(owner,1.0 if command=="open" else 0.0)
 			return ""

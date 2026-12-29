@@ -614,7 +614,7 @@ func _bench_of(build: String) -> Node:
 func _clears_stand(build: String) -> String:
 	var benches := {}
 	for station in game.stations:
-		if not game.stations[station].has_meta("accepts_builds") and _takes(station,build):benches[game.stations[station].get_parent()] = true
+		if (not game.stations[station].has_meta("accepts_builds") or station==game.runtime.definition(build).get("only_station","")) and _takes(station,build):benches[game.stations[station].get_parent()] = true
 	var best := ""
 	var best_score := INF
 	for id in game.builds:
@@ -774,10 +774,10 @@ func _sees(place: Dictionary) -> bool:
 	var sid: String = place["for"].sid
 	return game.targeting.can_see(place.point,game.components.receiving_bodies(owner,sid),game.components.service_access(owner,sid),game.components.sight_depth(owner,sid))
 
-## Whether `owner` is worked on on a workbench: on any stand, or on its own one there.
+## Whether hands take `owner` to a stand to be worked on: any of the workbenches', or its own.
 func _bench_build(owner: String) -> bool:
-	var only: Variant = game.runtime.definition(owner).get("only_station")
-	return only == null or _stands() != null and _stands().stands.has(only)
+	var definition: Dictionary = game.runtime.definition(owner)
+	return not definition.has("only_station") or definition.get("carry_class") == "two_hand"
 
 func _stands() -> Node:return game.equipment.get_equipment("work_stands") if game.get("equipment") != null else null
 

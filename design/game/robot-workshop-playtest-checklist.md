@@ -112,14 +112,25 @@ About 30 minutes in the browser, new player, trackpad, to roughly halfway throug
 
 ## Booster chambers, 2026-12-29
 
-Load **Booster chambers** (`./play.command -- --stage=booster_chambers`). The chapter **Booster chambers** opens at STEP 1 OF 4. Stage text “Fit the fuel ring and the armour ring to both flares on the low bed.”
+Load **Booster chambers** (`./play.command -- --stage=booster_chambers`). The chapter **Booster chambers** opens at STEP 1 OF 12. Stage text: “Fit the fuel ring and the armour ring to both flares on the low bed.” → “Build both chambers on the low bed, up to the copper liner.”
 
 | Go to | New goal | Judge |
 |---|---|---|
-| ☐ STEP 1 OF 4 · Flare | Lay the throat ring in the groove on the flare's neck. Set the lower fuel ring on it and drive the eight screws. | Do you walk round to the bed's other side for the far screws without looking for them? |
-| ☐ STEP 2 OF 4 · Armour ring | Screw the eight spokes into the flare's rib. Lower the armour ring round their tips and drive the eight screws. | Can you carry the armour ring from aisle 8 to the bed without catching on anything? |
+| ☐ STEP 1 OF 12 · Flare | Lay the throat ring in the groove on the flare's neck. Set the lower fuel ring on it and drive the eight screws. | Do you walk round to the bed's other side for the far screws without looking for them? |
+| ☐ STEP 2 OF 12 · Armour ring | Screw the eight spokes into the flare's rib. Lower the armour ring round their tips and drive the eight screws. | Can you carry the armour ring from aisle 8 to the bed without catching on anything? |
+| ☐ STEP 3 OF 12 · Jacket seals | Stand the cooling jacket upside down on the low bed. Stretch both round seals into its grooves. | Is it clear where on the bed the jacket goes, and why upside down? |
+| ☐ STEP 4 OF 12 · Cooling jacket | Lower the cooling jacket into the fuel ring. Turn it under the ring's teeth and lock it with the two screws. | Do the arrowheads on the rim show which way and how far to turn the jacket? |
+| ☐ STEP 5 OF 12 · Liner seal | Stand the copper liner upside down on the low bed. Stretch the round seal into its groove. | Is one seal on a page of its own too little to do? |
+| ☐ STEP 6 OF 12 · Copper liner | Lower the copper liner into the cooling jacket. | Do you like how the copper looks as it goes into the steel? |
+| ☐ STEP 7 OF 12 · Flare | Swap in a finished chamber, or build it again. | Do you see the swap offered on the second flare's neck without looking for it? |
 
-Steps 3 and 4 are the same two pages on the second flare. New names “Flare”, “Throat ring”, “Lower fuel ring”, “Spoke”, “Armour ring”, “low bed”. Stage checks “Finish the booster chambers on the low bed.”, “Clear the flares on the low bed.”
+Steps 8 to 12 are the second chamber, the same pages as 2 to 6. Once the first chamber is built, the second flare's neck offers “E Swap · Finished chamber”, as the second screw ring does.
+
+New errors and names: “Aim at the glow” for a piece clicked onto the flare that isn't lit, “Finish the first chamber” for an early swap, “Turn the cooling jacket” for a lock screw before the turn, “Use the low bed” for a jacket or liner held up to a workbench stand. “Cooling jacket”, “Copper liner”, “Round seal Ø410”, “Round seal Ø327”.
+
+The armour ring now has a small lip that rests on the spokes' tips, so nothing hangs in the air before its screws are in. The flare's cone no longer shows light specks at its joints.
+
+New names “Flare”, “Throat ring”, “Lower fuel ring”, “Spoke”, “Armour ring”, “low bed”. Stage checks “Finish the booster chambers on the low bed.”, “Clear the flares on the low bed.”
 
 Changed on the chamber rings and everywhere: finished work that its bench keeps for a later step (rings, pumps, clamp bands) no longer offers “E Carry” and then refuses. The rings' STEP 3 goal: “Swap for a tested catch or fit and test the catch and dowel.” → “Swap in a tested catch, or build it again.”
 

@@ -3,6 +3,7 @@ extends RefCounted
 ## Consume the real, free components in place, preserving their identities.
 const Staging = preload("res://scripts/supplied_progress.gd")
 const Names = preload("res://scripts/player_names.gd")
+const Refusal = preload("res://scripts/refusal.gd")
 var game: Node
 
 ## Only the bench steps may be exchanged when a crane trip follows.
@@ -17,7 +18,7 @@ func _needed(build: String) -> Dictionary:
 	var slots: Dictionary = game.model.definitions.assemblies[game.model.assemblies[build].definition].slots
 	var result := {}
 	for sid in slots:
-		if not permitted.is_empty() and sid not in permitted:continue
+		if not permitted.is_empty() and sid not in permitted or slots[sid].has("assembly"):continue
 		if str(game.model.assemblies[build].slots[sid]).is_empty():result[slots[sid].accepts] = result.get(slots[sid].accepts,0)+1
 	return result
 
@@ -29,19 +30,36 @@ func _lying(kind: String, count: int) -> Array:
 		lying.append_array(game.model.uids_at(location).filter(func(uid):return game.model.items[uid].kind == kind and game.model.items[uid].owner.is_empty()))
 	return lying.slice(0,maxi(0,count-game.model.count_at(kind,"bin")-game.model.count_at(kind,"pocket")))
 
-## Why the bare build can't be filled from what is free, "" when it can.
-func shortage(build: String) -> String:
+## Why the bare build, and what goes into it whole (`inner`), can't be filled from what is free, ""
+## when they can. What the hands hold of it goes in too; anything else there is in the way.
+func shortage(build: String, inner: Array = []) -> String:
 	var needed := _needed(build)
+	for id in inner:
+		var more := _needed(id)
+		for kind in more:needed[kind] = needed.get(kind,0)+more[kind]
+	var item: String = str(game.model.items.get(game.model.held_item(),{}).get("kind",""))
+	var other: String = game.held_build()
+	var by_hand: bool = needed.keys().any(func(kind):return game.model.definitions.parts[kind].carry_class != "pocket")
+	if by_hand and (not item.is_empty() and not needed.has(item) or not other.is_empty() and other != build and other not in inner):return Refusal.HANDS_FULL
 	for kind in needed:
 		var part := Names.inline(Names.part(game.model,kind))
-		var free: int = game.model.count_at(kind,"bin")+game.model.count_at(kind,"pocket")+_lying(kind,needed[kind]).size()
+		var free: int = game.model.count_at(kind,"bin")+game.model.count_at(kind,"pocket")+_lying(kind,needed[kind]).size()+int(kind == item)
 		if free < needed[kind]:return Names.line(part)+" missing"
 		if game.model.definitions.parts[kind].carry_class == "pocket" and game.model.pocket_for(kind) < 0 and not game.model.pockets.has(""):return "Pockets full"
 	return ""
 
+## The piece in the hands, one of those the exchange wants, goes back to the stock it is taken from.
+func empty_hands() -> void:
+	var uid: String = game.model.held_item()
+	if uid.is_empty():return
+	game.model.set_item_location(uid,"bin")
+	if is_instance_valid(game.components.held_body):game.components.held_body.queue_free()
+	game.components.held_body = null
+
 ## Exchange a bare build in the hands or on its workbench for a finished one. Parts come off the shelves and out of the pockets, then off the floor.
 func complete(build: String) -> void:
 	var needed := _needed(build)
+	if needed.has(game.model.items.get(game.model.held_item(),{}).get("kind","")):empty_hands()
 	var lying: Array = []
 	for kind in needed:lying.append_array(_lying(kind,needed[kind]))
 	# The fill takes any free piece: nothing else lying about may go.
