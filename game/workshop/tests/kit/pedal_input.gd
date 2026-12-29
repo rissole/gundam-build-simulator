@@ -18,17 +18,36 @@ func work_on(id: String) -> void:
 func hung(id := Tray.AIR) -> bool:
 	work_on(id)
 	var drawer: Node3D = game.components.drawer_of(id)
-	if drawer == null:return await super(id)
+	var cue = game.manual_placement_guidance
+	driver.tap(KEY_Z)
+	cue.update()
+	if drawer == null:
+		expect(build_glows(),id+" shelf glows after Z")
+		return await super(id)
+	expect(cue.source_outlines.any(func(o):return lit(o,drawer)),id+" drawer glows after Z")
 	var point: Vector3 = drawer.global_transform*Vector3(0,.02,.27)
 	var feet: Vector3 = point+drawer.global_basis.z*1.2
-	await aim("piston rods",point,Vector3(feet.x,.025,feet.z))
-	expect(aimed("assembly","build",id),"rod in drawer: "+told()+" "+shown())
+	await aim(id,point,Vector3(feet.x,.025,feet.z))
+	expect(aimed("assembly","build",id),id+" in drawer: "+told()+" "+shown())
 	driver.tap(KEY_E)
 	await frames(4)
-	expect(at(id) == "held","E takes rod: "+at(id)+" "+toast())
+	expect(at(id) == "held","E takes "+id+": "+at(id)+" "+toast())
 	return at(id) == "held" and await set_on_bench()
 
+func build_glows() -> bool:
+	var cue = game.manual_placement_guidance
+	return cue.assembly_ghost.get_children().any(func(node):return node.is_visible_in_tree() and node.material_override == cue.material)
+
+func set_on_bench() -> bool:
+	driver.tap(KEY_Z)
+	game.manual_placement_guidance.update()
+	expect(build_glows(),station+" stand glows after Z")
+	return await super()
+
 func carried_over(sid: String) -> bool:
+	driver.tap(KEY_Z)
+	game.manual_placement_guidance.update()
+	expect(build_glows(),sid+" build glows after Z")
 	work_on(sid)
 	var held := await grasped()
 	work_on(Tray.BASE)
@@ -61,6 +80,7 @@ func knob_turned(command: String, title: String) -> bool:
 		event.relative = (Vector2.RIGHT if command=="turn" else Vector2.DOWN)*10
 		game.automation.send(event)
 		await frames(1)
+		if tick == 6 and command in ["push","slow"]:expect(tray.plume.is_visible_in_tree(),"air leaving the vent")
 		if tick == 6:expect(tray.travel > 0 and tray.travel < 1 and glow(false),command+" moving with ghost "+str([tray.travel,tray.demand,tray.grip,game.desktop_input.dragging()]))
 	if command=="slow":
 		expect(tray.travel < .6,"second stroke metered")

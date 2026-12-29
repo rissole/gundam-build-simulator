@@ -16,7 +16,9 @@ func command_label(action: String, _task: String = "") -> String:return LABELS.g
 func manual_effect(_objective: Dictionary) -> Dictionary:return {"unproven":true}
 func manual_state() -> Dictionary:return {"done":",".join(made.keys())}
 func manual_proves(condition: Dictionary) -> bool:return made.has(condition.get("turned",""))
-func work(_owner: String, command: String) -> void:made[command] = true
+func work(_owner: String, command: String) -> void:
+	made[command] = true
+	if command == "turn" and not rows.is_empty():_show(AIR)
 
 const Target = preload("res://scripts/rig_target.gd")
 const HAND = {"push":"Piston rod","turn":"Air screw","slow":"Piston rod","left":"Left pedal","right":"Right pedal"}
@@ -136,9 +138,14 @@ func _next() -> String:
 ## makes that the left pedal. The two identical pedals exchange places
 ## as they leave F, so both sectors end up between the brackets.
 var exchanged := false
+var dampers_in := false
 
 func _pair_changed() -> void:
 	if rows.is_empty():return
+	var joined: bool = game.model.assemblies[AIR].parent == BASE
+	if dampers_in != joined:
+		dampers_in = joined
+		_show(AIR)
 	var now := _on_stand(FEET) and _left_first()
 	if now == exchanged:return
 	exchanged = now
@@ -151,7 +158,9 @@ func _left_first() -> bool:
 
 func _pose(owner: String, sid: String, goal := "") -> Transform3D:
 	var pose: Transform3D = game.runtime.local_slot_pose(owner,sid,false)
-	var i := 0 if sid.ends_with("1") or sid.ends_with("3") else 1
+	# Repeated seats alternate right and left in the source table.
+	var i := 0 if pose.origin.x > 0 else 1
+	if owner != BASE:i = 0 if pose.origin.x > -.16 else 1
 	var amount: float = 1.0 if goal in STOMP else down[i]
 	if owner == FEET and sid in rows.sectors and _on_stand(FEET):
 		if sid == rows.sectors[1] and (game.model.assemblies[FEET].slots[rows.sectors[0]].is_empty() or _left_first()):
@@ -277,6 +286,12 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 		if not model.assemblies.has(AIR):return bad
 		for sid in rows.cylinder:
 			if model.assemblies[AIR].slots[sid].is_empty():return bad
+	if model.assemblies.has(AIR) and not data.made.has("slow"):
+		for sid in rows.spring:
+			if not model.assemblies[AIR].slots[sid].is_empty():return bad
+	if model.assemblies.has(BASE) and not data.made.has("right"):
+		for sid in rows.sensors:
+			if not model.assemblies[BASE].slots[sid].is_empty():return bad
 	if data.made.has("left"):
 		for sid in rows.dampers:
 			if model.assemblies[BASE].slots[sid].is_empty():return bad
@@ -288,6 +303,8 @@ func apply(data: Dictionary) -> void:
 	grip = ""
 	travel = 0.0
 	demand = 0.0
+	age = 1.0
+	plume.visible = false
 	if not rows.is_empty():
 		for i in 2:down[i] = _rest(i)
 		for owner in [BASE,AIR,FEET]:_show(owner)

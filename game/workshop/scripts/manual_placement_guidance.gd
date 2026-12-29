@@ -649,7 +649,7 @@ func update() -> void:
 	# The pedal tray mixes hand parts with pocket hardware on the same trip.
 	# Keep the seat of the part in hand lit while its hardware is still on the shelf.
 	var both: bool = not sources.is_empty() and game.manual_progress.tracked().get("owner","") in ["pedal_plate","pedal_dampers","pedal_pair"]
-	if sources.is_empty() or both:
+	if sources.is_empty() or (both and not placements().is_empty()):
 		list = placements()
 		# A build's first piece that lies in a drawer is fetched like the stock beside it.
 		var drawer: Node3D = game.components.drawer_of(list[0].pickup) if list.size() == 1 and list[0].has("pickup") else null

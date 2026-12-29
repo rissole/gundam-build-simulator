@@ -96,6 +96,7 @@ ROUTINE = (
     'pedal_air_test',
     'pedal_finish_test',
     'pedal_save_test',
+    'pedal_stage_test',
     'pedal_plate_test', 'pedal_stomp_test',
     'mount_bench_test',  # The first cockpit mount on its workbench stand by real input: its base from the drawer, every piece to both jaws, without a turn.
     'mount_latch_test',  # The rest of the first mount: the cap shuts the slide, the ring pulled and pushed, the cone refused until then, saved open, the test stud pressed in, lifted and freed.
@@ -417,6 +418,7 @@ STAGED = {
     'pedal_air_test': 'foot',
     'pedal_finish_test': 'foot',
     'pedal_save_test': 'foot',
+    'pedal_stage_test': 'cockpit_pedals',
     'pedal_plate_test': 'foot', 'pedal_stomp_test': 'foot',
     'mount_bench_test': 'foot',
     'mount_latch_test': 'foot',
