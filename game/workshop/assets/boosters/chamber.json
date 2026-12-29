@@ -559,7 +559,7 @@
   "OR-410__BP001":{"accepts":"or-410","label":"OR-410 · Round seal Ø410","pose_source":"OR-410__BP001","requires":["BP-162__001"],"collision_shapes":[],"target":[0.2065,-0.0595,0]},
   "OR-410__BP002":{"accepts":"or-410","label":"OR-410 · Round seal Ø410","pose_source":"OR-410__BP002","requires":["OR-410__BP001"],"collision_shapes":[],"target":[0.2065,-0.1255,0]}},
  "manual":[
-  {"title":"Jacket seals","goal":"Stand the cooling jacket upside down on the low bed. Stretch both round seals into its grooves.","slots":["OR-410__BP001","OR-410__BP002"],"view":"components","objectives":[{"op":"fit","slots":["OR-410__BP001","OR-410__BP002"]}],"diagram_views":[{"title":"Jacket seals","sources":["OR-410__BP001","OR-410__BP002"],"context":["BP-162__001"],"direction":[0.7,-0.75,1],"up":[0,-1,0],"offsets":{"OR-410__BP002":[0,-0.09,0],"OR-410__BP001":[0,-0.14,0]},"context_padding":0.04}]}]},
+  {"title":"Jacket seals","goal":"Stand the cooling jacket upside down on the low bed. Stretch both round seals into its grooves.","slots":["OR-410__BP001","OR-410__BP002"],"view":"components","objectives":[{"op":"fit","slots":["OR-410__BP001","OR-410__BP002"]}],"diagram_views":[{"title":"Jacket seals","sources":["BP-162__001","OR-410__BP001","OR-410__BP002"],"context":[],"direction":[0.7,-0.75,1],"up":[0,-1,0],"offsets":{"OR-410__BP002":[0,-0.09,0],"OR-410__BP001":[0,-0.14,0]},"context_padding":0.04}]}]},
 "booster_liner":{
  "title":"Copper liner",
  "carry_class":"two_hand",
@@ -575,7 +575,7 @@
   "BP-163__001":{"accepts":"bp-163","label":"BP-163 · Copper liner","pose_source":"BP-163__001","requires":[],"collision_shapes":[{"type":"ring","radius":0.157,"far":0.157,"height":0.0535,"position":[0,-0.10425,0],"bore":0.148},{"type":"ring","radius":0.157,"far":0.256,"height":0.17,"position":[0,0.0075,0],"bore":0.148,"bore_far":0.247},{"type":"ring","radius":0.256,"far":0.256,"height":0.0315,"position":[0,0.10825,0],"bore":0.247},{"type":"ring","radius":0.2705,"far":0.2705,"height":0.007,"position":[0,0.1285,0],"bore":0.247}]},
   "OR-327__BP001":{"accepts":"or-327","label":"OR-327 · Round seal Ø327","pose_source":"OR-327__BP001","requires":["BP-163__001"],"collision_shapes":[],"target":[0.1655,-0.1255,0]}},
  "manual":[
-  {"title":"Liner seal","goal":"Stand the copper liner upside down on the low bed. Stretch the round seal into its groove.","slots":["OR-327__BP001"],"view":"components","objectives":[{"op":"fit","slots":["OR-327__BP001"]}],"diagram_views":[{"title":"Liner seal","sources":["OR-327__BP001"],"context":["BP-163__001"],"direction":[0.7,-0.75,1],"up":[0,-1,0],"offsets":{"OR-327__BP001":[0,-0.09,0]},"context_padding":0.04}]}]},
+  {"title":"Liner seal","goal":"Stand the copper liner upside down on the low bed. Stretch the round seal into its groove.","slots":["OR-327__BP001"],"view":"components","objectives":[{"op":"fit","slots":["OR-327__BP001"]}],"diagram_views":[{"title":"Liner seal","sources":["BP-163__001","OR-327__BP001"],"context":[],"direction":[0.7,-0.75,1],"up":[0,-1,0],"offsets":{"OR-327__BP001":[0,-0.09,0]},"context_padding":0.04}]}]},
 "booster_swirler":{
  "title":"Air swirler",
  "carry_class":"two_hand",
@@ -685,7 +685,7 @@
  "chamber":{"jacket":"jacket","inner":["jacket","liner","swirler"],"locks":["H-10035__BP035","H-10035__BP036"]}}},
 "builds":[
 {"id":"booster_ring_1","definition":"booster_ring_1","label":"Chamber rings","base":"BP-151__001","home":[0,0,0],"home_rotation_degrees":[0,0,0],"home_shelf":true,"home_forward":0.19},
-{"id":"booster_ring_2","definition":"booster_ring_2","label":"Chamber rings","base":"BP-151__002","home":[0,0,0],"home_rotation_degrees":[0,0,0],"home_shelf":true,"home_forward":0.0,"behind":"booster_ring_1","draw_forward":true},
+{"id":"booster_ring_2","definition":"booster_ring_2","label":"Chamber rings","base":"BP-151__002","home":[0,0,0],"home_rotation_degrees":[0,0,0],"home_shelf":true,"home_forward":0.0,"behind":"booster_ring_1"},
 {"id":"booster_jacket_1","definition":"booster_jacket","label":"Cooling jacket","base":"BP-162__001","home":[0,0,0],"home_rotation_degrees":[0,0,0],"home_shelf":true,"home_aside":-0.35},
 {"id":"booster_liner_1","definition":"booster_liner","label":"Copper liner","base":"BP-163__001","home":[0,0,0],"home_rotation_degrees":[0,0,0],"home_shelf":true,"home_aside":-0.35},
 {"id":"booster_swirler_1","definition":"booster_swirler","label":"Air swirler","base":"BP-164__001","home":[0,0,0],"home_rotation_degrees":[0,0,0],"home_shelf":true,"home_aside":-0.35},

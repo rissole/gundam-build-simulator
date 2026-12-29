@@ -23,14 +23,59 @@ func run() -> void:
 	expect(error.is_empty(),"setup: "+error)
 	var said: String = game.equipment.get_equipment("work_stands").send("chamber_bed_rest")
 	expect(said == "Use the low bed","a workbench sends the jacket to the bed: "+said)
+	await liner_early()
 	if await sealed("booster_jacket_1") and await seated("booster_jacket_1","jacket",2):
 		await locks_refused()
 		await turned_home()
 		if await locked() and await sealed("booster_liner_1") and await seated("booster_liner_1","liner",3):
-			expect(game.model.milestone(FIRST,"ready") and tracked() == ["booster_chamber_2",0],"the first chamber is built: "+str(tracked()))
+			expect(game.model.milestone(FIRST,"lined") and tracked() == ["booster_swirler_1",0],"the first chamber is lined: "+str(tracked()))
 			await kept("the finished chamber")
+			await swapped_with_jacket()
 	expect(game.model.integrity_errors().is_empty(),"every piece is in one place: "+str(game.model.integrity_errors()))
 	finish("CHAMBER_JACKET")
+
+## The bed takes a liner before the jacket is on. Then the jacket is refused there, and the liner is
+## what is lit, with the jacket in the hands or not, until it is off the bed.
+func liner_early() -> void:
+	if not await hung("booster_liner_2"):return
+	var lit_up := func() -> Array:return game.manual_placement_guidance.placements().map(func(place):return place.get("pickup",""))
+	expect(tracked() == ["booster_jacket_1",0] and lit_up.call() == ["booster_liner_2"],"the liner on the bed is lit, to be taken off: "+str(lit_up.call()))
+	if not await jacket_in_hand("booster_jacket_1"):return
+	await to_hold()
+	game.hud.toast_time = 0
+	click();await frames(3)
+	expect(at("booster_jacket_1") == "held" and toast() == "Stand is taken" and lit_up.call() == ["booster_liner_2"],"the bed is taken, and the liner lit: '%s' %s"%[toast(),lit_up.call()])
+	driver.tap(KEY_Q);await frames(6)
+	build = "booster_liner_2"
+	if await grasped():
+		driver.tap(KEY_Q);await frames(6)
+	expect(lit_up.call() == ["booster_jacket_1"],"with the liner off, the jacket is lit again: "+str(lit_up.call()))
+	# Setup only: both back on their shelves for what follows.
+	for id in ["booster_jacket_1","booster_liner_2"]:game.components.place_at_home(id)
+	await frames(6)
+
+## The second jacket in the hands goes into the finished second chamber with the rest.
+func swapped_with_jacket() -> void:
+	var error: String = Stages.new(game).fill_whole(FIRST)
+	game.refresh_assembly_collision(FIRST)
+	await frames(6)
+	expect(error.is_empty() and game.model.milestone(FIRST,"ready"),"setup: the first chamber is built: "+error)
+	if not await jacket_in_hand("booster_jacket_2"):return
+	var flare: Node3D = game.runtime.node("booster_chamber_2")
+	await aim("beside the low bed, facing the second flare",flare.global_position+Vector3.UP*.29,Vector3(flare.global_position.x,.025,SOUTH+.45))
+	await aim("beside the low bed, at its neck",machine._entries("swap:booster_chamber_2")[0].point,Vector3(flare.global_position.x,.025,SOUTH+.45))
+	expect(aimed("equipment","action","swap:booster_chamber_2"),"the swap is offered with a jacket in the hands: "+told()+" "+shown().replace("\n"," | "))
+	driver.tap(KEY_E);await frames(6)
+	expect(game.model.milestone("booster_chamber_2","ready") and game.model.assemblies["booster_jacket_2"].parent == "booster_chamber_2" and not game.model.hands_occupied(),"the jacket in the hands goes in with the rest: "+at("booster_jacket_2")+" "+toast())
+
+## `id` off its shelf and into the hands.
+func jacket_in_hand(id: String) -> bool:
+	var point := middle(id)
+	await aim("in the aisle, at "+id,point,Vector3(point.x+1.35,.025,point.z))
+	driver.tap(KEY_E);await frames(3)
+	build = id
+	expect(at(id) == "held","E takes it: "+at(id)+" "+toast())
+	return at(id) == "held"
 
 func filled_slot(sid: String) -> bool:return filled(FIRST,sid)
 
@@ -115,6 +160,8 @@ func turned_home() -> void:
 	expect(await grip(SOUTH+.45),"gripped again: "+told())
 	await pull(1.0)
 	expect(lit(true) and not state.made.has("turn"),"green at home, before it is let go")
+	var saved: Dictionary = machine.capture()
+	expect(saved[FIRST] == {"turn":1.0,"made":{"turn":true}} and machine.validate(saved).is_empty(),"a save made now has it turned home: "+str(saved[FIRST]))
 	driver.click(MOUSE_BUTTON_LEFT,false,false);await frames(4)
 	expect(state.made.has("turn") and absf(angle()) < .01 and machine.controls().is_empty(),"let go at home, it is done: %.2f"%angle())
 
