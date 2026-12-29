@@ -49,7 +49,7 @@ func _init(workshop: Node) -> void:
 		_row("chamber_build",preload("res://scripts/chamber_build.gd"),36,36,_setup_plain),
 		_row("mount_latch",preload("res://scripts/mount_latch.gd"),37,37,_setup_plain),
 		_row("chamber_valve",preload("res://scripts/chamber_valve.gd"),38,38,_setup_plain),
-		_row("chamber_frames",preload("res://scripts/chamber_frames.gd"),39,39,func(item,_id,made):item.setup(game,made.get("service_crane"))),
+		_row("chamber_frames",preload("res://scripts/chamber_frames.gd"),39,39,_setup_with_crane),
 	]
 	_rows.sort_custom(func(a,b):return a.build_order < b.build_order)
 
@@ -115,6 +115,10 @@ func _setup_orientation(item: Node3D, _id: String, _made: Dictionary) -> void:
 
 func _setup_crane(item: Node3D, _id: String, _made: Dictionary) -> void:
 	item.setup(game,game.leg_layout,game.leg_layout.crane_contract())
+
+## Rows name a method: a lambda that uses `game` holds this factory, and it holds the row.
+func _setup_with_crane(item: Node3D, _id: String, made: Dictionary) -> void:
+	item.setup(game,made.get("service_crane"))
 
 func _setup_lift(item: Node3D, id: String, _made: Dictionary) -> void:
 	var side: String = id.trim_suffix("_lift")
