@@ -8,7 +8,7 @@ extends SceneTree
 ## "first" lists what the player does before the picture (stand, look, press E, or "take" a kind from its drawer or shelf); "holding" is the part it must give.
 ## "turning" is how far the mouse moves with R held, in pixels: the picture is taken with R down.
 ## "page" is a manual page's title: the stage's work is done as the manual tracks it up to that page, or to its
-## objective "row" (from 0; what is already done is passed), as the cue walk does it. "by" a build: feet and look are measured from the stand it hangs on, "turned" there by degrees round itself, then rolled along the bench. "wound" sets how far a pipe or hose end is on, 0 to 1.
+## objective "row" (from 0; what is already done is passed), as the cue walk does it. "by" a build: feet and look are measured from the stand it hangs on, "turned" there by degrees round itself, then rolled along the bench. "wound" sets how far a pipe or hose end is on, 0 to 1. "hung" stands the page's own build on its place first.
 ## "trolley" stands the parts trolley at x, z and turn ("at") with heavy kinds on its deck ("load").
 ## "lift" is how high the chest lift's frame stands (1.0, parked, without it).
 ## "ride" stands the player on the crane with its controls taken, the hook that many metres over the next load's lifting points; 0 leaves it where it waits. Without a look, aimed at Operate. "landing" has that load on the hook over where it comes down; feet then stand elsewhere than on the platform.
@@ -183,6 +183,10 @@ func work_to(place: Dictionary, stage: String) -> String:
 	var at: Dictionary = _walk.current()
 	if at.is_empty() or _walk._number(at) != number or int(at.index) < row:
 		return "%s: the work stopped at %s, not at objective %d of \"%s\". %s" % [place.id,_walk.label(at) if not at.is_empty() else "the end",row,place.page,_walk.faults]
+	if place.get("hung",false):
+		var owner := str(at.step.owner)
+		var error: String = game.automation.suspend_at_station(owner,game.runtime.definition(owner).only_station)
+		if not error.is_empty():return "%s: %s" % [place.id,error]
 	var lines: Node = game.equipment.get_equipment("line_couplings")
 	for id in place.get("wound",{}):
 		lines.drawn[id] = float(place.wound[id]);lines.made[id] = lines.drawn[id] == 1.0;lines.sync()
@@ -337,8 +341,6 @@ func turn_work(motion: Array) -> void:
 
 func let_go() -> void:
 	press(KEY_R,false)
-	# So short a press counts as a tap, which keeps hold of the work.
-	if not game.desktop_input.turning().is_empty():press(KEY_R,true);press(KEY_R,false)
 
 func press(code: Key, down: bool) -> void:
 	var event := InputEventKey.new()
@@ -350,7 +352,7 @@ func prompt() -> String:
 	var hud = game.hud
 	if not hud.target_panel.visible:return ""
 	var said := [hud.target_label.text.replace("\n"," ")] if hud.target_label.visible else []
-	for keys in [hud.target_action]+hud.work_rows:
+	for keys in [hud.target_action,hud.work_row]:
 		if keys.visible:said.append(" ".join(keys.find_children("","Label",true,false).map(func(each):return each.text)))
 	return " | ".join(said)
 

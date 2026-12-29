@@ -7,9 +7,12 @@ extends TextureRect
 const AMBIENT = 0.45
 const KEY = 0.85
 const FILL = 0.3
-## Rubber is as dark as the panel behind it, so a drawing shows it this much lighter. A round seal
-## is under a pixel thick there: its cord is drawn at least this many of the picture's pixels in radius.
+## Rubber is as dark as the panel behind it, so a drawing shows a thin seal or strip this much
+## lighter: one no thicker than THIN metres and at least SLENDER times as long. A round seal is
+## under a pixel thick there: its cord is drawn at least SEAL_DRAWN of the picture's pixels in radius.
 const RUBBER_DRAWN = Color("b4b4bc")
+const THIN = .0125
+const SLENDER = 5.0
 const SEAL_DRAWN = 2.5
 var viewport: SubViewport
 var stage: Node3D
@@ -109,14 +112,22 @@ static func studio_environment() -> Environment:
 	studio.sky.radiance_size = Sky.RADIANCE_SIZE_64
 	return studio
 
-## The kit's rubber as a drawing shows it; null, its own material, for anything else.
-func _readable(made: Material) -> Material:
-	if made == null or made.resource_name != "K.Rubber":return null
+## A thin rubber seal's material in a drawing; null, its own, for anything else.
+func _readable(piece: Mesh) -> Material:
+	var made: Material = piece.surface_get_material(0) if piece.get_surface_count() == 1 else null
+	var size: Vector3 = piece.get_aabb().size
+	if made == null or made.resource_name != "K.Rubber" or size[size.min_axis_index()] > THIN or size[size.max_axis_index()] < SLENDER*size[size.min_axis_index()]:return null
 	if _rubber == null:
 		_rubber = StandardMaterial3D.new()
 		_rubber.albedo_color = RUBBER_DRAWN
 		_rubber.roughness = .85
 	return _rubber
+
+## Whether a flat box is as wide as it is deep, as a ring's is.
+func _round(size: Vector3) -> bool:
+	var low: float = size[size.min_axis_index()]
+	var across: float = size[size.max_axis_index()]
+	return absf(size.x+size.y+size.z-low-2.0*across) < across*.02
 
 ## The step's round seals (OR-) as rings of the same middle, their cords thick enough to see.
 func _thicken(seals: Array[MeshInstance3D]) -> void:
@@ -132,7 +143,7 @@ func _thicken(seals: Array[MeshInstance3D]) -> void:
 		ring.outer_radius = middle+cord
 		ring.rings = 96
 		ring.ring_segments = 12
-		ring.material = _readable(drawn.mesh.surface_get_material(0))
+		ring.material = _readable(drawn.mesh)
 		drawn.set_surface_override_material(0,null)
 		drawn.mesh = ring
 		drawn.transform = drawn.transform*Transform3D(Basis(Quaternion(Vector3.UP,[Vector3.RIGHT,Vector3.UP,Vector3.BACK][axis])),box.get_center())
@@ -208,9 +219,10 @@ func show_parts(game: Node, entries: Array, views: Array = [], options: Dictiona
 		mesh.transform = ref.transform
 		# The step's parts draw in their shelf materials.
 		mesh.material_override = null
-		for surface in mesh.mesh.get_surface_count():mesh.set_surface_override_material(surface,_readable(mesh.mesh.surface_get_material(surface)))
+		var rubber := _readable(mesh.mesh)
+		if rubber != null:mesh.set_surface_override_material(0,rubber)
 		var highlight: bool = entry.get("highlight",false)
-		if highlight and str(entry.source).begins_with("OR-") and _readable(mesh.mesh.surface_get_material(0)) != null:seals.append(mesh)
+		if highlight and str(entry.source).begins_with("OR-") and rubber != null and _round(mesh.mesh.get_aabb().size):seals.append(mesh)
 		if highlight:
 			if not authored and not entry.get("installed",false):mesh.position.y -= 0.055
 			if options.get("offsets",{}).has(entry.source):

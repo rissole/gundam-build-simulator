@@ -387,7 +387,8 @@ func hold(owner: String, sid: String, state: String) -> void:
 	_t("collect",t);t=Time.get_ticks_usec()
 	var goals: Array=place.placements()
 	var seen:=row(at)
-	if goals.any(func(goal):return goal.get("sid","")==sid):seen.place="lit"
+	# With the hands full its place is drawn, whatever the trip still fetches for the pockets.
+	if goals.any(func(goal):return goal.get("sid","")==sid) and (not game.model.hands_occupied() or _place_drawn(game.slot_pose(owner,sid).origin)):seen.place="lit"
 	else:fault(at,state,"holding %s, its place %s is not lit: '%s'"%[kind,sid,game.components.placement_error(owner,sid,game.components.selected_uid(game.selected_kind))])
 	_t("placements",t);t=Time.get_ticks_usec()
 	_green(at,state,func(target):return target.get("type","")=="component" and target.get("owner","")==owner and target.get("sid","")==sid,game.components.slot_point(owner,sid),kind+" at "+sid)
@@ -454,6 +455,13 @@ static func hang_beside(workshop: Node, owner: String, sid: String, uid: String)
 		if level and turn==0:return false
 	return false
 
+## Whether the guide's glow is on a place in the world now: the held build's, or a part's at `at`.
+func _place_drawn(at: Vector3=Vector3.INF) -> bool:
+	game.target={}
+	place.update()
+	if at==Vector3.INF:return place.assembly_ghost.is_visible_in_tree() and place.assembly_ghost.get_children().any(func(piece):return piece.visible and piece.mesh!=null)
+	return place.component_ghosts.any(func(ghost):return ghost.is_visible_in_tree() and ghost.mesh!=null and ghost.global_position.distance_to(at)<.001)
+
 func carry_build(id: String, check: Callable, at: Dictionary, state: String) -> void:
 	var was: String=game.model.assemblies[id].location
 	var body: Node3D=game.bodies[id]
@@ -461,8 +469,8 @@ func carry_build(id: String, check: Callable, at: Dictionary, state: String) -> 
 	var parent: Node=body.get_parent()
 	if not game.model.move_assembly(id,"held").is_empty():fault(at,state,id+" cannot be picked up");return
 	body.reparent(game);body.held=true;sync()
-	if place.placements().is_empty():fault(at,state,"holding the "+id+", no place is lit")
-	else:row(at).place="lit"
+	if _place_drawn():row(at).place="lit"
+	else:fault(at,state,"holding the "+id+", no place is lit")
 	check.call()
 	body.held=false;body.reparent(parent);body.global_transform=pose
 	game.model.move_assembly(id,was);sync()
@@ -495,7 +503,7 @@ func _green(at: Dictionary, _state: String, aimed: Callable, point: Vector3, nam
 		if not aimed.call(game.target):why="aims at "+str(game.target.get("type","nothing"))+" "+str(game.target.get("sid",game.target.get("action","")))
 		else:
 			why=game.components.access() if game.target.type=="component" else game.targeting.access(game.targeting.target_receivers())
-			# Hidden by its own work on a workbench, a click has to bring it round.
+			# Hidden by its own work on a workbench, a turn has to bring it round.
 			if why in ["Wrong side","Aim at the glow"] and game.target.type in ["component","mount"]:
 				var brought: Node=game.equipment.get_equipment("work_stands")
 				var id: String=brought.hold_of(game.target.owner)

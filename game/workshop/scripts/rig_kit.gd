@@ -6,6 +6,7 @@ extends RefCounted
 ## with one shared material (rig_finish.gdshader). Lamp lenses stay their own
 ## meshes: the owner swaps their material. Models keep the kit's conventions:
 ## metres, +Y up, the control's face on +Z, the origin at its mount point.
+const Masks = preload("res://scripts/render_masks.gd")
 const DIR := "res://assets/rig-kit/"
 const Surfaces = preload("res://scripts/hangar_surfaces.gd")
 const FINISH = preload("res://scripts/rig_finish.gdshader")
@@ -100,10 +101,11 @@ static func mesh(model: String, nodes, skip: Array = [], paints: Dictionary = {}
 
 ## Adds `nodes` of a kit model under `parent` at `xform` (their own frame).
 ## Small hardware casts no shadow.
-static func add(parent: Node3D, model: String, nodes, xform: Transform3D = Transform3D.IDENTITY, skip: Array = [], paints: Dictionary = {}) -> MeshInstance3D:
+static func add(parent: Node3D, model: String, nodes, xform: Transform3D = Transform3D.IDENTITY, skip: Array = [], paints: Dictionary = {}, mask: int = 1) -> MeshInstance3D:
 	var instance := MeshInstance3D.new();instance.name = str(nodes[0] if nodes is Array else nodes)
 	instance.mesh = mesh(model,nodes,skip,paints);instance.transform = xform
 	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	Masks.set_layers(instance,mask)
 	parent.add_child(instance)
 	return instance
 

@@ -2,7 +2,9 @@ extends "res://tests/chamber_jacket_test.gd"
 ## The first chamber's air swirler, injectors and igniters by real input, up to the copper liner
 ## supplied: both rings flat on the low bed, the twelve vanes in their slots, the swirler lowered in,
 ## and the rest from above, from the bed's two long sides. What goes on too early says what is missing.
-const SWIRLER := "booster_swirler_1"
+## The one the manual doesn't name: whichever swirler is taken first counts for the page.
+const SWIRLER := "booster_swirler_2"
+const NAMED := "booster_swirler_1"
 const PLATE := "BP-167__001"
 
 func run() -> void:
@@ -23,9 +25,10 @@ func opened() -> Node:return await boot_workshop("booster_injectors")
 
 ## The outer ring from its shelf flat onto the bed, the inner ring in it and the vanes in both.
 func swirled() -> bool:
-	expect(tracked() == [SWIRLER,0],"the manual asks for the swirler: "+str(tracked()))
-	expect(game.manual_placement_guidance.placements().any(func(place):return place.get("pickup","") == SWIRLER),"its outer ring is lit on its shelf")
+	expect(tracked() == [NAMED,0],"the manual asks for the swirler: "+str(tracked()))
+	expect(game.manual_placement_guidance.placements().any(func(place):return place.get("pickup","") == NAMED),"its outer ring is lit on its shelf")
 	if not await hung(SWIRLER):return false
+	expect(tracked() == [SWIRLER,0],"with the other outer ring on the bed the manual goes on with that one: "+str(tracked()))
 	var up: float = game.bodies[SWIRLER].global_basis.y.y
 	var foot: float = (game.bodies[SWIRLER].global_transform*preload("res://scripts/solid_handling.gd").bounds(game.bodies[SWIRLER])).position.y
 	expect(up > .999 and foot > .2995 and foot < .3025,"the outer ring lies flat on the bed's deck: %.3f at %.4f"%[up,foot])
@@ -60,7 +63,23 @@ func lowered() -> bool:
 	driver.tap(KEY_Q);await frames(6)
 	expect(game.model.held_item().is_empty(),"Q puts the plate down: "+toast())
 	build = SWIRLER
-	return await grasped() and await seated(SWIRLER,"swirler",4)
+	if not await grasped():return false
+	await frames(6)
+	var marker: Node = game.manual_cue_marker
+	var to_place: float = (marker.pointed-game.mount_point("swirler",FIRST,SWIRLER)).length() if marker.pointed is Vector3 else INF
+	expect(game.manual_placement_guidance.assembly_ghost.is_visible_in_tree() and to_place < .1,"in both hands its place glows and has the arrow, the injectors still in their drawer: %.2f"%to_place)
+	await wrong_flare()
+	return await seated(SWIRLER,"swirler",4)
+
+## The flare that isn't lit sends the swirler to the one that is, not after its own throat ring.
+func wrong_flare() -> void:
+	var point: Vector3 = game.mount_point("swirler","booster_chamber_2",SWIRLER)
+	await aim("beside the low bed, holding the swirler at the second flare",point,Vector3(point.x,.025,SOUTH+.6))
+	await caught_up(game.bodies[SWIRLER])
+	game.hud.toast_time = 0
+	var said := shown().replace("\n"," | ")
+	click();await frames(3)
+	expect(at(SWIRLER) == "held" and "Aim at the glow" in said and toast() == "Aim at the glow","the second flare refuses it: '%s' '%s'"%[said,toast()])
 
 func fits(page: int) -> bool:
 	expect(tracked() == [build,page],"the manual is on page %d of %s: %s"%[page,build,tracked()])
