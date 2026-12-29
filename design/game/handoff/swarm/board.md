@@ -5,6 +5,17 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## Current shift
 
+**Paused 29 Dec, usage limit.** All agents stopped mid-work; uncommitted files are theirs and wanted, so look before cleaning. Resume each with SendMessage to its ID in the same session, or give a fresh lead the row and its handoff page.
+
+| Worktree | Packet | Agent | Last commit | Uncommitted |
+|---|---|---|---|---|
+| `BPI1` | BPI4 cooling jacket and flare follow-ups | `a96dfe4cd165875a1` | `d3505063` | 25 files |
+| `L6d` | L8 left front thigh plate: nearly done, merge main, push, fresh review | `ab7caa7599fd1aa47` | `1aa27898` | 0 files |
+| `RV3` | AM14 pauldron armour, elbow, bone box | `a8b5fa638125b065c` | `1223014f` | 12 files |
+| `AM12` | AM15 the arm's Astra briefs | `a207190ac9a344a82` | `da7c2731` | 2 files |
+| `RM1` | RM4 arm cart brief: button and screw lock; collars done | `a615f2212532b9183` | `c511530f` | 0 files |
+| `A10` | A26 hand cart: settle the trip first | `acc9ebe275b2c3d46` | `83f1494b` | 3 files |
+
 **Running since 29 Dec 2026 08:35 AEDT.** The user told this lead to hold only until the playtest work was finished; it is on main, so the open packets have started.
 
 | Running | Agent | Worktree, slot | Owns |
