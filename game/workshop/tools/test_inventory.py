@@ -94,6 +94,10 @@ ROUTINE = (
     'chest_base_deck_input_test',  # The chest base's hand-built floor pages over the player's head, from the side floors to the kerb screws, by real input.
     'chest_base_down_input_test',  # The finished chest base lowered by hand with the lift, walked on, its last pages from above, and up again with the player on it.
     'mount_bench_test',  # The first cockpit mount on its workbench stand by real input: its base from the drawer, every piece to both jaws, without a turn.
+    'seat_struts_test',
+    'seat_rails_test',
+    'seat_locks_test',
+    'seat_slide_test',
     'seat_back_test',
     'seat_web_test',
     'seat_reel_test',
@@ -414,6 +418,10 @@ STAGED = {
     'mount_deck_test': 'chest_mounts',
     'swap_hands_mount_test': 'chest_mounts',
     'mount_bench_test': 'foot',
+    'seat_struts_test': 'foot',
+    'seat_rails_test': 'foot',
+    'seat_locks_test': 'foot',
+    'seat_slide_test': 'foot',
     'seat_back_test': 'foot',
     'seat_web_test': 'foot',
     'seat_reel_test': 'foot',
@@ -614,6 +622,9 @@ CUE_WALKS = {
     'cue_chest_mounts_1': 'chest_mounts:1:8',
     'cue_chest_mounts_2': 'chest_mounts:9:16',
     'cue_chest_mounts_3': 'chest_mounts:17:9999',
+    'cue_cockpit_seat_3': 'cockpit_seat:12:13',    'cue_cockpit_seat_3b': 'cockpit_seat:14:15',
+    'cue_cockpit_seat_4': 'cockpit_seat:16:17',    'cue_cockpit_seat_4b': 'cockpit_seat:18:19',
+    'cue_cockpit_seat_5': 'cockpit_seat:20:20',    'cue_cockpit_seat_5b': 'cockpit_seat:21:22',
     'cue_cockpit_seat_1': 'cockpit_seat:1:3',    'cue_cockpit_seat_1b': 'cockpit_seat:4:6',
     'cue_cockpit_seat_2': 'cockpit_seat:7:11',
     'cue_core_shell': 'core_shell',

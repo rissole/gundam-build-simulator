@@ -2132,6 +2132,12 @@
   {"id": "seat-spring", "title": "Clock spring on the bench", "stage": "cockpit_seat", "page": "Clock spring", "row": 2, "by": "seat_reel", "feet": [0.32, 0, 0.96], "look": [-0.04, -0.1, 0], "fov": 43, "hud": "play"},
   {"id": "seat-tug", "title": "Tug test on the bench", "stage": "cockpit_seat", "page": "Tug test", "row": 0, "by": "seat_reel", "feet": [0.32, 0, 0.96], "look": [0, 0.06, 0], "fov": 43, "hud": "play"},
   {"id": "seat-lock", "title": "Tug test on the bench", "stage": "cockpit_seat", "page": "Tug test", "row": 1, "by": "seat_reel", "feet": [0.32, 0, 0.96], "look": [0, 0.06, 0], "fov": 43, "hud": "play"},
+  {"id": "seat-piston", "title": "Strut rods on the bench", "stage": "cockpit_seat", "page": "Strut rods", "row": 3, "by": "seat_struts", "feet": [0.22, 0, 1.25], "look": [0, -0.25, 0], "fov": 58, "hud": "play"},
+  {"id": "seat-crush", "title": "Crush rings on the bench", "stage": "cockpit_seat", "page": "Crush rings", "row": 2, "by": "seat_struts", "feet": [0.22, 0, 1.25], "look": [0, -0.22, 0], "fov": 58, "hud": "play"},
+  {"id": "seat-pins", "title": "Lock pins on the bench", "stage": "cockpit_seat", "page": "Lock pins", "row": 3, "by": "pilot_seat", "feet": [0.22, 0, 1.25], "look": [0, -0.52, 0.1], "fov": 58, "hud": "play"},
+  {"id": "seat-lift", "title": "Five clicks on the bench", "stage": "cockpit_seat", "page": "Five clicks", "row": 0, "by": "pilot_seat", "feet": [0.22, 0, 1.25], "look": [0, -0.48, 0.2], "fov": 58, "hud": "play"},
+  {"id": "seat-push", "title": "Five clicks on the bench", "stage": "cockpit_seat", "page": "Five clicks", "row": 1, "by": "pilot_seat", "feet": [0.22, 0, 1.25], "look": [0, -0.48, 0.2], "fov": 58, "hud": "play"},
+  {"id": "seat-guides", "title": "Guide tubes on the bench", "stage": "cockpit_seat", "page": "Guide tubes", "row": 2, "by": "pilot_seat", "feet": [0.22, 0, 1.25], "look": [0, -0.46, 0], "fov": 58, "hud": "play"},
   {
    "id": "mount-half",
    "title": "The first cockpit mount on its stand, slide and jaws in, the end cap to come",

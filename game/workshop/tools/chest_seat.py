@@ -9,7 +9,7 @@ WORK = {
     BACK: ("Seat frame", "bench_4_span", [0, 0, 0]),
     REEL: ("Belt reel", "prep4", [0, 0, -.1]),
     RODS: ("Crash struts", "prep7", [.2655, 0, .1]),
-    SEAT: (TITLE, "bench_1_span", [.2, 0, -.58]),
+    SEAT: (TITLE, "bench_1_span", [-.2, 0, -.58]),
 }
 PAGES = [
     (BACK, "blocks", "Back hoop", "Hang the back hoop on Workbench 4. Fit the blocks, press in the bushes and screw the blocks down."),
@@ -52,6 +52,16 @@ JOIN = {"reelon": REEL, "feet": RODS, "drop": BACK}
 
 # Hand moves immediately follow the piece at which the player works.
 def gestures(key, ids):
+    if key == "rod":
+        return [(uid, "thread", "Wind on the piston") for uid in ids[-2:]]
+    if key == "rings":
+        return [(f"CH-714__00{i}", "thread", "Tighten the strut cap") for i in (1, 2)]
+    if key == "lock":
+        return [(uid, "thread", "Tighten the spring cap") for uid in ids[-2:]]
+    if key == "clicks":
+        return [("CH-707__001", "lift", "Lift the yellow bar"), ("CH-707__001", "push", "Push the slide")]
+    if key == "guides":
+        return [(uid, "tap", "Tap the guide pin") for uid in ids[-2:]]
     if key == "lugs":
         return [(uid, "tap", "Tap the lug pin") for uid in ids[-2:]]
     if key == "web":
@@ -88,7 +98,7 @@ def build(chest):
             root = ids[0]
             definitions[owner] = dict(title=name, carry_class="two_hand", interaction="components", root_slot=root,
                 frame_source=root, work_locations=["station"], only_station=station, bench_span=station.endswith("_span"), render_groups=True, merge_after="ready", merge_mounted=True,
-                station_hold=dict(rotation_degrees=[90, 0, 0], position=position), handling=dict(distance=1.05),
+                station_hold=dict(rotation_degrees=[-90, 180, 0] if owner == SEAT else [90, 0, 0], position=position), handling=dict(distance=1.05),
                 slots={}, hand_moves={}, manual=[], milestones={"ready": []})
             builds.append(dict(id=owner, definition=owner, label=name, base=root, home=[0]*3,
                                home_rotation_degrees=[0]*3, home_shelf=True, home_forward=0))
@@ -126,13 +136,13 @@ def build(chest):
                 if uid and uid != definition["root_slot"]:
                     fit(ordered, uid, items[uid])
                 for index, (sid, action, label) in enumerate(moves):
-                    if uid and sid != uid:
+                    if uid and sid != uid and not (key == "rings" and uid == ids[-1]):
                         continue
                     command = f"{key}_{index}"
                     definition["hand_moves"][command] = dict(sid=sid, action=action, label=label)
                     ordered.append(dict(op="operate", machine="seat_work", command=command,
                                         completed_by=dict(machine="seat_work", owner="@self", turned=command)))
-            if key == "lugs":
+            if key in ("lugs", "rod", "lock", "guides"):
                 objectives += [o for o in ordered if o["op"] == "operate"]
             else:
                 objectives = ordered
@@ -145,6 +155,7 @@ def build(chest):
         shown[owner].extend(sources)
     for uid in ("CH-715__001", "CH-716__001"):
         definitions[BACK]["slots"][uid]["collision_shapes"] = hoop(uid.startswith("CH-715"))
+    definitions[SEAT]["travelling"] = [uid for page in ("slide", "bridge", "lock", "pull") for uid in rows[page]]
     return definitions, builds, used
 
 

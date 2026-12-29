@@ -10,6 +10,7 @@ var mallet: MeshInstance3D
 var held := ""
 var amount := 0.0
 var heading := INF
+var grip_angle := 0.0
 var refused := false
 var last_stroke := ""
 
@@ -61,9 +62,20 @@ func controls() -> Array[Dictionary]:
 	if move.action=="tap":at += node.global_basis.y*.014
 	if move.action in ["slow","jerk"]:at += node.global_basis.y*.13
 	var label: String = game.model.definitions.parts[game.model.items[_piece(key)].kind].short_title
+	var spin: bool = move.action in ["wind","thread","quarter"]
+	if spin:preload("res://scripts/equipment_button.gd").set_hold_handler(node,_circle.bind(key,node))
+	elif node.has_meta("hold_handler"):node.remove_meta("hold_handler")
+	var verb: String = {"slow":"Pull","quarter":"Circle","thread":"Circle","wind":"Circle"}.get(move.action,str(move.action).capitalize())
 	out.append(control_entry(node,key,label,.055,{"point":at,"on_work":true,"on_build":move.build,
-		"input":"drag","allowed":[game.assembly_node(move.build)],"verb":{"slow":"Pull","quarter":"Turn"}.get(move.action,str(move.action).capitalize())}))
+		"input":"spin" if spin else "drag","allowed":[game.assembly_node(move.build)],"verb":verb,"drag_verb":verb}))
 	return out
+
+func _circle(pressed: bool, delta: float, key: String, node: Node3D) -> void:
+	if not pressed or _active()!=key:
+		game.hud.show_grip(Vector2(-1,-1))
+		return
+	grip_angle = grip_angle+delta*TAU/1.5 if heading==INF else heading
+	game.hud.show_grip(game.camera.unproject_position(node.global_position)+Vector2.UP.rotated(grip_angle)*26)
 
 func action_error(action: String) -> String:
 	return "" if action == _active() else "Finish the step"
@@ -73,12 +85,14 @@ func drag(key: String, motion: Vector2, reset := false) -> void:
 	held = key
 	var move: Dictionary = moves[key]
 	match move.action:
-		"wind","quarter":
+		"wind","quarter","thread":
 			if motion.length()<2:return
 			if heading != INF:
 				var angle := wrapf(motion.angle()-heading,-PI,PI)
-				if absf(angle)<2.1:amount += angle/(TAU if move.action=="wind" else PI/2)
+				if absf(angle)<2.1:amount += angle/(PI/2 if move.action=="quarter" else TAU)
 			heading = motion.angle()
+		"lift":amount -= motion.y/65
+		"push":amount -= motion.y/170
 		"stretch":amount += motion.x/125.0
 		"tap":amount += motion.y/55.0
 		"slow","jerk":
@@ -102,6 +116,11 @@ func _pose(move: Dictionary, t: float) -> Transform3D:
 			var length := (.115 if move.action=="slow" else .008)*t
 			pose.basis.y *= 1+length/.31
 			pose.origin.y += length/2
+		"thread":
+			pose.basis = Basis(Vector3.UP,t*TAU)*pose.basis
+			pose.origin.y += (1-t)*.014
+		"lift","push":
+			pose.origin += _slide(move.action,t,true)
 		"wind":
 			# The loose length shortens onto the turning spool.
 			pose.basis.y *= 1+.55*(1-t)
@@ -110,11 +129,30 @@ func _pose(move: Dictionary, t: float) -> Transform3D:
 			pose.basis = Basis(Vector3.RIGHT,(t-1)*PI/2)*pose.basis
 	return pose
 
+## The five holes are 20 mm apart. Lift the pin clear between holes and
+## let the spring drop it at each detent. Return to the middle for assembly.
+func _slide(action: String, t: float, raised: bool) -> Vector3:
+	var travel := t*4 if action=="push" else 0.0
+	var high := t if action=="lift" else smoothstep(.03,.18,absf(travel-roundf(travel)))
+	if action=="push" and travel<.5:high = 1.0
+	return Vector3(0,.018*high if raised else 0,(floorf(travel)+smoothstep(.15,.85,fmod(travel,1))-2)*.02)
+
+func _travel(action: String, t: float, reset := false) -> void:
+	for sid in game.runtime.definition("pilot_seat").travelling:
+		var part := _mesh("pilot_seat",sid)
+		if part==null:continue
+		var pose: Transform3D = game.runtime.local_slot_pose("pilot_seat",sid,false)
+		if not reset:
+			var raised: bool = sid.begins_with("CH-704") or sid.begins_with("CH-707") or sid.begins_with("P-")
+			pose.origin += _slide(action,t,raised)
+		part.transform = pose
+
 func _present(key: String, t: float) -> void:
 	var move: Dictionary = moves[key]
 	var node := _mesh(move.build,move.sid)
 	if node==null:return
 	node.transform = _pose(move,t)
+	if move.action in ["lift","push"]:_travel(move.action,t)
 	if move.action=="tap":
 		mallet.visible = true
 		mallet.global_transform = Transform3D(Basis(Vector3.RIGHT,.8*(1-t)),node.global_position+Vector3.UP*.08*(1-t))
@@ -153,6 +191,7 @@ func physics(_delta: float) -> void:
 
 func work(_id: String, key: String) -> void:
 	done[key] = _piece(key)
+	if moves[key].action=="push":_travel("push",0,true)
 
 func manual_commands() -> Array:return moves.keys()
 func command_label(key: String, _task: String = "") -> String:return moves[key].label

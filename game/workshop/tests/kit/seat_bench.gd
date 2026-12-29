@@ -74,7 +74,7 @@ func hand_page(step: Dictionary) -> bool:
 					open.erase(sid)
 			"operate":
 				if not await gesture(obj.command):return false
-				if obj.command=="lugs_0":
+				if obj.command in ["lugs_0","clicks_0"]:
 					driver.tap(KEY_Z)
 					await frames(4)
 					if not await gesture(obj.command):return false
@@ -97,14 +97,18 @@ func gesture(command: String) -> bool:
 		await aim(command,entry.point,front(station,entry.point.x-game.stations[station].global_position.x+dx))
 		if aimed("equipment","action",command):break
 	expect(aimed("equipment","action",command),"on "+command+" "+told())
-	driver.click()
+	var spin: bool = hand.moves[command].action in ["wind","quarter","thread"]
+	if spin:driver.key(KEY_E)
+	else:driver.click()
 	await frames(1)
 	for tick in 14:
 		var event := InputEventMouseMotion.new()
 		match hand.moves[command].action:
-			"wind","quarter":event.relative = Vector2.RIGHT.rotated(tick*.55)*15
+			"wind","quarter","thread":event.relative = Vector2.RIGHT.rotated(tick*.55)*15
 			"tap":event.relative = Vector2.DOWN*9
 			"stretch":event.relative = Vector2.RIGHT*12
+			"lift":event.relative = Vector2.UP*6
+			"push":event.relative = Vector2.UP*14
 			"slow":event.relative = Vector2.UP*9
 			"jerk":event.relative = Vector2.UP*45
 		game.automation.send(event)
@@ -113,7 +117,8 @@ func gesture(command: String) -> bool:
 			expect(hand.ghost.is_visible_in_tree(),"in motion "+command)
 	await frames(1)
 	expect(hand.ghost.material.get_shader_parameter("glow_color")==hand.Target.GHOST_READY_COLOR,"green "+command)
-	driver.click(MOUSE_BUTTON_LEFT,false,false)
+	if spin:driver.key(KEY_E,false)
+	else:driver.click(MOUSE_BUTTON_LEFT,false,false)
 	await frames(4)
 	expect(hand.done.has(command),"completed "+command+" "+told())
 	return hand.done.has(command)
