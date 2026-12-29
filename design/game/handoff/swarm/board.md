@@ -10,11 +10,11 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | Running | Agent | Worktree, slot | Owns |
 | --- | --- | --- | --- |
 | BPI3a chamber rings, fixes after review: pickup marks on the ring, "Use stand G" at the wrong stand, ring geometry out of the shared crane | Integration | `RV1`, `swarm/BPI3a`, one Godot | The seven files shared with L8 |
-| WM1 low bed and ring stand models, blocking BPI3a | Workshop, then Astra | `WM1`, `swarm/WM1` from `9c0323df` | `models/workshop/` |
+| WM1 low bed and ring stand: modelled, `994400e1`; the chamber lead is placing them on BPI3a | Integration | `RV1`, `swarm/BPI3a` | Never yet seen in the game |
 | BPI3b chamber pages c3 and c4, the low bed | Integration | `BPI1`, `swarm/BPI3b`, one Godot | The seven files shared with L8 |
 | AM1 bone box and forged elbow modelled (`059e5ebb`), in fresh review in `RV3`; next lead briefs the drum cap again (02b), then the rest of bone and elbow | Reviewer, Modelling | `AM1`, `swarm/AM1` | Its own files in `models/arms/` |
 | AM2 tray, frame again (5 of 9 parts kept), cooler, then the hand (second lead) | Modelling, then Astra | `AM2`, `swarm/AM2` | Its own files in `models/arms/` |
-| AM3 pauldron, then elbow rams | Modelling, then Astra | `AM3`, `swarm/AM3` | Its own files in `models/arms/` |
+| AM3 pauldron: armour refused on looks, correction run 07a2 going; then frame and drum briefs, no new launches (third lead) | Modelling, then Astra | `AM3`, `swarm/AM3` | Its own files in `models/arms/` |
 | RM1 arm mast: tower accepted (`4034517b`); head, then stands (third lead) | Rig designer, then Astra | `RM1`, `swarm/RM1` | `models/rigs/arm-mast/` |
 | A12 roll motor fixes after review of `f8bf2889`: tooth and coil sides, shoe order, checks | Build Sequence | `RV2`, `swarm/A12` | `ring`, `motor`, `wram`, `wrist` design files |
 | AM4 shells, wrist, wrist rams, shoulder motors | Modelling, then Astra | `AM4`, `swarm/AM4` | Its own files in `models/arms/` |
