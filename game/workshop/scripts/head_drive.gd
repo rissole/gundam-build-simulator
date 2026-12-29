@@ -172,4 +172,3 @@ func stored() -> bool:
 	var at: Vector3 = deck.to_local(game.bodies[build_id].global_position)
 	var level := deck.to_local(game.components.home_pose(build_id).origin).y
 	return absf(at.x)<.55 and absf(at.z)<.17 and absf(at.y-level)<.02
-
