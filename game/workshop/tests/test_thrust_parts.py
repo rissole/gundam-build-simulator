@@ -1,4 +1,4 @@
-"""The thrust frame's playable pages against the registered build (thrust t1 to t3)."""
+"""The thrust frame's playable pages against the registered build (thrust t1 to t4)."""
 from collections import Counter
 import json
 from pathlib import Path
@@ -26,14 +26,14 @@ class ThrustParts(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
 
     def test_every_registered_piece_goes_on_once(self):
-        """Two axles and the fuel plug hold the pieces of the first engine's t1 to t3, none left over."""
+        """Two axles, the fuel plug and the frame on its cart hold the first engine's t1 to t4, none left over."""
         planned = Counter(family(uid) for page in self.reg["order"] if page["sub"] == "thrust" and page["unit"] == 1
-                          and page["page"] in ("t1", "t2", "t3") for uid in page["slots"])
+                          and page["page"] in ("t1", "t2", "t3", "t4") for uid in page["slots"])
         built = Counter()
         for assembly in self.doc["assemblies"].values():
             slots, seen = assembly["slots"], {assembly["root_slot"]}
             for page in assembly["manual"]:
-                fitted = [uid for step in page["objectives"] if step["op"] == "fit" for uid in step["slots"]]
+                fitted = [uid for step in page["objectives"] if step["op"] in ("fit", "seat") for uid in step.get("slots", [step.get("slot")])]
                 self.assertEqual(sorted(fitted), sorted(uid for uid in page["slots"] if uid != assembly["root_slot"]))
                 for uid in fitted:
                     self.assertLessEqual(set(slots[uid]["requires"]), seen, uid)
@@ -41,9 +41,22 @@ class ThrustParts(unittest.TestCase):
                     seen.add(uid)
             self.assertEqual(seen, set(slots))
             self.assertEqual(seen, set(assembly["milestones"]["ready"]))
-            built.update(spec["accepts"].upper() for spec in slots.values())
+            # A finished build that goes on whole brings its own pieces.
+            built.update(spec["accepts"].upper() for spec in slots.values() if "assembly" not in spec)
         self.assertEqual(built, planned)
         self.assertEqual(Counter(item["kind"].upper() for item in self.doc["items"]), planned)
+
+    def test_frame_stands_as_drawn(self):
+        """The crane lays the flange on the cart upside down, the engine's axes .640 over the floor."""
+        engine = self.doc["assemblies"]["booster_engine_1"]
+        flange = self.reg["sources"][engine["root_slot"]]["position"]
+        layout = json.loads((GAME / "assets/workshop-layout.json").read_text())
+        task, cart = layout["crane"]["tasks"]["flange_1"], layout["workshop"]["engine_cart"]
+        self.assertEqual(task["receiver_pose"]["rotation_degrees"], [180, 0, 0])
+        for got, want in zip(task["receiver_pose"]["position"], (cart["origin"][0]+flange[0], .640-flange[1], cart["origin"][2]-flange[2])):
+            self.assertAlmostEqual(got, want, places=4)
+        # Its pads carry it: the joint face lies on them.
+        self.assertTrue(all(abs(pad[3]-(.640-.190)) < 1e-6 for pad in cart["pads"]))
 
     def test_axles_stand_on_the_block(self):
         """Each has its own shoulder, and stands on its tongue with the engine's axis over it."""

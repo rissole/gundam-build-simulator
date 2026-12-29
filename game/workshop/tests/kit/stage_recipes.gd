@@ -11,7 +11,8 @@ const Codec = preload("res://scripts/pose_codec.gd")
 const BASES = {"pelvis_flight": "pelvis", "pelvis_seated": "pelvis",
 	"left_knee_axle": "left_leg_build", "right_knee_axle": "right_leg_build",
 	"left_leg_hung": "left_leg_dock", "left_leg_plated": "left_leg_dock", "left_leg_lugged": "left_leg_build",
-	"booster_over": "booster_turnover", "booster_valved": "booster_chamber_second"}
+	"booster_over": "booster_turnover", "booster_valved": "booster_chamber_second",
+	"booster_flange": "booster_frame"}
 
 static func is_recipe(name: String) -> bool:return BASES.has(name)
 static func base(name: String) -> String:return BASES.get(name,name)
@@ -29,6 +30,7 @@ static func make(game: Node, name: String) -> String:
 		"left_leg_lugged":return await _walked(game,"left_leg_build",22)
 		"booster_over":return _booster_over(game)
 		"booster_valved":return Stages.new(game)._booster_chamber(1,"valved")
+		"booster_flange":return _booster_flange(game)
 	return ""
 
 ## Why a restored workshop is not in the named state (empty when it is).
@@ -67,6 +69,9 @@ static func errors(game: Node, name: String) -> Array[String]:
 		"booster_valved":
 			if not game.model.milestone("booster_chamber_2","valved") or game.model.assemblies.booster_chamber_2.location!="support:chamber_bed_2":
 				problems.append("The second chamber should be built up to its valve on its flare.")
+		"booster_flange":
+			if game.model.assemblies.booster_engine_1.location!="support:engine_cart" or not str(game.model.assemblies.booster_engine_1.slots.plug).is_empty() or game.equipment.get_equipment("service_crane").station!="park":
+				problems.append("The joint flange should lie bare on the engine cart, the crane parked.")
 	return problems
 
 ## The first chamber turned over by crane, its rings on Workbench 4 as they were last worked on.
@@ -74,6 +79,12 @@ static func _booster_over(game: Node) -> String:
 	var stages = Stages.new(game)
 	game.equipment.get_equipment("work_stands").set_pose(game.runtime.definition("booster_ring_1").only_station,Basis(Vector3.RIGHT,1.1)*Basis(Vector3.UP,.8))
 	var error: String = stages._transfer("chamber_over_1")
+	return error if not error.is_empty() else stages._park()
+
+## The first engine's joint flange laid on the engine cart, the crane away.
+static func _booster_flange(game: Node) -> String:
+	var stages = Stages.new(game)
+	var error: String = stages._transfer("flange_1")
 	return error if not error.is_empty() else stages._park()
 
 ## The left leg pinned in the hip with the empty leg rig home, and none of the

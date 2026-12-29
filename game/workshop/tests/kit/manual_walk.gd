@@ -327,7 +327,7 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 		"mount_latch":
 			m.work(owner,command)
 			return ""
-		"chamber_frames":
+		"chamber_frames","engine_head":
 			if command in ["away","clear"]:return await _held(stages._equipment("service_crane"),KEY_SPACE,func():return m.manual_proves({"owner":owner,"turned":command}))
 			return await _turned_over(m)
 		"chamber_valve":

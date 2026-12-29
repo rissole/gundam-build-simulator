@@ -69,6 +69,7 @@
       "rings_over_1",
       "chamber_over_2",
       "rings_over_2",
+      "flange_1",
       "backpack_store",
       "backpack",
       "cassette",
@@ -2079,6 +2080,40 @@
               0.447238
             ]
           ]
+        },
+        "flange_1": {
+          "side": [
+            -1,
+            0,
+            0
+          ],
+          "offset": 2.35,
+          "deck_y": -1.7,
+          "boarding_offset": [
+            1.0,
+            0.035,
+            2.72
+          ],
+          "pickup_capture": {
+            "radius": 0.55,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": [
+            [
+              -0.55,
+              -0.1725,
+              -0.56
+            ],
+            [
+              0.55,
+              -0.1725,
+              -0.56
+            ]
+          ]
         }
       }
     },
@@ -2368,6 +2403,18 @@
           "chamber_bed_2",
           "chamber_bed_over_1",
           "chamber_bed_over_2"
+        ]
+      },
+      "plate_rack": {
+        "title": "Engine plates",
+        "supports": [
+          "plate_rack_1"
+        ]
+      },
+      "engine_cart": {
+        "title": "Engine cart",
+        "supports": [
+          "engine_cart"
         ]
       }
     },
@@ -12131,6 +12178,235 @@
             2.052762
           ]
         ]
+      },
+      "flange_1": {
+        "payload": "assembly",
+        "title": "Joint flange",
+        "owner": "booster_engine_1",
+        "slot": "",
+        "load_uid": "booster_engine_1",
+        "source_support": "plate_rack_1",
+        "support": "crane_rigging",
+        "receiver_support": "engine_cart",
+        "source_equipment": "engine_rack",
+        "receiver_equipment": "engine_cart",
+        "rig_adapter": "engine_head",
+        "secured": {
+          "milestone": ""
+        },
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "up_y": 10,
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b",
+          "magnet_c",
+          "magnet_d"
+        ],
+        "head": {
+          "above": 2.6,
+          "reel": 1.4,
+          "pivot": [
+            -0.0,
+            0.0025,
+            -0.06
+          ]
+        },
+        "spreader_points": [
+          [
+            -0.22,
+            0,
+            -0.09
+          ],
+          [
+            0.22,
+            0,
+            -0.09
+          ],
+          [
+            -0.22,
+            0,
+            0.09
+          ],
+          [
+            0.22,
+            0,
+            0.09
+          ]
+        ],
+        "sweep_rig": true,
+        "rack_contacts": [],
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "magnetic_points": {
+          "land_1": [
+            -0.22,
+            -0.8975,
+            0.03
+          ],
+          "land_2": [
+            0.22,
+            -0.8975,
+            0.03
+          ],
+          "land_3": [
+            -0.22,
+            -0.8975,
+            -0.15
+          ],
+          "land_4": [
+            0.22,
+            -0.8975,
+            -0.15
+          ]
+        },
+        "handle_points": {
+          "land_1": [
+            -0.3,
+            -0.0125,
+            -0.06
+          ],
+          "land_2": [
+            0.3,
+            -0.0125,
+            -0.06
+          ],
+          "land_3": [
+            0.0,
+            -0.0125,
+            -0.36
+          ],
+          "land_4": [
+            0.0,
+            -0.0125,
+            0.24
+          ]
+        },
+        "rig_clearance": 1.7,
+        "source_pose": {
+          "position": [
+            -3.66,
+            0.4685,
+            33.65
+          ],
+          "rotation_degrees": [
+            180,
+            90,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -0.65,
+            0.4625,
+            18.44
+          ],
+          "rotation_degrees": [
+            180,
+            0,
+            0
+          ]
+        },
+        "route_positions": [
+          [
+            -3.66,
+            0.4685,
+            33.65
+          ],
+          [
+            -3.66,
+            1.4685,
+            33.65
+          ],
+          [
+            -3.66,
+            10.0,
+            33.65
+          ],
+          [
+            -3.66,
+            10.0,
+            18.44
+          ],
+          [
+            -0.65,
+            10.0,
+            18.44
+          ],
+          [
+            -0.65,
+            1.1625,
+            18.44
+          ],
+          [
+            -0.65,
+            0.6625,
+            18.44
+          ],
+          [
+            -0.65,
+            0.4625,
+            18.44
+          ]
+        ],
+        "route_rotations": [
+          [
+            180,
+            90,
+            0
+          ],
+          [
+            180,
+            90,
+            0
+          ],
+          [
+            180,
+            0,
+            0
+          ],
+          [
+            180,
+            0,
+            0
+          ],
+          [
+            180,
+            0,
+            0
+          ],
+          [
+            180,
+            0,
+            0
+          ],
+          [
+            180,
+            0,
+            0
+          ],
+          [
+            180,
+            0,
+            0
+          ]
+        ]
       }
     },
     "aside": [
@@ -18321,7 +18597,7 @@
           "label": null,
           "families": [
             null,
-            null,
+            "OR-552",
             null
           ],
           "x0": 16.25,
@@ -18385,7 +18661,7 @@
             null,
             null,
             "OR-038",
-            null,
+            "R-80",
             null,
             null,
             null,
@@ -18474,7 +18750,7 @@
           "type": "L",
           "label": null,
           "families": [
-            null,
+            "BP-210",
             null
           ],
           "x0": 19.7,
@@ -18549,7 +18825,7 @@
             "BP-217",
             "BP-216",
             "BP-218",
-            null,
+            "BP-222",
             null,
             null,
             null,
@@ -19893,6 +20169,16 @@
           -90,
           0,
           -90
+        ],
+        "BP-210": [
+          -90,
+          0,
+          0
+        ],
+        "OR-552": [
+          -45.0,
+          180.0,
+          180.0
         ]
       },
       "hall": {
@@ -20545,6 +20831,10 @@
         "BP-151": [
           0.6557,
           -0.2038
+        ],
+        "OR-552": [
+          0.2578,
+          -0.0798
         ],
         "PV-207": [
           0.7645,
@@ -24853,6 +25143,109 @@
           0.58,
           20.84
         ]
+      ]
+    },
+    "engine_cart": {
+      "origin": [
+        -0.65,
+        0,
+        18.5
+      ],
+      "holes": [
+        [
+          -1.36,
+          0.06,
+          17.79,
+          19.21
+        ]
+      ],
+      "stroke": 1.5,
+      "lids": [
+        [
+          0,
+          0,
+          -0.72
+        ],
+        [
+          0,
+          0,
+          0.72
+        ]
+      ],
+      "solids": [
+        [
+          -0.7,
+          0.7,
+          0.04,
+          0.29,
+          -0.7,
+          0.7
+        ],
+        [
+          -0.7,
+          -0.36,
+          0.29,
+          0.42,
+          -0.33,
+          0.23
+        ],
+        [
+          0.36,
+          0.7,
+          0.29,
+          0.42,
+          -0.33,
+          0.23
+        ]
+      ],
+      "pads": [
+        [
+          -0.555,
+          -0.445,
+          0.42,
+          0.45,
+          -0.325,
+          -0.215
+        ],
+        [
+          -0.555,
+          -0.445,
+          0.42,
+          0.45,
+          0.115,
+          0.225
+        ],
+        [
+          0.445,
+          0.555,
+          0.42,
+          0.45,
+          -0.325,
+          -0.215
+        ],
+        [
+          0.445,
+          0.555,
+          0.42,
+          0.45,
+          0.115,
+          0.225
+        ]
+      ]
+    },
+    "engine_rack": {
+      "origin": [
+        -3.6,
+        0,
+        33.65
+      ],
+      "solid": [
+        -0.6,
+        0.6,
+        0,
+        0.5,
+        -0.85,
+        0.85
       ]
     },
     "mobile_platform": {

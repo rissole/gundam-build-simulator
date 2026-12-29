@@ -1,0 +1,59 @@
+extends CraneParticipant
+## The rack the crane takes the thrust frame's plates from (models/rigs/engine-racks): four plates one
+## above the other, the next one always on top. The rests of a taken plate swing back out of the way of
+## the one below. Numbers from tools/engine_stands.py.
+const RigKit = preload("res://scripts/rig_kit.gd")
+## The plate on each tier, from the top, and the build it goes with. The lowest one's rests stay.
+const TIERS := [["BP-201__001","booster_engine_1"]]
+## A rest turns back this far, and how fast, degrees and degrees a second.
+const TURN := 90.0
+const SPEED := 60.0
+## The way each of a tier's four rests turns.
+const WAYS := [1,-1,-1,1]
+var rests: Array = []
+var turned: Array = []
+
+func setup(workshop: Node, layout: Node) -> void:
+	game = workshop;equipment_id = "engine_rack";name = "EngineRack"
+	var data: Dictionary = layout.layout().workshop.engine_rack
+	transform = Transform3D(Basis(Vector3.UP,PI/2),AssemblyRuntime.vec(data.origin))
+	RigKit.add(self,"engine_plate_rack","PlateRack").cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	for tier in 4:
+		var row: Array = []
+		for i in 4:
+			var node := "Rest%d%d"%[tier,i]
+			row.append({"node":RigKit.add(self,"engine_plate_rack",node,RigKit.at("engine_plate_rack",node)),"at":RigKit.at("engine_plate_rack",node)})
+		rests.append(row)
+	for tier in TIERS.size():turned.append(0.0)
+	# Its posts stand round the plates: walked round, and passed over by the sweeps of what lies in it.
+	var body := StaticBody3D.new();body.name = "Rack";body.set_meta("player_name","plate rack")
+	add_child(body)
+	preload("res://scripts/pit_stand.gd")._solid(body,data.solid)
+	hardware = [body.get_rid()]
+	game.model.changed.connect(_model_changed)
+	_model_changed()
+
+func _taken(tier: int) -> bool:
+	var id: String = TIERS[tier][1]
+	return not game.model.assemblies.has(id) or game.model.assemblies[id].location not in ["support:plate_rack_%d"%(tier+1),"support:crane_rigging"]
+
+## A save being restored or a stage being supplied has them where they belong.
+func _model_changed() -> void:
+	if game.started and not game.staging:return
+	for tier in TIERS.size():
+		turned[tier] = TURN if _taken(tier) else 0.0
+		_show(tier)
+
+func physics(delta: float) -> void:
+	if game.paused:return
+	for tier in TIERS.size():
+		var goal: float = TURN if _taken(tier) else 0.0
+		if turned[tier] == goal:continue
+		turned[tier] = move_toward(turned[tier],goal,SPEED*delta)
+		_show(tier)
+
+## Nothing is gripped or lifted before the crane's head is down in it.
+func lift_error(_uid: String = "") -> String:return game.equipment.get_equipment("engine_head").frame_error()
+
+func _show(tier: int) -> void:
+	for i in 4:rests[tier][i].node.transform = rests[tier][i].at*Transform3D(Basis(Vector3.UP,deg_to_rad(turned[tier]*WAYS[i])))

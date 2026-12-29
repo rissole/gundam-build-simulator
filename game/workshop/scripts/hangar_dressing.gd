@@ -416,9 +416,9 @@ static func _round_hole(area: Rect2, hole: Rect2) -> Array[Rect2]:
 
 func _floor(bays: Array) -> void:
 	# 4 m slabs with 15 mm sawcut joints over a darker base.
-	# Both stop at the chest lift's pit and the engine bed's.
+	# Both stop at the chest lift's pit, the engine bed's and the engine cart's.
 	var fixed: Dictionary = game.leg_layout.layout().workshop
-	var holes: Array = ([fixed.chest_lift.hole]+fixed.engine_bed.holes).map(func(gap):return Rect2(gap[0],gap[2],gap[1]-gap[0],gap[3]-gap[2]))
+	var holes: Array = ([fixed.chest_lift.hole]+fixed.engine_bed.holes+fixed.engine_cart.holes).map(func(gap):return Rect2(gap[0],gap[2],gap[1]-gap[0],gap[3]-gap[2]))
 	for part: Rect2 in _round_holes(Rect2(-14,-9,40,48),holes):
 		_box(Vector3(part.get_center().x,-.1,part.get_center().y),Vector3(part.size.x,.16,part.size.y),mats.joint)
 	var slab := BoxMesh.new();slab.size = Vector3(3.985,.08,3.985)

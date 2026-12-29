@@ -1206,8 +1206,8 @@ func still_down() -> bool:
 	if station != "receiver" or raised:return false
 	var progress: Variant = game.get("manual_progress")
 	var page: Dictionary = progress.tracked() if progress != null else {}
-	var frames: Node = game.equipment.get_equipment("chamber_frames")
-	return frames != null and not page.is_empty() and page.definition.get("objectives",[]).any(func(row):return frames.wants_raised(row,task,str(page.owner)))
+	var rig := _adapter()
+	return rig != null and not page.is_empty() and page.definition.get("objectives",[]).any(func(row):return rig.wants_raised(row,task,str(page.owner)))
 
 ## The trip the manual's page asks for, while its load still waits; else "".
 func _page_trip() -> String:

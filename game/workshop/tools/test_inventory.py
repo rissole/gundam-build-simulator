@@ -293,6 +293,8 @@ ROUTINE = (
     'chamber_finished_test',  # The second chamber's stage as it loads: its Swap lit and arrowed to, then pressed.
     'axle_build_test',  # The first engine's first axle by real input: the nut spun down, half way over a load, its screws after it.
     'axle_swap_test',  # The service bed out of its well round a player who stands on it, the axle block's empty place, the second axle by the Swap.
+    'flange_ride_test',  # The thrust frame's joint flange by crane from the plate rack onto the engine cart; two pins hold it there.
+    'frame_build_test',  # The fuel plug, its spring ring, the power plug and the air way into the flange by hand, from the floor round the cart.
     'fuel_plug_test',  # The first engine's fuel plug: its spring holds the rest up until the seat ring is screwed down, half way over a load; the valve pressed and let go.
     'chamber_injector_test',  # The first chamber's air swirler, injectors and igniters by hand; the bare swirler and the early plate refused.
     'pump_carry_test',
@@ -416,6 +418,8 @@ STAGED = {
     'axle_build_test': 'booster_axles',
     'axle_swap_test': 'booster_axles',
     'fuel_plug_test': 'booster_axles',
+    'flange_ride_test': 'booster_frame',
+    'frame_build_test': 'booster_flange',
     'chamber_ride_test': 'booster_rings',
     'chamber_wedge_test': 'booster_rings',
     'chamber_second_test': 'booster_rings',
@@ -690,6 +694,7 @@ CUE_WALKS = {
     'cue_booster_chamber_second_1': 'booster_chamber_second:1:10',
     'cue_booster_chamber_second_2': 'booster_chamber_second:11:9999',
     'cue_booster_axles': 'booster_axles',
+    'cue_booster_frame': 'booster_frame',
     'cue_booster_bands': 'booster_bands',
     'cue_booster_pumps_1': 'booster_pumps:1:7',
     'cue_booster_pumps_2': 'booster_pumps:8:14',

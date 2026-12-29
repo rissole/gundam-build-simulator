@@ -27,7 +27,7 @@ func run() -> void:
 	expect(tracked() == [PLUG,0],"the manual asks for the fuel plug: "+str(tracked()))
 	expect(game.manual_placement_guidance.placements().any(func(place):return place.get("pickup","") == PLUG),"its body is lit in its drawer")
 	if await from_drawer() and await filled_up() and await screwed_down() and await pressed():
-		expect(game.build_finished(PLUG) and tracked()[0] == "chest","the plug is finished and the manual goes on: "+str(tracked()))
+		expect(game.build_finished(PLUG) and tracked() == ["booster_engine_1",0],"the plug is finished and the manual goes on: "+str(tracked()))
 		await kept("the finished plug",1.0)
 	expect(game.model.integrity_errors().is_empty(),"every piece is in one place: "+str(game.model.integrity_errors()))
 	finish("FUEL_PLUG")

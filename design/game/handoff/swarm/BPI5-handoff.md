@@ -92,7 +92,16 @@ Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645
 - Tests: `axle_build_test`, `axle_swap_test`, `fuel_plug_test`, `test_thrust_parts`; cue case `cue_booster_axles`.
 - **The way round** (`scripts/floor_way.gd`, asked by `manual_placement_guidance.gd _walk_round`): within 3.5 m of a place that shows neither from here nor crouched, nor lies straight ahead, the arrow leaves it and leads over the floor to the nearest spot that shows it within reach, with a hand's breadth to spare. For every place, not for work on a stand that a turn brings round. A flood of 24 cells a frame over the floor they stand on. Test: `floor_way_test`.
 - **The block's solid** ends under the axles' tongues (`engine_stands.py`): up to its drawn top it refused every axle ("Wrong side").
-- **Next:** `swarm/engine-racks` (WM6: plate rack, hand rack, cart pit; `WM6-handoff.md`), then t4. The flange's flight: chuck to 10, north to z 18.50, then east. The floor cut clips the lids at the opening. The hand rack keeps both tiers unless the aim can't tell them apart. Repeat the count (65 islands, 10 gaps) with live collision.
+
+## The thrust frame on its cart: t4 of the first engine
+
+- Stage "Booster thrust frame" (`booster_frame`), three pages: Joint flange, Joint plugs, Air way. The frame is one parent, `booster_engine_1`, that starts as its joint flange (BP-201) on the plate rack and stands upside down on the engine cart. Later pages go on this build (`author_thrust.py engine()`).
+- **Pit stands** (`scripts/pit_stand.gd`): lids, plate, and the wait while anyone is over them, for the service bed (`engine_bed.gd`) and the cart (`engine_cart.gd`). The cart comes up when both axles and the plug are finished. Two pins rise into the flange once it lies there.
+- **Crane:** task `flange_1` from `tools/engine_crane.py`; its head is `scripts/engine_head.gd` (bridge, plate head with six chucks). The flight goes up to 10 m, north to the cart's z, then east.
+- **Plate rack** (`scripts/engine_rack.gd`): the rests of a taken plate swing back for the one below. The hand rack comes with t6.
+- **Spring ring** R-80 goes in squeezed (`insertion_node`) and springs open (`engine_cart.gd fitted`). BP-222 lies in the end wall's cabinet, R-80 in drawer 10, the air way and its seal in two new bays of aisle 8 (`thrust_storage.py`).
+- Tests: `flange_ride_test`, `frame_build_test`, `test_thrust_parts`; cue case `cue_booster_frame`; save `booster_flange`.
+- **Next:** t5, the two axles by crane (WM5's axle head turns each from its tongue to lying) and their eight screws.
 
 ## Slice three: pages c5 and c6 of both chambers
 

@@ -222,6 +222,7 @@ func run() -> void:
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("chamber"):chambers.chambers[owner]={"made":{"turn":true,"drive":true,"tighten":true},"drawn":{},"spec":game.runtime.definition(owner).chamber}
 	machine(preload("res://tests/kit/manual_frames.gd"),"chamber_frames").setup(game,["chamber","clear","rings","level"])
+	machine(preload("res://tests/kit/manual_frames.gd"),"engine_head").setup_head(game,["clear"])
 	var valve=machine(preload("res://scripts/chamber_valve.gd"),"chamber_valve")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("valve"):valve.valves[owner]={"made":{"open":true}}

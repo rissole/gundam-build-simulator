@@ -232,6 +232,17 @@ Load **Booster axles** (`./play.command -- --stage=booster_axles`). The chapter 
 
 New names: “Stub axle”, “Axle key”, “Side plate”, “Thrust ring”, “Axle nut”, “Lock plate”, “Screw M8×40”, “Fuel plug body”, “Valve spring”, “Fuel valve”, “Round seal Ø38”, “Seat ring”, “axle block”. New prompts: “Hold E Spin” on the axle nut, “E Swap · Finished axle”. New manual rows: “Spin the axle nut down”, “Screw the seat ring down”, “Press the fuel valve”. New errors: “Spin the axle nut down” for a screw before it, “Finish the first axle” for an early swap, “Finish the axle” for lifting a half-built one, “Step back” while the bed can't come up under you. Stage checks “Clear the axle block”, “Finish the axles on the axle block.”, “Finish the fuel plug on Workbench 4.”
 
+Load **Booster thrust frame** (`./play.command -- --stage=booster_frame`). The chapter **Booster thrust frame** opens at STEP 1 OF 3; both axles stand on their block, the fuel plug hangs on stand G. Stage text (new): “Crane in the joint flange. Fit its two plugs and stand the air way on it.”
+
+| Go to | New goal | Judge |
+|---|---|---|
+| ☐ As the stage loads | (new) Beside the service bed two lids in the floor slide apart and the engine cart comes up between them. | Do you see where the frame will be built before you take the crane? |
+| ☐ STEP 1 OF 3 · Joint flange | (new) Take the crane and lay the joint flange on the engine cart. | A round head goes down into the flange's opening and grips it from inside: can you see that it holds? |
+| ☐ STEP 2 OF 3 · Joint plugs | (new) Set the fuel plug in the small hole and snap the spring ring in over it. Screw the power plug into the other. | Does the spring ring look as if it snaps open in its groove? |
+| ☐ STEP 3 OF 3 · Air way | (new) Lay the round seal in its groove and stand the air way on it. | The frame is built upside down: is that clear by now, or does it puzzle you? |
+
+New names: “Joint flange”, “Thrust frame”, “Spring ring Ø80”, “Power plug”, “Round seal Ø552”, “Air way”, “engine cart”, “plate rack”. New manual row and prompt: “Raise the crane” after the flange. New errors: “Wait for the head” while the crane's head still goes down or grips, “Finish the axles” and “Finish the fuel plug” for the crane taken too early.
+
 New names: “Air swirler”, “Swirler outer ring”, “Swirler inner ring”, “Swirler vane”, “Injector plate”, “Injector”, “Injector cover”, “Igniter”, “Air casing”, “Clamp band half”, “Crossover pipe”, “Round seal Ø37”, “Fuel elbow”, “Hot-gas elbow”, “Igniter lead”, “Mounting ring”, “Guide vane”, “Hot-gas tap”, “Copper ring”, “Union nut”, “Fuel pipe”, “Hot-gas pipe”, “Pressure sensor”, “Main valve”, “Valve body”, “Valve spindle”, “Valve disc”, “Staple”, “Valve actuator”, “Round seal Ø68”. New prompts: “E Tap” on a guide vane, “Hold E Tighten” on a union nut. New manual rows: “Tap in the guide vanes”, “Tighten the union nuts”, “Open the valve disc”. New errors: “Open the valve disc” for a valve held up to the chamber before its disc was opened, “Finish the air swirler” for the swirler lowered in without its vanes, “Air swirler first” for the plate before it, “Hands full” for a Swap with something in the hands that it can't use (chambers, pumps, clamp bands, coils).
 
 The manual's pictures draw rubber lighter everywhere, so a seal shows on the dark panel. The two seal pages show the whole jacket or liner upside down.

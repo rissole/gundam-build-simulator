@@ -946,6 +946,8 @@ def contract():
         chest_lift=chest_lift(),
         floor_hoist=floor_hoist(),
         engine_bed=engine_stands.bed(),
+        engine_cart=engine_stands.cart(),
+        engine_rack=engine_stands.rack(),
         mobile_platform=dict(size=[1.6,3.6], deck_size=[1.2,2.2], heights=[.45,2.4],
                              speed=.8, lift_speed=.5, parking=[MOBILE_PARKING[0],0,MOBILE_PARKING[1]]),
         crane=dict(runways=[-12.5,25.3], columns=[-7,1,19,37],
@@ -2499,6 +2501,8 @@ def delivery_inputs(layout, data):
     author_engine_fit.crane_tasks(layout,data,park)
     import chamber_crane
     chamber_crane.crane_tasks(layout,data,park)
+    import engine_crane
+    engine_crane.crane_tasks(layout,park)
     chest_base_tasks(layout,data,park)
     chest_common=dict(payload="assembly",load_uid="chest",support="crane_rigging",
         endpoint_ids=["magnet_a","magnet_b","magnet_c","magnet_d"],
@@ -2655,6 +2659,8 @@ def landing_lamps(layout, on_decks):
         **{f"wedge_{i}":[[r(at["x"]+x),bench["top"],r(at["z"]+.34)] for x in (-.55,.55)] for bench in layout["workshop"]["parts_hall"]["benches"] if bench["id"]=="bench_4" for i,at in enumerate(bench["stations"],1)},
         # On the low bed's near corners by the chamber, clear of its stools.
         **{f"{trip}_{i}":[[r(at+x),chamber_storage.DECK,2.5] for x in (-.45,.45)] for trip in ("chamber_over","rings_over") for i,at in enumerate(chamber_storage.FLARES,1)},
+        # On the engine cart's near corners.
+        flange_1=[[r(engine_stands.CART[0]+x),.29,r(engine_stands.CART[2]-.62)] for x in (-.55,.55)],
         empty_pallet=[[r(PALLET_REST[0]-1.25),0,r(PALLET_REST[1]+z)] for z in (-1,1)])
     for key, ride in layout["crane"]["ride"]["routes"].items():
         seat = layout["crane"]["tasks"][key]["receiver_pose"]["position"]

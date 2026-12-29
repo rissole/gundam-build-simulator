@@ -13,13 +13,19 @@
 "bp-217":{"family":"BP-217","variant":"booster","short_title":"Valve spring","title":"BP-217 · Valve spring","carry":"pocket","carry_class":"pocket","finish":"bright steel","kg":0.0127,"collision_shapes":[{"type":"box","size":[0.027,0.029,0.027],"position":[0.0,0.0,0.0]}]},
 "bp-216":{"family":"BP-216","variant":"booster","short_title":"Fuel valve","title":"BP-216 · Fuel valve","carry":"pocket","carry_class":"pocket","finish":"bronze","kg":0.0984,"collision_shapes":[{"type":"box","size":[0.038,0.0365,0.038],"position":[0.0,5e-05,0.0]}]},
 "or-038":{"family":"OR-038","variant":"booster","short_title":"Round seal Ø38","title":"OR-038 · Round seal Ø38","carry":"pocket","carry_class":"pocket","finish":"black rubber","kg":0.00112,"collision_shapes":[{"type":"box","size":[0.037,0.004,0.037],"position":[0.0,0.002,0.0]}]},
-"bp-218":{"family":"BP-218","variant":"booster","short_title":"Seat ring","title":"BP-218 · Seat ring","carry":"pocket","carry_class":"pocket","finish":"machined steel","kg":0.0604,"collision_shapes":[{"type":"box","size":[0.0512,0.0056,0.0512],"position":[0.0,0.0,0.0]}]}},
+"bp-218":{"family":"BP-218","variant":"booster","short_title":"Seat ring","title":"BP-218 · Seat ring","carry":"pocket","carry_class":"pocket","finish":"machined steel","kg":0.0604,"collision_shapes":[{"type":"box","size":[0.0512,0.0056,0.0512],"position":[0.0,0.0,0.0]}]},
+"bp-201":{"family":"BP-201","variant":"booster","short_title":"Joint flange","title":"BP-201 · Joint flange","carry":"crane","carry_class":"equipment","finish":"dark steel","kg":47.8,"collision_shapes":[{"type":"box","size":[0.415,0.025,0.42],"position":[-0.4825,0.0,0.0]},{"type":"box","size":[0.385,0.025,0.255],"position":[-0.2375,0.0,0.3425]},{"type":"box","size":[0.385,0.025,0.135],"position":[-0.2375,0.0,-0.4025]},{"type":"box","size":[0.155,0.025,0.125],"position":[-0.3525,0.0,-0.2725]},{"type":"box","size":[0.415,0.025,0.42],"position":[0.4825,0.0,0.0]},{"type":"box","size":[0.385,0.025,0.255],"position":[0.2375,0.0,0.3425]},{"type":"box","size":[0.385,0.025,0.135],"position":[0.2375,0.0,-0.4025]},{"type":"box","size":[0.155,0.025,0.125],"position":[0.3525,0.0,-0.2725]}]},
+"r-80":{"family":"R-80","variant":"booster","short_title":"Spring ring Ø80","title":"R-80 · Spring ring Ø80","carry":"pocket","carry_class":"pocket","finish":"bright steel","kg":0.00993,"collision_shapes":[{"type":"box","size":[0.083,0.0023,0.084],"position":[0,0.00115,0]}]},
+"bp-222":{"family":"BP-222","variant":"booster","short_title":"Power plug","title":"BP-222 · Power plug","carry":"pocket","carry_class":"pocket","finish":"dark steel","kg":0.206,"collision_shapes":[{"type":"box","size":[0.091,0.075,0.06],"position":[0.0,0.0,0.0]}]},
+"or-552":{"family":"OR-552","variant":"booster","short_title":"Round seal Ø552","title":"OR-552 · Round seal Ø552","carry":"pocket","carry_class":"pocket","finish":"black rubber","kg":0.0175,"collision_shapes":[{"type":"box","size":[0.5524,0.0032,0.5524],"position":[0,0.0016,0]}]},
+"bp-210":{"family":"BP-210","variant":"booster","short_title":"Air way","title":"BP-210 · Air way","carry":"two-hand","carry_class":"two_hand","finish":"machined steel","kg":15.7,"collision_shapes":[{"type":"ring","radius":0.284,"far":0.284,"bore":0.262,"height":0.519,"position":[0,0,0]}]}},
 "models":{
 "boosters_thrust_frame":"res://assets/boosters/thrust_frame.glb",
 "boosters_thrust_simple":"res://assets/boosters/thrust_simple.glb",
 "boosters_thrust_forged":"res://assets/boosters/thrust_forged.glb",
 "boosters":"res://assets/boosters/thrust_fasteners.glb",
-"boosters_thrust_hardware":"res://assets/boosters/thrust_hardware.glb"},
+"boosters_thrust_hardware":"res://assets/boosters/thrust_hardware.glb",
+"chest_hardware":"res://assets/chest/hardware.glb"},
 "sources":{
 "BP-203__001":{"family":"BP-203","seat":"BP-203","sub":"thrust","unit":1,"frame":"booster.right","model":"boosters_thrust_frame","node":"BP-203__001","position":[0.6925,0.0,0.0],"quaternion":[0.0,0.0,0.0,1.0]},
 "BP-203__002":{"family":"BP-203","seat":"BP-203","sub":"thrust","unit":1,"frame":"booster.right","model":"boosters_thrust_frame","node":"BP-203__002","position":[-0.6925,0.0,0.0],"quaternion":[0.0,1.0,0.0,1e-07]},
@@ -49,7 +55,15 @@
 "BP-217__001":{"family":"BP-217","seat":"BP-217","sub":"thrust","unit":1,"frame":"booster.right","model":"boosters_thrust_simple","node":"BP-217__001","position":[0.0,0.157,-0.34],"quaternion":[0.0,0.0,0.0,1.0]},
 "BP-216__001":{"family":"BP-216","seat":"BP-216","sub":"thrust","unit":1,"frame":"booster.right","model":"boosters_thrust_frame","node":"BP-216__001","position":[0.0,0.1682,-0.34],"quaternion":[0.0,0.0,0.0,1.0]},
 "OR-038__BP001":{"family":"OR-038","seat":"OR-038","sub":"thrust","unit":1,"frame":"booster.right","model":"boosters_thrust_hardware","node":"OR-038","quaternion":[0,0,0,1],"position":[0,0.1775,-0.34]},
-"BP-218__001":{"family":"BP-218","seat":"BP-218","sub":"thrust","unit":1,"frame":"booster.right","model":"boosters_thrust_simple","node":"BP-218__001","position":[0.0,0.184,-0.34],"quaternion":[0.0,0.0,0.0,1.0]}},
+"BP-218__001":{"family":"BP-218","seat":"BP-218","sub":"thrust","unit":1,"frame":"booster.right","model":"boosters_thrust_simple","node":"BP-218__001","position":[0.0,0.184,-0.34],"quaternion":[0.0,0.0,0.0,1.0]},
+"BP-201__001":{"family":"BP-201","seat":"BP-201","sub":"thrust","unit":1,"frame":"booster.right","model":"boosters_thrust_frame","node":"BP-201__001","position":[0.0,0.1775,0.06],"quaternion":[0.0,0.0,0.0,1.0]},
+"R-80__BP001":{"family":"R-80","seat":"R-80","sub":"thrust","unit":1,"frame":"booster.right","model":"boosters_thrust_hardware","node":"R-80","quaternion":[0,0,0,1],"position":[0,0.1657,-0.34],"insertion_node":"R-80__squeezed"},
+"R-80__BP001__insertion":{"family":"R-80","seat":"R-80","sub":"thrust","unit":1,"frame":"booster.right","model":"boosters_thrust_hardware","node":"R-80__squeezed","quaternion":[0,0,0,1],"position":[0,0.1657,-0.34],"insertion_node":"R-80__squeezed"},
+"BP-222__001":{"family":"BP-222","seat":"BP-222","sub":"thrust","unit":1,"frame":"booster.right","model":"boosters_thrust_frame","node":"BP-222__001","position":[0.0,0.1525,0.44],"quaternion":[0.0,0.0,0.0,1.0]},
+"H-06016__BP039":{"family":"H-06016","seat":"H-06016","sub":"thrust","unit":1,"frame":"booster.right","model":"chest_hardware","node":"H-06016","position":[0.038,0.155,0.44],"quaternion":[0.7071068,0.0,0.7071068,0.0]},
+"H-06016__BP040":{"family":"H-06016","seat":"H-06016","sub":"thrust","unit":1,"frame":"booster.right","model":"chest_hardware","node":"H-06016","position":[-0.038,0.155,0.44],"quaternion":[0.7071068,0.0,0.7071068,0.0]},
+"OR-552__BP001":{"family":"OR-552","seat":"OR-552","sub":"thrust","unit":1,"frame":"booster.right","model":"boosters_thrust_hardware","node":"OR-552__flange","quaternion":[0,0,0,1],"position":[0,0.168,0]},
+"BP-210__001":{"family":"BP-210","seat":"BP-210","sub":"thrust","unit":1,"frame":"booster.right","model":"boosters_thrust_frame","node":"BP-210__001","position":[0.0,-0.0915,0.0],"quaternion":[0.0,0.0,0.0,1.0]}},
 "items":[
 {"instance_id":"BP-203__001","source_id":"BP-203__001","part_id":"BP-203","kind":"bp-203","location":"bin"},
 {"instance_id":"BP-203__002","source_id":"BP-203__002","part_id":"BP-203","kind":"bp-203","location":"bin"},
@@ -79,9 +93,17 @@
 {"instance_id":"BP-217__001","source_id":"BP-217__001","part_id":"BP-217","kind":"bp-217","location":"bin"},
 {"instance_id":"BP-216__001","source_id":"BP-216__001","part_id":"BP-216","kind":"bp-216","location":"bin"},
 {"instance_id":"OR-038__BP001","source_id":"OR-038__BP001","part_id":"OR-038","kind":"or-038","location":"bin"},
-{"instance_id":"BP-218__001","source_id":"BP-218__001","part_id":"BP-218","kind":"bp-218","location":"bin"}],
+{"instance_id":"BP-218__001","source_id":"BP-218__001","part_id":"BP-218","kind":"bp-218","location":"bin"},
+{"instance_id":"BP-201__001","source_id":"BP-201__001","part_id":"BP-201","kind":"bp-201","location":"bin"},
+{"instance_id":"R-80__BP001","source_id":"R-80__BP001","part_id":"R-80","kind":"r-80","location":"bin"},
+{"instance_id":"BP-222__001","source_id":"BP-222__001","part_id":"BP-222","kind":"bp-222","location":"bin"},
+{"instance_id":"H-06016__BP039","source_id":"H-06016__BP039","part_id":"H-06016","kind":"h-06016","location":"bin"},
+{"instance_id":"H-06016__BP040","source_id":"H-06016__BP040","part_id":"H-06016","kind":"h-06016","location":"bin"},
+{"instance_id":"OR-552__BP001","source_id":"OR-552__BP001","part_id":"OR-552","kind":"or-552","location":"bin"},
+{"instance_id":"BP-210__001","source_id":"BP-210__001","part_id":"BP-210","kind":"bp-210","location":"bin"}],
 "supports":{
-},
+"plate_rack_1":{"assemblies":["booster_engine_1"],"assembly_ids":["booster_engine_1"]},
+"engine_cart":{"assemblies":["booster_engine_1"],"assembly_ids":["booster_engine_1"]}},
 "assemblies":{
 "booster_fuel_plug":{
  "title":"Fuel plug",
@@ -160,8 +182,35 @@
  "manual":[
   {"title":"Stub axle","goal":"Stand the second axle on the block. Swap in a finished one, or fit the key and the side plate.","slots":["BP-204__001","BP-202__001"],"view":"components","objectives":[{"op":"fit","slots":["BP-204__001"],"machine":"axle_nut","command":"swap"},{"op":"fit","slots":["BP-202__001"]}],"diagram_views":[{"title":"Stub axle","sources":["BP-203__001","BP-204__001","BP-202__001"],"context":[],"direction":[-0.9,1,0.55],"up":[-1,0,0],"offsets":{"BP-202__001":[-0.22,0,0],"BP-204__001":[0,0.12,0]},"context_padding":0.04}]},
   {"title":"Axle nut","goal":"Lay the thrust ring on the plate and spin the axle nut down on it. Drive its five screws, then lock it.","slots":["BP-205__001","BP-206__001","H-10040__BP001","H-10040__BP002","H-10040__BP003","H-10040__BP004","H-10040__BP005","BP-207__001","H-08040__BP001"],"view":"components","objectives":[{"op":"fit","slots":["BP-205__001"]},{"op":"fit","slots":["BP-206__001"]},{"op":"operate","machine":"axle_nut","command":"spin","completed_by":{"machine":"axle_nut","owner":"@self","turned":"spin"}},{"op":"fit","slots":["H-10040__BP001","H-10040__BP002","H-10040__BP003","H-10040__BP004","H-10040__BP005"]},{"op":"fit","slots":["BP-207__001"]},{"op":"fit","slots":["H-08040__BP001"]}],"diagram_views":[{"title":"Axle nut","sources":["BP-205__001","BP-206__001","H-10040__BP001","H-10040__BP002","H-10040__BP003","H-10040__BP004","H-10040__BP005","BP-207__001","H-08040__BP001"],"context":["BP-203__001","BP-204__001","BP-202__001"],"direction":[-0.9,1,0.55],"up":[-1,0,0],"offsets":{"BP-205__001":[-0.06,0,0],"BP-206__001":[-0.13,0,0],"H-10040__BP001":[-0.22,0,0],"H-10040__BP002":[-0.22,0,0],"H-10040__BP003":[-0.22,0,0],"H-10040__BP004":[-0.22,0,0],"H-10040__BP005":[-0.22,0,0],"BP-207__001":[-0.1,0,0],"H-08040__BP001":[-0.17,0,0]},"context_padding":0.04}]}],
- "axle":{"plate":"BP-202__001","ring":"BP-205__001","nut":"BP-206__001","screws":["H-10040__BP001","H-10040__BP002","H-10040__BP003","H-10040__BP004","H-10040__BP005"]}}},
+ "axle":{"plate":"BP-202__001","ring":"BP-205__001","nut":"BP-206__001","screws":["H-10040__BP001","H-10040__BP002","H-10040__BP003","H-10040__BP004","H-10040__BP005"]}},
+"booster_engine_1":{
+ "title":"Thrust frame",
+ "carry_class":"equipment",
+ "interaction":"components",
+ "root_slot":"BP-201__001",
+ "frame_source":"BP-201__001",
+ "render_groups":true,
+ "milestones":{"joined":["BP-201__001","plug","R-80__BP001","BP-222__001","H-06016__BP039","H-06016__BP040"],"ready":["BP-201__001","plug","R-80__BP001","BP-222__001","H-06016__BP039","H-06016__BP040","OR-552__BP001","BP-210__001"]},
+ "slots":{
+  "plug":{"requires":["BP-201__001"],"assembly":"booster_fuel_plug","milestone":"ready","label":"Fuel plug","snap_position":[0.0,-0.037,-0.4],"snap_rotation_degrees":[0,0,0],"target":[0.0,-0.047,-0.4]},
+  "BP-201__001":{"accepts":"bp-201","label":"BP-201 · Joint flange","pose_source":"BP-201__001","requires":[],"collision_shapes":[{"type":"box","size":[0.415,0.025,0.42],"position":[-0.4825,0.0,0.0]},{"type":"box","size":[0.385,0.025,0.255],"position":[-0.2375,0.0,0.3425]},{"type":"box","size":[0.385,0.025,0.135],"position":[-0.2375,0.0,-0.4025]},{"type":"box","size":[0.155,0.025,0.125],"position":[-0.3525,0.0,-0.2725]},{"type":"box","size":[0.415,0.025,0.42],"position":[0.4825,0.0,0.0]},{"type":"box","size":[0.385,0.025,0.255],"position":[0.2375,0.0,0.3425]},{"type":"box","size":[0.385,0.025,0.135],"position":[0.2375,0.0,-0.4025]},{"type":"box","size":[0.155,0.025,0.125],"position":[0.3525,0.0,-0.2725]}]},
+  "R-80__BP001":{"accepts":"r-80","label":"R-80 · Spring ring Ø80","pose_source":"R-80__BP001","requires":["plug"],"collision_shapes":[],"target_offset":[0.0395,0.001,0],"sight_depth":0.03,"render":"separate"},
+  "BP-222__001":{"accepts":"bp-222","label":"BP-222 · Power plug","pose_source":"BP-222__001","requires":["BP-201__001"],"collision_shapes":[]},
+  "H-06016__BP039":{"accepts":"h-06016","label":"H-06016 · M6 × 16 screw","pose_source":"H-06016__BP039","requires":["BP-222__001"]},
+  "H-06016__BP040":{"accepts":"h-06016","label":"H-06016 · M6 × 16 screw","pose_source":"H-06016__BP040","requires":["BP-222__001"]},
+  "OR-552__BP001":{"accepts":"or-552","label":"OR-552 · Round seal Ø552","pose_source":"OR-552__BP001","requires":["BP-201__001"],"collision_shapes":[],"target_offset":[0.194,0.001,0.194],"sight_depth":0.03},
+  "BP-210__001":{"accepts":"bp-210","label":"BP-210 · Air way","pose_source":"BP-210__001","requires":["OR-552__BP001"],"collision_shapes":[{"type":"ring","radius":0.284,"far":0.284,"bore":0.262,"height":0.519,"position":[0,0,0]}]}},
+ "manual":[
+  {"title":"Joint flange","goal":"Take the crane and lay the joint flange on the engine cart.","slots":[],"view":"components","objectives":[{"op":"operate","machine":"service_crane","command":"ride_call","task":"flange_1","completed_by":{"machine":"service_crane","task":"flange_1","phase":"released"}},{"op":"operate","machine":"service_crane","command":"ride_pickup","task":"flange_1","completed_by":{"machine":"service_crane","task":"flange_1","phase":"released"}},{"op":"operate","machine":"service_crane","command":"ride_engage","task":"flange_1","completed_by":{"machine":"service_crane","task":"flange_1","phase":"released"}},{"op":"operate","machine":"service_crane","command":"ride_carry","task":"flange_1","completed_by":{"machine":"service_crane","task":"flange_1","phase":"released"}},{"op":"operate","machine":"service_crane","command":"ride_land","task":"flange_1","completed_by":{"machine":"service_crane","task":"flange_1","phase":"released"},"requires_state":{"machine":"service_crane","task":"flange_1","phase":"arrived"}},{"op":"operate","machine":"service_crane","command":"ride_release","task":"flange_1","completed_by":{"machine":"service_crane","task":"flange_1","phase":"released"}},{"op":"operate","machine":"engine_head","command":"clear","task":"flange_1","completed_by":{"machine":"engine_head","owner":"@self","turned":"clear"}}],"machine_scope":{"service_crane":{"task":"flange_1"}},"completed_by":{"all":[{"machine":"service_crane","task":"flange_1","phase":"released"},{"machine":"engine_head","owner":"@self","turned":"clear"}]},"diagram_views":[{"title":"Joint flange","sources":["BP-201__001"],"context":[],"direction":[0.6,-1,-0.7],"up":[0,-1,0],"offsets":{},"context_padding":0.04}]},
+  {"title":"Joint plugs","goal":"Set the fuel plug in the small hole and snap the spring ring in over it. Screw the power plug into the other.","slots":["plug","R-80__BP001","BP-222__001","H-06016__BP039","H-06016__BP040"],"view":"components","objectives":[{"op":"seat","slot":"plug"},{"op":"fit","slots":["R-80__BP001"]},{"op":"fit","slots":["BP-222__001"]},{"op":"fit","slots":["H-06016__BP039","H-06016__BP040"]}],"diagram_views":[{"title":"Joint plugs","sources":["BP-215__001","BP-217__001","BP-216__001","OR-038__BP001","BP-218__001","R-80__BP001","BP-222__001","H-06016__BP039","H-06016__BP040"],"context":["BP-201__001"],"direction":[0.6,-1,-0.7],"up":[0,-1,0],"offsets":{"BP-215__001":[0,-0.16,0],"BP-217__001":[0,-0.16,0],"BP-216__001":[0,-0.16,0],"OR-038__BP001":[0,-0.16,0],"BP-218__001":[0,-0.16,0],"R-80__BP001":[0,-0.28,0],"BP-222__001":[0,-0.16,0],"H-06016__BP039":[0,-0.26,0],"H-06016__BP040":[0,-0.26,0]},"context_padding":0.04}]},
+  {"title":"Air way","goal":"Lay the round seal in its groove and stand the air way on it.","slots":["OR-552__BP001","BP-210__001"],"view":"components","objectives":[{"op":"fit","slots":["OR-552__BP001"]},{"op":"fit","slots":["BP-210__001"]}],"diagram_views":[{"title":"Air way","sources":["OR-552__BP001","BP-210__001"],"context":["BP-201__001","BP-215__001","BP-217__001","BP-216__001","OR-038__BP001","BP-218__001","R-80__BP001","BP-222__001","H-06016__BP039","H-06016__BP040"],"direction":[0.6,-1,-0.7],"up":[0,-1,0],"offsets":{"OR-552__BP001":[0,-0.1,0],"BP-210__001":[0,-0.26,0]},"context_padding":0.04}]}],
+ "engine":{"ring":"R-80__BP001"}}},
 "builds":[
 {"id":"booster_axle_1","definition":"booster_axle_1","label":"Axle","base":"BP-203__001","home":[0,0,0],"home_rotation_degrees":[0,0,0],"home_shelf":true,"home_aside":-0.35},
 {"id":"booster_axle_2","definition":"booster_axle_2","label":"Axle","base":"BP-203__002","home":[0,0,0],"home_rotation_degrees":[0,0,0],"home_shelf":true,"home_aside":0.35},
-{"id":"booster_fuel_plug_1","definition":"booster_fuel_plug","label":"Fuel plug","base":"BP-215__001","home":[0,0,0],"home_rotation_degrees":[0,0,0],"home_shelf":true,"home_forward":0}]}
+{"id":"booster_fuel_plug_1","definition":"booster_fuel_plug","label":"Fuel plug","base":"BP-215__001","home":[0,0,0],"home_rotation_degrees":[0,0,0],"home_shelf":true,"home_forward":0}],
+"parents":[
+{"id":"booster_engine_1","definition":"booster_engine_1","label":"Thrust frame","base":"BP-201__001","location":"support:plate_rack_1","home":[-3.66,0.4685,33.65],"home_rotation_degrees":[180,90,0]}],
+"crane_rigging":{
+"assemblies":["booster_engine_1"],
+"assembly_ids":["booster_engine_1"]}}

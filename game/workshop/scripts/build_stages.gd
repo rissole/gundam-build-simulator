@@ -27,6 +27,7 @@ const HIP_BUILDS = ["socket_l","socket_r","keel","yaw","lean"]
 const BOOSTER_CHAMBERS = ["booster_chamber_1","booster_chamber_2"]
 const BOOSTER_AXLES = ["booster_axle_1","booster_axle_2"]
 const BOOSTER_PLUGS = ["booster_fuel_plug_1"]
+const BOOSTER_ENGINE = "booster_engine_1"
 ## How far the first booster chamber is built where each of its stages starts (author_chamber.py); the
 ## second is built, or swapped, in the last one.
 const CHAMBER_BUILT = {"booster_chambers":"","booster_injectors":"lined","booster_casing":"closed","booster_pipes":"cased","booster_valve":"piped","booster_turnover":"valved","booster_chamber_second":"ready"}
@@ -228,8 +229,8 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,model.support_occupant("bulky_fixture").is_empty(),"Clear the heavy module rig.")
 			_location(errors,"core","support:core_store")
 			_need(errors,model.milestone("power_core","ready"),"Finish the core shell's end rims.")
-		"booster_bands","booster_pumps","booster_rings","booster_chambers","booster_injectors","booster_casing","booster_pipes","booster_valve","booster_turnover","booster_chamber_second","booster_axles","backpack":
-			var both: bool=stage in ["booster_axles","backpack"]
+		"booster_bands","booster_pumps","booster_rings","booster_chambers","booster_injectors","booster_casing","booster_pipes","booster_valve","booster_turnover","booster_chamber_second","booster_axles","booster_frame","backpack":
+			var both: bool=stage in ["booster_axles","booster_frame","backpack"]
 			var on_bed: bool=CHAMBER_BUILT.has(stage) or both
 			for id in BOOSTER_CHAMBERS:
 				var built: String="ready" if both else CHAMBER_BUILT.get(stage,"") if id==BOOSTER_CHAMBERS[0] else ""
@@ -253,11 +254,13 @@ func stage_errors(stage: String) -> Array[String]:
 					_need(errors,model.milestone(id,"ready"),"Pin the clamp band on the workbench.")
 				else:_location(errors,id,"loose")
 			for id in BOOSTER_AXLES:
-				if stage=="backpack":_need(errors,_equipment("axle_nut").finished(id),"Finish the axles on the axle block.")
+				if stage!="booster_axles" and both:_need(errors,_equipment("axle_nut").finished(id),"Finish the axles on the axle block.")
 				else:_location(errors,id,"loose")
 			for id in BOOSTER_PLUGS:
-				if stage=="backpack":_need(errors,model.milestone(id,"ready") and _equipment("fuel_plug").finished(id),"Finish the fuel plug on Workbench 4.")
+				if stage!="booster_axles" and both:_need(errors,model.milestone(id,"ready") and _equipment("fuel_plug").finished(id),"Finish the fuel plug on Workbench 4.")
 				else:_location(errors,id,"loose")
+			if stage=="backpack":_need(errors,model.milestone(BOOSTER_ENGINE,"ready"),"Finish the thrust frame on the engine cart.")
+			else:_location(errors,BOOSTER_ENGINE,"support:plate_rack_1")
 			var guide=_equipment("core_guide")
 			_need(errors,guide.active and guide.secured() and is_equal_approx(guide.travel,guide.spec.travel) and model.assemblies.core.parent=="chest" and not guide.moving,"Retain and connect the seated core before releasing its crane.")
 			_need(errors,model.support_occupant("bulky_fixture").is_empty(),"Clear the heavy module rig.")
@@ -335,6 +338,7 @@ func complete(stage: String) -> String:
 		"booster_turnover":return _booster_turnover(0)
 		"booster_chamber_second":return _booster_whole(1)
 		"booster_axles":return _booster_axles()
+		"booster_frame":return _booster_frame()
 		"backpack":return _backpack()
 		"left_arm":return _arm("left")
 		"right_arm":return _arm("right")
@@ -835,6 +839,14 @@ func _booster_axles() -> String:
 		_fill(id)
 		if not game.model.milestone(id,"ready"):return "Finish the fuel plug on Workbench 4."
 	return ""
+
+## The first engine's thrust frame on its cart, as far as its pages go.
+func _booster_frame() -> String:
+	var error := _transfer("flange_1")
+	if error.is_empty():error = _park()
+	if error.is_empty():error = fill_whole(BOOSTER_ENGINE)
+	if not error.is_empty():return error
+	return "" if game.model.milestone(BOOSTER_ENGINE,"ready") else "Finish the thrust frame on the engine cart."
 
 func _booster_pumps() -> String:
 	for id in ["booster_pump_1","booster_pump_2"]:
