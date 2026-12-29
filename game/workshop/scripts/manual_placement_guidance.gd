@@ -19,8 +19,8 @@ extends Node3D
 ## sources are a stocked bin, drawer or shelf, a loose part, or a build lying loose
 ## or on a stand (a kit table's ring, a bench's actuator). Empty bins are never cued.
 ## Each glows like a cued control; aiming at one hands over to its pickup
-## outline, as aiming at a destination does. Once everything is carried, the cue
-## moves to the destinations as above.
+## outline, as aiming at a destination does. The place of what the hands already hold
+## glows too. Once everything is carried, the arrow moves to the destinations as above.
 
 ## The most connections glowing at once, besides the one aimed at and the one marked.
 const MAX_COMPONENTS = 12
@@ -679,6 +679,12 @@ func update() -> void:
 		used += 1
 	if brought.has("build"):_show_assembly(brought,hidden_material)
 	elif brought.has("sid") and used < component_ghosts.size():_show_component(used,game.source[game.model.slot_definition(brought.owner,brought.sid).pose_source].mesh,game.slot_pose(brought.owner,brought.sid),hidden_material)
+	for placement in _held_places(list):
+		if _previewed(placement):continue
+		if placement.has("build"):_show_assembly(placement,material)
+		elif used < component_ghosts.size():
+			_show_component(used,game.source[game.model.slot_definition(placement.owner,placement.sid).pose_source].mesh,game.slot_pose(placement.owner,placement.sid),material)
+			used += 1
 	# Every source of the trip glows; the marker points at one.
 	var outline = game.get("interaction_outline")
 	var focus: Node3D = outline.focused if outline != null else null
@@ -710,6 +716,12 @@ func update() -> void:
 	if brought.has("spot"):cue_marker.step_to(brought.spot)
 	if offered.get("connection",false):_stands().point_way(cue_marker,offered)
 	elif turning:_stands().point_way(cue_marker,turn_way)
+
+## Where what the hands hold goes, while the arrow still leads to the rest of the trip: it glows
+## all the same, for "Aim at the glow" to be true at the work.
+func _held_places(list: Array[Dictionary]) -> Array[Dictionary]:
+	if sources.is_empty() or not list.is_empty() or not game.model.hands_occupied():return []
+	return placements().filter(func(place):return not place.has("pickup"))
 
 ## What the arrow stands on for `place`: "place", "work" or "" (work_stands.gd arrow_on()).
 func _arrow_on(place: Dictionary) -> String:

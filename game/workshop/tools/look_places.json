@@ -2301,10 +2301,10 @@
   },
   {
    "id": "mount-places",
-   "title": "A finished mount in the hands at the chest's floor, its place glowing",
+   "title": "The second mount in the hands at the chest's floor, its place glowing",
    "stage": "chest_mounts",
    "lift": -1.1,
-   "page": "Rear right mount",
+   "page": "Front right mount",
    "row": 0,
    "first": [
     {
@@ -2329,7 +2329,7 @@
    "look": [
     -6.75,
     0.1,
-    10.0
+    10.4
    ],
    "hud": "play"
   },
