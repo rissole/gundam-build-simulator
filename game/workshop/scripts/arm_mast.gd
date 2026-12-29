@@ -94,6 +94,7 @@ func controls() -> Array[Dictionary]:
 	var entries := kit.controls()
 	for entry in entries:entry.outline = true
 	if build!=null:
+		if height==3 and rate==0:return []
 		if build.building():
 			if build.winding():return entries.filter(func(e):return e.action=="kit:cradle")
 			return [build.entry()]
@@ -109,7 +110,7 @@ func controls() -> Array[Dictionary]:
 
 func action_error(action: String) -> String:
 	if game.paused:return Refusal.PAUSED
-	if action=="bone":return game.hands.error(equipment_id)
+	if action=="bone":return game.hands.error(equipment_id) if build!=null and build.building() else "At stop"
 	if action=="insert":
 		if not cart.locked or swap>=5:return "Park the cart"
 		return game.hands.error(equipment_id)
@@ -158,6 +159,7 @@ func kit_at_end(id: String, way: int) -> bool:
 	return id=="chain" and ((way>0 and height==7.8) or (way<0 and height==.99))
 
 func kit_error(id: String, way: int) -> String:
+	if build!=null and build.building() and id!="cradle":return "Finish the bone"
 	if id=="cradle":return "" if build.winding() and way>=0 else "Wheel locked"
 	if id in ["elbow","press"]:
 		if not trip.active() or trip.wheel()!=id:return "Wheel locked"

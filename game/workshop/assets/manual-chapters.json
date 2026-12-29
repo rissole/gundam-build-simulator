@@ -15,7 +15,10 @@
     {"cues": ["bone.12"], "title": "Pauldron ears", "goal": "Hook the ears up and bolt each ear on.", "figure": false},
     {"cues": ["bone.13"], "title": "Cap blocks and thread sleeves", "goal": "Drive the blocks and sleeves down. Tighten the long screws.", "figure": false},
     {"cues": ["bone.14"], "title": "Junction box", "goal": "Seat the tub left. Clip the rail, clamps and glands down and wind the nuts right.", "figure": false},
-    {"cues": ["bone.15a"], "title": "Arm cable", "goal": "Slide the grommet right. Pull the cable left, park the plug and press the clips down.", "figure": false}
+    {"cues": ["bone.15a"], "title": "Arm cable", "goal": "Slide the grommet right. Pull the cable left, park the plug and press the clips down.", "figure": false},
+    {"cues": ["dock"], "title": "Upper bone", "goal": "Push the loaded cart to the mast.", "figure": false},
+    {"cues": ["jaws"], "title": "Shoulder ball", "goal": "Pull the jaw handle down to lock the ball.", "figure": false},
+    {"cues": ["lift"], "title": "First lift", "goal": "Pull the mast chain to raise the upper bone.", "figure": false}
   ]}, "arm_mast": {"title": "Arm mast", "pages": [
     {"cues": ["dock"], "title": "Upper bone", "goal": "Push the loaded cart to the mast.", "figure": false},
     {"cues": ["jaws"], "title": "Shoulder ball", "goal": "Pull the jaw handle down to lock the ball.", "figure": false},

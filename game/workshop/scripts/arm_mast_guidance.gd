@@ -169,7 +169,8 @@ func refresh(delta := 0.0) -> void:
 	if mast.build!=null and mast.build.building():return
 	var next := "empty"
 	if not mast.empty:
-		if mast.swap==5:next = mast.trip.step
+		if mast.build!=null and mast.height==3:next = "done"
+		elif mast.swap==5:next = mast.trip.step
 		elif cart.locked:next = "insert"+str(mast.swap)+str(held)
 		elif mast.height==3:next = "return"
 		elif not cart.docked():next = "dock"
@@ -195,7 +196,7 @@ func refresh(delta := 0.0) -> void:
 	active = null
 	goal.clear()
 	Target.show_ready(goal.material,false)
-	if next=="empty" or fix=="wait":return
+	if next in ["empty","done"] or fix=="wait":return
 	if fix=="hands":
 		active = mast.game.components.held_body
 		if is_instance_valid(active):_colour(active)
