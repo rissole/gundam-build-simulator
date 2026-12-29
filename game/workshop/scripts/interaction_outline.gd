@@ -8,12 +8,41 @@ var copies: Dictionary = {}
 var outline_material: ShaderMaterial
 var _cache: Dictionary = {}
 var _sequence = 0
+var grip_edge: Line2D
+
+## A small, reachable grip can sit within the receiver's allowed surface
+## depth. Its housing can hide even the whole inverted hull. Trace the outer
+## edge in screen space, leaving the colour inside the line untouched.
+func trace_grip(camera: Camera3D, color: Color) -> void:
+	if not focused is MeshInstance3D or not copies.has(focused.get_instance_id()):return
+	var copy: Dictionary = copies[focused.get_instance_id()]
+	if not copy.has("vertices"):
+		var vertices := PackedVector3Array()
+		for i in focused.mesh.get_surface_count():
+			vertices.append_array(focused.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX])
+		copy.vertices = vertices
+	var points := PackedVector2Array()
+	for point in focused.global_transform * (copy.vertices as PackedVector3Array):
+		points.append(camera.unproject_position(point))
+	var edge := Geometry2D.convex_hull(points)
+	if edge.size()<4:return
+	if grip_edge==null:
+		grip_edge = Line2D.new()
+		grip_edge.width = 1.5
+		grip_edge.antialiased = true
+		add_child(grip_edge)
+	grip_edge.default_color = color
+	grip_edge.points = edge
+	grip_edge.show()
+	copy.outline.hide()
+
 
 func _init() -> void:
 	outline_material = ShaderMaterial.new()
 	outline_material.shader = preload("res://scripts/interaction_outline.gdshader")
 
 func clear() -> void:
+	if grip_edge!=null:grip_edge.hide()
 	if focused == null and copies.is_empty():return
 	focused = null
 	visible = false
@@ -22,6 +51,7 @@ func clear() -> void:
 	copies = {}
 
 func focus(object: Node3D) -> void:
+	if grip_edge!=null:grip_edge.hide()
 	if not is_instance_valid(object):
 		clear()
 		return
