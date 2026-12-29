@@ -778,7 +778,7 @@ func _sees(place: Dictionary) -> bool:
 ## Whether hands take `owner` to a stand to be worked on: any of the workbenches', or its own.
 func _bench_build(owner: String) -> bool:
 	var definition: Dictionary = game.runtime.definition(owner)
-	return not definition.has("only_station") or definition.get("carry_class") == "two_hand"
+	return not definition.has("only_station") or definition.get("carry_class") in ["hand","two_hand"]
 
 func _stands() -> Node:return game.equipment.get_equipment("work_stands") if game.get("equipment") != null else null
 
