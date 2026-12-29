@@ -7,9 +7,10 @@ extends TextureRect
 const AMBIENT = 0.45
 const KEY = 0.85
 const FILL = 0.3
-## Rubber is as dark as the panel behind it, so a drawing shows it this much lighter: a round
-## seal is a pixel or two thick there, and its edges blend towards black.
+## Rubber is as dark as the panel behind it, and a round seal is under a pixel thick there. So a
+## drawing shows it this much lighter, and thicker by this many pixels all round.
 const RUBBER_DRAWN = Color("b4b4bc")
+const RUBBER_GROWN = 2.2
 var viewport: SubViewport
 var stage: Node3D
 var camera: Camera3D
@@ -18,7 +19,7 @@ var panels: HBoxContainer
 static var context_shader: Shader
 ## One environment for every drawing, so the sky's reflections are filtered once.
 static var studio: Environment
-static var _rubber: ShaderMaterial
+var _rubber: StandardMaterial3D
 ## Unset clip uniforms keep everything: automatic diagrams frame the whole assembly.
 const CONTEXT_SHADER = """
 shader_type spatial;
@@ -109,12 +110,18 @@ static func studio_environment() -> Environment:
 	return studio
 
 ## The kit's rubber as a drawing shows it; null, its own material, for anything else.
-static func _readable(made: Material) -> Material:
+func _readable(made: Material) -> Material:
 	if made == null or made.resource_name != "K.Rubber":return null
 	if _rubber == null:
-		_rubber = preload("res://scripts/robot_kit_finish.gd").material("K.Rubber").duplicate()
-		_rubber.set_shader_parameter("base",RUBBER_DRAWN)
+		_rubber = StandardMaterial3D.new()
+		_rubber.albedo_color = RUBBER_DRAWN
+		_rubber.roughness = .85
+		_rubber.grow = true
 	return _rubber
+
+## Rubber grows by the same part of the picture whatever is drawn.
+func _thicken() -> void:
+	if _rubber != null:_rubber.grow_amount = RUBBER_GROWN*camera.size/viewport.size.y
 
 func show_parts(game: Node, entries: Array, views: Array = [], options: Dictionary = {}) -> void:
 	# Authored panels show a fixed instructional figure. Installation progress is
@@ -226,7 +233,9 @@ func show_parts(game: Node, entries: Array, views: Array = [], options: Dictiona
 		camera.near = 0.001
 		var projected = camera.transform.affine_inverse()*bounds
 		camera.size = maxf(maxf(projected.size.y,projected.size.x/float(viewport.size.x)*viewport.size.y)*1.2,0.085)
+		_thicken()
 		return
 	camera.position = center+Vector3(0.35,-1.8,0.65)
 	camera.look_at(center,Vector3.FORWARD)
 	camera.size = maxf(bounds.size.length()*0.95,0.6)
+	_thicken()
