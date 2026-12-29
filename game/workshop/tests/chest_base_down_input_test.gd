@@ -24,7 +24,7 @@ func run() -> void:
 	await sent_down(down)
 	if not chest_lift._at_stop(-1):finish("CHEST_BASE_DOWN_INPUT");return
 	await walked_on()
-	for page in range(down+1,manual.size()):
+	for page in range(down+1,manual.find_custom(func(row):return "mount_1" in row.slots)):
 		var heavy: Array = manual[page].slots.filter(func(sid):return game.components.mover(BASE,sid) == trolley)
 		if not heavy.is_empty():await bring(heavy,heavy.size())
 		for sid in manual[page].slots:

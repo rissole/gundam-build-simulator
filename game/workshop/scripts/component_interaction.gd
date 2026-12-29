@@ -326,7 +326,7 @@ func wrong_part(owner: String, sid: String, uid: String) -> Dictionary:
 	var carry: String = model.definitions.parts[spec.accepts].carry_class if by_hand else ""
 	# Until what a connection waits on is in, no machine move helps: a bolt under
 	# the sole asks for its sole carrier, not for the foot on its side.
-	if next != sid and (carry != "pocket" or selected == spec.accepts):return {"error":model.fit_first(spec),"kind":""}
+	if next != sid and (carry != "pocket" or selected == spec.accepts):return {"error":model.waits_for(spec,uid),"kind":""}
 	if carry not in ["pocket","hand","two_hand"] or selected == spec.accepts:return {}
 	if not model.held_item().is_empty():return {"error":Refusal.HANDS_FULL,"kind":""}
 	if carry != "pocket":return {"error":"Get the %s" % Names.inline(Names.part(model,spec.accepts)),"kind":""}
@@ -575,7 +575,8 @@ func update_service_view() -> void:
 		var closed: bool = game.model.milestone(id,"enclosed")
 		# Some assemblies move until the last pin goes in. Batch their rigid
 		# pieces only at that milestone, including across a saved game load.
-		var movable: bool = d.has("merge_after") and not game.model.milestone(id,d.merge_after)
+		# A mount's latch still moves on the bench then: it waits until the mount is on the chest.
+		var movable: bool = d.has("merge_after") and (not game.model.milestone(id,d.merge_after) or d.get("merge_mounted",false) and game.model.assemblies[id].parent.is_empty())
 		# Assisted connection access does not change the fitted shell's appearance.
 		# Open ends and exterior lands remain usable while the housing is opaque.
 		for mesh in body.get_children():
@@ -650,7 +651,21 @@ func shelf_aside(owner: String) -> Vector3:
 ## the parts, or the shelves don't stand yet.
 func _on_shelf(owner: String) -> Node3D:
 	var kind := shelf_kind(owner)
-	return game.bins[kind].get_node_or_null("ShelfPart") if not kind.is_empty() else null
+	if kind.is_empty():return null
+	var bin: Node3D = game.bins[kind]
+	if not bin.get_meta("drawer",false):return bin.get_node_or_null("ShelfPart")
+	# A drawer shows nothing: the first pieces lie in it, one place for all of them.
+	if not bin.has_node("FirstPiece"):
+		var inside := Node3D.new()
+		inside.name = "FirstPiece"
+		inside.position = Vector3(0,-.05,-.05)
+		bin.add_child(inside)
+	return bin.get_node("FirstPiece")
+
+## The drawer a build's bare first piece still lies in, or null.
+func drawer_of(owner: String) -> Node3D:
+	var shelf := shelf_of(owner)
+	return shelf if shelf != null and shelf.get_meta("drawer",false) else null
 
 ## The kind whose shelf a build's bare first piece stands on, or "".
 func shelf_kind(owner: String) -> String:
