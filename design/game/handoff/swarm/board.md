@@ -74,6 +74,8 @@ Finished and accepted: the chamber's turning frames (`swarm/WM2` `3fc3b504`), th
 
 **Open with the user, asked 29 December:** the new beam braces on the leg rig and the floor's three moves (pallet's rest, hip's bed, ankle cradle's rack). Pictures of both are with them. **To show later:** closed barrels at the elbow with the forearm's new shape, the hand, the whole arm, the head.
 
+**Push only through `bin/push.sh WORKTREE` or `bin/gh-test.sh`** in the scratchpad: both refuse commits with another author and private text. Astra runs without the author set fall back on this computer's name.
+
 **Before removing a worktree** list its ignored files too (`git status --short --ignored`): `git worktree remove` deletes them without a word.
 
 ### Start here
