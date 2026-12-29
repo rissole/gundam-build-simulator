@@ -37,6 +37,8 @@ var height := 0.0
 var rate := 0.0
 ## 1 going up, -1 going down, 0 standing.
 var way := 0
+var moving: bool:
+	get:return way != 0
 var sling: Node3D
 var _pressed := 0.0
 var _pedal_home: Transform3D

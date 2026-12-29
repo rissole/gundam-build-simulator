@@ -665,6 +665,25 @@ Review changes
 - Send it down · “Lower the lift: the floor over your head becomes the one you stand on.” → “Lower the chest floor into the pit.”
 - New prompts include “Step clear of the chest base.”, “Look for the part on its shelf.”, “Load the part on the parts trolley.”, “Unhook the ….”, “Unhook the … first.” and “Pump the … clear, or unhook it.” (previously “Pump the … off the floor, or unhook it.”)
 
+## Shoulder beam — 2026-12-30
+
+The chest's shoulder beam: 66 pieces on 13 pages. Its channel goes by crane onto two floor stands that rise from the hall's floor, is built out there,
+and flies over to the ribs in two straps. Then wedges, rib caps, both front ribs, the back plates and the backpack rails. Not played.
+
+All items: **Load** "Shoulder beam" (`./play.command -- --stage=chest_beam`).
+
+- [ ] **Go to** SHOULDER BEAM · STEP 1 OF 13, "Beam channel": it shows as soon as the stage loads. **Judge:** do you find the floor stands and their pedal without searching?
+- [ ] **Go to** STEP 2 OF 13, "Shoulder blocks". **Judge:** is there room for the hoist, the trolley and you around the raised stands?
+- [ ] **Go to** STEP 2 OF 13, with a shoulder block on the hook, and aim at the hoist's lowering knob. **Judge:** do the new arrowheads tell you which way to pull the mouse?
+- [ ] **Go to** STEP 5 OF 13, "Beam on top". **Judge:** does the beam hang in its straps as something heavy would?
+- [ ] **Go to** STEP 8 OF 13, "First front rib". **Judge:** from the platform before the chest, do you see the knee the rib comes down on?
+- [ ] **Go to** STEP 13 OF 13, "Second backpack rail". **Judge:** the hoist can back out only a hand's width there and has to turn: is that plain, or a nuisance?
+
+New text, to object to in play: stage and chapter "Shoulder beam"; every title and goal in `PAGES` of `game/workshop/tools/chest_beam.py` and
+`chest_frame.py`, such as "Beam webs", "Lower four webs into the beam."; crane loads "Beam channel", "Shoulder beam", "First front rib", "Second front
+rib"; refusals "Raise the floor stands" (the crane, with the channel, while they are down), "Step off the pads" (someone or a machine stands on one),
+"Finish the shoulder beam" (sent down, or craned away, half built), "Crane the beam off" (sent down under the finished beam), "Beam channel first".
+
 ## Ribs and spine — 2026-12-29
 
 The chest grows up from its lowered floor: 80 pieces on 11 pages, by hoist, crane, parts trolley and hand. You stand on the chest's own floor. The

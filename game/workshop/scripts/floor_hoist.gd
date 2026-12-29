@@ -8,6 +8,8 @@ extends "res://scripts/equipment.gd"
 ## A part on a shelf is taken from there if it lies eyes up with room over it for the
 ## sling and the arm: where its bin shows it (part_storage.gd "ShelfPart") is `waiting`.
 const RigKit = preload("res://scripts/rig_kit.gd")
+const RigTarget = preload("res://scripts/rig_target.gd")
+const Turning = preload("res://scripts/chamber_build.gd")
 const RigSounds = preload("res://scripts/rig_sounds.gd")
 const Hold = preload("res://scripts/equipment_button.gd")
 const Names = preload("res://scripts/player_names.gd")
@@ -40,6 +42,10 @@ const HANDLE_PACE := [170.0,95.0]
 ## The knob's full turn in degrees, degrees a pixel, metres a second wide open, and the last stretch eased.
 const KNOB := 150.0
 const KNOB_PIXEL := .5
+## Open this far it lets the hook down. Before that arrowheads on its far rim show which way it opens:
+## degrees round it, how far out of its middle, over it, and their size.
+const OPENS := 6.0
+const HEADS := {"round":[-45.0,0.0,45.0],"out":.075,"over":.03,"size":.5}
 const SINK := .32
 const EASE := .10
 ## The sling: ring to leg, a leg's length, a leg's root beside the middle, and an eye's height.
@@ -113,6 +119,8 @@ var lowering := false
 var stroke := 8.0
 var pull := 8.0
 var opening := 0.0
+var _ways: RigTarget
+var _head: MeshInstance3D
 var moving: bool:
 	get:return speed != 0.0 or spin != 0.0 or lowering or pumping
 ## Where each part it set down stands: uid -> its balance point's transform, eyes up.
@@ -190,6 +198,9 @@ func setup(workshop: Node3D, layout: Node) -> void:
 	for i in 2:
 		var eye := RigKit.add(self,"eye_bolt","Eye");eye.top_level = true;eye.name = "Eye_%d"%i;_eyes.append(eye)
 	_pin = RigKit.add(self,"lift_pin","Pin");_pin.top_level = true;_pin.name = "Pin"
+	_ways = RigTarget.new(game.runtime);_ways.name = "KnobWay";_ways.top_level = true;_ways.material.render_priority = 11
+	_ways.material.set_shader_parameter("dim_alpha",.95);_ways.material.set_shader_parameter("bright_alpha",1.0);add_child(_ways)
+	_head = Turning.arrowhead();add_child(_head)
 	_mark = Node3D.new();_mark.name = "Landing";add_child(_mark);_mark.top_level = true
 	for i in 4:
 		var strip := MeshInstance3D.new();strip.mesh = BoxMesh.new();strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;_mark.add_child(strip)
@@ -519,7 +530,7 @@ func physics(delta: float) -> void:
 	_bare = _bare+1 if seated and not _carried() else 0
 	if _bare > 3:seated = false
 	_work_pump(delta);_work_valve(delta);_drive(delta);_swing(delta)
-	_pose()
+	_pose();_show_way()
 
 func _work_pump(delta: float) -> void:
 	if not pumping:return
@@ -538,7 +549,7 @@ func _work_pump(delta: float) -> void:
 	stroke = next
 
 func _work_valve(delta: float) -> void:
-	if not lowering or opening < 6.0:blocked_reason = "" if lowering else blocked_reason;return
+	if not lowering or opening < OPENS:blocked_reason = "" if lowering else blocked_reason;return
 	var sink := SINK*pow(opening/KNOB,1.5)
 	var room: float = height-float(data.hook[0])
 	if seated:room = minf(room,SLACK-_slack())
@@ -1084,6 +1095,22 @@ func _take(uid: String) -> void:
 	_yaw = (laid[uid] as Transform3D).basis.get_euler().y;_yaw_from = wrapf(_yaw-global_rotation.y,-PI,PI);_say("clack",-8)
 
 # What is drawn ---------------------------------------------------------------
+## Which way the knob opens, from when E is offered at it until it turns.
+func _show_way() -> void:
+	var offered: bool = game.target.get("controller") == self and game.target.get("action","") == "lower" and not game.targeting.offered_key.is_empty()
+	if opening >= OPENS or not (offered or lowering):
+		_ways.clear();return
+	var eye: Vector3 = game.camera.global_position
+	var middle: Vector3 = parts.Knob.global_position+Vector3.UP*HEADS.over
+	var far: Vector3 = (middle-eye).slide(Vector3.UP).normalized()*HEADS.out
+	var heads := []
+	for turned in HEADS.round:
+		var out := far.rotated(Vector3.UP,deg_to_rad(turned))
+		var way := Vector3.UP.cross(out).normalized()
+		var face := (eye-middle-out).slide(way).normalized()
+		heads.append({"node":_head,"pose":Transform3D(Basis(way,face,way.cross(face)).scaled_local(Vector3.ONE*HEADS.size),middle+out)})
+	_ways.show_parts(heads,"knob")
+
 func _pose() -> void:
 	var mast: float = (height-float(data.hook[0]))/2
 	parts.floor_hoist_mast.position.y = mast;parts.floor_hoist_carriage.position.y = height

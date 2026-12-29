@@ -1,8 +1,7 @@
 extends "res://tests/chest_ribs_hoist_input_test.gd"
-## What the floor hoist brings to the shoulder beam, by real input: on the stands both shoulder blocks, off the parts
-## trolley and pushed into the channel's ends, and the neck pad, let down into it; on the chest both back plates off
-## their posts in the rack, pushed against the beam from behind, and both backpack rails, hung over it. Supplied: the
-## crane's flights, what goes in by hand, and the drives.
+## What the floor hoist brings to the shoulder beam on its stands, by real input: both shoulder blocks, off the parts
+## trolley and pushed into the channel's ends, and the neck pad, let down into it. What it brings to the beam on the
+## chest: chest_beam_back_input_test. Supplied: the crane's flights, what goes in by hand, and the drives.
 const STANDS := Vector3(-7.1,0,15.4)
 const JOBS: Array = [
 	["chest_beam","Shoulder blocks","shoulder block",{"ch-222":2}],
@@ -14,6 +13,8 @@ const JOBS: Array = [
 var stands: Node3D
 
 func named() -> String:return "CHEST_BEAM_HOIST_INPUT"
+## The build this case brings to.
+func at_work() -> String:return "chest_beam"
 
 func run() -> void:
 	if not await begin("chest_beam"):finish(named());return
@@ -22,9 +23,7 @@ func run() -> void:
 	stands.apply({"version":1,"height":float(stands.data.rise)})
 	expect(game.model.transfer_supported_assembly("chest_beam",game.model.assemblies.chest_beam.location.trim_prefix("support:"),"chest_stands_bed").is_empty(),"the channel lies on the stands")
 	await frames(6)
-	# `-- --from="First back plate"` starts there, for one short run.
-	var from:=JOBS.find_custom(func(row):return "--from="+str(row[1]) in OS.get_cmdline_user_args())
-	for job in JOBS.slice(maxi(from,0)):
+	for job in JOBS.filter(func(row):return row[0]==at_work()):
 		BASE=job[0];page_title=job[1];part=job[2];brought=job[3];first=true
 		off=.95 if part=="neck pad" else .6  # it swings round behind the beam
 		var manual: Array=game.runtime.definition(BASE).manual
@@ -79,7 +78,12 @@ func fetch() -> void:
 	await pump(func():return hoist.laid[uid].origin.y>at.origin.y+.46,16)
 	said.clear();var stood_at: Vector3=hoist.global_position
 	await push(KEY_S,func():return (hoist.global_position-stood_at).dot(out.normalized())>.5,240)
-	expect((hoist.global_position-stood_at).dot(out.normalized())>.4 and said.is_empty(),"and rolls back out with it: "+str(said))
+	if (hoist.global_position-stood_at).dot(out.normalized())>.4:expect(said.is_empty(),"and rolls back out with it: "+str(said));return
+	# Something stands close behind it here: it turns with the part and drives out along the aisle.
+	var yaw: float=hoist.global_rotation.y;said.clear()
+	await push(KEY_D,func():return absf(wrapf(hoist.global_rotation.y-yaw,-PI,PI))>1.5,500)
+	stood_at=hoist.global_position;await push(KEY_W,func():return hoist.global_position.distance_to(stood_at)>2.0,400)
+	expect(hoist.global_position.distance_to(stood_at)>1.9 and said.is_empty(),"with little room behind it turns and drives out with it: %.2f %s"%[hoist.global_position.distance_to(stood_at),said])
 
 ## Hung on, held level before its place, rolled in along its way, home and let go.
 func pushed(sid: String, last: bool) -> bool:

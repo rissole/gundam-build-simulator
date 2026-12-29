@@ -2544,6 +2544,166 @@
    "hud": "play"
   },
   {
+   "id": "ribs-knob",
+   "title": "The hoist's lowering knob in the player's sight, arrowheads the way it opens",
+   "stage": "chest_ribs",
+   "page": "Rib feet",
+   "row": 0,
+   "hoist": {
+    "at": [
+     -4.598,
+     9.4,
+     90
+    ],
+    "height": 1.17,
+    "load": "CH-201__001"
+   },
+   "feet": [
+    -3.4,
+    0,
+    9.61
+   ],
+   "look": [
+    -4.118,
+    0.5,
+    9.61
+   ],
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "beam-stands",
+   "title": "The floor stands flush in the floor, their pedal glowing",
+   "stage": "chest_beam",
+   "page": "Beam channel",
+   "row": 0,
+   "feet": [
+    -5.9,
+    0,
+    13.0
+   ],
+   "look": [
+    -7.0,
+    0.05,
+    15.0
+   ],
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "beam-ends",
+   "title": "The beam channel on the raised stands, its ends' places to come",
+   "stage": "chest_beam",
+   "page": "Shoulder blocks",
+   "row": 0,
+   "feet": [
+    -4.7,
+    0,
+    13.4
+   ],
+   "look": [
+    -6.9,
+    0.85,
+    15.4
+   ],
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "beam-done",
+   "title": "The finished shoulder beam on the stands, from its open side",
+   "stage": "chest_beam",
+   "page": "Beam on top",
+   "row": 0,
+   "feet": [
+    -6.0,
+    0,
+    17.2
+   ],
+   "look": [
+    -7.2,
+    0.9,
+    15.4
+   ],
+   "lift": -1.1
+  },
+  {
+   "id": "beam-straps",
+   "title": "The shoulder beam in its two straps, from the crane",
+   "stage": "chest_beam",
+   "page": "Beam on top",
+   "row": 4,
+   "ride": 0,
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "beam-wedges",
+   "title": "The beam on the chest from behind, the spine's tongues through it",
+   "stage": "chest_beam",
+   "page": "Beam wedges",
+   "row": 0,
+   "feet": [
+    -5.4,
+    0,
+    14.2
+   ],
+   "look": [
+    -7.2,
+    1.1,
+    11.4
+   ],
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "beam-rib",
+   "title": "The first front rib on the crane, on its way to its knee",
+   "stage": "chest_beam",
+   "page": "First front rib",
+   "row": 4,
+   "ride": 0,
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "beam-plates",
+   "title": "Both back plates on the beam, the first backpack rail to come",
+   "stage": "chest_beam",
+   "page": "First backpack rail",
+   "row": 0,
+   "feet": [
+    -4.9,
+    0,
+    14.6
+   ],
+   "look": [
+    -7.3,
+    1.2,
+    11.4
+   ],
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "beam-chest",
+   "title": "The chest's bones with beam, front ribs and one backpack rail",
+   "stage": "chest_beam",
+   "page": "Second backpack rail",
+   "row": 2,
+   "feet": [
+    -3.4,
+    0,
+    6.2
+   ],
+   "look": [
+    -7.2,
+    1.0,
+    10.5
+   ],
+   "lift": -1.1
+  },
+  {
    "id": "core-shell-bench",
    "title": "Core shell: the heavy module rig as the player comes up to it",
    "stage": "core_shell",
