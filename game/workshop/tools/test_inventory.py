@@ -96,6 +96,11 @@ ROUTINE = (
     'mount_bench_test',  # The first cockpit mount on its workbench stand by real input: its base from the drawer, every piece to both jaws, without a turn.
     'mount_latch_test',  # The rest of the first mount: the cap shuts the slide, the ring pulled and pushed, the cone refused until then, saved open, the test stud pressed in, lifted and freed.
     'mount_deck_test',  # Finished mounts carried to the chest's lowered floor and screwed down; the second one swapped on the stand; saved.
+    'chest_ribs_crane_input_test',  # The header's halves, the rear forks and the spine foot flown from row A onto the lowered chest; the lift held down while the magnets hang in a load.
+    'chest_ribs_hoist_input_test',  # Rib feet, knees and the spine's head from the shelf over the trolley onto the hoist and in from beside the pit; the pit's edge refused.
+    'chest_ribs_trolley_input_test',  # The rib channels and both sides of the spine from their shelves over the trolley into place beside the pit.
+    'chest_ribs_hand_input_test',  # Every pin, washer and screw of the chest's ribs by hand from the chest's own floor; saved.
+    'chest_spine_hand_input_test',  # The same for the chest's spine, with its rungs.
     'chest_base_ledges_input_test',  # The chest base's hand-built spine and ledge pages, from the spine nuts to the ledge pins, by real input.
     'chest_base_spine_input_test',  # The chest base's spine blocks and heads flown from the chest rack down over the tie rods, and its front floor, by real input.
     'chest_base_hand_input_test',  # The chest base's hand-built pages by real input: every piece from its shelf into its place on the raised chest lift.
@@ -397,6 +402,11 @@ STAGED = {
     'chest_base_deck_input_test': 'chest_base',
     'chest_base_down_input_test': 'chest_base',
     'mount_deck_test': 'chest_mounts',
+    'chest_ribs_crane_input_test': 'chest_ribs',
+    'chest_ribs_hoist_input_test': 'chest_ribs',
+    'chest_ribs_trolley_input_test': 'chest_ribs',
+    'chest_ribs_hand_input_test': 'chest_ribs',
+    'chest_spine_hand_input_test': 'chest_ribs',
     'mount_bench_test': 'foot',
     'mount_latch_test': 'foot',
     'chest_base_ledges_input_test': 'chest_base',
@@ -595,6 +605,7 @@ CUE_WALKS = {
     'cue_chest_mounts_1': 'chest_mounts:1:8',
     'cue_chest_mounts_2': 'chest_mounts:9:16',
     'cue_chest_mounts_3': 'chest_mounts:17:9999',
+    'cue_chest_ribs': 'chest_ribs',
     'cue_core_shell': 'core_shell',
     'cue_core_coils_1': 'core_coils:1:11',
     'cue_core_coils_2': 'core_coils:12:23',

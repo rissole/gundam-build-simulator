@@ -601,6 +601,24 @@ Review changes
 - Send it down · “Lower the lift: the floor over your head becomes the one you stand on.” → “Lower the chest floor into the pit.”
 - New prompts include “Step clear of the chest base.”, “Look for the part on its shelf.”, “Load the part on the parts trolley.”, “Unhook the ….”, “Unhook the … first.” and “Pump the … clear, or unhook it.” (previously “Pump the … off the floor, or unhook it.”)
 
+## Ribs and spine — 2026-12-29
+
+The chest grows up from its lowered floor: 80 pieces on 11 pages, by hoist, crane, parts trolley and hand. You stand on the chest's own floor. The
+rib feet, the knees and the spine's head ride on the trolley to the hoist; the five crane loads come from row A of the chest rack. Not played.
+
+All items: **Load** "Ribs and spine" (`./play.command -- --stage=chest_ribs`).
+
+- [ ] **Go to** RIBS AND SPINE · STEP 1 OF 11, "Rib feet": it shows as soon as the stage loads. **Judge:** is it plain that the foot goes by trolley first and by hoist then?
+- [ ] **Go to** STEP 2 OF 11, "First header half". **Judge:** is the crane's way down behind the chest easy to judge from the platform?
+- [ ] **Go to** STEP 5 OF 11, "Rib knees". **Judge:** do the ribs look like something that will carry the shoulders?
+- [ ] **Go to** STEP 9 OF 11, "First column side". **Judge:** is there room to work behind the chest, with the trolley there too?
+
+New text, to object to in play: stage and chapter "Ribs and spine", "Build the chest's ribs and spine up from its floor, with the hoist, the crane and
+the parts trolley."; every title and goal in `PAGES` of `game/workshop/tools/chest_frame.py`, such as "Leaning ribs", "Lower a knee into each channel
+with the floor hoist and screw it on."; crane loads "First header half", "Second header half", "First rear fork", "Second rear fork", "Spine foot";
+refusal "Go round the pit" when the hoist or the trolley is pushed over the lowered chest (was "Raise the chest lift" there); the crane says "Lower the
+chest lift" for these loads while the chest is up.
+
 ## Cockpit mounts — 2026-12-29
 
 A new stage after the chest's base: the four shock mounts the cockpit will lock onto, each built from its 29 pieces on Workbench 2 and tried by

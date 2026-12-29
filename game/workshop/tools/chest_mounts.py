@@ -131,6 +131,12 @@ def build(chest):
     return definition, builds
 
 
+def shown(chest):
+    """What later pages show of the mounts on the floor: their bases and the deck screws."""
+    decks, bases = units(chest)["deck"], units(chest)["base"]
+    return [uid for unit in PLACES for uid in [bases[unit][0]] + decks[unit]]
+
+
 def deck(chest, before, gate, context):
     """The base's own pages with the mounts: (slots, manual pages). Each mount follows the one before it, so
     the manual never waits at a place another mount was put in."""

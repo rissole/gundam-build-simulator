@@ -1,0 +1,46 @@
+extends "res://tests/kit/crane_ride_check.gd"
+## The skeleton's crane loads by real input, from row A down onto the lowered chest: both halves of the header, both
+## rear forks and the spine foot. With the chest up the crane asks for it down, and while the magnets hang in a load
+## the chest stays down. What the hands, the hoist and the trolley do between the trips is supplied.
+const BASE := "chest_base"
+## West of the left lift, the platform south of the hook clear of the closed gantry.
+const ROUND_Z := 17.0
+var chest_lift: Node3D
+var held_down: Array[String] = []
+
+func run() -> void:
+	if not await start("chest_ribs"):finish_as("CHEST_RIBS_CRANE_INPUT");return
+	bind();chest_lift=game.equipment.get_equipment("chest_lift")
+	var manual: Array=game.runtime.definition(BASE).manual
+	var next_page: int=manual.find_custom(func(row):return row.title=="Rib feet")
+	for page in range(next_page,manual.size()):
+		var trip: String=manual[page].get("machine_scope",{}).get("service_crane",{}).get("task","")
+		if trip.is_empty():continue
+		var uid: String=crane.tasks[trip].load_uid
+		var supplied: Array=[]
+		for before in range(next_page,page):supplied.append_array(manual[before].slots)
+		next_page=page+1
+		if not supplied.is_empty():Staging.fill(game,BASE,supplied)
+		await frames(6)
+		if trip=="header_1":await asked_down(trip)
+		expect(crane.next_trip()==trip and crane._ready_error(trip).is_empty(),"the crane goes for it next: "+crane.next_trip()+" "+crane._ready_error(trip))
+		ends_clear([trip],BASE);ways_clear([trip],BASE)
+		held_down.clear()
+		if not await ride_route(trip,ROUND_Z):break
+		expect(game.model.items[uid].location=="installed" and game.model.assemblies[BASE].slots[uid]==uid,uid+" is in its place")
+		expect(not held_down.is_empty() and held_down[0].contains("crane"),trip+": with its magnets in the load the chest stays down: "+str(held_down))
+		expect(chest_lift.action_error("up").is_empty(),trip+": the hook gone, it may rise: "+chest_lift.action_error("up"))
+		Staging.fill(game,BASE,manual[page].slots)
+	finish_as("CHEST_RIBS_CRANE_INPUT")
+
+## The base raised, the crane asks for it down only when it has this load to bring.
+func asked_down(trip: String) -> void:
+	var lowered: Dictionary=chest_lift.capture()
+	chest_lift.apply(lowered.merged({"height":chest_lift.data.head[1]},true));await frames(6)
+	expect(crane._ready_error(trip)=="Lower the chest lift","with the chest up the crane asks for it down: "+crane._ready_error(trip))
+	chest_lift.apply(lowered);await frames(6)
+
+## Just let go, the magnets still stand on the load: Up is held.
+func hold_key(code: int, until: Callable, limit: int = 900) -> bool:
+	if code==KEY_SPACE and crane.attached_count()==0 and crane._installed():held_down.append(chest_lift.action_error("up"))
+	return await super(code,until,limit)

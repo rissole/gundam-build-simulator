@@ -18,6 +18,7 @@ const Sweep = preload("res://scripts/motion_sweep.gd")
 const Names = preload("res://scripts/player_names.gd")
 const Hangar = preload("res://scripts/hangar_dressing.gd")
 const RAISE_FIRST := "Raise the chest lift"
+const LOWER_FIRST := "Lower the chest lift"
 ## Two lamps meet over it, so it takes the hall's deeper yellow: the brighter ones burn out here.
 const PAINTS := {"yellow":"marking","steel":"worn"}
 ## Seconds from rest to full speed, and from full speed to rest.
@@ -57,6 +58,7 @@ const BED := "chest_lift_bed"
 const RACK := "chest_beam_rack_1"
 const FIRST_BEAM := "Side beam first"
 const FINISH_FIRST := "Finish the chest base"
+const ROUND_PIT := "Go round the pit"
 
 var data: Dictionary
 var head: AnimatableBody3D
@@ -149,7 +151,10 @@ func _sync_base() -> void:
 	PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,pose)
 
 # The crane's trips ----------------------------------------------------------
+## A load goes on with the lift where its place needs it: the base's own up, the skeleton's down.
 func start_error(uid: String = "") -> String:
+	var place: Dictionary = game.model.definitions.assemblies[BASE].slots.get(uid,{})
+	if place.get("requires_state",{}).get("state",{}).get("lowered",false):return "" if not moving and _at_stop(-1) else ask("down",LOWER_FIRST)
 	if moving or not _at_stop(1):return ask("up",RAISE_FIRST)
 	return "" if uid in ["",BASE] or _base_at() == BED else FIRST_BEAM
 func receiving_error(uid: String = "", _destination: String = "") -> String:return start_error(uid)
@@ -455,7 +460,9 @@ func pit_error(footprint: AABB, pose: Transform3D) -> String:
 	for corner in [Vector2(0,0),Vector2(1,0),Vector2(1,1),Vector2(0,1)]:
 		var at := pose*(footprint.position+footprint.size*Vector3(corner.x,0,corner.y))
 		wheels.append(Vector2(at.x,at.z))
-	return "" if Geometry2D.intersect_polygons(pit,wheels).is_empty() else ask("up",RAISE_FIRST)
+	if Geometry2D.intersect_polygons(pit,wheels).is_empty():return ""
+	# With the base down in it, the work goes on from the pit's edge.
+	return ROUND_PIT if _base_at() == BED and not moving and _at_stop(-1) else ask("up",RAISE_FIRST)
 
 func _pose() -> void:
 	head.position.y = height

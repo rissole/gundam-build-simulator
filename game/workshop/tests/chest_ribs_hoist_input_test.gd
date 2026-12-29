@@ -1,0 +1,60 @@
+extends "res://tests/chest_base_beams_input_test.gd"
+## What the floor hoist brings to the chest's skeleton, by real input from beside the pit: the rib feet, the knees and
+## the spine's head, each slid from its shelf onto the parts trolley, hooked off its deck, lowered over what it stands
+## on, let go. The hoist stays out of the pit. Supplied: the pages between, and the drives.
+const WORK: Array = [["Rib feet","rib foot",{"ch-201":4}],["Rib knees","rib knee",{"ch-204-r":2,"ch-204-l":2}],["Column head","column head",{"ch-214":1}]]
+var brought: Dictionary
+
+func run() -> void:
+	if not await begin("chest_ribs"):finish(named());return
+	hoist=game.equipment.get_equipment("floor_hoist");trolley=game.equipment.get_equipment("parts_trolley")
+	too_low="";off=.6
+	var manual: Array=game.runtime.definition(BASE).manual
+	var next_page: int=manual.find_custom(func(row):return row.title==WORK[0][0])
+	for work in WORK:
+		page_title=work[0];part=work[1];brought=work[2];first=true
+		var page: int=manual.find_custom(func(row):return row.title==page_title)
+		var supplied: Array=[]
+		for before in range(next_page,page):supplied.append_array(manual[before].slots)
+		next_page=page+1
+		if not supplied.is_empty():Staging.fill(game,BASE,supplied);await frames(4)
+		var heavy: Array=manual[page].slots.filter(func(sid):return game.components.mover(BASE,sid)==hoist)
+		for sid in heavy:
+			if not await bring(sid,sid==heavy.back() and page_title!="Rib knees"):finish(named());return
+		if page_title=="Rib feet":await kept_out()
+		Staging.fill(game,BASE,manual[page].slots);await frames(4)
+		expect(game.manual_progress.status(BASE,page)=="done",page_title+" is done")
+	expect(game.model.integrity_errors().is_empty(),"the model holds")
+	finish(named())
+
+func named() -> String:return "CHEST_RIBS_HOIST_INPUT"
+
+## The ribs from their own side of the pit, the spine from behind it.
+func way_in(sid: String) -> Vector3:
+	var at: Vector3=game.components.slot_point(BASE,sid)
+	return Vector3.BACK if absf(at.x+7.4)<.5 else Vector3(signf(at.x+7.4),0,0)
+func before(sid: String) -> Vector3:
+	var at: Vector3=game.components.slot_point(BASE,sid)
+	return at*Vector3(1,0,1)+way_in(sid)*.5+Vector3(0,.05,signf(at.z-10.4)*.95)
+
+func loaded(sid: String) -> bool:
+	var count:=0
+	for kind in brought:
+		var bin: Node3D=game.bins[kind];var out: Vector3=bin.global_basis.z*Vector3(1,0,1)
+		var lit: Dictionary=await cue()
+		expect(lit.fetch.any(func(row):return row.get("bin","")==kind),kind+" glows on its shelf: "+str(lit.fetch).left(300))
+		await roll((bin.global_position+bin.global_basis.x*1.1)*Vector3(1,0,1)+out,atan2(-out.z,out.x)+PI/2)
+		for n in brought[kind]:
+			await aim("load:"+kind,func():return game.targeting._bin_point(bin),bin.global_position*Vector3(1,0,1)+out*1.75+Vector3.UP*.05)
+			await driver.tap(KEY_E);await frames(100);count+=1
+			expect(trolley.kinds().get(kind,0)==n+1,"%d of %s on the deck: %s"%[n+1,kind,game.hud.toast_label.text])
+	expect((await asks(sid,before(sid))).contains("Bring the parts trolley"),"far off, the place asks for the trolley: "+shown())
+	await roll(AT_LIFT,PI/2)
+	return trolley.pieces()==count
+
+## Pushed on over the pit's edge, the hoist says to go round.
+func kept_out() -> void:
+	await stood(Vector3(-5.1,0,8.2),Vector3.RIGHT,1.5)
+	hoist._stand(Transform3D(Basis(Vector3.UP,PI/2),Vector3(-4.75,0,9.9)));await frames(4)
+	said.clear();await push(KEY_W,func():return not said.is_empty(),300)
+	expect(said==["Go round the pit"],"over the pit's edge the hoist stops: "+str(said)+" at "+str(hoist.global_position))
