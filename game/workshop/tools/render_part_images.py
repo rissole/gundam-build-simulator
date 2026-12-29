@@ -253,13 +253,21 @@ for kind,uid in source.items():
     bake(kind,gltf,binary,[(node['mesh'],lambda p:tuple(a+b for a,b in zip(fs.rotate(offset['quaternion'],p),offset['position'])))])
 # The power core's, the chest's and the calf engine's kinds (author_core_parts.py, author_chest_parts.py, author_leg_engine.py), each from its own model node and, for a winding, its turns.
 count=0 if selected else len(source)
-for path in ('power-core/core-parts.json','chest/chest-parts.json','leg-engine/engine-parts.json','boosters/band.json','boosters/pump.json','boosters/chamber.json'):
-    if selected and path not in selected:continue
-    core=json.loads((ASSETS/path).read_text());count+=len(core['parts'])
+# A shared fastener has one PNG. Keep the last source in full bake order
+# even for a filtered bake, so checks compare the same model that was drawn.
+catalogues = {path: json.loads((ASSETS/path).read_text()) for path in (
+    'power-core/core-parts.json','chest/chest-parts.json','leg-engine/engine-parts.json',
+    'boosters/band.json','boosters/pump.json','boosters/chamber.json')}
+owners = {kind: path for path, core in catalogues.items() for kind in core['parts']}
+wanted = {kind for path in selected for kind in catalogues[path]['parts']} if selected else owners
+for path, core in catalogues.items():
+    kinds = [kind for kind in core['parts'] if kind in wanted and owners[kind] == path]
+    if not kinds:continue
+    count+=len(kinds)
     files={name:read(ASSETS/path.removeprefix('res://assets/')) for name,path in core['models'].items()}
     first={}
     for item in core['items']:first.setdefault(item['kind'],core['sources'][item['source_id']])
-    for kind in core['parts']:
+    for kind in kinds:
         if kind in registered:
             if selected:draw_registered(kind)
             continue
