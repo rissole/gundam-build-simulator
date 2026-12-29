@@ -466,3 +466,57 @@ def cartridges():
             drum((x-58*s,y,z),25,4,O,13,0,16,X)
             drum((x+59*s,y,z),11,2,G,0,0,6,X)
             part(f'PV-P40120__{(i-1)*2+j+1:03}')
+
+
+def services():
+    drum((0,0,-595),90,210,F,60,3,32)
+    drum((0,0,-477),140,26,S,60,3,36)
+    for x,y in circle(115,8):
+        drum((x,y,-460),12,8,G,0,1,6)
+    drum((0,0,-445),95,38,G,60,2,32)
+    for i,(x,y) in enumerate(circle(103,12)):
+        drum((x,y,-409),24,40,B if i%3==0 else S,14,2,8)
+        drum((x,y,-310),17,190,T,0,0,12)
+        drum((x,y,-237),22,40,S,17,1,12)
+        drum((x,y,-208),21,16,O if not i%3 else B,11,1,12)
+    drum((0,0,-318),124,26,F,84,2,36)
+    part('PV-403__001')
+    for i,s in enumerate(sides,1):
+        face = box((s*799,0,250),(196,156,38),F,4,X,16)
+        for j in sides:
+            for t in sides:
+                y,z = 36*j,250+42*t
+                cut(face,drum((s*799,y,z),17,60,n=16,axis=X))
+                drum((s*766,y,z),16,32,T,9,1,16,X)
+                drum((s*785,y,z),21,20,S,11,2,8,X)
+                drum((s*827,y,z),29,18,S,17,2,16,X)
+                drum((s*840,y,z),22,14,B,13,1,16,X)
+                drum((s*834,y,z),13,24,G,8,0,16,X)
+            drum((s*833,0,250+83*j),8,30,C,0,1,12,X)
+        part(f'PV-404__{i:03}')
+
+
+def build():
+    cradle()
+    yoke()
+    bearing()
+    drive()
+    stops()
+    journals()
+    locks()
+    keys()
+    cartridges()
+    services()
+    bpy.context.view_layer.update()
+
+
+if __name__=='__main__':
+    build()
+    if 'sheets' in sys.argv:
+        from waist_views import sheets
+        sheets(globals())
+    elif 'audit' in sys.argv:
+        from waist_audit import review
+        review(globals())
+    else:
+        export()
