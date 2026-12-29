@@ -3,7 +3,11 @@ extends RefCounted
 ## narrow queries visit only mesh bounds crossed by the ray, never every face.
 ## A few offset rays assist edges without filling a ring's empty centre.
 const EDGE_TOLERANCE = 0.012
+## What a look past the edge scores at least; one on the part itself scores less.
+const EDGE_SCORE = 0.25
 const CACHE_LIMIT = 128
+## Looks taken between the aim and a part's middle (near_hit).
+const NEAR_STEPS = 6
 var meshes: Dictionary = {}
 var objects: Dictionary = {}
 var collections = 0
@@ -61,9 +65,40 @@ func aim_hit(body: Node3D, camera: Camera3D, maximum: float) -> Dictionary:
 	for offset in [camera.global_basis.x,-camera.global_basis.x,camera.global_basis.y,-camera.global_basis.y]:
 		var assisted = ray_hit(body,origin+offset*EDGE_TOLERANCE,forward,maximum)
 		if assisted.is_empty():continue
-		assisted.score = 0.25+assisted.distance*0.008
+		assisted.score = EDGE_SCORE+assisted.distance*0.008
 		if hit.is_empty() or assisted.score < hit.score:hit = assisted
 	return hit
+
+## The surface of `body` the aim passes by at most `slack` (radians): {point, distance, off}, the
+## nearest of the looks toward its middle and, for a hollow one, all round the aim. Asked only
+## once nothing else is aimed at, so an empty ring never takes the look meant for what is behind it.
+func near_hit(body: Node3D, camera: Camera3D, maximum: float, slack: float) -> Dictionary:
+	var eye := camera.global_position
+	var forward := -camera.global_basis.z
+	var middles: Array[Vector3] = []
+	for visual in _visuals(body):
+		if not is_instance_valid(visual) or visual.mesh == null or not visual.is_visible_in_tree():continue
+		var box: AABB = visual.global_transform*visual.mesh.get_aabb()
+		var middle := box.get_center()-eye
+		var half := box.size.length()*0.5
+		if middle.length() > maximum+half or (middle.length() > half and forward.angle_to(middle) > slack+asin(half/middle.length())):continue
+		middles.append(middle)
+	if middles.is_empty():return {}
+	for step in range(1,NEAR_STEPS+1):
+		var off := slack*step/NEAR_STEPS
+		var looks: Array[Vector3] = []
+		for middle in middles:
+			var axis := forward.cross(middle)
+			if not axis.is_zero_approx():looks.append(forward.rotated(axis.normalized(),minf(off,forward.angle_to(middle))))
+		if step%2 == 0:
+			var aside := forward.rotated(camera.global_basis.y.normalized(),off)
+			for turn in 8:looks.append(aside.rotated(forward,TAU*turn/8))
+		for look in looks:
+			var hit := ray_hit(body,eye,look,maximum)
+			if hit.is_empty():continue
+			hit.off = off
+			return hit
+	return {}
 
 func _visuals(body: Node3D) -> Array:
 	var key = body.get_instance_id()

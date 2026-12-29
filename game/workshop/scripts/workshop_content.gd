@@ -108,6 +108,8 @@ static func load_workshop() -> Dictionary:
 	_apply_engine_fit(data,leg_content)
 	_apply_chest(data,leg_content)
 	_apply_core(data,leg_content,CoreParts.BAND)
+	_apply_core(data,leg_content,CoreParts.PUMP)
+	_apply_core(data,leg_content,CoreParts.CHAMBER)
 	config.parts.append_array(leg_content.parts)
 	config.builds.append_array(leg_content.get("builds",[]))
 	config.builds.append_array(room.builds)
@@ -198,6 +200,9 @@ static func _apply_core(data: Dictionary, content: Dictionary, file := CORE_BUIL
 	apply_definitions(data,core)
 	content.core_sources = content.get("core_sources",{}).merged(core.sources)
 	content.supports.merge(core.supports)
+	for field in core.get("crane_rigging",{}):
+		content.supports.crane_rigging[field].append_array(core.crane_rigging[field])
+	content.equipment.parts.merge(core.get("crane_parts",{}))
 	content.parts.append_array(core.items)
 	content.builds = content.get("builds",[])+core.builds
 

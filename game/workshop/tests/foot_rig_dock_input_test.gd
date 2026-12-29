@@ -14,7 +14,7 @@ func run() -> void:
 		for tick in 200:
 			await frames(1)
 			if not carrier.moving:break
-		expect(not carrier.moving and carrier.path>.5 and carrier.path<1.0 and carrier.blocked_reason=="Step out from under the foot rig." and game.hud.toast_label.text==carrier.blocked_reason,"under the foot rig, it stops short of the player and says so: \"%s\" (path %.5f)"%[carrier.blocked_reason,carrier.path])
+		expect(not carrier.moving and carrier.path>.5 and carrier.path<1.0 and carrier.blocked_reason=="Step back" and game.hud.toast_label.text==carrier.blocked_reason,"under the foot rig, it stops short of the player and says so: \"%s\" (path %.5f)"%[carrier.blocked_reason,carrier.path])
 	await step_off()
 	await supply(carrier,{"path":0.0})
 	# In the way: it stops, says what to do, and stays stopped once clear.
@@ -26,7 +26,7 @@ func run() -> void:
 			await frames(1)
 			if not carrier.moving:break
 		var reason: String=carrier.blocked_reason
-		expect(not carrier.moving and carrier.path>0.0 and carrier.path<1.0 and reason=="The tool cart blocks the foot rig. Move the tool cart clear." and game.hud.toast_label.text==reason and carrier.kit.parts.up.lamp_state==-1,"held up, it stops, red, and says \"%s\" (toast \"%s\", path %.3f)"%[reason,game.hud.toast_label.text,carrier.path])
+		expect(not carrier.moving and carrier.path>0.0 and carrier.path<1.0 and reason=="Move the tool cart" and game.hud.toast_label.text==reason and carrier.kit.parts.up.lamp_state==-1,"held up, it stops, red, and says \"%s\" (toast \"%s\", path %.3f)"%[reason,game.hud.toast_label.text,carrier.path])
 		game.remove_child(block);var held: float=carrier.path
 		await frames(20)
 		expect(carrier.path==held and not carrier.moving,"clear again, it waits for another press")
@@ -35,11 +35,11 @@ func run() -> void:
 		await frames(30)
 		var climbing: float=carrier.path
 		driver.stage_pose("off to the hip",carrier.post_stand()+Vector3(0,0,10));await frames(30)
-		expect(climbing>0.0 and carrier.path<1.0 and not carrier.moving and carrier.blocked_reason=="Stay by the foot rig while it moves." and game.hud.toast_label.text==carrier.blocked_reason,"walked off, it stops and says so: "+carrier.blocked_reason)
+		expect(climbing>0.0 and carrier.path<1.0 and not carrier.moving and carrier.blocked_reason=="Stay close" and game.hud.toast_label.text==carrier.blocked_reason,"walked off, it stops and says so: "+carrier.blocked_reason)
 	# While it runs, the drive waits; pressing Down stops it even though it could not run yet.
 	if await press(carrier,"kit:up","back at the post","Raise"):
 		await frames(20)
-		await refused(carrier,"kit:drive","Wait for the foot rig to stop.","the lift under way: drive")
+		await refused(carrier,"kit:drive","Still moving","the lift under way: drive")
 		if await press(carrier,"kit:down","Down while it rises","Stop"):
 			await frames(30);expect(not carrier.moving,"Down stops the rise")
 	if await press(carrier,"kit:down","back down","Lower"):

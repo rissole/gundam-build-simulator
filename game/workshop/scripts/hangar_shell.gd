@@ -38,6 +38,7 @@ func build() -> void:
 	for wall in ["N","S"]:_girts(wall,[8.0,12.0,16.6,20.6])
 	_columns()
 	_posts()
+	_aisle_posts()
 	_crane_steel()
 	_roof()
 	_door()
@@ -242,9 +243,22 @@ func _base(wall: String, along: float, depth: float) -> void:
 		wall_box("frame",wall,along+side*.42,.24,depth/2,Vector3(.16,.36,.03))
 		for d in [.1,depth-.06]:bolt(hall._wall_at(wall,along+side*.45,.06,d),Vector3.UP,.045)
 
+## A standalone aisle has no adjoining cabinet runs. The sides and the
+## rear rack butt against the roof posts in its two blind corners.
+func _aisle_posts() -> void:
+	for room in hall._deep_aisles():
+		if not room.has("corner_posts"):continue
+		var width: float = room.corner_posts
+		var z: float = room.z0+width/2
+		for x in [room.x0+width/2,room.x1-width/2]:
+			beam("frame:S",Vector3(x,.04,z),Vector3(x,room.roof,z),Vector3.BACK,width,width)
+			box("frame:S",Vector3(x,.02,z),Vector3(width,.04,width))
+			var depth: float = room.z0-hall.WALLS.S[1]
+			_solid("S",x-width/2,x+width/2,0,room.roof,depth,depth+width)
+
 ## Wind posts carry the end walls between the long ones.
 func _posts() -> void:
-	for post in [["N",-10.2,0.0],["N",-1.6,0.0],["S",-8.2,3.9],["S",4.1,3.9],["S",12.4,3.9],["S",17.6,0.0]]:
+	for post in [["N",-10.2,0.0],["N",-1.6,0.0],["S",-8.2,3.9],["S",4.1,3.9],["S",12.4,3.9],["S",17.6,3.9]]:
 		var wall: String = post[0];var inward := _inward(wall)
 		beam("frame:"+wall,hall._wall_at(wall,post[1],post[2],.25),hall._wall_at(wall,post[1],24.9,.25),inward,.5,.6,.05,.04)
 		_solid(wall,post[1]-.3,post[1]+.3,post[2],24.9,0,.5)

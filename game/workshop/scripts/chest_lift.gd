@@ -17,7 +17,7 @@ const Motion = preload("res://scripts/equipment_motion.gd")
 const Sweep = preload("res://scripts/motion_sweep.gd")
 const Names = preload("res://scripts/player_names.gd")
 const Hangar = preload("res://scripts/hangar_dressing.gd")
-const RAISE_FIRST := "Raise the chest lift first."
+const RAISE_FIRST := "Raise the chest lift"
 ## Two lamps meet over it, so it takes the hall's deeper yellow: the brighter ones burn out here.
 const PAINTS := {"yellow":"marking","steel":"worn"}
 ## Seconds from rest to full speed, and from full speed to rest.
@@ -55,8 +55,8 @@ const HELD = Color("e0503c")
 const BASE := "chest_base"
 const BED := "chest_lift_bed"
 const RACK := "chest_beam_rack_1"
-const FIRST_BEAM := "Set the first side beam on the chest lift first."
-const FINISH_FIRST := "Finish the chest base before you lower the lift."
+const FIRST_BEAM := "Side beam first"
+const FINISH_FIRST := "Finish the chest base"
 
 var data: Dictionary
 var head: AnimatableBody3D
@@ -74,7 +74,6 @@ var moving: bool:
 ## The way its held button runs it: 1 up, -1 down, 0 let go.
 var way := 0
 ## Why it stands though a button is held.
-var blocked_reason := ""
 ## Its cable ran out in this hold: a fresh press takes it again.
 var _spent := false
 var _buttons: Dictionary = {}
@@ -152,7 +151,7 @@ func _sync_base() -> void:
 
 # The crane's trips ----------------------------------------------------------
 func start_error(uid: String = "") -> String:
-	if moving or not _at_stop(1):return RAISE_FIRST
+	if moving or not _at_stop(1):return ask("up",RAISE_FIRST)
 	return "" if uid in ["",BASE] or _base_at() == BED else FIRST_BEAM
 func receiving_error(uid: String = "", _destination: String = "") -> String:return start_error(uid)
 func seat_holds(_uid: String = "") -> bool:return true
@@ -227,10 +226,6 @@ func controls() -> Array[Dictionary]:
 		result.append(control_entry(ladder,"climb","Pit ladder",.25,{"point":global_transform*at,"verb":"Climb out"}))
 	return result
 
-## Its open pit stops what has wheels; the button that closes it glows.
-func refusal_controls(reason: String) -> Array[Dictionary]:
-	return controls().filter(func(entry):return entry.action == "up") if reason == RAISE_FIRST else ([] as Array[Dictionary])
-
 # In the manual the crane's trips to it ask for Up while it is down, and the finished floor for Down (author_chest_build.py).
 const MANUAL_COMMANDS = ["up","down"]
 func manual_commands() -> Array:return MANUAL_COMMANDS
@@ -242,7 +237,7 @@ func manual_effect(objective: Dictionary) -> Dictionary:return {"up":{"raised":t
 func action_error(action: String) -> String:
 	if action in ["up","down"]:return _obstruction(1 if action == "up" else -1)
 	if action != "climb":return super(action)
-	if not in_pit():return "Climb out from the lowered plate."
+	if not in_pit():return ask("down","Lower the lift")
 	var out := _way_out()
 	return "" if out.has("at") else _beside_ladder(out.get("body"))
 
@@ -278,9 +273,9 @@ func _way_out() -> Dictionary:
 
 func _beside_ladder(body: Object) -> String:
 	var named: String = Names.obstacle(game.model,body)
-	if named == Names.EQUIPMENT.service_crane:return Motion.CRANE_IN_THE_WAY
-	var away: String = Motion.away(game.model,body,"pit ladder")
-	return away if not away.is_empty() else "Clear the floor beside the pit ladder."
+	if named == Names.EQUIPMENT.service_crane:return Refusal.move(named)
+	var away: String = Motion.away(game.model,body)
+	return away if not away.is_empty() else Refusal.IN_THE_WAY
 
 ## Whether the player stands in the pit, on the lowered plate or the frame.
 func in_pit() -> bool:
@@ -333,8 +328,9 @@ func _obstruction(run: int) -> String:
 	if _asked_at != Engine.get_physics_frames():_asked = {};_asked_at = Engine.get_physics_frames()
 	if not _asked.has(run):
 		motion_obstruction = {}
-		_asked[run] = _in_the_way(run)
-	return _asked[run]
+		var words := _in_the_way(run)
+		_asked[run] = {"words":words,"way":Refusal.way(words)}
+	return Refusal.again(_asked[run].words,_asked[run].way)
 
 func _in_the_way(run: int) -> String:
 	if _at_stop(run):return ""
@@ -413,16 +409,12 @@ func _lies_on_plate(body: Object) -> bool:
 ## One of the refusals for a `body` in its way; `other` for anything they don't name.
 func _refusal(body: Object, run: int, other: String) -> String:
 	if body == game.player or (body != null and body == carried_body()):
-		var frame := "lift frame" if _base_body() == null else "chest base"
-		return "Step out from under the %s."%frame if run < 0 else "Step clear of the %s."%frame
+		return Refusal.STEP_BACK
 	var named: String = Names.obstacle(game.model,body)
-	if named == Names.EQUIPMENT.parts_trolley:return "Roll the parts trolley off the lift."
-	if named == Names.EQUIPMENT.mobile_platform:return "Move the mobile platform off the lift."
-	if named == Names.EQUIPMENT.floor_hoist:return "Roll the floor hoist off the lift."
-	if body is Node and body.has_meta("hoist_load"):return "Lift the %s off the lift with the floor hoist."%named
-	if named == Names.EQUIPMENT.service_crane:return Motion.CRANE_IN_THE_WAY
+	if named in [Names.EQUIPMENT.parts_trolley,Names.EQUIPMENT.mobile_platform,Names.EQUIPMENT.floor_hoist,Names.EQUIPMENT.service_crane]:return Refusal.move(named)
+	if body is Node and body.has_meta("hoist_load"):return Refusal.use(Names.EQUIPMENT.floor_hoist)
 	if body is CollisionObject3D and body.collision_layer & (PhysicsLayers.LOOSE_PARTS | PhysicsLayers.ASSEMBLIES) and not named.is_empty():
-		return "Move the loose %s off the lift."%Names.inline(named)
+		return Refusal.move(Names.brief(named))
 	return other
 
 ## What the closed plate can't take down with it: a machine or a build standing on it,
@@ -433,9 +425,18 @@ func _on_plate() -> String:
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = BoxShape3D.new();query.shape.size = Vector3(area.size.x,STANDING,area.size.z)
 	query.transform = plate.global_transform*Transform3D(Basis.IDENTITY,Vector3(area.get_center().x,.02+STANDING/2,area.get_center().z))
-	query.exclude = _own();query.collision_mask = PhysicsLayers.WORLD | PhysicsLayers.LOOSE_PARTS | PhysicsLayers.ASSEMBLIES
+	query.exclude = _own();query.collision_mask = PhysicsLayers.WORLD | PhysicsLayers.ASSEMBLIES
+	var space := get_world_3d().direct_space_state
+	var hits := space.intersect_shape(query,32)
+	# Keep the floor out of the machinery check. Thin loose parts such as
+	# the 2.8 mm blade ring can lie entirely below its 20 mm clearance.
+	query.collision_mask = PhysicsLayers.LOOSE_PARTS
+	var extra := .02 - area.position.y
+	query.shape.size.y += extra
+	query.transform.origin.y -= extra/2
+	hits.append_array(space.intersect_shape(query,32))
 	var loose := "";var machine := ""
-	for hit in get_world_3d().direct_space_state.intersect_shape(query,32):
+	for hit in hits:
 		var body: CollisionObject3D = hit.collider
 		if body == carried_body() or _lies_on_plate(body):continue
 		var error := _refusal(body,-1,"")
@@ -455,7 +456,7 @@ func pit_error(footprint: AABB, pose: Transform3D) -> String:
 	for corner in [Vector2(0,0),Vector2(1,0),Vector2(1,1),Vector2(0,1)]:
 		var at := pose*(footprint.position+footprint.size*Vector3(corner.x,0,corner.y))
 		wheels.append(Vector2(at.x,at.z))
-	return "" if Geometry2D.intersect_polygons(pit,wheels).is_empty() else RAISE_FIRST
+	return "" if Geometry2D.intersect_polygons(pit,wheels).is_empty() else ask("up",RAISE_FIRST)
 
 func _pose() -> void:
 	head.position.y = height

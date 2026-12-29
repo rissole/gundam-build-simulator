@@ -22615,11 +22615,7 @@
               ],
               "context_padding": 0.08
             }
-          ],
-          "note": {
-            "at": 1,
-            "text": "Re-engage the restraints before reopening a panel."
-          }
+          ]
         },
         {
           "title": "Right pauldron: deliver carrier",
@@ -22905,11 +22901,7 @@
               ],
               "context_padding": 0.08
             }
-          ],
-          "note": {
-            "at": 1,
-            "text": "Re-engage the restraints before reopening a panel."
-          }
+          ]
         },
         {
           "title": "Bring the head baseplate to the heavy module rig",
@@ -29348,7 +29340,7 @@
               "right_leg": "home"
             }
           },
-          "state_refusal": "Drive the knee axle home first."
+          "state_refusal": "Drive the knee axle in"
         },
         "cap/washer_1": {
           "accepts": "w-12",
@@ -37074,7 +37066,7 @@
                 "left_leg": "home"
               }
             },
-            "state_refusal": "Drive the knee axle home first."
+            "state_refusal": "Drive the knee axle in"
           }
         }
       }

@@ -32,7 +32,7 @@ func route_data() -> void:
 		var deck: Vector3=AssemblyRuntime.vec(data.boarding)
 		expect(absf(side.length()-1)<.01 and absf(side.y)<.001,key+" hangs its platform to a level side")
 		expect(Vector2(deck.x-console.x,deck.z-console.z).length()<=3.7 and absf(deck.y-ride.DECK_REST)<.01,key+" boards beside the crane teleporter: "+str(deck))
-		expect(data.get("lamps",[]).size()==2 and data.has("pickup_capture") and data.has("landing_capture"),key+" has lamps and both capture zones")
+		expect(data.lamps.size() in [0,2] and data.has("pickup_capture") and data.has("landing_capture"),key+" has both capture zones, and two landing lamps or none")
 		expect(ride._footprint_error(key).is_empty() and str(ride._standing(key,ride._teleport_frame(key,false),false).get("error","")).is_empty(),key+"'s boarding spot is clear for its platform, spreader and rider: "+ride._footprint_error(key))
 	var ready: String=ride.trip()
 	for key in crane.tasks.keys():
@@ -76,7 +76,7 @@ func ride_shin() -> bool:
 	expect(ride.docked(),"lowering in the zone seats the spreader on the lifting points: "+ride.blocked_reason+" phase "+ride.phase+" open "+str(ride.controls_ui.is_open)+" rider "+str(ride.rider()))
 	# Nothing lifts until the magnets engage (user, 2026-12-22).
 	game.scripted_controls[KEY_SPACE]=true;await frames(20)
-	expect(ride.docked() and ride.blocked_reason=="Engage the magnets first.","Space before the engage lifts nothing and says why: "+ride.blocked_reason)
+	expect(ride.docked() and ride.blocked_reason=="Engage the magnets","Space before the engage lifts nothing and says why: "+ride.blocked_reason)
 	game.scripted_controls[KEY_SPACE]=false;await frames(2)
 	var driver=PlayerDriver.new(game)
 	driver.look(ride.magnets_cap.global_position)

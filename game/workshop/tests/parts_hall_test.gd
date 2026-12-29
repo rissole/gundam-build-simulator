@@ -3,7 +3,7 @@ extends "res://tests/kit/harness.gd"
 const Layout = preload("res://scripts/hangar_layout.gd")
 const Lights = preload("res://scripts/pick_lights.gd")
 const Mirror = preload("res://scripts/mirrored_sources.gd")
-## One parts hall (reorganise 2026-12-22): six aisles in build order from the
+## One parts hall with six original aisles in build order from the
 ## Foot Bay end, each at least this wide; a family's aisles by its prefix. The
 ## legs' parts are also in the new halves of the deep aisles (F6b).
 const WIDTH = 2.85
@@ -39,6 +39,12 @@ var layout: Dictionary
 var hall: Dictionary
 var stands: Node
 
+## One control in front of the drawers.
+class Dial extends WorkshopEquipment:
+	var entry := {}
+	func controls() -> Array[Dictionary]:return [entry]
+	func action_error(_action: String) -> String:return ""
+
 func _initialize() -> void:run.call_deferred()
 
 func setup() -> void:
@@ -65,6 +71,7 @@ func setup() -> void:
 	game.leg_content.equipment = {}
 	game.equipment_factory.build(["work_stands"])
 	stands = game.equipment.get_equipment("work_stands")
+	stands.set_process(false)
 	game.hud = Prompt.new()
 	game.add_child(game.hud)
 	game._make_ghost()
@@ -103,6 +110,7 @@ func sections_of(family: String) -> Array:
 	# The chest's own screws, pins and seals stand with it, whatever their number starts with.
 	if column_of(family).get("section","")=="chest":return ["chest"]
 	if Core.data(Core.BAND).parts.has(family.to_lower()):return ["core_works"]
+	if Core.data(Core.PUMP).parts.has(family.to_lower()) or Core.data(Core.CHAMBER).parts.has(family.to_lower()):return ["booster_engines"]
 	# So do the calf engine's, in aisle 1.
 	if Core.data(Core.ENGINE).parts.has(family.to_lower()) and not family.begins_with("LG-"):return ["leg_drives"]
 	if family in ["H-24060","H-24120","S-12050"]:return PREFIX.FA
@@ -171,7 +179,7 @@ func stock() -> void:
 		var drawer: bool = part.carry_class=="pocket" or column.get("type","") in ["c","m"] or part.family in SHARED
 		# The chest's long pocket strips stand on a shelf; its small drawers have a cabinet of their own.
 		# So do the calf engine's thin seals.
-		if section=="chest" or Core.data(Core.ENGINE).parts.has(kind) and section!="fasteners":drawer = column.type in ["c","m","h"]
+		if section in ["chest","booster_engines"] or Core.data(Core.ENGINE).parts.has(kind) and section!="fasteners":drawer = column.type in ["c","m","h"]
 		if bins.has(kind) or game.bins.get(kind)!=node or section not in allowed:errors.append(kind)
 		if node.get_meta("drawer")!=drawer or node.has_node("ShelfPart")==drawer or not node.has_meta("cabinet"):errors.append(kind+" drawer")
 		var light := Lights._lamp_at(node)
@@ -218,6 +226,12 @@ func stock() -> void:
 	hall_kinds = hall_kinds.filter(func(k):return not hall.same_stock.has(game.model.definitions.parts[k].family))
 	# The chest's largest pieces stand on the open floor in the plan, with no place there yet.
 	hall_kinds = hall_kinds.filter(func(k):return game.model.definitions.parts[k].family not in Core.data(Core.CHEST).floor)
+	# The two crane-only wedges each start on three pads at the low bench.
+	for i in [1,2]:
+		var uid := "BP-156__%03d"%i
+		expect(game.model.items[uid].location=="support:wedge_stand_%d"%i and not game.bins.has("bp-156"),
+			uid+" occupies its own floor stand")
+	hall_kinds.erase("bp-156")
 	expect(bins.size()==hall_kinds.size() and hall_kinds.all(func(k):return bins.has(k)),"All stocked kinds have one physical location: missing "+str(hall_kinds.filter(func(k):return not bins.has(k))))
 	var racked: Array = ["or-110","or-120","h-12025"].filter(func(k):return game.bins.has(k) and game.bins[k].global_position.x<room.annex.x1 and game.bins[k].get_parent().get_parent().name=="OrientationRack")
 	expect(racked.size()==3 and room_kinds.all(func(k):return k in racked or k=="or-100"),"The orientation room's three stocked parts are in its own rack: "+str(racked))
@@ -252,19 +266,39 @@ func hip_cylinder_kit() -> void:
 ## shelved end to end on both sides and across the end wall, its own name over
 ## it, and its empty bays drawn as shelving with their decks or drawers.
 func deep_aisles() -> void:
-	expect(hall.deep.map(func(room):return room.aisle)==["foot_1","foot_2","hip_1","limbs_torso","head"],"Aisles 1, 2, 3, 5 and 6 are deep")
+	expect(hall.deep.map(func(room):return room.aisle)==["foot_1","foot_2","hip_1","limbs_torso","head","booster_engines"],"Aisles 1, 2, 3, 5, 6 and 8 are deep")
 	for room in hall.deep:
 		var front: Dictionary = hall.sections.filter(func(a):return a.id==room.aisle).front()
-		var half: Dictionary = hall.sections.filter(func(a):return a.id!=room.aisle and is_equal_approx(a.x0,front.x0)).front()
-		expect(half.n==front.n and half.title!=front.title and is_equal_approx(half.z1,front.z0) and is_equal_approx(half.z1-half.z0,12.8) and is_equal_approx(room.roof,3.4),half.id+" goes on from aisle %d"%front.n)
-		for side in [room.x0+.3,room.x1-.3]:
-			var solid: Array = hall.units.filter(func(u):return u.x0<side and u.x1>side and u.z0<=room.z0+.001 and u.z1>=room.z1-.001)
-			expect(solid.size()==1,half.id+" has shelving along each side")
+		var standalone: bool = room.aisle=="booster_engines"
+		var half := front
+		var start: float = front.z0
+		if standalone:
+			start = -9.05
+			expect(front.n==8 and is_equal_approx(front.z1,start) and is_equal_approx(front.cx,18.275) and is_equal_approx(front.z1-front.z0,12.0) and room.walls==["west","east"],"Aisle 8 starts behind staging with a wall on each side")
+		else:
+			half = hall.sections.filter(func(a):return a.id!=room.aisle and is_equal_approx(a.x0,front.x0)).front()
+			expect(half.n==front.n and half.title!=front.title and is_equal_approx(half.z1,front.z0) and is_equal_approx(half.z1-half.z0,12.8),half.id+" goes on from aisle %d"%front.n)
+		expect(is_equal_approx(room.z1-room.z0,12.8) and is_equal_approx(room.roof,3.4),half.id+" fills the low room")
+		# The standalone racks end at the faces of the two rear roof posts.
+		var rear: float = room.z0
+		if standalone:
+			expect(is_equal_approx(room.corner_posts,.6),"Aisle 8 has 600 mm corner posts")
+			rear += room.corner_posts
+			expect(is_equal_approx(half.z0,rear),"Aisle 8's bays reach the posts")
+		for face in ["west","east"]:
+			var side: float = room.x0+.3 if face=="west" else room.x1-.3
+			var solid: Array = hall.units.filter(func(u):return u.x0<side and u.x1>side and u.z0<=rear+.001 and u.z1>=minf(room.z1,start)-.001)
+			expect(solid.size()==1,half.id+" has shelving along the "+face+" side")
+			if standalone and solid.size()==1:
+				var unit: Dictionary = solid.front()
+				var body := game.storage.get_node_or_null(unit.id) as StaticBody3D
+				expect(is_equal_approx(unit.x0,side-.3) and is_equal_approx(unit.x1,side+.3) and is_equal_approx(unit.z0,rear) and is_equal_approx(unit.z1,start) and body!=null and body.get_child_count()>0,
+					"Aisle 8's "+face+" rack runs from the mouth flush to the post")
 		# No stretch of blank wall between or after the bays.
 		for side in [["x0",room.x0],["x1",room.x1]]:
-			var run: Array = hall.columns.filter(func(c):return is_equal_approx(c[side[0]],side[1]) and c.z0<front.z0-.01)
+			var run: Array = hall.columns.filter(func(c):return is_equal_approx(c[side[0]],side[1]) and c.z0<start-.01)
 			run.sort_custom(func(a,b):return a.z1>b.z1)
-			var at: float = front.z0
+			var at: float = start
 			for column in run:
 				if not is_equal_approx(column.z1,at):break
 				at = column.z0
@@ -280,7 +314,7 @@ func deep_aisles() -> void:
 ## divided deck. Count all fronts, including blank holders, at their pitch.
 func fitted_bays() -> void:
 	var counts := {}
-	expect(hall.furniture.sections.size()==11 and hall.sections.all(func(a):return a.id in hall.furniture.sections),"All eleven sections fitted")
+	expect(hall.furniture.sections.size()==12 and hall.sections.all(func(a):return a.id in hall.furniture.sections),"All twelve sections fitted")
 	for section in hall.furniture.sections+["fasteners","orientation"]:
 		var group: Dictionary = game.storage.fittings[section]
 		for model in group:
@@ -458,6 +492,9 @@ func hardware_stock() -> void:
 		clear.sort()
 		var sides := [piece.x,piece.y,piece.z];sides.sort()
 		if stocked==0 or stocked*piece.x*piece.y*piece.z>room or range(3).any(func(i):return sides[i]>clear[i]):tight.append("%s x%d"%[drawer.family,stocked])
+	for screw in ["h-06016","h-08025"]:
+		var total: int = game.model.count_at(screw,"bin")
+		expect(total==(52 if screw=="h-06016" else 45),"%s includes both pumps and screw rings in the shared drawer: %d"%[screw,total])
 	var kept: Array = hall.fasteners.drawers.map(func(d):return d.family).filter(func(f):return f!=null)
 	kept.sort()
 	expect(kept==SHARED and SHARED.all(func(f):return column_of(f).is_empty()),"The bank is the one home of the shared fasteners: "+str(kept))
@@ -533,15 +570,21 @@ func hardware_aim() -> void:
 	# So does a control, out to its edge, with the drawers in plain sight past it.
 	build.global_position.y -= 5
 	await frames(2)
-	var dial: Dictionary = stands.controls().filter(func(c):return c.action=="turn:prep4").front()
-	dial.point = Vector3((bank.x0+bank.x1)/2,1.2,bank.z1+.6)
+	var control := Dial.new()
+	control.game = game;control.equipment_id = "dial"
+	game.add_child(control)
+	var at := Vector3((bank.x0+bank.x1)/2,1.2,bank.z1+.6)
+	control.entry = control.control_entry(game.stations.prep4,"dial","Dial",.078,{"point":at})
+	game.equipment.register(control)
+	var dial: Dictionary = control.entry
 	var lost := []
 	for turn in 8:
 		for out in [0.0,.5,.9]:
 			game.automation.look_at_point(dial.point+Vector3(cos(turn*PI/4),sin(turn*PI/4),0)*out*dial.radius)
 			game._update_target()
-			if game.target.get("action","")!="turn:prep4":lost.append("%d, %.1f: %s"%[turn,out,str(game.target.get("kind",game.target.get("type","none")))])
+			if game.target.get("action","")!="dial":lost.append("%d, %.1f: %s"%[turn,out,str(game.target.get("kind",game.target.get("type","none")))])
 	expect(lost.is_empty(),"A control in front of the bank keeps the aim out to its edge: "+str(lost))
+	control.entry.point = Vector3.DOWN*50
 
 ## The drawn part's faces cut down to a box in `frame`: what of the part is in it.
 func inside(prop: MeshInstance3D, frame: Transform3D, box: AABB) -> PackedVector3Array:
@@ -579,7 +622,7 @@ func rails() -> void:
 			if gap<-.0026 or gap>(.13 if kind in HOLLOW else .005) or bin.to_local(face.origin).y<half.y:wrong.append("%s %s: %.1f mm off, %.0f mm up"%[kind,rail.name,gap*1000,bin.to_local(face.origin).y*1000])
 	expect(seen>40 and wrong.is_empty(),"All %d rails parts lean on are over their decks, touching the part and not in it: %s"%[seen,str(wrong)])
 	var cut := []
-	for family in ["PD-100-A","HD-110","HD-100","PV-520","LG-441","LG-455-B","LG-642"]:
+	for family in ["PD-100-A","HD-110","HD-100","PV-520","LG-441","LG-455-B","LG-642","BP-151"]:
 		var prop: MeshInstance3D = game.bins[game.storage.by_family[family]].get_node("ShelfPart")
 		var around: AABB = prop.global_transform*prop.mesh.get_aabb()
 		for batch in game.storage.fitting_batches:
@@ -590,6 +633,20 @@ func rails() -> void:
 	expect(cut.is_empty(),"The panel racks' bars pass clear of what stands in them: "+str(cut))
 
 func panel_racks() -> void:
+	# Two identical levelled rings on a single low deck. Only the rear
+	# copy touches the leaning rail, with the front one clear of the lip.
+	var rings: Node3D = game.bins["bp-151"]
+	var back: MeshInstance3D = rings.get_node("ShelfPart")
+	var rbox := drawn_box(back,back.transform)
+	var spacing: float = Core.data(Core.CHAMBER).builds[0].home_forward
+	var depth := 0.0
+	var normal := Basis(Vector3.RIGHT,deg_to_rad(-96))*Vector3.UP
+	for v in back.mesh.get_faces():
+		var p: Vector3 = back.basis*v
+		depth = maxf(depth,absf(p.dot(normal)))
+	expect(absf(rbox.position.y)<.0001 and rbox.position.z>-.288 and rbox.end.z+spacing<.25 and
+		2*depth<spacing*absf(normal.z) and rings.has_node("LeanRail"),
+		"Both BP-151 rings clear each other and the front lip at 6 degrees: %s front %.5f + %.5f, thickness %.5f, rail %s"%[rbox,rbox.end.z,spacing,2*depth,rings.has_node("LeanRail")])
 	# Each on its column's low deck, at the column's centre.
 	var locations := {}
 	for family in ["PD-100-A","PD-100-B","HD-110","HD-100","HD-120","PV-520"]:
@@ -641,9 +698,6 @@ func geometry() -> void:
 		var actual: AABB = visual.global_transform*visual.mesh.get_aabb()
 		var authored := AABB(Vector3(bench.x0,0,bench.z0),Vector3(bench.x1-bench.x0,bench.top,bench.z1-bench.z0))
 		expect(actual.is_equal_approx(authored),bench.id+" mesh fits its footprint and support height")
-	for stand in stands.stands.values():
-		expect(stand.pad.mesh is BoxMesh and stand.pad.mesh.size.is_equal_approx(Vector3(.50,.05,.32)),
-			"Magnetic pad has a rectangular footprint")
 	var errors := []
 	var obstacles: Array[AABB] = []
 	for parent in [game.storage,game.get_node("bench_1"),game.get_node("bench_2"),stands]:
@@ -806,108 +860,58 @@ func recover_motor() -> void:
 		absf((root_mesh.global_transform*root_mesh.mesh.get_aabb()).position.y-.8)<.005 and
 		motor.angular_velocity.is_zero_approx(),"Recovered motor returns flat to its workbench")
 
-func controls() -> void:
-	expect(game.stations.keys().filter(func(id):return id.begins_with("prep"))==["prep","prep2","prep3","prep4","prep7","prep8","prep9","prep10","prep5","prep6"] and stands.controls().size()==20,"Eight Foot Bay stands and the orientation room's two, each with two controls")
+func key(pressed: bool, code := KEY_R) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = code
+	event.pressed = pressed
+	game.handle_desktop_input(event)
+
+func turned_by_hand() -> void:
+	expect(game.stations.keys().filter(func(id):return id.begins_with("prep"))==["prep","prep2","prep3","prep4","prep7","prep8","prep9","prep10","prep5","prep6"] and stands.controls().is_empty(),"Eight Foot Bay stands and the orientation room's two, with no controls of their own")
 	var station: Node3D = game.stations.prep4
 	expect(game.automation.suspend_at_station("junction_box","prep4").is_empty(),"The junction box fits the fourth stand")
+	var pad: WorkshopPart = game.bodies.junction_box
 	var input := InputEventMouseMotion.new()
-	var quarter_turn := Basis(Vector3.UP,PI/2)
-	var tipped := Basis(Vector3.RIGHT,-.36)
-	for axis in ["turn","tilt"]:
-		var entry: Dictionary = stands.controls().filter(func(c):return c.action==axis+":prep4").front()
-		aim(entry.point,3.0)
-		button(true)
-		expect(not game.desktop_input.dragging(),"No remote drag")
-		aim(entry.point)
-		expect(game.target.get("action")==entry.action and game.hud.key=="Drag" and game.hud.action==axis.capitalize(),"Aim offers Drag "+axis)
-		var aim_basis: Basis = game.camera.global_basis
-		var yaw: float = game.player.rotation.y
-		button(true)
-		input.relative = Vector2.ZERO
+	input.relative = Vector2(40,-30)
+	for grab in ["R","right button"]:
+		var hold := func(pressed):
+			if grab=="R":key(pressed)
+			else:button(pressed,false,MOUSE_BUTTON_RIGHT)
+		stands.set_pose("prep4",Basis.IDENTITY)
+		aim(station.global_position,3.1)
+		hold.call(true)
+		expect(game.desktop_input.turning().is_empty(),grab+" can't grab distant work")
+		hold.call(false)
+		aim(station.global_position)
+		var blocker := StaticBody3D.new()
+		game.add_child(blocker)
+		blocker.position = game.camera.global_position.lerp(station.global_position,.5)
+		var wall := CollisionShape3D.new()
+		wall.shape = BoxShape3D.new()
+		wall.shape.size = Vector3(.4,.4,.05)
+		blocker.add_child(wall)
+		blocker.force_update_transform()
+		hold.call(true)
+		expect(game.desktop_input.turning().is_empty(),"nor work behind another solid")
+		hold.call(false)
+		blocker.free()
+		aim(station.global_position)
+		var view: Basis = game.camera.global_basis
+		hold.call(true)
+		expect(game.desktop_input.turning()=="prep4",grab+" takes the suspended pad in hand")
+		game.desktop_input.physics(.3)
+		expect(game.camera.global_basis.is_equal_approx(view) and station.basis.is_equal_approx(game.PREP_BASIS),"held without moving, nothing moves")
 		game.handle_desktop_input(input)
-		game.desktop_input.physics(.25)
-		expect(game.camera.global_basis.is_equal_approx(aim_basis),"Holding "+axis+" without moving leaves aim unchanged")
-		# Track the face nearest the player before each drag, including after a quarter turn.
-		var near_face := station.basis.inverse()*Vector3.BACK
-		input.relative = Vector2(PI/4/.006,0) if axis=="turn" else Vector2(0,-30)
-		game.handle_desktop_input(input)
-		var moved := station.basis*near_face
-		expect(moved.x>0 if axis=="turn" else moved.y>0,axis+" moves the near face in the drag direction")
-		expect(game.desktop_input.dragging() and is_equal_approx(game.player.rotation.y,yaw),"Drag captures mouse look")
-		game.scripted_controls[KEY_W] = true
-		game.desktop_input.physics(.1)
-		game.player_controller.physics(.016)
-		game.scripted_controls.clear()
-		expect(game.player.velocity.z==0 and game.camera.global_basis.is_equal_approx(aim_basis),"Walking and view stay fixed while dragging")
-		game.desktop_input.physics(.25)
-		expect(game.camera.global_basis.is_equal_approx(aim_basis),"No delayed camera recentering")
-		game.handle_desktop_input(input)
-		var stand: Dictionary = stands.stands.prep4
-		var tilt := tipped if axis=="tilt" else Basis.IDENTITY
-		var wheel_basis := tilt*Basis(Vector3.BACK,PI/2)
-		expect(stand.pad.basis.is_equal_approx(Basis.IDENTITY) and stand.dial.basis.is_equal_approx(quarter_turn) and stand.wheel.basis.is_equal_approx(wheel_basis),"Rectangular pad stays fixed and controls follow their axes")
-		var pad: WorkshopPart = game.bodies.junction_box
+		var pose := Basis(view.x,-30*stands.SPEED)*Basis(view.y,40*stands.SPEED)*game.PREP_BASIS
+		expect(station.basis.is_equal_approx(pose) and game.camera.global_basis.is_equal_approx(view),"the mouse turns it about the view's own axes and the view holds still")
 		pad.force_update_transform()
 		var physical: Transform3D = PhysicsServer3D.body_get_state(pad.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM)
 		expect(physical.is_equal_approx(station.global_transform) and pad.get_child(0).global_transform.is_equal_approx(physical),"Pad mesh and physics follow before the next tick")
-		button(false)
-		expect(not game.desktop_input.dragging() and game.bodies.junction_box.global_transform.is_equal_approx(station.global_transform),"Release leaves suspended work at the new pose")
-		var pose := tilt*quarter_turn*game.PREP_BASIS
-		expect(station.basis.is_equal_approx(pose) and game.stations.prep2.basis.is_equal_approx(game.PREP_BASIS),"Only "+axis+" changes, on stand D")
-	for axis in ["turn","tilt"]:
-		aim(stands.stands.prep4["dial" if axis=="turn" else "wheel"].global_position)
-		var before: Basis = game.camera.global_basis
-		button(true)
-		game.desktop_input.physics(.08)
-		expect(game.camera.global_basis.is_equal_approx(before),"First click on "+axis+" holds aim")
-		button(false)
-		game._update_target()
-		button(true,true)
-		button(false)
-		expect(game.camera.global_basis.is_equal_approx(before),"Double-click on "+axis+" leaves aim unchanged")
-		var expected := tipped*game.PREP_BASIS if axis=="turn" else game.PREP_BASIS
-		expect(station.basis.is_equal_approx(expected),"Double-click resets only "+axis)
-	aim(station.global_position,3.1)
-	button(true,false,MOUSE_BUTTON_RIGHT)
-	expect(not game.desktop_input.dragging(),"Can't grab distant work")
-	aim(station.global_position)
-	var blocker := StaticBody3D.new()
-	game.add_child(blocker)
-	blocker.position = game.camera.global_position.lerp(station.global_position,.5)
-	var wall := CollisionShape3D.new()
-	wall.shape = BoxShape3D.new()
-	wall.shape.size = Vector3(.4,.4,.05)
-	blocker.add_child(wall)
-	blocker.force_update_transform()
-	button(true,false,MOUSE_BUTTON_RIGHT)
-	expect(not game.desktop_input.dragging(),"Can't rotate work through another solid")
-	button(false,false,MOUSE_BUTTON_RIGHT)
-	blocker.free()
-	var view: Basis = game.camera.global_basis
-	button(true,false,MOUSE_BUTTON_RIGHT)
-	expect(game.desktop_input.dragging(),"Right drag grabs the suspended pad")
-	input.relative = Vector2(40,-30)
-	game.handle_desktop_input(input)
-	game.desktop_input.physics(.3)
-	button(false,false,MOUSE_BUTTON_RIGHT)
-	var expected_pose := Basis(Vector3.RIGHT,-.18)*Basis(Vector3.UP,.24)*game.PREP_BASIS
-	expect(station.basis.is_equal_approx(expected_pose) and game.camera.global_basis.is_equal_approx(view),
-		"Dragging the pad drives both axes without moving the camera")
-	expect(not game.desktop_input.dragging(),"Right release restores mouse look")
-	expect(stands.capture().is_empty(),"Stand orientation stays out of saves")
-
-## The geometry behind the manual's turn cue.
-func turn_hint() -> void:
-	var station: Node3D = game.stations.prep4
-	var stand: Dictionary = stands.stands.prep4
-	var axis: Vector3 = stands.turn_axis("prep4")
-	var pivot := station.global_position
-	var probe := pivot+Vector3(.3,.1,-.2)
-	var held := station.global_transform.affine_inverse()*probe
-	stands.drag("turn:prep4",Vector2(.3/stands.SENSITIVITY,0))
-	expect((station.global_transform*held).distance_to(pivot+Basis(axis,.3)*(probe-pivot))<.001,"A positive turn spins the work about turn_axis(), through the station, even tilted")
-	stands.drag("turn:prep4",Vector2(-.3/stands.SENSITIVITY,0))
-	expect(stands.turn_control("prep4").get("action","")=="turn:prep4" and stands.turn_control("nope").is_empty(),"Each stand names its TURN dial for the manual's cue")
+		hold.call(false)
+		expect(game.desktop_input.turning().is_empty() and station.basis.is_equal_approx(pose) and game.stations.prep2.basis.is_equal_approx(game.PREP_BASIS),"let go, it stays as it is, and no other stand has moved")
+		game.handle_desktop_input(input)
+		expect(not game.camera.global_basis.is_equal_approx(view),"and the mouse looks round again")
+	expect(stands.capture().turned.keys()==["prep4"],"How it is turned is saved")
 
 func run() -> void:
 	setup()
@@ -944,8 +948,7 @@ func run() -> void:
 		if is_instance_valid(part):game.components.drop(true)
 	collect_and_hang()
 	finished_builds()
-	controls()
-	turn_hint()
+	turned_by_hand()
 	await hardware_aim()
 	var passed := checks.all(func(c):return c.passed)
 	print("PARTS_HALL ","PASS " if passed else "FAIL ",checks.size()," checks")

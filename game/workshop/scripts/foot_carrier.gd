@@ -83,7 +83,6 @@ var last_phase = 3.0
 var path = 0.0
 var goal = 0.0
 var moving = false
-var blocked_reason = ""
 var cradle: Node3D
 var mast: MeshInstance3D
 var bogie: MeshInstance3D
@@ -221,27 +220,27 @@ func can_receive(assembly: String) -> bool:
 
 ## The crane sets a foot on the empty carrier at dispatch, and lifts it off again only there.
 func receiving_error(uid: String = "", _destination: String = "") -> String:
-	if carrying(null,uid):return "" if path<=EPS and withdrawal<=EPS and not moving else "Return the receiving carrier to dispatch first."
-	if path<=EPS and _fork_holds():return "Recover the sole pallet first."
-	if path<=EPS and _rig_pallet()==1:return "Stow the empty pallet first."
+	if carrying(null,uid):return "" if path<=EPS and withdrawal<=EPS and not moving else _home_first()
+	if path<=EPS and _fork_holds():return "Fetch the sole pallet"
+	if path<=EPS and _rig_pallet()==1:return "Put the pallet away"
 	if can_receive(uid):return ""
 	# At dispatch, name the sole support's or the leg rig's next step.
 	var rail=_rail()
-	if spec.assignments.has(uid) and path<=EPS and withdrawal<=EPS and park>EPS and not moving and handoff.is_empty():return _first("Raise the foot rig first.","lift+")
+	if spec.assignments.has(uid) and path<=EPS and withdrawal<=EPS and park>EPS and not moving and handoff.is_empty():return _first("Raise the foot rig","lift+")
 	if spec.assignments.has(uid) and rail!=null and path<=EPS and withdrawal<=EPS and park<=EPS and not moving and handoff.is_empty():
-		if not rail.at_station() or rail.moving or rail.roll_deg!=0 or rail.roll_height_m!=0:return "Bring the leg rig home first."
 		var leg: String=spec.assignments[uid]
-		if rail.active_assembly!=leg or not rail.can_construct():return "Close the "+leg.replace("_"," ")+" clamps first."
-	return "Return the empty foot rig to dispatch first."
+		if not rail.at_station() or rail.moving or rail.roll_deg!=0 or rail.roll_height_m!=0:return rail.bring_back(leg)
+		if rail.active_assembly!=leg or not rail.can_construct():return Refusal.to("leg_rail","kit:clamps_"+leg.trim_suffix("_leg"),"Close the "+leg.replace("_"," ")+" clamps")
+	return _home_first()
 
 ## Empty pallet #1 leaves for its rest only after foot T06: the left foot is on
 ## its leg and the foot rig is home at HANDOVER with the pallet bolted on.
 func source_error(uid: String = "") -> String:
 	if uid!=PALLET:return ""
-	if _rig_pallet()!=1 or _fork_holds() or game.model.assemblies.foot.parent!="left_leg":return "Recover the sole pallet first."
+	if _rig_pallet()!=1 or _fork_holds() or game.model.assemblies.foot.parent!="left_leg":return "Fetch the sole pallet"
 	# A second Down took it into the pit.
-	if path<=EPS and withdrawal<=EPS and park>EPS and not carrying():return _first("Raise the foot rig first.","lift+")
-	if carrying() or not at_handover():return "Return the empty foot rig to dispatch first."
+	if path<=EPS and withdrawal<=EPS and park>EPS and not carrying():return _first("Raise the foot rig","lift+")
+	if carrying() or not at_handover():return _home_first()
 	return ""
 
 ## A pallet, and the foot on it, is wider than the gap between the Foot
@@ -429,8 +428,8 @@ func kit_verb(id: String) -> String:
 
 ## A pressed lift: what holds it up now, why it stops when you leave it, and
 ## the stop itself, which keeps its reason and a red lamp until it runs again.
-func kit_blocked(id: String) -> String:return blocked_reason if jog in KIT[id] else ""
-func kit_left(_id: String) -> String:return "Stay by the foot rig while it moves."
+func kit_blocked(id: String) -> String:return hold_reason() if jog in KIT[id] else ""
+func kit_left(_id: String) -> String:return Refusal.STAY_CLOSE
 func kit_halt(id: String, reason: String) -> void:
 	set_jog("");blocked_reason = reason;held_up = MECHANISM[id]
 
@@ -514,15 +513,15 @@ func _end_reason(action: String) -> String:
 	return jog_error("drive-" if path>=last_phase-EPS else "lift+")
 func _runs(jog_action: String) -> bool:return jog_error(jog_action).is_empty() and not _jog_plan(jog_action).is_empty()
 ## What a jog asks for, in the player's words, from where the foot rig stands.
-func _ask(action: String) -> String:
-	var seat: bool = path>=last_phase-EPS
+func _ask(action: String) -> String:return ask(control_action(action),_asks(action))
+func _asks(action: String) -> String:
 	match action:
-		"lift+":return "Raise the foot rig."
-		"lift-":return "Lower the foot rig."
-		"drive+":return "Drive the foot rig onto the pallet." if seat else "Drive the foot rig to the leg rig."
-		"drive-":return "Back the foot rig off the pallet." if seat else "Drive the foot rig home."
-		"turn+":return "Tip the foot rig onto the leg rig."
-	return "Tip the foot rig upright."
+		"lift+":return "Raise the foot rig"
+		"lift-":return "Lower the foot rig"
+		"drive+":return "Drive the foot rig forward"
+		"drive-":return "Drive the foot rig back"
+		"turn+":return "Tip the foot rig over"
+	return "Tip the foot rig upright"
 
 ## A refusal that sends the player to another control names it only while that
 ## one can run; otherwise it is what that one waits for itself, so the player
@@ -530,28 +529,25 @@ func _ask(action: String) -> String:
 ## lever to the core prop to the ankle pins).
 func _first(reason: String, action: String) -> String:
 	var own := jog_error(action)
-	return reason if own.is_empty() else own
-## The control a refusal that names one of the foot rig's own moves sends the player to.
-func refusal_controls(reason: String) -> Array[Dictionary]:
-	var result: Array[Dictionary] = []
-	for action in JOGS:
-		if _ask(action)!=reason.replace(" first.",".") or not _runs(action) or kit==null:continue
-		var entry: Dictionary = kit.entry_for(control_action(action).trim_prefix("kit:"))
-		if not entry.is_empty():result.append(entry)
-	return result
+	return ask(control_action(action),reason) if own.is_empty() else own
+## What brings the foot rig home from here.
+func _home_first() -> String:
+	var own := kit_error("drive",-1)
+	return _ask("drive-") if own.is_empty() else own
 ## The same for a handle of the leg rig (its foot clamp) or the foot cradle.
 func _theirs(reason: String, machine: Node, id: String, direction: int) -> String:
 	var own: String = machine.kit_error(id,direction) if machine!=null and machine.get("kit")!=null else ""
-	return reason if own.is_empty() else own
-func _clamp_in() -> String:return _theirs("Push the foot clamp in first.",_rail(),"clamp",1)
-func _clamp_open() -> String:return _theirs("Open the foot clamp first.",_rail(),"clamp",-1)
+	if machine==null or not own.is_empty():return reason if own.is_empty() else own
+	return Refusal.to(machine.equipment_id,"kit:"+id,reason)
+func _clamp_in() -> String:return _theirs("Push the foot clamp in",_rail(),"clamp",1)
+func _clamp_open() -> String:return _theirs("Open the foot clamp",_rail(),"clamp",-1)
 
 ## Why a jog may not run from here (empty: it may, or it is at its end).
 func jog_error(action: String) -> String:
-	if game.paused:return "Resume first."
+	if game.paused:return Refusal.PAUSED
 	if action not in JOGS:return "Unknown foot rig command."
-	if moving and not jog.is_empty() and jog.left(-1)!=action.left(-1):return "Wait for the foot rig to stop."
-	if _pallet_on_hook():return "Detach the crane first."
+	if moving and not jog.is_empty() and jog.left(-1)!=action.left(-1):return Refusal.MOVING
+	if _pallet_on_hook():return Refusal.crane(Refusal.MAGNETS_OFF)
 	var seat: bool = path>=last_phase-EPS
 	match action:
 		"lift+":
@@ -562,41 +558,41 @@ func jog_error(action: String) -> String:
 				if not error.is_empty():return error
 			if path<1-EPS:return _beams_error()
 		"lift-":
-			if seat:return _first("Back the foot rig off the pallet first.","drive-") if withdrawal<.5-EPS else ""
-			if path>1+EPS:return _first("Drive the foot rig home first.","drive-")
+			if seat:return _first("Drive the foot rig back","drive-") if withdrawal<.5-EPS else ""
+			if path>1+EPS:return _first("Drive the foot rig back","drive-")
 			if path>EPS:return _beams_error()
 			if path<=EPS and withdrawal<=EPS and park<1-EPS and carrying():return _end_reason(action)
 		"drive+":
 			if seat:
-				if withdrawal>.5+EPS:return _first("Raise the foot rig to the pallet first.","lift+")
+				if withdrawal>.5+EPS:return _first("Raise the foot rig","lift+")
 				return _recover_error() if withdrawal>EPS else ""
-			if path<1-EPS:return _first("Raise the foot rig first.","lift+")
+			if path<1-EPS:return _first("Raise the foot rig","lift+")
 			if path<2-EPS:return _travel_error()
-			if path>2+EPS:return "Tip the foot upright first."
+			if path>2+EPS:return _first("Tip the foot rig upright","turn-")
 		"drive-":
 			if seat:
 				if withdrawal>=.5-EPS:return ""
 				if withdrawal<=EPS and _seat_holds_foot():return _withdraw_error()
 				if _fork_holds():return ""
 				# T06: the pallet is bolted on and the foot clamp let go: home with it.
-				return _first("Tip the foot rig upright first.","turn-") if withdrawal<=EPS else _clamp_in()
-			if path<1-EPS:return _first("Raise the foot rig first.","lift+")
-			if path>2+EPS:return "Tip the foot upright first."
+				return _first("Tip the foot rig upright","turn-") if withdrawal<=EPS else _clamp_in()
+			if path<1-EPS:return _first("Raise the foot rig","lift+")
+			if path>2+EPS:return _first("Tip the foot rig upright","turn-")
 			# Home at travel height its load would hang in the clamp beams' way up.
 			if path>1+EPS:return _beams_error()
 		"turn+":
-			if path<2-EPS:return _first("Drive the foot rig to the leg rig first.","drive+")
+			if path<2-EPS:return _first("Drive the foot rig forward","drive+")
 			if not seat:return _travel_error()
 		"turn-":
 			if seat:
-				if withdrawal>EPS and withdrawal<1-EPS:return _first("Lower the foot rig first.","lift-")
+				if withdrawal>EPS and withdrawal<1-EPS:return _first("Lower the foot rig","lift-")
 				if withdrawal<=EPS:
 					if _seat_holds_foot():
-						if _later_parts():return _first("Back the foot rig off the pallet first.","drive-") if _fork_holds() else "Leave the foot on the leg."
+						if _later_parts():return _first("Drive the foot rig back","drive-") if _fork_holds() else Refusal.FITTED
 						if _fork_holds():return _clamp_open()
 					elif _fork_holds():return _clamp_open()
 					# T06: the fork opened low over the pallet; its lift raises it clear.
-					if _fork_low():return _theirs("Raise the foot clamp lift first.",_rail(),"lift",1)
+					if _fork_low():return _theirs("Raise the foot clamp",_rail(),"lift",1)
 	return ""
 
 ## The tailstock fork open but still down at the pallet (`lowered`): the foot
@@ -618,19 +614,19 @@ func _travel_error() -> String:
 func _travel_wait() -> String:
 	var rail = _rail()
 	if carrying():
-		if rail != null and (not rail.can_construct() or rail.active_assembly!=receiving_assembly):return "Bring the matching leg rig home first."
-		if path<EPS and not game.model.milestone(assembly_id,"complete"):return "Finish the foot first."
+		if rail != null and (not rail.can_construct() or rail.active_assembly!=receiving_assembly):return rail.bring_back(receiving_assembly)
+		if path<EPS and not game.model.milestone(assembly_id,"complete"):return "Finish the foot"
 		return ""
 	if _fork_holds():
 		# Pallet #2 stays on the fork to the end (3.3).
-		if _rig_pallet()==2:return "Leave the pallet on the foot clamp."
+		if _rig_pallet()==2:return "Pallet stays on"
 		if not _fork_engaged():return _clamp_in()
-		if rail!=null and rail._leg_at_station():return "Take the leg off the station first."
+		if rail!=null and rail._leg_at_station():return "Move the leg away"
 		return ""
 	var jig=game.equipment.get_equipment("foot_jig")
-	if jig!=null and jig.foot_on_jig():return _theirs("Open the rear clamps first.",jig,"clamps",-1)
-	if _rig_pallet()==1:return "Stow the empty pallet first."
-	return "Crane the prepared foot onto the foot rig first."
+	if jig!=null and jig.foot_on_jig():return _theirs("Open the rear clamps",jig,"clamps",-1)
+	if _rig_pallet()==1:return "Put the pallet away"
+	return "Foot goes on first"
 
 ## T06 at the seat: the fork has brought pallet #1 back in.
 func _recover_error() -> String:
@@ -641,16 +637,16 @@ func _recover_error() -> String:
 func _rise_error() -> String:
 	var jig=game.equipment.get_equipment("foot_jig")
 	if jig!=null and jig.foot_on_jig() and jig._rear_rails():
-		if jig.prop_stop()!="retracted":return _theirs("Retract the core prop first.",jig,"prop",-1)
+		if jig.prop_stop()!="retracted":return _theirs("Lower the core prop",jig,"prop",-1)
 		# The pads go on with the foot on its side: no upright trip before them.
-		if not game.model.milestone("foot","sole_complete"):return "Fit all six sole pads first."
-		if jig.roll_stop()!="0":return _theirs("Roll the foot upright first.",jig,"roll",-1)
+		if not game.model.milestone("foot","sole_complete"):return "Sole pads first"
+		if jig.roll_stop()!="0":return _theirs("Roll the foot upright",jig,"roll",-1)
 	return ""
 
 ## Backing off the pallet (T05) needs the bolted shin and the
 ## foot clamp in on the pallet.
 func _withdraw_error() -> String:
-	if not _shin_bolted():return "Bolt the shin flange first."
+	if not _shin_bolted():return "Bolt the shin flange"
 	if not _fork_engaged():return _clamp_in()
 	return ""
 
@@ -660,7 +656,7 @@ func _later_parts() -> bool:
 	return history.is_empty() or history.back().slot!=slot
 
 func action_error(action: String) -> String:
-	if game.paused:return "Resume first."
+	if game.paused:return Refusal.PAUSED
 	if action.begins_with("kit:") and KIT.has(action.trim_prefix("kit:")):return kit_error(action.trim_prefix("kit:"),0)
 	if action in JOGS:
 		var reason := jog_error(action)
@@ -918,7 +914,7 @@ func motion_error(from: float, to: float, pullback: float = -1, park_to: float =
 		var shapes: Array=motion_geometry(v,w,p)
 		if with_pallet and w<=.0001:shapes.append_array(layout.cradle.pallet_query(_pallet_on(support_frame(v,w,p))))
 		return shapes
-	var groups = [{"shapes":solids,"margin":.001,"error":"Clear the foot rig route."},{"shapes_at":rig,"margin":.001,"error":"Clear the foot rig route."}]
+	var groups = [{"shapes":solids,"margin":.001,"error":Refusal.IN_THE_WAY},{"shapes_at":rig,"margin":.001,"error":Refusal.IN_THE_WAY}]
 	var samples: int=Sweep.steps(pose_at(from),pose_at(to),3,.025)+ceili(absf((withdrawal if pullback<0 else pullback)-withdrawal)*(lower_m+.45)/.025)
 	if plain:
 		# Machine-motion wording for who or what is in the way (EquipmentMotion).
@@ -928,11 +924,10 @@ func motion_error(from: float, to: float, pullback: float = -1, park_to: float =
 	# What is in the way is named, with what to do (user rule: a verb and the thing).
 	var collider: Variant = hit.get("collider")
 	if not str(hit.get("error","")).is_empty() and collider is Node:
-		if collider==game.player:return "Step out from under the foot rig."
+		if collider==game.player:return Refusal.STEP_BACK
 		var named: String = PlayerNames.obstacle(game.model,collider)
 		if not named.is_empty():
-			named = PlayerNames.inline(named)
-			return "The "+named+" blocks the foot rig. Move the "+named+" clear."
+			return Refusal.move(PlayerNames.brief(named))
 	return str(hit.get("error",""))
 
 ## The floor and the pit's own solids: the support passes through the slotted floor plate.
@@ -946,8 +941,8 @@ func pit_rids() -> Array[RID]:
 	return result
 
 func busy_reason(subject: String) -> String:
-	if subject=="rail" and carrying():return "Seat the foot on the leg rig first."
-	if subject in ["rail",receiving_assembly] and moving:return "Wait for the foot rig to stop."
+	if subject=="rail" and carrying():return "Dock the foot"
+	if subject in ["rail",receiving_assembly] and moving:return "Wait for the foot rig"
 	return ""
 
 ## Saved let go and stopped where it is (the save shape is unchanged: goal is

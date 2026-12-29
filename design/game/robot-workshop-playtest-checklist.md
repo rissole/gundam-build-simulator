@@ -3,6 +3,209 @@
 Walk the complete wider workshop yourself. A stage jump only sets the scene.
 
 
+## Second player's playtest, 2026-12-29
+
+About 30 minutes in the browser, new player, trackpad, to roughly halfway through the left foot. Causes marked "code" were read in the scripts, not reproduced. Tasks in priority order.
+
+**Liked:** real models, 60 FPS, the yellow glow, the level of complexity, the rope (fun but unfinished).
+
+### First: every step feels these
+
+- [ ] **PT1 Arrow marks the part.** Found at a W-12 step (frame STEP 8, 9 or 10 OF 18): the cone stood above the real place. The orientation room and the booklet pickups still hold the cone and edge arrow back for 20 s (user, 2026-12-19); drop that too if "always" includes it. Covers "small parts are hard to spot" and "keep the glow on".
+  - **Built 2026-12-29, awaiting playtest.** Cause: one cone over the box round *all* the glowing places, hidden within 2.35 m. Now one outlined arrow, in place of the plain cone, points at one exact place, the aimed one or else the nearest in sight. It stays on up close, stands beside the place or handle so it doesn't cover it, and turns green with the place when a click will fit the part. It keeps to its place until you have moved half a metre and another is nearer.
+  - **Load:** "Left-foot frame" (`./play.command -- --stage=foot`). **Go to:** Left-foot frame, STEP 9 OF 18, "Cradle nut plates", with the W-12 washers in hand. **Judge:** does the arrow show you exactly which hole to use, right up to the click?
+- [ ] **PT2 Chain step points at the wrong thing.** Left-foot ankle and pitch drive, STEP 1 OF 28, "Raise the core prop": the arrow went to the core prop, not its hand chain.
+  - **Built 2026-12-29, awaiting playtest.** Cause: the machine's ghost won over the control that moves it. On every page with a machine ghost the arrow now marks the control until you hold it, then the ghost. The ghost shows throughout.
+  - **Load:** "Left-foot ankle and pitch drive" (`./play.command -- --stage=actuator`). **Go to:** it opens on STEP 1 OF 28, "Raise the core prop". **Judge:** do you go straight to the hand chain?
+- [ ] **PT3 Screen-edge arrow much more prominent.** It was about 25 px and plain amber.
+  - **Built 2026-12-29, awaiting playtest.** About three times as long (8.5% of the screen's height), with a tail, a dark rim and a pale hairline round it, nudging gently towards the edge. It keeps clear of the crosshair, step panel, prompt and pocket bar, and no longer flips sides when the place is straight behind you. Judged in pictures of the running game; its movement has only been checked by position.
+  - **Load:** "Left-foot ankle and pitch drive" (`./play.command -- --stage=actuator`). **Go to:** STEP 1 OF 28, "Raise the core prop", then turn away from the hand chain. **Judge:** do you notice the arrow at once, without it getting in the way?
+
+**Looks for PT5, PT8 and PT11: decided (user, 2026-12-29)** on [How the game answers you](https://claude.ai/artifact/3TMFcDjKW5YnzjGE2YxwEr): "when something is refused, At the bottom. The rest go with your recommendations." So: a big red banner above the pockets, the bar in the step panel, the hall goes dark.
+
+- [ ] **PT4 A sound on every completed action** ("boop"). **Stopped (user, 2026-12-29):** "I dont like any of the sounds, so dont bother continuing with sound work." None of the 27 recordings on [Hangar sound picks](https://claude.ai/artifact/KdpfNZynxCDsjBy5fqv8ho) went into the game. Don't start sound work again unless the user asks.
+  - If it ever comes back: never generated sounds. Pixabay's licence doesn't let us share the files in this public repository. Freesound asks AI crawlers to stay out, so no agent fetches there.
+- [ ] **PT5 Progress bar that fills per action.** The panel has only "STEP n OF m". No added text. Look goes on a visual page.
+  - **Built (29 December), awaiting playtest.** A segment for each step under the title row: done ones green, the current one wider and filling amber at every bolt, part or turn, with a bright pop, and flashing when the step is done. In Left-leg construction (58 steps) the other segments join into one plain bar. No text added.
+  - **Load:** Left-foot hinge, drives and wiring (`./play.command -- --stage=foot_drives`). **Go to:** Left-foot hinge, drives and wiring, STEP 2 OF 34 “Lever clevis”. **Judge:** do you feel each bolt move the bar without looking for it?
+- [ ] **PT6 More forgiving placement** with the right part in hand. Must still tell neighbouring holes apart and refuse the wrong part at the hole aimed at.
+  - **Built, to playtest.** Every place used to take a miss of 24 cm round its middle, whatever the distance: about 14 degrees at 0.9 m but 7 at 2 m. Now it takes 12 degrees near or far (finer when zoomed in), measured to the part's own shape, so a rail goes in when you aim at its glowing end.
+  - Share of looks that would fit, on the frame and ankle steps from floors you can stand on: 10 degrees off from 1.7 m or more, 16% → 94%; close up, unchanged at 98–99%. The seven big frame pieces aimed at 12 degrees or more from their middle, on their own shape, 0% → 87% (the rest really hit the cradle or the floor). A dropped part under 25 cm, missed by 3 degrees from 1.8 m, 6% → 100% picked up.
+  - The nearest place wins and the ghost shows it first. A control or a dropped part under the crosshair keeps the click, and so does a hole that wants another part when you aim straight at it. Exception, as before: within 24 cm of a place that takes the part in hand, that place wins and shows its ghost.
+  - A prompt no longer asks for the part in your hand: a screw hole that waits on the washer you hold gives way to the washer's own place. With the W-12 washers in hand at Left-foot frame STEP 9 OF 18 · Cradle nut plates, "Fit the W-12 washer first." (now "Washer first") → gone there.
+  - Not widened: drawers, which touch each other, and the 2.35 m reach. Hidden places: PT7, below.
+  - **Load:** "Left-foot frame" (`./play.command -- --stage=foot`). **Go to:** Left-foot frame, STEP 1 OF 18 · Outer rear rail, which shows as the stage loads; play on through STEP 8 OF 18 · Crossmember nut plates. **Judge:** does each part go where you meant without lining up the crosshair?
+- [ ] **PT7 Turning work at the workbench by hand (user, 2026-12-29: "I love the hold R and roll - with the subtle highlight on mouseover"; [test bench](https://claude.ai/artifact/4XnU2H912nc4Lw5zY8HvBb)).** Built. The dials and their pods are gone from every workbench.
+  - Aim at the work: a quiet outline round the whole of it, green while it turns, and `R` "Turn" in its prompt. Hold R and move the mouse, or tap R to keep hold, when `R` "Let go" stands there; a click or Esc lets go too. The near side follows the hand from wherever you stand. Shift goes in eighths. Right-drag does the same.
+  - Aimed at, the work glows amber where the hidden place is, through it. A click there brings it round in 0.4 s; the next click fits. Empty-handed, the same goes for a knob the step asks for. A place in sight that takes the part, a control or a dropped part under the crosshair keeps the click.
+  - Knee cylinders and clamp bands only roll. A coil with its strip out rolls and spins on itself, and only rolls while a layer waits for the crank.
+  - The coil winder has a hand crank of its own on the bench's front edge while its reel is out: the rig kit's hand wheel, 20 cm across, on a small gearbox.
+  - Turned work is saved as it stands. An empty stand goes back as it was.
+  - Text, old → new: "Turn the stand" / "Tilt the stand" → the prompt "Click Bring round", "Wrong side" where only turning by hand helps, and "Step along the bench" where no turn shows the place from where you stand; the arrow points to the side to step to, then stands on the floor there once you see it. With another place for the part in sight, "Aim at the glow", and that one glows. "R Let go" (new). "Tilt the ‹part› instead." → gone. "Stand A turn" / "Drag Turn" → gone; winding is "Winding crank" / "Hold E Wind". The errors of the coil winder, the pump and the calf engine are listed in PT8.
+  - Manual, old → new: drive cog note "Turn the stand to reach the back." → "Hold or tap R, then move the mouse to turn the cog."; coils "hold TURN" → "hold the winding crank"; "Tilt" → "Turn" or "Roll" on the coil, clamp band, pump, calf engine and knee cylinder pages.
+  - Pause menu: "Drag LMB: Stand controls" and "Double-click LMB: Reset one stand axis" → "R + mouse: Turn work on a workbench" and "Hold Shift: Snap while turning". "LMB: Attach at the preview" → "Attach · bring a hidden place round".
+
+  Playtest:
+  1. **Orientation** (`./play.command -- --stage=orientation`), chapter Orientation, STEP 2 OF 3, "Build the drive cog". With the hub on its stand, turn the cog with R. Does it go the way your hand does?
+  2. **Left-leg construction** (`./play.command -- --stage=left_leg_build`), STEP 32 OF 58, "Eye bearings". Is rolling the long cylinder with R clear?
+  3. **Power core coils** (`./play.command -- --stage=core_coils`), STEP 3 OF 41, "Inner layer". Does the winding crank feel as good as the dial did?
+- [ ] **PT8 Error messages of two or three words, impossible to miss.** Decided (user, 2026-12-29): two words are fine when clear, in human language. An agent audits and rewrites them all. Also a stronger look and a small shake on a refused click; its look goes on a visual page. Rule updated in `AGENTS.md`.
+  - **Words done, not played yet** (shared words: [error-words.md](error-words.md)). 661 texts were audited; errors keep to five words, most have two or three. Old → new, by situation:
+    - full hands: "Set down the ‹part› first.", "Both hands are occupied. Set down the carried component first." → "Hands full"
+    - an earlier part is missing: "Fit the W-36 washer first.", "Crane the yoke on first." → "Washer first", "Lean yoke first"
+    - the part can't get in: "Outer rear rail hits the clamp beam. Try from another side." → "Wrong side"
+    - something loose or on wheels: "Roll the parts trolley away from the chest lift.", "The crane blocks the core's path. Move the crane clear." → "Move the parts trolley", "Move the crane"
+    - something fixed: "The crane hits the rope rig. Send it back.", "Leave the kneecap bracket in place." → "Blocked by the rope rig", "Held by the kneecap bracket"
+    - no name for it: "Clear the platform path." and its kind → "Something's in the way" (it is outlined)
+    - another place: "Lift the side beam with the crane.", "Put the hip cylinder on a workbench." → "Use the crane", "Use a workbench"
+    - another control first: "Raise the foot rig to the pallet first.", "Tip the foot upright first.", "Open the hip clamp and pull back the foot clamp first." → "Raise the foot rig", "Roll the foot upright", "Open the hip clamp" (one thing at a time)
+    - moving: "Wait for the foot rig to stop." → "Still moving" on its own controls, "Wait for the foot rig" elsewhere
+    - end of a handle's travel → "Other way"; you are in the way → "Step back"; stand or shelf taken → "Stand is taken", "No room left"
+    - crane: "Raise the ‹load› off the floor." → "Raise the crane"; "Stow every magnetic connector" → "Release the magnets"
+    - save: "Not saved: cannot write ‹path› (7)" → "Couldn't save: no access", "Couldn't save: disk full"
+    - the leg clamps' handle says Open, was Release, to match "Open the leg clamps".
+    - after the review: hooks name their side ("Close the left front hook"); a carried leg's clamps name the next move ("Move the table to LEFT HIP", "Drive the leg cart forward", "Dock the leg"); waist pins say "Push the twist lock in"; lifting a bolted load → "Load is bolted"; pulling the bolted keel out → "Keel is bolted"; a part on the floor hoist that fits the other side → "Other side"; no leg on the rig → "No leg here"; no foot on it → "Dock the foot".
+    - too far away: "Out of reach", "Move closer to attach" → "Get closer"; hidden: "Step to one side: the ‹part› is in the way." → "Can't see from here"; on a rope "Go lower to see past the ‹part›." → "Go lower", "Try another rope: …" → "Try another rope"
+    - wrong pocket part: "Select the H-24060 bolt." → "Wrong part" (its card is marked), "Wrong pocket" when yours is empty; not picked up yet → "Get the H-24060 bolt"
+    - empty drawer: "0 available", "Drawer is empty" → "None left"; a stand that is too small: "‹Build› is too big for that stand." → "Too big for that stand"; caught on something: "‹Part› is caught. Step back into clear space." → "Stuck: step back"
+    - a click or E that does nothing: "Select a compatible part and aim at a ready connection." → "Press E" where E works, else "Nothing in your hands"; "Aim near a part, bin, or mounting point." → "Nothing there"; "Aim at the highlighted connection to attach" → "Aim at the glow"
+    - at the workbenches (PT7): "Turn the stand", "Tilt the ‹part› instead." → "Wrong side", "Step along the bench"; "Wind the inner layer first." → "Wind the inner layer", the same for the outer; "Move the ‹build› off stand B first." → "Clear stand B"; "Move the ‹build› off that bench first." → "Bench is taken"; "Finish winding the coil on stand A first." → "Finish the coil"; "Clip the inner winding onto the start bar first." → "Inner winding first"; "Hang the coil on a workbench stand first." → "Use a bench stand"; "Fit the lock knob first." → "Lock knob first"; "Pick up the ‹build› first." → "Get the ‹build›"; "Restock the outer strip first." → "None left"; "Open the throat with the hand knob and let go first." → "Try the hand knob"; "Screw the hand knob on first." → "Hand knob first"; "Leave the covered crank in place." → "Already finished"; "Tilt the pump turbine up." → "Turn the pump over"; "Turn and tilt the bell upright on Workbench 2." → "Turn the bell upright". The winding crank and the hand knob light when an error sends you to them.
+    - orientation room lever: "Lock pin out" → "Insert the lock pin", and the pin lights
+  - **A refusal now lights its control apart from its words** (`scripts/refusal.gd`), so any wording may change, and two machines that say the same light their own. An error never names a control that is refused itself: it shows that one's own reason instead. New lights: the leg rig's own handles, the gantry panel for "Open the upper/lower gantry", the control that sets what a waiting part needs.
+  - **Playtest.** Load "Left-leg construction" (`./play.command -- --stage=left_leg_build`). Go to chapter "Left-leg construction", STEP 1 OF 58, "Dock the prepared foot": it shows as soon as the stage loads. Work the handles of the foot rig and the leg rig out of turn. **Judge:** does each error tell you what to do next, the first time you read it?
+  - **Look built (29 December), awaiting playtest.** A refused click or E raises a big red banner with a “no” icon just above the pockets (the user chose the bottom over the crosshair, 29 December); it shakes once, stays 1.2 s (longer past five words) and shakes again on the next press. Aiming alone shows the same reason and icon in the prompt, where the action would be. The banner says what the prompt says. A machine held by something, a failed save and a refused stage use the same banner for 4 s without the shake, and so does a caught part until it is free. No wording changed here.
+  - **Load:** Left-foot frame (`./play.command -- --stage=foot`). **Go to:** Left-foot frame, STEP 1 OF 18 “Outer rear rail”: take the rail and click its glowing place from too far away. **Judge:** could you miss that the click was refused?
+
+### Next: first-time teaching and payoff
+
+- [ ] **PT9 First crane ride teaches W A S D, Space and C** until each is used. C is also crouch. Built, for you to judge. Nothing named the keys before: the manual says only “Hold C”, at the end of a trip. Now key caps stand between the crosshair and the pockets while you ride: W A S D as on the keyboard, Space with an up arrow, C with a down arrow. A cap goes once its key has moved the crane 10 cm, so a refused key stays. What is left shows on the next ride, and a used key stays gone while you play on from a save. A new workshop and the orientation room, where a launch without a save starts, forget them all, so the next person on this computer is taught too.
+  - Text (new): “W”, “A”, “S”, “D”, “Space”, “C”, in the HUD's own key caps.
+  - Load: **Hip assembly delivery** (`./play.command -- --stage=pelvis`). Go to: STEP 1 OF 1, “Deliver the prepared hip assembly”: teleport to the crane and press E at Operate. Judge: do you see at a glance which keys raise and lower the crane? To see them all again, start **Orientation** once first: that counts as a new player.
+- [ ] **PT10 An arrow bent round the work shows which way to turn it at the workbench.** Built. It is the manual's own arrow, flat amber with a dark rim, close round the work, its head going the way the near side goes. With a part in hand whose places all face away it shows until you aim at the work. Then a click does the whole turn, so the bent arrow goes, the hidden places glow through the work and the straight arrow marks the one the click brings round. The bent arrow stays where no click does the job: the pump turned over and the calf engine stood upright. The two are never on screen together. From across the way the straight arrow is on the work as a whole, never on a place behind it.
+
+  Playtest: **Orientation** (`./play.command -- --stage=orientation`), chapter Orientation, STEP 2 OF 3, "Build the drive cog". After the ring, take a screw in hand and walk up to the cog. Is it clear that its place is round the back?
+- [ ] **PT11 Payoff when a sub-assembly is finished,** bigger than PT4's sound. Today a chime and a glow.
+  - **Built (29 December), awaiting playtest.** The hall dims for about 1.5 s, a band of light runs along the finished piece from end to end, and it glows green as the hall comes back. A finished foot, hip, leg, chest base or robot, and the core in the chest, get about 4 s. Cylinders, engines, pumps, bands, coils and the core shell, which had nothing before, get the light too, without a sound. The menu ends it at once.
+  - **Load:** Left-foot ankle and pitch drive (`./play.command -- --stage=actuator`). **Go to:** Left-foot ankle and pitch drive, STEP 3 OF 28 “Pitch bushings”: fit both. **Judge:** does finishing the ring feel like a reward, or does the dark get in your way?
+- [ ] **PT12 Zoom in the orientation room,** beside walk, jump and crouch. Built, for you to judge: a fourth row, ticked once the view has zoomed by about one mouse notch. The trackpad was broken too. In the browser (measured in Chrome) every small scroll arrives as a whole wheel notch, so nine of them ran the zoom from end to end; on the Mac desktop (engine source) a trackpad sends a different event, which the game ignored. Both now zoom by how far the fingers move, a pinch works on the desktop too, and you can zoom while driving the crane. A mouse notch is one step as before, except a slow one in Chrome on a Mac, which is now a small step. No real trackpad has been tried.
+  - Text: “Zoom (Scroll)” (new). “Walk, jump and crouch.” → “Walk, jump, crouch and zoom.”: you had approved the old line; it changed because your playtest asked for zoom here. Pause menu “Mouse wheel” → “Scroll”.
+  - Load: **Orientation** (`./play.command -- --stage=orientation`), and the browser build on a trackpad. Go to: pick up the FAB-1 Supervisor Manual; Orientation, STEP 1 OF 3, “Basic movement”. Judge: can you stop the zoom where you want it with two fingers?
+- [ ] **PT13 Picking up with full hands gives confusing prompts.** Built with PT8, for you to judge: "Set down the ‹part› first." → "Hands full", on the prompt and on the click.
+
+### Then: small bugs
+
+- [ ] **PT14 Loose pieces float on the full rig model.** Built, for you to judge. Found in the finished robot's stage: they were the crane's landing lamps. After every trip the game took the glass out of the last lamps and left their boxes and caps hanging, a new pair each time; most hung in mid-air to begin with, up to 8 m over anything. Now a lamp goes with its trip, shows only while its load is on the way or just down, and only where something solid is under it. 25 trips keep theirs, moved onto the rig, deck or floor their load comes down to. 33 have none, over the leg rig, on the robot and high in the chest base, where nothing solid is near; the green landing ghost marks those as before. Three more pieces hung loose on the robot: a small box with three buttons behind the chest, which now shows only while it can move the core, and a yellow handle beside each hand, which now goes with the restraint it takes off.
+  - Also (29 December): the crane's two green pickup marks hung in the air beside a finished calf engine still lying on its bench. They light only once it stands the way the crane lifts it.
+  - Text: the manual note “Re-engage the restraints before reopening a panel.” is gone from both pauldrons' last page: they stay off once released.
+  - Load: **Robot structure complete** (`./play.command -- --stage=complete`). Go to: shows as soon as the stage loads; look up at the robot from the floor, then from the hip deck. Judge: does anything still hang in mid-air?
+- [ ] **PT15 Rig sounds play while the stage picker builds a stage.** Built, for you to judge. Cause reproduced: the stage runner works the real machines, and their sounds played on the open master bus. Now that bus is muted from launch, and again while a stage builds; what still rings at the end, finish chime included, is cut off. Then the bus goes back to how it was, muted or not. No text, no new sounds.
+  - Load: **Left-foot sole and armour** (`./play.command -- --stage=foot_sole`). Go to: the loading bar, then the first machine you work. Judge: is it silent until you are in, with sound afterwards?
+
+### Direction, not tasks yet
+
+- **Six hours for the whole robot:** set aside (user, 2026-12-29). Keep the build raw and detailed; the target may change, or automation may speed it up. For reference, the designs' own estimates are 9.8 h for the chest, about 10 h for the backpack and boosters and at least 5 h for one arm, without walking, legs or head.
+- **Finale:** the crane breaks and the player places the head by hand. Overlaps the parked "robot puts its own head on" ([list](rig-redesign/controls.md#set-pieces-are-construction-steps)). Parked.
+- **Rope for the upper sections:** finish later. **Automation:** later; the first version stays fully manual.
+
+## Booster chamber rings, 2026-12-29
+
+Load **Booster chamber rings** (`./play.command -- --stage=booster_rings`). The chapter **Booster chamber rings** opens at STEP 1 OF 4. Stage text “Build both catches and fit the wedge rings on Workbench 4.”
+
+| Go to | New goal | Judge |
+|---|---|---|
+| ☐ STEP 1 OF 4 · Screw ring, with the ring just hung on stand G | The same page. Tip the ring and swing it right round. | The yellow arm leaves its pin for a moment as it changes sides. Does that bother you? |
+| ☐ STEP 1 OF 4 · Screw ring | Hang the screw ring on stand G. Fit the catch, pull the knob and press in the dowel. | Can you see the pin come back when you let go of the knob? |
+| ☐ STEP 2 OF 4 · Wedge ring | Seat the wedge ring on the dowel. Lift the crane clear and drive the four screws. | Is it clear the ring has to be turned level before the crane, and does the click that spins the pair to the far screws feel right? |
+| ☐ STEP 3 OF 4 · Screw ring | Hang the screw ring on stand H. Swap for a tested catch or fit and test the catch and dowel. | Can you tell which pieces the swap includes? |
+| ☐ STEP 4 OF 4 · Wedge ring | Seat the wedge ring on the dowel. Lift the crane clear and drive the four screws. | Do the three green plates on the waiting wedge ring show where the crane takes it? |
+
+New names “Chamber rings”, “Screw ring”, “Wedge ring”, “Wedge rings”, “Catch pin”, “Catch spring”, “Catch cap”, “Pull knob”, “Tested catch” with the existing “Swap”.
+
+New control steps “Pull the catch knob and let go”, “Turn the screw ring level”.
+
+New refusals, each lighting what it asks for: “Pull the catch knob”, “Turn the ring level”, “Finish the screw ring” (the place of its next piece), “Fit the pull knob”, “Finish the first ring”, “Finish the chamber”. Stage checks “Clear Workbench 4”, “Finish the chamber rings”. The save validator reports “Invalid chamber ring position.”
+
+Changed for every build:
+
+- [ ] A build held up to a workbench stand that isn't its own: “Nothing there” → “Use stand G” (or “Use Workbench 2” for long work), with that stand lit. **Load** "Booster chamber rings". **Go to** STEP 1 OF 4, "Screw ring", and hold the ring up to stand H. **Judge:** do you see at once which stand it means?
+- Crane steps name the part, not its number: “Crane: Hold C to seat BP-156” → “Crane: Hold C to seat the wedge ring”, “… seat LG-100-L” → “… seat the left structural shin”, “… seat CH-101” → “… seat the side beam”, and so on for every part the crane seats.
+- The green plates that mark a waiting crane load lie on the load itself. Before, they hung at the magnets' height: over the wedge rings, the pelvis, the hip sockets, the calf engines and the shoulder parts.
+
+## Booster pumps, 2026-12-27
+
+Load **Booster pumps** (`./play.command -- --stage=booster_pumps`). The chapter **Booster pumps** opens at STEP 1 OF 28. Stage text “Build and test both pumps on Workbench 3.”
+
+| Go to | New goal | Judge |
+|---|---|---|
+| STEP 1 OF 28 · Turbine wheel | Hang the turbine disc on stand E. Slide in twenty blades and snap on the blade ring. | Can you find the disc on the low shelf? |
+| STEP 2 OF 28 · Shaft | Pin the shaft to the turbine disc and drive the six screws. | Can you tell where the shaft pins enter? |
+| STEP 3 OF 28 · Middle frame | Fit the exhaust ring, shield and sleeve. Lower the frame over the shaft and fasten the feet. | Can you bring the frame to the stand without catching on the aisle? |
+| STEP 4 OF 28 · Bearings | Press the spacers and spring between the bearings. Fit the spring ring and speed sensor. | Can you see the ring open in the groove? |
+| STEP 5 OF 28 · Cold seal | Stack the cold seal and screw down the cover against the spring. | Does the spring compress visibly under the cover? |
+| STEP 6 OF 28 · Impellers | Slide the spacer between the impellers. Key the inducer to the shaft and tighten the locknut over the tab washer. | Can you see the turbine lift? |
+| STEP 7 OF 28 · Spin it | Spin the inducer one full turn. | Can you see the sensor blink while the rotor turns? |
+| STEP 8 OF 28 · Volute | Seat the seal and the dowels, then lower the volute around the impellers. | Is the seal visible below the impellers? |
+| STEP 9 OF 28 · Return ring | Fit the seal and pin the return ring halves between the impellers. | Can you tell which side receives each half? |
+| STEP 10 OF 28 · Upper housing | Fit the seal and bolt the upper housing through the volute. | Can you reach all eight screws with the stand controls? |
+| STEP 11 OF 28 · Inlet elbow | Seat the seal and inlet elbow. Swing the pipe over the front foot and fit the lock screw. | Can you see where to grip the pipe? |
+| STEP 12 OF 28 · Nozzle ring | Tilt the pump until the turbine faces up. Pin the nozzle ring and fit the copper ring. | Does the tilt wheel stop at the right orientation? |
+| STEP 13 OF 28 · Hot scroll | Bolt the hot scroll to the exhaust ring. | Is it clear where the scroll sits? |
+| STEP 14 OF 28 · Outlet pipe | Fit the outlet seal and pipe. Screw the clamp halves together. | Can you reach both screws on the pipe clamp? |
+| STEP 15 OF 28 · Turbine wheel | Hang the disc on stand F. Swap for a finished pump or sweep in the blades and snap on the ring. | Is the choice between Swap and the blade sweep clear? |
+| STEP 16 OF 28 · Shaft | Pin the shaft to the turbine disc and drive the six screws. | Does the second stand give enough room for the shaft? |
+| STEP 17 OF 28 · Middle frame | Fit the exhaust ring, shield and sleeve. Lower the frame over the shaft and fasten the feet. | Can you still see the frame seats with the first pump parked? |
+| STEP 18 OF 28 · Bearings | Press the spacers and spring between the bearings. Fit the spring ring and speed sensor. | Can you find the sensor seat in the frame? |
+| STEP 19 OF 28 · Cold seal | Stack the cold seal and screw down the cover against the spring. | Can you distinguish the carbon ring from the round seal? |
+| STEP 20 OF 28 · Impellers | Slide the spacer between the impellers. Key the inducer to the shaft and tighten the locknut over the tab washer. | Is the order of the two impellers and spacer clear? |
+| STEP 21 OF 28 · Spin it | Spin the inducer one full turn. | Does a partial spin resume as expected after loading? |
+| STEP 22 OF 28 · Volute | Seat the seal and the dowels, then lower the volute around the impellers. | Can you see the locating dowels? |
+| STEP 23 OF 28 · Return ring | Fit the seal and pin the return ring halves between the impellers. | Do the ring halves close between the impellers as expected? |
+| STEP 24 OF 28 · Upper housing | Fit the seal and bolt the upper housing through the volute. | Do the eight long screws have clear targets? |
+| STEP 25 OF 28 · Inlet elbow | Seat the seal and inlet elbow. Swing the pipe over the front foot and fit the lock screw. | Is the elbow stop clear before trying the lock screw? |
+| STEP 26 OF 28 · Nozzle ring | Tilt the pump until the turbine faces up. Pin the nozzle ring and fit the copper ring. | Can you see which end should face up? |
+| STEP 27 OF 28 · Hot scroll | Bolt the hot scroll to the exhaust ring. | Do the two pumps have enough clearance when you turn the stand? |
+| STEP 28 OF 28 · Outlet pipe | Fit the outlet seal and pipe. Screw the clamp halves together. | Do both pumps stay on their stands after loading? |
+
+New aisle name “Boosters” (aisle 8, BP).
+
+New stock labels “BP-101 · Turbine disc”, “BP-102 · Turbine blade”, “BP-103 · Blade ring”, “BP-104 · Shaft”, “D-08020 · Dowel 8×20”, “BP-106 · Exhaust ring”, “BP-107 · Heat shield”, “BP-105 · Hot seal sleeve”, “BP-108 · Middle frame”, “BP-109 · Hot seal ring”, “B-30062 · Bearing 30×62”, “BP-110 · Inner spacer”, “BP-111 · Outer spacer”, “BP-112 · Wave spring”, “R-62 · Spring ring Ø62”, “BP-113 · Speed sensor”, “BP-114 · Seal collar”, “BP-115 · Carbon ring”, “BP-132 · Seal spring”, “OR-072 · Round seal Ø72”, “BP-116 · Seal cover”, “BP-117 · Impeller”, “BP-118 · Impeller spacer”, “BP-119 · Inducer key”, “BP-120 · Inducer”, “BP-121 · Tab washer”, “BP-122 · Locknut”, “OR-218 · Round seal Ø218”, “BP-123 · Volute”, “BP-124 · Return ring half”, “BP-125 · Upper housing”, “H-08100 · Screw M8×100”, “OR-098 · Round seal Ø98”, “BP-126 · Inlet elbow”, “BP-127 · Nozzle ring”, “BP-128 · Copper ring”, “BP-129 · Hot scroll”, “BP-130 · Outlet pipe”, “BP-131 · Pipe clamp half”.
+
+Shared hardware labels “H-06016 · M6 × 16 screw” and “H-08025 · M8 × 25 screw”.
+
+New assembly and control names “Booster pump”, “booster pump”, “Finished pump”, “Inducer”, “Inlet elbow”. The second disc offers the existing “Swap” action.
+
+New control objectives “Spin the inducer”, “Turn the inlet elbow”, “Tilt the pump turbine up”.
+
+New refusals “Spin the inducer first.” “Turn the inlet elbow over the front foot.” “Tilt the pump turbine up.” “Leave the pump on the workbench.” “Finish the first pump.” “Fit the inlet elbow first.” “Fit the speed sensor and tighten the locknut.” The existing Swap errors “Return the %s to stock first.” and “Empty a pocket for the %s first.” also cover pump two.
+
+New stage checks “Clear Workbench 3 for the pump.” “Finish the pump on Workbench 3.” The save validator reports “Invalid pump position.”
+
+The existing compact backpack delivery follows both pumps. Normal loading discards incompatible older saves without a backup. All checks used isolated saves. Appearance and player experience remain unreviewed.
+
+## Left leg closures, 2026-12-27
+
+Load **Left-leg construction** (`./play.command -- --stage=left_leg_build`). Go to **Left-leg construction**.
+
+- [ ] STEP 21 OF 58, “Inner rear hip lug”. Can you spot both washer seats from the left walkway past the lug? New part and page “Inner rear hip lug”, card “LG-244-L”, part “LG-244-L · Inner rear hip lug”, goal “Bolt the inner rear hip lug to the back of the upper-leg beam.”
+- [ ] STEP 22 OF 58, “Deliver the Engine cradle”. “Raise the leg, roll it rear up, then crane LG-440 from the top of the shelves down onto the shin.” → “Crane LG-440 from the top of the shelves down onto the shin.” Can you line up the cradle after fitting the lug?
+- [ ] Left-leg construction, STEP 22 OF 58 “Deliver the Engine cradle” into STEP 23 OF 58 “Cradle and knee manifold, inner side”. “Secure the Engine cradle before moving the rig.” Can you tell when to lift the hook and when to go up the walkway?
+
+Load **Left calf** (`./play.command -- --stage=left_calf`). Go to **Left calf**.
+
+- [ ] STEP 22 OF 30, “Outer calf hatch”. “Hang the hatch and pin its hinge, then give the leg back to its clamps.” → “Hang the hatch on the outer shell and pin its hinge.” Is it clear why the hip and foot clamps stay on?
+- [ ] STEP 24 OF 30, new “Deliver the Calf shroud”. “Turn the leg rear up and crane LG-420 onto both hanger rails.” Can you follow the shroud past the foot portal to both hanger rails?
+- [ ] Left calf, STEP 24 OF 30 “Deliver the Calf shroud” into STEP 25 OF 30 “Inner shroud screws”. “Secure the Calf shroud before moving the rig.” Does the refusal direct you to the next action before and after lifting the hook?
+- [ ] STEP 25 OF 30, new “Inner shroud screws”. “Fasten the inner side of the shroud to the hanger rail.” Can you see the foot-end recess from the walkway?
+- [ ] STEP 26 OF 30, new “Outer shroud screws”. “Fasten the outer side of the shroud to the hanger rail.” Can you tell which pair of screws remains after changing sides?
+- [ ] STEP 27 OF 30, new “Bridge panel”. “Fit the panel between the nozzle openings and fasten its inner end.” Can you line up the panel between the nozzle rims from HIGH?
+- [ ] STEP 28 OF 30, new “Outer bridge screws”. “Fasten the outer end of the bridge panel.” Can you distinguish the two close screw holes?
+- [ ] STEP 29 OF 30, new “Outer grab rail”. “Bolt a grab rail to the outer calf shell.” Can you find the rail seat near the hatch from LOW?
+- [ ] STEP 30 OF 30, new “Inner grab rail”. “Bolt the inner grab rail on, turn the leg front up and return the leg to its clamps.” Can you follow the return to the clamps before docking?
+
+While the detached hook is down, “Roll the leg front up first.” and “Secure the Engine cradle before moving the rig.” or “Secure the Calf shroud before moving the rig.” → “Raise the crane first.” After the hook lifts, the rig and delivery both direct you to secure the named part before rolling.
+
+New part names “LG-420 · Calf shroud”, “LG-430 · Bridge panel”, “LG-470 · Calf grab rail”. New stand “Calf shroud stand”. The moving rig refusal reads “Secure the Calf shroud before moving the rig.”
+
 ## Booster clamp bands, 2026-12-27
 
 Load **Booster clamp bands** (`./play.command -- --stage=booster_bands`). The page opens on STEP 1 OF 10. Chapter **Booster clamp bands**. Stage text “Build and pin the two clamp bands on the workbenches.”
@@ -34,13 +237,13 @@ The spring link is a separate step for each workbench. The 16 keeper parts per b
 
 Load **Left-leg construction** (`./play.command -- --stage=left_leg_build`).
 
-- [ ] In **Left-leg construction**, **STEP 57 OF 57** “Lower engine feed hoses”, can you see where to seat the long pair from the inner walkway?
+- [ ] In **Left-leg construction**, **STEP 58 OF 58** “Lower engine feed hoses”, can you see where to seat the long pair from the inner walkway?
 
 Load **Left calf** (`./play.command -- --stage=left_calf`). In **Left calf** follow these pages in order.
 
-- [ ] **STEP 3 OF 23** “Upper engine connections”. Can you tell where to plug in the upper igniter once the hoses settle?
-- [ ] **STEP 6 OF 23** “Lower engine connections”. Can you reach the grip near the foot from the inner walkway?
-- [ ] **STEP 10 OF 23** “Hose ends and sensor leads”. Are both sensor plugs still easy to find from the floor?
+- [ ] **STEP 3 OF 30** “Upper engine connections”. Can you tell where to plug in the upper igniter once the hoses settle?
+- [ ] **STEP 6 OF 30** “Lower engine connections”. Can you reach the grip near the foot from the inner walkway?
+- [ ] **STEP 10 OF 30** “Hose ends and sensor leads”. Are both sensor plugs still easy to find from the floor?
 
 New page and diagram titles are “Lower engine feed hoses”, “Upper engine connections” and “Lower engine connections”. New goals are “Feed the lower hoses behind the shin and seat the pair on the feed manifold.”, “Fit the upper feed hoses from the side, then plug in the upper igniter.” and “Push the coupling block onto the lower engine, then plug in the lower igniter.”
 
@@ -54,12 +257,12 @@ New refusals are “Wait for the upper feed hoses to seat.”, “Fit the upper 
 
 Load **Left-leg construction** (`./play.command -- --stage=left_leg_build`). In the **Left-leg construction** chapter, check these in order.
 
-- [ ] Go to **STEP 55 OF 57**, “Knee crossover harness”. Can you pick out both collars from the inner walkway?
-- [ ] Go to **STEP 56 OF 57**, “Cable guard”. Can you reach the far bolt hole nearest the knee from the outer walkway?
+- [ ] Go to **STEP 56 OF 58**, “Knee crossover harness”. Can you pick out both collars from the inner walkway?
+- [ ] Go to **STEP 57 OF 58**, “Cable guard”. Can you reach the far bolt hole nearest the knee from the outer walkway?
 
 Load **Left calf** (`./play.command -- --stage=left_calf`).
 
-- [ ] Go to **Left calf**, **STEP 10 OF 23**, “Hose ends and sensor leads”. Can you find both plugs from the floor with the guard fitted?
+- [ ] Go to **Left calf**, **STEP 10 OF 30**, “Hose ends and sensor leads”. Can you find both plugs from the floor with the guard fitted?
 
 [Input checks](handoff/swarm/L6e-handoff.md) reached the fourth hole from seven positions. Player feedback remains open.
 
@@ -69,9 +272,9 @@ New titles, diagrams and card names “Knee crossover harness” and “Cable gu
 
 Load **Left-leg construction** (`./play.command -- --stage=left_leg_build`). All three pages are in the **Left-leg construction** chapter.
 
-- [ ] Go to **STEP 52 OF 57**, “Inner hoses and rear clamp”. Can you see both rear clamp bolt holes from the raised walkway?
-- [ ] Go to **STEP 53 OF 57**, “Thigh pipe clamps”. Can you tell which clamp goes where from the lower walkway position?
-- [ ] Go to **STEP 54 OF 57**, “Knee feed hoses”. Can you get a clear grip on both shin nuts from the raised walkway?
+- [ ] Go to **STEP 53 OF 58**, “Inner hoses and rear clamp”. Can you see both rear clamp bolt holes from the raised walkway?
+- [ ] Go to **STEP 54 OF 58**, “Thigh pipe clamps”. Can you tell which clamp goes where from the lower walkway position?
+- [ ] Go to **STEP 55 OF 58**, “Knee feed hoses”. Can you get a clear grip on both shin nuts from the raised walkway?
 
 [Clamp changes](handoff/swarm/L6c-handoff.md) awaiting player feedback.
 
@@ -127,8 +330,12 @@ From the review of aisles 1, 3 and 4 (batch 22), small, not fixed:
 Open "- [ ]" items per section. Sections where everything is ticked or superseded are in the
 [archive](history/playtest-checklist-archive-20261218.md).
 
+- [Second player's playtest](#second-players-playtest-2026-12-29): 15 tasks in priority order.
 - [Calf engine connections](#calf-engine-connections-2026-12-27) has four open checks.
 - [Knee crossover and cable guard](#knee-crossover-and-cable-guard-2026-12-27) has three open reach checks.
+- [Booster chamber rings](#booster-chamber-rings-2026-12-29) has five open checks.
+- [Booster pumps](#booster-pumps-2026-12-27) has 28 open bench checks.
+- [Left leg closures](#left-leg-closures-2026-12-27) covers the rear lug and the second turnover.
 - [Booster clamp bands](#booster-clamp-bands-2026-12-27) has ten open bench checks.
 
 - [Power core on its rig — 2026-12-25](#power-core-on-its-rig--2026-12-25): 4 open (lid clamps with a grip and two buttons, the crane's yoke, INSERT now glows; new text)
@@ -473,7 +680,7 @@ Fixed by moving the platform, the way in or the landing lamps; please look:
 
 - [ ] Calf shells and knee fork. The shells came down through the ankle braces' handles (50 mm) and, like the fork and the inner thigh
   plate, through their own landing lamps (75 to 200 mm). The shells now come down 0.1 m farther out and the lamps stand clear. Load
-  "Left-leg construction" (`./play.command -- --stage=left_leg_build`) for "Deliver the knee fork" and "Left calf" (`./play.command -- --stage=left_calf`) for LEFT CALF · STEP 20 OF 23, "Deliver the Outer calf shell": do the lamps still show you where the part goes?
+  "Left-leg construction" (`./play.command -- --stage=left_leg_build`) for "Deliver the knee fork" and "Left calf" (`./play.command -- --stage=left_calf`) for LEFT CALF · STEP 20 OF 30, "Deliver the Outer calf shell": do the lamps still show you where the part goes?
 - [ ] Thigh spar. The platform's overhead arm passed through the raised knee ram (150 to 200 mm, a metre from the rider); the hook block
   now hangs 0.47 m higher. Same stage, page "Join the thigh spar": does the hook look right that high over the spar? On the head top's
   trip to the robot the platform hangs 0.3 m nearer, because the rider's head came up through the rope exit's floor.
@@ -658,9 +865,9 @@ Review changes
 
 **Load** "Left calf" (`./play.command -- --stage=left_calf`). The manual opens to LEFT CALF.
 
-- [ ] **Go to** LEFT CALF · STEP 1 OF 23, "Upper calf engine", shown on load. **Judge** Can you see the landing point from the crane as the engine approaches the knee end?
-- [ ] **Go to** LEFT CALF · STEP 4 OF 23, "Lower calf engine". **Judge** Is the second engine easy to find on its stand?
-- [ ] **Go to** LEFT CALF · STEP 7 OF 23, "Outer hanger rail". **Judge** Is it clear which walkway reaches the outer rail?
+- [ ] **Go to** LEFT CALF · STEP 1 OF 30, "Upper calf engine", shown on load. **Judge** Can you see the landing point from the crane as the engine approaches the knee end?
+- [ ] **Go to** LEFT CALF · STEP 4 OF 30, "Lower calf engine". **Judge** Is the second engine easy to find on its stand?
+- [ ] **Go to** LEFT CALF · STEP 7 OF 30, "Outer hanger rail". **Judge** Is it clear which walkway reaches the outer rail?
 
 Player text changes
 
@@ -834,7 +1041,7 @@ sink into the floor once it has left, its title board too. The STRUCTURAL STOCK 
 - [ ] **Load** "Hip cylinders, left" (`./play.command -- --stage=hip_cylinders_a`). **Go to** STEP 1 OF 27, "Rod" (shows as soon as the stage loads).
   **Judge:** do you walk straight to the right shelf?
 - [ ] **Load** the same. **Go to** STEP 3 OF 27, "Rod eye". **Judge:** is the walk from bench to shelf fine, with the trolley or without?
-- [ ] **Load** "Left calf" (`./play.command -- --stage=left_calf`). **Go to** LEFT CALF · STEP 9 OF 23, "Front calf stays". **Judge:** are the two
+- [ ] **Load** "Left calf" (`./play.command -- --stage=left_calf`). **Go to** LEFT CALF · STEP 9 OF 30, "Front calf stays". **Judge:** are the two
   stays easy to find in aisle 5?
 - [ ] **Load** "Robot structure complete" (`./play.command -- --stage=complete`). **Go to** nothing: it shows as soon as the stage loads.
   **Judge:** does the floor look clear of leftovers?
@@ -882,12 +1089,12 @@ the nut by itself until you move the mouse, to show the way. Letting go leaves t
 
 Start in "Left-leg construction" (`./play.command -- --stage=left_leg_build`); 35 steps come before the first.
 
-- [ ] **Load** the stage above. **Go to** STEP 36 OF 57, "Feed manifold and outer hoses". **Judge:** taking a hose nut in hand, is it clear at once that you circle the mouse?
-- [ ] **Load** the same. **Go to** STEP 50 OF 57, "Thigh pipes". **Judge:** do the long pipes read as pushed into the service block, or just laid on?
-- [ ] **Load** the same. **Go to** STEP 51 OF 57, "Thigh harness". **Judge:** is it clear that the collar has to be turned once the harness is plugged in?
-- [ ] **Load** the same. **Go to** STEP 52 OF 57, "Inner hoses and rear clamp". **Judge:** does tightening the four nuts feel satisfying or repetitive?
-- [ ] **Load** the same. **Go to** STEP 52 OF 57, "Inner hoses and rear clamp", let go of a nut half way. **Judge:** can you tell a half-wound nut from a loose one, or does the glow hide it?
-- [ ] **Load** "Left calf" (`./play.command -- --stage=left_calf`). **Go to** LEFT CALF · STEP 10 OF 23, "Hose ends and sensor leads". **Judge:** from the floor under the knee, can you find all six ends without hunting?
+- [ ] **Load** the stage above. **Go to** STEP 37 OF 58, "Feed manifold and outer hoses". **Judge:** taking a hose nut in hand, is it clear at once that you circle the mouse?
+- [ ] **Load** the same. **Go to** STEP 51 OF 58, "Thigh pipes". **Judge:** do the long pipes read as pushed into the service block, or just laid on?
+- [ ] **Load** the same. **Go to** STEP 52 OF 58, "Thigh harness". **Judge:** is it clear that the collar has to be turned once the harness is plugged in?
+- [ ] **Load** the same. **Go to** STEP 53 OF 58, "Inner hoses and rear clamp". **Judge:** does tightening the four nuts feel satisfying or repetitive?
+- [ ] **Load** the same. **Go to** STEP 53 OF 58, "Inner hoses and rear clamp", let go of a nut half way. **Judge:** can you tell a half-wound nut from a loose one, or does the glow hide it?
+- [ ] **Load** "Left calf" (`./play.command -- --stage=left_calf`). **Go to** LEFT CALF · STEP 10 OF 30, "Hose ends and sensor leads". **Judge:** from the floor under the knee, can you find all six ends without hunting?
 - [ ] **Load** the same. **Go to** the same step, one hose end pushed on. **Judge:** a loose end stands only 6 mm back; can you see at a glance which are still off?
 
 Seen in pictures of the running game (2026-12-26, not play): bends, clamps and nuts read well and the targets show in the dark underside. The harness looks
@@ -923,10 +1130,10 @@ bracket moved to a second pair of walkway rides, between the two knee cylinders.
 
 Start in "Left-leg construction" (`./play.command -- --stage=left_leg_build`); 18 steps come first.
 
-- [ ] **Load** the stage above. **Go to** STEP 19 OF 57, "Service block". **Judge:** is it clear that its bolts need both walkways, two from each side?
-- [ ] **Load** the same. **Go to** STEP 20 OF 57, "Service loop". **Judge:** does the loop look plugged in and clipped, or just laid on?
-- [ ] **Load** the same. **Go to** STEP 22 OF 57, "Cradle and knee manifold, inner side". **Judge:** can you tell from the page which bolts belong to this ride?
-- [ ] **Load** the same. **Go to** STEP 36 OF 57, "Feed manifold and outer hoses". **Judge:** four walkway rides in one build, two before the first knee cylinder and
+- [ ] **Load** the stage above. **Go to** STEP 19 OF 58, "Service block". **Judge:** is it clear that its bolts need both walkways, two from each side?
+- [ ] **Load** the same. **Go to** STEP 20 OF 58, "Service loop". **Judge:** does the loop look plugged in and clipped, or just laid on?
+- [ ] **Load** the same. **Go to** STEP 23 OF 58, "Cradle and knee manifold, inner side". **Judge:** can you tell from the page which bolts belong to this ride?
+- [ ] **Load** the same. **Go to** STEP 37 OF 58, "Feed manifold and outer hoses". **Judge:** four walkway rides in one build, two before the first knee cylinder and
   two after it: good rhythm, or one too many?
 
 New text:
@@ -947,12 +1154,12 @@ second 38 to 49. The thigh stays, knee guards and calf shells wait for the pins.
 Start in "Left-leg construction" (`./play.command -- --stage=left_leg_build`); 23 steps come first. The rods lie in aisle 1's back half from
 the start, so a cylinder can be built before any of them.
 
-- [ ] **Load** the stage above. **Go to** STEP 24 OF 57, "Rod seal and gland" (before it, the cue asks for the bare rod on a workbench).
+- [ ] **Load** the stage above. **Go to** STEP 25 OF 58, "Rod seal and gland" (before it, the cue asks for the bare rod on a workbench).
   **Judge:** is it clear that the works go together on the rod, and that the barrel comes later?
-- [ ] **Load** the same. **Go to** STEP 29 OF 57, "Check valve". **Judge:** do the poppet, spring and plug read as a valve going together?
-- [ ] **Load** the same. **Go to** STEP 31 OF 57, "Eye bearings". **Judge:** is it clear that the cylinder has to be tilted half a turn first?
-- [ ] **Load** the same. **Go to** STEP 35 OF 57, "Outer knee cylinder". **Judge:** does carrying it up the walkway's stair and dropping it into the brackets feel good?
-- [ ] **Load** the same. **Go to** STEP 38 OF 57, "Rod seal and gland" of the second cylinder. **Judge:** is building the second one the same way still fun, or too much of the same?
+- [ ] **Load** the same. **Go to** STEP 30 OF 58, "Check valve". **Judge:** do the poppet, spring and plug read as a valve going together?
+- [ ] **Load** the same. **Go to** STEP 32 OF 58, "Eye bearings". **Judge:** is it clear that the cylinder has to be tilted half a turn first?
+- [ ] **Load** the same. **Go to** STEP 36 OF 58, "Outer knee cylinder". **Judge:** does carrying it up the walkway's stair and dropping it into the brackets feel good?
+- [ ] **Load** the same. **Go to** STEP 39 OF 58, "Rod seal and gland" of the second cylinder. **Judge:** is building the second one the same way still fun, or too much of the same?
 
 - [x] **Fixed (review):** with the leg still held by its hip and foot clamps, the manual jumped from STEP 52 to 56, past the inner calf shell; and
   a player who began with the other rod, or hung both and built the second, was sent back to the first page. `manual_order_test` follows
@@ -975,8 +1182,8 @@ Nothing hangs from them yet.
 
 Start in "Left-leg construction" (`./play.command -- --stage=left_leg_build`); 17 steps come first.
 
-- [ ] **Load** the stage above. **Go to** STEP 18 OF 57, "Upper knee brackets". **Judge:** is bolting both brackets on from the floor comfortable?
-- [ ] **Load** the same. **Go to** STEP 23 OF 57, "Cradle and knee bracket, outer side". **Judge:** is carrying the bracket up on the walkway and
+- [ ] **Load** the stage above. **Go to** STEP 18 OF 58, "Upper knee brackets". **Judge:** is bolting both brackets on from the floor comfortable?
+- [ ] **Load** the same. **Go to** STEP 24 OF 58, "Cradle and knee bracket, outer side". **Judge:** is carrying the bracket up on the walkway and
   fitting it there clear without help?
 
 New text:
@@ -990,12 +1197,12 @@ go on from the floor under the leg. The leg is turned rear up for this and back 
 
 Start in "Left-leg construction" (`./play.command -- --stage=left_leg_build`); 20 steps come first.
 
-- [ ] **Load** the stage above. **Go to** STEP 21 OF 57, "Deliver the Engine cradle". **Judge:** is turning the leg over a good moment now that it has a purpose?
-- [ ] **Load** the same. **Go to** STEP 22 OF 57, "Cradle and knee manifold, inner side". **Judge:** is it clear that the walkway carries you up to the bolts?
+- [ ] **Load** the stage above. **Go to** STEP 22 OF 58, "Deliver the Engine cradle". **Judge:** is turning the leg over a good moment now that it has a purpose?
+- [ ] **Load** the same. **Go to** STEP 23 OF 58, "Cradle and knee manifold, inner side". **Judge:** is it clear that the walkway carries you up to the bolts?
 - [ ] **Load** the same. **Go to** the same step. **Judge:** can you find the two bolts at the foot end? The cradle hides them from most places,
   though the click works from anywhere in reach.
 - [ ] **Load** the same. **Go to** the same step, one walkway at HIGH. **Judge:** can you crawl off its stair end when crouched? By sum the gap is 1 cm too tall.
-- [ ] **Load** "Left calf" (`./play.command -- --stage=left_calf`). **Go to** LEFT CALF · STEP 9 OF 23, "Front calf stays". **Judge:** is bolting from under the leg comfortable?
+- [ ] **Load** "Left calf" (`./play.command -- --stage=left_calf`). **Go to** LEFT CALF · STEP 9 OF 30, "Front calf stays". **Judge:** is bolting from under the leg comfortable?
 - [ ] **Load** "Left-leg docking" (`./play.command -- --stage=left_leg_dock`). **Go to** the leg as it docks. **Judge:** do the engine rings and hanger rails
   installed at the leg rig still look right? on the right leg the whole cradle appears.
 
@@ -1015,10 +1222,10 @@ Load "Left calf" (`./play.command -- --stage=left_calf`). The side stays appear 
 
 - [ ] **Load** the stage above. **Go to** the parts hall as soon as it loads, by the legs aisle. **Judge:** do the two calf shells
   look right lying on top of the shelves? The floor has room for only one of them clear of the head parts.
-- [ ] **Load** "Left calf" (`./play.command -- --stage=left_calf`). **Go to** LEFT CALF · STEP 16 OF 23, "Calf stays". **Judge:** is carrying the tall stays from the shelf ends comfortable?
-- [ ] **Load** "Left calf" (`./play.command -- --stage=left_calf`). **Go to** LEFT CALF · STEP 20 OF 23, "Deliver the Outer calf shell". **Judge:** is it clear from the page how to hand the leg
+- [ ] **Load** "Left calf" (`./play.command -- --stage=left_calf`). **Go to** LEFT CALF · STEP 16 OF 30, "Calf stays". **Judge:** is carrying the tall stays from the shelf ends comfortable?
+- [ ] **Load** "Left calf" (`./play.command -- --stage=left_calf`). **Go to** LEFT CALF · STEP 20 OF 30, "Deliver the Outer calf shell". **Judge:** is it clear from the page how to hand the leg
   from its leg clamps to the hip and foot clamps?
-- [ ] **Load** "Left calf" (`./play.command -- --stage=left_calf`). **Go to** LEFT CALF · STEP 22 OF 23, "Outer calf hatch". **Judge:** is it clear how to give the leg back to its clamps?
+- [ ] **Load** "Left calf" (`./play.command -- --stage=left_calf`). **Go to** LEFT CALF · STEP 22 OF 30, "Outer calf hatch". **Judge:** is it clear how to give the leg back to its clamps?
 
 New text:
 - Parts and places: "Outer calf stay", "Inner calf stay", "Inner calf shell", "Inner calf hatch", "Outer calf shell", "Outer calf hatch",
@@ -1078,7 +1285,7 @@ Swarm packet L1. The foot clamp, table lever and leg clamps used to refuse an un
 
 - Old → new: "Finish the leg first." → "Fit the ‹part› first." or "Seat the ‹part› with the crane.", for
   example "Fit the neck collar half first." and "Seat the detachable knee fork with the crane."
-- [ ] **Load** "Left-leg construction" (`./play.command -- --stage=left_leg_build`). **Go to** STEP 8 OF 57,
+- [ ] **Load** "Left-leg construction" (`./play.command -- --stage=left_leg_build`). **Go to** STEP 8 OF 58,
   "Deliver the knee fork", and aim at the foot clamp. **Judge:** does the refusal tell you what to do next?
 
 Known: between the last harness clamp bolt and its latches, the rig already names the hip lug. With a beam brace
@@ -2602,7 +2809,7 @@ User decision: "there should be no cylinder bench. sub-components should be buil
 workbench." The cylinder jig is gone from the Heavy Module Bay (bed, neutral wheel, clamp
 bar, three stations). Each PV-200 cartridge (1.49 m, too long for one 0.55 m stand) hangs
 **between a bench's two stands**, centred on the bench at 1.65 m and lying along it, rail
-up and valve toward you; either stand's TURN and TILT pods turn it, and a stand refuses
+up and valve toward you; it turns there in the hand (PT7, 2026-12-29), and a stand refuses
 work while a cartridge spans its bench. One cartridge per bench, three per batch; each
 cartridge's nine pages now run in a row (they alternated between three jig stations). The
 index pin needs only its rail (the rail is the neutral gauge), so the "Set the jig to
@@ -2626,7 +2833,7 @@ discarded. Not reviewed by eye: nobody has looked at a cartridge hanging over a 
 - [ ] Hang a barrel on a bench: does aiming between the two stands read as the place for it, and does the cartridge look held, 0.8 m over the pads?
 - [ ] Build a cartridge's nine pages on the bench. The parts now come from aisle 3's mouth (19 to 25 m away), one trolley trip for three cylinders.
 - [ ] Carry the finished cartridges to the hip at each dock. From the benches to a lift is about 26 m, against 5.5 m from the jig: about 90 s more walking over the six (56 s sprinting). Accepted for now (coordinator, 2026-12-23); judge it in play.
-- [ ] TURN and TILT on either stand's pod turn the cartridge. Both pods' dials follow it.
+- TURN and TILT pods on the stands: gone since 2026-12-29, the cartridge turns in the hand (PT7 above).
 - [x] **Approved (user, 2026-12-23):** index pin page goal "Set the jig to neutral, then drop the index pin into the rail." → "Drop the index pin into the rail."
 - [x] **Approved (user, 2026-12-23):** stage picker "Build three hip cylinders on the cylinder jig." → "Build three hip cylinders on the workbenches."; "Build three more hip cylinders on the jig." → "Build three more hip cylinders on the workbenches."
 - [x] **Approved (user, 2026-12-23):** stage-start refusal "Build cyl_1 on the cylinder jig." → "Build the first hip cylinder on a workbench." (no build id in player text; the second to sixth say "second" … "sixth").

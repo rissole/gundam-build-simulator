@@ -18,7 +18,10 @@ func run() -> void:
 	if not await begin("foot"):finish("CHEST_LIFT_GUARD");return
 	hoist=game.equipment.get_equipment("chest_lift")
 	await what_stands_on_it()
-	await loose_part()
+	# The band shoe stands above the machinery check's clearance.
+	# The blade ring lies flat below it.
+	await loose_part("bp-302")
+	await loose_part("bp-103")
 	await boom_and_save()
 	await open_pit()
 	await under_the_crane()
@@ -45,36 +48,40 @@ func turned_down(button: String, why: String, what: String) -> void:
 func what_stands_on_it() -> void:
 	var trolley: Node=game.equipment.get_equipment("parts_trolley");var home: Transform3D=trolley.global_transform
 	trolley._stand(Transform3D(Basis.IDENTITY,at(0,1.1)));await frames(4)
-	await turned_down("Down","Roll the parts trolley off the lift.","the trolley on the plate")
+	await turned_down("Down","Move the parts trolley","the trolley on the plate")
 	trolley._stand(home)
 	var platform: Node=game.equipment.get_equipment("mobile_platform");var parked: Transform3D=platform.global_transform
 	platform.global_transform=Transform3D(Basis.IDENTITY,at(-2.1,0));await frames(4)
-	await turned_down("Down","Move the mobile platform off the lift.","the mobile platform on the plate's edge")
+	await turned_down("Down","Move the mobile platform","the mobile platform on the plate's edge")
 	platform.global_transform=parked;await frames(4)
 	expect(hoist.action_error("down").is_empty(),"with both gone it may go down: "+hoist.action_error("down"))
-	expect(hoist._refusal(game.player,-1,"")=="Step out from under the lift frame.","the player's own refusal")
+	expect(hoist._refusal(game.player,-1,"")=="Step back","the player's own refusal")
 
-func loose_part() -> void:
-	var kind:="";var bins: Array=game.bins.keys();bins.sort()
-	for id in bins:
-		if game.model.definitions.parts[id].carry_class!="hand" or game.model.count_at(id,"bin")==0:continue
-		var bin: Node3D=game.bins[id];var aims: Vector3=game.storage.aim_point(bin)
-		await driver.stage_aim("at the shelf of "+id,aims,aims*Vector3(1,0,1)+bin.global_basis.z+Vector3.UP*.02)
-		# A shared shelf can offer a bare assembly before its loose stock.
-		if game.target.get("type")!="bin" or game.target.get("kind")!=id:continue
-		driver.tap(KEY_E);await frames(3)
-		if is_instance_valid(game.components.held_body):kind=id;break
+func loose_part(kind: String) -> void:
+	var bin: Node3D=game.bins[kind];var aims: Vector3=game.storage.aim_point(bin)
+	await driver.stage_aim("at the shelf of "+kind,aims,aims*Vector3(1,0,1)+bin.global_basis.z+Vector3.UP*.02)
+	expect(game.target.get("type")=="bin" and game.target.get("kind")==kind,"aim at the "+kind)
+	driver.tap(KEY_E);await frames(3)
 	var body: RigidBody3D=game.components.held_body
 	if body==null:expect(false,"a part to lay on the plate");return
 	driver.stage_pose("beside the lift",at(2.3,-.4));driver.look(at(1.5,-.2)+Vector3.UP*.6);await frames(4)
 	driver.tap(KEY_Q);await frames(30)
 	expect(not is_instance_valid(game.components.held_body),"Q lets go of the "+kind)
 	var size: AABB=SolidHandling.bounds(body)
-	body.global_transform=Transform3D(Basis.IDENTITY,at(1.64,0)+Vector3.UP*(.012-size.position.y)-Vector3(size.get_center().x,0,size.get_center().z))
-	body.linear_velocity=Vector3.ZERO;await frames(40)
-	await turned_down("Down","Move the loose ","the "+kind+" lying half on the floor")
-	body.global_transform=Transform3D(Basis.IDENTITY,at(1.2,0)+Vector3.UP*(.012-size.position.y)-Vector3(size.get_center().x,0,size.get_center().z))
+	var edge: float=hoist.cargo_decks()[0].bounds.end.x
+	var stand:=func(x: float):
+		body.global_transform=Transform3D(Basis.IDENTITY,at(x,0)+Vector3.UP*(.012-size.position.y)-Vector3(size.get_center().x,0,size.get_center().z))
+		body.linear_velocity=Vector3.ZERO
+		body.angular_velocity=Vector3.ZERO
+	stand.call(edge+size.size.x/2+.01)
 	await frames(40)
+	expect(hoist.action_error("down").is_empty(),kind+" clear of the plate by 10 mm")
+	stand.call(edge+.005)
+	await frames(40)
+	await turned_down("Down","Move the ","the "+kind+" lying half on the floor")
+	stand.call(1.2)
+	await frames(40)
+	expect(hoist.action_error("down").is_empty(),kind+" clear to ride on the plate")
 	var over: float=body.global_position.y
 	await aim("Down");driver.key(KEY_E)
 	for tick in 700:
@@ -89,7 +96,7 @@ func loose_part() -> void:
 		if hoist.height>=1.0:break
 	driver.key(KEY_E,false);await frames(20)
 	expect(hoist.height==1.0,"and comes up again: %.3f %s"%[hoist.height,hoist.blocked_reason])
-	body.global_position=at(3.0,2.2)+Vector3.UP*.3;await frames(20)
+	body.global_position=at(3.0,2.2 if kind=="bp-103" else 2.5)+Vector3.UP*.3;await frames(20)
 
 func hand_way() -> float:
 	var hand: Vector3=hoist.to_local(game.camera.global_position)-hoist.boom.position
@@ -144,7 +151,7 @@ func open_pit() -> void:
 		platform.drive(Vector2(0,-1),1.0/60);await frames(1)
 		if not platform.blocked_reason.is_empty():why=platform.blocked_reason
 	var front: float=platform.global_position.z-hoist.global_position.z+platform.spec.size[1]/2
-	expect(front>-1.6 and front<-1.39 and why=="Raise the chest lift first.","the mobile platform stops at its edge: %.2f %s"%[front,why])
+	expect(front>-1.6 and front<-1.39 and why=="Raise the chest lift","the mobile platform stops at its edge: %.2f %s"%[front,why])
 	platform.drive(Vector2(0,1),1.0/60);await frames(1)
 	expect(platform.blocked_reason.is_empty(),"and may back away: "+platform.blocked_reason)
 	platform.halt();platform.global_transform=parked;await frames(4)
@@ -159,9 +166,9 @@ func under_the_crane() -> void:
 		await frames(1)
 		if not hoist.blocked_reason.is_empty():break
 	var top: float=hoist.height
-	expect(hoist.blocked_reason=="Move the crane clear." and top<=.85 and top>.75,"the frame stops under the crane's load: %.3f %s"%[top,hoist.blocked_reason])
+	expect(hoist.blocked_reason=="Move the crane" and top<=.85 and top>.75,"the frame stops under the crane's load: %.3f %s"%[top,hoist.blocked_reason])
 	await frames(5)
-	expect(lamps(hoist._held) and hoist.rate==0.0 and game.hud.toast_label.text.contains("Move the crane clear."),"its lamps red, the reason told: "+game.hud.toast_label.text)
+	expect(lamps(hoist._held) and hoist.rate==0.0 and game.hud.toast_label.text.contains("Move the crane"),"its lamps red, the reason told: "+game.hud.toast_label.text)
 	body.free();await frames(6)
 	expect(hoist.moving and lamps(hoist._dark),"the load gone, it goes on, the button still held")
 	for tick in 600:

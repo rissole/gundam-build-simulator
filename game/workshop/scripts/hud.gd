@@ -5,12 +5,20 @@ extends CanvasLayer
 ## their nodes, state and methods stay reachable here under their original names.
 const SLATE = Color("202d35")
 const Icons = preload("res://scripts/screen_icons.gd")
+const Refusal = preload("res://scripts/refusal.gd")
 const BOLD = preload("res://assets/fonts/B612-Bold.ttf")
+## The "no" icon in the aimed prompt: the tag's red, light enough for slate.
+const REFUSED = Color("f07a6e")
+const REFUSAL_ICON := 16
+const QUIET_SECONDS := 5.0
+## How far up from the bottom of the screen the quiet panel stands.
+const QUIET_ABOVE := 180.0
 const ManualBrowser = preload("res://scripts/manual_browser.gd")
 const StagePicker = preload("res://scripts/stage_picker.gd")
 const ActionBar = preload("res://scripts/action_bar.gd")
 const ManualPanel = preload("res://scripts/manual_panel.gd")
 const PauseMenu = preload("res://scripts/pause_menu.gd")
+const RefusalTag = preload("res://scripts/refusal_tag.gd")
 var game: Node
 ## Set while E acts on a target whose prompt offered no E: refusals stay silent.
 var quiet_errors := false
@@ -22,11 +30,38 @@ var target_label: Label
 var target_panel: PanelContainer
 var target_action: HBoxContainer
 var target_key: PanelContainer
+## What the aimed work on a workbench offers beside its own prompt (offer_work()).
+var work_rows: Array[HBoxContainer] = []
 var target_action_label: Label
+## Why the aimed thing would refuse, beside the same small icon as the red banner.
+var target_refusal: HBoxContainer
+var target_refusal_label: Label
 var target_anchor: Vector2
 var target_layout_queued: bool = false
-var toast_label: Label
-var toast_panel: PanelContainer
+var quiet_label: Label
+var quiet_panel: PanelContainer
+## The red banner above the pockets (refusal_tag.gd).
+var refusal_tag: RefusalTag
+## Whether the last thing said was a refusal: it stands on the red banner, and
+## everything else in the quiet panel at the bottom.
+var refused := false
+## What the tag has to say, {"text", "left"}: the last refused press, and a reason nobody
+## pressed for, which comes back when the press's is done. That one's "holds", if valid,
+## says whether it still stands.
+var _pressed := {}
+var _told := {}
+## _told as the menu found it: it waits there for the hall, and the menu's own stays in it.
+var _waiting := {}
+var _in_menu := false
+## Seconds the quiet panel has left.
+var _quiet_left := 0.0
+## The last thing said, wherever it stands.
+var toast_label: Label:
+	get:
+		return refusal_tag.label if refused else quiet_label
+var toast_panel: Control:
+	get:
+		return refusal_tag if refused else quiet_panel
 var stage_picker: Control
 var crosshair: Label
 var grip_ring: Control
@@ -34,7 +69,18 @@ var fps_label: Label
 var fps_estimate: float = 0.0
 var fps_refresh: float = 0.0
 var browser: Control
-var toast_time: float = 0.0
+## Seconds the last thing said has left; 0 takes everything said away.
+var toast_time: float:
+	get:
+		return float(_said().get("left",0.0)) if refused else _quiet_left
+	set(value):
+		if value <= 0.0:
+			_quiet_left = 0.0
+			_pressed = {}
+			_told = {}
+			_show_said()
+		elif not refused:_quiet_left = value
+		elif not _said().is_empty():_said().left = value
 var tone = Color("ffba32")
 var muted = Color("b1bcc0")
 
@@ -204,6 +250,17 @@ func _ready() -> void:
 	target_action_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	target_action_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	target_action.add_child(target_action_label)
+	target_refusal = HBoxContainer.new()
+	target_refusal.add_theme_constant_override("separation",7)
+	target_content.add_child(target_refusal)
+	target_refusal.add_child(Icons.make("no",REFUSED,REFUSAL_ICON))
+	target_refusal_label = label("",15,Color("eeeae1"))
+	target_refusal_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	target_refusal_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	target_refusal.add_child(target_refusal_label)
+	# The label keeps the whole prompt, and draws the name without the reason.
+	target_label.visible_characters_behavior = TextServer.VC_CHARS_BEFORE_SHAPING
+	work_rows = [_key_row(target_content,"Click","Bring round"),_key_row(target_content,"R","Turn"),_key_row(target_content,"R","Let go")]
 	target_panel.hide()
 	crosshair = label("+",15,Color("dcebe7a6"))
 	root.add_child(crosshair)
@@ -213,19 +270,22 @@ func _ready() -> void:
 	crosshair.reset_size()
 	grip_ring = preload("res://scripts/grip_ring.gd").new()
 	root.add_child(grip_ring)
-	toast_panel = panel_at(root,Vector2(0.5,1),Rect2(-250,-180,500,0))
-	toast_panel.add_theme_stylebox_override("panel",style(SLATE,Color("a6bac322"),8))
-	toast_label = label("",15,tone)
-	toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	toast_panel.add_child(toast_label)
-	toast_panel.hide()
+	quiet_panel = panel_at(root,Vector2(0.5,1),Rect2(-250,-QUIET_ABOVE,500,0))
+	quiet_panel.add_theme_stylebox_override("panel",style(SLATE,Color("a6bac322"),8))
+	quiet_label = label("",15)
+	quiet_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	quiet_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	quiet_panel.add_child(quiet_label)
+	quiet_panel.hide()
 	pause_menu.build(root)
 	_make_fps_counter()
 	browser = ManualBrowser.new(self)
 	root.add_child(browser)
 	stage_picker = StagePicker.new(self)
 	root.add_child(stage_picker)
+	# Last, so a refusal also shows over the menus.
+	refusal_tag = RefusalTag.new()
+	root.add_child(refusal_tag)
 	if game.manual_progress != null:
 		game.manual_progress.updated.connect(step_panel.on_progress_updated)
 
@@ -252,19 +312,27 @@ func present_target(text: String, action_key: String = "", action_label: String 
 	target_action_label.text = action_label
 	target_panel.visible = not game.desktop_input.world_blocked() and (not text.is_empty() or not action_label.is_empty())
 	if not target_panel.visible:return
-	target_label.visible = not text.is_empty()
+	var reason: String = "" if valid else game.targeting.refusal
+	var title := text.trim_suffix(reason).trim_suffix("\n")
+	target_label.visible = not title.is_empty()
+	target_label.visible_characters = title.length()
+	target_refusal.visible = not reason.is_empty()
+	target_refusal_label.text = reason
 	target_action.visible = not action_label.is_empty()
 	target_key.visible = not action_key.is_empty()
 	target_key.get_child(0).text = action_key
 	target_action_label.add_theme_color_override("font_color",Color("f6f2e7") if valid else Color("eeeae1"))
 	var width: float = 0.0
-	for line in text.split("\n"):
+	for line in title.split("\n"):
 		width = maxf(width,target_label.get_theme_font("font").get_string_size(line,HORIZONTAL_ALIGNMENT_LEFT,-1,target_label.get_theme_font_size("font_size")).x)
 	if not action_label.is_empty():
 		width = maxf(width,target_action_label.get_theme_font("font").get_string_size(action_label,HORIZONTAL_ALIGNMENT_LEFT,-1,target_action_label.get_theme_font_size("font_size")).x+target_key.get_combined_minimum_size().x+7)
+	if not reason.is_empty():
+		width = maxf(width,target_refusal_label.get_theme_font("font").get_string_size(reason,HORIZONTAL_ALIGNMENT_LEFT,-1,target_refusal_label.get_theme_font_size("font_size")).x+REFUSAL_ICON+8)
 	var content_width = clampf(width,110,300)
 	target_label.custom_minimum_size.x = content_width
 	target_label.size = Vector2(content_width,0)
+	target_refusal_label.size = Vector2(content_width-REFUSAL_ICON-7,0)
 	target_action_label.size = Vector2(content_width-target_key.get_combined_minimum_size().x-7,0)
 	target_panel.custom_minimum_size.x = content_width+20
 	target_panel.size = Vector2(content_width+20,0)
@@ -274,6 +342,31 @@ func present_target(text: String, action_key: String = "", action_label: String 
 	if not target_layout_queued:
 		target_layout_queued = true
 		_fit_target.call_deferred()
+
+## Under the aimed prompt, or alone: a click brings the step's place on the work round, R takes
+## the work in hand and, tapped, lets go of it.
+func offer_work(brings: bool, turns: bool, lets_go: bool) -> void:
+	work_rows[0].visible = brings
+	work_rows[1].visible = turns
+	work_rows[2].visible = lets_go
+	if not brings and not turns and not lets_go:return
+	if not target_panel.visible:
+		target_label.hide();target_action.hide();target_refusal.hide()
+		target_panel.custom_minimum_size.x = 0
+		target_anchor = Vector2(-1,-1)
+		target_panel.show()
+	if not target_layout_queued:
+		target_layout_queued = true
+		_fit_target.call_deferred()
+
+func _key_row(parent: Control, key: String, action: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation",7)
+	row.add_child(keycap(key,15))
+	row.add_child(label(action,15))
+	parent.add_child(row)
+	row.hide()
+	return row
 
 func _fit_target() -> void:
 	target_layout_queued = false
@@ -335,9 +428,18 @@ func show_save_error(error: String) -> void:
 func show_pause(value: bool) -> void:
 	pause_panel.visible = value
 	pocket_bar.on_pause_changed(value)
+	# A red banner belongs to the hall or to the menu it came up in.
+	if value != _in_menu:
+		_in_menu = value
+		_pressed = {}
+		var kept := _waiting
+		_waiting = _told if value else {}
+		_told = {} if value else kept
+		refused = not _told.is_empty()
+		_show_said()
 	if value:
 		target_panel.hide()
-		toast_panel.hide()
+		quiet_panel.hide()
 	pause_menu.on_pause_changed(value)
 
 func refresh() -> void:
@@ -390,13 +492,78 @@ func handle_manual_browser_input(event: InputEvent) -> bool:
 			return true
 	return browser.visible
 
+## A refused press shows its reason on the red banner, and shakes it. A click acts on the thing
+## aimed at, so its reason is the one the prompt already shows, if any; a press for something
+## else, Q's drop, gives its own. A success stands in the quiet panel, and leaves a reason
+## nobody pressed for where it is.
 func toast(text: String, success: bool = false) -> void:
-	if quiet_errors and not success:return
-	toast_label.text = text
-	toast_label.add_theme_color_override("font_color",Color("f6f2e7") if success else tone)
-	toast_time = 5.0
+	if not success:
+		if quiet_errors:return
+		var prompted: bool = game.desktop_input.clicking and target_panel.visible and target_refusal.visible
+		var reason: String = target_refusal_label.text if prompted else _led(text)
+		var sent: Dictionary = game.targeting.refusal_way if prompted else Refusal.way(reason)
+		var up := RefusalTag.seconds(reason,false)
+		if _told.get("text","") == reason:
+			_told.left = maxf(_told.left,up)
+			_pressed = {}
+		else:_pressed = {"text":reason,"left":up}
+		_refuse(reason,true,sent)
+		return
+	refused = false
+	_pressed = {}
+	_show_said()
+	quiet_label.text = text
+	_quiet_left = QUIET_SECONDS
+
+## A refusal nobody just pressed for (a machine held by something in its way, a failed save, a
+## stage that couldn't start): the same tag without the shake, up long enough to read, or until
+## `holds` says that the reason is gone. A machine clears its reason as soon as its control is
+## let go, with the obstacle still there, so that is no sign of it.
+func tell(reason: String, holds: Callable = Callable()) -> void:
+	reason = _led(reason)
+	_told = {"text":reason,"left":RefusalTag.seconds(reason,true),"holds":holds}
+	_pressed = {}
+	_refuse(reason,false,Refusal.way(reason))
+
+## The reason as the player should read it: one that names a control names one that goes now.
+func _led(reason: String) -> String:
+	return game.equipment.lead(reason) if game.get("equipment") is EquipmentRegistry else reason
+
+## `sent` is the control that this very answer sends the player to, {} for none (refusal.gd).
+func _refuse(reason: String, shake: bool, sent: Dictionary) -> void:
+	refused = true
+	_quiet_left = 0.0
+	quiet_panel.hide()
+	_show_said(shake)
 	var guidance = game.get("manual_control_guidance")
-	if not success and is_instance_valid(guidance):guidance.heed(text)
+	if not is_instance_valid(guidance):return
+	Refusal.show(reason,sent)
+	guidance.heed(reason)
+
+## What the tag says now, {} for nothing.
+func _said() -> Dictionary:return _told if _pressed.is_empty() else _pressed
+
+func _show_said(shake: bool = false) -> void:
+	var said := _said()
+	# Said again while it shows, it stands where it is.
+	if not said.is_empty() and (shake or not refusal_tag.visible or refusal_tag.label.text != said.text):
+		refusal_tag.say(said.text,root.size,game.paused,shake)
+	refusal_tag.visible = not said.is_empty()
+
+func _step_said(delta: float) -> void:
+	if not _told.is_empty() and _told.holds.is_valid() and not _told.holds.call():
+		if _pressed.is_empty():_told.left = minf(_told.left,RefusalTag.FADE)
+		else:_told = {}
+	var said := _said()
+	if said.is_empty():
+		refusal_tag.hide()
+		return
+	said.left -= delta
+	refusal_tag.step(delta,said.left)
+	if said.left > 0.0:return
+	if is_same(said,_pressed):_pressed = {}
+	else:_told = {}
+	_show_said()
 
 func _process(delta: float) -> void:
 	pocket_bar.update_rope()
@@ -410,6 +577,10 @@ func _process(delta: float) -> void:
 		if fps_refresh >= 0.1:
 			fps_refresh = 0.0
 			fps_label.text = "%.1f FPS" % fps_estimate
+	_step_said(delta)
 	if game.paused:return
-	toast_time = maxf(0.0,toast_time-delta)
-	toast_panel.visible = toast_time > 0.0
+	_quiet_left = maxf(0.0,_quiet_left-delta)
+	quiet_panel.visible = _quiet_left > 0.0
+	# It never shrinks by itself after a longer text. Both at once, it stands on the red banner.
+	quiet_panel.size.y = 0
+	quiet_panel.position.y = refusal_tag.position.y-quiet_panel.size.y-8 if refusal_tag.visible else root.size.y-QUIET_ABOVE

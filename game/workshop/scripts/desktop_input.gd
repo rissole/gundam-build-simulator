@@ -11,11 +11,29 @@ const EquipmentButton = preload("res://scripts/equipment_button.gd")
 var _held_control: Dictionary = {}
 var _interact_held = false
 var _drag := {}
+## Work on a workbench in the hand: {"station", "button": the mouse button that holds it or 0 for
+## R, "latched": tapped, so it stays in hand by itself, "time": seconds held}, or {}.
+var _turn := {}
+## R let go sooner than this was a tap. Some laptops ignore the trackpad while a letter is down.
+const TAP = .26
+## While a click acts on the thing aimed at: a refusal gives the reason on its prompt (hud.gd toast()).
+var clicking := false
 ## After a spin that ended in hand: seconds its leftover pull is kept from the
 ## view, and its way (1 down the screen, -1 up).
 const PULL_SETTLE = .2
 var _pull_left := 0.0
 var _pull_way := 0
+## Zoom: camera degrees a mouse notch, and the narrowest and widest view.
+const ZOOM_STEP = 5.0
+const ZOOM_RANGE = [42.0,85.0]
+## A wheel event this long after the last one starts a new scroll, and counts for
+## at least this much of a notch: a slow mouse notch in Chrome on a Mac is 4 pixels.
+const SCROLL_REST_MSEC = 150
+const SCROLL_FIRST = .4
+## Whether a wheel event says how far it scrolled. The browser sends a trackpad's
+## every small scroll as a wheel press; on a Mac's desktop only a mouse sends those.
+var sized_wheel := not OS.has_feature("macos")
+var _scrolled_msec := -SCROLL_REST_MSEC
 # Browser pointer lock. Only menus free the mouse; see watch_pointer_lock().
 var _lock_wanted := false
 var _lock_held := false
@@ -85,6 +103,7 @@ func watch_pointer_lock(delta: float) -> void:
 	_unlocked_time += delta
 	if _unlocked_time < 0.2:return
 	_lock_held = false
+	_end_turn()
 	var esc = InputEventKey.new()
 	esc.physical_keycode = KEY_ESCAPE
 	esc.pressed = true
@@ -101,6 +120,7 @@ func physics(delta: float) -> void:
 	if not game.started or world_blocked():
 		release_control()
 		return
+	if not _turn.is_empty():_keep_turning(delta)
 	if dragging():
 		# A wheel's spin ends with E; it also keeps its hold handler ticking.
 		if _drag.has("key"):
@@ -126,6 +146,7 @@ func standing() -> bool:return bool(_held_control.get("stands",false))
 
 func release_control() -> void:
 	_end_drag()
+	_end_turn()
 	_release_interact()
 
 func _release_interact() -> void:
@@ -142,6 +163,12 @@ func handle(event: InputEvent) -> void:
 		fresh_interact = event.pressed and not event.echo and not _interact_held
 		_interact_held = event.pressed
 		if not event.pressed:_release_interact()
+	if event is InputEventKey and event.physical_keycode == KEY_R and not event.pressed and not _turn.is_empty() and _turn.button == 0 and not _turn.latched:
+		if _turn.time < TAP:_turn.latched = true
+		else:_end_turn()
+	if event is InputEventMouseButton and not event.pressed and not _turn.is_empty() and event.button_index==_turn.button:
+		_end_turn()
+		return
 	if event is InputEventMouseButton and not event.pressed and dragging() and event.button_index==_drag.get("button",-1):
 		_end_drag()
 		return
@@ -173,11 +200,13 @@ func handle(event: InputEvent) -> void:
 	if not game.started: return
 	if game.hud.handle_manual_browser_input(event):
 		_end_drag()
+		_end_turn()
 		game.jump_requested = false
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode == KEY_ESCAPE:
-			game.set_paused(not game.paused)
+			if _turn.is_empty():game.set_paused(not game.paused)
+			else:_end_turn()
 			game.get_viewport().set_input_as_handled()
 			return
 		if game.paused or dragging(): return
@@ -193,7 +222,11 @@ func handle(event: InputEvent) -> void:
 			KEY_9: game.model.select_pocket(8)
 			KEY_0: game.model.select_pocket(9)
 			KEY_C when not standing(): game.player_controller.crouch_on = not game.player_controller.crouch_on
+			KEY_R:
+				if not _turn.is_empty():_end_turn()
+				elif _held_control.is_empty():_grab_work(0)
 			KEY_E:
+				_end_turn()
 				if fresh_interact and game.target.get("input","")!="drag":_use_target(event.shift_pressed)
 			KEY_Q:
 				var rope = game.equipment.get_equipment("rope_access")
@@ -214,20 +247,48 @@ func handle(event: InputEvent) -> void:
 		game._update_target()
 	if game.paused: return
 	if event is InputEventMouseMotion:
-		if dragging():
+		if not _turn.is_empty():game.equipment.get_equipment("work_stands").turn(_turn.station,event.relative)
+		elif dragging():
 			if event.relative.is_zero_approx():return
 			_drag.controller.drag(_drag.action,event.relative)
 		else:game.player_controller.look(_without_pull(event.relative))
+	# A click lets go of tapped work and does nothing else. With R held it still fits a part.
+	if event is InputEventMouseButton and event.pressed and not _turn.is_empty() and event.button_index in [MOUSE_BUTTON_LEFT,MOUSE_BUTTON_RIGHT]:
+		if _turn.latched:_end_turn()
+		if _turn.is_empty() or _turn.button != 0 or event.button_index == MOUSE_BUTTON_RIGHT:return
 	if event is InputEventMouseButton and event.pressed and not dragging():
 		# macOS reports Control + left click as right + Control while crouching.
 		var control_click = (OS.has_feature("macos") or OS.has_feature("web_macos")) and event.button_index == MOUSE_BUTTON_RIGHT and event.ctrl_pressed
 		if event.button_index == MOUSE_BUTTON_LEFT or control_click:
 			if event.double_click:game._update_target()
+			clicking = true
 			if game.target.get("input","")=="drag":_begin_drag(event)
-			else:game.attach()
-		elif event.button_index == MOUSE_BUTTON_RIGHT:_grab_work()
-		elif event.button_index == MOUSE_BUTTON_WHEEL_UP: game.camera.fov = maxf(42,game.camera.fov-5)
-		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN: game.camera.fov = minf(85,game.camera.fov+5)
+			elif not _bring_round():game.attach()
+			clicking = false
+		elif event.button_index == MOUSE_BUTTON_RIGHT:_grab_work(MOUSE_BUTTON_RIGHT)
+	if not dragging():zoom_with(event)
+
+## Zooms if `event` is a wheel, or two fingers scrolling or pinching on a Mac's trackpad, on the
+## desktop: a browser sends both as a wheel, whose unit the scroll shares. Also for a modal handler
+## that leaves the player the view (the crane).
+func zoom_with(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_WHEEL_UP:_zoom(-_notches(event))
+		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:_zoom(_notches(event))
+	elif event is InputEventPanGesture:_zoom(event.delta.y)
+	elif event is InputEventMagnifyGesture and event.factor > 0.0:
+		game.camera.fov = clampf(game.camera.fov/event.factor,ZOOM_RANGE[0],ZOOM_RANGE[1])
+
+func _zoom(notches: float) -> void:
+	game.camera.fov = clampf(game.camera.fov+clampf(notches,-1.0,1.0)*ZOOM_STEP,ZOOM_RANGE[0],ZOOM_RANGE[1])
+
+## How much of a mouse notch a wheel event is. Counting each as a whole one, a
+## single swipe on a trackpad ran the zoom from end to end in the browser.
+func _notches(event: InputEventMouseButton) -> float:
+	var now := Time.get_ticks_msec()
+	var first := now-_scrolled_msec >= SCROLL_REST_MSEC
+	_scrolled_msec = now
+	return maxf(event.factor,SCROLL_FIRST if first else 0.0) if sized_wheel else 1.0
 
 ## E at the aimed target: latch a hold control, otherwise interact.
 func _use_target(shift: bool) -> void:
@@ -262,21 +323,38 @@ func _begin_drag(event: InputEventMouseButton) -> void:
 		return
 	_capture_drag(target.controller,target.action,event.button_index)
 
-func _grab_work() -> void:
-	# Use the visible workpiece even when a slot preview owns the left click.
-	var nearest: float = game.REACH
-	var station := ""
-	for id in game.builds:
-		var location: String = game.model.assemblies[id].location
-		if not location.begins_with("station:"):continue
-		var hit = game.targeting.assembly_discovery_hit(id)
-		if hit == null:continue
-		var distance: float = game.camera.global_position.distance_to(hit)
-		if distance <= nearest:
-			nearest = distance
-			station = location.get_slice(":",1)
-	if not station.is_empty():
-		_capture_drag(game.equipment.get_equipment("work_stands"),"both:"+station,MOUSE_BUTTON_RIGHT)
+## Takes the work under the crosshair in hand, even when a slot preview owns the left click.
+func _grab_work(button: int) -> void:
+	var stands: Node = game.equipment.get_equipment("work_stands")
+	var station: String = stands.aimed(true) if stands != null else ""
+	if station.is_empty() or stands.freedom(station) == null:return
+	_release_interact()
+	stands.take(station)
+	_turn = {"station":station,"button":button,"latched":false,"time":0.0}
+
+## The hold whose work is in the hand, or "".
+func turning() -> String:return _turn.get("station","")
+
+## Whether it stays there by itself, R having been tapped.
+func turn_latched() -> bool:return _turn.get("latched",false)
+
+func _keep_turning(delta: float) -> void:
+	_turn.time += delta
+	var stands: Node = game.equipment.get_equipment("work_stands")
+	# GUI controls may consume the release before handle() sees it.
+	var down: bool = game.automated_test or _turn.latched or (Input.is_physical_key_pressed(KEY_R) if _turn.button == 0 else Input.is_mouse_button_pressed(_turn.button))
+	if not down or not stands.holds(_turn.station):_end_turn()
+	else:stands.snap(_turn.station,game.player_controller.movement_pressed(KEY_SHIFT))
+
+func _end_turn() -> void:
+	if _turn.is_empty():return
+	game.equipment.get_equipment("work_stands").let_go(_turn.station)
+	_turn = {}
+
+## A click at the work for a place the work itself hides (work_stands.gd bring_aimed()).
+func _bring_round() -> bool:
+	var stands: Node = game.equipment.get_equipment("work_stands")
+	return stands != null and _turn.is_empty() and stands.bring_aimed()
 
 func _capture_drag(controller: Node, action: String, button: int) -> void:
 	_release_interact()

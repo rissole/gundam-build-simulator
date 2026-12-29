@@ -3,6 +3,7 @@ extends "res://tests/kit/harness.gd"
 ## tiny fixture. No workshop construction, walked acceptance or rendered review.
 const Guidance = preload("res://scripts/manual_control_guidance.gd")
 const Objectives = preload("res://scripts/manual_objectives.gd")
+const Refusal = preload("res://scripts/refusal.gd")
 class Progress extends RefCounted:
 	signal updated
 	var _queued=false
@@ -17,8 +18,10 @@ class Components extends RefCounted:
 class Fixture extends "res://scripts/equipment.gd":
 	var entries: Array[Dictionary]=[]
 	var unavailable: Array=[]
+	var ghost_box: Variant=null
 	func controls() -> Array[Dictionary]:return entries
 	func action_error(action: String) -> String:return "Unavailable" if action in unavailable else ""
+	func manual_target(_objective: Dictionary) -> Variant:return ghost_box
 class Supports extends "res://scripts/module_supports.gd":
 	var entries: Array[Dictionary]=[]
 	func controls() -> Array[Dictionary]:return entries
@@ -45,10 +48,6 @@ class Crane extends "res://scripts/service_crane.gd":
 class HeldInput extends RefCounted:
 	var held: Dictionary={}
 	func held_control() -> Dictionary:return held
-## The held part's cue, offering a stand's TURN dial while every seat faces away.
-class TurnCue extends Node:
-	var controls: Array=[]
-	func turn_controls() -> Array:return controls
 class World extends Node3D:
 	const WORLD_MASK=15
 	const SNAP_DISTANT_COLOR=Color(1.0,0.78,0.12,0.55)
@@ -148,6 +147,39 @@ func mappings(node: Node3D) -> void:
 	crane.guided_node=shoulder
 	expect(selected(shoulder,"transfer_weight").is_empty(),"Shoulder crane operation has no cue")
 
+## A machine's ghost never takes the arrow from the control that moves it (playtest
+## 2026-12-29, "Raise the core prop"): only once that is in hand, or nothing is left to
+## take hold of. Of two controls the arrow keeps to one while they are about as near.
+func ghost_after_control(cue, machine: Fixture, control: Dictionary, node: Node3D) -> void:
+	var marker=cue.cue_marker
+	var ghost:=AABB(Vector3(-1.4,-.2,-4.2),Vector3(.4,.4,.4))
+	machine.ghost_box=ghost;cue.update()
+	expect(cue.marked==node and marker.pointed==node.global_position,"With a ghost to bring the machine to, the arrow is on the control")
+	game.target={"controller":machine,"action":control.action};cue.update()
+	expect(marker.pointed==node.global_position,"and still while the control is only aimed at")
+	game.target={};game.desktop_input.held={"controller":machine,"action":control.action};cue.update()
+	expect(cue.marked==null and marker.marker.visible and marker.pointed==ghost.get_center(),"In hand, the arrow goes to the ghost")
+	game.desktop_input.held={};cue.update()
+	expect(marker.pointed==node.global_position,"Let go before it is there, the arrow comes back to the control")
+	machine.unavailable=[control.action];cue.update()
+	expect(marker.pointed==ghost.get_center(),"While the machine runs by itself and takes no hand, the arrow is on the ghost")
+	var clear:=mesh();clear.position=Vector3(.3,0,-2)
+	machine.entries.append(entry(machine,"clear",clear))
+	Refusal.show("Clear it",{"machine":"fixture","way":["clear"]});cue.heed("Clear it");cue.update()
+	expect(marker.pointed==ghost.get_center() and cue.visible_controls.has(clear),"A control a refusal named just before glows, the arrow still on the ghost")
+	cue.lit_left=0.0;machine.entries.pop_back();clear.free()
+	machine.unavailable=[];machine.ghost_box=null
+	var second:=mesh();second.position=Vector3(.4,0,-2)
+	var twin:=entry(machine,"second",second);twin["manual_command"]=control.manual_command
+	machine.entries.append(twin)
+	var marks: Array=[]
+	for tick in 60:
+		game.camera.position.x=.2+.2*sin(tick*.7);cue.update();marks.append(marker.pointed)
+	expect(marks.all(func(at):return at==marks[0]),"Between two controls about as near, the arrow keeps to one as the player shifts")
+	game.camera.position.x=1.4;cue.update()
+	expect(cue.marked==second,"Gone over to the other, it moves there")
+	machine.entries.erase(twin);second.free();game.camera.position=Vector3.ZERO
+
 func run() -> void:
 	game=World.new();root.add_child(game)
 	game.camera=Camera3D.new();game.add_child(game.camera)
@@ -178,12 +210,6 @@ func run() -> void:
 	expect(cue.visible_controls==[node],"Undo and loaded/restaged manual updates restore the cue")
 	game.manual_progress.definition={"objectives":[{"op":"fit","slots":["pin"]}]};game.manual_progress.updated.emit();cue.update()
 	expect(cue.visible_controls.is_empty(),"An earlier fitting objective supersedes the machine action")
-	var dial=mesh();var turn_cue=TurnCue.new();game.add_child(turn_cue);game.manual_placement_guidance=turn_cue
-	turn_cue.controls=[entry(machine,"turn:prep",dial)];cue.update()
-	expect(cue.visible_controls==[dial],"While every seat faces away on a stand, the fitting objective cues the stand's TURN dial")
-	turn_cue.controls=[];cue.update()
-	expect(cue.visible_controls.is_empty(),"Once a seat comes round, the dial's cue goes")
-	game.manual_placement_guidance=null
 	game.manual_progress.definition={"objectives":[{"op":"seat","slot":"shin","via":{"machine":"fixture","command":control.manual_command}}]};game.manual_progress.updated.emit();cue.update()
 	expect(cue.visible_controls==[node],"Seat-via objective resolves its typed machine action")
 	game.manual_progress.locked=true;game.manual_progress.updated.emit();cue.update()
@@ -196,16 +222,18 @@ func run() -> void:
 	node.hide();cue.update();expect(cue.visible_controls.is_empty(),"Hidden handles cannot leave a stale cue")
 	node.show();game.camera.position=Vector3(0,0,200);cue.update();expect(cue.visible_controls==[node],"A control 200 m away keeps its cue: there is no range limit")
 	var marker=cue.cue_marker
-	expect(cue.marked==node and marker.marker.visible and absf(marker.marker.global_position.x)<.01 and marker.marker.global_position.y>.05,"From afar, the shared marker cone hovers over the cued control")
-	expect(marker.material.shader==material.shader and material.shader==preload("res://scripts/manual_cue_marker.gd").GLOW,"Control cue, marker and part destinations share one glow shader")
+	expect(cue.marked==node and marker.marker.visible and marker.pointed==node.global_position and absf(marker.marker.position.x-game.camera.unproject_position(node.global_position).x)<1.0 and marker.marker.covers().end.y<game.camera.unproject_position(node.global_position).y,"From afar, the shared arrow stands over the cued control")
+	expect(material.shader==preload("res://scripts/manual_cue_marker.gd").GLOW,"Control cue and part destinations share one glow shader")
 	game.camera.position=Vector3.ZERO;game.camera.rotation.y=PI;cue.update();expect(cue.visible_controls.is_empty(),"Offscreen controls have no cue")
 	game.camera.position=Vector3(0,0,10);cue.update()
 	expect(cue.marked==node and marker.edge_arrow.visible,"Behind the player, the shared edge arrow points to the cued control")
 	game.camera.position=Vector3.ZERO;game.camera.rotation.y=0;cue.update()
-	expect(cue.visible_controls==[node] and not marker.marker.visible and not marker.edge_arrow.visible,"In reach and in view, the cone and arrow hide and the glow stays")
-	game.camera.position=Vector3(0,0,30);game.target={"controller":machine,"action":control.action};cue.update()
-	expect(cue.marked==null and not marker.marker.visible,"Aiming at the cued control means it has been found: no marker")
-	game.target={};game.camera.position=Vector3.ZERO;cue.update()
+	expect(cue.visible_controls==[node] and marker.marker.visible and marker.pointed==node.global_position and not marker.edge_arrow.visible,"In reach and in view, the cone stays on the control with its glow")
+	game.target={"controller":machine,"action":control.action};cue.update()
+	expect(cue.marked==node and marker.marker.visible and marker.pointed==node.global_position,"Aimed at, the control keeps the cone until it is in hand")
+	game.target={}
+	await ghost_after_control(cue,machine,control,node)
+	cue.update()
 	game.interaction_outline.focus(node);cue.update();expect(cue.visible_controls.is_empty(),"Meaningful interaction focus takes priority over guidance")
 	game.interaction_outline.clear();cue.update()
 	var blocker=StaticBody3D.new();game.add_child(blocker);blocker.position=Vector3(0,0,-1)

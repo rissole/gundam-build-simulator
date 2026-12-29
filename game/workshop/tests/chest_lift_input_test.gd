@@ -183,7 +183,7 @@ func all_round_taken() -> void:
 		return crate)
 	await driver.frames(4)
 	await to_ladder()
-	expect(shown().contains("Roll the parts trolley away from the pit ladder."),"with no free floor round the pit it names the trolley: "+shown())
+	expect(shown().contains("Move the parts trolley"),"with no free floor round the pit it names the trolley: "+shown())
 	driver.tap(KEY_E)
 	await driver.frames(5)
 	expect(feet().y < -1.5,"and the player stays in the pit")

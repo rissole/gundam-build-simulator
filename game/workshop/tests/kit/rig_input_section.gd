@@ -259,14 +259,14 @@ func clamps(id: String, label: String, verb: String, way: int = 1, finish: Dicti
 	await heave(way*420.0,24,20)
 	var over: bool=rail.kit.grab.get("spent",false)
 	await let_go();await frames(6)
-	var running: bool=rail.moving and rail.service_goal==(5.0 if verb=="Release" else 0.0)
+	var running: bool=rail.moving and rail.service_goal==(5.0 if verb=="Open" else 0.0)
 	expect(over and running,label+": over centre, the clamps run by themselves (over %s, release %.2f) %s"%[over,rail.release,rail.blocked_reason])
 	if not over or not running:return false
 	if not finish.is_empty():
 		await step_off();await supply(rail,finish)
 		return true
 	await travel(240,at_rest)
-	expect(not rail.moving and rail.release==(5.0 if verb=="Release" else 0.0),label+": they finish (release %.2f) %s"%[rail.release,rail.blocked_reason])
+	expect(not rail.moving and rail.release==(5.0 if verb=="Open" else 0.0),label+": they finish (release %.2f) %s"%[rail.release,rail.blocked_reason])
 	return not rail.moving
 
 ## The roll ring in hand pulled `degrees` of its arc (negative: pushed up) by the

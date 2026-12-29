@@ -17,6 +17,7 @@ extends RefCounted
 ##   kit_status(id) -> String       "driving" while a blow still moves the work
 ##   kit_way(id, from, to) -> String  what is in the bar's way between two swings
 const RigKit = preload("res://scripts/rig_kit.gd")
+const Refusal = preload("res://scripts/refusal.gd")
 const MODEL = "swing_ram"
 ## The model's own measures (models/rig-kit/build.py): top pins to the bar's
 ## axis, the slings' length and where their lugs are above the axis.
@@ -164,14 +165,14 @@ func _land() -> void:
 ## The bar moves to `to` unless something is in its way; then it stops there.
 func _go(to: float) -> void:
 	if is_equal_approx(to,x):return
-	var reason: String = kit.machine.kit_way(id,x,to)
+	var reason: String = Refusal.asked(kit.machine.kit_way.bind(id,x,to))
 	if reason.is_empty():x = to;stopped = false;return
 	v = 0.0
 	if stopped:return
 	stopped = true
 	kit._play(id,"thud",-6)
 	if held:kit._refuse(id,1,reason)
-	elif kit.game.get("hud") != null:kit.game.hud.toast(reason)
+	elif kit.game.get("hud") != null:kit.game.hud.tell(reason)
 
 ## The bar's frame under the pins, `at` along its arc.
 func frame(at: float) -> Transform3D:

@@ -13,11 +13,11 @@ func run() -> void:
 	await frames(4)
 	expect(winder.finished(COIL),"setup: the first coil is finished")
 	await supply(LAST,"prep7",2)
-	await turn_to("prep7","tilt",PI)
+	await pose_to("prep7",FRONT_UP)
 	await fit(LAST,page_slots(LAST,2)[0])
 	await frames(3)
 	expect(winder.reel_stand(LAST) == "prep8" and winder._reels.has(LAST),"the reel hangs on the other stand")
-	await at_dial("prep7")
+	await at_crank("prep7")
 	driver.key(KEY_E)
 	var ticks := 0
 	while winder.turns_of(LAST,"inner") < 6.0 and ticks < 600:
@@ -33,7 +33,7 @@ func run() -> void:
 	expect(page_done(LAST,2) and not page_done(LAST,4),"its inner page ticks; the outer one waits")
 	Staging.fill(game,LAST,page_slots(LAST,3))
 	await frames(4)
-	await at_dial("prep7")
+	await at_crank("prep7")
 	await wind(LAST,"outer",12.0)
 	await frames(8)
 	expect(winder.turns_of(LAST,"outer") == 12.0 and page_done(LAST,4),"wound by the hold, the last coil's outer layer page ticks")

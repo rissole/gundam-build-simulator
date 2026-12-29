@@ -32,7 +32,7 @@ func wire() -> void:
 		driver.select_kind("lg-521");await frames(2)
 		if not await fit("clamp_%d"%n,3):return
 	expect(not latches.action_error("clamp_1").is_empty(),"a latch waits for its bolt: "+latches.action_error("clamp_1"))
-	await holes_named()
+	await holes_answer()
 	for n in [1,2,3,4]:
 		if not await hardware("clamp_%d"%n,1):return
 		if n==1:
@@ -60,21 +60,21 @@ func wire() -> void:
 	slots["clamp_4/bolt_1"]=bolt
 
 ## Clamps on but not bolted and a wrong screw in the hand: a straight aim at a
-## bolt hole names its washer, though the clamp's latch hangs close by.
-func holes_named() -> void:
+## bolt hole says that it is the wrong one, though the clamp's latch hangs close by.
+func holes_answer() -> void:
 	game.model.stock_pocket("s-36140");await frames(2)
 	driver.select_kind("s-36140");await frames(2)
 	expect(game.model.selected_kind()=="s-36140","a wrong screw is selected")
 	for sid in ["clamp_1/washer_1","clamp_2/washer_1"]:
-		var stands:=places(sid,24);var named:=0;var said:={}
+		var stands:=places(sid,24);var told:=0;var said:={}
 		for feet in stands:
 			driver.stage_pose(sid,feet);await frames(1)
 			driver.look(game.components.slot_point(LEG,sid));await frames(2)
 			var text: String=game.hud.target_label.text
-			if text.ends_with("the W-12 washer."):named+=1
+			if text=="Wrong part" and game.target.get("sid","")==sid:told+=1
 			else:said[text]=true
-		print("HOLE %s named from %d of %d places"%[sid,named,stands.size()])
-		expect(named*20>=stands.size()*19 and named>0,"%s names its washer from %d of %d places, else %s"%[sid,named,stands.size(),str(said.keys())])
+		print("HOLE %s answers from %d of %d places"%[sid,told,stands.size()])
+		expect(told*20>=stands.size()*19 and told>0,"%s refuses the wrong screw from %d of %d places, else %s"%[sid,told,stands.size(),str(said.keys())])
 
 ## Each connection is also in plain sight from somewhere to stand beside it: the
 ## game's own targeting lets a click through the leg's body, this doesn't.

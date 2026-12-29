@@ -61,10 +61,11 @@ def stocked():
 def size(family): return [1000 * v for v in data()["parts"][family.lower()]["collision_shapes"][0]["size"]]
 
 
-def triangles(family):
+def triangles(family, doc=None):
     """The drawn part's faces, metres in its model's frame."""
-    seat = next(s for s in data()["sources"].values() if s["family"] == family)
-    parts, blob = read(core_storage.ASSETS.parent / data()["models"][seat["model"]].removeprefix("res://"))
+    doc = doc or data()
+    seat = next(s for s in doc["sources"].values() if s["family"] == family)
+    parts, blob = read(core_storage.ASSETS.parent / doc["models"][seat["model"]].removeprefix("res://"))
     node = next(n for n in parts["nodes"] if n["extras"]["instance_id"] == seat["node"])
 
     def values(index, form, many):
@@ -75,9 +76,9 @@ def triangles(family):
         yield from ([points[k] for k in i[n:n + 3]] for n in range(0, len(i), 3))
 
 
-def bearing(family, stands):
+def bearing(family, stands, doc=None):
     """The rail a leaning part rests on, [up, back of its middle]: two thirds up, its face where the drawn part comes furthest back over the rail's 30 mm."""
-    turn = euler_basis(stands["rotation"]); faces = [[[sum(row[k] * p[k] for k in range(3)) for row in turn] for p in face] for face in triangles(family)]
+    turn = euler_basis(stands["rotation"]); faces = [[[sum(row[k] * p[k] for k in range(3)) for row in turn] for p in face] for face in triangles(family, doc)]
     low, back, front = (f(p[i] for face in faces for p in face) for f, i in ((min, 1), (min, 2), (max, 2))); tall = max(p[1] for face in faces for p in face) - low
     up = round(.66 * tall, 4); reached = []
     for face in faces:

@@ -17,7 +17,7 @@ const STOPS={"outer_stop":["lg-155","washer","h-24070",2],"inner_stop":["lg-155"
 const HIP={"collar_1":["lg-125","washer","h-24070",2],"collar_2":["lg-125","washer","h-24070",2],
 	"outer_lug":["lg-240-l","washer","lg-m24-100",2],"inner_lug":["lg-242-l","washer","lg-m24-100",2]}
 ## What a page's refusals say while its joint is open.
-const LUG_FIRST={"outer_stay":"Fit the outer hip lug first.","inner_stay":"Fit the inner hip lug first."}
+const LUG_FIRST={"outer_stay":"Outer hip lug first","inner_stay":"Inner hip lug first"}
 ## Mesh -> its triangle tree and its corners, kept between looks.
 var trees: Dictionary={}
 var faces: Dictionary={}
@@ -137,7 +137,7 @@ func run() -> void:
 			if not await fit("inner_stay/"+step[1]+str(n),3):finish_as("LEG_ARMOUR_INPUT");return
 	expect(filled("inner_stay/bolt_1") and filled("inner_stay/bolt_2") and not filled("outer_stay"),"both inner stay bolts are in, each after its washer; the outer stay is still off")
 	expect(crane._ready_error("inner_cheek").is_empty(),"its stay bolted, the inner plate may come: "+crane._ready_error("inner_cheek"))
-	expect(rail_refuses("Fit the outer thigh stay first."),"the foot clamp keeps hold of the leg while armour is missing")
+	expect(rail_refuses("Outer thigh stay first"),"the foot clamp keeps hold of the leg while armour is missing")
 
 	# Half-fitted armour survives a save, and nothing more appears with it.
 	var before: Array=shown()
@@ -175,10 +175,10 @@ func hip_end() -> bool:
 	for sid in LUG_FIRST:
 		var refused: String=game.model.placement_error(LEG,sid,game.model.definitions.assemblies[LEG].slots[sid].pose_source)
 		expect(refused==LUG_FIRST[sid],"the stay that covers a lug's bolts waits for it: "+refused)
-	expect(rail_refuses("Fit the neck collar half first."),"the leg can't leave the rig without its hip end")
+	expect(rail_refuses("Neck collar half first"),"the leg can't leave the rig without its hip end")
 	for page in [["collar_1","collar_2"],["outer_lug"],["inner_lug"]]:
 		expect(asks(page[0])=="fit","the manual asks for "+str(page)+": "+asks(page[0]))
-		if page==["inner_lug"]:expect(rail_refuses("Fit the inner hip lug first."),"the foot clamp names the part the inner lug's page asks for")
+		if page==["inner_lug"]:expect(rail_refuses("Inner hip lug first"),"the foot clamp names the part the inner lug's page asks for")
 		for sid in page:
 			game.components.collect(HIP[sid][0]);await frames(4)
 			if not await fit(sid,30):return false
@@ -221,7 +221,7 @@ func knee() -> bool:
 		if sid=="kneecap_bracket":
 			# Its place is where the beam braces' shoes slide back to.
 			var error: String=stages.command(braces,"stow:left_leg:beam:inboard")
-			expect(error.is_empty() and game.equipment.slot_state_error(LEG,sid)=="Slide both beam flange braces home.","the bracket waits for the beam braces: "+error+game.equipment.slot_state_error(LEG,sid))
+			expect(error.is_empty() and game.equipment.slot_state_error(LEG,sid)=="Lock the beam flange braces","the bracket waits for the beam braces: "+error+game.equipment.slot_state_error(LEG,sid))
 			error=stages.command(braces,"engage:left_leg:beam:inboard")
 			expect(error.is_empty(),"the brace goes home again: "+error)
 			driver.stage_pose("floor",Vector3(8,.1,6));await frames(2)
@@ -233,7 +233,7 @@ func knee() -> bool:
 		var scene: Array=await looked()
 		if sid=="kneecap_bracket":
 			var held: String=game.equipment.control_error(braces,"stow:left_leg:beam:inboard")
-			expect(held=="Leave the kneecap bracket in place.","the bracket keeps the beam braces home: "+held)
+			expect(held=="Held by the kneecap bracket","the bracket keeps the beam braces home: "+held)
 		if not await bolt_on(sid,scene):return false
 	var low:={};for sid in crouched:low[sid.right(1)]=true
 	expect(low.keys()==["2","4"],"the bracket's bolts 1 and 3 go in standing, 2 and 4 crouched: "+str(crouched))
@@ -250,7 +250,7 @@ func knee() -> bool:
 func stops() -> bool:
 	var braces: Node=game.equipment.get_equipment("joint_restraints")
 	var brace: String="left_leg:knee:outboard"
-	expect(asks("outer_stop")=="fit" and braces.action_error("engage:"+brace)=="Bolt on both knee stops first.","the knee braces wait for the stops: "+asks("outer_stop")+braces.action_error("engage:"+brace))
+	expect(asks("outer_stop")=="fit" and braces.action_error("engage:"+brace)=="Knee stops first","the knee braces wait for the stops: "+asks("outer_stop")+braces.action_error("engage:"+brace))
 	for sid in STOPS:
 		game.components.collect("lg-155");await frames(4)
 		if not await fit(sid,30):return false

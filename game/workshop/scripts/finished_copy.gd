@@ -5,13 +5,19 @@ const Staging = preload("res://scripts/supplied_progress.gd")
 const Names = preload("res://scripts/player_names.gd")
 var game: Node
 
-func _init(workshop: Node) -> void:game = workshop
+## Only the bench steps may be exchanged when a crane trip follows.
+var permitted: Array
+
+func _init(workshop: Node, slots: Array = []) -> void:
+	game = workshop
+	permitted = slots
 
 ## Kind -> how many of it `build` still needs.
 func _needed(build: String) -> Dictionary:
 	var slots: Dictionary = game.model.definitions.assemblies[game.model.assemblies[build].definition].slots
 	var result := {}
 	for sid in slots:
+		if not permitted.is_empty() and sid not in permitted:continue
 		if str(game.model.assemblies[build].slots[sid]).is_empty():result[slots[sid].accepts] = result.get(slots[sid].accepts,0)+1
 	return result
 
@@ -29,8 +35,8 @@ func shortage(build: String) -> String:
 	for kind in needed:
 		var part := Names.inline(Names.part(game.model,kind))
 		var free: int = game.model.count_at(kind,"bin")+game.model.count_at(kind,"pocket")+_lying(kind,needed[kind]).size()
-		if free < needed[kind]:return "Return the %s to stock first."%part
-		if game.model.definitions.parts[kind].carry_class == "pocket" and game.model.pocket_for(kind) < 0 and not game.model.pockets.has(""):return "Empty a pocket for the %s first."%part
+		if free < needed[kind]:return Names.line(part)+" missing"
+		if game.model.definitions.parts[kind].carry_class == "pocket" and game.model.pocket_for(kind) < 0 and not game.model.pockets.has(""):return "Pockets full"
 	return ""
 
 ## Exchange a bare build in the hands or on its workbench for a finished one. Parts come off the shelves and out of the pockets, then off the floor.
@@ -53,7 +59,7 @@ func complete(build: String) -> void:
 			game.loose[uid].queue_free()
 			game.loose.erase(uid)
 	assembly.location = "station:fill"
-	Staging.fill(game,build)
+	Staging.fill(game,build,permitted)
 	assembly.location = where
 	game.model.selected_pocket = selected
 	game.model.set_block_signals(false)

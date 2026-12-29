@@ -154,7 +154,7 @@ turns the stand over, a lever runs the keel slide out or in, couplings plug in t
 services and the cassette ends, and each fitted armour panel's captive screws are
 pressed one at a time. The six hip cylinders are built on the workbenches: a
 1.49 m cartridge hangs between a bench's two stands (the bench's long hold,
-`bench_N_span`), and either stand's pods turn it. Its kit cart and barrel rack
+`bench_N_span`), and turns there in the hand. Its kit cart and barrel rack
 stand beside the benches ([design](../../design/game/rig-redesign/hip-cylinders-on-workbench.md)).
 The side galleries come from the platform kit (`scripts/platform_kit.gd`, data
 `equipment.platforms`): decks on posts with base plates, ochre rails on the outer
@@ -515,10 +515,11 @@ Backpack hinge access remains an open design challenge.
 | Left click | Attach the selected small part, or place the carried component/assembly |
 | Q | While clipped on a floor, unclip; hanging with full hands, drop; otherwise set down the carried component or assembly |
 | B | Clear the selected pocket anywhere; its stack returns to storage |
-| Right-drag a suspended part | Move sideways to turn and up or down to tilt. Your view stays fixed until release. |
-| Left-drag a stand control | Use the flat dial for TURN or the upright wheel for TILT. Both drag modes pause walking and keep your aim steady. |
-| Double-click TURN or TILT | Reset just that axis |
-| Mouse wheel | Inspect zoom |
+| Right-drag work on a workbench | The same as holding R |
+| Hold R at work on a workbench, then the mouse | Turn it any way; the near side follows the hand and the view holds still. A tap of R keeps hold until R, a click or Esc |
+| Hold Shift while turning | Snap to eighths of a turn |
+| Click a place the work hides | Bring it round; the next click fits |
+| Mouse wheel, or two fingers on a trackpad | Inspect zoom |
 | Tab | Show/hide the current step panel |
 | M | Open/close the manual; Escape also closes it. ↑/↓ select a step, Enter tracks it |
 | Page Up / Page Down | Scroll steps that still use prose |
@@ -531,8 +532,8 @@ Each of the ten pockets holds one small-part type, with up to 20 copies per stac
 - Metre-scale source geometry: the preserved 745-mesh foot, with 135 active identities in the foot build, plus procedural leg, hip assembly, torso, arm and head blockouts.
 - One final-assembly hangar hosts the whole build: parts hall and workbenches, foot bay, gantry, indexed leg holder, personnel lifts with shelves, mobile platform, service crane and module fixtures. Equipment preserves real support ownership while players fit reachable hardware.
 - Firm two-handed carrying. A collision-aware kinematic grip follows the camera without a spring or angular momentum. Translation is swept against scenery and turning checks intermediate orientations. Dropping restores normal rigid-body physics. Placement still checks the swept approach and destination against scenery and loose obstacles.
-- Each workbench stand turns and tilts independently. Its orientation resets on reload. The foot uses a mechanically supported cradle with controlled work positions and an access platform/ramp; the crane collects it from the fixture. Equipment movement preserves mounted child poses and physical identities; parent construction waits until it is stationary in the assembly bay.
-- Reachable pickup and collection targets under the crosshair get a thin contour; fixed equipment keeps its Operate prompt without a contour. Up to four recently focused objects reuse hidden contours, which inherit their source meshes' motion and visibility. Geometry, material and assembly changes invalidate the relevant cache; stable focus avoids hierarchy scans and renderer transform updates. Compact world prompts follow the object and use keyboard keycaps; obstacles hide both. With no part selected, unfinished builds keep one whole-assembly pickup prompt. With a selected part, nearby connections take priority; E still picks up their containing assembly. Aiming at the whole in-progress workpiece uses its cached bounds to reveal a compatible, ready destination in yellow within 6 m. The prompt asks you to move closer or aim at the highlighted connection; precise, reachable aim turns it green. Yellow guidance alone never permits attachment. Scenery, missing prerequisites and moving equipment suppress distant guidance. A valid green attachment preview stands on its own, while blocked or incompatible actions retain explanatory feedback. Placement never outlines the entire receiving assembly. Prompt and preview share one approach check per update; actual clicks recheck collision, and settled carried parts skip redundant rotation sweeps.
+- Work on each workbench stand turns freely in the hand (`scripts/work_stands.gd`) and is saved as it was turned; an empty stand goes back as it was. The foot uses a mechanically supported cradle with controlled work positions and an access platform/ramp; the crane collects it from the fixture. Equipment movement preserves mounted child poses and physical identities; parent construction waits until it is stationary in the assembly bay.
+- Reachable pickup and collection targets under the crosshair get a thin contour; fixed equipment keeps its Operate prompt without a contour. Work that turns on a workbench has a quieter one round the outside of the whole, green while it is in the hand (`work_stands.gd`). Up to four recently focused objects reuse hidden contours, which inherit their source meshes' motion and visibility. Geometry, material and assembly changes invalidate the relevant cache; stable focus avoids hierarchy scans and renderer transform updates. Compact world prompts follow the object and use keyboard keycaps; obstacles hide both. With no part selected, unfinished builds keep one whole-assembly pickup prompt. With a selected part, nearby connections take priority; E still picks up their containing assembly. Aiming at the whole in-progress workpiece uses its cached bounds to reveal a compatible, ready destination in yellow within 6 m. The prompt asks you to move closer or aim at the highlighted connection; precise, reachable aim turns it green. Yellow guidance alone never permits attachment. Scenery, missing prerequisites and moving equipment suppress distant guidance. A valid green attachment preview stands on its own, while blocked or incompatible actions retain explanatory feedback. Placement never outlines the entire receiving assembly. Prompt and preview share one approach check per update; actual clicks recheck collision, and settled carried parts skip redundant rotation sweeps.
 - Translucent in-game manual, notification and inventory panels; opaque pause/help and manual-browser windows with the workshop visible around them. The compact ten-pocket bar uses square cards with readable IDs, functional variants and counts. Hand and two-hand components are centered by their geometry, with size-aware forward clearance and solid collision.
 - Toggle crouch (C) movement with a lower camera/collision capsule and an overhead clearance check before standing.
 - Ten persistent pockets with baked part images, IDs and per-stack counts. The separate hands summary appears only while carrying and replaces pickup popups; selected pocket information stays in the action bar. The grouped Escape menu offers keyboard focus, resume, confirmed restart and quit.
@@ -730,6 +731,7 @@ The room and new structural parts are functional blockouts. Layout, lighting, ca
 - [loose_part.gd](scripts/loose_part.gd): solid carried and dropped objects.
 - [manual_browser.gd](scripts/manual_browser.gd): expandable manual hierarchy, breadcrumbs and the large paused reader.
 - [hud.gd](scripts/hud.gd) and [manual_diagram.gd](scripts/manual_diagram.gd): instructions, inventory, tooltips, help, and live illustrations.
+- Feedback to the player, each look in one script with its constants on top: [refusal_tag.gd](scripts/refusal_tag.gd) (a refused press; `hud.toast(reason)` shakes it, `hud.tell(reason, holds)` keeps one nobody pressed for up without the shake; `holds`, optional, says whether it still stands), [progress_strip.gd](scripts/progress_strip.gd) (the chapter's bar in the step panel) and [payoff.gd](scripts/payoff.gd) (the dimmed hall and the light along a finished build or section).
 - [interaction_outline.gd](scripts/interaction_outline.gd): depth-tested focus contours without changing source materials or assembly ownership.
 - [assembly-definitions.json](assets/assembly-definitions.json): part types, child and parent slots, prerequisites, milestone sets, work locations, geometry references, and manual steps.
 - [heel-pads.json](assets/heel-pads.json): 26 source identities, physical build instances, starting positions, and parent destinations.
@@ -797,7 +799,7 @@ through `author_core_hardware.py`, makes the plain screws and dowels.
 the holes in the models (15 s).
 
 `scripts/coil_winder.gd` is the coil winder, on any workbench: the reel hangs on
-the bench's other stand, and holding E on the coil's TURN dial winds twelve turns
+the bench's other stand, and holding E on the winding crank in front of the coil winds twelve turns
 a layer. It also works the quarter-turn locks of the leads and earth cap, and saves
 the turns and locks. On the waiting rack it offers two things for the build in the
 hands: in a bare coil's or lead's own place, once another is built, a finished one
@@ -943,6 +945,17 @@ connections are evaluated live, as are prerequisites, ownership, variant feedbac
 reach and obstruction. `targeting_candidates_test` compares discovery with an
 exhaustive reference, including motion, mounting, installation and equipment returns.
 
+With the right part in hand the aim only has to be rough (`targeting.gd` `nearest_place`).
+The ready place nearest to the crosshair takes it, up to 12 degrees off in the usual view
+(a share of the screen, so the same near and far, and finer when zoomed in) or anywhere
+along the part's own shape there. It must be in reach and in sight. A control or a dropped
+part under the crosshair keeps the aim (`_place_rival`), and beyond a connection's own
+radius so do a pickup, a hole that wants another part and the place the manual shows. A
+dropped part is picked up to 4 degrees past its edge when nothing else is aimed at.
+A click brings a hidden place round (`work_stands.gd` `offer()`) only when none of these take it.
+`forgiving_aim_test` checks the angles, `forgiving_aim_input_test` the left foot's first
+steps by mouse and keys.
+
 One connection answers for each aim (`targeting.gd` `connection_rank`): one aimed
 at and ready for the selected part, then one aimed at that the manual highlights,
 then, out of view, where the step's own part or a carried one goes, then anything
@@ -951,9 +964,10 @@ card (`component_interaction.gd` `wrong_part`), before any machine's reason;
 while a connection waits on another part, right part or wrong, it names that one.
 `wrong_part_refusal_test` checks every page against each lookalike. An amber
 arrowhead points at the card of the part that goes in next. A refusal that names a
-control lights it for a few seconds (a machine's `refusal_controls`); when that
-control is refused itself, it says what that one waits on (`_first` in `foot_jig.gd`
-and `foot_carrier.gd`, `gate_refusal` for a slot's `state_refusal`).
+control lights it for a few seconds (`refusal.gd`); when that control is refused
+itself, it says what that one waits on (`_first` in `foot_jig.gd` and
+`foot_carrier.gd`, `gate_refusal` for a slot's `state_refusal`, `lead` in
+`equipment_registry.gd` for the rest).
 
 The current feet use `scripts/assembly_render_group.gd` for derived rendering.
 Fixed context and installed foot parts are grouped within their own rigid frame,

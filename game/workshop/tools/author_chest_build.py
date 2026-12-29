@@ -157,8 +157,8 @@ STAGES = {"chest_base": ("Chest base", "shear", "flange"), "chest_base_legs": ("
 # While the base is up its underside is worked on; what goes in from above waits until it is down.
 UP = ["rearplank", "kerb"]
 DOWN = ["dowels", "treads", "seals"]
-GATES = {**{page: ({"machine": "chest_lift", "state": {"raised": True}}, "Raise the chest lift first.") for page in UP},
-         **{page: ({"machine": "chest_lift", "state": {"lowered": True}}, "Lower the chest lift first.") for page in DOWN}}
+GATES = {**{page: ({"machine": "chest_lift", "state": {"raised": True}}, "Raise the chest lift") for page in UP},
+         **{page: ({"machine": "chest_lift", "state": {"lowered": True}}, "Lower the chest lift") for page in DOWN}}
 
 
 def solid(boxes):

@@ -2051,7 +2051,7 @@
     },
     {
      "title": "Eye bearings",
-     "goal": "Tilt the cylinder half a turn. Press a bearing into each eye, ring it and fit its grease nipple.",
+     "goal": "Roll the cylinder half a turn. Press a bearing into each eye, ring it and fit its grease nipple.",
      "slots": [
       "bearing_1",
       "bearing_2",
@@ -2872,7 +2872,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "outer_cylinder/upper_pin": {
@@ -2895,7 +2895,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "outer_cylinder/upper_keeper": {
@@ -2918,7 +2918,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "outer_cylinder/upper_washer": {
@@ -2941,7 +2941,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "outer_cylinder/upper_bolt": {
@@ -2964,7 +2964,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "outer_cylinder/lower_pin": {
@@ -2987,7 +2987,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "outer_cylinder/lower_keeper": {
@@ -3010,7 +3010,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "outer_cylinder/lower_washer": {
@@ -3033,7 +3033,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "outer_cylinder/lower_bolt": {
@@ -3056,7 +3056,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "inner_cylinder": {
@@ -3095,7 +3095,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "inner_cylinder/upper_pin": {
@@ -3118,7 +3118,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "inner_cylinder/upper_keeper": {
@@ -3141,7 +3141,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "inner_cylinder/upper_washer": {
@@ -3164,7 +3164,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "inner_cylinder/upper_bolt": {
@@ -3187,7 +3187,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "inner_cylinder/lower_pin": {
@@ -3210,7 +3210,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "inner_cylinder/lower_keeper": {
@@ -3233,7 +3233,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "inner_cylinder/lower_washer": {
@@ -3256,7 +3256,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "inner_cylinder/lower_bolt": {
@@ -3279,7 +3279,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     }
    },

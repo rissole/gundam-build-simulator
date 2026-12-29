@@ -83,7 +83,7 @@ func stage_errors(stage: String) -> Array[String]:
 	_need(errors,crane.station=="park" and crane.raised and crane.attached_count()==0 and not crane.moving and crane.motion.is_empty(),"Park the empty crane raised with no motion.")
 	var room=_equipment("orientation")
 	if stage in ORIENTATION_STAGES:
-		_need(errors,room!=null and room.manual=="none" and not room.released and not room.pin and room.door=="closed" and not (room.walked or room.jumped or room.crouched),"Close the fresh orientation room's door, with no manual held.")
+		_need(errors,room!=null and room.manual=="none" and not room.released and not room.pin and room.door=="closed" and not (room.walked or room.jumped or room.crouched or room.zoomed),"Close the fresh orientation room's door, with no manual held.")
 		_location(errors,"drive_cog","loose")
 		_need(errors,model.assemblies.drive_cog.slots.keys().all(func(sid):return sid=="base" or model.assemblies.drive_cog.slots[sid].is_empty()),"The drive cog must be unbuilt.")
 		_need(errors,model.items.keys().all(func(uid):return not model.items[uid].owner.is_empty() or model.items[uid].location==game.part_defs[uid].get("location","bin")),"Fresh workshop stock must remain at its authored source.")
@@ -206,9 +206,19 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,model.support_occupant("bulky_fixture").is_empty(),"Clear the heavy module rig.")
 			_location(errors,"core","support:core_store")
 			_need(errors,model.milestone("power_core","ready"),"Finish the core shell's end rims.")
-		"booster_bands","backpack":
-			for id in ["booster_band_1","booster_band_2"]:
+		"booster_bands","booster_pumps","booster_rings","backpack":
+			for id in ["booster_ring_1","booster_ring_2"]:
 				if stage=="backpack":
+					_location(errors,id,"station:"+game.runtime.definition(id).only_station)
+					_need(errors,model.milestone(id,"ready"),"Finish the chamber rings on Workbench 4.")
+				else:_location(errors,id,"loose")
+			for id in ["booster_pump_1","booster_pump_2"]:
+				if stage in ["booster_rings","backpack"]:
+					_location(errors,id,"station:"+game.runtime.definition(id).only_station)
+					_need(errors,model.milestone(id,"ready"),"Finish the pump on Workbench 3.")
+				else:_location(errors,id,"loose")
+			for id in ["booster_band_1","booster_band_2"]:
+				if stage!="booster_bands":
 					_location(errors,id,"station:"+game.runtime.definition(id).only_station)
 					_need(errors,model.milestone(id,"ready"),"Pin the clamp band on the workbench.")
 				else:_location(errors,id,"loose")
@@ -276,6 +286,8 @@ func complete(stage: String) -> String:
 		"core_coils":return _core_coils()
 		"core":return _core()
 		"booster_bands":return _booster_bands()
+		"booster_pumps":return _booster_pumps()
+		"booster_rings":return _booster_rings()
 		"backpack":return _backpack()
 		"left_arm":return _arm("left")
 		"right_arm":return _arm("right")
@@ -676,6 +688,34 @@ func _bench_build(build: String, named: String) -> String:
 	if not error.is_empty():return error
 	return "" if game.model.milestone(build,"ready") else build+": the supplied build is not ready."
 
+func _booster_rings() -> String:
+	for id in ["booster_ring_1","booster_ring_2"]:
+		var definition: Dictionary = game.runtime.definition(id)
+		var error: String = game.automation.suspend_at_station(id,definition.only_station)
+		if not error.is_empty():return "Clear Workbench 4"
+		for sid in definition.manual[0].slots:_fill(id,[sid])
+		var latch: Node = _equipment("ring_catch")
+		if observer!=null:observer.before_control(latch,"pull:"+id)
+		latch.pull(id,1.0)
+		latch.physics(.2)
+		error = _transfer(definition.ring_catch.task)
+		if error.is_empty():error = _park()
+		if not error.is_empty():return error
+		_fill(id,definition.ring_catch.groups["H-12035@track"])
+		if not game.model.milestone(id,"ready"):return "Finish the chamber rings"
+	return ""
+
+func _booster_pumps() -> String:
+	for id in ["booster_pump_1","booster_pump_2"]:
+		var station: String = game.runtime.definition(id).only_station
+		if game.model.assemblies[id].location!="station:"+station:
+			var error: String = game.automation.suspend_at_station(id,station)
+			if not error.is_empty():return "Clear Workbench 3 for the pump."
+		var error: String = fill_whole(id)
+		if not error.is_empty():return error
+		if not game.model.milestone(id,"ready"):return "Finish the pump on Workbench 3."
+	return ""
+
 func _booster_bands() -> String:
 	for id in ["booster_band_1","booster_band_2"]:
 		var error := _bench_build(id,"the clamp band")
@@ -810,8 +850,7 @@ func _bench_engine() -> String:
 
 func index_engine() -> String:
 	var work = _equipment("work_stands")
-	var span: Dictionary = work.spans.bench_2_span
-	work.drag("both:"+span.stands[0],Vector2(PI-span.turn,PI/2-span.tilt)/work.SENSITIVITY)
+	work.set_pose("bench_2_span",_equipment("engine_crank").UPRIGHT)
 	return _equipment("service_crane")._ready_error("upper_engine")
 
 func _fit_engines() -> String:

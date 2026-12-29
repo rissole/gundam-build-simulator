@@ -26,10 +26,10 @@ BAYS = [("L", ["BP-301", "BP-309"]),
 STOCK = [pn for _, names in BAYS for pn in names if pn]
 TITLE = "Booster clamp bands"
 GOALS = [
-    "Hang the strap on Workbench %d and fit the other half. Tilt the band to pin four shoes to each half.",
+    "Hang the strap on Workbench %d and fit the other half. Turn the band to pin four shoes to each half.",
     "Slide the cup and ten springs onto the pull rod, then lock the nuts against the washer.",
     "Join the straps and fit the cradle and claw. Secure each hinge pin with a split pin.",
-    "Fit the rails around the pull rod. Tilt the band to drive the crank pin, fit both pivots and screw on the grips.",
+    "Fit the rails around the pull rod. Turn the band to drive the crank pin, fit both pivots and screw on the grips.",
     "Swing the handle open and shut, then push in the safety pin.",
 ]
 
@@ -191,7 +191,7 @@ def generate():
     prefix='    {"id": "booster_bands"'
     for i,line in enumerate(lines):
         if line.startswith(prefix):del lines[i:i+2];break
-    i=next(i for i,l in enumerate(lines) if l.startswith('    {"id": "backpack"'))
+    i=next(i for i,l in enumerate(lines) if l.startswith(('    {"id": "booster_pumps"','    {"id": "backpack"')))
     lines[i]=lines[i].replace('["core"]','["booster_bands"]')
     lines[i:i]=[prefix+', "title": "'+TITLE+'", "after": ["core"],','     "steps": '+json.dumps(steps)+'},']
     files[path]=("\n".join(lines)+"\n").encode()

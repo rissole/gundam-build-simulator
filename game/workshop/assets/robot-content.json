@@ -3457,13 +3457,13 @@
       "requires": [
         {
           "milestone": "pelvis:chest_secured",
-          "error": "Retain the chest on the gantry with both waist lock pins in before core delivery."
+          "error": "Secure the chest"
         }
       ],
       "clear_zones": [
         {
           "zone": "chest_rear_work",
-          "error": "Leave the core behind the backpack."
+          "error": "Blocked by the backpack"
         }
       ],
       "claims": [
@@ -3841,17 +3841,17 @@
       "requires": [
         {
           "milestone": "pelvis:chest_secured",
-          "error": "Retain the chest on the gantry with both waist lock pins in first."
+          "error": "Secure the chest"
         },
         {
           "milestone": "chest:core_seated",
-          "error": "Crane the power core into the chest first."
+          "error": "Power core first"
         }
       ],
       "clear_zones": [
         {
           "zone": "chest_rear_work",
-          "error": "Finish core retention and connection before covering its rear work area."
+          "error": "Finish the power core"
         }
       ],
       "claims": [
@@ -4519,7 +4519,7 @@
       "requires": [
         {
           "milestone": "pelvis:chest_secured",
-          "error": "Secure the chest on the locked waist before shoulder delivery."
+          "error": "Secure the chest"
         }
       ],
       "sweep_ignore": {
@@ -4581,7 +4581,7 @@
       "requires": [
         {
           "milestone": "pelvis:chest_secured",
-          "error": "Secure the chest on the locked waist before shoulder delivery."
+          "error": "Secure the chest"
         }
       ],
       "sweep_ignore": {

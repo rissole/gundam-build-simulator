@@ -110,7 +110,7 @@ def run_godot(places, out, check):
         command += ["--", f"--stage={stage}", f"--places={ids}", f"--out={out}"] + (["--check"] if check else [])
         code, log = run_until_done(command, out / f"log-{stage}-{ids.split(',')[0]}.txt")
         print("\n".join(line for line in log.splitlines()
-                        if line.startswith(("SHOT", "SKIPPED", "CHECK", "LOOK_", "Vulkan", "Metal", "ERROR", "SCRIPT ERROR"))), flush=True)
+                        if line.startswith(("SHOT", "PAYOFF", "SKIPPED", "CHECK", "LOOK_", "Vulkan", "Metal", "ERROR", "SCRIPT ERROR"))), flush=True)
         if code or "LOOK_OK" not in log:
             failed = True
             print(f"FAILED {stage}: exit {code}\n" + "\n".join(log.splitlines()[-30:]))

@@ -19,18 +19,18 @@ func _crane() -> Node:return game.equipment.get_equipment("service_crane")
 
 # Receiver role.
 ## Take ownership at the exact receiving contact pose, or return an error.
-func accept() -> String:return "Land the load at its own work place."
+func accept() -> String:return "Wrong spot"
 ## True when the crane may release its ends.
 func secured(_state: Dictionary = {}, _model: AssemblyModel = null) -> bool:return false
 ## True when independent structural retention is complete.
 func retained(_state: Dictionary = {}, _model: AssemblyModel = null) -> bool:return false
 ## Reject lowering/travel before receiver prerequisites are satisfied. Stations
 ## name the support they receive on as `destination`.
-func receiving_error(_uid: String = "", _destination: String = "") -> String:return "Land the load at its own work place."
+func receiving_error(_uid: String = "", _destination: String = "") -> String:return "Wrong spot"
 ## Reject attaching/detaching one crane end when support would be unsafe.
-func rig_error(_action: String, _point: String) -> String:return "Keep the magnetic connectors on here."
+func rig_error(_action: String, _point: String) -> String:return Refusal.MAGNETS_STAY
 ## Reject raising the crane at this connection.
-func departure_error() -> String:return "Keep the crane attached here."
+func departure_error() -> String:return Refusal.MAGNETS_STAY
 ## Called before an allowed receiver departure.
 func depart() -> void:pass
 ## Seated load pose while active, independent of the travelling crane.
@@ -71,6 +71,8 @@ func end_transform(frame: Transform3D, index: int) -> Transform3D:return _crane(
 func cable_position(frame: Transform3D, index: int) -> Vector3:return _crane().default_cable_position(frame,index)
 ## Shapes that travel with the load, in its frame.
 func transport_shapes() -> Array[Dictionary]:return []
+## What is drawn on the load but by this equipment, as [mesh, its pose in the load's frame].
+func lifted_visuals() -> Array:return []
 ## Bodies the loaded sweep between two poses ignores.
 func sweep_exclusions(_from: Transform3D, _to: Transform3D) -> Array[RID]:return []
 ## Follow a crane refresh.

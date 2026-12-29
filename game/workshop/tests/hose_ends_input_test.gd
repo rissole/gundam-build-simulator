@@ -16,7 +16,7 @@ func ends() -> void:
 	var lines:=couplings()
 	expect(lines.made.upper_igniter and lines.made.lower_block and lines.made.lower_igniter and filled("hanger_rail_2/bolt_2"),"both engines connected and the hanger rails bolted on")
 	expect(not lines.request("lower_igniter").is_empty() and lines.made.lower_igniter,"hanger rails keep the lower plug in")
-	expect(error.is_empty() and lines.open_error(LEG)=="Push on the outer hose end first.","supplied rear up: every nut and the collar, no end or lead: %s, %s"%[error,lines.open_error(LEG)])
+	expect(error.is_empty() and lines.open_error(LEG)=="Push on the outer hose end","supplied rear up: every nut and the collar, no end or lead: %s, %s"%[error,lines.open_error(LEG)])
 	lines.made.inner_end_1=true
 	for id in ["inner_nut_1","inner_nut_2"]:lines.made[id]=false
 	for id in ["inner_nut_1","inner_nut_2"]:lines.made[id]=true
@@ -25,18 +25,18 @@ func ends() -> void:
 	if error.is_empty():error=stages.back_to_clamps(rail)
 	expect(error.is_empty() and rail.roll_deg==0 and rail.roll_height_m==0,"and turned front up: "+error)
 	if not error.is_empty():return
-	expect(page_asks("Hose ends and sensor leads")=="hose_ends" and game.equipment.slot_state_error(LEG,"inner_cheek")=="Push on the outer hose end first.","the page asks for the hose ends, and so does the inner plate: "+game.equipment.slot_state_error(LEG,"inner_cheek"))
+	expect(page_asks("Hose ends and sensor leads")=="hose_ends" and game.equipment.slot_state_error(LEG,"inner_cheek")=="Push on the outer hose end","the page asks for the hose ends, and so does the inner plate: "+game.equipment.slot_state_error(LEG,"inner_cheek"))
 	driver.stage_pose("on the floor beside the knee",Vector3(rail.index_x+1.6,.1,15.6));await frames(8)
 	await look_again()
 	for id in ["outer_end_1","outer_end_2","inner_end_1","inner_end_2"]:
 		if not await worked(id):return
-	expect(page_asks("Hose ends and sensor leads")=="sensor_leads" and game.equipment.slot_state_error(LEG,"inner_cheek")=="Plug in the outer sensor lead first.","then for the leads: "+game.equipment.slot_state_error(LEG,"inner_cheek"))
+	expect(page_asks("Hose ends and sensor leads")=="sensor_leads" and game.equipment.slot_state_error(LEG,"inner_cheek")=="Plug in the outer sensor lead","then for the leads: "+game.equipment.slot_state_error(LEG,"inner_cheek"))
 	if not await worked("outer_lead") or not await worked("inner_lead"):return
 	expect(page_asks("Hose ends and sensor leads")=="done" and game.equipment.slot_state_error(LEG,"inner_cheek").is_empty(),"all on, the page is done and the plate no longer waits for them: "+game.equipment.slot_state_error(LEG,"inner_cheek"))
 	if not await worked("inner_end_2",false) or not await worked("inner_end_2"):return
 	expect(not lines.action_error("inner_nut_1").is_empty(),"the guard keeps the hose nuts secured")
 	lines.made.inner_nut_1=false
-	expect(game.equipment.slot_state_error(LEG,"inner_cheek")=="Close the hip clamp first.","front up with a nut loose, the inner plate asks for the way back to it: "+game.equipment.slot_state_error(LEG,"inner_cheek"))
+	expect(game.equipment.slot_state_error(LEG,"inner_cheek")=="Close the hip clamp","front up with a nut loose, the inner plate asks for the way back to it: "+game.equipment.slot_state_error(LEG,"inner_cheek"))
 	lines.made.inner_nut_1=true
 
 

@@ -33,6 +33,8 @@ foot = add("AR-155", "Foot rib", "ribs", rib(1.515, 1.55), "thick, because the m
 def side(s): return [bx(*sorted((s*.130, s*.150)), -.134, .134, .45, 1.55)]+[bx(*sorted((s*.130, s*.150)), -.150, -.133, t-.03, t+.03) for t in TABS], [bx(*sorted((s*.129, s*.151)), -.03-SL, .03+SL, t0-SL, t1+SL) for t0, t1 in [(.44, .475), (1.515, 1.552)]+[(t-.008, t+.008) for t in RIBS]]
 a, c = side(-1); inner = add("AR-156", "Inner side plate", "sides", a, "wall on the chest's side", "tabs, cross pins, screws", "pushed on to the ribs' tabs", way=[(-.12, 0, 0)], cut=c, carry="crane", apart=(-.34, 0, -.16))
 a, c = side(1); outer = add("AR-157", "Outer side plate", "sides", a, "outer wall; bracket and junction box go on it", "tabs, cross pins, screws", "pushed on to the ribs' tabs", way=[(.12, 0, 0)], cut=c+[rod((.12, .05, -.925), X, .04, .0145)], carry="crane", apart=(.34, 0, -.16))
+# A3f. The gland lead returns through its own grommet below the junction box.
+outer.cut.append(rod((.129,.080,-1.125), X, .022, .007))
 add("D-08060", "Pin 8×60", "sides", [rod((.090, -.142, -t), X, .060, .004, m=10) for t in TABS[:1]], "run through a side plate's tab into the edge of the rear plate", "press fit, level with the plate", "the press fit", at=[(0, 0, TABS[0]-t) for t in TABS], mirror="x", way=[(.09, 0, 0)], mat="yellow", carry="pocket", tool="mallet", apart=(.44, 0, -.16))
 for h in (rear, inner, outer): h.cut += [rod((s*.0895, -.142, -t), (s, 0, 0), .07, .004) for s in (1, -1) for t in TABS]
 # 4 front plate

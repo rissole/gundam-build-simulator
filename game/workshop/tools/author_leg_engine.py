@@ -38,7 +38,7 @@ sys.path[:0] = [str(HERE), str(ROOT / "design/legs/engine")]
 import author_chest_hardware as turned  # noqa: E402
 import author_core_hardware as lathe  # noqa: E402
 from author_core_parts import IDENTITY, about, act, from_quaternion, godot, mul, neat, text, to_quaternion, upright  # noqa: E402
-from glb_io import encode, read, subset  # noqa: E402
+from glb_io import read, refinish, subset  # noqa: E402
 from standard_hardware import audit_standard_hardware  # noqa: E402
 import kit  # noqa: E402
 
@@ -78,21 +78,7 @@ def flat(v): return [neat(c, 6) for c in v]
 
 def dress(raw, made):
     """The GLB with its finishes changed as BRIGHT and CAST say; `made` is number -> what the design makes it of."""
-    with tempfile.TemporaryDirectory() as folder:
-        path = Path(folder) / "model.glb"; path.write_bytes(raw); data, blob = read(path)
-    names = [m["name"] for m in data["materials"]]; changed = False
-    for node in data["nodes"]:
-        if "mesh" not in node: continue
-        number = node["extras"]["part_id"]; new = BRIGHT if number in WORKS else CAST if made.get(number) in CASTINGS else {}
-        for p in data["meshes"][node["mesh"]]["primitives"]:
-            if not (want := new.get(names[p["material"]])): continue
-            if want not in names: data["materials"].append(dict(data["materials"][p["material"]], name=want)); names.append(want)
-            p["material"] = names.index(want); changed = True
-    if not changed: return raw
-    used = sorted({p["material"] for m in data["meshes"] for p in m["primitives"]}); data["materials"] = [data["materials"][i] for i in used]
-    for m in data["meshes"]:
-        for p in m["primitives"]: p["material"] = used.index(p["material"])
-    return encode(data, blob)
+    return refinish(raw, {**{n: CAST for n, stuff in made.items() if stuff in CASTINGS}, **{n: BRIGHT for n in WORKS}})
 
 
 def shape(data, blob, mesh):

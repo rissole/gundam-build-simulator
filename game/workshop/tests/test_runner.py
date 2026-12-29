@@ -35,11 +35,14 @@ class RunnerTests(unittest.TestCase):
         walked = {walk.split(':')[0] for walk in CUE_WALKS.values()}
         self.assertEqual(set(runner.stage_order()) - {'orientation', 'complete'}, walked)
         for stage in walked:
-            parts = [walk.split(':')[1:] for walk in CUE_WALKS.values() if walk.split(':')[0] == stage]
+            parts = [walk.split(':')[1:3] for walk in CUE_WALKS.values() if walk.split(':')[0] == stage]
             if parts != [[]]:
                 ends = sorted((int(start), int(end)) for start, end in parts)
                 self.assertEqual([start for start, _ in ends], [1] + [end + 1 for _, end in ends[:-1]], stage)
                 self.assertGreaterEqual(ends[-1][1], 9999, stage)
+        for walk in CUE_WALKS.values():
+            for state in walk.split(':')[3:]:
+                self.assertEqual(runner.recipe_bases().get(state), walk.split(':')[0], walk)
 
     def test_diagnostics_require_names_and_cannot_enter_routine(self):
         for script, args in [('run_diagnostics.py', []),

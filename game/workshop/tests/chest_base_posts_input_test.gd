@@ -6,7 +6,7 @@ var first:=true
 var part:="leg post"
 var off:=.6
 ## What the hoist says when it rolls in as it first hangs there, "" where that depends on the way in.
-var too_low:="Pump the %s up over its place."
+var too_low:="Raise the %s"
 
 func run() -> void:
 	if page_title=="Rear feet":page_title="Leg posts"
@@ -23,7 +23,7 @@ func bring(sid: String, last: bool) -> bool:
 	expect(lit.fetch.any(func(found):return found.has("hook")) and lit.fetch.any(func(found):return found.has("push")),"%s: its part and the hoist's bar glow: %s"%[sid,str(lit.fetch).left(200)])
 	if uid.is_empty():return false
 	var out:=way_in(sid);var round:=before(sid)
-	expect((await asks(sid,round)).contains("Hook the %s on the floor hoist."%part),"with nothing on the hook the place asks for it: "+shown())
+	expect((await asks(sid,round)).contains("Hook on the %s"%part),"with nothing on the hook the place asks for it: "+shown())
 	await fetch()
 	if hoist.load_uid!=uid:return false
 	first=false
@@ -35,7 +35,7 @@ func bring(sid: String, last: bool) -> bool:
 	expect(lit.fetch.is_empty() and lit.place.any(func(row):return row.get("sid","")==sid),"%s: its place glows with the post on the hook: %s"%[sid,str(lit).left(300)])
 	for turn in 3:
 		if absf(hoist._askew(hoist._hang()))<=.3:break
-		expect((await asks(sid,round)).contains("Turn the %s."%part),"hanging across, the place says to turn it: "+shown())
+		expect((await asks(sid,round)).contains("Turn the %s"%part),"hanging across, the place says to turn it: "+shown())
 		await aim("turn:",eyes,beside());await driver.tap(KEY_E);await ticks(240)
 	expect(absf(hoist._askew(hoist._hang()))<.05,"turned, it hangs as it goes in: %.2f"%hoist._askew(hoist._hang()))
 	if not too_low.is_empty():
@@ -47,7 +47,7 @@ func bring(sid: String, last: bool) -> bool:
 	said.clear();await ticks(120)
 	await push(KEY_W,func():return hoist.lets_in(BASE,sid),300)
 	expect(hoist.lets_in(BASE,sid) and (await cue()).place.any(func(row):return row.sid==sid and row.get("ready",false)),"over its blade, its place turns green: %.2f up, %s, %s"%[hoist._along(hoist._hang()),hoist._beside(hoist._hang()),said])
-	expect((await asks(sid,round)).contains("Lower the %s in."%part),"and says to lower it: "+shown())
+	expect((await asks(sid,round)).contains("Lower the %s"%part),"and says to lower it: "+shown())
 	if last:await saved("the post over its blade")
 	await let_down(func():return hoist.seated,1200)
 	expect(hoist.home_in() and said.is_empty(),"let down, it goes home: %s %s"%[hoist._hang().origin-home.origin,said])

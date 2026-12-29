@@ -29,6 +29,11 @@ func release_and_leave() -> void:
 	# The side deck must also pass over the top of the installed hip on retreat.
 	game.scripted_controls[KEY_SPACE]=true;await frames(110);release_keys();await frames(2)
 	expect(ride.phase=="fly" and ride._deck_world().y>13.1,"Space lifts the empty hook off the hip")
+	expect(lamps_drawn().is_empty(),"with the hip down and the hook away, no landing lamp is drawn")
+	# Every trip once left its housings where its load had landed (playtest 2026-12-29, PT14).
+	for trip in 3:ride._configure_route()
+	var kept: Array=ride.get_children().filter(func(node):return node is MeshInstance3D and node.mesh==ride.lamp_model.mesh and not node.is_queued_for_deletion())
+	expect(kept.size()==2,"going from trip to trip leaves only the current one's two lamps: "+str(kept.size()))
 	# Set down on the station lane, clear of both leg rig galleries' end rails.
 	var off: Vector3=Vector3(14.6,0,22.25)-ride._deck_offset()
 	var at: Vector3=crane._beam_pose().origin

@@ -1,0 +1,6 @@
+# Project capacity. The primary conversation coordinates the swarm.
+# Five leads, up to four builders and three remaining worker/review slots.
+[agents]
+max_concurrent_threads_per_session = 12
+# V1 counts from the coordinator at depth zero. V2 ignores this setting.
+max_depth = 3

@@ -5,6 +5,7 @@ const PATHS = {
 	"lock": "M3.2 7.2H12.8V13.6H3.2Z M5.4 7.2V5.1a2.6 2.6 0 0 1 5.2 0v2.1",
 	"tick": "M2.5 8L6.5 12L13.5 3.5",
 	"warning": "M8 1.5L15 14H1Z M8 6V9 M8 11.5V11.6",
+	"no": "M8 1.6A6.4 6.4 0 1 1 8 14.4A6.4 6.4 0 1 1 8 1.6 M3.5 3.5L12.5 12.5",
 	"right": "M2 8H14 M10 4L14 8L10 12",
 	"up": "M8 14V2 M4 6L8 2L12 6",
 	"down": "M8 2V14 M4 10L8 14L12 10",
@@ -14,17 +15,19 @@ const PATHS = {
 }
 static var _textures := {}
 
-static func texture(kind: String) -> Texture2D:
-	if not _textures.has(kind):
+## `sharp` times 16 px across.
+static func texture(kind: String, sharp: int = 1) -> Texture2D:
+	var key := kind+str(sharp)
+	if not _textures.has(key):
 		var svg := '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"><path d="%s" fill="none" stroke="white" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>' % PATHS[kind]
 		var image := Image.new()
-		if image.load_svg_from_string(svg) != OK:return null
-		_textures[kind] = ImageTexture.create_from_image(image)
-	return _textures[kind]
+		if image.load_svg_from_string(svg,sharp) != OK:return null
+		_textures[key] = ImageTexture.create_from_image(image)
+	return _textures[key]
 
 static func make(kind: String, ink: Color, span: int = 16) -> TextureRect:
 	var icon := TextureRect.new()
-	icon.texture = texture(kind)
+	icon.texture = texture(kind,ceili(span/16.0))
 	icon.modulate = ink
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED

@@ -212,7 +212,7 @@ static func gantry_occupant(crane, front: String) -> String:
 	if crane.config.is_empty():
 		return ""
 	if front=="upper":
-		return (crane._load_title(crane.task) if crane.attached_count()>0 else "crane cables") if crane.upper_crossing_occupied() else ""
+		return "crane" if crane.upper_crossing_occupied() else ""
 	if front!="lower":
 		return ""
 	# The rider platform hangs beside the hook and can sit in the lower swing.
@@ -220,7 +220,7 @@ static func gantry_occupant(crane, front: String) -> String:
 		var deck: AABB=crane.ride.bounds_at(crane._beam_pose())
 		for band in lower_bands():
 			if deck.intersects(band):
-				return "crane platform"
+				return "crane"
 	if crane.attached_count()==0 or not is_instance_valid(crane.load_body):
 		return ""
 	var envelopes: Array[AABB]=[]

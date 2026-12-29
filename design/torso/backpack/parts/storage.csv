@@ -109,7 +109,7 @@ BP-111,Outer spacer,2,61x61x24,0.05,pocket,drawer,own part,pump
 BP-112,Wave spring,2,58x58x6,0.02,pocket,drawer,own part,pump
 BP-114,Seal collar,2,56x56x30,0.16,pocket,drawer,own part,pump
 BP-115,Carbon ring,2,58x58x8,0.01,pocket,drawer,own part,pump
-BP-118,Impeller spacer,2,44x44x28,0.22,pocket,drawer,own part,pump
+BP-118,Impeller spacer,2,44x44x28,0.21,pocket,drawer,own part,pump
 BP-119,Inducer key,2,22x5x4,0.0,pocket,drawer,own part,pump
 BP-121,Tab washer,2,34x33x9,0.01,pocket,drawer,own part,pump
 BP-122,Locknut,2,32x28x14,0.05,pocket,drawer,own part,pump
@@ -260,7 +260,7 @@ BP-125,Upper housing,2,270x270x66,2.84,two-hand,shelf,own part,pump
 BP-126,Inlet elbow,2,276x160x108,1.57,two-hand,shelf,own part,pump
 BP-127,Nozzle ring,2,294x294x15,2.57,hand,shelf,own part,pump
 BP-128,Copper ring,2,293x293x2,0.16,hand,shelf,own part,pump
-BP-129,Hot scroll,2,413x400x98,12.62,two-hand,shelf,own part,pump
+BP-129,Hot scroll,2,413x400x98,9.67,two-hand,shelf,own part,pump
 BP-130,Outlet pipe,2,165x108x108,2.58,two-hand,shelf,own part,pump
 BP-131,Pipe clamp half,4,98x98x18,0.19,hand,shelf,own part,pump
 BP-158,Throat ring,2,331x331x2,0.34,hand,shelf,own part,chamber

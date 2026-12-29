@@ -86,14 +86,14 @@ func run() -> void:
 	expect(game.targeting.can_see(near,[],false,.065,from),"from the core prop chain's stand the ankle ring's near side at PREP is in sight")
 
 	# Refusals name one reason on the prompt.
-	await refused(jig,"kit:roll","Pin both ankle drives first.","roll with the prop up on unpinned drives",true)
-	await refused(jig,"kit:prop","Pin both ankle drives first.","prop holding the pinned ring",true)
-	await refused(jig,"kit:clamps","Pin both ankle drives first.","rear clamps before the foot rig can rise")
+	await refused(jig,"kit:roll","Pin both ankle drives","roll with the prop up on unpinned drives",true)
+	await refused(jig,"kit:prop","Pin both ankle drives","prop holding the pinned ring",true)
+	await refused(jig,"kit:clamps","Pin both ankle drives","rear clamps before the foot rig can rise")
 	# One way allowed, the other locked: the wheel clacks and says why once.
 	if await take(jig,"carriage","wheel before the bushings","Turn"):
-		var toasts: int=game.hud.toast_label.text.count("Fit the forefoot bushings first.")
+		var toasts: int=game.hud.toast_label.text.count("Forefoot bushings first")
 		await turn(jig,"carriage",.5);await frames(4)
-		expect(is_equal_approx(jig.carriage,float(c.offsets.build)) and int(jig.kit.cues("carriage").get("clack",0))>=1 and game.hud.toast_panel.visible and game.hud.toast_label.text=="Fit the forefoot bushings first.","wheel before the bushings: winding in clacks with one reason; the carriage stays (%s)"%game.hud.toast_label.text)
+		expect(is_equal_approx(jig.carriage,float(c.offsets.build)) and int(jig.kit.cues("carriage").get("clack",0))>=1 and game.hud.toast_panel.visible and game.hud.toast_label.text=="Forefoot bushings first","wheel before the bushings: winding in clacks with one reason; the carriage stays (%s)"%game.hud.toast_label.text)
 		await let_go()
 
 	# F05 by hand (state supplied open): the rear clamps snap shut, both jaw bars (two jaws each) close.
@@ -177,14 +177,14 @@ func run() -> void:
 	await roll_by_hand(1.0,"P01 roll ring","90")
 	# On its side, every handle riding the frame refuses with one reason (never a blank prompt).
 	for id in ["toe","clamps","carriage"]:
-		expect(jig.kit_error(id,0)=="Roll the foot upright first." and jig.action_error("kit:"+id)=="Roll the foot upright first.","at 90° the "+id+" handle says \"Roll the foot upright first.\" (got \""+jig.action_error("kit:"+id)+"\")")
+		expect(jig.kit_error(id,0)=="Roll the foot upright" and jig.action_error("kit:"+id)=="Roll the foot upright","at 90° the "+id+" handle says \"Roll the foot upright\" (got \""+jig.action_error("kit:"+id)+"\")")
 	expect(stages._foot_fill("foot",["P"]).is_empty(),"supplied sole pads")
 	await roll_by_hand(-1.0,"P10 roll ring","0")
 
 	# R01: one press of the foot rig's Up button raises the sole support to the
 	# pads. Every handle glows when cued (A6).
 	var cue: Array=carrier.manual_control_entries({"command":"lift:sole"})
-	expect(carrier.kit_error("down",0)=="Raise the foot rig.","R01: parked, Down says to raise it (got \""+carrier.kit_error("down",0)+"\")")
+	expect(carrier.kit_error("down",0)=="Raise the foot rig","R01: parked, Down says to raise it (got \""+carrier.kit_error("down",0)+"\")")
 	expect(cue.size()==1 and cue[0].get("kit_id","")=="up" and carrier.manual_control_entries({"command":"lift:handover"}).is_empty(),"R01: the manual cues the Up button, only when it can go")
 	await lift(1,"R01 foot rig up","park")
 	await step_off()

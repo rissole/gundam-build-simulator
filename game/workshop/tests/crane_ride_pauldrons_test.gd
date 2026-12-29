@@ -5,7 +5,7 @@ extends "res://tests/kit/crane_ride_check.gd"
 const LANE := 13.0
 const HIGH := 18.7
 ## What stops a pauldron taken low and straight, behind the gantry.
-const ROPES := "The crane hits the rope rig. Send it back."
+const ROPES := "Blocked by the rope rig"
 
 ## The load as the crane's own sweep sees it, in the world.
 func load_bounds() -> AABB:
@@ -44,7 +44,7 @@ func run() -> void:
 	if not await start("pauldrons"):finish_as("CRANE_RIDE_PAULDRONS");return
 	bind()
 	ends_clear(["left_pauldron","right_pauldron"],"pauldrons",{})
-	for side in [["left",-1.9,["Raise the crane over the head baseplate.",ROPES]],["right",-4.6,[ROPES]]]:
+	for side in [["left",-1.9,["Go over the head baseplate",ROPES]],["right",-4.6,[ROPES]]]:
 		if not gantry_front("upper",true):break
 		var stand: Vector3=AssemblyRuntime.vec(crane.tasks[side[0]+"_pauldron"].source_pose.position)
 		var by: Array[Vector2]=[Vector2(side[1],stand.z),Vector2(side[1],LANE)]
@@ -54,6 +54,9 @@ func run() -> void:
 		stages._fill(receiver.spec.owner,receiver.spec.retention_slots)
 		stages._fill(receiver.spec.owner,receiver.spec.closure_slots)
 		for operation in receiver.spec.operations:
+			var handle: Node3D=receiver.operation_nodes[operation.id].handle
+			expect(handle.visible,side[0]+" "+operation.id+" has its handle")
 			var error: String=receiver.request("release:"+operation.id)
 			expect(error.is_empty(),side[0]+" "+operation.id+" lets go: "+error)
+			expect(not handle.visible and not receiver.controls().any(func(entry):return entry.node==handle),side[0]+" "+operation.id+" leaves no handle hanging beside the arm")
 	finish_as("CRANE_RIDE_PAULDRONS")

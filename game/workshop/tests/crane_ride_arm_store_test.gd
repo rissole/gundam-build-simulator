@@ -14,8 +14,8 @@ const CARRY_Y := 7.4
 ## up one short sweep a tick: with the arm on, the whole rise in one held a
 ## frame up to 137 ms (2026-12-26).
 func told_over(way: Vector3, obstacle: String, over: bool, label: String) -> void:
-	var plain: String="The crane hits the %s. Send it back."%obstacle
-	var known: String="Raise the crane over the %s."%obstacle if over else plain
+	var plain: String="Blocked by the %s"%obstacle
+	var known: String="Go over the %s"%obstacle if over else plain
 	ride.velocity=Vector3.ZERO;ride._over_judged={}
 	var said:={};var planned:=0;var left:=0;var most:=0;var longest:=0.0
 	for i in 400:
@@ -36,7 +36,7 @@ func told_over(way: Vector3, obstacle: String, over: bool, label: String) -> voi
 ## across the way it was told in (it blinked every 20 ticks), and with Space held
 ## too the hook rises and goes on over; it hung there until W was let go (2026-12-26).
 func over_by_keys(from: Vector3, obstacle: String) -> void:
-	var known: String="Raise the crane over the %s."%obstacle
+	var known: String="Go over the %s"%obstacle
 	ride.hook=from;ride.velocity=Vector3.ZERO;crane._refresh();await board()
 	game.player.rotation.y=0
 	await hold_told(known)

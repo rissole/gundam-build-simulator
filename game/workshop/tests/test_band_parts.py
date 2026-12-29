@@ -1,4 +1,4 @@
-"""Verify the two bench kits, their models and the unstocked engine keepers."""
+"""Check the pump register, two clamp bands and unstocked engine keepers."""
 import csv
 import json
 import subprocess
@@ -74,3 +74,48 @@ class BandParts(unittest.TestCase):
                 self.assertEqual(before["family"], after["family"])
                 if slot["accepts"] == "p-03025":
                     self.assertNotEqual(before["node"], after["node"])
+
+    def test_pump_register(self):
+        data = json.loads((GAME / "assets/boosters/rest/booster-rest.json").read_text())
+        with (DESIGN / "pump.csv").open(encoding="utf-8") as rows:
+            design = list(csv.DictReader(rows))
+        expected = Counter()
+        for row in design:
+            if row["part_no"]:
+                expected[row["page"], row["part_no"]] += int(row["count"])
+        seen = set()
+        for unit in (1, 2):
+            pages = [p for p in data["order"] if p["sub"] == "pump" and p["unit"] == unit]
+            self.assertEqual([p["page"] for p in pages], [f"p{i}" for i in range(1, 15)])
+            seats = Counter()
+            for page in pages:
+                for uid in page["slots"]:
+                    self.assertNotIn(uid, seen)
+                    seen.add(uid)
+                    source = data["sources"][uid]
+                    self.assertEqual((source["sub"], source["unit"]), ("pump", unit))
+                    seats[page["page"], source["family"]] += 1
+            self.assertEqual(seats, expected)
+        self.assertEqual(len(seen), 216)
+        self.assertEqual(seen, {uid for uid, s in data["sources"].items() if s["sub"] == "pump"})
+        self.assertFalse(any(s["sub"] == "pump" for s in data["missing"].values()))
+
+    def test_pump_hardware(self):
+        data = json.loads((GAME / "assets/boosters/rest/booster-rest.json").read_text())
+        pump = [s for s in data["sources"].values() if s["sub"] == "pump"]
+        seals = {"OR-072@pipe": "OR-072__pipe", "OR-218@return": "OR-218__return"}
+        shared = {"H-06016": "chest_hardware", "H-08025": "engine_hardware"}
+        for source in pump:
+            number = source["family"]
+            if number in shared:
+                self.assertEqual(data["shared_kinds"][number], number.lower())
+                self.assertEqual((source["model"], source["node"]), (shared[number], number))
+                self.assertNotIn(number.lower(), data["parts"])
+            if number in ("OR-072", "OR-218", "OR-098", "B-30062", "R-62"):
+                self.assertEqual(source["model"], "boosters_pump_hardware")
+                self.assertEqual(source["node"], seals.get(source["seat"], number))
+                self.assertEqual(source.get("stock_node", source["node"]), number)
+                if number == "R-62":
+                    self.assertEqual(source["insertion_node"], "R-62__squeezed")
+        self.assertEqual(Counter(s["node"] for s in pump if "stock_node" in s),
+                         {"OR-072__pipe": 2, "OR-218__return": 2})

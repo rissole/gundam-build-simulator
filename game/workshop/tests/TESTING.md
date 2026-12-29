@@ -92,10 +92,15 @@ Shared player-text extraction lives in `tools/player_text.py`
 live guidance (`tests/kit/manual_walk.gd`, `tests/kit/cue_walk.gd`), and print a
 `CUE` line an objective. A fault: nothing lit, a lit control or place no stand
 reaches and sees, a press refused where the player stands, a page never reached,
-or another cue after a save and load. A page whose parts can be taken in another
+another cue after a save and load, or an arrow that is not on a lit control while
+no control is in hand (then on the machine's ghost). Each such machine objective
+also prints an `ARROW` line. A page whose parts can be taken in another
 order is tried that way too. `CUE_WALKS` in `tools/test_inventory.py` maps each
-case to `stage[:from:to]`, counted in the manual's order; split a stage when its
-walk nears 180 s on GitHub. `runner_contracts` fails if a stage has no walk.
+case to `stage[:from:to[:state]]`, counted in the manual's order; split a stage when its
+walk nears 180 s on GitHub. A range does the work of every page before it first, so
+the later ranges of a long stage start from a save partway through (`state`, see
+`tests/kit/stage_recipes.gd`). `runner_contracts` fails if a stage has no walk or a
+page is in two ranges or none.
 
 ```sh
 ./play.command --headless --fixed-fps 60 --script tests/kit/cue_walk_run.gd -- --walk=left_leg_build:13:24

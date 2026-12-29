@@ -32,11 +32,18 @@ from glb_io import read  # noqa: E402
 import design  # noqa: E402  # installs the booster kit before it reads the pieces
 from design import kit, whole  # noqa: E402
 
-# Use the working band hardware in both the hand and the seated band.
+# Reuse stock hardware checked against the band, pump and chamber seats.
 # Nominal stock numbers elsewhere still need an interface decision before
 # promotion. For example the gear bridge takes a 21 mm high N-36 and the
 # chest's nut is 29 mm high. Preserve the actual booster drawing for now.
-SHARED = {"W-24": "washer", "H-08025": "h-08025"}
+SHARED = {"W-24": "washer", "H-08025": "h-08025", "H-06016": "h-06016"}
+# The mesh includes any shift to the groove floor. Keep the stock pose.
+FITTED_SEALS = {
+    ("pump", "OR-072@pipe"): "OR-072__pipe",
+    ("pump", "OR-218@return"): "OR-218__return",
+    ("chamber", "OR-327@cover"): "OR-327__cover",
+}
+INSERTION_NODES = {("pump", "R-62"): "R-62__squeezed", ("chamber", "OR-410"): "OR-410__turn"}
 CARRY = {"pocket": "pocket", "hand": "hand", "two-hand": "two_hand", "crane": "equipment"}
 PIN = "P-03025"
 
@@ -84,6 +91,7 @@ def read_models():
                  chest_hardware=HERE.parent / "assets/chest/hardware.glb",
                  engine_hardware=HERE.parent / "assets/leg-engine/hardware.glb")
     for name, path in paths.items():
+        shared = name in ("chest_hardware", "engine_hardware")
         files[name] = path.relative_to(ROOT).as_posix()
         data, blob = read(path)
         meshes = {}
@@ -94,9 +102,9 @@ def read_models():
             uid, number, index = node["name"], node["extras"]["part_id"], node["mesh"]
             # Keep the same part in the drawer, in the hand and in the
             # mount. For example the leg's M8 screw has a 12 mm head.
-            if name.endswith("_hardware") and number not in SHARED and number in found:
+            if shared and number not in SHARED and number in found:
                 review[number] = name
-            if (number in SHARED) != name.endswith("_hardware"):
+            if (number in SHARED) != shared:
                 continue
             assert uid not in found[number], uid
             if index not in meshes:
@@ -264,11 +272,21 @@ def author():
                     else:
                         mesh = found[number][number]
                         A, at = hardware_pose(q, mesh)
+                    seal = FITTED_SEALS.get((name, q.key))
+                    fitted = found[number][seal] if seal else mesh
                     if unit == 1:
-                        errors[number] = max(errors[number], miss(mesh, A, at, q))
-                    sources[uid] = dict(**slot, model=mesh["model"], node=mesh["node"], **pose(A, at))
+                        errors[number] = max(errors[number], miss(fitted, A, at, q))
+                    sources[uid] = dict(**slot, model=fitted["model"], node=fitted["node"], **pose(A, at))
                     if number == PIN:
                         sources[uid]["home_node"] = PIN + "__home"
+                    if fitted is not mesh:
+                        assert fitted["model"] == mesh["model"]
+                        sources[uid]["stock_node"] = mesh["node"]
+                    insertion = INSERTION_NODES.get((name, number))
+                    if insertion:
+                        squeezed = found[number][insertion]
+                        assert squeezed["model"] == mesh["model"]
+                        sources[uid]["insertion_node"] = squeezed["node"]
                     if number not in SHARED and number.lower() not in parts:
                         row = rows[number]
                         density = next((d for key, d in kit.DENSITY if key in piece.made), 7800)
@@ -284,6 +302,12 @@ def author():
     assert len(sources) + len(missing) == sum(counts.values())
     assert set(unavailable) == {s["family"] for s in missing.values()}
     for unit in (1, 2):
+        pump = [r for r in order if r["sub"] == "pump" and r["unit"] == unit]
+        assert len(pump) == 14 and sum(len(r["slots"]) for r in pump) == 108
+        assert all(uid in sources for r in pump for uid in r["slots"])
+        chamber = [r for r in order if r["sub"] == "chamber" and r["unit"] == unit]
+        assert len(chamber) == 15 and sum(len(r["slots"]) for r in chamber) == 159
+        assert all(uid in sources for r in chamber for uid in r["slots"])
         band = [r for r in order if r["sub"] == "band" and r["unit"] == unit]
         assert [len(r["slots"]) for r in band] == [18, 15, 8, 11, 1, 16, 0]
         assert all(uid in sources for r in band for uid in r["slots"])

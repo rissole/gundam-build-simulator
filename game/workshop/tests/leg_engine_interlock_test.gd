@@ -20,6 +20,7 @@ func run() -> void:
 	game.model.stock_pocket(kind)
 	expect(game.model.install(BUILD,pin,game.model.find_item(kind,"pocket")).ok,"fit the last chamber pin")
 	expect(crank().placement_error(BUILD,engine.spec.cover) == crank().UNTRIED,"fitting a pin by hand needs a test")
+	expect(game.equipment.answer_controls(crank().UNTRIED).map(func(entry):return entry.action) == ["crank:"+BUILD],"and lights the hand knob")
 	check_return(true,"chamber secured")
 	expect(crank().placement_error(BUILD,engine.spec.cover).is_empty(),"the throat test releases the cover")
 	finish("LEG_ENGINE_INTERLOCK")

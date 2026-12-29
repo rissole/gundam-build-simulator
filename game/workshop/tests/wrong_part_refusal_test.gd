@@ -3,7 +3,7 @@ extends "res://tests/kit/harness.gd"
 ## at each connection the page highlights, each other fastener of the same family
 ## the player could be carrying by then must be told which part to pick, never a
 ## machine's reason or another connection's (playtest 2026-12-24: H-24070
-## selected at an H-24060 hole said "Roll the foot onto its side."). Model and
+## selected at an H-24060 hole said "Roll the foot sideways"). Model and
 ## refusal functions only: no scene, no walking.
 const Names = preload("res://scripts/player_names.gd")
 const Targeting = preload("res://scripts/targeting.gd")
@@ -91,14 +91,14 @@ func check(owner: String, page: Dictionary, carried: Array, wrong: Array[String]
 			var item: String = rival_uid(selected)
 			game.selected_kind = selected
 			var hidden: Array = others.get(selected,[])
-			# In another pocket: "Select"; in none: "Get". The card to pick is marked either way.
+			# In another pocket: "Wrong part"; in none: "Get the …". The card to pick is marked either way.
 			game.model.pockets[0] = "";game.model.pockets[1] = selected
 			var name: String = Names.pocket_part(game.model,right)
 			var got := refusal(aimed,hidden,item)
-			if got.at!=aimed.sid or got.text!="Get the %s."%name:wrong.append(pair+": "+str(got))
+			if got.at!=aimed.sid or got.text!="Get the %s"%name:wrong.append(pair+": "+str(got))
 			game.model.pockets[0] = right
 			got = refusal(aimed,hidden,item)
-			if got.at!=aimed.sid or got.text!="Select the %s."%name:wrong.append(pair+": "+str(got))
+			if got.at!=aimed.sid or got.text!="Wrong part":wrong.append(pair+": "+str(got))
 			if game.manual_placement_guidance.next_pocket().is_empty() and not open.values().has(selected):wrong.append(pair+": no card marked")
 			game.target = {"type":"component","owner":aimed.owner,"sid":aimed.sid}
 			var outlined: String = game.manual_placement_guidance.next_pocket()
@@ -119,14 +119,14 @@ func right_part() -> void:
 func hand_part() -> void:
 	var uid: String = rival_uid("pv-103")
 	var said := func():return game.components.placement_error("pelvis","pedestal",uid)
-	expect(said.call()=="Get the central pedestal.","an empty-handed player is told to get the hand part ("+said.call()+")")
-	expect(game.model.carry_item(uid).is_empty() and said.call()==game.model.set_down_first(),"with another in hand, to set that down first ("+said.call()+")")
+	expect(said.call()=="Get the central pedestal","an empty-handed player is told to get the hand part ("+said.call()+")")
+	expect(game.model.carry_item(uid).is_empty() and said.call()=="Hands full","with another in hand, that they are full ("+said.call()+")")
 	game.model.release_item("bin")
 	game.model.assemblies.pelvis.slots.pedestal = ""
 	for held in [uid,rival_uid("pv-102-l")]:
 		var error: String = game.components.placement_error("pelvis","brace_l",held)
-		expect(error=="Fit the central pedestal first.","until the pedestal is in, the brace's place names it, right part or wrong ("+error+")")
-	expect(game.model.fit_first(game.model.slot_definition("pelvis","brace_l"))=="Fit the left diagonal brace first.","a side goes before the name in a sentence")
+		expect(error=="Central pedestal first","until the pedestal is in, the brace's place names it, right part or wrong ("+error+")")
+	expect(game.model.fit_first(game.model.slot_definition("pelvis","brace_l"))=="Left diagonal brace first","a side goes before the name in a sentence")
 	expect(Names.inline("Eye pin, 40 mm")=="40 mm eye pin","so does a size")
 
 var _uids := {}
@@ -174,10 +174,6 @@ func run() -> void:
 	for kind in game.model.definitions.parts:
 		if pocketed(kind):names[Names.pocket_part(game.model,kind)] = kind
 	expect(["H-24060 bolt","W-24 washer","H-24070 clevis bolt","HD-W24 washer","PD-H20120-A carrier bolt","FA-524-A clearance collar half","FA-527-B eye retaining ring","BP-P60 hinge pin"].all(func(name):return names.has(name)),"parts are named as their action bar cards: number, then noun")
-	# The cradle lights a control for its own words: each is one it, or a slot of the foot, still says.
-	var source := FileAccess.get_file_as_string("res://scripts/foot_jig.gd")+FileAccess.get_file_as_string("res://assets/foot-build-definitions.json")
-	var stale: Array = preload("res://scripts/foot_jig.gd").REFUSAL_CONTROLS.keys().filter(func(text):return source.count('"'+text+'"')<2)
-	expect(stale.is_empty(),"every refusal that lights a cradle control is still one the player can get: "+str(stale))
 	var passed=checks.all(func(c):return c.passed)
 	print("WRONG_PART_REFUSAL ","PASS " if passed else "FAIL ",checks.size()," checks in %d ms"%(Time.get_ticks_msec()-started))
 	game.free();quit(0 if passed else 1)

@@ -1516,7 +1516,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true,
      "replaced_at": "lower_engine_secured"
     },
@@ -1557,7 +1557,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true,
      "snap_position": [
       0.0,
@@ -1603,7 +1603,7 @@
        }
       ]
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true,
      "snap_position": [
       0.0,
@@ -1641,7 +1641,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "upper_engine/bolt_1": {
@@ -1664,7 +1664,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "upper_engine/washer_2": {
@@ -1687,7 +1687,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "upper_engine/bolt_2": {
@@ -1710,7 +1710,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "upper_engine/washer_3": {
@@ -1733,7 +1733,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "upper_engine/bolt_3": {
@@ -1756,7 +1756,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "upper_engine/washer_4": {
@@ -1779,7 +1779,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "upper_engine/bolt_4": {
@@ -1802,7 +1802,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "upper_engine/washer_5": {
@@ -1825,7 +1825,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "upper_engine/bolt_5": {
@@ -1848,7 +1848,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "upper_engine/washer_6": {
@@ -1871,7 +1871,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "upper_engine/bolt_6": {
@@ -1894,7 +1894,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "lower_engine/washer_1": {
@@ -1917,7 +1917,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "lower_engine/bolt_1": {
@@ -1940,7 +1940,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "lower_engine/washer_2": {
@@ -1963,7 +1963,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "lower_engine/bolt_2": {
@@ -1986,7 +1986,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "lower_engine/washer_3": {
@@ -2009,7 +2009,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "lower_engine/bolt_3": {
@@ -2032,7 +2032,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "lower_engine/washer_4": {
@@ -2055,7 +2055,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "lower_engine/bolt_4": {
@@ -2078,7 +2078,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "lower_engine/washer_5": {
@@ -2101,7 +2101,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "lower_engine/bolt_5": {
@@ -2124,7 +2124,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "lower_engine/washer_6": {
@@ -2147,7 +2147,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "lower_engine/bolt_6": {
@@ -2170,7 +2170,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "upper_feeds": {
@@ -2199,7 +2199,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "hanger_rail_1": {
@@ -2239,7 +2239,7 @@
        }
       ]
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "hanger_rail_1/washer_1": {
@@ -2262,7 +2262,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "hanger_rail_1/bolt_1": {
@@ -2285,7 +2285,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "hanger_rail_1/washer_2": {
@@ -2308,7 +2308,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "hanger_rail_1/bolt_2": {
@@ -2331,7 +2331,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "hanger_rail_2": {
@@ -2371,7 +2371,7 @@
        }
       ]
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "hanger_rail_2/washer_1": {
@@ -2394,7 +2394,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "hanger_rail_2/bolt_1": {
@@ -2417,7 +2417,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "hanger_rail_2/washer_2": {
@@ -2440,7 +2440,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     },
     "hanger_rail_2/bolt_2": {
@@ -2463,7 +2463,7 @@
        "roll": 180
       }
      },
-     "state_refusal": "Roll the leg rear up first.",
+     "state_refusal": "Roll the leg rear up",
      "fitting_only": true
     }
    },

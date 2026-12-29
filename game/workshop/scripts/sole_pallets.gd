@@ -195,6 +195,11 @@ func _lifting_right_foot() -> bool:
 func transport_shapes() -> Array[Dictionary]:
 	return _shapes if _lifting_right_foot() else []
 
+func lifted_visuals() -> Array:
+	if not _lifting_right_foot():return []
+	var home: Transform3D=_crane().load_body.global_transform.affine_inverse()
+	return pieces.map(func(piece):return [piece.visual.mesh,home*piece.visual.global_transform])
+
 ## The pallet's own supports where it is lifted from: the store stand under
 ## pallet #2, and the foot rig's pallet (still solid until the hook takes it)
 ## under pallet #1's model body.
@@ -210,7 +215,7 @@ func refresh_rig() -> void:_pose()
 # --- Pallet rest (receiving station of the empty_pallet trip) ------------------
 
 func receiving_error(uid: String = "", _destination: String = "") -> String:
-	if uid!=PALLET:return "Land only sole pallet #1 on the pallet rest."
+	if uid!=PALLET:return Refusal.WRONG_LOAD
 	var occupant: String=game.model.support_occupant("pallet_rest")
 	return "" if occupant.is_empty() or occupant==uid else game.model.occupied_error("pallet_rest")
 

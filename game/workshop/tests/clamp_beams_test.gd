@@ -57,7 +57,7 @@ func run() -> void:
 	# rides them, so it is stowed first.
 	var stow: float=float(jig.spec.carriage.offsets.stow)
 	await supply(jig,{"carriage":float(jig.spec.carriage.offsets.build)})
-	await refused(jig,"kit:clamps","Stow the toe carriage first.","rear clamps with the toe carriage out",true)
+	await refused(jig,"kit:clamps","Wind the toe carriage out","rear clamps with the toe carriage out",true)
 	await supply(jig,{"carriage":stow})
 	var release: Dictionary={}
 	if await take_from(stand,"clamps","R02 rear clamps","Open"):
@@ -78,7 +78,7 @@ func run() -> void:
 		expect(release.held.is_empty() and jig.beams_deg>5.0 and jig.beams_deg<60.0,"R02: 2.5 s on the beams are on their way up (%.1f°), held by nothing"%jig.beams_deg)
 		# (The foot rig names the unfinished foot first; its own rule for a loaded lift is read here.)
 		waited=[game.equipment.placement_error("foot",armour),carrier._beams_error()]
-		expect(waited.all(func(reason):return reason=="Wait for the clamp beams to stop."),"while they swing the armour and a loaded foot rig wait for them: "+str(waited))
+		expect(waited.all(func(reason):return reason=="Still moving"),"while they swing the armour and a loaded foot rig wait for them: "+str(waited))
 		expect(lamp()==0 and toast().is_empty(),"nothing is said while they swing (lamp %d, toast '%s')"%[lamp(),toast()])
 		keep("the beams in mid swing on their way up",{"beams":"up"})
 		var rest: Dictionary=await watch("up")
@@ -99,8 +99,8 @@ func run() -> void:
 	keep("the beams up over the waiting foot",{"beams":"up"})
 	# Up, what rides the beams is out of reach and says where the work is.
 	for action in ["roll+","toe","clamps"]:
-		expect(said(jig,action)=="The foot is on the sole support. Use the foot rig.","up over the waiting foot, "+action+" points at the foot rig: "+said(jig,action))
-	expect(said(jig,"carriage-")=="Take the foot to the leg rig first." and not said(jig,"prop+").begins_with("Take"),"up, the toe carriage wheel waits; the core prop stands on its own: "+said(jig,"carriage-"))
+		expect(said(jig,action)=="Use the foot rig","up over the waiting foot, "+action+" points at the foot rig: "+said(jig,action))
+	expect(said(jig,"carriage-")=="Finish moving the foot" and not said(jig,"prop+").begins_with("Take"),"up, the toe carriage wheel waits; the core prop stands on its own: "+said(jig,"carriage-"))
 
 	# 3. Let go again (supplied: the beams latched down as the handle left them)
 	# with the player standing on the west beam: held, named, nobody lifted.
@@ -109,16 +109,16 @@ func run() -> void:
 	beams_at(0.0)
 	var stood_on: Vector3=game.player.global_position
 	var held: Dictionary=await watch("up",90)
-	expect(held.held=="Step away from the clamp beams." and jig.beams_deg==0.0 and jig.moving and game.player.global_position.y<=stood_on.y+.002 and game.player.global_position.distance_to(stood_on)<.05,
+	expect(held.held=="Step back" and jig.beams_deg==0.0 and jig.moving and game.player.global_position.y<=stood_on.y+.002 and game.player.global_position.distance_to(stood_on)<.05,
 		"a player on a beam when it is let go holds the beams at the latch with one reason, and is not lifted: '%s' at %.1f°, the player %.3f m from where they stood"%[held.held,jig.beams_deg,game.player.global_position.distance_to(stood_on)])
 	await frames(2)
-	expect(toast()=="Step away from the clamp beams." and lamp()==-1 and jig.blocked_reason==held.held,"the hold shows once as a toast, and the Rear clamps lamp is red (toast '%s', lamp %d)"%[toast(),lamp()])
+	expect(toast()=="Step back" and lamp()==-1 and jig.blocked_reason==held.held,"the hold shows once as a toast, and the Rear clamps lamp is red (toast '%s', lamp %d)"%[toast(),lamp()])
 	expect(game.equipment.placement_error("foot",armour)==held.held and carrier._beams_error()==held.held,"what waits for the beams gives the same reason: "+game.equipment.placement_error("foot",armour))
 	# (On reload the beams stand up. The player was saved touching the foot, to within the hair's breadth
 	# it settles by: they drop clear where they were, or start at the spawn.)
 	keep("the beams held at the latch by the player on one",{"beams":"up","either":true})
 	var asked: Array=await prompt_from(game.player.global_position,"clamps","the Rear clamps handle from the beam, while the beams are held")
-	expect(asked[0]=="Step away from the clamp beams." and asked[1].is_empty() and jig.beams_deg==0.0,"held, the Rear clamps handle's prompt gives the reason and no key: "+str(asked))
+	expect(asked[0]=="Step back" and asked[1].is_empty() and jig.beams_deg==0.0,"held, the Rear clamps handle's prompt gives the reason and no key: "+str(asked))
 	# Stepped off to the handle's stand: they go, after picking up speed.
 	driver.stage_pose("the rear clamps' stand",stand)
 	var freed: Dictionary=await watch("up")
@@ -134,7 +134,7 @@ func run() -> void:
 	beams_at(0.0)
 	held=await watch("up",90)
 	await frames(2)
-	expect(held.held=="Move the %s away from the clamp beams."%named and jig.beams_deg==0.0 and toast()==held.held and game.equipment.obstruction_target()==part,
+	expect(held.held=="Move the %s"%named and jig.beams_deg==0.0 and toast()==held.held and game.equipment.obstruction_target()==part,
 		"a loose part on a beam holds them, named and outlined: '%s' (toast '%s')"%[held.held,toast()])
 	# Taken away (it stays in the workshop: the outline still knows it).
 	part.global_position=Vector3(8,.3,4)
@@ -151,7 +151,7 @@ func run() -> void:
 	expect(jig.motion_error("beams_deg",55.0,90.0).is_empty(),"the beams' own solids pass that player by")
 	held=await watch("up",400)
 	await frames(2)
-	expect(held.held=="Step away from the clamp beams." and jig.beams_deg>=55.0 and jig.beams_deg<89.0 and game.player.global_position.distance_to(beside)<.01,
+	expect(held.held=="Step back" and jig.beams_deg>=55.0 and jig.beams_deg<89.0 and game.player.global_position.distance_to(beside)<.01,
 		"a player where the toe clamp's handle comes up holds the beams short of them (%.1f°), not pushed: '%s'"%[jig.beams_deg,held.held])
 	await step_off()
 	expect(await goes_on("up"),"stepped away, the beams go on up")
@@ -167,7 +167,7 @@ func run() -> void:
 	beams_at(0.0)
 	held=await watch("up",90)
 	await frames(2)
-	expect(held.held=="Raise the crane first." and jig.beams_deg==0.0 and toast()==held.held and lamp()==-1 and crane.action_error("up").is_empty(),
+	expect(held.held=="Raise the crane" and jig.beams_deg==0.0 and toast()==held.held and lamp()==-1 and crane.action_error("up").is_empty(),
 		"the crane down over the cradle holds the beams at the latch, and may lift: '%s' (toast '%s', crane up: '%s')"%[held.held,toast(),crane.action_error("up")])
 	var lifted: String=stages.command(crane,"up")
 	# (Held before their beat, they take it now.)
@@ -190,7 +190,7 @@ func run() -> void:
 	routes()
 
 	# The foot on its way: the beams stay up until both feet are on their legs.
-	for at in [[1.0,"Take the foot to the leg rig first."],[1.5,"Take the foot to the leg rig first."],[2.0,"Fit both feet to their legs first."]]:
+	for at in [[1.0,"Finish moving the foot"],[1.5,"Finish moving the foot"],[2.0,"Fit both feet"]]:
 		await supply(carrier,{"path":at[0]})
 		await frames(20)
 		expect(jig.beams_stop()=="up" and not jig.moving and jig.beams_error(false)==at[1],"the foot at path %.1f: the beams stand up, and what waits for them down hears \"%s\" (got \"%s\")"%[at[0],at[1],jig.beams_error(false)])
@@ -241,5 +241,5 @@ func routes() -> void:
 	jig.apply(jig.capture())
 	if struck!=null:
 		var hold: Dictionary=Motion.describe(crane,{"collider":struck})
-		expect(hold.get("error","")=="The crane hits the clamp beam. Send it back.","the crane's hold names the clamp beam: "+str(hold.get("error","")))
+		expect(hold.get("error","")=="Blocked by the clamp beam","the crane's hold names the clamp beam: "+str(hold.get("error","")))
 		crane.motion_obstruction={}

@@ -669,6 +669,9 @@ func before_control(controller: Node, action: String) -> void:
 func fill(owner: String, permitted: Array) -> void:
 	var definition: Dictionary = game.runtime.definition(owner)
 	var allowed: Array = permitted if not permitted.is_empty() else definition.slots.keys()
+	if definition.has("pump"):
+		_fill_pump(owner,definition.manual,allowed)
+		return
 	for page in definition.get("manual",[]):
 		var slots: Array = page.get("slots",[]).filter(func(sid):return sid in allowed)
 		var on: Dictionary = game.model.assemblies[owner].slots
@@ -694,6 +697,41 @@ func fill(owner: String, permitted: Array) -> void:
 		if next.is_empty():return
 		_judge(owner,next)
 		if Staging.fill(game,owner,[next],1) == 0:skipped[next] = true
+
+## A pump has a test page with no slots, an elbow that must swing between
+## two fits, and a turnover before the nozzle. Follow the actual objectives,
+## including pocket pieces between carried parts (the impeller spacer).
+## Check each control before moving it and each seat before supplying it.
+func _fill_pump(owner: String, pages: Array, allowed: Array) -> void:
+	var drive: Node = game.equipment.get_equipment("pump_drive")
+	var state: Dictionary = drive.pumps[owner]
+	for page in pages:
+		for objective in page.objectives:
+			if objective.op == "fit":
+				for sid in objective.slots:
+					if sid not in allowed or not game.model.assemblies[owner].slots[sid].is_empty():continue
+					_judge(owner,sid)
+					if Staging.fill(game,owner,[sid],1) != 1:
+						push_error("GEOMETRY_SNAPSHOT cannot fit "+owner+" "+sid)
+						return
+				continue
+			var command: String = objective.command
+			if state.made.has(command):continue
+			var entries: Array = drive._entries(owner,command)
+			if entries.size() != 1:
+				push_error("GEOMETRY_SNAPSHOT missing pump control "+owner+" "+command)
+				return
+			before_control(entries[0].controller,entries[0].action)
+			match command:
+				"spin","lock":
+					drive.turn(owner,command,1.0)
+				"invert":
+					drive._invert(owner)
+			if not state.made.has(command):
+				push_error("GEOMETRY_SNAPSHOT cannot complete "+owner+" "+command)
+				return
+			# The next seat is measured in the same physics tick.
+			game.refresh_assembly_collision(owner)
 
 ## The leg rig's walkways, moved where the page asks: before its first part, or after its
 ## last. The rig refuses here whatever it refuses the player.

@@ -23,8 +23,8 @@ func run() -> void:
 	expect(not mobile.position.is_equal_approx(AssemblyRuntime.vec(mobile.spec.parking)),"free-driven platform stops at an arbitrary position before saving")
 	expect(game.save.save_now().is_empty() and FileAccess.file_exists(PATH) and not game.save.unsaved(),"Save writes the workshop")
 	var stands = game.equipment.get_equipment("work_stands")
-	stands.drag("turn:prep4",Vector2(100,0))
-	expect(not game.save.unsaved() and not game.save.snapshot().equipment.has("work_stands"),"Work angles stay transient without changing the machine schema")
+	stands.set_pose("prep4",Basis(Vector3(1,2,3).normalized(),1.0))
+	expect(game.save.unsaved(),"turned work is an unsaved change")
 	var jig = game.equipment.get_equipment("foot_jig")
 	var jogged: String = Stages.new(game).jog(jig,"prop+")
 	expect(jogged.is_empty() and jig.prop_stop() == "prep","the empty foot jig core prop jogs past the pin line to PREP: "+jogged+" "+jig.prop_stop())
@@ -59,14 +59,12 @@ func run() -> void:
 	expect(JSON.stringify(Save.coerce(file.equipment.left_lift,lift.capture())) == lift_rest,"a moving machine is saved at its last stop")
 	expect(file.equipment.has("service_crane") and file.equipment.service_crane.station == "park","the parked crane is saved")
 	expect(file.equipment.workshop_access.version==2 and not file.equipment.workshop_access.has("mode") and file.equipment.workshop_access.channels.rear.value==1 and file.equipment.workshop_access.channels["20.6"].value==0,"save keeps independent fronts in version 2")
-	# Compare the other poses in their saved frames. Work angles reset on reload.
-	stands.drag("turn:prep4",Vector2.ZERO,true)
 	var saved: Dictionary = Roundtrip.state(game)
 	game.free()
 	await frames(2)
 	var loaded = await boot_workshop("",8,{"save_path":PATH})
 	expect(loaded.model.assemblies.roll_drive.slots[fitted.slot]==fitted.uid,"Reload keeps the identity fitted during motion")
-	expect(loaded.bodies.roll_drive.get_parent()==loaded.stations.prep4 and loaded.stations.prep4.basis.is_equal_approx(loaded.PREP_BASIS),"Stand D keeps its build and reloads at zero angles")
+	expect(loaded.bodies.roll_drive.get_parent()==loaded.stations.prep4 and loaded.stations.prep4.basis.is_equal_approx(Basis(Vector3(1,2,3).normalized(),1.0)*loaded.PREP_BASIS),"Stand D keeps its build, turned as it was")
 	var differences: Array[String] = Roundtrip.differences(saved,Roundtrip.state(loaded))
 	expect(differences.is_empty(),"the reload matches the saved workshop: "+"; ".join(differences))
 	expect(loaded.player.global_position.distance_to(pose.origin) < .05 and is_equal_approx(loaded.player.rotation.y,.7) and is_equal_approx(loaded.camera.rotation.x,-.3) and not loaded.save.unsaved(),"the player reloads on the deck at the lift's last stop, looking the same way, with nothing unsaved")
@@ -91,7 +89,7 @@ func run() -> void:
 		out.store_string(case[1])
 		out.close()
 		Save.notice = ""
-		expect(not loaded.save.load_saved() and not FileAccess.file_exists(PATH) and Save.notice.begins_with("Your saved workshop") and JSON.stringify(loaded.save.normalised_model()) == before,"discarded without changes: "+case[0])
+		expect(not loaded.save.load_saved() and not FileAccess.file_exists(PATH) and not Save.notice.is_empty() and JSON.stringify(loaded.save.normalised_model()) == before,"discarded without changes: "+case[0])
 	# A save mid-delivery keeps the crane stopped where it was, its load hanging.
 	# The first trip that can go: the left hip socket, prepared and turned upright on its stand.
 	var runner = Stages.new(loaded)

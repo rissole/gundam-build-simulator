@@ -10,7 +10,7 @@ The fire pushes up on the chamber's ring. The **barrel** carries that push round
 Air from the fan comes down the round **air way**, fuel down a pipe in the front beam, and every wire meets at the big **rear socket**. Real engines have the same part: a thrust structure between the turning axles and the chamber.
 
 ## Pages
-Built upside down, joint flange on the **engine cart**: 0.45 m high, on wheels, four padded arms under the flange's corners. It must carry 1.2 t, clamp the flange so the engine can't tip when the chamber lands off-centre, leave the air way and both plugs free, and let the axles stick out.
+Built upside down, joint flange on the **engine cart**: 0.45 m high, on wheels, four padded arms under the flange's corners. It must carry 1.2 t, clamp the flange so the engine can't tip when the chamber lands off-centre, leave the air way and both plugs free, and let the axles stick out. The [engine cart and service forks](../../../game/rig-redesign/engine_cart.md) take the load before the rider releases the magnets. The picture shows the original low cart without the forks.
 
 | Page | Control | Joint | What you see |
 | --- | --- | --- | --- |
@@ -25,15 +25,16 @@ Built upside down, joint flange on the **engine cart**: 0.45 m high, on wheels, 
 | 9 Pump brackets | Hook over and screw | Plug-in elbow, screws | Three stirrups, one astride the elbow |
 | 10 Pump in | Hoist and bolts | Plug-in seal, three M12 | Its inlet slides over the elbow's nose |
 | 11 Wiring loom | Press into clips | Pegs, clips, plugs | One loom right round the pump |
-| 12 Under the chamber | Reach up inside | Hanging screws, clip nut, plug | The chamber hangs at chest height; six screws go up into it |
-| 13 Pump meets chamber | Lower by crane, wind up | Two seals, seven screws | Six tips find six threads |
+| 12 Under the chamber | Reach up inside | Hanging screws, clip nut, plug | The service forks hold the chamber above the floor. Fit six screws from below |
+| 13 Pump meets chamber | Lower by crane, wind up | Two seals, seven screws | Four cart shoes catch the flare. Six tips find six threads |
 | 14 Barrel | Close from both sides | Groove on a rim, hinge pins | Last sight of the works |
-| 15 Twelve big screws | Torque in a star | Twelve M16 | The crane's hook goes slack |
+| 15 Twelve big screws | Torque in a star | Twelve M16 | The barrel takes the weight. The unloaded shoes draw back |
 | 16 Outside leads | Plug | Plugs | Short leads run past the big ring |
 | 17 Armour ring | Fit the arcs, drive pins | Thread, tongue and fork, dowels | Four arcs become a ring |
 | 18 Last spin and covers | Fingertip, quarter turns | Quarter-turn studs | The turbine still turns; then the windows close |
 
-**Changed from the brief: the barrel closes after the chamber is on, not before.** So flanges and wiring are joined in the open, and the player sees pump and fire together. The crane holds the chamber from page 12 to page 15.
+**Close the barrel after joining pump and chamber.** This keeps the flanges and wiring in view. At the service bed, lower the flare onto four shoes and release the lifting frame. Fit the six captive screws, clip nut and actuator lead from below. Lay the two seals on the pump before the next ride. Lift the chamber clear, cross to the cart and land on a second set of shoes. Release the lifting frame before joining the flanges. Keep both supports pinned through the last M16. Transfer the load to the barrel and check both supports are free before drawing them back.
+
 Page 5 goes with the finished axle units lowered by crane, about 100 kg each. On page 18 the crane lifts the engine off and turns it upright.
 ## What moves
 Fuel valve, 2 mm against its spring. The pump's rotor, checked clear of every piece here; a finger reaches the turbine's blades through either window. The cover studs, a quarter turn, checked going in, turning and holding.
@@ -55,7 +56,7 @@ Rear socket (sealed connector, 118 mm), power plug (sealed connector, 90 mm), so
 - **README:** the axle is 0.30 across only outside the side plate (|P| 0.635 to 0.90); inside it is a cone and a thread. The bottom rim and barrel top reach Q +0.44, inside the waist outline.
 
 ## Not proved
-- The crane really holding 426 kg still while the seven screws are wound; the pump's feet should not carry it alone.
+- [BT1](../../../game/rig-redesign/engine_cart.md) checks the geometry and support sequence. Confirm actual reactions, screw preload, lifting ratings and the seated seals under load before relying on the cart.
 - The fuel elbow's two seals are stretched on before it goes in. The two seals on the pump's flanges are laid down before the chamber comes, so against the chamber they are checked at rest only.
 - Leads and loom are stiff in the drawings. The two outside leads are checked in place, not on their way in, and so is the loom's snap into its clips.
 - Bending of the whole box, heat, air flow and shaking were not calculated. Weights are sampled, 5% or so.

@@ -630,7 +630,7 @@ clevis_e += fastened(F, clevis_e[0], uid('FA-220', 5), group='rear-fittings', pr
 page(F, 'D05', 'Forefoot fixed clevis', 'Bolt FA-220-E reaching back from FA-102.', clevis_e)
 toe_mount = F.mount('toe_drive', 'forefoot_actuator', 'prepared', TOE_MAP[PITCH['frame_source']], requires=clevis_e+[forefoot, axle, acap]+acap_hw,
                     label='FA-500-F · Forefoot actuator', service_access='assisted', connections=[uid('FA-220', 5), uid('FA-220', 6)],
-                    requires_state=LEVER, state_refusal='Fit the lever clevis first.')
+                    requires_state=LEVER, state_refusal='Lever clevis first')
 toe_pins = drive_pins('toe_drive/', toe_mount, 5, 6, 'rear-fittings', 'forefoot-frame')
 page(F, 'D06', 'Seat & pin the forefoot actuator', 'Seat FA-500-F on the centreline and pin both eyes.', [toe_mount]+toe_pins,
      [dict(op='seat', slot=toe_mount), dict(op='fit', slots=toe_pins[:4], where='base end'), dict(op='fit', slots=toe_pins[4:], where='rod end')],
@@ -680,7 +680,7 @@ rig_page('R02', 'Open the rear clamps', 'Hand the foot to the sole support.', [o
 OPEN = dict(machine='foot_jig', state=dict(rear_clamps_closed=False))
 ARMOUR = []   # slots placed with the clamp beams sprung up (the Foot cradle refuses them while the beams swing or are held)
 def shell(step, part, requires, group, title, goal, extra_gate=None):
-    s = F.slot(part, requires=requires, group=group, requires_state={'all': [OPEN, extra_gate]} if extra_gate else OPEN, state_refusal='Open the rear clamps first.')
+    s = F.slot(part, requires=requires, group=group, requires_state={'all': [OPEN, extra_gate]} if extra_gate else OPEN, state_refusal='Open the rear clamps')
     # Each captive screw's collar lies on its stack's axis.
     collars = [[v for v in fs.family_ids('FA-405') if on_axis(v, washer, .05)] for _, washer in fixings(part)]
     assert len(collars) == 4 and all(len(v) == 1 for v in collars), (part, collars)
@@ -696,9 +696,8 @@ def shell(step, part, requires, group, title, goal, extra_gate=None):
     return [s]+hw
 heel = shell('A01', uid('FA-402'), rails+xm_rear, 'heel-cover', 'Heel cover', 'Slide FA-402 forward onto the rear frame and screw it on.')
 upper = shell('A02', uid('FA-401-L'), xm_front+h_pitch+h_roll+h_main+h_toe, 'upper-plate', 'Upper plate', 'Lower FA-401-L around the adapter and screw it down.')
-STOWED = dict(machine='foot_jig', state=dict(carriage='stow'))
+STOWED = dict(machine='foot_jig', state=dict(carriage='stow'), refusal='Wind the toe carriage out')
 toecap = shell('A03', uid('FA-400'), [carrier_f], 'toe-cap', 'Toe cap', 'Lower FA-400 onto the forefoot and screw it down.', STOWED)
-F.slots[uid('FA-400')]['state_refusal'] = 'Open the clamps, stow the carriage.'
 inner = shell('A04', uid('FA-403-L'), [upper[0]]+pins, 'inner-guard', 'Inner guard', 'Fit FA-403-L above the plate skirt.')
 outer_guard = shell('A05', uid('FA-404-L'), [upper[0], 'pitch'], 'outer-guard', 'Outer guard', 'Fit FA-404-L from the outer aisle.')
 
