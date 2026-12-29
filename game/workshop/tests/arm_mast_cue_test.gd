@@ -10,6 +10,15 @@ func audit(id: String, target: Node = null) -> void:
 		expect(page.is_empty() and not game.hud.manual.visible,"panel clear "+id)
 	else:
 		expect(not page.is_empty() and id.trim_suffix("true").trim_suffix("false") in page.definition.cues and game.hud.manual.visible and game.hud.goal_label.text==page.definition.goal,"panel follows "+id)
+	if target!=null or g.held:
+		var command: String = g.action(id)
+		var why: String = mast.action_error(command)
+		expect(why=="" or (why=="Stand behind the bar" and g.stand_here is Vector3),id+" offered or directed behind bar "+why)
+		game.paused = true
+		g.refresh()
+		expect(mast.action_error(command)=="Game is paused" and g.active==null and g.lit.is_empty() and not g.goal.visible,id+" pause clears guidance")
+		game.paused = false
+		g.refresh()
 	var found := 0
 	var wrong := []
 	for mesh in mast.find_children("*","GeometryInstance3D",true,false):
@@ -66,6 +75,11 @@ func run() -> void:
 		state.trip.step = id
 		state.height = 3.0 if id=="raise" else 4.5
 		state.travel = mast.Cart.END if t.ORDER.find(id) in range(2,t.ORDER.find("out")+1) else 0.0
+		if id.begins_with("screw"):
+			await stand(1.24,-.8)
+			mast.apply(state)
+			expect(mast.action_error("kit:"+id)=="Path blocked" and g.stand_here is Vector3 and g.lit.is_empty(),"step out of screw path "+id)
+			await stand(1.95,-.8)
 		mast.apply(state)
 		match id:
 			"raise":audit(id,chain)
@@ -109,5 +123,6 @@ func full_hands() -> void:
 			state.trip.step = row[0]
 		mast.apply(state)
 		await stand(row[2],row[3])
+		expect(mast.guide.active==game.components.held_body and mast.guide.recovery=="hands","point to held part "+row[0])
 		await refused(mast,"kit:"+row[1],"Hands full",row[0],true)
 		expect(game.model.held_item()==uid and game.desktop_input.held_control().is_empty(),"still carrying at "+row[0])

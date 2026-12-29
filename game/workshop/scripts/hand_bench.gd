@@ -143,6 +143,27 @@ func entry_for(id: String) -> Dictionary:
 	if held=="bar" and id=="bar":extra.held_key = "W / S"
 	return control_entry(node,"kit:"+id,h[2],.18 if id=="bar" else .085,extra)
 
+# Unwind the bench in dependency order. A bridge between stops has to
+# finish its travel before the head can move.
+func parking_grip() -> String:
+	if state.open not in STOPS.open:return "shoes"
+	if state.bridge!=0:
+		if state.head!=_top():return "up" if state.head<_top() else "down"
+		return "bridge"
+	if state.open==1 and state.head==.45:return "shoes"
+	if state.head!=.45:
+		if state.head==.35 and state.open==0:return "bridge"
+		return "up"
+	if state.lift!=0:return "lift"
+	for side in ["L","R"]:
+		if state[side]!=HOME[side]:return side
+	if state.feed!=0:return "feed"
+	if state.row!=.95:return "row"
+	if state.turn!=1:return "hub"
+	if state.post not in STOPS.post:return "post"
+	if state.front not in STOPS.front:return "front"
+	return "bar"
+
 func _clearance() -> String:
 	if state.lift!=0:return "Lower the thumb post"
 	if state.L!=2.255 or state.R!=2.255:return "Raise both arms"

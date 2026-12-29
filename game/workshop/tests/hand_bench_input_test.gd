@@ -24,12 +24,15 @@ func exercise() -> void:
 	await walk_to(23.29,3.45)
 	await obstruction_on_rails()
 	if not await push(KEY_W,1.15):return
+	check_return()
 	await restore("halfway")
+	check_return()
 	if not await push(KEY_W,0):return
 
 	await stand(1.44,3.35)
 	await drive_bench("lift",.93,18)
 	await restore("lift")
+	expect(mast.guide.active==bench.model.parts.Spider,"lower the thumb post before parking")
 	await drive_bench("lift",.93)
 	await drive_bench("lift",1.17)
 	await stand(0,5.95)
@@ -88,6 +91,16 @@ func exercise() -> void:
 	await stand(0,5.95)
 	await obstruction_on_rails(true)
 	await push(KEY_S,2.3)
+	await frames(2)
+	expect(mast.guide.active==mast.cart.bar and not mast.guide.goal.visible,"parked bench releases the cart light")
+
+func check_return() -> void:
+	var g = mast.guide
+	g.refresh()
+	expect(mast.action_error("kit:bar")=="Park the bench" and g.cue=="dock","bench interrupts first cart page")
+	expect(g.active==bench.model.parts.Bail and not g.lit.is_empty() and g.goal.visible,"bench bail and way home")
+	var at: Transform3D = bench._at(2.3)*bench.global_transform.affine_inverse()*g.active.global_transform
+	expect(g.goal.global_transform.is_equal_approx(at),"ghost at parked bail")
 
 func obstruction_on_rails(behind := false) -> void:
 	var wall := StaticBody3D.new()

@@ -19,6 +19,9 @@ var held := false
 var cue := ""
 var lit := []
 var active: Node3D
+var recovery := ""
+var stand_here: Variant
+const Refusal = preload("res://scripts/refusal.gd")
 
 func build(owner_mast: Node) -> void:
 	mast = owner_mast
@@ -80,6 +83,42 @@ func _light(node: Node3D, destination: Node3D, at: Transform3D, casting: Node3D 
 	_colour(casting if casting else node)
 	goal.show_node(destination,cue,at)
 
+# The page still describes the interrupted job. Ask the same question as E
+# before choosing its next light, including immediately after a restore.
+func action(next: String) -> String:
+	match next:
+		"empty","done":return ""
+		"dock","return","in","out":return "kit:bar"
+		"lift","raise":return "kit:chain"
+		"release":return "release"
+	if next.begins_with("insert"):return "insert"
+	if mast.trip.active() and mast.trip.wheel()!="":return "kit:"+mast.trip.wheel()
+	return "kit:"+next
+
+func redirect(next: String) -> String:
+	stand_here = null
+	var command := action(next)
+	if command=="" or not mast.has_node("HandBench"):return ""
+	var why: String = mast.action_error(command)
+	match why:
+		"":return ""
+		"Stand behind the bar":
+			stand_here = cart.to_global(Vector3(cart.MID+cart.STAND_OFF,.04,0))
+			return ""
+		"Park the bench":
+			var bench = mast.get_node("HandBench")
+			var id: String = bench.parking_grip()
+			if bench.action_error("kit:"+id)=="Stand behind bar":
+				stand_here = bench.to_global(Vector3(bench._half().x+bench.STAND_OFF,.04,0))
+			return "bench/"+id
+		Refusal.HANDS_FULL:return "hands"
+		"Path blocked":
+			if next.begins_with("catch"):stand_here = mast.to_global(Vector3(-1.3,.04,-1.28))
+			if next.begins_with("screw"):stand_here = mast.to_global(Vector3(1.95,.04,.8))
+	# No second grip for an automatic stroke, pause or a physical obstruction.
+	# Keep the landing ghost while the posts are coming down.
+	return "" if mast.trip.sinking and why==Refusal.MOVING else "wait"
+
 func refresh() -> void:
 	var next := "empty"
 	if not mast.empty:
@@ -93,16 +132,37 @@ func refresh() -> void:
 	var grip: String = mast.kit.held_id()
 	if grip!="":
 		moving = moving or (grip=="chain" and next in ["raise","lift"]) or (grip=="jaws" and next=="jaws") or (mast.trip.active() and grip==mast.trip.wheel())
-	if cue==next and operating==moving and goal.visible==moving:return
+	var fix := redirect(next)
+	if fix!="":moving = fix=="bench/bar"
+	if cue==next and recovery==fix and operating==moving and goal.visible==moving:return
+	recovery = fix
 	operating = moving
 	if cue!=next and mast.game.manual_progress!=null:mast.game.manual_progress.mark_dirty()
 	cue = next
-	for mesh in lit:mesh.material_overlay = null
+	for mesh in lit:
+		if is_instance_valid(mesh):mesh.material_overlay = null
 	lit.clear()
 	active = null
 	goal.clear()
 	Target.show_ready(goal.material,false)
-	if next=="empty":return
+	if next=="empty" or fix=="wait":return
+	if fix=="hands":
+		active = mast.game.components.held_body
+		if is_instance_valid(active):_colour(active)
+		return
+	if fix.begins_with("bench/"):
+		var bench = mast.get_node("HandBench")
+		active = bench.entry_for(fix.get_slice("/",1)).node
+		# Show the bail AND its parking position even before taking it.
+		operating = false
+		_colour(active)
+		operating = moving
+		if moving:
+			var parked: Transform3D = bench._at(bench.HOME.away)*bench.global_transform.affine_inverse()
+			var rest := active.transform
+			rest.basis = Basis.IDENTITY
+			goal.show_node(active,fix,parked*active.get_parent().global_transform*rest)
+		return
 	if mast.swap==5:
 		mast.trip.light(self)
 	elif next=="dock" or next=="return":
@@ -146,7 +206,16 @@ func follow() -> void:
 
 func point(marker: Node) -> void:
 	refresh()
-	if active==null:return
+	if stand_here is Vector3:
+		marker.mark(stand_here,AABB(),Transform3D.IDENTITY,"stance")
+		return
+	if not is_instance_valid(active):return
+	if recovery=="hands":
+		marker.mark(active.global_position)
+		return
+	if recovery.begins_with("bench/") and mast.get_node("HandBench").held!="bar":
+		marker.mark(mast.get_node("HandBench").entry_for(recovery.get_slice("/",1)).point)
+		return
 	var target: Vector3
 	var ready := false
 	if held:
