@@ -980,6 +980,9 @@ def document():
             views[0]["direction"] = [0, -1, -8]
         elif title in ("Service block", "Service loop"):
             views[0]["direction"] = [1, 1, -6]
+        elif title.endswith("front thigh bracket"):
+            # From the front, where the screws go in: from behind the beam hides their washers.
+            views[0]["direction"] = [-1 if title.startswith("Outer") else 1, 1, -1]
         elif title == "Upper knee brackets":
             views[0]["direction"] = [1, 1, 6]
         elif title in ("Outer hip lug", "Outer grab rail") or title.startswith(("Deliver the Outer ", "Fasten the Outer ")):
