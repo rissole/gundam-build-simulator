@@ -233,6 +233,11 @@ func cue() -> String:
 	if parts.is_empty() and shown.is_empty():return "none"
 	return ", ".join(parts)+(" ("+"+".join(shown)+")" if not shown.is_empty() else "")
 
+## Whether the one arrow on screen marks `point`.
+func cued_at(point: Vector3) -> bool:
+	var marker = game.manual_cue_marker
+	return marker.marker.visible != marker.edge_arrow.visible and marker.pointed is Vector3 and marker.pointed.distance_to(point) < .01
+
 ## The full-screen manual as the player reads it: the page title and its text.
 func book() -> String:
 	var browser = game.hud.browser
@@ -541,6 +546,7 @@ func play() -> void:
 	await press_e()
 	observe("after E on the lever")
 	await tick(2)
+	if not cued_at(room._closed_leaf()):stuck("the doorway is not cued from the lever on")
 	while room.lift < .5 and room.moving:await tick()
 	await look(room._closed_leaf()+Vector3(0,-.6,0))
 	await shot("door half open")
@@ -551,10 +557,11 @@ func play() -> void:
 	var opened_at := sim()
 	while room.moving and sim()-opened_at < 8.0:await tick()
 	say("    door fully open after %.1f s (lift %.2f)" % [sim()-opened_at,room.lift])
-	observe("door open, robot manual cued?")
-	if game.manual_cue_marker.marker.visible or game.manual_cue_marker.edge_arrow.visible:passed("the Human Manual cue shows as soon as the doorway opens")
-	else:stuck("missing Human Manual cue")
+	observe("door open, the doorway cued?")
+	var led_out := cued_at(room._closed_leaf())
 	if not await walk_route([Vector2(-15.0,3.2),Vector2(-13.2,3.2),Vector2(-12.3,3.2)]):stuck("could not walk through the doorway")
+	if led_out and cued_at(room._case_point()):passed("the doorway is cued until the player is out, then the Human Manual")
+	else:stuck("doorway cued %s, then the Human Manual %s" % [led_out,cued_at(room._case_point())])
 	var left_at := sim()
 	await look(Vector3(2.0,1.0,14.0))
 	await shot("first view from the balcony")
@@ -578,7 +585,7 @@ func play() -> void:
 
 	await look(Vector3(2.0,1.0,14.0))
 	await tick(4)
-	if not (game.manual_cue_marker.marker.visible or game.manual_cue_marker.edge_arrow.visible):stuck("lost the Human Manual cue")
+	if not cued_at(room._case_point()):stuck("lost the Human Manual cue")
 
 	beat("Down both flights")
 	# The stair starts at the deck's south edge and runs south.

@@ -88,8 +88,8 @@ func ticks(game: Node) -> Array:
 	return game.manual_progress.evaluation("door_lock",0).get("ticked",[]).map(func(t):return bool(t))
 
 ## Holds one `kind` from the pockets, aims at the cog's `sid` from the aisle and
-## returns [the hold it says to turn, whether the place glows through the cog and no arrow
-## says turn] once the cue settles.
+## returns [the hold it says to turn, whether the place glows through the cog with the bent
+## arrow round it] once the cue settles.
 func turn_cue(game: Node, kind: String, sid: String) -> Array:
 	# The whole stack, as E at its drawer takes it.
 	if game.model.pocket_for(kind) < 0:game.model.stock_pocket(kind)
@@ -277,7 +277,11 @@ func run() -> void:
 	await settle(game)
 	expect(game.manual_progress.tracked().is_empty() and not game.hud.manual.visible,"the finished orientation manual folds away")
 	expect(effects_all(room,true),"the door opening starts the wreck's eye flicker, sparks and smoke: "+str(room.effects_state()))
-	expect(game.manual_control_guidance.objective.get("command","")=="take:robot","the robot manual is cued")
+	expect(game.manual_control_guidance.objective.get("command","")=="take:robot","the robot manual is next")
+	# The book is past the wall: until the player is out, the one arrow is on the doorway.
+	var way_out: Vector3=room._closed_leaf()
+	var cued_at=func(point: Vector3) -> bool:return marker.marker.visible!=marker.edge_arrow.visible and not marker.arc.visible and marker.pointed is Vector3 and marker.pointed.distance_to(point)<.01
+	expect(cued_at.call(way_out),"from the lever on the doorway is cued, the door still closing it: "+str(marker.pointed))
 	expect(room.hidden_part()=="" and game.leg_layout.visible,"opening the door shows the hangar")
 	expect(room.controls().all(func(entry):return entry.action not in ["pin","lever"]),"a released lock offers no controls")
 	var mid: Vector3=room._closed_leaf()
@@ -289,10 +293,12 @@ func run() -> void:
 	expect(room.lift==1.0 and room.door=="open" and not room.moving,"the door rises in about four seconds and stays open while the player is inside")
 	await physics_frame
 	expect(not ray_hits(game,annex_side,hangar_side,room.leaf),"the open doorway is clear")
+	expect(cued_at.call(way_out),"and the open doorway is still cued from inside: "+str(marker.pointed))
 	# Out onto the balcony: the door shuts behind.
 	game.player.global_position=Vector3(-12.3,spec.annex.floor+.05,3.2)
 	await frames(2)
 	expect(room.door=="locked" and room.moving,"stepping clear onto the balcony shuts the door")
+	expect(cued_at.call(room._case_point()),"and moves the cue on to the Human Manual: "+str(marker.pointed))
 	game.player.global_position=Vector3(-14.0,spec.annex.floor+.05,3.2)
 	await frames(2)
 	expect(room.door=="open","stepping back under the closing leaf opens it again")
