@@ -11,12 +11,12 @@ Settled on 29 December 2026, not in the game yet. Hall metres, x east, z towards
 | Plate | x −6.45 to −5.15, z 3.60–4.90 |
 | Working room | x −8.0 to −3.4, z 1.65–5.25 |
 | Open face | Out to z 2.21, a metre short of the front aisle |
-| Mobile platform, once | On the left, x −8.25 to −6.65: 2.21 free to the thigh plate's stand. Or behind: 1.8 to z 6.7 |
+| Mobile platform, once | On the left, x −8.25 to −6.65: 2.21 free to the thigh plate's stand. Avoid the two chest lift stops behind the stand |
 | Above | Nothing: 3.35 high and 0.20 to lift off |
 
 **What stands there by then**
 
-- **Chest lift:** stays, empty, the chest is on the robot. Its nearest solid is the power pack, z 6.79. Its work room begins at z 5.3; the stand's ends at 5.25.
+- **Chest lift:** stays, empty, the chest is on the robot. Two fixed ground stops are closer than the power pack. They stand 0.10 m high at x −8.11 to −7.96 and −6.84 to −6.69, z 5.50–5.60. The east stop is only 0.65 m diagonally from the plate corner. Its work room begins at z 5.3; the stand's ends at 5.25.
 - **Thigh plate's stand:** stays, x −9.90 to −8.66, clear of the head's working room. A second one at (−8.0, 3.15), as the old plan had for the right leg, would stand in it: it needs another place.
 - **Chest's trestles:** not here. In the game they stand at (−12.04, 24.3 and 25.0).
 
@@ -24,4 +24,6 @@ Settled on 29 December 2026, not in the game yet. Hall metres, x east, z towards
 
 **Limits:** the stand is one island more. It goes in with the head's parts, when the ready-made head and shoulders leave the floor, so the count of 65 need not rise.
 
-Not proven: nothing here was run in the game or by the hall check, only measured on the layout.
+**WS7 walk.** With a solid plate footprint and a player staged at the proposed start (−7.6, 2.4), the front, east side and return via z 6.12 and x −7.40 worked. A straight walk across z 5.60 stopped at the east ground stop. The return crosses the lift work area. Only use it while the lift is idle. The start and its live reservation stay together until integration moves them.
+
+**Still to check.** Count the gap to the stop with the ready-made head and shoulders removed. Check the mobile platform at the left, the open face and the lift off with real geometry before activating the stand.
