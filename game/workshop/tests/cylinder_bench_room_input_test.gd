@@ -16,6 +16,10 @@ func _initialize() -> void:call_deferred("run")
 func run() -> void:
 	started = Time.get_ticks_msec()
 	adopt(await boot_workshop("hip_cylinders_a"))
+	# Three finished cylinders end the left chapter, whichever they are. Here its three are its own, so
+	# that it still wants one with the benches full of finished ones.
+	for chapter in game.manual_progress._data.chapters:
+		if chapter.id == "hip_cylinders_a":chapter.distinct = true
 	for build in DONE:await supply(build,DONE[build],game.runtime.definition(build).manual.size())
 	await frames(4)
 	var left: String = await round_of("cyl_1","")

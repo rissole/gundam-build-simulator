@@ -1,9 +1,9 @@
 extends RefCounted
 ## Chapter order, live step status and the tracked step. Recomputes only when
 ## the build or a machine's manual state changes, then emits `updated`.
-## Builds of one definition are interchangeable: a chapter's steps for the same
-## page of such builds name an order ("1 of 2"), not a build. Each refresh binds
-## them to builds, the furthest built first.
+## Builds of one definition are interchangeable, in one chapter or in several: the
+## steps for the same page of such builds name an order ("1 of 2"), not a build.
+## Each refresh binds them to builds, the furthest built first.
 signal updated
 const Objectives = preload("res://scripts/manual_objectives.gd")
 
@@ -298,13 +298,14 @@ func _make_step(entry, bound: bool = false) -> Dictionary:
 	if entry.size() >= 3:title = str(entry[2])
 	return {"owner":owner,"authored":authored,"page":page,"title":title,"definition":definition}
 
-## Chapter steps for one page of several builds sharing a definition.
+## Steps for one page of several builds sharing a definition, whichever chapters name them: the
+## player may take any of them first.
 func _interchangeable_groups() -> Array[Array]:
 	var groups: Array[Array] = []
+	var by_page: Dictionary = {}
 	var authored: Array = _data.get("chapters",[]) if _data.get("chapters") is Array else []
 	for chapter in authored:
 		if not chapter is Dictionary or bool(chapter.get("distinct",false)):continue
-		var by_page: Dictionary = {}
 		var entries: Array = chapter.get("steps",[]) if chapter.get("steps") is Array else []
 		for entry in entries:
 			if not entry is Array or entry.size() < 2 or not game.model.assemblies.has(str(entry[0])):continue
@@ -312,11 +313,8 @@ func _interchangeable_groups() -> Array[Array]:
 			var group := str(game.model.assemblies[owner].definition)+"#"+str(int(entry[1]))
 			if not by_page.has(group):by_page[group] = []
 			if not by_page[group].has(owner):by_page[group].append(owner)
-			# A chapter that builds one of several alike: whichever the player picks up.
-			for twin in chapter.get("twins",[]):
-				if game.model.assemblies.has(twin) and game.model.assemblies[twin].definition == game.model.assemblies[owner].definition and not by_page[group].has(twin):by_page[group].append(twin)
-		for group in by_page:
-			if by_page[group].size() > 1:groups.append([int(str(group).get_slice("#",1)),by_page[group]])
+	for group in by_page:
+		if by_page[group].size() > 1:groups.append([int(str(group).get_slice("#",1)),by_page[group]])
 	return groups
 
 ## All pages of a build go together, the furthest built first: the manual never goes back
