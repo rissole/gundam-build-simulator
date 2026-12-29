@@ -723,7 +723,7 @@ func present_target(access_error: String) -> void:
 			usable = detail.is_empty()
 			if usable and game.target.get("input","")=="drag":
 				action_key = "Drag"
-				action_label = game.target.action.get_slice(":",0).capitalize()
+				action_label = game.target.get("drag_verb",game.target.action.get_slice(":",0).capitalize())
 			elif usable:
 				action_key = "Click" if game.target.get("input","") == "place" else ("Hold E" if preload("res://scripts/equipment_button.gd").hold_handler(game.target).is_valid() else "E")
 				# In hand, a bar you drive with other keys shows those.

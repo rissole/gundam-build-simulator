@@ -25,7 +25,9 @@ GOALS = [
 WORK = {"foot":"lift", "table":"turn", "worm":"wind", "iris":"close", "cap":"run"}
 
 
-RANGE_WORK = {"hinge": ["press"], "catch": ["raise", "pull", "fold"]}
+RANGE_WORK = {"hinge": ["press"], "catch": ["raise", "pull", "fold"],
+              "aim": ["aim"], "prism": ["spin"],
+              "join": ["unlock", "lower_mast", "unlatch", "raise_mast", "shelve"]}
 RANGE_GOALS = [
     "Hang the foot on a free stand. Fit the socket, ring and buffers.",
     "Pin the mast base and press it down.",
@@ -37,7 +39,7 @@ RANGE_GOALS = [
     "Fit the prism and spin the toothed ring.",
     "Fit the housing and wire the board.",
     "Seal the window and screw on the frame.",
-    "Bolt the housing to the mast. Fold and lift the mast, then carry the finder to aisle 6.",
+    "Seat the housing and fit the bolts. Fold and lift the mast, then carry the finder to aisle 6.",
 ]
 
 
@@ -58,6 +60,8 @@ def build(eye, finder=False):
             objectives.append(dict(op="operate", machine=machine, command=command,
                                    completed_by=dict(machine=machine, owner="@self", turned=command)))
         for kind, group in groupby(pieces, kinds.get):
+            if finder and page["page"] == "join" and kind == "l-06020":
+                operate("seat")
             if finder and kind == "hd-671":
                 operate("lower")
             if finder and kind == "hd-673":

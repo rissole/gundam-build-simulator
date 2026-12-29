@@ -263,6 +263,7 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,model.milestone("chest","head_baseplate_connected"),"Connect and clip the central head loom.")
 			_need(errors,model.support_occupant("bulky_fixture").is_empty(),"Clear the heavy module rig.")
 	if stage in ["head_range","arm_finger","complete"]:_need(errors,_equipment("eye_drive").stored(),"Carry the eye to aisle 6")
+	if stage in ["arm_finger","complete"]:_need(errors,_equipment("range_drive").stored(),"Carry the finder to aisle 6")
 	if stage in ["head_eye","head_range","arm_finger","complete"]:
 		for uid in ["head_sensors","head_faceplate","head_mask","head_crown"]:
 			_need(errors,model.milestone("chest",uid+"_retained"),"Retain "+uid+".")
@@ -318,6 +319,7 @@ func complete(stage: String) -> String:
 		"head":return _head()
 		"head_sensors":return _head_closure()
 		"head_eye":return _supply_eye()
+		"head_range":return _supply_head_build("head_range")
 		"leg_engine":return _bench_engine()
 		"left_calf":return _leg_build("left",true)
 	return stage+": No completion is defined for the last stage."
@@ -1370,21 +1372,24 @@ func _foot_sole() -> String:
 	])
 
 func _supply_eye() -> String:
+	return _supply_head_build("head_eye")
+
+func _supply_head_build(owner: String) -> String:
 	var guide: Node = game.manual_placement_guidance
-	if guide._free_station("head_eye").is_empty():
-		var other: String = guide._clears_stand("head_eye")
+	if guide._free_station(owner).is_empty():
+		var other: String = guide._clears_stand(owner)
 		if other.is_empty():return "Clear a workbench stand"
 		var move: String = game.model.move_assembly(other,"held")
 		if move.is_empty():move = game.components.put_home(other)
 		if not move.is_empty():return move
-	var error := _on_stand("head_eye")
-	if error.is_empty():error = fill_whole("head_eye")
+	var error := _on_stand(owner)
+	if error.is_empty():error = fill_whole(owner)
 	if not error.is_empty():return error
-	var drive := _equipment("eye_drive")
+	var drive := _equipment(game.runtime.definition(owner).drive)
 	for cmd in drive.triggers:
-		if cmd!="shelve" and not drive.made.has(cmd):drive.work("head_eye",cmd)
-	error = game.model.move_assembly("head_eye","held")
-	if error.is_empty():error = game.components.put_home("head_eye")
+		if cmd!="shelve" and not drive.made.has(cmd):drive.work(owner,cmd)
+	error = game.model.move_assembly(owner,"held")
+	if error.is_empty():error = game.components.put_home(owner)
 	if not error.is_empty():return error
-	if drive.stored():drive.work("head_eye","shelve")
-	return "" if drive.stored() else "Carry the eye to aisle 6"
+	if drive.stored():drive.work(owner,"shelve")
+	return "" if drive.stored() else drive.command_label("shelve")
