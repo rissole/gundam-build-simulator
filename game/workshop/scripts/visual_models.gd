@@ -2,7 +2,7 @@ extends RefCounted
 ## Detailed Blender models standing in for blockout visuals, part by part.
 ## Data: res://assets/robot-look/visual-models.json (format in its README).
 ## A registered part keeps its item identity, collision profile, slot pose and
-## source mesh (aim points, ghosts and collision read the source); only the
+## source mesh (aim points and collision read the source); only the
 ## rendered mesh changes. Unregistered parts keep their blockout.
 ## Attachments are visual-only model groups shown on an assembly slot: no
 ## collision, no pickup refinement and no part identity in the build.
