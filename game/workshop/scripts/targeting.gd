@@ -44,7 +44,7 @@ func _init(workshop: Node) -> void:
 func latch_control() -> Dictionary:
 	var handler = preload("res://scripts/equipment_button.gd").hold_handler(game.target)
 	if not handler.is_valid():return {}
-	var error = access(target_receivers())
+	var error := press_error()
 	if not error.is_empty():
 		game.hud.toast(error)
 		return {}
@@ -792,6 +792,7 @@ func present_target(access_error: String) -> void:
 		return
 	if not usable and not detail.is_empty():
 		if game.get("equipment") is EquipmentRegistry:detail = game.equipment.lead(detail)
+		detail = crouch_first(detail)
 		_heed(detail)
 	if not detail.is_empty():caption += ("\n" if not caption.is_empty() else "")+detail
 	offered_key = action_key if action_key.ends_with("E") else ""
@@ -840,6 +841,21 @@ func sight_refusal(point: Vector3, allowed: Array = [], allow_body_hit: bool = f
 			if from.distance_to(point) > game.REACH or not can_see(point,allowed,allow_body_hit,depth,from):continue
 			return "Go lower" if way < 0 else "Go higher"
 	return "Try another rope"
+
+## What a press on the aimed target is refused with, "" when it goes.
+func press_error() -> String:return crouch_first(access(target_receivers()))
+
+## A refusal about to be shown for too far or no line of sight says "Crouch" where that alone reaches
+## and shows the place from here. Looked at only then, not while places are chosen.
+func crouch_first(words: String) -> String:
+	if not words in [Refusal.CLOSER,Refusal.UNSEEN] or game.target.is_empty() or game.get("crouched"):return words
+	var drop: float = game.camera.position.y-preload("res://scripts/player_controller.gd").CROUCHED_EYE
+	var eye: Vector3 = game.camera.global_position+Vector3.DOWN*drop
+	if drop <= 0 or eye.distance_to(game.target.point) > game.REACH:return words
+	# On a rope C lowers the player instead.
+	var rope = game.equipment.get_equipment("rope_access")
+	if rope != null and rope.attached():return words
+	return Refusal.CROUCH if can_see(game.target.point,target_receivers(),target_allows_body_hit(),target_sight_depth(),eye) else words
 
 func access(allowed: Array = [], check_approach: bool = true) -> String:return Refusal.asked(_access.bind(allowed,check_approach))
 func _access(allowed: Array, check_approach: bool) -> String:
