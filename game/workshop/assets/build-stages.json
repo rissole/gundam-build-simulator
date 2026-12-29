@@ -161,7 +161,7 @@
       "title": "Cockpit mounts",
       "group": "torso",
       "modules": ["chest"],
-      "you_do": "Build and test the four cockpit mounts on Workbench 2, then screw them to the chest's floor."
+      "you_do": "Build, test and fit each cockpit mount."
     },
     {
       "id": "core_shell",

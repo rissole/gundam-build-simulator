@@ -737,7 +737,7 @@ func present_target(access_error: String) -> void:
 			# Only the exception is named: a finished assembly needs no label.
 			detail = "" if game.build_finished(game.target.build) or game.model.bare_piece(game.target.build) else "Unfinished"
 			if game.model.hands_occupied():detail = Refusal.HANDS_FULL
-			elif not _done_and_kept(game.target.build):
+			elif not _kept(game.target.build):
 				action_key = "E"
 				action_label = "Carry"
 				usable = true
@@ -789,9 +789,9 @@ func present_target(access_error: String) -> void:
 	refusal_way = Refusal.way(refusal)
 	game.hud.present_target(caption,action_key,action_label,game.camera.unproject_position(presentation_point),usable)
 
-## Finished, and its bench keeps it for a later step: there is nothing left to say or do about it.
-func _done_and_kept(build: String) -> bool:
-	return game.build_finished(build) and game.get("equipment") is EquipmentRegistry and not game.equipment.busy_reason("build:"+build).is_empty()
+## Its bench keeps it, half done or finished for a later step: no carry is offered that would be refused.
+func _kept(build: String) -> bool:
+	return game.get("equipment") is EquipmentRegistry and not game.equipment.busy_reason("build:"+build).is_empty()
 
 ## A refusal on the prompt that names a control lights it (manual_control_guidance.gd).
 func _heed(refusal: String) -> void:
