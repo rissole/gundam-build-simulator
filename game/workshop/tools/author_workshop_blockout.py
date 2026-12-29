@@ -2086,11 +2086,11 @@ def hip_tasks(layout, data, park):
         ("socket_r","Right hip socket","assembly","socket_r","pelvis","socket_r","socket_stand_r",hip["stands"]["socket_stand_r"]["center"],at([1.1,0,0]),"socket_r_secured",
          {"socket_front":[0,.62,-.35],"socket_rear":[0,.62,.45]}),
         ("hip_bearing","Waist bearing","part","PV-300__001","pelvis","bearing","heavy_rack_bearing",hip["rack"]["heavy_rack_bearing"]["position"],at([0,1.30,0]),"bearing_secured",
-         {"bearing_left":[-.55,.09,0],"bearing_right":[.55,.09,0]}),
+         {"bearing_left":[-.55,.135,0],"bearing_right":[.55,.135,0]}),
         ("hip_yaw","Lean yoke","assembly","yaw","pelvis","yaw","heavy_rack_yoke",hip["rack"]["heavy_rack_yoke"]["position"],at([0,1.39,0]),"yaw_seated",
-         {"yoke_left":[-.78,.36,0],"yoke_right":[.78,.36,0]}),
+         {"yoke_left":[-.78,.50,0],"yoke_right":[.78,.50,0]}),
         ("hip_lean","Lean cradle","assembly","lean","yaw","cradle","heavy_rack_cradle",hip["rack"]["heavy_rack_cradle"]["position"],at([0,1.70,0]),"cradle_seated",
-         {"cradle_left":[-.84,.41,0],"cradle_right":[.84,.41,0]}),
+         {"cradle_left":[-.84,.435,0],"cradle_right":[.84,.435,0]}),
     ]
     tasks = layout["crane"]["tasks"]
     for key,title,payload,load,owner,slot,source,source_at,receiver_at,secured,points in trips:
