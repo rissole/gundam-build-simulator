@@ -5,6 +5,7 @@ const Kit = preload("res://scripts/rig_kit.gd")
 const Motion = preload("res://scripts/equipment_motion.gd")
 const HEIGHTS = [.99,3.0,4.5,7.8]
 const HOME = {"height":.99,"phase":0.0,"closed":false}
+const LIFT_RATE := .79 # Peak m/s, averaging .5 through the kit’s hand-over-hand cycle.
 const STAND = Vector3(21.05,.04,-6.68)
 const JAWS = Vector3(21.67,.04,-4.28)
 var kit := RigControls.new()
@@ -15,7 +16,6 @@ var closed := false
 var moving := false
 var rate := 0.0
 var stopped := false
-const LIFT_RATE := .79 # Peak m/s, averaging .5 through the kit’s hand-over-hand cycle.
 
 static func install(workshop: Node) -> void:
 	var mast := new()
@@ -55,19 +55,17 @@ func setup(workshop: Node) -> void:
 			"radius":.08,"stand":STAND,"lamp_node":lens if id=="up" else null,"allowed":[rig.fixed]})
 
 func _stow() -> void:
-	var blockout = game.leg_layout.blockout
-	for id in blockout.pieces:
-		if not id.begins_with("right_arm_store_"):continue
-		var piece: Dictionary = blockout.pieces[id]
-		piece.visual.hide()
-		if piece.has("body"):piece.body.collision_layer = 0
+	game.leg_layout.blockout.enable_group("right_arm_store",false)
 	# The left cassette is in the other bay (x 14.1).
 	var body: PhysicsBody3D = game.runtime.node("right_arm")
 	body.hide()
 	body.collision_layer = 0
 	body.collision_mask = 0
 
-func controls() -> Array[Dictionary]:return kit.controls()
+func controls() -> Array[Dictionary]:
+	var entries := kit.controls()
+	for entry in entries:entry.outline = true
+	return entries
 
 func action_error(action: String) -> String:
 	if game.paused:return Refusal.PAUSED
@@ -90,7 +88,7 @@ func kit_error(id: String, way: int) -> String:
 		"down":return "Haul the arm to the top first."
 		"chain":
 			if phase != float(closed):return "Wait for the jaws"
-			if not closed:return "Close the jaw handle first."
+			if not closed:return Refusal.to(equipment_id,"kit:jaws","Close the jaw handle first.")
 			if kit_at_end(id,way):return "At stop"
 		"jaws":
 			if rate!=0:return "Stop the mast"
@@ -152,6 +150,8 @@ func physics(delta: float) -> void:
 	rig.pose(height,phase,_caught())
 
 func _sweep(next: float, lock: float) -> Dictionary:
+	# Use the sweep parameter as the travel fraction. Each moving group has
+	# its own frame, including the weight going the opposite way.
 	var groups := []
 	for key in rig.members:
 		if height==next and key not in ["left","right"]:continue

@@ -96,6 +96,8 @@ func _solids() -> void:
 	_box(Vector3(0,1.4,2.06),Vector3(1.4,2.8,.58))
 	_box(Vector3(0,8.57,1.52),Vector3(1.6,.2,.64))
 	for s in [-1,1]:
+		_box(Vector3(s*.26,.12,.49),Vector3(.11,.21,.29)) # Dock hook
+		_box(Vector3(s*.44,.009,-1.65),Vector3(.20,.018,.90))
 		_box(Vector3(s*.8,1.3,1.01),Vector3(.35,.59,1.4))
 		_box(Vector3(s*.87,1.3,1.49),Vector3(.32,2.0,.65))
 		_box(Vector3(s*.62,0,.62),Vector3(.17,.54,1.25),"carriage")

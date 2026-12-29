@@ -12,6 +12,8 @@ func approach(machine: Node, action: String, label: String) -> bool:
 	var aimed: bool = game.target.get("controller")==machine and game.target.get("action")==action
 	expect(game.targeting.can_see(entry.point,entry.allowed,entry.allow_body_hit,.065,eye),label+" visible from "+str(eye)+" to "+str(entry.point))
 	expect(aimed,label+" aimed "+action+" "+_said(prompt()))
+	if aimed and prompt().key=="Hold E":
+		expect(game.interaction_outline.focused==entry.node,label+" outlines the grip")
 	return aimed
 
 func walk_to(x: float, z: float) -> bool:
@@ -79,13 +81,29 @@ func obstruction() -> void:
 		await let_go()
 	else:obstacle.free()
 
+func check_lock(seen: Array) -> void:
+	var head: Node = mast.rig.head
+	var pin: float = head.find_child("Lock_Pin",true,false).position.y
+	var hasp: float = absf(head.find_child("Hasp",true,false).rotation.y)
+	var spread: float = absf(head.find_child("Jaw_R",true,false).rotation.y)
+	var step := ""
+	if spread>.01 and spread<1.38 and pin<-.373:step = "jaws"
+	elif spread<.01 and hasp>.01 and hasp<3.47 and pin<-.373:step = "hasp"
+	elif spread<.01 and hasp<.01 and pin>-.373 and pin<-.245:step = "pin"
+	if step!="" and not seen.has(step):seen.append(step)
+
 func run() -> void:
-	if not await begin("arm_mast"):finish("ARM_MAST_INPUT");return
+	game = await boot_workshop()
+	var error: String = await game.run_stage("arm_mast")
+	expect(error.is_empty(),"standalone stage starts "+error)
+	if not error.is_empty():finish("ARM_MAST_INPUT");return
+	driver = PlayerDriver.new(game)
 	mast = game.equipment.get_equipment("arm_mast")
 	game.save.path = "res://verification/mast-%d.json"%OS.get_process_id()
 	await frames(6)
 	expect(mast!=null and not game.runtime.node("right_arm").visible and game.runtime.node("right_arm").collision_layer==0 and game.runtime.node("arm_cassette").visible,"only the mast in the bay")
 	expect(mast.rig.find_children("*","MeshInstance3D",true,false).all(func(node):return node.mesh.get_surface_count()==1),"one surface per mast mesh")
+	expect(not game.leg_layout.blockout.groups.right_arm_store.visible and game.leg_layout.blockout.group_pieces.right_arm_store.all(func(piece):return piece.body.collision_layer==0),"right arm store out of play")
 	await reload_mast("open")
 	if await take(mast,"jaws","short pull","Close"):
 		await heave(90,10,10)
@@ -93,7 +111,9 @@ func run() -> void:
 		await frames(25)
 		expect(mast.phase==0 and mast.kit.live.jaws.p==0,"short stroke springs back")
 	if await take(mast,"jaws","close","Close"):
-		await heave(440,24,84)
+		var seen := []
+		await heave(440,24,84,func():check_lock(seen))
+		expect(seen==["jaws","hasp","pin"],"jaw closing order "+str(seen))
 		await let_go()
 		expect(mast.phase==1 and mast.kit.parts.jaws.lamp_state==1,"locked "+str(mast.capture())+" "+mast.blocked_reason)
 	await walk_to(21.25,-4.28)
@@ -125,7 +145,9 @@ func run() -> void:
 	await walk_to(21.18,-4.28)
 	await walk_to(21.67,-4.28)
 	if await take(mast,"jaws","unlock","Open"):
-		await heave(-440,24,84)
+		var seen := []
+		await heave(-440,24,84,func():check_lock(seen))
+		expect(seen==["pin","hasp","jaws"],"jaw opening order "+str(seen))
 		await let_go()
 		expect(mast.phase==0 and mast.kit.parts.jaws.lamp_state==0,"pin out, jaws open")
 	await walk_to(21.25,-4.28)
