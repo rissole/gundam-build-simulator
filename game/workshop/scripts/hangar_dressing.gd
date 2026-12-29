@@ -14,6 +14,7 @@ extends RefCounted
 ## collision, and nothing enters a bay, route or the crane envelope.
 ## Compatibility draws at most 32 spots and 32 all-round lamps a frame and 8 a mesh,
 ## so floor and walls come in slabs and panels. It has no glow or probe.
+const Masks = preload("res://scripts/render_masks.gd")
 const SLATE: String = preload("res://scripts/platform_kit.gd").ROLES.frame[0]
 const MARKING: String = preload("res://scripts/platform_kit.gd").ROLES.marking[0]
 ## The hall's own colours, all of them here.
@@ -74,7 +75,7 @@ func build(env: Environment, key: DirectionalLight3D) -> void:
 	for id in blockout.pieces:
 		if id.begins_with("floor") or id.begins_with("wall_"):blockout.pieces[id].visual.visible = false
 	var roof: MeshInstance3D = blockout.pieces.roof.visual
-	roof.material_override = mats.deck;roof.layers = Shell.LAYER
+	roof.material_override = mats.deck;Masks.set_layers(roof,Shell.LAYER)
 	roof.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED
 	for id in blockout.pieces:
 		if id.begins_with("truss"):blockout.pieces[id].visual.material_override = mats.frame
@@ -124,7 +125,6 @@ func _environment(env: Environment, key: DirectionalLight3D) -> void:
 	key.light_color = Color("fff0dc")
 	key.shadow_opacity = .85
 	key.shadow_blur = 2.0
-	key.shadow_caster_mask = 0xffffffff & ~Shell.LAYER
 	for side in [-1,1]:
 		var window := DirectionalLight3D.new();window.name = "WindowLight"
 		window.rotation_degrees = Vector3(-24,side*78,0)
@@ -215,14 +215,14 @@ static func paint_plane() -> PlaneMesh:
 		_paint_plane.size = Vector2.ONE
 	return _paint_plane
 
-static func floor_mark(parent: Node3D, at: Vector3, size: Vector2, mat: Material) -> MeshInstance3D:
+static func floor_mark(parent: Node3D, at: Vector3, size: Vector2, mat: Material, mask: int = Shell.LAYER) -> MeshInstance3D:
 	var mark := MeshInstance3D.new()
 	mark.mesh = paint_plane()
 	mark.position = at
 	mark.scale = Vector3(size.x,1,size.y)
 	mark.material_override = mat
 	mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mark.layers = Shell.LAYER
+	Masks.set_layers(mark,mask)
 	parent.add_child(mark)
 	return mark
 
@@ -275,12 +275,13 @@ func _box(at: Vector3, size: Vector3, mat: Material, shadow: bool = false) -> Me
 	mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadow else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return mesh
 
-func _multi(mesh: Mesh, transforms: Array, mat: Material) -> void:
+func _multi(mesh: Mesh, transforms: Array, mat: Material, mask: int = 1) -> void:
 	# Repeated fittings draw as one call; Compatibility has no auto-instancing.
 	var multimesh = MultiMesh.new();multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.mesh = mesh;multimesh.instance_count = transforms.size()
 	for i in transforms.size():multimesh.set_instance_transform(i,transforms[i])
 	var node = MultiMeshInstance3D.new();node.multimesh = multimesh;node.material_override = mat
+	Masks.set_layers(node,mask)
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;root.add_child(node)
 
 static func _scaled(at: Vector3, size: Vector3, basis: Basis = Basis.IDENTITY) -> Transform3D:
@@ -366,7 +367,7 @@ func _deep_aisle(room: Dictionary) -> void:
 	# it. They hang right under it, so it stays off their layer: no bright patch.
 	var roof: MeshInstance3D = game.leg_layout.blockout.pieces["roof_%s" % room.aisle].visual
 	roof.material_override = mats.deck
-	roof.layers = UNLIT_LAYER
+	Masks.set_layers(roof,UNLIT_LAYER)
 	# One post between two openings: the west one's room leaves it to the east one's.
 	var west := .12 if "west" in room.walls else .06
 	var east := .12 if "east" in room.walls else -.06
@@ -432,8 +433,8 @@ func _floor(bays: Array) -> void:
 		var middle = Vector3((bay[1]+bay[2])/2,.003,(bay[3]+bay[4])/2)
 		for x in [bay[1]+LINE/2,bay[2]-LINE/2]:lines.append(_scaled(Vector3(x,middle.y,middle.z),Vector3(LINE,1,bay[4]-bay[3])))
 		for z in [bay[3]+LINE/2,bay[4]-LINE/2]:lines.append(_scaled(Vector3(middle.x,middle.y,z),Vector3(bay[2]-bay[1]-LINE*2,1,LINE)))
-	_multi(paint_plane(),lines,mats.line)
-	var border: MultiMeshInstance3D = root.get_child(-1);border.name = "BayLines";border.layers = Shell.LAYER
+	_multi(paint_plane(),lines,mats.line,Shell.LAYER)
+	var border: MultiMeshInstance3D = root.get_child(-1);border.name = "BayLines"
 
 	_crane_landing()
 
@@ -521,18 +522,18 @@ func _bay_lamps(bays: Array) -> void:
 	for x in [10.0,16.0]:
 		var at := Vector3(x,LAMP_HEIGHT,30.0)
 		shades.append(_scaled(at,Vector3.ONE*1.2))
-		var hip := _spot(at,Vector3(13,9,31)-at,24,.55,15.5,WARM)
-		hip.light_cull_mask &= ~REAR_WALK
+		_spot(at,Vector3(13,9,31)-at,24,.55,15.5,WARM,40.0,REAR_WALK)
 	_shades(shades)
 
 ## `light` is what lands `landing` metres away, on a surface facing the lamp.
-func _spot(at: Vector3, direction: Vector3, half_angle: float, light: float, landing: float, color: Color, reach: float = 40.0) -> SpotLight3D:
+func _spot(at: Vector3, direction: Vector3, half_angle: float, light: float, landing: float, color: Color, reach: float = 40.0, exclude: int = 0) -> SpotLight3D:
 	var lamp := SpotLight3D.new()
 	lamp.transform = Transform3D(Basis.looking_at(direction,Vector3.FORWARD if absf(direction.normalized().y) > .9 else Vector3.UP),at)
 	lamp.light_energy = light*landing*landing/pow(1.0-pow(landing/reach,4),2)
 	lamp.light_color = color
 	lamp.spot_range = reach;lamp.spot_attenuation = 2.0
 	lamp.spot_angle = half_angle;lamp.spot_angle_attenuation = 1.0
+	Masks.set_light_mask(lamp,lamp.light_cull_mask & ~exclude)
 	root.add_child(lamp)
 	return lamp
 
