@@ -302,6 +302,47 @@ def basis_euler(y_axis, up_hint):
     return [r(math.degrees(x)), r(math.degrees(y)), r(math.degrees(z))]
 
 
+def waist_profiles():
+    """Load-local solids shared by the rack, crane sweeps and mounted compounds."""
+    def ring(y, height, outer, bore):
+        return dict(type="ring", position=[0, y, 0], height=height, radius=outer, bore=bore)
+
+    def block(x, y, z, w, h, d):
+        return dict(type="box", position=[x, y, z], size=[w, h, d])
+
+    def boss(x, y, radius, length):
+        return dict(type="cylinder", position=[x, y, 0], rotation_degrees=[0, 0, 90],
+                    height=length, radius=radius)
+
+    bearing = [ring(-.072, .036, .73, .425), ring(.018, .144, .686, .425)]
+    yoke = [ring(.044, .088, .66, .4), ring(.217, .258, .412, .392)]
+    cradle = [block(0, .327, 0, 1.41, .014, .882)]
+    for s in (-1, 1):
+        yoke += [block(0, .047, s*.352, .228, .066, .174),
+                 block(s*.628, .104, 0, .08, .05, .31),
+                 block(s*.711, .152, 0, .248, .044, .366),
+                 block(s*.77, .292, 0, .138, .236, .318),
+                 boss(s*.775, .31, .145, .13),
+                 block(s*.656, .06, -.389, .122, .092, .04),
+                 block(s*.615, .054, -.304, .1, .058, .16)]
+        cradle += [block(s*.84, .355, 0, .272, .07, 1.10),
+                   block(0, .357, s*.58, 1.48, .074, .28),
+                   block(s*.629, .16, 0, .092, .32, .392),
+                   boss(s*.629, 0, .102, .10), boss(s*.704, 0, .065, .05),
+                   block(s*.67, .288, 0, .154, .064, .326)]
+        for t in (-1, 1):
+            bearing += [block(s*.754, -.12, t*.099, .084, .06, .076),
+                        block(s*.099, -.12, t*.754, .076, .06, .084)]
+            yoke.append(block(s*.762, .261, t*.176, .05, .17, .066))
+            cradle += [dict(type="cylinder", position=[s*.84, .36, t*.58], radius=.14, height=.08),
+                       block(s*.34, .33, t*.45, .164, .02, .04),
+                       block(s*.71, .257, t*.159, .154, .126, .022)]
+        for x in (.611, .709):
+            yoke.append(block(s*x, .059, -.469, .016, .096, .17))
+            cradle.append(block(s*x, .251, -.52, .016, .14, .112))
+    return bearing, yoke, cradle
+
+
 def primitive_collision(primitives):
     """Collision per primitive instead of one bounding box: boxes stay boxes,
     solid tubes become cylinders and hollow ones eight walls, so bolt heads on
@@ -717,6 +758,14 @@ class Hip:
         lean = self.assembly("hip_lean", "Lean cradle", "PV-320", "PV-320__001", self.cradle_shapes(), "equipment", ["support"], access_policy="mounted",
                              service_access="assisted")
         doc.item("PV-320__001", "pv-320", "PV-320", "support:heavy_rack_cradle")
+        bearing, yoke, cradle = waist_profiles()
+        # The shoes travel with the loose bearing and stay behind on fitting.
+        self.pelvis_slots["bearing"]["collision_shapes"] = bearing
+        doc.parts["pv-300"]["collision_shapes"] = bearing + [
+            dict(type="box", position=[x, -.12, z], size=[.19, .06, .096])
+            for x in (-.36, .36) for z in (-.43, .43)]
+        doc.parts["pv-310"]["collision_shapes"] = yoke
+        doc.parts["pv-320"]["collision_shapes"] = cradle
         gate_yaw = {"all": [{"machine": "module_supports", "state": {"yaw": True}},
                             {"machine": "hip_rig", "state": {"cassette_lower": True}, "refusal": "Plug in the cassette"}]}
         ysid = self.child(P, "yaw", "hip_yaw", "mountable", YAW, ring + [lock, cassette], "Lean yoke",
