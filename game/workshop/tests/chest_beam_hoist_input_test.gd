@@ -112,6 +112,9 @@ func pushed(sid: String, last: bool) -> bool:
 		expect((await asks(sid,before(sid))).contains("Turn the %s"%part),"hanging across, the place says to turn it: "+shown())
 		await aim("turn:",eyes,beside());await driver.tap(KEY_E);await ticks(240)
 	expect(absf(hoist._askew(hoist._hang()))<.05,"turned, it hangs as it goes in: %.2f"%hoist._askew(hoist._hang()))
+	if hoist._along(hoist._hang())>hoist.AT_WORK:
+		expect((await asks(sid,before(sid))).contains("Bring the %s closer"%part),"turned with room round it, the place wants it closer: "+shown())
+		await push(KEY_W,func():return hoist._along(hoist._hang())<.7,300)
 	expect((await asks(sid,before(sid))).contains("Lower the %s"%part),"too high, the place says to lower it: "+shown())
 	await let_down(func():return hoist._hang().origin.y<home.origin.y+.03)
 	said.clear();await ticks(120)

@@ -53,7 +53,8 @@ PAIRS = {"CH-107"}   # one on top of the other
 BESIDE = {"CH-101", "CH-102"}
 CLOSE = .04        # between those two
 # On edge one behind the other, each between a toe and a post on every bearer: how high the posts are and
-# how far apart the pieces, so that the hoist has the front one's eyes and then the rear one's.
+# how far apart the pieces, so that the hoist has the front one's eyes and then the rear one's. The second
+# goes in turned over about its own z, and stands here so.
 STAYS = {"CH-227": (.30, .16)}
 TOE = .06          # the front one's face behind the rack's edge
 # What the crane's own trips take (author_chest_build.py), in the order the pieces lie: those aren't stock.
@@ -137,7 +138,7 @@ def row(rack, numbers, at, back, **extra):
         bed = LOW_BED if number == "CH-231" else BED
         # The strap goes round the beam two metres apart, outside its bearers.
         bearers = [-.65, .65] if number == "CH-221" else [r(-w*.3), r(w*.3)]
-        more = dict(lean=r(bed+LEANS[number])) if tall else dict(about=1) if number in BESIDE else dict(stays=STAYS[number][0]) if number in STAYS else {}
+        more = dict(lean=r(bed+LEANS[number])) if tall else dict(about=1) if number in BESIDE else dict(stays=STAYS[number][0], over=1) if number in STAYS else {}
         stock = pile(number, xs[0], z, h) if number in PAIRS else [[xs[0], bed, z-side*k*(d+(CLOSE if number in BESIDE else STAYS[number][1]))] for k in range(2)] if number in BESIDE or number in STAYS else [[x, bed, z] for x in xs]
         out.append(place(number, rack, "back" if back else "front", stock, turn, "bearers", bearers=bearers, **more))
         at += n*w+(n-1)*PIECE+GROUP

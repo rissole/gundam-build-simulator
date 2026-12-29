@@ -27,7 +27,8 @@ CHANNEL = [[-1.53, 1.53, -.22, .22, -.200, -.182], [-1.53, 1.53, .19, .22, -.182
            [-1.53, -.19, -.22, -.19, .025, .145], [-.11, .11, -.22, -.19, .025, .145], [.19, 1.53, -.22, -.19, .025, .145]]
 BLOCK = [[-.01, .16, -.22, .22, .01, .19], [-.16, -.01, -.188, .188, -.18, .19]]
 SOLIDS = {"ch-221": CHANNEL, "ch-222": BLOCK}
-AIMS = {"d-30440": [0, .43, 0]}
+# A web is aimed at by its upper edge: its middle lies behind the channel's flanges.
+AIMS = {"d-30440": [0, .43, 0], "ch-223": [0, 0, .17]}
 CHANNEL_TASK, BEAM_TASK = "beam_channel", "shoulder_beam"
 
 
