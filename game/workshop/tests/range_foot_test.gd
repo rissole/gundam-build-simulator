@@ -33,6 +33,25 @@ func reload_page(i: int) -> void:
 	preload("res://scripts/workshop_save.gd").delete(path)
 
 func tried(command: String) -> bool:
+	if command in ["aim","spin"]:
+		await pose_to(station,Basis.IDENTITY if command=="aim" else Basis(Vector3.RIGHT,-2.2))
+		if not await at_hand(command):return false
+		expect(latch.arrows.visible and latch.card.visible,"Card and turn arrows before "+command)
+		if command=="aim":expect(latch.spot.position.x<-.06,"The spot starts outside the ring")
+		driver.click()
+		await frames(2)
+		for tick in 40:
+			var motion := InputEventMouseMotion.new()
+			motion.relative = Vector2.RIGHT.rotated(tick*PI/12)*8
+			game.automation.send(motion)
+			await frames(1)
+			if latch.amount>=1:break
+		if command=="aim":
+			expect(is_zero_approx(latch.spot.position.x) and latch.lamp.material_override.emission.g>.8,"Centred on green")
+		else:expect(is_equal_approx(latch.spot.position.x,.02),"Prism brings the spot back around")
+		await let_go()
+		expect(latch.made.has(command),command+" by hand")
+		return latch.made.has(command)
 	await frames(4)
 	if not await at_hand(command):return false
 	expect(latch.arrows.visible,command+" direction before touching")
@@ -58,6 +77,9 @@ func drag_axis(ticks: int) -> void:
 		await frames(1)
 
 func taken(sid: String) -> bool:
+	if sid.begins_with("HD-687"):await pose_to(station,Basis(Vector3.RIGHT,-2.2))
+	if sid.begins_with("HD-620"):await pose_to(station,Basis.IDENTITY)
+	if sid.begins_with("HD-626"):await pose_to(station,Basis(Vector3.RIGHT,-2.2))
 	if sid.begins_with("HD-667"):await pose_to(station,Basis(Vector3.UP,-PI/3 if sid.ends_with("001") else PI/3))
 	if sid.begins_with("HD-665-R"):await pose_to(station,Basis.IDENTITY)
 	if sid.begins_with("HD-668"):await pose_to(station,Basis(Vector3.UP,PI/2))

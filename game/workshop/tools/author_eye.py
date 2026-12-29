@@ -25,7 +25,8 @@ GOALS = [
 WORK = {"foot":"lift", "table":"turn", "worm":"wind", "iris":"close", "cap":"run"}
 
 
-RANGE_WORK = {"hinge": ["press"], "catch": ["raise", "pull", "fold"]}
+RANGE_WORK = {"hinge": ["press"], "catch": ["raise", "pull", "fold"],
+              "aim": ["aim"], "prism": ["spin"]}
 RANGE_GOALS = [
     "Hang the foot on a free stand. Fit the socket, ring and buffers.",
     "Pin the mast base and press it down.",

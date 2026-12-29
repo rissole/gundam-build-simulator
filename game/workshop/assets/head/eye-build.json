@@ -5353,6 +5353,16 @@
               "slots": [
                 "HD-692__HD_range_1_001"
               ]
+            },
+            {
+              "op": "operate",
+              "machine": "range_drive",
+              "command": "aim",
+              "completed_by": {
+                "machine": "range_drive",
+                "owner": "@self",
+                "turned": "aim"
+              }
             }
           ],
           "diagram_views": [
@@ -5482,6 +5492,16 @@
               "slots": [
                 "HD-626__HD_range_1_001"
               ]
+            },
+            {
+              "op": "operate",
+              "machine": "range_drive",
+              "command": "spin",
+              "completed_by": {
+                "machine": "range_drive",
+                "owner": "@self",
+                "turned": "spin"
+              }
             }
           ],
           "diagram_views": [
@@ -6018,7 +6038,9 @@
         "pull": "HD-672__HD_range_1_001",
         "fold": "HD-672__HD_range_1_001",
         "release": "HD-672__HD_range_1_001",
-        "lift": "HD-672__HD_range_1_001"
+        "lift": "HD-672__HD_range_1_001",
+        "aim": "HD-692__HD_range_1_001",
+        "spin": "HD-626__HD_range_1_001"
       }
     }
   },
