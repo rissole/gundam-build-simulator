@@ -1843,14 +1843,99 @@
    "fitted_node": "PV-300__001.body",
    "fitted_in": "pelvis"
   },
+  "PV-301__001": {
+   "source": "hip-waist",
+   "node": "PV-301__001",
+   "frame": "source"
+  },
+  "PV-302__001": {
+   "source": "hip-waist",
+   "node": "PV-302__001",
+   "frame": "source"
+  },
+  "PV-302__002": {
+   "source": "hip-waist",
+   "node": "PV-302__002",
+   "frame": "source"
+  },
+  "PV-303__001": {
+   "source": "hip-waist",
+   "node": "PV-303__001",
+   "frame": "source"
+  },
   "PV-310__001": {
    "source": "hip-waist",
    "node": "PV-310__001",
    "frame": "source"
   },
+  "PV-311__001": {
+   "source": "hip-waist",
+   "node": "PV-311__001",
+   "frame": "source"
+  },
+  "PV-311__002": {
+   "source": "hip-waist",
+   "node": "PV-311__002",
+   "frame": "source"
+  },
+  "PV-312__001": {
+   "source": "hip-waist",
+   "node": "PV-312__001",
+   "frame": "source"
+  },
+  "PV-312__002": {
+   "source": "hip-waist",
+   "node": "PV-312__002",
+   "frame": "source"
+  },
+  "PV-313__001": {
+   "source": "hip-waist",
+   "node": "PV-313__001",
+   "frame": "source"
+  },
+  "PV-314__001": {
+   "source": "hip-waist",
+   "node": "PV-314__001",
+   "frame": "source"
+  },
+  "PV-314__002": {
+   "source": "hip-waist",
+   "node": "PV-314__002",
+   "frame": "source"
+  },
   "PV-320__001": {
    "source": "hip-waist",
    "node": "PV-320__001",
+   "frame": "source"
+  },
+  "PV-321__001": {
+   "source": "hip-waist",
+   "node": "PV-321__001",
+   "frame": "source"
+  },
+  "PV-321__002": {
+   "source": "hip-waist",
+   "node": "PV-321__002",
+   "frame": "source"
+  },
+  "PV-321__003": {
+   "source": "hip-waist",
+   "node": "PV-321__003",
+   "frame": "source"
+  },
+  "PV-321__004": {
+   "source": "hip-waist",
+   "node": "PV-321__004",
+   "frame": "source"
+  },
+  "PV-330__001": {
+   "source": "hip-waist",
+   "node": "PV-330__001",
+   "frame": "source"
+  },
+  "PV-330__002": {
+   "source": "hip-waist",
+   "node": "PV-330__002",
    "frame": "source"
   },
   "PV-401__001": {
@@ -1866,6 +1951,21 @@
   "PV-402__001": {
    "source": "hip-cylinder",
    "node": "PV-402__001",
+   "frame": "source"
+  },
+  "PV-403__001": {
+   "source": "hip-waist",
+   "node": "PV-403__001",
+   "frame": "source"
+  },
+  "PV-404__001": {
+   "source": "hip-waist",
+   "node": "PV-404__001",
+   "frame": "source"
+  },
+  "PV-404__002": {
+   "source": "hip-waist",
+   "node": "PV-404__002",
    "frame": "source"
   },
   "PV-502__001": {
@@ -2056,6 +2156,26 @@
   "PV-H36160__004": {
    "source": "hip-frame",
    "node": "PV-H36160__004",
+   "frame": "source"
+  },
+  "PV-P40120__001": {
+   "source": "hip-waist",
+   "node": "PV-P40120__001",
+   "frame": "source"
+  },
+  "PV-P40120__002": {
+   "source": "hip-waist",
+   "node": "PV-P40120__002",
+   "frame": "source"
+  },
+  "PV-P40120__003": {
+   "source": "hip-waist",
+   "node": "PV-P40120__003",
+   "frame": "source"
+  },
+  "PV-P40120__004": {
+   "source": "hip-waist",
+   "node": "PV-P40120__004",
    "frame": "source"
   },
   "PV-P60220__001": {
@@ -4218,6 +4338,26 @@
     "W-24__042",
     "W-24__043",
     "W-24__044"
+   ]
+  },
+  {
+   "id": "liner-lean",
+   "source": "hip-waist",
+   "assembly": "hip_lean",
+   "slot": "band_1",
+   "frame": "source",
+   "nodes": [
+    "liner-lean"
+   ]
+  },
+  {
+   "id": "liner-yaw",
+   "source": "hip-waist",
+   "assembly": "hip_yaw",
+   "slot": "cradle",
+   "frame": "source",
+   "nodes": [
+    "liner-yaw"
    ]
   },
   {

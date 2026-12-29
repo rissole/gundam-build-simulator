@@ -450,6 +450,12 @@ def build(bounds):
         drawn = {b for ids in joined.values() for b in ids}
         twins = {b for b, r in rows[sid].items() if r["status"] != "mapped"} if sid in TWINS else set()
         drawn |= twins
+        if sid == "hip-waist":
+            for node, assembly, slot in (("liner-yaw", "hip_yaw", "cradle"), ("liner-lean", "hip_lean", "band_1")):
+                if node in rows[sid]:
+                    drawn.add(node)
+                    attachments.append({"id": node, "source": sid, "assembly": assembly,
+                                        "slot": slot, "frame": "source", "nodes": [node]})
         if sid == "cradle-left":
             # Both engines already include their own retaining rings.
             for ring in ("LG-441__001", "LG-441__002"):

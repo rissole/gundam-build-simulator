@@ -47,6 +47,8 @@ frames = {'pelvis':1700, 'hip_yaw':310, 'hip_lean':0}
 
 
 def source(uid):
+    if uid.startswith('liner'):
+        return ('hip_yaw' if uid=='liner-yaw' else 'hip_lean'),Vector((0,0,0))
     family = uid.split('__')[0]
     frame = ('hip_lean' if family in ('PV-320','PV-321','PV-404') else
              'hip_yaw' if family.startswith(('PV-31','PV-33','PV-P')) else 'pelvis')
@@ -193,6 +195,7 @@ def cradle():
     for s in sides:
         x = s*840
         rail = box((x,0,355),(272,1100,70),F,6,corner=30)
+        cut(rail,box((s*870,0,322),(260,164,56)))
         for t in sides:
             y = t*580
             cut(rail,drum((x,y,350),141,140,n=48))
@@ -213,13 +216,13 @@ def cradle():
         prism([(72,-96),(72,96),(-225,196),(-320,196),(-320,-196),(-225,-196)],
               -46,46,F,6,X,(s*629,0,0))
         drum((s*629,0,0),102,100,F,45,6,40,X)
-        drum((s*691,0,0),68,24,S,43,2,32,X)
+        drum((s*688,0,0),68,18,S,43,2,32,X)
         # Open saddle drops onto the pre-installed index pin.
-        boss = drum((s*716,0,0),50,26,S,27,2,32,X)
+        boss = drum((s*713,0,0),49,32,S,27,2,32,X)
         if s>0:
             cut(boss,box((716,0,-37),(40,55,74)))
-        box((s*705,0,288),(220,326,64),F,7,corner=24)
-        box((s*711,0,237),(78,160,38),F,3,corner=8)
+        box((s*670,0,288),(154,326,64),F,7,corner=24)
+        box((s*709,0,237),(82,160,38),F,3,corner=8)
         for t in sides:
             box((s*710,t*159,255),(154,22,132),F,4)
     for t in sides:
@@ -237,10 +240,10 @@ def cradle():
                 drum((x,y,398),16,4,B,10,1,20)
             box((s*510,t*716,357),(46,10,26),O,1)
     # Recessed diaphragm closes the view down through the band.
-    box((0,0,313),(1410,882,14),G,3)
+    box((0,0,327),(1410,882,14),G,3)
     for s in sides:
         box((s*691,0,347),(28,880,68),F,4)
-        box((0,s*439,347),(1360,26,68),F,4)
+        box((0,s*439,351),(1360,26,62),F,4)
     for s in sides:
         for x in (s*610,s*710):
             ear = box((x,520,251),(16,112,140),F,3)
@@ -249,25 +252,27 @@ def cradle():
 
 
 def yoke():
-    flange = drum((0,0,-270),699,80,F,400,7,96)
+    flange = drum((0,0,-270),662,80,F,400,7,96)
     for x,y in circle(550):
         cut(flange,drum((x,y,-270),14,110,n=12))
         drum((x,y,-227.5),32,5,S,14,1,16)
     drum((0,0,-226),485,8,S,400,2,72)
-    drum((0,0,-226),689,8,G,670,2,80)
+    drum((0,0,-226),660,8,G,642,2,80)
     # Central dirt shield. The service column enters from below.
-    drum((0,0,-10),438,424,G,415,4,56)
-    drum((0,0,207),439,10,F,415,2,56)
+    shield = drum((0,0,-98),410,248,G,392,4,56)
+    cut(shield,box((0,0,-198),(232,900,104)))
+    drum((0,0,31),412,10,F,392,2,56)
     for s in sides:
+        # Openings through the dust shield let the stop lands into the bore.
         # Stop land inside the ring, clear of the parked cassette.
         pad = box((0,s*352,-263),(228,174,66),F,5,corner=25)
         for x in (-60,60):
             cut(pad,drum((x,s*300,-240),7,70,n=12))
         # Inboard and outboard plinths connected above the motor.
         box((s*634,0,-206),(90,310,50),F,6,corner=20)
-        box((s*723,0,-159),(265,366,46),F,6,corner=20)
-        cheek = box((s*771,0,-18),(138,318,236),F,10,corner=45)
-        seat = drum((s*775,0,0),145,130,F,80,6,44,X)
+        box((s*711,0,-158),(248,366,44),F,6,corner=20)
+        cheek = box((s*770,0,-18),(138,318,236),F,10,corner=45)
+        seat = drum((s*775,0,0),145,130,F,80.5,6,44,X)
         cut(cheek,drum((s*770,0,0),81,200,n=44,axis=X))
         for t in sides:
             for d in sides:
@@ -282,7 +287,8 @@ def yoke():
         for x in (610*s,710*s):
             ear = box((x,469,-251),(16,170,96),F,3)
             cut(ear,drum((x,500,-250),21,44,n=20,axis=X))
-        box((s*656,397,-250),(122,38,92),F,4)
+        prism([(s*524,287),(s*593,207),(s*708,376),(s*601,401)],-295,-237,F,4)
+        box((s*656,389,-250),(122,40,92),F,4)
     part('PV-310__001')
 
 
@@ -307,11 +313,20 @@ def bearing():
     drum((0,0,-472),730,36,F,642,4,96)
     for x,y in circle(760):
         angle = atan2(y,x)
+        # The other sixteen centres are in PV-103 itself.
+        if max(abs(x),abs(y))<730:
+            continue
         block = box((x,y,-520),(80,76,60),F,4,Matrix.Rotation(angle,4,'Z'),12)
         cut(block,box((0,0,-520),(1461,1461,80),corner=218))
+        if abs(y)>730:
+            cut(block,box((x,770*(1 if y>0 else -1),-490),(200,64,24)))
         cut(block,drum((x,y,-520),14,90,n=12))
-        if abs(y)<730:
-            box((.96*x,.96*y,-480),(76,64,20),F,3,Matrix.Rotation(angle,4,'Z'))
+        for j in sides:
+            tang = Matrix.Rotation(angle,4,'Z')
+            if abs(x)>730:
+                box(Vector((x,y,-480))+tang@Vector((-24,j*31,0)),(50,10,20),F,2,tang)
+            else:
+                box((x+j*29,729*(1 if y>0 else -1),-481),(10,20,18),F,1)
     drum((0,0,-438),651,32,S,425,3,84)
     drum((0,0,-414),640,16,T,430,2,80)
     drum((0,0,-398),652,16,F,425,3,84)
@@ -325,9 +340,9 @@ def bearing():
     for x,y in circle(550):
         cut(face,drum((x,y,-325),14,50,n=12))
     drum((0,0,-311),492,2,G,462,0,80)
-    drum((0,0,-310),481,1,B,477,0,80)
+    drum((0,0,-311),481,1,B,477,0,80)
     for x,y in circle(612,4,0):
-        box((x,y,-310),(28,9,1),O,0,Matrix.Rotation(atan2(y,x),4,'Z'))
+        box((x,y,-311),(28,9,1),O,0,Matrix.Rotation(atan2(y,x),4,'Z'))
     part('PV-300__001','body')
 
 
@@ -360,9 +375,10 @@ def drive():
     for x,y in circle(87,6):
         drum((904+x,y,-208),6,4,G,0,0,6)
     box((1018,0,-407),(32,164,150),F,5,corner=10)
-    drum((960,0,-408),64,92,G,0,4,20,X)
-    drum((965,0,-408),55,86,F,0,4,20,X)
+    drum((960,0,-444),53,92,G,0,4,20,X)
+    drum((965,0,-444),46,86,F,0,4,20,X)
     box((1029,0,-267),(8,90,24),O,2)
+
     part('PV-301__001')
 
 
@@ -375,7 +391,8 @@ def stops():
             if kind=='302':
                 # The inner corner follows the stationary race.
                 body = box((x,y+sign*9,z),(width,depth-18,h),F,4,corner=11)
-                cut(body,drum((0,0,z),653,120,n=80))
+                cut(body,drum((0,0,z),668,120,n=80))
+                cut(body,drum((0,0,-480),731,54,n=96))
             else:
                 body = box((x,y,z),(width,depth,h),F,4,corner=8)
             for j in sides:
@@ -414,9 +431,10 @@ def locks():
     drum((1004,0,0),32,30,S,25,2,12,X)
     drum((986,0,0),31,6,T,25,0,20,X)
     part('PV-313__001')
-    drum((0,704,-330),28,100,S,13,2,20)
-    drum((0,704,-307),34,30,F,28,2,24)
-    drum((0,704,-289),33,6,O,28,1,24)
+    drum((0,700,-341),10,78,S,0,1,20)
+    drum((0,700,-302),28,44,S,10,2,20)
+    drum((0,700,-307),34,30,F,28,2,24)
+    drum((0,700,-289),33,6,O,28,1,24)
     part('PV-303__001')
 
 
@@ -469,8 +487,8 @@ def cartridges():
 
 
 def services():
-    drum((0,0,-595),90,210,F,60,3,32)
-    drum((0,0,-477),140,26,S,60,3,36)
+    drum((0,0,-595),40,210,F,24,3,32)
+    drum((0,0,-477),140,26,S,24,3,36)
     for x,y in circle(115,8):
         drum((x,y,-460),12,8,G,0,1,6)
     drum((0,0,-445),95,38,G,60,2,32)
@@ -482,7 +500,7 @@ def services():
     drum((0,0,-318),124,26,F,84,2,36)
     part('PV-403__001')
     for i,s in enumerate(sides,1):
-        face = box((s*799,0,250),(196,156,38),F,4,X,16)
+        face = box((s*799,0,250),(192,156,38),F,4,X,16)
         for j in sides:
             for t in sides:
                 y,z = 36*j,250+42*t
@@ -492,8 +510,33 @@ def services():
                 drum((s*827,y,z),29,18,S,17,2,16,X)
                 drum((s*840,y,z),22,14,B,13,1,16,X)
                 drum((s*834,y,z),13,24,G,8,0,16,X)
-            drum((s*833,0,250+83*j),8,30,C,0,1,12,X)
+            drum((s*833,0,250+81*j),8,30,C,0,1,12,X)
         part(f'PV-404__{i:03}')
+
+
+def liners():
+    # The accepted band liners belong to the installed stack only. Keep
+    # them out of the three transport envelopes and the loose stock.
+    box((0,-320,-101),(2048,18,168),G,3)
+    box((0,-320,-195),(1820,18,22),G,1)
+    for s in sides:
+        box((s*478,0,-106),(16,1340,158),G,2)
+        box((s*478,0,-195),(16,1080,23),G,1)
+        box((s*478,0,-213),(16,900,18),G,1)
+        box((s*478,0,-220),(16,80,18),G,1)
+        box((s*478,-660,-66),(16,94,72),G,2)
+    part('liner-yaw')
+    for s in sides:
+        # The moving band has a through window on each side.
+        box((s*539,0,86),(16,630,436),G,3)
+        box((s*539,0,310),(16,630,20),F,2)
+        box((s*1031,0,-110),(16,70,106),G,1)
+        box((s*1031,-337,-79),(16,75,181),G,1)
+        box((s*1031,-337,168),(16,75,314),G,1)
+        box((s*1031,0,330),(16,1420,18),G,2)
+        box((s*1001,0,330),(54,160,18),G,1)
+        box((s*1030,0,-124),(16,694,20),G,1)
+    part('liner-lean')
 
 
 def build():
@@ -507,11 +550,13 @@ def build():
     keys()
     cartridges()
     services()
+    liners()
     bpy.context.view_layer.update()
 
 
 if __name__=='__main__':
-    build()
+    if 'audit' not in sys.argv:
+        build()
     if 'sheets' in sys.argv:
         from waist_views import sheets
         sheets(globals())
