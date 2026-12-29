@@ -92,6 +92,8 @@ var source_outlines: Array[Node3D] = []
 ## Every source the trip still fetches from this frame, in trip order ([] when
 ## none); `source` is the one the marker points at ({} when none).
 var sources: Array[Dictionary] = []
+## Whether the hands hold the part or build that goes in first (pickup_sources()).
+var _in_hand := false
 var source: Dictionary = {}
 ## Kind -> whether its bin has stock, until the model next changes: the bin
 ## count scans every stored item, too much to repeat every frame. Only kept
@@ -399,6 +401,7 @@ func leading_objective(current: int) -> int:
 ## {"pickup":build,"build":build,"point"}.
 func pickup_sources() -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
+	_in_hand = false
 	var step: Dictionary = game.manual_progress.tracked()
 	if step.is_empty() or game.manual_progress.status(str(step.owner),int(step.page))=="locked":return found
 	var owner := str(step.owner)
@@ -467,7 +470,8 @@ func pickup_sources() -> Array[Dictionary]:
 	if not heavy.is_empty() and not game.model.hands_occupied():
 		for machine in heavy:found.append_array(game.equipment.get_equipment(machine).heavy_sources(owner,heavy[machine]))
 	var eye: Vector3 = game.camera.global_position
-	if not (hand_kinds.is_empty() and hand_builds.is_empty()) and not _holds(hand_wanted) and _taken_early(step).is_empty():
+	_in_hand = _holds(hand_wanted)
+	if not (hand_kinds.is_empty() and hand_builds.is_empty()) and not _in_hand and _taken_early(step).is_empty():
 		var candidates: Array[Dictionary] = []
 		for kind in hand_kinds:candidates.append_array(_part_sources(kind))
 		candidates.append_array(_build_sources(hand_builds))
@@ -647,10 +651,11 @@ func update() -> void:
 	if hud != null and hud.get("pocket_bar") != null:hud.pocket_bar.mark(next_pocket())
 	var used := 0
 	# Something the trip takes still to fetch: cue where to get it, not where
-	# it goes. A build to fetch glows where it lies, as the step's own build does.
+	# it goes, unless the hands are full of what goes in first. A build to fetch
+	# glows where it lies, as the step's own build does.
 	var list: Array[Dictionary] = []
 	sources = pickup_sources()
-	if sources.is_empty():list = placements()
+	if sources.is_empty() or _in_hand:list = placements()
 	else:
 		for found in sources:
 			if found.has("build"):list = [found]
@@ -691,7 +696,7 @@ func update() -> void:
 		if i<source_outlines.size() and not (is_instance_valid(focus) and (focus==found.node or focus.is_ancestor_of(found.node))):source_outlines[i].focus(found.node)
 	var eye: Vector3 = game.camera.global_position
 	var place: Dictionary = Marker.take(aimed,_marked,eye) if _aim_settled(aimed,places) else Marker.pick(_in_sight(places),_marked,eye)
-	if not sources.is_empty():source = place.get("for",{})
+	if place.get("for") in sources:source = place["for"]
 	# Of hidden ones, the one a click brings round.
 	var offered: Dictionary = _stands().offer() if _stands() != null else {}
 	for each in places:
@@ -704,7 +709,7 @@ func update() -> void:
 			var box: Variant = Marker.bounds_of(place["for"].node,true)
 			place.merge({"box":box if box is AABB else AABB(),"frame":place["for"].node.global_transform})
 		# While the aim hops between places a click fits one or the other: it keeps its colour.
-		_fits = not aimed.is_empty() and sources.is_empty() and (_fits or place.key == aimed.key) and game.ghost_material.albedo_color == game.SNAP_READY_COLOR
+		_fits = not aimed.is_empty() and not aimed["for"] in sources and (_fits or place.key == aimed.key) and game.ghost_material.albedo_color == game.SNAP_READY_COLOR
 		cue_marker.mark(place.point,place.box,place.frame,"part",AABB(),_fits)
 	if brought.has("spot"):cue_marker.step_to(brought.spot)
 	if turning and _stands().shows_way(turn_way.station):_stands().point_way(cue_marker,turn_way)
