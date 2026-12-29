@@ -12,7 +12,6 @@ script); writes FOLDER/chamber_frames.jpg. World is Y up, the player and the cra
 import importlib.util
 import json
 import sys
-import time
 from functools import cache
 from math import atan2, cos, degrees, radians, sin
 from pathlib import Path
@@ -229,9 +228,9 @@ def bearing_shot(box, b=326.25):
     """One finger bearing of the chamber collar from outside, a little round from it."""
     out, side = (cos(radians(b)), 0, -sin(radians(b))), (sin(radians(b)), 0, cos(radians(b)))
     target = add(UPRIGHT, (.510, out), (-.405, Y))
-    flat, turned = .80*cos(radians(24)), radians(-38)
-    eye = add(target, (flat*cos(turned), out), (flat*sin(turned), side), (.80*sin(radians(24)), Y))
-    return (box, eye, target, 22, None)
+    flat, turned = 1.0*cos(radians(24)), radians(-38)
+    eye = add(target, (flat*cos(turned), out), (flat*sin(turned), side), (1.0*sin(radians(24)), Y))
+    return (box, eye, target, 18, None)
 
 
 def bearing_section(box, b=326.25):
@@ -278,6 +277,10 @@ def scenes():
         ring_hooks(at(*close))
         kit["block"]((-.30, .40, .25), (-.29, 1.60, .90), "333f47")               # nothing of the far side behind
 
+    def held_hook():
+        engine("pair", at(*close))
+        ring_hooks(at(*close))
+
     def with_both_marks():
         bed()
         chamber(UPRIGHT, frame=False)
@@ -296,9 +299,10 @@ def scenes():
         [(upright, [bearing_shot((0, 0, .5, 250))]), (lambda: upright(shut=False), [bearing_shot((.5, 0, .5, 250))]),
          (lambda: upright(section=True), [bearing_section((0, 250, None, 170))])],
         [(hook, [hook_shot(LEFT, close)]),
+         (held_hook, [((.5, 0, None, 210), (.55, .52, 1.24), (-.05, .88, .525), 26, None)]),
          (lambda: bed(stools=(270,), pads=(270,)),
-          [(RIGHT, (.74, .63, .52), (0, .378, .376), 29, None)])],
-        [(lambda: upright(pull=True), [((0, 0, None, 250), add(hub, (.93, X), (.22, Y), (.55, Z)), hub, 15.5, None)]),
+          [((.5, 210, None, 210), (.95, .68, .47), (0, .378, .376), 17, None)])],
+        [(lambda: upright(pull=True), [((0, 0, None, 250), add(hub, (.84, X), (.20, Y), (.50438, Z)), hub, 15.5, None)]),
          (with_both_marks, [mark_shot((0, 250, .5, 170), -11.25), mark_shot((.5, 250, .5, 170), 191.25)])],
     ]
 
@@ -322,7 +326,6 @@ def main():
     global FOLDER
     args = sys.argv[sys.argv.index("--")+1:] if "--" in sys.argv else []
     FOLDER = Path(args[0]).resolve() if args else FOLDER
-    start = time.time()
     board = np.ones((3*H, sum(W), 4), np.float32)
     with TemporaryDirectory() as temp:
         for n, tile in enumerate(scenes()):
@@ -349,7 +352,7 @@ def main():
     image.filepath_raw = str(FOLDER/"chamber_frames.jpg")
     FOLDER.mkdir(parents=True, exist_ok=True)
     image.save()
-    print("sheet %s in %.0f s" % (image.filepath_raw, time.time()-start))
+    print("sheet", image.filepath_raw)
 
 
 if __name__ == "__main__":
