@@ -130,7 +130,7 @@ func action_error(action: String) -> String:
 
 func request(action: String) -> String:
 	var error := action_error(action)
-	if error.is_empty() and action.begins_with("swap:"):_swap()
+	if error.is_empty() and action.begins_with("swap:"):error = _swap()
 	return error
 
 ## The jacket and the liner the second chamber gets, by slot: the ones not in the first.
@@ -143,28 +143,36 @@ func _inner() -> Dictionary:
 
 func _shortage() -> String:return FinishedCopy.new(game).shortage(SECOND,_inner().values())
 
-func _swap() -> void:
+func _swap() -> String:
 	var inner := _inner()
 	var copy: RefCounted = FinishedCopy.new(game)
-	# What the hands hold goes in as well: with something in them no large piece can be fitted.
-	copy.empty_hands()
-	for id in inner.values():
-		if game.model.assemblies[id].location == "held":game.model.assemblies[id].location = "loose"
-	for sid in inner:copy.complete(inner[sid])
-	# Each goes in as soon as what it needs is on.
-	for sid in inner:
-		copy.complete(SECOND)
-		game.model.assemblies[inner[sid]].location = "held"
-		var result: Dictionary = game.model.install(SECOND,sid,inner[sid])
-		assert(result.ok,str(result))
-		game.mount_build(inner[sid])
-		if sid == chambers[SECOND].spec.jacket:_home(SECOND)
+	var error: String = copy.exchange([SECOND]+inner.values(),func():
+		# What the hands hold goes in as well: with something in them no large piece can be fitted.
+		copy.empty_hands()
+		for id in inner.values():
+			if game.model.assemblies[id].location == "held":game.model.assemblies[id].location = "loose"
+		for sid in inner:copy.fill(inner[sid])
+		# Each goes in as soon as what it needs is on.
+		for sid in inner:
+			copy.fill(SECOND)
+			game.model.assemblies[inner[sid]].location = "held"
+			var result: Dictionary = game.model.install(SECOND,sid,inner[sid])
+			if not result.ok:return str(result.error)
+			if sid == chambers[SECOND].spec.jacket:_turned_home(SECOND)
+		return "")
+	if not error.is_empty():return error
+	for sid in inner:game.mount_build(inner[sid])
+	_show(SECOND)
 	game.refresh_assembly_collision(SECOND)
+	return ""
 
-func _home(id: String) -> void:
+func _turned_home(id: String) -> void:
 	chambers[id].turn = 1.0
 	chambers[id].made = {"turn":true}
 	chambers[id].dirty = true
+
+func _home(id: String) -> void:
+	_turned_home(id)
 	_show(id)
 
 func drag(action: String, motion: Vector2, reset := false) -> void:
