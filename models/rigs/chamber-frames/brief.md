@@ -36,7 +36,7 @@ All boxes are limits, 0.5 mm allowed; reach every side of them.
 
 **`frame_rim`**, for the chamber. The chamber, radius .500 at most, passes up and down through the collar.
 
-- **`Collar`** stays between radius .524 and .586 about the Y axis, y −.460 to .135, and within .760 of the X axis. The two flat discs may reach radius .602, never past |x| .586.
+- **`Collar`** stays between radius .524 and .586 about the Y axis, y −.460 to .130, and within .760 of the X axis. The two flat discs may reach radius .602, never past |x| .586; only the painted arrows reach .588.
   - Hoop: a rolled channel or box, radius .524 to .556, y −.425 to −.355, all round, 48 sides. Its flats keep the inner limit (corners at .5251).
   - Two cheeks at ±X, thick bent plate from the hoop up to the axis: about .32 wide at the hoop, tapering to a disc of radius .130 round the axis, its outer face at |x| .584 or .586. A `steel` trunnion pin, radius .025, from the cheek out to |x| .612.
   - Each disc has two bronze-bushed holes, .105 from the axis, inner radius .0095, open right through from |x| .560 to .586: one straight up (y .105, z 0), one straight down. The index pin enters them.
@@ -44,7 +44,7 @@ All boxes are limits, 0.5 mm allowed; reach every side of them.
   - What holds the grip: on one outer side of each lug pair a `graphite` rotary drive round the pin, radius .015, about .040 long, with a pipe along the hoop.
   - Four `rubber` feet under the hoop, radius .530 to .556, down to y −.460, at b = 11.25, 101.25, 191.25, 281.25: it stands on them, fingers shut, when it isn't in use.
 - **`Upper`**: x −.069 to .016, y −.035 to .016, z ±.022; over y 0 only within .016 of the pin. Its sole is flat at y −.035 over at least x −.069 to −.051, z ±.010. Hinge eye round the pin, bore radius .0095.
-- **`Lower`**: x −.120 to .016, y −.016 to .056, z ±.030; below y .003 only within .016 of the pin. Its sole is flat at **y .035** over x −.100 to −.045 at z .016 to .028 on both sides. Two tines at its end, x −.120 to −.100, rise to y .056 at z ±(.016 to .030); nothing else is over y .035; **between them, z ±.0155, nothing over y .0352:** they stand either side of a steel spoke. Eye as above.
+- **`Lower`**: x −.120 to .016, y −.016 to .056, z ±.030; below y .003 only within .016 of the pin. Its sole is flat at **y .035** over x −.100 to −.045 at z .016 to .028 on both sides. Two tines at its end, x −.120 to −.100, rise to y .056 at z ±(.016 to .030); nothing else is over y .035; **nothing at all between them, z ±.0155:** they stand either side of a steel spoke. Eye as above.
 
 **`frame_ring`**, for the two rings. Their axis is at x 0, **z .040**; bearings here are (x = r sin b, z = .040 + r cos b).
 
@@ -58,7 +58,7 @@ All boxes are limits, 0.5 mm allowed; reach every side of them.
 
 **`Pad`**: foot x −.040 to .022, z ±.032, up to y .020 with its bolts; over that x and z ±.016 to a flat `rubber` face of at least radius .006 at **y .140**. A small brother of the yellow stools in the ring-stand picture's make: bolted foot, waisted `yellow` post, `steel` cup, `rubber` tip.
 
-**`Mark_1`, `Mark_2`**: paint on the flare's rim, `marking`, a skin .0003 proud, never thicker than .0006. The rim is a many-sided ring; each mark lies on one of its flat facets, .0376 wide and .4776 from the axis, y 0 to .015, and on the flat upper face at y .015, inwards to radius .458. Each bar runs up the edge from y .001 and over the upper face, flat and straight-sided. `Mark_1`: one bar .036 wide at bearing −11.25°. `Mark_2`: two bars, from .005 to .0185 either side of bearing 191.25°. Bearings as in `frame_rim`: (r cos b, y, −r sin b). Slightly broken ends, as brushed through a stencil.
+**`Mark_1`, `Mark_2`**: paint on the flare's rim, `marking`, a skin .0003 proud, never thicker than .0006. The rim is a many-sided ring; each mark lies on one of its flat facets, .0376 wide and .4776 from the axis, y 0 to .015, and on the flat upper face at y .015, inwards to radius .463, where the rim's face falls away. Each bar runs up the edge from y .001 and over the upper face, flat and straight-sided. `Mark_1`: one bar .036 wide at bearing −11.25°. `Mark_2`: two bars, from .005 to .0185 either side of bearing 191.25°. Bearings as in `frame_rim`: (r cos b, y, −r sin b). Slightly broken ends, as brushed through a stencil.
 
 ## Form
 
@@ -89,12 +89,12 @@ kit.PALETTE.update(worn=("6f777d", .8, .45, 0), marking=("9c701d", .05, .5, 0), 
 
 `Part` methods: `span(paint, low, high, bevel=0)` box between corners; `prism(paint, outline, axis, lo, hi, bevel=0)` extrudes an outline, axis `'x'` takes (z, y), `'y'` takes (x, z), `'z'` takes (x, y), concave outlines work; `lathe(paint, base, axis, [(along, radius), …], n)`, radius never 0; `ring_solid(paint, base, axis, [(along, radius), …], inner_radius, n)` turned with a hole; `loft(rings, paint, smooth=False, closed=False, bevel=0)` skin over rings of equally many points; `sweep(paint, path, r, n)`; `rod(paint, a, b, r, n)`; `bolt(base, axis, r, h)`; `hexa(paint, base, axis, r, h)`; `with p.frame(move(x, y, z) @ rot((0, 1, 0), degrees)):`. `obj(name, part)` makes the node. For each file: `kit.reset()`, build, `kit.bpy.context.view_layer.update()`, `kit.export("frame_rim")`.
 
-Run in the foreground with a long yield, one chained command (set `BLENDER` to the wrapper named in the launch message):
+Run in the foreground with a long yield, one chained command. `blender` on the path waits for a free slot by itself:
 
 ```sh
-$BLENDER -b --factory-startup --python-exit-code 1 --python models/rigs/chamber-frames/build.py > /tmp/chamber_frames.log 2>&1; tail -3 /tmp/chamber_frames.log
+blender -b --factory-startup --python-exit-code 1 --python models/rigs/chamber-frames/build.py > /tmp/chamber_frames.log 2>&1; tail -3 /tmp/chamber_frames.log
 python3 -B models/rigs/chamber-frames/check.py
-$BLENDER -b --factory-startup --python-exit-code 1 --python models/rigs/chamber-frames/sheet.py > /tmp/chamber_frames_sheet.log 2>&1; tail -2 /tmp/chamber_frames_sheet.log
+blender -b --factory-startup --python-exit-code 1 --python models/rigs/chamber-frames/sheet.py > /tmp/chamber_frames_sheet.log 2>&1; tail -2 /tmp/chamber_frames_sheet.log
 ```
 
 `check.py` prints PASS or each fault with its place. `sheet.py` draws `output/chamber_frames.jpg`: the real chamber in its frame, shut, half turned and open; the rings in theirs; a finger, a hook, a pad and the marks from close by. Don't edit either. Don't poll, don't re-read your own script, trim every output, view the sheet once a round.
