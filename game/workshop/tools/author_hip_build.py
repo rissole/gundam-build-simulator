@@ -266,7 +266,7 @@ def socket_collision(s):
             shapes.append(dict(type="box", position=[r(radius * math.cos(a)), y, r(radius * math.sin(a))], size=[width, height, depth],
                                rotation_degrees=[0, r(-math.degrees(a) - 90), 0]))
     shapes.append(dict(type="box", position=[0, .50, 0], size=[.78, .07, .78]))
-    shapes.append(dict(type="box", position=[0, .54, .60], size=[.30, .10, .30]))
+    shapes.append(dict(type="box", position=[0, .525, .60], size=[.30, .07, .30]))
     for upper, _lower in cylinder_points("l" if s < 0 else "r"):
         at = [upper[0] - s * 1.1, -.53, upper[2]]
         shapes.append(dict(type="box", position=[r(v) for v in at], size=[.20, .14, .20]))
@@ -504,7 +504,9 @@ class Hip:
                                         up=[0, 1, 0], context_padding=.08)]
         view = record["diagram_views"][0]
         # Face the heads and lift captive stacks clear of deep counterbores.
-        if title in ("Left brace", "Right brace"):
+        if title == "Baseplate":
+            view["direction"] = [0, 5, 1]
+        elif title in ("Left brace", "Right brace"):
             view["direction"] = [1, 5, 1]
         elif title.endswith("socket cap"):
             view["direction"] = [1, 5, 1]
@@ -572,7 +574,14 @@ class Hip:
         # at pelvis y -0.10 / 1.10), so the captive screws visibly land. Visual
         # only: the crossbeam's collision stays the bar and its horns.
         doc.source("PV-100__001", "PV-100", R(0, -.65, 9.70), PV100_SHAPES + STANDOFFS)
-        doc.parts["pv-100"]["collision_shapes"] = primitive_collision(PV100_SHAPES)
+        # The accepted beam is milled down to y=.54 under each socket.
+        # Its full-height proxy hid both housing screw rows inside the beam.
+        beam = [box([0, 0, 0], [1.732, .26, .30]), *PV100_SHAPES[1:]]
+        for side in (-1, 1):
+            beam += [box([side*1.10, -.045, 0], [.468, .17, .30]),
+                     box([side*1.342, 0, 0], [.016, .26, .30]),
+                     box([side*1.10, .06, .1275], [.468, .04, .045])]
+        doc.parts["pv-100"]["collision_shapes"] = primitive_collision(beam)
         doc.item("PV-100__001", "pv-100", "PV-100", "support:bulky_fixture")
         self.pelvis_slots["frame"] = dict(accepts="pv-100", requires=[], pose_source="PV-100__001",
                                           label="PV-100 · Rear crossbeam", merge_group="frame")
@@ -670,10 +679,12 @@ class Hip:
             for n, z in enumerate((-.70, .70), 1):
                 at = [s * 1.15, .75, z]
                 shapes = [tube([0, 0, 0], .11, .05, .08, "z"), box([0, -.16, 0], [.14, .20, .12]), box([0, -.14, (.65 - z) / 2], [.14, .10, abs(.65 - z) + .12])]
-                # The part's own solids are the front pair's; on the rear pair their
-                # long arm would stand out, unseen, 1.1 m behind the hip.
-                own = {} if n == 1 else dict(collision_shapes=primitive_collision(shapes))
-                out = self.part(P, f"outrigger_{side}{n}", "PV-104", at, shapes, [bolts[-1], bolts[1]], group="hip-" + side.upper(), **own)
+                # PV-104 is an eye on a low sole. No horizontal bar
+                # crosses the other lifting eye or the socket pocket.
+                out = self.part(P, f"outrigger_{side}{n}", "PV-104", at, shapes, [bolts[-1], bolts[1]], group="hip-" + side.upper())
+                doc.parts["pv-104"]["collision_shapes"] = primitive_collision([
+                    box([0, -.176, 0], [.312, .028, .108]), box([0, -.081, 0], [.178, .162, .036]),
+                    tube([0, 0, 0], .095, .05, .036, "z")])
                 zs = (z - .026, z + .026)
                 ids += [out] + self.bolted(P, f"outrigger_{side}{n}", "PV-H24080", "W-24",
                                            [[s * 1.15 + dx, .568, zz] for zz in zs for dx in (-.123, .123)], [out], group="hip-" + side.upper())
@@ -717,7 +728,10 @@ class Hip:
                          [f"brace_{s}/bolt_{n}" for s in "lr" for n in (3, 4)], group="waist-base",
                          # The waist runs on the coupled services: fitted, it holds them coupled.
                          requires_state={"machine": "hip_rig", "state": {"services": True}}, state_refusal="Service plug first")
-        ids = self.bolted(P, "baseplate", "PV-H24080", "W-24", circle(12, .42, 1.21, math.pi / 12), [base], group="waist-base")
+        # PV-103's paired counterbores are 29 mm below the 1.21 m face.
+        deck = [[s*x, 1.181, z] for s in (-1, 1) for x, z in
+                ((.082, .47), (.195, .47), (.211, .238), (.211, .046), (.192, -.22), (.08, -.22))]
+        ids = self.bolted(P, "baseplate", "PV-H24080", "W-24", deck, [base], group="waist-base")
         self.page("hip_waist", P, "Baseplate", "Bolt the baseplate over the pedestal box.", [base] + ids, step="HW-01")
         doc.kind("pv-300", "PV-300", *KINDS["PV-300"])
         doc.source("PV-300__001", "PV-300", BEARING, [box([0, -.12, 0], [1.62, .06, 1.62]), tube([0, 0, 0], .70, .425, .18)])
@@ -744,7 +758,7 @@ class Hip:
         self.page("hip_waist", P, "Yaw lock", "Fit the yaw lock and push it in.", [lock], step="HW-06",
                   objectives=[dict(op="fit", slots=[lock]), dict(op="operate", machine="module_supports", command="lock:yaw")])
         # Aimed at its top end, standing out of the bearing bore.
-        cassette = self.part(P, "cassette", "PV-403", [0, 1.25, 0], [tube([0, 0, 0], .14, .06, .50)], ring, target_offset=[0, .22, 0])
+        cassette = self.part(P, "cassette", "PV-403", [0, 1.25, 0], [tube([0, 0, 0], .14, .06, .50)], ring, target_offset=[.027, .25, -.099])
         self.page("hip_waist", P, "Service cassette", "Stand the cassette in the bearing bore and plug its lower end in.", [cassette], step="HW-08",
                   objectives=[dict(op="fit", slots=[cassette]), dict(op="operate", machine="hip_rig", command="couple:cassette_lower")])
         # hip_yaw and hip_lean, built in place once mounted.

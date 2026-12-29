@@ -2158,6 +2158,66 @@
    "node": "PV-H24080__011",
    "frame": "source"
   },
+  "PV-H24080__021": {
+   "source": "hip-frame",
+   "node": "PV-H24080__021",
+   "frame": "source"
+  },
+  "PV-H24080__022": {
+   "source": "hip-frame",
+   "node": "PV-H24080__022",
+   "frame": "source"
+  },
+  "PV-H24080__023": {
+   "source": "hip-frame",
+   "node": "PV-H24080__023",
+   "frame": "source"
+  },
+  "PV-H24080__024": {
+   "source": "hip-frame",
+   "node": "PV-H24080__024",
+   "frame": "source"
+  },
+  "PV-H24080__025": {
+   "source": "hip-frame",
+   "node": "PV-H24080__025",
+   "frame": "source"
+  },
+  "PV-H24080__026": {
+   "source": "hip-frame",
+   "node": "PV-H24080__026",
+   "frame": "source"
+  },
+  "PV-H24080__027": {
+   "source": "hip-frame",
+   "node": "PV-H24080__027",
+   "frame": "source"
+  },
+  "PV-H24080__028": {
+   "source": "hip-frame",
+   "node": "PV-H24080__028",
+   "frame": "source"
+  },
+  "PV-H24080__029": {
+   "source": "hip-frame",
+   "node": "PV-H24080__029",
+   "frame": "source"
+  },
+  "PV-H24080__030": {
+   "source": "hip-frame",
+   "node": "PV-H24080__030",
+   "frame": "source"
+  },
+  "PV-H24080__031": {
+   "source": "hip-frame",
+   "node": "PV-H24080__031",
+   "frame": "source"
+  },
+  "PV-H24080__032": {
+   "source": "hip-frame",
+   "node": "PV-H24080__032",
+   "frame": "source"
+  },
   "PV-H24080__097": {
    "source": "hip-armour-front",
    "node": "PV-H24080__6301",
@@ -3640,6 +3700,66 @@
    "node": "W-24__011",
    "frame": "source"
   },
+  "W-24__H021": {
+   "source": "hip-frame",
+   "node": "W-24__021",
+   "frame": "source"
+  },
+  "W-24__H022": {
+   "source": "hip-frame",
+   "node": "W-24__022",
+   "frame": "source"
+  },
+  "W-24__H023": {
+   "source": "hip-frame",
+   "node": "W-24__023",
+   "frame": "source"
+  },
+  "W-24__H024": {
+   "source": "hip-frame",
+   "node": "W-24__024",
+   "frame": "source"
+  },
+  "W-24__H025": {
+   "source": "hip-frame",
+   "node": "W-24__025",
+   "frame": "source"
+  },
+  "W-24__H026": {
+   "source": "hip-frame",
+   "node": "W-24__026",
+   "frame": "source"
+  },
+  "W-24__H027": {
+   "source": "hip-frame",
+   "node": "W-24__027",
+   "frame": "source"
+  },
+  "W-24__H028": {
+   "source": "hip-frame",
+   "node": "W-24__028",
+   "frame": "source"
+  },
+  "W-24__H029": {
+   "source": "hip-frame",
+   "node": "W-24__029",
+   "frame": "source"
+  },
+  "W-24__H030": {
+   "source": "hip-frame",
+   "node": "W-24__030",
+   "frame": "source"
+  },
+  "W-24__H031": {
+   "source": "hip-frame",
+   "node": "W-24__031",
+   "frame": "source"
+  },
+  "W-24__H032": {
+   "source": "hip-frame",
+   "node": "W-24__032",
+   "frame": "source"
+  },
   "W-24__H097": {
    "source": "hip-armour-front",
    "node": "W-24__6301",
@@ -4706,18 +4826,6 @@
    "PV-H24080__018": "game hole layout differs: nearest game item PV-H24080__018 is 0.31 m away",
    "PV-H24080__019": "no game fastener within 0.5 m (the game's hip hole layout differs)",
    "PV-H24080__020": "game hole layout differs: nearest game item PV-H24080__020 is 0.31 m away",
-   "PV-H24080__021": "no game fastener within 0.5 m (the game's hip hole layout differs)",
-   "PV-H24080__022": "no game fastener within 0.5 m (the game's hip hole layout differs)",
-   "PV-H24080__023": "game hole layout differs: nearest game item PV-H24080__023 is 0.36 m away",
-   "PV-H24080__024": "game hole layout differs: nearest game item PV-H24080__024 is 0.38 m away",
-   "PV-H24080__025": "no game fastener within 0.5 m (the game's hip hole layout differs)",
-   "PV-H24080__026": "game hole layout differs: nearest game item PV-H24080__026 is 0.46 m away",
-   "PV-H24080__027": "no game fastener within 0.5 m (the game's hip hole layout differs)",
-   "PV-H24080__028": "no game fastener within 0.5 m (the game's hip hole layout differs)",
-   "PV-H24080__029": "no game fastener within 0.5 m (the game's hip hole layout differs)",
-   "PV-H24080__030": "game hole layout differs: nearest game item PV-H24080__030 is 0.46 m away",
-   "PV-H24080__031": "game hole layout differs: nearest game item PV-H24080__031 is 0.13 m away",
-   "PV-H24080__032": "game hole layout differs: nearest game item PV-H24080__032 is 0.35 m away",
    "PV-H36120__001": "game item PV-H36120__006 is 0.06 m away but W-36__001 on the same hole has no game part there; kept blockout",
    "PV-H36120__002": "game item PV-H36120__002 is 0.07 m away but W-36__002 on the same hole has no game part there; kept blockout",
    "PV-H36120__003": "game item PV-H36120__005 is 0.06 m away but W-36__003 on the same hole has no game part there; kept blockout",
@@ -4746,18 +4854,6 @@
    "W-24__018": "game hole layout differs: nearest game item W-24__H017 is 0.16 m away",
    "W-24__019": "game hole layout differs: nearest game item W-24__H020 is 0.23 m away",
    "W-24__020": "game hole layout differs: nearest game item W-24__H019 is 0.16 m away",
-   "W-24__021": "game hole layout differs: nearest game item W-24__H024 is 0.07 m away",
-   "W-24__022": "game hole layout differs: nearest game item W-24__H024 is 0.11 m away",
-   "W-24__023": "game hole layout differs: nearest game item W-24__H025 is 0.11 m away",
-   "W-24__024": "game hole layout differs: nearest game item W-24__H026 is 0.21 m away",
-   "W-24__025": "game hole layout differs: nearest game item W-24__H028 is 0.13 m away",
-   "W-24__026": "game hole layout differs: nearest game item W-24__H029 is 0.19 m away",
-   "W-24__027": "game hole layout differs: nearest game item W-24__H023 is 0.07 m away",
-   "W-24__028": "game hole layout differs: nearest game item W-24__H023 is 0.11 m away",
-   "W-24__029": "game hole layout differs: nearest game item W-24__H022 is 0.11 m away",
-   "W-24__030": "game hole layout differs: nearest game item W-24__H021 is 0.21 m away",
-   "W-24__031": "game hole layout differs: nearest game item W-24__H031 is 0.13 m away",
-   "W-24__032": "game hole layout differs: nearest game item W-24__H030 is 0.19 m away",
    "W-36__001": "game hole layout differs: nearest game item W-36__H006 is 0.07 m away",
    "W-36__002": "game hole layout differs: nearest game item W-36__H002 is 0.07 m away",
    "W-36__003": "game hole layout differs: nearest game item W-36__H005 is 0.07 m away",

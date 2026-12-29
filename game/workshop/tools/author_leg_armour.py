@@ -938,7 +938,9 @@ def document():
             split_view(page_data, lambda s: "/" not in s, ("Hatch and pin", "Pin bolt"),
                        ([2 * side, 1, 1], [side, 2, 1]))
             page_data["diagram_views"][1]["context"] = [uids[page_data["slots"][1]]]
-        elif title in ("Kneecap bracket", "Service block", "Service loop"):
+        elif title == "Kneecap bracket":
+            views[0]["direction"] = [0, -1, -8]
+        elif title in ("Service block", "Service loop"):
             views[0]["direction"] = [1, 1, -6]
         elif title == "Upper knee brackets":
             views[0]["direction"] = [1, 1, 6]
