@@ -11,7 +11,7 @@ func run() -> void:
 	machine = game.equipment.get_equipment("chamber_build")
 	build = FIRST
 	if await placed_all(8) and await knocked() and await placed_all(9) and await wound():
-		expect(game.model.milestone(FIRST,"ready") and tracked() == ["booster_chamber_2",0],"the first chamber is built: "+str(tracked()))
+		expect(game.model.milestone(FIRST,"piped") and tracked() == ["booster_valve_1",0],"the manual goes on to the main valve: "+str(tracked()))
 		await kept("the first chamber with its pipes")
 	expect(game.model.integrity_errors().is_empty(),"every piece is in one place: "+str(game.model.integrity_errors()))
 	finish("CHAMBER_PIPES")

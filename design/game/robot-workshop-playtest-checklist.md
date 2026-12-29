@@ -154,15 +154,22 @@ Load **Booster engine pipes** (`./play.command -- --stage=booster_pipes`). The c
 | ☐ STEP 1 OF 2 · Mounting ring | Lay both elbows and both igniter leads in the casing's notches. Screw the mounting ring down over them and knock in the six guide vanes. | Are three taps for each vane right, or do they drag by the sixth? |
 | ☐ STEP 2 OF 2 · Fuel and hot gas | Screw in the tap and the sensor. Start a union nut over each copper ring, push both pipes through and wind the nuts tight. | Do you see from the picture that the copper ring goes on before its nut? |
 
-Load **Second booster chamber** (`./play.command -- --stage=booster_chamber_second`). The chapter **Second booster chamber** opens at STEP 1 OF 15; the first chamber stands finished. Stage text (new): “Swap in a finished second chamber, or build it.”
+Load **Booster main valve** (`./play.command -- --stage=booster_valve`). The chapter **Booster main valve** opens at STEP 1 OF 2; the first chamber's pipes are on. Stage text (new): “Build the main valve on the low bed, then fit the valve over the fuel elbow.”
 
 | Go to | New goal | Judge |
 |---|---|---|
-| ☐ STEP 1 OF 15 · Flare | Swap in a finished chamber, or build it again. | Do you see the swap offered on the second flare's neck without looking for it? |
+| ☐ STEP 1 OF 2 · Valve disc | Stand the valve body on the low bed. Slide the spindle through, screw the disc to it and swing the disc open. | Do you see the disc open far enough to look through the valve? |
+| ☐ STEP 2 OF 2 · Main valve | Stretch the round seal onto the fuel elbow. Seat the main valve over it, push in the staple and screw the actuator on. | Do you find the side to push the staple in from without trying the wrong one? |
 
-Steps 2 to 15 are the second chamber's own pages, the same as the first's. The second flare glows as the stage loads, until you pick up its first piece, and its neck offers “E Swap · Finished chamber”.
+Load **Second booster chamber** (`./play.command -- --stage=booster_chamber_second`). The chapter **Second booster chamber** opens at STEP 1 OF 17; the first chamber stands finished. Stage text (new): “Swap in a finished second chamber, or build it.”
 
-New names: “Air swirler”, “Swirler outer ring”, “Swirler inner ring”, “Swirler vane”, “Injector plate”, “Injector”, “Injector cover”, “Igniter”, “Air casing”, “Clamp band half”, “Crossover pipe”, “Round seal Ø37”, “Fuel elbow”, “Hot-gas elbow”, “Igniter lead”, “Mounting ring”, “Guide vane”, “Hot-gas tap”, “Copper ring”, “Union nut”, “Fuel pipe”, “Hot-gas pipe”, “Pressure sensor”. New prompts: “E Tap” on a guide vane, “Hold E Tighten” on a union nut. New manual rows: “Knock in the guide vanes”, “Tighten the union nuts”. New errors: “Finish the air swirler” for the swirler lowered in without its vanes, “Air swirler first” for the plate before it, “Hands full” for a Swap with something in the hands that it can't use (chambers, pumps, clamp bands, coils).
+| Go to | New goal | Judge |
+|---|---|---|
+| ☐ STEP 1 OF 17 · Flare | Swap in a finished chamber, or build it again. | Do you see the swap offered on the second flare's neck without looking for it? |
+
+Steps 2 to 17 are the second chamber's own pages, the same as the first's. The second flare glows as the stage loads, until you pick up its first piece, and its neck offers “E Swap · Finished chamber”.
+
+New names: “Air swirler”, “Swirler outer ring”, “Swirler inner ring”, “Swirler vane”, “Injector plate”, “Injector”, “Injector cover”, “Igniter”, “Air casing”, “Clamp band half”, “Crossover pipe”, “Round seal Ø37”, “Fuel elbow”, “Hot-gas elbow”, “Igniter lead”, “Mounting ring”, “Guide vane”, “Hot-gas tap”, “Copper ring”, “Union nut”, “Fuel pipe”, “Hot-gas pipe”, “Pressure sensor”, “Main valve”, “Valve body”, “Valve spindle”, “Valve disc”, “Staple”, “Valve actuator”, “Round seal Ø68”. New prompts: “E Tap” on a guide vane, “Hold E Tighten” on a union nut. New manual rows: “Knock in the guide vanes”, “Tighten the union nuts”, “Open the valve disc”. New errors: “Open the valve disc” for a valve held up to the chamber before its disc was opened, “Finish the air swirler” for the swirler lowered in without its vanes, “Air swirler first” for the plate before it, “Hands full” for a Swap with something in the hands that it can't use (chambers, pumps, clamp bands, coils).
 
 The manual's pictures draw rubber lighter everywhere, so a seal shows on the dark panel. The two seal pages show the whole jacket or liner upside down.
 

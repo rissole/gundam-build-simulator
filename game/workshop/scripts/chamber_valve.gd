@@ -1,5 +1,5 @@
 extends WorkshopEquipment
-## The boosters' main valve on a workbench: once its disc is screwed to the spindle, a hand rolls it
+## The boosters' main valve on the low bed: once its disc is screwed to the spindle, a hand rolls it
 ## a quarter turn, either way round, until it stands edge-on and light comes through the bore. Let go
 ## open, it stays open.
 const RigTarget = preload("res://scripts/rig_target.gd")
@@ -95,7 +95,10 @@ func placement_error(owner: String, sid: String) -> String:
 	return LABELS[COMMAND]
 
 func supplied(id: String, sid: String) -> void:
-	if not valves.has(id) or not sid in valves[id].spec.screws:return
+	if valves.has(id) and sid in valves[id].spec.screws:finish(id)
+
+## Swung open, as a supplied or swapped valve is.
+func finish(id: String) -> void:
 	valves[id].open = 1.0
 	valves[id].made = {COMMAND:true}
 	_show(id)

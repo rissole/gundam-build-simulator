@@ -40,8 +40,9 @@ PAD = .44
 # that is on its screw ring (scripts/chamber_build.gd).
 REST = "chamber_bed_rest"
 DECK, REST_Y = .30, .4335
-# Beside each other there, once nothing larger lies on it: two crossover pipes on their backs.
-PIPE_REST = "chamber_bed_pipe_1"
+# Beside each other there, once nothing larger lies on it: two crossover pipes on their backs, their
+# middle this high. The main valve's body stands there after them.
+PIPE_REST, PIPE_Y = "chamber_bed_pipe_1", .4118
 MALLET = [2.07, DECK, round(ROW_Z+.56, 3)]
 
 

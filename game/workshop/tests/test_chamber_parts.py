@@ -25,9 +25,9 @@ class ChamberParts(unittest.TestCase):
 
     def test_stock_and_seats(self):
         stock = {i["instance_id"]: i for i in self.doc["items"]}
-        self.assertEqual(len(stock), 266)
-        self.assertEqual(len(self.doc["items"]), 266)
-        self.assertEqual(len(self.doc["parts"]), 40)
+        self.assertEqual(len(stock), 286)
+        self.assertEqual(len(self.doc["items"]), 286)
+        self.assertEqual(len(self.doc["parts"]), 46)
         self.assertEqual({i["kind"] for i in stock.values()}-self.doc["parts"].keys(), {"h-06016", "h-08025"})
         fitted = set()
         rings, lined = self.doc["builds"][:2], self.doc["builds"][2:]
@@ -61,8 +61,8 @@ class ChamberParts(unittest.TestCase):
             self.assertEqual(parent["location"], f"support:chamber_bed_{unit}")
             self.assertEqual(self.doc["supports"][f"chamber_bed_{unit}"]["assembly_ids"], [parent["id"]])
             self.assertEqual(assembly["slots"].keys(), set(assembly["milestones"]["ready"]))
-            self.assertEqual(len(assembly["slots"]), 100)
-            pages = [p for p in self.reg["order"] if p["sub"]=="chamber" and p["unit"]==unit and p["page"] in ("c3","c4","c5","c6","c7","c8","c9","c10","c11","c12","c13")]
+            self.assertEqual(len(assembly["slots"]), 106)
+            pages = [p for p in self.reg["order"] if p["sub"]=="chamber" and p["unit"]==unit and p["page"] in ("c3","c4","c5","c6","c7","c8","c9","c10","c11","c12","c13","c14")]
             # The swirler of c7 is a build of its own, lowered in on c8's page.
             self.assertEqual([step["title"] for step in assembly["manual"]], [p["title"] for p in pages if p["page"]!="c7"])
             self.assertEqual(assembly["milestones"]["lined"], [parent["base"]]+[uid for step in assembly["manual"][:4] for uid in step["slots"]])
@@ -98,7 +98,7 @@ class ChamberParts(unittest.TestCase):
                 kinds[assembly["slots"][screw]["accepts"]] += 1
             self.assertEqual(kinds, Counter(stock[uid]["kind"] for uid in wanted))
             fitted.update(wanted)
-            for closing, planned in zip(assembly["manual"][8:], pages[9:]):
+            for closing, planned in zip(assembly["manual"][8:10], pages[9:11]):
                 self.assertEqual(closing["slots"], planned["slots"])
                 self.assertFalse(fitted & set(closing["slots"]))
                 fitted.update(closing["slots"])
@@ -110,6 +110,18 @@ class ChamberParts(unittest.TestCase):
                 (seal,) = assembly["slots"][nut]["requires"]
                 self.assertLess(sum((a-b)**2 for a, b in zip(spots[nut], spots[seal]))**.5, .012)
                 self.assertGreater(spots[nut][0]*spots[pipe][0], 0)
+            # The main valve goes on whole, its disc screwed to the spindle inside.
+            top, wanted = assembly["manual"][10], pages[11]["slots"]
+            valve = next(b for b in lined if b["id"] == f"booster_valve_{unit}")
+            sub = self.doc["assemblies"]["booster_valve"]
+            self.assertEqual((top["slots"][1], assembly["slots"]["valve"]["assembly"]), ("valve", "booster_valve"))
+            self.assertEqual(stock[valve["base"]]["part_id"], "BP-185")
+            kinds = Counter(slot["accepts"] for slot in sub["slots"].values())
+            kinds.update(assembly["slots"][uid]["accepts"] for uid in top["slots"] if uid != "valve")
+            self.assertEqual(kinds, Counter(stock[uid]["kind"] for uid in wanted))
+            self.assertEqual(sub["valve"]["turns"], sub["manual"][0]["slots"])
+            self.assertFalse(fitted & set(wanted))
+            fitted.update(wanted)
             pages = pages[:2]
             for index, (step, planned) in enumerate(zip(assembly["manual"], pages)):
                 seats = step["slots"] if index else [parent["base"]] + step["slots"]
@@ -143,7 +155,7 @@ class ChamberParts(unittest.TestCase):
         for model, filename in self.doc["models"].items():
             glb, _ = read(GAME / filename.removeprefix("res://"))
             nodes[model] = {n.get("extras", {}).get("instance_id") for n in glb["nodes"]}
-        self.assertEqual(len(self.doc["sources"]), 266)
+        self.assertEqual(len(self.doc["sources"]), 286)
         for uid, source in self.doc["sources"].items():
             self.assertEqual(source, self.reg["sources"][uid])
             self.assertIn(source["node"], nodes[source["model"]])

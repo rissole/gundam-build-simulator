@@ -1,6 +1,6 @@
 # BPI5 booster chambers: handoff
 
-Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645d65`. Pages c1 to c6 are done and reviewed; c7 to c13 are built (below).
+Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645d65`. Pages c1 to c6 are done and reviewed; c7 to c14 are built (below).
 
 ## From c7 to the chamber's end
 
@@ -13,7 +13,7 @@ Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645
 | 2 | c11 Crossover pipes | 8 | Two seals rolled onto each pipe on the low bed, pipe pushed in, one screw | Nothing |
 | 3 | c12 Mounting ring | 17 | Elbows and leads in the notches, ring over them, guide vanes driven with the mallet | Nothing |
 | 3 | c13 Fuel and hot gas | 12 | Tap and sensor screwed in, nuts and copper rings loose, pipes pushed in, nuts tightened | Nothing |
-| 4 | c14 Main valve | 10 | Valve over the elbow, staple, disc turned by hand, actuator | Nothing |
+| 4 | c14 Main valve | 10 | Valve built on the low bed, its disc swung open by hand; then over the elbow, staple, actuator | Nothing |
 | 4 | c15 Turn it over | 16 | Crane turns the chamber, then brings the wedge pair | Both lifting frames and the turn button on the crane ([WB4](../../workshop-upper-body/WB4.md)), six small pads per flare, the flare's two paint marks |
 
 - **Shelves:** every number has its place kept in aisle 8 by WB3's plan. No limit goes up.
@@ -49,6 +49,15 @@ Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645
 - The second flare offers its Swap only once the first chamber's vanes and nuts are all home.
 - Pieces that move on the chamber need `render` = `separate` in `chamber.json`, or the drawing batches hold them still.
 - Test: `chamber_pipes_test`; cue case `cue_booster_pipes`.
+
+## Main valve: c14
+
+- Stage "Booster main valve" (`booster_valve`), starts with both pipes on. The milestone is `piped`. The second chamber now has 17 steps.
+- **Two pages, not one.** On the chamber the bore is at eye level, so the disc can't be seen there. The valve is a build of its own (`booster_valve_1/2`): body, spindle, disc and two screws on the low bed, on the crossover pipes' places, where the player looks down into the bore. All workbench stands are taken in this stage.
+- **The disc** (`scripts/chamber_valve.gd`): E held and dragged swings it, either way round. It stays where it is let go; within the last twentieth it stands edge-on, and let go there it is open. Saved as `open` and `made`.
+- A valve that hasn't been opened is refused at the elbow: "Open the valve disc". A supplied or swapped valve is open (`finish()`).
+- The staple goes in from the engine's axis, under the actuator, so both are seen from the bed's far long side.
+- Test: `chamber_valve_test`; cue case `cue_booster_valve`.
 
 ## Slice three: pages c5 and c6 of both chambers
 

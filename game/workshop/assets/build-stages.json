@@ -231,7 +231,7 @@
       "title": "Booster main valve",
       "group": "torso",
       "modules": ["backpack"],
-      "you_do": "Screw the disc into the main valve on a workbench, then fit the valve over the fuel elbow."
+      "you_do": "Build the main valve on the low bed, then fit the valve over the fuel elbow."
     },
     {
       "id": "booster_chamber_second",

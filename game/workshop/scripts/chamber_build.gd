@@ -31,9 +31,10 @@ const HEAD_AT := Vector2(.36,.14)
 const REST := "chamber_bed_rest"
 const REST_AT := Vector3(1.82,.4335,2.05)
 const WEDGE := "BP-156__002"
-## The crossover pipes' two places, on the bed's north edge clear of all that lies or stands there.
+## The crossover pipes' two places, on the bed's north edge clear of all that lies or stands there. The
+## main valve's body stands on one of them after the pipes.
 const PIPE_RESTS := {"chamber_bed_pipe_1":Vector3(2.28,.4118,1.64),"chamber_bed_pipe_2":Vector3(2.50,.4118,1.64)}
-const CROSSOVER := "booster_crossover"
+const PIPE_KINDS := ["booster_crossover","booster_valve"]
 ## How far each half of the casing's band stands off for every screw it still wants, and how fast it closes.
 const BAND_GAP := .004
 const BAND_SPEED := .016
@@ -89,12 +90,12 @@ func setup(workshop: Node) -> void:
 			game.runtime.mounted_poses[id+"."+sid] = _loose_pose.bind(id,sid)
 	if chambers.is_empty():return
 	var made: Array = chambers[FIRST].spec.inner.map(func(sid):return game.model.slot_definition(FIRST,sid).assembly)
-	_rest(self,REST,"ChamberRest",REST_AT,made.filter(func(kind):return kind != CROSSOVER)).set_meta("station_error",_rest_error)
+	_rest(self,REST,"ChamberRest",REST_AT,made.filter(func(kind):return game.model.definitions.assemblies[kind].get("only_station","") == REST)).set_meta("station_error",_rest_error)
 	# Under a node of their own: what stands on one place is never in the way on the other.
 	var pipes := Node3D.new()
 	pipes.name = "PipeRests"
 	add_child(pipes)
-	for station in PIPE_RESTS:_rest(pipes,station,station.to_pascal_case(),PIPE_RESTS[station],[CROSSOVER]).set_meta("same_as",PIPE_RESTS.keys()[0])
+	for station in PIPE_RESTS:_rest(pipes,station,station.to_pascal_case(),PIPE_RESTS[station],PIPE_KINDS).set_meta("same_as",PIPE_RESTS.keys()[0])
 
 ## A place on the low bed for the builds made as one of `kinds`.
 func _rest(under: Node3D, station: String, title: String, at: Vector3, kinds: Array) -> Node3D:
@@ -294,6 +295,7 @@ func _swap() -> void:
 		assert(result.ok,str(result))
 		game.mount_build(inner[sid])
 		if sid == chambers[SECOND].spec.jacket:_home(SECOND)
+		if sid == chambers[SECOND].spec.valve:game.equipment.get_equipment("chamber_valve").finish(inner[sid])
 	copy.complete(SECOND)
 	game.refresh_assembly_collision(SECOND)
 

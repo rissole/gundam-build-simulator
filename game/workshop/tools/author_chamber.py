@@ -360,7 +360,7 @@ def crossover(reg, page):
 
 
 def valve(reg, page):
-    """The main valve of either chamber on a workbench, its open mouth to the player: the spindle goes
+    """The main valve of either chamber. Its body stands on the low bed, its mouth up: the spindle goes
     across the bore and the disc is screwed to it, then swung open by hand (scripts/chamber_valve.gd)."""
     seats = defaultdict(list)
     for uid in page["slots"]:
@@ -376,15 +376,20 @@ def valve(reg, page):
             slots[uid]["render"] = "separate"     # swung open by hand
     fit = lambda *sids:dict(op="fit",slots=list(sids))
     pivot = vec(minus(reg["sources"][disc]["position"],reg["sources"][root]["position"]))
-    manual = [dict(title="Valve disc",goal="Set the valve body on a workbench. Slide the spindle through, screw the disc to it and swing the disc open.",
+    # Its spindle lies along the bed, so that the disc swings to and from the player.
+    stood = about(1,-45)
+    seen = lambda way:vec(act([list(row) for row in zip(*stood)],way))
+    foot = -.988-reg["sources"][root]["position"][1]
+    inward = [-math.sqrt(.5),0,math.sqrt(.5)]
+    manual = [dict(title="Valve disc",goal="Stand the valve body on the low bed. Slide the spindle through, screw the disc to it and swing the disc open.",
                    slots=[spindle,disc]+screws,view="components",
                    objectives=[fit(spindle),fit(disc),fit(*screws),
                                dict(op="operate",machine="chamber_valve",command="open",completed_by=dict(machine="chamber_valve",owner="@self",turned="open"))],
-                   diagram_views=[dict(title="Valve disc",sources=[root,spindle,disc]+screws,context=[],direction=[-.2,1,.75],up=[0,1,0],
-                                       offsets={spindle:vec([-.10*math.sqrt(.5),0,.10*math.sqrt(.5)]),disc:[0,.10,0],**{uid:[0,.15,0] for uid in screws}},context_padding=.04)])]
+                   diagram_views=[dict(title="Valve disc",sources=[root,spindle,disc]+screws,context=[],direction=seen([-.45,1.2,-1]),up=[0,1,0],
+                                       offsets={spindle:vec(.12*v for v in inward),disc:[0,.10,0],**{uid:[0,.15,0] for uid in screws}},context_padding=.04)])]
     return dict(title="Main valve",carry_class="hand",interaction="components",root_slot=root,frame_source=root,
-                work_locations=["station"],milestones=dict(ready=[root,spindle,disc]+screws),
-                station_hold=dict(rotation_degrees=[0,0,0],position=[0,0,0]),handling=dict(distance=.8),slots=slots,manual=manual,
+                work_locations=["station"],only_station=chamber_storage.PIPE_REST,milestones=dict(ready=[root,spindle,disc]+screws),
+                station_hold=dict(rotation_degrees=angles(stood),position=[0,round(chamber_storage.DECK+.0005-chamber_storage.PIPE_Y-foot,5),0]),handling=dict(distance=.8),slots=slots,manual=manual,
                 valve=dict(axis=vec([math.sqrt(.5),0,-math.sqrt(.5)]),pivot=pivot,turns=[spindle,disc]+screws,disc=disc,screws=screws))
 
 
@@ -609,7 +614,7 @@ def chamber(reg, unit, pages):
                   home=home,home_rotation_degrees=[0,0,0])
     assembly = dict(title="Booster chamber",carry_class="equipment",interaction="components",root_slot=root,
                     frame_source=root,render_groups=True,milestones=dict(lined=[root]+lined,closed=[root]+closed,cased=[root]+cased,piped=[root]+piped,ready=list(slots)),slots=slots,manual=manual,
-                    chamber=dict(jacket="jacket",inner=["jacket","liner","swirler","crossover_1","crossover_2","valve"],locks=locks,
+                    chamber=dict(jacket="jacket",valve="valve",inner=["jacket","liner","swirler","crossover_1","crossover_2","valve"],locks=locks,
                                  band=band,band_screws=band_screws,vanes=groups["BP-178"],
                                  nuts={nut:pipe for pipe,nuts in through.items() for nut in nuts}))
     return parent,assembly,support

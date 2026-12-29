@@ -2845,6 +2845,61 @@
    "hud": "play"
   },
   {
+   "id": "valve-disc",
+   "title": "The disc screwed to the spindle in the main valve, to be swung open",
+   "stage": "booster_valve",
+   "page": "Valve disc",
+   "row": 3,
+   "hung": true,
+   "feet": [
+    2.28,
+    0,
+    1.04
+   ],
+   "look": [
+    2.28,
+    0.35,
+    1.64
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "valve-staple",
+   "title": "The staple's place in the main valve, seen across the chamber",
+   "stage": "booster_valve",
+   "page": "Main valve",
+   "row": 2,
+   "feet": [
+    2.6,
+    0,
+    3.05
+   ],
+   "look": [
+    3.18,
+    1.4,
+    1.87
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "valve-actuator",
+   "title": "The actuator's screws, the disc hidden behind it",
+   "stage": "booster_valve",
+   "page": "Main valve",
+   "row": 4,
+   "feet": [
+    2.6,
+    0,
+    3.05
+   ],
+   "look": [
+    3.14,
+    1.42,
+    1.91
+   ],
+   "hud": "play"
+  },
+  {
    "id": "chamber-swap",
    "title": "The second flare as its stage loads, a finished chamber on offer",
    "stage": "booster_chamber_second",
