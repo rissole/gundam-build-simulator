@@ -395,6 +395,10 @@ func _off_box(pose: Transform3D, box: AABB) -> float:
 	for step in 6:at = (eye+way*maxf(0.0,(at-eye).dot(way))).clamp(box.position,box.end)
 	return way.angle_to(at-eye)
 
+## Match the reach and receiver rules of _access without changing the aim.
+func control_accessible(control: Dictionary) -> bool:
+	return game.camera.global_position.distance_to(control.point)<=game.REACH and can_see(control.point,control.get("allowed",[]),control.get("allow_body_hit",false))
+
 ## A control the player can see and work now.
 func _control_ready(control: Dictionary) -> bool:
 	return can_see(control.point,control.get("allowed",[]),control.get("allow_body_hit",false)) and EquipmentRegistry.control_refusal(game,control.controller,control.action,control.get("performs",{})).is_empty()
@@ -733,7 +737,7 @@ func present_target(access_error: String) -> void:
 			usable = detail.is_empty()
 			if usable and game.target.get("input","")=="drag":
 				action_key = "Drag"
-				action_label = game.target.action.get_slice(":",0).capitalize()
+				action_label = game.target.get("drag_verb",game.target.action.get_slice(":",0).capitalize())
 			elif usable:
 				action_key = "Click" if game.target.get("input","") == "place" else ("Hold E" if preload("res://scripts/equipment_button.gd").hold_handler(game.target).is_valid() else "E")
 				# In hand, a bar you drive with other keys shows those.

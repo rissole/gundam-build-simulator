@@ -271,19 +271,21 @@ func stage_errors(stage: String) -> Array[String]:
 			for side in ["left","right"]:
 				_need(errors,model.milestone("chest",side+"_pauldron_closed"),"Retain and close the "+side+" pauldron.")
 				_need(errors,_equipment(side+"_pauldron_receiver").operations_released(),"Release the "+side+" arm's joint and digit restraints.")
-		"head_sensors","complete":
+		"head_sensors","head_eye","head_range","complete":
 			for uid in ["head_baseplate","head_left","head_right","head_top"]:
 				_need(errors,model.milestone("chest",uid+"_retained") and _equipment(uid+"_receiver").state=="released","Retain "+uid+" and release its magnetic connectors.")
 				_need(errors,game.zones.holder(uid+"_rig").is_empty(),"Stow every magnetic connector of "+uid+".")
 			_need(errors,model.milestone("chest","head_baseplate_connected"),"Connect and clip the central head loom.")
 			_need(errors,model.support_occupant("bulky_fixture").is_empty(),"Clear the heavy module rig.")
-	if stage=="complete":
+	if stage in ["head_range","complete"]:_need(errors,_equipment("eye_drive").stored(),"Carry the eye to aisle 6")
+	if stage=="complete":_need(errors,_equipment("range_drive").stored(),"Carry the finder to aisle 6")
+	if stage in ["head_eye","head_range","complete"]:
 		for uid in ["head_sensors","head_faceplate","head_mask","head_crown"]:
 			_need(errors,model.milestone("chest",uid+"_retained"),"Retain "+uid+".")
 		_need(errors,model.milestone("chest","head_sensors_connected"),"Connect the sensor carrier power/data.")
 		_need(errors,_equipment("head_crown_receiver").state=="released" and game.zones.holder("head_crown_rig").is_empty(),"Release and stow the final crown magnetic connectors.")
 		for side in ["upper","lower"]:_need(errors,model.milestone("left_leg",side+"_engine_secured"),"Secure the "+side+" calf engine.")
-	if stage in ["right_arm","pauldrons","head","head_sensors","complete"]:
+	if stage in ["right_arm","pauldrons","head","head_sensors","head_eye","head_range","complete"]:
 		_need(errors,crane.endpoints.values().all(func(end):return end.state=="stowed"),"Stow every arm magnetic connector.")
 	# Supplied progress obeys slot state gates: no filled slot contradicts one.
 	errors.append_array(game.equipment.state_gate_errors())
@@ -334,6 +336,8 @@ func complete(stage: String) -> String:
 		"pauldrons":return _pauldrons()
 		"head":return _head()
 		"head_sensors":return _head_closure()
+		"head_eye":return _supply_eye()
+		"head_range":return _supply_head_build("head_range")
 		"leg_engine":return _bench_engine()
 		"left_calf":return _leg_build("left",true)
 	return stage+": No completion is defined for the last stage."
@@ -362,7 +366,7 @@ func run_to(stage: String, progress: Callable = Callable()) -> String:
 		if progress.is_valid():progress.call(TITLES[s])
 		var errors=stage_errors(s)
 		if not errors.is_empty():return s+": "+"; ".join(errors)
-		if s==stage:return ""
+		if s==stage:return prepare_start(stage)
 		var error=complete(s)
 		if not error.is_empty():return error
 		await game.get_tree().process_frame
@@ -1422,3 +1426,33 @@ func _foot_sole() -> String:
 		func():return "" if game.model.assemblies.foot.location=="support:foot_carrier" else "foot: the foot cradle did not hand the foot to the sole support.",
 		func():return _foot_fill("foot",["A"]),
 	])
+
+func _supply_eye() -> String:
+	return _supply_head_build("head_eye")
+
+## Only supplied progress parks a ring. Playing through keeps both stands occupied.
+func prepare_start(stage: String) -> String:
+	return _clear_stand(stage) if stage=="head_eye" else ""
+
+func _clear_stand(owner: String) -> String:
+	var guide: Node = game.manual_placement_guidance
+	if guide._free_station(owner).is_empty():
+		var other: String = guide._clears_stand(owner)
+		if other.is_empty():return "Clear a workbench stand"
+		var move: String = game.model.move_assembly(other,"held")
+		if move.is_empty():move = game.components.put_home(other)
+		if not move.is_empty():return move
+	return ""
+
+func _supply_head_build(owner: String) -> String:
+	var error := _clear_stand(owner)
+	if error.is_empty():error = _on_stand(owner)
+	if error.is_empty():error = fill_whole(owner)
+	if not error.is_empty():return error
+	var drive := _equipment(game.runtime.definition(owner).drive)
+	for cmd in drive.triggers:
+		if cmd!="shelve" and not drive.made.has(cmd):drive.work(owner,cmd)
+	error = game.model.move_assembly(owner,"held")
+	if error.is_empty():error = game.components.put_home(owner)
+	if not error.is_empty():return error
+	return "" if drive.stored() else drive.command_label("shelve")

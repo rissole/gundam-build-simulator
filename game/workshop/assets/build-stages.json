@@ -305,6 +305,20 @@
       "you_do": "Fit the sensors and faceplate, connect them, then crane on the crown."
     },
     {
+      "id": "head_eye",
+      "title": "Robot's eye",
+      "group": "head",
+      "modules": ["head"],
+      "you_do": "Build and test the camera on a free stand."
+    },
+    {
+      "id": "head_range",
+      "title": "Range finder",
+      "group": "head",
+      "modules": ["head"],
+      "you_do": "Build the range finder and try the folding mast."
+    },
+    {
       "id": "complete",
       "title": "Robot structure complete",
       "group": "finished",

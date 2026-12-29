@@ -10,6 +10,7 @@ import itertools, math, random, sys
 import kit
 
 MEANT = 12          # a round thing drawn with fewer sides than this is meant to have them, as a hexagon; more only make the drawing rounder
+FLATS = False       # a design that sets this has such a bar tested by its real flats too: the kit's own test takes a hexagon for the round bar through its corners, 13% too wide across the flats
 
 
 def _keep(name, spec):
@@ -19,6 +20,7 @@ def _keep(name, spec):
     def made(*a, **k):
         s = plain(*a, **k)
         s.spec = spec(s, *a, **k)
+        if FLATS and name == 'rod': _by_flats(s, *a, **k)
         return s
     setattr(kit, name, made)
 
@@ -33,6 +35,17 @@ def _rod(s, o, d, n, r, r0=0, r2=None, m=20):
         return ('cut', ('turn', tuple(o), kit._unit(d), [(0, r), (n, r2), (n, 0), (0, 0)], m), [('turn', tuple(o), kit._unit(d), [(-.001, r0), (n+.001, r0), (n+.001, 0), (-.001, 0)], 0)])
     line = [(0, r), (n, r2), (n, r0), (0, r0)]
     return ('turn', tuple(o), kit._unit(d), line, m if m < MEANT else 0)      # few sides are meant: a hexagon
+
+
+def _by_flats(s, o, d, n, r, r0=0, r2=None, m=20):
+    """Give a bar that is meant to have few sides the test of its flats, standing as the kit draws them: a corner lies on the first of its two cross axes. A bore through it stays round."""
+    if m >= MEANT: return
+    way, *cross = kit._basis(d); far = r if r2 is None else r2; c = math.cos(math.pi/m); slope = (far-r)/n*c; lean = 1/math.hypot(1, slope); out = [((2*i+1)*math.pi/m) for i in range(m)]; out = [(math.cos(t), math.sin(t)) for t in out]
+
+    def depth(p):
+        q = tuple(a-b for a, b in zip(p, o)); t = kit._dot(q, way); x, y = (kit._dot(q, e) for e in cross); v = min(t, n-t, (r*c+slope*t-max(a*x+b*y for a, b in out))*lean)
+        return min(v, math.hypot(x, y)-r0) if r0 else v
+    s.depth = depth
 
 
 def _ball(s, c, r, r0=0, half=None, n=12):
@@ -197,6 +210,7 @@ def solid(s):
     if {'inside', 'slope', 'r', 't'} <= set(names): return _plate(names)
     if set(names) == {'M', 'o', 's'}: return ('moved', solid(names['s']), *_where(s, names['s']))
     if set(names) == {'H'}: return _planes(names['H'], s.faces)
+    if set(names) == {'g'} and s.depth.__qualname__.startswith('half_ring.'): x, y, z = s.hi; return ('cut', solid(names['g']), [('hull', [(a, b, c) for a in (-x-.01, 0) for b in (s.lo[1]-.01, y+.01) for c in (s.lo[2]-.01, z+.01)])])      # the arm's half ring: drawn in 24 flats, 1.3 mm off its own round test on the cuff
     if {'r0', 'r1'} <= set(names) and {'loc', 'U'} <= set(world) and 'loc' in s.depth.__code__.co_names: return _round(names, world)
     if {'A0', 'A1', 'xc', 'zc'} <= set(names): return _sector(names)
     held = list(names.values())+list(s.depth.__defaults__ or ())
@@ -232,35 +246,15 @@ def solids(piece):
 
 
 def stacked(add):
-    """Turned stretches as few outlines as they make: each run of them that share an edge is one, whatever else the part has. Joined as solids, their ring-shaped faces leave flaps, and
-    stretches of unequal width get unequal numbers of sides, whose corners stand out of each other as slivers."""
-    whole = _outline(add)
-    if whole: return whole
-    rest, out = list(add), []
-    while rest:
-        run = [rest.pop(0)]
-        while nxt := next((s for s in rest if any(_runs_on(s, t) for t in run)), None): rest.remove(nxt); run.append(nxt)
-        out += _outline(run) or run
-    return out
-
-
-def _runs_on(s, t):
-    """Whether one turned stretch starts at the very edge, outside and in, where the other ends."""
-    if any(x[0] != 'turn' or x[4] or len(x[3]) != 4 for x in (s, t)) or math.dist(s[1], t[1]) > 1e-6 or math.dist(s[2], t[2]) > 1e-9: return False
-    ends = lambda line: ((line[0], line[3]), (line[1], line[2]))
-    return any(max(math.dist(p, q) for p, q in zip(e, f)) < 1e-6 for e in ends(s[3]) for f in ends(t[3]))
-
-
-def _outline(add):
-    """All of them as one outline, if they stand end to end on one axis."""
-    if len(add) < 2 or any(s[0] != 'turn' or s[4] or len(s[3]) != 4 for s in add): return None
+    """Turned pieces standing end to end on one axis as one outline: joined as solids, their ring-shaped faces leave flaps."""
+    if len(add) < 2 or any(s[0] != 'turn' or s[4] or len(s[3]) != 4 for s in add): return add
     o, d = add[0][1:3]; segs = []
     for _, p, e, line, _ in add:
         k = kit._dot([a-b for a, b in zip(p, o)], d); same = kit._dot(d, e)
-        if abs(abs(same)-1) > 1e-9 or math.dist([a-b for a, b in zip(p, o)], [k*v for v in d]) > 1e-6: return None
+        if abs(abs(same)-1) > 1e-9 or math.dist([a-b for a, b in zip(p, o)], [k*v for v in d]) > 1e-6: return add
         (a, r), (b, r2), (_, q2), (_, q) = [(k+t*same, r) for t, r in line]; segs.append((a, b, r, r2, q, q2) if a < b else (b, a, r2, r, q2, q))
     segs.sort()
     for a, b in zip(segs, segs[1:]):
-        if abs(a[1]-b[0]) > 1e-6 or max(a[5], b[4]) > min(a[3], b[2])-1e-4: return None
+        if abs(a[1]-b[0]) > 1e-6 or max(a[5], b[4]) > min(a[3], b[2])-1e-4: return add
     line = [p for a, b, r, r2, _, _ in segs for p in ((a, r), (b, r2))]+[p for a, b, _, _, q, q2 in reversed(segs) for p in ((b, q2), (a, q))]
     return [('turn', o, d, [p for i, p in enumerate(line) if math.dist(p, line[i-1]) > 1e-9], 0)]

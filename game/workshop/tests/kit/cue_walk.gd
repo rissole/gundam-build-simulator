@@ -10,7 +10,8 @@ extends RefCounted
 ##   green    from some floor the player fits on, within reach and in sight, the
 ##            place turns ready with the part in hand, or asks for the stand's turn;
 ##   control  machine work glows a visible control the machine accepts now;
-##   arrow    the arrow is on that control until it is in hand, then on the
+##   arrow    follow a lead to the work until its grip lights, then check the
+##            arrow on the control and, with it in hand, on the
 ##            machine's ghost where it shows one (playtest 2026-12-29).
 ## It looks again after the first and the middle piece, and after the
 ## machines are saved and loaded. Supplied progress between looks, never player
@@ -180,6 +181,19 @@ func probe(state: String) -> void:
 	var step: Dictionary=at.step
 	var slots: Array=place.objective_slots(step)
 	var load: Dictionary=place.machine_load(step) if place.has_method("machine_load") else {}
+	if at.objective.get("command")=="shelve":
+		var id: String = step.owner
+		if not place.placements().any(func(p):return p.get("pickup")==id) or not game.equipment.busy_reason("build:"+id).is_empty():
+			fault(at,state,"The completed build cannot be taken off the stand")
+		seen.fetch = id
+		carry_build(id,func():
+			var pose: Variant = game.components.set_down_pose(id)
+			if pose == null or not place.placements().any(func(p):return p.get("home")==id):
+				fault(at,state,"No shelf destination")
+				return
+			_green(at,state,func(target):return target.get("action")=="put:"+id,pose*SolidHandling.bounds(game.bodies[id]).get_center())
+		,at,state)
+		return
 	if at.objective.get("op","")!="" and slots.is_empty() and load.is_empty():
 		# The parts come first (a walkway's page): their shelves are what is lit.
 		if place.fetching_first():
@@ -286,7 +300,7 @@ func _control(at: Dictionary, state: String) -> String:
 		var node=entry.get("node")
 		var error: String=_refusal_there(entry)
 		if not error.is_empty():fault(at,state,"the lit control %s %s refuses: '%s'"%[entry.controller.equipment_id,entry.action,error])
-		elif not is_instance_valid(node) or not node.is_visible_in_tree() or not _draws(node,entry.get("point",node.global_position)):fault(at,state,"the lit control %s %s draws nothing"%[entry.controller.equipment_id,entry.action])
+		elif not is_instance_valid(node) or not node.is_visible_in_tree() or not _draws(entry):fault(at,state,"the lit control %s %s draws nothing"%[entry.controller.equipment_id,entry.action])
 		else:shown.append(str(entry.controller.equipment_id)+" "+str(entry.action))
 	_arrow(at,state,asked)
 	return ", ".join(shown)
@@ -305,18 +319,19 @@ func _arrow(at: Dictionary, state: String, asked: Array) -> void:
 	marker.clear();guide.update()
 	# Read again: some points face the player (a pump's inducer).
 	on=guide.asked_entries().filter(func(entry):return is_instance_valid(entry.get("node")))
-	# One that the work on a workbench hides from there has the arrow on that work, if a turn of it
-	# shows the control to someone at the bench.
-	var stands: Node=game.equipment.get_equipment("work_stands")
-	var marks: Array=on.filter(func(entry):
-		var point: Vector3=entry.get("point",entry.node.global_position)
-		if stands!=null and entry.has("on_build") and stands.arrow_on(entry.on_build,str(entry.action),point)=="work":
-			var work: CollisionObject3D=game.bodies[stands.work_on(stands.hold_of(entry.on_build))]
-			if not _turns_up(stands,entry,point):fault(at,state,"no turn shows the hidden "+str(entry.action))
-			point=work.global_transform*SolidHandling.bounds(work).get_center()
-		return entry.node==guide.marked and marker.pointed is Vector3 and marker.pointed.is_equal_approx(point))
+	var marks: Array=[]
+	for entry in on:
+		if entry.node!=guide.marked:continue
+		if _leads_to_work(entry):
+			if not _work_marked(entry):
+				fault(at,state,"expected the arrow on the work for "+str(entry.action))
+			elif not _follow_work(entry):
+				fault(at,state,"no step or offered turn lights "+str(entry.action)+" with its arrow")
+			else:marks.append(entry)
+		elif _pointed(entry.get("point",entry.node.global_position)):
+			marks.append(entry)
 	var seen:=row(at)
-	if marks.is_empty():fault(at,state,"the arrow is not on a lit control: at %s, %s lit"%[marker.pointed,", ".join(on.map(func(entry):return str(entry.action)))])
+	if marks.is_empty():fault(at,state,"no verified control arrow: at %s, %s requested"%[marker.pointed,", ".join(on.map(func(entry):return str(entry.action)))])
 	else:
 		# A ridden crane's lever is in hand while its platform's controls are open.
 		var ride: Node3D=marks[0].controller.ride if marks[0].action=="ride:operate" else null
@@ -331,16 +346,61 @@ func _arrow(at: Dictionary, state: String, asked: Array) -> void:
 	game.desktop_input._held_control=held
 	marker.clear();game.camera.global_transform=was
 
-## Whether the control `entry` at `point`, hidden by the work it is on, is brought round to somebody
-## standing at the bench.
-func _turns_up(stands: Node, entry: Dictionary, point: Vector3) -> bool:
+func _pointed(point: Vector3) -> bool:
+	var marker: Node=game.manual_cue_marker
+	return (marker.marker.visible or marker.edge_arrow.visible) and marker.pointed is Vector3 and marker.pointed.is_equal_approx(point)
+
+func _leads_to_work(entry: Dictionary) -> bool:
+	if entry.get("guide_grip",false):return not game.targeting.control_accessible(entry)
+	var stands: Node=game.equipment.get_equipment("work_stands")
+	return stands!=null and entry.has("on_build") and stands.arrow_on(entry.on_build,entry.action,entry.get("point",entry.node.global_position))=="work"
+
+func _work_marked(entry: Dictionary) -> bool:
+	var stands: Node=game.equipment.get_equipment("work_stands")
 	var id: String=stands.hold_of(entry.on_build)
-	var found: Array=stands.controls_on(id).filter(func(control):return control.owner==entry.on_build and control.sid==str(entry.action))
+	if id.is_empty() or guide.marked!=entry.node:return false
+	if entry.get("guide_grip",false) and entry.node in guide.visible_controls:return false
+	var work: CollisionObject3D=game.bodies[stands.work_on(id)]
+	return _pointed(work.global_transform*SolidHandling.bounds(work).get_center())
+
+## Approach the marked work on a floor that fits. If the stand offers a turn,
+## apply it and read the moved control again. A predicted turn alone proves nothing.
+func _follow_work(entry: Dictionary) -> bool:
+	var stands: Node=game.equipment.get_equipment("work_stands")
+	var id: String=stands.hold_of(entry.on_build)
+	var hand: Basis=stands.stands[id].hand
+	var away: Dictionary=stands._away
 	var was: Transform3D=game.camera.global_transform
 	var shown:=false
-	for eye in _stands(point):
-		_eye(eye,point)
-		if not stands.way_round(id,found).is_empty():shown=true;break
+	var work: Vector3=game.manual_cue_marker.pointed
+	var eyes:=_stands(work)
+	eyes.sort_custom(func(a,b):return a.distance_squared_to(was.origin)<b.distance_squared_to(was.origin))
+	for eye in eyes:
+		_eye(eye,work)
+		stands._away={}
+		game.manual_cue_marker.clear();guide.update()
+		var way: Dictionary={}
+		if _leads_to_work(entry):
+			if not _work_marked(entry):break
+			# Each camera jump is a fresh look. Require the arc the stand
+			# actually draws and use the axis and angle it chose for it.
+			stands._ways_age=INF
+			stands._point_way()
+			way=stands._ways.get(id,{})
+			if way.is_empty() or way.sid!=entry.action or stands.aimed(true)!=id:continue
+			if not game.manual_cue_marker.arc.visible:break
+			var bench: Basis=stands._bench(id)
+			stands.set_pose(id,bench.inverse()*Basis(way.axis,way.angle)*bench*stands.stands[id].pose)
+		for moved in guide.asked_entries():
+			if moved.controller!=entry.controller or moved.action!=entry.action:continue
+			_eye(eye,moved.point)
+			stands._away={}
+			game.manual_cue_marker.clear();guide.update()
+			shown=game.targeting.control_accessible(moved) and _glows(moved.node) and guide.marked==moved.node and _pointed(moved.point)
+		if not way.is_empty():stands.set_pose(id,hand)
+		break
+	stands._away=away
+	stands._ways_age=INF
 	game.camera.global_transform=was
 	return shown
 
@@ -357,16 +417,29 @@ func _refusal_there(entry: Dictionary) -> String:
 	game.player.global_position=was
 	return error
 
-## Whether the guide's own glow lands on `node` with the camera on it.
-func _draws(node: Node3D, point: Vector3) -> bool:
+## At the close angle a reachable grip must already glow. For a hidden one
+## check the dark grip and follow its lead, just as from across the room.
+func _draws(entry: Dictionary) -> bool:
+	var point: Vector3=entry.get("point",entry.node.global_position)
 	var was: Transform3D=game.camera.global_transform
 	_eye(point+Vector3(1.2,.6,1.2),point)
 	game.target={}
-	guide.update()
-	var i: int=guide.visible_controls.find(node)
-	var drawn: bool=i>=0 and guide.outlines[i].focused==node and place.Marker.bounds_of(node) is AABB
+	game.manual_cue_marker.clear();guide.update()
+	var drawn:=_glows(entry.node)
+	if entry.get("guide_grip",false):
+		if game.targeting.control_accessible(entry):
+			drawn=drawn and guide.marked==entry.node and _pointed(point)
+		else:
+			drawn=_work_marked(entry) and _follow_work(entry)
 	game.camera.global_transform=was
 	return drawn
+
+func _glows(node: Node3D) -> bool:
+	var i: int=guide.visible_controls.find(node)
+	if i<0 or guide.outlines[i].focused!=node or not place.Marker.bounds_of(node) is AABB:return false
+	var edge: Line2D=guide.outlines[i].grip_edge
+	if edge!=null and edge.is_visible_in_tree():return edge.width>=1.0 and edge.points.size()>=4
+	return guide.outlines[i].copies.values().any(func(copy):return copy.outline.is_visible_in_tree() and copy.outline.material_override!=null)
 
 ## The part for connection `sid` in hand: its place glows and some stand takes it.
 func hold(owner: String, sid: String, state: String) -> void:

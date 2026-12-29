@@ -1,6 +1,6 @@
 """Shared hardware for chest, boosters and calf engine: screws with a real socket or hex head, washers, nuts and dowels, one mesh a number, sizes read off each design's own drawing.
 
-  blender --background --factory-startup --python models/hardware/src/hardware.py -- boosters        (or chest, leg-engine)
+  blender --background --factory-startup --python models/hardware/src/hardware.py -- boosters        (or chest, leg-engine, head)
 writes models/hardware/PROJECT.blend, output/PROJECT.glb and .jpg, and prints what it left alone: bearings, rings, seals and split pins are other shapes.
 
     from hardware import measure, make        # with the project's `design` on the path first
@@ -120,6 +120,10 @@ def main(project):
     r = Shared(); bpy.ops.wm.read_factory_settings(use_empty=True); r.name = 'hardware_'+project; r.scene = bpy.context.scene
     with bpy.data.libraries.load(os.path.join(ROOT, 'models/kit/kit.blend')) as (src, dst): dst.materials = [m for m in src.materials if m.startswith('K.') and m not in EXTRA]
     r.group = bpy.data.collections.new(r.name); r.scene.collection.children.link(r.group); r.parts = {}; other = []; bad = full = least = 0; homes = bpy.data.collections.new('home'); r.scene.collection.children.link(homes)
+    if project == "head":
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from head_set import generate
+        return generate(D, r, homes, measure, make)
     pieces = D.PIECES if hasattr(D, 'PIECES') else [(None, p) for p in D.kit_pieces()]
     for _, p in pieces:
         pn = D.kit.short(p.pn)
