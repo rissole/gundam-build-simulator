@@ -70,6 +70,7 @@ class Stands extends Node:
 	func places(list: Array) -> Array:return list.map(func(p):return {"owner":p.owner,"sid":p.sid,"point":Vector3.ZERO})
 	func seen(found: Dictionary) -> bool:return not hidden.get(found.sid,false)
 	func offer() -> Dictionary:return offered
+	func last_offer() -> Dictionary:return offered
 	func shown_instead() -> Dictionary:return {}
 	func turning() -> String:return station if held else ""
 	func way_round(at: String,_found: Array) -> Dictionary:return {"station":at,"axis":Vector3.UP*signf(angle),"angle":absf(angle)}
@@ -364,6 +365,12 @@ func put_back_first(cue) -> void:
 	expect(cue.cue_marker.pointed==shelf.position,"with the arrow, beside it")
 	game.target={"action":"put:n9"};cue.update()
 	expect(shown(cue)==0,"Aimed at, the green one takes over")
+	game.model.assemblies["bench"]={"slots":{"spare":""},"location":"station:a"};game.model.slots["spare"]={"accepts":"other"}
+	game.target={"type":"component","owner":"bench","sid":"spare"};cue.update()
+	expect(cue.placements().is_empty() and shown(cue)==0,"Held at an open place for it on other work, it isn't sent back: %s"%[cue.placements()])
+	game.model.assemblies.bench.slots.spare="full";cue.update()
+	expect(cue.placements()==[{"home":"n9"}],"nor kept from its shelf by a filled one")
+	game.model.assemblies.erase("bench");game.model.slots.erase("spare")
 	game.target={};game.model.items.erase("n9");game.model.put("p1","held");game.model.held="p1";game.components.uid="p1";cue.update()
 	expect(sids(cue)==["pin"],"The part the page asks for has its place")
 	game.model.put("p1","bin");game.model.held="";game.components.uid=""
