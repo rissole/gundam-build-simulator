@@ -523,7 +523,7 @@ func default_parent_id() -> String:
 	return parents[0].id if not parents.is_empty() else ""
 
 func source_uid(uid: String) -> String:
-	var key := model.source_uid(uid)
+	var key: String = model.source_uid(uid)
 	# A drawer shows its baked card until a part or its manual picture is needed.
 	if key.contains("__HD_camera_1_") and source.has(key) and not source[key].has("mesh"):
 		source[key].mesh = preload("res://scripts/core_parts.gd").mesh(key)

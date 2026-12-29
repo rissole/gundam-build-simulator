@@ -95,6 +95,11 @@ ROUTINE = (
     'chest_base_down_input_test',  # The finished chest base lowered by hand with the lift, walked on, its last pages from above, and up again with the player on it.
     "eye_bench_test",
     "eye_iris_test",
+    "eye_housing_test",
+    "eye_rods_test",
+    "eye_focus_test",
+    "eye_board_test",
+    "eye_barrel_test",
     'mount_bench_test',  # The first cockpit mount on its workbench stand by real input: its base from the drawer, every piece to both jaws, without a turn.
     'mount_latch_test',  # The rest of the first mount: the cap shuts the slide, the ring pulled and pushed, the cone refused until then, saved open, the test stud pressed in, lifted and freed.
     'swap_hands_mount_test',  # The finished cockpit mount with something in the hands: refused, cut short or used up, each saved and loaded.
@@ -423,6 +428,11 @@ STAGED = {
     'swap_hands_mount_test': 'chest_mounts',
     "eye_bench_test": "foot",
     "eye_iris_test": "foot",
+    "eye_housing_test": "foot",
+    "eye_rods_test": "foot",
+    "eye_focus_test": "foot",
+    "eye_board_test": "foot",
+    "eye_barrel_test": "foot",
     'mount_bench_test': 'foot',
     'mount_latch_test': 'foot',
     'chest_base_ledges_input_test': 'chest_base',

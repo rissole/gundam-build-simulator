@@ -42,6 +42,11 @@ def build(eye):
                 operate("focus")
             for uid in ids:
                 spec = dict(accepts=kind, pose_source=uid, requires=shown[-1:])
+                if kind == "hd-640":  # Mouth of the lower ear, from behind.
+                    spec["target_offset"] = [0, 0, .014]
+                if page["page"] == "housing" and kind == "h-06016":
+                    at = eye["sources"][uid]["position"]
+                    spec["target"] = [.043, .048, round(at[2]+.41, 5)]
                 if kind in eye["parts"]:
                     spec["label"] = eye["parts"][kind]["title"]
                 # Don't fill optical bores or the open space between rods with solid boxes.

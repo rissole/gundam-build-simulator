@@ -11,6 +11,8 @@ var made := {}
 var triggers := {}
 var turning := {}
 var lenses := {}
+var plate := {}
+var separated := false
 var seats := {}
 var amount := 0.0
 var grip := ""
@@ -27,6 +29,7 @@ func setup(workshop: Node) -> void:
 	triggers = game.runtime.definition(ID).triggers
 	var data := Core.data(Core.EYE)
 	for sid in data.motions.camera_1.sources:turning[sid] = true
+	for sid in data.order[9].slots:plate[sid] = true
 	for page in data.order.slice(4,9):
 		for sid in page.slots:lenses[sid] = true
 	for sid in data.sources:
@@ -64,9 +67,14 @@ func _mesh(sid: String) -> MeshInstance3D:
 func _rotate(frame: Transform3D, point: Vector3, axis: Vector3, angle: float) -> Transform3D:
 	return frame.translated(-point).rotated(axis,angle).translated(point)
 
+## Keep the rear plate beside the lens until all four rods can take it.
+func _apart() -> bool:
+	return game.model.assemblies[ID].slots[seats["HD-639"].back()] == ""
+
 func pose(sid: String) -> Transform3D:
 	var frame: Transform3D = game.runtime.local_slot_pose(ID,sid,false)
 	var number := sid.get_slice("__",0)
+	if plate.has(sid) and _apart():frame.origin.x += .22
 	var cmd := pending()
 	var yaw := 0.0
 	var iris := 0.0
@@ -127,6 +135,10 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 
 func physics(delta: float) -> void:
 	if game.paused or not _on_stand():return
+	if separated != _apart():
+		separated = _apart()
+		show_motion()
+		game.refresh_assembly_collision(ID)
 	if spring > 0:
 		spring = maxf(0,spring-delta*6)
 		show_motion()

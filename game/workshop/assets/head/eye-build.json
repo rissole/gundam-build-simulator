@@ -873,6 +873,11 @@
           "requires": [
             "HD-638__HD_camera_1_002"
           ],
+          "target_offset": [
+            0,
+            0,
+            0.014
+          ],
           "label": "HD-640 · Focus nut",
           "collision_shapes": []
         },
@@ -1116,6 +1121,11 @@
           "requires": [
             "L-06016__HD_camera_1_007"
           ],
+          "target": [
+            0.043,
+            0.048,
+            -0.012
+          ],
           "collision_shapes": []
         },
         "H-06016__HD_camera_1_004": {
@@ -1123,6 +1133,11 @@
           "pose_source": "H-06016__HD_camera_1_004",
           "requires": [
             "H-06016__HD_camera_1_003"
+          ],
+          "target": [
+            0.043,
+            0.048,
+            0.012
           ],
           "collision_shapes": []
         },

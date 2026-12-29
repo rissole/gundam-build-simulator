@@ -18,6 +18,9 @@ func run() -> void:
 
 func taken(sid: String) -> bool:
 	if sid.begins_with("HD-603__"):await pose_to(station,Basis(Vector3.RIGHT,deg_to_rad(-98)))
+	if sid.begins_with("HD-633__") or sid.begins_with("HD-640__") or sid.begins_with("HD-641__"):await pose_to(station,Basis(Vector3.UP,PI))
+	if sid.begins_with("HD-648__"):await pose_to(station,Basis.IDENTITY)
+	if sid.begins_with("H-06016__") and int(sid.right(3))>=3:await pose_to(station,Basis(Vector3.UP,PI/2))
 	return await super(sid)
 
 func tried(command: String) -> bool:
@@ -57,3 +60,9 @@ func section(first: int, last: int) -> void:
 	await frames(4)
 	await fit_pages(first,last)
 	finish("EYE_SECTION")
+
+func turned(title: String) -> bool:
+	if moved.has(title):return false
+	moved[title] = true
+	await pose_to(station,Basis(Vector3.UP,PI) if work.stands[station].pose.is_equal_approx(Basis.IDENTITY) else Basis.IDENTITY)
+	return true
