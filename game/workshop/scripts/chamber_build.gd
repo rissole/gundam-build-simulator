@@ -257,7 +257,8 @@ func _heads() -> void:
 
 func capture() -> Dictionary:
 	var saved := {}
-	for id in chambers:saved[id] = {"turn":chambers[id].turn,"made":chambers[id].made.duplicate()}
+	# Home and still in the hand, the jacket is turned home: a load lets go of it.
+	for id in chambers:saved[id] = {"turn":chambers[id].turn,"made":{"turn":true} if chambers[id].turn == 1.0 else {}}
 	return saved
 
 func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
