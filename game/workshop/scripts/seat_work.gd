@@ -8,7 +8,6 @@ const CLICKS = ["sit","snap","release"]
 var world_interactive := true
 var sitting := false
 var releasing := 0.0
-var restored := false
 var standing_view: Transform3D
 var yaw := 0.0
 var pitch := -.22
@@ -22,7 +21,6 @@ var amount := 0.0
 var heading := INF
 var grip_angle := 0.0
 var refused := false
-var last_stroke := ""
 
 func setup(workshop: Node) -> void:
 	game = workshop
@@ -50,9 +48,6 @@ func manual_load(objective: Dictionary) -> Dictionary:
 func _prune() -> void:
 	if game.model.assemblies[SEAT].location=="station:seat_floor":work(SEAT,"floor")
 	else:done.erase("floor")
-	# The final changed signal during load rebuilds the render groups.
-	if not restored:last_stroke = ""
-	restored = false
 	for key in done.keys():
 		if _piece(key)!=done[key]:done.erase(key)
 
@@ -242,7 +237,6 @@ func physics(delta: float) -> void:
 			_present(held,0 if move.action in ["slow","jerk"] else 1)
 			if success:
 				work(move.build,held)
-				last_stroke = held
 			elif move.action in ["slow","jerk"]:game.hud.toast("Pull slowly" if move.action=="slow" else "Jerk the belt")
 		held = ""
 		heading = INF
@@ -258,7 +252,6 @@ func request(action: String) -> String:
 	if not refusal.is_empty():return refusal
 	if moves[action].action not in CLICKS:return "Hold the control"
 	work(SEAT,action)
-	last_stroke = action
 	if action=="sit_0":_sit()
 	if action=="sit_5":releasing = .32
 	return ""
@@ -279,19 +272,10 @@ func refresh_ghost() -> void:
 	if key.is_empty():ghost.clear()
 	else:_present(key,amount)
 
-## Only the last hand movement can be reversed, before the next part moves.
-func undo_stroke() -> void:
-	if releasing>0:return
-	if last_stroke.is_empty() or not done.has(last_stroke):return
-	done.erase(last_stroke)
-	last_stroke = ""
-	game.manual_progress.mark_dirty()
-
-func capture() -> Dictionary:return {"strokes":done.duplicate(),"last":last_stroke}
+func capture() -> Dictionary:return {"strokes":done.duplicate()}
 func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
 	var bad: Array[String] = ["Invalid seat progress"]
 	if not data is Dictionary or not data.get("strokes") is Dictionary:return bad
-	if data.get("last","")!="" and not data.strokes.has(data.last):return bad
 	var model: AssemblyModel = game.model if candidate==null else candidate
 	for key in data.strokes:
 		if not moves.has(key) or data.strokes[key]=="" or model.assemblies[moves[key].build].slots[moves[key].sid]!=data.strokes[key]:return bad
@@ -299,8 +283,6 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 func apply(data: Dictionary) -> void:
 	if sitting:shut()
 	done = data.strokes.duplicate()
-	last_stroke = data.last
-	restored = true
 	releasing = 0.0
 	amount = 0
 	held = ""
@@ -331,7 +313,6 @@ func handle_modal_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.pressed:
 		if game.target.get("controller")==self:game.interact()
 	elif event is InputEventKey and event.pressed and not event.echo:
-		if event.physical_keycode==KEY_Z:undo_stroke()
 		if event.physical_keycode==KEY_ESCAPE:game.set_paused(true)
 
 func shut() -> void:

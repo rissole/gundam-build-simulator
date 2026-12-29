@@ -1,6 +1,6 @@
 extends "res://tests/kit/stage_section.gd"
 ## Complement the walk's comparison of sources with a check of the drawn
-## mesh for the first action on every page, including the three starts.
+## mesh for the first action on every page the three starts.
 const STAGE = "cockpit_pedals"
 const Walk = preload("res://tests/kit/manual_walk.gd")
 
@@ -17,8 +17,6 @@ func run() -> void:
 			walk.sync()
 			var at := walk.current()
 			expect(walk._number(at)==index and at.index==0,"load at step "+str(index))
-			game.automation.key(KEY_Z)
-			game.automation.key(KEY_Z,false)
 			var place = game.manual_placement_guidance
 			place.update()
 			if at.objective.op=="operate":

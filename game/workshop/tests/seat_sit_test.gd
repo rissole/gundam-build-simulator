@@ -38,8 +38,7 @@ func gesture(command: String) -> bool:
 		repeated = true
 		driver.tap(KEY_Z)
 		await frames(10)
-		expect(not hand.done.has(command),"Z releases the second tongue")
-		return await gesture(command)
+		expect(hand.done.has(command),"Z leaves the second tongue latched")
 	if command=="sit_5":
 		expect(not hand.sitting and not game.desktop_input.modal_active() and game.camera.transform.is_equal_approx(hand.standing_view),"button releases the belts and restores the view")
 	return hand.done.has(command)

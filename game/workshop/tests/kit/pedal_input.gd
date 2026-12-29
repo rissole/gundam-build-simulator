@@ -19,12 +19,11 @@ func hung(id := Tray.AIR) -> bool:
 	work_on(id)
 	var drawer: Node3D = game.components.drawer_of(id)
 	var cue = game.manual_placement_guidance
-	driver.tap(KEY_Z)
 	cue.update()
 	if drawer == null:
-		expect(build_glows(),id+" shelf glows after Z")
+		expect(build_glows(),id+" shelf glows")
 		return await super(id)
-	expect(cue.source_outlines.any(func(o):return lit(o,drawer)),id+" drawer glows after Z")
+	expect(cue.source_outlines.any(func(o):return lit(o,drawer)),id+" drawer glows")
 	var point: Vector3 = drawer.global_transform*Vector3(0,.02,.27)
 	var feet: Vector3 = point+drawer.global_basis.z*1.2
 	await aim(id,point,Vector3(feet.x,.025,feet.z))
@@ -39,15 +38,13 @@ func build_glows() -> bool:
 	return cue.assembly_ghost.get_children().any(func(node):return node.is_visible_in_tree() and node.material_override == cue.material)
 
 func set_on_bench() -> bool:
-	driver.tap(KEY_Z)
 	game.manual_placement_guidance.update()
-	expect(build_glows(),station+" stand glows after Z")
+	expect(build_glows(),station+" stand glows")
 	return await super()
 
 func carried_over(sid: String) -> bool:
-	driver.tap(KEY_Z)
 	game.manual_placement_guidance.update()
-	expect(build_glows(),sid+" build glows after Z")
+	expect(build_glows(),sid+" build glows")
 	work_on(sid)
 	var held := await grasped()
 	work_on(Tray.BASE)
@@ -71,9 +68,8 @@ func knob_turned(command: String, title: String) -> bool:
 	var entry: Dictionary = entries[0]
 	await aim(command,entry.point,front(station))
 	expect(aimed("equipment","action",command),command+" at bench: "+told()+" "+shown())
-	driver.tap(KEY_Z)
 	await frames(3)
-	expect(tray.ghost.is_visible_in_tree() and game.manual_control_guidance.outlines.any(func(o):return lit(o,entry.node)),command+" control and ghost after Z")
+	expect(tray.ghost.is_visible_in_tree() and game.manual_control_guidance.outlines.any(func(o):return lit(o,entry.node)),command+" control and ghost")
 	driver.click()
 	await frames(1)
 	for tick in 14:
@@ -109,12 +105,11 @@ func supplied_to(n: int) -> void:
 		game.refresh_assembly_collision(build)
 	await frames(32)
 
-## Inspect the actual material and visible mesh copies, including after Z.
+## Inspect the actual material and visible mesh copies.
 func click() -> void:
-	driver.tap(KEY_Z)
 	game._update_target()
 	expect(game.ghost.is_visible_in_tree() and game.ghost_material.albedo_color == game.SNAP_READY_COLOR,
-		"green preview after Z "+told())
+		"green preview "+told())
 	super()
 
 func lit(outline: Node, node: Node) -> bool:
@@ -124,20 +119,18 @@ func taken(sid: String) -> bool:
 	var cue = game.manual_placement_guidance
 	var kind: String = game.model.slot_definition(build,sid).accepts
 	if game.model.pocket_for(kind) < 0:
-		driver.tap(KEY_Z)
 		cue.update()
 		var bin = game.bins[kind]
 		if bin.has_node("ShelfPart"):bin = bin.get_node("ShelfPart")
 		expect(cue.source_outlines.any(func(outline):return lit(outline,bin)) or lit(game.interaction_outline,bin),
-			kind+" drawer or shelf glows after Z")
+			kind+" drawer or shelf glows")
 	return await super(sid)
 
 func fitted(open: Array, title: String) -> String:
 	var cue = game.manual_placement_guidance
-	driver.tap(KEY_Z)
 	cue.update()
 	var visible: bool = cue.assembly_ghost.is_visible_in_tree() or cue.component_ghosts.any(func(g):return g.is_visible_in_tree() and g.material_override == cue.material)
-	expect(visible or game.ghost.is_visible_in_tree(),str(open[0])+" destination glows after Z")
+	expect(visible or game.ghost.is_visible_in_tree(),str(open[0])+" destination glows")
 	if title == "Pedal sectors" and open.size()==2:
 		var a: Vector3 = game.components.slot_point(build,open[0])
 		var b: Vector3 = game.components.slot_point(build,open[1])
