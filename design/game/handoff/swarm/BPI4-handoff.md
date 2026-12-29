@@ -2,6 +2,12 @@
 
 Worktree `.claude/worktrees/BPI1`, branch `swarm/BPI4`. The chamber rings and the flares are on main. This slice: the flares' follow-ups, then the cooling jacket and the copper liner of both chambers (c5 and c6).
 
+## Do this first
+
+1. GitHub run 52461340544 on `674c5445` passed, review job included. Only the arrowheads' size and solidity changed after it: read the newest push's run.
+2. The coordinator starts the fresh review. Fix what it finds, then go on to c7.
+3. Open: with empty hands, aiming at the fuel ring's lock hole on the Armour ring page says "Cooling jacket first", the game's usual answer at a later page's hole.
+
 ## Slice three: pages c5 and c6 of both chambers
 
 - Same stage, "Booster chambers", now 12 pages: Flare, Armour ring, Jacket seals, Cooling jacket, Liner seal, Copper liner, for chamber 1 then chamber 2.

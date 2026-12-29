@@ -16,7 +16,7 @@ const RIM := Vector2(.305,.115)
 const TRAVEL := PI/6
 ## Arrowheads outside its rim show the way round and how far is left: a turn of a round part shows nothing.
 const HEADS := 3
-const HEAD_AT := Vector2(.35,.13)
+const HEAD_AT := Vector2(.36,.14)
 ## Where the seals go on: the second wedge ring's place on the bed's deck, its middle half the
 ## jacket's height up. The liner is as high.
 const REST := "chamber_bed_rest"
@@ -32,7 +32,9 @@ func setup(workshop: Node) -> void:
 	equipment_id = "chamber_build"
 	ghost = RigTarget.new(game.runtime)
 	ghost.name = "JacketTarget"
-	ghost.material.set_shader_parameter("dim_alpha",.6)
+	# Solid, and over the amber of the jacket itself.
+	ghost.material.set_shader_parameter("dim_alpha",.95)
+	ghost.material.render_priority = 1
 	add_child(ghost)
 	head = _arrowhead()
 	add_child(head)
@@ -228,8 +230,8 @@ func _arrowhead() -> MeshInstance3D:
 	for up in [1.0,-1.0]:
 		sheet.set_normal(Vector3.UP*up)
 		for half in [1.0,-1.0]:
-			var back := Vector3(-.03,0,.035*half)
-			var quad := [back,Vector3(0,0,0),Vector3(.026,0,0),back+Vector3(.026,0,0)]
+			var back := Vector3(-.04,0,.045*half)
+			var quad := [back,Vector3.ZERO,Vector3(.03,0,0),back+Vector3(.03,0,0)]
 			for i in ([0,1,2,0,2,3] if up*half > 0.0 else [0,2,1,0,3,2]):sheet.add_vertex(quad[i])
 	made.name = "TurnArrowhead"
 	made.mesh = sheet.commit()
