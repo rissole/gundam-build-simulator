@@ -2255,7 +2255,7 @@ def chest_base_tasks(layout, data, park):
             **plan(source,seat,lift=lift,approach=[[0,r(5.0-seat[1]),0],[0,straight,0],[0,0,0]],**turned))
         if spec.get("payload") == "assembly":layout["crane"]["tasks"][key]["payload"] = "assembly"
         if "source" in spec:layout["crane"]["tasks"][key]["source_equipment"] = spec["source"]
-        if "sling" in spec:layout["crane"]["tasks"][key].update(rig_adapter=spec["source"],handle_points=spec["handles"])
+        if "sling" in spec:layout["crane"]["tasks"][key].update(rig_adapter=spec["source"],handle_points=spec["handles"],spreader_points=[[at[0],0,0] for at in spec["points"].values()])
         # The rider hangs over the free floor north-east of the rack, a low step up, and before
         # the lift's corner, the open side clear of the pendant's post. The second beam lies
         # deeper in the rack: its platform hangs farther round, clear of the rack beside it.
@@ -2270,8 +2270,10 @@ def chest_base_tasks(layout, data, park):
         if beside:turn, offset = math.degrees(math.atan2(beside[0],-beside[1])), r(math.hypot(*beside))
         side = [r(math.sin(math.radians(turn))),0,r(-math.cos(math.radians(turn)))]
         # Lifted below its middle, a load brings the hook and the platform lower: the deck and its hanger stay off the floor.
-        lowest = min(at[1] for at in spec["points"].values())
+        # A beam that lies on its front has its y level, its z up.
+        lowest = min(at[2 if spec["rotation"][0] else 1] for at in spec["points"].values())
         low = lowest-.05 if lowest < 0 else .05
+        if "sling" in spec:low = spec["sling"]-1.5  # its bar and straps, under the hook's own clearance
         layout["crane"]["ride"]["routes"][key] = dict(side=side,offset=offset,deck_y=r(.07-source[1]-low-1.5),boarding_offset=wait,
             pickup_capture=dict(radius=.6,height=1.1),landing_capture=dict(radius=.4,height=r(straight+.35)))
         if "clear" in spec:  # Its deck on the floor there: the rider steps off.
