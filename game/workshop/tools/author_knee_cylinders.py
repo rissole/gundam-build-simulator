@@ -263,6 +263,7 @@ def document():
 
     def page(title, goal, ids, objectives, uids, context=(), **extra):
         direction = [-2, 1, 1] if title == "Index rail" else [1, 1, 1]
+        if title == "Valve block":direction = [6, 1, 1]
         record = dict(title=title, goal=goal, slots=ids, view="components", objectives=objectives, **extra,
                       diagram_views=[dict(title=title, sources=uids, context=list(context), offsets={},
                                           direction=direction, up=[0, 1, 0], context_padding=.08)])

@@ -911,11 +911,19 @@ def document():
         if title in ("Calf stays", "Knee bearing covers", "Thigh stays", "Knee guards"):
             split_view(page_data, lambda s: s.startswith("outer_"), ("Outer", "Inner"),
                        ([-2, 1, 1], [2, 1, 1]))
+            if title in ("Thigh stays", "Calf stays"):
+                for sign, figure in zip((-1, 1), page_data["diagram_views"]):
+                    figure["direction"] = [sign * 5, 1, -2] if title == "Calf stays" else [sign * 3, 1, 2]
+                    if title == "Thigh stays":
+                        for sid in page_data["slots"]:
+                            if "/" in sid and uids[sid] in figure["sources"]:
+                                figure["offsets"][uids[sid]] = [sign * (.22 if "/washer" in sid else .34), 0, 0]
         elif title == "Neck collar":
             split_view(page_data, lambda s: s.startswith("collar_1"), ("Inner", "Outer"),
                        ([2, 1, 1], [-2, 1, 1]))
         elif title == "Front calf stays":
-            views[0]["direction"] = [1, 1, -1]
+            split_view(page_data, lambda s: s.startswith("outer_"), ("Outer", "Inner"),
+                       ([-1, 1, -6], [1, 1, -6]))
         elif title.startswith("Cradle and knee"):
             split_view(page_data, lambda s: s.startswith("knee_manifold"),
                        ("Knee manifold", "Cradle" if "inner" in title else "Cradle and bracket"),
@@ -931,7 +939,9 @@ def document():
                        ([2 * side, 1, 1], [side, 2, 1]))
             page_data["diagram_views"][1]["context"] = [uids[page_data["slots"][1]]]
         elif title in ("Kneecap bracket", "Service block", "Service loop"):
-            views[0]["direction"] = [1, 1, -2]
+            views[0]["direction"] = [1, 1, -6]
+        elif title == "Upper knee brackets":
+            views[0]["direction"] = [1, 1, 6]
         elif title in ("Outer hip lug", "Outer grab rail") or title.startswith(("Deliver the Outer ", "Fasten the Outer ")):
             views[0]["direction"] = [-1, 1, 2] if "rear" in title else [-2, 1, 1]
 

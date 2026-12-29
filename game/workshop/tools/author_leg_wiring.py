@@ -137,7 +137,7 @@ def document():
 
     def page(title, goal, step_id, page_slots, objectives, context, **extra):
         return dict(title=title, goal=goal, slots=page_slots, objectives=objectives, view="components", context_sources=context, step_id=step_id,
-                    diagram_views=[dict(title=title, sources=[uids[s] for s in page_slots], context=context, offsets={}, direction=[1, 1, 1], up=[0, 1, 0], context_padding=.08)], **extra)
+                    diagram_views=[dict(title=title, sources=[uids[s] for s in page_slots], context=context, offsets={}, direction=[6, 1, 1] if title == "Shin socket" else [1, 1, 1], up=[0, 1, 0], context_padding=.08)], **extra)
 
     shin = ["LG-100__001"]
     clamp_bolts = [s for sid in CLAMPS for s in fasteners(sid)]
