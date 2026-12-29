@@ -339,6 +339,11 @@ func placement_error(owner: String, sid: String, uid: String) -> String:
 		return game.model.placement_error(owner,sid,uid,brings.equipment_id)
 	return game.model.placement_error(owner,sid,uid)
 
+## The same for a whole build: a machine that has a say in it is asked before the model.
+func mount_error(owner: String, sid: String, build: String) -> String:
+	var error: String = game.equipment.placement_error(owner,sid)
+	return error if not error.is_empty() else game.model.placement_error(owner,sid,build)
+
 func attach() -> void:
 	var t: Dictionary = game.target
 	var item = part_for(t.owner,t.sid)
