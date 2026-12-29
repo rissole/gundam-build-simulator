@@ -16,6 +16,7 @@ const Names = preload("res://scripts/player_names.gd")
 const Finish = preload("res://scripts/robot_kit_finish.gd")
 const ControlFinish = preload("res://scripts/control_finish.gd")
 const Rack = preload("res://scripts/waiting_rack.gd")
+const Storage = preload("res://scripts/part_storage.gd")
 const MANUAL_COMMANDS = ["wind_inner","wind_outer","lock_lead","lock_cap"]
 const LABELS = {"wind_inner":"Wind the inner layer","wind_outer":"Wind the outer layer",
 	"lock_lead":"Turn both lock knobs","lock_cap":"Turn the lock knob"}
@@ -54,6 +55,7 @@ const SPARE = {"core_coil":"Finished coil","core_lead":"Finished lead"}
 ## How far off a piece on the rack the aim still takes it: under half the gap
 ## between two places.
 const AIM_MARGIN = .012
+const SHELF_FRONT = .27
 
 var turns: Dictionary = {}
 var locks: Dictionary = {}
@@ -285,9 +287,9 @@ func controls() -> Array[Dictionary]:
 	var build: String = shown.build
 	var part := shown.has("mesh")
 	var extra := {"point":hit,"on_aim":true,"allowed":[game.components.held_body if part else game.bodies[build]],"allow_body_hit":true}
-	# Its place lies inside its shelf's solid, whose stock it goes before.
-	var kind: String = game.model.items[build].kind if part else game.components.shelf_kind(build)
+	var kind := _shelf_kind(build)
 	if not kind.is_empty():
+		# It goes before the stock beside it.
 		extra.on_stock = kind
 		extra.allowed.append(game.bins[kind])
 	if shown.swap:
@@ -517,7 +519,20 @@ func _on_rack() -> Dictionary:
 ## Where the crosshair meets what `_on_rack` returned, or null: its neighbours
 ## keep their own aim.
 func _aimed_at(shown: Dictionary) -> Variant:
-	return (shown.at*shown.box).grow(AIM_MARGIN).intersects_ray(game.camera.global_position,-game.camera.global_basis.z)
+	var eye: Vector3 = game.camera.global_position
+	var hit: Variant = (shown.at*shown.box).grow(AIM_MARGIN).intersects_ray(eye,-game.camera.global_basis.z)
+	var kind := _shelf_kind(shown.build)
+	if hit == null or kind.is_empty():return hit
+	# A place inside its shelf's solid is met at the shelf's front, as the stock there is.
+	var shelf: Node3D = game.bins[kind]
+	if shelf.has_meta("bay"):return Storage.aim_point(shelf)
+	var from := shelf.to_local(eye)
+	var into := shelf.to_local(hit)
+	return hit if into.z >= SHELF_FRONT or from.z <= SHELF_FRONT else shelf.to_global(from.lerp(into,(from.z-SHELF_FRONT)/(from.z-into.z)))
+
+## The kind whose shelf `what` (a build, or a part's item) goes back to, or "".
+func _shelf_kind(what: String) -> String:
+	return str(game.model.items[what].kind) if game.model.items.has(what) else game.components.shelf_kind(what)
 
 func _moved(build: String) -> bool:
 	var guidance = game.get("manual_placement_guidance")
