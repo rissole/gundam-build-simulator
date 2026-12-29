@@ -135,8 +135,8 @@ func check_finishes() -> void:
 	var finish = preload("res://scripts/robot_kit_finish.gd")
 	var counts := {}
 	var wrong := []
-	for group in [mast.trip.fixed,mast.trip.links,mast.trip.frame]:
-		for mesh in group.get_children():
+	for group in [mast.trip.fixed,mast.trip.links,mast.trip.frame,mast.cart.bone]:
+		for mesh in group.find_children("*","MeshInstance3D",true,false):
 			for i in mesh.mesh.get_surface_count():
 				var source = mesh.mesh.surface_get_material(i)
 				if not source or not finish.FINISHES.has(source.resource_name):continue

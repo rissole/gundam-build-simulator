@@ -75,6 +75,7 @@ func build(owner_mast: Node) -> void:
 	bone.add_child(load_body)
 	for id in ["arms_bone_box","arms_bone_simple","bone_fill"]:
 		var group: Node3D = load(Kit.DIR+"arm-mast/"+id+".glb").instantiate()
+		preload("res://scripts/robot_kit_finish.gd").apply(group)
 		bone.add_child(group)
 		for mesh in group.get_children():
 			if id=="bone_fill":mesh.mesh = _casting(mesh)
