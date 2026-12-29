@@ -7641,7 +7641,9 @@
      "diagram_views": [
       {
        "title": "Lean cradle",
-       "sources": [],
+       "sources": [
+        "PV-320__001"
+       ],
        "context": [],
        "offsets": {},
        "direction": [
@@ -15692,7 +15694,9 @@
      "diagram_views": [
       {
        "title": "Left socket onto the crossbeam",
-       "sources": [],
+       "sources": [
+        "PV-110-L__001"
+       ],
        "context": [],
        "offsets": {},
        "direction": [
@@ -15954,7 +15958,9 @@
      "diagram_views": [
       {
        "title": "Right socket onto the crossbeam",
-       "sources": [],
+       "sources": [
+        "R-PV-110-L__001"
+       ],
        "context": [],
        "offsets": {},
        "direction": [
@@ -16146,7 +16152,9 @@
      "diagram_views": [
       {
        "title": "Run the keel in",
-       "sources": [],
+       "sources": [
+        "PV-105__001"
+       ],
        "context": [],
        "offsets": {},
        "direction": [
@@ -16985,7 +16993,9 @@
      "diagram_views": [
       {
        "title": "Lean yoke",
-       "sources": [],
+       "sources": [
+        "PV-310__001"
+       ],
        "context": [],
        "offsets": {},
        "direction": [

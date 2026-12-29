@@ -449,7 +449,15 @@ class Hip:
             record["note"] = dict(at=0, text=note)
         if step:
             record["step_id"] = step
-        sources = [self.slots_of(owner)[sid]["pose_source"] for sid in ids if "pose_source" in self.slots_of(owner)[sid]]
+        # A crane carries the child assembly. Its root identifies the load even
+        # when the parent's logical slot has no pose mesh of its own.
+        sources = []
+        for sid in ids:
+            slot = self.slots_of(owner)[sid]
+            if "pose_source" in slot:
+                sources.append(slot["pose_source"])
+            elif "assembly" in slot:
+                sources.append(self.defs[slot["assembly"]]["frame_source"])
         record["diagram_views"] = [dict(title=title, sources=sources, context=[], offsets={}, direction=[1, 1, 1],
                                         up=[0, 1, 0], context_padding=.08)]
         manual = self.pelvis_pages if owner == "pelvis" else self.pages[owner]
