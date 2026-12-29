@@ -1,8 +1,6 @@
 {
 	"about": "Fresh-boot islands and narrow gaps (tests/kit/layout_limits.gd); lower only.",
 	"gaps": [
-		"0.18 m service_crane/CraneLoad_PV-300__001 | AnimatableBody3D at [2.3, 4.4]",
-		"0.61 m AnimatableBody3D | AnimatableBody3D at [4.4, 4.4]",
 		"0.22 m orientation/Balcony | wall at [-13.6, 8.9]",
 		"0.08 m HipKeel | bulky_fixture/bulky_foot_0_65Solid at [3.5, 12.9]",
 		"0.12 m orientation/Balcony | wall at [-13.7, 13.0]",
@@ -12,10 +10,10 @@
 		"0.63 m orientation/Balcony | crane_base_-12_5_19Solid at [-12.3, 18.3]",
 		"0.13 m right_lift/FloorAnchoredLiftGuides | BayTowerBase_rightCollision at [18.1, 29.2]"
 	],
-	"islands": 64,
+	"islands": 62,
 	"machines": {
 		"chest_lift": 2
 	},
 	"machines_why": "The chest can't be built without its lift, whose frame and power pack each stand on the floor.",
-	"narrow_gaps": 10
+	"narrow_gaps": 8
 }

@@ -295,6 +295,8 @@ def units(layout, hip):
         unit("socket_stands", "module").add(rect(s["center"][0], s["center"][2], 2 * (s["half_span"] + .15), 1.56), 1.4)
     for sid, s in eq["rack"].items():
         unit("heavy_part_rack", "module").add(rect(s["position"][0], s["position"][2], 1.0, 1.0), s["stand_height"])
+    bed = eq["rack_bed"]  # under all three
+    unit("heavy_part_rack", "module").add((*bed["x"], *bed["z"]), bed["top"])
     # The keel drawer pushed in: its T-bar at the hip's front plane (it pulls
     # out over the open floor in front of the hip).
     handle = eq["slide"]["handle"]

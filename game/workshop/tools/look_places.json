@@ -1551,6 +1551,66 @@
    ]
   },
   {
+   "id": "hip-stands",
+   "title": "The hip's three stands",
+   "stage": "foot",
+   "feet": [
+    7.4,
+    0,
+    7.4
+   ],
+   "look": [
+    3.3,
+    0.6,
+    4.3
+   ]
+  },
+  {
+   "id": "hip-stands-front",
+   "title": "The hip's three stands from the hip rig",
+   "stage": "foot",
+   "feet": [
+    3.55,
+    0,
+    8.2
+   ],
+   "look": [
+    3.55,
+    0.5,
+    4.4
+   ]
+  },
+  {
+   "id": "hip-stands-close",
+   "title": "Between two of the hip's stands",
+   "stage": "foot",
+   "feet": [
+    4.5,
+    0,
+    6.4
+   ],
+   "look": [
+    4.4,
+    0.25,
+    4.4
+   ]
+  },
+  {
+   "id": "hip-stands-empty",
+   "title": "The hip's stands once the hip has left",
+   "stage": "left_leg_build",
+   "feet": [
+    7.4,
+    0,
+    7.4
+   ],
+   "look": [
+    3.3,
+    0.6,
+    4.3
+   ]
+  },
+  {
    "id": "rack-waist-bearing",
    "title": "Waist bearing rack",
    "stage": "foot",

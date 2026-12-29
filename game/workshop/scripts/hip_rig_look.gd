@@ -483,28 +483,67 @@ func _ring() -> void:
 		_piece("cradle_ring_%d"%k,Transform3D(Basis(out,Vector3.UP,out.cross(Vector3.UP)),out*(inner+RING.y)/2+Vector3(0,(y.x+y.y)/2,0)),Vector3(RING.y-inner,y.y-y.x,2*RING.y*tan(PI/12)),by,"moving")
 
 # Heavy-part rack ---------------------------------------------------------------
-## Three welded stands, each with the pads its part rests on. `stands`: id ->
-## {"at": floor centre, "size": plan, "top": height}.
-func rack(parent: Node3D, stands: Dictionary) -> void:
+## Three welded stands on one bed, each with the pads its part rests on. `stands`:
+## id -> {"at": floor centre, "size": plan, "top": height}; `lo` to `hi`: the bed.
+func rack(parent: Node3D, stands: Dictionary, lo: Vector3, hi: Vector3) -> void:
 	begin(_node(parent,"HeavyRackLook"))
+	_rack_bed(stands.values(),lo,hi)
 	for id: String in stands:
 		var tag := "_"+id.trim_prefix("heavy_rack_")
 		var stand: Dictionary = stands[id]
-		_rack_stand(tag,stand.at,stand.size,stand.top)
+		_rack_stand(tag,stand.at,stand.size,stand.top,lo,hi)
 		if id == "heavy_rack_bearing":
 			# North rail, between the pad and the bottom of the rail.
 			var face: Vector3 = stand.at+Vector3(0,stand.top-.075,.015-stand.size.y/2)
 			preload("res://scripts/primitives.gd").plate(parent,"WAIST BEARING",face,.30,PI)
 	finish()
 
-func _rack_stand(tag: String, at: Vector3, plan: Vector2, top: float) -> void:
+## The bed: two I-beams under the stands' legs from end to end, a cross beam at
+## every pair of legs and in the middle of each bay, clips bolted to the floor. Web
+## plates stand under every leg. The two bays between the stands have a deck.
+const RACK_BEAM := .07
+const RACK_FLANGE := .014
+func _rack_bed(stands: Array, lo: Vector3, hi: Vector3) -> void:
+	var legs: Array[float] = []
+	for stand in stands:
+		for x: float in [-1.0,1.0]:legs.append(stand.at.x+x*(stand.size.x/2-.07))
+	legs.sort()
+	var bays: Array = [Vector2(legs[1],legs[2]),Vector2(legs[3],legs[4])]
+	var under := hi.y-RACK_FLANGE
+	for side in 2:
+		var z: float = [lo.z+RACK_BEAM,hi.z-RACK_BEAM][side];var out: float = [-1.0,1.0][side];var tag := "_%d"%side
+		span("rack_bed_foot"+tag,Vector3(lo.x,0,z-RACK_BEAM),Vector3(hi.x,RACK_FLANGE,z+RACK_BEAM),"foundation","floor")
+		span("rack_bed_web"+tag,Vector3(lo.x+.012,RACK_FLANGE,z-.007),Vector3(hi.x-.012,under,z+.007),"foundation","rack_bed_foot"+tag)
+		span("rack_bed_beam"+tag,Vector3(lo.x,under,z-RACK_BEAM),Vector3(hi.x,hi.y,z+RACK_BEAM),"foundation","rack_bed_web"+tag)
+		for x: float in legs+bays.map(func(bay):return (bay.x+bay.y)/2):
+			for at: float in ([x-.045,x+.045] if x in legs else [x]):
+				block_span("rack_bed_rib"+tag,Vector3(at-.006,RACK_FLANGE,z+out*.007),Vector3(at+.006,under,z+out*(RACK_BEAM-.008)),"foundation","rack_bed_foot"+tag)
+		for x: float in [legs[0]+.22,(legs[1]+legs[2])/2,(legs[3]+legs[4])/2-.33,(legs[3]+legs[4])/2+.33,legs[5]-.22]:
+			var clip := Vector3(x,0,z+out*RACK_BEAM)
+			block_span("rack_bed_clip"+tag,clip+Vector3(-.06,0,0),clip+Vector3(.06,RACK_FLANGE,out*.06),"foundation","floor")
+			bolt(clip+Vector3(0,RACK_FLANGE,out*.032),Vector3.UP,1.8)
+	var inner := Vector2(lo.z+2*RACK_BEAM,hi.z-2*RACK_BEAM)
+	for x: float in legs+bays.map(func(bay):return (bay.x+bay.y)/2):
+		span("rack_bed_cross",Vector3(x-.04,.02,inner.x),Vector3(x+.04,under,inner.y),"foundation","rack_bed_web_0")
+	for bay: Vector2 in bays:
+		var middle := (bay.x+bay.y)/2
+		for half: Vector2 in [Vector2(bay.x-.04,middle-.004),Vector2(middle+.004,bay.y+.04)]:
+			span("rack_bed_deck",Vector3(half.x,under,inner.x+.004),Vector3(half.y,hi.y-.004,inner.y-.004),"deck","rack_bed_cross")
+			for x: float in [half.x+.03,half.y-.03]:
+				for z: float in [inner.x+.05,inner.y-.05]:bolt(Vector3(x,hi.y-.004,z),Vector3.UP)
+
+func _rack_stand(tag: String, at: Vector3, plan: Vector2, top: float, lo: Vector3, hi: Vector3) -> void:
 	var h := plan/2;var pad := .025;var frame := top-pad;var deep := .10
 	for x: float in [-1.0,1.0]:
 		for z: float in [-1.0,1.0]:
-			var leg := at+Vector3(x*(h.x-.07),0,z*(h.y-.07))
-			block_span("rack_plate"+tag,leg+Vector3(-.10,0,-.10),leg+Vector3(.10,.018,.10),"foundation","floor")
-			bolt(leg+Vector3(x*.075,.018,z*.075),Vector3.UP,1.5);bolt(leg+Vector3(-x*.075,.018,z*.075),Vector3.UP,1.5);bolt(leg+Vector3(x*.075,.018,-z*.075),Vector3.UP,1.5)
-			box("rack_leg"+tag,leg+Vector3(0,(.018+frame-deep)/2,0),Vector3(.10,frame-deep-.018,.10),"frame","rack_plate"+tag,Basis.IDENTITY,.008)
+			var leg := at+Vector3(x*(h.x-.07),hi.y,z*(h.y-.07));var foot := leg+Vector3.UP*.014
+			# Bolted down on the bed's beam, a gusset each way as far as the beam goes.
+			block_span("rack_plate"+tag,Vector3(maxf(leg.x-.15,lo.x+.006),leg.y,leg.z-.062),Vector3(minf(leg.x+.15,hi.x-.006),foot.y,leg.z+.062),"foundation","rack_bed_beam_%d"%int(z>0))
+			box("rack_leg"+tag,Vector3(leg.x,(foot.y+frame-deep)/2,leg.z),Vector3(.10,frame-deep-foot.y,.10),"frame","rack_plate"+tag,Basis.IDENTITY,.008)
+			for along: float in [-1.0,1.0]:
+				if leg.x+along*.15<lo.x or leg.x+along*.15>hi.x:continue
+				gusset("rack_foot_gusset"+tag,foot+Vector3(along*.05,0,0),Vector3(along,0,0),Vector3.UP,.09,minf(.12,frame-deep-foot.y-.004),.014,"frame","rack_plate"+tag)
+				for across: float in [-.042,.042]:bolt(foot+Vector3(along*.115,0,across),Vector3.UP,1.3)
 	for z: float in [-1.0,1.0]:
 		span("rack_rail"+tag,at+Vector3(-h.x+.01,frame-deep,z*(h.y-.07)-.055),at+Vector3(h.x-.01,frame,z*(h.y-.07)+.055),"frame","rack_leg"+tag)
 	for x: float in [-(h.x-.07),0.0,h.x-.07]:

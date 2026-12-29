@@ -26305,23 +26305,6 @@
         "solid": true
       },
       {
-        "id": "chamber_tie",
-        "parent": "",
-        "position": [
-          3.25,
-          0.05,
-          3.255
-        ],
-        "size": [
-          0.18,
-          0.1,
-          1.29
-        ],
-        "material": "dark",
-        "solid": true,
-        "hidden": true
-      },
-      {
         "id": "chamber_base",
         "parent": "",
         "position": [
@@ -36939,16 +36922,6 @@
       {
         "model": "chamber_bed",
         "node": "Bed",
-        "position": [
-          2.425,
-          0,
-          2.05
-        ],
-        "turn": 0
-      },
-      {
-        "model": "chamber_bed",
-        "node": "Tie",
         "position": [
           2.425,
           0,

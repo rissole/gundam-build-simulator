@@ -56,12 +56,10 @@ def ring_shelf(doc):
 
 
 def bed(data, box):
-    """Tie the wedge and flare bases to the hip yaw stand. The boxes are its solids; the
-    rig kit's bed and stools are what is seen (models/workshop/chamber_bed.py)."""
+    """The low bed under the wedges and flares. The boxes are its solids; the rig kit's
+    bed and stools are what is seen (models/workshop/chamber_bed.py)."""
     first = len(data["solids"])
-    models = data["models"] = [dict(model="chamber_bed", node=node, position=[2.425, 0, ROW_Z], turn=0)
-                               for node in ("Bed", "Tie")]
-    box("chamber_tie", [3.25, .05, 3.255], [.18, .10, 1.29], "dark")
+    models = data["models"] = [dict(model="chamber_bed", node="Bed", position=[2.425, 0, ROW_Z], turn=0)]
     box("chamber_base", [2.425, .05, ROW_Z], [4.73, .10, 1.12], "dark")
     for i, x in enumerate([.16, 1.23, 2.41, 3.615, 4.69]):
         box(f"chamber_web_{i}", [x, .18, ROW_Z], [.08, .16, 1.04])
