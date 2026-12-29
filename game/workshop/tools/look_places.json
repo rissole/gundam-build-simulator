@@ -3769,7 +3769,6 @@
    "look": [16.4, 1.4, 20],
    "hud": "play"
   },
-<<<<<<< HEAD
   {"id": "range-start", "title": "Range finder foot", "stage": "head_range", "feet": [-10.35, 0, -14.25], "look": [-11.53, 1.86, -14.5], "hud": "play"},
   {"id": "range-press", "title": "Hinge · press", "stage": "head_range", "page": "Hinge", "row": 6, "by": "head_range", "feet": [0.25, 0, 0.96], "look": [0.158, -0.164, 0], "fov": 42, "turned": [-90, 0], "hud": "play"},
   {"id": "range-lower", "title": "Catch · lower", "stage": "head_range", "page": "Catch", "row": 0, "by": "head_range", "feet": [0.25, 0, 0.96], "look": [0.158, -0.164, 0], "fov": 42, "turned": [-90, 0], "hud": "play"},
@@ -3799,8 +3798,7 @@
   {"id": "eye-running-beside", "title": "Crosshair beside the eye", "stage": "head_eye", "page": "Camera rear cap, and a first look", "row": 3, "by": "head_eye", "feet": [0.13, 0, 0.95], "look": [0.24, 0.048, 0.23], "fov": 31, "camera_cycle": 3.23, "hud": "play"},
   {"id": "eye-wide", "title": "Iris open", "stage": "head_eye", "page": "Camera rear cap, and a first look", "row": 3, "by": "head_eye", "feet": [0, 0, 0.95], "look": [0, 0.048, 0.23], "fov": 23, "camera_cycle": 0.31, "hud": "play"},
   {"id": "eye-narrow", "title": "Iris stopped down", "stage": "head_eye", "page": "Camera rear cap, and a first look", "row": 3, "by": "head_eye", "feet": [0.135, 0, 0.95], "look": [0, 0.048, 0.23], "fov": 23, "camera_cycle": 1.04, "hud": "play"},
-  {"id": "eye-shelf", "stage": "head_eye", "title": "Eye on the upper deck", "page": "Camera rear cap, and a first look", "row": 4, "feet": [-10.45, 0, -5.05], "look": [-11.8, 1.32, -5.05], "fov": 34, "hud": "play", "shelved": true}
-=======
+  {"id": "eye-shelf", "stage": "head_eye", "title": "Eye on the upper deck", "page": "Camera rear cap, and a first look", "row": 4, "feet": [-10.45, 0, -5.05], "look": [-11.8, 1.32, -5.05], "fov": 34, "hud": "play", "shelved": true},
   {"id": "brace-parked", "title": "The outer beam brace parked, from the floor beside it", "stage": "left_leg_build", "page": "Fasten the Upper-leg beam flange", "row": 1, "feet": [12.6, 0.02, 14.4], "look": [13.45, 2.8, 15.3]},
   {"id": "brace-locked", "title": "The same brace locked", "stage": "left_leg_build", "page": "Fasten the Upper-leg beam flange", "row": 3, "feet": [12.6, 0.02, 14.4], "look": [13.45, 2.8, 15.3]},
   {"id": "brace-parked-deck", "title": "The outer beam brace parked, from the outer walkway", "stage": "left_leg_build", "page": "Fasten the Upper-leg beam flange", "row": 1, "feet": [11.5, 1.51, 15.3], "look": [13.45, 2.75, 15.35]},
@@ -3811,6 +3809,5 @@
   {"id": "front-plate-coming", "title": "The front thigh plate on the hook in front of the open lower gantry, from the floor", "stage": "left_leg_dock", "page": "Deliver the Front thigh plate", "row": 6, "feet": [9.2, 0, 17.6], "look": [11.9, 8.6, 25.0]},
   {"id": "front-plate-on", "title": "The front thigh plate on, its screws to come, from the shut lower gantry", "stage": "left_leg_dock", "page": "Fasten the Front thigh plate", "row": 1, "feet": [12.9, 8.41, 23.8], "look": [11.9, 8.75, 25.2]},
   {"id": "front-plate-hole", "title": "A low hole of the front thigh plate, crouched, its washer in hand", "stage": "left_leg_dock", "page": "Fasten the Front thigh plate", "row": 1, "first": [{"take": "lg-w36"}], "feet": [11.6, 8.41, 24.35], "crouch": true, "look": [11.64, 7.58, 25.25], "hud": "play"}
->>>>>>> aa7e41695
  ]
 }
