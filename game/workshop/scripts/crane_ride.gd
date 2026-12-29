@@ -338,7 +338,8 @@ func target_beam() -> Variant:
 
 ## Where a trip's empty hook waits out of the way of the work that goes on under it (route `clear`), or null.
 func clear_beam() -> Variant:
-	var at: Array = route().get("clear",[])
+	# The trip just made, not route(): that plans the next one, too slow for the manual to ask on every check.
+	var at: Array = spec.get("routes",{}).get(crane.task,{}).get("clear",[])
 	return null if at.is_empty() else Transform3D(Basis.IDENTITY,Vector3(at[0],at[1],at[2]))
 
 ## Whether the empty hook hangs that far off its receiver, whichever side of it.
