@@ -60,8 +60,30 @@ def deep():
 def stocked():
     """The numbers with pieces in the game that have a place on these shelves."""
     placed = {f for side in bays().values() for _, fams in side for f in fams if f}
+    placed.update(f for _, fs in cockpit() for f in fs if f)
     return sorted(placed & {i["part_id"] for i in data()["items"]})
 
 
 def shelved():
-    return core_storage.shelved(data(), [v for side in bays().values() for v in side], set(stocked()), FEW, PLUMB)
+    poses = core_storage.shelved(data(), [v for side in bays().values() for v in side]+cockpit(), set(stocked()), FEW, PLUMB)
+    # Undo the lean of the seat back before turning the thin edge across the slot.
+    for family in ("CH-715", "CH-735"):
+        poses[family] = dict(rotation=[-15, 90, 0], lean=0, rail=None)
+    return poses
+
+
+@lru_cache(None)
+def cockpit():
+    """Keep the empty columns between the occupied bays in aisle four."""
+    import csv
+    columns = {}
+    with PLAN.with_name("homes.csv").open() as homes:
+        for row in csv.DictReader(homes):
+            if row["aisle_side"] != "4W":
+                continue
+            kind = row["shelf"]
+            z = float(row["front_z"])
+            column = columns.setdefault(z, (kind, [None]*len(core_storage.KINDS[kind][1])))
+            if row["part_no"].lower() in data()["parts"]:
+                column[1][int(row["place_from"])-1] = row["part_no"]
+    return [columns[z] for z in sorted(columns, reverse=True) if z >= min(k for k, (_, fs) in columns.items() if any(fs))]

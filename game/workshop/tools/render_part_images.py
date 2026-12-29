@@ -78,7 +78,7 @@ def bake(kind,gltf,binary,meshes):
     im=Image.new('RGBA',(size,size));draw=ImageDraw.Draw(im)
     for _,face,color in sorted(triangles,key=lambda t:t[0]):draw.polygon([(256+(p[0]-cx)*scale,256-(p[1]-cy)*scale) for p in face],fill=color)
     im.resize((192,192),Image.Resampling.LANCZOS).save(output/(kind+'.png'))
-only = {"--bands-only":"boosters/band.json", "--pumps-only":"boosters/pump.json","--chamber-only":"boosters/chamber.json"}
+only = {"--chest-only":"chest/chest-parts.json", "--bands-only":"boosters/band.json", "--pumps-only":"boosters/pump.json","--chamber-only":"boosters/chamber.json"}
 selected = {path for flag,path in only.items() if flag in sys.argv}
 for kind,uid in source.items():
     if selected:break

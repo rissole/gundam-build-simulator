@@ -164,6 +164,13 @@
       "you_do": "Build and test the four cockpit mounts on Workbench 2, then screw them to the chest's floor."
     },
     {
+      "id": "cockpit_seat",
+      "title": "Pilot's seat",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build the pilot's seat on the workbenches and buckle up."
+    },
+    {
       "id": "core_shell",
       "title": "Power core shell",
       "group": "torso",

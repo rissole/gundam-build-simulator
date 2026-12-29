@@ -56,7 +56,7 @@ REST = OUT / "rest"
 # NOT TESTED: the way in of every piece that still waits in REST. After adding a page here, run
 # `python3 game/workshop/tools/chest_assembly_check.py` before its step is built. A waiting piece is
 # not in the web pack either: no step may ask for one that isn't in STOCK.
-STOCK = {"base": None, "mounts": None, "neck": None, "skeleton": "lids"}
+STOCK = {"base": None, "mounts": None, "neck": None, "skeleton": "lids", "seat": None}
 # Numbers whose kind the game has already, and the catalogue's own.
 SHARED = {"W-12": "w-12", "W-24": "washer", "W-36": "lg-w36"}
 POCKET_KG = 3.5                 # the design pockets by size; heavier than this goes in the hand

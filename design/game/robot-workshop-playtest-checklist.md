@@ -6195,3 +6195,48 @@ The pauldron route's tightest clearance is about 1 mm at seating.
 | 2026-10-25 | Hip assembly delivery | The four gantry hold-down grips could not be seen from the rear deck. Each grip was a 12 cm block centred inside its post, so one grip hid the other, and the Use prompt never appeared because the aim point was inside that solid. The forward grip now sticks outboard of the post and the rear grip reaches back toward the deck; aiming at the grip shows Close gantry hold-down jaw. Re-check from the 8.4 m rear hip deck before detaching the crane. | Blocking |
 
 Mechanical test passes are separate from these playtest results.
+
+## Pilot's seat on the workbenches
+
+**Load** Pilot's seat (`./play.command -- --stage=cockpit_seat`). The first page opens on load.
+New stage and chapter title “Pilot's seat”, picker “Build the pilot's seat on the workbenches and buckle up.” New aisle sign “Cockpit”.
+New catalogue labels use the part numbers and names below. Each row gives the new page title and goal. Player feedback is open.
+
+| Go to in Pilot's seat | New goal | Judge |
+|---|---|---|
+| STEP 1 OF 34 · Back hoop | Hang the back hoop on Workbench 4. Fit the blocks, press in the bushes and screw the blocks down. | Is the next hand movement clear from the bench? |
+| STEP 2 OF 34 · Back crossbar | Bolt the crossbar across the hoop. | Is the next hand movement clear from the bench? |
+| STEP 3 OF 34 · Corner lugs | Slide on both corner lugs and tap in the pins. | Is the next hand movement clear from the bench? |
+| STEP 4 OF 34 · Pan hoop | Push the pan hoop into the lugs and pin both ends. | Is the next hand movement clear from the bench? |
+| STEP 5 OF 34 · Pan crossbar | Turn the frame and bolt the crossbar on from below. | Is the next hand movement clear from the bench? |
+| STEP 6 OF 34 · Webbing | Stretch each strap across the frame and hook the free end. | Is the next hand movement clear from the bench? |
+| STEP 7 OF 34 · Belt spool | Set the reel frame on stand D. Wind the belt around the spool and slide the shaft through. | Is the next hand movement clear from the bench? |
+| STEP 8 OF 34 · Ratchet and pawl | Clip the ratchet wheel onto the shaft and pin the pawl beside it. | Is the next hand movement clear from the bench? |
+| STEP 9 OF 34 · Clock spring | Hook the clock spring into the shaft and turn the cover a quarter turn. | Is the next hand movement clear from the bench? |
+| STEP 10 OF 34 · Tug test | Pull the belt slowly, then jerk the belt to lock the reel. | Is the next hand movement clear from the bench? |
+| STEP 11 OF 34 · Belt reel | Carry the reel to the frame and bolt the reel on from the front. | Is the next hand movement clear from the bench? |
+| STEP 12 OF 34 · Strut rods | Set the rods on stand E. Slip on the caps and wind on both pistons. | Is the next hand movement clear from the bench? |
+| STEP 13 OF 34 · Crush rings | Stack four crush rings in each tube and wind the caps down. | Is the next hand movement clear from the bench? |
+| STEP 14 OF 34 · Floor rails | Set the rails on Workbench 1 and bolt on the rear tie bar. | Is the next hand movement clear from the bench? |
+| STEP 15 OF 34 · Slide beams | Slide a beam into each rail. | Is the next hand movement clear from the bench? |
+| STEP 16 OF 34 · Slide ties | Bolt both tie bars across the slide beams. | Is the next hand movement clear from the bench? |
+| STEP 17 OF 34 · Lock pins | Drop in the lock pins and springs, then wind down the caps. | Is the next hand movement clear from the bench? |
+| STEP 18 OF 34 · Pull bar | Hook the pull bar over both pins. Fit the pivot screws and split pins. | Is the next hand movement clear from the bench? |
+| STEP 19 OF 34 · Front tie bar | Bolt the front tie bar across the rails. | Is the next hand movement clear from the bench? |
+| STEP 20 OF 34 · Five clicks | Lift the yellow bar and push the slide through all five stops. | Is the next hand movement clear from the bench? |
+| STEP 21 OF 34 · Guide tubes | Set the guide tubes in the sockets and tap the pins through the feet. | Is the next hand movement clear from the bench? |
+| STEP 22 OF 34 · Strut feet | Carry the struts to the slide and bolt down both feet. | Is the next hand movement clear from the bench? |
+| STEP 23 OF 34 · Frame and guides | Lower the frame over both guides. Bolt on the struts and screw down the guide head. | Is the next hand movement clear from the bench? |
+| STEP 24 OF 34 · Lap straps | Bolt the leg strap and both lap straps to the frame. | Is the next hand movement clear from the bench? |
+| STEP 25 OF 34 · Seat and back pads | Hook both pads over the frame and press the studs home. | Is the next hand movement clear from the bench? |
+| STEP 26 OF 34 · Bolsters | Snap the four bolsters onto the edges of the pads. | Is the next hand movement clear from the bench? |
+| STEP 27 OF 34 · Shoulder straps | Lay both straps over the hoop and clip the locks into the reel yoke. | Is the next hand movement clear from the bench? |
+| STEP 28 OF 34 · Strap guide | Bolt the guide over the shoulder straps. | Is the next hand movement clear from the bench? |
+| STEP 29 OF 34 · Headrest blocks | Screw down both blocks. Fit the plungers and springs, then wind on the caps. | Is the next hand movement clear from the bench? |
+| STEP 30 OF 34 · Headrest | Push the posts into the blocks, then fit the headrest plate and pad. | Is the next hand movement clear from the bench? |
+| STEP 31 OF 34 · Belt tongues | Snap a tongue and lock onto each strap. | Is the next hand movement clear from the bench? |
+| STEP 32 OF 34 · Buckle | Set the buckle box on the leg strap. Stack the spring, plate and button, then screw on the cover. | Is the next hand movement clear from the bench? |
+| STEP 33 OF 34 · Suit socket | Screw the socket under the pan and plug in the suit lead. | Is the next hand movement clear from the bench? |
+| STEP 34 OF 34 · Sit down | Sit in the seat, snap all four tongues into the buckle and press the button to stand up. | Is the next hand movement clear from the bench? |
+
+Seat stock — C-12040 · M12 × 40 socket screw, CH-700-L · Eared block, CH-700-R · Eared block, CH-701 · Floor rail, CH-702-L · Slide beam, CH-702-R · Slide beam, CH-703 · Tie bar, CH-704 · Lock pin, CH-705 · Click spring, CH-706 · Spring cap, CH-707 · Pull bar, CH-708 · Guide tube, CH-709 · Guide head, CH-710 · Strut tube, CH-711 · Crush ring, CH-712 · Piston, CH-713 · Strut rod, CH-714 · Strut cap, CH-715 · Back hoop, CH-716 · Pan hoop, CH-717 · Corner lug, CH-718-A · Guide block, CH-719 · Guide bush, CH-720 · Cross bar, CH-721 · Web strap, CH-722 · Reel frame, CH-723 · Spool, CH-724 · Reel shaft, CH-725 · Ratchet wheel, CH-726 · Weighted pawl, CH-727 · Clock spring, CH-728 · Spring cover, CH-729 · Reel belt, CH-730 · Headrest block, CH-731 · Headrest post, CH-732 · Headrest plate, CH-733 · Click plunger, CH-734 · Seat pad, CH-735 · Back pad, CH-736 · Headrest pad, CH-737 · Bolster, CH-738 · Lap strap, CH-739 · Shoulder strap, CH-740 · Leg strap, CH-741 · Strap guide, CH-742 · Tongue, CH-743 · Strap lock, CH-744 · Buckle box, CH-745 · Latch plate, CH-746 · Buckle spring, CH-747 · Release button, CH-748 · Buckle cover, CH-749-A · Suit socket, CH-749-B · Suit lead, D-06020 · Ø6 × 20 pin, D-06030 · Ø6 × 30 pin, D-08040 · Ø8 × 40 pin, H-06016 · M6 × 16 screw, H-06025 · M6 × 25 screw, H-06040 · M6 × 40 screw, H-08025 · M8 × 25 screw, H-10035 · M10 × 35 screw, P-03020 · Ø3 × 20 split pin, R-10 · Spring ring Ø10, W-10 · M10 washer.
