@@ -9,9 +9,23 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 | Running | Agent | Worktree, slot | Owns |
 | --- | --- | --- | --- |
-| BPI3 merge with main, then chamber pages c3 and c4 | Integration | `BPI1`, one Godot | The seven files shared with L8 |
-| L8 bracket webs, model only | Modelling | `L6d`, Blender, one Godot | `models/leg-3d02/`, the thigh armour GLB |
-| M32 fan review | Reviewer | `M7`, Blender in turn | Changes nothing |
+| L8 left front thigh armour: merge 42 in, regenerate the brackets, then plate LG-200 as its own part (D04, D05) | Integration | `L6d`, `swarm/L8`, one Godot | Shared scripts with BPI3b: small changes, reported |
+| WM1 low bed and ring stand: modelled, `994400e1`; the chamber lead is placing them on BPI3a | Integration | `RV1`, `swarm/BPI3a` | Never yet seen in the game |
+| BPI3b chamber pages c3 and c4, flares (`9eb4ae67`, pushed): GitHub tests and flare pictures running; then a fresh lead merges main in | Integration | `BPI1`, `swarm/BPI3b`, one Godot | Shared scripts with L8 |
+| AM1 plain bolts, pins, rings and turned parts finished by script (`7670db5e`, 69 numbers, 518 pieces), not reviewed. Next: bone ends (01d) once A14 has closed cap AR-184, then the rest of the elbow (02c). Plain ones to revisit: 168, 173, 176, 264 | Modelling | `AM1`, `swarm/AM1`, no lead now | Its own files in `models/arms/`, `models/hardware/` |
+| AM8 one base for all arm model lanes: AM1 to AM4 joined, the new shape checks (`96b7db28`), AR-255's four square edges, tool fixes for AR-121, waiting briefs corrected. Then each lane moves on to it. No launches | Modelling | `RV3`, `swarm/arm-base` | `models/arms/src/`, `models/tools/`, briefs |
+| Bone box correction brief (AR-157 paint, round pockets, 153 and 158 told apart): not started, facts in `AM5-handoff.md` | Modelling | After AM8 | |
+| AM2 tray, frame again, cooler pump, cooler core: four briefs ready, held; no lead until the user answers. Then the hand, whose briefs need `swarm/A11` merged in | Modelling, then Astra | `AM2`, `swarm/AM2` `dce7b476` | Its own files in `models/arms/` |
+| AM3 pauldron: armour accepted, frame (07b) ready to launch at `77939a43`; no lead until the user answers. Drum (07c) ready too at `dbe27424`. Cheek-end fix (07a3) goes last | Modelling, then Astra | `AM3`, `swarm/AM3` | Its own files in `models/arms/` |
+| RM3 the mast (`057f8b78`): arm cart, elbow hold, then a number check of the glove's brief. Working place, how the glove is worn and the jaw handle's bracket wait for the user on the [choices page](https://claude.ai/artifact/8CCagnzhKNZYvt27tiVifn). `check.py` and `spec.json` still test the old working place. No launches | Rig designer | `RM1`, `swarm/RM1` | `models/rigs/arm-mast/`, `mast*` files |
+| A19 roll motor and wrist, review fixes: the pole path check never moved, nothing holds the first pole, boot folds a little too deep for AR-747, stretch limit, open skin AR-747. The ball, ram, wrist drive and motor body can be modelled as they are (`b32c2276`). Before the motor core is briefed, the modelling tool must read few-sided rods as hexagons (`depth()`) and follow list order within a page: both refuse AR-121 wrongly | Build Sequence | `RV2`, `swarm/A12` | `ring`, `wrist`, `shells`, `armour_fit` |
+| A18 close AR-545, 548 and 591 | Worker | `A18`, `swarm/A18` from `a83b17ad` | Hand files |
+| AM4 shells: gauntlet (12a) and upper shells (12b) ready to launch, held; no lead until the user answers | Modelling, then Astra | `AM4`, `swarm/AM4` `680dcdcc` | Motion test kept in `game/workshop/verification/am4-motion/` (git-ignored) |
+| Arm lines and hand cart (`52044fdf`, `a83b17ad`): fresh design review. Palm supports and thumb table can be briefed after it; the finger bench (no side stops, no holding test), portal, posts and feet still need designing | Reviewer | `A10`, `swarm/A11` | Read only |
+| AM6 the hand: fingers, thumb and palm briefs, no launches | Modelling | `AM6`, `swarm/AM6` (AM2 with `swarm/A11` merged in) | New briefs, `parts.csv`, `groups.csv` |
+| A14 and A17: pauldron walls, weights and sides from the accepted armour; drum AR-259, cap AR-184, AR-260 | Build Sequence | `A14`, `swarm/A14` from `52044fdf` | `pauldron.*`, `bone.*`, `elbow.*` |
+
+**Astra, used hard** (user, 29 Dec): "swarm harder and leverage Astra, and remember any complex/detailed modelling work must be done by astra". Leads launch their own runs; "sandbox bypass astra AUTHORISED". Three Astra slots and four Blender slots, through `bin/astra-run.sh` and `bin/blender-slot` in this lead's scratch folder `/private/tmp/claude-501/s/345820669209/scratchpad/` (rewrite them after a restart). Three runs used under 1% of the week, so keep briefs ready ahead of the slots.
 
 Playtest lane: PT1 to PT3 and PT5 to PT15 are merged and reviewed; they wait for the user to play them ([checklist](../../robot-workshop-playtest-checklist.md#second-players-playtest-2026-12-29)). PT4, sound, is stopped by the user: don't start sound work again. The user does performance as a separate task: no speed measurements.
 
@@ -21,22 +35,26 @@ What a builder has to know from it:
 - **Workbench turning** is shared code (`work_stands.gd`): a new build gets R, "Bring round" and the arrows by itself. No tilt dials and nothing written for one part. A long piece that only rolls sets `turns` false on its `station_hold`.
 - **Refusals** stand on a red banner above the pockets: keep that strip of the screen free.
 
-**Main:** batch 41 plus the playtest lane; full stage run 52382799588 and routine run 52386235984 green. **The web build is still `471837d8`** (28 Dec 13:00): pushing main doesn't update it, and a new one drops old saves, so the user decides. Batches 32 to 41 were led by Astra in Codex.
+**Main:** batch 41 plus the playtest lane; full stage run 52382799588 and routine run 52386235984 green. Main's run 52389491784 is green on the second try: `cue_left_leg_build_2` first hit its 180 s limit on a slow machine; BPI3 is splitting it. **The web build is still `471837d8`** (28 Dec 13:00): pushing main doesn't update it, and a new one drops old saves, so the user decides. Batches 32 to 41 were led by Astra in Codex.
 
 ### Start here
 
 1. Read this section, then [Dispatch and recovery](../../christmas-swarm-plan.md#dispatch-and-recovery). Check `git worktree list`, `git status` in each worktree, and that no Godot, Blender or agent is running.
 2. **Quota.** The 35% weekly reserve is Codex's only (user, 27 Dec). It read 100% at 00:01 on 29 Dec. Before any Astra job read `~/.local/share/christmas-swarm/status.json`: no launch if `PAUSE` exists, `checkpoint_now` is true or the reading is over 15 minutes old. The probe doesn't run while the Mac sleeps. A lead running in Codex follows `.codex/swarm.md` as well.
-3. **Lanes.** The user has twice asked for five instead of the plan's two (26 and 27 Dec). This Mac's limits stand: one Blender, two Godots. Builders never all stop for look work.
+3. **Lanes.** The user has twice asked for five instead of the plan's two (26 and 27 Dec). This Mac's limits: four Blenders, two Godots, three Astra runs. Builders never all stop for look work.
 4. Merging to main when tests, `stage_sequence_test` and a fresh review pass is authorised. `/private/tmp` is cleared by a restart: keep evidence in `game/workshop/verification/`.
 
 ### Open packets, in this order where they share files
 
 | Packet | Where | State | Next action |
 | --- | --- | --- | --- |
-| **BPI3 booster chambers** | `BPI1`, `swarm/BPI3a` `9f372307`, clean, pushed | Built, run 52055139672 green. **Not reviewed.** Conflicts with main in `regions.json`, `workshop-layout.json` and `shelf_aim_test.gd` | Merge main in, keep the hand-kept `restraints`, regenerate layout and lettering, fix the test by hand. Push, green run, fresh review of the whole branch, merge. Then chamber pages c3 and c4, the low bed |
-| **L8 front thigh** | `L6d`, `swarm/L8` `91bf7a19`, clean, local only | Checkpoint, not for merge. H06 and H07 work, but `leg_armour_test` fails: webs of LG-260-A and B block the driver at the upper two seats of each bracket. `L8-handoff.md` is on the branch | Open the webs in `models/leg-3d02/leg-3d02.blend`, `detail_export.py` and `leg-3d02-thigh-armour.glb`, run `author_visual_models.py`, rerun the driver and gantry checks. Then D04 and D05. **Shares seven files with BPI3: merge BPI3 first**, then main into L8 |
-| **M32 fan fixes** | `M7`, `swarm/M7` `fd21d7ec`, clean, **never push** | Source and model checks pass; review stopped without a verdict | Fresh review of `812beb91..fd21d7ec` with `verification/review-20261227T152628/fan.log`. Six files go to main only with the fan's playable steps (`M32-handoff.md`, then `M31`, on the branch) |
+| **BPI3 booster chambers** | `RV4`, `swarm/merge-42`, pushed | Recheck: ready. Built from main and `1bb7da0f`, with the playtest line moved to STEP 1. Routine tests and `stage_sequence_test` running on GitHub | Ring pictures judged: good. Main when both runs are green. Two small points go to BPI3b: a finished pair still offers "E Carry", and STEP 3's goal is clumsy. Then L8, and main into BPI3b |
+| **Shiny parts on the aisle shelves** | Not started; Look lead | The aisles lie outside the hall's reflection probe, so bare metal there mirrors the bright sky and burns out (ring BP-151 looks like chrome). On the bench plain steel (`K.Steel`) looks near black because it mirrors the dark hall | One look job for both, shown in pictures from the running game |
+| **M33 small fan** (replaces M32) | `M7`, `swarm/M7` `ae8ec31e`, clean, **never push** | Washer BP-528 has a flat and a bent state, the nut turns home and locks, BP-531 clears its collar. Checks pass; not reviewed | Copy the files listed in `M33-handoff.md` with the fan's playable steps. Set the `__bent` node aside in `author_booster_parts.py` first. The washer isn't keyed to the shaft: left as is |
+| **M34 pump washer** | Not started | BP-121, on main, is drawn with its tab up at 14.5 mm against locknut corners at 16.2 mm: maybe the fan's fault again. Read from the design only | Check the model and how the pump step plays; if it's the same fault, fix it M33's way |
+| **Fingers, thumb, palm** | Not started; with AM2 after the cooler | Review of `c3f6bbd3`, 29 Dec: all three can be modelled now, no shape changes | Edge bevels at most about 3 mm where the cart grips AR-621 and AR-638 and at the mouth of AR-564's recesses |
+| **HD1 head** | `HD1`, `swarm/HD1` `3056e2c3`, not pushed | Three directions on a page for the user, with C redrawn and views from behind. Lead and coordinator recommend B, built on a stand | The user's choice, then part list, detail sheets and Astra models |
+| **Astra launches in AM2 and AM4** | Held, 29 Dec 10:38 and 10:49 | Both leads' sessions refused `astra-run.sh`, because Astra runs without its sandbox. Ready and waiting: gauntlet (12a), upper shells (12b), tray (10), frame again (05b), cooler pump (11a), cooler core (11b), pauldron frame (07b), pauldron drum (07c). Drum cap (02b), elbow review now in. All wait for AM5's checks to be judged against them, not for its launch | The user's answer, or a permission rule they add. Don't run them from another session to get round the refusal |
 
 Free worktree: `A4` (merged; keep the two untracked mast pictures). Private, never push: `swarm/M2`, `M3`, `M3-tree`, `M7`, `BP1`, `CH1`, `R1` (the branch, not the worktree). Copy finished files by path to a branch from main, clean and scan them (`swarm-check-private.py` in `BPI1/game/workshop/verification/paused-bpi1/`), one squashed commit.
 
@@ -201,7 +219,7 @@ Coordinator replaces this block as work changes. Follow [Dispatch and recovery](
 | L6b thigh pipes, hoses, harness | Integration | merged with F10 in batch 11 | `b968167f` | |
 | L5 | Integration | EN3 and EN4 merged | 03cd8813 | |
 | L6c–L7 | Integration | on main (batches 36 to 41) | `8b9f4d77` | |
-| L8 front thigh plate and brackets | Integration | webs running since 29 Dec | `91bf7a19` | LG-260 webs, then D04 and D05 after BPI3 merges |
+| L8 front thigh plate and brackets | Integration | models done, see Current shift | `983cdf16` | D04 and D05 after BPI3 merges |
 | L9 right leg | Integration | not started | | user plays the left leg |
 | BPI1, BPI2 booster bands and pumps | Integration | on main | `bc6ff961`, `6d7a98da` | |
 | BPI3 booster chambers | Integration | running since 29 Dec | `9f372307` | merge conflicts, new error words, review |
@@ -211,9 +229,9 @@ Coordinator replaces this block as work changes. Follow [Dispatch and recovery](
 
 | Slot | Booked by |
 | --- | --- |
-| Blender (1) | L8 and the M32 review, in turn |
-| Godot (2) | BPI3 and L8. Long runs on GitHub |
-| Astra (1) | Free. Check the quota status first |
+| Blender (4; raised from 2 on 29 Dec, jobs were waiting 8 minutes) | Taken per job through the shared slots |
+| Godot (2) | BPI3b and the BPI3a review. Long runs on GitHub |
+| Astra (3) | AM1, AM2, AM3, RM1, HD1, first come |
 
 ## Rulings
 
