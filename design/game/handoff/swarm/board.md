@@ -23,7 +23,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | AM4 shells: gauntlet (12a) and upper shells (12b) ready to launch, held; no lead until the user answers | Modelling, then Astra | `AM4`, `swarm/AM4` `680dcdcc` | Motion test kept in `game/workshop/verification/am4-motion/` (git-ignored) |
 | A20 arm lines and hand cart: both reviewed, shapes ready to model; fixing page text, which way round three supports go, the hose cut and its grip. Then the finger bench, portal, posts and feet | Build Sequence | `A10`, `swarm/A11` | `lines*`, `palm*`, `hand_cart*` |
 | AM6 the hand: fingers, thumb and palm briefs, no launches | Modelling | `AM6`, `swarm/AM6` (AM2 with `swarm/A11` merged in) | New briefs, `parts.csv`, `groups.csv` |
-| A14 and A17: pauldron walls, weights and sides from the accepted armour; drum AR-259, cap AR-184, AR-260 | Build Sequence | `A14`, `swarm/A14` from `52044fdf` | `pauldron.*`, `bone.*`, `elbow.*` |
+| A14 pauldron, bone and elbow drawings match the accepted models (`8b1201f4`): short fresh review; AM8 merges it into the base | Reviewer | `A14`, `swarm/A14` | Read only |
 
 **Astra, used hard** (user, 29 Dec): "swarm harder and leverage Astra, and remember any complex/detailed modelling work must be done by astra". Leads launch their own runs; "sandbox bypass astra AUTHORISED". Three Astra slots and four Blender slots, through `bin/astra-run.sh` and `bin/blender-slot` in this lead's scratch folder `/private/tmp/claude-501/s/345820669209/scratchpad/` (rewrite them after a restart). Three runs used under 1% of the week, so keep briefs ready ahead of the slots.
 
