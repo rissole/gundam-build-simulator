@@ -35,6 +35,7 @@ func fetch() -> void:
 	if not first:await super();return
 	var at: Transform3D=hoist._stands(uid)
 	await stood(at.origin,Vector3.LEFT,at.origin.y+hoist._reach(uid));await hook_on(beside())
+	await stood_behind();expect(asked()==["pump"],"hooked on the deck, the handle glows: "+str(asked()))
 	if hoist.load_uid==uid:await full_hands();await loaded_again()
 	if hoist.load_uid==uid:await aim("unhook:",eyes,beside());await driver.tap(KEY_E);await frames(5)
 	expect(trolley.holders.has(uid) and hoist.load_uid.is_empty(),"with empty hands it is the trolley's again: "+shown())

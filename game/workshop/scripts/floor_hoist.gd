@@ -408,6 +408,12 @@ func controls() -> Array[Dictionary]:
 
 func _knob(spun: Dictionary) -> Dictionary:return control_entry(parts.Knob,"lower","Floor hoist",.07,spun.merged({"point":parts.Knob.global_transform*Vector3(0,.02,0),"verb":"Lower"}))
 
+## With a part on the hook, the control its place names: what brings it on from here (manual_control_guidance.gd).
+func next_controls() -> Array[Dictionary]:
+	if load_uid.is_empty() or _place.is_empty() or home_in() or game.model.hands_occupied():return []
+	var reason: String = game.equipment.lead(Refusal.asked(away_error.bind(_place.owner,_place.sid)))
+	return game.equipment.answer_controls(reason).filter(func(entry):return not str(entry.action).begins_with("unhook"))
+
 func way_controls(asked: Array) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	# At the bar the way on is already in hand, unless it is the knob.
