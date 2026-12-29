@@ -233,7 +233,7 @@ def lined(reg, page):
         if before:
             slots[uid]["target"] = [{"BP-162":.2065,"BP-163":.1655}[first],round(s["position"][1]+.002-centre,5),0]
     manual = [dict(title=title,goal=goal,slots=seals,view="components",objectives=[dict(op="fit",slots=seals)],
-                   diagram_views=[dict(title=title,sources=seals,context=[root],direction=[.7,-.75,1],up=[0,-1,0],
+                   diagram_views=[dict(title=title,sources=[root]+seals,context=[],direction=[.7,-.75,1],up=[0,-1,0],   # whole and upside down: its grooves are at the end that is up
                                        offsets={uid:[0,round(-.09-.05*i,3),0] for i,uid in enumerate(reversed(seals))},context_padding=.04)])]
     return name, dict(title=reg["parts"][first.lower()]["short_title"],carry_class="two_hand",interaction="components",root_slot=root,
                       frame_source=root,work_locations=["station"],only_station=chamber_storage.REST,milestones=dict(ready=[root]+seals),
