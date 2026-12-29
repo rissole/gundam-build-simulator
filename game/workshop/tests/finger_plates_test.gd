@@ -68,6 +68,8 @@ func tried(command: String) -> bool:
 			await frames(2)
 			expect(aimed("equipment","action",command+":"+build) and target().label=="Crank","Take the crank at "+str(part.global_position)+" "+told())
 	expect(latch.arrows.visible,command+" direction before touching")
+	var verb: String = {"thread":"Pull","tip":"Spin","middle":"Spin","base":"Spin"}.get(command,command.capitalize())
+	expect(target().get("drag_verb",command.capitalize())==verb,command+" is offered as "+verb)
 	if command=="tip":
 		var item: String = game.model.uids_of("ar-555","bin")[0]
 		expect(game.model.carry_item(item).is_empty(),"Hold the foot")

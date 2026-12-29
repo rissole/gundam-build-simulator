@@ -6474,3 +6474,4 @@ Load **Robot finger** (`./play.command -- --stage=arm_finger`), chapter **Robot 
 
 - **STEP 8 OF 11 · First curl** and **STEP 11 OF 11 · Back plates**. Aiming at the handle, arm or shaft offers the existing crank drag. Does the crank stay easy to find after you release it halfway?
 - **STEP 11 OF 11 · Back plates**. “Robot structure complete” → panel folds when the last job is done. Is putting the finger on the shelf clear enough to end the chapter?
+- **New words after the review (RVF1):** Finger motor · Drag Tip / Middle / Base → Drag Spin. Finger lead · Drag Thread → Drag Pull.

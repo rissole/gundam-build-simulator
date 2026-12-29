@@ -177,6 +177,8 @@ func controls() -> Array[Dictionary]:
 	if node==null:return []
 	var extra := {"allowed":[game.assembly_node(ID)],"on_build":ID,"on_work":true,
 		"point":node.global_position,"allow_body_hit":cmd=="thread","manual_command":cmd,"input":"drag"}
+	if cmd in MOTORS:extra.drag_verb = "Spin"
+	elif cmd=="thread":extra.drag_verb = "Pull"
 	var entry := control_entry(node,cmd+":"+ID,label,.05,extra)
 	# Keep one grip and one set of arrows. Aiming along the arm or
 	# extension of the same crank should also take the handle.
