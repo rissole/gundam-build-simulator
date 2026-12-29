@@ -176,6 +176,11 @@ func holds(id: String) -> bool:
 	var eye: Vector3 = game.camera.global_position
 	return eye.distance_to(eye.clamp(box.position,box.end)) <= game.REACH
 
+## Whether the player is turning the work on `id` now.
+func in_hand(id: String) -> bool:
+	var input = game.get("desktop_input")
+	return input != null and input.turning() == id
+
 func take(id: String) -> void:
 	stands[id].hand = stands[id].pose
 
@@ -218,6 +223,9 @@ func _show(id: String) -> void:
 	for machine in _machines():pose = machine.seat_work(id,pose)
 	stands[id].pose = pose.orthonormalized()
 	if not stands[id].snap:stands[id].hand = stands[id].pose
+	_place(id)
+
+func _place(id: String) -> void:
 	game.stations[id].basis = stands[id].pose*game.PREP_BASIS
 	# The sight checks of this same frame must meet the work where it now is.
 	for child in game.stations[id].get_children():
@@ -703,8 +711,11 @@ func validate(data: Variant, _candidate: AssemblyModel = null, _world: Dictionar
 		if not stands.has(id) or not PoseCodec.valid_vector(turn,4) or absf(Quaternion(turn[0],turn[1],turn[2],turn[3]).length()-1.0) > .001:return bad
 	return []
 
+## Saved work was seated already, and the machines may not have their own state back yet: they aren't asked.
 func apply(data: Dictionary) -> void:
 	for id in stands:
 		var turn: Variant = data.get("turned",{}).get(id)
-		set_pose(id,Basis(Quaternion(turn[0],turn[1],turn[2],turn[3]).normalized()) if turn is Array else Basis.IDENTITY)
+		stands[id].pose = Basis(Quaternion(turn[0],turn[1],turn[2],turn[3]).normalized()) if turn is Array else Basis.IDENTITY
+		stands[id].hand = stands[id].pose
+		_place(id)
 		stands[id].loaded = {"pose":stands[id].pose,"turn":turn} if turn is Array else {}

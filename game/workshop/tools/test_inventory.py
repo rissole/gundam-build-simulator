@@ -294,6 +294,7 @@ ROUTINE = (
     'save_player_place_test',  # The next launch puts the player where they saved: mid-hall, and where the parts trolley was before it was pushed (2026-12-26).
     'foot_rig_crane_input_test',  # The foot rig stopped by the crane on the right leg's dock: its refusal lights the crane teleporter, whose E clears it (2026-12-26).
     'work_turn_input_test',  # Work on a workbench turned by hand: R held from three sides, Shift, release, hidden click refusal, tap and right-drag, long work, the pose saved.
+    'work_turned_load_test',  # Work saved turned hangs there as it was after a load, no machine's catch going off with it; a new strip pulls its coil straight in .4 s.
     'coil_strap_tilt_input_test',  # A coil strap's seat under the winding from every place along the bench: holding R reveals it and a click fits it.
     'empty_stands_test',  # A crane rack or store is gone once its part has left and back before the part returns; the finished hall, saved and reloaded.
     'bridge_input_test',  # A bridge across the shroud, a rail each flank, final turnover and transfer to the clamps.
