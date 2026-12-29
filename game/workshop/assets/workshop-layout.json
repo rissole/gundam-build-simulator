@@ -55,6 +55,11 @@
       "spine_head_1",
       "spine_head_2",
       "front_floor",
+      "header_1",
+      "header_2",
+      "rear_fork_1",
+      "rear_fork_2",
+      "spine_foot",
       "core_store",
       "core",
       "wedge_1",
@@ -1774,6 +1779,126 @@
               0.340865
             ]
           ]
+        },
+        "header_1": {
+          "side": [
+            0.622927,
+            0,
+            0.78228
+          ],
+          "offset": 3.451449,
+          "deck_y": -1.682,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "header_2": {
+          "side": [
+            0.260999,
+            0,
+            0.965339
+          ],
+          "offset": 2.796945,
+          "deck_y": -1.682,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "rear_fork_1": {
+          "side": [
+            -0.495385,
+            0,
+            0.868674
+          ],
+          "offset": 2.6,
+          "deck_y": -2.04,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "rear_fork_2": {
+          "side": [
+            -0.342308,
+            0,
+            0.939588
+          ],
+          "offset": 2.6,
+          "deck_y": -2.04,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "spine_foot": {
+          "side": [
+            0.563901,
+            0,
+            0.825842
+          ],
+          "offset": 2.748709,
+          "deck_y": -1.94,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.95
+          },
+          "clear": [
+            -3.4,
+            1.975,
+            11.36
+          ],
+          "lamp_offsets": []
         }
       }
     },
@@ -2003,7 +2128,12 @@
           "chest_spine_rack_4",
           "chest_head_rack_1",
           "chest_head_rack_2",
-          "chest_floor_rack"
+          "chest_floor_rack",
+          "chest_header_rack_1",
+          "chest_header_rack_2",
+          "chest_fork_rack_1",
+          "chest_fork_rack_2",
+          "chest_foot_rack"
         ]
       },
       "chest_lift": {
@@ -10374,6 +10504,521 @@
             1.749135
           ]
         ]
+      },
+      "header_1": {
+        "title": "First header half",
+        "payload": "part",
+        "load_uid": "CH-202__001",
+        "owner": "chest_base",
+        "slot": "CH-202__001",
+        "source_support": "chest_header_rack_1",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "header_1_set"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "header_near": [
+            -0.26,
+            -0.093,
+            0
+          ],
+          "header_far": [
+            0.34,
+            -0.093,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -6.75,
+            0.395,
+            33.875
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -6.74,
+            0.415,
+            11.36
+          ],
+          "rotation_degrees": [
+            0,
+            0.0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -6.75,
+            0.395,
+            33.875
+          ],
+          [
+            -6.75,
+            5.0,
+            33.875
+          ],
+          [
+            -6.74,
+            5.0,
+            11.36
+          ],
+          [
+            -6.74,
+            0.915,
+            11.36
+          ],
+          [
+            -6.74,
+            0.415,
+            11.36
+          ]
+        ]
+      },
+      "header_2": {
+        "title": "Second header half",
+        "payload": "part",
+        "load_uid": "CH-202__002",
+        "owner": "chest_base",
+        "slot": "CH-202__002",
+        "source_support": "chest_header_rack_2",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "header_2_set"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "header_near": [
+            -0.26,
+            -0.093,
+            0
+          ],
+          "header_far": [
+            0.34,
+            -0.093,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -5.33,
+            0.395,
+            33.875
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -8.06,
+            0.415,
+            11.36
+          ],
+          "rotation_degrees": [
+            0,
+            180.0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -5.33,
+            0.395,
+            33.875
+          ],
+          [
+            -5.33,
+            5.0,
+            33.875
+          ],
+          [
+            -8.06,
+            5.0,
+            11.36
+          ],
+          [
+            -8.06,
+            0.915,
+            11.36
+          ],
+          [
+            -8.06,
+            0.415,
+            11.36
+          ]
+        ]
+      },
+      "rear_fork_1": {
+        "title": "First rear fork",
+        "payload": "part",
+        "load_uid": "CH-205-R__001",
+        "owner": "chest_base",
+        "slot": "CH-205-R__001",
+        "source_support": "chest_fork_rack_1",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "rear_fork_1_set"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "fork_step": [
+            -0.07,
+            -0.05,
+            0
+          ],
+          "fork_seat": [
+            0.06,
+            -0.13,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -9.012,
+            0.79,
+            33.845
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -5.86,
+            1.83,
+            11.11
+          ],
+          "rotation_degrees": [
+            0,
+            0.0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -9.012,
+            0.79,
+            33.845
+          ],
+          [
+            -9.012,
+            5.0,
+            33.845
+          ],
+          [
+            -5.86,
+            5.0,
+            11.11
+          ],
+          [
+            -5.86,
+            2.33,
+            11.11
+          ],
+          [
+            -5.86,
+            1.83,
+            11.11
+          ]
+        ]
+      },
+      "rear_fork_2": {
+        "title": "Second rear fork",
+        "payload": "part",
+        "load_uid": "CH-205-L__001",
+        "owner": "chest_base",
+        "slot": "CH-205-L__001",
+        "source_support": "chest_fork_rack_2",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "rear_fork_2_set"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "fork_step": [
+            0.07,
+            -0.05,
+            0
+          ],
+          "fork_seat": [
+            -0.06,
+            -0.13,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -9.41,
+            0.79,
+            33.845
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -8.94,
+            1.83,
+            11.11
+          ],
+          "rotation_degrees": [
+            0,
+            0.0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -9.41,
+            0.79,
+            33.845
+          ],
+          [
+            -9.41,
+            5.0,
+            33.845
+          ],
+          [
+            -8.94,
+            5.0,
+            11.11
+          ],
+          [
+            -8.94,
+            2.33,
+            11.11
+          ],
+          [
+            -8.94,
+            1.83,
+            11.11
+          ]
+        ]
+      },
+      "spine_foot": {
+        "title": "Spine foot",
+        "payload": "part",
+        "load_uid": "CH-211__001",
+        "owner": "chest_base",
+        "slot": "CH-211__001",
+        "source_support": "chest_foot_rack",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "spine_foot_set"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "foot_left": [
+            -0.145,
+            0.18,
+            0
+          ],
+          "foot_right": [
+            0.145,
+            0.18,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -4.746,
+            0.46,
+            33.335
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -7.4,
+            0.51,
+            11.36
+          ],
+          "rotation_degrees": [
+            0,
+            0.0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.6
+        },
+        "route_positions": [
+          [
+            -4.746,
+            0.46,
+            33.335
+          ],
+          [
+            -4.746,
+            5.0,
+            33.335
+          ],
+          [
+            -7.4,
+            5.0,
+            11.36
+          ],
+          [
+            -7.4,
+            1.11,
+            11.36
+          ],
+          [
+            -7.4,
+            0.51,
+            11.36
+          ]
+        ]
       }
     },
     "aside": [
@@ -10387,7 +11032,12 @@
       "spine_block_4",
       "spine_head_1",
       "spine_head_2",
-      "front_floor"
+      "front_floor",
+      "header_1",
+      "header_2",
+      "rear_fork_1",
+      "rear_fork_2",
+      "spine_foot"
     ]
   },
   "foot_carrier": {
@@ -20838,6 +21488,9 @@
           "bearers": [
             -0.1524,
             0.1524
+          ],
+          "trips": [
+            "spine_foot"
           ]
         },
         {
@@ -20953,7 +21606,10 @@
             -0.0807,
             0.0807
           ],
-          "lean": 1.0
+          "lean": 1.0,
+          "trips": [
+            "rear_fork_2"
+          ]
         },
         {
           "number": "CH-205-R",
@@ -20982,7 +21638,10 @@
             -0.0807,
             0.0807
           ],
-          "lean": 1.0
+          "lean": 1.0,
+          "trips": [
+            "rear_fork_1"
+          ]
         },
         {
           "number": "CH-206-L",
@@ -21101,6 +21760,10 @@
           "bearers": [
             -0.396,
             0.396
+          ],
+          "trips": [
+            "header_1",
+            "header_2"
           ]
         },
         {
@@ -22765,6 +23428,71 @@
               0,
               0.055,
               0
+            ]
+          ]
+        },
+        "ch-201": {
+          "kg": 220.0,
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "eyes": [
+            [
+              0.0514,
+              0.335,
+              0
+            ]
+          ]
+        },
+        "ch-204-r": {
+          "kg": 180.0,
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "eyes": [
+            [
+              0.0112,
+              0.275,
+              0
+            ]
+          ]
+        },
+        "ch-204-l": {
+          "kg": 180.0,
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "eyes": [
+            [
+              -0.0112,
+              0.275,
+              0
+            ]
+          ]
+        },
+        "ch-214": {
+          "kg": 100.0,
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "eyes": [
+            [
+              -0.15,
+              0.14,
+              -0.02
+            ],
+            [
+              0.15,
+              0.14,
+              -0.02
             ]
           ]
         },

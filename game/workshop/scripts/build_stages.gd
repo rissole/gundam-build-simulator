@@ -8,7 +8,7 @@ const Names=preload("res://scripts/player_names.gd")
 ## shared with play.command and the stage picker. Boundaries and work stay here.
 const DATA_PATH = "res://assets/build-stages.json"
 ## How far the chest's base is built where each of its later stages starts (author_chest_build.py STAGES).
-const BASE_BUILT = {"chest_base_legs":"flange","chest_base_floor":"legs","chest_mounts":"ready"}
+const BASE_BUILT = {"chest_base_legs":"flange","chest_base_floor":"legs","chest_mounts":"ready","chest_ribs":"mounted"}
 const MOUNTS = ["chest_mount_1","chest_mount_2","chest_mount_3","chest_mount_4"]
 ## {"groups": [{id, title}], "stages": [{id, title, group, modules, done, you_do}]}
 static var DATA: Dictionary = _read()
@@ -203,6 +203,11 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,model.milestone("chest_base",BASE_BUILT[stage]),"Finish the chest base floor.")
 			_need(errors,_equipment("chest_lift").manual_state().get("lowered",false),"Lower the chest lift.")
 			for id in MOUNTS:_need(errors,model.assemblies[id].location=="loose" and model.assemblies[id].history.is_empty(),"Put the bare mount bases back in their drawer.")
+		"chest_ribs":
+			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
+			_location(errors,"chest_base","support:chest_lift_bed")
+			_need(errors,model.milestone("chest_base",BASE_BUILT[stage]),"Screw all four cockpit mounts to the chest's floor.")
+			_need(errors,_equipment("chest_lift").manual_state().get("lowered",false),"Lower the chest lift.")
 		"core_shell":
 			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
 			_need(errors,model.assemblies.power_core.location=="loose" and model.assemblies.power_core.history.is_empty(),"Put the narrow keel rail back on its shelf.")
@@ -299,6 +304,7 @@ func complete(stage: String) -> String:
 		"chest_base_legs":return _base_up_to("legs")
 		"chest_base_floor":return _base_floor()
 		"chest_mounts":return _chest_mounts()
+		"chest_ribs":return _chest_grown("ribbed",true)
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()
 		"core":return _core()
@@ -684,8 +690,13 @@ func _chest_mounts() -> String:
 			error=_mount_cylinder(id,"chest_base",id.trim_prefix("chest_"))
 			if not error.is_empty():return error
 		_fill("chest_base",game.runtime.definition("chest_base").milestones.mounted.filter(func(sid):return sid not in MOUNTS))
-	if not game.model.milestone("chest_base","mounted"):return "chest_base: the supplied cockpit mounts are incomplete."
-	return _pass_base_over()
+	return "" if game.model.milestone("chest_base","mounted") else "chest_base: the supplied cockpit mounts are incomplete."
+
+## The skeleton as far as `milestone`, on the lowered base. The last of these stages passes the chest over.
+func _chest_grown(milestone: String, last := false) -> String:
+	_fill("chest_base",game.runtime.definition("chest_base").milestones[milestone])
+	if not game.model.milestone("chest_base",milestone):return "chest_base: the supplied skeleton is incomplete."
+	return _pass_base_over() if last else ""
 
 ## The robot still gets its prepared chest, so later stages go on without the base: it leaves
 ## the lift, which goes up again empty, and the manual and the crane pass it over.

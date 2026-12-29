@@ -38,6 +38,10 @@ const HEAVY_PILE := 2
 const BESIDE := 1.1
 const SUPPORT := "parts_trolley"
 const SLIDE := 1.2
+## How far up it goes on its way, and in how many steps that way is looked at for a player in it.
+const INTO_WORK := .18
+const ONTO_DECK := .03
+const STEPS := 16
 const FIT := .005
 const BAR_Y := 1.02
 ## Metres the pusher stands behind the bar, and walks at (player_controller.gd).
@@ -193,7 +197,10 @@ func attitude(kind: String, at: String) -> Dictionary:
 	var found := {}
 	var best := INF
 	if heavy(kind):
-		if at=="top":found = _flat(box)
+		if at=="top":
+			var hung: Dictionary = preload("res://scripts/hangar_layout.gd").layout().workshop.floor_hoist.loads
+			if hung.has(kind):found = _flat(box,AssemblyRuntime.vec(hung[kind].normal))
+			if found.is_empty():found = _flat(box,Vector3.UP if hung.has(kind) else Vector3.ZERO)
 		if at=="top" or not is_long(kind):_attitudes[key] = found;return found
 	for tip in [Basis.IDENTITY,Basis(Vector3.RIGHT,PI/2),Basis(Vector3.BACK,PI/2)]:
 		for yaw in [0.0,PI/2]:
@@ -213,11 +220,14 @@ func attitude(kind: String, at: String) -> Dictionary:
 	_attitudes[key] = found
 	return found
 
-## A heavy part lies on its broadest side, its own upright up if it can, its length along the deck.
-func _flat(box: AABB) -> Dictionary:
+## A heavy part lies on its broadest side, its own upright up if it can, its length along the deck. One the
+## floor hoist takes on from here rides with its `eyes` up, the face of it they stand on.
+func _flat(box: AABB, eyes: Vector3) -> Dictionary:
 	var found := {}
 	var best := INF
-	for tip in [Basis.IDENTITY,Basis(Vector3.RIGHT,PI/2),Basis(Vector3.BACK,PI/2)]:
+	var tips: Array = [Basis.IDENTITY,Basis(Vector3.RIGHT,PI/2),Basis(Vector3.BACK,PI/2)]
+	if not eyes.is_zero_approx():tips = [Basis(Quaternion(eyes,Vector3.UP))]
+	for tip in tips:
 		for yaw in [0.0,PI/2]:
 			var basis: Basis = (Basis(Vector3.UP,yaw)*tip).orthonormalized()
 			var size: Vector3 = (Transform3D(basis,Vector3.ZERO)*box).size
@@ -559,7 +569,7 @@ func request(action: String) -> String:
 		var from: Transform3D = _on_shelf(kind).global_transform
 		var room := room_for(kind)
 		game.model.slide_part(uid,"bin","trolley")
-		_add(uid,room[0],room[1]);_send(uid,from,.03);_reconcile()
+		_add(uid,room[0],room[1]);_send(uid,from,ONTO_DECK);_reconcile()
 	elif what=="back":
 		error = game.model.slide_part(action.trim_prefix("back:"),"trolley","bin")
 		_reconcile();_say("thud",-14)
@@ -603,7 +613,12 @@ func _off_shelf(kind: String) -> float:
 func away_error(owner: String, sid: String) -> String:
 	var kind: String = game.model.slot_definition(owner,sid).accepts
 	var box: AABB = game.components.slot_pose(owner,sid)*(_drawn(game.type_sources[kind]).box as AABB)
-	return "" if _off(box) <= BESIDE else _roll_up()
+	if _off(box) > BESIDE:return _roll_up()
+	var uid := heavy_piece(kind)
+	return Refusal.STEP_BACK if holders.has(uid) and _slides.is_empty() and _strikes(uid,holders[uid].global_transform,game.components.slot_pose(owner,sid),INTO_WORK) else ""
+
+func _beside(owner: String, sid: String) -> bool:
+	return _off(game.components.slot_pose(owner,sid)*(_drawn(game.type_sources[game.model.slot_definition(owner,sid).accepts]).box as AABB)) <= BESIDE
 
 ## For the glow at a connection: green waits for the aim here (targeting.gd's own ghost).
 func lets_in(_owner: String, _sid: String) -> bool:return false
@@ -630,7 +645,7 @@ func _shelf_entry() -> Dictionary:
 func _heavy_entry(kind: String, uid: String, point: Vector3) -> Dictionary:
 	var extra := {"point":point,"allowed":[body],"allow_body_hit":true,"outline":true}
 	for place in _places(kind):
-		if away_error(place[0],place[1]).is_empty():return control_entry(holders[uid],"fit:%s:%s"%place,game.components.title(kind),.3,extra.merged({"verb":"Slide in"}))
+		if _beside(place[0],place[1]):return control_entry(holders[uid],"fit:%s:%s"%place,game.components.title(kind),.3,extra.merged({"verb":"Slide in"}))
 	if game.bins.has(kind) and _off_home(kind) <= BESIDE:return control_entry(holders[uid],"back:"+uid,game.components.title(kind),.3,extra.merged({"verb":"Put back"}))
 	return {}
 
@@ -648,7 +663,7 @@ func _places(kind: String) -> Array:
 		var slots: Dictionary = game.model.assemblies[owner].slots
 		for sid in slots:
 			if not str(slots[sid]).is_empty() or game.components.mover(owner,sid) != self or game.model.slot_definition(owner,sid).accepts != kind:continue
-			if not game.components.placement_error(owner,sid,uid).is_empty():continue
+			if not game.components.placement_error(owner,sid,uid,false).is_empty():continue
 			if game.equipment.slot_state_error(owner,sid).is_empty():result.append([owner,sid])
 			else:gated.append([owner,sid])
 	# Prefer an open connection. A blocked one still needs its refusal on the
@@ -665,7 +680,10 @@ func _slide_error(action: String) -> String:
 			var room := room_for(kind)
 			if room.is_empty():return Refusal.NO_ROOM
 			if _off_shelf(kind) > BESIDE:return game.model._machine_move("Lift",kind)
-			return _why_not(game.model.find_item(kind,"bin"),room[0],room[1])
+			var uid: String = game.model.find_item(kind,"bin");var why := _why_not(uid,room[0],room[1])
+			if not why.is_empty():return why
+			var under: int = _entry_at(room[0],room[1]).get("uids",[]).size()
+			return Refusal.STEP_BACK if _strikes(uid,_on_shelf(kind).global_transform,global_transform*_pose({"at":room[0],"cell":room[1],"kind":kind},under,uid),ONTO_DECK) else ""
 		"fit":
 			var owner := action.get_slice(":",1);var sid := action.get_slice(":",2)
 			var error: String = game.equipment_access_error(owner)
@@ -687,7 +705,7 @@ func slide_in(owner: String, sid: String, uid: String) -> String:
 	if fitted != null:
 		var shown: MeshInstance3D = game._mesh(uid);add_child(shown);shown.top_level = true
 		fitted.visible = false;_regroup(owner)
-		_send(uid,from,.18);_slides[uid].merge({"owner":owner,"sid":sid,"shown":shown,"fitted":fitted})
+		_send(uid,from,INTO_WORK);_slides[uid].merge({"owner":owner,"sid":sid,"shown":shown,"fitted":fitted})
 		_draw_slides(0.0)
 	return ""
 
@@ -704,7 +722,27 @@ func _send(uid: String, from: Transform3D, rise: float) -> void:
 	_slides[uid] = {"from":from,"rise":rise,"t":0.0}
 	_say("scrape",-16)
 
-## Each on its way: a little up, across, and down.
+## Where a part is on its way at `t` of 0 to 1: a little up, across, and down.
+static func _way(from: Transform3D, to: Transform3D, rise: float, t: float) -> Transform3D:
+	# Alike either way up: it needn't roll over for it.
+	if from.basis.y.dot(to.basis.y) < -.5:from.basis = from.basis*Basis(Vector3.BACK,PI)
+	var across := smoothstep(.18,.82,t)
+	var way := Transform3D(Basis(from.basis.get_rotation_quaternion().slerp(to.basis.get_rotation_quaternion(),across)),from.origin.lerp(to.origin,across))
+	var high: float = maxf(from.origin.y,to.origin.y)+rise
+	way.origin.y = lerpf(lerpf(from.origin.y,high,smoothstep(0.0,.22,t)),to.origin.y,smoothstep(.78,1.0,t))
+	return way
+
+## Whether the player stands in a part's way, anywhere on it.
+func _strikes(uid: String, from: Transform3D, to: Transform3D, rise: float) -> bool:
+	return range(STEPS+1).any(func(step):return _touches(uid,_way(from,to,rise,float(step)/STEPS)))
+
+func _touches(uid: String, at: Transform3D) -> bool:
+	var box: AABB = _drawn(uid).box;var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = BoxShape3D.new();query.shape.size = box.size;query.transform = at*Transform3D(Basis.IDENTITY,box.get_center())
+	query.collision_mask = PhysicsLayers.PLAYER
+	return not get_world_3d().direct_space_state.intersect_shape(query,1).is_empty()
+
+## Each on its way. One that would meet the player waits where it is.
 func _draw_slides(delta: float) -> void:
 	for uid in _slides.keys():
 		var slide: Dictionary = _slides[uid]
@@ -712,15 +750,14 @@ func _draw_slides(delta: float) -> void:
 		if not is_instance_valid(node) or (slide.has("shown") and not is_instance_valid(slide.fitted)):
 			if slide.has("shown") and is_instance_valid(slide.shown):slide.shown.queue_free()
 			_slides.erase(uid);continue
-		slide.t = minf(1.0,slide.t+delta/SLIDE)
+		var next := minf(1.0,slide.t+delta/SLIDE)
 		var to: Transform3D = _resting(uid) if not slide.has("shown") else game.components.slot_pose(slide.owner,slide.sid)
 		var from: Transform3D = slide.from
-		# Alike either way up: it needn't roll over for it.
-		if from.basis.y.dot(to.basis.y) < -.5:from.basis = from.basis*Basis(Vector3.BACK,PI)
-		var across := smoothstep(.18,.82,float(slide.t))
-		var way := Transform3D(Basis(from.basis.get_rotation_quaternion().slerp(to.basis.get_rotation_quaternion(),across)),from.origin.lerp(to.origin,across))
-		var high: float = maxf(from.origin.y,to.origin.y)+slide.rise
-		way.origin.y = lerpf(lerpf(from.origin.y,high,smoothstep(0.0,.22,float(slide.t))),to.origin.y,smoothstep(.78,1.0,float(slide.t)))
+		var way := _way(from,to,slide.rise,next)
+		if delta > 0.0 and _touches(uid,way):
+			if not slide.get("waits",false):game.hud.toast(Refusal.STEP_BACK)
+			slide.waits = true;continue
+		slide.waits = false;slide.t = next
 		node.global_transform = way*(_drawn(uid).transform as Transform3D) if slide.has("shown") else way
 		if slide.t < 1.0:continue
 		_slides.erase(uid);_say("thud",-10)
@@ -792,7 +829,11 @@ func physics(delta: float) -> void:
 	if _settle:
 		# A saved place that something else now fills: back to its own.
 		_settle = false
-		if _depth(global_transform,_ignored()) > .05:_stand(Transform3D(Basis.IDENTITY,HOME))
+		var hoist: Node = game.equipment.get_equipment("floor_hoist")
+		# What hangs on the hoist's hook, on this deck or over it, comes off by the hoist and fills nothing.
+		var hung: Array[RID] = []
+		if hoist != null and hoist.bodies.has(hoist.load_uid):hung.append(hoist.bodies[hoist.load_uid].get_rid())
+		if _depth(global_transform,_ignored()+hung) > .05:_stand(Transform3D(Basis.IDENTITY,HOME))
 	if game.paused:return
 	if grip != 0:
 		_airborne = 0.0 if game.player.is_on_floor() else _airborne+delta

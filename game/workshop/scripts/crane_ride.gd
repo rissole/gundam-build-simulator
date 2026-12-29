@@ -35,6 +35,8 @@ const LAMP_COLOURS = {"green":Color("3dff7a"),"amber":Color("ffb020"),"off":Colo
 const DECK_HALF = .75
 ## Lowest deck top: resting on the hangar floor.
 const DECK_REST = .035
+## An empty hook is out of the way this near to as far off as its place for that.
+const CLEAR_NEAR = .5
 ## A flown load stops this far over the floor, clear of the sweep's own margin, so
 ## the floor's one refusal is ours for every load.
 const FLOOR_GAP = .005
@@ -332,7 +334,20 @@ func target_beam() -> Variant:
 	# Once the player has been brought to it: the pickup is the next step's
 	# target. The snap (dock) glides straight onto it, so it stays up through it.
 	if phase in ["fly","dock"] and crane._waiting(crane.task):return _pickup_beam()
-	return null
+	return clear_beam() if crane._installed() and not clear() else null
+
+## Where a trip's empty hook waits out of the way of the work that goes on under it (route `clear`), or null.
+func clear_beam() -> Variant:
+	# The trip just made, not route(): that plans the next one, too slow for the manual to ask on every check.
+	var at: Array = spec.get("routes",{}).get(crane.task,{}).get("clear",[])
+	return null if at.is_empty() else Transform3D(Basis.IDENTITY,Vector3(at[0],at[1],at[2]))
+
+## Whether the empty hook hangs that far off its receiver, whichever side of it.
+func clear() -> bool:
+	var aside: Variant = clear_beam()
+	if aside == null or crane.attached_count() > 0:return false
+	var seat: Vector3 = crane.route.back().origin
+	return _flat(crane._beam_pose().origin,seat) > _flat(aside.origin,seat)-CLEAR_NEAR
 
 ## Where the carried load goes: the landing capture point until the snap starts,
 ## then the seat itself, until the load is seated. Holding C carries it there.
@@ -400,6 +415,22 @@ func _capture_error() -> String:
 func _landing_error() -> String:
 	var error: String = crane._receiver_error()
 	return error if not error.is_empty() else crane._placement_error()
+
+## The machine that stood in the way down when the rider last held C: the manual sends them to it, arrow and light,
+## until it has gone or the hook flies on (service_crane.gd manual_control_entries()).
+const LOOK_AGAIN := .5
+var _barred := {}
+func _bar(error: String) -> void:
+	var sent := Refusal.way(error)
+	_barred = {} if error.is_empty() or sent.get("machine",crane.equipment_id) == crane.equipment_id else {"reason":error,"sent":sent,"at":crane._beam_pose().origin,"left":LOOK_AGAIN}
+
+func _look_again(delta: float) -> void:
+	if _barred.is_empty():return
+	_barred.left -= delta
+	if crane._beam_pose().origin.distance_to(_barred.at) > CARRIED_ON:_barred = {}
+	elif _barred.left <= 0:_bar(_way_down_error())
+
+func held_up() -> String:return "" if _barred.is_empty() else Refusal.again(_barred.reason,_barred.sent)
 
 ## What was rolled or left on the floor where the platform or the load still has to come down, on
 ## the glide and the crane's own way after it. That way is swept for the load alone: a trolley there
@@ -502,7 +533,7 @@ func manual_control_entries(command: String) -> Array[Dictionary]:
 	# Like every manual cue this shows at any distance; pressing checks reach.
 	var wanted := ""
 	match command:
-		"ride_pickup","ride_carry","ride_land","ride_seat":if not controls_ui.is_open and not game.paused:wanted = "ride:operate"
+		"ride_pickup","ride_carry","ride_land","ride_seat","ride_clear":if not controls_ui.is_open and not game.paused:wanted = "ride:operate"
 		"ride_engage":if engage_error().is_empty():wanted = "ride:magnets"
 		"ride_release":if release_error().is_empty():wanted = "ride:magnets"
 	var result: Array[Dictionary] = []
@@ -759,6 +790,7 @@ func _match_rig() -> void:
 func physics(delta: float) -> void:
 	_match_rig()
 	if not visible and route().is_empty():return
+	_look_again(delta)
 	if controls_ui.is_open:controls_ui.physics(delta)
 	elif phase == "fly" and not velocity.is_zero_approx():drive(Vector3.ZERO,delta)
 	elif not held_motion.is_empty():crane.moving = false
@@ -1068,6 +1100,7 @@ func _try_capture() -> bool:
 		if not _in_capture(capture_index):return false
 		var error := _landing_error()
 		if error.is_empty():error = _way_down_error()
+		_bar(error)
 		if not error.is_empty():blocked_reason = error;velocity = Vector3.ZERO;return true
 		glide_from = load_frame;glide_to = crane.route[capture_index]
 		weight = 0;phase = "approach";velocity = Vector3.ZERO
@@ -1075,6 +1108,7 @@ func _try_capture() -> bool:
 	if crane.attached_count()>0 or not crane._waiting(crane.task) or not in_pickup_zone():return false
 	var error := _pickup_error()
 	if error.is_empty():error = _way_down_error()
+	_bar(error)
 	if not error.is_empty():blocked_reason = error;velocity = Vector3.ZERO;return true
 	glide_from = crane._beam_pose();glide_to = crane._station_beam("source",false)
 	weight = 0;phase = "dock";velocity = Vector3.ZERO
@@ -1169,6 +1203,7 @@ func _route_hold(input: Vector3, _dt: float) -> void:
 		elif not _way_asked:
 			crane.blocked_reason = _way_down_error() if crane._crane_owned() else ""
 			_way_asked = crane.blocked_reason.is_empty()
+			_bar(crane.blocked_reason)
 		crane.moving = input.y < 0 and _way_asked
 		if crane.moving:crane.blocked_reason = ""
 		blocked_reason = crane.hold_reason()
