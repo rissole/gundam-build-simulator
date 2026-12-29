@@ -206,6 +206,12 @@ func _places() -> Array[Dictionary]:
 			for found in _destinations(owner,[sid],game.components.part_for(owner,str(sid)),false):
 				found.ready = game.components.mover(owner,str(sid)).lets_in(owner,str(sid))
 				result.append(found)
+	# Rolled up on the trolley, what the hoist takes off its deck shows where it goes, too.
+	var cart = game.equipment.get_equipment("parts_trolley") if game.get("equipment") is EquipmentRegistry else null
+	if result.is_empty() and cart != null and cart.grip != 0:
+		for sid in slots:
+			var spec: Dictionary = game.model.slot_definition(owner,str(sid));var assembly: Dictionary = game.model.assemblies[owner]
+			if _brought(spec) and str(assembly.slots[sid]).is_empty() and not cart.heavy_piece(spec.accepts).is_empty() and _prerequisites_met(assembly,spec,{}):result.append({"owner":owner,"sid":str(sid)})
 	if result.is_empty():result = _taken_early(step)
 	# A part the objective takes, waiting in another pocket, counts as in hand:
 	# the one that goes in next, which the action bar marks (next_pocket()).
