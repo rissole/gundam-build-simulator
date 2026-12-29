@@ -39,6 +39,8 @@ var mounts := {}
 var pieces := {}
 var stand := ""
 var ghost: RigTarget
+## The arrowheads by themselves: bright, where the ghost is a faint shape.
+var arrows: RigTarget
 var guided := ""
 var goal := ""
 var _shape := ""
@@ -54,6 +56,11 @@ func setup(workshop: Node) -> void:
 	ghost = RigTarget.new(game.runtime)
 	ghost.name = "LatchTarget"
 	add_child(ghost)
+	arrows = RigTarget.new(game.runtime)
+	arrows.name = "RingArrows"
+	arrows.material.set_shader_parameter("dim_alpha",.95)
+	arrows.material.render_priority = 11
+	add_child(arrows)
 	head = Jacket.arrowhead()
 	add_child(head)
 	for id in game.model.assemblies:
@@ -345,9 +352,9 @@ func refresh_ghost() -> void:
 	guided = ""
 	_shape = ""
 	var guide = game.get("manual_control_guidance")
-	if not guide is Object or guide.get("machine") != self:ghost.clear();return
+	if not guide is Object or guide.get("machine") != self:_hide();return
 	var id := str(game.manual_progress.tracked().get("owner",""))
-	if not mounts.has(id) or not _station(id):ghost.clear();return
+	if not mounts.has(id) or not _station(id):_hide();return
 	guided = id
 	goal = guide.objective.command
 	_follow()
@@ -355,11 +362,11 @@ func refresh_ghost() -> void:
 ## The ring, the stud or the whole mount where the hand is to bring it.
 func _follow() -> void:
 	if guided.is_empty():return
-	if not _station(guided):ghost.clear();return
+	if not _station(guided):_hide();return
 	var state: Dictionary = mounts[guided]
 	var shape: String = "lift" if goal == "test" and state.caught else goal
 	if not HANDS[goal].any(func(hand):return _can(guided,hand) or state.hand == hand):
-		ghost.clear()
+		_hide()
 		_shape = ""
 		return
 	if shape != _shape or not ghost.visible:
@@ -371,10 +378,16 @@ func _follow() -> void:
 			for seat in ["slide","flag","ring"]:
 				var piece := _mesh(guided,pieces[seat][0])
 				if piece != null:parts.append({"node":piece,"pose":_pose(guided,pieces[seat][0],1.0 if shape in ["pull","free"] else 0.0)})
-			parts.append_array(_heads(shape in ["pull","free"]))
 		ghost.show_parts(parts,guided+"/"+shape)
+		if shape in ["test","lift"]:arrows.clear()
+		else:arrows.show_parts(_heads(shape in ["pull","free"]),guided+"/"+shape)
 	_colour()
 	ghost.global_transform = game.stations[stand].global_transform*game.station_hold(guided)
+	arrows.global_transform = ghost.global_transform
+
+func _hide() -> void:
+	ghost.clear()
+	arrows.clear()
 
 ## In front of the ring, one after the other, along the way it is pulled or pushed.
 func _heads(outward: bool) -> Array:
@@ -386,7 +399,8 @@ func _heads(outward: bool) -> Array:
 func _colour() -> void:
 	if guided.is_empty():return
 	var state: Dictionary = mounts[guided]
-	RigTarget.show_ready(ghost.material,state.lift == 1.0 if goal == "test" else state.open if goal == "pull" else not state.caught if goal == "free" else not state.open)
+	for target in [ghost,arrows]:RigTarget.show_ready(target.material,state.lift == 1.0 if goal == "test" else state.open if goal == "pull" else not state.caught if goal == "free" else not state.open)
+	arrows.material.set_shader_parameter("bright_alpha",1.0)
 
 # ------------------------------------------------------------------ save
 func capture() -> Dictionary:
