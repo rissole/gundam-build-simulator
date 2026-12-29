@@ -7,6 +7,8 @@ extends TextureRect
 const AMBIENT = 0.45
 const KEY = 0.85
 const FILL = 0.3
+## Rubber is as dark as the panel behind it, so a drawing shows it this much lighter.
+const RUBBER_DRAWN = Color("8a8a92")
 var viewport: SubViewport
 var stage: Node3D
 var camera: Camera3D
@@ -15,6 +17,7 @@ var panels: HBoxContainer
 static var context_shader: Shader
 ## One environment for every drawing, so the sky's reflections are filtered once.
 static var studio: Environment
+static var _rubber: ShaderMaterial
 ## Unset clip uniforms keep everything: automatic diagrams frame the whole assembly.
 const CONTEXT_SHADER = """
 shader_type spatial;
@@ -104,6 +107,14 @@ static func studio_environment() -> Environment:
 	studio.sky.radiance_size = Sky.RADIANCE_SIZE_64
 	return studio
 
+## The kit's rubber as a drawing shows it; null, its own material, for anything else.
+static func _readable(made: Material) -> Material:
+	if made == null or made.resource_name != "K.Rubber":return null
+	if _rubber == null:
+		_rubber = preload("res://scripts/robot_kit_finish.gd").material("K.Rubber").duplicate()
+		_rubber.set_shader_parameter("base",RUBBER_DRAWN)
+	return _rubber
+
 func show_parts(game: Node, entries: Array, views: Array = [], options: Dictionary = {}) -> void:
 	# Authored panels show a fixed instructional figure. Installation progress is
 	# represented by the HUD; it does not change these panels' sources or poses.
@@ -174,6 +185,7 @@ func show_parts(game: Node, entries: Array, views: Array = [], options: Dictiona
 		mesh.transform = ref.transform
 		# The step's parts draw in their shelf materials.
 		mesh.material_override = null
+		for surface in mesh.mesh.get_surface_count():mesh.set_surface_override_material(surface,_readable(mesh.mesh.surface_get_material(surface)))
 		var highlight: bool = entry.get("highlight",false)
 		if highlight:
 			if not authored and not entry.get("installed",false):mesh.position.y -= 0.055
