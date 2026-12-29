@@ -35,6 +35,8 @@ class Model extends RefCounted:
 	## The stub's own items, moved without an index to keep.
 	func put(uid: String,location: String) -> void:items[uid]["location"]=location
 class Components extends RefCounted:
+	var source: Dictionary
+	func preview_mesh(key: String) -> Mesh:return source[key].mesh
 	var model: Model
 	var uid=""
 	## The held part's place on its shelf, and the held build's home.
@@ -134,6 +136,7 @@ func lead(cue) -> float:
 func run() -> void:
 	game=World.new();root.add_child(game)
 	game.components.model=game.model
+	game.components.source=game.source
 	for kind in game.source:
 		game.source[kind].mesh=BoxMesh.new();game.add_child(game.source[kind])
 	game.runtime.piece=MeshInstance3D.new();game.runtime.piece.mesh=BoxMesh.new();game.add_child(game.runtime.piece)

@@ -1581,6 +1581,48 @@
    ]
   },
   {
+   "id": "manual-bearing",
+   "title": "Manual • Waist bearing",
+   "stage": "hip_waist",
+   "page": "Waist bearing",
+   "hud": "manual"
+  },
+  {
+   "id": "manual-yoke",
+   "title": "Manual • Lean yoke",
+   "stage": "hip_waist",
+   "page": "Lean yoke",
+   "hud": "manual"
+  },
+  {
+   "id": "manual-cradle",
+   "title": "Manual • Lean cradle",
+   "stage": "hip_waist",
+   "page": "Lean cradle",
+   "hud": "manual"
+  },
+  {
+   "id": "manual-thigh",
+   "title": "Manual • Deliver the Inner thigh plate",
+   "stage": "left_calf",
+   "page": "Deliver the Inner thigh plate",
+   "hud": "manual"
+  },
+  {
+   "id": "manual-knee",
+   "title": "Manual • Knee bearing covers",
+   "stage": "left_calf",
+   "page": "Knee bearing covers",
+   "hud": "manual"
+  },
+  {
+   "id": "manual-calf",
+   "title": "Manual • Deliver the Outer calf shell",
+   "stage": "left_calf",
+   "page": "Deliver the Outer calf shell",
+   "hud": "manual"
+  },
+  {
    "id": "manual-open",
    "title": "Manual open",
    "stage": "foot",
