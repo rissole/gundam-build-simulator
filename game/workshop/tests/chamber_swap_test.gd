@@ -124,7 +124,7 @@ func swapped() -> void:
 		var inner: String = game.model.assemblies[SECOND].slots[sid]
 		var same: Transform3D = game.runtime.node(game.model.assemblies[FIRST].slots[sid]).transform
 		expect(game.model.milestone(inner,"ready") and game.runtime.node(inner).transform.is_equal_approx(same),"its "+sid+" is in, as in the first chamber")
-	expect(lit() == "chest","the manual goes on to the backpack: "+lit())
+	expect(lit() == "booster_fuel_plug_1","the manual goes on to the fuel plug: "+lit())
 	path = "user://chamber-swap-%d.json"%OS.get_process_id()
 	game.save.path = path
 	var error: String = game.save.save_now()

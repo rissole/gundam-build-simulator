@@ -50,6 +50,7 @@ func _init(workshop: Node) -> void:
 		_row("mount_latch",preload("res://scripts/mount_latch.gd"),37,37,_setup_plain),
 		_row("chamber_valve",preload("res://scripts/chamber_valve.gd"),38,38,_setup_plain),
 		_row("chamber_frames",preload("res://scripts/chamber_frames.gd"),39,39,_setup_with_crane),
+		_row("fuel_plug",preload("res://scripts/fuel_plug.gd"),40,40,_setup_plain),
 	]
 	_rows.sort_custom(func(a,b):return a.build_order < b.build_order)
 

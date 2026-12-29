@@ -673,13 +673,13 @@ def groups_of(reg, page, *seats):
 
 
 def chapters(lines, made):
-    """The generated chapters, in order, before the backpack's."""
+    """The generated chapters, in order, after the pumps'."""
     for name, *_ in made:
         i = next((i for i,l in enumerate(lines) if l.startswith(f'    {{"id": "{name}"')),None)
         if i is not None:
             del lines[i:i+2]
-    i = next(i for i,l in enumerate(lines) if l.startswith('    {"id": "backpack"'))
     after = "booster_pumps"
+    i = 2+next(i for i,l in enumerate(lines) if l.startswith(f'    {{"id": "{after}"'))
     for name, title, steps in made:
         lines[i:i] = [f'    {{"id": "{name}", "title": "{title}", "after": ["{after}"],','     "steps": '+json.dumps(steps)+'},']
         i, after = i+2, name

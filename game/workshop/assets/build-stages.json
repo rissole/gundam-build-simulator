@@ -255,6 +255,13 @@
       "you_do": "Swap in a finished second chamber, or build it."
     },
     {
+      "id": "booster_axles",
+      "title": "Booster axles",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Build the first engine's fuel plug on Workbench 4."
+    },
+    {
       "id": "backpack",
       "title": "Backpack delivery",
       "group": "torso",

@@ -269,6 +269,7 @@ ROUTINE = (
     'chamber_rings_on_test',  # The chamber rings turned level with R for the crane, and their sixteen screws from the floor, the hidden ones crouched.
     'chamber_swap_built_test',  # The second chamber built by hand up to its valve, and swapped for the finished one on the page that turns it over.
     'chamber_finished_test',  # The second chamber's stage as it loads: its Swap lit and arrowed to, then pressed.
+    'fuel_plug_test',  # The first engine's fuel plug: its spring holds the rest up until the seat ring is screwed down, half way over a load; the valve pressed and let go.
     'chamber_injector_test',  # The first chamber's air swirler, injectors and igniters by hand; the bare swirler and the early plate refused.
     'pump_carry_test',
     'pump_wheel_test',
@@ -386,6 +387,7 @@ STAGED = {
     'chamber_rings_on_test': 'booster_over',
     'chamber_swap_built_test': 'booster_valved',
     'chamber_finished_test': 'booster_chamber_second',
+    'fuel_plug_test': 'booster_axles',
     'chamber_ride_test': 'booster_rings',
     'chamber_wedge_test': 'booster_rings',
     'chamber_second_test': 'booster_rings',
@@ -638,6 +640,7 @@ CUE_WALKS = {
     'cue_booster_valve': 'booster_valve',
     'cue_booster_turnover': 'booster_turnover',
     'cue_booster_chamber_second': 'booster_chamber_second',
+    'cue_booster_axles': 'booster_axles',
     'cue_booster_bands': 'booster_bands',
     'cue_booster_pumps_1': 'booster_pumps:1:7',
     'cue_booster_pumps_2': 'booster_pumps:8:14',

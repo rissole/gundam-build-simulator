@@ -13,7 +13,8 @@ const ENGINE = "res://assets/leg-engine/engine-parts.json"
 const BAND = "res://assets/boosters/band.json"
 const PUMP = "res://assets/boosters/pump.json"
 const CHAMBER = "res://assets/boosters/chamber.json"
-const FILES = [PARTS,CHEST,ENGINE,BAND,PUMP,CHAMBER]
+const THRUST = "res://assets/boosters/thrust.json"
+const FILES = [PARTS,CHEST,ENGINE,BAND,PUMP,CHAMBER,THRUST]
 ## The chest's pieces the game doesn't have yet. Nothing loads it at the start, and it isn't in the
 ## web build: a stage's pieces belong in CHEST (author_chest_parts.py, STOCK).
 const REST = "res://assets/chest/rest/chest-rest.json"

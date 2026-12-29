@@ -110,7 +110,7 @@ func sections_of(family: String) -> Array:
 	# The chest's own screws, pins and seals stand with it, whatever their number starts with.
 	if column_of(family).get("section","")=="chest":return ["chest"]
 	if Core.data(Core.BAND).parts.has(family.to_lower()):return ["core_works"]
-	if Core.data(Core.PUMP).parts.has(family.to_lower()) or Core.data(Core.CHAMBER).parts.has(family.to_lower()):return ["booster_engines"]
+	if Core.data(Core.PUMP).parts.has(family.to_lower()) or Core.data(Core.CHAMBER).parts.has(family.to_lower()) or Core.data(Core.THRUST).parts.has(family.to_lower()):return ["booster_engines"]
 	# So do the calf engine's, in aisle 1.
 	if Core.data(Core.ENGINE).parts.has(family.to_lower()) and not family.begins_with("LG-"):return ["leg_drives"]
 	if family in ["H-24060","H-24120","S-12050"]:return PREFIX.FA

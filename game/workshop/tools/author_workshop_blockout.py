@@ -15,6 +15,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import chamber_storage  # noqa: E402  screw rings and wedge bed
 import pump_storage  # noqa: E402  aisle 8 behind staging
+import thrust_storage  # noqa: E402  its end wall
 import author_band  # noqa: E402  clamp bands on the end wall of aisle 2
 import chest_storage  # noqa: E402  aisle 6's new half
 import chest_racks  # noqa: E402  the chest's largest pieces, on the open floor
@@ -542,8 +543,8 @@ def parts_hall():
         # Whole builds lying on a deck kept for them, not stock in a bin (part_storage.gd).
         for column, planned_here in zip([c for c in bins if c["face"] == "west"], deep["west"]):
             for family in set(planned_here[1]) & set(knee["rests"]):column.setdefault("rests", {})[str(planned_here[1].index(family))] = family
-    room, section, units, bins = deep_half(pump_storage.AISLE, chamber_storage.RUN, [],
-                                            pump_storage.STOCK + chamber_storage.STOCK, standalone=True)
+    room, section, units, bins = deep_half(pump_storage.AISLE, thrust_storage.RUN, [],
+                                            pump_storage.STOCK + chamber_storage.STOCK + thrust_storage.stock(json.loads((ASSETS / "boosters/thrust.json").read_text())), standalone=True)
     out["deep"].append(room)
     out["sections"].append(section)
     out["units"].extend(units)
