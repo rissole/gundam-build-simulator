@@ -203,6 +203,8 @@ func show_parts(game: Node, entries: Array, views: Array = [], options: Dictiona
 	if entries.is_empty():return
 	var bounds = AABB()
 	var first = true
+	var detailed := false
+	var focus: Array[MeshInstance3D] = []
 	var authored = options.has("direction")
 	var context_materials: Array[ShaderMaterial] = []
 	var seals: Array[MeshInstance3D] = []
@@ -214,8 +216,10 @@ func show_parts(game: Node, entries: Array, views: Array = [], options: Dictiona
 	var unclipped: ShaderMaterial = null
 	for entry in entries:
 		var ref: Dictionary = game.source[game.source_uid(entry.source)]
-		var mesh = MeshInstance3D.new()
-		mesh.mesh = ref.mesh
+		# The workshop resolves cuts, grouped nodes and mirrors into cached
+		# meshes in the part frame. Only the instance belongs to this diagram.
+		var mesh: MeshInstance3D = game._mesh(entry.source)
+		detailed = detailed or mesh.mesh != ref.mesh
 		mesh.transform = ref.transform
 		# The step's parts draw in their shelf materials.
 		mesh.material_override = null
@@ -224,6 +228,7 @@ func show_parts(game: Node, entries: Array, views: Array = [], options: Dictiona
 		var highlight: bool = entry.get("highlight",false)
 		if highlight and str(entry.source).begins_with("OR-") and rubber != null and _round(mesh.mesh.get_aabb().size):seals.append(mesh)
 		if highlight:
+			focus.append(mesh)
 			if not authored and not entry.get("installed",false):mesh.position.y -= 0.055
 			if options.get("offsets",{}).has(entry.source):
 				var offset = options.offsets[entry.source]
@@ -261,9 +266,22 @@ func show_parts(game: Node, entries: Array, views: Array = [], options: Dictiona
 		camera.near = 0.001
 		var projected = camera.transform.affine_inverse()*bounds
 		camera.size = maxf(maxf(projected.size.y,projected.size.x/float(viewport.size.x)*viewport.size.y)*1.2,0.085)
+		if detailed and not focus.is_empty():_frame_models(focus)
 		_thicken(seals)
 		return
 	camera.position = center+Vector3(0.35,-1.8,0.65)
 	camera.look_at(center,Vector3.FORWARD)
 	camera.size = maxf(bounds.size.length()*0.95,0.6)
+	if detailed and not focus.is_empty():_frame_models(focus)
 	_thicken(seals)
+
+## Project each part separately. Rotating one enclosing world box would
+## include empty corners between distant parts and shrink the actual figure.
+func _frame_models(focus: Array[MeshInstance3D]) -> void:
+	var inverse := camera.transform.affine_inverse()
+	var box: AABB = (inverse*focus[0].transform)*focus[0].mesh.get_aabb()
+	for i in range(1,focus.size()):
+		var part := focus[i]
+		box = box.merge((inverse*part.transform)*part.mesh.get_aabb())
+	camera.translate_object_local(box.get_center()+Vector3.BACK*(box.size.z*.5+1.0))
+	camera.size = maxf(box.size.y,box.size.x*viewport.size.y/viewport.size.x)*1.2

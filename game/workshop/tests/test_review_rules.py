@@ -346,5 +346,15 @@ class GeneratedText(unittest.TestCase):
             self.assertFalse(same_text(written, changed), changed)
 
 
+class StageParts(unittest.TestCase):
+    def test_every_stage_lands_in_exactly_one_part(self):
+        from run_review import stage_shard
+        for size in (0, 1, 7):
+            stages = {f"stage_{i}": {str(i)} for i in range(size)}
+            parts = [stage_shard(stages, f"{i}/2") for i in (1, 2)]
+            self.assertEqual(sorted(name for part in parts for name in part), sorted(stages))
+            self.assertLessEqual(len(parts[0]) - len(parts[1]), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

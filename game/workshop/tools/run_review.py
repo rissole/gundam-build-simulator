@@ -603,6 +603,15 @@ def run_geometry(stages: dict[str, set[str]], log: Path) -> dict:
             "stages": len(stages), "failed": failed, "log": str(log)}
 
 
+def stage_shard(stages: dict[str, set[str]], shard: str) -> dict[str, set[str]]:
+    """Part INDEX/COUNT of the stages, dealt out in turn: neighbours in the build
+    order take about as long, and every stage lands in exactly one part."""
+    index, count = (int(part) for part in shard.split("/"))
+    if not 1 <= index <= count:
+        raise ValueError(shard)
+    return dict(list(stages.items())[index - 1::count])
+
+
 def geometry_command(stage: str, pages: set[str]) -> list[str]:
     command = [sys.executable, str(GEOMETRY.relative_to(ROOT)), "--stage", stage]
     if pages:
@@ -707,6 +716,8 @@ def main(argv=None) -> int:
     parser.add_argument("--broad", action="store_true",
                         help="(b) also runs the cases that read the diff only through the workshop boot")
     parser.add_argument("--no-geometry", action="store_true", help="skip tier (c)")
+    parser.add_argument("--shard", metavar="INDEX/COUNT",
+                        help="(c) takes one part of the affected stages, e.g. 1/2 (GitHub Actions runs the parts side by side)")
     parser.add_argument("--json", help="also write the report here")
     args = parser.parse_args(argv)
     started = time.monotonic()
@@ -777,6 +788,8 @@ def main(argv=None) -> int:
                                                                 f"tools/{job['name']}.py --check  (log {job['log']})"]})
 
     # (c)
+    if args.shard:
+        stages = stage_shard(stages, args.shard)
     c = {"status": "SKIP", "note": "--no-geometry"} if args.no_geometry else run_geometry(stages, out / "geometry.log")
     c["stages"] = {s: {"pages": sorted(p), "why": why_stage.get(s, "")} for s, p in stages.items()}
     report["tiers"]["c"] = c
