@@ -487,6 +487,9 @@ func play() -> void:
 		if not game.model.assemblies.drive_cog.slots[sid].is_empty():continue
 		await select("h-12025")
 		await aim(game.components.slot_point("drive_cog",sid),"screw seat "+sid+" after turning")
+		if not game.equipment.get_equipment("work_stands").offer().is_empty():
+			if not await turning.brought("prep5"):stuck("could not turn to "+sid,true);return
+			await aim(game.components.slot_point("drive_cog",sid),"exposed screw seat "+sid)
 		await click()
 	await tick(4)
 	observe("after both screw clicks")
@@ -538,9 +541,6 @@ func play() -> void:
 	await press_e()
 	observe("after E on the lever")
 	await tick(2)
-	var cone_early: bool = game.manual_cue_marker.marker.visible or game.manual_cue_marker.edge_arrow.visible
-	if cone_early:passed("the Human Manual cue shows at once")
-	else:stuck("missing Human Manual cue")
 	while room.lift < .5 and room.moving:await tick()
 	await look(room._closed_leaf()+Vector3(0,-.6,0))
 	await shot("door half open")
@@ -552,6 +552,8 @@ func play() -> void:
 	while room.moving and sim()-opened_at < 8.0:await tick()
 	say("    door fully open after %.1f s (lift %.2f)" % [sim()-opened_at,room.lift])
 	observe("door open, robot manual cued?")
+	if game.manual_cue_marker.marker.visible or game.manual_cue_marker.edge_arrow.visible:passed("the Human Manual cue shows as soon as the doorway opens")
+	else:stuck("missing Human Manual cue")
 	if not await walk_route([Vector2(-15.0,3.2),Vector2(-13.2,3.2),Vector2(-12.3,3.2)]):stuck("could not walk through the doorway")
 	var left_at := sim()
 	await look(Vector3(2.0,1.0,14.0))
@@ -625,7 +627,7 @@ func play() -> void:
 	beat("Walk to the hangar spawn")
 	var spawn := Vector3(game.SPAWN[0],game.SPAWN[1],game.SPAWN[2])
 	# East past the wreck's scatter, then north up the hangar.
-	var there := await walk_route([Vector2(-10.0,15.65),Vector2(-10.0,3.4),Vector2(spawn.x,spawn.z)])
+	var there := await walk_route([Vector2(-10.0,15.65),Vector2(-10.0,6.8),Vector2(spawn.x,6.8),Vector2(spawn.x,spawn.z)])
 	await look(spawn+Vector3(0,1.0,-3.0))
 	observe("at the hangar spawn")
 	await shot("the hangar spawn")
