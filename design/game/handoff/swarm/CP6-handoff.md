@@ -24,7 +24,7 @@ Branch `swarm/CP6`, from main `1c620b21`. Goes on from [CP1](CP1-handoff.md) (ho
 - `scripts/mount_latch.gd` works the latch and shows the test stud and the finished mount for Swap. All places are seen from straight in front of stand C without a turn (`mount_bench_test`, `mount_latch_test`).
 - CH-301 lies in a closed drawer, so a build's first piece can now start in a drawer (`drawer_of`, `target_object`, the cue on the drawer's front).
 - The pass-over of the base to `chest_passed` moved from `chest_base_floor` to the last chest stage (`build_stages.gd` `_pass_base_over`). Each further slice moves it to its own stage.
-- `assets/rig-kit/test_stud.glb` is a stand-in with the agreed sizes. The real one comes with the chest stands.
+- `assets/rig-kit/test_stud.glb` is copied from `models/rigs/chest-stands/output/`.
 - `manual_progress.gd`: of two builds alike in pieces, the one already in its place counts as further on. Without it a load took the manual back to the mount before.
 
 ## Slice 2, Ribs and spine: agreed with the coordinator
