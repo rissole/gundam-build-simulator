@@ -29,7 +29,7 @@ A gap is under 0.05 m or at least 0.75.
 
 - **Bench to the crane column's foot:** 0.755, so no guard there.
 - **Workbench 4** ends 0.030 m from the waiting frame. Its long hold and stand H stay centred as before the extension. The west handle projects 0.085 m beyond the worktop edge in x. Check its moving clearance with actual work on H.
-- **The mast's 11th narrow gap was its button post.** Free-standing, it was too near either the mast's right foot (0.67) or the right foot's pallet (0.25 and 0.52, in the game). It now stands at mast (1.25, −0.92), joined to the mast's foot by a low beam: one solid, x 21.92–22.31, z −6.10 to −5.58. The gap is gone. The player works it from (2.45, −2.00) once the right foot has left its store.
+- **The mast's 11th narrow gap was its button post.** Free-standing, it was too near either the mast's right foot (0.67) or the right foot's pallet (0.25 and 0.52, in the game). It now stands at mast (1.25, −0.92), joined to the mast's foot by a low beam: one solid, x 21.92–22.31, z −6.10 to −5.58. The gap is gone. The requested player position (2.45, −2.00) puts the centre at hall x 20.84. The empty stand brace ends at x 20.633. The 0.26 m player needs at least x 20.893. The chest-base walk stopped at 20.894 with the bench in either position. Use x 21.05, z −6.78 (mast 2.24, −2.00) for the control reach trial. Approach east of the west glove at x 22.05, then head north at x 21.46. Keep the button post fixed.
 - **Both gloves** face the mast per `swarm/RM1`. Use hall x = 23.29 − mast x, z = −4.78 + f. Feet are 0.185 × 0.24 m at (±1.7075, 4.25). The player's opposite signs for the two hands place them outside the stands at (∓2.18, 4.90). The east stand has 0.760 m to the wall and the pushed-in bench. At the west glove the nearest pallet corner (20.80, −0.34) lies 0.55 m from the player's centre.
 
 ## Player positions
@@ -66,5 +66,9 @@ An empty engine stand holds a player who only walks. One jump gets him out: ten 
 1. The north row shift, routes and extension are already in this trial. The existing A views look at the unchanged south row. The east wall view still stands between the rows. The jig panel stays in the audit.
 2. Retire the ready-made arm stores with the detailed arms. Only then use [the lane patch](hand-bench-lane.patch), with the rails and lined sockets installed. Applying it now puts the right arm store outside staging and on the lane. Regenerate the layout and run the zone and smoke checks. Keep all limits.
 3. Fit and count the actual mast, stands, cart and shelves. Prove the two arm trips, moving handle clearance and finger carries again.
+
+## Walk results
+
+The WS3 kit with updated boxes, the hand bench outline and the real player measured 64 islands waiting and 65 pushed in, with eight gaps. Adding the pallet at its rest brought both to ten gaps. In the actual chest-base stage with the stand empty and the arm floor mocked up, the counts were 62 and 63 with ten gaps. Both gloves, both sides of the bench, the handles, the bar and all five shelf positions were reachable empty handed. These are waypoint checks. The player can coast past the point on release.
 
 See [WS7](../handoff/swarm/WS7-handoff.md) for the scratch walks. The model, controls and stock are still future work.
