@@ -1,0 +1,45 @@
+extends "res://tests/kit/seat_bench.gd"
+
+var repeated := false
+
+func run() -> void:await exercise(34,34)
+
+func gesture(command: String) -> bool:
+	var hand: Node = game.equipment.get_equipment("seat_work")
+	await frames(5)
+	var entries: Array = hand.controls()
+	expect(not entries.is_empty() and hand.ghost.is_visible_in_tree(),"lit "+command)
+	if entries.is_empty():return false
+	var point: Vector3 = entries[0].point
+	if command=="sit_0":
+		await aim(command,point,front(station))
+	else:
+		expect(hand.sitting,"still seated before "+command)
+		var delta: Vector3 = game.bodies[build].global_basis.inverse()*(point-game.camera.global_position)
+		var event := InputEventMouseMotion.new()
+		event.relative = Vector2(hand.yaw-atan2(-delta.x,-delta.z),hand.pitch-atan2(delta.y,Vector2(delta.x,delta.z).length()))/.0022
+		game.automation.send(event)
+		await frames(3)
+	var ready := aimed("equipment","action",command)
+	expect(ready,"aim "+command+" "+told()+" "+shown())
+	if not ready:
+		var ray := PhysicsRayQueryParameters3D.create(game.camera.global_position,point,game.WORLD_MASK)
+		ray.exclude = [game.player.get_rid()]
+		print("SIGHT ",game.camera.global_position," to ",point," ",game.get_world_3d().direct_space_state.intersect_ray(ray))
+		return false
+	await frames(2)
+	expect(hand.ghost.material.get_shader_parameter("glow_color")==hand.Target.GHOST_READY_COLOR,"green "+command)
+	driver.tap(KEY_E)
+	await frames(24 if command=="sit_5" else 10)
+	expect(hand.done.has(command),"completed "+command+" "+told())
+	if command=="sit_0":
+		expect(hand.sitting and game.camera.global_basis.z.z<-.8,"the view faces out over the hall")
+	if command=="sit_2" and not repeated:
+		repeated = true
+		driver.tap(KEY_Z)
+		await frames(10)
+		expect(not hand.done.has(command),"Z releases the second tongue")
+		return await gesture(command)
+	if command=="sit_5":
+		expect(not hand.sitting and not game.desktop_input.modal_active() and game.camera.transform.is_equal_approx(hand.standing_view),"button releases the belts and restores the view")
+	return hand.done.has(command)

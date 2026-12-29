@@ -2138,6 +2138,11 @@
   {"id": "seat-lift", "title": "Five clicks on the bench", "stage": "cockpit_seat", "page": "Five clicks", "row": 0, "by": "pilot_seat", "feet": [0.22, 0, 1.25], "look": [0, -0.48, 0.2], "fov": 58, "hud": "play"},
   {"id": "seat-push", "title": "Five clicks on the bench", "stage": "cockpit_seat", "page": "Five clicks", "row": 1, "by": "pilot_seat", "feet": [0.22, 0, 1.25], "look": [0, -0.48, 0.2], "fov": 58, "hud": "play"},
   {"id": "seat-guides", "title": "Guide tubes on the bench", "stage": "cockpit_seat", "page": "Guide tubes", "row": 2, "by": "pilot_seat", "feet": [0.22, 0, 1.25], "look": [0, -0.46, 0], "fov": 58, "hud": "play"},
+  {"id": "seat-shoulder", "title": "Shoulder straps on the bench", "stage": "cockpit_seat", "page": "Shoulder straps", "row": 1, "turned": [180,0], "by": "pilot_seat", "feet": [0.22, 0, 1.25], "look": [0, 0.1, 0], "fov": 58, "hud": "play"},
+  {"id": "seat-headrest", "title": "Headrest on the bench", "stage": "cockpit_seat", "page": "Headrest", "row": 3, "by": "pilot_seat", "feet": [0.22, 0, 1.25], "look": [0, 0.65, 0], "fov": 58, "hud": "play"},
+  {"id": "seat-front", "title": "Sit down on the bench", "stage": "cockpit_seat", "page": "Sit down", "row": 0, "by": "pilot_seat", "feet": [0.22, 0, 1.25], "look": [0, 0, 0], "fov": 58, "hud": "play"},
+  {"id": "seat-hall", "title": "Sit down on the bench", "stage": "cockpit_seat", "page": "Sit down", "row": 1, "seated_pitch": -12, "by": "pilot_seat", "feet": [0.22, 0, 1.25], "look": [0, 0, 0], "fov": 58, "hud": "play"},
+  {"id": "seat-buckle", "title": "Sit down on the bench", "stage": "cockpit_seat", "page": "Sit down", "row": 5, "seated_pitch": -69, "by": "pilot_seat", "feet": [0.22, 0, 1.25], "look": [0, 0, 0], "fov": 58, "hud": "play"},
   {
    "id": "mount-half",
    "title": "The first cockpit mount on its stand, slide and jaws in, the end cap to come",

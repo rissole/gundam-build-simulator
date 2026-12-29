@@ -6230,10 +6230,10 @@ New catalogue labels use the part numbers and names below. Each row gives the ne
 | STEP 24 OF 34 · Lap straps | Bolt the leg strap and both lap straps to the frame. | Is the next hand movement clear from the bench? |
 | STEP 25 OF 34 · Seat and back pads | Hook both pads over the frame and press the studs home. | Is the next hand movement clear from the bench? |
 | STEP 26 OF 34 · Bolsters | Snap the four bolsters onto the edges of the pads. | Is the next hand movement clear from the bench? |
-| STEP 27 OF 34 · Shoulder straps | Lay both straps over the hoop and clip the locks into the reel yoke. | Is the next hand movement clear from the bench? |
+| STEP 27 OF 34 · Shoulder straps | Lay both straps over the hoop. Turn the seat and clip the locks into the reel yoke. | Is the next hand movement clear from the bench? |
 | STEP 28 OF 34 · Strap guide | Bolt the guide over the shoulder straps. | Is the next hand movement clear from the bench? |
 | STEP 29 OF 34 · Headrest blocks | Screw down both blocks. Fit the plungers and springs, then wind on the caps. | Is the next hand movement clear from the bench? |
-| STEP 30 OF 34 · Headrest | Push the posts into the blocks, then fit the headrest plate and pad. | Is the next hand movement clear from the bench? |
+| STEP 30 OF 34 · Headrest | Push in the posts and fit the plate. Turn the seat back, fit the pad and push the headrest down. | Is the next hand movement clear from the bench? |
 | STEP 31 OF 34 · Belt tongues | Snap a tongue and lock onto each strap. | Is the next hand movement clear from the bench? |
 | STEP 32 OF 34 · Buckle | Set the buckle box on the leg strap. Stack the spring, plate and button, then screw on the cover. | Is the next hand movement clear from the bench? |
 | STEP 33 OF 34 · Suit socket | Screw the socket under the pan and plug in the suit lead. | Is the next hand movement clear from the bench? |
@@ -6244,3 +6244,7 @@ Seat stock — C-12040 · M12 × 40 socket screw, CH-700-L · Eared block, CH-70
 New hand controls on steps 3–10 use the part name with Tap, Stretch, Wind, Turn, Pull or Jerk. New manual actions are “Tap the lug pin”, “Stretch the strap”, “Wind the belt”, “Turn the cover”, “Pull the belt slowly” and “Jerk the belt”. New refusals are “Finish the step”, “Pull slowly” and “Jerk the belt”. The equipment name is “pilot’s seat”. Z reverses the last stroke until the next part moves.
 
 New hand actions on steps 12–22 are “Wind on the piston”, “Tighten the strut cap”, “Tighten the spring cap”, “Lift the yellow bar”, “Push the slide” and “Tap the guide pin”. Prompts use Lift, Push and Tap. For all threaded parts, belt and cover, Wind / Turn → Hold E Circle.
+
+New actions on steps 29–34 are “Tighten the spring cap”, “Push down the headrest”, “Sit in the seat”, “Click in the tongue” and “Press the buckle button”. New prompts use Lower, Sit, Click in and Press with the part name. New refusal “Hold the control”. Invalid saved progress reports “Invalid seat progress”.
+
+New refusals when lifting a fully fitted build before its hand work is finished are “Test the reel”, “Finish the frame”, “Tighten the caps” and “Try the seat”.

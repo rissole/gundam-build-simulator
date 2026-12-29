@@ -52,8 +52,10 @@ func snapshot() -> Dictionary:
 	# The chest lift is saved where it is, and so is who rides it.
 	var lift = game.equipment.get_equipment("chest_lift")
 	if (rope!=null and rope.attached()) or (lift!=null and lift.rider()!=null):player = game.player.global_transform
+	var seat = game.equipment.get_equipment("seat_work")
+	var pitch: float = seat.standing_view.basis.get_euler().x if seat!=null and seat.sitting else game.camera.rotation.x
 	return {"format":FORMAT,"model":normalised_model(),"equipment":_equipment_snapshot(),"standing":game.components.standing(),
-		"player":[player.origin.x,player.origin.y,player.origin.z,player.basis.get_euler().y,game.camera.rotation.x],
+		"player":[player.origin.x,player.origin.y,player.origin.z,player.basis.get_euler().y,pitch],
 		"given":_given_rows()}
 
 func _given_rows() -> Dictionary:

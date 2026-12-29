@@ -437,6 +437,11 @@ func feet_of(place: Dictionary) -> Vector3:
 	return Vector3(place.eye[0],0,place.eye[2]) if place.has("eye") else start.origin
 
 func aim(place: Dictionary) -> void:
+	if place.has("seated_pitch"):
+		var seat: Node = game.equipment.get_equipment("seat_work")
+		seat.pitch = deg_to_rad(float(place.seated_pitch))
+		seat._look()
+		return
 	var camera: Camera3D = game.camera
 	if not place.get("crouch",false):camera.position = Vector3(0,eye_height,0)
 	camera.fov = place.get("fov",field_of_view)

@@ -32,23 +32,14 @@ func exercise(first: int, last: int) -> void:
 	for chapter in game.manual_progress._data.chapters:
 		if chapter.id == "cockpit_seat":chapter.after = []
 	await frames(8)
-	for n in last:
+	if first>1:
+		var error := Stages.new(game).supply_seat(first-1)
+		expect(error.is_empty(),"setup: "+error)
+		await frames(4)
+	for n in range(first-1,last):
 		var step: Dictionary = steps()[n]
 		work_on(step.owner)
 		print("SEAT ",n+1," ",step.definition.title)
-		if n+1 < first:
-			if at(build)=="loose":
-				var error: String = game.automation.suspend_at_station(build,station)
-				expect(error.is_empty(),error)
-			for obj in step.definition.objectives:
-				match obj.op:
-					"seat":
-						var error: String = Stages.new(game)._mount_cylinder(obj.slot,build,obj.slot)
-						expect(error.is_empty(),error)
-					"fit":Stages.new(game)._fill(build,obj.slots)
-					"operate":game.equipment.get_equipment("seat_work").work(build,obj.command)
-			game.refresh_assembly_collision(build)
-			continue
 		await frames(5)
 		game.manual_progress.pin(build,step.page)
 		if at(build)=="loose" and not await hung(build):
@@ -60,12 +51,15 @@ func exercise(first: int, last: int) -> void:
 func hand_page(step: Dictionary) -> bool:
 	var title: String = step.definition.title
 	if title=="Pan crossbar":await pose_to(station,Basis(Vector3.RIGHT,-PI/2))
+	if title=="Headrest blocks":await pose_to(station,Basis(Vector3.UP,PI))
 	if title=="Webbing":await pose_to(station,Basis.IDENTITY)
 	for obj in step.definition.objectives:
 		match obj.op:
 			"seat":
 				if not await carried_over(obj.slot) or (await fitted([obj.slot],title)).is_empty():return false
 			"fit":
+				if obj.slots[0]=="CH-736__001":await pose_to(station,Basis.IDENTITY)
+				if obj.slots[0]=="CH-743__001":await pose_to(station,Basis(Vector3.UP,PI))
 				var open: Array = obj.slots.duplicate()
 				while not open.is_empty():
 					if not await taken(open[0]):return false
@@ -74,7 +68,7 @@ func hand_page(step: Dictionary) -> bool:
 					open.erase(sid)
 			"operate":
 				if not await gesture(obj.command):return false
-				if obj.command in ["lugs_0","clicks_0"]:
+				if obj.command in ["lugs_0","clicks_0","posts_0"]:
 					driver.tap(KEY_Z)
 					await frames(4)
 					if not await gesture(obj.command):return false
@@ -97,6 +91,18 @@ func gesture(command: String) -> bool:
 		await aim(command,entry.point,front(station,entry.point.x-game.stations[station].global_position.x+dx))
 		if aimed("equipment","action",command):break
 	expect(aimed("equipment","action",command),"on "+command+" "+told())
+	# A jerk must never pass the free-running test, or a gentle pull the lock test.
+	if hand.moves[command].action in ["slow","jerk"]:
+		driver.click()
+		await frames(1)
+		for tick in 13:
+			var wrong := InputEventMouseMotion.new()
+			wrong.relative = Vector2.UP*(40 if hand.moves[command].action=="slow" else 9)
+			game.automation.send(wrong)
+		await frames(1)
+		driver.click(MOUSE_BUTTON_LEFT,false,false)
+		await frames(4)
+		expect(not hand.done.has(command) and hand.ghost.is_visible_in_tree(),"wrong pull keeps the cue "+command)
 	var spin: bool = hand.moves[command].action in ["wind","quarter","thread"]
 	if spin:driver.key(KEY_E)
 	else:driver.click()
@@ -107,6 +113,7 @@ func gesture(command: String) -> bool:
 			"wind","quarter","thread":event.relative = Vector2.RIGHT.rotated(tick*.55)*15
 			"tap":event.relative = Vector2.DOWN*9
 			"stretch":event.relative = Vector2.RIGHT*12
+			"lower":event.relative = Vector2.DOWN*12
 			"lift":event.relative = Vector2.UP*6
 			"push":event.relative = Vector2.UP*14
 			"slow":event.relative = Vector2.UP*9

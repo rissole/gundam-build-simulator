@@ -648,6 +648,13 @@ def recommend(content: review_rules.Content, aid: str, index: int, stages: list[
             return ROUTINE + "band_carry_test band_swap_test swap_hands_test"
         check = ("band_shoes_test", "band_link_test", "band_link_test", "band_grip_test", "band_grip_test")[index]
         return ROUTINE + check + "  (same parts on the first band)"
+    if aid == "seat_back":
+        return ROUTINE + ("seat_back_test" if index < 3 else "seat_web_test" if index < 6 else "seat_reel_test")
+    if aid in ("seat_reel", "seat_struts"):
+        return ROUTINE + aid + "_test"
+    if aid == "pilot_seat":
+        checks = ("rails", "locks", "slide", "frame", "harness", "headrest", "buckle", "sit")
+        return ROUTINE + "seat_" + checks[sum(index >= first for first in (3, 6, 9, 12, 15, 17, 20))] + "_test"
     if aid == "chest_mount":
         return ROUTINE + ("mount_bench_test" if index < 4 else "mount_latch_test")
     if aid == "chest_base" and any(slot.startswith("mount_") for slot in page.get("slots", [])):

@@ -38,10 +38,10 @@ PAGES = [
     (SEAT, "lap", "Lap straps", "Bolt the leg strap and both lap straps to the frame."),
     (SEAT, "pads", "Seat and back pads", "Hook both pads over the frame and press the studs home."),
     (SEAT, "bolster", "Bolsters", "Snap the four bolsters onto the edges of the pads."),
-    (SEAT, "shoulder", "Shoulder straps", "Lay both straps over the hoop and clip the locks into the reel yoke."),
+    (SEAT, "shoulder", "Shoulder straps", "Lay both straps over the hoop. Turn the seat and clip the locks into the reel yoke."),
     (SEAT, "guide", "Strap guide", "Bolt the guide over the shoulder straps."),
     (SEAT, "hblock", "Headrest blocks", "Screw down both blocks. Fit the plungers and springs, then wind on the caps."),
-    (SEAT, "posts", "Headrest", "Push the posts into the blocks, then fit the headrest plate and pad."),
+    (SEAT, "posts", "Headrest", "Push in the posts and fit the plate. Turn the seat back, fit the pad and push the headrest down."),
     (SEAT, "tongues", "Belt tongues", "Snap a tongue and lock onto each strap."),
     (SEAT, "buckle", "Buckle", "Set the buckle box on the leg strap. Stack the spring, plate and button, then screw on the cover."),
     (SEAT, "suit", "Suit socket", "Screw the socket under the pan and plug in the suit lead."),
@@ -52,6 +52,14 @@ JOIN = {"reelon": REEL, "feet": RODS, "drop": BACK}
 
 # Hand moves immediately follow the piece at which the player works.
 def gestures(key, ids):
+    if key == "hblock":
+        return [(uid, "thread", "Tighten the spring cap") for uid in ids[-2:]]
+    if key == "posts":
+        return [(ids[-1], "lower", "Push down the headrest")]
+    if key == "sit":
+        return [("CH-734__001", "sit", "Sit in the seat"),
+                *[(f"CH-742__00{i}", "snap", "Click in the tongue") for i in range(1,5)],
+                ("CH-747__001", "release", "Press the buckle button")]
     if key == "rod":
         return [(uid, "thread", "Wind on the piston") for uid in ids[-2:]]
     if key == "rings":
@@ -142,7 +150,7 @@ def build(chest):
                     definition["hand_moves"][command] = dict(sid=sid, action=action, label=label)
                     ordered.append(dict(op="operate", machine="seat_work", command=command,
                                         completed_by=dict(machine="seat_work", owner="@self", turned=command)))
-            if key in ("lugs", "rod", "lock", "guides"):
+            if key in ("lugs", "rod", "lock", "guides", "hblock"):
                 objectives += [o for o in ordered if o["op"] == "operate"]
             else:
                 objectives = ordered
@@ -155,6 +163,17 @@ def build(chest):
         shown[owner].extend(sources)
     for uid in ("CH-715__001", "CH-716__001"):
         definitions[BACK]["slots"][uid]["collision_shapes"] = hoop(uid.startswith("CH-715"))
+    # A strap bends over the hoop. Its catalogue box encloses the pilot's head.
+    # Use the five straight runs instead so the eye sees through the opening.
+    for i, uid in enumerate(rows["shoulder"][:2]):
+        sign = 1 if not i else -1
+        points = [(-.018,-.279,-.252),(.018,.026,-.2),(.018,.277,.1),(.018,.223,.249),(.018,-.034,.178)]
+        boxes = []
+        for a,b in zip(points, points[1:]):
+            for step in range(6):
+                ends = [[(v+(w-v)*t/6)*(sign if axis==0 else 1) for axis,(v,w) in enumerate(zip(a,b))] for t in (step,step+1)]
+                boxes.append([edge for pair, width in zip(zip(*ends), (.016,.004,.004)) for edge in (min(pair)-width,max(pair)+width)])
+        definitions[SEAT]["slots"][uid]["collision_shapes"] = solid(boxes)
     definitions[SEAT]["travelling"] = [uid for page in ("slide", "bridge", "lock", "pull") for uid in rows[page]]
     return definitions, builds, used
 

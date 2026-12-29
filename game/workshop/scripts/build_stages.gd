@@ -297,7 +297,7 @@ func complete(stage: String) -> String:
 		"chest_base_legs":return _base_up_to("legs")
 		"chest_base_floor":return _base_floor()
 		"chest_mounts":return _chest_mounts()
-		"cockpit_seat":return ""
+		"cockpit_seat":return supply_seat()
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()
 		"core":return _core()
@@ -681,6 +681,31 @@ func _chest_mounts() -> String:
 		_fill("chest_base",game.runtime.definition("chest_base").milestones.mounted.filter(func(sid):return sid not in MOUNTS))
 	if not game.model.milestone("chest_base","mounted"):return "chest_base: the supplied cockpit mounts are incomplete."
 	return _pass_base_over()
+
+## Supply a prefix of the seat chapter on the same stands used by hand.
+## The next stage leaves the completed seat on Workbench 1.
+func supply_seat(count: int = 34) -> String:
+	var machine := _equipment("seat_work")
+	var chapter: Dictionary = game.manual_progress.chapters().filter(func(c):return c.id=="cockpit_seat")[0]
+	for step in chapter.steps.slice(0,count):
+		var id: String = step.owner
+		var station: String = game.runtime.definition(id).only_station
+		if game.model.assemblies[id].location=="loose":
+			var error: String = game.automation.suspend_at_station(id,station)
+			if not error.is_empty():return error
+		for obj in step.definition.objectives:
+			match obj.op:
+				"seat":
+					var error := _mount_cylinder(obj.slot,id,obj.slot)
+					if not error.is_empty():return error
+				"fit":_fill(id,obj.slots)
+				"operate":
+					_observe(machine,obj.command)
+					machine.work(id,obj.command)
+		for sid in step.definition.slots:
+			if game.model.assemblies[id].slots[sid].is_empty():return "Fit "+game.model.slot_definition(id,sid).label
+		game.refresh_assembly_collision(id)
+	return ""
 
 ## The robot still gets its prepared chest, so later stages go on without the base: it leaves
 ## the lift, which goes up again empty, and the manual and the crane pass it over.

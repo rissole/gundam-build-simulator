@@ -3,6 +3,16 @@ extends WorkshopEquipment
 ## that piece also removes its test or stroke, even when a copy replaces it.
 const Target = preload("res://scripts/rig_target.gd")
 const Kit = preload("res://scripts/rig_kit.gd")
+const SEAT = "pilot_seat"
+const CLICKS = ["sit","snap","release"]
+var world_interactive := true
+var sitting := false
+var releasing := 0.0
+var restored := false
+var standing_view: Transform3D
+var yaw := 0.0
+var pitch := -.22
+var snaps := [0.0,0.0,0.0,0.0]
 var moves := {}
 var done := {}
 var ghost: Target
@@ -30,7 +40,9 @@ func setup(workshop: Node) -> void:
 		game.model.changed.connect(_prune)
 
 func _prune() -> void:
-	last_stroke = ""
+	# The final changed signal during load rebuilds the render groups.
+	if not restored:last_stroke = ""
+	restored = false
 	for key in done.keys():
 		if _piece(key)!=done[key]:done.erase(key)
 
@@ -62,6 +74,12 @@ func controls() -> Array[Dictionary]:
 	if move.action=="tap":at += node.global_basis.y*.014
 	if move.action in ["slow","jerk"]:at += node.global_basis.y*.13
 	var label: String = game.model.definitions.parts[game.model.items[_piece(key)].kind].short_title
+	if move.action=="sit":at += node.global_basis.y*.04
+	if move.action in CLICKS:
+		var verb: String = {"sit":"Sit","snap":"Click in","release":"Press"}[move.action]
+		out.append(control_entry(node,key,label,.055,{"point":at,"on_work":true,"on_build":move.build,
+			"allowed":[game.assembly_node(move.build)],"verb":verb}))
+		return out
 	var spin: bool = move.action in ["wind","thread","quarter"]
 	if spin:preload("res://scripts/equipment_button.gd").set_hold_handler(node,_circle.bind(key,node))
 	elif node.has_meta("hold_handler"):node.remove_meta("hold_handler")
@@ -77,6 +95,20 @@ func _circle(pressed: bool, delta: float, key: String, node: Node3D) -> void:
 	grip_angle = grip_angle+delta*TAU/1.5 if heading==INF else heading
 	game.hud.show_grip(game.camera.unproject_position(node.global_position)+Vector2.UP.rotated(grip_angle)*26)
 
+## Once mounted, a child has no stand of its own to work from. Keep a
+## physically complete child here until its last stroke has been made.
+func busy_reason(subject: String) -> String:
+	var id := subject.trim_prefix("build:")
+	if id not in ["seat_reel","seat_back","seat_struts","pilot_seat"]:return ""
+	if not game.model.assemblies[id].location.begins_with("station:") or not game.model.milestone(id,"ready"):return ""
+	for key in moves:
+		if moves[key].build==id and not done.has(key):
+			return ask(key,{"seat_reel":"Test the reel","seat_back":"Finish the frame","seat_struts":"Tighten the caps","pilot_seat":"Try the seat"}[id])
+	return ""
+
+func way_controls(way: Array) -> Array[Dictionary]:
+	return controls().filter(func(entry):return entry.action in way)
+
 func action_error(action: String) -> String:
 	return "" if action == _active() else "Finish the step"
 
@@ -91,6 +123,7 @@ func drag(key: String, motion: Vector2, reset := false) -> void:
 				var angle := wrapf(motion.angle()-heading,-PI,PI)
 				if absf(angle)<2.1:amount += angle/(PI/2 if move.action=="quarter" else TAU)
 			heading = motion.angle()
+		"lower":amount += motion.y/140
 		"lift":amount -= motion.y/65
 		"push":amount -= motion.y/170
 		"stretch":amount += motion.x/125.0
@@ -116,6 +149,9 @@ func _pose(move: Dictionary, t: float) -> Transform3D:
 			var length := (.115 if move.action=="slow" else .008)*t
 			pose.basis.y *= 1+length/.31
 			pose.origin.y += length/2
+		"lower":pose.origin.y += .04*roundf(10*(1-t))
+		"snap":pose.origin += _inset(int(move.sid.right(3))-1)*t
+		"release":pose.origin.z += .009*t
 		"thread":
 			pose.basis = Basis(Vector3.UP,t*TAU)*pose.basis
 			pose.origin.y += (1-t)*.014
@@ -151,7 +187,13 @@ func _present(key: String, t: float) -> void:
 	var move: Dictionary = moves[key]
 	var node := _mesh(move.build,move.sid)
 	if node==null:return
-	node.transform = _pose(move,t)
+	if move.action!="snap":node.transform = _pose(move,t)
+	if move.action=="lower":
+		for sid in ["CH-731__001","CH-731__002","CH-732__001"]:
+			var piece := _mesh(move.build,sid)
+			if piece!=null:
+				piece.transform = game.runtime.local_slot_pose(move.build,sid,false)
+				piece.position.y += .04*roundf(10*(1-t))
 	if move.action in ["lift","push"]:_travel(move.action,t)
 	if move.action=="tap":
 		mallet.visible = true
@@ -166,10 +208,21 @@ func _present(key: String, t: float) -> void:
 			other.transform = rest
 	ghost.show_parts([{"node":node,"pose":_pose(move,1)}],key)
 	ghost.global_transform = game.runtime.node(move.build).global_transform
-	Target.show_ready(ghost.material,t>=1)
+	var ready: bool = move.action in CLICKS and game.target.get("controller")==self and game.target.get("action")==key and game.targeting.access(game.targeting.target_receivers()).is_empty()
+	Target.show_ready(ghost.material,t>=1 or ready)
 
-func physics(_delta: float) -> void:
+func physics(delta: float) -> void:
 	if moves.is_empty() or game.paused:return
+	if releasing>0:
+		releasing = maxf(0,releasing-delta)
+		var button := _mesh(SEAT,"CH-747__001")
+		if button!=null:button.transform = _pose(moves.sit_5,sin(PI*releasing/.32))
+		_belts(delta)
+		if releasing<=0:shut()
+	elif done.has("sit_0") and not done.has("sit_5"):
+		if not sitting:_sit()
+		_belts(delta)
+	elif sitting:shut()
 	var key := _active()
 	if not held.is_empty() and (key!=held or game.desktop_input.dragged().get("controller")!=self):
 		var move: Dictionary = moves[held]
@@ -189,6 +242,16 @@ func physics(_delta: float) -> void:
 	if key.is_empty():ghost.clear()
 	else:_present(key,amount)
 
+func request(action: String) -> String:
+	var refusal := action_error(action)
+	if not refusal.is_empty():return refusal
+	if moves[action].action not in CLICKS:return "Hold the control"
+	work(SEAT,action)
+	last_stroke = action
+	if action=="sit_0":_sit()
+	if action=="sit_5":releasing = .32
+	return ""
+
 func work(_id: String, key: String) -> void:
 	done[key] = _piece(key)
 	if moves[key].action=="push":_travel("push",0,true)
@@ -207,6 +270,7 @@ func refresh_ghost() -> void:
 
 ## Only the last hand movement can be reversed, before the next part moves.
 func undo_stroke() -> void:
+	if releasing>0:return
 	if last_stroke.is_empty() or not done.has(last_stroke):return
 	done.erase(last_stroke)
 	last_stroke = ""
@@ -222,9 +286,71 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 		if not moves.has(key) or data.strokes[key]=="" or model.assemblies[moves[key].build].slots[moves[key].sid]!=data.strokes[key]:return bad
 	return []
 func apply(data: Dictionary) -> void:
+	if sitting:shut()
 	done = data.strokes.duplicate()
 	last_stroke = data.last
+	restored = true
+	releasing = 0.0
 	amount = 0
 	held = ""
 	heading = INF
 	refused = false
+
+## As on a driven platform the player keeps the spot where they got on.
+## The seat carries their eye while the workbench takes their weight.
+func _sit() -> void:
+	if sitting:return
+	sitting = true
+	game.equipment.get_equipment("work_stands").set_pose(game.runtime.definition(SEAT).only_station,Basis.IDENTITY)
+	standing_view = game.camera.transform
+	game.desktop_input.push_modal(self)
+	game.jump_requested = false
+	yaw = 0.0
+	pitch = -.22
+	_look()
+
+func _look() -> void:
+	var frame: Transform3D = game.runtime.node(SEAT).global_transform
+	game.camera.global_transform = frame*Transform3D(Basis.from_euler(Vector3(pitch,yaw,0)),Vector3(-.2,1.04,.018))
+
+func handle_modal_input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		yaw = clampf(yaw-event.relative.x*.0022,-1.48,1.48)
+		pitch = clampf(pitch-event.relative.y*.0022,-1.5,.8)
+		_look()
+	elif event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.pressed:
+		if game.target.get("controller")==self:game.interact()
+	elif event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode==KEY_Z:undo_stroke()
+		if event.physical_keycode==KEY_ESCAPE:game.set_paused(true)
+
+func shut() -> void:
+	if not sitting:return
+	sitting = false
+	game.desktop_input.pop_modal(self)
+	game.camera.transform = standing_view
+	_belts(1.0)
+
+func _inset(i: int) -> Vector3:
+	return Vector3(-.039 if i==0 else .039,0,0) if i<2 else Vector3(0,-.038,0)
+
+func _belts(delta: float) -> void:
+	for i in 4:
+		var target := 1.0 if sitting and (releasing==0 or releasing>.22) and done.has("sit_"+str(i+1)) else 0.0
+		snaps[i] = move_toward(snaps[i],target,delta*8)
+		var pull := _inset(i)*smoothstep(0,1,snaps[i])
+		for sid in ["CH-742__00"+str(i+1),"CH-743__00"+str(i+3)]:
+			var node := _mesh(SEAT,sid)
+			if node!=null:node.transform = game.runtime.local_slot_pose(SEAT,sid,false).translated(pull)
+		var strap := ("CH-738__00" if i<2 else "CH-739__00")+str(i%2+1)
+		var belt := _mesh(SEAT,strap)
+		if belt!=null:
+			var rest: Transform3D = game.runtime.local_slot_pose(SEAT,strap,false)
+			var axis := 0 if i<2 else 1
+			var anchor := rest.origin[axis]+(.1*signf(rest.origin.x+.2) if i<2 else .25)
+			var edge: float = game.runtime.local_slot_pose(SEAT,"CH-742__00"+str(i+1),false).origin[axis]
+			var stretch := Vector3.ONE
+			stretch[axis] += pull[axis]/(edge-anchor)
+			rest.basis = Basis.from_scale(stretch)*rest.basis
+			rest.origin[axis] = anchor+(rest.origin[axis]-anchor)*stretch[axis]
+			belt.transform = rest
