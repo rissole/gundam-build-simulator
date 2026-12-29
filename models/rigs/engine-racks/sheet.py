@@ -40,7 +40,7 @@ def pits():
 
 
 def racks():
-    from seats import plates, swing
+    from seats import plates, swing, hand
     from math import radians
     for i in (0,1):
         scene.hall()
@@ -53,7 +53,14 @@ def racks():
         shot('plate%d'%i,(1.17,1.63,2.47),(0,.47,0),36,(792,550))
 
 
+        scene.hall()
+        fixture('engine_hand_rack')
+        metal(list(hand(b))[4*i:])
+        shot('hand%d'%i,(1.17,1.63,4.85),(0,.85,0),40,(792,438))
+
+
 if __name__=='__main__':
     sys.path.insert(0,str(HERE))
     racks()
-    pits()
+    if "--" not in sys.argv:
+        pits()

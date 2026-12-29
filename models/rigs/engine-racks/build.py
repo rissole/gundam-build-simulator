@@ -74,6 +74,41 @@ def plate_rack():
     obj('PlateRack',frame)
 
 
+def hand_rack():
+    from seats import bays, pads
+    frame = Part()
+    # Five rear uprights carry two open cantilever tiers. Clear fronts for straight picks.
+    for x in (-2.385,-1.015,.385,1.41,2.43):
+        frame.box('deep_slate',(x,.02,0),(.108,.04,.68),.005)
+        frame.box('slate',(x,.705,-.292),(.069,1.33,.068),.004)
+        frame.box('worn',(x,1.373,-.292),(.074,.006,.073),.002)
+        frame.prism('slate',[(-.26,.04),(-.26,.285),(-.216,.25),(-.092,.04)],'x',x-.009,x+.009,.002)
+        for z in (-.07,.264):
+            frame.anchor(x,.04,z)
+        for y in (.46,1.15):
+            frame.box('slate',(x,y-.105,-.012),(.06,.062,.498),.004)
+            frame.prism('slate',[(-.26,y-.134),(-.26,y-.274),(.065,y-.134)],'x',x-.008,x+.008,.002)
+            frame.box('deep_slate',(x,y-.103,-.252),(.086,.123,.014),.002)
+            for h in (-.15,-.058):
+                bolt(frame,(x,y+h,-.245),Z)
+    for y in (.46,1.15):
+        for z in (-.158,.181):
+            frame.box('slate',(0,y-.049,z),(4.91,.05,.072),.004)
+    for z in (-.16,.16):
+        frame.box('slate',(0,.071,z),(4.91,.062,.074),.004)
+    for uid,x,y,z,angle in bays():
+        for s in (-1,1):
+            for u in sorted({a for a,_ in pads(uid)}):
+                X = x+s*u
+                frame.box('worn',(X,y-.017,.011),(.078,.014,.399),.003)
+                for w in (-.158,.155 if angle and u==.20 else .181):
+                    bolt(frame,(X,y-.01,w),Y,.006,.004)
+                contacts = [z+q for a,q in pads(uid) if u==a]
+                frame.box('rubber',(X,y-.005,sum(contacts)/len(contacts)),
+                          (.065,.01,max(contacts)-min(contacts)+.039),.002)
+    obj('HandRack',frame)
+
+
 def export(name, make):
     kit.OUT = KIT
     kit.reset()
@@ -85,6 +120,7 @@ def export(name, make):
 
 if __name__ == '__main__':
     sys.path.insert(0,str(HERE))
-    for name,make in [('engine_cart_pit',cart_pit),('engine_plate_rack',plate_rack)]:
+    for name,make in [('engine_cart_pit',cart_pit),('engine_plate_rack',plate_rack),
+                      ('engine_hand_rack',hand_rack)]:
         if '--' not in sys.argv or name in sys.argv:
             export(name,make)

@@ -71,7 +71,42 @@ def plate_rack():
     print('Four plates seated, six jaws clear of rack, vertical picks and three swings')
 
 
+def hand_rack():
+    from seats import hand, bays, pads
+    rack = meshset(read(KIT/'engine_hand_rack.glb'))['HandRack']
+    bounds(rack[0],(-2.49,0,-.34),(2.49,1.38,.34),'frame')
+    frame = tree(*rack)
+    stock = {k:(np.array(v),t) for k,v,t in hand(b)}
+    for uid,x,y,z,angle in bays():
+        v,t = stock[uid]
+        bounds(v,(-2.46,.46,-.34),(2.46,1.72,.34),uid)
+        load = tree(v,t)
+        for s in (-1,1):
+            for a,q in pads(uid):
+                for src,d in [(load,1),(frame,-1)]:
+                    h = src.ray_cast((x+s*a,y-d*.02,z+q),(0,d,0))[0]
+                    assert h and abs(h.y-y)<EPS,(uid,a,q,h)
+        others = tree(*combined([rack]+[m for k,m in stock.items() if k!=uid]))
+        for dy in np.linspace(EPS,.025,8):
+            assert not others.overlap(tree(v+[0,dy,0],t)),(uid,dy)
+        for d in np.linspace(0,.62,32):
+            assert not others.overlap(tree(v+[0,.025,d],t)),(uid,d)
+        # A clear ray to actual stock, including lower bays under a loaded tier.
+        eye = np.array([x,1.63,1.28])
+        for target in v[::7]:
+            if abs(target[0]-x)>.20 or abs(target[1]-y-.27)>.15:
+                continue
+            hit = load.ray_cast(eye,target-eye)
+            if hit[0] and others.ray_cast(eye,target-eye,hit[3])[0] is None:
+                print(uid,'visible at',np.round(hit[0],3))
+                break
+        else:
+            raise AssertionError(uid)
+    print('Eight independent aims, rubber contacts and pulls clear')
+
+
 if __name__=='__main__':
     sys.path.insert(0,str(HERE))
+    hand_rack()
     plate_rack()
     pit()
