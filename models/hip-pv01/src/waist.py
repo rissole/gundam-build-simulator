@@ -7,7 +7,7 @@ import bpy
 import bmesh
 import json
 import sys
-from math import cos, sin, pi, radians, atan2, hypot
+from math import cos, sin, pi, atan2, hypot, sqrt
 from pathlib import Path
 from mathutils import Vector, Matrix
 
@@ -19,7 +19,6 @@ from finish import finish
 
 game = json.loads((ROOT.parents[1] / 'game/workshop/assets/hip-workshop.json').read_text())
 D = bpy.data
-scene = bpy.context.scene
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
 F, S, G, O, B, R, C, T = 'Frame Steel Gap Ochre Bronze Red Chrome Rubber'.split()
@@ -244,7 +243,7 @@ def cradle():
         box((s*691,0,347),(28,880,68),F,4)
         box((0,s*439,351),(1360,26,62),F,4)
     for s in sides:
-        for x in (s*610,s*710):
+        for x in (s*611,s*709):
             ear = box((x,520,251),(16,112,140),F,3)
             cut(ear,drum((x,520,220),21,38,n=20,axis=X))
     part('PV-320__001')
@@ -262,7 +261,6 @@ def yoke():
     cut(shield,box((0,0,-198),(232,900,104)))
     drum((0,0,31),412,10,F,392,2,56)
     for s in sides:
-        # Openings through the dust shield let the stop lands into the bore.
         # Stop land inside the ring, clear of the parked cassette.
         pad = box((0,s*352,-263),(228,174,66),F,5,corner=25)
         for x in (-60,60):
@@ -273,6 +271,8 @@ def yoke():
         cheek = box((s*770,0,-18),(138,318,236),F,10,corner=45)
         seat = drum((s*775,0,0),145,130,F,80.5,6,44,X)
         cut(cheek,drum((s*770,0,0),81,200,n=44,axis=X))
+        for obj in (cheek,seat):
+            cut(obj,box((s*712,0,88),(42,106,192)))
         for t in sides:
             for d in sides:
                 for obj in (cheek,seat):
@@ -283,7 +283,7 @@ def yoke():
             drum((s*789,t*178,4),25,4,S,20,1,20,X)
             box((s*762,t*208,-75),(28,4,12),O,1)
         # Lower forks run tangentially off the deck.
-        for x in (610*s,710*s):
+        for x in (611*s,709*s):
             ear = box((x,469,-251),(16,170,96),F,3)
             cut(ear,drum((x,500,-250),21,44,n=20,axis=X))
         prism([(s*524,287),(s*593,207),(s*708,376),(s*601,401)],-295,-237,F,4)
@@ -362,20 +362,20 @@ def drive():
     drum((810,0,-367),41,50,G,0,3,20)
     drum((810,0,-339),56,14,B,0,2,20)
     case = box((886,0,-308),(290,304,48),F,6,corner=34)
-    motor = box((905,0,-258),(252,278,52),F,6,corner=46)
+    motor = box((905,0,-264),(252,278,40),F,6,corner=46)
     for x in (770,1010):
         for y in (-120,120):
             cut(case,drum((x,y,-307),14,70,n=12))
             drum((x,y,-247),25,74,F,14,2,16)
             cut(motor,drum((x,y,-258),26,80,n=16))
-    drum((904,0,-223),105,18,G,0,3,28)
-    drum((904,0,-212),97,4,S,0,1,28)
-    drum((904,0,-209),79,2,F,0,0,28)
+    drum((904,0,-235),105,18,G,0,3,28)
+    drum((904,0,-224),97,4,S,0,1,28)
+    drum((904,0,-221),79,2,F,0,0,28)
     for x,y in circle(87,6):
-        drum((904+x,y,-208),6,4,G,0,0,6)
+        drum((904+x,y,-220),6,4,G,0,0,6)
     box((1018,0,-407),(32,164,150),F,5,corner=10)
-    drum((960,0,-444),53,92,G,0,4,20,X)
-    drum((965,0,-444),46,86,F,0,4,20,X)
+    drum((960,0,-436),53,92,G,0,4,20,X)
+    drum((965,0,-436),46,86,F,0,4,20,X)
     box((1029,0,-267),(8,90,24),O,2)
 
     part('PV-301__001')
@@ -413,7 +413,8 @@ def journals():
         cap = drum((s*860,0,0),140,40,F,44,4,44,X)
         for t in sides:
             for d in sides:
-                cut(cap,drum((s*860,t*90,d*90),14,60,n=12,axis=X))
+                cut(cap,drum((s*860,t*90,d*90),25,60,n=24,axis=X))
+                drum((s*860,t*90,d*90),25,40,F,14,2,24,X)
         drum((s*879,0,0),104,2,S,48,0,36,X)
         drum((s*879,0,0),89,2,G,56,0,32,X)
         if s<0:
@@ -442,7 +443,7 @@ def keys():
         uid = f'PV-321__{i:03}'
         _, (x,y,z) = source(uid)
         block = box((x,y,z-10),(80,120,100),S,3,corner=9)
-        lead = prism([(-40,-60),(40,-60),(40,60),(-40,60)],40,60,B,1,Z,(x,y,z),.65)
+        lead = prism([(-40,-60),(40,-60),(40,60),(-40,60)],40,60,B,1,Z,(x,y,z),.75)
         for t in sides:
             for obj in (block,lead):
                 cut(obj,drum((x,y+t*30,z),7,150,n=12))
@@ -478,10 +479,10 @@ def cartridges():
         box(at(233,0,-52),(14,2,7),O,0,tilt)
         part(f'PV-330__{i:03}')
         for j,(y,z) in enumerate(((500,-250),(520,220))):
-            drum((x,y,z),20,120,C,0,1,20,X)
-            drum((x+58*s,y,z),27,4,S,0,1,16,X)
-            drum((x-58*s,y,z),25,4,O,13,0,16,X)
-            drum((x+59*s,y,z),11,2,G,0,0,6,X)
+            drum((x+2*s,y,z),20,108,C,0,1,20,X)
+            drum((x+59*s,y,z),27,2,S,0,1,16,X)
+            drum((x-56*s,y,z),20,8,O,13,1,16,X)
+            drum((x+57*s,y,z),20,2,G,0,0,16,X)
             part(f'PV-P40120__{(i-1)*2+j+1:03}')
 
 
@@ -514,37 +515,50 @@ def services():
 
 
 def liners():
-    # The accepted band liners belong to the installed stack only. Keep
+    # Band liners based on the daylight study belong to the installed stack. Keep
     # them out of the three transport envelopes and the loose stock.
     # Fixed returns beside PV-103, relieved for the outer bearing lugs.
     for s in sides:
-        box((s*923,0,-508),(224,1470,16),G,1)
+        floor = box((s*885,0,-495),(308,1470,8),G)
+        box((s*870,610,-203),(338,8,18),G)
+        box((s*1035,610,-260),(10,8,100),G)
+        box((s*773,-195,-443),(84,12,104),G)
+        box((s*734,-194,-439),(20,10,98),G)
+        box((s*730,-230,-485),(10,146,8),G)
+        box((s*734,-194,-377),(20,10,26),G)
         for t in sides:
-            box((s*771,t*454,-508),(80,562,16),G,1)
+            cut(floor,box((s*764,t*100,-495),(94,106,20)))
     part('liner-floor')
     # A rear wall above the pinion and two webs below the window sills.
-    box((0,-429,-100),(2020,16,166),G,1)
-    box((0,-429,-194),(1480,16,22),G,1)
+    box((0,-429,-100),(2049,16,166),G,1)
+    box((0,-429,-194),(1154,16,22),G,1)
+    for s in sides:
+        box((s*850,-203,-189),(300,8,12),G)
+        box((s*638,-204,-195),(132,10,22),G)
+        box((s*1007,-80,-189),(28,8,12),G)
+        box((s*997,-141,-189),(6,127,12),G)
+        box((s*702,-315,-189),(12,224,12),G)
     for s in sides:
         box((s*478,0,-106),(16,1380,158),G,1)
         box((s*478,0,-195),(16,1120,23),G,1)
         box((s*478,0,-213),(16,900,18),G,1)
         box((s*478,0,-221),(16,80,2),G)
-        box((s*921,-205,-167),(196,14,36),G,1)
-        box((s*910,-216,-191),(214,14,13),G,1)
-        box((s*921,-313,-166),(22,222,24),G,2)
-        for t in sides:
-            box((s*478,t*701,-54),(16,30,96),G,2)
+        # Return inside the fixed band's swept boundary. The arc at each
+        # end keeps the same radius as the daylight study at any lean.
+        arc = [(s*sqrt(723**2-h**2),h) for h in range(-185,1,5)]
+        prism([(-h,y) for y,h in [(s*650,-185)]+arc+[(s*650,0)]],-10,10,G,0,X)
+        box((0,s*580,-195),(20,242,22),G)
+        box((0,s*625,-170),(20,90,34),G)
     part('liner-yaw')
     for s in sides:
         # The moving band has a through window on each side.
         box((s*539,0,102),(16,580,420),G,2)
         box((s*539,0,316),(16,580,8),F,1)
-        box((s*1031,0,-125),(16,60,80),G,1)
-        box((s*1031,-338,105),(16,72,456),G,1)
-        box((s*1031,-170,-109),(16,340,24),G,1)
+        box((s*1031,0,-130),(16,60,102),G,1)
+        box((s*1031,-338,110),(16,72,444),G,1)
+        box((s*1031,-170,-106),(16,340,20),G,1)
         box((s*1009,0,337),(60,1470,24),G,2)
-        box((s*977,0,337),(6,320,22),G,1)
+        box((s*977.5,0,337),(3,320,22),G,1)
         box((0,s*730,337),(1960,18,24),G,1)
         for t in sides:
             box((s*1031,t*729,140),(16,18,370),G,1)
