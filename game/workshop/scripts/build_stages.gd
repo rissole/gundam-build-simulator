@@ -217,7 +217,7 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,model.assemblies.power_core.location=="loose" and model.assemblies.power_core.history.is_empty(),"Put the narrow keel rail back on its shelf.")
 		"core_coils":
 			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
-			_need(errors,model.milestone("power_core","ready"),"Finish the core shell's end rims.")
+			_need(errors,model.milestone("power_core","ready"),"Fit the front contact.")
 			_location(errors,"power_core","support:core_saddles")
 			for build in CORE_BUILDS:
 				_need(errors,model.assemblies[build].location=="loose" and model.assemblies[build].history.is_empty(),"Put the bare "+CORE_BUILDS[build]+" back on the waiting rack.")
@@ -225,7 +225,7 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
 			_need(errors,model.support_occupant("bulky_fixture").is_empty(),"Clear the heavy module rig.")
 			_location(errors,"core","support:core_store")
-			_need(errors,model.milestone("power_core","ready"),"Finish the core shell's end rims.")
+			_need(errors,model.milestone("power_core","ready"),"Fit the front contact.")
 		"booster_bands","booster_pumps","booster_rings","booster_chambers","booster_injectors","booster_casing","booster_pipes","booster_chamber_second","backpack":
 			var on_bed: bool=CHAMBER_BUILT.has(stage) or stage=="backpack"
 			for id in BOOSTER_CHAMBERS:
@@ -734,7 +734,29 @@ func _core_shell() -> String:
 	var error=command(_equipment("module_supports"),"template:core")
 	if error.is_empty():error=game.automation.suspend_at_station("power_core","core_saddles")
 	if not error.is_empty():return error
-	_fill("power_core")
+	return finish_core_shell()
+
+## Fill through each joint in order. The parent recipe alone skips assembly seats.
+func finish_core_shell(before: int = -1) -> String:
+	var shell: Dictionary = game.model.assemblies.power_core
+	var pages: Array = game.runtime.definition("power_core").manual
+	for i in pages.size():
+		if i == before:return ""
+		var page: Dictionary = pages[i]
+		for sid in page.slots:
+			if not shell.slots[sid].is_empty():continue
+			var slot: Dictionary = game.model.slot_definition("power_core",sid)
+			if not slot.has("assembly"):continue
+			var build: String = "core_"+sid
+			var error: String
+			if game.runtime.definition(build).get("bench_span",false):
+				error = _bench_build(build,game.build_label(build))
+			else:
+				error = _on_stand(build)
+				if error.is_empty():_fill(build)
+			if error.is_empty():error = _mount_cylinder(build,"power_core",sid)
+			if not error.is_empty():return error
+		_fill("power_core",page.slots)
 	return "" if game.model.milestone("power_core","ready") else "power_core: the supplied pieces are not complete."
 
 ## The core's coils, leads and earth cap, each built on a free workbench stand

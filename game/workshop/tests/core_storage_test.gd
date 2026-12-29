@@ -7,6 +7,7 @@ const Rack = preload("res://scripts/waiting_rack.gd")
 func run() -> void:
 	setup()
 	shelves()
+	stock_core_test_bays()
 	await frames(2)
 	drawer_proof()
 	distant_colours()
@@ -16,7 +17,7 @@ func run() -> void:
 	aimed()
 	for family in ["PC-203","PC-501","PC-420","PC-207","PC-416"]:
 		await frames(1)
-		collect_from_shelf(family,family+"__001") if game.model.count_at(game.storage.by_family[family],"bin")==1 else take(family)
+		collect_from_shelf(family,game.model.find_item(game.storage.by_family[family],"bin")) if game.model.count_at(game.storage.by_family[family],"bin")==1 else take(family)
 	await waiting_rack()
 	var passed := checks.all(func(c):return c.passed)
 	print("CORE_STORAGE ","PASS " if passed else "FAIL ",checks.size()," checks")
@@ -204,10 +205,10 @@ func core_bins() -> Array:
 func shelves() -> void:
 	var stocked: Array = Core.data().items.filter(func(item):return game.model.items[item.instance_id].location=="bin")
 	var homeless: Array = Core.data().parts.keys().filter(func(kind):return not game.bins.has(kind))
-	# Each coil, lead and cap starts from its own first piece, which waits on the rack, and
+	# Each bench build starts from its own first piece, which waits on the rack, and
 	# the shell from its narrow keel rail, on its shelf.
 	var begun: int = game.config.builds.filter(func(build):return build.id.begins_with("core_") or build.id=="power_core").size()
-	expect(begun==10 and stocked.size()==770-begun and homeless==["pc-309"] and hall.same_stock=={"PC-309":"PC-307"},"All 770 pieces are stocked or begin a build, each number in its place; the outer winding is on the inner one's reel: %d %s"%[stocked.size(),str(homeless)])
+	expect(begun==17 and stocked.size()==770-begun and homeless==["pc-309"] and hall.same_stock=={"PC-309":"PC-307"},"All 770 pieces are stocked or begin a build, each number in its place; the outer winding is on the inner one's reel: %d %s"%[stocked.size(),str(homeless)])
 	var hidden := []
 	var loose := []
 	for kind in core_bins():

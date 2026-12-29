@@ -23,6 +23,7 @@ const NO_BASELINE = ["orientation","chest","chest_racks"]
 
 func run() -> void:
 	setup()
+	stock_core_test_bays()
 	card_aim()
 	var totals := shelf_aim(MAIN.keys().filter(func(section):return section not in DEEP))
 	var right: int = totals.foot_2[0]+totals.core_works[0]

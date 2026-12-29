@@ -117,6 +117,12 @@ ROUTINE = (
     'chest_base_spine_input_test',  # The chest base's spine blocks and heads flown from the chest rack down over the tie rods, and its front floor, by real input.
     'chest_base_hand_input_test',  # The chest base's hand-built pages by real input: every piece from its shelf into its place on the raised chest lift.
     'leg_engine_storage_test',  # Aisles 1 and 5: loose EA parts on their shelves, EB prepared on its stand.
+    'core_nose_input_test',
+    'core_cradles_input_test',
+    'core_upstands_input_test',
+    'core_panel_input_test',
+    'core_ring_input_test',
+    'core_contact_input_test',
     'core_shell_input_test',  # The core shell by real input: INSERT, the narrow keel rail onto the saddles and off, all three pages, refusals, save and load.
     'core_recovery_test',  # Shell before the crane, backpack inserts after it, including saves with a partial or finished shell trapped on the rig.
     'core_clamps_input_test',  # The core's lid clamps by real input: INSERT, the grip, Down and Up, every refusal, and what the backpack and the crane wait for.
@@ -403,6 +409,12 @@ STAGED = {
     'core_pages_lit_test': 'core_shell',
     'core_crane_ends_test': 'core',
     'core_clamps_input_test': 'core_shell',
+    'core_nose_input_test': 'core_shell',
+    'core_cradles_input_test': 'core_shell',
+    'core_upstands_input_test': 'core_shell',
+    'core_panel_input_test': 'core_shell',
+    'core_ring_input_test': 'core_shell',
+    'core_contact_input_test': 'core_shell',
     'core_shell_input_test': 'core_shell',
     'core_recovery_test': 'core_shell',
     'hangar_shell_clear_test': 'foot',
@@ -653,7 +665,11 @@ CUE_WALKS = {
     'cue_chest_mounts_2': 'chest_mounts:9:16',
     'cue_chest_mounts_3': 'chest_mounts:17:9999',
     'cue_chest_ribs': 'chest_ribs',
-    'cue_core_shell': 'core_shell',
+    'cue_core_shell': 'core_shell:1:6',
+    'cue_core_shell_beds': 'core_shell:7:11',
+    'cue_core_shell_panel': 'core_shell:12:15',
+    'cue_core_shell_ring': 'core_shell:16:25',
+    'cue_core_shell_contact': 'core_shell:26:9999',
     'cue_core_coils_1': 'core_coils:1:11',
     'cue_core_coils_2': 'core_coils:12:23',
     'cue_core_coils_3': 'core_coils:24:32',

@@ -81,7 +81,7 @@ func on_its_stand() -> void:
 	stand = Vector3.ZERO
 	await frames(6)
 	expect(at(SHELL) == "support:"+Saddles.STAND and game.runtime.node(SHELL).global_transform.is_equal_approx(saddles.places[Saddles.STAND]),"with the prepared core on the rig the shell stands on the stand: "+at(SHELL))
-	expect(game.model.milestone(SHELL,"ready"),"and it is still whole")
+	expect(game.model.milestone(SHELL,"rims"),"and it is still whole")
 	game.model.assemblies.core.location = "support:core_store";supports.source_release = 1.0;supports._pose()
 	await frames(6)
 	expect(at(SHELL) == "support:"+Saddles.RIG,"the core back on its stand, the shell is back on the rig: "+at(SHELL))

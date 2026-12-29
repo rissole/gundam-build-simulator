@@ -175,7 +175,7 @@
       "title": "Power core shell",
       "group": "torso",
       "modules": ["core"],
-      "you_do": "Lay the keel rails, bottom skin and end rims on the heavy module rig."
+      "you_do": "Build the shell on the heavy module rig and bolt in the front contact."
     },
     {
       "id": "core_coils",

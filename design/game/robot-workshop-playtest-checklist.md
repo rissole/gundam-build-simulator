@@ -743,16 +743,53 @@ and says what is missing ("M8 × 25 screw missing"). Open for you: the finished 
 
 New refusal on 27 December at the crane before the shell is complete — “Finish the core shell first.” This applies to forward pickup only. A core already on the magnets can still return. Older saves with the core delivered first move the shell to its stand intact.
 
-A new stage: the first half of the power core's shell, built by hand on the heavy module rig. Tests with real keys and mouse are green and pictures inspected; not played.
+The original three steps had input checks and pictures. The chapter now continues through the front contact. Player feedback is still open.
 
 All items: **Load** "Power core shell" (`./play.command -- --stage=core_shell`).
 
-- [ ] **Go to** POWER CORE SHELL · STEP 1 OF 3, "Keel rails": press INSERT, fetch both rails and set them on the rig. **Judge:** did you find where each rail goes without help?
-- [ ] **Go to** STEP 2 OF 3, "Bottom skin": lay the skin and bolt it down. **Judge:** does laying the curved skin feel like handling a big heavy sheet?
-- [ ] **Go to** STEP 3 OF 3, "End rims": stand both rims and close the rim cramps. **Judge:** are the cramps fun or fiddly?
+- [ ] **Go to** POWER CORE SHELL · STEP 1 OF 30, "Keel rails": press INSERT, fetch both rails and set them on the rig. **Judge:** did you find where each rail goes without help?
+- [ ] **Go to** STEP 2 OF 30, "Bottom skin": lay the skin and bolt it down. **Judge:** does laying the curved skin feel like handling a big heavy sheet?
+- [ ] **Go to** STEP 3 OF 30, "End rims": stand both rims and close the rim cramps. **Judge:** are the cramps fun or fiddly?
 - [ ] The dark slab with the yellow INSERT button beside the rig is still an old box; on the look list.
 
 New text, to object to in play: "Core shell" (was "PC-201 · Core shell"), "Set the narrow keel rail, then the wide keel rail, on the heavy module rig.", "Lay the bottom skin over both keel rails and bolt it down.", "Stand a bottom rim at each end of the bottom skin and fasten both rims with the rim cramps.", "Finish the core shell's end rims."
+
+### Shell through the front contact, 30 December
+
+Load “Power core shell” (`./play.command -- --stage=core_shell`). In POWER CORE SHELL the first three steps lead straight into the bench work.
+
+- [ ] Go to STEP 4 OF 30, “Keyed plug”. **Judge** Does the cue lead you from the end rims to the nose disc on the waiting rack?
+- [ ] Go to STEP 8 OF 30, “Cradle walls”. **Judge** Can you tell which way the cradle wedges go in?
+- [ ] Go to STEP 15 OF 30, “Far panel”. **Judge** Can you see where to land the panel across the shell?
+- [ ] Go to STEP 25 OF 30, “Rear ring”. **Judge** Can you find the hinge quarter first?
+- [ ] Go to STEP 30 OF 30, “Front contact”. **Judge** Can you see the blade meet the fork?
+
+Stage summary changed from “Lay the keel rails, bottom skin and end rims on the heavy module rig.” to “Build the shell on the heavy module rig and bolt in the front contact.”
+Stage refusal changed from “Finish the core shell's end rims.” to “Fit the front contact.”
+New build names include “Nose”, “Far panel”, “Hinge quarter”, “Ring quarter” and “Front contact”.
+New page titles and goals, with repeated quarter steps listed once.
+
+- **Keyed plug** Slide the nose plug into the disc, fit the key inside and tighten the ring nut.
+- **Plug contact** Push a bush into each end. Fit the stud from outside, then the fork and thin nut.
+- **Nose** Lower the nose inside the front rim and screw the nose down from inside.
+- **Coil saddles** Bolt down the four coil saddles and screw a dog into each saddle.
+- **Cradle walls** Slide the cradle walls over the saddle tabs and tap the wedges down.
+- **Coil rubbers** Press the rubber buttons into the cradle walls.
+- **Upstands** Screw the far and near upstands to the bottom skin.
+- **Red mark** Tap the red mark into the outer slot.
+- **Panel skin and rims** Set the side rims in the skin and fasten the rim cramps.
+- **Hoop ribs** Seat the hoop ribs and lock each rib with two quarter-turn studs.
+- **Catch keepers** Screw the catch keepers into the pockets.
+- **Far panel** Lift the panel over the shell and bolt the panel to the far upstands.
+- **Latch sleeves** Press both latch sleeves outwards from the well.
+- **Dock bolt** Insert the dock bolt from behind and snap the keeper onto the front.
+- **Hinge bushes** Press the hinge bushes into the two pockets.
+- **Rear ring** Fit the hinge quarter, then the bottom, near and top quarters. Pin and bolt the ring.
+- **Foot and plate** Bolt the contact plate to the contact foot.
+- **Holders and bars** Fit the holders from behind and secure the copper bars with four nuts.
+- **Sprung contacts** Load each holder with a spring and pin, then snap on the ring.
+- **Lead terminal** Screw the lead terminal to the end of the bar.
+- **Front contact** Lower the contact blade into the plug fork and bolt down the foot.
 
 ## Crane teleporter — 2026-12-26
 

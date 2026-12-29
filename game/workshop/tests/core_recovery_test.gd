@@ -26,7 +26,7 @@ func run() -> void:
 	rails()
 	held_at_store()
 	var partial: Dictionary = game.save.normalised_model()
-	Staging.fill(game,SHELL)
+	expect(Stages.new(game).finish_core_shell().is_empty(),"fit the shell through the front contact")
 	expect(game.model.milestone(SHELL,"ready") and crane.ride._pickup_error().is_empty(),"the shell alone opens the trip, before the coils")
 	var finished: Dictionary = game.save.normalised_model()
 	var error: String = stages._core()
@@ -36,7 +36,7 @@ func run() -> void:
 		await backpack("shell first",finished)
 		await reload(delivered,partial,"both rails trapped")
 		expect(not game.model.milestone(SHELL,"ready"),"the recovered pair stays unfinished")
-		Staging.fill(game,SHELL)
+		expect(Stages.new(game).finish_core_shell().is_empty(),"fit the shell through the front contact")
 		expect(game.model.milestone(SHELL,"ready"),"the rest can be fitted on the stand after exchanging inserts")
 		await reload(delivered,finished,"finished shell trapped")
 		await reload(delivered,unstarted,"core first")
@@ -56,15 +56,16 @@ func rails() -> void:
 func reload(delivered: Dictionary, earlier: Dictionary, label: String) -> void:
 	var save: Dictionary = delivered.duplicate(true)
 	for key in ["items","pockets","selected_pocket"]:save.model[key]=earlier[key]
-	save.model.assemblies.power_core=earlier.assemblies.power_core
+	for id in earlier.assemblies:
+		if id == SHELL or id.begins_with("core_"):save.model.assemblies[id]=earlier.assemblies[id]
 	expect(game.save.write(save).is_empty() and game.save.load_saved(),label+" reloads: "+Save.notice)
 	if earlier.assemblies.power_core.location=="loose":
 		# Even with its old stand fully retracted, a late shell can go there.
 		await frames(40)
 		expect(at(SHELL)=="loose" and supports.template=="core","the unstarted shell stays on its shelf")
 		rails()
-		Staging.fill(game,SHELL)
-		expect(game.model.milestone(SHELL,"ready"),"all 29 pieces can still go on after delivery")
+		expect(Stages.new(game).finish_core_shell().is_empty(),"fit the shell through the front contact")
+		expect(game.model.milestone(SHELL,"ready"),"all 224 pieces can still go on after delivery")
 		await backpack(label,delivered.model)
 	else:
 		await backpack(label,earlier)

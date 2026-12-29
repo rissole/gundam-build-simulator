@@ -29,14 +29,14 @@ func pages(data: Dictionary) -> void:
 	var model := AssemblyModel.new()
 	# The shell's washers and bolts are the workshop's own standard hardware.
 	var hardware: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/pitch-actuator-definitions.json")).parts
-	for kind in ["w-12","h-12040"]:data.parts[kind] = hardware[kind]
+	for kind in ["w-12","h-12030","h-12040","h-12050"]:data.parts[kind] = hardware[kind]
 	var errors: Array = model.configure(data,{"version":1,"parts":data.items,"parents":[],"builds":data.builds})
 	expect(errors.is_empty(),"the playable core data configures: "+str(errors.slice(0,4)))
 	if not errors.is_empty():return
-	expect(data.items.size() == 146 and data.builds.size() == 10,"146 pieces make ten builds")
-	expect(data.items.filter(func(item):return model.assemblies[SHELL].slots.has(item.instance_id)).size() == 29,"29 of them the shell")
+	expect(data.items.size() == 341 and data.builds.size() == 17,"341 pieces make seventeen builds")
+	expect(data.items.filter(func(item):return model.assemblies[SHELL].slots.has(item.instance_id)).size() == 131,"131 direct shell parts")
 	var used := 0
-	for build in data.builds:
+	for build in data.builds.filter(func(b):return b.id!=SHELL)+data.builds.filter(func(b):return b.id==SHELL):
 		var definition: Dictionary = data.assemblies[build.definition]
 		var paged: Array = [definition.root_slot]
 		for page in definition.manual:paged.append_array(page.slots)
@@ -46,12 +46,18 @@ func pages(data: Dictionary) -> void:
 		var error: String = model.move_assembly(build.id,"station:prep")
 		for page in definition.manual:
 			for objective in page.objectives:
+				if objective.op=="seat" and error.is_empty():
+					var child: String="core_"+objective.slot
+					error=model.move_assembly(child,"held")
+					if error.is_empty():
+						var result=model.install(SHELL,objective.slot,child)
+						if not result.ok:error=result.error
 				for sid in objective.get("slots",[]):
 					if error.is_empty():error = fit(model,build.id,sid)
 		expect(error.is_empty() and model.milestone(build.id,"ready"),build.id+" goes together in page order "+error)
 		used += 1+model.assemblies[build.id].history.size()
 		model.move_assembly(build.id,"loose")
-	expect(used == 146 and data.items.all(func(item):return model.items[item.instance_id].owner != ""),"the ten builds use every piece")
+	expect(used == 341+7 and data.items.all(func(item):return model.items[item.instance_id].owner != ""),"the seventeen builds use every piece")
 
 ## A slot and its manual page name a mesh by a source id of their own: an item's
 ## id draws that item, and the inner winding's stock is a reel.
@@ -64,7 +70,7 @@ func names(data: Dictionary) -> void:
 	var shown := 0
 	for name in data.assemblies:
 		var definition: Dictionary = data.assemblies[name]
-		var named: Array = definition.slots.values().map(func(slot):return slot.pose_source)
+		var named: Array = definition.slots.values().filter(func(slot):return slot.has("pose_source")).map(func(slot):return slot.pose_source)
 		for page in definition.manual:
 			for view in page.diagram_views:
 				named.append_array(view.sources+view.context)
@@ -97,7 +103,8 @@ func stage(data: Dictionary) -> void:
 	var game: Node = await boot_workshop("core_coils")
 	var stocked: Array = data.parts.keys().filter(func(kind):return kind != "pc-309")
 	# At this stage the shell is built: its pieces are on it.
-	var used: Array = game.model.assemblies[SHELL].slots.values()
+	var used: Array = []
+	for owner in game.runtime.descendants(SHELL):used.append_array(game.model.assemblies[owner].slots.values())
 	var missing: Array = stocked.filter(func(kind):return not game.bins.has(kind) or game.model.count_at(kind,"bin")+game.model.count_at(kind,"pocket") < data.items.filter(func(item):return item.kind == kind and item.instance_id not in used and not data.builds.any(func(build):return build.base == item.instance_id)).size())
 	expect(missing.is_empty(),"every piece to fetch is on the core shelves: "+str(missing))
 	expect(not game.bins.has("pc-309"),"the outer strip has no shelf place: it comes off the inner one's reel")
@@ -128,12 +135,19 @@ func stage(data: Dictionary) -> void:
 		var definition: Dictionary = data.assemblies[build.definition]
 		if not game.model.milestone(build.id,"ready"):unfinished.append(build.id)
 		var body: Node3D = game.bodies[build.id]
-		if build.id != SHELL and not preload("res://scripts/waiting_rack.gd").holds(game,build.id):astray.append("%s %s" % [build.id,str(body.global_position)])
+		if build.id.begins_with("core_coil") or build.id.begins_with("core_lead") or build.id=="core_cap":
+			if not preload("res://scripts/waiting_rack.gd").holds(game,build.id):astray.append("%s %s" % [build.id,str(body.global_position)])
+		elif build.id!=SHELL and assembly.parent!=SHELL:astray.append(build.id)
 		var frame: Transform3D = Core.seat(definition.slots[definition.root_slot].pose_source)
 		for sid in definition.slots:
+			if definition.slots[sid].has("assembly"):
+				var root: String = game.model.assemblies[assembly.slots[sid]].slots[game.runtime.definition(assembly.slots[sid]).root_slot]
+				var seat: Transform3D = frame*game.runtime.local_slot_pose(build.id,sid)
+				if seat.origin.distance_to(Core.seat(root).origin)>.00002 or not seat.basis.is_equal_approx(Core.seat(root).basis):misplaced.append(sid)
+				continue
 			var expected: Transform3D = frame.affine_inverse()*Core.seat(definition.slots[sid].pose_source)
 			if not game.runtime.local_slot_pose(build.id,sid).is_equal_approx(expected):misplaced.append(build.id+"/"+sid)
-	expect(unfinished.is_empty(),"all ten builds are finished "+str(unfinished))
+	expect(unfinished.is_empty(),"all seventeen builds are finished "+str(unfinished))
 	expect(astray.is_empty(),"the nine from the benches stand in their places on the waiting rack "+str(astray))
 	var saddles: Node = game.equipment.get_equipment("core_saddles")
 	expect(game.model.assemblies[SHELL].location == "support:"+saddles.RIG and game.bodies[SHELL].global_transform.is_equal_approx(saddles.places[saddles.RIG]),"and the shell on the heavy module rig: "+str(game.model.assemblies[SHELL].location))
