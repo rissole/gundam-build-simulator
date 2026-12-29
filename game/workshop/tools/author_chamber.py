@@ -24,6 +24,7 @@ CHAMBERS = "Booster chambers"
 INJECTORS = "Booster injectors"
 CASING = "Booster air casing"
 PIPES = "Booster engine pipes"
+VALVE = "Booster main valve"
 SECOND = "Second booster chamber"
 # The flares' solids by height on the engine axis: [from, to, radius, radius at the top].
 FLARE = [(-1.935,-1.90,.478,.478), (-1.90,-1.73,.385,.362), (-1.73,-1.54,.338,.264),
@@ -238,6 +239,20 @@ def chamber_solids(family, height):
     return []
 
 
+def valve_solids(family):
+    """The main valve's body and its actuator, a little slimmer than drawn, the body's bore open: it
+    stands on the fuel elbow, its actuator towards the engine's axis at 45 degrees."""
+    turned = dict(rotation_degrees=[0,45,0])
+    along = lambda out,up,centre:vec([(centre+out)*math.sqrt(.5),up,-(centre+out)*math.sqrt(.5)])
+    if family=="BP-185":
+        ring = lambda low,high,radius,bore:dict(type="ring",radius=radius,far=radius,bore=bore,height=round(high-low,4),position=along(0,(low+high)/2-.006,.01146))
+        return [ring(-.038,-.020,.044,.0345),ring(-.020,.038,.044,.0296),ring(.038,.050,.075,.0296),
+                dict(type="box",size=[.026,.036,.080],position=along(-.0455,-.006,.01146),**turned)]
+    if family=="BP-189":
+        return [dict(type="box",size=[.006,.040,.080],position=along(.0416,0,0),**turned),dict(type="box",size=[.094,.050,.050],position=along(-.0100,0,0),**turned)]
+    return []
+
+
 # The runs of the elbows and the two pipes, on the engine's radius at their bearing: [bearing, radius, height] each.
 RUNS = {"BP-174": [(45,.2546,-.975),(45,.2546,-1.02),(45,.300,-1.02)], "BP-175": [(225,.2546,-.91),(225,.2546,-1.02),(225,.300,-1.02)],
         "BP-180": [(45,.350,-1.03),(45,.350,-1.09),(45,.328,-1.17),(45,.328,-1.278)],
@@ -344,10 +359,39 @@ def crossover(reg, page):
                 station_hold=dict(rotation_degrees=angles(upright),position=[0,0,0]),handling=dict(distance=.8),slots=slots,manual=manual)
 
 
+def valve(reg, page):
+    """The main valve of either chamber on a workbench, its open mouth to the player: the spindle goes
+    across the bore and the disc is screwed to it, then swung open by hand (scripts/chamber_valve.gd)."""
+    seats = defaultdict(list)
+    for uid in page["slots"]:
+        seats[reg["sources"][uid]["seat"]].append(uid)
+    (root,), (spindle,), (disc,), screws = [seats[key] for key in ("BP-185","BP-188","BP-187","H-06016@disc")]
+    slots = {}
+    for uid, before in [(root,None),(spindle,root),(disc,spindle)]+[(uid,disc) for uid in screws]:
+        s = reg["sources"][uid]
+        kind = reg["shared_kinds"].get(s["family"],s["family"].lower())
+        slots[uid] = dict(accepts=kind,label=SHARED[kind] if kind in SHARED else reg["parts"][kind]["title"],pose_source=uid,
+                          requires=[before] if before else [],collision_shapes=valve_solids(s["family"]))
+        if before:
+            slots[uid]["render"] = "separate"     # swung open by hand
+    fit = lambda *sids:dict(op="fit",slots=list(sids))
+    pivot = vec(minus(reg["sources"][disc]["position"],reg["sources"][root]["position"]))
+    manual = [dict(title="Valve disc",goal="Set the valve body on a workbench. Slide the spindle through, screw the disc to it and swing the disc open.",
+                   slots=[spindle,disc]+screws,view="components",
+                   objectives=[fit(spindle),fit(disc),fit(*screws),
+                               dict(op="operate",machine="chamber_valve",command="open",completed_by=dict(machine="chamber_valve",owner="@self",turned="open"))],
+                   diagram_views=[dict(title="Valve disc",sources=[root,spindle,disc]+screws,context=[],direction=[-.2,1,.75],up=[0,1,0],
+                                       offsets={spindle:vec([-.10*math.sqrt(.5),0,.10*math.sqrt(.5)]),disc:[0,.10,0],**{uid:[0,.15,0] for uid in screws}},context_padding=.04)])]
+    return dict(title="Main valve",carry_class="hand",interaction="components",root_slot=root,frame_source=root,
+                work_locations=["station"],milestones=dict(ready=[root,spindle,disc]+screws),
+                station_hold=dict(rotation_degrees=[0,0,0],position=[0,0,0]),handling=dict(distance=.8),slots=slots,manual=manual,
+                valve=dict(axis=vec([math.sqrt(.5),0,-math.sqrt(.5)]),pivot=pivot,turns=[spindle,disc]+screws,disc=disc,screws=screws))
+
+
 def chamber(reg, unit, pages):
     """One flare on its pads on the low bed, the way up it is drawn (WB3)."""
     name = "booster_chamber_"+str(unit)
-    pages, inner, (swirl, plate, cover, casing, pipes, mount, lines) = pages[:2], pages[2:4], pages[4:]
+    pages, inner, (swirl, plate, cover, casing, pipes, mount, lines, main) = pages[:2], pages[2:4], pages[4:]
     ids = [slot for page in pages for slot in page["slots"]]
     groups = defaultdict(list)
     for uid in ids:
@@ -533,14 +577,39 @@ def chamber(reg, unit, pages):
                        objectives=[placed("BP-179","BP-184"),placed("BP-182"),placed("BP-183"),placed("BP-180","BP-181"),work("tighten")],
                        diagram_views=[v for title,side,way in zip(("Fuel pipe","Hot-gas pipe"),sides,([.35,.35,-1],[-.35,.35,1]))
                                       for v in view(title,side,casing["slots"]+first+groups["BP-174"]+groups["BP-175"],way,{uid:apart[uid] for uid in side})]))
+    # The main valve stands on the fuel elbow over its round seal. The staple holds it there from under
+    # the actuator, which hides the disc.
+    groups = defaultdict(list)
+    for uid in main["slots"]:
+        groups[reg["sources"][uid]["seat"]].append(uid)
+    body = reg["sources"][groups["BP-185"][0]]["position"]
+    seal, staple, motor = [groups[key][0] for key in ("OR-068","BP-186","BP-189")]
+    slots["valve"] = dict(requires=[seal],assembly="booster_valve",milestone="ready",label="Main valve",
+                          snap_position=vec([body[0],body[1]-centre,body[2]]),snap_rotation_degrees=[0,0,0],
+                          target=vec([body[0],-.900-centre,body[2]]))
+    bolts = groups["H-06016@valve"]
+    for uid, before in [(seal,list(through)),(staple,["valve"]),(motor,[staple])]+[(uid,[motor]) for uid in bolts]:
+        s = reg["sources"][uid]
+        kind = reg["shared_kinds"].get(s["family"],s["family"].lower())
+        slots[uid] = dict(accepts=kind,label=SHARED[kind] if kind in SHARED else reg["parts"][kind]["title"],pose_source=uid,requires=before)
+        if kind not in SHARED:
+            slots[uid]["collision_shapes"] = valve_solids(s["family"])
+    inward = lambda far:vec([-far*math.sqrt(.5),0,far*math.sqrt(.5)])
+    apart = {seal:[0,.05,0],staple:inward(.14),motor:inward(.20),**{uid:inward(.32) for uid in bolts}}
+    housed = [uid for uid in main["slots"] if uid not in [seal,staple,motor]+bolts]
+    manual.append(dict(title=main["title"],goal="Stretch the round seal onto the fuel elbow. Seat the main valve over it, push in the staple and screw the actuator on.",
+                       slots=[seal,"valve",staple,motor]+bolts,view="components",
+                       objectives=[dict(op="fit",slots=[seal]),dict(op="seat",slot="valve"),dict(op="fit",slots=[staple]),dict(op="fit",slots=[motor]),dict(op="fit",slots=bolts)],
+                       diagram_views=view(main["title"],main["slots"],casing["slots"]+mount["slots"],[-.7,.75,.35],{**apart,**{uid:[0,.12,0] for uid in housed}})))
+    piped = cased+mount["slots"]+lines["slots"]
     support = "chamber_bed_"+str(unit)
     # The drawing's height on the engine axis, stood on the pads by the flare's wide end.
     home = [chamber_storage.FLARES[unit-1], round(chamber_storage.PAD-FLARE[0][0]+reg["sources"][root]["position"][1],5), chamber_storage.ROW_Z]
     parent = dict(id=name,definition=name,label="Booster chamber",base=root,location="support:"+support,
                   home=home,home_rotation_degrees=[0,0,0])
     assembly = dict(title="Booster chamber",carry_class="equipment",interaction="components",root_slot=root,
-                    frame_source=root,render_groups=True,milestones=dict(lined=[root]+lined,closed=[root]+closed,cased=[root]+cased,ready=list(slots)),slots=slots,manual=manual,
-                    chamber=dict(jacket="jacket",inner=["jacket","liner","swirler","crossover_1","crossover_2"],locks=locks,
+                    frame_source=root,render_groups=True,milestones=dict(lined=[root]+lined,closed=[root]+closed,cased=[root]+cased,piped=[root]+piped,ready=list(slots)),slots=slots,manual=manual,
+                    chamber=dict(jacket="jacket",inner=["jacket","liner","swirler","crossover_1","crossover_2","valve"],locks=locks,
                                  band=band,band_screws=band_screws,vanes=groups["BP-178"],
                                  nuts={nut:pipe for pipe,nuts in through.items() for nut in nuts}))
     return parent,assembly,support
@@ -589,7 +658,7 @@ def generate():
         assemblies[build["id"]] = assembly
         steps.extend([[build["id"],i] for i in range(2)])
     for unit in (1,2):
-        pages = [p for p in reg["order"] if p["sub"]=="chamber" and p["unit"]==unit and p["page"] in ("c3","c4","c5","c6","c7","c8","c9","c10","c11","c12","c13")]
+        pages = [p for p in reg["order"] if p["sub"]=="chamber" and p["unit"]==unit and p["page"] in ("c3","c4","c5","c6","c7","c8","c9","c10","c11","c12","c13","c14")]
         for uid in (uid for page in pages for uid in page["slots"]):
             s = sources[uid] = reg["sources"][uid]
             keep[s["model"]][s["node"]] = s["node"]
@@ -626,6 +695,11 @@ def generate():
                                home=[0,0,0],home_rotation_degrees=[0,0,0],home_shelf=True,home_aside=round(.195*(2.5-n),4)))
             steps_here.append([f"booster_crossover_{n}",0])
         steps_here.extend([[parent["id"],i] for i in (7,8,9)])
+        page = pages[11]
+        assemblies.setdefault("booster_valve",valve(reg,page))
+        builds.append(dict(id=f"booster_valve_{unit}",definition="booster_valve",label="Main valve",base=next(uid for uid in page["slots"] if sources[uid]["family"]=="BP-185"),
+                           home=[0,0,0],home_rotation_degrees=[0,0,0],home_shelf=True,home_aside=round(.12*(2*unit-3),2)))
+        steps_here.extend([[f"booster_valve_{unit}",0],[parent["id"],10]])
     for key,wanted in keep.items():
         path = ROOT / reg["models"][key]
         game_path = path
@@ -644,7 +718,7 @@ def generate():
     # The first chamber in parts, each with its own stage, then the second whole, for its Swap.
     chapters(lines,[("booster_rings",TITLE,steps),("booster_chambers",CHAMBERS,chamber_steps[1][:6]),
                     ("booster_injectors",INJECTORS,chamber_steps[1][6:9]),
-                    ("booster_casing",CASING,chamber_steps[1][9:13]),("booster_pipes",PIPES,chamber_steps[1][13:]),("booster_chamber_second",SECOND,chamber_steps[2])])
+                    ("booster_casing",CASING,chamber_steps[1][9:13]),("booster_pipes",PIPES,chamber_steps[1][13:15]),("booster_valve",VALVE,chamber_steps[1][15:]),("booster_chamber_second",SECOND,chamber_steps[2])])
     files[path] = ("\n".join(lines)+"\n").encode()
     return files
 
@@ -658,4 +732,4 @@ if __name__ == "__main__":
             assert path.exists() and path.read_bytes() == data, path
         else:
             path.write_bytes(data)
-    print("CHAMBER 2 × 13 ring pieces and 2 × 120 chamber pieces, 33 pages", "OK" if args.check else "written")
+    print("CHAMBER 2 × 13 ring pieces and 2 × 130 chamber pieces, 36 pages", "OK" if args.check else "written")

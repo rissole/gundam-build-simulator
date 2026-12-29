@@ -221,6 +221,9 @@ func run() -> void:
 	var chambers=machine(preload("res://scripts/chamber_build.gd"),"chamber_build")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("chamber"):chambers.chambers[owner]={"made":{"turn":true,"drive":true,"tighten":true},"drawn":{},"spec":game.runtime.definition(owner).chamber}
+	var valve=machine(preload("res://scripts/chamber_valve.gd"),"chamber_valve")
+	for owner in game.model.assemblies:
+		if game.runtime.definition(owner).has("valve"):valve.valves[owner]={"made":{"open":true}}
 	var pump=machine(preload("res://scripts/pump_drive.gd"),"pump_drive")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("pump"):pump.pumps[owner]={"made":{"spin":true,"lock":true,"invert":true}}
