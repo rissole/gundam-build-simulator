@@ -18,7 +18,8 @@ static var ALL: Array = DATA.stages.map(func(s):return str(s.id))
 static var ORIENTATION_STAGES: Array = DATA.stages.filter(func(s):return s.group=="orientation").map(func(s):return str(s.id))
 ## The left foot is built before the robot structure's first stage.
 static var FOOT_STAGES: Array = DATA.stages.filter(func(s):return s.group=="foot").map(func(s):return str(s.id))
-static var STAGES: Array = ALL.filter(func(id):return id not in FOOT_STAGES and id not in ORIENTATION_STAGES)
+static var SEQUENCE: Array = DATA.stages.filter(func(s):return not s.get("standalone",false)).map(func(s):return str(s.id))
+static var STAGES: Array = SEQUENCE.filter(func(id):return id not in FOOT_STAGES and id not in ORIENTATION_STAGES)
 static var TITLES: Dictionary = _titles()
 ## The hip's child assemblies built on the heavy module rig (hip-build-design.md).
 const HIP_BUILDS = ["socket_l","socket_r","keel","yaw","lean"]
@@ -76,13 +77,13 @@ static func stage_flag(user_args: Array) -> String:
 		if str(arg).begins_with("--stage="):return str(arg).trim_prefix("--stage=")
 	return ""
 
-func stages() -> Array:return ALL
+func stages() -> Array:return SEQUENCE
 
 ## Errors describing why the workshop is not at the start of stage.
 func stage_errors(stage: String) -> Array[String]:
 	var errors: Array[String]=[]
 	if not is_instance_valid(game):return ["Stages require the robot workshop."]
-	if stage not in stages():return ["Unknown stage: "+stage]
+	if stage not in ALL:return ["Unknown stage: "+stage]
 	var model=game.model;var rail=_equipment("leg_rail");var carrier=_equipment("foot_carrier")
 	var fixture=_equipment("module_supports");var crane=_equipment("service_crane")
 	_need(errors,crane.station=="park" and crane.raised and crane.attached_count()==0 and not crane.moving and crane.motion.is_empty(),"Park the empty crane raised with no motion.")
@@ -94,6 +95,9 @@ func stage_errors(stage: String) -> Array[String]:
 		_need(errors,model.items.keys().all(func(uid):return not model.items[uid].owner.is_empty() or model.items[uid].location==game.part_defs[uid].get("location","bin")),"Fresh workshop stock must remain at its authored source.")
 		return errors
 	_need(errors,room!=null and room.released and room.door=="locked" and room.manual=="robot" and model.assemblies.drive_cog.parent=="door_lock","Leave the orientation room with the robot manual, door locked.")
+	if stage=="arm_mast":
+		_need(errors,_equipment("arm_mast")!=null,"Set up the arm mast.")
+		return errors
 	if stage in FOOT_STAGES:
 		_foot_stage_errors(errors,stage)
 		errors.append_array(game.equipment.state_gate_errors())
@@ -291,6 +295,7 @@ func complete(stage: String) -> String:
 	if not errors.is_empty():return stage+": "+"; ".join(errors)
 	match stage:
 		"orientation":return _orientation()
+		"arm_mast":return _mast_ready()
 		"foot":return _foot_frame()
 		"actuator":return _foot_core()
 		"foot_drives":return _foot_drives()
@@ -333,11 +338,26 @@ func complete(stage: String) -> String:
 		"left_calf":return _leg_build("left",true)
 	return stage+": No completion is defined for the last stage."
 
+## The standalone stage has no manual work. Check the empty rig at its stop.
+func _mast_ready() -> String:
+	var mast = _equipment("arm_mast")
+	if mast.capture()!=mast.HOME:return "Lower the mast and open the jaws"
+	return mast.blocked_reason
+
 ## Runs earlier stages from a fresh workshop, yielding between their commands.
 func run_to(stage: String, progress: Callable = Callable()) -> String:
-	if stage not in stages():return "Unknown stage: "+stage
+	if stage not in ALL:return "Unknown stage: "+stage
 	var fresh=stage_errors(stages()[0])
 	if not fresh.is_empty():return "Fresh workshop required: "+"; ".join(fresh)
+	if stage=="arm_mast":
+		if progress.is_valid():progress.call(TITLES.orientation)
+		var error := complete("orientation")
+		if not error.is_empty():return error
+		var mast = preload("res://scripts/arm_mast.gd")
+		if progress.is_valid():progress.call(TITLES[stage])
+		mast.install(game)
+		game.player_controller.arrive(mast.JAWS,_equipment(stage).kit.grip_point("jaws"))
+		return complete(stage)
 	for s in stages():
 		if progress.is_valid():progress.call(TITLES[s])
 		var errors=stage_errors(s)

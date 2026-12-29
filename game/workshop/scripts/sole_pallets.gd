@@ -52,7 +52,7 @@ func setup(workshop: Node3D, scene_layout: Node3D) -> void:
 		else:continue
 		# The blockout boxes stay as the solids; the frames below are what is drawn.
 		piece.visual.visible=false
-	for body in Look.rest(self,rest_pads):hardware.append(body.get_rid())
+	for body in Look.rest(self,rest_pads,data.workshop.pallet_rest_rails):hardware.append(body.get_rid())
 	for body in Look.store(self,store_masts,store_pads):brace_rids.append(body.get_rid())
 	# Every pallet is drawn as one mesh (sole_pallet_look.gd) riding its plain
 	# boxes, which stay as its pose, visibility and collision.

@@ -1,0 +1,42 @@
+{
+ "about": "Numbers of brief-hooks.md in mast metres (x, f, h), read by build_hooks.py and check_hooks.py; the same form as spec.json. Rows are x0 x1 f0 f1 h0 h1. The collar and the draw screw stand on their own origins.",
+ "held": {
+  "tie bar": {"axis": [0.97, -1.43], "stands": 0.30, "reaches": 2.46, "model": "tie_bar", "lift": 0.04},
+  "turning bar": {"axis": [1.12, -1.62], "stands": 0.40, "model": "capstan_bar", "lift": 0.04},
+  "draw screw": {"axis": [0.95, -1.72], "stands": 0.33, "model": "draw_screw", "lift": 0.07}
+ },
+ "models": {
+  "mast_hooks": {
+   "tris": [3000, 6500], "kb": 300, "mats": ["slate", "deep_slate", "steel", "yellow", "graphite"],
+   "nodes": {"Hooks": {"at": [0, 0, 0], "parent": null}, "Rest_Tie": {"at": [0.97, -1.43, 0.30], "empty": true, "parent": "Hooks"}, "Rest_Bar": {"at": [1.12, -1.62, 0.40], "empty": true, "parent": "Hooks"},
+    "Rest_Screw": {"at": [0.95, -1.72, 0.33], "empty": true, "parent": "Hooks"}, "Rest_Collar_R": {"at": [0.85, -1.17, 1.63], "empty": true, "parent": "Hooks", "y": [0, 0, 1]},
+    "Rest_Collar_L": {"at": [-0.85, -1.17, 1.63], "empty": true, "parent": "Hooks", "y": [0, 0, 1], "z": [0, 1, 0]}},
+   "room": [["lower plate", 0.70, 0.745, -1.78, -1.42, 0.97, 1.17], ["upper plate", 0.70, 0.745, -1.78, -1.42, 1.44, 1.61],
+    ["hangers", 0.70, 1.00, -1.80, -1.53, 0.24, 1.00], ["shelf and its ribs", 0.87, 1.19, -1.80, -1.33, 0.23, 0.28], ["cups", 0.87, 1.19, -1.80, -1.33, 0.28, 0.43],
+    ["turning bar's fork", 0.72, 1.17, -1.675, -1.565, 0.98, 1.09], ["tie bar's fork", 0.72, 1.03, -1.53, -1.33, 1.44, 1.53], ["draw screw's fork", 0.72, 0.985, -1.775, -1.665, 1.44, 1.51],
+    ["right collar's arm", 0.72, 0.88, -1.50, -1.14, 1.56, 1.61], ["right collar's shelf and bar", 0.79, 0.91, -1.23, -1.11, 1.60, 2.13],
+    ["left collar's plate", -0.745, -0.70, -1.78, -1.42, 1.50, 1.61], ["left collar's arm", -0.88, -0.72, -1.50, -1.14, 1.56, 1.61], ["left collar's shelf and bar", -0.91, -0.79, -1.23, -1.11, 1.60, 2.13]],
+   "checks": [
+    {"k": "gap", "what": "tie bar's cup (h .30)", "from": [0.97, -1.43, 0.50], "h": [0.50], "dir": "-h", "dist": [0.1985, 0.2015], "mat": "graphite"},
+    {"k": "gap", "what": "turning bar's cup (h .40)", "from": [1.12, -1.62, 0.60], "h": [0.60], "dir": "-h", "dist": [0.1985, 0.2015], "mat": "graphite"},
+    {"k": "gap", "what": "draw screw's ring (h .33)", "from": [0.95, -1.6945, 0.50], "h": [0.50], "dir": "-h", "dist": [0.1685, 0.1715], "mat": "graphite"},
+    {"k": "gap", "what": "right collar's shelf (h 1.63)", "from": [0.893, -1.17, 1.80], "h": [1.80], "dir": "-h", "dist": [0.1685, 0.1715]},
+    {"k": "gap", "what": "left collar's shelf (h 1.63)", "from": [-0.893, -1.17, 1.80], "h": [1.80], "dir": "-h", "dist": [0.1685, 0.1715]},
+    {"k": "reach", "what": "plates on the upright (x .70)", "axis": "x", "side": "min", "at": 0.70, "box": [0.60, 0.80, -1.80, -1.40, 0.90, 1.70]}
+   ]
+  },
+  "ram_collar": {
+   "tris": [1200, 4500], "kb": 200, "mats": ["yellow", "steel", "graphite"],
+   "nodes": {"Ram_Collar": {"at": [0, 0, 0], "parent": null}, "Hand": {"at": [0.105, 0, 0.275], "empty": true, "parent": "Ram_Collar"}},
+   "room": [["tube", -0.046, 0.05, -0.05, 0.05, 0, 0.556], ["ribs and head", -0.128, 0.128, -0.128, 0.128, 0.48, 0.556], ["grip", 0.03, 0.1185, -0.02, 0.02, 0.19, 0.36]],
+   "checks": []
+  },
+  "draw_screw": {
+   "tris": [2000, 5000], "kb": 220, "mats": ["steel", "bronze", "yellow"],
+   "nodes": {"Draw_Screw": {"at": [0, 0, 0], "parent": null}, "Nut_Plate": {"at": [1.20, 0, 0], "parent": "Draw_Screw", "moving": true},
+    "Mount_Wheel": {"at": [1.29, 0, 0], "empty": true, "parent": "Draw_Screw", "y": [0, 0, 1], "z": [1, 0, 0]}},
+   "room": [["nose and lugs", -0.056, 0, -0.0125, 0.0125, -0.0175, 0.0175], ["screw", 0, 1.29, -0.03, 0.03, -0.03, 0.03], ["nut plate", 1.20, 1.22, -0.085, 0.085, -0.085, 0.085], ["its boss", 1.22, 1.25, -0.05, 0.05, -0.05, 0.05]],
+   "checks": []
+  }
+ }
+}

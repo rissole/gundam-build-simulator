@@ -1,4 +1,4 @@
-extends "res://scripts/equipment.gd"
+extends "res://scripts/walk_cart.gd"
 ## The parts trolley: a hand cart that carries the hand parts of the pages ahead
 ## from the shelves to the work (design/game/parts-trolley.md). Optional: no step
 ## and no other pickup knows about it. A part on it is at the model location
@@ -44,17 +44,10 @@ const ONTO_DECK := .03
 const STEPS := 16
 const FIT := .005
 const BAR_Y := 1.02
-## Metres the pusher stands behind the bar, and walks at (player_controller.gd).
-const STAND_OFF := .55
-## How far a brush against something may push them off that place.
-const ARM := .40
-const WALK := 2.8
-const RUN := 4.5
 const TURN := PI/2
 ## Seconds to full speed empty, and what each piece on it adds, up to HEAVIEST.
 const PICK_UP := .45
 const PER_PIECE := .02
-const HEAVIEST := .85
 ## Brushing past something it is steered nearly along, it glides: sideways a share of its
 ## way, turning this fast, at this share of its speed. Met steeper than STEEP, it stops.
 const STEEP := .5
@@ -68,20 +61,15 @@ const ASIDE := .5
 const SWING := PI-.1
 ## Seconds it rolls on for once let go.
 const ROLL_ON := .25
-const FLOOR_STEP := .03
 const NEAR := 4.0
 ## One entry per place: {"at": "top"|"low"|"rack", "cell": [x, z] or [hole, 0], "kind", "uids"}.
 var cargo: Array = []
 var revision := 0
-var body: AnimatableBody3D
 var bars: Dictionary = {}
 var lamps: Array[Node3D] = []
 var holders: Dictionary = {}
 var lights: Node3D
-var speed := 0.0
 var spin := 0.0
-## The end the player pushes from (1 or -1), or 0.
-var grip := 0
 var _solids: Dictionary = {}
 var _attitudes: Dictionary = {}
 var _rotations: Dictionary = {}
@@ -97,8 +85,6 @@ var _spot_key := ""
 var _errors: Dictionary = {}
 var _errors_at := -1
 var _voices: Dictionary = {}
-var _airborne := 0.0
-var _feet := Vector3.ZERO
 var _rolled := 0.0
 var _turned_off := 0.0
 var _dirty := true
@@ -814,15 +800,10 @@ func _process(delta: float) -> void:
 
 # --------------------------------------------------------------------- pushing
 
-func _hold(held: bool, _delta: float, end: int) -> void:
-	if held and grip==0:
-		grip = end;_airborne = 0.0
-		game.player.add_collision_exception_with(body);_say("clack",-16)
-	elif not held and grip != 0:_let_go()
+func _half() -> Vector2:return HALF
+func _deck_z() -> float:return DECK_Z
+func _grabbed() -> void:_say("clack",-16)
 
-func _let_go() -> void:
-	grip = 0
-	game.player.remove_collision_exception_with(body)
 
 func physics(delta: float) -> void:
 	if _dirty:_reconcile()
@@ -835,21 +816,12 @@ func physics(delta: float) -> void:
 		if hoist != null and hoist.bodies.has(hoist.load_uid):hung.append(hoist.bodies[hoist.load_uid].get_rid())
 		if _depth(global_transform,_ignored()+hung) > .05:_stand(Transform3D(Basis.IDENTITY,HOME))
 	if game.paused:return
+	var walk := _walk_keys(delta)
 	if grip != 0:
-		_airborne = 0.0 if game.player.is_on_floor() else _airborne+delta
-		if _airborne > .25:game.desktop_input.release_control()
-	var forward := -float(grip) if grip != 0 else 0.0
-	var ahead := 0.0
-	var turn := 0.0
-	if grip != 0:
-		var keys: Object = game.player_controller
-		ahead = float(keys.movement_pressed(KEY_W))-float(keys.movement_pressed(KEY_S))
-		turn = float(keys.movement_pressed(KEY_A))-float(keys.movement_pressed(KEY_D))
-		var top := RUN if keys.movement_pressed(KEY_SHIFT) else WALK
 		var full := HEAVIEST if cargo.any(func(entry):return heavy(entry.kind)) else minf(PICK_UP+PER_PIECE*pieces(),HEAVIEST)
 		# `speed` is along the cart's own +x, whichever end pushes.
-		speed = move_toward(speed,forward*ahead*top,delta*maxf(top,absf(speed))/full)
-		spin = move_toward(spin,turn*TURN,delta*TURN/(full*.6))
+		_accelerate(walk.x,full,delta)
+		spin = move_toward(spin,walk.y*TURN,delta*TURN/(full*.6))
 	else:
 		speed = move_toward(speed,0.0,delta*maxf(WALK,absf(speed))/ROLL_ON)
 		spin = move_toward(spin,0.0,delta*TURN/ROLL_ON)
@@ -903,52 +875,6 @@ func _try(from: Transform3D, along: float, aside: float, yaw: float, ignored: Ar
 func _bump() -> void:
 	if absf(speed) > .8:_say("clunk",-14)
 	speed = 0.0
-
-func _ignored() -> Array[RID]:
-	var ignored: Array[RID] = [body.get_rid()]
-	if grip != 0:ignored.append(game.player.get_rid())
-	return ignored
-
-func _clear(from: Transform3D, to: Transform3D, ignored: Array[RID], stuck: float) -> bool:
-	var deep := _depth(to,ignored)
-	# Something closed in on it: any move that eases it out is allowed.
-	if deep > 0.0 and (stuck <= 0.0 or deep >= stuck):return false
-	for x in [-HALF.x+.03,HALF.x-.03]:
-		for z in [-HALF.y+.03,HALF.y-.03]:
-			if not _floored(to*Vector3(x,0,z),0.0):return false
-	if grip==0:return true
-	var feet: Vector3 = game.player.global_position
-	_feet = _slide(to*(from.affine_inverse()*feet)-feet)
-	# Never closer to the bar or further off the place than that, but a pusher who
-	# already is may always go the better way.
-	var was := _strain(from,feet)
-	var now := _strain(to,_feet)
-	if (now.x > 0.0 and now.x > was.x+.0005) or (now.y > ARM and now.y > was.y+.0005):return false
-	return _floored(_feet,feet.y)
-
-## How far inside the bar's elbow room feet are, and how far off the place behind it.
-func _strain(pose: Transform3D, feet: Vector3) -> Vector2:
-	var stood: Vector3 = pose.affine_inverse()*feet
-	return Vector2(HALF.x+.30-stood.x*grip,Vector2(stood.x-grip*(HALF.x+STAND_OFF),stood.z-DECK_Z).length())
-
-## Where a step takes the pusher, slid along what they brush against.
-func _slide(step: Vector3) -> Vector3:
-	var hit := KinematicCollision3D.new()
-	var at: Transform3D = game.player.global_transform.translated(Vector3.UP*.02)
-	var feet: Vector3 = game.player.global_position
-	if not game.player.test_move(at,step,hit):return feet+step
-	var there: Vector3 = hit.get_travel()
-	var rest: Vector3 = hit.get_remainder().slide(hit.get_normal())
-	there.y = 0;rest.y = 0
-	if game.player.test_move(at.translated(there),rest,hit):rest = hit.get_travel()*Vector3(1,0,1)
-	return feet+there+rest
-
-## Flat floor at `level` under a point: no pit, step or ramp.
-func _floored(at: Vector3, level: float) -> bool:
-	var query := PhysicsRayQueryParameters3D.create(Vector3(at.x,level+.25,at.z),Vector3(at.x,level-.25,at.z),PhysicsLayers.WORLD,[body.get_rid(),game.player.get_rid()])
-	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	return not hit.is_empty() and absf(hit.position.y-level) <= FLOOR_STEP
-
 ## The solid boxes the push test uses: the cart clear of the floor and of what
 ## lies on its deck, then its load.
 func _hulls() -> Array[AABB]:
@@ -962,28 +888,11 @@ static func _shrunk(box: AABB, by: float) -> AABB:
 	var less := (box.size*.25).min(Vector3.ONE*by)
 	return AABB(box.position+less,box.size-less*2)
 
-func _query(box: AABB, pose: Transform3D, mask: int, ignored: Array[RID]) -> PhysicsShapeQueryParameters3D:
-	var query := PhysicsShapeQueryParameters3D.new()
-	var shape := BoxShape3D.new();shape.size = box.size
-	query.shape = shape;query.transform = pose*Transform3D(Basis.IDENTITY,box.get_center());query.collision_mask = mask;query.exclude = ignored
-	return query
-
 func _overlap(box: AABB, pose: Transform3D, mask: int, ignored: Array[RID]) -> Object:
 	var hits := get_world_3d().direct_space_state.intersect_shape(_query(box,pose,mask,ignored),1)
 	return null if hits.is_empty() else hits[0].collider
 
 ## How deep the cart and its load would stand in anything there; 0 when clear.
-func _depth(pose: Transform3D, ignored: Array[RID]) -> float:
-	var deepest := 0.0
-	for box in _hulls():
-		var query := _query(box,pose,PhysicsLayers.ALL,ignored)
-		var space := get_world_3d().direct_space_state
-		if space.intersect_shape(query,1).is_empty():continue
-		var pairs := space.collide_shape(query,16)
-		deepest = maxf(deepest,.0001)
-		for i in range(0,pairs.size(),2):deepest = maxf(deepest,pairs[i].distance_to(pairs[i+1]))
-	return deepest
-
 func _move(from: Transform3D, to: Transform3D, yaw: float) -> void:
 	_stand(to)
 	_trail(from,to,yaw)
@@ -998,24 +907,6 @@ func way_controls(_way: Array) -> Array[Dictionary]:
 	if grip==0:bars_to_push.assign([_bar(1),_bar(-1)])
 	return bars_to_push
 
-func _stand(at: Transform3D) -> void:
-	global_transform = at
-	body.force_update_transform()
-	PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,body.global_transform)
-
-func _place_player() -> void:
-	PhysicsServer3D.body_set_state(game.player.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,game.player.global_transform)
-
-## The pusher walks to the place behind the bar, if there is room.
-func _step_in(delta: float) -> void:
-	var feet: Vector3 = game.player.global_position
-	var place := to_global(Vector3(grip*(HALF.x+STAND_OFF),0,DECK_Z));place.y = feet.y
-	var step := (place-feet).limit_length(WALK*delta)
-	if step.length() < .002:return
-	var next := _slide(step)
-	if next.distance_to(place) > feet.distance_to(place):return
-	game.player.global_position = next
-	_place_player()
 
 func _say(sound: String, volume: float) -> void:
 	if not _voices.has(sound):
