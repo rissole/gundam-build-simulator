@@ -275,9 +275,9 @@ def document():
     assert len(used) == len(fitted), "A chest base slot occurs on multiple pages"
     base = list(used)
     mount, builds = chest_mounts.build(chest)
-    deck, pages = chest_mounts.deck(chest, finished[UP[-1]], GATES["seals"], fitted)
+    deck, deck_pages = chest_mounts.deck(chest, finished[UP[-1]], GATES["seals"], fitted)
     slots.update(deck)
-    manual += pages
+    manual += deck_pages
     used += [uid for by in chest_mounts.units(chest).values() for unit in sorted(by) for uid in by[unit]]
     assert len(used) == len(set(used)), "A piece goes on twice"
     kinds = sorted({items[uid]["kind"] for uid in used} - shared)

@@ -19,13 +19,13 @@ func fit_ring() -> bool:
 	await frames(3)
 	for sid in pages()[5].slots:
 		if not await taken(sid) or (await fitted([sid],"Pull ring")).is_empty():return false
-	await refused("Pull the ring")
+	await cone_waits("Pull the ring")
 	if not await tried("pull"):return false
-	await refused("Push the ring in")
+	await cone_waits("Push the ring in")
 	await saved_open()
 	return await tried("push")
 
-func refused(words: String) -> void:
+func cone_waits(words: String) -> void:
 	var cone: String = latch.pieces.cone[0]
 	if not await taken(cone):return
 	var point: Vector3 = game.components.slot_point(build,cone)

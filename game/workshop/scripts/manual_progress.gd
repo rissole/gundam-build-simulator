@@ -326,6 +326,9 @@ func _rebind() -> void:
 			# Finished pages up to the first unfinished one.
 			if fitted == slots.size() and pages.get(owner,0) == int(group[0]):pages[owner] = int(group[0])+1
 			parts[owner] = int(parts.get(owner,0))+fitted
+	# Alike in pieces, one already in its place is further than one still being tried on its stand.
+	for owner in parts:
+		if not str(game.model.assemblies[owner].parent).is_empty():pages[owner] = int(pages.get(owner,0))+1
 	for owner in parts:
 		var untouched: bool = parts[owner] == 0 and str(game.model.assemblies[owner].location) == "loose"
 		if untouched:_claims.erase(owner)

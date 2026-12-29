@@ -601,6 +601,25 @@ Review changes
 - Send it down · “Lower the lift: the floor over your head becomes the one you stand on.” → “Lower the chest floor into the pit.”
 - New prompts include “Step clear of the chest base.”, “Look for the part on its shelf.”, “Load the part on the parts trolley.”, “Unhook the ….”, “Unhook the … first.” and “Pump the … clear, or unhook it.” (previously “Pump the … off the floor, or unhook it.”)
 
+## Cockpit mounts — 2026-12-29
+
+A new stage after the chest's base: the four shock mounts the cockpit will lock onto, each built from its 29 pieces on Workbench 2 and tried by
+hand, then screwed to the chest's lowered floor. From the second mount on, a finished one stands beside the work and glows: E swaps. Tests with
+real keys and mouse are green; not played.
+
+All items: **Load** "Cockpit mounts" (`./play.command -- --stage=chest_mounts`).
+
+- [ ] **Go to** COCKPIT MOUNTS · STEP 1 OF 32, "Mount base": it shows as soon as the stage loads. The base lies in a drawer of aisle 6. **Judge:** did the glow bring you to that drawer without help?
+- [ ] **Go to** STEP 4 OF 32, "Slide and jaws". **Judge:** can you see into the latch well enough to know where each jaw goes?
+- [ ] **Go to** STEP 6 OF 32, "Pull ring": pull until it clicks, then push. **Judge:** does the ring feel like a spring latch?
+- [ ] **Go to** STEP 7 OF 32, "Guide cone": press the test stud in and lift. **Judge:** is it plain that the stud is caught, and that the ring lets it go?
+- [ ] **Go to** STEP 9 OF 32, "Mount base", the second mount. **Judge:** did you notice the finished mount beside it, and would you rather swap or build?
+
+New text, to object to in play: stage and chapter "Cockpit mounts", "Build and test the four cockpit mounts on Workbench 2, then screw them to the
+chest's floor."; every title and goal in `PAGES` and `PLACES` of `game/workshop/tools/chest_mounts.py`, such as "Slide and jaws", "Rear right mount",
+"Carry the mount to the chest's floor and screw it down."; names "Cockpit mount", "Finished mount", "Pull ring", "Test stud"; refusals "Pull the ring",
+"Push the ring in", "Finish the mount".
+
 ## Power core shell — 2026-12-26
 
 New refusal on 27 December at the crane before the shell is complete — “Finish the core shell first.” This applies to forward pickup only. A core already on the magnets can still return. Older saves with the core delivered first move the shell to its stand intact.

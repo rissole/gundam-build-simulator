@@ -222,9 +222,11 @@ func _press(id: String, up: float) -> void:
 		state.high = 0.0
 		state.caught = true
 
-func _held(id: String) -> bool:
-	var drag_state: Dictionary = game.desktop_input.dragged() if game.get("desktop_input") != null else {}
-	return drag_state.get("controller") == self and str(drag_state.get("action","")) == mounts[id].hand+":"+id
+## What the player's hand has hold of on the mount, "" for nothing.
+func _grip(id: String) -> String:
+	var held: Dictionary = game.desktop_input.dragged() if game.get("desktop_input") != null else {}
+	var action := str(held.get("action",""))
+	return action.get_slice(":",0) if held.get("controller") == self and action.ends_with(":"+id) else ""
 
 func physics(delta: float) -> void:
 	if game.paused or stand.is_empty():return
@@ -233,7 +235,9 @@ func physics(delta: float) -> void:
 	if not id.is_empty():
 		var state: Dictionary = mounts[id]
 		var before := [state.pull,state.cam,state.free,state.lift]
-		if not state.hand.is_empty() and not _held(id):_release(id)
+		var grip := _grip(id)
+		if state.hand.is_empty() and _can(id,grip):state.hand = grip
+		elif not state.hand.is_empty() and grip != state.hand:_release(id)
 		var in_hand: bool = state.hand in ["press","lift"]
 		if not state.open and (state.hand.is_empty() or state.spent):state.pull = maxf(0.0,state.pull-delta*9)
 		if _filled(id,"cap"):state.free = maxf(0.0,state.free-delta*4)

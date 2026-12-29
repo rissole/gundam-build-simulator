@@ -78,7 +78,7 @@ func made(step: String) -> bool:return latch.mounts[build].made.has(step)
 ## The ghost of the move the manual asks for, amber on the way and green where letting go will do.
 func shows(command: String, ready: bool) -> bool:
 	var color: Color = latch.ghost.material.get_shader_parameter("glow_color")
-	return latch.ghost.is_visible_in_tree() and game.manual_control_guidance.objective.get("command","") == command and color.is_equal_approx(Target.GHOST_READY if ready else Target.GHOST)
+	return latch.ghost.is_visible_in_tree() and game.manual_control_guidance.objective.get("command","") == command and color.is_equal_approx(Target.GHOST_READY_COLOR if ready else Target.GHOST_COLOR)
 
 ## The control `hand` of the latch under the crosshair, from the floor in front of the stand.
 func at_hand(hand: String) -> bool:

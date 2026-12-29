@@ -9,7 +9,9 @@ func run() -> void:
 	started = Time.get_ticks_msec()
 	adopt(await boot_workshop("chest_mounts"))
 	latch = game.equipment.get_equipment("mount_latch");trolley = game.equipment.get_equipment("parts_trolley")
-	expect((await cue()).fetch.any(func(row):return str(row.get("owner",row.get("build",""))) == FIRST),"the stage opens with the first mount's base lit in its drawer: "+str((await cue()).fetch).left(200))
+	await frames(30)
+	var lit: Array = game.manual_placement_guidance.sources
+	expect(lit.size() == 1 and lit[0].get("build","") == FIRST and lit[0].node == game.components.drawer_of(FIRST),"the stage opens with the drawer of the first mount's base lit: "+str(lit).left(200))
 	var error: String = game.automation.suspend_at_station(FIRST,latch.stand)
 	Staging.fill(game,FIRST,game.runtime.definition(FIRST).milestones.ready)
 	expect(error.is_empty() and latch.busy_reason("build:"+FIRST) == "Finish the mount","untried, it stays on the stand: "+error)
@@ -40,7 +42,7 @@ func down_on_deck(id: String, n: int) -> bool:
 		lit = await cue()
 	expect(lit.place.any(func(row):return row.get("sid","") == sid),id+": its place on the floor glows "+str(lit.place).left(200))
 	var seen := await aim_from_floor("on the chest's floor, at "+sid,func():return game.components.slot_point(BASE,sid),func():
-		return target().get("type","") == "mount" and target().get("sid","") == sid and game.automation.access_error().is_empty())
+		return target().get("type","") == "mount" and target().get("mount","") == sid and game.automation.access_error().is_empty())
 	expect(seen,id+": its place is in sight and in reach: "+shown())
 	if not seen:return false
 	await caught_up(game.bodies[id])
