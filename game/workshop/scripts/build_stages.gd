@@ -712,7 +712,8 @@ func _booster_rings() -> String:
 
 func _booster_chambers() -> String:
 	for id in BOOSTER_CHAMBERS:
-		_fill(id)
+		var error: String = fill_whole(id)
+		if not error.is_empty():return error
 		if not game.model.milestone(id,"ready"):return "Finish the booster chambers on the low bed."
 	return ""
 
@@ -753,9 +754,11 @@ func fill_whole(build: String, permitted: Array = []) -> String:
 		if not error.is_empty():return error
 	return ""
 
-## A build hung on a free workbench stand, unless it hangs on one.
+## A build hung on a free workbench stand, or where it alone is made, unless it hangs on one.
 func _on_stand(build: String) -> String:
 	if str(game.model.assemblies[build].location).begins_with("station:"):return ""
+	var own: String=game.runtime.definition(build).get("only_station","")
+	if not own.is_empty():return game.automation.suspend_at_station(build,own)
 	var free: Array=CORE_STANDS.filter(func(stand):return game.model.assemblies.values().all(func(a):return str(a.location)!="station:"+stand) and game.station_error(stand,build).is_empty())
 	if free.is_empty():return "Clear a workbench stand for the "+Names.inline(Names.assembly(game.model,build))+"."
 	var error: String=game.automation.suspend_at_station(build,free[0])

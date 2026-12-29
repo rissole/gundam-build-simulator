@@ -19,20 +19,29 @@ func run() -> void:
 		expect(tracked()==[id,0],"the manual comes to "+id+": "+str(tracked()))
 		await empty_handed(flare)
 		if id==CHAMBERS[1]:await supply_far_half()
-		for page in game.runtime.definition(id).manual.size():
+		for page in 2:
 			if not await page_on(page):finish("CHAMBER_BED");return
 			if id==CHAMBERS[0] and page==0:await reload()
-		expect(game.model.milestone(id,"ready") and sides.size()==2,id+" is built from both long sides of the bed: "+str(sides))
+		expect(sides.size()==2,id+" is built from both long sides of the bed: "+str(sides))
+		# The jacket and the liner are chamber_jacket_test's.
+		var error: String = Stages.new(game).fill_whole(id)
+		game.refresh_assembly_collision(id)
+		await frames(4)
+		expect(error.is_empty() and game.model.milestone(id,"ready"),"setup: "+id+" is filled: "+error)
 		sides.clear()
 	expect(game.model.integrity_errors().is_empty(),"every piece is in one place: "+str(game.model.integrity_errors()))
 	expect(tracked()[0]=="chest","the manual goes on to the backpack: "+str(tracked()))
 	finish("CHAMBER_BED")
 
-## The flare stays on its bed: hands are offered nothing there, and nothing without a name.
+## The flare stays on its bed: hands are offered nothing there, and nothing without a name. The second
+## one, with the first chamber built, offers the finished copy instead (chamber_swap_test takes it).
 func empty_handed(flare: Node3D) -> void:
 	await aim("beside the low bed, at the flare",flare.global_position+Vector3.DOWN*.15,Vector3(flare.global_position.x,.025,SOUTH+.6))
 	var met := target()
 	var offered: String = game.targeting.offered_key
+	if build == CHAMBERS[1]:
+		expect(aimed("equipment","action","swap:"+build) and offered == "E","empty-handed at the second flare the swap is offered: "+told()+" '"+offered+"'")
+		return
 	driver.tap(KEY_E)
 	await frames(4)
 	expect(not game.model.hands_occupied() and at(build).begins_with("support:") and offered.is_empty(),"empty-handed at the flare: "+str(met.get("type",""))+" '"+shown()+"' '"+toast()+"'")

@@ -61,7 +61,7 @@ func perform(owner: String, objective: Dictionary, crane: WalkMachine) -> void:
 	# Bench controls prove each stop against its own build. Their unmatched
 	# effect ("unproven") must never enter the state reported by the walker:
 	# that would let the first pull tick both stands' untaken level stops.
-	var benches := {"ring_catch":"rings","pump_drive":"pumps","band_handle":"bands","engine_crank":"engines"}
+	var benches := {"chamber_build":"chambers","ring_catch":"rings","pump_drive":"pumps","band_handle":"bands","engine_crank":"engines"}
 	if benches.has(machine_id):
 		walker.real.get(benches[machine_id])[owner].made[str(effect_objective.command)] = true
 		walker.state = walker.real.manual_state()
@@ -108,6 +108,9 @@ func run() -> void:
 	var rings := machine(preload("res://scripts/ring_catch.gd"),"ring_catch")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("ring_catch"):rings.real.rings[owner]={"made":{}}
+	var chambers := machine(preload("res://scripts/chamber_build.gd"),"chamber_build")
+	for owner in game.model.assemblies:
+		if game.runtime.definition(owner).has("chamber"):chambers.real.chambers[owner]={"made":{}}
 	var pump := machine(preload("res://scripts/pump_drive.gd"),"pump_drive")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("pump"):pump.real.pumps[owner]={"made":{}}
