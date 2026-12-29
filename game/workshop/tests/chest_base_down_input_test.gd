@@ -36,8 +36,24 @@ func run() -> void:
 	expect(game.equipment.state_gate_errors().is_empty(),"the installed top hardware may rise with the floor")
 	finish("CHEST_BASE_DOWN_INPUT")
 
+## Beside the trolley on the hall's floor: out of the tread's way, and off the lift that goes up in between.
+func deck_floors() -> Array:
+	return [1.3,-1.3,1.6,-1.6].map(func(x):return trolley.to_global(Vector3(x,.05,.3)))+super()
+
+## Between the trolley and its place the tread would go through the player: it stays, and says why.
+func in_its_way(sid: String, uid: String) -> void:
+	var part := func():return trolley.holders[uid].global_position
+	var fits := func():return str(target().get("action","")).begins_with("fit:")
+	stand = Vector3.ZERO
+	expect(await aim_from_floor("the tread from in between",part,fits,[trolley.to_global(Vector3(0,.05,1.0))]) and shown().contains("Step back") and not key_line().contains("Slide in"),"in the tread's way it says to step back: "+shown()+" "+key_line())
+	driver.tap(KEY_E);await frames(6)
+	expect(not filled(BASE,sid) and game.model.items[uid].location=="trolley","and E leaves it on the deck")
+	stand = Vector3.ZERO
+	expect(await aim_from_floor("the tread from beside the trolley",part,fits,deck_floors()) and key_line().contains("Slide in"),"beside the trolley it offers Slide in: "+shown()+" "+key_line())
+
 ## Keep the trolley and aim still, change only the height of the tread's place.
 func slide(sid: String, uid: String) -> void:
+	await in_its_way(sid,uid)
 	var action: String=target().action
 	var lowered: Dictionary=chest_lift.capture()
 	chest_lift.apply(lowered.merged({"height":chest_lift.data.head[1]},true));await frames(6)
