@@ -11,6 +11,31 @@
  ],
  "places": [
   {
+   "id": "bone-rack", "title": "Arm stock and jib", "stage": "arm_bone",
+   "mast_pose": "bay", "bone_count": 0,
+   "eye": [16.5, 1.58, -1.30], "look": [19.30, 1.10, -2.01], "fov": 60
+  },
+  {
+   "id": "bone-ribs", "title": "Open box on trestles", "stage": "arm_bone",
+   "mast_pose": "bay", "bone_count": 13,
+   "eye": [18.53, 1.61, -1.24], "look": [17.74, 0.97, -1.75], "fov": 64
+  },
+  {
+   "id": "bone-edges", "title": "Cradle and edge screws", "stage": "arm_bone",
+   "mast_pose": "bay", "bone_count": 38,
+   "eye": [18.53, 1.61, -2.18], "look": [17.80, 0.92, -1.95], "fov": 60
+  },
+  {
+   "id": "bone-wired", "title": "Open junction on the cart", "stage": "arm_bone",
+   "mast_pose": "bay", "bone_count": 165,
+   "eye": [16.49, 1.61, -1.21], "look": [17.74, 0.97, -2.04], "fov": 60
+  },
+  {
+   "id": "bone-lifted", "title": "First lift with open junction", "stage": "arm_bone",
+   "mast_pose": "upright", "bone_count": 165,
+   "eye": [20.99, 1.95, -1.52], "look": [23.29, 2.35, -4.52], "fov": 58
+  },
+  {
    "id": "arm-mast",
    "title": "Empty mast from the west aisle",
    "stage": "arm_mast",

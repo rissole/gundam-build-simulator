@@ -284,7 +284,6 @@ func capture() -> Dictionary:
 
 static func valid(state: Variant) -> bool:
 	if not state is Dictionary:return false
-	if state.has("bone") and (not state.has_all(HOME.keys()) or not Bone.valid(state)):return false
 	if state.size()==3 and state.has_all(["height","phase","closed"]):
 		state.merge(HOME)
 		state.empty = true
@@ -296,6 +295,7 @@ static func valid(state: Variant) -> bool:
 		if not state[key] is float or not is_finite(state[key]):return false
 	if state.height<.99 or state.height>7.8 or state.phase<0 or state.phase>1:return false
 	if state.travel<0 or state.travel>Cart.END or state.swap!=floor(state.swap) or state.swap<0 or state.swap>5:return false
+	if state.has("bone") and not Bone.valid(state):return false
 	if state.swap==5:
 		return not state.empty and state.closed and state.phase==1 and Trip.valid(state,Cart.END)
 	if state.trip!=Trip.HOME:return false

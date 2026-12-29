@@ -292,6 +292,7 @@ func complete(stage: String) -> String:
 	if not errors.is_empty():return stage+": "+"; ".join(errors)
 	match stage:
 		"orientation":return _orientation()
+		"arm_bone":return _bone_ready()
 		"arm_mast":return _mast_ready()
 		"foot":return _foot_frame()
 		"actuator":return _foot_core()
@@ -337,7 +338,13 @@ func complete(stage: String) -> String:
 		"left_calf":return _leg_build("left",true)
 	return stage+": No completion is defined for the last stage."
 
-## The standalone stage has no manual work. Check the empty rig at its stop.
+## Neither standalone machine supplies the robot delivery stages.
+func _bone_ready() -> String:
+	var mast = _equipment("arm_mast")
+	if mast.build==null or mast.build.capture()!=mast.Bone.HOME:return "Start with empty trestles"
+	if mast.guide.cue!="bone.1" or not mast.cart.parked():return "Park the cart"
+	return mast.blocked_reason
+
 func _mast_ready() -> String:
 	var mast = _equipment("arm_mast")
 	if mast.capture()!=mast.HOME:return "Lower the mast and open the jaws"
@@ -359,7 +366,7 @@ func run_to(stage: String, progress: Callable = Callable()) -> String:
 			var machine = _equipment("arm_mast")
 			machine.start_bone()
 			game.player_controller.arrive(mast.Bone.STAND,machine.build.entry().point)
-			return ""
+			return complete(stage)
 		game.player_controller.arrive(mast.JAWS,_equipment(stage).kit.grip_point("jaws"))
 		return complete(stage)
 	for s in stages():

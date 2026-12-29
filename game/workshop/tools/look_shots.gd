@@ -137,6 +137,9 @@ static func set_mast(workshop: Node, place: Dictionary) -> void:
 		state.merge({"height":4.5,"phase":1.0,"closed":true,"swap":5,"trip":{"step":step,"progress":0.0},
 			"travel":{"held":mast.Cart.END,"hanging":0.0,"crossing":8.75,"press":mast.Cart.END}[pose]},true)
 	if pose=="upright":state.merge({"height":3.0,"phase":1.0,"closed":true},true)
+	if place.get("stage")=="arm_bone":
+		var n := int(place.bone_count)
+		state.bone = {"count":n,"turn":mast.Bone.detent(n),"held":false,"stroke":0.0}
 	mast.apply(state)
 	var bench = workshop.equipment.get_equipment("hand_bench")
 	var setup: Dictionary = bench.HOME.duplicate()
@@ -243,7 +246,7 @@ func take(place: Dictionary, stage: String) -> void:
 	if lift != null:lift.apply({"version":1,"height":float(place.get("lift",1.0)),"boom":0.0})
 	set_hoist(place.get("hoist",{}))
 	set_trolley(place.get("trolley",{}))
-	if stage=="arm_mast":set_mast(game,place)
+	if stage in ["arm_mast","arm_bone"]:set_mast(game,place)
 	player.global_position = feet
 	player.velocity = Vector3.ZERO
 	PhysicsServer3D.body_set_state(player.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,player.global_transform)

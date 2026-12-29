@@ -25,6 +25,8 @@ var hub := Node3D.new()
 var bridge: MeshInstance3D
 var wheel: Node3D
 var highlighted: Node3D
+var feed: MeshInstance3D
+var cable: MeshInstance3D
 
 static func valid(state: Dictionary) -> bool:
 	var b = state.bone
@@ -89,6 +91,7 @@ func build(owner_mast: Node) -> void:
 			assert(mesh!=null,row.uid)
 			pool.erase(mesh)
 		row.mesh = mesh
+		if row.part=="AR-179":cable = mesh
 		row.seat = cart.bone.global_transform.affine_inverse()*mesh.global_transform
 		row.slot = _home(i,small)
 		row.home = row.slot
@@ -221,6 +224,10 @@ func _jog(p: Vector3) -> void:
 
 func update() -> void:
 	var g = mast.guide
+	if feed:
+		feed.free()
+		feed = null
+	cable.visible = true
 	g.operating = false
 	g.goal.clear()
 	g.arrows.clear()
@@ -268,6 +275,8 @@ func follow() -> void:
 		else:p = b.lerp(tip,(stroke-.8)*5)
 		_jog(p)
 		r.mesh.global_transform = seat.translated(p-tip)*r.seat
+	elif r.part=="AR-179" and stroke>0:
+		if feed==null:_thread(seat)
 	elif stroke==0:
 		var eye: Transform3D = mast.game.camera.global_transform
 		var basis: Basis = mast.game.player.global_basis*Basis(Vector3.RIGHT,PI/2)
@@ -282,6 +291,29 @@ func follow() -> void:
 			var spin := Basis(offset.normalized(),TAU*(stroke-1)*2)
 			pose = pose*Transform3D(spin,r.at-spin*r.at)
 		r.mesh.global_transform = pose*r.seat
+
+# The kit supplies a formed cable. During the pull, feed its free end
+# along bone.py CB from the front grommet to the plug. Keep the run inside
+# the box stationary. The remaining length hangs out towards the operator.
+func _thread(seat: Transform3D) -> void:
+	var route := [Vector3(.18,-.94,-.05),Vector3(.18,-.925,-.05),Vector3(.06,-.925,-.045),
+		Vector3(0,-.7,-.03),Vector3(-.05,-.6,-.04),Vector3(-.05,-.6,-.186)]
+	var length := stroke*(.56+.055+.36)
+	var left := .975-length
+	for leg in [Vector3.DOWN*.56,Vector3.LEFT*.055,Vector3.UP*.36]:
+		var start: Vector3 = route.back()
+		if length>.0001:route.append(start+leg.limit_length(length))
+		length -= leg.length()
+	if left>.001:
+		var start: Vector3 = route.back()
+		route.append(start+Vector3(.24,0,-.97)*left*.4)
+		route.append(route.back()+Vector3(.93,0,-.36)*left*.6)
+	var wire := Shape.new()
+	wire.tube(route,.0108,"rubber",12)
+	feed = wire.commit(self,"Feed")
+	feed.global_transform = seat
+	feed.material_overlay = mast.guide.amber
+	cable.visible = false
 
 func verb() -> String:
 	var r := current()
@@ -362,6 +394,10 @@ func drag(_action: String, mouse: Vector2, reset := false) -> void:
 	if current().part=="D-08060":
 		# One motion event cannot pass both mallet stops.
 		if stroke<.5:push = minf(push,(.5-stroke)*distance)
+	if feed:
+		feed.free()
+		feed = null
+		cable.visible = true
 	stroke = clampf(stroke+push/distance,0,1)
 	if stroke==1:
 		dragging = false

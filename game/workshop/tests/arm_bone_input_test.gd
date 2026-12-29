@@ -81,6 +81,7 @@ func fit(i: int) -> bool:
 		await let_go()
 		await reload_mast(label)
 		b = mast.build
+		if i==157:expect(b.feed!=null and b.feed.visible and not b.cable.visible,"interrupted thread restored")
 		if not await aim("bone",label):return false
 		driver.key(KEY_E)
 		await frames(2)
