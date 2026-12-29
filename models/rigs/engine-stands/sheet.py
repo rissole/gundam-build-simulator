@@ -1,0 +1,54 @@
+"""Render exported hardware with registered loads under the chamber sheet lights."""
+import sys, os
+from pathlib import Path
+sys.dont_write_bytecode = True
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from parts import *
+sys.path.insert(0,str(ROOT/'models/workshop'))
+import chamber_sheet as scene
+import bpy
+from mathutils import Matrix
+
+K = scene.kit
+scratch = Path(os.environ['SWARM_SCRATCH'])/'WM5'
+
+
+def load(file, at=(0,0,0)):
+    bpy.ops.import_scene.gltf(filepath=str(OUT/(file+'.glb')))
+    nodes = {o.name.split('.')[0]:o for o in bpy.context.selected_objects}
+    for o in nodes.values():
+        if not o.parent:
+            o.location += K['bl'](at)
+    return nodes
+
+
+def metal(parts, at=(0,0,0)):
+    for uid,v,t in parts:
+        data = bpy.data.meshes.new(uid)
+        data.from_pydata([K['bl'](pt) for pt in v],[],t)
+        tint = {'BP-203':'838d96','BP-204':'c49a59','BP-206':'535e69','BP-202':'9ba2a6'}.get(uid.split('__')[0],'737d84')
+        data.materials.append(K['mat']('Metal'+tint,tint,.52,.32))
+        o = bpy.data.objects.new(uid,data)
+        bpy.context.scene.collection.objects.link(o)
+        o.location = K['bl'](at)
+
+
+def shot(name, eye, target, angle, size):
+    K['camera'](eye,target,angle,size)
+    K['render'](scratch/(name+'.png'))
+
+
+def block():
+    for i in range(2):
+        scene.hall()
+        load('axle_block',tuple(-v for v in BLOCK))
+        for j,x in enumerate(XS):
+            metal(axle((-1)**j,i and j==1),(x,0,0))
+        if i:
+            shot('pair',(-.06,1.63,1.14),(-.045,.78,0),42,(1360,720))
+        else:
+            shot('row',(.85,1.63,2.35),(0,.51,0),32,(1360,600))
+
+
+if __name__=='__main__':
+    block()
