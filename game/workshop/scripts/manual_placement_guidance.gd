@@ -767,6 +767,9 @@ func update() -> void:
 		if i<source_outlines.size() and not (is_instance_valid(focus) and (focus==found.node or focus.is_ancestor_of(found.node))):source_outlines[i].focus(found.node)
 	var eye: Vector3 = game.camera.global_position
 	var place: Dictionary = Marker.take(aimed,_marked,eye) if _aim_settled(aimed,places) else Marker.pick(_in_sight(places),_marked,eye)
+	# The place a machine holds its load over is the one it goes in, whichever is nearest.
+	for each in places:
+		if each["for"].get("ready",false):place = Marker.take(each,_marked,eye)
 	if place.get("for") in sources:source = place["for"]
 	# Prefer the hidden place indicated by the turn cue.
 	var offered: Dictionary = _stands().offer() if _stands() != null else {}
@@ -780,7 +783,7 @@ func update() -> void:
 			var box: Variant = Marker.bounds_of(place["for"].node,true)
 			place.merge({"box":box if box is AABB else AABB(),"frame":place["for"].node.global_transform})
 		# While the aim hops between places a click fits one or the other: it keeps its colour.
-		_fits = not aimed.is_empty() and not aimed["for"] in sources and (_fits or place.key == aimed.key) and game.ghost_material.albedo_color == game.SNAP_READY_COLOR
+		_fits = not aimed.is_empty() and not aimed["for"] in sources and (_fits or place.key == aimed.key) and game.ghost_material.albedo_color == game.SNAP_READY_COLOR or place["for"].get("ready",false)
 		cue_marker.mark(place.point,place.box,place.frame,"part",AABB(),_fits)
 	if brought.has("spot"):cue_marker.step_to(brought.spot)
 	if offered.get("connection",false):_stands().point_way(cue_marker,offered)

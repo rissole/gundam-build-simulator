@@ -48,6 +48,9 @@ func bring(sid: String, last: bool) -> bool:
 	await push(KEY_W,func():return hoist.lets_in(BASE,sid),300)
 	expect(hoist.lets_in(BASE,sid) and (await cue()).place.any(func(row):return row.sid==sid and row.get("ready",false)),"over its blade, its place turns green: %.2f up, %s, %s"%[hoist._along(hoist._hang()),hoist._beside(hoist._hang()),said])
 	expect((await asks(sid,round)).contains("Lower the %s"%part),"and says to lower it: "+shown())
+	await driver.stage_aim("across the pit from it",Vector3(-7.4,.5,10.4),Vector3(-14.8-round.x,round.y,20.8-round.z));await frames(3)
+	var arrow: Variant=game.manual_cue_marker.pointed
+	expect(arrow is Vector3 and arrow.distance_to(game.components.slot_point(BASE,sid))<.8,"from the far side too the arrow is on that place, not on a nearer one: "+str(arrow))
 	if last:await saved("the post over its blade")
 	await let_down(func():return hoist.seated,1200)
 	expect(hoist.home_in() and said.is_empty(),"let down, it goes home: %s %s"%[hoist._hang().origin-home.origin,said])
