@@ -1058,16 +1058,37 @@
      "step_id": "V13",
      "diagram_views": [
       {
-       "title": "Harness clamps",
+       "title": "Lower clamps",
        "sources": [
         "LG-521__001",
         "LG-521__002",
-        "LG-521__003",
-        "LG-521__004",
         "W-12__S005",
         "H-12030__S005",
         "W-12__S006",
-        "H-12030__S006",
+        "H-12030__S006"
+       ],
+       "context": [
+        "LG-100__001",
+        "LG-512__001"
+       ],
+       "offsets": {},
+       "direction": [
+        1,
+        1,
+        2
+       ],
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "context_padding": 0.08
+      },
+      {
+       "title": "Upper clamps",
+       "sources": [
+        "LG-521__003",
+        "LG-521__004",
         "W-12__S007",
         "H-12030__S007",
         "W-12__S008",
@@ -1079,7 +1100,7 @@
        ],
        "offsets": {},
        "direction": [
-        1,
+        2,
         1,
         1
        ],

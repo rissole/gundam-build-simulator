@@ -15,6 +15,7 @@ extras `seat` and `axis`, design axes X, Y forward, Z up -> Godot [X, Z, -Y]).
 Run after author_hip_build.py and author_leg_wiring.py; author_workshop_blockout.py then reads the hall
 kit and the crane plate's stand from here.
 """
+from manual_views import split_view
 import argparse
 import json
 import math
@@ -902,6 +903,38 @@ def document():
     milestones = json.loads((ASSETS / "leg-wiring.json").read_text())["assembly_patches"][OWNER]["set"]["milestones"]
     milestones = json.loads(json.dumps(milestones))
     # The leg docks without the plates that go on at the gantry.
+    # Keep each bolt stack beside its seat. The cradle and manifold are
+    # metres apart, and covers on opposite faces hide each other's screws.
+    for page_data in pages + docked_pages:
+        title = page_data["title"]
+        views = page_data["diagram_views"]
+        if title in ("Calf stays", "Knee bearing covers", "Thigh stays", "Knee guards"):
+            split_view(page_data, lambda s: s.startswith("outer_"), ("Outer", "Inner"),
+                       ([-2, 1, 1], [2, 1, 1]))
+        elif title == "Neck collar":
+            split_view(page_data, lambda s: s.startswith("collar_1"), ("Inner", "Outer"),
+                       ([2, 1, 1], [-2, 1, 1]))
+        elif title == "Front calf stays":
+            views[0]["direction"] = [1, 1, -1]
+        elif title.startswith("Cradle and knee"):
+            split_view(page_data, lambda s: s.startswith("knee_manifold"),
+                       ("Knee manifold", "Cradle" if "inner" in title else "Cradle and bracket"),
+                       ([1, 1, 2], [-1, 1, 2]))
+            views = page_data["diagram_views"]
+            views[0]["context"] = [] if "inner" in title else [uids["knee_manifold"]]
+        elif title == "Feed manifold and outer hoses":
+            split_view(page_data, lambda s: s.startswith("feed_manifold"),
+                       ("Feed manifold", "Outer hoses"), ([-1, 2, 1], [-1, 1, 1]))
+        elif title in ("Inner calf hatch", "Outer calf hatch"):
+            side = -1 if title.startswith("Outer") else 1
+            split_view(page_data, lambda s: "/" not in s, ("Hatch and pin", "Pin bolt"),
+                       ([2 * side, 1, 1], [side, 2, 1]))
+            page_data["diagram_views"][1]["context"] = [uids[page_data["slots"][1]]]
+        elif title in ("Kneecap bracket", "Service block", "Service loop"):
+            views[0]["direction"] = [1, 1, -2]
+        elif title in ("Outer hip lug", "Outer grab rail") or title.startswith(("Deliver the Outer ", "Fasten the Outer ")):
+            views[0]["direction"] = [-1, 1, 2] if "rear" in title else [-2, 1, 1]
+
     docked = [s for s in slots if slots[s].get("access_policy") == "mounted"]
     # In the order the manual fits them: finish_first names the first one missing.
     # Slots on none of these pages go on at the earlier knee page.
@@ -916,6 +949,8 @@ def document():
     knee_page["goal"] = KNEE_PAGE["goal"]
     knee_page["slots"] += stops + small
     knee_page["diagram_views"][0]["sources"] += [uids[s] for s in stops + small]
+    split_view(knee_page, lambda s: not s.startswith("outer_stop"), ("Cap and inner stop", "Outer stop"),
+               ([2, 1, -1], [-2, 1, -1]))
     at = next(i for i, o in enumerate(knee_page["objectives"]) if o.get("machine") == KNEE_PAGE["before"])
     knee_page["objectives"][at:at] = [dict(op="fit", slots=stops), dict(op="fit", slots=small)]
     for sid in [*STANDS, "cable_guard"]:

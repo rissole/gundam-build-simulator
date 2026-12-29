@@ -9,6 +9,7 @@ by scripts/shin_latches.gd. The right leg keeps the socket drawn on its shin.
 Applied before the leg's armour: run author_leg_armour.py after this, then
 author_workshop_blockout.py (the hall kit) and author_visual_models.py.
 """
+from manual_views import split_view
 import argparse
 import json
 import struct
@@ -147,6 +148,8 @@ def document():
         page("Harness clamps", "Bolt four clamps over the shin harness, then snap their latches shut.", "V13", [*CLAMPS, *clamp_bolts],
              [dict(op="fit", slots=CLAMPS), dict(op="fit", slots=clamp_bolts), dict(op="operate", machine="shin_latches", command="shut")], [*shin, uids["harness"]]),
     ]
+    split_view(pages[-1], lambda sid: sid.startswith(("clamp_1", "clamp_2")),
+               ("Lower clamps", "Upper clamps"), ([1, 1, 2], [2, 1, 1]))
     milestones = robot["assembly_patches"][OWNER].get("set", {}).get("milestones") or leg["milestones"]
     milestones = json.loads(json.dumps(milestones))
     milestones["structural_ready"] += list(slots)

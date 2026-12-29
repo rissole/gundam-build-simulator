@@ -19,6 +19,7 @@ Run after author_leg_armour.py; it puts the pages in the chapter
 
 python3 game/workshop/tools/author_knee_cylinders.py [--check]
 """
+from manual_views import split_view
 import argparse
 import json
 import math
@@ -261,8 +262,14 @@ def document():
         stock(name(family), family, uid, "loose" if family == "LG-343" else "bin")
 
     def page(title, goal, ids, objectives, uids, context=(), **extra):
-        return dict(title=title, goal=goal, slots=ids, view="components", objectives=objectives, **extra,
-                    diagram_views=[dict(title=title, sources=uids, context=list(context), offsets={}, direction=[1, 1, 1], up=[0, 1, 0], context_padding=.08)])
+        direction = [-2, 1, 1] if title == "Index rail" else [1, 1, 1]
+        record = dict(title=title, goal=goal, slots=ids, view="components", objectives=objectives, **extra,
+                      diagram_views=[dict(title=title, sources=uids, context=list(context), offsets={},
+                                          direction=direction, up=[0, 1, 0], context_padding=.08)])
+        if title == "Eye bearings":
+            split_view(record, lambda sid: sid.endswith("_1"), ("Upper eye", "Lower eye"),
+                       ([-2, 1, 1], [-2, 1, 1]))
+        return record
 
     manual = [page(title, goal, ids, [dict(op="fit", slots=[s]) for s in ids] if title == "Check valve" else [dict(op="fit", slots=ids)],
                    [slots[s]["pose_source"] for s in ids]) for title, goal, ids in PAGES]
@@ -326,6 +333,11 @@ def document():
                               [machine(c) for c in ("headstock:grip", "clamps:release", "lift:up", "roll:180")] + [machine(walkway + ":low", hide_when_met=True),
                                dict(op="fit", slots=[hung]), dict(op="fit", slots=fitted)], [uids[s] for s in fitted],
                               [f"LG-345-{'A' if side == 'outer' else 'B'}__001", f"LG-346-{'A' if side == 'outer' else 'B'}__001"], step_id="K05" if side == "outer" else "K08"))
+        # The hung assembly is logical. Only its two pin stacks have pose sources.
+        figure = dict(slots=fitted, diagram_views=leg_pages[-1]["diagram_views"])
+        split_view(figure, lambda sid: "/upper_" in sid, ("Upper pin", "Lower pin"),
+                   ([2 * out, 1, 1], [2 * out, 1, 1]))
+        leg_pages[-1]["diagram_views"] = figure["diagram_views"]
         leg_pages[-1]["requires_state"] = dict(any=[*to_hang, dict(owner=OWNER, slot=hung)])
     milestones = json.loads(armour.PATH.read_text())["assembly_patches"][OWNER]["set"]["milestones"]
     at = milestones["structural_ready"].index("outer_front_stay")

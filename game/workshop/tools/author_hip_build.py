@@ -20,6 +20,7 @@ runtime applies:
 Geometry is coarse (boxes and tubes) until Astra's models land. Coordinates:
 robot X right, Y forward, Z up (design) become pelvis-local [X, Z-9.2, -Y].
 """
+from manual_views import split_view
 import argparse
 import csv
 import json
@@ -460,6 +461,19 @@ class Hip:
                 sources.append(self.defs[slot["assembly"]]["frame_source"])
         record["diagram_views"] = [dict(title=title, sources=sources, context=[], offsets={}, direction=[1, 1, 1],
                                         up=[0, 1, 0], context_padding=.08)]
+        if title in ("Guard brackets", "Front plate"):
+            record["diagram_views"][0]["direction"] = [1, 1, -2]
+        elif title == "Socket liner":
+            record["diagram_views"][0]["direction"] = [1, -2, 1]
+        elif title == "Trunnion caps":
+            split_view(record, lambda sid: sid.startswith("cap_1"), ("Left", "Right"),
+                       ([-2, 1, 1], [2, 1, 1]))
+        elif title in ("Fixed waist band", "Moving waist band"):
+            split_view(record, lambda sid: sid.split("/")[0].endswith(("_1", "_3")),
+                       ("Front and left", "Rear and right"), ([-1, 1, -1], [1, 1, 1]))
+            # The long band spans the portrait panel vertically.
+            for view in record["diagram_views"]:
+                view["up"] = [1, 0, -1]
         manual = self.pelvis_pages if owner == "pelvis" else self.pages[owner]
         manual.append(record)
         self.order.append((stage, owner, len(manual) - 1))
@@ -770,7 +784,9 @@ class Hip:
                           [f"housing_{side}/bolt_2"])
             ids += [h] + self.bolted(P, f"plate_hinge_{side}", "PV-H24080", "W-24", [[s * 1.875, .52, dz] for dz in (.165, -.165)], [h],
                                      axis="x", sign=-s, group="armour")
-        self.page("hip_armour", P, "Outer plate hinges", "Bolt an outer-plate hinge to each housing.", ids, step="HA-02")
+        hinges = self.page("hip_armour", P, "Outer plate hinges", "Bolt an outer-plate hinge to each housing.", ids, step="HA-02")
+        split_view(hinges, lambda sid: sid.startswith("plate_hinge_l"), ("Left", "Right"),
+                   ([-2, 1, 1], [2, 1, 1]))
         for s, side, step in ((-1, "l", "HA-03"), (1, "r", "HA-04")):
             # The cap sits outboard over the housing crown, on its crown posts.
             # Its blockout top is the screw seats (the model recesses them).

@@ -28179,19 +28179,14 @@
      },
      "diagram_views": [
       {
-       "title": "Retain the knee axle",
+       "title": "Cap and inner stop",
        "sources": [
         "LG-150__001",
         "LG-W12__001",
         "LG-H12050__001",
         "LG-W12__002",
         "LG-H12050__002",
-        "LG-155__001",
         "LG-155__002",
-        "W-24__A021",
-        "H-24070__A001",
-        "W-24__A022",
-        "H-24070__A002",
         "W-24__A023",
         "H-24070__A003",
         "W-24__A024",
@@ -28203,9 +28198,35 @@
        ],
        "offsets": {},
        "direction": [
+        2,
         1,
+        -1
+       ],
+       "up": [
+        0,
         1,
-        1
+        0
+       ],
+       "context_padding": 0.08
+      },
+      {
+       "title": "Outer stop",
+       "sources": [
+        "LG-155__001",
+        "W-24__A021",
+        "H-24070__A001",
+        "W-24__A022",
+        "H-24070__A002"
+       ],
+       "context": [
+        "LG-110__001",
+        "LG-140__001"
+       ],
+       "offsets": {},
+       "direction": [
+        -2,
+        1,
+        -1
        ],
        "up": [
         0,
@@ -28287,14 +28308,34 @@
      ],
      "diagram_views": [
       {
-       "title": "Neck collar",
+       "title": "Inner",
        "sources": [
         "LG-125__001",
-        "LG-125__002",
         "W-24__A025",
         "H-24070__A005",
         "W-24__A026",
-        "H-24070__A006",
+        "H-24070__A006"
+       ],
+       "context": [
+        "LG-120__001"
+       ],
+       "offsets": {},
+       "direction": [
+        2,
+        1,
+        1
+       ],
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "context_padding": 0.08
+      },
+      {
+       "title": "Outer",
+       "sources": [
+        "LG-125__002",
         "W-24__A027",
         "H-24070__A007",
         "W-24__A028",
@@ -28305,7 +28346,7 @@
        ],
        "offsets": {},
        "direction": [
-        1,
+        -2,
         1,
         1
        ],
@@ -28365,7 +28406,7 @@
        ],
        "offsets": {},
        "direction": [
-        1,
+        -2,
         1,
         1
        ],
@@ -28690,7 +28731,7 @@
        "direction": [
         1,
         1,
-        1
+        -2
        ],
        "up": [
         0,
@@ -28829,7 +28870,7 @@
        "direction": [
         1,
         1,
-        1
+        -2
        ],
        "up": [
         0,
@@ -29595,13 +29636,31 @@
      ],
      "diagram_views": [
       {
-       "title": "Cradle and knee manifold, inner side",
+       "title": "Knee manifold",
        "sources": [
         "LG-500__001",
         "W-12__A021",
         "H-12040__A015",
         "W-12__A022",
-        "H-12040__A016",
+        "H-12040__A016"
+       ],
+       "context": [],
+       "offsets": {},
+       "direction": [
+        1,
+        1,
+        2
+       ],
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "context_padding": 0.08
+      },
+      {
+       "title": "Cradle",
+       "sources": [
         "W-36__A019",
         "H-36140__A003",
         "W-36__A020",
@@ -29612,9 +29671,9 @@
        ],
        "offsets": {},
        "direction": [
+        -1,
         1,
-        1,
-        1
+        2
        ],
        "up": [
         0,
@@ -30167,7 +30226,31 @@
      ],
      "diagram_views": [
       {
-       "title": "Cradle and knee bracket, outer side",
+       "title": "Knee manifold",
+       "sources": [
+        "W-12__A019",
+        "H-12040__A013",
+        "W-12__A020",
+        "H-12040__A014"
+       ],
+       "context": [
+        "LG-500__001"
+       ],
+       "offsets": {},
+       "direction": [
+        1,
+        1,
+        2
+       ],
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "context_padding": 0.08
+      },
+      {
+       "title": "Cradle and bracket",
        "sources": [
         "LG-346-A__001",
         "W-24__A041",
@@ -30181,20 +30264,16 @@
         "W-36__A017",
         "H-36140__A001",
         "W-36__A018",
-        "H-36140__A002",
-        "W-12__A019",
-        "H-12040__A013",
-        "W-12__A020",
-        "H-12040__A014"
+        "H-36140__A002"
        ],
        "context": [
         "LG-440__001"
        ],
        "offsets": {},
        "direction": [
+        -1,
         1,
-        1,
-        1
+        2
        ],
        "up": [
         0,
@@ -30498,13 +30577,33 @@
      ],
      "diagram_views": [
       {
-       "title": "Feed manifold and outer hoses",
+       "title": "Feed manifold",
        "sources": [
         "LG-505__001",
         "W-12__A015",
         "H-12040__A009",
         "W-12__A016",
-        "H-12040__A010",
+        "H-12040__A010"
+       ],
+       "context": [
+        "LG-440__001"
+       ],
+       "offsets": {},
+       "direction": [
+        -1,
+        2,
+        1
+       ],
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "context_padding": 0.08
+      },
+      {
+       "title": "Outer hoses",
+       "sources": [
         "LG-502-A__001"
        ],
        "context": [
@@ -30512,7 +30611,7 @@
        ],
        "offsets": {},
        "direction": [
-        1,
+        -1,
         1,
         1
        ],
@@ -33285,7 +33384,7 @@
        "direction": [
         1,
         1,
-        1
+        -1
        ],
        "up": [
         0,
@@ -33387,14 +33486,34 @@
      ],
      "diagram_views": [
       {
-       "title": "Thigh stays",
+       "title": "Outer",
        "sources": [
         "LG-265-L__001",
-        "LG-266-L__001",
         "W-24__A001",
         "H-24090__A001",
         "W-24__A002",
-        "H-24090__A002",
+        "H-24090__A002"
+       ],
+       "context": [
+        "LG-120__001"
+       ],
+       "offsets": {},
+       "direction": [
+        -2,
+        1,
+        1
+       ],
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "context_padding": 0.08
+      },
+      {
+       "title": "Inner",
+       "sources": [
+        "LG-266-L__001",
         "W-24__A003",
         "H-24090__A003",
         "W-24__A004",
@@ -33405,7 +33524,7 @@
        ],
        "offsets": {},
        "direction": [
-        1,
+        2,
         1,
         1
        ],
@@ -33671,10 +33790,9 @@
      ],
      "diagram_views": [
       {
-       "title": "Knee bearing covers",
+       "title": "Outer",
        "sources": [
         "LG-330__001",
-        "LG-330__002",
         "W-12__A001",
         "H-12040__A001",
         "W-12__A002",
@@ -33682,7 +33800,28 @@
         "W-12__A003",
         "H-12040__A003",
         "W-12__A004",
-        "H-12040__A004",
+        "H-12040__A004"
+       ],
+       "context": [
+        "LG-110__001"
+       ],
+       "offsets": {},
+       "direction": [
+        -2,
+        1,
+        1
+       ],
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "context_padding": 0.08
+      },
+      {
+       "title": "Inner",
+       "sources": [
+        "LG-330__002",
         "W-12__A005",
         "H-12040__A005",
         "W-12__A006",
@@ -33697,7 +33836,7 @@
        ],
        "offsets": {},
        "direction": [
-        1,
+        2,
         1,
         1
        ],
@@ -33756,14 +33895,36 @@
      ],
      "diagram_views": [
       {
-       "title": "Knee guards",
+       "title": "Outer",
        "sources": [
         "LG-320-L__001",
-        "LG-325-L__001",
         "W-24__A013",
         "S-24090__A005",
         "W-24__A014",
-        "S-24090__A006",
+        "S-24090__A006"
+       ],
+       "context": [
+        "LG-110__001",
+        "LG-330__001",
+        "LG-330__002"
+       ],
+       "offsets": {},
+       "direction": [
+        -2,
+        1,
+        1
+       ],
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "context_padding": 0.08
+      },
+      {
+       "title": "Inner",
+       "sources": [
+        "LG-325-L__001",
         "W-24__A015",
         "S-24090__A007",
         "W-24__A016",
@@ -33776,7 +33937,7 @@
        ],
        "offsets": {},
        "direction": [
-        1,
+        2,
         1,
         1
        ],
@@ -33833,14 +33994,34 @@
      ],
      "diagram_views": [
       {
-       "title": "Calf stays",
+       "title": "Outer",
        "sources": [
         "LG-482-L__001",
-        "LG-483-L__001",
         "W-24__A053",
         "H-24090__A017",
         "W-24__A054",
-        "H-24090__A018",
+        "H-24090__A018"
+       ],
+       "context": [
+        "LG-100__001"
+       ],
+       "offsets": {},
+       "direction": [
+        -2,
+        1,
+        1
+       ],
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "context_padding": 0.08
+      },
+      {
+       "title": "Inner",
+       "sources": [
+        "LG-483-L__001",
         "W-24__A055",
         "H-24090__A019",
         "W-24__A056",
@@ -33851,7 +34032,7 @@
        ],
        "offsets": {},
        "direction": [
-        1,
+        2,
         1,
         1
        ],
@@ -34089,20 +34270,40 @@
      ],
      "diagram_views": [
       {
-       "title": "Inner calf hatch",
+       "title": "Hatch and pin",
        "sources": [
         "LG-460-B__001",
-        "LG-461__002",
-        "W-12__A009",
-        "H-12030__A001"
+        "LG-461__002"
        ],
        "context": [
         "LG-415-L__001"
        ],
        "offsets": {},
        "direction": [
+        2,
         1,
+        1
+       ],
+       "up": [
+        0,
         1,
+        0
+       ],
+       "context_padding": 0.08
+      },
+      {
+       "title": "Pin bolt",
+       "sources": [
+        "W-12__A009",
+        "H-12030__A001"
+       ],
+       "context": [
+        "LG-461__002"
+       ],
+       "offsets": {},
+       "direction": [
+        1,
+        2,
         1
        ],
        "up": [
@@ -34243,7 +34444,7 @@
        ],
        "offsets": {},
        "direction": [
-        1,
+        -2,
         1,
         1
        ],
@@ -34325,7 +34526,7 @@
        ],
        "offsets": {},
        "direction": [
-        1,
+        -2,
         1,
         1
        ],
@@ -34370,20 +34571,40 @@
      ],
      "diagram_views": [
       {
-       "title": "Outer calf hatch",
+       "title": "Hatch and pin",
        "sources": [
         "LG-460-A__001",
-        "LG-461__001",
-        "W-12__A010",
-        "H-12030__A002"
+        "LG-461__001"
        ],
        "context": [
         "LG-410-L__001"
        ],
        "offsets": {},
        "direction": [
+        -2,
         1,
+        1
+       ],
+       "up": [
+        0,
         1,
+        0
+       ],
+       "context_padding": 0.08
+      },
+      {
+       "title": "Pin bolt",
+       "sources": [
+        "W-12__A010",
+        "H-12030__A002"
+       ],
+       "context": [
+        "LG-461__001"
+       ],
+       "offsets": {},
+       "direction": [
+        -1,
+        2,
         1
        ],
        "up": [
@@ -34548,7 +34769,7 @@
        "direction": [
         1,
         1,
-        1
+        -2
        ],
        "up": [
         0,
@@ -35850,7 +36071,7 @@
        ],
        "offsets": {},
        "direction": [
-        1,
+        -2,
         1,
         1
        ],
@@ -36383,7 +36604,7 @@
        ],
        "offsets": {},
        "direction": [
-        1,
+        -2,
         1,
         1
        ],
@@ -36489,7 +36710,7 @@
        ],
        "offsets": {},
        "direction": [
-        1,
+        -2,
         1,
         1
        ],
@@ -36813,9 +37034,9 @@
        ],
        "offsets": {},
        "direction": [
+        -1,
         1,
-        1,
-        1
+        2
        ],
        "up": [
         0,
@@ -36895,9 +37116,9 @@
        ],
        "offsets": {},
        "direction": [
+        -1,
         1,
-        1,
-        1
+        2
        ],
        "up": [
         0,
