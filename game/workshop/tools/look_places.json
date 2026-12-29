@@ -2932,6 +2932,133 @@
    "hud": "play"
   },
   {
+   "id": "casing-band",
+   "title": "The air casing on, its two band halves to come",
+   "stage": "booster_casing",
+   "page": "Air casing",
+   "row": 1,
+   "feet": [
+    2.8,
+    0,
+    0.95
+   ],
+   "look": [
+    3.0,
+    1.3,
+    2.05
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "pipe-seals",
+   "title": "A crossover pipe on its back on the low bed, its seals to come",
+   "stage": "booster_casing",
+   "page": "Pipe seals",
+   "row": 0,
+   "hung": true,
+   "feet": [
+    2.3,
+    0,
+    0.75
+   ],
+   "look": [
+    2.35,
+    0.42,
+    1.64
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "crossover-in",
+   "title": "The first crossover pipe's place in the chamber",
+   "stage": "booster_casing",
+   "page": "Crossover pipes",
+   "row": 0,
+   "feet": [
+    2.5,
+    0,
+    0.95
+   ],
+   "look": [
+    2.85,
+    1.3,
+    1.85
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "mounting-ring",
+   "title": "The casing's notches with both elbows and leads in, the mounting ring to come",
+   "stage": "booster_pipes",
+   "page": "Mounting ring",
+   "row": 2,
+   "feet": [
+    2.8,
+    0,
+    0.95
+   ],
+   "look": [
+    3.0,
+    1.4,
+    2.05
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "guide-vanes",
+   "title": "The mounting ring screwed down, its guide vanes to come",
+   "stage": "booster_pipes",
+   "page": "Mounting ring",
+   "row": 4,
+   "feet": [
+    2.8,
+    0,
+    0.95
+   ],
+   "look": [
+    3.0,
+    1.45,
+    2.0
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "union-nuts",
+   "title": "The fuel pipe's place through its two loose nuts",
+   "stage": "booster_pipes",
+   "page": "Fuel and hot gas",
+   "row": 3,
+   "feet": [
+    3.4,
+    0,
+    0.95
+   ],
+   "look": [
+    3.2,
+    1.2,
+    1.85
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "hot-gas-pipe",
+   "title": "The hot-gas pipe's place through its two nuts",
+   "stage": "booster_pipes",
+   "page": "Fuel and hot gas",
+   "row": 3,
+   "feet": [
+    2.5,
+    0,
+    3.15
+   ],
+   "look": [
+    2.75,
+    1.25,
+    2.25
+   ],
+   "hud": "play"
+  },
+  {
    "id": "chamber-swap",
    "title": "The second flare as its stage loads, a finished chamber on offer",
    "stage": "booster_chamber_second",

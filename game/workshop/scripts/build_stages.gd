@@ -26,7 +26,7 @@ const HIP_BUILDS = ["socket_l","socket_r","keel","yaw","lean"]
 const BOOSTER_CHAMBERS = ["booster_chamber_1","booster_chamber_2"]
 ## How far the first booster chamber is built where each of its stages starts (author_chamber.py); the
 ## second is built, or swapped, in the last one.
-const CHAMBER_BUILT = {"booster_chambers":"","booster_injectors":"lined","booster_chamber_second":"ready"}
+const CHAMBER_BUILT = {"booster_chambers":"","booster_injectors":"lined","booster_casing":"closed","booster_pipes":"cased","booster_chamber_second":"ready"}
 const CYLINDERS = {"left":["cyl_1","cyl_2","cyl_3"],"right":["cyl_4","cyl_5","cyl_6"]}
 const KNEE_CYLINDERS = ["knee_1","knee_2"]
 ## Where stage setup hangs each batch, first free first: one cartridge per
@@ -217,7 +217,7 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,model.support_occupant("bulky_fixture").is_empty(),"Clear the heavy module rig.")
 			_location(errors,"core","support:core_store")
 			_need(errors,model.milestone("power_core","ready"),"Finish the core shell's end rims.")
-		"booster_bands","booster_pumps","booster_rings","booster_chambers","booster_injectors","booster_chamber_second","backpack":
+		"booster_bands","booster_pumps","booster_rings","booster_chambers","booster_injectors","booster_casing","booster_pipes","booster_chamber_second","backpack":
 			var on_bed: bool=CHAMBER_BUILT.has(stage) or stage=="backpack"
 			for id in BOOSTER_CHAMBERS:
 				var built: String="ready" if stage=="backpack" else CHAMBER_BUILT.get(stage,"") if id==BOOSTER_CHAMBERS[0] else ""
@@ -306,7 +306,9 @@ func complete(stage: String) -> String:
 		"booster_pumps":return _booster_pumps()
 		"booster_rings":return _booster_rings()
 		"booster_chambers":return _booster_chamber(0,"lined")
-		"booster_injectors":return _booster_chamber(0,"ready")
+		"booster_injectors":return _booster_chamber(0,"closed")
+		"booster_casing":return _booster_chamber(0,"cased")
+		"booster_pipes":return _booster_chamber(0,"ready")
 		"booster_chamber_second":return _booster_chamber(1,"ready")
 		"backpack":return _backpack()
 		"left_arm":return _arm("left")
