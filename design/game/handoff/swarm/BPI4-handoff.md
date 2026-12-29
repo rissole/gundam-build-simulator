@@ -6,8 +6,10 @@ Worktree `.claude/worktrees/BPI1`, branch `swarm/BPI4`. The chamber rings and th
 
 - Same stage, "Booster chambers", now 12 pages: Flare, Armour ring, Jacket seals, Cooling jacket, Liner seal, Copper liner, for chamber 1 then chamber 2.
 - **Seals first, on the low bed.** No workbench stand is free in this stage, and in the chamber the grooves are out of reach. The jacket and the liner are builds of their own (`booster_jacket_1/2`, `booster_liner_1/2`). They stand upside down on the bed's deck where wedge ring 2 lay (`chamber_bed_rest`, made in `scripts/chamber_build.gd`), and are refused there while that ring still lies on it.
-- **The turn.** The jacket goes in 30° short of home and is dragged round by its top rim from either long side of the bed. The ghost is amber, green at home; it counts when it is let go. Early lock screws are refused: "Turn the cooling jacket". Turn and proof are saved (`chamber_build` in the save).
+- **The turn.** The jacket goes in 30° short of home and is dragged round by its top rim from either long side of the bed. A round part shows no turn, so arrowheads outside its rim show the way and what is left, on the player's side; the last one is green at home. It counts when it is let go. Early lock screws are refused: "Turn the cooling jacket". Turn and proof are saved (`chamber_build` in the save).
 - **Swap** on the second flare completes and mounts its jacket and liner too. The stage picker fills them with `fill_whole`; a build with its own station is hung there (`build_stages.gd _on_stand`).
+- **Fetch cue:** a build that hands take to a place of its own is lit where it lies, on a workbench or not (`manual_placement_guidance.gd _bench_build`).
+- `tools/geometry_snapshot.gd` refreshes the manual before each judgement; it fills a stage in one frame, and a refusal may ask what is lit.
 - **Collision** of the two funnels is a few millimetres slimmer than drawn (`author_chamber.py chamber_solids`), or they can't pass one another.
 - **The flares' joints:** turned stretches that share an edge are one outline now (`models/tools/solids.py`). BP-212, the thrust frame's base plate, gets the same cure when it is next built.
 - `author_lettering.py` rewrites `assets/lettering/booster_engines.png` on every run. Put it back only if the run added no card; with new cards the sheet grows and `regions.json` goes with it.

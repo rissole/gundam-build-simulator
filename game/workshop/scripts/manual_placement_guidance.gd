@@ -774,10 +774,10 @@ func _sees(place: Dictionary) -> bool:
 	var sid: String = place["for"].sid
 	return game.targeting.can_see(place.point,game.components.receiving_bodies(owner,sid),game.components.service_access(owner,sid),game.components.sight_depth(owner,sid))
 
-## Whether `owner` is worked on on a workbench: on any stand, or on its own one there.
+## Whether hands take `owner` to a stand to be worked on: any of the workbenches', or its own.
 func _bench_build(owner: String) -> bool:
-	var only: Variant = game.runtime.definition(owner).get("only_station")
-	return only == null or _stands() != null and _stands().stands.has(only)
+	var definition: Dictionary = game.runtime.definition(owner)
+	return not definition.has("only_station") or definition.get("carry_class") == "two_hand"
 
 func _stands() -> Node:return game.equipment.get_equipment("work_stands") if game.get("equipment") != null else null
 

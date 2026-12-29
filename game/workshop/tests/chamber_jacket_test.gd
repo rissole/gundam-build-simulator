@@ -21,6 +21,8 @@ func run() -> void:
 	game.refresh_assembly_collision(FIRST)
 	await frames(6)
 	expect(error.is_empty(),"setup: "+error)
+	var said: String = game.equipment.get_equipment("work_stands").send("chamber_bed_rest")
+	expect(said == "Use the low bed","a workbench sends the jacket to the bed: "+said)
 	if await sealed("booster_jacket_1") and await seated("booster_jacket_1","jacket",2):
 		await locks_refused()
 		await turned_home()
@@ -35,6 +37,7 @@ func filled_slot(sid: String) -> bool:return filled(FIRST,sid)
 ## `id` from its shelf onto the bed, wide end down, and its seals stretched on from the floor.
 func sealed(id: String) -> bool:
 	expect(tracked() == [id,0],"the manual asks for "+id+": "+str(tracked()))
+	expect(game.manual_placement_guidance.placements().any(func(place):return place.get("pickup","") == id),id+" is lit on its shelf")
 	if not await hung(id):return false
 	var up: float = game.bodies[id].global_basis.y.y
 	var foot: float = (game.bodies[id].global_transform*preload("res://scripts/solid_handling.gd").bounds(game.bodies[id])).position.y
@@ -73,6 +76,13 @@ func lit(ready: bool) -> bool:
 	var color: Color = machine.ghost.material.get_shader_parameter("glow_color")
 	return machine.ghost.is_visible_in_tree() and color.is_equal_approx(Target.GHOST_READY_COLOR if ready else Target.GHOST_COLOR)
 
+## Degrees from the rim's point nearest the player round to the last arrowhead, the way the jacket turns.
+func way_left() -> float:
+	var frame: Transform3D = game.runtime.node(FIRST).global_transform.affine_inverse()
+	var last: Vector3 = frame*machine.ghost.get_child(-1).global_position
+	var eye: Vector3 = frame*game.camera.global_position
+	return rad_to_deg(wrapf(atan2(last.x,last.z)-atan2(eye.x,eye.z),-PI,PI))
+
 func grip(z: float) -> bool:
 	var x: float = game.runtime.node(FIRST).global_position.x
 	await aim("beside the low bed, at the jacket's rim",machine._entries("turn:"+FIRST)[0].point,Vector3(x,.025,z))
@@ -94,13 +104,13 @@ func pull(to: float) -> void:
 
 func turned_home() -> void:
 	var state: Dictionary = machine.chambers[FIRST]
-	expect(lit(false),"the jacket's place at home shows amber")
+	expect(lit(false) and is_equal_approx(way_left(),30.0) and machine.ghost.get_child_count() == 3,"arrowheads show the turn left: %.1f in %d"%[way_left(),machine.ghost.get_child_count()])
 	expect(await grip(NORTH-.45),"its rim is in reach from the north side: "+told())
 	expect(await grip(SOUTH+.45),"and from the south side: "+told())
 	await pull(.4)
 	driver.click(MOUSE_BUTTON_LEFT,false,false);await frames(4)
 	expect(state.turn > .3 and state.turn < .9 and not state.made.has("turn") and absf(angle()+30.0*(1.0-state.turn)) < .01,"let go half way, it stays there: %.2f"%angle())
-	expect(lit(false) and tracked() == [FIRST,2],"and still asks to be turned")
+	expect(lit(false) and tracked() == [FIRST,2] and absf(way_left()-30.0*(1.0-state.turn)) < .5 and machine.ghost.get_child_count() < 3,"and still asks for the rest: %.1f in %d"%[way_left(),machine.ghost.get_child_count()])
 	await kept("the jacket half turned")
 	expect(await grip(SOUTH+.45),"gripped again: "+told())
 	await pull(1.0)

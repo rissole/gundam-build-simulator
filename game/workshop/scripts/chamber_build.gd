@@ -14,6 +14,9 @@ const NECK := Vector2(.27,.295)
 const RIM := Vector2(.305,.115)
 ## The jacket goes in this far (radians) short of home, its lugs between the teeth.
 const TRAVEL := PI/6
+## Arrowheads outside its rim show the way round and how far is left: a turn of a round part shows nothing.
+const HEADS := 3
+const HEAD_AT := Vector2(.35,.13)
 ## Where the seals go on: the second wedge ring's place on the bed's deck, its middle half the
 ## jacket's height up. The liner is as high.
 const REST := "chamber_bed_rest"
@@ -21,6 +24,7 @@ const REST_AT := Vector3(1.82,.4335,2.05)
 const WEDGE := "BP-156__002"
 var chambers := {}
 var ghost: RigTarget
+var head: MeshInstance3D
 var guided := ""
 
 func setup(workshop: Node) -> void:
@@ -28,14 +32,18 @@ func setup(workshop: Node) -> void:
 	equipment_id = "chamber_build"
 	ghost = RigTarget.new(game.runtime)
 	ghost.name = "JacketTarget"
+	ghost.material.set_shader_parameter("dim_alpha",.6)
 	add_child(ghost)
+	head = _arrowhead()
+	add_child(head)
 	for id in [FIRST,SECOND]:
 		if not game.model.assemblies.has(id) or not game.runtime.definition(id).has("chamber"):continue
-		chambers[id] = {"spec":game.runtime.definition(id).chamber,"turn":0.0,"made":{},"drag":false,"dirty":false}
+		chambers[id] = {"spec":game.runtime.definition(id).chamber,"turn":0.0,"made":{},"drag":false,"dirty":false,"from":0.0}
 		game.runtime.mounted_poses[id+"."+chambers[id].spec.jacket] = _pose.bind(id)
 	if chambers.is_empty():return
 	var place := Node3D.new()
 	place.name = "ChamberRest"
+	place.set_meta("player_name","low bed")
 	add_child(place)
 	place.global_position = REST_AT
 	place.set_meta("accepts_builds",["booster_jacket_1","booster_jacket_2","booster_liner_1","booster_liner_2"])
@@ -159,11 +167,12 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 func turn(id: String, value: float) -> void:
 	if not _can_turn(id):return
 	var state: Dictionary = chambers[id]
+	if not state.drag:state.from = _start(id)
 	state.turn = 0.0 if value < .005 else 1.0 if value > .98 else value
 	state.drag = true
 	state.dirty = true
 	_show(id)
-	if guided == id:RigTarget.show_ready(ghost.material,state.turn == 1.0)
+	if guided == id:_heads()
 
 func _held(id: String) -> bool:
 	var grip: Dictionary = game.desktop_input.dragged() if game.get("desktop_input") != null else {}
@@ -179,7 +188,7 @@ func physics(_delta: float) -> void:
 		if state.dirty and not state.drag:
 			state.dirty = false
 			game.refresh_assembly_collision(id)
-	if not guided.is_empty() and ghost.visible:ghost.global_transform = game.runtime.node(guided).global_transform
+	if not guided.is_empty() and ghost.visible:_heads()
 
 func supplied(id: String, sid: String) -> void:
 	if chambers.has(id) and sid in chambers[id].spec.locks:_home(id)
@@ -209,9 +218,43 @@ func refresh_ghost() -> void:
 	var id := str(game.manual_progress.tracked().get("owner",""))
 	if not guide is Object or guide.get("machine") != self or not _can_turn(id):ghost.clear();return
 	guided = id
-	ghost.show_parts([{"node":_shell(id),"pose":_pose(id,1.0)}],id+"/turn")
-	RigTarget.show_ready(ghost.material,chambers[id].turn == 1.0)
-	ghost.global_transform = game.runtime.node(id).global_transform
+	_heads()
+
+## A flat arrowhead pointing along +X, seen from both sides. On no layer: only its copies in the ghost are drawn.
+func _arrowhead() -> MeshInstance3D:
+	var made := MeshInstance3D.new()
+	var sheet := SurfaceTool.new()
+	sheet.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for up in [1.0,-1.0]:
+		sheet.set_normal(Vector3.UP*up)
+		for half in [1.0,-1.0]:
+			var back := Vector3(-.03,0,.035*half)
+			var quad := [back,Vector3(0,0,0),Vector3(.026,0,0),back+Vector3(.026,0,0)]
+			for i in ([0,1,2,0,2,3] if up*half > 0.0 else [0,2,1,0,3,2]):sheet.add_vertex(quad[i])
+	made.name = "TurnArrowhead"
+	made.mesh = sheet.commit()
+	made.layers = 0
+	return made
+
+## Where round the chamber the turn starts, for the side the player is on.
+func _start(id: String) -> float:
+	var eye: Vector3 = game.runtime.node(id).global_transform.affine_inverse()*game.camera.global_position
+	return atan2(eye.x,eye.z)-chambers[id].turn*TRAVEL
+
+func _heads() -> void:
+	var state: Dictionary = chambers[guided]
+	if not _can_turn(guided):ghost.clear();return
+	var from: float = state.from if state.drag else _start(guided)
+	var frame: Transform3D = game.runtime.node(guided).global_transform
+	var rim: float = game.runtime.local_slot_pose(guided,state.spec.jacket,false).origin.y+HEAD_AT.y
+	var parts := []
+	for i in range(1,HEADS+1):
+		if i < HEADS and float(i)/HEADS <= state.turn:continue
+		var way := Basis(Vector3.UP,from+TRAVEL*i/HEADS)
+		parts.append({"node":head,"pose":frame*Transform3D(way*Basis(Vector3.RIGHT,PI/4),way*Vector3(0,rim,HEAD_AT.x))})
+	ghost.show_parts(parts,guided+"/turn/%d"%parts.size())
+	RigTarget.show_ready(ghost.material,state.turn == 1.0)
+	ghost.material.set_shader_parameter("bright_alpha",1.0)
 
 func capture() -> Dictionary:
 	var saved := {}
