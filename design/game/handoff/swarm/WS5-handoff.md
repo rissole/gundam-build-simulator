@@ -14,8 +14,8 @@ The numbers in `layout_limits.json` are **expected, not yet measured**. `worksho
 
 ## Running when this was written
 
-- Tests on `eeccafd9`: `WS5/gh-321.log` in the session's scratchpad. The one to read first is `crane_ride_clearance_test`, which flies the ankle cradle from its rack to the foot rig with the ride platform. An earlier run was cancelled: `wide_access_test`, `hip_reach_audit_test` and `robot_workshop_test` are no routine cases.
-- Pictures: `WS5/look/`, main beside the branch, places `hip-stands`, `-front`, `-close`, `-empty`, `pallet-rest`, `-close`, `-used`, `rack-ankle-cradle`.
+- Tests on `eeccafd9`: GitHub run **52507248314**, still queued (`gh run view` reads it; `WS5/gh-321.log` in the session's scratchpad if the waiting script lives). The one to read first is `crane_ride_clearance_test`, which flies the ankle cradle from its rack to the foot rig with the ride platform. An earlier run was cancelled: `wide_access_test`, `hip_reach_audit_test` and `robot_workshop_test` are no routine cases.
+- Pictures: GitHub run **52507312165**, still queued, kept 3 days: `gh run download 52507312165 -n pictures --dir <folder>`. Main beside the branch, places `hip-stands`, `-front`, `-close`, `-empty`, `pallet-rest`, `-close`, `-used`, `rack-ankle-cradle`.
 - Push rarely and with named cases: `bin/gh-test.sh` cancels the full run a push starts; `FULL=1` in front keeps both.
 
 ## Next, in this order
