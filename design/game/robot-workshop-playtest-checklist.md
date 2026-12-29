@@ -6358,7 +6358,7 @@ New drawer cards and part names, also used in fit prompts and manual parts lists
 | STEP 11 OF 11 · Back plates | Does the glow lead you to the finger’s shelf in aisle 5? | Robot finger · Carry |
 | STEP 11 OF 11 · Back plates | Can you take the finger back from the shelf after reloading? | |
 
-New refusal “Fit the finger parts”. Existing “Hands full” and “Wrong side” apply. New drawer cards and part names also appear in the fit prompts and parts list.
+New refusals “Fit the finger parts” and “Roll the finger flat”. Existing “Hands full” and “Wrong side” apply. New drawer cards and part names also appear in the fit prompts and parts list.
 
 - AR-541 · Drive plate, AR-542 · Worm bush, AR-543 · Turn sensor
 - AR-544 · Finger motor, AR-545 · Worm, AR-546 · Motor gear

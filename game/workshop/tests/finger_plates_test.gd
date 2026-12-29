@@ -57,17 +57,31 @@ func tried(command: String) -> bool:
 		if not await put_away(build):return false
 		expect(latch.stored() and work.work_on(station)=="","The curled finger leaves its stand free")
 		return latch.stored()
+	if command=="curl" and is_zero_approx(latch.bend()):
+		await pose_to(station,Basis(Vector3.RIGHT,PI/2))
+		expect(latch._needs_roll() and latch.manual_control_entries({"command":command}).is_empty(),"Turn before winding a vertical finger")
 	if command in latch.WIND:await pose_to(station,Basis.IDENTITY)
 	if not await at_hand(command):return false
 	expect(latch.arrows.visible,command+" direction before touching")
+	if command=="tip":
+		var item: String = game.model.uids_of("ar-555","bin")[0]
+		expect(game.model.carry_item(item).is_empty(),"Hold the foot")
+		await frames(2)
+		expect(latch.action_error(command+":"+build)=="Hands full" and not latch.arrows.visible and latch.manual_control_entries({"command":command}).is_empty(),"No glow with hands full")
+		game.model.release_item("bin")
+		await frames(2)
 	driver.click()
 	await frames(2)
+	var clicks := 0
 	for tick in 120:
 		var event := InputEventMouseMotion.new()
 		event.relative = Vector2.RIGHT.rotated(tick*PI/8*latch.winding_sign(command))*12
-		if command=="thread":event.relative = latch.screen_axis(command)*5
+		if command=="thread":event.relative = latch.screen_axis(command)*8
 		game.automation.send(event)
 		await frames(1)
+		if command=="thread" and latch.detents>clicks:
+			expect(latch.detents==clicks+1,"Lead stops at clip "+str(clicks+1))
+			clicks = latch.detents
 		if command=="curl" and latch.amount>.35 and not moved.has("held"):
 			moved.held = true
 			await let_go()

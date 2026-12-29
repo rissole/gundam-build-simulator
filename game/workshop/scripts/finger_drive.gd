@@ -13,6 +13,7 @@ var wire := Lead.new()
 var detents := 0
 var collar: MeshInstance3D
 var pulse := 0.0
+var pull := 0.0
 const WIND = ["curl","open","close"]
 var crank: MeshInstance3D
 var handle: MeshInstance3D
@@ -107,6 +108,27 @@ func feed() -> float:
 func direction(cmd: String) -> Vector3:
 	return Vector3.UP if cmd=="thread" else Vector3.ZERO
 
+# Accumulate the pull even when a single mouse event crosses two sockets.
+# Stop briefly on each clip so one quick stroke still gives three clicks.
+func drag(action: String, motion: Vector2, reset := false) -> void:
+	if action!="thread:"+ID:
+		super(action,motion,reset)
+		return
+	if reset or not action_error(action).is_empty():return
+	if grip.is_empty():
+		grip = "thread"
+		pull = amount
+	pull = clampf(pull+motion.dot(screen_axis(grip))/220,0,1)
+
+func _pull(delta: float) -> void:
+	if pulse>0 or grip!="thread" or amount==pull:return
+	var next := move_toward(amount,pull,delta*1.55)
+	if detents<Lead.SOCKETS.size() and next>amount:
+		var stop := inverse_lerp(Lead.NOSE,Lead.END,Lead.SOCKETS[detents]+.014)
+		next = minf(next,stop+.00001)
+	amount = next
+	show_motion()
+
 func show_motion() -> void:
 	_wire()
 	super()
@@ -159,7 +181,22 @@ func controls() -> Array[Dictionary]:
 func action_error(action: String) -> String:
 	if not _on_stand() or pending().is_empty() or action!=pending()+":"+ID:return "Fit the finger parts"
 	if game.model.hands_occupied():return Refusal.HANDS_FULL
+	if _needs_roll():return "Roll the finger flat"
 	return ""
+
+# A vertical curl would drive the far end through the bench. The normal
+# work-stand turn arrow points back to the level position before winding.
+func _needs_roll() -> bool:
+	return pending() in WIND and _on_stand() and game.runtime.node(ID).global_basis.z.y < cos(PI/12)
+
+func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
+	return [] if _needs_roll() else super(objective)
+
+func refresh_ghost() -> void:
+	if arrows!=null and _needs_roll():
+		arrows.clear()
+		return
+	super()
 
 func winding_sign(cmd: String) -> float:return -1.0 if cmd=="open" else 1.0
 
@@ -169,12 +206,15 @@ func turns_needed(cmd: String) -> float:
 
 func physics(delta: float) -> void:
 	if game.paused or triggers.is_empty():return
-	if pending()=="shelve" and stored():work(ID,"shelve")
-	if _on_stand():
-		handle_grip(delta)
-		if pending()=="thread":
-			pulse = maxf(0,pulse-delta)
-			_wire()
+	if not _on_stand():
+		if made.has("close") and not made.has("shelve") and stored():work(ID,"shelve")
+		if crank!=null and crank.visible:_tool()
+		return
+	handle_grip(delta)
+	if pending()=="thread":
+		pulse = maxf(0,pulse-delta)
+		_pull(delta)
+		_wire()
 	_tool()
 
 func work_freedom(station: String) -> Variant:
@@ -188,7 +228,7 @@ func seat_work(station: String, turn: Basis) -> Basis:
 	return Basis(Vector3.RIGHT,atan2(turn.y.z,turn.y.y)) if _here(station) else turn
 
 func work_goal(station: String) -> Variant:
-	if _here(station) and pending() in WIND and is_zero_approx(bend()):return Basis.IDENTITY
+	if _here(station) and _needs_roll():return Basis.IDENTITY
 	return null
 
 func capture() -> Dictionary:

@@ -3,6 +3,7 @@ extends RefCounted
 ## the three motor sockets. Only the last bend crosses the moving foot.
 const SOCKETS = [-.554,-.154,.366]
 const START = -.568
+const NOSE = -.563
 const END = .700
 const CENTRE = Vector3(.024,.066,-.045)
 const HINGE = Vector3.UP*.5
@@ -11,8 +12,7 @@ var last := Vector2.INF
 var shown: WeakRef
 
 static func nose(progress: float) -> float:
-	# Hold each sleeve for a short detent before the next stretch of lead.
-	return lerpf(-.51,END,progress)
+	return lerpf(NOSE,END,progress)
 
 static func path(y: float, angle: float) -> Vector3:
 	var point := Vector3(.024,y,-.045)
