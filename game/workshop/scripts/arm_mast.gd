@@ -97,14 +97,14 @@ func action_error(action: String) -> String:
 	if action=="insert":
 		if not cart.locked or swap>=5:return "Park the cart"
 		return game.hands.error(equipment_id)
-	if guide.held:return Refusal.HANDS_FULL
+	var hands: String = game.hands.error()
+	if hands!="":return hands
 	if action=="release":
 		if trip.step!="release":return "Close both shoes"
 		if trip.sinking:return "Still moving"
 		if trip.reason!="":return trip.reason
 		return ""
 	if action.trim_prefix("kit:")==trip.step and trip.active():
-		if game.hands.occupied():return Refusal.HANDS_FULL
 		if trip.tool_blocked(trip.step):return "Path blocked"
 		return trip.reason
 	return kit_error(action.trim_prefix("kit:"),0)

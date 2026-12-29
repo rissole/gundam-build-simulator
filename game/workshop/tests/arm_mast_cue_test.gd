@@ -78,8 +78,36 @@ func run() -> void:
 			"screw_top","screw_low":audit(id,t.screw)
 			"draw","home":audit(id,t.holds.R.Shoe)
 			_:audit(id,t.holds[id.right(1)].Pin if id.begins_with("pin") else t.holds[id.right(1)].Shoe)
+	await full_hands()
 	state = mast.HOME.duplicate()
 	state.empty = true
 	mast.apply(state)
 	audit("empty")
 	finish("ARM_MAST_CUE")
+
+func full_hands() -> void:
+	var bin: Node3D = game.bins["fa-205"]
+	var point: Vector3 = game.storage.aim_point(bin)
+	var feet := point+bin.global_basis.z
+	feet.y = .02
+	await driver.stage_aim("bushing shelf",point,feet)
+	driver.tap(KEY_E)
+	await frames(3)
+	var uid: String = game.model.held_item()
+	expect(uid.begins_with("FA-205"),"took bushing")
+	for row in [["jaws","jaws",1.62,.5],["lift","chain",2.24,-1.9],["pump","pump",.45,2.75],
+			["press_top","press",2.25,.38],["close_R","close_R",1.55,.36],
+			["bend","elbow",1.65,.35],["pin_R","pin_R",1.55,0]]:
+		var state: Dictionary = mast.HOME.duplicate(true)
+		state.travel = 0.0 if row[0]=="pin_R" else mast.Cart.END
+		if row[0]!="jaws":
+			state.phase = 1.0
+			state.closed = true
+		if row[0] in mast.trip.ORDER:
+			state.swap = 5
+			state.height = 4.5
+			state.trip.step = row[0]
+		mast.apply(state)
+		await stand(row[2],row[3])
+		await refused(mast,"kit:"+row[1],"Hands full",row[0],true)
+		expect(game.model.held_item()==uid and game.desktop_input.held_control().is_empty(),"still carrying at "+row[0])

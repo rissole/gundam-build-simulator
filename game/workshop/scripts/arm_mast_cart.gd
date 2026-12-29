@@ -168,7 +168,6 @@ func entry_for(_id: String) -> Dictionary:
 
 func error() -> String:
 	if locked:return "Cart parked"
-	if game.hands.occupied():return Refusal.HANDS_FULL
 	if docked() and mast.height<3:return "Lift the bone" if mast.closed else "Close the jaws"
 	if grip!=0:return reason
 	var feet := to_local(game.player.global_position)
