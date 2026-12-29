@@ -22,9 +22,21 @@ func run() -> void:
 			if at.objective.op=="operate":
 				var machine = game.equipment.get_equipment("pedal_bench")
 				var point: Vector3 = machine.controls()[0].point
-				game.automation.look_at_point(point)
+				var station: Node3D = game.stations[game.equipment.get_equipment("work_stands").hold_of(at.step.owner)]
+				var input := PlayerDriver.new(game)
+				var stood: Transform3D = game.player.global_transform
+				var view: Transform3D = game.camera.transform
+				await input.stage_aim("across the hall",point,Vector3(10,.025,6))
+				walk.guide.update()
+				expect(not machine.ghost.is_visible_in_tree() and not walk.guide.outlines.any(shines),at.step.title+" stays dark beyond reach")
+				var feet: Vector3 = station.global_position+Vector3.BACK*1.1
+				feet.y = .025
+				await input.stage_aim("at the stand",point,feet)
 				walk.guide.update()
 				expect(machine.ghost.is_visible_in_tree() and walk.guide.outlines.any(shines),at.step.title+" control and stop glow")
+				game.player.global_transform = stood
+				game.camera.transform = view
+				game.automation.refresh_target()
 			elif index in [6,10,11]:
 				expect(place.assembly_ghost.get_children().any(func(g):return g.is_visible_in_tree() and g.material_override==place.material),at.step.title+" assembly glows")
 			else:

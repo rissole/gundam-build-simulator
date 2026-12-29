@@ -284,7 +284,7 @@ func _control(at: Dictionary, state: String) -> String:
 		var node=entry.get("node")
 		var error: String=_refusal_there(entry)
 		if not error.is_empty():fault(at,state,"the lit control %s %s refuses: '%s'"%[entry.controller.equipment_id,entry.action,error])
-		elif not is_instance_valid(node) or not node.is_visible_in_tree() or not _draws(node,entry.get("point",node.global_position)):fault(at,state,"the lit control %s %s draws nothing"%[entry.controller.equipment_id,entry.action])
+		elif not is_instance_valid(node) or not node.is_visible_in_tree() or not _draws(node,entry.get("point",node.global_position),entry):fault(at,state,"the lit control %s %s draws nothing"%[entry.controller.equipment_id,entry.action])
 		else:shown.append(str(entry.controller.equipment_id)+" "+str(entry.action))
 	_arrow(at,state,asked)
 	return ", ".join(shown)
@@ -356,11 +356,25 @@ func _refusal_there(entry: Dictionary) -> String:
 	return error
 
 ## Whether the guide's own glow lands on `node` with the camera on it.
-func _draws(node: Node3D, point: Vector3) -> bool:
+func _draws(node: Node3D, point: Vector3, entry: Dictionary) -> bool:
 	var was: Transform3D=game.camera.global_transform
 	_eye(point+Vector3(1.2,.6,1.2),point)
 	game.target={}
 	guide.update()
+	# A stroke must be dark through an obstruction. Check that view too,
+	# then require the actual outline from clear, reachable floor.
+	if entry.has("on_build") and entry.get("input","") in ["spin","drag"]:
+		var allowed: Array=entry.get("allowed",[])
+		var through: bool=entry.get("allow_body_hit",false)
+		if not game.targeting.can_see(point,allowed,through):
+			if guide.visible_controls.has(node):
+				game.camera.global_transform=was
+				return false
+			for eye in _stands(point):
+				if not game.targeting.can_see(point,allowed,through,.065,eye):continue
+				_eye(eye,point)
+				guide.update()
+				break
 	var i: int=guide.visible_controls.find(node)
 	var drawn: bool=i>=0 and guide.outlines[i].focused==node and place.Marker.bounds_of(node) is AABB
 	game.camera.global_transform=was

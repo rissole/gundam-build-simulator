@@ -67,7 +67,7 @@ var _goal := {}
 var _ways := {}
 var _ways_age := INF
 ## The last answer of wrong_side(): {"key","at","words","open"}, of _spot_for(): {"key","at","spot","away"},
-## and of _faces_away(): {"key","at","seen","away"}.
+## and of _faces_away(): {"key","at","seen","away","eye","point"}.
 var _wrong := {}
 var _stepped := {}
 var _away := {}
@@ -647,7 +647,10 @@ func arrow_on(owner: String, sid: String, point: Vector3, depth := .065) -> Stri
 func _faces_away(id: String, owner: String, sid: String, point: Vector3, depth: float) -> bool:
 	var key := owner+"/"+sid
 	var now := Time.get_ticks_msec()
-	var known: bool = _away.get("key","") == key
+	# A step to another viewpoint or a turn of the work invalidates the
+	# previous ray even during the settling interval.
+	var eye: Vector3 = game.camera.global_position
+	var known: bool = _away.get("key","") == key and eye.distance_to(_away.eye)<STEP and point.distance_to(_away.point)<depth
 	if known and now-int(_away.at) < LOOK_SECONDS*1000:return _away.away
 	var body: Variant = game.bodies.get(work_on(id))
 	var hidden: bool = body != null and covers(body,game.camera.global_position,point,depth) and not _in_sight(id,owner,sid)
@@ -655,6 +658,8 @@ func _faces_away(id: String, owner: String, sid: String, point: Vector3, depth: 
 	if not hidden:_away.seen = now
 	_away.away = hidden and (_away.away or now-int(_away.seen) >= AWAY_SECONDS*1000)
 	_away.at = now
+	_away.eye = eye
+	_away.point = point
 	return _away.away
 
 func _in_sight(id: String, owner: String, sid: String) -> bool:
