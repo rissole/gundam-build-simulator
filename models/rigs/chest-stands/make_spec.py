@@ -14,7 +14,7 @@ S+=[[-.10,.10,-.03,.005,-3.43,-.10],[-.637,.637,-.03,.005,-.10,.10],[-.12,.12,0,
 seat=lambda x,z,y:[[r(s*(X0+x)),z,y] for s in (-1,1)]
 E=two([-.10,.10,.03,.63,-.185,.185])+two([-.18,-.1005,.01,.9,-.42,.42])+two([.1005,.18,.01,.9,-.42,.42])
 L,R=two([-.101,.101,-.331,.8505,-.351,.351])
-stands=dict(space=S,tris=14000,mat="yellow",
+stands=dict(space=S,tris=15000,mat="yellow",
   seats=[*seat(0,0,.85),*seat(.055,.30,.85),*seat(-.055,-.30,.85),*seat(.135,0,.003),*seat(.095,.10,-.28),[0,-2.6,.004],[-.37,0,.004],[.37,0,.004],[0,-.725,.0405]],
   own=["Ground","Stand_L","Stand_R","Pad_L","Pad_R","Pedal"],
   nodes=dict(Ground=[0,0,0],Stand_L=[-X0,0,0],Stand_R=[X0,0,0],Pad_L=[-X0,.825,0],Pad_R=[X0,.825,0],Seat_L=[-X0,.85,0],Seat_R=[X0,.85,0],Pedal=[0,.02,-.925]),
@@ -25,7 +25,7 @@ stands=dict(space=S,tris=14000,mat="yellow",
   rods=dict(at=[[r(s*X0),z] for s in (-1,1) for z in (-RAM,RAM)],r=.05,y=[-.2,0,.3,.6]),
   empty=E)
 stud=dict(space=[[-.015,.015,0,.008,-.015,.015],[-.009,.009,0,.031,-.009,.009],[-.028,.028,.03,.036,-.028,.028],[-.009,.009,.035,.11,-.009,.009],[-.013,.013,.097,.123,-.06,.06],[.089,.151,0,.034,-.031,.031]],
-  tris=3200,mat="steel",own=["Socket"],nodes=dict(Stud=[0,0,0],Socket=[.12,0,0]),
+  tris=3200,mat="steel",own=["Socket"],parents=dict(Stud="",Socket=""),nodes=dict(Stud=[0,0,0],Socket=[.12,0,0]),
   seats=[[0,0,.123],[.024,0,.036],[0,.024,.036],[.144,0,.034],[.12,.024,.034],[.12,0,.003]],clear=[dict(at=[.12,0],r=.0157,y=[.0035,.05])],
   round=[[.0045,.015],[.0075,.015],[.0085,.009],*[[round(.0095+.0011*k,4),.009] for k in range(18)],[.0295,.009],[.0305,.028],[.0355,.028],[.0365,.009],[.06,.009],[.09,.009]])
 spec=dict(about="Metres. x right, y up, z away from the chest lift. chest_stands: origin on the floor, in the middle between the two stands.",

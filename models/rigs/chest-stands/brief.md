@@ -22,7 +22,7 @@ Metres. **x right, y up, z away from the lift.** `±` means mirrored. Every poin
 ## Rules for both
 - **Room:** every point stays inside the listed room (1.5 mm allowed), and every line of the room gets something in it. **Fit** is held to 1 mm.
 - **Materials, by name:** `yellow` what moves or is held, and the curbs; `slate` liner, cheeks; `deep_slate` plates in the floor; `deck` cover; `rubber` pads, wipers; `steel` rams, screws, pins, rubbed faces; `graphite` as listed. No textures: the game adds paint grain and chips.
-- **Plate** shows its thickness at every edge; cut edges get bevels of 2–3 mm.
+- **Plate** shows its thickness at every edge. Bevels of 2–3 mm on the saddle's flanges, webs and end plates, the tray, the cover's plates and the curb's yellow band; none on stiffeners, liner, guide plate, steel lip and strips. Flush screws are a `rod` with 6 sides, as on the lift.
 - **Welds** are beads you can see: `sweep` in the colour of the plates, radius 4 mm, 6 sides, along the joints listed.
 - **No plain boxes:** any box wider than 60 mm two ways and thicker than 21 mm needs a bevel.
 - Each solid is closed and touches or enters another solid of its node. Solids may run into each other. Faces of different colour must not lie in the same plane: keep them 1 mm apart, unless told otherwise.
@@ -57,9 +57,11 @@ for name, make in {"chest_stands": chest_stands, "test_stud": test_stud}.items()
 | `bolt(base, axis, r, h)`, `hexa(mat, base, axis, r, h)` | hexagon head standing on `base` |
 | `with p.frame(move(x, y, z) @ rot((0, 1, 0), 90)):` | everything inside is moved and turned |
 
+`rod`, `lathe` and `ring_solid` shade smooth over every edge of the profile. Where an edge must look sharp, as on the stud's head and collar, add a ring .3 mm either side of it. t may run back: a pot, a groove.
+
 Call nothing of `bpy` or `bmesh`: the dry run stops there. Write small helpers (ram, gland, girder, flush screw, weld bead) and use them at both stands.
 
-## 1. `chest_stands`, at most 14,000 triangles
+## 1. `chest_stands`, at most 15,000 triangles
 Origin: on the floor, in the middle between the stands. **Drawn up.** The stands' middles are at x ±.787; **below, x counts from a stand's middle,** unless it says "from the origin". The rams stand at z ±.24.
 
 | Node | At, from the origin | |
@@ -85,7 +87,7 @@ Origin: on the floor, in the middle between the stands. **Drawn up.** The stands
 **Each stand**
 - **Rams:** two bare `steel` tubes, radius .050, 32 sides, smooth, y −.32….67, nothing on them.
 - **Ram flanges,** `yellow`, turned, 24 sides: radius .060 at y .632….650, .080 above that up to .665, edges broken 2 mm. Under the wide part, on radius .070, six bolts pointing down, r .008, h .009.
-- **Saddle:** a `yellow` welded girder like the lift's own frame. Two flanges, |x| .098, z ±.348, y .664….684 and .806….826; between them two webs, |x| .058….070, z ±.34; so each long side is a row of open pockets. In them stiffeners 10 mm thick, outside the webs, at z 0, ±.095, ±.19, ±.29, from |x| .069 out to .094, their two outer corners cut 10 mm. End plates 12 mm thick, |x| .094, z .330….342, y .683….807, each with four bolts at |x| .070, y .705 and .785, heads ending at |z| .350. A bead where each web meets the lower flange, on the outside, between the stiffeners.
+- **Saddle:** a `yellow` welded girder like the lift's own frame. Two flanges, |x| .098, z ±.348, y .664….684 and .806….826; between them two webs, |x| .058….070, z ±.34; so each long side is a row of open pockets. In them stiffeners 10 mm thick, outside the webs, at z 0, ±.095, ±.19, ±.29, from |x| .069 out to .094, their two outer corners cut 10 mm. End plates 12 mm thick, |x| .094, z .330….342, y .683….807, each with four bolts at |x| .070, y .705 and .785, r .011, h .008. A bead where each web meets the lower flange, on the outside, between the stiffeners.
 - **Tray:** a `yellow` frame of flat bar standing on the top flange, y .825….842, |x| .088….098, |z| .338….348, corners mitred: the edge that shows round the pad when the stand is down.
 - **Rubbed edges:** straps rub the top flange: a bare `steel` strip on each long edge, y .810….822, z ±.30, 1 mm proud.
 - **`Pad_…`:** `rubber`, |x| .086, z ±.336, from its node up to .025: a slab with seven flat ribs across it, .090 wide, middles at z 0, ±.096, ±.192, ±.288, the grooves 6 mm wide and 5 deep, the ribs' edges bevelled 2–3 mm.
@@ -93,14 +95,14 @@ Origin: on the floor, in the middle between the stands. **Drawn up.** The stands
 **In the floor, `Ground`, at each stand.** The opening is |x| .11, |z| .36.
 - **Curb,** as round the lift's pit: a bare `steel` lip, |x| .109….120, |z| .359….370, y −.020….001, then a `yellow` band on out to |x| .15, |z| .40, y −.020….003. Corners mitred at 45°, outer edges bevelled 2 mm. Flush `steel` screws, radius .008, .8 mm proud, in the band at its corners and at z ±.13 on the long sides.
 - **Liner:** four `slate` plates 12 mm thick behind the opening's faces, y −.30….−.016. On each long one two bare `steel` wear strips, .030 wide, 1.5 mm proud, middles at z ±.24, y −.275….−.03. Flush screws, radius .006, 1 mm proud, at y −.05 and −.25, z ±.08 and ±.32; at x 0 on the short ones. A bead of radius 3.5 mm up each corner, its centre on the corner's line.
-- **Guide plate:** `deep_slate`, y −.30….−.28, |x| .115, |z| .365: the shaft's floor. A bead round its edge.
-- **Glands,** one a ram, `ring_solid` with inner radius .0505, the wiper 32 sides, the rest 24: a `steel` flange, radius .086, y −.281….−.266; a `yellow` neck, .064, up to −.248; a `rubber` wiper, .068, up to −.232, its edges broken 2 mm. Six bolts on the flange on radius .0755, r .0075, h .006.
-- **Oil:** a `steel` pipe, radius .007, along z between the two flanges at x 0, y −.262; in its middle a `graphite` block .03 cubed, from which a pipe goes to the long wall on the origin's side; a hexagon nut, r .012, at each of the three ends.
+- **Guide plate:** `deep_slate`, y −.299….−.28, |x| .115, |z| .365: the shaft's floor. A bead round its edge.
+- **Glands,** one a ram, `ring_solid` with inner radius .0505, the wiper 32 sides, the rest 24: a `steel` flange, radius .086, y −.281….−.266; a `yellow` neck, .064, up to −.248; a `rubber` wiper, .068, up to −.232, its edges broken 2 mm. Six bolts on the flange on radius .0755, r .0075, h .006, the first on the x axis, so that none lies in the pipe's way.
+- **Oil:** a `steel` pipe, radius .007, along z at x 0, y −.262, between the two glands' necks, z ±.178, passing over the flanges; in its middle a `graphite` block, .03 × .034 high × .03, y −.281….−.247, from which a pipe goes to the long wall on the origin's side; a hexagon nut, r .012, h .010, on each pipe just before the flange or the wall.
 
 **In the floor, from the origin**
-- **Cover:** a T that brings the oil, like the lift's flat hose cover. The stem runs from z −3.43, where it butts against the lift, to −.10; the bar from x −.637 to .637, z ±.10. Bevelled `deck` plates, |x| .088 (in the bar |z|), y −.026….004, with a joint 4 mm wide at z −2.88, −2.33, −1.78, −1.23, −.60, and at x ±.10; along both edges bare `steel` strips 12 mm wide, y −.030….003, broken where the stem meets the bar. At each joint, .036 from it, two flush screws, radius .009, at |x| .068; a `deep_slate` slot .062 × .016, 1 mm proud, .107 from it (none on the bar's middle plate). Nothing under or beside the pedal's foot plate.
-- **Pedal's holder,** `Ground`: a `deep_slate` foot plate, |x| .112, z −.945…−.655, y .003….010; two `slate` cheeks 8 mm thick at |x| .104….112, y .034 high at the near end (z −.945), .048 at the far one, corners rounded; a `steel` pin through both, radius .005, at y .020, z −.925, its ends 1 mm proud; a `rubber` stop, radius .012, y .009….018, at z −.70.
-- **`Pedal`,** all inside `with p.frame(rot((1, 0, 0), -5)):`, so that its far end is raised: a `yellow` plate, |x| .098, y −.003….003, z −.012….255, its far edge folded down 8 mm, its near edge rolled round the pin; across it five `rubber` bars, .160 × .010, 1.5 mm proud, at z .05, .09, .13, .17, .23. A foot presses the far end down by 4°.
+- **Cover:** a T that brings the oil, like the lift's flat hose cover. The stem runs from z −3.43, where it butts against the lift, to −.10; the bar from x −.637 to .637, z ±.10. Bevelled `deck` plates, |x| .088 (in the bar |z|), y −.026….004, with a joint 4 mm wide at z −2.88, −2.33, −1.78, −1.23, −.60, and at x ±.10. The stem's last plate runs on to z −.092, 4 mm short of the bar's middle plate; the bar's outer plates run 1 mm into the curbs, to x ±.638, without a joint; along both edges bare `steel` strips 12 mm wide, y −.030….003, the bar's ending at x ±.637, its near one only at |x| .10….637. On both sides of each joint, .036 from it, two flush screws, radius .009, 1 mm proud, at |x| .068; .107 from it a `deep_slate` slot, .062 across the cover, .016 along it, 1 mm proud (none on the bar's middle plate). Nothing under or beside the pedal's foot plate.
+- **Pedal's holder,** `Ground`: a `deep_slate` foot plate, |x| .115, z −.948…−.652, y 0….010; two `slate` cheeks 8 mm thick at |x| .104….112, z −.945…−.655, from y .009 up to .034 at the near end (z −.945) and .048 at the far one, corners rounded; a `steel` pin through both, radius .005, at y .020, z −.925, its ends 1 mm proud; a `rubber` stop, radius .012, y .009….0205, at z −.70, on which the pressed pedal comes to rest.
+- **`Pedal`,** all inside `with p.frame(rot((1, 0, 0), -5)):`, so that its far end is raised: a `yellow` plate, |x| .098, y −.003….003, z 0….255, its far edge folded down 8 mm, its near edge rolled round the pin, radius .009; across it five `rubber` bars, .160 × .010, 1.5 mm proud, at z .05, .09, .13, .17, .23. A foot presses the far end down by 4°.
 
 - **Fit,** y at x, z: pads .85 at (0, 0), (.055, .30), (−.055, −.30); curb .003 at (±.135, 0); guide plate −.28 at (±.095, .10), on the side away from the origin. From the origin: cover .004 at (0, −2.6), (±.37, 0); pedal .0405 at (0, −.725).
 - **Keep free:** between the rams, |x| .10, y .03….63, |z| .185; both sides of a raised stand, |x| .1005….18, y .01….90, |z| .42: straps hang there. **The way down:** nothing of `Ground` inside |x| .106, |z| .356 above y −.225, nor within .0502 of a ram's middle line above y −.275. Nothing of a stand outside |x| .101, |z| .351.
