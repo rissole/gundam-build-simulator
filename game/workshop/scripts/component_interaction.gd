@@ -558,7 +558,8 @@ func update_service_view() -> void:
 		var closed: bool = game.model.milestone(id,"enclosed")
 		# Some assemblies move until the last pin goes in. Batch their rigid
 		# pieces only at that milestone, including across a saved game load.
-		var movable: bool = d.has("merge_after") and not game.model.milestone(id,d.merge_after)
+		# A mount's latch still moves on the bench then: it waits until the mount is on the chest.
+		var movable: bool = d.has("merge_after") and (not game.model.milestone(id,d.merge_after) or d.get("merge_mounted",false) and game.model.assemblies[id].parent.is_empty())
 		# Assisted connection access does not change the fitted shell's appearance.
 		# Open ends and exterior lands remain usable while the housing is opaque.
 		for mesh in body.get_children():
@@ -634,7 +635,20 @@ func shelf_aside(owner: String) -> Vector3:
 func _on_shelf(owner: String) -> Node3D:
 	if not game.builds[owner].get("home_shelf",false):return null
 	var bin: Node3D = game.bins.get(definition(owner).slots[definition(owner).root_slot].accepts)
-	return bin.get_node_or_null("ShelfPart") if bin != null else null
+	if bin == null:return null
+	if not bin.get_meta("drawer",false):return bin.get_node_or_null("ShelfPart")
+	# A drawer shows nothing: the first pieces lie in it, one place for all of them.
+	if not bin.has_node("FirstPiece"):
+		var inside := Node3D.new()
+		inside.name = "FirstPiece"
+		inside.position = Vector3(0,-.05,-.05)
+		bin.add_child(inside)
+	return bin.get_node("FirstPiece")
+
+## The drawer a build's bare first piece still lies in, or null.
+func drawer_of(owner: String) -> Node3D:
+	var shelf := shelf_of(owner)
+	return shelf if shelf != null and shelf.get_meta("drawer",false) else null
 
 ## Whether `owner` is still the bare first piece its shelf shows: that place is always its
 ## own, and its box may cut the shelf it lies on.
@@ -902,6 +916,9 @@ func interact(all_stock: bool = false) -> void:
 			if target.has("shelf") and game.builds[owner].get("draw_forward",false):
 				var front: String = game.builds[owner].behind
 				body.stand_still(home_pose(owner).translated(shelf_aside(front)-shelf_aside(owner)))
+			# Out of a drawer it comes in front of it.
+			var drawer: Node3D = target.shelf if target.has("shelf") and target.shelf.get_meta("drawer",false) else null
+			if drawer != null:body.stand_still(Transform3D(body.global_basis,drawer.global_transform*Vector3(0,0,.27+SolidHandling.bounds(body).size.length()/2)))
 			body.reparent(game)
 			game.square_benches()
 			body.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC;body.freeze = true

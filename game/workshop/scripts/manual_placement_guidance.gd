@@ -650,7 +650,13 @@ func update() -> void:
 	# it goes. A build to fetch glows where it lies, as the step's own build does.
 	var list: Array[Dictionary] = []
 	sources = pickup_sources()
-	if sources.is_empty():list = placements()
+	if sources.is_empty():
+		list = placements()
+		# A build's first piece that lies in a drawer is fetched like the stock beside it.
+		var drawer: Node3D = game.components.drawer_of(list[0].pickup) if list.size() == 1 and list[0].has("pickup") else null
+		if drawer != null:
+			sources = [{"pickup":list[0].pickup,"build":list[0].build,"node":drawer,"point":Storage.aim_point(drawer)}]
+			list = []
 	else:
 		for found in sources:
 			if found.has("build"):list = [found]

@@ -157,6 +157,13 @@
       "you_do": "Build the cockpit's track and floor over your head, then lower them."
     },
     {
+      "id": "chest_mounts",
+      "title": "Cockpit mounts",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build and test the four cockpit mounts on Workbench 2, then screw them to the chest's floor."
+    },
+    {
       "id": "core_shell",
       "title": "Power core shell",
       "group": "torso",

@@ -3,6 +3,9 @@ extends RefCounted
 ## Consume the real, free components in place, preserving their identities.
 const Staging = preload("res://scripts/supplied_progress.gd")
 const Names = preload("res://scripts/player_names.gd")
+const RenderGroup = preload("res://scripts/assembly_render_group.gd")
+## Definition -> its finished mesh.
+static var _looks := {}
 var game: Node
 
 ## Only the bench steps may be exchanged when a crane trip follows.
@@ -28,6 +31,20 @@ func _lying(kind: String, count: int) -> Array:
 	for location in ["loose","trolley"]:
 		lying.append_array(game.model.uids_at(location).filter(func(uid):return game.model.items[uid].kind == kind and game.model.items[uid].owner.is_empty()))
 	return lying.slice(0,maxi(0,count-game.model.count_at(kind,"bin")-game.model.count_at(kind,"pocket")))
+
+## A finished one as one mesh in its own frame, every piece in its seat.
+func look(build: String) -> Mesh:
+	var definition: String = game.model.assemblies[build].definition
+	if _looks.has(definition):return _looks[definition]
+	var meshes: Array[ImporterMesh] = []
+	var poses: Array[Transform3D] = []
+	var slots: Dictionary = game.model.definitions.assemblies[definition].slots
+	for sid in slots:
+		meshes.append(RenderGroup.without_lods(game.source[slots[sid].pose_source].mesh))
+		poses.append(game.runtime.local_slot_pose(build,sid,false))
+	var merged := RenderGroup.merge_by_material(meshes,poses)
+	_looks[definition] = RenderGroup.finished(merged,RenderGroup.detail(merged))
+	return _looks[definition]
 
 ## Why the bare build can't be filled from what is free, "" when it can.
 func shortage(build: String) -> String:

@@ -668,7 +668,9 @@ func target_object() -> Node3D:
 			if game.target.has("load"):return game.target.load
 			return bin.get_node("ShelfPart") if bin.has_node("ShelfPart") else bin
 		"loose":return game.loose[game.target.uid]
-		"assembly":return game.bodies[game.target.build]
+		"assembly":
+			var drawer: Node3D = game.components.drawer_of(game.target.build)
+			return drawer if drawer != null else game.bodies[game.target.build]
 		"component", "mount":return game.assembly_node(game.target.owner)
 	return null
 
