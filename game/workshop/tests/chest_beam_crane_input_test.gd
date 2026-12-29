@@ -20,7 +20,9 @@ func run() -> void:
 func fill_to(owner: String, until: String) -> void:
 	for page in game.runtime.definition(owner).manual:
 		if until in page.slots:break
-		Staging.fill(game,owner,page.slots.filter(func(sid):return game.model.assemblies[owner].slots[sid].is_empty()))
+		# Given nothing, the kit would fill the whole build.
+		var open: Array=page.slots.filter(func(sid):return game.model.assemblies[owner].slots[sid].is_empty())
+		if not open.is_empty():Staging.fill(game,owner,open)
 	await frames(6)
 
 func channel() -> void:
@@ -52,4 +54,4 @@ func rib(trip: String) -> void:
 	ends_clear([trip],BASE);ways_clear([trip],BASE)
 	if not await ride_route(trip,ROUND_Z):return
 	expect(game.model.assemblies[BASE].slots[crane.tasks[trip].load_uid]==crane.tasks[trip].load_uid,trip+" is in its place")
-	Staging.fill(game,BASE,game.runtime.definition(BASE).manual[game.manual_progress.tracked().page].slots);await frames(4)
+	await fill_to(BASE,game.runtime.definition(BASE).manual[game.manual_progress.tracked().page+1].slots[0])

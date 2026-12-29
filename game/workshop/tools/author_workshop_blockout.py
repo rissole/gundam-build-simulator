@@ -2266,8 +2266,8 @@ def chest_base_tasks(layout, data, park):
                                   # The spine's hangs over the walkway south of row A, between the crane's column and the backpack's stand.
                                   key,(180-math.degrees(math.asin(max(-1,(-10.3-source[0])/2.6))),2.6,[-.15,.035,2.0]))
         # The rider of the header and of the spine foot hangs south of row A, past the backpack's stand, and
-        # behind the lowered chest: (east, south) of the load.
-        beside = {"header_1":(2.15,2.7),"header_2":(.73,2.7),"spine_foot":(1.55,2.27)}.get(key)
+        # behind the lowered chest: (east, south) of the load. The first front rib's hangs before the chest, off its floor.
+        beside = {"header_1":(2.15,2.7),"header_2":(.73,2.7),"spine_foot":(1.55,2.27),"front_rib_1":(-2.13,-1.49)}.get(key)
         if beside:turn, offset = math.degrees(math.atan2(beside[0],-beside[1])), r(math.hypot(*beside))
         side = [r(math.sin(math.radians(turn))),0,r(-math.cos(math.radians(turn)))]
         # Lifted below its middle, a load brings the hook and the platform lower: the deck and its hanger stay off the floor.
