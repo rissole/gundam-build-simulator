@@ -6568,3 +6568,17 @@ Load **Arm mast** (`./play.command -- --stage=arm_mast`). New pages in chapter *
 | j | STEP 17 OF 17 · Hold return | Lift each pin and pull the shoe clear. Walk the elbow hold home. | Can you tell when to push the hold home? |
 
 Refusals changed in this stage. “Plug both oil hoses in first.” → “Connect both oil hoses”, “Haul the arm to the top first.” → “Raise the arm fully”, “Close the jaw handle first.” → “Close the jaws”, “Parked” → “Cart parked”, “Blocked” → “Path blocked”, “Posts moving” → “Still moving”. Oil operation remains unavailable in this trial.
+
+### Power core lid
+
+Load Power core lid (`./play.command -- --stage=core_close`). The door starts locked.
+
+- [ ] At load, Power core lid · STEP 1 OF 12, “Panel skin and rims”, can you find the near panel on the rack?
+- [ ] Power core lid · STEP 6 OF 12, “First catch”, does flicking the hook make the spring action clear?
+- [ ] Power core lid · STEP 9 OF 12, “Lid”, can you follow the bar to Down and see the lid snap home?
+- [ ] Power core lid · STEP 12 OF 12, “Pads on”, can you see which seam takes each lifting pad?
+
+New stage “Power core lid”. New prompts “Flick the hook”, “Press the lid” and “Lift the lever”.
+New refusals include “Press the lid and park the clamps”, “Fit the lifting pads”, “Take off the backpack”, “Lift the door lever” and “Unhook the crane”.
+New step instructions cover sliding the panel in, tightening three bolts, fastening the lid rims, turning the rib studs, testing one catch, repeating seven, pressing the lid, raising and parking the clamps, and fitting both pad faces and pads.
+The first three steps repeat the far panel recipe. The two pad builds each get their own step.

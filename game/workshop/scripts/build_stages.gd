@@ -227,12 +227,15 @@ func stage_errors(stage: String) -> Array[String]:
 		"core_heart":
 			_need(errors,model.milestone("power_core","hung") and _equipment("core_controls").made.has("power_core:hang.door"),"Hang the door")
 			_location(errors,"power_core","support:core_saddles")
+		"core_close":
+			_location(errors,"power_core","support:core_saddles")
+			_need(errors,_equipment("core_controls").made.has("power_core:lock.door"),"Throw the door lever")
 		"core":
 			_need(errors,_equipment("core_controls").made.has("power_core:lock.door"),"Throw the door lever")
 			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
 			_need(errors,model.support_occupant("bulky_fixture").is_empty(),"Clear the heavy module rig.")
 			_location(errors,"core","support:core_store")
-			_need(errors,model.milestone("power_core","ready"),"Fit the heart")
+			_need(errors,model.milestone("power_core","ready"),"Fit the lifting pads")
 		"booster_bands","booster_pumps","booster_rings","booster_chambers","booster_injectors","booster_casing","booster_pipes","booster_chamber_second","backpack":
 			var on_bed: bool=CHAMBER_BUILT.has(stage) or stage=="backpack"
 			for id in BOOSTER_CHAMBERS:
@@ -323,6 +326,7 @@ func complete(stage: String) -> String:
 		"core_coils":return _core_coils()
 		"core_door":return finish_door()
 		"core_heart":return finish_heart()
+		"core_close":return finish_lid()
 		"core":return _core()
 		"booster_bands":return _booster_bands()
 		"booster_pumps":return _booster_pumps()
@@ -832,6 +836,26 @@ func finish_heart(before: int = -1) -> String:
 	var error := _mount_cylinder(heart,"power_core","heart")
 	if not error.is_empty():return error
 	for step in [machine.HOME,machine.CLOSED,machine.LOCKED]:machine.finish(step)
+	return ""
+
+func finish_lid(before: int = -1) -> String:
+	var clamps := _equipment("core_clamps")
+	for index in range(19,22):
+		if before==index:return ""
+		var page: Dictionary = game.runtime.definition("power_core").manual[index]
+		for sid in page.slots:
+			if not game.model.slot_definition("power_core",sid).has("assembly"):continue
+			var build: String = "core_"+sid
+			var error := ""
+			if index==21:
+				error = _on_stand(build)
+				if error.is_empty():_fill(build)
+			else:error = _bench_build(build,game.build_label(build))
+			if sid=="lid":_equipment("core_controls").finish("core_lid:flick.PC-234__001")
+			if error.is_empty():error = _mount_cylinder(build,"power_core",sid)
+			if not error.is_empty():return error
+			if sid=="lid":clamps.press_lid()
+		_fill("power_core",page.slots)
 	return ""
 
 ## A cylinder hung on a free workbench, unless it hangs there already, and built.

@@ -83,4 +83,4 @@ func close_door() -> void:
 	await release_hand()
 	await saved("locked door")
 	expect(controls.lever.home and controls.made.has(controls.LOCKED) and controls.lean.index==3 and controls.glow==1,"heart home and glowing behind eight locked bolts")
-	expect(Stages.new(game).stage_errors("core").is_empty(),"delivery can now follow")
+	expect(Stages.new(game).stage_errors("core_close").is_empty(),"the panel can now follow")

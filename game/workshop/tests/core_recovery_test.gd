@@ -56,6 +56,7 @@ func complete_core() -> void:
 	expect(stages._core_coils().is_empty(),"seat the coils, plugs and nose cover")
 	expect(stages.finish_door().is_empty(),"hang the pressure door")
 	expect(stages.finish_heart().is_empty(),"seat the heart and lock the door")
+	expect(stages.finish_lid().is_empty(),"press the lid and fit both pads")
 
 func held_at_store() -> void:
 	expect(crane.next_trip()=="core_store" and crane.request("pickup")==supports.SHELL_FIRST,"the assigned hook refuses early pickup")
@@ -82,7 +83,7 @@ func reload(delivered: Dictionary, earlier: Dictionary, label: String) -> void:
 		expect(at(SHELL)=="loose" and supports.template=="core","the unstarted shell stays on its shelf")
 		rails()
 		complete_core()
-		expect(game.model.milestone(SHELL,"ready"),"all 661 pieces can still go on after delivery")
+		expect(game.model.milestone(SHELL,"ready"),"all 770 pieces can still go on after delivery")
 		await backpack(label,delivered.model)
 	else:
 		await backpack(label,earlier)

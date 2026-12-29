@@ -8,8 +8,10 @@ const HEART = "core_heart"
 const START = "core_heart:start.PC-435__001"
 const HOME = "power_core:lean.heart"
 const CLOSED = "power_core:shove.door"
+const UNLOCK = "power_core:unlock.door"
+const OPEN = "power_core:open.door"
 const LOCKED = "power_core:lock.door"
-const LABELS = {"push":"Push the arc tube","glass":"Slide the glass","start":"Turn the cartridge",
+const LABELS = {"unlock":"Lift the lever","open":"Swing the door","flick":"Flick the hook","push":"Push the arc tube","glass":"Slide the glass","start":"Turn the cartridge",
 	"lean":"Lean","shove":"Swing the door","lock":"Throw the lever","spin":"Tighten","turn":"Turn","slide":"Slide","tap":"Tap","press":"Press","trace":"Seat the seal",
 	"pinch":"Pinch","squeeze":"Squeeze","bend":"Bend the tab","hang":"Push the door","throw":"Haul the lever","raise":"Lift the lever"}
 var lean = Kit.WORK.lean.new()
@@ -28,6 +30,7 @@ func setup(workshop: Node) -> void:
 	game = workshop
 	equipment_id = "core_controls"
 	if not game.model.assemblies.has(DOOR):return
+	game.runtime.mounted_poses["power_core.lid"] = _lid_pose
 	game.runtime.mounted_poses["power_core.heart"] = _heart_pose
 	for z in [-.60,.045]:
 		var lamp := OmniLight3D.new()
@@ -52,6 +55,18 @@ func _queue() -> void:
 	if pending or not is_inside_tree():return
 	pending = true
 	_draw.call_deferred()
+
+func _lid_pose() -> Transform3D:
+	var seat: Transform3D = game.runtime.local_slot_pose(SHELL,"lid",false)
+	var clamps := game.equipment.get_equipment("core_clamps") as Node
+	return seat if clamps.pressed else seat.translated(Vector3.UP*minf(.06,.25*clamps.lift))
+
+func _hook(sid: String, amount: float) -> Transform3D:
+	var motion: Dictionary = Core.data().motions.catch_1 if sid in Core.data().motions.catch_1.sources else Core.data().motions.catch_2
+	var frame: Transform3D = game.runtime.source_to_local("core_lid")
+	var pivot := Vector3(motion.pivot[0],motion.pivot[1],motion.pivot[2])
+	var turn := Basis(Vector3.FORWARD,deg_to_rad(motion.travel[1]*amount))
+	return frame*Transform3D(turn,pivot-turn*pivot)*frame.affine_inverse()*game.runtime.local_slot_pose("core_lid",sid,false)
 
 func _heart_pose() -> Transform3D:
 	return game.runtime.local_slot_pose(SHELL,"heart",false).translated(Vector3.BACK*lean.gap)
@@ -105,6 +120,12 @@ func _part(id: String, sid: String) -> Node3D:
 func _draw() -> void:
 	pending = false
 	if not is_instance_valid(game) or not game.is_inside_tree() or not game.runtime.node(DOOR):return
+	if game.model.assemblies.core_lid.parent==SHELL:
+		game.runtime.node("core_lid").transform = _lid_pose()
+		for side in ["catch_1","catch_2"]:
+			for sid in Core.data().motions[side].sources:
+				var hook := _part("core_lid",sid)
+				if hook:hook.transform = _hook(sid,0 if game.equipment.get_equipment("core_clamps").pressed else 1)
 	if game.model.assemblies[DOOR].parent == SHELL:game.runtime.node(DOOR).transform = _door_pose()
 	if game.model.assemblies[HEART].parent==SHELL:
 		game.runtime.node(HEART).transform = _heart_pose()
@@ -132,6 +153,7 @@ func _show_hand(key: String, fraction: float) -> void:
 			var twist := PI/2*minf(left*2,1)
 			piece.transform = seat.rotated_local(Vector3.FORWARD,twist).translated(Vector3.FORWARD*.137*maxf(0,left*2-1))
 		"spin","turn","trace":piece.transform = seat.rotated_local(Vector3.UP,-TAU*left)
+		"flick":piece.transform = _hook(sid,sin(PI*fraction))
 		"pinch":
 			for pin in ["PC-508__001","PC-508__002","PC-510__001","PC-510__002"]:
 				var node := _part(id,pin)
@@ -168,7 +190,7 @@ func _grip(key: String) -> Node3D:
 	var sid := key.get_slice(".",1)
 	if sid=="tail":return _part(game.model.assemblies[id].slots.tail,"PC-525__001")
 	if key==HOME:return _part(HEART,"PC-429__001")
-	if key==LOCKED or sid == "lever":return _part("core_lever","PC-553__003")
+	if key in [LOCKED,UNLOCK] or sid == "lever":return _part("core_lever","PC-553__003")
 	if sid == "door":return _part("core_grab_block","PC-505__001")
 	var part := _part(id,sid)
 	if part and not part is MeshInstance3D:
@@ -179,13 +201,18 @@ func _grip(key: String) -> Node3D:
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var key := _current()
-	if key.is_empty() or made.has(key):return result
+	if not key.is_empty() and not made.has(key):_offer(result,key)
+	if made.has(LOCKED):_offer(result,UNLOCK)
+	elif made.has(CLOSED):_offer(result,OPEN)
+	return result
+
+func _offer(result: Array[Dictionary], key: String) -> void:
 	var id := key.get_slice(":",0)
 	var hand := key.get_slice(":",1).get_slice(".",0)
 	var piece := _grip(key) as MeshInstance3D
-	if not piece or not piece.mesh:return result
+	if not piece or not piece.mesh:return
 	var point := piece.global_transform*piece.mesh.get_aabb().get_center()
-	var label := "Heart bar" if hand=="lean" else "Door lever" if hand in ["throw","raise","lock"] else "Heavy door" if hand in ["hang","shove"] else game.model.slot_definition(id,key.get_slice(".",1)).get("label","Part") as String
+	var label := "Heart bar" if hand=="lean" else "Door lever" if hand in ["throw","raise","lock","unlock"] else "Heavy door" if hand in ["hang","shove","open"] else game.model.slot_definition(id,key.get_slice(".",1)).get("label","Part") as String
 	var extra := {"point":point,"input":"spin","manual_command":hand,"on_build":id,"on_work":true,"verb":LABELS[hand],"allow_body_hit":not id.begins_with("core_latch_"),
 		"allowed":game.runtime.descendants(id).map(func(owner):return game.runtime.node(owner))}
 	if hand=="lean":
@@ -193,9 +220,14 @@ func controls() -> Array[Dictionary]:
 		extra.stands = true
 	piece.set_meta("hold_handler",_hold.bind(key))
 	result.append(control_entry(piece,key,label,.075,extra))
-	return result
 
 func action_error(action: String) -> String:
+	if action in [OPEN,UNLOCK]:
+		if game.model.assemblies.backpack.parent!="":return "Take off the backpack"
+		var crane := game.equipment.get_equipment("service_crane") as Node
+		if (crane.uid==SHELL and crane.attached_count()>0) or game.model.assemblies[SHELL].location not in ["parent","support:core_saddles"]:return "Unhook the crane"
+		if action==OPEN and lever.home:return "Lift the door lever"
+		return ""
 	if action==CLOSED and lean.index!=3:return "Push the heart home"
 	if action==LOCKED and door.angle>0:return "Shut the door"
 	return "" if action==_current() else "Check the manual"
@@ -206,11 +238,11 @@ func _hold(held: bool, _delta: float, key: String) -> void:
 func drag(key: String, motion: Vector2, reset := false) -> void:
 	if reset or key!=active or made.has(key):return
 	var hand := key.get_slice(":",1).get_slice(".",0)
-	if hand=="shove":
+	if hand in ["shove","open"]:
 		door.pull(motion.x)
 		game.player_controller.look(motion/3)
 		return
-	if hand in ["throw","raise","lock"]:
+	if hand in ["throw","raise","lock","unlock"]:
 		var radians := deg_to_rad(float(lever.angle))
 		lever.pull(motion.dot(Vector2(cos(radians),sin(radians))))
 		game.player_controller.look(motion/3)
@@ -239,15 +271,23 @@ func physics(delta: float) -> void:
 		lean.tick(delta,direction)
 		if lean.index==3:finish(HOME)
 		_draw()
-	if active==CLOSED or door.speed!=0:
-		door.tick(delta,active==CLOSED)
-		if door.angle==0:finish(CLOSED)
+	if active in [CLOSED,OPEN] or door.speed!=0:
+		door.tick(delta,active in [CLOSED,OPEN])
+		if door.angle>0 and made.has(CLOSED):
+			made.erase(CLOSED)
+			game.manual_progress.mark_dirty()
+			active = CLOSED
+		if door.angle==0 and active!=OPEN:finish(CLOSED)
 		_draw()
 	var before: float = lever.angle
-	lever.tick(delta,active in ["core_door:throw.lever","core_door:raise.lever",LOCKED])
+	lever.tick(delta,active in ["core_door:throw.lever","core_door:raise.lever",LOCKED,UNLOCK])
 	if before!=lever.angle:
 		_draw()
-		if lever.home and made.has(CLOSED):finish(LOCKED)
+		if not lever.home and made.has(LOCKED):
+			made.erase(LOCKED)
+			active = ""
+			game.manual_progress.mark_dirty()
+		elif lever.home and made.has(CLOSED) and not made.has(LOCKED):finish(LOCKED)
 		elif lever.home and not made.has("core_door:throw.lever"):finish("core_door:throw.lever")
 		elif not lever.home and made.has("core_door:throw.lever"):finish("core_door:raise.lever")
 

@@ -327,6 +327,12 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 			if command=="invert":m._invert(owner)
 			else:m.turn(owner,command,1.0)
 			return ""
+		"core_clamps":
+			m.swing = 0 if command=="press" else 1
+			m.lift = m.swing
+			if command=="press":m.press_lid()
+			m._pose()
+			return ""
 		"core_controls":
 			m.finish(owner+":"+objective.completed_by.turned)
 			return ""

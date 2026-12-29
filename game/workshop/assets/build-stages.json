@@ -199,6 +199,13 @@
       "you_do": "Build and light the heart, push the heart into the coils and lock the door."
     },
     {
+      "id": "core_close",
+      "title": "Power core lid",
+      "group": "torso",
+      "modules": ["core"],
+      "you_do": "Bolt on the near panel, press the lid and fit both lifting pads."
+    },
+    {
       "id": "core",
       "title": "Core delivery",
       "group": "torso",

@@ -88,7 +88,7 @@ func shell_and_coils() -> void:
 	await frames(10)
 	expect(rows.has("power_core 0.1 load"),"with the inserts on, the manual asks for the narrow keel rail: "+str(order))
 	sampling=false
-	for stage in ["core_shell","core_coils","core_door","core_heart"]:
+	for stage in ["core_shell","core_coils","core_door","core_heart","core_close"]:
 		var error: String=await stages.complete(stage)
 		expect(error.is_empty(),"setup: "+stage+": "+error)
 	await frames(10)

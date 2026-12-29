@@ -179,9 +179,9 @@ func buttons() -> void:
 func save_part_way() -> void:
 	var data: Dictionary=lid.capture()
 	expect(lid.validate(data).is_empty(),"part-way down is a valid save")
-	lid.apply({"version":1,"lift":1.0,"swing":1.0});lid.apply(data)
+	lid.apply({"version":1,"pressed":false,"lift":1.0,"swing":1.0});lid.apply(data)
 	expect(lid.capture()==data,"and comes back as it was")
-	expect(not lid.validate({"version":1,"lift":.5,"swing":.5}).is_empty(),"down beside the core is not")
+	expect(not lid.validate({"version":1,"pressed":false,"lift":.5,"swing":.5}).is_empty(),"down beside the core is not")
 
 func with_the_core() -> void:
 	if not await press(lid,"kit:down","Down on the core","Press down"):return

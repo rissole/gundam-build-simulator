@@ -47,7 +47,8 @@ const CORE_FIRST := "Power core first"
 const PLACE_GAP := .02
 ## The manual's one row for them, while they stand over the core and the crane waits.
 const CLEAR := "clear"
-const MANUAL_COMMANDS := ["clear"]
+const MANUAL_COMMANDS := ["clear","press"]
+var pressed := false
 
 ## The heavy module rig these stand on.
 var supports: Node3D
@@ -181,7 +182,10 @@ func _shapes_at(up: float, out: float) -> Array[Dictionary]:
 ## and rising, the rubber heads rest on the core itself.
 func _way_error(to_lift: float, to_swing: float) -> String:
 	var ignored: Array[RID] = own_rids.duplicate();ignored.append_array(supports.hardware)
-	if to_lift != lift:Sweep.collect_rids(game.runtime.node(CORE),ignored)
+	if to_lift != lift:
+		Sweep.collect_rids(game.runtime.node(CORE),ignored)
+		if game.model.support_occupant("core_saddles")=="power_core":
+			for id in game.runtime.descendants("power_core")+["power_core"]:Sweep.collect_rids(game.runtime.node(id),ignored)
 	var steps := maxi(1,ceili(maxf(absf(to_lift-lift)*RISE,absf(to_swing-swing)*deg_to_rad(TURN)*ARM)/.02))
 	var from_lift := lift;var from_swing := swing
 	var hit: Dictionary = Sweep.sweep(get_world_3d().direct_space_state,[{"margin":.001,"error":"blocked",
@@ -212,7 +216,13 @@ func _away(machine: Node) -> String:
 	return Refusal.move(Names.EQUIPMENT.get(machine.equipment_id,"machine"))
 
 # --------------------------------------------------------------------- state
-func core_here() -> bool:return game.model.support_occupant("bulky_fixture") == CORE
+func core_here() -> bool:
+	return game.model.support_occupant("bulky_fixture") == CORE or (game.model.support_occupant("core_saddles")=="power_core" and game.model.assemblies.power_core.slots.lid=="core_lid")
+
+func press_lid() -> void:
+	pressed = true
+	game.manual_progress.mark_dirty()
+	game.equipment.get_equipment("core_controls")._queue()
 
 func clear() -> bool:return not fitted or (lift >= 1.0 and swing >= 1.0)
 
@@ -261,7 +271,11 @@ func physics(delta: float) -> void:
 	if not moving:return
 	var next := move_toward(lift,1.0 if rate > 0 else 0.0,absf(rate)*delta*RISE_SPEED/RISE)
 	blocked_reason = _way_error(next,swing)
-	if blocked_reason.is_empty():lift = next;_pose()
+	if blocked_reason.is_empty():
+		lift = next
+		_pose()
+		if lift==0 and not pressed and game.model.assemblies.power_core.slots.lid=="core_lid":press_lid()
+		elif not pressed:game.equipment.get_equipment("core_controls")._queue()
 
 # ------------------------------------------------------------------ controls
 func controls() -> Array[Dictionary]:
@@ -278,13 +292,15 @@ func _entry(action: String) -> Array[Dictionary]:
 # -------------------------------------------------------------------- manual
 func manual_commands() -> Array:return MANUAL_COMMANDS
 func command_label(action: String, _task: String = "") -> String:
-	return "Raise the clamps and swing them aside" if action == CLEAR else ""
+	return "Raise the clamps and swing them aside" if action == CLEAR else "Press the lid"
 func manual_subject(_objective: Dictionary) -> String:return "Lid clamps"
-func manual_state() -> Dictionary:return {CLEAR:clear()}
-func manual_effect(objective: Dictionary) -> Dictionary:return {CLEAR:true} if objective.get("command","") == CLEAR else {}
+func manual_state() -> Dictionary:return {CLEAR:clear(),"pressed":pressed}
+func manual_effect(objective: Dictionary) -> Dictionary:return {CLEAR:true} if objective.get("command","") == CLEAR else {"pressed":true,CLEAR:false}
 
 ## Up until they rise, then the bar: pressed again on the way, Up would stop them.
 func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
+	if objective.get("command","")=="press" and not pressed and not game.paused:
+		return _entry("kit:bar" if swing>0 else "kit:down")
 	if objective.get("command","") != CLEAR or clear() or game.paused:return []
 	return _entry("kit:up" if lift < 1.0 and rate <= 0.0 else "kit:bar")
 
@@ -369,20 +385,20 @@ func kit_sweep_exclusions(_id: String) -> Array[RID]:
 	var result: Array[RID] = own_rids.duplicate();result.append_array(supports.hardware);return result
 
 # ---------------------------------------------------------------------- save
-func capture() -> Dictionary:return {"version":1,"lift":lift,"swing":swing}
+func capture() -> Dictionary:return {"version":1,"pressed":pressed,"lift":lift,"swing":swing}
 
 func validate(data: Variant, candidate: AssemblyModel = null, world: Dictionary = {}) -> Array[String]:
-	if not Codec.same_keys(data,capture().keys()) or data.version != 1:return ["Invalid lid clamp state."]
+	if not Codec.same_keys(data,capture().keys()) or data.version != 1 or not data.pressed is bool:return ["Invalid lid clamp state."]
 	for key in ["lift","swing"]:
 		if not Codec.number(data[key],1) or data[key] < 0:return ["Invalid lid clamp travel."]
 	if data.lift < 1 and data.swing > 0:return ["Lid clamps are down beside the core."]
 	if world.has("equipment"):
 		var model: AssemblyModel = game.model if candidate == null else candidate
 		var parked: bool = data.lift == 1 and data.swing == 1
-		if not parked and (world.equipment.module_supports.template != CORE or model.support_occupant("bulky_fixture") != CORE):return ["Lid clamps need the power core on its rig."]
+		if not parked and (world.equipment.module_supports.template != CORE or (model.support_occupant("bulky_fixture") != CORE and model.assemblies.power_core.slots.lid!="core_lid")):return ["Lid clamps need the power core on its rig."]
 	return []
 
 func apply(data: Dictionary) -> void:
 	rate = 0.0;moving = false;blocked_reason = ""
 	sync()
-	lift = data.lift;swing = data.swing;_pose()
+	pressed = data.pressed;lift = data.lift;swing = data.swing;_pose()
