@@ -32,6 +32,7 @@ func models() -> void:
 	# The rest of the chest: ready for a shelf or a step, but nothing of it is among what the game loads.
 	var rest: Dictionary = Core.data(Core.REST).sources
 	expect(rest.size() == 3776 and rest.keys().all(func(uid):return not sources.has(uid)) and not Core._models.keys().any(func(glb):return glb.contains("/rest/")),"the rest of the chest isn't loaded with the game's pieces")
+	head_models(sources)
 	for uid in rest:sources[uid] = {"mesh":Core.mesh(uid),"transform":Core.seat(uid),"family":rest[uid].family}
 	for path in Core.FILES+[Core.REST]:
 		var records: Dictionary = Core.data(path).sources
@@ -92,6 +93,37 @@ func models() -> void:
 		seen[key] = sources[uid].mesh
 	expect(split.is_empty() and seen.size() < sources.size(),"copies share one mesh")
 	expect(Core.pieces("PC-307__001").size() == 12 and Core.pieces("PC-309__004").size() == 12,"each winding also comes as its twelve turns")
+
+func head_models(stock: Dictionary) -> void:
+	expect(not Core._data.has(Core.HEAD_REST) and not Core._models.keys().any(func(glb):return glb.contains("/head/rest/")), "stock loading leaves the head data and models unopened")
+	var doc: Dictionary = Core.data(Core.HEAD_REST)
+	var wrong := []
+	var second := []
+	for page in doc.order:
+		if page.has("unit") and int(page.unit[0]) == 2:second.append_array(page.slots)
+	for uid in doc.sources:
+		var record: Dictionary = doc.sources[uid]
+		var model: Dictionary = Core.model(record.model,Core.HEAD_REST)[record.node]
+		var mesh: Mesh = Core.mesh(uid)
+		var pose: Transform3D = model.pose
+		pose.origin.y -= doc.robot_y
+		if uid in second:pose.origin.x -= .60
+		var seat := Core.seat(uid)
+		if stock.has(uid) or seat.origin.distance_to(pose.origin)>SEAT or not seat.basis.is_equal_approx(pose.basis):wrong.append("seat "+uid)
+		if mesh == null or mesh.get_surface_count()==0 or model.pieces.size()!=1:
+			wrong.append(uid)
+			continue
+		if not mesh.get_aabb().is_equal_approx(model.pieces[0].mesh.get_aabb()):wrong.append("bounds "+uid)
+		var key: String = doc.shared_kinds.get(record.family,record.family.to_lower())
+		if doc.parts.has(key):
+			var size: Array = doc.parts[key].collision_shapes[0].size
+			var gap := (mesh.get_aabb().size-Vector3(size[0],size[1],size[2])).abs()
+			if maxf(gap.x,maxf(gap.y,gap.z)) > .002:wrong.append("size "+uid)
+		for i in mesh.get_surface_count():
+			var mat := mesh.surface_get_material(i)
+			if mat == null or not Finish.FINISHES.has(mat.resource_name) or mat != Finish.material(mat.resource_name):wrong.append("finish "+uid)
+	expect(doc.sources.size()+doc.missing.size()==1322 and wrong.is_empty(),"head mesh, finish, size and stand seat for every modelled slot: "+str(wrong.slice(0,12)))
+	expect(doc.missing.keys().all(func(uid):return Core.file(uid).is_empty()),"unmodelled head slots have no drawable source")
 
 ## Hardware seats from the actual mating pieces and the dimensions of the
 ## clamp (design/torso/backpack/parts/band.py). Axes here are P, A, -Q.
