@@ -426,6 +426,8 @@ func _aboard(ride: Node3D) -> void:
 ## times as fast and with the aim and cues resting.
 func _held(crane: Node, key: int, done: Callable) -> String:
 	var ride: Node3D=crane.ride
+	# A picture between commands may have left the player back on the floor.
+	if ride.rider()==null:await _aboard(ride)
 	var cap: Vector3=ride.operate_cap.global_position
 	_eye(game.player.global_position+Vector3.UP*EYE,cap)
 	var error: String=ride.controls_ui.open()
