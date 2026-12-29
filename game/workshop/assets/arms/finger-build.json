@@ -1074,13 +1074,52 @@
               "type": "box",
               "size": [
                 0.278,
-                0.235,
+                0.0125,
                 0.264
               ],
               "position": [
-                0.0,
-                0.0,
-                0.0
+                0,
+                0.06125,
+                0
+              ]
+            },
+            {
+              "type": "box",
+              "size": [
+                0.12,
+                0.055,
+                0.12
+              ],
+              "position": [
+                -0.051,
+                0.09,
+                0
+              ]
+            },
+            {
+              "type": "box",
+              "size": [
+                0.17,
+                0.175,
+                0.028
+              ],
+              "position": [
+                -0.051,
+                -0.03,
+                -0.118
+              ]
+            },
+            {
+              "type": "box",
+              "size": [
+                0.17,
+                0.175,
+                0.028
+              ],
+              "position": [
+                -0.051,
+                -0.03,
+                0.118
               ]
             }
           ]
@@ -1193,6 +1232,11 @@
             "R-32__FG001",
             "R-32__FG002",
             "R-32__FG003"
+          ],
+          "target_offset": [
+            0,
+            -0.62,
+            0
           ],
           "label": "AR-557 · Finger lead",
           "collision_shapes": []
@@ -1435,6 +1479,11 @@
             "AR-559__FG003",
             "AR-559__FG004"
           ],
+          "target_offset": [
+            0.1,
+            0.02,
+            0
+          ],
           "label": "AR-568 · Knuckle cover",
           "collision_shapes": [
             {
@@ -1461,6 +1510,11 @@
             "AR-559__FG003",
             "AR-559__FG004"
           ],
+          "target_offset": [
+            0.1,
+            0.02,
+            0
+          ],
           "label": "AR-568 · Knuckle cover",
           "collision_shapes": [
             {
@@ -1486,6 +1540,11 @@
             "AR-559__FG002",
             "AR-559__FG003",
             "AR-559__FG004"
+          ],
+          "target_offset": [
+            0.1,
+            0.02,
+            0
           ],
           "label": "AR-568 · Knuckle cover",
           "collision_shapes": [
@@ -1581,6 +1640,11 @@
           "requires": [
             "AR-565__FG001"
           ],
+          "target_offset": [
+            0.144,
+            0,
+            0
+          ],
           "collision_shapes": []
         },
         "H-10040__FG008": {
@@ -1588,6 +1652,11 @@
           "pose_source": "H-10040__FG008",
           "requires": [
             "AR-565__FG001"
+          ],
+          "target_offset": [
+            0.144,
+            0,
+            0
           ],
           "collision_shapes": []
         },
@@ -1597,6 +1666,11 @@
           "requires": [
             "AR-565__FG001"
           ],
+          "target_offset": [
+            0.064,
+            0,
+            0
+          ],
           "collision_shapes": []
         },
         "H-10040__FG010": {
@@ -1604,6 +1678,11 @@
           "pose_source": "H-10040__FG010",
           "requires": [
             "AR-565__FG001"
+          ],
+          "target_offset": [
+            0.064,
+            0,
+            0
           ],
           "collision_shapes": []
         },
@@ -1613,6 +1692,11 @@
           "requires": [
             "AR-565__FG001"
           ],
+          "target_offset": [
+            0.022,
+            0,
+            0
+          ],
           "collision_shapes": []
         },
         "H-10040__FG012": {
@@ -1620,6 +1704,11 @@
           "pose_source": "H-10040__FG012",
           "requires": [
             "AR-565__FG001"
+          ],
+          "target_offset": [
+            0.022,
+            0,
+            0
           ],
           "collision_shapes": []
         }

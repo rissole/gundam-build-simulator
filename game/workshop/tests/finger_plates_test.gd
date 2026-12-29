@@ -20,6 +20,14 @@ func section(first: int, last: int) -> void:
 	for i in range(first,last+1):
 		if not await fit_pages(i,i):break
 		if i==(first+last)/2:await reload_page(i)
+		if i==10:
+			expect(latch.stored(),"Stored after loading")
+			var body: Node3D = game.bodies[build]
+			var point: Vector3 = body.global_transform*SolidHandling.bounds(body).get_center()
+			await aim("at the finger deck",point,Vector3(point.x+1.2,.025,point.z))
+			driver.tap(KEY_E)
+			await frames(4)
+			expect(game.held_build()==build,"Carry the finger again")
 	finish("FINGER")
 
 func set_on_bench() -> bool:
@@ -44,6 +52,11 @@ func restore_drive() -> void:
 
 func tried(command: String) -> bool:
 	await frames(4)
+	if command=="shelve":
+		if not await grasped():return false
+		if not await put_away(build):return false
+		expect(latch.stored() and work.work_on(station)=="","The curled finger leaves its stand free")
+		return latch.stored()
 	if command in latch.WIND:await pose_to(station,Basis.IDENTITY)
 	if not await at_hand(command):return false
 	expect(latch.arrows.visible,command+" direction before touching")
@@ -52,6 +65,7 @@ func tried(command: String) -> bool:
 	for tick in 120:
 		var event := InputEventMouseMotion.new()
 		event.relative = Vector2.RIGHT.rotated(tick*PI/8*latch.winding_sign(command))*12
+		if command=="thread":event.relative = latch.screen_axis(command)*5
 		game.automation.send(event)
 		await frames(1)
 		if command=="curl" and latch.amount>.35 and not moved.has("held"):
@@ -66,6 +80,7 @@ func tried(command: String) -> bool:
 			await frames(2)
 		if latch.amount>=1:break
 	expect(latch.amount>=1,command+" reaches stop")
+	if command=="thread":expect(latch.detents==3,"Three motor clips")
 	check_solids()
 	await let_go()
 	expect(latch.made.has(command),command+" by hand")

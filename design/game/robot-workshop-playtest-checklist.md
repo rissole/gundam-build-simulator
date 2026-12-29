@@ -6335,3 +6335,37 @@ New drawer cards and part names, also used in fit prompts and manual parts lists
 - HD-694 · Range finder housing, HD-695 · Measuring board, HD-693 · Short cable
 - HD-698 · Front frame, HD-696 · Window seal, HD-697 · Window
 - OR-1502 · Round seal 150, HD-663 · Mast cable, HD-699 · Finder cap
+
+## FG1 · Robot finger
+
+**Load** Robot finger (`./play.command -- --stage=arm_finger`). Step 1 appears at load. New stage description “Build a finger and curl it with the crank.”
+
+**Go to** the Robot finger chapter. These player checks remain open.
+
+| Go to | Judge | New titles, goals and controls |
+|---|---|---|
+| STEP 1 OF 11 · Drive plates | Does the first glow lead you from the plate drawer to the nearest free stand? | Hang a drive plate on a free stand. Fit the other plates, bushes and sensors. |
+| STEP 2 OF 11 · Motors | Can you tell which way to turn each motor before touching it? | Fit the motors. Give each motor a quarter turn. / Turn the tip motor / Turn the middle motor / Turn the first motor / Finger motor · Drag |
+| STEP 3 OF 11 · Worms and gears | Can you see the worm turn under the brass gear? | Fit the worms and gears. Scroll to zoom in on the rings. Spin the brass gear. / Spin the brass gear / Brass gear · Drag |
+| STEP 4 OF 11 · Quadrants | Can you distinguish the two quarter wheels from their bridges? | Bolt the quarter wheels to the bridges and fit the lead rings. |
+| STEP 5 OF 11 · Side cheeks | Does the turn cue lead you to the opposite cheek? | Roll the finger to fit the cheeks and bushes on both sides, tip first. |
+| STEP 6 OF 11 · Side screws | Can you pick out each screw seat with scroll zoom? | Fit the side screws. Scroll to zoom in. |
+| STEP 7 OF 11 · Foot and hinge pins | Can you find the ring seat on the other end of each pin? | Fit the foot and push the pins through the hinges. Snap on the rings. |
+| STEP 8 OF 11 · First curl | Does letting go partway make the worm’s hold clear? | Wind the crank to curl the finger. Wind it back to open the finger. / Curl the finger / Open the finger / Crank · Drag |
+| STEP 9 OF 11 · Lead | Can you feel where each of the three motor clips engages? | Feed the lead into the tip. Pull it through to the foot. / Pull the lead / Finger lead · Drag |
+| STEP 10 OF 11 · Shoes and grip pads | Can you see how the pads attach after fitting the screws? | Bolt on the shoes and fingertip. Press on the pads. |
+| STEP 11 OF 11 · Back plates | Does the finished finger follow the crank clearly through the last turn? | Snap on the knuckle covers. Bolt on the back plates. Curl the finger and carry it to aisle 5. / Curl the finger / Carry the finger to aisle 5 / Crank · Drag |
+| STEP 11 OF 11 · Back plates | Does the glow lead you to the finger’s shelf in aisle 5? | Robot finger · Carry |
+| STEP 11 OF 11 · Back plates | Can you take the finger back from the shelf after reloading? | |
+
+New refusal “Fit the finger parts”. Existing “Hands full” and “Wrong side” apply. New drawer cards and part names also appear in the fit prompts and parts list.
+
+- AR-541 · Drive plate, AR-542 · Worm bush, AR-543 · Turn sensor
+- AR-544 · Finger motor, AR-545 · Worm, AR-546 · Motor gear
+- AR-547 · Worm gear, AR-567 · Spring ring Ø16, AR-548 · Dark quadrant
+- AR-550 · Bridge, AR-549 · Lead ring, AR-553 · Side cheek, tip
+- AR-554 · Ear bush, AR-552 · Side cheek, middle, AR-551 · Side cheek, first
+- AR-555 · Finger foot, AR-556 · Hinge pin, R-32 · Spring ring Ø32
+- AR-557 · Finger lead, AR-558 · Shoe, first, AR-559 · Grip pad
+- AR-560 · Shoe, middle, AR-562 · Fingertip, AR-568 · Knuckle cover
+- AR-563 · Back plate, first, AR-564 · Back plate, middle, AR-565 · Tip cover

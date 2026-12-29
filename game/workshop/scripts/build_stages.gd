@@ -263,6 +263,7 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,model.milestone("chest","head_baseplate_connected"),"Connect and clip the central head loom.")
 			_need(errors,model.support_occupant("bulky_fixture").is_empty(),"Clear the heavy module rig.")
 	if stage in ["head_range","arm_finger","complete"]:_need(errors,_equipment("eye_drive").stored(),"Carry the eye to aisle 6")
+	if stage=="complete":_need(errors,_equipment("finger_drive").stored(),"Carry the finger to aisle 5")
 	if stage in ["arm_finger","complete"]:_need(errors,_equipment("range_drive").stored(),"Carry the finder to aisle 6")
 	if stage in ["head_eye","head_range","arm_finger","complete"]:
 		for uid in ["head_sensors","head_faceplate","head_mask","head_crown"]:
@@ -319,7 +320,8 @@ func complete(stage: String) -> String:
 		"head":return _head()
 		"head_sensors":return _head_closure()
 		"head_eye":return _supply_eye()
-		"head_range":return _supply_head_build("head_range")
+		"arm_finger":return _supply_bench_build("arm_finger")
+		"head_range":return _supply_bench_build("head_range")
 		"leg_engine":return _bench_engine()
 		"left_calf":return _leg_build("left",true)
 	return stage+": No completion is defined for the last stage."
@@ -1372,9 +1374,9 @@ func _foot_sole() -> String:
 	])
 
 func _supply_eye() -> String:
-	return _supply_head_build("head_eye")
+	return _supply_bench_build("head_eye")
 
-func _supply_head_build(owner: String) -> String:
+func _supply_bench_build(owner: String) -> String:
 	var guide: Node = game.manual_placement_guidance
 	if guide._free_station(owner).is_empty():
 		var other: String = guide._clears_stand(owner)

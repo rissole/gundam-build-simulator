@@ -45,6 +45,13 @@ def build(data):
         for number,ids in rows.items():
             for sid in ids:
                 spec = dict(accepts=number.lower(),pose_source=sid,requires=previous)
+                if number=="AR-568":  # Saddle across the fork, clear of the pin.
+                    spec["target_offset"] = [.1,.02,0]
+                if number=="H-10040" and key=="backs":
+                    # Aim at the mouths of the three pairs of screw wells.
+                    spec["target_offset"] = [[.144,.064,.022][src[sid]["segment"]-1],0,0]
+                if number=="AR-557":
+                    spec["target_offset"] = [0,-.62,0]
                 if number=="AR-556":  # Aim at the head, outside the fork.
                     spec["target_offset"] = [0,0,.127]
                 if number.lower() in data["parts"]:spec["label"] = data["parts"][number.lower()]["title"]
@@ -52,6 +59,14 @@ def build(data):
                 spec["collision_shapes"] = src[sid]["collision_shapes"] if number in {
                     "AR-541","AR-551","AR-552","AR-553","AR-555","AR-558","AR-560",
                     "AR-562","AR-563","AR-564","AR-565","AR-568","AR-559"} else []
+                if number=="AR-555":
+                    # The fork is open between the two tines. A filled box
+                    # would hide the saddle behind the flange's outer edge.
+                    spec["collision_shapes"] = [
+                        dict(type="box",size=[.278,.0125,.264],position=[0,.06125,0]),
+                        dict(type="box",size=[.120,.055,.120],position=[-.051,.09,0]),
+                        *[dict(type="box",size=[.170,.175,.028],position=[-.051,-.03,z])
+                          for z in (-.118,.118)]]
                 slots[sid] = spec
             objectives.append(dict(op="fit",slots=ids))
             previous = ids

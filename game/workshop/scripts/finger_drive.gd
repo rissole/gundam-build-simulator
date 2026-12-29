@@ -8,6 +8,11 @@ const LABELS = {
 }
 const CENTRE = Vector3(.06,-7.10,-.14)
 var records := {}
+const Lead = preload("res://scripts/finger_lead.gd")
+var wire := Lead.new()
+var detents := 0
+var collar: MeshInstance3D
+var pulse := 0.0
 const WIND = ["curl","open","close"]
 var crank: MeshInstance3D
 var handle: MeshInstance3D
@@ -75,6 +80,7 @@ const JOINTS = [0.0,.52,.92]
 func pose(sid: String) -> Transform3D:
 	var part: Dictionary = records[sid]
 	var frame := Transform3D(game.runtime.sources[sid].transform).translated(-CENTRE)
+	if part.family=="AR-557":return frame
 	var cmd := pending()
 	var link := int(part.segment)
 	if part.family=="AR-544":
@@ -95,6 +101,37 @@ func pose(sid: String) -> Transform3D:
 	var hinge := Vector3.UP*.5
 	return frame.translated(hinge.rotated(Vector3.FORWARD,angle)-hinge)
 
+func feed() -> float:
+	return 1.0 if made.has("thread") else amount if pending()=="thread" else 0.0
+
+func direction(cmd: String) -> Vector3:
+	return Vector3.UP if cmd=="thread" else Vector3.ZERO
+
+func show_motion() -> void:
+	_wire()
+	super()
+
+func _wire() -> void:
+	var node := _mesh(seats["AR-557"][0])
+	if node==null:return
+	wire.update(node,feed(),bend()*PI/2)
+	if pending()!="thread":
+		if collar!=null:collar.hide()
+		return
+	if collar==null:collar = _shaft(.013,.03,"Bronze")
+	collar.show()
+	var nose := Lead.nose(amount)
+	var through := 0
+	for socket in Lead.SOCKETS:
+		if nose>=socket+.014:through+=1
+	if through!=detents:
+		detents = through
+		pulse = .14
+	var click := pulse/.14
+	var at := Vector3(.024,nose-.015,-.045)
+	if pulse>0 and detents>0:at.y = Lead.SOCKETS[detents-1]
+	collar.global_transform = game.runtime.node(ID).global_transform*Transform3D(Basis.IDENTITY.scaled(Vector3.ONE*(1+.65*click)),at)
+
 func controls() -> Array[Dictionary]:
 	if not _on_stand():return []
 	var cmd := pending()
@@ -106,13 +143,17 @@ func controls() -> Array[Dictionary]:
 	elif cmd=="spin":
 		node = _mesh(seats["AR-547"].back())
 		label = "Brass gear"
+	elif cmd=="thread":
+		if collar==null:_wire()
+		node = collar
+		label = "Finger lead"
 	elif cmd in WIND:
 		_tool()
 		node = crank
 		label = "Crank"
 	if node==null:return []
 	var extra := {"allowed":[game.assembly_node(ID)],"on_build":ID,"on_work":true,
-		"point":node.global_position,"manual_command":cmd,"input":"drag"}
+		"point":node.global_position,"allow_body_hit":cmd=="thread","manual_command":cmd,"input":"drag"}
 	return [control_entry(node,cmd+":"+ID,label,.05,extra)]
 
 func action_error(action: String) -> String:
@@ -128,7 +169,12 @@ func turns_needed(cmd: String) -> float:
 
 func physics(delta: float) -> void:
 	if game.paused or triggers.is_empty():return
-	if _on_stand():handle_grip(delta)
+	if pending()=="shelve" and stored():work(ID,"shelve")
+	if _on_stand():
+		handle_grip(delta)
+		if pending()=="thread":
+			pulse = maxf(0,pulse-delta)
+			_wire()
 	_tool()
 
 func work_freedom(station: String) -> Variant:
@@ -164,4 +210,8 @@ func apply(data: Dictionary) -> void:
 	made = data.made.duplicate()
 	amount = data.amount
 	grip = ""
+	# Equipment is restored before the fitted meshes. Rebuild the flex and
+	# its compound after sync_all, before the shelf clearance check.
+	if made.has("thread") or pending()=="thread":
+		game.model.changed.connect(show_motion,CONNECT_ONE_SHOT)
 	show_motion()
