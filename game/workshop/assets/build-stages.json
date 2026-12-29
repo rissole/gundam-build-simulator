@@ -220,6 +220,13 @@
       "you_do": "Clamp the air casing on and push in both crossover pipes."
     },
     {
+      "id": "booster_pipes",
+      "title": "Booster engine pipes",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Knock the mounting ring's guide vanes home and join the fuel and hot-gas pipes."
+    },
+    {
       "id": "booster_chamber_second",
       "title": "Second booster chamber",
       "group": "torso",

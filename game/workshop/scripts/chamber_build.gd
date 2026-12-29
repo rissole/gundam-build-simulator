@@ -357,8 +357,8 @@ func manual_state() -> Dictionary:
 	return {"done":",".join(chambers.keys().filter(func(id):return chambers[id].made.has("turn"))),"home":chambers.values().map(func(state):return state.home.values().count(1.0))}
 
 func manual_count(objective: Dictionary) -> Vector2i:
-	var id := str(game.manual_progress.tracked().get("owner",""))
-	if not chambers.has(id) or not str(objective.get("command","")) in ["drive","tighten"]:return super(objective)
+	if not str(objective.get("command","")) in ["drive","tighten"]:return super(objective)
+	var id: String = objective.completed_by.owner
 	var pieces: Array = chambers[id].spec.vanes if objective.command == "drive" else chambers[id].spec.nuts.keys()
 	return Vector2i(pieces.filter(func(sid):return chambers[id].home[sid] == 1.0).size(),pieces.size())
 

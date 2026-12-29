@@ -255,6 +255,7 @@ ROUTINE = (
     'chamber_swap_test',
     'chamber_jacket_test',  # The first chamber's cooling jacket and copper liner by hand: seals on the low bed, the jacket turned home, half turned over a load.
     'chamber_casing_test',  # The first chamber's air casing, its band drawn shut, and both crossover pipes by hand, their seals rolled on at the bed.
+    'chamber_pipes_test',  # The first chamber's mounting ring, its guide vanes knocked home, and both pipes by hand, their nuts wound tight, one half wound over a load.
     'chamber_finished_test',  # The second chamber's stage as it loads: its Swap lit and arrowed to, then pressed.
     'chamber_injector_test',  # The first chamber's air swirler, injectors and igniters by hand; the bare swirler and the early plate refused.
     'pump_carry_test',
@@ -363,6 +364,7 @@ STAGED = {
     'chamber_jacket_test': 'booster_chambers',
     'chamber_injector_test': 'booster_injectors',
     'chamber_casing_test': 'booster_casing',
+    'chamber_pipes_test': 'booster_pipes',
     'chamber_finished_test': 'booster_chamber_second',
     'chamber_ride_test': 'booster_rings',
     'chamber_wedge_test': 'booster_rings',
@@ -605,6 +607,7 @@ CUE_WALKS = {
     'cue_booster_chambers': 'booster_chambers',
     'cue_booster_injectors': 'booster_injectors',
     'cue_booster_casing': 'booster_casing',
+    'cue_booster_pipes': 'booster_pipes',
     'cue_booster_chamber_second': 'booster_chamber_second',
     'cue_booster_bands': 'booster_bands',
     'cue_booster_pumps_1': 'booster_pumps:1:7',

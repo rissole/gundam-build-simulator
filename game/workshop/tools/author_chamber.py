@@ -506,7 +506,7 @@ def chamber(reg, unit, pages):
                 **{uid:groups["H-10035@ring"] for uid in groups["BP-178"]+groups["BP-179"]+groups["BP-184"]},
                 **{seal:groups["H-10035@ring"]+[end] for seal,end in zip(groups["BP-182"],ends)},
                 **{nut:[seal] for nut,seal in zip(groups["BP-183"],groups["BP-182"])}, **through}
-    seen = {"BP-174":[-.015,.036,.015], "BP-175":[0,.06,0], "BP-177":[.37,.015,0]}
+    seen = {"BP-174":[-.015,.036,.015], "BP-175":[0,.06,0], "BP-177":[.37,.015,0], "BP-181":[-.032,.005,.041]}
     apart = {}
     for uid in mount["slots"]+lines["slots"]:
         s = reg["sources"][uid]
@@ -521,7 +521,7 @@ def chamber(reg, unit, pages):
     for uid in groups["BP-178"]+groups["BP-183"]:
         slots[uid]["render"] = "separate"         # moved home by hand (scripts/chamber_build.gd)
     placed = lambda *keys:dict(op="fit",slots=[uid for key in keys for uid in groups[key]])
-    work = lambda command:dict(op="operate",machine="chamber_build",command=command,completed_by=dict(machine="chamber_build",owner="@self",turned=command))
+    work = lambda command:dict(op="operate",machine="chamber_build",command=command,completed_by=dict(machine="chamber_build",owner=name,turned=command))
     manual.append(dict(title=mount["title"],goal="Lay both elbows and both igniter leads in the casing's notches. Screw the mounting ring down over them and knock in the six guide vanes.",
                        slots=mount["slots"],view="components",
                        objectives=[placed("BP-174","BP-175"),placed("BP-176"),placed("BP-177"),placed("H-10035@ring"),placed("BP-178"),work("drive")],
