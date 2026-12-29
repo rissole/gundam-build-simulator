@@ -1,9 +1,7 @@
 extends WorkshopEquipment
-## Work hung on a workbench turns in the player's hand: R held or tapped over it, or the
-## right button, then the mouse (desktop_input.gd). It follows the hand from wherever they
-## stand, so its axes are the camera's, never the bench's. A click that means a place the
-## work itself hides brings that place round to them (offer()); until they aim at the work the
-## manual's arrow round it shows that same way. The bench stays still: each station is the parent of its suspended build,
+## Hold R and move the mouse to turn suspended work about the camera axes.
+## An amber glow and a bent arrow guide the hand to a hidden place.
+## Each station is the parent of its suspended build,
 ## so a change of basis carries the whole assembly between physics ticks. A hold only takes
 ## work with room to turn any way (SolidHandling.fits_station()).
 ## Four machines have a say in how their work goes round: work_freedom(station), the ways
@@ -18,7 +16,6 @@ const INK = Color("eef5f4")
 ## Radians a pixel: a comfortable swipe is about a quarter turn.
 const SPEED = .010
 const SNAP = PI/4
-const BRING_SECONDS = .4
 ## How far from its hold's middle work may reach (the long hold's radius).
 const ROOM = .8
 const HOVER = Color("9fb6be")
@@ -51,7 +48,7 @@ const ARC_SIZES = [1.0,.6,.3]
 ## How far past the first sight of a place work that only rolls goes, in radians.
 const PAST = .25
 ## Station -> {"pose": how its work is turned from as it was hung, in the bench's frame,
-## "hand": where the hand has it, before any snap or catch, "snap", "bring": {}}.
+## "hand": where the hand has it, before any snap or catch, "snap"}.
 var stands := {}
 ## Station -> how the player knows it ("stand G", "Workbench 2") and its pads, for send().
 var signs := {}
@@ -64,6 +61,8 @@ var _kept := {}
 var _offered := {}
 var _offered_for := ""
 var _offered_age := INF
+## offer() as the work in the hand was taken.
+var _goal := {}
 ## Station -> the way round to a control the step asks for, and seconds since they were looked for.
 var _ways := {}
 var _ways_age := INF
@@ -100,7 +99,7 @@ func setup(workshop: Node) -> void:
 	game.model.changed.connect(func():square.call_deferred())
 
 func _hold(id: String) -> void:
-	stands[id] = {"pose":Basis.IDENTITY,"hand":Basis.IDENTITY,"snap":false,"bring":{}}
+	stands[id] = {"pose":Basis.IDENTITY,"hand":Basis.IDENTITY,"snap":false}
 
 # ------------------------------------------------------------------ what hangs where
 ## Station -> the build on it.
@@ -179,9 +178,15 @@ func holds(id: String) -> bool:
 	var eye: Vector3 = game.camera.global_position
 	return eye.distance_to(eye.clamp(box.position,box.end)) <= game.REACH
 
+## The hold whose work the player is turning now, or "".
+func turning() -> String:
+	var input = game.get("desktop_input")
+	return "" if input == null else input.turning()
+
 func take(id: String) -> void:
-	stands[id].bring = {}
 	stands[id].hand = stands[id].pose
+	# The arrow goes on to the place it showed the way to.
+	_goal = offer()
 
 func let_go(id: String) -> void:
 	stands[id].snap = false
@@ -213,15 +218,18 @@ func _pull(id: String, axis: Vector3, view: Basis) -> Vector2:
 
 func set_pose(id: String, pose: Basis) -> void:
 	stands[id].hand = pose.orthonormalized()
-	stands[id].bring = {}
 	_show(id)
 
 func _show(id: String) -> void:
+	if turning() != id:_offered_age = INF
 	var pose: Basis = stands[id].hand
 	if stands[id].snap:pose = snapped_to(pose)
 	for machine in _machines():pose = machine.seat_work(id,pose)
 	stands[id].pose = pose.orthonormalized()
 	if not stands[id].snap:stands[id].hand = stands[id].pose
+	_place(id)
+
+func _place(id: String) -> void:
 	game.stations[id].basis = stands[id].pose*game.PREP_BASIS
 	# The sight checks of this same frame must meet the work where it now is.
 	for child in game.stations[id].get_children():
@@ -230,44 +238,24 @@ func _show(id: String) -> void:
 static func snapped_to(pose: Basis) -> Basis:
 	return Basis.from_euler((pose.get_euler(EULER_ORDER_YXZ)/SNAP).round()*SNAP,EULER_ORDER_YXZ)
 
-# ------------------------------------------------------------------ brought round
-## A click at the work under the crosshair: brings round the place it means when the work
-## hides it. False when there is nothing to bring, and the click is for fitting.
-func bring_aimed() -> bool:
-	# On its way already: the next click is for the place once it is there.
-	if stands.values().any(func(stand):return not stand.bring.is_empty()):return true
+## Recheck at click time so a cached direction never blocks a newly visible place.
+func hidden_at_aim() -> bool:
 	var id := aimed(true)
-	if id.is_empty():return false
-	var way := _look(id)
-	if way.is_empty():return false
-	bring(id,way)
-	return true
-
-func bring(id: String, way: Dictionary) -> void:
-	stands[id].hand = stands[id].pose
-	stands[id].bring = {"from":stands[id].pose,"axis":(_bench(id).inverse()*(way.axis as Vector3)).normalized(),"angle":float(way.angle),"time":0.0}
-	_offered_age = INF
+	return not id.is_empty() and not _look(id).is_empty()
 
 func physics(delta: float) -> void:
 	_offered_age += delta
 	_ways_age += delta
-	if game.paused:return
-	for id in stands:
-		var bringing: Dictionary = stands[id].bring
-		if bringing.is_empty():continue
-		bringing.time = minf(bringing.time+delta,BRING_SECONDS)
-		stands[id].hand = Basis(bringing.axis,bringing.angle*smoothstep(0.0,1.0,bringing.time/BRING_SECONDS))*bringing.from
-		if bringing.time >= BRING_SECONDS:stands[id].bring = {}
-		_show(id)
 
-## What a click on the aimed work brings round: way_to()'s answer, or {}. Looked for again
-## a few times a second, and at once when the aim or the part changes.
+## Suggested turn for the aimed work, or for the work in the hand. Recheck when the aim or part
+## changes, and a few times a second.
 func offer() -> Dictionary:
-	var id := aimed()
+	var held := turning()
+	var id := aimed() if held.is_empty() else held
 	var target: Dictionary = game.target
-	var key := "%s|%s|%s|%s|%s"%[id,target.get("owner",""),target.get("sid",target.get("mount","")),game.selected_kind,game.model.held_item()]
+	var key := "%s|%s|%s|%s|%s"%[id,target.get("owner",""),target.get("sid",target.get("mount","")),game.selected_kind,game.model.held_item()] if held.is_empty() else "hand|"+held
 	if key != _offered_for or _offered_age >= LOOK_SECONDS:
-		_offered = {} if id.is_empty() or not stands[id].bring.is_empty() else _look(id)
+		_offered = {} if id.is_empty() else _look(id) if held.is_empty() else _way_on(id)
 		_offered_for = key
 		_offered_age = 0.0
 	return _offered
@@ -278,6 +266,12 @@ func _look(id: String) -> Dictionary:
 		if not way.is_empty():return way
 	return {}
 
+## The way on for work in the hand, whatever the crosshair meets meanwhile.
+func _way_on(id: String) -> Dictionary:
+	if _goal.get("station","") != id:return {}
+	if not _goal.connection:return way_round(id,controls_on(id).filter(func(found):return found.sid == _goal.sid))
+	return way_round(id,[place(_goal.owner,_goal.sid,_goal.child)]) if str(game.model.assemblies[_goal.owner].slots[_goal.sid]).is_empty() else {}
+
 ## The places on `id`'s work a click there is for, what it means most first: the hidden one
 ## aimed at, those the manual shows for the part in hand, or the one the aim settled on; with none
 ## for the part, the step's own controls on the work. [] when the click has its own answer: a
@@ -285,12 +279,22 @@ func _look(id: String) -> Dictionary:
 func _meant(id: String) -> Array:
 	var target: Dictionary = game.target
 	var on: String = target.get("owner",target.get("build",""))
+	# At a place for something else, or a control behind the work, it still turns for what is in hand.
+	if _in_hand() and (not target.get("compatible",true) and hold_of(on) == id or _control_hidden()):
+		var child: String = game.held_build()
+		var shown := _shown(id,"component" if child.is_empty() else "mount",child)
+		if not shown.is_empty():return [shown]
 	if not target.is_empty() and (not target.type in ["component","mount","assembly"] or hold_of(on) != id):return []
 	if target.get("type","") in ["component","mount"]:
 		# A whole module's place is aimed at through the work.
 		if not target.get("discovery_only",false) and (target.type == "component" or game.targeting.access(game.targeting.target_receivers(),false).is_empty()):return []
 		if _in_hand() and game.targeting.snap_candidate_valid(target):return _hidden(id,target)
 	return [controls_on(id)]
+
+## Whether a control is aimed at that the player can't see.
+func _control_hidden() -> bool:
+	var target: Dictionary = game.target
+	return target.get("type","") == "equipment" and not game.targeting.can_see(target.point,game.targeting.target_receivers(),game.targeting.target_allows_body_hit())
 
 func _hidden(id: String, target: Dictionary) -> Array:
 	var child: String = target.get("build","")
@@ -404,7 +408,7 @@ func _any_way(id: String, body: CollisionObject3D, found: Dictionary, eye: Vecto
 	var openings := _open_sides(body,found)
 	var pivot: Vector3 = game.stations[id].global_position
 	var toward := eye.normalized()
-	var gaze: Vector3 = -game.camera.global_basis.z if aimed() == id else -toward
+	var gaze: Vector3 = -game.camera.global_basis.z if id in [turning(),aimed()] else -toward
 	var from := body.global_basis.orthonormalized()
 	var sides: Array = openings.map(func(side):
 		var way: Vector3 = from*side.from
@@ -535,7 +539,7 @@ func shown_instead() -> Dictionary:
 	return {} if spot == null else {"owner":target.owner,"sid":sid,"child":child,"connection":true,"spot":spot}
 
 ## The nearest spot along the bench, or a step back from it, that the player can walk straight to and
-## from which the place is in sight or a click brings it round. It stays put while they go there,
+## from which the place is in sight or a turn shows it. It stays put while they go there,
 ## and is looked for again once they go another way or stand on it.
 func _spot_for(owner: String, sid: String, child: String) -> Variant:
 	var id := hold_of(owner)
@@ -590,7 +594,7 @@ func _process(_delta: float) -> void:
 	if input == null or game.get("hud") == null:return
 	if not game.started or input.world_blocked():
 		outline.clear()
-		game.hud.offer_work(false,false,false)
+		game.hud.offer_work(false)
 		return
 	var held: String = input.turning()
 	var id := held
@@ -612,35 +616,19 @@ func _outline(id: String, held: bool) -> void:
 	outline.outline_material.set_shader_parameter("width_pixels",2.2 if held else 1.5)
 	outline.focus(game.bodies[work_on(id)])
 
-## In the hand, the work has all the attention: only how to let go of it, once tapped. Else its
-## keys stand under the prompt it has, but never under a refusal, nor over a green ghost.
 func _prompt(id: String, held: bool) -> void:
 	if held:game.hud.present_target("")
-	var brings: bool = not held and not id.is_empty() and not offer().is_empty()
-	var fits: bool = brings and _in_hand() and game.target.get("type","") in ["component","mount"]
-	if fits:game.hud.present_target("","Click","Bring round",game.get_viewport().get_visible_rect().size/2,true)
-	var turns: bool = not held and not id.is_empty() and (game.hud.target_action.visible if game.hud.target_panel.visible else not game.ghost.visible)
-	game.hud.offer_work(brings and not fits,turns,held and game.desktop_input.turn_latched())
+	var hides: bool = not held and not id.is_empty() and not offer().is_empty()
+	# Only the part in hand's own prompt makes way: with empty hands E still lifts the work.
+	var alone: bool = hides and _in_hand() and game.target.get("type","") in ["component","mount","equipment"]
+	if alone:game.hud.present_target("","Hold R","Turn",game.get_viewport().get_visible_rect().size/2,true)
+	var free: bool = game.hud.target_action.visible if game.hud.target_panel.visible else not game.ghost.visible
+	game.hud.offer_work(not held and not alone and not id.is_empty() and (hides or free))
 
-## Whether the player has the work on `id` under the crosshair or in hand. What it hides glows
-## through it then, and a click brings that round: no arrow has to show the way.
-func attended(id: String) -> bool:return aimed() == id or game.desktop_input.turning() == id
-
-## What the manual's arrow may stand on for the place `sid` on `owner`, at `point`: "place" itself
-## in sight, or while a click brings it round; else the "work" that hides it, or "" while that goes
-## round, in the hand or after the click.
 func arrow_on(owner: String, sid: String, point: Vector3, depth := .065) -> String:
 	var id := hold_of(owner)
 	if id.is_empty() or not _faces_away(id,owner,sid,point,depth):return "place"
-	var way := offer()
-	if way.get("owner","") == owner and way.get("sid","") == sid:return "place"
-	return "" if _going_round(id) else "work"
-
-func _going_round(id: String) -> bool:return game.desktop_input.turning() == id or not stands[id].bring.is_empty()
-
-## Whether the manual's arrow round `id`'s work is to show the way: until the player has it under
-## the crosshair, and then where a click there does something else.
-func shows_way(id: String) -> bool:return not attended(id) or offer().is_empty() and not _going_round(id)
+	return "work" if turning() != id else ""
 
 ## Whether the work on `id` hides the place or control `sid` at `point`: never one a click there
 ## takes (seen()), and only once it has been hidden for AWAY_SECONDS, so that a look along an edge
@@ -668,7 +656,7 @@ func mark_work(marker: Node3D, owner: String, by: String) -> void:
 	var box := SolidHandling.bounds(body)
 	marker.mark(body.global_transform*box.get_center(),box,body.global_transform,by)
 
-## The arrow round work that a machine move wants turned, or before the player aims at it one
+## The arrow round work that a machine move wants turned, or one
 ## whose control faces away. For a part in hand it is the manual's (manual_placement_guidance.gd).
 func _point_way() -> void:
 	var marker = game.get("manual_cue_marker")
@@ -683,7 +671,7 @@ func _point_way() -> void:
 		for machine in _machines():
 			var goal: Variant = machine.work_goal(id)
 			if goal is Basis:way = turn_to(id,goal)
-		if way.is_empty() and not attended(id):
+		if way.is_empty():
 			if look:_ways[id] = way_round(id,controls_on(id))
 			way = _ways.get(id,{})
 		if not way.is_empty():point_way(marker,way)
@@ -745,8 +733,11 @@ func validate(data: Variant, _candidate: AssemblyModel = null, _world: Dictionar
 		if not stands.has(id) or not PoseCodec.valid_vector(turn,4) or absf(Quaternion(turn[0],turn[1],turn[2],turn[3]).length()-1.0) > .001:return bad
 	return []
 
+## Saved work was seated already, and the machines may not have their own state back yet: they aren't asked.
 func apply(data: Dictionary) -> void:
 	for id in stands:
 		var turn: Variant = data.get("turned",{}).get(id)
-		set_pose(id,Basis(Quaternion(turn[0],turn[1],turn[2],turn[3]).normalized()) if turn is Array else Basis.IDENTITY)
+		stands[id].pose = Basis(Quaternion(turn[0],turn[1],turn[2],turn[3]).normalized()) if turn is Array else Basis.IDENTITY
+		stands[id].hand = stands[id].pose
+		_place(id)
 		stands[id].loaded = {"pose":stands[id].pose,"turn":turn} if turn is Array else {}

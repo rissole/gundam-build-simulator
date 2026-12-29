@@ -7,14 +7,10 @@ extends Node3D
 ## The manual's shared marker (manual_cue_marker.gd) points at one of them, at the
 ## very point the player aims at: the aimed one, else the nearest in sight. It stays
 ## on it up close and until another is clearly nearer (playtest 2026-12-29: it stood
-## over the middle of the group, and went out within reach). One that work on a workbench hides
-## has it only while a click brings it round; from further off it is on the work as a whole.
-## When every destination faces away from the player on a workbench's work, near enough to
-## reach, their glows shine through that work more strongly, and so does any other place a
-## click on the work would bring round (work_stands.gd offer()), a step along the bench would
-## show, the marker then on the spot to step to, or the prompt sends the aim to
-## (shown_instead()). Until the player aims at the work the marker's bent arrow shows the way a
-## click takes it.
+## over the middle of the group, and went out within reach).
+## Hidden places glow through nearby work. The bent arrow shows which way
+## to turn it. From farther off the marker points at the whole work.
+## Where turning won't help, shown_instead() can suggest a spot to stand.
 ## Before the player carries what the step's next stretch of hand work takes,
 ## the cue points to where to get it instead, all in one trip (pickup_sources(),
 ## playtest 2026-12-23: "pick up washer and screws" together): every pocket kind
@@ -92,6 +88,8 @@ var source_outlines: Array[Node3D] = []
 ## Every source the trip still fetches from this frame, in trip order ([] when
 ## none); `source` is the one the marker points at ({} when none).
 var sources: Array[Dictionary] = []
+## Whether the hands hold the part or build that goes in first (pickup_sources()).
+var _in_hand := false
 var source: Dictionary = {}
 ## Kind -> whether its bin has stock, until the model next changes: the bin
 ## count scans every stored item, too much to repeat every frame. Only kept
@@ -399,6 +397,7 @@ func leading_objective(current: int) -> int:
 ## {"pickup":build,"build":build,"point"}.
 func pickup_sources() -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
+	_in_hand = false
 	var step: Dictionary = game.manual_progress.tracked()
 	if step.is_empty() or game.manual_progress.status(str(step.owner),int(step.page))=="locked":return found
 	var owner := str(step.owner)
@@ -467,7 +466,8 @@ func pickup_sources() -> Array[Dictionary]:
 	if not heavy.is_empty() and not game.model.hands_occupied():
 		for machine in heavy:found.append_array(game.equipment.get_equipment(machine).heavy_sources(owner,heavy[machine]))
 	var eye: Vector3 = game.camera.global_position
-	if not (hand_kinds.is_empty() and hand_builds.is_empty()) and not _holds(hand_wanted) and _taken_early(step).is_empty():
+	_in_hand = _holds(hand_wanted)
+	if not (hand_kinds.is_empty() and hand_builds.is_empty()) and not _in_hand and _taken_early(step).is_empty():
 		var candidates: Array[Dictionary] = []
 		for kind in hand_kinds:candidates.append_array(_part_sources(kind))
 		candidates.append_array(_build_sources(hand_builds))
@@ -647,15 +647,16 @@ func update() -> void:
 	if hud != null and hud.get("pocket_bar") != null:hud.pocket_bar.mark(next_pocket())
 	var used := 0
 	# Something the trip takes still to fetch: cue where to get it, not where
-	# it goes. A build to fetch glows where it lies, as the step's own build does.
+	# it goes, unless the hands are full of what goes in first. A build to fetch
+	# glows where it lies, as the step's own build does.
 	var list: Array[Dictionary] = []
 	sources = pickup_sources()
-	if sources.is_empty():list = placements()
+	if sources.is_empty() or _in_hand:list = placements()
 	else:
 		for found in sources:
 			if found.has("build"):list = [found]
 	var turning := _update_turn(list)
-	var brought := _brought_round(list)
+	var brought := _suggested_place(list)
 	# Where the marker may point: every destination, or every source of the trip.
 	var places: Array[Dictionary] = []
 	var aimed := {}
@@ -691,8 +692,8 @@ func update() -> void:
 		if i<source_outlines.size() and not (is_instance_valid(focus) and (focus==found.node or focus.is_ancestor_of(found.node))):source_outlines[i].focus(found.node)
 	var eye: Vector3 = game.camera.global_position
 	var place: Dictionary = Marker.take(aimed,_marked,eye) if _aim_settled(aimed,places) else Marker.pick(_in_sight(places),_marked,eye)
-	if not sources.is_empty():source = place.get("for",{})
-	# Of hidden ones, the one a click brings round.
+	if place.get("for") in sources:source = place["for"]
+	# Prefer the hidden place indicated by the turn cue.
 	var offered: Dictionary = _stands().offer() if _stands() != null else {}
 	for each in places:
 		if not offered.is_empty() and each["for"].get("owner","") == offered.get("owner") and each["for"].get("sid","") == offered.get("sid"):place = Marker.take(each,_marked,eye)
@@ -704,10 +705,11 @@ func update() -> void:
 			var box: Variant = Marker.bounds_of(place["for"].node,true)
 			place.merge({"box":box if box is AABB else AABB(),"frame":place["for"].node.global_transform})
 		# While the aim hops between places a click fits one or the other: it keeps its colour.
-		_fits = not aimed.is_empty() and sources.is_empty() and (_fits or place.key == aimed.key) and game.ghost_material.albedo_color == game.SNAP_READY_COLOR
+		_fits = not aimed.is_empty() and not aimed["for"] in sources and (_fits or place.key == aimed.key) and game.ghost_material.albedo_color == game.SNAP_READY_COLOR
 		cue_marker.mark(place.point,place.box,place.frame,"part",AABB(),_fits)
 	if brought.has("spot"):cue_marker.step_to(brought.spot)
-	if turning and _stands().shows_way(turn_way.station):_stands().point_way(cue_marker,turn_way)
+	if offered.get("connection",false):_stands().point_way(cue_marker,offered)
+	elif turning:_stands().point_way(cue_marker,turn_way)
 
 ## What the arrow stands on for `place`: "place", "work" or "" (work_stands.gd arrow_on()).
 func _arrow_on(place: Dictionary) -> String:
@@ -782,11 +784,11 @@ func _bench_build(owner: String) -> bool:
 
 func _stands() -> Node:return game.equipment.get_equipment("work_stands") if game.get("equipment") != null else null
 
-## The connection a click on the aimed work brings round, a step along the bench shows, or the
+## The connection a turn at the bench reveals, a step along the bench shows, or the
 ## prompt sends the aim to, as a placement: without its "owner" and "sid" when `list` has it, else
 ## the step still has parts to fetch, or the part in hand is for another page. "spot" is where to
 ## step. Or {}.
-func _brought_round(list: Array[Dictionary]) -> Dictionary:
+func _suggested_place(list: Array[Dictionary]) -> Dictionary:
 	var stands = _stands()
 	if stands == null:return {}
 	var way: Dictionary = stands.offer()
@@ -832,13 +834,16 @@ func _turn_station(list: Array[Dictionary]) -> String:
 	var eye: Vector3 = game.camera.global_position
 	return station if stands.places(list).any(func(found):return eye.distance_to(found.point) <= TURN_RANGE) else ""
 
-## The way round a click on the work brings one of them, {} when one is in sight.
+## Suggested turn, empty when a destination is already in sight.
 func _turn_candidate(list: Array[Dictionary], station: String) -> Dictionary:
 	var stands = _stands()
 	var found: Array = stands.places(list)
 	if found.any(stands.seen):return {}
 	var offered: Dictionary = stands.offer()
-	return offered if offered.get("station","") == station else stands.way_round(station,found)
+	if offered.get("station","") == station:return offered
+	# With the work in the hand it keeps to one place, however near another alike comes.
+	var same: Array = found.filter(func(each):return each.owner == turn_way.get("owner","") and each.sid == turn_way.get("sid","")) if stands.turning() == station else []
+	return stands.way_round(station,same if not same.is_empty() else found)
 
 func _reset_turn() -> void:
 	turn_way = {}

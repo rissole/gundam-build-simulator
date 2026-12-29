@@ -167,7 +167,7 @@ func turned_home() -> void:
 	await pull(1.0)
 	expect(lit(true) and not state.made.has("turn"),"green at home, before it is let go")
 	var saved: Dictionary = machine.capture()
-	expect(saved[FIRST] == {"turn":1.0,"made":{"turn":true}} and machine.validate(saved).is_empty(),"a save made now has it turned home: "+str(saved[FIRST]))
+	expect(saved[FIRST].turn == 1.0 and saved[FIRST].made == {"turn":true} and machine.validate(saved).is_empty(),"a save made now has it turned home: "+str(saved[FIRST]))
 	driver.click(MOUSE_BUTTON_LEFT,false,false);await frames(4)
 	expect(state.made.has("turn") and absf(angle()) < .01 and machine.controls().is_empty(),"let go at home, it is done: %.2f"%angle())
 

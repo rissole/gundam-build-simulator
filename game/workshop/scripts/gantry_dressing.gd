@@ -4,6 +4,7 @@ extends RefCounted
 ## hand tube to the deck, stopping at every authored cut in the rail.
 ## Existing MeshInstance nodes, parents, visual offsets, visibility, colliders,
 ## supports and controller references survive. No new lights.
+const Masks = preload("res://scripts/render_masks.gd")
 const Grip = preload("res://scripts/grip_finish.gd")
 const Geometry = preload("res://scripts/gantry_mesh.gd")
 const Surfaces = preload("res://scripts/hangar_surfaces.gd")
@@ -59,7 +60,7 @@ func build(blockout: Node3D, lifts: Array = []) -> void:
 		_replace(visual,id,role,AssemblyRuntime.vec(piece.spec.size))
 		# The whole rear walk hangs a few metres under the hip lamps, which burn it out.
 		if id.begins_with("rope_") and piece.spec.position[1] > 19 and piece.spec.position[2] > 26:
-			visual.layers=preload("res://scripts/hangar_dressing.gd").REAR_WALK
+			Masks.set_layers(visual,preload("res://scripts/hangar_dressing.gd").REAR_WALK)
 	for lift: Node3D in lifts:
 		if lift.finish:
 			carriers.append(lift.finish)

@@ -1,9 +1,9 @@
 extends RefCounted
 ## Chapter order, live step status and the tracked step. Recomputes only when
 ## the build or a machine's manual state changes, then emits `updated`.
-## Builds of one definition are interchangeable: a chapter's steps for the same
-## page of such builds name an order ("1 of 2"), not a build. Each refresh binds
-## them to builds, the furthest built first.
+## Builds of one definition are interchangeable, in one chapter or in several: the
+## steps for the same page of such builds name an order ("1 of 2"), not a build.
+## Each refresh binds them to builds, the furthest built first.
 signal updated
 const Objectives = preload("res://scripts/manual_objectives.gd")
 
@@ -67,7 +67,7 @@ func chapters() -> Array[Dictionary]:
 			if step.is_empty():continue
 			steps.append(step)
 		var after: Array = chapter.get("after",[]) if chapter.get("after") is Array else []
-		result.append({"id":str(chapter.get("id","")),"title":str(chapter.get("title","")),"after":after.duplicate(),"steps":steps,"delayed_hints":bool(chapter.get("delayed_hints",false))})
+		result.append({"id":str(chapter.get("id","")),"title":str(chapter.get("title","")),"after":after.duplicate(),"steps":steps})
 	return result
 
 ## The held book in authored order: tracked chapters as chapters() gives them,
@@ -86,31 +86,6 @@ func contents() -> Array[Dictionary]:
 		if not pages.is_empty():result.append({"id":str(chapter.get("id","")),"title":str(chapter.get("title","")),"story":pages})
 	result.append_array(chapters())
 	return result
-
-## Seconds of play without progress before the cue's cone and edge arrow show
-## (manual_cue_marker.gd): the chapters' "hint_delay_seconds" for a tracked step
-## in a chapter with "delayed_hints", and for the orientation room's book pickups
-## (booklet, Human Manual); 0 (at once) otherwise.
-func hint_delay() -> float:
-	var seconds := float(_data.get("hint_delay_seconds",20.0))
-	var step := tracked()
-	if not step.is_empty():
-		return seconds if step.get("chapter") is Dictionary and bool(step.chapter.get("delayed_hints",false)) else 0.0
-	var room = game.equipment.get_equipment("orientation") if game.get("equipment") != null else null
-	return seconds if room != null and not room.pickup_objective().is_empty() else 0.0
-
-## What the cue is waiting on: the tracked step, its current objective and ticks,
-## what is in hand and the room's pickup. Any change is progress.
-func hint_key() -> String:
-	var key: Array = []
-	var step := tracked()
-	if not step.is_empty():
-		var state := evaluation(str(step.owner),int(step.page))
-		key.append_array([step.owner,step.page,state.get("current",-1),state.get("ticked",[])])
-	var room = game.equipment.get_equipment("orientation")
-	if room != null:key.append(room.pickup_objective())
-	key.append_array([game.held_build(),game.selected_kind])
-	return str(key)
 
 ## Story text with live counts: {steps} is the robot manual's tracked steps,
 ## {parts} the robot's part pieces (the orientation room's own parts excluded),
@@ -290,13 +265,14 @@ func _make_step(entry, bound: bool = false) -> Dictionary:
 	if entry.size() >= 3:title = str(entry[2])
 	return {"owner":owner,"authored":authored,"page":page,"title":title,"definition":definition}
 
-## Chapter steps for one page of several builds sharing a definition.
+## Steps for one page of several builds sharing a definition, whichever chapters name them: the
+## player may take any of them first.
 func _interchangeable_groups() -> Array[Array]:
 	var groups: Array[Array] = []
+	var by_page: Dictionary = {}
 	var authored: Array = _data.get("chapters",[]) if _data.get("chapters") is Array else []
 	for chapter in authored:
 		if not chapter is Dictionary or bool(chapter.get("distinct",false)):continue
-		var by_page: Dictionary = {}
 		var entries: Array = chapter.get("steps",[]) if chapter.get("steps") is Array else []
 		for entry in entries:
 			if not entry is Array or entry.size() < 2 or not game.model.assemblies.has(str(entry[0])):continue
@@ -304,11 +280,8 @@ func _interchangeable_groups() -> Array[Array]:
 			var group := str(game.model.assemblies[owner].definition)+"#"+str(int(entry[1]))
 			if not by_page.has(group):by_page[group] = []
 			if not by_page[group].has(owner):by_page[group].append(owner)
-			# A chapter that builds one of several alike: whichever the player picks up.
-			for twin in chapter.get("twins",[]):
-				if game.model.assemblies.has(twin) and game.model.assemblies[twin].definition == game.model.assemblies[owner].definition and not by_page[group].has(twin):by_page[group].append(twin)
-		for group in by_page:
-			if by_page[group].size() > 1:groups.append([int(str(group).get_slice("#",1)),by_page[group]])
+	for group in by_page:
+		if by_page[group].size() > 1:groups.append([int(str(group).get_slice("#",1)),by_page[group]])
 	return groups
 
 ## All pages of a build go together, the furthest built first: the manual never goes back

@@ -18,7 +18,7 @@ func run() -> void:
 	build = SECOND
 	if await taken(RING%2):
 		await frames(10)
-		expect(not swap_lit() and game.manual_placement_guidance.placements().any(func(place):return place.get("sid","") == RING%2),"with its throat ring in the hands the groove is lit instead: "+str(game.manual_placement_guidance.placements()))
+		expect(not swap_lit() and ring_place_drawn(),"with its throat ring in the hands the groove is lit instead: "+str(game.manual_placement_guidance.placements()))
 		driver.look_angles(PI,0.0)
 		await frames(20)
 		driver.tap(KEY_Q);await frames(20)
@@ -30,5 +30,9 @@ func run() -> void:
 	driver.tap(KEY_E);await frames(6)
 	expect(game.model.milestone(SECOND,"ready") and lit() == "chest","E swaps in the finished chamber, and the manual goes on: %s '%s'"%[lit(),toast()])
 	finish("CHAMBER_FINISHED")
+
+## The throat ring's groove glows, whatever else the page still wants fetched.
+func ring_place_drawn() -> bool:
+	return game.manual_placement_guidance.component_ghosts.any(func(ghost):return ghost.is_visible_in_tree() and ghost.global_position.distance_to(game.slot_pose(SECOND,RING%2).origin) < .001)
 
 func swap_lit() -> bool:return game.assembly_node(SECOND) in game.manual_control_guidance.visible_controls

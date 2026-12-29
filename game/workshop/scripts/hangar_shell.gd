@@ -8,6 +8,7 @@ extends RefCounted
 ## the whole frame is some twenty draw calls.
 ## The shell sits on its own layer, so the key casts no shadow of it, the windows' light
 ## passes it by, and the reflection probe sees it without the equipment.
+const Masks = preload("res://scripts/render_masks.gd")
 const LAYER := 1 << 18
 const RIB := .4 # One rib to the next, along the sheet.
 const RIB_DEPTH := .08
@@ -56,9 +57,9 @@ func build() -> void:
 		node.visibility_range_end = BOLT_SEEN+block.size.length()/2
 
 func _publish(transforms: Array, mesh: Mesh, key: String) -> MultiMeshInstance3D:
-	hall._multi(mesh,transforms,hall.mats[key.get_slice(":",0)])
+	hall._multi(mesh,transforms,hall.mats[key.get_slice(":",0)],LAYER)
 	var node: MultiMeshInstance3D = hall.root.get_child(-1)
-	node.name = "Shell"+key.replace(":","");node.layers = LAYER
+	node.name = "Shell"+key.replace(":","")
 	# The dummy renderer discards MultiMesh transforms. Keep the submitted
 	# poses for headless bounds and coverage checks.
 	if DisplayServer.get_name()=="headless":node.set_meta("poses",transforms)
@@ -161,7 +162,7 @@ func _window(wall: String) -> void:
 		wall_box("girt",wall,jamb+side*.055,19.3,.009,Vector3(.11,4.08,.018))
 	# The glass stands behind the sheet and casts nothing: the sun comes through.
 	var glass: MeshInstance3D = hall._wall_box(wall,WINDOW[0],WINDOW[1],WINDOW[2],WINDOW[3],-.2,.02,hall.mats.glazing)
-	glass.layers = LAYER;glass.name = "Glazing"+wall
+	Masks.set_layers(glass,LAYER);glass.name = "Glazing"+wall
 	for i in 24:wall_box("mullion",wall,WINDOW[0]+i*2,19.3,-.02,Vector3(.2 if i%2 == 0 else .08,3.8,.34 if i%2 == 0 else .2))
 	for y in [WINDOW[2],19.9,WINDOW[3]]:
 		var edge: bool = y in [WINDOW[2],WINDOW[3]]

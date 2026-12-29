@@ -48,7 +48,7 @@ func early_pin(pin: String, reason: String) -> void:
 
 ## The other band's grips from beside its bench: with their places behind the band there is always an
 ## arrow, and where the player is sent to step, they can walk and stand, and a grip's place shows or
-## a click brings it round. With one of the two in sight they are sent to aim at that one.
+## holding R brings it round. With one of the two in sight they are sent to aim at that one.
 func grips_from_beside() -> void:
 	work_on(SECOND)
 	await supply_pages_before(3)
@@ -94,7 +94,7 @@ func grips_from_beside() -> void:
 				expect(await driver.walk(spot),label+": they can walk there: %s, %s"%[spot,game.player.global_position])
 				driver.look(game.components.slot_point(SECOND,grips[0]))
 				await frames(12)
-				expect(grips.any(func(sid):return aimed("component","sid",sid)) or not work.offer().is_empty(),label+": and there a grip fits or a click brings one round: "+told()+" "+shown())
+				expect(grips.any(func(sid):return aimed("component","sid",sid)) or not work.offer().is_empty(),label+": and there a grip fits or holding R brings one round: "+told()+" "+shown())
 	expect(stepped >= 2 and closer >= 1 and other >= 1,"steps %d, steps closer %d, the other grip %d"%[stepped,closer,other])
 
 ## The player's own body, on the floor at `feet`, touches nothing.

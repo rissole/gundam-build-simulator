@@ -230,9 +230,13 @@ func cue() -> String:
 	if is_instance_valid(marker.marker) and marker.marker.visible:shown.append("cone")
 	if is_instance_valid(marker.edge_arrow) and marker.edge_arrow.visible:shown.append("edge arrow")
 	if is_instance_valid(marker.arc) and marker.arc.visible:shown.append("turn arc")
-	if not marker.hint_ready():shown.append("cone waits %.0f of %.0f s" % [marker._hint_idle,marker.hint_delay])
 	if parts.is_empty() and shown.is_empty():return "none"
 	return ", ".join(parts)+(" ("+"+".join(shown)+")" if not shown.is_empty() else "")
+
+## Whether the one arrow on screen marks `point`.
+func cued_at(point: Vector3) -> bool:
+	var marker = game.manual_cue_marker
+	return marker.marker.visible != marker.edge_arrow.visible and marker.pointed is Vector3 and marker.pointed.distance_to(point) < .01
 
 ## The full-screen manual as the player reads it: the page title and its text.
 func book() -> String:
@@ -346,6 +350,8 @@ func play() -> void:
 	observe("standing at spawn, looking ahead")
 	await shot("first view on spawn")
 	await look(control_point(room,"take:orientation"))
+	if game.manual_cue_marker.marker.visible or game.manual_cue_marker.edge_arrow.visible:passed("the booklet cue shows at once")
+	else:stuck("missing booklet cue")
 	await shot("the booklet cue glowing")
 	await look(game.player.global_position+Vector3(4,1.6,0))
 	if game.player.global_position.distance_to(start) < .3 and game.player.is_on_floor():passed("starts at the far end of the room, on the floor")
@@ -470,14 +476,15 @@ func play() -> void:
 	if not game.model.assemblies.drive_cog.slots["OR-110__001"].is_empty():passed("the ring is on the hub")
 	else:stuck("the ring did not fit",true);return
 
-	beat("A click brings the screw seats round")
+	beat("Hold R to turn the screw seats round")
 	await select("h-12025")
 	await aim(game.components.slot_point("drive_cog","H-12025__001"),"screw seat from the front")
 	await shot("screw seat hidden from the front")
 	await click()
 	observe("after clicking the hidden screw seat")
 	var fitted_early: bool = not game.model.assemblies.drive_cog.slots["H-12025__001"].is_empty()
-	await tick(40)
+	var turning = preload("res://tests/kit/work_turning.gd").new(game,driver)
+	if not await turning.brought("prep5"):stuck("could not turn to the screws",true);return
 	say("    the cog is turned: %s" % game.equipment.get_equipment("work_stands").stands.prep5.pose.get_euler())
 	await look(game.bodies.drive_cog.global_position)
 	await shot("cog brought round")
@@ -485,6 +492,9 @@ func play() -> void:
 		if not game.model.assemblies.drive_cog.slots[sid].is_empty():continue
 		await select("h-12025")
 		await aim(game.components.slot_point("drive_cog",sid),"screw seat "+sid+" after turning")
+		if not game.equipment.get_equipment("work_stands").offer().is_empty():
+			if not await turning.brought("prep5"):stuck("could not turn to "+sid,true);return
+			await aim(game.components.slot_point("drive_cog",sid),"exposed screw seat "+sid)
 		await click()
 	await tick(4)
 	observe("after both screw clicks")
@@ -500,8 +510,7 @@ func play() -> void:
 	say("    MARK after selecting the cell")
 	await aim(game.components.slot_point("drive_cog","OR-120__001"),"the cell bore's place")
 	if game.model.assemblies.drive_cog.slots["OR-120__001"].is_empty() and not game.equipment.get_equipment("work_stands").offer().is_empty():
-		await click()
-		await tick(40)
+		if not await turning.brought("prep5"):stuck("could not turn to the bore",true);return
 		say("    MARK after bringing the bore round")
 	await aim(game.components.slot_point("drive_cog","OR-120__001"),"cell bore")
 	await click()
@@ -537,8 +546,7 @@ func play() -> void:
 	await press_e()
 	observe("after E on the lever")
 	await tick(2)
-	var cone_early: bool = game.manual_cue_marker.marker.visible or game.manual_cue_marker.edge_arrow.visible
-	say("    Human Manual cued: cone or arrow at once? %s (must be false)" % cone_early)
+	if not cued_at(room._closed_leaf()):stuck("the doorway is not cued from the lever on")
 	while room.lift < .5 and room.moving:await tick()
 	await look(room._closed_leaf()+Vector3(0,-.6,0))
 	await shot("door half open")
@@ -549,8 +557,11 @@ func play() -> void:
 	var opened_at := sim()
 	while room.moving and sim()-opened_at < 8.0:await tick()
 	say("    door fully open after %.1f s (lift %.2f)" % [sim()-opened_at,room.lift])
-	observe("door open, robot manual cued?")
+	observe("door open, the doorway cued?")
+	var led_out := cued_at(room._closed_leaf())
 	if not await walk_route([Vector2(-15.0,3.2),Vector2(-13.2,3.2),Vector2(-12.3,3.2)]):stuck("could not walk through the doorway")
+	if led_out and cued_at(room._case_point()):passed("the doorway is cued until the player is out, then the Human Manual")
+	else:stuck("doorway cued %s, then the Human Manual %s" % [led_out,cued_at(room._case_point())])
 	var left_at := sim()
 	await look(Vector3(2.0,1.0,14.0))
 	await shot("first view from the balcony")
@@ -572,17 +583,9 @@ func play() -> void:
 	if game.player.global_position.x > -13.85 and room.door == "locked":passed("the locked door stops the player at x %.2f" % game.player.global_position.x)
 	else:stuck("door %s; player at %s" % [room.door,_v(game.player.global_position)])
 
-	beat("The cone waits for the delay")
-	# The Human Manual's cue started when the lock released: its glow at once, the
-	# cone and edge arrow only after hint_delay_seconds of play without progress.
 	await look(Vector3(2.0,1.0,14.0))
-	while not game.manual_cue_marker.hint_ready() and game.manual_cue_marker.hint_delay > 0.0:await tick()
 	await tick(4)
-	observe("after %.0f s without progress" % game.manual_cue_marker.hint_delay)
-	await shot("the delayed cone")
-	var cone_late: bool = game.manual_cue_marker.marker.visible or game.manual_cue_marker.edge_arrow.visible
-	if not cone_early and cone_late:passed("no cone at once; it showed after %.0f s" % game.manual_cue_marker.hint_delay)
-	else:stuck("cone at once %s, after the delay %s" % [cone_early,cone_late])
+	if not cued_at(room._case_point()):stuck("lost the Human Manual cue")
 
 	beat("Down both flights")
 	# The stair starts at the deck's south edge and runs south.
@@ -631,7 +634,7 @@ func play() -> void:
 	beat("Walk to the hangar spawn")
 	var spawn := Vector3(game.SPAWN[0],game.SPAWN[1],game.SPAWN[2])
 	# East past the wreck's scatter, then north up the hangar.
-	var there := await walk_route([Vector2(-10.0,15.65),Vector2(-10.0,3.4),Vector2(spawn.x,spawn.z)])
+	var there := await walk_route([Vector2(-10.0,15.65),Vector2(-10.0,6.8),Vector2(spawn.x,6.8),Vector2(spawn.x,spawn.z)])
 	await look(spawn+Vector3(0,1.0,-3.0))
 	observe("at the hangar spawn")
 	await shot("the hangar spawn")

@@ -5,6 +5,7 @@ extends WorkshopEquipment
 ## the air swirler is put together there; two crossover pipes stand beside it for theirs. The air
 ## casing's band closes as its two screws go in.
 const FinishedCopy = preload("res://scripts/finished_copy.gd")
+const Masks = preload("res://scripts/render_masks.gd")
 const RigTarget = preload("res://scripts/rig_target.gd")
 const NutWind = preload("res://scripts/nut_wind.gd")
 const EquipmentButton = preload("res://scripts/equipment_button.gd")
@@ -217,13 +218,17 @@ func _near(piece: Node3D, rim: Vector2) -> Vector3:
 	var up: Vector3 = piece.global_basis.y.normalized()
 	return piece.global_position+(game.camera.global_position-piece.global_position).slide(up).normalized()*rim.x+up*rim.y
 
-## Where on the bare flare the finished copy is offered: wherever it is looked at. With something in
-## the hands only below its neck, which is the throat ring's place.
+## Where on the bare flare the finished copy is offered: wherever it is looked at. With the throat
+## ring in the hands only below its neck, which is that ring's place.
 func _swap_point(flare: Node3D) -> Vector3:
 	var eye: Vector3 = game.camera.global_position
 	var seen: Dictionary = game.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye,eye-game.camera.global_basis.z*LOOK,game.WORLD_MASK))
-	if seen.get("collider") == flare and (not game.model.hands_occupied() or flare.to_local(seen.position).y < NECK.y-NECK_HEIGHT):return seen.position
+	if seen.get("collider") == flare and (not _ring_in_hand() or flare.to_local(seen.position).y < NECK.y-NECK_HEIGHT):return seen.position
 	return _near(flare,NECK)
+
+func _ring_in_hand() -> bool:
+	var first: String = game.runtime.definition(SECOND).manual[0].slots[0]
+	return game.model.items.get(game.model.held_item(),{}).get("kind","") == game.model.slot_definition(SECOND,first).accepts
 
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
@@ -446,7 +451,7 @@ func _arrowhead() -> MeshInstance3D:
 			for i in ([0,1,2,0,2,3] if up*half > 0.0 else [0,2,1,0,3,2]):sheet.add_vertex(quad[i])
 	made.name = "TurnArrowhead"
 	made.mesh = sheet.commit()
-	made.layers = 0
+	Masks.set_layers(made,0)
 	return made
 
 ## Where round the chamber the turn starts, for the side the player is on.

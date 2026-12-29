@@ -420,7 +420,7 @@ func _part_first(scored: Array[Dictionary], chosen: int) -> int:
 
 ## Aimed at and ready for the part in hand; then aimed at and highlighted by the
 ## manual (`cued`); then, hidden or out of the aim, where the part is `meant` for:
-## the step's own part or one in both hands still comes round by a click or hears its
+## the step's own part or one in both hands gets the turn cue or its own
 ## machine's reason, not another hole's; then anything else aimed at; the rest.
 static func connection_rank(aimed: bool, ready: bool, cued: bool, meant: bool) -> int:
 	if aimed and ready:return 0
@@ -647,7 +647,7 @@ func _snap_valid(candidate: Dictionary, type: String, owner: String, sid: String
 			var uid: String = game.components.part_for(owner,sid) if game.components.mover(owner,sid) != null else memo["uid|"]
 			return not uid.is_empty() and game.components.placement_error(owner,candidate.sid,uid).is_empty()
 		"mount":
-			return game.model.assemblies[candidate.build].location == "held" and game.model.placement_error(owner,candidate.mount,candidate.build).is_empty()
+			return game.model.assemblies[candidate.build].location == "held" and game.components.mount_error(owner,candidate.mount,candidate.build).is_empty()
 	return false
 
 func target_receivers() -> Array:
@@ -753,7 +753,7 @@ func present_target(access_error: String) -> void:
 			usable = true
 		"mount":
 			caption = game.model.slot_definition(game.target.owner,game.target.mount).get("label",game.target.mount)
-			detail = Refusal.asked(game.model.placement_error.bind(game.target.owner,game.target.mount,game.target.build))
+			detail = Refusal.asked(game.components.mount_error.bind(game.target.owner,game.target.mount,game.target.build))
 			usable = detail.is_empty()
 		"component":
 			var spec = game.model.slot_definition(game.target.owner,game.target.sid)
@@ -897,7 +897,7 @@ func update_ghost(access_result: Variant = null) -> void:
 	var owner: String = game.target.build
 	if game.model.assemblies[owner].location != "held":return
 	if not distant and not (access(target_receivers()) if access_result == null else access_result).is_empty():return
-	if game.target.type == "mount" and not game.model.placement_error(game.target.owner,game.target.mount,owner).is_empty():return
+	if game.target.type == "mount" and not game.components.mount_error(game.target.owner,game.target.mount,owner).is_empty():return
 	game.ghost.global_transform = game.placement_destination()
 	game.ghost.visible = true
 	show_assembly_ghost(owner)
