@@ -10,7 +10,7 @@ const Kit = preload("res://scripts/rig_kit.gd")
 const Motion = preload("res://scripts/equipment_motion.gd")
 const HEIGHTS = [.99,3.0,4.5,7.8]
 const HOME = {"height":.99,"phase":0.0,"closed":false,"travel":0.0,
-	"roll":0.0,"steer":0.0,"swap":0,"empty":false}
+	"roll":0.0,"steer":0.0,"swap":0,"empty":false,"trip":Trip.HOME}
 var empty := false
 var swap := 0
 const LIFT_RATE := .79 # Peak m/s, averaging .5 through the kit’s hand-over-hand cycle.
@@ -246,7 +246,8 @@ func capture() -> Dictionary:
 	# Record cart coordinates to a micrometre and angles to a microradian.
 	# JSON drops digits on near-zero floats. Keep detents exact across restores.
 	return {"height":height,"phase":phase,"closed":closed,"travel":roundf(cart.travel*1e6)/1e6,
-		"roll":roundf(cart.roll*1e6)/1e6,"steer":roundf(cart.steer*1e6)/1e6,"swap":swap,"empty":empty}
+		"roll":roundf(cart.roll*1e6)/1e6,"steer":roundf(cart.steer*1e6)/1e6,"swap":swap,"empty":empty,
+		"trip":trip.capture()}
 
 static func valid(state: Variant) -> bool:
 	if not state is Dictionary:return false
@@ -254,28 +255,34 @@ static func valid(state: Variant) -> bool:
 		state.merge(HOME)
 		state.empty = true
 		state.swap = 0.0
+	# AI2/HB1 saves end at the insert exchange.
+	if not state.has("trip") and state.has("height") and state.height is float and state.height<=3:state.trip = Trip.HOME.duplicate()
 	if not state.has_all(HOME.keys()) or not state.empty is bool or not state.closed is bool:return false
 	for key in ["height","phase","travel","roll","steer","swap"]:
 		if not state[key] is float or not is_finite(state[key]):return false
 	if state.height<.99 or state.height>7.8 or state.phase<0 or state.phase>1:return false
 	if state.travel<0 or state.travel>Cart.END or state.swap!=floor(state.swap) or state.swap<0 or state.swap>5:return false
+	if state.swap==5:
+		return not state.empty and state.closed and state.phase==1 and Trip.valid(state,Cart.END)
+	if state.trip!=Trip.HOME:return false
 	if state.empty:return state.travel==0 and state.swap==0
 	if state.height>3 or (state.height>.99 and (state.phase!=1 or not state.closed)):return false
 	if state.height<3 and (state.closed or state.phase>0) and state.travel!=Cart.END:return false
 	return state.swap==0 or (state.travel==0 and state.height==3)
 
 func apply(state: Dictionary) -> void:
-	if cart.grip!=0:game.desktop_input.release_control()
+	if cart.grip!=0 or trip.held!="" or kit.held_id()!="":game.desktop_input.release_control()
 	empty = state.empty
 	swap = int(state.swap)
 	cart.visible = not empty
 	cart.bone.visible = not empty
 	cart.body.collision_layer = 0 if empty else 1
 	cart.load_body.collision_layer = 0 if empty else 1
+	trip.restore(state.trip)
 	cart.travel = state.travel
 	cart._stand(Cart.route(cart.travel,trip.active()))
-	cart.away = state.height==3
-	cart.locked = cart.away and cart.parked()
+	cart.away = trip.step=="out" if trip.active() else state.height==3
+	cart.locked = trip.step not in ["in","out"] if trip.active() else cart.away and cart.parked()
 	cart.roll = state.roll
 	cart.steer = state.steer
 	height = state.height

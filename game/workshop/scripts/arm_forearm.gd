@@ -4,11 +4,10 @@ extends Node3D
 const Kit = preload("res://scripts/rig_kit.gd")
 const Hold = preload("res://scripts/equipment_button.gd")
 const Motion = preload("res://scripts/equipment_motion.gd")
-const ORDER = ["raise","in","pump","catch_top","press_top","catch_low","press_low",
+const ORDER = ["raise","in","pump","catch_top","screw_top","press_top","catch_low","screw_low","press_low",
 	"draw","close_R","close_L","release","bend","level","out","straight",
 	"pin_R","open_R","pin_L","open_L","home","done"]
 const TOP = Vector3(0,1.75,-.20)
-const LOW = Vector3(0,1.25,-.20)
 const RUN = .353553390593
 const TRIAL = RUN-.286788218176
 const DIAG = .042426407
@@ -42,6 +41,40 @@ var hand := RigControls.new()
 var rods := []
 var shoe_boxes := []
 var sinking := false
+
+func capture() -> Dictionary:
+	return {"step":step,"progress":minf(.999999999,roundf(progress*1e9)/1e9)}
+
+static func valid(state: Dictionary, end: float) -> bool:
+	var data = state.trip
+	if not data is Dictionary or data.size()!=2 or not data.has_all(HOME.keys()):return false
+	if not data.step is String or not data.step in ORDER:return false
+	if not data.progress is float or not is_finite(data.progress) or data.progress<0 or data.progress>=1:return false
+	if data.step in ["raise","in","out","done"] and data.progress!=0:return false
+	if data.step=="raise":return state.height>=3 and state.height<=4.5 and state.travel==0
+	if state.height!=4.5:return false
+	if data.step in ["in","out"]:return true
+	return state.travel==(end if ORDER.find(data.step)<ORDER.find("out") else 0.0)
+
+func restore(data: Dictionary) -> void:
+	step = data.step
+	progress = data.progress
+	held = ""
+	reason = ""
+	sinking = false
+	if not active():
+		table.position = Vector3.ZERO
+		cart.bar.rotation.x = 0
+		valve.position.x = .436
+		screw.global_transform = screw_rest
+		screw.find_child("Nut_Plate",true,false).position.x = 1.2
+		catcher.find_child("Draw_Rod",true,false).position.x = 0
+		for key in ["V_Post","Heel_Front","Heel_Rear"]:
+			mast.guide.find_child(key,true,false).rotation.x = 0
+		mast.guide.find_child("Heel_Pad",true,false).position = Vector3(0,.7848,-1.8108)
+		for pair in rods:
+			for i in 2:pair[i].rotation.x = 0
+		_hold_pose(0,PI/4)
 
 func active() -> bool:return mast.swap==5
 func after(id: String) -> bool:return ORDER.find(step)>ORDER.find(id)
@@ -90,7 +123,7 @@ func build(owner_mast: Node) -> void:
 	for side in ["L","R"]:
 		var root: Node3D = mast.rig.holds[side]
 		holds[side] = {}
-		for key in ["Stage1","Stage2","Carrier","Shoe","Pin","Pull","Hand","Hose","Reel","Mount_Lamp"]:
+		for key in ["Stage1","Stage2","Carrier","Shoe","Pin","Pull","Hand","Hose","Reel","Spring","Mount_Lamp"]:
 			holds[side][key] = root.find_child(key,true,false)
 		var h: Dictionary = holds[side]
 		var shoe := CollisionShape3D.new()
@@ -103,6 +136,8 @@ func build(owner_mast: Node) -> void:
 		_handle("close_"+side,h.Hand,h.Shoe,"Shoe","Push",Vector3.LEFT if side=="R" else Vector3.RIGHT,.17)
 		_handle("pin_"+side,h.Pin,h.Pin,"Shoe pin","Lift",Vector3.UP,.02,Vector3.UP*.08)
 		_handle("open_"+side,h.Pull,h.Shoe,"Shoe","Pull",Vector3.RIGHT if side=="R" else Vector3.LEFT,.17)
+	for id in ["screw_top","screw_low"]:
+		_handle(id,screw,screw,"Draw screw","Lift",Vector3.UP,.45,Vector3.RIGHT*.65)
 	_handle("draw",holds.R.Pull,holds.R.Shoe,"Elbow hold","Pull",Vector3.FORWARD,1.40)
 	_handle("home",holds.R.Pull,holds.R.Shoe,"Elbow hold","Push",Vector3.BACK,1.046)
 	for id in ["catch_top","catch_low"]:
@@ -221,15 +256,20 @@ func goal(id: String, target: float) -> void:
 func _move(target: float) -> void:
 	target = clampf(target,0,1)
 	if target==progress:return
+	# An input event can span a whole detent. Sample the outermost
+	# wrist edge through the arc even on a fast spin.
+	var arc: float = {"straight":2.5,"bend":.56,"level":.56,"draw":1.40,"home":1.046}.get(step,0.0)
+	var count := maxi(1,ceili(arc*absf(target-progress)/.025))
 	var before := progress
-	progress = target
-	pose()
-	if blocked():
-		progress = before
+	for i in count:
+		progress = target if i+1==count else lerpf(before,target,float(i+1)/count)
 		pose()
-		sinking = false
-		reason = "Path blocked"
-		return
+		if blocked():
+			progress = before
+			pose()
+			sinking = false
+			reason = "Path blocked"
+			return
 	reason = ""
 	if progress>=1.0:_next()
 
@@ -273,7 +313,10 @@ func pose() -> void:
 	var half := asin(2*(RUN-travel))
 	var turn := Basis(Vector3.RIGHT,half)
 	links.transform = Transform3D(turn,TOP-turn*Vector3(0,-2.75,-.20))
-	var lift := clampf(floorf(amount("pump")*6+.5)/6.0-minf(1,amount("release")*3),0,1)
+	# The table follows the pressure stroke and stays put on the return.
+	var strokes := amount("pump")*6
+	var pumped := (floorf(strokes)+minf(1,2*fposmod(strokes,1)))/6
+	var lift := clampf(pumped-minf(1,amount("release")*3),0,1)
 	frame.global_transform = cart.bed.global_transform*_bed_frame(lift) if not after("pump") else mast.global_transform*lower(travel)
 	for item in frame_boxes:
 		item[0].disabled = not item[1].visible
@@ -308,10 +351,25 @@ func _press_pose() -> void:
 	var low := step.ends_with("low")
 	var axle := TOP if not low else TOP+Vector3(0,-RUN,-RUN)
 	var at := Transform3D(Basis.IDENTITY,axle)
-	var t := progress if step.begins_with("catch") else float(wheel()=="press")
-	catcher.global_transform = rest.interpolate_with(mast.global_transform*at,t)
+	var seating := step.begins_with("screw")
+	var t := progress if step.begins_with("catch") else float(seating or wheel()=="press")
+	# Clear the channel to the left before turning the cage across the bore.
+	var outside := rest.translated(mast.global_basis*Vector3.LEFT*.42)
+	var target: Transform3D = mast.global_transform*at
+	var approach := target.translated(mast.global_basis*Vector3.LEFT*.42)
+	if t<.22:catcher.global_transform = rest.interpolate_with(outside,t/.22)
+	elif t<.82:catcher.global_transform = outside.interpolate_with(approach,(t-.22)/.60)
+	else:catcher.global_transform = approach.interpolate_with(target,(t-.82)/.18)
 	cart.tool_solids[2].disabled = t!=0
-	screw.global_transform = mast.global_transform*at.translated(Vector3.RIGHT*.41) if wheel()=="press" else screw_rest
+	var inserted := target.translated(mast.global_basis*Vector3.RIGHT*.41)
+	var up := screw_rest.translated(Vector3.UP*.07)
+	var clear := up.translated(mast.global_basis*Vector3.RIGHT*.5)
+	var level := inserted.translated(mast.global_basis*Vector3.RIGHT*.85)
+	var u := progress if seating else float(wheel()=="press")
+	if u<.08:screw.global_transform = screw_rest.interpolate_with(up,u/.08)
+	elif u<.25:screw.global_transform = up.interpolate_with(clear,(u-.08)/.17)
+	elif u<.75:screw.global_transform = clear.interpolate_with(level,(u-.25)/.50)
+	else:screw.global_transform = level.interpolate_with(inserted,(u-.75)/.25)
 	screw.find_child("Nut_Plate",true,false).position.x = 1.2-1.01*value("press")
 	catcher.find_child("Draw_Rod",true,false).position.x = .68*value("press")
 
@@ -324,7 +382,9 @@ func _hold_pose(travel: float, half: float) -> void:
 		var unlocked := amount("pin_"+side)-amount("open_"+side)
 		h.Stage1.position.z = 1.30-extension*.74/(1.046+RUN)
 		h.Stage2.position.z = -.034-extension*(.306+RUN)/(1.046+RUN)
-		h.Carrier.position.y = .43-.5*cos(half)
+		var drop := (.5*cos(half)-RUN)*(1-smoothstep(0,.2,amount("home")))
+		h.Carrier.position.y = .43-RUN-drop
+		h.Spring.scale.y = 1+drop/.0996
 		h.Shoe.position.x = (.17 if side=="R" else -.17)*(1-shut)
 		h.Pin.position.y = -.006+.02*maxf(unlocked,float(shut>0 and shut<1))
 		h.Reel.rotation.x = -extension/.062
@@ -358,6 +418,9 @@ func light(g: Node) -> void:
 			at = mast.global_transform*lower(0)
 		"catch_top","catch_low":
 			at = mast.global_transform*Transform3D(Basis.IDENTITY,TOP if step=="catch_top" else TOP+Vector3(0,-RUN,-RUN))
+		"screw_top","screw_low":
+			var axle := TOP if step=="screw_top" else TOP+Vector3(0,-RUN,-RUN)
+			at = mast.global_transform*Transform3D(Basis.IDENTITY,axle+Vector3.RIGHT*.41)
 		"press_top","press_low":
 			destination = screw.find_child("Nut_Plate",true,false)
 			at = destination.global_transform.translated(mast.global_basis*Vector3.LEFT*1.01*(1-progress))
@@ -371,11 +434,12 @@ func light(g: Node) -> void:
 			var h: Dictionary = handles[step]
 			destination = h.mesh
 			at = destination.global_transform.translated(mast.global_basis*h.axis*h.span*(1-progress))
+			if step=="home":at.origin.y = mast.global_position.y+1.75-RUN
 	g._light(node,destination,at)
 	if handles.has(step) and node!=handles[step].mesh:g._colour(handles[step].mesh,g.amber)
 	if after("pump"):g._colour(links,g.green)
 	if step in ["catch_top","catch_low"]:g._colour(table,g.green)
-	if step in ["press_top","press_low"]:g._colour(catcher,g.green)
+	if step in ["screw_top","screw_low","press_top","press_low"]:g._colour(catcher,g.green)
 	if step in ["open_R","open_L"]:g._colour(holds[step.right(1)].Pin,g.green)
 	if step in ["level","pin_R"]:g._colour(frame,g.green)
 	if step=="pump":

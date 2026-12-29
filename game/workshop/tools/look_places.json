@@ -60,6 +60,33 @@
    "fov": 58
   },
   {
+   "id": "arm-forearm-hanging",
+   "title": "Forearm straight with the hold home",
+   "stage": "arm_mast",
+   "mast_pose": "hanging",
+   "eye": [20.96, 1.80, -1.43],
+   "look": [23.29, 2.19, -4.68],
+   "fov": 66
+  },
+  {
+   "id": "arm-elbow-held",
+   "title": "Both shoes closed before cart release",
+   "stage": "arm_mast",
+   "mast_pose": "held",
+   "eye": [21.46, 1.72, -2.74],
+   "look": [23.29, 1.28, -4.25],
+   "fov": 55
+  },
+  {
+   "id": "arm-cart-overhead",
+   "title": "Arm cart crossing beside the parked hand bench",
+   "stage": "arm_mast",
+   "mast_pose": "crossing",
+   "eye": [20.96, 8.30, 0.4],
+   "look": [21.45, 0.95, -0.19],
+   "fov": 70
+  },
+  {
    "id": "hand-bench",
    "title": "Parked hand bench from the push bar side",
    "stage": "arm_mast",

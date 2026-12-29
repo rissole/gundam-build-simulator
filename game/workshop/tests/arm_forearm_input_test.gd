@@ -9,7 +9,7 @@ func setup_trip(step := "raise") -> void:
 	var state: Dictionary = mast.HOME.duplicate()
 	state.merge({"height":3.0 if step=="raise" else 4.5,"phase":1.0,"closed":true,"swap":5,
 		"travel":0.0 if step in ["raise","in"] else mast.Cart.END},true)
-	mast.trip.step = step
+	state.trip = {"step":step,"progress":0.0}
 	mast.apply(state)
 	await frames(4)
 
@@ -23,19 +23,56 @@ func check_step(id: String) -> bool:
 		"step "+id+" got "+mast.trip.step+" cue "+g.cue+" "+mast.trip.reason)
 	return mast.trip.step==id
 
+func checkpoint(label: String) -> void:
+	var before: Array[Transform3D] = []
+	for node in witnesses():before.append(node.global_transform)
+	var step: String = mast.trip.step
+	await reload_mast(label)
+	var parts := witnesses()
+	for i in parts.size():
+		expect(parts[i].global_transform.is_equal_approx(before[i]),label+" "+parts[i].name+" restored")
+	expect(mast.trip.held=="" and not mast.trip.sinking and mast.kit.held_id()=="",label+" inputs released")
+	check_step(step)
+
+func witnesses() -> Array:
+	var t = mast.trip
+	return [mast.cart.bar,t.frame,t.table,t.holds.R.Carrier,t.holds.L.Shoe,t.catcher,t.screw]
+
 func run() -> void:
 	await setup_trip()
 	await stand(2.24,-1.9)
-	check_step("raise")
+	await checkpoint("raise")
+	for bad in [{"step":"level","progress":.5},{"step":"raise","progress":1.0},{"step":"missing","progress":0.0}]:
+		var invalid: Dictionary = JSON.parse_string(JSON.stringify(mast.capture()))
+		invalid.trip = bad
+		expect(not mast.valid(invalid),"reject inconsistent state "+str(bad))
+	if await take(mast,"chain","second lift","Haul"):
+		driver.key(KEY_S)
+		pace = 4
+		await travel(150,func():return mast.height>=3.75)
+		pace = 1
+		driver.key(KEY_S,false)
+		await let_go()
+		expect(mast.height>3.6 and mast.height<4.0,"lift interrupted")
+		await checkpoint("second lift")
 	await haul_to(4.5)
-	check_step("in")
+	await checkpoint("in")
 	await stand(5.55,5.0)
+	await roll_cart(KEY_W,8.0)
+	await checkpoint("crossing")
 	await roll_cart(KEY_W,mast.Cart.END)
 	if check_step("pump"):
+		await checkpoint("pump")
+		await stand(1.3,1.95)
+		await refused(mast,"release","Close both shoes","loaded posts",true)
 		await stand(.45,2.75)
 		if await take(mast,"pump","pump","Pump"):
 			for i in 6:
 				await heave(210,5)
+				if i==2:
+					await let_go()
+					await checkpoint("third downstroke")
+					if not await take(mast,"pump","resume","Pump"):break
 				await heave(-210,5)
 				expect(mast.trip.step=="catch_top" if i==5 else is_equal_approx(mast.trip.progress,(i+1)/6.0),"stroke "+str(i+1)+" "+str(mast.trip.progress))
 			await let_go()

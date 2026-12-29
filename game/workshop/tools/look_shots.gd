@@ -125,6 +125,23 @@ func set_hoist(wanted: Dictionary) -> void:
 	game.model.changed.emit()
 	hoist.apply({"version":1,"at":[at[0],at[1],deg_to_rad(at[2])],"height":hoist.height,"load":uid,"seated":wanted.has("stands"),"turned":0.0,"laid":laid})
 
+static func set_mast(workshop: Node, place: Dictionary) -> void:
+	var mast = workshop.equipment.get_equipment("arm_mast")
+	var state: Dictionary = mast.HOME.duplicate()
+	var pose: String = place.get("mast_pose","empty")
+	state.empty = pose=="empty"
+	if pose in ["docked","upright"]:state.travel = mast.Cart.END
+	if pose in ["held","hanging","crossing"]:
+		var step: String = {"held":"release","hanging":"done","crossing":"in"}[pose]
+		state.merge({"height":4.5,"phase":1.0,"closed":true,"swap":5,"trip":{"step":step,"progress":0.0},
+			"travel":{"held":mast.Cart.END,"hanging":0.0,"crossing":8.75}[pose]},true)
+	if pose=="upright":state.merge({"height":3.0,"phase":1.0,"closed":true},true)
+	mast.apply(state)
+	var bench = workshop.equipment.get_equipment("hand_bench")
+	var setup: Dictionary = bench.HOME.duplicate()
+	setup.away = float(place.get("bench_away",2.3))
+	bench.apply(setup)
+
 ## A place "by" a build is measured from the workbench stand it hangs on, wherever the work hung it; "turned" turns
 ## it there: round itself, then rolled along the bench, in degrees.
 var _swung := ""
@@ -208,18 +225,7 @@ func take(place: Dictionary, stage: String) -> void:
 	if lift != null:lift.apply({"version":1,"height":float(place.get("lift",1.0)),"boom":0.0})
 	set_hoist(place.get("hoist",{}))
 	set_trolley(place.get("trolley",{}))
-	if stage=="arm_mast":
-		var mast = game.equipment.get_equipment(stage)
-		var state: Dictionary = mast.HOME.duplicate()
-		var pose: String = place.get("mast_pose","empty")
-		state.empty = pose=="empty"
-		if pose in ["docked","upright"]:state.travel = mast.Cart.END
-		if pose=="upright":state.merge({"height":3.0,"phase":1.0,"closed":true},true)
-		mast.apply(state)
-		var bench = game.equipment.get_equipment("hand_bench")
-		var setup: Dictionary = bench.HOME.duplicate()
-		setup.away = float(place.get("bench_away",2.3))
-		bench.apply(setup)
+	if stage=="arm_mast":set_mast(game,place)
 	player.global_position = feet
 	player.velocity = Vector3.ZERO
 	PhysicsServer3D.body_set_state(player.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,player.global_transform)

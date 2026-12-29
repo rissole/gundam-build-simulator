@@ -3,7 +3,19 @@ extends "res://tests/arm_forearm_input_test.gd"
 func move_grip(id: String, x: float, f: float) -> void:
 	await stand(x,f)
 	if not check_step(id):return
+	await checkpoint(id)
 	if not await take(mast,id,id):return
+	if id in ["draw","home"]:
+		driver.look(game.camera.global_position+Vector3.FORWARD*5)
+		var key := KEY_S if id=="draw" else KEY_W
+		driver.key(key)
+		await travel(28,func():return mast.trip.progress>=.42)
+		driver.key(key,false)
+		await let_go()
+		await frames(8)
+		expect(mast.trip.progress>.35 and mast.trip.progress<.7,"partial "+id)
+		await checkpoint("partial "+id)
+		if not await take(mast,id,id):return
 	var spec: Dictionary = mast.trip.handles[id]
 	var axis: Vector3 = mast.global_basis*spec.axis
 	var walking := id in ["draw","home"]
@@ -23,7 +35,14 @@ func move_grip(id: String, x: float, f: float) -> void:
 func spin(id: String, x: float, f: float, turns: float) -> void:
 	await stand(x,f)
 	if not check_step(id):return
+	await checkpoint(id)
 	var wheel: String = mast.trip.wheel()
+	if not await take(mast,wheel,id,"Turn"):return
+	var part := .23 if id in ["level","bend"] else (.82 if wheel=="press" else 1.05)
+	await turn(mast,wheel,part*signf(turns),24)
+	await let_go()
+	expect(mast.trip.step==id and mast.trip.progress>0 and mast.trip.progress<1,"part turn "+id+" "+str(mast.trip.progress))
+	await checkpoint("partial "+id)
 	if not await take(mast,wheel,id,"Turn"):return
 	for i in ceili(absf(turns)):
 		await turn(mast,wheel,signf(turns),16)
@@ -35,6 +54,7 @@ func run() -> void:
 	await setup_trip("catch_top")
 	for end in ["top","low"]:
 		await move_grip("catch_"+end,-1.20,1)
+		await move_grip("screw_"+end,1.95,-.80)
 		await spin("press_"+end,2.25,.38,5)
 	await move_grip("draw",1.30,.10)
 	await move_grip("close_R",1.55,.36)
