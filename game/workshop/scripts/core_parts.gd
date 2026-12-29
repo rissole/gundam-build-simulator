@@ -17,6 +17,9 @@ const FILES = [PARTS,CHEST,ENGINE,BAND,PUMP,CHAMBER]
 ## The chest's pieces the game doesn't have yet. Nothing loads it at the start, and it isn't in the
 ## web build: a stage's pieces belong in CHEST (author_chest_parts.py, STOCK).
 const REST = "res://assets/chest/rest/chest-rest.json"
+## Head A uses the stand seat as origin. Only explicit requests for modelled
+## head pieces can open this file. Missing design slots have no mesh.
+const HEAD_REST = "res://assets/head/rest/head-rest.json"
 const VisualModels = preload("res://scripts/visual_models.gd")
 const RenderGroup = preload("res://scripts/assembly_render_group.gd")
 const Finish = preload("res://scripts/robot_kit_finish.gd")
@@ -37,6 +40,8 @@ static func data(path := PARTS) -> Dictionary:
 static func file(uid: String) -> String:
 	for path in FILES:
 		if data(path).sources.has(ALIASES.get(uid,uid)):return path
+	if uid.contains("__HD_"):
+		return HEAD_REST if FileAccess.file_exists(HEAD_REST) and data(HEAD_REST).sources.has(uid) else ""
 	return REST if FileAccess.file_exists(REST) and data(REST).sources.has(uid) else ""
 
 ## A source's record in its parts file.
