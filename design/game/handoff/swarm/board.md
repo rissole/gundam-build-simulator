@@ -21,11 +21,9 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | Pauldron armour, elbow and bone box (`786c802b`, `AM21-handoff.md`): **armour accepted in its review.** The check's stricter seat rule gets one more proof, else it becomes a note. Then the merge into `swarm/arm-briefs` | Modelling, AM23 | `RV3`, `swarm/arm-base` | Pauldron armour, elbow, bone box, the shape check |
 | After AM14: the 69 scripted parts (26 plain, 43 hardware), merge `swarm/A12` and `swarm/hand-gears`, AR-472's slots (they read from A12), a review of `solids.FLATS` and `design.LISTED`, move the lanes on to the base | Modelling | not started | |
 | AM23 judges the arm's Astra runs: 05b, 07c, 02b accepted; waiting: 05c threads (`a931fbe6`), 11a (`d8685a3e`); 07b and 11c with Astra. The chain in `AM12` has merged 12b, then 12a and 10. Next: one brief for all shallow threads, one common round, the 140° bend, a picture beside `arm-mix.jpg`, the 69 scripted parts. No armour: AF1 reshapes it first | Modelling | `AM12`, `swarm/arm-briefs` | Arm models and briefs |
-| **AF1 the arm's outer shape, back to the picture.** Compared with the picture's own cameras: pauldron stays, forearm, elbow guard and brow go back, upper arm and intake a little. Brief `11ddcb8b` (`design/arms/form-brief.md`) runs with Astra in `AR-form` since 18:42. The coordinator judges the shape by eye, a fresh lead the checks, `whole_fit.py` and the 140° bend; then 12a, 12b, 12c and 683 are modelled again. Question for the user, with a picture: closed barrels at the elbow | Modelling | `AF1`, `swarm/arm-form` | `design/arms/parts/shells.*` |
 | Bone box correction brief (AR-157 paint, round pockets, 153 and 158 told apart): not started, facts in `AM5-handoff.md` | Modelling | After AM14 | |
 | AM2 tray, frame again, cooler pump, cooler core: four briefs ready, held; no lead until the user answers. Then the hand, whose briefs need `swarm/A11` merged in | Modelling, then Astra | `AM2`, `swarm/AM2` `dce7b476` | Its own files in `models/arms/` |
 | AM3 pauldron: armour accepted, frame (07b) ready to launch at `77939a43`; no lead until the user answers. Drum (07c) ready too at `dbe27424`. Cheek-end fix (07a3) goes last | Modelling, then Astra | `AM3`, `swarm/AM3` | Its own files in `models/arms/` |
-| **FB1 player feedback, first in line:** arrow at once, no click to turn. Reviewed: right in play, six things to fix (loaded coil askew, strip snaps the coil straight, 4 s without a cue at the Human Manual, two tests, a stale tool). FB3 fixes them on `swarm/merge-45` (`e74bc042`: main + FB1 + BPI4 + L8; stage test and playthrough green, 52472588646); the bent arrow now stays while R is held. Then routine, stage test and playthrough on GitHub, main, tell the user. `FB2`, the console's light error, is on main | Astra, launched by the coordinator | `FB1` | `desktop_input.gd`, `hud.gd`, work turning and its tests |
 | RM7 arm mast (`8d396a40`): **every model made and merged,** sheet `output/machine-sheet.jpg` looked at and good. In its one review; then one Astra run for all fixes (cart posts, two narrower feet, tie bar end locks, findings). Open: a place to wear the east glove with the robot's fingers in view | Modelling | `RM1`, `swarm/RM1` | Mast models, pages and briefs |
 | AM22 judges the hand into `swarm/hand-models` (`b1249ed2`): 14a, 14b, 17 accepted; 13a (`26309338`) and 15a (`a80c88c7`) waiting; 15b, 16, 18 with Astra. **13a and 13b are too busy for the picture:** one closing fix makes every ivory plate and the knuckle bar plain, the middle cover squarer, the gaps wider. Then the third front screw's new place, the closing round, the fist, the clash check | Modelling | `AM19`, `swarm/hand-models` | Hand models |
 | The hold is used once per arm, then the rams hold on shut mast oil: `elbow.md`, `whole.md`, the arm's `README.md` and `mast.md` rows 10 to 13 still say the old way (pilot is 158 x 820, not 960). Also `direction.md:121`, `parts/README.md:118`, `armour.md:19`, `whole.md:67`. The hand cart's part is done | Worker | After A30's review | Arm pages |
@@ -56,19 +54,26 @@ An Astra lead does its whole packet alone and commits on its own branch: `bin/as
 
 | Lead | Worktree, branch | Packet |
 | --- | --- | --- |
-| HM7 | `HM2`, `swarm/HM2` | Rings, faceplate with eyes, mask |
-| HM8 | `HM6`, `swarm/HM6` | Guards, bowl |
-| HD7 | `HD1`, `swarm/HD1` | Head's inside and stand; the only one who edits `bowl.py` |
-| WM3 | `WM2`, `swarm/WM2` | Chamber's turning frames |
+| HM9 | `HM2`, `swarm/HM2` | Mask's nose wall, glowing eyes, dark cheek screws (rings, faceplate and outline accepted) |
+| HM10, **launch when HD7 has finished** | `HM6`, `swarm/HM6` (`8021f1b4`) | Crown 150 mm higher, as in the picture; studs HD-121. From then on the only editor of `bowl.py` |
+| HD7 | `HD1`, `swarm/HD1` | Head's inside and stand; edits `bowl.py` until it finishes |
 | WS7 | `WS1`, `swarm/WS6` | Hall floor, moves 1 to 5 and the arm floor |
-| RM10 | `RM1`, `swarm/RM1` | Mast: jaws' lock, tie bar, elbow holds |
-| A35, A36, A37 | `A10`, `AR-24`, `AR-25` | Hand bench: whole; posts; lifting head |
-| Next: hand | `AM19`, `swarm/hand-models` | After `AR-28a` and `AR-28b`: closing round. The knuckles' quadrants go dark, as in the picture |
-| Next: arm | `RV3`, `swarm/arm-base` | After `AR-27` and `AR-form`: rounds, 140 degree bend, whole arm's picture |
+| RM11 | `RM1`, `swarm/RM1` | Mast: closing checks, pages, machine picture |
+| A35 | `A10`, `swarm/A11` | Hand bench as a whole. After it one closing packet: merge posts (`AR-24` `05044f1c`: crumpled bevel on the hood, wavy chrome, soft castings) and lifting head (`AR-25` `a16cedb6`, accepted) |
+| AM25 | `AM19`, `swarm/hand-models` | Hand's closing round and the user's sheet |
+| AM26 | `RV3`, `swarm/arm-base` | Threads (`AR-27` `4909129d`), the forearm's new shape (`AR-form` `75483930`, **accepted by eye**), armour, whole arm's picture |
 
-**`swarm/merge-45` is first in line:** the hold-R turning is green (`dca55094`), the thigh plate is green (`swarm/L8` `478ad485`), the jacket's Swap (`swarm/BPI4` `83a3e1e8`) is under test. Then full routine, stage test, `orientation_playthrough_test`, main, tell the user. After it the cockpit mounts (`swarm/CP6` `4b2eff2c`, full run green, review missing).
+Finished and accepted: the chamber's turning frames (`swarm/WM2` `3fc3b504`), the mallet (`swarm/AR-30` `c9ae2050`), the front thigh plate's face and cradle (LM1, merged into `swarm/L8`).
 
-**Open with the user, asked 29 December:** the new beam braces on the leg rig (without a yes merge 45 goes without the thigh plate) and the floor's three moves (pallet's rest, hip's bed, ankle cradle's rack). Pictures of both are with them. **To show later:** closed barrels at the elbow (`AF1/barrels.jpg` in the scratchpad), the jaws' lock.
+**Main is at merge 45** (`82e7d34a`, 29 Dec 23:35): hold-R turning, the arrow at once, the cooling jacket. The thigh plate was taken out again because it carries the new beam braces, which the user hasn't accepted. It waits on `swarm/L8` (`27e25a41`, full run 52520267270): merge main, fresh review, then its own merge after the user's yes.
+
+**Merge 46:** booster injectors (`swarm/BPI5-s1`: four must-fixes in work; alike builds become interchangeable everywhere) and cockpit mounts (`swarm/CP6` `4b2eff2c`, review running). Then air casing, crossover pipes, guide vanes.
+
+**Without an owner:** starting "Left-leg construction" (`left_leg_build`) directly leaves the torso core in its store without collision; `leg_armour_knee_input_test` fails run alone on the Mac, passes on GitHub.
+
+**Open with the user, asked 29 December:** the new beam braces on the leg rig and the floor's three moves (pallet's rest, hip's bed, ankle cradle's rack). Pictures of both are with them. **To show later:** closed barrels at the elbow with the forearm's new shape, the hand, the whole arm, the head.
+
+**Before removing a worktree** list its ignored files too (`git status --short --ignored`): `git worktree remove` deletes them without a word.
 
 ### Start here
 
@@ -90,7 +95,7 @@ An Astra lead does its whole packet alone and commits on its own branch: `bin/as
 | **Arm mast, user's choices** | `RM1` | **User, 29 Dec: "arm mast choices: as recommended. remember for the arm there are rappels to access securing it to the torso".** The player faces the arm, the glove lives at its stand, the jaw handle keeps its tall bracket. Every arm-to-torso page is reached from the existing ropes first; no new walkway | Applies to pages 506 to 521 and `mast_flight.md`, `mast_retention.md` |
 | **Astra launches** | **Open, 29 Dec 15:50** | **User: "YES LAUNCH ASTRA NO SANDBOX FULL AUTHORIZATION", then "AND SWARM IT, LOTS OF USAGE REMAINS!"** This answers the refusals in AM2 and AM4. Covers the arm mast, arm cart, left arm and head as each brief is ready. The coordinator launches; leads send the commands. Ten Astra slots, four Blender slots; one run per worktree, only the brief's files, change-watch, quota gate, review before main | Done: glove, elbow hold, arm cart, forearm frame (05b `3bf614bc`), pauldron drum (07c `fdd5b935`), drum cap (02b `ccf442d4`), cooler core (11b `0d265cae`), hold fix (`efec716e`), upper shells (12b `6b3a8f6a`), tray (10 `fa19fe02`), finger cheeks (14a `9625e75d`). Astra's worktrees (`AR-`, `RM1-`, `A27-bench`, `HR-`) have three of the five Blender slots, judges and leads the other two. **Disk:** 21 GB free at 16:56 after a cleanup; the user had 20 GB before the swarm, so low space is our own leftovers. Remove a worktree the hour its packet is merged or its run judged, the branch keeps the commits, and repo copies in scratch when their agent ends. New worktrees only with `bin/new-worktree.sh` |
 
-Free worktree: `A4` (merged; keep the two untracked mast pictures). Private, never push: `swarm/M2`, `M3`, `M3-tree`, `M7`, `BP1`, `CH1`, `R1` (the branch, not the worktree). Copy finished files by path to a branch from main, clean and scan them (`swarm-check-private.py` in `BPI1/game/workshop/verification/paused-bpi1/`), one squashed commit.
+Free worktree: `A4` (merged; keep the two untracked mast pictures). Private, never push: `swarm/M2`, `M3`, `M3-tree`, `M7`, `BP1`, `CH1`, `R1` (the branch, not the worktree). Copy finished files by path to a branch from main, clean and scan them (`swarm-check-private.py` in the main checkout's `game/workshop/verification/tools/`), one squashed commit.
 
 ### Where the robot stands
 
