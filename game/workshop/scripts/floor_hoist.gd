@@ -579,8 +579,15 @@ func _ground(at: Vector3, far: float) -> float:
 	var hit := _ray(at+Vector3.UP*.05,at+Vector3.DOWN*far)
 	return far if hit.is_empty() else at.y-hit.position.y
 
-## Whether the part on the hook stands on something: its place in the work, a shelf, a deck, the floor.
-func _carried() -> bool:return home_in() or _gap() <= CARRIED or not _cart_place().is_empty()
+## Whether the part on the hook stands on something: its place in the work, or anything solid close under it, a rack's
+## two bearers as well as a deck or the floor.
+func _carried() -> bool:
+	if home_in():return true
+	var box := _box(load_uid);var under := PhysicsShapeQueryParameters3D.new()
+	under.shape = BoxShape3D.new();under.shape.size = Vector3(box.size.x-.04,CARRIED,box.size.z-.04)
+	under.transform = _hang()*Transform3D(Basis.IDENTITY,Vector3(box.get_center().x,box.position.y-CARRIED/2,box.get_center().z))
+	under.collision_mask = PhysicsLayers.WORLD_MASK;under.exclude = _own(true)
+	return not get_world_3d().direct_space_state.intersect_shape(under,1).is_empty()
 
 ## Where a hanging part comes down: the hit under each of its corners, {} where there is nothing.
 func _tops(far: float) -> Array:
