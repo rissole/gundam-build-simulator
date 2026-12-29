@@ -47,6 +47,11 @@ hip and gantry), `gantry_bracket_input_test`, `front_plate_input_test` (the butt
 button again, the walk out, 16 pieces, a save half fastened) and the cue walks `cue_left_leg_dock_2` and `_3`. Stage
 state `left_leg_plated` is the hanging leg with everything but this plate.
 
+"Crouch": `connection_discovery_test` (reach, sight, prompt and click), then with real input at the brackets', plate's and
+kneecap's low holes. The magnets before Close: `gantry_fronts_test`, `front_plate_input_test`. Close lit for the brackets:
+`gantry_bracket_input_test`. Pictures: the six `front-*` places. `front-bracket` and `front-plate-coming` each need a run of their
+own, as the manual's walk can't go on from them.
+
 ## Open
 
 - The right leg's LG-200 is still drawn at docking, mirrored. The plate isn't symmetrical, so it needs its own number.
