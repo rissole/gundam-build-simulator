@@ -26,7 +26,8 @@ func _init() -> void:
 	labels = LABELS
 
 func setup(workshop: Node) -> void:
-	setup_drive(workshop,"eye_drive")
+	equipment_id = "eye_drive"
+	setup_drive(workshop)
 	if triggers.is_empty():return
 	var data := Core.data(Core.EYE)
 	for sid in data.motions.camera_1.sources:turning[sid] = true

@@ -15,9 +15,8 @@ var head: MeshInstance3D
 const Names = preload("res://scripts/player_names.gd")
 
 
-func setup_drive(workshop: Node, machine: String) -> void:
+func setup_drive(workshop: Node) -> void:
 	game = workshop
-	equipment_id = machine
 	if not game.model.assemblies.has(build_id):return
 	game.model.changed.connect(_unpack)
 	triggers = game.runtime.definition(build_id).triggers

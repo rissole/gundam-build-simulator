@@ -25,7 +25,8 @@ func _init() -> void:
 	labels = LABELS
 
 func setup(workshop: Node) -> void:
-	setup_drive(workshop,"range_drive")
+	equipment_id = "range_drive"
+	setup_drive(workshop)
 	if triggers.is_empty():return
 	var joint: Dictionary = Core.data(Core.EYE).motions.finder
 	pivot = game.runtime.source_to_local(ID)*AssemblyRuntime.vec(joint.pivot)
