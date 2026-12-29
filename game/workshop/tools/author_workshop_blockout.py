@@ -608,7 +608,8 @@ def parts_hall():
         # hangs between both, centred on the bench, while neither stand holds
         # anything. Its sphere clears the pads: top 0.80 + pad 0.05 + 0.80.
         span = dict(id=f"bench_{n}_span", x=round(x0+1.3,3), z=round(z0+.4,3), y=1.65, radius=.8)
-        return dict(id=f"bench_{n}", title=f"Workbench {n}", x0=x0, x1=round(x0+2.6,3),
+        reach = BENCH_REACH.get(n, 0)
+        return dict(id=f"bench_{n}", title=f"Workbench {n}", x0=x0, x1=round(x0+2.6+reach,3), **(dict(reach=reach) if reach else {}),
                     z0=z0, z1=round(z0+.8,3), top=.8, stations=stations, span=span)
 
     # All four benches stand in the Foot Bay east of the jig, in two rows: the
@@ -673,6 +674,9 @@ FOOT_KIT_ROTATIONS = {
 # 4 side by side in the north row, 2 and 1 in the south row, each worker's
 # metre to the south.
 BENCHES = {3: at("foot", 2.99, -3.25), 4: at("foot", 5.59, -3.25), 2: at("foot", 3.9, -.6), 1: at("foot", 6.5, -.6)}
+# Workbench 4's worktop and end leg reach this much further east than the others', up to the hand
+# bench where it waits (floor budget, 2026-12-29). Its stands and long hold stay where they are.
+BENCH_REACH = {4: .115}
 
 
 def kit_modules(families, slots=FOOT_KIT_SLOTS, cabinet=CABINET):
