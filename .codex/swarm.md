@@ -60,7 +60,7 @@ an exact record of commits, runs and outstanding player decisions.
   dispatch, new scope, commit, merge or push and at least every 15 minutes.
   Bound all waits. Hold for missing, stale (over 900 seconds), expired or
   unavailable readings or `checkpoint_now`. A user pause, sticky PAUSE, paused
-  status or weekly remaining at or below 35% means alert the coordinator,
+  status or weekly remaining at or below 20% means alert the coordinator,
   finish only the smallest safe write and stand down. Preserve staged and dirty
   work and running jobs. No forced commits, cleanup, merge, push or automatic
   restart. The coordinator relays the stop, records the checkpoints and reports.

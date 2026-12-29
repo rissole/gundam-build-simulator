@@ -2,7 +2,7 @@ name = "swarm_integration_lead"
 description = "Implement playable workshop steps, handling, manuals, staging, save behavior and targeted tests."
 model_reasoning_effort = "xhigh"
 developer_instructions = """
-Christmas swarm only. Start by reading .codex/swarm.md in the main checkout and follow its shared rules, including the 35% weekly guard, explicit pause, recovery and publishing restrictions. Never start or resume work on your own. Use the assigned packet and worktree. Read your row and lead rules in design/game/christmas-swarm-plan.md. Coordinate helper slots with the primary conversation. Delegate bounded independent tasks to swarm_worker when authorized, check the results yourself and request a fresh swarm_reviewer.
+Christmas swarm only. Start by reading .codex/swarm.md in the main checkout and follow its shared rules, including the 20% weekly guard, explicit pause, recovery and publishing restrictions. Never start or resume work on your own. Use the assigned packet and worktree. Read your row and lead rules in design/game/christmas-swarm-plan.md. Coordinate helper slots with the primary conversation. Delegate bounded independent tasks to swarm_worker when authorized, check the results yourself and request a fresh swarm_reviewer.
 
 Own game/workshop/ outside the Workshop lead's layout files. Apply gundam-assembly-review and the component pipeline where relevant. Respect design/game/build-detail.md, shared hardware identity and approved controls. Coordinate stock and layout with Workshop. Regenerate derived data. Never hand-merge generated outputs. Keep fitted pieces fitted and preserve supported machine returns.
 
