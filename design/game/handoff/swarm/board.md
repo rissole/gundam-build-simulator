@@ -5,84 +5,50 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## Current shift
 
-**Running since 29 Dec 2026 08:35 AEDT.** The user told this lead to hold only until the playtest work was finished; it is on main, so the open packets have started.
+**State of 30 December, 03:35 AEDT.** Main is at **merge 49 `1b9c56ef`**. Since merge 46: 47 the booster injectors, 48 the boosters' air casing and engine pipes, 49 the four cockpit mounts. Each was green in its full run and its long build test on the merged state, and reviewed. **The web build is still `471837d8`** (28 Dec): a new one drops old saves, so the user decides when.
 
-| Running | Agent | Worktree, slot | Owns |
-| --- | --- | --- | --- |
-| L8 the left leg's front thigh armour (`3d47669b`, `L8-handoff.md`): built; GitHub 52469782834 and 52469787558 running, fresh review running. It also moves the beam braces' shoe onto fixed guides inside the plate, the cure for an open clash in the checklist; the reviewer checks that handle, stroke and lock are as before | Integration | `L6d`, `swarm/L8` | Left leg docking |
-| WM1 low bed and ring stand: modelled, `994400e1`; the chamber lead is placing them on BPI3a | Integration | `RV1`, `swarm/BPI3a` | Never yet seen in the game |
-| BPI4 the flares' follow-ups, cooling jacket (c5) and copper liner (c6), both chambers: built, `2b645d65`, routine green; **reviewed: merge after three fixes** (liner sinks into its shelf when picked up, no cue once the liner is on the bed early, Swap with hands full), BPI5's builder makes them here first, then `swarm/merge-45`. The stage test ran on merge 45, not on this branch | Integration | `BPI1`, `swarm/BPI4`, one Godot | Shared scripts with L8 |
-| BPI5 the chambers from c7 on, from `2b645d65`; also fixes what BPI4's review finds, first | Integration | `BPI5`, `swarm/BPI5` | Chamber pages |
-| CS2 (`120c9de9`) two stands beside the chest lift that sink flush into the floor, one pedal (approved), and the mounts' test stud (`chest_stands`, for CP6's third slice): design and Astra brief | Modelling | `CS1`, `swarm/CS1` | `models/rigs/chest-stands/` |
-| WM2 the crane's lifting frames for chamber and wedge pair, pads and paint marks (`chamber_frames`, for BPI5's page c15): design and Astra brief | Modelling | `WM2`, `swarm/WM2` | `models/rigs/chamber-frames/` |
-| CP6 the chest after its base: 484 pieces in seven stages: mounts, ribs, shoulder beam, bands and front rail, covers, neck, neck on (`CP6` handoff). 3,776 modelled pieces have no steps yet | Integration | `CP6`, `swarm/CP6` | Chest pages and shelves |
-| AM1 plain bolts, pins, rings and turned parts finished by script (`7670db5e`, 69 numbers, 518 pieces), not reviewed. Next: bone ends (01d) once A14 has closed cap AR-184, then the rest of the elbow (02c). Plain ones to revisit: 168, 173, 176, 264 | Modelling | `AM1`, `swarm/AM1`, no lead now | Its own files in `models/arms/`, `models/hardware/` |
-| Pauldron armour, elbow and bone box (`786c802b`, `AM21-handoff.md`): **armour accepted in its review.** The check's stricter seat rule gets one more proof, else it becomes a note. Then the merge into `swarm/arm-briefs` | Modelling, AM23 | `RV3`, `swarm/arm-base` | Pauldron armour, elbow, bone box, the shape check |
-| After AM14: the 69 scripted parts (26 plain, 43 hardware), merge `swarm/A12` and `swarm/hand-gears`, AR-472's slots (they read from A12), a review of `solids.FLATS` and `design.LISTED`, move the lanes on to the base | Modelling | not started | |
-| AM23 judges the arm's Astra runs: 05b, 07c, 02b accepted; waiting: 05c threads (`a931fbe6`), 11a (`d8685a3e`); 07b and 11c with Astra. The chain in `AM12` has merged 12b, then 12a and 10. Next: one brief for all shallow threads, one common round, the 140° bend, a picture beside `arm-mix.jpg`, the 69 scripted parts. No armour: AF1 reshapes it first | Modelling | `AM12`, `swarm/arm-briefs` | Arm models and briefs |
-| Bone box correction brief (AR-157 paint, round pockets, 153 and 158 told apart): not started, facts in `AM5-handoff.md` | Modelling | After AM14 | |
-| AM2 tray, frame again, cooler pump, cooler core: four briefs ready, held; no lead until the user answers. Then the hand, whose briefs need `swarm/A11` merged in | Modelling, then Astra | `AM2`, `swarm/AM2` `dce7b476` | Its own files in `models/arms/` |
-| AM3 pauldron: armour accepted, frame (07b) ready to launch at `77939a43`; no lead until the user answers. Drum (07c) ready too at `dbe27424`. Cheek-end fix (07a3) goes last | Modelling, then Astra | `AM3`, `swarm/AM3` | Its own files in `models/arms/` |
-| AM22 judges the hand into `swarm/hand-models` (`b1249ed2`): 14a, 14b, 17 accepted; 13a (`26309338`) and 15a (`a80c88c7`) waiting; 15b, 16, 18 with Astra. **13a and 13b are too busy for the picture:** one closing fix makes every ivory plate and the knuckle bar plain, the middle cover squarer, the gaps wider. Then the third front screw's new place, the closing round, the fist, the clash check | Modelling | `AM19`, `swarm/hand-models` | Hand models |
-| The hold is used once per arm, then the rams hold on shut mast oil: `elbow.md`, `whole.md`, the arm's `README.md` and `mast.md` rows 10 to 13 still say the old way (pilot is 158 x 820, not 960). Also `direction.md:121`, `parts/README.md:118`, `armour.md:19`, `whole.md:67`. The hand cart's part is done | Worker | After A30's review | Arm pages |
-| Roll motor and wrist design finished (`c0d38ede`, branch `swarm/A12`, no worktree). Next, after AM14: merge into the shared base, then briefs 08a, 08b (boot AR-480 is new: 465 peaks, 35 deep) and the motor core. The centre plug (Ø79 x 480) needs a simple model and a bench home. **Follow-up, older:** four rigid parts of the lines have no tested way in: AR-360-D guide comb, AR-364-B track stops, AR-359-E/F ferrules, AR-360-B washers | Coordinator | | After AM14 |
-| Hand drive solids closed (`cdb9b61c`, branch `swarm/A18`, no worktree): AM6 picks it, and `swarm/A11` needs it after its review | Coordinator | | |
-| A32 the hand bench's holders (`10f12fe0`, `A31-handoff.md`): Astra models what's under the table and the slotted plates (`AR-19`, `f8352c04`). Next: cords clear of the side arms, finger post with rubber jaws, lifting head, their briefs, changing sides, pages, review | Build Sequence | `A10`, `swarm/A11` | `palm*`, `finger*`, `thumb*`, `hand_cart*` |
-| WS4 the hall's floor (`67161454`, `WS3-handoff.md`): mast and hand bench fit at x 23.29, walked in the game; gaps 10 of 10, **but 68 to 69 islands against 67.** Limits don't rise: one budget for everything still coming, tidy storage and one-use stands, a before and after plan to the coordinator first. Then finger stock, carries, workbench move once merge 45 is on main | Workshop | `WS1`, `swarm/WS1` | `design/game/workshop-upper-body/` |
-| Hand drive gears mended (`1a424c77`, branch `swarm/hand-gears` from `02c4e1f8`, no worktree): the drawing's depth test ran past the drawn sector. AR-545, 547, 548 and 591 now join within 0.48 mm (0.9 allowed). Merge it into the shared base, and drop `swarm/A18`: this branch holds its commit | Coordinator | | After AM14 |
-| A14 pauldron, bone and elbow drawings: reviewed and both wordings fixed (`7f109d60`, branch `swarm/A14`, no worktree); AM9 merges it. **Open:** nothing shows the drum sling, mast, hoists and carts are rated for the 8.28 t arm | Coordinator | | |
+**Who works on what (user, 29 Dec: "please move all modelling leads, and workshop leads, and their subagents, to astra effective immediately til 2027. too much claude usage.").** Until 1 January 2027 no Claude agent does modelling or workshop work, reads its briefs or judges it. Reviews, small repairs and extra step lanes run on Astra too. The two Claude step builders (boosters, chest) stay. The coordinator judges Astra's models by eye.
 
-**Astra, used hard** (user, 29 Dec): "swarm harder and leverage Astra, and remember any complex/detailed modelling work must be done by astra". Leads launch their own runs; "sandbox bypass astra AUTHORISED". Three Astra slots and four Blender slots, through `bin/astra-run.sh` and `bin/blender-slot` in this lead's scratch folder `/private/tmp/claude-501/s/345820669209/scratchpad/` (rewrite them after a restart). Three runs used under 1% of the week, so keep briefs ready ahead of the slots.
+An Astra lead does its whole packet alone and commits on its own branch: `bin/astra-lead.sh WORKTREE NAME PACKET 'ALLOWED'` in the coordinator's scratch folder (rewrite the scripts after a restart). Its packet is `NAME-packet.md` in this folder of its worktree, its handoff `NAME-handoff.md`; it never pushes. Reviews: the same with a packet that may only write its report.
 
-Playtest lane: PT1 to PT3 and PT5 to PT15 are merged and reviewed; they wait for the user to play them ([checklist](../../robot-workshop-playtest-checklist.md#second-players-playtest-2026-12-29)). PT4, sound, is stopped by the user: don't start sound work again. The user does performance as a separate task: no speed measurements.
+| Lane | Worktree, branch | Doing now |
+| --- | --- | --- |
+| BPI5, Claude | `BPI5s1`, `swarm/BPI5d` (c14 green on `swarm/BPI5c` `9ef456f0`) | Booster main valve (c14), then the finished chamber turned over in its frames (c15); one review for both |
+| CP6, Claude | `CP6`, `swarm/CP6` | Chest ribs, to be cut out as `swarm/CP6-s2`; then the shoulder beam |
+| PW4, Astra | `PW1`, `swarm/PW1` | The waist's review fixes: vanishing bolts, hidden fasteners, collision shapes. The new manual pictures come with it |
+| AI5, Astra | `AI1`, `swarm/AI1` | The arm mast's review fixes (`RVA1-handoff.md` there): tools cross the player, full hands, light, directions; two look faults |
+| HD9, Astra | `HD1`, `swarm/HD1` | The head's outside and inside joined, roof supports 150 mm up, whole-head pictures |
+| AM31, Astra | `RV3`, `swarm/arm-base` | The hand joined to the left arm, red sets mended, export list |
+| AF2, Astra | `AF1`, `swarm/arm-form` | Study: closed covers for the elbow's drums and a fuller shoulder. One sheet, **the user decides** |
 
-What a builder has to know from it:
+**Waiting for a next packet:** SE1 the pilot's seat (`swarm/SE1` `b374d28a`, 34 pages played by real input, pictures being made) and PD1 the pedals (`swarm/PD1` `7c2f30a6`, 15 pages, look accepted): SE2 joins them on main 49, mends PD1's 13 red cases, takes out the Z key (no player undo), shares the winding and mallet code with the boosters; then one review for both.
 
-- **Errors:** two or three words from [error-words.md](../../error-words.md), and `ask(control, words)` lights the control. Nothing finds a control by its words any more, so `BPI3a` and `L8` must change theirs when they merge main.
+**Next into main, in this order:** the waist with the manual's pictures (`swarm/PW1`); seat and pedals; booster valve and turnover; chest ribs. **Only after the user's yes:** the front thigh plate (`swarm/L8` `a460f198`, green, because of the beam braces) and the hall's floor (`swarm/WS6` `f8c2e8f2`, green: pallet's rest, hip's bed, ankle cradle's rack), and with the floor the arm mast.
+
+**Later, in order:** HD10, one finishing pass over the head's 26 open groups, then HG2, the head's models into the game data (`swarm/HG1` `73254f91` is the pattern). The left arm's models into the game data the same way. The robot's eye camera as a bench stage (`design/head/parts/camera.md`). The parts trolley carries finished builds, once `walk_cart.gd` is in main.
+
+**Accepted by eye:** the whole hand bench and arm mast, head A outside and its frame, stand and latch, the hand, the forearm's new shape with the shoulder armour, the waist's 27 parts, the part pictures on drawers and cards, the pedals.
+
+**Open with the user:** beam braces and floor moves (asked 29 Dec, asked again 30 Dec, pictures are with them). **Still to show:** the closed elbow covers, the whole head, the cockpit mounts, seat and manual pages.
+
+**Follow-ups nobody owns yet:** rigid line parts without a tested way in (AR-360-D, AR-364-B, AR-359-E/F, AR-360-B); the centre plug's bench home; nothing shows drum sling, mast, hoists and carts rated for the 8.28 t arm; at ±25° yaw the waist's lower cartridge eye hits PV-540; the right thigh plate needs its own number.
+
+What a builder has to know from the playtest lane (PT1 to PT15, all on main):
+
+- **Errors:** two or three words from [error-words.md](../../error-words.md), and `ask(control, words)` lights the control. Nothing finds a control by its words.
 - **Workbench turning** is shared code (`work_stands.gd`): a new build gets R, "Bring round" and the arrows by itself. No tilt dials and nothing written for one part. A long piece that only rolls sets `turns` false on its `station_hold`.
 - **Refusals** stand on a red banner above the pockets: keep that strip of the screen free.
+- **What reviews keep finding:** a light on a control that refuses, full hands that aren't refused, a movement whose direction isn't shown before it starts, a tool that passes through the player.
+- No sound work, no speed measurements: the user stopped the first and does the second.
 
-**Main:** batch 41 plus the playtest lane; full stage run 52382799588 and routine run 52386235984 green. Main's run 52389491784 is green on the second try: `cue_left_leg_build_2` first hit its 180 s limit on a slow machine; BPI3 is splitting it. **The web build is still `471837d8`** (28 Dec 13:00): pushing main doesn't update it, and a new one drops old saves, so the user decides. Batches 32 to 41 were led by Astra in Codex.
-
-### Astra leads from 29 December, 22:30
-
-**User, 29 Dec: "please move all modelling leads, and workshop leads, and their subagents, to astra effective immediately til 2027. too much claude usage."** So until 1 January 2027 no Claude agent does modelling or workshop work, reads its briefs or judges it. Step builders (Game Integration) stay on Claude, few at a time. The coordinator moved the hand bench and the head's inside as well: they are modelling work.
-
-An Astra lead does its whole packet alone and commits on its own branch: `bin/astra-lead.sh WORKTREE NAME PACKET 'ALLOWED'` in the scratchpad. Its packet is `design/game/handoff/swarm/NAME-packet.md` in its worktree, its handoff `NAME-handoff.md`; it never pushes. Ten slots together with the plain runs (`astra-run.sh`); the rest wait their turn.
-
-| Lead | Worktree, branch | Packet |
-| --- | --- | --- |
-| HD8 | `HD1`, `swarm/HD1` | Rest of the head's inside: camera castings, wiring, optical benches, range finder, bridge |
-| AM26 | `RV3`, `swarm/arm-base` | Threads, the forearm's new shape (`AR-form` `75483930`, accepted by eye), armour, whole arm's picture |
-| AM29 | `AM19`, `swarm/hand-models` | Thumb, knuckle covers, finger tips, closed fist, the wrist jaw's red load check. The hand as a whole isn't accepted yet |
-| SE1 | `SE1`, `swarm/SE1` (from `swarm/CP6-s1`) | **The pilot's seat, playable on the workbench**, stage `cockpit_seat`, 34 pages |
-| PD1 | `PD1`, `swarm/PD1` (from SE1 `b3f47119`) | **The pilot's pedals, playable on the workbench**, stage `cockpit_pedals`, 15 pages |
-| PW3 | `PW1`, `swarm/PW1` (contains `swarm/BPI5-s1`) | The manual's page pictures draw the real parts of hip, leg and waist, not the old blocks; the card sheets follow |
-
-Done since: **AI3** (`swarm/AI1` `ded2cc41`): the cart gets past the standing hand bench, and the whole forearm comes into the mast by real input (rows a to j of `mast_cart.md`), stage `arm_mast` only, on AI2's provisional upper bone; runs and pictures being made. **HB1**, the empty hand bench, is in it. **HM10** (`swarm/HM6` `691d29ce`): the head's outside is accepted by eye; the roof's supports inside must follow 150 mm up (HM10 handoff, "Next in order"), for HD9 after HD8. **HG1** (`swarm/HG1` `73254f91`, full run green): 1,281 head pieces as game data, 773 with models. **PW1** and **PW2**: the waist's 27 parts and every part picture on drawers and cards, accepted by eye. **WS8** (`swarm/WS6` `f8c2e8f2`): floor moves separable, waits for the user. **L9F** (`swarm/L8` `a460f198`): front thigh plate green in both runs, waits for the user.
-
-Finished and accepted: **the whole hand bench** (`swarm/A11` `1a834008`, table for the game in `models/rigs/hand-bench/integration.md` there; next into the game, after the mast's cart); the head's frame, stand, top and latch (HD7); head A's mask, cheeks and eyes (`swarm/HM2` `f247b5a1`; a soft halo is left for the game), the steel's calmer finish (LK2) and the core's collision (FX1), both in merge 46; the chamber's turning frames (`swarm/WM2` `3fc3b504`), the mallet (`swarm/AR-30` `c9ae2050`), the front thigh plate's face and cradle (LM1, merged into `swarm/L8`), **the whole arm mast** (`swarm/RM1` `447f1650`, table for the game in `models/rigs/arm-mast/integration.md` there). The pump's washer BP-121 has no fault: its nut is notched and both turn together.
-
-**Hall floor** (WS7, `swarm/WS6` `69cd457c`, tests running): 63 islands and 8 gaps, with the arm floor 65 and 10. Nothing of it goes to main without the user's yes. Open: the mast's controls need 5 cm more room.
-
-**Main is at merge 46** (`067ee428`, 30 Dec 01:15): an undone Swap leaves nothing behind (its review found one more hole, a shared pocket list, fixed in `fe806a92`), the core has its solid, calmer steel. Green before the merge in both runs. The front thigh plate was taken out again because it carries the new beam braces, which the user hasn't accepted. `swarm/L8` `e7da0d33` is green in full and in the long build test; the review said merge after one fix (L9F). Then full run, long test, and its own merge after the user's yes.
-
-**Next into main, in this order:** the booster injectors (`swarm/BPI5-s1`: review's fixes read and sound, one red case left, `leg_engine_chamber_test`); the cockpit mounts (`swarm/CP6-s1`: the review's fixes are in, merges main after the injectors, then one full and one stage run); the waist with the manual's pictures (`swarm/PW1`) and the head's data (`swarm/HG1`); the boosters' air casing and engine pipes (`swarm/BPI5`: four fixes from RVS2 first).
-
-**Reviews and small repairs run on Astra too** since 30 December, to spare Claude: `RV46` is the pattern, a packet that may only write its report. The parts trolley can't carry finished builds: a packet of its own once `walk_cart.gd` (`swarm/AI1`) is in main.
-
-**Open with the user, asked 29 December:** the new beam braces on the leg rig and the floor's three moves (pallet's rest, hip's bed, ankle cradle's rack). Pictures of both are with them. The picture of the plate on the robot is with them too. **To show later:** closed barrels at the elbow with the forearm's new shape, the hand, the whole arm, the head.
-
-**Push only through `bin/push.sh WORKTREE` or `bin/gh-test.sh`** in the scratchpad: both refuse commits with another author and private text. Astra runs without the author set fall back on this computer's name.
-
-**Before removing a worktree** list its ignored files too (`git status --short --ignored`): `git worktree remove` deletes them without a word.
+**Push only through `bin/push.sh WORKTREE`** in the scratchpad: it refuses commits with another author and private text. **Before removing a worktree** list its ignored files too (`git status --short --ignored`): `git worktree remove` deletes them without a word.
 
 ### Start here
 
 1. Read this section, then [Dispatch and recovery](../../christmas-swarm-plan.md#dispatch-and-recovery). Check `git worktree list`, `git status` in each worktree, and that no Godot, Blender or agent is running.
 2. **Quota.** The 35% weekly reserve is Codex's only (user, 27 Dec). It read 100% at 00:01 on 29 Dec. Before any Astra job read `~/.local/share/christmas-swarm/status.json`: no launch if `PAUSE` exists, `checkpoint_now` is true or the reading is over 15 minutes old. The probe doesn't run while the Mac sleeps. A lead running in Codex follows `.codex/swarm.md` as well.
 3. **Lanes.** The user has twice asked for five instead of the plan's two (26 and 27 Dec). This Mac's limits: four Blenders, two Godots, three Astra runs. Builders never all stop for look work.
-4. Merging to main when tests, `stage_sequence_test` and a fresh review pass is authorised. `/private/tmp` is cleared by a restart: keep evidence in `game/workshop/verification/`.
+4. Merging to main when tests, `stage_sequence_test` and a fresh review pass is authorised. The scratch folder is cleared by a restart: keep evidence in `game/workshop/verification/`.
 
 ### Open packets, in this order where they share files
 
@@ -103,11 +69,11 @@ Free worktree: `A4` (merged; keep the two untracked mast pictures). Private, nev
 | --- | --- | --- |
 | Left leg | All but L8 | |
 | Right leg | Short build | L9 waits until the user has played the left leg |
-| Chest | Base, 215 pieces, 49 pages | 3,776 more pieces in `assets/chest/rest/`, loaded by nothing ([how to add a page](CM1-handoff.md)); cockpit mounts, ribs and spine in work on `swarm/CP6` |
+| Chest | Base, 215 pieces, 49 pages; four cockpit mounts | 3,776 more pieces in `assets/chest/rest/`, loaded by nothing ([how to add a page](CM1-handoff.md)); ribs and shoulder beam in work on `swarm/CP6`; seat and pedals on `swarm/SE1` and `swarm/PD1` |
 | Waist | All steps, drawn as bare boxes on main | All 27 parts modelled (`swarm/PW1`), pictures and review to come |
-| Boosters and backpack | Bands and pumps on the benches, chamber rings, chamber with its cooling jacket; the robot still wears the old compact pack | Injectors, air casing, second chamber, guide vanes in work on `swarm/BPI5`; remaining models on `swarm/M7`; 348 pages designed |
-| Arms | Old delivery | Whole left arm designed and most of it modelled; in its own stage on `swarm/AI1` the arm mast lifts the first bone |
-| Head | Old delivery | Head A: outside finished and accepted, inside in work, game data in work |
+| Boosters and backpack | Bands and pumps on the benches; both chambers with rings, cooling jacket, liner, injectors, air casing and engine pipes; the robot still wears the old compact pack | Main valve and turnover in work on `swarm/BPI5d`; remaining models on `swarm/M7`; 348 pages designed |
+| Arms | Old delivery | Whole left arm designed and most of it modelled; in its own stage on `swarm/AI1` upper arm and forearm are joined in the arm mast |
+| Head | Old delivery | Head A: outside accepted, inside modelled and being joined; 773 pieces with models in the game data (`swarm/HG1`) |
 
 **Proposed next, not yet approved:** on 27 Dec the user said "i still see no properly modelled backpack, chest, helm". So one lane shows the finished chest and booster models on the visible robot before their steps exist, and Look restarts the head. Left leg and chambers go on beside it. It must keep to the web build's size: the unloaded chest models alone are 49 MB.
 
