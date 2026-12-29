@@ -95,7 +95,7 @@ func refresh() -> void:
 		moving = moving or (grip=="chain" and next in ["raise","lift"]) or (grip=="jaws" and next=="jaws") or (mast.trip.active() and grip==mast.trip.wheel())
 	if cue==next and operating==moving and goal.visible==moving:return
 	operating = moving
-	if cue!=next:mast.game.manual_progress.mark_dirty()
+	if cue!=next and mast.game.manual_progress!=null:mast.game.manual_progress.mark_dirty()
 	cue = next
 	for mesh in lit:mesh.material_overlay = null
 	lit.clear()
