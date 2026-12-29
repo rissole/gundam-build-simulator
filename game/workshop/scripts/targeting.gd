@@ -385,6 +385,10 @@ func _off_box(pose: Transform3D, box: AABB) -> float:
 	for step in 6:at = (eye+way*maxf(0.0,(at-eye).dot(way))).clamp(box.position,box.end)
 	return way.angle_to(at-eye)
 
+## Match the reach and receiver rules of _access without changing the aim.
+func control_accessible(control: Dictionary) -> bool:
+	return game.camera.global_position.distance_to(control.point)<=game.REACH and can_see(control.point,control.get("allowed",[]),control.get("allow_body_hit",false))
+
 ## A control the player can see and work now.
 func _control_ready(control: Dictionary) -> bool:
 	return can_see(control.point,control.get("allowed",[]),control.get("allow_body_hit",false)) and EquipmentRegistry.control_refusal(game,control.controller,control.action,control.get("performs",{})).is_empty()
