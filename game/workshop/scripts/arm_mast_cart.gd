@@ -1,0 +1,197 @@
+extends "res://scripts/walk_cart.gd"
+## The four forks steer in parallel. WalkCart's +x runs towards the bar (hall +z).
+const Kit = preload("res://scripts/rig_kit.gd")
+const Hold = preload("res://scripts/equipment_button.gd")
+const BAY := Vector3(17.74,0,-1.465)
+const DOCK := Vector3(23.29,0,-3.595)
+const MID := 1.135
+const TURN := Basis(Vector3.UP,-PI/2)
+var mast: Node
+var bed: Node3D
+var bar: Node3D
+var bone := Node3D.new()
+var load_body := StaticBody3D.new()
+var load_shapes := []
+var trestles: Node3D
+var wheels := []
+var hooks := []
+var lamp: MeshInstance3D
+# The pallet rest occupies the straight line in the placement sketch.
+# Turn the bar east before traversing the aisle between glove and benches.
+# Each span is measured at the faster of the operator and the cart.
+const ROUTE = [
+	[0.0,BAY,0.0], [.49,Vector3(17.25,0,-1.465),0.0],
+	[3.19,Vector3(17.25,0,-1.465),PI/2], [5.23,Vector3(17.25,0,.575),PI/2],
+	[10.93,Vector3(22.95,0,.575),PI/2], [11.93,Vector3(23.16,0,.72),PI/3],
+	[12.93,Vector3(23.45,0,.575),PI/6], [14.23,Vector3(23.45,0,.575),0.0],
+	[14.49,Vector3(23.29,0,.575),0.0], [18.66,DOCK,0.0]]
+const END := 18.66
+var travel := 0.0
+
+static func route(t: float) -> Transform3D:
+	for i in range(1,ROUTE.size()):
+		var a: Array = ROUTE[i-1]
+		var b: Array = ROUTE[i]
+		if t>b[0]:continue
+		var u := inverse_lerp(a[0],b[0],t)
+		return Transform3D(Basis(Vector3.UP,lerpf(a[2],b[2],u))*TURN,a[1].lerp(b[1],u))
+	return Transform3D(TURN,DOCK)
+
+var roll := 0.0
+var steer := 0.0
+var away := false
+var locked := false
+var reason := ""
+
+func _half() -> Vector2:return Vector2(MID,.47)
+func docked() -> bool:return travel==END
+func parked() -> bool:return travel==0
+
+func build(owner_mast: Node) -> void:
+	mast = owner_mast
+	game = mast.game
+	body = AnimatableBody3D.new()
+	body.sync_to_physics = false
+	body.collision_mask = 0
+	add_child(body)
+	top_level = true
+	global_transform = Transform3D(TURN,BAY)
+	bed = mast.rig._part("arm_cart",self)
+	bar = bed.find_child("Bar",true,false)
+	Hold.set_hold_handler(bar,_hold.bind(1))
+	trestles = mast.rig._part("cart_trestles",bed)
+	for side in ["L","R"]:
+		hooks.append(mast.rig.find_child("Hook_"+side,true,false))
+		for end in ["F","R"]:
+			wheels.append([bed.find_child("Fork_"+end+side,true,false),bed.find_child("Wheel_"+end+side,true,false)])
+	var mount := bed.find_child("Mount_Lamp",true,false)
+	mast.rig._hardware(mount,"wall_lamp")
+	lamp = mount.find_child("Lens",true,false)
+	mast.rig._hardware(bed.find_child("Mount_Bar_Pin",true,false),"lock_pin")
+	mast.add_child(bone)
+	bone.add_child(load_body)
+	for id in ["arms_bone_box","arms_bone_simple","bone_fill"]:
+		var group: Node3D = load(Kit.DIR+"arm-mast/"+id+".glb").instantiate()
+		bone.add_child(group)
+		for mesh in group.get_children():
+			if mesh.name.begins_with("AR-185") or mesh.name.begins_with("AR-186"):mesh.free()
+	var ball := SphereShape3D.new()
+	ball.radius = .338
+	_load_shape(ball,Vector3.ZERO)
+	for box in [AABB(Vector3(-.11,-.45,-.11),Vector3(.22,.2,.22)),
+			AABB(Vector3(-.15,-1.55,-.15),Vector3(.3,1.1,.3)),
+			AABB(Vector3(-.25,-1.58,-.25),Vector3(.50,.03,.50)),
+			AABB(Vector3(.15,-1.35,-.42),Vector3(.18,.65,.84))]:
+		var shape := BoxShape3D.new()
+		shape.size = box.size
+		_load_shape(shape,box.get_center())
+	for box in _hulls():
+		var col := CollisionShape3D.new()
+		col.shape = BoxShape3D.new()
+		col.shape.size = box.size
+		body.add_child(col)
+		col.position = box.get_center()
+	pose()
+
+func _load_shape(shape: Shape3D, at: Vector3) -> void:
+	var col := CollisionShape3D.new()
+	col.shape = shape
+	load_body.add_child(col)
+	col.position = at
+	load_shapes.append({"shape":shape,"transform":col.transform})
+
+func _hulls() -> Array[AABB]:
+	return [AABB(Vector3(-1.56,.12,-.31),Vector3(1.04,.17,.62)),
+		AABB(Vector3(-1.07,.05,-.47),Vector3(2.02,.21,.94)),
+		AABB(Vector3(.95,.20,-.45),Vector3(.19,.83,.90)),
+		AABB(Vector3(-.64,.24,-.08),Vector3(.16,.59,.16)),
+		AABB(Vector3(.33,.24,-.07),Vector3(.10,.51,.14))]
+
+static func bed_at(at: Transform3D) -> Transform3D:
+	var center := at.origin
+	var front := 0.0
+	var rear := 0.0
+	if absf(center.x-DOCK.x)<.002:
+		var f := center.z-DOCK.z+.05
+		front = .02*clampf((2.25-f-.25)/.15,0,1)
+		rear = .02*clampf((2.25-f-1.80)/.15,0,1)
+	var tilt := asin((front-rear)/1.55)
+	return at*Transform3D(TURN*Basis(Vector3.RIGHT,-tilt),Vector3(-MID,front+.25*sin(tilt),0))
+
+func load_at(at: Transform3D) -> Transform3D:
+	return bed_at(at)*Transform3D(Basis(Vector3.RIGHT,PI/2),Vector3(0,.97,.05))
+
+func pose() -> void:
+	bed.global_transform = bed_at(global_transform)
+	bone.transform = mast.rig.head.transform if mast.height>.99 else mast.global_transform.affine_inverse()*load_at(global_transform)
+	for pair in wheels:
+		pair[0].rotation.y = steer
+		pair[1].rotation.x = roll
+	for hook in hooks:hook.rotation.x = 0 if docked() else deg_to_rad(-4.8)
+	if lamp:lamp.material_override = mast.kit.mat(Color("42ef76") if docked() else Color("303a3f"))
+
+func entry_for(_id: String) -> Dictionary:
+	var extra := {"point":bed.to_global(Vector3(0,.98,-2.25)),"verb":"Push","allowed":[body],
+		"allow_body_hit":true,"kit":self,"kit_id":"bar","stands":true,"outline":true}
+	if grip!=0:extra.held_key = "S" if away else "W"
+	return mast.control_entry(bar,"kit:bar","Arm cart",.23,extra)
+
+func error() -> String:
+	if locked:return "Parked"
+	if docked() and mast.height<3:return "Lift the bone" if mast.closed else "Close the jaws"
+	if grip!=0:return reason
+	var feet := to_local(game.player.global_position)
+	if feet.x<MID+.30 or absf(feet.z)>.95:return "Stand behind the bar"
+	return ""
+
+func _let_go() -> void:
+	super()
+	speed = 0
+	reason = ""
+
+func physics(delta: float) -> void:
+	if grip==0:return
+	var walk := _walk_keys(delta)
+	if grip==0:return
+	_step_in(delta)
+	if locked or (docked() and mast.height<3):return
+	_accelerate(walk.x,HEAVIEST,delta)
+	var goal := clampf(travel-speed*delta,0,END)
+	reason = ""
+	while travel!=goal:
+		if not _advance(move_toward(travel,goal,.025)):
+			speed = 0
+			reason = "Blocked"
+			return
+		if docked() or locked:
+			game.desktop_input.release_control()
+			return
+
+func _advance(next: float) -> bool:
+	var to := route(next)
+	var ignored := _ignored()
+	ignored.append(load_body.get_rid())
+	# On the straight final approach the ball deliberately enters the
+	# bell and the trestle nose enters the two windows in the base.
+	if next>=14.49:
+		ignored.append(mast.rig.mobile.get_rid())
+		ignored.append(mast.rig.fixed.get_rid())
+	if not _clear(global_transform,to,ignored,0):return false
+	if not away:
+		for item in load_shapes:
+			if not preload("res://scripts/equipment_motion.gd").overlap(mast,item.shape,load_at(to)*item.transform,ignored).is_empty():
+				return false
+	var motion := global_basis.inverse()*(to.origin-global_position)
+	var yaw := (global_basis.inverse()*to.basis).get_euler().y
+	var direction := 1.0 if motion.x>=0 else -1.0
+	if absf(motion.x)<.00001:direction = signf(next-travel)
+	steer = clampf(-atan2(motion.z*direction,motion.x*direction),-PI/2,PI/2)
+	roll -= direction*(motion.length()+absf(yaw)*.88)/.11
+	travel = next
+	_stand(to)
+	game.player.global_position = _feet
+	game.player.rotate_y(yaw)
+	_place_player()
+	locked = away and parked()
+	pose()
+	return true

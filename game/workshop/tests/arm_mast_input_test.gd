@@ -104,6 +104,9 @@ func run() -> void:
 	expect(mast!=null and not game.runtime.node("right_arm").visible and game.runtime.node("right_arm").collision_layer==0 and game.runtime.node("arm_cassette").visible,"only the mast in the bay")
 	expect(mast.rig.find_children("*","MeshInstance3D",true,false).all(func(node):return node.mesh.get_surface_count()==1),"one surface per mast mesh")
 	expect(not game.leg_layout.blockout.groups.right_arm_store.visible and game.leg_layout.blockout.group_pieces.right_arm_store.all(func(piece):return piece.body.collision_layer==0),"right arm store out of play")
+	var legacy: Dictionary = mast.HOME.duplicate()
+	legacy.empty = true
+	mast.apply(legacy)
 	await reload_mast("open")
 	if await take(mast,"jaws","short pull","Close"):
 		await heave(90,10,10)

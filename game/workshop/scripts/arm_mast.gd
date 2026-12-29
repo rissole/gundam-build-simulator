@@ -1,10 +1,15 @@
 extends WorkshopEquipment
-## Standalone empty machine. No arm load or crane interlocks until the cart.
+## Standalone mast and first load. No crane handover in this stage.
+const Cart = preload("res://scripts/arm_mast_cart.gd")
+var cart := Cart.new()
 const Model = preload("res://scripts/arm_mast_model.gd")
 const Kit = preload("res://scripts/rig_kit.gd")
 const Motion = preload("res://scripts/equipment_motion.gd")
 const HEIGHTS = [.99,3.0,4.5,7.8]
-const HOME = {"height":.99,"phase":0.0,"closed":false}
+const HOME = {"height":.99,"phase":0.0,"closed":false,"travel":0.0,
+	"roll":0.0,"steer":0.0,"swap":0,"empty":false}
+var empty := false
+var swap := 0
 const LIFT_RATE := .79 # Peak m/s, averaging .5 through the kit’s hand-over-hand cycle.
 const STAND = Vector3(21.05,.04,-6.68)
 const JAWS = Vector3(21.67,.04,-4.28)
@@ -54,6 +59,9 @@ func setup(workshop: Node) -> void:
 			"pair":"down" if id=="up" else "up","cap":cap,"hand":"Hand"+id.capitalize(),"leash":8.0,
 			"radius":.08,"stand":STAND,"lamp_node":lens if id=="up" else null,"allowed":[rig.fixed]})
 
+	add_child(cart)
+	cart.build(self)
+
 func _stow() -> void:
 	game.leg_layout.blockout.enable_group("right_arm_store",false)
 	# The left cassette is in the other bay (x 14.1).
@@ -65,6 +73,7 @@ func _stow() -> void:
 func controls() -> Array[Dictionary]:
 	var entries := kit.controls()
 	for entry in entries:entry.outline = true
+	if not empty:entries.append(cart.entry_for("bar"))
 	return entries
 
 func action_error(action: String) -> String:
@@ -84,14 +93,20 @@ func kit_at_end(id: String, way: int) -> bool:
 
 func kit_error(id: String, way: int) -> String:
 	match id:
+		"bar":return cart.error()
 		"up":return "Plug both oil hoses in first."
 		"down":return "Haul the arm to the top first."
 		"chain":
 			if phase != float(closed):return "Wait for the jaws"
 			if not closed:return Refusal.to(equipment_id,"kit:jaws","Close the jaw handle first.")
+			if not empty and height==3 and way>=0:return "Return the cart"
+			if not empty and height==3 and not cart.docked():return "Dock the cart"
 			if kit_at_end(id,way):return "At stop"
 		"jaws":
 			if rate!=0:return "Stop the mast"
+			if not empty:
+				if height>.99:return "Bone suspended"
+				if not cart.docked():return "Dock the cart"
 			if phase != float(closed) and blocked_reason.is_empty():return "Wait for the jaws"
 	return ""
 
@@ -127,6 +142,7 @@ func _next_height() -> float:
 
 func physics(delta: float) -> void:
 	if game.paused:return
+	if not empty:cart.physics(delta)
 	var next := height
 	var lock := phase
 	if phase!=float(closed):
@@ -149,6 +165,10 @@ func physics(delta: float) -> void:
 	moving = not stopped and (rate!=0 or phase!=float(closed))
 	rig.pose(height,phase,_caught())
 
+	if not empty:
+		cart.away = height==3
+		cart.pose()
+
 func _sweep(next: float, lock: float) -> Dictionary:
 	# Use the sweep parameter as the travel fraction. Each moving group has
 	# its own frame, including the weight going the opposite way.
@@ -158,18 +178,47 @@ func _sweep(next: float, lock: float) -> Dictionary:
 		var frame := func(t: Transform3D) -> Transform3D:
 			return global_transform*Model.frames(lerpf(height,next,t.origin.x),lerpf(phase,lock,t.origin.x))[key]
 		groups.append({"frame":frame,"shapes":rig.members[key]})
+	if not empty and height!=next:
+		var load_frame := func(t: Transform3D) -> Transform3D:
+			return global_transform*Model.frames(lerpf(height,next,t.origin.x),1).head
+		groups.append({"frame":load_frame,"shapes":cart.load_shapes})
 	var samples := maxi(1,ceili(maxf(absf(next-height)*3,absf(lock-phase)*2.5)/.025))
 	return Motion.sweep(self,groups,samples,func(p):return Transform3D(Basis.IDENTITY,Vector3.RIGHT*p),
-		[rig.fixed.get_rid(),rig.mobile.get_rid(),rig.strand.get_rid()])
+		[rig.fixed.get_rid(),rig.mobile.get_rid(),rig.strand.get_rid(),cart.load_body.get_rid(),cart.body.get_rid()])
 
 func saves_in_motion() -> bool:return true
-func capture() -> Dictionary:return {"height":height,"phase":phase,"closed":closed}
+func capture() -> Dictionary:
+	return {"height":height,"phase":phase,"closed":closed,"travel":cart.travel,"roll":cart.roll,"steer":cart.steer,"swap":swap,"empty":empty}
 
 static func valid(state: Variant) -> bool:
-	return state is Dictionary and state.get("height") is float and state.height>=.99 and state.height<=7.8 \
-		and state.get("phase") is float and state.phase>=0 and state.phase<=1 and state.get("closed") is bool
+	if not state is Dictionary:return false
+	if state.size()==3 and state.has_all(["height","phase","closed"]):
+		state.merge(HOME)
+		state.empty = true
+	if not state.has_all(HOME.keys()) or not state.empty is bool or not state.closed is bool:return false
+	for key in ["height","phase","travel","roll","steer","swap"]:
+		if not state[key] is float or not is_finite(state[key]):return false
+	if state.height<.99 or state.height>7.8 or state.phase<0 or state.phase>1:return false
+	if state.travel<0 or state.travel>Cart.END or state.swap!=floor(state.swap) or state.swap<0 or state.swap>5:return false
+	if state.empty:return state.travel==0 and state.swap==0
+	if state.height>3 or (state.height>.99 and (state.phase!=1 or not state.closed)):return false
+	if state.height<3 and (state.closed or state.phase>0) and state.travel!=Cart.END:return false
+	return state.swap==0 or (state.travel==0 and state.height==3)
 
 func apply(state: Dictionary) -> void:
+	if cart.grip!=0:game.desktop_input.release_control()
+	empty = state.empty
+	swap = int(state.swap)
+	cart.visible = not empty
+	cart.bone.visible = not empty
+	cart.body.collision_layer = 0 if empty else 1
+	cart.load_body.collision_layer = 0 if empty else 1
+	cart.travel = state.travel
+	cart._stand(Cart.route(cart.travel))
+	cart.away = state.height==3
+	cart.locked = cart.away and cart.parked()
+	cart.roll = state.roll
+	cart.steer = state.steer
 	height = state.height
 	phase = state.phase
 	closed = state.closed
@@ -178,4 +227,5 @@ func apply(state: Dictionary) -> void:
 	stopped = false
 	blocked_reason = ""
 	rig.pose(height,phase,_caught())
+	cart.pose()
 	for id in kit.specs:kit._pose_rest(id,true)
