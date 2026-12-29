@@ -7,6 +7,9 @@ Prints PASS, or each fault as "NO  Node: what, how much at (x, y, z)", and both 
 Godot axes, metres. Sizes are read from spec.json; the ones only brief.md states are written here.
 First every model by itself, then the models moved as spec.json's `game` says among the real chamber and rings.
 """
+import ctypes
+from array import array
+from functools import cache
 import json
 import struct
 import sys
@@ -137,8 +140,10 @@ class Mesh:
         return [p for f in self.faces for p in f]
 
     def bounds(self):
-        v = self.verts()
-        return tuple(map(min, zip(*v))), tuple(map(max, zip(*v)))
+        if "bounds" not in self.made:
+            v = self.verts()
+            self.made["bounds"] = tuple(map(min, zip(*v))), tuple(map(max, zip(*v)))
+        return self.made["bounds"]
 
     def hits(self, o, d, most=10.0):
         """(distance, paint) of every face the ray from o along the unit d crosses, nearest first."""
@@ -421,10 +426,11 @@ FILES = {"frame_hanger": ("Bridge", "Yoke", "Index"), "frame_rim": ("Collar", "U
          "frame_ring": ("Collar", "Hook", "Tooth"), "guide_pad": ("Pad",), "flare_marks": ("Mark_1", "Mark_2")}
 
 
-def load(folder, bad):
+def load(folder, bad, files=FILES):
     """{file: {node: Mesh}}, with everything that holds for any node checked on the way."""
     out = {}
-    for file, names in FILES.items():
+    for file in files:
+        names = FILES[file]
         path = folder/(file+".glb")
         if not path.exists():
             bad.no(file+".glb", "no such file")
@@ -1162,9 +1168,63 @@ def marks(bad, name, mesh, real, bearing):
 
 # ---------------------------------------------------------------- moving, among the real parts
 
+@cache
+def accelerator():
+    """Build the optional local sweep helper once. Plain Python still works without a compiler."""
+    import shutil
+    import subprocess
+    import tempfile
+    if not shutil.which("c++"):
+        return None
+    with tempfile.TemporaryDirectory() as tmp:
+        lib = Path(tmp)/"sweep.so"
+        try:
+            subprocess.run(["c++", "-std=c++17", "-O3", "-shared", "-fPIC", str(HERE/"sweep.cpp"), "-o", str(lib)], check=True)
+            run = ctypes.CDLL(str(lib)).sweep
+        except (OSError, subprocess.CalledProcessError):
+            return None
+        ptr = ctypes.POINTER(ctypes.c_double)
+        run.argtypes = [ptr, ctypes.c_int]*3 + [ctypes.c_double, ctypes.c_double, ptr, ctypes.c_int]
+        return run
+
+
+def accelerated(run, moving, static, poses, step):
+    def pack(values):
+        row = array("d", values)
+        return (ctypes.c_double*len(row)).from_buffer(row)
+
+    def faces(mesh):
+        if "packed" not in mesh.made:
+            mesh.made["packed"] = pack(x for f in mesh.faces for p in f for x in p)
+        return mesh.made["packed"]
+
+    def matrix(fn):
+        origin = fn((0, 0, 0))
+        yield from origin
+        for v in ((1, 0, 0), (0, 1, 0), (0, 0, 1)):
+            yield from sub(fn(v), origin)
+
+    turn = callable(poses)
+    if turn:
+        poses = poses(max(hypot(y, z) for _, y, z in moving.verts()+static.verts()))
+    best, point = len(poses), None
+    for i, src, dst in ((1, moving, static), (2, static, moving)):
+        transforms = pack(x for pose in poses[:best] for x in matrix(pose[i]))
+        hit = (ctypes.c_double*3)()
+        n = run(faces(src), len(src), faces(dst), len(dst), transforms, best, step, TOL, hit, turn)
+        if n < best:
+            best, point = n, tuple(hit) if i == 1 else poses[n][1](hit)
+            if not best:
+                break
+    if point is not None:
+        return poses[best][0], point
+
+
 def clash(moving, static, poses, step=.004, axis=None, only=lambda q: True):
     """The first pose at which the moving surface is in the static solid, or the static in the moving one, deeper than
     TOL. poses: (label, rest -> static's frame, back). With `axis`, poses turn about that axis through the origin."""
+    if accelerator():
+        return accelerated(accelerator(), moving, static, poses, step)
     movers, stays = moving.cloud(step), [q for q in static.cloud(step) if only(q)]
     if axis is not None:
         movers, stays = same_radii(movers, stays, axis), same_radii(stays, movers, axis)
@@ -1223,6 +1283,28 @@ def hook_at(mesh, b):
     return placed(mesh, (HOOK_R*sin(radians(b)), HOOK_Y, AXIS_Z+HOOK_R*cos(radians(b))), b-90)
 
 
+def clear_turn(mesh, fixed):
+    """Enclose the spinning mesh in coaxial cylinders, splitting off the two
+    projecting pins. A clear cylinder proves the entire turn in one test."""
+    if "sweep" not in mesh.made:
+        cylinders = []
+        for interval in ((None, -.589), (-.589, .589), (.589, None)):
+            pts = [p for poly, _ in clipped(mesh, [interval, (None, None), (None, None)]) for p in poly]
+            if pts:
+                xs = [p[0] for p in pts]
+                cylinders.append((min(xs), max(xs), max(hypot(y, z) for _, y, z in pts)))
+        mesh.made["sweep"] = cylinders
+    for lo, hi, r in mesh.made["sweep"]:
+        # Leave the cap contact plane out by one micron, well inside TOL.
+        box = [(lo+1e-6, hi-1e-6), (-r, r), (-r, r)]
+        if hi-lo <= 2e-6 or any(flat_dist([(y, z) for _, y, z in poly], (0, 0)) <= r
+                                for poly, _ in clipped(fixed, box)):
+            return False
+        if fixed.solid().inside(((lo+hi)/2, 0, 0)):
+            return False
+    return True
+
+
 def turning(bad, frame, parts, hanger, angle):
     """The loaded collar about X in the yoke, with both lock pins pulled; and both pins home at either end."""
     travel = M["frame_hanger"]["Index"]["travel"][0]
@@ -1235,6 +1317,9 @@ def turning(bad, frame, parts, hanger, angle):
         fixed["-X Index pulled"] = placed(hanger["Index"], (-travel, 0, 0), 180)
     for what, other in fixed.items():
         for node, mesh in parts:
+            if clear_turn(mesh, other):
+                continue
+
             def poses(radius):
                 n = int(abs(angle)/min(3.0, degrees(.004/max(radius, .08))))+2
                 return [("%.0f degrees turned" % abs(t), about_x(t), about_x(-t)) for t in span(0, angle, n)]
@@ -1268,10 +1353,10 @@ def turning(bad, frame, parts, hanger, angle):
 
 def fingers(bad, rim, body):
     collar = rim.get("Collar")
+    # Winding uses +X rays. Keep the entire ray beyond the swept box.
     for b in FINGERS:
         cx, cz = .545*cos(radians(b)), -.545*sin(radians(b))
-        around = ((cx-.2, -.6, cz-.2), (cx+.2, -.2, cz+.2))
-        near_body = body.near(*around)
+        near_body = body
         for which, pin in (("Upper", UPPER_PIN), ("Lower", LOWER_PIN)):
             if which not in rim:
                 continue
@@ -1287,7 +1372,7 @@ def fingers(bad, rim, body):
             for what, other in (("its Collar", collar), ("the real chamber", near_body)):
                 if other is None:
                     continue
-                static = other.moved(to_pin).near((-far, -far, -wide), (far, far, wide))
+                static = other.moved(to_pin).near((-far, -far, -wide), (float("inf"), far, wide))
                 if not static.faces:
                     continue
                 got = clash(mesh, static, poses, .003, only=fits)
@@ -1312,8 +1397,7 @@ def hooks(bad, ring, rings):
         c = (HOOK_R*sin(radians(b)), HOOK_Y, AXIS_Z+HOOK_R*cos(radians(b)))
         to_hook = lambda q: ry(sub(q, c), 90-b)
         home = lambda q: add(ry(q, b-90), c)
-        around = ((c[0]-.16, -.55, c[2]-.16), (c[0]+.16, .25, c[2]+.16))
-        others = [(what, m.near(*around).moved(to_hook)) for what, m in (("its Collar", collar), ("the real rings", rings)) if m is not None]
+        others = [(what, m.moved(to_hook).near((-.16, -.21, -.16), (float("inf"), .36, .16))) for what, m in (("its Collar", collar), ("the real rings", rings)) if m is not None]
 
         def pose(label, swing, drop):
             return (label, lambda q: add(ry(q, swing), (0, -drop, 0)), lambda q: ry(add(q, (0, drop, 0)), -swing))
@@ -1430,6 +1514,7 @@ def check(folder, static=False):
     c = B.W.level(c)
     meshes = [ring["Collar"]] if "Collar" in ring else []
     meshes += [hook_at(ring["Hook"], b) for b in HOOKS if "Hook" in ring]
+    meshes += [hook_at(ring["Tooth"], b) for b in HOOKS if "Tooth" in ring]
     balance(bad, "ring side", m, (c[1], c[2]-.215, c[0]+AXIS_Z), meshes)
     return bad
 
