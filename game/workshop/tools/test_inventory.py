@@ -251,6 +251,7 @@ ROUTINE = (
     'chamber_catch_test',
     'chamber_bed_test',
     'chamber_haul_test',
+    'shelf_draw_input_test',  # Every first piece on a hall shelf, taken with E from the aisle: out of the shelf's front, not its back.
     'chamber_swap_test',
     'chamber_jacket_test',  # The first chamber's cooling jacket and copper liner by hand: seals on the low bed, the jacket turned home, half turned over a load.
     'pump_carry_test',

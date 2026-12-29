@@ -173,7 +173,6 @@ def ring(reg, unit, pages, profiles):
                  home_shelf=True,home_forward=.19*(2-unit))
     if unit == 2:
         build["behind"] = "booster_ring_1"
-        build["draw_forward"] = True
     assembly = dict(title=build["label"],carry_class="two_hand",interaction="components",
                     root_slot=root,frame_source=root,work_locations=["station"],only_station="prep"+str(8+unit),
                     milestones=dict(pilot=ids[:8],ready=ids),slots=slots,manual=manual,

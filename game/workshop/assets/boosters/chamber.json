@@ -413,7 +413,7 @@
  "chamber":{"jacket":"jacket","liner":"liner","locks":["H-10035__BP035","H-10035__BP036"]}}},
 "builds":[
 {"id":"booster_ring_1","definition":"booster_ring_1","label":"Chamber rings","base":"BP-151__001","home":[0,0,0],"home_rotation_degrees":[0,0,0],"home_shelf":true,"home_forward":0.19},
-{"id":"booster_ring_2","definition":"booster_ring_2","label":"Chamber rings","base":"BP-151__002","home":[0,0,0],"home_rotation_degrees":[0,0,0],"home_shelf":true,"home_forward":0.0,"behind":"booster_ring_1","draw_forward":true},
+{"id":"booster_ring_2","definition":"booster_ring_2","label":"Chamber rings","base":"BP-151__002","home":[0,0,0],"home_rotation_degrees":[0,0,0],"home_shelf":true,"home_forward":0.0,"behind":"booster_ring_1"},
 {"id":"booster_jacket_1","definition":"booster_jacket","label":"Cooling jacket","base":"BP-162__001","home":[0,0,0],"home_rotation_degrees":[0,0,0],"home_shelf":true,"home_aside":-0.35},
 {"id":"booster_liner_1","definition":"booster_liner","label":"Copper liner","base":"BP-163__001","home":[0,0,0],"home_rotation_degrees":[0,0,0],"home_shelf":true,"home_aside":-0.35},
 {"id":"booster_jacket_2","definition":"booster_jacket","label":"Cooling jacket","base":"BP-162__002","home":[0,0,0],"home_rotation_degrees":[0,0,0],"home_shelf":true,"home_aside":0.35},
