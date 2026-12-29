@@ -137,6 +137,15 @@ func taken(sid: String) -> bool:
 func fitted(open: Array, title: String) -> String:
 	var cue = game.manual_placement_guidance
 	cue.update()
+	# After a screw, the next hole may be behind the sensor. Check the
+	# through-work material there, then the ordinary glow from in front.
+	if open.size()==1 and turning.glows_through(build,open[0]):
+		var destination: Dictionary = work.place(build,open[0])
+		expect(not work.seen(destination),"through-work glow belongs to a hidden hole "+str(open[0]))
+		await aim("in front of the connection",destination.point,front(station,destination.point.x-game.stations[station].global_position.x))
+		await frames(4)
+		expect(work.seen(destination),"the connection is visible from in front "+str(open[0]))
+		cue.update()
 	var visible: bool = cue.assembly_ghost.is_visible_in_tree() or cue.component_ghosts.any(func(g):return g.is_visible_in_tree() and g.material_override == cue.material)
 	expect(visible or game.ghost.is_visible_in_tree(),str(open[0])+" destination glows")
 	if title == "Pedal sectors" and open.size()==2:
