@@ -3,6 +3,7 @@ extends RefCounted
 ## Consume the real, free components in place, preserving their identities.
 const Staging = preload("res://scripts/supplied_progress.gd")
 const Names = preload("res://scripts/player_names.gd")
+const Refusal = preload("res://scripts/refusal.gd")
 var game: Node
 
 ## Only the bench steps may be exchanged when a crane trip follows.
