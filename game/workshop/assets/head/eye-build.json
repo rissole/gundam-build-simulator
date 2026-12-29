@@ -1,0 +1,3808 @@
+{
+  "assemblies": {
+    "head_eye": {
+      "title": "Robot's eye",
+      "carry_class": "two_hand",
+      "interaction": "components",
+      "root_slot": "HD-601__HD_camera_1_001",
+      "frame_source": "HD-601__HD_camera_1_001",
+      "work_locations": [
+        "station"
+      ],
+      "milestones": {
+        "ready": [
+          "HD-601__HD_camera_1_001",
+          "HD-602__HD_camera_1_001",
+          "R-38__HD_camera_1_001",
+          "HD-603__HD_camera_1_001",
+          "HD-604__HD_camera_1_001",
+          "HD-605__HD_camera_1_001",
+          "L-06010__HD_camera_1_001",
+          "L-06010__HD_camera_1_002",
+          "HD-607__HD_camera_1_001",
+          "HD-607__HD_camera_1_002",
+          "HD-608__HD_camera_1_001",
+          "HD-609__HD_camera_1_001",
+          "HD-609__HD_camera_1_002",
+          "R-78__HD_camera_1_001",
+          "HD-610__HD_camera_1_001",
+          "HD-611__HD_camera_1_001",
+          "HD-606__HD_camera_1_001",
+          "L-06020__HD_camera_1_001",
+          "L-06020__HD_camera_1_002",
+          "HD-612__HD_camera_1_001",
+          "H-06016__HD_camera_1_001",
+          "H-06016__HD_camera_1_002",
+          "HD-613__HD_camera_1_001",
+          "HD-614__HD_camera_1_001",
+          "HD-620-T__HD_camera_1_001",
+          "H-06008__HD_camera_1_001",
+          "H-06008__HD_camera_1_002",
+          "D-03012__HD_camera_1_001",
+          "HD-647__HD_camera_1_001",
+          "L-06020__HD_camera_1_003",
+          "L-06020__HD_camera_1_004",
+          "L-06020__HD_camera_1_005",
+          "L-06020__HD_camera_1_006",
+          "D-06014__HD_camera_1_001",
+          "HD-615__HD_camera_1_001",
+          "HD-616__HD_camera_1_001",
+          "HD-617__HD_camera_1_001",
+          "HD-618__HD_camera_1_001",
+          "HD-619__HD_camera_1_001",
+          "HD-621__HD_camera_1_001",
+          "HD-622__HD_camera_1_001",
+          "HD-623__HD_camera_1_001",
+          "HD-624__HD_camera_1_001",
+          "HD-624__HD_camera_1_002",
+          "HD-624__HD_camera_1_003",
+          "HD-624__HD_camera_1_004",
+          "HD-624__HD_camera_1_005",
+          "HD-624__HD_camera_1_006",
+          "HD-624__HD_camera_1_007",
+          "HD-624__HD_camera_1_008",
+          "HD-625__HD_camera_1_001",
+          "R-113__HD_camera_1_001",
+          "HD-620__HD_camera_1_001",
+          "L-06008__HD_camera_1_001",
+          "L-06008__HD_camera_1_002",
+          "HD-626__HD_camera_1_001",
+          "HD-627__HD_camera_1_001",
+          "L-06025__HD_camera_1_001",
+          "L-06025__HD_camera_1_002",
+          "L-06025__HD_camera_1_003",
+          "L-06025__HD_camera_1_004",
+          "HD-628__HD_camera_1_001",
+          "HD-629__HD_camera_1_001",
+          "HD-630__HD_camera_1_001",
+          "OR-1503__HD_camera_1_001",
+          "HD-631__HD_camera_1_001",
+          "HD-632__HD_camera_1_001",
+          "HD-633__HD_camera_1_001",
+          "HD-634__HD_camera_1_001",
+          "HD-634__HD_camera_1_002",
+          "HD-634__HD_camera_1_003",
+          "HD-635__HD_camera_1_001",
+          "L-06016__HD_camera_1_001",
+          "L-06016__HD_camera_1_002",
+          "L-06016__HD_camera_1_003",
+          "HD-636__HD_camera_1_001",
+          "HD-638__HD_camera_1_001",
+          "HD-638__HD_camera_1_002",
+          "HD-640__HD_camera_1_001",
+          "HD-637__HD_camera_1_001",
+          "HD-637__HD_camera_1_002",
+          "HD-639__HD_camera_1_001",
+          "HD-639__HD_camera_1_002",
+          "HD-639__HD_camera_1_003",
+          "HD-639__HD_camera_1_004",
+          "L-06012__HD_camera_1_001",
+          "L-06012__HD_camera_1_002",
+          "L-06012__HD_camera_1_003",
+          "L-06012__HD_camera_1_004",
+          "HD-620__HD_camera_1_002",
+          "L-06006__HD_camera_1_001",
+          "L-06006__HD_camera_1_002",
+          "HD-641__HD_camera_1_001",
+          "HD-642__HD_camera_1_001",
+          "R-19__HD_camera_1_001",
+          "HD-643__HD_camera_1_001",
+          "N-08__HD_camera_1_001",
+          "HD-644__HD_camera_1_001",
+          "HD-645__HD_camera_1_001",
+          "HD-646__HD_camera_1_001",
+          "HD-648__HD_camera_1_001",
+          "L-06016__HD_camera_1_004",
+          "L-06016__HD_camera_1_005",
+          "L-06016__HD_camera_1_006",
+          "L-06016__HD_camera_1_007",
+          "H-06016__HD_camera_1_003",
+          "H-06016__HD_camera_1_004",
+          "HD-649__HD_camera_1_001",
+          "L-06012__HD_camera_1_005",
+          "L-06012__HD_camera_1_006",
+          "L-06012__HD_camera_1_007",
+          "L-06012__HD_camera_1_008",
+          "OR-164__HD_camera_1_001",
+          "HD-654__HD_camera_1_001",
+          "HD-651__HD_camera_1_001",
+          "HD-651__HD_camera_1_002",
+          "HD-651__HD_camera_1_003",
+          "HD-651__HD_camera_1_004",
+          "HD-651__HD_camera_1_005",
+          "HD-651__HD_camera_1_006",
+          "HD-652__HD_camera_1_001",
+          "HD-653__HD_camera_1_001",
+          "HD-655__HD_camera_1_001",
+          "HD-657__HD_camera_1_001",
+          "HD-657__HD_camera_1_002",
+          "HD-657__HD_camera_1_003",
+          "HD-656__HD_camera_1_001",
+          "HD-650__HD_camera_1_001",
+          "HD-659__HD_camera_1_001",
+          "HD-659__HD_camera_1_002",
+          "HD-659__HD_camera_1_003",
+          "HD-659__HD_camera_1_004",
+          "HD-659__HD_camera_1_005",
+          "OR-169__HD_camera_1_001",
+          "HD-658__HD_camera_1_001",
+          "L-06016__HD_camera_1_008",
+          "L-06016__HD_camera_1_009",
+          "L-06016__HD_camera_1_010",
+          "L-06016__HD_camera_1_011"
+        ]
+      },
+      "only_station": "prep3",
+      "station_hold": {
+        "rotation_degrees": [
+          20,
+          180,
+          0
+        ],
+        "position": [
+          0,
+          -0.1,
+          0.18
+        ]
+      },
+      "handling": {
+        "distance": 0.8
+      },
+      "slots": {
+        "HD-601__HD_camera_1_001": {
+          "accepts": "hd-601",
+          "pose_source": "HD-601__HD_camera_1_001",
+          "requires": [],
+          "label": "HD-601 · Camera foot"
+        },
+        "HD-602__HD_camera_1_001": {
+          "accepts": "hd-602",
+          "pose_source": "HD-602__HD_camera_1_001",
+          "requires": [
+            "HD-601__HD_camera_1_001"
+          ],
+          "label": "HD-602 · Main cable",
+          "collision_shapes": []
+        },
+        "R-38__HD_camera_1_001": {
+          "accepts": "r-38",
+          "pose_source": "R-38__HD_camera_1_001",
+          "requires": [
+            "HD-602__HD_camera_1_001"
+          ],
+          "label": "R-38 · Spring ring 38",
+          "collision_shapes": []
+        },
+        "HD-603__HD_camera_1_001": {
+          "accepts": "hd-603",
+          "pose_source": "HD-603__HD_camera_1_001",
+          "requires": [
+            "R-38__HD_camera_1_001"
+          ],
+          "label": "HD-603 · Camera lock pin",
+          "collision_shapes": []
+        },
+        "HD-604__HD_camera_1_001": {
+          "accepts": "hd-604",
+          "pose_source": "HD-604__HD_camera_1_001",
+          "requires": [
+            "HD-603__HD_camera_1_001"
+          ],
+          "label": "HD-604 · Lock spring",
+          "collision_shapes": []
+        },
+        "HD-605__HD_camera_1_001": {
+          "accepts": "hd-605",
+          "pose_source": "HD-605__HD_camera_1_001",
+          "requires": [
+            "HD-604__HD_camera_1_001"
+          ],
+          "label": "HD-605 · Pin cap",
+          "collision_shapes": []
+        },
+        "L-06010__HD_camera_1_001": {
+          "accepts": "l-06010",
+          "pose_source": "L-06010__HD_camera_1_001",
+          "requires": [
+            "HD-605__HD_camera_1_001"
+          ],
+          "label": "L-06010 · M6×10 low screw",
+          "collision_shapes": []
+        },
+        "L-06010__HD_camera_1_002": {
+          "accepts": "l-06010",
+          "pose_source": "L-06010__HD_camera_1_002",
+          "requires": [
+            "L-06010__HD_camera_1_001"
+          ],
+          "label": "L-06010 · M6×10 low screw",
+          "collision_shapes": []
+        },
+        "HD-607__HD_camera_1_001": {
+          "accepts": "hd-607",
+          "pose_source": "HD-607__HD_camera_1_001",
+          "requires": [
+            "L-06010__HD_camera_1_002"
+          ],
+          "label": "HD-607 · Stop bolt",
+          "collision_shapes": []
+        },
+        "HD-607__HD_camera_1_002": {
+          "accepts": "hd-607",
+          "pose_source": "HD-607__HD_camera_1_002",
+          "requires": [
+            "HD-607__HD_camera_1_001"
+          ],
+          "label": "HD-607 · Stop bolt",
+          "collision_shapes": []
+        },
+        "HD-608__HD_camera_1_001": {
+          "accepts": "hd-608",
+          "pose_source": "HD-608__HD_camera_1_001",
+          "requires": [
+            "HD-607__HD_camera_1_002"
+          ],
+          "label": "HD-608 · Turning table",
+          "collision_shapes": []
+        },
+        "HD-609__HD_camera_1_001": {
+          "accepts": "hd-609",
+          "pose_source": "HD-609__HD_camera_1_001",
+          "requires": [
+            "HD-608__HD_camera_1_001"
+          ],
+          "label": "HD-609 · Table bearing",
+          "collision_shapes": []
+        },
+        "HD-609__HD_camera_1_002": {
+          "accepts": "hd-609",
+          "pose_source": "HD-609__HD_camera_1_002",
+          "requires": [
+            "HD-609__HD_camera_1_001"
+          ],
+          "label": "HD-609 · Table bearing",
+          "collision_shapes": []
+        },
+        "R-78__HD_camera_1_001": {
+          "accepts": "r-78",
+          "pose_source": "R-78__HD_camera_1_001",
+          "requires": [
+            "HD-609__HD_camera_1_002"
+          ],
+          "label": "R-78 · Spring ring 78",
+          "collision_shapes": []
+        },
+        "HD-610__HD_camera_1_001": {
+          "accepts": "hd-610",
+          "pose_source": "HD-610__HD_camera_1_001",
+          "requires": [
+            "R-78__HD_camera_1_001"
+          ],
+          "label": "HD-610 · Stop pin",
+          "collision_shapes": []
+        },
+        "HD-611__HD_camera_1_001": {
+          "accepts": "hd-611",
+          "pose_source": "HD-611__HD_camera_1_001",
+          "requires": [
+            "HD-610__HD_camera_1_001"
+          ],
+          "label": "HD-611 · Ring nut",
+          "collision_shapes": []
+        },
+        "HD-606__HD_camera_1_001": {
+          "accepts": "hd-606",
+          "pose_source": "HD-606__HD_camera_1_001",
+          "requires": [
+            "HD-611__HD_camera_1_001"
+          ],
+          "label": "HD-606 · Gear segment",
+          "collision_shapes": []
+        },
+        "L-06020__HD_camera_1_001": {
+          "accepts": "l-06020",
+          "pose_source": "L-06020__HD_camera_1_001",
+          "requires": [
+            "HD-606__HD_camera_1_001"
+          ],
+          "label": "L-06020 · M6×20 low screw",
+          "collision_shapes": []
+        },
+        "L-06020__HD_camera_1_002": {
+          "accepts": "l-06020",
+          "pose_source": "L-06020__HD_camera_1_002",
+          "requires": [
+            "L-06020__HD_camera_1_001"
+          ],
+          "label": "L-06020 · M6×20 low screw",
+          "collision_shapes": []
+        },
+        "HD-612__HD_camera_1_001": {
+          "accepts": "hd-612",
+          "pose_source": "HD-612__HD_camera_1_001",
+          "requires": [
+            "L-06020__HD_camera_1_002"
+          ],
+          "label": "HD-612 · Worm bracket",
+          "collision_shapes": []
+        },
+        "H-06016__HD_camera_1_001": {
+          "accepts": "h-06016",
+          "pose_source": "H-06016__HD_camera_1_001",
+          "requires": [
+            "HD-612__HD_camera_1_001"
+          ],
+          "collision_shapes": []
+        },
+        "H-06016__HD_camera_1_002": {
+          "accepts": "h-06016",
+          "pose_source": "H-06016__HD_camera_1_002",
+          "requires": [
+            "H-06016__HD_camera_1_001"
+          ],
+          "collision_shapes": []
+        },
+        "HD-613__HD_camera_1_001": {
+          "accepts": "hd-613",
+          "pose_source": "HD-613__HD_camera_1_001",
+          "requires": [
+            "H-06016__HD_camera_1_002"
+          ],
+          "label": "HD-613 · Worm bush",
+          "collision_shapes": []
+        },
+        "HD-614__HD_camera_1_001": {
+          "accepts": "hd-614",
+          "pose_source": "HD-614__HD_camera_1_001",
+          "requires": [
+            "HD-613__HD_camera_1_001"
+          ],
+          "label": "HD-614 · Worm",
+          "collision_shapes": []
+        },
+        "HD-620-T__HD_camera_1_001": {
+          "accepts": "hd-620-t",
+          "pose_source": "HD-620-T__HD_camera_1_001",
+          "requires": [
+            "HD-614__HD_camera_1_001"
+          ],
+          "label": "HD-620-T · Geared motor",
+          "collision_shapes": []
+        },
+        "H-06008__HD_camera_1_001": {
+          "accepts": "h-06008",
+          "pose_source": "H-06008__HD_camera_1_001",
+          "requires": [
+            "HD-620-T__HD_camera_1_001"
+          ],
+          "label": "H-06008 · M6×8 screw",
+          "collision_shapes": []
+        },
+        "H-06008__HD_camera_1_002": {
+          "accepts": "h-06008",
+          "pose_source": "H-06008__HD_camera_1_002",
+          "requires": [
+            "H-06008__HD_camera_1_001"
+          ],
+          "label": "H-06008 · M6×8 screw",
+          "collision_shapes": []
+        },
+        "D-03012__HD_camera_1_001": {
+          "accepts": "d-03012",
+          "pose_source": "D-03012__HD_camera_1_001",
+          "requires": [
+            "H-06008__HD_camera_1_002"
+          ],
+          "label": "D-03012 · 3×12 pin",
+          "collision_shapes": []
+        },
+        "HD-647__HD_camera_1_001": {
+          "accepts": "hd-647",
+          "pose_source": "HD-647__HD_camera_1_001",
+          "requires": [
+            "D-03012__HD_camera_1_001"
+          ],
+          "label": "HD-647 · Saddle",
+          "collision_shapes": []
+        },
+        "L-06020__HD_camera_1_003": {
+          "accepts": "l-06020",
+          "pose_source": "L-06020__HD_camera_1_003",
+          "requires": [
+            "HD-647__HD_camera_1_001"
+          ],
+          "label": "L-06020 · M6×20 low screw",
+          "collision_shapes": []
+        },
+        "L-06020__HD_camera_1_004": {
+          "accepts": "l-06020",
+          "pose_source": "L-06020__HD_camera_1_004",
+          "requires": [
+            "L-06020__HD_camera_1_003"
+          ],
+          "label": "L-06020 · M6×20 low screw",
+          "collision_shapes": []
+        },
+        "L-06020__HD_camera_1_005": {
+          "accepts": "l-06020",
+          "pose_source": "L-06020__HD_camera_1_005",
+          "requires": [
+            "L-06020__HD_camera_1_004"
+          ],
+          "label": "L-06020 · M6×20 low screw",
+          "collision_shapes": []
+        },
+        "L-06020__HD_camera_1_006": {
+          "accepts": "l-06020",
+          "pose_source": "L-06020__HD_camera_1_006",
+          "requires": [
+            "L-06020__HD_camera_1_005"
+          ],
+          "label": "L-06020 · M6×20 low screw",
+          "collision_shapes": []
+        },
+        "D-06014__HD_camera_1_001": {
+          "accepts": "d-06014",
+          "pose_source": "D-06014__HD_camera_1_001",
+          "requires": [
+            "L-06020__HD_camera_1_006"
+          ],
+          "label": "D-06014 · 6×14 pin",
+          "collision_shapes": []
+        },
+        "HD-615__HD_camera_1_001": {
+          "accepts": "hd-615",
+          "pose_source": "HD-615__HD_camera_1_001",
+          "requires": [
+            "D-06014__HD_camera_1_001"
+          ],
+          "label": "HD-615 · Lens tube",
+          "collision_shapes": []
+        },
+        "HD-616__HD_camera_1_001": {
+          "accepts": "hd-616",
+          "pose_source": "HD-616__HD_camera_1_001",
+          "requires": [
+            "HD-615__HD_camera_1_001"
+          ],
+          "label": "HD-616 · Small glass",
+          "collision_shapes": []
+        },
+        "HD-617__HD_camera_1_001": {
+          "accepts": "hd-617",
+          "pose_source": "HD-617__HD_camera_1_001",
+          "requires": [
+            "HD-616__HD_camera_1_001"
+          ],
+          "label": "HD-617 · Narrow spacer",
+          "collision_shapes": []
+        },
+        "HD-618__HD_camera_1_001": {
+          "accepts": "hd-618",
+          "pose_source": "HD-618__HD_camera_1_001",
+          "requires": [
+            "HD-617__HD_camera_1_001"
+          ],
+          "label": "HD-618 · Hollow glass",
+          "collision_shapes": []
+        },
+        "HD-619__HD_camera_1_001": {
+          "accepts": "hd-619",
+          "pose_source": "HD-619__HD_camera_1_001",
+          "requires": [
+            "HD-618__HD_camera_1_001"
+          ],
+          "label": "HD-619 · Wide spacer",
+          "collision_shapes": []
+        },
+        "HD-621__HD_camera_1_001": {
+          "accepts": "hd-621",
+          "pose_source": "HD-621__HD_camera_1_001",
+          "requires": [
+            "HD-619__HD_camera_1_001"
+          ],
+          "label": "HD-621 · Middle glass",
+          "collision_shapes": []
+        },
+        "HD-622__HD_camera_1_001": {
+          "accepts": "hd-622",
+          "pose_source": "HD-622__HD_camera_1_001",
+          "requires": [
+            "HD-621__HD_camera_1_001"
+          ],
+          "label": "HD-622 · Glass ring 71",
+          "collision_shapes": []
+        },
+        "HD-623__HD_camera_1_001": {
+          "accepts": "hd-623",
+          "pose_source": "HD-623__HD_camera_1_001",
+          "requires": [
+            "HD-622__HD_camera_1_001"
+          ],
+          "label": "HD-623 · Iris base",
+          "collision_shapes": []
+        },
+        "HD-624__HD_camera_1_001": {
+          "accepts": "hd-624",
+          "pose_source": "HD-624__HD_camera_1_001",
+          "requires": [
+            "HD-623__HD_camera_1_001"
+          ],
+          "label": "HD-624 · Iris leaf",
+          "collision_shapes": []
+        },
+        "HD-624__HD_camera_1_002": {
+          "accepts": "hd-624",
+          "pose_source": "HD-624__HD_camera_1_002",
+          "requires": [
+            "HD-624__HD_camera_1_001"
+          ],
+          "label": "HD-624 · Iris leaf",
+          "collision_shapes": []
+        },
+        "HD-624__HD_camera_1_003": {
+          "accepts": "hd-624",
+          "pose_source": "HD-624__HD_camera_1_003",
+          "requires": [
+            "HD-624__HD_camera_1_002"
+          ],
+          "label": "HD-624 · Iris leaf",
+          "collision_shapes": []
+        },
+        "HD-624__HD_camera_1_004": {
+          "accepts": "hd-624",
+          "pose_source": "HD-624__HD_camera_1_004",
+          "requires": [
+            "HD-624__HD_camera_1_003"
+          ],
+          "label": "HD-624 · Iris leaf",
+          "collision_shapes": []
+        },
+        "HD-624__HD_camera_1_005": {
+          "accepts": "hd-624",
+          "pose_source": "HD-624__HD_camera_1_005",
+          "requires": [
+            "HD-624__HD_camera_1_004"
+          ],
+          "label": "HD-624 · Iris leaf",
+          "collision_shapes": []
+        },
+        "HD-624__HD_camera_1_006": {
+          "accepts": "hd-624",
+          "pose_source": "HD-624__HD_camera_1_006",
+          "requires": [
+            "HD-624__HD_camera_1_005"
+          ],
+          "label": "HD-624 · Iris leaf",
+          "collision_shapes": []
+        },
+        "HD-624__HD_camera_1_007": {
+          "accepts": "hd-624",
+          "pose_source": "HD-624__HD_camera_1_007",
+          "requires": [
+            "HD-624__HD_camera_1_006"
+          ],
+          "label": "HD-624 · Iris leaf",
+          "collision_shapes": []
+        },
+        "HD-624__HD_camera_1_008": {
+          "accepts": "hd-624",
+          "pose_source": "HD-624__HD_camera_1_008",
+          "requires": [
+            "HD-624__HD_camera_1_007"
+          ],
+          "label": "HD-624 · Iris leaf",
+          "collision_shapes": []
+        },
+        "HD-625__HD_camera_1_001": {
+          "accepts": "hd-625",
+          "pose_source": "HD-625__HD_camera_1_001",
+          "requires": [
+            "HD-624__HD_camera_1_008"
+          ],
+          "label": "HD-625 · Slot ring",
+          "collision_shapes": []
+        },
+        "R-113__HD_camera_1_001": {
+          "accepts": "r-113",
+          "pose_source": "R-113__HD_camera_1_001",
+          "requires": [
+            "HD-625__HD_camera_1_001"
+          ],
+          "label": "R-113 · Spring ring 113",
+          "collision_shapes": []
+        },
+        "HD-620__HD_camera_1_001": {
+          "accepts": "hd-620",
+          "pose_source": "HD-620__HD_camera_1_001",
+          "requires": [
+            "R-113__HD_camera_1_001"
+          ],
+          "label": "HD-620 · Geared motor",
+          "collision_shapes": []
+        },
+        "L-06008__HD_camera_1_001": {
+          "accepts": "l-06008",
+          "pose_source": "L-06008__HD_camera_1_001",
+          "requires": [
+            "HD-620__HD_camera_1_001"
+          ],
+          "label": "L-06008 · M6×8 low screw",
+          "collision_shapes": []
+        },
+        "L-06008__HD_camera_1_002": {
+          "accepts": "l-06008",
+          "pose_source": "L-06008__HD_camera_1_002",
+          "requires": [
+            "L-06008__HD_camera_1_001"
+          ],
+          "label": "L-06008 · M6×8 low screw",
+          "collision_shapes": []
+        },
+        "HD-626__HD_camera_1_001": {
+          "accepts": "hd-626",
+          "pose_source": "HD-626__HD_camera_1_001",
+          "requires": [
+            "L-06008__HD_camera_1_002"
+          ],
+          "label": "HD-626 · 14-tooth gear",
+          "collision_shapes": []
+        },
+        "HD-627__HD_camera_1_001": {
+          "accepts": "hd-627",
+          "pose_source": "HD-627__HD_camera_1_001",
+          "requires": [
+            "HD-626__HD_camera_1_001"
+          ],
+          "label": "HD-627 · Front barrel",
+          "collision_shapes": []
+        },
+        "L-06025__HD_camera_1_001": {
+          "accepts": "l-06025",
+          "pose_source": "L-06025__HD_camera_1_001",
+          "requires": [
+            "HD-627__HD_camera_1_001"
+          ],
+          "label": "L-06025 · M6×25 low screw",
+          "collision_shapes": []
+        },
+        "L-06025__HD_camera_1_002": {
+          "accepts": "l-06025",
+          "pose_source": "L-06025__HD_camera_1_002",
+          "requires": [
+            "L-06025__HD_camera_1_001"
+          ],
+          "label": "L-06025 · M6×25 low screw",
+          "collision_shapes": []
+        },
+        "L-06025__HD_camera_1_003": {
+          "accepts": "l-06025",
+          "pose_source": "L-06025__HD_camera_1_003",
+          "requires": [
+            "L-06025__HD_camera_1_002"
+          ],
+          "label": "L-06025 · M6×25 low screw",
+          "collision_shapes": []
+        },
+        "L-06025__HD_camera_1_004": {
+          "accepts": "l-06025",
+          "pose_source": "L-06025__HD_camera_1_004",
+          "requires": [
+            "L-06025__HD_camera_1_003"
+          ],
+          "label": "L-06025 · M6×25 low screw",
+          "collision_shapes": []
+        },
+        "HD-628__HD_camera_1_001": {
+          "accepts": "hd-628",
+          "pose_source": "HD-628__HD_camera_1_001",
+          "requires": [
+            "L-06025__HD_camera_1_004"
+          ],
+          "label": "HD-628 · Middle lamps",
+          "collision_shapes": []
+        },
+        "HD-629__HD_camera_1_001": {
+          "accepts": "hd-629",
+          "pose_source": "HD-629__HD_camera_1_001",
+          "requires": [
+            "HD-628__HD_camera_1_001"
+          ],
+          "label": "HD-629 · Second glass",
+          "collision_shapes": []
+        },
+        "HD-630__HD_camera_1_001": {
+          "accepts": "hd-630",
+          "pose_source": "HD-630__HD_camera_1_001",
+          "requires": [
+            "HD-629__HD_camera_1_001"
+          ],
+          "label": "HD-630 · Glass holder",
+          "collision_shapes": []
+        },
+        "OR-1503__HD_camera_1_001": {
+          "accepts": "or-1503",
+          "pose_source": "OR-1503__HD_camera_1_001",
+          "requires": [
+            "HD-630__HD_camera_1_001"
+          ],
+          "label": "OR-1503 · Round seal 150",
+          "collision_shapes": []
+        },
+        "HD-631__HD_camera_1_001": {
+          "accepts": "hd-631",
+          "pose_source": "HD-631__HD_camera_1_001",
+          "requires": [
+            "OR-1503__HD_camera_1_001"
+          ],
+          "label": "HD-631 · Front glass",
+          "collision_shapes": []
+        },
+        "HD-632__HD_camera_1_001": {
+          "accepts": "hd-632",
+          "pose_source": "HD-632__HD_camera_1_001",
+          "requires": [
+            "HD-631__HD_camera_1_001"
+          ],
+          "label": "HD-632 · Glass ring 154",
+          "collision_shapes": []
+        },
+        "HD-633__HD_camera_1_001": {
+          "accepts": "hd-633",
+          "pose_source": "HD-633__HD_camera_1_001",
+          "requires": [
+            "HD-632__HD_camera_1_001"
+          ],
+          "label": "HD-633 · Rear plate",
+          "collision_shapes": []
+        },
+        "HD-634__HD_camera_1_001": {
+          "accepts": "hd-634",
+          "pose_source": "HD-634__HD_camera_1_001",
+          "requires": [
+            "HD-633__HD_camera_1_001"
+          ],
+          "label": "HD-634 · Set spring",
+          "collision_shapes": []
+        },
+        "HD-634__HD_camera_1_002": {
+          "accepts": "hd-634",
+          "pose_source": "HD-634__HD_camera_1_002",
+          "requires": [
+            "HD-634__HD_camera_1_001"
+          ],
+          "label": "HD-634 · Set spring",
+          "collision_shapes": []
+        },
+        "HD-634__HD_camera_1_003": {
+          "accepts": "hd-634",
+          "pose_source": "HD-634__HD_camera_1_003",
+          "requires": [
+            "HD-634__HD_camera_1_002"
+          ],
+          "label": "HD-634 · Set spring",
+          "collision_shapes": []
+        },
+        "HD-635__HD_camera_1_001": {
+          "accepts": "hd-635",
+          "pose_source": "HD-635__HD_camera_1_001",
+          "requires": [
+            "HD-634__HD_camera_1_003"
+          ],
+          "label": "HD-635 · Board plate",
+          "collision_shapes": []
+        },
+        "L-06016__HD_camera_1_001": {
+          "accepts": "l-06016",
+          "pose_source": "L-06016__HD_camera_1_001",
+          "requires": [
+            "HD-635__HD_camera_1_001"
+          ],
+          "label": "L-06016 · M6×16 low screw",
+          "collision_shapes": []
+        },
+        "L-06016__HD_camera_1_002": {
+          "accepts": "l-06016",
+          "pose_source": "L-06016__HD_camera_1_002",
+          "requires": [
+            "L-06016__HD_camera_1_001"
+          ],
+          "label": "L-06016 · M6×16 low screw",
+          "collision_shapes": []
+        },
+        "L-06016__HD_camera_1_003": {
+          "accepts": "l-06016",
+          "pose_source": "L-06016__HD_camera_1_003",
+          "requires": [
+            "L-06016__HD_camera_1_002"
+          ],
+          "label": "L-06016 · M6×16 low screw",
+          "collision_shapes": []
+        },
+        "HD-636__HD_camera_1_001": {
+          "accepts": "hd-636",
+          "pose_source": "HD-636__HD_camera_1_001",
+          "requires": [
+            "L-06016__HD_camera_1_003"
+          ],
+          "label": "HD-636 · Camera picture board",
+          "collision_shapes": []
+        },
+        "HD-638__HD_camera_1_001": {
+          "accepts": "hd-638",
+          "pose_source": "HD-638__HD_camera_1_001",
+          "requires": [
+            "HD-636__HD_camera_1_001"
+          ],
+          "label": "HD-638 · Slide bush",
+          "collision_shapes": []
+        },
+        "HD-638__HD_camera_1_002": {
+          "accepts": "hd-638",
+          "pose_source": "HD-638__HD_camera_1_002",
+          "requires": [
+            "HD-638__HD_camera_1_001"
+          ],
+          "label": "HD-638 · Slide bush",
+          "collision_shapes": []
+        },
+        "HD-640__HD_camera_1_001": {
+          "accepts": "hd-640",
+          "pose_source": "HD-640__HD_camera_1_001",
+          "requires": [
+            "HD-638__HD_camera_1_002"
+          ],
+          "label": "HD-640 · Focus nut",
+          "collision_shapes": []
+        },
+        "HD-637__HD_camera_1_001": {
+          "accepts": "hd-637",
+          "pose_source": "HD-637__HD_camera_1_001",
+          "requires": [
+            "HD-640__HD_camera_1_001"
+          ],
+          "label": "HD-637 · Yoke half",
+          "collision_shapes": []
+        },
+        "HD-637__HD_camera_1_002": {
+          "accepts": "hd-637",
+          "pose_source": "HD-637__HD_camera_1_002",
+          "requires": [
+            "HD-637__HD_camera_1_001"
+          ],
+          "label": "HD-637 · Yoke half",
+          "collision_shapes": []
+        },
+        "HD-639__HD_camera_1_001": {
+          "accepts": "hd-639",
+          "pose_source": "HD-639__HD_camera_1_001",
+          "requires": [
+            "HD-637__HD_camera_1_002"
+          ],
+          "label": "HD-639 · Guide rod",
+          "collision_shapes": []
+        },
+        "HD-639__HD_camera_1_002": {
+          "accepts": "hd-639",
+          "pose_source": "HD-639__HD_camera_1_002",
+          "requires": [
+            "HD-639__HD_camera_1_001"
+          ],
+          "label": "HD-639 · Guide rod",
+          "collision_shapes": []
+        },
+        "HD-639__HD_camera_1_003": {
+          "accepts": "hd-639",
+          "pose_source": "HD-639__HD_camera_1_003",
+          "requires": [
+            "HD-639__HD_camera_1_002"
+          ],
+          "label": "HD-639 · Guide rod",
+          "collision_shapes": []
+        },
+        "HD-639__HD_camera_1_004": {
+          "accepts": "hd-639",
+          "pose_source": "HD-639__HD_camera_1_004",
+          "requires": [
+            "HD-639__HD_camera_1_003"
+          ],
+          "label": "HD-639 · Guide rod",
+          "collision_shapes": []
+        },
+        "L-06012__HD_camera_1_001": {
+          "accepts": "l-06012",
+          "pose_source": "L-06012__HD_camera_1_001",
+          "requires": [
+            "HD-639__HD_camera_1_004"
+          ],
+          "label": "L-06012 · M6×12 low screw",
+          "collision_shapes": []
+        },
+        "L-06012__HD_camera_1_002": {
+          "accepts": "l-06012",
+          "pose_source": "L-06012__HD_camera_1_002",
+          "requires": [
+            "L-06012__HD_camera_1_001"
+          ],
+          "label": "L-06012 · M6×12 low screw",
+          "collision_shapes": []
+        },
+        "L-06012__HD_camera_1_003": {
+          "accepts": "l-06012",
+          "pose_source": "L-06012__HD_camera_1_003",
+          "requires": [
+            "L-06012__HD_camera_1_002"
+          ],
+          "label": "L-06012 · M6×12 low screw",
+          "collision_shapes": []
+        },
+        "L-06012__HD_camera_1_004": {
+          "accepts": "l-06012",
+          "pose_source": "L-06012__HD_camera_1_004",
+          "requires": [
+            "L-06012__HD_camera_1_003"
+          ],
+          "label": "L-06012 · M6×12 low screw",
+          "collision_shapes": []
+        },
+        "HD-620__HD_camera_1_002": {
+          "accepts": "hd-620",
+          "pose_source": "HD-620__HD_camera_1_002",
+          "requires": [
+            "L-06012__HD_camera_1_004"
+          ],
+          "label": "HD-620 · Geared motor",
+          "collision_shapes": []
+        },
+        "L-06006__HD_camera_1_001": {
+          "accepts": "l-06006",
+          "pose_source": "L-06006__HD_camera_1_001",
+          "requires": [
+            "HD-620__HD_camera_1_002"
+          ],
+          "label": "L-06006 · M6×6 low screw",
+          "collision_shapes": []
+        },
+        "L-06006__HD_camera_1_002": {
+          "accepts": "l-06006",
+          "pose_source": "L-06006__HD_camera_1_002",
+          "requires": [
+            "L-06006__HD_camera_1_001"
+          ],
+          "label": "L-06006 · M6×6 low screw",
+          "collision_shapes": []
+        },
+        "HD-641__HD_camera_1_001": {
+          "accepts": "hd-641",
+          "pose_source": "HD-641__HD_camera_1_001",
+          "requires": [
+            "L-06006__HD_camera_1_002"
+          ],
+          "label": "HD-641 · Focus screw",
+          "collision_shapes": []
+        },
+        "HD-642__HD_camera_1_001": {
+          "accepts": "hd-642",
+          "pose_source": "HD-642__HD_camera_1_001",
+          "requires": [
+            "HD-641__HD_camera_1_001"
+          ],
+          "label": "HD-642 · Focus bearing",
+          "collision_shapes": []
+        },
+        "R-19__HD_camera_1_001": {
+          "accepts": "r-19",
+          "pose_source": "R-19__HD_camera_1_001",
+          "requires": [
+            "HD-642__HD_camera_1_001"
+          ],
+          "label": "R-19 · Spring ring 19",
+          "collision_shapes": []
+        },
+        "HD-643__HD_camera_1_001": {
+          "accepts": "hd-643",
+          "pose_source": "HD-643__HD_camera_1_001",
+          "requires": [
+            "R-19__HD_camera_1_001"
+          ],
+          "label": "HD-643 · 32-tooth gear",
+          "collision_shapes": []
+        },
+        "N-08__HD_camera_1_001": {
+          "accepts": "n-08",
+          "pose_source": "N-08__HD_camera_1_001",
+          "requires": [
+            "HD-643__HD_camera_1_001"
+          ],
+          "label": "N-08 · Nut M8",
+          "collision_shapes": []
+        },
+        "HD-644__HD_camera_1_001": {
+          "accepts": "hd-644",
+          "pose_source": "HD-644__HD_camera_1_001",
+          "requires": [
+            "N-08__HD_camera_1_001"
+          ],
+          "label": "HD-644 · 20-tooth gear",
+          "collision_shapes": []
+        },
+        "HD-645__HD_camera_1_001": {
+          "accepts": "hd-645",
+          "pose_source": "HD-645__HD_camera_1_001",
+          "requires": [
+            "HD-644__HD_camera_1_001"
+          ],
+          "label": "HD-645 · Iris cable",
+          "collision_shapes": []
+        },
+        "HD-646__HD_camera_1_001": {
+          "accepts": "hd-646",
+          "pose_source": "HD-646__HD_camera_1_001",
+          "requires": [
+            "HD-645__HD_camera_1_001"
+          ],
+          "label": "HD-646 · Focus cable",
+          "collision_shapes": []
+        },
+        "HD-648__HD_camera_1_001": {
+          "accepts": "hd-648",
+          "pose_source": "HD-648__HD_camera_1_001",
+          "requires": [
+            "HD-646__HD_camera_1_001"
+          ],
+          "label": "HD-648 · Camera housing",
+          "collision_shapes": []
+        },
+        "L-06016__HD_camera_1_004": {
+          "accepts": "l-06016",
+          "pose_source": "L-06016__HD_camera_1_004",
+          "requires": [
+            "HD-648__HD_camera_1_001"
+          ],
+          "label": "L-06016 · M6×16 low screw",
+          "collision_shapes": []
+        },
+        "L-06016__HD_camera_1_005": {
+          "accepts": "l-06016",
+          "pose_source": "L-06016__HD_camera_1_005",
+          "requires": [
+            "L-06016__HD_camera_1_004"
+          ],
+          "label": "L-06016 · M6×16 low screw",
+          "collision_shapes": []
+        },
+        "L-06016__HD_camera_1_006": {
+          "accepts": "l-06016",
+          "pose_source": "L-06016__HD_camera_1_006",
+          "requires": [
+            "L-06016__HD_camera_1_005"
+          ],
+          "label": "L-06016 · M6×16 low screw",
+          "collision_shapes": []
+        },
+        "L-06016__HD_camera_1_007": {
+          "accepts": "l-06016",
+          "pose_source": "L-06016__HD_camera_1_007",
+          "requires": [
+            "L-06016__HD_camera_1_006"
+          ],
+          "label": "L-06016 · M6×16 low screw",
+          "collision_shapes": []
+        },
+        "H-06016__HD_camera_1_003": {
+          "accepts": "h-06016",
+          "pose_source": "H-06016__HD_camera_1_003",
+          "requires": [
+            "L-06016__HD_camera_1_007"
+          ],
+          "collision_shapes": []
+        },
+        "H-06016__HD_camera_1_004": {
+          "accepts": "h-06016",
+          "pose_source": "H-06016__HD_camera_1_004",
+          "requires": [
+            "H-06016__HD_camera_1_003"
+          ],
+          "collision_shapes": []
+        },
+        "HD-649__HD_camera_1_001": {
+          "accepts": "hd-649",
+          "pose_source": "HD-649__HD_camera_1_001",
+          "requires": [
+            "H-06016__HD_camera_1_004"
+          ],
+          "label": "HD-649 · Lamp carrier",
+          "collision_shapes": []
+        },
+        "L-06012__HD_camera_1_005": {
+          "accepts": "l-06012",
+          "pose_source": "L-06012__HD_camera_1_005",
+          "requires": [
+            "HD-649__HD_camera_1_001"
+          ],
+          "label": "L-06012 · M6×12 low screw",
+          "collision_shapes": []
+        },
+        "L-06012__HD_camera_1_006": {
+          "accepts": "l-06012",
+          "pose_source": "L-06012__HD_camera_1_006",
+          "requires": [
+            "L-06012__HD_camera_1_005"
+          ],
+          "label": "L-06012 · M6×12 low screw",
+          "collision_shapes": []
+        },
+        "L-06012__HD_camera_1_007": {
+          "accepts": "l-06012",
+          "pose_source": "L-06012__HD_camera_1_007",
+          "requires": [
+            "L-06012__HD_camera_1_006"
+          ],
+          "label": "L-06012 · M6×12 low screw",
+          "collision_shapes": []
+        },
+        "L-06012__HD_camera_1_008": {
+          "accepts": "l-06012",
+          "pose_source": "L-06012__HD_camera_1_008",
+          "requires": [
+            "L-06012__HD_camera_1_007"
+          ],
+          "label": "L-06012 · M6×12 low screw",
+          "collision_shapes": []
+        },
+        "OR-164__HD_camera_1_001": {
+          "accepts": "or-164",
+          "pose_source": "OR-164__HD_camera_1_001",
+          "requires": [
+            "L-06012__HD_camera_1_008"
+          ],
+          "label": "OR-164 · Wiper 164",
+          "collision_shapes": []
+        },
+        "HD-654__HD_camera_1_001": {
+          "accepts": "hd-654",
+          "pose_source": "HD-654__HD_camera_1_001",
+          "requires": [
+            "OR-164__HD_camera_1_001"
+          ],
+          "label": "HD-654 · Lamp ring cable",
+          "collision_shapes": []
+        },
+        "HD-651__HD_camera_1_001": {
+          "accepts": "hd-651",
+          "pose_source": "HD-651__HD_camera_1_001",
+          "requires": [
+            "HD-654__HD_camera_1_001"
+          ],
+          "label": "HD-651 · Camera lamp strip",
+          "collision_shapes": []
+        },
+        "HD-651__HD_camera_1_002": {
+          "accepts": "hd-651",
+          "pose_source": "HD-651__HD_camera_1_002",
+          "requires": [
+            "HD-651__HD_camera_1_001"
+          ],
+          "label": "HD-651 · Camera lamp strip",
+          "collision_shapes": []
+        },
+        "HD-651__HD_camera_1_003": {
+          "accepts": "hd-651",
+          "pose_source": "HD-651__HD_camera_1_003",
+          "requires": [
+            "HD-651__HD_camera_1_002"
+          ],
+          "label": "HD-651 · Camera lamp strip",
+          "collision_shapes": []
+        },
+        "HD-651__HD_camera_1_004": {
+          "accepts": "hd-651",
+          "pose_source": "HD-651__HD_camera_1_004",
+          "requires": [
+            "HD-651__HD_camera_1_003"
+          ],
+          "label": "HD-651 · Camera lamp strip",
+          "collision_shapes": []
+        },
+        "HD-651__HD_camera_1_005": {
+          "accepts": "hd-651",
+          "pose_source": "HD-651__HD_camera_1_005",
+          "requires": [
+            "HD-651__HD_camera_1_004"
+          ],
+          "label": "HD-651 · Camera lamp strip",
+          "collision_shapes": []
+        },
+        "HD-651__HD_camera_1_006": {
+          "accepts": "hd-651",
+          "pose_source": "HD-651__HD_camera_1_006",
+          "requires": [
+            "HD-651__HD_camera_1_005"
+          ],
+          "label": "HD-651 · Camera lamp strip",
+          "collision_shapes": []
+        },
+        "HD-652__HD_camera_1_001": {
+          "accepts": "hd-652",
+          "pose_source": "HD-652__HD_camera_1_001",
+          "requires": [
+            "HD-651__HD_camera_1_006"
+          ],
+          "label": "HD-652 · Reflector",
+          "collision_shapes": []
+        },
+        "HD-653__HD_camera_1_001": {
+          "accepts": "hd-653",
+          "pose_source": "HD-653__HD_camera_1_001",
+          "requires": [
+            "HD-652__HD_camera_1_001"
+          ],
+          "label": "HD-653 · Light guide",
+          "collision_shapes": []
+        },
+        "HD-655__HD_camera_1_001": {
+          "accepts": "hd-655",
+          "pose_source": "HD-655__HD_camera_1_001",
+          "requires": [
+            "HD-653__HD_camera_1_001"
+          ],
+          "label": "HD-655 · Lamp rim",
+          "collision_shapes": []
+        },
+        "HD-657__HD_camera_1_001": {
+          "accepts": "hd-657",
+          "pose_source": "HD-657__HD_camera_1_001",
+          "requires": [
+            "HD-655__HD_camera_1_001"
+          ],
+          "label": "HD-657 · Pillar",
+          "collision_shapes": []
+        },
+        "HD-657__HD_camera_1_002": {
+          "accepts": "hd-657",
+          "pose_source": "HD-657__HD_camera_1_002",
+          "requires": [
+            "HD-657__HD_camera_1_001"
+          ],
+          "label": "HD-657 · Pillar",
+          "collision_shapes": []
+        },
+        "HD-657__HD_camera_1_003": {
+          "accepts": "hd-657",
+          "pose_source": "HD-657__HD_camera_1_003",
+          "requires": [
+            "HD-657__HD_camera_1_002"
+          ],
+          "label": "HD-657 · Pillar",
+          "collision_shapes": []
+        },
+        "HD-656__HD_camera_1_001": {
+          "accepts": "hd-656",
+          "pose_source": "HD-656__HD_camera_1_001",
+          "requires": [
+            "HD-657__HD_camera_1_003"
+          ],
+          "label": "HD-656 · Signal board",
+          "collision_shapes": []
+        },
+        "HD-650__HD_camera_1_001": {
+          "accepts": "hd-650",
+          "pose_source": "HD-650__HD_camera_1_001",
+          "requires": [
+            "HD-656__HD_camera_1_001"
+          ],
+          "label": "HD-650 · Turning cable",
+          "collision_shapes": []
+        },
+        "HD-659__HD_camera_1_001": {
+          "accepts": "hd-659",
+          "pose_source": "HD-659__HD_camera_1_001",
+          "requires": [
+            "HD-650__HD_camera_1_001"
+          ],
+          "label": "HD-659 · Cable plug",
+          "collision_shapes": []
+        },
+        "HD-659__HD_camera_1_002": {
+          "accepts": "hd-659",
+          "pose_source": "HD-659__HD_camera_1_002",
+          "requires": [
+            "HD-659__HD_camera_1_001"
+          ],
+          "label": "HD-659 · Cable plug",
+          "collision_shapes": []
+        },
+        "HD-659__HD_camera_1_003": {
+          "accepts": "hd-659",
+          "pose_source": "HD-659__HD_camera_1_003",
+          "requires": [
+            "HD-659__HD_camera_1_002"
+          ],
+          "label": "HD-659 · Cable plug",
+          "collision_shapes": []
+        },
+        "HD-659__HD_camera_1_004": {
+          "accepts": "hd-659",
+          "pose_source": "HD-659__HD_camera_1_004",
+          "requires": [
+            "HD-659__HD_camera_1_003"
+          ],
+          "label": "HD-659 · Cable plug",
+          "collision_shapes": []
+        },
+        "HD-659__HD_camera_1_005": {
+          "accepts": "hd-659",
+          "pose_source": "HD-659__HD_camera_1_005",
+          "requires": [
+            "HD-659__HD_camera_1_004"
+          ],
+          "label": "HD-659 · Cable plug",
+          "collision_shapes": []
+        },
+        "OR-169__HD_camera_1_001": {
+          "accepts": "or-169",
+          "pose_source": "OR-169__HD_camera_1_001",
+          "requires": [
+            "HD-659__HD_camera_1_005"
+          ],
+          "label": "OR-169 · Round seal 169",
+          "collision_shapes": []
+        },
+        "HD-658__HD_camera_1_001": {
+          "accepts": "hd-658",
+          "pose_source": "HD-658__HD_camera_1_001",
+          "requires": [
+            "OR-169__HD_camera_1_001"
+          ],
+          "label": "HD-658 · Camera rear cap",
+          "collision_shapes": []
+        },
+        "L-06016__HD_camera_1_008": {
+          "accepts": "l-06016",
+          "pose_source": "L-06016__HD_camera_1_008",
+          "requires": [
+            "HD-658__HD_camera_1_001"
+          ],
+          "label": "L-06016 · M6×16 low screw",
+          "collision_shapes": []
+        },
+        "L-06016__HD_camera_1_009": {
+          "accepts": "l-06016",
+          "pose_source": "L-06016__HD_camera_1_009",
+          "requires": [
+            "L-06016__HD_camera_1_008"
+          ],
+          "label": "L-06016 · M6×16 low screw",
+          "collision_shapes": []
+        },
+        "L-06016__HD_camera_1_010": {
+          "accepts": "l-06016",
+          "pose_source": "L-06016__HD_camera_1_010",
+          "requires": [
+            "L-06016__HD_camera_1_009"
+          ],
+          "label": "L-06016 · M6×16 low screw",
+          "collision_shapes": []
+        },
+        "L-06016__HD_camera_1_011": {
+          "accepts": "l-06016",
+          "pose_source": "L-06016__HD_camera_1_011",
+          "requires": [
+            "L-06016__HD_camera_1_010"
+          ],
+          "label": "L-06016 · M6×16 low screw",
+          "collision_shapes": []
+        }
+      },
+      "manual": [
+        {
+          "title": "Camera foot with its lock pin",
+          "goal": "Hang the camera foot on stand C. Fit and lift the lock pin.",
+          "slots": [
+            "HD-602__HD_camera_1_001",
+            "R-38__HD_camera_1_001",
+            "HD-603__HD_camera_1_001",
+            "HD-604__HD_camera_1_001",
+            "HD-605__HD_camera_1_001",
+            "L-06010__HD_camera_1_001",
+            "L-06010__HD_camera_1_002",
+            "HD-607__HD_camera_1_001",
+            "HD-607__HD_camera_1_002"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "HD-602__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "R-38__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-603__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-604__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-605__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "L-06010__HD_camera_1_001",
+                "L-06010__HD_camera_1_002"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-607__HD_camera_1_001",
+                "HD-607__HD_camera_1_002"
+              ]
+            },
+            {
+              "op": "operate",
+              "machine": "eye_drive",
+              "command": "lift",
+              "completed_by": {
+                "machine": "eye_drive",
+                "owner": "@self",
+                "turned": "lift"
+              }
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Camera foot with its lock pin",
+              "sources": [
+                "HD-601__HD_camera_1_001",
+                "HD-602__HD_camera_1_001",
+                "R-38__HD_camera_1_001",
+                "HD-603__HD_camera_1_001",
+                "HD-604__HD_camera_1_001",
+                "HD-605__HD_camera_1_001",
+                "L-06010__HD_camera_1_001",
+                "L-06010__HD_camera_1_002",
+                "HD-607__HD_camera_1_001",
+                "HD-607__HD_camera_1_002"
+              ],
+              "context": [],
+              "offsets": {},
+              "direction": [
+                0.45,
+                0.55,
+                -1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ],
+              "context_padding": 0.02
+            }
+          ]
+        },
+        {
+          "title": "Turning table",
+          "goal": "Fit the bearings and turn the table.",
+          "slots": [
+            "HD-608__HD_camera_1_001",
+            "HD-609__HD_camera_1_001",
+            "HD-609__HD_camera_1_002",
+            "R-78__HD_camera_1_001",
+            "HD-610__HD_camera_1_001",
+            "HD-611__HD_camera_1_001"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "HD-608__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-609__HD_camera_1_001",
+                "HD-609__HD_camera_1_002"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "R-78__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-610__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-611__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "operate",
+              "machine": "eye_drive",
+              "command": "turn",
+              "completed_by": {
+                "machine": "eye_drive",
+                "owner": "@self",
+                "turned": "turn"
+              }
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Turning table",
+              "sources": [
+                "HD-608__HD_camera_1_001",
+                "HD-609__HD_camera_1_001",
+                "HD-609__HD_camera_1_002",
+                "R-78__HD_camera_1_001",
+                "HD-610__HD_camera_1_001",
+                "HD-611__HD_camera_1_001"
+              ],
+              "context": [
+                "HD-601__HD_camera_1_001",
+                "HD-602__HD_camera_1_001",
+                "R-38__HD_camera_1_001",
+                "HD-603__HD_camera_1_001",
+                "HD-604__HD_camera_1_001",
+                "HD-605__HD_camera_1_001",
+                "L-06010__HD_camera_1_001",
+                "L-06010__HD_camera_1_002",
+                "HD-607__HD_camera_1_001",
+                "HD-607__HD_camera_1_002"
+              ],
+              "offsets": {},
+              "direction": [
+                0.45,
+                0.55,
+                -1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ],
+              "context_padding": 0.02
+            }
+          ]
+        },
+        {
+          "title": "Worm drive",
+          "goal": "Fit the drive and spin the worm.",
+          "slots": [
+            "HD-606__HD_camera_1_001",
+            "L-06020__HD_camera_1_001",
+            "L-06020__HD_camera_1_002",
+            "HD-612__HD_camera_1_001",
+            "H-06016__HD_camera_1_001",
+            "H-06016__HD_camera_1_002",
+            "HD-613__HD_camera_1_001",
+            "HD-614__HD_camera_1_001",
+            "HD-620-T__HD_camera_1_001",
+            "H-06008__HD_camera_1_001",
+            "H-06008__HD_camera_1_002",
+            "D-03012__HD_camera_1_001"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "HD-606__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "L-06020__HD_camera_1_001",
+                "L-06020__HD_camera_1_002"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-612__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "H-06016__HD_camera_1_001",
+                "H-06016__HD_camera_1_002"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-613__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-614__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-620-T__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "H-06008__HD_camera_1_001",
+                "H-06008__HD_camera_1_002"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "D-03012__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "operate",
+              "machine": "eye_drive",
+              "command": "wind",
+              "completed_by": {
+                "machine": "eye_drive",
+                "owner": "@self",
+                "turned": "wind"
+              }
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Worm drive",
+              "sources": [
+                "HD-606__HD_camera_1_001",
+                "L-06020__HD_camera_1_001",
+                "L-06020__HD_camera_1_002",
+                "HD-612__HD_camera_1_001",
+                "H-06016__HD_camera_1_001",
+                "H-06016__HD_camera_1_002",
+                "HD-613__HD_camera_1_001",
+                "HD-614__HD_camera_1_001",
+                "HD-620-T__HD_camera_1_001",
+                "H-06008__HD_camera_1_001",
+                "H-06008__HD_camera_1_002",
+                "D-03012__HD_camera_1_001"
+              ],
+              "context": [
+                "HD-601__HD_camera_1_001",
+                "HD-602__HD_camera_1_001",
+                "R-38__HD_camera_1_001",
+                "HD-603__HD_camera_1_001",
+                "HD-604__HD_camera_1_001",
+                "HD-605__HD_camera_1_001",
+                "L-06010__HD_camera_1_001",
+                "L-06010__HD_camera_1_002",
+                "HD-607__HD_camera_1_001",
+                "HD-607__HD_camera_1_002",
+                "HD-608__HD_camera_1_001",
+                "HD-609__HD_camera_1_001",
+                "HD-609__HD_camera_1_002",
+                "R-78__HD_camera_1_001",
+                "HD-610__HD_camera_1_001",
+                "HD-611__HD_camera_1_001"
+              ],
+              "offsets": {},
+              "direction": [
+                0.45,
+                0.55,
+                -1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ],
+              "context_padding": 0.02
+            }
+          ]
+        },
+        {
+          "title": "Saddle",
+          "goal": "Screw the saddle to the table.",
+          "slots": [
+            "HD-647__HD_camera_1_001",
+            "L-06020__HD_camera_1_003",
+            "L-06020__HD_camera_1_004",
+            "L-06020__HD_camera_1_005",
+            "L-06020__HD_camera_1_006",
+            "D-06014__HD_camera_1_001"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "HD-647__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "L-06020__HD_camera_1_003",
+                "L-06020__HD_camera_1_004",
+                "L-06020__HD_camera_1_005",
+                "L-06020__HD_camera_1_006"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "D-06014__HD_camera_1_001"
+              ]
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Saddle",
+              "sources": [
+                "HD-647__HD_camera_1_001",
+                "L-06020__HD_camera_1_003",
+                "L-06020__HD_camera_1_004",
+                "L-06020__HD_camera_1_005",
+                "L-06020__HD_camera_1_006",
+                "D-06014__HD_camera_1_001"
+              ],
+              "context": [
+                "HD-601__HD_camera_1_001",
+                "HD-602__HD_camera_1_001",
+                "R-38__HD_camera_1_001",
+                "HD-603__HD_camera_1_001",
+                "HD-604__HD_camera_1_001",
+                "HD-605__HD_camera_1_001",
+                "L-06010__HD_camera_1_001",
+                "L-06010__HD_camera_1_002",
+                "HD-607__HD_camera_1_001",
+                "HD-607__HD_camera_1_002",
+                "HD-608__HD_camera_1_001",
+                "HD-609__HD_camera_1_001",
+                "HD-609__HD_camera_1_002",
+                "R-78__HD_camera_1_001",
+                "HD-610__HD_camera_1_001",
+                "HD-611__HD_camera_1_001",
+                "HD-606__HD_camera_1_001",
+                "L-06020__HD_camera_1_001",
+                "L-06020__HD_camera_1_002",
+                "HD-612__HD_camera_1_001",
+                "H-06016__HD_camera_1_001",
+                "H-06016__HD_camera_1_002",
+                "HD-613__HD_camera_1_001",
+                "HD-614__HD_camera_1_001",
+                "HD-620-T__HD_camera_1_001",
+                "H-06008__HD_camera_1_001",
+                "H-06008__HD_camera_1_002",
+                "D-03012__HD_camera_1_001"
+              ],
+              "offsets": {},
+              "direction": [
+                0.45,
+                0.55,
+                -1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ],
+              "context_padding": 0.02
+            }
+          ]
+        },
+        {
+          "title": "Lens tube and three glasses",
+          "goal": "Drop the glasses into the lens tube.",
+          "slots": [
+            "HD-615__HD_camera_1_001",
+            "HD-616__HD_camera_1_001",
+            "HD-617__HD_camera_1_001",
+            "HD-618__HD_camera_1_001",
+            "HD-619__HD_camera_1_001",
+            "HD-621__HD_camera_1_001",
+            "HD-622__HD_camera_1_001"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "HD-615__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-616__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-617__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-618__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-619__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-621__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-622__HD_camera_1_001"
+              ]
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Lens tube and three glasses",
+              "sources": [
+                "HD-615__HD_camera_1_001",
+                "HD-616__HD_camera_1_001",
+                "HD-617__HD_camera_1_001",
+                "HD-618__HD_camera_1_001",
+                "HD-619__HD_camera_1_001",
+                "HD-621__HD_camera_1_001",
+                "HD-622__HD_camera_1_001"
+              ],
+              "context": [
+                "HD-601__HD_camera_1_001",
+                "HD-602__HD_camera_1_001",
+                "R-38__HD_camera_1_001",
+                "HD-603__HD_camera_1_001",
+                "HD-604__HD_camera_1_001",
+                "HD-605__HD_camera_1_001",
+                "L-06010__HD_camera_1_001",
+                "L-06010__HD_camera_1_002",
+                "HD-607__HD_camera_1_001",
+                "HD-607__HD_camera_1_002",
+                "HD-608__HD_camera_1_001",
+                "HD-609__HD_camera_1_001",
+                "HD-609__HD_camera_1_002",
+                "R-78__HD_camera_1_001",
+                "HD-610__HD_camera_1_001",
+                "HD-611__HD_camera_1_001",
+                "HD-606__HD_camera_1_001",
+                "L-06020__HD_camera_1_001",
+                "L-06020__HD_camera_1_002",
+                "HD-612__HD_camera_1_001",
+                "H-06016__HD_camera_1_001",
+                "H-06016__HD_camera_1_002",
+                "HD-613__HD_camera_1_001",
+                "HD-614__HD_camera_1_001",
+                "HD-620-T__HD_camera_1_001",
+                "H-06008__HD_camera_1_001",
+                "H-06008__HD_camera_1_002",
+                "D-03012__HD_camera_1_001",
+                "HD-647__HD_camera_1_001",
+                "L-06020__HD_camera_1_003",
+                "L-06020__HD_camera_1_004",
+                "L-06020__HD_camera_1_005",
+                "L-06020__HD_camera_1_006",
+                "D-06014__HD_camera_1_001"
+              ],
+              "offsets": {},
+              "direction": [
+                0.45,
+                0.55,
+                -1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ],
+              "context_padding": 0.02
+            }
+          ]
+        },
+        {
+          "title": "Eight iris leaves",
+          "goal": "Lay the leaves around the iris base.",
+          "slots": [
+            "HD-623__HD_camera_1_001",
+            "HD-624__HD_camera_1_001",
+            "HD-624__HD_camera_1_002",
+            "HD-624__HD_camera_1_003",
+            "HD-624__HD_camera_1_004",
+            "HD-624__HD_camera_1_005",
+            "HD-624__HD_camera_1_006",
+            "HD-624__HD_camera_1_007",
+            "HD-624__HD_camera_1_008"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "HD-623__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-624__HD_camera_1_001",
+                "HD-624__HD_camera_1_002",
+                "HD-624__HD_camera_1_003",
+                "HD-624__HD_camera_1_004",
+                "HD-624__HD_camera_1_005",
+                "HD-624__HD_camera_1_006",
+                "HD-624__HD_camera_1_007",
+                "HD-624__HD_camera_1_008"
+              ]
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Eight iris leaves",
+              "sources": [
+                "HD-623__HD_camera_1_001",
+                "HD-624__HD_camera_1_001",
+                "HD-624__HD_camera_1_002",
+                "HD-624__HD_camera_1_003",
+                "HD-624__HD_camera_1_004",
+                "HD-624__HD_camera_1_005",
+                "HD-624__HD_camera_1_006",
+                "HD-624__HD_camera_1_007",
+                "HD-624__HD_camera_1_008"
+              ],
+              "context": [
+                "HD-601__HD_camera_1_001",
+                "HD-602__HD_camera_1_001",
+                "R-38__HD_camera_1_001",
+                "HD-603__HD_camera_1_001",
+                "HD-604__HD_camera_1_001",
+                "HD-605__HD_camera_1_001",
+                "L-06010__HD_camera_1_001",
+                "L-06010__HD_camera_1_002",
+                "HD-607__HD_camera_1_001",
+                "HD-607__HD_camera_1_002",
+                "HD-608__HD_camera_1_001",
+                "HD-609__HD_camera_1_001",
+                "HD-609__HD_camera_1_002",
+                "R-78__HD_camera_1_001",
+                "HD-610__HD_camera_1_001",
+                "HD-611__HD_camera_1_001",
+                "HD-606__HD_camera_1_001",
+                "L-06020__HD_camera_1_001",
+                "L-06020__HD_camera_1_002",
+                "HD-612__HD_camera_1_001",
+                "H-06016__HD_camera_1_001",
+                "H-06016__HD_camera_1_002",
+                "HD-613__HD_camera_1_001",
+                "HD-614__HD_camera_1_001",
+                "HD-620-T__HD_camera_1_001",
+                "H-06008__HD_camera_1_001",
+                "H-06008__HD_camera_1_002",
+                "D-03012__HD_camera_1_001",
+                "HD-647__HD_camera_1_001",
+                "L-06020__HD_camera_1_003",
+                "L-06020__HD_camera_1_004",
+                "L-06020__HD_camera_1_005",
+                "L-06020__HD_camera_1_006",
+                "D-06014__HD_camera_1_001",
+                "HD-615__HD_camera_1_001",
+                "HD-616__HD_camera_1_001",
+                "HD-617__HD_camera_1_001",
+                "HD-618__HD_camera_1_001",
+                "HD-619__HD_camera_1_001",
+                "HD-621__HD_camera_1_001",
+                "HD-622__HD_camera_1_001"
+              ],
+              "offsets": {},
+              "direction": [
+                0.45,
+                0.55,
+                -1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ],
+              "context_padding": 0.02
+            }
+          ]
+        },
+        {
+          "title": "Slot ring",
+          "goal": "Fit the slot ring and close the iris.",
+          "slots": [
+            "HD-625__HD_camera_1_001",
+            "R-113__HD_camera_1_001"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "HD-625__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "R-113__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "operate",
+              "machine": "eye_drive",
+              "command": "close",
+              "completed_by": {
+                "machine": "eye_drive",
+                "owner": "@self",
+                "turned": "close"
+              }
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Slot ring",
+              "sources": [
+                "HD-625__HD_camera_1_001",
+                "R-113__HD_camera_1_001"
+              ],
+              "context": [
+                "HD-601__HD_camera_1_001",
+                "HD-602__HD_camera_1_001",
+                "R-38__HD_camera_1_001",
+                "HD-603__HD_camera_1_001",
+                "HD-604__HD_camera_1_001",
+                "HD-605__HD_camera_1_001",
+                "L-06010__HD_camera_1_001",
+                "L-06010__HD_camera_1_002",
+                "HD-607__HD_camera_1_001",
+                "HD-607__HD_camera_1_002",
+                "HD-608__HD_camera_1_001",
+                "HD-609__HD_camera_1_001",
+                "HD-609__HD_camera_1_002",
+                "R-78__HD_camera_1_001",
+                "HD-610__HD_camera_1_001",
+                "HD-611__HD_camera_1_001",
+                "HD-606__HD_camera_1_001",
+                "L-06020__HD_camera_1_001",
+                "L-06020__HD_camera_1_002",
+                "HD-612__HD_camera_1_001",
+                "H-06016__HD_camera_1_001",
+                "H-06016__HD_camera_1_002",
+                "HD-613__HD_camera_1_001",
+                "HD-614__HD_camera_1_001",
+                "HD-620-T__HD_camera_1_001",
+                "H-06008__HD_camera_1_001",
+                "H-06008__HD_camera_1_002",
+                "D-03012__HD_camera_1_001",
+                "HD-647__HD_camera_1_001",
+                "L-06020__HD_camera_1_003",
+                "L-06020__HD_camera_1_004",
+                "L-06020__HD_camera_1_005",
+                "L-06020__HD_camera_1_006",
+                "D-06014__HD_camera_1_001",
+                "HD-615__HD_camera_1_001",
+                "HD-616__HD_camera_1_001",
+                "HD-617__HD_camera_1_001",
+                "HD-618__HD_camera_1_001",
+                "HD-619__HD_camera_1_001",
+                "HD-621__HD_camera_1_001",
+                "HD-622__HD_camera_1_001",
+                "HD-623__HD_camera_1_001",
+                "HD-624__HD_camera_1_001",
+                "HD-624__HD_camera_1_002",
+                "HD-624__HD_camera_1_003",
+                "HD-624__HD_camera_1_004",
+                "HD-624__HD_camera_1_005",
+                "HD-624__HD_camera_1_006",
+                "HD-624__HD_camera_1_007",
+                "HD-624__HD_camera_1_008"
+              ],
+              "offsets": {},
+              "direction": [
+                0.45,
+                0.55,
+                -1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ],
+              "context_padding": 0.02
+            }
+          ]
+        },
+        {
+          "title": "Iris motor",
+          "goal": "Fit the iris motor and press on the gear.",
+          "slots": [
+            "HD-620__HD_camera_1_001",
+            "L-06008__HD_camera_1_001",
+            "L-06008__HD_camera_1_002",
+            "HD-626__HD_camera_1_001"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "HD-620__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "L-06008__HD_camera_1_001",
+                "L-06008__HD_camera_1_002"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-626__HD_camera_1_001"
+              ]
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Iris motor",
+              "sources": [
+                "HD-620__HD_camera_1_001",
+                "L-06008__HD_camera_1_001",
+                "L-06008__HD_camera_1_002",
+                "HD-626__HD_camera_1_001"
+              ],
+              "context": [
+                "HD-601__HD_camera_1_001",
+                "HD-602__HD_camera_1_001",
+                "R-38__HD_camera_1_001",
+                "HD-603__HD_camera_1_001",
+                "HD-604__HD_camera_1_001",
+                "HD-605__HD_camera_1_001",
+                "L-06010__HD_camera_1_001",
+                "L-06010__HD_camera_1_002",
+                "HD-607__HD_camera_1_001",
+                "HD-607__HD_camera_1_002",
+                "HD-608__HD_camera_1_001",
+                "HD-609__HD_camera_1_001",
+                "HD-609__HD_camera_1_002",
+                "R-78__HD_camera_1_001",
+                "HD-610__HD_camera_1_001",
+                "HD-611__HD_camera_1_001",
+                "HD-606__HD_camera_1_001",
+                "L-06020__HD_camera_1_001",
+                "L-06020__HD_camera_1_002",
+                "HD-612__HD_camera_1_001",
+                "H-06016__HD_camera_1_001",
+                "H-06016__HD_camera_1_002",
+                "HD-613__HD_camera_1_001",
+                "HD-614__HD_camera_1_001",
+                "HD-620-T__HD_camera_1_001",
+                "H-06008__HD_camera_1_001",
+                "H-06008__HD_camera_1_002",
+                "D-03012__HD_camera_1_001",
+                "HD-647__HD_camera_1_001",
+                "L-06020__HD_camera_1_003",
+                "L-06020__HD_camera_1_004",
+                "L-06020__HD_camera_1_005",
+                "L-06020__HD_camera_1_006",
+                "D-06014__HD_camera_1_001",
+                "HD-615__HD_camera_1_001",
+                "HD-616__HD_camera_1_001",
+                "HD-617__HD_camera_1_001",
+                "HD-618__HD_camera_1_001",
+                "HD-619__HD_camera_1_001",
+                "HD-621__HD_camera_1_001",
+                "HD-622__HD_camera_1_001",
+                "HD-623__HD_camera_1_001",
+                "HD-624__HD_camera_1_001",
+                "HD-624__HD_camera_1_002",
+                "HD-624__HD_camera_1_003",
+                "HD-624__HD_camera_1_004",
+                "HD-624__HD_camera_1_005",
+                "HD-624__HD_camera_1_006",
+                "HD-624__HD_camera_1_007",
+                "HD-624__HD_camera_1_008",
+                "HD-625__HD_camera_1_001",
+                "R-113__HD_camera_1_001"
+              ],
+              "offsets": {},
+              "direction": [
+                0.45,
+                0.55,
+                1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ],
+              "context_padding": 0.02
+            }
+          ]
+        },
+        {
+          "title": "Front barrel and the big glass",
+          "goal": "Fit the front barrel and seal the glass.",
+          "slots": [
+            "HD-627__HD_camera_1_001",
+            "L-06025__HD_camera_1_001",
+            "L-06025__HD_camera_1_002",
+            "L-06025__HD_camera_1_003",
+            "L-06025__HD_camera_1_004",
+            "HD-628__HD_camera_1_001",
+            "HD-629__HD_camera_1_001",
+            "HD-630__HD_camera_1_001",
+            "OR-1503__HD_camera_1_001",
+            "HD-631__HD_camera_1_001",
+            "HD-632__HD_camera_1_001"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "HD-627__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "L-06025__HD_camera_1_001",
+                "L-06025__HD_camera_1_002",
+                "L-06025__HD_camera_1_003",
+                "L-06025__HD_camera_1_004"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-628__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-629__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-630__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "OR-1503__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-631__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-632__HD_camera_1_001"
+              ]
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Front barrel and the big glass",
+              "sources": [
+                "HD-627__HD_camera_1_001",
+                "L-06025__HD_camera_1_001",
+                "L-06025__HD_camera_1_002",
+                "L-06025__HD_camera_1_003",
+                "L-06025__HD_camera_1_004",
+                "HD-628__HD_camera_1_001",
+                "HD-629__HD_camera_1_001",
+                "HD-630__HD_camera_1_001",
+                "OR-1503__HD_camera_1_001",
+                "HD-631__HD_camera_1_001",
+                "HD-632__HD_camera_1_001"
+              ],
+              "context": [
+                "HD-601__HD_camera_1_001",
+                "HD-602__HD_camera_1_001",
+                "R-38__HD_camera_1_001",
+                "HD-603__HD_camera_1_001",
+                "HD-604__HD_camera_1_001",
+                "HD-605__HD_camera_1_001",
+                "L-06010__HD_camera_1_001",
+                "L-06010__HD_camera_1_002",
+                "HD-607__HD_camera_1_001",
+                "HD-607__HD_camera_1_002",
+                "HD-608__HD_camera_1_001",
+                "HD-609__HD_camera_1_001",
+                "HD-609__HD_camera_1_002",
+                "R-78__HD_camera_1_001",
+                "HD-610__HD_camera_1_001",
+                "HD-611__HD_camera_1_001",
+                "HD-606__HD_camera_1_001",
+                "L-06020__HD_camera_1_001",
+                "L-06020__HD_camera_1_002",
+                "HD-612__HD_camera_1_001",
+                "H-06016__HD_camera_1_001",
+                "H-06016__HD_camera_1_002",
+                "HD-613__HD_camera_1_001",
+                "HD-614__HD_camera_1_001",
+                "HD-620-T__HD_camera_1_001",
+                "H-06008__HD_camera_1_001",
+                "H-06008__HD_camera_1_002",
+                "D-03012__HD_camera_1_001",
+                "HD-647__HD_camera_1_001",
+                "L-06020__HD_camera_1_003",
+                "L-06020__HD_camera_1_004",
+                "L-06020__HD_camera_1_005",
+                "L-06020__HD_camera_1_006",
+                "D-06014__HD_camera_1_001",
+                "HD-615__HD_camera_1_001",
+                "HD-616__HD_camera_1_001",
+                "HD-617__HD_camera_1_001",
+                "HD-618__HD_camera_1_001",
+                "HD-619__HD_camera_1_001",
+                "HD-621__HD_camera_1_001",
+                "HD-622__HD_camera_1_001",
+                "HD-623__HD_camera_1_001",
+                "HD-624__HD_camera_1_001",
+                "HD-624__HD_camera_1_002",
+                "HD-624__HD_camera_1_003",
+                "HD-624__HD_camera_1_004",
+                "HD-624__HD_camera_1_005",
+                "HD-624__HD_camera_1_006",
+                "HD-624__HD_camera_1_007",
+                "HD-624__HD_camera_1_008",
+                "HD-625__HD_camera_1_001",
+                "R-113__HD_camera_1_001",
+                "HD-620__HD_camera_1_001",
+                "L-06008__HD_camera_1_001",
+                "L-06008__HD_camera_1_002",
+                "HD-626__HD_camera_1_001"
+              ],
+              "offsets": {},
+              "direction": [
+                0.45,
+                0.55,
+                -1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ],
+              "context_padding": 0.02
+            }
+          ]
+        },
+        {
+          "title": "Camera picture board",
+          "goal": "Mount the picture board on the springs.",
+          "slots": [
+            "HD-633__HD_camera_1_001",
+            "HD-634__HD_camera_1_001",
+            "HD-634__HD_camera_1_002",
+            "HD-634__HD_camera_1_003",
+            "HD-635__HD_camera_1_001",
+            "L-06016__HD_camera_1_001",
+            "L-06016__HD_camera_1_002",
+            "L-06016__HD_camera_1_003",
+            "HD-636__HD_camera_1_001"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "HD-633__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-634__HD_camera_1_001",
+                "HD-634__HD_camera_1_002",
+                "HD-634__HD_camera_1_003"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-635__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "L-06016__HD_camera_1_001",
+                "L-06016__HD_camera_1_002",
+                "L-06016__HD_camera_1_003"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-636__HD_camera_1_001"
+              ]
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Camera picture board",
+              "sources": [
+                "HD-633__HD_camera_1_001",
+                "HD-634__HD_camera_1_001",
+                "HD-634__HD_camera_1_002",
+                "HD-634__HD_camera_1_003",
+                "HD-635__HD_camera_1_001",
+                "L-06016__HD_camera_1_001",
+                "L-06016__HD_camera_1_002",
+                "L-06016__HD_camera_1_003",
+                "HD-636__HD_camera_1_001"
+              ],
+              "context": [
+                "HD-601__HD_camera_1_001",
+                "HD-602__HD_camera_1_001",
+                "R-38__HD_camera_1_001",
+                "HD-603__HD_camera_1_001",
+                "HD-604__HD_camera_1_001",
+                "HD-605__HD_camera_1_001",
+                "L-06010__HD_camera_1_001",
+                "L-06010__HD_camera_1_002",
+                "HD-607__HD_camera_1_001",
+                "HD-607__HD_camera_1_002",
+                "HD-608__HD_camera_1_001",
+                "HD-609__HD_camera_1_001",
+                "HD-609__HD_camera_1_002",
+                "R-78__HD_camera_1_001",
+                "HD-610__HD_camera_1_001",
+                "HD-611__HD_camera_1_001",
+                "HD-606__HD_camera_1_001",
+                "L-06020__HD_camera_1_001",
+                "L-06020__HD_camera_1_002",
+                "HD-612__HD_camera_1_001",
+                "H-06016__HD_camera_1_001",
+                "H-06016__HD_camera_1_002",
+                "HD-613__HD_camera_1_001",
+                "HD-614__HD_camera_1_001",
+                "HD-620-T__HD_camera_1_001",
+                "H-06008__HD_camera_1_001",
+                "H-06008__HD_camera_1_002",
+                "D-03012__HD_camera_1_001",
+                "HD-647__HD_camera_1_001",
+                "L-06020__HD_camera_1_003",
+                "L-06020__HD_camera_1_004",
+                "L-06020__HD_camera_1_005",
+                "L-06020__HD_camera_1_006",
+                "D-06014__HD_camera_1_001",
+                "HD-615__HD_camera_1_001",
+                "HD-616__HD_camera_1_001",
+                "HD-617__HD_camera_1_001",
+                "HD-618__HD_camera_1_001",
+                "HD-619__HD_camera_1_001",
+                "HD-621__HD_camera_1_001",
+                "HD-622__HD_camera_1_001",
+                "HD-623__HD_camera_1_001",
+                "HD-624__HD_camera_1_001",
+                "HD-624__HD_camera_1_002",
+                "HD-624__HD_camera_1_003",
+                "HD-624__HD_camera_1_004",
+                "HD-624__HD_camera_1_005",
+                "HD-624__HD_camera_1_006",
+                "HD-624__HD_camera_1_007",
+                "HD-624__HD_camera_1_008",
+                "HD-625__HD_camera_1_001",
+                "R-113__HD_camera_1_001",
+                "HD-620__HD_camera_1_001",
+                "L-06008__HD_camera_1_001",
+                "L-06008__HD_camera_1_002",
+                "HD-626__HD_camera_1_001",
+                "HD-627__HD_camera_1_001",
+                "L-06025__HD_camera_1_001",
+                "L-06025__HD_camera_1_002",
+                "L-06025__HD_camera_1_003",
+                "L-06025__HD_camera_1_004",
+                "HD-628__HD_camera_1_001",
+                "HD-629__HD_camera_1_001",
+                "HD-630__HD_camera_1_001",
+                "OR-1503__HD_camera_1_001",
+                "HD-631__HD_camera_1_001",
+                "HD-632__HD_camera_1_001"
+              ],
+              "offsets": {},
+              "direction": [
+                0.45,
+                0.55,
+                1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ],
+              "context_padding": 0.02
+            }
+          ]
+        },
+        {
+          "title": "Rods and yoke",
+          "goal": "Slide the rods through the yoke.",
+          "slots": [
+            "HD-638__HD_camera_1_001",
+            "HD-638__HD_camera_1_002",
+            "HD-640__HD_camera_1_001",
+            "HD-637__HD_camera_1_001",
+            "HD-637__HD_camera_1_002",
+            "HD-639__HD_camera_1_001",
+            "HD-639__HD_camera_1_002",
+            "HD-639__HD_camera_1_003",
+            "HD-639__HD_camera_1_004",
+            "L-06012__HD_camera_1_001",
+            "L-06012__HD_camera_1_002",
+            "L-06012__HD_camera_1_003",
+            "L-06012__HD_camera_1_004"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "HD-638__HD_camera_1_001",
+                "HD-638__HD_camera_1_002"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-640__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-637__HD_camera_1_001",
+                "HD-637__HD_camera_1_002"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-639__HD_camera_1_001",
+                "HD-639__HD_camera_1_002",
+                "HD-639__HD_camera_1_003",
+                "HD-639__HD_camera_1_004"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "L-06012__HD_camera_1_001",
+                "L-06012__HD_camera_1_002",
+                "L-06012__HD_camera_1_003",
+                "L-06012__HD_camera_1_004"
+              ]
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Rods and yoke",
+              "sources": [
+                "HD-638__HD_camera_1_001",
+                "HD-638__HD_camera_1_002",
+                "HD-640__HD_camera_1_001",
+                "HD-637__HD_camera_1_001",
+                "HD-637__HD_camera_1_002",
+                "HD-639__HD_camera_1_001",
+                "HD-639__HD_camera_1_002",
+                "HD-639__HD_camera_1_003",
+                "HD-639__HD_camera_1_004",
+                "L-06012__HD_camera_1_001",
+                "L-06012__HD_camera_1_002",
+                "L-06012__HD_camera_1_003",
+                "L-06012__HD_camera_1_004"
+              ],
+              "context": [
+                "HD-601__HD_camera_1_001",
+                "HD-602__HD_camera_1_001",
+                "R-38__HD_camera_1_001",
+                "HD-603__HD_camera_1_001",
+                "HD-604__HD_camera_1_001",
+                "HD-605__HD_camera_1_001",
+                "L-06010__HD_camera_1_001",
+                "L-06010__HD_camera_1_002",
+                "HD-607__HD_camera_1_001",
+                "HD-607__HD_camera_1_002",
+                "HD-608__HD_camera_1_001",
+                "HD-609__HD_camera_1_001",
+                "HD-609__HD_camera_1_002",
+                "R-78__HD_camera_1_001",
+                "HD-610__HD_camera_1_001",
+                "HD-611__HD_camera_1_001",
+                "HD-606__HD_camera_1_001",
+                "L-06020__HD_camera_1_001",
+                "L-06020__HD_camera_1_002",
+                "HD-612__HD_camera_1_001",
+                "H-06016__HD_camera_1_001",
+                "H-06016__HD_camera_1_002",
+                "HD-613__HD_camera_1_001",
+                "HD-614__HD_camera_1_001",
+                "HD-620-T__HD_camera_1_001",
+                "H-06008__HD_camera_1_001",
+                "H-06008__HD_camera_1_002",
+                "D-03012__HD_camera_1_001",
+                "HD-647__HD_camera_1_001",
+                "L-06020__HD_camera_1_003",
+                "L-06020__HD_camera_1_004",
+                "L-06020__HD_camera_1_005",
+                "L-06020__HD_camera_1_006",
+                "D-06014__HD_camera_1_001",
+                "HD-615__HD_camera_1_001",
+                "HD-616__HD_camera_1_001",
+                "HD-617__HD_camera_1_001",
+                "HD-618__HD_camera_1_001",
+                "HD-619__HD_camera_1_001",
+                "HD-621__HD_camera_1_001",
+                "HD-622__HD_camera_1_001",
+                "HD-623__HD_camera_1_001",
+                "HD-624__HD_camera_1_001",
+                "HD-624__HD_camera_1_002",
+                "HD-624__HD_camera_1_003",
+                "HD-624__HD_camera_1_004",
+                "HD-624__HD_camera_1_005",
+                "HD-624__HD_camera_1_006",
+                "HD-624__HD_camera_1_007",
+                "HD-624__HD_camera_1_008",
+                "HD-625__HD_camera_1_001",
+                "R-113__HD_camera_1_001",
+                "HD-620__HD_camera_1_001",
+                "L-06008__HD_camera_1_001",
+                "L-06008__HD_camera_1_002",
+                "HD-626__HD_camera_1_001",
+                "HD-627__HD_camera_1_001",
+                "L-06025__HD_camera_1_001",
+                "L-06025__HD_camera_1_002",
+                "L-06025__HD_camera_1_003",
+                "L-06025__HD_camera_1_004",
+                "HD-628__HD_camera_1_001",
+                "HD-629__HD_camera_1_001",
+                "HD-630__HD_camera_1_001",
+                "OR-1503__HD_camera_1_001",
+                "HD-631__HD_camera_1_001",
+                "HD-632__HD_camera_1_001",
+                "HD-633__HD_camera_1_001",
+                "HD-634__HD_camera_1_001",
+                "HD-634__HD_camera_1_002",
+                "HD-634__HD_camera_1_003",
+                "HD-635__HD_camera_1_001",
+                "L-06016__HD_camera_1_001",
+                "L-06016__HD_camera_1_002",
+                "L-06016__HD_camera_1_003",
+                "HD-636__HD_camera_1_001"
+              ],
+              "offsets": {},
+              "direction": [
+                0.45,
+                0.55,
+                1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ],
+              "context_padding": 0.02
+            }
+          ]
+        },
+        {
+          "title": "Focus drive",
+          "goal": "Spin the focus wheel before fitting the gear.",
+          "slots": [
+            "HD-620__HD_camera_1_002",
+            "L-06006__HD_camera_1_001",
+            "L-06006__HD_camera_1_002",
+            "HD-641__HD_camera_1_001",
+            "HD-642__HD_camera_1_001",
+            "R-19__HD_camera_1_001",
+            "HD-643__HD_camera_1_001",
+            "N-08__HD_camera_1_001",
+            "HD-644__HD_camera_1_001",
+            "HD-645__HD_camera_1_001",
+            "HD-646__HD_camera_1_001"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "HD-620__HD_camera_1_002"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "L-06006__HD_camera_1_001",
+                "L-06006__HD_camera_1_002"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-641__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-642__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "R-19__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-643__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "N-08__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "operate",
+              "machine": "eye_drive",
+              "command": "focus",
+              "completed_by": {
+                "machine": "eye_drive",
+                "owner": "@self",
+                "turned": "focus"
+              }
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-644__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-645__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-646__HD_camera_1_001"
+              ]
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Focus drive",
+              "sources": [
+                "HD-620__HD_camera_1_002",
+                "L-06006__HD_camera_1_001",
+                "L-06006__HD_camera_1_002",
+                "HD-641__HD_camera_1_001",
+                "HD-642__HD_camera_1_001",
+                "R-19__HD_camera_1_001",
+                "HD-643__HD_camera_1_001",
+                "N-08__HD_camera_1_001",
+                "HD-644__HD_camera_1_001",
+                "HD-645__HD_camera_1_001",
+                "HD-646__HD_camera_1_001"
+              ],
+              "context": [
+                "HD-601__HD_camera_1_001",
+                "HD-602__HD_camera_1_001",
+                "R-38__HD_camera_1_001",
+                "HD-603__HD_camera_1_001",
+                "HD-604__HD_camera_1_001",
+                "HD-605__HD_camera_1_001",
+                "L-06010__HD_camera_1_001",
+                "L-06010__HD_camera_1_002",
+                "HD-607__HD_camera_1_001",
+                "HD-607__HD_camera_1_002",
+                "HD-608__HD_camera_1_001",
+                "HD-609__HD_camera_1_001",
+                "HD-609__HD_camera_1_002",
+                "R-78__HD_camera_1_001",
+                "HD-610__HD_camera_1_001",
+                "HD-611__HD_camera_1_001",
+                "HD-606__HD_camera_1_001",
+                "L-06020__HD_camera_1_001",
+                "L-06020__HD_camera_1_002",
+                "HD-612__HD_camera_1_001",
+                "H-06016__HD_camera_1_001",
+                "H-06016__HD_camera_1_002",
+                "HD-613__HD_camera_1_001",
+                "HD-614__HD_camera_1_001",
+                "HD-620-T__HD_camera_1_001",
+                "H-06008__HD_camera_1_001",
+                "H-06008__HD_camera_1_002",
+                "D-03012__HD_camera_1_001",
+                "HD-647__HD_camera_1_001",
+                "L-06020__HD_camera_1_003",
+                "L-06020__HD_camera_1_004",
+                "L-06020__HD_camera_1_005",
+                "L-06020__HD_camera_1_006",
+                "D-06014__HD_camera_1_001",
+                "HD-615__HD_camera_1_001",
+                "HD-616__HD_camera_1_001",
+                "HD-617__HD_camera_1_001",
+                "HD-618__HD_camera_1_001",
+                "HD-619__HD_camera_1_001",
+                "HD-621__HD_camera_1_001",
+                "HD-622__HD_camera_1_001",
+                "HD-623__HD_camera_1_001",
+                "HD-624__HD_camera_1_001",
+                "HD-624__HD_camera_1_002",
+                "HD-624__HD_camera_1_003",
+                "HD-624__HD_camera_1_004",
+                "HD-624__HD_camera_1_005",
+                "HD-624__HD_camera_1_006",
+                "HD-624__HD_camera_1_007",
+                "HD-624__HD_camera_1_008",
+                "HD-625__HD_camera_1_001",
+                "R-113__HD_camera_1_001",
+                "HD-620__HD_camera_1_001",
+                "L-06008__HD_camera_1_001",
+                "L-06008__HD_camera_1_002",
+                "HD-626__HD_camera_1_001",
+                "HD-627__HD_camera_1_001",
+                "L-06025__HD_camera_1_001",
+                "L-06025__HD_camera_1_002",
+                "L-06025__HD_camera_1_003",
+                "L-06025__HD_camera_1_004",
+                "HD-628__HD_camera_1_001",
+                "HD-629__HD_camera_1_001",
+                "HD-630__HD_camera_1_001",
+                "OR-1503__HD_camera_1_001",
+                "HD-631__HD_camera_1_001",
+                "HD-632__HD_camera_1_001",
+                "HD-633__HD_camera_1_001",
+                "HD-634__HD_camera_1_001",
+                "HD-634__HD_camera_1_002",
+                "HD-634__HD_camera_1_003",
+                "HD-635__HD_camera_1_001",
+                "L-06016__HD_camera_1_001",
+                "L-06016__HD_camera_1_002",
+                "L-06016__HD_camera_1_003",
+                "HD-636__HD_camera_1_001",
+                "HD-638__HD_camera_1_001",
+                "HD-638__HD_camera_1_002",
+                "HD-640__HD_camera_1_001",
+                "HD-637__HD_camera_1_001",
+                "HD-637__HD_camera_1_002",
+                "HD-639__HD_camera_1_001",
+                "HD-639__HD_camera_1_002",
+                "HD-639__HD_camera_1_003",
+                "HD-639__HD_camera_1_004",
+                "L-06012__HD_camera_1_001",
+                "L-06012__HD_camera_1_002",
+                "L-06012__HD_camera_1_003",
+                "L-06012__HD_camera_1_004"
+              ],
+              "offsets": {},
+              "direction": [
+                0.45,
+                0.55,
+                1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ],
+              "context_padding": 0.02
+            }
+          ]
+        },
+        {
+          "title": "Camera housing",
+          "goal": "Slide the housing onto the saddle.",
+          "slots": [
+            "HD-648__HD_camera_1_001",
+            "L-06016__HD_camera_1_004",
+            "L-06016__HD_camera_1_005",
+            "L-06016__HD_camera_1_006",
+            "L-06016__HD_camera_1_007",
+            "H-06016__HD_camera_1_003",
+            "H-06016__HD_camera_1_004"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "HD-648__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "L-06016__HD_camera_1_004",
+                "L-06016__HD_camera_1_005",
+                "L-06016__HD_camera_1_006",
+                "L-06016__HD_camera_1_007"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "H-06016__HD_camera_1_003",
+                "H-06016__HD_camera_1_004"
+              ]
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Camera housing",
+              "sources": [
+                "HD-648__HD_camera_1_001",
+                "L-06016__HD_camera_1_004",
+                "L-06016__HD_camera_1_005",
+                "L-06016__HD_camera_1_006",
+                "L-06016__HD_camera_1_007",
+                "H-06016__HD_camera_1_003",
+                "H-06016__HD_camera_1_004"
+              ],
+              "context": [
+                "HD-601__HD_camera_1_001",
+                "HD-602__HD_camera_1_001",
+                "R-38__HD_camera_1_001",
+                "HD-603__HD_camera_1_001",
+                "HD-604__HD_camera_1_001",
+                "HD-605__HD_camera_1_001",
+                "L-06010__HD_camera_1_001",
+                "L-06010__HD_camera_1_002",
+                "HD-607__HD_camera_1_001",
+                "HD-607__HD_camera_1_002",
+                "HD-608__HD_camera_1_001",
+                "HD-609__HD_camera_1_001",
+                "HD-609__HD_camera_1_002",
+                "R-78__HD_camera_1_001",
+                "HD-610__HD_camera_1_001",
+                "HD-611__HD_camera_1_001",
+                "HD-606__HD_camera_1_001",
+                "L-06020__HD_camera_1_001",
+                "L-06020__HD_camera_1_002",
+                "HD-612__HD_camera_1_001",
+                "H-06016__HD_camera_1_001",
+                "H-06016__HD_camera_1_002",
+                "HD-613__HD_camera_1_001",
+                "HD-614__HD_camera_1_001",
+                "HD-620-T__HD_camera_1_001",
+                "H-06008__HD_camera_1_001",
+                "H-06008__HD_camera_1_002",
+                "D-03012__HD_camera_1_001",
+                "HD-647__HD_camera_1_001",
+                "L-06020__HD_camera_1_003",
+                "L-06020__HD_camera_1_004",
+                "L-06020__HD_camera_1_005",
+                "L-06020__HD_camera_1_006",
+                "D-06014__HD_camera_1_001",
+                "HD-615__HD_camera_1_001",
+                "HD-616__HD_camera_1_001",
+                "HD-617__HD_camera_1_001",
+                "HD-618__HD_camera_1_001",
+                "HD-619__HD_camera_1_001",
+                "HD-621__HD_camera_1_001",
+                "HD-622__HD_camera_1_001",
+                "HD-623__HD_camera_1_001",
+                "HD-624__HD_camera_1_001",
+                "HD-624__HD_camera_1_002",
+                "HD-624__HD_camera_1_003",
+                "HD-624__HD_camera_1_004",
+                "HD-624__HD_camera_1_005",
+                "HD-624__HD_camera_1_006",
+                "HD-624__HD_camera_1_007",
+                "HD-624__HD_camera_1_008",
+                "HD-625__HD_camera_1_001",
+                "R-113__HD_camera_1_001",
+                "HD-620__HD_camera_1_001",
+                "L-06008__HD_camera_1_001",
+                "L-06008__HD_camera_1_002",
+                "HD-626__HD_camera_1_001",
+                "HD-627__HD_camera_1_001",
+                "L-06025__HD_camera_1_001",
+                "L-06025__HD_camera_1_002",
+                "L-06025__HD_camera_1_003",
+                "L-06025__HD_camera_1_004",
+                "HD-628__HD_camera_1_001",
+                "HD-629__HD_camera_1_001",
+                "HD-630__HD_camera_1_001",
+                "OR-1503__HD_camera_1_001",
+                "HD-631__HD_camera_1_001",
+                "HD-632__HD_camera_1_001",
+                "HD-633__HD_camera_1_001",
+                "HD-634__HD_camera_1_001",
+                "HD-634__HD_camera_1_002",
+                "HD-634__HD_camera_1_003",
+                "HD-635__HD_camera_1_001",
+                "L-06016__HD_camera_1_001",
+                "L-06016__HD_camera_1_002",
+                "L-06016__HD_camera_1_003",
+                "HD-636__HD_camera_1_001",
+                "HD-638__HD_camera_1_001",
+                "HD-638__HD_camera_1_002",
+                "HD-640__HD_camera_1_001",
+                "HD-637__HD_camera_1_001",
+                "HD-637__HD_camera_1_002",
+                "HD-639__HD_camera_1_001",
+                "HD-639__HD_camera_1_002",
+                "HD-639__HD_camera_1_003",
+                "HD-639__HD_camera_1_004",
+                "L-06012__HD_camera_1_001",
+                "L-06012__HD_camera_1_002",
+                "L-06012__HD_camera_1_003",
+                "L-06012__HD_camera_1_004",
+                "HD-620__HD_camera_1_002",
+                "L-06006__HD_camera_1_001",
+                "L-06006__HD_camera_1_002",
+                "HD-641__HD_camera_1_001",
+                "HD-642__HD_camera_1_001",
+                "R-19__HD_camera_1_001",
+                "HD-643__HD_camera_1_001",
+                "N-08__HD_camera_1_001",
+                "HD-644__HD_camera_1_001",
+                "HD-645__HD_camera_1_001",
+                "HD-646__HD_camera_1_001"
+              ],
+              "offsets": {},
+              "direction": [
+                0.45,
+                0.55,
+                -1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ],
+              "context_padding": 0.02
+            }
+          ]
+        },
+        {
+          "title": "Ring of lamps",
+          "goal": "Lay the lamp strips and fit the rim.",
+          "slots": [
+            "HD-649__HD_camera_1_001",
+            "L-06012__HD_camera_1_005",
+            "L-06012__HD_camera_1_006",
+            "L-06012__HD_camera_1_007",
+            "L-06012__HD_camera_1_008",
+            "OR-164__HD_camera_1_001",
+            "HD-654__HD_camera_1_001",
+            "HD-651__HD_camera_1_001",
+            "HD-651__HD_camera_1_002",
+            "HD-651__HD_camera_1_003",
+            "HD-651__HD_camera_1_004",
+            "HD-651__HD_camera_1_005",
+            "HD-651__HD_camera_1_006",
+            "HD-652__HD_camera_1_001",
+            "HD-653__HD_camera_1_001",
+            "HD-655__HD_camera_1_001"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "HD-649__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "L-06012__HD_camera_1_005",
+                "L-06012__HD_camera_1_006",
+                "L-06012__HD_camera_1_007",
+                "L-06012__HD_camera_1_008"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "OR-164__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-654__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-651__HD_camera_1_001",
+                "HD-651__HD_camera_1_002",
+                "HD-651__HD_camera_1_003",
+                "HD-651__HD_camera_1_004",
+                "HD-651__HD_camera_1_005",
+                "HD-651__HD_camera_1_006"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-652__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-653__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-655__HD_camera_1_001"
+              ]
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Ring of lamps",
+              "sources": [
+                "HD-649__HD_camera_1_001",
+                "L-06012__HD_camera_1_005",
+                "L-06012__HD_camera_1_006",
+                "L-06012__HD_camera_1_007",
+                "L-06012__HD_camera_1_008",
+                "OR-164__HD_camera_1_001",
+                "HD-654__HD_camera_1_001",
+                "HD-651__HD_camera_1_001",
+                "HD-651__HD_camera_1_002",
+                "HD-651__HD_camera_1_003",
+                "HD-651__HD_camera_1_004",
+                "HD-651__HD_camera_1_005",
+                "HD-651__HD_camera_1_006",
+                "HD-652__HD_camera_1_001",
+                "HD-653__HD_camera_1_001",
+                "HD-655__HD_camera_1_001"
+              ],
+              "context": [
+                "HD-601__HD_camera_1_001",
+                "HD-602__HD_camera_1_001",
+                "R-38__HD_camera_1_001",
+                "HD-603__HD_camera_1_001",
+                "HD-604__HD_camera_1_001",
+                "HD-605__HD_camera_1_001",
+                "L-06010__HD_camera_1_001",
+                "L-06010__HD_camera_1_002",
+                "HD-607__HD_camera_1_001",
+                "HD-607__HD_camera_1_002",
+                "HD-608__HD_camera_1_001",
+                "HD-609__HD_camera_1_001",
+                "HD-609__HD_camera_1_002",
+                "R-78__HD_camera_1_001",
+                "HD-610__HD_camera_1_001",
+                "HD-611__HD_camera_1_001",
+                "HD-606__HD_camera_1_001",
+                "L-06020__HD_camera_1_001",
+                "L-06020__HD_camera_1_002",
+                "HD-612__HD_camera_1_001",
+                "H-06016__HD_camera_1_001",
+                "H-06016__HD_camera_1_002",
+                "HD-613__HD_camera_1_001",
+                "HD-614__HD_camera_1_001",
+                "HD-620-T__HD_camera_1_001",
+                "H-06008__HD_camera_1_001",
+                "H-06008__HD_camera_1_002",
+                "D-03012__HD_camera_1_001",
+                "HD-647__HD_camera_1_001",
+                "L-06020__HD_camera_1_003",
+                "L-06020__HD_camera_1_004",
+                "L-06020__HD_camera_1_005",
+                "L-06020__HD_camera_1_006",
+                "D-06014__HD_camera_1_001",
+                "HD-615__HD_camera_1_001",
+                "HD-616__HD_camera_1_001",
+                "HD-617__HD_camera_1_001",
+                "HD-618__HD_camera_1_001",
+                "HD-619__HD_camera_1_001",
+                "HD-621__HD_camera_1_001",
+                "HD-622__HD_camera_1_001",
+                "HD-623__HD_camera_1_001",
+                "HD-624__HD_camera_1_001",
+                "HD-624__HD_camera_1_002",
+                "HD-624__HD_camera_1_003",
+                "HD-624__HD_camera_1_004",
+                "HD-624__HD_camera_1_005",
+                "HD-624__HD_camera_1_006",
+                "HD-624__HD_camera_1_007",
+                "HD-624__HD_camera_1_008",
+                "HD-625__HD_camera_1_001",
+                "R-113__HD_camera_1_001",
+                "HD-620__HD_camera_1_001",
+                "L-06008__HD_camera_1_001",
+                "L-06008__HD_camera_1_002",
+                "HD-626__HD_camera_1_001",
+                "HD-627__HD_camera_1_001",
+                "L-06025__HD_camera_1_001",
+                "L-06025__HD_camera_1_002",
+                "L-06025__HD_camera_1_003",
+                "L-06025__HD_camera_1_004",
+                "HD-628__HD_camera_1_001",
+                "HD-629__HD_camera_1_001",
+                "HD-630__HD_camera_1_001",
+                "OR-1503__HD_camera_1_001",
+                "HD-631__HD_camera_1_001",
+                "HD-632__HD_camera_1_001",
+                "HD-633__HD_camera_1_001",
+                "HD-634__HD_camera_1_001",
+                "HD-634__HD_camera_1_002",
+                "HD-634__HD_camera_1_003",
+                "HD-635__HD_camera_1_001",
+                "L-06016__HD_camera_1_001",
+                "L-06016__HD_camera_1_002",
+                "L-06016__HD_camera_1_003",
+                "HD-636__HD_camera_1_001",
+                "HD-638__HD_camera_1_001",
+                "HD-638__HD_camera_1_002",
+                "HD-640__HD_camera_1_001",
+                "HD-637__HD_camera_1_001",
+                "HD-637__HD_camera_1_002",
+                "HD-639__HD_camera_1_001",
+                "HD-639__HD_camera_1_002",
+                "HD-639__HD_camera_1_003",
+                "HD-639__HD_camera_1_004",
+                "L-06012__HD_camera_1_001",
+                "L-06012__HD_camera_1_002",
+                "L-06012__HD_camera_1_003",
+                "L-06012__HD_camera_1_004",
+                "HD-620__HD_camera_1_002",
+                "L-06006__HD_camera_1_001",
+                "L-06006__HD_camera_1_002",
+                "HD-641__HD_camera_1_001",
+                "HD-642__HD_camera_1_001",
+                "R-19__HD_camera_1_001",
+                "HD-643__HD_camera_1_001",
+                "N-08__HD_camera_1_001",
+                "HD-644__HD_camera_1_001",
+                "HD-645__HD_camera_1_001",
+                "HD-646__HD_camera_1_001",
+                "HD-648__HD_camera_1_001",
+                "L-06016__HD_camera_1_004",
+                "L-06016__HD_camera_1_005",
+                "L-06016__HD_camera_1_006",
+                "L-06016__HD_camera_1_007",
+                "H-06016__HD_camera_1_003",
+                "H-06016__HD_camera_1_004"
+              ],
+              "offsets": {},
+              "direction": [
+                0.45,
+                0.55,
+                -1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ],
+              "context_padding": 0.02
+            }
+          ]
+        },
+        {
+          "title": "Signal board",
+          "goal": "Plug the cables into the signal board.",
+          "slots": [
+            "HD-657__HD_camera_1_001",
+            "HD-657__HD_camera_1_002",
+            "HD-657__HD_camera_1_003",
+            "HD-656__HD_camera_1_001",
+            "HD-650__HD_camera_1_001",
+            "HD-659__HD_camera_1_001",
+            "HD-659__HD_camera_1_002",
+            "HD-659__HD_camera_1_003",
+            "HD-659__HD_camera_1_004",
+            "HD-659__HD_camera_1_005"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "HD-657__HD_camera_1_001",
+                "HD-657__HD_camera_1_002",
+                "HD-657__HD_camera_1_003"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-656__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-650__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-659__HD_camera_1_001",
+                "HD-659__HD_camera_1_002",
+                "HD-659__HD_camera_1_003",
+                "HD-659__HD_camera_1_004",
+                "HD-659__HD_camera_1_005"
+              ]
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Signal board",
+              "sources": [
+                "HD-657__HD_camera_1_001",
+                "HD-657__HD_camera_1_002",
+                "HD-657__HD_camera_1_003",
+                "HD-656__HD_camera_1_001",
+                "HD-650__HD_camera_1_001",
+                "HD-659__HD_camera_1_001",
+                "HD-659__HD_camera_1_002",
+                "HD-659__HD_camera_1_003",
+                "HD-659__HD_camera_1_004",
+                "HD-659__HD_camera_1_005"
+              ],
+              "context": [
+                "HD-601__HD_camera_1_001",
+                "HD-602__HD_camera_1_001",
+                "R-38__HD_camera_1_001",
+                "HD-603__HD_camera_1_001",
+                "HD-604__HD_camera_1_001",
+                "HD-605__HD_camera_1_001",
+                "L-06010__HD_camera_1_001",
+                "L-06010__HD_camera_1_002",
+                "HD-607__HD_camera_1_001",
+                "HD-607__HD_camera_1_002",
+                "HD-608__HD_camera_1_001",
+                "HD-609__HD_camera_1_001",
+                "HD-609__HD_camera_1_002",
+                "R-78__HD_camera_1_001",
+                "HD-610__HD_camera_1_001",
+                "HD-611__HD_camera_1_001",
+                "HD-606__HD_camera_1_001",
+                "L-06020__HD_camera_1_001",
+                "L-06020__HD_camera_1_002",
+                "HD-612__HD_camera_1_001",
+                "H-06016__HD_camera_1_001",
+                "H-06016__HD_camera_1_002",
+                "HD-613__HD_camera_1_001",
+                "HD-614__HD_camera_1_001",
+                "HD-620-T__HD_camera_1_001",
+                "H-06008__HD_camera_1_001",
+                "H-06008__HD_camera_1_002",
+                "D-03012__HD_camera_1_001",
+                "HD-647__HD_camera_1_001",
+                "L-06020__HD_camera_1_003",
+                "L-06020__HD_camera_1_004",
+                "L-06020__HD_camera_1_005",
+                "L-06020__HD_camera_1_006",
+                "D-06014__HD_camera_1_001",
+                "HD-615__HD_camera_1_001",
+                "HD-616__HD_camera_1_001",
+                "HD-617__HD_camera_1_001",
+                "HD-618__HD_camera_1_001",
+                "HD-619__HD_camera_1_001",
+                "HD-621__HD_camera_1_001",
+                "HD-622__HD_camera_1_001",
+                "HD-623__HD_camera_1_001",
+                "HD-624__HD_camera_1_001",
+                "HD-624__HD_camera_1_002",
+                "HD-624__HD_camera_1_003",
+                "HD-624__HD_camera_1_004",
+                "HD-624__HD_camera_1_005",
+                "HD-624__HD_camera_1_006",
+                "HD-624__HD_camera_1_007",
+                "HD-624__HD_camera_1_008",
+                "HD-625__HD_camera_1_001",
+                "R-113__HD_camera_1_001",
+                "HD-620__HD_camera_1_001",
+                "L-06008__HD_camera_1_001",
+                "L-06008__HD_camera_1_002",
+                "HD-626__HD_camera_1_001",
+                "HD-627__HD_camera_1_001",
+                "L-06025__HD_camera_1_001",
+                "L-06025__HD_camera_1_002",
+                "L-06025__HD_camera_1_003",
+                "L-06025__HD_camera_1_004",
+                "HD-628__HD_camera_1_001",
+                "HD-629__HD_camera_1_001",
+                "HD-630__HD_camera_1_001",
+                "OR-1503__HD_camera_1_001",
+                "HD-631__HD_camera_1_001",
+                "HD-632__HD_camera_1_001",
+                "HD-633__HD_camera_1_001",
+                "HD-634__HD_camera_1_001",
+                "HD-634__HD_camera_1_002",
+                "HD-634__HD_camera_1_003",
+                "HD-635__HD_camera_1_001",
+                "L-06016__HD_camera_1_001",
+                "L-06016__HD_camera_1_002",
+                "L-06016__HD_camera_1_003",
+                "HD-636__HD_camera_1_001",
+                "HD-638__HD_camera_1_001",
+                "HD-638__HD_camera_1_002",
+                "HD-640__HD_camera_1_001",
+                "HD-637__HD_camera_1_001",
+                "HD-637__HD_camera_1_002",
+                "HD-639__HD_camera_1_001",
+                "HD-639__HD_camera_1_002",
+                "HD-639__HD_camera_1_003",
+                "HD-639__HD_camera_1_004",
+                "L-06012__HD_camera_1_001",
+                "L-06012__HD_camera_1_002",
+                "L-06012__HD_camera_1_003",
+                "L-06012__HD_camera_1_004",
+                "HD-620__HD_camera_1_002",
+                "L-06006__HD_camera_1_001",
+                "L-06006__HD_camera_1_002",
+                "HD-641__HD_camera_1_001",
+                "HD-642__HD_camera_1_001",
+                "R-19__HD_camera_1_001",
+                "HD-643__HD_camera_1_001",
+                "N-08__HD_camera_1_001",
+                "HD-644__HD_camera_1_001",
+                "HD-645__HD_camera_1_001",
+                "HD-646__HD_camera_1_001",
+                "HD-648__HD_camera_1_001",
+                "L-06016__HD_camera_1_004",
+                "L-06016__HD_camera_1_005",
+                "L-06016__HD_camera_1_006",
+                "L-06016__HD_camera_1_007",
+                "H-06016__HD_camera_1_003",
+                "H-06016__HD_camera_1_004",
+                "HD-649__HD_camera_1_001",
+                "L-06012__HD_camera_1_005",
+                "L-06012__HD_camera_1_006",
+                "L-06012__HD_camera_1_007",
+                "L-06012__HD_camera_1_008",
+                "OR-164__HD_camera_1_001",
+                "HD-654__HD_camera_1_001",
+                "HD-651__HD_camera_1_001",
+                "HD-651__HD_camera_1_002",
+                "HD-651__HD_camera_1_003",
+                "HD-651__HD_camera_1_004",
+                "HD-651__HD_camera_1_005",
+                "HD-651__HD_camera_1_006",
+                "HD-652__HD_camera_1_001",
+                "HD-653__HD_camera_1_001",
+                "HD-655__HD_camera_1_001"
+              ],
+              "offsets": {},
+              "direction": [
+                0.45,
+                0.55,
+                1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ],
+              "context_padding": 0.02
+            }
+          ]
+        },
+        {
+          "title": "Camera rear cap, and a first look",
+          "goal": "Seal the cap and test the eye.",
+          "slots": [
+            "OR-169__HD_camera_1_001",
+            "HD-658__HD_camera_1_001",
+            "L-06016__HD_camera_1_008",
+            "L-06016__HD_camera_1_009",
+            "L-06016__HD_camera_1_010",
+            "L-06016__HD_camera_1_011"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "OR-169__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-658__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "L-06016__HD_camera_1_008",
+                "L-06016__HD_camera_1_009",
+                "L-06016__HD_camera_1_010",
+                "L-06016__HD_camera_1_011"
+              ]
+            },
+            {
+              "op": "operate",
+              "machine": "eye_drive",
+              "command": "run",
+              "completed_by": {
+                "machine": "eye_drive",
+                "owner": "@self",
+                "turned": "run"
+              }
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Camera rear cap, and a first look",
+              "sources": [
+                "OR-169__HD_camera_1_001",
+                "HD-658__HD_camera_1_001",
+                "L-06016__HD_camera_1_008",
+                "L-06016__HD_camera_1_009",
+                "L-06016__HD_camera_1_010",
+                "L-06016__HD_camera_1_011"
+              ],
+              "context": [
+                "HD-601__HD_camera_1_001",
+                "HD-602__HD_camera_1_001",
+                "R-38__HD_camera_1_001",
+                "HD-603__HD_camera_1_001",
+                "HD-604__HD_camera_1_001",
+                "HD-605__HD_camera_1_001",
+                "L-06010__HD_camera_1_001",
+                "L-06010__HD_camera_1_002",
+                "HD-607__HD_camera_1_001",
+                "HD-607__HD_camera_1_002",
+                "HD-608__HD_camera_1_001",
+                "HD-609__HD_camera_1_001",
+                "HD-609__HD_camera_1_002",
+                "R-78__HD_camera_1_001",
+                "HD-610__HD_camera_1_001",
+                "HD-611__HD_camera_1_001",
+                "HD-606__HD_camera_1_001",
+                "L-06020__HD_camera_1_001",
+                "L-06020__HD_camera_1_002",
+                "HD-612__HD_camera_1_001",
+                "H-06016__HD_camera_1_001",
+                "H-06016__HD_camera_1_002",
+                "HD-613__HD_camera_1_001",
+                "HD-614__HD_camera_1_001",
+                "HD-620-T__HD_camera_1_001",
+                "H-06008__HD_camera_1_001",
+                "H-06008__HD_camera_1_002",
+                "D-03012__HD_camera_1_001",
+                "HD-647__HD_camera_1_001",
+                "L-06020__HD_camera_1_003",
+                "L-06020__HD_camera_1_004",
+                "L-06020__HD_camera_1_005",
+                "L-06020__HD_camera_1_006",
+                "D-06014__HD_camera_1_001",
+                "HD-615__HD_camera_1_001",
+                "HD-616__HD_camera_1_001",
+                "HD-617__HD_camera_1_001",
+                "HD-618__HD_camera_1_001",
+                "HD-619__HD_camera_1_001",
+                "HD-621__HD_camera_1_001",
+                "HD-622__HD_camera_1_001",
+                "HD-623__HD_camera_1_001",
+                "HD-624__HD_camera_1_001",
+                "HD-624__HD_camera_1_002",
+                "HD-624__HD_camera_1_003",
+                "HD-624__HD_camera_1_004",
+                "HD-624__HD_camera_1_005",
+                "HD-624__HD_camera_1_006",
+                "HD-624__HD_camera_1_007",
+                "HD-624__HD_camera_1_008",
+                "HD-625__HD_camera_1_001",
+                "R-113__HD_camera_1_001",
+                "HD-620__HD_camera_1_001",
+                "L-06008__HD_camera_1_001",
+                "L-06008__HD_camera_1_002",
+                "HD-626__HD_camera_1_001",
+                "HD-627__HD_camera_1_001",
+                "L-06025__HD_camera_1_001",
+                "L-06025__HD_camera_1_002",
+                "L-06025__HD_camera_1_003",
+                "L-06025__HD_camera_1_004",
+                "HD-628__HD_camera_1_001",
+                "HD-629__HD_camera_1_001",
+                "HD-630__HD_camera_1_001",
+                "OR-1503__HD_camera_1_001",
+                "HD-631__HD_camera_1_001",
+                "HD-632__HD_camera_1_001",
+                "HD-633__HD_camera_1_001",
+                "HD-634__HD_camera_1_001",
+                "HD-634__HD_camera_1_002",
+                "HD-634__HD_camera_1_003",
+                "HD-635__HD_camera_1_001",
+                "L-06016__HD_camera_1_001",
+                "L-06016__HD_camera_1_002",
+                "L-06016__HD_camera_1_003",
+                "HD-636__HD_camera_1_001",
+                "HD-638__HD_camera_1_001",
+                "HD-638__HD_camera_1_002",
+                "HD-640__HD_camera_1_001",
+                "HD-637__HD_camera_1_001",
+                "HD-637__HD_camera_1_002",
+                "HD-639__HD_camera_1_001",
+                "HD-639__HD_camera_1_002",
+                "HD-639__HD_camera_1_003",
+                "HD-639__HD_camera_1_004",
+                "L-06012__HD_camera_1_001",
+                "L-06012__HD_camera_1_002",
+                "L-06012__HD_camera_1_003",
+                "L-06012__HD_camera_1_004",
+                "HD-620__HD_camera_1_002",
+                "L-06006__HD_camera_1_001",
+                "L-06006__HD_camera_1_002",
+                "HD-641__HD_camera_1_001",
+                "HD-642__HD_camera_1_001",
+                "R-19__HD_camera_1_001",
+                "HD-643__HD_camera_1_001",
+                "N-08__HD_camera_1_001",
+                "HD-644__HD_camera_1_001",
+                "HD-645__HD_camera_1_001",
+                "HD-646__HD_camera_1_001",
+                "HD-648__HD_camera_1_001",
+                "L-06016__HD_camera_1_004",
+                "L-06016__HD_camera_1_005",
+                "L-06016__HD_camera_1_006",
+                "L-06016__HD_camera_1_007",
+                "H-06016__HD_camera_1_003",
+                "H-06016__HD_camera_1_004",
+                "HD-649__HD_camera_1_001",
+                "L-06012__HD_camera_1_005",
+                "L-06012__HD_camera_1_006",
+                "L-06012__HD_camera_1_007",
+                "L-06012__HD_camera_1_008",
+                "OR-164__HD_camera_1_001",
+                "HD-654__HD_camera_1_001",
+                "HD-651__HD_camera_1_001",
+                "HD-651__HD_camera_1_002",
+                "HD-651__HD_camera_1_003",
+                "HD-651__HD_camera_1_004",
+                "HD-651__HD_camera_1_005",
+                "HD-651__HD_camera_1_006",
+                "HD-652__HD_camera_1_001",
+                "HD-653__HD_camera_1_001",
+                "HD-655__HD_camera_1_001",
+                "HD-657__HD_camera_1_001",
+                "HD-657__HD_camera_1_002",
+                "HD-657__HD_camera_1_003",
+                "HD-656__HD_camera_1_001",
+                "HD-650__HD_camera_1_001",
+                "HD-659__HD_camera_1_001",
+                "HD-659__HD_camera_1_002",
+                "HD-659__HD_camera_1_003",
+                "HD-659__HD_camera_1_004",
+                "HD-659__HD_camera_1_005"
+              ],
+              "offsets": {},
+              "direction": [
+                0.45,
+                0.55,
+                1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ],
+              "context_padding": 0.02
+            }
+          ]
+        }
+      ],
+      "triggers": {
+        "lift": "HD-607__HD_camera_1_002",
+        "turn": "HD-611__HD_camera_1_001",
+        "wind": "D-03012__HD_camera_1_001",
+        "close": "R-113__HD_camera_1_001",
+        "focus": "N-08__HD_camera_1_001",
+        "run": "L-06016__HD_camera_1_011"
+      }
+    }
+  },
+  "builds": [
+    {
+      "id": "head_eye",
+      "definition": "head_eye",
+      "label": "Robot's eye",
+      "base": "HD-601__HD_camera_1_001",
+      "home": [
+        0,
+        0,
+        0
+      ],
+      "home_rotation_degrees": [
+        0,
+        0,
+        0
+      ],
+      "home_shelf": true,
+      "home_forward": 0
+    }
+  ],
+  "supports": {},
+  "items": [],
+  "sources": {}
+}

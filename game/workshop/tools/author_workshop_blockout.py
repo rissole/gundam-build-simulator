@@ -519,6 +519,11 @@ def parts_hall():
                 k, length = n-1-j, faces[n-1-j][2]
                 assert not (i == k and a0 < length-b0-1e-6 and length-b1 < a1-1e-6), ("parts hall run full", group)
         out["columns"] += [c[3] for c in ahead]+[c[3] for c in behind]
+    # Aisle six continues straight into two partly stocked drawer banks.
+    # Keep every occupied front. Large rings and the barrel need a wide one.
+    eye = json.loads((ASSETS/"head/head-parts.json").read_text())
+    sizes = {part["family"]: sorted(part["collision_shapes"][0]["size"]) for part in eye["parts"].values()}
+    large = sorted(sizes, key=lambda n: max(sizes[n][0]/.1, sizes[n][1]/.135), reverse=True)[:22]
     # The power core's door parts, in the open half of aisle 2's east side.
     depth, modules = core_storage.STOCK["2E"]
     _, face, _, place = _runs([aisles["foot_2"]])[0]
@@ -573,6 +578,12 @@ def parts_hall():
         if column["type"] == "P" and column["families"][0]:
             # Panel fronts face source -Z. Turn them toward the aisle and lean back.
             out["rotations"][column["families"][0]] = wiring.get("rack_rotations", {}).get(column["families"][0], [out["panel_lean_degrees"],180,0])
+    for depth, families in ((-9.85, [n for n in sizes if n not in large]), (-10.65, large)):
+        bank = next(c for c in out["columns"] if c["section"] == "chest" and c["face"] == "west" and c["z0"] == depth)
+        free = [i for i, f in enumerate(bank["families"]) if not f]
+        assert len(free) >= len(families)
+        for i, number in zip(free, families):
+            bank["families"][i] = number
     shelved = core_storage.shelved() | chest_storage.shelved() | leg_engine_storage.shelved()
     shelved.update(core_storage.shelved(json.loads((ASSETS / "boosters/band.json").read_text()),author_band.BAYS))
     pumps = json.loads((ASSETS / "boosters/pump.json").read_text())

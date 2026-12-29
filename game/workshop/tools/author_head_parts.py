@@ -24,7 +24,7 @@ OUT = GAME / "assets/head"
 REST = OUT / "rest"
 MODELS = ROOT / "models/head"
 DATUM = 15.40
-STOCK = set()  # (sub, page) pairs. Only pages with all their models may enter.
+STOCK = {("camera", page) for page in "foot table worm saddle lens leaves iris irismotor barrel sensor rods focus housing lamps signal cap".split()}
 from author_core_parts import godot, text, to_quaternion
 from glb_io import read, refinish, subset
 from parts_models import CARRY, Mesh, POCKET_KG, box_miss, flat, publish
@@ -59,7 +59,7 @@ NAMES = {
     "HD-602": "Main cable", "HD-626": "14-tooth gear", "HD-643": "32-tooth gear",
     "HD-644": "20-tooth gear", "HD-688": "Prism gear", "HD-699": "Finder cap",
     "HD-701": "Bridge plate", "HD-756": "Connector board", "HD-786": "Fan core",
-    "H-10020": "M10 flanged bolt", "R-5012": "Flat rivet", "P-3016": "Spring pin",
+    "H-10020F": "M10 flanged bolt", "H-10020": "M10 flanged bolt", "R-5012": "Flat rivet", "P-3016": "Spring pin",
     "B-008": "Steel ball", "G-10008": "M10 set screw",
 }
 
@@ -94,6 +94,8 @@ def local(v):
 
 def models():
     files, meshes = {}, defaultdict(list)
+    # Joined exports own their drawings. The separate hardware set still
+    # supplies drawings absent from the joined set.
     for path in [*sorted((MODELS / "output").glob("*.glb")), ROOT / "models/hardware/output/head.glb"]:
         name = "head_hardware" if path.stem == "head" else path.stem
         files[name] = path
@@ -101,7 +103,9 @@ def models():
         for node in data["nodes"]:
             if "mesh" in node and not node["name"].endswith("__home"):
                 mesh = Mesh(name, data, blob, node)
-                meshes[mesh.number].append(mesh)
+                if name == "head_hardware" and mesh.number not in {"L-08050","L-10030","L-08070","HD-208","L-12100"}:
+                    continue
+                meshes["HD-693" if mesh.number in D.CABLE_ROUTES.values() else mesh.number].append(mesh)
     return files, meshes
 
 
@@ -196,7 +200,10 @@ def author():
                     models={}, shared_kinds={}, parts={}, sources={}, missing={}, ways={}, order=[], fits=[])
     stock, rest = packet(), packet()
     rest.update(gear={}, stand=[], parked=[], motions=motions)
-    stock.update(items=[], floor=[])
+    stock.update(items=[], floor=[], motions={"camera_1": motions["camera_1"]})
+    # The chest and boosters reserve these numbers but have no live drawer yet.
+    for number in ("L-06020", "L-06016", "L-06012", "N-08"):
+        existing.pop(number, None)
     nodes = defaultdict(set)
     for section, sub, g, on, numbers in pages():
         doc = stock if (sub, g.id) in STOCK else rest
@@ -290,9 +297,9 @@ if __name__ == "__main__":
             raise SystemExit("Stale head stock")
         (OUT/"head-parts.json").unlink()
     wrong = {n: mm for n, mm in errors.items() if mm > 13}
+    publish(files, (OUT, REST), options.check, Path(__file__).name)
     if wrong:
         raise ValueError(("Mesh outside design box tolerance (mm)", wrong))
-    publish(files, (OUT, REST), options.check, Path(__file__).name)
     print("Largest box differences (mm)", errors.most_common(12))
     missing = sorted({r["family"] for r in rest["missing"].values()})
     print(len(rest["sources"]), "modelled,", len(rest["missing"]), "missing pieces in", len(missing), "numbers")

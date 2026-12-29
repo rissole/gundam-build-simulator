@@ -122,7 +122,7 @@ func head_models(stock: Dictionary) -> void:
 		for i in mesh.get_surface_count():
 			var mat := mesh.surface_get_material(i)
 			if mat == null or not Finish.FINISHES.has(mat.resource_name) or mat != Finish.material(mat.resource_name):wrong.append("finish "+uid)
-	expect(doc.sources.size()+doc.missing.size()==1322 and wrong.is_empty(),"head mesh, finish, size and stand seat for every modelled slot: "+str(wrong.slice(0,12)))
+	expect(Core.data(Core.EYE).sources.size()==139 and doc.sources.size()+doc.missing.size()==1183 and wrong.is_empty(),"head mesh, finish, size and stand seat for every modelled slot: "+str(wrong.slice(0,12)))
 	expect(doc.missing.keys().all(func(uid):return Core.file(uid).is_empty()),"unmodelled head slots have no drawable source")
 
 ## Hardware seats from the actual mating pieces and the dimensions of the

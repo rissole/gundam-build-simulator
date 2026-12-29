@@ -256,19 +256,19 @@ func stage_errors(stage: String) -> Array[String]:
 			for side in ["left","right"]:
 				_need(errors,model.milestone("chest",side+"_pauldron_closed"),"Retain and close the "+side+" pauldron.")
 				_need(errors,_equipment(side+"_pauldron_receiver").operations_released(),"Release the "+side+" arm's joint and digit restraints.")
-		"head_sensors","complete":
+		"head_sensors","head_eye","complete":
 			for uid in ["head_baseplate","head_left","head_right","head_top"]:
 				_need(errors,model.milestone("chest",uid+"_retained") and _equipment(uid+"_receiver").state=="released","Retain "+uid+" and release its magnetic connectors.")
 				_need(errors,game.zones.holder(uid+"_rig").is_empty(),"Stow every magnetic connector of "+uid+".")
 			_need(errors,model.milestone("chest","head_baseplate_connected"),"Connect and clip the central head loom.")
 			_need(errors,model.support_occupant("bulky_fixture").is_empty(),"Clear the heavy module rig.")
-	if stage=="complete":
+	if stage in ["head_eye","complete"]:
 		for uid in ["head_sensors","head_faceplate","head_mask","head_crown"]:
 			_need(errors,model.milestone("chest",uid+"_retained"),"Retain "+uid+".")
 		_need(errors,model.milestone("chest","head_sensors_connected"),"Connect the sensor carrier power/data.")
 		_need(errors,_equipment("head_crown_receiver").state=="released" and game.zones.holder("head_crown_rig").is_empty(),"Release and stow the final crown magnetic connectors.")
 		for side in ["upper","lower"]:_need(errors,model.milestone("left_leg",side+"_engine_secured"),"Secure the "+side+" calf engine.")
-	if stage in ["right_arm","pauldrons","head","head_sensors","complete"]:
+	if stage in ["right_arm","pauldrons","head","head_sensors","head_eye","complete"]:
 		_need(errors,crane.endpoints.values().all(func(end):return end.state=="stowed"),"Stow every arm magnetic connector.")
 	# Supplied progress obeys slot state gates: no filled slot contradicts one.
 	errors.append_array(game.equipment.state_gate_errors())
@@ -316,6 +316,7 @@ func complete(stage: String) -> String:
 		"pauldrons":return _pauldrons()
 		"head":return _head()
 		"head_sensors":return _head_closure()
+		"head_eye":return _supply_eye()
 		"leg_engine":return _bench_engine()
 		"left_calf":return _leg_build("left",true)
 	return stage+": No completion is defined for the last stage."
@@ -1366,3 +1367,9 @@ func _foot_sole() -> String:
 		func():return "" if game.model.assemblies.foot.location=="support:foot_carrier" else "foot: the foot cradle did not hand the foot to the sole support.",
 		func():return _foot_fill("foot",["A"]),
 	])
+
+func _supply_eye() -> String:
+	var error: String = game.automation.suspend_at_station("head_eye","prep3")
+	if error.is_empty():error = fill_whole("head_eye")
+	if not error.is_empty():return error
+	return _equipment("eye_drive").store()

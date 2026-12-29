@@ -25,7 +25,12 @@ def load(path):
 class HeadParts(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.doc = load(REST / "head-rest.json")
+        cls.rest = load(REST / "head-rest.json")
+        cls.eye = load(REST.parent / "head-parts.json")
+        cls.doc = dict(cls.rest)
+        cls.doc["order"] = cls.rest["order"][:22]+cls.eye["order"]+cls.rest["order"][22:]
+        for field in ("parts", "sources", "ways", "shared_kinds"):
+            cls.doc[field] = cls.rest[field] | cls.eye[field]
         cls.records = cls.doc["sources"] | cls.doc["missing"]
 
     def test_current_and_incomplete_until_last_model(self):
@@ -74,9 +79,10 @@ class HeadParts(unittest.TestCase):
         for path in ("chest/chest-parts", "chest/rest/chest-rest", "leg-engine/engine-parts",
                      "boosters/band", "boosters/pump", "boosters/chamber", "boosters/rest/booster-rest"):
             shared.update(json.loads((GAME/f"assets/{path}.json").read_text())["parts"])
+        shared -= {"l-06020", "l-06016", "l-06012", "n-08"}  # Now live in the eye drawers.
         self.assertFalse(shared.intersection(d["parts"]))
         families = {r["family"] for r in self.records.values()}
-        self.assertEqual(len(families), 410)
+        self.assertEqual(len(families), 416)
         for number in families:
             key = d["shared_kinds"].get(number, number.lower())
             if key in shared:
@@ -96,11 +102,18 @@ class HeadParts(unittest.TestCase):
         for number in ("HD-101", "HD-302", "HD-312", "HD-313", "HD-665"):
             self.assertTrue({number+"-R", number+"-L"} <= families)
 
-    def test_models_only_in_rest(self):
-        d = self.doc
+    def test_model_files(self):
+        self.assertEqual(len(self.eye["sources"]), 139)
+        self.assertFalse(self.eye["missing"])
+        self.assertEqual(len(self.eye["parts"]), 78)
+        self.check_models(self.eye, REST.parent)
+        self.check_models(self.rest, REST)
+        d = self.rest
         self.assertNotIn("items", d)
         self.assertIn("assets/head/rest/*", (GAME/"export_presets.cfg").read_text())
-        self.assertEqual({GAME/path[6:] for path in d["models"].values()}, set(REST.glob("*.glb")))
+
+    def check_models(self, d, folder):
+        self.assertEqual({GAME/path[6:] for path in d["models"].values()}, set(folder.glob("*.glb")))
         for model, path in d["models"].items():
             glb = GAME/path[6:]
             self.assertTrue(Path(str(glb)+".import").exists())
@@ -109,7 +122,8 @@ class HeadParts(unittest.TestCase):
             self.assertEqual(set(nodes), used)
             for r in d["sources"].values():
                 if r["model"] == model:
-                    self.assertEqual(nodes[r["node"]]["extras"]["part_id"], r["family"])
+                    number = nodes[r["node"]]["extras"]["part_id"]
+                    self.assertEqual({"HD-693-M":"HD-693", "HD-693-C":"HD-693"}.get(number,number), r["family"])
         self.assertEqual(set(d["models"]), {r["model"] for r in d["sources"].values()})
         for r in d["missing"].values():
             self.assertNotIn("model", r)
