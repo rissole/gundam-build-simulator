@@ -109,7 +109,9 @@ ROUTINE = (
     'swap_hands_mount_test',  # The finished cockpit mount with something in the hands: refused, cut short or used up, each saved and loaded.
     'mount_deck_test',  # Finished mounts carried to the chest's lowered floor and screwed down; the second one swapped on the stand; saved.
     'chest_ribs_crane_input_test',  # The header's halves, the rear forks and the spine foot flown from row A onto the lowered chest; the lift held down while the magnets hang in a load.
-    'chest_ribs_hoist_input_test',  # Rib feet, knees and the spine's head from the shelf over the trolley onto the hoist and in from beside the pit; the pit's edge refused.
+    'chest_ribs_hoist_input_test',  # Rib feet from the shelf over the trolley onto the hoist and in from beside the pit; the pit's edge refused.
+    'chest_knees_hoist_input_test',  # The rib knees by the same way.
+    'chest_spine_hoist_input_test',  # The spine's head by the same way, and the crane's hook over the lift in the hoist's way.
     'chest_ribs_trolley_input_test',  # The rib channels and both sides of the spine from their shelves over the trolley into place beside the pit.
     'chest_ribs_hand_input_test',  # Every pin, washer and screw of the chest's ribs by hand from the chest's own floor; saved.
     'chest_spine_hand_input_test',  # The same for the chest's spine, with its rungs.
@@ -446,6 +448,8 @@ STAGED = {
     'mount_deck_test': 'chest_mounts',
     'chest_ribs_crane_input_test': 'chest_ribs',
     'chest_ribs_hoist_input_test': 'chest_ribs',
+    'chest_knees_hoist_input_test': 'chest_ribs',
+    'chest_spine_hoist_input_test': 'chest_ribs',
     'chest_ribs_trolley_input_test': 'chest_ribs',
     'chest_ribs_hand_input_test': 'chest_ribs',
     'chest_spine_hand_input_test': 'chest_ribs',
