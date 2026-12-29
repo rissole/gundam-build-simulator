@@ -250,7 +250,13 @@ func use() -> void:
 func follow() -> void:
 	if not held:return
 	var eye: Transform3D = mast.game.camera.global_transform
-	var grip := Transform3D(mast.game.player.global_basis,eye*Vector3(.29,-.34,-.94))
+	# Keep the long rear foot pointing away from the carrier. Looking
+	# down may lower a fixture but must not draw it through the chest.
+	var player: Node3D = mast.game.player
+	var at := player.to_local(eye*Vector3(.29,-.34,-.94))
+	at.z = minf(at.z,-.72)
+	var yaw := Basis(Vector3.UP,PI) if mast.swap==0 else Basis.IDENTITY
+	var grip := Transform3D(player.global_basis*yaw,player.to_global(at))
 	pieces[mast.swap].global_transform = grip.translated_local(-CENTRES[mast.swap])
 
 func point(marker: Node) -> void:
