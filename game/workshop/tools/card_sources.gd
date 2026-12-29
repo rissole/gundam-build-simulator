@@ -42,8 +42,7 @@ func _initialize() -> void:
 	quit()
 
 ## Resolve one loose model per schematic kind. Use the same source poses,
-## grouped nodes, cuts and mirrors as the workshop. Existing PNGs come from
-## the dedicated foot, core, chest, engine and booster GLBs.
+## grouped nodes, cuts and mirrors as the workshop, including PNG kinds.
 func export_models(loaded: Dictionary, sources: Dictionary, path: String) -> void:
 	const Models = preload("res://scripts/visual_models.gd")
 	const Finish = preload("res://scripts/robot_kit_finish.gd")
@@ -55,8 +54,8 @@ func export_models(loaded: Dictionary, sources: Dictionary, path: String) -> voi
 	var visual := MeshInstance3D.new()
 	for item in loaded.content.parts:
 		var part: Dictionary = loaded.data.parts[item.kind]
-		var image: String = part.get("catalogue_image","")
-		if not image.ends_with(".svg") or pictures.has(image):continue
+		var image: String = part.get("catalogue_image","res://assets/part-images/"+item.kind+".png")
+		if pictures.has(image.get_file()):continue
 		var uid: String = item.get("source_id",item.instance_id)
 		if Models.part_entry(registry,uid,part.family).is_empty():continue
 		if loaded.content.mirror_sources.has(uid):
@@ -75,7 +74,7 @@ func export_models(loaded: Dictionary, sources: Dictionary, path: String) -> voi
 			surfaces.append([material.resource_name,vertices.size(),indices.size()])
 			output.store_buffer(vertices.to_byte_array())
 			output.store_buffer(indices.to_byte_array())
-		pictures[image.get_file()] = {"offset":offset,"family":part.family,"source":uid,"surfaces":surfaces}
+		pictures[image.get_file()] = {"kind":item.kind,"offset":offset,"family":part.family,"source":uid,"surfaces":surfaces}
 	visual.free()
 	FileAccess.open(path+".json",FileAccess.WRITE).store_string(JSON.stringify({"palette":palette,"pictures":pictures}))
 	quit()

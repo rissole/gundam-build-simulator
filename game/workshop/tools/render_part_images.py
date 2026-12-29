@@ -11,13 +11,14 @@ Core, chest, engine and booster parts bake from their models the same way.
 """
 import argparse, base64, io, json, math, os, struct, subprocess, sys, tempfile
 from pathlib import Path
-from PIL import Image
+import hashlib
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import foot_sources as fs  # noqa: E402
 from glb_io import read  # noqa: E402
 ASSETS = Path(__file__).resolve().parents[1] / 'assets'
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--check', action='store_true')
+parser.add_argument('--pixels', action='store_true', help='Also compare decoded pixels with --check (requires Pillow)')
 filters = parser.add_mutually_exclusive_group()
 for name in ('bands', 'pumps', 'chamber', 'models'):
     filters.add_argument('--'+name+'-only', action='store_true')
@@ -35,9 +36,17 @@ with tempfile.TemporaryDirectory() as tmp:
     geometry = io.BytesIO(prefix.with_suffix('.bin').read_bytes())
 KIT = models['palette']
 
+def png(data):
+    if data.startswith(b'<svg'):
+        data = base64.b64decode(data.split(b'base64,')[1].split(b'"')[0])
+    return Image.open(io.BytesIO(data)).convert("RGBA")
+
+if not args.check or args.pixels:
+    from PIL import Image
+
 def save(path, data):
     if args.check:
-        if path.read_bytes() != data:
+        if png(path.read_bytes()) != png(data):
             raise ValueError(f'Regenerate {path.name}')
     elif not path.exists() or path.read_bytes() != data:
         path.write_bytes(data)
@@ -76,8 +85,45 @@ for kind,uid in source.items():
         modelled=sorted((u for u in by_kind.get(kind,[]) if u in fs.RECORDS and not fs.placeholder(u)),key=fs.natural)
         if modelled:source[kind]=modelled[0]
 output=ASSETS/'part-images';output.mkdir(exist_ok=True)
+manifest = output/'fingerprints.json'
+fingerprints = json.loads(manifest.read_text()) if manifest.exists() else {}
+# Increment when changing lighting, projection, rasterization or output encoding.
+DRAW_VERSION = 1
+
+def needs_draw(name, recipe, buffers):
+    digest = hashlib.sha256(json.dumps([DRAW_VERSION, light, recipe],sort_keys=True).encode())
+    for data in buffers:
+        digest.update(data)
+    stamp = digest.hexdigest()
+    if args.check:
+        if fingerprints.get(name) != stamp or not (output/name).is_file():
+            raise ValueError(f'Regenerate {name}')
+        return args.pixels
+    fingerprints[name] = stamp
+    return True
+
+def finish():
+    if not args.check:
+        save(manifest, (json.dumps(fingerprints,indent=2,sort_keys=True)+'\n').encode())
+
 def bake(kind,gltf,binary,meshes):
     """One 192 px picture of `meshes`, [(mesh index, place(point))]."""
+    recipe = [look]
+    buffers = []
+    for mesh, placed in meshes:
+        # Affine node pose, referenced position/index streams and resolved finish.
+        recipe.append([[round(x, 8) for x in placed(v)] for v in
+                       [(0,0,0),(1,0,0),(0,1,0),(0,0,1)]])
+        for prim in gltf['meshes'][mesh]['primitives']:
+            material = gltf['materials'][prim.get('material',0)]
+            recipe.append(KIT.get(material.get('name'),material.get('pbrMetallicRoughness',{}).get('baseColorFactor')))
+            for index in (prim['attributes']['POSITION'],prim['indices']):
+                a = gltf['accessors'][index]
+                view = gltf['bufferViews'][a['bufferView']]
+                start = view.get('byteOffset',0)
+                recipe.append([a.get('byteOffset',0),a['count'],a['componentType'],a['type'],view.get('byteStride')])
+                buffers.append(memoryview(binary)[start:start+view['byteLength']])
+    if not needs_draw(kind+'.png',recipe,buffers):return
     triangles=[]; all_points=[]
     for prim,placed in [(prim,placed) for mesh,placed in meshes for prim in gltf['meshes'][mesh]['primitives']]:
         points=[placed(p) for p in accessor(gltf,binary,prim['attributes']['POSITION'])];indices=[x[0] for x in accessor(gltf,binary,prim['indices'])]
@@ -130,7 +176,7 @@ def draw_part(triangles, points):
     return image.resize((192,192),Image.Resampling.LANCZOS)
 
 
-def model_picture(record):
+def model_picture(record, name):
     # Godot uses clockwise faces. Light from above the viewer's left shoulder.
     view = unit(VIEWS.get(record['family'], (.8,1.2,1.7)))
     across = unit(cross((0,1,0),view))
@@ -156,6 +202,7 @@ def model_picture(record):
             triangles.append(((a,b,c),rgb))
     buffer = io.BytesIO()
     draw_part(triangles,points).save(buffer,'PNG')
+    if name.endswith(".png"):return buffer.getvalue()
     payload = base64.b64encode(buffer.getvalue()).decode()
     # Keep the authored catalogue paths and Godot import UIDs. ThorVG reads
     # the same transparent PNG that the physical card printer uses.
@@ -176,18 +223,31 @@ VIEWS = {
                                     'LG-410-L','LG-415-L','LG-460-A','LG-460-B')},
     **{f'PV-{n}-{side}': (x,1,1.4) for n in (542,552) for side,x in [('L',-2),('R',2)]},
 }
+pictures = models['pictures']
+registered = {record['kind']: name for name, record in pictures.items()}
+
+def draw_registered(kind):
+    name = registered[kind]
+    record = pictures[name]
+    size = sum(n*12+m*4 for _,n,m in record['surfaces'])
+    start = record['offset']
+    recipe = [name, VIEWS.get(record['family'], (.8,1.2,1.7)), record['surfaces'],
+              [KIT[key] for key,_,_ in record['surfaces']]]
+    if needs_draw(name,recipe,[geometry.getbuffer()[start:start+size]]):
+        save(output/name,model_picture(record,name))
+
 if args.models_only or not (args.bands_only or args.pumps_only or args.chamber_only):
-    pictures = models['pictures']
-    names = [kind+'.svg' for kind in args.kinds] if args.kinds else pictures.keys()
-    for name in names:
-        save(output/name,model_picture(pictures[name]))
-    print(len(names), 'registered model pictures')
+    for kind in args.kinds or registered:
+        draw_registered(kind)
+    print(len(args.kinds or registered), 'registered model pictures')
 if args.models_only:
+    finish()
     sys.exit()
 only = {"--bands-only":"boosters/band.json", "--pumps-only":"boosters/pump.json","--chamber-only":"boosters/chamber.json"}
 selected = {path for flag,path in only.items() if flag in sys.argv}
 for kind,uid in source.items():
     if selected:break
+    if kind in registered:continue
     name,node=nodes[uid];gltf,binary=glbs[name]
     offset=fs.record(uid)['node_offset']
     bake(kind,gltf,binary,[(node['mesh'],lambda p:tuple(a+b for a,b in zip(fs.rotate(offset['quaternion'],p),offset['position'])))])
@@ -200,6 +260,9 @@ for path in ('power-core/core-parts.json','chest/chest-parts.json','leg-engine/e
     first={}
     for item in core['items']:first.setdefault(item['kind'],core['sources'][item['source_id']])
     for kind in core['parts']:
+        if kind in registered:
+            if selected:draw_registered(kind)
+            continue
         gltf,binary=files[first[kind]['model']];found=[]
         def collect(node,place):
             if 'mesh' in node:found.append((node['mesh'],place))
@@ -209,3 +272,5 @@ for path in ('power-core/core-parts.json','chest/chest-parts.json','leg-engine/e
         collect(next(n for n in gltf['nodes'] if n['name']==first[kind]['node']),lambda p:tuple(p))
         bake(kind,gltf,binary,found)
 print('Baked',count,'source-mesh catalogue images')
+
+finish()
