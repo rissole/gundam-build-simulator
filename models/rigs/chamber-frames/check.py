@@ -1,6 +1,7 @@
 """The crane's two turning frames, the guide pad and the flare marks: the brief's sizes, checked. Plain Python 3:
 
     python3 -B models/rigs/chamber-frames/check.py [FOLDER]     # FOLDER holds the five GLBs, output/ if none is named
+    ... check.py --static [FOLDER]                              # without the motion checks, when in a hurry
 
 Prints PASS, or each fault as "NO  Node: what, how much at (x, y, z)", and both balance points; exit code 1 on a fault.
 Godot axes, metres. Sizes are read from spec.json; the ones only brief.md states are written here.
@@ -78,6 +79,17 @@ def rz(p, a):
     return (p[0]*c-p[1]*s, p[0]*s+p[1]*c, p[2])
 
 
+def about_x(a):
+    """rx by one angle, its cosine and sine taken once: the turning asks millions of times."""
+    c, s = cos(radians(a)), sin(radians(a))
+    return lambda p: (p[0], p[1]*c-p[2]*s, p[1]*s+p[2]*c)
+
+
+def about_z(a):
+    c, s = cos(radians(a)), sin(radians(a))
+    return lambda p: (p[0]*c-p[1]*s, p[0]*s+p[1]*c, p[2])
+
+
 def span(a, b, n):
     return [a+(b-a)*i/(n-1) for i in range(n)]
 
@@ -91,6 +103,18 @@ class Mesh:
         self.faces = list(faces)
         self.paint = list(painted) if painted is not None else [""]*len(self.faces)
         self.box = [(tuple(map(min, zip(*f))), tuple(map(max, zip(*f)))) for f in self.faces]
+        self.made = {}
+
+    def cloud(self, step):
+        """cloud() of this surface, made once: the turning asks for the same ones many times."""
+        if step not in self.made:
+            self.made[step] = cloud(self.faces, step)
+        return self.made[step]
+
+    def solid(self):
+        if "solid" not in self.made:
+            self.made["solid"] = Solid(self)
+        return self.made["solid"]
 
     def __len__(self):
         return len(self.faces)
@@ -960,9 +984,9 @@ def lower(bad, mesh, stripes):
             q = max(poly, key=lambda q: q[0])
             bad.no("Lower", "over y .035 outside the two tines", mm(max(p[1] for p in poly)-.035), q)
     (sx0, sx1), (sy0, _), (sz0, sz1) = e["slot"]
-    p = entered(mesh, [(sx0, sx1), (sy0, None), (sz0+TOL, sz1-TOL)])
+    p = entered(mesh, [(sx0, sx1-TOL), (sy0, None), (sz0+TOL, sz1-TOL)])
     if p:
-        bad.no("Lower", "between the tines over y .0352", mm(p[1]-sy0), p)
+        bad.no("Lower", f"something between the tines (z +-{sz1})", "%s from the middle" % mm(abs(p[2])), p)
     eye(bad, "Lower", mesh, .0095)
     for b in FINGERS:
         finger_stripe(bad, "Lower", mesh, stripes.get((b, "lower")), LOWER_PIN[1], b)
@@ -1058,6 +1082,7 @@ def marks(bad, name, mesh, real, bearing):
     local = lambda q: (q[0]*cos(b)-q[2]*sin(b), q[1], q[0]*sin(b)+q[2]*cos(b))       # (out, up, across)
     world = lambda q: (q[0]*cos(b)+q[2]*sin(b), q[1], -q[0]*sin(b)+q[2]*cos(b))
     mine = mesh.moved(local)
+    bars = e["bars"]
     rim = real.near((-.6, -.01, -.6), (.6, .03, .6)).moved(local).near((.43, -.01, -.06), (.52, .03, .06))
     if set(mesh.paint) != {"marking"}:
         bad.no(name, "not all in marking paint", "/".join(sorted(set(mesh.paint))))
@@ -1065,6 +1090,11 @@ def marks(bad, name, mesh, real, bearing):
         bad.no(name, f"not at bearing {bearing}", "", mesh.faces[0][0])
         return
     facet = M["flare_marks"]["facet"][0]
+    across = [q[2] for q in mine.verts()]
+    off = (min(across)+max(across))/2-(bars[0][0]+bars[-1][1])/2
+    if abs(off) > .0015:
+        bad.no(name, f"not at bearing {bearing}", "%.1f degrees off" % degrees(off/facet), world((facet, .015, off)))
+        return
 
     def gap(q):
         return min(point_tri(q, f) for f, (lo, hi) in zip(rim.faces, rim.box) if all(lo[k]-.008 <= q[k] <= hi[k]+.008 for k in range(3))) \
@@ -1073,8 +1103,6 @@ def marks(bad, name, mesh, real, bearing):
     worst = max(((gap(q), q) for q in cloud(mine.faces, .0015)), key=lambda g: g[0])
     if worst[0] > .00065:
         bad.no(name, "stands off the real flare (skin .0003, never over .0006)", mm(worst[0]), world(worst[1]))
-    bars = e["bars"]
-
     def widths(plane, value, pick):
         """The stretches across that the mark covers where the plane coordinate = value cuts it."""
         got = []
@@ -1125,10 +1153,11 @@ def marks(bad, name, mesh, real, bearing):
     low = min(q[1] for q in v)
     if not .001-TOL <= low <= .004:
         bad.no(name, "bar does not start at y .001", "starts at %.4f" % low, world(min(v, key=lambda q: q[1])))
-    # The brief says in to radius .458; the real face's flat ends at .463, where a chamfer falls away.
+    # In to where the real face's flat ends and a chamfer falls away; a bar that runs on down it to .458 is let be.
+    inwards = M["flare_marks"]["inwards"]
     inner = min((q[0] for q in v if q[1] > .0095), default=9)
-    if not .458-TOL <= inner <= .4636:
-        bad.no(name, "bar over the upper face does not end between .458 and .463", "ends at %.4f" % inner, world((inner, .015, bars[0][0])))
+    if not .458-TOL <= inner <= inwards+.0006:
+        bad.no(name, f"bar over the upper face does not end at radius {inwards}", "ends at %.4f" % inner, world((inner, .015, bars[0][0])))
 
 
 # ---------------------------------------------------------------- moving, among the real parts
@@ -1136,7 +1165,7 @@ def marks(bad, name, mesh, real, bearing):
 def clash(moving, static, poses, step=.004, axis=None, only=lambda q: True):
     """The first pose at which the moving surface is in the static solid, or the static in the moving one, deeper than
     TOL. poses: (label, rest -> static's frame, back). With `axis`, poses turn about that axis through the origin."""
-    movers, stays = cloud(moving.faces, step), [q for q in cloud(static.faces, step) if only(q)]
+    movers, stays = moving.cloud(step), [q for q in static.cloud(step) if only(q)]
     if axis is not None:
         movers, stays = same_radii(movers, stays, axis), same_radii(stays, movers, axis)
     if not movers and not stays:
@@ -1144,7 +1173,7 @@ def clash(moving, static, poses, step=.004, axis=None, only=lambda q: True):
     if callable(poses):                                     # as fine as the farthest of what could meet needs
         others = [k for k in range(3) if k != axis]
         poses = poses(max(hypot(q[others[0]], q[others[1]]) for q in movers+stays))
-    a, b = Solid(moving), Solid(static)
+    a, b = moving.solid(), static.solid()
     for n, (label, fwd, back) in enumerate(poses):
         for p in movers:
             q = fwd(p)
@@ -1208,7 +1237,7 @@ def turning(bad, frame, parts, hanger, angle):
         for node, mesh in parts:
             def poses(radius):
                 n = int(abs(angle)/min(3.0, degrees(.004/max(radius, .08))))+2
-                return [("%.0f degrees turned" % abs(t), (lambda t: lambda q: rx(q, t))(t), (lambda t: lambda q: rx(q, -t))(t)) for t in span(0, angle, n)]
+                return [("%.0f degrees turned" % abs(t), about_x(t), about_x(-t)) for t in span(0, angle, n)]
 
             got = clash(mesh, other, poses, axis=0)
             if got:
@@ -1254,11 +1283,11 @@ def fingers(bad, rim, body):
             fits = lambda q: hypot(q[0], q[1]) <= far and abs(q[2]) <= wide
             turn = M["frame_rim"][which]["open"]
             n = int(abs(turn)/1.8)+2
-            poses = [("%.0f degrees open" % abs(t), (lambda t: lambda q: rz(q, t))(t), (lambda t: lambda q: rz(q, -t))(t)) for t in span(0, turn, n)]
+            poses = [("%.0f degrees open" % abs(t), about_z(t), about_z(-t)) for t in span(0, turn, n)]
             for what, other in (("its Collar", collar), ("the real chamber", near_body)):
                 if other is None:
                     continue
-                static = other.moved(to_pin).near((-far, -far, -far), (far, far, far))
+                static = other.moved(to_pin).near((-far, -far, -wide), (far, far, wide))
                 if not static.faces:
                     continue
                 got = clash(mesh, static, poses, .003, only=fits)
@@ -1357,7 +1386,7 @@ def balance(bad, label, load, load_at, meshes):
         bad.no(label, "balance point over 45 mm from the turning axis", mm(off), (0, at[1], at[2]))
 
 
-def check(folder):
+def check(folder, static=False):
     bad = Faults()
     models = load(folder, bad)
     hanger, rim, ring = (models.get(k, {}) for k in ("frame_hanger", "frame_rim", "frame_ring"))
@@ -1390,7 +1419,22 @@ def check(folder):
             real = real or flare()
             marks(bad, name, models["flare_marks"][name], real, bearing)
     proven(bad, models)
+    if not static:
+        moving(bad, hanger, rim, ring)
 
+    m, c = F.balance("body")
+    meshes = [rim["Collar"]] if "Collar" in rim else []
+    meshes += [finger_at(rim[which], b, pin) for b in FINGERS for which, pin in (("Upper", UPPER_PIN), ("Lower", LOWER_PIN)) if which in rim]
+    balance(bad, "chamber side", m, (c[0], c[2]+1.36, -c[1]), meshes)
+    m, c = F.balance("pair")
+    c = B.W.level(c)
+    meshes = [ring["Collar"]] if "Collar" in ring else []
+    meshes += [hook_at(ring["Hook"], b) for b in HOOKS if "Hook" in ring]
+    balance(bad, "ring side", m, (c[1], c[2]-.215, c[0]+AXIS_Z), meshes)
+    return bad
+
+
+def moving(bad, hanger, rim, ring):
     # Among the real parts: the chamber in the body frame, the ring pair in the pair frame.
     body = Mesh([tuple((p[0], p[2]+1.36, -p[1]) for p in t) for _, t in F.solid("body")])
     rings = Mesh([tuple((p[1], p[2]-.215, p[0]+AXIS_Z) for p in t) for _, t in F.solid("pair")])
@@ -1406,21 +1450,11 @@ def check(folder):
     fingers(bad, rim, body)
     hooks(bad, ring, rings)
 
-    m, c = F.balance("body")
-    meshes = [rim["Collar"]] if "Collar" in rim else []
-    meshes += [finger_at(rim[which], b, pin) for b in FINGERS for which, pin in (("Upper", UPPER_PIN), ("Lower", LOWER_PIN)) if which in rim]
-    balance(bad, "chamber side", m, (c[0], c[2]+1.36, -c[1]), meshes)
-    m, c = F.balance("pair")
-    c = B.W.level(c)
-    meshes = [ring["Collar"]] if "Collar" in ring else []
-    meshes += [hook_at(ring["Hook"], b) for b in HOOKS if "Hook" in ring]
-    balance(bad, "ring side", m, (c[1], c[2]-.215, c[0]+AXIS_Z), meshes)
-    return bad
-
 
 if __name__ == "__main__":
-    folder = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE/"output"
-    faults = check(folder)
+    named = [a for a in sys.argv[1:] if a != "--static"]
+    folder = Path(named[0]) if named else HERE/"output"
+    faults = check(folder, "--static" in sys.argv)
     for line in faults.lines():
         print("NO ", line)
     print("FAIL, %d faults" % len(faults) if faults else "PASS")
