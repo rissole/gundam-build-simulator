@@ -2,6 +2,7 @@ extends "res://tests/kit/chamber_bench.gd"
 
 func run() -> void:
 	await begin()
+	one_finish()
 	await early_page()
 	await test_catch()
 	finish("CHAMBER_CATCH")
@@ -70,3 +71,9 @@ func test_catch() -> void:
 	bad[build].made.erase("pull")
 	expect(not latch.validate(bad).is_empty(),"reject a level ring with an unproved catch")
 	await round_trip(1)
+
+## The ring still on its shelf and the one on the stand are one part in one finish.
+func one_finish() -> void:
+	var shelved: MeshInstance3D = game.bins["bp-151"].get_node("ShelfPart")
+	var hung: MeshInstance3D = latch._mesh(build,"BP-151")
+	expect(shelved.mesh==hung.mesh and shelved.material_override==null and hung.material_override==null and hung.get_active_material(0).resource_name=="K.Machined","the shelf shows the ring's own model in its own finish: "+str(hung.get_active_material(0)))
