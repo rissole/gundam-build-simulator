@@ -279,12 +279,22 @@ func _way_on(id: String) -> Dictionary:
 func _meant(id: String) -> Array:
 	var target: Dictionary = game.target
 	var on: String = target.get("owner",target.get("build",""))
+	# At a place for something else, or a control behind the work, it still turns for what is in hand.
+	if _in_hand() and (not target.get("compatible",true) and hold_of(on) == id or _control_hidden()):
+		var child: String = game.held_build()
+		var shown := _shown(id,"component" if child.is_empty() else "mount",child)
+		if not shown.is_empty():return [shown]
 	if not target.is_empty() and (not target.type in ["component","mount","assembly"] or hold_of(on) != id):return []
 	if target.get("type","") in ["component","mount"]:
 		# A whole module's place is aimed at through the work.
 		if not target.get("discovery_only",false) and (target.type == "component" or game.targeting.access(game.targeting.target_receivers(),false).is_empty()):return []
 		if _in_hand() and game.targeting.snap_candidate_valid(target):return _hidden(id,target)
 	return [controls_on(id)]
+
+## Whether a control is aimed at that the player can't see.
+func _control_hidden() -> bool:
+	var target: Dictionary = game.target
+	return target.get("type","") == "equipment" and not game.targeting.can_see(target.point,game.targeting.target_receivers(),game.targeting.target_allows_body_hit())
 
 func _hidden(id: String, target: Dictionary) -> Array:
 	var child: String = target.get("build","")
@@ -610,7 +620,7 @@ func _prompt(id: String, held: bool) -> void:
 	if held:game.hud.present_target("")
 	var hides: bool = not held and not id.is_empty() and not offer().is_empty()
 	# Only the part in hand's own prompt makes way: with empty hands E still lifts the work.
-	var alone: bool = hides and _in_hand() and game.target.get("type","") in ["component","mount"]
+	var alone: bool = hides and _in_hand() and game.target.get("type","") in ["component","mount","equipment"]
 	if alone:game.hud.present_target("","Hold R","Turn",game.get_viewport().get_visible_rect().size/2,true)
 	var free: bool = game.hud.target_action.visible if game.hud.target_panel.visible else not game.ghost.visible
 	game.hud.offer_work(not held and not alone and not id.is_empty() and (hides or free))

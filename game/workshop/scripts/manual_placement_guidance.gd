@@ -834,7 +834,10 @@ func _turn_candidate(list: Array[Dictionary], station: String) -> Dictionary:
 	var found: Array = stands.places(list)
 	if found.any(stands.seen):return {}
 	var offered: Dictionary = stands.offer()
-	return offered if offered.get("station","") == station else stands.way_round(station,found)
+	if offered.get("station","") == station:return offered
+	# With the work in the hand it keeps to one place, however near another alike comes.
+	var same: Array = found.filter(func(each):return each.owner == turn_way.get("owner","") and each.sid == turn_way.get("sid","")) if stands.turning() == station else []
+	return stands.way_round(station,same if not same.is_empty() else found)
 
 func _reset_turn() -> void:
 	turn_way = {}

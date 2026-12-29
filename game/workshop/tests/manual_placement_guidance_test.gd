@@ -60,10 +60,11 @@ class Stands extends Node:
 	var angle=1.0
 	var offered={}
 	func hold_of(owner: String) -> String:return station if owner=="frame" else ""
-	func places(list: Array) -> Array:return list.map(func(p):return {"sid":p.sid,"point":Vector3.ZERO})
+	func places(list: Array) -> Array:return list.map(func(p):return {"owner":p.owner,"sid":p.sid,"point":Vector3.ZERO})
 	func seen(found: Dictionary) -> bool:return not hidden.get(found.sid,false)
 	func offer() -> Dictionary:return offered
 	func shown_instead() -> Dictionary:return {}
+	func turning() -> String:return station if held else ""
 	func way_round(at: String,_found: Array) -> Dictionary:return {"station":at,"axis":Vector3.UP*signf(angle),"angle":absf(angle)}
 	var held=false
 	func arrow_on(owner: String,sid: String,_point: Vector3,_depth := .065) -> String:
