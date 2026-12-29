@@ -31,7 +31,7 @@ func knob_turned(move: String, title: String) -> bool:
 		await turning.look_at_work(SPAN)
 		await frames(20)
 		if not work.offer().is_empty():break
-	expect(not work.offer().is_empty() and key_line() == "Hold R Turn" and not game.hud.work_row.is_visible_in_tree() and game.manual_cue_marker.arc.visible,"the hand knob faces away: empty hands are offered R, with an arrow round the engine: "+told())
+	expect(not work.offer().is_empty() and key_line() != "Hold R Turn" and game.hud.work_row.is_visible_in_tree() and game.manual_cue_marker.arc.visible,"the hand knob faces away: empty hands are offered R under the engine's own prompt, with an arrow round it: %s %s / %s"%[told(),shown(),key_line()])
 	expect(game.manual_control_guidance.outlines.any(func(outline):return is_instance_valid(outline.focused)) and game.manual_control_guidance.marked != null,"and it glows through the engine under the manual's arrow: %s, %s"%[game.manual_control_guidance.visible_controls,game.interaction_outline.focused])
 	var before: Basis = work.stands[SPAN].pose
 	click()

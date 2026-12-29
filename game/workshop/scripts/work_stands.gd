@@ -596,17 +596,17 @@ func _outline(id: String, held: bool) -> void:
 
 func _prompt(id: String, held: bool) -> void:
 	if held:game.hud.present_target("")
-	var hidden := not held and not id.is_empty() and not offer().is_empty()
-	if hidden:game.hud.present_target("","Hold R","Turn",game.get_viewport().get_visible_rect().size/2,true)
-	var turns: bool = not held and not hidden and not id.is_empty() and (game.hud.target_action.visible if game.hud.target_panel.visible else not game.ghost.visible)
-	game.hud.offer_work(turns)
+	var hides: bool = not held and not id.is_empty() and not offer().is_empty()
+	# Only the part in hand's own prompt makes way: with empty hands E still lifts the work.
+	var alone: bool = hides and _in_hand() and game.target.get("type","") in ["component","mount"]
+	if alone:game.hud.present_target("","Hold R","Turn",game.get_viewport().get_visible_rect().size/2,true)
+	var free: bool = game.hud.target_action.visible if game.hud.target_panel.visible else not game.ghost.visible
+	game.hud.offer_work(not held and not alone and not id.is_empty() and (hides or free))
 
 func arrow_on(owner: String, sid: String, point: Vector3, depth := .065) -> String:
 	var id := hold_of(owner)
 	if id.is_empty() or not _faces_away(id,owner,sid,point,depth):return "place"
-	return "work" if shows_way(id) else ""
-
-func shows_way(id: String) -> bool:return game.desktop_input.turning() != id
+	return "work" if turning() != id else ""
 
 ## Whether the work on `id` hides the place or control `sid` at `point`: never one a click there
 ## takes (seen()), and only once it has been hidden for AWAY_SECONDS, so that a look along an edge
