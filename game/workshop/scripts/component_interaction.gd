@@ -890,7 +890,11 @@ func place_loose(builds: Array, stood: Dictionary = {}) -> void:
 			if turn == 0:
 				if stood.has(build):
 					pose = PoseCodec.to_pose(stood[build])
-					pose = _lowered(solids,pose,.3,others) if _fits(solids,pose,others) else null
+					# The reserved bay lies inside the cabinet's solid picking proxy.
+					if build == "head_eye" and game.equipment.get_equipment("eye_drive").in_bay(pose):
+						pose = game.equipment.get_equipment("eye_drive").bay_pose()
+					else:
+						pose = _lowered(solids,pose,.3,others) if _fits(solids,pose,others) else null
 			elif turn == 1:
 				# Lying on its shelf it touches it.
 				if _bare_on_shelf(build) or _fits(solids,home_pose(build).translated(Vector3.UP*.001),others):pose = home_pose(build)

@@ -3,9 +3,9 @@ extends WorkshopEquipment
 const ID = "head_eye"
 const Target = preload("res://scripts/rig_target.gd")
 const Core = preload("res://scripts/core_parts.gd")
-const LABELS = {"lift":"Lift the lock pin","turn":"Turn the table","wind":"Spin the worm","close":"Close the iris","focus":"Spin the focus wheel","run":"Test the eye"}
-const PART = {"lift":"HD-603","turn":"HD-608","wind":"HD-614","close":"HD-625","focus":"HD-643","run":"HD-658"}
-const NAME = {"lift":"Lock pin","turn":"Turning table","wind":"Worm","close":"Slot ring","focus":"Focus wheel","run":"Camera"}
+const LABELS = {"lift":"Lift the lock pin","turn":"Turn the table","wind":"Spin the worm","close":"Close the iris","focus":"Spin the focus wheel","run":"Test the eye","store":"Store the eye"}
+const PART = {"lift":"HD-603","turn":"HD-608","wind":"HD-614","close":"HD-625","focus":"HD-643","run":"HD-653","store":"HD-648"}
+const NAME = {"lift":"Lock pin","turn":"Turning table","wind":"Worm","close":"Slot ring","focus":"Focus wheel","run":"Camera","store":"Camera"}
 const AXIS = Vector3(0,.15,0)
 var made := {}
 var triggers := {}
@@ -20,6 +20,15 @@ var winding: RefCounted
 var arrows: Node3D
 var head: MeshInstance3D
 var spring := 0.0
+var returning := ""
+var return_amount := 0.0
+var hot: StandardMaterial3D
+var running := false
+var light: MeshInstance3D
+var gaze := 0.0
+const DURATION := 3.4
+# The vacant upper deck over HD-120 in aisle six.
+const BAY := Vector3(-11.8,1.14,-5.05)
 
 func setup(workshop: Node) -> void:
 	game = workshop
@@ -79,11 +88,20 @@ func pose(sid: String) -> Transform3D:
 	var yaw := 0.0
 	var iris := 0.0
 	var focus := 0.0
+	if return_amount>0:
+		match returning:
+			"wind":yaw = deg_to_rad(12)*return_amount
+			"close":iris = return_amount
+			"focus":focus = return_amount
 	match cmd:
 		"turn":yaw = deg_to_rad(30)*sin(amount*TAU)
 		"wind":yaw = deg_to_rad(12)*amount
 		"close":iris = amount
 		"focus":focus = amount
+	if running or made.has("run") and not made.has("store"):
+		iris = smoothstep(.09,.29,amount)-smoothstep(.34,.54,amount)
+		focus = smoothstep(.32,.56,amount)-smoothstep(.66,.93,amount)
+		yaw = lerpf(-.36*smoothstep(.02,.48,amount),gaze,smoothstep(.52,.9,amount))
 	match number:
 		"HD-603":frame.origin.y += .012*(maxf(amount,spring) if cmd=="lift" else spring)
 		"HD-614":frame = _rotate(frame,frame.origin,Vector3.BACK,yaw*110)
@@ -105,19 +123,33 @@ func show_motion() -> void:
 func controls() -> Array[Dictionary]:
 	if not _on_stand():return []
 	var cmd := pending()
-	if cmd.is_empty():return []
+	if cmd.is_empty() or running:return []
 	var node := _mesh(seats[PART[cmd]][0])
 	if node == null:return []
 	var point := node.global_position
 	if cmd=="close":point += game.runtime.node(ID).global_basis*Vector3(.05,0,-.003)
 	var extra := {"allowed":[game.assembly_node(ID)],"on_build":ID,"on_work":true,"point":point,"manual_command":cmd}
-	if cmd!="run":extra.input = "drag"
-	else:extra.verb = "Test"
+	match cmd:
+		"run","store":
+			extra.verb = "Test" if cmd=="run" else "Store"
+			extra.point = game.runtime.node(ID).global_transform*Vector3(.089,.15,-.124)
+		_:extra.input = "drag"
 	return [control_entry(node,cmd+":"+ID,NAME[cmd],.055,extra)]
 
 func action_error(action: String) -> String:
 	if not _on_stand() or action != pending()+":"+ID:return "Fit the camera parts"
 	if game.model.hands_occupied():return Refusal.HANDS_FULL
+	return ""
+
+func request(action: String) -> String:
+	var error := action_error(action)
+	if not error.is_empty():return error
+	match pending():
+		"run":
+			running = true
+			amount = 0.0
+			_ignite()
+		"store":work(ID,"store")
 	return ""
 
 func drag(action: String, motion: Vector2, reset := false) -> void:
@@ -139,6 +171,17 @@ func physics(delta: float) -> void:
 		separated = _apart()
 		show_motion()
 		game.refresh_assembly_collision(ID)
+	if running:
+		amount = minf(1,amount+delta/DURATION)
+		_ignite()
+		if amount>=1:
+			running = false
+			work(ID,"run")
+		return
+	if pending()=="store" and not is_instance_valid(light):_ignite()
+	if return_amount>0:
+		return_amount = maxf(0,return_amount-delta*2)
+		show_motion()
 	if spring > 0:
 		spring = maxf(0,spring-delta*6)
 		show_motion()
@@ -151,7 +194,11 @@ func physics(delta: float) -> void:
 		if cmd == "lift":
 			spring = amount
 			if amount < 1:amount = 0
-		if amount >= 1:work(ID,cmd)
+		if amount >= 1:
+			if cmd in ["wind","close","focus"]:
+				returning = cmd
+				return_amount = 1
+			work(ID,cmd)
 		return
 	if grip != "lift":
 		var turns: float = winding.turns(delta,_mesh(seats[PART[grip]][0]).global_position)
@@ -160,8 +207,10 @@ func physics(delta: float) -> void:
 	refresh_ghost()
 
 func work(_id: String, command: String) -> void:
+	if command=="store" and not store().is_empty():return
 	made[command] = true
-	amount = 0
+	amount = 1 if command=="run" else 0
+	if command=="store":_dark()
 	show_motion()
 	arrows.clear()
 	game.model.changed.emit()
@@ -171,7 +220,7 @@ func placement_error(owner: String, _sid: String) -> String:
 	return ask(pending()+":"+ID,LABELS[pending()])
 
 func busy_reason(subject: String) -> String:
-	if subject=="build:"+ID and _on_stand() and not made.has("run") and not game.model.bare_piece(ID):return "Finish the eye"
+	if subject=="build:"+ID and _on_stand() and not made.has("store") and not game.model.bare_piece(ID):return "Finish the eye"
 	return ""
 
 func manual_commands() -> Array:return LABELS.keys()
@@ -186,7 +235,7 @@ func refresh_ghost() -> void:
 	if arrows == null:return
 	var guide = game.get("manual_control_guidance")
 	var entries := controls()
-	if entries.is_empty() or guide == null or guide.get("machine") != self or game.model.hands_occupied():
+	if pending() in ["run","store"] or entries.is_empty() or guide == null or guide.get("machine") != self or game.model.hands_occupied():
 		arrows.clear()
 		return
 	var cmd := pending()
@@ -203,7 +252,10 @@ func refresh_ghost() -> void:
 	Target.show_ready(arrows.material,amount>=1)
 	arrows.material.set_shader_parameter("bright_alpha",1.0)
 
-func capture() -> Dictionary:return {"made":made.duplicate(),"amount":amount}
+func capture() -> Dictionary:
+	var record := {"made":made.duplicate(),"amount":amount}
+	if running:record.amount = maxf(amount,.0001)
+	return record
 
 func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
 	var bad: Array[String] = ["Invalid camera drive"]
@@ -217,14 +269,67 @@ func apply(data: Dictionary) -> void:
 	_unpack()
 	made = data.made.duplicate()
 	amount = data.amount
+	running = pending()=="run" and amount>0
+	if running or pending()=="store":_ignite()
+	else:_dark()
 	grip = ""
 	show_motion()
+
+func _dark() -> void:
+	if not is_instance_valid(light):return
+	light.hide()
+	for number in ["HD-629","HD-631","HD-621","HD-628"]:
+		var node := _mesh(seats[number][0])
+		if node != null:node.material_override = null
+
+func bay_pose() -> Transform3D:
+	return Transform3D(Basis(Vector3.UP,-PI/2),BAY)
+
+func in_bay(pose: Transform3D) -> bool:
+	return made.has("store") and pose.origin.distance_to(BAY)<.01 and pose.basis.is_equal_approx(bay_pose().basis)
+
+func stored() -> bool:
+	return made.has("store") and game.model.assemblies[ID].location=="loose" and game.bodies[ID].global_position.distance_to(BAY)<.01
 
 func store() -> String:
 	var error: String = game.model.move_assembly(ID,"loose")
 	if not error.is_empty():return error
 	var body: Node3D = game.bodies[ID]
 	if body.get_parent()!=game:body.reparent(game)
-	body.stand_still(Transform3D(Basis(Vector3.UP,-PI/2),Vector3(-11.8,1.14,-5.05)))
+	body.stand_still(bay_pose())
 	game.refresh_assembly_collision(ID)
 	return ""
+
+## In the camera's own frame the lens looks down -Z. Limit the glance to its mechanical stops.
+func _ignite() -> void:
+	var body: Node3D = game.runtime.node(ID)
+	var to_eye: Vector3 = body.to_local(game.camera.global_position)-AXIS
+	gaze = clampf(atan2(-to_eye.x,-to_eye.z),-PI/6,PI/6)
+	if not is_instance_valid(light):
+		var guide := _mesh(seats["HD-653"][0])
+		if guide == null:return
+		light = MeshInstance3D.new()
+		var quad := QuadMesh.new()
+		quad.size = Vector2.ONE*.29
+		light.mesh = quad
+		var glow := ShaderMaterial.new()
+		glow.shader = preload("res://scripts/eye_light.gdshader")
+		glow.render_priority = 5
+		light.material_override = glow
+		light.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		guide.add_child(light)
+		light.position.z = -.015
+		hot = StandardMaterial3D.new()
+		hot.emission_enabled = true
+		hot.emission = Color("ffb437")
+		hot.albedo_color = Color("ffdb88")
+	# Local coatings leave the iris visible through both panes.
+	if not light.visible or running and amount < .01 or _mesh(seats["HD-621"][0]).material_override==null:
+		for number in ["HD-629","HD-631"]:
+			var glass := _mesh(seats[number][0])
+			if glass != null:glass.material_override = preload("res://scripts/robot_kit_finish.gd").material("K.CoreGlass")
+		for number in ["HD-621","HD-628"]:_mesh(seats[number][0]).material_override = hot
+	hot.emission_energy_multiplier = 4.0*smoothstep(.04,.24,amount)
+	light.show()
+	light.material_override.set_shader_parameter("power",smoothstep(0,.14,amount))
+	show_motion()

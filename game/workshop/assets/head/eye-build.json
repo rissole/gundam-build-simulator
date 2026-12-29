@@ -1201,6 +1201,11 @@
           "requires": [
             "OR-164__HD_camera_1_001"
           ],
+          "target": [
+            -0.01554,
+            0.23814,
+            -0.0975
+          ],
           "label": "HD-654 · Lamp ring cable",
           "collision_shapes": []
         },
@@ -3624,6 +3629,16 @@
                 "owner": "@self",
                 "turned": "run"
               }
+            },
+            {
+              "op": "operate",
+              "machine": "eye_drive",
+              "command": "store",
+              "completed_by": {
+                "machine": "eye_drive",
+                "owner": "@self",
+                "turned": "store"
+              }
             }
           ],
           "diagram_views": [
@@ -3794,7 +3809,8 @@
         "wind": "D-03012__HD_camera_1_001",
         "close": "R-113__HD_camera_1_001",
         "focus": "N-08__HD_camera_1_001",
-        "run": "L-06016__HD_camera_1_011"
+        "run": "L-06016__HD_camera_1_011",
+        "store": "L-06016__HD_camera_1_011"
       }
     }
   },

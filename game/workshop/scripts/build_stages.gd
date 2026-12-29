@@ -262,6 +262,7 @@ func stage_errors(stage: String) -> Array[String]:
 				_need(errors,game.zones.holder(uid+"_rig").is_empty(),"Stow every magnetic connector of "+uid+".")
 			_need(errors,model.milestone("chest","head_baseplate_connected"),"Connect and clip the central head loom.")
 			_need(errors,model.support_occupant("bulky_fixture").is_empty(),"Clear the heavy module rig.")
+	if stage == "complete":_need(errors,_equipment("eye_drive").stored(),"Store the eye")
 	if stage in ["head_eye","complete"]:
 		for uid in ["head_sensors","head_faceplate","head_mask","head_crown"]:
 			_need(errors,model.milestone("chest",uid+"_retained"),"Retain "+uid+".")
@@ -1372,4 +1373,6 @@ func _supply_eye() -> String:
 	var error: String = game.automation.suspend_at_station("head_eye","prep3")
 	if error.is_empty():error = fill_whole("head_eye")
 	if not error.is_empty():return error
-	return _equipment("eye_drive").store()
+	var drive := _equipment("eye_drive")
+	for cmd in drive.triggers:drive.work("head_eye",cmd)
+	return "" if drive.stored() else "Store the eye"

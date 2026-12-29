@@ -6237,7 +6237,7 @@ Mechanical test passes are separate from these playtest results.
 
 Load **Robot's eye** (`./play.command -- --stage=head_eye`). Go to **Robot's eye**. The first page opens on load. The questions below are for play. Automated checks do not answer them.
 
-New stage and chapter name, Robot's eye. New stage description, “Build and test the camera on Workbench 2.” New control names and actions, Lock pin (lift), Turning table (turn), Worm (spin), Slot ring (close), Focus wheel (spin), Camera (Test). Refusals include “Fit the camera parts”, “Finish the eye” and the shared “Hands full”.
+New stage and chapter name, Robot's eye. New stage description, “Build and test the camera on Workbench 2.” New control names and actions, Lock pin (lift), Turning table (turn), Worm (spin), Slot ring (close), Focus wheel (spin), Camera (Test, Store). Refusals include “Fit the camera parts”, “Finish the eye” and the shared “Hands full”.
 
 | Go to | Judge | New page goal and control rows |
 |---|---|---|
@@ -6256,7 +6256,7 @@ New stage and chapter name, Robot's eye. New stage description, “Build and tes
 | STEP 13 OF 16 · Camera housing | Can you see where the housing meets the saddle? | Slide the housing onto the saddle.  |
 | STEP 14 OF 16 · Ring of lamps | Can you distinguish the six strips before fitting the light guide? | Lay the lamp strips and fit the rim.  |
 | STEP 15 OF 16 · Signal board | Can you follow the plugs around the board? | Plug the cables into the signal board.  |
-| STEP 16 OF 16 · Camera rear cap, and a first look | Does the eye feel like it has spotted you before you put it away? | Seal the cap and test the eye. Test the eye |
+| STEP 16 OF 16 · Camera rear cap, and a first look | Does the eye feel like it has spotted you before you put it away? | Seal the cap and test the eye. Test the eye Store the eye |
 
 New drawer cards and part names, also used by the standard Fit rows with a count for repeated pieces. H-06016 keeps its existing card.
 

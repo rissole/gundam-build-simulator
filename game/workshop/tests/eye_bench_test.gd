@@ -13,7 +13,7 @@ func begin() -> void:
 
 func run() -> void:
 	await begin()
-	if await hung(build):await fit_pages(0,2)
+	if await hung(build):await fit_pages(0,1)
 	finish("EYE_BENCH")
 
 func taken(sid: String) -> bool:
@@ -21,11 +21,24 @@ func taken(sid: String) -> bool:
 	if sid.begins_with("HD-633__") or sid.begins_with("HD-640__") or sid.begins_with("HD-641__"):await pose_to(station,Basis(Vector3.UP,PI))
 	if sid.begins_with("HD-648__"):await pose_to(station,Basis.IDENTITY)
 	if sid.begins_with("H-06016__") and int(sid.right(3))>=3:await pose_to(station,Basis(Vector3.UP,PI/2))
+	if sid.begins_with("HD-657__") or sid.begins_with("OR-169__"):await pose_to(station,Basis(Vector3.UP,PI))
 	return await super(sid)
 
 func tried(command: String) -> bool:
 	await frames(4)
+	if command=="run":await pose_to(station,Basis.IDENTITY)
 	if not await at_hand(command):return false
+	if command in ["run","store"]:
+		driver.tap(KEY_E)
+		await frames(3)
+		if command=="run":
+			expect(latch.running and latch.light.visible,"The ring lights on power")
+			await frames(78)
+			expect(latch.amount>.32 and latch.amount<.52,"Iris cycle in progress")
+			await frames(135)
+			expect(latch.made.has("run"),"The eye looks up")
+		else:expect(latch.stored(),"The eye stands in the head aisle")
+		return latch.made.has(command)
 	expect(latch.arrows.visible,command+" direction before touching")
 	if command == "lift":
 		await stroke("lift",game.runtime.node(build).global_basis.y)
@@ -50,6 +63,11 @@ func aim(label: String, point: Vector3, feet: Vector3) -> void:
 
 func section(first: int, last: int) -> void:
 	await begin()
+	await supply_eye_pages(first)
+	await fit_pages(first,last)
+	finish("EYE_SECTION")
+
+func supply_eye_pages(first: int) -> void:
 	var error: String = game.automation.suspend_at_station(build,station)
 	expect(error.is_empty(),"Hang the camera foot "+error)
 	for page in pages().slice(0,first):
@@ -58,8 +76,6 @@ func section(first: int, last: int) -> void:
 			else:Stages.new(game)._fill(build,row.slots)
 	game.refresh_assembly_collision(build)
 	await frames(4)
-	await fit_pages(first,last)
-	finish("EYE_SECTION")
 
 func turned(title: String) -> bool:
 	if moved.has(title):return false

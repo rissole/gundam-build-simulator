@@ -264,6 +264,12 @@ func take(place: Dictionary, stage: String) -> void:
 		game.automation.send(press)
 		game.hud.toast_time = 60.0
 		for tick in 6:await RenderingServer.frame_post_draw
+	if place.has("camera_cycle"):
+		var drive: Node = game.equipment.get_equipment("eye_drive")
+		var problem: String = drive.request("run:head_eye")
+		if not problem.is_empty():skip(place,problem);return
+		drive.physics(float(place.camera_cycle))
+		await RenderingServer.frame_post_draw
 	if place.has("payoff") and game.get("payoff") != null:await light_up(place)
 	if block != null:block.free()
 	var picture := root.get_texture().get_image()

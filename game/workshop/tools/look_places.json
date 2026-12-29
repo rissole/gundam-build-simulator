@@ -3341,6 +3341,7 @@
   {"id": "eye-wind", "title": "Worm drive", "stage": "head_eye", "page": "Worm drive", "row": 9, "by": "head_eye", "feet": [0.25, 0, 0.95], "look": [0, 0.2, 0.08], "fov": 23, "turned": [0, -98]},
   {"id": "eye-close", "title": "Slot ring", "stage": "head_eye", "page": "Slot ring", "row": 2, "by": "head_eye", "feet": [0.13, 0, 0.97], "look": [0, 0.04, 0.23], "fov": 31},
   {"id": "eye-focus", "title": "Focus drive", "stage": "head_eye", "page": "Focus drive", "row": 7, "by": "head_eye", "feet": [0.13, 0, 0.97], "look": [0, -0.015, -0.19], "fov": 31, "turned": [180, 0]},
-  {"id": "eye-run", "title": "Camera rear cap, and a first look", "stage": "head_eye", "page": "Camera rear cap, and a first look", "row": 3, "by": "head_eye", "feet": [0.13, 0, 0.97], "look": [0, 0.04, 0.23], "fov": 31}
+  {"id": "eye-run", "title": "Camera rear cap, and a first look", "stage": "head_eye", "page": "Camera rear cap, and a first look", "row": 3, "by": "head_eye", "feet": [0.13, 0, 0.97], "look": [0, 0.04, 0.23], "fov": 31},
+  {"id": "eye-running", "title": "First look", "stage": "head_eye", "page": "Camera rear cap, and a first look", "row": 3, "by": "head_eye", "feet": [0.29, 0, 0.95], "look": [0, 0.04, 0.23], "fov": 31, "camera_cycle": 2.85}
  ]
 }

@@ -42,6 +42,8 @@ def build(eye):
                 operate("focus")
             for uid in ids:
                 spec = dict(accepts=kind, pose_source=uid, requires=shown[-1:])
+                if kind == "hd-654":  # Front of the cable tunnel, through the lamp carrier.
+                    spec["target"] = [-.01554, .23814, -.0975]
                 if kind == "hd-640":  # Mouth of the lower ear, from behind.
                     spec["target_offset"] = [0, 0, .014]
                 if page["page"] == "housing" and kind == "h-06016":
@@ -58,6 +60,8 @@ def build(eye):
                 objectives.append(dict(op="fit", slots=ids))
         if page["page"] in WORK:
             operate(WORK[page["page"]])
+            if page["page"] == "cap":
+                operate("store")
         rear = page["page"] in ("irismotor","sensor","rods","focus","signal","cap")
         view = dict(title=page["title"], sources=pieces, context=shown[:-len(pieces)], offsets={},
                     direction=[.45,.55,1 if rear else -1], up=[0,1,0], context_padding=.02)
