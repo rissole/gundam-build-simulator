@@ -43,7 +43,7 @@ const RIGS=["foot_carrier","foot_jig","leg_rail","joint_restraints"]
 ## The leg's way from its station to its hip.
 const LEAVES=["Move the table to","Drive the leg cart forward","Dock the leg"]
 ## Refusals that name the work itself, by hand or by the crane.
-const WORK=["Pin both ankle drives","Sole pads first","Finish the foot","Bolt the shin flange","Already fitted",
+const WORK=["Fasten the front thigh plate","Pin both ankle drives","Sole pads first","Finish the foot","Bolt the shin flange","Already fitted",
 	"Finish the crane lift","Release the magnets","Load is bolted","Put the pallet away","Foot goes on first",
 	"Dock the foot","Open the lower gantry","Hip pins first","Move the leg away","Pallet stays on","No leg here"]
 ## The crane's lines about the foot rig, and the cradle's: judged only where they name a control.

@@ -228,11 +228,10 @@ Risks:
 - **The holder must work beside the first leg** (workshop changes, R1), and the
   armoured calf hangs low on the table (R2). Both are answered in design by the
   holder's Revision 3; neither is built.
-- **LG-200 at the gantry:** the plate spans world 7.3–9.75 m. It is lowered
-  through the 0.5 m slot between the hip front (Y+0.90) and the deck edge
-  (Y+1.40), past the PV-502 guard brackets. Its lower screws sit about 0.8 m
-  below deck level. The insertion path and screw reach are unverified
-  (verification list).
+- **LG-200 at the gantry (built 2026-12-29):** the plate is too deep for the slot
+  between the hip front and the lower leaf, so both fronts open. It comes down
+  1.1 m in front of its seat, then straight back. The leaf shuts again and its
+  eight screws, up to 0.86 m below that deck, go in from there.
 - **Closures over unfinished work are blocked by data.**
   - Every plate, cover and guard step depends on each connection it covers. The
     side plates and rear covers need the cylinder hoses and sensor plugs; LG-200

@@ -35,7 +35,8 @@
         "shroud",
         "outer_cheek",
         "rear_inner_plate",
-        "rear_outer_plate"
+        "rear_outer_plate",
+        "front_plate"
       ],
       "empty_pallet",
       "right_foot",
@@ -1904,6 +1905,29 @@
           ],
           "lamp_offsets": []
         },
+        "front_plate": {
+          "side": [
+            -1,
+            0,
+            0
+          ],
+          "offset": 3.7,
+          "deck_y": -1.45,
+          "boarding_offset": [
+            1.0,
+            0.035,
+            2.72
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
         "beam_channel": {
           "side": [
             -0.703846,
@@ -2278,6 +2302,12 @@
         "supports": [
           "prep9",
           "prep10"
+        ]
+      },
+      "front_thigh_plate_stand": {
+        "title": "Front thigh plate stand",
+        "supports": [
+          "front_thigh_plate_stand"
         ]
       }
     },
@@ -11139,6 +11169,187 @@
           ]
         ]
       },
+      "front_plate": {
+        "support": "crane_rigging",
+        "source_support": "front_thigh_plate_stand",
+        "load_uid": "LG-200__001",
+        "owner": "left_leg",
+        "slot": "front_plate",
+        "title": "Front thigh plate",
+        "secured": {
+          "milestone": "front_plate_secured"
+        },
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "plate_left": [
+            -0.2246,
+            0.9832,
+            -0.4552
+          ],
+          "plate_right": [
+            0.3754,
+            0.9832,
+            -0.4552
+          ]
+        },
+        "rack_contacts": [
+          [
+            -0.6346,
+            -1.3891,
+            0.1458
+          ],
+          [
+            0.7354,
+            -1.3892,
+            0.1458
+          ]
+        ],
+        "receiver_equipment": "leg_rail",
+        "up_y": 20.2168,
+        "magnetic_normal": [
+          0,
+          0,
+          -1
+        ],
+        "spreader_points": [
+          [
+            -0.15,
+            0,
+            0
+          ],
+          [
+            0.15,
+            0,
+            0
+          ]
+        ],
+        "rig_center_offset": [
+          0,
+          0,
+          -0.35
+        ],
+        "rig_clearance": 1.6,
+        "sweep_rig": true,
+        "mate_top_level": true,
+        "sign": false,
+        "source_pose": {
+          "position": [
+            24.0,
+            1.5892,
+            7.3
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            11.8246,
+            8.5168,
+            25.4942
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "distance": 1.1
+        },
+        "route_positions": [
+          [
+            24.0,
+            1.5892,
+            7.3
+          ],
+          [
+            24.0,
+            17.2168,
+            7.3
+          ],
+          [
+            24.0,
+            17.2168,
+            13.0
+          ],
+          [
+            11.8246,
+            17.2168,
+            13.0
+          ],
+          [
+            11.8246,
+            17.2168,
+            24.3942
+          ],
+          [
+            11.8246,
+            9.4168,
+            24.3942
+          ],
+          [
+            11.8246,
+            8.5168,
+            24.3942
+          ],
+          [
+            11.8246,
+            8.5168,
+            25.4942
+          ]
+        ],
+        "needs_front": [
+          "lower"
+        ],
+        "rack_ties": [
+          {
+            "center": [
+              24.5127,
+              0.06,
+              7.4458
+            ],
+            "size": [
+              2.4146,
+              0.12,
+              0.12
+            ]
+          },
+          {
+            "center": [
+              25.66,
+              0.06,
+              8.5779
+            ],
+            "size": [
+              0.12,
+              0.12,
+              2.1442
+            ]
+          }
+        ]
+      },
       "beam_channel": {
         "title": "Beam channel",
         "payload": "assembly",
@@ -12257,14 +12468,14 @@
         {
           "id": "RigidLockLink",
           "position": [
-            -0.68,
-            5.93,
-            -0.5
+            -0.365,
+            5.785,
+            -0.393
           ],
           "size": [
             0.06,
-            0.9800000000000002,
-            0.06
+            0.39,
+            0.074
           ]
         },
         {
@@ -12285,24 +12496,24 @@
           "id": "BraceElbow",
           "position": [
             -0.55,
-            5.6,
-            -0.22
+            5.618,
+            -0.166
           ],
           "size": [
             0.03,
             0.04,
-            0.62
+            0.53
           ]
         },
         {
           "id": "BraceCrossarm",
           "position": [
-            -0.6225,
-            5.6,
-            -0.5
+            -0.451,
+            5.618,
+            -0.393
           ],
           "size": [
-            0.175,
+            0.232,
             0.04,
             0.06
           ]
@@ -12311,13 +12522,13 @@
           "id": "LocatedContactPad",
           "position": [
             -0.24,
-            6.3,
-            -0.318
+            5.94,
+            -0.32
           ],
           "size": [
-            0.12,
-            0.24,
-            0.05
+            0.09,
+            0.03,
+            0.04
           ],
           "contact": true,
           "sprung": true
@@ -12326,39 +12537,39 @@
           "id": "BraceElbow",
           "position": [
             -0.24,
-            6.3,
-            -0.4365
+            5.94,
+            -0.39
           ],
           "size": [
-            0.05,
-            0.12,
-            0.187
+            0.045,
+            0.04,
+            0.1
           ]
         },
         {
           "id": "BraceCrossarm",
           "position": [
-            -0.4475,
-            6.3,
-            -0.5
+            -0.295,
+            5.94,
+            -0.393
           ],
           "size": [
-            0.525,
-            0.12,
+            0.2,
+            0.04,
             0.06
           ]
         },
         {
           "id": "RigidLockLink",
           "position": [
-            0.68,
-            5.93,
-            -0.5
+            0.365,
+            5.785,
+            -0.393
           ],
           "size": [
             0.06,
-            0.9800000000000002,
-            0.06
+            0.39,
+            0.074
           ]
         },
         {
@@ -12379,24 +12590,24 @@
           "id": "BraceElbow",
           "position": [
             0.55,
-            5.6,
-            -0.22
+            5.618,
+            -0.166
           ],
           "size": [
             0.03,
             0.04,
-            0.62
+            0.53
           ]
         },
         {
           "id": "BraceCrossarm",
           "position": [
-            0.6225,
-            5.6,
-            -0.5
+            0.451,
+            5.618,
+            -0.393
           ],
           "size": [
-            0.175,
+            0.232,
             0.04,
             0.06
           ]
@@ -12405,13 +12616,13 @@
           "id": "LocatedContactPad",
           "position": [
             0.24,
-            6.3,
-            -0.318
+            5.94,
+            -0.32
           ],
           "size": [
-            0.12,
-            0.24,
-            0.05
+            0.09,
+            0.03,
+            0.04
           ],
           "contact": true,
           "sprung": true
@@ -12420,25 +12631,25 @@
           "id": "BraceElbow",
           "position": [
             0.24,
-            6.3,
-            -0.4365
+            5.94,
+            -0.39
           ],
           "size": [
-            0.05,
-            0.12,
-            0.187
+            0.045,
+            0.04,
+            0.1
           ]
         },
         {
           "id": "BraceCrossarm",
           "position": [
-            0.4475,
-            6.3,
-            -0.5
+            0.295,
+            5.94,
+            -0.393
           ],
           "size": [
-            0.525,
-            0.12,
+            0.2,
+            0.04,
             0.06
           ]
         }
@@ -12446,8 +12657,8 @@
       "key": "beam",
       "attachment": "fork",
       "fixed_y": 5.56,
-      "moving_y": 6.3,
-      "parked_y": 5.66,
+      "moving_y": 5.94,
+      "parked_y": 5.696,
       "label": "Beam flange brace"
     }
   ],
@@ -16776,36 +16987,20 @@
         {
           "section": "legs",
           "face": "back",
-          "type": "L",
+          "type": "X",
           "label": null,
           "families": [
-            null,
-            null
+            "LG-260-A",
+            "LG-260-B"
           ],
           "x0": -7.225,
-          "x1": -5.625,
-          "z0": -21.65,
-          "z1": -21.05,
-          "facing": "south",
-          "left_end": true,
-          "return_left": 0.225
-        },
-        {
-          "section": "legs",
-          "face": "back",
-          "type": "s",
-          "label": null,
-          "families": [
-            null,
-            null,
-            null
-          ],
-          "x0": -5.625,
           "x1": -4.825,
           "z0": -21.65,
           "z1": -21.05,
           "facing": "south",
+          "left_end": true,
           "right_end": true,
+          "return_left": 0.225,
           "return_right": 0.225
         },
         {
@@ -18399,6 +18594,16 @@
           0,
           90,
           0
+        ],
+        "LG-260-A": [
+          0,
+          0,
+          90
+        ],
+        "LG-260-B": [
+          0,
+          0,
+          90
         ],
         "LG-265-L": [
           0,

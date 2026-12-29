@@ -3928,6 +3928,16 @@
    "feet": [16.4, 0, 8.1],
    "look": [16.4, 1.4, 20],
    "hud": "play"
-  }
+  },
+  {"id": "brace-parked", "title": "The outer beam brace parked, from the floor beside it", "stage": "left_leg_build", "page": "Fasten the Upper-leg beam flange", "row": 1, "feet": [12.6, 0.02, 14.4], "look": [13.45, 2.8, 15.3]},
+  {"id": "brace-locked", "title": "The same brace locked", "stage": "left_leg_build", "page": "Fasten the Upper-leg beam flange", "row": 3, "feet": [12.6, 0.02, 14.4], "look": [13.45, 2.8, 15.3]},
+  {"id": "brace-parked-deck", "title": "The outer beam brace parked, from the outer walkway", "stage": "left_leg_build", "page": "Fasten the Upper-leg beam flange", "row": 1, "feet": [11.5, 1.51, 15.3], "look": [13.45, 2.75, 15.35]},
+  {"id": "brace-locked-deck", "title": "The same brace locked, from the outer walkway", "stage": "left_leg_build", "page": "Fasten the Upper-leg beam flange", "row": 3, "feet": [11.5, 1.51, 15.3], "look": [13.45, 2.75, 15.35]},
+  {"id": "front-bracket", "title": "The outer front thigh bracket carried to its place, from the shut lower gantry", "stage": "left_leg_dock", "page": "Outer front thigh bracket", "row": 1, "first": [{"take": "washer"}, {"take": "h-24090"}, {"take": "lg-260-a"}], "holding": "LG-260-A", "feet": [11.1, 8.41, 23.7], "look": [11.7, 8.35, 25.5], "hud": "play"},
+  {"id": "front-brackets-on", "title": "Both front thigh brackets on, from the shut lower gantry", "stage": "left_leg_dock", "page": "Deliver the Front thigh plate", "row": 0, "feet": [12.7, 8.41, 23.8], "look": [11.9, 8.5, 25.6]},
+  {"id": "front-plate-stand", "title": "The front thigh plate on its stand by the wall of the Foot Bay", "stage": "left_leg_dock", "page": "Deliver the Front thigh plate", "row": 0, "feet": [21.3, 0, 9.9], "look": [24.0, 1.6, 7.3]},
+  {"id": "front-plate-coming", "title": "The front thigh plate on the hook in front of the open lower gantry, from the floor", "stage": "left_leg_dock", "page": "Deliver the Front thigh plate", "row": 6, "feet": [9.2, 0, 17.6], "look": [11.9, 8.6, 25.0]},
+  {"id": "front-plate-on", "title": "The front thigh plate on, its screws to come, from the shut lower gantry", "stage": "left_leg_dock", "page": "Fasten the Front thigh plate", "row": 1, "feet": [12.9, 8.41, 23.8], "look": [11.9, 8.75, 25.2]},
+  {"id": "front-plate-hole", "title": "A low hole of the front thigh plate, crouched, its washer in hand", "stage": "left_leg_dock", "page": "Fasten the Front thigh plate", "row": 1, "first": [{"take": "lg-w36"}], "feet": [11.6, 8.41, 24.35], "crouch": true, "look": [11.64, 7.58, 25.25], "hud": "play"}
  ]
 }

@@ -218,7 +218,7 @@ DEEP_AISLES = {
  "hip_1": dict(id="core_shell", title="Core shell", codes="PC", colour=core_storage.COLOUR, west=core_storage.STOCK["3W"][1], east=[]),
  "limbs_torso": dict(id="legs", title="Legs", codes="LG", colour=LEGS_COLOUR,
      west=[("L",["LG-444","LG-460-A"]),("X",["LG-503-L","LG-510"]),("X",["LG-506-B","LG-480"]),*leg_engine_storage.LEGS],
-     east=[("L",["LG-250-L","LG-255"]),("L",["LG-501-L","LG-230"]),("c",["LG-502-A","LG-502-B","LG-506-A","LG-520-A","LG-520-B","LG-520-C"]),("X",["LG-504","LG-511"]),("d",["LG-H12230",None,None]),("L",["LG-244-L","LG-430"]),("L",["LG-470",None])]),
+     east=[("L",["LG-250-L","LG-255"]),("L",["LG-501-L","LG-230"]),("c",["LG-502-A","LG-502-B","LG-506-A","LG-520-A","LG-520-B","LG-520-C"]),("X",["LG-504","LG-511"]),("d",["LG-H12230",None,None]),("L",["LG-244-L","LG-430"]),("L",["LG-470",None])], back=[("X",["LG-260-A","LG-260-B"])]),
  # The chest's screws and frame (chest_storage.py), its end wall too.
  "head": chest_storage.deep(),
 }
@@ -2183,6 +2183,9 @@ def hip_tasks(layout, data, park):
 
 # The thigh plate stands' floor frame: under the plates' lowest edge (author_leg_armour.py FOOT).
 FRAME = dict(height=.12, width=.12)
+# Where the front plate's rail, along the wall, meets the hall's wall column (hangar_shell.gd HangarSteel, x 25.25 to
+# 25.85, z from 9.65): near the wall, clear of the parked leg rig's corner.
+WALL_COLUMN = (25.6, 9.65)
 
 
 # A part lying as it does on the leg rolled rear up (indexed_leg_rail.gd frame).
@@ -2217,6 +2220,7 @@ def armour_tasks(layout, data, park):
                 sweep_rig=True, mate_top_level=True, sign=False, source_pose=pose(source), receiver_pose=pose(seat),
                 approach=dict(axis=[r(-c) for c in _unit(spec["out"][-1])],distance=max(abs(c) for c in spec["out"][-1])),
                 **plan(source,seat,lift=[up(r(travel-source[1]))],approach=[*spec["out"],[0,0,0]],order="lane",lane_z=TRANSFER_LANE["z"]))
+            if "fronts" in spec:task["needs_front"] = spec["fronts"]
             ride.update(side=spec["side"],offset=spec["offset"],deck_y=spec["deck_y"])
             lamps[key] = spec["lamps"]
         elif spec.get("leg_pose") == "rear_up":
@@ -2309,7 +2313,8 @@ def chest_base_tasks(layout, data, park):
 def _plate_stand_frame(tasks):
     """The thigh plates' posts stand on one low floor frame, so the four are one
     stand: a rail under the hanging leg's plates and a cross rail to the inner
-    plate's nearest post."""
+    plate's nearest post. The front plate's two have a rail of their own,
+    tied to the wall column beside it."""
     posts = lambda key: [[tasks[key]["source_pose"]["position"][k]+at[k] for k in (0,2)] for at in tasks[key]["rack_contacts"]]
     upright = [p for key in ("outer_cheek","rear_inner_plate","rear_outer_plate") for p in posts(key)]
     # The inner plate lies turned, its leg y along the hall's z.
@@ -2322,6 +2327,11 @@ def _plate_stand_frame(tasks):
     tasks["outer_cheek"]["rack_ties"] = [
         dict(center=[r(x), r(y/2), r((front+back)/2)], size=[w, y, r(back-front)]),
         dict(center=[r((x+near[0])/2), r(y/2), r((near[1]+front)/2)], size=[r(x-near[0]), y, w])]
+    x0, z = min(posts("front_plate"))
+    west, front = WALL_COLUMN
+    tasks["front_plate"]["rack_ties"] = [
+        dict(center=[r((x0-w/2+west+w)/2), r(y/2), r(z)], size=[r(west+w-x0+w/2), y, w]),
+        dict(center=[r(west+w/2), r(y/2), r((z+w/2+front)/2)], size=[w, y, r(front-z-w/2)])]
 
 
 # The leg stock's row: each stand's stretch of the shared floor beam (x), end to end.

@@ -1065,9 +1065,11 @@ func hang_armour(side: String) -> String:
 	for task in tasks:
 		if tasks[task].owner!=owner or tasks[task].slot.is_empty() or game.model.slot_definition(owner,tasks[task].slot).get("access_policy","")!="mounted" or not str(game.model.assemblies[owner].slots[tasks[task].slot]).is_empty():continue
 		var error: String=_transfer(task)
+		# Its screws go in from the lower front, shut again.
+		if error.is_empty() and tasks[task].has("needs_front"):error=_park()
 		if not error.is_empty():return owner+" "+task+": "+error
 		_fill(owner,hand_slots(owner,true))
-		error=_park()
+		if not tasks[task].has("needs_front"):error=_park()
 		if not error.is_empty():return owner+" "+task+": "+error
 	return "" if game.model.milestone(owner,"gantry_armour") else owner+": its gantry armour is not complete."
 
