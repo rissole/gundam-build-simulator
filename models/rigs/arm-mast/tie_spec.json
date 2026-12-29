@@ -1,0 +1,21 @@
+{
+ "about":"Mast metres (x,f,h). Seats face out from the shoulder. Catch releases before the lower jaw swings down.",
+ "travel":{"Catch":55,"Jaw":-105,"Pin":-0.010},
+ "models":{
+  "tie_bar":{"tris":[500,4200],"kb":210,"nodes":{"Bar":{"at":[0,0,0],"parent":null,"mats":["yellow","steel"]}},
+   "room":[["rear spigot",0,0.04,-0.035,0.035,-0.035,0.041],["rear land",0.04,0.29,-0.05,0.05,-0.05,0.05],
+    ["body",0.29,1.94,-0.08,0.08,-0.08,0.08],["front land",1.94,2.12,-0.05,0.05,-0.05,0.05],["front spigot",2.12,2.16,-0.035,0.035,-0.035,0.041]]},
+  "end_seat":{"tris":[500,4200],"kb":210,"nodes":{"Seat":{"at":[0,0,0],"parent":null},"Pin":{"at":[0.018,0,-0.065],"parent":"Seat","moving":true,"mats":["steel","red","yellow"]}},
+   "room":[["plate",0,0.10,-0.10,0.10,0.08,0.10],["hub and webs",0,0.10,-0.068,0.068,-0.06,0.084],["lock",0,0.036,-0.018,0.018,-0.125,-0.025]]},
+  "bar_holder":{"tris":[500,4200],"kb":210,"nodes":{"Holder":{"at":[0,0,0],"parent":null,"mats":["bronze","yellow"]},
+   "Jaw":{"at":[0,-0.066,0],"parent":"Holder","moving":true},"Catch":{"at":[0,0.066,0.022],"parent":"Holder","moving":true}},
+   "room":[["foot",-0.023,0.023,-0.075,0.075,-0.072,0.072],["strut",-0.015,0.015,-0.03,0.03,0.05,1.46],["eye",-0.023,0.023,-0.048,0.048,1.433,1.526]]},
+  "cuff_pin_front":{"tris":[160,1800],"kb":100,"nodes":{"Pin":{"at":[0,0,0],"parent":null}},
+   "room":[["shaft",0,0.47,-0.02,0.02,-0.02,0.02],["head",0.47,0.56,-0.05,0.05,-0.05,0.05]]},
+  "cuff_pin_rear":{"tris":[160,1800],"kb":100,"nodes":{"Pin":{"at":[0,0,0],"parent":null}},
+   "room":[["shaft",0,0.32,-0.02,0.02,-0.02,0.02],["head",0.32,0.41,-0.05,0.05,-0.05,0.05]]},
+  "tie_rack":{"tris":[500,5000],"kb":260,"nodes":{"Lower":{"at":[0,0,0],"parent":null},"Upper":{"at":[0,0,0],"parent":"Lower"},"Ledge":{"at":[0,0,0],"parent":"Lower"}},
+   "room":[["low stub",-0.78,-0.70,-1.60,-1.48,0.985,1.115],["high stub",-0.78,-0.70,-1.60,-1.48,1.735,1.865],
+    ["peg",-0.955,-0.70,-1.79,-1.67,2.26,2.38],["ledge",-0.84,-0.70,-1.78,-1.41,2.28,2.42]]}
+ }
+}

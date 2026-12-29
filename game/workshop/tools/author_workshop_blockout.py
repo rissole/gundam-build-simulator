@@ -50,7 +50,10 @@ FOOT_STORES = {"right_foot": at("right_foot")}
 # (X, Z of a foot root, as FOOT_STORES). Both stand in the staging area north
 # of the Foot Bay (reorganise 2026-12-22), the rest south of the store, so
 # both trips to the foot rig are short.
-PALLET_REST = at("right_foot", 0, 4.2)
+# The rest is one frame with the store: its two rails run on to the store's legs
+# (floor budget, 2026-12-29). The crane lowers the pallet past the store's pallet, so
+# half a metre stays between their ends (audit).
+PALLET_REST = at("right_foot", 0, 4.01)
 PALLET_REST_TOP = .30
 # Pad (stand and rest) centres under a pallet, in its sole frame (x, z): clear
 # of the centre opening, 1.2 m either side of the pallet's centre.
@@ -73,13 +76,14 @@ assert zones.ANCHORS["foot"][0] == LIMB_X, "the foot dispatch stands on the limb
 # pallet's rest are in staging.
 FOOT_BAY = (*at("foot", -5.25, -3.4), *at("foot", 10.85, 3.1))
 FOOT_BAY = (FOOT_BAY[0], FOOT_BAY[2], FOOT_BAY[1], FOOT_BAY[3])
-# Ankle cradle rack (FA-103-L's four feet on 0.3 m posts): west of the kit
-# table, inside the Foot Bay, out of the jig sweep and off the carrier route,
-# with a walkway to the kit table. The C01 ride hangs its platform 3.75 m west
-# of the hook: at the pickup it stands on clear floor north of the hip's
-# heavy-part rack (z 3.68), and at the landing beside the jig it stays south of
-# this rack. Frame (x, z) of the cradle on the rack, its FA-01 origin.
-CRADLE_PAD = at("foot", -4.55, -2.4)
+# Ankle cradle rack (FA-103-L's four feet on 0.3 m posts): against the west side
+# of the kit table, one island with it (floor budget, 2026-12-29), inside the
+# Foot Bay, out of the jig sweep and off the carrier route. The table is worked
+# from its other side. The C01 ride hangs its platform 3.9 m west of the hook:
+# at the pickup it stands on clear floor north of the hip's heavy parts, and at
+# the landing beside the jig it stays south of this rack. Frame (x, z) of the
+# cradle on the rack, its FA-01 origin.
+CRADLE_PAD = at("foot", -3.68, -2.4)
 # The leg members' racks: how far each stands from X (left, right), and the right
 # ones right_z beyond. The knee forks are 1.6 m wide with their thigh lugs and
 # lift straight up past their neighbours' braces and handles; the right one stays
@@ -604,7 +608,8 @@ def parts_hall():
         # hangs between both, centred on the bench, while neither stand holds
         # anything. Its sphere clears the pads: top 0.80 + pad 0.05 + 0.80.
         span = dict(id=f"bench_{n}_span", x=round(x0+1.3,3), z=round(z0+.4,3), y=1.65, radius=.8)
-        return dict(id=f"bench_{n}", title=f"Workbench {n}", x0=x0, x1=round(x0+2.6,3),
+        reach = BENCH_REACH.get(n, 0)
+        return dict(id=f"bench_{n}", title=f"Workbench {n}", x0=x0, x1=round(x0+2.6+reach,3), **(dict(reach=reach) if reach else {}),
                     z0=z0, z1=round(z0+.8,3), top=.8, stations=stations, span=span)
 
     # All four benches stand in the Foot Bay east of the jig, in two rows: the
@@ -668,7 +673,10 @@ FOOT_KIT_ROTATIONS = {
 # Benches (x0, z0) in the Foot Bay east of the jig, from the foot anchor: 3 and
 # 4 side by side in the north row, 2 and 1 in the south row, each worker's
 # metre to the south.
-BENCHES = {3: at("foot", 3.9, -3.25), 4: at("foot", 6.5, -3.25), 2: at("foot", 3.9, -.6), 1: at("foot", 6.5, -.6)}
+BENCHES = {3: at("foot", 2.99, -3.25), 4: at("foot", 5.59, -3.25), 2: at("foot", 3.9, -.6), 1: at("foot", 6.5, -.6)}
+# Workbench 4's worktop and end leg reach this much further east than the others', up to the hand
+# bench where it waits (floor budget, 2026-12-29). Its stands and long hold stay where they are.
+BENCH_REACH = {4: .115}
 
 
 def kit_modules(families, slots=FOOT_KIT_SLOTS, cabinet=CABINET):
@@ -901,6 +909,8 @@ def contract():
         foot_storage={owner:pose([x,2,z]) for owner,(x,z) in FOOT_STORES.items()},
         # Empty pallet #1's sole frame on its rest (underside on the pad tops).
         pallet_rest=pose([PALLET_REST[0],r(PALLET_REST_TOP+.152),r(PALLET_REST[1]+.7)]),
+        # Its rails: from the face of the store's legs to 0.20 past the last pads.
+        pallet_rest_rails=[r(FOOT_STORES["right_foot"][1]+.7+PALLET_PADS[2][1]+.06),r(PALLET_REST[1]+.7+PALLET_PADS[2][1]+.2)],
         chest_storage=pose([STORAGE["chest"][0],.85,STORAGE["chest"][1]]),
         core_storage=pose([STORAGE["core"][0],1.3,STORAGE["core"][1]]),
         backpack_storage=pose([STORAGE["backpack"][0],.85,STORAGE["backpack"][1]]),
@@ -1636,6 +1646,9 @@ def audit(data):
         assert -half_x<=lo[0] and hi[0]<=half_x and centre-half_z<=lo[2] and hi[2]<=centre+half_z, ("pallet plate", u)
     for x,z in PALLET_PADS:
         assert abs(x)<half_x and centre-half_z<z<centre+half_z, ("pallet pad", x, z)
+    # The crane lowers the empty pallet past the right foot's, end to end.
+    apart=PALLET_REST[1]-FOOT_STORES["right_foot"][1]-pallet["length"]
+    assert apart>=.5, ("empty pallet comes down too near the right foot's", apart)
     ids=[record["id"] for record in data["solids"]]
     assert len(ids)==len(set(ids)), "Duplicate geometry identity"
     for record in data["solids"]:
@@ -1891,6 +1904,12 @@ def cradle_task(data, carrier, park):
     receiver=pose([r(home[0]+node[0]),r(home[1]+node[1]-.8),r(home[2]+node[2]+.7)])
     source=pose([CRADLE_PAD[0],.68,CRADLE_PAD[1]])
     points,contacts=cradle_points()
+    # A low beam from the posts to the kit table's stretcher (foot_cradle_look.gd
+    # `_kit_table`: 0.02 m inside the top's edge): no slot is left between them
+    # once the cradle has flown.
+    west=r(CRADLE_PAD[0]+contacts[0][0]-.1);table=foot_jig(data)["kit_table"]
+    east=r(table["center"][0]-table["size"][0]/2+.02)
+    tie=dict(center=[r((west+east)/2),.1,r(CRADLE_PAD[1]+(contacts[0][2]+contacts[1][2])/2)],size=[r(east-west),.2,.16])
     return dict(title="Ankle cradle",load_uid=CRADLE,owner="foot",slot=CRADLE,
         source_support="foot_cradle_pad",support="crane_rigging",receiver_equipment="foot_jig",
         secured=dict(milestone="cradle_secured"),endpoint_ids=["magnet_a","magnet_b"],
@@ -1899,7 +1918,7 @@ def cradle_task(data, carrier, park):
         source_pose=source,receiver_pose=receiver,
         **plan(source["position"],receiver["position"],lift=[up(3.8)],approach=[up(3.8),up(.08),[0,0,0]],order="zx"),
         approach=dict(axis=[0,-1,0],distance=.08),
-        rack_contacts=contacts,rig_clearance=CRADLE_RIG_CLEARANCE,
+        rack_contacts=contacts,rack_ties=[tie],rig_clearance=CRADLE_RIG_CLEARANCE,
         up_y=6.9,console_position=data["crane"]["console"],overhead_y=23.0,park_position=list(park))
 
 
@@ -2008,7 +2027,7 @@ def foot_rig_post(data):
 def foot_bay_audit(layout, data):
     """The Foot Bay tidy (FA-02 identity switch Phase 4): the bays' floor pads
     never overlap; the cradle rack and both foot panels stand inside the Foot
-    Bay, and every gap between them and the kit table is either
+    Bay, the rack closed up to the kit table and every other gap between them
     closed or a walkway the player fits through; and the C01 ride platform
     finds room at the pickup and the landing. Its deck (crane_ride bounds: 1.6
     m square) hangs `offset` west of the beam, which rides over the cradle's
@@ -2032,7 +2051,7 @@ def foot_bay_audit(layout, data):
     assert inside(rack) and rack[1][0]<sweep_x0, ("cradle rack", rack)
     # A gap is closed (no one fits in) or a walkway: the 0.52 m player and margin.
     def passable(g):return g<.05 or g>=WALKWAY
-    assert table[0][0]-rack[1][0]>=.9, ("walkway between the cradle rack and the kit table", rack, table)
+    assert .02<=table[0][0]-rack[1][0]<.05, ("cradle rack against the kit table", rack, table)
     panels={}
     for name,panel,base in [("FOOT JIG",jig["panel"],[[.03,-.95],[.17,.95]])]:
         panels[name]=[[panel[0]+base[0][0],panel[2]+base[0][1]],[panel[0]+base[1][0],panel[2]+base[1][1]]]

@@ -71,6 +71,15 @@ ROUTINE = (
     'held_control_test',
     'foot_jig_input_test',  # The foot jig's hand controls by real input, foot_drives to the hand-off (tactile controls pilot).
     'foot_prop_input_test',  # The core prop's hand chain by real input over its whole travel: PREP, then the hard stop at the pin line (K01-K04).
+    'arm_mast_input_test',  # Empty mast, walked from the stage start.
+    'arm_mast_cue_test',  # Physical overlays and destinations at every stop.
+    'arm_cart_input_test',  # First bone by bar, jaws and hand chain.
+    'hand_bench_input_test',  # Standalone mast, empty hand bench.
+    'arm_cart_inserts_test',  # Both trestles out and the three inserts in.
+    'arm_forearm_input_test',  # Loaded second stop and six strokes.
+    'arm_forearm_hold_test',  # Catcher, axle press and both shoes.
+    'arm_forearm_bend_test',  # Release, trial, return and straighten.
+    'arm_forearm_look_test',  # Parked grip sight lines and loaded camera poses.
     'rig_control_kit_test',  # The rig control kit's handle types worked through real input (tactile controls pilot).
     'core_build_content_test',  # Playable coils, leads and earth cap: stock, pages, poses, the core_coils stage.
     'core_parts_test',
@@ -332,6 +341,7 @@ ROUTINE = (
 )
 
 DIAGNOSTIC = (
+    'arm_route_input_test',  # Continuous walk through both cart loads and the hold return.
     'hangar_shell_stages_test',  # hangar_shell_clear_test in every build stage.
     'hip_reach_audit_test',  # Expensive: reach and sight for every hip connection and rig control.
     'hip_order_probe_test',  # Expensive: two staged runs with the hip and first leg out of stage order.

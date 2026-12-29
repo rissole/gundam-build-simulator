@@ -165,7 +165,10 @@ func _rack() -> void:
 		var at: Vector3=_v(pose.position)
 		_hardware_box(Vector3(at.x,pose.stand_height/2,at.z),Vector3(pose.stand_size[0],pose.stand_height,pose.stand_size[1]))
 		stands_at[id]={"at":Vector3(at.x,0,at.z),"size":Vector2(pose.stand_size[0],pose.stand_size[1]),"top":float(pose.stand_height)}
-	look.rack(self,stands_at)
+	var bed: Dictionary=spec.rack_bed
+	var lo:=Vector3(bed.x[0],0,bed.z[0]);var hi:=Vector3(bed.x[1],bed.top,bed.z[1])
+	_hardware_box((lo+hi)/2,hi-lo)
+	look.rack(self,stands_at,lo,hi)
 
 ## One plug per coupling, on the robot's hose tail where it couples (the
 ## coupling's slot and offset): a steel pin with a black ring, out 80 mm above
