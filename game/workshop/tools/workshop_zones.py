@@ -110,6 +110,9 @@ KEEP_CLEAR = {
     # its way past the parked arm rig, and its parking by the benches and by the core's rig.
     "trolley_home": (7.35, 8.95, -1.05, -.05), "trolley_way": (12.6, 16.3, -.45, .2),
     "trolley_benches": (19.6, 21.6, 6.7, 7.7), "trolley_rig": (5.6, 7.6, 15.58, 16.58),
+    # The boosters' lifting frame waits here, on the east end of the hip stands' bed. It is 1.36 m
+    # tall at most; the Foot cradle's ride platform passes over it with its deck at 3.7 m or more.
+    "lifting_frame": (6.22, 7.52, 3.8, 5.0),
 }
 
 # Violations that stand today -> why. The list only shrinks.
