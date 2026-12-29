@@ -78,6 +78,8 @@ var _fetched: Dictionary = {}
 ## look has said otherwise.
 var _sight: Dictionary = {}
 var _sight_clock := 0.0
+## Which of a build's place's points the arrow is on (_seat_point()): {"key","at","other"}.
+var _outside: Dictionary = {}
 var _sight_turn := 0
 var component_ghosts: Array[MeshInstance3D] = []
 var assembly_ghost: Node3D
@@ -268,7 +270,10 @@ func _back() -> Array[Dictionary]:
 		return result
 	var owner := str(step.owner)
 	var station := ""
-	if game.components.home_full(held):
+	# The next of two alike goes on its own place beside the lit one (the crossover pipes' rests).
+	if held!=owner and game.model.assemblies[held].definition==game.model.assemblies[owner].definition and game.runtime.definition(held).has("only_station") and not _waits(owner):
+		station = _free_station(held)
+	if station.is_empty() and game.components.home_full(held):
 		# Only what waits for a bench itself needs one kept free.
 		var wanted := _free_station(owner) if _waits(owner) else ""
 		var bench := _bench_of(owner)
@@ -676,7 +681,7 @@ func _bench_of(build: String) -> Node:
 func _clears_stand(build: String) -> String:
 	var benches := {}
 	for station in game.stations:
-		if (not game.stations[station].has_meta("accepts_builds") or station==game.runtime.definition(build).get("only_station","")) and _takes(station,build):benches[game.stations[station].get_parent()] = true
+		if (not game.stations[station].has_meta("accepts_builds") or game.makes(station,build)) and _takes(station,build):benches[game.stations[station].get_parent()] = true
 	var best := ""
 	var best_score := INF
 	for id in game.builds:
@@ -817,8 +822,24 @@ func _build_place(placement: Dictionary) -> Dictionary:
 	if box == null:box = AABB()
 	var point: Vector3 = assembly_ghost.global_transform*box.get_center()
 	if placement.has("station"):point = game.stations[placement.station].global_position
-	elif placement.has("sid"):point = game.mount_point(placement.sid,placement.owner,placement.build)
+	elif placement.has("sid"):point = _seat_point(placement)
 	return {"point":point,"box":box,"frame":assembly_ghost.global_transform}
+
+## Where the arrow points at a build's place: where it is aimed at, or while the work hides that from
+## the player, a part of it further out (`outside` in the slot) that shows.
+func _seat_point(placement: Dictionary) -> Vector3:
+	var points: Array = [game.mount_point(placement.sid,placement.owner,placement.build)]
+	var outside: Array = game.model.slot_definition(placement.owner,placement.sid).get("outside",[])
+	if outside.is_empty():return points[0]
+	for at in outside:points.append(game.assembly_node(placement.owner).global_transform*AssemblyRuntime.vec(at))
+	var shows := 0
+	for i in range(points.size()-1,-1,-1):
+		if game.targeting.can_see(points[i],[game.bodies[placement.build],game.assembly_node(game.model.top_level(placement.owner))]):shows = i
+	var key := _key(placement)
+	if _outside.get("key","")!=key:_outside = {"key":key,"at":shows,"other":0.0}
+	_outside.other = 0.0 if shows==_outside.at else _outside.other+get_process_delta_time()
+	if _outside.other>=sight_settle_seconds:_outside.merge({"at":shows,"other":0.0},true)
+	return points[_outside.at]
 
 ## Those of `places` the player sees, once near enough to use one: the marker
 ## never leads through the work to its far side while a place on this side is free.
@@ -858,7 +879,7 @@ func _sees(place: Dictionary) -> bool:
 ## Whether hands take `owner` to a stand to be worked on: any of the workbenches', or its own.
 func _bench_build(owner: String) -> bool:
 	var definition: Dictionary = game.runtime.definition(owner)
-	return not definition.has("only_station") or definition.get("carry_class") == "two_hand"
+	return not definition.has("only_station") or definition.get("carry_class") in ["hand","two_hand"]
 
 func _stands() -> Node:return game.equipment.get_equipment("work_stands") if game.get("equipment") != null else null
 

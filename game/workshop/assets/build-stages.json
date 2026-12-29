@@ -234,6 +234,20 @@
       "you_do": "Fit the first chamber's air swirler, injectors and igniters."
     },
     {
+      "id": "booster_casing",
+      "title": "Booster air casing",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Clamp the air casing on and push in both crossover pipes."
+    },
+    {
+      "id": "booster_pipes",
+      "title": "Booster engine pipes",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Fit the mounting ring and its guide vanes, then join the fuel and hot-gas pipes."
+    },
+    {
       "id": "booster_chamber_second",
       "title": "Second booster chamber",
       "group": "torso",

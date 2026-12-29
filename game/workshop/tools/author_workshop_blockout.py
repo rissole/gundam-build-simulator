@@ -2255,7 +2255,8 @@ def chest_base_tasks(layout, data, park):
             **plan(source,seat,lift=lift,approach=[[0,r(5.0-seat[1]),0],[0,straight,0],[0,0,0]],**turned))
         if spec.get("payload") == "assembly":layout["crane"]["tasks"][key]["payload"] = "assembly"
         if "source" in spec:layout["crane"]["tasks"][key]["source_equipment"] = spec["source"]
-        if "sling" in spec:layout["crane"]["tasks"][key].update(rig_adapter=spec["source"],handle_points=spec["handles"],spreader_points=[[at[0],0,0] for at in spec["points"].values()])
+        # The beam comes down between the plates of both forks: it touches them all along its straight way.
+        if "sling" in spec:layout["crane"]["tasks"][key].update(level_contact=dict(lift=0,seat=straight,rests=[]),rig_adapter=spec["source"],handle_points=spec["handles"],spreader_points=[[at[0],0,0] for at in spec["points"].values()])
         # The rider hangs over the free floor north-east of the rack, a low step up, and before
         # the lift's corner, the open side clear of the pendant's post. The second beam lies
         # deeper in the rack: its platform hangs farther round, clear of the rack beside it.

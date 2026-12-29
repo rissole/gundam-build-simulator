@@ -138,15 +138,33 @@ Load **Booster injectors** (`./play.command -- --stage=booster_injectors`). The 
 | ☐ STEP 3 OF 3 · Igniters | Lay the round seal in the plate's groove and bolt the injector cover over it. Screw in both igniters. | Does the closed top look like the head of an engine? |
 | ☐ STEP 1 OF 3 · Air swirler, one outer ring on the bed and the other in your hands | (new, on every page) What has no place now glows on its own shelf with the arrow on it, and a click there puts it back: “Click Place”. | Do you see at once where to put it down? |
 
-Load **Second booster chamber** (`./play.command -- --stage=booster_chamber_second`). The chapter **Second booster chamber** opens at STEP 1 OF 9; the first chamber stands finished. Stage text (new): “Swap in a finished second chamber, or build it.”
+Load **Booster air casing** (`./play.command -- --stage=booster_casing`). The chapter **Booster air casing** opens at STEP 1 OF 4; the first chamber's injector is closed. Stage text (new): “Clamp the air casing on and push in both crossover pipes.”
 
 | Go to | New goal | Judge |
 |---|---|---|
-| ☐ STEP 1 OF 9 · Flare | Swap in a finished chamber, or fit the throat ring. | Do you see the swap offered on the second flare's neck without looking for it? |
+| ☐ STEP 1 OF 4 · Air casing | Lower the air casing over the swirler. Hook both band halves round the joint and draw them shut with the two screws. | Do you see the band close as you drive its screws? |
+| ☐ STEP 2 OF 4 · Pipe seals | Lay the crossover pipe on the low bed. Roll a round seal onto each plug. | Is it clear where on the bed the pipe goes? |
+| ☐ STEP 2 OF 4 · Pipe seals, one pipe on the bed and the next in your hands | (new) The place beside the first pipe glows. | Would you set both pipes down before the seals, or one after the other? |
+| ☐ STEP 4 OF 4 · Crossover pipes | Push both crossover pipes into the injector and the jacket. Lock each with its screw. | Do you find each pipe's side of the chamber without trying the wrong one? |
 
-Steps 2 to 9 are the second chamber's own pages, the same as the first's. The second flare glows as the stage loads, until you pick up its first piece, and its neck offers “E Swap · Finished chamber”.
+STEP 3 is the second pipe's seals, the same as STEP 2.
 
-New names: “Air swirler”, “Swirler outer ring”, “Swirler inner ring”, “Swirler vane”, “Injector plate”, “Injector”, “Injector cover”, “Igniter”. New errors: “Finish the air swirler” for the swirler lowered in without its vanes, “Air swirler first” for the plate before it, “Hands full” for a Swap with something in the hands that it can't use (chambers, pumps, clamp bands, coils).
+Load **Booster engine pipes** (`./play.command -- --stage=booster_pipes`). The chapter **Booster engine pipes** opens at STEP 1 OF 2; the first chamber's casing is closed. Stage text (new): “Fit the mounting ring and its guide vanes, then join the fuel and hot-gas pipes.”
+
+| Go to | New goal | Judge |
+|---|---|---|
+| ☐ STEP 1 OF 2 · Mounting ring | Lay both elbows and both igniter leads in the casing's notches. Screw the mounting ring down over them and set in the six guide vanes. Tap each guide vane three times. | Are three taps for each vane right, or do they drag by the sixth? |
+| ☐ STEP 2 OF 2 · Fuel and hot gas | Screw in the tap and the sensor. Start a union nut over each copper ring, push both pipes through and wind the nuts tight. | Do you see from the picture that the copper ring goes on before its nut? |
+
+Load **Second booster chamber** (`./play.command -- --stage=booster_chamber_second`). The chapter **Second booster chamber** opens at STEP 1 OF 15; the first chamber stands finished. Stage text (new): “Swap in a finished second chamber, or build it.”
+
+| Go to | New goal | Judge |
+|---|---|---|
+| ☐ STEP 1 OF 15 · Flare | Swap in a finished chamber, or fit the throat ring. | Do you see the swap offered on the second flare's neck without looking for it? |
+
+Steps 2 to 15 are the second chamber's own pages, the same as the first's. The second flare glows as the stage loads, until you pick up its first piece, and its neck offers “E Swap · Finished chamber”.
+
+New names: “Air swirler”, “Swirler outer ring”, “Swirler inner ring”, “Swirler vane”, “Injector plate”, “Injector”, “Injector cover”, “Igniter”, “Air casing”, “Clamp band half”, “Crossover pipe”, “Round seal Ø37”, “Fuel elbow”, “Hot-gas elbow”, “Igniter lead”, “Mounting ring”, “Guide vane”, “Hot-gas tap”, “Copper ring”, “Union nut”, “Fuel pipe”, “Hot-gas pipe”, “Pressure sensor”. New prompts: “E Tap” on a guide vane, “Hold E Tighten” on a union nut. New manual rows: “Tap in the guide vanes”, “Tighten the union nuts”. New errors: “Finish the air swirler” for the swirler lowered in without its vanes, “Air swirler first” for the plate before it, “Hands full” for a Swap with something in the hands that it can't use (chambers, pumps, clamp bands, coils).
 
 The manual's pictures draw rubber lighter everywhere, so a seal shows on the dark panel. The two seal pages show the whole jacket or liner upside down.
 
@@ -384,7 +402,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Second player's playtest](#second-players-playtest-2026-12-29): 15 tasks in priority order.
 - [Calf engine connections](#calf-engine-connections-2026-12-27) has four open checks.
 - [Knee crossover and cable guard](#knee-crossover-and-cable-guard-2026-12-27) has three open reach checks.
-- [Booster chambers](#booster-chambers-2026-12-29) has ten open checks on three stages.
+- [Booster chambers](#booster-chambers-2026-12-29) has fifteen open checks on five stages.
 - [Booster chamber rings](#booster-chamber-rings-2026-12-29) has six open checks.
 - [Booster pumps](#booster-pumps-2026-12-27) has 28 open bench checks.
 - [Left leg closures](#left-leg-closures-2026-12-27) covers the rear lug and the second turnover.

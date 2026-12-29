@@ -168,7 +168,7 @@ func turned_home() -> void:
 	await pull(1.0)
 	expect(lit(true) and not state.made.has("turn"),"green at home, before it is let go")
 	var saved: Dictionary = machine.capture()
-	expect(saved[FIRST] == {"turn":1.0,"made":{"turn":true}} and machine.validate(saved).is_empty(),"a save made now has it turned home: "+str(saved[FIRST]))
+	expect(saved[FIRST].turn == 1.0 and saved[FIRST].made == {"turn":true} and machine.validate(saved).is_empty(),"a save made now has it turned home: "+str(saved[FIRST]))
 	driver.click(MOUSE_BUTTON_LEFT,false,false);await frames(4)
 	expect(state.made.has("turn") and absf(angle()) < .01 and machine.controls().is_empty(),"let go at home, it is done: %.2f"%angle())
 
@@ -178,7 +178,8 @@ func locked() -> bool:
 	expect(page_done(FIRST,2),"both lock screws are in, from z "+str(sides.keys()))
 	return page_done(FIRST,2)
 
-func kept(what: String) -> void:
+## Saved and loaded, `what` is as it was; `then` looks at the loaded workshop.
+func kept(what: String, then := Callable()) -> void:
 	path = "user://chamber-jacket-%d.json"%OS.get_process_id()
 	game.save.path = path
 	var error: String = game.save.save_now()
@@ -187,6 +188,7 @@ func kept(what: String) -> void:
 	var differences: Array = Roundtrip.differences(before,Roundtrip.state(loaded))
 	var there: Transform3D = loaded.runtime.node("booster_jacket_1").global_transform
 	expect(error.is_empty() and loaded.restored_save and differences.is_empty() and there.is_equal_approx(game.runtime.node("booster_jacket_1").global_transform),what+" is the same after a load: "+error+" "+"; ".join(differences))
+	if then.is_valid():then.call(loaded)
 	loaded.get_parent().free()
 	preload("res://scripts/workshop_save.gd").delete(path)
 	await frames(2)

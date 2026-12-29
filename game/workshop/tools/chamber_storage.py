@@ -16,17 +16,18 @@ WEST = [
      ["D-10030", None, None, "H-10035", None, "H-12035"]),
     ("P", ["BP-151"]),
     ("P", ["BP-161"]),
-    ("L", ["BP-159", None]),
+    ("L", ["BP-159", "BP-177"]),
     ("L", ["BP-162", "BP-163"]),
 ]
 EAST = [
-    ("L", ["BP-164", None]),
+    ("L", ["BP-164", "BP-171"]),
     ("s", ["BP-158", "BP-165", "BP-167"]),
     ("s", ["OR-327", "BP-169", "OR-410"]),
+    ("s", ["BP-172", "BP-173", None]),
 ]
-# The injector's drawers are in the empty first cabinet across the aisle: in this one they would take
-# the looks at the pumps' copper ring that pass its front (shelf_aim_test.gd).
-SMALL = pump_storage.bp(166, 168, 170)
+# The other small pieces' drawers are in the empty first cabinet across the aisle: in this one they
+# would take the looks at the pumps' shelf that pass its front (shelf_aim_test.gd).
+SMALL = pump_storage.bp(166, 168, 170, 174, 175, 176, 178, 179, 180, 181, 182, 183)+["OR-037", "BP-184"]
 FIRST, *PUMPS = pump_storage.EAST
 assert FIRST == ("m", [None]*23)
 STOCK = [pn for _, places in WEST+EAST for pn in places if pn]+SMALL
@@ -40,6 +41,9 @@ PAD = .44
 # that is on its screw ring (scripts/chamber_build.gd).
 REST = "chamber_bed_rest"
 DECK, REST_Y = .30, .4335
+# Beside each other there, once nothing larger lies on it: two crossover pipes on their backs.
+PIPE_REST = "chamber_bed_pipe_1"
+MALLET = [2.07, DECK, round(ROW_Z+.56, 3)]
 
 
 def ring_shelf(doc):
@@ -94,6 +98,8 @@ def bed(data, box):
             box(f"chamber_post_{i}_{j+1}", [x, .35, z], [.052, .10, .052], "yellow")
             box(f"chamber_seat_{i}_{j+1}", [x, PAD-.020, z], [.012, .040, .012], "dark")
             models.append(dict(model="bed_stool", node="Stool", position=[x, .30, z], turn=30+60*j))
+    # The mallet for the guide vanes hangs in its clip on the south long side (WM4); scripts/chamber_build.gd swings it.
+    models.append(dict(model="mallet", node="Clip", position=MALLET, turn=0))
     for solid in data["solids"][first:]:
         solid["hidden"] = True
 
