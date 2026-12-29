@@ -52,8 +52,8 @@ func snapshot() -> Dictionary:
 	# The chest lift is saved where it is, and so is who rides it.
 	var lift = game.equipment.get_equipment("chest_lift")
 	if (rope!=null and rope.attached()) or (lift!=null and lift.rider()!=null):player = game.player.global_transform
-	var seat = game.equipment.get_equipment("seat_work")
-	var pitch: float = seat.standing_view.basis.get_euler().x if seat!=null and seat.sitting else game.camera.rotation.x
+	var input = game.get("desktop_input")
+	var pitch: float = input.exit_view().basis.get_euler().x if input != null else game.camera.rotation.x
 	return {"format":FORMAT,"model":normalised_model(),"equipment":_equipment_snapshot(),"standing":game.components.standing(),
 		"player":[player.origin.x,player.origin.y,player.origin.z,player.basis.get_euler().y,pitch],
 		"given":_given_rows()}
@@ -160,12 +160,16 @@ func _player_blocked() -> bool:
 	var shape: CollisionShape3D = game.get("player_collision")
 	if shape == null or not game.player.is_inside_tree():return false
 	_machines_arrive()
+	return player_blocked_at(game.player.global_position)
+
+func player_blocked_at(feet: Vector3) -> bool:
+	var shape: CollisionShape3D = game.player_collision
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = shape.shape
-	query.transform = game.player.global_transform*shape.transform
+	query.transform = Transform3D(game.player.global_basis,feet)*shape.transform
 	query.collision_mask = game.player.collision_mask
 	# The builds the player walks through (one can lie on the floor) don't block either.
-	query.exclude = [game.player.get_rid()]+game.player.get_collision_exceptions().map(func(body):return body.get_rid())
+	query.exclude = [game.player.get_rid()]+game.player.get_collision_exceptions().filter(is_instance_valid).map(func(body):return body.get_rid())
 	return not game.player.get_world_3d().direct_space_state.intersect_shape(query,1).is_empty()
 
 ## The load has moved the machines, and a machine that moves reaches the physics server only

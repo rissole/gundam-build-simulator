@@ -9,6 +9,7 @@ var world_interactive := true
 var sitting := false
 var releasing := 0.0
 var standing_view: Transform3D
+var entry_feet: Vector3
 var yaw := 0.0
 var pitch := -.22
 var snaps := [0.0,0.0,0.0,0.0]
@@ -26,6 +27,7 @@ var refused := false
 func setup(workshop: Node) -> void:
 	game = workshop
 	equipment_id = "seat_work"
+	click_operates = false
 	ghost = Target.new(game.runtime)
 	add_child(ghost)
 	for id in game.model.assemblies:
@@ -38,7 +40,7 @@ func setup(workshop: Node) -> void:
 		mallet = Kit.add(self,"mallet","Mallet")
 		mallet.hide()
 		# The rail centre is 200 mm to the right of the seat centre in its frame.
-		resting_place("seat_floor",SEAT,Transform3D(Basis(Vector3.UP,PI),Vector3(17.44,.016,4.4)),Vector3(.8,1.5,1),_floor_error)
+		resting_place("seat_floor",SEAT,Transform3D(Basis(Vector3.UP,PI),Vector3(17.48,.016,4.4)),Vector3(.8,1.5,1),_floor_error)
 		game.model.changed.connect(_prune)
 
 func _floor_error(id: String) -> String:
@@ -47,7 +49,21 @@ func _floor_error(id: String) -> String:
 func manual_load(objective: Dictionary) -> Dictionary:
 	return {"build":SEAT,"station":"seat_floor"} if objective.command=="floor" else {}
 
+## The portable build ignores walking while carried or on a bench. Once
+## parked, its fitted collision shapes form the floor obstacle.
+func _solid(parked: bool) -> void:
+	var body: PhysicsBody3D = game.bodies.get(SEAT)
+	if body == null or body.get_meta("parked",false)==parked:return
+	body.set_meta("parked",parked)
+	if parked:
+		body.remove_collision_exception_with(game.player)
+		game.player.remove_collision_exception_with(body)
+	else:
+		body.add_collision_exception_with(game.player)
+		game.player.add_collision_exception_with(body)
+
 func _prune() -> void:
+	_solid(game.model.assemblies[SEAT].location=="station:seat_floor")
 	if game.model.assemblies[SEAT].location=="station:seat_floor":work(SEAT,"floor")
 	else:done.erase("floor")
 	for key in done.keys():
@@ -141,6 +157,9 @@ func way_controls(way: Array) -> Array[Dictionary]:
 
 func action_error(action: String) -> String:
 	if game.hands.occupied():return Refusal.HANDS_FULL
+	if action=="sit_0":
+		var local: Vector3 = game.runtime.node(SEAT).to_local(game.player.global_position)
+		if -local.z <= absf(local.x+.2):return Refusal.WRONG_SIDE
 	return "" if _available(action) else "Finish the step"
 
 func drag(key: String, motion: Vector2, reset := false) -> void:
@@ -319,6 +338,7 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 func apply(data: Dictionary) -> void:
 	if sitting:shut()
 	done = data.strokes.duplicate()
+	_solid(game.model.assemblies[SEAT].location=="station:seat_floor")
 	releasing = 0.0
 	amount = 0
 	held = ""
@@ -327,10 +347,31 @@ func apply(data: Dictionary) -> void:
 
 ## As on a driven platform the player keeps the spot where they got on.
 ## The seat carries their eye while its rails rest on the floor.
+func accepts_target(candidate: Dictionary) -> bool:return candidate.get("controller")==self
+func exit_view() -> Transform3D:return standing_view
+
+## Feet stay where the player entered. If a load has moved into that
+## space, search outwards on the same floor, starting towards the hall.
+func _exit() -> void:
+	var start := entry_feet
+	if not game.save.player_blocked_at(start):
+		game.player.global_position = start
+		return
+	var space: PhysicsDirectSpaceState3D = game.get_world_3d().direct_space_state
+	for ring in range(1,81):
+		for i in 6*ring:
+			var spot := start+Vector3.BACK.rotated(Vector3.UP,i*TAU/(6*ring))*.05*ring
+			if game.save.player_blocked_at(spot):continue
+			var floor_hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(spot+Vector3.UP*.05,spot-Vector3.UP*.1,game.WORLD_MASK))
+			if floor_hit.is_empty() or floor_hit.normal.y < .9:continue
+			game.player.global_position = spot
+			return
+
 func _sit() -> void:
 	if sitting:return
 	sitting = true
 	standing_view = game.camera.transform
+	entry_feet = game.player.global_position
 	game.desktop_input.push_modal(self)
 	game.jump_requested = false
 	yaw = 0.0
@@ -346,8 +387,6 @@ func handle_modal_input(event: InputEvent) -> void:
 		yaw = clampf(yaw-event.relative.x*.0022,-1.48,1.48)
 		pitch = clampf(pitch-event.relative.y*.0022,-1.5,.8)
 		_look()
-	elif event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.pressed:
-		if game.target.get("controller")==self:game.interact()
 	elif event is InputEventKey and event.pressed and not event.echo:
 		if event.physical_keycode==KEY_ESCAPE:game.set_paused(true)
 
@@ -355,6 +394,7 @@ func shut() -> void:
 	if not sitting:return
 	sitting = false
 	game.desktop_input.pop_modal(self)
+	_exit()
 	game.camera.transform = standing_view
 	_belts(1.0)
 
