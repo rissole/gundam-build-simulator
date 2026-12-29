@@ -77132,9 +77132,9 @@
    "slot": "front_plate",
    "support": "front_thigh_plate_stand",
    "stock_position": [
-    23.6,
+    24.3,
     1.5892,
-    7.2
+    7.3
    ],
    "delivery_support": "crane_rigging"
   }
@@ -77729,9 +77729,9 @@
    "slot": "front_plate",
    "milestone": "front_plate_secured",
    "position": [
-    23.6,
+    24.3,
     1.5892,
-    7.2
+    7.3
    ],
    "seat": [
     -0.0754,
