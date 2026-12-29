@@ -77,6 +77,7 @@ func build(owner_mast: Node) -> void:
 		var group: Node3D = load(Kit.DIR+"arm-mast/"+id+".glb").instantiate()
 		bone.add_child(group)
 		for mesh in group.get_children():
+			if id=="bone_fill":mesh.mesh = _casting(mesh)
 			if mesh.name.begins_with("AR-164"):ball_halves.append(mesh)
 			if mesh.name.begins_with("AR-185") or mesh.name.begins_with("AR-186"):mesh.free()
 	var ball := SphereShape3D.new()
@@ -236,3 +237,45 @@ func _advance(next: float) -> bool:
 	pose()
 	if mast.trip.active():mast.trip.pose()
 	return true
+
+# The temporary GLB has no material slots. Keep the exported normals and
+# classify whole triangles so the finish never interpolates across a rim.
+static var castings := {}
+static func _casting(part: MeshInstance3D) -> Mesh:
+	if castings.has(part.name):return castings[part.name]
+	var number := int(str(part.name).substr(3,3))
+	var coat: Color = Kit.color("graphite")
+	var steel: Color = Kit.color("steel")
+	var arrays := part.mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	tool.set_material(Kit.material())
+	for i in range(0,indices.size(),3):
+		var a := points[indices[i]]
+		var b := points[indices[i+1]]
+		var c := points[indices[i+2]]
+		var n := (c-a).cross(b-a).normalized()
+		var centre := (a+b+c)/3
+		tool.set_color(steel if _machined(number,centre,n) else coat)
+		for j in range(i,i+3):
+			tool.set_normal(normals[indices[j]])
+			tool.add_vertex(points[indices[j]])
+	tool.index()
+	castings[part.name] = tool.commit()
+	return castings[part.name]
+
+static func _machined(number: int, p: Vector3, n: Vector3) -> bool:
+	match number:
+		164:return true # Ground hanging ball.
+		160,161:
+			var angle := deg_to_rad(225 if number==161 else (145 if p.x<0 else 305))
+			var radial := Vector3(cos(angle),0,-sin(angle))
+			return absf(radial.dot(p)-.34)<.025 and Vector2(radial.dot(p)-.34,p.y+1.50).length()<.025
+		169:return n.y<-.99 and absf(p.y+.86)<.001
+		170:return absf(n.x)>.99 or Vector2(p.y+1.07,p.z).length()<.201
+		171:return absf(n.x)>.99 and p.x>.299 or Vector2(absf(p.z)-.36,minf(absf(p.y+.80),absf(p.y+1.16))).length()<.019
+		174:return Vector2(p.y+.925,p.z+.05).length()<.015 or (p.y< -1.04 and Vector2(p.x-.205,absf(p.z)-.045).length()<.011)
+	return false
