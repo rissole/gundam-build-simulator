@@ -26,13 +26,14 @@ func _init() -> void:
 	labels = LABELS
 
 func setup(workshop: Node) -> void:
-	setup_drive(workshop,ID,"eye_drive",LABELS)
+	setup_drive(workshop,"eye_drive")
 	if triggers.is_empty():return
 	var data := Core.data(Core.EYE)
 	for sid in data.motions.camera_1.sources:turning[sid] = true
 	for sid in data.order[9].slots:plate[sid] = true
 	for page in data.order.slice(4,9):
 		for sid in page.slots:lenses[sid] = true
+
 ## Keep the rear plate beside the lens until all four rods can take it.
 func _apart() -> bool:
 	return game.model.assemblies[ID].slots[seats["HD-639"].back()] == ""

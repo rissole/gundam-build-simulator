@@ -15,11 +15,9 @@ var head: MeshInstance3D
 const Names = preload("res://scripts/player_names.gd")
 
 
-func setup_drive(workshop: Node, owner: String, machine: String, commands: Dictionary, source := Core.EYE) -> void:
+func setup_drive(workshop: Node, machine: String, source := Core.EYE) -> void:
 	game = workshop
-	build_id = owner
 	equipment_id = machine
-	labels = commands
 	if not game.model.assemblies.has(build_id):return
 	game.model.changed.connect(_unpack)
 	triggers = game.runtime.definition(build_id).triggers
@@ -174,5 +172,6 @@ func stored() -> bool:
 	var deck: Node3D = game.components.finished_rest(build_id)
 	if deck==null:return false
 	var at: Vector3 = deck.to_local(game.bodies[build_id].global_position)
-	return absf(at.x)<.55 and absf(at.z)<.17 and absf(at.y-deck.to_local(game.components.home_pose(build_id).origin).y)<.02
+	var level := deck.to_local(game.components.home_pose(build_id).origin).y
+	return absf(at.x)<.55 and absf(at.z)<.17 and absf(at.y-level)<.02
 
