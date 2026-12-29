@@ -4,7 +4,7 @@
  # 4 side by side in the north row, 2 and 1 in the south row, each worker's
  # metre to the south.
 -BENCHES = {3: at("foot", 3.9, -3.25), 4: at("foot", 6.5, -3.25), 2: at("foot", 3.9, -.6), 1: at("foot", 6.5, -.6)}
-+BENCHES = {3: at("foot", 3.4, -3.25), 4: at("foot", 6.0, -3.25), 2: at("foot", 3.9, -.6), 1: at("foot", 6.5, -.6)}
++BENCHES = {3: at("foot", 2.99, -3.25), 4: at("foot", 5.59, -3.25), 2: at("foot", 3.9, -.6), 1: at("foot", 6.5, -.6)}
  
  
 --- a/game/workshop/tools/workshop_zones.py
@@ -23,7 +23,7 @@
  	if not await stride(body,KEY_D,Vector3.AXIS_X,17.4):return false
 -	if not await stride(body,KEY_W,Vector3.AXIS_Z,-.22):return false
 +	if not await stride(body,KEY_W,Vector3.AXIS_Z,-7.6):return false
-+	if not await stride(body,KEY_D,Vector3.AXIS_X,16.0):return false
++	if not await stride(body,KEY_D,Vector3.AXIS_X,15.9):return false
 +	if not await stride(body,KEY_W,Vector3.AXIS_Z,.35):return false
  	driver.look_angles(-PI/2)
  	await caught_up(body)
@@ -45,7 +45,7 @@
  ## WB3. The lower fuel ring and the armour ring, the two widest pieces the hands carry to the
  ## low bed, walked there from aisle 8 by the keys with everything before them on its benches.
 -const WAY_SOUTH := 17.40
-+const WAY_SOUTH := 16.4
++const WAY_SOUTH := 16.3
 +## Out of the aisle first: the arm cart stands across its mouth.
 +const AISLE := 17.40
 +const OUT := -7.6
@@ -64,10 +64,10 @@
  	await caught_up(body)
  	if not await step_to(body,KEY_D,Vector3.AXIS_X,17.40):return
 +	if not await step_to(body,KEY_W,Vector3.AXIS_Z,-7.6):return
-+	if not await step_to(body,KEY_D,Vector3.AXIS_X,16.45):return
++	if not await step_to(body,KEY_D,Vector3.AXIS_X,16.1):return
  	if not await step_to(body,KEY_W,Vector3.AXIS_Z,.50):return
 -	if not await step_to(body,KEY_D,Vector3.AXIS_X,17.20):return
-+	if not await step_to(body,KEY_D,Vector3.AXIS_X,16.30):return
++	if not await step_to(body,KEY_D,Vector3.AXIS_X,15.9):return
  	if not await step_to(body,KEY_W,Vector3.AXIS_Z,2.93):return
  	driver.look_angles(-PI/2)
 --- a/game/workshop/tests/band_carry_test.gd
@@ -76,7 +76,7 @@
  	var body: WorkshopPart = game.bodies[SECOND]
  	var dest: Vector3 = game.stations[station].global_position
 -	for leg in [Vector3(6.125,0,.50),Vector3(17.32,0,.50),Vector3(17.32,0,5.02),Vector3(17.62,0,5.02),
-+	for leg in [Vector3(6.125,0,.50),Vector3(16.65,0,.50),Vector3(16.65,0,5.02),Vector3(17.62,0,5.02),
++	for leg in [Vector3(6.125,0,.50),Vector3(16.3,0,.50),Vector3(16.3,0,5.02),Vector3(17.62,0,5.02),
  		Vector3(17.62,0,6.55),Vector3(dest.x,0,6.55)]:
  		if not await driver.walk(leg,530,.08,4):
 --- a/game/workshop/tests/pitch_build_test.gd
@@ -85,7 +85,7 @@
  		# Foot Bay's benches; teleporting the scripted camera straight through
  		# occupied stations correctly leaves a solid carried part behind.
 -		for waypoint in [Vector3(6.1,1.4,-2.4),Vector3(6.1,1.4,0.5),Vector3(17.2,1.4,0.6),Vector3(17.2,1.4,3.2)]:
-+		for waypoint in [Vector3(6.1,1.4,-2.4),Vector3(6.1,1.4,0.5),Vector3(16.6,1.4,0.6),Vector3(16.6,1.4,3.2)]:
++		for waypoint in [Vector3(6.1,1.4,-2.4),Vector3(6.1,1.4,0.5),Vector3(16.3,1.4,0.6),Vector3(16.3,1.4,3.2)]:
  			await aim(waypoint,1.4)
  			await frames(100)
 --- a/game/workshop/tests/parts_trolley_floor_test.gd
@@ -94,14 +94,14 @@
  func reach() -> void:
  	# In the passage between the bench rows, behind someone at the bench.
 -	trolley.apply({});await stand(Vector3(21.25,0,3.45),PI)
-+	trolley.apply({});await stand(Vector3(20.75,0,3.45),PI)
++	trolley.apply({});await stand(Vector3(20.34,0,3.45),PI)
  	for entry in LOAD:
  		var uid: String=game.model.uids_at("bin").filter(func(held):return game.model.items[held].kind==entry[0])[0]
 @@ -139,5 +139,5 @@
  		var room: Array=trolley.room_for(entry[0]) if entry[1]!="top" else ["top",[10,4]]
  		trolley._add(uid,room[0],room[1]);trolley._reconcile()
 -	var bench:=Vector3(21.25,.02,2.52)
-+	var bench:=Vector3(20.75,.02,2.52)
++	var bench:=Vector3(20.34,.02,2.52)
  	driver.stage_pose("at the bench",bench);await frames(6)
  	var feet: Vector3=game.player.global_position
 --- a/game/workshop/tests/parts_trolley_input_test.gd
@@ -110,13 +110,13 @@
  	await journey("the foot",Vector3(12.0,0,.6))
  	await fitting()
 -	await journey("the benches",Vector3(19.75,0,.5))
-+	await journey("the benches",Vector3(19.25,0,.5))
++	await journey("the benches",Vector3(18.84,0,.5))
  	await at_the_bench()
  	await wedged()
 @@ -99,5 +99,5 @@
  	var error: String=game.automation.suspend_at_station("adapter","prep9")
  	expect(error.is_empty(),"the adapter stands on its bench: "+error)
 -	var there:=Vector3(21.25,0,.9)
-+	var there:=Vector3(20.75,0,.9)
++	var there:=Vector3(20.34,0,.9)
  	var bushing:=await take_off(BUSHING)
  	if bushing.is_empty() or not await fit("adapter",BUSHING_SLOT,bushing,there):return
