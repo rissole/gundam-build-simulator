@@ -1,5 +1,5 @@
 """Both playable screw and wedge ring sets against the registered c1–2 build, and both
-flares against c3–4."""
+flares against c3–13."""
 from collections import Counter
 import json
 from pathlib import Path
@@ -25,10 +25,10 @@ class ChamberParts(unittest.TestCase):
 
     def test_stock_and_seats(self):
         stock = {i["instance_id"]: i for i in self.doc["items"]}
-        self.assertEqual(len(stock), 96)
-        self.assertEqual(len(self.doc["items"]), 96)
-        self.assertEqual(len(self.doc["parts"]), 18)
-        self.assertEqual({i["kind"] for i in stock.values()}-self.doc["parts"].keys(), {"h-06016"})
+        self.assertEqual(len(stock), 266)
+        self.assertEqual(len(self.doc["items"]), 266)
+        self.assertEqual(len(self.doc["parts"]), 40)
+        self.assertEqual({i["kind"] for i in stock.values()}-self.doc["parts"].keys(), {"h-06016", "h-08025"})
         fitted = set()
         rings, lined = self.doc["builds"][:2], self.doc["builds"][2:]
         for unit, build in enumerate(rings, 1):
@@ -61,22 +61,55 @@ class ChamberParts(unittest.TestCase):
             self.assertEqual(parent["location"], f"support:chamber_bed_{unit}")
             self.assertEqual(self.doc["supports"][f"chamber_bed_{unit}"]["assembly_ids"], [parent["id"]])
             self.assertEqual(assembly["slots"].keys(), set(assembly["milestones"]["ready"]))
-            self.assertEqual(len(assembly["slots"]), 32)
-            pages = [p for p in self.reg["order"] if p["sub"]=="chamber" and p["unit"]==unit and p["page"] in ("c3","c4","c5","c6")]
-            self.assertEqual([step["title"] for step in assembly["manual"]], [p["title"] for p in pages])
-            # What goes in with its seals on: the jacket, then the liner, each a build of its own.
-            for step, planned, name, own in zip(assembly["manual"][2:], pages[2:], ("jacket", "liner"), (2, 0)):
+            self.assertEqual(len(assembly["slots"]), 100)
+            pages = [p for p in self.reg["order"] if p["sub"]=="chamber" and p["unit"]==unit and p["page"] in ("c3","c4","c5","c6","c7","c8","c9","c10","c11","c12","c13")]
+            # The swirler of c7 is a build of its own, lowered in on c8's page.
+            self.assertEqual([step["title"] for step in assembly["manual"]], [p["title"] for p in pages if p["page"]!="c7"])
+            self.assertEqual(assembly["milestones"]["lined"], [parent["base"]]+[uid for step in assembly["manual"][:4] for uid in step["slots"]])
+            # What goes in whole: the jacket and the liner with their seals on, then the swirler.
+            for step, planned, name in zip(assembly["manual"][2:5], (pages[2:3], pages[3:4], pages[4:6]), ("jacket", "liner", "swirler")):
                 build = next(b for b in lined if b["id"] == f"booster_{name}_{unit}")
                 sub = self.doc["assemblies"][build["definition"]]
                 self.assertEqual(assembly["slots"][name]["assembly"], build["definition"])
                 self.assertEqual(step["slots"][0], name)
-                self.assertEqual(len(step["slots"]), 1+own)
                 kinds = Counter(slot["accepts"] for slot in sub["slots"].values())
                 kinds.update(assembly["slots"][uid]["accepts"] for uid in step["slots"][1:])
-                self.assertEqual(kinds, Counter(stock[uid]["kind"] for uid in planned["slots"]))
-                self.assertIn(build["base"], planned["slots"])
+                wanted = [uid for page in planned for uid in page["slots"]]
+                self.assertEqual(kinds, Counter(stock[uid]["kind"] for uid in wanted))
+                self.assertIn(build["base"], wanted)
                 self.assertLessEqual(set(sum((assembly["slots"][uid]["requires"] for uid in step["slots"]), [])), set(assembly["slots"]))
-                fitted.update(planned["slots"])
+                fitted.update(wanted)
+            for closing, planned in zip(assembly["manual"][5:7], pages[6:8]):
+                self.assertEqual(closing["slots"], planned["slots"])
+                self.assertFalse(fitted & set(closing["slots"]))
+                fitted.update(closing["slots"])
+            # Two crossover pipes with their seals on, and a screw for each, from its own side.
+            across, wanted = assembly["manual"][7], pages[8]["slots"]
+            pipes = [b for b in lined if b["definition"]=="booster_crossover"][2*unit-2:2*unit]
+            self.assertEqual([b["base"] for b in pipes], [uid for uid in wanted if stock[uid]["part_id"]=="BP-173"])
+            sub = self.doc["assemblies"]["booster_crossover"]["slots"].values()
+            kinds = Counter(slot["accepts"] for slot in sub for _ in pipes)
+            for i in (1, 2):
+                pipe, screw = across["slots"][2*i-2:2*i]
+                self.assertEqual((pipe, assembly["slots"][pipe]["assembly"]), (f"crossover_{i}", "booster_crossover"))
+                self.assertEqual(assembly["slots"][screw]["requires"], [pipe])
+                ways = [self.doc["sources"][uid]["position"] for uid in (screw, pipes[i-1]["base"])]
+                self.assertGreater(ways[0][0]*ways[1][0], 0)
+                kinds[assembly["slots"][screw]["accepts"]] += 1
+            self.assertEqual(kinds, Counter(stock[uid]["kind"] for uid in wanted))
+            fitted.update(wanted)
+            for closing, planned in zip(assembly["manual"][8:], pages[9:]):
+                self.assertEqual(closing["slots"], planned["slots"])
+                self.assertFalse(fitted & set(closing["slots"]))
+                fitted.update(closing["slots"])
+            # Two loose nuts for each pipe, and under each nut its own copper ring, on the same bearing.
+            spots = {uid: self.doc["sources"][uid]["position"] for uid in assembly["manual"][9]["slots"]}
+            self.assertEqual(sorted(Counter(assembly["chamber"]["nuts"].values()).values()), [2, 2])
+            for nut, pipe in assembly["chamber"]["nuts"].items():
+                self.assertIn(nut, assembly["slots"][pipe]["requires"])
+                (seal,) = assembly["slots"][nut]["requires"]
+                self.assertLess(sum((a-b)**2 for a, b in zip(spots[nut], spots[seal]))**.5, .012)
+                self.assertGreater(spots[nut][0]*spots[pipe][0], 0)
             pages = pages[:2]
             for index, (step, planned) in enumerate(zip(assembly["manual"], pages)):
                 seats = step["slots"] if index else [parent["base"]] + step["slots"]
@@ -110,7 +143,7 @@ class ChamberParts(unittest.TestCase):
         for model, filename in self.doc["models"].items():
             glb, _ = read(GAME / filename.removeprefix("res://"))
             nodes[model] = {n.get("extras", {}).get("instance_id") for n in glb["nodes"]}
-        self.assertEqual(len(self.doc["sources"]), 96)
+        self.assertEqual(len(self.doc["sources"]), 266)
         for uid, source in self.doc["sources"].items():
             self.assertEqual(source, self.reg["sources"][uid])
             self.assertIn(source["node"], nodes[source["model"]])

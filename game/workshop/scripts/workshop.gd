@@ -542,9 +542,14 @@ func station_accepts(station: String, build: String) -> bool:
 	if node == null or not node.is_visible_in_tree():return false
 	# A build made on one machine only (the core shell) goes on no bench.
 	var only := str(runtime.definition(build).get("only_station",""))
-	if not only.is_empty() and only != station:return false
+	if not only.is_empty() and not makes(station,build):return false
 	if node.has_meta("bench_span") and bool(node.get_meta("bench_span")) != bool(runtime.definition(build).get("bench_span",false)):return false
 	return not node.has_meta("accepts_builds") or build in node.get_meta("accepts_builds")
+
+## Whether `station` is the one place `build` is made in, or another like it beside that (`same_as`).
+func makes(station: String, build: String) -> bool:
+	var only := str(runtime.definition(build).get("only_station",""))
+	return not only.is_empty() and only in [station,str(stations[station].get_meta("same_as",""))]
 
 ## The one place `build` is made in, with `station` on a workbench elsewhere; else "".
 func own_place(station: String, build: String) -> String:
@@ -690,6 +695,9 @@ func _wanted_solids(root: String) -> Array[Dictionary]:
 		if few.has(piece.owner):continue
 		var visual: MeshInstance3D = piece.visual
 		var uid: String = visual.get_meta("component_uid","")
+		# Equipment also draws controls (e.g. captive bolts) from source meshes.
+		# Only fitted parts belong in the compound. Prepared context has its own shapes.
+		if uid.is_empty():continue
 		var profile: Array = []
 		if model.items.has(uid):profile = model.definitions.parts[model.items[uid].kind].get("collision_shapes",[])
 		var sid: String = visual.get_meta("slot_id","")

@@ -40,7 +40,9 @@ func down_on_deck(id: String, n: int) -> bool:
 	for wait in 60:
 		if lit.place.any(func(row):return row.get("sid","") == sid):break
 		lit = await cue()
-	expect(lit.place.any(func(row):return row.get("sid","") == sid),id+": its place on the floor glows "+str(lit.place).left(200))
+	expect(lit.place.any(func(row):return row.get("sid","") == sid),id+": its place on the floor is the next "+str(lit.place).left(200))
+	var guide: Node = game.manual_placement_guidance
+	expect(guide.assembly_ghost.visible and guide.assembly_ghost.global_position.distance_to(game.components.slot_point(BASE,sid)) < .3,"it glows in the player's hands' view, washers and screws in the pocket or not "+str(guide.sources.map(func(found):return found.get("bin",""))))
 	var seen := await aim_from_floor("on the chest's floor, at "+sid,func():return game.components.slot_point(BASE,sid),func():
 		return target().get("type","") == "mount" and target().get("mount","") == sid and game.automation.access_error().is_empty())
 	expect(seen,id+": its place is in sight and in reach: "+shown())
@@ -87,6 +89,8 @@ func swapped() -> bool:
 	await frames(12)
 	expect(at(NEXT) == "station:"+latch.stand,"the second base hangs on the stand: "+at(NEXT)+" "+toast())
 	expect(latch.copy.visible and latch.copy.mesh != null and latch.copy.material_overlay != null,"beside it the finished mount glows")
+	var offered: Vector3 = latch.controls()[0].point
+	expect(latch.copy in game.manual_control_guidance.visible_controls and game.manual_cue_marker.pointed is Vector3 and game.manual_cue_marker.pointed.distance_to(offered) < .25,"and the arrow goes to it, not to the pins' drawer: "+str(game.manual_cue_marker.pointed)+" "+str(offered))
 	var needed := needs(NEXT)
 	var before := in_stock(needed.keys())
 	await aim("in front of the stand, at the finished mount",latch.controls()[0].point,front(latch.stand))

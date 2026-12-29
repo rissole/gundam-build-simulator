@@ -88,6 +88,8 @@ const AT_WORK := .8
 ## Within which a part from above is turned straight for its place, and lets the place show through it.
 const TURN_BY := 1.5
 const CART_NEAR := 5.0
+## A part longer than that is turned before it comes near the work: so far off, and its own half length.
+const TURN_ROOM := .5
 ## A part let down from above comes over its place this share of its way up.
 const OVER_IT := .6
 const GOT_AWAY := .03
@@ -383,7 +385,7 @@ func controls() -> Array[Dictionary]:
 	if height > float(data.hook[0])+.001 and not (seated and _slack() >= SLACK-.001):result.append(_knob(spun))
 	var uid := load_uid if not load_uid.is_empty() else _under()
 	if not uid.is_empty() and uid == load_uid and not seated:
-		result.append(control_entry(bodies[uid],"turn:"+uid,game.components.title(_kind(uid)),.2,{"point":bodies[uid].global_transform*Vector3(0,.03,0),"allowed":[bodies[uid],body],"allow_body_hit":true,"verb":"Turn","outline":true}))
+		result.append(control_entry(bodies[uid],"turn:"+uid,game.components.title(_kind(uid)),.2,{"point":bodies[uid].global_transform*Vector3(0,.03,0),"allowed":[bodies[uid],body],"allow_body_hit":true,"on_work":true,"verb":"Turn","outline":true}))
 	elif not uid.is_empty():
 		var verb := "unhook" if uid == load_uid else "hook"
 		var part: Node3D = bodies[uid] if bodies.has(uid) else _shown(uid)
@@ -433,7 +435,7 @@ func action_error(action: String) -> String:
 			if not load_uid.is_empty():return ask(["unhook"],"Unhook the %s"%_named(load_uid))
 			if not laid.has(uid) and not waiting.has(uid):return "Unknown floor hoist control."
 			return Refusal.HANDS_FULL if game.model.hands_occupied() else _hook_error(uid)
-		"turn":return Refusal.HANDS_FULL if game.model.hands_occupied() else ""
+		"turn":return Refusal.HANDS_FULL if game.model.hands_occupied() else _turn_error(_turned_for())
 		"unhook":return "" if seated else ask(["lower"],"Lower the %s"%_named(load_uid))
 	return "Unknown floor hoist control."
 
@@ -942,6 +944,19 @@ func _turned_for() -> float:
 		if absf(wrapf(wanted-_yaw_from,-PI,PI)) > .2:return wanted
 	return wrapf(_yaw_from+PI/2,-PI,PI)
 
+## Half the way across the part, over the floor: what it needs round its balance point to turn.
+func _round() -> float:
+	var box := _box(load_uid)
+	return Vector2(maxf(-box.position.x,box.end.x),maxf(-box.position.z,box.end.z)).length()
+
+## What a turn of the hanging part to `turned` would swing it against.
+func _turn_error(turned: float) -> String:
+	var from := _hang();var swing := wrapf(global_rotation.y+turned-_yaw,-PI,PI);var stuck := _load_depth(from)+.002
+	var steps := ceili(absf(swing)/.2)
+	for i in range(1,steps):
+		if _load_depth(Transform3D(Basis(Vector3.UP,_yaw+swing*i/steps),from.origin)) > stuck:return ask(["push","pump"],"No room to turn")
+	return ""
+
 ## The part on the hook, for a connection it fits (component_interaction.gd MOVERS).
 func piece_for(owner: String, sid: String) -> String:
 	return load_uid if _kind(load_uid) == game.model.slot_definition(owner,sid).accepts and _home_in(owner,sid,load_uid) != null else ""
@@ -969,8 +984,11 @@ func away_error(owner: String, sid: String) -> String:
 	# The longer beams need to turn before the arms obstruct them. Offer the turn
 	# as soon as it can line up the part, including a diagonal approach from behind.
 	var away := _flat(_hang().origin-_place.to.origin).length()
-	if away >= (TURN_BY if _down() else AT_WORK):return ask(["push"],"Bring the %s closer"%named)
-	if absf(_askew(_hang())) > GUIDE_TURN:return ask(["turn"],"Turn the %s"%named)
+	var askew := absf(_askew(_hang())) > GUIDE_TURN
+	if away >= (TURN_BY if _down() else maxf(AT_WORK,_round()+TURN_ROOM) if askew else AT_WORK):return ask(["push"],"Bring the %s closer"%named)
+	if askew:
+		var stopped := _turn_error(_turned_for())
+		return ask(["turn"],"Turn the %s"%named) if stopped.is_empty() else stopped
 	if _down():
 		if _along(_hang()) < _place.far*OVER_IT:return ask(["pump"],"Raise the %s"%named)
 	elif beside.y > GUIDE_HIGH:return ask(["lower"],"Lower the %s"%named)
@@ -996,15 +1014,30 @@ func heavy_sources(owner: String, sids: Array) -> Array[Dictionary]:
 			var rest: Array[Dictionary] = _cart().heavy_sources(owner,sids)
 			if not rest.is_empty():return rest
 			result.clear()
-			if _cart().grip == 0:result.append({"push":true,"node":_cart()._near_bar().node,"point":_cart()._near_bar().point})
+			# With its bar in hand the way to the work shows (manual_placement_guidance.gd _places).
+			if _cart().grip != 0:return result
+			result.append({"push":true,"node":_cart()._near_bar().node,"point":_cart()._near_bar().point})
 			break
 		# Beside it, what brings the hook onto it; else the bar.
 		var asked: Array = Refusal.way(Refusal.asked(_hook_error.bind(uid))).get("way",[]) if _under() == uid else ["push"]
 		for control in [["push",parts.Bar],["pump",parts.Handle],["lower",parts.Knob]]:
 			if asked.has(control[0]):result.append({"push":true,"node":control[1],"point":control[1].global_position})
 		break
-	if result.is_empty() and _cart() != null and sids.any(func(sid):return _cart().heavy(game.model.slot_definition(owner,sid).accepts)):return _cart().heavy_sources(owner,sids)
+	if not result.is_empty():return result
+	if _cart() != null and sids.any(func(sid):return _cart().heavy(game.model.slot_definition(owner,sid).accepts)):result = _cart().heavy_sources(owner,sids)
+	# With nothing on the hook the page is never dark: the part itself shows, however it lies.
+	for uid in _known():
+		if not result.is_empty():break
+		if not sids.any(func(sid):return game.model.slot_definition(owner,sid).accepts == _kind(uid)):continue
+		var node: Node3D = bodies[uid] if bodies.has(uid) else _shown(uid)
+		if node != null and node.is_visible_in_tree():result.append({"hook":uid,"node":node,"point":node.global_position})
 	return result
+
+## Every part it can carry that is not fitted yet, off the shelves first.
+func _known() -> Array:
+	var loose: Array = _copies().values().reduce(func(sum,uids):return sum+uids,[]).filter(func(uid):return game.model.items[uid].location != "installed")
+	return loose.filter(_out)+loose.filter(func(uid):return not _out(uid))
+func _out(uid: String) -> bool:return game.model.items[uid].location != "bin"
 
 ## Too far from the work for the hoist to take the part straight across.
 func _cart_far(owner: String, sid: String) -> bool:

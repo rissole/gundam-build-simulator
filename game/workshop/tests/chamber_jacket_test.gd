@@ -28,14 +28,14 @@ func run() -> void:
 		await locks_refused()
 		await turned_home()
 		if await locked() and await sealed("booster_liner_1") and await seated("booster_liner_1","liner",3):
-			expect(game.model.milestone(FIRST,"ready") and tracked() == ["booster_chamber_2",0],"the first chamber is built: "+str(tracked()))
+			expect(game.model.milestone(FIRST,"lined") and tracked() == ["booster_swirler_1",0],"the first chamber is lined: "+str(tracked()))
 			await kept("the finished chamber")
 			await swapped_with_jacket()
 	expect(game.model.integrity_errors().is_empty(),"every piece is in one place: "+str(game.model.integrity_errors()))
 	finish("CHAMBER_JACKET")
 
 ## The bed takes a liner before the jacket is on. Then the jacket is refused there, and the liner is
-## what is lit, with the jacket in the hands or not, until it is off the bed.
+## what is lit, once the jacket is out of the hands, until it is off the bed.
 func liner_early() -> void:
 	if not await hung("booster_liner_2"):return
 	var lit_up := func() -> Array:return game.manual_placement_guidance.placements().map(func(place):return place.get("pickup",""))
@@ -44,8 +44,9 @@ func liner_early() -> void:
 	await to_hold()
 	game.hud.toast_time = 0
 	click();await frames(3)
-	expect(at("booster_jacket_1") == "held" and toast() == "Stand is taken" and lit_up.call() == ["booster_liner_2"],"the bed is taken, and the liner lit: '%s' %s"%[toast(),lit_up.call()])
+	expect(at("booster_jacket_1") == "held" and toast() == "Stand is taken" and game.manual_placement_guidance.placements() == [{"home":"booster_jacket_1","build":"booster_jacket_1"}],"the bed is taken, and the jacket's shelf lit: '%s' %s"%[toast(),game.manual_placement_guidance.placements()])
 	await put_aside()
+	expect(lit_up.call() == ["booster_liner_2"],"the hands empty, the liner is lit: "+str(lit_up.call()))
 	build = "booster_liner_2"
 	if await grasped():await put_aside()
 	expect(lit_up.call() == ["booster_jacket_1"],"with the liner off, the jacket is lit again: "+str(lit_up.call()))
@@ -55,6 +56,10 @@ func liner_early() -> void:
 
 ## The second jacket in the hands goes into the finished second chamber with the rest.
 func swapped_with_jacket() -> void:
+	var error: String = Stages.new(game).fill_whole(FIRST)
+	game.refresh_assembly_collision(FIRST)
+	await frames(6)
+	expect(error.is_empty() and game.model.milestone(FIRST,"ready"),"setup: the first chamber is built: "+error)
 	if not await jacket_in_hand("booster_jacket_2"):return
 	var flare: Node3D = game.runtime.node("booster_chamber_2")
 	await aim("beside the low bed, facing the second flare",flare.global_position+Vector3.UP*.29,Vector3(flare.global_position.x,.025,SOUTH+.45))
@@ -163,7 +168,7 @@ func turned_home() -> void:
 	await pull(1.0)
 	expect(lit(true) and not state.made.has("turn"),"green at home, before it is let go")
 	var saved: Dictionary = machine.capture()
-	expect(saved[FIRST] == {"turn":1.0,"made":{"turn":true}} and machine.validate(saved).is_empty(),"a save made now has it turned home: "+str(saved[FIRST]))
+	expect(saved[FIRST].turn == 1.0 and saved[FIRST].made == {"turn":true} and machine.validate(saved).is_empty(),"a save made now has it turned home: "+str(saved[FIRST]))
 	driver.click(MOUSE_BUTTON_LEFT,false,false);await frames(4)
 	expect(state.made.has("turn") and absf(angle()) < .01 and machine.controls().is_empty(),"let go at home, it is done: %.2f"%angle())
 
@@ -173,7 +178,8 @@ func locked() -> bool:
 	expect(page_done(FIRST,2),"both lock screws are in, from z "+str(sides.keys()))
 	return page_done(FIRST,2)
 
-func kept(what: String) -> void:
+## Saved and loaded, `what` is as it was; `then` looks at the loaded workshop.
+func kept(what: String, then := Callable()) -> void:
 	path = "user://chamber-jacket-%d.json"%OS.get_process_id()
 	game.save.path = path
 	var error: String = game.save.save_now()
@@ -182,6 +188,7 @@ func kept(what: String) -> void:
 	var differences: Array = Roundtrip.differences(before,Roundtrip.state(loaded))
 	var there: Transform3D = loaded.runtime.node("booster_jacket_1").global_transform
 	expect(error.is_empty() and loaded.restored_save and differences.is_empty() and there.is_equal_approx(game.runtime.node("booster_jacket_1").global_transform),what+" is the same after a load: "+error+" "+"; ".join(differences))
+	if then.is_valid():then.call(loaded)
 	loaded.get_parent().free()
 	preload("res://scripts/workshop_save.gd").delete(path)
 	await frames(2)
