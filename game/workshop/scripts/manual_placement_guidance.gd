@@ -28,6 +28,7 @@ const MAX_COMPONENTS = 12
 const MAX_SOURCES = 8
 const Marker = preload("res://scripts/manual_cue_marker.gd")
 const Controller = preload("res://scripts/player_controller.gd")
+const FloorWay = preload("res://scripts/floor_way.gd")
 const Refusal = preload("res://scripts/refusal.gd")
 const Outline = preload("res://scripts/interaction_outline.gd")
 const Storage = preload("res://scripts/part_storage.gd")
@@ -90,6 +91,11 @@ var _below: Dictionary = {}
 var _below_clock := 0.0
 var _below_frame := -1
 var _below_looks := 0
+## The way round to a hidden place, and for how long it has been hidden.
+var floor_way: FloorWay
+## This near (metres) they are led round what is in the way of it.
+const AROUND = 3.5
+var _hidden := 0.0
 var component_ghosts: Array[MeshInstance3D] = []
 var assembly_ghost: Node3D
 var assembly_signature := ""
@@ -110,6 +116,7 @@ var _keep_stock := false
 
 func setup(workshop: Node) -> void:
 	game = workshop
+	floor_way = FloorWay.new(workshop)
 	# The control cue's glow (manual_control_guidance.gd): pulse plus contour.
 	var contour := ShaderMaterial.new()
 	contour.shader = preload("res://scripts/interaction_outline.gdshader")
@@ -805,7 +812,9 @@ func update() -> void:
 		# While the aim hops between places a click fits one or the other: it keeps its colour.
 		_fits = not aimed.is_empty() and not aimed["for"] in sources and (_fits or place.key == aimed.key) and game.ghost_material.albedo_color == game.SNAP_READY_COLOR
 		cue_marker.mark(place.point,place.box,place.frame,"part",AABB(),_fits,low >= 0 or _from_below(place,true))
-	if brought.has("spot"):cue_marker.step_to(brought.spot)
+	# What a turn of the work brings round is not walked to.
+	var spot: Variant = brought.get("spot") if turning or brought.has("spot") else _walk_round(place)
+	if spot != null:cue_marker.step_to(spot)
 	if offered.get("connection",false):_stands().point_way(cue_marker,offered)
 	elif turning:_stands().point_way(cue_marker,turn_way)
 
@@ -916,6 +925,33 @@ func _from_below(place: Dictionary, marked: bool = false) -> bool:
 		_below[place.key] = {"looked":_below_clock,"spot":up,"so":not sees.call(Controller.EYE) and sees.call(Controller.CROUCHED_EYE)}
 	elif elsewhere:return false
 	return _below[place.key].so
+
+## Where to step for the arrow's place while they are near it and neither see it, standing or crouched, nor
+## get to it straight ahead: on the way round, to the nearest spot that shows it within reach. Else null.
+func _walk_round(place: Dictionary) -> Variant:
+	var targeting = game.get("targeting")
+	if floor_way == null or targeting == null or place.is_empty() or not place["for"].has("sid") or place["for"].has("build") \
+			or game.camera.global_position.distance_to(place.point) > AROUND or not targeting.on_foot():
+		_hidden = 0.0
+		if floor_way != null:floor_way.forget()
+		return null
+	_hidden = 0.0 if _comes_to(place) or _from_below(place) else _hidden+get_process_delta_time()
+	if _hidden < sight_settle_seconds:
+		floor_way.forget()
+		return null
+	return floor_way.to(str(place.key),place.point,func(eye):return targeting.can_see.callv(_look_at(place)+[eye]))
+
+## Whether they see it and have it in reach, or straight on.
+func _comes_to(place: Dictionary) -> bool:
+	if not _sees(place):return false
+	var eye: Vector3 = game.camera.global_position
+	var delta: Vector3 = place.point-eye
+	var span: float = game.REACH*game.REACH-delta.y*delta.y
+	var ahead := delta.slide(Vector3.UP)
+	var further := ahead.length()-sqrt(maxf(span,0.0))
+	if further <= 0 and span > 0:return true
+	var feet: Vector3 = eye-Vector3.UP*game.camera.position.y
+	return span > 0 and (_stands() == null or _stands().walks_to(feet,feet+ahead.normalized()*(further+.01)))
 
 ## Whether hands take `owner` to a stand to be worked on: any of the workbenches', or its own.
 func _bench_build(owner: String) -> bool:

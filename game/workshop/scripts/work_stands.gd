@@ -568,31 +568,41 @@ func _spot_for(owner: String, sid: String, child: String) -> Variant:
 			return spot
 	return null
 
-## Whether the player can walk straight from `from` to `to`, and stand there on the same floor.
-func walks_to(from: Vector3, to: Vector3) -> bool:
+## What the player takes up standing, to ask the hall about.
+func _person(at: Vector3) -> PhysicsShapeQueryParameters3D:
 	var body: CapsuleShape3D = game.player_collision.shape
-	var top: float = game.player_collision.position.y+body.height/2
 	var person := CapsuleShape3D.new()
 	person.radius = body.radius+ELBOWS
-	person.height = top-KERB
+	person.height = game.player_collision.position.y+body.height/2-KERB
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = person
-	query.transform.origin = to+Vector3.UP*(KERB+person.height/2)
+	query.transform.origin = at+Vector3.UP*(KERB+person.height/2)
 	query.collision_mask = game.player.collision_mask
 	query.exclude = game.targeting._own_bodies()
+	return query
+
+func _floor_at(at: Vector3, asked: PhysicsShapeQueryParameters3D) -> bool:
+	var down := PhysicsRayQueryParameters3D.create(at+Vector3.UP*KERB,at+Vector3.DOWN*KERB,asked.collision_mask,asked.exclude)
+	var hit := game.get_world_3d().direct_space_state.intersect_ray(down)
+	return not hit.is_empty() and hit.normal.y >= cos(game.player.floor_max_angle)
+
+## Whether the player has room to stand at `at`, on a floor.
+func stands_free(at: Vector3) -> bool:
+	var query := _person(at)
+	return game.get_world_3d().direct_space_state.intersect_shape(query,1).is_empty() and _floor_at(at,query)
+
+## Whether the player can walk straight from `from` to `to`, and stand there on the same floor.
+func walks_to(from: Vector3, to: Vector3) -> bool:
+	var query := _person(to)
 	var space: PhysicsDirectSpaceState3D = game.get_world_3d().direct_space_state
 	if not space.intersect_shape(query,1).is_empty():return false
-	var floor_there := PhysicsRayQueryParameters3D.create(to+Vector3.UP*KERB,to+Vector3.DOWN*KERB,query.collision_mask,query.exclude)
 	# Sample the path too: a floor on the far side of a gap is no way off a deck.
-	var steps := ceili(from.distance_to(to)/body.radius)
+	var radius: float = game.player_collision.shape.radius
+	var steps := ceili(from.distance_to(to)/radius)
 	for i in range(steps,0,-1):
-		var feet := from.lerp(to,float(i)/steps)
-		floor_there.from = feet+Vector3.UP*KERB
-		floor_there.to = feet+Vector3.DOWN*KERB
-		var hit := space.intersect_ray(floor_there)
-		if hit.is_empty() or hit.normal.y < cos(game.player.floor_max_angle):return false
+		if not _floor_at(from.lerp(to,float(i)/steps),query):return false
 	# On the way, as wide as they are: they may well stand against the bench.
-	person.radius = body.radius-.01
+	query.shape.radius = radius-.01
 	query.transform.origin += from-to
 	query.motion = to-from
 	return space.cast_motion(query)[0] >= 1.0

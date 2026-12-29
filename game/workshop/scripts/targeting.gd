@@ -862,19 +862,22 @@ func crouch_first(words: String) -> String:
 	var eye: Vector3 = game.camera.global_position+Vector3.UP*rise
 	if (rise <= 0 if low else rise >= 0) or eye.distance_to(game.target.point) > game.REACH:return words
 	if low and not Controller.room_to_stand(game):return words
-	# C lowers the rider on ropes and driven platforms.
-	var rope = game.equipment.get_equipment("rope_access")
-	if rope != null and rope.attached():return words
-	var crane = game.equipment.get_equipment("service_crane")
-	if crane != null and crane.ride != null and crane.ride.rider() != null:return words
-	var platform = game.equipment.get_equipment("mobile_platform")
-	if platform != null and platform.rider() != null:return words
+	if not on_foot():return words
 	var receivers := target_receivers()
 	var through := target_allows_body_hit()
 	var depth := target_sight_depth()
 	if not can_see(game.target.point,receivers,through,depth,eye):return words
 	if _pace_shows(game.target.point,receivers,through,depth):return words
 	return Refusal.STAND_UP if low else Refusal.CROUCH
+
+## Whether the player goes where their feet take them: C lowers them on ropes and driven platforms.
+func on_foot() -> bool:
+	var rope = game.equipment.get_equipment("rope_access")
+	if rope != null and rope.attached():return false
+	var crane = game.equipment.get_equipment("service_crane")
+	if crane != null and crane.ride != null and crane.ride.rider() != null:return false
+	var platform = game.equipment.get_equipment("mobile_platform")
+	return platform == null or platform.rider() == null
 
 ## Try just inside the reach they have now first, so a short step up to a lip counts.
 ## If the sight line is blocked, try a pace forward and a small move either way.
