@@ -542,6 +542,10 @@ func over_landing() -> bool:
 ## The magnets let go only of a load landed on its receiver, once it holds there.
 func release_error() -> String:
 	if crane.attached_count() == 0:return "Nothing on the magnets"
+	# Still on the stand, the next move is the lift. Name the gate that holds it.
+	if crane.station == "source" and not crane.raised and crane.motion.is_empty():
+		var gate: String = crane._access_error(crane.path)
+		if not gate.is_empty():return gate
 	if crane.station != "receiver" or crane.raised or not crane.motion.is_empty():return Refusal.LOAD_DOWN
 	for id in crane.END_IDS:
 		if crane.endpoints[id].state == "attached":
