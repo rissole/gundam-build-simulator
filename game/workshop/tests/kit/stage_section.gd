@@ -17,7 +17,7 @@ func start(stage: String) -> bool:
 		var Recipes=preload("res://tests/kit/stage_recipes.gd")
 		game=await boot_workshop();stages=Stages.new(game)
 		error=await stages.run_to(Recipes.base(stage))
-		if error.is_empty():error=Recipes.make(game,stage)
+		if error.is_empty():error=await Recipes.make(game,stage)
 	else:stages=Stages.new(game)
 	rail=game.equipment.get_equipment("leg_rail");carrier=game.equipment.get_equipment("foot_carrier")
 	expect(error.is_empty(),"shared sequence reaches "+stage+": "+error)

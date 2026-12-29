@@ -97,7 +97,7 @@ func run() -> void:
 	expect(same_ticks(lifted_off,[true,true,true,true,true,false]),"lifting off the seat steps the checklist back, got "+str(lifted_off.ticked))
 	var texts: Array[String] = []
 	for objective in page.objectives:texts.append(Objectives.text(game,"left_leg",objective))
-	expect(texts == ["Crane teleporter: Move to Left shin rig","Crane teleporter: Lower crane","Crane: Attach magnetic connectors","Crane teleporter: Raise crane","Crane teleporter: Move to Limb Bay","Crane teleporter: Lower crane to seat LG-100-L"],"shin objective text, got "+str(texts))
+	expect(texts == ["Crane teleporter: Move to Left shin rig","Crane teleporter: Lower crane","Crane: Attach magnetic connectors","Crane teleporter: Raise crane","Crane teleporter: Move to Limb Bay","Crane teleporter: Lower crane to seat the left structural shin"],"shin objective text, got "+str(texts))
 	expect(Objectives.text(game,"foot",{"op":"seat","slot":"pitch"}) == "Seat the prepared FA-500-P","pitch seat names the prepared actuator, got "+Objectives.text(game,"foot",{"op":"seat","slot":"pitch"}))
 	var parts: Dictionary = game.model.definitions.parts
 	var washer := part_kind(parts,"W-12")
@@ -137,6 +137,7 @@ func run() -> void:
 	commands["core_clamps"] = preload("res://scripts/core_clamps.gd").MANUAL_COMMANDS
 	commands["core_saddles"] = preload("res://scripts/core_saddles.gd").MANUAL_COMMANDS
 	commands["coil_winder"] = preload("res://scripts/coil_winder.gd").MANUAL_COMMANDS
+	commands["ring_catch"] = preload("res://scripts/ring_catch.gd").LABELS.keys()
 	commands["pump_drive"] = preload("res://scripts/pump_drive.gd").LABELS.keys()
 	commands["band_handle"] = preload("res://scripts/band_handle.gd").LABELS.keys()
 	commands["engine_crank"] = preload("res://scripts/engine_crank.gd").LABELS.keys()
@@ -204,7 +205,7 @@ func run() -> void:
 	# hangs on the crane until its joint is fastened and braced, so its release
 	# ends the bracing page (review 2026-12-23) and the delivery page is done at
 	# the seat.
-	expect(shin_text == ["Crane teleporter: Teleport to crane","Crane: Ride the hook onto the structural shin","Crane: Engage the magnets","Crane: Carry the load into position","Crane: Hold C to seat LG-100-L"],"shin delivery text, got "+str(shin_text))
+	expect(shin_text == ["Crane teleporter: Teleport to crane","Crane: Ride the hook onto the structural shin","Crane: Engage the magnets","Crane: Carry the load into position","Crane: Hold C to seat the left structural shin"],"shin delivery text, got "+str(shin_text))
 	expect(shin_page.objectives.all(func(o):return str(o.get("completed_by",{}).get("phase","delivered"))=="delivered"),"the shin delivery page completes once the shin is delivered")
 	var right_shin := page_named(definitions.right_leg.manual,"Deliver the structural shin")
 	expect(str(right_shin.objectives[0].task) == "right_shin","right shin pickup task, got "+str(right_shin.objectives[0].task))

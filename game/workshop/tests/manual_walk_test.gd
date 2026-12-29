@@ -58,11 +58,16 @@ func perform(owner: String, objective: Dictionary, crane: WalkMachine) -> void:
 		effect_objective = {"op":"operate","command":str(objective.via.get("command",""))}
 	if not Objectives.MACHINE_OPS.has(op) and op != "seat":return
 	var walker: WalkMachine = game.equipment.get_equipment(machine_id)
+	# Bench controls prove each stop against its own build. Their unmatched
+	# effect ("unproven") must never enter the state reported by the walker:
+	# that would let the first pull tick both stands' untaken level stops.
+	var benches := {"ring_catch":"rings","pump_drive":"pumps","band_handle":"bands","engine_crank":"engines"}
+	if benches.has(machine_id):
+		walker.real.get(benches[machine_id])[owner].made[str(effect_objective.command)] = true
+		walker.state = walker.real.manual_state()
+		return
 	walker.state.merge(walker.manual_effect(effect_objective),true)
 	if machine_id == "coil_winder":work_winder(walker,owner,effect_objective)
-	if machine_id == "pump_drive":walker.real.pumps[owner].made[str(effect_objective.command)] = true
-	if machine_id == "band_handle":walker.real.bands[owner].made[str(effect_objective.command)] = true
-	if machine_id == "engine_crank":walker.real.engines[owner].made[str(effect_objective.command)] = true
 	if walker != crane:return
 	sync_crane(crane)
 	# Lowering or landing a rigged load at its receiver sets it on that support.
@@ -100,6 +105,9 @@ func run() -> void:
 	for side in ["left","right"]:machine(preload("res://scripts/shoulder_support.gd"),side+"_shoulder")
 	var winder := machine(preload("res://scripts/coil_winder.gd"),"coil_winder")
 	for build in game.model.assemblies:winder.real._read_definition(build,game.runtime.definition(build).get("slots",{}))
+	var rings := machine(preload("res://scripts/ring_catch.gd"),"ring_catch")
+	for owner in game.model.assemblies:
+		if game.runtime.definition(owner).has("ring_catch"):rings.real.rings[owner]={"made":{}}
 	var pump := machine(preload("res://scripts/pump_drive.gd"),"pump_drive")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("pump"):pump.real.pumps[owner]={"made":{}}

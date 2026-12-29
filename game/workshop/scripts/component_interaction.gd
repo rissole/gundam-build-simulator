@@ -897,6 +897,11 @@ func interact(all_stock: bool = false) -> void:
 			var carry_error: String = game.model.move_assembly(owner,"held")
 			if not carry_error.is_empty():game.hud.toast(carry_error);return
 			var body: WorkshopPart = game.bodies[owner]
+			# On a deep rack the rear copy starts inside the cabinet solid.
+			# Draw it forward through the empty slot before sweeping the grip.
+			if target.has("shelf") and game.builds[owner].get("draw_forward",false):
+				var front: String = game.builds[owner].behind
+				body.stand_still(home_pose(owner).translated(shelf_aside(front)-shelf_aside(owner)))
 			body.reparent(game)
 			game.square_benches()
 			body.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC;body.freeze = true

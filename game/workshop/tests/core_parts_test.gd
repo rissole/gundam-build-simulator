@@ -48,13 +48,15 @@ func models() -> void:
 				var size: Array = kinds[record.family.to_lower()].collision_shapes[0].size
 				var gap: Vector3 = (mesh.get_aabb().size-Vector3(size[0],size[1],size[2])).abs()
 				if maxf(gap.x,maxf(gap.y,gap.z)) > .002:odd.append(uid)
-			if path in [Core.BAND,Core.PUMP]:
+			if path in [Core.BAND,Core.PUMP,Core.CHAMBER]:
 				# The importer keeps the parent pose as a reference. Mesh extraction
 				# must not bake that pose in and then apply it again at installation.
 				var piece: Dictionary = Core.model(record.model,path)[record.node]
 				if piece.pieces.size()!=1 or not piece.pieces[0].offset.is_equal_approx(Transform3D.IDENTITY) or not piece.pieces[0].mesh.get_aabb().is_equal_approx(mesh.get_aabb()):rebased.append(uid)
 				# Stock hardware has a single mesh at the origin for many different seats.
-				if path==Core.PUMP:
+				if path==Core.CHAMBER:
+					if record.model not in ["boosters_chamber","boosters_small_chamber"]:continue
+				elif path==Core.PUMP:
 					if record.model not in ["boosters_pump","boosters_small_pump"]:
 						pump_hardware += 1
 						continue
@@ -78,7 +80,7 @@ func models() -> void:
 	# Two kits of 53 pieces plus a fitted view for each of six split pins.
 	expect(seated==68 and fitted_hardware==44 and hardware.size()==44 and rebased.is_empty(),"the band loads 68 seated models and 44 hardware views in their own frames: "+str(rebased))
 	expect(pump_seats==108 and pump_hardware==114 and rebased.is_empty(),"both pumps load all pieces and six alternate views: "+str(rebased))
-	expect(sources.size() == 770+699+3776+406+2*(53+3+108+3) and bare.is_empty(),"every piece of the core, chest, calf engines, clamp bands and pumps draws a model in the kit's finishes: %d %s"%[sources.size(),str(bare.slice(0,4))])
+	expect(sources.size() == 770+699+3776+406+2*(53+3+108+3+13) and bare.is_empty(),"every piece of the core, chest, calf engines, clamp bands, pumps and chamber rings draws a model in the kit's finishes: %d %s"%[sources.size(),str(bare.slice(0,4))])
 	expect(odd.is_empty(),"every chest piece's mesh has its kind's size: %d %s"%[odd.size(),str(odd.slice(0,12))])
 	expect(off.is_empty(),"every seat lies on its model within 0.5 mm: %d %s"%[off.size(),str(off.slice(0,12))])
 	var seen := {}

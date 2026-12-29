@@ -309,6 +309,15 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 		"shin_latches":return stages._shut_latches(owner)
 		"captive_controls":return m.request(arg)
 		"knee_ram":m.rams[arg].driven=m.PROUD;return ""
+		"ring_catch":
+			if command=="pull":
+				# Turned round to see the pull knob, it is turned back for the landing.
+				stages._equipment("work_stands").set_pose(m.rings[owner].stand,Basis(Vector3.UP,-3*PI/4))
+				m.pull(owner,1.0)
+				m.physics(.2)
+			else:
+				stages._equipment("work_stands").set_pose(m.rings[owner].stand,Basis.IDENTITY)
+			return ""
 		"pump_drive":
 			if command=="invert":m._invert(owner)
 			else:m.turn(owner,command,1.0)

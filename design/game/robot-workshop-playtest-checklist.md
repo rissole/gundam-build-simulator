@@ -107,6 +107,30 @@ About 30 minutes in the browser, new player, trackpad, to roughly halfway throug
 - **Finale:** the crane breaks and the player places the head by hand. Overlaps the parked "robot puts its own head on" ([list](rig-redesign/controls.md#set-pieces-are-construction-steps)). Parked.
 - **Rope for the upper sections:** finish later. **Automation:** later; the first version stays fully manual.
 
+## Booster chamber rings, 2026-12-29
+
+Load **Booster chamber rings** (`./play.command -- --stage=booster_rings`). The chapter **Booster chamber rings** opens at STEP 1 OF 4. Stage text “Build both catches and fit the wedge rings on Workbench 4.”
+
+| Go to | New goal | Judge |
+|---|---|---|
+| ☐ STEP 1 OF 4 · Screw ring | Hang the screw ring on stand G. Fit the catch, pull the knob and press in the dowel. | Can you see the pin come back when you let go of the knob? |
+| ☐ STEP 2 OF 4 · Wedge ring | Seat the wedge ring on the dowel. Lift the crane clear and drive the four screws. | Is it clear the ring has to be turned level before the crane, and does the click that spins the pair to the far screws feel right? |
+| ☐ STEP 3 OF 4 · Screw ring | Hang the screw ring on stand H. Swap for a tested catch or fit and test the catch and dowel. | Can you tell which pieces the swap includes? |
+| ☐ STEP 4 OF 4 · Wedge ring | Seat the wedge ring on the dowel. Lift the crane clear and drive the four screws. | Do the three green plates on the waiting wedge ring show where the crane takes it? |
+| ☐ STEP 4 OF 4 · Wedge ring, with all four screws in | The same page. Tip the finished pair and swing it right round. | The stand's yellow arm changes sides quickly behind the ring. Does that look right? |
+
+New names “Chamber rings”, “Screw ring”, “Wedge ring”, “Wedge rings”, “Catch pin”, “Catch spring”, “Catch cap”, “Pull knob”, “Tested catch” with the existing “Swap”.
+
+New control steps “Pull the catch knob and let go”, “Turn the screw ring level”.
+
+New refusals, each lighting what it asks for: “Pull the catch knob”, “Turn the ring level”, “Finish the screw ring” (the place of its next piece), “Fit the pull knob”, “Finish the first ring”, “Finish the chamber”. Stage checks “Clear Workbench 4”, “Finish the chamber rings”. The save validator reports “Invalid chamber ring position.”
+
+Changed for every build:
+
+- [ ] A build held up to a workbench stand that isn't its own: “Nothing there” → “Use stand G” (or “Use Workbench 2” for long work), with that stand lit. **Load** "Booster chamber rings". **Go to** STEP 1 OF 4, "Screw ring", and hold the ring up to stand H. **Judge:** do you see at once which stand it means?
+- Crane steps name the part, not its number: “Crane: Hold C to seat BP-156” → “Crane: Hold C to seat the wedge ring”, “… seat LG-100-L” → “… seat the left structural shin”, “… seat CH-101” → “… seat the side beam”, and so on for every part the crane seats.
+- The green plates that mark a waiting crane load lie on the load itself. Before, they hung at the magnets' height: over the wedge rings, the pelvis, the hip sockets, the calf engines and the shoulder parts.
+
 ## Booster pumps, 2026-12-27
 
 Load **Booster pumps** (`./play.command -- --stage=booster_pumps`). The chapter **Booster pumps** opens at STEP 1 OF 28. Stage text “Build and test both pumps on Workbench 3.”
@@ -309,6 +333,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Second player's playtest](#second-players-playtest-2026-12-29): 15 tasks in priority order.
 - [Calf engine connections](#calf-engine-connections-2026-12-27) has four open checks.
 - [Knee crossover and cable guard](#knee-crossover-and-cable-guard-2026-12-27) has three open reach checks.
+- [Booster chamber rings](#booster-chamber-rings-2026-12-29) has five open checks.
 - [Booster pumps](#booster-pumps-2026-12-27) has 28 open bench checks.
 - [Left leg closures](#left-leg-closures-2026-12-27) covers the rear lug and the second turnover.
 - [Booster clamp bands](#booster-clamp-bands-2026-12-27) has ten open bench checks.

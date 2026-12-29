@@ -32,7 +32,7 @@ KIND = {5120: "b", 5121: "B", 5122: "h", 5123: "H", 5125: "I", 5126: "f"}
 
 
 def read(path):
-    """Each node by name: its place, its paints, and its triangles in the model's frame."""
+    """Each node by name: its place, its paints, its triangles in the model's frame and the paint of each."""
     data = path.read_bytes()
     size = struct.unpack_from("<I", data, 12)[0]
     doc, blob = json.loads(data[20:20+size]), data[28+size:]
@@ -55,13 +55,14 @@ def read(path):
         scale = node.get("scale", (1, 1, 1))
         here = apply(turn, at, node.get("translation", (0, 0, 0)))
         turned = [[sum(turn[i][k]*own[k][j] for k in range(3))*scale[j] for j in range(3)] for i in range(3)]
-        faces, paints = [], set()
+        faces, paints, painted = [], set(), []
         for part in doc["meshes"][node["mesh"]]["primitives"] if "mesh" in node else []:
             paints.add(doc["materials"][part["material"]]["name"].split(".")[0] if "material" in part else "none")
             points = [apply(turned, here, p) for p in values(part["attributes"]["POSITION"])]
             order = values(part["indices"])
             faces += [tuple(points[k] for k in order[i:i+3]) for i in range(0, len(order), 3)]
-        out[node["name"]] = {"at": here, "up": tuple(turned[i][1] for i in range(3)), "paints": paints, "faces": faces}
+            painted += [doc["materials"][part["material"]]["name"].split(".")[0] if "material" in part else "none"]*(len(order)//3)
+        out[node["name"]] = {"at": here, "up": tuple(turned[i][1] for i in range(3)), "paints": paints, "faces": faces, "painted": painted}
         for child in node.get("children", []):
             walk(child, turned, here)
 

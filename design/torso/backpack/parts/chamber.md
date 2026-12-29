@@ -44,6 +44,9 @@ Pages 1 and 2 stand apart: they can be done any time before page 15. The four sm
 
 The same pieces and pages. Only page 15 differs: the wedge pair goes on nine holes further round. The flare's rim needs two painted marks, one per engine (not drawn yet), and the arrow goes to the right one. The pair then sits within 1.5 mm of where the left bell expects it.
 
+**Ready-made catch.** Once the first pair is finished, the second screw ring offers **Swap**: its catch (pin, spring, cap, two screws and knob) and the dowel go on at once, already tested. It uses the same seven pieces from stock.
+The reason: those seven go on the same way as before and the pull shows nothing new, while the page before it has just been played. The player may still build it by hand. The ring itself, the crane trip, the levelling and the four screws are never skipped: they are what makes the pair.
+
 ## Ready-made
 
 Three things: **igniter** (sealed ceramic, 115 mm), **pressure sensor** (sealed, 96 mm), **valve actuator** (sealed motor, 104 mm). Everything else is built.

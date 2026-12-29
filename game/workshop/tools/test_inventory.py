@@ -212,6 +212,7 @@ ROUTINE = (
     'test_chest_parts',
     'test_band_parts',
     'test_pump_parts',
+    'test_chamber_parts',
     'test_leg_engine_parts',
     'test_core_parts',
     'test_foot_sources',  # FA-02 identity contract, part frames and placeholders (fa02-identity-switch-plan.md §8).
@@ -243,6 +244,11 @@ ROUTINE = (
     'calf_armour_outer_input_test',  # calf_armour_input_test's second half: the outer shell and hatch by real input, a half-fastened save.
     'manual_order_test',  # The whole robot manual followed row by row from a fresh workshop: the open page is always the first unfinished one.
     'knee_cylinder_bench_test',  # A knee cylinder built from its bare rod by real input: every place seen from the floor, the far side rolled round by a click.
+    'chamber_ride_test',
+    'chamber_wedge_test',
+    'chamber_second_test',  # The second chamber ring on stand H by hand: its catch pulled, turned level, its four screws in.
+    'chamber_carry_test',
+    'chamber_catch_test',
     'pump_carry_test',
     'pump_wheel_test',
     'pump_bearings_test',
@@ -343,6 +349,9 @@ DIAGNOSTIC = (
 # it (tests/kit/stage_fixtures.gd, made once per run) instead of each staging
 # from scratch. Name -> the stage they start at. Diagnostics always stage.
 STAGED = {
+    'chamber_ride_test': 'booster_rings',
+    'chamber_wedge_test': 'booster_rings',
+    'chamber_second_test': 'booster_rings',
     'core_pages_lit_test': 'core_shell',
     'core_crane_ends_test': 'core',
     'core_clamps_input_test': 'core_shell',
@@ -527,7 +536,9 @@ FULL_MESHES = (
 
 
 # Every manual page shows the player where to go (tests/kit/manual_walk.gd): one
-# routine case a stage, from its staged save, long stages in page ranges. A page
+# routine case a stage, from its staged save, long stages in page ranges (`stage:from:to`).
+# The work before `from` is done first, so a long stage's later ranges start from a save
+# partway (`stage:from:to:state`, tests/kit/stage_recipes.gd). A page
 # or objective never reached fails. Stages new to build-stages.json go here too.
 CUE_WALKS = {
     'cue_foot': 'foot',
@@ -539,14 +550,13 @@ CUE_WALKS = {
     'cue_hip_waist': 'hip_waist',
     'cue_hip_armour': 'hip_armour',
     'cue_pelvis': 'pelvis',
-    'cue_left_leg_build_1': 'left_leg_build:1:12',
-    'cue_left_leg_build_2': 'left_leg_build:13:25',
-    'cue_left_leg_build_3': 'left_leg_build:26:35',
-    'cue_left_leg_build_4': 'left_leg_build:36:45',
-    'cue_left_leg_build_5': 'left_leg_build:46:49',
-    'cue_left_leg_build_6': 'left_leg_build:50:51',
-    'cue_left_leg_build_7': 'left_leg_build:52:55',
-    'cue_left_leg_build_8': 'left_leg_build:56:9999',
+    'cue_left_leg_build_1': 'left_leg_build:1:9',
+    'cue_left_leg_build_2': 'left_leg_build:10:17',
+    'cue_left_leg_build_3': 'left_leg_build:18:21',
+    'cue_left_leg_build_4': 'left_leg_build:22:35:left_leg_lugged',
+    'cue_left_leg_build_5': 'left_leg_build:36:45:left_leg_lugged',
+    'cue_left_leg_build_6': 'left_leg_build:46:53:left_leg_lugged',
+    'cue_left_leg_build_7': 'left_leg_build:54:9999:left_leg_lugged',
     'cue_left_calf_1': 'left_calf:1:3',
     'cue_left_calf_2': 'left_calf:4:8',
     'cue_left_calf_3': 'left_calf:9:10',
@@ -576,6 +586,7 @@ CUE_WALKS = {
     'cue_core_coils_3': 'core_coils:24:32',
     'cue_core_coils_4': 'core_coils:33:9999',
     'cue_core': 'core',
+    'cue_booster_rings': 'booster_rings',
     'cue_booster_bands': 'booster_bands',
     'cue_booster_pumps_1': 'booster_pumps:1:7',
     'cue_booster_pumps_2': 'booster_pumps:8:14',
@@ -592,4 +603,4 @@ CUE_WALKS = {
     'cue_leg_engine_3': 'leg_engine:18:9999',
 }
 ROUTINE += tuple(CUE_WALKS)
-STAGED |= {name: walk.split(':')[0] for name, walk in CUE_WALKS.items()}
+STAGED |= {name: (walk.split(':')[3:] or walk.split(':'))[0] for name, walk in CUE_WALKS.items()}

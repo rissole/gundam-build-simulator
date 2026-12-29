@@ -1,0 +1,39 @@
+# BPI3 booster chambers: handoff
+
+Worktree `.claude/worktrees/BPI1`. Slice one is on `swarm/BPI3a`; pages c3 and c4 follow on `swarm/BPI3b`.
+
+## Slice one: pages c1 and c2 of both chambers
+
+- Stage "Booster chamber rings", `./play.command -- --stage=booster_rings`. Four pages: Screw ring and Wedge ring, for ring 1 on stand G and ring 2 on stand H of Workbench 4.
+- Sources: `tools/author_chamber.py`, `chamber_storage.py`, `chamber_crane.py`; then `author_workshop_blockout.py`, then `author_lettering.py`. `restraints` in `workshop-layout.json` is kept by hand.
+- The catch is `scripts/ring_catch.gd`. It has a say in how the ring turns (`work_stands.gd` MACHINES), like the pump:
+  - Turned within 0.3 rad of level once the catch is proved and the dowel is in, the ring catches level and holds still for the crane.
+  - With the wedge ring only resting on the dowel, the pair spins and never tips, so a click brings each far screw round. Nobody walks round the bench.
+  - Bolted, it turns any way.
+- The wedge trips' landing lamps stand on the bench top's front corners (`landing_lamps`).
+- Any build with its own workbench stand is cued where it lies (`manual_placement_guidance.gd _bench_build`), with no list of builds.
+
+### After the review of `9c0323df`
+
+- **Pickup marks** lie on the load, for every lift (`scripts/lift_marks.gd`): the shared cue takes the magnets' points and finds the load's own top there or close by. A point with no load near it gets no plate.
+- **Wrong stand:** "Use stand G", with that stand lit, for any build with an `only_station` (`workshop.gd own_place`, `work_stands.gd send`).
+- **The ring's lifting gear** is in `scripts/ring_shoes.gd`; `ring_catch.gd` is the lift's rig adapter, like the arm rig. The crane keeps two general things: the adapter calls it already had, and `level_contact` in the task data (a load that may touch its rests and its seat only straight over them).
+- **Refusals light what comes next:** the pull, else the place of the ring's next piece. The wedge ring's page opened with the catch untried shows the pull, and no level place.
+- **The screw ring was dark on the bench** because K.Steel mirrors the dark hall; its shelf in aisle 8 is outside the hall's reflection probe and mirrors the bright painted sky. It is K.Machined in the game now (`author_chamber.py BRIGHT`), as the calf engine's works are.
+- **The stand and the low bed are WM1's models** (`WM1-handoff.md`). `scripts/ring_stand.gd` holds the ring: the yoke goes round with the arm, and the arm comes back to the player's left when the ring is level. `chamber_storage.py bed()` hides the boxes and lists the kit models in the layout's new `models`, which `workshop_blockout.gd` draws; any later stand can use it.
+- **Measured in the game:** changing sides takes 0.2 s. For ten frames the arm's bearing stands off the yoke, by 0.08 m with the ring tipped 9° and 0.58 m at 69°. In 3,834 ways to hold the ring with the knob in sight, the arm never hides it; the cradle or the yoke does in 92, mostly from underneath, and turning the ring by at most 30° always shows it again. Nothing a page asks for is hidden, and the crane's lifting gear is clear of the stand.
+- `render_part_images.py` now knows K.Machined, K.Milled and K.Cast. Sixteen of the calf engine's pictures would come out lighter; they are left as they are.
+
+## The left leg's cue cases, split on the same branch
+
+- Seven cases instead of eight. `_4` to `_7` start from `left_leg_lugged`, a save made once at page 22 (`tests/kit/stage_recipes.gd`). All 58 pages are in exactly one range.
+- After a green GitHub run, `python3 game/workshop/tools/ci_seconds.py <run id>` refreshes `tests/case_seconds.json`, which still has the old cases' times.
+
+## Next: c3 and c4 with the low bed
+
+Read `design/torso/backpack/parts/chamber.md`, `chamber.csv`, `chamber.py`, `storage.csv` and the low bed in `design/game/rig-redesign/mast.md` and `mast_cart.md`. Models are in `models/boosters/output/`. A model that is only on `swarm/M7` is copied by path and scanned with `game/workshop/verification/paused-bpi1/swarm-check-private.py`; that branch is never merged or pushed.
+
+## Dead ends
+
+- Stepping round the bench for the far screws: replaced by spinning the ring.
+- Letting the levelled ring spin before the wedge ring lands: the crane's route has one exact seat, so the ring holds still.

@@ -123,6 +123,11 @@ func _configure_task(contract: Dictionary) -> void:
 	load_owner = spec.owner;slot = spec.slot;secured_milestone = spec.secured.milestone
 	assembly_payload=spec.get("payload","")=="assembly";receiver_support=spec.get("receiver_support","")
 	fastener_slots = [] if secured_milestone.is_empty() else game.runtime.definition(load_owner).milestones[secured_milestone].filter(func(sid):return sid != slot)
+	# A receiver may already carry its own pilot and fastening hardware.
+	# Only the screws added to the landed part count towards retention.
+	if spec.secured.has("after"):
+		var fitted: Array = game.runtime.definition(load_owner).milestones[spec.secured.after]
+		fastener_slots = fastener_slots.filter(func(sid):return sid not in fitted)
 	END_IDS = spec.endpoint_ids.duplicate();POINT_IDS = spec.magnetic_points.keys();points.clear();endpoints.clear()
 	for id in END_IDS:endpoints[id] = {"state":"stowed","point":""}
 	for id in POINT_IDS:points.append(AssemblyRuntime.vec(spec.magnetic_points[id]))
@@ -819,8 +824,11 @@ func _cable_position(frame: Transform3D,index: int) -> Vector3:
 func default_cable_position(frame: Transform3D,index: int) -> Vector3:
 	return frame*(points[index]+AssemblyRuntime.vec(config.spec.get("magnetic_normal",[0,0,0]))*.09)
 
-func handle_position(id: String) -> Vector3:
-	return load_pose()*AssemblyRuntime.vec(config.spec.handle_points[id]) if config.spec.get("handle_points",{}).has(id) else point_position(id)
+func handle_position(id: String) -> Vector3:return load_pose()*handle_offset(id)
+
+## Where a magnet takes hold, in the load's frame.
+func handle_offset(id: String) -> Vector3:
+	return AssemblyRuntime.vec(config.spec.handle_points[id]) if config.spec.get("handle_points",{}).has(id) else points[POINT_IDS.find(id)]
 
 func _station_beam(at: String, up: bool) -> Transform3D:
 	return CraneRoute.station_beam(self,at,up)
@@ -938,6 +946,11 @@ func _route_error(from_path: float, destination: float) -> String:
 		cursor = next
 	return ""
 
+## Whether the load at `frame` is straight over `seat`, turned as there and no higher than `height`.
+func _level_over(frame: Transform3D, seat: Transform3D, height: float) -> bool:
+	var delta := frame.origin-seat.origin
+	return delta.y>=-.001 and delta.y<=height and Vector2(delta.x,delta.z).length()<.001 and frame.basis.is_equal_approx(seat.basis)
+
 func _sweep(from: Transform3D, to: Transform3D) -> String:
 	var ignored: Array[RID] = excluded.duplicate();ignored.append(load_body.get_rid())
 	# The rider platform, its rider and their hand load travel with the hook.
@@ -954,6 +967,9 @@ func _sweep(from: Transform3D, to: Transform3D) -> String:
 	if receiver_support.is_empty():
 		if assembly_payload:
 			if not config.spec.get("exact_receiver",false):mating_body = receiver_mating_body()
+		elif config.spec.has("level_contact"):
+			# It may touch its receiver only on the last way straight down on it.
+			mating_body = receiver_mating_body()
 		else:
 			Sweep.collect_rids(game.runtime.node(load_owner),ignored)
 			# Opt-in for parts into a nested owner: contact only near the receiver.
@@ -986,7 +1002,12 @@ func _sweep(from: Transform3D, to: Transform3D) -> String:
 		if mating_body != null:
 			var offset := frame.origin-receiver_pose.origin
 			var mate := offset.length()<.30
-			if config.spec.get("flange_shoes",false):
+			if config.spec.has("level_contact"):
+				var level: Dictionary = config.spec.level_contact
+				mate = _level_over(frame,receiver_pose,level.seat)
+				if _level_over(frame,source_pose,level.lift):
+					for rest in level.rests:result.append(game.leg_layout.blockout.pieces[rest].body.get_rid())
+			elif config.spec.get("flange_shoes",false):
 				# The engine enters the cradle's coarse solid before its shoulder
 				# seats. Allow only the aligned final slide down the bore.
 				var axis := approach_offset.normalized()
@@ -1045,11 +1066,14 @@ func rig_solids(frame: Transform3D,head_offset: Vector3=Vector3.ZERO) -> Array[D
 			var toe := BoxShape3D.new()
 			toe.size = FLANGE_TOE
 			result.append({"shape":toe,"world":magnet.translated_local(_toe_offset(i)),"rig_kind":"contact"})
-	for pair in pairs:
-		var direction: Vector3=pair[1]-pair[0]
-		var shape=BoxShape3D.new();shape.size=Vector3(pair[2],maxf(.001,direction.length()),pair[2])
-		result.append({"shape":shape,"world":Transform3D(Basis(Quaternion(Vector3.UP,direction.normalized())),(pair[0]+pair[1])/2),"rig_kind":"line","from":pair[0],"to":pair[1]})
+	for pair in pairs:result.append(line_solid(pair[0],pair[1],pair[2]))
 	return result
+
+## A cable, or a rod of the rig, as a solid.
+static func line_solid(from: Vector3, to: Vector3, width: float) -> Dictionary:
+	var direction := to-from
+	var shape := BoxShape3D.new();shape.size = Vector3(width,maxf(.001,direction.length()),width)
+	return {"shape":shape,"world":Transform3D(Basis(Quaternion(Vector3.UP,direction.normalized())),(from+to)/2),"rig_kind":"line","from":from,"to":to}
 
 func _toe_offset(index: int) -> Vector3:
 	return Vector3(-signf(points[index].x)*TOE_REACH,-TOE_DROP,0)

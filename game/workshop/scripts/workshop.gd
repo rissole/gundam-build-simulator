@@ -547,6 +547,15 @@ func station_accepts(station: String, build: String) -> bool:
 	if node.has_meta("bench_span") and bool(node.get_meta("bench_span")) != bool(runtime.definition(build).get("bench_span",false)):return false
 	return not node.has_meta("accepts_builds") or build in node.get_meta("accepts_builds")
 
+## The one place `build` is made in, with `station` on a workbench elsewhere; else "".
+func own_place(station: String, build: String) -> String:
+	var only := str(runtime.definition(build).get("only_station",""))
+	var node: Node3D = stations.get(station)
+	if only.is_empty() or only == station or node == null or not node.is_visible_in_tree() or not node.has_meta("bench_span"):return ""
+	var own: Node3D = stations.get(only)
+	if own == null or own.has_meta("bench_span") and own.get_meta("bench_span") and own.get_parent() == node.get_parent():return ""
+	return only
+
 ## Where `build` hangs in its station's frame: the definition's `station_hold`
 ## (the hip cylinder is held at mid-length, lying along the bench), else at its
 ## own origin.

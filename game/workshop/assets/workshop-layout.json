@@ -57,6 +57,8 @@
       "front_floor",
       "core_store",
       "core",
+      "wedge_1",
+      "wedge_2",
       "backpack_store",
       "backpack",
       "cassette",
@@ -1704,6 +1706,74 @@
             "height": 0.85
           },
           "lamp_offsets": []
+        },
+        "wedge_1": {
+          "side": [
+            0,
+            0,
+            1
+          ],
+          "offset": 2.35,
+          "deck_y": -1.7,
+          "boarding_offset": [
+            1.0,
+            0.035,
+            2.72
+          ],
+          "pickup_capture": {
+            "radius": 0.55,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": [
+            [
+              -0.554398,
+              -0.695966,
+              0.340865
+            ],
+            [
+              0.545602,
+              -0.695966,
+              0.340865
+            ]
+          ]
+        },
+        "wedge_2": {
+          "side": [
+            0,
+            0,
+            1
+          ],
+          "offset": 2.35,
+          "deck_y": -1.7,
+          "boarding_offset": [
+            1.0,
+            0.035,
+            2.72
+          ],
+          "pickup_capture": {
+            "radius": 0.55,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": [
+            [
+              -0.554398,
+              -0.695966,
+              0.340865
+            ],
+            [
+              0.545602,
+              -0.695966,
+              0.340865
+            ]
+          ]
         }
       }
     },
@@ -1959,6 +2029,20 @@
         "title": "Calf shroud stand",
         "supports": [
           "shroud_stand"
+        ]
+      },
+      "wedge_bench": {
+        "title": "Wedge rings",
+        "supports": [
+          "wedge_stand_1",
+          "wedge_stand_2"
+        ]
+      },
+      "ring_bench": {
+        "title": "Workbench 4",
+        "supports": [
+          "prep9",
+          "prep10"
         ]
       }
     },
@@ -9984,6 +10068,312 @@
             12.5055
           ]
         ]
+      },
+      "wedge_1": {
+        "title": "Wedge ring",
+        "owner": "booster_ring_1",
+        "slot": "BP-156__001",
+        "load_uid": "BP-156__001",
+        "source_support": "wedge_stand_1",
+        "support": "crane_rigging",
+        "receiver_equipment": "ring_catch",
+        "receiver_place": "prep9",
+        "secured": {
+          "milestone": "ready",
+          "after": "pilot"
+        },
+        "sign": false,
+        "up_y": 10.0129657,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b",
+          "magnet_c"
+        ],
+        "magnetic_points": {
+          "shoe_105": [
+            -0.08378985,
+            0.2523301,
+            -0.33762078
+          ],
+          "shoe_225": [
+            -0.33187302,
+            0.2297785,
+            0.17103743
+          ],
+          "shoe_345": [
+            0.22685344,
+            0.31394209,
+            0.13194468
+          ]
+        },
+        "magnetic_normal": [
+          -0.15092669,
+          0.98809562,
+          -0.0298024
+        ],
+        "spreader_points": [
+          [
+            -0.08463383,
+            0,
+            -0.31585775
+          ],
+          [
+            -0.23122392,
+            0,
+            0.23122392
+          ],
+          [
+            0.31585775,
+            0,
+            0.08463383
+          ]
+        ],
+        "rig_adapter": "ring_catch",
+        "feet": [
+          105,
+          225,
+          345
+        ],
+        "level_contact": {
+          "lift": 0.05,
+          "seat": 0.3,
+          "rests": [
+            "chamber_pad_1_1",
+            "chamber_pad_1_2",
+            "chamber_pad_1_3"
+          ]
+        },
+        "rig_clearance": 3.215,
+        "sweep_rig": true,
+        "rack_contacts": [],
+        "source_pose": {
+          "position": [
+            0.6623976,
+            0.4529657,
+            2.0491353
+          ],
+          "rotation_degrees": [
+            1.7078045,
+            11.0404198,
+            -8.6845206
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            21.2543976,
+            1.4959657,
+            1.7491353
+          ],
+          "rotation_degrees": [
+            1.7078045,
+            11.0404198,
+            -8.6845206
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            0.662398,
+            0.452966,
+            2.049135
+          ],
+          [
+            0.662398,
+            10.012966,
+            2.049135
+          ],
+          [
+            21.254398,
+            10.012966,
+            2.049135
+          ],
+          [
+            21.254398,
+            10.012966,
+            1.749135
+          ],
+          [
+            21.254398,
+            1.995966,
+            1.749135
+          ],
+          [
+            21.254398,
+            1.495966,
+            1.749135
+          ]
+        ]
+      },
+      "wedge_2": {
+        "title": "Wedge ring",
+        "owner": "booster_ring_2",
+        "slot": "BP-156__002",
+        "load_uid": "BP-156__002",
+        "source_support": "wedge_stand_2",
+        "support": "crane_rigging",
+        "receiver_equipment": "ring_catch",
+        "receiver_place": "prep10",
+        "secured": {
+          "milestone": "ready",
+          "after": "pilot"
+        },
+        "sign": false,
+        "up_y": 10.0129657,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b",
+          "magnet_c"
+        ],
+        "magnetic_points": {
+          "shoe_105": [
+            -0.08378985,
+            0.2523301,
+            -0.33762078
+          ],
+          "shoe_225": [
+            -0.33187302,
+            0.2297785,
+            0.17103743
+          ],
+          "shoe_345": [
+            0.22685344,
+            0.31394209,
+            0.13194468
+          ]
+        },
+        "magnetic_normal": [
+          -0.15092669,
+          0.98809562,
+          -0.0298024
+        ],
+        "spreader_points": [
+          [
+            -0.08463383,
+            0,
+            -0.31585775
+          ],
+          [
+            -0.23122392,
+            0,
+            0.23122392
+          ],
+          [
+            0.31585775,
+            0,
+            0.08463383
+          ]
+        ],
+        "rig_adapter": "ring_catch",
+        "feet": [
+          105,
+          225,
+          345
+        ],
+        "level_contact": {
+          "lift": 0.05,
+          "seat": 0.3,
+          "rests": [
+            "chamber_pad_2_1",
+            "chamber_pad_2_2",
+            "chamber_pad_2_3"
+          ]
+        },
+        "rig_clearance": 3.215,
+        "sweep_rig": true,
+        "rack_contacts": [],
+        "source_pose": {
+          "position": [
+            1.8423976,
+            0.4529657,
+            2.0491353
+          ],
+          "rotation_degrees": [
+            1.7078045,
+            11.0404198,
+            -8.6845206
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            22.5543976,
+            1.4959657,
+            1.7491353
+          ],
+          "rotation_degrees": [
+            1.7078045,
+            11.0404198,
+            -8.6845206
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            1.842398,
+            0.452966,
+            2.049135
+          ],
+          [
+            1.842398,
+            10.012966,
+            2.049135
+          ],
+          [
+            22.554398,
+            10.012966,
+            2.049135
+          ],
+          [
+            22.554398,
+            10.012966,
+            1.749135
+          ],
+          [
+            22.554398,
+            1.995966,
+            1.749135
+          ],
+          [
+            22.554398,
+            1.495966,
+            1.749135
+          ]
+        ]
       }
     },
     "aside": [
@@ -16083,31 +16473,51 @@
         {
           "section": "booster_engines",
           "face": "west",
-          "type": "L",
+          "type": "m",
           "label": null,
           "families": [
+            "BP-152",
+            "BP-153",
+            "BP-154",
+            "BP-155",
             null,
-            null
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "D-10030",
+            null,
+            null,
+            null,
+            null,
+            "H-12035"
           ],
           "x0": 16.25,
           "x1": 16.85,
-          "z0": -14.65,
+          "z0": -13.85,
           "z1": -13.05,
           "facing": "east"
         },
         {
           "section": "booster_engines",
           "face": "west",
-          "type": "L",
+          "type": "P",
           "label": null,
           "families": [
-            null,
-            null
+            "BP-151"
           ],
           "x0": 16.25,
           "x1": 16.85,
-          "z0": -16.25,
-          "z1": -14.65,
+          "z0": -15.45,
+          "z1": -13.85,
           "facing": "east"
         },
         {
@@ -16121,8 +16531,8 @@
           ],
           "x0": 16.25,
           "x1": 16.85,
-          "z0": -17.85,
-          "z1": -16.25,
+          "z0": -17.05,
+          "z1": -15.45,
           "facing": "east"
         },
         {
@@ -16136,8 +16546,8 @@
           ],
           "x0": 16.25,
           "x1": 16.85,
-          "z0": -19.45,
-          "z1": -17.85,
+          "z0": -18.65,
+          "z1": -17.05,
           "facing": "east"
         },
         {
@@ -16146,13 +16556,29 @@
           "type": "L",
           "label": null,
           "families": [
+            null,
+            null
+          ],
+          "x0": 16.25,
+          "x1": 16.85,
+          "z0": -20.25,
+          "z1": -18.65,
+          "facing": "east"
+        },
+        {
+          "section": "booster_engines",
+          "face": "west",
+          "type": "s",
+          "label": null,
+          "families": [
+            null,
             null,
             null
           ],
           "x0": 16.25,
           "x1": 16.85,
           "z0": -21.05,
-          "z1": -19.45,
+          "z1": -20.25,
           "facing": "east",
           "right_end": true
         },
@@ -16951,6 +17377,11 @@
           -90,
           0,
           0
+        ],
+        "BP-151": [
+          -78.18,
+          110.851,
+          -120.281
         ],
         "PC-514": [
           -84.0,
@@ -18177,6 +18608,10 @@
           0.1924,
           -0.0075
         ],
+        "BP-151": [
+          0.6557,
+          -0.2038
+        ],
         "PV-207": [
           0.7645,
           -0.0567
@@ -18691,7 +19126,8 @@
         },
         "forward": {
           "PV-205": 0.135,
-          "PV-502": 0.06
+          "PV-502": 0.06,
+          "BP-151": -0.095
         }
       },
       "fasteners": {
@@ -25827,6 +26263,346 @@
         ],
         "material": "yellow",
         "solid": true
+      },
+      {
+        "id": "chamber_tie",
+        "parent": "",
+        "position": [
+          3.25,
+          0.05,
+          3.255
+        ],
+        "size": [
+          0.18,
+          0.1,
+          1.29
+        ],
+        "material": "dark",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_base",
+        "parent": "",
+        "position": [
+          2.425,
+          0.05,
+          2.05
+        ],
+        "size": [
+          4.73,
+          0.1,
+          1.12
+        ],
+        "material": "dark",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_web_0",
+        "parent": "",
+        "position": [
+          0.16,
+          0.18,
+          2.05
+        ],
+        "size": [
+          0.08,
+          0.16,
+          1.04
+        ],
+        "material": "steel",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_web_1",
+        "parent": "",
+        "position": [
+          1.23,
+          0.18,
+          2.05
+        ],
+        "size": [
+          0.08,
+          0.16,
+          1.04
+        ],
+        "material": "steel",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_web_2",
+        "parent": "",
+        "position": [
+          2.41,
+          0.18,
+          2.05
+        ],
+        "size": [
+          0.08,
+          0.16,
+          1.04
+        ],
+        "material": "steel",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_web_3",
+        "parent": "",
+        "position": [
+          3.615,
+          0.18,
+          2.05
+        ],
+        "size": [
+          0.08,
+          0.16,
+          1.04
+        ],
+        "material": "steel",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_web_4",
+        "parent": "",
+        "position": [
+          4.69,
+          0.18,
+          2.05
+        ],
+        "size": [
+          0.08,
+          0.16,
+          1.04
+        ],
+        "material": "steel",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_bed",
+        "parent": "",
+        "position": [
+          2.425,
+          0.28,
+          2.05
+        ],
+        "size": [
+          4.73,
+          0.04,
+          1.12
+        ],
+        "material": "steel",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_stop_1_1",
+        "parent": "",
+        "position": [
+          0.958198,
+          0.35,
+          1.731802
+        ],
+        "size": [
+          0.052,
+          0.1,
+          0.052
+        ],
+        "material": "yellow",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_pad_1_1",
+        "parent": "",
+        "position": [
+          0.958198,
+          0.42,
+          1.731802
+        ],
+        "size": [
+          0.012,
+          0.04,
+          0.012
+        ],
+        "material": "dark",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_stop_1_2",
+        "parent": "",
+        "position": [
+          0.205333,
+          0.35,
+          1.933531
+        ],
+        "size": [
+          0.052,
+          0.1,
+          0.052
+        ],
+        "material": "yellow",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_pad_1_2",
+        "parent": "",
+        "position": [
+          0.205333,
+          0.42,
+          1.933531
+        ],
+        "size": [
+          0.012,
+          0.04,
+          0.012
+        ],
+        "material": "dark",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_stop_1_3",
+        "parent": "",
+        "position": [
+          0.756469,
+          0.35,
+          2.484667
+        ],
+        "size": [
+          0.052,
+          0.1,
+          0.052
+        ],
+        "material": "yellow",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_pad_1_3",
+        "parent": "",
+        "position": [
+          0.756469,
+          0.42,
+          2.484667
+        ],
+        "size": [
+          0.012,
+          0.04,
+          0.012
+        ],
+        "material": "dark",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_stop_2_1",
+        "parent": "",
+        "position": [
+          2.138198,
+          0.35,
+          1.731802
+        ],
+        "size": [
+          0.052,
+          0.1,
+          0.052
+        ],
+        "material": "yellow",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_pad_2_1",
+        "parent": "",
+        "position": [
+          2.138198,
+          0.42,
+          1.731802
+        ],
+        "size": [
+          0.012,
+          0.04,
+          0.012
+        ],
+        "material": "dark",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_stop_2_2",
+        "parent": "",
+        "position": [
+          1.385333,
+          0.35,
+          1.933531
+        ],
+        "size": [
+          0.052,
+          0.1,
+          0.052
+        ],
+        "material": "yellow",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_pad_2_2",
+        "parent": "",
+        "position": [
+          1.385333,
+          0.42,
+          1.933531
+        ],
+        "size": [
+          0.012,
+          0.04,
+          0.012
+        ],
+        "material": "dark",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_stop_2_3",
+        "parent": "",
+        "position": [
+          1.936469,
+          0.35,
+          2.484667
+        ],
+        "size": [
+          0.052,
+          0.1,
+          0.052
+        ],
+        "material": "yellow",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_pad_2_3",
+        "parent": "",
+        "position": [
+          1.936469,
+          0.42,
+          2.484667
+        ],
+        "size": [
+          0.012,
+          0.04,
+          0.012
+        ],
+        "material": "dark",
+        "solid": true,
+        "hidden": true
       },
       {
         "id": "foot_kit_table",
@@ -35709,6 +36485,88 @@
           28.3
         ],
         "edge": "rear"
+      }
+    ],
+    "models": [
+      {
+        "model": "chamber_bed",
+        "node": "Bed",
+        "position": [
+          2.425,
+          0,
+          2.05
+        ],
+        "turn": 0
+      },
+      {
+        "model": "chamber_bed",
+        "node": "Tie",
+        "position": [
+          2.425,
+          0,
+          2.05
+        ],
+        "turn": 0
+      },
+      {
+        "model": "bed_stool",
+        "node": "Stool",
+        "position": [
+          0.958198,
+          0.3,
+          1.731802
+        ],
+        "turn": 45
+      },
+      {
+        "model": "bed_stool",
+        "node": "Stool",
+        "position": [
+          0.205333,
+          0.3,
+          1.933531
+        ],
+        "turn": 165
+      },
+      {
+        "model": "bed_stool",
+        "node": "Stool",
+        "position": [
+          0.756469,
+          0.3,
+          2.484667
+        ],
+        "turn": 285
+      },
+      {
+        "model": "bed_stool",
+        "node": "Stool",
+        "position": [
+          2.138198,
+          0.3,
+          1.731802
+        ],
+        "turn": 45
+      },
+      {
+        "model": "bed_stool",
+        "node": "Stool",
+        "position": [
+          1.385333,
+          0.3,
+          1.933531
+        ],
+        "turn": 165
+      },
+      {
+        "model": "bed_stool",
+        "node": "Stool",
+        "position": [
+          1.936469,
+          0.3,
+          2.484667
+        ],
+        "turn": 285
       }
     ]
   },

@@ -20,6 +20,7 @@ const Names = preload("res://scripts/player_names.gd")
 const Refusal = preload("res://scripts/refusal.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
 const RigSounds = preload("res://scripts/rig_sounds.gd")
+const LiftMarks = preload("res://scripts/lift_marks.gd")
 ## The GLB origin is the cable seat on top of the hook block; by default it hangs
 ## this far above the spreader bar the crane already draws. A route may hang the
 ## block higher on longer slings (`hook_above`) to clear a low receiver.
@@ -103,6 +104,7 @@ var controls_ui: CanvasLayer
 var clang: AudioStreamPlayer3D
 var clunk: AudioStreamPlayer3D
 var glow: StandardMaterial3D
+var marks: RefCounted
 ## Lamp and glow materials, made up front so the browser warm-up compiles them.
 var warm_materials: Array = []
 var was_seated = false
@@ -138,6 +140,7 @@ func setup(owner_crane: Node3D) -> void:
 	spot.rotation.x = -PI/2;spot.spot_range = 30;spot.spot_angle = 4.5;spot.light_energy = 6
 	spot.light_color = Color("ffe9bd");spot.shadow_enabled = false
 	glow = game.material(Color("7cff9a"),0,true)
+	marks = LiftMarks.new(crane)
 	warm_materials = [glow]
 	for colour in LAMP_COLOURS.values():warm_materials.append(game.material(colour,0,colour != LAMP_COLOURS.off))
 	ghost_material.shader = GLOW
@@ -290,9 +293,11 @@ func _pose() -> void:
 func _update_cues() -> void:
 	var r := route()
 	var waiting: bool = crane._empty() and crane.attached_count()==0 and crane._waiting(crane.task) and crane.task in spec.get("routes",{}) and _load_in_place()
+	var lying: Dictionary = marks.poses() if waiting else {}
 	for id in crane.markers:
 		var marker: MeshInstance3D = crane.markers[id]
-		if waiting and id in crane.POINT_IDS:
+		if lying.has(id):
+			marker.global_transform = lying[id]
 			marker.visible = true;marker.material_override = glow
 		elif marker.material_override == glow:
 			marker.material_override = game.material(Color("7cc7a7"),.25)
