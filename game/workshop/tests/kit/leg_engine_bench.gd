@@ -104,7 +104,16 @@ func hung(id := BUILD) -> bool:
 	expect(at(id) == "held","E picks up "+id+": "+at(id))
 	return await set_on_bench()
 
-## The held build onto its place on the bench.
+## Occupying both hands must remove the working glow as well as refuse input.
+func check_full_hands(machine: Node, command: String) -> void:
+	var model: AssemblyModel = game.model
+	var uid := model.find_item("ch-797","bin")
+	expect(not uid.is_empty() and model.carry_item(uid).is_empty(),"take the heel plate for the occupied hands check")
+	if uid.is_empty() or model.held_item()!=uid:return
+	var objective := {"command":command}
+	expect(machine.action_error(command)==machine.Refusal.HANDS_FULL and machine.manual_control_entries(objective).is_empty(),"full hands refuse "+command+" without a cue")
+	model.release_item("bin")
+
 func carry_finished(place: String, offset: Vector3) -> bool:
 	if not await grasped():return false
 	var point: Vector3 = game.stations[place].global_position
@@ -118,6 +127,7 @@ func carry_finished(place: String, offset: Vector3) -> bool:
 	expect(at(build)=="station:"+place,place+" "+toast())
 	return at(build)=="station:"+place
 
+## The held build onto its place on the bench.
 func set_on_bench() -> bool:
 	await to_hold()
 	expect(aimed("prep","station",station),"the bench takes "+build+": "+told())

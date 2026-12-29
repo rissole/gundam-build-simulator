@@ -225,7 +225,7 @@ func controls() -> Array[Dictionary]:
 	return entries
 
 func action_error(action: String) -> String:
-	if game.model.hands_occupied():return Refusal.HANDS_FULL
+	if game.hands.occupied():return Refusal.HANDS_FULL
 	return "" if action == _next() else "Already there"
 
 func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:

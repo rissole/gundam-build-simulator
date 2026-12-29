@@ -63,6 +63,9 @@ func knob_turned(command: String, title: String) -> bool:
 	var entries: Array = tray.controls()
 	expect(entries.size() == 1 and entries[0].action == command,title+" offers "+command)
 	if entries.is_empty():return false
+	if command=="push":
+		check_full_hands(tray,command)
+		await frames(4)
 	var entry: Dictionary = entries[0]
 	await aim(command,entry.point,front(station))
 	expect(aimed("equipment","action",command),command+" at bench: "+told()+" "+shown())

@@ -140,7 +140,7 @@ func way_controls(way: Array) -> Array[Dictionary]:
 	return controls().filter(func(entry):return entry.action in way)
 
 func action_error(action: String) -> String:
-	if game.model.hands_occupied():return Refusal.HANDS_FULL
+	if game.hands.occupied():return Refusal.HANDS_FULL
 	return "" if _available(action) else "Finish the step"
 
 func drag(key: String, motion: Vector2, reset := false) -> void:
@@ -280,7 +280,7 @@ func physics(delta: float) -> void:
 		refused = false
 		key = _active()
 	mallet.hide()
-	if key.is_empty() or game.model.hands_occupied():ghost.clear();clear_arrows()
+	if key.is_empty() or game.hands.occupied():ghost.clear();clear_arrows()
 	else:_present(key,amount)
 
 func request(action: String) -> String:
@@ -301,11 +301,11 @@ func command_label(key: String, _task: String = "") -> String:return moves[key].
 func manual_effect(_objective: Dictionary) -> Dictionary:return {"unproven":true}
 func manual_state() -> Dictionary:return {"done":",".join(done.keys())}
 func manual_proves(condition: Dictionary) -> bool:return done.has(condition.get("turned",""))
-func manual_control_entries(_objective: Dictionary) -> Array[Dictionary]:return [] if game.model.hands_occupied() else controls()
+func manual_control_entries(_objective: Dictionary) -> Array[Dictionary]:return [] if game.hands.occupied() else controls()
 func manual_target(_objective: Dictionary) -> Variant:return ghost.bounds() if ghost.visible else null
 func refresh_ghost() -> void:
 	var key := _active()
-	if key.is_empty() or game.model.hands_occupied():ghost.clear();clear_arrows()
+	if key.is_empty() or game.hands.occupied():ghost.clear();clear_arrows()
 	else:_present(key,amount)
 
 func capture() -> Dictionary:return {"strokes":done.duplicate()}
