@@ -4,6 +4,8 @@ Accepted as the direction on 29 December 2026; the user is still asked about mov
 
 **Trial count** from the fresh workshop including the chest lift is 63 islands and 8 narrow gaps. Keep the file at 61 plus its existing two lift islands and 8 gaps. WS7's overall ceiling is 65 and 10 including the lift. The older estimates and diagram below describe the starting layout.
 
+[WS8 isolated checks](../handoff/swarm/WS8-handoff.md) measured each move on the original floor with the lift. The pallet rest alone gave 65 islands and 10 gaps, the hip bed 66 and 8, the ankle rack 66 and 10. Together they save four islands. Joining the hip stands saves two but removing the tie puts the chamber bed back on its own island.
+
 [Hip bed comparison](hip-bed-comparison.jpg) · [Ankle rack comparison](ankle-rack-comparison.jpg)
 
 ![The hall today and planned](floor-budget.jpg)
@@ -59,10 +61,10 @@ Nothing in the hall is without any use.
 | | Now | Planned | Frees |
 | --- | --- | --- | --- |
 | **1 Pallet's rest** | Two rails 1.05 behind the right foot's stand | 0.19 towards it, the rails bolted to that stand's legs | 2 islands |
-| **2 Hip's three stands** | Pieces 0.18 and 0.61 apart, too narrow to walk through | One steel bed under all three, x 0.9–6.2. **No piece moves.** The strip to the low bed goes | 2 islands, 2 gaps |
+| **2 Hip's three stands** | Pieces 0.18 and 0.61 apart, too narrow to walk through | One steel bed under all three, x 0.9–6.2. **No piece moves.** The strip to the low bed goes | 1 island net, 2 gaps |
 | **3 Ankle cradle's rack** | On its own, 0.91 from the kit table | 0.87 east, against the kit table | 1 island |
 | **4 Workbench 4's end** | 0.145 from the waiting hand bench, a guard planned | Worktop and end leg 0.115 longer, stand H stays. **No guard** | – |
-| **5 Lifting frames** | No place | On the east end of the hip's bed, x 6.22–7.52, z 3.8–5.0 | Adds none |
+| **5 Lifting frames** | No place | Beside the hip stands, x 6.22–7.52, z 3.8–5.0 | Reservation only |
 
 **Move 1.** The first 0.66 m move brought the two pallets within 0.04 m during lowering. Moving only 0.19 m leaves 0.51 m against the 0.50 m requirement. The rails still run to the stand.
 
@@ -103,4 +105,4 @@ The counts come from the game's own collision shapes, taken from a new game and 
 
 **During play** the limit guards nothing: it counts a new game only. In the game today the stages start with 68 (hip delivery), 71 (left calf) and 66 (chest base). Later stages aren't counted.
 
-Not proven: every crane ride to the moved rest and rack, the cradle's ride platform beside the lifting frames, walking, reach to the kit table from one side only, and the look.
+The cradle ride passed end to end with the rack moved. The empty pallet travelled by console. Still open are riding that pallet, passing the actual stored lifting frames, reaching the kit table from one side in play and accepting the look.
