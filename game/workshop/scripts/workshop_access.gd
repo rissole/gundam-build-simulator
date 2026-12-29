@@ -207,7 +207,10 @@ func opening_rids() -> Array[RID]:
 func _occupant_error(front: String) -> String:
 	for equipment in game.equipment.all():
 		var occupant: String=equipment.gantry_occupant(front)
-		if not occupant.is_empty():return Refusal.move(Names.brief(occupant))
+		if occupant.is_empty():continue
+		# A load in its place is not in the way: the crane has to let go of it.
+		if equipment.equipment_id=="service_crane" and equipment.attached_count()>0 and equipment._installed():return Refusal.crane(Refusal.MAGNETS_OFF)
+		return Refusal.move(Names.brief(occupant))
 	return ""
 
 func action_error(action: String) -> String:

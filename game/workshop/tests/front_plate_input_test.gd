@@ -67,6 +67,10 @@ func saved(_walkways: Array, _holds: Callable, at: String) -> void:
 	expect(str(loaded.model.assemblies[LEG].slots[PLATE]).is_empty() and loaded.equipment.get_equipment("workshop_access").front_open("lower"),"the plate still to seat, the lower gantry open")
 	loaded.get_parent().free();await frames(2)
 
+func on_magnets() -> void:
+	var said: String=game.equipment.get_equipment("workshop_access").action_error("lower_close")
+	expect(said=="Release the magnets","the gantry can't shut on the plate before the crane lets go: "+said)
+
 ## Where the player stands to press a front's button: on the hinge apron, facing it.
 func feet_at(front_name: String) -> Vector3:
 	var station: Dictionary=game.equipment.get_equipment("workshop_access").stations[front_name]
