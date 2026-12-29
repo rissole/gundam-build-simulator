@@ -399,7 +399,7 @@ step,key,support,source_page,operation,control,where,release,pieces,kit_seconds,
 398,finger+420.6,both drums and hand fixture,sides,Side screws,torque,bench,"Three stiff boxes in a row, still loose at the knuckles",16,96,H-08050*16
 399,finger+420.7,both drums and hand fixture,hinges,Foot and hinge pins,pin and ring,bench,"One pin a knuckle, a ring snaps on its end: now it is a finger",11,69,AR-548*1 AR-555*1 H-10030*2 AR-549*1 AR-556*3 R-32*3
 400,finger+420.8,both drums and hand fixture,curl,First curl,wind,bench,"Crank on the hexagon in the first knuckle: seven turns, 90 degrees, and it stays there",0,36,
-401,finger+420.9,both drums and hand fixture,lead,Lead,pull through,bench,"In at the tip, out at the foot; three clicks at the motors",1,23,AR-557*1
+401,finger+420.9,both drums and hand fixture,lead,Lead,pull through,bench,"In at the tip, out at the foot; three clicks at the motors",1,23,AR-569*1
 402,finger+420.10,both drums and hand fixture,shoes,Shoes and grip pads,bolts and snap,bench,The rubber hides the screws,13,83,AR-558*1 H-10040*6 AR-559*4 AR-560*1 AR-562*1
 403,finger+420.11,both drums and hand fixture,backs,Back plates,drop in and bolt,bench,"Light plates over the works, one hole left for the crank",12,90,AR-568*3 AR-563*1 H-10040*6 AR-564*1 AR-565*1
 404,finger+420.12,both drums and hand fixture,palm,On the palm,plug and bolts,palm,"Curled 90 degrees, the finger uncovers its four screws",5,43,AR-566*1 C-12040*4
@@ -411,7 +411,7 @@ step,key,support,source_page,operation,control,where,release,pieces,kit_seconds,
 410,finger-420.6,both drums and hand fixture,sides,Side screws,torque,bench,"Three stiff boxes in a row, still loose at the knuckles",16,96,H-08050*16
 411,finger-420.7,both drums and hand fixture,hinges,Foot and hinge pins,pin and ring,bench,"One pin a knuckle, a ring snaps on its end: now it is a finger",11,69,AR-548*1 AR-555*1 H-10030*2 AR-549*1 AR-556*3 R-32*3
 412,finger-420.8,both drums and hand fixture,curl,First curl,wind,bench,"Crank on the hexagon in the first knuckle: seven turns, 90 degrees, and it stays there",0,36,
-413,finger-420.9,both drums and hand fixture,lead,Lead,pull through,bench,"In at the tip, out at the foot; three clicks at the motors",1,23,AR-557*1
+413,finger-420.9,both drums and hand fixture,lead,Lead,pull through,bench,"In at the tip, out at the foot; three clicks at the motors",1,23,AR-569*1
 414,finger-420.10,both drums and hand fixture,shoes,Shoes and grip pads,bolts and snap,bench,The rubber hides the screws,13,83,AR-558*1 H-10040*6 AR-559*4 AR-560*1 AR-562*1
 415,finger-420.11,both drums and hand fixture,backs,Back plates,drop in and bolt,bench,"Light plates over the works, one hole left for the crank",12,90,AR-568*3 AR-563*1 H-10040*6 AR-564*1 AR-565*1
 416,finger-420.12,both drums and hand fixture,palm,On the palm,plug and bolts,palm,"Curled 90 degrees, the finger uncovers its four screws",5,43,AR-566*1 C-12040*4
@@ -535,45 +535,51 @@ step,key,support,source_page,operation,control,where,release,pieces,kit_seconds,
 534,tongs,locked shoulder,,,release grip,,"Sleeves restored, toes down and retracted",0,,
 535,backAway,locked shoulder,,,reverse guide,,"Yoke clear, crane and truck returned",0,,
 536,rest,locked shoulder,,,set shoulder,,"Arm straight at 18.5 degrees, roll centred and supported",0,,
-537,pauldron.1,shoulder and armour stand,hoop,Inner hoop,hoist,armour stand,Jaws close on both ends,1,61,AR-671*1
-538,pauldron.2,shoulder and armour stand,staves,Drum staves,slide,armour stand,Seven pairs of tabs line up,7,391,AR-672*7
-539,pauldron.3,shoulder and armour stand,outer,Outer hoop,clamp,armour stand,Both seams close,1,61,AR-673*1
-540,pauldron.4,shoulder and armour stand,innerbolts,Inner flange,bolts,armour stand,Fourteen yellow heads,14,76,C-12050*14
-541,pauldron.5,shoulder and armour stand,outerbolts,Outer flange,turn and bolt,armour stand,Outer seam tight,14,76,C-12050*14
-542,pauldron.6,shoulder and armour stand,cross,Drum crosshead,hoist,armour stand,Lands face both trusses,1,61,AR-674*1
-543,pauldron.7,shoulder and armour stand,crosslock,Crosshead screws,bolt,armour stand,Four screws seated,4,26,H-16065*4
-544,pauldron.8,shoulder and armour stand,feet,Ear feet,locate,armour stand,"Both feet the same part, one turned half round",2,116,AR-675*2
-545,pauldron.9,shoulder and armour stand,truss,Side trusses,hoist,armour stand,The channels face each other,2,116,AR-676-R*1 AR-676-L*1
-546,pauldron.10,shoulder and armour stand,headlock,Truss heads,bolt,armour stand,Both top corners flush,4,26,H-16080*4
-547,pauldron.11,shoulder and armour stand,footlock,Truss feet,draw tight,armour stand,Four heads down per foot,8,46,H-16080*8
-548,pauldron.12,shoulder and armour stand,beam,Crown beam,lower,armour stand,The cover threads face up,1,61,AR-677*1
-549,pauldron.13,shoulder and armour stand,nose,Nose rail,slide,armour stand,Four corners meet the trusses,1,61,AR-678*1
-550,pauldron.14,shoulder and armour stand,railbolts,Cross screws,bolt,armour stand,Eight heads flush,8,46,H-16065*8
-551,pauldron.15,shoulder and armour stand,front,Front leg rib,lift,armour stand,Rib on the truss,1,61,AR-679*1
-552,pauldron.16,shoulder and armour stand,frontlock,Front leg screws,bolt,armour stand,Four screws seated,4,26,H-12065*4
-553,pauldron.17,shoulder and armour stand,rear,Rear leg rib,lift,armour stand,Rib on the truss,1,61,AR-680*1
-554,pauldron.18,shoulder and armour stand,rearlock,Rear leg screws,bolt,armour stand,Four screws seated,4,26,H-12065*4
-555,pauldron.19,shoulder and armour stand,cheekpads,Cheek pillars,pin,armour stand,Ten exposed pilots,10,96,AR-682*10
-556,pauldron.20,shoulder and armour stand,rings,Cheek cushions,press,armour stand,Dark rings around the pilots,10,96,AR-687*10
-557,pauldron.21,shoulder and armour stand,cheeks,Cheek panels,hang,armour stand,Folded edges turn in over the cushions,2,116,AR-681-R*1 AR-681-L*1
-558,pauldron.22,shoulder and armour stand,cheekbolts,Cheek screws,bolt,armour stand,Five screws each side,10,56,H-12260*10
-559,pauldron.23,shoulder and armour stand,brows,Brow strips,hook,armour stand,Returns cover the end seam,2,116,AR-683-R*1 AR-683-L*1
-560,pauldron.24,shoulder and armour stand,browbolts,Brow screws,bolt,armour stand,Six screws down,6,36,H-12070*6
-561,pauldron.25,shoulder and armour stand,toepads,Short pillars,pin,armour stand,Pilots project,8,78,AR-689*4 AR-687*4
-562,pauldron.26,shoulder and armour stand,toeplate,Short skirt,hang,armour stand,Skirt over the rib,1,61,AR-688*1
-563,pauldron.27,shoulder and armour stand,toebolts,Short skirt screws,bolt,armour stand,Four screws down,4,26,H-12280*4
-564,pauldron.28,shoulder and armour stand,toetip,Short tip,hook,armour stand,Ochre covers the corner,1,61,AR-690*1
-565,pauldron.29,shoulder and armour stand,toetiplock,Short tip screws,bolt,armour stand,Three heads flush,3,21,H-12055*3
-566,pauldron.30,shoulder and armour stand,heelpads,Long pillars,pin,armour stand,Pilots project,8,78,AR-692*4 AR-687*4
-567,pauldron.31,shoulder and armour stand,heelplate,Long skirt,hang,armour stand,Skirt over the rib,1,61,AR-691*1
-568,pauldron.32,shoulder and armour stand,heelbolts,Long skirt screws,bolt,armour stand,Four screws down,4,26,H-12340*4
-569,pauldron.33,shoulder and armour stand,heeltip,Long tip,hook,armour stand,Ochre covers the corner,1,61,AR-693*1
-570,pauldron.34,shoulder and armour stand,heeltiplock,Long tip screws,bolt,armour stand,Three heads flush,3,21,H-12055*3
-571,pauldron.35,shoulder and armour stand,roof,Top plate,lower,armour stand,Lifting sockets visible,1,61,AR-694*1
-572,pauldron.36,shoulder and armour stand,rooflock,Top screws,bolt,armour stand,Four heads flush,4,26,H-16420*4
-573,pauldron.37,shoulder and armour stand,slope,Sloping plate,hoist,armour stand,Outer sockets visible,1,61,AR-695*1
-574,pauldron.38,shoulder and armour stand,slopelock,Slope screws,bolt,armour stand,Four heads seated,4,26,H-16270*4
-575,pauldron.39,shoulder and lifting stems,lift,Over the shoulder,crane,robot,The feet touch both ears,0,91,
-576,pauldron.40,shoulder and lifting stems,dock,Ear screws,socket wrench,robot,Four heads down before the sling goes slack,8,46,W-24*4 H-24080*4
-577,pauldron.41,shoulder,chin,Nose plates,hang,robot,Centre seam straight,2,116,AR-696*2
-578,pauldron.42,shoulder,chinlock,Nose screws,bolt,robot,Four heads seated,4,26,H-16090*4
+537,covers.1,locked shoulder and elbow lift,E1,Twin gear guard,spread,robot,Both returns behind the links,1,22,AR-266*1
+538,covers.2,locked shoulder and elbow lift,E2,Drum half shells,snap,robot,Both saddles over centre on each waist,4,70,AR-265*4
+539,covers.3,locked shoulder and elbow lift,E3,Oval cheeks,slide,robot,Both plates supported on the lift,2,38,AR-267*2
+540,covers.4,locked shoulder and elbow lift,E4,Keeper caps,press,robot,Four buttons bottomed before unloading pads,4,42,AR-268*4
+541,pauldron.1,shoulder and armour stand,hoop,Inner hoop,hoist,armour stand,Jaws close on both ends,1,61,AR-671*1
+542,pauldron.2,shoulder and armour stand,staves,Drum staves,slide,armour stand,Seven pairs of tabs line up,7,391,AR-672*7
+543,pauldron.3,shoulder and armour stand,outer,Outer hoop,clamp,armour stand,Both seams close,1,61,AR-673*1
+544,pauldron.4,shoulder and armour stand,innerbolts,Inner flange,bolts,armour stand,Fourteen yellow heads,14,76,C-12050*14
+545,pauldron.5,shoulder and armour stand,outerbolts,Outer flange,turn and bolt,armour stand,Outer seam tight,14,76,C-12050*14
+546,pauldron.6,shoulder and armour stand,cross,Drum crosshead,hoist,armour stand,Lands face both trusses,1,61,AR-674*1
+547,pauldron.7,shoulder and armour stand,crosslock,Crosshead screws,bolt,armour stand,Four screws seated,4,26,H-16065*4
+548,pauldron.8,shoulder and armour stand,feet,Ear feet,locate,armour stand,"Both feet the same part, one turned half round",2,116,AR-675*2
+549,pauldron.9,shoulder and armour stand,truss,Side trusses,hoist,armour stand,The channels face each other,2,116,AR-676-R*1 AR-676-L*1
+550,pauldron.10,shoulder and armour stand,headlock,Truss heads,bolt,armour stand,Both top corners flush,4,26,H-16080*4
+551,pauldron.11,shoulder and armour stand,footlock,Truss feet,draw tight,armour stand,Four heads down per foot,8,46,H-16080*8
+552,pauldron.12,shoulder and armour stand,beam,Crown beam,lower,armour stand,The cover threads face up,1,61,AR-677*1
+553,pauldron.13,shoulder and armour stand,nose,Nose rail,slide,armour stand,Four corners meet the trusses,1,61,AR-678*1
+554,pauldron.14,shoulder and armour stand,railbolts,Cross screws,bolt,armour stand,Eight heads flush,8,46,H-16065*8
+555,pauldron.15,shoulder and armour stand,front,Front leg rib,lift,armour stand,Rib on the truss,1,61,AR-679*1
+556,pauldron.16,shoulder and armour stand,frontlock,Front leg screws,bolt,armour stand,Four screws seated,4,26,H-12065*4
+557,pauldron.17,shoulder and armour stand,rear,Rear leg rib,lift,armour stand,Rib on the truss,1,61,AR-680*1
+558,pauldron.18,shoulder and armour stand,rearlock,Rear leg screws,bolt,armour stand,Four screws seated,4,26,H-12065*4
+559,pauldron.19,shoulder and armour stand,cheekpads,Cheek pillars,pin,armour stand,Ten exposed pilots,10,96,AR-682*10
+560,pauldron.20,shoulder and armour stand,rings,Cheek cushions,press,armour stand,Dark rings around the pilots,10,96,AR-687*10
+561,pauldron.21,shoulder and armour stand,cheeks,Cheek panels,hang,armour stand,Folded edges turn in over the cushions,2,116,AR-681-R*1 AR-681-L*1
+562,pauldron.22,shoulder and armour stand,cheekbolts,Cheek screws,bolt,armour stand,Five screws each side,10,56,H-12260*10
+563,pauldron.23,shoulder and armour stand,brows,Brow strips,hook,armour stand,Returns cover the end seam,2,116,AR-683-R*1 AR-683-L*1
+564,pauldron.24,shoulder and armour stand,browbolts,Brow screws,bolt,armour stand,Six screws down,6,36,H-12070*6
+565,pauldron.25,shoulder and armour stand,toepads,Short pillars,pin,armour stand,Pilots project,8,78,AR-689*4 AR-687*4
+566,pauldron.26,shoulder and armour stand,toeplate,Short skirt,hang,armour stand,Skirt over the rib,1,61,AR-688*1
+567,pauldron.27,shoulder and armour stand,toebolts,Short skirt screws,bolt,armour stand,Four screws down,4,26,H-12280*4
+568,pauldron.28,shoulder and armour stand,toetip,Short tip,hook,armour stand,Ochre covers the corner,1,61,AR-690*1
+569,pauldron.29,shoulder and armour stand,toetiplock,Short tip screws,bolt,armour stand,Three heads flush,3,21,H-12055*3
+570,pauldron.30,shoulder and armour stand,heelpads,Long pillars,pin,armour stand,Pilots project,8,78,AR-692*4 AR-687*4
+571,pauldron.31,shoulder and armour stand,heelplate,Long skirt,hang,armour stand,Skirt over the rib,1,61,AR-691*1
+572,pauldron.32,shoulder and armour stand,heelbolts,Long skirt screws,bolt,armour stand,Four screws down,4,26,H-12340*4
+573,pauldron.33,shoulder and armour stand,heeltip,Long tip,hook,armour stand,Ochre covers the corner,1,61,AR-693*1
+574,pauldron.34,shoulder and armour stand,heeltiplock,Long tip screws,bolt,armour stand,Three heads flush,3,21,H-12055*3
+575,pauldron.35,shoulder and armour stand,roof,Top plate,lower,armour stand,Lifting sockets visible,1,61,AR-694*1
+576,pauldron.36,shoulder and armour stand,rooflock,Top screws,bolt,armour stand,Four heads flush,4,26,H-16420*4
+577,pauldron.37,shoulder and armour stand,slope,Sloping plate,hoist,armour stand,Outer sockets visible,1,61,AR-695*1
+578,pauldron.38,shoulder and armour stand,slopelock,Slope screws,bolt,armour stand,Four heads seated,4,26,H-16270*4
+579,pauldron.39,shoulder and lifting stems,lift,Over the shoulder,crane,robot,The feet touch both ears,0,91,
+580,pauldron.40,shoulder and lifting stems,dock,Ear screws,socket wrench,robot,Four heads down before the sling goes slack,8,46,W-24*4 H-24080*4
+581,pauldron.41,shoulder,chin,Nose plates,hang,robot,Centre seam straight,2,116,AR-696*2
+582,pauldron.42,shoulder,chinlock,Nose screws,bolt,robot,Four heads seated,4,26,H-16090*4
+583,covers.5,locked shoulder and lift,S1,Guide sleeves,wrap,robot,All three splits clear the switch strips,3,33,AR-147*3
+584,covers.6,locked shoulder and lift,S2,Drum extensions,clip,robot,Both shoes home on each end,2,38,AR-697*2

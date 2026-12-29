@@ -26,11 +26,6 @@ import kit
 def ledger():
     units = whole.load()
     stock = {r["part_no"]:r for r in csv.DictReader((DESIGN/"whole-stock.csv").open())}
-    # The whole-arm rollup combines the two lead lengths under AR-557.
-    # Each outer finger instead takes one lead from the short table.
-    short = next(r for r in csv.DictReader((DESIGN/"finger-short.csv").open()) if r["page"]=="lead")
-    stock[short["part_no"]] = dict(name=short["name"],count=2)
-    stock["AR-557"]["count"] = int(stock["AR-557"]["count"])-2
     pieces, pages, count = {}, [], Counter()
     for support,key in whole.sequence():
         row = dict(key=key,support=support,slots=[])
@@ -53,7 +48,7 @@ def ledger():
                                    centre=flat(godot([(a+b)/2 for a,b in zip(q.lo,q.hi)])),
                                    rotation=q.rot,offset=q.off,way=[flat(godot(q.turn(v))) for v in p.way])
     assert count == Counter({n:int(v["count"]) for n,v in stock.items()})
-    assert (len(count),len(pieces),sum(len(u.pages) for u in units.values())) == (521,2431,496)
+    assert (len(count),len(pieces),sum(len(u.pages) for u in units.values())) == (527,2447,502)
     return dict(frame="Design unit. Rotation and offset in design axes. Centre and approach in Godot axes.",order=pages,pieces=pieces)
 
 

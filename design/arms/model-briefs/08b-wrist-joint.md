@@ -59,3 +59,7 @@ Each round: `python3 models/arms/src/run.py arms_wrist_joint`. At most two full 
 **Pass:** the runner prints PASS for all seven, and `python3 models/arms/src/accept.py arms_wrist_joint 1500` prints PASS.
 
 **Stop and report** when two numbers here or in `facts.txt` contradict each other, a check still fails after round three, the context passes 180k, or a fix needs a file other than `models/arms/src/arms_wrist_joint.py`. Save and write `CHECKPOINT.md` first. End as the chest's page says, in at most ten lines.
+
+## Installed contacts
+
+Keep 4,800 on AR-471 and 6,000 on AR-472 for the guide and spherical contacts. Allocate 4,000 to AR-470 for the pin bores and clevis roots. AR-480 takes 6,000 for the current six folds. The 1,482 triangle trial cut into the ball and lost 551 contact points. The current boot section supersedes the five-fold description. Keep the file limit above.

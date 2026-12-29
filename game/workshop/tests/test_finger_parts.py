@@ -20,10 +20,9 @@ class FingerParts(unittest.TestCase):
         data = json.loads((ASSETS/"rest/arm-rest.json").read_text())
         with (DESIGN/"whole-stock.csv").open() as f:
             stock = {r["part_no"]:int(r["count"]) for r in csv.DictReader(f)}
-        self.assertEqual(len(data["pieces"]),2431)
-        self.assertEqual(stock["AR-557"],4)
-        stock.update({"AR-557":2,"AR-569":2})
-        self.assertEqual(len(stock),521)
+        self.assertEqual(len(data["pieces"]),2447)
+        self.assertEqual((stock["AR-557"],stock["AR-569"]),(2,2))
+        self.assertEqual(len(stock),527)
         leads = {s["unit"]:s["family"] for s in data["pieces"].values() if s["family"] in ("AR-557","AR-569")}
         self.assertEqual(leads,{"finger+140":"AR-557","finger-140":"AR-557","finger+420":"AR-569","finger-420":"AR-569"})
         self.assertEqual(Counter(s["family"] for s in data["pieces"].values()),stock)

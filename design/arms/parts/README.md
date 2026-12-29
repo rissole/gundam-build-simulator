@@ -5,7 +5,7 @@
 
 **Arm axes, metres:** t down the arm from the shoulder ball's centre, e outwards, f forward. Elbow t 3.00, wrist t 5.60. Angles about the arm: 0 along e, 90 along f. Finished, the arm hangs 18.5° out from (2.45, 0, 14.40); delivered at 15°.
 
-[Whole build and load transfers](whole.md) · [573 operations](whole.csv) · [2,406 pieces in 508 bins](whole-stock.csv) · [Motion and blocked combinations](whole_fit.md)
+[Whole build and load transfers](whole.md) · [584 operations](whole.csv) · [2,447 pieces in 527 bins](whole-stock.csv) · [Motion and blocked combinations](whole_fit.md)
 
 ## What the open points came to
 
@@ -33,9 +33,9 @@
 | `cooler` | Oil cooler with its fan and the arm's oil pump | AR-431..459 | 93, built |
 | `wrist` | Twist cage, ball in a split collar, boot | AR-461..509 | 91, built |
 | `wram` | Wrist ram, two of the same | AR-511..539 | 52 each, built |
-| `finger` | Finger, four of the same but for one length | AR-541..589 | 107 each, built |
+| `finger` | Finger, four of the same but for one length | AR-541..589 | 110 each, built |
 | `thumb` | Thumb on its base | AR-591..619 | 98, built |
-| `palm` | Palm frame, wiring, back plate | AR-621..669 | 99, built |
+| `palm` | Palm frame, wiring, back plate | AR-621..669 | 112, built |
 | [pauldron](pauldron.md) | Frame, round neck, panels | AR-671..719 | 176, built |
 | [shells](shells.md) | Upper arm shells, forearm shells, guard, latches, sliding cuff | AR-721..819 | 241, built |
 

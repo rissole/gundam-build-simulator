@@ -14,7 +14,7 @@ import kit
 
 HERE = Path(__file__).resolve().parent
 SOURCES = ("bone motor ring elbow frame ram lines shells tray cooler wrist wram "
-           "palm finger thumb pauldron").split()
+           "palm finger thumb pauldron covers").split()
 MOTORS = ("motor100", "motor180", "motor260")
 FINGERS = ("finger+140", "finger-140", "finger+420", "finger-420")
 COPIES = dict(motor=MOTORS, finger=FINGERS, ram=("ramIn", "ramOut"),
@@ -62,9 +62,11 @@ ORDER = [
                                "connect eye100 pin100 eye180 pin180 eye260 pin260"),
     ("locked shoulder and yoke", "clamp strip pins struts open draw returnBar"),
     ("locked shoulder", "tongs backAway rest"),
+    ("locked shoulder and elbow lift", "covers.1-4"),
     ("shoulder and armour stand", "pauldron.1-38"),
     ("shoulder and lifting stems", "pauldron.39-40"),
     ("shoulder", "pauldron.41-42"),
+    ("locked shoulder and lift", "covers.5-6"),
 ]
 
 # Control and release conditions for moves which are outside the component
@@ -179,7 +181,7 @@ def validate(order):
         "palm.12 thumb.10 palm.13 palm.15 palm.16 palm.17 palm.18 palm.19 clearHand shells.13 shells.14a hoistPair shells.14b shells.15",
         "shells.41 unloadLinks shells.42 shells.52 resling shells.53 shells.54 freeDoors shells.55 shells.58 shells.62 thumbSet holders tie glove",
         "glove loadRams haul straighten ventMast disconnect armSupply socket rack ride grip release leave station turn tilt approach dock",
-        "dock shoes raiseRack rear front lowerRack keys rise bolts clearBeam connect clamp strip pins struts open draw returnBar tongs backAway rest pauldron.1",
+        "dock shoes raiseRack rear front lowerRack keys rise bolts clearBeam connect clamp strip pins struts open draw returnBar tongs backAway rest covers.1 covers.2 covers.3 covers.4 pauldron.1 pauldron.42 covers.5 covers.6",
         *(f"parkCart {m}.13 seat{m[5:]} pad" for m in MOTORS),
         *(f"connect eye{m[5:]} pin{m[5:]} clamp" for m in MOTORS),
         *(f"lower {r}.16 {r}.17 elbow.16 elbow.17 {r}.18 charge" for r in COPIES["ram"]),
@@ -232,8 +234,7 @@ def load():
         verify_source(name, s)
         for copy in copies:
             units[copy] = s
-    # Only the outer fingers have the single-slot cheek. The remaining slack
-    # in their common lead stays behind the palm. The stock blank stays long.
+    # Outer fingers have single-slot cheeks and the shorter AR-569 lead.
     import finger
     short = finger.sub(short=True)
     for name in FINGERS[2:]:
@@ -284,7 +285,7 @@ def page_step(key, s, i, split):
 def weight(p):
     # The default sample misses the narrow thumb lead, dished cap and wrist boot,
     # in their large bounding boxes.
-    return kit.weight(p, 60000) if p.pn in ("AR-597", "AR-184", "AR-480") else kit.weight(p)
+    return kit.weight(p, 60000) if p.page in ("E1","E2","E3","E4","S1","S2") or p.pn in ("AR-597", "AR-184", "AR-480") else kit.weight(p)
 
 
 def ledgers(units):
@@ -347,7 +348,7 @@ def ledgers(units):
     expected_time = round(sum(kit.minutes(s) * 60 for s in units.values()))
     totals = (sum(row[8] for row in pages[1:]), len(definition), sum(progress.values()),
               sum(row[9] or 0 for row in pages[1:]))
-    if totals != (2431, 520, 496, 24016) or totals[-1] != expected_time:
+    if totals != (2447, 527, 502, 24259) or totals[-1] != expected_time:
         raise ValueError(f"Review count, timing and whole.md {totals}")
     return {"whole.csv": pages, "whole-stock.csv": stock}
 
@@ -376,7 +377,7 @@ def main():
         selected = [row for row in stock if row[5] == k]
         print(k, len(selected), "numbers,", sum(row[2] for row in selected), "pieces")
     print({k: sum(row[2] for row in stock if row[3] == k) for k in ("pocket", "hand", "two-hand", "crane")})
-    print("Left arm: 2431 pieces, 520 numbers, 496 pages, 24016 kit seconds,",
+    print("Left arm: 2447 pieces, 527 numbers, 502 pages, 24259 kit seconds,",
           len(MOVES), "additional moves,", round(sum(float(row[8]) for row in stock)), "kg estimated")
 
 
