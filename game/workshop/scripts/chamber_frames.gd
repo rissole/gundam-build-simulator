@@ -28,6 +28,8 @@ const MAGNET := .045
 const HOOP := {"rim":Vector2(-.400,.64),"ring":Vector2(-.015,.64)}
 const HEADS := 3
 const HEAD := 2.2
+## Of two places on the hoop, how much one on its far side counts against one the player looks at.
+const FAR_SIDE := .3
 ## The collars' fingers and hooks, by bearing (models/rigs/chamber-frames/spec.json).
 const RIM := [56.25,146.25,236.25,326.25]
 const HOOKS := [85.0,175.0,265.0,355.0]
@@ -295,8 +297,9 @@ func _show_way() -> void:
 	for i in 8:
 		var spot: Vector3 = AssemblyRuntime.vec(trip.pivot)+Vector3(0,hoop.x,hoop.y).rotated(Vector3.UP,TAU*i/8+deg_to_rad(trip.yaw))
 		var points: Array = range(HEADS+1).map(func(k):return _turned(minf(1.0,now+k/12.0),axis)*spot)
-		if (points[0]-axis).slide(Vector3.UP).dot((eye-axis).slide(Vector3.UP)) < -.01:continue
 		var seen: float = (points[1]-points[0]).slide((eye-points[0]).normalized()).length()
+		# Past half way the whole hoop can lie beyond its pins: the way still shows then, through it.
+		if (points[0]-axis).slide(Vector3.UP).dot((eye-axis).slide(Vector3.UP)) < -.01:seen *= FAR_SIDE
 		if seen > furthest+.001:
 			furthest = seen
 			best = points

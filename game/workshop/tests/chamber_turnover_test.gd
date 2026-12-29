@@ -140,9 +140,18 @@ func turned(id: String, label: String) -> bool:
 	expect(ride.carrying() and ride.load_frame.is_equal_approx(hung) and is_equal_approx(frames_.over,half),label+"loaded, it hangs as it did: %s %.6f %.6f"%[ride.load_frame.is_equal_approx(hung),half,frames_.over])
 	await board()
 	if not await at_button(label):return false
+	arrows_true(label+"half way, loaded: ")
+	# Near the end they run together: fewer, and none on top of another.
+	driver.key(KEY_E)
+	await travel(600,func():return frames_.over > .9)
+	driver.key(KEY_E,false);await frames(45)
+	var last: Array = frames_.arrows.ghost.get_children().filter(func(head):return head.visible)
+	expect(frames_.over < 1.0 and frames_.arrows.ghost.is_visible_in_tree() and last.size() == 1,label+"near the end one arrowhead shows the rest: %.3f %d"%[frames_.over,last.size()])
+	if not await at_button(label):return false
 	driver.key(KEY_E)
 	await travel(600,func():return frames_.over == 1.0)
-	driver.key(KEY_E,false);await frames(4)
+	# The landing is asked about a few times a second (ride.ASK_TICKS).
+	driver.key(KEY_E,false);await frames(ride.ASK_TICKS+2)
 	expect(frames_.over == 1.0 and frames_.manual_proves({"owner":CHAMBER,"turned":"chamber" if id == CHAMBER else "rings"}),label+"held again it goes all the way: %.3f %s"%[frames_.over,frames_.blocked_reason])
 	expect(ride.load_frame.basis.is_equal_approx(crane.receiver_pose.basis),label+"as it lands")
 	expect(prompt().key.is_empty(),label+"and no further: "+_said(prompt()))
@@ -157,9 +166,11 @@ func arrows_true(label: String) -> void:
 	var to_load: Transform3D = ride.load_frame.affine_inverse()
 	for head in heads:
 		var now: Vector3 = head.global_position
+		var turn: float = frames_._over_at(ride.load_frame)
+		# Where that spot of the load is now, and just further on: the head lies on that arc.
 		var was: Vector3 = to_load*now
-		var on: Transform3D = frames_._turned(.01,axis)
-		expect((on*was-frames_._turned(0.0,axis)*was).normalized().dot(head.global_basis.x.normalized()) > .9,label+"the way the load goes there")
+		var on: Transform3D = frames_._turned(turn+.01,axis)
+		expect((on*was-now).normalized().dot(head.global_basis.x.normalized()) > .9,label+"the way the load goes there")
 		expect(game.camera.is_position_in_frustum(now) or absf((game.camera.global_position-now).normalized().dot(head.global_basis.y.normalized())) > .3,label+"flat to the rider")
 
 ## The crane's sweep leaves its rider out: all the way round, the load and its frame stay off the
@@ -184,7 +195,7 @@ func clear_of_rider(label: String) -> void:
 ## Down in the landing zone, off the magnets, and the frame up off the load before the hook goes.
 func landed(key: String, label: String) -> bool:
 	await board()
-	expect(ride.in_landing_zone() and ride.ghost_ready,label+"landing lights green: %s %s"%[ride.load_frame.origin,ride.landing().origin])
+	expect(ride.in_landing_zone() and ride.ghost_ready,label+"landing lights green: %s %s %s"%[ride.load_frame.origin,ride.landing().origin,ride._asked])
 	await hold_key(KEY_C,func():return crane._installed() and crane.motion.is_empty() or not crane.blocked_reason.is_empty(),1200)
 	expect(crane._installed(),label+"down on its place: "+ride.blocked_reason+" "+crane.blocked_reason)
 	if not crane._installed():return false
