@@ -1,0 +1,89 @@
+extends "res://tests/chamber_injector_test.gd"
+## The first chamber's rings from the floor: turned level on their stand with R held, then, the crane's
+## trip supplied (chamber_turnover_test flies it), the sixteen screws driven up through the flare from
+## round the low bed. No screw goes in while the crane is still down on the rings.
+const RINGS := "booster_ring_1"
+var latch: Node
+
+func opened() -> Node:return await boot_workshop("booster_over")
+
+func run() -> void:
+	started = Time.get_ticks_msec()
+	adopt(await opened())
+	machine = game.equipment.get_equipment("chamber_build")
+	latch = game.equipment.get_equipment("ring_catch")
+	build = FIRST
+	if await levelled() and await crane_off() and await screwed():
+		expect(game.model.milestone(FIRST,"ready") and tracked() == ["booster_chamber_2",0],"the first chamber is finished: "+str(tracked()))
+		await kept("the first chamber with its rings")
+	expect(game.model.integrity_errors().is_empty(),"every piece is in one place: "+str(game.model.integrity_errors()))
+	finish("CHAMBER_RINGS_ON")
+
+## Their level place shows round them. Part way they aren't caught; near it they snap level and stay.
+func levelled() -> bool:
+	expect(tracked() == [FIRST,12],"the manual asks for the rings: "+str(tracked()))
+	expect(game.assembly_node(FIRST).global_position.is_equal_approx(AssemblyRuntime.vec(game.equipment.get_equipment("service_crane").tasks.chamber_over_1.receiver_pose.position)),"loaded, the chamber stands on its guide vanes")
+	var stand: String = game.runtime.definition(RINGS).only_station
+	var crane: Node = game.equipment.get_equipment("service_crane")
+	expect(crane._ready_error("rings_over_1") == "Turn the ring level","tilted, the crane can't fetch them: "+crane._ready_error("rings_over_1"))
+	await aim("at the front of the bench, at the rings",middle(work.work_on(stand)),front(stand))
+	await frames(6)
+	expect(latch.ghost.is_visible_in_tree() and latch.goal == "lift","their level place shows: %s"%latch.goal)
+	await pose_to(stand,Basis(Vector3.RIGHT,.5))
+	expect(not latch.lifting(RINGS),"part way they aren't level")
+	await pose_to(stand,Basis.IDENTITY)
+	expect(latch.lifting(RINGS) and work.stands[stand].pose == Basis.IDENTITY and crane._ready_error("rings_over_1").is_empty(),"near enough they catch level, ready for the crane")
+	await kept("the rings caught level")
+	return latch.lifting(RINGS)
+
+func crane_off() -> bool:
+	var stages = preload("res://scripts/build_stages.gd").new(game)
+	var error: String = stages._transfer("rings_over_1")
+	expect(error.is_empty(),"setup: the crane lays them on the flare: "+error)
+	var screw: String = open_screws()[0]
+	expect("magnets" in game.equipment.placement_error(FIRST,screw),"no screw with the magnets on: "+game.equipment.placement_error(FIRST,screw))
+	stages.supply_rig(game.equipment.get_equipment("service_crane"),false)
+	expect("Raise the crane" in game.equipment.placement_error(FIRST,screw),"nor with the crane down: "+game.equipment.placement_error(FIRST,screw))
+	error = stages._park()
+	expect(error.is_empty() and game.equipment.placement_error(FIRST,screw).is_empty(),"its frame away, the screws go in: "+error)
+	return error.is_empty()
+
+func open_screws() -> Array:
+	var screws: Array = []
+	for objective in game.runtime.definition(FIRST).manual[12].objectives:
+		if objective.op == "fit":screws += objective.slots.filter(func(sid):return not filled(FIRST,sid))
+	return screws
+
+## Standing, some holes show and take their screws. The ones left say to crouch: C, and those show too.
+func screwed() -> bool:
+	sides.clear()
+	expect(open_screws().size() == 16,"sixteen screws: "+str(open_screws().size()))
+	if not await taken(open_screws()[0]):return false
+	for sid in open_screws():
+		if await stood_at(sid) and refusal().is_empty():
+			click();await frames(3)
+	var hidden := open_screws()
+	expect(hidden.size() < 16 and not hidden.is_empty(),"standing, some of them go in: %d left"%hidden.size())
+	var told_there := {}
+	for sid in hidden:
+		if not await stood_at(sid):continue
+		told_there[refusal()] = sid
+		game.hud.toast_time = 0
+		click();await frames(3)
+		expect(toast() == refusal() and not filled(FIRST,sid),sid+": a click there says the same: '%s' '%s'"%[refusal(),toast()])
+	expect(told_there.keys() == ["Crouch (C)"],"the holes left say to crouch: "+str(told_there))
+	driver.tap(KEY_C);await frames(20)
+	expect(game.crouched,"C crouches")
+	while not open_screws().is_empty():
+		if not await taken(open_screws()[0]) or (await placed(open_screws())).is_empty():return false
+	expect(page_done(FIRST,12),"the page is done")
+	return page_done(FIRST,12)
+
+func refusal() -> String:return shown().replace("\n"," | ").get_slice(" | ",1)
+
+func stood_at(sid: String) -> bool:
+	var point: Vector3 = game.components.slot_point(FIRST,sid)
+	for z in [NORTH-.45,SOUTH+.45]:
+		await aim("beside the low bed, standing at "+sid,point,Vector3(point.x,.025,z))
+		if aimed("component","sid",sid):return true
+	return false

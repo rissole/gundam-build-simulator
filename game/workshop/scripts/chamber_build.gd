@@ -18,6 +18,8 @@ const UNTURNED := "Turn the cooling jacket"
 ## gripped: radius and top, each in its own frame.
 const NECK := Vector2(.27,.295)
 const RIM := Vector2(.305,.115)
+## The flare's wide end, where a chamber already built is swapped.
+const LIP := Vector2(.478,-.27)
 ## How far down from its top the neck reaches, and how far off the flare is still looked at.
 const NECK_HEIGHT := .06
 const LOOK := 4.0
@@ -222,8 +224,18 @@ func placement_error(id: String, sid: String) -> String:
 	if lit != id and chambers.has(lit):return Refusal.AIM
 	return ask("turn:"+id,UNTURNED) if sid in chambers[id].spec.locks and _can_turn(id) else ""
 
+## A finished copy is offered for the second chamber while it still stands on its flare: bare, or built
+## by hand up to its valve. Not in the crane's frame.
 func _offer() -> bool:
-	return chambers.size() == 2 and game.model.assemblies[SECOND].history.is_empty() and game.model.milestone(FIRST,"ready") and _all_home(FIRST,"drive") and _all_home(FIRST,"tighten")
+	return chambers.size() == 2 and game.model.milestone(FIRST,"ready") and (_bare() or _built(SECOND)) \
+		and game.model.assemblies[SECOND].location == "support:"+str(_trip().source_support) and not _in_the_frame()
+
+func _bare() -> bool:return game.model.assemblies[SECOND].history.is_empty()
+func _built(id: String) -> bool:return game.model.milestone(id,"valved") and _all_home(id,"drive") and _all_home(id,"tighten")
+func _trip() -> Dictionary:return game.equipment.get_equipment("service_crane").tasks.chamber_over_2
+func _in_the_frame() -> bool:
+	var crane: Node = game.equipment.get_equipment("service_crane")
+	return crane.uid == SECOND and (crane.attached_count() > 0 or crane.ride.docked())
 
 ## The point of a round rim nearest the player, `rim` in the frame of `piece`.
 func _near(piece: Node3D, rim: Vector2) -> Vector3:
@@ -236,7 +248,7 @@ func _swap_point(flare: Node3D) -> Vector3:
 	var eye: Vector3 = game.camera.global_position
 	var seen: Dictionary = game.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye,eye-game.camera.global_basis.z*LOOK,game.WORLD_MASK))
 	if seen.get("collider") == flare and (not _ring_in_hand() or flare.to_local(seen.position).y < NECK.y-NECK_HEIGHT):return seen.position
-	return _near(flare,NECK)
+	return _near(flare,NECK if _bare() else LIP)
 
 func _ring_in_hand() -> bool:
 	var first: String = game.runtime.definition(SECOND).manual[0].slots[0]
@@ -280,18 +292,24 @@ func request(action: String) -> String:
 	if error.is_empty() and action.begins_with("swap:"):error = _swap()
 	return error
 
-## What the second chamber gets whole (jacket, liner, swirler, crossover pipes), by slot: the ones not in the first.
+## What the second chamber still gets whole (jacket, liner, swirler, crossover pipes, valve), by slot: the ones not in the first.
 func _inner() -> Dictionary:
 	var result := {}
 	for sid in chambers[SECOND].spec.inner:
+		if _filled(SECOND,sid):continue
 		var wanted: String = game.model.slot_definition(SECOND,sid).assembly
 		result[sid] = game.builds.keys().filter(func(id):return game.model.assemblies[id].definition == wanted and game.model.assemblies[id].parent.is_empty() and id not in result.values())[0]
 	return result
 
-func _shortage() -> String:return FinishedCopy.new(game).shortage(SECOND,_inner().values())
+func _shortage() -> String:
+	var ring: String = chambers[SECOND].spec.ring
+	if not game.model.milestone(ring,"ready"):return Refusal.to("ring_catch","next:"+ring,"Finish the chamber rings")
+	return FinishedCopy.new(game).shortage(SECOND,_inner().values())
 
+## The second chamber whole, over on its guide vanes with its rings on, as the crane would leave it.
 func _swap() -> String:
 	var inner := _inner()
+	var ring: String = chambers[SECOND].spec.ring
 	var copy: RefCounted = FinishedCopy.new(game)
 	var error: String = copy.exchange([SECOND]+inner.values(),func():
 		# What the hands hold goes in as well: with something in them no large piece can be fitted.
@@ -307,9 +325,15 @@ func _swap() -> String:
 			if not result.ok:return str(result.error)
 			if sid == chambers[SECOND].spec.jacket:_turned_home(SECOND)
 			if sid == chambers[SECOND].spec.valve:game.equipment.get_equipment("chamber_valve").finish(inner[sid])
+		copy.fill(SECOND)
+		game.model.assemblies[ring].location = "support:crane_rigging"
+		var on: Dictionary = game.model.install_supported(SECOND,"ring",ring,"crane_rigging")
+		if not on.ok:return str(on.error)
+		game.model.assemblies[SECOND].location = "support:"+str(_trip().receiver_support)
 		return copy.fill(SECOND))
 	if not error.is_empty():return error
-	for sid in inner:game.mount_build(inner[sid])
+	game.equipment.get_equipment("chamber_frames").stand(SECOND)
+	for id in inner.values()+[ring]:game.mount_build(id)
 	_show(SECOND)
 	game.refresh_assembly_collision(SECOND)
 	return ""
@@ -443,6 +467,7 @@ func way_controls(way: Array) -> Array[Dictionary]:return _entries(str(way[0]))
 ## The finished chamber is lit, and arrowed to, while its page's first piece isn't in hand: then that piece's place is.
 func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 	if objective.op == "fit":
+		if not _bare():return []
 		var carried: Array = game.model.pockets+[str(game.model.items.get(game.model.held_item(),{}).get("kind",""))]
 		if not _offer() or not _shortage().is_empty() or objective.slots.any(func(sid):return game.model.slot_definition(SECOND,sid).accepts in carried):return []
 		# The arrow goes to it, not to that piece's shelf, and stays at the neck while the flare is looked over.
@@ -453,6 +478,10 @@ func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 	if objective.command == "drive":return _entries("drive:%s:%s"%[id,_next_vane(id)])
 	if objective.command == "tighten":return controls().filter(func(entry):return entry.action.begins_with("tighten:"+id))
 	return _entries(str(objective.command)+":"+id)
+
+## Built by hand, it is offered beside the crane that is to turn it over.
+func manual_offers(objective: Dictionary, owner: String) -> Array[Dictionary]:
+	return _entries("swap:"+SECOND) if owner == SECOND and objective.get("command","") == "ride_call" and _shortage().is_empty() else ([] as Array[Dictionary])
 
 func refresh_ghost() -> void:
 	guided = ""

@@ -56,7 +56,7 @@ func liner_early() -> void:
 
 ## The second jacket in the hands goes into the finished second chamber with the rest.
 func swapped_with_jacket() -> void:
-	var error: String = Stages.new(game).fill_whole(FIRST)
+	var error: String = Stages.new(game)._booster_whole(0)
 	game.refresh_assembly_collision(FIRST)
 	await frames(6)
 	expect(error.is_empty() and game.model.milestone(FIRST,"ready"),"setup: the first chamber is built: "+error)

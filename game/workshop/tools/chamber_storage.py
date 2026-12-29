@@ -37,6 +37,7 @@ WEDGES = (.64, 1.82)
 FLARES = (3.00, 4.23)
 ROW_Z = 2.05
 PAD = .44
+GUIDES = .326
 # Where a jacket or a liner stands upside down for its seals: the second wedge ring's place, once
 # that is on its screw ring (scripts/chamber_build.gd).
 REST = "chamber_bed_rest"
@@ -91,7 +92,7 @@ def bed(data, box):
             box(f"chamber_stop_{i}_{j}", [x, .35, z], [.052, .10, .052], "yellow")
             box(f"chamber_pad_{i}_{j}", [x, PAD-.020, z], [.012, .040, .012], "dark")
             models.append(dict(model="bed_stool", node="Stool", position=[x, .30, z], turn=angle))
-    # Each flare stands on its wide end, on six pads. The crane's forks get in between them later.
+    # Each flare stands on its wide end, on six pads. The crane's frame reaches the rim over them.
     for i, centre in enumerate(FLARES, 1):
         for j in range(6):
             angle = math.radians(30+60*j)
@@ -99,6 +100,10 @@ def bed(data, box):
             box(f"chamber_post_{i}_{j+1}", [x, .35, z], [.052, .10, .052], "yellow")
             box(f"chamber_seat_{i}_{j+1}", [x, PAD-.020, z], [.012, .040, .012], "dark")
             models.append(dict(model="bed_stool", node="Stool", position=[x, .30, z], turn=30+60*j))
+            # Turned over, the chamber stands here on its six guide vanes (WB4), as high as on the pads.
+            x, z = round(centre+GUIDES*math.cos(angle), 6), round(ROW_Z-GUIDES*math.sin(angle), 6)
+            box(f"chamber_guide_{i}_{j+1}", [x, .37, z], [.032, .14, .032], "yellow")
+            models.append(dict(model="guide_pad", node="Pad", position=[x, .30, z], turn=30+60*j))
     # The mallet for the guide vanes hangs in its clip on the south long side (WM4); scripts/chamber_build.gd swings it.
     models.append(dict(model="mallet", node="Clip", position=MALLET, turn=0))
     for solid in data["solids"][first:]:

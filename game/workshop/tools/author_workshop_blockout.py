@@ -2605,6 +2605,8 @@ def landing_lamps(layout, on_decks):
         **{key:[[r(LIMB_X-.98),.012,z] for z in (4.4,5.4)] for key in ("foot_cradle","right_foot")},
         # On the front corners of Workbench 4, outside the rings.
         **{f"wedge_{i}":[[r(at["x"]+x),bench["top"],r(at["z"]+.34)] for x in (-.55,.55)] for bench in layout["workshop"]["parts_hall"]["benches"] if bench["id"]=="bench_4" for i,at in enumerate(bench["stations"],1)},
+        # On the low bed's near corners by the chamber, clear of its stools.
+        **{f"{trip}_{i}":[[r(at+x),chamber_storage.DECK,2.5] for x in (-.45,.45)] for trip in ("chamber_over","rings_over") for i,at in enumerate(chamber_storage.FLARES,1)},
         empty_pallet=[[r(PALLET_REST[0]-1.25),0,r(PALLET_REST[1]+z)] for z in (-1,1)])
     for key, ride in layout["crane"]["ride"]["routes"].items():
         seat = layout["crane"]["tasks"][key]["receiver_pose"]["position"]

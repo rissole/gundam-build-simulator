@@ -19,12 +19,15 @@ from glb_io import read, refinish, subset
 # offset. Only turn them into the engine frame when mating to the flare.
 LEVEL = from_quaternion([.0075085, .0970332, -.0767842, .9922864])
 PIVOT = [-.01379301044, -2.07269506809, -.00272361296]
+# The left wedge's frame in its engine's: nine screw holes round (booster-rest.json, checked in chamber()).
+LEFT = about(1,202.5)
 TITLE = "Booster chamber rings"
 CHAMBERS = "Booster chambers"
 INJECTORS = "Booster injectors"
 CASING = "Booster air casing"
 PIPES = "Booster engine pipes"
 VALVE = "Booster main valve"
+OVER = "Booster turnover"
 SECOND = "Second booster chamber"
 # The flares' solids by height on the engine axis: [from, to, radius, radius at the top].
 FLARE = [(-1.935,-1.90,.478,.478), (-1.90,-1.73,.385,.362), (-1.73,-1.54,.338,.264),
@@ -179,7 +182,7 @@ def ring(reg, unit, pages, profiles):
     if unit == 2:
         build["behind"] = "booster_ring_1"
     assembly = dict(title=build["label"],carry_class="two_hand",interaction="components",
-                    root_slot=root,frame_source=root,work_locations=["station"],only_station="prep"+str(8+unit),
+                    root_slot=root,frame_source=root,work_locations=["station"],only_station="prep"+str(8+unit),crane_when_ready=True,
                     milestones=dict(pilot=ids[:8],ready=ids),slots=slots,manual=manual,
                     station_hold=dict(rotation_degrees=[90,0,0],position=[0,0,0]),handling=dict(distance=1.1),
                     ring_catch=dict(groups=groups,task=task))
@@ -396,7 +399,7 @@ def valve(reg, page):
 def chamber(reg, unit, pages):
     """One flare on its pads on the low bed, the way up it is drawn (WB3)."""
     name = "booster_chamber_"+str(unit)
-    pages, inner, (swirl, plate, cover, casing, pipes, mount, lines, main) = pages[:2], pages[2:4], pages[4:]
+    pages, inner, (swirl, plate, cover, casing, pipes, mount, lines, main, turned) = pages[:2], pages[2:4], pages[4:]
     ids = [slot for page in pages for slot in page["slots"]]
     groups = defaultdict(list)
     for uid in ids:
@@ -612,14 +615,52 @@ def chamber(reg, unit, pages):
                        objectives=[dict(op="fit",slots=[seal]),dict(op="seat",slot="valve"),dict(op="fit",slots=[staple]),dict(op="fit",slots=[motor]),dict(op="fit",slots=bolts)],
                        diagram_views=view(main["title"],main["slots"],casing["slots"]+mount["slots"],[-.7,.75,.35],{**apart,**{uid:[0,.12,0] for uid in housed}})))
     piped = cased+mount["slots"]+lines["slots"]
+    valved = piped+[seal,"valve",staple,motor]+bolts
+    # Turned over by crane it stands on its guide vanes. Its rings come the same way and lie on the flare; the
+    # sixteen screws go up through the flare from below (scripts/chamber_frames.gd). The left rings sit nine holes round.
+    rings = "booster_ring_"+str(unit)
+    clock = [[1,0,0],[0,1,0],[0,0,1]]
+    if unit==2:
+        clock = LEFT
+        engine, wedge = [from_quaternion(reg["frames"][key]["quaternion"]) for key in ("booster.left","booster.left.wedge")]
+        assert max(math.dist(a,b) for a,b in zip(wedge,mul(engine,clock))) < .000001
+    at = act(clock,PIVOT)
+    slots["ring"] = dict(requires=bolts,assembly=rings,milestone="ready",label="Chamber rings",support_required=True,source_supports=["crane_rigging"],
+                         snap_position=vec([at[0],at[1]-centre,at[2]]),snap_rotation_degrees=angles(mul(clock,[list(row) for row in zip(*LEVEL)])))
+    for uid in turned["slots"]:
+        kind = reg["shared_kinds"].get(reg["sources"][uid]["family"],reg["sources"][uid]["family"].lower())
+        slots[uid] = dict(accepts=kind,label=SHARED[kind] if kind in SHARED else reg["parts"][kind]["title"],pose_source=uid,requires=["ring"])
+    def trip(task, turn, landing):
+        done = dict(machine="service_crane",task=task,phase="released")
+        ride = lambda command:dict(op="operate",machine="service_crane",command="ride_"+command,task=task,completed_by=done)
+        over = dict(op="operate",machine="chamber_frames",command=turn,completed_by=dict(machine="chamber_frames",owner="@self",turned=turn))
+        landing.update(requires_state=dict(machine="service_crane",task=task,phase="arrived"),completed_by=done)
+        return [ride("call"),ride("pickup"),ride("engage"),over,ride("carry"),landing,ride("release")], done
+    task = "chamber_over_"+str(unit)
+    trips, done = trip(task,"chamber",dict(op="operate",machine="service_crane",command="ride_land",task=task))
+    # The second chamber's page is where a finished one is offered once more, for who built it by hand.
+    down = lambda views:[dict(v,up=[0,-1,0]) for v in views]
+    pieces = [uid for page in pages[:-1] for uid in page["slots"]]
+    manual.append(dict(title=turned["title"],goal="Take the crane, turn the chamber over in the air and stand it on its guide vanes."+(" Or swap in a finished chamber." if unit==2 else ""),
+                       slots=[],view="components",objectives=trips,machine_scope=dict(service_crane=dict(task=task)),completed_by=dict(all=[done]),
+                       diagram_views=down(view(turned["title"],pieces,[],[.7,-.45,1],{}))))
+    task = "rings_over_"+str(unit)
+    trips, done = trip(task,"rings",dict(op="seat",slot="ring",task=task,via=dict(machine="service_crane",command="ride_seat")))
+    level = dict(op="operate",machine="ring_catch",command="lift",completed_by=dict(machine="chamber_frames",owner="@self",turned="level"))
+    ring_pieces = [uid for page in reg["order"] if page["sub"]=="chamber" and page["unit"]==unit and page["page"] in ("c1","c2") for uid in page["slots"]]
+    manual.append(dict(title="Chamber rings",goal="Turn the finished rings level on their stand. Fetch them by crane, turned over. Crouch and drive the sixteen screws up from below.",
+                       slots=["ring"]+turned["slots"],view="components",objectives=[level]+trips+[dict(op="fit",slots=turned["slots"])],
+                       machine_scope=dict(service_crane=dict(task=task)),completed_by=dict(all=[dict(owner=name,slot="ring"),done]),
+                       diagram_views=down(view("Chamber rings",ring_pieces+turned["slots"],[root]+second,[.7,-.45,1],
+                                               {**{uid:[0,-.30,0] for uid in ring_pieces},**{uid:[0,.16,0] for uid in turned["slots"]}}))))
     support = "chamber_bed_"+str(unit)
     # The drawing's height on the engine axis, stood on the pads by the flare's wide end.
     home = [chamber_storage.FLARES[unit-1], round(chamber_storage.PAD-FLARE[0][0]+reg["sources"][root]["position"][1],5), chamber_storage.ROW_Z]
     parent = dict(id=name,definition=name,label="Booster chamber",base=root,location="support:"+support,
                   home=home,home_rotation_degrees=[0,0,0])
     assembly = dict(title="Booster chamber",carry_class="equipment",interaction="components",root_slot=root,
-                    frame_source=root,render_groups=True,milestones=dict(lined=[root]+lined,closed=[root]+closed,cased=[root]+cased,piped=[root]+piped,ready=list(slots)),slots=slots,manual=manual,
-                    chamber=dict(jacket="jacket",valve="valve",inner=["jacket","liner","swirler","crossover_1","crossover_2","valve"],locks=locks,
+                    frame_source=root,render_groups=True,milestones=dict(lined=[root]+lined,closed=[root]+closed,cased=[root]+cased,piped=[root]+piped,valved=[root]+valved,ringed=[root]+valved+["ring"],ready=list(slots)),slots=slots,manual=manual,
+                    chamber=dict(jacket="jacket",valve="valve",inner=["jacket","liner","swirler","crossover_1","crossover_2","valve"],locks=locks,ring=rings,
                                  band=band,band_screws=band_screws,vanes=groups["BP-178"],
                                  nuts={nut:pipe for pipe,nuts in through.items() for nut in nuts}))
     return parent,assembly,support
@@ -668,7 +709,7 @@ def generate():
         assemblies[build["id"]] = assembly
         steps.extend([[build["id"],i] for i in range(2)])
     for unit in (1,2):
-        pages = [p for p in reg["order"] if p["sub"]=="chamber" and p["unit"]==unit and p["page"] in ("c3","c4","c5","c6","c7","c8","c9","c10","c11","c12","c13","c14")]
+        pages = [p for p in reg["order"] if p["sub"]=="chamber" and p["unit"]==unit and p["page"] in [f"c{n}" for n in range(3,16)]]
         for uid in (uid for page in pages for uid in page["slots"]):
             s = sources[uid] = reg["sources"][uid]
             keep[s["model"]][s["node"]] = s["node"]
@@ -709,7 +750,7 @@ def generate():
         assemblies.setdefault("booster_valve",valve(reg,page))
         builds.append(dict(id=f"booster_valve_{unit}",definition="booster_valve",label="Main valve",base=next(uid for uid in page["slots"] if sources[uid]["family"]=="BP-185"),
                            home=[0,0,0],home_rotation_degrees=[0,0,0],home_shelf=True,home_aside=round(.12*(2*unit-3),2)))
-        steps_here.extend([[f"booster_valve_{unit}",0],[parent["id"],10]])
+        steps_here.extend([[f"booster_valve_{unit}",0],[parent["id"],10],[parent["id"],11],[parent["id"],12]])
     for key,wanted in keep.items():
         path = ROOT / reg["models"][key]
         game_path = path
@@ -728,7 +769,8 @@ def generate():
     # The first chamber in parts, each with its own stage, then the second whole, for its Swap.
     chapters(lines,[("booster_rings",TITLE,steps),("booster_chambers",CHAMBERS,chamber_steps[1][:6]),
                     ("booster_injectors",INJECTORS,chamber_steps[1][6:9]),
-                    ("booster_casing",CASING,chamber_steps[1][9:13]),("booster_pipes",PIPES,chamber_steps[1][13:15]),("booster_valve",VALVE,chamber_steps[1][15:]),("booster_chamber_second",SECOND,chamber_steps[2])])
+                    ("booster_casing",CASING,chamber_steps[1][9:13]),("booster_pipes",PIPES,chamber_steps[1][13:15]),("booster_valve",VALVE,chamber_steps[1][15:17]),
+                    ("booster_turnover",OVER,chamber_steps[1][17:]),("booster_chamber_second",SECOND,chamber_steps[2])])
     files[path] = ("\n".join(lines)+"\n").encode()
     return files
 
@@ -742,4 +784,4 @@ if __name__ == "__main__":
             assert path.exists() and path.read_bytes() == data, path
         else:
             path.write_bytes(data)
-    print("CHAMBER 2 × 13 ring pieces and 2 × 130 chamber pieces, 36 pages", "OK" if args.check else "written")
+    print("CHAMBER 2 × 13 ring pieces and 2 × 130 chamber pieces, 40 pages", "OK" if args.check else "written")
