@@ -58,7 +58,28 @@ func asked_down(trip: String) -> void:
 	expect(crane._ready_error(trip)=="Lower the chest lift","with the chest up the crane asks for it down: "+crane._ready_error(trip))
 	chest_lift.apply(lowered);await frames(6)
 
+## The hoist left where the platform comes down: C is refused, and arrow and light stay on the hoist until it has gone.
+var barred:=false
+func in_the_way() -> void:
+	barred=true
+	var hoist: Node3D=game.equipment.get_equipment("floor_hoist");var was: Transform3D=hoist.global_transform
+	hoist._stand(Transform3D(Basis.IDENTITY,Vector3(-5.85,0,13.63)));await frames(4)
+	var landing: Variant=game.manual_cue_marker.pointed
+	var why: Array[String]=[]
+	await super.hold_key(KEY_C,func():
+		if not ride.blocked_reason.is_empty():why.append(ride.blocked_reason)
+		return not why.is_empty(),90)
+	expect(why==["Move the floor hoist"] and ride.phase=="fly","the hoist in its way down, C is refused: "+str(why))
+	for wait in [10,400]:
+		await frames(wait)
+		var asked: Array=game.manual_control_guidance.asked_entries().map(func(entry):return entry.controller.equipment_id+" "+entry.action)
+		var arrow: Variant=game.manual_cue_marker.pointed
+		expect(asked==["floor_hoist push"] and arrow is Vector3 and arrow.distance_to(hoist.parts.Bar.global_position)<1.0,"%d frames on, arrow and light are on its bar: %s %s"%[wait,asked,arrow])
+	hoist._stand(was);await frames(60)
+	expect(game.manual_control_guidance.asked_entries().is_empty() and game.manual_cue_marker.pointed is Vector3 and game.manual_cue_marker.pointed.distance_to(landing)<.5,"the hoist gone, the arrow is on the landing again: %s, %s"%[game.manual_cue_marker.pointed,landing])
+
 ## Just let go, the magnets still stand on the load: Up is held.
 func hold_key(code: int, until: Callable, limit: int = 900) -> bool:
+	if code==KEY_C and not barred and crane.task=="spine_foot" and ride.in_landing_zone():await in_the_way()
 	if code==KEY_SPACE and crane.attached_count()==0 and crane._installed():held_down.append(chest_lift.action_error("up"))
 	return await super(code,until,limit)

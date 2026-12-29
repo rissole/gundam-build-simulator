@@ -306,7 +306,9 @@ func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 	# platform is out of the player's reach.
 	if op=="operate":
 		var command := str(objective.get("command",""))
-		if ride != null and command.begins_with("ride_") and command != "ride_call":return ride.manual_control_entries(command)
+		if ride != null and command.begins_with("ride_") and command != "ride_call":
+			var barring: Array[Dictionary] = game.equipment.answer_controls(ride.held_up())
+			return barring if not barring.is_empty() else ride.manual_control_entries(command)
 		return console_entries() if command == "ride_call" and not game.paused else result
 	for entry in controls():
 		var action := str(entry.action)
