@@ -2120,6 +2120,220 @@
    }
   },
   {
+   "id": "mount-half",
+   "title": "The first cockpit mount on its stand, slide and jaws in, the end cap to come",
+   "stage": "chest_mounts",
+   "page": "Flag and end cap",
+   "row": 0,
+   "by": "chest_mount_1",
+   "feet": [
+    0.55,
+    0,
+    1.15
+   ],
+   "look": [
+    0,
+    -0.22,
+    0
+   ],
+   "lift": -1.1,
+   "fov": 50
+  },
+  {
+   "id": "mount-stud",
+   "title": "The latch shut on the test stud",
+   "stage": "chest_mounts",
+   "page": "Guide cone",
+   "row": 3,
+   "by": "chest_mount_1",
+   "feet": [
+    0.55,
+    0,
+    1.15
+   ],
+   "look": [
+    0,
+    -0.22,
+    0
+   ],
+   "lift": -1.1,
+   "fov": 50
+  },
+  {
+   "id": "mount-shut",
+   "title": "The finished mount on its stand, its latch shut",
+   "stage": "chest_mounts",
+   "page": "Rear right mount",
+   "row": 0,
+   "by": "chest_mount_1",
+   "feet": [
+    0.55,
+    0,
+    1.15
+   ],
+   "look": [
+    0,
+    -0.22,
+    0
+   ],
+   "lift": -1.1,
+   "fov": 50
+  },
+  {
+   "id": "mount-chest",
+   "title": "The first cockpit mount screwed to the chest's lowered floor",
+   "stage": "chest_mounts",
+   "page": "Front right mount",
+   "row": 0,
+   "feet": [
+    -5.35,
+    0,
+    10.3
+   ],
+   "look": [
+    -6.58,
+    0.1,
+    10.7
+   ],
+   "lift": -1.1,
+   "fov": 45
+  },
+  {
+   "id": "mount-drawer",
+   "title": "The drawer of the first mount's base, lit, from the aisle",
+   "stage": "chest_mounts",
+   "lift": -1.1,
+   "page": "Mount base",
+   "row": 0,
+   "feet": [
+    -10.0,
+    0,
+    -11.7
+   ],
+   "look": [
+    -11.53,
+    0.9,
+    -11.8
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "mount-ring-pull",
+   "title": "The pull ring on, to be pulled, as the player stands",
+   "stage": "chest_mounts",
+   "lift": -1.1,
+   "page": "Pull ring",
+   "row": 2,
+   "by": "chest_mount_1",
+   "feet": [
+    0,
+    0,
+    0.95
+   ],
+   "look": [
+    0,
+    -0.02,
+    0
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "mount-ring-open",
+   "title": "The pull ring out, to be pushed in, as the player stands",
+   "stage": "chest_mounts",
+   "lift": -1.1,
+   "page": "Pull ring",
+   "row": 3,
+   "by": "chest_mount_1",
+   "feet": [
+    0,
+    0,
+    0.95
+   ],
+   "look": [
+    0,
+    -0.02,
+    0
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "mount-stud-ready",
+   "title": "The test stud in its socket beside the mount, as the player stands",
+   "stage": "chest_mounts",
+   "lift": -1.1,
+   "page": "Guide cone",
+   "row": 2,
+   "by": "chest_mount_1",
+   "feet": [
+    0.1,
+    0,
+    0.95
+   ],
+   "look": [
+    0.1,
+    -0.2,
+    0
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "mount-swap",
+   "title": "The second mount's bare base with the finished one beside it to swap for",
+   "stage": "chest_mounts",
+   "lift": -1.1,
+   "page": "Mount base",
+   "of": "chest_mount_2",
+   "row": 0,
+   "hang": "chest_mount_2",
+   "by": "chest_mount_2",
+   "feet": [
+    -0.05,
+    0,
+    0.95
+   ],
+   "look": [
+    -0.16,
+    -0.45,
+    0.03
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "mount-places",
+   "title": "The second mount in the hands at the chest's floor, its place glowing",
+   "stage": "chest_mounts",
+   "lift": -1.1,
+   "page": "Front right mount",
+   "row": 0,
+   "first": [
+    {
+     "feet": [
+      18.65,
+      0,
+      5.55
+     ],
+     "look": [
+      18.65,
+      1.31,
+      4.44
+     ],
+     "press": "E"
+    }
+   ],
+   "feet": [
+    -5.35,
+    0,
+    10.1
+   ],
+   "look": [
+    -6.75,
+    0.1,
+    10.4
+   ],
+   "hud": "play"
+  },
+  {
    "id": "core-shell-bench",
    "title": "Core shell: the heavy module rig as the player comes up to it",
    "stage": "core_shell",

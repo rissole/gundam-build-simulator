@@ -52,6 +52,7 @@ class Components extends RefCounted:
 		return Vector3(1 if sid=="bolt_a" else 2,0,0)
 	func receiving_bodies(_owner: String,sid: String) -> Array:return [sid]
 	func service_access(_owner: String,_sid: String) -> bool:return false
+	func drawer_of(_owner: String) -> Node3D:return null
 	func sight_depth(_owner: String,_sid: String) -> float:return .065
 ## The sightlines to the places, set by hand.
 class Sight extends RefCounted:
