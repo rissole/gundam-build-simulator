@@ -380,7 +380,7 @@ def chamber(reg, unit, pages):
 
     first, second = [page["slots"] for page in pages]
     first_goal = ("Lay the throat ring in the groove on the flare's neck. Set the lower fuel ring on it and drive the eight screws."
-                  if unit==1 else "Swap in a finished chamber, or build it again.")
+                  if unit==1 else "Swap in a finished chamber, or fit the throat ring.")
     lift = {"BP-158":.12, "BP-159":.24, "H-10035@fuel":.42, "BP-161":.24}
     offsets = {uid:[0,lift[key],0] for key in lift for uid in groups[key]}
     for key, out in (("BP-160",.09),("H-10035@armour",.10)):
@@ -481,7 +481,9 @@ def chamber(reg, unit, pages):
         screw = min(groups["H-06016@cross"],key=lambda uid:math.dist(reg["sources"][uid]["position"],[x,y,z]))
         slots[f"crossover_{i}"] = dict(requires=groups["H-08025@band"],assembly="booster_crossover",milestone="ready",label="Crossover pipe",
                                        snap_position=vec([x,y-centre,z]),snap_rotation_degrees=[0,0 if i==1 else 180,0],
-                                       target=vec([away[0]*.312,-1.02-centre,away[2]*.312]))
+                                       target=vec([away[0]*.312,-1.02-centre,away[2]*.312]),
+                                       # Its outer limb, straight out and past the casing on either side.
+                                       outside=[vec([away[0]*.37+away[2]*side,-1.04-centre,away[2]*.37-away[0]*side]) for side in (0,.03,-.03)])
         slots[screw] = dict(accepts="h-06016",label=SHARED["h-06016"],pose_source=screw,requires=[f"crossover_{i}"])
         across.append((f"crossover_{i}",screw))
         for uid in pipes["slots"]:
@@ -521,12 +523,15 @@ def chamber(reg, unit, pages):
         apart[uid] = vec([x/math.hypot(x,z)*out,0,z/math.hypot(x,z)*out]) if out else [0,{"BP-177":.16,"H-10035@ring":.26,"BP-178":.28}.get(s["seat"],.05),0]
     for uid in groups["BP-178"]+groups["BP-183"]:
         slots[uid]["render"] = "separate"         # moved home by hand (scripts/chamber_build.gd)
+    near_vane = max(groups["BP-178"],key=lambda uid:.7*reg["sources"][uid]["position"][0]+reg["sources"][uid]["position"][2])
     placed = lambda *keys:dict(op="fit",slots=[uid for key in keys for uid in groups[key]])
-    work = lambda command:dict(op="operate",machine="chamber_build",command=command,completed_by=dict(machine="chamber_build",owner=name,turned=command))
-    manual.append(dict(title=mount["title"],goal="Lay both elbows and both igniter leads in the casing's notches. Screw the mounting ring down over them and knock in the six guide vanes.",
+    work = lambda command:dict(op="operate",machine="chamber_build",command=command,completed_by=dict(machine="chamber_build",owner="@self",turned=command))
+    manual.append(dict(title=mount["title"],goal="Lay both elbows and both igniter leads in the casing's notches. Screw the mounting ring down over them and set in the six guide vanes. Tap each guide vane three times.",
                        slots=mount["slots"],view="components",
                        objectives=[placed("BP-174","BP-175"),placed("BP-176"),placed("BP-177"),placed("H-10035@ring"),placed("BP-178"),work("drive")],
-                       diagram_views=view(mount["title"],mount["slots"],casing["slots"],[.7,.75,1],{uid:apart[uid] for uid in mount["slots"]})))
+                       # And one vane by itself, as small as they are against the ring.
+                       diagram_views=view(mount["title"],mount["slots"],casing["slots"],[.7,.75,1],{uid:apart[uid] for uid in mount["slots"]})
+                                     + view("Guide vanes",[near_vane],groups["BP-177"],[.7,.75,1],{near_vane:[0,.05,0]})))
     sides = [[uid for uid in lines["slots"] if (reg["sources"][uid]["position"][0]>0)==east] for east in (True,False)]
     manual.append(dict(title=lines["title"],goal="Screw in the tap and the sensor. Start a union nut over each copper ring, push both pipes through and wind the nuts tight.",
                        slots=lines["slots"],view="components",

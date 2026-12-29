@@ -255,6 +255,8 @@ ROUTINE = (
     'chamber_haul_test',
     'shelf_draw_input_test',  # Every first piece on a hall shelf, taken with E from the aisle: out of the shelf's front, not its back.
     'chamber_swap_test',
+    'swap_hands_test',  # The finished band and pump with something in the hands: refused, cut short or used up, each saved and loaded.
+    'swap_hands_chamber_test',  # The same for the ring catch and the chamber with what goes into it.
     'chamber_jacket_test',  # The first chamber's cooling jacket and copper liner by hand: seals on the low bed, the jacket turned home, half turned over a load.
     'chamber_casing_test',  # The first chamber's air casing, its band drawn shut, and both crossover pipes by hand, their seals rolled on at the bed.
     'chamber_pipes_test',  # The first chamber's mounting ring, its guide vanes knocked home, and both pipes by hand, their nuts wound tight, one half wound over a load.
@@ -365,6 +367,8 @@ STAGED = {
     'chamber_bed_test': 'booster_chambers',
     'chamber_haul_test': 'booster_chambers',
     'chamber_swap_test': 'booster_chambers',
+    'swap_hands_test': 'booster_bands',
+    'swap_hands_chamber_test': 'booster_rings',
     'chamber_jacket_test': 'booster_chambers',
     'chamber_injector_test': 'booster_injectors',
     'chamber_casing_test': 'booster_casing',

@@ -695,6 +695,9 @@ func _wanted_solids(root: String) -> Array[Dictionary]:
 		if few.has(piece.owner):continue
 		var visual: MeshInstance3D = piece.visual
 		var uid: String = visual.get_meta("component_uid","")
+		# Equipment also draws controls (e.g. captive bolts) from source meshes.
+		# Only fitted parts belong in the compound. Prepared context has its own shapes.
+		if uid.is_empty():continue
 		var profile: Array = []
 		if model.items.has(uid):profile = model.definitions.parts[model.items[uid].kind].get("collision_shapes",[])
 		var sid: String = visual.get_meta("slot_id","")

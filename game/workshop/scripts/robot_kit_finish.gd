@@ -7,6 +7,10 @@ extends RefCounted
 const SHADER = preload("res://scripts/robot_kit_finish.gdshader")
 const GLASS_SHADER = preload("res://scripts/robot_kit_glass.gdshader")
 const SURFACE = preload("res://assets/robot-kit/surface.png")
+# Both steels spread window highlights. Give plain steel more diffuse colour
+# under the hall probe and keep the brighter machined faces below white in
+# the aisles. Set false to compare roughness alone in the same views.
+const BALANCE_STEEL := true
 ## name: [base sRGB, metal, roughness, wear gain]
 const FINISHES = {
 	"K.Ivory": ["d2c8bc", .09, .41, 1.0],
@@ -14,7 +18,7 @@ const FINISHES = {
 	"K.Ochre": ["d4861d", .13, .40, 1.0],
 	"K.Red": ["c2332a", .06, .48, 1.0],
 	"K.Chrome": ["d6d4d0", .98, .11, 0.0],
-	"K.Steel": ["898881", .89, .29, .35],
+	"K.Steel": ["898881", .56 if BALANCE_STEEL else .89, .48, .35],
 	"K.Bronze": ["b97a39", .84, .31, .42],
 	"K.Rubber": ["202024", .02, .59, 0.0],
 	"K.Gap": ["111116", .18, .68, 0.0],
@@ -26,9 +30,9 @@ const FINISHES = {
 	"K.BlueGlass": ["12303f", 0.0, .08, 0.0],
 	"K.Leather": ["4a3024", 0.0, .6, 0.0],
 	"K.MotorGreen": ["3a5e4b", .08, .45, .8],
-	# Only in the game, for work done close by hand (tools/author_leg_engine.py): less metal than
-	# K.Steel and K.Frame, which mirror the dark hall, so these show their own colour in it.
-	"K.Machined": ["dcdad3", .50, .30, .2],
+	# Only in the game, for work done close by hand (tools/author_leg_engine.py): brighter
+	# cut faces and castings keep small mechanisms legible on the bench.
+	"K.Machined": ["bcbab4" if BALANCE_STEEL else "dcdad3", .50, .46, .2],
 	"K.Milled": ["8f8e89", .60, .42, .3],
 	"K.Cast": ["6f6f6b", .45, .50, .5],
 }

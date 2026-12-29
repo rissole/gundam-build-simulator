@@ -219,6 +219,9 @@ func update_target() -> void:
 			if control_aimed and candidate.type == "component" and (stands_in or not snap_candidate_valid(candidate,_valid_memo)):continue
 		if precise_snap and candidate.get("discovery_only",false):continue
 		if candidate.type == "component" and i != chosen:continue
+		# While the manual lights a control on a build, a connection the hand holds nothing for only
+		# answers a wrong part held to it.
+		if candidate.type == "component" and not candidate.get("compatible",false) and (not fitting_part or candidate.get("discovery_only",false)) and _control_lit(candidate.owner):continue
 		if candidate.type == "bin" and game.bins[candidate.kind].has_meta("front") and _control_before(scored,candidate.point):continue
 		# Connection feedback and whole-assembly pickup describe the same object.
 		# With a part selected, a nearby connection owns that object's focus instead
@@ -243,6 +246,10 @@ func update_target() -> void:
 	_valid_memo = {}
 	present_target(access_error)
 	update_ghost(access_error)
+
+func _control_lit(build: String) -> bool:
+	var guide = game.get("manual_control_guidance")
+	return is_instance_valid(guide) and guide.asked_entries().any(func(entry):return entry.get("on_build","") == build)
 
 ## The ready place nearest to the aim for what is in hand, as {candidate, off, point_off, near}, or
 ## {}. `off` is the angle to the part's shape there: a rail is aimed at anywhere along it. `near`:

@@ -16,6 +16,7 @@ const Names = preload("res://scripts/player_names.gd")
 const Finish = preload("res://scripts/robot_kit_finish.gd")
 const ControlFinish = preload("res://scripts/control_finish.gd")
 const Rack = preload("res://scripts/waiting_rack.gd")
+const Storage = preload("res://scripts/part_storage.gd")
 const MANUAL_COMMANDS = ["wind_inner","wind_outer","lock_lead","lock_cap"]
 const LABELS = {"wind_inner":"Wind the inner layer","wind_outer":"Wind the outer layer",
 	"lock_lead":"Turn both lock knobs","lock_cap":"Turn the lock knob"}
@@ -54,6 +55,7 @@ const SPARE = {"core_coil":"Finished coil","core_lead":"Finished lead"}
 ## How far off a piece on the rack the aim still takes it: under half the gap
 ## between two places.
 const AIM_MARGIN = .012
+const SHELF_FRONT = .27
 
 var turns: Dictionary = {}
 var locks: Dictionary = {}
@@ -283,13 +285,19 @@ func controls() -> Array[Dictionary]:
 	var hit: Variant = _aimed_at(shown)
 	if hit == null:return result
 	var build: String = shown.build
-	var extra := {"point":hit,"on_aim":true,"allowed":[game.bodies[build]],"allow_body_hit":true}
+	var part := shown.has("mesh")
+	var extra := {"point":hit,"on_aim":true,"allowed":[game.components.held_body if part else game.bodies[build]],"allow_body_hit":true}
+	var kind := _shelf_kind(build)
+	if not kind.is_empty():
+		# It goes before the stock beside it.
+		extra.on_stock = kind
+		extra.allowed.append(game.bins[kind])
 	if shown.swap:
 		extra.verb = "Swap"
 		result.append(control_entry(rack_piece,"swap:"+build,SPARE[game.model.assemblies[build].definition],.05,extra))
 	else:
 		extra.input = "place"
-		result.append(control_entry(rack_piece,"put:"+build,game.build_label(build),.05,extra))
+		result.append(control_entry(rack_piece,"put:"+build,game.components.title(kind) if part else game.build_label(build),.05,extra))
 	return result
 
 func action_error(action: String) -> String:
@@ -316,7 +324,7 @@ func request(action: String) -> String:
 	var error := action_error(action)
 	if not error.is_empty():return error
 	match action.get_slice(":",0):
-		"swap":complete(action.get_slice(":",1))
+		"swap":error = FinishedCopy.new(game).complete(action.get_slice(":",1))
 		"put":error = game.components.put_home(action.get_slice(":",1))
 		_:return ""
 	game.hud.refresh()
@@ -484,11 +492,12 @@ func offered() -> String:
 	var built: bool = game.config.builds.any(func(record):return record.id != build and record.definition == assembly.definition and finished(record.id))
 	return build if built else ""
 
-## The build in the hands that goes back to its place by a click, "" when none: a coil,
+## What is in the hands and goes back to its place by a click, "" when none: a coil,
 ## lead or earth cap (one a finished copy is offered for takes the Swap), or whatever
-## the manual has moved out of the step's way, which has its place where it first lay.
+## the manual has moved out of the step's way, a build where it first lay and a part on its shelf.
 func carried() -> String:
 	var build: String = game.held_build()
+	if build.is_empty():return game.model.held_item() if _moved(game.model.held_item()) else ""
 	if _moved(build) and not Rack.has(build):return build
 	return build if Rack.has(build) and (coils.has(build) or locked.has(build)) and offered().is_empty() else ""
 
@@ -499,6 +508,9 @@ func _on_rack() -> Dictionary:
 	var swap := not build.is_empty()
 	if not swap:build = carried()
 	if build.is_empty():return {}
+	if game.model.items.has(build):
+		var place: Dictionary = game.components.shelf_place(build)
+		return {} if place.is_empty() else {"build":build,"swap":false,"box":place.mesh.get_aabb(),"at":place.at,"mesh":place.mesh}
 	# A bare piece's place is measured for the finished one it doesn't yet fill.
 	var box: AABB = _look(build).get_aabb() if swap else SolidHandling.bounds(game.bodies[build])
 	var at: Variant = Rack.stand(build,box) if Rack.has(build) else game.components.set_down_pose(build)
@@ -507,7 +519,20 @@ func _on_rack() -> Dictionary:
 ## Where the crosshair meets what `_on_rack` returned, or null: its neighbours
 ## keep their own aim.
 func _aimed_at(shown: Dictionary) -> Variant:
-	return (shown.at*shown.box).grow(AIM_MARGIN).intersects_ray(game.camera.global_position,-game.camera.global_basis.z)
+	var eye: Vector3 = game.camera.global_position
+	var hit: Variant = (shown.at*shown.box).grow(AIM_MARGIN).intersects_ray(eye,-game.camera.global_basis.z)
+	var kind := _shelf_kind(shown.build)
+	if hit == null or kind.is_empty():return hit
+	# A place inside its shelf's solid is met at the shelf's front, as the stock there is.
+	var shelf: Node3D = game.bins[kind]
+	if shelf.has_meta("bay"):return Storage.aim_point(shelf)
+	var from := shelf.to_local(eye)
+	var into := shelf.to_local(hit)
+	return hit if into.z >= SHELF_FRONT or from.z <= SHELF_FRONT else shelf.to_global(from.lerp(into,(from.z-SHELF_FRONT)/(from.z-into.z)))
+
+## The kind whose shelf `what` (a build, or a part's item) goes back to, or "".
+func _shelf_kind(what: String) -> String:
+	return str(game.model.items[what].kind) if game.model.items.has(what) else game.components.shelf_kind(what)
 
 func _moved(build: String) -> bool:
 	var guidance = game.get("manual_placement_guidance")
@@ -529,13 +554,12 @@ func _draw_rack() -> void:
 		_ghost = game.ghost_material.duplicate()
 		_ghost.albedo_color = game.SNAP_READY_COLOR
 		_ghost.no_depth_test = false
-	rack_piece.mesh = _look(shown.build,shown.swap)
+	rack_piece.mesh = shown.mesh if shown.has("mesh") else _look(shown.build,shown.swap)
 	rack_piece.global_transform = shown.at
 	rack_piece.material_override = null if shown.swap else _ghost
 	rack_piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shown.swap else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _short(build: String) -> String:return FinishedCopy.new(game).shortage(build)
-func complete(build: String) -> void:FinishedCopy.new(game).complete(build)
 
 ## `build` as one mesh in its own frame: what is on it, or with `whole` every
 ## piece in its seat.
