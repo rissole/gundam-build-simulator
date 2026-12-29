@@ -1,6 +1,11 @@
 extends "res://tests/arm_mast_input_test.gd"
 
 func run() -> void:
+	var resume := OS.get_environment("MAST_RESUME")
+	if resume!="":
+		await cold_start(resume)
+		finish("ARM_CART_INPUT")
+		return
 	game = await boot_workshop()
 	var error: String = await game.run_stage("arm_mast")
 	expect(error.is_empty(),"arm mast starts "+error)
@@ -18,6 +23,13 @@ func run() -> void:
 	await roll_cart(KEY_W,mast.Cart.END)
 	if not mast.cart.docked():finish("ARM_CART_INPUT");return
 	await reload_mast("docked")
+	for hook in mast.cart.hooks:expect(is_zero_approx(hook.rotation.x),"hook in window")
+	for part in ["Rear_Trestle","Foot_Trestle"]:
+		var trestle = mast.cart.trestles.find_child(part,true,false)
+		var box: AABB = trestle.global_transform*trestle.mesh.get_aabb()
+		var plate = mast.cart.bone.find_child("AR-153*" if part=="Rear_Trestle" else "AR-159*",true,false)
+		var contact: AABB = plate.global_transform*plate.mesh.get_aabb()
+		expect(absf(contact.position.y-box.end.y)<.001 and contact.position.z<box.end.z and contact.end.z>box.position.z,"actual mesh contact "+part)
 	cued(mast.kit.parts.jaws.grip,"jaws")
 	expect(mast.cart.bone.global_position.distance_to(mast.rig.head.global_position)<.001,"ball centred in the bell")
 	await refused(mast,"kit:bar","Close the jaws","loaded",true)
@@ -30,6 +42,7 @@ func run() -> void:
 		expect(mast.phase>.35 and mast.phase<.8,"jaws partway "+str(mast.phase))
 		var saved: float = mast.phase
 		expect(game.save.save_now()=="","jaw save")
+		keep("jaws")
 		mast.free()
 		expect(game.save.load_saved(),"jaw restore")
 		mast = game.equipment.get_equipment("arm_mast")
@@ -48,6 +61,8 @@ func run() -> void:
 		pace = 1
 		expect(mast.height>=2 and mast.height<2.2,"halfway "+str(mast.height)+" "+mast.blocked_reason)
 		await reload_mast("bone midair",true)
+	expect(mast.kit_error("jaws",-1)!="","load locks jaws")
+	expect(mast.cart.error()=="Lift the bone","cart remains locked")
 	await haul_to(3.0)
 	expect(mast.cart.bone.transform==mast.rig.head.transform,"upright")
 	await walk_to(21.19,-3.5)
@@ -73,7 +88,46 @@ func roll_cart(key: Key, goal: float) -> void:
 	expect(absf(now-goal)<.2,"rolled to "+str(goal)+" actual "+str(now)+" feet "+str(game.player.global_position))
 	await frames(3)
 	expect(cart.travel==now and cart.grip==0,"bar release brakes")
+	for wheel in cart.wheels:
+		expect(absf(angle_difference(wheel[1].rotation.x,cart.roll))<.001 or absf(sin(wheel[1].rotation.x)-sin(cart.roll))<.001,"wheel follows travel")
 
 func cued(node: Node, key: String) -> void:
 	var g = mast.guide
 	expect(g.active==node and g.cue==key and g.goal.is_visible_in_tree() and g.goal.get_child_count()>0 and g.lit.any(func(mesh):return mesh.material_overlay==g.amber and (node==mesh or node.is_ancestor_of(mesh))),"lit grip and destination "+key)
+
+# Save copies only for the separate fresh-process pass. A normal run
+# always uses the private PID slot and deletes it at the end.
+const STOPS = ["halfway","docked","jaws","bone midair","trestles out","V only"]
+
+func reload_mast(label: String, pulling := false) -> void:
+	if OS.get_environment("MAST_CAPTURE")=="1":
+		expect(game.save.save_now()=="","snapshot for launch")
+		keep(label)
+	await super(label,pulling)
+
+func keep(label: String) -> void:
+	if OS.get_environment("MAST_CAPTURE")!="1":return
+	expect(DirAccess.copy_absolute(game.save.path,"res://verification/mast-launch-"+label+".json")==OK,"kept "+label)
+
+func cold_start(label: String) -> void:
+	expect(label in STOPS,"named interruption")
+	if label not in STOPS:return
+	var path := "res://verification/mast-launch-"+label+".json"
+	expect(FileAccess.file_exists(path),"launch copy present")
+	if not FileAccess.file_exists(path):return
+	var data = JSON.parse_string(FileAccess.get_file_as_string(path))
+	game = await boot_workshop("",8,{"save_path":path})
+	mast = game.equipment.get_equipment("arm_mast")
+	expect(game.restored_save and mast!=null,"startup restored the mast "+label)
+	if mast==null:return
+	var saved: Dictionary = data.equipment.arm_mast
+	var state: Dictionary = mast.capture()
+	if label=="jaws":
+		expect(state.phase>=saved.phase and state.closed,"locking resumed")
+		saved.phase = state.phase
+	saved.swap = int(saved.swap)
+	expect(state==saved and mast.cart.grip==0 and mast.rate==0,"startup state "+str(state))
+	var feet := Vector3(data.player[0],data.player[1],data.player[2])
+	expect(game.player.global_position.distance_to(feet)<.08,"player restored at "+str(feet))
+	expect(mast.guide.goal.visible and mast.guide.active!=null,"next step lit after launch")
+	expect(not game.runtime.node("right_arm").visible,"old stand still stowed")
