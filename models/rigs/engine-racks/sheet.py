@@ -50,7 +50,7 @@ def racks():
                 o.rotation_mode = 'XYZ'
                 o.rotation_euler.z = radians(swing(name))
         metal(list(plates(b))[2*i:])
-        shot('plate%d'%i,(1.17,1.63,2.47),(0,.47,0),36,(792,550))
+        shot('plate%d'%i,(1.07,1.63,2.23),(0,.235,0),37,(792,550))
 
 
         scene.hall()

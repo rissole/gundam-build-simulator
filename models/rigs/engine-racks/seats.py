@@ -1,8 +1,8 @@
 """Rack-local transforms from the registered P,Q,A vertices."""
 from math import cos, sin, radians
 
-PLATES = (('BP-201__001',.84),('BP-212__001',.68),
-          ('BP-201__002',.52),('BP-212__002',.36))
+PLATES = (('BP-201__001',.456),('BP-212__001',.316),
+          ('BP-201__002',.220),('BP-212__002',.080))
 
 
 def plates(b):

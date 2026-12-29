@@ -43,6 +43,8 @@ def plate_rack():
     nodes = read(KIT/'engine_plate_rack.glb')
     for j,(uid,v,t) in enumerate(stock):
         parts = meshset(nodes)
+        for k,(a,_) in parts.items():
+            bounds(a,(-.85,0,-.60),(.85,.50,.60),k)
         y = PLATES[j][1]
         load = tree(np.array(v),t)
         radius = .435 if j%2 else .53
@@ -59,6 +61,7 @@ def plate_rack():
         if j==3:
             break
         lower = tree(*combined((np.array(a),f) for _,a,f in stock[j+1:]))
+        clear({k:m for k,m in parts.items() if k.startswith('Rest%d'%j)},lower,uid)
         moving = {k:o for k,o in nodes.items() if k.startswith('Rest%d'%j)}
         stationary = tree(*combined(m for k,m in parts.items() if k not in moving))
         for f in np.linspace(0,1,31):
@@ -69,6 +72,24 @@ def plate_rack():
             clear(mesh,lower,uid)
             clear(mesh,stationary,uid)
     print('Four plates seated, six jaws clear of rack, vertical picks and three swings')
+
+
+def landing():
+    from check import engine, grip, clear
+    cart = meshset(read(OUT/'engine_cart.glb'))
+    early = {201,202,203,204,205,206,207,208,209,210,215,216,217,218,219,222,223,224,225}
+    stock = [(np.array(v),t) for uid,v,t in engine(1,('thrust',))
+             if uid.startswith('BP-') and int(uid[3:6]) in early]
+    assert max(v[:,1].max() for v,t in stock)<=1.37
+    tool = read(OUT/'plate_head.glb')
+    for kind,y in [('201',.46),('212',.997)]:
+        receiver = tree(*combined(list(cart.values())+(stock if kind=='212' else [])))
+        for f in np.linspace(0,1,11):
+            grip(tool,f)
+            mesh = meshset(tool)
+            for d in (np.linspace(0,1,21) if f in (0,1) else [0]):
+                clear(mesh,receiver,kind,y+d)
+    print('Chuck at cart and beside registered thrust parts through t7')
 
 
 def hand_rack():
@@ -107,6 +128,7 @@ def hand_rack():
 
 if __name__=='__main__':
     sys.path.insert(0,str(HERE))
+    landing()
     hand_rack()
     plate_rack()
     pit()

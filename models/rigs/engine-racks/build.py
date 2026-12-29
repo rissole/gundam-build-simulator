@@ -44,25 +44,23 @@ def plate_rack():
     from seats import PLATES
     frame = Part()
     for side in (-1,1):
-        frame.box('deep_slate',(.755*side,.026,0),(.132,.052,1.2),.006)
-        frame.box('slate',(.755*side,.093,0),(.082,.082,1.16),.004)
-        frame.box('slate',(0,.093,.395*side),(1.44,.076,.064),.004)
+        frame.box('deep_slate',(.755*side,.010,0),(.132,.020,1.2),.003)
+        frame.box('slate',(0,.024,.395*side),(1.42,.048,.064),.004)
         for s in (-1,1):
-            frame.box('slate',(.755*side,.060,.513*s),(.19,.016,.101),.002)
-            for x in (-.07,.07):
-                frame.anchor(.755*side+x,.068,s*.513)
+            frame.box('slate',(.755*side,.028,.513*s),(.19,.016,.101),.002)
+            for x in (-.056,.056):
+                frame.anchor(.755*side+x,.036,s*.513)
     for i,(sx,sz) in enumerate(((-1,-1),(-1,1),(1,-1),(1,1))):
         x,z = sx*.755,sz*.20
-        turn(frame,'slate',(x,.134,z),Y,.15,.061,16)
-        turn(frame,'steel',(x,.275,z),Y,.59,.022,16)
-        turn(frame,'deep_slate',(x,.850,z),Y,.025,.042,16)
-        bolt(frame,(x,.875,z),Y,.013)
+        turn(frame,'steel',(x,.018,z),Y,.45,.022,16)
+        turn(frame,'deep_slate',(x,.466,z),Y,.015,.042,16)
+        bolt(frame,(x,.481,z),Y,.011)
         for j,(_,y) in enumerate(PLATES):
             # Flanged bushes above and below each swinging bearer.
-            for h in (-.069,.002):
+            for h in ((-.069,.002) if j<3 else (.002,)):
                 turn(frame,'worn',(x,y+h,z),Y,.008,.042,16,.023)
             if j:
-                turn(frame,'slate',(x,y+.01,z),Y,.081,.038,16,.023)
+                turn(frame,'slate',(x,y+.01,z),Y,PLATES[j-1][1]-y-.079,.038,16,.023)
             arm = Part()
             paint = 'yellow' if j<3 else 'slate'
             turn(arm,paint,(0,-.06,0),Y,.061,.05,16,.024)
