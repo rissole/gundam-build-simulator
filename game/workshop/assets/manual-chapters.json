@@ -1,5 +1,12 @@
 {
-  "standalone": {"arm_mast": {"title": "Arm mast", "pages": [
+  "standalone": {"arm_bone": {"title": "Arm bone", "pages": [
+    {"cues": ["bone.1"], "title": "Neck", "goal": "Slide the plate right. Hook the neck and pull down to hoist. Tighten right and press pins down.", "figure": false},
+    {"cues": ["bone.2"], "title": "Rear plate and ribs", "goal": "Slot the rear plate and ribs down.", "figure": false},
+    {"cues": ["bone.3"], "title": "Side plates", "goal": "Slide the side plates right. Drive the cross pins down.", "figure": false},
+    {"cues": ["lines.1"], "title": "Gland return", "goal": "Press the return grommet down.", "figure": false},
+    {"cues": ["bone.4"], "title": "Front plate", "goal": "Slide the front plate right and tighten the screws.", "figure": false},
+    {"cues": ["bone.5"], "title": "Plate edges", "goal": "Turn the cradle wheel clockwise to each lock and tighten the edge screws.", "figure": false}
+  ]}, "arm_mast": {"title": "Arm mast", "pages": [
     {"cues": ["dock"], "title": "Upper bone", "goal": "Push the loaded cart to the mast.", "figure": false},
     {"cues": ["jaws"], "title": "Shoulder ball", "goal": "Pull the jaw handle down to lock the ball.", "figure": false},
     {"cues": ["lift"], "title": "First lift", "goal": "Pull the mast chain to raise the upper bone.", "figure": false},

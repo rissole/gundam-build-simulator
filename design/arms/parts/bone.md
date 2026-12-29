@@ -55,3 +55,9 @@ Nothing inside. The motor pins turn in their bushes. The ball turns in the chest
 ## Not proven
 
 Strength, and the weight, which is a sampled figure. Threads are plain rods. The hoses' way from the chest into the box isn't drawn: the neck has a bore of Ø0.08, less than the Ø0.16 below it. The cable is soft and drawn at rest only; its way through grommets and ribs is a planned pass in `fits`. Check terminal access, player reach, real load support and the final cable path in the mounted build.
+
+## Cart build in the workshop
+
+Follow whole.csv rows 1–16. Of 177 bone pieces, reserve six for the lid and seven for the cap. Add the return grommet before closing the front. That puts 165 pieces on the first trip. Use the lower shelf beneath the finished finger at the west end of aisle 5 for small stock. Stage long plates and castings beside the two trestles in the cart bay. A bay jib over that rack can reach the neck and both bowls without rolling the chest hoist through the bay.
+
+Use the rear pad and a removable foot support until the flange bears. Wind the box in quarter turns with a geared wheel. A detent catches each face and the wheel must return to rear down before the flange. The existing mast cart supplies the box and simple meshes and temporary castings. Replace its complete display with those same pieces, individual fasteners and AR-351 as fitted. Leave the lid off. Use the existing push bar, jaws and chain through the upright stop at 3 m. Keep Arm mast's supplied load and the delivery stages independent.

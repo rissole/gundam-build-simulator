@@ -255,6 +255,14 @@
       "you_do": "Hinge the backpack on, connect services, then close and latch it."
     },
     {
+      "id": "arm_bone",
+      "title": "Arm bone",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Build the upper bone on the cart and lift it into the mast."
+    },
+    {
       "id": "arm_mast",
       "title": "Arm mast",
       "group": "arms",

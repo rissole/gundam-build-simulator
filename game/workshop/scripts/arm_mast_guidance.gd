@@ -166,6 +166,7 @@ func directions(delta: float) -> void:
 	arrows.show_parts(parts,"direction")
 
 func refresh(delta := 0.0) -> void:
+	if mast.build!=null and mast.build.building():return
 	var next := "empty"
 	if not mast.empty:
 		if mast.swap==5:next = mast.trip.step
@@ -260,6 +261,9 @@ func follow() -> void:
 	pieces[mast.swap].global_transform = grip.translated_local(-CENTRES[mast.swap])
 
 func point(marker: Node) -> void:
+	if mast.build!=null and mast.build.building():
+		mast.build.point(marker)
+		return
 	refresh()
 	if stand_here is Vector3:
 		marker.mark(stand_here,AABB(),Transform3D.IDENTITY,"stance")

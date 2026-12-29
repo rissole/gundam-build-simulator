@@ -95,7 +95,7 @@ func stage_errors(stage: String) -> Array[String]:
 		_need(errors,model.items.keys().all(func(uid):return not model.items[uid].owner.is_empty() or model.items[uid].location==game.part_defs[uid].get("location","bin")),"Fresh workshop stock must remain at its authored source.")
 		return errors
 	_need(errors,room!=null and room.released and room.door=="locked" and room.manual=="robot" and model.assemblies.drive_cog.parent=="door_lock","Leave the orientation room with the robot manual, door locked.")
-	if stage=="arm_mast":
+	if stage in ["arm_bone","arm_mast"]:
 		_need(errors,_equipment("arm_mast")!=null,"Set up the arm mast.")
 		return errors
 	if stage in FOOT_STAGES:
@@ -348,13 +348,18 @@ func run_to(stage: String, progress: Callable = Callable()) -> String:
 	if stage not in ALL:return "Unknown stage: "+stage
 	var fresh=stage_errors(stages()[0])
 	if not fresh.is_empty():return "Fresh workshop required: "+"; ".join(fresh)
-	if stage=="arm_mast":
+	if stage in ["arm_bone","arm_mast"]:
 		if progress.is_valid():progress.call(TITLES.orientation)
 		var error := complete("orientation")
 		if not error.is_empty():return error
 		var mast = preload("res://scripts/arm_mast.gd")
 		if progress.is_valid():progress.call(TITLES[stage])
 		mast.install(game)
+		if stage=="arm_bone":
+			var machine = _equipment("arm_mast")
+			machine.start_bone()
+			game.player_controller.arrive(mast.Bone.STAND,machine.build.entry().point)
+			return ""
 		game.player_controller.arrive(mast.JAWS,_equipment(stage).kit.grip_point("jaws"))
 		return complete(stage)
 	for s in stages():
