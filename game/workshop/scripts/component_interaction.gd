@@ -314,7 +314,7 @@ func wrong_part(owner: String, sid: String, uid: String) -> Dictionary:
 	var carry: String = model.definitions.parts[spec.accepts].carry_class if by_hand else ""
 	# Until what a connection waits on is in, no machine move helps: a bolt under
 	# the sole asks for its sole carrier, not for the foot on its side.
-	if next != sid and (carry != "pocket" or selected == spec.accepts):return {"error":model.fit_first(spec),"kind":""}
+	if next != sid and (carry != "pocket" or selected == spec.accepts):return {"error":model.waits_for(spec,uid),"kind":""}
 	if carry not in ["pocket","hand","two_hand"] or selected == spec.accepts:return {}
 	if not model.held_item().is_empty():return {"error":Refusal.HANDS_FULL,"kind":""}
 	if carry != "pocket":return {"error":"Get the %s" % Names.inline(Names.part(model,spec.accepts)),"kind":""}

@@ -652,14 +652,15 @@ All items: **Load** "Cockpit mounts" (`./play.command -- --stage=chest_mounts`).
 - [ ] **Go to** STEP 7 OF 32, "Guide cone": press the test stud in and lift. **Judge:** is it plain that the stud is caught, and that the ring lets it go?
 - [ ] **Go to** STEP 9 OF 32, "Mount base", the second mount. **Judge:** did you notice the finished mount beside it, and would you rather swap or build?
 
-New text, to object to in play: stage and chapter "Cockpit mounts", "Build and test the four cockpit mounts on Workbench 2, then screw them to the
-chest's floor."; every title and goal in `PAGES` and `PLACES` of `game/workshop/tools/chest_mounts.py`, such as "Slide and jaws", "Rear right mount",
+New text, to object to in play: stage and chapter "Cockpit mounts", "Build, test and fit each cockpit mount."; every title and goal in `PAGES` and `PLACES` of `game/workshop/tools/chest_mounts.py`, such as "Slide and jaws", "Rear right mount",
 "Carry the mount to the chest's floor and screw it down."; names "Cockpit mount", "Finished mount", "Pull ring", "Test stud"; refusals "Pull the ring",
 "Push the ring in", "Finish the mount".
 
 Review changes (30 December): another mount's place now says "Wrong place" to hands that hold a mount (was "Cockpit mount first"), and so does any
 place that waits for one more of the part in hand. "red sleeve" is "flag sleeve" as on its drawer; "on the stub" is "in the middle of the mount base";
-"Pull it until it clicks" is "Pull it right out"; the guide cone's page ends with "and push it back in". A Swap that can't be finished puts all back
+"Pull it until it clicks" is "Pull it right out"; the guide cone's page ends with "then pull the ring to let it go." New on the ring while the
+test stud is caught but not lifted: "Lift the mount". Unfinished work a bench keeps (mount, clamp band, half wound coil) says why on its prompt
+("Finish the mount", "Wind the inner layer") instead of "Unfinished" and an "E Carry" that was then refused. "Cable clip first" with that very clip in the hands is "Wrong place", on every build. A Swap that can't be finished puts all back
 and says what is missing ("M8 × 25 screw missing"). Open for you: the finished mounts are carried 26 to 28 m from the stand to the chest, four times.
 
 ## Power core shell — 2026-12-26
