@@ -779,7 +779,7 @@
  "frame_source":"CH-790__001",
  "work_locations":["station"],
  "only_station":"prep7",
- "station_hold":{"rotation_degrees":[45,0,0],"position":[-0.16,-0.09,0.025]},
+ "station_hold":{"rotation_degrees":[150,0,0],"position":[-0.16,-0.02,-0.09]},
  "handling":{"distance":0.8},
  "slots":{
   "CH-790__001":{"accepts":"ch-790","label":"CH-790 · Piston rod","pose_source":"CH-790__001","requires":[]},
@@ -818,7 +818,7 @@
  "frame_source":"CH-781__001",
  "work_locations":["station"],
  "only_station":"prep3",
- "station_hold":{"rotation_degrees":[20,0,0],"position":[0,-0.13,0]},
+ "station_hold":{"rotation_degrees":[120,0,0],"position":[0,0,-0.13]},
  "handling":{"distance":0.8},
  "slots":{
   "CH-781__001":{"accepts":"ch-781","label":"CH-781 · Floor plate","pose_source":"CH-781__001","requires":[]},
@@ -872,7 +872,7 @@
  "frame_source":"CH-786__001",
  "work_locations":["station"],
  "only_station":"prep8",
- "station_hold":{"rotation_degrees":[0,0,0],"position":[-0.16,0,0]},
+ "station_hold":{"rotation_degrees":[90,0,0],"position":[-0.16,0,0]},
  "handling":{"distance":0.8},
  "slots":{
   "CH-786__001":{"accepts":"ch-786","label":"CH-786 · Pedal","pose_source":"CH-786__001","requires":[]},
@@ -2039,6 +2039,8 @@
 "CH-796__001":{"family":"CH-796","model":"chest_sticks_pedals","node":"CH-796__001","position":[0.16,12.8857,-0.7973],"quaternion":[0.0,0.0,0.0,1.0],"sub":"pedals"},
 "CH-796__002":{"family":"CH-796","model":"chest_sticks_pedals","node":"CH-796__002","position":[-0.16,12.8857,-0.7973],"quaternion":[0.0,0.0,0.0,1.0],"sub":"pedals"}},
 "supports":{
+"pilot_seat_passed":{"assemblies":["pilot_seat"],"assembly_ids":["pilot_seat"],"kept_out":"passed_over"},
+"pedal_plate_passed":{"assemblies":["pedal_plate"],"assembly_ids":["pedal_plate"],"kept_out":"passed_over"},
 "chest_passed":{"assemblies":["chest_base"],"assembly_ids":["chest_base"],"kept_out":"passed_over"},
 "chest_lift_bed":{"assemblies":["chest_base"],"assembly_ids":["chest_base"]},
 "parts_trolley":{"parts":["ch-104","ch-105","ch-106","ch-120-l","ch-120-r","ch-138"],"place":"trolley"},

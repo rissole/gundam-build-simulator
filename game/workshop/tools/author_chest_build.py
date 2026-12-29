@@ -304,7 +304,9 @@ def document():
             "parts": {kind: dict(chest["parts"][kind], **({"collision_shapes": SOLIDS[kind]} if kind in SOLIDS else {})) for kind in kinds}, "assemblies": {BUILD: definition, chest_mounts.MOUNT: mount, **seat_defs, **pedal_defs}, "builds": builds + bench + stands,
             "items": [dict(items[uid], location="support:" + waits[uid] if uid in waits else "bin") for uid in used],
             "sources": {uid: chest["sources"][uid] for uid in used},
-            "supports": {PASSED: {"assemblies": [BUILD], "assembly_ids": [BUILD], "kept_out": "passed_over"}, LIFT: {"assemblies": [BUILD], "assembly_ids": [BUILD]},
+            "supports": {**{name+"_passed": {"assemblies": [name], "assembly_ids": [name], "kept_out": "passed_over"}
+                              for name in (chest_seat.SEAT, chest_pedals.BASE)},
+                         PASSED: {"assemblies": [BUILD], "assembly_ids": [BUILD], "kept_out": "passed_over"}, LIFT: {"assemblies": [BUILD], "assembly_ids": [BUILD]},
                          TROLLEY: {"parts": [kind for kind in kinds if chest["parts"][kind].get("carry") == "trolley" or kind in RELAYED], "place": "trolley"},
                          HOIST: {"parts": [kind for kind in kinds if chest["parts"][kind].get("carry") == "hoist"]},   # floor_hoist.gd adds the rest
                          first: {"assemblies": [BUILD], "assembly_ids": [BUILD]},
@@ -341,7 +343,7 @@ def chapters(doc):
     made += ['    {"id": "%s", "title": "%s", "after": ["%s"],' % (*MOUNTS, after), '     "steps": ' + json.dumps(steps) + "},"]
     made += ['    {"id": "%s", "title": "%s", "after": ["%s"],' % (chest_seat.STAGE, chest_seat.TITLE, MOUNTS[0]),
              '     "steps": ' + json.dumps(list(chest_seat.steps())) + "},"]
-    made += ['    {"id": "%s", "title": "%s", "after": ["%s"],' % (chest_pedals.STAGE, chest_pedals.TITLE, chest_seat.STAGE),
+    made += ['    {"id": "%s", "title": "%s", "after": ["%s"],' % (chest_pedals.STAGE, chest_pedals.TITLE, MOUNTS[0]),
              '     "steps": ' + json.dumps(list(chest_pedals.steps())) + "},"]
     lines[at:at] = made
     return "\n".join(lines)

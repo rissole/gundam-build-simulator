@@ -299,10 +299,8 @@ func complete(stage: String) -> String:
 		"chest_base_legs":return _base_up_to("legs")
 		"chest_base_floor":return _base_floor()
 		"chest_mounts":return _chest_mounts()
-		"cockpit_seat":
-			var error := _on_stand("pilot_seat")
-			return fill_whole("pilot_seat") if error.is_empty() else error
-		"cockpit_pedals":return ""
+		"cockpit_seat":return _equipment("pedal_bench").pass_over(self,"pilot_seat")
+		"cockpit_pedals":return _equipment("pedal_bench").pass_over(self,"pedal_plate")
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()
 		"core":return _core()

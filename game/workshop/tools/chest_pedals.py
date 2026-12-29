@@ -4,9 +4,9 @@ from chest_mounts import fit, bare
 STAGE, TITLE = "cockpit_pedals", "Pilot's pedals"
 AIR, BASE, FEET = "pedal_dampers", "pedal_plate", "pedal_pair"
 WORK = {
-    AIR: ("Pedal dampers", "prep7", [-.16, -.09, .025], [45, 0, 0]),
-    BASE: (TITLE, "prep3", [0, -.13, 0], [20, 0, 0]),
-    FEET: ("Pedals", "prep8", [-.16, 0, 0], [0, 0, 0]),
+    AIR: ("Pedal dampers", "prep7", [-.16, -.02, -.09], [150, 0, 0]),
+    BASE: (TITLE, "prep3", [0, 0, -.13], [120, 0, 0]),
+    FEET: ("Pedals", "prep8", [-.16, 0, 0], [90, 0, 0]),
 }
 PAGES = [
     (AIR, "piston", "Pistons", "Set both rods on stand E. Screw on the pistons and roll the seals into their grooves."),
