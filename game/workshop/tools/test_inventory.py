@@ -326,6 +326,7 @@ ROUTINE = (
 )
 
 DIAGNOSTIC = (
+    'arm_route_input_test',  # Continuous walk through both cart loads and the hold return.
     'hangar_shell_stages_test',  # hangar_shell_clear_test in every build stage.
     'hip_reach_audit_test',  # Expensive: reach and sight for every hip connection and rig control.
     'hip_order_probe_test',  # Expensive: two staged runs with the hip and first leg out of stage order.

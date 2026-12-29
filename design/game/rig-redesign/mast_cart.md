@@ -157,3 +157,30 @@ still show interlocks. Hand and Pull are sockets on one shoe casting.
 | straight | Elbow wheel | Lower the forearm |
 | pin_R, pin_L | Corresponding pin | Lift to unlock |
 | open_R, open_L | Corresponding shoe | Pull clear |
+
+### Continuous input check
+
+Use a fresh private folder for each chain. Each section after the first opens
+the previous save on a new boot and checks the feet, mast, cart and page.
+The press still returns both tools automatically. The runner also accepts
+one uninterrupted walk with both variables unset.
+
+```sh
+export ARM_ROUTE_SAVES="$(mktemp -d "$SWARM_SCRATCH/AI4/walk.XXXXXX")"
+for part in bone fixtures forearm axles hold return
+do
+  ARM_ROUTE_SECTION="$part" python3 game/workshop/tools/run_diagnostics.py --only arm_route_input_test || break
+done
+```
+
+From the tool rest walk back to the aisle at z +0.43 before crossing to the
+chain. After lifting the screw, walk back out to mast (1.95, 0.20) before
+turning towards the wheel. The diagonal from the screw catches a solid.
+
+### Later glove trial
+
+The west glove stays at z −2.70. With the bench in, post at +0.62 and front
+post at +0.68, the published Palm 16 stance (2.18, 4.90) is too far from
+the glove. Front_Post also hides all four row centres at f 3.95. Try
+(2.18, 2.55), hall (21.11, −2.23). Headless mesh rays reach the glove and
+all four spaces. Confirm again with the actual fist and raised holders.

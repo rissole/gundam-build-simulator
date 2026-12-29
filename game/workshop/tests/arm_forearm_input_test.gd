@@ -1,4 +1,4 @@
-extends "res://tests/arm_cart_input_test.gd"
+extends "res://tests/arm_cart_inserts_test.gd"
 
 func setup_trip(step := "raise") -> void:
 	game = await boot_workshop()

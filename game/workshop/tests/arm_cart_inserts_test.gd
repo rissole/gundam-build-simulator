@@ -11,6 +11,11 @@ func run() -> void:
 	mast.apply(parked)
 	driver.stage_pose("behind returned cart",Vector3(17.74,.02,.22))
 	await frames(5)
+	await exchange(true)
+	game.save.delete(game.save.path)
+	finish("ARM_CART_INSERTS")
+
+func exchange(interrupt: bool) -> void:
 	await walk_to(18.65,.22)
 	for i in 5:
 		cued(mast.guide.pieces[i],"insert"+str(i)+"false")
@@ -29,8 +34,6 @@ func run() -> void:
 		for mesh in [mast.guide.pieces[i]]+mast.guide.pieces[i].find_children("*","GeometryInstance3D",true,false):
 			if mesh is GeometryInstance3D:expect(mesh.material_overlay==null,"released "+label)
 		if i==0:await walk_to(18.65,-3.15)
-		if i==1:await reload_mast("trestles out")
-		if i==2:await reload_mast("V only")
+		if interrupt and i==1:await reload_mast("trestles out")
+		if interrupt and i==2:await reload_mast("V only")
 	expect(mast.swap==5 and not mast.guide.goal.visible and not mast.guide.lit.is_empty() and mast.guide.active==mast.kit.parts.chain.grip,"all three inserts")
-	game.save.delete(game.save.path)
-	finish("ARM_CART_INSERTS")
