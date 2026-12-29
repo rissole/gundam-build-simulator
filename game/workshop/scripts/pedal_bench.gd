@@ -220,7 +220,7 @@ func controls() -> Array[Dictionary]:
 	var node := _mesh(part[0],part[1])
 	if node == null:return entries
 	var owner: String = BASE if command in STOMP else AIR
-	entries.append(control_entry(node,command,HAND[command],.04,{"input":"drag","on_build":owner,"on_work":true,
+	entries.append(control_entry(node,command,HAND[command],.04,{"input":"drag","drag_verb":"Turn" if command=="turn" else "Push","on_build":owner,"on_work":true,
 		"allowed":[game.assembly_node(owner),game.assembly_node(part[0])],"point":node.global_transform*part[2]}))
 	return entries
 

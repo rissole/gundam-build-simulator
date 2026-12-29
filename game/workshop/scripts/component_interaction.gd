@@ -328,7 +328,12 @@ func wrong_part(owner: String, sid: String, uid: String) -> Dictionary:
 	# the sole asks for its sole carrier, not for the foot on its side.
 	if next != sid and (carry != "pocket" or selected == spec.accepts):return {"error":model.waits_for(spec,uid),"kind":""}
 	if carry not in ["pocket","hand","two_hand"] or selected == spec.accepts:return {}
-	if not model.held_item().is_empty():return {"error":Refusal.HANDS_FULL,"kind":""}
+	if not model.held_item().is_empty():
+		var family: String = model.definitions.parts[spec.accepts].family
+		var carried: String = model.definitions.parts[model.items[model.held_item()].kind].family
+		if family.left(-2)==carried.left(-2) and [family.right(2),carried.right(2)] in [["-L","-R"],["-R","-L"]]:
+			return {"error":Refusal.WRONG_SIDE,"kind":""}
+		return {"error":Refusal.HANDS_FULL,"kind":""}
 	if carry != "pocket":return {"error":"Get the %s" % Names.inline(Names.part(model,spec.accepts)),"kind":""}
 	var pocketed: bool = model.pocket_for(spec.accepts) >= 0
 	if pocketed:return {"error":"Wrong pocket" if selected.is_empty() else "Wrong part","kind":spec.accepts}

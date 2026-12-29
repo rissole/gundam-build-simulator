@@ -12,7 +12,7 @@ PAGES = [
     (AIR, "piston", "Pistons", "Set both rods on stand E. Screw on the pistons and roll the seals into their grooves."),
     (AIR, "gland", "Glands", "Slide the small seals and glands onto the rods."),
     (AIR, "cylinder", "Cylinders", "Push the cylinders over the pistons and fit the yellow air screws."),
-    (AIR, "puff", "First puff", "Push the rod, turn the yellow screw, then push the rod again."),
+    (AIR, "puff", "First puff", "Push the rod, turn the yellow screw, then push the rod slowly."),
     (AIR, "spring", "Springs and forks", "Slip on the springs, then wind on the nuts and forks."),
     (BASE, "buffers", "Buffers", "Set the floor plate on stand C and screw in the four buffers."),
     (BASE, "brackets", "Brackets", "Set the centre and side brackets on the plate and tighten all six screws."),

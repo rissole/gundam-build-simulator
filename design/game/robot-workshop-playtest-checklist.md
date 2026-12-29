@@ -6289,7 +6289,7 @@ New catalogue labels use the part numbers and names below. Each row gives the ne
 
 Seat stock — C-12040 · M12 × 40 socket screw, CH-700-L · Eared block, CH-700-R · Eared block, CH-701 · Floor rail, CH-702-L · Slide beam, CH-702-R · Slide beam, CH-703 · Tie bar, CH-704 · Lock pin, CH-705 · Click spring, CH-706 · Spring cap, CH-707 · Pull bar, CH-708 · Guide tube, CH-709 · Guide head, CH-710 · Strut tube, CH-711 · Crush ring, CH-712 · Piston, CH-713 · Strut rod, CH-714 · Strut cap, CH-715 · Back hoop, CH-716 · Pan hoop, CH-717 · Corner lug, CH-718-A · Guide block, CH-719 · Guide bush, CH-720 · Cross bar, CH-721 · Web strap, CH-722 · Reel frame, CH-723 · Spool, CH-724 · Reel shaft, CH-725 · Ratchet wheel, CH-726 · Weighted pawl, CH-727 · Clock spring, CH-728 · Spring cover, CH-729 · Reel belt, CH-730 · Headrest block, CH-731 · Headrest post, CH-732 · Headrest plate, CH-733 · Click plunger, CH-734 · Seat pad, CH-735 · Back pad, CH-736 · Headrest pad, CH-737 · Bolster, CH-738 · Lap strap, CH-739 · Shoulder strap, CH-740 · Leg strap, CH-741 · Strap guide, CH-742 · Tongue, CH-743 · Strap lock, CH-744 · Buckle box, CH-745 · Latch plate, CH-746 · Buckle spring, CH-747 · Release button, CH-748 · Buckle cover, CH-749-A · Suit socket, CH-749-B · Suit lead, D-06020 · Ø6 × 20 pin, D-06030 · Ø6 × 30 pin, D-08040 · Ø8 × 40 pin, H-06016 · M6 × 16 screw, H-06025 · M6 × 25 screw, H-06040 · M6 × 40 screw, H-08025 · M8 × 25 screw, H-10035 · M10 × 35 screw, P-03020 · Ø3 × 20 split pin, R-10 · Spring ring Ø10, W-10 · M10 washer.
 
-New hand controls on steps 3–10 use the part name with Tap, Stretch, Wind, Turn, Pull or Jerk. New manual actions are “Tap the lug pin”, “Stretch the strap”, “Wind the belt”, “Turn the cover”, “Pull the belt slowly” and “Jerk the belt”. New refusals are “Finish the step”, “Pull slowly” and “Jerk the belt”. The equipment name is “pilot’s seat”. Z reverses the last stroke until the next part moves.
+New hand controls on steps 3–10 use the part name with Tap, Stretch, Wind, Turn, Pull or Jerk. New manual actions are “Tap the lug pin”, “Stretch the strap”, “Wind the belt”, “Turn the cover”, “Pull the belt slowly” and “Jerk the belt”. New refusals are “Finish the step”, “Pull slowly” and “Jerk the belt”. The equipment name is “pilot’s seat”. At STEP 1 OF 34 · Back hoop, carrying the opposite block changes “Hands full” → “Wrong side”.
 
 New hand actions on steps 12–22 are “Wind on the piston”, “Tighten the strut cap”, “Tighten the spring cap”, “Lift the yellow bar”, “Push the slide” and “Tap the guide pin”. Prompts use Lift, Push and Tap. For all threaded parts, belt and cover, Wind / Turn → Hold E Circle.
 
@@ -6310,7 +6310,7 @@ New stage and chapter title “Pilot's pedals” and picker description “Build
 | STEP 1 OF 15 · Pistons | Set both rods on stand E. Screw on the pistons and roll the seals into their grooves. | Can you find the first rod drawer as soon as the stage loads? |
 | STEP 2 OF 15 · Glands | Slide the small seals and glands onto the rods. | Can you tell which seal belongs inside the gland? |
 | STEP 3 OF 15 · Cylinders | Push the cylinders over the pistons and fit the yellow air screws. | Can you see where the air screws go from in front of stand E? |
-| STEP 4 OF 15 · First puff | Push the rod, turn the yellow screw, then push the rod again. | Does the second push feel slower after you turn the screw? |
+| STEP 4 OF 15 · First puff | Push the rod, turn the yellow screw, then push the rod slowly. | Does the second push feel slower after you turn the screw? |
 | STEP 5 OF 15 · Springs and forks | Slip on the springs, then wind on the nuts and forks. | Can you see which way round the forks go? |
 | STEP 6 OF 15 · Buffers | Set the floor plate on stand C and screw in the four buffers. | Can you start here without having built either damper? |
 | STEP 7 OF 15 · Brackets | Set the centre and side brackets on the plate and tighten all six screws. | Can you pick out each screw hole between the brackets? |
@@ -6322,6 +6322,8 @@ New stage and chapter title “Pilot's pedals” and picker description “Build
 | STEP 13 OF 15 · Sensors | Mesh the sensors with the sectors and screw both sensors down. | Can you reach all four screws without guessing where to aim? |
 | STEP 14 OF 15 · Pedal lead | Plug the pedal lead into both sensors. | Can you see both branches of the lead connect? |
 | STEP 15 OF 15 · Treads | Press the rubber treads onto the pedals. Carry the tray to the cockpit rack. | Do both treads look seated with the heel plate still off? |
+
+At STEP 4 OF 15 · First puff, “Drag Slow” → “Drag Push” and “then push the rod again” → “then push the rod slowly”. At STEP 12 OF 15 · First stomp, “Drag Left” and “Drag Right” → “Drag Push” with down arrows.
 
 New bench names and controls include “Pedal dampers”, “Pedals”, “Piston rod”, “Air screw”, “Left pedal” and “Right pedal”. The new manual actions are “Push the rod”, “Turn the air screw”, “Push the rod again”, “Push the left pedal” and “Push the right pedal”. The test refusals are “Test the damper” and “Test both pedals”. The existing “Already there” covers a completed action.
 
