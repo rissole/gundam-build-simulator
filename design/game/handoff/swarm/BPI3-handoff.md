@@ -13,6 +13,16 @@ Worktree `.claude/worktrees/BPI1`. Slice one is on `swarm/BPI3a`, slice two on `
 - The wedge trips' landing lamps stand on the bench top's front corners (`landing_lamps`).
 - Any build with its own workbench stand is cued where it lies (`manual_placement_guidance.gd _bench_build`), with no list of builds.
 
+### After the review of `9c0323df`
+
+- **Pickup marks** lie on the load, for every lift (`scripts/lift_marks.gd`): the shared cue takes the magnets' points and finds the load's own top there or close by. A point with no load near it gets no plate.
+- **Wrong stand:** "Use stand G", with that stand lit, for any build with an `only_station` (`workshop.gd own_place`, `work_stands.gd send`).
+- **The ring's lifting gear** is in `scripts/ring_shoes.gd`; `ring_catch.gd` is the lift's rig adapter, like the arm rig. The crane keeps two general things: the adapter calls it already had, and `level_contact` in the task data (a load that may touch its rests and its seat only straight over them).
+- **Refusals light what comes next:** the pull, else the place of the ring's next piece. The wedge ring's page opened with the catch untried shows the pull, and no level place.
+- **The screw ring was dark on the bench** because K.Steel mirrors the dark hall; its shelf in aisle 8 is outside the hall's reflection probe and mirrors the bright painted sky. It is K.Machined in the game now (`author_chamber.py BRIGHT`), as the calf engine's works are.
+- Two models are still to come from packet WM1: the stand's post and base for `ring_catch.gd _shoes()`, and the low bed (`chamber_*` solids).
+- `render_part_images.py` now knows K.Machined, K.Milled and K.Cast. Sixteen of the calf engine's pictures would come out lighter; they are left as they are.
+
 ## The left leg's cue cases, split on `swarm/BPI3a`
 
 - Seven cases instead of eight. `_4` to `_7` start from `left_leg_lugged`, a save made once at page 22 (`tests/kit/stage_recipes.gd`). All 58 pages are in exactly one range.

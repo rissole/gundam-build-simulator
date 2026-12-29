@@ -10139,16 +10139,21 @@
             0.08463383
           ]
         ],
-        "wedge_feet": [
+        "rig_adapter": "ring_catch",
+        "feet": [
           105,
           225,
           345
         ],
-        "wedge_pads": [
-          "chamber_pad_1_1",
-          "chamber_pad_1_2",
-          "chamber_pad_1_3"
-        ],
+        "level_contact": {
+          "lift": 0.05,
+          "seat": 0.3,
+          "rests": [
+            "chamber_pad_1_1",
+            "chamber_pad_1_2",
+            "chamber_pad_1_3"
+          ]
+        },
         "rig_clearance": 3.215,
         "sweep_rig": true,
         "rack_contacts": [],
@@ -10287,16 +10292,21 @@
             0.08463383
           ]
         ],
-        "wedge_feet": [
+        "rig_adapter": "ring_catch",
+        "feet": [
           105,
           225,
           345
         ],
-        "wedge_pads": [
-          "chamber_pad_2_1",
-          "chamber_pad_2_2",
-          "chamber_pad_2_3"
-        ],
+        "level_contact": {
+          "lift": 0.05,
+          "seat": 0.3,
+          "rests": [
+            "chamber_pad_2_1",
+            "chamber_pad_2_2",
+            "chamber_pad_2_3"
+          ]
+        },
         "rig_clearance": 3.215,
         "sweep_rig": true,
         "rack_contacts": [],

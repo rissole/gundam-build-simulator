@@ -71,6 +71,8 @@ func end_transform(frame: Transform3D, index: int) -> Transform3D:return _crane(
 func cable_position(frame: Transform3D, index: int) -> Vector3:return _crane().default_cable_position(frame,index)
 ## Shapes that travel with the load, in its frame.
 func transport_shapes() -> Array[Dictionary]:return []
+## What is drawn on the load but by this equipment, as [mesh, its pose in the load's frame].
+func lifted_visuals() -> Array:return []
 ## Bodies the loaded sweep between two poses ignores.
 func sweep_exclusions(_from: Transform3D, _to: Transform3D) -> Array[RID]:return []
 ## Follow a crane refresh.

@@ -2,8 +2,32 @@ extends "res://tests/kit/chamber_bench.gd"
 
 func run() -> void:
 	await begin()
+	await early_page()
 	await test_catch()
 	finish("CHAMBER_CATCH")
+
+## The wedge ring's page opened first: it waits, lights nothing of its own, and the crane says
+## what is missing with its place on the ring lit.
+func early_page() -> void:
+	game.manual_progress.pin(build,1)
+	await frames(4)
+	var wedge: String = latch.rings[build].wedge
+	var crane: Node = game.equipment.get_equipment("service_crane")
+	expect(game.manual_progress.status(build,1)=="locked" and not latch.ghost.visible and game.manual_control_guidance.asked_entries().is_empty() and (crane.task!=latch.rings[build].task or crane_marks()==0),"page 2 opened first waits and lights nothing: "+str([game.manual_progress.status(build,1),latch.ghost.visible,crane.task,crane_marks()]))
+	expect(latch.start_error(wedge)==latch.UNFINISHED and _next_lit()=="BP-152","no wedge ring yet, and the catch pin's place is lit: "+latch.start_error(wedge)+" "+_next_lit())
+	expect(latch.action_error("pull:"+build)=="Fit the pull knob" and _next_lit("pull:"+build)=="BP-152","nor a pull, with the same place lit: "+latch.action_error("pull:"+build))
+	game.manual_progress.pin(build,0)
+	await frames(4)
+
+## Which piece's place the refusal lights: `asked` is a control, or "" for the wedge ring's trip.
+func _next_lit(asked := "") -> String:
+	var words: String = latch.start_error(latch.rings[build].wedge) if asked.is_empty() else latch.action_error(asked)
+	var lit: Array = game.equipment.answer_controls(words)
+	if lit.size()!=1 or lit[0].node!=game.assembly_node(build):return ""
+	for key in latch.rings[build].groups:
+		for sid in latch.rings[build].groups[key]:
+			if lit[0].point.is_equal_approx(game.slot_pose(build,sid).origin):return key.get_slice("@",0)
+	return ""
 
 func test_catch() -> void:
 	await pose_to(station,Basis(Vector3.UP,-3*PI/4))
@@ -11,8 +35,17 @@ func test_catch() -> void:
 		if not await fit_group(group):return
 	if not await stroke(false):return
 	await round_trip(0)
-	if not await stroke(true):return
+	expect(latch.start_error(latch.rings[build].wedge)==latch.PULL,"the pull is asked for before the dowel")
 	if not await fit_group("D-10030"):return
+	# With the dowel in first the wedge ring's page opens before the pull.
+	game.manual_progress.pin(build,1)
+	await frames(4)
+	expect(game.manual_progress.status(build,1)!="locked" and not latch.ghost.visible,"page 2 opens, with no level place while the catch is untried")
+	var asked: Array = game.manual_control_guidance.asked_entries()
+	expect(asked.size()==1 and asked[0].action=="pull:"+build,"the pull is lit instead: "+str(asked.map(func(entry):return entry.action)))
+	game.manual_progress.pin(build,0)
+	await frames(4)
+	if not await stroke(true):return
 	expect(page_done(build,0),"the tested catch and dowel finish the first page")
 	game.manual_progress.pin(build,1)
 	await frames(4)
@@ -37,35 +70,3 @@ func test_catch() -> void:
 	bad[build].made.erase("pull")
 	expect(not latch.validate(bad).is_empty(),"reject a level ring with an unproved catch")
 	await round_trip(1)
-
-func stroke(full: bool) -> bool:
-	var state: Dictionary = latch.rings[build]
-	expect(guide_at("pull",false),"the catch has an amber pull target")
-	var selected := false
-	for x in [0.0,-.35,.35,-.7,.7]:
-		var entries: Array = latch._entries(build,"pull")
-		if entries.is_empty():break
-		await aim("knob",entries[0].point,front(station,x))
-		if aimed("equipment","action","pull:"+build):selected=true;break
-	expect(selected and game.player.is_on_floor(),"pull the catch from the floor: "+told()+" "+shown())
-	if not selected:return false
-	var pin: MeshInstance3D = latch._mesh(build,"BP-152")
-	var spring: MeshInstance3D = latch._mesh(build,"BP-153")
-	var rest := pin.position
-	driver.click()
-	await frames(1)
-	var event := InputEventMouseMotion.new()
-	var axis: Vector3 = game.runtime.node(build).global_basis*latch.OUT
-	var view: Basis = game.camera.global_basis
-	var toward := Vector2(axis.dot(view.x),-axis.dot(view.y))
-	event.relative = (toward.normalized() if toward.length()>.25 else Vector2.DOWN)*(58.0 if full else 24.0)
-	game.automation.send(event)
-	await frames(2)
-	expect(guide_at("pull",full),"green at full stroke only")
-	expect(not state.made.has("pull"),"wait for release")
-	expect(is_equal_approx(pin.position.distance_to(rest),.0135 if full else .00675) and spring.basis.determinant()<.8,"the spring compresses under the pin")
-	driver.click(MOUSE_BUTTON_LEFT,false,false)
-	await frames(12)
-	expect(pin.position.is_equal_approx(rest) and is_equal_approx(spring.basis.determinant(),1.0),"spring and catch return")
-	expect(state.made.has("pull")==full,"only a full pull proves the catch")
-	return state.made.has("pull")==full

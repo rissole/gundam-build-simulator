@@ -246,6 +246,7 @@ ROUTINE = (
     'knee_cylinder_bench_test',  # A knee cylinder built from its bare rod by real input: every place seen from the floor, the far side rolled round by a click.
     'chamber_ride_test',
     'chamber_wedge_test',
+    'chamber_second_test',  # The second chamber ring on stand H by hand: its catch pulled, turned level, its four screws in.
     'chamber_carry_test',
     'chamber_catch_test',
     'chamber_bed_test',
@@ -354,6 +355,7 @@ STAGED = {
     'chamber_haul_test': 'booster_chambers',
     'chamber_ride_test': 'booster_rings',
     'chamber_wedge_test': 'booster_rings',
+    'chamber_second_test': 'booster_rings',
     'core_pages_lit_test': 'core_shell',
     'core_crane_ends_test': 'core',
     'core_clamps_input_test': 'core_shell',

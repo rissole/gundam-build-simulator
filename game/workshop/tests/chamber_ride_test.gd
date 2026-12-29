@@ -6,9 +6,32 @@ extends "res://tests/kit/crane_ride_check.gd"
 func run() -> void:
 	if await begin("booster_rings"):
 		bind()
+		check_marks()
 		for i in [1,2]:
 			if not await deliver(i):break
 	finish_as("CHAMBER_RIDE")
+
+## The plates that mark a waiting lift lie on it, for every lift of the crane.
+func check_marks() -> void:
+	var now: String=crane.task
+	var bare := []
+	for key in crane.tasks:
+		crane._select_route(key)
+		var lying: Dictionary=ride.marks.poses()
+		for id in crane.POINT_IDS:
+			if not lying.has(id):bare.append(key+"/"+id)
+	expect(crane.tasks.size()>50 and bare.is_empty(),"every lift has its pickup marks on the load: "+str(bare))
+	crane._select_route(now)
+	crane._refresh()
+
+## Lit over the waiting ring, each plate has the ring itself close under it.
+func plates_lie(key: String, label: String) -> void:
+	var lit: Array=crane.markers.values().filter(func(mark):return mark.visible and mark.material_override==ride.glow)
+	expect(lit.size()==3,label+"three pickup marks light: "+str(lit.size()))
+	var body: PhysicsBody3D=crane.stock_bodies[crane.tasks[key].load_uid]
+	for mark: Node3D in lit:
+		var hit: Dictionary=game.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(mark.global_position+Vector3.UP*.1,mark.global_position+Vector3.DOWN*.1,body.collision_layer))
+		expect(hit.get("collider")==body and absf(hit.position.y-mark.global_position.y)<.02,label+"a mark lies on the ring: "+str(mark.global_position)+" "+str(hit.get("position")))
 
 func deliver(i: int) -> bool:
 	var key := "wedge_"+str(i)
@@ -18,7 +41,9 @@ func deliver(i: int) -> bool:
 	var error: String = game.automation.suspend_at_station(owner,definition.only_station)
 	expect(error.is_empty(),owner+" hangs on the assigned stand: "+error)
 	if not error.is_empty():return false
-	expect(not crane._ready_error(key).is_empty(),key+" cannot be collected before the catch and dowel")
+	var why: String = crane._ready_error(key)
+	var lit: Array = game.equipment.answer_controls(why)
+	expect(not why.is_empty() and lit.size()==1 and lit[0].node==game.assembly_node(owner),key+" cannot be collected before the catch and dowel, and the screw ring is lit: "+why)
 	for sid in definition.manual[0].slots:stages._fill(owner,[sid])
 	var latch: Node = game.equipment.get_equipment("ring_catch")
 	latch.pull(owner,1.0)
@@ -29,6 +54,7 @@ func deliver(i: int) -> bool:
 	error=await teleport_to_crane()
 	expect(error.is_empty() and ride.rider()!=null and crane.task==key,label+"teleport aboard: "+error)
 	if not error.is_empty() or crane.task!=key:return false
+	plates_lie(key,label)
 	expect(crane.hardware_count()==0 and crane.fastener_slots.size()==4,label+"the catch screws do not retain the wedge")
 	driver.look(ride.operate_cap.global_position)
 	expect(game.target.get("action")=="ride:operate",label+"aim at Operate")
@@ -98,10 +124,11 @@ func deliver(i: int) -> bool:
 
 func check_feet(label: String, extended: bool) -> void:
 	var lip: Vector3=crane.load_pose().origin-Vector3(.0223976,.0129657,-.0008647)
+	var shoes: RefCounted=game.equipment.get_equipment("ring_catch").shoes
 	expect(crane.END_IDS.size()==3,label+"three feet")
 	for id in crane.END_IDS:
-		var foot: MeshInstance3D=crane.feet[id]
-		var edge: Vector3=foot.global_transform*(crane.WEDGE_FOOT*Vector3(.5,.5,0))-lip
+		var foot: MeshInstance3D=shoes.feet[id]
+		var edge: Vector3=foot.global_transform*(shoes.FOOT*Vector3(.5,.5,0))-lip
 		var radius := Vector2(edge.x,edge.z).length()
 		expect(foot.is_visible_in_tree() and absf(radius-(.452 if extended else .350))<.0001 and absf(edge.y-(0 if extended else -.004))<.0001,
 			label+id+(" under the lip" if extended else " clear of the lip")+": "+str(edge))

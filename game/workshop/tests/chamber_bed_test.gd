@@ -17,6 +17,7 @@ func run() -> void:
 		var lip: float = flare.global_position.y-.295
 		expect(at(id)=="support:"+id.replace("booster_chamber","chamber_bed") and absf(lip-.44)<.0005,id+": the flare stands on its pads: %.4f"%lip)
 		expect(tracked()==[id,0],"the manual comes to "+id+": "+str(tracked()))
+		await empty_handed(flare)
 		if id==CHAMBERS[1]:await supply_far_half()
 		for page in game.runtime.definition(id).manual.size():
 			if not await page_on(page):finish("CHAMBER_BED");return
@@ -26,6 +27,14 @@ func run() -> void:
 	expect(game.model.integrity_errors().is_empty(),"every piece is in one place: "+str(game.model.integrity_errors()))
 	expect(tracked()[0]=="chest","the manual goes on to the backpack: "+str(tracked()))
 	finish("CHAMBER_BED")
+
+## The flare stays on its bed: hands are offered nothing there, and nothing without a name.
+func empty_handed(flare: Node3D) -> void:
+	await aim("beside the low bed, at the flare",flare.global_position+Vector3.DOWN*.15,Vector3(flare.global_position.x,.025,SOUTH+.6))
+	var met := target()
+	driver.tap(KEY_E)
+	await frames(4)
+	expect(not game.model.hands_occupied() and at(build).begins_with("support:") and shown().find("E ")<0,"empty-handed at the flare: "+str(met.get("type",""))+" '"+shown()+"' '"+toast()+"'")
 
 func tracked() -> Array:
 	var step: Dictionary = game.manual_progress.tracked()
