@@ -1,10 +1,7 @@
 extends "res://tests/kit/leg_engine_bench.gd"
 ## WB3. The lower fuel ring and the armour ring, the two widest pieces the hands carry to the
 ## low bed, walked there from aisle 8 by the keys with everything before them on its benches.
-const WAY_SOUTH := 16.3
-## Out of the aisle first: the arm cart stands across its mouth.
-const AISLE := 17.40
-const OUT := -7.6
+const WAY_SOUTH := 17.40
 ## North of the low bed and south of where the parts trolley waits.
 const WAY_WEST := .5
 
@@ -32,8 +29,6 @@ func hauled(sid: String, before: Array) -> bool:
 	if not await stride(body,KEY_S,Vector3.AXIS_X,18.375):return false
 	driver.look_angles(PI)
 	await caught_up(body)
-	if not await stride(body,KEY_D,Vector3.AXIS_X,AISLE):return false
-	if not await stride(body,KEY_W,Vector3.AXIS_Z,OUT):return false
 	if not await stride(body,KEY_D,Vector3.AXIS_X,WAY_SOUTH):return false
 	if not await stride(body,KEY_W,Vector3.AXIS_Z,WAY_WEST):return false
 	driver.look_angles(PI/2)

@@ -31,10 +31,8 @@ func walk_frame() -> void:
 	driver.look_angles(PI)
 	await caught_up(body)
 	if not await step_to(body,KEY_D,Vector3.AXIS_X,17.40):return
-	if not await step_to(body,KEY_W,Vector3.AXIS_Z,-7.6):return
-	if not await step_to(body,KEY_D,Vector3.AXIS_X,16.1):return
 	if not await step_to(body,KEY_W,Vector3.AXIS_Z,.50):return
-	if not await step_to(body,KEY_D,Vector3.AXIS_X,15.9):return
+	if not await step_to(body,KEY_D,Vector3.AXIS_X,17.20):return
 	if not await step_to(body,KEY_W,Vector3.AXIS_Z,2.93):return
 	driver.look_angles(-PI/2)
 	await caught_up(body)

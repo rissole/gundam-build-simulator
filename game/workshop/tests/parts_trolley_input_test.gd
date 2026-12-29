@@ -22,7 +22,7 @@ func run() -> void:
 	# Beside the foot's work.
 	await journey("the foot",Vector3(12.0,0,.6))
 	await fitting()
-	await journey("the benches",Vector3(18.84,0,.5))
+	await journey("the benches",Vector3(19.75,0,.5))
 	await at_the_bench()
 	await wedged()
 	print("TROLLEY_US ",worst)
@@ -98,7 +98,7 @@ func fitting() -> void:
 func at_the_bench() -> void:
 	var error: String=game.automation.suspend_at_station("adapter","prep9")
 	expect(error.is_empty(),"the adapter stands on its bench: "+error)
-	var there:=Vector3(20.34,0,.9)
+	var there:=Vector3(21.25,0,.9)
 	var bushing:=await take_off(BUSHING)
 	if bushing.is_empty() or not await fit("adapter",BUSHING_SLOT,bushing,there):return
 	expect(game.model.integrity_errors().is_empty() and trolley.kinds()=={BELOW:1},"the model is sound and the rest is still on it: "+str(trolley.kinds()))

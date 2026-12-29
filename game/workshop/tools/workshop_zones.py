@@ -39,15 +39,13 @@ CLOSED, WALKWAY = .05, .75
 # floor rectangles. Ranks: 0 storage, 1 module build, 2 limbs, 3 final assembly.
 ZONES = {
     "parts_hall": dict(title="Parts hall", rank=0, rects=[(-12.1, 12.2, -8.85, -.6)]),
-    "staging": dict(title="Staging", rank=0, rects=[(12.6, 21.29, -8.85, .2)]),
+    "staging": dict(title="Staging", rank=0, rects=[(12.6, 25.85, -8.85, .2)]),
     "stores": dict(title="Module stores", rank=0, rects=[(-11.4, -3.2, 1.2, 15.8)]),
     "assembly_stores": dict(title="Assembly stores", rank=0, rects=[(-13.85, -2.1, 23.6, 38.85), (-2.1, 3.3, 28.2, 38.85)]),
     "structural_stock": dict(title="Structural stock", rank=0, rects=[(-11.4, -2.1, 17.4, 23.6)]),
-    "foot": dict(title="Foot Bay", rank=1, rects=[(8.85, 22.29, 1.2, 6.7), (22.29, 22.405, 1.2, 2.2), (22.29, 25.85, 3.5, 6.7), (8.85, 12.0, 6.7, 7.8), (17.6, 25.85, 6.7, 7.8)]),
+    "foot": dict(title="Foot Bay", rank=1, rects=[(8.85, 25.85, 1.2, 6.7), (8.85, 12.0, 6.7, 7.8), (17.6, 25.85, 6.7, 7.8)]),
     "module": dict(title="Heavy Module Bay", rank=1, rects=[(-2.1, 8.75, 1.2, 21.2)]),
     "limb": dict(title="Limb Bay", rank=2, rects=[(10.6, 18.8, 7.8, 21.2), (12.0, 17.6, 6.7, 7.8)]),
-    # The mast, and the lane its hand bench rolls out along, with the floor its player stands on behind the bar.
-    "arm_mast": dict(title="Arm mast", rank=2, rects=[(21.29, 25.85, -8.85, .2), (22.405, 25.85, .2, 2.2), (22.29, 25.85, 2.2, 3.5)]),
     "leg_parking": dict(title="Leg parking", rank=2, rects=[(18.8, 25.85, 7.8, 21.2)]),
     "assembly": dict(title="Final Assembly Bay", rank=3, rects=[(-2.1, 25.85, 22.2, 28.2), (3.3, 25.85, 28.2, 38.85)]),
     "entrance": dict(title="Entrance", rank=0, rects=[(-13.85, -11.4, 1.2, 23.6), (-11.4, -9.4, 15.8, 17.4)]),
@@ -80,7 +78,7 @@ def at(anchor, dx=0, dz=0):
 # Keep-clear walkways (at least 1 m) between zones.
 AISLES = {
     "hall_front": (-12.1, 12.2, -.6, 1.2),
-    "staging_front": (12.2, 22.405, .2, 1.2),  # ends at the arm mast's own floor
+    "staging_front": (12.2, 25.85, .2, 1.2),
     "west_spine": (-3.2, -2.1, 1.2, 17.4),
     "mid_spine": (8.75, 10.6, 7.8, 21.2),
     "assembly_front": (-2.1, 25.85, 21.2, 22.2),
@@ -116,11 +114,6 @@ KEEP_CLEAR = {
     # tall at most; the Foot cradle's ride platform passes over it with its deck at 3.7 m or more.
     "lifting_frame": (6.22, 7.52, 3.8, 5.0),
 }
-
-# The hand bench rolls on floor rails, so it can't close up to its neighbours. Workbench 4's longer end does,
-# 0.03 m from the bench's side; the crane column's foot is a full walkway away. This is its lane.
-HAND_BENCH = dict(body=(22.435, 24.145, .48, 2.82), handles=(22.32, 24.26, 2.40, 2.475))  # where it waits
-KEEP_CLEAR["hand_bench"] = (22.405, 24.175, -1.82, 3.5)
 
 # Violations that stand today -> why. The list only shrinks.
 KNOWN: dict[str, str] = {
@@ -294,10 +287,6 @@ def units(layout, hip):
         bench = unit(b["id"], "foot", b["title"])
         bench.add((b["x0"], b["x1"], b["z0"], b["z1"]), b["top"])
 
-    b = next(b for b in hall["benches"] if b["id"] == "bench_4")
-    assert gap((b["x0"], b["x1"], b["z0"], b["z1"]), HAND_BENCH["body"]) < CLOSED
-    for q in HAND_BENCH.values():
-        unit("hand_bench", "arm_mast").add(q, 2.75)
     stand = W["engine_stand"]
     unit("engine_stand", "foot").add(rect(stand["position"][0], stand["position"][2], .86, .86), 1.45)
     eq = hip["equipment"]
@@ -327,6 +316,8 @@ def units(layout, hip):
     beams = jig["beams"]
     reach = beams["x"] + beams["size"][0] / 2
     foot_jig.add((jig["axis"][0] - reach, jig["axis"][0] + reach, beams["z"][0], beams["z"][1]), 1.2)
+    p = jig["panel"]
+    unit("foot_jig_panel", "foot").add((p[0] + .03, p[0] + .17, p[2] - .95, p[2] + .95), 1.5)
     cradle = layout["crane"]["tasks"]["foot_cradle"]
     at = cradle["source_pose"]["position"]
     xs = [at[0] + c[0] for c in cradle["rack_contacts"]]
