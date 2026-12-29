@@ -23,11 +23,12 @@ print("Stages, in build order. Start one with ./play.command -- --stage=<id>", f
 print("or pick one in the game (on launch, or Esc > Reset to stage).", file=out)
 groups = {group["id"]: group["title"] for group in data["groups"]}
 current = None
+column = max(map(len, ids)) + 1
 for number, stage in enumerate(data["stages"], 1):
     if stage["group"] != current:
         current = stage["group"]
         print(f"\n{groups[current]}", file=out)
-    print(f"  {stage['id']:<17}{number:>2}. {stage['title']}", file=out)
+    print(f"  {stage['id']:<{column}}{number:>2}. {stage['title']}", file=out)
 sys.exit(2 if chosen else 3)
 PYTHON
     # 0: a known stage, so launch it; 3: the list was asked for.
