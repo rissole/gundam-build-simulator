@@ -105,7 +105,8 @@ ROUTINE = (
     'chest_stands_input_test',  # The floor stands by their pedal: up and down, everybody and every machine off the pads first, held while the beam lies on them; saved.
     'chest_beam_crane_input_test',  # The beam channel onto the raised stands, the finished beam off them in its two straps onto the chest, both front ribs.
     'chest_beam_hoist_input_test',  # Shoulder blocks and neck pad into the beam on its stands, by the floor hoist.
-    'chest_beam_back_input_test',  # Back plates against the beam and backpack rails over it on the chest, by the floor hoist.
+    'chest_beam_back_input_test',  # Both back plates against the beam on the chest, by the floor hoist.
+    'chest_beam_rails_input_test',  # Both backpack rails over the beam on the chest, by the floor hoist.
     'chest_beam_hand_input_test',  # Every pin, web, wedge, cap and screw of the shoulder beam by hand, on the stands and on the chest; saved.
     'chest_base_ledges_input_test',  # The chest base's hand-built spine and ledge pages, from the spine nuts to the ledge pins, by real input.
     'chest_base_spine_input_test',  # The chest base's spine blocks and heads flown from the chest rack down over the tie rods, and its front floor, by real input.
@@ -438,6 +439,7 @@ STAGED = {
     'chest_beam_crane_input_test': 'chest_beam',
     'chest_beam_hoist_input_test': 'chest_beam',
     'chest_beam_back_input_test': 'chest_beam',
+    'chest_beam_rails_input_test': 'chest_beam',
     'chest_beam_hand_input_test': 'chest_beam',
     'swap_hands_mount_test': 'chest_mounts',
     'mount_bench_test': 'foot',

@@ -76,7 +76,7 @@ Branch `swarm/CP6`. Slices 1 and 2 are in main (merge 51), slice 3 is on the bra
 - The second CH-227 stands in its rack turned over, as it goes on (`chest_racks.py` `STAYS`, `over`).
 - `Staging.fill` with an empty list fills the whole build: a test that supplies a finished page has to ask first what is open.
 - A platform's side is chosen for the rack; look at the landing too (`beside` in `author_workshop_blockout.py`: the first front rib's hung over the chest).
-- Tests: `chest_stands_`, `chest_beam_crane_`, `_hoist_` (on the stands), `_back_` (on the chest), `_hand_input_test`, `cue_chest_beam`.
+- Tests: `chest_stands_`, `chest_beam_crane_`, `_hoist_` (on the stands), `_back_` and `_rails_` (on the chest), `_hand_input_test`, `cue_chest_beam`.
 
 ## The next slices: where things go
 - Design: `design/torso/chest/parts/skeleton.md`, order in `chest-parts.json` `order`.

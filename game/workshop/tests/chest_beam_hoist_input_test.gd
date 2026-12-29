@@ -1,7 +1,7 @@
 extends "res://tests/chest_ribs_hoist_input_test.gd"
 ## What the floor hoist brings to the shoulder beam on its stands, by real input: both shoulder blocks, off the parts
 ## trolley and pushed into the channel's ends, and the neck pad, let down into it. What it brings to the beam on the
-## chest: chest_beam_back_input_test. Supplied: the crane's flights, what goes in by hand, and the drives.
+## chest: chest_beam_back_input_test and chest_beam_rails_input_test. Supplied: the crane's flights, what goes in by hand, and the drives.
 const STANDS := Vector3(-7.1,0,15.4)
 const JOBS: Array = [
 	["chest_beam","Shoulder blocks","shoulder block",{"ch-222":2}],
@@ -13,8 +13,8 @@ const JOBS: Array = [
 var stands: Node3D
 
 func named() -> String:return "CHEST_BEAM_HOIST_INPUT"
-## The build this case brings to.
-func at_work() -> String:return "chest_beam"
+## The pages this case brings parts to.
+func pages() -> Array:return ["Shoulder blocks","Neck pad"]
 
 func run() -> void:
 	if not await begin("chest_beam"):finish(named());return
@@ -23,7 +23,7 @@ func run() -> void:
 	stands.apply({"version":1,"height":float(stands.data.rise)})
 	expect(game.model.transfer_supported_assembly("chest_beam",game.model.assemblies.chest_beam.location.trim_prefix("support:"),"chest_stands_bed").is_empty(),"the channel lies on the stands")
 	await frames(6)
-	for job in JOBS.filter(func(row):return row[0]==at_work()):
+	for job in JOBS.filter(func(row):return row[1] in pages()):
 		BASE=job[0];page_title=job[1];part=job[2];brought=job[3];first=true
 		off=.95 if part=="neck pad" else .6  # it swings round behind the beam
 		var manual: Array=game.runtime.definition(BASE).manual

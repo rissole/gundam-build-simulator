@@ -668,7 +668,7 @@ def recommend(content: review_rules.Content, aid: str, index: int, stages: list[
         return ROUTINE + f"chest_ribs_{by}_input_test {hand}"
     if stage == "chest_beam":
         by = "crane" if "service_crane" in machines else "hoist" if any(word in page.get("title", "") for word in ("blocks", "pad", "plate", "rail")) else ""
-        return ROUTINE + ("chest_stands_input_test " if index == 0 and aid == "chest_beam" else "") + (f"chest_beam_{'back' if by == 'hoist' and aid == 'chest_base' else by}_input_test " if by else "") + "chest_beam_hand_input_test"
+        return ROUTINE + ("chest_stands_input_test " if index == 0 and aid == "chest_beam" else "") + (f"chest_beam_{by if by != 'hoist' or aid == 'chest_beam' else 'back' if 'plate' in page.get('title', '') else 'rails'}_input_test " if by else "") + "chest_beam_hand_input_test"
     if machines & RIG_MACHINES and stage == "left_leg_build":
         return ROUTINE + "leg_rig_input_test leg_rig_dock_input_test  (every leg and foot rig control by desktop input)"
     if machines & RIG_MACHINES and stage == "right_leg_build":
