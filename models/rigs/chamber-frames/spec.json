@@ -170,6 +170,7 @@
     },
     "holes": [90, -98.85],
     "hole_at": 0.105,
+    "sleeve_relief": 0.0015,
     "sleeve_y": [-0.05, 0.02]
    },
    "Hook": {
