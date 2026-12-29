@@ -120,8 +120,22 @@ def match(meshes):
                 options = meshes.get(number)
                 if not options:
                     continue
+                bounds = q
+                if number == "HD-734":
+                    # Placed measures the uncut cone. The split plane removes
+                    # one side, including the clearance between the halves.
+                    import copy
+                    bounds = copy.copy(q)
+                    cut = p.cut[0]
+                    points = [q.put(v) for f in cut.faces for v in (f[1] if f[0] == "soft" else f)]
+                    low, high = list(q.lo), list(q.hi)
+                    for i in range(3):
+                        start, end = min(v[i] for v in points), max(v[i] for v in points)
+                        if low[i] < start < high[i]:high[i] = start
+                        if low[i] < end < high[i]:low[i] = end
+                    bounds.lo, bounds.hi = low, high
                 def miss(mesh):
-                    return box_miss(mesh, mesh.A, mesh.at, q)
+                    return box_miss(mesh, mesh.A, mesh.at, bounds)
                 mesh = min(options, key=miss)
                 errors[number] = max(errors[number], round(1000*miss(mesh), 2))
                 seats[id(q)] = mesh
@@ -226,6 +240,11 @@ def author():
                 if number not in existing:
                     doc["parts"][key] = made[number]
                 rec = dict(family=number, sub=sub, kg=made[number]["kg"], carry=made[number]["carry"])
+                if number == "HD-693" and mesh:
+                    # Three installed routes cut from one reel, each with its own envelope.
+                    route = kind(number, p, mesh)
+                    route["collision_shapes"][0]["size"] = flat([q.hi[i]-q.lo[i] for i in (0, 2, 1)])
+                    rec.update(collision_shapes=route["collision_shapes"], kg=route["kg"])
                 if mesh:
                     rec.update(model=mesh.model, node=mesh.node,
                                position=local([mesh.at[0]+dx, *mesh.at[1:]]), quaternion=to_quaternion(mesh.A))

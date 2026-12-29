@@ -117,7 +117,7 @@ func head_models(stock: Dictionary) -> void:
 		if not mesh.get_aabb().is_equal_approx(model.pieces[0].mesh.get_aabb()):wrong.append("bounds "+uid)
 		var key: String = doc.shared_kinds.get(record.family,record.family.to_lower())
 		if doc.parts.has(key):
-			var size: Array = doc.parts[key].collision_shapes[0].size
+			var size: Array = record.get("collision_shapes",doc.parts[key].collision_shapes)[0].size
 			var gap := (mesh.get_aabb().size-Vector3(size[0],size[1],size[2])).abs()
 			if maxf(gap.x,maxf(gap.y,gap.z)) > .002:wrong.append("size "+uid)
 		for i in mesh.get_surface_count():
