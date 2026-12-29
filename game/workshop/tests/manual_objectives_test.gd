@@ -143,6 +143,7 @@ func run() -> void:
 	commands["mount_latch"] = preload("res://scripts/mount_latch.gd").LABELS.keys()
 	commands["eye_drive"] = preload("res://scripts/eye_drive.gd").LABELS.keys()
 	commands["range_drive"] = preload("res://scripts/range_drive.gd").LABELS.keys()
+	commands["finger_drive"] = preload("res://scripts/finger_drive.gd").LABELS.keys()
 	commands["band_handle"] = preload("res://scripts/band_handle.gd").LABELS.keys()
 	commands["engine_crank"] = preload("res://scripts/engine_crank.gd").LABELS.keys()
 	commands["knee_ram"] = preload("res://scripts/knee_ram.gd").command_ids()

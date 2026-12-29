@@ -94,6 +94,7 @@ ROUTINE = (
     'chest_base_deck_input_test',  # The chest base's hand-built floor pages over the player's head, from the side floors to the kerb screws, by real input.
     'chest_base_down_input_test',  # The finished chest base lowered by hand with the lift, walked on, its last pages from above, and up again with the player on it.
     "eye_bench_test",
+    "finger_plates_test",
     "range_foot_test",
     "range_mast_test",
     "range_hinge_test",
@@ -437,6 +438,7 @@ STAGED = {
     'mount_deck_test': 'chest_mounts',
     'swap_hands_mount_test': 'chest_mounts',
     "eye_bench_test": "head_eye",
+    "finger_plates_test": "foot",
     "range_foot_test": "head_range",
     "range_mast_test": "head_range",
     "range_hinge_test": "head_range",

@@ -297,6 +297,13 @@
       "you_do": "Build the range finder and try the folding mast."
     },
     {
+      "id": "arm_finger",
+      "title": "Robot finger",
+      "group": "arms",
+      "modules": ["left_arm"],
+      "you_do": "Build a finger and curl it with the crank."
+    },
+    {
       "id": "complete",
       "title": "Robot structure complete",
       "group": "finished",

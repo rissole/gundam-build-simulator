@@ -1,0 +1,6248 @@
+{
+  "version": 1,
+  "models": {
+    "drawings": "res://assets/arms/drawings.glb",
+    "arms_finger_ends": "res://assets/arms/arms_finger_ends.glb",
+    "arms_finger_bones": "res://assets/arms/arms_finger_bones.glb",
+    "arms_finger_armour": "res://assets/arms/arms_finger_armour.glb"
+  },
+  "parts": {
+    "ar-541": {
+      "family": "AR-541",
+      "variant": "arm",
+      "title": "AR-541 · Drive plate",
+      "short_title": "Drive plate",
+      "finish": "dark",
+      "carry_class": "hand",
+      "carry": "hand",
+      "kg": 0.8065,
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.015,
+            0.15,
+            0.159
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "ar-542": {
+      "family": "AR-542",
+      "variant": "arm",
+      "title": "AR-542 · Worm bush",
+      "short_title": "Worm bush",
+      "finish": "brass",
+      "carry_class": "pocket",
+      "carry": "pocket",
+      "kg": 0.068,
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.019,
+            0.038,
+            0.038
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "ar-543": {
+      "family": "AR-543",
+      "variant": "arm",
+      "title": "AR-543 · Turn sensor",
+      "short_title": "Turn sensor",
+      "finish": "green",
+      "carry_class": "pocket",
+      "carry": "pocket",
+      "kg": 0.0103,
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.035,
+            0.019,
+            0.019
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "ar-544": {
+      "family": "AR-544",
+      "variant": "arm",
+      "title": "AR-544 · Finger motor",
+      "short_title": "Finger motor",
+      "finish": "dark",
+      "carry_class": "pocket",
+      "carry": "pocket",
+      "kg": 1.9317,
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.122,
+            0.056,
+            0.0625
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "ar-545": {
+      "family": "AR-545",
+      "variant": "arm",
+      "title": "AR-545 · Worm",
+      "short_title": "Worm",
+      "finish": "frame",
+      "carry_class": "pocket",
+      "carry": "pocket",
+      "kg": 1.093,
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.187,
+            0.0504,
+            0.0504
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "ar-546": {
+      "family": "AR-546",
+      "variant": "arm",
+      "title": "AR-546 · Motor gear",
+      "short_title": "Motor gear",
+      "finish": "frame",
+      "carry_class": "pocket",
+      "carry": "pocket",
+      "kg": 0.0814,
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.011,
+            0.039959,
+            0.039667
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "ar-547": {
+      "family": "AR-547",
+      "variant": "arm",
+      "title": "AR-547 · Worm gear",
+      "short_title": "Worm gear",
+      "finish": "brass",
+      "carry_class": "pocket",
+      "carry": "pocket",
+      "kg": 0.4419,
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.011,
+            0.091872,
+            0.091872
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "ar-567": {
+      "family": "AR-567",
+      "variant": "arm",
+      "title": "AR-567 · Spring ring Ø16",
+      "short_title": "Spring ring Ø16",
+      "finish": "frame",
+      "carry_class": "pocket",
+      "carry": "pocket",
+      "kg": 0.0031,
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.0012,
+            0.026,
+            0.026
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "ar-548": {
+      "family": "AR-548",
+      "variant": "arm",
+      "title": "AR-548 · Dark quadrant",
+      "short_title": "Dark quadrant",
+      "finish": "dark",
+      "carry_class": "hand",
+      "carry": "hand",
+      "kg": 2.44,
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.11,
+            0.173403,
+            0.06
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "ar-550": {
+      "family": "AR-550",
+      "variant": "arm",
+      "title": "AR-550 · Bridge",
+      "short_title": "Bridge",
+      "finish": "dark",
+      "carry_class": "pocket",
+      "carry": "pocket",
+      "kg": 2.4993,
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.15,
+            0.03,
+            0.224
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "ar-549": {
+      "family": "AR-549",
+      "variant": "arm",
+      "title": "AR-549 · Lead ring",
+      "short_title": "Lead ring",
+      "finish": "rubber",
+      "carry_class": "pocket",
+      "carry": "pocket",
+      "kg": 0.0087,
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.022,
+            0.03,
+            0.022
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "ar-553": {
+      "family": "AR-553",
+      "variant": "arm",
+      "title": "AR-553 · Side cheek, tip",
+      "short_title": "Side cheek, tip",
+      "finish": "dark",
+      "carry_class": "hand",
+      "carry": "hand",
+      "kg": 5.6138,
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.2,
+            0.285,
+            0.062
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "ar-554": {
+      "family": "AR-554",
+      "variant": "arm",
+      "title": "AR-554 · Ear bush",
+      "short_title": "Ear bush",
+      "finish": "brass",
+      "carry_class": "pocket",
+      "carry": "pocket",
+      "kg": 0.2166,
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.06,
+            0.06,
+            0.0332
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "ar-552": {
+      "family": "AR-552",
+      "variant": "arm",
+      "title": "AR-552 · Side cheek, middle",
+      "short_title": "Side cheek, middle",
+      "finish": "dark",
+      "carry_class": "hand",
+      "carry": "hand",
+      "kg": 8.8739,
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.2,
+            0.57,
+            0.062
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "ar-551": {
+      "family": "AR-551",
+      "variant": "arm",
+      "title": "AR-551 · Side cheek, first",
+      "short_title": "Side cheek, first",
+      "finish": "dark",
+      "carry_class": "hand",
+      "carry": "hand",
+      "kg": 10.7036,
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.2,
+            0.69,
+            0.062
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "ar-555": {
+      "family": "AR-555",
+      "variant": "arm",
+      "title": "AR-555 · Finger foot",
+      "short_title": "Finger foot",
+      "finish": "dark",
+      "carry_class": "hand",
+      "carry": "hand",
+      "kg": 22.197,
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.278,
+            0.235,
+            0.264
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "ar-556": {
+      "family": "AR-556",
+      "variant": "arm",
+      "title": "AR-556 · Hinge pin",
+      "short_title": "Hinge pin",
+      "finish": "frame",
+      "carry_class": "pocket",
+      "carry": "pocket",
+      "kg": 1.6848,
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.044,
+            0.044,
+            0.2615
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "r-32": {
+      "family": "R-32",
+      "variant": "arm",
+      "title": "R-32 · Spring ring Ø32",
+      "short_title": "Spring ring Ø32",
+      "finish": "frame",
+      "carry_class": "pocket",
+      "carry": "pocket",
+      "kg": 0.0093,
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.044,
+            0.044,
+            0.0014
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "ar-557": {
+      "family": "AR-557",
+      "variant": "arm",
+      "title": "AR-557 · Finger lead",
+      "short_title": "Finger lead",
+      "finish": "ochre",
+      "carry_class": "hand",
+      "carry": "hand",
+      "kg": 0.2064,
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.019,
+            1.268,
+            0.01807
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "ar-558": {
+      "family": "AR-558",
+      "variant": "arm",
+      "title": "AR-558 · Shoe, first",
+      "short_title": "Shoe, first",
+      "finish": "dark",
+      "carry_class": "hand",
+      "carry": "hand",
+      "kg": 3.8491,
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.064,
+            0.27,
+            0.25
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "ar-559": {
+      "family": "AR-559",
+      "variant": "arm",
+      "title": "AR-559 · Grip pad",
+      "short_title": "Grip pad",
+      "finish": "rubber",
+      "carry_class": "pocket",
+      "carry": "pocket",
+      "kg": 0.4528,
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.038,
+            0.06,
+            0.244
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "ar-560": {
+      "family": "AR-560",
+      "variant": "arm",
+      "title": "AR-560 · Shoe, middle",
+      "short_title": "Shoe, middle",
+      "finish": "dark",
+      "carry_class": "hand",
+      "carry": "hand",
+      "kg": 2.3948,
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.034,
+            0.182,
+            0.25
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "ar-562": {
+      "family": "AR-562",
+      "variant": "arm",
+      "title": "AR-562 · Fingertip",
+      "short_title": "Fingertip",
+      "finish": "dark",
+      "carry_class": "hand",
+      "carry": "hand",
+      "kg": 7.374,
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.2255,
+            0.169939,
+            0.256
+          ],
+          "position": [
+            -5e-05,
+            -0.00053,
+            0.0
+          ]
+        }
+      ]
+    },
+    "ar-568": {
+      "family": "AR-568",
+      "variant": "arm",
+      "title": "AR-568 · Knuckle cover",
+      "short_title": "Knuckle cover",
+      "finish": "dark",
+      "carry_class": "hand",
+      "carry": "hand",
+      "kg": 1.3477,
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.2,
+            0.198,
+            0.273
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "ar-563": {
+      "family": "AR-563",
+      "variant": "arm",
+      "title": "AR-563 · Back plate, first",
+      "short_title": "Back plate, first",
+      "finish": "ivory",
+      "carry_class": "hand",
+      "carry": "hand",
+      "kg": 13.0846,
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.148,
+            0.484,
+            0.236
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "ar-564": {
+      "family": "AR-564",
+      "variant": "arm",
+      "title": "AR-564 · Back plate, middle",
+      "short_title": "Back plate, middle",
+      "finish": "ivory",
+      "carry_class": "hand",
+      "carry": "hand",
+      "kg": 6.189,
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.068,
+            0.371,
+            0.236
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "ar-565": {
+      "family": "AR-565",
+      "variant": "arm",
+      "title": "AR-565 · Tip cover",
+      "short_title": "Tip cover",
+      "finish": "dark",
+      "carry_class": "hand",
+      "carry": "hand",
+      "kg": 5.67,
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.259,
+            0.297,
+            0.273
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    }
+  },
+  "sources": {
+    "AR-541__FG001": {
+      "family": "AR-541",
+      "model": "drawings",
+      "node": "AR-541_3__0",
+      "position": [
+        0.128,
+        -7.64,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 3,
+      "seat": "AR-541@3",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.015,
+            0.15,
+            0.159
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-542__FG001": {
+      "family": "AR-542",
+      "model": "drawings",
+      "node": "AR-542_3__0",
+      "position": [
+        0.126,
+        -7.592,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 3,
+      "seat": "AR-542@3",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.019,
+            0.038,
+            0.038
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-543__FG001": {
+      "family": "AR-543",
+      "model": "drawings",
+      "node": "AR-543_3__0",
+      "position": [
+        0.1175,
+        -7.592,
+        -0.108
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 3,
+      "seat": "AR-543@3",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.035,
+            0.019,
+            0.019
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-541__FG002": {
+      "family": "AR-541",
+      "model": "drawings",
+      "node": "AR-541_2__0",
+      "position": [
+        0.128,
+        -7.24,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 2,
+      "seat": "AR-541@2",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.015,
+            0.15,
+            0.159
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-542__FG002": {
+      "family": "AR-542",
+      "model": "drawings",
+      "node": "AR-542_2__0",
+      "position": [
+        0.126,
+        -7.192,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 2,
+      "seat": "AR-542@2",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.019,
+            0.038,
+            0.038
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-543__FG002": {
+      "family": "AR-543",
+      "model": "drawings",
+      "node": "AR-543_2__0",
+      "position": [
+        0.1175,
+        -7.192,
+        -0.108
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 2,
+      "seat": "AR-543@2",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.035,
+            0.019,
+            0.019
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-541__FG003": {
+      "family": "AR-541",
+      "model": "drawings",
+      "node": "AR-541_1__0",
+      "position": [
+        0.128,
+        -6.72,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 1,
+      "seat": "AR-541@1",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.015,
+            0.15,
+            0.159
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-542__FG003": {
+      "family": "AR-542",
+      "model": "drawings",
+      "node": "AR-542_1__0",
+      "position": [
+        0.126,
+        -6.672,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 1,
+      "seat": "AR-542@1",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.019,
+            0.038,
+            0.038
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-543__FG003": {
+      "family": "AR-543",
+      "model": "drawings",
+      "node": "AR-543_1__0",
+      "position": [
+        0.1175,
+        -6.672,
+        -0.108
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 1,
+      "seat": "AR-543@1",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.035,
+            0.019,
+            0.019
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-544__FG001": {
+      "family": "AR-544",
+      "model": "drawings",
+      "node": "AR-544_3__0",
+      "position": [
+        0.091,
+        -7.654,
+        -0.14325
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 3,
+      "seat": "AR-544@3",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.122,
+            0.056,
+            0.0625
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-544__FG002": {
+      "family": "AR-544",
+      "model": "drawings",
+      "node": "AR-544_2__0",
+      "position": [
+        0.091,
+        -7.254,
+        -0.14325
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 2,
+      "seat": "AR-544@2",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.122,
+            0.056,
+            0.0625
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-544__FG003": {
+      "family": "AR-544",
+      "model": "drawings",
+      "node": "AR-544_1__0",
+      "position": [
+        0.091,
+        -6.734,
+        -0.14325
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 1,
+      "seat": "AR-544@1",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.122,
+            0.056,
+            0.0625
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-545__FG001": {
+      "family": "AR-545",
+      "model": "drawings",
+      "node": "AR-545_3__0",
+      "position": [
+        0.0785,
+        -7.592,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 3,
+      "seat": "AR-545@3",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.187,
+            0.0504,
+            0.0504
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-542__FG004": {
+      "family": "AR-542",
+      "model": "drawings",
+      "node": "AR-542_3b__0",
+      "position": [
+        -0.006,
+        -7.592,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 3,
+      "seat": "AR-542@3b",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.019,
+            0.038,
+            0.038
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-541__FG004": {
+      "family": "AR-541",
+      "model": "drawings",
+      "node": "AR-541_3b__0",
+      "position": [
+        -0.008,
+        -7.64,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 3,
+      "seat": "AR-541@3b",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.015,
+            0.15,
+            0.159
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-546__FG001": {
+      "family": "AR-546",
+      "model": "drawings",
+      "node": "AR-546_3__0",
+      "position": [
+        0.1445,
+        -7.654,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 3,
+      "seat": "AR-546@3",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.011,
+            0.039959,
+            0.039667
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-547__FG001": {
+      "family": "AR-547",
+      "model": "drawings",
+      "node": "AR-547_3__0",
+      "position": [
+        0.1445,
+        -7.592,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 3,
+      "seat": "AR-547@3",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.011,
+            0.091872,
+            0.091872
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-567__FG001": {
+      "family": "AR-567",
+      "model": "drawings",
+      "node": "AR-567_3__0",
+      "position": [
+        0.1516,
+        -7.592,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 3,
+      "seat": "AR-567@3",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.0012,
+            0.026,
+            0.026
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-545__FG002": {
+      "family": "AR-545",
+      "model": "drawings",
+      "node": "AR-545_2__0",
+      "position": [
+        0.0785,
+        -7.192,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 2,
+      "seat": "AR-545@2",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.187,
+            0.0504,
+            0.0504
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-542__FG005": {
+      "family": "AR-542",
+      "model": "drawings",
+      "node": "AR-542_2b__0",
+      "position": [
+        -0.006,
+        -7.192,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 2,
+      "seat": "AR-542@2b",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.019,
+            0.038,
+            0.038
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-541__FG005": {
+      "family": "AR-541",
+      "model": "drawings",
+      "node": "AR-541_2b__0",
+      "position": [
+        -0.008,
+        -7.24,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 2,
+      "seat": "AR-541@2b",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.015,
+            0.15,
+            0.159
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-546__FG002": {
+      "family": "AR-546",
+      "model": "drawings",
+      "node": "AR-546_2__0",
+      "position": [
+        0.1445,
+        -7.254,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 2,
+      "seat": "AR-546@2",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.011,
+            0.039959,
+            0.039667
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-547__FG002": {
+      "family": "AR-547",
+      "model": "drawings",
+      "node": "AR-547_2__0",
+      "position": [
+        0.1445,
+        -7.192,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 2,
+      "seat": "AR-547@2",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.011,
+            0.091872,
+            0.091872
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-567__FG002": {
+      "family": "AR-567",
+      "model": "drawings",
+      "node": "AR-567_2__0",
+      "position": [
+        0.1516,
+        -7.192,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 2,
+      "seat": "AR-567@2",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.0012,
+            0.026,
+            0.026
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-545__FG003": {
+      "family": "AR-545",
+      "model": "drawings",
+      "node": "AR-545_1__0",
+      "position": [
+        0.0785,
+        -6.672,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 1,
+      "seat": "AR-545@1",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.187,
+            0.0504,
+            0.0504
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-542__FG006": {
+      "family": "AR-542",
+      "model": "drawings",
+      "node": "AR-542_1b__0",
+      "position": [
+        -0.006,
+        -6.672,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 1,
+      "seat": "AR-542@1b",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.019,
+            0.038,
+            0.038
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-541__FG006": {
+      "family": "AR-541",
+      "model": "drawings",
+      "node": "AR-541_1b__0",
+      "position": [
+        -0.008,
+        -6.72,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 1,
+      "seat": "AR-541@1b",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.015,
+            0.15,
+            0.159
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-546__FG003": {
+      "family": "AR-546",
+      "model": "drawings",
+      "node": "AR-546_1__0",
+      "position": [
+        0.1445,
+        -6.734,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 1,
+      "seat": "AR-546@1",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.011,
+            0.039959,
+            0.039667
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-547__FG003": {
+      "family": "AR-547",
+      "model": "drawings",
+      "node": "AR-547_1__0",
+      "position": [
+        0.1445,
+        -6.672,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 1,
+      "seat": "AR-547@1",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.011,
+            0.091872,
+            0.091872
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-567__FG003": {
+      "family": "AR-567",
+      "model": "drawings",
+      "node": "AR-567_1__0",
+      "position": [
+        0.1516,
+        -6.672,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 1,
+      "seat": "AR-567@1",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.0012,
+            0.026,
+            0.026
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-548__FG001": {
+      "family": "AR-548",
+      "model": "drawings",
+      "node": "AR-548_3__0",
+      "position": [
+        0.06,
+        -7.487202,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 2,
+      "seat": "AR-548@3",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.11,
+            0.173403,
+            0.06
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-550__FG001": {
+      "family": "AR-550",
+      "model": "arms_finger_ends",
+      "node": "AR-550__001",
+      "position": [
+        0.06,
+        -7.385,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 2,
+      "seat": "AR-550@3",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.15,
+            0.03,
+            0.224
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "H-10030__FG001": {
+      "family": "H-10030",
+      "model": "drawings",
+      "node": "H-10030_3__0",
+      "position": [
+        0.102,
+        -7.404,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 2,
+      "seat": "H-10030@3",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.015,
+            0.04,
+            0.015
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "H-10030__FG002": {
+      "family": "H-10030",
+      "model": "drawings",
+      "node": "H-10030_3__1",
+      "position": [
+        0.018,
+        -7.404,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 2,
+      "seat": "H-10030@3",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.015,
+            0.04,
+            0.015
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-549__FG001": {
+      "family": "AR-549",
+      "model": "drawings",
+      "node": "AR-549_3__0",
+      "position": [
+        0.084,
+        -7.385,
+        -0.185
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 2,
+      "seat": "AR-549@3",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.022,
+            0.03,
+            0.022
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-548__FG002": {
+      "family": "AR-548",
+      "model": "drawings",
+      "node": "AR-548_2__0",
+      "position": [
+        0.06,
+        -7.087202,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 1,
+      "seat": "AR-548@2",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.11,
+            0.173403,
+            0.06
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-550__FG002": {
+      "family": "AR-550",
+      "model": "arms_finger_ends",
+      "node": "AR-550__002",
+      "position": [
+        0.06,
+        -6.985,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 1,
+      "seat": "AR-550@2",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.15,
+            0.03,
+            0.224
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "H-10030__FG003": {
+      "family": "H-10030",
+      "model": "drawings",
+      "node": "H-10030_2__0",
+      "position": [
+        0.102,
+        -7.004,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 1,
+      "seat": "H-10030@2",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.015,
+            0.04,
+            0.015
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "H-10030__FG004": {
+      "family": "H-10030",
+      "model": "drawings",
+      "node": "H-10030_2__1",
+      "position": [
+        0.018,
+        -7.004,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 1,
+      "seat": "H-10030@2",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.015,
+            0.04,
+            0.015
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-549__FG002": {
+      "family": "AR-549",
+      "model": "drawings",
+      "node": "AR-549_2__0",
+      "position": [
+        0.084,
+        -6.985,
+        -0.185
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 1,
+      "seat": "AR-549@2",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.022,
+            0.03,
+            0.022
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-553__FG001": {
+      "family": "AR-553",
+      "model": "arms_finger_bones",
+      "node": "AR-553__001",
+      "position": [
+        0.06,
+        -7.5775,
+        -0.241
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 3,
+      "seat": "AR-553",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.2,
+            0.285,
+            0.062
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-553__FG002": {
+      "family": "AR-553",
+      "model": "arms_finger_bones",
+      "node": "AR-553__004",
+      "position": [
+        0.06,
+        -7.5775,
+        -0.039
+      ],
+      "quaternion": [
+        0.0,
+        1.0,
+        0.0,
+        1e-07
+      ],
+      "segment": 3,
+      "seat": "AR-553",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.2,
+            0.285,
+            0.062
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-554__FG001": {
+      "family": "AR-554",
+      "model": "drawings",
+      "node": "AR-554_3__0",
+      "position": [
+        0.06,
+        -7.52,
+        -0.2266
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 3,
+      "seat": "AR-554@3",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.06,
+            0.06,
+            0.0332
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-554__FG002": {
+      "family": "AR-554",
+      "model": "drawings",
+      "node": "AR-554_3__1",
+      "position": [
+        0.06,
+        -7.52,
+        -0.0534
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 3,
+      "seat": "AR-554@3",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.06,
+            0.06,
+            0.0332
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-552__FG001": {
+      "family": "AR-552",
+      "model": "arms_finger_bones",
+      "node": "AR-552__001",
+      "position": [
+        0.06,
+        -7.32,
+        -0.241
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 2,
+      "seat": "AR-552",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.2,
+            0.57,
+            0.062
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-552__FG002": {
+      "family": "AR-552",
+      "model": "arms_finger_bones",
+      "node": "AR-552__003",
+      "position": [
+        0.06,
+        -7.32,
+        -0.039
+      ],
+      "quaternion": [
+        0.0,
+        1.0,
+        0.0,
+        1e-07
+      ],
+      "segment": 2,
+      "seat": "AR-552",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.2,
+            0.57,
+            0.062
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-554__FG003": {
+      "family": "AR-554",
+      "model": "drawings",
+      "node": "AR-554_2__0",
+      "position": [
+        0.06,
+        -7.12,
+        -0.2266
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 2,
+      "seat": "AR-554@2",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.06,
+            0.06,
+            0.0332
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-554__FG004": {
+      "family": "AR-554",
+      "model": "drawings",
+      "node": "AR-554_2__1",
+      "position": [
+        0.06,
+        -7.12,
+        -0.0534
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 2,
+      "seat": "AR-554@2",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.06,
+            0.06,
+            0.0332
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-551__FG001": {
+      "family": "AR-551",
+      "model": "arms_finger_bones",
+      "node": "AR-551__001",
+      "position": [
+        0.06,
+        -6.86,
+        -0.241
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 1,
+      "seat": "AR-551",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.2,
+            0.69,
+            0.062
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-551__FG002": {
+      "family": "AR-551",
+      "model": "arms_finger_bones",
+      "node": "AR-551__002",
+      "position": [
+        0.06,
+        -6.86,
+        -0.039
+      ],
+      "quaternion": [
+        0.0,
+        1.0,
+        0.0,
+        1e-07
+      ],
+      "segment": 1,
+      "seat": "AR-551",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.2,
+            0.69,
+            0.062
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-554__FG005": {
+      "family": "AR-554",
+      "model": "drawings",
+      "node": "AR-554_1__0",
+      "position": [
+        0.06,
+        -6.6,
+        -0.2266
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 1,
+      "seat": "AR-554@1",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.06,
+            0.06,
+            0.0332
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-554__FG006": {
+      "family": "AR-554",
+      "model": "drawings",
+      "node": "AR-554_1__1",
+      "position": [
+        0.06,
+        -6.6,
+        -0.0534
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 1,
+      "seat": "AR-554@1",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.06,
+            0.06,
+            0.0332
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "H-08050__FG001": {
+      "family": "H-08050",
+      "model": "drawings",
+      "node": "H-08050_3n__0",
+      "position": [
+        0.128,
+        -7.698,
+        -0.2152
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 3,
+      "seat": "H-08050@3n",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.012,
+            0.012,
+            0.058
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "H-08050__FG002": {
+      "family": "H-08050",
+      "model": "drawings",
+      "node": "H-08050_3n__1",
+      "position": [
+        0.128,
+        -7.698,
+        -0.0648
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 3,
+      "seat": "H-08050@3n",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.012,
+            0.012,
+            0.058
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "H-08050__FG003": {
+      "family": "H-08050",
+      "model": "drawings",
+      "node": "H-08050_3u__0",
+      "position": [
+        -0.008,
+        -7.698,
+        -0.2152
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 3,
+      "seat": "H-08050@3u",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.012,
+            0.012,
+            0.058
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "H-08050__FG004": {
+      "family": "H-08050",
+      "model": "drawings",
+      "node": "H-08050_3u__1",
+      "position": [
+        -0.008,
+        -7.698,
+        -0.0648
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 3,
+      "seat": "H-08050@3u",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.012,
+            0.012,
+            0.058
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "H-08050__FG005": {
+      "family": "H-08050",
+      "model": "drawings",
+      "node": "H-08050_2n__0",
+      "position": [
+        0.128,
+        -7.298,
+        -0.2152
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 2,
+      "seat": "H-08050@2n",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.012,
+            0.012,
+            0.058
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "H-08050__FG006": {
+      "family": "H-08050",
+      "model": "drawings",
+      "node": "H-08050_2n__1",
+      "position": [
+        0.128,
+        -7.298,
+        -0.0648
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 2,
+      "seat": "H-08050@2n",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.012,
+            0.012,
+            0.058
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "H-08050__FG007": {
+      "family": "H-08050",
+      "model": "drawings",
+      "node": "H-08050_2u__0",
+      "position": [
+        -0.008,
+        -7.298,
+        -0.2152
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 2,
+      "seat": "H-08050@2u",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.012,
+            0.012,
+            0.058
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "H-08050__FG008": {
+      "family": "H-08050",
+      "model": "drawings",
+      "node": "H-08050_2u__1",
+      "position": [
+        -0.008,
+        -7.298,
+        -0.0648
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 2,
+      "seat": "H-08050@2u",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.012,
+            0.012,
+            0.058
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "H-08050__FG009": {
+      "family": "H-08050",
+      "model": "drawings",
+      "node": "H-08050_2f__0",
+      "position": [
+        0.06,
+        -7.385,
+        -0.243
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 2,
+      "seat": "H-08050@2f",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.012,
+            0.012,
+            0.058
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "H-08050__FG010": {
+      "family": "H-08050",
+      "model": "drawings",
+      "node": "H-08050_2f__1",
+      "position": [
+        0.06,
+        -7.385,
+        -0.037
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 2,
+      "seat": "H-08050@2f",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.012,
+            0.012,
+            0.058
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "H-08050__FG011": {
+      "family": "H-08050",
+      "model": "drawings",
+      "node": "H-08050_1n__0",
+      "position": [
+        0.128,
+        -6.778,
+        -0.2152
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 1,
+      "seat": "H-08050@1n",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.012,
+            0.012,
+            0.058
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "H-08050__FG012": {
+      "family": "H-08050",
+      "model": "drawings",
+      "node": "H-08050_1n__1",
+      "position": [
+        0.128,
+        -6.778,
+        -0.0648
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 1,
+      "seat": "H-08050@1n",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.012,
+            0.012,
+            0.058
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "H-08050__FG013": {
+      "family": "H-08050",
+      "model": "drawings",
+      "node": "H-08050_1u__0",
+      "position": [
+        -0.008,
+        -6.778,
+        -0.2152
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 1,
+      "seat": "H-08050@1u",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.012,
+            0.012,
+            0.058
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "H-08050__FG014": {
+      "family": "H-08050",
+      "model": "drawings",
+      "node": "H-08050_1u__1",
+      "position": [
+        -0.008,
+        -6.778,
+        -0.0648
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 1,
+      "seat": "H-08050@1u",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.012,
+            0.012,
+            0.058
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "H-08050__FG015": {
+      "family": "H-08050",
+      "model": "drawings",
+      "node": "H-08050_1f__0",
+      "position": [
+        0.06,
+        -6.985,
+        -0.243
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 1,
+      "seat": "H-08050@1f",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.012,
+            0.012,
+            0.058
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "H-08050__FG016": {
+      "family": "H-08050",
+      "model": "drawings",
+      "node": "H-08050_1f__1",
+      "position": [
+        0.06,
+        -6.985,
+        -0.037
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 1,
+      "seat": "H-08050@1f",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.012,
+            0.012,
+            0.058
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-548__FG003": {
+      "family": "AR-548",
+      "model": "drawings",
+      "node": "AR-548_1__0",
+      "position": [
+        0.06,
+        -6.567202,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 0,
+      "seat": "AR-548@1",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.11,
+            0.173403,
+            0.06
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-555__FG001": {
+      "family": "AR-555",
+      "model": "arms_finger_ends",
+      "node": "AR-555__001",
+      "position": [
+        0.111,
+        -6.5675,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 0,
+      "seat": "AR-555",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.278,
+            0.235,
+            0.264
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "H-10030__FG005": {
+      "family": "H-10030",
+      "model": "drawings",
+      "node": "H-10030_1__0",
+      "position": [
+        0.102,
+        -6.484,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 0,
+      "seat": "H-10030@1",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.015,
+            0.04,
+            0.015
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "H-10030__FG006": {
+      "family": "H-10030",
+      "model": "drawings",
+      "node": "H-10030_1__1",
+      "position": [
+        0.018,
+        -6.484,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 0,
+      "seat": "H-10030@1",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.015,
+            0.04,
+            0.015
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-549__FG003": {
+      "family": "AR-549",
+      "model": "drawings",
+      "node": "AR-549_1__0",
+      "position": [
+        0.084,
+        -6.465,
+        -0.185
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 0,
+      "seat": "AR-549@1",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.022,
+            0.03,
+            0.022
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-556__FG001": {
+      "family": "AR-556",
+      "model": "drawings",
+      "node": "AR-556_3__0",
+      "position": [
+        0.06,
+        -7.52,
+        -0.13975
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 2,
+      "seat": "AR-556@3",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.044,
+            0.044,
+            0.2615
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "R-32__FG001": {
+      "family": "R-32",
+      "model": "drawings",
+      "node": "R-32_3__0",
+      "position": [
+        0.06,
+        -7.52,
+        -0.2664
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 2,
+      "seat": "R-32@3",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.044,
+            0.044,
+            0.0014
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-556__FG002": {
+      "family": "AR-556",
+      "model": "drawings",
+      "node": "AR-556_2__0",
+      "position": [
+        0.06,
+        -7.12,
+        -0.13975
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 1,
+      "seat": "AR-556@2",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.044,
+            0.044,
+            0.2615
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "R-32__FG002": {
+      "family": "R-32",
+      "model": "drawings",
+      "node": "R-32_2__0",
+      "position": [
+        0.06,
+        -7.12,
+        -0.2664
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 1,
+      "seat": "R-32@2",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.044,
+            0.044,
+            0.0014
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-556__FG003": {
+      "family": "AR-556",
+      "model": "drawings",
+      "node": "AR-556_1__0",
+      "position": [
+        0.06,
+        -6.6,
+        -0.13975
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 0,
+      "seat": "AR-556@1",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.044,
+            0.044,
+            0.2615
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "R-32__FG003": {
+      "family": "R-32",
+      "model": "drawings",
+      "node": "R-32_1__0",
+      "position": [
+        0.06,
+        -6.6,
+        -0.2664
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 0,
+      "seat": "R-32@1",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.044,
+            0.044,
+            0.0014
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-557__FG001": {
+      "family": "AR-557",
+      "model": "drawings",
+      "node": "AR-557__0",
+      "position": [
+        0.084,
+        -7.034,
+        -0.185
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 0,
+      "seat": "AR-557",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.019,
+            1.268,
+            0.01807
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-558__FG001": {
+      "family": "AR-558",
+      "model": "drawings",
+      "node": "AR-558__0",
+      "position": [
+        -0.073,
+        -6.844,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 1,
+      "seat": "AR-558",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.064,
+            0.27,
+            0.25
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "H-10040__FG001": {
+      "family": "H-10040",
+      "model": "drawings",
+      "node": "H-10040_1p__0",
+      "position": [
+        -0.036,
+        -6.746,
+        -0.2405
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 1,
+      "seat": "H-10040@1p",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.05,
+            0.015,
+            0.015
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "H-10040__FG002": {
+      "family": "H-10040",
+      "model": "drawings",
+      "node": "H-10040_1p__1",
+      "position": [
+        -0.036,
+        -6.746,
+        -0.0395
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 1,
+      "seat": "H-10040@1p",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.05,
+            0.015,
+            0.015
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-559__FG001": {
+      "family": "AR-559",
+      "model": "drawings",
+      "node": "AR-559_1__0",
+      "position": [
+        -0.111,
+        -6.856,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 1,
+      "seat": "AR-559@1",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.038,
+            0.06,
+            0.244
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-560__FG001": {
+      "family": "AR-560",
+      "model": "drawings",
+      "node": "AR-560__0",
+      "position": [
+        -0.058,
+        -7.32,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 2,
+      "seat": "AR-560",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.034,
+            0.182,
+            0.25
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "H-10040__FG003": {
+      "family": "H-10040",
+      "model": "drawings",
+      "node": "H-10040_2p__0",
+      "position": [
+        -0.036,
+        -7.266,
+        -0.2405
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 2,
+      "seat": "H-10040@2p",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.05,
+            0.015,
+            0.015
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "H-10040__FG004": {
+      "family": "H-10040",
+      "model": "drawings",
+      "node": "H-10040_2p__1",
+      "position": [
+        -0.036,
+        -7.266,
+        -0.0395
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 2,
+      "seat": "H-10040@2p",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.05,
+            0.015,
+            0.015
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-559__FG002": {
+      "family": "AR-559",
+      "model": "drawings",
+      "node": "AR-559_2__0",
+      "position": [
+        -0.081,
+        -7.32,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 2,
+      "seat": "AR-559@2",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.038,
+            0.06,
+            0.244
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-562__FG001": {
+      "family": "AR-562",
+      "model": "arms_finger_ends",
+      "node": "AR-562__001",
+      "position": [
+        0.0478,
+        -7.7145,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 3,
+      "seat": "AR-562",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.2255,
+            0.169939,
+            0.256
+          ],
+          "position": [
+            -5e-05,
+            -0.00053,
+            0.0
+          ]
+        }
+      ]
+    },
+    "H-10040__FG005": {
+      "family": "H-10040",
+      "model": "drawings",
+      "node": "H-10040_3p__0",
+      "position": [
+        -0.036,
+        -7.666,
+        -0.2405
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 3,
+      "seat": "H-10040@3p",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.05,
+            0.015,
+            0.015
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "H-10040__FG006": {
+      "family": "H-10040",
+      "model": "drawings",
+      "node": "H-10040_3p__1",
+      "position": [
+        -0.036,
+        -7.666,
+        -0.0395
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 3,
+      "seat": "H-10040@3p",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.05,
+            0.015,
+            0.015
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-559__FG003": {
+      "family": "AR-559",
+      "model": "drawings",
+      "node": "AR-559_3__0",
+      "position": [
+        -0.071,
+        -7.707,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 3,
+      "seat": "AR-559@3",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.038,
+            0.06,
+            0.244
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-559__FG004": {
+      "family": "AR-559",
+      "model": "drawings",
+      "node": "AR-559_3__1",
+      "position": [
+        -0.071,
+        -7.7685,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 3,
+      "seat": "AR-559@3",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.038,
+            0.06,
+            0.244
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-568__FG001": {
+      "family": "AR-568",
+      "model": "arms_finger_armour",
+      "node": "AR-568__001",
+      "position": [
+        0.061,
+        -6.6,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 0,
+      "seat": "AR-568@1",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.2,
+            0.198,
+            0.273
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-568__FG002": {
+      "family": "AR-568",
+      "model": "arms_finger_armour",
+      "node": "AR-568__002",
+      "position": [
+        0.061,
+        -7.12,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 1,
+      "seat": "AR-568@2",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.2,
+            0.198,
+            0.273
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-568__FG003": {
+      "family": "AR-568",
+      "model": "arms_finger_armour",
+      "node": "AR-568__003",
+      "position": [
+        0.061,
+        -7.52,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 2,
+      "seat": "AR-568@3",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.2,
+            0.198,
+            0.273
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-563__FG001": {
+      "family": "AR-563",
+      "model": "arms_finger_armour",
+      "node": "AR-563__001",
+      "position": [
+        0.236,
+        -6.823,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 1,
+      "seat": "AR-563",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.148,
+            0.484,
+            0.236
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "H-10040__FG007": {
+      "family": "H-10040",
+      "model": "drawings",
+      "node": "H-10040_1b__0",
+      "position": [
+        0.166,
+        -6.746,
+        -0.2405
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 1,
+      "seat": "H-10040@1b",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.05,
+            0.015,
+            0.015
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "H-10040__FG008": {
+      "family": "H-10040",
+      "model": "drawings",
+      "node": "H-10040_1b__1",
+      "position": [
+        0.166,
+        -6.746,
+        -0.0395
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 1,
+      "seat": "H-10040@1b",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.05,
+            0.015,
+            0.015
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-564__FG001": {
+      "family": "AR-564",
+      "model": "arms_finger_armour",
+      "node": "AR-564__001",
+      "position": [
+        0.196,
+        -7.2865,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 2,
+      "seat": "AR-564",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.068,
+            0.371,
+            0.236
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "H-10040__FG009": {
+      "family": "H-10040",
+      "model": "drawings",
+      "node": "H-10040_2b__0",
+      "position": [
+        0.166,
+        -7.266,
+        -0.2405
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 2,
+      "seat": "H-10040@2b",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.05,
+            0.015,
+            0.015
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "H-10040__FG010": {
+      "family": "H-10040",
+      "model": "drawings",
+      "node": "H-10040_2b__1",
+      "position": [
+        0.166,
+        -7.266,
+        -0.0395
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 2,
+      "seat": "H-10040@2b",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.05,
+            0.015,
+            0.015
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "AR-565__FG001": {
+      "family": "AR-565",
+      "model": "arms_finger_armour",
+      "node": "AR-565__001",
+      "position": [
+        0.0915,
+        -7.6495,
+        -0.14
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 3,
+      "seat": "AR-565",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.259,
+            0.297,
+            0.273
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "H-10040__FG011": {
+      "family": "H-10040",
+      "model": "drawings",
+      "node": "H-10040_3b__0",
+      "position": [
+        0.166,
+        -7.666,
+        -0.2405
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 3,
+      "seat": "H-10040@3b",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.05,
+            0.015,
+            0.015
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    },
+    "H-10040__FG012": {
+      "family": "H-10040",
+      "model": "drawings",
+      "node": "H-10040_3b__1",
+      "position": [
+        0.166,
+        -7.666,
+        -0.0395
+      ],
+      "quaternion": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "segment": 3,
+      "seat": "H-10040@3b",
+      "collision_shapes": [
+        {
+          "type": "box",
+          "size": [
+            0.05,
+            0.015,
+            0.015
+          ],
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    }
+  },
+  "shared_kinds": {
+    "H-10030": "h-10030",
+    "H-08050": "h-08050",
+    "H-10040": "h-10040"
+  },
+  "items": [
+    {
+      "instance_id": "AR-541__FG001",
+      "source_id": "AR-541__FG001",
+      "part_id": "AR-541",
+      "kind": "ar-541"
+    },
+    {
+      "instance_id": "AR-542__FG001",
+      "source_id": "AR-542__FG001",
+      "part_id": "AR-542",
+      "kind": "ar-542"
+    },
+    {
+      "instance_id": "AR-543__FG001",
+      "source_id": "AR-543__FG001",
+      "part_id": "AR-543",
+      "kind": "ar-543"
+    },
+    {
+      "instance_id": "AR-541__FG002",
+      "source_id": "AR-541__FG002",
+      "part_id": "AR-541",
+      "kind": "ar-541"
+    },
+    {
+      "instance_id": "AR-542__FG002",
+      "source_id": "AR-542__FG002",
+      "part_id": "AR-542",
+      "kind": "ar-542"
+    },
+    {
+      "instance_id": "AR-543__FG002",
+      "source_id": "AR-543__FG002",
+      "part_id": "AR-543",
+      "kind": "ar-543"
+    },
+    {
+      "instance_id": "AR-541__FG003",
+      "source_id": "AR-541__FG003",
+      "part_id": "AR-541",
+      "kind": "ar-541"
+    },
+    {
+      "instance_id": "AR-542__FG003",
+      "source_id": "AR-542__FG003",
+      "part_id": "AR-542",
+      "kind": "ar-542"
+    },
+    {
+      "instance_id": "AR-543__FG003",
+      "source_id": "AR-543__FG003",
+      "part_id": "AR-543",
+      "kind": "ar-543"
+    },
+    {
+      "instance_id": "AR-544__FG001",
+      "source_id": "AR-544__FG001",
+      "part_id": "AR-544",
+      "kind": "ar-544"
+    },
+    {
+      "instance_id": "AR-544__FG002",
+      "source_id": "AR-544__FG002",
+      "part_id": "AR-544",
+      "kind": "ar-544"
+    },
+    {
+      "instance_id": "AR-544__FG003",
+      "source_id": "AR-544__FG003",
+      "part_id": "AR-544",
+      "kind": "ar-544"
+    },
+    {
+      "instance_id": "AR-545__FG001",
+      "source_id": "AR-545__FG001",
+      "part_id": "AR-545",
+      "kind": "ar-545"
+    },
+    {
+      "instance_id": "AR-542__FG004",
+      "source_id": "AR-542__FG004",
+      "part_id": "AR-542",
+      "kind": "ar-542"
+    },
+    {
+      "instance_id": "AR-541__FG004",
+      "source_id": "AR-541__FG004",
+      "part_id": "AR-541",
+      "kind": "ar-541"
+    },
+    {
+      "instance_id": "AR-546__FG001",
+      "source_id": "AR-546__FG001",
+      "part_id": "AR-546",
+      "kind": "ar-546"
+    },
+    {
+      "instance_id": "AR-547__FG001",
+      "source_id": "AR-547__FG001",
+      "part_id": "AR-547",
+      "kind": "ar-547"
+    },
+    {
+      "instance_id": "AR-567__FG001",
+      "source_id": "AR-567__FG001",
+      "part_id": "AR-567",
+      "kind": "ar-567"
+    },
+    {
+      "instance_id": "AR-545__FG002",
+      "source_id": "AR-545__FG002",
+      "part_id": "AR-545",
+      "kind": "ar-545"
+    },
+    {
+      "instance_id": "AR-542__FG005",
+      "source_id": "AR-542__FG005",
+      "part_id": "AR-542",
+      "kind": "ar-542"
+    },
+    {
+      "instance_id": "AR-541__FG005",
+      "source_id": "AR-541__FG005",
+      "part_id": "AR-541",
+      "kind": "ar-541"
+    },
+    {
+      "instance_id": "AR-546__FG002",
+      "source_id": "AR-546__FG002",
+      "part_id": "AR-546",
+      "kind": "ar-546"
+    },
+    {
+      "instance_id": "AR-547__FG002",
+      "source_id": "AR-547__FG002",
+      "part_id": "AR-547",
+      "kind": "ar-547"
+    },
+    {
+      "instance_id": "AR-567__FG002",
+      "source_id": "AR-567__FG002",
+      "part_id": "AR-567",
+      "kind": "ar-567"
+    },
+    {
+      "instance_id": "AR-545__FG003",
+      "source_id": "AR-545__FG003",
+      "part_id": "AR-545",
+      "kind": "ar-545"
+    },
+    {
+      "instance_id": "AR-542__FG006",
+      "source_id": "AR-542__FG006",
+      "part_id": "AR-542",
+      "kind": "ar-542"
+    },
+    {
+      "instance_id": "AR-541__FG006",
+      "source_id": "AR-541__FG006",
+      "part_id": "AR-541",
+      "kind": "ar-541"
+    },
+    {
+      "instance_id": "AR-546__FG003",
+      "source_id": "AR-546__FG003",
+      "part_id": "AR-546",
+      "kind": "ar-546"
+    },
+    {
+      "instance_id": "AR-547__FG003",
+      "source_id": "AR-547__FG003",
+      "part_id": "AR-547",
+      "kind": "ar-547"
+    },
+    {
+      "instance_id": "AR-567__FG003",
+      "source_id": "AR-567__FG003",
+      "part_id": "AR-567",
+      "kind": "ar-567"
+    },
+    {
+      "instance_id": "AR-548__FG001",
+      "source_id": "AR-548__FG001",
+      "part_id": "AR-548",
+      "kind": "ar-548"
+    },
+    {
+      "instance_id": "AR-550__FG001",
+      "source_id": "AR-550__FG001",
+      "part_id": "AR-550",
+      "kind": "ar-550"
+    },
+    {
+      "instance_id": "H-10030__FG001",
+      "source_id": "H-10030__FG001",
+      "part_id": "H-10030",
+      "kind": "h-10030"
+    },
+    {
+      "instance_id": "H-10030__FG002",
+      "source_id": "H-10030__FG002",
+      "part_id": "H-10030",
+      "kind": "h-10030"
+    },
+    {
+      "instance_id": "AR-549__FG001",
+      "source_id": "AR-549__FG001",
+      "part_id": "AR-549",
+      "kind": "ar-549"
+    },
+    {
+      "instance_id": "AR-548__FG002",
+      "source_id": "AR-548__FG002",
+      "part_id": "AR-548",
+      "kind": "ar-548"
+    },
+    {
+      "instance_id": "AR-550__FG002",
+      "source_id": "AR-550__FG002",
+      "part_id": "AR-550",
+      "kind": "ar-550"
+    },
+    {
+      "instance_id": "H-10030__FG003",
+      "source_id": "H-10030__FG003",
+      "part_id": "H-10030",
+      "kind": "h-10030"
+    },
+    {
+      "instance_id": "H-10030__FG004",
+      "source_id": "H-10030__FG004",
+      "part_id": "H-10030",
+      "kind": "h-10030"
+    },
+    {
+      "instance_id": "AR-549__FG002",
+      "source_id": "AR-549__FG002",
+      "part_id": "AR-549",
+      "kind": "ar-549"
+    },
+    {
+      "instance_id": "AR-553__FG001",
+      "source_id": "AR-553__FG001",
+      "part_id": "AR-553",
+      "kind": "ar-553"
+    },
+    {
+      "instance_id": "AR-553__FG002",
+      "source_id": "AR-553__FG002",
+      "part_id": "AR-553",
+      "kind": "ar-553"
+    },
+    {
+      "instance_id": "AR-554__FG001",
+      "source_id": "AR-554__FG001",
+      "part_id": "AR-554",
+      "kind": "ar-554"
+    },
+    {
+      "instance_id": "AR-554__FG002",
+      "source_id": "AR-554__FG002",
+      "part_id": "AR-554",
+      "kind": "ar-554"
+    },
+    {
+      "instance_id": "AR-552__FG001",
+      "source_id": "AR-552__FG001",
+      "part_id": "AR-552",
+      "kind": "ar-552"
+    },
+    {
+      "instance_id": "AR-552__FG002",
+      "source_id": "AR-552__FG002",
+      "part_id": "AR-552",
+      "kind": "ar-552"
+    },
+    {
+      "instance_id": "AR-554__FG003",
+      "source_id": "AR-554__FG003",
+      "part_id": "AR-554",
+      "kind": "ar-554"
+    },
+    {
+      "instance_id": "AR-554__FG004",
+      "source_id": "AR-554__FG004",
+      "part_id": "AR-554",
+      "kind": "ar-554"
+    },
+    {
+      "instance_id": "AR-551__FG001",
+      "source_id": "AR-551__FG001",
+      "part_id": "AR-551",
+      "kind": "ar-551"
+    },
+    {
+      "instance_id": "AR-551__FG002",
+      "source_id": "AR-551__FG002",
+      "part_id": "AR-551",
+      "kind": "ar-551"
+    },
+    {
+      "instance_id": "AR-554__FG005",
+      "source_id": "AR-554__FG005",
+      "part_id": "AR-554",
+      "kind": "ar-554"
+    },
+    {
+      "instance_id": "AR-554__FG006",
+      "source_id": "AR-554__FG006",
+      "part_id": "AR-554",
+      "kind": "ar-554"
+    },
+    {
+      "instance_id": "H-08050__FG001",
+      "source_id": "H-08050__FG001",
+      "part_id": "H-08050",
+      "kind": "h-08050"
+    },
+    {
+      "instance_id": "H-08050__FG002",
+      "source_id": "H-08050__FG002",
+      "part_id": "H-08050",
+      "kind": "h-08050"
+    },
+    {
+      "instance_id": "H-08050__FG003",
+      "source_id": "H-08050__FG003",
+      "part_id": "H-08050",
+      "kind": "h-08050"
+    },
+    {
+      "instance_id": "H-08050__FG004",
+      "source_id": "H-08050__FG004",
+      "part_id": "H-08050",
+      "kind": "h-08050"
+    },
+    {
+      "instance_id": "H-08050__FG005",
+      "source_id": "H-08050__FG005",
+      "part_id": "H-08050",
+      "kind": "h-08050"
+    },
+    {
+      "instance_id": "H-08050__FG006",
+      "source_id": "H-08050__FG006",
+      "part_id": "H-08050",
+      "kind": "h-08050"
+    },
+    {
+      "instance_id": "H-08050__FG007",
+      "source_id": "H-08050__FG007",
+      "part_id": "H-08050",
+      "kind": "h-08050"
+    },
+    {
+      "instance_id": "H-08050__FG008",
+      "source_id": "H-08050__FG008",
+      "part_id": "H-08050",
+      "kind": "h-08050"
+    },
+    {
+      "instance_id": "H-08050__FG009",
+      "source_id": "H-08050__FG009",
+      "part_id": "H-08050",
+      "kind": "h-08050"
+    },
+    {
+      "instance_id": "H-08050__FG010",
+      "source_id": "H-08050__FG010",
+      "part_id": "H-08050",
+      "kind": "h-08050"
+    },
+    {
+      "instance_id": "H-08050__FG011",
+      "source_id": "H-08050__FG011",
+      "part_id": "H-08050",
+      "kind": "h-08050"
+    },
+    {
+      "instance_id": "H-08050__FG012",
+      "source_id": "H-08050__FG012",
+      "part_id": "H-08050",
+      "kind": "h-08050"
+    },
+    {
+      "instance_id": "H-08050__FG013",
+      "source_id": "H-08050__FG013",
+      "part_id": "H-08050",
+      "kind": "h-08050"
+    },
+    {
+      "instance_id": "H-08050__FG014",
+      "source_id": "H-08050__FG014",
+      "part_id": "H-08050",
+      "kind": "h-08050"
+    },
+    {
+      "instance_id": "H-08050__FG015",
+      "source_id": "H-08050__FG015",
+      "part_id": "H-08050",
+      "kind": "h-08050"
+    },
+    {
+      "instance_id": "H-08050__FG016",
+      "source_id": "H-08050__FG016",
+      "part_id": "H-08050",
+      "kind": "h-08050"
+    },
+    {
+      "instance_id": "AR-548__FG003",
+      "source_id": "AR-548__FG003",
+      "part_id": "AR-548",
+      "kind": "ar-548"
+    },
+    {
+      "instance_id": "AR-555__FG001",
+      "source_id": "AR-555__FG001",
+      "part_id": "AR-555",
+      "kind": "ar-555"
+    },
+    {
+      "instance_id": "H-10030__FG005",
+      "source_id": "H-10030__FG005",
+      "part_id": "H-10030",
+      "kind": "h-10030"
+    },
+    {
+      "instance_id": "H-10030__FG006",
+      "source_id": "H-10030__FG006",
+      "part_id": "H-10030",
+      "kind": "h-10030"
+    },
+    {
+      "instance_id": "AR-549__FG003",
+      "source_id": "AR-549__FG003",
+      "part_id": "AR-549",
+      "kind": "ar-549"
+    },
+    {
+      "instance_id": "AR-556__FG001",
+      "source_id": "AR-556__FG001",
+      "part_id": "AR-556",
+      "kind": "ar-556"
+    },
+    {
+      "instance_id": "R-32__FG001",
+      "source_id": "R-32__FG001",
+      "part_id": "R-32",
+      "kind": "r-32"
+    },
+    {
+      "instance_id": "AR-556__FG002",
+      "source_id": "AR-556__FG002",
+      "part_id": "AR-556",
+      "kind": "ar-556"
+    },
+    {
+      "instance_id": "R-32__FG002",
+      "source_id": "R-32__FG002",
+      "part_id": "R-32",
+      "kind": "r-32"
+    },
+    {
+      "instance_id": "AR-556__FG003",
+      "source_id": "AR-556__FG003",
+      "part_id": "AR-556",
+      "kind": "ar-556"
+    },
+    {
+      "instance_id": "R-32__FG003",
+      "source_id": "R-32__FG003",
+      "part_id": "R-32",
+      "kind": "r-32"
+    },
+    {
+      "instance_id": "AR-557__FG001",
+      "source_id": "AR-557__FG001",
+      "part_id": "AR-557",
+      "kind": "ar-557"
+    },
+    {
+      "instance_id": "AR-558__FG001",
+      "source_id": "AR-558__FG001",
+      "part_id": "AR-558",
+      "kind": "ar-558"
+    },
+    {
+      "instance_id": "H-10040__FG001",
+      "source_id": "H-10040__FG001",
+      "part_id": "H-10040",
+      "kind": "h-10040"
+    },
+    {
+      "instance_id": "H-10040__FG002",
+      "source_id": "H-10040__FG002",
+      "part_id": "H-10040",
+      "kind": "h-10040"
+    },
+    {
+      "instance_id": "AR-559__FG001",
+      "source_id": "AR-559__FG001",
+      "part_id": "AR-559",
+      "kind": "ar-559"
+    },
+    {
+      "instance_id": "AR-560__FG001",
+      "source_id": "AR-560__FG001",
+      "part_id": "AR-560",
+      "kind": "ar-560"
+    },
+    {
+      "instance_id": "H-10040__FG003",
+      "source_id": "H-10040__FG003",
+      "part_id": "H-10040",
+      "kind": "h-10040"
+    },
+    {
+      "instance_id": "H-10040__FG004",
+      "source_id": "H-10040__FG004",
+      "part_id": "H-10040",
+      "kind": "h-10040"
+    },
+    {
+      "instance_id": "AR-559__FG002",
+      "source_id": "AR-559__FG002",
+      "part_id": "AR-559",
+      "kind": "ar-559"
+    },
+    {
+      "instance_id": "AR-562__FG001",
+      "source_id": "AR-562__FG001",
+      "part_id": "AR-562",
+      "kind": "ar-562"
+    },
+    {
+      "instance_id": "H-10040__FG005",
+      "source_id": "H-10040__FG005",
+      "part_id": "H-10040",
+      "kind": "h-10040"
+    },
+    {
+      "instance_id": "H-10040__FG006",
+      "source_id": "H-10040__FG006",
+      "part_id": "H-10040",
+      "kind": "h-10040"
+    },
+    {
+      "instance_id": "AR-559__FG003",
+      "source_id": "AR-559__FG003",
+      "part_id": "AR-559",
+      "kind": "ar-559"
+    },
+    {
+      "instance_id": "AR-559__FG004",
+      "source_id": "AR-559__FG004",
+      "part_id": "AR-559",
+      "kind": "ar-559"
+    },
+    {
+      "instance_id": "AR-568__FG001",
+      "source_id": "AR-568__FG001",
+      "part_id": "AR-568",
+      "kind": "ar-568"
+    },
+    {
+      "instance_id": "AR-568__FG002",
+      "source_id": "AR-568__FG002",
+      "part_id": "AR-568",
+      "kind": "ar-568"
+    },
+    {
+      "instance_id": "AR-568__FG003",
+      "source_id": "AR-568__FG003",
+      "part_id": "AR-568",
+      "kind": "ar-568"
+    },
+    {
+      "instance_id": "AR-563__FG001",
+      "source_id": "AR-563__FG001",
+      "part_id": "AR-563",
+      "kind": "ar-563"
+    },
+    {
+      "instance_id": "H-10040__FG007",
+      "source_id": "H-10040__FG007",
+      "part_id": "H-10040",
+      "kind": "h-10040"
+    },
+    {
+      "instance_id": "H-10040__FG008",
+      "source_id": "H-10040__FG008",
+      "part_id": "H-10040",
+      "kind": "h-10040"
+    },
+    {
+      "instance_id": "AR-564__FG001",
+      "source_id": "AR-564__FG001",
+      "part_id": "AR-564",
+      "kind": "ar-564"
+    },
+    {
+      "instance_id": "H-10040__FG009",
+      "source_id": "H-10040__FG009",
+      "part_id": "H-10040",
+      "kind": "h-10040"
+    },
+    {
+      "instance_id": "H-10040__FG010",
+      "source_id": "H-10040__FG010",
+      "part_id": "H-10040",
+      "kind": "h-10040"
+    },
+    {
+      "instance_id": "AR-565__FG001",
+      "source_id": "AR-565__FG001",
+      "part_id": "AR-565",
+      "kind": "ar-565"
+    },
+    {
+      "instance_id": "H-10040__FG011",
+      "source_id": "H-10040__FG011",
+      "part_id": "H-10040",
+      "kind": "h-10040"
+    },
+    {
+      "instance_id": "H-10040__FG012",
+      "source_id": "H-10040__FG012",
+      "part_id": "H-10040",
+      "kind": "h-10040"
+    }
+  ],
+  "ways": {
+    "AR-541__FG001": [
+      [
+        0.25,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-542__FG001": [
+      [
+        -0.12,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-543__FG001": [
+      [
+        -0.1,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-541__FG002": [
+      [
+        0.25,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-542__FG002": [
+      [
+        -0.12,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-543__FG002": [
+      [
+        -0.1,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-541__FG003": [
+      [
+        0.25,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-542__FG003": [
+      [
+        -0.12,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-543__FG003": [
+      [
+        -0.1,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-544__FG001": [
+      [
+        -0.16,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-544__FG002": [
+      [
+        -0.16,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-544__FG003": [
+      [
+        -0.16,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-545__FG001": [
+      [
+        -0.2,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-542__FG004": [
+      [
+        -0.25,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-541__FG004": [
+      [
+        -0.25,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-546__FG001": [
+      [
+        0.1,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-547__FG001": [
+      [
+        0.1,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-567__FG001": [
+      [
+        0.08,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-545__FG002": [
+      [
+        -0.2,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-542__FG005": [
+      [
+        -0.25,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-541__FG005": [
+      [
+        -0.25,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-546__FG002": [
+      [
+        0.1,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-547__FG002": [
+      [
+        0.1,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-567__FG002": [
+      [
+        0.08,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-545__FG003": [
+      [
+        -0.2,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-542__FG006": [
+      [
+        -0.25,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-541__FG006": [
+      [
+        -0.25,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-546__FG003": [
+      [
+        0.1,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-547__FG003": [
+      [
+        0.1,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-567__FG003": [
+      [
+        0.08,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-548__FG001": [
+      [
+        0.0,
+        0.07,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-550__FG001": [
+      [
+        0.25,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "H-10030__FG001": [
+      [
+        0.0,
+        -0.029,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "H-10030__FG002": [
+      [
+        0.0,
+        -0.029,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-549__FG001": [
+      [
+        0.0,
+        -0.04,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-548__FG002": [
+      [
+        0.0,
+        0.07,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-550__FG002": [
+      [
+        0.25,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "H-10030__FG003": [
+      [
+        0.0,
+        -0.029,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "H-10030__FG004": [
+      [
+        0.0,
+        -0.029,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-549__FG002": [
+      [
+        0.0,
+        -0.04,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-553__FG001": [
+      [
+        0.0,
+        0.0,
+        -0.2
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-553__FG002": [
+      [
+        0.0,
+        0.0,
+        0.2
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-554__FG001": [
+      [
+        0.0,
+        0.0,
+        -0.1
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-554__FG002": [
+      [
+        0.0,
+        0.0,
+        0.1
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-552__FG001": [
+      [
+        0.0,
+        0.0,
+        -0.2
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-552__FG002": [
+      [
+        0.0,
+        0.0,
+        0.2
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-554__FG003": [
+      [
+        0.0,
+        0.0,
+        -0.1
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-554__FG004": [
+      [
+        0.0,
+        0.0,
+        0.1
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-551__FG001": [
+      [
+        0.0,
+        0.0,
+        -0.2
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-551__FG002": [
+      [
+        0.0,
+        0.0,
+        0.2
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-554__FG005": [
+      [
+        0.0,
+        0.0,
+        -0.1
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-554__FG006": [
+      [
+        0.0,
+        0.0,
+        0.1
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "H-08050__FG001": [
+      [
+        0.0,
+        0.0,
+        -0.1
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "H-08050__FG002": [
+      [
+        0.0,
+        0.0,
+        0.1
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "H-08050__FG003": [
+      [
+        0.0,
+        0.0,
+        -0.1
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "H-08050__FG004": [
+      [
+        0.0,
+        0.0,
+        0.1
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "H-08050__FG005": [
+      [
+        0.0,
+        0.0,
+        -0.1
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "H-08050__FG006": [
+      [
+        0.0,
+        0.0,
+        0.1
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "H-08050__FG007": [
+      [
+        0.0,
+        0.0,
+        -0.1
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "H-08050__FG008": [
+      [
+        0.0,
+        0.0,
+        0.1
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "H-08050__FG009": [
+      [
+        0.0,
+        0.0,
+        -0.1
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "H-08050__FG010": [
+      [
+        0.0,
+        0.0,
+        0.1
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "H-08050__FG011": [
+      [
+        0.0,
+        0.0,
+        -0.1
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "H-08050__FG012": [
+      [
+        0.0,
+        0.0,
+        0.1
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "H-08050__FG013": [
+      [
+        0.0,
+        0.0,
+        -0.1
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "H-08050__FG014": [
+      [
+        0.0,
+        0.0,
+        0.1
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "H-08050__FG015": [
+      [
+        0.0,
+        0.0,
+        -0.1
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "H-08050__FG016": [
+      [
+        0.0,
+        0.0,
+        0.1
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-548__FG003": [
+      [
+        0.0,
+        0.2,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-555__FG001": [
+      [
+        0.0,
+        0.25,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "H-10030__FG005": [
+      [
+        0.0,
+        -0.029,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "H-10030__FG006": [
+      [
+        0.0,
+        -0.029,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-549__FG003": [
+      [
+        0.0,
+        -0.04,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-556__FG001": [
+      [
+        0.0,
+        0.0,
+        0.32
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "R-32__FG001": [
+      [
+        0.0,
+        0.0,
+        -0.06
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-556__FG002": [
+      [
+        0.0,
+        0.0,
+        0.32
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "R-32__FG002": [
+      [
+        0.0,
+        0.0,
+        -0.06
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-556__FG003": [
+      [
+        0.0,
+        0.0,
+        0.32
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "R-32__FG003": [
+      [
+        0.0,
+        0.0,
+        -0.06
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-557__FG001": [
+      [
+        0.0,
+        -1.3,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-558__FG001": [
+      [
+        -0.15,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "H-10040__FG001": [
+      [
+        -0.2,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "H-10040__FG002": [
+      [
+        -0.2,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-559__FG001": [
+      [
+        -0.08,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-560__FG001": [
+      [
+        -0.15,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "H-10040__FG003": [
+      [
+        -0.2,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "H-10040__FG004": [
+      [
+        -0.2,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-559__FG002": [
+      [
+        -0.08,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-562__FG001": [
+      [
+        -0.15,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "H-10040__FG005": [
+      [
+        -0.2,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "H-10040__FG006": [
+      [
+        -0.2,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-559__FG003": [
+      [
+        -0.08,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-559__FG004": [
+      [
+        -0.08,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-568__FG001": [
+      [
+        0.24,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-568__FG002": [
+      [
+        0.24,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-568__FG003": [
+      [
+        0.24,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-563__FG001": [
+      [
+        0.15,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "H-10040__FG007": [
+      [
+        0.2,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "H-10040__FG008": [
+      [
+        0.2,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-564__FG001": [
+      [
+        0.15,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "H-10040__FG009": [
+      [
+        0.2,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "H-10040__FG010": [
+      [
+        0.2,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "AR-565__FG001": [
+      [
+        0.15,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "H-10040__FG011": [
+      [
+        0.2,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "H-10040__FG012": [
+      [
+        0.2,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ]
+  },
+  "order": [
+    {
+      "page": "plates",
+      "title": "Drive plates",
+      "slots": [
+        "AR-541__FG001",
+        "AR-542__FG001",
+        "AR-543__FG001",
+        "AR-541__FG002",
+        "AR-542__FG002",
+        "AR-543__FG002",
+        "AR-541__FG003",
+        "AR-542__FG003",
+        "AR-543__FG003"
+      ]
+    },
+    {
+      "page": "motors",
+      "title": "Motors",
+      "slots": [
+        "AR-544__FG001",
+        "AR-544__FG002",
+        "AR-544__FG003"
+      ]
+    },
+    {
+      "page": "worms",
+      "title": "Worms and gears",
+      "slots": [
+        "AR-545__FG001",
+        "AR-542__FG004",
+        "AR-541__FG004",
+        "AR-546__FG001",
+        "AR-547__FG001",
+        "AR-567__FG001",
+        "AR-545__FG002",
+        "AR-542__FG005",
+        "AR-541__FG005",
+        "AR-546__FG002",
+        "AR-547__FG002",
+        "AR-567__FG002",
+        "AR-545__FG003",
+        "AR-542__FG006",
+        "AR-541__FG006",
+        "AR-546__FG003",
+        "AR-547__FG003",
+        "AR-567__FG003"
+      ]
+    },
+    {
+      "page": "quads",
+      "title": "Quadrants",
+      "slots": [
+        "AR-548__FG001",
+        "AR-550__FG001",
+        "H-10030__FG001",
+        "H-10030__FG002",
+        "AR-549__FG001",
+        "AR-548__FG002",
+        "AR-550__FG002",
+        "H-10030__FG003",
+        "H-10030__FG004",
+        "AR-549__FG002"
+      ]
+    },
+    {
+      "page": "cheeks",
+      "title": "Side cheeks",
+      "slots": [
+        "AR-553__FG001",
+        "AR-553__FG002",
+        "AR-554__FG001",
+        "AR-554__FG002",
+        "AR-552__FG001",
+        "AR-552__FG002",
+        "AR-554__FG003",
+        "AR-554__FG004",
+        "AR-551__FG001",
+        "AR-551__FG002",
+        "AR-554__FG005",
+        "AR-554__FG006"
+      ]
+    },
+    {
+      "page": "sides",
+      "title": "Side screws",
+      "slots": [
+        "H-08050__FG001",
+        "H-08050__FG002",
+        "H-08050__FG003",
+        "H-08050__FG004",
+        "H-08050__FG005",
+        "H-08050__FG006",
+        "H-08050__FG007",
+        "H-08050__FG008",
+        "H-08050__FG009",
+        "H-08050__FG010",
+        "H-08050__FG011",
+        "H-08050__FG012",
+        "H-08050__FG013",
+        "H-08050__FG014",
+        "H-08050__FG015",
+        "H-08050__FG016"
+      ]
+    },
+    {
+      "page": "hinges",
+      "title": "Foot and hinge pins",
+      "slots": [
+        "AR-548__FG003",
+        "AR-555__FG001",
+        "H-10030__FG005",
+        "H-10030__FG006",
+        "AR-549__FG003",
+        "AR-556__FG001",
+        "R-32__FG001",
+        "AR-556__FG002",
+        "R-32__FG002",
+        "AR-556__FG003",
+        "R-32__FG003"
+      ]
+    },
+    {
+      "page": "curl",
+      "title": "First curl",
+      "slots": []
+    },
+    {
+      "page": "lead",
+      "title": "Lead",
+      "slots": [
+        "AR-557__FG001"
+      ]
+    },
+    {
+      "page": "shoes",
+      "title": "Shoes and grip pads",
+      "slots": [
+        "AR-558__FG001",
+        "H-10040__FG001",
+        "H-10040__FG002",
+        "AR-559__FG001",
+        "AR-560__FG001",
+        "H-10040__FG003",
+        "H-10040__FG004",
+        "AR-559__FG002",
+        "AR-562__FG001",
+        "H-10040__FG005",
+        "H-10040__FG006",
+        "AR-559__FG003",
+        "AR-559__FG004"
+      ]
+    },
+    {
+      "page": "backs",
+      "title": "Back plates",
+      "slots": [
+        "AR-568__FG001",
+        "AR-568__FG002",
+        "AR-568__FG003",
+        "AR-563__FG001",
+        "H-10040__FG007",
+        "H-10040__FG008",
+        "AR-564__FG001",
+        "H-10040__FG009",
+        "H-10040__FG010",
+        "AR-565__FG001",
+        "H-10040__FG011",
+        "H-10040__FG012"
+      ]
+    }
+  ],
+  "floor": [],
+  "drawer_cards": true,
+  "drawings": [
+    "AR-541",
+    "AR-542",
+    "AR-543",
+    "AR-544",
+    "AR-545",
+    "AR-546",
+    "AR-547",
+    "AR-567",
+    "AR-548",
+    "H-10030",
+    "AR-549",
+    "AR-554",
+    "H-08050",
+    "AR-556",
+    "R-32",
+    "AR-557",
+    "AR-558",
+    "H-10040",
+    "AR-559",
+    "AR-560"
+  ]
+}

@@ -1,5 +1,5 @@
 extends WorkshopEquipment
-## Shared drawer, moving seats, controls and shelf for small head assemblies.
+## Shared drawer, moving seats, controls and shelf for small bench assemblies.
 var build_id: String
 var labels: Dictionary
 const Target = preload("res://scripts/rig_target.gd")
@@ -15,7 +15,7 @@ var head: MeshInstance3D
 const Names = preload("res://scripts/player_names.gd")
 
 
-func setup_drive(workshop: Node, owner: String, machine: String, commands: Dictionary) -> void:
+func setup_drive(workshop: Node, owner: String, machine: String, commands: Dictionary, source := Core.EYE) -> void:
 	game = workshop
 	build_id = owner
 	equipment_id = machine
@@ -23,7 +23,7 @@ func setup_drive(workshop: Node, owner: String, machine: String, commands: Dicti
 	if not game.model.assemblies.has(build_id):return
 	game.model.changed.connect(_unpack)
 	triggers = game.runtime.definition(build_id).triggers
-	var data := Core.data(Core.EYE)
+	var data := Core.data(source)
 	for sid in game.runtime.definition(build_id).slots:
 		seats.get_or_add(data.sources[sid].family,[]).append(sid)
 		game.runtime.mounted_poses[build_id+"."+sid] = pose.bind(sid)

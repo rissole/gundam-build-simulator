@@ -3385,6 +3385,7 @@
   {"id": "range-fold", "title": "Catch · fold", "stage": "head_range", "page": "Catch", "row": 7, "by": "head_range", "feet": [0.25, 0, 0.96], "look": [0.218, -0.144, 0], "fov": 42, "turned": [-90, 0], "hud": "play"},
   {"id": "range-release", "title": "Mast · release", "stage": "head_range", "page": "Mast", "row": 0, "by": "head_range", "feet": [0.25, 0, 0.96], "look": [0.173, -0.224, 0.064], "fov": 42, "turned": [-90, 0], "hud": "play"},
   {"id": "range-lift", "title": "Mast · lift", "stage": "head_range", "page": "Mast", "row": 1, "by": "head_range", "feet": [0.25, 0, 0.96], "look": [0.138, -0.224, 0], "fov": 42, "turned": [-90, 0], "hud": "play"},
+  {"id": "finger-start", "title": "Robot finger", "stage": "arm_finger", "feet": [-6.2, 0, -16.65], "look": [-7.7, 1.42, -16.65], "hud": "play"},
   {"id": "eye-start", "title": "Clear a stand on Workbench 4", "stage": "head_eye", "feet": [21.25, 0, 2.98], "look": [21.25, 1.45, 1.75], "hud": "play"},
   {"id": "eye-lift", "title": "Camera foot with its lock pin", "stage": "head_eye", "page": "Camera foot with its lock pin", "row": 7, "by": "head_eye", "feet": [0.25, 0, 0.95], "look": [0, 0.2, 0.08], "fov": 23, "turned": [0, -98]},
   {"id": "eye-turn", "title": "Turning table", "stage": "head_eye", "page": "Turning table", "row": 5, "by": "head_eye", "feet": [0.25, 0, 0.95], "look": [0, 0.2, 0.08], "fov": 23, "turned": [0, -98]},
