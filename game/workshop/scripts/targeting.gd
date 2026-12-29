@@ -906,7 +906,7 @@ func update_ghost(access_result: Variant = null) -> void:
 	if game.target.get("type","") == "component":
 		if not game.components.placement_error(game.target.owner,game.target.sid,game.components.part_for(game.target.owner,game.target.sid)).is_empty():return
 		if not distant and not (game.components.access() if access_result == null else access_result).is_empty():return
-		game.ghost.mesh = game.source[game.model.slot_definition(game.target.owner,game.target.sid).pose_source].mesh
+		game.ghost.mesh = game.components.preview_mesh(game.model.slot_definition(game.target.owner,game.target.sid).pose_source)
 		game.ghost.global_transform = game.components.slot_pose(game.target.owner,game.target.sid)
 		game.ghost.visible = true
 		return

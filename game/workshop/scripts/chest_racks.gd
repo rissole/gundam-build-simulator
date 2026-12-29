@@ -92,8 +92,12 @@ func _bed(rack: Dictionary, place: Dictionary, bearers: Dictionary) -> void:
 		# Pieces one behind the other lie on one bearer, over the middle rail to the far side.
 		if place.has("about"):z0 = rack.bounds[2]+.01;z1 = rack.bounds[3]-.01
 	var under: float = place.stock.map(func(at):return at[1]).min()
-	# On the low bed the rubber is on the skid itself.
+	# On the low bed the rubber is on the skid itself: its bearers lie level with the rails, between them.
 	var deep: float = minf(BEARER if place.bed == "bearers" else BEARER-.02,under-PAD-TOP)
+	if deep < .001:
+		deep = DEEP-.008
+		if place.facing == "front":z0 = rack.bounds[2]+RAIL;z1 = float(rack.rail_z)-RAIL/2
+		else:z0 = float(rack.rail_z)+RAIL/2;z1 = rack.bounds[3]-RAIL
 	var seen := {}
 	for at in place.stock:
 		for dx in place.bearers:
@@ -102,8 +106,8 @@ func _bed(rack: Dictionary, place: Dictionary, bearers: Dictionary) -> void:
 			seen[Vector2(x,at[2])] = true
 			var key := "%s_%.3f_%.2f_%.2f"%[place.bed,x,z0,under]
 			if not bearers.has(key):
-				bearers[key] = "bearer_"+key if deep > .001 else "rail_1"
-				if deep > .001:_member(bearers[key],Vector3(x,under-PAD-deep/2,(z0+z1)/2),Vector3(.07,deep,z1-z0),"frame","rail_0" if place.bed == "bearers" else "beam_front")
+				bearers[key] = "bearer_"+key
+				_member(bearers[key],Vector3(x,under-PAD-deep/2,(z0+z1)/2),Vector3(.07,deep,z1-z0),"frame","rail_0" if place.bed == "bearers" else "beam_front")
 			var half: float = place.size[2]/2
 			_build.block("pad_%s_%.3f_%.2f"%[id,x,at[2]],Vector3(x,under-PAD/2,at[2]),Vector3(.056,PAD,half*2-.03),"pad",bearers[key])
 			# A stop before what could slide off, where the rack has the room.

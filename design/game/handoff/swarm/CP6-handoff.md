@@ -50,8 +50,14 @@ Branch `swarm/CP6`, from main `1c620b21`. Goes on from [CP1](CP1-handoff.md) (ho
   was refused).
 - **Still open:** the hoist's knob glows, but which way it opens shows only once it moves. The booster lane's `scripts/way_arrows.gd` is made for that: put
   its heads on knob and handle once it is in main.
-- Played whole on 2026-12-30 from the stage's start, by real input, 19 parts each from the save of the one before, nothing supplied: every row has its
-  light and its arrow, every place turns green. Found on the way: "Unhook" worked with full hands, and lost its press to a screw's place behind it.
+- Played on 2026-12-30 from the stage's start, by real input, 19 parts each from the save of the one before, nothing supplied: all 53 rows got done, each
+  with its light and arrow. Five checks failed in three of the parts, all where the script put trolley or hoist or took the stairs west of the pit; the
+  hoist left in the spine foot's way became a fix (`held_up`). That play is older than the last fixes: since then only the tests ran. Found on the way:
+  "Unhook" worked with full hands, and lost its press to a screw's place behind it.
+- "Step back" holds for the base too: from between the trolley and a ledge tread's place it refuses, from beside the trolley the tread slides in
+  (`chest_base_down_input_test`; a slide's test has to stand beside the trolley, off the lift).
+- **What carries a part is always solid** (`chest_racks_test`, and `floor_hoist_rack_input_test` for all that waits for the hoist). The tall rail channels
+  CH-231 stood on rubber over nothing between the skid's rails: they have bearers now, level with the skid (`chest_racks.gd` `_bed`).
 - Tests: `chest_ribs_crane_`, `_hoist_`, `_trolley_`, `_hand_input_test`, `chest_spine_hand_input_test`, `cue_chest_ribs`.
 - To try one on this Mac without the runner's limit: make the saves once with `tests/kit/stage_fixtures.gd` (its two environment variables) and start the test by itself.
 

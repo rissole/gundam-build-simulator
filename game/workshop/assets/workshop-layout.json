@@ -7321,12 +7321,12 @@
         "magnetic_points": {
           "bearing_left": [
             -0.55,
-            0.09,
+            0.135,
             0
           ],
           "bearing_right": [
             0.55,
-            0.09,
+            0.135,
             0
           ]
         },
@@ -7442,12 +7442,12 @@
         "magnetic_points": {
           "yoke_left": [
             -0.78,
-            0.36,
+            0.5,
             0
           ],
           "yoke_right": [
             0.78,
-            0.36,
+            0.5,
             0
           ]
         },
@@ -7558,12 +7558,12 @@
         "magnetic_points": {
           "cradle_left": [
             -0.84,
-            0.41,
+            0.435,
             0
           ],
           "cradle_right": [
             0.84,
-            0.41,
+            0.435,
             0
           ]
         },

@@ -3,6 +3,7 @@ extends "res://tests/core_storage_test.gd"
 ## rack with its number on it, offered from a walkway, with room in front for the machine that
 ## takes it, and leaving one by one from where it stands.
 const Limits = preload("res://tests/kit/layout_limits.gd")
+const Hoist = preload("res://scripts/floor_hoist.gd")
 ## The floor hoist: from its hook to its back wheels and a walkway behind, and its width.
 const HOIST_GROUND := 2.01
 const HOIST_WIDE := .90
@@ -34,6 +35,18 @@ func run() -> void:
 			elif not held.props[k].visible:on = false
 			if not on:wrong.append([place.number,k,box])
 	expect(data.places.size()==27 and pieces==39 and wrong.is_empty(),"27 numbers, 39 pieces, each lying on its own rack: %d, %d %s"%[data.places.size(),pieces,str(wrong.slice(0,4))])
+	# What it lies on is solid right under it: the floor hoist asks that of a part on its hook (floor_hoist.gd _carried).
+	await physics_frame
+	var afloat := []
+	for place in data.places:
+		# The upper one of a pile lies on the one below it.
+		for at in place.stock.filter(func(one):return not place.stock.any(func(low):return low[1]<one[1]-.01 and absf(low[0]-one[0])<.01 and absf(low[2]-one[2])<.01)):
+			var under := PhysicsShapeQueryParameters3D.new();under.shape = BoxShape3D.new()
+			under.shape.size = Vector3(place.size[0]-.04,Hoist.CARRIED,place.size[2]-.04)
+			under.transform = frame.call(place.rack)*Transform3D(Basis.IDENTITY,Vector3(at[0],at[1]-Hoist.CARRIED/2,at[2]))
+			under.collision_mask = PhysicsLayers.WORLD_MASK;under.exclude = game.bins.values().filter(func(bin):return bin is CollisionObject3D).map(func(bin):return bin.get_rid())
+			if game.get_world_3d().direct_space_state.intersect_shape(under,1).is_empty():afloat.append(place.number)
+	expect(afloat.is_empty(),"Something solid carries each of them: "+str(afloat))
 	var cards := 0
 	for node in game.storage.racks.find_children("Cards","MultiMeshInstance3D",true,false):cards += node.multimesh.instance_count
 	expect(cards==27,"One card a number: %d"%cards)

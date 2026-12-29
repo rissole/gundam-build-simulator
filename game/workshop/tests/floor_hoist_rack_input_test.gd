@@ -20,6 +20,7 @@ func run() -> void:
 	if not await begin("foot"):finish("FLOOR_HOIST_RACK");return
 	hoist=game.equipment.get_equipment("floor_hoist");home=hoist.global_transform;uid=FEET[0]
 	await frames(5)
+	await all_carried()
 	offered();quick()
 	await too_high()
 	await in_and_up();await out_and_down();await away()
@@ -125,3 +126,15 @@ func against_post() -> void:
 	var short: float=hoist.hook().x-.06-FRONT
 	expect(short>-.05 and short<.06,"the hook stops %.3f m before the post"%short)
 	expect(said==["Blocked by the chest rack"] and told(said[0]),"and says why: "+str(said))
+
+## Whatever waits for the hoist, on racks and shelves, lies on something solid: hooked on, it hangs on nothing yet.
+func all_carried() -> void:
+	var was: Dictionary=hoist.capture();var afloat:=[];var asked:=[]
+	for one in hoist.waiting.keys():
+		var at: Transform3D=hoist.waiting[one]
+		hoist.load_uid=one;hoist._bob=at.origin;hoist._yaw=at.basis.get_euler().y
+		asked.append(one)
+		if not hoist._carried():afloat.append(one)
+	hoist.load_uid="";hoist.apply(was);await frames(4)
+	var reached: int=hoist._copies().size()-game.model.support_definitions[hoist.SUPPORT].out_of_reach.size()
+	expect(asked.size()==reached and reached>0 and afloat.is_empty(),"all %d of %d kinds that wait for the hoist lie on something: %s"%[asked.size(),reached,afloat])
