@@ -133,6 +133,8 @@ func pushed(sid: String, last: bool) -> bool:
 	return game.model.assemblies[BASE].slots[sid]==uid
 
 func loaded(sid: String) -> bool:
+	# The hoist takes it off its rack itself.
+	if brought.is_empty():return true
 	for kind in brought:
 		var bin: Node3D=game.bins[kind];var out: Vector3=bin.global_basis.z*Vector3(1,0,1);var lit: Dictionary=await cue()
 		expect(lit.fetch.any(func(row):return row.get("bin","")==kind),kind+" glows on its shelf: "+str(lit.fetch).left(300))
