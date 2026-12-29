@@ -322,7 +322,7 @@ func request(action: String) -> String:
 	var error := action_error(action)
 	if not error.is_empty():return error
 	match action.get_slice(":",0):
-		"swap":complete(action.get_slice(":",1))
+		"swap":error = FinishedCopy.new(game).complete(action.get_slice(":",1))
 		"put":error = game.components.put_home(action.get_slice(":",1))
 		_:return ""
 	game.hud.refresh()
@@ -545,7 +545,6 @@ func _draw_rack() -> void:
 	rack_piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shown.swap else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _short(build: String) -> String:return FinishedCopy.new(game).shortage(build)
-func complete(build: String) -> void:FinishedCopy.new(game).complete(build)
 
 ## `build` as one mesh in its own frame: what is on it, or with `whole` every
 ## piece in its seat.

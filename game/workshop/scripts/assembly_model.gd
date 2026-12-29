@@ -747,8 +747,9 @@ func undo_supported(assembly: String, support_id: String, expected_slot: String)
 	return {"ok":true,"step":step}
 
 ## JSON-safe mutable state for the workshop save; definitions stay authored.
+## A copy throughout: what happens to the model afterwards must not reach it.
 func capture() -> Dictionary:
-	return {"items":items.duplicate(true),"assemblies":assemblies.duplicate(true),"pockets":Array(pockets),"selected_pocket":selected_pocket}
+	return {"items":items.duplicate(true),"assemblies":assemblies.duplicate(true),"pockets":Array(pockets.duplicate()),"selected_pocket":selected_pocket}
 
 ## Replaces mutable state only when `data` has this content's exact identities,
 ## item fields and slot names and passes integrity. Otherwise nothing changes.

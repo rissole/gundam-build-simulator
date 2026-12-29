@@ -136,6 +136,7 @@ Load **Booster injectors** (`./play.command -- --stage=booster_injectors`). The 
 | ☐ STEP 1 OF 3 · Air swirler | Lay the outer ring flat on the low bed and the inner ring inside it. Drop the twelve vanes into their slots. | Are twelve vanes a pleasure to drop in, or too many? |
 | ☐ STEP 2 OF 3 · Injector | Lower the air swirler onto the liner. Lay the injector plate in it and screw in the eighteen injectors. | Can you reach all eighteen injectors without hunting for the last ones? |
 | ☐ STEP 3 OF 3 · Igniters | Lay the round seal in the plate's groove and bolt the injector cover over it. Screw in both igniters. | Does the closed top look like the head of an engine? |
+| ☐ STEP 1 OF 3 · Air swirler, one outer ring on the bed and the other in your hands | (new, on every page) What has no place now glows on its own shelf with the arrow on it, and a click there puts it back: “Click Place”. | Do you see at once where to put it down? |
 
 Load **Second booster chamber** (`./play.command -- --stage=booster_chamber_second`). The chapter **Second booster chamber** opens at STEP 1 OF 9; the first chamber stands finished. Stage text (new): “Swap in a finished second chamber, or build it.”
 
