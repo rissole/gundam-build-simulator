@@ -200,7 +200,7 @@ def author():
                     models={}, shared_kinds={}, parts={}, sources={}, missing={}, ways={}, order=[], fits=[])
     stock, rest = packet(), packet()
     rest.update(gear={}, stand=[], parked=[], motions=motions)
-    stock.update(items=[], floor=[], motions={"camera_1": motions["camera_1"]})
+    stock.update(drawer_cards=True, items=[], floor=[], motions={"camera_1": motions["camera_1"]})
     # The chest and boosters reserve these numbers but have no live drawer yet.
     for number in ("L-06020", "L-06016", "L-06012", "N-08"):
         existing.pop(number, None)

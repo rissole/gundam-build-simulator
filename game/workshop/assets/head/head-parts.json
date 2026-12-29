@@ -467,6 +467,7 @@
 ["HD-789","HD-792"],
 ["HD-901","HD-903"],
 ["HD-904","HD-905"]],
+"drawer_cards":true,
 "items":[
 {"instance_id":"HD-601__HD_camera_1_001","source_id":"HD-601__HD_camera_1_001","part_id":"HD-601","kind":"hd-601"},
 {"instance_id":"HD-602__HD_camera_1_001","source_id":"HD-602__HD_camera_1_001","part_id":"HD-602","kind":"hd-602"},

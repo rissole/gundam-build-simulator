@@ -654,7 +654,7 @@ CUE_WALKS = {
     'cue_chest_mounts_3': 'chest_mounts:17:9999',
     "cue_head_eye_1": "head_eye:1:7",
     "cue_head_eye_2": "head_eye:8:13",
-    "cue_head_eye_3": "head_eye:14:16",
+    "cue_head_eye_3": "head_eye:14:9999",
     'cue_core_shell': 'core_shell',
     'cue_core_coils_1': 'core_coils:1:11',
     'cue_core_coils_2': 'core_coils:12:23',

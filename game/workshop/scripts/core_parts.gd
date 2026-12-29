@@ -41,9 +41,8 @@ static func data(path := PARTS) -> Dictionary:
 static func file(uid: String) -> String:
 	for path in FILES:
 		if data(path).sources.has(ALIASES.get(uid,uid)):return path
-	if uid.contains("__HD_"):
-		return HEAD_REST if FileAccess.file_exists(HEAD_REST) and data(HEAD_REST).sources.has(uid) else ""
-	return REST if FileAccess.file_exists(REST) and data(REST).sources.has(uid) else ""
+	if FileAccess.file_exists(REST) and data(REST).sources.has(uid):return REST
+	return HEAD_REST if FileAccess.file_exists(HEAD_REST) and data(HEAD_REST).sources.has(uid) else ""
 
 ## A source's record in its parts file.
 static func source_record(uid: String) -> Dictionary:return data(file(uid)).sources[ALIASES.get(uid,uid)]
@@ -105,7 +104,8 @@ static func load_sources(defer_drawers := false) -> Dictionary:
 	for path in FILES:
 		for uid in data(path).sources:
 			out[uid] = {"transform":seat(uid),"family":data(path).sources[uid].family}
-			if path != EYE or not defer_drawers:out[uid].mesh = mesh(uid)
+			if defer_drawers and data(path).get("drawer_cards",false):out[uid].deferred = true
+			else:out[uid].mesh = mesh(uid)
 	return out
 
 ## A full reel of copper strip, along Z: plain cylinders {material, radius, z0, z1}
