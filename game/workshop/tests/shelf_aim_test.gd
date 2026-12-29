@@ -8,11 +8,10 @@ extends "res://tests/parts_hall_test.gd"
 ## (core_shell_input_test aims at it). Include 54 of 56 looks at the two clamp band shelves,
 ## and 76 of 84 at the flare's three (throat ring, fuel ring, armour ring), none of them a wrong one,
 ## all 84 at the injector's three (inner ring, plate, cover) and 80 of 84 at the casing's (casing,
-## clamp half, mounting ring). The chamber's small pieces fill the drawers beside the half shelves:
-## nine looks at BP-125, BP-126 and BP-128 from far aside lie on a drawer's front, and now take what is in it.
+## clamp half, mounting ring).
 const MAIN = {"foot_1":[244,0,448],"foot_2":[416,4,532],"hip_1":[530,19,756],"hip_2":[291,56,476],
 	"limbs_torso":[475,8,588],"head":[235,11,308],"leg_drives":[117,8,168],"core_works":[434,21,504],
-	"core_shell":[343,18,364],"booster_engines":[631,33,700],
+	"core_shell":[343,18,364],"booster_engines":[638,24,700],
 	# The rear hip lug, bridge and grab rail use three more leg shelves.
 	"legs":[392,0,420],
 	# As stocked (EN3), without what begins a build; the wrong ones are looks from aside across its narrow ring slots.

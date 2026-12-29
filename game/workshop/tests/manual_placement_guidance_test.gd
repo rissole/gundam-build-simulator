@@ -25,6 +25,7 @@ class Model extends RefCounted:
 	func slot_definition(_owner: String,sid: String) -> Dictionary:return slots[sid]
 	func placement_error(_owner: String,sid: String,_what: String) -> String:return "Blocked" if sid in blocked else ""
 	func held_item() -> String:return held
+	func hands_occupied() -> bool:return not held.is_empty() or assemblies.values().any(func(build):return build.get("location","")=="held")
 	func find_item(kind: String,location: String) -> String:
 		for uid in items:
 			if items[uid].kind==kind and items[uid].location==location:return uid
@@ -36,6 +37,12 @@ class Model extends RefCounted:
 class Components extends RefCounted:
 	var model: Model
 	var uid=""
+	## The held part's place on its shelf, and the held build's home.
+	var shelf: MeshInstance3D
+	var home: Variant
+	func shelf_place(_uid: String) -> Dictionary:return {"mesh":shelf.mesh,"at":shelf.global_transform} if shelf!=null else {}
+	func home_full(_build: String) -> bool:return false
+	func set_down_pose(_build: String) -> Variant:return home
 	func selected_uid(_kind: String) -> String:return uid
 	func placement_error(owner: String,sid: String,item: String) -> String:return model.placement_error(owner,sid,item)
 	func slot_point(_owner: String,sid: String) -> Vector3:return Components.at(sid)
@@ -63,6 +70,7 @@ class Stands extends Node:
 	func places(list: Array) -> Array:return list.map(func(p):return {"owner":p.owner,"sid":p.sid,"point":Vector3.ZERO})
 	func seen(found: Dictionary) -> bool:return not hidden.get(found.sid,false)
 	func offer() -> Dictionary:return offered
+	func last_offer() -> Dictionary:return offered
 	func shown_instead() -> Dictionary:return {}
 	func turning() -> String:return station if held else ""
 	func way_round(at: String,_found: Array) -> Dictionary:return {"station":at,"axis":Vector3.UP*signf(angle),"angle":absf(angle)}
@@ -339,6 +347,40 @@ func turn_cue(cue) -> void:
 	cue.cue_marker.clear()
 	expect(not cue.cue_marker.arc.visible,"Clearing the marker hides the arc too")
 
+## What is in the hands and goes nowhere now is put back before the next hand part is offered: its
+## place on its shelf, or the build's home, glows and has the arrow; pocket parts still glow beside it.
+func put_back_first(cue) -> void:
+	game.equipment=Registry.new()
+	var whole: Array=game.manual_progress.definition.objectives
+	game.manual_progress.definition.objectives=[{"op":"fit","slots":["pin","bolt_a","bolt_b"]}]
+	for i in 4:game.model.pockets[i]=""
+	for uid in ["b1","b2"]:game.model.put(uid,"bin")
+	game.model.items["n9"]={"kind":"other","location":"held"};game.model.definitions.parts["other"]={"carry_class":"hand"}
+	game.model.held="n9";game.components.uid="n9";cue.update()
+	expect("pin" in fetched(cue),"With no shelf of its own to go back to, the next part still glows")
+	var shelf=MeshInstance3D.new();shelf.mesh=BoxMesh.new();game.add_child(shelf);shelf.position=Vector3(0,1,-9)
+	game.components.shelf=shelf;cue.update()
+	expect(cue.placements()==[{"home":"n9"}] and fetched(cue)==["bolt"] and shown(cue)==1,"Its own shelf glows and no other hand part does: %s %s"%[cue.placements(),fetched(cue)])
+	game.camera.position=Vector3(0,1,-6);cue.update()
+	expect(cue.cue_marker.pointed==shelf.position,"with the arrow, beside it")
+	game.target={"action":"put:n9"};cue.update()
+	expect(shown(cue)==0,"Aimed at, the green one takes over")
+	game.model.assemblies["bench"]={"slots":{"spare":""},"location":"station:a"};game.model.slots["spare"]={"accepts":"other"}
+	game.target={"type":"component","owner":"bench","sid":"spare"};cue.update()
+	expect(cue.placements().is_empty() and shown(cue)==0,"Held at an open place for it on other work, it isn't sent back: %s"%[cue.placements()])
+	game.model.assemblies.bench.slots.spare="full";cue.update()
+	expect(cue.placements()==[{"home":"n9"}],"nor kept from its shelf by a filled one")
+	game.model.assemblies.erase("bench");game.model.slots.erase("spare")
+	game.target={};game.model.items.erase("n9");game.model.put("p1","held");game.model.held="p1";game.components.uid="p1";cue.update()
+	expect(sids(cue)==["pin"],"The part the page asks for has its place")
+	game.model.put("p1","bin");game.model.held="";game.components.uid=""
+	game.held="arm";game.model.assemblies.arm.location="held";cue.update()
+	expect("pin" in fetched(cue),"A build with no home free: the next part glows")
+	game.components.home=Transform3D(Basis.IDENTITY,Vector3(0,1,-9));cue.update()
+	expect(cue.placements()==[{"home":"arm","build":"arm"}] and fetched(cue)==["bolt"] and cue.assembly_ghost.visible and cue.assembly_ghost.global_position==Vector3(0,1,-9),"A build in the hands goes home first: %s %s"%[cue.placements(),fetched(cue)])
+	game.held="";game.model.assemblies.arm.location="loose";game.components.home=null;game.components.shelf=null;game.equipment=null
+	game.manual_progress.definition.objectives=whole;cue.update()
+
 ## The kinds (or loose parts and builds) the trip fetches from, sorted.
 func fetched(cue) -> Array:
 	var names: Array=cue.sources.map(func(found):return str(found.get("bin",found.get("loose",found.get("build","")))))
@@ -429,6 +471,7 @@ func pickup_cue(cue) -> void:
 	game.model.put("p1","bin");game.model.held="";game.components.uid=""
 	for sid in ["bolt_a","bolt_b"]:game.model.slots[sid].erase("requires")
 	game.model.slots.nut["requires"]=["bolt_a"]
+	put_back_first(cue)
 	# Every pocket full, the selected stack a later objective's that could go in
 	# now: the current objective's new kind still comes.
 	var whole: Array=game.manual_progress.definition.objectives

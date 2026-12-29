@@ -224,7 +224,7 @@ func _other_order(at: Dictionary, slots: Array) -> void:
 		var places: Array=place.placements()
 		var goes: bool=_ready(owner,entry.sid) and game.components.placement_error(owner,entry.sid,game.model.held_item()).is_empty()
 		if goes and not (shelves.is_empty() and places.any(func(goal):return goal.get("sid","")==entry.sid)):fault(at,"taken first","holding %s, its place %s is not lit"%[kind,entry.sid])
-		elif not goes and place.pickup_sources().is_empty() and places.is_empty():fault(at,"taken first","holding %s, which cannot go in yet, nothing is lit"%kind)
+		elif not goes and not (shelves.is_empty() and places.any(func(goal):return goal.get("home","")==game.model.held_item())):fault(at,"taken first","holding %s, which cannot go in yet, its own shelf is not lit"%kind)
 		put_back()
 
 ## The build a later row of the page has the player set on a machine, taken before this

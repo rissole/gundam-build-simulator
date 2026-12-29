@@ -36,17 +36,20 @@ Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645
 - **The crossover pipes** are four builds of one drawing (`booster_crossover_1..4`). They stand on their backs, plugs up, on two places of their own on the bed's north edge (`chamber_bed_pipe_1/2`), clear of the wedge rings, the jacket's place and the flare, so nothing there is ever in their way.
 - A build made in one place may have a second one like it: the station's meta `same_as` (`workshop.gd makes`).
 - The second chamber's Swap picks a different free build for each slot (`_inner`).
-- Shelves (c10 to c13): the small pieces of c12 and c13 fill the west drawers, BP-177 stands over BP-159, BP-171 beside BP-164, BP-172 in the next bay on the east side with the four BP-173 side by side over it, OR-037 in the drawer beside D-10030.
+- Shelves (c7 to c13): all the small pieces are in the first cabinet of aisle 8's east side (`chamber_storage.py SMALL`), across from the first ones; in the west cabinet they took looks meant for the pumps' shelf beside it (`shelf_aim_test.gd`). BP-177 stands over BP-159, BP-171 beside BP-164, BP-172 in the next bay on the east side with the four BP-173 side by side over it, OR-037 in the drawer beside D-10030.
+- Of two alike, the one in the hands goes on its own place beside the lit one (`manual_placement_guidance.gd _back`). Where the casing hides a pipe's socket, the arrow moves to the pipe's outer limb if that shows (`outside` in the slot, `_seat_point`).
 - Test: `chamber_casing_test`; cue case `cue_booster_casing`.
 
 ## Mounting ring and the two pipes: c12 and c13
 
 - Stage "Booster engine pipes" (`booster_pipes`), starts with the casing closed. The milestone is `cased`.
-- **Guide vanes:** each stands 15 mm proud when set in and goes home with three taps of E. Only the next vane glows, always the neighbour, so the player goes once round the ring (`chamber_build.gd _next_vane`). Every proud vane may be tapped.
-- **The mallet** hangs in its clip on the bed's south side (`WM4-handoff.md`). It swings itself over the vane, and the vane drops when it strikes; nobody carries it.
+- **Guide vanes:** each stands 15 mm proud when set in and goes home with three taps of E. Only the next vane glows, the one last tapped until it is seated, then one already begun, then the neighbour round the ring (`chamber_build.gd _next_vane`). Every proud vane may be tapped.
+- **The mallet** hangs in its clip on the bed's south side (`WM4-handoff.md`). It swings itself over the vane; nobody carries it. Each tap queues one strike (`taps`), and a third is home, and saved, only as its strike lands.
 - **Union nuts:** a copper ring first, then its nut over it, then the pipe through both. A nut waits 7 mm out, two turns loose, and is wound with E held and the mouse circled, as on the leg. The gesture is in `nut_wind.gd`; `line_couplings.gd` has its own copy, which could use it.
-- Saved: how far home each vane and nut is (`home` in the chamber's save). A stage, or the Swap, sets them home as the vane or the nut's pipe is supplied.
+- Saved: how far home each vane and nut is (`home` in the chamber's save), and the vane last tapped (`next`). A stage, or the Swap, sets them home as the vane or the nut's pipe is supplied.
 - The second flare offers its Swap only once the first chamber's vanes and nuts are all home.
+- While the manual lights a control on a build, that build's connections with nothing in hand for them stay quiet (`targeting.gd _control_lit`): no "Get the copper ring" among the vanes.
+- A proof (`completed_by`) of a machine that works on builds names `@self`. A build's own id is only good where no other is made from the same definition (`manual_objectives.gd _check_proof`).
 - Pieces that move on the chamber need `render` = `separate` in `chamber.json`, or the drawing batches hold them still.
 - Test: `chamber_pipes_test`; cue case `cue_booster_pipes`.
 
