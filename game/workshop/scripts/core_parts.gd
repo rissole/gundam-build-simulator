@@ -100,10 +100,12 @@ static func mesh(uid: String) -> Mesh:
 	return _wholes[key]
 
 ## Records as workshop_world.gd keeps them (foot_sources.gd): {uid: {mesh, transform, family}}.
-static func load_sources() -> Dictionary:
+static func load_sources(defer_drawers := false) -> Dictionary:
 	var out := {}
 	for path in FILES:
-		for uid in data(path).sources:out[uid] = {"mesh":mesh(uid),"transform":seat(uid),"family":data(path).sources[uid].family}
+		for uid in data(path).sources:
+			out[uid] = {"transform":seat(uid),"family":data(path).sources[uid].family}
+			if path != EYE or not defer_drawers:out[uid].mesh = mesh(uid)
 	return out
 
 ## A full reel of copper strip, along Z: plain cylinders {material, radius, z0, z1}
@@ -139,7 +141,7 @@ static func add_sources(destination: Dictionary, records: Dictionary) -> void:
 ## The core's and the chest's pieces as the workshop's sources, and what each kind's shelf shows.
 ## A record or shelf something else already fills stays.
 static func add_stock(sources: Dictionary, shown: Dictionary) -> void:
-	sources.merge(load_sources())
+	sources.merge(load_sources(true))
 	for path in FILES:
 		for item in data(path).items:
 			if not shown.has(item.kind):shown[item.kind] = item.source_id

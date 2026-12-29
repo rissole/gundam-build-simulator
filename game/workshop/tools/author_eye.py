@@ -60,7 +60,7 @@ def build(eye):
                            view="components", objectives=objectives, diagram_views=[view]))
     definition = dict(title="Robot's eye", carry_class="two_hand", interaction="components", root_slot=root,
                       frame_source=root, work_locations=["station"], milestones=dict(ready=list(slots)),
-                      only_station="prep3", station_hold=dict(rotation_degrees=[20,180,0], position=[0,-.1,.18]),
+                      drawer_root=True, only_station="prep3", station_hold=dict(rotation_degrees=[-78,180,0], position=[0,-.21,-.1]),
                       handling=dict(distance=.8), slots=slots, manual=manual, triggers=triggers)
     base = dict(id="head_eye", definition="head_eye", label="Robot's eye", base=root, home=[0,0,0],
                 home_rotation_degrees=[0,0,0], home_shelf=True, home_forward=0)

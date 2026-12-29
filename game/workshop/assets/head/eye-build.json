@@ -152,17 +152,18 @@
           "L-06016__HD_camera_1_011"
         ]
       },
+      "drawer_root": true,
       "only_station": "prep3",
       "station_hold": {
         "rotation_degrees": [
-          20,
+          -78,
           180,
           0
         ],
         "position": [
           0,
-          -0.1,
-          0.18
+          -0.21,
+          -0.1
         ]
       },
       "handling": {

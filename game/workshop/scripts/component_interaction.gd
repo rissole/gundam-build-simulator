@@ -247,7 +247,7 @@ func _span(record: Dictionary) -> float:
 
 ## The box the part fills once fitted: [its pose, its bounds there].
 func seat_box(owner: String, sid: String) -> Array:
-	return [slot_pose(owner,sid),game.source[game.model.slot_definition(owner,sid).pose_source].mesh.get_aabb()]
+	return [slot_pose(owner,sid),game.source[game.source_uid(game.model.slot_definition(owner,sid).pose_source)].mesh.get_aabb()]
 
 ## How far in front of a logical point the receiver surface may sit. The default
 ## matches a fastener head. A hollow seat with a solid collision proxy is larger.
@@ -592,15 +592,21 @@ func make_build(owner: String) -> void:
 	body.mass = 2.0
 	game.bodies[owner] = body
 	game.runtime.register_node(owner,body)
-	var visual: MeshInstance3D = game._mesh(uid)
-	body.add_child(visual)
-	visual.transform = game.runtime.local_slot_pose(owner,d.root_slot)
-	visual.set_meta("component_uid",uid);visual.set_meta("slot_id",d.root_slot)
+	if not d.get("drawer_root",false):draw_root(owner)
 	body.add_collision_exception_with(game.player);game.player.add_collision_exception_with(body)
 	# Prepared trees are synced together once every child body exists.
 	if game.builds[owner].has("prepared"):return
 	game.refresh_assembly_collision(owner)
 	place_at_home(owner)
+
+func draw_root(owner: String) -> void:
+	var root: String = definition(owner).root_slot
+	var uid: String = game.model.assemblies[owner].slots[root]
+	var visual: MeshInstance3D = game._mesh(uid)
+	game.bodies[owner].add_child(visual)
+	visual.transform = game.runtime.local_slot_pose(owner,root)
+	visual.set_meta("component_uid",uid)
+	visual.set_meta("slot_id",root)
 
 func place_at_home(owner: String) -> void:
 	if Rack.home(game,owner):return

@@ -48,6 +48,7 @@ func _init(workshop: Node) -> void:
 		_row("ring_catch",preload("res://scripts/ring_catch.gd"),35,35,_setup_plain),
 		_row("chamber_build",preload("res://scripts/chamber_build.gd"),36,36,_setup_plain),
 		_row("mount_latch",preload("res://scripts/mount_latch.gd"),37,37,_setup_plain),
+		_row("eye_drive",preload("res://scripts/eye_drive.gd"),38,38,_setup_plain),
 	]
 	_rows.sort_custom(func(a,b):return a.build_order < b.build_order)
 
