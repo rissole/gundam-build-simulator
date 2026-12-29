@@ -81,12 +81,14 @@ func gesture(command: String) -> bool:
 	var hand: Node = game.equipment.get_equipment("seat_work")
 	await frames(3)
 	var entries: Array = hand.controls()
-	expect(not entries.is_empty() and hand.ghost.is_visible_in_tree(),"lit "+command+" "+str(hand._active()))
+	expect(not entries.is_empty(),"offered "+command+" "+str(hand._active()))
 	if entries.is_empty():return false
 	var entry: Dictionary = entries[0]
 	for dx in [0.0,.48,-.48]:
 		await aim(command,entry.point,front(station,entry.point.x-game.stations[station].global_position.x+dx))
 		if aimed("equipment","action",command):break
+	await frames(2)
+	expect(hand.ghost.is_visible_in_tree(),"lit "+command)
 	expect(aimed("equipment","action",command),"on "+command+" "+told())
 	expect(hand.hand_arrows!=null and hand.hand_arrows.is_visible_in_tree() and hand.hand_arrows.get_child_count()==3,"direction shown before "+command)
 	# A jerk must never pass the free-running test, or a gentle pull the lock test.
