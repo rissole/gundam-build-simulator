@@ -46,6 +46,8 @@ ROUTINE = (
     'leg_aim_visibility_test',  # Left leg's ankle and plug aims clear of the foot (FA-02 Phase 2 review); its ankle braces clear the foot (phase 3 review).
     'leg_armour_test',  # Left leg armour: order, coverage, each plate's path and its model (playtest 2026-12-24: it popped on).
     'leg_armour_gantry_test',  # The plates fitted on the hanging leg: way in, and real aim and clicks from the deck.
+    'gantry_bracket_input_test',  # Hip pins in, both front outriggers fastened at the lower gantry.
+    'front_plate_input_test',  # The front thigh plate ridden in between both open fronts, then screwed on from the shut lower one.
     'leg_armour_ride_test',  # The outer thigh plate ridden in to the hanging leg and screwed on from the decks.
     'leg_save_test',  # The left leg part-built, finished on the rig and docked through the game's own save and load.
     'leg_save_docked_test',  # leg_save_test's finished leg goes on to its dock, saved and loaded at both ends.
@@ -71,6 +73,15 @@ ROUTINE = (
     'held_control_test',
     'foot_jig_input_test',  # The foot jig's hand controls by real input, foot_drives to the hand-off (tactile controls pilot).
     'foot_prop_input_test',  # The core prop's hand chain by real input over its whole travel: PREP, then the hard stop at the pin line (K01-K04).
+    'arm_mast_input_test',  # Empty mast, walked from the stage start.
+    'arm_mast_cue_test',  # Physical overlays and destinations at every stop.
+    'arm_cart_input_test',  # First bone by bar, jaws and hand chain.
+    'hand_bench_input_test',  # Standalone mast, empty hand bench.
+    'arm_cart_inserts_test',  # Both trestles out and the three inserts in.
+    'arm_forearm_input_test',  # Loaded second stop and six strokes.
+    'arm_forearm_hold_test',  # Catcher, axle press and both shoes.
+    'arm_forearm_bend_test',  # Release, trial, return and straighten.
+    'arm_forearm_look_test',  # Parked grip sight lines and loaded camera poses.
     'rig_control_kit_test',  # The rig control kit's handle types worked through real input (tactile controls pilot).
     'core_build_content_test',  # Playable coils, leads and earth cap: stock, pages, poses, the core_coils stage.
     'core_parts_test',
@@ -93,6 +104,7 @@ ROUTINE = (
     'chest_base_beams_input_test',  # The chest base's track beams from their shelf over the parts trolley onto the hoist's hook and down onto the arms by real input.
     'chest_base_deck_input_test',  # The chest base's hand-built floor pages over the player's head, from the side floors to the kerb screws, by real input.
     'chest_base_down_input_test',  # The finished chest base lowered by hand with the lift, walked on, its last pages from above, and up again with the player on it.
+    "eye_start_test",
     "eye_bench_test",
     "finger_motors_test",
     "finger_gears_test",
@@ -129,6 +141,13 @@ ROUTINE = (
     'mount_latch_test',  # The rest of the first mount: the cap shuts the slide, the ring pulled and pushed, the cone refused until then, saved open, the test stud pressed in, lifted and freed.
     'swap_hands_mount_test',  # The finished cockpit mount with something in the hands: refused, cut short or used up, each saved and loaded.
     'mount_deck_test',  # Finished mounts carried to the chest's lowered floor and screwed down; the second one swapped on the stand; saved.
+    'chest_ribs_crane_input_test',  # The header's halves, the rear forks and the spine foot flown from row A onto the lowered chest; the lift held down while the magnets hang in a load.
+    'chest_ribs_hoist_input_test',  # Rib feet from the shelf over the trolley onto the hoist and in from beside the pit; the pit's edge refused.
+    'chest_knees_hoist_input_test',  # The rib knees by the same way.
+    'chest_spine_hoist_input_test',  # The spine's head by the same way, and the crane's hook over the lift in the hoist's way.
+    'chest_ribs_trolley_input_test',  # The rib channels and both sides of the spine from their shelves over the trolley into place beside the pit.
+    'chest_ribs_hand_input_test',  # Every pin, washer and screw of the chest's ribs by hand from the chest's own floor; saved.
+    'chest_spine_hand_input_test',  # The same for the chest's spine, with its rungs.
     'chest_base_ledges_input_test',  # The chest base's hand-built spine and ledge pages, from the spine nuts to the ledge pins, by real input.
     'chest_base_spine_input_test',  # The chest base's spine blocks and heads flown from the chest rack down over the tie rods, and its front floor, by real input.
     'chest_base_hand_input_test',  # The chest base's hand-built pages by real input: every piece from its shelf into its place on the raised chest lift.
@@ -361,6 +380,7 @@ ROUTINE = (
 )
 
 DIAGNOSTIC = (
+    'arm_route_input_test',  # Continuous walk through both cart loads and the hold return.
     'hangar_shell_stages_test',  # hangar_shell_clear_test in every build stage.
     'hip_reach_audit_test',  # Expensive: reach and sight for every hip connection and rig control.
     'hip_order_probe_test',  # Expensive: two staged runs with the hip and first leg out of stage order.
@@ -453,8 +473,16 @@ STAGED = {
     'chest_base_deck_input_test': 'chest_base',
     'chest_base_down_input_test': 'chest_base',
     'mount_deck_test': 'chest_mounts',
+    'chest_ribs_crane_input_test': 'chest_ribs',
+    'chest_ribs_hoist_input_test': 'chest_ribs',
+    'chest_knees_hoist_input_test': 'chest_ribs',
+    'chest_spine_hoist_input_test': 'chest_ribs',
+    'chest_ribs_trolley_input_test': 'chest_ribs',
+    'chest_ribs_hand_input_test': 'chest_ribs',
+    'chest_spine_hand_input_test': 'chest_ribs',
     'swap_hands_mount_test': 'chest_mounts',
-    "eye_bench_test": "head_eye",
+    "eye_start_test": "head_eye",
+    "eye_bench_test": "head_sensors",
     "finger_motors_test": "arm_finger",
     "finger_gears_test": "arm_finger",
     "finger_wheels_test": "arm_finger",
@@ -536,6 +564,8 @@ STAGED = {
     'leg_save_docked_test': 'hip_cylinders_a',
     'leg_armour_gantry_test': 'left_leg_hung',
     'leg_armour_ride_test': 'left_leg_hung',
+    'gantry_bracket_input_test': 'left_leg_hung',
+    'front_plate_input_test': 'left_leg_plated',
     'hip_cylinder_aim_visibility_test': 'hip_cylinders_a',
     'knee_cylinder_bench_test': 'left_leg_build',
     'knee_cylinder_fit_test': 'left_leg_build',
@@ -678,7 +708,8 @@ CUE_WALKS = {
     'cue_left_calf_11': 'left_calf:29:9999',
     'cue_hip_cylinders_a': 'hip_cylinders_a',
     'cue_left_leg_dock_1': 'left_leg_dock:1:10',
-    'cue_left_leg_dock_2': 'left_leg_dock:11:9999',
+    'cue_left_leg_dock_2': 'left_leg_dock:11:22',
+    'cue_left_leg_dock_3': 'left_leg_dock:23:9999:left_leg_plated',
     'cue_right_leg_build_1': 'right_leg_build:1:7',
     'cue_right_leg_build_2': 'right_leg_build:8:9999',
     'cue_hip_cylinders_b': 'hip_cylinders_b',
@@ -704,6 +735,7 @@ CUE_WALKS = {
     "cue_head_range_4": "head_range:9:10",
     "cue_head_range_3": "head_range:5:8",
     "cue_head_range_2": "head_range:2:4",
+    'cue_chest_ribs': 'chest_ribs',
     'cue_core_shell': 'core_shell',
     'cue_core_coils_1': 'core_coils:1:11',
     'cue_core_coils_2': 'core_coils:12:23',

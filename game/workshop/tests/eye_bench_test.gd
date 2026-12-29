@@ -18,7 +18,9 @@ func begin() -> void:
 
 func run() -> void:
 	started = Time.get_ticks_msec()
-	adopt(await boot_workshop("head_eye"))
+	adopt(await boot_workshop("head_sensors"))
+	expect(Stages.new(game).complete("head_sensors").is_empty(),"Finish the crown without a supplied eye start")
+	await frames(4)
 	latch = game.equipment.get_equipment("eye_drive")
 	var guide: Node = game.manual_placement_guidance
 	expect(guide._free_station("head_eye").is_empty(),"Two long holds, two pumps and two chamber rings occupy all eight stands")
@@ -46,6 +48,26 @@ func taken(sid: String) -> bool:
 	if sid.begins_with("HD-657__") or sid.begins_with("OR-169__"):await pose_to(station,Basis(Vector3.UP,PI))
 	return await super(sid)
 
+## Read the displayed middle chevron before any mouse-down. Both the
+## direction and anchor must follow camera motion independently of dragging.
+func arrow_way() -> Vector2:
+	var middle_arrow: Node3D = latch.arrows.get_child(1)
+	var tip := middle_arrow.global_basis.x.normalized()
+	var view: Basis = game.camera.global_basis
+	return Vector2(tip.dot(view.x),-tip.dot(view.y))
+
+func at_hand(hand: String) -> bool:
+	if not await super(hand):return false
+	if hand=="run":return true
+	var entry: Dictionary = latch.controls()[0]
+	expect(latch.arrows.visible and latch.arrows.get_child_count()==3,hand+" shows three arrows before a drag")
+	if not latch.arrows.visible:return false
+	var offset: Vector3 = latch.arrows.get_child(1).global_position-entry.point
+	var linear: bool = latch.direction(hand)!=Vector3.ZERO
+	var way: Vector2 = latch.screen_axis(hand) if linear else Vector2.RIGHT*latch.winding_sign(hand)
+	expect(arrow_way().is_equal_approx(way) and offset.normalized().dot(game.camera.global_basis*(Vector3(way.x,-way.y,0) if linear else Vector3.UP))>.99999,hand+" arrows stay on the grip and face the drag")
+	return true
+
 func tried(command: String) -> bool:
 	await frames(4)
 	if command=="shelve":return await shelve()
@@ -67,13 +89,14 @@ func tried(command: String) -> bool:
 	expect(latch.arrows.visible,command+" direction before touching")
 	if command == "lift":
 		expect(latch.screen_axis("lift").y>0,"With the foot turned over, lift points down")
-		await stroke("lift",game.runtime.node(build).global_basis.y)
+		var way := arrow_way()
+		await stroke("lift",game.camera.global_basis*Vector3(way.x,-way.y,0))
 	else:
 		driver.click()
 		await frames(2)
 		for tick in 140:
 			var event := InputEventMouseMotion.new()
-			event.relative = Vector2.RIGHT.rotated(tick*PI/6)*12
+			event.relative = arrow_way().rotated(tick*PI/6)*12
 			game.automation.send(event)
 			await frames(1)
 			if latch.amount>=1:break

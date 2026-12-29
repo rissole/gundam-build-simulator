@@ -444,24 +444,24 @@ AR-638,Palm back plate,palm,1,1,off-white,K.Ivory,composite,arms_hand_armour,two
 AR-639,Knuckle guard,palm,1,1,ochre,K.Ochre,aluminium,arms_hand_armour,two-hand,1240x274x270
 H-12150,Screw M12×150,palm,6,6,machined steel,K.Steel,steel,Plain hardware,pocket,162x18x18
 AR-541,Drive plate,finger,30,18,dark steel,K.Frame,aluminium,arms_hand_drive,pocket,159x150x15
-AR-542,Worm bush,finger,31,19,bronze,K.Bronze,bronze,no run yet,pocket,38x38x19
-AR-543,Turn sensor,finger,15,9,motor green,K.MotorGreen,"plastic, sealed",no run yet,pocket,35x19x19
-AR-544,Finger motor,finger,15,9,dark steel,K.Frame,"steel, sealed",no run yet,pocket,122x62x56
+AR-542,Worm bush,finger,31,19,bronze,K.Bronze,bronze,arms_finger_fittings,pocket,38x38x19
+AR-543,Turn sensor,finger,15,9,motor green,K.MotorGreen,"plastic, sealed",arms_finger_electrics,pocket,35x19x19
+AR-544,Finger motor,finger,15,9,dark steel,K.Frame,"steel, sealed",arms_finger_electrics,pocket,122x62x56
 AR-545,Worm,finger,15,9,dark steel,K.Frame,steel,arms_hand_drive,pocket,187x50x50
 AR-546,Motor gear,finger,15,9,dark steel,K.Frame,steel,arms_hand_drive,pocket,40x40x11
 AR-547,Worm gear,finger,15,9,bronze,K.Bronze,brass,arms_hand_drive,pocket,92x92x11
-AR-567,Spring ring Ø16,finger,15,9,bright steel,K.Chrome,spring steel,no run yet,pocket,26x26x1
+AR-567,Spring ring Ø16,finger,15,9,bright steel,K.Chrome,spring steel,arms_finger_rings,pocket,26x26x1
 AR-548,Dark quadrant,finger,14,8,dark steel,K.Frame,steel,arms_hand_drive,hand,173x110x60
 AR-550,Bridge,finger,8,4,dark steel,K.Frame,aluminium,arms_finger_ends,pocket,224x150x30
-AR-549,Lead ring,finger,14,8,black rubber,K.Rubber,rubber,no run yet,pocket,30x22x22
+AR-549,Lead ring,finger,14,8,black rubber,K.Rubber,rubber,arms_finger_rings,pocket,30x22x22
 AR-553,"Side cheek, tip",finger,10,6,dark steel,K.Frame,aluminium,arms_finger_bones,hand,285x200x62
-AR-554,Ear bush,finger,29,17,bronze,K.Bronze,bronze,no run yet,pocket,60x60x33
+AR-554,Ear bush,finger,29,17,bronze,K.Bronze,bronze,arms_finger_fittings,pocket,60x60x33
 AR-552,"Side cheek, middle",finger,8,4,dark steel,K.Frame,aluminium,arms_finger_bones,hand,570x200x62
 AR-551,"Side cheek, first",finger,4,2,dark steel,K.Frame,aluminium,arms_finger_bones,hand,690x200x62
 AR-555,Finger foot,finger,4,2,dark steel,K.Frame,steel,arms_finger_ends,hand,278x264x235
-AR-556,Hinge pin,finger,14,8,dark steel,K.Frame,steel,no run yet,pocket,262x44x44
+AR-556,Hinge pin,finger,14,8,dark steel,K.Frame,steel,arms_finger_fittings,pocket,262x44x44
 R-32,Spring ring Ø32,finger,14,8,bright steel,K.Chrome,spring steel,Plain hardware,pocket,44x44x1
-AR-557,Finger lead,finger,4,2,black rubber,K.Rubber,copper in rubber,no run yet,hand,1268x19x18
+AR-557,Finger lead,finger,2,1,black rubber,K.Rubber,copper in rubber,arms_finger_electrics,hand,1268x19x18
 AR-558,"Shoe, first",finger,4,2,dark steel,K.Frame,aluminium,arms_hand_grip,hand,270x250x64
 AR-559,Grip pad,finger,19,11,black rubber,K.Rubber,rubber,arms_hand_grip,pocket,244x60x38
 AR-560,"Shoe, middle",finger,4,2,dark steel,K.Frame,aluminium,arms_hand_grip,hand,250x182x34
@@ -519,3 +519,4 @@ W-24,M24 washer,pauldron,4,4,machined steel,K.Steel,steel,Plain hardware,pocket,
 H-24080,Screw M24×80,pauldron,4,4,machined steel,K.Steel,steel,Plain hardware,pocket,104x36x36
 AR-696,Nose plate,pauldron,2,2,off-white,K.Ivory,composite,arms_pauldron_skins,crane,477x334x159
 AR-561,"Side cheek, first, short",finger_short,4,2,dark steel,K.Frame,aluminium,arms_finger_bones,hand,659x200x62
+AR-569,Short finger lead,finger_short,2,1,black rubber,K.Rubber,copper in rubber,arms_finger_electrics,hand,1237x19x18

@@ -164,6 +164,13 @@
       "you_do": "Build, test and fit each cockpit mount."
     },
     {
+      "id": "chest_ribs",
+      "title": "Ribs and spine",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build the chest's ribs and spine up from its floor, with the hoist, the crane and the parts trolley."
+    },
+    {
       "id": "core_shell",
       "title": "Power core shell",
       "group": "torso",
@@ -246,6 +253,14 @@
       "group": "torso",
       "modules": ["backpack"],
       "you_do": "Hinge the backpack on, connect services, then close and latch it."
+    },
+    {
+      "id": "arm_mast",
+      "title": "Arm mast",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Try the empty mast’s jaws and hand chain."
     },
     {
       "id": "left_arm",

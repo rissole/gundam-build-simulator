@@ -89,6 +89,7 @@ func fit(sid: String, settle_ticks: int, scene: Array = []) -> bool:
 	var stands:=places(sid,16 if scene.is_empty() else 48)
 	for height in ([STAND] if scene.is_empty() else [STAND,CROUCH]):
 		var low: bool=height==CROUCH
+		if low:await crouch_prompts(sid,stands.filter(func(at):return open_view(at,sid,scene,CROUCH)).slice(0,4))
 		if low:driver.tap(KEY_C);await frames(14)
 		for feet in stands:
 			if not scene.is_empty() and not open_view(feet,sid,scene,height):continue
@@ -110,6 +111,16 @@ func fit(sid: String, settle_ticks: int, scene: Array = []) -> bool:
 			return true
 	expect(false,"%s fits from a place beside it (%d tried): %s"%[sid,tried,str(said.keys())])
 	return false
+
+## Standing where a crouched player sees the place, the prompt never sends them closer.
+func crouch_prompts(sid: String, spots: Array) -> void:
+	var said:={}
+	for feet in spots:
+		driver.stage_pose(sid,feet);await rest(1)
+		driver.look(game.components.slot_point(LEG,sid));await frames(4)
+		if game.target.get("sid","")==sid:said[str(game.hud.target_label.text).get_slice("\n",1)]=true
+	print("CROUCH_CUE ",sid," ",said.keys())
+	expect(not said.has("Get closer"),sid+" asks a standing player to crouch: "+str(said.keys()))
 
 func run() -> void:
 	if not await start("left_leg_build"):finish_as("LEG_ARMOUR_INPUT");return

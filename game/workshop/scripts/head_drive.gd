@@ -65,6 +65,11 @@ func show_motion() -> void:
 		if node is MeshInstance3D and not sid.is_empty():node.transform = pose(sid)
 	game.refresh_assembly_collision(build_id)
 
+func control_entry(node: Node3D, action: String, label: String, radius: float, extra: Dictionary = {}) -> Dictionary:
+	var entry := super(node,action,label,radius,extra)
+	entry.guide_grip = entry.get("input")=="drag"
+	return entry
+
 func direction(_cmd: String) -> Vector3:
 	return Vector3.ZERO
 
@@ -90,7 +95,11 @@ func winding_sign(_cmd: String) -> float:return 1.0
 func turns_needed(_cmd: String) -> float:return 1.0
 
 func handle_grip(delta: float) -> void:
-	if grip.is_empty():return
+	# Physics can advance more than once between rendered frames. The
+	# first mouse motion must start from the same projection as the cue.
+	if grip.is_empty():
+		refresh_ghost()
+		return
 	if game.desktop_input.dragged().get("controller") != self:
 		var cmd := grip
 		grip = ""
@@ -140,14 +149,24 @@ func manual_proves(condition: Dictionary) -> bool:return condition.get("owner")=
 func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 	return controls() if objective.command == pending() and not game.model.hands_occupied() else []
 
+# Camera motion and R turns do not change the manual or send a drag.
+func _process(_delta: float) -> void:
+	if arrows!=null and (arrows.visible or _on_stand()):refresh_ghost()
+
 func refresh_ghost() -> void:
 	if arrows == null:return
 	var guide = game.get("manual_control_guidance")
-	if guide==null or guide.get("machine")!=self:
+	if guide==null or guide.get("machine")!=self or game.desktop_input.world_blocked():
 		arrows.clear()
 		return
 	var entries := controls()
-	if pending() in ["run","shelve"] or entries.is_empty() or game.model.hands_occupied():
+	if pending() in ["run","shelve"] or entries.is_empty() or not action_error(entries[0].action).is_empty():
+		arrows.clear()
+		return
+	if grip.is_empty() and not game.targeting.control_accessible(entries[0]):
+		# Withdraw the previous frame's tint as soon as the hand loses
+		# access, even when two physics ticks precede the next draw.
+		if guide.visible_controls.has(entries[0].node):guide.clear()
 		arrows.clear()
 		return
 	var cmd := pending()
@@ -155,16 +174,21 @@ func refresh_ghost() -> void:
 	var axis := screen_axis(cmd)
 	var at: Vector3 = entries[0].point
 	var view: Basis = game.camera.global_basis
+	# Keep the chevrons legible against a lit housing and leave the
+	# centre bare for the smallest grip. Scale up only at bench distance.
+	var pixels: float = game.camera.unproject_position(at).distance_to(game.camera.unproject_position(at+view.x*.02))
+	var size := clampf(16.0/maxf(pixels,1.0),1.0,2.5)
 	var parts := []
 	for i in 3:
 		var a := (-.7+.7*i)*winding_sign(cmd)
 		var way := Vector3(axis.x,-axis.y,0) if linear else Vector3.RIGHT.rotated(Vector3.FORWARD,a)*winding_sign(cmd)
-		var offset := way*(.022+.017*i) if linear else Vector3.UP.rotated(Vector3.FORWARD,a)*.042
-		var basis := Basis(way,Vector3.BACK,way.cross(Vector3.BACK)).scaled(Vector3.ONE*.22)
-		parts.append({"node":head,"pose":Transform3D(view*basis,at+view*(offset+Vector3.BACK*.035))})
+		var offset := way*(.029+.024*i) if linear else Vector3.UP.rotated(Vector3.FORWARD,a)*.053
+		var basis := Basis(way,Vector3.BACK,way.cross(Vector3.BACK)).scaled(Vector3.ONE*.29*size)
+		parts.append({"node":head,"pose":Transform3D(view*basis,at+view*offset*size)})
 	arrows.show_parts(parts,cmd)
 	Target.show_ready(arrows.material,amount>=1)
 	arrows.material.set_shader_parameter("bright_alpha",1.0)
+	arrows.material.set_shader_parameter("brightness",1.65)
 
 func stored() -> bool:
 	if not can_carry() or game.model.assemblies[build_id].location!="loose":return false

@@ -96,6 +96,10 @@ func _source_racks() -> void:
 			# From the floor, or the top of the shelving it stands on.
 			var base: float = spec.get("rack_base",0.0)
 			var member := box(self,"CraneRack_"+task,Vector3(top.x,(base+top.y)/2,top.z),Vector3(.20,top.y-base,spec.get("rack_post",.22)),steel)
+			if task == "front_plate":
+				var spacing: float = spec.rack_contacts[1][0]-spec.rack_contacts[0][0]
+				member.mesh = preload("res://scripts/low_stand.gd").thigh_saddle(top.y,signf(contact[0]),spacing)
+				member.material_override = null
 			rack_hardware.append(get_child(get_child_count()-1).get_rid())
 			if post == null or member.position.z < post.position.z:post = member
 		for tie in spec.get("rack_ties",[]):

@@ -51,6 +51,7 @@ const WAY_OPEN := {
 	"cassette":"the leg cart stands on its landing here; clear where it flies (crane_ride_arm_store_test)",
 	"left_arm":"the gantry stands in the way here; clear where it flies",
 	"right_arm":"the gantry stands in the way here; clear where it flies",
+	"front_plate":"the lower gantry is shut here; its page opens it (leg_armour_gantry_test)",
 	"chest_store":JAWS,"core_store":JAWS,"backpack_store":JAWS,"head_baseplate_to_fixture":JAWS,
 	"head_left_to_fixture":JAWS,"head_right_to_fixture":JAWS,"head_top_to_fixture":JAWS,
 }

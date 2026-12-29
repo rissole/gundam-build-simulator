@@ -108,7 +108,13 @@ def finish():
 
 def bake(kind,gltf,binary,meshes):
     """One 192 px picture of `meshes`, [(mesh index, place(point))]."""
-    recipe = [look]
+    # Look down the grommet bore and foreshorten the long lead so its
+    # three sleeves stay distinct at drawer-card size.
+    view = {"ar-549":(.16,1,.15), "ar-557":(.06,1,.065)}.get(kind)
+    forward = unit(view) if view else look
+    across = unit(cross((0,1,0),forward)) if view else right
+    vertical = cross(forward,across) if view else up
+    recipe = [forward]
     buffers = []
     for mesh, placed in meshes:
         # Affine node pose, referenced position/index streams and resolved finish.
@@ -127,7 +133,7 @@ def bake(kind,gltf,binary,meshes):
     triangles=[]; all_points=[]
     for prim,placed in [(prim,placed) for mesh,placed in meshes for prim in gltf['meshes'][mesh]['primitives']]:
         points=[placed(p) for p in accessor(gltf,binary,prim['attributes']['POSITION'])];indices=[x[0] for x in accessor(gltf,binary,prim['indices'])]
-        projected=[(dot(p,right),dot(p,up),dot(p,look)) for p in points]
+        projected=[(dot(p,across),dot(p,vertical),dot(p,forward)) for p in points]
         all_points+=projected
         material=gltf.get('materials',[])[prim.get('material',0)]
         color=linear(KIT[material['name']]) if material.get('name') in KIT else material.get('pbrMetallicRoughness',{}).get('baseColorFactor',[0.65,0.75,0.80,1])

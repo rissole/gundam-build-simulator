@@ -29,10 +29,10 @@ func run() -> void:
 		DirAccess.make_dir_recursive_absolute(folder)
 		if not boundaries.is_empty():
 			# Carry on from the latest save already made before the first one wanted.
-			var first: int = Stages.ALL.size()
-			for boundary in boundaries:first = mini(first,Stages.ALL.find(boundary))
-			while first >= 0 and not FileAccess.file_exists(folder.path_join(Stages.ALL[first]+".json")):first -= 1
-			if first >= 0:game = await boot_save(folder.path_join(Stages.ALL[first]+".json"),Stages.ALL[first])
+			var first: int = Stages.SEQUENCE.size()
+			for boundary in boundaries:first = mini(first,Stages.SEQUENCE.find(boundary))
+			while first >= 0 and not FileAccess.file_exists(folder.path_join(Stages.SEQUENCE[first]+".json")):first -= 1
+			if first >= 0:game = await boot_save(folder.path_join(Stages.SEQUENCE[first]+".json"),Stages.SEQUENCE[first])
 			if game == null:
 				first = 0
 				game = await boot_workshop()

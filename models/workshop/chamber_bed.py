@@ -163,21 +163,6 @@ def deck(p):
                         'x',side*2364.5-.5,side*2364.5+.5)
 
 
-def tie(p):
-    with p.frame(move(.825,0,0)):
-        half = [(67,0),(70,3),(70,14),(36,14),(36,85),(70,85),(70,97),(67,100)]
-        section(p,D,half+[(-x,y) for x,y in reversed(half)],'z',573,1837)
-        for z in (568,1843):
-            with p.frame(move(0,.050,z*.001)):
-                section(p,S,clipped(90,49,4),'z',-8,7)
-                for x in (-61,61):
-                    bolt(p,(x,0,7 if z==568 else -8),(0,0,1 if z==568 else -1),13,13)
-        with p.frame(move(0,0,1.205)):
-            section(p,S,clipped(90,103,5),'y',1,22)
-            for x in (-63,63):
-                bolt(p,(x,22,0),Y,16,21,True)
-
-
 def stool(p):
     casting(p,D,[(0,75,55,8),(12,75,55,8)])
     for x in (-60,60):
@@ -199,9 +184,6 @@ frame(bed)
 supports(bed)
 deck(bed)
 obj('Bed',bed)
-link = Part()
-tie(link)
-obj('Tie',link)
 kit.bpy.context.view_layer.update()
 kit.export('chamber_bed')
 kit.reset()

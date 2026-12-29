@@ -1,8 +1,12 @@
 {
   "version": 1,
   "models": {
-    "drawings": "res://assets/arms/drawings.glb",
+    "arms_finger_drive": "res://assets/arms/arms_finger_drive.glb",
+    "arms_finger_fittings": "res://assets/arms/arms_finger_fittings.glb",
+    "arms_finger_electrics": "res://assets/arms/arms_finger_electrics.glb",
+    "arms_finger_rings": "res://assets/arms/arms_finger_rings.glb",
     "arms_finger_ends": "res://assets/arms/arms_finger_ends.glb",
+    "arms_finger_hardware": "res://assets/arms/arms_finger_hardware.glb",
     "arms_finger_bones": "res://assets/arms/arms_finger_bones.glb",
     "arms_finger_armour": "res://assets/arms/arms_finger_armour.glb"
   },
@@ -102,7 +106,7 @@
           "position": [
             0.0,
             0.0,
-            0.0
+            5e-05
           ]
         }
       ]
@@ -146,8 +150,8 @@
           "type": "box",
           "size": [
             0.011,
-            0.039959,
-            0.039667
+            0.039972,
+            0.039626
           ],
           "position": [
             0.0,
@@ -171,8 +175,8 @@
           "type": "box",
           "size": [
             0.011,
-            0.091872,
-            0.091872
+            0.091856,
+            0.091856
           ],
           "position": [
             0.0,
@@ -221,12 +225,12 @@
           "type": "box",
           "size": [
             0.11,
-            0.173403,
+            0.173387,
             0.06
           ],
           "position": [
             0.0,
-            0.0,
+            7e-06,
             0.0
           ]
         }
@@ -427,7 +431,7 @@
           "position": [
             0.0,
             0.0,
-            0.0
+            5e-05
           ]
         }
       ]
@@ -445,13 +449,13 @@
         {
           "type": "box",
           "size": [
-            0.044,
-            0.044,
-            0.0014
+            0.042106,
+            0.0014,
+            0.039297
           ],
           "position": [
-            0.0,
-            0.0,
+            0.000513,
+            0.0007,
             0.0
           ]
         }
@@ -472,7 +476,7 @@
           "size": [
             0.019,
             1.268,
-            0.01807
+            0.019
           ],
           "position": [
             0.0,
@@ -496,7 +500,7 @@
           "type": "box",
           "size": [
             0.064,
-            0.27,
+            0.265757,
             0.25
           ],
           "position": [
@@ -546,7 +550,7 @@
           "type": "box",
           "size": [
             0.034,
-            0.182,
+            0.179172,
             0.25
           ],
           "position": [
@@ -686,8 +690,8 @@
   "sources": {
     "AR-541__FG001": {
       "family": "AR-541",
-      "model": "drawings",
-      "node": "AR-541_3__0",
+      "model": "arms_finger_drive",
+      "node": "AR-541__001",
       "position": [
         0.128,
         -7.64,
@@ -719,8 +723,8 @@
     },
     "AR-542__FG001": {
       "family": "AR-542",
-      "model": "drawings",
-      "node": "AR-542_3__0",
+      "model": "arms_finger_fittings",
+      "node": "AR-542__001",
       "position": [
         0.126,
         -7.592,
@@ -752,8 +756,8 @@
     },
     "AR-543__FG001": {
       "family": "AR-543",
-      "model": "drawings",
-      "node": "AR-543_3__0",
+      "model": "arms_finger_electrics",
+      "node": "AR-543__001",
       "position": [
         0.1175,
         -7.592,
@@ -785,8 +789,8 @@
     },
     "AR-541__FG002": {
       "family": "AR-541",
-      "model": "drawings",
-      "node": "AR-541_2__0",
+      "model": "arms_finger_drive",
+      "node": "AR-541__002",
       "position": [
         0.128,
         -7.24,
@@ -818,8 +822,8 @@
     },
     "AR-542__FG002": {
       "family": "AR-542",
-      "model": "drawings",
-      "node": "AR-542_2__0",
+      "model": "arms_finger_fittings",
+      "node": "AR-542__002",
       "position": [
         0.126,
         -7.192,
@@ -851,8 +855,8 @@
     },
     "AR-543__FG002": {
       "family": "AR-543",
-      "model": "drawings",
-      "node": "AR-543_2__0",
+      "model": "arms_finger_electrics",
+      "node": "AR-543__002",
       "position": [
         0.1175,
         -7.192,
@@ -884,8 +888,8 @@
     },
     "AR-541__FG003": {
       "family": "AR-541",
-      "model": "drawings",
-      "node": "AR-541_1__0",
+      "model": "arms_finger_drive",
+      "node": "AR-541__003",
       "position": [
         0.128,
         -6.72,
@@ -917,8 +921,8 @@
     },
     "AR-542__FG003": {
       "family": "AR-542",
-      "model": "drawings",
-      "node": "AR-542_1__0",
+      "model": "arms_finger_fittings",
+      "node": "AR-542__003",
       "position": [
         0.126,
         -6.672,
@@ -950,8 +954,8 @@
     },
     "AR-543__FG003": {
       "family": "AR-543",
-      "model": "drawings",
-      "node": "AR-543_1__0",
+      "model": "arms_finger_electrics",
+      "node": "AR-543__003",
       "position": [
         0.1175,
         -6.672,
@@ -983,12 +987,12 @@
     },
     "AR-544__FG001": {
       "family": "AR-544",
-      "model": "drawings",
-      "node": "AR-544_3__0",
+      "model": "arms_finger_electrics",
+      "node": "AR-544__001",
       "position": [
         0.091,
         -7.654,
-        -0.14325
+        -0.1433
       ],
       "quaternion": [
         0.0,
@@ -1009,19 +1013,19 @@
           "position": [
             0.0,
             0.0,
-            0.0
+            5e-05
           ]
         }
       ]
     },
     "AR-544__FG002": {
       "family": "AR-544",
-      "model": "drawings",
-      "node": "AR-544_2__0",
+      "model": "arms_finger_electrics",
+      "node": "AR-544__002",
       "position": [
         0.091,
         -7.254,
-        -0.14325
+        -0.1433
       ],
       "quaternion": [
         0.0,
@@ -1042,19 +1046,19 @@
           "position": [
             0.0,
             0.0,
-            0.0
+            5e-05
           ]
         }
       ]
     },
     "AR-544__FG003": {
       "family": "AR-544",
-      "model": "drawings",
-      "node": "AR-544_1__0",
+      "model": "arms_finger_electrics",
+      "node": "AR-544__003",
       "position": [
         0.091,
         -6.734,
-        -0.14325
+        -0.1433
       ],
       "quaternion": [
         0.0,
@@ -1075,15 +1079,15 @@
           "position": [
             0.0,
             0.0,
-            0.0
+            5e-05
           ]
         }
       ]
     },
     "AR-545__FG001": {
       "family": "AR-545",
-      "model": "drawings",
-      "node": "AR-545_3__0",
+      "model": "arms_finger_drive",
+      "node": "AR-545__001",
       "position": [
         0.0785,
         -7.592,
@@ -1115,8 +1119,8 @@
     },
     "AR-542__FG004": {
       "family": "AR-542",
-      "model": "drawings",
-      "node": "AR-542_3b__0",
+      "model": "arms_finger_fittings",
+      "node": "AR-542__004",
       "position": [
         -0.006,
         -7.592,
@@ -1125,8 +1129,8 @@
       "quaternion": [
         0.0,
         0.0,
-        0.0,
-        1.0
+        1.0,
+        1e-07
       ],
       "segment": 3,
       "seat": "AR-542@3b",
@@ -1148,8 +1152,8 @@
     },
     "AR-541__FG004": {
       "family": "AR-541",
-      "model": "drawings",
-      "node": "AR-541_3b__0",
+      "model": "arms_finger_drive",
+      "node": "AR-541__004",
       "position": [
         -0.008,
         -7.64,
@@ -1157,9 +1161,9 @@
       ],
       "quaternion": [
         0.0,
+        1.0,
         0.0,
-        0.0,
-        1.0
+        1e-07
       ],
       "segment": 3,
       "seat": "AR-541@3b",
@@ -1181,8 +1185,8 @@
     },
     "AR-546__FG001": {
       "family": "AR-546",
-      "model": "drawings",
-      "node": "AR-546_3__0",
+      "model": "arms_finger_drive",
+      "node": "AR-546__001",
       "position": [
         0.1445,
         -7.654,
@@ -1201,8 +1205,8 @@
           "type": "box",
           "size": [
             0.011,
-            0.039959,
-            0.039667
+            0.039972,
+            0.039626
           ],
           "position": [
             0.0,
@@ -1214,8 +1218,8 @@
     },
     "AR-547__FG001": {
       "family": "AR-547",
-      "model": "drawings",
-      "node": "AR-547_3__0",
+      "model": "arms_finger_drive",
+      "node": "AR-547__001",
       "position": [
         0.1445,
         -7.592,
@@ -1234,8 +1238,8 @@
           "type": "box",
           "size": [
             0.011,
-            0.091872,
-            0.091872
+            0.091856,
+            0.091856
           ],
           "position": [
             0.0,
@@ -1247,8 +1251,8 @@
     },
     "AR-567__FG001": {
       "family": "AR-567",
-      "model": "drawings",
-      "node": "AR-567_3__0",
+      "model": "arms_finger_rings",
+      "node": "AR-567__001",
       "position": [
         0.1516,
         -7.592,
@@ -1280,8 +1284,8 @@
     },
     "AR-545__FG002": {
       "family": "AR-545",
-      "model": "drawings",
-      "node": "AR-545_2__0",
+      "model": "arms_finger_drive",
+      "node": "AR-545__002",
       "position": [
         0.0785,
         -7.192,
@@ -1313,8 +1317,8 @@
     },
     "AR-542__FG005": {
       "family": "AR-542",
-      "model": "drawings",
-      "node": "AR-542_2b__0",
+      "model": "arms_finger_fittings",
+      "node": "AR-542__005",
       "position": [
         -0.006,
         -7.192,
@@ -1323,8 +1327,8 @@
       "quaternion": [
         0.0,
         0.0,
-        0.0,
-        1.0
+        1.0,
+        1e-07
       ],
       "segment": 2,
       "seat": "AR-542@2b",
@@ -1346,8 +1350,8 @@
     },
     "AR-541__FG005": {
       "family": "AR-541",
-      "model": "drawings",
-      "node": "AR-541_2b__0",
+      "model": "arms_finger_drive",
+      "node": "AR-541__005",
       "position": [
         -0.008,
         -7.24,
@@ -1355,9 +1359,9 @@
       ],
       "quaternion": [
         0.0,
+        1.0,
         0.0,
-        0.0,
-        1.0
+        1e-07
       ],
       "segment": 2,
       "seat": "AR-541@2b",
@@ -1379,8 +1383,8 @@
     },
     "AR-546__FG002": {
       "family": "AR-546",
-      "model": "drawings",
-      "node": "AR-546_2__0",
+      "model": "arms_finger_drive",
+      "node": "AR-546__002",
       "position": [
         0.1445,
         -7.254,
@@ -1399,8 +1403,8 @@
           "type": "box",
           "size": [
             0.011,
-            0.039959,
-            0.039667
+            0.039972,
+            0.039626
           ],
           "position": [
             0.0,
@@ -1412,8 +1416,8 @@
     },
     "AR-547__FG002": {
       "family": "AR-547",
-      "model": "drawings",
-      "node": "AR-547_2__0",
+      "model": "arms_finger_drive",
+      "node": "AR-547__002",
       "position": [
         0.1445,
         -7.192,
@@ -1432,8 +1436,8 @@
           "type": "box",
           "size": [
             0.011,
-            0.091872,
-            0.091872
+            0.091856,
+            0.091856
           ],
           "position": [
             0.0,
@@ -1445,8 +1449,8 @@
     },
     "AR-567__FG002": {
       "family": "AR-567",
-      "model": "drawings",
-      "node": "AR-567_2__0",
+      "model": "arms_finger_rings",
+      "node": "AR-567__002",
       "position": [
         0.1516,
         -7.192,
@@ -1478,8 +1482,8 @@
     },
     "AR-545__FG003": {
       "family": "AR-545",
-      "model": "drawings",
-      "node": "AR-545_1__0",
+      "model": "arms_finger_drive",
+      "node": "AR-545__003",
       "position": [
         0.0785,
         -6.672,
@@ -1511,8 +1515,8 @@
     },
     "AR-542__FG006": {
       "family": "AR-542",
-      "model": "drawings",
-      "node": "AR-542_1b__0",
+      "model": "arms_finger_fittings",
+      "node": "AR-542__006",
       "position": [
         -0.006,
         -6.672,
@@ -1521,8 +1525,8 @@
       "quaternion": [
         0.0,
         0.0,
-        0.0,
-        1.0
+        1.0,
+        1e-07
       ],
       "segment": 1,
       "seat": "AR-542@1b",
@@ -1544,8 +1548,8 @@
     },
     "AR-541__FG006": {
       "family": "AR-541",
-      "model": "drawings",
-      "node": "AR-541_1b__0",
+      "model": "arms_finger_drive",
+      "node": "AR-541__006",
       "position": [
         -0.008,
         -6.72,
@@ -1553,9 +1557,9 @@
       ],
       "quaternion": [
         0.0,
+        1.0,
         0.0,
-        0.0,
-        1.0
+        1e-07
       ],
       "segment": 1,
       "seat": "AR-541@1b",
@@ -1577,8 +1581,8 @@
     },
     "AR-546__FG003": {
       "family": "AR-546",
-      "model": "drawings",
-      "node": "AR-546_1__0",
+      "model": "arms_finger_drive",
+      "node": "AR-546__003",
       "position": [
         0.1445,
         -6.734,
@@ -1597,8 +1601,8 @@
           "type": "box",
           "size": [
             0.011,
-            0.039959,
-            0.039667
+            0.039972,
+            0.039626
           ],
           "position": [
             0.0,
@@ -1610,8 +1614,8 @@
     },
     "AR-547__FG003": {
       "family": "AR-547",
-      "model": "drawings",
-      "node": "AR-547_1__0",
+      "model": "arms_finger_drive",
+      "node": "AR-547__003",
       "position": [
         0.1445,
         -6.672,
@@ -1630,8 +1634,8 @@
           "type": "box",
           "size": [
             0.011,
-            0.091872,
-            0.091872
+            0.091856,
+            0.091856
           ],
           "position": [
             0.0,
@@ -1643,8 +1647,8 @@
     },
     "AR-567__FG003": {
       "family": "AR-567",
-      "model": "drawings",
-      "node": "AR-567_1__0",
+      "model": "arms_finger_rings",
+      "node": "AR-567__003",
       "position": [
         0.1516,
         -6.672,
@@ -1676,11 +1680,11 @@
     },
     "AR-548__FG001": {
       "family": "AR-548",
-      "model": "drawings",
-      "node": "AR-548_3__0",
+      "model": "arms_finger_drive",
+      "node": "AR-548__001",
       "position": [
         0.06,
-        -7.487202,
+        -7.4872,
         -0.14
       ],
       "quaternion": [
@@ -1696,12 +1700,12 @@
           "type": "box",
           "size": [
             0.11,
-            0.173403,
+            0.173387,
             0.06
           ],
           "position": [
             0.0,
-            0.0,
+            7e-06,
             0.0
           ]
         }
@@ -1742,18 +1746,18 @@
     },
     "H-10030__FG001": {
       "family": "H-10030",
-      "model": "drawings",
-      "node": "H-10030_3__0",
+      "model": "arms_finger_hardware",
+      "node": "H-10030__001",
       "position": [
         0.102,
-        -7.404,
+        -7.414,
         -0.14
       ],
       "quaternion": [
+        1.0,
         0.0,
         0.0,
-        0.0,
-        1.0
+        1e-07
       ],
       "segment": 2,
       "seat": "H-10030@3",
@@ -1767,7 +1771,7 @@
           ],
           "position": [
             0.0,
-            0.0,
+            -0.01,
             0.0
           ]
         }
@@ -1775,18 +1779,18 @@
     },
     "H-10030__FG002": {
       "family": "H-10030",
-      "model": "drawings",
-      "node": "H-10030_3__1",
+      "model": "arms_finger_hardware",
+      "node": "H-10030__002",
       "position": [
         0.018,
-        -7.404,
+        -7.414,
         -0.14
       ],
       "quaternion": [
+        1.0,
         0.0,
         0.0,
-        0.0,
-        1.0
+        1e-07
       ],
       "segment": 2,
       "seat": "H-10030@3",
@@ -1800,7 +1804,7 @@
           ],
           "position": [
             0.0,
-            0.0,
+            -0.01,
             0.0
           ]
         }
@@ -1808,8 +1812,8 @@
     },
     "AR-549__FG001": {
       "family": "AR-549",
-      "model": "drawings",
-      "node": "AR-549_3__0",
+      "model": "arms_finger_rings",
+      "node": "AR-549__001",
       "position": [
         0.084,
         -7.385,
@@ -1841,11 +1845,11 @@
     },
     "AR-548__FG002": {
       "family": "AR-548",
-      "model": "drawings",
-      "node": "AR-548_2__0",
+      "model": "arms_finger_drive",
+      "node": "AR-548__002",
       "position": [
         0.06,
-        -7.087202,
+        -7.0872,
         -0.14
       ],
       "quaternion": [
@@ -1861,12 +1865,12 @@
           "type": "box",
           "size": [
             0.11,
-            0.173403,
+            0.173387,
             0.06
           ],
           "position": [
             0.0,
-            0.0,
+            7e-06,
             0.0
           ]
         }
@@ -1907,18 +1911,18 @@
     },
     "H-10030__FG003": {
       "family": "H-10030",
-      "model": "drawings",
-      "node": "H-10030_2__0",
+      "model": "arms_finger_hardware",
+      "node": "H-10030__003",
       "position": [
         0.102,
-        -7.004,
+        -7.014,
         -0.14
       ],
       "quaternion": [
+        1.0,
         0.0,
         0.0,
-        0.0,
-        1.0
+        1e-07
       ],
       "segment": 1,
       "seat": "H-10030@2",
@@ -1932,7 +1936,7 @@
           ],
           "position": [
             0.0,
-            0.0,
+            -0.01,
             0.0
           ]
         }
@@ -1940,18 +1944,18 @@
     },
     "H-10030__FG004": {
       "family": "H-10030",
-      "model": "drawings",
-      "node": "H-10030_2__1",
+      "model": "arms_finger_hardware",
+      "node": "H-10030__004",
       "position": [
         0.018,
-        -7.004,
+        -7.014,
         -0.14
       ],
       "quaternion": [
+        1.0,
         0.0,
         0.0,
-        0.0,
-        1.0
+        1e-07
       ],
       "segment": 1,
       "seat": "H-10030@2",
@@ -1965,7 +1969,7 @@
           ],
           "position": [
             0.0,
-            0.0,
+            -0.01,
             0.0
           ]
         }
@@ -1973,8 +1977,8 @@
     },
     "AR-549__FG002": {
       "family": "AR-549",
-      "model": "drawings",
-      "node": "AR-549_2__0",
+      "model": "arms_finger_rings",
+      "node": "AR-549__002",
       "position": [
         0.084,
         -6.985,
@@ -2072,8 +2076,8 @@
     },
     "AR-554__FG001": {
       "family": "AR-554",
-      "model": "drawings",
-      "node": "AR-554_3__0",
+      "model": "arms_finger_fittings",
+      "node": "AR-554__001",
       "position": [
         0.06,
         -7.52,
@@ -2105,18 +2109,18 @@
     },
     "AR-554__FG002": {
       "family": "AR-554",
-      "model": "drawings",
-      "node": "AR-554_3__1",
+      "model": "arms_finger_fittings",
+      "node": "AR-554__010",
       "position": [
         0.06,
         -7.52,
         -0.0534
       ],
       "quaternion": [
+        1.0,
         0.0,
         0.0,
-        0.0,
-        1.0
+        1e-07
       ],
       "segment": 3,
       "seat": "AR-554@3",
@@ -2204,8 +2208,8 @@
     },
     "AR-554__FG003": {
       "family": "AR-554",
-      "model": "drawings",
-      "node": "AR-554_2__0",
+      "model": "arms_finger_fittings",
+      "node": "AR-554__002",
       "position": [
         0.06,
         -7.12,
@@ -2237,18 +2241,18 @@
     },
     "AR-554__FG004": {
       "family": "AR-554",
-      "model": "drawings",
-      "node": "AR-554_2__1",
+      "model": "arms_finger_fittings",
+      "node": "AR-554__011",
       "position": [
         0.06,
         -7.12,
         -0.0534
       ],
       "quaternion": [
+        1.0,
         0.0,
         0.0,
-        0.0,
-        1.0
+        1e-07
       ],
       "segment": 2,
       "seat": "AR-554@2",
@@ -2336,8 +2340,8 @@
     },
     "AR-554__FG005": {
       "family": "AR-554",
-      "model": "drawings",
-      "node": "AR-554_1__0",
+      "model": "arms_finger_fittings",
+      "node": "AR-554__003",
       "position": [
         0.06,
         -6.6,
@@ -2369,18 +2373,18 @@
     },
     "AR-554__FG006": {
       "family": "AR-554",
-      "model": "drawings",
-      "node": "AR-554_1__1",
+      "model": "arms_finger_fittings",
+      "node": "AR-554__012",
       "position": [
         0.06,
         -6.6,
         -0.0534
       ],
       "quaternion": [
+        1.0,
         0.0,
         0.0,
-        0.0,
-        1.0
+        1e-07
       ],
       "segment": 1,
       "seat": "AR-554@1",
@@ -2402,18 +2406,18 @@
     },
     "H-08050__FG001": {
       "family": "H-08050",
-      "model": "drawings",
-      "node": "H-08050_3n__0",
+      "model": "arms_finger_hardware",
+      "node": "H-08050__001",
       "position": [
         0.128,
         -7.698,
-        -0.2152
+        -0.2362
       ],
       "quaternion": [
         0.0,
-        0.0,
-        0.0,
-        1.0
+        0.7071068,
+        -0.7071068,
+        -1e-07
       ],
       "segment": 3,
       "seat": "H-08050@3n",
@@ -2422,12 +2426,12 @@
           "type": "box",
           "size": [
             0.012,
-            0.012,
-            0.058
+            0.058,
+            0.012
           ],
           "position": [
             0.0,
-            0.0,
+            -0.021,
             0.0
           ]
         }
@@ -2435,18 +2439,18 @@
     },
     "H-08050__FG002": {
       "family": "H-08050",
-      "model": "drawings",
-      "node": "H-08050_3n__1",
+      "model": "arms_finger_hardware",
+      "node": "H-08050__002",
       "position": [
         0.128,
         -7.698,
-        -0.0648
+        -0.0438
       ],
       "quaternion": [
+        0.7071069,
         0.0,
         0.0,
-        0.0,
-        1.0
+        0.7071066
       ],
       "segment": 3,
       "seat": "H-08050@3n",
@@ -2455,12 +2459,12 @@
           "type": "box",
           "size": [
             0.012,
-            0.012,
-            0.058
+            0.058,
+            0.012
           ],
           "position": [
             0.0,
-            0.0,
+            -0.021,
             0.0
           ]
         }
@@ -2468,18 +2472,18 @@
     },
     "H-08050__FG003": {
       "family": "H-08050",
-      "model": "drawings",
-      "node": "H-08050_3u__0",
+      "model": "arms_finger_hardware",
+      "node": "H-08050__003",
       "position": [
         -0.008,
         -7.698,
-        -0.2152
+        -0.2362
       ],
       "quaternion": [
         0.0,
-        0.0,
-        0.0,
-        1.0
+        0.7071068,
+        -0.7071068,
+        -1e-07
       ],
       "segment": 3,
       "seat": "H-08050@3u",
@@ -2488,12 +2492,12 @@
           "type": "box",
           "size": [
             0.012,
-            0.012,
-            0.058
+            0.058,
+            0.012
           ],
           "position": [
             0.0,
-            0.0,
+            -0.021,
             0.0
           ]
         }
@@ -2501,18 +2505,18 @@
     },
     "H-08050__FG004": {
       "family": "H-08050",
-      "model": "drawings",
-      "node": "H-08050_3u__1",
+      "model": "arms_finger_hardware",
+      "node": "H-08050__004",
       "position": [
         -0.008,
         -7.698,
-        -0.0648
+        -0.0438
       ],
       "quaternion": [
+        0.7071069,
         0.0,
         0.0,
-        0.0,
-        1.0
+        0.7071066
       ],
       "segment": 3,
       "seat": "H-08050@3u",
@@ -2521,12 +2525,12 @@
           "type": "box",
           "size": [
             0.012,
-            0.012,
-            0.058
+            0.058,
+            0.012
           ],
           "position": [
             0.0,
-            0.0,
+            -0.021,
             0.0
           ]
         }
@@ -2534,18 +2538,18 @@
     },
     "H-08050__FG005": {
       "family": "H-08050",
-      "model": "drawings",
-      "node": "H-08050_2n__0",
+      "model": "arms_finger_hardware",
+      "node": "H-08050__005",
       "position": [
         0.128,
         -7.298,
-        -0.2152
+        -0.2362
       ],
       "quaternion": [
         0.0,
-        0.0,
-        0.0,
-        1.0
+        0.7071068,
+        -0.7071068,
+        -1e-07
       ],
       "segment": 2,
       "seat": "H-08050@2n",
@@ -2554,12 +2558,12 @@
           "type": "box",
           "size": [
             0.012,
-            0.012,
-            0.058
+            0.058,
+            0.012
           ],
           "position": [
             0.0,
-            0.0,
+            -0.021,
             0.0
           ]
         }
@@ -2567,18 +2571,18 @@
     },
     "H-08050__FG006": {
       "family": "H-08050",
-      "model": "drawings",
-      "node": "H-08050_2n__1",
+      "model": "arms_finger_hardware",
+      "node": "H-08050__006",
       "position": [
         0.128,
         -7.298,
-        -0.0648
+        -0.0438
       ],
       "quaternion": [
+        0.7071069,
         0.0,
         0.0,
-        0.0,
-        1.0
+        0.7071066
       ],
       "segment": 2,
       "seat": "H-08050@2n",
@@ -2587,12 +2591,12 @@
           "type": "box",
           "size": [
             0.012,
-            0.012,
-            0.058
+            0.058,
+            0.012
           ],
           "position": [
             0.0,
-            0.0,
+            -0.021,
             0.0
           ]
         }
@@ -2600,18 +2604,18 @@
     },
     "H-08050__FG007": {
       "family": "H-08050",
-      "model": "drawings",
-      "node": "H-08050_2u__0",
+      "model": "arms_finger_hardware",
+      "node": "H-08050__007",
       "position": [
         -0.008,
         -7.298,
-        -0.2152
+        -0.2362
       ],
       "quaternion": [
         0.0,
-        0.0,
-        0.0,
-        1.0
+        0.7071068,
+        -0.7071068,
+        -1e-07
       ],
       "segment": 2,
       "seat": "H-08050@2u",
@@ -2620,12 +2624,12 @@
           "type": "box",
           "size": [
             0.012,
-            0.012,
-            0.058
+            0.058,
+            0.012
           ],
           "position": [
             0.0,
-            0.0,
+            -0.021,
             0.0
           ]
         }
@@ -2633,18 +2637,18 @@
     },
     "H-08050__FG008": {
       "family": "H-08050",
-      "model": "drawings",
-      "node": "H-08050_2u__1",
+      "model": "arms_finger_hardware",
+      "node": "H-08050__008",
       "position": [
         -0.008,
         -7.298,
-        -0.0648
+        -0.0438
       ],
       "quaternion": [
+        0.7071069,
         0.0,
         0.0,
-        0.0,
-        1.0
+        0.7071066
       ],
       "segment": 2,
       "seat": "H-08050@2u",
@@ -2653,12 +2657,12 @@
           "type": "box",
           "size": [
             0.012,
-            0.012,
-            0.058
+            0.058,
+            0.012
           ],
           "position": [
             0.0,
-            0.0,
+            -0.021,
             0.0
           ]
         }
@@ -2666,18 +2670,18 @@
     },
     "H-08050__FG009": {
       "family": "H-08050",
-      "model": "drawings",
-      "node": "H-08050_2f__0",
+      "model": "arms_finger_hardware",
+      "node": "H-08050__009",
       "position": [
         0.06,
         -7.385,
-        -0.243
+        -0.264
       ],
       "quaternion": [
         0.0,
-        0.0,
-        0.0,
-        1.0
+        0.7071068,
+        -0.7071068,
+        -1e-07
       ],
       "segment": 2,
       "seat": "H-08050@2f",
@@ -2686,12 +2690,12 @@
           "type": "box",
           "size": [
             0.012,
-            0.012,
-            0.058
+            0.058,
+            0.012
           ],
           "position": [
             0.0,
-            0.0,
+            -0.021,
             0.0
           ]
         }
@@ -2699,18 +2703,18 @@
     },
     "H-08050__FG010": {
       "family": "H-08050",
-      "model": "drawings",
-      "node": "H-08050_2f__1",
+      "model": "arms_finger_hardware",
+      "node": "H-08050__010",
       "position": [
         0.06,
         -7.385,
-        -0.037
+        -0.016
       ],
       "quaternion": [
+        0.7071069,
         0.0,
         0.0,
-        0.0,
-        1.0
+        0.7071066
       ],
       "segment": 2,
       "seat": "H-08050@2f",
@@ -2719,12 +2723,12 @@
           "type": "box",
           "size": [
             0.012,
-            0.012,
-            0.058
+            0.058,
+            0.012
           ],
           "position": [
             0.0,
-            0.0,
+            -0.021,
             0.0
           ]
         }
@@ -2732,18 +2736,18 @@
     },
     "H-08050__FG011": {
       "family": "H-08050",
-      "model": "drawings",
-      "node": "H-08050_1n__0",
+      "model": "arms_finger_hardware",
+      "node": "H-08050__011",
       "position": [
         0.128,
         -6.778,
-        -0.2152
+        -0.2362
       ],
       "quaternion": [
         0.0,
-        0.0,
-        0.0,
-        1.0
+        0.7071068,
+        -0.7071068,
+        -1e-07
       ],
       "segment": 1,
       "seat": "H-08050@1n",
@@ -2752,12 +2756,12 @@
           "type": "box",
           "size": [
             0.012,
-            0.012,
-            0.058
+            0.058,
+            0.012
           ],
           "position": [
             0.0,
-            0.0,
+            -0.021,
             0.0
           ]
         }
@@ -2765,18 +2769,18 @@
     },
     "H-08050__FG012": {
       "family": "H-08050",
-      "model": "drawings",
-      "node": "H-08050_1n__1",
+      "model": "arms_finger_hardware",
+      "node": "H-08050__012",
       "position": [
         0.128,
         -6.778,
-        -0.0648
+        -0.0438
       ],
       "quaternion": [
+        0.7071069,
         0.0,
         0.0,
-        0.0,
-        1.0
+        0.7071066
       ],
       "segment": 1,
       "seat": "H-08050@1n",
@@ -2785,12 +2789,12 @@
           "type": "box",
           "size": [
             0.012,
-            0.012,
-            0.058
+            0.058,
+            0.012
           ],
           "position": [
             0.0,
-            0.0,
+            -0.021,
             0.0
           ]
         }
@@ -2798,18 +2802,18 @@
     },
     "H-08050__FG013": {
       "family": "H-08050",
-      "model": "drawings",
-      "node": "H-08050_1u__0",
+      "model": "arms_finger_hardware",
+      "node": "H-08050__013",
       "position": [
         -0.008,
         -6.778,
-        -0.2152
+        -0.2362
       ],
       "quaternion": [
         0.0,
-        0.0,
-        0.0,
-        1.0
+        0.7071068,
+        -0.7071068,
+        -1e-07
       ],
       "segment": 1,
       "seat": "H-08050@1u",
@@ -2818,12 +2822,12 @@
           "type": "box",
           "size": [
             0.012,
-            0.012,
-            0.058
+            0.058,
+            0.012
           ],
           "position": [
             0.0,
-            0.0,
+            -0.021,
             0.0
           ]
         }
@@ -2831,18 +2835,18 @@
     },
     "H-08050__FG014": {
       "family": "H-08050",
-      "model": "drawings",
-      "node": "H-08050_1u__1",
+      "model": "arms_finger_hardware",
+      "node": "H-08050__014",
       "position": [
         -0.008,
         -6.778,
-        -0.0648
+        -0.0438
       ],
       "quaternion": [
+        0.7071069,
         0.0,
         0.0,
-        0.0,
-        1.0
+        0.7071066
       ],
       "segment": 1,
       "seat": "H-08050@1u",
@@ -2851,12 +2855,12 @@
           "type": "box",
           "size": [
             0.012,
-            0.012,
-            0.058
+            0.058,
+            0.012
           ],
           "position": [
             0.0,
-            0.0,
+            -0.021,
             0.0
           ]
         }
@@ -2864,18 +2868,18 @@
     },
     "H-08050__FG015": {
       "family": "H-08050",
-      "model": "drawings",
-      "node": "H-08050_1f__0",
+      "model": "arms_finger_hardware",
+      "node": "H-08050__015",
       "position": [
         0.06,
         -6.985,
-        -0.243
+        -0.264
       ],
       "quaternion": [
         0.0,
-        0.0,
-        0.0,
-        1.0
+        0.7071068,
+        -0.7071068,
+        -1e-07
       ],
       "segment": 1,
       "seat": "H-08050@1f",
@@ -2884,12 +2888,12 @@
           "type": "box",
           "size": [
             0.012,
-            0.012,
-            0.058
+            0.058,
+            0.012
           ],
           "position": [
             0.0,
-            0.0,
+            -0.021,
             0.0
           ]
         }
@@ -2897,18 +2901,18 @@
     },
     "H-08050__FG016": {
       "family": "H-08050",
-      "model": "drawings",
-      "node": "H-08050_1f__1",
+      "model": "arms_finger_hardware",
+      "node": "H-08050__016",
       "position": [
         0.06,
         -6.985,
-        -0.037
+        -0.016
       ],
       "quaternion": [
+        0.7071069,
         0.0,
         0.0,
-        0.0,
-        1.0
+        0.7071066
       ],
       "segment": 1,
       "seat": "H-08050@1f",
@@ -2917,12 +2921,12 @@
           "type": "box",
           "size": [
             0.012,
-            0.012,
-            0.058
+            0.058,
+            0.012
           ],
           "position": [
             0.0,
-            0.0,
+            -0.021,
             0.0
           ]
         }
@@ -2930,11 +2934,11 @@
     },
     "AR-548__FG003": {
       "family": "AR-548",
-      "model": "drawings",
-      "node": "AR-548_1__0",
+      "model": "arms_finger_drive",
+      "node": "AR-548__003",
       "position": [
         0.06,
-        -6.567202,
+        -6.5672,
         -0.14
       ],
       "quaternion": [
@@ -2950,12 +2954,12 @@
           "type": "box",
           "size": [
             0.11,
-            0.173403,
+            0.173387,
             0.06
           ],
           "position": [
             0.0,
-            0.0,
+            7e-06,
             0.0
           ]
         }
@@ -2996,18 +3000,18 @@
     },
     "H-10030__FG005": {
       "family": "H-10030",
-      "model": "drawings",
-      "node": "H-10030_1__0",
+      "model": "arms_finger_hardware",
+      "node": "H-10030__005",
       "position": [
         0.102,
-        -6.484,
+        -6.494,
         -0.14
       ],
       "quaternion": [
+        1.0,
         0.0,
         0.0,
-        0.0,
-        1.0
+        1e-07
       ],
       "segment": 0,
       "seat": "H-10030@1",
@@ -3021,7 +3025,7 @@
           ],
           "position": [
             0.0,
-            0.0,
+            -0.01,
             0.0
           ]
         }
@@ -3029,18 +3033,18 @@
     },
     "H-10030__FG006": {
       "family": "H-10030",
-      "model": "drawings",
-      "node": "H-10030_1__1",
+      "model": "arms_finger_hardware",
+      "node": "H-10030__006",
       "position": [
         0.018,
-        -6.484,
+        -6.494,
         -0.14
       ],
       "quaternion": [
+        1.0,
         0.0,
         0.0,
-        0.0,
-        1.0
+        1e-07
       ],
       "segment": 0,
       "seat": "H-10030@1",
@@ -3054,7 +3058,7 @@
           ],
           "position": [
             0.0,
-            0.0,
+            -0.01,
             0.0
           ]
         }
@@ -3062,8 +3066,8 @@
     },
     "AR-549__FG003": {
       "family": "AR-549",
-      "model": "drawings",
-      "node": "AR-549_1__0",
+      "model": "arms_finger_rings",
+      "node": "AR-549__003",
       "position": [
         0.084,
         -6.465,
@@ -3095,12 +3099,12 @@
     },
     "AR-556__FG001": {
       "family": "AR-556",
-      "model": "drawings",
-      "node": "AR-556_3__0",
+      "model": "arms_finger_fittings",
+      "node": "AR-556__001",
       "position": [
         0.06,
         -7.52,
-        -0.13975
+        -0.1398
       ],
       "quaternion": [
         0.0,
@@ -3121,25 +3125,25 @@
           "position": [
             0.0,
             0.0,
-            0.0
+            5e-05
           ]
         }
       ]
     },
     "R-32__FG001": {
       "family": "R-32",
-      "model": "drawings",
-      "node": "R-32_3__0",
+      "model": "arms_finger_hardware",
+      "node": "R-32__001",
       "position": [
         0.06,
         -7.52,
-        -0.2664
+        -0.2657
       ],
       "quaternion": [
         0.0,
-        0.0,
-        0.0,
-        1.0
+        0.7071068,
+        -0.7071068,
+        1e-07
       ],
       "segment": 2,
       "seat": "R-32@3",
@@ -3147,13 +3151,13 @@
         {
           "type": "box",
           "size": [
-            0.044,
-            0.044,
-            0.0014
+            0.042106,
+            0.0014,
+            0.039297
           ],
           "position": [
-            0.0,
-            0.0,
+            0.000513,
+            0.0007,
             0.0
           ]
         }
@@ -3161,12 +3165,12 @@
     },
     "AR-556__FG002": {
       "family": "AR-556",
-      "model": "drawings",
-      "node": "AR-556_2__0",
+      "model": "arms_finger_fittings",
+      "node": "AR-556__002",
       "position": [
         0.06,
         -7.12,
-        -0.13975
+        -0.1398
       ],
       "quaternion": [
         0.0,
@@ -3187,25 +3191,25 @@
           "position": [
             0.0,
             0.0,
-            0.0
+            5e-05
           ]
         }
       ]
     },
     "R-32__FG002": {
       "family": "R-32",
-      "model": "drawings",
-      "node": "R-32_2__0",
+      "model": "arms_finger_hardware",
+      "node": "R-32__002",
       "position": [
         0.06,
         -7.12,
-        -0.2664
+        -0.2657
       ],
       "quaternion": [
         0.0,
-        0.0,
-        0.0,
-        1.0
+        0.7071068,
+        -0.7071068,
+        1e-07
       ],
       "segment": 1,
       "seat": "R-32@2",
@@ -3213,13 +3217,13 @@
         {
           "type": "box",
           "size": [
-            0.044,
-            0.044,
-            0.0014
+            0.042106,
+            0.0014,
+            0.039297
           ],
           "position": [
-            0.0,
-            0.0,
+            0.000513,
+            0.0007,
             0.0
           ]
         }
@@ -3227,12 +3231,12 @@
     },
     "AR-556__FG003": {
       "family": "AR-556",
-      "model": "drawings",
-      "node": "AR-556_1__0",
+      "model": "arms_finger_fittings",
+      "node": "AR-556__003",
       "position": [
         0.06,
         -6.6,
-        -0.13975
+        -0.1398
       ],
       "quaternion": [
         0.0,
@@ -3253,25 +3257,25 @@
           "position": [
             0.0,
             0.0,
-            0.0
+            5e-05
           ]
         }
       ]
     },
     "R-32__FG003": {
       "family": "R-32",
-      "model": "drawings",
-      "node": "R-32_1__0",
+      "model": "arms_finger_hardware",
+      "node": "R-32__003",
       "position": [
         0.06,
         -6.6,
-        -0.2664
+        -0.2657
       ],
       "quaternion": [
         0.0,
-        0.0,
-        0.0,
-        1.0
+        0.7071068,
+        -0.7071068,
+        1e-07
       ],
       "segment": 0,
       "seat": "R-32@1",
@@ -3279,13 +3283,13 @@
         {
           "type": "box",
           "size": [
-            0.044,
-            0.044,
-            0.0014
+            0.042106,
+            0.0014,
+            0.039297
           ],
           "position": [
-            0.0,
-            0.0,
+            0.000513,
+            0.0007,
             0.0
           ]
         }
@@ -3293,8 +3297,8 @@
     },
     "AR-557__FG001": {
       "family": "AR-557",
-      "model": "drawings",
-      "node": "AR-557__0",
+      "model": "arms_finger_electrics",
+      "node": "AR-557__001",
       "position": [
         0.084,
         -7.034,
@@ -3314,7 +3318,7 @@
           "size": [
             0.019,
             1.268,
-            0.01807
+            0.019
           ],
           "position": [
             0.0,
@@ -3326,8 +3330,8 @@
     },
     "AR-558__FG001": {
       "family": "AR-558",
-      "model": "drawings",
-      "node": "AR-558__0",
+      "model": "arms_finger_drive",
+      "node": "AR-558__001",
       "position": [
         -0.073,
         -6.844,
@@ -3346,7 +3350,7 @@
           "type": "box",
           "size": [
             0.064,
-            0.27,
+            0.265757,
             0.25
           ],
           "position": [
@@ -3359,18 +3363,18 @@
     },
     "H-10040__FG001": {
       "family": "H-10040",
-      "model": "drawings",
-      "node": "H-10040_1p__0",
+      "model": "arms_finger_hardware",
+      "node": "H-10040__001",
       "position": [
-        -0.036,
+        -0.051,
         -6.746,
         -0.2405
       ],
       "quaternion": [
-        0.0,
-        0.0,
-        0.0,
-        1.0
+        0.5,
+        -0.5,
+        0.5,
+        0.5
       ],
       "segment": 1,
       "seat": "H-10040@1p",
@@ -3378,13 +3382,13 @@
         {
           "type": "box",
           "size": [
-            0.05,
             0.015,
+            0.05,
             0.015
           ],
           "position": [
             0.0,
-            0.0,
+            -0.015,
             0.0
           ]
         }
@@ -3392,18 +3396,18 @@
     },
     "H-10040__FG002": {
       "family": "H-10040",
-      "model": "drawings",
-      "node": "H-10040_1p__1",
+      "model": "arms_finger_hardware",
+      "node": "H-10040__002",
       "position": [
-        -0.036,
+        -0.051,
         -6.746,
         -0.0395
       ],
       "quaternion": [
-        0.0,
-        0.0,
-        0.0,
-        1.0
+        0.5,
+        -0.5,
+        0.5,
+        0.5
       ],
       "segment": 1,
       "seat": "H-10040@1p",
@@ -3411,13 +3415,13 @@
         {
           "type": "box",
           "size": [
-            0.05,
             0.015,
+            0.05,
             0.015
           ],
           "position": [
             0.0,
-            0.0,
+            -0.015,
             0.0
           ]
         }
@@ -3425,8 +3429,8 @@
     },
     "AR-559__FG001": {
       "family": "AR-559",
-      "model": "drawings",
-      "node": "AR-559_1__0",
+      "model": "arms_finger_drive",
+      "node": "AR-559__001",
       "position": [
         -0.111,
         -6.856,
@@ -3458,8 +3462,8 @@
     },
     "AR-560__FG001": {
       "family": "AR-560",
-      "model": "drawings",
-      "node": "AR-560__0",
+      "model": "arms_finger_drive",
+      "node": "AR-560__001",
       "position": [
         -0.058,
         -7.32,
@@ -3478,7 +3482,7 @@
           "type": "box",
           "size": [
             0.034,
-            0.182,
+            0.179172,
             0.25
           ],
           "position": [
@@ -3491,18 +3495,18 @@
     },
     "H-10040__FG003": {
       "family": "H-10040",
-      "model": "drawings",
-      "node": "H-10040_2p__0",
+      "model": "arms_finger_hardware",
+      "node": "H-10040__003",
       "position": [
-        -0.036,
+        -0.051,
         -7.266,
         -0.2405
       ],
       "quaternion": [
-        0.0,
-        0.0,
-        0.0,
-        1.0
+        0.5,
+        -0.5,
+        0.5,
+        0.5
       ],
       "segment": 2,
       "seat": "H-10040@2p",
@@ -3510,13 +3514,13 @@
         {
           "type": "box",
           "size": [
-            0.05,
             0.015,
+            0.05,
             0.015
           ],
           "position": [
             0.0,
-            0.0,
+            -0.015,
             0.0
           ]
         }
@@ -3524,18 +3528,18 @@
     },
     "H-10040__FG004": {
       "family": "H-10040",
-      "model": "drawings",
-      "node": "H-10040_2p__1",
+      "model": "arms_finger_hardware",
+      "node": "H-10040__004",
       "position": [
-        -0.036,
+        -0.051,
         -7.266,
         -0.0395
       ],
       "quaternion": [
-        0.0,
-        0.0,
-        0.0,
-        1.0
+        0.5,
+        -0.5,
+        0.5,
+        0.5
       ],
       "segment": 2,
       "seat": "H-10040@2p",
@@ -3543,13 +3547,13 @@
         {
           "type": "box",
           "size": [
-            0.05,
             0.015,
+            0.05,
             0.015
           ],
           "position": [
             0.0,
-            0.0,
+            -0.015,
             0.0
           ]
         }
@@ -3557,8 +3561,8 @@
     },
     "AR-559__FG002": {
       "family": "AR-559",
-      "model": "drawings",
-      "node": "AR-559_2__0",
+      "model": "arms_finger_drive",
+      "node": "AR-559__002",
       "position": [
         -0.081,
         -7.32,
@@ -3623,18 +3627,18 @@
     },
     "H-10040__FG005": {
       "family": "H-10040",
-      "model": "drawings",
-      "node": "H-10040_3p__0",
+      "model": "arms_finger_hardware",
+      "node": "H-10040__005",
       "position": [
-        -0.036,
+        -0.051,
         -7.666,
         -0.2405
       ],
       "quaternion": [
-        0.0,
-        0.0,
-        0.0,
-        1.0
+        0.5,
+        -0.5,
+        0.5,
+        0.5
       ],
       "segment": 3,
       "seat": "H-10040@3p",
@@ -3642,13 +3646,13 @@
         {
           "type": "box",
           "size": [
-            0.05,
             0.015,
+            0.05,
             0.015
           ],
           "position": [
             0.0,
-            0.0,
+            -0.015,
             0.0
           ]
         }
@@ -3656,18 +3660,18 @@
     },
     "H-10040__FG006": {
       "family": "H-10040",
-      "model": "drawings",
-      "node": "H-10040_3p__1",
+      "model": "arms_finger_hardware",
+      "node": "H-10040__006",
       "position": [
-        -0.036,
+        -0.051,
         -7.666,
         -0.0395
       ],
       "quaternion": [
-        0.0,
-        0.0,
-        0.0,
-        1.0
+        0.5,
+        -0.5,
+        0.5,
+        0.5
       ],
       "segment": 3,
       "seat": "H-10040@3p",
@@ -3675,13 +3679,13 @@
         {
           "type": "box",
           "size": [
-            0.05,
             0.015,
+            0.05,
             0.015
           ],
           "position": [
             0.0,
-            0.0,
+            -0.015,
             0.0
           ]
         }
@@ -3689,8 +3693,8 @@
     },
     "AR-559__FG003": {
       "family": "AR-559",
-      "model": "drawings",
-      "node": "AR-559_3__0",
+      "model": "arms_finger_drive",
+      "node": "AR-559__003",
       "position": [
         -0.071,
         -7.707,
@@ -3722,8 +3726,8 @@
     },
     "AR-559__FG004": {
       "family": "AR-559",
-      "model": "drawings",
-      "node": "AR-559_3__1",
+      "model": "arms_finger_drive",
+      "node": "AR-559__004",
       "position": [
         -0.071,
         -7.7685,
@@ -3887,18 +3891,18 @@
     },
     "H-10040__FG007": {
       "family": "H-10040",
-      "model": "drawings",
-      "node": "H-10040_1b__0",
+      "model": "arms_finger_hardware",
+      "node": "H-10040__007",
       "position": [
-        0.166,
+        0.181,
         -6.746,
         -0.2405
       ],
       "quaternion": [
-        0.0,
-        0.0,
-        0.0,
-        1.0
+        0.5,
+        0.5,
+        -0.5,
+        0.5
       ],
       "segment": 1,
       "seat": "H-10040@1b",
@@ -3906,13 +3910,13 @@
         {
           "type": "box",
           "size": [
-            0.05,
             0.015,
+            0.05,
             0.015
           ],
           "position": [
             0.0,
-            0.0,
+            -0.015,
             0.0
           ]
         }
@@ -3920,18 +3924,18 @@
     },
     "H-10040__FG008": {
       "family": "H-10040",
-      "model": "drawings",
-      "node": "H-10040_1b__1",
+      "model": "arms_finger_hardware",
+      "node": "H-10040__008",
       "position": [
-        0.166,
+        0.181,
         -6.746,
         -0.0395
       ],
       "quaternion": [
-        0.0,
-        0.0,
-        0.0,
-        1.0
+        0.5,
+        0.5,
+        -0.5,
+        0.5
       ],
       "segment": 1,
       "seat": "H-10040@1b",
@@ -3939,13 +3943,13 @@
         {
           "type": "box",
           "size": [
-            0.05,
             0.015,
+            0.05,
             0.015
           ],
           "position": [
             0.0,
-            0.0,
+            -0.015,
             0.0
           ]
         }
@@ -3986,18 +3990,18 @@
     },
     "H-10040__FG009": {
       "family": "H-10040",
-      "model": "drawings",
-      "node": "H-10040_2b__0",
+      "model": "arms_finger_hardware",
+      "node": "H-10040__009",
       "position": [
-        0.166,
+        0.181,
         -7.266,
         -0.2405
       ],
       "quaternion": [
-        0.0,
-        0.0,
-        0.0,
-        1.0
+        0.5,
+        0.5,
+        -0.5,
+        0.5
       ],
       "segment": 2,
       "seat": "H-10040@2b",
@@ -4005,13 +4009,13 @@
         {
           "type": "box",
           "size": [
-            0.05,
             0.015,
+            0.05,
             0.015
           ],
           "position": [
             0.0,
-            0.0,
+            -0.015,
             0.0
           ]
         }
@@ -4019,18 +4023,18 @@
     },
     "H-10040__FG010": {
       "family": "H-10040",
-      "model": "drawings",
-      "node": "H-10040_2b__1",
+      "model": "arms_finger_hardware",
+      "node": "H-10040__010",
       "position": [
-        0.166,
+        0.181,
         -7.266,
         -0.0395
       ],
       "quaternion": [
-        0.0,
-        0.0,
-        0.0,
-        1.0
+        0.5,
+        0.5,
+        -0.5,
+        0.5
       ],
       "segment": 2,
       "seat": "H-10040@2b",
@@ -4038,13 +4042,13 @@
         {
           "type": "box",
           "size": [
-            0.05,
             0.015,
+            0.05,
             0.015
           ],
           "position": [
             0.0,
-            0.0,
+            -0.015,
             0.0
           ]
         }
@@ -4085,18 +4089,18 @@
     },
     "H-10040__FG011": {
       "family": "H-10040",
-      "model": "drawings",
-      "node": "H-10040_3b__0",
+      "model": "arms_finger_hardware",
+      "node": "H-10040__011",
       "position": [
-        0.166,
+        0.181,
         -7.666,
         -0.2405
       ],
       "quaternion": [
-        0.0,
-        0.0,
-        0.0,
-        1.0
+        0.5,
+        0.5,
+        -0.5,
+        0.5
       ],
       "segment": 3,
       "seat": "H-10040@3b",
@@ -4104,13 +4108,13 @@
         {
           "type": "box",
           "size": [
-            0.05,
             0.015,
+            0.05,
             0.015
           ],
           "position": [
             0.0,
-            0.0,
+            -0.015,
             0.0
           ]
         }
@@ -4118,18 +4122,18 @@
     },
     "H-10040__FG012": {
       "family": "H-10040",
-      "model": "drawings",
-      "node": "H-10040_3b__1",
+      "model": "arms_finger_hardware",
+      "node": "H-10040__012",
       "position": [
-        0.166,
+        0.181,
         -7.666,
         -0.0395
       ],
       "quaternion": [
-        0.0,
-        0.0,
-        0.0,
-        1.0
+        0.5,
+        0.5,
+        -0.5,
+        0.5
       ],
       "segment": 3,
       "seat": "H-10040@3b",
@@ -4137,13 +4141,13 @@
         {
           "type": "box",
           "size": [
-            0.05,
             0.015,
+            0.05,
             0.015
           ],
           "position": [
             0.0,
-            0.0,
+            -0.015,
             0.0
           ]
         }
@@ -6222,27 +6226,5 @@
     }
   ],
   "floor": [],
-  "drawer_cards": true,
-  "drawings": [
-    "AR-541",
-    "AR-542",
-    "AR-543",
-    "AR-544",
-    "AR-545",
-    "AR-546",
-    "AR-547",
-    "AR-567",
-    "AR-548",
-    "H-10030",
-    "AR-549",
-    "AR-554",
-    "H-08050",
-    "AR-556",
-    "R-32",
-    "AR-557",
-    "AR-558",
-    "H-10040",
-    "AR-559",
-    "AR-560"
-  ]
+  "drawer_cards": true
 }

@@ -19,7 +19,7 @@ const FITS := [["nose_stage","nose_stage"],["nose_stage","head_"],["nose_stage",
 	["fold_rod","fold_barrel"],["fold_rod","crank_pin"],["fold_barrel","cylinder_base"],["strut_tongue","root_pin"],["strut_blade","root_pin"],["strut_tongue","lug_"],
 	["guide_block","guide_"],["lift_nut","lift_screw"],["lock_","slew_"],["slew_rotor","slew_ring"],["lock_","carriage_"],
 	["clamp_inner_mast","clamp_mast"],["clamp_inner_mast","clamp_deck"],["clamp_inner_mast","clamp_chassis"],["clamp_ram","ram_guide"],["cup_shell","cup_bearing"],["clamp_wheel","track_"],
-	["shoe_rod","brace_sleeve"],["plunger","plunger_bush"],["plunger","shoe_bar"]]
+	["shoe_rod","brace_sleeve"],["beam_guide","shoe_block"],["plunger","plunger_bush"],["plunger","shoe_bar"]]
 ## Drawn over a solid it belongs with: the beam's doublers lie on the cart's
 ## seats, the dock button's post goes through the base plate, the hip clamp's floor track is flush under the cart's wheels.
 const StationTest = preload("res://tests/leg_station_look_test.gd")
@@ -260,6 +260,7 @@ func against_leg() -> void:
 	# The braces along their strokes, both sides, and past each other.
 	var into: Array=[];var across: Array=[];var loose: Array=[]
 	var fixtures: Array=braces.fixtures.filter(func(fixture):return fixture.owner=="left_leg")
+	front_clearance(fixtures)
 	var was: Array=fixtures.map(func(fixture):return [fixture.progress,fixture.locked])
 	expect(fixtures.size()==6 and fixtures.all(func(fixture):return fixture.node.get_parent()==leg),"all six braces are on the leg")
 	for key in ["ankle","knee","beam"]:
@@ -285,6 +286,39 @@ func against_leg() -> void:
 	expect(into.is_empty(),"the braces clear the leg along their strokes"+brief(into))
 	expect(across.is_empty(),"the braces clear each other and their handles along their strokes"+brief(across))
 	expect(loose.is_empty(),"every brace piece touches what carries it along its stroke"+brief(loose))
+
+## LG-200 only goes on at the gantry, so it is absent from the fixture above.
+## Sweep each incoming front face through the fixed and sliding solids,
+## including the hand grips. The union covers every intervening shoe position.
+func front_clearance(fixtures: Array) -> void:
+	var boxes: Array=[]
+	for fixture in fixtures:
+		if fixture.spec.key!="beam":continue
+		boxes.append(braces.handle_box(fixture,0).merge(braces.handle_box(fixture,1)))
+		for piece in fixture.pieces:
+			var swept: AABB
+			for t in [0.0,1.0]:
+				var at: Dictionary=braces._piece_pose(fixture,piece.spec,t)
+				var box:=AABB(at.point-at.size/2,at.size)
+				swept=box if t==0 else swept.merge(box)
+			boxes.append(swept)
+	expect(boxes.size()==16,"both beam braces have seven solids and one grip")
+	const Models=preload("res://scripts/visual_models.gd")
+	for id in ["LG-200","LG-260-A","LG-260-B","LG-310"]:
+		var source: String="knee-left" if id=="LG-310" else "thigh-armour-left"
+		var node: Dictionary=Models.model_node(Models.registry(),source,id+"__001")
+		var points: PackedVector3Array=node.transform*node.mesh.get_faces()
+		var hits: Array=[]
+		for i in range(0,points.size(),3):
+			var a:=points[i];var b:=points[i+1];var c:=points[i+2]
+			var lo:=a.min(b).min(c);var hi:=a.max(b).max(c)
+			if lo.y>6.0 or hi.y<5.55:continue
+			var tri: Array=[AABB(lo,hi-lo),a,b,c]
+			for box: AABB in boxes:
+				var sweep:=box.expand(box.end+Vector3.BACK)
+				if sweep.intersects(tri[0]) and cuts(tri,Transform3D(Basis.IDENTITY,sweep.get_center()),sweep.size):
+					hits.append(box)
+		expect(points.size()>0 and hits.is_empty(),id+" clears both beam braces from the front, parked through locked: "+str(hits.slice(0,2)))
 
 ## Brace pieces that do not touch their carrier on the same side of the leg.
 func unjoined(fixtures: Array, title: String) -> Array:

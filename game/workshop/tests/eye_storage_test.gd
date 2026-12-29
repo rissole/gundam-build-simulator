@@ -9,7 +9,7 @@ func run() -> void:
 			var seat: Mesh = game.components.preview_mesh(uid)
 			expect(seat==game.source[uid].mesh and game.components.seat_box(pump,sid)[1]==seat.get_aabb(),pump+" uses the exact seal seat "+uid)
 	var error: String = Stages.new(game)._supply_eye()
-	expect(error.is_empty() and latch.stored(),"Supplied eye goes to the head aisle "+error)
+	expect(error.is_empty() and latch.stored() and latch.made.has("shelve"),"Supplied eye goes to the head aisle "+error)
 	await frames(8)
 	expect(latch.stored() and work.work_on(station)=="","The shelf supports the eye and the stand is empty")
 	game.save.path = path

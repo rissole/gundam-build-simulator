@@ -332,7 +332,7 @@ func controls_on(id: String) -> Array:
 	var guidance = game.get("manual_control_guidance")
 	if not is_instance_valid(guidance):return []
 	return guidance.asked_entries().filter(func(entry):return entry.has("on_build") and hold_of(entry.on_build) == id).map(func(entry):
-		return {"owner":entry.on_build,"sid":entry.action,"child":"","control":true,"point":entry.point,"depth":.065,"allowed":entry.get("allowed",[]),"through":entry.get("allow_body_hit",false)})
+		return {"owner":entry.on_build,"sid":entry.action,"child":"","control":true,"guide_grip":entry.get("guide_grip",false),"point":entry.point,"depth":.065,"allowed":entry.get("allowed",[]),"through":entry.get("allow_body_hit",false)})
 
 ## The player is to take a build to `station`, the one place it is made in: said, and lit.
 func send(station: String) -> String:
@@ -350,6 +350,7 @@ func way_controls(way: Array) -> Array[Dictionary]:
 	return result
 
 func seen(found: Dictionary) -> bool:
+	if found.get("guide_grip",false) and game.camera.global_position.distance_to(found.point)>game.REACH:return false
 	return game.targeting.can_see(found.point,found.allowed,found.through,found.depth)
 
 ## The shortest way round that shows the player one of `found`, all on `id`'s work:
@@ -375,8 +376,12 @@ func _way_to(id: String, found: Dictionary, from: Vector3 = game.camera.global_p
 	if free == null or body == null:return {}
 	var pivot: Vector3 = game.stations[id].global_position
 	var eye := from-pivot
-	# Only the work itself is worth turning out of the way.
-	if found.through or not covers(body,pivot+eye,found.point,found.depth):return {}
+	# A grip at the far end can also turn into reach. Further back,
+	# the marker on the work brings the player to the stand first.
+	var short: bool = found.get("guide_grip",false) and from.distance_to(found.point)>game.REACH
+	if short:
+		if eye.length()-(found.point-pivot).length()>game.REACH:return {}
+	elif found.through or not covers(body,pivot+eye,found.point,found.depth):return {}
 	var kept: Vector3 = _kept.axis if _kept.get("key","") == found.owner+"/"+found.sid else Vector3.ZERO
 	# Looked for from another spot (_spot_for()), every other turn is enough.
 	var ways: Array = _about(_bench(id)*(free as Vector3),kept,1 if from == game.camera.global_position else 2) if free != Vector3.ZERO else _any_way(id,body,found,eye,kept)
@@ -391,7 +396,7 @@ func _way_to(id: String, found: Dictionary, from: Vector3 = game.camera.global_p
 ## goes round the work instead; then everything but the work, from where the eye is.
 func _shows(body: CollisionObject3D, found: Dictionary, pivot: Vector3, eye: Vector3, turn: Quaternion) -> bool:
 	var point: Vector3 = pivot+turn*(found.point-pivot)
-	if point.distance_to(pivot+eye) > game.REACH-.02 or covers(body,pivot+turn.inverse()*eye,found.point,found.depth):return false
+	if point.distance_to(pivot+eye) > game.REACH-.02 or (not found.through and covers(body,pivot+turn.inverse()*eye,found.point,found.depth)):return false
 	var query := PhysicsRayQueryParameters3D.create(pivot+eye,point,game.WORLD_MASK)
 	var mine: Array[RID] = game.targeting._own_bodies()
 	mine.append(body.get_rid())
@@ -561,7 +566,7 @@ func _spot_for(owner: String, sid: String, child: String) -> Variant:
 	for step in range(1,roundi(STEP_REACH/STEP)+1):
 		for way in [along*step,along*step+back,-along*step,-along*step+back]:
 			var spot: Vector3 = feet+way*STEP
-			if (spot+eye).distance_to(found.point) > game.REACH-.05 or not _walks_to(feet,spot):continue
+			if (spot+eye).distance_to(found.point) > game.REACH-.05 or not walks_to(feet,spot):continue
 			if not game.targeting.can_see(found.point,found.allowed,found.through,found.depth,spot+eye) and _way_to(id,found,spot+eye).is_empty():continue
 			_stepped.spot = spot
 			_stepped.away = feet.distance_to(spot)
@@ -569,7 +574,7 @@ func _spot_for(owner: String, sid: String, child: String) -> Variant:
 	return null
 
 ## Whether the player can walk straight from `from` to `to`, and stand there on the same floor.
-func _walks_to(from: Vector3, to: Vector3) -> bool:
+func walks_to(from: Vector3, to: Vector3) -> bool:
 	var body: CapsuleShape3D = game.player_collision.shape
 	var top: float = game.player_collision.position.y+body.height/2
 	var person := CapsuleShape3D.new()
@@ -583,7 +588,14 @@ func _walks_to(from: Vector3, to: Vector3) -> bool:
 	var space: PhysicsDirectSpaceState3D = game.get_world_3d().direct_space_state
 	if not space.intersect_shape(query,1).is_empty():return false
 	var floor_there := PhysicsRayQueryParameters3D.create(to+Vector3.UP*KERB,to+Vector3.DOWN*KERB,query.collision_mask,query.exclude)
-	if space.intersect_ray(floor_there).is_empty():return false
+	# Sample the path too: a floor on the far side of a gap is no way off a deck.
+	var steps := ceili(from.distance_to(to)/body.radius)
+	for i in range(steps,0,-1):
+		var feet := from.lerp(to,float(i)/steps)
+		floor_there.from = feet+Vector3.UP*KERB
+		floor_there.to = feet+Vector3.DOWN*KERB
+		var hit := space.intersect_ray(floor_there)
+		if hit.is_empty() or hit.normal.y < cos(game.player.floor_max_angle):return false
 	# On the way, as wide as they are: they may well stand against the bench.
 	person.radius = body.radius-.01
 	query.transform.origin += from-to

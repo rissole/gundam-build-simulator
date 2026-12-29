@@ -172,12 +172,20 @@ func controls() -> Array[Dictionary]:
 		label = "Finger lead"
 	elif cmd in WIND:
 		_tool()
-		node = crank
+		node = handle
 		label = "Crank"
 	if node==null:return []
 	var extra := {"allowed":[game.assembly_node(ID)],"on_build":ID,"on_work":true,
 		"point":node.global_position,"allow_body_hit":cmd=="thread","manual_command":cmd,"input":"drag"}
-	return [control_entry(node,cmd+":"+ID,label,.05,extra)]
+	var entry := control_entry(node,cmd+":"+ID,label,.05,extra)
+	# Keep one grip and one set of arrows. Aiming along the arm or
+	# extension of the same crank should also take the handle.
+	if cmd in WIND:
+		entry.grip_segments = [
+			[handle.to_global(Vector3.DOWN*.0525),handle.to_global(Vector3.UP*.0525)],
+			[crank.to_global(Vector3.DOWN*.0725),crank.to_global(Vector3.UP*.0725)],
+			[socket.to_global(Vector3.DOWN*.1025),socket.to_global(Vector3.UP*.1025)]]
+	return [entry]
 
 func action_error(action: String) -> String:
 	if not _on_stand() or pending().is_empty() or action!=pending()+":"+ID:return "Fit the finger parts"
@@ -192,12 +200,6 @@ func _needs_roll() -> bool:
 
 func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 	return [] if _needs_roll() else super(objective)
-
-func refresh_ghost() -> void:
-	if arrows!=null and _needs_roll():
-		arrows.clear()
-		return
-	super()
 
 func winding_sign(cmd: String) -> float:return -1.0 if cmd=="open" else 1.0
 
@@ -217,9 +219,6 @@ func physics(delta: float) -> void:
 		_pull(delta)
 		_wire()
 	_tool()
-	# R can uncover the crank without a state change. Reproject the arrows
-	# when the player moves around the stand, before a grip starts.
-	if grip.is_empty() and not pending().is_empty():refresh_ghost()
 
 func work_freedom(station: String) -> Variant:
 	if not _here(station):return Vector3.ZERO

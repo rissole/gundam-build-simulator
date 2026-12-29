@@ -48,6 +48,12 @@ RUNS = [
     ('arms_palm_plate', 'The palm: wrist plate, thumb post, heel post', '621 623 622'),
     ('arms_palm_frame', 'The palm: rails, knuckle blocks, bevel bracket, socket beam', '627 626 628 640 629'),
     ('arms_thumb', 'The thumb\'s own bones: yoke, knuckle, cheeks, flange, wall', '594 595 596 592 593'),
+    # The finger author reads only arms_finger_* deliveries. Keep the hand
+    # runs last so the shared stock table still names their originals.
+    ('arms_finger_drive', 'Finger gearing, quadrant and grip for the bench', '541 545 546 547 548 558 559 560'),
+    ('arms_finger_fittings', 'Finger journal and bronze bearings', '542 554 556'),
+    ('arms_finger_electrics', 'Sealed finger motor, turn sensor and leads', '543 544 557 569'),
+    ('arms_finger_rings', 'Lead grommet and shaft retainer', '549 567'),
     ('arms_hand_grip', 'What the hand grips with: liner, rubber pads and their shoes', '624 625 559 558 560 598'),
     ('arms_hand_drive', 'The knuckle drives: quadrant, worm, worm gear, motor gear, drive plate, sweep wheel', '548 545 547 546 541 591'),
 ]

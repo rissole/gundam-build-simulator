@@ -107,6 +107,7 @@ func setup() -> void:
 
 func sections_of(family: String) -> Array:
 	if family in SHARED:return ["fasteners"]
+	if Core.data(Core.FINGER).parts.has(family.to_lower()):return ["legs"]
 	# The chest's own screws, pins and seals stand with it, whatever their number starts with.
 	if column_of(family).get("section","")=="chest":return ["chest"]
 	if Core.data(Core.BAND).parts.has(family.to_lower()):return ["core_works"]
@@ -176,7 +177,7 @@ func stock() -> void:
 		# Compact cabinets and the hardware bank keep small hand parts in drawers
 		# too; elsewhere a drawer holds exactly the pocket parts.
 		var column: Dictionary = column_of(part.family)
-		var drawer: bool = part.carry_class=="pocket" or column.get("type","") in ["c","m"] or part.family in SHARED
+		var drawer: bool = part.carry_class=="pocket" or column.get("type","") in ["c","m","d"] or part.family in SHARED
 		# The chest's long pocket strips stand on a shelf; its small drawers have a cabinet of their own.
 		# So do the calf engine's thin seals.
 		if section in ["chest","booster_engines"] or Core.data(Core.ENGINE).parts.has(kind) and section!="fasteners":drawer = column.type in ["c","m","h"]
@@ -310,7 +311,8 @@ func deep_aisles() -> void:
 		expect(is_equal_approx(end.reduce(func(sum,c):return sum+c.x1-c.x0,0.0),2.4),half.id+"'s end wall is shelved")
 	fitted_bays()
 	var long: Array = hall.columns.filter(func(c):return c.type=="X")
-	expect(long.size()==5 and long.all(func(c):return is_equal_approx(c.z1-c.z0,2.4)),"Five bays take parts up to 2.4 m")
+	expect(long.size()==6 and long.all(func(c):return is_equal_approx(c.x1-c.x0 if c.face=="back" else c.z1-c.z0,2.4)),"Six bays take parts up to 2.4 m")
+	expect(long.any(func(c):return c.section=="legs" and c.face=="back" and c.families==["LG-260-A","LG-260-B"]),"the mirrored brackets share the end bay in Legs")
 
 ## Check the authored opening itself, including the other half of a
 ## divided deck. Count all fronts, including blank holders, at their pitch.

@@ -80,6 +80,7 @@ Each one can be played when it is in. Old stock stays until its replacement can 
 - **At 30% more** the arms need 104 columns, so aisles 7 to 9 go on to −30.45, and 49 m of row where there are 40. Then the back wall behind the gantry moves out by 3 m for one more row.
 
 ## Crane, lift, stands and benches
+- **Machines wait under the floor** until their stage, and sink again after it: socket stand, armour clamps, lead bed, service bed, turntable stand and whatever comes later. Empty machines may be out of sight, parts never ([floor budget](floor-budget.md)).
 - **259 kg more for the core frame is nothing to the crane:** by the volumes of its parts the chest weighs about 38 t, so it is 0.7%. That is a high figure, because hollow parts drawn solid count as solid. No rated load for the crane, lift, stand or gantry was found in the design or the game, and no code checks one. Rate the crane, the lift and the waist seat at 50 t when they are modelled.
 - **Weights the stands carry:** shoulder socket 2.3 t each, chest front 5.1 t, top 4.0 t, back plates 0.7 t each, engine 1.1 t without its bell, nose 0.6 t. The heaviest single piece is 0.8 t.
 - **For Build Sequence:** 102 part numbers marked as carried by hand weigh over 60 kg by their volume, up to 367 kg (CH-932-A). Shelves put the heavy ones low; whether a hand or a hoist takes them is that lead's choice.

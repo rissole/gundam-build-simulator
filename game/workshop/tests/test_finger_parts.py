@@ -21,7 +21,11 @@ class FingerParts(unittest.TestCase):
         with (DESIGN/"whole-stock.csv").open() as f:
             stock = {r["part_no"]:int(r["count"]) for r in csv.DictReader(f)}
         self.assertEqual(len(data["pieces"]),2431)
-        self.assertEqual(len(stock),520)
+        self.assertEqual(stock["AR-557"],4)
+        stock.update({"AR-557":2,"AR-569":2})
+        self.assertEqual(len(stock),521)
+        leads = {s["unit"]:s["family"] for s in data["pieces"].values() if s["family"] in ("AR-557","AR-569")}
+        self.assertEqual(leads,{"finger+140":"AR-557","finger-140":"AR-557","finger+420":"AR-569","finger-420":"AR-569"})
         self.assertEqual(Counter(s["family"] for s in data["pieces"].values()),stock)
         self.assertEqual([sid for p in data["order"] for sid in p["slots"]],list(data["pieces"]))
         with (DESIGN/"whole.csv").open() as f:
@@ -57,4 +61,5 @@ class FingerParts(unittest.TestCase):
             data,_ = read(GAME/path.removeprefix("res://"))
             self.assertCountEqual([n["name"] for n in data["nodes"]],
                                   [s["node"] for s in doc["sources"].values() if s["model"]==model])
-        self.assertEqual(set(doc["drawings"]),{s["family"] for s in doc["sources"].values() if s["model"]=="drawings"})
+        self.assertNotIn("drawings",doc["models"])
+        self.assertEqual(len(doc["models"]),8)

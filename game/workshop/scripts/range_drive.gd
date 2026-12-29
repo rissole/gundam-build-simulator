@@ -123,10 +123,9 @@ func physics(delta: float) -> void:
 		if is_instance_valid(glint):glint.hide()
 		if is_instance_valid(card):card.hide()
 		if coated_count<0 and made.has("seat"):_glass()
-		if pending()=="shelve" and stored():work(ID,"shelve")
 		return
-	if is_instance_valid(glint):glint.visible = pending() in ["spin","shelve"]
-	if pending()=="shelve":
+	if is_instance_valid(glint):glint.visible = pending()=="spin" or can_carry()
+	if can_carry():
 		phase = fmod(phase+delta*3,TAU)
 		for family in ["HD-688","HD-689","R-30","HD-626"]:
 			var sid: String = seats[family][0]
@@ -186,6 +185,7 @@ var spot: MeshInstance3D
 var lamp: MeshInstance3D
 var beam: OmniLight3D
 var phase := 0.0
+const BOARD_SCALE := 2.5
 
 func _optical_pose(frame: Transform3D, family: String) -> Transform3D:
 	var cmd := pending()
@@ -247,17 +247,27 @@ func _make_card() -> void:
 	add_child(card)
 	var stand: Node3D = game.runtime.node(ID).get_parent()
 	card.global_transform = Transform3D(stand.get_parent_node_3d().global_basis,stand.global_position)
-	card.translate_object_local(Vector3(-.208,-.648,.30))
+	# Stand the target behind the work. The post clamps to the rear
+	# corner, beyond the 550 mm sphere swept by the turned assembly.
+	card.translate_object_local(Vector3(-.46,.20,-.65))
+	card.rotate_object_local(Vector3.RIGHT,PI/2)
+	card.scale = Vector3.ONE*BOARD_SCALE
+	var post := BoxMesh.new()
+	post.size = Vector3(.024,.024,.71)/BOARD_SCALE
+	_mark(post,Color("454950"),Vector3(0,.28,.495)/BOARD_SCALE)
+	var arm := BoxMesh.new()
+	arm.size = Vector3(.024,.28,.024)/BOARD_SCALE
+	_mark(arm,Color("454950"),Vector3(0,.14,.139)/BOARD_SCALE)
 	var paper := BoxMesh.new()
-	paper.size = Vector3(.19,.002,.14)
-	_mark(paper,Color("e8e7db"),Vector3.ZERO)
+	paper.size = Vector3(.162,.004,.102)
+	_mark(paper,Color("252d34"),Vector3.ZERO)
 	var ring := TorusMesh.new()
-	ring.inner_radius = .018
-	ring.outer_radius = .022
-	_mark(ring,Color("1d2930"),Vector3.UP*.002)
+	ring.inner_radius = .019
+	ring.outer_radius = .024
+	_mark(ring,Color("e8e7db"),Vector3.UP*.003)
 	var dot := SphereMesh.new()
-	dot.radius = .007
-	dot.height = .014
+	dot.radius = .012
+	dot.height = .024
 	spot = _mark(dot,Color.RED,Vector3.ZERO)
 	spot.scale.y = .18
 	spot.material_override.emission_enabled = true
@@ -266,9 +276,10 @@ func _make_card() -> void:
 	beam = OmniLight3D.new()
 	card.add_child(beam)
 	beam.light_color = Color.RED
-	beam.omni_range = .033
+	beam.omni_range = .085
 	beam.light_energy = .45
-	lamp = _mark(dot,Color.WHITE,Vector3(.076,.005,.052))
+	lamp = _mark(dot,Color.WHITE,Vector3(.065,.005,-.035))
+	lamp.scale = Vector3.ONE*.58
 	lamp.material_override.emission_enabled = true
 
 func _sight() -> void:
@@ -281,6 +292,11 @@ func _sight() -> void:
 	var color := Color("43ef78") if aimed else Color("ff9b14")
 	lamp.material_override.albedo_color = color
 	lamp.material_override.emission = color
+	lamp.material_override.emission_energy_multiplier = 2.0 if aimed else .6
+	var hit := Color("43ef78") if aimed and pending()!="spin" else Color.RED
+	spot.material_override.albedo_color = hit
+	spot.material_override.emission = hit
+	beam.light_color = hit
 	var offset := Vector3.LEFT*.064*(1-amount) if not aimed else Vector3.ZERO
 	if pending()=="spin":offset = Vector3.RIGHT.rotated(Vector3.UP,amount*TAU)*.02
 	spot.position = offset+Vector3.UP*.004

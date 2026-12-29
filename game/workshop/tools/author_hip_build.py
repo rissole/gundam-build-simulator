@@ -1120,6 +1120,10 @@ STANDS = {"socket_stand_l": [r(BX - 2.2), 1.1, r(BZ - 4.4)], "socket_stand_r": [
 # clear of the leg rail lanes and the parts hall (coarse; move freely).
 RACK = {"heavy_rack_bearing": ([r(BX - 1.85), .55, r(BZ - 8.6)], .40), "heavy_rack_yoke": ([r(BX), .30, r(BZ - 8.6)], .30),
         "heavy_rack_cradle": ([r(BX + 2.45), .45, r(BZ - 8.6)], .37)}
+# One steel bed carries all three stands: its solid, from the first stand's outer
+# edge to the last one's (hip_rig_look.gd `_rack_bed` draws it).
+RACK_BED = dict(x=[r(min(at[0] for at, _ in RACK.values()) - .5), r(max(at[0] for at, _ in RACK.values()) + .5)],
+                z=[r(BZ - 9.1), r(BZ - 8.1)], top=.1)
 # No rear deck: the backpack later rests on this rig and reaches back past
 # z 14.5. Each gallery's stair climbs from the floor outboard of its deck: west
 # of the left deck and, mirrored, east of the right one.
@@ -1158,6 +1162,7 @@ def equipment_spec(hip):
         slide=dict(keel=KEEL, travel=1.3, carriage_center=[BX, .90, r(BZ - .1)], carriage_size=[.6, .1, .6], handle=[BX, .9, r(BZ - 1.05)]),
         stands={sid: dict(center=c, half_span=1.05, wheel=[1.2, 0, 0]) for sid, c in STANDS.items()},
         rack={sid: dict(position=at, rotation_degrees=[0, 0, 0], stand_height=h, stand_size=[1.0, 1.0]) for sid, (at, h) in RACK.items()},
+        rack_bed=RACK_BED,
         couplings=dict(
             # Each coupling is a plug on the robot's hose tail (hip.md §2), its
             # ring at `offset` from its slot when home, pushed 80 mm down home.

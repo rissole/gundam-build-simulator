@@ -49,7 +49,9 @@ def build(data):
                     spec["target_offset"] = [.1,.02,0]
                 if number=="H-10040" and key=="backs":
                     # Aim at the mouths of the three pairs of screw wells.
-                    spec["target_offset"] = [[.144,.064,.022][src[sid]["segment"]-1],0,0]
+                    # Shared screws are authored along local Y from the head seat.
+                    mouth = [.310,.230,.188][src[sid]["segment"]-1]
+                    spec["target_offset"] = [0,round(mouth-src[sid]["position"][0],6),0]
                 if number=="AR-557":
                     spec["target_offset"] = [0,-.62,0]
                 if number=="AR-556":  # Aim at the head, outside the fork.
@@ -78,7 +80,7 @@ def build(data):
             objectives.append(dict(op="operate",machine="finger_drive",command=command,
                 completed_by=dict(machine="finger_drive",owner="@self",turned=command)))
         view = dict(title=page["title"],sources=pieces or context,context=context if pieces else [],
-                    offsets={},direction=[1,.3,.7],up=[0,1,0],context_padding=.02)
+                    offsets={},direction=[1,.3,.7],up=[0,0,1],context_padding=.02)
         pages.append(dict(title=page["title"],goal=goal,slots=[s for r in rows.values() for s in r],
                           view="components",objectives=objectives,diagram_views=[view]))
     definition = dict(title="Robot finger",carry_class="two_hand",interaction="components",root_slot=root,

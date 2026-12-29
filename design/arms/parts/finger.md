@@ -1,6 +1,6 @@
-# Finger, four of the same but for one part
+# Finger, two lengths
 
-**110 pieces, 32 part numbers, 12 pages, 13 minutes, about 151 kg each.** Files: [finger.py](finger.py), [parts list](finger.csv), [apart](finger-apart.jpg), [together](finger-together.jpg). AR-541..568. The Ø16 shaft takes the wider AR-567 ring, Ø26 × 1.2 mm. The chest’s R-16 has a smaller outside diameter. Drawn straight, in the place of the third finger (f +0.14).
+**110 pieces, 32 part numbers, 12 pages, 13 minutes, about 151 kg each.** Files: [finger.py](finger.py), [parts list](finger.csv), [apart](finger-apart.jpg), [together](finger-together.jpg). AR-541..569. The Ø16 shaft takes the wider AR-567 ring, Ø26 × 1.2 mm. The chest’s R-16 has a smaller outside diameter. Drawn straight, in the place of the third finger (f +0.14).
 
 **How it works.** Every knuckle has the same small drive, inside the segment that moves. A **motor** the size of a fist turns a **small gear**, that turns a brass **worm gear**, and the **worm** under it climbs round a toothed dark steel **quadrant** on the segment behind. The worm can turn the quadrant's segment, but the segment can't turn the worm, so a finger holds without power. Knuckles run on pins in **bronze bushes**; a **sensor** counts the holes in the gear.
 
@@ -23,7 +23,7 @@
 **The crank** fits the top end of the first worm: a hexagon 16 mm across, 0.11 behind the hinge line, 0.07 along the finger. It stands out of the brass gear, and later just under a Ø31 hole in the first back plate. The other two joints have the same hexagon until page 11. The finger lies on its side for this, so there is no weight to lift. It must stay curled on the way to the palm: **straight, it covers its own screws.**
 
 ## Four fingers
-**One number differs: the first segment's side cheek,** AR-561 for the two outer fingers (one long slot), AR-551 for the inner two (two round windows). Everything else sits at the near end of its segment, so the shorter one only closes a gap. The lead's slack stays in the palm.
+The [inner fingers](finger.csv) take AR-551 cheeks with two windows and the AR-557 lead. The [outer fingers](finger-short.csv) take single-slot AR-561 cheeks and the AR-569 lead. Its first sleeve stays put. The other two sit 31.2 mm nearer the foot, aligned with their motor sockets. Each hand takes two of each lead.
 
 The first finger teaches the drive three times over. After it, pages 1 to 4 can be done for all three remaining fingers in one go, 9 drives in a row; then the fingers in any order, onto any free place where their length fits.
 

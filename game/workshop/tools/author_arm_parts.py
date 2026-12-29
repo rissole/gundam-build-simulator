@@ -1,4 +1,4 @@
-"""Run author_finger_meshes.py in background Blender first. Then run this with Python.
+"""Build the arm ledger and playable finger from saved model deliveries.
 Keep the whole design in its unit frames, separate from the one playable finger.
 --complete requires saved model deliveries for every playable seat.
 """
@@ -16,7 +16,7 @@ OUT = GAME/"assets/arms"
 DESIGN = ROOT/"design/arms/parts"
 from author_core_parts import godot, to_quaternion
 from parts_models import Mesh, box_miss, flat
-from glb_io import read, subset, encode
+from glb_io import read, subset
 sys.path.insert(0,str(DESIGN))
 import whole
 import finger
@@ -26,6 +26,11 @@ import kit
 def ledger():
     units = whole.load()
     stock = {r["part_no"]:r for r in csv.DictReader((DESIGN/"whole-stock.csv").open())}
+    # The whole-arm rollup combines the two lead lengths under AR-557.
+    # Each outer finger instead takes one lead from the short table.
+    short = next(r for r in csv.DictReader((DESIGN/"finger-short.csv").open()) if r["page"]=="lead")
+    stock[short["part_no"]] = dict(name=short["name"],count=2)
+    stock["AR-557"]["count"] = int(stock["AR-557"]["count"])-2
     pieces, pages, count = {}, [], Counter()
     for support,key in whole.sequence():
         row = dict(key=key,support=support,slots=[])
@@ -48,7 +53,7 @@ def ledger():
                                    centre=flat(godot([(a+b)/2 for a,b in zip(q.lo,q.hi)])),
                                    rotation=q.rot,offset=q.off,way=[flat(godot(q.turn(v))) for v in p.way])
     assert count == Counter({n:int(v["count"]) for n,v in stock.items()})
-    assert (len(count),len(pieces),sum(len(u.pages) for u in units.values())) == (520,2431,496)
+    assert (len(count),len(pieces),sum(len(u.pages) for u in units.values())) == (521,2431,496)
     return dict(frame="Design unit. Rotation and offset in design axes. Centre and approach in Godot axes.",order=pages,pieces=pieces)
 
 
@@ -59,15 +64,8 @@ def stock(files):
         for n in data["nodes"]:
             mesh = Mesh(path.stem,data,blob,n)
             meshes[mesh.number].append(mesh)
-    data,blob = read(OUT/"drawings.glb")
-    # Blender booleans can leave the first material slot empty. Assign the
-    # drawing finish to every face, including the inside of every bore.
-    paint = dict(dark="Frame", brass="Bronze", green="MotorGreen", rubber="Rubber",
-                 frame="Steel", yellow="Ochre", ochre="Ochre")
-    data["materials"] = [dict(name="K."+name) for name in paint.values()]
-    drawings = {n["name"]:n for n in data["nodes"]}
     used = defaultdict(dict)
-    doc = dict(version=1,models={},parts={},sources={},shared_kinds={},items=[],ways={},order=[],floor=[],drawer_cards=True,drawings=[])
+    doc = dict(version=1,models={},parts={},sources={},shared_kinds={},items=[],ways={},order=[],floor=[],drawer_cards=True)
     counts = Counter()
     for page in finger.SUB.pages[:-1]:
         slots = []
@@ -75,23 +73,14 @@ def stock(files):
         for p in finger.SUB.on(page):
             number = kit.short(p.pn)
             kind = number.lower()
-            for i,q in enumerate(p.placed):
+            for q in p.placed:
                 counts[number] += 1
                 uid = f"{number}__FG{counts[number]:03}"
                 slots.append(uid)
-                if number in meshes:
-                    m = min(meshes[number],key=lambda m:box_miss(m,m.A,m.at,q))
-                    assert box_miss(m,m.A,m.at,q)<.012, uid
-                    used[m.model][m.node] = m.node
-                else:
-                    name = p.pn.replace("@","_")+"__"+str(i)
-                    node = drawings.pop(name)
-                    node["translation"] = flat(godot([(a+b)/2 for a,b in zip(q.lo,q.hi)]))
-                    for face in data["meshes"][node["mesh"]]["primitives"]:
-                        face["material"] = list(paint).index(p.mat)
-                    m = Mesh("drawings",data,blob,node)
-                    assert box_miss(m,m.A,m.at,q)<.0001, (uid,m.low,m.high,q.lo,q.hi)
-                    if number not in doc["drawings"]:doc["drawings"].append(number)
+                assert meshes[number], f"Missing saved finger model for {number}"
+                m = min(meshes[number],key=lambda m:box_miss(m,m.A,m.at,q))
+                assert box_miss(m,m.A,m.at,q)<.012, uid
+                used[m.model][m.node] = m.node
                 size = flat([b-a for a,b in zip(m.low,m.high)])
                 shapes = [dict(type="box",size=size,position=flat([(a+b)/2 for a,b in zip(m.low,m.high)]))]
                 doc["models"][m.model] = "res://assets/arms/"+m.model+".glb"
@@ -107,8 +96,7 @@ def stock(files):
                     carry = "hand" if kg>3.5 or number=="AR-541" else p.carry
                     doc["parts"][kind] = dict(family=number,variant="arm",title=number+" · "+p.name,
                         short_title=p.name,finish=p.mat,carry_class=carry,carry=carry,kg=kg,collision_shapes=shapes)
-    assert not drawings and len(doc["items"])==105
-    files[OUT/"drawings.glb"] = encode(data,blob)
+    assert len(doc["items"])==105
     for model,nodes in used.items():
         files[OUT/(model+".glb")] = subset(ROOT/"models/arms/output"/(model+".glb"),nodes,stand=True)
     return doc
@@ -129,8 +117,9 @@ if __name__=="__main__":
     files = {}
     doc = stock(files)
     files[OUT/"finger-parts.json"] = (json.dumps(doc,ensure_ascii=False,indent=2)+"\n").encode()
-    print("Design solids:",*doc["drawings"],flush=True)
+    if args.complete:
+        seats = {(s["model"],s["node"]) for s in doc["sources"].values()}
+        assert len(seats)==105 and len({s["family"] for s in doc["sources"].values()})==30
     if not args.finger_only:
         files[OUT/"rest/arm-rest.json"] = (json.dumps(ledger(),ensure_ascii=False,separators=(",",":"))+"\n").encode()
     for path,raw in files.items():write(path,raw,args.check)
-    if args.complete and doc["drawings"]:raise SystemExit("Missing saved finger models")

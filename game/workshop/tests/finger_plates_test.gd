@@ -62,6 +62,11 @@ func tried(command: String) -> bool:
 		expect(latch._needs_roll() and not latch.arrows.visible and latch.manual_control_entries({"command":command}).is_empty(),"Turn before winding a vertical finger")
 	if command in latch.WIND:await pose_to(station,Basis.IDENTITY)
 	if not await at_hand(command):return false
+	if command in latch.WIND:
+		for part in [latch.crank,latch.socket,latch.handle]:
+			driver.look(part.global_position)
+			await frames(2)
+			expect(aimed("equipment","action",command+":"+build) and target().label=="Crank","Take the crank at "+str(part.global_position)+" "+told())
 	expect(latch.arrows.visible,command+" direction before touching")
 	if command=="tip":
 		var item: String = game.model.uids_of("ar-555","bin")[0]
@@ -82,13 +87,13 @@ func tried(command: String) -> bool:
 		if command=="thread" and latch.detents>clicks:
 			expect(latch.detents==clicks+1,"Lead stops at clip "+str(clicks+1))
 			clicks = latch.detents
-		if command=="curl" and latch.amount>.35 and not moved.has("held"):
-			moved.held = true
+		if latch.amount>.35 and not moved.has(command):
+			moved[command] = true
 			await let_go()
-			var angle: float = latch.bend()
-			expect(angle>.3 and angle<.99,"Released crank holds between stops")
+			var position: float = latch.amount
+			expect(position>.3 and position<.99,command+" holds between stops")
 			await restore_drive()
-			expect(game.restored_save and is_equal_approx(latch.bend(),angle),"Worm holds after reload")
+			expect(game.restored_save and latch.pending()==command and is_equal_approx(latch.amount,position),command+" holds after reload")
 			if not await at_hand(command):return false
 			driver.click()
 			await frames(2)

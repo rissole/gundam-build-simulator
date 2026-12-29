@@ -162,11 +162,13 @@ static func evaluate(game, owner: String, page: Dictionary) -> Dictionary:
 		if machine == null:
 			blind[machine_id] = true
 			continue
-		var expected: Dictionary = cumulative.get(machine_id,scope.get(machine_id,{})).duplicate(true)
+		var expected: Dictionary = cumulative.get(machine_id,{}).duplicate(true)
 		# A later physical state can retire a temporary requirement (for example
-		# latched backpack hinges no longer need crane tension).
+		# latched backpack hinges no longer need crane tension). It retires the scope
+		# too: a crane that has let go may be on its next trip while the hands go on here.
 		if not proves(game,_bind(objective.get("completed_by",{}),owner)):
 			expected.merge(machine.manual_effect(effect_objective),true)
+			expected.merge(scope.get(machine_id,{}))
 		cumulative[machine_id] = expected
 		if blind.is_empty() and _machines_match(game,cumulative) and guards.all(func(guard):return proves(game,guard)):latest = k
 	for k in sequence.size():
@@ -418,7 +420,7 @@ static func _check_proof(value, definitions: Dictionary, machines: Dictionary, p
 		# A gate's condition may carry its own words (EquipmentRegistry.slot_state_error()).
 		var extra := 1 if str(value.get("refusal","")) != "" else 0
 		if value.size()!=2+extra or not value.state is Dictionary or value.state.is_empty():found.append(prefix+"invalid completion state")
-	elif value.size()!=3 or value.get("machine")!="service_crane" or str(value.get("task","")).is_empty() or value.get("phase") not in ["arrived","delivered","released","parked"]:found.append(prefix+"invalid transport evidence")
+	elif value.size()!=3 or value.get("machine")!="service_crane" or str(value.get("task","")).is_empty() or value.get("phase") not in ["arrived","delivered","released","parked","cleared"]:found.append(prefix+"invalid transport evidence")
 
 static func _seat_label(game, owner: String, objective: Dictionary) -> Dictionary:
 	var spec: Dictionary = game.model.slot_definition(owner,str(objective.get("slot","")))

@@ -216,6 +216,8 @@ for v in (-1,1):
     END[0].append(prism([(.11,.103),(-.064,.103),(-.098,.135),(-.098,.204),
                          (-.050,.247),(.032,.262),(.11,.246)],"y",*sorted((v*.1325,v*.1365))))
 
+def lead_number(short): return "AR-569" if short else "AR-557"
+
 def build(short=False, F0=.14):
     L1 = SHORT if short else LONG; at = [0, L1, L1+L2]; P = []
     for i in (3, 2, 1): works(P, i, at[i-1], F0)
@@ -229,7 +231,7 @@ def build(short=False, F0=.14):
     quad(P, 1, "hinges", 0, F0, w=(0, 0, -.2), app=(0, 0, -.12)); P.insert(-1, Piece("AR-555", "Finger foot", "hinges", fl(foot), "Stands on the palm and carries the first hinge", "four M12 screws into the palm", "a hand", cut=fl(c), way=way(0, 0, -.25), mat="dark", made="steel", apart=way(0, 0, -.22)[0]))
     grommet(P, 1, "hinges", 0, F0, app=(0, .12, -.2))
     for i in (3, 2, 1): hinge(P, i, "hinges", at[i-1], F0)
-    end = at[2]+MOT; P.append(Piece("AR-557", "Finger lead", "lead", fl([rod((.024, .045, -.200), S, end+.21, .0060, m=10)]+[rod((.024, .045, a+MOT-.014), S, .028, .0095, m=10) for a in at]), "Feeds three motors and brings back three counts", "a sleeve clips on each motor's socket", "three rubber rings", way=way(0, 0, 1.3), mat="ochre", made="copper in rubber", apart=way(0, .30, -.05)[0]))
+    end = at[2]+MOT; P.append(Piece(lead_number(short), "Short finger lead" if short else "Finger lead", "lead", fl([rod((.024, .045, -.200), S, end+.21, .0060, m=10)]+[rod((.024, .045, a+MOT-.014), S, .028, .0095, m=10) for a in at]), "Feeds three motors and brings back three counts", "a sleeve clips on each motor's socket", "three rubber rings", way=way(0, 0, 1.3), mat="ochre", made="copper in rubber", apart=way(0, .30, -.05)[0]))
     sh1 = [prism([(-.101, .109), (-.101, .379), (-.165, .315), (-.165, .173)], "y", -.125, .125)]; sh2 = [prism([(-.101, .109), (-.101, .291), (-.135, .257), (-.135, .143)], "y", -.125, .125)]
     for i, pn, nm, a, x in ((1, "AR-558", "Shoe, first", sh1, 0), (2, "AR-560", "Shoe, middle", sh2, 0), (3, "AR-562", "Fingertip", TIP, .10)):
         d, sp = PADS[i]; outer(P, i, pn, nm, "shoes", a, studs(d, sp)+HOLLOW[i], -1, .111, "Carries the rubber" if i < 3 else "The finger's flat end, with its rubber", "dark", (-.20, 0, x), at[i-1], F0); pad(P, i, "shoes", sp, d, (-.37, 0, x), at[i-1], F0)
@@ -254,7 +256,7 @@ pg = [Page("plates", "Drive plates", "press", "bench", "Press the bushes into th
       Page("backs", "Back plates", "drop in and bolt", "bench", "Snap on the knuckle covers and bolt the back plates.", "Light plates over the works, one hole left for the crank"),
       Page("palm", "On the palm", "plug and bolts", "palm", "Curl the finger, then bolt it to the palm.", "Curled 90 degrees, the finger uncovers its four screws", extra=12)]
 def usual(ks): return [(f"AR-{a}@{i}{x}", f"AR-{b}@{i}{y}", w) for i in ks for a, b, x, y, w in ((542, 541, "", "", "press"), (542, 541, "b", "b", "press"), (543, 541, "", "", "press"), (546, 544, "", "", "press"), (545, 547, "", "", "hexagon"), (545, 548, "", "", "teeth, checked by `mesh`"))]
-fits = usual((1, 2, 3))+[("AR-557", f"AR-{n}@{i}", "soft") for i in (1, 2, 3) for n in (549, 544)]+[("AR-566", "AR-557", "clamped")]
+def fits(lead): return usual((1, 2, 3))+[(lead, f"AR-{n}@{i}", "soft") for i in (1, 2, 3) for n in (549, 544)]+[("AR-566", lead, "clamped")]
 WHERE = {"AR-551": 1, "AR-561": 1, "AR-552": 2, "AR-553": 3, "AR-558": 1, "AR-560": 2, "AR-562": 3, "AR-563": 1, "AR-564": 2, "AR-565": 3}
 def segment(key):
     """Which segment a piece moves with: 0 the foot. Quadrant, pin and rings stay with the segment behind their joint."""
@@ -269,9 +271,10 @@ def pose(at, bends):
     for i, b in enumerate(bends): T.append(after(T[-1], joint(i, at, b)))
     return T
 def sub(short=False, F0=.14, name="finger"):
-    P, at = build(short, F0); K = [p.pn for p in P if p.pn != "AR-557"]
-    mv = [(f"joint {i+1}, 0 to 90 degrees", [k for k in K if segment(k) > i], lambda q, i=i: joint(i, at, 90*q, F0), ["AR-557"]) for i in range(3)]
-    s = Sub(name, "Finger"+(", short" if short else ""), (541, 589), (-.35, .36, F0-.137, F0+.137, -7.81, -6.35), pg, P, fits=fits, moves=mv, view=(35, 12), units=4); s.at_ = at; return s
+    lead = lead_number(short)
+    P, at = build(short, F0); K = [p.pn for p in P if p.pn != lead]
+    mv = [(f"joint {i+1}, 0 to 90 degrees", [k for k in K if segment(k) > i], lambda q, i=i: joint(i, at, 90*q, F0), [lead]) for i in range(3)]
+    s = Sub(name, "Finger"+(", short" if short else ""), (541, 589), (-.35, .36, F0-.137, F0+.137, -7.81, -6.35), pg, P, fits=fits(lead), moves=mv, view=(35, 12), units=4); s.at_ = at; return s
 SUB = sub()
 SOLID = ("AR-551", "AR-561", "AR-552", "AR-553", "AR-558", "AR-560", "AR-562", "AR-563", "AR-564", "AR-565", "AR-555", "AR-559", "AR-568")
 def body(s, bends, move=STILL):
@@ -320,4 +323,5 @@ def more():
 if __name__ == "__main__":
     bad = more() if not kit.ONLY else []
     if bad: print(*("  FAIL "+b for b in bad), sep="\n"); kit.check(SUB); sys.exit(1)
+    if not kit.ONLY: kit.table(sub(True, name="finger-short"))
     kit.main(SUB)

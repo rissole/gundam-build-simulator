@@ -65,17 +65,19 @@ func tried(command: String) -> bool:
 		await pose_to(station,Basis.IDENTITY if command=="aim" else Basis(Vector3.RIGHT,-2.2))
 		if not await at_hand(command):return false
 		expect(latch.arrows.visible and latch.card.visible,"Card and turn arrows before "+command)
-		if command=="aim":expect(latch.spot.position.x<-.06,"The spot starts outside the ring")
+		if command=="aim":
+			check_board()
+			expect(latch.spot.position.x<-.06,"The spot starts outside the ring")
 		driver.click()
 		await frames(2)
 		for tick in 40:
 			var motion := InputEventMouseMotion.new()
-			motion.relative = Vector2.RIGHT.rotated(tick*PI/12)*8
+			motion.relative = arrow_way().rotated(tick*PI/12)*8
 			game.automation.send(motion)
 			await frames(1)
 			if latch.amount>=1:break
 		if command=="aim":
-			expect(is_zero_approx(latch.spot.position.x) and latch.lamp.material_override.emission.g>.8,"Centred on green")
+			expect(is_zero_approx(latch.spot.position.x) and latch.spot.material_override.emission.g>.8 and latch.lamp.material_override.emission.g>.8,"Centred on green")
 		else:expect(is_equal_approx(latch.spot.position.x,.02),"Prism brings the spot back around")
 		await let_go()
 		expect(latch.made.has(command),command+" by hand")
@@ -100,7 +102,7 @@ func drag_axis(ticks: int) -> void:
 	await frames(2)
 	for tick in ticks:
 		var motion := InputEventMouseMotion.new()
-		motion.relative = latch.screen_axis(latch.pending())*9
+		motion.relative = arrow_way()*9
 		game.automation.send(motion)
 		await frames(1)
 
@@ -137,3 +139,20 @@ func check_swing() -> void:
 			for angle in [0.0,clampf(peak,0,PI/2),PI/2]:
 				reach = maxf(reach,(center+arm.rotated(Vector3.RIGHT,angle)).length())
 	expect(reach<=radius,"Full swing stays within the stand at any bench turn: "+str(reach))
+
+## The usual 900p view in range-aim. Use the smaller angular diameter
+## at the actual distance, including the viewing angle of the flat spot.
+func check_board() -> void:
+	var centre: Vector3 = game.stations[station].global_position
+	var eye := centre+Vector3(-.4,.17,1.35)
+	var spot: MeshInstance3D = latch.spot
+	var sight := eye-spot.global_position
+	var normal := spot.global_basis.y.normalized()
+	var diameter: float = spot.mesh.radius*2*spot.global_basis.x.length()
+	var pixels := 450.0*diameter*sight.normalized().dot(normal)/(sight.length()*tan(deg_to_rad(35)))
+	expect(pixels>=15,"Upright aiming spot at 900p: "+str(pixels))
+	for node in latch.card.get_children():
+		if not node is MeshInstance3D:continue
+		var box: AABB = node.global_transform*node.get_aabb()
+		var nearest := centre.clamp(box.position,box.end)
+		expect(nearest.distance_to(centre)>game.stations[station].get_meta("work_radius"),"Target clears every turn")

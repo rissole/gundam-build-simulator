@@ -18,6 +18,7 @@ const Sweep = preload("res://scripts/motion_sweep.gd")
 const Names = preload("res://scripts/player_names.gd")
 const Hangar = preload("res://scripts/hangar_dressing.gd")
 const RAISE_FIRST := "Raise the chest lift"
+const LOWER_FIRST := "Lower the chest lift"
 ## Two lamps meet over it, so it takes the hall's deeper yellow: the brighter ones burn out here.
 const PAINTS := {"yellow":"marking","steel":"worn"}
 ## Seconds from rest to full speed, and from full speed to rest.
@@ -44,6 +45,9 @@ const BOOM_SPEED = 1.6
 const BOOM_NEAR = .3
 ## What hangs on the crane, this near the pit's middle or the post, sends the boom to its front.
 const CRANE_NEAR = 4.5
+## The hook holds the lift down from this far off its middle (x, z), and its magnets hang this far under it.
+const HOOK_OVER = Vector2(2.6,2.3)
+const HOOK_HANGS = 1.65
 const CABLE_LINKS = 14
 const CABLE_RADIUS = .009
 const READY = Color("7fd47a")
@@ -57,6 +61,7 @@ const BED := "chest_lift_bed"
 const RACK := "chest_beam_rack_1"
 const FIRST_BEAM := "Side beam first"
 const FINISH_FIRST := "Finish the chest base"
+const ROUND_PIT := "Go round the pit"
 
 var data: Dictionary
 var head: AnimatableBody3D
@@ -149,7 +154,10 @@ func _sync_base() -> void:
 	PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,pose)
 
 # The crane's trips ----------------------------------------------------------
+## A load goes on with the lift where its place needs it: the base's own up, the skeleton's down.
 func start_error(uid: String = "") -> String:
+	var place: Dictionary = game.model.definitions.assemblies[BASE].slots.get(uid,{})
+	if place.get("requires_state",{}).get("state",{}).get("lowered",false):return "" if not moving and _at_stop(-1) else ask("down",LOWER_FIRST)
 	if moving or not _at_stop(1):return ask("up",RAISE_FIRST)
 	return "" if uid in ["",BASE] or _base_at() == BED else FIRST_BEAM
 func receiving_error(uid: String = "", _destination: String = "") -> String:return start_error(uid)
@@ -334,6 +342,7 @@ func _obstruction(run: int) -> String:
 func _in_the_way(run: int) -> String:
 	if _at_stop(run):return ""
 	if run < 0 and _base_at() == BED and not game.model.milestone(BASE,"floored"):return FINISH_FIRST
+	if run > 0 and _under_hook():return Refusal.crane(Refusal.RAISE_CRANE)
 	var next := move_toward(height,float(data.head[1 if run > 0 else 0]),CLEAR)
 	var meet: float = data.meet
 	var error := _on_plate() if run < 0 else ""
@@ -348,6 +357,19 @@ func _in_the_way(run: int) -> String:
 	from = minf(height,meet);to = minf(next,meet)
 	if error.is_empty() and from != to:error = _sweep(run,from,to,_frame()+[plate],passengers())
 	return error
+
+## The crane's hook over the base, too low for it to come up: the magnets are no solid the sweep would meet.
+func _under_hook() -> bool:
+	var base := _base_body()
+	var crane = game.equipment.get_equipment("service_crane")
+	if base == null or crane == null:return false
+	var hook: Vector3 = to_local(crane._beam_pose().origin)
+	if absf(hook.x) > HOOK_OVER.x or absf(hook.z) > HOOK_OVER.y:return false
+	_base_geometry.read(base)
+	var boxes: Array = _base_geometry.proxy if not _base_geometry.proxy.is_empty() else _base_geometry.shapes
+	var top := -INF
+	for box in boxes:top = maxf(top,(base.global_transform*(box.transform as Transform3D)*Sweep.local_bounds(box.shape)).end.y)
+	return to_global(hook).y-HOOK_HANGS < top+CLEAR
 
 ## The frame, with the base on it.
 func _frame() -> Array:return [head] if _base_body() == null else [head,_base_body()]
@@ -455,7 +477,9 @@ func pit_error(footprint: AABB, pose: Transform3D) -> String:
 	for corner in [Vector2(0,0),Vector2(1,0),Vector2(1,1),Vector2(0,1)]:
 		var at := pose*(footprint.position+footprint.size*Vector3(corner.x,0,corner.y))
 		wheels.append(Vector2(at.x,at.z))
-	return "" if Geometry2D.intersect_polygons(pit,wheels).is_empty() else ask("up",RAISE_FIRST)
+	if Geometry2D.intersect_polygons(pit,wheels).is_empty():return ""
+	# With the base down in it, the work goes on from the pit's edge.
+	return ROUND_PIT if _base_at() == BED and not moving and _at_stop(-1) else ask("up",RAISE_FIRST)
 
 func _pose() -> void:
 	head.position.y = height
