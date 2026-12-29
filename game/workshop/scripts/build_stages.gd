@@ -333,7 +333,7 @@ func run_to(stage: String, progress: Callable = Callable()) -> String:
 		if progress.is_valid():progress.call(TITLES[s])
 		var errors=stage_errors(s)
 		if not errors.is_empty():return s+": "+"; ".join(errors)
-		if s==stage:return _clear_stand(stage) if stage=="head_eye" else ""
+		if s==stage:return prepare_start(stage)
 		var error=complete(s)
 		if not error.is_empty():return error
 		await game.get_tree().process_frame
@@ -1375,6 +1375,9 @@ func _supply_eye() -> String:
 	return _supply_head_build("head_eye")
 
 ## Only supplied progress parks a ring. Playing through keeps both stands occupied.
+func prepare_start(stage: String) -> String:
+	return _clear_stand(stage) if stage=="head_eye" else ""
+
 func _clear_stand(owner: String) -> String:
 	var guide: Node = game.manual_placement_guidance
 	if guide._free_station(owner).is_empty():

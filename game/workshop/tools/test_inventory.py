@@ -93,6 +93,7 @@ ROUTINE = (
     'chest_base_beams_input_test',  # The chest base's track beams from their shelf over the parts trolley onto the hoist's hook and down onto the arms by real input.
     'chest_base_deck_input_test',  # The chest base's hand-built floor pages over the player's head, from the side floors to the kerb screws, by real input.
     'chest_base_down_input_test',  # The finished chest base lowered by hand with the lift, walked on, its last pages from above, and up again with the player on it.
+    "eye_start_test",
     "eye_bench_test",
     "range_foot_test",
     "range_swing_test",
@@ -442,6 +443,7 @@ STAGED = {
     'chest_base_down_input_test': 'chest_base',
     'mount_deck_test': 'chest_mounts',
     'swap_hands_mount_test': 'chest_mounts',
+    "eye_start_test": "head_eye",
     "eye_bench_test": "head_sensors",
     "range_foot_test": "head_range",
     "range_swing_test": "head_range",
