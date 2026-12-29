@@ -145,7 +145,7 @@ def finger(p):
     # Saddle and two rails flank the moving jaw.
     plate(p,grey,[(387,-171),(421,-161),(482,-161),(478,-180),
                   (458,-191),(406,-191),(387,-184)],-32,32,3)
-    for z in (-32,22):
+    for z in (-31,21):
         block(p,bare,(407,-169,z),(480,-152,z+10))
     block(p,dark,(420,-165,-22),(488,-149,22))
     block(p,'bronze',(463,-153,-21),(491,-147,21),1.5)

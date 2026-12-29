@@ -47,6 +47,7 @@ python3 models/workshop/chamber_check.py stand   # or bed
 blender -b --factory-startup --python-exit-code 1 --python models/workshop/chamber_sheet.py -- stand   # or bed: draws output/ring_stand.jpg, chamber_bed.jpg
 ```
 
+- `chamber_check.py` also finds two paints in one plane, as `workshop_paint_test` does in the game. It found five such faces after the first hand-over (hazard stripes, tie plates, jaw rails); they are mended.
 - The check failed on all 44 faults planted in a rough model (that script is not kept). Both models pass, and no solid floats.
 - The real screw ring, catch (pulled and home) and wedge ring, turned 401 ways with the arm at its goal (`chamber_turn.py`): nothing touches the base, arm or yoke, and the cradle touches the ring only at its seats.
 - The foot stays on the bench pad and covers its 2 mm ribs; the pad's letter stays clear. In the pictures of 29 December the pad is above the red banner's place, but for `ring-screws`, seen from closest, where the banner would cover the pad and the foot on it. Nothing there is pressed or read. Not measured in the game.
