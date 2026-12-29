@@ -22,6 +22,7 @@ static var TITLES: Dictionary = _titles()
 ## The hip's child assemblies built on the heavy module rig (hip-build-design.md).
 const HIP_BUILDS = ["socket_l","socket_r","keel","yaw","lean"]
 ## Cartridge batches: built on the workbenches before each leg docks.
+const BOOSTER_CHAMBERS = ["booster_chamber_1","booster_chamber_2"]
 const CYLINDERS = {"left":["cyl_1","cyl_2","cyl_3"],"right":["cyl_4","cyl_5","cyl_6"]}
 const KNEE_CYLINDERS = ["knee_1","knee_2"]
 ## Where stage setup hangs each batch, first free first: one cartridge per
@@ -206,14 +207,17 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,model.support_occupant("bulky_fixture").is_empty(),"Clear the heavy module rig.")
 			_location(errors,"core","support:core_store")
 			_need(errors,model.milestone("power_core","ready"),"Finish the core shell's end rims.")
-		"booster_bands","booster_pumps","booster_rings","backpack":
+		"booster_bands","booster_pumps","booster_rings","booster_chambers","backpack":
+			for id in BOOSTER_CHAMBERS:
+				if stage=="backpack":_need(errors,model.milestone(id,"ready"),"Finish the booster chambers on the low bed.")
+				else:_need(errors,model.assemblies[id].history.is_empty(),"Clear the flares on the low bed.")
 			for id in ["booster_ring_1","booster_ring_2"]:
-				if stage=="backpack":
+				if stage in ["booster_chambers","backpack"]:
 					_location(errors,id,"station:"+game.runtime.definition(id).only_station)
 					_need(errors,model.milestone(id,"ready"),"Finish the chamber rings on Workbench 4.")
 				else:_location(errors,id,"loose")
 			for id in ["booster_pump_1","booster_pump_2"]:
-				if stage in ["booster_rings","backpack"]:
+				if stage in ["booster_rings","booster_chambers","backpack"]:
 					_location(errors,id,"station:"+game.runtime.definition(id).only_station)
 					_need(errors,model.milestone(id,"ready"),"Finish the pump on Workbench 3.")
 				else:_location(errors,id,"loose")
@@ -288,6 +292,7 @@ func complete(stage: String) -> String:
 		"booster_bands":return _booster_bands()
 		"booster_pumps":return _booster_pumps()
 		"booster_rings":return _booster_rings()
+		"booster_chambers":return _booster_chambers()
 		"backpack":return _backpack()
 		"left_arm":return _arm("left")
 		"right_arm":return _arm("right")
@@ -703,6 +708,12 @@ func _booster_rings() -> String:
 		if not error.is_empty():return error
 		_fill(id,definition.ring_catch.groups["H-12035@track"])
 		if not game.model.milestone(id,"ready"):return "Finish the chamber rings"
+	return ""
+
+func _booster_chambers() -> String:
+	for id in BOOSTER_CHAMBERS:
+		_fill(id)
+		if not game.model.milestone(id,"ready"):return "Finish the booster chambers on the low bed."
 	return ""
 
 func _booster_pumps() -> String:

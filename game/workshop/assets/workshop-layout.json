@@ -16480,7 +16480,7 @@
             "BP-153",
             "BP-154",
             "BP-155",
-            null,
+            "BP-160",
             null,
             null,
             null,
@@ -16496,7 +16496,7 @@
             "D-10030",
             null,
             null,
-            null,
+            "H-10035",
             null,
             "H-12035"
           ],
@@ -16523,11 +16523,10 @@
         {
           "section": "booster_engines",
           "face": "west",
-          "type": "L",
+          "type": "P",
           "label": null,
           "families": [
-            null,
-            null
+            "BP-161"
           ],
           "x0": 16.25,
           "x1": 16.85,
@@ -16541,7 +16540,7 @@
           "type": "L",
           "label": null,
           "families": [
-            null,
+            "BP-159",
             null
           ],
           "x0": 16.25,
@@ -16674,15 +16673,16 @@
         {
           "section": "booster_engines",
           "face": "east",
-          "type": "L",
+          "type": "s",
           "label": null,
           "families": [
+            "BP-158",
             null,
             null
           ],
           "x0": 19.7,
           "x1": 20.3,
-          "z0": -13.85,
+          "z0": -13.05,
           "z1": -12.25,
           "facing": "west"
         },
@@ -16697,8 +16697,8 @@
           ],
           "x0": 19.7,
           "x1": 20.3,
-          "z0": -15.45,
-          "z1": -13.85,
+          "z0": -14.65,
+          "z1": -13.05,
           "facing": "west"
         },
         {
@@ -16712,8 +16712,8 @@
           ],
           "x0": 19.7,
           "x1": 20.3,
-          "z0": -17.05,
-          "z1": -15.45,
+          "z0": -16.25,
+          "z1": -14.65,
           "facing": "west"
         },
         {
@@ -16727,8 +16727,8 @@
           ],
           "x0": 19.7,
           "x1": 20.3,
-          "z0": -18.65,
-          "z1": -17.05,
+          "z0": -17.85,
+          "z1": -16.25,
           "facing": "west"
         },
         {
@@ -16742,24 +16742,23 @@
           ],
           "x0": 19.7,
           "x1": 20.3,
-          "z0": -20.25,
-          "z1": -18.65,
+          "z0": -19.45,
+          "z1": -17.85,
           "facing": "west"
         },
         {
           "section": "booster_engines",
           "face": "east",
-          "type": "s",
+          "type": "L",
           "label": null,
           "families": [
-            null,
             null,
             null
           ],
           "x0": 19.7,
           "x1": 20.3,
           "z0": -21.05,
-          "z1": -20.25,
+          "z1": -19.45,
           "facing": "west",
           "left_end": true
         },
@@ -17382,6 +17381,11 @@
           -78.18,
           110.851,
           -120.281
+        ],
+        "BP-161": [
+          -84.0,
+          180.0,
+          180.0
         ],
         "PC-514": [
           -84.0,
@@ -18007,6 +18011,16 @@
           0,
           0,
           -90
+        ],
+        "BP-159": [
+          -84.0,
+          180.0,
+          180.0
+        ],
+        "BP-158": [
+          -84.0,
+          180.0,
+          180.0
         ]
       },
       "hall": {
@@ -18607,6 +18621,18 @@
         "BP-128": [
           0.1924,
           -0.0075
+        ],
+        "BP-159": [
+          0.3751,
+          -0.0675
+        ],
+        "BP-158": [
+          0.2174,
+          -0.0084
+        ],
+        "BP-161": [
+          0.6585,
+          -0.0334
         ],
         "BP-151": [
           0.6557,
@@ -26594,6 +26620,414 @@
           1.936469,
           0.42,
           2.484667
+        ],
+        "size": [
+          0.012,
+          0.04,
+          0.012
+        ],
+        "material": "dark",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_post_1_1",
+        "parent": "",
+        "position": [
+          3.368061,
+          0.35,
+          1.8375
+        ],
+        "size": [
+          0.052,
+          0.1,
+          0.052
+        ],
+        "material": "yellow",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_seat_1_1",
+        "parent": "",
+        "position": [
+          3.368061,
+          0.42,
+          1.8375
+        ],
+        "size": [
+          0.012,
+          0.04,
+          0.012
+        ],
+        "material": "dark",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_post_1_2",
+        "parent": "",
+        "position": [
+          3.0,
+          0.35,
+          1.625
+        ],
+        "size": [
+          0.052,
+          0.1,
+          0.052
+        ],
+        "material": "yellow",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_seat_1_2",
+        "parent": "",
+        "position": [
+          3.0,
+          0.42,
+          1.625
+        ],
+        "size": [
+          0.012,
+          0.04,
+          0.012
+        ],
+        "material": "dark",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_post_1_3",
+        "parent": "",
+        "position": [
+          2.631939,
+          0.35,
+          1.8375
+        ],
+        "size": [
+          0.052,
+          0.1,
+          0.052
+        ],
+        "material": "yellow",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_seat_1_3",
+        "parent": "",
+        "position": [
+          2.631939,
+          0.42,
+          1.8375
+        ],
+        "size": [
+          0.012,
+          0.04,
+          0.012
+        ],
+        "material": "dark",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_post_1_4",
+        "parent": "",
+        "position": [
+          2.631939,
+          0.35,
+          2.2625
+        ],
+        "size": [
+          0.052,
+          0.1,
+          0.052
+        ],
+        "material": "yellow",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_seat_1_4",
+        "parent": "",
+        "position": [
+          2.631939,
+          0.42,
+          2.2625
+        ],
+        "size": [
+          0.012,
+          0.04,
+          0.012
+        ],
+        "material": "dark",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_post_1_5",
+        "parent": "",
+        "position": [
+          3.0,
+          0.35,
+          2.475
+        ],
+        "size": [
+          0.052,
+          0.1,
+          0.052
+        ],
+        "material": "yellow",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_seat_1_5",
+        "parent": "",
+        "position": [
+          3.0,
+          0.42,
+          2.475
+        ],
+        "size": [
+          0.012,
+          0.04,
+          0.012
+        ],
+        "material": "dark",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_post_1_6",
+        "parent": "",
+        "position": [
+          3.368061,
+          0.35,
+          2.2625
+        ],
+        "size": [
+          0.052,
+          0.1,
+          0.052
+        ],
+        "material": "yellow",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_seat_1_6",
+        "parent": "",
+        "position": [
+          3.368061,
+          0.42,
+          2.2625
+        ],
+        "size": [
+          0.012,
+          0.04,
+          0.012
+        ],
+        "material": "dark",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_post_2_1",
+        "parent": "",
+        "position": [
+          4.598061,
+          0.35,
+          1.8375
+        ],
+        "size": [
+          0.052,
+          0.1,
+          0.052
+        ],
+        "material": "yellow",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_seat_2_1",
+        "parent": "",
+        "position": [
+          4.598061,
+          0.42,
+          1.8375
+        ],
+        "size": [
+          0.012,
+          0.04,
+          0.012
+        ],
+        "material": "dark",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_post_2_2",
+        "parent": "",
+        "position": [
+          4.23,
+          0.35,
+          1.625
+        ],
+        "size": [
+          0.052,
+          0.1,
+          0.052
+        ],
+        "material": "yellow",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_seat_2_2",
+        "parent": "",
+        "position": [
+          4.23,
+          0.42,
+          1.625
+        ],
+        "size": [
+          0.012,
+          0.04,
+          0.012
+        ],
+        "material": "dark",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_post_2_3",
+        "parent": "",
+        "position": [
+          3.861939,
+          0.35,
+          1.8375
+        ],
+        "size": [
+          0.052,
+          0.1,
+          0.052
+        ],
+        "material": "yellow",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_seat_2_3",
+        "parent": "",
+        "position": [
+          3.861939,
+          0.42,
+          1.8375
+        ],
+        "size": [
+          0.012,
+          0.04,
+          0.012
+        ],
+        "material": "dark",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_post_2_4",
+        "parent": "",
+        "position": [
+          3.861939,
+          0.35,
+          2.2625
+        ],
+        "size": [
+          0.052,
+          0.1,
+          0.052
+        ],
+        "material": "yellow",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_seat_2_4",
+        "parent": "",
+        "position": [
+          3.861939,
+          0.42,
+          2.2625
+        ],
+        "size": [
+          0.012,
+          0.04,
+          0.012
+        ],
+        "material": "dark",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_post_2_5",
+        "parent": "",
+        "position": [
+          4.23,
+          0.35,
+          2.475
+        ],
+        "size": [
+          0.052,
+          0.1,
+          0.052
+        ],
+        "material": "yellow",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_seat_2_5",
+        "parent": "",
+        "position": [
+          4.23,
+          0.42,
+          2.475
+        ],
+        "size": [
+          0.012,
+          0.04,
+          0.012
+        ],
+        "material": "dark",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_post_2_6",
+        "parent": "",
+        "position": [
+          4.598061,
+          0.35,
+          2.2625
+        ],
+        "size": [
+          0.052,
+          0.1,
+          0.052
+        ],
+        "material": "yellow",
+        "solid": true,
+        "hidden": true
+      },
+      {
+        "id": "chamber_seat_2_6",
+        "parent": "",
+        "position": [
+          4.598061,
+          0.42,
+          2.2625
         ],
         "size": [
           0.012,
@@ -36567,6 +37001,126 @@
           2.484667
         ],
         "turn": 285
+      },
+      {
+        "model": "bed_stool",
+        "node": "Stool",
+        "position": [
+          3.368061,
+          0.3,
+          1.8375
+        ],
+        "turn": 30
+      },
+      {
+        "model": "bed_stool",
+        "node": "Stool",
+        "position": [
+          3.0,
+          0.3,
+          1.625
+        ],
+        "turn": 90
+      },
+      {
+        "model": "bed_stool",
+        "node": "Stool",
+        "position": [
+          2.631939,
+          0.3,
+          1.8375
+        ],
+        "turn": 150
+      },
+      {
+        "model": "bed_stool",
+        "node": "Stool",
+        "position": [
+          2.631939,
+          0.3,
+          2.2625
+        ],
+        "turn": 210
+      },
+      {
+        "model": "bed_stool",
+        "node": "Stool",
+        "position": [
+          3.0,
+          0.3,
+          2.475
+        ],
+        "turn": 270
+      },
+      {
+        "model": "bed_stool",
+        "node": "Stool",
+        "position": [
+          3.368061,
+          0.3,
+          2.2625
+        ],
+        "turn": 330
+      },
+      {
+        "model": "bed_stool",
+        "node": "Stool",
+        "position": [
+          4.598061,
+          0.3,
+          1.8375
+        ],
+        "turn": 30
+      },
+      {
+        "model": "bed_stool",
+        "node": "Stool",
+        "position": [
+          4.23,
+          0.3,
+          1.625
+        ],
+        "turn": 90
+      },
+      {
+        "model": "bed_stool",
+        "node": "Stool",
+        "position": [
+          3.861939,
+          0.3,
+          1.8375
+        ],
+        "turn": 150
+      },
+      {
+        "model": "bed_stool",
+        "node": "Stool",
+        "position": [
+          3.861939,
+          0.3,
+          2.2625
+        ],
+        "turn": 210
+      },
+      {
+        "model": "bed_stool",
+        "node": "Stool",
+        "position": [
+          4.23,
+          0.3,
+          2.475
+        ],
+        "turn": 270
+      },
+      {
+        "model": "bed_stool",
+        "node": "Stool",
+        "position": [
+          4.598061,
+          0.3,
+          2.2625
+        ],
+        "turn": 330
       }
     ]
   },

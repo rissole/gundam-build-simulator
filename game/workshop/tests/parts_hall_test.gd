@@ -232,6 +232,9 @@ func stock() -> void:
 		expect(game.model.items[uid].location=="support:wedge_stand_%d"%i and not game.bins.has("bp-156"),
 			uid+" occupies its own floor stand")
 	hall_kinds.erase("bp-156")
+	# The flares are the roots of their builds, on the same bed from the start.
+	for i in [1,2]:expect(game.model.assemblies["booster_chamber_%d"%i].location=="support:chamber_bed_%d"%i and not game.bins.has("bp-157"),"flare %d stands on the low bed"%i)
+	hall_kinds.erase("bp-157")
 	expect(bins.size()==hall_kinds.size() and hall_kinds.all(func(k):return bins.has(k)),"All stocked kinds have one physical location: missing "+str(hall_kinds.filter(func(k):return not bins.has(k))))
 	var racked: Array = ["or-110","or-120","h-12025"].filter(func(k):return game.bins.has(k) and game.bins[k].global_position.x<room.annex.x1 and game.bins[k].get_parent().get_parent().name=="OrientationRack")
 	expect(racked.size()==3 and room_kinds.all(func(k):return k in racked or k=="or-100"),"The orientation room's three stocked parts are in its own rack: "+str(racked))

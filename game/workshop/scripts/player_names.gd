@@ -19,7 +19,7 @@ const EQUIPMENT = {
 }
 ## Scenery by the first word its id contains; order matters ("gantry_jaw" is gantry).
 const SCENERY = [
-	["core_rack","waiting rack"],
+	["core_rack","waiting rack"],["chamber","low bed"],
 	["tailstock","foot clamp"],["headstock","hip clamp"],["baytower","bay tower"],["galleryl_ram","knee ram"],["galleryr_ram","knee ram"],["gallery","walkway"],
 	["cradle","leg cart"],["sole_pit_plate","floor plate"],["sole_pit_liner","pit wall"],["sole_pit","pit edge"],
 	["outer_inner","railing"],["wreck","wreck"],["lectern","lectern"],["lockhousing","lock housing"],
@@ -40,7 +40,7 @@ const SUPPORTS = [
 	["crane_rigging","crane"],["foot_jig","Foot cradle"],["foot_cradle_pad","Foot cradle"],["foot_prop","core prop"],
 	["foot_carriage","toe carriage"],["foot_carrier","foot rig"],["foot_rig_pallet","sole pallet"],
 	["pallet_rest","pallet rest"],["leg_holder","leg holder"],["keel_slide","keel slide"],["socket_stand_","socket stand"],
-	["core_guide","core guide"],["arm_cassette","arm rig"],["cassette_","arm rig park"],["bulky_fixture","heavy module rig"],["core_saddles","heavy module rig"],["core_shell_stand","core stand"],
+	["core_guide","core guide"],["chamber_bed_","low bed"],["arm_cassette","arm rig"],["cassette_","arm rig park"],["bulky_fixture","heavy module rig"],["core_saddles","heavy module rig"],["core_shell_stand","core stand"],
 	["heavy_rack_","heavy-part rack"],["leg_queue_","leg parking"],["leg_","leg rack"],["pelvis_gantry","gantry"],
 	["left_","lift shelf"],["right_arm_store","arm store"],["right_","lift shelf"],
 ]

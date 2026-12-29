@@ -1,6 +1,12 @@
 # BPI3 booster chambers: handoff
 
-Worktree `.claude/worktrees/BPI1`. Slice one is on `swarm/BPI3a`; pages c3 and c4 follow on `swarm/BPI3b`.
+Worktree `.claude/worktrees/BPI1`, branch `swarm/BPI3b`. Slice one (the chamber rings) is on main since `2a726aa8`. Slice two (the flares) is built, tested and up to date with main; not reviewed.
+
+## Do this first
+
+1. Main is merged in and the last full run on GitHub, 52430683514 on `7db66a42`, passed. Read the run of the newest push.
+2. Look at the five pictures: `look_shots.py photograph --out DIR --only flare-bed flare-screws flare-spokes flare-armour flare-done`.
+3. The coordinator starts the fresh review. Fix what it finds, then go on to c5.
 
 ## Slice one: pages c1 and c2 of both chambers
 
@@ -24,14 +30,28 @@ Worktree `.claude/worktrees/BPI1`. Slice one is on `swarm/BPI3a`; pages c3 and c
 - **Measured in the game:** changing sides takes 0.2 s. For ten frames the arm's bearing stands off the yoke, by 0.08 m with the ring tipped 9° and 0.58 m at 69°. In 3,834 ways to hold the ring with the knob in sight, the arm never hides it; the cradle or the yoke does in 92, mostly from underneath, and turning the ring by at most 30° always shows it again. Nothing a page asks for is hidden, and the crane's lifting gear is clear of the stand.
 - `render_part_images.py` now knows K.Machined, K.Milled and K.Cast. Sixteen of the calf engine's pictures would come out lighter; they are left as they are.
 
-## The left leg's cue cases, split on the same branch
+## The left leg's cue cases, split with slice one
 
 - Seven cases instead of eight. `_4` to `_7` start from `left_leg_lugged`, a save made once at page 22 (`tests/kit/stage_recipes.gd`). All 58 pages are in exactly one range.
-- After a green GitHub run, `python3 game/workshop/tools/ci_seconds.py <run id>` refreshes `tests/case_seconds.json`, which still has the old cases' times.
+- `tests/case_seconds.json` has the times of GitHub run 52430683514 (`ci_seconds.py`).
 
-## Next: c3 and c4 with the low bed
+## Slice two: pages c3 and c4 of both chambers, on `swarm/BPI3b`
 
-Read `design/torso/backpack/parts/chamber.md`, `chamber.csv`, `chamber.py`, `storage.csv` and the low bed in `design/game/rig-redesign/mast.md` and `mast_cart.md`. Models are in `models/boosters/output/`. A model that is only on `swarm/M7` is copied by path and scanned with `game/workshop/verification/paused-bpi1/swarm-check-private.py`; that branch is never merged or pushed.
+- Stage "Booster chambers", `./play.command -- --stage=booster_chambers`, after the chamber rings and before the backpack. Four pages: Flare and Armour ring, chamber 1 then chamber 2.
+- Same generator chain as slice one, with `render_part_images.py` before `author_lettering.py` for new pieces. That script also redraws calf engine pictures that differ from main's: put those back.
+- The flares stand on the low bed from the start, on six pads each. They are parents on a support (`chamber_bed_1`, `chamber_bed_2`), as the chest base is on its lift, so hands can't lift them and the crane can take them for page c15.
+- The player works from the bed's two long sides. Each flare has eight screws, spokes and armour screws all round, and the aim points of the rings lie on the rim to the east.
+- Aisle 8: BP-160 and H-10035 in the west drawers (H-10035 to the right, or it hides the inlet elbow from the side), BP-161 in its own rack, BP-159 on the next shelf, BP-158 on the east side.
+- The bed and its stools are WM1's models here too: six of the same stools under each flare, at radius 0.425, where its foot is flat from 0.392 to 0.475. Steel and frame pieces show K.Machined and K.Cast (`author_chamber.py BRIGHT`).
+- Finished work that its bench keeps for a later step offers no "E Carry" (`targeting.gd _done_and_kept`), for every bench.
+  Only the pumps, clamp bands and chamber rings hold finished work so. `pump_swap_test` presses E on a finished pump (nothing) and on a finished pitch actuator (carried).
+- The flare's three shelves add 76 right picks of 84 looks to aisle 8. Looked at one by one, all 273 other shelves answer as on main.
+- Flares aren't stock: they are counted as `parents` of `chamber.json` in `robot_content_test`, `core_parts_test`, `parts_hall_test` and `review_rules.py`. Later parents need nothing more.
+- `chamber_haul_test` walks both wide rings from aisle 8. The parts trolley parks across WB3's way at z -0.22, so the walk goes west at z 0.5.
+
+## Next: c5, the cooling jacket
+
+It drops between the fuel ring's teeth and turns 30° under them by hand, then two screws lock it. That needs a hand turn on a build that isn't on a workbench stand (`work_stands.gd` only turns work hung there). Read page 5 in `design/torso/backpack/parts/chamber.md` and `bayonet()` in `chamber.py`. A model that is only on `swarm/M7` is copied by path and scanned with `game/workshop/verification/paused-bpi1/swarm-check-private.py`; that branch is never merged or pushed.
 
 ## Dead ends
 
