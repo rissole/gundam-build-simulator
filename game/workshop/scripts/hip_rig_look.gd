@@ -524,7 +524,8 @@ func _rack_bed(stands: Array, lo: Vector3, hi: Vector3) -> void:
 			bolt(clip+Vector3(0,RACK_FLANGE,out*.032),Vector3.UP,1.8)
 	var inner := Vector2(lo.z+2*RACK_BEAM,hi.z-2*RACK_BEAM)
 	for x: float in legs+bays.map(func(bay):return (bay.x+bay.y)/2):
-		span("rack_bed_cross",Vector3(x-.04,.02,inner.x),Vector3(x+.04,under,inner.y),"foundation","rack_bed_web_0")
+		# From web to web, under the beams' flanges.
+		span("rack_bed_cross",Vector3(x-.04,.02,lo.z+RACK_BEAM+.007),Vector3(x+.04,under,hi.z-RACK_BEAM-.007),"foundation","rack_bed_web_0")
 	for bay: Vector2 in bays:
 		var middle := (bay.x+bay.y)/2
 		for half: Vector2 in [Vector2(bay.x-.04,middle-.004),Vector2(middle+.004,bay.y+.04)]:
