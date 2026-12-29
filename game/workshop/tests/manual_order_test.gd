@@ -132,7 +132,7 @@ func fill(owner: String, sid: String) -> void:
 	var wanted:=str(game.model.slot_definition(owner,sid).get("assembly",""))
 	for id in game.model.assemblies:
 		var build: Dictionary=game.model.assemblies[id]
-		if build.definition!=wanted or not str(build.parent).is_empty() or wanted in ["hip_cylinder","knee_cylinder"] and not made(id):continue
+		if build.definition!=wanted or not str(build.parent).is_empty() or wanted in ["hip_cylinder","knee_cylinder","chest_mount"] and not made(id):continue
 		game.model.assemblies[owner].slots[sid]=id;build.parent=owner;build.parent_slot=sid;return
 	super.fill(owner,sid)
 

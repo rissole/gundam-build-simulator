@@ -220,6 +220,7 @@ static func _apply_chest(data: Dictionary, content: Dictionary) -> void:
 	content.equipment.parts.merge(chest.crane_parts,true)
 	content.parts.append_array(chest.items)
 	content.parents.append_array(chest.parents)
+	content.builds = content.get("builds",[])+chest.builds
 
 ## Leg armour fitted by hand and by crane: its plates, their bolts, the crane
 ## plate's stand and the left leg's added slots and pages.

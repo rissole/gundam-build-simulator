@@ -324,6 +324,9 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 			if command=="invert":m._invert(owner)
 			else:m.turn(owner,command,1.0)
 			return ""
+		"mount_latch":
+			m.work(owner,command)
+			return ""
 		"chamber_frames":return await _turned_over(m)
 		"chamber_valve":
 			m.turn(owner,1.0)

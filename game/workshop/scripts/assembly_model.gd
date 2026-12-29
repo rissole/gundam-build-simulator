@@ -622,6 +622,13 @@ func next_connection(assembly: String, slot: String) -> String:
 		at = waits_on
 	return at
 
+## Why `uid` can't go where `s` has to be filled first: "Washer first", or that it is in the wrong place
+## when `uid` is what `s` takes. "Cable clip first" to hands that hold the clip sends nobody anywhere.
+func waits_for(s: Dictionary, uid: String) -> String:
+	var by_hand: bool = not s.get("support_required",false) and not Names.captive(s.get("source_supports",[]))
+	var same: bool = assemblies.has(uid) and assemblies[uid].definition == s.assembly if s.has("assembly") else items.has(uid) and items[uid].kind == s.get("accepts","")
+	return Refusal.WRONG_PLACE if by_hand and same else fit_first(s)
+
 ## "Washer first", for a connection that waits on `s`.
 func fit_first(s: Dictionary) -> String:
 	if Names.captive(s.get("source_supports",[])):return _seat_with(s)
@@ -661,7 +668,7 @@ func placement_error(assembly: String, slot: String, uid: String, support_id: St
 	if not a.slots[slot].is_empty():return Refusal.FITTED
 	for required in s.get("requires",[]):
 		if a.slots[required].is_empty():
-			return fit_first(slot_definition(assembly,next_connection(assembly,slot)))
+			return waits_for(slot_definition(assembly,next_connection(assembly,slot)),uid)
 	if s.has("assembly"):
 		if not assemblies.has(uid) or assemblies[uid].definition != s.assembly:return "Get the %s" % Names.brief(_slot_name(s))
 		if uid == assembly or top_level(assembly) == uid:return Refusal.WRONG_PLACE

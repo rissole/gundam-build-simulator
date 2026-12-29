@@ -81,7 +81,7 @@ func setup(workshop: Node) -> void:
 	ghost.material.set_shader_parameter("dim_alpha",.95)
 	ghost.material.render_priority = 11
 	add_child(ghost)
-	head = _arrowhead()
+	head = arrowhead()
 	add_child(head)
 	for id in [FIRST,SECOND]:
 		if not game.model.assemblies.has(id) or not game.runtime.definition(id).has("chamber"):continue
@@ -492,7 +492,7 @@ func refresh_ghost() -> void:
 	_heads()
 
 ## A flat arrowhead pointing along +X, seen from both sides. On no layer: only its copies in the ghost are drawn.
-func _arrowhead() -> MeshInstance3D:
+static func arrowhead() -> MeshInstance3D:
 	var made := MeshInstance3D.new()
 	var sheet := SurfaceTool.new()
 	sheet.begin(Mesh.PRIMITIVE_TRIANGLES)
