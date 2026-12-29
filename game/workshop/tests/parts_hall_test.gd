@@ -70,6 +70,8 @@ func setup() -> void:
 	game.world._make_preparation_area()
 	game.leg_content.equipment = {}
 	game.equipment_factory.build(["work_stands"])
+	# A row that holds a lambda keeps the factory, and with it every machine's script, at exit.
+	expect(game.equipment_factory._rows.all(func(row):return row.setup.is_standard()),"every machine's row names its setup")
 	stands = game.equipment.get_equipment("work_stands")
 	stands.set_process(false)
 	game.hud = Prompt.new()
