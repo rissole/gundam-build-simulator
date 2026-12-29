@@ -107,3 +107,35 @@ static func join_feet(pieces: Dictionary) -> void:
 		frame.name="WeldedSkid"
 		frame.mesh=profiles[ties]
 		first.add_child(frame)
+
+## LG-200 stays in its crane pose. The two tips slope outwards at different
+## angles. Seat each on rubber, with open cheeks beside the tip's narrow
+## section. Local origin is the centre of the original solid post.
+static func thigh_saddle(height: float, outward: float, spacing: float) -> ArrayMesh:
+	var b = new()
+	var rail := .12-height/2
+	var seat := height/2
+	# Two halves of the channel meet midway along the existing floor tie.
+	var run := spacing/2-.099
+	var center := -outward*(.099+run/2)
+	b.box("sill",Vector3(center,rail+.010,0),Vector3(run,.020,.116),"foundation","host")
+	b.box("channel",Vector3(center,rail+.035,0),Vector3(run,.030,.072),"frame","sill")
+	b.box("cap",Vector3(center,rail+.056,0),Vector3(run,.012,.116),"frame","channel")
+	b.box("foot",Vector3(0,rail+.01,0),Vector3(.198,.020,.214),"foundation","host")
+	for x in [-.043,.043]:
+		for z in [-.042,.042]:
+			b.bolt(Vector3(x,rail+.020,z),Vector3.UP)
+	b.box("web",Vector3(0,rail+.036,0),Vector3(.056,.032,.166),"frame","foot")
+	b.box("pan",Vector3(0,seat-.021,0),Vector3(.190,.021,.176),"rail","web")
+	b.box("lining",Vector3(0,seat-.0055,0),Vector3(.060,.011,.152),"pad","pan")
+	for side in [-1.0,1.0]:
+		var direction: float = side*outward
+		var edge := .052 if side > 0 else .038
+		var jaw := Transform3D(Basis(Vector3.UP,acos(direction)),Vector3(0,seat,.017))
+		var tag := "jaw_"+str(side)
+		b.prism(tag,PackedVector2Array([Vector2(edge,-.011),Vector2(.095,-.011),
+			Vector2(.095,.042),Vector2(.081,.061),Vector2(edge+.012,.061)]),jaw,.080,"rail","pan")
+		b.prism(tag+"_pad",PackedVector2Array([Vector2(edge-.008,-.011),Vector2(edge,-.011),
+			Vector2(edge+.012,.061),Vector2(edge+.004,.061)]),jaw,.080,"pad",tag)
+		b.gusset(tag+"_rib",Vector3(.079*direction,seat-.011,.057),Vector3.BACK,Vector3.UP,.029,.050,.013,"rail",tag)
+	return b.baked_mesh()

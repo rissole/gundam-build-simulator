@@ -302,7 +302,7 @@ func dragged() -> Dictionary:return _drag
 func _begin_drag(event: InputEventMouseButton) -> void:
 	var target: Dictionary = game.target
 	if game.targeting.aim_score(target.point,target.radius)==INF:return
-	var error: String = game.targeting.access(game.targeting.target_receivers())
+	var error: String = game.targeting.press_error()
 	if not error.is_empty():
 		game.hud.toast(error)
 		return

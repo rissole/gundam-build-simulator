@@ -44,7 +44,7 @@ func _init(workshop: Node) -> void:
 func latch_control() -> Dictionary:
 	var handler = preload("res://scripts/equipment_button.gd").hold_handler(game.target)
 	if not handler.is_valid():return {}
-	var error = access(target_receivers())
+	var error := press_error()
 	if not error.is_empty():
 		game.hud.toast(error)
 		return {}
@@ -798,6 +798,7 @@ func present_target(access_error: String) -> void:
 		return
 	if not usable and not detail.is_empty():
 		if game.get("equipment") is EquipmentRegistry:detail = game.equipment.lead(detail)
+		detail = crouch_first(detail)
 		_heed(detail)
 	if not detail.is_empty():caption += ("\n" if not caption.is_empty() else "")+detail
 	offered_key = action_key if action_key.ends_with("E") else ""
@@ -846,6 +847,61 @@ func sight_refusal(point: Vector3, allowed: Array = [], allow_body_hit: bool = f
 			if from.distance_to(point) > game.REACH or not can_see(point,allowed,allow_body_hit,depth,from):continue
 			return "Go lower" if way < 0 else "Go higher"
 	return "Try another rope"
+
+## What a press on the aimed target is refused with, "" when it goes.
+func press_error() -> String:return crouch_first(access(target_receivers()))
+
+## A refusal about to be shown for too far or no line of sight says "Crouch" where that alone reaches
+## and shows the place from here. Looked at only then, not while places are chosen.
+func crouch_first(words: String) -> String:
+	if not words in [Refusal.CLOSER,Refusal.UNSEEN] or game.target.is_empty() or game.get("crouched"):return words
+	var drop: float = game.camera.position.y-preload("res://scripts/player_controller.gd").CROUCHED_EYE
+	var eye: Vector3 = game.camera.global_position+Vector3.DOWN*drop
+	if drop <= 0 or eye.distance_to(game.target.point) > game.REACH:return words
+	# C lowers the rider on ropes and driven platforms.
+	var rope = game.equipment.get_equipment("rope_access")
+	if rope != null and rope.attached():return words
+	var crane = game.equipment.get_equipment("service_crane")
+	if crane != null and crane.ride != null and crane.ride.rider() != null:return words
+	var platform = game.equipment.get_equipment("mobile_platform")
+	if platform != null and platform.rider() != null:return words
+	var receivers := target_receivers()
+	var through := target_allows_body_hit()
+	var depth := target_sight_depth()
+	if not can_see(game.target.point,receivers,through,depth,eye):return words
+	return words if _standing_step(game.target.point,receivers,through,depth) else Refusal.CROUCH
+
+## Try just inside standing reach first, so a short step up to a lip counts.
+## If the sight line is blocked, try a pace forward and a small move either way.
+func _standing_step(point: Vector3, receivers: Array, through: bool, depth: float) -> bool:
+	var stands = game.equipment.get_equipment("work_stands")
+	if stands == null:return false
+	var eye: Vector3 = game.camera.global_position
+	var delta := point-eye
+	var span: float = game.REACH*game.REACH-delta.y*delta.y
+	if span <= 0:return false
+	delta.y = 0
+	var forward := delta.normalized()
+	var side := forward.cross(Vector3.UP)*.35
+	var near := maxf(0,delta.length()-sqrt(span))
+	var pace := forward*minf(delta.length(),maxf(.4,near+.1))
+	var steps := [pace,pace+side,pace-side]
+	if near > 0:steps.push_front(forward*(near+.01))
+	else:steps.append_array([side,-side])
+	var feet: Vector3 = game.player.global_position
+	for step: Vector3 in steps:
+		if (eye+step).distance_to(point) > game.REACH:continue
+		if not stands.walks_to(feet,feet+step) or not can_see(point,receivers,through,depth,eye+step):continue
+		# Assisted fitting can ignore the receiver. A suggested view still needs
+		# a clear line to the mouth of the hole past the fitted parts.
+		if game.target.type == "component":
+			var owner: Node3D = game.assembly_node(game.target.owner)
+			var slot: Dictionary = game.model.slot_definition(game.target.owner,game.target.sid)
+			var offset := AssemblyRuntime.vec(slot.get("target_offset",[0,0,0])).normalized()*.02
+			var ray: Vector3 = point+owner.global_basis*offset-(eye+step)
+			if not pickup_surfaces.ray_hit(owner,eye+step,ray.normalized(),ray.length()).is_empty():continue
+		return true
+	return false
 
 func access(allowed: Array = [], check_approach: bool = true) -> String:return Refusal.asked(_access.bind(allowed,check_approach))
 func _access(allowed: Array, check_approach: bool) -> String:

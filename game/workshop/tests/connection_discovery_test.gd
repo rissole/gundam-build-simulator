@@ -76,6 +76,25 @@ func run():
 	expect(game.target.get("sid","") == "first" and game.hud.caption.contains("Get closer"),"Out-of-reach exposed connection gives a useful approach instruction")
 	click(game)
 	expect(game.model.assemblies.frame.slots.first.is_empty(),"Out-of-reach click cannot fit the component")
+	# Out of a standing player's reach, in reach of a crouched one on the same spot.
+	frame.position.y = .93
+	await frames(2)
+	for at in [[1.63,1.92,"Crouch"],[1.63,2.4,"Get closer"],[.93,2.4,"Get closer"]]:
+		aim(game,Vector3(-.25,at[0],at[1]),Vector3(-.25,.93,0));click(game)
+		expect(game.target.get("sid","") == "first" and game.hud.caption.contains(at[2]) and game.hud.message == at[2],"From %.2f m up and %.2f m off the prompt and the click say %s: %s, %s"%[at[0],at[1],at[2],game.hud.caption.replace("\n"," / "),game.hud.message])
+	aim(game,Vector3(-.25,.93,1.92),Vector3(-.25,.93,0))
+	expect(game.ghost.visible,"Crouched on that spot, the place is ready")
+	# In reach either way, but hidden from a standing eye.
+	var ledge = StaticBody3D.new();ledge.collision_layer = 1;game.add_child(ledge)
+	var ledge_shape = CollisionShape3D.new();var ledge_box = BoxShape3D.new();ledge_box.size = Vector3(2,.1,.1);ledge_shape.shape = ledge_box;ledge.add_child(ledge_shape);ledge.position = Vector3(0,1.28,.8)
+	await frames(2)
+	for at in [[1.63,"Crouch"],[2.0,"Can't see from here"]]:
+		game.target = {"type":"component","owner":"frame","sid":"first","point":Vector3(-.25,.93,0),"radius":.04}
+		game.camera.global_position = Vector3(-.25,at[0],1.6)
+		if at[0] == 2.0:ledge_box.size.y = 2.0;await frames(2)
+		expect(game.targeting.press_error() == at[1],"Hidden from an eye %.2f m up, a press says %s: %s"%[at[0],at[1],game.targeting.press_error()])
+	ledge.free();frame.position.y = 0
+	await frames(2)
 	# Proxy leniency cannot look through actual thick receiver material.
 	receiver_mesh.size.z = .16
 	aim(game,Vector3(-.25,0,1),Vector3(-.25,0,0))

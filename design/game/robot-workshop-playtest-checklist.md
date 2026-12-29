@@ -116,6 +116,30 @@ About 30 minutes in the browser, new player, trackpad, to roughly halfway throug
 - **Finale:** the crane breaks and the player places the head by hand. Overlaps the parked "robot puts its own head on" ([list](rig-redesign/controls.md#set-pieces-are-construction-steps)). Parked.
 - **Rope for the upper sections:** finish later. **Automation:** later; the first version stays fully manual.
 
+## Left front thigh armour, 2026-12-29
+
+The left leg's last armour goes on at the gantry: both front brackets by hand from the front deck, then the front
+plate by the ridden crane, and its screws from the deck again. Real input in tests; not played yet.
+
+- [x] **The beam braces on the leg rig changed, on both legs: accepted by the user, 30 Dec 2026.** On the hanging leg they stay locked, and
+  there the old brace ran through the new front brackets: 88 mm of its 56 mm bar inside each. The new one is slimmer and stays below them. Its
+  handle slides 24 cm (was 64), sits 31.5 cm nearer the middle of the leg and 11 cm closer to its front, parks 4 cm further up
+  the leg and locks 36 cm lower down.
+  - **Load:** "Left-leg construction" (`./play.command -- --stage=left_leg_build`). **Go to:** STEP 12 OF 58, "Fasten the Upper-leg beam flange", after its four bolts. **Judge:** do you accept the new brace?
+- [ ] **Load:** "Left-leg docking" (`./play.command -- --stage=left_leg_dock`). **Go to:** STEP 14 OF 25, "Outer front thigh bracket". **Judge:** the two lower bolts are reached crouched. Does the prompt "Crouch" tell you in time?
+- [ ] **Load:** the same. **Go to:** STEP 23 OF 25, "Deliver the Front thigh plate". **Judge:** is it clear that the lower gantry opens first, before you call the crane?
+- [ ] **Load:** the same. **Go to:** STEP 24 OF 25, "Fasten the Front thigh plate". **Judge:** six of the eight screws go in crouched. Too much of it?
+
+Text, new:
+
+- "Crouch", where the prompt or a refused click said "Get closer" or "Can't see from here" though crouching on that spot was enough. Everywhere in
+  the game, not only here.
+- With the plate in its place and the magnets on, closing the lower gantry: "Move the front thigh plate" → "Release the magnets".
+- Pages "Outer front thigh bracket" (Bolt the outer bracket to the front of the upper-leg beam.), "Inner front thigh bracket" (Bolt the inner
+  bracket to the front of the upper-leg beam.), "Deliver the Front thigh plate" (Crane LG-200 from its stand onto both front brackets.), "Fasten the
+  Front thigh plate" (Fit a washer and a captive screw in each hole.). Both bracket pages ask for the lower gantry's "Close" while it is open.
+- Parts LG-260-A Outer front thigh bracket, LG-260-B Inner front thigh bracket, LG-200 Front thigh plate; place "Front thigh plate stand".
+
 ## The waist's parts, 2026-12-30
 
 Real models for the waist's 27 kinds of parts, in the hall, the manual, on the cards and in your hand. **Load** "Hip waist" (`./play.command -- --stage=hip_waist`).
@@ -1510,7 +1534,8 @@ wording changed. Checked headlessly; not seen in play.
 - [ ] Hook the beam and ride it: the near magnet lands in the window on the
   beam's front.
 - [ ] Slide the beam flange braces home: the sliding pads now press on the beam's
-  front face. The handles, strokes and locks are as before.
+  front face. On 2026-12-29 the left and right leg's beam braces were made slimmer and shorter, see
+  [Left front thigh armour](#left-front-thigh-armour-2026-12-29).
 - [ ] Fit the four flange bolts: can you see and reach them beside the beam's foot?
 - [ ] Fit the hip cylinders at docking. Each now sits turned about its own length
   so its eyes face the pins; are the lower pins and the neutral locks as easy to
@@ -1634,8 +1659,7 @@ supplied), and the outer plate is ridden in and screwed on by real input. Not
 yet played by a person.
 
 - [ ] **Still appears at docking**, and what each waits for:
-  - LG-200 thigh front: a lower front standing place at the gantry, or a split plate.
-  - LG-260-A/B front outriggers: the beam's brace, which must stay locked while the leg moves, runs through them.
+  - LG-200 thigh front and LG-260-A/B front brackets: fitted by hand and by crane on the left leg since 2026-12-29, see [Left front thigh armour](#left-front-thigh-armour-2026-12-29).
   - Knee: see [Left knee armour](#left-knee-armour--2026-12-24).
   - Calf plates (LG-4xx): not looked at yet; the calf stays and the shroud's cradle have no model.
   - The whole right leg: waits until the left is settled.
