@@ -337,8 +337,6 @@ func turn_work(motion: Array) -> void:
 
 func let_go() -> void:
 	press(KEY_R,false)
-	# So short a press counts as a tap, which keeps hold of the work.
-	if not game.desktop_input.turning().is_empty():press(KEY_R,true);press(KEY_R,false)
 
 func press(code: Key, down: bool) -> void:
 	var event := InputEventKey.new()
@@ -350,7 +348,7 @@ func prompt() -> String:
 	var hud = game.hud
 	if not hud.target_panel.visible:return ""
 	var said := [hud.target_label.text.replace("\n"," ")] if hud.target_label.visible else []
-	for keys in [hud.target_action]+hud.work_rows:
+	for keys in [hud.target_action,hud.work_row]:
 		if keys.visible:said.append(" ".join(keys.find_children("","Label",true,false).map(func(each):return each.text)))
 	return " | ".join(said)
 

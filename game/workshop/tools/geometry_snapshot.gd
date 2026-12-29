@@ -760,6 +760,8 @@ func _sync_bodies() -> void:
 ## One seat in its fill-time state, if it can be filled now.
 func _judge(owner: String, sid: String) -> void:
 	if not _wanted(owner,sid):return
+	# The whole stage is filled in one frame and the manual follows a frame later; a refusal may ask what is lit.
+	game.manual_progress.refresh()
 	_sync_bodies()
 	var slots: Dictionary = game.model.assemblies[owner].slots
 	if not str(slots[sid]).is_empty():return

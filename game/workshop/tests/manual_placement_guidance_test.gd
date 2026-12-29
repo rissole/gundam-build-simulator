@@ -61,17 +61,16 @@ class Stands extends Node:
 	var angle=1.0
 	var offered={}
 	func hold_of(owner: String) -> String:return station if owner=="frame" else ""
-	func places(list: Array) -> Array:return list.map(func(p):return {"sid":p.sid,"point":Vector3.ZERO})
+	func places(list: Array) -> Array:return list.map(func(p):return {"owner":p.owner,"sid":p.sid,"point":Vector3.ZERO})
 	func seen(found: Dictionary) -> bool:return not hidden.get(found.sid,false)
 	func offer() -> Dictionary:return offered
 	func shown_instead() -> Dictionary:return {}
+	func turning() -> String:return station if held else ""
 	func way_round(at: String,_found: Array) -> Dictionary:return {"station":at,"axis":Vector3.UP*signf(angle),"angle":absf(angle)}
-	var at_work=false
-	func attended(id: String) -> bool:return at_work and id==station
+	var held=false
 	func arrow_on(owner: String,sid: String,_point: Vector3,_depth := .065) -> String:
-		if hold_of(owner).is_empty() or not hidden.get(sid,false) or offered.get("sid","")==sid:return "place"
-		return "work"
-	func shows_way(id: String) -> bool:return not attended(id)
+		if hold_of(owner).is_empty() or not hidden.get(sid,false):return "place"
+		return "" if held else "work"
 	func mark_work(marker: Node3D,_owner: String,by: String) -> void:marker.mark(Vector3(0,0,-2),AABB(),Transform3D.IDENTITY,by)
 	func point_way(marker: Node3D,way: Dictionary) -> void:marker.turn_around(Vector3.DOWN,Vector3(0,0,-2),.5,-way.axis.y)
 class Registry extends RefCounted:
@@ -312,14 +311,14 @@ func turn_cue(cue) -> void:
 	var arc: Control=cue.cue_marker.arc
 	expect(arc.color==Marker.AMBER and arc._layers.map(func(layer):return layer[1])==cue.cue_marker.marker._layers.map(func(layer):return layer[1]),"The arc is drawn as the arrow is: amber, a dark rim, a pale hairline")
 	expect(arc._layers.all(func(layer):return not Geometry2D.triangulate_polygon(layer[0]).is_empty()),"in whole shapes")
-	stands.at_work=true;cue.update()
-	expect(not arc.visible and cue.component_ghosts.slice(0,2).all(func(g):return g.visible and g.material_override==cue.hidden_material),"At the work a click does it: the arc goes and the places still glow through")
-	stands.at_work=false;cue.update()
+	stands.held=true;cue.update()
+	expect(arc.visible and not cue.cue_marker.marker.visible and not cue.cue_marker.edge_arrow.visible and cue.component_ghosts.slice(0,2).all(func(g):return g.visible and g.material_override==cue.hidden_material),"While holding R: the arc stays, alone, and the places still glow through")
 	expect(lead(cue)>0,"The arrowhead leads the way round")
+	stands.held=false;cue.update()
 	stands.angle=-1.0;cue.update()
 	expect(lead(cue)<0,"and the other way when that is shorter")
 	stands.offered={"station":"near","axis":Vector3.UP,"angle":2.0};cue.update()
-	expect(is_same(cue.turn_way,stands.offered) and lead(cue)>0,"What a click on the aimed work would do is the way the arc shows")
+	expect(is_same(cue.turn_way,stands.offered) and lead(cue)>0,"The suggested turn is the way the arc shows")
 	stands.offered={}
 	cue.turn_settle_seconds=100000.0;stands.hidden={"bolt_a":false,"bolt_b":true};cue.update()
 	expect(not cue.turn_way.is_empty() and cue.cue_marker.arc.visible,"A destination coming into view must stay in view a moment before the turn cue goes")

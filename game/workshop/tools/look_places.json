@@ -2726,6 +2726,60 @@
    "hud": "play"
   },
   {
+   "id": "jacket-seals",
+   "title": "The cooling jacket upside down on the low bed, its seals to come",
+   "stage": "booster_chambers",
+   "page": "Jacket seals",
+   "row": 0,
+   "feet": [
+    1.6,
+    0,
+    0.85
+   ],
+   "look": [
+    1.82,
+    0.5,
+    2.05
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "jacket-turn",
+   "title": "The cooling jacket in the fuel ring, to be turned home",
+   "stage": "booster_chambers",
+   "page": "Cooling jacket",
+   "row": 1,
+   "feet": [
+    2.8,
+    0,
+    1.0
+   ],
+   "look": [
+    3.0,
+    1.1,
+    2.05
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "liner-in",
+   "title": "The copper liner's place in the cooling jacket",
+   "stage": "booster_chambers",
+   "page": "Copper liner",
+   "row": 0,
+   "feet": [
+    2.8,
+    0,
+    0.95
+   ],
+   "look": [
+    3.0,
+    1.2,
+    2.05
+   ],
+   "hud": "play"
+  },
+  {
    "id": "flare-done",
    "title": "Both finished flares from the north end",
    "stage": "backpack",

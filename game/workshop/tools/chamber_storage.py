@@ -17,10 +17,12 @@ WEST = [
     ("P", ["BP-151"]),
     ("P", ["BP-161"]),
     ("L", ["BP-159", None]),
+    ("L", ["BP-162", "BP-163"]),
 ]
 EAST = [
     ("L", [None, None]),
     ("s", ["BP-158", None, None]),
+    ("s", ["OR-327", None, "OR-410"]),
 ]
 STOCK = [pn for _, places in WEST+EAST for pn in places if pn]
 RUN = dict(pump_storage.RUN, west=pump_storage.WEST+WEST, east=pump_storage.EAST+EAST)
@@ -29,6 +31,9 @@ WEDGES = (.64, 1.82)
 FLARES = (3.00, 4.23)
 ROW_Z = 2.05
 PAD = .44
+# Where a jacket or a liner stands upside down for its seals: the second wedge ring's place, once
+# that is on its screw ring (scripts/chamber_build.gd).
+REST = "chamber_bed_rest"
 
 
 def ring_shelf(doc):
@@ -37,7 +42,8 @@ def ring_shelf(doc):
     # From the bell's frame to broadside in the hand, then lean back 6°.
     lean = euler_basis([-96, 0, 0])
     angles = []
-    for build in doc["builds"]:
+    rings = [b for b in doc["builds"] if "ring_catch" in doc["assemblies"][b["definition"]]]
+    for build in rings:
         assembly = doc["assemblies"][build["definition"]]
         slot = assembly["slots"][assembly["root_slot"]]
         assert slot["accepts"] == "bp-151"
@@ -45,7 +51,7 @@ def ring_shelf(doc):
         angles.append(core_storage.degrees([[sum(a*b for a, b in zip(row, col))
                                              for col in zip(*level)] for row in lean]))
     assert len(angles) == 2 and angles[0] == angles[1]
-    assert [b["home_forward"] for b in doc["builds"]] == [-2*BACK, 0]
+    assert [b["home_forward"] for b in rings] == [-2*BACK, 0]
     # The rail bears on the rear copy. Offset the measured contact by
     # the same amount as the visible stock in aisle_furniture().
     stands = dict(rotation=angles[0])

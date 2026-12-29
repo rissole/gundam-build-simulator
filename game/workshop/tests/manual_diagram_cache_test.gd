@@ -86,6 +86,10 @@ func run() -> void:
 	expect(game.painted == 0,"No diagram part is painted with a workshop tint")
 	diagram.show_parts(game,[{"source":"fitted","highlight":false,"installed":true,"own_material":true},{"source":"part","highlight":true,"installed":false}])
 	expect(diagram.stage.get_child(0).material_override == null,"The build being prepared draws in its shelf material, since the player fetches it")
+	game.source.part.mesh.material = preload("res://scripts/robot_kit_finish.gd").material("K.Rubber")
+	diagram.show_parts(game,[{"source":"part","highlight":true,"installed":true}])
+	var rubber: Material = diagram.stage.get_child(0).get_active_material(0)
+	expect(rubber.get_shader_parameter("base").get_luminance() > .4 and game.source.part.mesh.material.get_shader_parameter("base").get_luminance() < .2,"Rubber draws light enough for the dark panel, and stays dark in the hangar")
 	var environment: Environment = _environment(diagram)
 	var ambient: Color = environment.ambient_light_color
 	expect(is_equal_approx(ambient.r,ambient.g) and is_equal_approx(ambient.g,ambient.b),"Diagram ambient light is neutral white")

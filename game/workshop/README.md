@@ -515,10 +515,8 @@ Backpack hinge access remains an open design challenge.
 | Left click | Attach the selected small part, or place the carried component/assembly |
 | Q | While clipped on a floor, unclip; hanging with full hands, drop; otherwise set down the carried component or assembly |
 | B | Clear the selected pocket anywhere; its stack returns to storage |
-| Right-drag work on a workbench | The same as holding R |
-| Hold R at work on a workbench, then the mouse | Turn it any way; the near side follows the hand and the view holds still. A tap of R keeps hold until R, a click or Esc |
+| Hold R at work on a workbench, then the mouse | Turn it any way; the near side follows the hand and the view holds still. |
 | Hold Shift while turning | Snap to eighths of a turn |
-| Click a place the work hides | Bring it round; the next click fits |
 | Mouse wheel, or two fingers on a trackpad | Inspect zoom |
 | Tab | Show/hide the current step panel |
 | M | Open/close the manual; Escape also closes it. ↑/↓ select a step, Enter tracks it |
@@ -958,7 +956,10 @@ along the part's own shape there. It must be in reach and in sight. A control or
 part under the crosshair keeps the aim (`_place_rival`), and beyond a connection's own
 radius so do a pickup, a hole that wants another part and the place the manual shows. A
 dropped part is picked up to 4 degrees past its edge when nothing else is aimed at.
-A click brings a hidden place round (`work_stands.gd` `offer()`) only when none of these take it.
+For a hidden place or knob, the amber glow marks the target and the bent arrow shows
+which way to turn. Hold R and move the mouse, then release R to look again.
+Clicking the hidden target gives “Wrong side”. If no turn can reveal the place,
+follow “Step along the bench”.
 `forgiving_aim_test` checks the angles, `forgiving_aim_input_test` the left foot's first
 steps by mouse and keys.
 

@@ -407,7 +407,7 @@ static func _check_proof(value, definitions: Dictionary, machines: Dictionary, p
 	if str(value.get("machine","")) == "coil_winder":
 		var wound: bool = value.get("winding") in ["inner","outer"] or value.get("locks") == "shut"
 		if value.size()!=3 or value.get("owner")!="@self" or not wound:found.append(prefix+"invalid winder evidence")
-	elif str(value.get("machine","")) in ["engine_crank","band_handle","pump_drive","ring_catch","mount_latch"]:
+	elif str(value.get("machine","")) in ["engine_crank","band_handle","pump_drive","ring_catch","mount_latch","chamber_build"]:
 		if value.size()!=3 or value.get("owner")!="@self" or str(value.get("turned","")).is_empty():found.append(prefix+"invalid bench motion evidence")
 	elif value.has("state"):
 		# A gate's condition may carry its own words (EquipmentRegistry.slot_state_error()).

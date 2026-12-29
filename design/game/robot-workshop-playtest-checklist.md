@@ -35,18 +35,24 @@ About 30 minutes in the browser, new player, trackpad, to roughly halfway throug
   - A prompt no longer asks for the part in your hand: a screw hole that waits on the washer you hold gives way to the washer's own place. With the W-12 washers in hand at Left-foot frame STEP 9 OF 18 · Cradle nut plates, "Fit the W-12 washer first." (now "Washer first") → gone there.
   - Not widened: drawers, which touch each other, and the 2.35 m reach. Hidden places: PT7, below.
   - **Load:** "Left-foot frame" (`./play.command -- --stage=foot`). **Go to:** Left-foot frame, STEP 1 OF 18 · Outer rear rail, which shows as the stage loads; play on through STEP 8 OF 18 · Crossmember nut plates. **Judge:** does each part go where you meant without lining up the crosshair?
-- [ ] **FB1 Cues at once, turning only while R is held (user, 2026-12-29:** "delete the 20 second delay on the yellow arrow in the orientation, just make it appear. remove the "click to turn" feature, the user should always have to hold R to rotate."**).** With Astra on `swarm/FB1`. The click that brings a hidden place round, the tap that locks R and the right-drag all go. This replaces those parts of PT7 below; holding R stays as it is, which the user loves.
+- [ ] **FB1 Cues at once, turning only while R is held (user, 2026-12-29:** "delete the 20 second delay on the yellow arrow in the orientation, just make it appear. remove the "click to turn" feature, the user should always have to hold R to rotate."**).** Built, not played yet.
+  - The arrow is there as soon as the step wants it. From the door lever on it is over the doorway, and on the Human Manual once you are through; never through the wall.
+  - Only R held turns work. A click on a hidden place says "Wrong side" and turns nothing; tapping R and the right-drag do nothing. The bent arrow stays while you turn, until the place is in sight, and follows the work.
+  - With empty hands the work keeps its name and "E Carry"; "Hold R Turn" stands under them.
+  - With the crosshair on a place for another part, or on a control behind the work, "Hold R Turn" shows for the part in hand (was "Get the W-12 washer", or nothing). Between two alike places the arrow keeps to one while you turn.
+  - Text, old → new: "Click Bring round", "R Turn" and "R Let go" → "Hold R Turn"; pause menu "Attach · bring a hidden place round" → "Attach", "R + mouse" → "Hold R + mouse"; drive cog note "Hold or tap R, …" → "Hold R, then move the mouse to turn the cog."
+  - **Load:** "Orientation" (`./play.command -- --stage=orientation`). **Go to:** chapter Orientation, STEP 2 OF 3, "Build the drive cog", the two screws. **Judge:** does following the bent arrow with R held get you to each screw without hunting?
 - [ ] **FB2 "BUG, indexing did not unpair geometries from light." spams the console (user, 2026-12-29).** Fixed, waiting for the player's console, since a run without a window can't show this error. Parts on far shelves were hidden by changing their render layer while lit, which leaves a stale pair in Godot 4.7.2 (#121989). Every such change now goes through `render_masks.gd`, and a test refuses new ones that don't.
   - **Load:** "Left-foot frame" (`./play.command -- --stage=foot`). **Go to:** STEP 1 OF 18 · Outer rear rail, which shows as the stage loads; walk past the shelves to the far end of the hall and back, then quit. **Judge:** is the console free of that error?
 - [ ] **PT7 Turning work at the workbench by hand (user, 2026-12-29: "I love the hold R and roll - with the subtle highlight on mouseover"; [test bench](https://claude.ai/artifact/4XnU2H912nc4Lw5zY8HvBb)).** Built. The dials and their pods are gone from every workbench.
-  - Aim at the work: a quiet outline round the whole of it, green while it turns, and `R` "Turn" in its prompt. Hold R and move the mouse, or tap R to keep hold, when `R` "Let go" stands there; a click or Esc lets go too. The near side follows the hand from wherever you stand. Shift goes in eighths. Right-drag does the same.
-  - Aimed at, the work glows amber where the hidden place is, through it. A click there brings it round in 0.4 s; the next click fits. Empty-handed, the same goes for a knob the step asks for. A place in sight that takes the part, a control or a dropped part under the crosshair keeps the click.
+  - Aim at the work: a quiet outline round the whole of it, green while it turns, and "Hold R Turn" in its prompt. Hold R and move the mouse; letting go of R leaves it there. The near side follows the hand from wherever you stand. Shift goes in eighths.
+  - Aimed at, the work glows amber where the hidden place is, through it, and a bent arrow shows which way to turn it (FB1). Empty-handed, the same goes for a knob the step asks for. A place in sight that takes the part, a control or a dropped part under the crosshair keeps the click.
   - Knee cylinders and clamp bands only roll. A coil with its strip out rolls and spins on itself, and only rolls while a layer waits for the crank.
   - The coil winder has a hand crank of its own on the bench's front edge while its reel is out: the rig kit's hand wheel, 20 cm across, on a small gearbox.
   - Turned work is saved as it stands. An empty stand goes back as it was.
-  - Text, old → new: "Turn the stand" / "Tilt the stand" → the prompt "Click Bring round", "Wrong side" where only turning by hand helps, and "Step along the bench" where no turn shows the place from where you stand; the arrow points to the side to step to, then stands on the floor there once you see it. With another place for the part in sight, "Aim at the glow", and that one glows. "R Let go" (new). "Tilt the ‹part› instead." → gone. "Stand A turn" / "Drag Turn" → gone; winding is "Winding crank" / "Hold E Wind". The errors of the coil winder, the pump and the calf engine are listed in PT8.
-  - Manual, old → new: drive cog note "Turn the stand to reach the back." → "Hold or tap R, then move the mouse to turn the cog."; coils "hold TURN" → "hold the winding crank"; "Tilt" → "Turn" or "Roll" on the coil, clamp band, pump, calf engine and knee cylinder pages.
-  - Pause menu: "Drag LMB: Stand controls" and "Double-click LMB: Reset one stand axis" → "R + mouse: Turn work on a workbench" and "Hold Shift: Snap while turning". "LMB: Attach at the preview" → "Attach · bring a hidden place round".
+  - Text, old → new: "Turn the stand" / "Tilt the stand" → the prompt "Hold R Turn", "Wrong side" for a click on a hidden place, and "Step along the bench" where no turn shows the place from where you stand; the arrow points to the side to step to, then stands on the floor there once you see it. With another place for the part in sight, "Aim at the glow", and that one glows. "Tilt the ‹part› instead." → gone. "Stand A turn" / "Drag Turn" → gone; winding is "Winding crank" / "Hold E Wind". The errors of the coil winder, the pump and the calf engine are listed in PT8.
+  - Manual, old → new: drive cog note "Turn the stand to reach the back." → "Hold R, then move the mouse to turn the cog."; coils "hold TURN" → "hold the winding crank"; "Tilt" → "Turn" or "Roll" on the coil, clamp band, pump, calf engine and knee cylinder pages.
+  - Pause menu: "Drag LMB: Stand controls" and "Double-click LMB: Reset one stand axis" → "Hold R + mouse: Turn work on a workbench" and "Hold Shift: Snap while turning". "LMB: Attach at the preview" → "Attach".
 
   Playtest:
   1. **Orientation** (`./play.command -- --stage=orientation`), chapter Orientation, STEP 2 OF 3, "Build the drive cog". With the hub on its stand, turn the cog with R. Does it go the way your hand does?
@@ -112,14 +118,25 @@ About 30 minutes in the browser, new player, trackpad, to roughly halfway throug
 
 ## Booster chambers, 2026-12-29
 
-Load **Booster chambers** (`./play.command -- --stage=booster_chambers`). The chapter **Booster chambers** opens at STEP 1 OF 4. Stage text “Fit the fuel ring and the armour ring to both flares on the low bed.”
+Load **Booster chambers** (`./play.command -- --stage=booster_chambers`). The chapter **Booster chambers** opens at STEP 1 OF 12. Stage text: “Fit the fuel ring and the armour ring to both flares on the low bed.” → “Build both chambers on the low bed, up to the copper liner.”
 
 | Go to | New goal | Judge |
 |---|---|---|
-| ☐ STEP 1 OF 4 · Flare | Lay the throat ring in the groove on the flare's neck. Set the lower fuel ring on it and drive the eight screws. | Do you walk round to the bed's other side for the far screws without looking for them? |
-| ☐ STEP 2 OF 4 · Armour ring | Screw the eight spokes into the flare's rib. Lower the armour ring round their tips and drive the eight screws. | Can you carry the armour ring from aisle 8 to the bed without catching on anything? |
+| ☐ STEP 1 OF 12 · Flare | Lay the throat ring in the groove on the flare's neck. Set the lower fuel ring on it and drive the eight screws. | Do you walk round to the bed's other side for the far screws without looking for them? |
+| ☐ STEP 2 OF 12 · Armour ring | Screw the eight spokes into the flare's rib. Lower the armour ring round their tips and drive the eight screws. | Can you carry the armour ring from aisle 8 to the bed without catching on anything? |
+| ☐ STEP 3 OF 12 · Jacket seals | Stand the cooling jacket upside down on the low bed. Stretch both round seals into its grooves. | Is it clear where on the bed the jacket goes, and why upside down? |
+| ☐ STEP 4 OF 12 · Cooling jacket | Lower the cooling jacket into the fuel ring. Turn it under the ring's teeth and lock it with the two screws. | Do the arrowheads on the rim show which way and how far to turn the jacket? |
+| ☐ STEP 5 OF 12 · Liner seal | Stand the copper liner upside down on the low bed. Stretch the round seal into its groove. | Is one seal on a page of its own too little to do? |
+| ☐ STEP 6 OF 12 · Copper liner | Lower the copper liner into the cooling jacket. | Do you like how the copper looks as it goes into the steel? |
+| ☐ STEP 7 OF 12 · Flare | Swap in a finished chamber, or build it again. | Do you see the swap offered on the second flare's neck without looking for it? |
 
-Steps 3 and 4 are the same two pages on the second flare. New names “Flare”, “Throat ring”, “Lower fuel ring”, “Spoke”, “Armour ring”, “low bed”. Stage checks “Finish the booster chambers on the low bed.”, “Clear the flares on the low bed.”
+Steps 8 to 12 are the second chamber, the same pages as 2 to 6. Once the first chamber is built, the second flare's neck offers “E Swap · Finished chamber”, as the second screw ring does.
+
+New errors and names: “Aim at the glow” for a piece clicked onto the flare that isn't lit, “Finish the first chamber” for an early swap, “Turn the cooling jacket” for a lock screw before the turn, “Use the low bed” for a jacket or liner held up to a workbench stand. “Cooling jacket”, “Copper liner”, “Round seal Ø410”, “Round seal Ø327”.
+
+The armour ring now has a small lip that rests on the spokes' tips, so nothing hangs in the air before its screws are in. The flare's cone no longer shows light specks at its joints.
+
+New names “Flare”, “Throat ring”, “Lower fuel ring”, “Spoke”, “Armour ring”, “low bed”. Stage checks “Finish the booster chambers on the low bed.”, “Clear the flares on the low bed.”
 
 Changed on the chamber rings and everywhere: finished work that its bench keeps for a later step (rings, pumps, clamp bands) no longer offers “E Carry” and then refuses. The rings' STEP 3 goal: “Swap for a tested catch or fit and test the catch and dowel.” → “Swap in a tested catch, or build it again.”
 
@@ -4584,11 +4601,6 @@ Intro (built 2026-12-19, not yet played):
 - [ ] With the key footer gone, do players find ↑/↓ for pages and Enter to track a step
   in the full-screen manual, or only click?
 - [ ] FAB-1's wreck at the stair foot, seen from the landing: solid, no prompt.
-- [ ] Delayed hints (user, 2026-12-19): in the orientation room and for the Human Manual's
-  case, the amber glow shows at once but the cone and edge arrow only after 20 s of play
-  without progress (a tick, a new objective, a part picked up or set down restarts it).
-  Tunable: `hint_delay_seconds` in `assets/manual-chapters.json`; chapters opt in with
-  `delayed_hints`. Is 20 s right?
 - [ ] Taking the Human Manual opens it on "FAB-1 Failure Protocol"; story pages now have about a
   line between paragraphs. The wreck's eye is lit on its own lens only.
 - [ ] The wreck's red eye flicker, neck sparks and smoke wisp run only for 120 s of play
