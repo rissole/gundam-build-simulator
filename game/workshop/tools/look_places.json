@@ -11,6 +11,28 @@
  ],
  "places": [
   {
+   "id": "arm-mast",
+   "title": "Empty mast from the step side",
+   "stage": "arm_mast",
+   "eye": [25.45, 3.5, 4.75],
+   "look": [23.29, 3.4, -4.78],
+   "fov": 74
+  },
+  {
+   "id": "arm-mast-controls",
+   "title": "Hand chain and oil buttons",
+   "stage": "arm_mast",
+   "feet": [21.05, 0, -6.68],
+   "look": [21.91, 1.39, -6.02]
+  },
+  {
+   "id": "arm-mast-jaws",
+   "title": "Open jaws from the step",
+   "stage": "arm_mast",
+   "feet": [24.55, 0.51, -5.74],
+   "look": [23.29, 1.05, -4.60]
+  },
+  {
    "id": "hall-front",
    "title": "Hall from the parts hall",
    "stage": "foot",
