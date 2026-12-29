@@ -141,7 +141,7 @@ LOOP = .112                                                       # length of th
 def bow(deg): return kit.pipe([p(0, y, z) for y, z in bend(deg)], .0022, m=8)
 add("HD-663", "Mast cable", "join", bow(0)+kit.pipe([p(0, 0, RISE), h(0, 0, -.026), h(.015, .004, -.0178), h(.015, .0195, -.0178)], .0022, m=8)+[rod(h(0, 0, -.0400), Z, .0040, .0044, m=14)], "current up, distances down", "a plug at each end; a rubber lip where it enters the head", "threaded through base, rungs and top block", (0, -.03, 0), (-.14, 0, 0), "green", "plastic round copper")
 rcap = add("HD-699", "Range finder rear cap", "join", [HB(-.086, .086, -.015, -.008, -.040, .040), *frame4(.0690, -.008, -.003, .0350, .003)], "closes the head", "two sunk screws into the housing", "its rim sits in the housing", (0, -.08, 0), ap(-.46, .0), "ivory", "aluminium, cast")
-add("OR-150", "Round seal 150", "join", frame4(.0712, -.0079, -.0052, .0359, .0021), "keeps rain out", "stretched round the cap's rim, squeezed by the housing", "sits on the cap's rim", (0, -.07, 0), ap(-.42, .0), "rubber", "rubber"); P.insert(-2, P.pop())
+add("OR-1502", "Round seal 150", "join", frame4(.0712, -.0079, -.0052, .0359, .0021), "keeps rain out", "stretched round the cap's rim, squeezed by the housing", "sits on the cap's rim", (0, -.07, 0), ap(-.42, .0), "rubber", "rubber"); P.insert(-2, P.pop())
 low("cap", "join", [h(s*.0765, -.0106, .010) for s in (1, -1)], Y, 16, "hold the rear cap", [rcap, shell], ap(-.52, .0), sunk=True)
 
 # ==== pages ===========================================================================================================
@@ -164,7 +164,7 @@ SOFT = key("HD-693", "HD-663"); STILL = PG("foot") | key("HD-667"); TWIST = key(
 SWINGS = {a.pn for a in P}-STILL-TWIST-{"HD-663"}
 LOADS = [("the mast", "join", pl(PG("foot", "hinge", "mast")), [(0, 0, -.12)]), ("the catch", "catch", pl(PG("catch")), [(.06, 0, 0)]), ("the mast's lead", "join", pl({"HD-663"}), [(0, 0, .1)]), ("the sender", "aim", pl(PG("sender")), [(0, -.12, 0)]), ("the receiver", "aim", pl(PG("receiver")), [(0, -.12, 0)]),
          ("the works", "house", pl(PG("aim", "prism")), [(0, .15, 0)]), ("the housing", "house", pl(PG("house")-SOFT), [(0, -.2, 0)]), ("the leads", "house", pl(SOFT-{"HD-663"}), [(0, -.1, 0)]), ("the front", "window", pl(PG("window")), [(0, .1, 0)]), ("the rear cap and the head's screws", "join", pl(PG("join")-SOFT), [(0, -.1, 0)])]
-FITS = [("OR-150", "HD-694", "squeezed"), ("HD-696", "HD-694", "squeezed")]
+FITS = [("OR-1502", "HD-694", "squeezed"), ("HD-696", "HD-694", "squeezed")]
 # --- stand-ins for the neighbours, as the README has them; the brow is the real one from bowl.py -------------------------
 bowl = _load("bowl", "bowl_for_range")
 _pl = box(-.66, .66, .02, .62, 16.192, PLATE_Z); _holes = [rod((0, .55, 16.1), Z, .2, .018)]+[rod(p(x, y, -.1), Z, .2, .0034) for x, y in M8]
@@ -194,7 +194,7 @@ def more():
         s = {(q.key, r.key) for i in range(n+1) for q in a for r in b if hit(q, r, tuple(c*(1-i/n) for c in d))}; bad.extend(f"{name}: {i} hits {j}" for i, j in s)
     together("catch into the leg", pl(PG("catch")-{"HD-669"}), pl(PG("foot", "hinge")), (.06, 0, 0)); together("sender into the plate", pl(PG("sender")), pl({"HD-685"}), (0, -.12, 0)); together("receiver into the plate", pl(PG("receiver")), pl({"HD-685"} | PG("sender")), (0, -.12, 0)); together("ball ring over the tail", pl({"HD-686"}), pl(PG("sender", "receiver") | {"HD-685"}), (0, -.10, 0))
     together("bracket", pl({"HD-690"}), pl(PG("sender", "receiver")) + plate_, (0, -.12, 0)); together("prism and motor", pl(PG("prism")-key("HD-620", "L-06008")), works[:0]+pl(PG("sender", "receiver", "aim"))+plate_, (0, .06, 0)); together("motor", pl(key("HD-620", "L-06008")), pl(PG("sender", "receiver", "aim"))+plate_, (0, -.09, 0))
-    together("works into the housing", works, case, (0, .15, 0)); together("board", pl({"HD-695", "HD-659"}), works+case, (0, -.10, 0)); together("front", pl({"HD-696", "HD-697", "HD-698"}), works+case, (0, .08, 0)); together("head on the mast", head, mast, (0, 0, .10)); together("rear cap", pl({"HD-699", "OR-150"}), head+pl({"HD-695", "HD-659"}), (0, -.08, 0))
+    together("works into the housing", works, case, (0, .15, 0)); together("board", pl({"HD-695", "HD-659"}), works+case, (0, -.10, 0)); together("front", pl({"HD-696", "HD-697", "HD-698"}), works+case, (0, .08, 0)); together("head on the mast", head, mast, (0, 0, .10)); together("rear cap", pl({"HD-699", "OR-1502"}), head+pl({"HD-695", "HD-659"}), (0, -.08, 0))
     # 3 light: the edge of every beam leaves through the slot, and nothing of the head stands in it
     inn, outer = BROW_Y, BROW_OUT; hole = lambda v: abs(v[0]) <= SLOT_HALF_W and abs(v[2]-SLOT_Z) <= SLOT_HALF_H; near = 9
     slot = box(-SLOT_HALF_W, SLOT_HALF_W, .7, 1.2, SLOT_Z-SLOT_HALF_H, SLOT_Z+SLOT_HALF_H); own = pl(PG("window", "house", "prism")-key("HD-697", "HD-689"))

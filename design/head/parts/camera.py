@@ -65,7 +65,38 @@ def gear(o, d, wide, n, m, phase=0, bore=0, span=None):
         for h in (0, wide): fs += [[P(*g, h) for g in Q[:4]], [P(bore, a-s, h), P(root, a-s, h), P(root, a+p-s, h), P(bore, a+p-s, h)]]
     ends = [mid+wid*s for s in (-1, 1)] if span else [0, math.pi/2, math.pi, 3*math.pi/2]; pts = [P(q, a+0*mid, h) for h in (0, wide) for q in (bore, tip) for a in ends+([mid] if span else [])]
     if not span: pts = [tuple(o[i]+s*tip*e[i]+u*tip*f[i]+h*d[i] for i in range(3)) for s in (1, -1) for u in (1, -1) for h in (0, wide)]
-    return kit._hull(pts, depth, fs)
+    shape = kit._hull(pts, depth, fs)
+    if hasattr(rod(o, d, wide, tip), "spec"):
+        # Drawings omit the bore wall. For manufacture walk one continuous
+        # perimeter, closing the two ends of a sector through the bore.
+        perimeter = []
+        for i in range(n):
+            a = f0+i*p
+            if span and abs((a-mid+math.pi) % (2*math.pi)-math.pi) > wid-p/2:
+                continue
+            perimeter += [(root,a-s), (tip,a-w), (tip,a+w), (root,a+s)]
+        if span:
+            # The tooth at phase is in the middle, so the loop wraps
+            # across the two end faces. Start at the first sector edge.
+            perimeter.sort(key=lambda point:(point[1]-mid+math.pi) % math.tau)
+            perimeter = [(root,mid-wid), *perimeter, (root,mid+wid)]
+        outside = [[P(rr,a,h) for rr,a in perimeter] for h in (0,wide)]
+        inside = [[P(bore,a,h) for _,a in perimeter] for h in (0,wide)]
+        shape.spec = ("faces", annulus(outside, inside, bool(span)))
+    return shape
+
+
+def annulus(outer, inner, sector):
+    faces = []
+    for u, v in (outer, inner, *zip(outer,inner)):
+        for i in range(int(sector),len(u)):
+            faces.append([u[i-1],u[i],v[i],v[i-1]])
+    if sector:
+        for i in (0,-1):
+            faces.append([outer[0][i],outer[1][i],inner[1][i],inner[0][i]])
+    return faces
+
+
 class Kitbag(list):
     def add(s, *a, **k): q = Piece(*a, **k); s.append(q); return q
 P = Kitbag(); add = P.add
@@ -83,7 +114,9 @@ MOTOR = "HD-620"; BOUGHT = "motor, gears of 0.3 mm teeth and turn counter, greas
 def motor(tag, page, o, d, side, job, apart, way):
     """The one geared motor all three drives share: its face at o, shaft along d, its two ears along side. Returns the places of its screws."""
     o, b = tuple(o), tuple(-c for c in d); e = [tuple(a+s*.017*c for a, c in zip(o, side)) for s in (1, -1)]; back = lambda p, q: tuple(a+q*c for a, c in zip(p, b))
-    add(f"{MOTOR}@{tag}", "Geared motor", page, [rod(back(o, .003), b, .043, .012, m=24), rod(o, b, .003, .012, m=24), kit.bar(back(e[0], .0015), back(e[1], .0015), .010, .003, d), *[rod(q, b, .003, .005, m=16) for q in e], rod(o, d, .020, .003, m=12)], job, "two screws through its ears", "its shaft in the hole",
+    # Only the turning motor receives a transverse hole for the worm pin.
+    stock = MOTOR+"-T" if tag=="turn" else MOTOR
+    add(f"{stock}@{tag}", "Geared motor", page, [rod(back(o, .003), b, .043, .012, m=24), rod(o, b, .003, .012, m=24), kit.bar(back(e[0], .0015), back(e[1], .0015), .010, .003, d), *[rod(q, b, .003, .005, m=16) for q in e], rod(o, d, .020, .003, m=12)], job, "two screws through its ears", "its shaft in the hole",
         way=[way], cut=[rod(tuple(a-.01*c for a, c in zip(q, d)), d, .02, .0031, m=10) for q in e], mat="dark", made="steel can, magnets and copper inside", ready=BOUGHT, carry="pocket", apart=apart); return [back(q, .003) for q in e]
 
 # ==== 1 foot ==========================================================================================================
@@ -129,7 +162,7 @@ add("HD-614", "Worm", "worm", [H(-.0345, -.0100, .0058, .0031), H(-.0100, .0100,
 c25 = (math.cos(R(25)), 0, -math.sin(R(25))); m1 = motor("turn", "worm", (AX+WU, AY-.042, WZ), Y, c25, "turns the worm", (-.12, -.10, .10), (0, -.09, 0))
 screws("turn", "worm", m1, Y, 8, "hold the turning motor", [br], apart=(-.12, -.17, .10))
 add("D-03012", "Pin 3×12", "worm", [rod((AX+WU-.006, AY-.0270, WZ), X, .012, .0015, m=8)], "makes motor and worm turn as one", "a push fit through both", "the push fit", way=[(-.04, 0, 0)], mat="yellow", carry="pocket", tool="mallet", apart=(-.21, -.03, .10))
-next(p for p in P if p.pn == MOTOR+"@turn").cut.append(rod((AX+WU-.02, AY-.0270, WZ), X, .04, .0015, m=8))
+next(p for p in P if p.pn == MOTOR+"-T@turn").cut.append(rod((AX+WU-.02, AY-.0270, WZ), X, .04, .0015, m=8))
 # ==== 5 lens tube and its glasses =====================================================================================
 IM, FM, SC = (0, .061), (.0262, -.0665), (0, -.066)               # iris motor, focus motor, focus screw, seen from the front (u, w)
 GR = .0765                                                        # guide rods at u = +-GR
@@ -178,7 +211,7 @@ for g in (base, tube): g.cut.append(T(.040, .0670, .0019, c=TAIL_AT, m=10))
 board = add("HD-628", "Middle lamps", "barrel", [T(.0666, .0690, .0444, .0275)]+[T(.0690, .0715, .0022, c=pol(.0350, 22.5+45*i), m=10) for i in range(8)]+kit.pipe([at(pol(.0430, 115)[0], .0680, pol(.0430, 115)[1]), at(TAIL_AT[0], .0680, TAIL_AT[1]), at(TAIL_AT[0], .0420, TAIL_AT[1])], .0014, m=8), "eight small lamps round the hole: the bright middle of the eye", "a snug fit in the barrel, under the glass's ring", "clicks into the barrel", way=[rise(-.05)], mat="ochre", ready="lamps soldered on a round board", made="plastic board, lamps", carry="pocket", apart=rise(.31))
 add("HD-629", "Second glass", "barrel", [glass(.0745, .0800, .044, .0050, .0008)], "covers iris and lamps and gathers their light", "in its holder", "lies in its holder", way=[rise(.12)], mat="glass", made="glass", carry="pocket", apart=rise(.445))
 add("HD-630", "Glass holder", "barrel", [T(.0725, .0745, .0470, .0400), T(.0745, .0860, .0470, .0441), T(.0800, .0830, .0442, .0415)], "holds the second glass over the lamps", "thread 94 mm wide in the barrel's floor", "stands on the barrel's floor", way=[rise(.12)], mat="dark", made="aluminium, black", carry="pocket", apart=rise(.43))
-add("OR-150", "Round seal 150", "barrel", [T(.1050, .1080, .0768, .0738)], "keeps rain out behind the front glass", "squeezed under the front glass", "lies on its step", way=[rise(.10)], mat="rubber", made="rubber", carry="pocket", apart=rise(.475))
+add("OR-1503", "Round seal 150", "barrel", [T(.1050, .1080, .0768, .0738)], "keeps rain out behind the front glass", "squeezed under the front glass", "lies on its step", way=[rise(.10)], mat="rubber", made="rubber", carry="pocket", apart=rise(.475))
 add("HD-631", "Front glass", "barrel", [glass(.1080, .1170, .0768, .0110, -.0060)], "the eye itself, 0.15 across", "under its ring", "lies on its seal", way=[rise(.10)], mat="glass", made="glass, amber coat", carry="hand", apart=rise(.51))
 add("HD-632", "Glass ring 154", "barrel", [T(.1172, .1285, .0772, .0750)], "presses the front glass on its seal", "fine thread in the front barrel", "its thread", way=[rise(.10)], cut=[kit.bar(at(-.09, .1280), at(.09, .1280), .004, .003, Y)], mat="yellow", made="brass", carry="hand", apart=rise(.555))
 # ==== 10 rear plate with the picture board ============================================================================
@@ -195,7 +228,17 @@ def part(g, mid, wide):
     def ang(p): return abs((math.degrees(math.atan2(p[2]-LZ, p[0]-AX))-mid+180) % 360-180)
     def depth(p): return min(g.depth(p), R(wide-ang(p))*max(.02, math.hypot(p[0]-AX, p[2]-LZ))*.6)
     fs = [f for f in g.faces if ang([sum(v[i] for v in f[1])/len(f[1]) for i in range(3)]) < wide]
-    return kit._hull([v for f in fs for v in f[1]], depth, fs)
+    shape = kit._hull([v for f in fs for v in f[1]], depth, fs)
+    if hasattr(g, "spec"):
+        # Use exact angular endpoints for the two square end faces.
+        n = math.ceil(2*wide/5)
+        def wall(radius):
+            return [[at(radius*math.cos(a), y-AY, radius*math.sin(a))
+                     for a in (R(mid-wide+2*wide*i/n) for i in range(n+1))]
+                    for y in (g.lo[1],g.hi[1])]
+        section = g.spec[3]
+        shape.spec = ("faces", annulus(wall(section[0][1]), wall(section[-1][1]), True))
+    return shape
 GUIDES = [(GR, 0), pol(.0785, 55), (-GR, 0), pol(.0785, 235)]     # two guide the glasses, all four carry the yoke
 add("HD-638", "Slide bush", "rods", [T(.0380, .0560, .0072, .0050, c=(GR, 0), m=20)], "lets the lens tube slide on the rod", "press fit in the tube's ear", "the press fit", way=[rise(-.06)], at=[O, (-2*GR, 0, 0)], mat="brass", made="bronze", tool="mallet", carry="pocket", apart=(0, -.05, 0))
 nut = add("HD-640", "Focus nut", "rods", [T(.0260, .0530, .0070, .0040, c=SC, m=20)], "climbs along the focus screw and takes the glasses with it", "press fit in the tube's lower ear", "the press fit", way=[rise(-.06)], mat="brass", made="bronze", tool="mallet", carry="pocket", apart=(0, -.05, -.03))
@@ -315,7 +358,7 @@ def more():
                     if (q.key, b.key) not in skip and frozenset((q.key, b.key)) not in {frozenset(f[:2]) for f in FITS} and kit.meet(q, b, o, 250): bad.append(f"{q.key} on its way at {[round(c, 3) for c in o]} hits {b.key}"); break
                 else: continue
                 break
-    ways(PG("worm", "saddle")-SOFT, TABLE); ways(PG("focus")-SOFT-key("HD-644"), PG("sensor") | key("L-06012@rods")); ways(key("HD-644"), PG("sensor", "focus")-SOFT); ways(key("L-06012@rods"), PG("sensor")-SOFT); ways(PG("lamps")-SOFT, GLASSES); ways(PG("signal")-SOFT, WORKS | {"HD-648"}); ways(BARREL, GLASSES-BARREL-PG("rods")-key("HD-629", "HD-630", "HD-631", "HD-632", "L-06025@barrel", "OR-150"), way=[rise(.14), O])
+    ways(PG("worm", "saddle")-SOFT, TABLE); ways(PG("focus")-SOFT-key("HD-644"), PG("sensor") | key("L-06012@rods")); ways(key("HD-644"), PG("sensor", "focus")-SOFT); ways(key("L-06012@rods"), PG("sensor")-SOFT); ways(PG("lamps")-SOFT, GLASSES); ways(PG("signal")-SOFT, WORKS | {"HD-648"}); ways(BARREL, GLASSES-BARREL-PG("rods")-key("HD-629", "HD-630", "HD-631", "HD-632", "L-06025@barrel", "OR-1503"), way=[rise(.14), O])
     # 2 works into the housing, housing on the saddle over the lead
     for i in range(21):
         o = rise(.20*(1-i/20)); hits = {(q.key, b.key) for q in pl(WORKS) for b in pl({"HD-648"}) if kit.meet(q, b, o, 250)} | {(q.key, b.key) for q in pl(WORKS | {"HD-648"}) for b in pl(BASE) if kit.meet(q, b, tuple(.7*c for c in o), 250)}

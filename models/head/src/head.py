@@ -72,3 +72,73 @@ if __name__ == '__main__':
     elif what == 'measure' and rest[1:]: some(*rest)
     elif what in ('measure', 'look'): chests({'measure': 'start.py', 'look': 'look.py'}[what], *rest)
     else: chest.command()
+
+
+def stock(name, exact=(), breaks=None):
+    """Machine the turned and pressed stock in one assembly.
+
+    Break only the outside before drilling. Glass, wires, springs, gear
+    teeth and seals take their profiles directly from the drawing.
+    Overrides are millimetres at the exposed edge. Zero preserves a fit.
+    """
+    from loom import sweep
+    r = Run(name)
+    breaks = breaks or {}
+
+    def machine(o):
+        p = r.parts[o.name].piece
+        dims = sorted(p.size)
+        width = breaks.get(o.name, min(.18*dims[0]*1000, 4 if dims[2]>.3 else 2))
+        if (D.soft(p) or p.mat=='glass' or D.kit.laid(p)
+                or any(k in p.name.lower() for k in ('teeth','spring','wire','seal','gear segment'))):
+            width = 0
+        if len(p.add)>12 or 'cable' in p.name.lower():
+            width = 0
+        cable = 'cable' in p.name.lower() or p.name=='Inlet wires'
+        if cable:
+            stock = sweep(D,p)
+            if len(stock)<len(p.add):
+                home = r.parts[o.name].home
+                first,*more = [build(spec,home) for spec in stock]
+                r.swap(o,first)
+                if more:
+                    r.join(o,*more)
+                r.holes(o)
+        if width:
+            r.body(o)
+            bm = bmesh.new()
+            bm.from_mesh(o.data)
+            bm.normal_update()
+            edges = [e for e in bm.edges if e.is_manifold
+                     and e.calc_face_angle_signed(0)>.85]
+            bmesh.ops.bevel(bm, geom=edges, offset=.001*width, segments=1,
+                            affect='EDGES', clamp_overlap=True)
+            bmesh.ops.triangulate(bm, faces=[f for f in bm.faces if len(f.verts)>3])
+            bm.to_mesh(o.data)
+            bm.free()
+            o.data.update()
+            r.holes(o)
+        target = D.budget(p)
+        if triangles(o.data)>target and width:
+            mod = o.modifiers.new('Stock curves', 'DECIMATE')
+            mod.ratio = (target-4)/triangles(o.data)
+            bpy.context.view_layer.objects.active = o
+            bpy.ops.object.modifier_apply(modifier=mod.name)
+        # On thin stock a break can remove a seat, expose the other
+        # side of a slot or spoil a bearing. Prefer an exact profile
+        # with a visible count failure to exporting that damaged part.
+        if width or cable:
+            faults = r.check(o.name, o.data)
+            detail = ('still the block-out','outer edge is square','a bare ')
+            problems = [line for line in faults if not any(t in line for t in detail)]
+            if problems:
+                print('Restored', o.name, problems[0])
+                r.swap(o,r.parts[o.name].solid.copy())
+
+    for k in exact:
+        r.as_drawn(k, r.parts[full(k)].piece.name+' bearing or working surface')
+    for pn in r.parts:
+        if max(r.parts[pn].piece.size)>.07:
+            r.plain(pn, 'unmarked stock faces', '+X -X +Y -Y +Z -Z')
+        r.shape(pn, machine)
+    r.finish(small=True)

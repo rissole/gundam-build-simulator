@@ -74,6 +74,9 @@ fpost = pair("HD-504", "Front post", "dress", [box(*F, 15.760, CAPZ)], "Carries 
     cuts=(near(1)+ARMS("front", 1), near(-1)+ARMS("front", -1)), cut=[box(.710, .780, .320, .400, 15.75, 16.81)]+[rod((.69, .338, z), X, .11, .0165) for z in (15.930, 16.210, 16.290, 16.580, 16.640)]+[rod((.758, .30, B[2]), Y, .025, .0082)], way=[(0, 0, .4)], carry="two-hand", tool="two hands", made="square steel tube 100 x 90, wall 10, cut and drilled")
 strip = pair("HD-505", "Thread strip", "dress", [box(.7106, .7794, .372, .3995, *S)], "Gives the hinge's and the catch's screws something to bite", "Two sunk screws from the front", "The tube round it", cuts=(near(1), near(-1)), way=[(0, 0, -.62)], tool="slide", mat="steel", made="steel bar 69 x 27")
 screw("L-08020@strip", "dress", [(.745, .410, z) for z in (15.892, 16.368)], BACK, fpost+strip, "Holds the strip against the front wall", sink=True)
+# The two counterbores are at different heights. Turning a right seat
+# over to put its ledge on the left reverses the hole pattern.
+kit.HANDED_ALSO.add("HD-506")
 seat = add("HD-506", "Rail seat", "dress", [box(.6606, .6995, .322, .398, 16.000, 16.128), box(.590, .6615, .322, .398, 16.058, 16.0795), prism([(.600, 16.059), (.662, 16.059), (.662, 16.004)], "y", .352, .368)], "A ledge under the bridge rail's front end", "Two screws into the post", "A hand", mirror="x",
     cut=[rod((.65, .360, 16.030), X, .06, .012)], way=[(-.12, 0, 0)], mat="dark", made="steel, milled, one rib")
 screw("H-10030@seat", "dress", [(.6606, .340, 16.105), (.6606, .383, 16.022)], X, [seat]+fpost, "Holds the seat on the post", sink=.0195)
@@ -122,7 +125,7 @@ body = add("HD-519", "Turnbuckle", "brace", ends+[bar(on(S0+.04, v), on(S1-.04, 
 def eye(no, name, s, k, far):
     a = on(s); d = tuple(k*c for c in BD)
     return add(no, name, "brace", [rod(go(a, X, -.006), X, .012, .022), bar(a, go(a, d, .045), .012, .030, BV), rod(go(a, d, .040), d, far-.040, .012)], "One end of the brace", "Thread in the turnbuckle, pin through its eye", "The turnbuckle's thread", mirror="x", cut=[rod(go(a, X, -.02), X, .04, .0082)], way=[tuple(-.16*c for c in d)], tool="screwed in", mat="steel", made="steel, forged eye, M24 thread")
-nut = add("N-24", "Nut M24", "brace", [hexa(on(S0-.0195), BD, .019, .036)], "Locks the turnbuckle", "Thread, tight against the turnbuckle", "A hand holds it before the turnbuckle", mirror="x", cut=[rod(on(S0-.03), BD, .04, .0121)], way=[(.10, 0, 0)], carry="pocket", tool="open wrench", mat="steel")
+nut = add("N-24019", "Locknut M24", "brace", [hexa(on(S0-.0195), BD, .019, .036)], "Locks the turnbuckle", "Thread, tight against the turnbuckle", "A hand holds it before the turnbuckle", mirror="x", cut=[rod(on(S0-.03), BD, .04, .0121)], way=[(.10, 0, 0)], carry="pocket", tool="open wrench", mat="steel")
 low = eye("HD-520", "Lower eye rod", 0, 1, .425); high = eye("HD-521", "Upper eye rod", LONG, -1, LONG-.495)
 add("HD-522", "Eye pin", "brace", [rod((.6815, *A[1:]), X, .0341, .008), rod((.7155, *A[1:]), X, .0040, .0115)], "Joins eye and ears", "Spring ring on its end", "Ears and eye", at=[(0, 0, 0), tuple(b-a for a, b in zip(A, B))], mirror="x", cut=[rod((.6832, *A[1:]), X, .0022, .010, .0074)], way=[(.07, 0, 0)], carry="pocket", mat="steel", made="steel, turned, one groove")
 add("R-16", "Spring ring Ø16", "brace", [rod((.6836, *A[1:]), X, .0014, .0105, .0075)], "Keeps the pin in", "Snaps into the pin's groove", "The pin", at=[(0, 0, 0), tuple(b-a for a, b in zip(A, B))], mirror="x", way=[(-.05, 0, 0)], carry="pocket", tool="ring pliers", mat="steel")

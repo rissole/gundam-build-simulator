@@ -18,7 +18,7 @@ worm,Worm drive,wind in,bench,HD-612,Worm bracket,1,62x44x26,aluminium,holds mot
 worm,Worm drive,wind in,bench,H-06016,Cap screw M6 x 16,2,22x9x9,steel,hold the worm bracket under the table,M6 thread,"its thread, turned in by hand",torque wrench,pocket,
 worm,Worm drive,wind in,bench,HD-613,Worm bush,1,10x10x7,bronze,far bearing of the worm,press fit in the bracket,the press fit,mallet,pocket,
 worm,Worm drive,wind in,bench,HD-614,Worm,1,54x15x15,"steel, hardened",one turn of it moves the segment on by one tooth,wound in from behind; cross pin to the motor's shaft,its nose in the bush,hand,pocket,
-worm,Worm drive,wind in,bench,HD-620,Geared motor,1,66x41x24,"steel can, magnets and copper inside",turns the worm,two screws through its ears,its shaft in the hole,hand,pocket,"motor, gears of 0.3 mm teeth and turn counter, greased and sealed for life"
+worm,Worm drive,wind in,bench,HD-620-T,Geared motor,1,66x41x24,"steel can, magnets and copper inside",turns the worm,two screws through its ears,its shaft in the hole,hand,pocket,"motor, gears of 0.3 mm teeth and turn counter, greased and sealed for life"
 worm,Worm drive,wind in,bench,H-06008,Cap screw M6 x 8,2,14x9x9,steel,hold the turning motor,M6 thread,"its thread, turned in by hand",torque wrench,pocket,
 worm,Worm drive,wind in,bench,D-03012,Pin 3×12,1,12x3x3,steel,makes motor and worm turn as one,a push fit through both,the push fit,mallet,pocket,
 saddle,Saddle,bolts,bench,HD-647,Saddle,1,90x72x18,aluminium,its groove takes the housing's rail; the cable runs out under it,four low screws into the turning table,lies on the table over the cable,hand,pocket,
@@ -43,7 +43,7 @@ barrel,Front barrel and the big glass,screw in,bench,L-06025,"Cap screw M6 x 25,
 barrel,Front barrel and the big glass,screw in,bench,HD-628,Middle lamps,1,101x89x30,"plastic board, lamps",eight small lamps round the hole: the bright middle of the eye,"a snug fit in the barrel, under the glass's ring",clicks into the barrel,hand,pocket,lamps soldered on a round board
 barrel,Front barrel and the big glass,screw in,bench,HD-629,Second glass,1,88x88x11,glass,covers iris and lamps and gathers their light,in its holder,lies in its holder,hand,pocket,
 barrel,Front barrel and the big glass,screw in,bench,HD-630,Glass holder,1,94x94x14,"aluminium, black",holds the second glass over the lamps,thread 94 mm wide in the barrel's floor,stands on the barrel's floor,hand,pocket,
-barrel,Front barrel and the big glass,screw in,bench,OR-150,Round seal 150,1,154x154x3,rubber,keeps rain out behind the front glass,squeezed under the front glass,lies on its step,hand,pocket,
+barrel,Front barrel and the big glass,screw in,bench,OR-1503,Round seal 150,1,154x154x3,rubber,keeps rain out behind the front glass,squeezed under the front glass,lies on its step,hand,pocket,
 barrel,Front barrel and the big glass,screw in,bench,HD-631,Front glass,1,154x154x20,"glass, amber coat","the eye itself, 0.15 across",under its ring,lies on its seal,hand,hand,
 barrel,Front barrel and the big glass,screw in,bench,HD-632,Glass ring 154,1,154x154x11,brass,presses the front glass on its seal,fine thread in the front barrel,its thread,hand,hand,
 sensor,Camera picture board,set screws,bench,HD-633,Rear plate,1,168x168x8,"aluminium, black","rear end of the works: rods, focus drive and picture board stand on it",a snug fit in the housing,lies on the bench,hand,hand,

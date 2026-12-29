@@ -97,6 +97,8 @@ add("HD-711", "Bridge latch spring", "latch", [rod((.5358+.0044*i, BY, BZ), X, .
 bolt = add("HD-710", "Latch bolt", "latch", [prism([(.5555, .3930), (.6480, .3930), (.6570, .4020), (.6570, .4070), (.5555, .4070)], "z", 16.1480, 16.1570)], "its bevel rides over the rail's edge and it snaps into the window", "the wing's pin stands in its slot", "the housing's bore", way=[(.09, 0, 0)], mirror="x", mat="steel", made="steel, hardened", carry="pocket", apart=(.05, 0, -.02),
     cut=[box(SX+THROW/2-.0022, SX+THROW/2+.0022, .38, .42, 16.140, 16.17), rod((.5545, BY, BZ), X, .0045, .0042, m=16)])
 th = math.radians(SWING); pinx, pinz = SX+ARM*math.sin(th), SZ-ARM*math.cos(th)
+# The offset arm and its pin holes have a definite hand.
+kit.HANDED_ALSO.add("HD-712")
 wingshaft = add("HD-712", "Wing shaft", "latch", [rod((SX, .3835, SZ), Y, .1375, .004, m=16), bar((SX-.0012, .4102, SZ+.003), (pinx, .4102, pinz-.0005), .0054, .0085, Y), rod((pinx, .3935, pinz), Y, .0145, .0020, m=12)], "its pin draws the bolt when you turn the wing, and turns the wing when the bolt snaps", "runs in housing and cover", "its bore", way=[(0, .10, 0)], mirror="x", mat="steel", carry="pocket", apart=(0, .06, 0))
 wingshaft.add[1] = bar((SX, .4102, SZ), (pinx, .4102, pinz), .0085, .0054, Y)
 cover = add("HD-713", "Latch cover", "latch", [box(.532, .5898, .4282, .4312, 16.1432, 16.183)], "keeps the shaft in", "the housing's two screws' neighbours: two short screws", "the shaft goes through it", way=[(0, .10, 0)], mirror="x", mat="dark", made="aluminium 3 mm", carry="pocket", cut=[rod((SX, .42, SZ), Y, .02, .0042, m=16)], apart=(0, .10, 0))

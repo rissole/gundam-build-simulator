@@ -9,7 +9,7 @@ r=Run('head_top')
 def bevel(o):
     if number==577:
         section=[(0,9.55),(.35,9.9),(15.8,9.9),(15.8,5.3),(5.5,5.3),(5.5,8.2),(0,8.2)]
-        r.swap(o,build(('turn',(.075,0,17.3741),(0,0,1),
+        r.swap(o,build(('turn',(.075,0,17.5241),(0,0,1),
                         [(z/1000,radius/1000) for z,radius in section],18),r.parts[o.name].home))
         r.holes(o)
         return

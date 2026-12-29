@@ -46,6 +46,6 @@ def more():
                 p = (c[0]+u, c[1]+l*k-v*s, c[2]+l*s+v*k); hit |= {q.key for q in Q if q.depth(p) > 0}
     print(f"  {'FAIL' if hit else 'ok  '} the neck plug comes in at the column's hole and out at the pilot"+(f": {sorted(hit)}" if hit else "")); return hit
 if __name__ == "__main__":
-    f = lambda z: z-FLOOR; print(f"  over the floor: seat {f(15.40):.2f}, guards' foot {f(15.70):.2f}, bridge {f(16.20):.2f}, eyes {f(16.36):.2f}, roof {f(17.40):.2f}; your eye 1.63")
+    f = lambda z: z-FLOOR; print(f"  over the floor: seat {f(15.40):.2f}, guards' foot {f(15.70):.2f}, bridge {f(16.20):.2f}, eyes {f(16.36):.2f}, roof {f(17.55):.2f}; your eye 1.63")
     if more(): sys.exit(1)
     kit.main(SUB)

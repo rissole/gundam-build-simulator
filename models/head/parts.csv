@@ -3,7 +3,7 @@ HD-103-R,Lower guard,guards,1,1,off-white,K.Ivory,"steel plate 8 mm, folded and 
 HD-103-L,Lower guard,guards,1,1,off-white,K.Ivory,"steel plate 8 mm, folded and welded",head_guards,crane,1590x1197x480
 HD-113-R,Lower guard hoop,guards,1,1,dark steel,K.Frame,"steel flat bar 60 x 14, bent",head_rings,two-hand,1418x1030x60
 HD-113-L,Lower guard hoop,guards,1,1,dark steel,K.Frame,"steel flat bar 60 x 14, bent",head_rings,two-hand,1418x1030x60
-L-10020,"Cap screw M10 x 20, low head",guards,76,76,machined steel,K.Steel,steel,Plain hardware,pocket,28x20x16
+L-10020,"Cap screw M10 x 20, low head",guards,76,76,machined steel,K.Steel,steel,head_bolts,pocket,28x20x16
 HD-102-R,Middle guard,guards,1,1,off-white,K.Ivory,"steel plate 8 mm, folded and welded",head_guards,crane,1555x1101x480
 HD-102-L,Middle guard,guards,1,1,off-white,K.Ivory,"steel plate 8 mm, folded and welded",head_guards,crane,1555x1101x480
 HD-112-R,Middle guard hoop,guards,1,1,dark steel,K.Frame,"steel flat bar 60 x 14, bent",head_rings,two-hand,1432x964x60
@@ -13,10 +13,10 @@ HD-101-R,Upper guard,guards,1,1,off-white,K.Ivory,"steel plate 8 mm, folded and 
 HD-101-L,Upper guard,guards,1,1,off-white,K.Ivory,"steel plate 8 mm, folded and welded",head_guards,crane,1600x1057x460
 HD-111-R,Upper guard hoop,guards,1,1,dark steel,K.Frame,"steel flat bar 215 x 14, bent",head_rings,two-hand,1556x1009x215
 HD-111-L,Upper guard hoop,guards,1,1,dark steel,K.Frame,"steel flat bar 215 x 14, bent",head_rings,two-hand,1556x1009x215
-H-10020,Flanged bolt M10 x 20,guards,12,12,machined steel,K.Steel,steel,Plain hardware,pocket,38x37x33
+H-10020F,Flanged bolt M10 x 20,guards,12,12,machined steel,K.Steel,steel,head_bolts,pocket,38x37x33
 HD-201-R,Rear bowl plate,bowl,1,1,off-white,K.Ivory,"steel plate 8 mm, folded once",head_bowl,two-hand,700x431x418
 HD-201-L,Rear bowl plate,bowl,1,1,off-white,K.Ivory,"steel plate 8 mm, folded once",head_bowl,two-hand,700x431x418
-L-08020,"Cap screw M8 x 20, low head",bowl,78,78,machined steel,K.Steel,steel,Plain hardware,pocket,26x19x13
+L-08020,"Cap screw M8 x 20, low head",bowl,78,78,machined steel,K.Steel,steel,head_bolts,pocket,26x19x13
 HD-202-R,Rear corner plate,bowl,1,1,off-white,K.Ivory,"steel plate 8 mm, folded once",head_bowl,two-hand,700x643x577
 HD-202-L,Rear corner plate,bowl,1,1,off-white,K.Ivory,"steel plate 8 mm, folded once",head_bowl,two-hand,700x643x577
 HD-203-R,Side bowl plate,bowl,1,1,off-white,K.Ivory,"steel plate 8 mm, folded once",head_bowl,two-hand,1042x700x481
@@ -39,7 +39,7 @@ HD-301,Faceplate,face,1,1,dark steel,K.Frame,"steel plate 10 mm, folded",head_fa
 HD-306-R,Lamp light guide,face,1,1,amber light,K.CoreGlow,clear optical glass,head_face,hand,388x122x88
 HD-306-L,Lamp light guide,face,1,1,amber light,K.CoreGlow,clear optical glass,head_face,hand,388x122x88
 HD-303,Faceplate pin,face,2,2,dark steel,K.Frame,"steel, blackened, 25 mm, with a flange",head_face,hand,162x60x60
-L-06016,"Cap screw M6 x 16, low head",face,26,15,machined steel,K.Steel,steel,Plain hardware,pocket,20x10x10
+L-06016,"Cap screw M6 x 16, low head",face,34,23,machined steel,K.Steel,steel,head_bolts,pocket,20x10x10
 HD-302-R,Faceplate fork,face,1,1,dark steel,K.Frame,"steel, blackened: a plate with two arms, a barrel on each",head_face,hand,237x155x137
 HD-302-L,Faceplate fork,face,1,1,dark steel,K.Frame,"steel, blackened: a plate with two arms, a barrel on each",head_face,hand,237x155x137
 HD-304,Pull strap,face,1,1,ochre,K.Ochre,"webbing 25 x 3, sewn",head_face,hand,73x38x25
@@ -52,7 +52,7 @@ HD-314,Cheek standoff,face,6,6,dark steel,K.Frame,steel,head_mask,pocket,33x30x2
 HD-313-R,Cheek plate,face,1,1,off-white,K.Ivory,"steel plate 8 mm, folded into a tray",head_mask,hand,533x408x225
 HD-313-L,Cheek plate,face,1,1,off-white,K.Ivory,"steel plate 8 mm, folded into a tray",head_mask,hand,533x408x225
 L-08070,"Cap screw M8 x 70, low head",face,6,6,machined steel,K.Steel,steel,Plain hardware,pocket,72x40x13
-N-08,Nut M8,face,8,7,machined steel,K.Steel,steel,Plain hardware,pocket,16x13x12
+N-08,Nut M8,face,8,7,machined steel,K.Steel,steel,head_pins,pocket,16x13x12
 HD-401-R,Blade core,crest,1,1,ochre,K.Ochre,"steel plate 16 and 14 mm, welded",head_crest,hand,1225x1111x385
 HD-401-L,Blade core,crest,1,1,ochre,K.Ochre,"steel plate 16 and 14 mm, welded",head_crest,hand,1225x1111x385
 HD-402-R,Front skin,crest,1,1,ochre,K.Ochre,steel plate 8 mm with longitudinal rib and welded bosses,head_crest,two-hand,1225x1111x341
@@ -63,308 +63,357 @@ L-08050,"Cap screw M8 x 50, low head",crest,8,8,machined steel,K.Steel,steel,Pla
 HD-412,Yoke,crest,1,1,dark steel,K.Frame,forged steel,head_crest,two-hand,770x290x227
 L-12100,"Cap screw M12 x 100, low head",crest,4,4,machined steel,K.Steel,steel,Plain hardware,pocket,106x18x18
 HD-413,Crest nut,crest,1,1,ochre,K.Ochre,forged steel,head_crest,two-hand,305x255x158
-HD-551,Lower side plate,latch,2,2,dark steel,K.Frame,"steel plate 6 mm, sawn and drilled",no run yet,hand,126x95x6
-HD-552,Heel with its dovetail,latch,2,2,dark steel,K.Frame,"steel, milled",no run yet,hand,126x39x23
-HD-553,Sleeve,latch,2,2,machined steel,K.Steel,"steel, hardened and ground",no run yet,pocket,39x16x16
-HD-554,Jaw,latch,2,2,machined steel,K.Steel,"tool steel, hardened, polished",no run yet,hand,89x77x38
-HD-555,Jaw bush,latch,2,2,bronze,K.Bronze,"bronze, turned",no run yet,pocket,38x20x20
-D-04016,Spring peg,latch,4,4,machined steel,K.Steel,"steel pin, 4 mm",Plain hardware,pocket,16x4x4
-HD-556,Catch hook,latch,2,2,ochre,K.Ochre,"tool steel, hardened",no run yet,hand,51x43x37
-HD-557,Jaw spring,latch,2,2,bronze,K.Bronze,spring steel wire 1.2 mm,no run yet,pocket,63x23x7
-HD-558,Front spacer,latch,2,2,machined steel,K.Steel,"steel, turned",no run yet,pocket,39x11x11
-HD-559,Rubber ring,latch,2,2,black rubber,K.Rubber,"rubber, moulded",no run yet,pocket,22x16x16
-HD-560,Upper side plate,latch,2,2,dark steel,K.Frame,"steel plate 6 mm, sawn and drilled",no run yet,hand,126x95x6
-L-08045,"Cap screw M8 x 45, low head",latch,2,2,machined steel,K.Steel,steel,Plain hardware,pocket,49x13x13
-L-06045,"Cap screw M6 x 45, low head",latch,6,6,machined steel,K.Steel,steel,Plain hardware,pocket,49x10x10
+HD-551,Lower side plate,latch,2,2,dark steel,K.Frame,"steel plate 6 mm, sawn and drilled",head_jaws,hand,126x95x6
+HD-552,Heel with its dovetail,latch,2,2,dark steel,K.Frame,"steel, milled",head_jaws,hand,126x39x23
+HD-553,Sleeve,latch,2,2,machined steel,K.Steel,"steel, hardened and ground",head_jaws,pocket,39x16x16
+HD-554,Jaw,latch,2,2,machined steel,K.Steel,"tool steel, hardened, polished",head_jaws,hand,89x77x38
+HD-555,Jaw bush,latch,2,2,bronze,K.Bronze,"bronze, turned",head_jaws,pocket,38x20x20
+D-04016,Spring peg,latch,4,4,machined steel,K.Steel,"steel pin, 4 mm",head_pins,pocket,16x4x4
+HD-556,Catch hook,latch,2,2,ochre,K.Ochre,"tool steel, hardened",head_jaws,hand,51x43x37
+HD-557,Jaw spring,latch,2,2,bronze,K.Bronze,spring steel wire 1.2 mm,head_jaws,pocket,63x23x7
+HD-558,Front spacer,latch,2,2,machined steel,K.Steel,"steel, turned",head_jaws,pocket,39x11x11
+HD-559,Rubber ring,latch,2,2,black rubber,K.Rubber,"rubber, moulded",head_jaws,pocket,22x16x16
+HD-560,Upper side plate,latch,2,2,dark steel,K.Frame,"steel plate 6 mm, sawn and drilled",head_jaws,hand,126x95x6
+L-08045,"Cap screw M8 x 45, low head",latch,2,2,machined steel,K.Steel,steel,head_bolts,pocket,49x13x13
+L-06045,"Cap screw M6 x 45, low head",latch,6,6,machined steel,K.Steel,steel,head_bolts,pocket,49x10x10
 HD-541,Faceplate hinge lug,latch,1,1,dark steel,K.Frame,"steel, forged and milled",head_inside,hand,212x131x111
-HD-542,Mask hinge lug,latch,1,1,dark steel,K.Frame,"steel, forged and milled",no run yet,hand,340x133x131
-HD-543,Flanged bush,latch,4,4,bronze,K.Bronze,bronze with a slippery lining,no run yet,pocket,48x48x25
-HD-544,Click pin,latch,2,2,machined steel,K.Steel,"steel, hardened, polished",no run yet,pocket,24x16x16
-HD-545,Click spring,latch,1,1,machined steel,K.Steel,"spring steel wire 2.3 mm, six turns",no run yet,pocket,25x12x12
-HD-568,Long click spring,latch,1,1,copper,K.Copper,"spring steel wire 2.8 mm, copper-plated, sixteen turns",no run yet,pocket,66x14x14
-HD-546,Threaded plug M16,latch,2,2,dark steel,K.Frame,"steel, hexagon socket",no run yet,pocket,16x16x8
-HD-549,Hold-open spring,latch,1,1,bronze,K.Bronze,"spring steel wire 1.2 mm, fifteen turns",no run yet,pocket,40x11x11
+HD-542,Mask hinge lug,latch,1,1,dark steel,K.Frame,"steel, forged and milled",head_hinges,hand,340x131x130
+HD-543,Flanged bush,latch,4,4,bronze,K.Bronze,bronze with a slippery lining,head_hinges,pocket,48x48x25
+HD-544,Click pin,latch,2,2,machined steel,K.Steel,"steel, hardened, polished",head_hinges,pocket,24x16x16
+HD-545,Click spring,latch,1,1,machined steel,K.Steel,"spring steel wire 2.3 mm, six turns",head_hinges,pocket,25x12x12
+HD-568,Long click spring,latch,1,1,copper,K.Copper,"spring steel wire 2.8 mm, copper-plated, sixteen turns",head_hinges,pocket,66x14x14
+HD-546,Threaded plug M16,latch,2,2,dark steel,K.Frame,"steel, hexagon socket",head_hinges,pocket,16x16x8
+HD-549,Hold-open spring,latch,1,1,bronze,K.Bronze,"spring steel wire 1.2 mm, fifteen turns",head_hinges,pocket,40x11x11
 HD-548,Hold-open hook,latch,1,1,ochre,K.Ochre,"tool steel, hardened",head_latch,hand,99x93x71
 HD-569,Pivot pin,latch,1,1,machined steel,K.Steel,"steel, hardened and ground, 10 mm",head_latch,pocket,62x53x16
-R-10,Spring ring 10,latch,1,1,machined steel,K.Steel,spring steel,Plain hardware,pocket,14x11x9
-B-008,Steel ball 8,latch,1,1,machined steel,K.Steel,"steel, hardened, polished",Plain hardware,pocket,8x8x8
-HD-550,Ball spring,latch,1,1,bronze,K.Bronze,"spring steel wire 1.1 mm, seven turns",no run yet,pocket,13x13x7
-G-10008,Set screw M10 x 8,latch,1,1,dark steel,K.Frame,"steel, hexagon socket",Plain hardware,pocket,13x13x10
+R-10,Spring ring 10,latch,2,2,machined steel,K.Steel,spring steel,head_rings_stock,pocket,14x11x9
+B-008,Steel ball 8,latch,1,1,machined steel,K.Steel,"steel, hardened, polished",head_pins,pocket,8x8x8
+HD-550,Ball spring,latch,1,1,bronze,K.Bronze,"spring steel wire 1.1 mm, seven turns",head_hinges,pocket,13x13x7
+G-10008,Set screw M10 x 8,latch,1,1,dark steel,K.Frame,"steel, hexagon socket",head_pins,pocket,13x13x10
 HD-561,Faceplate catch seat,latch,1,1,dark steel,K.Frame,"steel, milled",head_inside,hand,184x117x62
-HD-562,Mask catch seat,latch,1,1,dark steel,K.Frame,"steel, milled",no run yet,hand,220x90x20
-L-08040,"Cap screw M8 x 40, low head",latch,16,16,machined steel,K.Steel,steel,Plain hardware,pocket,44x13x13
-D-08110,Taper pin 8 x 110,latch,2,2,machined steel,K.Steel,"steel taper pin, 8 mm",Plain hardware,pocket,110x8x8
-HD-563,Mask release shaft,latch,1,1,machined steel,K.Steel,"steel, turned, milled hexagon",no run yet,hand,352x20x20
+HD-562,Mask catch seat,latch,1,1,dark steel,K.Frame,"steel, milled",head_hinges,hand,220x90x20
+L-08040,"Cap screw M8 x 40, low head",latch,16,16,machined steel,K.Steel,steel,head_bolts,pocket,44x13x13
+D-08110,Taper pin 8 x 110,latch,2,2,machined steel,K.Steel,"steel taper pin, 8 mm",head_pins,pocket,110x8x8
+HD-563,Mask release shaft,latch,1,1,machined steel,K.Steel,"steel, turned, milled hexagon",head_hinges,hand,352x20x20
 HD-564,Faceplate release tube,latch,1,1,machined steel,K.Steel,"steel tube, turned, milled hexagon",head_inside,hand,144x15x15
 HD-565,Faceplate release lever,latch,1,1,ochre,K.Ochre,"aluminium, milled",head_inside,hand,76x45x12
-H-04016,Cap screw M4 x 16,latch,2,2,machined steel,K.Steel,steel,Plain hardware,pocket,20x7x7
+H-04016,Cap screw M4 x 16,latch,2,2,machined steel,K.Steel,steel,head_bolts,pocket,20x7x7
 HD-567,Face release knob,latch,2,2,ochre,K.Ochre,hard plastic on a steel stud,head_inside,pocket,41x17x17
-HD-566,Mask release lever,latch,1,1,ochre,K.Ochre,"aluminium, milled",no run yet,hand,107x37x12
+HD-566,Mask release lever,latch,1,1,ochre,K.Ochre,"aluminium, milled",head_hinges,hand,107x37x12
 HD-547,Stop rod,latch,1,1,machined steel,K.Steel,"alloy steel, hardened, 9 mm",head_latch,pocket,278x9x9
 HD-701,Plate,bridge,1,1,dark steel,K.Frame,"aluminium sheet 4 mm, rear edge bent down",head_bridge,two-hand,1270x600x26
 HD-702,Bridge rib,bridge,2,2,dark steel,K.Frame,aluminium angle 3 mm,head_bridge,hand,1160x56x19
-R-5012,"Rivet 5 x 12, flat head",bridge,12,12,machined steel,K.Steel,aluminium,Plain hardware,pocket,11x8x8
+R-5012,"Rivet 5 x 12, flat head",bridge,12,12,machined steel,K.Steel,aluminium,head_rings_stock,pocket,11x8x8
 HD-703,Camera pad,bridge,2,2,dark steel,K.Frame,"aluminium, milled",head_bridge,hand,149x144x24
 HD-704,Range finder pad,bridge,1,1,dark steel,K.Frame,"aluminium, milled",head_bridge,hand,172x128x24
-H-06010,Cap screw M6 x 10,bridge,10,10,machined steel,K.Steel,steel,Plain hardware,pocket,16x10x10
+H-06010,Cap screw M6 x 10,bridge,10,10,machined steel,K.Steel,steel,head_bolts,pocket,16x10x10
 HD-705,Handle,bridge,2,2,ochre,K.Ochre,"steel tube 20 mm, feet with thread",head_bridge,hand,242x192x32
-W-10,Washer M10,bridge,4,4,machined steel,K.Steel,steel,Plain hardware,pocket,21x21x2
-H-10025,Cap screw M10 x 25,bridge,30,30,machined steel,K.Steel,steel,Plain hardware,pocket,35x16x16
-HD-706-R,Runner,bridge,1,1,dark steel,K.Frame,"aluminium, milled",no run yet,hand,494x56x27
-HD-706-L,Runner,bridge,1,1,dark steel,K.Frame,"aluminium, milled",no run yet,hand,494x56x27
-HD-707-R,Shoe,bridge,3,3,bronze,K.Bronze,bronze-filled plastic,no run yet,pocket,60x52x13
-HD-707-L,Shoe,bridge,3,3,bronze,K.Bronze,bronze-filled plastic,no run yet,pocket,60x52x13
-HD-708,Top shoe,bridge,2,2,bronze,K.Bronze,bronze-filled plastic,no run yet,pocket,60x13x12
-HD-709-R,Latch housing,bridge,1,1,dark steel,K.Frame,"aluminium, milled",no run yet,pocket,58x56x40
-HD-709-L,Latch housing,bridge,1,1,dark steel,K.Frame,"aluminium, milled",no run yet,pocket,58x56x40
-HD-711,Bridge latch spring,bridge,2,2,machined steel,K.Steel,spring steel,no run yet,pocket,22x8x7
-HD-710,Latch bolt,bridge,2,2,machined steel,K.Steel,"steel, hardened",no run yet,pocket,102x14x9
-HD-712,Wing shaft,bridge,2,2,machined steel,K.Steel,steel,no run yet,pocket,138x19x11
-HD-713,Latch cover,bridge,2,2,dark steel,K.Frame,aluminium 3 mm,no run yet,pocket,58x40x3
-L-06012,"Cap screw M6 x 12, low head",bridge,22,14,machined steel,K.Steel,steel,Plain hardware,pocket,16x10x10
-H-06070,Cap screw M6 x 70,bridge,4,4,machined steel,K.Steel,steel,Plain hardware,pocket,76x10x10
+W-10,Washer M10,bridge,4,4,machined steel,K.Steel,steel,head_rings_stock,pocket,21x21x2
+H-10025,Cap screw M10 x 25,bridge,30,30,machined steel,K.Steel,steel,head_bolts,pocket,35x16x16
+HD-706-R,Runner,bridge,1,1,dark steel,K.Frame,"aluminium, milled",head_drawer,hand,494x56x27
+HD-706-L,Runner,bridge,1,1,dark steel,K.Frame,"aluminium, milled",head_drawer,hand,494x56x27
+HD-707-R,Shoe,bridge,3,3,bronze,K.Bronze,bronze-filled plastic,head_drawer,pocket,60x52x13
+HD-707-L,Shoe,bridge,3,3,bronze,K.Bronze,bronze-filled plastic,head_drawer,pocket,60x52x13
+HD-708,Top shoe,bridge,2,2,bronze,K.Bronze,bronze-filled plastic,head_drawer,pocket,60x13x12
+HD-709-R,Latch housing,bridge,1,1,dark steel,K.Frame,"aluminium, milled",head_drawer,pocket,58x56x40
+HD-709-L,Latch housing,bridge,1,1,dark steel,K.Frame,"aluminium, milled",head_drawer,pocket,58x56x40
+HD-711,Bridge latch spring,bridge,2,2,machined steel,K.Steel,spring steel,head_drawer,pocket,22x8x7
+HD-710,Latch bolt,bridge,2,2,machined steel,K.Steel,"steel, hardened",head_drawer,pocket,102x14x9
+HD-712-R,Wing shaft,bridge,1,1,machined steel,K.Steel,steel,head_drawer,pocket,138x19x11
+HD-712-L,Wing shaft,bridge,1,1,machined steel,K.Steel,steel,head_drawer,pocket,138x19x11
+HD-713,Latch cover,bridge,2,2,dark steel,K.Frame,aluminium 3 mm,head_drawer,pocket,58x40x3
+L-06012,"Cap screw M6 x 12, low head",bridge,22,14,machined steel,K.Steel,steel,head_bolts,pocket,16x10x10
+H-06070,Cap screw M6 x 70,bridge,4,4,machined steel,K.Steel,steel,head_bolts,pocket,76x10x10
 HD-714,Wing,bridge,2,2,ochre,K.Ochre,"aluminium, yellow",head_bridge,pocket,52x17x15
-P-3016,Spring pin 3 x 16,bridge,2,2,machined steel,K.Steel,spring steel,Plain hardware,pocket,16x3x3
-HD-715,Cup,bridge,8,8,machined steel,K.Steel,"steel, pressed",no run yet,pocket,39x39x8
-HD-716,Tall rubber,bridge,4,4,black rubber,K.Rubber,rubber,no run yet,pocket,37x35x35
-HD-717,Bush,bridge,4,4,machined steel,K.Steel,steel,no run yet,pocket,50x16x16
-HD-718,Flat rubber,bridge,4,4,black rubber,K.Rubber,rubber,no run yet,pocket,35x35x13
-H-10065,Cap screw M10 x 65,bridge,4,4,machined steel,K.Steel,steel,Plain hardware,pocket,75x16x16
-HD-719,Rear plug,bridge,1,1,off-white,K.Ivory,hard plastic,no run yet,hand,200x47x33
-HD-720,Guide bush,bridge,2,2,bronze,K.Bronze,bronze,no run yet,pocket,28x12x12
-HD-721,Contact pin,bridge,10,10,copper,K.Copper,"copper, gilded",no run yet,pocket,51x3x3
-HD-722,Plug cap,bridge,1,1,dark steel,K.Frame,hard plastic,no run yet,pocket,110x38x20
-HD-728,Bridge cable clip,bridge,4,4,off-white,K.Ivory,plastic,no run yet,pocket,53x42x10
-HD-723,Camera cable,bridge,2,2,black rubber,K.Rubber,copper in rubber,no run yet,pocket,358x269x8
-HD-724,Range finder cable,bridge,1,1,black rubber,K.Rubber,copper in rubber,no run yet,pocket,472x8x7
-HD-725,Angle plug shell,bridge,3,3,ochre,K.Ochre,"hard plastic, yellow",no run yet,pocket,45x34x30
-HD-726,Angle plug insert,bridge,3,3,copper,K.Copper,"plastic, contacts inside",no run yet,pocket,36x24x24
-HD-727-R,Keeper,bridge,1,1,machined steel,K.Steel,steel,no run yet,hand,440x60x32
-HD-727-L,Keeper,bridge,1,1,machined steel,K.Steel,steel,no run yet,hand,440x60x32
-HD-729,Rubber stop,bridge,2,2,black rubber,K.Rubber,rubber,no run yet,pocket,26x16x16
-L-06020,"Cap screw M6 x 20, low head",bridge,22,16,machined steel,K.Steel,steel,Plain hardware,pocket,24x10x10
-HD-601,Camera foot,camera,2,1,dark steel,K.Frame,"aluminium, turned and milled, black",no run yet,hand,124x123x60
-HD-602,Main cable with its socket,camera,2,1,motor green,K.MotorGreen,"plastic, contacts inside",no run yet,pocket,124x117x39
-R-38,Spring ring 38,camera,2,1,machined steel,K.Steel,spring steel,Plain hardware,pocket,39x39x2
-HD-603,Camera lock pin,camera,2,1,ochre,K.Ochre,steel,no run yet,pocket,28x21x12
-HD-604,Lock spring,camera,2,1,machined steel,K.Steel,spring steel,no run yet,pocket,11x10x9
-HD-605,Pin cap,camera,2,1,dark steel,K.Frame,aluminium,no run yet,pocket,41x18x13
-L-06010,"Cap screw M6 x 10, low head",camera,4,2,machined steel,K.Steel,steel,Plain hardware,pocket,14x10x10
-HD-607,Stop bolt,camera,4,2,ochre,K.Ochre,steel with a rubber sleeve,no run yet,pocket,27x8x8
-HD-608,Turning table,camera,2,1,dark steel,K.Frame,"aluminium, black",no run yet,hand,146x120x33
-HD-609,Table bearing,camera,4,2,machined steel,K.Steel,steel,no run yet,pocket,78x78x10
-R-78,Spring ring 78,camera,2,1,machined steel,K.Steel,spring steel,Plain hardware,pocket,80x79x1
-HD-610,Stop pin,camera,2,1,machined steel,K.Steel,steel,no run yet,pocket,27x8x8
-HD-611,Ring nut,camera,2,1,ochre,K.Ochre,steel,no run yet,pocket,69x69x5
-HD-606,Gear segment,camera,2,1,bronze,K.Bronze,bronze,no run yet,pocket,65x25x17
-HD-612,Worm bracket,camera,2,1,dark steel,K.Frame,aluminium,no run yet,pocket,62x44x26
-H-06016,Cap screw M6 x 16,camera,12,8,machined steel,K.Steel,steel,Plain hardware,pocket,22x9x9
-HD-613,Worm bush,camera,2,1,bronze,K.Bronze,bronze,no run yet,pocket,10x10x7
-HD-614,Worm,camera,2,1,machined steel,K.Steel,"steel, hardened",no run yet,pocket,54x15x15
-HD-620,Geared motor,camera,6,3,dark steel,K.Frame,"steel can, magnets and copper inside",no run yet,pocket,66x41x24
-H-06008,Cap screw M6 x 8,camera,4,2,machined steel,K.Steel,steel,Plain hardware,pocket,14x9x9
-D-03012,Pin 3×12,camera,2,1,ochre,K.Ochre,steel,Plain hardware,pocket,12x3x3
-HD-615,Lens tube,camera,2,1,dark steel,K.Frame,"aluminium, black",no run yet,hand,168x150x53
-HD-616,Small glass,camera,2,1,blue glass,K.BlueGlass,glass,no run yet,pocket,52x52x10
-HD-617,Narrow spacer,camera,2,1,bronze,K.Bronze,brass,no run yet,pocket,52x52x8
-HD-618,Hollow glass,camera,2,1,blue glass,K.BlueGlass,glass,no run yet,pocket,60x60x8
-HD-619,Wide spacer,camera,2,1,bronze,K.Bronze,brass,no run yet,pocket,60x60x9
-HD-621,Middle glass,camera,2,1,blue glass,K.BlueGlass,glass,no run yet,pocket,68x68x10
-HD-622,Glass ring 71,camera,2,1,ochre,K.Ochre,brass,no run yet,pocket,71x71x7
-HD-623,Iris base,camera,2,1,dark steel,K.Frame,"aluminium, black",no run yet,hand,133x133x14
-HD-624,Iris leaf,camera,16,8,machined steel,K.Steel,"spring steel, 0.3 mm, two pins riveted in",no run yet,pocket,55x54x9
-HD-625,Slot ring,camera,2,1,bronze,K.Bronze,bronze,no run yet,pocket,110x110x4
-R-113,Spring ring 113,camera,2,1,machined steel,K.Steel,spring steel,Plain hardware,pocket,114x114x1
-L-06008,"Cap screw M6 x 8, low head",camera,4,2,machined steel,K.Steel,steel,Plain hardware,pocket,12x10x10
-HD-626,"Pinion, 14 teeth",camera,2,1,machined steel,K.Steel,hardened steel,no run yet,pocket,16x16x5
-HD-627,Front barrel,camera,2,1,dark steel,K.Frame,"aluminium, black",no run yet,hand,164x164x63
-L-06025,"Cap screw M6 x 25, low head",camera,8,4,machined steel,K.Steel,steel,Plain hardware,pocket,29x10x10
-HD-628,Middle lamps,camera,2,1,ochre,K.Ochre,"plastic board, lamps",no run yet,pocket,101x89x30
-HD-629,Second glass,camera,2,1,blue glass,K.BlueGlass,glass,no run yet,pocket,88x88x11
-HD-630,Glass holder,camera,2,1,dark steel,K.Frame,"aluminium, black",no run yet,pocket,94x94x14
-OR-150,Round seal 150,camera,2,1,black rubber,K.Rubber,rubber,Plain hardware,pocket,154x154x3
+P-3016,Spring pin 3 x 16,bridge,2,2,machined steel,K.Steel,spring steel,head_pins,pocket,16x3x3
+HD-715,Cup,bridge,8,8,machined steel,K.Steel,"steel, pressed",head_drawer,pocket,39x39x8
+HD-716,Tall rubber,bridge,4,4,black rubber,K.Rubber,rubber,head_drawer,pocket,37x35x35
+HD-717,Bush,bridge,4,4,machined steel,K.Steel,steel,head_drawer,pocket,50x16x16
+HD-718,Flat rubber,bridge,4,4,black rubber,K.Rubber,rubber,head_drawer,pocket,35x35x13
+H-10065,Cap screw M10 x 65,bridge,4,4,machined steel,K.Steel,steel,head_bolts,pocket,75x16x16
+HD-719,Rear plug,bridge,1,1,off-white,K.Ivory,hard plastic,head_loom,hand,200x47x33
+HD-720,Guide bush,bridge,2,2,bronze,K.Bronze,bronze,head_loom,pocket,28x12x12
+HD-721,Contact pin,bridge,10,10,copper,K.Copper,"copper, gilded",head_loom,pocket,51x3x3
+HD-722,Plug cap,bridge,1,1,dark steel,K.Frame,hard plastic,head_loom,pocket,110x38x20
+HD-728,Bridge cable clip,bridge,4,4,off-white,K.Ivory,plastic,head_loom,pocket,53x42x10
+HD-723,Camera cable,bridge,2,2,black rubber,K.Rubber,copper in rubber,head_loom,pocket,358x269x8
+HD-724,Range finder cable,bridge,1,1,black rubber,K.Rubber,copper in rubber,head_loom,pocket,472x8x7
+HD-725,Angle plug shell,bridge,3,3,ochre,K.Ochre,"hard plastic, yellow",head_loom,pocket,45x34x30
+HD-726,Angle plug insert,bridge,3,3,copper,K.Copper,"plastic, contacts inside",head_loom,pocket,36x24x24
+HD-727-R,Keeper,bridge,1,1,machined steel,K.Steel,steel,head_drawer,hand,440x60x32
+HD-727-L,Keeper,bridge,1,1,machined steel,K.Steel,steel,head_drawer,hand,440x60x32
+HD-729,Rubber stop,bridge,2,2,black rubber,K.Rubber,rubber,head_drawer,pocket,26x16x16
+L-06020,"Cap screw M6 x 20, low head",bridge,30,24,machined steel,K.Steel,steel,head_bolts,pocket,24x10x10
+HD-601,Camera foot,camera,2,1,dark steel,K.Frame,"aluminium, turned and milled, black",head_saddles,hand,124x123x60
+HD-602,Main cable with its socket,camera,2,1,motor green,K.MotorGreen,"plastic, contacts inside",head_saddles,pocket,124x117x39
+R-38,Spring ring 38,camera,4,3,machined steel,K.Steel,spring steel,head_rings_stock,pocket,39x39x2
+HD-603,Camera lock pin,camera,2,1,ochre,K.Ochre,steel,head_saddles,pocket,28x21x12
+HD-604,Lock spring,camera,2,1,machined steel,K.Steel,spring steel,head_saddles,pocket,11x10x9
+HD-605,Pin cap,camera,2,1,dark steel,K.Frame,aluminium,head_saddles,pocket,41x18x13
+L-06010,"Cap screw M6 x 10, low head",camera,4,2,machined steel,K.Steel,steel,head_bolts,pocket,14x10x10
+HD-607,Stop bolt,camera,4,2,ochre,K.Ochre,steel with a rubber sleeve,head_saddles,pocket,27x8x8
+HD-608,Turning table,camera,2,1,dark steel,K.Frame,"aluminium, black",head_saddles,hand,146x120x33
+HD-609,Table bearing,camera,4,2,machined steel,K.Steel,steel,head_saddles,pocket,78x78x10
+R-78,Spring ring 78,camera,2,1,machined steel,K.Steel,spring steel,head_rings_stock,pocket,80x79x1
+HD-610,Stop pin,camera,2,1,machined steel,K.Steel,steel,head_saddles,pocket,27x8x8
+HD-611,Ring nut,camera,2,1,ochre,K.Ochre,steel,head_saddles,pocket,69x69x5
+HD-606,Gear segment,camera,2,1,bronze,K.Bronze,bronze,head_focus,pocket,65x25x17
+HD-612,Worm bracket,camera,2,1,dark steel,K.Frame,aluminium,head_focus,pocket,62x44x26
+H-06016,Cap screw M6 x 16,camera,12,8,machined steel,K.Steel,steel,head_bolts,pocket,22x9x9
+HD-613,Worm bush,camera,2,1,bronze,K.Bronze,bronze,head_focus,pocket,10x10x7
+HD-614,Worm,camera,2,1,machined steel,K.Steel,"steel, hardened",head_focus,pocket,54x15x15
+HD-620-T,Geared motor,camera,2,1,dark steel,K.Frame,"steel can, magnets and copper inside",head_focus,pocket,66x41x24
+H-06008,Cap screw M6 x 8,camera,4,2,machined steel,K.Steel,steel,head_bolts,pocket,14x9x9
+D-03012,Pin 3×12,camera,2,1,ochre,K.Ochre,steel,head_pins,pocket,12x3x3
+HD-615,Lens tube,camera,2,1,dark steel,K.Frame,"aluminium, black",head_lenses,hand,168x150x53
+HD-616,Small glass,camera,2,1,blue glass,K.BlueGlass,glass,head_lenses,pocket,52x52x10
+HD-617,Narrow spacer,camera,2,1,bronze,K.Bronze,brass,head_lenses,pocket,52x52x8
+HD-618,Hollow glass,camera,2,1,blue glass,K.BlueGlass,glass,head_lenses,pocket,60x60x8
+HD-619,Wide spacer,camera,2,1,bronze,K.Bronze,brass,head_lenses,pocket,60x60x9
+HD-621,Middle glass,camera,2,1,blue glass,K.BlueGlass,glass,head_lenses,pocket,68x68x10
+HD-622,Glass ring 71,camera,2,1,ochre,K.Ochre,brass,head_lenses,pocket,71x71x7
+HD-623,Iris base,camera,2,1,dark steel,K.Frame,"aluminium, black",head_lenses,hand,133x133x14
+HD-624,Iris leaf,camera,16,8,machined steel,K.Steel,"spring steel, 0.3 mm, two pins riveted in",head_lenses,pocket,55x54x9
+HD-625,Slot ring,camera,2,1,bronze,K.Bronze,bronze,head_lenses,pocket,110x110x4
+R-113,Spring ring 113,camera,2,1,machined steel,K.Steel,spring steel,head_rings_stock,pocket,114x114x1
+HD-620,Geared motor,camera,5,3,dark steel,K.Frame,"steel can, magnets and copper inside",head_focus,pocket,66x44x24
+L-06008,"Cap screw M6 x 8, low head",camera,6,4,machined steel,K.Steel,steel,head_bolts,pocket,12x10x10
+HD-626,"Pinion, 14 teeth",camera,3,2,machined steel,K.Steel,hardened steel,head_focus,pocket,16x16x5
+HD-627,Front barrel,camera,2,1,dark steel,K.Frame,"aluminium, black",head_lenses,hand,164x164x63
+L-06025,"Cap screw M6 x 25, low head",camera,8,4,machined steel,K.Steel,steel,head_bolts,pocket,29x10x10
+HD-628,Middle lamps,camera,2,1,ochre,K.Ochre,"plastic board, lamps",head_lenses,pocket,101x89x30
+HD-629,Second glass,camera,2,1,blue glass,K.BlueGlass,glass,head_lenses,pocket,88x88x11
+HD-630,Glass holder,camera,2,1,dark steel,K.Frame,"aluminium, black",head_lenses,pocket,94x94x14
+OR-1503,Round seal 150,camera,2,1,black rubber,K.Rubber,rubber,head_rings_stock,pocket,154x154x3
 HD-631,Front glass,camera,2,1,blue glass,K.BlueGlass,"glass, amber coat",head_camera,hand,154x154x20
 HD-632,Glass ring 154,camera,2,1,ochre,K.Ochre,brass,head_camera,hand,154x154x11
-HD-633,Rear plate,camera,2,1,dark steel,K.Frame,"aluminium, black",no run yet,hand,168x168x8
-HD-634,Set spring,camera,6,3,machined steel,K.Steel,spring steel,no run yet,pocket,12x12x6
-HD-635,Board plate,camera,2,1,machined steel,K.Steel,aluminium,no run yet,pocket,74x74x4
-HD-636,Camera picture board,camera,2,1,motor green,K.MotorGreen,"plastic board, chip",no run yet,pocket,55x36x33
-HD-638,Slide bush,camera,4,2,bronze,K.Bronze,bronze,no run yet,pocket,18x14x14
-HD-640,Focus nut,camera,2,1,bronze,K.Bronze,bronze,no run yet,pocket,27x14x14
-HD-637,Yoke half,camera,4,2,dark steel,K.Frame,"aluminium, black",no run yet,hand,159x121x10
-HD-639,Guide rod,camera,8,4,machined steel,K.Steel,"steel, ground",no run yet,pocket,121x10x10
-L-06006,"Cap screw M6 x 6, low head",camera,4,2,machined steel,K.Steel,steel,Plain hardware,pocket,10x10x10
-HD-641,Focus screw,camera,2,1,machined steel,K.Steel,"steel, ground",no run yet,pocket,117x13x13
-HD-642,Focus bearing,camera,2,1,machined steel,K.Steel,steel,no run yet,pocket,19x19x6
-R-19,Spring ring 19,camera,2,1,machined steel,K.Steel,spring steel,Plain hardware,pocket,20x20x1
-HD-643,"Wheel, 32 teeth",camera,2,1,bronze,K.Bronze,bronze,no run yet,pocket,34x34x5
-HD-644,"Pinion, 20 teeth",camera,2,1,machined steel,K.Steel,hardened steel,no run yet,pocket,22x22x5
-HD-645,Iris cable,camera,2,1,motor green,K.MotorGreen,plastic round copper,no run yet,pocket,84x53x31
-HD-646,Focus cable,camera,2,1,motor green,K.MotorGreen,plastic round copper,no run yet,pocket,94x36x34
-HD-647,Saddle,camera,2,1,dark steel,K.Frame,aluminium,no run yet,pocket,90x72x18
-D-06014,Pin 6×14,camera,2,1,machined steel,K.Steel,steel,Plain hardware,pocket,14x6x6
+HD-633,Rear plate,camera,2,1,dark steel,K.Frame,"aluminium, black",head_sensors,hand,168x168x8
+HD-634,Set spring,camera,6,3,machined steel,K.Steel,spring steel,head_sensors,pocket,12x12x6
+HD-635,Board plate,camera,2,1,machined steel,K.Steel,aluminium,head_sensors,pocket,74x74x4
+HD-636,Camera picture board,camera,2,1,motor green,K.MotorGreen,"plastic board, chip",head_sensors,pocket,55x36x33
+HD-638,Slide bush,camera,4,2,bronze,K.Bronze,bronze,head_sensors,pocket,18x14x14
+HD-640,Focus nut,camera,2,1,bronze,K.Bronze,bronze,head_sensors,pocket,27x14x14
+HD-637,Yoke half,camera,4,2,dark steel,K.Frame,"aluminium, black",head_sensors,hand,159x121x10
+HD-639,Guide rod,camera,8,4,machined steel,K.Steel,"steel, ground",head_sensors,pocket,121x10x10
+L-06006,"Cap screw M6 x 6, low head",camera,12,10,machined steel,K.Steel,steel,head_bolts,pocket,10x10x10
+HD-641,Focus screw,camera,2,1,machined steel,K.Steel,"steel, ground",head_focus,pocket,117x13x13
+HD-642,Focus bearing,camera,2,1,machined steel,K.Steel,steel,head_focus,pocket,19x19x6
+R-19,Spring ring 19,camera,2,1,machined steel,K.Steel,spring steel,head_rings_stock,pocket,20x20x1
+HD-643,"Wheel, 32 teeth",camera,2,1,bronze,K.Bronze,bronze,head_focus,pocket,34x34x5
+HD-644,"Pinion, 20 teeth",camera,2,1,machined steel,K.Steel,hardened steel,head_focus,pocket,22x22x5
+HD-645,Iris cable,camera,2,1,motor green,K.MotorGreen,plastic round copper,head_focus,pocket,84x53x31
+HD-646,Focus cable,camera,2,1,motor green,K.MotorGreen,plastic round copper,head_focus,pocket,94x36x34
+HD-647,Saddle,camera,2,1,dark steel,K.Frame,aluminium,head_saddles,pocket,90x72x18
+D-06014,Pin 6×14,camera,2,1,machined steel,K.Steel,steel,head_pins,pocket,14x6x6
 HD-648,Camera housing,camera,2,1,off-white,K.Ivory,"aluminium, cast",head_camera,hand,207x202x190
 HD-649,Lamp carrier,camera,2,1,dark steel,K.Frame,"aluminium, black",head_camera,hand,195x195x32
-OR-164,Wiper 164,camera,2,1,black rubber,K.Rubber,rubber,Plain hardware,pocket,168x168x5
-HD-654,Lamp ring cable,camera,2,1,motor green,K.MotorGreen,plastic round copper,no run yet,pocket,182x39x10
-HD-651,Camera lamp strip,camera,12,6,motor green,K.MotorGreen,"plastic board, lamps",no run yet,pocket,78x22x4
-HD-652,Reflector,camera,2,1,off-white,K.Ivory,"plastic, white",no run yet,pocket,190x190x8
+OR-164,Wiper 164,camera,2,1,black rubber,K.Rubber,rubber,head_rings_stock,pocket,168x168x5
+HD-654,Lamp ring cable,camera,2,1,motor green,K.MotorGreen,plastic round copper,head_sensors,pocket,182x39x10
+HD-651,Camera lamp strip,camera,12,6,motor green,K.MotorGreen,"plastic board, lamps",head_sensors,pocket,78x22x4
+HD-652,Reflector,camera,2,1,off-white,K.Ivory,"plastic, white",head_sensors,pocket,190x190x8
 HD-653,Light guide,camera,2,1,amber light,K.CoreGlow,"plastic, clear amber",head_camera,hand,194x194x17
 HD-655,Lamp rim,camera,2,1,machined steel,K.Steel,"aluminium, bright",head_camera,hand,201x201x21
-HD-657,Pillar,camera,6,3,bronze,K.Bronze,brass,no run yet,pocket,38x9x8
-HD-656,Signal board,camera,2,1,motor green,K.MotorGreen,plastic board,no run yet,pocket,124x124x10
-HD-650,Turning cable,camera,2,1,motor green,K.MotorGreen,plastic round copper,no run yet,pocket,91x66x17
-OR-169,Round seal 169,camera,2,1,black rubber,K.Rubber,rubber,Plain hardware,pocket,169x169x3
-HD-659,Cable plug,camera,10,5,ochre,K.Ochre,plastic,no run yet,pocket,10x10x8
+HD-657,Pillar,camera,6,3,bronze,K.Bronze,brass,head_sensors,pocket,38x9x8
+HD-656,Signal board,camera,2,1,motor green,K.MotorGreen,plastic board,head_sensors,pocket,124x124x10
+HD-650,Turning cable,camera,2,1,motor green,K.MotorGreen,plastic round copper,head_sensors,pocket,91x66x17
+OR-169,Round seal 169,camera,2,1,black rubber,K.Rubber,rubber,head_rings_stock,pocket,169x169x3
+HD-659,Cable plug,camera,14,9,ochre,K.Ochre,plastic,head_sensors,pocket,10x10x8
 HD-658,Camera rear cap,camera,2,1,off-white,K.Ivory,"aluminium, cast",head_camera,hand,190x190x15
 HD-901,Floor plate,stand,1,1,dark steel,K.Frame,"steel tread plate 12 mm, corners cut",head_stand,crane,1300x1300x12
 HD-902,Column,stand,1,1,dark steel,K.Frame,"steel, welded: box, foot, cap and four webs; the hole's edge rounded",head_stand,crane,900x900x698
 HD-903,Anchor,stand,8,8,machined steel,K.Steel,stud M24 x 262,head_stand,hand,262x24x24
-W-24,Washer M24,stand,8,8,machined steel,K.Steel,steel,Plain hardware,pocket,44x44x4
-N-24,Nut M24,stand,10,10,machined steel,K.Steel,steel,Plain hardware,pocket,42x36x21
+W-24,Washer M24,stand,8,8,machined steel,K.Steel,steel,head_rings_stock,pocket,44x44x4
+N-24,Nut M24,stand,8,8,machined steel,K.Steel,steel,head_pins,pocket,42x36x21
 HD-904,Seat flange,stand,1,1,dark steel,K.Frame,"steel 40 mm, turned",head_stand,crane,880x880x40
-H-12050,Cap screw M12 x 50,stand,8,8,machined steel,K.Steel,steel,Plain hardware,pocket,62x18x18
+H-12050,Cap screw M12 x 50,stand,8,8,machined steel,K.Steel,steel,head_bolts,pocket,62x18x18
 HD-905,Pilot,stand,1,1,machined steel,K.Steel,"steel, turned and bored",head_stand,crane,320x320x260
 HD-907,Stand key,stand,1,1,ochre,K.Ochre,"steel; as wide as the neck's, 10 mm shorter",head_stand,hand,150x80x60
-H-08060,Cap screw M8 x 60,stand,2,2,machined steel,K.Steel,steel,Plain hardware,pocket,68x13x13
+H-08060,Cap screw M8 x 60,stand,2,2,machined steel,K.Steel,steel,head_bolts,pocket,68x13x13
 HD-906,Front edge,stand,1,1,ochre,K.Ochre,"steel bar, bevelled",head_stand,hand,600x60x40
 HD-501,Hub,frame,1,1,dark steel,K.Frame,"steel, turned, one slot for the key",head_frame,crane,440x440x190
 HD-502,Baseplate,frame,1,1,dark steel,K.Frame,"steel plate 30 mm, milled",head_frame,crane,1440x1120x30
-H-10040,Cap screw M10 x 40,frame,11,11,machined steel,K.Steel,steel,Plain hardware,pocket,50x16x16
+H-10040,Cap screw M10 x 40,frame,11,11,machined steel,K.Steel,steel,head_bolts,pocket,50x16x16
 HD-503,Cable ring,frame,1,1,black rubber,K.Rubber,"hard plastic, turned",head_frame,hand,136x136x30
-HD-504-R,Front post,frame,1,1,dark steel,K.Frame,"square steel tube 100 x 90, wall 10, cut and drilled",no run yet,two-hand,1040x100x90
-HD-504-L,Front post,frame,1,1,dark steel,K.Frame,"square steel tube 100 x 90, wall 10, cut and drilled",no run yet,two-hand,1040x100x90
-HD-505-R,Thread strip,frame,1,1,machined steel,K.Steel,steel bar 69 x 27,no run yet,hand,557x69x28
-HD-505-L,Thread strip,frame,1,1,machined steel,K.Steel,steel bar 69 x 27,no run yet,hand,557x69x28
-HD-506,Rail seat,frame,2,2,dark steel,K.Frame,"steel, milled, one rib",no run yet,hand,128x110x76
-H-10030,Cap screw M10 x 30,frame,8,8,machined steel,K.Steel,steel,Plain hardware,pocket,40x16x16
-HD-507,Collar half with ears,frame,2,2,dark steel,K.Frame,"steel, milled",no run yet,hand,138x112x56
-HD-508,Collar half,frame,2,2,dark steel,K.Frame,"steel, milled",no run yet,hand,138x62x56
-H-10100,Cap screw M10 x 100,frame,4,4,machined steel,K.Steel,steel,Plain hardware,pocket,110x16x16
-HD-509-R,Knee,frame,1,1,dark steel,K.Frame,"cast steel, web and flanges",no run yet,two-hand,390x190x120
-HD-509-L,Knee,frame,1,1,dark steel,K.Frame,"cast steel, web and flanges",no run yet,two-hand,390x190x120
-HD-511-R,Rear post,frame,1,1,dark steel,K.Frame,"square steel tube 100 x 80, wall 10, cut and drilled",no run yet,two-hand,1350x100x80
-HD-511-L,Rear post,frame,1,1,dark steel,K.Frame,"square steel tube 100 x 80, wall 10, cut and drilled",no run yet,two-hand,1350x100x80
-HD-510-R,Rear foot,frame,1,1,dark steel,K.Frame,"steel, milled",no run yet,hand,200x160x84
-HD-510-L,Rear foot,frame,1,1,dark steel,K.Frame,"steel, milled",no run yet,hand,200x160x84
-HD-512,Taper pin 12 x 90,frame,2,2,machined steel,K.Steel,"steel, ground, 1:50",no run yet,pocket,90x12x12
-HD-513,Taper pin 12 x 100,frame,4,4,machined steel,K.Steel,"steel, ground, 1:50",no run yet,pocket,100x12x12
-D-12030,Locating pin 12x30,frame,4,4,machined steel,K.Steel,steel,Plain hardware,pocket,30x12x12
-HD-514,Upper side rail,frame,2,2,dark steel,K.Frame,"steel tube 60 x 52, wall 8, ends cut to the posts",no run yet,hand,850x188x60
-HD-515-R,Front post cap,frame,1,1,dark steel,K.Frame,"steel, milled",no run yet,hand,182x122x90
-HD-515-L,Front post cap,frame,1,1,dark steel,K.Frame,"steel, milled",no run yet,hand,182x122x90
-HD-516-R,Rear post cap,frame,1,1,dark steel,K.Frame,"steel, milled",no run yet,hand,162x122x100
-HD-516-L,Rear post cap,frame,1,1,dark steel,K.Frame,"steel, milled",no run yet,hand,162x122x100
-C-12030,Cap screw M12 x 30,frame,24,24,machined steel,K.Steel,steel,Plain hardware,pocket,42x18x18
-HD-517-R,Bridge rail,frame,1,1,machined steel,K.Steel,"steel bar, milled out from below, top face ground",no run yet,two-hand,1022x85x75
-HD-517-L,Bridge rail,frame,1,1,machined steel,K.Steel,"steel bar, milled out from below, top face ground",no run yet,two-hand,1022x85x75
-HD-518,Gusset,frame,2,2,ochre,K.Ochre,"steel plate 8 mm, two lightening holes",no run yet,hand,286x236x8
-H-08020,Cap screw M8 x 20,frame,12,12,machined steel,K.Steel,steel,Plain hardware,pocket,28x13x13
-HD-519,Turnbuckle,frame,2,2,ochre,K.Ochre,"steel, forged, open middle",no run yet,hand,216x179x48
-HD-520,Lower eye rod,frame,2,2,machined steel,K.Steel,"steel, forged eye, M24 thread",no run yet,hand,366x290x24
-HD-521,Upper eye rod,frame,2,2,machined steel,K.Steel,"steel, forged eye, M24 thread",no run yet,hand,575x450x24
-HD-522,Eye pin,frame,4,4,machined steel,K.Steel,"steel, turned, one groove",no run yet,pocket,38x23x23
-R-16,Spring ring Ø16,frame,4,4,machined steel,K.Steel,steel,Plain hardware,pocket,21x21x1
-C-12040,Cap screw M12 x 40,frame,16,16,machined steel,K.Steel,steel,Plain hardware,pocket,52x18x18
-HD-523,Shelf beam,frame,2,2,dark steel,K.Frame,"steel tube 60 x 50, wall 6, drilled",no run yet,hand,1251x60x50
-HD-524,Shelf plate,frame,2,2,dark steel,K.Frame,"steel plate 12 mm, three lightening holes",no run yet,hand,400x120x12
-HD-571,Front arm,top,2,2,dark steel,K.Frame,"steel, forged",no run yet,hand,176x120x80
-HD-572,"Front arm, double",top,2,2,dark steel,K.Frame,"steel, forged",no run yet,two-hand,255x176x80
-HD-573,Rear arm,top,2,2,dark steel,K.Frame,"steel, forged",no run yet,hand,387x370x110
-HD-574,"Rear arm, double",top,2,2,dark steel,K.Frame,"steel, forged",no run yet,two-hand,387x370x255
-HD-570,Seat,top,24,24,machined steel,K.Steel,"steel, forged, thread M10",no run yet,hand,244x53x50
+HD-504-R,Front post,frame,1,1,dark steel,K.Frame,"square steel tube 100 x 90, wall 10, cut and drilled",head_posts,two-hand,1040x100x90
+HD-504-L,Front post,frame,1,1,dark steel,K.Frame,"square steel tube 100 x 90, wall 10, cut and drilled",head_posts,two-hand,1040x100x90
+HD-505-R,Thread strip,frame,1,1,machined steel,K.Steel,steel bar 69 x 27,head_posts,hand,557x69x28
+HD-505-L,Thread strip,frame,1,1,machined steel,K.Steel,steel bar 69 x 27,head_posts,hand,557x69x28
+HD-506-R,Rail seat,frame,1,1,dark steel,K.Frame,"steel, milled, one rib",head_posts,hand,128x110x76
+HD-506-L,Rail seat,frame,1,1,dark steel,K.Frame,"steel, milled, one rib",head_posts,hand,128x110x76
+H-10030,Cap screw M10 x 30,frame,8,8,machined steel,K.Steel,steel,head_bolts,pocket,40x16x16
+HD-507,Collar half with ears,frame,2,2,dark steel,K.Frame,"steel, milled",head_posts,hand,138x112x56
+HD-508,Collar half,frame,2,2,dark steel,K.Frame,"steel, milled",head_posts,hand,138x62x56
+H-10100,Cap screw M10 x 100,frame,4,4,machined steel,K.Steel,steel,head_bolts,pocket,110x16x16
+HD-509-R,Knee,frame,1,1,dark steel,K.Frame,"cast steel, web and flanges",head_posts,two-hand,390x190x120
+HD-509-L,Knee,frame,1,1,dark steel,K.Frame,"cast steel, web and flanges",head_posts,two-hand,390x190x120
+HD-511-R,Rear post,frame,1,1,dark steel,K.Frame,"square steel tube 100 x 80, wall 10, cut and drilled",head_posts,two-hand,1350x100x80
+HD-511-L,Rear post,frame,1,1,dark steel,K.Frame,"square steel tube 100 x 80, wall 10, cut and drilled",head_posts,two-hand,1350x100x80
+HD-510-R,Rear foot,frame,1,1,dark steel,K.Frame,"steel, milled",head_posts,hand,200x160x84
+HD-510-L,Rear foot,frame,1,1,dark steel,K.Frame,"steel, milled",head_posts,hand,200x160x84
+HD-512,Taper pin 12 x 90,frame,2,2,machined steel,K.Steel,"steel, ground, 1:50",head_posts,pocket,90x12x12
+HD-513,Taper pin 12 x 100,frame,4,4,machined steel,K.Steel,"steel, ground, 1:50",head_posts,pocket,100x12x12
+D-12030,Locating pin 12x30,frame,4,4,machined steel,K.Steel,steel,head_pins,pocket,30x12x12
+HD-514,Upper side rail,frame,2,2,dark steel,K.Frame,"steel tube 60 x 52, wall 8, ends cut to the posts",head_rails,hand,850x188x60
+HD-515-R,Front post cap,frame,1,1,dark steel,K.Frame,"steel, milled",head_rails,hand,182x122x90
+HD-515-L,Front post cap,frame,1,1,dark steel,K.Frame,"steel, milled",head_rails,hand,182x122x90
+HD-516-R,Rear post cap,frame,1,1,dark steel,K.Frame,"steel, milled",head_rails,hand,162x122x100
+HD-516-L,Rear post cap,frame,1,1,dark steel,K.Frame,"steel, milled",head_rails,hand,162x122x100
+C-12030,Cap screw M12 x 30,frame,24,24,machined steel,K.Steel,steel,head_pins,pocket,42x18x18
+HD-517-R,Bridge rail,frame,1,1,machined steel,K.Steel,"steel bar, milled out from below, top face ground",head_rails,two-hand,1022x85x75
+HD-517-L,Bridge rail,frame,1,1,machined steel,K.Steel,"steel bar, milled out from below, top face ground",head_rails,two-hand,1022x85x75
+HD-518,Gusset,frame,2,2,ochre,K.Ochre,"steel plate 8 mm, two lightening holes",head_rails,hand,286x236x8
+H-08020,Cap screw M8 x 20,frame,12,12,machined steel,K.Steel,steel,head_bolts,pocket,28x13x13
+HD-519,Turnbuckle,frame,2,2,ochre,K.Ochre,"steel, forged, open middle",head_rails,hand,216x179x48
+N-24019,Locknut M24,frame,2,2,machined steel,K.Steel,steel,head_pins,pocket,42x40x37
+HD-520,Lower eye rod,frame,2,2,machined steel,K.Steel,"steel, forged eye, M24 thread",head_rails,hand,366x290x24
+HD-521,Upper eye rod,frame,2,2,machined steel,K.Steel,"steel, forged eye, M24 thread",head_rails,hand,575x450x24
+HD-522,Eye pin,frame,4,4,machined steel,K.Steel,"steel, turned, one groove",head_rails,pocket,38x23x23
+R-16,Spring ring Ø16,frame,4,4,machined steel,K.Steel,steel,head_rings_stock,pocket,21x21x1
+C-12040,Cap screw M12 x 40,frame,16,16,machined steel,K.Steel,steel,head_pins,pocket,52x18x18
+HD-523,Shelf beam,frame,2,2,dark steel,K.Frame,"steel tube 60 x 50, wall 6, drilled",head_rails,hand,1251x60x50
+HD-524,Shelf plate,frame,2,2,dark steel,K.Frame,"steel plate 12 mm, three lightening holes",head_rails,hand,400x120x12
+HD-571,Front arm,top,2,2,dark steel,K.Frame,"steel, forged",head_arms,hand,176x120x80
+HD-572,"Front arm, double",top,2,2,dark steel,K.Frame,"steel, forged",head_arms,two-hand,255x176x80
+HD-573,Rear arm,top,2,2,dark steel,K.Frame,"steel, forged",head_arms,hand,387x370x110
+HD-574,"Rear arm, double",top,2,2,dark steel,K.Frame,"steel, forged",head_arms,two-hand,387x370x255
+HD-570,Seat,top,24,24,machined steel,K.Steel,"steel, forged, thread M10",head_arms,hand,244x53x50
 HD-575,Beam cheek,top,4,4,dark steel,K.Frame,"steel plate 12 mm, S355, cut and drilled",head_top,two-hand,920x120x12
-HD-576,Lifting block,top,2,2,machined steel,K.Steel,"steel, milled, thread M30",head_top,two-hand,190x165x90
-H-16060,Cap screw M16 x 60,top,4,4,machined steel,K.Steel,steel,Plain hardware,pocket,76x24x24
-N-16,Nut M16,top,10,10,machined steel,K.Steel,steel,Plain hardware,pocket,28x24x13
+HD-576,Lifting block,top,2,2,machined steel,K.Steel,"steel, milled, thread M30",head_top,two-hand,315x190x90
+H-16060,Cap screw M16 x 60,top,4,4,machined steel,K.Steel,steel,head_bolts,pocket,76x24x24
+N-16,Nut M16,top,10,10,machined steel,K.Steel,steel,head_pins,pocket,28x24x13
 HD-577,Quarter-turn seat,top,4,4,bronze,K.Bronze,"bronze, two ramps inside",head_top,pocket,20x20x16
-HD-579,Rib,top,4,4,dark steel,K.Frame,"steel plate 22 mm and foot, welded",no run yet,two-hand,394x383x90
-HD-580,Taper pin 16,top,8,8,machined steel,K.Steel,"steel, ground, 1 in 50",no run yet,pocket,58x16x16
-HD-581,Crest block,top,1,1,machined steel,K.Steel,"steel, milled, thread M48",no run yet,two-hand,200x105x102
-HD-582,Crest arm,top,2,2,dark steel,K.Frame,"steel, forged",no run yet,two-hand,595x334x80
-HD-583,Pin 12,top,2,2,machined steel,K.Steel,"steel, slotted spring pin",no run yet,pocket,86x12x12
-HD-584,Rear tie,top,1,1,dark steel,K.Frame,"steel, forged beam with holes",no run yet,two-hand,1300x213x76
-HD-578-R,Side beam,top,1,1,dark steel,K.Frame,"steel, forged beam with holes",no run yet,crane,1030x224x80
-HD-578-L,Side beam,top,1,1,dark steel,K.Frame,"steel, forged beam with holes",no run yet,crane,1030x224x80
-HD-585-R,Front rib,top,1,1,dark steel,K.Frame,"steel plate 16 mm and three pads, welded",no run yet,hand,515x382x65
-HD-585-L,Front rib,top,1,1,dark steel,K.Frame,"steel plate 16 mm and three pads, welded",no run yet,hand,515x382x65
-HD-586,Roof bracket,top,4,4,dark steel,K.Frame,steel,no run yet,hand,106x81x44
-HD-587,Roof seat,top,6,6,machined steel,K.Steel,"steel, turned and milled, thread M10",no run yet,hand,75x40x34
-HD-592-R,Roof ledge,top,1,1,dark steel,K.Frame,"steel bar 26 x 12, bent; three feet welded on",no run yet,hand,1221x630x126
-HD-592-L,Roof ledge,top,1,1,dark steel,K.Frame,"steel bar 26 x 12, bent; three feet welded on",no run yet,hand,1221x630x126
-D-1040,Locating pin 10 x 40,top,2,2,machined steel,K.Steel,steel,Plain hardware,pocket,40x10x10
-N-20,Lock nut M20,top,6,6,machined steel,K.Steel,steel,Plain hardware,pocket,35x30x14
-HD-588,Ring post,top,6,6,dark steel,K.Frame,"steel, turned and milled",no run yet,hand,148x62x62
-HD-589-R,"Brow arm, long",top,1,1,dark steel,K.Frame,"steel, forged",no run yet,hand,506x145x124
-HD-589-L,"Brow arm, long",top,1,1,dark steel,K.Frame,"steel, forged",no run yet,hand,506x145x124
-HD-590-R,"Brow arm, short",top,1,1,dark steel,K.Frame,"steel, forged",no run yet,hand,215x189x110
-HD-590-L,"Brow arm, short",top,1,1,dark steel,K.Frame,"steel, forged",no run yet,hand,215x189x110
-HD-591-R,"Brow arm, middle",top,1,1,dark steel,K.Frame,"steel, forged",no run yet,hand,235x158x80
-HD-591-L,"Brow arm, middle",top,1,1,dark steel,K.Frame,"steel, forged",no run yet,hand,235x158x80
-HD-737,Neck plug shell,wiring,1,1,machined steel,K.Steel,"aluminium, turned",no run yet,hand,103x85x85
-HD-738,Wave spring,wiring,1,1,machined steel,K.Steel,spring steel,no run yet,pocket,85x85x8
+HD-579,Rib,top,4,4,dark steel,K.Frame,"steel plate 22 mm and foot, welded",head_arms,two-hand,394x383x90
+HD-580,Taper pin 16,top,8,8,machined steel,K.Steel,"steel, ground, 1 in 50",head_arms,pocket,58x16x16
+HD-581,Crest block,top,1,1,machined steel,K.Steel,"steel, milled, thread M48",head_arms,two-hand,200x105x102
+HD-582-R,Crest arm,top,1,1,dark steel,K.Frame,"steel, forged",head_arms,two-hand,595x334x80
+HD-582-L,Crest arm,top,1,1,dark steel,K.Frame,"steel, forged",head_arms,two-hand,595x334x80
+HD-583,Pin 12,top,2,2,machined steel,K.Steel,"steel, slotted spring pin",head_arms,pocket,86x12x12
+HD-584,Rear tie,top,1,1,dark steel,K.Frame,"steel, forged beam with holes",head_sills,two-hand,1300x213x76
+HD-578-R,Side beam,top,1,1,dark steel,K.Frame,"steel, forged beam with holes",head_sills,crane,1030x224x80
+HD-578-L,Side beam,top,1,1,dark steel,K.Frame,"steel, forged beam with holes",head_sills,crane,1030x224x80
+HD-585-R,Front rib,top,1,1,dark steel,K.Frame,"steel plate 16 mm and three pads, welded",head_sills,hand,515x515x65
+HD-585-L,Front rib,top,1,1,dark steel,K.Frame,"steel plate 16 mm and three pads, welded",head_sills,hand,515x515x65
+HD-586,Roof bracket,top,4,4,dark steel,K.Frame,steel,head_sills,hand,231x106x44
+HD-587,Roof seat,top,6,6,machined steel,K.Steel,"steel, turned and milled, thread M10",head_sills,hand,75x40x34
+HD-592-R,Roof ledge,top,1,1,dark steel,K.Frame,"steel bar 26 x 12, bent; three feet welded on",head_sills,hand,750x315x276
+HD-592-L,Roof ledge,top,1,1,dark steel,K.Frame,"steel bar 26 x 12, bent; three feet welded on",head_sills,hand,750x315x276
+D-1040,Locating pin 10 x 40,top,2,2,machined steel,K.Steel,steel,head_pins,pocket,40x10x10
+N-20,Lock nut M20,top,6,6,machined steel,K.Steel,steel,head_pins,pocket,35x30x14
+HD-588,Ring post,top,6,6,dark steel,K.Frame,"steel, turned and milled",head_sills,hand,148x62x62
+HD-589-R,"Brow arm, long",top,1,1,dark steel,K.Frame,"steel, forged",head_sills,hand,506x145x124
+HD-589-L,"Brow arm, long",top,1,1,dark steel,K.Frame,"steel, forged",head_sills,hand,506x145x124
+HD-590-R,"Brow arm, short",top,1,1,dark steel,K.Frame,"steel, forged",head_sills,hand,215x189x110
+HD-590-L,"Brow arm, short",top,1,1,dark steel,K.Frame,"steel, forged",head_sills,hand,215x189x110
+HD-591-R,"Brow arm, middle",top,1,1,dark steel,K.Frame,"steel, forged",head_sills,hand,235x158x80
+HD-591-L,"Brow arm, middle",top,1,1,dark steel,K.Frame,"steel, forged",head_sills,hand,235x158x80
+HD-737,Neck plug shell,wiring,1,1,machined steel,K.Steel,"aluminium, turned",head_socket,hand,103x85x85
+HD-738,Wave spring,wiring,1,1,machined steel,K.Steel,spring steel,head_socket,pocket,85x85x8
 HD-739,Coupling ring,wiring,1,1,ochre,K.Ochre,steel,head_wiring,hand,90x90x47
-HD-740,Ring stud,wiring,3,3,machined steel,K.Steel,hardened steel,no run yet,pocket,5x5x4
+HD-740,Ring stud,wiring,3,3,machined steel,K.Steel,hardened steel,head_socket,pocket,5x5x4
 HD-741,Grip,wiring,1,1,ochre,K.Ochre,plastic,head_wiring,hand,90x89x57
-HD-731,Neck cable,wiring,1,1,black rubber,K.Rubber,"copper and rubber, cut from the reel",no run yet,hand,689x524x503
+HD-731,Neck cable,wiring,1,1,black rubber,K.Rubber,"copper and rubber, cut from the reel",head_leads,hand,689x524x503
 HD-732,Cable boot,wiring,1,1,dark steel,K.Frame,rubber,head_wiring,pocket,52x46x46
-HD-733,Cable nut,wiring,3,3,dark steel,K.Frame,"aluminium, blackened",no run yet,hand,60x52x34
-HD-735,Plug pin,wiring,10,10,copper,K.Copper,"copper, silvered",no run yet,pocket,35x12x12
-HD-736,Five-pin insert,wiring,2,2,black rubber,K.Rubber,hard rubber,no run yet,pocket,77x77x35
-R-75,Spring ring Ø75,wiring,4,4,machined steel,K.Steel,spring steel,Plain hardware,pocket,79x79x2
-OR-080,Face seal Ø80,wiring,1,1,black rubber,K.Rubber,rubber,Plain hardware,pocket,83x83x2
-HD-734,Clamp half,wiring,6,6,bronze,K.Bronze,brass,no run yet,pocket,39x39x16
-HD-747,Head cable,wiring,1,1,black rubber,K.Rubber,"copper and rubber, cut from the reel",no run yet,hand,864x847x283
-HD-745,Socket ring nut,wiring,1,1,dark steel,K.Frame,"steel, blackened",no run yet,hand,92x80x8
-HD-746,Socket bracket,wiring,1,1,dark steel,K.Frame,"steel plate 8 and 6 mm, folded and welded",no run yet,hand,555x160x120
-HD-742,Socket body,wiring,1,1,machined steel,K.Steel,"stainless steel, turned",no run yet,hand,100x100x81
-HD-748,Box plug shell,wiring,1,1,machined steel,K.Steel,"aluminium, turned",no run yet,hand,83x83x74
-HD-744,Sprung contact,wiring,10,10,copper,K.Copper,"copper, silvered, with a spring inside",no run yet,pocket,27x10x10
-HD-743,Five-hole insert,wiring,2,2,black rubber,K.Rubber,hard rubber,no run yet,pocket,77x77x28
-HD-755,Signal box,wiring,1,1,dark steel,K.Frame,"aluminium, cast in one with its ribs",no run yet,two-hand,562x395x264
-HD-758,Snap post,wiring,4,4,off-white,K.Ivory,plastic,no run yet,pocket,20x10x10
-HD-756,Backplane,wiring,1,1,motor green,K.MotorGreen,glass fibre plastic with copper lines,no run yet,hand,343x332x3
-HD-757,Slot connector,wiring,4,4,dark steel,K.Frame,plastic with copper springs,no run yet,pocket,220x11x10
-HD-759,Guide frame,wiring,1,1,machined steel,K.Steel,aluminium sheet 3 mm,no run yet,hand,413x238x3
-HD-760,Board guide,wiring,6,6,off-white,K.Ivory,plastic,no run yet,pocket,190x20x12
-HD-770,Socket nose,wiring,1,1,dark steel,K.Frame,"aluminium, cast",no run yet,hand,170x107x50
-HD-775,Ribbon cable,wiring,1,1,copper,K.Copper,copper in plastic,no run yet,hand,158x68x18
-HD-773,Face spring,wiring,2,2,machined steel,K.Steel,spring steel,no run yet,pocket,22x10x10
-HD-771,Socket block,wiring,1,1,off-white,K.Ivory,hard plastic,no run yet,hand,110x30x18
-HD-772,Guide pin,wiring,2,2,machined steel,K.Steel,hardened steel,no run yet,pocket,40x8x8
-HD-774,Nose frame,wiring,1,1,ochre,K.Ochre,spring steel,no run yet,pocket,120x40x18
-HD-776,Inlet spring,wiring,1,1,machined steel,K.Steel,spring steel wire 3 mm,no run yet,pocket,100x84x3
-HD-777,Inlet wires,wiring,1,1,copper,K.Copper,copper in plastic,no run yet,hand,120x81x75
-HD-761,Clean-up board,wiring,2,2,motor green,K.MotorGreen,glass fibre plastic with copper lines,no run yet,hand,272x219x10
-HD-762,Joining board,wiring,1,1,motor green,K.MotorGreen,glass fibre plastic with copper lines,no run yet,hand,272x219x10
-HD-763,Picture chip,wiring,2,2,dark steel,K.Frame,"ceramic, sealed",no run yet,pocket,40x28x5
-HD-764,Joining chip,wiring,1,1,ochre,K.Ochre,"ceramic, sealed",no run yet,pocket,56x41x5
-HD-765,Chip cooler,wiring,3,3,machined steel,K.Steel,aluminium,no run yet,pocket,68x50x29
-HD-767,Heat sink,wiring,1,1,machined steel,K.Steel,aluminium,no run yet,hand,220x190x31
-HD-768,Heat pad,wiring,1,1,ochre,K.Ochre,soft rubber,no run yet,pocket,100x60x1
-HD-766,Power module,wiring,1,1,dark steel,K.Frame,"ceramic, sealed",no run yet,pocket,100x94x24
-HD-769,Module clip,wiring,1,1,machined steel,K.Steel,spring steel,no run yet,pocket,110x32x10
-HD-785,Fan housing,wiring,1,1,dark steel,K.Frame,"aluminium, cast",no run yet,hand,254x254x92
-HD-788,Fan bearing,wiring,2,2,machined steel,K.Steel,ball bearing steel,no run yet,pocket,22x22x7
-HD-786,Stator core,wiring,1,1,machined steel,K.Steel,"thin steel sheets, glued",no run yet,pocket,72x66x18
-HD-787,Fan coil,wiring,6,6,copper,K.Copper,copper wire in tape,no run yet,pocket,26x14x13
-HD-796,Fan cable,wiring,1,1,black rubber,K.Rubber,copper in rubber,no run yet,pocket,100x99x23
-HD-789,Rotor hub,wiring,1,1,dark steel,K.Frame,"steel, drawn",no run yet,hand,92x91x47
-HD-790,Fan shaft,wiring,1,1,machined steel,K.Steel,hardened steel,no run yet,pocket,56x8x8
-HD-791,Fan magnet,wiring,8,8,ochre,K.Ochre,magnet steel,no run yet,pocket,25x24x4
-HD-792,Fan blade,wiring,5,5,off-white,K.Ivory,plastic,no run yet,pocket,60x54x41
-HD-793,Hub cap,wiring,1,1,ochre,K.Ochre,plastic,no run yet,pocket,96x95x21
-R-08,Spring ring Ø8,wiring,1,1,machined steel,K.Steel,spring steel,Plain hardware,pocket,14x14x1
-HD-794,Grille,wiring,1,1,machined steel,K.Steel,"steel wire, welded",no run yet,hand,222x222x13
-HD-795,Rubber pull pin,wiring,4,4,red,K.Red,rubber,no run yet,pocket,42x16x16
-HD-778,Line lamp,wiring,3,3,motor green,K.MotorGreen,glass and copper,no run yet,pocket,23x12x12
-HD-779,Line lamp board,wiring,1,1,motor green,K.MotorGreen,plastic with copper lines,no run yet,pocket,210x100x43
-HD-781,Lid seal,wiring,1,1,black rubber,K.Rubber,soft rubber,no run yet,hand,424x395x2
-HD-783,Press pad,wiring,1,1,ochre,K.Ochre,soft rubber,no run yet,pocket,170x20x14
-HD-780,Box lid,wiring,1,1,dark steel,K.Frame,"aluminium, cast",no run yet,hand,424x395x29
-HD-782,Quarter-turn knob,wiring,2,2,ochre,K.Ochre,steel,no run yet,pocket,32x28x28
-W-08,Washer M8,wiring,4,4,machined steel,K.Steel,steel,Plain hardware,pocket,16x16x2
-HD-751,Earth strap,wiring,1,1,copper,K.Copper,"copper braid, tinned eyes",no run yet,hand,344x123x41
-L-08016,"Cap screw M8 x 16, low head",wiring,2,2,machined steel,K.Steel,steel,Plain hardware,pocket,20x13x13
-HD-750,Head cable clip,wiring,6,6,off-white,K.Ivory,plastic,no run yet,pocket,52x33x18
-H-06012,Cap screw M6 x 12,wiring,6,6,machined steel,K.Steel,steel,Plain hardware,pocket,18x10x10
+HD-733,Cable nut,wiring,3,3,dark steel,K.Frame,"aluminium, blackened",head_socket,hand,60x52x34
+HD-735,Plug pin,wiring,10,10,copper,K.Copper,"copper, silvered",head_socket,pocket,35x12x12
+HD-736,Five-pin insert,wiring,2,2,black rubber,K.Rubber,hard rubber,head_socket,pocket,77x77x35
+R-75,Spring ring Ø75,wiring,4,4,machined steel,K.Steel,spring steel,head_rings_stock,pocket,79x79x2
+OR-080,Face seal Ø80,wiring,1,1,black rubber,K.Rubber,rubber,head_rings_stock,pocket,83x83x2
+HD-734,Clamp half,wiring,6,6,bronze,K.Bronze,brass,head_socket,pocket,39x39x16
+HD-747,Head cable,wiring,1,1,black rubber,K.Rubber,"copper and rubber, cut from the reel",head_leads,hand,864x847x283
+HD-745,Socket ring nut,wiring,1,1,dark steel,K.Frame,"steel, blackened",head_socket,hand,92x80x8
+HD-746,Socket bracket,wiring,1,1,dark steel,K.Frame,"steel plate 8 and 6 mm, folded and welded",head_socket,hand,555x160x120
+HD-742,Socket body,wiring,1,1,machined steel,K.Steel,"stainless steel, turned",head_socket,hand,100x100x81
+HD-748,Box plug shell,wiring,1,1,machined steel,K.Steel,"aluminium, turned",head_socket,hand,83x83x74
+HD-744,Sprung contact,wiring,10,10,copper,K.Copper,"copper, silvered, with a spring inside",head_socket,pocket,27x10x10
+HD-743,Five-hole insert,wiring,2,2,black rubber,K.Rubber,hard rubber,head_socket,pocket,77x77x28
+HD-755,Signal box,wiring,1,1,dark steel,K.Frame,"aluminium, cast in one with its ribs",head_signal,two-hand,562x395x264
+HD-758,Snap post,wiring,4,4,off-white,K.Ivory,plastic,head_signal,pocket,20x10x10
+HD-756,Backplane,wiring,1,1,motor green,K.MotorGreen,glass fibre plastic with copper lines,head_signal,hand,343x332x3
+HD-757,Slot connector,wiring,4,4,dark steel,K.Frame,plastic with copper springs,head_signal,pocket,220x11x10
+HD-759,Guide frame,wiring,1,1,machined steel,K.Steel,aluminium sheet 3 mm,head_signal,hand,413x238x3
+HD-760,Board guide,wiring,6,6,off-white,K.Ivory,plastic,head_signal,pocket,190x20x12
+HD-770,Socket nose,wiring,1,1,dark steel,K.Frame,"aluminium, cast",head_inlet,hand,170x107x50
+HD-775,Ribbon cable,wiring,1,1,copper,K.Copper,copper in plastic,head_inlet,hand,158x68x18
+HD-773,Face spring,wiring,2,2,machined steel,K.Steel,spring steel,head_inlet,pocket,22x10x10
+HD-771,Socket block,wiring,1,1,off-white,K.Ivory,hard plastic,head_inlet,hand,110x30x18
+HD-772,Guide pin,wiring,2,2,machined steel,K.Steel,hardened steel,head_inlet,pocket,40x8x8
+HD-774,Nose frame,wiring,1,1,ochre,K.Ochre,spring steel,head_inlet,pocket,120x40x18
+HD-776,Inlet spring,wiring,1,1,machined steel,K.Steel,spring steel wire 3 mm,head_inlet,pocket,100x84x3
+HD-777,Inlet wires,wiring,1,1,copper,K.Copper,copper in plastic,head_inlet,hand,120x81x75
+HD-761,Clean-up board,wiring,2,2,motor green,K.MotorGreen,glass fibre plastic with copper lines,head_cards,hand,272x219x10
+HD-762,Joining board,wiring,1,1,motor green,K.MotorGreen,glass fibre plastic with copper lines,head_cards,hand,272x219x10
+HD-763,Picture chip,wiring,2,2,dark steel,K.Frame,"ceramic, sealed",head_cards,pocket,40x28x5
+HD-764,Joining chip,wiring,1,1,ochre,K.Ochre,"ceramic, sealed",head_cards,pocket,56x41x5
+HD-765,Chip cooler,wiring,3,3,machined steel,K.Steel,aluminium,head_cards,pocket,68x50x29
+HD-767,Heat sink,wiring,1,1,machined steel,K.Steel,aluminium,head_cards,hand,220x190x31
+HD-768,Heat pad,wiring,1,1,ochre,K.Ochre,soft rubber,head_cards,pocket,100x60x1
+HD-766,Power module,wiring,1,1,dark steel,K.Frame,"ceramic, sealed",head_cards,pocket,100x94x24
+HD-769,Module clip,wiring,1,1,machined steel,K.Steel,spring steel,head_cards,pocket,110x32x10
+HD-785,Fan housing,wiring,1,1,dark steel,K.Frame,"aluminium, cast",head_fan,hand,254x254x92
+HD-788,Fan bearing,wiring,2,2,machined steel,K.Steel,ball bearing steel,head_fan,pocket,22x22x7
+HD-786,Stator core,wiring,1,1,machined steel,K.Steel,"thin steel sheets, glued",head_fan,pocket,72x66x18
+HD-787,Fan coil,wiring,6,6,copper,K.Copper,copper wire in tape,head_fan,pocket,26x14x13
+HD-796,Fan cable,wiring,1,1,black rubber,K.Rubber,copper in rubber,head_fan,pocket,100x99x23
+HD-789,Rotor hub,wiring,1,1,dark steel,K.Frame,"steel, drawn",head_fan,hand,92x91x47
+HD-790,Fan shaft,wiring,1,1,machined steel,K.Steel,hardened steel,head_fan,pocket,56x8x8
+HD-791,Fan magnet,wiring,8,8,ochre,K.Ochre,magnet steel,head_fan,pocket,25x24x4
+HD-792,Fan blade,wiring,5,5,off-white,K.Ivory,plastic,head_fan,pocket,60x54x41
+HD-793,Hub cap,wiring,1,1,ochre,K.Ochre,plastic,head_fan,pocket,96x95x21
+R-08,Spring ring Ø8,wiring,1,1,machined steel,K.Steel,spring steel,head_rings_stock,pocket,14x14x1
+HD-794,Grille,wiring,1,1,machined steel,K.Steel,"steel wire, welded",head_fan,hand,222x222x13
+HD-795,Rubber pull pin,wiring,4,4,red,K.Red,rubber,head_fan,pocket,42x16x16
+HD-778,Line lamp,wiring,3,3,motor green,K.MotorGreen,glass and copper,head_signal,pocket,23x12x12
+HD-779,Line lamp board,wiring,1,1,motor green,K.MotorGreen,plastic with copper lines,head_signal,pocket,210x100x43
+HD-781,Lid seal,wiring,1,1,black rubber,K.Rubber,soft rubber,head_signal,hand,424x395x2
+HD-783,Press pad,wiring,1,1,ochre,K.Ochre,soft rubber,head_signal,pocket,170x20x14
+HD-780,Box lid,wiring,1,1,dark steel,K.Frame,"aluminium, cast",head_signal,hand,424x395x29
+HD-782,Quarter-turn knob,wiring,2,2,ochre,K.Ochre,steel,head_signal,pocket,32x28x28
+W-08,Washer M8,wiring,4,4,machined steel,K.Steel,steel,head_rings_stock,pocket,16x16x2
+HD-751,Earth strap,wiring,1,1,copper,K.Copper,"copper braid, tinned eyes",head_leads,hand,344x123x41
+L-08016,"Cap screw M8 x 16, low head",wiring,2,2,machined steel,K.Steel,steel,head_bolts,pocket,20x13x13
+HD-750,Head cable clip,wiring,6,6,off-white,K.Ivory,plastic,head_leads,pocket,52x33x18
+H-06012,Cap screw M6 x 12,wiring,6,6,machined steel,K.Steel,steel,head_bolts,pocket,18x10x10
+HD-661,Range finder foot,range,1,1,dark steel,K.Frame,"aluminium, milled, black",head_mast,hand,136x125x80
+HD-662,Socket,range,1,1,motor green,K.MotorGreen,"plastic, contacts inside",head_mast,pocket,36x36x31
+HD-664,Buffer,range,2,2,black rubber,K.Rubber,rubber,head_mast,pocket,10x10x10
+HD-667,Hinge bush,range,2,2,bronze,K.Bronze,bronze,head_mast,pocket,19x19x9
+HD-665-R,Counter-spring,range,1,1,machined steel,K.Steel,"spring steel wire 3 mm, six turns",head_mast,pocket,99x38x18
+HD-665-L,Counter-spring,range,1,1,machined steel,K.Steel,"spring steel wire 3 mm, six turns",head_mast,pocket,99x38x18
+HD-666,Mast base,range,1,1,dark steel,K.Frame,"aluminium, milled, black",head_mast,hand,104x85x26
+HD-668,Hinge pin,range,1,1,machined steel,K.Steel,"steel, ground",head_mast,pocket,85x14x14
+HD-671,Catch sleeve,range,1,1,machined steel,K.Steel,steel,head_mast,pocket,24x17x17
+HD-670,Mast catch spring,range,1,1,machined steel,K.Steel,spring steel,head_mast,pocket,15x9x9
+HD-669,Catch bolt,range,1,1,machined steel,K.Steel,hardened steel,head_mast,pocket,39x10x10
+HD-672,Mast release knob,range,1,1,ochre,K.Ochre,"aluminium, knurled",head_mast,pocket,17x17x10
+HD-673,Mast tube,range,2,2,machined steel,K.Steel,aluminium tube 16 by 2,head_mast,pocket,390x16x16
+HD-674,Rung,range,2,2,dark steel,K.Frame,"aluminium, black",head_mast,pocket,85x26x14
+HD-675,Top block,range,1,1,dark steel,K.Frame,"aluminium, milled, black",head_mast,pocket,112x62x30
+HD-676,Sender tube,range,1,1,dark steel,K.Frame,"aluminium, turned, black",head_prism,pocket,78x29x29
+HD-677,Sender glass,range,2,2,blue glass,K.BlueGlass,glass,head_prism,pocket,16x16x6
+HD-678,Sender spacer,range,2,2,bronze,K.Bronze,brass tube,head_prism,pocket,17x16x16
+HD-679,Sender lamp,range,1,1,motor green,K.MotorGreen,"plastic board, diode in a brass can",head_prism,pocket,34x20x20
+HD-680,Receiver tube,range,1,1,dark steel,K.Frame,"aluminium, turned, black",head_prism,pocket,73x43x43
+HD-681,Receiver glass,range,1,1,blue glass,K.BlueGlass,glass,head_prism,pocket,36x36x14
+HD-682,Receiver spacer,range,1,1,bronze,K.Bronze,brass tube,head_prism,pocket,36x36x26
+HD-683,Filter,range,1,1,red,K.Red,"glass, dark red",head_prism,pocket,36x36x4
+HD-684,Catcher,range,1,1,motor green,K.MotorGreen,"plastic board, chip",head_prism,pocket,43x43x21
+HD-685,Lens plate,range,1,1,dark steel,K.Frame,"aluminium, milled",head_finder,hand,157x71x34
+HD-686,Ball ring,range,1,1,ochre,K.Ochre,brass,head_finder,pocket,29x29x4
+HD-690,Aiming bracket,range,1,1,dark steel,K.Frame,"aluminium, milled",head_finder,pocket,64x50x38
+HD-691,Aiming spring,range,1,1,machined steel,K.Steel,spring steel,head_finder,pocket,9x7x7
+HD-692,Aiming screw,range,1,1,ochre,K.Ochre,"brass, knurled",head_finder,pocket,23x18x18
+HD-687,Prism bearing,range,1,1,machined steel,K.Steel,steel,head_prism,pocket,39x39x6
+HD-688,"Prism ring, 54 teeth",range,1,1,bronze,K.Bronze,"bronze, teeth cut",head_prism,pocket,56x56x22
+HD-689,Prism,range,1,1,blue glass,K.BlueGlass,"glass, ground to a wedge",head_prism,pocket,29x29x8
+R-30,Spring ring 30,range,1,1,machined steel,K.Steel,spring steel,head_rings_stock,pocket,30x30x1
+HD-694,Range finder housing,range,1,1,dark steel,K.Frame,"aluminium, cast, painted dark grey",head_finder,hand,208x194x80
+HD-695,Measuring board,range,1,1,motor green,K.MotorGreen,"plastic board, chips",head_finder,pocket,124x62x14
+HD-693,Short cable,range,1,1,motor green,K.MotorGreen,plastic round copper,head_finder,pocket,74x31x7
+HD-693-M,Short cable,range,1,1,motor green,K.MotorGreen,plastic round copper,head_finder,pocket,99x29x5
+HD-693-C,Short cable,range,1,1,motor green,K.MotorGreen,plastic round copper,head_finder,pocket,74x33x9
+HD-698,Front frame,range,1,1,dark steel,K.Frame,"aluminium, milled, black",head_finder,hand,194x80x15
+HD-696,Window seal,range,1,1,black rubber,K.Rubber,"rubber, moulded",head_finder,pocket,154x58x10
+HD-697,Window,range,1,1,blue glass,K.BlueGlass,"glass, nearly black",head_finder,pocket,146x50x4
+OR-1502,Round seal 150,range,1,1,black rubber,K.Rubber,rubber,head_rings_stock,pocket,142x72x3
+HD-663,Mast cable,range,1,1,motor green,K.MotorGreen,plastic round copper,head_mast,pocket,514x72x22
+HD-699,Range finder rear cap,range,1,1,off-white,K.Ivory,"aluminium, cast",head_finder,pocket,172x80x12

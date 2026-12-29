@@ -96,17 +96,18 @@ def screw(p, d, dia, l):
 cheek = [prism([(-.46, CZ[0]+.045), (-.40, CZ[0]), (.40, CZ[0]), (.46, CZ[0]+.045), (.46, 17.306), (.425, CZ[1]), (-.425, CZ[1]), (-.46, 17.306)], "y", G, G+.012)]
 RS = {w: S["high", w].c for w in ("side", "rear", "front")}
 BK = [((RS["side"][0], BY[0]+.023), 1), ((-RS["side"][0], BY[0]+.023), 1), ((RS["rear"][0], BY[1]-.023), -1), ((-RS["rear"][0], BY[1]-.023), -1)]        # roof brackets: foot of each on its cheek, which way it looks
-BKZ = (17.238, 17.262); LFZ = 17.314; FRX = (.107, .165); FRS = (.147, (17.255, 17.303))
+LEDGE_X = bowl.ROW[2][0]-.017  # one pair of taps fits both feet, including the rear diagonal
+BKZ = (17.237, 17.257); LFZ = 17.314; FRX = (.107, .165); FRS = (.147, (17.255, 17.303))
 Y1 = (0, 1, 0); Y9 = (0, -1, 0)
 drill = [rod((x, 0, KB[1]), Y1, .05, .0084, m=12) for x in (.028, -.028)]+[rod((k*x, 0, 17.275), Y1, .05, .0080, m=16) for k in (1, -1) for x in TP]+[rod((k*x, 0, 17.275), Y1, .05, .026) for k in (1, -1) for x in (.215, .280)]
-own = [rod((k*x, 0, z), Y1, .05, .005, m=12) for k in (1, -1) for x, zs in ((FRS[0], FRS[1]), (RS["side"][0], BKZ), (RS["rear"][0], BKZ), (bowl.ROW[2][0]-.022, (LFZ,)), (bowl.ROW[2][0]+.006, (LFZ,)), (.272, (LFZ,)), (.300, (LFZ,))) for z in zs]
+own = [rod((k*x, 0, z), Y1, .05, .005, m=12) for k in (1, -1) for x, zs in ((FRS[0], FRS[1]), (RS["side"][0], BKZ), (RS["rear"][0], BKZ), (LEDGE_X-.014, (LFZ,)), (LEDGE_X+.014, (LFZ,))) for z in zs]
 BACK = ((-1, 0, 0), (0, -1, 0), (0, 0, 1))                       # half a turn about Z
 pose(add("HD-575", "Beam cheek", "beams", cheek, "Two of them are one cross beam; the head hangs from it", "Two bolts through the lifting block", "It lies on the bench", way=[(0, .12, 0)], cut=drill+own, carry="two-hand", made="steel plate 12 mm, S355, cut and drilled"), [((0, y, 0), r) for y in BY for r in (kit.I3, BACK)])
-add("HD-576", "Lifting block", "beams", [prism([(-.095, 17.350), (-.080, CZ[1]), (.080, CZ[1]), (.095, 17.350), (.095, 17.390), (-.095, 17.390)], "y", -.045, .045), box(-.055, .055, -G, G, 17.225, CZ[1]+.002)], "Takes a lifting eye M30; the whole head hangs from two", "Two bolts through both cheeks", "Its shoulders lie on the cheeks", way=[(0, 0, .14)],
-    cut=[rod((0, 0, 17.342), Z, .06, .015)]+[rod((k*.075, 0, 17.374), Z, .03, .010) for k in (1, -1)]+[rod((k*.028, -.05, KB[1]), Y1, .1, .0084, m=12) for k in (1, -1)], at=[(0, y, 0) for y in BY], carry="two-hand", mat="steel", made="steel, milled, thread M30")
+add("HD-576", "Lifting block", "beams", [prism([(-.095, 17.350), (-.080, CZ[1]), (.080, CZ[1]), (.095, 17.350), (.095, 17.360), (-.095, 17.360)], "y", -.023, .023), box(-.055, .055, -G, G, 17.225, 17.475), box(-.095, .095, -.045, .045, 17.470, 17.540)], "Takes a lifting eye M30; the whole head hangs from two", "Two bolts through both cheeks", "Its shoulders lie on the cheeks", way=[(0, 0, .14)],
+    cut=[rod((0, 0, 17.492), Z, .06, .015)]+[rod((k*.075, 0, 17.524), Z, .03, .010) for k in (1, -1)]+[rod((k*.028, -.05, KB[1]), Y1, .1, .0084, m=12) for k in (1, -1)], at=[(0, y, 0) for y in BY], carry="two-hand", mat="steel", made="steel, milled, thread M30")
 add("H-16060", "Cap screw M16 x 60", "beams", screw((KB[0], .023, KB[1]), Y9, 16, 60), "Carries a quarter of the head", "Nut", "Its hole", way=[(0, .09, 0)], at=[(dx, y, 0) for y in BY for dx in (0, -.056)], carry="pocket", tool="torque wrench", mat="steel")
 add("N-16", "Nut M16", "beams", [kit.hexa((KB[0], -.0231, KB[1]), Y9, .013, .024)], "Shuts the beam", "Thread", "Its thread", way=[(0, -.07, 0)], cut=[rod((KB[0], 0, KB[1]), Y9, .05, .008, m=12)], at=[(dx, y, 0) for y in BY for dx in (0, -.056)], carry="pocket", tool="spanner", mat="steel")
-add("HD-577", "Quarter-turn seat", "beams", [rod((.075, 0, 17.3741), Z, .0056, .0099, .0082), rod((.075, 0, 17.3796), Z, .0103, .0099, .0053)], "Catches the ears of the lid's stud (HD-208)", "Pressed in", "Its bevel", way=[(0, 0, .08)], cut=[box(.0670, .0830, -.0029, .0029, 17.379, 17.40)], at=[(dx, y, 0) for y in BY for dx in (0, -.15)], carry="pocket", tool="mallet", mat="brass", made="bronze, two ramps inside")
+add("HD-577", "Quarter-turn seat", "beams", [rod((.075, 0, 17.5241), Z, .0056, .0099, .0082), rod((.075, 0, 17.5296), Z, .0103, .0099, .0053)], "Catches the ears of the lid's stud (HD-208)", "Pressed in", "Its bevel", way=[(0, 0, .08)], cut=[box(.0670, .0830, -.0029, .0029, 17.529, 17.55)], at=[(dx, y, 0) for y in BY for dx in (0, -.15)], carry="pocket", tool="mallet", mat="brass", made="bronze, two ramps inside")
 # ==== sills and arches ================================================================================================
 SX, US = .68, -.073; CAPS = {"front": [(.745, .335), (.745, .385)], "rear": [(.61, -.605), (.61, -.555)]}
 RY = [y+k*.031 for y in BY for k in (1, -1)]                     # rib foot screws
@@ -125,6 +126,9 @@ add("HD-581", "Crest block", "crest", [prism([face(-.050), face(.054), (.500, 16
     cut=[rod(go(F, AX, -.05), AX, .2, .024)]+[rod((k*.05, .540, 16.900), (k, 0, 0), .06, .0201) for k in (1, -1)]+[rod((k*.077, .540, 16.84), Z, .13, .0060, m=12) for k in (1, -1)], carry="two-hand", mat="steel", made="steel, milled, thread M48")
 EAR = (.262, .412, .630)                                         # the ear for ring post and brow arm: X from, to, front
 arm = ibeam(A0, A1, BASE, DECK)+[rod((.13, .540, 16.900), (-1, 0, 0), .075, .020), box(.104, .150, .514, .562, 16.876, 16.924), box(.638, .650, .296, .400, BASE, DECK), box(EAR[0], EAR[1], .465, EAR[2], DECK-.014, DECK), box(.272, .328, .49, EAR[2], BASE+.02, DECK-.001), box(EAR[0], EAR[1], EAR[2]-.022, EAR[2], 16.872, DECK), box(.395, .407, .46, EAR[2], 16.885, DECK-.001), box(.130, .165, on(.147)-.025, on(.147)+.025, DECK-.022, DECK)]
+# The offset arm and its pin holes have a definite hand.
+kit.ONE_SHAPE.discard("HD-582")  # inherited exception for the backpack drawing of that number
+kit.HANDED_ALSO.add("HD-582")
 add("HD-582", "Crest arm", "crest", arm, "Ties crest block and sill; its ear bears the ring and the brow", "Spigot with a pin; two screws into the side beam", "Its spigot, in the block", way=[(.10, 0, 0)],
     cut=[rod((.077, .540, 16.84), Z, .13, .0060, m=12)]+[c for y in SIDE["front"] for c in hole((.638, y, 16.900), (-1, 0, 0), 10)]+[rod((.30, S["low", "front"].c[1]+US, DECK-.032), Z, .05, .010, m=16)]+[rod((x, EAR[2]+.01, 16.900), Y9, .024, .005, m=12) for x in (.337, .393)]+[rod((x, y, DECK-.018), Z, .05, .005, m=12) for x, y in ((.139, .533), (.160, .533))]
     +[rod((x, on(x)-.05, 16.900), Y1, .1, .020) for x in (.205, .45, .51)], mirror="x", carry="two-hand", made="steel, forged")
@@ -142,25 +146,35 @@ for w, v in SIDE.items():
 add("C-12030@rib", "Cap screw M12 x 30", "sills", screw((SX, 0, 16.956), DOWN, 12, 30), "Ties a rib to its side beam", "Thread", "Its thread", way=[(0, 0, .07)], at=[(0, y, 0) for y in RY], mirror="x", carry="pocket", tool="torque wrench", mat="steel")
 C = RS["front"]; ch = BY[0]+.023
 P1 = [[(.513, 16.950), (.553, 16.950), (.455, 17.200), (.412, 17.185)], [(.412, 17.185), (.455, 17.200), (.375, 17.304), (.320, 17.262)], [(ch+.01, 17.255), (.320, 17.262), (.375, 17.304), (ch+.01, 17.304)]]
-add("HD-585", "Front rib", "roof", [prism(q, "x", FRX[0], FRX[0]+.016) for q in P1]+[box(FRX[0], .172, .508, .558, DECK, DECK+.012), box(FRX[0], .172, C[1]-.026, C[1]+.030, 17.293, 17.305), box(*FRX, ch, ch+.014, 17.236, 17.322)], "Runs over the forehead from the crest beam to the front beam and bears the upper ring", "Two screws at each end", "It stands on the crest arm", way=[(0, .02, .16)],
-    cut=[c for p in ((.139, .533, DECK+.012), (.160, .533, DECK+.012)) for c in hole(p, Z, 10)]+[c for z in FRS[1] for c in hole((FRS[0], ch+.014, z), Y1, 10)]+[rod((C[0], C[1], 17.28), Z, .04, .0084, m=12)]+[rod((.10, y, z), (1, 0, 0), .04, r) for y, z, r in ((bowl.ROW[4][1]+.006, 17.284, .005), (.515, 17.00, .011), (.487, 17.07, .012), (.460, 17.135, .013), (.24, 17.280, .013), (.17, 17.280, .013))], mirror="x", carry="hand", made="steel plate 16 mm and three pads, welded")
+add("HD-585", "Front rib", "roof", [prism(q, "x", FRX[0], FRX[0]+.016) for q in P1]+[box(FRX[0], .123, C[1]-.026, C[1]+.030, 17.275, 17.448)]+[box(FRX[0], .172, .508, .558, DECK, DECK+.012), box(FRX[0], .172, C[1]-.026, C[1]+.030, 17.443, 17.455), box(*FRX, ch, ch+.014, 17.236, 17.322)], "Runs over the forehead from the crest beam to the front beam and bears the upper ring", "Two screws at each end", "It stands on the crest arm", way=[(0, .02, .16)],
+    cut=[c for p in ((.139, .533, DECK+.012), (.160, .533, DECK+.012)) for c in hole(p, Z, 10)]+[c for z in FRS[1] for c in hole((FRS[0], ch+.014, z), Y1, 10)]+[rod((C[0], C[1], 17.43), Z, .04, .0084, m=12)]+[rod((.10, y, z), (1, 0, 0), .04, r) for y, z, r in ((bowl.ROW[4][1]+.006, 17.284, .005), (.515, 17.00, .011), (.487, 17.07, .012), (.460, 17.135, .013), (.265, 17.280, .013), (.17, 17.280, .013))], mirror="x", carry="hand", made="steel plate 16 mm and three pads, welded")
 add("L-10020@ff", "Cap screw M10 x 20, low head", "roof", low((.139, .533, DECK+.012), Z, 10, 20), "Ties the front rib down", "Thread", "Its thread", way=[(0, 0, .06)], at=[(0, 0, 0), (.021, 0, 0)], mirror="x", carry="pocket", tool="driver", mat="dark", label=False)
 add("L-10020@ft", "Cap screw M10 x 20, low head", "roof", low((FRS[0], ch+.014, FRS[1][0]), Y1, 10, 20), "Ties the front rib to the beam", "Thread", "Its thread", way=[(0, .06, 0)], at=[(0, 0, 0), (0, 0, FRS[1][1]-FRS[1][0])], mirror="x", carry="pocket", tool="driver", mat="dark", label=False)
 # ==== the upper ring's seats ==========================================================================================
-SHELF = 17.305
-pose(add("HD-586", "Roof bracket", "arches", [box(-.022, .022, 0, .014, 17.224, SHELF), box(-.022, .022, 0, .106, SHELF-.012, SHELF)]+[chunk([(x, y, z) for x in (k*.0185, k*.022) for y, z in ((.012, 17.235), (.012, 17.295), (.098, 17.295))]) for k in (1, -1)], "Carries a roof seat beside its beam", "Two screws into the cheek", "A hand, until its first screw", way=[(0, .08, 0)],
-    cut=[box(-.0084, .0084, .028, .096, 17.28, 17.32)]+[c for z in BKZ for c in hole((0, .014, z), Y1, 10)]), [((x, y, 0), kit.I3 if k > 0 else BACK) for (x, y), k in BK])
+SHELF = 17.455
+pose(add("HD-586", "Roof bracket", "arches", [box(-.022, .022, 0, .014, 17.224, SHELF), box(-.022, .022, 0, .106, SHELF-.012, SHELF)]+[chunk([(x, y, z) for x in (k*.0185, k*.022) for y, z in ((.012, 17.235), (.012, 17.445), (.098, 17.445))]) for k in (1, -1)], "Carries a roof seat beside its beam", "Two screws into the cheek", "A hand, until its first screw", way=[(0, .08, 0)],
+    cut=[rod((x,-.001,17.275),Y1,.009,.009,m=16) for x in (TP[1]-RS["side"][0],RS["side"][0]-TP[1])]+[box(-.0084, .0084, .028, .096, 17.43, 17.47)]+[c for z in BKZ for c in hole((0, .014, z), Y1, 10)]), [((x, y, 0), kit.I3 if k > 0 else BACK) for (x, y), k in BK])
 pose(add("L-10020@rb", "Cap screw M10 x 20, low head", "arches", low((0, .014, BKZ[0]), Y1, 10, 20), "Ties the bracket to its beam", "Thread", "Its thread", way=[(0, .10, 0)], carry="pocket", tool="driver", mat="dark", label=False), [((x, y, dz), kit.I3 if k > 0 else BACK) for (x, y), k in BK for dz in (0, BKZ[1]-BKZ[0])])
 hi = [S["high", w].pose(k) for w in RS for k in (1, -1)]
 pose(add("HD-587", "Roof seat", "roof", [rod((0, -.020, 0), Y1, .040, R, m=24), box(-.017, .017, -.020, .020, -.030, 0), rod((0, 0, -.030), DOWN, .030, .008, m=12)], "Its round nose bears the upper ring from inside", "Its stem, through the shelf, with a nut", "It stands on the shelf", way=[(0, 0, .10)], cut=[rod((-.009*math.cos(FLAT), 0, -.009*math.sin(FLAT)), (math.cos(FLAT), 0, math.sin(FLAT)), .06, .005, m=12)], mat="steel", made="steel, turned and milled, thread M10"), hi)
 pose(add("N-16@seat", "Nut M16", "roof", [kit.hexa((0, 0, -.0425), DOWN, .013, .024)], "Holds the roof seat", "Thread", "Its thread", way=[(0, 0, -.022)], cut=[rod((0, 0, 0), DOWN, .08, .008, m=12)], carry="pocket", tool="spanner", mat="steel", label=False), hi)
 # ==== the roof plate's ledge ==========================================================================================
-LZ = (17.378, 17.390); LIN, LOUT = bowl.up(17.400, .044), bowl.up(17.400, .018)          # 26 wide, 10 inside the upper ring; the screws' row runs down its middle
+LZ = (17.528, 17.540); LIN, LOUT = bowl.up(17.550, .044), bowl.up(17.550, .018)          # 26 wide, 10 inside the upper ring; the screws' row runs down its middle
 def ledge():
     I = [(.112, LIN[0][1]), *LIN[1:5], (.006, LIN[5][1])]; O = [(.112, LOUT[0][1]), *LOUT[1:5], (.006, LOUT[5][1])]
     return [chunk([(*p, z) for p in (I[i], I[i+1], O[i], O[i+1]) for z in LZ]) for i in range(5)]
-LF = [((bowl.ROW[2][0]-.008, BY[0]-.023), (0, -1, 0)), ((.286, BY[1]+.023), (0, 1, 0))]                      # its feet on the beams: place on the cheek, way out
-foot_ = lambda p, n: box(p[0]-.026, p[0]+.026, *sorted((p[1]+n[1]*.0002, p[1]+n[1]*.014)), 17.288, LZ[0]+.001)
+LF = [((LEDGE_X, BY[0]-.023), (0, -1, 0)), ((LEDGE_X, BY[1]+.023), (0, 1, 0))]                      # its feet on the beams: place on the cheek, way out
+def foot_(p, n):
+    # Narrow the rear upright above its two screws to clear the sloping HD-212 corner.
+    x, y = p
+    high = LZ[0]+.001
+    outside = x+.026
+    profile = [(x-.026,17.288), (outside,17.288)]
+    if n[1]>0:
+        profile.append((outside,17.350))
+        outside = x+.006
+    return prism(profile+[(outside,high),(x-.026,high)], "y",
+                 *sorted((y+n[1]*.0002,y+n[1]*.014)))
 LT = (.123, bowl.ROW[4][1]+.006, 17.284)                         # and on the front rib
 lheads = [((p[0]+dx, p[1]+n[1]*.014, LFZ), n) for p, n in LF for dx in (-.014, .014)]+[((LT[0]+.014, LT[1], LT[2]), (1, 0, 0))]
 add("HD-592", "Roof ledge", "ledge", ledge()+[foot_(*f) for f in LF]+[box(LT[0]+.0002, LT[0]+.014, LT[1]-.026, LT[1]+.014, 17.264, LZ[0]+.001)], "Bears the roof plate all round, 26 wide", "Three feet: two screws into each beam, one into the front rib", "Its feet, between the beams", way=[(0, 0, .16)],
@@ -223,7 +237,7 @@ def stand_ins():
     return out+rails+[mast]+[box(-.67, .67, -.02, 1.0, 16.14, 16.46), box(-.30, .30, -.64, -.10, 16.14, 16.42)]+foot+rim
 fits = [("HD-577", "HD-576", "pressed in"), ("HD-580", "HD-579", "taper pin"), ("HD-580", "HD-575", "taper pin"), ("HD-583", "HD-581", "spring pin"), ("HD-583", "HD-582", "spring pin")]
 LOADS = [(side+" arms", page, [q for p in P if p.page == side for q in p.placed if (q.lo[1]>0)==front], [IN if front else HUG]) for side,page in (("right","hangr"),("left","hangl")) for front in (True,False)]+[("the top", "down", [q for p in P if p.page in TOPPAGES for q in p.placed], [(0, 0, .30)])]
-SUB = Sub("top", "Top and armour seats", (570, 599), [-1.10, 1.10, -1.10, .95, 16.05, 17.40], pages, P, fits=fits, fixed=stand_ins(), view=(-32, 26), loads=LOADS)
+SUB = Sub("top", "Top and armour seats", (570, 599), [-1.10, 1.10, -1.10, .95, 16.05, 17.55], pages, P, fits=fits, fixed=stand_ins(), view=(-32, 26), loads=LOADS)
 MEETS = []
 # How thick each joint is, screw by screw: (screw, outer metal along the screw under its head, thread it has in the frame), metres. L-10030 reaches .0355 below the top of its head, the head takes .0055.
 def grip(p, d, solids, deep=.0055):
@@ -247,7 +261,7 @@ def lips():
                 if any(u-.010 < q[2] < v+.010 for u, v in (bowl.LOW, bowl.HIGH)): continue
                 out += [(q[0]-q[0]/m*d, q[1]-q[1]/m*d, q[2]) for d in (.010, .020, .030)]
     J = [j/24 for j in range(25)]
-    out += [(.30*k, y+a, z) for k in J for y in (-.13, -.27) for a in (-.0065, 0, .0065) for z in (17.379, 17.385)]                                    # two ribs under the roof plate
+    out += [(.27*k, y+a, z) for k in J for y in (-.13, -.27) for a in (-.0065, 0, .0065) for z in (17.529, 17.535)]                                    # two ribs under the roof plate
     for i in range(5):                                                                                                                              # a rib along the knee's middle
         u, v = c.out[1][i], c.out[1][i+1]; n = kit._unit((v[1]-u[1], u[0]-v[0], 0)); n = n if n[0]*u[0]+n[1]*u[1] < 0 else tuple(-e for e in n)
         out += [(u[0]+(v[0]-u[0])*k+n[0]*d, u[1]+(v[1]-u[1])*k+n[1]*d, u[2]+a) for k in J for d in (.012, .020, .029) for a in (-.006, .006)]

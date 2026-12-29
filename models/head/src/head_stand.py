@@ -6,8 +6,11 @@ from head import *
 r = Run('head_stand')
 
 
-def bevel(o,mm,select):
-    r.body(o)
+def bevel(o,mm,select,profile=None):
+    if profile is None:
+        r.body(o)
+    else:
+        r.swap(o,r.solid("prism",profile,"x",-.04,.04,on=o))
     bm=bmesh.new()
     bm.from_mesh(o.data)
     bm.normal_update()
@@ -48,7 +51,7 @@ def flange(o):
 
 def pilot(o):
     turned_stock(o,(0,0,15.4),[(-80,97),(-77,100),(0,100),(0,157),(3,160),
-                  (165,160),(180,145),(180,78),(70,70),(-75,70),(-80,75)],64)
+                  (165,160),(180,145),(180,74),(35,70),(-75,70),(-80,75)],64)
 
 
 def edge_trim(o):
@@ -67,7 +70,11 @@ def edge_trim(o):
 
 
 def key(o):
-    bevel(o,7,lambda p,l:p.y>.175)
+    # Keep both vertical lands. Ease into the keyway on the free end
+    # above the screw heads, inside the hub's 10 mm headroom.
+    profile = [(.1402,15.4202),(.200,15.4202),(.200,15.5464),
+               (.180,15.5664),(.1684,15.570),(.1402,15.570)]
+    bevel(o,3.4,lambda p,l:p.y>.175 and abs(p.x)>.039 and p.z<15.54,profile)
 
 
 for number,why in [(901,'flat floor stock'),(902,'welded column and cable port'),(903,'straight M24 foundation stud')]:

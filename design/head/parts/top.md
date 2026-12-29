@@ -1,6 +1,6 @@
 # Top: the head's skull and every armour seat
 
-[top.py](top.py), [top.csv](top.csv). Pictures: [apart](top-apart.jpg), [together](top-together.jpg). 212 pieces, 23 own numbers (HD-570..592), 13 pages, about 30 minutes of handling, about 348 kg. Nothing ready-made.
+[top.py](top.py), [top.csv](top.csv). Pictures: [apart](top-apart.jpg), [together](top-together.jpg). 212 pieces, 23 own numbers (HD-570..592), 13 pages, about 30 minutes of handling, about 367 kg. Nothing ready-made.
 
 **How it works.** Two holed **beams**, each two plates with a **lifting block** between them, carry the head from two eyes. Their ends sit in four bent **ribs**, like the ribs under a samurai helmet; the ribs stand on two **side beams**, and the side beams tie the four posts together. A **crest beam** in front takes the crest's M48 stud. The armour lies on one kind of **seat**: a ledge below, a round nose against the inside, one screw from outside. The nose is round because no two hoops lean alike. The seat's square shank slides in a socket until it touches, then one screw pinches it.
 
@@ -32,12 +32,12 @@ Hoops and rings before any plate; the bowl before the upper guard, whose folded 
 | --- | --- | --- |
 | 1 | Pages 1 to 13 | Post threads 1.45 to 2.11, from the floor; caps and ring posts 2.2 to 2.4, platform |
 | 2 | Hoops HD-113, 112, 111 | 1.50, 1.90, 2.04, straight in from the side; floor |
-| 3 | Bowl rings HD-211, 212 | 2.39 and 2.71, from outside, no plate in the way; platform |
-| 4 | Bowl: back, sides, front | 2.39 and 2.71; platform |
+| 3 | Bowl rings HD-211, 212 | 2.39 and 2.86, from outside, no plate in the way; platform |
+| 4 | Bowl: back, sides, front | 2.39 and 2.86; platform |
 | 5 | Crest stud HD-231 | By hand from the front, through the front plate; platform |
 | 6 | Guards, lower to upper | 1.50, 1.90, 2.03 to 2.20, from outside; floor |
 | 7 | Brow HD-221 | 1.89, 2.05, 2.19, from outside and the front; floor or a step |
-| 8 | Lift, if any: eyes in both blocks | From above, 2.74; platform |
+| 8 | Lift, if any: eyes in both blocks | From above, 2.89; platform |
 | 9 | Roof HD-206, then lids HD-207 | From above; platform |
 
 Roof cues in order — fetch the plate, each perimeter screw, lids and two studs per lid. Light the ledge, each tapped hole, opening and bronze seat in turn. Green when flush and each slot runs along its lid. Across means open.
@@ -50,9 +50,9 @@ Every one of the 36 armour screws is turned from outside, with nothing yet in fr
 - **Armour, `ASKS`:** 15 holes a side, all for L-10030, `shell.hole(place, way, 10)`.
 - **Roof plate and lids:** 12 holes for L-08020 and 4 for the lids' studs HD-208, `bowl.ROOFS` and `bowl.LIDS`; [places](ring-holes.md).
 
-**Joints,** outer metal under the screw's head and length left behind it, mm (`joints()`): hoops 6.5 to 7 and 23; lower ring 8.5 and 21.5; upper ring 6.5 to 8 and 22; brow 8 to 8.5 and 21.5.
+**Joints,** outer metal under the screw's head and length left behind it, mm (`joints()`): hoops 6.5 to 7 and 23; lower ring 8.5 and 21.5; upper ring 6 to 12 and 18 to 24; brow 8 to 8.5 and 21.5.
 
-## Strength
+## Earlier strength estimate before the raised crown
 
 Whole head 2.8 t hanging straight from two eyes: 27.5 kN, 13.7 kN a beam, 6.9 kN a rib. The arch's own help is left out.
 

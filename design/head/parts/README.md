@@ -4,20 +4,20 @@ Metres, robot axes: X to the robot's right, Y forward, Z up from the soles. Numb
 
 | File | What | Numbers | Pages | Pieces | kg | State |
 | --- | --- | --- | --- | --- | --- | --- |
-| `guards` | Outer armour: three guards a side | HD-101..121 | 4 | 48 | 684 | Settled, in Modelling's hands |
-| `bowl` | Outer armour: bowl, brow, roof | HD-201..231 | 7 | 67 | 539 | Supports pending HD8 |
+| `guards` | Outer armour: three guards a side | HD-101..121 | 4 | 48 | 665 | Settled, in Modelling's hands |
+| `bowl` | Outer armour: bowl, brow, roof | HD-201..231 | 7 | 67 | 539 | Roof and ring seats refitted |
 | `crest` | Outer armour: crest | HD-401..413 | 5 | 20 | 255 | Settled, in Modelling's hands |
-| `face` | Faceplate and mask | HD-301..315 | 6 | 54 | 224 | Mask pin visibility open |
+| `face` | Faceplate and mask | HD-301..315 | 6 | 54 | 224 | Both mask screws visible from the floor |
 | `frame` | Baseplate, hub, two sides, bridge rails, shelf | HD-501..524 | 9 | 134 | 788 | Done |
 | `latch` | Hinge lugs and catches for the face | HD-541..569 | 8 | 80 | 29 | Done |
-| `top` | Seats for guards, brow, bowl rings and crest, roof blocks | HD-570..592 | 13 | 212 | 346 | Refit to raised roof |
+| `top` | Seats for guards, brow, bowl rings and crest, roof blocks | HD-570..592 | 13 | 212 | 367 | Refitted to raised roof |
 | `camera` | Camera, lamp ring and turning mount, two alike | HD-601..659 | 16 + 6 | 139 each | 11 each | Done |
 | `range` | Range finder on its folding mast | HD-661..699, three of the camera's | 11 | 85 | 5 | Done |
 | `bridge` | Bridge plate, runners, rubber mounts, its plug | HD-701..729 | 13 | 141 | 20 | Done |
 | `wiring` | Neck plug and socket, signal box, cables, fan | HD-731..796 | 15 | 163 | 32 | Done |
 | `stand` | The stand | HD-901..907 | 6 | 40 | 849 | Done |
 
-The stand build has **113 pages, 1,281 pieces, 399 part numbers and 169 minutes** of estimated handling ([build.csv](build.csv)). The table above counts each file’s own pages. The crest nut and fitting page remain parked. Three tries use no new pieces. Power uses the wiring file’s final page.
+The stand build has **113 pages, 1,281 pieces, 404 part numbers and 169 minutes** of estimated handling ([build.csv](build.csv)). The table above counts each file’s own pages. The crest nut and fitting page remain parked. Three tries use no new pieces. Power uses the wiring file’s final page.
 
 | Pages | Work |
 | --- | --- |
@@ -33,7 +33,7 @@ The stand build has **113 pages, 1,281 pieces, 399 part numbers and 169 minutes*
 
 **Cues for the tries** are in the last two columns of the build table. In every row marked “again” use the original seat and green pose for each number on the second camera, translated 600 mm to the left when mounted. Let each stack light its next piece and the corresponding hole or seat. Retain separate handling of every fastener. For the full first and second eye order see [camera](camera.md).
 
-**Weights** from the HM10 sample with the parked nut and HD7 supports (1,282 pieces) total 2,925.6 kg. The closed centre is X−0.014, Y+0.033, Z16.47. The neck target was 5,000 kg. The face weighs 224.4 kg. The top still needs new supports, so repeat the estimate afterwards.
+**Weights** from the HD9 sample with the parked nut and raised supports (1,282 pieces) total 2,945.0 kg. The closed centre is X−0.014, Y+0.032, Z16.48. The neck target was 5,000 kg. The face weighs 224.4 kg.
 
 For the closed estimate run `inside_fit.py weight`. For the open estimate run this from the parts folder. It uses the same samples with both halves swung 95 degrees.
 
@@ -58,6 +58,9 @@ PYTHON
 - **Pull the faceplate** by its yellow strap (`shove`). **Draw the mask** by the rear edge of its left cheek plate, 22 mm off the mask (`lean`, S). Each closes in its own catch. Glow: the strap, then the cheek; green when the catch snaps.
 - **All four eyelids are on the faceplate.** Until it shuts, the lenses are whole and round. The frame has no lids.
 - **Open:** X+0.72..+1.37, Y to +2.05, Z15.696..16.46. The pauldron's rim is at X+1.95, its top at Z15.50. The gantry's upper fronts swing in at Z20.6, above the crest.
+
+The mask pin lock screws lie 21.5 mm outboard of their axes, mirrored with the forks.
+Both take a straight 250 mm driver on the Mask on page. The faceplate screws still face forward in plan.
 
 ## The neck
 
@@ -103,7 +106,7 @@ Each file writes down what it needs from the frame as a list `TAPS` (place, way 
 
 - **Place:** about (0.6, 33.5), 4.9 × 5.2 m with 1 m to walk all round. The face opens to X+1.37 and Y+2.05, on the robot's right only. The Workshop lead has the last word on the place.
 - **Power:** feed the cable up the 110 mm rear port of HD-902, through the pilot and the hub. The stand supplies the test. The route below the stand and the connection to the robot are separate decisions.
-- **Top:** the neck again: flange Ø0.88, pilot Ø0.32 × 0.18, yellow key at the front, four M24 threads. Seat 0.75 over the floor, so the bridge slides in at 1.55, the eyes look at you at 1.71, and the lowest guard ends at 1.05. The roof lies at 2.75: roof plate and lids from the mobile platform.
+- **Top:** the neck again: flange Ø0.88, pilot Ø0.32 × 0.18, yellow key at the front, four M24 threads. Seat 0.75 over the floor, so the bridge slides in at 1.55, the eyes look at you at 1.71, and the lowest guard ends at 1.05. The roof lies at 2.90: roof plate and lids from the mobile platform.
 - **Nothing holds the head down** but its weight and the pilot. Its heaviest lopsided load, the open face, pulls 1.3 kNm over the flange's edge; the rest of the head's weight holds against 11.
 - **Look:** the arm mast's: slate steel, webs and feet with bolts in sight, bare steel pilot, one ochre edge at the front, no text.
 
@@ -143,7 +146,17 @@ The files name these and nobody builds them. They stand ready.
 Run `python3 -B design/head/parts/whole.py` for both face positions. Each pair
 uses the shared kit tolerance of 1.5 mm and the parent part’s holes. Indices
 after a part number give the placement and solid, both starting at zero.
-The frame, cameras and collar in the drawings are stand-ins outside this test.
+The frame, cameras and collar in the drawing from whole.py are stand-ins outside this test.
+For both actual camera stacks against the moving face, run
+`blender -b --factory-startup --python-exit-code 1 -P models/head/src/whole_head.py -- fit`
+from the repository root. The yaw cylinders enclose the seven saved camera parts per side
+for every yaw. The check subtracts the maximum travel between angular samples.
+It separately tests the saved mask against HD-542 and the guard rims at quarter degrees.
+Run `python3 -B models/head/src/whole_head.py` with `$SWARM_SCRATCH` set for
+the [comparison](../../../models/head/output/head_whole.jpg),
+[stand and rope views](../../../models/head/output/head_on_stand.jpg) and
+[section](../../../models/head/output/head_section.jpg).
+
 Use the sampled mass above for the crane point. The old 900 kg allowance for the interior is obsolete.
 The kit’s quick weight samples are less reliable on folded shells.
 
@@ -151,7 +164,7 @@ For the five pictures append `draw`. Drawing needs Pillow, numpy and manifold3d
 in the calling Python and `blender` on PATH. The comparison uses the same projected
 width per column. The two HD-306 glass guides ride on the lower lids and are
 shown lit by the cameras only with the face shut. HD-222 marks the left brow.
-The six flanged H-10020 bolts per upper guard use the taller HD-111 hoop
+The six flanged H-10020F bolts per upper guard use the taller HD-111 hoop
 (Z16.660..16.875). The front returns end at |X| 0.851, 0.825 and 0.810.
 The right brow anchors are at (0.906, 0.606, 16.700), (0.812, 0.923, 16.540)
 and (0.358, 0.869, 16.840), mirrored on the left. Use `bowl.BS` for normals.
@@ -168,4 +181,4 @@ and (0.358, 0.869, 16.840), mirrored on the left. Use `bowl.BS` for normals.
 - **Four long neck screws,** sprung up in tubes, heads seated at Z15.80: all four in plain sight from that rope, over the hub by 0.25 and under the bridge by 0.17, 1.3 to 2.1 m from your eye. With heads on the baseplate, as drawn now, the far rear one shows by 0.06 only.
 - The neck plug last, from the same rope; then the eyes light and turn to you, then faceplate and mask shut.
 - A stiff plate each side behind the middle guards, about X0.935..0.949, Y−0.25..+0.25, Z16.22..16.50, for the robot's palms.
-- **Hanging level** remains unresolved. With both halves open, HM10 estimates X+0.068, Y+0.073, Z16.46. This is 53 mm forward of the front eye and 68 mm off the eyes’ centreline. The parked lifting plates could offset X over the 210 mm openings. Two vertical pulls at Y+0.020 and −0.420 cannot balance that forward moment. Recheck the mass and lifting arrangement before fixing a hook position.
+- **Hanging level** remains unresolved. With both halves open, HD9 estimates X+0.068, Y+0.071, Z16.47. This is 51 mm forward of the front eye and 68 mm off the eyes’ centreline. The parked lifting plates could offset X over the 210 mm openings. Two vertical pulls at Y+0.020 and −0.420 cannot balance that forward moment. Recheck the mass and lifting arrangement before fixing a hook position.

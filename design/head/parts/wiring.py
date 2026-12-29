@@ -39,7 +39,15 @@ def track(r0, r1, t0, t1, a0, a1):
     """A cut in a round wall between two angles: for bayonet tracks."""
     m, h = math.radians((a0+a1)/2), math.radians((a1-a0)/2)
     def depth(p): r = math.hypot(p[0], p[1]); a = (math.atan2(p[1], p[0])-m+math.pi) % (2*math.pi)-math.pi; return min(r-r0, r1-r, p[2]-t0, t1-p[2], (h-abs(a))*r0)
-    return Shape((-r1, -r1, t0), (r1, r1, t1), depth, [])
+    shape = Shape((-r1, -r1, t0), (r1, r1, t1), depth, [])
+    # Open diagrams omit the cutter. Close all six surfaces for the socket.
+    n = math.ceil((a1-a0)/5)
+    rings = [[pol(r, a0+(a1-a0)*i/n, t) for i in range(n+1)]
+             for r,t in ((r0,t0),(r1,t0),(r1,t1),(r0,t1))]
+    shape.spec = ("faces", [[a[i],b[i],b[i+1],a[i+1]]
+                            for a,b in zip(rings,rings[1:]+rings[:1])
+                            for i in range(n)]+[[a[i] for a in rings] for i in (0,n)])
+    return shape
 HEAD = {6: .005, 8: .0065, 10: .008}
 def screw(pn, page, pts, n, l, job, low=False, sink=.05, **k):
     """Cap screws, alike and pointing the same way, heads on the faces at pts."""
@@ -90,16 +98,22 @@ PATH2, LEFT2 = way_of([(NECK[0], NECK[1]-.054, 15.92), (CX, .055, 15.92), (CX, .
 G = .088; Q = lambda t, r=0, w=0: (r, t, w)
 STUD = [0, 120, 240]; TURN = 40
 grooves = lambda r, n, t0, t1, w: [rod(pol(r, 360/n*(i+.5), t0), Z, t1-t0, w, m=8) for i in range(n)]
-add("HD-737", "Neck plug shell", "ring", on(FP, [tube(.0005, .008, .0425), tube(.008, .030, .0400), tube(.030, G-.004, .036), tube(G-.004, G+.016, .026)]), "Body of the plug: everything sits in it or on it", "The coupling ring pulls it to the socket", "The bench", cut=on(FP, [tube(-.01, .028, .0386), tube(.027, .062, .034), tube(.060, .080, .015), RG, tube(-.01, .0010, .0419, .0389), box(-.003, .003, .034, .040, .030, .08), *CONE(G)]), mat="steel", made="aluminium, turned", apart=(0, .10, 0))
+add("HD-737", "Neck plug shell", "ring", on(FP, [tube(.0005, .008, .0425), tube(.008, .030, .0400), tube(.030, G-.004, .036), tube(G-.004, G+.016, .026)]), "Body of the plug: everything sits in it or on it", "The coupling ring pulls it to the socket", "The bench", cut=on(FP, [tube(-.01, .028, .0386), tube(.027, .062, .034), tube(.060, .080, .015), RG, tube(-.01, .0010, .0419, .0389), box(-.003, .003, .034, .040, .030, .085), *CONE(G)]), mat="steel", made="aluminium, turned", apart=(0, .10, 0))
 add("HD-738", "Wave spring", "ring", on(FP, [tube(.0100, .0118, .0425, .0403), tube(.0132, .0148, .0425, .0403), tube(.0162, .0178, .0425, .0403)]+[rod(pol(.0414, a, .0100), Z, .0078, .0008, m=6) for a in range(0, 360, 60)]), "Pushes the ring back, so its studs click into the end of their tracks", "Trapped between shell and ring", "It lies round the shell", way=[(0, .07, 0)], mat="steel", made="spring steel", carry="pocket", apart=(0, .19, 0))
 add("HD-739", "Coupling ring", "ring", on(FP, [tube(-.0215, .0181, .0449, .0428, m=36), tube(.0180, .0255, .0449, .0403, m=36)]), "Push, turn, click: pulls plug and socket together", "Three studs in three bent tracks", "It hangs on the shell", way=[(0, .08, 0)], cut=on(FP, grooves(.0455, 18, -.022, .026, .0016)+[rod(pol(.038, a, -.0105), pol(1, a), .01, .0025, m=10) for a in STUD]), mat="ochre", made="steel", apart=(0, .24, 0))
 add("HD-740", "Ring stud", "ring", on(FP, [rod(pol(.0405, STUD[0], -.0105), pol(1, STUD[0]), .0043, .0025, m=10)]), "Runs in the socket's bent track", "Pressed into the ring", "A tight hole", way=[kit._mv(FP[0], pol(.03, STUD[0]))], around=(3, NECK, Y), mat="steel", made="hardened steel", carry="pocket", tool="arbor press", apart=kit._mv(FP[0], pol(.04, STUD[0], .24)))
 # The keyed bore is a cylinder minus the tongue. Supply the same cut to
 # the solid reader as to the analytical fit test, including the blind end.
-grip_bore = Shape((-1, -1, 0), (1, 1, 1), lambda p: min(max(.0362-math.hypot(p[0], p[1]), -9), .0842-p[2], p[2]-.03) if not (abs(p[0]) < .0027 and p[1] > .0343) else -1e-4, [])
-if hasattr(grip_tool := tube(.03,.0842,.0362), "spec"):
-    grip_bore.spec = ("cut",grip_tool.spec,[box(-.0027,.0027,.0343,.04,.029,.086).spec])
-add("HD-741", "Grip", "ring", on(FP, [tube(.0305, .0878, .0445, m=30), tube(.0305, .0335, .0449, m=30)]), "Your hold on the plug", "A tongue in the shell's slot; the cable nut clamps it", "The shell", way=[(0, .09, 0)], cut=on(FP, [grip_bore, tube(.08, .09, .0262)]+grooves(.0470, 10, .036, .089, .0042)), mat="yellow", made="plastic", apart=(0, .36, 0))
+# A 24-sided 36.2 bore pinches a 36 shell between vertices. Leave
+# radial clearance even at the flats and measure the key on all three
+# faces so the distance field agrees with the machining tool.
+grip_tool = tube(.030, .0842, .0365)
+grip_key = box(-.0027, .0027, .0343, .040, .029, .086)
+grip_bore = Shape(grip_tool.lo, grip_tool.hi,
+                  lambda p: min(grip_tool.depth(p), -grip_key.depth(p)), [])
+if hasattr(grip_tool, "spec"):
+    grip_bore.spec = ("cut", grip_tool.spec, [grip_key.spec])
+add("HD-741", "Grip", "ring", on(FP, [tube(.0305, .0878, .0445, m=30), tube(.0305, .0335, .0449, m=30)]), "Your hold on the plug", "A tongue in the shell's slot; the cable nut clamps it", "The shell", way=[(0, .09, 0)], cut=on(FP, [grip_bore, tube(.08, .09, .0264)]+grooves(.0470, 10, .036, .089, .0042)), mat="yellow", made="plastic", apart=(0, .36, 0))
 add("HD-731", "Neck cable", "pins", cores(FP, .0195)+pipe(PATH1[::-1], CORE, m=14), "Brings power up, takes the picture down", "Five pins pressed onto its cores; the plug's clamp holds its jacket", "It lies on the bench", way=[(0, .05, 0)], cut=[], mat="rubber", made="copper and rubber, cut from the reel", apart=(0, .62, 0))
 nut("", FP, G, "pins", (0, .47, 0))
 add("HD-732", "Cable boot", "pins", on(FP, [tube(.1125, .165, .023, 0, .0165)]+[tube(.126+.011*i, .131+.011*i, .0225-.0013*i) for i in range(4)]), "Lets the cable bend gently where it leaves the plug", "Pulled over the nut's tail; a lip snaps in", "It hangs on the cable", way=[(0, .03, 0)], cut=on(FP, [tube(.11, .1222, .0181), tube(.12, .17, .0121)]), mat="dark", made="rubber", carry="pocket", apart=(0, .52, 0))
@@ -118,9 +132,15 @@ nut("@s", FS, GS, "ends", (0, -.12, 0), label=False); nut("@b", FB, GB, "ends", 
 contact5("HD-744", "Sprung contact", FS, "ends", True, (0, .13, 0)); insert("HD-743", FS, "ends", False, (0, .22, 0))
 contact5("HD-735@b", "Plug pin", FB, "ends", False, (.15, 0, 0), label=False); insert("HD-736@b", FB, "ends", True, (.24, 0, 0), label=False)
 BAY = [c for a in [180-s for s in STUD] for c in (track(.0401, .05, -.001, .0152, a-TURN-4, a-TURN+4), track(.0401, .05, .0098, .0152, a-TURN-4, a+3.8), track(.0401, .05, .0078, .0152, a-3.8, a+3.8))]        # seen from the socket the angles run the other way
-add("HD-742", "Socket body", "ends", on(FS, [tube(.0008, .030, .0425), tube(.030, .035, .050, m=32), tube(.035, GS-.004, .036), tube(GS-.004, GS+.016, .026)]), "Fixed half of the neck's connector: three bent tracks for the plug's studs", "Through the bracket, one big ring nut behind", "It hangs on the cable, its flange on the bracket", way=[(0, .10, 0)], cut=on(FS, [tube(-.01, .028, .0386), tube(.027, .053, .0355), RG, box(-.0033, .0033, -.04, -.0338, .0349, .06), *CONE(GS), *BAY]), mat="steel", made="stainless steel, turned", apart=(0, .10, 0))
+add("HD-742", "Socket body", "ends", on(FS, [tube(.0008, .030, .0425), tube(.030, .035, .050, m=32), tube(.035, GS-.004, .036), tube(GS-.004, GS+.016, .026)]), "Fixed half of the neck's connector: three bent tracks for the plug's studs", "Through the bracket, one big ring nut behind", "It hangs on the cable, its flange on the bracket", way=[(0, .10, 0)], cut=on(FS, [tube(-.01, .028, .0386), tube(.027, .053, .0355), RG, box(-.0033, .0033, -.04, -.0338, .0349, GS), *CONE(GS), *BAY]), mat="steel", made="stainless steel, turned", apart=(0, .10, 0))
 bx = NECK[0]; yb = NECK[1]-.035
-add("HD-746", "Socket bracket", "ends", [box(bx-.048, bx+.048, .13, .29, 15.43, 15.438), box(bx-.06, bx+.06, yb-.008, yb, 15.43, 15.985), box(bx-.003, bx+.003, yb-.008, yb, 15.882, 15.8858)]+[prism([(yb-.004, 15.434), (.13, 15.434), (yb-.004, 15.80)], "x", *sorted((bx+s*.048, bx+s*.042))) for s in (1, -1)], "Stands on the baseplate and holds the socket towards the face", "Two screws in the baseplate", "The bench", cut=[Shape((bx-.05, .2, 15.8), (bx+.05, .3, 16), lambda p: min(.0363-math.hypot(p[0]-bx, p[2]-15.92), .003 if not (abs(p[0]-bx) < .003 and p[2] < 15.8858) else -1e-4), [])]+[rod((bx+s*.030, .17, 15.42), Z, .03, .0056) for s in (1, -1)], mat="frame", made="steel plate 8 and 6 mm, folded and welded", apart=(0, 0, -.10))
+bracket_tool = rod((bx,.25,15.92), Y, .025, .0363)
+bracket_key = box(bx-.003,bx+.003,.24,.28,15.87,15.8858)
+bracket_bore = Shape(bracket_tool.lo, bracket_tool.hi,
+                     lambda p: min(bracket_tool.depth(p), -bracket_key.depth(p)), [])
+if hasattr(bracket_tool, "spec"):
+    bracket_bore.spec = ("cut",bracket_tool.spec,[bracket_key.spec])
+add("HD-746", "Socket bracket", "ends", [box(bx-.048, bx+.048, .13, .29, 15.43, 15.438), box(bx-.06, bx+.06, yb-.008, yb, 15.43, 15.985), box(bx-.003, bx+.003, yb-.008, yb, 15.882, 15.8858)]+[prism([(yb-.004, 15.434), (.13, 15.434), (yb-.004, 15.80)], "x", *sorted((bx+s*.048, bx+s*.042))) for s in (1, -1)], "Stands on the baseplate and holds the socket towards the face", "Two screws in the baseplate", "The bench", cut=[bracket_bore]+[rod((bx+s*.030, .17, 15.42), Z, .03, .0056) for s in (1, -1)], mat="frame", made="steel plate 8 and 6 mm, folded and welded", apart=(0, 0, -.10))
 add("HD-745", "Socket ring nut", "ends", on(FS, [rod((0, 0, .0431), Z, .008, .0462, m=6)]), "Clamps the socket to the bracket", "Wide thread on the socket's body", "Its thread", way=[(0, -.03, 0)], cut=on(FS, [tube(.04, .06, .036)]), mat="dark", made="steel, blackened", tool="open wrench", apart=(0, -.05, 0))
 ring75("@s", FS, "socket", (0, .28, 0), label=False); halves("@s", FS, GS, "socket", (0, -.08, .07), label=False)
 add("HD-748", "Box plug shell", "ends", on(FB, [tube(.0005, .043, .0415), tube(.043, .054, .036), tube(.054, .074, .026)]), "Body of the cable's other plug, for the signal box", "The box's latch spring drops into its groove", "It hangs on the cable", way=[(-.03, 0, 0)], cut=on(FB, [tube(-.01, .028, .0386), tube(.027, .048, .034), RG, tube(.0338, .0382, .05, .0388), *CONE(GB)]), mat="steel", made="aluminium, turned", apart=(.06, 0, 0))
@@ -302,6 +322,13 @@ class Union:
     def depth(s, p): return max(q.depth(p) for q in s.Q)
 def more():
     bad = []; by = {p.pn: p.placed for p in P}; say = lambda t, hit: (print(f"  {'FAIL' if hit else 'ok  '} {t}"+(f": {hit}" if hit else "")), hit and bad.append(t))
+    # Both cable ends are built loose before the plug is pushed into the
+    # mounted socket. Check sliding the keyed sleeve and mating separately.
+    grip, = pl(["HD-741"])
+    for title, others, travel in [("grip slides along shell key", ["HD-737"], .09),
+                                  ("grip clears socket and insert", ["HD-742", "HD-743"], .05)]:
+        say(title, [(q.key, i) for q in pl(others) for i in range(21)
+                    if kit.meet(grip, q, (0, travel*i/20, 0), 500)])
     say("neck plug finds its socket: five pins and the key", kit.reaches(Union(["HD-735", "HD-736"]), Union(["HD-743", "HD-744"]), NECK, neg(Y)))
     say("box plug finds its inlet: five pins and the key", kit.reaches(Union(["HD-735@b", "HD-736@b"]), Union(["HD-743@i", "HD-744@i"]), INLET, X, side=Y))
     say("the plug goes in one way only (tried at 72, 144, 216, 288 and 180 degrees)", [a for a in (72, 144, 180, 216, 288) if not any(kit.meet(q.moved(turned(NECK, Y, a)), r, (0, 0, 0)) for q in pl(["HD-736"]) for r in pl(["HD-743"]))])

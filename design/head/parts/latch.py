@@ -114,8 +114,11 @@ add("HD-541", "Faceplate hinge lug", "lugs", lug(*FL, (16.160, 16.372), FL, (16.
     cut=bushbore(*FL)+sprbore(SPR["f"], FL[1], FL[0])+[up(ROD, 16.1, .3, .0046, m=14)]+[c for q in RIGHT[4:] for c in headed(*q, .422)])
 # the hold-open catch's seat, forged on: a root in front of the foot's rib, a floor, a rear ear, and a front wall that backs the pawl right behind its nose
 DZ, DT, SPE = 15.872, 15.942, (.000, .0445)               # underside and top; the pawl's spring in e, d
+# Clip the outboard corner of the back wall under the folded mask return.
+# Keep the entire bearing face at d = 56.5 mm and the click bore.
+
 hold_seat = [prism([(.672, .420), (.712, .420), he(-.052, .017), he(-.052, .031), he(-.052, .075), (.672, .485)], "z", DZ, HZ-.0005), prism([he(-.056, .017), he(-.028, .017), he(-.028, .031), he(-.056, .031)], "z", DZ, DT),
-             prism([he(-.056, .0315), he(.011, .0335), he(.011, .060), he(-.056, .060)], "z", DZ, DZ+.012), *[prism([he(a, .0565), he(b, .0565), he(b, .075), he(a, .075)], "z", DZ, t) for a, b, t in ((-.056, .023, 15.9195), (-.056, -.0295, DT), (.0035, .023, DT))], prism([he(-.010, .074), he(.010, .074), he(.010, .082), he(-.010, .082)], "z", DZ+.016, 15.9195)]
+             prism([he(-.056, .0315), he(.011, .0335), he(.011, .060), he(-.056, .060)], "z", DZ, DZ+.012), *[prism([he(a, .0565), he(b, .0565), he(min(b, .015), .075), he(a, .075)], "z", DZ, t) for a, b, t in ((-.056, .023, 15.9195), (-.056, -.0295, DT), (.0035, .023, DT))], prism([he(-.010, .074), he(.010, .074), he(.010, .082), he(-.010, .082)], "z", DZ+.016, 15.9195)]
 add("HD-542", "Mask hinge lug", "lugs", lug(*ML, (15.790, 16.130), MH)+[up(SPR["m"], ML[0], MH[0]-ML[0]+.001, .0115)]+hold_seat, "Carries the mask, three times as heavy: a longer foot, a taller eye, and below it the seat of the catch that holds it open", "Four sunk screws into the post", "It lies on the bench", way=IN, mat="frame", made="steel, forged and milled",
     cut=bushbore(*ML)+sprbore(SPR["m"], MH[1], ML[0])+[rod((*he(HP, 0), HZ), D, .10, .0051, m=16), up(he(*SPE), DZ+.008, .02, .0062, m=16), rod((*he(CLICK[0], .055), CLICK[1]), D, .03, .0037, m=16), rod((*he(CLICK[0], .0570), CLICK[1]), D, .03, .0043, m=16)]+[up(ROD, 16.0585, .1, .0046, m=14), up(ROD, 16.030, .05, .004, m=12)]+[c for q in RIGHT[:4] for c in headed(*q, .422)])
 def bush(z, d): return [rod((*HINGE, z), (0, 0, d), .0018, .024, .0127, m=28), rod((*HINGE, z), (0, 0, -d), .0234, .0165, .0127, m=28)]

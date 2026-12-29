@@ -44,7 +44,7 @@ def fork(zs, x0, y0, f, off, x1):
 def pin(zs, up):
     """Its flange lies on the outer face of one arm, the end stops level with the other arm. up: it goes in from above."""
     a, b = zs[0]-ARM, zs[1]+ARM; fl, d = (b, 1) if up else (a, -1)
-    return [rod((*HINGE, a+.001), (0, 0, 1), b-a-.002, .0125, m=20), rod((*HINGE, fl), (0, 0, d), .008, .030, m=20)], ((HINGE[0], HINGE[1]+.0215, fl+.008*d), (0, 0, d))
+    return [rod((*HINGE, a+.001), (0, 0, 1), b-a-.002, .0125, m=20), rod((*HINGE, fl), (0, 0, d), .008, .030, m=20)], ((HINGE[0]+(0 if up else .0215), HINGE[1]+(.0215 if up else 0), fl+.008*d), (0, 0, d))
 def pinned(half, zs, up, page, no, what):
     """The pin and its lock screw, twice: hinge and catch."""
     shapes, (p, n) = pin(zs, up); d_ = 1 if up else -1; way = [(0, .35, .05), (0, .10, .17), (0, 0, .17)] if up else [(0, 0, -.30)]
