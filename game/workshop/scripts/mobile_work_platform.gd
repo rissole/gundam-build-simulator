@@ -1,6 +1,7 @@
 extends "res://scripts/equipment.gd"
 ## Operated scissor lift: one local button, vehicle steering and held height input.
 ## Shared support carries the operator and cargo through translation and rotation.
+const Masks = preload("res://scripts/render_masks.gd")
 const CartModel = preload("res://assets/mobile-platform.glb")
 const TIRE_RADIUS = .13
 const Sweep = preload("res://scripts/motion_sweep.gd")
@@ -117,9 +118,9 @@ func _make_parking_mark() -> void:
 	var mark := MultiMeshInstance3D.new()
 	mark.name = "PlatformParking"
 	mark.top_level = true
+	Masks.set_layers(mark,Hangar.Shell.LAYER)
 	add_child(mark)
 	mark.global_position = position+Vector3.UP*.006
-	mark.layers = Hangar.Shell.LAYER
 	mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mark.material_override = Hangar.floor_line(Color(Hangar.MARKING))
 	var half := Vector2(spec.size[0]/2+.25,spec.size[1]/2+.25)

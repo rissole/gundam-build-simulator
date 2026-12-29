@@ -104,17 +104,16 @@ func setup(workshop: Node3D, layout: Node) -> void:
 	var fixed := _body(StaticBody3D.new(),"ChestLiftFixed")
 	for model in ["pit","ground","power"]:
 		var at := _vec(data.poses[model])
-		var drawn := RigKit.add(fixed,"lift_"+model,str(model).capitalize(),Transform3D(Basis.IDENTITY,at),["yellow"] if model == "pit" else [],PAINTS)
-		if model != "power":drawn.layers = Hangar.Shell.LAYER
+		RigKit.add(fixed,"lift_"+model,str(model).capitalize(),Transform3D(Basis.IDENTITY,at),["yellow"] if model == "pit" else [],PAINTS,1 if model == "power" else Hangar.Shell.LAYER)
 		_solids(fixed,data.solids[model],at)
 	_lamps.append(RigKit.lens(fixed,"lift_power","Lamp",Transform3D(Basis.IDENTITY,_vec(data.poses.power))*RigKit.at("lift_power","Lamp")))
 	# The kerb is floor paint, as the bays' lines; what lies in the floor is lit as the floor is.
-	var kerb := RigKit.add(fixed,"lift_pit","Pit",Transform3D.IDENTITY,["steel","deep_slate","rubber"])
-	kerb.name = "Kerb";kerb.material_override = Hangar.floor_line(Color(Hangar.MARKING));kerb.layers = Hangar.Shell.LAYER
+	var kerb := RigKit.add(fixed,"lift_pit","Pit",Transform3D.IDENTITY,["steel","deep_slate","rubber"],{},Hangar.Shell.LAYER)
+	kerb.name = "Kerb";kerb.material_override = Hangar.floor_line(Color(Hangar.MARKING))
 	_pit(fixed)
 	plate = _body(AnimatableBody3D.new(),"ChestLiftPlate")
 	head = _body(AnimatableBody3D.new(),"ChestLiftFrame")
-	RigKit.add(plate,"lift_plate","Plate",Transform3D.IDENTITY,[],PAINTS).layers = Hangar.Shell.LAYER
+	RigKit.add(plate,"lift_plate","Plate",Transform3D.IDENTITY,[],PAINTS,Hangar.Shell.LAYER)
 	_solids(plate,data.solids.plate)
 	RigKit.add(head,"lift_head","Head",Transform3D.IDENTITY,[],PAINTS).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	_solids(head,data.solids.head)

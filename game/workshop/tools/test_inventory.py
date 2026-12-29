@@ -187,6 +187,8 @@ ROUTINE = (
     'rail_endpoint_test',
     'receiver_contract_test',
     'render_separation_test',
+    'render_masks_test',
+    'test_render_masks',
     'rig_target_test',
     'rig_support_chain_test',  # Every rig piece carried to the floor; floating pieces only go down (rig redesign 2B).
     'rig_handle_models_test',  # Every rig handle is a kit model: moving part under its grip, triangle and draw-call budget (handle kit).
