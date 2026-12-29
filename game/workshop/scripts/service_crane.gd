@@ -30,7 +30,7 @@ var park_position: Vector3
 var approach_offset: Vector3
 const STATIONS = ["source","receiver","park"]
 const TITLES = {"source":"Limb Bay","receiver":"Limb Bay","park":"Parking bay"}
-const MANUAL_COMMANDS = ["pickup","down","up","go:source","go:receiver","go:park","connect","detach","ride_call","ride_pickup","ride_engage","ride_carry","ride_land","ride_seat","ride_release"]
+const MANUAL_COMMANDS = ["pickup","down","up","go:source","go:receiver","go:park","connect","detach","ride_call","ride_pickup","ride_engage","ride_carry","ride_land","ride_seat","ride_release","ride_clear"]
 var up_y: float
 var layout: Layout
 var config: Dictionary
@@ -306,7 +306,9 @@ func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 	# platform is out of the player's reach.
 	if op=="operate":
 		var command := str(objective.get("command",""))
-		if ride != null and command.begins_with("ride_") and command != "ride_call":return ride.manual_control_entries(command)
+		if ride != null and command.begins_with("ride_") and command != "ride_call":
+			var barring: Array[Dictionary] = game.equipment.answer_controls(ride.held_up())
+			return barring if not barring.is_empty() else ride.manual_control_entries(command)
 		return console_entries() if command == "ride_call" and not game.paused else result
 	for entry in controls():
 		var action := str(entry.action)
@@ -339,6 +341,7 @@ func command_label(action: String, route: String = "") -> String:
 		# Read as "Crane: Hold C to seat the …" on a seat objective.
 		"ride_seat":return "Hold C"
 		"ride_release":return "Release the magnets"
+		"ride_clear":return "Fly clear of the "+Layout.place_title(place_of("receiver",route if not route.is_empty() else task)).to_lower()
 		"down":return "Lower crane"
 		"up":return "Raise crane"
 		"connect":return "Attach magnetic connectors"
@@ -375,7 +378,7 @@ func manual_subject(objective: Dictionary) -> String:
 	return "Crane" if objective.get("op","") in ["connect","detach"] or command.begins_with("ride_") and command != "ride_call" else "Crane teleporter"
 
 func manual_state() -> Dictionary:
-	var state := {"task":task,"station":station,"raised":raised,"attached":attached_count(),"loaded":attached_count()>0,"held":not hand_payload().is_empty(),"called":called(),"hooked":_hooked(),"over":_over_landing()}
+	var state := {"task":task,"station":station,"raised":raised,"attached":attached_count(),"loaded":attached_count()>0,"held":not hand_payload().is_empty(),"called":called(),"hooked":_hooked(),"over":_over_landing(),"clear":ride != null and ride.clear()}
 	for id in POINT_IDS:state["point:"+str(id)] = _point_attached(str(id))
 	return state
 
@@ -421,6 +424,8 @@ func manual_effect(objective: Dictionary) -> Dictionary:
 		"ride_land","ride_seat":return {"station":"receiver","raised":false}
 		# The rider lets the landed load go with the platform's magnet switch.
 		"ride_release":return {"attached":0,"held":false}
+		# Where the next work needs the room the hook hangs in.
+		"ride_clear":return {"clear":true}
 		"pickup":return {"task":objective.get("task",""),"station":objective.get("at","source")}
 		"down":return {"raised":false}
 		# Raising after a delivery leaves the load behind: the connectors
@@ -443,10 +448,11 @@ func manual_proves(condition: Dictionary) -> bool:
 	if not _manual_delivered(route,[]):return false
 	if phase == "arrived":return true
 	if phase == "delivered":return true
-	if phase not in ["released","parked"]:return false
+	if phase not in ["released","parked","cleared"]:return false
 	if task != route:return true
 	if attached_count() != 0 or not hand_payload().is_empty():return false
 	if phase == "released":return true
+	if phase == "cleared":return ride != null and ride.clear()
 	return station == "park" and raised and motion.is_empty()
 
 func _manual_delivered(route: String, visited: Array) -> bool:

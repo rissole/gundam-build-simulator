@@ -72,6 +72,19 @@ class ChestParts(unittest.TestCase):
             self.assertEqual(base["slots"][sid]["accepts"], item["kind"])
             self.assertEqual(base["slots"][sid]["pose_source"], sid)
 
+    def test_the_skeleton_goes_on_as_the_design_has_it(self):
+        base = json.loads((GAME / "assets/chest/chest-build.json").read_text())["assemblies"]["chest_base"]
+        design = [page for page in self.data["order"] if page["sub"] == "skeleton" and page["slots"]]
+        grown = [slot for page in base["manual"] for slot in page["slots"] if slot in {s for p in design for s in p["slots"]}]
+        done = [page for page in design if set(page["slots"]) <= set(grown)]
+        self.assertEqual(done, design[:len(done)])
+        self.assertCountEqual(grown, [slot for page in done for slot in page["slots"]])
+        # Everything here goes on with the chest down, and a page asks for one crane load at most.
+        for slot in grown:
+            self.assertEqual(base["slots"][slot]["requires_state"], {"machine": "chest_lift", "state": {"lowered": True}}, slot)
+        flown = [sum(base["slots"][slot].get("source_supports") == ["crane_rigging"] for slot in page["slots"]) for page in base["manual"]]
+        self.assertLessEqual(max(flown), 1)
+
     def mount_pieces(self, data):
         """The design's pieces of the four cockpit mounts that go together on the bench, sorted."""
         return sorted(sid for page in self.data["order"] if page["sub"] == "mounts" and page["page"] != "deck" for sid in page["slots"])

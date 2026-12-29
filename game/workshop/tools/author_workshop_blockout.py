@@ -813,6 +813,11 @@ def floor_hoist():
                        "ch-111": dict(kg=stock["ch-111"]["kg"], normal=[0, 1, 0], eyes=[[0, .475, 0]], pin=.085),
                        "ch-120-r": dict(kg=stock["ch-120-r"]["kg"], normal=[0, 1, 0], eyes=[[0, .055, 0]]),
                        "ch-120-l": dict(kg=stock["ch-120-l"]["kg"], normal=[0, 1, 0], eyes=[[0, .055, 0]]),
+                       # The ribs' feet and knees and the spine's head: their eyes stand on the spigots and tongues.
+                       "ch-201": dict(kg=stock["ch-201"]["kg"], normal=[0, 1, 0], eyes=[[.0514, .335, 0]]),
+                       "ch-204-r": dict(kg=stock["ch-204-r"]["kg"], normal=[0, 1, 0], eyes=[[.0112, .275, 0]]),
+                       "ch-204-l": dict(kg=stock["ch-204-l"]["kg"], normal=[0, 1, 0], eyes=[[-.0112, .275, 0]]),
+                       "ch-214": dict(kg=stock["ch-214"]["kg"], normal=[0, 1, 0], eyes=[[-.15, .14, -.02], [.15, .14, -.02]]),
                        "ch-363": dict(kg=172, normal=[0, 1, 0], eyes=[[-.192, .0125, .0125], [.192, .0125, .0125]]),
                        "ch-367-l": dict(kg=148, normal=[0, 1, 0], eyes=[[0, .34, -.16], [0, .34, .224]]),
                        "ch-367-r": dict(kg=148, normal=[0, 1, 0], eyes=[[0, .34, -.16], [0, .34, .224]])})
@@ -2100,11 +2105,11 @@ def hip_tasks(layout, data, park):
         ("socket_r","Right hip socket","assembly","socket_r","pelvis","socket_r","socket_stand_r",hip["stands"]["socket_stand_r"]["center"],at([1.1,0,0]),"socket_r_secured",
          {"socket_front":[0,.62,-.35],"socket_rear":[0,.62,.45]}),
         ("hip_bearing","Waist bearing","part","PV-300__001","pelvis","bearing","heavy_rack_bearing",hip["rack"]["heavy_rack_bearing"]["position"],at([0,1.30,0]),"bearing_secured",
-         {"bearing_left":[-.55,.09,0],"bearing_right":[.55,.09,0]}),
+         {"bearing_left":[-.55,.135,0],"bearing_right":[.55,.135,0]}),
         ("hip_yaw","Lean yoke","assembly","yaw","pelvis","yaw","heavy_rack_yoke",hip["rack"]["heavy_rack_yoke"]["position"],at([0,1.39,0]),"yaw_seated",
-         {"yoke_left":[-.78,.36,0],"yoke_right":[.78,.36,0]}),
+         {"yoke_left":[-.78,.50,0],"yoke_right":[.78,.50,0]}),
         ("hip_lean","Lean cradle","assembly","lean","yaw","cradle","heavy_rack_cradle",hip["rack"]["heavy_rack_cradle"]["position"],at([0,1.70,0]),"cradle_seated",
-         {"cradle_left":[-.84,.41,0],"cradle_right":[.84,.41,0]}),
+         {"cradle_left":[-.84,.435,0],"cradle_right":[.84,.435,0]}),
     ]
     tasks = layout["crane"]["tasks"]
     for key,title,payload,load,owner,slot,source,source_at,receiver_at,secured,points in trips:
@@ -2231,8 +2236,8 @@ def armour_tasks(layout, data, park):
 
 
 def chest_base_tasks(layout, data, park):
-    """The chest base's crane loads (author_chest_build.py `cranes`), from their rack
-    straight down onto the raised chest lift."""
+    """The chest base's and skeleton's crane loads (author_chest_build.py `cranes`), from their rack
+    straight down onto the chest lift, up for the base's own and down for the skeleton's."""
     from crane_routes import plan, up
     build = json.loads((ASSETS / "chest" / "chest-build.json").read_text())
     order = layout["crane"]["order"]
@@ -2252,10 +2257,20 @@ def chest_base_tasks(layout, data, park):
         turn, offset, wait = {"side_beam_1":(35,2.6,[-.15,.035,2.0]),"side_beam_2":(45,2.9,[.02,.035,2.1]),
                               "cross_beam_1":(55,3.3,[.02,.035,2.1]),"cross_beam_2":(50,2.9,[.02,.035,2.1]),"front_floor":(80,2.3,[.02,.035,2.1])}.get(
                                   # The spine's hangs over the walkway south of row A, between the crane's column and the backpack's stand.
-                                  key,(180-math.degrees(math.asin((-10.3-source[0])/2.6)),2.6,[-.15,.035,2.0]))
+                                  key,(180-math.degrees(math.asin(max(-1,(-10.3-source[0])/2.6))),2.6,[-.15,.035,2.0]))
+        # The rider of the header and of the spine foot hangs south of row A, past the backpack's stand, and
+        # behind the lowered chest: (east, south) of the load.
+        beside = {"header_1":(2.15,2.7),"header_2":(.73,2.7),"spine_foot":(1.55,2.27)}.get(key)
+        if beside:turn, offset = math.degrees(math.atan2(beside[0],-beside[1])), r(math.hypot(*beside))
         side = [r(math.sin(math.radians(turn))),0,r(-math.cos(math.radians(turn)))]
-        layout["crane"]["ride"]["routes"][key] = dict(side=side,offset=offset,deck_y=r(.07-source[1]-.05-1.5),boarding_offset=wait,
+        # Lifted below its middle, a load brings the hook and the platform lower: the deck and its hanger stay off the floor.
+        lowest = min(at[1] for at in spec["points"].values())
+        low = lowest-.05 if lowest < 0 else .05
+        layout["crane"]["ride"]["routes"][key] = dict(side=side,offset=offset,deck_y=r(.07-source[1]-low-1.5),boarding_offset=wait,
             pickup_capture=dict(radius=.6,height=1.1),landing_capture=dict(radius=.4,height=r(straight+.35)))
+        if "clear" in spec:  # Its deck on the floor there: the rider steps off.
+            route = layout["crane"]["ride"]["routes"][key]
+            route["clear"] = [spec["clear"][0],r(.035-route["deck_y"]),spec["clear"][1]]
         if key in order:order.remove(key)
         order.insert(order.index("core_store"),key)
     layout["crane"]["aside"] = [spec["task"] for spec in build["cranes"]]  # service_crane.gd _passes_aside

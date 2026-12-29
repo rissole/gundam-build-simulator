@@ -1805,6 +1805,48 @@
    ]
   },
   {
+   "id": "manual-bearing",
+   "title": "Manual • Waist bearing",
+   "stage": "hip_waist",
+   "page": "Waist bearing",
+   "hud": "manual"
+  },
+  {
+   "id": "manual-yoke",
+   "title": "Manual • Lean yoke",
+   "stage": "hip_waist",
+   "page": "Lean yoke",
+   "hud": "manual"
+  },
+  {
+   "id": "manual-cradle",
+   "title": "Manual • Lean cradle",
+   "stage": "hip_waist",
+   "page": "Lean cradle",
+   "hud": "manual"
+  },
+  {
+   "id": "manual-thigh",
+   "title": "Manual • Deliver the Inner thigh plate",
+   "stage": "left_calf",
+   "page": "Deliver the Inner thigh plate",
+   "hud": "manual"
+  },
+  {
+   "id": "manual-knee",
+   "title": "Manual • Knee bearing covers",
+   "stage": "left_calf",
+   "page": "Knee bearing covers",
+   "hud": "manual"
+  },
+  {
+   "id": "manual-calf",
+   "title": "Manual • Deliver the Outer calf shell",
+   "stage": "left_calf",
+   "page": "Deliver the Outer calf shell",
+   "hud": "manual"
+  },
+  {
    "id": "manual-open",
    "title": "Manual open",
    "stage": "foot",
@@ -2555,6 +2597,174 @@
     0.1,
     10.4
    ],
+   "hud": "play"
+  },
+  {
+   "id": "ribs-feet",
+   "title": "The rib feet on the chest's lowered corners, the spine's header to come",
+   "stage": "chest_ribs",
+   "page": "First header half",
+   "row": 0,
+   "feet": [
+    -4.1,
+    0,
+    6.9
+   ],
+   "look": [
+    -7.1,
+    0.35,
+    10.4
+   ],
+   "lift": -1.1,
+   "fov": 55
+  },
+  {
+   "id": "ribs-forks",
+   "title": "The four ribs up, leaning out, before the spine foot",
+   "stage": "chest_ribs",
+   "page": "Spine foot",
+   "row": 0,
+   "feet": [
+    -3.6,
+    0,
+    6.3
+   ],
+   "look": [
+    -7.3,
+    0.9,
+    10.5
+   ],
+   "lift": -1.1,
+   "fov": 60
+  },
+  {
+   "id": "ribs-spine",
+   "title": "The spine from behind, its head on, the second side to come",
+   "stage": "chest_ribs",
+   "page": "Second column side",
+   "row": 0,
+   "feet": [
+    -4.9,
+    0,
+    14.6
+   ],
+   "look": [
+    -7.3,
+    0.95,
+    11.2
+   ],
+   "lift": -1.1,
+   "fov": 55
+  },
+  {
+   "id": "ribs-shelf",
+   "title": "The rib feet's shelf, lit, from the aisle",
+   "stage": "chest_ribs",
+   "page": "Rib feet",
+   "row": 0,
+   "feet": [
+    -9.9,
+    0,
+    -15.7
+   ],
+   "look": [
+    -8.4,
+    0.9,
+    -16.3
+   ],
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "ribs-lower",
+   "title": "A rib foot on the floor hoist beside the pit, its place glowing",
+   "stage": "chest_ribs",
+   "page": "Rib feet",
+   "row": 0,
+   "hoist": {
+    "at": [
+     -4.598,
+     9.4,
+     90
+    ],
+    "height": 1.17,
+    "load": "CH-201__001"
+   },
+   "feet": [
+    -4.7,
+    0,
+    10.4
+   ],
+   "look": [
+    -5.95,
+    0.45,
+    9.6
+   ],
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "ribs-pin",
+   "title": "A rib foot's pin in the hands, its place glowing",
+   "stage": "chest_ribs",
+   "page": "Rib feet",
+   "row": 1,
+   "first": [
+    {
+     "take": "d-40210"
+    }
+   ],
+   "feet": [
+    -6.1,
+    0,
+    8.5
+   ],
+   "look": [
+    -6.65,
+    0.15,
+    9.35
+   ],
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "ribs-ride",
+   "title": "The header's first half on the crane, on its way to its place",
+   "stage": "chest_ribs",
+   "page": "First header half",
+   "row": 4,
+   "ride": 0,
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "ribs-channel",
+   "title": "Two rib channels on the parts trolley beside the pit, their places glowing",
+   "stage": "chest_ribs",
+   "page": "Leaning ribs",
+   "row": 0,
+   "trolley": {
+    "at": [
+     -4.8,
+     10.4,
+     90
+    ],
+    "load": [
+     "ch-203",
+     "ch-203"
+    ]
+   },
+   "feet": [
+    -4.6,
+    0,
+    12.1
+   ],
+   "look": [
+    -5.9,
+    0.8,
+    10.6
+   ],
+   "lift": -1.1,
    "hud": "play"
   },
   {

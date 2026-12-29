@@ -386,7 +386,7 @@ func _mesh(uid: String) -> MeshInstance3D:
 	mesh.mesh = source[uid].mesh
 	mesh.set_meta("source_uid",uid)
 	# A registered detailed model replaces only the rendered mesh; source[uid]
-	# still supplies aim points, ghosts and collision bounds.
+	# still supplies aim points and collision bounds.
 	if VisualModels.has_part_models(VisualModels.registry()):
 		VisualModels.apply_part(mesh,uid,part_number(uid),source[uid].transform)
 	# Neutral primer only on unmodelled stock. Keep imported robot paint,

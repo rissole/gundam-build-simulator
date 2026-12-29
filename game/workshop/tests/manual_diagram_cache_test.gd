@@ -8,6 +8,10 @@ class DiagramSource extends Node:
 	var source: Dictionary = {}
 	var painted = 0
 	func source_uid(uid: String) -> String:return uid
+	func _mesh(uid: String) -> MeshInstance3D:
+		var instance := MeshInstance3D.new()
+		instance.mesh = source[uid].mesh
+		return instance
 	func material(color: Color, metal: float = 0.0) -> StandardMaterial3D:
 		painted += 1
 		var result = StandardMaterial3D.new()

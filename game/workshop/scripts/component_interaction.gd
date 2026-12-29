@@ -109,6 +109,16 @@ func _cells_in_view(geometry: Dictionary, pose: Transform3D, eye: Vector3, forwa
 		reach[cell.index] = 1 if box.has_point(eye) or box.intersects_ray(eye,forward) != null else 0
 	return reach
 
+# Reuse the loose hall mesh for both overlays. Keep aim and collision on
+# the source, and never apply a glow material to the shared mesh itself.
+var _previews := {}
+func preview_mesh(uid: String) -> Mesh:
+	if not _previews.has(uid):
+		var piece: MeshInstance3D = game._mesh(uid)
+		_previews[uid] = piece.mesh
+		piece.free()
+	return _previews[uid]
+
 func slot_pose(owner: String, sid: String) -> Transform3D:
 	return game.slot_pose(owner,sid)
 
@@ -326,7 +336,8 @@ func wrong_part(owner: String, sid: String, uid: String) -> Dictionary:
 
 ## A legacy child recipe may expose hardware owned by its receiving assembly.
 ## Keep that guidance with presentation, while model ownership/rules stay generic.
-func placement_error(owner: String, sid: String, uid: String) -> String:
+## A machine that asks for what already hangs or lies on it leaves the hands out: `by_hand` false.
+func placement_error(owner: String, sid: String, uid: String, by_hand := true) -> String:
 	var wrong := wrong_part(owner,sid,uid)
 	if not wrong.is_empty():return wrong.error
 	var equipment_error: String=game.equipment.placement_error(owner,sid)
@@ -336,7 +347,7 @@ func placement_error(owner: String, sid: String, uid: String) -> String:
 		return "%s goes on first" % Names.line(Names.brief(Names.assembly(game.model,owner)))
 	var brings := mover(owner,sid)
 	if brings != null:
-		if game.model.hands_occupied():return game.Refusal.HANDS_FULL
+		if by_hand and game.model.hands_occupied():return Refusal.HANDS_FULL
 		if uid.is_empty() and str(a.slots[sid]).is_empty():return brings.fetch_error(owner,sid)
 		return game.model.placement_error(owner,sid,uid,brings.equipment_id)
 	return game.model.placement_error(owner,sid,uid)

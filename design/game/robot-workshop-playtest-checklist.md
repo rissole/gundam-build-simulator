@@ -116,6 +116,17 @@ About 30 minutes in the browser, new player, trackpad, to roughly halfway throug
 - **Finale:** the crane breaks and the player places the head by hand. Overlaps the parked "robot puts its own head on" ([list](rig-redesign/controls.md#set-pieces-are-construction-steps)). Parked.
 - **Rope for the upper sections:** finish later. **Automation:** later; the first version stays fully manual.
 
+## The waist's parts, 2026-12-30
+
+Real models for the waist's 27 kinds of parts, in the hall, the manual, on the cards and in your hand. **Load** "Hip waist" (`./play.command -- --stage=hip_waist`).
+
+- [ ] **Crane pieces.** **Go to:** Hip waist, STEP 2 OF 17 "Waist bearing", and later STEP 8 OF 17 "Lean yoke" and STEP 13 OF 17 "Lean cradle". **Judge:** do the three pieces look like they carry a robot, also from close up?
+- [ ] **Bolts.** **Go to:** STEP 3 OF 17 "Base-ring bolts". **Judge:** can you see at a glance, in the hall and in the manual, where each bolt goes and which are in?
+- [ ] **Walking next to it.** On the same page, walk up to the baseplate and round it. **Judge:** do you ever bump into something you can't see, or stand inside the metal?
+- The robot's hip bar (PV-100) now lets you reach into its bolt pockets; its ends on the gantry's hooks are as they were.
+- Open: the washers on the front of the calf ("Left calf", "Front calf stays") are only a few pixels wide in the manual.
+- Text, to object to in play: "Bolt the keel up through the open pedestal." → "Bolt the keel beside the pedestal."; "Front calf stays" has two drawings now, "Outer" and "Inner" (new).
+
 ## Booster chambers, 2026-12-29
 
 Load **Booster chambers** (`./play.command -- --stage=booster_chambers`). The chapter **Booster chambers** opens at STEP 1 OF 6. Stage text: “Fit the fuel ring and the armour ring to both flares on the low bed.” → “Build the first chamber on the low bed, up to the copper liner.”
@@ -653,6 +664,31 @@ Review changes
 - Track beams · new “Angle the hoist between the rear feet for the rear beams.”
 - Send it down · “Lower the lift: the floor over your head becomes the one you stand on.” → “Lower the chest floor into the pit.”
 - New prompts include “Step clear of the chest base.”, “Look for the part on its shelf.”, “Load the part on the parts trolley.”, “Unhook the ….”, “Unhook the … first.” and “Pump the … clear, or unhook it.” (previously “Pump the … off the floor, or unhook it.”)
+
+## Ribs and spine — 2026-12-29
+
+The chest grows up from its lowered floor: 80 pieces on 11 pages, by hoist, crane, parts trolley and hand. You stand on the chest's own floor. The
+rib feet, the knees and the spine's head ride on the trolley to the hoist; the five crane loads come from row A of the chest rack. Not played.
+
+All items: **Load** "Ribs and spine" (`./play.command -- --stage=chest_ribs`).
+
+- [ ] **Go to** RIBS AND SPINE · STEP 1 OF 11, "Rib feet": it shows as soon as the stage loads. **Judge:** is it plain that the foot goes by trolley first and by hoist then?
+- [ ] **Go to** STEP 2 OF 11, "First header half". **Judge:** is the crane's way down behind the chest easy to judge from the platform?
+- [ ] **Go to** STEP 5 OF 11, "Rib knees". **Judge:** do the ribs look like something that will carry the shoulders?
+- [ ] **Go to** STEP 8 OF 11, "Spine foot", the row "Fly clear of the chest lift". **Judge:** is it plain why the hook has to go, and where to?
+- [ ] **Go to** STEP 9 OF 11, "First column side". **Judge:** is there room to work behind the chest, with the trolley there too?
+
+New text, to object to in play: stage and chapter "Ribs and spine", "Build the chest's ribs and spine up from its floor, with the hoist, the crane and
+the parts trolley."; every title and goal in `PAGES` of `game/workshop/tools/chest_frame.py`, such as "Leaning ribs", "Lower a knee into each channel
+with the floor hoist and screw it on."; crane loads "First header half", "Second header half", "First rear fork", "Second rear fork", "Spine foot";
+refusal "Go round the pit" when the hoist or the trolley is pushed over the lowered chest (was "Raise the chest lift" there); the crane says "Lower the
+chest lift" for these loads while the chest is up; the lift says "Raise the crane" while the hook hangs over the chest; the manual's row "Crane: Fly clear
+of the chest lift" (new); the floor hoist pushed against the crane says "Move the crane" (was "Blocked by the crane platform"); a long part turned on the
+hoist's hook where it has no room says "No room to turn" (new; before, it turned into what stood there); "Unhook" with a part in the hands says "Hands
+full" (new; before, it let go). "Step back" where a part sliding off or onto the parts trolley would meet you, in every stage (new; before, it went through
+you). "Wrong side" at a left one's place with the right one on the hook (was "Use the parts trolley"), and at one of two alike with the other's part on it
+(was "Other side"). STEP 10 "Column head": "Lower the spine's head into the side with the floor hoist. Secure the head and both rungs." (was "... and screw
+all three on.").
 
 ## Cockpit mounts — 2026-12-29
 
