@@ -24,7 +24,7 @@ func fit_ring() -> bool:
 	for corner in [Vector3(.076,-.01,.076),Vector3(.076,-.01,-.076),Vector3(.07,-.01,.05),Vector3(-.076,-.01,.076)]:
 		await aim("workbench, at the mount's base",game.runtime.node(build).to_global(corner),front(station))
 		if target().get("type","") == "assembly":break
-	expect(target().get("build","") == build and key_line() == "" and shown().contains("Unfinished"),"half done, the mount offers no carry: "+shown().replace("\n"," | ")+" / "+key_line())
+	expect(target().get("build","") == build and key_line() == "" and shown().contains("Finish the mount"),"half done, the mount says so and offers no carry: "+shown().replace("\n"," | ")+" / "+key_line())
 	driver.tap(KEY_E)
 	await frames(4)
 	expect(game.model.assemblies[build].location == "station:"+station,"and E leaves it on the stand")

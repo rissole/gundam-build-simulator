@@ -639,8 +639,8 @@ New text, to object to in play: stage and chapter "Cockpit mounts", "Build, test
 Review changes (30 December): another mount's place now says "Wrong place" to hands that hold a mount (was "Cockpit mount first"), and so does any
 place that waits for one more of the part in hand. "red sleeve" is "flag sleeve" as on its drawer; "on the stub" is "in the middle of the mount base";
 "Pull it until it clicks" is "Pull it right out"; the guide cone's page ends with "then pull the ring to let it go." New on the ring while the
-test stud is caught but not lifted: "Lift the mount". Work a bench keeps for now (an unfinished mount or clamp band) no longer offers "E Carry" and
-then refuses. "Cable clip first" with that very clip in the hands is "Wrong place", on every build. A Swap that can't be finished puts all back
+test stud is caught but not lifted: "Lift the mount". Unfinished work a bench keeps (mount, clamp band, half wound coil) says why on its prompt
+("Finish the mount", "Wind the inner layer") instead of "Unfinished" and an "E Carry" that was then refused. "Cable clip first" with that very clip in the hands is "Wrong place", on every build. A Swap that can't be finished puts all back
 and says what is missing ("M8 × 25 screw missing"). Open for you: the finished mounts are carried 26 to 28 m from the stand to the chest, four times.
 
 ## Power core shell — 2026-12-26
