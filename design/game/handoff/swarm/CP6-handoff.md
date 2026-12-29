@@ -41,5 +41,18 @@ Branch `swarm/CP6`, from main `1c620b21`. Goes on from [CP1](CP1-handoff.md) (ho
 - Tests: `chest_ribs_crane_`, `_hoist_`, `_trolley_`, `_hand_input_test`, `chest_spine_hand_input_test`, `cue_chest_ribs`.
 - To try one on this Mac without the runner's limit: make the saves once with `tests/kit/stage_fixtures.gd` (its two environment variables) and start the test by itself.
 
-## Slice 3, Shoulder beam: the floor stands
-Merged with their finished model (`output/chest_stands.glb`). `models/rigs/chest-stands/spec.json`: `place`, `rise`, `solids`, `holes` (cut the floor's picture there, leave its collision whole), `pedal` (hinge node, +4 degrees), nodes Ground, Stand_L, Stand_R, Pedal. They lie flush at rest and rise 0.844 on one press. No rising with the player on a pad ("Step off the pad.") or under the hoist or trolley; no sinking under a part. Solids go on `ChestLiftFixed` or a body of the lift, so the island count stays.
+## Slice 3, Shoulder beam: start here
+Design: rows 8 to 14 of `design/torso/chest/parts/skeleton.md`, order in `chest-parts.json` `order` (`beam`, `land`, `wedges`, `caps`, `front`, `back`, `rails`). Nothing of it is written.
+
+1. **The floor stands.** Model merged: `models/rigs/chest-stands/output/chest_stands.glb` (Ground, Stand_L, Stand_R, Pedal), data in its `spec.json`: middle at hall (-7.10, 0, 15.40), flush at rest, up 0.844 on one press of the pedal, which turns 4 degrees at its near end. Copy the file to `assets/rig-kit/`.
+   - Rules agreed: no rising with the player, the hoist, the trolley or any other machine on a pad ("Step off the pad." or the machine by name, and it lights); no sinking with a part on them.
+   - Floor: the two `holes` are cut out of the hall floor's **picture** only (split the `floor_rear` box in `author_workshop_blockout.py` round them), its collision stays whole. Seen from above the shaft must look real.
+   - Solids go on `ChestLiftFixed` or a body of the lift, so the island count stays at 65 and 2. No layout limit goes up.
+2. **A build of its own.** The beam is built on the stands from 14 pieces and flies over as one load (`land` has no pieces of its own): a second definition beside `chest_base`, as `chest_mount` is, and a crane trip with an assembly for its load (`assembly_payload` in `service_crane.gd`; the foot and the core fly that way).
+   - It lands on both forks and the column's head, where the empty hook then hangs: the page gets `ride_clear` (`chest_frame.CLEARED`).
+   - The bar and straps it hangs by: `git show swarm/R1:models/rigs/lifting-bar/output/lifting_bar.glb`. Never merge that branch.
+3. **What brings the pieces.** Crane: CH-221 (640 kg), CH-206 left and right. Hoist: CH-222 twice, CH-224, CH-227 twice, CH-231 twice; look first whether the hoist gets each by the top where it stands (`chest_racks_test`), else `RELAYED`. The caps and rib heads are two-hand parts.
+4. **Magnets**, in the piece's own frame, checked on the final models. Slice 3: CH-221 (+-.500, 0, -.182), CH-206 (0, .355, 0). Later: CH-241 (0, .047, .305) (0, .047, -.335); CH-244 (0, .005, .296) (0, .005, -.304); CH-261 (0, .365, 0); CH-354 (0, .005, .505) (0, .012, -.585); CH-355 (0, .014, +-.330). Eyes for the hoist: `design/torso/chest/parts/eyes.csv`.
+5. **Where it goes in:** pages into `PAGES`, a row into `STAGES` (title, last page, milestone), loads into `CRANES` and `POINTS` of `tools/chest_frame.py`, hoist loads into `floor_hoist()` of `author_workshop_blockout.py`. Then `author_chest_build.py`, `author_workshop_blockout.py`, `review_rules.py`, `tests/test_chest_parts.py`. Take the pass-over's `true` from `chest_ribs` (`build_stages.gd`), register the cases in `test_inventory.py` and `run_review.py`.
+
+What cost time in slice 2: a rider's platform has to clear the floor and the pit's kerb (`beside`, `deck_y`); two loads on one trolley deck need the hoist's room on either side of the stair's posts (W of the lift, x -11.94, z 8.90 and 10.66); an aim point inside a pin is hidden, its outer end isn't (`AIMS`).

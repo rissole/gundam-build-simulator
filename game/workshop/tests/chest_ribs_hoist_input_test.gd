@@ -60,7 +60,7 @@ func crane_first() -> void:
 	crane.ride._bring("spine_foot");crane.ride.hook=crane._load_beam(crane.route.back()).origin;crane._refresh();await frames(4)
 	await stood(Vector3(-7.4,0,12.6),Vector3.BACK,1.5)
 	said.clear();await push(KEY_W,func():return not said.is_empty(),300)
-	expect(said==["Move the crane"] and preload("res://scripts/refusal.gd").way(said[0]).get("machine","")=="service_crane","under the crane's hook the hoist stops and sends to the crane: %s at %s"%[said,hoist.global_position])
+	expect(said==["Move the crane"] and preload("res://scripts/refusal.gd")._shown.get(said[0],{}).get("machine","")=="service_crane","under the crane's hook the hoist stops and sends to the crane: %s at %s"%[said,hoist.global_position])
 	crane.apply(was);hoist._stand(stood_at);await frames(4)
 
 ## Pushed on over the pit's edge, the hoist says to go round.
