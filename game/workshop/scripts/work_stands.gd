@@ -583,7 +583,7 @@ func _person(at: Vector3) -> PhysicsShapeQueryParameters3D:
 
 func _floor_at(at: Vector3, asked: PhysicsShapeQueryParameters3D) -> bool:
 	var down := PhysicsRayQueryParameters3D.create(at+Vector3.UP*KERB,at+Vector3.DOWN*KERB,asked.collision_mask,asked.exclude)
-	var hit := game.get_world_3d().direct_space_state.intersect_ray(down)
+	var hit: Dictionary = game.get_world_3d().direct_space_state.intersect_ray(down)
 	return not hit.is_empty() and hit.normal.y >= cos(game.player.floor_max_angle)
 
 ## Whether the player has room to stand at `at`, on a floor.

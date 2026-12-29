@@ -25,7 +25,8 @@ def solids():
     x, _, z = BLOCK
     for s in SHOULDERS:
         boxes += [[x+s-.163, x+s+.163, .04, .39, z-.21, z+.21]]
-    boxes.append([x-1.375, x+1.375, .39, .576, z-.207, z+.207])
+    # Only up to the pockets' floor: an axle's tongue goes 29 mm down into the block.
+    boxes.append([x-1.375, x+1.375, .39, SHOULDER-.032, z-.207, z+.207])
     return [rounded(box) for box in boxes]
 
 

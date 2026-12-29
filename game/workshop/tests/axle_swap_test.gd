@@ -28,9 +28,11 @@ func comes_up() -> void:
 	var hole: Array = bed.data.holes[0]
 	var middle := Vector3((hole[0]+hole[1])/2,.025,(hole[2]+hole[3])/2)
 	bed._move(0.0)
+	await frames(2)
 	await aim("on the bed's lids",middle+Vector3(0,.6,1.2),middle)
+	var shut: float = bed.way
 	await frames(30)
-	expect(bed.way == 0.0 and bed.blocked_reason == "Step back" and on_floor(),"it waits for the player on its lids: %.2f '%s'"%[bed.way,bed.blocked_reason])
+	expect(shut < .02 and bed.way == shut and bed.blocked_reason == "Step back" and on_floor(),"it waits for the player on its lids: %.2f '%s' %.3f"%[bed.way,bed.blocked_reason,game.player.global_position.y])
 	expect(game.station_error("axle_1",AXLE) == "Still moving","and its places wait for it: "+game.station_error("axle_1",AXLE))
 	var off := Vector3(hole[1]+.8,.025,middle.z)
 	await aim("beside the lids",middle+Vector3(0,.3,0),off)

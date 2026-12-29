@@ -91,11 +91,13 @@ var _below: Dictionary = {}
 var _below_clock := 0.0
 var _below_frame := -1
 var _below_looks := 0
-## The way round to a hidden place, and for how long it has been hidden.
+## The way round to a hidden place.
 var floor_way: FloorWay
 ## This near (metres) they are led round what is in the way of it.
 const AROUND = 3.5
-var _hidden := 0.0
+## Whether they are led along it, and for how long that has looked otherwise.
+var _around := false
+var _around_other := 0.0
 var component_ghosts: Array[MeshInstance3D] = []
 var assembly_ghost: Node3D
 var assembly_signature := ""
@@ -942,11 +944,15 @@ func _walk_round(place: Dictionary) -> Variant:
 	var targeting = game.get("targeting")
 	if floor_way == null or targeting == null or place.is_empty() or not place["for"].has("sid") or place["for"].has("build") \
 			or game.camera.global_position.distance_to(place.point) > AROUND or not targeting.on_foot():
-		_hidden = 0.0
+		_around = false;_around_other = 0.0
 		if floor_way != null:floor_way.forget()
 		return null
-	_hidden = 0.0 if _comes_to(place) or _from_below(place) else _hidden+get_process_delta_time()
-	if _hidden < sight_settle_seconds:
+	# Either way it holds for a moment first, so that an edge they pass can't flicker it.
+	var shows: bool = _comes_to(place) or _from_below(place)
+	_around_other = _around_other+get_process_delta_time() if shows == _around else 0.0
+	if _around_other >= sight_settle_seconds:
+		_around = not _around;_around_other = 0.0
+	if not _around:
 		floor_way.forget()
 		return null
 	return floor_way.to(str(place.key),place.point,func(eye):return targeting.can_see.callv(_look_at(place)+[eye]))

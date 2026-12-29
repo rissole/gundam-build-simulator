@@ -90,7 +90,8 @@ Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645
 - **The fuel plug** (`scripts/fuel_plug.gd`) hangs on stand G of Workbench 4: the spring holds what lies on it up, the seat ring is wound down against it, and E held on the valve opens it.
 - OR-038 comes from its own model (`STOCK` in `author_thrust.py`), until `booster-rest.json` has it.
 - Tests: `axle_build_test`, `axle_swap_test`, `fuel_plug_test`, `test_thrust_parts`; cue case `cue_booster_axles`.
-- **Owed here:** a cue that leads the player round what stands between them and the place ("Can't see from here" without a way: BP-017 from the low bed's south side). `work_stands.gd walks_to` only knows straight ways; it needs a short search over the floor, for any part, shown by `manual_cue_marker.gd step_to`.
+- **The way round** (`scripts/floor_way.gd`, asked by `manual_placement_guidance.gd _walk_round`): within 3.5 m of a place that shows neither from here nor crouched, nor lies straight ahead, the arrow leaves it and leads over the floor to the nearest spot that shows it within reach, with a hand's breadth to spare. For every place, not for work on a stand that a turn brings round. A flood of 24 cells a frame over the floor they stand on. Test: `floor_way_test`.
+- **The block's solid** ends under the axles' tongues (`engine_stands.py`): up to its drawn top it refused every axle ("Wrong side").
 - **Next:** `swarm/engine-racks` (WM6: plate rack, hand rack, cart pit; `WM6-handoff.md`), then t4. The flange's flight: chuck to 10, north to z 18.50, then east. The floor cut clips the lids at the opening. The hand rack keeps both tiers unless the aim can't tell them apart. Repeat the count (65 islands, 10 gaps) with live collision.
 
 ## Slice three: pages c5 and c6 of both chambers

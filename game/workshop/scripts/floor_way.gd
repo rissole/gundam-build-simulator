@@ -90,10 +90,11 @@ func _search(point: Vector3, sees: Callable, stands: Node) -> void:
 			_cost[beside] = cost;_from[beside] = cell
 			_next.insert(_next.bsearch_custom([cost],func(a,b):return a[0] > b[0]),[cost,beside])
 
+## From the spot and from all round it: at the edge of what hides the place, a hand's breadth would lose it again.
 func _shows(spot: Vector3, point: Vector3, sees: Callable) -> bool:
 	return [Controller.EYE,Controller.CROUCHED_EYE].any(func(height):
-		var eye := spot+Vector3.UP*height
-		return eye.distance_to(point) <= game.REACH-SPARE and sees.call(eye))
+		var eye: Vector3 = spot+Vector3.UP*height
+		return eye.distance_to(point) <= game.REACH-SPARE and [Vector3.ZERO,Vector3.RIGHT,Vector3.LEFT,Vector3.BACK,Vector3.FORWARD].all(func(off):return sees.call(eye+off*SPARE)))
 
 func _lead(cell: Vector2i) -> void:
 	_found = true

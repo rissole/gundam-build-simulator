@@ -288,6 +288,7 @@ ROUTINE = (
     'chamber_valve_test',  # The first chamber's main valve: its disc screwed in at the bed and swung open by hand, half way over a load, then the valve on the fuel elbow with staple and actuator.
     'chamber_turnover_test',  # The first chamber turned over by crane and its rings after it, with the rider's keys and the platform's held button; not turned, neither lands.
     'chamber_rings_on_test',  # The chamber rings turned level with R for the crane, and their sixteen screws from the floor, the hidden ones crouched.
+    'floor_way_test',  # A hole hidden from one side of the low bed: the arrow leads round over the floor to where it shows.
     'chamber_swap_built_test',  # The second chamber built by hand up to its valve, and swapped for the finished one on the page that turns it over.
     'chamber_finished_test',  # The second chamber's stage as it loads: its Swap lit and arrowed to, then pressed.
     'axle_build_test',  # The first engine's first axle by real input: the nut spun down, half way over a load, its screws after it.
@@ -409,6 +410,7 @@ STAGED = {
     'chamber_valve_test': 'booster_valve',
     'chamber_turnover_test': 'booster_turnover',
     'chamber_rings_on_test': 'booster_over',
+    'floor_way_test': 'booster_over',
     'chamber_swap_built_test': 'booster_valved',
     'chamber_finished_test': 'booster_chamber_second',
     'axle_build_test': 'booster_axles',
