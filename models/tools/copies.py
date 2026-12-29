@@ -78,7 +78,7 @@ def rows(finish, group):
     for n, p in PIECES:
         names = kit.names(p)
         for pn in names:
-            r = seen.setdefault(pn, {'part_id': pn, 'name': p.name, 'subassembly': n, 'qty': 0, 'drawn': 0, 'finish': finish(p)[0], 'material': finish(p)[1], 'made_of': p.made,
+            r = seen.setdefault(pn, {'part_id': pn, 'name': getattr(kit, 'called', lambda p, pn: p.name)(p, pn), 'subassembly': n, 'qty': 0, 'drawn': 0, 'finish': finish(p)[0], 'material': finish(p)[1], 'made_of': p.made,
                                      'run': where.get(both(pn)) or (group(both(pn)) if pn.startswith(PREFIX) else 'Plain hardware'), 'carry': p.carry, 'size_mm': 'x'.join('%.0f' % (1000*v) for v in p.size)})
             r['drawn'] += len(p.placed)//len(names); r['qty'] += len(p.placed)//len(names)*SUBS[n].units
     return seen

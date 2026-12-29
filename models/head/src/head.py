@@ -1,0 +1,74 @@
+"""The head's models: the arm's tool (models/arms/src/arms.py, on the chest's, models/chest/src/chest.py, whose first page says how it is used) on the head's design (design.py beside this).
+
+    import sys; sys.path.insert(0, 'models/head/src')
+    from head import *
+    r = Run('head_guards'); o = r['HD-101']; ...; r.finish()
+    r.row(o, (x, y, z), (x, y, z), step=.14)          # small sunk screws along an edge, from place to place; last of all, after r.holes. All plates get theirs here, so they look alike
+Places are in robot axes, metres: X out to the robot's right, Y forward, Z up from the soles. Head 15.62 to 18.00.
+
+  blender --background --factory-startup --python models/head/src/head.py -- blocks RUN     the starting solids through every check but the one for bare flats; writes nothing
+  blender --background --factory-startup --python models/head/src/head.py -- faults         plants one fault for each kind of check; each must be refused for its own reason
+Everything else goes through run.py.
+"""
+import os, sys
+sys.dont_write_bytecode = True
+_HEAD = os.path.dirname(os.path.abspath(__file__)); _ARMS = os.path.join(_HEAD, '../../arms/src')
+sys.path[:0] = [_HEAD, _ARMS]; import accept, design          # the head's own, before the arm's of the same names can be found
+with open(os.path.join(_ARMS, 'arms.py'), encoding='utf-8') as _g: _t = _g.read().split("\nif __name__ == '__main__':")[0]
+assert "'AR-'" in _t; exec(compile(_t.replace("'AR-'", "'HD-'"), os.path.join(_ARMS, 'arms.py'), 'exec'))
+for _k in ('RELIEVED', 'KEPT', 'ENDED', 'STEPPED'): _d = getattr(shape, _k); _d.clear(); _d.update(getattr(design, _k))          # the arm's parts go, the head's come
+
+
+def row(r, o, a, b, step=.14, wide=.022, deep=.0025, clear=.035):
+    """The small screws of the approved picture, which hold a plate's turned-in edge. The works fits them, so they belong to the plate and are no pieces of their own: a round groove about a flat head, with a key hole. Evenly from a to b, both included, or one alone where a is b, each square to the face it lands on; none within `clear` of a hole the design has. Returns how many."""
+    p = r.parts[o.name]; t = BVHTree.FromPolygons([tuple(v) for v in points(o.data)], [tuple(f.vertices) for f in o.data.polygons]); a, b = np.array(a, float), np.array(b, float); far = np.linalg.norm(b-a); n = max(1, round(far/step)) if far > .001 else 0; tools = []
+    for i in range(n+1):
+        q, out, _, off = t.find_nearest(r.local(o, a+(b-a)*i/max(n, 1)))
+        assert off < .012, f'{o.name}: the row leaves the plate by {1000*off:.0f} mm at {[round(float(v), 3) for v in a+(b-a)*i/max(n, 1)]}'
+        q, out = np.array(q)+p.at, np.array(out); up = tuple(q+.002*out); down = tuple(-out)
+        if any(all(l-clear < v < h+clear for l, v, h in zip(c.lo, q, c.hi)) for c in p.piece.cut): continue
+        tools += [r.solid('rod', up, down, .002+deep, wide/2, wide/2-.0025, on=o, m=10), r.solid('rod', up, down, .002+deep, wide/6, on=o, m=6)]
+    if tools: r.cut(o, *tools)
+    return len(tools)//2
+
+
+Run.row = row
+
+
+def faults():
+    """On the starting solids, since nothing is finished yet: the middle guard and its hoop."""
+    r = Run('head_guards', ['HD-102']); missed = 0
+    def tell(pn, what, got, want): nonlocal missed; ok = any(want in g for g in got) if want else not got; missed += not ok; print('ok  ' if ok else 'NO  ', pn, what, '->', next((g for g in got if want in g), (got or ['no fault'])[0])[:170], flush=True)
+    def tried(pn, what, want, how='DIFFERENCE', box=None, change=None, **k):
+        m = r.parts[pn].solid.copy()
+        if box: boolean(m, [r.solid('box', *box, on=r[pn])], how)
+        if change: change(m); m.update()
+        tell(pn, what, r.check(pn, m, **k), want)
+    r.bare = False
+    tried('HD-102', 'as designed', '')
+    g = r.parts['HD-102']; lo, hi = np.array(g.q.lo), np.array(g.q.hi); back = lambda x, z: guards.skin(2).spot(0, x/.51, z)[0][1]          # the outside of its rear face
+    x, z = .10, 16.40; y = back(x, z); a, b = guards.HZ[2]; yh = back(x, 16.545)+.008; c = max(g.piece.cut, key=lambda c: -c.hi[1])
+    tried('HD-102', 'size: 6 mm cut off its lower edge', 'short of its drawn size', box=(-.1, 2, -2, 2, lo[2]-.1, lo[2]+.006))
+    tried('HD-102', 'walls: 1.5 mm left of 8 over 80 x 80', 'a wall only', box=(x, x+.08, y-.05, y+.0045, z-.04, z+.04))
+    tried('HD-102', 'seats: 3 mm out of what lies on the hoop', 'kept points moved', box=(.06, .16, yh-.003, yh+.02, a+.005, b-.005))
+    r.relieve(102); tried('HD-102', 'seats: the same, relieved by the script and not by the design', 'its seat on', box=(.06, .16, yh-.003, yh+.02, a+.005, b-.005)); r.relieved.clear()
+    tried('HD-102', 'holes: its rear screw hole plugged', 'filled', 'UNION', box=(c.lo[0], c.hi[0], yh-.0085, yh, c.lo[2], c.hi[2]))
+    tried('HD-102', 'holes: one too many', 'a hole too many', box=(x, x+.02, y-.05, y+.05, z, z+.02))
+    tried('HD-102', 'outline: a lump 20 proud', 'out past the design', 'UNION', box=(x, x+.06, y-.020, y+.004, z, z+.06))
+    tried('HD-102', 'one piece: sawn in two', 'separate pieces', box=(-1, 2, -2, 2, z, z+.004))
+    tried('HD-102', 'triangles: over its budget', 'triangles, at most', budget=60)
+    def rows(m): o = r['HD-102']; was, o.data = o.data, m; n = r.row(o, (.05, back(.05, 16.14), 16.14), (.55, back(.55, 16.14), 16.14)); o.data = was; assert n == 5, n
+    tried('HD-102', 'a row of five small screws', '', change=rows)
+    r.bare = True; tried('HD-102', 'square edges: as drawn', 'of outer edge is square'); tried('HD-102', 'nobody shaped it', 'still the block-out')
+    r.leave(102, 'the line with which the check refused it'); tried('HD-102', 'left plain', ''); tried('HD-102', 'left plain, but shaped after all', 'left plain, but', box=(x, x+.02, y-.05, y+.05, z, z+.02))
+    r = Run('head_rings', ['HD-112']); r.bare = False; tried('HD-112', 'as designed', '')
+    tried('HD-112', 'outline: its rear face 5 mm back', 'back from its drawn size', box=(-1, 1, -2, r.parts['HD-112'].q.lo[1]+.0065, 16, 17))
+    print('PASS faults' if not missed else f'FAIL {missed}')
+
+
+if __name__ == '__main__':
+    what, *rest = sys.argv[sys.argv.index('--')+1:]; import guards
+    if what == 'faults': faults()
+    elif what == 'measure' and rest[1:]: some(*rest)
+    elif what in ('measure', 'look'): chests({'measure': 'start.py', 'look': 'look.py'}[what], *rest)
+    else: chest.command()
