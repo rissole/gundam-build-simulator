@@ -646,7 +646,10 @@ func update() -> void:
 	# it goes. A build to fetch glows where it lies, as the step's own build does.
 	var list: Array[Dictionary] = []
 	sources = pickup_sources()
-	if sources.is_empty():
+	# The pedal tray mixes hand parts with pocket hardware on the same trip.
+	# Keep the seat of the part in hand lit while its hardware is still on the shelf.
+	var both: bool = not sources.is_empty() and game.manual_progress.tracked().get("owner","") in ["pedal_plate","pedal_dampers","pedal_pair"]
+	if sources.is_empty() or both:
 		list = placements()
 		# A build's first piece that lies in a drawer is fetched like the stock beside it.
 		var drawer: Node3D = game.components.drawer_of(list[0].pickup) if list.size() == 1 and list[0].has("pickup") else null
