@@ -27,6 +27,7 @@ const NONE_LEFT = "None left"
 const STAND_TAKEN = "Stand is taken"
 const CLOSER = "Get closer"
 const UNSEEN = "Can't see from here"
+const CROUCH = "Crouch"
 const AIM = "Aim at the glow"
 const STEP_BACK = "Step back"
 const STAY_CLOSE = "Stay close"
@@ -96,7 +97,7 @@ static func take(words: String) -> Dictionary:
 ## What keeps the player from a control only for now: where they stand, what they hold, or
 ## something still on its way.
 static func passing(words: String) -> bool:
-	return words in [CLOSER,UNSEEN,STEP_BACK,STAY_CLOSE,HANDS_FULL,MOVING,PAUSED,"Step off the gantry","Climb out"] or \
+	return words in [CLOSER,UNSEEN,CROUCH,STEP_BACK,STAY_CLOSE,HANDS_FULL,MOVING,PAUSED,"Step off the gantry","Climb out"] or \
 		words.begins_with("Wait for") or words.begins_with("Get on ") or words.begins_with("Stand on ")
 
 ## `words` about a machine, by its player name: what drives it lights. Anything else has no control.
