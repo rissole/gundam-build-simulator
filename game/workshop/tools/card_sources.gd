@@ -41,6 +41,18 @@ func _initialize() -> void:
 	FileAccess.open(path+".json",FileAccess.WRITE).store_string(JSON.stringify(catalogue))
 	quit()
 
+static func registered_pictures(loaded: Dictionary, registry: Dictionary) -> Dictionary:
+	const Models = preload("res://scripts/visual_models.gd")
+	var pictures := {}
+	for item in loaded.content.parts:
+		var part: Dictionary = loaded.data.parts[item.kind]
+		var image: String = part.get("catalogue_image","res://assets/part-images/"+item.kind+".png")
+		if pictures.has(image.get_file()):continue
+		var uid: String = item.get("source_id",item.instance_id)
+		if Models.part_entry(registry,uid,part.family).is_empty():continue
+		pictures[image.get_file()] = {"kind":item.kind,"family":part.family,"source":uid}
+	return pictures
+
 ## Resolve one loose model per schematic kind. Use the same source poses,
 ## grouped nodes, cuts and mirrors as the workshop, including PNG kinds.
 func export_models(loaded: Dictionary, sources: Dictionary, path: String) -> void:
@@ -48,19 +60,16 @@ func export_models(loaded: Dictionary, sources: Dictionary, path: String) -> voi
 	const Finish = preload("res://scripts/robot_kit_finish.gd")
 	var registry := Models.registry()
 	var output := FileAccess.open(path+".bin",FileAccess.WRITE)
-	var pictures := {}
+	var pictures := registered_pictures(loaded,registry)
 	var palette := {}
 	for key in Finish.FINISHES:palette[key] = Finish.FINISHES[key][0]
 	var visual := MeshInstance3D.new()
-	for item in loaded.content.parts:
-		var part: Dictionary = loaded.data.parts[item.kind]
-		var image: String = part.get("catalogue_image","res://assets/part-images/"+item.kind+".png")
-		if pictures.has(image.get_file()):continue
-		var uid: String = item.get("source_id",item.instance_id)
-		if Models.part_entry(registry,uid,part.family).is_empty():continue
+	for name in pictures:
+		var record: Dictionary = pictures[name]
+		var uid: String = record.source
 		if loaded.content.mirror_sources.has(uid):
 			preload("res://scripts/mirrored_sources.gd").ensure(sources,uid,loaded.content.mirror_sources[uid])
-		if not Models.apply_part(visual,uid,part.family,sources[uid].transform,registry):
+		if not Models.apply_part(visual,uid,record.family,sources[uid].transform,registry):
 			push_error("Cannot draw "+uid)
 			quit(1)
 			return
@@ -74,7 +83,8 @@ func export_models(loaded: Dictionary, sources: Dictionary, path: String) -> voi
 			surfaces.append([material.resource_name,vertices.size(),indices.size()])
 			output.store_buffer(vertices.to_byte_array())
 			output.store_buffer(indices.to_byte_array())
-		pictures[image.get_file()] = {"kind":item.kind,"offset":offset,"family":part.family,"source":uid,"surfaces":surfaces}
+		record.offset = offset
+		record.surfaces = surfaces
 	visual.free()
 	FileAccess.open(path+".json",FileAccess.WRITE).store_string(JSON.stringify({"palette":palette,"pictures":pictures}))
 	quit()

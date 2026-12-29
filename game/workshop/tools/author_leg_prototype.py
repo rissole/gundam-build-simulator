@@ -653,7 +653,16 @@ content["equipment"] = dict(
 def registered_images(inventory):
     """Reserve every kind with a model, even if the first copy is a blockout."""
     registry = json.loads((ASSETS / "robot-look/visual-models.json").read_text())
-    return {item["kind"] for item in inventory
+    # Another assembly may supply the detailed version of a shared kind
+    # (for example the hip braces supply the leg's M36 washer).
+    from author_visual_models import CONTENT_SPACES
+    candidates = list(inventory)
+    for filename, _ in CONTENT_SPACES:
+        path = ASSETS / filename
+        if path.exists():
+            data = json.loads(path.read_text())
+            candidates.extend(data.get("items", data.get("parts", [])))
+    return {item["kind"] for item in candidates
             if item.get("source_id", item["instance_id"]) in registry["instances"]
             or item.get("part_id") in registry["parts"]}
 
@@ -666,7 +675,7 @@ def catalogue_images(check=False, definitions=None, inventory=None, descriptors=
     import html
     import subprocess
     definitions = parts if definitions is None else definitions
-    modelled = registered_images(stock if inventory is None else inventory) & (definitions.keys() - CATALOGUE.keys())
+    modelled = registered_images(stock if inventory is None else inventory) & definitions.keys()
     if modelled and check:
         subprocess.run([sys.executable, str(Path(__file__).with_name("render_part_images.py")),
                         "--models-only", "--check", "--kinds", *sorted(modelled)], check=True)
