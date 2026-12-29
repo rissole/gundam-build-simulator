@@ -12,11 +12,11 @@ from workshop_zones import ASSETS, euler_basis
 # already have a drawer in the common bank. BP-156 waits on the bed.
 # Keep H-12035 low and H-10035 to the right, so that a side look at the inlet elbow still takes it.
 WEST = [
-    ("m", pump_storage.bp(152, 153, 154, 155, 160, 166, 168, 170) + [None]*9 +
-     ["D-10030", "OR-037", None, "H-10035", None, "H-12035"]),
+    ("m", pump_storage.bp(152, 153, 154, 155, 160, 166, 168, 170, 174, 175, 176, 178, 179, 180, 181, 182, 183) +
+     ["D-10030", "OR-037", "BP-184", "H-10035", None, "H-12035"]),
     ("P", ["BP-151"]),
     ("P", ["BP-161"]),
-    ("L", ["BP-159", None]),
+    ("L", ["BP-159", "BP-177"]),
     ("L", ["BP-162", "BP-163"]),
 ]
 EAST = [

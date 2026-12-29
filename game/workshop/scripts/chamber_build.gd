@@ -6,9 +6,11 @@ extends WorkshopEquipment
 ## casing's band closes as its two screws go in.
 const FinishedCopy = preload("res://scripts/finished_copy.gd")
 const RigTarget = preload("res://scripts/rig_target.gd")
+const NutWind = preload("res://scripts/nut_wind.gd")
+const EquipmentButton = preload("res://scripts/equipment_button.gd")
 const FIRST := "booster_chamber_1"
 const SECOND := "booster_chamber_2"
-const LABELS = {"turn":"Turn the cooling jacket"}
+const LABELS = {"turn":"Turn the cooling jacket","drive":"Knock in the guide vanes","tighten":"Tighten the union nuts"}
 const UNTURNED := "Turn the cooling jacket"
 ## The flare's neck flange, where the finished copy is offered, and the jacket's top rim, where it is
 ## gripped: radius and top, each in its own frame.
@@ -33,14 +35,26 @@ const CROSSOVER := "booster_crossover"
 ## How far each half of the casing's band stands off for every screw it still wants, and how fast it closes.
 const BAND_GAP := .004
 const BAND_SPEED := .016
+## A guide vane stands this far out of its holes when it is set in, and goes down by a third at each tap.
+const PROUD := .015
+const TAPS := 3
+const DROP_SPEED := .12
+## A union nut waits this far out, this many turns loose.
+const LOOSE := .007
+const TURNS := 2.0
+## Where a vane is tapped over its seat, and a nut held outside its own.
+const VANE_TOP := .025
+const NUT_FACE := .016
 var chambers := {}
 var ghost: RigTarget
 var head: MeshInstance3D
 var guided := ""
+var grip: RefCounted
 
 func setup(workshop: Node) -> void:
 	game = workshop
 	equipment_id = "chamber_build"
+	grip = NutWind.new(game)
 	ghost = RigTarget.new(game.runtime)
 	ghost.name = "JacketTarget"
 	# Solid, and over the amber of the jacket itself.
@@ -51,9 +65,13 @@ func setup(workshop: Node) -> void:
 	add_child(head)
 	for id in [FIRST,SECOND]:
 		if not game.model.assemblies.has(id) or not game.runtime.definition(id).has("chamber"):continue
-		chambers[id] = {"spec":game.runtime.definition(id).chamber,"turn":0.0,"made":{},"drag":false,"dirty":false,"from":0.0,"gap":2.0*BAND_GAP}
+		chambers[id] = {"spec":game.runtime.definition(id).chamber,"turn":0.0,"made":{},"drag":false,"dirty":false,"from":0.0,"gap":2.0*BAND_GAP,"home":{},"drawn":{},"next":""}
 		game.runtime.mounted_poses[id+"."+chambers[id].spec.jacket] = _pose.bind(id)
 		for sid in chambers[id].spec.band:game.runtime.mounted_poses[id+"."+sid] = _band_pose.bind(id,sid)
+		for sid in chambers[id].spec.vanes+chambers[id].spec.nuts.keys():
+			chambers[id].home[sid] = 0.0
+			chambers[id].drawn[sid] = 0.0
+			game.runtime.mounted_poses[id+"."+sid] = _loose_pose.bind(id,sid)
 	if chambers.is_empty():return
 	var made: Array = chambers[FIRST].spec.inner.map(func(sid):return game.model.slot_definition(FIRST,sid).assembly)
 	_rest(self,REST,"ChamberRest",REST_AT,made.filter(func(kind):return kind != CROSSOVER)).set_meta("station_error",_rest_error)
@@ -98,6 +116,58 @@ func _show_band(id: String) -> void:
 	for child in game.runtime.node(id).get_children():
 		if child is MeshInstance3D and child.get_meta("slot_id","") in chambers[id].spec.band:child.transform = _band_pose(id,child.get_meta("slot_id"))
 
+## A guide vane or a union nut as far home as it is drawn: a vane straight down, a nut winding inward.
+func _loose_pose(id: String, sid: String) -> Transform3D:
+	var seat: Transform3D = game.runtime.local_slot_pose(id,sid,false)
+	var left: float = 1.0-chambers[id].drawn[sid]
+	if not sid in chambers[id].spec.nuts:return seat.translated(Vector3.UP*PROUD*left)
+	var out: Vector3 = _axis(id,sid)
+	return Transform3D(Basis(out,left*TURNS*TAU)*seat.basis,seat.origin+out*LOOSE*left)
+
+func _axis(id: String, sid: String) -> Vector3:
+	return (game.runtime.local_slot_pose(id,sid,false).origin-game.runtime.local_slot_pose(id,chambers[id].spec.jacket,false).origin).slide(Vector3.UP).normalized()
+
+## The drawn piece in `sid`, or null.
+func _piece(id: String, sid: String) -> MeshInstance3D:
+	for child in game.runtime.node(id).get_children():
+		if child is MeshInstance3D and child.get_meta("slot_id","") == sid:return child
+	return null
+
+func _set_home(id: String, sid: String, value: float, at_once := false) -> void:
+	chambers[id].home[sid] = value
+	if at_once:chambers[id].drawn[sid] = value
+	_show_loose(id,sid)
+
+func _show_loose(id: String, sid: String) -> void:
+	var piece := _piece(id,sid)
+	if piece != null:piece.transform = _loose_pose(id,sid)
+
+## What `command` still has to move home in `id`: vanes in their holes, nuts with their pipe through them.
+func _to_move(id: String, command: String) -> Array:
+	var state: Dictionary = chambers[id]
+	if command == "drive":return state.spec.vanes.filter(func(sid):return _filled(id,sid) and state.home[sid] < 1.0)
+	return state.spec.nuts.keys().filter(func(sid):return _filled(id,state.spec.nuts[sid]) and (state.home[sid] < 1.0 or grip.held == id+":"+sid))
+
+func _all_home(id: String, command: String) -> bool:
+	return (chambers[id].spec.vanes if command == "drive" else chambers[id].spec.nuts.keys()).all(func(sid):return _filled(id,sid) and chambers[id].home[sid] == 1.0)
+
+## The vane to knock in next: the nearest one first, then round the ring from the last.
+func _next_vane(id: String) -> String:
+	var state: Dictionary = chambers[id]
+	var vanes: Array = state.spec.vanes
+	var open := _to_move(id,"drive")
+	if open.is_empty():return ""
+	if state.next.is_empty() or vanes.all(func(sid):return state.home[sid] == 0.0):
+		open.sort_custom(func(a,b):return _spot(id,a).distance_to(game.camera.global_position) < _spot(id,b).distance_to(game.camera.global_position))
+		state.next = open[0]
+	while not state.next in open:state.next = vanes[(vanes.find(state.next)+1)%vanes.size()]
+	return state.next
+
+## Where a loose piece is taken hold of: a vane's top, a nut's outer face.
+func _spot(id: String, sid: String) -> Vector3:
+	var at := _loose_pose(id,sid)
+	return game.runtime.node(id).global_transform*(at.origin+(Vector3.UP*VANE_TOP if not sid in chambers[id].spec.nuts else _axis(id,sid)*NUT_FACE))
+
 func _jacket(id: String) -> Node3D:
 	return game.runtime.node(game.model.assemblies[id].slots[chambers[id].spec.jacket]) if _filled(id,chambers[id].spec.jacket) else null
 
@@ -124,7 +194,7 @@ func placement_error(id: String, sid: String) -> String:
 	return ask("turn:"+id,UNTURNED) if sid in chambers[id].spec.locks and _can_turn(id) else ""
 
 func _offer() -> bool:
-	return chambers.size() == 2 and game.model.assemblies[SECOND].history.is_empty() and game.model.milestone(FIRST,"ready")
+	return chambers.size() == 2 and game.model.assemblies[SECOND].history.is_empty() and game.model.milestone(FIRST,"ready") and _all_home(FIRST,"drive") and _all_home(FIRST,"tighten")
 
 ## The point of a round rim nearest the player, `rim` in the frame of `piece`.
 func _near(piece: Node3D, rim: Vector2) -> Vector3:
@@ -149,16 +219,30 @@ func controls() -> Array[Dictionary]:
 		var shell := _shell(id) if _can_turn(id) else null
 		if shell != null:result.append(control_entry(shell,"turn:"+id,"Cooling jacket",.05,{"input":"drag","allowed":[game.assembly_node(id),_jacket(id)],
 			"on_build":id,"on_work":true,"point":_near(shell,RIM)}))
+		for command in ["drive","tighten"]:
+			for sid in _to_move(id,command):
+				var piece := _piece(id,sid)
+				if piece == null:continue
+				var extra := {"verb":"Tap","allowed":[game.assembly_node(id)],"on_build":id,"on_work":true,"point":_spot(id,sid)}
+				if command == "tighten":
+					extra.merge({"verb":"Tighten","input":"spin","drag_target":self},true)
+					if not piece.has_meta("hold_handler"):EquipmentButton.set_hold_handler(piece,_wind.bind(id,sid))
+				result.append(control_entry(piece,"%s:%s:%s"%[command,id,sid],"Guide vane" if command == "drive" else "Union nut",.045,extra))
 	return result
 
 func action_error(action: String) -> String:
 	var id := action.get_slice(":",1)
 	if action.begins_with("swap:"):return _shortage() if _offer() else "Finish the first chamber"
 	if action.begins_with("turn:"):return "" if _can_turn(id) else "Cooling jacket first" if _jacket(id) == null else Refusal.FITTED
+	if action.begins_with("drive:") or action.begins_with("tighten:"):return "" if action.get_slice(":",2) in _to_move(id,action.get_slice(":",0)) else Refusal.FITTED
 	return super(action)
 
 func request(action: String) -> String:
 	var error := action_error(action)
+	if error.is_empty() and action.begins_with("drive:"):
+		var id := action.get_slice(":",1);var sid := action.get_slice(":",2)
+		chambers[id].next = sid
+		_set_home(id,sid,(roundf(chambers[id].home[sid]*TAPS)+1.0)/TAPS)
 	if error.is_empty() and action.begins_with("swap:"):_swap()
 	return error
 
@@ -197,7 +281,26 @@ func _home(id: String) -> void:
 	chambers[id].dirty = true
 	_show(id)
 
+## A union nut while E is held on it.
+func _wind(on: bool, delta: float, id: String, sid: String) -> void:
+	var nut := id+":"+sid
+	if not on:
+		if grip.held == nut:grip.let_go()
+		return
+	if grip.held.is_empty():
+		if not action_error("tighten:"+nut).is_empty():return
+		grip.take(nut)
+	if grip.held != nut or grip.spent:return
+	if game.camera.global_position.distance_to(_spot(id,sid)) > float(game.REACH)+.2:grip.finish();return
+	var turned: float = grip.turns(delta,_spot(id,sid))
+	if turned == 0.0:return
+	_set_home(id,sid,clampf(chambers[id].home[sid]+turned/TURNS,0.0,1.0),true)
+	if chambers[id].home[sid] == 1.0:grip.finish()
+
 func drag(action: String, motion: Vector2, reset := false) -> void:
+	if action.begins_with("tighten:"):
+		grip.move(motion)
+		return
 	if reset or not action.begins_with("turn:") or not action_error(action).is_empty():return
 	var id := action.get_slice(":",1)
 	var frame: Transform3D = game.runtime.node(id).global_transform
@@ -232,21 +335,37 @@ func physics(delta: float) -> void:
 		if state.gap != _band_open(id):
 			state.gap = move_toward(state.gap,_band_open(id),BAND_SPEED*delta)
 			_show_band(id)
+		for sid in state.spec.vanes:
+			if state.drawn[sid] == state.home[sid]:continue
+			state.drawn[sid] = move_toward(state.drawn[sid],state.home[sid],DROP_SPEED/PROUD*delta)
+			_show_loose(id,sid)
 	if not guided.is_empty() and ghost.visible:_heads()
 
 func supplied(id: String, sid: String) -> void:
-	if chambers.has(id) and sid in chambers[id].spec.locks:_home(id)
+	if not chambers.has(id):return
+	var spec: Dictionary = chambers[id].spec
+	if sid in spec.locks:_home(id)
+	if sid in spec.vanes:_set_home(id,sid,1.0,true)
+	for nut in spec.nuts:
+		if spec.nuts[nut] == sid:_set_home(id,nut,1.0,true)
 
 func manual_commands() -> Array:return LABELS.keys()
 func command_label(action: String, _task: String = "") -> String:return LABELS.get(action,"")
 func manual_effect(_objective: Dictionary) -> Dictionary:return {"unproven":true}
 
 func manual_state() -> Dictionary:
-	return {"done":",".join(chambers.keys().filter(func(id):return chambers[id].made.has("turn")))}
+	return {"done":",".join(chambers.keys().filter(func(id):return chambers[id].made.has("turn"))),"home":chambers.values().map(func(state):return state.home.values().count(1.0))}
+
+func manual_count(objective: Dictionary) -> Vector2i:
+	var id := str(game.manual_progress.tracked().get("owner",""))
+	if not chambers.has(id) or not str(objective.get("command","")) in ["drive","tighten"]:return super(objective)
+	var pieces: Array = chambers[id].spec.vanes if objective.command == "drive" else chambers[id].spec.nuts.keys()
+	return Vector2i(pieces.filter(func(sid):return chambers[id].home[sid] == 1.0).size(),pieces.size())
 
 func manual_proves(condition: Dictionary) -> bool:
 	var id := str(condition.get("owner",""))
-	return chambers.has(id) and chambers[id].made.has(str(condition.get("turned","")))
+	var command := str(condition.get("turned",""))
+	return chambers.has(id) and (_all_home(id,command) if command in ["drive","tighten"] else chambers[id].made.has(command))
 
 func _entries(action: String) -> Array[Dictionary]:
 	return controls().filter(func(entry):return entry.action == action)
@@ -262,7 +381,10 @@ func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 		var offered := _entries("swap:"+SECOND)
 		for entry in offered:entry.merge({"leads":true,"point":_near(game.assembly_node(SECOND),NECK)},true)
 		return offered
-	return _entries(str(objective.command)+":"+str(game.manual_progress.tracked().get("owner","")))
+	var id := str(game.manual_progress.tracked().get("owner",""))
+	if objective.command == "drive":return _entries("drive:%s:%s"%[id,_next_vane(id)])
+	if objective.command == "tighten":return controls().filter(func(entry):return entry.action.begins_with("tighten:"+id))
+	return _entries(str(objective.command)+":"+id)
 
 func refresh_ghost() -> void:
 	guided = ""
@@ -311,7 +433,7 @@ func _heads() -> void:
 func capture() -> Dictionary:
 	var saved := {}
 	# Home and still in the hand, the jacket is turned home: a load lets go of it.
-	for id in chambers:saved[id] = {"turn":chambers[id].turn,"made":{"turn":true} if chambers[id].turn == 1.0 else {}}
+	for id in chambers:saved[id] = {"turn":chambers[id].turn,"made":{"turn":true} if chambers[id].turn == 1.0 else {},"home":chambers[id].home.duplicate()}
 	return saved
 
 func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
@@ -327,6 +449,12 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 		if state.made.size() != int(made) or made and state.turn != 1.0:return bad
 		if state.turn > 0.0 and str(slots[chambers[id].spec.jacket]).is_empty():return bad
 		if not made and chambers[id].spec.locks.any(func(sid):return not str(slots[sid]).is_empty()):return bad
+		var spec: Dictionary = chambers[id].spec
+		if not state.get("home") is Dictionary or state.home.size() != chambers[id].home.size():return bad
+		for sid in chambers[id].home:
+			var value: Variant = state.home.get(sid)
+			if not value is float or not is_finite(value) or value < 0.0 or value > 1.0:return ["Invalid guide vane or nut."]
+			if value > 0.0 and str(slots[spec.nuts.get(sid,sid)]).is_empty():return ["Invalid guide vane or nut."]
 	return []
 
 func apply(data: Dictionary) -> void:
@@ -336,5 +464,8 @@ func apply(data: Dictionary) -> void:
 		chambers[id].drag = false
 		chambers[id].dirty = _jacket(id) != null
 		chambers[id].gap = _band_open(id)
+		grip.let_go()
+		chambers[id].next = ""
+		for sid in chambers[id].home:_set_home(id,sid,data[id].home[sid],true)
 		_show(id)
 		_show_band(id)
