@@ -982,9 +982,12 @@ func _show_assembly(placement: Dictionary, glow: ShaderMaterial) -> void:
 			preview.set_meta("body_visual",piece.visual)
 			assembly_ghost.add_child(preview)
 		assembly_signature = key
+	var body: Node3D = game.assembly_node(build)
 	for child in assembly_ghost.get_children():
 		var visual = child.get_meta("body_visual")
 		child.visible = is_instance_valid(visual) and visual.visible
+		# A drive can move a part without replacing its mesh.
+		if child.visible and visual.get_parent()==body:child.transform = visual.transform
 		child.material_override = glow
 	if placement.has("pickup"):assembly_ghost.global_transform = game.assembly_node(build).global_transform
 	elif placement.has("home"):assembly_ghost.global_transform = game.components.set_down_pose(build)

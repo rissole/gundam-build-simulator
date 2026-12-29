@@ -151,6 +151,10 @@ func tracking() -> void:
 		expect(is_equal_approx(latch.gaze,-side*PI/6) and is_equal_approx(latch.pitch,side*PI/6),"Gaze follows both axes to the stops")
 		var saved: Dictionary = latch.capture()
 		var guide: Node3D = latch._mesh(latch.seats["HD-653"][0])
+		var cue = game.manual_placement_guidance
+		cue._show_assembly({"pickup":build,"build":build},cue.material)
+		var copies: Array = cue.assembly_ghost.get_children().filter(func(piece):return piece.get_meta("body_visual")==guide)
+		expect(copies.size()==1 and copies[0].transform.is_equal_approx(guide.transform),"Pickup glow follows the gaze")
 		var before := guide.transform
 		game.camera.global_transform = old
 		latch.apply(saved)
