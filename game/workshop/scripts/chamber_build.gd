@@ -8,6 +8,7 @@ const FinishedCopy = preload("res://scripts/finished_copy.gd")
 const RigTarget = preload("res://scripts/rig_target.gd")
 const NutWind = preload("res://scripts/nut_wind.gd")
 const EquipmentButton = preload("res://scripts/equipment_button.gd")
+const RigKit = preload("res://scripts/rig_kit.gd")
 const FIRST := "booster_chamber_1"
 const SECOND := "booster_chamber_2"
 const LABELS = {"turn":"Turn the cooling jacket","drive":"Knock in the guide vanes","tighten":"Tighten the union nuts"}
@@ -39,22 +40,35 @@ const BAND_SPEED := .016
 const PROUD := .015
 const TAPS := 3
 const DROP_SPEED := .12
+## The mallet as it hangs in its clip on the bed's south side (chamber_storage.py), and its grip, which it swings about.
+const MALLET_HOME := Transform3D(Basis(Vector3(0,0,-1),Vector3(1,0,0),Vector3(0,-1,0)),Vector3(2.015,.344,2.662))
+const MALLET_GRIP := Vector3(0,.055,.21025)
+## Seconds: it comes over the vane, strikes, bounces off, waits for another tap and goes back.
+const FETCH := .10
+const STRIKE := .22
+const BOUNCE := .36
+const WAIT := 1.1
+const BACK := 1.5
+const LIFT := .95
 ## A union nut waits this far out, this many turns loose.
 const LOOSE := .007
 const TURNS := 2.0
-## Where a vane is tapped over its seat, and a nut held outside its own.
+## Where a vane is tapped over its seat, and how far from its middle a nut is held.
 const VANE_TOP := .025
-const NUT_FACE := .016
+const NUT_SIDE := .036
 var chambers := {}
 var ghost: RigTarget
 var head: MeshInstance3D
 var guided := ""
 var grip: RefCounted
+var mallet: MeshInstance3D
+var swing := {}
 
 func setup(workshop: Node) -> void:
 	game = workshop
 	equipment_id = "chamber_build"
 	grip = NutWind.new(game)
+	mallet = RigKit.add(self,"mallet","Mallet",MALLET_HOME)
 	ghost = RigTarget.new(game.runtime)
 	ghost.name = "JacketTarget"
 	# Solid, and over the amber of the jacket itself.
@@ -145,11 +159,11 @@ func _show_loose(id: String, sid: String) -> void:
 ## What `command` still has to move home in `id`: vanes in their holes, nuts with their pipe through them.
 func _to_move(id: String, command: String) -> Array:
 	var state: Dictionary = chambers[id]
-	if command == "drive":return state.spec.vanes.filter(func(sid):return _filled(id,sid) and state.home[sid] < 1.0)
-	return state.spec.nuts.keys().filter(func(sid):return _filled(id,state.spec.nuts[sid]) and (state.home[sid] < 1.0 or grip.held == id+":"+sid))
+	if command == "drive":return state.spec.vanes.filter(func(sid):return _filled(id,sid) and state.drawn[sid] < 1.0)
+	return state.spec.nuts.keys().filter(func(sid):return _filled(id,state.spec.nuts[sid]) and (state.drawn[sid] < 1.0 or grip.held == id+":"+sid))
 
 func _all_home(id: String, command: String) -> bool:
-	return (chambers[id].spec.vanes if command == "drive" else chambers[id].spec.nuts.keys()).all(func(sid):return _filled(id,sid) and chambers[id].home[sid] == 1.0)
+	return (chambers[id].spec.vanes if command == "drive" else chambers[id].spec.nuts.keys()).all(func(sid):return _filled(id,sid) and chambers[id].drawn[sid] == 1.0)
 
 ## The vane to knock in next: the nearest one first, then round the ring from the last.
 func _next_vane(id: String) -> String:
@@ -157,16 +171,18 @@ func _next_vane(id: String) -> String:
 	var vanes: Array = state.spec.vanes
 	var open := _to_move(id,"drive")
 	if open.is_empty():return ""
-	if state.next.is_empty() or vanes.all(func(sid):return state.home[sid] == 0.0):
+	if state.next.is_empty() or vanes.all(func(sid):return state.drawn[sid] == 0.0):
 		open.sort_custom(func(a,b):return _spot(id,a).distance_to(game.camera.global_position) < _spot(id,b).distance_to(game.camera.global_position))
 		state.next = open[0]
 	while not state.next in open:state.next = vanes[(vanes.find(state.next)+1)%vanes.size()]
 	return state.next
 
-## Where a loose piece is taken hold of: a vane's top, a nut's outer face.
+## Where a loose piece is taken hold of: a vane's top, a nut's side towards the player, as its pipe goes through it.
 func _spot(id: String, sid: String) -> Vector3:
-	var at := _loose_pose(id,sid)
-	return game.runtime.node(id).global_transform*(at.origin+(Vector3.UP*VANE_TOP if not sid in chambers[id].spec.nuts else _axis(id,sid)*NUT_FACE))
+	var frame: Transform3D = game.runtime.node(id).global_transform
+	var middle: Vector3 = frame*_loose_pose(id,sid).origin
+	if not sid in chambers[id].spec.nuts:return middle+Vector3.UP*VANE_TOP
+	return middle+(game.camera.global_position-middle).slide(frame.basis*_axis(id,sid)).normalized()*NUT_SIDE
 
 func _jacket(id: String) -> Node3D:
 	return game.runtime.node(game.model.assemblies[id].slots[chambers[id].spec.jacket]) if _filled(id,chambers[id].spec.jacket) else null
@@ -242,7 +258,8 @@ func request(action: String) -> String:
 	if error.is_empty() and action.begins_with("drive:"):
 		var id := action.get_slice(":",1);var sid := action.get_slice(":",2)
 		chambers[id].next = sid
-		_set_home(id,sid,(roundf(chambers[id].home[sid]*TAPS)+1.0)/TAPS)
+		_set_home(id,sid,minf((roundf(chambers[id].home[sid]*TAPS)+1.0)/TAPS,1.0))
+		swing = {"id":id,"sid":sid,"t":0.0,"from":mallet.global_transform}
 	if error.is_empty() and action.begins_with("swap:"):_swap()
 	return error
 
@@ -292,7 +309,7 @@ func _wind(on: bool, delta: float, id: String, sid: String) -> void:
 		grip.take(nut)
 	if grip.held != nut or grip.spent:return
 	if game.camera.global_position.distance_to(_spot(id,sid)) > float(game.REACH)+.2:grip.finish();return
-	var turned: float = grip.turns(delta,_spot(id,sid))
+	var turned: float = grip.turns(delta,game.runtime.node(id).global_transform*_loose_pose(id,sid).origin)
 	if turned == 0.0:return
 	_set_home(id,sid,clampf(chambers[id].home[sid]+turned/TURNS,0.0,1.0),true)
 	if chambers[id].home[sid] == 1.0:grip.finish()
@@ -322,8 +339,28 @@ func _held(id: String) -> bool:
 	var grip: Dictionary = game.desktop_input.dragged() if game.get("desktop_input") != null else {}
 	return grip.get("controller") == self and grip.get("action") == "turn:"+id
 
+## The mallet over the vane it strikes, its handle towards the player and its head `lift` radians up.
+func _over(lift: float) -> Transform3D:
+	var top := _spot(swing.id,swing.sid)
+	var back: Vector3 = (game.camera.global_position-top).slide(Vector3.UP).normalized()
+	var frame := Transform3D(Basis(Vector3.UP.cross(back),Vector3.UP,back),top)
+	return frame*Transform3D(Basis(Vector3.RIGHT,lift),MALLET_GRIP)*Transform3D(Basis.IDENTITY,-MALLET_GRIP)
+
+func _swing(delta: float) -> void:
+	if swing.is_empty():return
+	swing.t += delta
+	var t: float = swing.t
+	if t < FETCH:mallet.global_transform = swing.from.interpolate_with(_over(LIFT),t/FETCH)
+	elif t < STRIKE:mallet.global_transform = _over(LIFT*(1.0-pow((t-FETCH)/(STRIKE-FETCH),2.0)))
+	elif t < WAIT:mallet.global_transform = _over(LIFT*.6*smoothstep(STRIKE,BOUNCE,t))
+	elif t < BACK:mallet.global_transform = _over(LIFT*.6).interpolate_with(MALLET_HOME,smoothstep(WAIT,BACK,t))
+	else:
+		mallet.global_transform = MALLET_HOME
+		swing = {}
+
 func physics(delta: float) -> void:
 	if game.paused:return
+	_swing(delta)
 	for id in chambers:
 		var state: Dictionary = chambers[id]
 		if state.drag and not _held(id):
@@ -336,8 +373,10 @@ func physics(delta: float) -> void:
 			state.gap = move_toward(state.gap,_band_open(id),BAND_SPEED*delta)
 			_show_band(id)
 		for sid in state.spec.vanes:
-			if state.drawn[sid] == state.home[sid]:continue
-			state.drawn[sid] = move_toward(state.drawn[sid],state.home[sid],DROP_SPEED/PROUD*delta)
+			# This tap's third waits for the mallet.
+			var down: float = state.home[sid]-(1.0/TAPS if swing.get("sid","") == sid and swing.id == id and swing.t < STRIKE else 0.0)
+			if state.drawn[sid] >= down:continue
+			state.drawn[sid] = move_toward(state.drawn[sid],down,DROP_SPEED/PROUD*delta)
 			_show_loose(id,sid)
 	if not guided.is_empty() and ghost.visible:_heads()
 
@@ -354,13 +393,13 @@ func command_label(action: String, _task: String = "") -> String:return LABELS.g
 func manual_effect(_objective: Dictionary) -> Dictionary:return {"unproven":true}
 
 func manual_state() -> Dictionary:
-	return {"done":",".join(chambers.keys().filter(func(id):return chambers[id].made.has("turn"))),"home":chambers.values().map(func(state):return state.home.values().count(1.0))}
+	return {"done":",".join(chambers.keys().filter(func(id):return chambers[id].made.has("turn"))),"home":chambers.values().map(func(state):return state.drawn.values().count(1.0))}
 
 func manual_count(objective: Dictionary) -> Vector2i:
 	if not str(objective.get("command","")) in ["drive","tighten"]:return super(objective)
 	var id: String = objective.completed_by.owner
 	var pieces: Array = chambers[id].spec.vanes if objective.command == "drive" else chambers[id].spec.nuts.keys()
-	return Vector2i(pieces.filter(func(sid):return chambers[id].home[sid] == 1.0).size(),pieces.size())
+	return Vector2i(pieces.filter(func(sid):return chambers[id].drawn[sid] == 1.0).size(),pieces.size())
 
 func manual_proves(condition: Dictionary) -> bool:
 	var id := str(condition.get("owner",""))
@@ -465,6 +504,8 @@ func apply(data: Dictionary) -> void:
 		chambers[id].dirty = _jacket(id) != null
 		chambers[id].gap = _band_open(id)
 		grip.let_go()
+		swing = {}
+		mallet.global_transform = MALLET_HOME
 		chambers[id].next = ""
 		for sid in chambers[id].home:_set_home(id,sid,data[id].home[sid],true)
 		_show(id)

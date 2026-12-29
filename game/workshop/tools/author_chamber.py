@@ -336,7 +336,8 @@ def crossover(reg, page):
     outward = [-.07*v for v in inward]
     manual = [dict(title="Pipe seals",goal="Lay the crossover pipe on the low bed. Roll a round seal onto each plug.",slots=seals,view="components",
                    objectives=[dict(op="fit",slots=seals)],
-                   diagram_views=[dict(title="Pipe seals",sources=[root]+seals,context=[],direction=[1,.55,-.2],up=[0,1,0],
+                   # Drawn as it stands on the bed, seen from the bed's north side.
+                   diagram_views=[dict(title="Pipe seals",sources=[root]+seals,context=[],direction=vec(act(flip(upright),[.55,.45,-1])),up=vec(inward),
                                        offsets={uid:vec(-v for v in outward) for uid in seals},context_padding=.04)])]
     return dict(title="Crossover pipe",carry_class="hand",interaction="components",root_slot=root,frame_source=root,
                 work_locations=["station"],only_station=chamber_storage.PIPE_REST,milestones=dict(ready=[root]+seals),

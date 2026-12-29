@@ -1,6 +1,6 @@
 # BPI5 booster chambers: handoff
 
-Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645d65`. Pages c1 to c6 are done and reviewed; c7 to c11 are built (below).
+Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645d65`. Pages c1 to c6 are done and reviewed; c7 to c13 are built (below).
 
 ## From c7 to the chamber's end
 
@@ -36,8 +36,19 @@ Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645
 - **The crossover pipes** are four builds of one drawing (`booster_crossover_1..4`). They stand on their backs, plugs up, on two places of their own on the bed's north edge (`chamber_bed_pipe_1/2`), clear of the wedge rings, the jacket's place and the flare, so nothing there is ever in their way.
 - A build made in one place may have a second one like it: the station's meta `same_as` (`workshop.gd makes`).
 - The second chamber's Swap picks a different free build for each slot (`_inner`).
-- Shelves: BP-171 beside BP-164, BP-172 in the next bay on the east side with the four BP-173 side by side over it, OR-037 in the drawer beside D-10030.
+- Shelves (c10 to c13): the small pieces of c12 and c13 fill the west drawers, BP-177 stands over BP-159, BP-171 beside BP-164, BP-172 in the next bay on the east side with the four BP-173 side by side over it, OR-037 in the drawer beside D-10030.
 - Test: `chamber_casing_test`; cue case `cue_booster_casing`.
+
+## Mounting ring and the two pipes: c12 and c13
+
+- Stage "Booster engine pipes" (`booster_pipes`), starts with the casing closed. The milestone is `cased`.
+- **Guide vanes:** each stands 15 mm proud when set in and goes home with three taps of E. Only the next vane glows, always the neighbour, so the player goes once round the ring (`chamber_build.gd _next_vane`). Every proud vane may be tapped.
+- **The mallet** hangs in its clip on the bed's south side (`WM4-handoff.md`). It swings itself over the vane, and the vane drops when it strikes; nobody carries it.
+- **Union nuts:** a copper ring first, then its nut over it, then the pipe through both. A nut waits 7 mm out, two turns loose, and is wound with E held and the mouse circled, as on the leg. The gesture is in `nut_wind.gd`; `line_couplings.gd` has its own copy, which could use it.
+- Saved: how far home each vane and nut is (`home` in the chamber's save). A stage, or the Swap, sets them home as the vane or the nut's pipe is supplied.
+- The second flare offers its Swap only once the first chamber's vanes and nuts are all home.
+- Pieces that move on the chamber need `render` = `separate` in `chamber.json`, or the drawing batches hold them still.
+- Test: `chamber_pipes_test`; cue case `cue_booster_pipes`.
 
 ## Slice three: pages c5 and c6 of both chambers
 

@@ -845,7 +845,7 @@
   "OR-037__BP001":{"accepts":"or-037","label":"OR-037 · Round seal Ø37","pose_source":"OR-037__BP001","requires":["BP-173__001"],"collision_shapes":[],"target":[0.071934,0.049,0.071934]},
   "OR-037__BP003":{"accepts":"or-037","label":"OR-037 · Round seal Ø37","pose_source":"OR-037__BP003","requires":["BP-173__001"],"collision_shapes":[],"target":[-0.0221112,-0.049,-0.0221112]}},
  "manual":[
-  {"title":"Pipe seals","goal":"Lay the crossover pipe on the low bed. Roll a round seal onto each plug.","slots":["OR-037__BP001","OR-037__BP003"],"view":"components","objectives":[{"op":"fit","slots":["OR-037__BP001","OR-037__BP003"]}],"diagram_views":[{"title":"Pipe seals","sources":["BP-173__001","OR-037__BP001","OR-037__BP003"],"context":[],"direction":[1,0.55,-0.2],"up":[0,1,0],"offsets":{"OR-037__BP001":[0.0494975,0.0,0.0494975],"OR-037__BP003":[0.0494975,0.0,0.0494975]},"context_padding":0.04}]}]},
+  {"title":"Pipe seals","goal":"Lay the crossover pipe on the low bed. Roll a round seal onto each plug.","slots":["OR-037__BP001","OR-037__BP003"],"view":"components","objectives":[{"op":"fit","slots":["OR-037__BP001","OR-037__BP003"]}],"diagram_views":[{"title":"Pipe seals","sources":["BP-173__001","OR-037__BP001","OR-037__BP003"],"context":[],"direction":[0.7071068,1.0,-0.0707107],"up":[0.7071068,0,0.7071068],"offsets":{"OR-037__BP001":[0.0494975,0.0,0.0494975],"OR-037__BP003":[0.0494975,0.0,0.0494975]},"context_padding":0.04}]}]},
 "booster_chamber_2":{
  "title":"Booster chamber",
  "carry_class":"equipment",

@@ -38,6 +38,7 @@ REST = "chamber_bed_rest"
 DECK, REST_Y = .30, .4335
 # Beside each other there, once nothing larger lies on it: two crossover pipes on their backs.
 PIPE_REST = "chamber_bed_pipe_1"
+MALLET = [2.07, DECK, round(ROW_Z+.56, 3)]
 
 
 def ring_shelf(doc):
@@ -92,6 +93,8 @@ def bed(data, box):
             box(f"chamber_post_{i}_{j+1}", [x, .35, z], [.052, .10, .052], "yellow")
             box(f"chamber_seat_{i}_{j+1}", [x, PAD-.020, z], [.012, .040, .012], "dark")
             models.append(dict(model="bed_stool", node="Stool", position=[x, .30, z], turn=30+60*j))
+    # The mallet for the guide vanes hangs in its clip on the south long side (WM4); scripts/chamber_build.gd swings it.
+    models.append(dict(model="mallet", node="Clip", position=MALLET, turn=0))
     for solid in data["solids"][first:]:
         solid["hidden"] = True
 

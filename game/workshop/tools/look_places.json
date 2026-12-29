@@ -2770,6 +2770,78 @@
    "hud": "play"
   },
   {
+   "id": "mounting-ring",
+   "title": "The casing's notches with both elbows and leads in, the mounting ring to come",
+   "stage": "booster_pipes",
+   "page": "Mounting ring",
+   "row": 2,
+   "feet": [
+    2.8,
+    0,
+    0.95
+   ],
+   "look": [
+    3.0,
+    1.4,
+    2.05
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "guide-vanes",
+   "title": "Six guide vanes standing proud, the next one lit",
+   "stage": "booster_pipes",
+   "page": "Mounting ring",
+   "row": 5,
+   "feet": [
+    2.8,
+    0,
+    0.95
+   ],
+   "look": [
+    3.0,
+    1.45,
+    2.0
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "union-nuts",
+   "title": "The fuel pipe through its two loose nuts",
+   "stage": "booster_pipes",
+   "page": "Fuel and hot gas",
+   "row": 4,
+   "feet": [
+    3.4,
+    0,
+    0.95
+   ],
+   "look": [
+    3.2,
+    1.2,
+    1.85
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "hot-gas-pipe",
+   "title": "The hot-gas pipe's place through its two nuts",
+   "stage": "booster_pipes",
+   "page": "Fuel and hot gas",
+   "row": 3,
+   "feet": [
+    2.5,
+    0,
+    3.15
+   ],
+   "look": [
+    2.75,
+    1.25,
+    2.25
+   ],
+   "hud": "play"
+  },
+  {
    "id": "chamber-swap",
    "title": "The second flare as its stage loads, a finished chamber on offer",
    "stage": "booster_chamber_second",
