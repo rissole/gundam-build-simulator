@@ -639,19 +639,19 @@ def recommend(content: review_rules.Content, aid: str, index: int, stages: list[
         return ROUTINE + ("chamber_carry_test chamber_catch_test" if index == 0 else "chamber_ride_test chamber_wedge_test")
     if aid in ("booster_pump_1", "booster_pump_2"):
         if aid == "booster_pump_2" and index == 0:
-            return ROUTINE + "pump_carry_test pump_swap_test pump_sweep_test"
+            return ROUTINE + "pump_carry_test pump_swap_test swap_hands_test pump_sweep_test"
         check = ("pump_wheel_test", "pump_bearings_test", "pump_spin_test", "pump_volute_test",
                  "pump_elbow_test", "pump_hot_test")
         return ROUTINE + check[sum(index >= first for first in (2, 4, 7, 10, 11))]
     if aid in ("booster_band_1", "booster_band_2"):
         if aid == "booster_band_2" and index == 0:
-            return ROUTINE + "band_carry_test band_swap_test"
+            return ROUTINE + "band_carry_test band_swap_test swap_hands_test"
         check = ("band_shoes_test", "band_link_test", "band_link_test", "band_grip_test", "band_grip_test")[index]
         return ROUTINE + check + "  (same parts on the first band)"
     if aid == "chest_mount":
         return ROUTINE + ("mount_bench_test" if index < 4 else "mount_latch_test")
     if aid == "chest_base" and any(slot.startswith("mount_") for slot in page.get("slots", [])):
-        return ROUTINE + "mount_deck_test"
+        return ROUTINE + "mount_deck_test swap_hands_mount_test"
     if stage == "chest_ribs":
         title = page.get("title", "")
         by = "crane" if "service_crane" in machines else "trolley" if title == "Leaning ribs" or title.endswith("column side") else "hoist"

@@ -118,8 +118,8 @@ func _unfinished(id: String) -> String:
 func request(action: String) -> String:
 	var error := action_error(action)
 	if error.is_empty() and action.begins_with("swap:"):
-		_copy().complete(SECOND)
-		rings[SECOND].made.pull = true
+		error = _copy().complete(SECOND)
+		if error.is_empty():rings[SECOND].made.pull = true
 	return error
 
 func drag(action: String, motion: Vector2, reset := false) -> void:

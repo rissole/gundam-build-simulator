@@ -162,7 +162,7 @@ func walk_of(stage: String) -> RefCounted:
 	return _walk
 
 func page_number(place: Dictionary, stage: String) -> int:
-	return walk_of(stage)._steps().find_custom(func(step):return str(step.title)==place.page)+1
+	return walk_of(stage)._steps().find_custom(func(step):return str(step.title)==place.page and str(step.owner).begins_with(place.get("of","")))+1
 
 ## Does the stage's work up to a place's page. Says why it can't.
 func work_to(place: Dictionary, stage: String) -> String:
@@ -190,6 +190,10 @@ func work_to(place: Dictionary, stage: String) -> String:
 	return ""
 
 func take(place: Dictionary, stage: String) -> void:
+	# A bare build hung where it is worked on, as the player's click does it.
+	if place.has("hang"):
+		var hung: String = game.automation.suspend_at_station(place.hang,game.runtime.definition(place.hang).only_station)
+		if not hung.is_empty():skip(place,hung);return
 	if place.has("by") and not game.stations.has(str(game.model.assemblies[place.by].location).trim_prefix("station:")):skip(place,"%s hangs on no workbench stand"%place.by);return
 	place = beside(place)
 	var began := Time.get_ticks_msec()

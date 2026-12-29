@@ -622,6 +622,11 @@ func next_connection(assembly: String, slot: String) -> String:
 		at = waits_on
 	return at
 
+## Whether `uid` is what the connection `s` takes.
+func _is_for(uid: String, s: Dictionary) -> bool:
+	if s.has("assembly"):return assemblies.has(uid) and assemblies[uid].definition == s.assembly
+	return items.has(uid) and items[uid].kind == s.get("accepts","")
+
 ## "Washer first", for a connection that waits on `s`.
 func fit_first(s: Dictionary) -> String:
 	if Names.captive(s.get("source_supports",[])):return _seat_with(s)
@@ -661,7 +666,9 @@ func placement_error(assembly: String, slot: String, uid: String, support_id: St
 	if not a.slots[slot].is_empty():return Refusal.FITTED
 	for required in s.get("requires",[]):
 		if a.slots[required].is_empty():
-			return fit_first(slot_definition(assembly,next_connection(assembly,slot)))
+			var next := slot_definition(assembly,next_connection(assembly,slot))
+			# "Cockpit mount first" to hands that hold one: it only goes somewhere else.
+			return Refusal.WRONG_PLACE if _is_for(uid,next) else fit_first(next)
 	if s.has("assembly"):
 		if not assemblies.has(uid) or assemblies[uid].definition != s.assembly:return "Get the %s" % Names.brief(_slot_name(s))
 		if uid == assembly or top_level(assembly) == uid:return Refusal.WRONG_PLACE
