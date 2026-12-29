@@ -66,11 +66,9 @@ class Stands extends Node:
 	func shown_instead() -> Dictionary:return {}
 	func way_round(at: String,_found: Array) -> Dictionary:return {"station":at,"axis":Vector3.UP*signf(angle),"angle":absf(angle)}
 	var held=false
-	func attended(id: String) -> bool:return held and id==station
 	func arrow_on(owner: String,sid: String,_point: Vector3,_depth := .065) -> String:
 		if hold_of(owner).is_empty() or not hidden.get(sid,false):return "place"
-		return "work"
-	func shows_way(id: String) -> bool:return not attended(id)
+		return "" if held else "work"
 	func mark_work(marker: Node3D,_owner: String,by: String) -> void:marker.mark(Vector3(0,0,-2),AABB(),Transform3D.IDENTITY,by)
 	func point_way(marker: Node3D,way: Dictionary) -> void:marker.turn_around(Vector3.DOWN,Vector3(0,0,-2),.5,-way.axis.y)
 class Registry extends RefCounted:
@@ -312,9 +310,9 @@ func turn_cue(cue) -> void:
 	expect(arc.color==Marker.AMBER and arc._layers.map(func(layer):return layer[1])==cue.cue_marker.marker._layers.map(func(layer):return layer[1]),"The arc is drawn as the arrow is: amber, a dark rim, a pale hairline")
 	expect(arc._layers.all(func(layer):return not Geometry2D.triangulate_polygon(layer[0]).is_empty()),"in whole shapes")
 	stands.held=true;cue.update()
-	expect(not arc.visible and cue.component_ghosts.slice(0,2).all(func(g):return g.visible and g.material_override==cue.hidden_material),"While holding R: the arc goes and the places still glow through")
-	stands.held=false;cue.update()
+	expect(arc.visible and not cue.cue_marker.marker.visible and not cue.cue_marker.edge_arrow.visible and cue.component_ghosts.slice(0,2).all(func(g):return g.visible and g.material_override==cue.hidden_material),"While holding R: the arc stays, alone, and the places still glow through")
 	expect(lead(cue)>0,"The arrowhead leads the way round")
+	stands.held=false;cue.update()
 	stands.angle=-1.0;cue.update()
 	expect(lead(cue)<0,"and the other way when that is shorter")
 	stands.offered={"station":"near","axis":Vector3.UP,"angle":2.0};cue.update()

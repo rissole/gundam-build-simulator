@@ -2,6 +2,8 @@ extends RefCounted
 ## Turns the work on a workbench as a player does: R held and the mouse
 ## (work_stands.gd). Every motion goes through the real input path.
 const Stands = preload("res://scripts/work_stands.gd")
+## A small pull of the mouse, in pixels.
+const PULL = 16.0
 var game: Node
 var driver: RefCounted
 var work: Node
@@ -80,3 +82,35 @@ func brought(station: String) -> bool:
 	if way.get("station","") != station:return false
 	var axis: Vector3 = work._bench(station).inverse()*way.axis
 	return await to(station,Basis(axis.normalized(),way.angle)*work.stands[station].pose)
+
+## R held and the mouse taken the way the bent arrow points on the screen, a little at a time, until
+## it goes. `flips` counts how often it turned right round between two looks; `gaps` how often it
+## came back after it had gone; `beside` the looks with another arrow on the screen as well.
+func along_arrow(station: String, most := 80) -> Dictionary:
+	var cue: Node = game.manual_cue_marker
+	var result := {"pulls":0,"flips":0,"gaps":0,"beside":0,"degrees":0,"trace":[]}
+	var from: Basis = work.stands[station].pose
+	var last := Vector2.ZERO
+	driver.key(KEY_R)
+	while result.pulls < most:
+		await driver.frames(2)
+		if not cue.arc.visible:
+			var gone := 0
+			while gone < 20 and not cue.arc.visible:
+				await driver.frames(1)
+				gone += 1
+			if gone == 20:break
+			result.gaps += 1
+		if cue.marker.visible or cue.edge_arrow.visible:result.beside += 1
+		# Where it is nearest to the player, as the near side of the work goes.
+		var near := roundi(cue.ARC_POINTS*cue.ARC_LEAD)
+		var way: Vector2 = (game.camera.unproject_position(cue.arc_line[near+1])-game.camera.unproject_position(cue.arc_line[near-1])).normalized()
+		if way.dot(last) < -.5:result.flips += 1
+		last = way
+		result.trace.append("%d°"%roundi(rad_to_deg(way.angle())))
+		await move(way*PULL,2)
+		result.pulls += 1
+	driver.key(KEY_R,false)
+	await driver.frames(2)
+	result.degrees = roundi(rad_to_deg(from.get_rotation_quaternion().angle_to((work.stands[station].pose as Basis).get_rotation_quaternion())))
+	return result

@@ -702,8 +702,8 @@ func update() -> void:
 		_fits = not aimed.is_empty() and sources.is_empty() and (_fits or place.key == aimed.key) and game.ghost_material.albedo_color == game.SNAP_READY_COLOR
 		cue_marker.mark(place.point,place.box,place.frame,"part",AABB(),_fits)
 	if brought.has("spot"):cue_marker.step_to(brought.spot)
-	if offered.get("connection",false) and _stands().shows_way(offered.station):_stands().point_way(cue_marker,offered)
-	elif turning and _stands().shows_way(turn_way.station):_stands().point_way(cue_marker,turn_way)
+	if offered.get("connection",false):_stands().point_way(cue_marker,offered)
+	elif turning:_stands().point_way(cue_marker,turn_way)
 
 ## What the arrow stands on for `place`: "place", "work" or "" (work_stands.gd arrow_on()).
 func _arrow_on(place: Dictionary) -> String:

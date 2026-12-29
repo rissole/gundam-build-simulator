@@ -422,7 +422,7 @@ func _pull_straight(delta: float) -> void:
 	_pulled = {}
 	for build in coils:
 		var station := _stand_of(build)
-		if reel_stand(build).is_empty() or _work_stands().in_hand(station):continue
+		if reel_stand(build).is_empty() or _work_stands().turning() == station:continue
 		var pull: Dictionary = before.get(station,{})
 		if pull.is_empty():
 			var pose: Basis = _work_stands().stands[station].pose

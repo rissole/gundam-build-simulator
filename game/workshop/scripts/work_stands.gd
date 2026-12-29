@@ -61,6 +61,8 @@ var _kept := {}
 var _offered := {}
 var _offered_for := ""
 var _offered_age := INF
+## offer() as the work in the hand was taken.
+var _goal := {}
 ## Station -> the way round to a control the step asks for, and seconds since they were looked for.
 var _ways := {}
 var _ways_age := INF
@@ -176,13 +178,15 @@ func holds(id: String) -> bool:
 	var eye: Vector3 = game.camera.global_position
 	return eye.distance_to(eye.clamp(box.position,box.end)) <= game.REACH
 
-## Whether the player is turning the work on `id` now.
-func in_hand(id: String) -> bool:
+## The hold whose work the player is turning now, or "".
+func turning() -> String:
 	var input = game.get("desktop_input")
-	return input != null and input.turning() == id
+	return "" if input == null else input.turning()
 
 func take(id: String) -> void:
 	stands[id].hand = stands[id].pose
+	# The arrow goes on to the place it showed the way to.
+	_goal = offer()
 
 func let_go(id: String) -> void:
 	stands[id].snap = false
@@ -217,7 +221,7 @@ func set_pose(id: String, pose: Basis) -> void:
 	_show(id)
 
 func _show(id: String) -> void:
-	_offered_age = INF
+	if turning() != id:_offered_age = INF
 	var pose: Basis = stands[id].hand
 	if stands[id].snap:pose = snapped_to(pose)
 	for machine in _machines():pose = machine.seat_work(id,pose)
@@ -243,13 +247,15 @@ func physics(delta: float) -> void:
 	_offered_age += delta
 	_ways_age += delta
 
-## Suggested turn for the aimed work. Recheck when the aim or part changes.
+## Suggested turn for the aimed work, or for the work in the hand. Recheck when the aim or part
+## changes, and a few times a second.
 func offer() -> Dictionary:
-	var id := aimed()
+	var held := turning()
+	var id := aimed() if held.is_empty() else held
 	var target: Dictionary = game.target
-	var key := "%s|%s|%s|%s|%s"%[id,target.get("owner",""),target.get("sid",target.get("mount","")),game.selected_kind,game.model.held_item()]
+	var key := "%s|%s|%s|%s|%s"%[id,target.get("owner",""),target.get("sid",target.get("mount","")),game.selected_kind,game.model.held_item()] if held.is_empty() else "hand|"+held
 	if key != _offered_for or _offered_age >= LOOK_SECONDS:
-		_offered = {} if id.is_empty() else _look(id)
+		_offered = {} if id.is_empty() else _look(id) if held.is_empty() else _way_on(id)
 		_offered_for = key
 		_offered_age = 0.0
 	return _offered
@@ -259,6 +265,12 @@ func _look(id: String) -> Dictionary:
 		var way := way_round(id,found)
 		if not way.is_empty():return way
 	return {}
+
+## The way on for work in the hand, whatever the crosshair meets meanwhile.
+func _way_on(id: String) -> Dictionary:
+	if _goal.get("station","") != id:return {}
+	if not _goal.connection:return way_round(id,controls_on(id).filter(func(found):return found.sid == _goal.sid))
+	return way_round(id,[place(_goal.owner,_goal.sid,_goal.child)]) if str(game.model.assemblies[_goal.owner].slots[_goal.sid]).is_empty() else {}
 
 ## The places on `id`'s work a click there is for, what it means most first: the hidden one
 ## aimed at, those the manual shows for the part in hand, or the one the aim settled on; with none
@@ -386,7 +398,7 @@ func _any_way(id: String, body: CollisionObject3D, found: Dictionary, eye: Vecto
 	var openings := _open_sides(body,found)
 	var pivot: Vector3 = game.stations[id].global_position
 	var toward := eye.normalized()
-	var gaze: Vector3 = -game.camera.global_basis.z if aimed() == id else -toward
+	var gaze: Vector3 = -game.camera.global_basis.z if id in [turning(),aimed()] else -toward
 	var from := body.global_basis.orthonormalized()
 	var sides: Array = openings.map(func(side):
 		var way: Vector3 = from*side.from
@@ -649,7 +661,7 @@ func _point_way() -> void:
 		for machine in _machines():
 			var goal: Variant = machine.work_goal(id)
 			if goal is Basis:way = turn_to(id,goal)
-		if way.is_empty() and shows_way(id):
+		if way.is_empty():
 			if look:_ways[id] = way_round(id,controls_on(id))
 			way = _ways.get(id,{})
 		if not way.is_empty():point_way(marker,way)
