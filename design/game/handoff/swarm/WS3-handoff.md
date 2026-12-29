@@ -4,9 +4,9 @@ Branch `swarm/WS1`, not pushed. Nothing is in the game. Pages: [mast and bench](
 
 ## Open, in this order
 
-1. **Islands.** With the mast the hall has more islands than the limit (67 with the chest lift): see the page's proof. Join or remove some, or ask; the limit does not go up.
-2. **The mast's button post has no place.** Two were tried in the game and fail against the right foot's pallet (the page has the numbers). The mast's lead, `ade8a4e49b046b768`, was asked to fix it to the mast; the other way is moving the right foot's store west.
-3. **Nowhere to stand to wear the east glove.** (−1.85, 5.25) is inside the crane column's foot, at the old middle too. `WS3/view.py` tried mast x −1.15 to −1.80, f 4.75 to 5.60, every 0.05, with the stand at −1.7075: no place has 0.05 m to spare, the glove within 1.05 m and the view under 99°. The mast's lead has to choose: the glove on an arm from the wall, another reach, or another view.
+1. **Islands: 68 to 69 with the mast, limit 67** with the chest lift. Join or remove two, or ask; the limit does not go up. Not started.
+2. **The west glove stand's view.** The place is free on the floor; the mast's lead, `ade8a4e49b046b768`, checks the view from mast (1.72, 5.25). If it fails, move the pallet's rest (x 19.3–20.7, z −3.25 to −0.55); west of it the arm cart's place ends at x 18.40.
+3. **Narrow gaps:** 10 with the bench waiting. Run once more pushed in, with the west stand at f 4.11.
 4. **A finger in hand in the game:** only searched on paper (`WS3/east_walk.py`, from the bench lead's `hand_way.py`).
 5. The arm cart's way and the crane for both arms with the post and glove stands at their last places: checked only with the older ones.
 6. Fingers' stock: aisle 7's mouth, not laid out by shelf.
@@ -14,4 +14,4 @@ Branch `swarm/WS1`, not pushed. Nothing is in the game. Pages: [mast and bench](
 
 ## Tools
 
-In the session's scratchpad, `WS3/`: `queue.sh` runs the game tests, `draw.py` both pictures, `post.py` the post's window (wrong: it doesn't know the right foot's pallet, which reaches x 21.05). The test kit is `WS2/kit/` with this packet's changes in `WS3/kit/`: copy into `game/workshop/tests/kit/`, apply both patches, run the three generators, never commit `harness.gd`.
+In the session's scratchpad, `WS3/`: `queue.sh` runs the game tests, `draw.py` both pictures, `kit/ws3_glove.gd` the last glove and post run; `post.py` is wrong, it doesn't know the right foot's pallet. The test kit is `WS2/kit/` with this packet's changes in `WS3/kit/`: copy into `game/workshop/tests/kit/`, apply both patches, run the three generators, never commit `harness.gd`.

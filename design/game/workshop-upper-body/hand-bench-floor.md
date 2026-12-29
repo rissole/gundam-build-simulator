@@ -17,8 +17,9 @@ Settled on 29 December 2026, not in the game yet. Apply it after `BPI4` and `L8`
 | Its two handles | – | Out to x 22.32 and 24.26, only above 1.45 m |
 | Guard on workbench 4's end | – | x 22.29–22.405, z 1.35–2.15, 0.80 high |
 | Its lane, kept clear | – | x 22.405–24.175, z −1.82–3.5 |
-| Glove stands | – | Middle x 21.5825 and 24.9975, z −0.53; foot 0.19 wide, 0.24 deep |
-| Mast's button post | – | **Open,** see below |
+| East glove stand | – | Middle x 24.9975, z −1.03; all of it inside 0.195 across |
+| West glove stand | – | Middle x 21.5825, z −0.67; the view is still to check |
+| Mast's button post | – | Middle x 22.04, z −5.70, joined to the mast's right foot |
 
 Workbenches 3 and 4 go **0.91 m** west, z unchanged. Workbenches 1 and 2 stay.
 
@@ -28,16 +29,17 @@ A gap is under 0.05 m or at least 0.75.
 
 - **Bench to the crane column's foot:** 0.755, so no guard there.
 - **Workbench 4 keeps one guard.** Its end is 0.145 from the bench's frame, too wide to count as closed and too narrow to walk. Plain slate box steel, two posts and two rails, no stripes, no text. Closing the gap with the workbench instead puts the handles over the worktop, 0.03 from the work on stand H.
-- **The mast's 11th narrow gap is its button post, and it is still open.** At mast (1.80, −1.15) it stood 0.67 from the mast's right foot. Further out it comes too near the right foot's pallet: 0.25 from mast (1.99, −1.30), 0.52 from (1.595, −0.50), both measured in the game. No free-standing place is left between them. Proposed: fix the post to the mast, under 0.05 from its right foot or on its upright. The mast's lead checks sight and reach. Otherwise the right foot's store has to go west, against the arm cart's place.
-- **Glove stands:** mast x ±1.7075, f 4.25. The east one has 0.7575 to the pushed-in bench and to the wall, so its foot can be 0.20 wide at most; the model's is 0.24. No box at the wall.
+- **The mast's 11th narrow gap was its button post.** Free-standing, it was too near either the mast's right foot (0.67) or the right foot's pallet (0.25 and 0.52, in the game). It now stands at mast (1.25, −0.92), joined to the mast's foot by a low beam: one solid, x 21.92–22.31, z −6.10 to −5.58. The gap is gone. The player works it from (2.45, −2.00) once the right foot has left its store.
+- **East glove stand:** mast (−1.7075, 3.75), turned round. The player wears the glove on its outer side, at hall (25.47, −0.58). The stand has 0.75 to the pushed-in bench and to the wall, so all of it has to stay inside mast x 1.605 to 1.80. No box at the wall.
+- **West glove stand:** not turned, mast x 1.7075, f 4.11, all of it at f 4.48 or less, so that it keeps 0.75 to the bench's handle (calculated). The player stands behind it at hall (21.57, 0.47). The outer side is no good: the empty pallet on its rest leaves 0.53 there. If the view from behind fails, the pallet's rest has to move.
 
 ## The bench's east side
 
 - **Empty handed:** the player's body is 0.52 wide, so it has 0.12 to spare on each side of the 0.755 m gaps.
 - **With a finger,** end first only: 0.15 each side of the finger. Across the arms (1.39 m) it doesn't go through.
-- **The glove stand is in the lane** the bench's lead asked for (x 24.26–25.6, z −1.4 to 1.4). He stands at about x 24.52 there, not 24.67.
+- **The glove stand is in the lane** the bench's lead asked for (x 24.26–25.6, z −1.4 to 1.4). He stands at about x 24.52 there, not 24.67, and reaches every place.
 - **A few more centimetres:** 0.035 at most, by moving mast, bench and workbenches that much further west. Then the west glove stand is 0.75 from the pallet's rest. Not worth another move.
-- **More than that** needs the east glove off the floor: on an arm from the wall that folds away. That would clear the whole lane, and is a new model and a new control. It may be needed anyway: with the stand here, a search found nowhere to stand to wear the glove.
+- **More than that** needs the east glove off the floor: on an arm from the wall that folds away. That would clear the whole lane, and is a new model and a new control.
 
 ## The fingers' stock
 
@@ -75,8 +77,9 @@ In a scratch run of the game with both patches in, the arm stores out, the mast,
 
 - **Player's body:** 39 checks with the bench pushed in and 23 with it waiting, none failed. Empty handed he walks to every working place on both sides and behind, and back. The bench goes all the way out and in with him leaning left, right or straight on its bar. The jump through the waiting bench ends free.
 - **Hall check** on the layout, no rule changed: the only new entries are the ready-made right arm's store, which leaves when the mast comes.
-- **Narrow gaps:** 11 with the bench waiting, limit 10. The eleventh is the button post.
-- **Islands: over the limit.** With the mast 69 without the bench, 69 with it waiting, 70 pushed in; the limit is 65 plus 2 for the chest lift. The hall alone, workbenches moved 0.5 m, had 67. The post on the mast saves one; the rest is open.
-- **Carries:** not finished yet.
+- **Narrow gaps:** 10 with the bench waiting, limit 10. Pushed in 11: the west stand was 0.69 from the bench's handle, before it went to f 4.11.
+- **Islands: over the limit.** With the mast 69 pushed in and 68 waiting; the limit is 65 plus 2 for the chest lift. Not solved.
+- **East side again,** with the stand turned: walked to the glove, to the bench's places and back, bench pushed in and waiting. **West side:** walked to the glove with a stand-in for the empty pallet on its rest.
+- **Carries,** with the bench waiting: the chamber's haul and carry, the pump frame and the clamp band pass, 105 checks. The runner itself ended in FAIL because scratch test files were added while it ran; run them once more when the patch goes into the game.
 
-Not proven: a finger in hand in the game (only a search on paper), the arm cart's way and the crane with the glove stands at their last places, the robot's own room there, the bench's controls, `pitch_build_test`, whole stages, the guard's model, and the look.
+Not proven: a finger in hand in the game (only a search on paper), the arm cart's way and the crane with the glove stands at their last places, the robot's own room there, the pallet on its rest in the game, the bench's controls, `pitch_build_test`, whole stages, the guard's model, and the look.
