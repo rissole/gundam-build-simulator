@@ -107,6 +107,17 @@ About 30 minutes in the browser, new player, trackpad, to roughly halfway throug
 - **Finale:** the crane breaks and the player places the head by hand. Overlaps the parked "robot puts its own head on" ([list](rig-redesign/controls.md#set-pieces-are-construction-steps)). Parked.
 - **Rope for the upper sections:** finish later. **Automation:** later; the first version stays fully manual.
 
+## Booster chambers, 2026-12-29
+
+Load **Booster chambers** (`./play.command -- --stage=booster_chambers`). The chapter **Booster chambers** opens at STEP 1 OF 4. Stage text “Fit the fuel ring and the armour ring to both flares on the low bed.”
+
+| Go to | New goal | Judge |
+|---|---|---|
+| ☐ STEP 1 OF 4 · Flare | Lay the throat ring in the groove on the flare's neck. Set the lower fuel ring on it and drive the eight screws. | Do you walk round to the bed's other side for the far screws without looking for them? |
+| ☐ STEP 2 OF 4 · Armour ring | Screw the eight spokes into the flare's rib. Lower the armour ring round their tips and drive the eight screws. | Can you carry the armour ring from aisle 8 to the bed without catching on anything? |
+
+Steps 3 and 4 are the same two pages on the second flare. New names “Flare”, “Throat ring”, “Lower fuel ring”, “Spoke”, “Armour ring”, “low bed”. Stage checks “Finish the booster chambers on the low bed.”, “Clear the flares on the low bed.”
+
 ## Booster chamber rings, 2026-12-29
 
 Load **Booster chamber rings** (`./play.command -- --stage=booster_rings`). The chapter **Booster chamber rings** opens at STEP 1 OF 4. Stage text “Build both catches and fit the wedge rings on Workbench 4.”
@@ -333,7 +344,8 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Second player's playtest](#second-players-playtest-2026-12-29): 15 tasks in priority order.
 - [Calf engine connections](#calf-engine-connections-2026-12-27) has four open checks.
 - [Knee crossover and cable guard](#knee-crossover-and-cable-guard-2026-12-27) has three open reach checks.
-- [Booster chamber rings](#booster-chamber-rings-2026-12-29) has five open checks.
+- [Booster chambers](#booster-chambers-2026-12-29) has two open checks.
+- [Booster chamber rings](#booster-chamber-rings-2026-12-29) has six open checks.
 - [Booster pumps](#booster-pumps-2026-12-27) has 28 open bench checks.
 - [Left leg closures](#left-leg-closures-2026-12-27) covers the rear lug and the second turnover.
 - [Booster clamp bands](#booster-clamp-bands-2026-12-27) has ten open bench checks.
