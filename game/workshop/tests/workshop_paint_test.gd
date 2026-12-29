@@ -21,7 +21,7 @@ func run() -> void:
 			_scan("storage/"+key,source)
 			_scan("storage/"+key+" far",storage._distant_mesh(key,source))
 	storage.free()
-	for file in ["mobile-platform.glb","crane-hook-platform.glb","gantry-button.glb","fabrication-bench.glb"]:
+	for file in ["mobile-platform.glb","crane-hook-platform.glb","gantry-button.glb","fabrication-bench.glb","fabrication-bench-4.glb"]:
 		_model(file)
 	# A single imported part and subsets of it already ran above.
 	# Scan each source once, but always check generated distance meshes.

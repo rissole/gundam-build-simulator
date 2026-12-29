@@ -55,6 +55,7 @@ func build() -> void:
 	preload("res://scripts/hangar_dressing.gd").new(game).build(env,sun)
 	_make_preparation_area()
 
+const LONG_BENCH = preload("res://assets/fabrication-bench-4.glb")
 const BENCH = preload("res://assets/fabrication-bench.glb")
 
 ## The 175 drillings in author_fabrication_bench.py have a dark steel
@@ -85,23 +86,6 @@ static func _bench_detail(mesh: ArrayMesh) -> void:
 		distant.surface_set_material(surface,paint)
 	mesh.set_meta("far_profile",distant)
 	mesh.set_meta("detail_range",16.0)
-
-## The bench with its east end `reach` further out. The mesh is parted between four columns of its
-## drillings, where only straight plates and bars run through, so nothing is bent.
-const BENCH_PARTS := [.55,.65,.72]
-static func _longer_bench(mesh: ArrayMesh, reach: float) -> ArrayMesh:
-	var longer := ArrayMesh.new()
-	for surface in mesh.get_surface_count():
-		var arrays := mesh.surface_get_arrays(surface)
-		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		for i in points.size():
-			var x := points[i].x
-			for cut: float in BENCH_PARTS:
-				if x > cut:points[i].x += reach/BENCH_PARTS.size()
-		arrays[Mesh.ARRAY_VERTEX] = points
-		longer.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
-		longer.surface_set_material(surface,mesh.surface_get_material(surface))
-	return longer
 
 func _bench_solid(body: StaticBody3D, at: Vector3, size: Vector3, angle := 0.0) -> void:
 	var col := CollisionShape3D.new()
@@ -134,15 +118,10 @@ func _make_preparation_area() -> void:
 		body.collision_layer = PhysicsLayers.WORLD
 		frame.add_child(body)
 		body.position = Vector3(x,floor_y,z)
-		var model := BENCH.instantiate()
+		var model := (LONG_BENCH if reach > 0 else BENCH).instantiate()
 		body.add_child(model)
 		for node: MeshInstance3D in model.find_children("*","MeshInstance3D"):
 			_bench_detail(node.mesh)
-			if reach > 0:
-				var longer := _longer_bench(node.mesh,reach)
-				longer.set_meta("far_profile",_longer_bench(node.mesh.get_meta("far_profile"),reach))
-				longer.set_meta("detail_range",node.mesh.get_meta("detail_range"))
-				node.mesh = longer
 		# Continuous support across the drill pattern. Leave the space under
 		# the drawer open, including for dropped parts and sightlines.
 		_bench_solid(body,Vector3(reach/2,top-.035,0),Vector3(width,.07,depth))
