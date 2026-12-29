@@ -26,7 +26,8 @@ func _part(id: String, parent: Node3D, at := Vector3.ZERO, turn := Basis.IDENTIT
 	parent.add_child(root)
 	root.transform = Transform3D(turn,at)
 	for mesh in root.find_children("*","MeshInstance3D",true,false):
-		mesh.mesh = Kit.mesh(path,str(mesh.name),[],{"lamp":"grip"})
+		var skip := ["rubber"] if mesh.name=="Carriage" else []
+		mesh.mesh = Kit.mesh(path,str(mesh.name),skip,{"lamp":"grip"})
 	return root
 
 func _hardware(parent: Node3D, model: String, only := "") -> void:
@@ -86,8 +87,20 @@ func _oil_unions() -> void:
 	var fittings := Shape.new()
 	fittings.box(Transform3D(Basis.IDENTITY,Vector3(-.626,.188,.897)),Vector3(.104,.082,.058),"deep_slate")
 	for x in [-.603,-.649]:
+		# Replace the long rubber tails, which pierced the back of the block.
+		fittings.tube([Vector3(x,.19,.119),Vector3(x,.169,.25),Vector3(x,.192,.78),
+			Vector3(x,.205,.873)],.012,"rubber",8)
 		fittings.rod(Vector3(x,.202,.855),Vector3(x,.206,.881),.021,"steel",6)
 	fittings.commit(carriage,"OilUnions")
+	# Both pilot lines are on Head, independent of the spreading jaws.
+	# Seat the curved entries below the yellow web in a common manifold.
+	var pilot := Shape.new()
+	pilot.box(Transform3D(Basis.IDENTITY,Vector3(.414,.637,-.30)),Vector3(.12,.076,.148),"deep_slate")
+	for side in [-1,1]:
+		var socket := Vector3(.37,.634,-.30-side*.045)
+		var feed := Vector3(.16+side*.026,.524,-.178)
+		pilot.rod(socket.lerp(feed,.24),socket,.024,"steel",6)
+	pilot.commit(head,"PilotUnions")
 
 func _box(at: Vector3, size: Vector3, frame := "", turn := Basis.IDENTITY) -> void:
 	var col := CollisionShape3D.new()
