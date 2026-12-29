@@ -48,6 +48,7 @@ func bring(sid: String, last: bool) -> bool:
 	await push(KEY_W,func():return hoist.lets_in(BASE,sid),300)
 	expect(hoist.lets_in(BASE,sid) and (await cue()).place.any(func(row):return row.sid==sid and row.get("ready",false)),"over its blade, its place turns green: %.2f up, %s, %s"%[hoist._along(hoist._hang()),hoist._beside(hoist._hang()),said])
 	expect((await asks(sid,round)).contains("Lower the %s"%part),"and says to lower it: "+shown())
+	await stood_behind();expect(asked()==["lower"],"behind the hoist its knob glows: "+str(asked()))
 	await driver.stage_aim("across the pit from it",Vector3(-7.4,.5,10.4),Vector3(-14.8-round.x,round.y,20.8-round.z));await frames(3)
 	var arrow: Variant=game.manual_cue_marker.pointed
 	expect(arrow is Vector3 and arrow.distance_to(game.components.slot_point(BASE,sid))<.8,"from the far side too the arrow is on that place, not on a nearer one: "+str(arrow))
@@ -62,6 +63,10 @@ func bring(sid: String, last: bool) -> bool:
 	said.clear();await push(KEY_S,func():return hoist._flat(hoist.hook()-home.origin).length()>1.2,300)
 	expect(hoist._flat(hoist.hook()-home.origin).length()>1.1 and said.is_empty(),"and the hoist rolls away empty: "+str(said))
 	return game.model.assemblies[BASE].slots[sid]==uid
+
+## What the manual lights on the machines, and where that shows.
+func asked() -> Array:return game.manual_control_guidance.asked_entries().map(func(entry):return str(entry.action).get_slice(":",0))
+func stood_behind() -> void:driver.stage_pose("behind the hoist",hoist.to_global(Vector3(.6,.05,1.0)));await frames(4)
 
 ## The side the hoist comes from, and where the player stands to look at the place.
 func way_in(sid: String) -> Vector3:return Vector3(signf(game.components.slot_point(BASE,sid).x+7.4),0,0)

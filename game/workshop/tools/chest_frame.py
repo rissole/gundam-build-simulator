@@ -15,7 +15,7 @@ PAGES = {
               ("Second rear fork", [1, 1], "Crane the second fork onto the other knee behind and pin it.", REAR, UP)],
     "foot": [("Spine foot", [1, 8, 8], "Crane the spine foot into the header and screw it from both sides.", REAR, UP)],
     "column": [("First column side", [1, 2], "Slide the first side of the spine onto its foot and push both rungs into it.", REAR, UP),
-               ("Column head", [1, 6], "Lower the spine's head into the side with the floor hoist and screw all three on.", REAR, UP),
+               ("Column head", [1, 6], "Lower the spine's head into the side with the floor hoist. Secure the head and both rungs.", REAR, UP),
                ("Second column side", [1, 6], "Slide the second side of the spine against the rungs and screw it on.", REAR, UP)],
     # The beam itself is built on the floor stands (chest_beam.py) and is one load.
     "land": [("Beam on top", [1], "Crane the finished beam onto the rear forks and the spine.", REAR, UP)],
@@ -51,8 +51,8 @@ POINTS = {"CH-202": {"header_near": [-.26, -.093, 0], "header_far": [.34, -.093,
 STRAIGHT = {"CH-211": .6}
 # These stand in aisle 6, where the hoist can't get them by the top: the trolley brings them to it.
 RELAYED = ["ch-201", "ch-204-r", "ch-204-l", "ch-214", "ch-222", "ch-224"]
-# Aimed at where they still show: a drift pin's outer end.
-AIMS = {"d-40210": [0, .2, 0], "d-30220": [0, .01, 0]}
+# Aimed at where they still show: a drift pin's outer end, a rib head's face towards the chest, over the post it plugs into.
+AIMS = {"d-40210": [0, .2, 0], "d-30220": [0, .01, 0], "ch-207-r": [-.10, .075, 0], "ch-207-l": [.10, .075, 0]}
 
 # Solids as [x0, x1, y0, y1, z0, z1] in a piece's own frame. A rib leans 0.339 outwards for 1 up: in steps, without the
 # spigots, which stand inside the next piece.

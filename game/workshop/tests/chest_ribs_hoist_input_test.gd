@@ -30,6 +30,48 @@ func run() -> void:
 
 func named() -> String:return "CHEST_RIBS_HOIST_INPUT"
 
+## The first one hooked on the deck, the chain still slack: full hands leave it there, a save brings it back there.
+func fetch() -> void:
+	if first:await kept_on_deck()
+	await super()
+	# A right knee at a left one's place.
+	if hoist.load_uid=="CH-204-R__001":expect((await asks("CH-204-L__001",before("CH-204-L__001"))).contains("Wrong side"),"the other side's place says so: "+shown().replace("\n"," / "))
+
+func kept_on_deck() -> void:
+	var at: Transform3D=hoist._stands(uid)
+	await stood(at.origin,Vector3.LEFT,at.origin.y+hoist._reach(uid));await hook_on(beside())
+	await stood_behind();expect(asked()==["pump"],"hooked on the deck, the handle glows: "+str(asked()))
+	if hoist.load_uid==uid:await full_hands();await loaded_again()
+	if hoist.load_uid==uid:await aim("unhook:",eyes,beside());await driver.tap(KEY_E);await frames(5)
+	expect(trolley.holders.has(uid) and hoist.load_uid.is_empty(),"with empty hands it is the trolley's again: "+shown())
+
+func full_hands() -> void:
+	var place: Dictionary=hoist._place.duplicate()
+	var pin: String=game.model.uids_at("bin").filter(func(id):return game.model.definitions.parts[game.model.items[id].kind].carry_class=="hand")[0]
+	expect(game.model.carry_item(pin).is_empty(),"a part goes into the hands: "+pin);await frames(12)
+	expect(not place.is_empty() and hoist._place.get("sid","")==place.sid,"with a part in the hands the hoist still knows where its own goes: %s, %s"%[place.get("sid",""),hoist._place.get("sid","")])
+	await aim("unhook:",eyes,beside())
+	expect(shown().contains("Hands full"),"and Unhook refuses: "+shown().replace("\n"," / "))
+	await driver.tap(KEY_E);await frames(5)
+	expect(hoist.load_uid==uid and game.model.held_item()==pin,"E changes nothing")
+	game.model.set_item_location(pin,"bin");await frames(5)
+
+func loaded_again() -> void:
+	var path:="user://ribs-hoist-%d.json"%OS.get_process_id()
+	var error: String=RoundTrip.Save.new(game,path).write(game.save.snapshot())
+	expect(error.is_empty(),"hooked on the deck it saves: "+error)
+	if not error.is_empty():return
+	var twin: Node=await RoundTrip.boot_isolated(self,path)
+	var other: Node3D=twin.equipment.get_equipment("floor_hoist");var deck: Node3D=twin.equipment.get_equipment("parts_trolley")
+	for tick in 12:await physics_frame
+	expect(deck.global_position.distance_to(trolley.global_position)<.01 and deck.pieces()==trolley.pieces(),"loaded, the trolley stands where it stood: %s with %d"%[deck.global_position,deck.pieces()])
+	expect(other.seated and other.load_uid==uid and not other._cart_place().is_empty(),"and the part is hooked on its deck")
+	# With the deck gone from under it the hook has it, and it stays on the hook.
+	deck._stand(Transform3D(Basis.IDENTITY,deck.HOME))
+	for tick in 30:await physics_frame
+	expect(not other.seated and other.request("unhook:"+uid)=="Lower the %s"%part and twin.model.items[uid].location=="support:floor_hoist","with nothing under it, it is lowered before it is let go: "+str(twin.model.items[uid].location))
+	twin.get_parent().free();DirAccess.remove_absolute(path)
+
 ## The ribs from their own side of the pit, the spine from behind it.
 func way_in(sid: String) -> Vector3:
 	var at: Vector3=game.components.slot_point(BASE,sid)

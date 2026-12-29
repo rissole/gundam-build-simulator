@@ -93,6 +93,8 @@ const TURN_ROOM := .5
 ## A part let down from above comes over its place this share of its way up.
 const OVER_IT := .6
 const GOT_AWAY := .03
+## No further under a part than this is what carries it: a rack's rubber is drawn, not solid.
+const CARRIED := .08
 const READY := Color("5fe08a")
 
 var data: Dictionary
@@ -120,6 +122,8 @@ var bodies: Dictionary = {}
 var load_uid := ""
 ## On the hook but standing on the ground, the chain slack.
 var seated := false
+## Physics ticks since anything carried it.
+var _bare := 0
 var _bob := Vector3.ZERO
 var _drift := Vector2.ZERO
 var _yaw := 0.0
@@ -404,6 +408,12 @@ func controls() -> Array[Dictionary]:
 
 func _knob(spun: Dictionary) -> Dictionary:return control_entry(parts.Knob,"lower","Floor hoist",.07,spun.merged({"point":parts.Knob.global_transform*Vector3(0,.02,0),"verb":"Lower"}))
 
+## With a part on the hook, the control its place names: what brings it on from here (manual_control_guidance.gd).
+func next_controls() -> Array[Dictionary]:
+	if load_uid.is_empty() or _place.is_empty() or home_in() or game.model.hands_occupied():return []
+	var reason: String = game.equipment.lead(Refusal.asked(away_error.bind(_place.owner,_place.sid)))
+	return game.equipment.answer_controls(reason).filter(func(entry):return not str(entry.action).begins_with("unhook"))
+
 func way_controls(asked: Array) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	# At the bar the way on is already in hand, unless it is the knob.
@@ -440,7 +450,7 @@ func action_error(action: String) -> String:
 		"turn":return Refusal.HANDS_FULL if game.model.hands_occupied() else _turn_error(_turned_for())
 		"unhook":
 			if game.model.hands_occupied():return Refusal.HANDS_FULL
-			return "" if seated else ask(["lower"],"Lower the %s"%_named(load_uid))
+			return "" if seated and _carried() else ask(["lower"],"Lower the %s"%_named(load_uid))
 	return "Unknown floor hoist control."
 
 func request(action: String) -> String:
@@ -504,6 +514,9 @@ func physics(delta: float) -> void:
 	_keep_back()
 	if game.paused:return
 	_find_place()
+	# What it stood on has gone, as on a deck that a loaded save sends home: the hook has its weight.
+	_bare = _bare+1 if seated and not _carried() else 0
+	if _bare > 3:seated = false
 	_work_pump(delta);_work_valve(delta);_drive(delta);_swing(delta)
 	_pose()
 
@@ -565,6 +578,16 @@ func _ray(from: Vector3, to: Vector3, past: Array[RID] = []) -> Dictionary:
 func _ground(at: Vector3, far: float) -> float:
 	var hit := _ray(at+Vector3.UP*.05,at+Vector3.DOWN*far)
 	return far if hit.is_empty() else at.y-hit.position.y
+
+## Whether the part on the hook stands on something: its place in the work, or anything solid close under it, a rack's
+## two bearers as well as a deck or the floor.
+func _carried() -> bool:
+	if home_in():return true
+	var box := _box(load_uid);var under := PhysicsShapeQueryParameters3D.new()
+	under.shape = BoxShape3D.new();under.shape.size = Vector3(box.size.x-.04,CARRIED,box.size.z-.04)
+	under.transform = _hang()*Transform3D(Basis.IDENTITY,Vector3(box.get_center().x,box.position.y-CARRIED/2,box.get_center().z))
+	under.collision_mask = PhysicsLayers.WORLD_MASK;under.exclude = _own(true)
+	return not get_world_3d().direct_space_state.intersect_shape(under,1).is_empty()
 
 ## Where a hanging part comes down: the hit under each of its corners, {} where there is nothing.
 func _tops(far: float) -> Array:
@@ -891,7 +914,7 @@ func _find_place() -> void:
 	for entry in _slots():
 		if not game.interactable_assembly(entry[0]) or not str(game.model.assemblies[entry[0]].slots[entry[1]]).is_empty() or game.model.slot_definition(entry[0],entry[1]).accepts != _kind(load_uid):continue
 		var to: Variant = _home_in(entry[0],entry[1],load_uid)
-		if to == null or not game.components.placement_error(entry[0],entry[1],load_uid).is_empty():continue
+		if to == null or not game.components.placement_error(entry[0],entry[1],load_uid,false).is_empty():continue
 		var away: float = to.origin.distance_to(_hang().origin)
 		if away < least:
 			least = away;var out := _out_of(entry[0],entry[1])
@@ -968,11 +991,15 @@ func piece_for(owner: String, sid: String) -> String:
 func fetch_error(owner: String, sid: String) -> String:
 	var kind: String = game.model.slot_definition(owner,sid).accepts
 	var named := Names.brief(Names.part(game.model,kind))
+	# The left one's place, the right one on the hook.
+	if not load_uid.is_empty() and _kind(load_uid) != kind and _either_side(_kind(load_uid)) == _either_side(kind):return Refusal.WRONG_SIDE
 	var cart := _cart()
 	if cart != null and cart.heavy(kind) and _kind(load_uid) != kind and not laid.keys().any(func(uid):return _kind(uid) == kind):
 		if cart.heavy_piece(kind).is_empty():return cart.fetch_error(owner,sid)
 		if _cart_far(owner,sid):return cart._roll_up()
-	return "Other side" if _kind(load_uid) == kind else "Hook on the %s"%named
+	return Refusal.WRONG_SIDE if _kind(load_uid) == kind else "Hook on the %s"%named
+
+static func _either_side(kind: String) -> String:return kind.trim_suffix("-l").trim_suffix("-r")
 
 func lets_in(owner: String, sid: String) -> bool:
 	# A freshly hooked load still rests on its rack, shelf or trolley.

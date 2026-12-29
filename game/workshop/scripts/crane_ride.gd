@@ -416,6 +416,22 @@ func _landing_error() -> String:
 	var error: String = crane._receiver_error()
 	return error if not error.is_empty() else crane._placement_error()
 
+## The machine that stood in the way down when the rider last held C: the manual sends them to it, arrow and light,
+## until it has gone or the hook flies on (service_crane.gd manual_control_entries()).
+const LOOK_AGAIN := .5
+var _barred := {}
+func _bar(error: String) -> void:
+	var sent := Refusal.way(error)
+	_barred = {} if error.is_empty() or sent.get("machine",crane.equipment_id) == crane.equipment_id else {"reason":error,"sent":sent,"at":crane._beam_pose().origin,"left":LOOK_AGAIN}
+
+func _look_again(delta: float) -> void:
+	if _barred.is_empty():return
+	_barred.left -= delta
+	if crane._beam_pose().origin.distance_to(_barred.at) > CARRIED_ON:_barred = {}
+	elif _barred.left <= 0:_bar(_way_down_error())
+
+func held_up() -> String:return "" if _barred.is_empty() else Refusal.again(_barred.reason,_barred.sent)
+
 ## What was rolled or left on the floor where the platform or the load still has to come down, on
 ## the glide and the crane's own way after it. That way is swept for the load alone: a trolley there
 ## stopped the platform short without a word and threw the rider off it (2026-12-26).
@@ -774,6 +790,7 @@ func _match_rig() -> void:
 func physics(delta: float) -> void:
 	_match_rig()
 	if not visible and route().is_empty():return
+	_look_again(delta)
 	if controls_ui.is_open:controls_ui.physics(delta)
 	elif phase == "fly" and not velocity.is_zero_approx():drive(Vector3.ZERO,delta)
 	elif not held_motion.is_empty():crane.moving = false
@@ -1083,6 +1100,7 @@ func _try_capture() -> bool:
 		if not _in_capture(capture_index):return false
 		var error := _landing_error()
 		if error.is_empty():error = _way_down_error()
+		_bar(error)
 		if not error.is_empty():blocked_reason = error;velocity = Vector3.ZERO;return true
 		glide_from = load_frame;glide_to = crane.route[capture_index]
 		weight = 0;phase = "approach";velocity = Vector3.ZERO
@@ -1090,6 +1108,7 @@ func _try_capture() -> bool:
 	if crane.attached_count()>0 or not crane._waiting(crane.task) or not in_pickup_zone():return false
 	var error := _pickup_error()
 	if error.is_empty():error = _way_down_error()
+	_bar(error)
 	if not error.is_empty():blocked_reason = error;velocity = Vector3.ZERO;return true
 	glide_from = crane._beam_pose();glide_to = crane._station_beam("source",false)
 	weight = 0;phase = "dock";velocity = Vector3.ZERO
@@ -1184,6 +1203,7 @@ func _route_hold(input: Vector3, _dt: float) -> void:
 		elif not _way_asked:
 			crane.blocked_reason = _way_down_error() if crane._crane_owned() else ""
 			_way_asked = crane.blocked_reason.is_empty()
+			_bar(crane.blocked_reason)
 		crane.moving = input.y < 0 and _way_asked
 		if crane.moving:crane.blocked_reason = ""
 		blocked_reason = crane.hold_reason()
