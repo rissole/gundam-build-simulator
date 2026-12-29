@@ -100,7 +100,7 @@ func action_error(action: String) -> String:
 	if guide.held:return Refusal.HANDS_FULL
 	if action=="release":
 		if trip.step!="release":return "Close both shoes"
-		if trip.sinking:return "Posts moving"
+		if trip.sinking:return "Still moving"
 		if trip.reason!="":return trip.reason
 		return ""
 	if action.trim_prefix("kit:")==trip.step and trip.active():
@@ -143,11 +143,11 @@ func kit_error(id: String, way: int) -> String:
 		return ""
 	match id:
 		"bar":return get_node("HandBench").cart_error()
-		"up":return "Plug both oil hoses in first."
-		"down":return "Haul the arm to the top first."
+		"up":return "Connect both oil hoses"
+		"down":return "Raise the arm fully"
 		"chain":
 			if phase != float(closed):return "Wait for the jaws"
-			if not closed:return Refusal.to(equipment_id,"kit:jaws","Close the jaw handle first.")
+			if not closed:return Refusal.to(equipment_id,"kit:jaws","Close the jaws")
 			if not empty and height==3 and way>=0:return "Return the cart" if cart.docked() else "At stop"
 			if not empty and height==3 and not cart.docked():return "Dock the cart"
 			if kit_at_end(id,way):return "At stop"

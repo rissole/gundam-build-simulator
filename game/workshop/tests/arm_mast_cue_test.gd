@@ -3,6 +3,13 @@ extends "res://tests/arm_forearm_input_test.gd"
 # Read the tree, including previously lit objects outside the guide.
 func audit(id: String, target: Node = null) -> void:
 	var g = mast.guide
+	game.manual_progress.refresh()
+	game.hud.refresh()
+	var page: Dictionary = game.manual_progress.tracked()
+	if id in ["empty","done"]:
+		expect(page.is_empty() and not game.hud.manual.visible,"panel clear "+id)
+	else:
+		expect(not page.is_empty() and id.trim_suffix("true").trim_suffix("false") in page.definition.cues and game.hud.manual.visible and game.hud.goal_label.text==page.definition.goal,"panel follows "+id)
 	var found := 0
 	var wrong := []
 	for mesh in mast.find_children("*","GeometryInstance3D",true,false):
@@ -26,6 +33,16 @@ func run() -> void:
 	var g = mast.guide
 	var bar = mast.cart.bar
 	var chain = mast.kit.parts.chain.grip
+	await frames(4)
+	driver = PlayerDriver.new(game)
+	expect(game.hud.step_number.text=="STEP 1 OF 17","opens at first page")
+	driver.tap(KEY_TAB)
+	expect(not game.hud.manual.visible,"Tab hides")
+	driver.tap(KEY_TAB)
+	expect(game.hud.manual.visible,"Tab restores")
+	driver.tap(KEY_M)
+	expect(game.hud.browser.visible and game.hud.browser.detail_goal.text==game.hud.goal_label.text,"M opens current goal")
+	driver.tap(KEY_M)
 	audit("dock",bar)
 	state.travel = mast.Cart.END
 	mast.apply(state)

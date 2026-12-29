@@ -167,7 +167,7 @@ func entry_for(_id: String) -> Dictionary:
 	return mast.control_entry(bar,"kit:bar","Arm cart",.23,extra)
 
 func error() -> String:
-	if locked:return "Parked"
+	if locked:return "Cart parked"
 	if game.hands.occupied():return Refusal.HANDS_FULL
 	if docked() and mast.height<3:return "Lift the bone" if mast.closed else "Close the jaws"
 	if grip!=0:return reason
@@ -194,7 +194,7 @@ func physics(delta: float) -> void:
 	while travel!=goal:
 		if not _advance(move_toward(travel,goal,.025)):
 			speed = 0
-			reason = "Blocked"
+			reason = "Path blocked"
 			return
 		if docked() or locked:
 			game.desktop_input.release_control()

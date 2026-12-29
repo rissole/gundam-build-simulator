@@ -1,4 +1,23 @@
 {
+  "standalone": {"arm_mast": {"title": "Arm mast", "pages": [
+    {"cues": ["dock"], "title": "Upper bone", "goal": "Push the loaded cart to the mast.", "figure": false},
+    {"cues": ["jaws"], "title": "Shoulder ball", "goal": "Pull the jaw handle down to lock the ball.", "figure": false},
+    {"cues": ["lift"], "title": "First lift", "goal": "Haul the mast chain to raise the upper bone.", "figure": false},
+    {"cues": ["return"], "title": "Empty cart", "goal": "Walk the cart back to the bay.", "figure": false},
+    {"cues": ["insert0", "insert1"], "title": "Trestles", "goal": "Move both trestles to the tool rest.", "figure": false},
+    {"cues": ["insert2", "insert3", "insert4"], "title": "Forearm supports", "goal": "Fit the V post, heel post and axle catcher.", "figure": false},
+    {"cues": ["raise"], "title": "Second lift", "goal": "Haul the mast chain to elbow height.", "figure": false},
+    {"cues": ["in"], "title": "Forearm cart", "goal": "Push the forearm cart to the stop.", "figure": false},
+    {"cues": ["pump"], "title": "Gear mesh", "goal": "Pump the cart bar down and back six times.", "figure": false},
+    {"cues": ["catch_top", "screw_top", "press_top", "catch_low", "screw_low", "press_low"], "title": "Elbow axles", "goal": "Lift the catcher, lift the draw screw and turn the press wheel for each axle.", "figure": false},
+    {"cues": ["draw"], "title": "Elbow hold", "goal": "Pull the elbow hold out by walking backwards.", "figure": false},
+    {"cues": ["close_R", "close_L"], "title": "Drum shoes", "goal": "Push both shoes onto the elbow drums.", "figure": false},
+    {"cues": ["release"], "title": "Cart posts", "goal": "Lower the cart posts with the bar button.", "figure": false},
+    {"cues": ["bend", "level"], "title": "Trial bend", "goal": "Turn the elbow wheel to 70° and back.", "figure": false},
+    {"cues": ["out"], "title": "Cart return", "goal": "Walk the cart back to the bay.", "figure": false},
+    {"cues": ["straight"], "title": "Forearm", "goal": "Turn the elbow wheel until the forearm hangs straight.", "figure": false},
+    {"cues": ["pin_R", "open_R", "pin_L", "open_L", "home"], "title": "Hold return", "goal": "Lift each pin and pull the shoe clear. Walk the elbow hold home.", "figure": false}
+  ]}},
   "chapters": [
     {"id": "welcome", "title": "Welcome, Supervisor!", "manual": "orientation",
      "story": [{"title": "Welcome", "image": "res://assets/manual-art/finished-mecha.png", "paragraphs": [

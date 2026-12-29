@@ -6171,3 +6171,30 @@ The pauldron route's tightest clearance is about 1 mm at seating.
 | 2026-10-25 | Hip assembly delivery | The four gantry hold-down grips could not be seen from the rear deck. Each grip was a 12 cm block centred inside its post, so one grip hid the other, and the Use prompt never appeared because the aim point was inside that solid. The forward grip now sticks outboard of the post and the rear grip reaches back toward the deck; aiming at the grip shows Close gantry hold-down jaw. Re-check from the 8.4 m rear hip deck before detaching the crane. | Blocking |
 
 Mechanical test passes are separate from these playtest results.
+
+
+## Arm mast standalone manual · AI4
+
+Load **Arm mast** (`./play.command -- --stage=arm_mast`). New pages in chapter **Arm mast**, in order. The first appears on load. Tab folds the panel and M opens the chapter. Player feedback is open.
+
+| Row | Page | New goal | Judge |
+|---|---|---|---|
+| Setup | STEP 1 OF 17 · Upper bone | Push the loaded cart to the mast. | Can you find the loaded bar? |
+| Setup | STEP 2 OF 17 · Shoulder ball | Pull the jaw handle down to lock the ball. | Is the pull direction clear? |
+| Setup | STEP 3 OF 17 · First lift | Haul the mast chain to raise the upper bone. | Can you see the bone tip upright? |
+| Setup | STEP 4 OF 17 · Empty cart | Walk the cart back to the bay. | Is the return route clear? |
+| Setup | STEP 5 OF 17 · Trestles | Move both trestles to the tool rest. | Can you find both rests? |
+| Setup | STEP 6 OF 17 · Forearm supports | Fit the V post, heel post and axle catcher. | Is the fitting order clear? |
+| Setup | STEP 7 OF 17 · Second lift | Haul the mast chain to elbow height. | Does the second stop make sense? |
+| a | STEP 8 OF 17 · Forearm cart | Push the forearm cart to the stop. | Can you see the hooks engage? |
+| b | STEP 9 OF 17 · Gear mesh | Pump the cart bar down and back six times. | Can you count the six strokes? |
+| c | STEP 10 OF 17 · Elbow axles | Lift the catcher, lift the draw screw and turn the press wheel for each axle. | Is the guided tool return clear? |
+| d | STEP 11 OF 17 · Elbow hold | Pull the elbow hold out by walking backwards. | Does walking back feel natural? |
+| e | STEP 12 OF 17 · Drum shoes | Push both shoes onto the elbow drums. | Can you see both pins seat? |
+| f | STEP 13 OF 17 · Cart posts | Lower the cart posts with the bar button. | Can you find the release button? |
+| g | STEP 14 OF 17 · Trial bend | Turn the elbow wheel to 70° and back. | Is the reversal clear? |
+| h | STEP 15 OF 17 · Cart return | Walk the cart back to the bay. | Can you see the cart clear the wrist? |
+| i | STEP 16 OF 17 · Forearm | Turn the elbow wheel until the forearm hangs straight. | Is the straight stop clear? |
+| j | STEP 17 OF 17 · Hold return | Lift each pin and pull the shoe clear. Walk the elbow hold home. | Can you tell when to push the hold home? |
+
+Refusals changed in this stage. “Plug both oil hoses in first.” → “Connect both oil hoses”, “Haul the arm to the top first.” → “Raise the arm fully”, “Close the jaw handle first.” → “Close the jaws”, “Parked” → “Cart parked”, “Blocked” → “Path blocked”, “Posts moving” → “Still moving”. Oil operation remains unavailable in this trial.
