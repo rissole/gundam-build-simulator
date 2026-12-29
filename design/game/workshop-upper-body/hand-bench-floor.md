@@ -2,6 +2,8 @@
 
 Settled on 29 December 2026, not in the game yet. Apply it after `BPI4` and `L8` are on main, with the arm mast or later. Hall metres, x east, z towards the gantry. [Bench](../rig-redesign/hand_cart.md), [mast](../rig-redesign/mast_cart.md).
 
+**About to change: 0.91 m, not 0.5.** With the bench pushed in, nobody reaches its east side, where fingers are hung and the right hand is worked on. The mast, its rails and the bench go 0.41 m further west with the workbenches. The hall's rules pass; the game run is still to do ([handoff](../handoff/swarm/WS2-handoff.md)). Don't apply the patches as they are.
+
 ![The hall's east end before and after](hand-bench-floor.jpg)
 
 ## Settled
@@ -71,6 +73,8 @@ In a scratch run of the game with the workbenches moved, the arm stores out, the
 - **Rolling:** 116 places over the 2.30 m. Grown by 0.025 m, the bench touches nothing in the hall; by 0.04, only its guards.
 - **Hall check,** no rule changed: nothing new with the bench waiting, half way or pushed in, cart home or at the mast, once the glove posts are moved. The first patch alone passes in today's hall.
 - **Counts, workbenches moved:** 67 islands and 10 narrow gaps. The limits stay 65, plus 2 for the chest lift, and 10.
-- **Player's body,** bench waiting: walked at from nine sides, comes out each time.
+- **Counts with the mast there,** glove posts moved: 69 islands and 11 gaps without the bench, 68 and 11 with it waiting, 69 and 11 pushed in. The bench adds none. The eleventh gap is the mast's.
+- **Player's body:** all but four checks pass. One jump through the waiting bench ends inside the engine stand, and walking doesn't get him out; without the bench the same jump clears the stand. Two pushes leaning aside failed because the test let the player walk off the bar.
+- **Carries:** the parts trolley's two tests and the crane's clearance test pass with the bench waiting. The chamber rings, pump frame and clamp band were not run at 0.5.
 
 Not proven: the bench's controls, `pitch_build_test` (its path is only edited), whole stages, the guards' model, and the look.

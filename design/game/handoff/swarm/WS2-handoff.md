@@ -1,8 +1,36 @@
-# WS2 • Hand bench floor settled, head stand not placed yet
+# WS2 • Hand bench floor moves again, head stand not placed yet
 
-Branch `swarm/WS1`, not pushed. **Item 1** is done in [hand-bench-floor.md](../../workshop-upper-body/hand-bench-floor.md), two patches and the picture. Nothing is in the game.
+Branch `swarm/WS1`, not pushed. Nothing is in the game; the worktree is clean. [The page](../../workshop-upper-body/hand-bench-floor.md), its two patches and picture still say 0.5 m.
 
-**Item 3** waits for the coordinator: `BPI4` and `L8` on main. Apply `hand-bench-floor.patch`, run the generators in the page's order, then the seven tests it names and `workshop_smoke_test`, and one fresh reviewer.
+## Item 1: everything 0.41 m further west
+
+Asked for by the coordinator and the bench's lead: the bench's east side must be reached while it is pushed in.
+
+**By the hall check and `mast_place.py`, yes, at 0.41.** 0.40 leaves 0.747 m between the wheels' nuts and the crane column's foot, and the rule wants 0.75.
+
+| | 0.5 floor | New |
+| --- | --- | --- |
+| Mast, rails, bench: middle | x 23.70 | x 23.29 |
+| Workbenches 3 and 4 start at | x 17.5, 20.1 | x 17.09, 19.69 (0.91 in all) |
+| Bench to the column's foot | Guard | 0.755, no guard |
+| Workbench 3 to the foot jig | 2.38 | 1.97 |
+| Ways out of aisles 7, 8, 9 | 2.73, 2.72, 1.39 | 2.63, 2.63, 1.35 |
+| Arm cart to the mast | 7.3 m rolled | 6.9 m, straight run 54 steps instead of 58 |
+| Arm to the east wall on the crane | 0.40 | 0.81 |
+
+The crane's check passes for the mast at both places, the hand 0.32 above the floor as before. Workbench 4 keeps its guard, 0.41 further west. Half way, a handle passes the column's foot at 0.64 in plan, but above 1.45 m, where only the column's shaft is, at 0.84.
+
+**Still to prove or do:**
+1. In the game: a player with a finger in hand walks round the back to the east side and back, and stands at every place both hands need (`stands` in `mast_place.py` lists the mast's; the bench's lead has the bench's, about 0.41 west of x 24.9–25.1, z −1.1–0.1).
+2. Glove posts, button post (now x 21.34–21.64) and the robot's own room at the new place.
+3. The four carries: chamber rings, pump frame, clamp band. `band_carry_test` walks at x 16.65, 0.44 from the bench now: move it to about 16.3.
+4. **The engine stand:** a jump through the waiting bench landed inside it and walking didn't get out. Try jumping out; else close the stand.
+5. The bar, leaning aside, with the hands kept on it: the fix is in `ws2_body.gd`, not run.
+6. Page, picture and both patches in one go; `mast.md` and `mast_place.py` (`EAST`) belong to the mast's lead.
+
+**Tools,** in the session's scratchpad: `WS2/east.py` (the table above), `WS2/kit/` (the bench by its brief's outline, body tests; copy into `tests/kit/` and never commit), `WS2/queue.sh` and `queue2.sh` (how to run them). Apply both patches first. Delete `WS2/` and the older `WS1/` there when done.
+
+**Item 3** waits for the coordinator: `BPI4` and `L8` on main.
 
 ## Item 2: where the head's stand can go. Not decided, nothing drawn
 
