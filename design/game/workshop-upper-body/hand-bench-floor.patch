@@ -180,14 +180,16 @@
  }
 --- a/game/workshop/tests/chamber_carry_test.gd
 +++ b/game/workshop/tests/chamber_carry_test.gd
-@@ -45,5 +45,5 @@
- 	driver.look_angles(PI)
+@@ -46,5 +46,7 @@
  	await caught_up(body)
--	if not await stride(body,KEY_D,Vector3.AXIS_X,17.4):return false
-+	if not await stride(body,KEY_D,Vector3.AXIS_X,16.4):return false
- 	if not await stride(body,KEY_W,Vector3.AXIS_Z,-.22):return false
+ 	if not await stride(body,KEY_D,Vector3.AXIS_X,17.4):return false
+-	if not await stride(body,KEY_W,Vector3.AXIS_Z,-.22):return false
++	if not await stride(body,KEY_W,Vector3.AXIS_Z,-7.6):return false
++	if not await stride(body,KEY_D,Vector3.AXIS_X,16.0):return false
++	if not await stride(body,KEY_W,Vector3.AXIS_Z,.35):return false
  	driver.look_angles(-PI/2)
-@@ -55,9 +55,9 @@
+ 	await caught_up(body)
+@@ -55,9 +57,9 @@
  	var corner: float = game.stations.prep9.global_position.x+.1
  	if not await stride(body,KEY_W,Vector3.AXIS_X,corner):return false
 -	if not await stride(body,KEY_A,Vector3.AXIS_Z,-.35):return false
@@ -201,19 +203,29 @@
  	driver.look(dest)
 --- a/game/workshop/tests/chamber_haul_test.gd
 +++ b/game/workshop/tests/chamber_haul_test.gd
-@@ -2,5 +2,5 @@
+@@ -2,5 +2,8 @@
  ## WB3. The lower fuel ring and the armour ring, the two widest pieces the hands carry to the
  ## low bed, walked there from aisle 8 by the keys with everything before them on its benches.
 -const WAY_SOUTH := 17.40
 +const WAY_SOUTH := 16.4
++## Out of the aisle first: the arm cart stands across its mouth.
++const AISLE := 17.40
++const OUT := -7.6
  ## North of the low bed and south of where the parts trolley waits.
  const WAY_WEST := .5
---- a/game/workshop/tests/pump_carry_test.gd
-+++ b/game/workshop/tests/pump_carry_test.gd
-@@ -31,7 +31,7 @@
+@@ -30,4 +33,6 @@
  	driver.look_angles(PI)
  	await caught_up(body)
--	if not await step_to(body,KEY_D,Vector3.AXIS_X,17.40):return
++	if not await stride(body,KEY_D,Vector3.AXIS_X,AISLE):return false
++	if not await stride(body,KEY_W,Vector3.AXIS_Z,OUT):return false
+ 	if not await stride(body,KEY_D,Vector3.AXIS_X,WAY_SOUTH):return false
+ 	if not await stride(body,KEY_W,Vector3.AXIS_Z,WAY_WEST):return false
+--- a/game/workshop/tests/pump_carry_test.gd
++++ b/game/workshop/tests/pump_carry_test.gd
+@@ -32,6 +32,8 @@
+ 	await caught_up(body)
+ 	if not await step_to(body,KEY_D,Vector3.AXIS_X,17.40):return
++	if not await step_to(body,KEY_W,Vector3.AXIS_Z,-7.6):return
 +	if not await step_to(body,KEY_D,Vector3.AXIS_X,16.45):return
  	if not await step_to(body,KEY_W,Vector3.AXIS_Z,.50):return
 -	if not await step_to(body,KEY_D,Vector3.AXIS_X,17.20):return
@@ -256,6 +268,13 @@
  	var feet: Vector3=game.player.global_position
 --- a/game/workshop/tests/parts_trolley_input_test.gd
 +++ b/game/workshop/tests/parts_trolley_input_test.gd
+@@ -23,5 +23,5 @@
+ 	await journey("the foot",Vector3(12.0,0,.6))
+ 	await fitting()
+-	await journey("the benches",Vector3(19.75,0,.5))
++	await journey("the benches",Vector3(19.05,0,.5))
+ 	await at_the_bench()
+ 	await wedged()
 @@ -99,5 +99,5 @@
  	var error: String=game.automation.suspend_at_station("adapter","prep9")
  	expect(error.is_empty(),"the adapter stands on its bench: "+error)

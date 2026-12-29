@@ -44,8 +44,8 @@ Workbenches 3 and 4 go **0.7 m** west, z unchanged. Workbenches 1 and 2 stay.
 
 - Behind the waiting bench: 1.18 m to workbench 1, 1.15 m to the engine stand. The player leaves either way: west between the workbenches, or south round the engine stand (1.78 m).
 - **What it costs:** while the bench waits, nobody passes workbench 4's east end. From the mast's buttons to the bar is 17.4 m instead of 9. With the bench pushed in, that way is open.
-- Loads from aisle 8 now go down x 16.4, because the arm cart's home (x 17.08–18.40) lies across the old path at x 17.40. Then along z 0.5, or on to z 3.2 between the rows.
-- The chamber ring for stand G turns at z −0.20, not −0.35: the empty pallet's rest is behind the player there.
+- Loads from aisle 8 come out to z −7.6, then go down x 16.0–16.4, because the arm cart's home (x 17.08–18.40) lies across the old path at x 17.40. Then along z 0.5, or on to z 3.2 between the rows.
+- The chamber ring turns east at z 0.35 or further south, past the cart. For stand G it turns south at z −0.20, not −0.35: the empty pallet's rest is behind the player there.
 
 ## Order
 
@@ -63,7 +63,7 @@ The front aisle is a walk between places. East of x 22.55 it leads only to the m
 
 ## What moves with the workbenches
 
-By itself, once the generators run (`author_workshop_blockout.py`, `author_foot_build.py`):
+By itself, once the generators run in this order: `author_workshop_blockout.py`, `author_foot_build.py`, then the first again, which reads the second's output:
 
 - `workshop-layout.json`: both benches, their stands and long holds; crane trips `wedge_1` and `wedge_2`, their landing lamps and the ride beside them.
 - `foot-build-content.json`: where the roll actuator, forefoot actuator and junction box lie.
@@ -88,9 +88,12 @@ Nothing else is tied to them: the low bed, engine stand, teleporter, shelf aisle
 
 ## Proof
 
-In a scratch copy with the workbenches moved, the arm stores out, and the mast, cart and bench as plain boxes:
+In a scratch copy with the workbenches moved, the arm stores out, and the mast, cart and bench as plain boxes. The bench's box is 1.94 m wide at every height.
 
 - **Hall check** with the new rule: nothing new with the bench waiting, the cart home or at the mast. Half way and pushed in, only the two glove posts.
-- **Cart and crane** (`mast_place.py`): the arm cart rolls from its home to the mast with the bench waiting, 7.3 m. Both arms fly out over the waiting bench.
-- **Floor openings:** no drawn floor over any of the four.
-- The real player body and the real carries: still running when this was committed.
+- **Player's body,** 36 tries, none stuck: walked, crouched, jumped and dropped into both slots from every side, and walking backwards with the bar from pushed in to waiting, leaning left and right, then out through the row.
+- **Real carries,** bench waiting and cart home, all pass: both chamber rings to G and H, the pump frame to F, the clamp band to workbench 1, the two widest rings (1.0 m) to the low bed, the parts trolley to the workbenches.
+- **Crane:** the wedge rings' ridden trips to G and H, and every trip's ends in the foot stage, pass with the bench waiting. By `mast_place.py`, both arms fly out over it and the arm cart rolls to the mast behind it, 7.3 m.
+- **Floor openings:** no drawn floor over any of the four. `parts_hall_test`, `hangar_shell_clear_test` and `workshop_smoke_test` pass.
+
+Not proven: the bench's own shape and controls, the lane count in `layout_limits.gd` with a real machine, `pitch_build_test` (a diagnostic, its path is only edited), whole stages, and how it looks in the game.
