@@ -12,11 +12,11 @@
  "places": [
   {
    "id": "arm-mast",
-   "title": "Empty mast from the step side",
+   "title": "Empty mast from the west aisle",
    "stage": "arm_mast",
-   "eye": [24.55, 3.85, 3.45],
-   "look": [23.29, 4.20, -5.55],
-   "fov": 61
+   "eye": [18.95, 1.63, 1.00],
+   "look": [23.29, 3.76, -6.10],
+   "fov": 70
   },
   {
    "id": "arm-mast-controls",
@@ -82,7 +82,7 @@
    "title": "Arm cart crossing beside the parked hand bench",
    "stage": "arm_mast",
    "mast_pose": "crossing",
-   "eye": [20.96, 8.30, 0.4],
+   "eye": [21.45, 8.30, 0.4],
    "look": [21.45, 0.95, -0.19],
    "fov": 70
   },

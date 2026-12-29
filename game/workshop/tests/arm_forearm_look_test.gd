@@ -13,6 +13,12 @@ func run() -> void:
 	bar_ray(bench.model.parts.Bail,bench.entry_for("bar").point,Vector3(23.29,1.63,3.45),bench.model)
 	var found := 0
 	for place in JSON.parse_string(FileAccess.get_file_as_string(Shots.PLACES)).places:
+		if place.id=="arm-mast":
+			Shots.set_mast(game,place)
+			await frames(3)
+			check_view(place)
+		if place.id=="arm-cart-overhead":
+			expect(place.eye[0]==place.look[0] and place.look[2]<place.eye[2],"crossing runs horizontally")
 		if place.get("mast_pose","") not in ["held","hanging","crossing"]:continue
 		found += 1
 		Shots.set_mast(game,place)
@@ -32,6 +38,7 @@ func run() -> void:
 			expect(mast.trip.frame.transform.basis.is_equal_approx(Basis.IDENTITY),"forearm hangs straight")
 			expect(absf(mast.trip.holds.R.Carrier.position.y-.0764)<.0001,"carrier sprung up")
 	expect(found==3,"three places")
+	await fist(bench)
 	finish("ARM_FOREARM_LOOK")
 
 func bar_ray(grip: Node3D, at: Vector3, eye: Vector3, root: Node3D) -> void:
@@ -49,3 +56,72 @@ func bar_ray(grip: Node3D, at: Vector3, eye: Vector3, root: Node3D) -> void:
 				nearest = p.distance_to(a)
 				name_hit = part.name
 	expect(name_hit==str(grip.name),"first mesh on "+grip.name+" is "+name_hit)
+
+var surface := {}
+var meshes := []
+func ray(eye: Vector3, dest: Vector3) -> String:
+	var answer := "-"
+	var best := eye.distance_to(dest)+.003
+	for node in meshes:
+		if not node.mesh or not node.is_visible_in_tree() or not node.layers:continue
+		var a: Vector3 = node.to_local(eye)
+		var b: Vector3 = node.to_local(dest.lerp(eye,-.03))
+		if node.mesh.get_aabb().intersects_segment(a,b)==null:continue
+		if not surface.has(node.mesh):surface[node.mesh] = node.mesh.generate_triangle_mesh()
+		if not surface[node.mesh]:continue
+		var hit = surface[node.mesh].intersect_segment(a,b)
+		if hit:
+			var distance := eye.distance_to(node.to_global(hit.position))
+			if distance<best:
+				best = distance
+				answer = str(node.name)
+	return answer
+
+func check_view(place: Dictionary) -> void:
+	meshes = game.find_children("*","MeshInstance3D",true,false)
+	var eye := Vector3(place.eye[0],place.eye[1],place.eye[2])
+	var aim := Vector3(place.look[0],place.look[1],place.look[2])
+	var view := Transform3D(Basis.looking_at(aim-eye),eye).affine_inverse()
+	var top := Vector3(23.29,8.65,-6.35)
+	var base := Vector3(23.30,.005,-6.10)
+	var scale := 2*tan(deg_to_rad(place.fov)*.5)
+	var ends := []
+	for point in [top,base]:
+		var p: Vector3 = view*point
+		ends.append(-p.y/p.z/scale)
+	expect(absf(ends[0]-ends[1]-2.0/3)<.035 and ends[0]<.48 and ends[1]>-.48,"mast vertical framing "+str(ends))
+	var targets := {"Sheave_R":top,"Head":Vector3(23.29,1.29,-4.35),"Tower":base,
+		"Handle":mast.kit.grip_point("jaws"),"Strand":mast.kit.grip_point("chain"),
+		"CapUp":mast.kit.grip_point("up"),"CapDown":mast.kit.grip_point("down")}
+	# Both the dome and a chain link are hollow. Aim on the metal.
+	for label in ["Head","Strand"]:
+		var node = mast.find_child(label,true,false)
+		var faces: PackedVector3Array = node.mesh.get_faces()
+		var nearest := INF
+		var aim_point: Vector3 = targets[label]
+		for i in range(0,faces.size(),3):
+			var centre: Vector3 = node.to_global((faces[i]+faces[i+1]+faces[i+2])/3)
+			if centre.distance_to(aim_point)<nearest:
+				nearest = centre.distance_to(aim_point)
+				targets[label] = centre
+	for label in targets:
+		var hit := ray(eye,targets[label])
+		expect(hit==label,label+" first hit "+hit)
+
+func fist(bench: Node) -> void:
+	Shots.set_mast(game,{})
+	var data: Dictionary = bench.HOME.duplicate()
+	data.merge({"away":0.0,"post":.62,"front":.68,"lift":.93},true)
+	bench.apply(data)
+	await frames(3)
+	meshes = game.find_children("*","MeshInstance3D",true,false)
+	# Palm 16 from hand_cart.md. Only the spaces for the fingers exist.
+	for f in [4.90,2.55]:
+		var eye: Vector3 = mast.to_global(Vector3(2.18,1.63,-f))
+		var hits := []
+		for h in [.77645,1.05645,1.33645,1.61645]:
+			hits.append(ray(eye,mast.to_global(Vector3(0,h,-3.95))))
+		expect(hits.count("-")==4 if f==2.55 else hits.count("Front_Post")==4,"finger rows from "+str(eye)+" "+str(hits))
+		if f==2.55:
+			var glove: Vector3 = mast.to_global(Vector3(1.7075,1.02,-1.96))
+			expect(eye.distance_to(glove)<game.REACH and ray(eye,glove)=="Glove","west glove visible and in reach")
