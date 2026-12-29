@@ -77,6 +77,8 @@ func update_target() -> void:
 			# held at mid-length) is aimed at its middle, where its ghost was.
 			var centred: bool = location=="loose" or (game.has_method("station_hold") and game.station_hold(id)!=Transform3D.IDENTITY)
 			var point: Vector3 = body.global_transform*SolidHandling.bounds(body).get_center() if centred else body.global_position
+			if location=="loose" and point.y>1.8 and id.begins_with("core_") and preload("res://scripts/waiting_rack.gd").holds(game,id):
+				point.x = (body.global_transform*SolidHandling.bounds(body)).end.x-.003
 			# In its own place in the parts hall it is aimed at like the stock beside it.
 			var shelf: Node3D = game.components.shelf_of(id)
 			if shelf != null:

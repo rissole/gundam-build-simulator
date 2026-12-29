@@ -21462,6 +21462,756 @@
           ]
         },
         {
+          "name": "rim block 1",
+          "build": "core_rim_block_1",
+          "position": [
+            8.38,
+            1.81,
+            9.52
+          ],
+          "size": [
+            0.4,
+            0.15,
+            0.1
+          ],
+          "rest": 0,
+          "home": [
+            8.5176,
+            1.8525,
+            9.52
+          ],
+          "home_rotation_degrees": [
+            0,
+            -90,
+            0
+          ]
+        },
+        {
+          "name": "rim block 2",
+          "build": "core_rim_block_2",
+          "position": [
+            8.38,
+            1.81,
+            9.39
+          ],
+          "size": [
+            0.4,
+            0.15,
+            0.1
+          ],
+          "rest": 0,
+          "home": [
+            8.5176,
+            1.8525,
+            9.39
+          ],
+          "home_rotation_degrees": [
+            0,
+            -90,
+            0
+          ]
+        },
+        {
+          "name": "rim block 3",
+          "build": "core_rim_block_3",
+          "position": [
+            8.38,
+            1.81,
+            9.26
+          ],
+          "size": [
+            0.4,
+            0.15,
+            0.1
+          ],
+          "rest": 0,
+          "home": [
+            8.5176,
+            1.8525,
+            9.26
+          ],
+          "home_rotation_degrees": [
+            0,
+            -90,
+            0
+          ]
+        },
+        {
+          "name": "rim block 4",
+          "build": "core_rim_block_5",
+          "position": [
+            8.38,
+            1.81,
+            9.13
+          ],
+          "size": [
+            0.4,
+            0.15,
+            0.1
+          ],
+          "rest": 0,
+          "home": [
+            8.5176,
+            1.8525,
+            9.13
+          ],
+          "home_rotation_degrees": [
+            0,
+            -90,
+            0
+          ]
+        },
+        {
+          "name": "rim block 5",
+          "build": "core_rim_block_6",
+          "position": [
+            8.38,
+            1.81,
+            9.0
+          ],
+          "size": [
+            0.4,
+            0.15,
+            0.1
+          ],
+          "rest": 0,
+          "home": [
+            8.5176,
+            1.8525,
+            9.0
+          ],
+          "home_rotation_degrees": [
+            0,
+            -90,
+            0
+          ]
+        },
+        {
+          "name": "rim block 6",
+          "build": "core_rim_block_7",
+          "position": [
+            8.38,
+            1.81,
+            8.87
+          ],
+          "size": [
+            0.4,
+            0.15,
+            0.1
+          ],
+          "rest": 0,
+          "home": [
+            8.5176,
+            1.8525,
+            8.87
+          ],
+          "home_rotation_degrees": [
+            0,
+            -90,
+            0
+          ]
+        },
+        {
+          "name": "grab block",
+          "build": "core_grab_block",
+          "position": [
+            8.38,
+            1.81,
+            8.74
+          ],
+          "size": [
+            0.4,
+            0.15,
+            0.1
+          ],
+          "rest": 0.0,
+          "home": [
+            8.5176,
+            1.8525,
+            8.7389
+          ],
+          "home_rotation_degrees": [
+            0,
+            -90,
+            0
+          ]
+        },
+        {
+          "name": "hinge block",
+          "build": "core_hinge_block",
+          "position": [
+            8.38,
+            1.81,
+            8.595
+          ],
+          "size": [
+            0.4,
+            0.15,
+            0.13
+          ],
+          "rest": 0,
+          "home": [
+            8.5183,
+            1.8525,
+            8.57
+          ],
+          "home_rotation_degrees": [
+            0,
+            -90,
+            0
+          ]
+        },
+        {
+          "name": "barrel 1",
+          "build": "core_hinge_1",
+          "position": [
+            8.38,
+            1.81,
+            8.45
+          ],
+          "size": [
+            0.2,
+            0.15,
+            0.1
+          ],
+          "rest": 0,
+          "home": [
+            8.625,
+            1.835,
+            8.45
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "barrel 2",
+          "build": "core_hinge_2",
+          "position": [
+            8.38,
+            1.81,
+            8.32
+          ],
+          "size": [
+            0.2,
+            0.15,
+            0.1
+          ],
+          "rest": 0,
+          "home": [
+            8.625,
+            1.835,
+            8.32
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "lever",
+          "build": "core_lever",
+          "position": [
+            8.38,
+            1.81,
+            8.13
+          ],
+          "size": [
+            0.55,
+            0.19,
+            0.2
+          ],
+          "rest": 0.0,
+          "home": [
+            8.235,
+            1.752,
+            8.13
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "latch 1",
+          "build": "core_latch_1",
+          "position": [
+            8.38,
+            1.87,
+            7.8225
+          ],
+          "size": [
+            0.42,
+            0.13,
+            0.065
+          ],
+          "rest": 0,
+          "home": [
+            8.523,
+            1.892,
+            7.8225
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "latch 2",
+          "build": "core_latch_2",
+          "position": [
+            8.38,
+            1.87,
+            7.7275
+          ],
+          "size": [
+            0.42,
+            0.13,
+            0.065
+          ],
+          "rest": 0,
+          "home": [
+            8.523,
+            1.892,
+            7.7275
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "latch 3",
+          "build": "core_latch_3",
+          "position": [
+            8.38,
+            1.87,
+            7.6325
+          ],
+          "size": [
+            0.42,
+            0.13,
+            0.065
+          ],
+          "rest": 0,
+          "home": [
+            8.523,
+            1.892,
+            7.6325
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "latch 4",
+          "build": "core_latch_4",
+          "position": [
+            8.38,
+            1.87,
+            7.5375
+          ],
+          "size": [
+            0.42,
+            0.13,
+            0.065
+          ],
+          "rest": 0,
+          "home": [
+            8.523,
+            1.892,
+            7.5375
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "latch 5",
+          "build": "core_latch_5",
+          "position": [
+            8.38,
+            1.87,
+            7.4425
+          ],
+          "size": [
+            0.42,
+            0.13,
+            0.065
+          ],
+          "rest": 0,
+          "home": [
+            8.523,
+            1.892,
+            7.4425
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "latch 6",
+          "build": "core_latch_6",
+          "position": [
+            8.38,
+            1.87,
+            7.3475
+          ],
+          "size": [
+            0.42,
+            0.13,
+            0.065
+          ],
+          "rest": 0,
+          "home": [
+            8.523,
+            1.892,
+            7.3475
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "latch 7",
+          "build": "core_latch_7",
+          "position": [
+            8.38,
+            1.87,
+            7.2525
+          ],
+          "size": [
+            0.42,
+            0.13,
+            0.065
+          ],
+          "rest": 0,
+          "home": [
+            8.523,
+            1.892,
+            7.2525
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "latch 8",
+          "build": "core_latch_8",
+          "position": [
+            8.38,
+            1.87,
+            7.1575
+          ],
+          "size": [
+            0.42,
+            0.13,
+            0.065
+          ],
+          "rest": 0,
+          "home": [
+            8.523,
+            1.892,
+            7.1575
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "tail 1",
+          "build": "core_tail_1",
+          "position": [
+            8.38,
+            1.87,
+            7.0715
+          ],
+          "size": [
+            0.2,
+            0.13,
+            0.047
+          ],
+          "rest": 0,
+          "home": [
+            8.578,
+            1.8885,
+            7.0715
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "tail 2",
+          "build": "core_tail_2",
+          "position": [
+            8.38,
+            1.87,
+            6.9945
+          ],
+          "size": [
+            0.2,
+            0.13,
+            0.047
+          ],
+          "rest": 0.0,
+          "home": [
+            8.578,
+            1.8885,
+            6.9945
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "tail 3",
+          "build": "core_tail_3",
+          "position": [
+            8.38,
+            1.87,
+            6.9175
+          ],
+          "size": [
+            0.2,
+            0.13,
+            0.047
+          ],
+          "rest": 0.0,
+          "home": [
+            8.578,
+            1.8885,
+            6.9175
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "tail 4",
+          "build": "core_tail_4",
+          "position": [
+            8.38,
+            1.87,
+            6.8405
+          ],
+          "size": [
+            0.2,
+            0.13,
+            0.047
+          ],
+          "rest": 0.0,
+          "home": [
+            8.578,
+            1.8885,
+            6.8405
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "tail 5",
+          "build": "core_tail_5",
+          "position": [
+            8.38,
+            1.87,
+            6.7635
+          ],
+          "size": [
+            0.2,
+            0.13,
+            0.047
+          ],
+          "rest": 0.0,
+          "home": [
+            8.578,
+            1.8885,
+            6.7635
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "tail 6",
+          "build": "core_tail_6",
+          "position": [
+            8.38,
+            1.87,
+            6.6865
+          ],
+          "size": [
+            0.2,
+            0.13,
+            0.047
+          ],
+          "rest": 0.0,
+          "home": [
+            8.578,
+            1.8885,
+            6.6865
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "tail 7",
+          "build": "core_tail_7",
+          "position": [
+            8.38,
+            1.87,
+            6.6095
+          ],
+          "size": [
+            0.2,
+            0.13,
+            0.047
+          ],
+          "rest": 0.0,
+          "home": [
+            8.578,
+            1.8885,
+            6.6095
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "tail 8",
+          "build": "core_tail_8",
+          "position": [
+            8.38,
+            1.87,
+            6.5325
+          ],
+          "size": [
+            0.2,
+            0.13,
+            0.047
+          ],
+          "rest": 0,
+          "home": [
+            8.578,
+            1.8885,
+            6.5325
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "strut 1",
+          "build": "core_strut_1",
+          "position": [
+            8.38,
+            1.87,
+            6.4565
+          ],
+          "size": [
+            0.2,
+            0.13,
+            0.045
+          ],
+          "rest": 0.0,
+          "home": [
+            8.586,
+            1.8788,
+            6.4565
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "strut 2",
+          "build": "core_strut_2",
+          "position": [
+            8.38,
+            1.87,
+            6.3815
+          ],
+          "size": [
+            0.2,
+            0.13,
+            0.045
+          ],
+          "rest": 0.0,
+          "home": [
+            8.586,
+            1.8788,
+            6.3815
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "shaft",
+          "build": "core_shaft",
+          "position": [
+            8.38,
+            1.87,
+            6.2885
+          ],
+          "size": [
+            0.26,
+            0.13,
+            0.081
+          ],
+          "rest": 0.0,
+          "home": [
+            8.432,
+            1.905,
+            6.2885
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            -90
+          ]
+        },
+        {
           "name": "pad 1",
           "build": "core_pad_near",
           "position": [
@@ -29472,6 +30222,22 @@
         "solid": true
       },
       {
+        "id": "core_rack_deck_0_1.81",
+        "parent": "",
+        "position": [
+          8.38,
+          1.79,
+          8.76
+        ],
+        "size": [
+          0.56,
+          0.032,
+          1.67
+        ],
+        "material": "dark",
+        "solid": true
+      },
+      {
         "id": "core_rack_deck_1_0.15",
         "parent": "",
         "position": [
@@ -29509,6 +30275,22 @@
         "position": [
           8.38,
           1.53,
+          7.04
+        ],
+        "size": [
+          0.56,
+          0.032,
+          1.67
+        ],
+        "material": "dark",
+        "solid": true
+      },
+      {
+        "id": "core_rack_deck_1_1.87",
+        "parent": "",
+        "position": [
+          8.38,
+          1.85,
           7.04
         ],
         "size": [
@@ -29988,6 +30770,486 @@
         "parent": "",
         "position": [
           8.38,
+          1.808,
+          9.52
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.1
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_23",
+        "parent": "",
+        "position": [
+          8.38,
+          1.808,
+          9.39
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.1
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_24",
+        "parent": "",
+        "position": [
+          8.38,
+          1.808,
+          9.26
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.1
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_25",
+        "parent": "",
+        "position": [
+          8.38,
+          1.808,
+          9.13
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.1
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_26",
+        "parent": "",
+        "position": [
+          8.38,
+          1.808,
+          9.0
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.1
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_27",
+        "parent": "",
+        "position": [
+          8.38,
+          1.808,
+          8.87
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.1
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_28",
+        "parent": "",
+        "position": [
+          8.38,
+          1.808,
+          8.74
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.1
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_29",
+        "parent": "",
+        "position": [
+          8.38,
+          1.808,
+          8.595
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.13
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_30",
+        "parent": "",
+        "position": [
+          8.38,
+          1.808,
+          8.45
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.1
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_31",
+        "parent": "",
+        "position": [
+          8.38,
+          1.808,
+          8.32
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.1
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_32",
+        "parent": "",
+        "position": [
+          8.38,
+          1.808,
+          8.13
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.2
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_33",
+        "parent": "",
+        "position": [
+          8.38,
+          1.868,
+          7.8225
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.065
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_34",
+        "parent": "",
+        "position": [
+          8.38,
+          1.868,
+          7.7275
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.065
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_35",
+        "parent": "",
+        "position": [
+          8.38,
+          1.868,
+          7.6325
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.065
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_36",
+        "parent": "",
+        "position": [
+          8.38,
+          1.868,
+          7.5375
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.065
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_37",
+        "parent": "",
+        "position": [
+          8.38,
+          1.868,
+          7.4425
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.065
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_38",
+        "parent": "",
+        "position": [
+          8.38,
+          1.868,
+          7.3475
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.065
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_39",
+        "parent": "",
+        "position": [
+          8.38,
+          1.868,
+          7.2525
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.065
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_40",
+        "parent": "",
+        "position": [
+          8.38,
+          1.868,
+          7.1575
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.065
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_41",
+        "parent": "",
+        "position": [
+          8.38,
+          1.868,
+          7.0715
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.047
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_42",
+        "parent": "",
+        "position": [
+          8.38,
+          1.868,
+          6.9945
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.047
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_43",
+        "parent": "",
+        "position": [
+          8.38,
+          1.868,
+          6.9175
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.047
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_44",
+        "parent": "",
+        "position": [
+          8.38,
+          1.868,
+          6.8405
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.047
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_45",
+        "parent": "",
+        "position": [
+          8.38,
+          1.868,
+          6.7635
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.047
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_46",
+        "parent": "",
+        "position": [
+          8.38,
+          1.868,
+          6.6865
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.047
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_47",
+        "parent": "",
+        "position": [
+          8.38,
+          1.868,
+          6.6095
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.047
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_48",
+        "parent": "",
+        "position": [
+          8.38,
+          1.868,
+          6.5325
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.047
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_49",
+        "parent": "",
+        "position": [
+          8.38,
+          1.868,
+          6.4565
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.045
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_50",
+        "parent": "",
+        "position": [
+          8.38,
+          1.868,
+          6.3815
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.045
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_51",
+        "parent": "",
+        "position": [
+          8.38,
+          1.868,
+          6.2885
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.081
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_52",
+        "parent": "",
+        "position": [
+          8.38,
           1.548,
           6.44
         ],
@@ -30000,7 +31262,7 @@
         "solid": false
       },
       {
-        "id": "core_rack_pad_23",
+        "id": "core_rack_pad_53",
         "parent": "",
         "position": [
           8.38,

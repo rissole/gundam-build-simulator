@@ -1,6 +1,6 @@
 extends RefCounted
 const Refusal = preload("res://scripts/refusal.gd")
-## The power core's waiting rack, between the benches and the rig: 23 named places
+## The power core's waiting rack, between the benches and the rig: 53 named places
 ## (workshop-layout.json core_rack, from tools/core_storage.py), one for each
 ## finished sub-assembly. The rack itself is layout solids; this puts builds on it.
 ##
@@ -29,7 +29,10 @@ static func stand(build: String, bounds: AABB) -> Transform3D:
 	var place: Dictionary = places()[build]
 	var basis := Basis.from_euler(AssemblyRuntime.vec(place.home_rotation_degrees)*PI/180.0)
 	var box: AABB = Transform3D(basis,Vector3.ZERO)*bounds
-	return Transform3D(basis,AssemblyRuntime.vec(place.position)-Vector3(box.get_center().x,box.position.y,box.get_center().z))
+	var centre := AssemblyRuntime.vec(place.position)
+	# The small pieces on the upper decks sit at the lip, visible from below.
+	if centre.y > 1.8:centre.x += .27-box.size.x/2
+	return Transform3D(basis,centre-Vector3(box.get_center().x,box.position.y,box.get_center().z))
 
 ## Whether a build stands in its place now. A piece fitted where it stands (a stage jump)
 ## can change its lowest point: home() it again after.
