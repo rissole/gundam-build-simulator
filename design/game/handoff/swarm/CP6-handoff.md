@@ -33,6 +33,10 @@ Branch `swarm/CP6`, from main `1c620b21`. Goes on from [CP1](CP1-handoff.md) (ho
 - 201, 204 and 214 stand in aisle 6, where the hoist can't get them by the top: `RELAYED`, by trolley to the hoist.
 - The hoist and trolley reach every place from beside the pit. Pushed over its edge with the base down they say "Go round the pit" (`chest_lift.gd` `pit_error`), so nothing on wheels ever stands on the chest's floor.
 - `chest_lift.gd` `start_error` asks for the height the load's own place needs, once the player tries that load. Up is held while the magnets still stand on a load (`chest_ribs_crane_input_test`).
+- **The hook is flown off after the spine foot.** The empty crane stays where it let go, and the spine goes up right under it. New manual command `ride_clear` (`service_crane.gd`, `crane_ride.gd` `clear_beam()`, `clear()`; phase `cleared`), given to a trip by a place in `chest_frame.CLEARED`. Any later trip with work under its hook gets one too.
+- `manual_objectives.gd` `evaluate`: a row proven by its `completed_by` also ends the page's crane scope. Without it a page with a trip and hand pieces went back to "Teleport to crane" once the crane had its next load to fetch (`manual_completion_test`).
+- `manual_placement_guidance.gd`: with a part in the hands that can't go in yet, the machine the page waits for stays lit.
+- `floor_hoist.gd`: a part pumped up to 0.30 m too high still goes down onto its place; a part whose drawing is larger than its solid counts as lying on the trolley. `parts_trolley.gd`: what the hoist takes on from the trolley rides upright, eyes up.
 - The stage passes the chest over (`_chest_grown(..., true)`); the next slice takes that `true`.
 - Tests: `chest_ribs_crane_`, `_hoist_`, `_trolley_`, `_hand_input_test`, `chest_spine_hand_input_test`, `cue_chest_ribs`.
 - To try one on this Mac without the runner's limit: make the saves once with `tests/kit/stage_fixtures.gd` (its two environment variables) and start the test by itself.

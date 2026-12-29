@@ -63,13 +63,14 @@ func run() -> void:
 			for r in rects:
 				if ground.intersects(Rect2(r.rect[0],r.rect[2],r.rect[1]-r.rect[0],r.rect[3]-r.rect[2])):shut.append([place.number,r.name]);break
 	expect(shut.is_empty(),"The floor hoist has its ground before all it takes: "+str(shut))
-	# Both header halves go one by one: the next is always the bin's own, the other stays where it stood.
+	# Two that lie side by side and are no crane load go one by one: the next is always the bin's own, the other stays where it stood.
 	var racks: Node3D = game.storage.racks
 	var steps := []
+	var pair: Dictionary = data.places.filter(func(p):return p.stock.size()==2 and p.get("trips",[]).is_empty() and absf(p.stock[0][0]-p.stock[1][0])>.1)[0]
 	for left in [2,1,0,2]:
-		racks.restock("ch-202",left)
-		var held: Dictionary = racks.stocked["ch-202"]
-		var stand: Array = held.props.filter(func(p):return p.visible).map(func(p):return snappedf((frame.call("chest_rack_a").affine_inverse()*p.global_transform*p.mesh.get_aabb()).get_center().x,.01))
+		racks.restock(pair.kind,left)
+		var held: Dictionary = racks.stocked[pair.kind]
+		var stand: Array = held.props.filter(func(p):return p.visible).map(func(p):return snappedf((frame.call(pair.rack).affine_inverse()*p.global_transform*p.mesh.get_aabb()).get_center().x,.01))
 		var want: Array = held.stock.slice(2-left).map(func(p):return snappedf(p.x,.01))
 		if stand!=want or held.solids.filter(func(s):return not s.disabled).size()!=left:steps.append([left,stand,want])
 	expect(steps.is_empty(),"Pieces leave one by one, the rest stay put: "+str(steps))

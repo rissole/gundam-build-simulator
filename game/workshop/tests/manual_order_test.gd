@@ -11,7 +11,7 @@ extends "res://tests/manual_walk_test.gd"
 ## What else a control changes, that its row's effect leaves out.
 const CARRIED={
 	"ride_call":{"hooked":false,"loaded":false,"over":false,"attached":0,"station":"park","raised":true},
-	"ride_engage":{"attached":2},"ride_release":{"loaded":false,"hooked":false,"over":false},
+	"ride_engage":{"attached":2},"ride_release":{"loaded":false,"hooked":false,"over":false,"clear":false},
 	"table:hip":{"at_station":false,"home":false,"parked":false},"travel:bay":{"on_table":false,"at_station":false,"home":false},
 	"rise":{"lying":false},"lower":{"seated":false},"travel:home":{"at_bay":false},"table:build":{"at_hip":false,"parked":false,"home":true},"table:park":{"at_hip":false,"at_station":false,"home":false},
 	"lift:travel":{"stop":1},"drive:rig":{"stop":2},"turn:seat":{"stop":3,"bolted":true},"drive:back_off":{"bolted":false},"drive:in":{"bolted":true},"lift:home":{"stop":0},"lift:handover":{"stop":0}}

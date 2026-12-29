@@ -27,6 +27,8 @@ CRANES = {"header_1": ("CH-202__001", "First header half", "chest_header_rack_1"
           "rear_fork_1": ("CH-205-R__001", "First rear fork", "chest_fork_rack_1"),
           "rear_fork_2": ("CH-205-L__001", "Second rear fork", "chest_fork_rack_2"),
           "spine_foot": ("CH-211__001", "Spine foot", "chest_foot_rack")}
+# The empty hook would hang where the spine goes up next: the rider flies it off to here (x, z in the hall) before the screws.
+CLEARED = {"spine_foot": [-3.4, 11.36]}
 # The magnets' places, on the final models (eyes.csv; design/torso/chest/parts/eyes_on_models.py).
 POINTS = {"CH-202": {"header_near": [-.26, -.093, 0], "header_far": [.34, -.093, 0]},
           "CH-205-R": {"fork_step": [-.07, -.05, 0], "fork_seat": [.06, -.13, 0]},
@@ -37,7 +39,7 @@ STRAIGHT = {"CH-211": .6}
 # These stand in aisle 6, where the hoist can't get them by the top: the trolley brings them to it.
 RELAYED = ["ch-201", "ch-204-r", "ch-204-l", "ch-214"]
 # Aimed at where they still show: a drift pin's outer end.
-AIMS = {"d-40210": [0, .2, 0]}
+AIMS = {"d-40210": [0, .2, 0], "d-30220": [0, .01, 0]}
 
 # Solids as [x0, x1, y0, y1, z0, z1] in a piece's own frame. A rib leans 0.339 outwards for 1 up: in steps, without the
 # spigots, which stand inside the next piece.

@@ -193,7 +193,7 @@ func attitude(kind: String, at: String) -> Dictionary:
 	var found := {}
 	var best := INF
 	if heavy(kind):
-		if at=="top":found = _flat(box)
+		if at=="top":found = _flat(box,game.model.support_definitions.get("floor_hoist",{}).get("parts",[]).has(kind))
 		if at=="top" or not is_long(kind):_attitudes[key] = found;return found
 	for tip in [Basis.IDENTITY,Basis(Vector3.RIGHT,PI/2),Basis(Vector3.BACK,PI/2)]:
 		for yaw in [0.0,PI/2]:
@@ -213,11 +213,12 @@ func attitude(kind: String, at: String) -> Dictionary:
 	_attitudes[key] = found
 	return found
 
-## A heavy part lies on its broadest side, its own upright up if it can, its length along the deck.
-func _flat(box: AABB) -> Dictionary:
+## A heavy part lies on its broadest side, its own upright up if it can, its length along the deck. One the
+## floor hoist takes on from here rides `upright`: the eyes are on its top.
+func _flat(box: AABB, upright: bool) -> Dictionary:
 	var found := {}
 	var best := INF
-	for tip in [Basis.IDENTITY,Basis(Vector3.RIGHT,PI/2),Basis(Vector3.BACK,PI/2)]:
+	for tip in [Basis.IDENTITY] if upright else [Basis.IDENTITY,Basis(Vector3.RIGHT,PI/2),Basis(Vector3.BACK,PI/2)]:
 		for yaw in [0.0,PI/2]:
 			var basis: Basis = (Basis(Vector3.UP,yaw)*tip).orthonormalized()
 			var size: Vector3 = (Transform3D(basis,Vector3.ZERO)*box).size

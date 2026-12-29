@@ -48,15 +48,31 @@
    "id": "roller-door",
    "title": "Robot exit from the hall",
    "stage": "foot",
-   "feet": [13, 0, 12],
-   "look": [13, 10.2, 38.5]
+   "feet": [
+    13,
+    0,
+    12
+   ],
+   "look": [
+    13,
+    10.2,
+    38.5
+   ]
   },
   {
    "id": "gantry-back",
    "title": "Rear of the gantry from the shutter",
    "stage": "foot",
-   "feet": [11.4, 0, 37.1],
-   "look": [12.8, 3.7, 31.1]
+   "feet": [
+    11.4,
+    0,
+    37.1
+   ],
+   "look": [
+    12.8,
+    3.7,
+    31.1
+   ]
   },
   {
    "id": "gantry",
@@ -455,15 +471,31 @@
    "id": "rope-rear",
    "title": "Rear davit and suspended reel from the upper walkway",
    "stage": "foot",
-   "feet": [11.85, 20.6, 31.35],
-   "look": [11.20, 21.64, 30.18]
+   "feet": [
+    11.85,
+    20.6,
+    31.35
+   ],
+   "look": [
+    11.2,
+    21.64,
+    30.18
+   ]
   },
   {
    "id": "wing-bearing",
    "title": "Lower wing pivot and shaft bracket from the hall",
    "stage": "foot",
-   "feet": [7.15, 0, 21.25],
-   "look": [5, 7.9, 24.1]
+   "feet": [
+    7.15,
+    0,
+    21.25
+   ],
+   "look": [
+    5,
+    7.9,
+    24.1
+   ]
   },
   {
    "id": "rope-station",
@@ -1981,8 +2013,16 @@
    "id": "chest-beams-rack",
    "title": "Both side beams on the chest rack, as the player comes for the first",
    "stage": "chest_base",
-   "feet": [-8.1, 0, 30.1],
-   "look": [-10.4, 0.35, 31.9]
+   "feet": [
+    -8.1,
+    0,
+    30.1
+   ],
+   "look": [
+    -10.4,
+    0.35,
+    31.9
+   ]
   },
   {
    "id": "chest-beam-air",
@@ -1990,8 +2030,16 @@
    "stage": "chest_base",
    "page": "First beam",
    "row": 4,
-   "feet": [-2.2, 0, 14.4],
-   "look": [-6.2, 1.9, 9.9]
+   "feet": [
+    -2.2,
+    0,
+    14.4
+   ],
+   "look": [
+    -6.2,
+    1.9,
+    9.9
+   ]
   },
   {
    "id": "chest-beam-first",
@@ -1999,8 +2047,16 @@
    "stage": "chest_base",
    "page": "Second beam",
    "row": 0,
-   "feet": [-4.2, 0, 13.0],
-   "look": [-7.2, 0.8, 10.4]
+   "feet": [
+    -4.2,
+    0,
+    13.0
+   ],
+   "look": [
+    -7.2,
+    0.8,
+    10.4
+   ]
   },
   {
    "id": "chest-beams-both",
@@ -2008,8 +2064,16 @@
    "stage": "chest_base",
    "page": "Second beam",
    "row": 5,
-   "feet": [-4.2, 0, 13.0],
-   "look": [-7.2, 0.8, 10.4]
+   "feet": [
+    -4.2,
+    0,
+    13.0
+   ],
+   "look": [
+    -7.2,
+    0.8,
+    10.4
+   ]
   },
   {
    "id": "chest-keel-trolley",
@@ -2017,9 +2081,26 @@
    "stage": "chest_base",
    "page": "Keel",
    "row": 0,
-   "trolley": {"at": [-7.4, 8.85, 0], "load": ["ch-104"]},
-   "feet": [-5.2, 0, 7.9],
-   "look": [-7.4, 0.9, 9.9]
+   "trolley": {
+    "at": [
+     -7.4,
+     8.85,
+     0
+    ],
+    "load": [
+     "ch-104"
+    ]
+   },
+   "feet": [
+    -5.2,
+    0,
+    7.9
+   ],
+   "look": [
+    -7.4,
+    0.9,
+    9.9
+   ]
   },
   {
    "id": "chest-floors-trolley",
@@ -2027,9 +2108,27 @@
    "stage": "chest_base",
    "page": "Flange floors",
    "row": 0,
-   "trolley": {"at": [-7.4, 8.85, 0], "load": ["ch-105", "ch-105"]},
-   "feet": [-5.2, 0, 7.9],
-   "look": [-7.4, 0.9, 9.9]
+   "trolley": {
+    "at": [
+     -7.4,
+     8.85,
+     0
+    ],
+    "load": [
+     "ch-105",
+     "ch-105"
+    ]
+   },
+   "feet": [
+    -5.2,
+    0,
+    7.9
+   ],
+   "look": [
+    -7.4,
+    0.9,
+    9.9
+   ]
   },
   {
    "id": "chest-flange-done",
@@ -2037,8 +2136,16 @@
    "stage": "chest_base",
    "page": "Shear keys",
    "row": 0,
-   "feet": [-4.6, 0, 12.4],
-   "look": [-7.2, 0.9, 10.4]
+   "feet": [
+    -4.6,
+    0,
+    12.4
+   ],
+   "look": [
+    -7.2,
+    0.9,
+    10.4
+   ]
   },
   {
    "id": "floor-hoist",
@@ -2199,11 +2306,76 @@
    "fov": 45
   },
   {
+   "id": "ribs-feet",
+   "title": "The rib feet on the chest's lowered corners, the spine's header to come",
+   "stage": "chest_ribs",
+   "page": "First header half",
+   "row": 0,
+   "feet": [
+    -4.1,
+    0,
+    6.9
+   ],
+   "look": [
+    -7.1,
+    0.35,
+    10.4
+   ],
+   "lift": -1.1,
+   "fov": 55
+  },
+  {
+   "id": "ribs-forks",
+   "title": "The four ribs up, leaning out, before the spine foot",
+   "stage": "chest_ribs",
+   "page": "Spine foot",
+   "row": 0,
+   "feet": [
+    -3.6,
+    0,
+    6.3
+   ],
+   "look": [
+    -7.3,
+    0.9,
+    10.5
+   ],
+   "lift": -1.1,
+   "fov": 60
+  },
+  {
+   "id": "ribs-spine",
+   "title": "The spine from behind, its head on, the second side to come",
+   "stage": "chest_ribs",
+   "page": "Second column side",
+   "row": 0,
+   "feet": [
+    -4.9,
+    0,
+    14.6
+   ],
+   "look": [
+    -7.3,
+    0.95,
+    11.2
+   ],
+   "lift": -1.1,
+   "fov": 55
+  },
+  {
    "id": "core-shell-bench",
    "title": "Core shell: the heavy module rig as the player comes up to it",
    "stage": "core_shell",
-   "feet": [-2.9, 0, 8.4],
-   "look": [1.6, 0.9, 12.8]
+   "feet": [
+    -2.9,
+    0,
+    8.4
+   ],
+   "look": [
+    1.6,
+    0.9,
+    12.8
+   ]
   },
   {
    "id": "core-clamp-post",
@@ -2211,8 +2383,16 @@
    "stage": "core_shell",
    "page": "Keel rails",
    "row": 1,
-   "feet": [5.5, 0, 11.6],
-   "look": [4.15, 0.75, 12.2]
+   "feet": [
+    5.5,
+    0,
+    11.6
+   ],
+   "look": [
+    4.15,
+    0.75,
+    12.2
+   ]
   },
   {
    "id": "core-rails",
@@ -2220,8 +2400,16 @@
    "stage": "core_shell",
    "page": "Bottom skin",
    "row": 0,
-   "feet": [3.9, 0, 11.2],
-   "look": [3.1, 0.95, 13.2]
+   "feet": [
+    3.9,
+    0,
+    11.2
+   ],
+   "look": [
+    3.1,
+    0.95,
+    13.2
+   ]
   },
   {
    "id": "core-skin",
@@ -2229,29 +2417,61 @@
    "stage": "core_shell",
    "page": "Bottom skin",
    "row": 1,
-   "feet": [3.9, 0, 11.2],
-   "look": [3.1, 0.95, 13.2]
+   "feet": [
+    3.9,
+    0,
+    11.2
+   ],
+   "look": [
+    3.1,
+    0.95,
+    13.2
+   ]
   },
   {
    "id": "core-shell-done",
    "title": "Finished core shell on the heavy module rig",
    "stage": "core_coils",
-   "feet": [3.9, 0, 11.2],
-   "look": [3.1, 0.95, 13.2]
+   "feet": [
+    3.9,
+    0,
+    11.2
+   ],
+   "look": [
+    3.1,
+    0.95,
+    13.2
+   ]
   },
   {
    "id": "racks-chest-beam",
    "title": "Chest rack A, front",
    "stage": "foot",
-   "feet": [-9.3, 0, 31.2],
-   "look": [-8.2, 0.4, 33.6]
+   "feet": [
+    -9.3,
+    0,
+    31.2
+   ],
+   "look": [
+    -8.2,
+    0.4,
+    33.6
+   ]
   },
   {
    "id": "racks-chest-spine",
    "title": "Chest rack A, tall pieces from the south",
    "stage": "foot",
-   "feet": [-9.0, 0, 35.6],
-   "look": [-10.2, 0.7, 33.9]
+   "feet": [
+    -9.0,
+    0,
+    35.6
+   ],
+   "look": [
+    -10.2,
+    0.7,
+    33.9
+   ]
   },
   {
    "id": "racks-chest-hoist",
@@ -2272,22 +2492,46 @@
    "id": "racks-chest-plates",
    "title": "Chest racks B2 and C from the chest's side",
    "stage": "foot",
-   "feet": [-8.4, 0, 30.0],
-   "look": [-10.6, 0.6, 30.2]
+   "feet": [
+    -8.4,
+    0,
+    30.0
+   ],
+   "look": [
+    -10.6,
+    0.6,
+    30.2
+   ]
   },
   {
    "id": "racks-leg-stock",
    "title": "Leg stock on its floor frame",
    "stage": "foot",
-   "feet": [-6.4, 0, 16.2],
-   "look": [-7.4, 0.6, 19.4]
+   "feet": [
+    -6.4,
+    0,
+    16.2
+   ],
+   "look": [
+    -7.4,
+    0.6,
+    19.4
+   ]
   },
   {
    "id": "racks-trestles",
    "title": "Build trestles behind rack B1",
    "stage": "foot",
-   "feet": [-13.2, 0, 22.4],
-   "look": [-11.9, 0.6, 24.8]
+   "feet": [
+    -13.2,
+    0,
+    22.4
+   ],
+   "look": [
+    -11.9,
+    0.6,
+    24.8
+   ]
   },
   {
    "id": "engine-guide",
@@ -2295,8 +2539,16 @@
    "stage": "leg_engine",
    "page": "Rod guide",
    "row": 1,
-   "feet": [0.5, 0, 1.35],
-   "look": [0, -0.05, 0],
+   "feet": [
+    0.5,
+    0,
+    1.35
+   ],
+   "look": [
+    0,
+    -0.05,
+    0
+   ],
    "by": "leg_engine_1"
   },
   {
@@ -2305,8 +2557,16 @@
    "stage": "leg_engine",
    "page": "Injector ring",
    "row": 5,
-   "feet": [0.3, 0, 1.2],
-   "look": [0, -0.03, 0],
+   "feet": [
+    0.3,
+    0,
+    1.2
+   ],
+   "look": [
+    0,
+    -0.03,
+    0
+   ],
    "by": "leg_engine_1"
   },
   {
@@ -2315,10 +2575,21 @@
    "stage": "leg_engine",
    "page": "Crank stands",
    "row": 0,
-   "feet": [-0.4, 0, 1.2],
-   "look": [0, -0.03, 0.2],
+   "feet": [
+    -0.4,
+    0,
+    1.2
+   ],
+   "look": [
+    0,
+    -0.03,
+    0.2
+   ],
    "by": "leg_engine_1",
-   "turned": [180, 0]
+   "turned": [
+    180,
+    0
+   ]
   },
   {
    "id": "engine-crank",
@@ -2326,10 +2597,21 @@
    "stage": "leg_engine",
    "page": "Crankshaft",
    "row": 4,
-   "feet": [-0.3, 0, 1.1],
-   "look": [0, -0.03, 0.3],
+   "feet": [
+    -0.3,
+    0,
+    1.1
+   ],
+   "look": [
+    0,
+    -0.03,
+    0.3
+   ],
    "by": "leg_engine_1",
-   "turned": [180, 0]
+   "turned": [
+    180,
+    0
+   ]
   },
   {
    "id": "engine-knob",
@@ -2337,10 +2619,21 @@
    "stage": "leg_engine",
    "page": "Bearing caps",
    "row": 4,
-   "feet": [0.4, 0, 1.1],
-   "look": [0, -0.03, 0.3],
+   "feet": [
+    0.4,
+    0,
+    1.1
+   ],
+   "look": [
+    0,
+    -0.03,
+    0.3
+   ],
    "by": "leg_engine_1",
-   "turned": [180, 0]
+   "turned": [
+    180,
+    0
+   ]
   },
   {
    "id": "engine-plug",
@@ -2348,8 +2641,16 @@
    "stage": "leg_engine",
    "page": "Spring and plug",
    "row": 1,
-   "feet": [0.25, 0, 1.1],
-   "look": [0, 0, 0],
+   "feet": [
+    0.25,
+    0,
+    1.1
+   ],
+   "look": [
+    0,
+    0,
+    0
+   ],
    "by": "leg_engine_plug_1"
   },
   {
@@ -2358,8 +2659,16 @@
    "stage": "leg_engine",
    "page": "Carbon lining",
    "row": 1,
-   "feet": [0.3, 0, 1.2],
-   "look": [0, -0.03, 0],
+   "feet": [
+    0.3,
+    0,
+    1.2
+   ],
+   "look": [
+    0,
+    -0.03,
+    0
+   ],
    "by": "leg_engine_1"
   },
   {
@@ -2368,10 +2677,21 @@
    "stage": "leg_engine",
    "page": "Chamber",
    "row": 1,
-   "feet": [-0.1, 0, 1.2],
-   "look": [-0.12, -0.03, 0],
+   "feet": [
+    -0.1,
+    0,
+    1.2
+   ],
+   "look": [
+    -0.12,
+    -0.03,
+    0
+   ],
    "by": "leg_engine_1",
-   "turned": [83, 0]
+   "turned": [
+    83,
+    0
+   ]
   },
   {
    "id": "engine-bell",
@@ -2379,8 +2699,16 @@
    "stage": "leg_engine",
    "page": "Collar bands",
    "row": 0,
-   "feet": [0.8, 0, 1.2],
-   "look": [0, 0, 0],
+   "feet": [
+    0.8,
+    0,
+    1.2
+   ],
+   "look": [
+    0,
+    0,
+    0
+   ],
    "by": "leg_engine_bell_1"
   },
   {
@@ -2389,10 +2717,21 @@
    "stage": "leg_engine",
    "page": "Throttle motor",
    "row": 0,
-   "feet": [-0.5, 0, 1.5],
-   "look": [0, -0.03, 0.2],
+   "feet": [
+    -0.5,
+    0,
+    1.5
+   ],
+   "look": [
+    0,
+    -0.03,
+    0.2
+   ],
    "by": "leg_engine_1",
-   "turned": [180, 0]
+   "turned": [
+    180,
+    0
+   ]
   },
   {
    "id": "engine-valves",
@@ -2400,10 +2739,21 @@
    "stage": "leg_engine",
    "page": "Valve block",
    "row": 0,
-   "feet": [-0.3, 0, 1.3],
-   "look": [0, -0.03, 0.2],
+   "feet": [
+    -0.3,
+    0,
+    1.3
+   ],
+   "look": [
+    0,
+    -0.03,
+    0.2
+   ],
    "by": "leg_engine_1",
-   "turned": [180, 0]
+   "turned": [
+    180,
+    0
+   ]
   },
   {
    "id": "crank-2m",
@@ -2411,8 +2761,16 @@
    "stage": "core_coils",
    "page": "Inner layer",
    "row": 1,
-   "feet": [-0.6, 0, 2.35],
-   "look": [-0.09, -0.4, 0.385],
+   "feet": [
+    -0.6,
+    0,
+    2.35
+   ],
+   "look": [
+    -0.09,
+    -0.4,
+    0.385
+   ],
    "by": "core_coil_1"
   },
   {
@@ -2421,8 +2779,16 @@
    "stage": "core_coils",
    "page": "Inner layer",
    "row": 1,
-   "feet": [-0.3, 0, 1.05],
-   "look": [-0.09, -0.515, 0.385],
+   "feet": [
+    -0.3,
+    0,
+    1.05
+   ],
+   "look": [
+    -0.09,
+    -0.515,
+    0.385
+   ],
    "by": "core_coil_1",
    "hud": "play"
   },
@@ -2432,8 +2798,16 @@
    "stage": "core_coils",
    "page": "Terminals",
    "row": 1,
-   "feet": [0.15, 0, 1.25],
-   "look": [0, 0, 0],
+   "feet": [
+    0.15,
+    0,
+    1.25
+   ],
+   "look": [
+    0,
+    0,
+    0
+   ],
    "by": "core_coil_1",
    "hud": "play"
   },
@@ -2443,10 +2817,21 @@
    "stage": "core_coils",
    "page": "Terminals",
    "row": 1,
-   "feet": [0.15, 0, 1.25],
-   "look": [0, 0, 0],
+   "feet": [
+    0.15,
+    0,
+    1.25
+   ],
+   "look": [
+    0,
+    0,
+    0
+   ],
    "by": "core_coil_1",
-   "turning": [90, 60],
+   "turning": [
+    90,
+    60
+   ],
    "hud": "play"
   },
   {
@@ -2455,14 +2840,29 @@
    "stage": "core_coils",
    "page": "Terminals",
    "row": 1,
-   "feet": [0.15, 0, 1.25],
-   "look": [0, 0, 0],
+   "feet": [
+    0.15,
+    0,
+    1.25
+   ],
+   "look": [
+    0,
+    0,
+    0
+   ],
    "by": "core_coil_1",
-   "turned": [180, 0],
+   "turned": [
+    180,
+    0
+   ],
    "hud": "play",
    "first": [
-    {"take": "pc-f8x16"},
-    {"take": "pc-311"}
+    {
+     "take": "pc-f8x16"
+    },
+    {
+     "take": "pc-311"
+    }
    ],
    "holding": "PC-311"
   },
@@ -2472,14 +2872,29 @@
    "stage": "core_coils",
    "page": "Terminals",
    "row": 1,
-   "feet": [0.15, 0, 1.6],
-   "look": [-0.55, 0.3, 0],
+   "feet": [
+    0.15,
+    0,
+    1.6
+   ],
+   "look": [
+    -0.55,
+    0.3,
+    0
+   ],
    "by": "core_coil_1",
-   "turned": [180, 0],
+   "turned": [
+    180,
+    0
+   ],
    "hud": "play",
    "first": [
-    {"take": "pc-f8x16"},
-    {"take": "pc-311"}
+    {
+     "take": "pc-f8x16"
+    },
+    {
+     "take": "pc-311"
+    }
    ],
    "holding": "PC-311"
   },
@@ -2489,8 +2904,16 @@
    "stage": "booster_pumps",
    "page": "Nozzle ring",
    "row": 0,
-   "feet": [0.15, 0, 1.25],
-   "look": [0, 0, 0],
+   "feet": [
+    0.15,
+    0,
+    1.25
+   ],
+   "look": [
+    0,
+    0,
+    0
+   ],
    "by": "booster_pump_1",
    "hud": "play"
   },
@@ -2689,12 +3112,22 @@
    "stage": "left_leg_build",
    "page": "Piston rings",
    "row": 0,
-   "feet": [-1.3, 0, 1.2],
-   "look": [0, 0, 0],
+   "feet": [
+    -1.3,
+    0,
+    1.2
+   ],
+   "look": [
+    0,
+    0,
+    0
+   ],
    "by": "knee_1",
    "hud": "play",
    "first": [
-    {"take": "lg-355"}
+    {
+     "take": "lg-355"
+    }
    ]
   },
   {
@@ -2703,8 +3136,16 @@
    "stage": "leg_engine",
    "page": "Chamber",
    "row": 1,
-   "feet": [-0.1, 0, 1.3],
-   "look": [-0.05, -0.03, 0],
+   "feet": [
+    -0.1,
+    0,
+    1.3
+   ],
+   "look": [
+    -0.05,
+    -0.03,
+    0
+   ],
    "by": "leg_engine_1",
    "hud": "play"
   },
@@ -2714,8 +3155,16 @@
    "stage": "leg_engine",
    "page": "Valve block",
    "row": 7,
-   "feet": [0, 0, 0.97],
-   "look": [0, 0, 0],
+   "feet": [
+    0,
+    0,
+    0.97
+   ],
+   "look": [
+    0,
+    0,
+    0
+   ],
    "by": "leg_engine_1",
    "hud": "play"
   },
@@ -2725,13 +3174,57 @@
    "stage": "foot",
    "page": "Rear crossmember",
    "row": 0,
-   "feet": [14.1, 0, 8.9],
-   "look": [14.1, 0.883, 5.86],
+   "feet": [
+    14.1,
+    0,
+    8.9
+   ],
+   "look": [
+    14.1,
+    0.883,
+    5.86
+   ],
    "hud": "play",
    "first": [
-    {"feet": [3.66, 0, 0.47], "look": [3.6635, 1.19, -0.63], "press": "E"},
-    {"feet": [4.39, 0, 0.47], "look": [4.391, 0.56, -0.63], "press": "E"},
-    {"feet": [10.35, 0, -3.45], "look": [11.63, 0.37, -3.45], "press": "E"}
+    {
+     "feet": [
+      3.66,
+      0,
+      0.47
+     ],
+     "look": [
+      3.6635,
+      1.19,
+      -0.63
+     ],
+     "press": "E"
+    },
+    {
+     "feet": [
+      4.39,
+      0,
+      0.47
+     ],
+     "look": [
+      4.391,
+      0.56,
+      -0.63
+     ],
+     "press": "E"
+    },
+    {
+     "feet": [
+      10.35,
+      0,
+      -3.45
+     ],
+     "look": [
+      11.63,
+      0.37,
+      -3.45
+     ],
+     "press": "E"
+    }
    ],
    "holding": "FA-101",
    "click": true
@@ -2743,8 +3236,16 @@
    "page": "Close the housing",
    "row": 3,
    "by": "pitch",
-   "feet": [0.2, 0, 1.2],
-   "look": [0, -0.03, 0],
+   "feet": [
+    0.2,
+    0,
+    1.2
+   ],
+   "look": [
+    0,
+    -0.03,
+    0
+   ],
    "hud": "play"
   },
   {
@@ -2753,8 +3254,16 @@
    "stage": "left_leg_build",
    "page": "Feed manifold and outer hoses",
    "row": 7,
-   "feet": [16.2, 3.25, 16.0],
-   "look": [14.28, 4.05, 16.05],
+   "feet": [
+    16.2,
+    3.25,
+    16.0
+   ],
+   "look": [
+    14.28,
+    4.05,
+    16.05
+   ],
    "hud": "play"
   },
   {
@@ -2763,10 +3272,21 @@
    "stage": "actuator",
    "page": "Seat & pin actuator",
    "by": "pitch",
-   "feet": [0.2, 0, 1.6],
-   "look": [0, -0.03, 0],
+   "feet": [
+    0.2,
+    0,
+    1.6
+   ],
+   "look": [
+    0,
+    -0.03,
+    0
+   ],
    "hud": "play",
-   "payoff": {"owner": "pitch", "at": 0.7}
+   "payoff": {
+    "owner": "pitch",
+    "at": 0.7
+   }
   },
   {
    "id": "payoff-bench-glow",
@@ -2774,37 +3294,86 @@
    "stage": "actuator",
    "page": "Seat & pin actuator",
    "by": "pitch",
-   "feet": [0.2, 0, 1.6],
-   "look": [0, -0.03, 0],
+   "feet": [
+    0.2,
+    0,
+    1.6
+   ],
+   "look": [
+    0,
+    -0.03,
+    0
+   ],
    "hud": "play",
-   "payoff": {"owner": "pitch", "at": 1.4}
+   "payoff": {
+    "owner": "pitch",
+    "at": 1.4
+   }
   },
   {
    "id": "payoff-foot",
    "title": "The finished left foot, the light halfway along",
    "stage": "hip_frame",
-   "feet": [10.6, 0, 4.4],
-   "look": [14.1, 1.3, 5.3],
+   "feet": [
+    10.6,
+    0,
+    4.4
+   ],
+   "look": [
+    14.1,
+    1.3,
+    5.3
+   ],
    "hud": "play",
-   "payoff": {"owner": "foot", "section": true, "at": 1.3, "timed": true}
+   "payoff": {
+    "owner": "foot",
+    "section": true,
+    "at": 1.3,
+    "timed": true
+   }
   },
   {
    "id": "payoff-leg",
    "title": "The finished left leg in its rig, the light halfway along",
    "stage": "left_leg_dock",
-   "feet": [21.4, 0, 11.6],
-   "look": [14.1, 2.6, 9.0],
+   "feet": [
+    21.4,
+    0,
+    11.6
+   ],
+   "look": [
+    14.1,
+    2.6,
+    9.0
+   ],
    "hud": "play",
-   "payoff": {"owner": "left_leg", "section": true, "at": 1.3}
+   "payoff": {
+    "owner": "left_leg",
+    "section": true,
+    "at": 1.3
+   }
   },
   {
    "id": "payoff-robot",
    "title": "The whole robot at its last screw, the light at its chest",
    "stage": "complete",
-   "feet": [13, 0, 9.0],
-   "look": [13, 9.5, 29],
+   "feet": [
+    13,
+    0,
+    9.0
+   ],
+   "look": [
+    13,
+    9.5,
+    29
+   ],
    "hud": "play",
-   "payoff": {"owner": "pelvis", "section": true, "at": 1.6, "timed": true}
+   "payoff": {
+    "owner": "pelvis",
+    "section": true,
+    "at": 1.6,
+    "timed": true
+   }
   },
   {
    "id": "crane-keys-waiting",
@@ -2818,7 +3387,11 @@
    "title": "The crane's keys over the hip, looking down at it",
    "stage": "pelvis",
    "ride": 1.0,
-   "look": [3.25, 1.2, 13],
+   "look": [
+    3.25,
+    1.2,
+    13
+   ],
    "hud": "play"
   },
   {
@@ -2826,15 +3399,41 @@
    "title": "The right arm on the hook over the Limb Bay, its two landing lamps on the floor beside the rig",
    "stage": "right_arm",
    "ride": "landing",
-   "feet": [10.9, 0, 15.6],
-   "look": [13.2, 0.6, 13.6]
+   "feet": [
+    10.9,
+    0,
+    15.6
+   ],
+   "look": [
+    13.2,
+    0.6,
+    13.6
+   ]
   },
   {
    "id": "orientation-movement",
    "title": "Orientation room, the movement step with its Zoom row",
    "stage": "orientation",
-   "first": [{"feet": [-33.6, 5.04, 3.2], "look": [-31.96, 6.0, 2.29], "press": "E"}],
-   "look": [-28, 6.2, 3.2],
+   "first": [
+    {
+     "feet": [
+      -33.6,
+      5.04,
+      3.2
+     ],
+     "look": [
+      -31.96,
+      6.0,
+      2.29
+     ],
+     "press": "E"
+    }
+   ],
+   "look": [
+    -28,
+    6.2,
+    3.2
+   ],
    "hud": "play"
   },
   {
@@ -2843,8 +3442,16 @@
    "stage": "foot",
    "page": "Cradle nut plates",
    "row": 0,
-   "feet": [3.9, 0, 1.6],
-   "look": [3.9, 1.3, -0.63],
+   "feet": [
+    3.9,
+    0,
+    1.6
+   ],
+   "look": [
+    3.9,
+    1.3,
+    -0.63
+   ],
    "hud": "play"
   },
   {
@@ -2854,11 +3461,43 @@
    "page": "Cradle nut plates",
    "row": 1,
    "first": [
-    {"feet": [3.66, 0, 0.47], "look": [3.6635, 1.33, -0.63], "press": "E"},
-    {"feet": [4.03, 0, 0.47], "look": [4.02725, 1.435, -0.63], "press": "E"}
+    {
+     "feet": [
+      3.66,
+      0,
+      0.47
+     ],
+     "look": [
+      3.6635,
+      1.33,
+      -0.63
+     ],
+     "press": "E"
+    },
+    {
+     "feet": [
+      4.03,
+      0,
+      0.47
+     ],
+     "look": [
+      4.02725,
+      1.435,
+      -0.63
+     ],
+     "press": "E"
+    }
    ],
-   "feet": [9.4, 0, 7.0],
-   "look": [13.86, 1.2, 5.3],
+   "feet": [
+    9.4,
+    0,
+    7.0
+   ],
+   "look": [
+    13.86,
+    1.2,
+    5.3
+   ],
    "hud": "play"
   },
   {
@@ -2868,11 +3507,43 @@
    "page": "Cradle nut plates",
    "row": 1,
    "first": [
-    {"feet": [3.66, 0, 0.47], "look": [3.6635, 1.33, -0.63], "press": "E"},
-    {"feet": [4.03, 0, 0.47], "look": [4.02725, 1.435, -0.63], "press": "E"}
+    {
+     "feet": [
+      3.66,
+      0,
+      0.47
+     ],
+     "look": [
+      3.6635,
+      1.33,
+      -0.63
+     ],
+     "press": "E"
+    },
+    {
+     "feet": [
+      4.03,
+      0,
+      0.47
+     ],
+     "look": [
+      4.02725,
+      1.435,
+      -0.63
+     ],
+     "press": "E"
+    }
    ],
-   "feet": [12.65, 0, 5.75],
-   "look": [13.86, 1.35, 6.0],
+   "feet": [
+    12.65,
+    0,
+    5.75
+   ],
+   "look": [
+    13.86,
+    1.35,
+    6.0
+   ],
    "hud": "play"
   },
   {
@@ -2882,51 +3553,123 @@
    "page": "Cradle nut plates",
    "row": 1,
    "first": [
-    {"feet": [3.66, 0, 0.47], "look": [3.6635, 1.33, -0.63], "press": "E"},
-    {"feet": [4.03, 0, 0.47], "look": [4.02725, 1.435, -0.63], "press": "E"}
+    {
+     "feet": [
+      3.66,
+      0,
+      0.47
+     ],
+     "look": [
+      3.6635,
+      1.33,
+      -0.63
+     ],
+     "press": "E"
+    },
+    {
+     "feet": [
+      4.03,
+      0,
+      0.47
+     ],
+     "look": [
+      4.02725,
+      1.435,
+      -0.63
+     ],
+     "press": "E"
+    }
    ],
-   "feet": [12.65, 0, 5.75],
-   "look": [13.861, 1.6, 5.3],
+   "feet": [
+    12.65,
+    0,
+    5.75
+   ],
+   "look": [
+    13.861,
+    1.6,
+    5.3
+   ],
    "hud": "play"
   },
   {
    "id": "cue-chain",
    "title": "Arrow on the core prop's chain, the prop's ghost beside it",
    "stage": "actuator",
-   "feet": [15.6, 0, 8.6],
-   "look": [15.6, 1.2, 5.1],
+   "feet": [
+    15.6,
+    0,
+    8.6
+   ],
+   "look": [
+    15.6,
+    1.2,
+    5.1
+   ],
    "hud": "play"
   },
   {
    "id": "cue-chain-near",
    "title": "Arrow on the core prop's chain, aimed at",
    "stage": "actuator",
-   "feet": [16.4, 0, 6.7],
-   "look": [16.4, 1.45, 5.09],
+   "feet": [
+    16.4,
+    0,
+    6.7
+   ],
+   "look": [
+    16.4,
+    1.45,
+    5.09
+   ],
    "hud": "play"
   },
   {
    "id": "cue-edge-right",
    "title": "Screen-edge arrow: the chain to the right",
    "stage": "actuator",
-   "feet": [16.4, 0, 8.1],
-   "look": [6, 1.4, 8.1],
+   "feet": [
+    16.4,
+    0,
+    8.1
+   ],
+   "look": [
+    6,
+    1.4,
+    8.1
+   ],
    "hud": "play"
   },
   {
    "id": "cue-edge-left",
    "title": "Screen-edge arrow: the chain to the left",
    "stage": "actuator",
-   "feet": [16.4, 0, 8.1],
-   "look": [24, 1.4, 8.1],
+   "feet": [
+    16.4,
+    0,
+    8.1
+   ],
+   "look": [
+    24,
+    1.4,
+    8.1
+   ],
    "hud": "play"
   },
   {
    "id": "cue-edge-behind",
    "title": "Screen-edge arrow: the chain straight behind",
    "stage": "actuator",
-   "feet": [16.4, 0, 8.1],
-   "look": [16.4, 1.4, 20],
+   "feet": [
+    16.4,
+    0,
+    8.1
+   ],
+   "look": [
+    16.4,
+    1.4,
+    20
+   ],
    "hud": "play"
   }
  ]

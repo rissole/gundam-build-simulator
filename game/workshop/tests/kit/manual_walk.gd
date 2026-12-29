@@ -411,6 +411,10 @@ func _ride(crane: Node, command: String) -> String:
 			if not error.is_empty():return error
 			ride._release()
 			return await _held(crane,KEY_SPACE,func():return ride.phase=="fly")
+		"ride_clear":
+			ride.hook=ride.clear_beam().origin
+			await _aboard(ride)
+			return "" if ride.clear() else "the hook is still over the work"
 	return "no way to ride "+command
 
 ## The rider stands on the deck where the skipped flight ends.

@@ -76,6 +76,8 @@ const LEAN_BACK := 2.5
 const GUIDE := .10
 const GUIDE_HIGH := .06
 const GUIDE_TURN := .22
+## Pumped up more than it needs, a part still goes down onto its place from this far over its way in.
+const TOO_HIGH := .30
 const GUIDE_PULL := 8.0
 const GUIDE_LEAD := .03
 ## It is home this near its place. From home it must come this far out before it goes home again by itself.
@@ -310,8 +312,8 @@ func _cart_place() -> Dictionary:
 	if cart == null or load_uid.is_empty() or not seated or not cart.heavy(_kind(load_uid)):return {}
 	var lies: Dictionary = cart.attitude(_kind(load_uid),"top")
 	if lies.is_empty():return {}
-	var box := _box(load_uid)
-	var middle: Vector3 = cart.to_local(laid[load_uid]*box.get_center())
+	# As the trolley lays it: by how it is drawn, which may be more than its solid.
+	var middle: Vector3 = cart.to_local(laid[load_uid]*_slung(load_uid)*cart._drawn(game.type_sources[_kind(load_uid)]).box.get_center())
 	var cell := [roundi((middle.x/cart.CELL+cart.CELLS.x-lies.cells.x)/2.0+(middle.x/cart.CELL)/2.0),roundi((middle.z-cart.DECK_Z)/cart.CELL+(cart.CELLS.y-lies.cells.y)/2.0)]
 	var entry := {"at":"top","cell":cell,"kind":_kind(load_uid)}
 	return entry if cart._middle(entry,0).distance_to(middle) < .03 and cart._open("top",Vector2i(cell[0],cell[1]),lies.cells) else {}
@@ -709,6 +711,8 @@ func _in_the_way(pose: Transform3D, rise: float) -> String:
 func _clear_of(against: Object) -> String:
 	if against == game.player or against == carried_body():return Refusal.STEP_BACK
 	if not _place.is_empty() and against == game.assembly_node(game.model.top_level(_place.owner)):return away_error(_place.owner,_place.sid)
+	var crane: Node = game.equipment.get_equipment("service_crane")
+	if crane != null and against is Node and crane.is_ancestor_of(against):return Refusal.crane("Move the crane")
 	return ask("push","Blocked by the %s"%_called(against))
 
 func _called(against: Object) -> String:
@@ -898,7 +902,7 @@ func _askew(at: Transform3D) -> float:return wrapf(at.basis.get_euler().y-_place
 func _guided(at: Transform3D) -> bool:
 	if _place.is_empty():return false
 	var along := _along(at);var beside := _beside(at)
-	return along > -.05 and along < _place.far+.05 and _flat(beside).length() <= GUIDE and absf(beside.y) <= GUIDE_HIGH and absf(_askew(at)) <= GUIDE_TURN
+	return along > -.05 and along < _place.far+(TOO_HIGH if _down() else .05) and _flat(beside).length() <= GUIDE and absf(beside.y) <= GUIDE_HIGH and absf(_askew(at)) <= GUIDE_TURN
 
 ## Drawn onto its line, and no further than home. Level with its place only as it goes in.
 func _drawn_in(at: Transform3D, delta: float) -> Transform3D:

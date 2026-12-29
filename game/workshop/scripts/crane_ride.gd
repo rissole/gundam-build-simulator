@@ -35,6 +35,8 @@ const LAMP_COLOURS = {"green":Color("3dff7a"),"amber":Color("ffb020"),"off":Colo
 const DECK_HALF = .75
 ## Lowest deck top: resting on the hangar floor.
 const DECK_REST = .035
+## An empty hook is out of the way this near to as far off as its place for that.
+const CLEAR_NEAR = .5
 ## A flown load stops this far over the floor, clear of the sweep's own margin, so
 ## the floor's one refusal is ours for every load.
 const FLOOR_GAP = .005
@@ -332,7 +334,19 @@ func target_beam() -> Variant:
 	# Once the player has been brought to it: the pickup is the next step's
 	# target. The snap (dock) glides straight onto it, so it stays up through it.
 	if phase in ["fly","dock"] and crane._waiting(crane.task):return _pickup_beam()
-	return null
+	return clear_beam() if crane._installed() and not clear() else null
+
+## Where a trip's empty hook waits out of the way of the work that goes on under it (route `clear`), or null.
+func clear_beam() -> Variant:
+	var at: Array = route().get("clear",[])
+	return null if at.is_empty() else Transform3D(Basis.IDENTITY,Vector3(at[0],at[1],at[2]))
+
+## Whether the empty hook hangs that far off its receiver, whichever side of it.
+func clear() -> bool:
+	var aside: Variant = clear_beam()
+	if aside == null or crane.attached_count() > 0:return false
+	var seat: Vector3 = crane.route.back().origin
+	return _flat(crane._beam_pose().origin,seat) > _flat(aside.origin,seat)-CLEAR_NEAR
 
 ## Where the carried load goes: the landing capture point until the snap starts,
 ## then the seat itself, until the load is seated. Holding C carries it there.
@@ -502,7 +516,7 @@ func manual_control_entries(command: String) -> Array[Dictionary]:
 	# Like every manual cue this shows at any distance; pressing checks reach.
 	var wanted := ""
 	match command:
-		"ride_pickup","ride_carry","ride_land","ride_seat":if not controls_ui.is_open and not game.paused:wanted = "ride:operate"
+		"ride_pickup","ride_carry","ride_land","ride_seat","ride_clear":if not controls_ui.is_open and not game.paused:wanted = "ride:operate"
 		"ride_engage":if engage_error().is_empty():wanted = "ride:magnets"
 		"ride_release":if release_error().is_empty():wanted = "ride:magnets"
 	var result: Array[Dictionary] = []

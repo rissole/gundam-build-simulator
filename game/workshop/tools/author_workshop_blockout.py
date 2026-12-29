@@ -2249,6 +2249,9 @@ def chest_base_tasks(layout, data, park):
         low = lowest-.05 if lowest < 0 else .05
         layout["crane"]["ride"]["routes"][key] = dict(side=side,offset=offset,deck_y=r(.07-source[1]-low-1.5),boarding_offset=wait,
             pickup_capture=dict(radius=.6,height=1.1),landing_capture=dict(radius=.4,height=r(straight+.35)))
+        if "clear" in spec:  # Its deck on the floor there: the rider steps off.
+            route = layout["crane"]["ride"]["routes"][key]
+            route["clear"] = [spec["clear"][0],r(.035-route["deck_y"]),spec["clear"][1]]
         if key in order:order.remove(key)
         order.insert(order.index("core_store"),key)
     layout["crane"]["aside"] = [spec["task"] for spec in build["cranes"]]  # service_crane.gd _passes_aside

@@ -464,7 +464,8 @@ func pickup_sources() -> Array[Dictionary]:
 		if not ready.has(sid):continue
 		if slot.has("assembly"):hand_builds[what] = str(slot.get("milestone",""))
 		else:hand_kinds[what] = true
-	if not heavy.is_empty() and not game.model.hands_occupied():
+	# With a later part taken first that can't go in yet, the machine stays lit: there the work goes on.
+	if not heavy.is_empty() and (not game.model.hands_occupied() or not _holds(hand_wanted) and _taken_early(step).is_empty()):
 		for machine in heavy:found.append_array(game.equipment.get_equipment(machine).heavy_sources(owner,heavy[machine]))
 	var eye: Vector3 = game.camera.global_position
 	if not (hand_kinds.is_empty() and hand_builds.is_empty()) and not _holds(hand_wanted) and _taken_early(step).is_empty():
