@@ -15,7 +15,7 @@ func run() -> void:
 	slots()
 	# The four mounts start from their bases, in their drawer: taken as builds (mount_bench_test).
 	var bases := chest.filter(func(kind):return game.model.count_at(kind,"bin")==0)
-	expect(bases==["ch-301","ch-715","ch-722"],"only the mounts, hoop and reel bases are no stock: "+str(bases))
+	expect(bases==["ch-301","ch-781","ch-715","ch-722"],"only the mounts, plate, hoop and reel bases are no stock: "+str(bases))
 	chest = chest.filter(func(kind):return kind not in bases)
 	looked_at()
 	long_parts()
@@ -36,7 +36,7 @@ func _carry(kind: String) -> String:return game.model.definitions.parts[kind].ca
 func homes() -> void:
 	var homeless := chest.filter(func(kind):return not game.bins.has(kind))
 	var elsewhere := chest.filter(func(kind):return game.bins.has(kind) and game.bins[kind].get_meta("section") not in ["chest","cockpit","fasteners","booster_engines"])
-	expect(chest.size()==199 and homeless.is_empty() and elsewhere.is_empty(),"199 chest numbers each have their one home, in the planned aisles or bank: %d %s %s"%[chest.size(),str(homeless),str(elsewhere)])
+	expect(chest.size()==225 and homeless.is_empty() and elsewhere.is_empty(),"225 chest numbers each have their one home, in the planned aisles or bank: %d %s %s"%[chest.size(),str(homeless),str(elsewhere)])
 	var pieces := 0
 	var absent := []
 	# Every piece is in the game once: stock on its shelf or rack, or a piece the base is built from.
@@ -48,7 +48,7 @@ func homes() -> void:
 		if not supply.floor.has(item.part_id):pieces += 1
 		if held.count(item.instance_id)!=1 or not game.model.items.has(item.instance_id):absent.append(item.instance_id)
 		elif not built.has(item.instance_id) and game.model.items[item.instance_id].location!="bin":absent.append(item.instance_id)
-	expect(pieces==831 and absent.is_empty(),"831 pieces are stock on the shelves, and so is all on the racks (chest_racks_test) but the base's: %d %s"%[pieces,str(absent.slice(0,5))])
+	expect(pieces==900 and absent.is_empty(),"900 pieces are stock on the shelves, and so is all on the racks (chest_racks_test) but the base's: %d %s"%[pieces,str(absent.slice(0,5))])
 
 ## Every part on an open shelf stands inside its own place, on its floor, clear of the sheets beside it.
 func slots() -> void:

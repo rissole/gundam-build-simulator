@@ -605,6 +605,7 @@ CUE_WALKS = {
     'cue_chest_base_legs_2': 'chest_base_legs:10:9999',
     'cue_chest_base_floor_1': 'chest_base_floor:1:9',
     'cue_chest_base_floor_2': 'chest_base_floor:10:9999',
+    'cue_cockpit_pedals': 'cockpit_pedals:1:9999',
     'cue_chest_mounts_1': 'chest_mounts:1:8',
     'cue_chest_mounts_2': 'chest_mounts:9:16',
     'cue_chest_mounts_3': 'chest_mounts:17:9999',
