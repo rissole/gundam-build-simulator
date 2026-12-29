@@ -346,7 +346,6 @@ func _hold(held: bool, delta: float, station: String) -> void:
 			return
 	holding = build
 	var work := _work_stands()
-	if not work.stands[station].bring.is_empty():return
 	var pose: Basis = work.stands[station].pose
 	# First level, front up.
 	var tipped := _tip(pose)
@@ -391,8 +390,7 @@ func _tethered(station: String) -> bool:
 	return coils.keys().any(func(build):return _stand_of(build) == station and not reel_stand(build).is_empty())
 
 func seat_work(station: String, pose: Basis) -> Basis:
-	# On its way there (_ease()).
-	if not stands.has(station) or not _tethered(station) or not _work_stands().stands[station].bring.is_empty():return pose
+	if not stands.has(station) or not _tethered(station):return pose
 	return Basis(_straight(pose))*pose
 
 ## The turn that lays the coil's own axis across the bench again.
@@ -414,12 +412,11 @@ func work_ways(station: String) -> Array:
 	return result
 
 ## The strip just went on a coil that lies askew: it comes straight.
-func _ease(build: String) -> void:
+func _align_strip(build: String) -> void:
 	var station := _stand_of(build)
 	var work := _work_stands()
-	if work == null or reel_stand(build).is_empty() or not work.stands[station].bring.is_empty():return
-	var turn := _straight(work.stands[station].pose)
-	if turn.get_angle() > .001 and turn.get_angle() < TAU-.001:work.bring(station,{"axis":turn.get_axis().normalized(),"angle":turn.get_angle()})
+	if work == null or reel_stand(build).is_empty():return
+	work.set_pose(station,work.stands[station].pose)
 
 func _halt() -> void:
 	speed = 0.0
@@ -738,7 +735,7 @@ func _draw_reel(build: String) -> void:
 		return
 	if not _reels.has(build):
 		_reels[build] = _make_reel()
-		_ease(build)
+		_align_strip(build)
 	var record: Dictionary = _reels[build]
 	var centre: Vector3 = game.stations[partner].global_position
 	# How far the coil is tipped from front up; everything below is drawn level, then tipped.

@@ -110,7 +110,7 @@ func stroke(full: bool) -> bool:
 	expect(state.made.has("pull")==full,"only a full pull proves the catch")
 	return state.made.has("pull")==full
 
-## All four from the front of the bench: what the ring hides, a click brings round. The aim may
+## All four from the front of the bench: what the ring hides, holding R brings round. The aim may
 ## meet another open place before the one meant, as good as it. With `save_after` screws in, the
 ## bench is saved and loaded, and the rest goes on from there.
 func drive_screws(save_after := 0) -> bool:
@@ -137,7 +137,7 @@ func drive_screws(save_after := 0) -> bool:
 		if 4-open.size()!=save_after:continue
 		await round_trip(1)
 		expect(open.all(func(id):return not filled(build,id)) and work.freedom(station)==Vector3.UP and not page_done(build,1),"loaded with %d of the four screws in, the ring still only spins"%save_after)
-	expect(brought>0,"a click brings the far screws' places round")
+	expect(brought>0,"holding R brings the far screws' places round")
 	return true
 
 func _open_place(open: Array) -> bool:return open.any(func(sid):return aimed("component","sid",sid))
