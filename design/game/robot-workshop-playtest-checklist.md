@@ -113,11 +113,11 @@ Load **Booster chamber rings** (`./play.command -- --stage=booster_rings`). The 
 
 | Go to | New goal | Judge |
 |---|---|---|
+| ☐ STEP 1 OF 4 · Screw ring, with the ring just hung on stand G | The same page. Tip the ring and swing it right round. | The yellow arm leaves its pin for a moment as it changes sides. Does that bother you? |
 | ☐ STEP 1 OF 4 · Screw ring | Hang the screw ring on stand G. Fit the catch, pull the knob and press in the dowel. | Can you see the pin come back when you let go of the knob? |
 | ☐ STEP 2 OF 4 · Wedge ring | Seat the wedge ring on the dowel. Lift the crane clear and drive the four screws. | Is it clear the ring has to be turned level before the crane, and does the click that spins the pair to the far screws feel right? |
 | ☐ STEP 3 OF 4 · Screw ring | Hang the screw ring on stand H. Swap for a tested catch or fit and test the catch and dowel. | Can you tell which pieces the swap includes? |
 | ☐ STEP 4 OF 4 · Wedge ring | Seat the wedge ring on the dowel. Lift the crane clear and drive the four screws. | Do the three green plates on the waiting wedge ring show where the crane takes it? |
-| ☐ STEP 4 OF 4 · Wedge ring, with all four screws in | The same page. Tip the finished pair and swing it right round. | The stand's yellow arm changes sides quickly behind the ring. Does that look right? |
 
 New names “Chamber rings”, “Screw ring”, “Wedge ring”, “Wedge rings”, “Catch pin”, “Catch spring”, “Catch cap”, “Pull knob”, “Tested catch” with the existing “Swap”.
 
