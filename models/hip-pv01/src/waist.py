@@ -384,3 +384,49 @@ def stops():
             box((x,y+sign*(depth/2-2),z),(width-22,8,h-18),T,2)
             box((x,y+sign*(depth/2+2),z),(24,1,h-26),O)
             part(uid)
+
+
+def journals():
+    for i,s in enumerate(sides,1):
+        drum((s*780,0,0),80,100,S,70,2,32,X)
+        drum((s*780,0,0),70,94,B,53,1,32,X)
+        drum((s*780,0,0),53,100,C,50,1,32,X)
+        for t in sides:
+            drum((s*780+t*48,0,0),69,4,T,54,0,32,X)
+        part(f'PV-311__{i:03}')
+        cap = drum((s*860,0,0),140,40,F,44,4,44,X)
+        for t in sides:
+            for d in sides:
+                cut(cap,drum((s*860,t*90,d*90),14,60,n=12,axis=X))
+        drum((s*879,0,0),104,2,S,48,0,36,X)
+        drum((s*879,0,0),89,2,G,56,0,32,X)
+        if s<0:
+            drum((-860,0,0),44,40,S,0,2,24,X)
+            drum((-878,0,0),25,4,G,0,0,6,X)
+        part(f'PV-312__{i:03}')
+
+
+def locks():
+    # The moving grab rings are supplied by module_supports.
+    drum((920,0,0),25,200,C,12,2,24,X)
+    drum((906,0,0),40,44,F,25,3,24,X)
+    drum((934,0,0),37,12,O,25,1,24,X)
+    drum((1004,0,0),32,30,S,25,2,12,X)
+    drum((986,0,0),31,6,T,25,0,20,X)
+    part('PV-313__001')
+    drum((0,704,-330),28,100,S,13,2,20)
+    drum((0,704,-307),34,30,F,28,2,24)
+    drum((0,704,-289),33,6,O,28,1,24)
+    part('PV-303__001')
+
+
+def keys():
+    for i in range(1,5):
+        uid = f'PV-321__{i:03}'
+        _, (x,y,z) = source(uid)
+        block = box((x,y,z-10),(80,120,100),S,3,corner=9)
+        lead = prism([(-40,-60),(40,-60),(40,60),(-40,60)],40,60,B,1,Z,(x,y,z),.65)
+        for t in sides:
+            for obj in (block,lead):
+                cut(obj,drum((x,y+t*30,z),7,150,n=12))
+        part(uid)
