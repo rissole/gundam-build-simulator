@@ -62,7 +62,7 @@ func sync() -> void:
 		else:
 			if item.get_parent()!=self:item.reparent(self)
 			item.global_transform = rests[i] if (i<2)==(mast.swap>i) else seats[i]
-	for i in 2:cart.body.get_child(i+3).disabled = mast.swap>i
+	cart.fixtures(mast.swap)
 	cue = ""
 	refresh()
 
@@ -126,6 +126,7 @@ func use() -> void:
 		sync()
 	else:
 		held = true
+		if mast.swap<2:cart.fixtures(mast.swap+1)
 		refresh()
 		follow()
 
@@ -133,7 +134,6 @@ func follow() -> void:
 	if not held:return
 	var eye: Transform3D = mast.game.camera.global_transform
 	var grip := Transform3D(mast.game.player.global_basis,eye*Vector3(.29,-.34,-.94))
-	if mast.swap==4:grip.basis *= Basis(Vector3.UP,PI/2)
 	pieces[mast.swap].global_transform = grip.translated_local(-CENTRES[mast.swap])
 
 ## The arm stage has no manual chapter. Its arrow replaces the foot chapter's.

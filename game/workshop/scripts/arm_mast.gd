@@ -125,7 +125,7 @@ func kit_error(id: String, way: int) -> String:
 			if rate!=0:return "Stop the mast"
 			if not empty:
 				if height>.99:return "Bone suspended"
-				if not cart.docked():return "Dock the cart"
+				if not cart.seated():return "Dock the cart"
 			if phase != float(closed) and blocked_reason.is_empty():return "Wait for the jaws"
 	return ""
 
@@ -210,7 +210,10 @@ func _sweep(next: float, lock: float) -> Dictionary:
 
 func saves_in_motion() -> bool:return true
 func capture() -> Dictionary:
-	return {"height":height,"phase":phase,"closed":closed,"travel":cart.travel,"roll":cart.roll,"steer":cart.steer,"swap":swap,"empty":empty}
+	# Record cart coordinates to a micrometre and angles to a microradian.
+	# JSON drops digits on near-zero floats. Keep detents exact across restores.
+	return {"height":height,"phase":phase,"closed":closed,"travel":roundf(cart.travel*1e6)/1e6,
+		"roll":roundf(cart.roll*1e6)/1e6,"steer":roundf(cart.steer*1e6)/1e6,"swap":swap,"empty":empty}
 
 static func valid(state: Variant) -> bool:
 	if not state is Dictionary:return false

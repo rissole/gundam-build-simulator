@@ -18,6 +18,7 @@ func run() -> void:
 	await refused(mast,"kit:jaws","Dock the cart","no ball",true)
 	await walk_to(21.23,.43)
 	await walk_to(17.74,.43)
+	await barrier()
 	await roll_cart(KEY_W,8.0)
 	await reload_mast("halfway")
 	await roll_cart(KEY_W,mast.Cart.END)
@@ -93,6 +94,7 @@ func roll_cart(key: Key, goal: float) -> void:
 
 func cued(node: Node, key: String) -> void:
 	var g = mast.guide
+	expect(game.manual_cue_marker.pointed is Vector3,"arrow present "+key)
 	expect(g.active==node and g.cue==key and g.goal.is_visible_in_tree() and g.goal.get_child_count()>0 and g.lit.any(func(mesh):return mesh.material_overlay==g.amber and (node==mesh or node.is_ancestor_of(mesh))),"lit grip and destination "+key)
 
 # Save copies only for the separate fresh-process pass. A normal run
@@ -131,3 +133,21 @@ func cold_start(label: String) -> void:
 	expect(game.player.global_position.distance_to(feet)<.08,"player restored at "+str(feet))
 	expect(mast.guide.goal.visible and mast.guide.active!=null,"next step lit after launch")
 	expect(not game.runtime.node("right_arm").visible,"old stand still stowed")
+
+func barrier() -> void:
+	var wall := StaticBody3D.new()
+	var col := CollisionShape3D.new()
+	col.shape = BoxShape3D.new()
+	col.shape.size = Vector3(.08,1.5,1.3)
+	wall.add_child(col)
+	game.add_child(wall)
+	wall.global_position = Vector3(17.02,.75,-1.46)
+	await frames(3)
+	if await take(mast,"bar","obstructed","Push"):
+		driver.key(KEY_W)
+		await travel(45,func():return mast.cart.reason!="")
+		driver.key(KEY_W,false)
+		expect(mast.cart.reason!="" and mast.cart.travel>0 and mast.cart.travel<.22,"wall stops cart")
+		await let_go()
+	wall.free()
+	await frames(2)

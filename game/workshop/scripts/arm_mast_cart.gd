@@ -16,6 +16,8 @@ var trestles: Node3D
 var wheels := []
 var hooks := []
 var lamp: MeshInstance3D
+var ball_halves := []
+var tool_solids := []
 # The pallet rest occupies the straight line in the placement sketch.
 # Turn the bar east before traversing the aisle between glove and benches.
 # Each span is measured at the faster of the operator and the cart.
@@ -74,6 +76,7 @@ func build(owner_mast: Node) -> void:
 		var group: Node3D = load(Kit.DIR+"arm-mast/"+id+".glb").instantiate()
 		bone.add_child(group)
 		for mesh in group.get_children():
+			if mesh.name.begins_with("AR-164"):ball_halves.append(mesh)
 			if mesh.name.begins_with("AR-185") or mesh.name.begins_with("AR-186"):mesh.free()
 	var ball := SphereShape3D.new()
 	ball.radius = .338
@@ -85,13 +88,33 @@ func build(owner_mast: Node) -> void:
 		var shape := BoxShape3D.new()
 		shape.size = box.size
 		_load_shape(shape,box.get_center())
+	# In bed coordinates the first guard spans the nose of the rear
+	# trestle. Once it comes out, only the short bed projects here.
 	for box in _hulls():
 		var col := CollisionShape3D.new()
 		col.shape = BoxShape3D.new()
 		col.shape.size = box.size
 		body.add_child(col)
 		col.position = box.get_center()
+	for box in [AABB(Vector3(-.22,.24,-.14),Vector3(.18,.92,.28)),
+			AABB(Vector3(.52,.24,-.14),Vector3(.28,.60,.28)),
+			AABB(Vector3(-1.06,.235,-.425),Vector3(1.22,.27,.27))]:
+		var col := CollisionShape3D.new()
+		col.shape = BoxShape3D.new()
+		col.shape.size = box.size
+		body.add_child(col)
+		col.position = box.get_center()
+		col.disabled = true
+		tool_solids.append(col)
 	pose()
+
+func fixtures(swapped: int) -> void:
+	body.get_child(0).disabled = swapped>=1
+	for i in 2:body.get_child(i+3).disabled = swapped>i
+	for i in 3:tool_solids[i].disabled = swapped>i+2
+
+func seated() -> bool:
+	return docked() and ball_halves.size()==2 and bone.global_position.distance_to(mast.rig.head.global_position)<.001
 
 func _load_shape(shape: Shape3D, at: Vector3) -> void:
 	var col := CollisionShape3D.new()
@@ -128,7 +151,7 @@ func pose() -> void:
 		pair[0].rotation.y = steer
 		pair[1].rotation.x = roll
 	for hook in hooks:hook.rotation.x = 0 if docked() else deg_to_rad(-4.8)
-	if lamp:lamp.material_override = mast.kit.mat(Color("42ef76") if docked() else Color("303a3f"))
+	if lamp:lamp.material_override = mast.kit.mat(Color("42ef76") if docked() else Color("303a3f"),docked())
 
 func entry_for(_id: String) -> Dictionary:
 	var extra := {"point":bed.to_global(Vector3(0,.98,-2.25)),"verb":"Push","allowed":[body],
@@ -138,6 +161,7 @@ func entry_for(_id: String) -> Dictionary:
 
 func error() -> String:
 	if locked:return "Parked"
+	if game.hands.occupied():return Refusal.HANDS_FULL
 	if docked() and mast.height<3:return "Lift the bone" if mast.closed else "Close the jaws"
 	if grip!=0:return reason
 	var feet := to_local(game.player.global_position)
@@ -154,6 +178,7 @@ func physics(delta: float) -> void:
 	var walk := _walk_keys(delta)
 	if grip==0:return
 	_step_in(delta)
+	if _strain(global_transform,game.player.global_position).y>ARM:return
 	if locked or (docked() and mast.height<3):return
 	_accelerate(walk.x,HEAVIEST,delta)
 	var goal := clampf(travel-speed*delta,0,END)
@@ -184,8 +209,13 @@ func _advance(next: float) -> bool:
 	var motion := global_basis.inverse()*(to.origin-global_position)
 	var yaw := (global_basis.inverse()*to.basis).get_euler().y
 	var direction := 1.0 if motion.x>=0 else -1.0
-	if absf(motion.x)<.00001:direction = signf(next-travel)
-	steer = clampf(-atan2(motion.z*direction,motion.x*direction),-PI/2,PI/2)
+	# Suppress sub-millimetre basis noise during in-place turns and
+	# side travel. A sign flip would reverse all four wheels.
+	if absf(motion.x)<.00001:
+		motion.x = 0
+		direction = signf(next-travel)
+	if absf(motion.z)<.00001:motion.z = 0
+	steer = 0.0 if motion.z==0 else clampf(-atan2(motion.z*direction,motion.x*direction),-PI/2,PI/2)
 	roll -= direction*(motion.length()+absf(yaw)*.88)/.11
 	travel = next
 	_stand(to)
