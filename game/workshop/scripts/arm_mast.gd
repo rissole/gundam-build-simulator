@@ -1,6 +1,8 @@
 extends WorkshopEquipment
 ## Standalone mast and first load. No crane handover in this stage.
 const Cart = preload("res://scripts/arm_mast_cart.gd")
+const Trip = preload("res://scripts/arm_forearm.gd")
+var trip := Trip.new()
 var cart := Cart.new()
 var guide := preload("res://scripts/arm_mast_guidance.gd").new()
 const Model = preload("res://scripts/arm_mast_model.gd")
@@ -67,6 +69,8 @@ func setup(workshop: Node) -> void:
 	cart.build(self)
 	add_child(guide)
 	guide.build(self)
+	add_child(trip)
+	trip.build(self)
 
 func _stow() -> void:
 	game.leg_layout.blockout.enable_group("right_arm_store",false)
@@ -80,7 +84,11 @@ func controls() -> Array[Dictionary]:
 	var entries := kit.controls()
 	for entry in entries:entry.outline = true
 	if not empty:
-		if not cart.locked:entries.append(cart.entry_for("bar"))
+		if trip.active():
+			if trip.handles.has(trip.step):entries.append(trip.entry())
+			if trip.after("in") and not trip.after("release"):entries.append(trip.button_entry())
+			if trip.step in ["in","out"]:entries.append(cart.entry_for("bar"))
+		elif not cart.locked:entries.append(cart.entry_for("bar"))
 		elif swap<5:entries.append(guide.entry())
 	return entries
 
@@ -90,12 +98,21 @@ func action_error(action: String) -> String:
 		if not cart.locked or swap>=5:return "Park the cart"
 		return game.hands.error(equipment_id)
 	if guide.held:return Refusal.HANDS_FULL
+	if action=="release":
+		if trip.step!="release":return "Close both shoes"
+		if trip.sinking:return "Posts moving"
+		if trip.reason!="":return trip.reason
+		return ""
+	if action.trim_prefix("kit:")==trip.step and trip.active():
+		if game.hands.occupied():return Refusal.HANDS_FULL
+		return trip.reason
 	return kit_error(action.trim_prefix("kit:"),0)
 
 func request(action: String) -> String:
 	var error := action_error(action)
 	if not error.is_empty():return error
 	if action=="insert":guide.use();return ""
+	if action=="release":trip.release_table();return ""
 	return kit.press(action.trim_prefix("kit:")) if action in ["kit:up","kit:down"] else ""
 
 func hand_payload() -> String:return guide.NAMES[swap] if guide.held else ""
@@ -106,12 +123,24 @@ func drop() -> Dictionary:
 	return {"handled":true,"error":""}
 
 func kit_way(id: String) -> int:return 1 if id=="up" else -1
-func kit_value(id: String) -> float:return height-.99 if id=="chain" else float(closed)
+func kit_goal(id: String, target: float) -> void:trip.goal(id,target)
+func kit_value(id: String) -> float:
+	if id in ["elbow","press"]:return trip.value(id)
+	return height-.99 if id=="chain" else float(closed)
 func kit_status(_id: String) -> String:return "stop" if stopped else ""
 func kit_at_end(id: String, way: int) -> bool:
 	return id=="chain" and ((way>0 and height==7.8) or (way<0 and height==.99))
 
 func kit_error(id: String, way: int) -> String:
+	if id in ["elbow","press"]:
+		if not trip.active() or trip.wheel()!=id:return "Wheel locked"
+		if way!=0 and (way<0)!=(trip.step=="level"):return "Other way"
+		return trip.reason if kit.held_id()==id else ""
+	if trip.active() and id=="chain":
+		if trip.step!="raise":return "Mast locked"
+		if get_node("HandBench").state.away!=2.3:return "Park the bench"
+		if way<0:return "Raise the mast"
+		return ""
 	match id:
 		"bar":return get_node("HandBench").cart_error()
 		"up":return "Plug both oil hoses in first."
@@ -148,6 +177,7 @@ func _caught() -> bool:
 
 func kit_lamp(id: String) -> int:
 	if id=="jaws":return int(phase==1)
+	if id in ["elbow","press"]:return int(trip.active() and trip.after("pump") and trip.wheel()!=id)
 	if id!="chain":return -1
 	if not blocked_reason.is_empty():return -1
 	return int(not moving)
@@ -164,6 +194,7 @@ func physics(delta: float) -> void:
 	if game.paused:return
 	if not empty:
 		cart.physics(delta)
+		if trip.active():trip.physics(delta)
 		guide.follow()
 		guide.refresh()
 	var next := height
@@ -189,8 +220,9 @@ func physics(delta: float) -> void:
 	rig.pose(height,phase,_caught())
 
 	if not empty:
-		cart.away = height==3
+		if not trip.active():cart.away = height==3
 		cart.pose()
+		if trip.active():trip.pose()
 
 func _sweep(next: float, lock: float) -> Dictionary:
 	# Use the sweep parameter as the travel fraction. Each moving group has
@@ -241,7 +273,7 @@ func apply(state: Dictionary) -> void:
 	cart.body.collision_layer = 0 if empty else 1
 	cart.load_body.collision_layer = 0 if empty else 1
 	cart.travel = state.travel
-	cart._stand(Cart.route(cart.travel))
+	cart._stand(Cart.route(cart.travel,trip.active()))
 	cart.away = state.height==3
 	cart.locked = cart.away and cart.parked()
 	cart.roll = state.roll

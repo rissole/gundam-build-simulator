@@ -63,6 +63,7 @@ func sync() -> void:
 			if item.get_parent()!=self:item.reparent(self)
 			item.global_transform = rests[i] if (i<2)==(mast.swap>i) else seats[i]
 	cart.fixtures(mast.swap)
+	if mast.trip.is_inside_tree():mast.trip.pose()
 	cue = ""
 	refresh()
 
@@ -80,7 +81,8 @@ func _light(node: Node3D, destination: Node3D, at: Transform3D) -> void:
 func refresh() -> void:
 	var next := "empty"
 	if not mast.empty:
-		if cart.locked:next = "insert"+str(mast.swap)+str(held)
+		if mast.swap==5:next = mast.trip.step
+		elif cart.locked:next = "insert"+str(mast.swap)+str(held)
 		elif mast.height==3:next = "return"
 		elif not cart.docked():next = "dock"
 		elif mast.phase<1 or not mast.closed:next = "jaws"
@@ -93,7 +95,10 @@ func refresh() -> void:
 	goal.clear()
 	Target.show_ready(goal.material,held)
 	if next=="empty":return
-	if next=="dock" or next=="return":
+	if mast.swap==5:
+		_colour(pieces[4] if next=="raise" else cart.bone,green)
+		mast.trip.light(self)
+	elif next=="dock" or next=="return":
 		_light(cart.bar,cart.bed,cart.bed_at(cart.route(cart.END if next=="dock" else 0)))
 		if next=="dock":_colour(cart.bone,amber)
 		else:_colour(mast.rig.head,green)
@@ -141,13 +146,13 @@ func point(marker: Node) -> void:
 	refresh()
 	if active==null:return
 	var target: Vector3
-	if cart.grip!=0 or mast.kit.held_id() in ["jaws","chain"]:
+	if cart.grip!=0 or mast.kit.held_id()!="" or mast.trip.held!="":
 		var box = goal.bounds()
 		if box is AABB:marker.point_at(box,cue)
 		return
 	match cue:
-		"dock","return":target = cart.entry_for("bar").point
-		"lift":target = mast.kit.grip_point("chain")
+		"dock","return","in","out":target = cart.entry_for("bar").point
+		"lift","raise":target = mast.kit.grip_point("chain")
 		"jaws":target = mast.kit.grip_point("jaws")
-		_:target = entry().point
+		_:target = mast.trip.point() if mast.swap==5 else entry().point
 	marker.mark(target,AABB(),Transform3D.IDENTITY,cue,AABB(),held)

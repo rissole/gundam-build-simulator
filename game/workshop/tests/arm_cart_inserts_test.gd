@@ -30,6 +30,6 @@ func run() -> void:
 		if i==0:await walk_to(18.65,-3.15)
 		if i==1:await reload_mast("trestles out")
 		if i==2:await reload_mast("V only")
-	expect(mast.swap==5 and not mast.guide.goal.visible,"all three inserts")
+	expect(mast.swap==5 and mast.guide.goal.visible and mast.guide.active==mast.kit.parts.chain.grip,"all three inserts")
 	game.save.delete(game.save.path)
 	finish("ARM_CART_INSERTS")

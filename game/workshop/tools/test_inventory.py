@@ -75,6 +75,9 @@ ROUTINE = (
     'arm_cart_input_test',  # First bone by bar, jaws and hand chain.
     'hand_bench_input_test',  # Standalone mast, empty hand bench.
     'arm_cart_inserts_test',  # Both trestles out and the three inserts in.
+    'arm_forearm_input_test',  # Loaded second stop and six strokes.
+    'arm_forearm_hold_test',  # Catcher, axle press and both shoes.
+    'arm_forearm_bend_test',  # Release, trial, return and straighten.
     'rig_control_kit_test',  # The rig control kit's handle types worked through real input (tactile controls pilot).
     'core_build_content_test',  # Playable coils, leads and earth cap: stock, pages, poses, the core_coils stage.
     'core_parts_test',

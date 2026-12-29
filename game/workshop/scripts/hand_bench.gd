@@ -161,7 +161,7 @@ func action_error(action: String) -> String:
 	if game.hands.occupied():return Refusal.HANDS_FULL
 	if held==id:return reason
 	if id=="bar":
-		if not mast.empty and not mast.cart.parked():return "Park the cart"
+		if not mast.empty and (not mast.cart.parked() or (mast.trip.active() and state.away==2.3 and mast.trip.step in ["raise","in"])):return "Park the cart"
 		var error := _clearance()
 		if error!="":return error
 		var feet := to_local(game.player.global_position)

@@ -76,6 +76,6 @@ See [WS7](../handoff/swarm/WS7-handoff.md) for the scratch walks. The model, con
 
 ## Arm mast stage correction
 
-[Two cart routes in plan](arm-cart-way.jpg). The WS6 layout already places benches 3 and 4. Moving them again made a false walking lane. Walk round the east end now, between the parked bench frame and the crane base (0.76 m). The arms ride above head height. Cross the flush strips at z −0.105 with the cart broadside, move north at x 22.76, then turn at (23.29, −1.72). The pusher clears the bench even at the end of the turn. Both loads use this way.
+[Two cart routes in plan](arm-cart-way.jpg). The WS6 layout already places benches 3 and 4. Moving them again made a false walking lane. Walk round the east end now, between the parked bench frame and the crane base (0.76 m). The arms ride above head height. Cross the flush strips at z −0.19 with the cart broadside, move north at x 22.76, then turn at (23.29, −1.72). The pusher clears the bench even at the end of the turn. Both loads use this way.
 
 The west glove stand moves up the aisle to z −2.70 to free the crossing. Pass west of it at x 21.12. Keep the east one where it was. The insert rest moves 0.10 north to z −4.47, leaving 0.785 to the trestle nose. The hand chain belongs to the fixed hoist, 50 mm further inboard to leave the walk past the toe. The stage checks the starting floor against the unmodified layout limits.

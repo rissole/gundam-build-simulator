@@ -23,18 +23,19 @@ var tool_solids := []
 # Each span is measured at the faster of the operator and the cart.
 const ROUTE = [
 	[0.0,BAY,0.0], [.49,Vector3(17.25,0,-1.465),0.0],
-	[3.19,Vector3(17.25,0,-1.465),PI/2], [4.55,Vector3(17.25,0,-.105),PI/2],
-	[10.06,Vector3(22.76,0,-.105),PI/2], [11.20,Vector3(22.76,0,-1.245),PI/2],
+	[3.19,Vector3(17.25,0,-1.465),PI/2], [4.55,Vector3(17.25,0,-.19),PI/2],
+	[10.06,Vector3(22.76,0,-.19),PI/2], [11.20,Vector3(22.76,0,-1.245),PI/2],
 	[11.90,Vector3(23.29,0,-1.72),PI/2], [14.60,Vector3(23.29,0,-1.72),0.0],
 	[18.66,DOCK,0.0]]
 const END := 18.66
 var travel := 0.0
 
-static func route(t: float) -> Transform3D:
+static func route(t: float, second := false) -> Transform3D:
 	for i in range(1,ROUTE.size()):
 		var a: Array = ROUTE[i-1]
 		var b: Array = ROUTE[i]
 		if t>b[0]:continue
+		if second and i==ROUTE.size()-1:return Transform3D(TURN,a[1].lerp(DOCK+Vector3.FORWARD*.496447,inverse_lerp(a[0],b[0],t)))
 		var u := inverse_lerp(a[0],b[0],t)
 		return Transform3D(Basis(Vector3.UP,lerpf(a[2],b[2],u))*TURN,a[1].lerp(b[1],u))
 	return Transform3D(TURN,DOCK)
@@ -60,7 +61,7 @@ func build(owner_mast: Node) -> void:
 	global_transform = Transform3D(TURN,BAY)
 	bed = mast.rig._part("arm_cart",self)
 	bar = bed.find_child("Bar",true,false)
-	Hold.set_hold_handler(bar,_hold.bind(1))
+	Hold.set_hold_handler(bar,_bar_hold)
 	trestles = mast.rig._part("cart_trestles",bed)
 	for side in ["L","R"]:
 		hooks.append(mast.rig.find_child("Hook_"+side,true,false))
@@ -111,7 +112,7 @@ func build(owner_mast: Node) -> void:
 func fixtures(swapped: int) -> void:
 	body.get_child(0).disabled = swapped>=1
 	for i in 2:body.get_child(i+3).disabled = swapped>i
-	for i in 3:tool_solids[i].disabled = swapped>i+2
+	for i in 3:tool_solids[i].disabled = swapped<=i+2
 
 func seated() -> bool:
 	return docked() and ball_halves.size()==2 and bone.global_position.distance_to(mast.rig.head.global_position)<.001
@@ -153,6 +154,11 @@ func pose() -> void:
 	for hook in hooks:hook.rotation.x = 0 if docked() else deg_to_rad(-4.8)
 	if lamp:lamp.material_override = mast.kit.mat(Color("42ef76") if docked() else Color("303a3f"),docked())
 
+func _bar_hold(down: bool, delta: float) -> void:
+	if mast.trip.held=="pump" or (down and mast.trip.active() and mast.trip.step=="pump"):
+		mast.trip._hold(down,delta)
+	else:_hold(down,delta,1)
+
 func entry_for(_id: String) -> Dictionary:
 	var extra := {"point":bar.to_global(Vector3(0,.76,-.13)),"verb":"Push","allowed":[body],
 		"allow_body_hit":true,"kit":self,"kit_id":"bar","stands":true,"outline":true}
@@ -181,6 +187,7 @@ func physics(delta: float) -> void:
 	if _strain(global_transform,game.player.global_position).y>ARM:return
 	if locked or (docked() and mast.height<3):return
 	_accelerate(walk.x,HEAVIEST,delta)
+	if mast.trip.active() and away and speed<0:speed = 0
 	var goal := clampf(travel-speed*delta,0,END)
 	reason = ""
 	while travel!=goal:
@@ -193,16 +200,19 @@ func physics(delta: float) -> void:
 			return
 
 func _advance(next: float) -> bool:
-	var to := route(next)
+	var to := route(next,mast.trip.active())
 	var ignored := _ignored()
 	ignored.append(load_body.get_rid())
+	if mast.trip.active():ignored.append(mast.trip.guard.get_rid())
 	# On the straight final approach the ball deliberately enters the
 	# bell and the trestle nose enters the two windows in the base.
 	if next>=14.60:
 		ignored.append(mast.rig.mobile.get_rid())
 		ignored.append(mast.rig.fixed.get_rid())
 	if not _clear(global_transform,to,ignored,0):return false
-	if not away:
+	if mast.trip.active():
+		if not mast.trip.clear_cart(to):return false
+	elif not away:
 		for item in load_shapes:
 			if not preload("res://scripts/equipment_motion.gd").overlap(mast,item.shape,load_at(to)*item.transform,ignored).is_empty():
 				return false
@@ -224,4 +234,5 @@ func _advance(next: float) -> bool:
 	_place_player()
 	locked = away and parked()
 	pose()
+	if mast.trip.active():mast.trip.pose()
 	return true

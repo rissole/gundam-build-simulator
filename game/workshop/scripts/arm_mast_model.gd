@@ -6,6 +6,7 @@ const Shape = preload("res://scripts/rig_kit_shape.gd")
 const DIR = "arm-mast/"
 const TOOL_UP = Basis(Vector3.UP,Vector3.LEFT,Vector3.BACK)
 const COUNT = 80 # round((8.06 - .688 + PI * .20) / .10)
+var holds := {}
 var tower: Node3D
 var weight: Node3D
 var carriage: Node3D
@@ -46,13 +47,13 @@ func build() -> void:
 	var hooks := _part("mast_hooks",self)
 	_part("capstan_bar",hooks.find_child("Rest_Bar",true,false),Vector3.ZERO,TOOL_UP)
 	_part("tie_bar",hooks.find_child("Rest_Tie",true,false),Vector3.ZERO,TOOL_UP)
-	var screw := _part("draw_screw",hooks.find_child("Rest_Screw",true,false),Vector3.ZERO,TOOL_UP)
-	_hardware(screw.find_child("Mount_Wheel",true,false),"hand_wheel","Wheel")
+	_part("draw_screw",hooks.find_child("Rest_Screw",true,false),Vector3.ZERO,TOOL_UP)
+
 	for side in ["L","R"]:
 		_part("ram_collar",hooks.find_child("Rest_Collar_"+side,true,false))
 		var hold := _part("elbow_hold_"+side.to_lower(),self)
 		_hardware(hold.find_child("Mount_Lamp",true,false),"wall_lamp")
-		if side=="R":_hardware(hold.find_child("Mount_Wheel",true,false),"hand_wheel")
+		holds[side] = hold
 		var x := -1.7075 if side=="R" else 1.7075
 		var f := 2.08 if x>0 else 4.25
 		var stand := _part("mast_glove_stand",self,Vector3(x,0,-f),Basis(Vector3.UP,PI))
