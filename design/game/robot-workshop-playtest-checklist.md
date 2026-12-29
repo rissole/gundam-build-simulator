@@ -6217,11 +6217,11 @@ Load **Arm mast** (`./play.command -- --stage=arm_mast`). New pages in chapter *
 |---|---|---|---|
 | Setup | STEP 1 OF 17 · Upper bone | Push the loaded cart to the mast. | Can you find the loaded bar? |
 | Setup | STEP 2 OF 17 · Shoulder ball | Pull the jaw handle down to lock the ball. | Is the pull direction clear? |
-| Setup | STEP 3 OF 17 · First lift | Haul the mast chain to raise the upper bone. | Can you see the bone tip upright? |
+| Setup | STEP 3 OF 17 · First lift | Pull the mast chain to raise the upper bone. | Can you see the bone tip upright? |
 | Setup | STEP 4 OF 17 · Empty cart | Walk the cart back to the bay. | Is the return route clear? |
 | Setup | STEP 5 OF 17 · Trestles | Move both trestles to the tool rest. | Can you find both rests? |
 | Setup | STEP 6 OF 17 · Forearm supports | Fit the V post, heel post and axle catcher. | Is the fitting order clear? |
-| Setup | STEP 7 OF 17 · Second lift | Haul the mast chain to elbow height. | Does the second stop make sense? |
+| Setup | STEP 7 OF 17 · Second lift | Pull the mast chain to elbow height. | Does the second stop make sense? |
 | a | STEP 8 OF 17 · Forearm cart | Push the forearm cart to the stop. | Can you see the hooks engage? |
 | b | STEP 9 OF 17 · Gear mesh | Pump the cart bar down and back six times. | Can you count the six strokes? |
 | c | STEP 10 OF 17 · Elbow axles | Lift the catcher, lift the draw screw and turn the press wheel for each axle. | Is the guided tool return clear? |
