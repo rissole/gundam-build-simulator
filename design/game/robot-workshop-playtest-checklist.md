@@ -6248,6 +6248,10 @@ Mechanical test passes are separate from these playtest results.
 
 Load **Robot's eye** (`./play.command -- --stage=head_eye`). Go to **Robot's eye**. The first page opens on load. The questions below are for play. Automated checks do not answer them.
 
+HP4 start update. **Robot's eye** now starts with one set of rings already on the floor. On **Robot's eye**, **STEP 1 OF 16 · Camera foot with its lock pin**, does the light lead straight to the foot drawer?
+
+For the two ring questions below only, load **Head sensor fitting** (`./play.command -- --stage=head_sensors`) and finish the crown. Go to **Robot's eye**, **STEP 1 OF 16 · Camera foot with its lock pin**. In those two rows, “on load” means as this page first opens in continuous play.
+
 The previous stages leave the clamp bands on Workbenches 1 and 2, the pumps on 3 and the chamber rings on 4. Once the crown is retained and the crane is clear, either finished ring can come off. The light leads to one, then its place in front of the shelf, the foot drawer and a free stand. Keep the short drawer prompts. The first review found the table and focus controls easiest to read, and the small screws, plugs and pin hardest. Identical rods may trade places. The glasses snap to orientation.
 
 Player text changes
@@ -6303,6 +6307,12 @@ New drawer cards and part names, also used by the standard Fit rows with a count
 ## Folding range finder
 
 Load **Range finder** (`./play.command -- --stage=head_range`). Go to the **Range finder** chapter. STEP 1 OF 11 opens on load. These questions await play.
+
+HP4 review accepted the upright finder, housing, filter, prism ring, drawer start and swing. The screw and catch were hard to see under the glow. The flat target was too small. The updated grips have a lighter cue and the target stands behind the work. Check the following in the **Range finder** chapter.
+
+- **STEP 3 OF 11 · Catch** — Can you see the yellow knob inside the cue?
+- **STEP 7 OF 11 · Lens plate, and aiming** — Can you keep the screw and the moving spot in view together?
+- **STEP 11 OF 11 · Range finder on its mast, and a first swing** — Can you read the drag direction over the housing?
 
 New stage and chapter title “Range finder”. New stage description “Build the range finder and try the folding mast.” The first piece uses E Carry, as does the finished finder. The shelf click uses the usual placement prompt. New refusals use the current control row, “Fit the [part]” with the part name or “Fit the finder parts”. Existing “Hands full” and “Still moving” still apply.
 
