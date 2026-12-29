@@ -41,6 +41,8 @@ func run() -> void:
 				var errors: Array[String] = stages.stage_errors(stage)
 				expect(errors.is_empty(),stage+" starts at its boundary: "+"; ".join(errors))
 				if not errors.is_empty():break
+				var missing := preload("res://tests/kit/save_roundtrip.gd").missing_solids(game)
+				expect(missing.is_empty(),stage+" builds have their solids: "+str(missing))
 				if stage in boundaries:
 					# Written beside the file, then renamed: a waiting test never reads half a save.
 					var error: String = Save.new(game,folder.path_join(stage+".json")).write(game.save.snapshot())

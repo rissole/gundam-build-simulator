@@ -32,6 +32,8 @@ func run() -> void:
 	expect(room.hidden_part()=="hangar","the hangar is hidden behind the orientation room's closed door")
 	for node in room._hidden:node.visible=room._hidden[node]
 	room._hidden.clear();room._hiding=""
+	var missing := preload("res://tests/kit/save_roundtrip.gd").missing_solids(game)
+	expect(missing.is_empty(),"fresh workshop builds have their solids: "+str(missing))
 	expect(game.save != null and not game.save.enabled(),"automated boots never read or write the human save")
 	expect(game.equipment.get_equipment("arm_mast")==null and game.runtime.node("right_arm").is_visible_in_tree() and game.runtime.node("right_arm").collision_layer!=0,"ordinary launch retains the right arm and omits the mast")
 	var braces=game.equipment.get_equipment("joint_restraints")
