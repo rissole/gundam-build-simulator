@@ -10,9 +10,53 @@ func run() -> void:
 	preload("res://scripts/workshop_save.gd").delete(PATH)
 	finish_as("FRONT_PLATE_INPUT")
 
+## A standing approach may need another step, but never a toggle of C.
+func walk_up(label: String, point: Vector3, back: Vector3, matches_target: Callable, key: String) -> void:
+	back.y=0
+	await driver.stage_aim(label,point,Vector3(point.x,.02,point.z)+back.normalized()*2.9)
+	var seen: Array[String]=[]
+	driver.key(KEY_W)
+	for tick in 60:
+		driver.look(point)
+		var prompt: String="other"
+		if matches_target.call() and game.hud.target_panel.visible:
+			prompt=game.targeting.offered_key
+			if prompt.is_empty():prompt=game.targeting.refusal
+		if seen.is_empty() or seen.back()!=prompt:seen.append(prompt)
+		if prompt==key:break
+		await frames(1)
+	driver.key(KEY_W,false)
+	expect(seen==["Get closer",key] and not game.crouched,label+" standing approach: "+str(seen))
+
+func approach_stock() -> void:
+	for kind in ["pv-203","p-06070","d-30220"]:
+		var bin: Node3D=game.bins[kind]
+		await walk_up(kind,game.targeting._bin_point(bin),bin.global_basis.z,func():return game.target.get("kind","")==kind,"E")
+	var point: Vector3=rail.kit.grip_point("clamps_right")
+	await walk_up("right leg clamps",point,rail.kit.stand("clamps_right")-point,func():return game.target.get("controller")==rail and game.target.get("action","")=="kit:clamps_right","Hold E")
+
+## Approach the low holes straight on, braking on the last strip of the closed leaf.
+func low_hole(sid: String) -> void:
+	var point: Vector3=game.components.slot_point(LEG,sid)
+	await driver.stage_aim("front leaf",point,Vector3(point.x,8.44,23.62))
+	driver.key(KEY_W)
+	for tick in 40:
+		driver.look(point)
+		if game.player.global_position.z>=24.16:break
+		await frames(1)
+	driver.key(KEY_W,false);await frames(14)
+	driver.look(point);await frames(2)
+	var feet: Vector3=game.player.global_position
+	var here:=func():return game.target.get("owner","")==LEG and game.target.get("sid","")==sid
+	expect(game.player.is_on_floor() and absf(feet.y-8.4)<.03 and absf(feet.z-24.4)<.06 and not game.crouched and here.call() and game.hud.target_panel.visible and game.targeting.refusal=="Crouch",sid+" standing at "+str(feet)+": "+str(game.hud.target_label.text))
+	driver.tap(KEY_C);await frames(16);driver.look(point);await frames(3)
+	expect(game.crouched and here.call() and game.ghost.visible and game.ghost_material.albedo_color.is_equal_approx(game.SNAP_READY_COLOR),sid+" green crouched at the edge")
+	driver.tap(KEY_C);await frames(16)
+
 func front() -> void:
 	if not await start("left_leg_plated"):return
 	bind();driver=PlayerDriver.new(game)
+	await approach_stock()
 	var access: Node=game.equipment.get_equipment("workshop_access")
 	expect(page_piece()==PLATE,"the manual is at the plate's delivery: "+page_piece())
 	expect(asks(PLATE)=="lower_open","the page opens the lower gantry before the ride: "+asks(PLATE))
@@ -42,6 +86,7 @@ func front() -> void:
 			var wrong: String=game.model.placement_error(LEG,bolt,game.model.slot_definition(LEG,bolt).pose_source)
 			expect(wrong=="Washer first" and not filled(bolt),"a screw waits for its washer: "+wrong)
 		driver.select_kind(ring);await frames(3)
+		if n in [2,3,5,6,7,8]:await low_hole(washer)
 		if not await seat_from_deck(washer):return
 		driver.select_kind(screw);await frames(3)
 		if not await seat_from_deck(bolt):return
