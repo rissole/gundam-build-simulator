@@ -614,7 +614,7 @@ func _bench_of(build: String) -> Node:
 func _clears_stand(build: String) -> String:
 	var benches := {}
 	for station in game.stations:
-		if (not game.stations[station].has_meta("accepts_builds") or station==game.runtime.definition(build).get("only_station","")) and _takes(station,build):benches[game.stations[station].get_parent()] = true
+		if (not game.stations[station].has_meta("accepts_builds") or game.makes(station,build)) and _takes(station,build):benches[game.stations[station].get_parent()] = true
 	var best := ""
 	var best_score := INF
 	for id in game.builds:

@@ -128,15 +128,25 @@ Load **Booster injectors** (`./play.command -- --stage=booster_injectors`). The 
 | ☐ STEP 2 OF 3 · Injector | Lower the air swirler onto the liner. Lay the injector plate in it and screw in the eighteen injectors. | Can you reach all eighteen injectors without hunting for the last ones? |
 | ☐ STEP 3 OF 3 · Igniters | Lay the round seal in the plate's groove and bolt the injector cover over it. Screw in both igniters. | Does the closed top look like the head of an engine? |
 
-Load **Second booster chamber** (`./play.command -- --stage=booster_chamber_second`). The chapter **Second booster chamber** opens at STEP 1 OF 9; the first chamber stands finished. Stage text (new): “Swap in a finished second chamber, or build it.”
+Load **Booster air casing** (`./play.command -- --stage=booster_casing`). The chapter **Booster air casing** opens at STEP 1 OF 4; the first chamber's injector is closed. Stage text (new): “Clamp the air casing on and push in both crossover pipes.”
 
 | Go to | New goal | Judge |
 |---|---|---|
-| ☐ STEP 1 OF 9 · Flare | Swap in a finished chamber, or build it again. | Do you see the swap offered on the second flare's neck without looking for it? |
+| ☐ STEP 1 OF 4 · Air casing | Lower the air casing over the swirler. Hook both band halves round the joint and draw them shut with the two screws. | Do you see the band close as you drive its screws? |
+| ☐ STEP 2 OF 4 · Pipe seals | Lay the crossover pipe on the low bed. Roll a round seal onto each plug. | Is it clear where on the bed the pipe goes? |
+| ☐ STEP 4 OF 4 · Crossover pipes | Push both crossover pipes into the injector and the jacket. Lock each with its screw. | Do you find each pipe's side of the chamber without trying the wrong one? |
 
-Steps 2 to 9 are the second chamber's own pages, the same as the first's. The second flare glows as the stage loads, until you pick up its first piece, and its neck offers “E Swap · Finished chamber”.
+STEP 3 is the second pipe's seals, the same as STEP 2.
 
-New names: “Air swirler”, “Swirler outer ring”, “Swirler inner ring”, “Swirler vane”, “Injector plate”, “Injector”, “Injector cover”, “Igniter”. New errors: “Finish the air swirler” for the swirler lowered in without its vanes, “Air swirler first” for the plate before it, “Hands full” for a Swap with something in the hands that it can't use (chambers, pumps, clamp bands, coils).
+Load **Second booster chamber** (`./play.command -- --stage=booster_chamber_second`). The chapter **Second booster chamber** opens at STEP 1 OF 13; the first chamber stands finished. Stage text (new): “Swap in a finished second chamber, or build it.”
+
+| Go to | New goal | Judge |
+|---|---|---|
+| ☐ STEP 1 OF 13 · Flare | Swap in a finished chamber, or build it again. | Do you see the swap offered on the second flare's neck without looking for it? |
+
+Steps 2 to 13 are the second chamber's own pages, the same as the first's. The second flare glows as the stage loads, until you pick up its first piece, and its neck offers “E Swap · Finished chamber”.
+
+New names: “Air swirler”, “Swirler outer ring”, “Swirler inner ring”, “Swirler vane”, “Injector plate”, “Injector”, “Injector cover”, “Igniter”, “Air casing”, “Clamp band half”, “Crossover pipe”, “Round seal Ø37”. New errors: “Finish the air swirler” for the swirler lowered in without its vanes, “Air swirler first” for the plate before it, “Hands full” for a Swap with something in the hands that it can't use (chambers, pumps, clamp bands, coils).
 
 The manual's pictures draw rubber lighter everywhere, so a seal shows on the dark panel. The two seal pages show the whole jacket or liner upside down.
 
@@ -374,7 +384,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Second player's playtest](#second-players-playtest-2026-12-29): 15 tasks in priority order.
 - [Calf engine connections](#calf-engine-connections-2026-12-27) has four open checks.
 - [Knee crossover and cable guard](#knee-crossover-and-cable-guard-2026-12-27) has three open reach checks.
-- [Booster chambers](#booster-chambers-2026-12-29) has ten open checks on three stages.
+- [Booster chambers](#booster-chambers-2026-12-29) has thirteen open checks on four stages.
 - [Booster chamber rings](#booster-chamber-rings-2026-12-29) has six open checks.
 - [Booster pumps](#booster-pumps-2026-12-27) has 28 open bench checks.
 - [Left leg closures](#left-leg-closures-2026-12-27) covers the rear lug and the second turnover.

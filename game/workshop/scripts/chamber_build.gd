@@ -2,7 +2,8 @@ extends WorkshopEquipment
 ## The two combustion chambers on the low bed. Each piece goes on the chamber whose place is lit, the
 ## second chamber may be swapped for a finished one, and the cooling jacket is turned home by hand
 ## under the fuel ring's teeth. A jacket or a liner stands upside down on the bed for its seals, and
-## the air swirler is put together there.
+## the air swirler is put together there; two crossover pipes stand beside it for theirs. The air
+## casing's band closes as its two screws go in.
 const FinishedCopy = preload("res://scripts/finished_copy.gd")
 const RigTarget = preload("res://scripts/rig_target.gd")
 const FIRST := "booster_chamber_1"
@@ -23,6 +24,12 @@ const HEAD_AT := Vector2(.36,.14)
 const REST := "chamber_bed_rest"
 const REST_AT := Vector3(1.82,.4335,2.05)
 const WEDGE := "BP-156__002"
+## The crossover pipes' two places, on the bed's north edge clear of all that lies or stands there.
+const PIPE_RESTS := {"chamber_bed_pipe_1":Vector3(2.28,.4118,1.64),"chamber_bed_pipe_2":Vector3(2.50,.4118,1.64)}
+const CROSSOVER := "booster_crossover"
+## How far each half of the casing's band stands off for every screw it still wants, and how fast it closes.
+const BAND_GAP := .004
+const BAND_SPEED := .016
 var chambers := {}
 var ghost: RigTarget
 var head: MeshInstance3D
@@ -41,20 +48,30 @@ func setup(workshop: Node) -> void:
 	add_child(head)
 	for id in [FIRST,SECOND]:
 		if not game.model.assemblies.has(id) or not game.runtime.definition(id).has("chamber"):continue
-		chambers[id] = {"spec":game.runtime.definition(id).chamber,"turn":0.0,"made":{},"drag":false,"dirty":false,"from":0.0}
+		chambers[id] = {"spec":game.runtime.definition(id).chamber,"turn":0.0,"made":{},"drag":false,"dirty":false,"from":0.0,"gap":2.0*BAND_GAP}
 		game.runtime.mounted_poses[id+"."+chambers[id].spec.jacket] = _pose.bind(id)
+		for sid in chambers[id].spec.band:game.runtime.mounted_poses[id+"."+sid] = _band_pose.bind(id,sid)
 	if chambers.is_empty():return
+	var made: Array = chambers[FIRST].spec.inner.map(func(sid):return game.model.slot_definition(FIRST,sid).assembly)
+	_rest(self,REST,"ChamberRest",REST_AT,made.filter(func(kind):return kind != CROSSOVER)).set_meta("station_error",_rest_error)
+	# Under a node of their own: what stands on one place is never in the way on the other.
+	var pipes := Node3D.new()
+	pipes.name = "PipeRests"
+	add_child(pipes)
+	for station in PIPE_RESTS:_rest(pipes,station,station.to_pascal_case(),PIPE_RESTS[station],[CROSSOVER]).set_meta("same_as",PIPE_RESTS.keys()[0])
+
+## A place on the low bed for the builds made as one of `kinds`.
+func _rest(under: Node3D, station: String, title: String, at: Vector3, kinds: Array) -> Node3D:
 	var place := Node3D.new()
-	place.name = "ChamberRest"
+	place.name = title
 	place.set_meta("player_name","low bed")
-	add_child(place)
-	place.global_position = REST_AT
-	var inner: Array = chambers.values()[0].spec.inner.map(func(sid):return "booster_"+sid)
-	place.set_meta("accepts_builds",game.builds.keys().filter(func(id):return game.model.assemblies[id].definition in inner))
-	place.set_meta("station_error",_rest_error)
+	under.add_child(place)
+	place.global_position = at
+	place.set_meta("accepts_builds",game.builds.keys().filter(func(id):return game.model.assemblies[id].definition in kinds))
 	place.set_meta("work_volume",Vector3.ONE*3.0)
 	place.set_meta("work_radius",1.5)
-	game.stations[REST] = place
+	game.stations[station] = place
+	return place
 
 func _rest_error(_build: String) -> String:
 	return Refusal.STAND_TAKEN if str(game.model.items.get(WEDGE,{}).get("location","")).begins_with("support:wedge_stand") else ""
@@ -66,6 +83,17 @@ func _locked(id: String) -> bool:return chambers[id].spec.locks.any(func(sid):re
 func _pose(id: String, value := -1.0) -> Transform3D:
 	var seat: Transform3D = game.runtime.local_slot_pose(id,chambers[id].spec.jacket,false)
 	return seat.rotated(Vector3.UP,((chambers[id].turn if value < 0.0 else value)-1.0)*TRAVEL)
+
+## A half of the casing's band, standing off its joint until both screws draw it shut.
+func _band_pose(id: String, sid: String) -> Transform3D:
+	var seat: Transform3D = game.runtime.local_slot_pose(id,sid,false)
+	return seat.translated(Vector3(0,0,signf(seat.origin.z)*chambers[id].gap))
+
+func _band_open(id: String) -> float:return BAND_GAP*chambers[id].spec.band_screws.filter(func(sid):return not _filled(id,sid)).size()
+
+func _show_band(id: String) -> void:
+	for child in game.runtime.node(id).get_children():
+		if child is MeshInstance3D and child.get_meta("slot_id","") in chambers[id].spec.band:child.transform = _band_pose(id,child.get_meta("slot_id"))
 
 func _jacket(id: String) -> Node3D:
 	return game.runtime.node(game.model.assemblies[id].slots[chambers[id].spec.jacket]) if _filled(id,chambers[id].spec.jacket) else null
@@ -123,12 +151,12 @@ func request(action: String) -> String:
 	if error.is_empty() and action.begins_with("swap:"):_swap()
 	return error
 
-## What the second chamber gets whole (jacket, liner, swirler), by slot: the ones not in the first.
+## What the second chamber gets whole (jacket, liner, swirler, crossover pipes), by slot: the ones not in the first.
 func _inner() -> Dictionary:
 	var result := {}
 	for sid in chambers[SECOND].spec.inner:
 		var wanted: String = game.model.slot_definition(SECOND,sid).assembly
-		result[sid] = game.builds.keys().filter(func(id):return game.model.assemblies[id].definition == wanted and game.model.assemblies[id].parent.is_empty())[0]
+		result[sid] = game.builds.keys().filter(func(id):return game.model.assemblies[id].definition == wanted and game.model.assemblies[id].parent.is_empty() and id not in result.values())[0]
 	return result
 
 func _shortage() -> String:return FinishedCopy.new(game).shortage(SECOND,_inner().values())
@@ -180,7 +208,7 @@ func _held(id: String) -> bool:
 	var grip: Dictionary = game.desktop_input.dragged() if game.get("desktop_input") != null else {}
 	return grip.get("controller") == self and grip.get("action") == "turn:"+id
 
-func physics(_delta: float) -> void:
+func physics(delta: float) -> void:
 	if game.paused:return
 	for id in chambers:
 		var state: Dictionary = chambers[id]
@@ -190,6 +218,9 @@ func physics(_delta: float) -> void:
 		if state.dirty and not state.drag:
 			state.dirty = false
 			game.refresh_assembly_collision(id)
+		if state.gap != _band_open(id):
+			state.gap = move_toward(state.gap,_band_open(id),BAND_SPEED*delta)
+			_show_band(id)
 	if not guided.is_empty() and ghost.visible:_heads()
 
 func supplied(id: String, sid: String) -> void:
@@ -290,4 +321,6 @@ func apply(data: Dictionary) -> void:
 		chambers[id].made = data[id].made.duplicate()
 		chambers[id].drag = false
 		chambers[id].dirty = _jacket(id) != null
+		chambers[id].gap = _band_open(id)
 		_show(id)
+		_show_band(id)

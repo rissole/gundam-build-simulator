@@ -13,16 +13,18 @@ from workshop_zones import ASSETS, euler_basis
 # Keep H-12035 low and H-10035 to the right, so that a side look at the inlet elbow still takes it.
 WEST = [
     ("m", pump_storage.bp(152, 153, 154, 155, 160, 166, 168, 170) + [None]*9 +
-     ["D-10030", None, None, "H-10035", None, "H-12035"]),
+     ["D-10030", "OR-037", None, "H-10035", None, "H-12035"]),
     ("P", ["BP-151"]),
     ("P", ["BP-161"]),
     ("L", ["BP-159", None]),
     ("L", ["BP-162", "BP-163"]),
 ]
 EAST = [
-    ("L", ["BP-164", None]),
+    ("L", ["BP-164", "BP-171"]),
     ("s", ["BP-158", "BP-165", "BP-167"]),
     ("s", ["OR-327", "BP-169", "OR-410"]),
+    ("k", ["BP-173", None, None, None, None, None]),
+    ("s", ["BP-172", None, None]),
 ]
 STOCK = [pn for _, places in WEST+EAST for pn in places if pn]
 RUN = dict(pump_storage.RUN, west=pump_storage.WEST+WEST, east=pump_storage.EAST+EAST)
@@ -35,6 +37,8 @@ PAD = .44
 # that is on its screw ring (scripts/chamber_build.gd).
 REST = "chamber_bed_rest"
 DECK, REST_Y = .30, .4335
+# Beside each other there, once nothing larger lies on it: two crossover pipes on their backs.
+PIPE_REST = "chamber_bed_pipe_1"
 
 
 def ring_shelf(doc):

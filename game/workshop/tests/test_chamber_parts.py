@@ -1,5 +1,5 @@
 """Both playable screw and wedge ring sets against the registered c1–2 build, and both
-flares against c3–9."""
+flares against c3–11."""
 from collections import Counter
 import json
 from pathlib import Path
@@ -25,9 +25,9 @@ class ChamberParts(unittest.TestCase):
 
     def test_stock_and_seats(self):
         stock = {i["instance_id"]: i for i in self.doc["items"]}
-        self.assertEqual(len(stock), 182)
-        self.assertEqual(len(self.doc["items"]), 182)
-        self.assertEqual(len(self.doc["parts"]), 25)
+        self.assertEqual(len(stock), 208)
+        self.assertEqual(len(self.doc["items"]), 208)
+        self.assertEqual(len(self.doc["parts"]), 29)
         self.assertEqual({i["kind"] for i in stock.values()}-self.doc["parts"].keys(), {"h-06016", "h-08025"})
         fitted = set()
         rings, lined = self.doc["builds"][:2], self.doc["builds"][2:]
@@ -61,8 +61,8 @@ class ChamberParts(unittest.TestCase):
             self.assertEqual(parent["location"], f"support:chamber_bed_{unit}")
             self.assertEqual(self.doc["supports"][f"chamber_bed_{unit}"]["assembly_ids"], [parent["id"]])
             self.assertEqual(assembly["slots"].keys(), set(assembly["milestones"]["ready"]))
-            self.assertEqual(len(assembly["slots"]), 62)
-            pages = [p for p in self.reg["order"] if p["sub"]=="chamber" and p["unit"]==unit and p["page"] in ("c3","c4","c5","c6","c7","c8","c9")]
+            self.assertEqual(len(assembly["slots"]), 71)
+            pages = [p for p in self.reg["order"] if p["sub"]=="chamber" and p["unit"]==unit and p["page"] in ("c3","c4","c5","c6","c7","c8","c9","c10","c11")]
             # The swirler of c7 is a build of its own, lowered in on c8's page.
             self.assertEqual([step["title"] for step in assembly["manual"]], [p["title"] for p in pages if p["page"]!="c7"])
             self.assertEqual(assembly["milestones"]["lined"], [parent["base"]]+[uid for step in assembly["manual"][:4] for uid in step["slots"]])
@@ -79,10 +79,25 @@ class ChamberParts(unittest.TestCase):
                 self.assertIn(build["base"], wanted)
                 self.assertLessEqual(set(sum((assembly["slots"][uid]["requires"] for uid in step["slots"]), [])), set(assembly["slots"]))
                 fitted.update(wanted)
-            closing = assembly["manual"][5]
-            self.assertEqual(closing["slots"], pages[6]["slots"])
-            self.assertFalse(fitted & set(closing["slots"]))
-            fitted.update(closing["slots"])
+            for closing, planned in zip(assembly["manual"][5:7], pages[6:8]):
+                self.assertEqual(closing["slots"], planned["slots"])
+                self.assertFalse(fitted & set(closing["slots"]))
+                fitted.update(closing["slots"])
+            # Two crossover pipes with their seals on, and a screw for each, from its own side.
+            across, wanted = assembly["manual"][7], pages[8]["slots"]
+            pipes = [b for b in lined if b["definition"]=="booster_crossover"][2*unit-2:2*unit]
+            self.assertEqual([b["base"] for b in pipes], [uid for uid in wanted if stock[uid]["part_id"]=="BP-173"])
+            sub = self.doc["assemblies"]["booster_crossover"]["slots"].values()
+            kinds = Counter(slot["accepts"] for slot in sub for _ in pipes)
+            for i in (1, 2):
+                pipe, screw = across["slots"][2*i-2:2*i]
+                self.assertEqual((pipe, assembly["slots"][pipe]["assembly"]), (f"crossover_{i}", "booster_crossover"))
+                self.assertEqual(assembly["slots"][screw]["requires"], [pipe])
+                ways = [self.doc["sources"][uid]["position"] for uid in (screw, pipes[i-1]["base"])]
+                self.assertGreater(ways[0][0]*ways[1][0], 0)
+                kinds[assembly["slots"][screw]["accepts"]] += 1
+            self.assertEqual(kinds, Counter(stock[uid]["kind"] for uid in wanted))
+            fitted.update(wanted)
             pages = pages[:2]
             for index, (step, planned) in enumerate(zip(assembly["manual"], pages)):
                 seats = step["slots"] if index else [parent["base"]] + step["slots"]
@@ -116,7 +131,7 @@ class ChamberParts(unittest.TestCase):
         for model, filename in self.doc["models"].items():
             glb, _ = read(GAME / filename.removeprefix("res://"))
             nodes[model] = {n.get("extras", {}).get("instance_id") for n in glb["nodes"]}
-        self.assertEqual(len(self.doc["sources"]), 182)
+        self.assertEqual(len(self.doc["sources"]), 208)
         for uid, source in self.doc["sources"].items():
             self.assertEqual(source, self.reg["sources"][uid])
             self.assertIn(source["node"], nodes[source["model"]])

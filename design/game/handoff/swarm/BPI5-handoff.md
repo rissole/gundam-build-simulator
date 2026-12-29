@@ -1,6 +1,6 @@
 # BPI5 booster chambers: handoff
 
-Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645d65`. Pages c1 to c6 are done and reviewed; c7 to c9 are built (below).
+Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645d65`. Pages c1 to c6 are done and reviewed; c7 to c11 are built (below).
 
 ## From c7 to the chamber's end
 
@@ -28,6 +28,16 @@ Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645
 - The Swap on the second chamber glows from its page's start while it is offered (`chamber_build.gd manual_control_entries`), until the player picks up the first piece by hand.
 - **The review of `2b645d65`:** fixed on `swarm/BPI4`, one commit a fault, and merged here.
 - Test: `chamber_injector_test`; cue cases `cue_booster_injectors` and `cue_booster_chamber_second` on GitHub.
+
+## Air casing and crossover pipes: c10 and c11
+
+- Stage "Booster air casing" (`booster_casing`), starts with chamber 1's injector closed. The milestone is `closed`.
+- **The band:** each half stands 8 mm off the joint and comes in 4 mm for each of its two screws (`chamber_build.gd _band_pose`, slots in `chamber.json`'s `band` and `band_screws`). Nothing is saved for it: it follows from the screws.
+- **The crossover pipes** are four builds of one drawing (`booster_crossover_1..4`). They stand on their backs, plugs up, on two places of their own on the bed's north edge (`chamber_bed_pipe_1/2`), clear of the wedge rings, the jacket's place and the flare, so nothing there is ever in their way.
+- A build made in one place may have a second one like it: the station's meta `same_as` (`workshop.gd makes`).
+- The second chamber's Swap picks a different free build for each slot (`_inner`).
+- Shelves: BP-171 beside BP-164, BP-173 in the next bay on the east side, BP-172 after it, OR-037 in the drawer beside D-10030.
+- Test: `chamber_casing_test`; cue case `cue_booster_casing`.
 
 ## Slice three: pages c5 and c6 of both chambers
 
@@ -83,9 +93,9 @@ Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645
 - Flares aren't stock: they are counted as `parents` of `chamber.json` in `robot_content_test`, `core_parts_test`, `parts_hall_test` and `review_rules.py`. Later parents need nothing more.
 - `chamber_haul_test` walks both wide rings from aisle 8. The parts trolley parks across WB3's way at z -0.22, so the walk goes west at z 0.5.
 
-## Next: c10
+## Next: c12
 
-Page 10 in `design/torso/backpack/parts/chamber.md`. Each new page adds its slots after the igniters'.
+Page 12 in `design/torso/backpack/parts/chamber.md`. Each new page adds its slots after the crossover pipes'.
 
 ## Dead ends
 

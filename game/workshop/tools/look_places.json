@@ -2716,6 +2716,60 @@
    "hud": "play"
   },
   {
+   "id": "casing-band",
+   "title": "The air casing on, its two band halves to come",
+   "stage": "booster_casing",
+   "page": "Air casing",
+   "row": 1,
+   "feet": [
+    2.8,
+    0,
+    0.95
+   ],
+   "look": [
+    3.0,
+    1.3,
+    2.05
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "pipe-seals",
+   "title": "A crossover pipe on its back on the low bed, its seals to come",
+   "stage": "booster_casing",
+   "page": "Pipe seals",
+   "row": 0,
+   "feet": [
+    2.3,
+    0,
+    0.75
+   ],
+   "look": [
+    2.35,
+    0.42,
+    1.64
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "crossover-in",
+   "title": "The first crossover pipe's place in the chamber",
+   "stage": "booster_casing",
+   "page": "Crossover pipes",
+   "row": 0,
+   "feet": [
+    2.5,
+    0,
+    0.95
+   ],
+   "look": [
+    2.85,
+    1.3,
+    1.85
+   ],
+   "hud": "play"
+  },
+  {
    "id": "chamber-swap",
    "title": "The second flare as its stage loads, a finished chamber on offer",
    "stage": "booster_chamber_second",
