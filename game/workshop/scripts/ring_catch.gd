@@ -273,7 +273,12 @@ func _tracked() -> String:
 
 func _follow() -> void:
 	if guided.is_empty():return
-	if goal=="level" and _can_level(guided)!=ghost.visible:refresh_ghost()
+	if goal=="level" and _can_level(guided)!=ghost.requested():
+		refresh_ghost()
+		return
+	_position_ghost()
+
+func _position_ghost() -> void:
 	if guided.is_empty() or not ghost.visible:return
 	var pose: Transform3D = game.runtime.node(guided).global_transform
 	if goal=="level":
@@ -300,7 +305,7 @@ func refresh_ghost() -> void:
 			if piece!=null:parts.append({"node":piece,"pose":_pose(id,key,1.0)})
 		ghost.show_parts(parts,id+"/pull")
 		Target.show_ready(ghost.material,rings[id].stroke==1.0)
-	_follow()
+	_position_ghost()
 
 func supplied(id: String, sid: String) -> void:
 	if rings.has(id) and sid==rings[id].wedge:

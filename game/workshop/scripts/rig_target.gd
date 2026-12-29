@@ -45,6 +45,9 @@ func invalidate() -> void:
 var _requested := false
 var _accessible := true
 
+## Access can hide a valid target without cancelling the machine's request.
+func requested() -> bool:return _requested
+
 func stroke_access(accessible: bool) -> void:
 	_accessible = accessible
 	visible = _requested and _accessible
