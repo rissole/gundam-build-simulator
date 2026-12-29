@@ -40,7 +40,7 @@ class Components extends RefCounted:
 	## The held part's place on its shelf, and the held build's home.
 	var shelf: MeshInstance3D
 	var home: Variant
-	func shelf_place(_uid: String) -> MeshInstance3D:return shelf
+	func shelf_place(_uid: String) -> Dictionary:return {"mesh":shelf.mesh,"at":shelf.global_transform} if shelf!=null else {}
 	func home_full(_build: String) -> bool:return false
 	func set_down_pose(_build: String) -> Variant:return home
 	func selected_uid(_kind: String) -> String:return uid

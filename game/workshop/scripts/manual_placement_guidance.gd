@@ -229,11 +229,12 @@ func _aside(places: Array[Dictionary]) -> bool:
 	var what := str(game.model.assemblies[held].definition) if not held.is_empty() else kind
 	var takes := func(sid):return game.model.slot_definition(str(step.owner),str(sid)).get("accepts" if held.is_empty() else "assembly","")==what
 	if places.any(func(place):return (not held.is_empty() and place.get("build","")==held or place.has("sid") and takes.call(place.sid)) and not place.has("pickup")):return false
-	# What the lit work takes stays in the hands, whatever still keeps it out.
-	if held!=str(step.owner) and objective_slots(step).any(func(sid):return str(game.model.assemblies[step.owner].slots.get(sid,"")).is_empty() and takes.call(sid)):return false
+	# What the lit work takes stays in the hands, whatever still keeps it out or stands before it.
+	var batch := batch_slots(step)
+	if held!=str(step.owner) and batch.any(func(entry):return entry.objective==batch[0].objective and str(game.model.assemblies[step.owner].slots.get(entry.sid,"")).is_empty() and takes.call(entry.sid)):return false
 	var load := machine_load(step)
 	if not load.is_empty() and load.build==held:return false
-	if load.is_empty() and batch_slots(step).is_empty() and not _waits(str(step.owner)):return false
+	if load.is_empty() and batch.is_empty() and not _waits(str(step.owner)):return false
 	return not _back().is_empty() or moves(held)
 
 ## Whether `owner` is a build that waits to be hung up.
@@ -250,13 +251,14 @@ func _back() -> Array[Dictionary]:
 	var held: String = game.held_build()
 	if held.is_empty():
 		var uid: String = game.model.held_item()
-		_moved = uid if game.components.shelf_place(uid)!=null else ""
+		_moved = uid if not game.components.shelf_place(uid).is_empty() else ""
 		if not _moved.is_empty():result.append({"home":uid})
 		return result
 	var owner := str(step.owner)
 	var station := ""
 	if game.components.home_full(held):
-		var wanted := _free_station(owner)
+		# Only what waits for a bench itself needs one kept free.
+		var wanted := _free_station(owner) if _waits(owner) else ""
 		var bench := _bench_of(owner)
 		if bench==null and not wanted.is_empty():bench = game.stations[wanted].get_parent()
 		station = _free_station(held,bench)
@@ -714,10 +716,10 @@ func update() -> void:
 		places.append({"key":_key(placement),"for":placement})
 		if previewed:aimed = places[-1]
 		if placement.has("home") and not placement.has("build"):
-			var shown: MeshInstance3D = game.components.shelf_place(placement.home)
-			places[-1].merge({"point":shown.global_transform*shown.mesh.get_aabb().get_center(),"box":shown.mesh.get_aabb(),"frame":shown.global_transform})
+			var shelf: Dictionary = game.components.shelf_place(placement.home)
+			places[-1].merge({"point":shelf.at*shelf.mesh.get_aabb().get_center(),"box":shelf.mesh.get_aabb(),"frame":shelf.at})
 			if not previewed:
-				_show_component(used,shown.mesh,shown.global_transform,material)
+				_show_component(used,shelf.mesh,shelf.at,material)
 				used += 1
 			continue
 		if placement.has("build"):

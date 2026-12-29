@@ -7,6 +7,8 @@ const Refusal = preload("res://scripts/refusal.gd")
 const Rack = preload("res://scripts/waiting_rack.gd")
 ## Between a build set down and what it lies on.
 const GAP = .002
+## Drawer -> a plate as large as its front, for shelf_place().
+var _fronts: Dictionary = {}
 ## Build -> {key, full, pose} of its last set_down_pose(); no pose until it is asked for.
 var _set_down := {}
 ## How many times a build's home was searched for room (the tests hold it down: with all the
@@ -651,10 +653,18 @@ func shelf_kind(owner: String) -> String:
 func _bare_on_shelf(owner: String) -> bool:
 	return _on_shelf(owner) != null and game.model.assemblies[owner].history.is_empty()
 
-## A part's place on its own shelf, as the shelf shows it, or null: it has none.
-func shelf_place(uid: String) -> MeshInstance3D:
+## A part's place on its own shelf, as the shelf shows it, or its drawer's front: {"mesh","at"}, {} when
+## it has none.
+func shelf_place(uid: String) -> Dictionary:
 	var bin = game.bins.get(game.model.items.get(uid,{}).get("kind",""))
-	return bin.get_node_or_null("ShelfPart") if bin is Node3D and bin.is_visible_in_tree() else null
+	if not bin is Node3D or not bin.is_visible_in_tree():return {}
+	var shown: MeshInstance3D = bin.get_node_or_null("ShelfPart")
+	if shown != null:return {"mesh":shown.mesh,"at":shown.global_transform}
+	if not bin.has_meta("front"):return {}
+	if not _fronts.has(bin):
+		_fronts[bin] = BoxMesh.new()
+		_fronts[bin].size = Vector3(bin.get_meta("front").x,bin.get_meta("front").y,.012)
+	return {"mesh":_fronts[bin],"at":bin.global_transform*Transform3D(Basis.IDENTITY,Vector3(0,0,.276))}
 
 ## The shelf a build's bare first piece stands on, or null when it is anywhere else.
 func shelf_of(owner: String) -> Node3D:

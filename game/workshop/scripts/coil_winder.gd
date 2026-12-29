@@ -509,8 +509,8 @@ func _on_rack() -> Dictionary:
 	if not swap:build = carried()
 	if build.is_empty():return {}
 	if game.model.items.has(build):
-		var shelf: MeshInstance3D = game.components.shelf_place(build)
-		return {} if shelf == null else {"build":build,"swap":false,"box":shelf.mesh.get_aabb(),"at":shelf.global_transform,"mesh":shelf.mesh}
+		var place: Dictionary = game.components.shelf_place(build)
+		return {} if place.is_empty() else {"build":build,"swap":false,"box":place.mesh.get_aabb(),"at":place.at,"mesh":place.mesh}
 	# A bare piece's place is measured for the finished one it doesn't yet fill.
 	var box: AABB = _look(build).get_aabb() if swap else SolidHandling.bounds(game.bodies[build])
 	var at: Variant = Rack.stand(build,box) if Rack.has(build) else game.components.set_down_pose(build)
