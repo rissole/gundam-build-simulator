@@ -430,3 +430,39 @@ def keys():
             for obj in (block,lead):
                 cut(obj,drum((x,y+t*30,z),7,150,n=12))
         part(uid)
+
+
+def cartridges():
+    for i,s in enumerate(sides,1):
+        x = 660*s
+        base = Vector((x,500,-250))
+        tilt = Matrix.Rotation(-atan2(20,470),4,'X')
+        def at(d,dx=0,dy=0):
+            return base + tilt@Vector((dx,dy,d))
+        for d in (0,hypot(470,20)):
+            p = at(d)
+            drum(p,55,66,F,36,4,28,X)
+            drum(p,36,72,B,25,2,24,X)
+            drum(p,25,80,S,21,1,24,X)
+        drum(at(143),47,190,F,0,4,24,tilt)
+        drum(at(64),49,22,S,0,2,24,tilt)
+        drum(at(80),48,6,O,0,0,24,tilt)
+        drum(at(238),50,26,S,0,2,24,tilt)
+        drum(at(258),46,14,G,20,2,24,tilt)
+        drum(at(268),40,6,B,20,1,24,tilt)
+        drum(at(340),20,180,C,0,1,24,tilt)
+        drum(at(404),32,24,S,20,2,8,tilt)
+        box(at(166,0,46),(40,10,104),G,2,tilt)
+        box(at(160,0,52),(24,6,54),S,1,tilt)
+        for d in (141,179):
+            drum(at(d,0,55),5,5,G,0,0,6,tilt@Y)
+        box(at(277,0,-44),(18,11,286),S,1,tilt)
+        box(at(235,0,-45),(25,13,39),F,2,tilt)
+        box(at(233,0,-52),(14,2,7),O,0,tilt)
+        part(f'PV-330__{i:03}')
+        for j,(y,z) in enumerate(((500,-250),(520,220))):
+            drum((x,y,z),20,120,C,0,1,20,X)
+            drum((x+58*s,y,z),27,4,S,0,1,16,X)
+            drum((x-58*s,y,z),25,4,O,13,0,16,X)
+            drum((x+59*s,y,z),11,2,G,0,0,6,X)
+            part(f'PV-P40120__{(i-1)*2+j+1:03}')
