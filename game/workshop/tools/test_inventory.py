@@ -484,8 +484,6 @@ STAGED = {
     'chest_base_down_input_test': 'chest_base',
     'mount_deck_test': 'chest_mounts',
     'chest_ribs_crane_input_test': 'chest_ribs',
-    'chest_ribs_knees_input_test': 'chest_ribs',
-    'chest_ribs_head_input_test': 'chest_ribs',
     'chest_ribs_hoist_input_test': 'chest_ribs',
     'chest_knees_hoist_input_test': 'chest_ribs',
     'chest_spine_hoist_input_test': 'chest_ribs',
