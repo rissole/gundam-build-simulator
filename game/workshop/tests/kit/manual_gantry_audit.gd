@@ -7,7 +7,7 @@ const Fronts=preload("res://tests/kit/manual_fronts.gd")
 const Layout=preload("res://scripts/hangar_layout.gd")
 ## Every load whose lane passes the upper leaves: the robot's modules, and the thigh
 ## plates that go on the docked left leg at the gantry.
-const CROSSINGS=["outer_cheek","rear_inner_plate","rear_outer_plate","pelvis","chest","core","backpack","left_arm","right_arm","left_pauldron","right_pauldron","head_baseplate","head_left","head_right","head_top","head_crown"]
+const CROSSINGS=["outer_cheek","rear_inner_plate","rear_outer_plate","front_plate","pelvis","chest","core","backpack","left_arm","right_arm","left_pauldron","right_pauldron","head_baseplate","head_left","head_right","head_top","head_crown"]
 class Crane extends "res://scripts/service_crane.gd":
 	func _refresh() -> void:pass
 	func _guide() -> CraneParticipant:return null # No live receiver motion in a manual fixture.

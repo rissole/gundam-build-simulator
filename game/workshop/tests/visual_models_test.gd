@@ -41,6 +41,9 @@ func run() -> void:
 	expect(PLATES.all(func(part):return thigh.values().any(func(node):return node.extras.get("part_id","") == part)),"the five thigh plates are found by part number")
 	expect(thigh.values().all(func(node):return not str(node.extras.get("merge_group","")).is_empty()),"every thigh instance carries its merge group")
 	expect(Models.attachments(data,"left_leg").all(func(entry):return entry.source != "thigh-armour-left") and data.instances["LG-200__001"].source == "thigh-armour-left","the left leg's thigh armour is all fitted parts, none of it drawn at docking")
+	# A drawn attachment to build, merge and sync below: pieces of both merge groups.
+	var attached: Array = [{"id":"thigh-sample","source":"thigh-armour-left","assembly":"left_leg","milestone":"structural_ready","parent_assembly":"pelvis","frame":"source","slot":"spar",
+		"nodes":["LG-200__001","S-24090__001","S-36140__001","W-36__001","H-24090__001","H-24090__002"]}]
 	var right: Array = Models.attachments(data,"right_leg")
 	var lefts: Array = Models.attachments(data,"left_leg")
 	# Left armour fitted as real parts has left the left attachment only.

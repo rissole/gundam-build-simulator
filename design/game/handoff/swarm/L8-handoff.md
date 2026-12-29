@@ -39,4 +39,7 @@ state `left_leg_plated` is the hanging leg with everything but this plate.
 ## Open
 
 - The right leg's LG-200 is still drawn at docking, mirrored. The plate isn't symmetrical, so it needs its own number.
+- The S-36140 drawer card shows its head beside its shank. `leg_source_geometry.gd` `_axis_basis` has no case for
+  "z", so it draws such tubes upright. In play these screws come from their GLB. A fix there also turns the rings of
+  the hip's lifting lugs (PV-C-LIFT, no GLB), which are accepted, so it waits for a decision.
 - Playtest questions and new text are in the report to the coordinator.
