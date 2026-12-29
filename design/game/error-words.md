@@ -11,6 +11,7 @@ not both. The shared ones are constants in `game/workshop/scripts/refusal.gd`.
 | An earlier part is missing | … first ("Washer first") |
 | A build or a step is unfinished | Finish the … |
 | The part can't get in from where you stand | Wrong side |
+| The right part, held back to front or upside down | Wrong way round |
 | Its place is round the back of the work on a workbench: turning the work shows it / no turn does from here / another place for the part is in sight | Wrong side / Step along the bench / Aim at the glow |
 | Something loose or on wheels is in the way | Move the … |
 | Something fixed is in the way / a fitted part holds the control | Blocked by the … / Held by the … |
