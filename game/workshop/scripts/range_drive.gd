@@ -7,10 +7,13 @@ const LABELS = {
 	"pull":"Pull the yellow knob", "fold":"Fold the mast base",
 	"release":"Pull the yellow knob", "lift":"Lift the mast base",
 	"aim":"Turn the yellow screw", "spin":"Spin the prism ring",
+	"seat":"Slide the housing onto the mast", "unlock":"Pull the yellow knob",
+	"lower_mast":"Lower the mast", "unlatch":"Pull the yellow knob",
+	"raise_mast":"Lift the mast", "shelve":"Carry the finder to aisle 6",
 }
-const PULL = ["pull","release"]
-const UP = ["raise","lift"]
-const DOWN = ["lower","fold"]
+const PULL = ["pull","release","unlock","unlatch"]
+const UP = ["raise","lift","raise_mast"]
+const DOWN = ["lower","fold","lower_mast"]
 var pivot: Vector3
 var swing_parts := {}
 var rebound := 0.0
@@ -36,7 +39,7 @@ func inclination() -> float:
 	if cmd=="press":return maxf(rebound,amount*.45)
 	if cmd in UP:return 1.0-amount
 	if cmd in DOWN:return amount
-	if cmd=="release" or (made.has("lower") and not made.has("raise")):return 1
+	if cmd in ["release","unlatch"] or (made.has("lower") and not made.has("raise")):return 1
 	return rebound
 
 func pose(sid: String) -> Transform3D:
@@ -49,10 +52,11 @@ func pose(sid: String) -> Transform3D:
 	if family=="HD-670":
 		frame = frame.scaled_local(Vector3(1-.54*pull,1,1))
 		frame.origin.x += .004*pull
-	if swing_parts.has(sid):frame = _rotate(frame,pivot,Vector3.RIGHT,inclination()*PI/2)
+	if swing_parts.has(sid) or family=="HD-663":frame = _rotate(frame,pivot,Vector3.RIGHT,inclination()*PI/2)
 	return frame
 
 func show_motion() -> void:
+	_flex()
 	super()
 	# The long spring arm turns with the fork. The short leg stays against the foot.
 	for family in ["HD-665-R","HD-665-L"]:
@@ -69,22 +73,28 @@ func show_motion() -> void:
 func direction(cmd: String) -> Vector3:
 	if cmd in ["aim","spin"]:return Vector3.ZERO
 	if cmd in PULL:return Vector3.RIGHT
+	if cmd=="seat":return (OPTICAL_CENTRE-SIDE).normalized()
 	var tangent := (Vector3.BACK+Vector3.DOWN).normalized()
 	return -tangent if cmd in UP else tangent
 
 func controls() -> Array[Dictionary]:
 	var cmd := pending()
-	if not _on_stand() or cmd.is_empty() or falling:return []
+	if not _on_stand() or cmd in ["","shelve"] or falling:return []
 	var knob := cmd in PULL
-	var family: String = {"aim":"HD-692","spin":"HD-688"}.get(cmd,"HD-672" if knob else "HD-666")
+	var mast := cmd in ["lower_mast","raise_mast"]
+	var family: String = {"aim":"HD-692","spin":"HD-688","seat":"HD-694","lower_mast":"HD-694","raise_mast":"HD-694"}.get(cmd,"HD-672" if knob else "HD-666")
 	var node := _mesh(seats[family][0])
 	if node==null:return []
 	var point := node.global_position
-	if not knob and cmd not in ["aim","spin"]:
+	if not knob and not mast and cmd not in ["aim","spin","seat"]:
 		point = game.runtime.node(ID).to_global(pivot+Vector3.UP.rotated(Vector3.RIGHT,inclination()*PI/2)*.08)
 	var extra := {"allowed":[game.assembly_node(ID)],"on_build":ID,"on_work":true,
 		"point":point,"manual_command":cmd,"input":"drag"}
-	var label: String = {"aim":"Yellow screw","spin":"Prism ring"}.get(cmd,"Yellow knob" if knob else "Mast base")
+	var label: String = {"aim":"Yellow screw","spin":"Prism ring","seat":"Housing","lower_mast":"Mast","raise_mast":"Mast"}.get(cmd,"Yellow knob" if knob else "Mast base")
+	if knob:extra.drag_verb = "Pull"
+	if mast:
+		extra.allow_body_hit = true
+		extra.drag_verb = "Lift" if cmd in UP else "Lower"
 	return [control_entry(node,cmd+":"+ID,label,.05,extra)]
 
 func action_error(action: String) -> String:
@@ -105,7 +115,16 @@ func released(cmd: String) -> void:
 	show_motion()
 
 func physics(delta: float) -> void:
-	if game.paused or not _on_stand():return
+	if game.paused or triggers.is_empty():return
+	if not _on_stand():
+		if pending()=="shelve" and stored():work(ID,"shelve")
+		return
+	if pending()=="shelve":
+		phase = fmod(phase+delta*3,TAU)
+		for family in ["HD-688","HD-689","R-30","HD-626"]:
+			var sid: String = seats[family][0]
+			var part := _mesh(sid)
+			if part!=null:part.transform = pose(sid)
 	var count: int = game.runtime.node(ID).get_child_count()
 	if count!=coated_count:
 		coated_count = count
@@ -169,7 +188,12 @@ func _optical_pose(frame: Transform3D, family: String) -> Transform3D:
 	if family in ["HD-688","HD-689","R-30"]:
 		frame = _rotate(frame,pivot+OPTICAL_CENTRE+Vector3.LEFT*.048,Vector3.BACK,turn)
 	if family=="HD-626":frame = _rotate(frame,frame.origin,Vector3.BACK,-turn*54/14)
-	return frame.translated(-pivot-OPTICAL_CENTRE).rotated(Vector3.RIGHT,-PI/2).translated(pivot+SIDE)
+	if made.has("seat"):return frame
+	var progress := amount if cmd=="seat" else 0.0
+	var path := SIDE.lerp(OPTICAL_CENTRE,progress)
+	# Pass over the block before dropping into the four bolt holes.
+	path.y += .15*sin(PI*progress)
+	return frame.translated(-pivot-OPTICAL_CENTRE).rotated(Vector3.RIGHT,-PI/2*(1-progress)).translated(pivot+path)
 
 func _glass() -> void:
 	for family in GLASSES:
@@ -240,3 +264,21 @@ func _sight() -> void:
 	if pending()=="spin":offset = Vector3.RIGHT.rotated(Vector3.UP,amount*TAU)*.02
 	spot.position = offset+Vector3.UP*.004
 	beam.position = offset+Vector3.UP*.014
+
+# Handles of the 112 mm bow, sampled every nine degrees from range.py bend().
+const HANDLES = [.069864,.084771,.093774,.099081,.10159,.101138,.098667,.095615,.092303,.088893,.085463]
+
+func _flex() -> void:
+	var lead := _mesh(seats["HD-663"][0])
+	if lead==null:return
+	if lead.material_override==null:
+		var green := ShaderMaterial.new()
+		green.shader = preload("res://scripts/range_lead.gdshader")
+		green.set_shader_parameter("hinge",pivot-super.pose(seats["HD-663"][0]).origin)
+		green.set_shader_parameter("home_handle",HANDLES[0])
+		lead.material_override = green
+		lead.extra_cull_margin = .15
+	var t := inclination()*10
+	var i := mini(9,floori(t))
+	lead.material_override.set_shader_parameter("swing",t*PI/20)
+	lead.material_override.set_shader_parameter("handle",lerpf(HANDLES[i],HANDLES[i+1],t-i))

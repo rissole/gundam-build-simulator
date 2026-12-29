@@ -6299,3 +6299,39 @@ New drawer cards and part names, also used by the standard Fit rows with a count
 - L-06012 · M6×12 low screw, HD-649 · Lamp carrier, OR-164 · Wiper 164, HD-654 · Lamp ring cable, HD-651 · Camera lamp strip, HD-652 · Reflector, HD-653 · Light guide, HD-655 · Lamp rim
 - HD-657 · Pillar, HD-656 · Signal board, HD-650 · Turning cable, HD-659 · Cable plug
 - L-06016 · M6×16 low screw, OR-169 · Round seal 169, HD-658 · Camera rear cap
+
+## Folding range finder
+
+Load **Range finder** (`./play.command -- --stage=head_range`). Go to the **Range finder** chapter. STEP 1 OF 11 opens on load. These questions await play.
+
+New stage and chapter title “Range finder”. New stage description “Build the range finder and try the folding mast.” The first piece uses E Carry, as does the finished finder. The shelf click uses the usual placement prompt. New refusals use the current control row, “Fit the [part]” with the part name or “Fit the finder parts”. Existing “Hands full” and “Still moving” still apply.
+
+| Go to | Judge | New goal, control rows and prompts |
+|---|---|---|
+| STEP 1 OF 11 · Range finder foot with its socket | Does the light lead you from the foot drawer to a free stand? | Hang the foot on a free stand. Fit the socket, ring and buffers. |
+| STEP 2 OF 11 · Hinge | Does the fork spring back when you release a short press? | Pin the mast base and press it down. / Press the mast base / Mast base · Drag Press |
+| STEP 3 OF 11 · Catch | Can you tell when the catch seats in each position? | Lower the base and fit the catch. Lift the base, pull the knob and fold the base. / Lower the mast base / Lift the mast base / Pull the yellow knob / Fold the mast base / Mast base · Drag Lower, Drag Raise, Drag Fold. Yellow knob · Drag Pull |
+| STEP 4 OF 11 · Mast | Does scroll zoom let you tell the eight screw seats apart? | Lift the mast base. Scroll to zoom in on the clamp screws. / Pull the yellow knob / Lift the mast base / Mast base · Drag Lift |
+| STEP 5 OF 11 · Sender | Can you see the two glasses settle in turn? | Drop the glasses and spacers into the sender tube. |
+| STEP 6 OF 11 · Receiver | Can you see the workshop turn red through the open tube before fitting the catcher? | Fit the glass and red filter in the receiver tube. |
+| STEP 7 OF 11 · Lens plate, and aiming | Can you see the spot enter the ring from the yellow screw? | Fit the lens plate. Turn the yellow screw to centre the spot. / Turn the yellow screw / Yellow screw · Drag Aim |
+| STEP 8 OF 11 · Turning prism | Does the glint follow your finger as the spot circles? | Fit the prism and spin the toothed ring. / Spin the prism ring / Prism ring · Drag Spin |
+| STEP 9 OF 11 · Range finder housing and cables | Can you tell where each short cable goes? | Fit the housing and wire the board. |
+| STEP 10 OF 11 · Window | Can you still see the glass behind the dark window? | Seal the window and screw on the frame. |
+| STEP 11 OF 11 · Range finder on its mast, and a first swing | Does the mast sink if you let go halfway up? | Seat the housing and fit the bolts. Fold and lift the mast, then carry the finder to aisle 6. / Slide the housing onto the mast / Pull the yellow knob / Lower the mast / Pull the yellow knob / Lift the mast / Carry the finder to aisle 6 / Housing · Drag Seat. Yellow knob · Drag Pull. Mast · Drag Lower, Drag Lift |
+| STEP 11 OF 11 · Range finder on its mast, and a first swing | Can you see the prism turn after the mast locks upright? | |
+| STEP 11 OF 11 · Range finder on its mast, and a first swing | Can you find the open shelf across from the eye while carrying the finder? | |
+
+New drawer cards and part names, also used in fit prompts and manual parts lists
+
+- HD-661 · Range finder foot, HD-662 · Socket, HD-664 · Buffer
+- HD-667 · Hinge bush, HD-665-R · Counter-spring, HD-665-L · Counter-spring, HD-666 · Mast base, HD-668 · Hinge pin, R-10 · Spring ring 10
+- HD-671 · Catch sleeve, HD-670 · Mast catch spring, HD-669 · Catch bolt, HD-672 · Mast release knob
+- HD-673 · Mast tube, HD-674 · Rung, HD-675 · Top block
+- HD-676 · Sender tube, HD-677 · Sender glass, HD-678 · Sender spacer, HD-679 · Sender lamp
+- HD-680 · Receiver tube, HD-681 · Receiver glass, HD-682 · Receiver spacer, HD-683 · Filter, HD-684 · Catcher
+- HD-685 · Lens plate, HD-686 · Ball ring, HD-690 · Aiming bracket, HD-691 · Aiming spring, HD-692 · Aiming screw
+- HD-687 · Prism bearing, HD-688 · Prism gear, HD-689 · Prism, R-30 · Spring ring 30
+- HD-694 · Range finder housing, HD-695 · Measuring board, HD-693 · Short cable
+- HD-698 · Front frame, HD-696 · Window seal, HD-697 · Window
+- OR-1502 · Round seal 150, HD-663 · Mast cable, HD-699 · Finder cap

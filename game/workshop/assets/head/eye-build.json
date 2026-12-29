@@ -5874,7 +5874,7 @@
         },
         {
           "title": "Range finder on its mast, and a first swing",
-          "goal": "Bolt the housing to the mast. Fold and lift the mast, then carry the finder to aisle 6.",
+          "goal": "Seat the housing and fit the bolts. Fold and lift the mast, then carry the finder to aisle 6.",
           "slots": [
             "L-06020__HD_range_1_005",
             "L-06020__HD_range_1_006",
@@ -5888,6 +5888,16 @@
           ],
           "view": "components",
           "objectives": [
+            {
+              "op": "operate",
+              "machine": "range_drive",
+              "command": "seat",
+              "completed_by": {
+                "machine": "range_drive",
+                "owner": "@self",
+                "turned": "seat"
+              }
+            },
             {
               "op": "fit",
               "slots": [
@@ -5921,6 +5931,56 @@
                 "L-06016__HD_range_1_007",
                 "L-06016__HD_range_1_008"
               ]
+            },
+            {
+              "op": "operate",
+              "machine": "range_drive",
+              "command": "unlock",
+              "completed_by": {
+                "machine": "range_drive",
+                "owner": "@self",
+                "turned": "unlock"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "range_drive",
+              "command": "lower_mast",
+              "completed_by": {
+                "machine": "range_drive",
+                "owner": "@self",
+                "turned": "lower_mast"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "range_drive",
+              "command": "unlatch",
+              "completed_by": {
+                "machine": "range_drive",
+                "owner": "@self",
+                "turned": "unlatch"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "range_drive",
+              "command": "raise_mast",
+              "completed_by": {
+                "machine": "range_drive",
+                "owner": "@self",
+                "turned": "raise_mast"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "range_drive",
+              "command": "shelve",
+              "completed_by": {
+                "machine": "range_drive",
+                "owner": "@self",
+                "turned": "shelve"
+              }
             }
           ],
           "diagram_views": [
@@ -6040,7 +6100,13 @@
         "release": "HD-672__HD_range_1_001",
         "lift": "HD-672__HD_range_1_001",
         "aim": "HD-692__HD_range_1_001",
-        "spin": "HD-626__HD_range_1_001"
+        "spin": "HD-626__HD_range_1_001",
+        "seat": "L-06020__HD_range_1_004",
+        "unlock": "L-06016__HD_range_1_008",
+        "lower_mast": "L-06016__HD_range_1_008",
+        "unlatch": "L-06016__HD_range_1_008",
+        "raise_mast": "L-06016__HD_range_1_008",
+        "shelve": "L-06016__HD_range_1_008"
       }
     }
   },
