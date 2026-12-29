@@ -32,18 +32,18 @@ func named() -> String:return "CHEST_RIBS_HOIST_INPUT"
 
 ## The first one hooked on the deck, the chain still slack: full hands leave it there, a save brings it back there.
 func fetch() -> void:
-	if not first:
-		await super()
-		# A right knee at a left one's place.
-		if hoist.load_uid=="CH-204-R__001":expect((await asks("CH-204-L__001",before("CH-204-L__001"))).contains("Wrong side"),"the other side's place says so: "+shown().replace("\n"," / "))
-		return
+	if first:await kept_on_deck()
+	await super()
+	# A right knee at a left one's place.
+	if hoist.load_uid=="CH-204-R__001":expect((await asks("CH-204-L__001",before("CH-204-L__001"))).contains("Wrong side"),"the other side's place says so: "+shown().replace("\n"," / "))
+
+func kept_on_deck() -> void:
 	var at: Transform3D=hoist._stands(uid)
 	await stood(at.origin,Vector3.LEFT,at.origin.y+hoist._reach(uid));await hook_on(beside())
 	await stood_behind();expect(asked()==["pump"],"hooked on the deck, the handle glows: "+str(asked()))
 	if hoist.load_uid==uid:await full_hands();await loaded_again()
 	if hoist.load_uid==uid:await aim("unhook:",eyes,beside());await driver.tap(KEY_E);await frames(5)
 	expect(trolley.holders.has(uid) and hoist.load_uid.is_empty(),"with empty hands it is the trolley's again: "+shown())
-	await super()
 
 func full_hands() -> void:
 	var place: Dictionary=hoist._place.duplicate()
