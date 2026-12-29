@@ -118,6 +118,7 @@ def cut(obj,*tools):
         bpy.context.view_layer.update()
         old = obj.data
         obj.data = D.meshes.new_from_object(obj.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+        obj.modifiers.remove(mod)
         D.meshes.remove(old)
         pieces.remove(cutter)
         D.objects.remove(cutter, do_unlink=True)
@@ -338,3 +339,48 @@ def export():
     bpy.ops.export_scene.gltf(filepath=str(OUT.parent/'hip-pv01-waist.glb'),use_selection=True,
         export_all_vertex_colors=False,export_extras=True,export_vertex_color='ACTIVE',export_yup=True,export_cameras=False,
         export_format='GLB',export_animations=False)
+
+
+def drive():
+    # Compact offset gearbox above the output wheel, motor alongside.
+    gear(810,-364,18,.5)
+    drum((810,0,-364),117,36,S,42,2,36)
+    drum((810,0,-367),41,50,G,0,3,20)
+    drum((810,0,-339),56,14,B,0,2,20)
+    case = box((886,0,-308),(290,304,48),F,6,corner=34)
+    motor = box((905,0,-258),(252,278,52),F,6,corner=46)
+    for x in (770,1010):
+        for y in (-120,120):
+            cut(case,drum((x,y,-307),14,70,n=12))
+            drum((x,y,-247),25,74,F,14,2,16)
+            cut(motor,drum((x,y,-258),26,80,n=16))
+    drum((904,0,-223),105,18,G,0,3,28)
+    drum((904,0,-212),97,4,S,0,1,28)
+    drum((904,0,-209),79,2,F,0,0,28)
+    for x,y in circle(87,6):
+        drum((904+x,y,-208),6,4,G,0,0,6)
+    box((1018,0,-407),(32,164,150),F,5,corner=10)
+    drum((960,0,-408),64,92,G,0,4,20,X)
+    drum((965,0,-408),55,86,F,0,4,20,X)
+    box((1029,0,-267),(8,90,24),O,2)
+    part('PV-301__001')
+
+
+def stops():
+    for kind, width, depth, h, pitch, bore in [('302',140,140,100,40,14),('314',200,60,80,60,7)]:
+        for i in (1,2):
+            uid = f'PV-{kind}__{i:03}'
+            _, (x,y,z) = source(uid)
+            sign = 1 if y>0 else -1
+            if kind=='302':
+                # The inner corner follows the stationary race.
+                body = box((x,y+sign*9,z),(width,depth-18,h),F,4,corner=11)
+                cut(body,drum((0,0,z),653,120,n=80))
+            else:
+                body = box((x,y,z),(width,depth,h),F,4,corner=8)
+            for j in sides:
+                p = (x+j*pitch,y,z)
+                cut(body,drum(p,bore,h+20,n=16))
+            box((x,y+sign*(depth/2-2),z),(width-22,8,h-18),T,2)
+            box((x,y+sign*(depth/2+2),z),(24,1,h-26),O)
+            part(uid)
