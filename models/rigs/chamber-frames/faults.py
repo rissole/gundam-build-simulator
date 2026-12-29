@@ -15,8 +15,14 @@ def test(folder, name, node):
     files = [file for file in c.FILES if (path/(file+".glb")).read_bytes() != (folder/(file+".glb")).read_bytes()]
     assert len(files) == 1, (name, files)
     file, = files
-    models = c.load(path, bad, files)
-    m = models[file]
+    # Structural faults exercise the loader itself. For the other variants
+    # read the GLB directly and call the relevant geometry check once.
+    if name in {"wrong_name", "moved_origin", "forbidden_paint", "too_many_triangles",
+                "floating_solid", "open_solid", "coplanar_paints"}:
+        c.load(path, bad, files)
+        return list(bad.lines())
+    m = {key: c.Mesh(data["faces"], data["painted"])
+         for key, data in c.read(path/(file+".glb")).items()}
     if name == "heavy_collar":
         mass, centre = c.F.balance("body")
         parts = [c.finger_at(m[key], b, pin) for b in c.FINGERS
