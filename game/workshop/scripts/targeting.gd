@@ -420,7 +420,7 @@ func _part_first(scored: Array[Dictionary], chosen: int) -> int:
 
 ## Aimed at and ready for the part in hand; then aimed at and highlighted by the
 ## manual (`cued`); then, hidden or out of the aim, where the part is `meant` for:
-## the step's own part or one in both hands still comes round by a click or hears its
+## the step's own part or one in both hands gets the turn cue or its own
 ## machine's reason, not another hole's; then anything else aimed at; the rest.
 static func connection_rank(aimed: bool, ready: bool, cued: bool, meant: bool) -> int:
 	if aimed and ready:return 0

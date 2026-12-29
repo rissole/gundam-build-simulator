@@ -4,6 +4,7 @@ extends WorkshopEquipment
 ## under the fuel ring's teeth. A jacket or a liner stands upside down on the bed for its seals, and
 ## the air swirler is put together there.
 const FinishedCopy = preload("res://scripts/finished_copy.gd")
+const Masks = preload("res://scripts/render_masks.gd")
 const RigTarget = preload("res://scripts/rig_target.gd")
 const FIRST := "booster_chamber_1"
 const SECOND := "booster_chamber_2"
@@ -258,7 +259,7 @@ func _arrowhead() -> MeshInstance3D:
 			for i in ([0,1,2,0,2,3] if up*half > 0.0 else [0,2,1,0,3,2]):sheet.add_vertex(quad[i])
 	made.name = "TurnArrowhead"
 	made.mesh = sheet.commit()
-	made.layers = 0
+	Masks.set_layers(made,0)
 	return made
 
 ## Where round the chamber the turn starts, for the side the player is on.

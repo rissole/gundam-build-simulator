@@ -1,6 +1,7 @@
 extends Node
 ## Derived rendering for one rigid frame. Originals retain identity, collision and
 ## outline geometry; only their render layers change. No gameplay state lives here.
+const Masks = preload("res://scripts/render_masks.gd")
 const CELL_SIZE = 1.0
 const MAX_MEMBERS = 16
 const PROXY_META = "assembly_render_proxy"
@@ -78,14 +79,14 @@ func refresh() -> void:
 		if not child is MeshInstance3D or child.has_meta(PROXY_META) or child.has_meta("pickup_outline"):continue
 		if child.mesh == null or excluded.has(child):continue
 		if child.has_meta(SEPARATE_META):
-			if child.has_meta("unbatched_layers"):_set_layers(child,child.get_meta("unbatched_layers"))
+			if child.has_meta("unbatched_layers"):Masks.set_layers(child,child.get_meta("unbatched_layers"))
 			continue
 		live[child.get_instance_id()] = true
 		if not child.has_meta("unbatched_layers"):child.set_meta("unbatched_layers",child.layers)
 		# Unsupported individual effects remain separate. Authored visibility is
 		# maintained by enclosure logic, not overridden by the batching system.
 		if not child.visible or child.material_overlay != null or child.material_override != null or _has_surface_overrides(child):
-			_set_layers(child,child.get_meta("unbatched_layers"))
+			Masks.set_layers(child,child.get_meta("unbatched_layers"))
 			continue
 		var group := str(child.get_meta(MERGE_META,""))
 		var place: String = "merge="+group if not group.is_empty() else ""
@@ -107,7 +108,7 @@ func refresh() -> void:
 		for start in range(0,members.size(),limit):
 			var pieces: Array = members.slice(start,start+limit)
 			if pieces.size() < 2:
-				for piece in pieces:_set_layers(piece,piece.get_meta("unbatched_layers"))
+				for piece in pieces:Masks.set_layers(piece,piece.get_meta("unbatched_layers"))
 				continue
 			var key: String = cell+":"+str(start/limit)
 			var signature: Array = []
@@ -125,17 +126,6 @@ func refresh() -> void:
 	# Frames process only while merge work is queued or running.
 	set_process(busy())
 
-static func _set_layers(piece: MeshInstance3D, layers: int) -> void:
-	if piece.layers == layers:return
-	# Godot 4.7.2 Forward+ does not unpair lights when changing live geometry
-	# masks (godotengine/godot#121989, fixed upstream in #122064). Temporarily
-	# withdraw this render instance before changing its mask, then restore it.
-	# Do not hide the Node: enclosure visibility and child outlines must survive.
-	var live := piece.is_inside_tree()
-	if live:RenderingServer.instance_set_visible(piece.get_instance(),false)
-	piece.layers = layers
-	if live:RenderingServer.instance_set_visible(piece.get_instance(),piece.is_visible_in_tree())
-
 static func _has_surface_overrides(mesh: MeshInstance3D) -> bool:
 	for surface in mesh.get_surface_override_material_count():
 		if mesh.get_surface_override_material(surface) != null:return true
@@ -145,7 +135,7 @@ func _discard(key: String) -> void:
 	if not groups.has(key):return
 	var group: Dictionary = groups[key]
 	for piece in group.pieces:
-		if is_instance_valid(piece):_set_layers(piece,piece.get_meta("unbatched_layers"))
+		if is_instance_valid(piece):Masks.set_layers(piece,piece.get_meta("unbatched_layers"))
 	if is_instance_valid(group.proxy):
 		group.proxy.hide()
 		group.proxy.queue_free()
@@ -168,7 +158,7 @@ func _process(_delta: float) -> void:
 			proxy.cast_shadow = group.pieces[0].cast_shadow
 			frame.add_child(proxy)
 			group.proxy = proxy
-			for piece in group.pieces:_set_layers(piece,0)
+			for piece in group.pieces:Masks.set_layers(piece,0)
 		job = {}
 	while not pending.is_empty():
 		var key: String = pending.pop_front()
