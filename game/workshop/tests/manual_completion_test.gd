@@ -225,7 +225,7 @@ func run() -> void:
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("pump"):pump.pumps[owner]={"made":{"spin":true,"lock":true,"invert":true}}
 	var pedal=machine(preload("res://scripts/pedal_bench.gd"),"pedal_bench")
-	for command in pedal.real.LABELS:pedal.real.made[command]=true
+	for command in pedal.LABELS:pedal.made[command]=true
 	var latch=machine(preload("res://scripts/mount_latch.gd"),"mount_latch")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("latch"):latch.mounts[owner]={"made":{"pull":true,"push":true,"test":true,"free":true,"shut":true}}

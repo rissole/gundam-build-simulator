@@ -14,5 +14,5 @@ func run() -> void:
 		expect(progress.tracked().get("owner") == "power_core","the core chapter is clear")
 		game.free()
 	var passed := checks.all(func(c):return c.passed)
-	print("PEDAL_STAGE ","PASS" if passed else "FAIL")
+	print("PEDAL_STAGE ","PASS " if passed else "FAIL ",checks.size()," checks")
 	quit(0 if passed else 1)

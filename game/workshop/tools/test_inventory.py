@@ -97,6 +97,7 @@ ROUTINE = (
     'pedal_finish_test',
     'pedal_save_test',
     'pedal_stage_test',
+    'pedal_reload_test',
     'pedal_plate_test', 'pedal_stomp_test',
     'mount_bench_test',  # The first cockpit mount on its workbench stand by real input: its base from the drawer, every piece to both jaws, without a turn.
     'mount_latch_test',  # The rest of the first mount: the cap shuts the slide, the ring pulled and pushed, the cone refused until then, saved open, the test stud pressed in, lifted and freed.
@@ -419,6 +420,7 @@ STAGED = {
     'pedal_finish_test': 'foot',
     'pedal_save_test': 'foot',
     'pedal_stage_test': 'cockpit_pedals',
+    'pedal_reload_test': 'cockpit_pedals',
     'pedal_plate_test': 'foot', 'pedal_stomp_test': 'foot',
     'mount_bench_test': 'foot',
     'mount_latch_test': 'foot',
@@ -615,7 +617,9 @@ CUE_WALKS = {
     'cue_chest_base_legs_2': 'chest_base_legs:10:9999',
     'cue_chest_base_floor_1': 'chest_base_floor:1:9',
     'cue_chest_base_floor_2': 'chest_base_floor:10:9999',
-    'cue_cockpit_pedals': 'cockpit_pedals:1:9999',
+    'cue_cockpit_pedals_1': 'cockpit_pedals:1:4',
+    'cue_cockpit_pedals_2': 'cockpit_pedals:5:10',
+    'cue_cockpit_pedals_3': 'cockpit_pedals:11:9999',
     'cue_chest_mounts_1': 'chest_mounts:1:8',
     'cue_chest_mounts_2': 'chest_mounts:9:16',
     'cue_chest_mounts_3': 'chest_mounts:17:9999',
