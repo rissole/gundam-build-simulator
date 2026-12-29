@@ -5,15 +5,13 @@ extends "res://tests/chest_base_beams_input_test.gd"
 const WORK: Array = [["Rib feet","rib foot",{"ch-201":4}],["Rib knees","rib knee",{"ch-204-r":2,"ch-204-l":2}],["Column head","column head",{"ch-214":1}]]
 var brought: Dictionary
 
-func jobs() -> Array:return WORK.slice(0,1)
-
 func run() -> void:
 	if not await begin("chest_ribs"):finish(named());return
 	hoist=game.equipment.get_equipment("floor_hoist");trolley=game.equipment.get_equipment("parts_trolley")
 	too_low="";off=.6
 	var manual: Array=game.runtime.definition(BASE).manual
 	var next_page: int=manual.find_custom(func(row):return row.title==WORK[0][0])
-	for work in jobs():
+	for work in works():
 		page_title=work[0];part=work[1];brought=work[2];first=true
 		var page: int=manual.find_custom(func(row):return row.title==page_title)
 		var supplied: Array=[]
@@ -29,6 +27,9 @@ func run() -> void:
 		expect(game.manual_progress.status(BASE,page)=="done",page_title+" is done")
 	expect(game.model.integrity_errors().is_empty(),"the model holds")
 	finish(named())
+
+## The knees and the spine's head have tests of their own (chest_knees_, chest_spine_hoist_input_test.gd).
+func works() -> Array:return WORK.slice(0,1)
 
 func named() -> String:return "CHEST_RIBS_HOIST_INPUT"
 

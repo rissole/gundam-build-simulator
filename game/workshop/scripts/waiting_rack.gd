@@ -126,7 +126,7 @@ func offered() -> String:
 func carried() -> String:
 	var build: String = game.held_build()
 	if build.is_empty():return game.model.held_item() if _moved(game.model.held_item()) else ""
-	if _moved(build) and not has(build):return build
+	if game.components.finished_rest(build)!=null or (_moved(build) and not has(build)):return build
 	return build if has(build) and offered().is_empty() else ""
 
 ## What the carried build's own place takes or offers, {} when nothing:

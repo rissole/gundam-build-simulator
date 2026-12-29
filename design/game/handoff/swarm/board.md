@@ -5,7 +5,9 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## Current shift
 
-**State of 30 December, 07:15 AEDT.** Main is at **merge 51 `21651e1d`**. Since merge 46: 47 the booster injectors, 48 the boosters' air casing and engine pipes, 49 the four cockpit mounts, 50 real models for the waist's parts, 51 the chest's ribs and spine. Each was green in its full run and its long build test on the merged state, and reviewed. **The web build is still `471837d8`** (28 Dec): a new one drops old saves, so the user decides when.
+**State of 30 December, 10:00 AEDT.** Main is at **merge 54 `effa1927b`**. Since merge 51: 52 the arm mast with the three floor moves, 53 the front thigh plate with the beam braces, 54 the robot's running eye and its range finder. Each was green in its full run and its long build test on the merged state, and reviewed. **The web build is still `471837d8`** (28 Dec): a new one drops old saves, so the user decides when.
+
+**The robot still wears blocks for the chest, power core, backpack, both arms and head.** User, 30 Dec: "part of the build process should be getting it into the robot", and "you can wait for their build process to be complete first". So every section's build ends with it going onto the robot, and no stand-in is swapped for looks before that. **The power core comes first.** Say in every report which sections are still blocks.
 
 **Who works on what (user, 29 Dec: "please move all modelling leads, and workshop leads, and their subagents, to astra effective immediately til 2027. too much claude usage.").** Until 1 January 2027 no Claude agent does modelling or workshop work, reads its briefs or judges it. Reviews, small repairs and extra step lanes run on Astra too. The two Claude step builders (boosters, chest) stay. The coordinator judges Astra's models by eye.
 
@@ -13,19 +15,19 @@ An Astra lead does its whole packet alone and commits on its own branch: `bin/as
 
 | Lane | Worktree, branch | Doing now |
 | --- | --- | --- |
-| CP6, Claude | `CP6`, `swarm/CP6` | Shoulder beam: crane, hand, stands and hoist work; its cue walk next |
-| BPI5, Claude | `BPI5s1`, `swarm/BPI5d` | Booster main valve and the turned chamber: both reviews' findings fixed, crane cases running, then pushed. After that `swarm/BPI5e`: the engine, with `swarm/engine-racks` `e3141570` (stands, plate and beam rack, cart pit; accepted) |
-| SE3, Astra | `SE1`, `swarm/SE1` | Pilot's seat and pedals: review RVS1, four red cases and five picture findings; GitHub's routine in eight parts |
-| HP4, Astra | `HG2`, `swarm/head-range` | The robot's eye (16 pages, green on `swarm/eye` `c7c7b7d6`) and the range finder (11 pages): the last faults of both in the shared drive |
-| FG1, Astra | `FG1`, `swarm/finger` | "Robot finger", the arm's first playable build: 105 pieces, wound closed with a crank |
+| PC2, Astra, **first priority** | `PC1`, `swarm/core-build` | Power core: shell and coils built (345 of 770 pieces), four red cases to mend, now door and heart. Then PC3: near panel, lid, clamp press, pads, and the core into the robot |
+| RVF1, Astra | `RVF1` (review of `swarm/finger` `22273d8e3`) | "Robot finger", 105 pieces, real models: full run and long build test green, only the review is missing |
+| BPI5, Claude | `BPI5s1`, `swarm/BPI5d` | Booster valve and turnover: green on merge 53, takes merge 54, one more pair of runs. Then `swarm/BPI5e`: axles playable locally, joint flange next |
+| CP6, Claude | `CP6`, `swarm/CP6` | Shoulder beam: review RVC3's findings fixed, last local checks, then push. Then the top frame |
+| SE4, Astra | `SE1`, `swarm/SE1` | Seat and pedals: up to date with merge 53, four side effects, serial test run |
 
-**Next into main, in this order:** booster valve and turnover (`swarm/BPI5d`); seat and pedals (`swarm/SE1`); the robot's eye with the range finder (`swarm/head-range`). **Only after the user's yes:** the front thigh plate (`swarm/L8` `a460f198`, green, because of the beam braces) and the hall's floor (`swarm/WS6` `f8c2e8f2`, green: pallet's rest, hip's bed, ankle cradle's rack), and with the floor the arm mast (`swarm/AI1` `bf92ee5b`, green, reviewed).
+**Next into main:** the finger or the booster valve, whichever is ready first; shoulder beam; seat and pedals; the core. Each takes the main of that moment before its last pair of runs.
 
-**Later, in order:** the head's signal box, frame and stand as playable steps (all 253 missing models are in, `swarm/HD1` `cb0b2a16`). The left arm (`swarm/arm-base` `c608db43`: hand joined, five sets still red on surfaces only) after the finger. The parts trolley carries finished builds, once `walk_cart.gd` is in main.
+**Later, in order:** left arm (`swarm/arm-base`: shoulder and closed elbow covers modelled, local only; its old commits hold scratch paths, so push it as one clean commit); the head's signal box, frame and stand as playable steps; the parts trolley for finished builds. **Astra's quota was 41% at 09:56, reserve 20% (user, 30 Dec), reset 5 January 10:33:** the core first, then the left arm and the head.
 
 **Accepted by eye:** the whole hand bench and arm mast, head A outside and its frame, stand and latch, the hand, the forearm's new shape with the shoulder armour, the part pictures on drawers and cards, the pedals, the ribs, the booster turnover, the engine stands and racks, the whole head, the running eye, the seat.
 
-**Open with the user:** closed elbow covers, beam braces and floor moves, on the page "Workshop decisions, 30 December" (asked 30 Dec). **Still to show:** cockpit mounts, ribs, booster turnover, seat, the running eye, the arm with its hand (the head was sent on 30 Dec).
+**Decided by the user, 30 Dec:** elbow covers yes, beam braces yes, all three floor moves yes. **Still to show:** cockpit mounts, booster turnover, seat, the finished finger.
 
 **Follow-ups nobody owns yet:** rigid line parts without a tested way in (AR-360-D, AR-364-B, AR-359-E/F, AR-360-B); the centre plug's bench home; nothing shows drum sling, mast, hoists and carts rated for the 8.28 t arm; at ±25° yaw the waist's lower cartridge eye hits PV-540; the right thigh plate needs its own number.
 
@@ -42,7 +44,7 @@ What a builder has to know from the playtest lane (PT1 to PT15, all on main):
 ### Start here
 
 1. Read this section, then [Dispatch and recovery](../../christmas-swarm-plan.md#dispatch-and-recovery). Check `git worktree list`, `git status` in each worktree, and that no Godot, Blender or agent is running.
-2. **Quota.** The 35% weekly reserve is Codex's only (user, 27 Dec). It read 100% at 00:01 on 29 Dec. Before any Astra job read `~/.local/share/christmas-swarm/status.json`: no launch if `PAUSE` exists, `checkpoint_now` is true or the reading is over 15 minutes old. The probe doesn't run while the Mac sleeps. A lead running in Codex follows `.codex/swarm.md` as well.
+2. **Quota.** The weekly reserve is Codex's only: 20% (user, 30 Dec; 35% before). It read 100% at 00:01 on 29 Dec. Before any Astra job read `~/.local/share/christmas-swarm/status.json`: no launch if `PAUSE` exists, `checkpoint_now` is true or the reading is over 15 minutes old. The probe doesn't run while the Mac sleeps. A lead running in Codex follows `.codex/swarm.md` as well.
 3. **Lanes.** The user has twice asked for five instead of the plan's two (26 and 27 Dec). This Mac's limits: four Blenders, two Godots, three Astra runs. Builders never all stop for look work.
 4. Merging to main when tests, `stage_sequence_test` and a fresh review pass is authorised. The scratch folder is cleared by a restart: keep evidence in `game/workshop/verification/`.
 
@@ -63,15 +65,16 @@ Free worktree: `A4` (merged; keep the two untracked mast pictures). Private, nev
 
 | Part | Playable | Modelled or designed, not playable |
 | --- | --- | --- |
-| Left leg | All but L8 | |
+| Left leg | All steps, with the front thigh plate | |
 | Right leg | Short build | L9 waits until the user has played the left leg |
-| Chest | Base, 215 pieces, 49 pages; four cockpit mounts | 3,776 more pieces in `assets/chest/rest/`, loaded by nothing ([how to add a page](CM1-handoff.md)); ribs on `swarm/CP6-s2`, shoulder beam in work on `swarm/CP6`; seat and pedals on `swarm/SE1` |
+| Chest | Base, four cockpit mounts, ribs and spine. On the robot: still a block | Shoulder beam on `swarm/CP6` (493 of 4,475 pieces with it); seat and pedals on `swarm/SE1`; the rest modelled in `assets/chest/rest/` ([how to add a page](CM1-handoff.md)) |
 | Waist | All steps, with real models | |
 | Boosters and backpack | Bands and pumps on the benches; both chambers with rings, cooling jacket, liner, injectors, air casing and engine pipes; the robot still wears the old compact pack | Main valve and turnover in work on `swarm/BPI5d`; remaining models on `swarm/M7`; 348 pages designed |
-| Arms | Old delivery | Whole left arm designed and most of it modelled; in its own stage on `swarm/AI1` upper arm and forearm are joined in the arm mast |
-| Head | Old delivery | Head A: outside accepted, inside modelled and joined; 773 pieces with models in the game data and the eye as a bench stage (`swarm/eye`) |
+| Arms | Upper arm and forearm joined in the arm mast, as a stage of its own. On the robot: old delivery, blocks | Finger on `swarm/finger`; whole left arm designed and most of it modelled on `swarm/arm-base` |
+| Power core | On the robot: the ready-made block | Shell and coils on `swarm/core-build`, door and heart in work |
+| Head | Crown sensors, running eye and range finder on the bench. On the robot: old delivery, a block | Head A: outside accepted, inside modelled; signal box, frame and stand still need their steps |
 
-**Proposed next, not yet approved:** on 27 Dec the user said "i still see no properly modelled backpack, chest, helm". So one lane shows the finished chest and booster models on the visible robot before their steps exist, and Look restarts the head. Left leg and chambers go on beside it. It must keep to the web build's size: the unloaded chest models alone are 49 MB.
+Showing finished models on the robot before their steps exist was proposed on 27 Dec and turned down on 30 Dec: a section goes on when its build is complete.
 
 ### With the user
 

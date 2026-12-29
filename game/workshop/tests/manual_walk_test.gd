@@ -72,6 +72,9 @@ func perform(owner: String, objective: Dictionary, crane: WalkMachine) -> void:
 	if machine_id=="core_controls":
 		walker.real.made[owner+":"+objective.completed_by.turned]=true
 		walker.state=walker.real.manual_state()
+	if machine_id in ["eye_drive","range_drive"]:
+		walker.real.made[str(effect_objective.command)] = true
+		walker.state = walker.real.manual_state()
 		return
 	if benches.has(machine_id):
 		walker.real.get(benches[machine_id])[owner].made[str(effect_objective.command)] = true
@@ -126,6 +129,8 @@ func run() -> void:
 	var pump := machine(preload("res://scripts/pump_drive.gd"),"pump_drive")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("pump"):pump.real.pumps[owner]={"made":{}}
+	machine(preload("res://scripts/eye_drive.gd"),"eye_drive")
+	machine(preload("res://scripts/range_drive.gd"),"range_drive")
 	var latch := machine(preload("res://scripts/mount_latch.gd"),"mount_latch")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("latch"):latch.real.mounts[owner]={"made":{}}

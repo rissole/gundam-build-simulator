@@ -669,6 +669,21 @@ func before_control(controller: Node, action: String) -> void:
 func fill(owner: String, permitted: Array) -> void:
 	var definition: Dictionary = game.runtime.definition(owner)
 	var allowed: Array = permitted if not permitted.is_empty() else definition.slots.keys()
+	if definition.has("triggers") and definition.get("workbench_stands",false):
+		var drive: Node = game.equipment.get_equipment(definition.drive)
+		for page in definition.manual:
+			for objective in page.objectives:
+				if objective.op=="fit":
+					for sid in objective.slots:
+						if sid not in allowed or not game.model.assemblies[owner].slots[sid].is_empty():continue
+						_judge(owner,sid)
+						if Staging.fill(game,owner,[sid],1)!=1:
+							push_error("GEOMETRY_SNAPSHOT cannot fit "+owner+" "+sid)
+							return
+				elif objective.command==drive.pending() and objective.command!="shelve":
+					before_control(drive,objective.command+":"+owner)
+					drive.work(owner,objective.command)
+		return
 	if definition.has("pump"):
 		_fill_pump(owner,definition.manual,allowed)
 		return

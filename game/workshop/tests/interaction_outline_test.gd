@@ -35,6 +35,13 @@ func run() -> void:
 	var nested = Node3D.new()
 	assembly.add_child(nested)
 	var second = piece(nested,Vector3(-0.3,0,0))
+	var glow := MeshInstance3D.new()
+	glow.mesh = QuadMesh.new()
+	glow.material_override = ShaderMaterial.new()
+	glow.set_meta("visual_only",true)
+	second.add_child(glow)
+	outline.focus(assembly)
+	expect(not outline.copies.has(glow.get_instance_id()),"A light plane never contributes a solid selection contour")
 	var finish = StandardMaterial3D.new()
 	first.material_override = finish
 	outline.focus(assembly)
@@ -93,6 +100,9 @@ func run() -> void:
 	first.material_override = translucent
 	outline.focus(assembly)
 	expect(not outline.copies.has(first.get_instance_id()),"Replacing the instance material invalidates depth eligibility")
+	first.material_override = preload("res://scripts/robot_kit_finish.gd").material("K.Glass")
+	outline.focus(assembly)
+	expect(not outline.copies.has(first.get_instance_id()),"Kit glass does not fill the aperture with an opaque outline")
 	first.material_override = null
 	first.set_surface_override_material(0,translucent)
 	outline.focus(assembly)

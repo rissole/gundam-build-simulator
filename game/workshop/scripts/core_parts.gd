@@ -13,10 +13,14 @@ const ENGINE = "res://assets/leg-engine/engine-parts.json"
 const BAND = "res://assets/boosters/band.json"
 const PUMP = "res://assets/boosters/pump.json"
 const CHAMBER = "res://assets/boosters/chamber.json"
-const FILES = [PARTS,CHEST,ENGINE,BAND,PUMP,CHAMBER]
+const EYE = "res://assets/head/head-parts.json"
+const FILES = [PARTS,CHEST,ENGINE,BAND,PUMP,CHAMBER,EYE]
 ## The chest's pieces the game doesn't have yet. Nothing loads it at the start, and it isn't in the
 ## web build: a stage's pieces belong in CHEST (author_chest_parts.py, STOCK).
 const REST = "res://assets/chest/rest/chest-rest.json"
+## Head A uses the stand seat as origin. Only explicit requests for modelled
+## head pieces can open this file. Missing design slots have no mesh.
+const HEAD_REST = "res://assets/head/rest/head-rest.json"
 const VisualModels = preload("res://scripts/visual_models.gd")
 const RenderGroup = preload("res://scripts/assembly_render_group.gd")
 const Finish = preload("res://scripts/robot_kit_finish.gd")
@@ -38,7 +42,8 @@ static func data(path := PARTS) -> Dictionary:
 static func file(uid: String) -> String:
 	for path in FILES:
 		if data(path).sources.has(ALIASES.get(uid,uid)):return path
-	return REST if FileAccess.file_exists(REST) and data(REST).sources.has(uid) else ""
+	if FileAccess.file_exists(REST) and data(REST).sources.has(uid):return REST
+	return HEAD_REST if FileAccess.file_exists(HEAD_REST) and data(HEAD_REST).sources.has(uid) else ""
 
 ## A source's record in its parts file.
 static func source_record(uid: String) -> Dictionary:return data(file(uid)).sources[ALIASES.get(uid,uid)]
@@ -95,10 +100,13 @@ static func mesh(uid: String) -> Mesh:
 	return _wholes[key]
 
 ## Records as workshop_world.gd keeps them (foot_sources.gd): {uid: {mesh, transform, family}}.
-static func load_sources() -> Dictionary:
+static func load_sources(defer_drawers := false) -> Dictionary:
 	var out := {}
 	for path in FILES:
-		for uid in data(path).sources:out[uid] = {"mesh":mesh(uid),"transform":seat(uid),"family":data(path).sources[uid].family}
+		for uid in data(path).sources:
+			out[uid] = {"transform":seat(uid),"family":data(path).sources[uid].family}
+			if defer_drawers and data(path).get("drawer_cards",false):out[uid].deferred = true
+			else:out[uid].mesh = mesh(uid)
 	return out
 
 ## A full reel of copper strip, along Z: plain cylinders {material, radius, z0, z1}
@@ -134,7 +142,7 @@ static func add_sources(destination: Dictionary, records: Dictionary) -> void:
 ## The core's and the chest's pieces as the workshop's sources, and what each kind's shelf shows.
 ## A record or shelf something else already fills stays.
 static func add_stock(sources: Dictionary, shown: Dictionary) -> void:
-	sources.merge(load_sources())
+	sources.merge(load_sources(true))
 	for path in FILES:
 		for item in data(path).items:
 			if not shown.has(item.kind):shown[item.kind] = item.source_id

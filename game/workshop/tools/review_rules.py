@@ -180,6 +180,10 @@ def compose(source: Source) -> Content:
         data["parts"].setdefault(kind, part)
     chest = source.json("assets/chest/chest-build.json") or {}  # absent before the chest's base
     apply_definitions(data, chest, problems)
+    eye = source.json("assets/head/eye-build.json") or {}
+    apply_definitions(data, eye, problems)
+    for key, part in (source.json("assets/head/head-parts.json") or {}).get("parts", {}).items():
+        data["parts"].setdefault(key, part)
     bands = source.json("assets/boosters/band.json") or {}
     apply_definitions(data, bands, problems)
     pumps = source.json("assets/boosters/pump.json") or {}
@@ -187,7 +191,7 @@ def compose(source: Source) -> Content:
     chamber = source.json("assets/boosters/chamber.json") or {}
     apply_definitions(data, chamber, problems)
     foot = source.json("assets/foot-build-content.json")
-    builds = config["builds"] + extension.get("builds", []) + hip.get("builds", []) + knee.get("builds", []) + room.get("builds", []) + core.get("builds", []) + engine.get("builds", []) + fit.get("builds", []) + bands.get("builds", []) + pumps.get("builds", []) + chamber.get("builds", []) + chest.get("builds", [])
+    builds = config["builds"] + extension.get("builds", []) + hip.get("builds", []) + knee.get("builds", []) + room.get("builds", []) + core.get("builds", []) + engine.get("builds", []) + fit.get("builds", []) + bands.get("builds", []) + pumps.get("builds", []) + chamber.get("builds", []) + chest.get("builds", []) + eye.get("builds", [])
     builds = [b for b in builds if b["id"] not in foot.get("remove_builds", [])] + foot.get("builds", [])
     parents = [config["parent"]] + extension["parents"] + room.get("parents", []) + hip.get("parents", []) + chest.get("parents", []) + chamber.get("parents", [])
     instances = {record["id"]: record["definition"] for record in parents + builds}
