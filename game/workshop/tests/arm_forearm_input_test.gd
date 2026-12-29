@@ -60,6 +60,8 @@ func run() -> void:
 	await haul_to(4.5)
 	await checkpoint("in")
 	await stand(5.55,5.0)
+	await roll_cart(KEY_W,5.147059)
+	await resume_crossing()
 	await roll_cart(KEY_W,8.0)
 	await checkpoint("crossing")
 	await roll_cart(KEY_W,mast.Cart.END)
@@ -88,3 +90,20 @@ func run() -> void:
 		expect(absf(pad.end.y-seat.position.y)<.001,"heel contact "+str(pad)+" "+str(seat))
 	game.save.delete(game.save.path)
 	finish("ARM_FOREARM_INPUT")
+
+# Player reload goes through a new workshop, never load_saved() on an
+# already running scene. Recreate the reported stop down to the micrometre.
+func resume_crossing() -> void:
+	var state: Dictionary = mast.capture()
+	state.travel = 5.147059
+	mast.apply(state)
+	var feet := Vector3(19.53205,-.009123,-.189991)
+	game.player.global_position = feet
+	await frames(2) # Let the registry record the standing player.
+	var slot: String = game.save.path
+	expect(game.save.save_now()=="","save inside the second crossing")
+	game.free()
+	game = await boot_workshop("",8,{"save_path":slot})
+	mast = game.equipment.get_equipment("arm_mast")
+	driver = PlayerDriver.new(game)
+	expect(game.restored_save and mast.cart.travel==state.travel and game.player.global_position.distance_to(feet)<.08,"fresh workshop resumes at 5.147059")

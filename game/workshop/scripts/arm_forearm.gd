@@ -144,7 +144,7 @@ func build(owner_mast: Node) -> void:
 	_handle("draw",holds.R.Pull,holds.R.Shoe,"Elbow hold","Pull",Vector3.FORWARD,1.40)
 	_handle("home",holds.R.Pull,holds.R.Shoe,"Elbow hold","Push",Vector3.BACK,1.046)
 	for id in ["catch_top","catch_low"]:
-		_handle(id,catcher.find_child("Catcher",true,false),catcher,"Axle catcher","Slide",Vector3.UP,.45,Vector3.LEFT*.38)
+		_handle(id,catcher.find_child("Catcher",true,false),catcher,"Axle catcher","Lift",Vector3.UP,.45,Vector3.LEFT*.38)
 	_handle("pump",cart.bar,cart.bar,"Arm cart","Pump",Vector3.DOWN,1,Vector3(0,.76,-.13))
 	for pair in [[cart.bed,"Lift_Ram","Lift_Ram_Rod"],[cart.bed,"Pump","Pump_Rod"],
 			[mast.guide.pieces[2],"V_Ram","V_Ram_Rod"],[mast.guide.pieces[3],"Heel_Ram","Heel_Ram_Rod"]]:
@@ -182,6 +182,7 @@ func entry() -> Dictionary:
 	var h: Dictionary = handles[step]
 	var extra := {"point":h.node.to_global(h.offset),"verb":h.verb,"kit":self,"kit_id":step,"outline":true,
 		"allowed":[cart.body,guard,mast.rig.fixed],"allow_body_hit":true}
+	if held in ["draw","home"]:extra.held_key = "S" if held=="draw" else "W"
 	if step=="pump":extra.merge({"input":"spin","drag_target":self})
 	return mast.control_entry(h.node,"kit:"+step,h.label,.14,extra)
 

@@ -84,7 +84,7 @@ func run() -> void:
 
 func roll_cart(key: Key, goal: float) -> void:
 	var cart = mast.cart
-	if not await take(mast,"bar","cart","Push"):return
+	if not await take(mast,"bar","cart","Pull" if key==KEY_S else "Push"):return
 	driver.key(key)
 	pace = 4
 	var bench = mast.get_node("HandBench")

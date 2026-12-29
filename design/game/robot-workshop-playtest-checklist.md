@@ -6237,6 +6237,9 @@ Mechanical test passes are separate from these playtest results.
 ## Arm mast direction cues · AI5
 
 Load **Arm mast** (`./play.command -- --stage=arm_mast`), chapter **Arm mast**.
+On **STEP 4 OF 17 · Empty cart** and **STEP 15 OF 17 · Cart return**, “Push” → “Pull”.
+On **STEP 10 OF 17 · Elbow axles**, catcher “Slide” → “Lift”.
+On **STEP 11 OF 17 · Elbow hold** and **STEP 17 OF 17 · Hold return**, the held drawer changes “Hold E” → “S” for Pull and “W” for Push.
 The prompts now use the shared “Hands full” refusal for all mast grips and “Path blocked” for an unsafe axle lift.
 
 - **STEP 3 OF 17 · First lift** and **STEP 7 OF 17 · Second lift**. Held chain “Hold E Haul” → “S Haul”. Is the pulling strand clear before moving?

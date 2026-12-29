@@ -161,7 +161,7 @@ func _bar_hold(down: bool, delta: float) -> void:
 	else:_hold(down,delta,1)
 
 func entry_for(_id: String) -> Dictionary:
-	var extra := {"point":bar.to_global(Vector3(0,.76,-.13)),"verb":"Push","allowed":[body],
+	var extra := {"point":bar.to_global(Vector3(0,.76,-.13)),"verb":"Pull" if away else "Push","allowed":[body],
 		"allow_body_hit":true,"kit":self,"kit_id":"bar","stands":true,"outline":true}
 	if grip!=0:extra.held_key = "S" if away else "W"
 	return mast.control_entry(bar,"kit:bar","Arm cart",.23,extra)

@@ -4,7 +4,7 @@ func move_grip(id: String, x: float, f: float) -> void:
 	await stand(x,f)
 	if not check_step(id):return
 	await checkpoint(id)
-	if not await take(mast,id,id):return
+	if not await take(mast,id,id,"Lift" if id.begins_with("catch") else ""):return
 	if id in ["draw","home"]:
 		driver.look(game.camera.global_position+Vector3.FORWARD*5)
 		var key := KEY_S if id=="draw" else KEY_W
