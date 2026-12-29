@@ -8,6 +8,10 @@ const LABELS = {
 }
 const CENTRE = Vector3(.06,-7.10,-.14)
 var records := {}
+const WIND = ["curl","open","close"]
+var crank: MeshInstance3D
+var handle: MeshInstance3D
+var socket: MeshInstance3D
 
 func _init() -> void:
 	build_id = ID
@@ -16,6 +20,46 @@ func _init() -> void:
 func setup(workshop: Node) -> void:
 	records = Core.data(Core.FINGER).sources
 	setup_drive(workshop,ID,"finger_drive",LABELS,Core.FINGER)
+
+func _tool_piece(shape: Mesh, finish: String) -> MeshInstance3D:
+	var node := MeshInstance3D.new()
+	node.mesh = shape
+	node.material_override = preload("res://scripts/robot_kit_finish.gd").material("K."+finish)
+	add_child(node)
+	return node
+
+func _shaft(radius: float, length: float, finish: String) -> MeshInstance3D:
+	var shaft := CylinderMesh.new()
+	shaft.top_radius = radius
+	shaft.bottom_radius = radius
+	shaft.height = length
+	return _tool_piece(shaft,finish)
+
+func _tool() -> void:
+	if not _on_stand() or pending() not in WIND:
+		if crank!=null:
+			for piece in [crank,handle,socket]:piece.hide()
+		return
+	if crank==null:
+		var bar := BoxMesh.new()
+		bar.size = Vector3(.019,.145,.024)
+		crank = _tool_piece(bar,"Ochre")
+		handle = _shaft(.021,.105,"Rubber")
+		socket = _shaft(.014,.205,"Steel")
+	# The extension passes through the 31 mm opening in the ivory plate.
+	var frame: Transform3D = game.runtime.node(ID).global_transform*Transform3D(
+		Basis(Vector3.FORWARD,bend()*PI/2),Vector3.ZERO)
+	frame = frame.translated_local(Vector3(0,.428,0)).rotated_local(Vector3.RIGHT,-TAU*7*bend())
+	crank.global_transform = frame.translated_local(Vector3(.303,.062,0))
+	handle.global_transform = frame.translated_local(Vector3(.36,.124,0)).rotated_local(Vector3.BACK,PI/2)
+	socket.global_transform = frame.translated_local(Vector3(.201,0,0)).rotated_local(Vector3.BACK,PI/2)
+	for piece in [crank,handle,socket]:piece.show()
+
+func bend() -> float:
+	match pending():
+		"curl","close":return amount
+		"open":return 1.0-amount
+	return 1.0 if made.has("close") else 0.0
 
 func pending() -> String:
 	for cmd in triggers:
@@ -40,10 +84,16 @@ func pose(sid: String) -> Transform3D:
 			frame = _rotate(frame,shaft,Vector3.RIGHT,PI/2*(1-(amount if cmd==lock else 0.0)))
 	if link==1 and part.family in ["AR-545","AR-546","AR-547","AR-567"]:
 		var turns := amount if cmd=="spin" else (1.0 if made.has("spin") else 0.0)
+		turns += 7*bend()
 		var motor: bool = part.family=="AR-546"
 		var axis := Vector3(0,.5-(.134 if motor else .072),0)
 		frame = _rotate(frame,axis,Vector3.RIGHT,TAU*turns*(44.0/18 if motor else -1.0))
-	return frame
+	# Move the holder with the midpoint, so the crank and the far end
+	# stay within reach. Only the foot stays square to the bench.
+	var angle := bend()*PI/2
+	if link>0:return frame.rotated(Vector3.FORWARD,angle)
+	var hinge := Vector3.UP*.5
+	return frame.translated(hinge.rotated(Vector3.FORWARD,angle)-hinge)
 
 func controls() -> Array[Dictionary]:
 	if not _on_stand():return []
@@ -56,6 +106,10 @@ func controls() -> Array[Dictionary]:
 	elif cmd=="spin":
 		node = _mesh(seats["AR-547"].back())
 		label = "Brass gear"
+	elif cmd in WIND:
+		_tool()
+		node = crank
+		label = "Crank"
 	if node==null:return []
 	var extra := {"allowed":[game.assembly_node(ID)],"on_build":ID,"on_work":true,
 		"point":node.global_position,"manual_command":cmd,"input":"drag"}
@@ -66,14 +120,20 @@ func action_error(action: String) -> String:
 	if game.model.hands_occupied():return Refusal.HANDS_FULL
 	return ""
 
+func winding_sign(cmd: String) -> float:return -1.0 if cmd=="open" else 1.0
+
 func turns_needed(cmd: String) -> float:
+	if cmd in WIND:return 7.0
 	return .25 if cmd in MOTORS else 1.0
 
 func physics(delta: float) -> void:
-	if not game.paused and _on_stand():handle_grip(delta)
+	if game.paused or triggers.is_empty():return
+	if _on_stand():handle_grip(delta)
+	_tool()
 
 func work_freedom(station: String) -> Variant:
-	return Vector3.RIGHT if _here(station) else Vector3.ZERO
+	if not _here(station):return Vector3.ZERO
+	return null if bend()>0 else Vector3.RIGHT
 
 func _here(station: String) -> bool:
 	return not triggers.is_empty() and game.model.assemblies[ID].location=="station:"+station
@@ -81,7 +141,9 @@ func _here(station: String) -> bool:
 func seat_work(station: String, turn: Basis) -> Basis:
 	return Basis(Vector3.RIGHT,atan2(turn.y.z,turn.y.y)) if _here(station) else turn
 
-func work_goal(_station: String) -> Variant:return null
+func work_goal(station: String) -> Variant:
+	if _here(station) and pending() in WIND and is_zero_approx(bend()):return Basis.IDENTITY
+	return null
 
 func capture() -> Dictionary:
 	return {"made":made.duplicate(),"amount":amount}

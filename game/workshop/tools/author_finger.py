@@ -45,6 +45,8 @@ def build(data):
         for number,ids in rows.items():
             for sid in ids:
                 spec = dict(accepts=number.lower(),pose_source=sid,requires=previous)
+                if number=="AR-556":  # Aim at the head, outside the fork.
+                    spec["target_offset"] = [0,0,.127]
                 if number.lower() in data["parts"]:spec["label"] = data["parts"][number.lower()]["title"]
                 # Use the outside shells for handling. Leave space to aim into open bores.
                 spec["collision_shapes"] = src[sid]["collision_shapes"] if number in {

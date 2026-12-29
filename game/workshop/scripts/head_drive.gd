@@ -88,6 +88,8 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 	else:winding.move(motion)
 	show_motion()
 
+func winding_sign(_cmd: String) -> float:return 1.0
+
 func turns_needed(_cmd: String) -> float:return 1.0
 
 func handle_grip(delta: float) -> void:
@@ -101,7 +103,7 @@ func handle_grip(delta: float) -> void:
 	if direction(grip)==Vector3.ZERO:
 		var entries := controls()
 		if entries.is_empty():return
-		amount = clampf(amount+winding.turns(delta,entries[0].point)/turns_needed(grip),0,1)
+		amount = clampf(amount+winding_sign(grip)*winding.turns(delta,entries[0].point)/turns_needed(grip),0,1)
 		show_motion()
 	refresh_ghost()
 
@@ -158,8 +160,8 @@ func refresh_ghost() -> void:
 	var view: Basis = game.camera.global_basis
 	var parts := []
 	for i in 3:
-		var a := -.7+.7*i
-		var way := Vector3(axis.x,-axis.y,0) if linear else Vector3.RIGHT.rotated(Vector3.FORWARD,a)
+		var a := (-.7+.7*i)*winding_sign(cmd)
+		var way := Vector3(axis.x,-axis.y,0) if linear else Vector3.RIGHT.rotated(Vector3.FORWARD,a)*winding_sign(cmd)
 		var offset := way*(.022+.017*i) if linear else Vector3.UP.rotated(Vector3.FORWARD,a)*.042
 		var basis := Basis(way,Vector3.BACK,way.cross(Vector3.BACK)).scaled(Vector3.ONE*.22)
 		parts.append({"node":head,"pose":Transform3D(view*basis,at+view*(offset+Vector3.BACK*.035))})

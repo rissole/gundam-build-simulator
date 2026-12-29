@@ -1117,6 +1117,11 @@
           "requires": [
             "AR-549__FG003"
           ],
+          "target_offset": [
+            0,
+            0,
+            0.127
+          ],
           "label": "AR-556 · Hinge pin",
           "collision_shapes": []
         },
@@ -1126,6 +1131,11 @@
           "requires": [
             "AR-549__FG003"
           ],
+          "target_offset": [
+            0,
+            0,
+            0.127
+          ],
           "label": "AR-556 · Hinge pin",
           "collision_shapes": []
         },
@@ -1134,6 +1144,11 @@
           "pose_source": "AR-556__FG003",
           "requires": [
             "AR-549__FG003"
+          ],
+          "target_offset": [
+            0,
+            0,
+            0.127
           ],
           "label": "AR-556 · Hinge pin",
           "collision_shapes": []

@@ -5,9 +5,8 @@ func run() -> void:
 
 func section(first: int, last: int) -> void:
 	started = Time.get_ticks_msec()
-	adopt(await boot_workshop("foot"))
-	for chapter in game.manual_progress._data.chapters:
-		if chapter.id=="arm_finger":chapter.after = []
+	adopt(await boot_workshop("arm_finger"))
+	expect(game.equipment.get_equipment("range_drive").stored(),"Finder on its shelf")
 	game.manual_progress.pin("arm_finger",first)
 	work_on("arm_finger")
 	station = game.manual_placement_guidance._free_station(build)
@@ -29,33 +28,55 @@ func set_on_bench() -> bool:
 	return await super()
 
 func reload_page(i: int) -> void:
+	await restore_drive()
+	expect(game.restored_save and page_done(build,i),"Restore "+pages()[i].title)
+
+func restore_drive() -> void:
 	game.save.path = path
-	expect(game.save.save_now().is_empty(),"Save "+pages()[i].title)
+	expect(game.save.save_now().is_empty(),"Save finger work")
 	game.free()
 	await frames(1)
 	adopt(instantiate_workshop(self,{"save_path":path}))
 	await frames(8)
 	game.set_paused(false)
 	latch = game.equipment.get_equipment("finger_drive")
-	expect(game.restored_save and page_done(build,i),"Restore "+pages()[i].title)
 	preload("res://scripts/workshop_save.gd").delete(path)
 
 func tried(command: String) -> bool:
 	await frames(4)
+	if command in latch.WIND:await pose_to(station,Basis.IDENTITY)
 	if not await at_hand(command):return false
 	expect(latch.arrows.visible,command+" direction before touching")
 	driver.click()
 	await frames(2)
 	for tick in 120:
 		var event := InputEventMouseMotion.new()
-		event.relative = Vector2.RIGHT.rotated(tick*PI/8)*12
+		event.relative = Vector2.RIGHT.rotated(tick*PI/8*latch.winding_sign(command))*12
 		game.automation.send(event)
 		await frames(1)
+		if command=="curl" and latch.amount>.35 and not moved.has("held"):
+			moved.held = true
+			await let_go()
+			var angle: float = latch.bend()
+			expect(angle>.3 and angle<.99,"Released crank holds between stops")
+			await restore_drive()
+			expect(game.restored_save and is_equal_approx(latch.bend(),angle),"Worm holds after reload")
+			if not await at_hand(command):return false
+			driver.click()
+			await frames(2)
 		if latch.amount>=1:break
 	expect(latch.amount>=1,command+" reaches stop")
+	check_solids()
 	await let_go()
 	expect(latch.made.has(command),command+" by hand")
 	return latch.made.has(command)
+
+func taken(sid: String) -> bool:
+	var part: Dictionary = latch.records[sid]
+	if part.family in ["AR-551","AR-552","AR-553","AR-554","H-08050","AR-556","R-32"]:
+		var way: Array = preload("res://scripts/core_parts.gd").data(latch.Core.FINGER).ways[sid][0]
+		await pose_to(station,Basis(Vector3.RIGHT,PI/2 if way[2]>0 else -PI/2))
+	return await super(sid)
 
 func turned(title: String) -> bool:
 	var index: int = moved.get(title,0)
