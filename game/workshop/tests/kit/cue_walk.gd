@@ -178,6 +178,19 @@ func probe(state: String) -> void:
 	var step: Dictionary=at.step
 	var slots: Array=place.objective_slots(step)
 	var load: Dictionary=place.machine_load(step) if place.has_method("machine_load") else {}
+	if at.objective.get("command")=="shelve":
+		var id: String = step.owner
+		if not place.placements().any(func(p):return p.get("pickup")==id) or not game.equipment.busy_reason("build:"+id).is_empty():
+			fault(at,state,"The completed build cannot be taken off the stand")
+		seen.fetch = id
+		carry_build(id,func():
+			var pose: Variant = game.components.set_down_pose(id)
+			if pose == null or not place.placements().any(func(p):return p.get("home")==id):
+				fault(at,state,"No shelf destination")
+				return
+			_green(at,state,func(target):return target.get("action")=="put:"+id,pose*SolidHandling.bounds(game.bodies[id]).get_center())
+		,at,state)
+		return
 	if at.objective.get("op","")!="" and slots.is_empty() and load.is_empty():
 		# The parts come first (a walkway's page): their shelves are what is lit.
 		if place.fetching_first():

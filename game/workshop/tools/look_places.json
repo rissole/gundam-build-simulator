@@ -3377,13 +3377,17 @@
    "look": [16.4, 1.4, 20],
    "hud": "play"
   },
-  {"id": "eye-start", "title": "Camera foot drawer in aisle six", "stage": "head_eye", "feet": [-10.18, 0, -10.25], "look": [-11.5, 0.7125, -10.25], "hud": "play"},
+  {"id": "eye-start", "title": "Clear a stand on Workbench 4", "stage": "head_eye", "feet": [21.25, 0, 2.98], "look": [21.25, 1.45, 1.75], "hud": "play"},
   {"id": "eye-lift", "title": "Camera foot with its lock pin", "stage": "head_eye", "page": "Camera foot with its lock pin", "row": 7, "by": "head_eye", "feet": [0.25, 0, 0.95], "look": [0, 0.2, 0.08], "fov": 23, "turned": [0, -98]},
   {"id": "eye-turn", "title": "Turning table", "stage": "head_eye", "page": "Turning table", "row": 5, "by": "head_eye", "feet": [0.25, 0, 0.95], "look": [0, 0.2, 0.08], "fov": 23, "turned": [0, -98]},
   {"id": "eye-wind", "title": "Worm drive", "stage": "head_eye", "page": "Worm drive", "row": 9, "by": "head_eye", "feet": [0.25, 0, 0.95], "look": [0, 0.2, 0.08], "fov": 23, "turned": [0, -98]},
   {"id": "eye-close", "title": "Slot ring", "stage": "head_eye", "page": "Slot ring", "row": 2, "by": "head_eye", "feet": [0.13, 0, 0.97], "look": [0, 0.04, 0.23], "fov": 31},
   {"id": "eye-focus", "title": "Focus drive", "stage": "head_eye", "page": "Focus drive", "row": 7, "by": "head_eye", "feet": [0.13, 0, 0.97], "look": [0, -0.015, -0.19], "fov": 31, "turned": [180, 0]},
   {"id": "eye-run", "title": "Camera rear cap, and a first look", "stage": "head_eye", "page": "Camera rear cap, and a first look", "row": 3, "by": "head_eye", "feet": [0.13, 0, 0.97], "look": [0, 0.04, 0.23], "fov": 31},
-  {"id": "eye-running", "title": "First look", "stage": "head_eye", "page": "Camera rear cap, and a first look", "row": 3, "by": "head_eye", "feet": [0.29, 0, 0.95], "look": [0, 0.04, 0.23], "fov": 31, "camera_cycle": 2.85}
+  {"id": "eye-running", "title": "Looking at the player", "stage": "head_eye", "page": "Camera rear cap, and a first look", "row": 3, "by": "head_eye", "feet": [0.13, 0, 0.95], "look": [0, 0.048, 0.23], "fov": 31, "camera_cycle": 3.23, "hud": "play"},
+  {"id": "eye-running-beside", "title": "Crosshair beside the eye", "stage": "head_eye", "page": "Camera rear cap, and a first look", "row": 3, "by": "head_eye", "feet": [0.13, 0, 0.95], "look": [0.24, 0.048, 0.23], "fov": 31, "camera_cycle": 3.23, "hud": "play"},
+  {"id": "eye-wide", "title": "Iris open", "stage": "head_eye", "page": "Camera rear cap, and a first look", "row": 3, "by": "head_eye", "feet": [0, 0, 0.95], "look": [0, 0.048, 0.23], "fov": 23, "camera_cycle": 0.31, "hud": "play"},
+  {"id": "eye-narrow", "title": "Iris stopped down", "stage": "head_eye", "page": "Camera rear cap, and a first look", "row": 3, "by": "head_eye", "feet": [0.135, 0, 0.95], "look": [0, 0.048, 0.23], "fov": 23, "camera_cycle": 1.04, "hud": "play"},
+  {"id": "eye-shelf", "stage": "head_eye", "title": "Eye on the upper deck", "page": "Camera rear cap, and a first look", "row": 4, "feet": [-10.45, 0, -5.05], "look": [-11.8, 1.32, -5.05], "fov": 34, "hud": "play", "shelved": true}
  ]
 }
