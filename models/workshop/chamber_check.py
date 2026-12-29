@@ -32,6 +32,7 @@ LOW, UNDER = -.592, -.281                     # the lowest of the arm and of the
 STAND_MOST = 7000
 KIT = {"slate", "deep_slate", "yellow", "steel", "bronze", "rubber", "graphite", "worn", "marking", "stripe"}
 CELL = .004
+DEPTH, PATCH = .0005, .0001                   # two paints this close in one plane flicker, over a patch of 1 cm2
 
 # ---------------------------------------------------------------- bed
 HALF, WIDE, TOP = 2.365, .560, .300           # half its length and width, and its true top
@@ -74,7 +75,102 @@ def common(model, nodes, bad):
             bad.no(f"{name}: {open_} edges don't close")
         for p in turned[:3]:
             bad.no(f"{name}: a solid inside out", p)
+        for pair, p, area in shared(got["faces"], got["painted"]):
+            bad.no(f"{name}: {pair} share a face, {area*1e4:.1f} cm2", p)
     return not any(line.startswith("no mesh") for line in bad)
+
+
+def shared(faces, painted):
+    """Where two paints lie in one plane, both seen: [(paints, place, area)]. The game's own test is
+    workshop_paint_test.gd; this finds the same before the model gets there."""
+    def cross(u, v):
+        return (u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0])
+
+    def dot(u, v):
+        return u[0]*v[0]+u[1]*v[1]+u[2]*v[2]
+
+    def less(u, v):
+        return (u[0]-v[0], u[1]-v[1], u[2]-v[2])
+
+    flat, bins = [], {}
+    for face, paint in zip(faces, painted):
+        n = cross(less(face[1], face[0]), less(face[2], face[0]))
+        size = dot(n, n)**.5
+        if size < 1e-12:
+            continue
+        n = tuple(v/size for v in n)
+        axis = max(range(3), key=lambda i: abs(n[i]))
+        low, high = ([f(p[i] for p in face) for i in range(3)] for f in (min, max))
+        mine = (face, paint, n, axis, low, high)
+        flat.append(mine)
+        for k in range(floor((low[axis]-DEPTH)/.01), floor((high[axis]+DEPTH)/.01)+1):
+            bins.setdefault((axis, n[axis] > 0, k), []).append(mine)
+
+    def cut(a, b, axis):
+        """The part of triangle a over triangle b, seen along the axis."""
+        i, j = [k for k in range(3) if k != axis]
+        out, other = list(a), [(p[i], p[j]) for p in b]
+        turn = (other[1][0]-other[0][0])*(other[2][1]-other[0][1])-(other[1][1]-other[0][1])*(other[2][0]-other[0][0])
+        for k in range(3):
+            (x, y), (u, v) = other[k], other[(k+1) % 3]
+            side = [((u-x)*(p[j]-y)-(v-y)*(p[i]-x))*(1 if turn > 0 else -1) for p in out]
+            kept = []
+            for m, p in enumerate(out):
+                q, s, t = out[m-1], side[m-1], side[m]
+                if (s < 0) != (t < 0):
+                    kept.append(tuple(c+(d-c)*s/(s-t) for c, d in zip(q, p)))
+                if t >= 0:
+                    kept.append(p)
+            out = kept
+            if len(out) < 3:
+                return []
+        return out
+
+    def buried(p, n):
+        """Whether the first face met going out from there is another solid's inner side."""
+        start, first = tuple(v+w*.00052 for v, w in zip(p, n)), None
+        for (a, b, c), _, m, *_ in flat:
+            d = dot(m, n)
+            if abs(d) < 1e-9:
+                continue
+            t = dot(m, less(a, start))/d
+            if t < 0 or first and t >= first[0]:
+                continue
+            q = tuple(v+w*t for v, w in zip(start, n))
+            if all(dot(cross(less(v, u), less(q, u)), m) >= 0 for u, v in ((a, b), (b, c), (c, a))):
+                first = (t, d)
+        return bool(first) and first[1] > 0
+
+    found, done = {}, set()
+    for row in bins.values():
+        row.sort(key=lambda f: f[4][(f[3]+1) % 3])
+        for i, a in enumerate(row):
+            along = (a[3]+1) % 3
+            for b in row[i+1:]:
+                if b[4][along] > a[5][along]:
+                    break
+                if a[1] == b[1] or (id(a), id(b)) in done or dot(a[2], b[2]) < .9999:
+                    continue
+                done.add((id(a), id(b)))
+                if abs(dot(a[2], less(b[0][0], a[0][0]))) > DEPTH+1e-6:
+                    continue
+                piece = cut(a[0], b[0], a[3])
+                if not piece:
+                    continue
+                sides = [cross(less(piece[k], piece[0]), less(piece[k+1], piece[0])) for k in range(1, len(piece)-1)]
+                area = abs(sum(dot(s, a[2]) for s in sides))/2
+                middle = tuple(sum(p[k] for p in piece)/len(piece) for k in range(3))
+                if area > 1e-8:
+                    key = (" and ".join(sorted((a[1], b[1]))), tuple(round(v, 2) for v in a[2]), round(dot(a[2], middle), 3))
+                    found.setdefault(key, []).append((middle, area, a[2]))
+    out = []
+    for (pair, *_), rows in found.items():
+        # Looking outwards takes longest: only for a patch that is large enough.
+        if sum(r[1] for r in rows) > PATCH:
+            rows = [r for r in rows if not buried(r[0], r[2])]
+        if sum(r[1] for r in rows) > PATCH:
+            out.append((pair, max(rows, key=lambda r: r[1])[0], sum(r[1] for r in rows)))
+    return out
 
 
 def swept(cloud, along):

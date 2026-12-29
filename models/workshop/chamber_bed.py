@@ -123,8 +123,8 @@ def deck(p):
                        [(-9,300),(-7,298),(-7,288),(-10,288),(-10,277),
                         (10,277),(10,288),(7,288),(7,298),(9,300)])
     outline += [(-z,y) for z,y in reversed(edge)]
-    for a,b,xs in [(-2364.7,-1196,[-2265,-1215]),(-1194,1189,[-1175,-15,1170]),
-                   (1191,2364.7,[1210,2265])]:
+    for a,b,xs in [(-2364.2,-1196,[-2265,-1215]),(-1194,1189,[-1175,-15,1170]),
+                   (1191,2364.2,[1210,2265])]:
         start = len(p.bm.faces)
         section(p,S,outline,'x',a,b)
         p.bm.faces.ensure_lookup_table()
@@ -169,11 +169,11 @@ def tie(p):
         section(p,D,half+[(-x,y) for x,y in reversed(half)],'z',573,1837)
         for z in (568,1843):
             with p.frame(move(0,.050,z*.001)):
-                section(p,S,clipped(90,50,4),'z',-8,7)
+                section(p,S,clipped(90,49,4),'z',-8,7)
                 for x in (-61,61):
                     bolt(p,(x,0,7 if z==568 else -8),(0,0,1 if z==568 else -1),13,13)
         with p.frame(move(0,0,1.205)):
-            section(p,S,clipped(90,103,5),'y',0,22)
+            section(p,S,clipped(90,103,5),'y',1,22)
             for x in (-63,63):
                 bolt(p,(x,22,0),Y,16,21,True)
 
