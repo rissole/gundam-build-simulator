@@ -435,7 +435,7 @@ STANDS = dict(
     front_plate=dict(support="front_thigh_plate_stand", place="Front thigh plate stand", at=[23.6, 7.2],
                      points=dict(plate_left=[-.3, 8.1, -.961], plate_right=[.3, 8.1, -.961]), normal=[0, 0, -1],
                      posts=[[-.71, -.36], [.66, -.36]], out=[[0, .9, -1.1], [0, 0, -1.1]], fronts=["lower"],
-                     rig=[0, 0, -.35], clearance=1.6, spreader=[[-.15, 0, 0], [.15, 0, 0]], side=[-1, 0, 0], offset=3.3, deck_y=-1.45, lamps=[]),
+                     rig=[0, 0, -.35], clearance=1.6, spreader=[[-.15, 0, 0], [.15, 0, 0]], side=[-1, 0, 0], offset=3.7, deck_y=-1.45, lamps=[]),
 )
 # A standing plate's lowest point above the floor: its top stays under the leg
 # members' crane corridor (workshop_zones.py CORRIDORS).

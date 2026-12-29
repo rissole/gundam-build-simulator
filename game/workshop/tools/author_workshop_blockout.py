@@ -582,6 +582,7 @@ def parts_hall():
             stands["rail"] = leg_engine_storage.bearing(family, stands, pumps)
         shelved[family] = stands
     rings = json.loads((ASSETS / "boosters/chamber.json").read_text())
+    shelved.update(chamber_storage.shelved(rings))
     shelved["BP-151"] = chamber_storage.ring_shelf(rings)
     assert all(shelved.values()), ("no way to stand on its shelf", [f for f, stands in shelved.items() if not stands])
     out["rotations"].update({f: stands["rotation"] for f, stands in shelved.items()})

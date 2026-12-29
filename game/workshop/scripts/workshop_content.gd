@@ -205,6 +205,8 @@ static func _apply_core(data: Dictionary, content: Dictionary, file := CORE_BUIL
 	content.equipment.parts.merge(core.get("crane_parts",{}))
 	content.parts.append_array(core.items)
 	content.builds = content.get("builds",[])+core.builds
+	# What is built where it stands from the start (the booster chambers on the low bed).
+	content.parents.append_array(core.get("parents",[]))
 
 ## The chest's base, as far as it can be built on the chest lift
 ## (tools/author_chest_build.py). Drawn from CoreParts' models, as the core is.

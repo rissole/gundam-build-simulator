@@ -189,7 +189,7 @@ def compose(source: Source) -> Content:
     foot = source.json("assets/foot-build-content.json")
     builds = config["builds"] + extension.get("builds", []) + hip.get("builds", []) + knee.get("builds", []) + room.get("builds", []) + core.get("builds", []) + engine.get("builds", []) + fit.get("builds", []) + bands.get("builds", []) + pumps.get("builds", []) + chamber.get("builds", [])
     builds = [b for b in builds if b["id"] not in foot.get("remove_builds", [])] + foot.get("builds", [])
-    parents = [config["parent"]] + extension["parents"] + room.get("parents", []) + hip.get("parents", []) + chest.get("parents", [])
+    parents = [config["parent"]] + extension["parents"] + room.get("parents", []) + hip.get("parents", []) + chest.get("parents", []) + chamber.get("parents", [])
     instances = {record["id"]: record["definition"] for record in parents + builds}
     chapters = (source.json("assets/manual-chapters.json") or {}).get("chapters", [])
     stages = source.json("assets/build-stages.json")
