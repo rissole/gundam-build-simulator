@@ -95,7 +95,7 @@ Then, each with its own packet:
 
 - Move 2 changes the look of the hip's stands and move 6 how they behave. The hip rig is accepted, so both need a yes.
 - The armour clamps' old place, x −10.65 to −5.35, z 13.80–15.40, lies on the chest's sinking stands at (−7.10, 15.40). They need another one.
-- With the empty pallet on its rest there are 10 gaps, the limit: 0.62 to the arm cart and 0.69 to the west glove stand.
+- With the empty pallet on its rest there are 10 gaps, the limit: 0.55 to the arm cart and 0.54 to the west glove stand in the WS7 mock-up.
 
 ## Before the trial
 
