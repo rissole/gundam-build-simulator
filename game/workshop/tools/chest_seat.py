@@ -132,8 +132,6 @@ def build(chest):
                                              pose_source=uid, requires=required)
             if key == "web":
                 definition["slots"][uid]["target_offset"] = [-.15, 0, 0]  # aim on the hooked half, clear of the centre post
-            if key == "web" and slots:
-                definition["slots"][uid]["requires"] = [slots[-1]]
             if uid != definition["root_slot"]:
                 fit(objectives, uid, kind)
                 slots.append(uid)
@@ -150,9 +148,11 @@ def build(chest):
                         continue
                     command = f"{key}_{index}"
                     definition["hand_moves"][command] = dict(sid=sid, action=action, label=label)
+                    if len([m for m in moves if m[1] == action]) > 1:
+                        definition["hand_moves"][command]["group"] = key + "_" + action
                     ordered.append(dict(op="operate", machine="seat_work", command=command,
                                         completed_by=dict(machine="seat_work", owner="@self", turned=command)))
-            if key in ("lugs", "rod", "lock", "guides", "hblock"):
+            if key in ("web", "lugs", "rod", "lock", "guides", "hblock"):
                 objectives += [o for o in ordered if o["op"] == "operate"]
             else:
                 objectives = ordered
@@ -180,6 +180,9 @@ def build(chest):
                 ends = [[(v+(w-v)*t/6)*(sign if axis==0 else 1) for axis,(v,w) in enumerate(zip(a,b))] for t in (step,step+1)]
                 boxes.append([edge for pair, width in zip(zip(*ends), (.016,.004,.004)) for edge in (min(pair)-width,max(pair)+width)])
         definitions[SEAT]["slots"][uid]["collision_shapes"] = solid(boxes)
+    for uid, spec in definitions[SEAT]["slots"].items():
+        if uid.startswith(("CH-738", "CH-739", "CH-742", "CH-743", "CH-747")):
+            spec["render"] = "separate"
     definitions[SEAT]["travelling"] = [uid for page in ("slide", "bridge", "lock", "pull") for uid in rows[page]]
     return definitions, builds, used
 

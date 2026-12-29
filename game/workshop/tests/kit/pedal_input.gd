@@ -70,6 +70,7 @@ func knob_turned(command: String, title: String) -> bool:
 	expect(aimed("equipment","action",command),command+" at bench: "+told()+" "+shown())
 	await frames(3)
 	expect(tray.ghost.is_visible_in_tree() and game.manual_control_guidance.outlines.any(func(o):return lit(o,entry.node)),command+" control and ghost")
+	expect(tray.hand_arrows!=null and tray.hand_arrows.is_visible_in_tree() and tray.hand_arrows.get_child_count()==3,"direction shown before "+command)
 	driver.click()
 	await frames(1)
 	for tick in 14:

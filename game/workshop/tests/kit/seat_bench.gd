@@ -90,6 +90,7 @@ func gesture(command: String) -> bool:
 		await aim(command,entry.point,front(station,entry.point.x-game.stations[station].global_position.x+dx))
 		if aimed("equipment","action",command):break
 	expect(aimed("equipment","action",command),"on "+command+" "+told())
+	expect(hand.hand_arrows!=null and hand.hand_arrows.is_visible_in_tree() and hand.hand_arrows.get_child_count()==3,"direction shown before "+command)
 	# A jerk must never pass the free-running test, or a gentle pull the lock test.
 	if hand.moves[command].action in ["slow","jerk"]:
 		driver.click()

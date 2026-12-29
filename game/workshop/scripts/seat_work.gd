@@ -55,7 +55,7 @@ func _piece(key: String) -> String:
 	var move: Dictionary = moves[key]
 	return game.model.assemblies[move.build].slots[move.sid]
 
-func _active() -> String:
+func _first() -> String:
 	var guide = game.get("manual_control_guidance")
 	if guide == null or guide.machine != self:return ""
 	var key := str(guide.objective.get("command",""))
@@ -64,6 +64,17 @@ func _active() -> String:
 	if not game.model.assemblies[moves[key].build].location.begins_with("station:"):return ""
 	return key
 
+func _available(key: String) -> bool:
+	var first := _first()
+	if first.is_empty() or not moves.has(key) or done.has(key):return false
+	return first==key or (moves[first].has("group") and moves[first].group==moves[key].get("group","") and not _piece(key).is_empty())
+
+func _active() -> String:
+	if _available(held):return held
+	var aimed := str(game.target.get("action",""))
+	if game.target.get("controller")==self and _available(aimed):return aimed
+	return _first()
+
 func _mesh(id: String, sid: String) -> MeshInstance3D:
 	for node in game.runtime.node(id).get_children():
 		if node is MeshInstance3D and node.get_meta("slot_id","")==sid:return node
@@ -71,11 +82,18 @@ func _mesh(id: String, sid: String) -> MeshInstance3D:
 
 func controls() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	var key := _active()
-	if key.is_empty():return out
+	var first := _first()
+	if first.is_empty():return out
+	_offer(first,out)
+	if moves[first].has("group"):
+		for other in moves:
+			if other!=first and _available(other):_offer(other,out)
+	return out
+
+func _offer(key: String, out: Array[Dictionary]) -> void:
 	var move: Dictionary = moves[key]
 	var node := _mesh(move.build,move.sid)
-	if node == null:return out
+	if node == null:return
 	var at := node.global_transform*node.mesh.get_aabb().get_center()
 	if move.action=="tap":at += node.global_basis.y*.014
 	if move.action in ["slow","jerk"]:at += node.global_basis.y*.13
@@ -85,14 +103,13 @@ func controls() -> Array[Dictionary]:
 		var verb: String = {"sit":"Sit","snap":"Click in","release":"Press"}[move.action]
 		out.append(control_entry(node,key,label,.055,{"point":at,"on_work":true,"on_build":move.build,
 			"allowed":[game.assembly_node(move.build)],"verb":verb}))
-		return out
+		return
 	var spin: bool = move.action in ["wind","thread","quarter"]
 	if spin:preload("res://scripts/equipment_button.gd").set_hold_handler(node,_circle.bind(key,node))
 	elif node.has_meta("hold_handler"):node.remove_meta("hold_handler")
 	var verb: String = {"slow":"Pull","quarter":"Circle","thread":"Circle","wind":"Circle"}.get(move.action,str(move.action).capitalize())
 	out.append(control_entry(node,key,label,.055,{"point":at,"on_work":true,"on_build":move.build,
 		"input":"spin" if spin else "drag","allowed":[game.assembly_node(move.build)],"verb":verb,"drag_verb":verb}))
-	return out
 
 func _circle(pressed: bool, delta: float, key: String, node: Node3D) -> void:
 	if not pressed or _active()!=key:
@@ -116,10 +133,11 @@ func way_controls(way: Array) -> Array[Dictionary]:
 	return controls().filter(func(entry):return entry.action in way)
 
 func action_error(action: String) -> String:
-	return "" if action == _active() else "Finish the step"
+	if game.model.hands_occupied():return Refusal.HANDS_FULL
+	return "" if _available(action) else "Finish the step"
 
 func drag(key: String, motion: Vector2, reset := false) -> void:
-	if reset or key != _active():return
+	if reset or not action_error(key).is_empty():return
 	held = key
 	var move: Dictionary = moves[key]
 	match move.action:
@@ -216,6 +234,13 @@ func _present(key: String, t: float) -> void:
 	ghost.global_transform = game.runtime.node(move.build).global_transform
 	var ready: bool = move.action in CLICKS and game.target.get("controller")==self and game.target.get("action")==key and game.targeting.access(game.targeting.target_receivers()).is_empty()
 	Target.show_ready(ghost.material,t>=1 or ready)
+	if move.action in CLICKS:
+		clear_arrows()
+		return
+	var way: Vector2 = {"stretch":Vector2.RIGHT,"tap":Vector2.DOWN,"lower":Vector2.DOWN}.get(move.action,Vector2.UP)
+	var point := node.global_transform*node.mesh.get_aabb().get_center()
+	if move.action in ["slow","jerk"]:point += node.global_basis.y*.13
+	show_arrows(point,way,move.action in ["thread","wind","quarter"],t>=1)
 
 func physics(delta: float) -> void:
 	if moves.is_empty() or game.paused:return
@@ -244,7 +269,7 @@ func physics(delta: float) -> void:
 		refused = false
 		key = _active()
 	mallet.hide()
-	if key.is_empty():ghost.clear()
+	if key.is_empty() or game.model.hands_occupied():ghost.clear();clear_arrows()
 	else:_present(key,amount)
 
 func request(action: String) -> String:
@@ -265,11 +290,11 @@ func command_label(key: String, _task: String = "") -> String:return moves[key].
 func manual_effect(_objective: Dictionary) -> Dictionary:return {"unproven":true}
 func manual_state() -> Dictionary:return {"done":",".join(done.keys())}
 func manual_proves(condition: Dictionary) -> bool:return done.has(condition.get("turned",""))
-func manual_control_entries(_objective: Dictionary) -> Array[Dictionary]:return controls()
+func manual_control_entries(_objective: Dictionary) -> Array[Dictionary]:return [] if game.model.hands_occupied() else controls()
 func manual_target(_objective: Dictionary) -> Variant:return ghost.bounds() if ghost.visible else null
 func refresh_ghost() -> void:
 	var key := _active()
-	if key.is_empty():ghost.clear()
+	if key.is_empty() or game.model.hands_occupied():ghost.clear();clear_arrows()
 	else:_present(key,amount)
 
 func capture() -> Dictionary:return {"strokes":done.duplicate()}
@@ -325,6 +350,35 @@ func shut() -> void:
 func _inset(i: int) -> Vector3:
 	return Vector3(-.039 if i==0 else .039,0,0) if i<2 else Vector3(0,-.038,0)
 
+## Bend only the free front run. The guide and the return to the reel stay fixed.
+## Work in the strap frame, preserving the stitched edges and the metal end.
+func _shoulder(belt: MeshInstance3D, side: float) -> void:
+	if not sitting:
+		if belt.has_meta("flat_strap"):
+			belt.mesh = belt.get_meta("flat_strap")
+			belt.remove_meta("flat_strap")
+		return
+	if belt.has_meta("flat_strap"):return
+	var source := belt.mesh
+	belt.set_meta("flat_strap",source)
+	var curved := ArrayMesh.new()
+	for surface in source.get_surface_count():
+		var arrays := source.surface_get_arrays(surface)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		for j in points.size():
+			var p := points[j]
+			var rise := smoothstep(-.22,.26,p.y)
+			var front := 1.0-smoothstep(-.14,.075,p.z)
+			# Fan out from the buckle, then roll over the shoulder below the eye.
+			p.x += side*.10*front*rise
+			p.z += front*(.086*rise*rise-.04*sin(PI*rise))
+			p.y -= front*.062*rise
+			points[j] = p
+		arrays[Mesh.ARRAY_VERTEX] = points
+		curved.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+		curved.surface_set_material(surface,source.surface_get_material(surface))
+	belt.mesh = curved
+
 func _belts(delta: float) -> void:
 	for i in 4:
 		var target := 1.0 if sitting and (releasing==0 or releasing>.22) and done.has("sit_"+str(i+1)) else 0.0
@@ -336,6 +390,7 @@ func _belts(delta: float) -> void:
 		var strap := ("CH-738__00" if i<2 else "CH-739__00")+str(i%2+1)
 		var belt := _mesh(SEAT,strap)
 		if belt!=null:
+			if i>=2:_shoulder(belt,1.0 if i==2 else -1.0)
 			var rest: Transform3D = game.runtime.local_slot_pose(SEAT,strap,false)
 			var axis := 0 if i<2 else 1
 			var anchor := rest.origin[axis]+(.1*signf(rest.origin.x+.2) if i<2 else .25)

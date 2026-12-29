@@ -20,6 +20,7 @@ func gesture(command: String) -> bool:
 		event.relative = Vector2(hand.yaw-atan2(-delta.x,-delta.z),hand.pitch-atan2(delta.y,Vector2(delta.x,delta.z).length()))/.0022
 		game.automation.send(event)
 		await frames(3)
+	if command=="sit_5":expect(not game.hud.work_row.is_visible_in_tree(),"release has no turn prompt")
 	var ready := aimed("equipment","action",command)
 	expect(ready,"aim "+command+" "+told()+" "+shown())
 	if not ready:

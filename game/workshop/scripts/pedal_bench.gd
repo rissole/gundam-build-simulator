@@ -225,37 +225,43 @@ func controls() -> Array[Dictionary]:
 	return entries
 
 func action_error(action: String) -> String:
+	if game.model.hands_occupied():return Refusal.HANDS_FULL
 	return "" if action == _next() else "Already there"
 
 func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
-	return controls().filter(func(entry):return entry.action == objective.command)
+	return controls().filter(func(entry):return entry.action == objective.command and action_error(entry.action).is_empty())
 
 func manual_target(_objective: Dictionary) -> Variant:return ghost.bounds()
 
 func refresh_ghost() -> void:
 	var guide = game.get("manual_control_guidance")
-	if guide == null or guide.machine != self or guide.objective.command != _next():
+	if guide == null or guide.machine != self or not action_error(guide.objective.command).is_empty():
+		clear_arrows()
 		ghost.clear()
 		return
 	var command: String = guide.objective.command
 	var part := _part(command)
 	var node := _mesh(part[0],part[1])
 	if node == null:
+		clear_arrows()
 		ghost.clear()
 		return
 	ghost.show_parts([{"node":node,"pose":game.runtime.node(part[0]).global_transform*_pose(part[0],part[1],command)}],command)
 	Target.show_ready(ghost.material,travel >= 1.0)
+	show_arrows(node.global_transform*part[2],_direction(command),false,travel>=1.0)
+
+func _direction(action: String) -> Vector2:
+	if action=="turn":return Vector2.RIGHT
+	if action in STOMP:return Vector2.DOWN
+	var axis: Vector3 = game.runtime.node(AIR).global_basis.z
+	var camera: Basis = game.camera.global_basis
+	var way := Vector2(axis.dot(camera.x),-axis.dot(camera.y))
+	return way.normalized() if way.length()>.2 else Vector2.DOWN
 
 func drag(action: String, motion: Vector2, reset := false) -> void:
-	if reset or action != _next():return
+	if reset or not action_error(action).is_empty():return
 	grip = action
-	var along := motion.x
-	if action in STOMP:along = motion.y
-	elif action != "turn":
-		var axis: Vector3 = game.runtime.node(AIR).global_basis.z
-		var camera: Basis = game.camera.global_basis
-		var way := Vector2(axis.dot(camera.x),-axis.dot(camera.y))
-		along = motion.dot(way.normalized()) if way.length() > .2 else motion.y
+	var along := motion.dot(_direction(action))
 	demand = clampf(demand+along/125.0,0,1)
 
 func physics(delta: float) -> void:

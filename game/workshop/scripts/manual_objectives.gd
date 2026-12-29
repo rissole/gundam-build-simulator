@@ -22,6 +22,22 @@ static func display_indices(page: Dictionary, procedure: Dictionary, ticked: Arr
 		result.append(index)
 	return result
 
+## Repeated hand operations keep individual part proofs and one live count in both views.
+static func grouped_rows(game, owner: String, rows: Array, indices: Array, ticks: Array, current: int) -> Dictionary:
+	var shown := {}
+	var groups := {}
+	var moves: Dictionary = game.model.definitions.assemblies[game.model.assemblies[owner].definition].get("hand_moves",{})
+	for i in indices:
+		var move: Dictionary = moves.get(rows[i].get("command",""),{})
+		if not move.has("group"):continue
+		var first: int = groups.get_or_add(move.group,i)
+		if first==i:shown[i] = {"met":0,"total":0,"current":false,"text":move.label+"s"}
+		else:shown[i] = {}
+		shown[first].total += 1
+		if i<ticks.size() and ticks[i]:shown[first].met += 1
+		if i==current:shown[first].current = true
+	return shown
+
 static func machine_text(machine, objective: Dictionary, action: String) -> String:
 	var subject: String = machine.manual_subject(objective)
 	var hint: String = machine.manual_hint(objective)

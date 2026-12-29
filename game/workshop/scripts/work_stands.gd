@@ -595,7 +595,7 @@ func _process(_delta: float) -> void:
 	var input = game.get("desktop_input")
 	# The world runs a few ticks before it has its HUD.
 	if input == null or game.get("hud") == null:return
-	if not game.started or input.world_blocked():
+	if not game.started or input.world_blocked() or input.modal_active():
 		outline.clear()
 		game.hud.offer_work(false)
 		return

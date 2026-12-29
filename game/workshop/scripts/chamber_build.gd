@@ -460,22 +460,6 @@ func refresh_ghost() -> void:
 	guided = id
 	_heads()
 
-## A flat arrowhead pointing along +X, seen from both sides. On no layer: only its copies in the ghost are drawn.
-static func arrowhead() -> MeshInstance3D:
-	var made := MeshInstance3D.new()
-	var sheet := SurfaceTool.new()
-	sheet.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for up in [1.0,-1.0]:
-		sheet.set_normal(Vector3.UP*up)
-		for half in [1.0,-1.0]:
-			var back := Vector3(-.04,0,.045*half)
-			var quad := [back,Vector3.ZERO,Vector3(.03,0,0),back+Vector3(.03,0,0)]
-			for i in ([0,1,2,0,2,3] if up*half > 0.0 else [0,2,1,0,3,2]):sheet.add_vertex(quad[i])
-	made.name = "TurnArrowhead"
-	made.mesh = sheet.commit()
-	Masks.set_layers(made,0)
-	return made
-
 ## Where round the chamber the turn starts, for the side the player is on.
 func _start(id: String) -> float:
 	var eye: Vector3 = game.runtime.node(id).global_transform.affine_inverse()*game.camera.global_position
