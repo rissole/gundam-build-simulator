@@ -129,6 +129,22 @@ func hand_part() -> void:
 	expect(game.model.fit_first(game.model.slot_definition("pelvis","brace_l"))=="Left diagonal brace first","a side goes before the name in a sentence")
 	expect(Names.inline("Eye pin, 40 mm")=="40 mm eye pin","so does a size")
 
+## Everywhere in the game: a place that waits for a piece, clicked with that very piece in hand.
+func right_part_wrong_place() -> void:
+	var asked := 0
+	var owners := {}
+	var bad: Array[String] = []
+	for owner in game.model.assemblies:
+		for sid in game.model.assemblies[owner].slots:
+			var next: Dictionary = game.model.slot_definition(owner,game.model.next_connection(owner,sid))
+			if is_same(next,game.model.slot_definition(owner,sid)) or not str(game.model.assemblies[owner].slots[sid]).is_empty():continue
+			if next.has("assembly") or next.get("support_required",false) or next.get("wound",false) or Names.captive(next.get("source_supports",[])):continue
+			asked += 1
+			owners[game.model.assemblies[owner].definition] = true
+			for said in [game.components.placement_error(owner,sid,rival_uid(next.accepts)),game.model.waits_for(next,rival_uid(next.accepts))]:
+				if said != "Wrong place":bad.append("%s/%s with a %s: %s"%[owner,sid,next.accepts,said])
+	expect(asked > 500 and bad.is_empty(),"%d waiting places on %d builds call the piece they wait for in the wrong place, never that piece first (%d not: %s)"%[asked,owners.size(),bad.size(),"; ".join(bad.slice(0,6))])
+
 var _uids := {}
 func rival_uid(kind: String) -> String:
 	if _uids.is_empty():
@@ -142,6 +158,7 @@ func run() -> void:
 	expect(game.setup().is_empty(),"authored model loads")
 	game.equipment = StubbornEquipment.new()
 	game.components = Components.new(game);game.add_child(game.components)
+	right_part_wrong_place()
 	game.manual_placement_guidance = Guidance.new();game.add_child(game.manual_placement_guidance);game.manual_placement_guidance.game = game
 	targeting = Targeting.new(game)
 	var chapters: Array = preload("res://scripts/manual_progress.gd").new(game).chapters()

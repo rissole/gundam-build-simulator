@@ -66,7 +66,7 @@ func first_turns() -> void:
 	expect(absf(wrapf(turned-start-winder._direction("prep")*turns*TAU,-PI,PI)) < .05 and winder._direction("prep") == 1.0,"the coil turned with the strip it took, towards the reel's side")
 	expect(absf(spin) > turns*TAU*.9 and winder._reel_radius(COIL) < .232,"the reel spun the matching way and is thinner")
 	await lift(COIL)
-	expect(at(COIL) == "station:prep" and toast() == "Wind the inner layer","the part-wound coil stays on its stand: "+toast())
+	expect(at(COIL) == "station:prep" and shown().contains("Wind the inner layer") and key_line() == "","the part-wound coil stays on its stand and says why before E is pressed: "+shown().replace("\n"," | ")+" / "+key_line())
 
 ## The sleeve waits for the twelfth turn; it can be carried while winding.
 func sleeve_waits() -> void:
