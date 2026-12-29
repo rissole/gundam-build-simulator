@@ -23,10 +23,14 @@ EAST = [
     ("L", ["BP-164", "BP-171"]),
     ("s", ["BP-158", "BP-165", "BP-167"]),
     ("s", ["OR-327", "BP-169", "OR-410"]),
-    ("s", ["BP-172", "BP-173", None]),
+    ("s", ["BP-172", "BP-173", "BP-185"]),
 ]
-STOCK = [pn for _, places in WEST+EAST for pn in places if pn]
-RUN = dict(pump_storage.RUN, west=pump_storage.WEST+WEST, east=pump_storage.EAST+EAST)
+# The main valve's small pieces take the drawers the pumps left open.
+VALVE = ["OR-068", "BP-186", "BP-187", "BP-188", "BP-189"]
+PUMPS = [(kind, places[:-6]+VALVE+[None]) if places[-6:]==[None]*6 else (kind, places) for kind, places in pump_storage.WEST]
+assert PUMPS != pump_storage.WEST
+STOCK = [pn for _, places in WEST+EAST for pn in places if pn]+VALVE
+RUN = dict(pump_storage.RUN, west=PUMPS+WEST, east=pump_storage.EAST+EAST)
 BACK = -.095
 WEDGES = (.64, 1.82)
 FLARES = (3.00, 4.23)
