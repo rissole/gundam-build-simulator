@@ -152,6 +152,7 @@ def extend(assets, trial, kinds, left_leg, pelvis, canonical_parts, source_recor
     # Mirror the hip work as an independent branch of the pelvis manual.
     original_slots=deepcopy(pelvis["slots"])
     mirrored_pelvis=reflect_recipe(pelvis,"Hip assembly · hip installation")
+    mirrored_pelvis["slots"]["left_leg"]["label"]=mirror_text(pelvis["slots"]["left_leg"]["label"])
     slot_names={sid:"right_leg" if sid=="left_leg" else "right/"+sid for sid in original_slots}
     for sid,record in mirrored_pelvis["slots"].items():
         record["requires"]=[slot_names[required] for required in record["requires"]]

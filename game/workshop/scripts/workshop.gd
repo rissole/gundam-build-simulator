@@ -476,6 +476,10 @@ func _process(_delta: float) -> void:
 	_update_markers()
 	# Each cue may point the shared marker; the held part's destinations go last and win.
 	manual_cue_marker.clear()
+	var mast: Node = equipment.get_equipment("arm_mast")
+	if mast!=null:
+		mast.guide.point(manual_cue_marker)
+		return
 	manual_control_guidance.update()
 	manual_placement_guidance.update()
 
@@ -895,7 +899,7 @@ func run_stage(stage: String) -> String:
 	# A loading bar timed per stage: each earlier stage is supplied, then the
 	# browser warms shaders. The toast afterwards names the stage.
 	var stage_loading: LoadingScreen = null
-	var supplied: Array = Stages.ALL.slice(0,maxi(0,Stages.ALL.find(stage)))
+	var supplied: Array = ["orientation"] if stage=="arm_mast" else Stages.SEQUENCE.slice(0,maxi(0,Stages.SEQUENCE.find(stage)))
 	var ids_by_title := {}
 	for id in Stages.TITLES:ids_by_title[Stages.TITLES[id]] = id
 	if not was_automated:

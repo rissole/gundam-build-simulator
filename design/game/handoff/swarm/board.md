@@ -5,7 +5,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## Current shift
 
-**State of 30 December, 05:30 AEDT.** Main is at **merge 50 `f5d693a0`**. Since merge 46: 47 the booster injectors, 48 the boosters' air casing and engine pipes, 49 the four cockpit mounts, 50 real models for the waist's parts, with the test runs cut into six parts on GitHub. Each was green in its full run and its long build test on the merged state, and reviewed. **The web build is still `471837d8`** (28 Dec): a new one drops old saves, so the user decides when.
+**State of 30 December, 07:15 AEDT.** Main is at **merge 51 `21651e1d`**. Since merge 46: 47 the booster injectors, 48 the boosters' air casing and engine pipes, 49 the four cockpit mounts, 50 real models for the waist's parts, 51 the chest's ribs and spine. Each was green in its full run and its long build test on the merged state, and reviewed. **The web build is still `471837d8`** (28 Dec): a new one drops old saves, so the user decides when.
 
 **Who works on what (user, 29 Dec: "please move all modelling leads, and workshop leads, and their subagents, to astra effective immediately til 2027. too much claude usage.").** Until 1 January 2027 no Claude agent does modelling or workshop work, reads its briefs or judges it. Reviews, small repairs and extra step lanes run on Astra too. The two Claude step builders (boosters, chest) stay. The coordinator judges Astra's models by eye.
 
@@ -13,21 +13,19 @@ An Astra lead does its whole packet alone and commits on its own branch: `bin/as
 
 | Lane | Worktree, branch | Doing now |
 | --- | --- | --- |
-| CP6, Claude | `CP6`, `swarm/CP6-s2`, then `swarm/CP6` | Chest ribs and spine: reviewed; one fault left, the ledge treads of the chest's floor no longer slide in from the trolley. Then the shoulder beam |
-| BPI5, Claude | `BPI5`, `swarm/BPI5e` | Booster axles, with the engine stands of `swarm/WM5` (`ec1abf03`) |
-| RVB4, Astra | `RVB4` | Second look at `swarm/BPI5d` `4652af4f` (booster main valve, chamber turned over); its two runs are under way |
-| SE2, Astra | `SE1`, `swarm/SE1` | Pilot's seat and pedals joined, the seat stands beside Workbench 2; red cases, then one review |
-| HP2, Astra | `HG1`, `swarm/eye` | The robot's eye on the bench: its review's findings (`RVH1`: any free stand, carried to its shelf by hand, stays on after the test, light and iris) and seven red cases |
-| HD10, Astra | `HD1`, `swarm/HD1` | One finishing pass over the head's parts |
-| AM31, Astra | `RV3`, `swarm/arm-base` | The hand joined to the left arm, red sets mended, export list |
+| CP6, Claude | `CP6`, `swarm/CP6` | Shoulder beam: crane, hand, stands and hoist work; its cue walk next |
+| BPI5, Claude | `BPI5s1`, `swarm/BPI5d` | Booster main valve and the turned chamber: both reviews' findings fixed, crane cases running, then pushed. After that `swarm/BPI5e`: the engine, with `swarm/engine-racks` `e3141570` (stands, plate and beam rack, cart pit; accepted) |
+| SE3, Astra | `SE1`, `swarm/SE1` | Pilot's seat and pedals: review RVS1, four red cases and five picture findings; GitHub's routine in eight parts |
+| HP4, Astra | `HG2`, `swarm/head-range` | The robot's eye (16 pages, green on `swarm/eye` `c7c7b7d6`) and the range finder (11 pages): the last faults of both in the shared drive |
+| FG1, Astra | `FG1`, `swarm/finger` | "Robot finger", the arm's first playable build: 105 pieces, wound closed with a crank |
 
-**Next into main, in this order:** chest ribs (`swarm/CP6-s2`); booster valve and turnover (`swarm/BPI5d`); seat and pedals (`swarm/SE1`); the robot's eye (`swarm/eye`). **Only after the user's yes:** the front thigh plate (`swarm/L8` `a460f198`, green, because of the beam braces) and the hall's floor (`swarm/WS6` `f8c2e8f2`, green: pallet's rest, hip's bed, ankle cradle's rack), and with the floor the arm mast (`swarm/AI1` `bf92ee5b`, green, reviewed).
+**Next into main, in this order:** booster valve and turnover (`swarm/BPI5d`); seat and pedals (`swarm/SE1`); the robot's eye with the range finder (`swarm/head-range`). **Only after the user's yes:** the front thigh plate (`swarm/L8` `a460f198`, green, because of the beam braces) and the hall's floor (`swarm/WS6` `f8c2e8f2`, green: pallet's rest, hip's bed, ankle cradle's rack), and with the floor the arm mast (`swarm/AI1` `bf92ee5b`, green, reviewed).
 
-**Later, in order:** after HD10 the head's signal box, frame and stand as playable steps. The left arm's models into the game data after AM31. The parts trolley carries finished builds, once `walk_cart.gd` is in main.
+**Later, in order:** the head's signal box, frame and stand as playable steps (all 253 missing models are in, `swarm/HD1` `cb0b2a16`). The left arm (`swarm/arm-base` `c608db43`: hand joined, five sets still red on surfaces only) after the finger. The parts trolley carries finished builds, once `walk_cart.gd` is in main.
 
-**Accepted by eye:** the whole hand bench and arm mast, head A outside and its frame, stand and latch, the hand, the forearm's new shape with the shoulder armour, the part pictures on drawers and cards, the pedals, the ribs, the booster turnover, the engine stands.
+**Accepted by eye:** the whole hand bench and arm mast, head A outside and its frame, stand and latch, the hand, the forearm's new shape with the shoulder armour, the part pictures on drawers and cards, the pedals, the ribs, the booster turnover, the engine stands and racks, the whole head, the running eye, the seat.
 
-**Open with the user:** closed elbow covers, beam braces and floor moves, on the page "Workshop decisions, 30 December" (asked 30 Dec). **Still to show:** the whole head, cockpit mounts, ribs, booster turnover, seat, the running eye.
+**Open with the user:** closed elbow covers, beam braces and floor moves, on the page "Workshop decisions, 30 December" (asked 30 Dec). **Still to show:** cockpit mounts, ribs, booster turnover, seat, the running eye, the arm with its hand (the head was sent on 30 Dec).
 
 **Follow-ups nobody owns yet:** rigid line parts without a tested way in (AR-360-D, AR-364-B, AR-359-E/F, AR-360-B); the centre plug's bench home; nothing shows drum sling, mast, hoists and carts rated for the 8.28 t arm; at ±25° yaw the waist's lower cartridge eye hits PV-540; the right thigh plate needs its own number.
 

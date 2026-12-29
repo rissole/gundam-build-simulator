@@ -173,7 +173,11 @@ def bind(recipes, chapters):
                     continue
                 closed = state("workshop_access", **{front + "_closed": True})
                 later = next_delivery[id(page)]
-                proofs.append(dict(any=[closed, transport(later, "delivered")]) if later else closed)
+                proof = [closed] + ([transport(later, "delivered")] if later else [])
+                if seat and seat["slot"].endswith("_leg"):
+                    # The leg's front plate opens it again, once every hip pin is home.
+                    proof.append(dict(all=[mounted(owner, slot) for slot in recipes[owner]["milestones"][seat["slot"] + "_secured"]]))
+                proofs.append(dict(any=proof) if len(proof) > 1 else closed)
             if scope:
                 page["machine_scope"] = scope
             if proofs:

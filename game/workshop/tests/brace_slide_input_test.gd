@@ -20,6 +20,8 @@ extends "res://tests/leg_dock_cue_test.gd"
 ## - after the runner releases the crane, T05 and the shin's later pages, the
 ##   fork delivery completes at its seat and the knee axle, then its cap and
 ##   screws, are tracked with their bins glowing.
+## - with the fork secured and the spar seated, both short beam slides can
+##   be reached and pushed onto their stops before the magnets release.
 const Objectives=preload("res://scripts/manual_objectives.gd")
 var braces: Node
 
@@ -55,6 +57,7 @@ func run() -> void:
 	row=await tracked_row()
 	expect(row.get("title","")=="Secure the ankle flange" and str(row.objective.get("command",""))=="ride_release","with both braces home, the page's last row releases the magnets, got "+str(row.get("objective",{})))
 	await fork_hardware()
+	await beam_slides()
 	finish("BRACE_SLIDE_INPUT")
 
 ## Locked, then held 3 cm short of home for 30 frames: no lock flips.
@@ -115,6 +118,31 @@ func fork_hardware() -> void:
 			fill_tracked()
 		row=await tracked_row()
 	expect(row.get("title","")=="Retain the knee axle" and str(row.objective.get("machine",""))=="joint_restraints","after the cap, its screws and the knee stops the knee brace rows are tracked, got "+str(row.get("objective",{})))
+
+func beam_slides() -> void:
+	await step_off()
+	var error: String=""
+	for side in ["outboard","inboard"]:
+		if error.is_empty():error=stages.command(braces,"engage:left_leg:knee:"+side)
+	if error.is_empty():error=stages._park()
+	if error.is_empty():error=stages._transfer("spar")
+	expect(error.is_empty(),"supplied: fork locked and spar seated: "+error)
+	if not error.is_empty():return
+	var row: Dictionary=await tracked_row()
+	if row.get("objective",{}).get("op","")=="fit":fill_tracked()
+	for side in ["outboard","inboard"]:
+		row=await tracked_row()
+		var id: String="left_leg:beam:"+side
+		var action: String=row.get("objective",{}).get("command","")
+		expect(action=="engage:"+id,id+" is tracked, got "+action)
+		if action!="engage:"+id:return
+		await check_cue(row,id)
+		await step_off()
+		var fixture: Dictionary=braces._fixture(id)
+		if not await carry(fixture.kit_id,1.0,id,"Push"):return
+		expect(fixture.locked,id+" snaps onto its stop")
+	row=await tracked_row()
+	expect(row.get("objective",{}).get("command","")=="ride_release","both beam braces lock before the magnets release")
 
 ## The tracked row's hardware: its bins glow (the pickup cue).
 func hardware_cued(what: String) -> void:

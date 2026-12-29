@@ -336,7 +336,8 @@ func wrong_part(owner: String, sid: String, uid: String) -> Dictionary:
 
 ## A legacy child recipe may expose hardware owned by its receiving assembly.
 ## Keep that guidance with presentation, while model ownership/rules stay generic.
-func placement_error(owner: String, sid: String, uid: String) -> String:
+## A machine that asks for what already hangs or lies on it leaves the hands out: `by_hand` false.
+func placement_error(owner: String, sid: String, uid: String, by_hand := true) -> String:
 	var wrong := wrong_part(owner,sid,uid)
 	if not wrong.is_empty():return wrong.error
 	var equipment_error: String=game.equipment.placement_error(owner,sid)
@@ -346,7 +347,7 @@ func placement_error(owner: String, sid: String, uid: String) -> String:
 		return "%s goes on first" % Names.line(Names.brief(Names.assembly(game.model,owner)))
 	var brings := mover(owner,sid)
 	if brings != null:
-		if game.model.hands_occupied():return game.Refusal.HANDS_FULL
+		if by_hand and game.model.hands_occupied():return Refusal.HANDS_FULL
 		if uid.is_empty() and str(a.slots[sid]).is_empty():return brings.fetch_error(owner,sid)
 		return game.model.placement_error(owner,sid,uid,brings.equipment_id)
 	return game.model.placement_error(owner,sid,uid)

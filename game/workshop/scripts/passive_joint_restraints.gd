@@ -54,7 +54,7 @@ func setup(workshop: Node) -> void:
 					if piece.id=="RigidLockLink":fixture["handle_x"]=absf(float(piece.position[0]))+float(piece.size[0])/2+.06
 				var mount := Node3D.new();mount.name = "BraceHandleMount";root.add_child(mount)
 				var out_x: float = (-1.0 if side=="outboard" else 1.0)*(-1.0 if owner=="right_leg" else 1.0)
-				mount.position = Vector3(out_x*float(fixture.handle_x),0,-.5)
+				mount.position = Vector3(out_x*float(fixture.handle_x),0,HolderLook.brace_z(spec))
 				fixture["mount"] = mount
 				fixture["kit_id"] = "brace_"+owner+"_"+str(spec.key)+"_"+side
 				look.dress_brace(fixture)
@@ -96,7 +96,8 @@ func _piece_pose(fixture: Dictionary, piece: Dictionary, progress: float) -> Dic
 	var point = AssemblyRuntime.vec(piece.position)
 	var size = AssemblyRuntime.vec(piece.size)
 	var moving_y: float=lerpf(spec.parked_y,spec.moving_y,progress)
-	if piece.id=="RigidLockLink":
+	# The beam shoe runs on fixed guides below the outriggers.
+	if piece.id=="RigidLockLink" and spec.key!="beam":
 		point.y=(moving_y+float(spec.fixed_y))*.5
 		size.y=absf(moving_y-float(spec.fixed_y))+.24
 	elif HolderLook.rides_shoe(spec,piece):point.y+=moving_y-float(spec.moving_y)
@@ -302,7 +303,8 @@ func kit_lamp(_id: String) -> int:return 0
 ## in the stages that fit it).
 func kit_sweepable(id: String) -> bool:
 	var fixture=_by_kit(id)
-	return not fixture.is_empty() and fixture.node.get_parent()==game.runtime.node(fixture.owner)
+	# On the hanging leg every brace stays home (_brace_error).
+	return not fixture.is_empty() and fixture.node.get_parent()==game.runtime.node(fixture.owner) and game.model.assemblies[fixture.owner].parent!="pelvis"
 ## The handle (rig kit brace pull handle) at `progress`, in the brace root's
 ## frame: for clearance checks against the leg and foot. Its plate's back is on
 ## the lock link's face (0.06 inboard of the path), its bar 0.053 outboard and

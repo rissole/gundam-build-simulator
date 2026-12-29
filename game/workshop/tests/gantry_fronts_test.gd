@@ -11,6 +11,9 @@ class World extends "res://tests/kit/model_workshop.gd":
 class Crane extends "res://scripts/service_crane.gd":
 	func _refresh() -> void:pass
 	func _route_error(_from: float,_to: float) -> String:return ""
+	var beside:="";var seated:=false
+	func gantry_occupant(which: String) -> String:return beside if which=="lower" else super(which)
+	func _installed(model: AssemblyModel=null) -> bool:return seated or super(model)
 class Occupant extends WorkshopEquipment:
 	var front="lower"
 	func gantry_occupant(which: String) -> String:return "test load" if which==front else ""
@@ -131,6 +134,14 @@ func run() -> void:
 	expect(crane.progress==0 and crane.moving and crane.blocked_reason=="Open the lower gantry" and before==access.capture(),"arm waits for lower front without moving it")
 	operate("lower_open")
 	expect(crane._access_error(.01).is_empty(),"arm wait clears after lower Open")
+	crane.beside="front thigh plate"
+	expect(access.request("lower_close")=="Move the front thigh plate" and access.front_open("lower"),"a load still on its way holds the lower front: "+access.action_error("lower_close"))
+	crane.seated=true
+	expect(access.request("lower_close")=="Release the magnets" and access.front_open("lower"),"one in its place, the magnets on, asks for them first: "+access.action_error("lower_close"))
+	for end in crane.endpoints:crane.endpoints[end].state="stowed"
+	expect(access.action_error("lower_close")=="Move the front thigh plate","the magnets off, only what is in the way holds it: "+access.action_error("lower_close"))
+	crane.beside=""
+	expect(access.action_error("lower_close").is_empty(),"and with the crane gone it shuts")
 	var passed=checks.all(func(c):return c.passed)
 	print("GANTRY_FRONTS ","PASS " if passed else "FAIL ",checks.size()," checks")
 	game.free();quit(0 if passed else 1)
