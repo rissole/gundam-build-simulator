@@ -637,14 +637,24 @@ func shelf_aside(owner: String) -> Vector3:
 ## The shelf's own display of a build's bare first piece, or null: it has no place among
 ## the parts, or the shelves don't stand yet.
 func _on_shelf(owner: String) -> Node3D:
-	if not game.builds[owner].get("home_shelf",false):return null
-	var bin: Node3D = game.bins.get(definition(owner).slots[definition(owner).root_slot].accepts)
-	return bin.get_node_or_null("ShelfPart") if bin != null else null
+	var kind := shelf_kind(owner)
+	return game.bins[kind].get_node_or_null("ShelfPart") if not kind.is_empty() else null
+
+## The kind whose shelf a build's bare first piece stands on, or "".
+func shelf_kind(owner: String) -> String:
+	if not game.builds[owner].get("home_shelf",false):return ""
+	var kind: String = definition(owner).slots[definition(owner).root_slot].accepts
+	return kind if game.bins.get(kind) != null else ""
 
 ## Whether `owner` is still the bare first piece its shelf shows: that place is always its
 ## own, and its box may cut the shelf it lies on.
 func _bare_on_shelf(owner: String) -> bool:
 	return _on_shelf(owner) != null and game.model.assemblies[owner].history.is_empty()
+
+## A part's place on its own shelf, as the shelf shows it, or null: it has none.
+func shelf_place(uid: String) -> MeshInstance3D:
+	var bin = game.bins.get(game.model.items.get(uid,{}).get("kind",""))
+	return bin.get_node_or_null("ShelfPart") if bin is Node3D and bin.is_visible_in_tree() else null
 
 ## The shelf a build's bare first piece stands on, or null when it is anywhere else.
 func shelf_of(owner: String) -> Node3D:
@@ -788,6 +798,9 @@ func _ray(from: Vector3, to: Vector3) -> Dictionary:
 ## it is done, or when something has come into the place that glowed: then the glow has moved,
 ## and the next click takes it.
 func put_home(owner: String) -> String:
+	if game.model.items.has(owner):
+		drop(true)
+		return ""
 	if Rack.has(owner):return Rack.put(game,owner)
 	var glowed: Variant = _set_down.get(owner,{}).get("pose")
 	var body: WorkshopPart = game.bodies[owner]

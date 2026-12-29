@@ -12,7 +12,7 @@ from workshop_zones import ASSETS, euler_basis
 # already have a drawer in the common bank. BP-156 waits on the bed.
 # Keep H-12035 low and H-10035 to the right, so that a side look at the inlet elbow still takes it.
 WEST = [
-    ("m", pump_storage.bp(152, 153, 154, 155, 160, 166, 168, 170) + [None]*9 +
+    ("m", pump_storage.bp(152, 153, 154, 155, 160) + [None]*12 +
      ["D-10030", None, None, "H-10035", None, "H-12035"]),
     ("P", ["BP-151"]),
     ("P", ["BP-161"]),
@@ -24,8 +24,13 @@ EAST = [
     ("s", ["BP-158", "BP-165", "BP-167"]),
     ("s", ["OR-327", "BP-169", "OR-410"]),
 ]
-STOCK = [pn for _, places in WEST+EAST for pn in places if pn]
-RUN = dict(pump_storage.RUN, west=pump_storage.WEST+WEST, east=pump_storage.EAST+EAST)
+# The injector's drawers are in the empty first cabinet across the aisle: in this one they would take
+# the looks at the pumps' copper ring that pass its front (shelf_aim_test.gd).
+SMALL = pump_storage.bp(166, 168, 170)
+FIRST, *PUMPS = pump_storage.EAST
+assert FIRST == ("m", [None]*23)
+STOCK = [pn for _, places in WEST+EAST for pn in places if pn]+SMALL
+RUN = dict(pump_storage.RUN, west=pump_storage.WEST+WEST, east=[("m", SMALL+[None]*(23-len(SMALL)))]+PUMPS+EAST)
 BACK = -.095
 WEDGES = (.64, 1.82)
 FLARES = (3.00, 4.23)

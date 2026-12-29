@@ -32,10 +32,42 @@ func swirled() -> bool:
 	var up: float = game.bodies[SWIRLER].global_basis.y.y
 	var foot: float = (game.bodies[SWIRLER].global_transform*preload("res://scripts/solid_handling.gd").bounds(game.bodies[SWIRLER])).position.y
 	expect(up > .999 and foot > .2995 and foot < .3025,"the outer ring lies flat on the bed's deck: %.3f at %.4f"%[up,foot])
+	if not await other_ring_back():return false
 	var inner: String = game.runtime.definition(SWIRLER).manual[0].slots[0]
 	if not await taken(inner) or (await placed([inner])).is_empty():return false
 	await too_early()
 	return await fits(0)
+
+## With one outer ring on the bed the other goes nowhere: in the hands, its own shelf glows and has the
+## arrow, a click there puts it back, and only then is the inner ring the thing to fetch. The vanes'
+## drawer glows all along: they go in a pocket.
+func other_ring_back() -> bool:
+	var point := middle(NAMED)
+	var out: Vector3 = game.bins["bp-164"].global_basis.z
+	await aim("in the aisle, at the other outer ring",point,Vector3(point.x+out.x*1.35,.025,point.z))
+	driver.tap(KEY_E);await frames(6)
+	expect(at(NAMED) == "held","E takes the other one too: "+at(NAMED)+" "+toast())
+	return await goes_back(NAMED,point,out,["BP-166"],"BP-165")
+
+## What is in the hands (a build, or a part's item) is sent back to its shelf at `point`, open to `out`; `beside` it
+## only those drawers are lit, and put back there `next` is the hand part lit instead.
+func goes_back(what: String, point: Vector3, out: Vector3, beside: Array, next: String) -> bool:
+	var guide: Node = game.manual_placement_guidance
+	var drawers: Array = guide.sources.map(func(found):return str(found.get("bin",found)).to_upper())
+	var places: Array = guide.placements()
+	expect(places.size() == 1 and places[0].get("home","") == what and drawers == beside,"in the hands, its shelf is lit: %s and %s"%[places,drawers])
+	for away in [1.35,1.1,1.6]:
+		await aim("in the aisle, at its shelf",point,Vector3(point.x+out.x*away,.025,point.z))
+		if key_line() == "Click Place":break
+	await frames(6)
+	var marker: Node = game.manual_cue_marker
+	var off: float = (marker.pointed-point).length() if marker.pointed is Vector3 else INF
+	expect(key_line() == "Click Place" and off < .25,"the arrow is on it and a click puts it back: %.2f %s"%[off,shown().replace("\n"," | ")])
+	click();await frames(6)
+	drawers = guide.sources.map(func(found):return str(found.get("bin",found)).to_upper())
+	drawers.append_array(guide.placements().map(func(found):return str(found.get("pickup",""))))
+	expect(not game.model.hands_occupied() and next in drawers,"back on its shelf, and the next part is lit: %s %s"%[drawers,toast()])
+	return not game.model.hands_occupied()
 
 ## The swirler without its vanes doesn't go in yet.
 func too_early() -> void:
@@ -60,8 +92,10 @@ func lowered() -> bool:
 	var said := shown().replace("\n"," | ")
 	click();await frames(3)
 	expect(not filled(FIRST,PLATE) and "Air swirler first" in said+toast(),"no plate before the swirler: '%s' '%s'"%[said,toast()])
-	driver.tap(KEY_Q);await frames(6)
-	expect(game.model.held_item().is_empty(),"Q puts the plate down: "+toast())
+	var stock: int = game.model.count_at("bp-167","bin")
+	var shelf: Node3D = game.bins["bp-167"].get_node("ShelfPart")
+	if not await goes_back(game.model.held_item(),shelf.global_transform*shelf.mesh.get_aabb().get_center(),game.bins["bp-167"].global_basis.z,["BP-168"],SWIRLER):return false
+	expect(game.model.count_at("bp-167","bin") == stock+1 and at(SWIRLER) != "held","the plate is in stock again")
 	build = SWIRLER
 	if not await grasped():return false
 	await frames(6)

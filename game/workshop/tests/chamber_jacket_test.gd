@@ -35,7 +35,7 @@ func run() -> void:
 	finish("CHAMBER_JACKET")
 
 ## The bed takes a liner before the jacket is on. Then the jacket is refused there, and the liner is
-## what is lit, with the jacket in the hands or not, until it is off the bed.
+## what is lit, once the jacket is out of the hands, until it is off the bed.
 func liner_early() -> void:
 	if not await hung("booster_liner_2"):return
 	var lit_up := func() -> Array:return game.manual_placement_guidance.placements().map(func(place):return place.get("pickup",""))
@@ -44,8 +44,9 @@ func liner_early() -> void:
 	await to_hold()
 	game.hud.toast_time = 0
 	click();await frames(3)
-	expect(at("booster_jacket_1") == "held" and toast() == "Stand is taken" and lit_up.call() == ["booster_liner_2"],"the bed is taken, and the liner lit: '%s' %s"%[toast(),lit_up.call()])
+	expect(at("booster_jacket_1") == "held" and toast() == "Stand is taken" and game.manual_placement_guidance.placements() == [{"home":"booster_jacket_1","build":"booster_jacket_1"}],"the bed is taken, and the jacket's shelf lit: '%s' %s"%[toast(),game.manual_placement_guidance.placements()])
 	await put_aside()
+	expect(lit_up.call() == ["booster_liner_2"],"the hands empty, the liner is lit: "+str(lit_up.call()))
 	build = "booster_liner_2"
 	if await grasped():await put_aside()
 	expect(lit_up.call() == ["booster_jacket_1"],"with the liner off, the jacket is lit again: "+str(lit_up.call()))

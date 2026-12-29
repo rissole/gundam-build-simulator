@@ -283,13 +283,19 @@ func controls() -> Array[Dictionary]:
 	var hit: Variant = _aimed_at(shown)
 	if hit == null:return result
 	var build: String = shown.build
-	var extra := {"point":hit,"on_aim":true,"allowed":[game.bodies[build]],"allow_body_hit":true}
+	var part := shown.has("mesh")
+	var extra := {"point":hit,"on_aim":true,"allowed":[game.components.held_body if part else game.bodies[build]],"allow_body_hit":true}
+	# Its place lies inside its shelf's solid, whose stock it goes before.
+	var kind: String = game.model.items[build].kind if part else game.components.shelf_kind(build)
+	if not kind.is_empty():
+		extra.on_stock = kind
+		extra.allowed.append(game.bins[kind])
 	if shown.swap:
 		extra.verb = "Swap"
 		result.append(control_entry(rack_piece,"swap:"+build,SPARE[game.model.assemblies[build].definition],.05,extra))
 	else:
 		extra.input = "place"
-		result.append(control_entry(rack_piece,"put:"+build,game.build_label(build),.05,extra))
+		result.append(control_entry(rack_piece,"put:"+build,game.components.title(kind) if part else game.build_label(build),.05,extra))
 	return result
 
 func action_error(action: String) -> String:
@@ -484,11 +490,12 @@ func offered() -> String:
 	var built: bool = game.config.builds.any(func(record):return record.id != build and record.definition == assembly.definition and finished(record.id))
 	return build if built else ""
 
-## The build in the hands that goes back to its place by a click, "" when none: a coil,
+## What is in the hands and goes back to its place by a click, "" when none: a coil,
 ## lead or earth cap (one a finished copy is offered for takes the Swap), or whatever
-## the manual has moved out of the step's way, which has its place where it first lay.
+## the manual has moved out of the step's way, a build where it first lay and a part on its shelf.
 func carried() -> String:
 	var build: String = game.held_build()
+	if build.is_empty():return game.model.held_item() if _moved(game.model.held_item()) else ""
 	if _moved(build) and not Rack.has(build):return build
 	return build if Rack.has(build) and (coils.has(build) or locked.has(build)) and offered().is_empty() else ""
 
@@ -499,6 +506,9 @@ func _on_rack() -> Dictionary:
 	var swap := not build.is_empty()
 	if not swap:build = carried()
 	if build.is_empty():return {}
+	if game.model.items.has(build):
+		var shelf: MeshInstance3D = game.components.shelf_place(build)
+		return {} if shelf == null else {"build":build,"swap":false,"box":shelf.mesh.get_aabb(),"at":shelf.global_transform,"mesh":shelf.mesh}
 	# A bare piece's place is measured for the finished one it doesn't yet fill.
 	var box: AABB = _look(build).get_aabb() if swap else SolidHandling.bounds(game.bodies[build])
 	var at: Variant = Rack.stand(build,box) if Rack.has(build) else game.components.set_down_pose(build)
@@ -529,7 +539,7 @@ func _draw_rack() -> void:
 		_ghost = game.ghost_material.duplicate()
 		_ghost.albedo_color = game.SNAP_READY_COLOR
 		_ghost.no_depth_test = false
-	rack_piece.mesh = _look(shown.build,shown.swap)
+	rack_piece.mesh = shown.mesh if shown.has("mesh") else _look(shown.build,shown.swap)
 	rack_piece.global_transform = shown.at
 	rack_piece.material_override = null if shown.swap else _ghost
 	rack_piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shown.swap else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

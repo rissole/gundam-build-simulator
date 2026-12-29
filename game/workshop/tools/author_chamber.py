@@ -314,7 +314,7 @@ def chamber(reg, unit, pages):
 
     first, second = [page["slots"] for page in pages]
     first_goal = ("Lay the throat ring in the groove on the flare's neck. Set the lower fuel ring on it and drive the eight screws."
-                  if unit==1 else "Swap in a finished chamber, or build it again.")
+                  if unit==1 else "Swap in a finished chamber, or fit the throat ring.")
     lift = {"BP-158":.12, "BP-159":.24, "H-10035@fuel":.42, "BP-161":.24}
     offsets = {uid:[0,lift[key],0] for key in lift for uid in groups[key]}
     for key, out in (("BP-160",.09),("H-10035@armour",.10)):

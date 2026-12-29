@@ -141,7 +141,7 @@ Load **Second booster chamber** (`./play.command -- --stage=booster_chamber_seco
 
 | Go to | New goal | Judge |
 |---|---|---|
-| ☐ STEP 1 OF 9 · Flare | Swap in a finished chamber, or build it again. | Do you see the swap offered on the second flare's neck without looking for it? |
+| ☐ STEP 1 OF 9 · Flare | Swap in a finished chamber, or fit the throat ring. | Do you see the swap offered on the second flare's neck without looking for it? |
 
 Steps 2 to 9 are the second chamber's own pages, the same as the first's. The second flare glows as the stage loads, until you pick up its first piece, and its neck offers “E Swap · Finished chamber”.
 
