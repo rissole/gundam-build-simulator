@@ -816,10 +816,12 @@ def floor_hoist():
 
     Solids are x0, x1, y0, y1, z0, z1 in the machine's frame; `mast` rises half as far as `carriage`, whose heights
     count from the hook's seat. Eyes are in the part's own frame (design/torso/chest/parts/eyes.csv less its place),
-    `normal` the face they stand on; `pin`: no eyes, the lift pin through its own cross hole, so far under that face. `copies`: a copy that goes in turned over hangs by the face that is then on top.
+    `normal` the face they stand on; `pin`: no eyes, the lift pin through its own cross hole, so far under that face.
+    `strap`: none either, a strap round it at each of `eyes`, its loop so far over that face; one alone on the hook itself. `copies`: a copy that goes in turned over hangs by the face that is then on top.
     Its home is just before rack B1, the hook low and pointing at it: joined to the rack, it is no island of its own."""
     stock = chest_storage.data()["parts"]
     foot = lambda up: dict(normal=[0, up, 0], eyes=[[.016, up * .04, .083], [.016, up * .04, .243]])
+    rail = lambda up: dict(normal=[0, up, 0], eyes=[[-.195, up * .08, 0], [.195, up * .08, 0]], strap=dict(loop=.10, round=[-.08, .08, -.08, .08]))
     plate = lambda up: dict(normal=[0, up, 0], eyes=[[-.197, up * .22, 0], [.187, up * .22, 0]])
     loads = {"ch-222": dict(normal=[0, 0, 1], eyes=[[.005, -.17, .19], [.005, .17, .19]]),
              "ch-107": foot(1) | dict(copies={"CH-107__002": foot(-1)}),
@@ -834,6 +836,9 @@ def floor_hoist():
              # The beam's: their eyes stand on its open side.
              "ch-224": dict(normal=[0, 0, 1], eyes=[[-.16, 0, .14], [.16, 0, .14]]),
              "ch-227": plate(1) | dict(copies={"CH-227__002": plate(-1)}),
+             # Round its thick end, and round the rail half's middle; the second of those goes on turned over.
+             "ch-243": dict(normal=[0, 1, 0], eyes=[[-.083, .07, 0]], strap=dict(loop=.12, round=[-.07, .07, -.094, .094])),
+             "ch-251": rail(1) | dict(copies={"CH-251__002": rail(-1)}),
              "ch-231": dict(normal=[0, 1, 0], eyes=[[-.108, .975, -.0045], [.108, .975, -.0045]]),
              "ch-363": dict(normal=[0, 1, 0], eyes=[[-.192, .0125, .0125], [.192, .0125, .0125]]),
              "ch-367-l": dict(normal=[0, 1, 0], eyes=[[0, .34, -.16], [0, .34, .224]]),
@@ -2303,8 +2308,9 @@ def chest_base_tasks(layout, data, park):
                                   key,(180-math.degrees(math.asin(max(-1,(-10.3-source[0])/2.6))),2.6,[-.15,.035,2.0]))
         # The rider of the header and of the spine foot hangs south of row A, past the backpack's stand, and
         # behind the lowered chest: (east, south) of the load. The first front rib's hangs before the chest, and at the rack
-        # between the side beams' end and the rib.
-        beside = {"header_1":(2.15,2.7),"header_2":(.73,2.7),"spine_foot":(1.55,2.27),"front_rib_1":(-.4,-2.45)}.get(key)
+        # between the side beams' end and the rib. The top bands' hangs east of them, clear of the stairs and the knee fork.
+        beside = {"header_1":(2.15,2.7),"header_2":(.73,2.7),"spine_foot":(1.55,2.27),"front_rib_1":(-.4,-2.45),
+                  "band_rack_r":(2.8,.8),"band_rack_l":(2.8,.8),"band_r":(2.4,-1.6),"band_l":(2.4,-1.6)}.get(key)
         if beside:turn, offset = math.degrees(math.atan2(beside[0],-beside[1])), r(math.hypot(*beside))
         side = [r(math.sin(math.radians(turn))),0,r(-math.cos(math.radians(turn)))]
         # Lifted below its middle, a load brings the hook and the platform lower: the deck and its hanger stay off the floor.

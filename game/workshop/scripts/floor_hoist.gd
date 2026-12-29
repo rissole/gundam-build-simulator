@@ -14,6 +14,7 @@ const RigSounds = preload("res://scripts/rig_sounds.gd")
 const Hold = preload("res://scripts/equipment_button.gd")
 const Names = preload("res://scripts/player_names.gd")
 const HoistHold = preload("res://scripts/hoist_hold.gd")
+const Straps = preload("res://scripts/load_straps.gd")
 const SUPPORT := "floor_hoist"
 const PAINTS := {"yellow":"marking","steel":"worn"}
 ## It turns about its front wheels, which don't swivel.
@@ -155,6 +156,8 @@ var _laid_for: Dictionary = {}
 var _eyes: Array[MeshInstance3D] = []
 var _cart_at: Transform3D
 var _pin: MeshInstance3D
+var _straps: Straps
+var _strap_look: Material
 var _belts: Array[MeshInstance3D] = []
 var _mark: Node3D
 var _glow: Dictionary = {}
@@ -201,6 +204,7 @@ func setup(workshop: Node3D, layout: Node) -> void:
 	for i in 2:
 		var eye := RigKit.add(self,"eye_bolt","Eye");eye.top_level = true;eye.name = "Eye_%d"%i;_eyes.append(eye)
 	_pin = RigKit.add(self,"lift_pin","Pin");_pin.top_level = true;_pin.name = "Pin"
+	_straps = Straps.new();_straps.setup(game,2);_straps.top_level = true;_strap_look = _straps.material_override;add_child(_straps)
 	_ways = RigTarget.new(game.runtime);_ways.name = "KnobWay";_ways.top_level = true;_ways.material.render_priority = 11
 	_ways.material.set_shader_parameter("dim_alpha",.95);_ways.material.set_shader_parameter("bright_alpha",1.0);add_child(_ways)
 	_head = Turning.arrowhead();add_child(_head)
@@ -239,12 +243,21 @@ func _half(uid: String) -> float:
 	return _vec(eyes[0]).distance_to(_vec(eyes[-1]))/2
 
 ## The chain's end over the face the eyes stand on; a hollow part hangs by the lift pin through its own
-## cross hole, `pin` under its top.
-func _rise(uid: String) -> float:return -float(_spec(uid).pin) if _spec(uid).has("pin") else EYE
+## cross hole, `pin` under its top. A part without eyes hangs in `strap`s, round it where its eyes would stand:
+## {"loop": how far their upper end is over it, "round": its section there, y0, y1, z0, z1}.
+func _rise(uid: String) -> float:
+	var spec := _spec(uid)
+	return -float(spec.pin) if spec.has("pin") else float(spec.strap.loop) if spec.has("strap") else EYE
+
+## A single strap hangs on the hook itself, without the chain.
+func _bare_strap(uid: String) -> bool:return _spec(uid).has("strap") and _spec(uid).eyes.size() == 1
 
 ## From the hook's seat down to that face, the chain tight.
 func _reach(uid: String) -> float:
-	return RING+sqrt(LEG*LEG-pow(_half(uid)-ROOT,2))+_rise(uid)
+	return _rise(uid) if _bare_strap(uid) else RING+sqrt(LEG*LEG-pow(_half(uid)-ROOT,2))+_rise(uid)
+
+## The hook may sink on this far under a tight chain, or into a strap's loop.
+func _give(uid: String) -> float:return _rise(uid)*.6 if _bare_strap(uid) else SLACK
 
 ## The part in the frame of its balance point: y out of the face with the eyes, x along the sling.
 func _slung(uid: String) -> Transform3D:
@@ -387,7 +400,7 @@ func _hook_error(uid: String) -> String:
 		if off.y > _reach(uid)+.002 and _covered(uid):return ask(["lower"],"Lower the hook")
 		return ask(["push"],"Hook over the %s"%_named(uid))
 	if off.y > _reach(uid)+.002:return ask(["lower"],"Lower the hook")
-	if off.y < _reach(uid)-SLACK-.02:return ask(["pump"],"Raise the hook")
+	if off.y < _reach(uid)-_give(uid)-.02:return ask(["pump"],"Raise the hook")
 	return ""
 
 ## Something lies over the part, too low for the arm to come in at this height.
@@ -405,7 +418,7 @@ func controls() -> Array[Dictionary]:
 	var stood := to_local(game.player.global_position)
 	if stood.z > .2:result.append(_bar())
 	if height < float(data.hook[1])-.001:result.append(control_entry(parts.Handle,"pump","Floor hoist",.09,spun.merged({"point":parts.Handle.global_transform*Vector3(0,.47,0),"verb":"Pump"})))
-	if height > float(data.hook[0])+.001 and not (seated and _slack() >= SLACK-.001):result.append(_knob(spun))
+	if height > float(data.hook[0])+.001 and not (seated and _slack() >= _give(load_uid)-.001):result.append(_knob(spun))
 	var uid := load_uid if not load_uid.is_empty() else _under()
 	if not uid.is_empty() and uid == load_uid and not seated:
 		result.append(control_entry(bodies[uid],"turn:"+uid,game.components.title(_kind(uid)),.2,{"point":bodies[uid].global_transform*Vector3(0,.03,0),"allowed":[bodies[uid],body],"allow_body_hit":true,"on_work":true,"verb":"Turn","outline":true}))
@@ -591,7 +604,7 @@ func _work_valve(delta: float) -> void:
 	if not lowering or opening < OPENS:blocked_reason = "" if lowering else blocked_reason;return
 	var sink := SINK*pow(opening/KNOB,1.5)
 	var room: float = height-float(data.hook[0])
-	if seated:room = minf(room,SLACK-_slack())
+	if seated:room = minf(room,_give(load_uid)-_slack())
 	elif not load_uid.is_empty():
 		var gap := _gap()
 		if gap <= CLEAR:
@@ -680,7 +693,7 @@ func _swing(delta: float) -> void:
 	var top := hook();var reach := _reach(load_uid)
 	var off := _flat(_bob-top)
 	_drift += (-off*9.8/(reach+.15)-_drift*DAMPING)*delta
-	off = (off+_drift*delta).limit_length(SWING_MOST)
+	off = (off+_drift*delta).limit_length(reach*.7 if _bare_strap(load_uid) else SWING_MOST)
 	var goal := global_rotation.y+_yaw_from
 	_yaw_speed += (wrapf(goal-_yaw,-PI,PI)*YAW_PULL-_yaw_speed*YAW_DAMPING)*delta
 	var was := _hang();var stuck := _load_depth(was)
@@ -1181,9 +1194,10 @@ func _pose() -> void:
 func _pose_load() -> void:
 	var near := load_uid if not load_uid.is_empty() else _under()
 	var hooked := not load_uid.is_empty()
-	_sling.visible = hooked;_mark.visible = hooked and not seated and not _guided(_hang())
+	var strapped: bool = not near.is_empty() and _spec(near).has("strap")
+	_sling.visible = hooked and not _bare_strap(near);_straps.visible = strapped;_mark.visible = hooked and not seated and not _guided(_hang())
 	var pinned: bool = not near.is_empty() and _spec(near).has("pin")
-	for eye in _eyes:eye.visible = not near.is_empty() and not pinned
+	for eye in _eyes:eye.visible = not near.is_empty() and not pinned and not strapped
 	_pin.visible = pinned
 	var fitted: bool = not near.is_empty() and near == _hold.uid()
 	if near.is_empty() or hooked and not (laid.has(near) and (fitted or bodies.has(near))):return
@@ -1202,10 +1216,24 @@ func _pose_load() -> void:
 	if pinned:
 		_pin.global_transform = at*Transform3D(Basis.IDENTITY,Vector3.UP*_rise(near))
 		_pin.material_override = null if hooked else _glow.ready if ready else _glow.far
+	if strapped:_wrap(near,at,hooked,ready)
 	for i in 2:
 		_eyes[i].global_transform = at*Transform3D(Basis.IDENTITY,Vector3(_half(near)*(i*2-1),0,0))
 		_eyes[i].material_override = null if hooked else _glow.ready if ready else _glow.far
 	if _mark.visible:_pose_mark(near)
+
+## Its straps as they lie round it, up to the chain's hooks or the hoist's own, or standing up over it before it hangs.
+func _wrap(uid: String, at: Transform3D, hooked: bool, ready: bool) -> void:
+	var spec := _spec(uid);var part := at*_slung(uid);var up := _vec(spec.normal);var section: Array = spec.strap.round
+	for n in _straps.multimesh.instance_count/Straps.SEGMENTS:
+		if n >= spec.eyes.size():_straps.lay(n,PackedVector3Array(),Vector3.RIGHT);continue
+		var eye := _vec(spec.eyes[n]);var top := eye+up*_rise(uid)
+		if hooked and _bare_strap(uid):top = part.affine_inverse()*hook()
+		var corners := [[0,2],[1,2],[1,3],[0,3]].map(func(c):return Vector3(eye.x,section[c[0]],section[c[1]]))
+		var way := Straps.round_section(top,corners,func(p):return Vector2(p.z,p.y*up.y),func(p):return Vector3(eye.x,p.y*up.y,p.x))
+		for i in way.size():way[i] = part*way[i]
+		_straps.lay(n,way,part.basis.x)
+	_straps.material_override = _strap_look if hooked else _glow.ready if ready else _glow.far
 
 ## The leg's axis in its own mesh: the models' legs are drawn 32 degrees apart from straight down.
 static func _axis(side: float) -> Vector3:return Vector3(side*sin(deg_to_rad(32)),-cos(deg_to_rad(32)),0)

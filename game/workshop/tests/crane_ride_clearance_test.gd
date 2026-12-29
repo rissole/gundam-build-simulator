@@ -64,9 +64,28 @@ func run() -> void:
 	for end in KNOWN_HIP:known[end]=HIP_GALLERIES
 	ends_clear(crane.tasks.keys().filter(func(key):return ride.ridden(key) and key not in OWN_STAGE),"foot",known)
 	ways_clear(crane.tasks.keys().filter(func(key):return ride.ridden(key) and key!="right_arm_store"),"foot",WAY_OPEN.keys())
+	_off_the_racks()
 	for key in ["foot_cradle","right_foot","empty_pallet"]:expect(ride.ridden(key),key+" is ridden")
 	if fill_to_cradle():await ride_route("foot_cradle",NAN,Vector3(-2.0,0,0))
 	finish_as("CRANE_RIDE_CLEARANCE")
+
+## What the crane takes from the chest's open racks comes straight up past everything that lies there in stock, so in any
+## order: only the upper one of a pile goes first.
+func _off_the_racks() -> void:
+	var keep: String=crane.task;var caught: Array[String]=[];var count:=0;var bodies:={}
+	var keys: Array=crane.tasks.keys().filter(func(key):return ride.ridden(key) and str(crane.tasks[key].source_support).begins_with("chest_") and str(crane.tasks[key].source_support).contains("_rack"))
+	for key in keys:crane._select_route(key);bodies[key]=crane.load_body
+	for key in keys:
+		crane._select_route(key);count+=1
+		var from: Transform3D=preload("res://scripts/hangar_layout.gd").authored_pose(crane.tasks[key].source_pose)
+		var own: Array[RID]=[]
+		MotionSweep.collect_rids(bodies[key],own)
+		for other in keys:
+			if other!=key and Vector2(bodies[other].global_position.x-from.origin.x,bodies[other].global_position.z-from.origin.z).length()<.01 and bodies[other].global_position.y>from.origin.y:MotionSweep.collect_rids(bodies[other],own)
+		var hit: Dictionary=EquipmentRegistry.Motion.sweep(crane,[{"shapes":crane.load_geometry().shapes,"linear":true,"margin":-.003}],4,func(p):return from.translated(Vector3.UP*p*1.2),own)
+		if not hit.is_empty():caught.append("%s: %s"%[key,hit.get("collider")])
+	crane._select_route(keep);crane._refresh()
+	expect(count>15 and caught.is_empty(),"%d loads come straight up off the chest's racks past all that lies there: %s"%[count,"; ".join(caught)])
 
 ## The left foot's frame-up steps until C01 is the next pickup.
 func fill_to_cradle() -> bool:
