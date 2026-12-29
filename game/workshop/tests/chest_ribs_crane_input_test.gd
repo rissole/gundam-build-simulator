@@ -17,6 +17,8 @@ func run() -> void:
 		var trip: String=manual[page].get("machine_scope",{}).get("service_crane",{}).get("task","")
 		if trip.is_empty():continue
 		var uid: String=crane.tasks[trip].load_uid
+		# The trips after the spine are the shoulder beam's (chest_beam_crane_input_test).
+		if uid not in game.runtime.definition(BASE).milestones.ribbed:break
 		var supplied: Array=[]
 		for before in range(next_page,page):supplied.append_array(manual[before].slots)
 		next_page=page+1
