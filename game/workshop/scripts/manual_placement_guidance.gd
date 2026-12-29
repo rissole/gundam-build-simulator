@@ -764,13 +764,13 @@ func update() -> void:
 			assembly_ghost.visible = not previewed
 			places[-1].merge(_build_place(placement))
 			continue
-		var mesh: Mesh = game.source[game.model.slot_definition(placement.owner,placement.sid).pose_source].mesh
+		var mesh: Mesh = game.components.preview_mesh(game.model.slot_definition(placement.owner,placement.sid).pose_source)
 		places[-1].merge({"point":game.components.slot_point(placement.owner,placement.sid),"box":mesh.get_aabb(),"frame":game.slot_pose(placement.owner,placement.sid)})
 		if previewed:continue
 		_show_component(used,mesh,places[-1].frame,hidden_material if turning else ready_material if placement.get("ready",false) else material)
 		used += 1
 	if brought.has("build"):_show_assembly(brought,hidden_material)
-	elif brought.has("sid") and used < component_ghosts.size():_show_component(used,game.source[game.model.slot_definition(brought.owner,brought.sid).pose_source].mesh,game.slot_pose(brought.owner,brought.sid),hidden_material)
+	elif brought.has("sid") and used < component_ghosts.size():_show_component(used,game.components.preview_mesh(game.model.slot_definition(brought.owner,brought.sid).pose_source),game.slot_pose(brought.owner,brought.sid),hidden_material)
 	# Every source of the trip glows; the marker points at one.
 	var outline = game.get("interaction_outline")
 	var focus: Node3D = outline.focused if outline != null else null

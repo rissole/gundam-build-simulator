@@ -116,6 +116,17 @@ About 30 minutes in the browser, new player, trackpad, to roughly halfway throug
 - **Finale:** the crane breaks and the player places the head by hand. Overlaps the parked "robot puts its own head on" ([list](rig-redesign/controls.md#set-pieces-are-construction-steps)). Parked.
 - **Rope for the upper sections:** finish later. **Automation:** later; the first version stays fully manual.
 
+## The waist's parts, 2026-12-30
+
+Real models for the waist's 27 kinds of parts, in the hall, the manual, on the cards and in your hand. **Load** "Hip waist" (`./play.command -- --stage=hip_waist`).
+
+- [ ] **Crane pieces.** **Go to:** Hip waist, STEP 2 OF 17 "Waist bearing", and later STEP 8 OF 17 "Lean yoke" and STEP 13 OF 17 "Lean cradle". **Judge:** do the three pieces look like they carry a robot, also from close up?
+- [ ] **Bolts.** **Go to:** STEP 3 OF 17 "Base-ring bolts". **Judge:** can you see at a glance, in the hall and in the manual, where each bolt goes and which are in?
+- [ ] **Walking next to it.** On the same page, walk up to the baseplate and round it. **Judge:** do you ever bump into something you can't see, or stand inside the metal?
+- The robot's hip bar (PV-100) now lets you reach into its bolt pockets; its ends on the gantry's hooks are as they were.
+- Open: the washers on the front of the calf ("Left calf", "Front calf stays") are only a few pixels wide in the manual.
+- Text, to object to in play: "Bolt the keel up through the open pedestal." → "Bolt the keel beside the pedestal."; "Front calf stays" has two drawings now, "Outer" and "Inner" (new).
+
 ## Booster chambers, 2026-12-29
 
 Load **Booster chambers** (`./play.command -- --stage=booster_chambers`). The chapter **Booster chambers** opens at STEP 1 OF 6. Stage text: “Fit the fuel ring and the armour ring to both flares on the low bed.” → “Build the first chamber on the low bed, up to the copper liner.”

@@ -148,10 +148,11 @@ func horn_seat_checks() -> void:
 	for shape in game.model.definitions.parts["pv-100"].collision_shapes:
 		var size=AssemblyRuntime.vec(shape.size)
 		horns.append(robot_box(frame*Transform3D(Basis.IDENTITY,AssemblyRuntime.vec(shape.position))*AABB(-size/2,size)))
-	expect(horns.size()==3 and near(horns.map(func(h):return h.x[0]).min(),-1.80) and near(horns.map(func(h):return h.x[1]).max(),1.80),"PV-100 is 3.60 m: a bar and two horns to X±1.80")
+	var ends: Array=horns.filter(func(h):return absf(h.x[0]+h.x[1])/2>1.4)
+	expect(ends.size()==2 and near(horns.map(func(h):return h.x[0]).min(),-1.80) and near(horns.map(func(h):return h.x[1]).max(),1.80),"PV-100 is 3.60 m: a bar and two horns to X±1.80")
 	for side in [["l",-1],["r",1]]:
 		var s: int=side[1]
-		var horn: Dictionary=horns.filter(func(h):return (h.x[0]+h.x[1])/2*s>1.0)[0]
+		var horn: Dictionary=ends.filter(func(h):return (h.x[0]+h.x[1])*s>0)[0]
 		expect(xspan(horn,1.35,1.80,s) and span(horn,"y",-.80,-.47) and span(horn,"z",9.57,9.83),side[0]+" horn X±1.35..1.80, Y−.80..−.47, Z9.57..9.83: "+str(horn))
 		var nose=robot_bounds("gantry_bearing_"+side[0]+"_nose")
 		var patch=Vector2(minf(horn.x[1],nose.x[1])-maxf(horn.x[0],nose.x[0]),minf(horn.y[1],nose.y[1])-maxf(horn.y[0],nose.y[0]))

@@ -275,6 +275,16 @@ func look_demo_sources(data: Dictionary) -> void:
 	expect(Models.apply_part(knee,"LG-130__001","LG-130",Transform3D(Basis.IDENTITY,Vector3(-0.21,5.1,0)),data) and absf(knee.mesh.get_aabb().get_center().length()) < 0.01,"a mapped knee bearing lands on its blockout's pose")
 	for node in [visual,barrel,pin,knee]:node.free()
 	hip_frame(data)
+	var catalogue := {"data":{"parts":{}},"content":{"parts":[]}}
+	for kind in ["default","explicit","vector"]:
+		var part := {"family":"PV-310"}
+		if kind != "default":part["catalogue_image"] = "res://assets/part-images/"+kind+(".svg" if kind=="vector" else ".png")
+		catalogue.data.parts[kind] = part
+		for uid in ["unregistered","PV-310__001"]:
+			catalogue.content.parts.append({"kind":kind,"instance_id":uid})
+	var pictures := preload("res://tools/card_sources.gd").registered_pictures(catalogue,data)
+	for image in ["default.png","explicit.png","vector.svg"]:
+		expect(pictures.get(image,{}).get("source","")=="PV-310__001","Registered yoke supplies "+image)
 	await mirrored_models(data)
 
 ## The hip frame: socket and keel nodes land in their assembly frames, and the

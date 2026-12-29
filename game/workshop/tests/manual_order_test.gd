@@ -1,9 +1,10 @@
 extends "res://tests/manual_walk_test.gd"
 ## Follows the robot manual as a player does, one row of the page it has open at
-## a time, from a fresh workshop to the finished robot. The open page must
-## always be the first unfinished one: never past it (review 2026-12-25: the leg
-## rig, left standing as a later page wants it, took the manual there three
-## times) and never back to one already done.
+## a time, from a fresh workshop to the finished robot, in four cases of a
+## quarter each (manual_order_*_test). The open page must always be the first
+## unfinished one: never past it (review 2026-12-25: the leg rig, left standing
+## as a later page wants it, took the manual there three times) and never back to
+## one already done.
 ## The machines rest where the last page left them; nothing tidies them between
 ## pages. Rows, effects and proofs are the game's own; the machines only report
 ## the walked state (manual_walk_test), so nothing here proves they reach it.
@@ -18,6 +19,30 @@ const CARRIED={
 var progress
 var crane: WalkMachine
 var reached:=-1
+
+## The pages this case follows, as shares of the manual, cut at a chapter's start.
+## Every row asks the whole manual again, so the time grows with its square; a
+## later case does the pages before its own quickly.
+func share() -> Array:return [0,1,4]
+func cut(part: int) -> int:
+	var order: Array=progress._order
+	if part<=0:return 0
+	if part>=int(share()[2]):return order.size()
+	var at: int=order.size()*part/int(share()[2])
+	while at>0 and order[at].chapter.id==order[at-1].chapter.id:at-=1
+	return at
+
+## Everything before `until` done page by page, with nothing checked on the way.
+func prepare(until: int) -> void:
+	for turn in until*2:
+		var next:=0
+		while next<until and progress.status(progress._order[next].owner,progress._order[next].page)=="done":next+=1
+		if next>=until:break
+		var open: Dictionary=progress._order[next]
+		var page: Dictionary=open.definition
+		for row in page.objectives if page.has("objectives") else [{"op":"fit","slots":page.slots}]:work(open,row)
+		progress.refresh()
+	reached=until-1
 
 func run() -> void:
 	var started:=Time.get_ticks_msec()
@@ -34,9 +59,13 @@ func run() -> void:
 	progress=Progress.new(game)
 	var strays: Dictionary={}
 	var rows:=0
+	var from:=cut(share()[0])
+	var until:=cut(share()[1])
+	prepare(from)
+	expect(until>from,"pages %d to %d of %d are this case's"%[from+1,until,progress._order.size()])
 	while rows<2000:
 		var open:=opened(strays)
-		if open.is_empty():break
+		if open.is_empty() or reached>=until:break
 		open=hung(open)
 		var stuck:=""
 		for turn in 40:
@@ -54,11 +83,14 @@ func run() -> void:
 	for chapter in progress.chapters():
 		var out: Array=strays.get(chapter.id,[])
 		expect(out.is_empty(),"%s: the manual opens its %d pages in order: %s"%[chapter.title,chapter.steps.size(),"; ".join(out)])
+	expect(reached>=until,"every page of this case was reached: %d of %d"%[reached,until])
 	var catches: WalkMachine = game.equipment.get_equipment("ring_catch")
+	var here: Array=progress._order.slice(from,until).map(func(row):return row.owner)
 	for id in ["booster_ring_1","booster_ring_2"]:
+		if not id in here:continue
 		for stop in ["pull","level"]:
 			expect(catches.manual_proves({"owner":id,"turned":stop}),id+" walked its own "+stop+" stop")
-	expect(progress.complete(),"followed row by row, the manual ends with every page done")
+	if until==progress._order.size():expect(progress.complete(),"followed row by row, the manual ends with every page done")
 	var passed=checks.all(func(check):return check.passed)
 	print("MANUAL_ORDER ","PASS " if passed else "FAIL ",checks.size()," checks, ",rows," rows in ",Time.get_ticks_msec()-started," ms")
 	quit(0 if passed else 1)

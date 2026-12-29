@@ -1918,7 +1918,7 @@
        "context": [],
        "offsets": {},
        "direction": [
-        1,
+        6,
         1,
         1
        ],
@@ -2076,19 +2076,37 @@
      ],
      "diagram_views": [
       {
-       "title": "Eye bearings",
+       "title": "Upper eye",
        "sources": [
         "LG-347__001",
-        "LG-347__002",
         "LG-348__001",
+        "LG-365__001"
+       ],
+       "context": [],
+       "offsets": {},
+       "direction": [
+        -2,
+        1,
+        1
+       ],
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "context_padding": 0.08
+      },
+      {
+       "title": "Lower eye",
+       "sources": [
+        "LG-347__002",
         "LG-348__002",
-        "LG-365__001",
         "LG-365__002"
        ],
        "context": [],
        "offsets": {},
        "direction": [
-        1,
+        -2,
         1,
         1
        ],
@@ -2186,7 +2204,7 @@
        "context": [],
        "offsets": {},
        "direction": [
-        1,
+        -2,
         1,
         1
        ],
@@ -3531,12 +3549,33 @@
      "step_id": "K05",
      "diagram_views": [
       {
-       "title": "Outer knee cylinder",
+       "title": "Upper pin",
        "sources": [
         "LG-P95280__001",
         "LG-K95__001",
         "W-12__K021",
-        "H-12030__K009",
+        "H-12030__K009"
+       ],
+       "context": [
+        "LG-345-A__001",
+        "LG-346-A__001"
+       ],
+       "offsets": {},
+       "direction": [
+        -2,
+        1,
+        1
+       ],
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "context_padding": 0.08
+      },
+      {
+       "title": "Lower pin",
+       "sources": [
         "LG-P95280__003",
         "LG-K95__003",
         "W-12__K022",
@@ -3548,7 +3587,7 @@
        ],
        "offsets": {},
        "direction": [
-        1,
+        -2,
         1,
         1
        ],
@@ -3960,12 +3999,33 @@
      "step_id": "K08",
      "diagram_views": [
       {
-       "title": "Inner knee cylinder",
+       "title": "Upper pin",
        "sources": [
         "LG-P95280__002",
         "LG-K95__002",
         "W-12__K023",
-        "H-12030__K011",
+        "H-12030__K011"
+       ],
+       "context": [
+        "LG-345-B__001",
+        "LG-346-B__001"
+       ],
+       "offsets": {},
+       "direction": [
+        2,
+        1,
+        1
+       ],
+       "up": [
+        0,
+        1,
+        0
+       ],
+       "context_padding": 0.08
+      },
+      {
+       "title": "Lower pin",
+       "sources": [
         "LG-P95280__004",
         "LG-K95__004",
         "W-12__K024",
@@ -3977,7 +4037,7 @@
        ],
        "offsets": {},
        "direction": [
-        1,
+        2,
         1,
         1
        ],
