@@ -216,6 +216,10 @@ func take(place: Dictionary, stage: String) -> void:
 		if pose in ["docked","upright"]:state.travel = mast.Cart.END
 		if pose=="upright":state.merge({"height":3.0,"phase":1.0,"closed":true},true)
 		mast.apply(state)
+		var bench = game.equipment.get_equipment("hand_bench")
+		var setup: Dictionary = bench.HOME.duplicate()
+		setup.away = float(place.get("bench_away",2.3))
+		bench.apply(setup)
 	player.global_position = feet
 	player.velocity = Vector3.ZERO
 	PhysicsServer3D.body_set_state(player.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,player.global_transform)

@@ -133,7 +133,7 @@ This is the tool library the user built on 2026-12-23 and 24: [picture of every 
 | Type | Control | First use | For the next rigs |
 | --- | --- | --- | --- |
 | `capstan` | Hold E on the bar. W and S walk the arc with free look. Release brakes the ring. | Run in the roll ring | A turn that takes the operator’s whole weight |
-| `glove` | Hold E and draw the mouse down to close the fingers in sequence, up to open; sideways swings the thumb. Release holds the pose ([design](mast_glove.md)). | Grip the pinned tie bar | A hand that copies the operator’s grip |
+| `glove` | Hold E and draw the mouse down to close the fingers in sequence, up to open. Release holds the pose. | Grip the pinned tie bar | A hand that copies the operator’s grip |
 
 - **Models:** [rig hardware kit](../../../models/rig-kit/NOTES.md)
   ([manifest](../../../models/rig-kit/output/manifest.csv)): every control above, plus posts, cylinders, lead
