@@ -64,6 +64,7 @@ func check_panel(game: Node, panel: Node, entries: Array, page: String, view: Di
 		var shelf: MeshInstance3D = game._mesh(entry.source)
 		var label := page+" "+uid
 		if shelf.mesh == game.source[uid].mesh or shown.mesh != shelf.mesh:faults.append(label+" wrong mesh")
+		if game.components.preview_mesh(uid) != shelf.mesh:faults.append(label+" wrong ghost")
 		shelf.free()
 		var expected: Transform3D = game.source[uid].transform
 		if entry.get("highlight",false):
