@@ -2,6 +2,7 @@ extends WorkshopEquipment
 ## Standalone mast and first load. No crane handover in this stage.
 const Cart = preload("res://scripts/arm_mast_cart.gd")
 var cart := Cart.new()
+var guide := preload("res://scripts/arm_mast_guidance.gd").new()
 const Model = preload("res://scripts/arm_mast_model.gd")
 const Kit = preload("res://scripts/rig_kit.gd")
 const Motion = preload("res://scripts/equipment_motion.gd")
@@ -61,6 +62,8 @@ func setup(workshop: Node) -> void:
 
 	add_child(cart)
 	cart.build(self)
+	add_child(guide)
+	guide.build(self)
 
 func _stow() -> void:
 	game.leg_layout.blockout.enable_group("right_arm_store",false)
@@ -73,17 +76,31 @@ func _stow() -> void:
 func controls() -> Array[Dictionary]:
 	var entries := kit.controls()
 	for entry in entries:entry.outline = true
-	if not empty:entries.append(cart.entry_for("bar"))
+	if not empty:
+		if not cart.locked:entries.append(cart.entry_for("bar"))
+		elif swap<5:entries.append(guide.entry())
 	return entries
 
 func action_error(action: String) -> String:
 	if game.paused:return Refusal.PAUSED
+	if action=="insert":
+		if not cart.locked or swap>=5:return "Park the cart"
+		return game.hands.error(equipment_id)
+	if guide.held:return Refusal.HANDS_FULL
 	return kit_error(action.trim_prefix("kit:"),0)
 
 func request(action: String) -> String:
 	var error := action_error(action)
 	if not error.is_empty():return error
+	if action=="insert":guide.use();return ""
 	return kit.press(action.trim_prefix("kit:")) if action in ["kit:up","kit:down"] else ""
+
+func hand_payload() -> String:return guide.NAMES[swap] if guide.held else ""
+
+func drop() -> Dictionary:
+	if not guide.held:return super()
+	guide.sync()
+	return {"handled":true,"error":""}
 
 func kit_way(id: String) -> int:return 1 if id=="up" else -1
 func kit_value(id: String) -> float:return height-.99 if id=="chain" else float(closed)
@@ -99,7 +116,7 @@ func kit_error(id: String, way: int) -> String:
 		"chain":
 			if phase != float(closed):return "Wait for the jaws"
 			if not closed:return Refusal.to(equipment_id,"kit:jaws","Close the jaw handle first.")
-			if not empty and height==3 and way>=0:return "Return the cart"
+			if not empty and height==3 and way>=0:return "Return the cart" if cart.docked() else "At stop"
 			if not empty and height==3 and not cart.docked():return "Dock the cart"
 			if kit_at_end(id,way):return "At stop"
 		"jaws":
@@ -142,7 +159,10 @@ func _next_height() -> float:
 
 func physics(delta: float) -> void:
 	if game.paused:return
-	if not empty:cart.physics(delta)
+	if not empty:
+		cart.physics(delta)
+		guide.follow()
+		guide.refresh()
 	var next := height
 	var lock := phase
 	if phase!=float(closed):
@@ -195,6 +215,7 @@ static func valid(state: Variant) -> bool:
 	if state.size()==3 and state.has_all(["height","phase","closed"]):
 		state.merge(HOME)
 		state.empty = true
+		state.swap = 0.0
 	if not state.has_all(HOME.keys()) or not state.empty is bool or not state.closed is bool:return false
 	for key in ["height","phase","travel","roll","steer","swap"]:
 		if not state[key] is float or not is_finite(state[key]):return false
@@ -228,4 +249,5 @@ func apply(state: Dictionary) -> void:
 	blocked_reason = ""
 	rig.pose(height,phase,_caught())
 	cart.pose()
+	guide.sync()
 	for id in kit.specs:kit._pose_rest(id,true)

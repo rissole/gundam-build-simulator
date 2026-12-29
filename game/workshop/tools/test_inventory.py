@@ -73,6 +73,7 @@ ROUTINE = (
     'foot_prop_input_test',  # The core prop's hand chain by real input over its whole travel: PREP, then the hard stop at the pin line (K01-K04).
     'arm_mast_input_test',  # Empty mast, walked from the stage start.
     'arm_cart_input_test',  # First bone by bar, jaws and hand chain.
+    'arm_cart_inserts_test',  # Both trestles out and the three inserts in.
     'rig_control_kit_test',  # The rig control kit's handle types worked through real input (tactile controls pilot).
     'core_build_content_test',  # Playable coils, leads and earth cap: stock, pages, poses, the core_coils stage.
     'core_parts_test',
