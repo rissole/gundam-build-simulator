@@ -13,6 +13,16 @@ func run() -> void:
 	var scratch := OS.get_environment("SWARM_SCRATCH")
 	if scratch!="":game.save.path = scratch+"/AL1/input.json"
 	else:game.save.path = "res://verification/bone-%d.json"%OS.get_process_id()
+	if first()==0:
+		var occupied := []
+		for r in mast.build.rows:
+			var box: AABB = r.mesh.global_transform*r.mesh.get_aabb()
+			if r.part=="AR-163":
+				var points: PackedVector3Array = r.mesh.global_transform*r.mesh.mesh.get_faces()
+				box = AABB(points[0],Vector3.ZERO)
+				for v in points:box = box.expand(v)
+			expect(not occupied.any(func(previous):return box.intersects(previous)),r.uid+" clear of other stock")
+			occupied.append(box)
 	if first()>0:mast.build.restore({"count":first(),"turn":4,"held":false,"stroke":0})
 	await frames(3)
 	for i in range(first(),last()):
@@ -55,6 +65,8 @@ func fit(i: int) -> bool:
 	expect(b.held and mast.guide.goal.visible,label+" held and ghost "+_said(prompt()))
 	if not b.held:return false
 	if not await aim("bone",label):return false
+	await frames(2,false)
+	expect(mast.guide.arrows.visible,label+" direction")
 	driver.key(KEY_E)
 	await frames(2)
 	var motion := InputEventMouseMotion.new()

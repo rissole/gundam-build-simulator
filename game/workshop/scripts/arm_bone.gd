@@ -22,6 +22,7 @@ var jib := Node3D.new()
 var head: MeshInstance3D
 var rope: MeshInstance3D
 var hub := Node3D.new()
+var bridge: MeshInstance3D
 var wheel: Node3D
 var highlighted: Node3D
 
@@ -34,7 +35,7 @@ static func valid(state: Dictionary) -> bool:
 	if b.stroke>0 and not b.held:return false
 	if b.count==LIMIT and b.held:return false
 	var stop := detent(int(b.count))
-	if b.turn>stop or b.turn<stop-1 or (b.turn!=stop and (b.held or int(b.count) not in [37,39,41,43])):return false
+	if b.turn<0 or b.turn>stop or b.turn<stop-1 or (b.turn!=stop and (b.held or int(b.count) not in [37,39,41,43])):return false
 	return not state.empty and state.swap==0 and (b.count==LIMIT or (state.travel==0 and state.height==.99))
 
 func capture() -> Dictionary:
@@ -89,7 +90,8 @@ func build(owner_mast: Node) -> void:
 			pool.erase(mesh)
 		row.mesh = mesh
 		row.seat = cart.bone.global_transform.affine_inverse()*mesh.global_transform
-		row.home = _home(i,small)
+		row.slot = _home(i,small)
+		row.home = row.slot
 		if row.home.x<0:small += 1
 		mesh.visible = i<LIMIT
 		if i in [1,86,91]:row.heavy = true
@@ -101,13 +103,13 @@ func build(owner_mast: Node) -> void:
 func _home(i: int, small: int) -> Vector3:
 	if i==106:return Vector3(19.08,.60,-1.52)
 	if i in [115,116]:return Vector3(19.32,.16,-1.24 if i==115 else -1.81)
-	if i==139:return Vector3(19.21,.69,-2.37)
+	if i==139:return Vector3(19.21,.69,-3.094)
 	if i==157:return Vector3(19.55,.52,-1.53)
-	if i==144:return Vector3(19.19,.15,-2.91)
+	if i==144:return Vector3(19.16,.15,-2.91)
 	if i in [86,91]:return Vector3(19.35,1.67,-1.22 if i==86 else -1.79)
 	if i==45:return Vector3(19.35,.38,-2.52)
-	if i in [56,57,58]:return Vector3(19.35,.69,-2.32-(i-56)*.35)
-	if i in [96,97]:return Vector3(19.35,.81,-1.05-(i-96)*.24)
+	if i in [56,57,58]:return Vector3(19.30,.69,-2.24-(i-56)*.155)
+	if i in [96,97]:return Vector3(19.30,.69,-2.73-(i-96)*.18)
 	if i in [87,92,93,95]:return Vector3(19.35,.16,-2.28-.235*[87,92,93,95].find(i))
 	if i==1:return Vector3(19.37,1.12,-2.75)
 	if i in [8,13,14,24]:return Vector3(19.26,.35+.18*[8,13,14,24].find(i),-1.55)
@@ -118,8 +120,8 @@ func _fixture() -> void:
 	var frame := Shape.new()
 	for x in [19.03,19.67]:
 		for z in [-3.22,-.91]:frame.rod(Vector3(x,0,z),Vector3(x,1.25,z),.035,"slate")
-	for y in [.06,.31,.49,.67,.85]:
-		frame.box(Transform3D(Basis.IDENTITY,Vector3(19.35,y,-1.55)),Vector3(.33,.04,1.27),"slate")
+	for y in [.01,.31,.49,.67,.85,.91]:
+		frame.box(Transform3D(Basis.IDENTITY,Vector3(19.26,y,-1.55)),Vector3(.33,.04,1.27),"slate")
 	frame.box(Transform3D(Basis.IDENTITY,Vector3(19.35,.97,-2.75)),Vector3(.68,.04,1.02),"slate")
 	for y in [.04,.32,.53]:
 		frame.box(Transform3D(Basis.IDENTITY,Vector3(19.35,y,-2.68)),Vector3(.68,.04,1.12),"slate")
@@ -129,6 +131,8 @@ func _fixture() -> void:
 	for n in 8:
 		frame.box(Transform3D(Basis.IDENTITY,Vector3(-7.565,.235+n*.102,-20.25)),Vector3(.29,.012,1.46),"slate")
 	frame.rod(Vector3(19.6,0,-2.75),Vector3(19.6,2.55,-2.75),.075,"slate")
+	for x in [19.08,19.55]:
+		frame.box(Transform3D(Basis.IDENTITY,Vector3(x,.31,-1.55)),Vector3(.055 if x<19.2 else .19,.04,1.12),"slate")
 	frame.commit(self,"Stock")
 	var solid := CollisionShape3D.new()
 	solid.shape = BoxShape3D.new()
@@ -151,6 +155,12 @@ func _fixture() -> void:
 	drive.box(Transform3D(Basis.IDENTITY,Vector3(0,0,-.08)),Vector3(.23,.29,.16),"slate")
 	drive.rod(Vector3(0,0,-.08),Vector3(0,0,-.26),.046,"steel")
 	drive.commit(hub,"Gearbox")
+	var saddle := Shape.new()
+	for z in [-2.19,-1.18]:
+		saddle.box(Transform3D(Basis.IDENTITY,Vector3(17.74,.805,z)),Vector3(.34,.03,.06),"rubber")
+		saddle.box(Transform3D(Basis.IDENTITY,Vector3(17.74,.75,z)),Vector3(.095,.08,.06),"steel")
+	saddle.box(Transform3D(Basis.IDENTITY,Vector3(17.74,.73,-1.68)),Vector3(.11,.07,1.10),"slate")
+	bridge = saddle.commit(self,"Cradle")
 
 func restore(data: Dictionary) -> void:
 	count = int(data.count)
@@ -165,14 +175,41 @@ func restore(data: Dictionary) -> void:
 	update()
 
 func _stock(r: Dictionary) -> void:
+	r.home = r.slot
 	var basis := Basis(Vector3.RIGHT,PI/2)
 	if r.part in ["AR-159","AR-165","AR-166","AR-167","AR-168"]:basis = Basis.IDENTITY
+	if r.part=="AR-165":basis = Basis(Vector3.BACK,PI/2)
+	if r.part=="AR-163":
+		var axis: Vector3 = basis*vector(r.way[0])
+		basis = Basis(Vector3.BACK,-atan2(axis.y,axis.x))*basis
 	if r.part=="AR-179":basis = Basis(Vector3.FORWARD,PI/2)*basis
 	if r.part in ["AR-156","AR-157"]:basis = Basis(Vector3.FORWARD,PI/2)*basis
-	r.mesh.global_transform = Transform3D(basis,r.home-basis*r.at)*r.seat
+	var floor_y: float
+	if r.home.x<0:floor_y = r.home.y-.029
+	elif r.part in ["AR-151","AR-154","AR-155"]:floor_y = .93
+	elif r.part in ["AR-153","AR-156","AR-157","AR-158"]:floor_y = r.home.y-.02
+	elif r.part in ["AR-159","AR-170","AR-179"]:floor_y = .33 if r.part!="AR-159" else .34
+	elif r.part in ["AR-160","AR-161","AR-169","AR-174"]:floor_y = .55
+	elif r.part=="AR-171":floor_y = .03
+	elif r.part=="AR-164":floor_y = 1.33
+	elif r.part=="AR-152":floor_y = .99
+	else:floor_y = .06
+	var bounds: AABB = Transform3D(basis,Vector3.ZERO)*r.seat*r.mesh.get_aabb()
+	if r.part=="AR-163":
+		# A rotated diagonal pin has a much smaller profile than the box
+		# around its original orientation.
+		var points: PackedVector3Array = Transform3D(basis,Vector3.ZERO)*r.seat*r.mesh.mesh.get_faces()
+		bounds = AABB(points[0],Vector3.ZERO)
+		for p in points:bounds = bounds.expand(p)
+	r.home.y = floor_y+bounds.size.y*.5
+	r.mesh.global_transform = Transform3D(basis,r.home-bounds.get_center())*r.seat
 
-func _seat(r: Dictionary) -> Transform3D:
-	return cart.bone.global_transform*Transform3D(Basis(Vector3.UP,-turn*PI/2),Vector3.ZERO)
+func _seat(_row: Dictionary) -> Transform3D:
+	# A cam takes the square section off the fixed pad as each corner
+	# passes. At every detent the next flat bears on the pad again.
+	var angle := -fmod(turn,4.0)*PI/2
+	var rise := .15*(absf(cos(angle))+absf(sin(angle))-1)
+	return cart.bone.global_transform*Transform3D(Basis(Vector3.UP,angle),Vector3.FORWARD*rise)
 
 func _jog(p: Vector3) -> void:
 	jib.position = Vector3(19.6,2.55,-2.75)
@@ -195,7 +232,8 @@ func update() -> void:
 		var r: Dictionary = rows[i]
 		r.mesh.global_transform = _seat(r)*r.seat
 	hub.visible = count<45
-	jib.visible = false
+	bridge.visible = hub.visible
+	_jog(Vector3(19.35,2.19,-2.75))
 	if not building():
 		g.cue = ""
 		g.refresh()
@@ -208,7 +246,6 @@ func update() -> void:
 	g._colour(highlighted)
 	if winding():return
 	if r.has("heavy"):
-		jib.visible = true
 		_jog(r.home)
 	if held:
 		g.goal.show_node(r.mesh,r.uid,_seat(r)*r.seat)
@@ -225,9 +262,9 @@ func follow() -> void:
 		var a: Vector3 = r.home
 		var b := tip+seat.basis*offset
 		var p: Vector3
-		if stroke<.25:p = a.lerp(Vector3(a.x,1.8,a.z),stroke*4)
-		elif stroke<.6:p = Vector3(a.x,1.8,a.z).lerp(Vector3(b.x,1.8,b.z),(stroke-.25)/.35)
-		elif stroke<.8:p = Vector3(b.x,1.8,b.z).lerp(b,(stroke-.6)/.2)
+		if stroke<.25:p = a.lerp(Vector3(a.x,2.09,a.z),stroke*4)
+		elif stroke<.6:p = Vector3(a.x,2.09,a.z).lerp(Vector3(b.x,2.09,b.z),(stroke-.25)/.35)
+		elif stroke<.8:p = Vector3(b.x,2.09,b.z).lerp(b,(stroke-.6)/.2)
 		else:p = b.lerp(tip,(stroke-.8)*5)
 		_jog(p)
 		r.mesh.global_transform = seat.translated(p-tip)*r.seat
@@ -272,7 +309,25 @@ func entry() -> Dictionary:
 
 func point(marker: Node) -> void:
 	var target: Vector3 = mast.kit.grip_point("cradle") if winding() else entry().point
-	var ready: bool = mast.game.target.get("action")=="bone" and held
+	var ready: bool = mast.game.target.get("action")=="bone" and held and mast.game.targeting.press_error()==""
+	var guide = mast.guide
+	if ready or dragging:
+		var eye: Basis = mast.game.camera.global_basis
+		var axis := direction()
+		var along := eye.x*axis.x-eye.y*axis.y
+		var way := Basis(along,eye.z,along.cross(eye.z))
+		var arrows := []
+		for i in [1,2,3]:
+			arrows.append({"node":guide.head,"pose":Transform3D(way,target+along*i*.075+eye.z*.08)})
+		guide.arrows.show_parts(arrows,"stroke")
+	elif winding():
+		var rim: Transform3D = mast.kit.parts.cradle.root.global_transform
+		var arrows := []
+		for i in [-1,0,1]:
+			var face := Basis(Vector3.FORWARD,i*.49)
+			arrows.append({"node":guide.head,"pose":rim*Transform3D(face*Basis(Vector3.RIGHT,Vector3.BACK,Vector3.DOWN),face*Vector3(0,.18,.04))})
+		guide.arrows.show_parts(arrows,"cradle")
+	else:guide.arrows.clear()
 	mast.guide.Target.show_ready(mast.guide.goal.material,ready)
 	marker.mark(target,AABB(),Transform3D.IDENTITY,current().uid,AABB(),ready)
 
@@ -289,11 +344,16 @@ func drop() -> void:
 func _hold(down: bool, _delta: float) -> void:
 	dragging = down and held
 
+func direction() -> Vector2:
+	match verb():
+		"Slide","Tighten","Wind":return Vector2.RIGHT
+		"Seat","Thread":return Vector2.LEFT
+		"Hook":return Vector2.UP
+	return Vector2.DOWN
+
 func drag(_action: String, mouse: Vector2, reset := false) -> void:
 	if not dragging or reset:return
-	var push := mouse.x if verb() in ["Slide","Tighten","Wind"] else mouse.y
-	if verb()=="Hook":push = -mouse.y
-	if verb() in ["Seat","Thread"]:push = -mouse.x
+	var push := mouse.dot(direction())
 	var distance := 160.0
 	if verb()=="Hoist":distance = 560
 	if verb()=="Wind":distance = 360
