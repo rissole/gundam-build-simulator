@@ -1,5 +1,7 @@
 # Brief: two stands for a long steel beam, and a test stud
 
+> **Not ready, don't launch.** Section 1 still describes fixed stands; they are to sink into the floor (`design/game/handoff/swarm/CS1-handoff.md`). Section 2, the stud, is final.
+
 This brief is self-contained. Don't open AGENTS.md, skills, workshop state or other documents unless named here.
 
 **You write one file:** `models/rigs/chest-stands/build.py`, which makes two models: `chest_stands` and `test_stud`. Change nothing else. Test with
@@ -49,7 +51,7 @@ for name, make in {"chest_stands": chest_stands, "test_stud": test_stud}.items()
 | --- | --- |
 | `span(mat, lo, hi, bevel)`, `box(mat, centre, size, bevel)` | box |
 | `prism(mat, outline, axis, lo, hi, bevel)` | outline pushed along an axis; it is given as (z, y) for `'x'`, (x, z) for `'y'`, (x, y) for `'z'`. Bent channels, gussets |
-| `loft(rings, mat, smooth, closed)` | skin over rings of equally many points: a channel that leans or tapers |
+| `loft(rings, mat, smooth, closed, bevel)` | skin over rings of equally many points: a channel that leans or tapers. `bevel` breaks every edge, the bends' facets too: .0015 at most on bent channels |
 | `rod(mat, a, b, r, n)` | cylinder from a to b |
 | `lathe(mat, base, axis, [(t, r), …], n)` | turned solid: radius r at distance t. Never r = 0 |
 | `ring_solid(mat, base, axis, [(t, r), …], inner_r, n)` | turned solid with a through hole |
@@ -80,18 +82,18 @@ Origin: on the floor, in the middle between the stands. The stands' middles are 
 | Low rail, one for both, from the origin | −.64….64 | 0….115 | ±.07 |
 
 - **Foot:** `kit.base_plate(p, .34, .74, at=(±.787, 0))`.
-- **Two legs** a stand, near and far: channels pressed from 12 mm plate, .19 wide in x, the web outside, flanges .085 deep towards the middle. They lean in: the web's outer face from |z| .345 at the foot to .30 under the saddle, so each stand is an A cut off at the top. Loft them from two U outlines.
-- **Foot gussets:** on both sides of each leg a triangle of 14 mm plate standing across, |z| .255….285 (the anchors stand further out), from |x| .095 out to .155 on the plate and up to y .29 at the flange, its thin tip cut off 15 mm. Weld beads down both legs' feet and along the gussets' lower edges.
-- **Tie:** a channel of 8 mm plate, toes down, y .25….32, |x| to .06, from leg to leg, a bead at each end.
-- **Saddle:** one 12 mm plate bent to an upside-down U, .196 wide outside, top at y .825, sides down to .705, z ±.35; both ends closed by 10 mm plates set 6 mm in from the edge; two cross ribs inside at z ±.08, down to y .71. Four **knee gussets** of 12 mm plate at |x| .06 from the legs' flanges up to the saddle, |z| .145….24, y .58….71. A bead where each leg meets the saddle.
+- **Two legs** a stand, near and far: channels pressed from 12 mm plate, .19 wide in x, **the web on the inside, the flanges .085 deep with their toes outward,** so that whoever stands beside the beam looks into the channel. They lean in a little: the web's inner face from |z| .26 at y .04 to .215 at y .806, the toes from .345 to .30. Loft each from two U outlines.
+- **Foot gussets:** on both flanges of each leg a triangle of 14 mm plate standing across, |z| .283….297 (the anchors' washers begin 9 mm further out), from |x| .093, inside the flange, out to .155 on the plate and up to y .29. Both tips cut square: 15 mm high at the plate, 12 mm wide at the top. Weld beads round the legs' feet and along the gussets' lower edges.
+- **Tie:** a channel of 8 mm plate, toes down, y .25….32, |x| to .06, from web to web, |z| to .25, a bead at each end.
+- **Saddle:** one 12 mm plate bent to an upside-down U, .196 wide outside, its top at y .816, sides down to .705, z ±.35; both ends closed by 10 mm plates set 6 mm in from the edge, y .71….81; two cross ribs 10 mm thick inside at z ±.08, down to y .71. On it a flat **top plate,** 10 mm, `slate`, |x| .099, z ±.35, y .815….825, which carries the pad over its full width. Four **knee gussets** of 12 mm plate, their middles at |x| .06, from the legs' webs up to the underside of the saddle's top: |z| .145….235, y .58….81, the free edge a slope. A bead where each flange meets the saddle's side, its centre at |x| .095, y .703.
 - **Rubbed edges:** straps rub the saddle's long sides: a bare `steel` strip on each, 1 mm proud, y .77….80, z ±.30.
-- **`Pad_…`:** `rubber`, 25 mm thick, z ±.348: a slab with seven flat ribs across it, middles at z 0, ±.10, ±.20, ±.30, the grooves between them 6 wide and 5 deep, ribs' edges bevelled 3 mm.
-- **Low rail:** the player steps over it. A channel of 8 mm plate, toes down, top at y .114, |z| to .05, bent corners, from foot plate to foot plate; at each end welded to a clip plate 8 mm thick on the foot plate, |x| .62….68 and |z| to .10 from the origin, with two bolts at |z| .075; under its middle a small foot, 10 mm plate, |x| .05, |z| .07. Where boots land the paint is gone: a `steel` strip on top, |x| to .20, |z| to .02, up to y .115.
-- **Two floor strips,** one per stand, to the lift's frame: flat `slate` bars 12 mm thick, bottom ±.07, top ±.058, so both long edges are ramps for wheels. The far end, z −3.50, lies on the lift's curb: ramped too, corners cut 15 mm, two flush `steel` screws radius .009, .8 mm proud, at z −3.465, x ±.03. Two lengths with a joint 3 mm wide at z −1.55, a `deep_slate` bar under the gap (x ±.05, y .001….008), two such screws on each side of it at x ±.035. The near end enters the grout, with a bead along the foot plate's edge.
+- **`Pad_…`:** `rubber`, |x| .098, z ±.348, from .001 below its node up to .025: a slab with seven flat ribs across it, middles at z 0, ±.10, ±.20, ±.30, the grooves between them 6 wide and 5 deep, ribs' edges bevelled 3 mm.
+- **Low rail** (all from the origin): the player steps over it. A channel of 8 mm plate, toes down at y .046, top at y .114, |z| to .05, bent corners, |x| to .64; at each end welded to a clip plate on the foot plate, |x| .62….68, y .039….048, |z| to .10, with two bolts at |x| .65, |z| .075 (clips and bolts count as the foot's room). Under its middle a small foot: a plate y 0….010, |x| .05, |z| .07, and on it two upright 8 mm plates under the toes, |x| .05, y .009….050, |z| .035….043. Where boots land the paint is gone: a `steel` strip on top, |x| to .20, |z| to .02, up to y .115.
+- **Two floor strips,** one per stand, to the lift's frame: flat `slate` bars 12 mm thick, bottom ±.07, top ±.058, so both long edges are ramps for wheels. The far end, z −3.50, lies on the lift's curb: a ramp 12 mm long too, corners cut 15 mm, two flush `steel` screws radius .009, .8 mm proud, at z −3.465, x ±.03. Two lengths with a joint 3 mm wide at z −1.55, a `deep_slate` bar under the gap (x ±.05, y .001….008, z −1.58….−1.52), two such screws at x ±.035 on each side of it, z −1.55 ± .03. The near end enters the grout; a `slate` cleat, |x| .05, y .010….034, z −.41….−.366, holds it to the foot plate's edge, with a bead down both its sides.
 - **Fit:** pads' tops y .85 at (0, 0), (.055, .30), (−.055, −.30) in x, z; strips' tops y .012 at x 0, z −2.0 and −3.2.
 - **Keep free:** the window between the legs, |x| .10, y .36….66, |z| .14; both sides of the upper stand, |x| .1005….18, y .42….90, all of z: lifting straps hang there.
 
-## 2. `test_stud`, at most 2,600 triangles
+## 2. `test_stud`, at most 3,200 triangles
 A hand tool: the player pushes its mushroom head into a clamp, sees the jaws bite, and pulls it out again by the crossbar. It stands beside the clamp and in its socket head down, as drawn. **No thread anywhere.** It is seen from half a metre: 32 sides on the turned parts, 24 on the grip.
 
 | Node | At | |
@@ -107,7 +109,7 @@ A hand tool: the player pushes its mushroom head into a clamp, sees the jaws bit
 | Stem, `steel` | .036….097 | radius .009, runs on into the grip |
 | Grip, `yellow` | middle .110 | crossbar along z, .12 long, radius .013 in the middle and near both ends, waisted to .0115 between, ends rounded; on both sides (x) the end of a `steel` pin, radius .003, .3 mm proud |
 
-- **Rubbed ring:** the clamp's jaws have left a dull ring on the head's upper face. Make the head of three turned pieces that share walls, so that nothing overlaps: `steel` to radius .0105, a `graphite` ring .0105….0135, `steel` from there to .015. All three end at y .008.
+- **Rubbed ring:** the clamp's jaws have left a dull ring on the head's upper face. Make the head with a groove in that face, radius .0105….0135, y .0065….008, and fill it with a `graphite` ring that ends level with it at y .008.
 - **Keep free:** nothing outside radius .028 from y 0 to .090. Radii are measured every millimetre or so along the shank, and held to .5 mm.
 - **`Socket`:** a plain turned pot, `slate`, radius .031, .034 high, its hole radius .019, its floor 3 mm thick, edges broken 1.5 mm outside; in it a bare `steel` sleeve, radius .016 inside and .0192 outside, its top at y .033, 1 mm under the rim. The stud's collar rests on the rim at y .034, its head 1 mm over the floor.
 - **Fit:** y .123 at (0, 0) in x, z; y .036 at (.024, 0) and (0, .024); y .034 at (.144, 0) and (.12, .024); y .003 at (.12, 0).
@@ -116,4 +118,4 @@ A hand tool: the player pushes its mushroom head into a clamp, sees the jaws bit
 The checks refuse: a missing or misplaced node (1.5 mm); points outside the room, or a line of the room left empty; a Fit height out by more than 1.2 mm; a radius out by .5 mm; anything in a place kept free; too many triangles; unknown materials; open or inside-out solids; a solid touching nothing; a plain box; a pad or the socket without a mesh. Our eyes refuse: legs or saddle that are solid blocks and not bent plate; gussets that hold nothing; bolts that float; both stands lost in one flat colour with no beads, edges or bare steel; a crossbar that doesn't say "pull here"; less than half the triangles used.
 
 ## Ways of working
-Write the file, dry-run until `ALL PASS`, build, check, look at the sheet once. Then at most two rounds of your own to better the form, each ending in `ALL PASS` from `check.py`. Don't print whole files; read the kit only at lines 126–300 if a call is unclear. End with ten lines at most: triangles per model, the last line of `check.py`, what of the lists you left out and why.
+Write the file, dry-run until `ALL PASS`, build, check, look at the sheet once. Then at most two rounds of your own to better the form, each ending in `ALL PASS` from `check.py`. Don't print whole files; read the kit only at lines 86–326 if a call is unclear. End with ten lines at most: triangles per model, the last line of `check.py`, what of the lists you left out and why.
