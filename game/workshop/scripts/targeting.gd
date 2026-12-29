@@ -861,8 +861,7 @@ func crouch_first(words: String) -> String:
 	var rise: float = (Controller.EYE if low else Controller.CROUCHED_EYE)-game.camera.position.y
 	var eye: Vector3 = game.camera.global_position+Vector3.UP*rise
 	if (rise <= 0 if low else rise >= 0) or eye.distance_to(game.target.point) > game.REACH:return words
-	# Something over their head keeps them down.
-	if low and not can_see(eye):return words
+	if low and not Controller.room_to_stand(game):return words
 	# C lowers the rider on ropes and driven platforms.
 	var rope = game.equipment.get_equipment("rope_access")
 	if rope != null and rope.attached():return words
