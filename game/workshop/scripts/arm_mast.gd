@@ -28,6 +28,7 @@ static func install(workshop: Node) -> void:
 	workshop.add_child(mast)
 	mast.setup(workshop)
 	workshop.equipment.register(mast)
+	preload("res://scripts/hand_bench.gd").install(mast)
 
 func setup(workshop: Node) -> void:
 	game = workshop
@@ -112,7 +113,7 @@ func kit_at_end(id: String, way: int) -> bool:
 
 func kit_error(id: String, way: int) -> String:
 	match id:
-		"bar":return cart.error()
+		"bar":return get_node("HandBench").cart_error()
 		"up":return "Plug both oil hoses in first."
 		"down":return "Haul the arm to the top first."
 		"chain":
