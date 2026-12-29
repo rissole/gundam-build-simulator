@@ -2127,15 +2127,17 @@
    "row": 0,
    "by": "chest_mount_1",
    "feet": [
-    0.3,
+    0.55,
     0,
-    0.95
+    1.15
    ],
    "look": [
     0,
-    0,
+    -0.22,
     0
-   ]
+   ],
+   "lift": -1.1,
+   "fov": 50
   },
   {
    "id": "mount-stud",
@@ -2145,15 +2147,17 @@
    "row": 3,
    "by": "chest_mount_1",
    "feet": [
-    0.3,
+    0.55,
     0,
-    0.95
+    1.15
    ],
    "look": [
     0,
-    0.03,
+    -0.22,
     0
-   ]
+   ],
+   "lift": -1.1,
+   "fov": 50
   },
   {
    "id": "mount-shut",
@@ -2163,15 +2167,17 @@
    "row": 0,
    "by": "chest_mount_1",
    "feet": [
-    0.3,
+    0.55,
     0,
-    0.95
+    1.15
    ],
    "look": [
     0,
-    0,
+    -0.22,
     0
-   ]
+   ],
+   "lift": -1.1,
+   "fov": 50
   },
   {
    "id": "mount-chest",
@@ -2182,18 +2188,21 @@
    "feet": [
     -5.35,
     0,
-    10.1
+    10.3
    ],
    "look": [
     -6.58,
-    0.2,
+    0.1,
     10.7
-   ]
+   ],
+   "lift": -1.1,
+   "fov": 45
   },
   {
    "id": "mount-drawer",
    "title": "The drawer of the first mount's base, lit, from the aisle",
    "stage": "chest_mounts",
+   "lift": -1.1,
    "page": "Mount base",
    "row": 0,
    "feet": [
@@ -2203,8 +2212,8 @@
    ],
    "look": [
     -11.53,
-    1.1,
-    -12.4
+    0.9,
+    -11.8
    ],
    "hud": "play"
   },
@@ -2212,13 +2221,14 @@
    "id": "mount-ring-pull",
    "title": "The pull ring on, to be pulled, as the player stands",
    "stage": "chest_mounts",
+   "lift": -1.1,
    "page": "Pull ring",
    "row": 2,
    "by": "chest_mount_1",
    "feet": [
     0,
     0,
-    1.15
+    0.95
    ],
    "look": [
     0,
@@ -2231,13 +2241,14 @@
    "id": "mount-ring-open",
    "title": "The pull ring out, to be pushed in, as the player stands",
    "stage": "chest_mounts",
+   "lift": -1.1,
    "page": "Pull ring",
    "row": 3,
    "by": "chest_mount_1",
    "feet": [
     0,
     0,
-    1.15
+    0.95
    ],
    "look": [
     0,
@@ -2250,13 +2261,14 @@
    "id": "mount-stud-ready",
    "title": "The test stud in its socket beside the mount, as the player stands",
    "stage": "chest_mounts",
+   "lift": -1.1,
    "page": "Guide cone",
    "row": 2,
    "by": "chest_mount_1",
    "feet": [
     0.1,
     0,
-    1.15
+    0.95
    ],
    "look": [
     0.1,
@@ -2269,6 +2281,7 @@
    "id": "mount-swap",
    "title": "The second mount's bare base with the finished one beside it to swap for",
    "stage": "chest_mounts",
+   "lift": -1.1,
    "page": "Mount base",
    "of": "chest_mount_2",
    "row": 0,
@@ -2277,7 +2290,7 @@
    "feet": [
     -0.05,
     0,
-    1.15
+    0.95
    ],
    "look": [
     -0.16,
@@ -2290,6 +2303,7 @@
    "id": "mount-places",
    "title": "A finished mount in the hands at the chest's floor, its place glowing",
    "stage": "chest_mounts",
+   "lift": -1.1,
    "page": "Rear right mount",
    "row": 0,
    "first": [
@@ -2308,14 +2322,14 @@
     }
    ],
    "feet": [
-    -4.9,
+    -5.35,
     0,
-    11.6
+    10.1
    ],
    "look": [
-    -6.58,
-    -0.3,
-    10.7
+    -6.75,
+    0.1,
+    10.0
    ],
    "hud": "play"
   },
