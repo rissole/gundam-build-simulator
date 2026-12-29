@@ -27,18 +27,27 @@ PAGES = {
              ("Second back plate", [1, 6], "Push the second back plate against the beam and screw it on.", REAR, UP)],
     "rails": [("First backpack rail", [1, 4, 4], "Hang a rail over the beam with the floor hoist and bolt it down.", REAR, UP),
               ("Second backpack rail", [1, 4, 4], "Hang the second rail over the beam and bolt it down.", REAR, UP)],
+    "floors": [("First band floor", [1], "Crane the first band floor from rib to rib.", RIGHT, UP),
+               ("Second band floor", [1], "Crane the second band floor onto the other side.", [-1, .7, .9], UP)],
+    # The bands are built on the floor stands (chest_bands.py), a load each.
+    "bandpins": [("First band on", [1, 1], "Crane the first top band over its floor and drive the pin behind.", RIGHT, UP),
+                 ("Second band on", [1, 1], "Crane the second top band over its floor and drive the pin behind.", [-1, .7, .9], UP)],
 }
 # Pages whose two loads each have their own screws: the right one's pieces first.
-SIDED = ["header", "forks", "front", "back", "rails"]
+SIDED = ["header", "forks", "front", "back", "rails", "floors", "bandpins"]
 # Stage -> (title, its last page, the milestone that page reaches).
-STAGES = {"chest_ribs": ("Ribs and spine", "column", "ribbed"), "chest_beam": ("Shoulder beam", "rails", "beamed")}
+STAGES = {"chest_ribs": ("Ribs and spine", "column", "ribbed"), "chest_beam": ("Shoulder beam", "rails", "beamed"),
+          "chest_frame": ("Top frame", "bandpins", "framed")}
 CRANES = {"header_1": ("CH-202__001", "First header half", "chest_header_rack_1"),
           "header_2": ("CH-202__002", "Second header half", "chest_header_rack_2"),
           "rear_fork_1": ("CH-205-R__001", "First rear fork", "chest_fork_rack_1"),
           "rear_fork_2": ("CH-205-L__001", "Second rear fork", "chest_fork_rack_2"),
           "spine_foot": ("CH-211__001", "Spine foot", "chest_foot_rack"),
           "front_rib_1": ("CH-206-R__001", "First front rib", "chest_post_rack_1"),
-          "front_rib_2": ("CH-206-L__001", "Second front rib", "chest_post_rack_2")}
+          "front_rib_2": ("CH-206-L__001", "Second front rib", "chest_post_rack_2"),
+          # One lies on the other in the rack.
+          "band_floor_1": ("CH-244__001", "First band floor", "chest_band_floor_rack_1"),
+          "band_floor_2": ("CH-244__002", "Second band floor", "chest_band_floor_rack_2")}
 # The empty hook would hang where the spine goes up next: the rider flies it off to here (x, z in the hall) before the screws.
 CLEARED = {"spine_foot": [-3.4, 11.36]}
 # The magnets' places, on the final models (eyes.csv; design/torso/chest/parts/eyes_on_models.py).
@@ -46,7 +55,10 @@ POINTS = {"CH-202": {"header_near": [-.26, -.093, 0], "header_far": [.34, -.093,
           "CH-205-R": {"fork_step": [-.07, -.05, 0], "fork_seat": [.06, -.13, 0]},
           "CH-205-L": {"fork_step": [.07, -.05, 0], "fork_seat": [-.06, -.13, 0]},
           "CH-211": {"foot_left": [-.145, .18, 0], "foot_right": [.145, .18, 0]},
-          "CH-206-R": {"rib_top": [0, .355, 0]}, "CH-206-L": {"rib_top": [0, .355, 0]}}
+          "CH-206-R": {"rib_top": [0, .355, 0]}, "CH-206-L": {"rib_top": [0, .355, 0]},
+          "CH-244": {"floor_front": [0, .005, .296], "floor_rear": [0, .005, -.304]}}
+# Copies that go on turned over about their own z, and lie so in the rack: the magnets' places on what is then on top.
+OVER = {"CH-244__002": {"floor_front": [0, -.005, .296], "floor_rear": [0, -.005, -.304]}}
 # The spine foot goes down into the header's trough, 5 mm clear of its walls.
 STRAIGHT = {"CH-211": .6}
 # These stand in aisle 6, where the hoist can't get them by the top: the trolley brings them to it.
@@ -75,8 +87,12 @@ RIB_HEAD = [[-.105, .105, .035, .105, -.085, .085]]
 RIB_CAP = [[-.13, -.01, -.095, .025, -.04, .13], [-.01, .13, .005, .025, -.09, .13], [-.105, .105, .025, .095, -.09, .105]]
 # A channel, open to the rear, with a hook over the beam at the top.
 RAIL = [[-.12, .12, -.975, .975, -.086, -.058], [-.12, -.095, -.975, .975, -.086, .1475], [.095, .12, -.975, .975, -.086, .1475], [-.095, .095, .947, .975, -.1475, -.086]]
+# It lies on a ledge at either end, a block behind each.
+BAND_FLOOR = [[-.104, .104, -.0105, .0125, -.754, .754]]
 SOLIDS = {"ch-201": RIB_FOOT, "ch-202": HEADER, "ch-203": RIB_CHANNEL, "ch-204-r": RIB_KNEE, "ch-205-r": REAR_FORK, "ch-211": SPINE_FOOT, "ch-214": COLUMN_HEAD,
-          "ch-206-r": FRONT_RIB, "ch-206-l": FRONT_RIB, "ch-207-r": RIB_HEAD, "ch-207-l": RIB_HEAD, "ch-226-r": RIB_CAP, "ch-231": RAIL}
+          "ch-206-r": FRONT_RIB, "ch-206-l": FRONT_RIB, "ch-207-r": RIB_HEAD, "ch-207-l": RIB_HEAD, "ch-226-r": RIB_CAP, "ch-231": RAIL, "ch-244": BAND_FLOOR}
 MIRRORED = {"ch-204-l": "ch-204-r", "ch-205-l": "ch-205-r", "ch-226-l": "ch-226-r"}
+# Pages whose pieces lie one on the other in their rack: the second waits for the first.
+PILED = ["floors"]
 # Pins that stand up through a crane load: it goes down over them.
 THROUGH = ["d-40120"]

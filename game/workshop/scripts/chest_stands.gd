@@ -3,9 +3,10 @@ extends CraneParticipant
 ## beams of the chest are built. A foot pedal works both: up, they carry a beam waist-high;
 ## down, their pads lie flush and people walk over them. They rise only with nothing over them,
 ## sink again under whatever comes in on the way, and stay up under a load. The crane sets the
-## shoulder beam on them and takes it off again finished, in the straps of the lifting bar
-## (beam_sling.gd).
-## Numbers and solids: workshop-layout.json workshop.chest_stands, in this node's frame
+## first piece of a build on them and takes the build off again finished, the shoulder beam in
+## the straps of the lifting bar (beam_sling.gd).
+## Numbers, solids and `builds` (build -> its bed here, its rack, the trip that brings its first
+## piece, its names): workshop-layout.json workshop.chest_stands, in this node's frame
 ## (author_workshop_blockout.py chest_stands()).
 const RigKit = preload("res://scripts/rig_kit.gd")
 const Motion = preload("res://scripts/equipment_motion.gd")
@@ -17,12 +18,10 @@ const Sling = preload("res://scripts/beam_sling.gd")
 const MODEL := "chest_stands"
 const PAINTS := {"yellow":"marking","steel":"worn"}
 const BEAM := "chest_beam"
-const BED := "chest_stands_bed"
-const RACK := "chest_channel_rack"
 const RAISE_FIRST := "Raise the floor stands"
 const STEP_OFF := "Step off the pads"
-const FINISH_FIRST := "Finish the shoulder beam"
-const CRANE_OFF := "Crane the beam off"
+const FINISH_FIRST := "Finish the %s"
+const CRANE_OFF := "Crane the %s off"
 ## Seconds to full speed and to a stop, and how near a stop counts as there.
 const PICK_UP := .35
 const BRAKE := .3
@@ -67,24 +66,27 @@ func setup(workshop: Node3D, layout: Node) -> void:
 	hardware = [stands.get_rid()]
 	sling = Sling.new();add_child(sling);sling.setup(self)
 	_pose()
-	game.model.changed.connect(_sync_beam)
-	_sync_beam.call_deferred()
+	game.model.changed.connect(_sync)
+	_sync.call_deferred()
 
 static func _vec(at: Array) -> Vector3:return Vector3(at[0],at[1],at[2])
 
-func _beam_at() -> String:return str(game.model.assemblies.get(BEAM,{}).get("location","")).trim_prefix("support:")
-func _loaded() -> bool:return _beam_at() == BED
+func _at(id: String) -> String:return str(game.model.assemblies.get(id,{}).get("location","")).trim_prefix("support:")
+func _on(id: String) -> bool:return data.builds.has(id) and _at(id) == data.builds[id].bed
 func _up() -> bool:return absf(float(data.rise)-height) < AT_STOP
 func _down() -> bool:return height < AT_STOP
 
-## The beam lies where the crane's trips say. On the magnets the crane moves it, on the chest it goes with that.
-func _sync_beam() -> void:
-	var at := _beam_at()
-	if at not in [BED,RACK]:return
-	var body: AnimatableBody3D = game.runtime.node(BEAM)
-	var trip: Dictionary = Layout.layout().crane.tasks.get("beam_channel",{})
+## Each build lies where the crane's trips say. On the magnets the crane moves it, on the chest it goes with that.
+func _sync() -> void:
+	for id in data.builds:_lay(id,data.builds[id])
+
+func _lay(id: String, build: Dictionary) -> void:
+	var at := _at(id)
+	if at not in [build.bed,build.rack]:return
+	var body: AnimatableBody3D = game.runtime.node(id)
+	var trip: Dictionary = Layout.layout().crane.tasks.get(build.task,{})
 	if not is_instance_valid(body) or trip.is_empty():return
-	var pose: Transform3D = Layout.authored_pose(trip.receiver_pose if at == BED else trip.source_pose)
+	var pose: Transform3D = Layout.authored_pose(trip.receiver_pose if at == build.bed else trip.source_pose)
 	if body.visible and body.collision_layer == PhysicsLayers.LOOSE_PARTS and body.global_transform.is_equal_approx(pose):return
 	body.visible = true;body.collision_layer = PhysicsLayers.LOOSE_PARTS
 	body.global_transform = pose;body.force_update_transform()
@@ -92,12 +94,12 @@ func _sync_beam() -> void:
 
 # The crane's trips ----------------------------------------------------------
 func start_error(uid: String = "") -> String:
-	return ask("up",RAISE_FIRST) if uid == BEAM and not _loaded() and not _up() else ""
+	return ask("up",RAISE_FIRST) if data.builds.has(uid) and not _on(uid) and not _up() else ""
 func receiving_error(uid: String = "", _destination: String = "") -> String:
-	return start_error(uid) if uid == BEAM else Refusal.WRONG_LOAD
+	return start_error(uid) if data.builds.has(uid) else Refusal.WRONG_LOAD
 func seat_holds(_uid: String = "") -> bool:return true
 func source_error(uid: String = "") -> String:
-	return FINISH_FIRST if uid == BEAM and not game.model.milestone(BEAM,"ready") else ""
+	return FINISH_FIRST%data.builds[uid].name if data.builds.has(uid) and not game.model.milestone(uid,"ready") else ""
 
 # How the finished beam hangs: in two straps under the lifting bar.
 func beam_for_load(frame: Transform3D) -> Transform3D:return sling.beam_for_load(frame)
@@ -116,7 +118,10 @@ const MANUAL_COMMANDS = ["up","down"]
 func manual_commands() -> Array:return MANUAL_COMMANDS
 func command_label(action: String, _task: String = "") -> String:return {"up":"Raise the stands","down":"Lower the stands"}.get(action,"")
 func manual_subject(_objective: Dictionary) -> String:return "Floor stands"
-func manual_state() -> Dictionary:return {"raised":_up(),"lowered":_down(),"loaded":_loaded()}
+func manual_state() -> Dictionary:
+	var state := {"raised":_up(),"lowered":_down()}
+	for id in data.builds:state["on_"+id] = _on(id)
+	return state
 func manual_effect(objective: Dictionary) -> Dictionary:return {"up":{"raised":true},"down":{"lowered":true}}.get(objective.get("command",""),{})
 
 func action_error(action: String) -> String:
@@ -164,9 +169,11 @@ func _obstruction(run: int) -> String:
 	motion_obstruction = {}
 	if run > 0 and _up() or run < 0 and _down():return ""
 	if run < 0:
-		if not _loaded():return ""
-		var unfinished := source_error(BEAM)
-		return unfinished if not unfinished.is_empty() else Refusal.crane(CRANE_OFF)
+		var here: Array = data.builds.keys().filter(_on)
+		if here.is_empty():return ""
+		for id in here:
+			if not source_error(id).is_empty():return source_error(id)
+		return Refusal.crane(CRANE_OFF%data.builds[here[0]].short)
 	var own: Array[RID] = []
 	Sweep.collect_rids(self,own)
 	own.append(game.leg_layout.blockout.pieces["floor_rear"].body.get_rid())
@@ -190,9 +197,9 @@ func capture() -> Dictionary:return {"version":1,"height":height}
 func validate(saved: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
 	if not saved is Dictionary or not saved.get("height") is float and not saved.get("height") is int:return ["Floor stands have no height."]
 	if saved.height < 0 or saved.height > float(data.rise):return ["Floor stands are off their travel."]
-	if candidate != null and candidate.assemblies.get(BEAM,{}).get("location","") == "support:"+BED and absf(float(saved.height)-float(data.rise)) > AT_STOP:return ["The shoulder beam lies on sunken floor stands."]
+	if candidate != null and data.builds.keys().any(func(id):return candidate.assemblies.get(id,{}).get("location","") == "support:"+str(data.builds[id].bed)) and absf(float(saved.height)-float(data.rise)) > AT_STOP:return ["The shoulder beam lies on sunken floor stands."]
 	return []
 
 func apply(saved: Dictionary) -> void:
 	height = float(saved.height);rate = 0.0;way = 0;_pressed = 0.0;blocked_reason = "";motion_obstruction = {}
-	_pose();_sync_beam();sling.settle.call_deferred()
+	_pose();_sync();sling.settle.call_deferred()

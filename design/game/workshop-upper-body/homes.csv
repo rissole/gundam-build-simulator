@@ -708,7 +708,7 @@ CH-241-L,"Top band, left",1,1930x260x110,165.202,crane,floor,beams,,crane,1,
 CH-241-R,"Top band, right",1,1930x260x110,165.08,crane,floor,beams,,crane,1,
 CH-242,Top lug,4,270x180x80,30.129,two-hand,chest frame,6W,-15.45,c,1,4
 CH-243,Lifting bracket,4,600x180x140,79.655,trolley,chest frame,6E,-12.25,s,1,1
-CH-244,Band floor,2,1512x210x25,61.824,trolley,chest frame,6W,-20.25,g,1,7
+CH-244,Band floor,2,1512x210x25,61.824,trolley,floor,beams,,crane,2,
 CH-251,Front rail half,2,1730x160x160,300.029,hoist,chest frame,6E,-18.65,R,1,2
 CH-252-L,Rail riser,1,203x170x160,27.266,two-hand,chest frame,6W,-14.65,m,1,23
 CH-252-R,Rail riser,1,203x170x160,27.266,two-hand,chest frame,6W,-14.65,m,1,22

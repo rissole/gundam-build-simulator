@@ -798,7 +798,8 @@ def chest_stands():
     hall's, are cut out of the drawn floor only (hangar_dressing.gd)."""
     spec = json.loads(CHEST_STANDS_SPEC.read_text())
     x, y, z = spec["place"]["hall"]
-    return dict(origin=[x, y, z], solids=spec["solids"], rise=spec["rise"], speed=.22,
+    builds = json.loads((ASSETS / "chest" / "chest-build.json").read_text())["stands"]
+    return dict(origin=[x, y, z], solids=spec["solids"], rise=spec["rise"], speed=.22, builds=builds,
                 pedal=dict(at=spec["pedal"]["at"], turn=spec["pedal"]["turns_about_x"]),
                 holes=[[r(x + a), r(x + b), r(z + c), r(z + d)] for a, b, c, d in spec["holes"]])
 
@@ -2295,7 +2296,7 @@ def chest_base_tasks(layout, data, park):
         side = [r(math.sin(math.radians(turn))),0,r(-math.cos(math.radians(turn)))]
         # Lifted below its middle, a load brings the hook and the platform lower: the deck and its hanger stay off the floor.
         # A beam that lies on its front has its y level, its z up.
-        lowest = min(at[2 if spec["rotation"][0] else 1] for at in spec["points"].values())
+        lowest = min(at[2 if spec["rotation"][0] else 1] * (-1 if spec["rotation"][2] else 1) for at in spec["points"].values())
         low = lowest-.05 if lowest < 0 else .05
         if "sling" in spec:low = spec["sling"]-1.5  # its bar and straps, under the hook's own clearance
         layout["crane"]["ride"]["routes"][key] = dict(side=side,offset=offset,deck_y=r(.07-source[1]-low-1.5),boarding_offset=wait,

@@ -90,6 +90,7 @@ Each one can be played when it is in. Old stock stays until its replacement can 
 - **Trestles N** have a place of their own under the crane, x -4.62 to -3.62, z 1.5 to 4.1, with the neck's foot on its timbers behind them. The booster stand E moved 1.0 north, to (-0.9, 2.4), for its turntable and nose stand.
 - **Floor hoist:** home at (-3.9, 13.5), 0.75 clear all round.
 - **Aisle 6 for the generator,** bay by bay, with what the first chest stage takes: [aisle-6.json](aisle-6.json), written by `plan.py`.
+  Changed by hand since (30 Dec): the band floors, CH-244, lie on the front end of chest rack A, where the crane gets them. `plan.py` doesn't know that; the racks as built are in `game/workshop/tools/chest_racks.py`.
 - The walks in the table above are from before the chest's last lists and these moves; `plan.py` prints today's.
 
 **Smallest gaps** on the crane's trips: chest 0.950, core 0.234, bells 0.180, frame 0.105, tops 0.115 (tipping 0.220), chest beams 0.150, booster pieces 0.574, long channels 0.105, a nose from E 0.850. Local gaps of 0.08 at the crown and 0.09 at the engine's waist need 40 and 30 mm of trim: a target for Modelling. The rope stops, boom positions and ride decks are in `plan.py`.

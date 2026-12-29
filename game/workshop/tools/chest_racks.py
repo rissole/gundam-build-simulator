@@ -1,7 +1,7 @@
 """Where the chest's largest pieces and its build trestles stand on the open floor.
 
 Four low racks, bolted into one L in the assembly stores' west half, hold what the plan leaves out of aisle 6 (`floor` in
-chest-parts.json: 27 numbers, 39 pieces; W8-handoff.md has the reasons). A crane or hoist piece lies
+chest-parts.json: 28 numbers, 41 pieces; W8-handoff.md has the reasons, CP6-handoff.md those of the band floors). A crane or hoist piece lies
 or stands the way it is lifted, one level, open above; what hands and the trolley take stands on edge
 in slots. `author_workshop_blockout.py` writes `rows()` into the layout, `scripts/chest_racks.gd`
 draws the steel from it and puts the stock on it.
@@ -41,13 +41,14 @@ LEAN = .05         # a tall piece's face from the middle of its rail
 JOINS = {"chest_rack_b1": [[26.83, 10.13, 10.17], [26.83, 10.81, 10.86]],
          "chest_rack_b2": [[30.28, 10.13, 10.17], [30.28, 11.57, 11.53]],
          "chest_rack_c": [[33.18, 10.13, 10.17], [33.18, 10.505, 10.545], [33.18, 11.57, 11.53]]}
+FLOORS_AT = -11.6  # the band floors lie in the corner west of it, open above
 A_FRONT = -10.0    # row A's front line begins beside rack C, whose end stands against the row
 FRONT_LINE = [("CH-221", LIES), ("CH-227", AS_BUILT), ("CH-211", AS_BUILT)]
 # The spine first, west of the backpack's stand: its rider hangs over the walkway south of the row.
 BACK_LINE = ["CH-131", "CH-132", "CH-205-L", "CH-205-R", "CH-206-L", "CH-206-R", "CH-356", "CH-202"]
 # A module, or its rider, taken low and straight off its stand crosses these: nothing stands higher there.
 LOW_RIDES = [((-7.86, -4.20, 33.19, 34.18), 1.04)]
-PAIRS = {"CH-107"}   # one on top of the other
+PAIRS = {"CH-107", "CH-244"}   # one on top of the other
 # One behind the other on long bearers, so nothing lies between them on the crane's way up. The second
 # (`about`) lies half a turn round, as it goes on the chest lift.
 BESIDE = {"CH-101", "CH-102"}
@@ -61,7 +62,7 @@ TOE = .06          # the front one's face behind the rack's edge
 TRIPS = {"CH-101": ["side_beam_1", "side_beam_2"], "CH-102": ["cross_beam_1", "cross_beam_2"],
          "CH-131": ["spine_block_1", "spine_block_2", "spine_block_3", "spine_block_4"], "CH-132": ["spine_head_1", "spine_head_2"], "CH-127": ["front_floor"],
          "CH-202": ["header_1", "header_2"], "CH-205-R": ["rear_fork_1"], "CH-205-L": ["rear_fork_2"], "CH-211": ["spine_foot"],
-         "CH-221": ["beam_channel"], "CH-206-R": ["front_rib_1"], "CH-206-L": ["front_rib_2"]}
+         "CH-221": ["beam_channel"], "CH-244": ["band_floor_1", "band_floor_2"], "CH-241-R": ["band_rack_r"], "CH-241-L": ["band_rack_l"], "CH-206-R": ["front_rib_1"], "CH-206-L": ["front_rib_2"]}
 LEANS = {"CH-205-L": .72, "CH-205-R": .72, "CH-206-L": .72, "CH-206-R": .72, "CH-231": 1.30}  # the rail's height over the bed
 HOIST_BAY = (23.93, 25.32)
 UPPER = 1.38       # the bottom plate's underside: a sling and a lift clear over the feet below it
@@ -147,7 +148,7 @@ def row(rack, numbers, at, back, **extra):
 
 
 def row_a():
-    return row("chest_rack_a", FRONT_LINE, A_FRONT, False)+row("chest_rack_a", [(n, AS_BUILT) for n in BACK_LINE], RACKS["chest_rack_a"][0]+.03, True)
+    return row("chest_rack_a", [("CH-244", ALONG)], FLOORS_AT, False)+row("chest_rack_a", FRONT_LINE, A_FRONT, False)+row("chest_rack_a", [(n, AS_BUILT) for n in BACK_LINE], RACKS["chest_rack_a"][0]+.03, True)
 
 
 def rack_c():

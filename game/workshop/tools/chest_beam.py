@@ -18,7 +18,7 @@ PAGES = [
     ("Beam webs", [4], "Lower four webs into the beam.", ABOVE),
     ("Neck pad", [1, 4], "Lower the neck pad into the beam with the floor hoist and screw it on from inside.", ABOVE),
 ]
-GATE = {"requires_state": {"machine": "chest_stands", "state": {"loaded": True}}, "state_refusal": "Beam channel first", "fitting_only": True}
+FIRST = "Beam channel first"
 # The pad goes straight down; its screws draw the last 20 mm.
 WAYS = {"ch-224": [0, 0, .45]}
 # Solids in a piece's own frame, x0 x1 y0 y1 z0 z1. The channel's lower flange is open where the spine's tongues come through.
@@ -32,9 +32,9 @@ AIMS = {"d-30440": [0, .43, 0], "ch-223": [0, 0, .17]}
 CHANNEL_TASK, BEAM_TASK = "beam_channel", "shoulder_beam"
 
 
-def pieces(chest):
+def pieces(chest, page=PAGE):
     """The design page's pieces, the right one of a pair first."""
-    return next(page for page in chest["order"] if page["sub"] == "skeleton" and page["page"] == PAGE)["slots"]
+    return next(row for row in chest["order"] if row["sub"] == "skeleton" and row["page"] == page)["slots"]
 
 
 def stands(place):
@@ -43,14 +43,25 @@ def stands(place):
 
 
 def build(chest, ride):
-    """The beam's definition; `ride` is author_chest_build.py's trip()."""
+    return on_stands(chest, ride, dict(id=BEAM, root=ROOT, title=TITLE, pages=PAGES, pieces=pieces(chest), task=CHANNEL_TASK, first=FIRST, ways=WAYS, aims=AIMS))
+
+
+def gate(it):
+    """What goes on waits until the root lies on the stands; the finished thing may leave them."""
+    return {"requires_state": {"machine": "chest_stands", "state": {"on_" + it["id"]: True}}, "state_refusal": it["first"], "fitting_only": True}
+
+
+def on_stands(chest, ride, it):
+    """The definition of a build that starts with its root on the floor stands: `pages` as PAGES, `task` the crane trip
+    that brings the root, `first` what anything else says before that. `ride` is author_chest_build.py's trip()."""
+    ROOT = it["root"]
     items = {item["instance_id"]: item for item in chest["items"]}
     shared = set(chest["shared_kinds"].values())
     at = lambda uid: chest["sources"][uid]["position"]
-    rest = list(pieces(chest))
+    rest = list(it["pieces"])
     assert rest[0] == ROOT
     slots, manual, shown = {}, [], []
-    for title, lots, goal, (direction, up) in PAGES:
+    for title, lots, goal, (direction, up) in it["pages"]:
         lots = [[rest.pop(0) for _ in range(count)] for count in lots]
         objectives = []
         for n, lot in enumerate(lots):
@@ -62,26 +73,27 @@ def build(chest, ride):
                 if kind not in shared:
                     slot["label"] = part["title"]
                 if uid != ROOT:
-                    slot.update(GATE)
+                    slot.update(gate(it))
                 if part.get("carry") == "hoist":
-                    slot.update(support_required=True, source_supports=["floor_hoist"], way=WAYS.get(kind, chest["ways"][uid][-1]))
-                if kind in AIMS:
-                    slot["target_offset"] = AIMS[kind]
+                    slot.update(support_required=True, source_supports=["floor_hoist"], way=it.get("ways", {}).get(kind, chest["ways"][uid][-1]))
+                if kind in it.get("aims", {}):
+                    slot["target_offset"] = it["aims"][kind]
                 slots[uid] = slot
             if lot != [ROOT]:
                 objectives.append({"op": "fit", "slots": lot})
         first = lots[0] == [ROOT]
         if first:
-            objectives = [{"op": "operate", "machine": "chest_stands", "command": "up", "hide_when_met": True,
-                           "completed_by": {"machine": "service_crane", "task": CHANNEL_TASK, "phase": "released"}}] + ride(CHANNEL_TASK)
+            brought = [{"op": "operate", "machine": "chest_stands", "command": "up", "hide_when_met": True,
+                           "completed_by": {"machine": "service_crane", "task": it["task"], "phase": "released"}}] + ride(it["task"])
+            objectives = brought + objectives
         flat = [uid for lot in lots for uid in lot]
         manual.append({"title": title, "goal": goal, "slots": [uid for uid in flat if uid != ROOT], "view": "components", "objectives": objectives,
-                       **({"machine_scope": {"service_crane": {"task": CHANNEL_TASK}},
-                           "completed_by": {"all": [{"machine": "service_crane", "task": CHANNEL_TASK, "phase": "released"}]}} if first else {}),
+                       **({"machine_scope": {"service_crane": {"task": it["task"]}},
+                           "completed_by": {"all": [{"machine": "service_crane", "task": it["task"], "phase": "released"}] + [{"owner": it["id"], "slot": uid} for lot in lots[1:] for uid in lot]}} if first else {}),
                        "diagram_views": [{"title": title, "sources": flat, "context": list(shown), "offsets": {}, "direction": direction, "up": up, "context_padding": .06}]})
         shown += flat
     assert not rest
-    return {"title": TITLE, "root_slot": ROOT, "frame_source": ROOT, "carry_class": "equipment", "milestones": {"ready": list(slots)},
+    return {"title": it["title"], "root_slot": ROOT, "frame_source": ROOT, "carry_class": "equipment", "milestones": {"ready": list(slots)},
             "work_locations": ["support"], "render_groups": True, "slots": slots, "manual": manual}
 
 
