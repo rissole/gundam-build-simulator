@@ -230,7 +230,6 @@ func cue() -> String:
 	if is_instance_valid(marker.marker) and marker.marker.visible:shown.append("cone")
 	if is_instance_valid(marker.edge_arrow) and marker.edge_arrow.visible:shown.append("edge arrow")
 	if is_instance_valid(marker.arc) and marker.arc.visible:shown.append("turn arc")
-	if not marker.hint_ready():shown.append("cone waits %.0f of %.0f s" % [marker._hint_idle,marker.hint_delay])
 	if parts.is_empty() and shown.is_empty():return "none"
 	return ", ".join(parts)+(" ("+"+".join(shown)+")" if not shown.is_empty() else "")
 
@@ -346,6 +345,8 @@ func play() -> void:
 	observe("standing at spawn, looking ahead")
 	await shot("first view on spawn")
 	await look(control_point(room,"take:orientation"))
+	if game.manual_cue_marker.marker.visible or game.manual_cue_marker.edge_arrow.visible:passed("the booklet cue shows at once")
+	else:stuck("missing booklet cue")
 	await shot("the booklet cue glowing")
 	await look(game.player.global_position+Vector3(4,1.6,0))
 	if game.player.global_position.distance_to(start) < .3 and game.player.is_on_floor():passed("starts at the far end of the room, on the floor")
@@ -470,14 +471,15 @@ func play() -> void:
 	if not game.model.assemblies.drive_cog.slots["OR-110__001"].is_empty():passed("the ring is on the hub")
 	else:stuck("the ring did not fit",true);return
 
-	beat("A click brings the screw seats round")
+	beat("Hold R to turn the screw seats round")
 	await select("h-12025")
 	await aim(game.components.slot_point("drive_cog","H-12025__001"),"screw seat from the front")
 	await shot("screw seat hidden from the front")
 	await click()
 	observe("after clicking the hidden screw seat")
 	var fitted_early: bool = not game.model.assemblies.drive_cog.slots["H-12025__001"].is_empty()
-	await tick(40)
+	var turning = preload("res://tests/kit/work_turning.gd").new(game,driver)
+	if not await turning.brought("prep5"):stuck("could not turn to the screws",true);return
 	say("    the cog is turned: %s" % game.equipment.get_equipment("work_stands").stands.prep5.pose.get_euler())
 	await look(game.bodies.drive_cog.global_position)
 	await shot("cog brought round")
@@ -500,8 +502,7 @@ func play() -> void:
 	say("    MARK after selecting the cell")
 	await aim(game.components.slot_point("drive_cog","OR-120__001"),"the cell bore's place")
 	if game.model.assemblies.drive_cog.slots["OR-120__001"].is_empty() and not game.equipment.get_equipment("work_stands").offer().is_empty():
-		await click()
-		await tick(40)
+		if not await turning.brought("prep5"):stuck("could not turn to the bore",true);return
 		say("    MARK after bringing the bore round")
 	await aim(game.components.slot_point("drive_cog","OR-120__001"),"cell bore")
 	await click()
@@ -538,7 +539,8 @@ func play() -> void:
 	observe("after E on the lever")
 	await tick(2)
 	var cone_early: bool = game.manual_cue_marker.marker.visible or game.manual_cue_marker.edge_arrow.visible
-	say("    Human Manual cued: cone or arrow at once? %s (must be false)" % cone_early)
+	if cone_early:passed("the Human Manual cue shows at once")
+	else:stuck("missing Human Manual cue")
 	while room.lift < .5 and room.moving:await tick()
 	await look(room._closed_leaf()+Vector3(0,-.6,0))
 	await shot("door half open")
@@ -572,17 +574,9 @@ func play() -> void:
 	if game.player.global_position.x > -13.85 and room.door == "locked":passed("the locked door stops the player at x %.2f" % game.player.global_position.x)
 	else:stuck("door %s; player at %s" % [room.door,_v(game.player.global_position)])
 
-	beat("The cone waits for the delay")
-	# The Human Manual's cue started when the lock released: its glow at once, the
-	# cone and edge arrow only after hint_delay_seconds of play without progress.
 	await look(Vector3(2.0,1.0,14.0))
-	while not game.manual_cue_marker.hint_ready() and game.manual_cue_marker.hint_delay > 0.0:await tick()
 	await tick(4)
-	observe("after %.0f s without progress" % game.manual_cue_marker.hint_delay)
-	await shot("the delayed cone")
-	var cone_late: bool = game.manual_cue_marker.marker.visible or game.manual_cue_marker.edge_arrow.visible
-	if not cone_early and cone_late:passed("no cone at once; it showed after %.0f s" % game.manual_cue_marker.hint_delay)
-	else:stuck("cone at once %s, after the delay %s" % [cone_early,cone_late])
+	if not (game.manual_cue_marker.marker.visible or game.manual_cue_marker.edge_arrow.visible):stuck("lost the Human Manual cue")
 
 	beat("Down both flights")
 	# The stair starts at the deck's south edge and runs south.
