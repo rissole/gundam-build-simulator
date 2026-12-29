@@ -19,6 +19,7 @@ func audit(id: String, target: Node = null) -> void:
 		expect(mast.action_error(command)=="Game is paused" and g.active==null and g.lit.is_empty() and not g.goal.visible,id+" pause clears guidance")
 		game.paused = false
 		g.refresh()
+		refusals(id,command)
 	var directional := id in ["lift","raise","pump","press_top","press_low","bend","level","straight"]
 	expect(g.arrows.visible==directional,id+" direction visible only on directed strokes")
 	if directional:
@@ -137,3 +138,47 @@ func full_hands() -> void:
 		expect(mast.guide.active==game.components.held_body and mast.guide.recovery=="hands","point to held part "+row[0])
 		await refused(mast,"kit:"+row[1],"Hands full",row[0],true)
 		expect(game.model.held_item()==uid and game.desktop_input.held_control().is_empty(),"still carrying at "+row[0])
+
+# Exercise the refusals reachable on the current page. Wrong-page locks
+# (oil, a second press, early Lower, etc.) must never become the page's grip.
+func refusals(id: String, command: String) -> void:
+	var g = mast.guide
+	var t = mast.trip
+	var bench = mast.get_node("HandBench")
+	if g.held:
+		expect(command=="insert" and mast.action_error(command)=="" and mast.action_error("kit:chain")=="Hands full",id+" only fitting is allowed")
+	else:
+		var uid := "FA-205__001"
+		var origin: String = game.model.items[uid].location
+		game.model.set_item_location(uid,"held")
+		g.refresh()
+		expect(mast.action_error(command)=="Hands full" and g.recovery=="hands" and g.lit.is_empty() and not g.arrows.visible,id+" suppress occupied grip")
+		game.model.set_item_location(uid,origin)
+		g.refresh()
+	if (command=="kit:bar" and mast.cart.parked()) or id=="raise":
+		var saved: Dictionary = bench.capture()
+		var partial := saved.duplicate()
+		partial.away = 1.9285
+		bench.apply(partial)
+		g.refresh()
+		expect(mast.action_error(command)=="Park the bench" and g.active==bench.model.parts.Bail and g.goal.visible and not g.arrows.visible,id+" return bench")
+		bench.apply(saved)
+		g.refresh()
+	if id=="jaws":
+		mast.closed = true
+		mast.phase = .5
+		g.refresh()
+		expect(mast.action_error(command)=="Wait for the jaws" and g.active==null,"wait for moving jaws")
+		mast.closed = false
+		mast.phase = 0
+	if id=="release":
+		t.sinking = true
+		g.refresh()
+		expect(mast.action_error(command)=="Still moving" and g.lit.is_empty() and g.goal.visible,"show only descending table")
+		t.sinking = false
+	if t.active() and (id=="release" or t.handles.has(id)):
+		t.reason = "Path blocked"
+		g.refresh()
+		expect(mast.action_error(command)=="Path blocked" and g.active==null and not g.goal.visible,id+" no blocked grip")
+		t.reason = ""
+	g.refresh()
