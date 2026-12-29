@@ -28,14 +28,14 @@ func run() -> void:
 		await locks_refused()
 		await turned_home()
 		if await locked() and await sealed("booster_liner_1") and await seated("booster_liner_1","liner",3):
-			expect(game.model.milestone(FIRST,"ready") and tracked() == ["booster_chamber_2",0],"the first chamber is built: "+str(tracked()))
+			expect(game.model.milestone(FIRST,"lined") and tracked() == ["booster_swirler_1",0],"the first chamber is lined: "+str(tracked()))
 			await kept("the finished chamber")
 			await swapped_with_jacket()
 	expect(game.model.integrity_errors().is_empty(),"every piece is in one place: "+str(game.model.integrity_errors()))
 	finish("CHAMBER_JACKET")
 
 ## The bed takes a liner before the jacket is on. Then the jacket is refused there, and the liner is
-## what is lit, with the jacket in the hands or not, until it is off the bed.
+## what is lit, once the jacket is out of the hands, until it is off the bed.
 func liner_early() -> void:
 	if not await hung("booster_liner_2"):return
 	var lit_up := func() -> Array:return game.manual_placement_guidance.placements().map(func(place):return place.get("pickup",""))
@@ -44,8 +44,9 @@ func liner_early() -> void:
 	await to_hold()
 	game.hud.toast_time = 0
 	click();await frames(3)
-	expect(at("booster_jacket_1") == "held" and toast() == "Stand is taken" and lit_up.call() == ["booster_liner_2"],"the bed is taken, and the liner lit: '%s' %s"%[toast(),lit_up.call()])
+	expect(at("booster_jacket_1") == "held" and toast() == "Stand is taken" and game.manual_placement_guidance.placements() == [{"home":"booster_jacket_1","build":"booster_jacket_1"}],"the bed is taken, and the jacket's shelf lit: '%s' %s"%[toast(),game.manual_placement_guidance.placements()])
 	await put_aside()
+	expect(lit_up.call() == ["booster_liner_2"],"the hands empty, the liner is lit: "+str(lit_up.call()))
 	build = "booster_liner_2"
 	if await grasped():await put_aside()
 	expect(lit_up.call() == ["booster_jacket_1"],"with the liner off, the jacket is lit again: "+str(lit_up.call()))
@@ -55,6 +56,10 @@ func liner_early() -> void:
 
 ## The second jacket in the hands goes into the finished second chamber with the rest.
 func swapped_with_jacket() -> void:
+	var error: String = Stages.new(game).fill_whole(FIRST)
+	game.refresh_assembly_collision(FIRST)
+	await frames(6)
+	expect(error.is_empty() and game.model.milestone(FIRST,"ready"),"setup: the first chamber is built: "+error)
 	if not await jacket_in_hand("booster_jacket_2"):return
 	var flare: Node3D = game.runtime.node("booster_chamber_2")
 	await aim("beside the low bed, facing the second flare",flare.global_position+Vector3.UP*.29,Vector3(flare.global_position.x,.025,SOUTH+.45))
