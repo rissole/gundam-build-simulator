@@ -303,7 +303,8 @@ func kit_lamp(_id: String) -> int:return 0
 ## in the stages that fit it).
 func kit_sweepable(id: String) -> bool:
 	var fixture=_by_kit(id)
-	return not fixture.is_empty() and fixture.node.get_parent()==game.runtime.node(fixture.owner)
+	# On the hanging leg every brace stays home (_brace_error).
+	return not fixture.is_empty() and fixture.node.get_parent()==game.runtime.node(fixture.owner) and game.model.assemblies[fixture.owner].parent!="pelvis"
 ## The handle (rig kit brace pull handle) at `progress`, in the brace root's
 ## frame: for clearance checks against the leg and foot. Its plate's back is on
 ## the lock link's face (0.06 inboard of the path), its bar 0.053 outboard and

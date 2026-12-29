@@ -331,10 +331,11 @@ def units(layout, hip):
     plate = layout["crane"]["tasks"].get("front_plate")
     if plate:  # tied to the wall column
         at = plate["source_pose"]["position"]
-        stand = unit("front_thigh_plate_stand", "leg_parking")
+        stand = unit("front_thigh_plate_stand", "foot")
         stand.add(rect(at[0], at[2], 2.3, 1.0), 2.98)
-        for tie in plate["rack_ties"]:
-            stand.add(rect(tie["center"][0], tie["center"][2], tie["size"][0], tie["size"][2]), .12)
+        # Its floor rail, then the length of it that runs along the wall, past the bay's end.
+        for u, tie in zip((stand, unit("front_thigh_plate_wall_rail", None)), plate["rack_ties"]):
+            u.add(rect(tie["center"][0], tie["center"][2], tie["size"][0], tie["size"][2]), .12)
 
     rail = W["rail"]
     table = rail["table"]
@@ -348,6 +349,8 @@ def units(layout, hip):
             u.add((a, b, gal["z"][0], gal["z"][1]), 2.6)
             a, b = sorted((x + s * gal["stair"]["x"][0], x + s * gal["stair"]["x"][1]))
             u.add((a, b, gal["stair"]["z"][0], gal["stair"]["z"][1]), 1.5)
+        # The leg cart's step (leg_ride_dock_test), out past the table's end.
+        u.add((x + 1.23, x + 2.08, 8.92, 10.01), 1.0)
     station = rail["station_x"]
     tail = rail["tailstock"]
     for s in (-1, 1):

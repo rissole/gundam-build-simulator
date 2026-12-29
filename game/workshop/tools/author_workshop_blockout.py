@@ -2140,7 +2140,7 @@ def hip_tasks(layout, data, park):
 
 # The thigh plate stands' floor frame: under the plates' lowest edge (author_leg_armour.py FOOT).
 FRAME = dict(height=.12, width=.12)
-# Where the front plate's rail meets the hall's wall column by Leg parking (hangar_shell.gd HangarSteel, x 25.25 to
+# Where the front plate's rail, along the wall, meets the hall's wall column (hangar_shell.gd HangarSteel, x 25.25 to
 # 25.85, z from 9.65): near the wall, clear of the parked leg rig's corner.
 WALL_COLUMN = (25.6, 9.65)
 

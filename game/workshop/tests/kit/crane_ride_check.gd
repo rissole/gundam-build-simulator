@@ -145,10 +145,11 @@ func ways_clear(keys: Array, world: String, known: Array = []) -> void:
 	expect(blocked.is_empty(),"in the "+world+" world, held C lands ridden loads clear of everything: "+"; ".join(blocked))
 
 ## Every ridden trip's ghost hangs in the landing zone over its receiver, from the
-## lift on, whatever its route's number of points; the arms' alone hangs in front of
-## the shoulder their guide takes them into. The arm rig's hung over its own
+## lift on, whatever its route's number of points; the arms' hangs in front of the
+## shoulder their guide takes them into, and the front thigh plate's in front of the
+## leg: the hip is over its seat. The arm rig's hung over its own
 ## pickup, 18 m away (2026-12-26). Run with the crane parked.
-const FROM_THE_FRONT := ["left_arm","right_arm"]
+const FROM_THE_FRONT := ["left_arm","right_arm","front_plate"]
 func ghosts_over_receivers() -> void:
 	var keep: String=crane.task;var station: String=crane.station
 	var off: Array[String]=[]
