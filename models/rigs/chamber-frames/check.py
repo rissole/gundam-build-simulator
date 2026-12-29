@@ -1159,10 +1159,10 @@ def marks(bad, name, mesh, real, bearing):
     low = min(q[1] for q in v)
     if not .001-TOL <= low <= .004:
         bad.no(name, "bar does not start at y .001", "starts at %.4f" % low, world(min(v, key=lambda q: q[1])))
-    # In to where the real face's flat ends and a chamfer falls away; a bar that runs on down it to .458 is let be.
+    # The flat ends where the chamfer begins.
     inwards = M["flare_marks"]["inwards"]
     inner = min((q[0] for q in v if q[1] > .0095), default=9)
-    if not .458-TOL <= inner <= inwards+.0006:
+    if abs(inner-inwards) > TOL:
         bad.no(name, f"bar over the upper face does not end at radius {inwards}", "ends at %.4f" % inner, world((inner, .015, bars[0][0])))
 
 
@@ -1351,28 +1351,41 @@ def turning(bad, frame, parts, hanger, angle):
                     break
 
 
+def local_obstacle(mesh, centre, yaw, lo, hi):
+    """Keep whole triangles intersecting the local box or a +X winding ray.
+    Cull by height before rotating the real engine into each grip's axes."""
+    c, s = cos(radians(yaw)), sin(radians(yaw))
+    x, y, z = centre
+    faces = []
+    for f, (a, b) in zip(mesh.faces, mesh.box):
+        if a[1] > hi[1]+y or b[1] < lo[1]+y:
+            continue
+        local = tuple(((i-x)*c+(k-z)*s, j-y, (k-z)*c-(i-x)*s) for i, j, k in f)
+        if max(q[0] for q in local) >= lo[0] and min(q[2] for q in local) <= hi[2] and max(q[2] for q in local) >= lo[2]:
+            faces.append(local)
+    return Mesh(faces)
+
+
 def fingers(bad, rim, body):
     collar = rim.get("Collar")
     # Winding uses +X rays. Keep the entire ray beyond the swept box.
     for b in FINGERS:
         cx, cz = .545*cos(radians(b)), -.545*sin(radians(b))
-        near_body = body
         for which, pin in (("Upper", UPPER_PIN), ("Lower", LOWER_PIN)):
             if which not in rim:
                 continue
             mesh = rim[which]
             c = (cx, pin[1], cz)
-            to_pin = lambda q: ry(sub(q, c), -b)
             far = max(hypot(q[0], q[1]) for q in mesh.verts())+.004
             wide = max(abs(q[2]) for q in mesh.verts())+.001
             fits = lambda q: hypot(q[0], q[1]) <= far and abs(q[2]) <= wide
             turn = M["frame_rim"][which]["open"]
             n = int(abs(turn)/1.8)+2
             poses = [("%.0f degrees open" % abs(t), about_z(t), about_z(-t)) for t in span(0, turn, n)]
-            for what, other in (("its Collar", collar), ("the real chamber", near_body)):
+            for what, other in (("its Collar", collar), ("the real chamber", body)):
                 if other is None:
                     continue
-                static = other.moved(to_pin).near((-far, -far, -wide), (float("inf"), far, wide))
+                static = local_obstacle(other, c, -b, (-far, -far, -wide), (None, far, wide))
                 if not static.faces:
                     continue
                 got = clash(mesh, static, poses, .003, only=fits)
@@ -1395,9 +1408,8 @@ def hooks(bad, ring, rings):
     both = mesh.with_(drawn) if drawn else mesh
     for b in HOOKS:
         c = (HOOK_R*sin(radians(b)), HOOK_Y, AXIS_Z+HOOK_R*cos(radians(b)))
-        to_hook = lambda q: ry(sub(q, c), 90-b)
         home = lambda q: add(ry(q, b-90), c)
-        others = [(what, m.moved(to_hook).near((-.16, -.21, -.16), (float("inf"), .36, .16))) for what, m in (("its Collar", collar), ("the real rings", rings)) if m is not None]
+        others = [(what, local_obstacle(m, c, 90-b, (-.16, -.21, -.16), (None, .36, .16))) for what, m in (("its Collar", collar), ("the real rings", rings)) if m is not None]
 
         def pose(label, swing, drop):
             return (label, lambda q: add(ry(q, swing), (0, -drop, 0)), lambda q: ry(add(q, (0, drop, 0)), -swing))
