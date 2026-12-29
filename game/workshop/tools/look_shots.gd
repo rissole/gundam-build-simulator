@@ -8,7 +8,7 @@ extends SceneTree
 ## "first" lists what the player does before the picture (stand, look, press E, or "take" a kind from its drawer or shelf); "holding" is the part it must give.
 ## "turning" is how far the mouse moves with R held, in pixels: the picture is taken with R down.
 ## "page" is a manual page's title: the stage's work is done as the manual tracks it up to that page, or to its
-## objective "row" (from 0; what is already done is passed), as the cue walk does it. "by" a build: feet and look are measured from the stand it hangs on, "turned" there by degrees round itself, then rolled along the bench. "wound" sets how far a pipe or hose end is on, 0 to 1.
+## objective "row" (from 0; what is already done is passed), as the cue walk does it. "by" a build: feet and look are measured from the stand it hangs on, "turned" there by degrees round itself, then rolled along the bench. "wound" sets how far a pipe or hose end is on, 0 to 1. "hung" stands the page's own build on its place first.
 ## "trolley" stands the parts trolley at x, z and turn ("at") with heavy kinds on its deck ("load").
 ## "lift" is how high the chest lift's frame stands (1.0, parked, without it).
 ## "ride" stands the player on the crane with its controls taken, the hook that many metres over the next load's lifting points; 0 leaves it where it waits. Without a look, aimed at Operate. "landing" has that load on the hook over where it comes down; feet then stand elsewhere than on the platform.
@@ -125,6 +125,24 @@ func set_hoist(wanted: Dictionary) -> void:
 	game.model.changed.emit()
 	hoist.apply({"version":1,"at":[at[0],at[1],deg_to_rad(at[2])],"height":hoist.height,"load":uid,"seated":wanted.has("stands"),"turned":0.0,"laid":laid})
 
+static func set_mast(workshop: Node, place: Dictionary) -> void:
+	var mast = workshop.equipment.get_equipment("arm_mast")
+	var state: Dictionary = mast.HOME.duplicate()
+	var pose: String = place.get("mast_pose","empty")
+	state.empty = pose=="empty"
+	if pose in ["docked","upright","chain"]:state.travel = mast.Cart.END
+	if pose=="chain":state.merge({"phase":1.0,"closed":true},true)
+	if pose in ["held","hanging","crossing","press"]:
+		var step: String = {"held":"release","hanging":"done","crossing":"in","press":"press_top"}[pose]
+		state.merge({"height":4.5,"phase":1.0,"closed":true,"swap":5,"trip":{"step":step,"progress":0.0},
+			"travel":{"held":mast.Cart.END,"hanging":0.0,"crossing":8.75,"press":mast.Cart.END}[pose]},true)
+	if pose=="upright":state.merge({"height":3.0,"phase":1.0,"closed":true},true)
+	mast.apply(state)
+	var bench = workshop.equipment.get_equipment("hand_bench")
+	var setup: Dictionary = bench.HOME.duplicate()
+	setup.away = float(place.get("bench_away",2.3))
+	bench.apply(setup)
+
 ## A place "by" a build is measured from the workbench stand it hangs on, wherever the work hung it; "turned" turns
 ## it there: round itself, then rolled along the bench, in degrees.
 var _swung := ""
@@ -162,7 +180,7 @@ func walk_of(stage: String) -> RefCounted:
 	return _walk
 
 func page_number(place: Dictionary, stage: String) -> int:
-	return walk_of(stage)._steps().find_custom(func(step):return str(step.title)==place.page)+1
+	return walk_of(stage)._steps().find_custom(func(step):return str(step.title)==place.page and str(step.owner).begins_with(place.get("of","")))+1
 
 ## Does the stage's work up to a place's page. Says why it can't.
 func work_to(place: Dictionary, stage: String) -> String:
@@ -183,6 +201,10 @@ func work_to(place: Dictionary, stage: String) -> String:
 	var at: Dictionary = _walk.current()
 	if at.is_empty() or _walk._number(at) != number or int(at.index) < row:
 		return "%s: the work stopped at %s, not at objective %d of \"%s\". %s" % [place.id,_walk.label(at) if not at.is_empty() else "the end",row,place.page,_walk.faults]
+	if place.get("hung",false):
+		var owner := str(at.step.owner)
+		var error: String = game.automation.suspend_at_station(owner,game.runtime.definition(owner).only_station)
+		if not error.is_empty():return "%s: %s" % [place.id,error]
 	var lines: Node = game.equipment.get_equipment("line_couplings")
 	for id in place.get("wound",{}):
 		lines.drawn[id] = float(place.wound[id]);lines.made[id] = lines.drawn[id] == 1.0;lines.sync()
@@ -190,6 +212,10 @@ func work_to(place: Dictionary, stage: String) -> String:
 	return ""
 
 func take(place: Dictionary, stage: String) -> void:
+	# A bare build hung where it is worked on, as the player's click does it.
+	if place.has("hang"):
+		var hung: String = game.automation.suspend_at_station(place.hang,game.runtime.definition(place.hang).only_station)
+		if not hung.is_empty():skip(place,hung);return
 	if place.has("by") and not game.stations.has(str(game.model.assemblies[place.by].location).trim_prefix("station:")):skip(place,"%s hangs on no workbench stand"%place.by);return
 	place = beside(place)
 	var began := Time.get_ticks_msec()
@@ -208,6 +234,7 @@ func take(place: Dictionary, stage: String) -> void:
 	if lift != null:lift.apply({"version":1,"height":float(place.get("lift",1.0)),"boom":0.0})
 	set_hoist(place.get("hoist",{}))
 	set_trolley(place.get("trolley",{}))
+	if stage=="arm_mast":set_mast(game,place)
 	player.global_position = feet
 	player.velocity = Vector3.ZERO
 	PhysicsServer3D.body_set_state(player.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,player.global_transform)

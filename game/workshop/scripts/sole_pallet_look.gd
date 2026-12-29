@@ -83,8 +83,10 @@ static func _instance(records: Array) -> MeshInstance3D:
 ## The pallet rest: two rails on four short legs with base plates, each leg
 ## capped by an end plate with gussets, the rails tied across through end
 ## plates, a black locator pad at each of `pads` (the old cubes' specs: same
-## places, same top). Returns the rails' collision bodies.
-static func rest(parent: Node3D, pads: Array) -> Array:
+## places, same top). The rails reach from the first to the last of `reach` along
+## z; the first end is bolted to the right foot's stand. Returns the rails'
+## collision bodies.
+static func rest(parent: Node3D, pads: Array, reach: Array) -> Array:
 	var node := Node3D.new();node.name = "PalletRest";parent.add_child(node)
 	var kit := Kit.new();kit.begin(node,"rest")
 	var columns: Dictionary = {}
@@ -100,10 +102,12 @@ static func rest(parent: Node3D, pads: Array) -> Array:
 		var column: Array = columns[x]
 		column.sort_custom(func(a,b):return a[0].z < b[0].z)
 		var top: float = column[0][0].y+column[0][1].y/2
-		var z0: float = column[0][0].z-.20;var z1: float = column[-1][0].z+.20
+		var z0: float = reach[0]+.012;var z1: float = reach[1]
 		z_lo = minf(z_lo,column[0][0].z);z_hi = maxf(z_hi,column[-1][0].z)
 		var rail := "rest_rail_%d"%xs.find(x)
 		kit.span(rail,Vector3(x-.05,top-.195,z0),Vector3(x+.05,top-.045,z1),"frame",rail+"_leg0_cap")
+		kit.block_span(rail+"_end",Vector3(x-.06,top-.215,z0-.012),Vector3(x+.06,top-.025,z0),"frame",rail)
+		for y: float in [top-.205,top-.035]:kit.bolt(Vector3(x,y,z0),Vector3.BACK,1.0)
 		bodies.append(Kit.slab(parent,"PalletRestRail",Vector3(x,top-.12,(z0+z1)/2),Vector3(.10,.15,z1-z0)))
 		for k in column.size():
 			var at: Vector3 = column[k][0]

@@ -142,9 +142,13 @@ class Continuity(unittest.TestCase):
     # The kit table and what rests on it stand 0.08 m further west (11.75 ->
     # 11.67): a walkway past the west clamp beam cylinder's horn (2026-12-23).
     HOMES = {'ring': ([11.67, 0.958, 2.75], None), 'forefoot': ([11.67, 0.921, 3.85], [0, 0, 0]),
-             'roll_drive': ([19.3, 0.86177, 1.75], [0, 0, 90]), 'toe_drive': ([21.9, 0.86177, 1.75], [0, 0, 90]),
-             'junction_box': ([20.42, 0.86, 1.53], None), 'adapter': ([11.67, 1.13, 4.75], None),
+             'adapter': ([11.67, 1.13, 4.75], None),
              'pitch': ([20.35, 0.86177, 4.3], [0, 0, 90])}
+    # Preserve the FA-01 offsets from each working span when the row moves.
+    # The extra top beyond stand H does not move the span centre.
+    SPAN_HOMES = {'roll_drive': ('bench_3', 0, .86177, 0, [0, 0, 90]),
+                  'toe_drive': ('bench_4', 0, .86177, 0, [0, 0, 90]),
+                  'junction_box': ('bench_3', 1.12, .86, -.22, None)}
     # FA-01 source origins (foot-fa01.glb, the pitch pose overlay for FA-513__001)
     # of the frames that place the foot on its equipment: the build roots, the
     # C01 cradle and the adapter the leg docks on.
@@ -161,7 +165,12 @@ class Continuity(unittest.TestCase):
                       for b in json.loads((ASSETS / name).read_text())['builds']}
 
     def test_build_homes_hold(self):
-        for build, (home, turn) in self.HOMES.items():
+        layout = json.loads((ASSETS / 'workshop-layout.json').read_text())
+        spans = {b['id']: b['span'] for b in layout['workshop']['parts_hall']['benches']}
+        homes = self.HOMES.copy()
+        for build, (bench, dx, y, dz, turn) in self.SPAN_HOMES.items():
+            homes[build] = ([spans[bench]['x'] + dx, y, spans[bench]['z'] + dz], turn)
+        for build, (home, turn) in homes.items():
             entry = self.builds[build]
             self.assertLess(authoring.dist(entry['home'], home), MM5, build)
             self.assertEqual(entry.get('home_rotation_degrees'), turn, build)

@@ -15,6 +15,7 @@ func run() -> void:
 	expect(trolley.HALF.x*2<=1.6,"it stands inside its painted outline")
 	way_past()
 	packing()
+	heavy_lying()
 	await refusals()
 	await lamps()
 	await saves()
@@ -91,6 +92,26 @@ func packing() -> void:
 	expect(not game.model.load_trolley(hand).is_empty() and not game.model.unload_trolley(hand).is_empty(),"only what is in hand goes on, only what is on it comes off")
 
 ## Each refusal names the part or what is in the way, and what to do about it.
+## Every part too heavy for the hands, on both decks: on its broadest side, as it always lay. Only these lie with the
+## hoist's eyes up instead.
+const EYES_UP := ["ch-201","ch-204-l","ch-204-r","ch-214"]
+func heavy_lying() -> void:
+	var hung: Dictionary=preload("res://scripts/hangar_layout.gd").layout().workshop.floor_hoist.loads
+	var other: Array=[];var eyes_down: Array=[];var nowhere: Array=[]
+	var heavy: Array=game.model.definitions.parts.keys().filter(func(kind):return trolley.heavy(kind))
+	for kind in heavy:
+		var box: AABB=trolley._drawn(game.type_sources[kind]).box
+		var was: Dictionary=trolley._flat(box,Vector3.ZERO)
+		var lies: Dictionary=trolley.attitude(kind,"top")
+		if lies.is_empty():nowhere.append(kind);continue
+		if lies.cells!=was.cells or not lies.basis.is_equal_approx(was.basis):other.append(kind)
+		if hung.has(kind) and (lies.basis*AssemblyRuntime.vec(hung[kind].normal)).y<.999:eyes_down.append(kind)
+		if not trolley.is_long(kind):expect(trolley.attitude(kind,"low").is_empty(),kind+" lies on the top deck only")
+	other.sort()
+	expect(heavy.size()>=8 and nowhere.is_empty(),"%d heavy kinds find room on the deck, not %s"%[heavy.size(),nowhere])
+	expect(other==EYES_UP,"only what the hoist takes off the deck lies another way than on its broadest side: "+str(other))
+	expect(eyes_down.is_empty(),"the hoist finds the eyes of all of them on top, not of "+str(eyes_down))
+
 func refusals() -> void:
 	var part:=func(kind: String) -> String:return trolley.Names.inline(trolley.Names.part(game.model,kind))
 	var why:=func(kind: String, at: String, point: Vector3) -> String:

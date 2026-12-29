@@ -121,7 +121,7 @@ About 30 minutes in the browser, new player, trackpad, to roughly halfway throug
 The left leg's last armour goes on at the gantry: both front brackets by hand from the front deck, then the front
 plate by the ridden crane, and its screws from the deck again. Real input in tests; not played yet.
 
-- [ ] **Decision: the beam braces on the leg rig changed, on both legs.** You had accepted them. On the hanging leg they stay locked, and
+- [x] **The beam braces on the leg rig changed, on both legs: accepted by the user, 30 Dec 2026.** On the hanging leg they stay locked, and
   there the old brace ran through the new front brackets: 88 mm of its 56 mm bar inside each. The new one is slimmer and stays below them. Its
   handle slides 24 cm (was 64), sits 31.5 cm nearer the middle of the leg and 11 cm closer to its front, parks 4 cm further up
   the leg and locks 36 cm lower down.
@@ -140,21 +140,68 @@ Text, new:
   Front thigh plate" (Fit a washer and a captive screw in each hole.). Both bracket pages ask for the lower gantry's "Close" while it is open.
 - Parts LG-260-A Outer front thigh bracket, LG-260-B Inner front thigh bracket, LG-200 Front thigh plate; place "Front thigh plate stand".
 
+## The waist's parts, 2026-12-30
+
+Real models for the waist's 27 kinds of parts, in the hall, the manual, on the cards and in your hand. **Load** "Hip waist" (`./play.command -- --stage=hip_waist`).
+
+- [ ] **Crane pieces.** **Go to:** Hip waist, STEP 2 OF 17 "Waist bearing", and later STEP 8 OF 17 "Lean yoke" and STEP 13 OF 17 "Lean cradle". **Judge:** do the three pieces look like they carry a robot, also from close up?
+- [ ] **Bolts.** **Go to:** STEP 3 OF 17 "Base-ring bolts". **Judge:** can you see at a glance, in the hall and in the manual, where each bolt goes and which are in?
+- [ ] **Walking next to it.** On the same page, walk up to the baseplate and round it. **Judge:** do you ever bump into something you can't see, or stand inside the metal?
+- The robot's hip bar (PV-100) now lets you reach into its bolt pockets; its ends on the gantry's hooks are as they were.
+- Open: the washers on the front of the calf ("Left calf", "Front calf stays") are only a few pixels wide in the manual.
+- Text, to object to in play: "Bolt the keel up through the open pedestal." → "Bolt the keel beside the pedestal."; "Front calf stays" has two drawings now, "Outer" and "Inner" (new).
+
 ## Booster chambers, 2026-12-29
 
-Load **Booster chambers** (`./play.command -- --stage=booster_chambers`). The chapter **Booster chambers** opens at STEP 1 OF 12. Stage text: “Fit the fuel ring and the armour ring to both flares on the low bed.” → “Build both chambers on the low bed, up to the copper liner.”
+Load **Booster chambers** (`./play.command -- --stage=booster_chambers`). The chapter **Booster chambers** opens at STEP 1 OF 6. Stage text: “Fit the fuel ring and the armour ring to both flares on the low bed.” → “Build the first chamber on the low bed, up to the copper liner.”
 
 | Go to | New goal | Judge |
 |---|---|---|
-| ☐ STEP 1 OF 12 · Flare | Lay the throat ring in the groove on the flare's neck. Set the lower fuel ring on it and drive the eight screws. | Do you walk round to the bed's other side for the far screws without looking for them? |
-| ☐ STEP 2 OF 12 · Armour ring | Screw the eight spokes into the flare's rib. Lower the armour ring round their tips and drive the eight screws. | Can you carry the armour ring from aisle 8 to the bed without catching on anything? |
-| ☐ STEP 3 OF 12 · Jacket seals | Stand the cooling jacket upside down on the low bed. Stretch both round seals into its grooves. | Is it clear where on the bed the jacket goes, and why upside down? |
-| ☐ STEP 4 OF 12 · Cooling jacket | Lower the cooling jacket into the fuel ring. Turn it under the ring's teeth and lock it with the two screws. | Do the arrowheads on the rim show which way and how far to turn the jacket? |
-| ☐ STEP 5 OF 12 · Liner seal | Stand the copper liner upside down on the low bed. Stretch the round seal into its groove. | Is one seal on a page of its own too little to do? |
-| ☐ STEP 6 OF 12 · Copper liner | Lower the copper liner into the cooling jacket. | Do you like how the copper looks as it goes into the steel? |
-| ☐ STEP 7 OF 12 · Flare | Swap in a finished chamber, or build it again. | Do you see the swap offered on the second flare's neck without looking for it? |
+| ☐ STEP 1 OF 6 · Flare | Lay the throat ring in the groove on the flare's neck. Set the lower fuel ring on it and drive the eight screws. | Do you walk round to the bed's other side for the far screws without looking for them? |
+| ☐ STEP 2 OF 6 · Armour ring | Screw the eight spokes into the flare's rib. Lower the armour ring round their tips and drive the eight screws. | Can you carry the armour ring from aisle 8 to the bed without catching on anything? |
+| ☐ STEP 3 OF 6 · Jacket seals | Stand the cooling jacket upside down on the low bed. Stretch both round seals into its grooves. | Is it clear where on the bed the jacket goes, and why upside down? |
+| ☐ STEP 4 OF 6 · Cooling jacket | Lower the cooling jacket into the fuel ring. Turn it under the ring's teeth and lock it with the two screws. | Do the arrowheads on the rim show which way and how far to turn the jacket? |
+| ☐ STEP 5 OF 6 · Liner seal | Stand the copper liner upside down on the low bed. Stretch the round seal into its groove. | Is one seal on a page of its own too little to do? |
+| ☐ STEP 6 OF 6 · Copper liner | Lower the copper liner into the cooling jacket. | Do you like how the copper looks as it goes into the steel? |
 
-Steps 8 to 12 are the second chamber, the same pages as 2 to 6. Once the first chamber is built, the second flare's neck offers “E Swap · Finished chamber”, as the second screw ring does.
+Load **Booster injectors** (`./play.command -- --stage=booster_injectors`). The chapter **Booster injectors** opens at STEP 1 OF 3; the first chamber stands lined. Stage text (new): “Fit the first chamber's air swirler, injectors and igniters.”
+
+| Go to | New goal | Judge |
+|---|---|---|
+| ☐ STEP 1 OF 3 · Air swirler | Lay the outer ring flat on the low bed and the inner ring inside it. Drop the twelve vanes into their slots. | Are twelve vanes a pleasure to drop in, or too many? |
+| ☐ STEP 2 OF 3 · Injector | Lower the air swirler onto the liner. Lay the injector plate in it and screw in the eighteen injectors. | Can you reach all eighteen injectors without hunting for the last ones? |
+| ☐ STEP 3 OF 3 · Igniters | Lay the round seal in the plate's groove and bolt the injector cover over it. Screw in both igniters. | Does the closed top look like the head of an engine? |
+| ☐ STEP 1 OF 3 · Air swirler, one outer ring on the bed and the other in your hands | (new, on every page) What has no place now glows on its own shelf with the arrow on it, and a click there puts it back: “Click Place”. | Do you see at once where to put it down? |
+
+Load **Booster air casing** (`./play.command -- --stage=booster_casing`). The chapter **Booster air casing** opens at STEP 1 OF 4; the first chamber's injector is closed. Stage text (new): “Clamp the air casing on and push in both crossover pipes.”
+
+| Go to | New goal | Judge |
+|---|---|---|
+| ☐ STEP 1 OF 4 · Air casing | Lower the air casing over the swirler. Hook both band halves round the joint and draw them shut with the two screws. | Do you see the band close as you drive its screws? |
+| ☐ STEP 2 OF 4 · Pipe seals | Lay the crossover pipe on the low bed. Roll a round seal onto each plug. | Is it clear where on the bed the pipe goes? |
+| ☐ STEP 2 OF 4 · Pipe seals, one pipe on the bed and the next in your hands | (new) The place beside the first pipe glows. | Would you set both pipes down before the seals, or one after the other? |
+| ☐ STEP 4 OF 4 · Crossover pipes | Push both crossover pipes into the injector and the jacket. Lock each with its screw. | Do you find each pipe's side of the chamber without trying the wrong one? |
+
+STEP 3 is the second pipe's seals, the same as STEP 2.
+
+Load **Booster engine pipes** (`./play.command -- --stage=booster_pipes`). The chapter **Booster engine pipes** opens at STEP 1 OF 2; the first chamber's casing is closed. Stage text (new): “Fit the mounting ring and its guide vanes, then join the fuel and hot-gas pipes.”
+
+| Go to | New goal | Judge |
+|---|---|---|
+| ☐ STEP 1 OF 2 · Mounting ring | Lay both elbows and both igniter leads in the casing's notches. Screw the mounting ring down over them and set in the six guide vanes. Tap each guide vane three times. | Are three taps for each vane right, or do they drag by the sixth? |
+| ☐ STEP 2 OF 2 · Fuel and hot gas | Screw in the tap and the sensor. Start a union nut over each copper ring, push both pipes through and wind the nuts tight. | Do you see from the picture that the copper ring goes on before its nut? |
+
+Load **Second booster chamber** (`./play.command -- --stage=booster_chamber_second`). The chapter **Second booster chamber** opens at STEP 1 OF 15; the first chamber stands finished. Stage text (new): “Swap in a finished second chamber, or build it.”
+
+| Go to | New goal | Judge |
+|---|---|---|
+| ☐ STEP 1 OF 15 · Flare | Swap in a finished chamber, or fit the throat ring. | Do you see the swap offered on the second flare's neck without looking for it? |
+
+Steps 2 to 15 are the second chamber's own pages, the same as the first's. The second flare glows as the stage loads, until you pick up its first piece, and its neck offers “E Swap · Finished chamber”.
+
+New names: “Air swirler”, “Swirler outer ring”, “Swirler inner ring”, “Swirler vane”, “Injector plate”, “Injector”, “Injector cover”, “Igniter”, “Air casing”, “Clamp band half”, “Crossover pipe”, “Round seal Ø37”, “Fuel elbow”, “Hot-gas elbow”, “Igniter lead”, “Mounting ring”, “Guide vane”, “Hot-gas tap”, “Copper ring”, “Union nut”, “Fuel pipe”, “Hot-gas pipe”, “Pressure sensor”. New prompts: “E Tap” on a guide vane, “Hold E Tighten” on a union nut. New manual rows: “Tap in the guide vanes”, “Tighten the union nuts”. New errors: “Finish the air swirler” for the swirler lowered in without its vanes, “Air swirler first” for the plate before it, “Hands full” for a Swap with something in the hands that it can't use (chambers, pumps, clamp bands, coils).
+
+The manual's pictures draw rubber lighter everywhere, so a seal shows on the dark panel. The two seal pages show the whole jacket or liner upside down.
 
 New errors and names: “Aim at the glow” for a piece clicked onto the flare that isn't lit, “Finish the first chamber” for an early swap, “Turn the cooling jacket” for a lock screw before the turn, “Use the low bed” for a jacket or liner held up to a workbench stand. “Cooling jacket”, “Copper liner”, “Round seal Ø410”, “Round seal Ø327”.
 
@@ -390,7 +437,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Second player's playtest](#second-players-playtest-2026-12-29): 15 tasks in priority order.
 - [Calf engine connections](#calf-engine-connections-2026-12-27) has four open checks.
 - [Knee crossover and cable guard](#knee-crossover-and-cable-guard-2026-12-27) has three open reach checks.
-- [Booster chambers](#booster-chambers-2026-12-29) has two open checks.
+- [Booster chambers](#booster-chambers-2026-12-29) has fifteen open checks on five stages.
 - [Booster chamber rings](#booster-chamber-rings-2026-12-29) has six open checks.
 - [Booster pumps](#booster-pumps-2026-12-27) has 28 open bench checks.
 - [Left leg closures](#left-leg-closures-2026-12-27) covers the rear lug and the second turnover.
@@ -641,6 +688,56 @@ Review changes
 - Track beams · new “Angle the hoist between the rear feet for the rear beams.”
 - Send it down · “Lower the lift: the floor over your head becomes the one you stand on.” → “Lower the chest floor into the pit.”
 - New prompts include “Step clear of the chest base.”, “Look for the part on its shelf.”, “Load the part on the parts trolley.”, “Unhook the ….”, “Unhook the … first.” and “Pump the … clear, or unhook it.” (previously “Pump the … off the floor, or unhook it.”)
+
+## Ribs and spine — 2026-12-29
+
+The chest grows up from its lowered floor: 80 pieces on 11 pages, by hoist, crane, parts trolley and hand. You stand on the chest's own floor. The
+rib feet, the knees and the spine's head ride on the trolley to the hoist; the five crane loads come from row A of the chest rack. Not played.
+
+All items: **Load** "Ribs and spine" (`./play.command -- --stage=chest_ribs`).
+
+- [ ] **Go to** RIBS AND SPINE · STEP 1 OF 11, "Rib feet": it shows as soon as the stage loads. **Judge:** is it plain that the foot goes by trolley first and by hoist then?
+- [ ] **Go to** STEP 2 OF 11, "First header half". **Judge:** is the crane's way down behind the chest easy to judge from the platform?
+- [ ] **Go to** STEP 5 OF 11, "Rib knees". **Judge:** do the ribs look like something that will carry the shoulders?
+- [ ] **Go to** STEP 8 OF 11, "Spine foot", the row "Fly clear of the chest lift". **Judge:** is it plain why the hook has to go, and where to?
+- [ ] **Go to** STEP 9 OF 11, "First column side". **Judge:** is there room to work behind the chest, with the trolley there too?
+
+New text, to object to in play: stage and chapter "Ribs and spine", "Build the chest's ribs and spine up from its floor, with the hoist, the crane and
+the parts trolley."; every title and goal in `PAGES` of `game/workshop/tools/chest_frame.py`, such as "Leaning ribs", "Lower a knee into each channel
+with the floor hoist and screw it on."; crane loads "First header half", "Second header half", "First rear fork", "Second rear fork", "Spine foot";
+refusal "Go round the pit" when the hoist or the trolley is pushed over the lowered chest (was "Raise the chest lift" there); the crane says "Lower the
+chest lift" for these loads while the chest is up; the lift says "Raise the crane" while the hook hangs over the chest; the manual's row "Crane: Fly clear
+of the chest lift" (new); the floor hoist pushed against the crane says "Move the crane" (was "Blocked by the crane platform"); a long part turned on the
+hoist's hook where it has no room says "No room to turn" (new; before, it turned into what stood there); "Unhook" with a part in the hands says "Hands
+full" (new; before, it let go). "Step back" where a part sliding off or onto the parts trolley would meet you, in every stage (new; before, it went through
+you). "Wrong side" at a left one's place with the right one on the hook (was "Use the parts trolley"), and at one of two alike with the other's part on it
+(was "Other side"). STEP 10 "Column head": "Lower the spine's head into the side with the floor hoist. Secure the head and both rungs." (was "... and screw
+all three on.").
+
+## Cockpit mounts — 2026-12-29
+
+A new stage after the chest's base: the four shock mounts the cockpit will lock onto, each built from its 29 pieces on Workbench 2 and tried by
+hand, then screwed to the chest's lowered floor. From the second mount on, a finished one stands beside the work and glows: E swaps. Tests with
+real keys and mouse are green; not played.
+
+All items: **Load** "Cockpit mounts" (`./play.command -- --stage=chest_mounts`).
+
+- [ ] **Go to** COCKPIT MOUNTS · STEP 1 OF 32, "Mount base": it shows as soon as the stage loads. The base lies in a drawer of aisle 6. **Judge:** did the glow bring you to that drawer without help?
+- [ ] **Go to** STEP 4 OF 32, "Slide and jaws". **Judge:** can you see into the latch well enough to know where each jaw goes?
+- [ ] **Go to** STEP 6 OF 32, "Pull ring": pull the ring right out, then push it in. **Judge:** do the arrowheads make plain which way it goes and when it is out?
+- [ ] **Go to** STEP 7 OF 32, "Guide cone": press the test stud in and lift. **Judge:** is it plain that the stud is caught, and that the ring lets it go?
+- [ ] **Go to** STEP 9 OF 32, "Mount base", the second mount. **Judge:** did you notice the finished mount beside it, and would you rather swap or build?
+
+New text, to object to in play: stage and chapter "Cockpit mounts", "Build, test and fit each cockpit mount."; every title and goal in `PAGES` and `PLACES` of `game/workshop/tools/chest_mounts.py`, such as "Slide and jaws", "Rear right mount",
+"Carry the mount to the chest's floor and screw it down."; names "Cockpit mount", "Finished mount", "Pull ring", "Test stud"; refusals "Pull the ring",
+"Push the ring in", "Finish the mount".
+
+Review changes (30 December): another mount's place now says "Wrong place" to hands that hold a mount (was "Cockpit mount first"), and so does any
+place that waits for one more of the part in hand. "red sleeve" is "flag sleeve" as on its drawer; "on the stub" is "in the middle of the mount base";
+"Pull it until it clicks" is "Pull it right out"; the guide cone's page ends with "then pull the ring to let it go." New on the ring while the
+test stud is caught but not lifted: "Lift the mount". Unfinished work a bench keeps (mount, clamp band, half wound coil) says why on its prompt
+("Finish the mount", "Wind the inner layer") instead of "Unfinished" and an "E Carry" that was then refused. "Cable clip first" with that very clip in the hands is "Wrong place", on every build. A Swap that can't be finished puts all back
+and says what is missing ("M8 × 25 screw missing"). Open for you: the finished mounts are carried 26 to 28 m from the stand to the chest, four times.
 
 ## Power core shell — 2026-12-26
 
@@ -6195,3 +6292,43 @@ The pauldron route's tightest clearance is about 1 mm at seating.
 | 2026-10-25 | Hip assembly delivery | The four gantry hold-down grips could not be seen from the rear deck. Each grip was a 12 cm block centred inside its post, so one grip hid the other, and the Use prompt never appeared because the aim point was inside that solid. The forward grip now sticks outboard of the post and the rear grip reaches back toward the deck; aiming at the grip shows Close gantry hold-down jaw. Re-check from the 8.4 m rear hip deck before detaching the crane. | Blocking |
 
 Mechanical test passes are separate from these playtest results.
+
+
+## Arm mast direction cues · AI5
+
+Load **Arm mast** (`./play.command -- --stage=arm_mast`), chapter **Arm mast**.
+On **STEP 4 OF 17 · Empty cart** and **STEP 15 OF 17 · Cart return**, “Push” → “Pull”.
+On **STEP 10 OF 17 · Elbow axles**, catcher “Slide” → “Lift”.
+On **STEP 11 OF 17 · Elbow hold** and **STEP 17 OF 17 · Hold return**, the held drawer changes “Hold E” → “S” for Pull and “W” for Push.
+The prompts now use the shared “Hands full” refusal for all mast grips and “Path blocked” for an unsafe axle lift.
+
+- **STEP 3 OF 17 · First lift** and **STEP 7 OF 17 · Second lift**. Held chain “Hold E Haul” → “S Haul”. Is the pulling strand clear before moving?
+- **STEP 9 OF 17 · Gear mesh**. Does each reversal show which way to pump?
+- **STEP 10 OF 17 · Elbow axles**. Can you see which way to wind the press before turning?
+- **STEP 14 OF 17 · Trial bend** and **STEP 16 OF 17 · Forearm**. Is the wheel direction clear at each stop?
+
+## Arm mast standalone manual · AI4
+
+Load **Arm mast** (`./play.command -- --stage=arm_mast`). New pages in chapter **Arm mast**, in order. The first appears on load. Tab folds the panel and M opens the chapter. Player feedback is open.
+
+| Row | Page | New goal | Judge |
+|---|---|---|---|
+| Setup | STEP 1 OF 17 · Upper bone | Push the loaded cart to the mast. | Can you find the loaded bar? |
+| Setup | STEP 2 OF 17 · Shoulder ball | Pull the jaw handle down to lock the ball. | Is the pull direction clear? |
+| Setup | STEP 3 OF 17 · First lift | Pull the mast chain to raise the upper bone. | Can you see the bone tip upright? |
+| Setup | STEP 4 OF 17 · Empty cart | Walk the cart back to the bay. | Is the return route clear? |
+| Setup | STEP 5 OF 17 · Trestles | Move both trestles to the tool rest. | Can you find both rests? |
+| Setup | STEP 6 OF 17 · Forearm supports | Fit the V post, heel post and axle catcher. | Is the fitting order clear? |
+| Setup | STEP 7 OF 17 · Second lift | Pull the mast chain to elbow height. | Does the second stop make sense? |
+| a | STEP 8 OF 17 · Forearm cart | Push the forearm cart to the stop. | Can you see the hooks engage? |
+| b | STEP 9 OF 17 · Gear mesh | Pump the cart bar down and back six times. | Can you count the six strokes? |
+| c | STEP 10 OF 17 · Elbow axles | Lift the catcher, lift the draw screw and turn the press wheel for each axle. | Is the guided tool return clear? |
+| d | STEP 11 OF 17 · Elbow hold | Pull the elbow hold out by walking backwards. | Does walking back feel natural? |
+| e | STEP 12 OF 17 · Drum shoes | Push both shoes onto the elbow drums. | Can you see both pins seat? |
+| f | STEP 13 OF 17 · Cart posts | Lower the cart posts with the bar button. | Can you find the release button? |
+| g | STEP 14 OF 17 · Trial bend | Turn the elbow wheel to 70° and back. | Is the reversal clear? |
+| h | STEP 15 OF 17 · Cart return | Walk the cart back to the bay. | Can you see the cart clear the wrist? |
+| i | STEP 16 OF 17 · Forearm | Turn the elbow wheel until the forearm hangs straight. | Is the straight stop clear? |
+| j | STEP 17 OF 17 · Hold return | Lift each pin and pull the shoe clear. Walk the elbow hold home. | Can you tell when to push the hold home? |
+
+Refusals changed in this stage. “Plug both oil hoses in first.” → “Connect both oil hoses”, “Haul the arm to the top first.” → “Raise the arm fully”, “Close the jaw handle first.” → “Close the jaws”, “Parked” → “Cart parked”, “Blocked” → “Path blocked”, “Posts moving” → “Still moving”. Oil operation remains unavailable in this trial.

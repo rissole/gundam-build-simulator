@@ -806,6 +806,12 @@ ghost of where a click sets it down. The inner layer's slot draws the source
 `PC-307__wound` (`core_parts.gd` `ALIASES`): `PC-307__001` is a stock item's id and
 draws its reel.
 
+`scripts/mount_latch.gd` is the latch of a cockpit mount on its workbench stand, from the recipe in `tools/chest_mounts.py`: the pull
+ring draws the slide and jaws open, the test stud beside the mount is caught by them and lifts it. While the mount on the stand is
+still a bare base and another one is finished, a finished mount glows on the bench: E fills the bare one from the drawers
+(`finished_copy.gd`). A build whose first piece lies in a closed drawer is lit, aimed at and taken at the drawer's front
+(`component_interaction.gd` `drawer_of`).
+
 FA-01 source identities were allocated by the checked-in [semantic role registry](../../models/foot-fa01/src/source-identities.json), not generation order; `tools/fa02_identity_map.py` maps them onto the FA-02 ids; its `--check` is the id contract (model ids keep their map rows, and the ids still pending are listed in `STILL_PENDING`), and `--audit` reruns the FA-01 rebuild. New roles need explicit unused IDs; existing IDs remain fixed. Hardware connections name their bolt/washer pairs. Scenario `instance_id` identifies a physical item, while optional `source_id` identifies reusable geometry (defaulting to `instance_id` for existing scenarios). Slot `pose_source` still selects the receiving geometry and orientation independently of the consumed item.
 
 Check identity stability and the foot sources independently of gameplay:

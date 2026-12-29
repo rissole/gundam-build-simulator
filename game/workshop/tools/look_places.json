@@ -11,6 +11,125 @@
  ],
  "places": [
   {
+   "id": "arm-mast",
+   "title": "Empty mast from the west aisle",
+   "stage": "arm_mast",
+   "eye": [18.95, 1.63, 1.00],
+   "look": [23.29, 3.76, -6.10],
+   "fov": 70
+  },
+  {
+   "id": "arm-mast-controls",
+   "title": "Hand chain and oil buttons",
+   "stage": "arm_mast",
+   "feet": [21.05, 0, -6.68],
+   "look": [21.91, 1.39, -6.02]
+  },
+  {
+   "id": "arm-chain-direction",
+   "title": "Hauling strand before the first pull",
+   "stage": "arm_mast",
+   "mast_pose": "chain",
+   "feet": [21.05, 0, -6.68],
+   "look": [21.594, 1.62, -6.58]
+  },
+  {
+   "id": "arm-press-direction",
+   "title": "Press wheel before seating the upper axle",
+   "stage": "arm_mast",
+   "mast_pose": "press",
+   "feet": [21.04, 0, -4.40],
+   "look": [21.435, 1.75, -4.58]
+  },
+  {
+   "id": "arm-mast-jaws",
+   "title": "Open jaws from the step",
+   "stage": "arm_mast",
+   "feet": [24.55, 0.51, -5.74],
+   "look": [23.29, 1.05, -4.60]
+  },
+  {
+   "id": "arm-cart-bay",
+   "title": "Upper bone on both trestles",
+   "stage": "arm_mast",
+   "mast_pose": "bay",
+   "eye": [19.96, 1.72, -0.03],
+   "look": [17.74, 0.72, -1.62],
+   "fov": 56
+  },
+  {
+   "id": "arm-cart-docked",
+   "title": "Ball in the open head",
+   "stage": "arm_mast",
+   "mast_pose": "docked",
+   "eye": [21.40, 1.71, -3.14],
+   "look": [23.29, 0.91, -4.42],
+   "fov": 54
+  },
+  {
+   "id": "arm-bone-upright",
+   "title": "Upper bone hanging at the first stop",
+   "stage": "arm_mast",
+   "mast_pose": "upright",
+   "eye": [20.99, 1.95, -1.52],
+   "look": [23.29, 1.88, -4.52],
+   "fov": 58
+  },
+  {
+   "id": "arm-forearm-hanging",
+   "title": "Forearm straight with the hold home",
+   "stage": "arm_mast",
+   "mast_pose": "hanging",
+   "eye": [20.96, 1.80, -1.43],
+   "look": [23.29, 2.19, -4.68],
+   "fov": 66
+  },
+  {
+   "id": "arm-elbow-held",
+   "title": "Both shoes closed before cart release",
+   "stage": "arm_mast",
+   "mast_pose": "held",
+   "hud": "play",
+   "eye": [21.46, 1.72, -2.74],
+   "look": [23.29, 1.28, -4.25],
+   "fov": 55
+  },
+  {
+   "id": "arm-cart-overhead",
+   "title": "Arm cart crossing beside the parked hand bench",
+   "stage": "arm_mast",
+   "mast_pose": "crossing",
+   "eye": [21.45, 8.30, 0.4],
+   "look": [21.45, 0.95, -0.19],
+   "fov": 70
+  },
+  {
+   "id": "hand-bench",
+   "title": "Parked hand bench from the push bar side",
+   "stage": "arm_mast",
+   "eye": [25.34, 2.15, 5.86],
+   "look": [23.29, 1.89, 1.65],
+   "fov": 61
+  },
+  {
+   "id": "hand-bench-in",
+   "title": "Hand bench under the wrist position",
+   "stage": "arm_mast",
+   "bench_away": 0,
+   "eye": [24.97, 2.3, 3.55],
+   "look": [23.29, 1.87, -0.94],
+   "fov": 62
+  },
+  {
+   "id": "hand-bench-posts",
+   "title": "Finger post and lifting head",
+   "stage": "arm_mast",
+   "bench_away": 0,
+   "feet": [22.50, 0, 1.87],
+   "look": [23.29, 1.65, -0.1],
+   "fov": 70
+  },
+  {
    "id": "hall-front",
    "title": "Hall from the parts hall",
    "stage": "foot",
@@ -1551,6 +1670,111 @@
    ]
   },
   {
+   "id": "hip-stands",
+   "title": "The hip's three stands",
+   "stage": "foot",
+   "feet": [
+    7.4,
+    0,
+    7.4
+   ],
+   "look": [
+    3.3,
+    0.6,
+    4.3
+   ]
+  },
+  {
+   "id": "hip-stands-front",
+   "title": "The hip's three stands from the hip rig",
+   "stage": "foot",
+   "feet": [
+    3.55,
+    0,
+    8.2
+   ],
+   "look": [
+    3.55,
+    0.5,
+    4.4
+   ]
+  },
+  {
+   "id": "hip-stands-close",
+   "title": "Between two of the hip's stands",
+   "stage": "foot",
+   "feet": [
+    4.5,
+    0,
+    6.4
+   ],
+   "look": [
+    4.4,
+    0.25,
+    4.4
+   ]
+  },
+  {
+   "id": "hip-stands-empty",
+   "title": "The hip's stands once the hip has left",
+   "stage": "left_leg_build",
+   "feet": [
+    7.4,
+    0,
+    7.4
+   ],
+   "look": [
+    3.3,
+    0.6,
+    4.3
+   ]
+  },
+  {
+   "id": "pallet-rest",
+   "title": "Empty pallet's rest and the right foot",
+   "stage": "foot",
+   "feet": [
+    17.4,
+    0,
+    0.6
+   ],
+   "look": [
+    20.2,
+    0.4,
+    -3.4
+   ]
+  },
+  {
+   "id": "pallet-rest-close",
+   "title": "Empty pallet's rest at the right foot's stand",
+   "stage": "foot",
+   "feet": [
+    18.1,
+    0,
+    -2.0
+   ],
+   "look": [
+    20.1,
+    0.3,
+    -3.9
+   ]
+  },
+  {
+   "id": "pallet-rest-used",
+   "title": "The empty pallet on its rest",
+   "stage": "chest",
+   "feet": [
+    17.4,
+    0,
+    0.6
+   ],
+   "look": [
+    20.2,
+    0.4,
+    -3.4
+   ]
+  },
+  {
    "id": "rack-waist-bearing",
    "title": "Waist bearing rack",
    "stage": "foot",
@@ -1579,6 +1803,48 @@
     1.2,
     3.0
    ]
+  },
+  {
+   "id": "manual-bearing",
+   "title": "Manual • Waist bearing",
+   "stage": "hip_waist",
+   "page": "Waist bearing",
+   "hud": "manual"
+  },
+  {
+   "id": "manual-yoke",
+   "title": "Manual • Lean yoke",
+   "stage": "hip_waist",
+   "page": "Lean yoke",
+   "hud": "manual"
+  },
+  {
+   "id": "manual-cradle",
+   "title": "Manual • Lean cradle",
+   "stage": "hip_waist",
+   "page": "Lean cradle",
+   "hud": "manual"
+  },
+  {
+   "id": "manual-thigh",
+   "title": "Manual • Deliver the Inner thigh plate",
+   "stage": "left_calf",
+   "page": "Deliver the Inner thigh plate",
+   "hud": "manual"
+  },
+  {
+   "id": "manual-knee",
+   "title": "Manual • Knee bearing covers",
+   "stage": "left_calf",
+   "page": "Knee bearing covers",
+   "hud": "manual"
+  },
+  {
+   "id": "manual-calf",
+   "title": "Manual • Deliver the Outer calf shell",
+   "stage": "left_calf",
+   "page": "Deliver the Outer calf shell",
+   "hud": "manual"
   },
   {
    "id": "manual-open",
@@ -2120,6 +2386,388 @@
    }
   },
   {
+   "id": "mount-half",
+   "title": "The first cockpit mount on its stand, slide and jaws in, the end cap to come",
+   "stage": "chest_mounts",
+   "page": "Flag and end cap",
+   "row": 0,
+   "by": "chest_mount_1",
+   "feet": [
+    0.55,
+    0,
+    1.15
+   ],
+   "look": [
+    0,
+    -0.22,
+    0
+   ],
+   "lift": -1.1,
+   "fov": 50
+  },
+  {
+   "id": "mount-stud",
+   "title": "The latch shut on the test stud",
+   "stage": "chest_mounts",
+   "page": "Guide cone",
+   "row": 3,
+   "by": "chest_mount_1",
+   "feet": [
+    0.55,
+    0,
+    1.15
+   ],
+   "look": [
+    0,
+    -0.22,
+    0
+   ],
+   "lift": -1.1,
+   "fov": 50
+  },
+  {
+   "id": "mount-shut",
+   "title": "The finished mount on its stand, its latch shut",
+   "stage": "chest_mounts",
+   "page": "Rear right mount",
+   "row": 0,
+   "by": "chest_mount_1",
+   "feet": [
+    0.55,
+    0,
+    1.15
+   ],
+   "look": [
+    0,
+    -0.22,
+    0
+   ],
+   "lift": -1.1,
+   "fov": 50
+  },
+  {
+   "id": "mount-chest",
+   "title": "The first cockpit mount screwed to the chest's lowered floor",
+   "stage": "chest_mounts",
+   "page": "Front right mount",
+   "row": 0,
+   "feet": [
+    -5.35,
+    0,
+    10.3
+   ],
+   "look": [
+    -6.58,
+    0.1,
+    10.7
+   ],
+   "lift": -1.1,
+   "fov": 45
+  },
+  {
+   "id": "mount-drawer",
+   "title": "The drawer of the first mount's base, lit, from the aisle",
+   "stage": "chest_mounts",
+   "lift": -1.1,
+   "page": "Mount base",
+   "row": 0,
+   "feet": [
+    -10.0,
+    0,
+    -11.7
+   ],
+   "look": [
+    -11.53,
+    0.9,
+    -11.8
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "mount-ring-pull",
+   "title": "The pull ring on, to be pulled, as the player stands",
+   "stage": "chest_mounts",
+   "lift": -1.1,
+   "page": "Pull ring",
+   "row": 2,
+   "by": "chest_mount_1",
+   "feet": [
+    0,
+    0,
+    0.95
+   ],
+   "look": [
+    0,
+    -0.02,
+    0
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "mount-ring-open",
+   "title": "The pull ring out, to be pushed in, as the player stands",
+   "stage": "chest_mounts",
+   "lift": -1.1,
+   "page": "Pull ring",
+   "row": 3,
+   "by": "chest_mount_1",
+   "feet": [
+    0,
+    0,
+    0.95
+   ],
+   "look": [
+    0,
+    -0.02,
+    0
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "mount-stud-ready",
+   "title": "The test stud in its socket beside the mount, as the player stands",
+   "stage": "chest_mounts",
+   "lift": -1.1,
+   "page": "Guide cone",
+   "row": 2,
+   "by": "chest_mount_1",
+   "feet": [
+    0.1,
+    0,
+    0.95
+   ],
+   "look": [
+    0.1,
+    -0.2,
+    0
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "mount-swap",
+   "title": "The second mount's bare base with the finished one beside it to swap for",
+   "stage": "chest_mounts",
+   "lift": -1.1,
+   "page": "Mount base",
+   "of": "chest_mount_2",
+   "row": 0,
+   "hang": "chest_mount_2",
+   "by": "chest_mount_2",
+   "feet": [
+    -0.05,
+    0,
+    0.95
+   ],
+   "look": [
+    -0.16,
+    -0.45,
+    0.03
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "mount-places",
+   "title": "The second mount in the hands at the chest's floor, its place glowing",
+   "stage": "chest_mounts",
+   "lift": -1.1,
+   "page": "Front right mount",
+   "row": 0,
+   "first": [
+    {
+     "feet": [
+      18.65,
+      0,
+      5.55
+     ],
+     "look": [
+      18.65,
+      1.31,
+      4.44
+     ],
+     "press": "E"
+    }
+   ],
+   "feet": [
+    -5.35,
+    0,
+    10.1
+   ],
+   "look": [
+    -6.75,
+    0.1,
+    10.4
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "ribs-feet",
+   "title": "The rib feet on the chest's lowered corners, the spine's header to come",
+   "stage": "chest_ribs",
+   "page": "First header half",
+   "row": 0,
+   "feet": [
+    -4.1,
+    0,
+    6.9
+   ],
+   "look": [
+    -7.1,
+    0.35,
+    10.4
+   ],
+   "lift": -1.1,
+   "fov": 55
+  },
+  {
+   "id": "ribs-forks",
+   "title": "The four ribs up, leaning out, before the spine foot",
+   "stage": "chest_ribs",
+   "page": "Spine foot",
+   "row": 0,
+   "feet": [
+    -3.6,
+    0,
+    6.3
+   ],
+   "look": [
+    -7.3,
+    0.9,
+    10.5
+   ],
+   "lift": -1.1,
+   "fov": 60
+  },
+  {
+   "id": "ribs-spine",
+   "title": "The spine from behind, its head on, the second side to come",
+   "stage": "chest_ribs",
+   "page": "Second column side",
+   "row": 0,
+   "feet": [
+    -4.9,
+    0,
+    14.6
+   ],
+   "look": [
+    -7.3,
+    0.95,
+    11.2
+   ],
+   "lift": -1.1,
+   "fov": 55
+  },
+  {
+   "id": "ribs-shelf",
+   "title": "The rib feet's shelf, lit, from the aisle",
+   "stage": "chest_ribs",
+   "page": "Rib feet",
+   "row": 0,
+   "feet": [
+    -9.9,
+    0,
+    -15.7
+   ],
+   "look": [
+    -8.4,
+    0.9,
+    -16.3
+   ],
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "ribs-lower",
+   "title": "A rib foot on the floor hoist beside the pit, its place glowing",
+   "stage": "chest_ribs",
+   "page": "Rib feet",
+   "row": 0,
+   "hoist": {
+    "at": [
+     -4.598,
+     9.4,
+     90
+    ],
+    "height": 1.17,
+    "load": "CH-201__001"
+   },
+   "feet": [
+    -4.7,
+    0,
+    10.4
+   ],
+   "look": [
+    -5.95,
+    0.45,
+    9.6
+   ],
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "ribs-pin",
+   "title": "A rib foot's pin in the hands, its place glowing",
+   "stage": "chest_ribs",
+   "page": "Rib feet",
+   "row": 1,
+   "first": [
+    {
+     "take": "d-40210"
+    }
+   ],
+   "feet": [
+    -6.1,
+    0,
+    8.5
+   ],
+   "look": [
+    -6.65,
+    0.15,
+    9.35
+   ],
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "ribs-ride",
+   "title": "The header's first half on the crane, on its way to its place",
+   "stage": "chest_ribs",
+   "page": "First header half",
+   "row": 4,
+   "ride": 0,
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "ribs-channel",
+   "title": "Two rib channels on the parts trolley beside the pit, their places glowing",
+   "stage": "chest_ribs",
+   "page": "Leaning ribs",
+   "row": 0,
+   "trolley": {
+    "at": [
+     -4.8,
+     10.4,
+     90
+    ],
+    "load": [
+     "ch-203",
+     "ch-203"
+    ]
+   },
+   "feet": [
+    -4.6,
+    0,
+    12.1
+   ],
+   "look": [
+    -5.9,
+    0.8,
+    10.6
+   ],
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
    "id": "core-shell-bench",
    "title": "Core shell: the heavy module rig as the player comes up to it",
    "stage": "core_shell",
@@ -2595,6 +3243,7 @@
    "stage": "booster_chambers",
    "page": "Jacket seals",
    "row": 0,
+   "hung": true,
    "feet": [
     1.6,
     0,
@@ -2626,6 +3275,25 @@
    "hud": "play"
   },
   {
+   "id": "liner-seal",
+   "title": "The copper liner upside down on the low bed, its seal to come",
+   "stage": "booster_chambers",
+   "page": "Liner seal",
+   "row": 0,
+   "hung": true,
+   "feet": [
+    1.6,
+    0,
+    0.85
+   ],
+   "look": [
+    1.82,
+    0.5,
+    2.05
+   ],
+   "hud": "play"
+  },
+  {
    "id": "liner-in",
    "title": "The copper liner's place in the cooling jacket",
    "stage": "booster_chambers",
@@ -2639,6 +3307,203 @@
    "look": [
     3.0,
     1.2,
+    2.05
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "swirler-vanes",
+   "title": "The air swirler flat on the low bed, its vanes to come",
+   "stage": "booster_injectors",
+   "page": "Air swirler",
+   "row": 1,
+   "feet": [
+    1.6,
+    0,
+    0.85
+   ],
+   "look": [
+    1.82,
+    0.35,
+    2.05
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "injector-plate",
+   "title": "The injector plate in the chamber, its eighteen injectors to come",
+   "stage": "booster_injectors",
+   "page": "Injector",
+   "row": 2,
+   "feet": [
+    2.8,
+    0,
+    0.95
+   ],
+   "look": [
+    3.0,
+    1.3,
+    2.05
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "igniters",
+   "title": "The bolted injector cover, its igniters to come",
+   "stage": "booster_injectors",
+   "page": "Igniters",
+   "row": 3,
+   "feet": [
+    2.8,
+    0,
+    0.95
+   ],
+   "look": [
+    3.0,
+    1.35,
+    2.05
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "casing-band",
+   "title": "The air casing on, its two band halves to come",
+   "stage": "booster_casing",
+   "page": "Air casing",
+   "row": 1,
+   "feet": [
+    2.8,
+    0,
+    0.95
+   ],
+   "look": [
+    3.0,
+    1.3,
+    2.05
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "pipe-seals",
+   "title": "A crossover pipe on its back on the low bed, its seals to come",
+   "stage": "booster_casing",
+   "page": "Pipe seals",
+   "row": 0,
+   "hung": true,
+   "feet": [
+    2.3,
+    0,
+    0.75
+   ],
+   "look": [
+    2.35,
+    0.42,
+    1.64
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "crossover-in",
+   "title": "The first crossover pipe's place in the chamber",
+   "stage": "booster_casing",
+   "page": "Crossover pipes",
+   "row": 0,
+   "feet": [
+    2.5,
+    0,
+    0.95
+   ],
+   "look": [
+    2.85,
+    1.3,
+    1.85
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "mounting-ring",
+   "title": "The casing's notches with both elbows and leads in, the mounting ring to come",
+   "stage": "booster_pipes",
+   "page": "Mounting ring",
+   "row": 2,
+   "feet": [
+    2.8,
+    0,
+    0.95
+   ],
+   "look": [
+    3.0,
+    1.4,
+    2.05
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "guide-vanes",
+   "title": "The mounting ring screwed down, its guide vanes to come",
+   "stage": "booster_pipes",
+   "page": "Mounting ring",
+   "row": 4,
+   "feet": [
+    2.8,
+    0,
+    0.95
+   ],
+   "look": [
+    3.0,
+    1.45,
+    2.0
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "union-nuts",
+   "title": "The fuel pipe's place through its two loose nuts",
+   "stage": "booster_pipes",
+   "page": "Fuel and hot gas",
+   "row": 3,
+   "feet": [
+    3.4,
+    0,
+    0.95
+   ],
+   "look": [
+    3.2,
+    1.2,
+    1.85
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "hot-gas-pipe",
+   "title": "The hot-gas pipe's place through its two nuts",
+   "stage": "booster_pipes",
+   "page": "Fuel and hot gas",
+   "row": 3,
+   "feet": [
+    2.5,
+    0,
+    3.15
+   ],
+   "look": [
+    2.75,
+    1.25,
+    2.25
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "chamber-swap",
+   "title": "The second flare as its stage loads, a finished chamber on offer",
+   "stage": "booster_chamber_second",
+   "feet": [
+    4.6,
+    0,
+    3.4
+   ],
+   "look": [
+    4.0,
+    0.9,
     2.05
    ],
    "hud": "play"

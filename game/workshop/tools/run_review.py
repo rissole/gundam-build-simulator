@@ -603,6 +603,15 @@ def run_geometry(stages: dict[str, set[str]], log: Path) -> dict:
             "stages": len(stages), "failed": failed, "log": str(log)}
 
 
+def stage_shard(stages: dict[str, set[str]], shard: str) -> dict[str, set[str]]:
+    """Part INDEX/COUNT of the stages, dealt out in turn: neighbours in the build
+    order take about as long, and every stage lands in exactly one part."""
+    index, count = (int(part) for part in shard.split("/"))
+    if not 1 <= index <= count:
+        raise ValueError(shard)
+    return dict(list(stages.items())[index - 1::count])
+
+
 def geometry_command(stage: str, pages: set[str]) -> list[str]:
     command = [sys.executable, str(GEOMETRY.relative_to(ROOT)), "--stage", stage]
     if pages:
@@ -648,6 +657,15 @@ def recommend(content: review_rules.Content, aid: str, index: int, stages: list[
             return ROUTINE + "band_carry_test band_swap_test swap_hands_test"
         check = ("band_shoes_test", "band_link_test", "band_link_test", "band_grip_test", "band_grip_test")[index]
         return ROUTINE + check + "  (same parts on the first band)"
+    if aid == "chest_mount":
+        return ROUTINE + ("mount_bench_test" if index < 4 else "mount_latch_test")
+    if aid == "chest_base" and any(slot.startswith("mount_") for slot in page.get("slots", [])):
+        return ROUTINE + "mount_deck_test swap_hands_mount_test"
+    if stage == "chest_ribs":
+        title = page.get("title", "")
+        by = "crane" if "service_crane" in machines else "trolley" if title == "Leaning ribs" or title.endswith("column side") else "hoist"
+        hand = "chest_spine_hand_input_test" if title.startswith("Spine") or "olumn" in title else "chest_ribs_hand_input_test"
+        return ROUTINE + f"chest_ribs_{by}_input_test {hand}"
     if machines & RIG_MACHINES and stage == "left_leg_build":
         return ROUTINE + "leg_rig_input_test leg_rig_dock_input_test  (every leg and foot rig control by desktop input)"
     if machines & RIG_MACHINES and stage == "right_leg_build":
@@ -696,6 +714,8 @@ def main(argv=None) -> int:
     parser.add_argument("--broad", action="store_true",
                         help="(b) also runs the cases that read the diff only through the workshop boot")
     parser.add_argument("--no-geometry", action="store_true", help="skip tier (c)")
+    parser.add_argument("--shard", metavar="INDEX/COUNT",
+                        help="(c) takes one part of the affected stages, e.g. 1/2 (GitHub Actions runs the parts side by side)")
     parser.add_argument("--json", help="also write the report here")
     args = parser.parse_args(argv)
     started = time.monotonic()
@@ -766,6 +786,8 @@ def main(argv=None) -> int:
                                                                 f"tools/{job['name']}.py --check  (log {job['log']})"]})
 
     # (c)
+    if args.shard:
+        stages = stage_shard(stages, args.shard)
     c = {"status": "SKIP", "note": "--no-geometry"} if args.no_geometry else run_geometry(stages, out / "geometry.log")
     c["stages"] = {s: {"pages": sorted(p), "why": why_stage.get(s, "")} for s, p in stages.items()}
     report["tiers"]["c"] = c

@@ -8,6 +8,10 @@ class DiagramSource extends Node:
 	var source: Dictionary = {}
 	var painted = 0
 	func source_uid(uid: String) -> String:return uid
+	func _mesh(uid: String) -> MeshInstance3D:
+		var instance := MeshInstance3D.new()
+		instance.mesh = source[uid].mesh
+		return instance
 	func material(color: Color, metal: float = 0.0) -> StandardMaterial3D:
 		painted += 1
 		var result = StandardMaterial3D.new()
@@ -88,8 +92,31 @@ func run() -> void:
 	expect(diagram.stage.get_child(0).material_override == null,"The build being prepared draws in its shelf material, since the player fetches it")
 	game.source.part.mesh.material = preload("res://scripts/robot_kit_finish.gd").material("K.Rubber")
 	diagram.show_parts(game,[{"source":"part","highlight":true,"installed":true}])
+	expect(diagram.stage.get_child(0).get_active_material(0) == game.source.part.mesh.material,"A thick rubber pad keeps its own black")
+	var strip := BoxMesh.new()
+	strip.size = Vector3(.78,.012,.03)
+	strip.material = game.source.part.mesh.material
+	game.source["strip"] = {"mesh":strip,"transform":Transform3D.IDENTITY}
+	diagram.show_parts(game,[{"source":"strip","highlight":true,"installed":true}])
+	expect(diagram.stage.get_child(0).mesh == strip,"A gap strip keeps its own shape")
 	var rubber: Material = diagram.stage.get_child(0).get_active_material(0)
-	expect(rubber.get_shader_parameter("base").get_luminance() > .4 and game.source.part.mesh.material.get_shader_parameter("base").get_luminance() < .2,"Rubber draws light enough for the dark panel, and stays dark in the hangar")
+	expect(rubber.albedo_color.get_luminance() > .4 and game.source.part.mesh.material.get_shader_parameter("base").get_luminance() < .2,"A thin strip draws light enough for the dark panel, and stays dark in the hangar")
+	var seal := TorusMesh.new()
+	seal.inner_radius = .201
+	seal.outer_radius = .205
+	seal.material = game.source.part.mesh.material
+	game.source["OR-410__1"] = {"mesh":seal,"transform":Transform3D(Basis.IDENTITY,Vector3(0,.4,0))}
+	diagram.show_parts(game,[{"source":"OR-410__1","highlight":true,"installed":true},{"source":"context","highlight":true,"installed":true}])
+	var ring: MeshInstance3D = diagram.stage.get_child(0)
+	var pixel: float = diagram.camera.size/diagram.viewport.size.y
+	expect(ring.mesh is TorusMesh and ring.mesh.outer_radius-ring.mesh.inner_radius > 4.9*pixel and absf((ring.mesh.outer_radius+ring.mesh.inner_radius)*.5-.203) < .0005,"A thin round seal is drawn as thick as the picture needs, on its own circle: %.4f"%(ring.mesh.outer_radius-ring.mesh.inner_radius))
+	expect(ring.get_active_material(0) == rubber and ring.global_position.distance_to(Vector3(0,.4,0)) < .001 and ring.global_basis.y.is_equal_approx(Vector3.UP),"It keeps its place and its rubber")
+	var hoop := BoxMesh.new()
+	hoop.size = Vector3(.4,.004,.25)
+	hoop.material = seal.material
+	game.source["OR-410__2"] = {"mesh":hoop,"transform":Transform3D.IDENTITY}
+	diagram.show_parts(game,[{"source":"OR-410__2","highlight":true,"installed":true}])
+	expect(diagram.stage.get_child(0).mesh == hoop,"A seal that is not round is not drawn as a ring")
 	var environment: Environment = _environment(diagram)
 	var ambient: Color = environment.ambient_light_color
 	expect(is_equal_approx(ambient.r,ambient.g) and is_equal_approx(ambient.g,ambient.b),"Diagram ambient light is neutral white")

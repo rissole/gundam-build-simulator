@@ -117,12 +117,14 @@ func build(root: Control) -> void:
 	column.add_child(footer)
 
 func manual_name(id: String) -> String:
+	if id=="arm_mast":return "Arm mast"
 	return "FA-01 · Foot" if id == "foot" else game.build_label(id)
 
 func manual_title() -> String:
 	return manual_name(manual_id)
 
 func page_total() -> int:
+	if manual_id=="arm_mast":return game.manual_progress._order.size()
 	return game.model.definitions.assemblies[game.model.assemblies[manual_id].definition].manual.size()
 
 func open_manual(id: String, at_page: int = -1) -> void:
@@ -146,6 +148,7 @@ func on_progress_updated() -> void:
 ## Tab has not hidden it. The orientation manual folds away once it is finished.
 func shown(step: Dictionary) -> bool:
 	if hud.panel_hidden or game.manual_progress == null:return not hud.panel_hidden
+	if step.is_empty() and game.manual_progress.standalone()!=null:return false
 	var held: String = game.manual_progress.owned()
 	return held == "robot" or (held == "orientation" and not step.is_empty())
 
@@ -356,7 +359,7 @@ func _fill_step_panel(step: Dictionary) -> void:
 	step_number.show()
 	step_number.text = "STEP %d OF %d"%[int(step.get("index",1)),int(step.get("count",1))]
 	page_title.text = str(step.get("title",""))
-	var goal := str(definition.get("goal","")) if has_objectives else ""
+	var goal := str(definition.get("goal","")) if has_objectives or definition.has("cues") else ""
 	page_title.add_theme_font_size_override("font_size",20 if goal.is_empty() else 12)
 	goal_label.visible = not goal.is_empty()
 	goal_label.text = goal
@@ -371,7 +374,7 @@ func _fill_step_panel(step: Dictionary) -> void:
 	if single and not state.get("counts",[]).is_empty():
 		goal_count.text = str(state.counts[0])
 		goal_count.visible = not goal_count.text.is_empty()
-	body_scroll.visible = not has_objectives
+	body_scroll.visible = not has_objectives and not definition.has("cues")
 	var procedure: Dictionary = game.manual_progress.procedure(owner,page_index)
 	if has_objectives and not single:
 		# A met `hide_when_met` row hides only while this step is in progress.

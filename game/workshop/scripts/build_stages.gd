@@ -8,7 +8,8 @@ const Names=preload("res://scripts/player_names.gd")
 ## shared with play.command and the stage picker. Boundaries and work stay here.
 const DATA_PATH = "res://assets/build-stages.json"
 ## How far the chest's base is built where each of its later stages starts (author_chest_build.py STAGES).
-const BASE_BUILT = {"chest_base_legs":"flange","chest_base_floor":"legs"}
+const BASE_BUILT = {"chest_base_legs":"flange","chest_base_floor":"legs","chest_mounts":"ready","chest_ribs":"mounted"}
+const MOUNTS = ["chest_mount_1","chest_mount_2","chest_mount_3","chest_mount_4"]
 ## {"groups": [{id, title}], "stages": [{id, title, group, modules, done, you_do}]}
 static var DATA: Dictionary = _read()
 ## Every stage name, in build order.
@@ -17,12 +18,16 @@ static var ALL: Array = DATA.stages.map(func(s):return str(s.id))
 static var ORIENTATION_STAGES: Array = DATA.stages.filter(func(s):return s.group=="orientation").map(func(s):return str(s.id))
 ## The left foot is built before the robot structure's first stage.
 static var FOOT_STAGES: Array = DATA.stages.filter(func(s):return s.group=="foot").map(func(s):return str(s.id))
-static var STAGES: Array = ALL.filter(func(id):return id not in FOOT_STAGES and id not in ORIENTATION_STAGES)
+static var SEQUENCE: Array = DATA.stages.filter(func(s):return not s.get("standalone",false)).map(func(s):return str(s.id))
+static var STAGES: Array = SEQUENCE.filter(func(id):return id not in FOOT_STAGES and id not in ORIENTATION_STAGES)
 static var TITLES: Dictionary = _titles()
 ## The hip's child assemblies built on the heavy module rig (hip-build-design.md).
 const HIP_BUILDS = ["socket_l","socket_r","keel","yaw","lean"]
 ## Cartridge batches: built on the workbenches before each leg docks.
 const BOOSTER_CHAMBERS = ["booster_chamber_1","booster_chamber_2"]
+## How far the first booster chamber is built where each of its stages starts (author_chamber.py); the
+## second is built, or swapped, in the last one.
+const CHAMBER_BUILT = {"booster_chambers":"","booster_injectors":"lined","booster_casing":"closed","booster_pipes":"cased","booster_chamber_second":"ready"}
 const CYLINDERS = {"left":["cyl_1","cyl_2","cyl_3"],"right":["cyl_4","cyl_5","cyl_6"]}
 const KNEE_CYLINDERS = ["knee_1","knee_2"]
 ## Where stage setup hangs each batch, first free first: one cartridge per
@@ -72,13 +77,13 @@ static func stage_flag(user_args: Array) -> String:
 		if str(arg).begins_with("--stage="):return str(arg).trim_prefix("--stage=")
 	return ""
 
-func stages() -> Array:return ALL
+func stages() -> Array:return SEQUENCE
 
 ## Errors describing why the workshop is not at the start of stage.
 func stage_errors(stage: String) -> Array[String]:
 	var errors: Array[String]=[]
 	if not is_instance_valid(game):return ["Stages require the robot workshop."]
-	if stage not in stages():return ["Unknown stage: "+stage]
+	if stage not in ALL:return ["Unknown stage: "+stage]
 	var model=game.model;var rail=_equipment("leg_rail");var carrier=_equipment("foot_carrier")
 	var fixture=_equipment("module_supports");var crane=_equipment("service_crane")
 	_need(errors,crane.station=="park" and crane.raised and crane.attached_count()==0 and not crane.moving and crane.motion.is_empty(),"Park the empty crane raised with no motion.")
@@ -90,6 +95,9 @@ func stage_errors(stage: String) -> Array[String]:
 		_need(errors,model.items.keys().all(func(uid):return not model.items[uid].owner.is_empty() or model.items[uid].location==game.part_defs[uid].get("location","bin")),"Fresh workshop stock must remain at its authored source.")
 		return errors
 	_need(errors,room!=null and room.released and room.door=="locked" and room.manual=="robot" and model.assemblies.drive_cog.parent=="door_lock","Leave the orientation room with the robot manual, door locked.")
+	if stage=="arm_mast":
+		_need(errors,_equipment("arm_mast")!=null,"Set up the arm mast.")
+		return errors
 	if stage in FOOT_STAGES:
 		_foot_stage_errors(errors,stage)
 		errors.append_array(game.equipment.state_gate_errors())
@@ -193,6 +201,17 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,_equipment("chest_lift").start_error().is_empty(),"Raise the chest lift.")
 			_location(errors,"chest_base","support:chest_lift_bed")
 			_need(errors,model.milestone("chest_base",BASE_BUILT[stage]),"Finish the earlier part of the chest base.")
+		"chest_mounts":
+			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
+			_location(errors,"chest_base","support:chest_lift_bed")
+			_need(errors,model.milestone("chest_base",BASE_BUILT[stage]),"Finish the chest base floor.")
+			_need(errors,_equipment("chest_lift").manual_state().get("lowered",false),"Lower the chest lift.")
+			for id in MOUNTS:_need(errors,model.assemblies[id].location=="loose" and model.assemblies[id].history.is_empty(),"Put the bare mount bases back in their drawer.")
+		"chest_ribs":
+			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
+			_location(errors,"chest_base","support:chest_lift_bed")
+			_need(errors,model.milestone("chest_base",BASE_BUILT[stage]),"Screw all four cockpit mounts to the chest's floor.")
+			_need(errors,_equipment("chest_lift").manual_state().get("lowered",false),"Lower the chest lift.")
 		"core_shell":
 			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
 			_need(errors,model.assemblies.power_core.location=="loose" and model.assemblies.power_core.history.is_empty(),"Put the narrow keel rail back on its shelf.")
@@ -207,17 +226,19 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,model.support_occupant("bulky_fixture").is_empty(),"Clear the heavy module rig.")
 			_location(errors,"core","support:core_store")
 			_need(errors,model.milestone("power_core","ready"),"Finish the core shell's end rims.")
-		"booster_bands","booster_pumps","booster_rings","booster_chambers","backpack":
+		"booster_bands","booster_pumps","booster_rings","booster_chambers","booster_injectors","booster_casing","booster_pipes","booster_chamber_second","backpack":
+			var on_bed: bool=CHAMBER_BUILT.has(stage) or stage=="backpack"
 			for id in BOOSTER_CHAMBERS:
-				if stage=="backpack":_need(errors,model.milestone(id,"ready"),"Finish the booster chambers on the low bed.")
+				var built: String="ready" if stage=="backpack" else CHAMBER_BUILT.get(stage,"") if id==BOOSTER_CHAMBERS[0] else ""
+				if not built.is_empty():_need(errors,model.milestone(id,built),"Finish the booster chambers on the low bed.")
 				else:_need(errors,model.assemblies[id].history.is_empty(),"Clear the flares on the low bed.")
 			for id in ["booster_ring_1","booster_ring_2"]:
-				if stage in ["booster_chambers","backpack"]:
+				if on_bed:
 					_location(errors,id,"station:"+game.runtime.definition(id).only_station)
 					_need(errors,model.milestone(id,"ready"),"Finish the chamber rings on Workbench 4.")
 				else:_location(errors,id,"loose")
 			for id in ["booster_pump_1","booster_pump_2"]:
-				if stage in ["booster_rings","booster_chambers","backpack"]:
+				if on_bed or stage=="booster_rings":
 					_location(errors,id,"station:"+game.runtime.definition(id).only_station)
 					_need(errors,model.milestone(id,"ready"),"Finish the pump on Workbench 3.")
 				else:_location(errors,id,"loose")
@@ -268,6 +289,7 @@ func complete(stage: String) -> String:
 	if not errors.is_empty():return stage+": "+"; ".join(errors)
 	match stage:
 		"orientation":return _orientation()
+		"arm_mast":return _mast_ready()
 		"foot":return _foot_frame()
 		"actuator":return _foot_core()
 		"foot_drives":return _foot_drives()
@@ -285,14 +307,20 @@ func complete(stage: String) -> String:
 		"chest":return _chest()
 		"chest_base":return _base_up_to("flange")
 		"chest_base_legs":return _base_up_to("legs")
-		"chest_base_floor":return _pass_base_over()
+		"chest_base_floor":return _base_floor()
+		"chest_mounts":return _chest_mounts()
+		"chest_ribs":return _chest_grown("ribbed",true)
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()
 		"core":return _core()
 		"booster_bands":return _booster_bands()
 		"booster_pumps":return _booster_pumps()
 		"booster_rings":return _booster_rings()
-		"booster_chambers":return _booster_chambers()
+		"booster_chambers":return _booster_chamber(0,"lined")
+		"booster_injectors":return _booster_chamber(0,"closed")
+		"booster_casing":return _booster_chamber(0,"cased")
+		"booster_pipes":return _booster_chamber(0,"ready")
+		"booster_chamber_second":return _booster_chamber(1,"ready")
 		"backpack":return _backpack()
 		"left_arm":return _arm("left")
 		"right_arm":return _arm("right")
@@ -303,11 +331,26 @@ func complete(stage: String) -> String:
 		"left_calf":return _leg_build("left",true)
 	return stage+": No completion is defined for the last stage."
 
+## The standalone stage has no manual work. Check the empty rig at its stop.
+func _mast_ready() -> String:
+	var mast = _equipment("arm_mast")
+	if mast.capture()!=mast.HOME:return "Lower the mast and open the jaws"
+	return mast.blocked_reason
+
 ## Runs earlier stages from a fresh workshop, yielding between their commands.
 func run_to(stage: String, progress: Callable = Callable()) -> String:
-	if stage not in stages():return "Unknown stage: "+stage
+	if stage not in ALL:return "Unknown stage: "+stage
 	var fresh=stage_errors(stages()[0])
 	if not fresh.is_empty():return "Fresh workshop required: "+"; ".join(fresh)
+	if stage=="arm_mast":
+		if progress.is_valid():progress.call(TITLES.orientation)
+		var error := complete("orientation")
+		if not error.is_empty():return error
+		var mast = preload("res://scripts/arm_mast.gd")
+		if progress.is_valid():progress.call(TITLES[stage])
+		mast.install(game)
+		game.player_controller.arrive(mast.JAWS,_equipment(stage).kit.grip_point("jaws"))
+		return complete(stage)
 	for s in stages():
 		if progress.is_valid():progress.call(TITLES[s])
 		var errors=stage_errors(s)
@@ -640,21 +683,51 @@ func supply_chest_height(lift: Node, command: String) -> void:
 	state.height = lift.data.head[1 if command=="up" else 0]
 	lift.apply(state)
 
-## The robot still gets its prepared chest, so later stages go on without the base:
-## its beams leave their rack, and the manual and the crane pass them over.
-func _pass_base_over() -> String:
+## The floor under the raised base, then what goes on it from above with the base down.
+func _base_floor() -> String:
 	var model=game.model
-	# Supply the two working heights in order, then leave the empty lift parked
-	# as before. Filling at just one height leaves the top hardware in stock.
-	var lift := _equipment("chest_lift")
-	var parked: Dictionary = lift.capture()
-	_fill("chest_base",game.runtime.definition("chest_base").milestones.floored)
-	if not model.milestone("chest_base","floored"):return "chest_base: the supplied floor is incomplete."
-	supply_chest_height(lift,"down")
-	_fill("chest_base")
-	lift.apply(parked)
-	if not model.milestone("chest_base","ready"):return "chest_base: the supplied top fittings are incomplete."
-	return model.transfer_supported_assembly("chest_base",str(model.assemblies.chest_base.location).trim_prefix("support:"),"chest_passed")
+	var error:=_base_up_to("floored")
+	if not error.is_empty():return error
+	supply_chest_height(_equipment("chest_lift"),"down")
+	_fill("chest_base",game.runtime.definition("chest_base").milestones.ready)
+	return "" if model.milestone("chest_base","ready") else "chest_base: the supplied top fittings are incomplete."
+
+## The four cockpit mounts, each built and tried on its stand, then screwed to the base's floor.
+func _chest_mounts() -> String:
+	var latch:=_equipment("mount_latch")
+	for id in MOUNTS:
+		var definition: Dictionary=game.runtime.definition(id)
+		if game.model.assemblies[id].parent.is_empty():
+			var error:=""
+			if game.model.assemblies[id].location!="station:"+definition.only_station:error=game.automation.suspend_at_station(id,definition.only_station)
+			if not error.is_empty():return "Clear stand C for the cockpit mount."
+			for page in definition.manual:
+				_fill(id,page.slots)
+				for objective in page.objectives:
+					if objective.op!="operate":continue
+					_observe(latch,objective.command)
+					latch.work(id,objective.command)
+			error=_mount_cylinder(id,"chest_base",id.trim_prefix("chest_"))
+			if not error.is_empty():return error
+		_fill("chest_base",game.runtime.definition("chest_base").milestones.mounted.filter(func(sid):return sid not in MOUNTS))
+	return "" if game.model.milestone("chest_base","mounted") else "chest_base: the supplied cockpit mounts are incomplete."
+
+## The skeleton as far as `milestone`, on the lowered base. The last of these stages passes the chest over.
+func _chest_grown(milestone: String, last := false) -> String:
+	_fill("chest_base",game.runtime.definition("chest_base").milestones[milestone])
+	if not game.model.milestone("chest_base",milestone):return "chest_base: the supplied skeleton is incomplete."
+	return _pass_base_over() if last else ""
+
+## The robot still gets its prepared chest, so later stages go on without the base: it leaves
+## the lift, which goes up again empty, and the manual and the crane pass it over.
+func _pass_base_over() -> String:
+	var error: String=game.model.transfer_supported_assembly("chest_base",str(game.model.assemblies.chest_base.location).trim_prefix("support:"),"chest_passed")
+	if not error.is_empty():return error
+	var lift:=_equipment("chest_lift")
+	var state: Dictionary=lift.capture()
+	state.height=lift.data.head[1]
+	lift.apply(state)
+	return ""
 
 ## The core's shell, as far as it is built by hand, on the heavy module rig.
 func _core_shell() -> String:
@@ -710,12 +783,11 @@ func _booster_rings() -> String:
 		if not game.model.milestone(id,"ready"):return "Finish the chamber rings"
 	return ""
 
-func _booster_chambers() -> String:
-	for id in BOOSTER_CHAMBERS:
-		var error: String = fill_whole(id)
-		if not error.is_empty():return error
-		if not game.model.milestone(id,"ready"):return "Finish the booster chambers on the low bed."
-	return ""
+func _booster_chamber(which: int, milestone: String) -> String:
+	var id: String = BOOSTER_CHAMBERS[which]
+	var error: String = fill_whole(id,game.runtime.definition(id).milestones[milestone])
+	if not error.is_empty():return error
+	return "" if game.model.milestone(id,milestone) else "Finish the booster chambers on the low bed."
 
 func _booster_pumps() -> String:
 	for id in ["booster_pump_1","booster_pump_2"]:

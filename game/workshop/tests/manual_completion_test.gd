@@ -220,10 +220,13 @@ func run() -> void:
 		if game.runtime.definition(owner).has("ring_catch"):rings.rings[owner]={"made":{"pull":true,"level":true}}
 	var chambers=machine(preload("res://scripts/chamber_build.gd"),"chamber_build")
 	for owner in game.model.assemblies:
-		if game.runtime.definition(owner).has("chamber"):chambers.chambers[owner]={"made":{"turn":true}}
+		if game.runtime.definition(owner).has("chamber"):chambers.chambers[owner]={"made":{"turn":true,"drive":true,"tighten":true},"drawn":{},"spec":game.runtime.definition(owner).chamber}
 	var pump=machine(preload("res://scripts/pump_drive.gd"),"pump_drive")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("pump"):pump.pumps[owner]={"made":{"spin":true,"lock":true,"invert":true}}
+	var latch=machine(preload("res://scripts/mount_latch.gd"),"mount_latch")
+	for owner in game.model.assemblies:
+		if game.runtime.definition(owner).has("latch"):latch.mounts[owner]={"made":{"pull":true,"push":true,"test":true,"free":true,"shut":true}}
 	var handle=machine(preload("res://scripts/band_handle.gd"),"band_handle")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("band"):handle.bands[owner]={"made":{"open":true,"shut":true}}
@@ -286,6 +289,23 @@ func run() -> void:
 	crane.task="head_crown"
 	pins.locked.left_hip_2=false;progress.refresh()
 	expect(not progress.complete() and progress.status("pelvis",9)!="done" and not progress.evaluation("pelvis",9).ticked[2],"even a late robot state cannot hide an undone cylinder lock")
+	# A page's crane trip and then its hand pieces: the trip done, the crane may go on to the next while the hands work here.
+	var half:=_page_index("chest_base","First header half")
+	for sid in page("chest_base",half).slots.slice(1):game.model.assemblies.chest_base.slots[sid]=""
+	fill("chest_base",["CH-202__001"])
+	crane.task="header_1";crane.station="receiver";crane.raised=true
+	var here: Dictionary=evaluate("chest_base",half)
+	crane.task="header_2";crane.station="park"
+	var gone: Dictionary=evaluate("chest_base",half)
+	expect(here.current==6 and gone.current==6 and gone.ticked.slice(0,6).all(func(tick):return tick),"the crane gone for the second half, the first half's page stays at its washers: %d, %d"%[here.current,gone.current])
+	# The spine goes up under the hook: only flown off, or gone for another load, does it leave the page to the hands.
+	var foot_page:=_page_index("chest_base","Spine foot")
+	for sid in page("chest_base",foot_page).slots.slice(1):game.model.assemblies.chest_base.slots[sid]=""
+	fill("chest_base",["CH-211__001"])
+	crane.task="spine_foot";crane.station="receiver"
+	expect(evaluate("chest_base",foot_page).current==6 and page("chest_base",foot_page).objectives[6].command=="ride_clear","the spine foot let go, the hook is still to be flown off")
+	crane.task="header_2";crane.station="park"
+	expect(evaluate("chest_base",foot_page).current==7,"gone for another load, it is off")
 	var passed=checks.all(func(check):return check.passed)
 	print("MANUAL_COMPLETION ","PASS " if passed else "FAIL ",checks.size()," checks")
 	game.free();quit(0 if passed else 1)

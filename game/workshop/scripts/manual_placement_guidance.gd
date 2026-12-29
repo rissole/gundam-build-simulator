@@ -78,6 +78,8 @@ var _fetched: Dictionary = {}
 ## look has said otherwise.
 var _sight: Dictionary = {}
 var _sight_clock := 0.0
+## Which of a build's place's points the arrow is on (_seat_point()): {"key","at","other"}.
+var _outside: Dictionary = {}
 var _sight_turn := 0
 var component_ghosts: Array[MeshInstance3D] = []
 var assembly_ghost: Node3D
@@ -88,6 +90,8 @@ var source_outlines: Array[Node3D] = []
 ## Every source the trip still fetches from this frame, in trip order ([] when
 ## none); `source` is the one the marker points at ({} when none).
 var sources: Array[Dictionary] = []
+## Whether the hands hold the part or build that goes in first (pickup_sources()).
+var _in_hand := false
 var source: Dictionary = {}
 ## Kind -> whether its bin has stock, until the model next changes: the bin
 ## count scans every stored item, too much to repeat every frame. Only kept
@@ -149,8 +153,12 @@ func clear() -> void:
 ## {"owner","sid"} for a component, {"owner","sid","build"} for a held assembly
 ## and {"station","build"} for the step's own build. Before the step's own
 ## build is on a stand, {"pickup","build"} cues the build where it lies, and
-## {"home","build"} where another one in the hands goes back to.
+## {"home","build"} where another one in the hands goes back to ({"home"} for a part).
 func placements() -> Array[Dictionary]:
+	var result := _places()
+	return _back() if _aside(result) else result
+
+func _places() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var step: Dictionary = game.manual_progress.tracked()
 	if step.is_empty() or game.manual_progress.status(str(step.owner),int(step.page))=="locked":return result
@@ -178,26 +186,13 @@ func placements() -> Array[Dictionary]:
 			_moved = other
 			result.append({"pickup":other,"build":other})
 		return result
-	# The step's own build waits to be hung up and the hands hold another, taken out of
-	# its way: that one goes home (coil_winder.gd carried() takes the click), or with its home
-	# full to a bench this step has no use for, or to the floor in front of its home.
-	if not held_build.is_empty() and builds is Dictionary and builds.has(owner) and builds.has(held_build) and str(game.model.assemblies[owner].get("location",""))=="loose":
-		var station := ""
-		if game.components.home_full(held_build):
-			var wanted := _free_station(owner)
-			station = _free_station(held_build,game.stations[wanted].get_parent() if not wanted.is_empty() else null)
-		var room: bool = station.is_empty() and game.components.set_down_pose(held_build)!=null
-		_moved = held_build if room else ""
-		if room and not Rack.has(held_build):result.append({"home":held_build,"build":held_build})
-		elif not station.is_empty():result.append({"station":station,"build":held_build})
-		return result
 	if not game.interactable_assembly(owner):return result
 	var slots := objective_slots(step)
 	if not held_build.is_empty():
 		result = _destinations(owner,slots,held_build,true)
 		if result.is_empty():result = _taken_early(step)
 		# One with a place on the waiting rack is shown it there (coil_winder.gd).
-		var winder = game.equipment.get_equipment("coil_winder") if result.is_empty() and moves(held_build) else null
+		var winder = game.equipment.get_equipment("coil_winder") if result.is_empty() and moves(held_build) and not _at_its_place() else null
 		if winder!=null and winder.carried()!=held_build:
 			var station := _free_station(held_build,_bench_of(owner))
 			if not station.is_empty():result.append({"station":station,"build":held_build})
@@ -211,6 +206,12 @@ func placements() -> Array[Dictionary]:
 			for found in _destinations(owner,[sid],game.components.part_for(owner,str(sid)),false):
 				found.ready = game.components.mover(owner,str(sid)).lets_in(owner,str(sid))
 				result.append(found)
+	# Rolled up on the trolley, what the hoist takes off its deck shows where it goes, too.
+	var cart = game.equipment.get_equipment("parts_trolley") if game.get("equipment") is EquipmentRegistry else null
+	if result.is_empty() and cart != null and cart.grip != 0:
+		for sid in slots:
+			var spec: Dictionary = game.model.slot_definition(owner,str(sid));var assembly: Dictionary = game.model.assemblies[owner]
+			if _brought(spec) and str(assembly.slots[sid]).is_empty() and not cart.heavy_piece(spec.accepts).is_empty() and _prerequisites_met(assembly,spec,{}):result.append({"owner":owner,"sid":str(sid)})
 	if result.is_empty():result = _taken_early(step)
 	# A part the objective takes, waiting in another pocket, counts as in hand:
 	# the one that goes in next, which the action bar marks (next_pocket()).
@@ -223,6 +224,71 @@ func placements() -> Array[Dictionary]:
 			var pocketed: String = game.model.find_item(kind,"pocket")
 			if not pocketed.is_empty():result = _destinations(owner,slots,pocketed,false)
 			if not result.is_empty():break
+	return result
+
+## Whether what fills the hands has no place now, by these `places`, while the step's work wants
+## the hands. It goes back first: another pickup would only refuse (2026-12-30: one swirler ring
+## on the low bed and the other in the hands, the arrow went to the inner ring's shelf, "Hands full").
+func _aside(places: Array[Dictionary]) -> bool:
+	var held: String = game.held_build()
+	var kind := str(game.model.items.get(game.model.held_item(),{}).get("kind",""))
+	var step: Dictionary = game.manual_progress.tracked()
+	if held.is_empty() and kind.is_empty() or step.is_empty() or game.manual_progress.status(str(step.owner),int(step.page))=="locked":return false
+	var what := str(game.model.assemblies[held].definition) if not held.is_empty() else kind
+	var takes := func(sid):return game.model.slot_definition(str(step.owner),str(sid)).get("accepts" if held.is_empty() else "assembly","")==what
+	if places.any(func(place):return (not held.is_empty() and place.get("build","")==held or place.has("sid") and takes.call(place.sid)) and not place.has("pickup")):return false
+	if _at_its_place():return false
+	# What the lit work takes stays in the hands, whatever still keeps it out or stands before it.
+	var batch := batch_slots(step)
+	if held!=str(step.owner) and batch.any(func(entry):return entry.objective==batch[0].objective and str(game.model.assemblies[step.owner].slots.get(entry.sid,"")).is_empty() and takes.call(entry.sid)):return false
+	var load := machine_load(step)
+	if not load.is_empty() and load.build==held:return false
+	if load.is_empty() and batch.is_empty() and not _waits(str(step.owner)):return false
+	return not _back().is_empty() or moves(held)
+
+## Whether the player is at an open place for what is in the hands, on any work: the aim is on it, or
+## that work is turned to it. Then it goes in there, whatever page is lit.
+func _at_its_place() -> bool:
+	var build: String = game.held_build()
+	var what: String = build if not build.is_empty() else game.model.held_item()
+	var target: Dictionary = game.target if game.target.get("type","") in ["mount","component"] else {}
+	var turned: Dictionary = _stands().last_offer() if _stands()!=null else {}
+	for place in [target,turned if turned.get("connection",false) else {}]:
+		if not what.is_empty() and place.has("owner") and _goes_in(place.owner,str(place.get("sid",place.get("mount",""))),what,not build.is_empty()):return true
+	return false
+
+## Whether `owner` is a build that waits to be hung up.
+func _waits(owner: String) -> bool:
+	var builds = game.get("builds")
+	return builds is Dictionary and builds.has(owner) and str(game.model.assemblies[owner].get("location",""))=="loose"
+
+## Where what is in the hands goes back to (coil_winder.gd carried() takes the click): a part to its
+## shelf, a build to its home, or with that full to a bench this step has no use for, or to the
+## floor in front of its home. A place on the waiting rack glows by itself.
+func _back() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var step: Dictionary = game.manual_progress.tracked()
+	var held: String = game.held_build()
+	if held.is_empty():
+		var uid: String = game.model.held_item()
+		_moved = uid if not game.components.shelf_place(uid).is_empty() else ""
+		if not _moved.is_empty():result.append({"home":uid})
+		return result
+	var owner := str(step.owner)
+	var station := ""
+	# The next of two alike goes on its own place beside the lit one (the crossover pipes' rests).
+	if held!=owner and game.model.assemblies[held].definition==game.model.assemblies[owner].definition and game.runtime.definition(held).has("only_station") and not _waits(owner):
+		station = _free_station(held)
+	if station.is_empty() and game.components.home_full(held):
+		# Only what waits for a bench itself needs one kept free.
+		var wanted := _free_station(owner) if _waits(owner) else ""
+		var bench := _bench_of(owner)
+		if bench==null and not wanted.is_empty():bench = game.stations[wanted].get_parent()
+		station = _free_station(held,bench)
+	var room: bool = station.is_empty() and game.components.set_down_pose(held)!=null
+	_moved = held if room else ""
+	if room and not Rack.has(held):result.append({"home":held,"build":held})
+	elif not station.is_empty():result.append({"station":station,"build":held})
 	return result
 
 ## The build the current objective has the player set on a machine's own place
@@ -394,7 +460,16 @@ func leading_objective(current: int) -> int:
 ## is {"bin":kind,"node","point"}, {"loose":uid,"node","point"} or
 ## {"pickup":build,"build":build,"point"}.
 func pickup_sources() -> Array[Dictionary]:
+	var found := _trip()
+	if not game.model.hands_occupied():return found
+	var places := _places()
+	if not _aside(places) and not (moves(game.held_build()) and not places.is_empty()):return found
+	_in_hand = true
+	return found.filter(func(each):return each.has("bin") and _carry(each.bin)=="pocket")
+
+func _trip() -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
+	_in_hand = false
 	var step: Dictionary = game.manual_progress.tracked()
 	if step.is_empty() or game.manual_progress.status(str(step.owner),int(step.page))=="locked":return found
 	var owner := str(step.owner)
@@ -460,10 +535,12 @@ func pickup_sources() -> Array[Dictionary]:
 		if not ready.has(sid):continue
 		if slot.has("assembly"):hand_builds[what] = str(slot.get("milestone",""))
 		else:hand_kinds[what] = true
-	if not heavy.is_empty() and not game.model.hands_occupied():
+	# With a later part taken first that can't go in yet, the machine stays lit: there the work goes on.
+	if not heavy.is_empty() and (not game.model.hands_occupied() or not _holds(hand_wanted) and _taken_early(step).is_empty()):
 		for machine in heavy:found.append_array(game.equipment.get_equipment(machine).heavy_sources(owner,heavy[machine]))
 	var eye: Vector3 = game.camera.global_position
-	if not (hand_kinds.is_empty() and hand_builds.is_empty()) and not _holds(hand_wanted) and _taken_early(step).is_empty():
+	_in_hand = _holds(hand_wanted)
+	if not (hand_kinds.is_empty() and hand_builds.is_empty()) and not _in_hand and _taken_early(step).is_empty():
 		var candidates: Array[Dictionary] = []
 		for kind in hand_kinds:candidates.append_array(_part_sources(kind))
 		candidates.append_array(_build_sources(hand_builds))
@@ -610,7 +687,7 @@ func _bench_of(build: String) -> Node:
 func _clears_stand(build: String) -> String:
 	var benches := {}
 	for station in game.stations:
-		if (not game.stations[station].has_meta("accepts_builds") or station==game.runtime.definition(build).get("only_station","")) and _takes(station,build):benches[game.stations[station].get_parent()] = true
+		if (not game.stations[station].has_meta("accepts_builds") or game.makes(station,build)) and _takes(station,build):benches[game.stations[station].get_parent()] = true
 	var best := ""
 	var best_score := INF
 	for id in game.builds:
@@ -643,10 +720,17 @@ func update() -> void:
 	if hud != null and hud.get("pocket_bar") != null:hud.pocket_bar.mark(next_pocket())
 	var used := 0
 	# Something the trip takes still to fetch: cue where to get it, not where
-	# it goes. A build to fetch glows where it lies, as the step's own build does.
+	# it goes, unless the hands are full of what goes in first. A build to fetch
+	# glows where it lies, as the step's own build does.
 	var list: Array[Dictionary] = []
 	sources = pickup_sources()
-	if sources.is_empty():list = placements()
+	if sources.is_empty() or _in_hand:
+		list = placements()
+		# A build's first piece that lies in a drawer is fetched like the stock beside it.
+		var drawer: Node3D = game.components.drawer_of(list[0].pickup) if list.size() == 1 and list[0].has("pickup") else null
+		if drawer != null:
+			sources.append({"pickup":list[0].pickup,"build":list[0].build,"node":drawer,"point":Storage.aim_point(drawer)})
+			list = []
 	else:
 		for found in sources:
 			if found.has("build"):list = [found]
@@ -661,18 +745,25 @@ func update() -> void:
 		var previewed := _previewed(placement)
 		places.append({"key":_key(placement),"for":placement})
 		if previewed:aimed = places[-1]
+		if placement.has("home") and not placement.has("build"):
+			var shelf: Dictionary = game.components.shelf_place(placement.home)
+			places[-1].merge({"point":shelf.at*shelf.mesh.get_aabb().get_center(),"box":shelf.mesh.get_aabb(),"frame":shelf.at})
+			if not previewed:
+				_show_component(used,shelf.mesh,shelf.at,material)
+				used += 1
+			continue
 		if placement.has("build"):
 			_show_assembly(placement,hidden_material if turning else material)
 			assembly_ghost.visible = not previewed
 			places[-1].merge(_build_place(placement))
 			continue
-		var mesh: Mesh = game.source[game.model.slot_definition(placement.owner,placement.sid).pose_source].mesh
+		var mesh: Mesh = game.components.preview_mesh(game.model.slot_definition(placement.owner,placement.sid).pose_source)
 		places[-1].merge({"point":game.components.slot_point(placement.owner,placement.sid),"box":mesh.get_aabb(),"frame":game.slot_pose(placement.owner,placement.sid)})
 		if previewed:continue
 		_show_component(used,mesh,places[-1].frame,hidden_material if turning else ready_material if placement.get("ready",false) else material)
 		used += 1
 	if brought.has("build"):_show_assembly(brought,hidden_material)
-	elif brought.has("sid") and used < component_ghosts.size():_show_component(used,game.source[game.model.slot_definition(brought.owner,brought.sid).pose_source].mesh,game.slot_pose(brought.owner,brought.sid),hidden_material)
+	elif brought.has("sid") and used < component_ghosts.size():_show_component(used,game.components.preview_mesh(game.model.slot_definition(brought.owner,brought.sid).pose_source),game.slot_pose(brought.owner,brought.sid),hidden_material)
 	# Every source of the trip glows; the marker points at one.
 	var outline = game.get("interaction_outline")
 	var focus: Node3D = outline.focused if outline != null else null
@@ -687,19 +778,23 @@ func update() -> void:
 		if i<source_outlines.size() and not (is_instance_valid(focus) and (focus==found.node or focus.is_ancestor_of(found.node))):source_outlines[i].focus(found.node)
 	var eye: Vector3 = game.camera.global_position
 	var place: Dictionary = Marker.take(aimed,_marked,eye) if _aim_settled(aimed,places) else Marker.pick(_in_sight(places),_marked,eye)
-	if not sources.is_empty():source = place.get("for",{})
+	# The place a machine holds its load over is the one it goes in, whichever is nearest.
+	for each in places:
+		if each["for"].get("ready",false):place = Marker.take(each,_marked,eye)
+	if place.get("for") in sources:source = place["for"]
 	# Prefer the hidden place indicated by the turn cue.
 	var offered: Dictionary = _stands().offer() if _stands() != null else {}
 	for each in places:
 		if not offered.is_empty() and each["for"].get("owner","") == offered.get("owner") and each["for"].get("sid","") == offered.get("sid"):place = Marker.take(each,_marked,eye)
-	var on := _arrow_on(place)
+	var controls = game.get("manual_control_guidance")
+	var on := "" if is_instance_valid(controls) and controls.leading else _arrow_on(place)
 	if on == "work":_stands().mark_work(cue_marker,place["for"].owner,"part")
 	elif on == "place":
 		if not place.has("box"):
 			var box: Variant = Marker.bounds_of(place["for"].node,true)
 			place.merge({"box":box if box is AABB else AABB(),"frame":place["for"].node.global_transform})
 		# While the aim hops between places a click fits one or the other: it keeps its colour.
-		_fits = not aimed.is_empty() and sources.is_empty() and (_fits or place.key == aimed.key) and game.ghost_material.albedo_color == game.SNAP_READY_COLOR
+		_fits = not aimed.is_empty() and not aimed["for"] in sources and (_fits or place.key == aimed.key) and game.ghost_material.albedo_color == game.SNAP_READY_COLOR or place["for"].get("ready",false)
 		cue_marker.mark(place.point,place.box,place.frame,"part",AABB(),_fits)
 	if brought.has("spot"):cue_marker.step_to(brought.spot)
 	if offered.get("connection",false):_stands().point_way(cue_marker,offered)
@@ -733,8 +828,24 @@ func _build_place(placement: Dictionary) -> Dictionary:
 	if box == null:box = AABB()
 	var point: Vector3 = assembly_ghost.global_transform*box.get_center()
 	if placement.has("station"):point = game.stations[placement.station].global_position
-	elif placement.has("sid"):point = game.mount_point(placement.sid,placement.owner,placement.build)
+	elif placement.has("sid"):point = _seat_point(placement)
 	return {"point":point,"box":box,"frame":assembly_ghost.global_transform}
+
+## Where the arrow points at a build's place: where it is aimed at, or while the work hides that from
+## the player, a part of it further out (`outside` in the slot) that shows.
+func _seat_point(placement: Dictionary) -> Vector3:
+	var points: Array = [game.mount_point(placement.sid,placement.owner,placement.build)]
+	var outside: Array = game.model.slot_definition(placement.owner,placement.sid).get("outside",[])
+	if outside.is_empty():return points[0]
+	for at in outside:points.append(game.assembly_node(placement.owner).global_transform*AssemblyRuntime.vec(at))
+	var shows := 0
+	for i in range(points.size()-1,-1,-1):
+		if game.targeting.can_see(points[i],[game.bodies[placement.build],game.assembly_node(game.model.top_level(placement.owner))]):shows = i
+	var key := _key(placement)
+	if _outside.get("key","")!=key:_outside = {"key":key,"at":shows,"other":0.0}
+	_outside.other = 0.0 if shows==_outside.at else _outside.other+get_process_delta_time()
+	if _outside.other>=sight_settle_seconds:_outside.merge({"at":shows,"other":0.0},true)
+	return points[_outside.at]
 
 ## Those of `places` the player sees, once near enough to use one: the marker
 ## never leads through the work to its far side while a place on this side is free.
@@ -774,7 +885,7 @@ func _sees(place: Dictionary) -> bool:
 ## Whether hands take `owner` to a stand to be worked on: any of the workbenches', or its own.
 func _bench_build(owner: String) -> bool:
 	var definition: Dictionary = game.runtime.definition(owner)
-	return not definition.has("only_station") or definition.get("carry_class") == "two_hand"
+	return not definition.has("only_station") or definition.get("carry_class") in ["hand","two_hand"]
 
 func _stands() -> Node:return game.equipment.get_equipment("work_stands") if game.get("equipment") != null else null
 

@@ -9,6 +9,7 @@ by scripts/shin_latches.gd. The right leg keeps the socket drawn on its shin.
 Applied before the leg's armour: run author_leg_armour.py after this, then
 author_workshop_blockout.py (the hall kit) and author_visual_models.py.
 """
+from manual_views import split_view
 import argparse
 import json
 import struct
@@ -136,7 +137,7 @@ def document():
 
     def page(title, goal, step_id, page_slots, objectives, context, **extra):
         return dict(title=title, goal=goal, slots=page_slots, objectives=objectives, view="components", context_sources=context, step_id=step_id,
-                    diagram_views=[dict(title=title, sources=[uids[s] for s in page_slots], context=context, offsets={}, direction=[1, 1, 1], up=[0, 1, 0], context_padding=.08)], **extra)
+                    diagram_views=[dict(title=title, sources=[uids[s] for s in page_slots], context=context, offsets={}, direction=[6, 1, 1] if title == "Shin socket" else [1, 1, 1], up=[0, 1, 0], context_padding=.08)], **extra)
 
     shin = ["LG-100__001"]
     clamp_bolts = [s for sid in CLAMPS for s in fasteners(sid)]
@@ -147,6 +148,8 @@ def document():
         page("Harness clamps", "Bolt four clamps over the shin harness, then snap their latches shut.", "V13", [*CLAMPS, *clamp_bolts],
              [dict(op="fit", slots=CLAMPS), dict(op="fit", slots=clamp_bolts), dict(op="operate", machine="shin_latches", command="shut")], [*shin, uids["harness"]]),
     ]
+    split_view(pages[-1], lambda sid: sid.startswith(("clamp_1", "clamp_2")),
+               ("Lower clamps", "Upper clamps"), ([1, 1, 2], [2, 1, 1]))
     milestones = robot["assembly_patches"][OWNER].get("set", {}).get("milestones") or leg["milestones"]
     milestones = json.loads(json.dumps(milestones))
     milestones["structural_ready"] += list(slots)

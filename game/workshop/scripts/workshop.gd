@@ -386,7 +386,7 @@ func _mesh(uid: String) -> MeshInstance3D:
 	mesh.mesh = source[uid].mesh
 	mesh.set_meta("source_uid",uid)
 	# A registered detailed model replaces only the rendered mesh; source[uid]
-	# still supplies aim points, ghosts and collision bounds.
+	# still supplies aim points and collision bounds.
 	if VisualModels.has_part_models(VisualModels.registry()):
 		VisualModels.apply_part(mesh,uid,part_number(uid),source[uid].transform)
 	# Neutral primer only on unmodelled stock. Keep imported robot paint,
@@ -476,6 +476,10 @@ func _process(_delta: float) -> void:
 	_update_markers()
 	# Each cue may point the shared marker; the held part's destinations go last and win.
 	manual_cue_marker.clear()
+	var mast: Node = equipment.get_equipment("arm_mast")
+	if mast!=null:
+		mast.guide.point(manual_cue_marker)
+		return
 	manual_control_guidance.update()
 	manual_placement_guidance.update()
 
@@ -542,9 +546,14 @@ func station_accepts(station: String, build: String) -> bool:
 	if node == null or not node.is_visible_in_tree():return false
 	# A build made on one machine only (the core shell) goes on no bench.
 	var only := str(runtime.definition(build).get("only_station",""))
-	if not only.is_empty() and only != station:return false
+	if not only.is_empty() and not makes(station,build):return false
 	if node.has_meta("bench_span") and bool(node.get_meta("bench_span")) != bool(runtime.definition(build).get("bench_span",false)):return false
 	return not node.has_meta("accepts_builds") or build in node.get_meta("accepts_builds")
+
+## Whether `station` is the one place `build` is made in, or another like it beside that (`same_as`).
+func makes(station: String, build: String) -> bool:
+	var only := str(runtime.definition(build).get("only_station",""))
+	return not only.is_empty() and only in [station,str(stations[station].get_meta("same_as",""))]
 
 ## The one place `build` is made in, with `station` on a workbench elsewhere; else "".
 func own_place(station: String, build: String) -> String:
@@ -890,7 +899,7 @@ func run_stage(stage: String) -> String:
 	# A loading bar timed per stage: each earlier stage is supplied, then the
 	# browser warms shaders. The toast afterwards names the stage.
 	var stage_loading: LoadingScreen = null
-	var supplied: Array = Stages.ALL.slice(0,maxi(0,Stages.ALL.find(stage)))
+	var supplied: Array = ["orientation"] if stage=="arm_mast" else Stages.SEQUENCE.slice(0,maxi(0,Stages.SEQUENCE.find(stage)))
 	var ids_by_title := {}
 	for id in Stages.TITLES:ids_by_title[Stages.TITLES[id]] = id
 	if not was_automated:

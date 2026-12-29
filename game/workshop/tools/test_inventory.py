@@ -73,6 +73,15 @@ ROUTINE = (
     'held_control_test',
     'foot_jig_input_test',  # The foot jig's hand controls by real input, foot_drives to the hand-off (tactile controls pilot).
     'foot_prop_input_test',  # The core prop's hand chain by real input over its whole travel: PREP, then the hard stop at the pin line (K01-K04).
+    'arm_mast_input_test',  # Empty mast, walked from the stage start.
+    'arm_mast_cue_test',  # Physical overlays and destinations at every stop.
+    'arm_cart_input_test',  # First bone by bar, jaws and hand chain.
+    'hand_bench_input_test',  # Standalone mast, empty hand bench.
+    'arm_cart_inserts_test',  # Both trestles out and the three inserts in.
+    'arm_forearm_input_test',  # Loaded second stop and six strokes.
+    'arm_forearm_hold_test',  # Catcher, axle press and both shoes.
+    'arm_forearm_bend_test',  # Release, trial, return and straighten.
+    'arm_forearm_look_test',  # Parked grip sight lines and loaded camera poses.
     'rig_control_kit_test',  # The rig control kit's handle types worked through real input (tactile controls pilot).
     'core_build_content_test',  # Playable coils, leads and earth cap: stock, pages, poses, the core_coils stage.
     'core_parts_test',
@@ -95,6 +104,15 @@ ROUTINE = (
     'chest_base_beams_input_test',  # The chest base's track beams from their shelf over the parts trolley onto the hoist's hook and down onto the arms by real input.
     'chest_base_deck_input_test',  # The chest base's hand-built floor pages over the player's head, from the side floors to the kerb screws, by real input.
     'chest_base_down_input_test',  # The finished chest base lowered by hand with the lift, walked on, its last pages from above, and up again with the player on it.
+    'mount_bench_test',  # The first cockpit mount on its workbench stand by real input: its base from the drawer, every piece to both jaws, without a turn.
+    'mount_latch_test',  # The rest of the first mount: the cap shuts the slide, the ring pulled and pushed, the cone refused until then, saved open, the test stud pressed in, lifted and freed.
+    'swap_hands_mount_test',  # The finished cockpit mount with something in the hands: refused, cut short or used up, each saved and loaded.
+    'mount_deck_test',  # Finished mounts carried to the chest's lowered floor and screwed down; the second one swapped on the stand; saved.
+    'chest_ribs_crane_input_test',  # The header's halves, the rear forks and the spine foot flown from row A onto the lowered chest; the lift held down while the magnets hang in a load.
+    'chest_ribs_hoist_input_test',  # Rib feet, knees and the spine's head from the shelf over the trolley onto the hoist and in from beside the pit; the pit's edge refused.
+    'chest_ribs_trolley_input_test',  # The rib channels and both sides of the spine from their shelves over the trolley into place beside the pit.
+    'chest_ribs_hand_input_test',  # Every pin, washer and screw of the chest's ribs by hand from the chest's own floor; saved.
+    'chest_spine_hand_input_test',  # The same for the chest's spine, with its rungs.
     'chest_base_ledges_input_test',  # The chest base's hand-built spine and ledge pages, from the spine nuts to the ledge pins, by real input.
     'chest_base_spine_input_test',  # The chest base's spine blocks and heads flown from the chest rack down over the tie rods, and its front floor, by real input.
     'chest_base_hand_input_test',  # The chest base's hand-built pages by real input: every piece from its shelf into its place on the raised chest lift.
@@ -150,6 +168,7 @@ ROUTINE = (
     'fork_fit_test',  # The knee fork's model, both hands, seats on the knee and beam braces, its rack and the crane's magnets; the knee stops, covers, guards and axle sit on it with their screws in its holes.
     'spar_fit_test',  # The upper-leg beam's model, both hands, seats on the flange braces, its rack and the crane's magnets, and clears its bolts and the docked hip stop cage and cylinders (Leg 3D-03).
     'manual_diagram_cache_test',
+    'manual_diagram_models_test',
     'manual_completion_test',
     'manual_control_guidance_test',
     'manual_placement_guidance_test',
@@ -247,6 +266,7 @@ ROUTINE = (
     'backpack_struts_input_test',  # "Attach the backpack struts" from the rear ropes by keys and mouse; stands for the page's nine known reach findings.
     'calf_armour_outer_input_test',  # calf_armour_input_test's second half: the outer shell and hatch by real input, a half-fastened save.
     'manual_order_test',  # The whole robot manual followed row by row from a fresh workshop: the open page is always the first unfinished one.
+    'manual_order_2_test', 'manual_order_3_test', 'manual_order_4_test',  # Its later parts.
     'knee_cylinder_bench_test',  # A knee cylinder built from its bare rod by real input: every place seen from the floor, the far side rolled round with R.
     'chamber_ride_test',
     'chamber_wedge_test',
@@ -260,6 +280,10 @@ ROUTINE = (
     'swap_hands_test',  # The finished band and pump with something in the hands: refused, cut short or used up, each saved and loaded.
     'swap_hands_chamber_test',  # The same for the ring catch and the chamber with what goes into it.
     'chamber_jacket_test',  # The first chamber's cooling jacket and copper liner by hand: seals on the low bed, the jacket turned home, half turned over a load.
+    'chamber_casing_test',  # The first chamber's air casing, its band drawn shut, and both crossover pipes by hand, their seals rolled on at the bed.
+    'chamber_pipes_test',  # The first chamber's mounting ring, its guide vanes knocked home, and both pipes by hand, their nuts wound tight, one half wound over a load.
+    'chamber_finished_test',  # The second chamber's stage as it loads: its Swap lit and arrowed to, then pressed.
+    'chamber_injector_test',  # The first chamber's air swirler, injectors and igniters by hand; the bare swirler and the early plate refused.
     'pump_carry_test',
     'pump_wheel_test',
     'pump_bearings_test',
@@ -319,6 +343,7 @@ ROUTINE = (
 )
 
 DIAGNOSTIC = (
+    'arm_route_input_test',  # Continuous walk through both cart loads and the hold return.
     'hangar_shell_stages_test',  # hangar_shell_clear_test in every build stage.
     'hip_reach_audit_test',  # Expensive: reach and sight for every hip connection and rig control.
     'hip_order_probe_test',  # Expensive: two staged runs with the hip and first leg out of stage order.
@@ -368,6 +393,10 @@ STAGED = {
     'swap_hands_test': 'booster_bands',
     'swap_hands_chamber_test': 'booster_rings',
     'chamber_jacket_test': 'booster_chambers',
+    'chamber_injector_test': 'booster_injectors',
+    'chamber_casing_test': 'booster_casing',
+    'chamber_pipes_test': 'booster_pipes',
+    'chamber_finished_test': 'booster_chamber_second',
     'chamber_ride_test': 'booster_rings',
     'chamber_wedge_test': 'booster_rings',
     'chamber_second_test': 'booster_rings',
@@ -406,6 +435,15 @@ STAGED = {
     'chest_base_beams_input_test': 'chest_base',
     'chest_base_deck_input_test': 'chest_base',
     'chest_base_down_input_test': 'chest_base',
+    'mount_deck_test': 'chest_mounts',
+    'chest_ribs_crane_input_test': 'chest_ribs',
+    'chest_ribs_hoist_input_test': 'chest_ribs',
+    'chest_ribs_trolley_input_test': 'chest_ribs',
+    'chest_ribs_hand_input_test': 'chest_ribs',
+    'chest_spine_hand_input_test': 'chest_ribs',
+    'swap_hands_mount_test': 'chest_mounts',
+    'mount_bench_test': 'foot',
+    'mount_latch_test': 'foot',
     'chest_base_ledges_input_test': 'chest_base',
     'chest_base_spine_input_test': 'chest_base',
     'chest_base_legs_input_test': 'chest_base',
@@ -542,6 +580,9 @@ STAGED = {
     'rig_support_chain_test': 'foot',
     'rig_handle_models_test': 'foot',
     'manual_order_test': 'foot',
+    'manual_order_2_test': 'foot',
+    'manual_order_3_test': 'foot',
+    'manual_order_4_test': 'foot',
     'empty_stands_test': 'complete',
 }
 
@@ -563,12 +604,16 @@ FULL_MESHES = (
 # or objective never reached fails. Stages new to build-stages.json go here too.
 CUE_WALKS = {
     'cue_foot': 'foot',
-    'cue_actuator': 'actuator',
+    'cue_actuator_1': 'actuator:1:14',
+    'cue_actuator_2': 'actuator:15:9999',
     'cue_foot_drives_1': 'foot_drives:1:16',
-    'cue_foot_drives_2': 'foot_drives:17:9999',
-    'cue_foot_sole': 'foot_sole',
+    'cue_foot_drives_2': 'foot_drives:17:25',
+    'cue_foot_drives_3': 'foot_drives:26:9999',
+    'cue_foot_sole_1': 'foot_sole:1:9',
+    'cue_foot_sole_2': 'foot_sole:10:9999',
     'cue_hip_frame': 'hip_frame',
-    'cue_hip_waist': 'hip_waist',
+    'cue_hip_waist_1': 'hip_waist:1:9',
+    'cue_hip_waist_2': 'hip_waist:10:9999',
     'cue_hip_armour': 'hip_armour',
     'cue_pelvis': 'pelvis',
     'cue_left_leg_build_1': 'left_leg_build:1:9',
@@ -587,12 +632,14 @@ CUE_WALKS = {
     'cue_left_calf_7': 'left_calf:19:20',
     'cue_left_calf_8': 'left_calf:21:23',
     'cue_left_calf_9': 'left_calf:24:26',
-    'cue_left_calf_10': 'left_calf:27:9999',
+    'cue_left_calf_10': 'left_calf:27:28',
+    'cue_left_calf_11': 'left_calf:29:9999',
     'cue_hip_cylinders_a': 'hip_cylinders_a',
     'cue_left_leg_dock_1': 'left_leg_dock:1:10',
     'cue_left_leg_dock_2': 'left_leg_dock:11:22',
     'cue_left_leg_dock_3': 'left_leg_dock:23:9999:left_leg_plated',
-    'cue_right_leg_build': 'right_leg_build',
+    'cue_right_leg_build_1': 'right_leg_build:1:7',
+    'cue_right_leg_build_2': 'right_leg_build:8:9999',
     'cue_hip_cylinders_b': 'hip_cylinders_b',
     'cue_right_leg_dock_1': 'right_leg_dock:1:10',
     'cue_right_leg_dock_2': 'right_leg_dock:11:9999',
@@ -602,6 +649,10 @@ CUE_WALKS = {
     'cue_chest_base_legs_2': 'chest_base_legs:10:9999',
     'cue_chest_base_floor_1': 'chest_base_floor:1:9',
     'cue_chest_base_floor_2': 'chest_base_floor:10:9999',
+    'cue_chest_mounts_1': 'chest_mounts:1:8',
+    'cue_chest_mounts_2': 'chest_mounts:9:16',
+    'cue_chest_mounts_3': 'chest_mounts:17:9999',
+    'cue_chest_ribs': 'chest_ribs',
     'cue_core_shell': 'core_shell',
     'cue_core_coils_1': 'core_coils:1:11',
     'cue_core_coils_2': 'core_coils:12:23',
@@ -610,6 +661,10 @@ CUE_WALKS = {
     'cue_core': 'core',
     'cue_booster_rings': 'booster_rings',
     'cue_booster_chambers': 'booster_chambers',
+    'cue_booster_injectors': 'booster_injectors',
+    'cue_booster_casing': 'booster_casing',
+    'cue_booster_pipes': 'booster_pipes',
+    'cue_booster_chamber_second': 'booster_chamber_second',
     'cue_booster_bands': 'booster_bands',
     'cue_booster_pumps_1': 'booster_pumps:1:7',
     'cue_booster_pumps_2': 'booster_pumps:8:14',
@@ -619,7 +674,8 @@ CUE_WALKS = {
     'cue_left_arm': 'left_arm',
     'cue_right_arm': 'right_arm',
     'cue_pauldrons': 'pauldrons',
-    'cue_head': 'head',
+    'cue_head_1': 'head:1:7',
+    'cue_head_2': 'head:8:9999',
     'cue_head_sensors': 'head_sensors',
     'cue_leg_engine_1': 'leg_engine:1:9',
     'cue_leg_engine_2': 'leg_engine:10:17',

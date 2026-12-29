@@ -224,7 +224,7 @@ func _other_order(at: Dictionary, slots: Array) -> void:
 		var places: Array=place.placements()
 		var goes: bool=_ready(owner,entry.sid) and game.components.placement_error(owner,entry.sid,game.model.held_item()).is_empty()
 		if goes and not (shelves.is_empty() and places.any(func(goal):return goal.get("sid","")==entry.sid)):fault(at,"taken first","holding %s, its place %s is not lit"%[kind,entry.sid])
-		elif not goes and place.pickup_sources().is_empty() and places.is_empty():fault(at,"taken first","holding %s, which cannot go in yet, nothing is lit"%kind)
+		elif not goes and not (shelves.is_empty() and places.any(func(goal):return goal.get("home","")==game.model.held_item())):fault(at,"taken first","holding %s, which cannot go in yet, its own shelf is not lit"%kind)
 		put_back()
 
 ## The build a later row of the page has the player set on a machine, taken before this
@@ -387,7 +387,8 @@ func hold(owner: String, sid: String, state: String) -> void:
 	_t("collect",t);t=Time.get_ticks_usec()
 	var goals: Array=place.placements()
 	var seen:=row(at)
-	if goals.any(func(goal):return goal.get("sid","")==sid):seen.place="lit"
+	# With the hands full its place is drawn, whatever the trip still fetches for the pockets.
+	if goals.any(func(goal):return goal.get("sid","")==sid) and (not game.model.hands_occupied() or _place_drawn(game.slot_pose(owner,sid).origin)):seen.place="lit"
 	else:fault(at,state,"holding %s, its place %s is not lit: '%s'"%[kind,sid,game.components.placement_error(owner,sid,game.components.selected_uid(game.selected_kind))])
 	_t("placements",t);t=Time.get_ticks_usec()
 	_green(at,state,func(target):return target.get("type","")=="component" and target.get("owner","")==owner and target.get("sid","")==sid,game.components.slot_point(owner,sid),kind+" at "+sid)
@@ -454,6 +455,13 @@ static func hang_beside(workshop: Node, owner: String, sid: String, uid: String)
 		if level and turn==0:return false
 	return false
 
+## Whether the guide's glow is on a place in the world now: the held build's, or a part's at `at`.
+func _place_drawn(at: Vector3=Vector3.INF) -> bool:
+	game.target={}
+	place.update()
+	if at==Vector3.INF:return place.assembly_ghost.is_visible_in_tree() and place.assembly_ghost.get_children().any(func(piece):return piece.visible and piece.mesh!=null)
+	return place.component_ghosts.any(func(ghost):return ghost.is_visible_in_tree() and ghost.mesh!=null and ghost.global_position.distance_to(at)<.001)
+
 func carry_build(id: String, check: Callable, at: Dictionary, state: String) -> void:
 	var was: String=game.model.assemblies[id].location
 	var body: Node3D=game.bodies[id]
@@ -461,8 +469,8 @@ func carry_build(id: String, check: Callable, at: Dictionary, state: String) -> 
 	var parent: Node=body.get_parent()
 	if not game.model.move_assembly(id,"held").is_empty():fault(at,state,id+" cannot be picked up");return
 	body.reparent(game);body.held=true;sync()
-	if place.placements().is_empty():fault(at,state,"holding the "+id+", no place is lit")
-	else:row(at).place="lit"
+	if _place_drawn():row(at).place="lit"
+	else:fault(at,state,"holding the "+id+", no place is lit")
 	check.call()
 	body.held=false;body.reparent(parent);body.global_transform=pose
 	game.model.move_assembly(id,was);sync()

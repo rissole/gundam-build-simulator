@@ -1,9 +1,9 @@
 extends RefCounted
 ## Chapter order, live step status and the tracked step. Recomputes only when
 ## the build or a machine's manual state changes, then emits `updated`.
-## Builds of one definition are interchangeable: a chapter's steps for the same
-## page of such builds name an order ("1 of 2"), not a build. Each refresh binds
-## them to builds, the furthest built first.
+## Builds of one definition are interchangeable, in one chapter or in several: the
+## steps for the same page of such builds name an order ("1 of 2"), not a build.
+## Each refresh binds them to builds, the furthest built first.
 signal updated
 const Objectives = preload("res://scripts/manual_objectives.gd")
 
@@ -49,10 +49,28 @@ func owned() -> String:
 	var room = registry.get_equipment("orientation") if registry != null else null
 	return "robot" if room == null else str(room.manual)
 
+# Standalone machine pages follow the physical stops, including reversals
+# and restored saves. No assembly slots or independent completion flags.
+func standalone() -> Node:
+	var registry = game.get("equipment")
+	return registry.get_equipment("arm_mast") if registry!=null else null
+
+func _machine_chapter(machine: Node) -> Dictionary:
+	var book: Dictionary = _data.standalone[machine.equipment_id]
+	var steps := []
+	for page in book.pages:
+		steps.append({"owner":machine.equipment_id,"authored":machine.equipment_id,
+			"page":steps.size(),"title":page.title,"definition":page})
+	return {"id":machine.equipment_id,"title":book.title,"steps":steps,"after":[]}
+
 func chapters() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var authored: Array = _data.get("chapters",[]) if _data.get("chapters") is Array else []
 	var held := owned()
+	var machine := standalone()
+	if machine!=null:
+		if held=="robot" and not machine.empty:result.append(_machine_chapter(machine))
+		return result
 	for chapter in authored:
 		if not chapter is Dictionary:continue
 		# Each chapter belongs to one book; only the held book's chapters show.
@@ -74,6 +92,7 @@ func chapters() -> Array[Dictionary]:
 ## and story chapters as {"id", "title", "story": [{"title", "paragraphs",
 ## "image"}]}. Story pages have no status and never show in the step panel.
 func contents() -> Array[Dictionary]:
+	if standalone()!=null:return chapters()
 	# A book's story chapters come first, in authored order, then exactly the
 	# tracked chapters() list, so browsing and tracking never disagree.
 	var result: Array[Dictionary] = []
@@ -129,6 +148,7 @@ func procedure(owner: String, page: int) -> Dictionary:
 	return {}
 
 func reference_steps() -> Array[Dictionary]:
+	if standalone()!=null:return []
 	var result: Array[Dictionary] = []
 	var reference: Dictionary = _data.get("reference",{}) if _data.get("reference") is Dictionary else {}
 	var entries: Array = reference.get("steps",[]) if reference.get("steps") is Array else []
@@ -144,7 +164,7 @@ func reference_title() -> String:
 
 func refresh() -> void:
 	_tracked = null
-	_rebind()
+	if standalone()==null:_rebind()
 	if not pinned.is_empty():pinned.owner = _pinned_owner()
 	var built := chapters()
 	var flat: Array = []
@@ -160,6 +180,17 @@ func refresh() -> void:
 			var step: Dictionary = steps[index]
 			flat.append({"owner":step.owner,"page":step.definition})
 			rows.append({"owner":step.owner,"authored":step.authored,"page":int(step.page),"title":str(step.title),"definition":step.definition,"chapter":chapter,"index":index+1,"count":count})
+	var machine := standalone()
+	if machine!=null:
+		_order = rows
+		_status.clear()
+		_evaluation.clear()
+		var cue: String = machine.guide.cue.trim_suffix("true").trim_suffix("false")
+		var active := rows.find_custom(func(row):return cue in row.definition.cues)
+		for i in rows.size():
+			var key := _key(machine.equipment_id,i)
+			_status[key] = "done" if active<0 or i<active else ("in_progress" if i==active else "locked")
+		return
 	var evaluations: Array = []
 	for step in flat:evaluations.append(Objectives.evaluate(game,str(step.owner),step.page))
 	var done: Array = Objectives.done_states(game,flat,evaluations)
@@ -199,7 +230,7 @@ func tracked() -> Dictionary:
 	return _tracked.duplicate()
 
 func _find_tracked() -> Dictionary:
-	if not pinned.is_empty():
+	if not pinned.is_empty() and standalone()==null:
 		var row := _find(_pinned_owner(),int(pinned.get("page",-1)))
 		if not row.is_empty() and status(str(row.owner),int(row.page)) != "done":return _public(row)
 	for want in ["in_progress","ready"]:
@@ -208,6 +239,7 @@ func _find_tracked() -> Dictionary:
 	return {}
 
 func complete() -> bool:
+	if standalone()!=null:return standalone().guide.cue=="done"
 	return not _order.is_empty() and _order.all(func(row):return game.model.kept_out(str(row.owner)) == "passed_over" or status(str(row.owner),int(row.page)) == "done")
 
 ## A pin holds the build's own page, whichever of its twins gets further. Until one is
@@ -240,6 +272,7 @@ func chapter_progress(chapter: Dictionary) -> Vector2i:
 	return Vector2i(done_n,total)
 
 func step_for_part(kind: String) -> Dictionary:
+	if standalone()!=null:return {}
 	for row in _order:
 		if status(str(row.owner),int(row.page)) == "done":continue
 		if _empty_accepts(row,kind):
@@ -265,13 +298,14 @@ func _make_step(entry, bound: bool = false) -> Dictionary:
 	if entry.size() >= 3:title = str(entry[2])
 	return {"owner":owner,"authored":authored,"page":page,"title":title,"definition":definition}
 
-## Chapter steps for one page of several builds sharing a definition.
+## Steps for one page of several builds sharing a definition, whichever chapters name them: the
+## player may take any of them first.
 func _interchangeable_groups() -> Array[Array]:
 	var groups: Array[Array] = []
+	var by_page: Dictionary = {}
 	var authored: Array = _data.get("chapters",[]) if _data.get("chapters") is Array else []
 	for chapter in authored:
 		if not chapter is Dictionary or bool(chapter.get("distinct",false)):continue
-		var by_page: Dictionary = {}
 		var entries: Array = chapter.get("steps",[]) if chapter.get("steps") is Array else []
 		for entry in entries:
 			if not entry is Array or entry.size() < 2 or not game.model.assemblies.has(str(entry[0])):continue
@@ -279,11 +313,8 @@ func _interchangeable_groups() -> Array[Array]:
 			var group := str(game.model.assemblies[owner].definition)+"#"+str(int(entry[1]))
 			if not by_page.has(group):by_page[group] = []
 			if not by_page[group].has(owner):by_page[group].append(owner)
-			# A chapter that builds one of several alike: whichever the player picks up.
-			for twin in chapter.get("twins",[]):
-				if game.model.assemblies.has(twin) and game.model.assemblies[twin].definition == game.model.assemblies[owner].definition and not by_page[group].has(twin):by_page[group].append(twin)
-		for group in by_page:
-			if by_page[group].size() > 1:groups.append([int(str(group).get_slice("#",1)),by_page[group]])
+	for group in by_page:
+		if by_page[group].size() > 1:groups.append([int(str(group).get_slice("#",1)),by_page[group]])
 	return groups
 
 ## All pages of a build go together, the furthest built first: the manual never goes back
@@ -301,6 +332,9 @@ func _rebind() -> void:
 			# Finished pages up to the first unfinished one.
 			if fitted == slots.size() and pages.get(owner,0) == int(group[0]):pages[owner] = int(group[0])+1
 			parts[owner] = int(parts.get(owner,0))+fitted
+	# Alike in pieces, one already in its place is further than one still being tried on its stand.
+	for owner in parts:
+		if not str(game.model.assemblies[owner].parent).is_empty():pages[owner] = int(pages.get(owner,0))+1
 	for owner in parts:
 		var untouched: bool = parts[owner] == 0 and str(game.model.assemblies[owner].location) == "loose"
 		if untouched:_claims.erase(owner)

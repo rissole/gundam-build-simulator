@@ -120,7 +120,11 @@ static func evaluate(game, owner: String, page: Dictionary) -> Dictionary:
 		elif MACHINE_OPS.has(op):
 			var machine = game.equipment.get_equipment(str(objective.get("machine","")))
 			if machine != null:
-				var count: Vector2i = machine.manual_count(objective)
+				var bound := objective
+				if objective.get("completed_by") is Dictionary:
+					bound = objective.duplicate()
+					bound.completed_by = _bind(objective.completed_by,owner)
+				var count: Vector2i = machine.manual_count(bound)
 				if count.y >= 0:counts[i] = "%d/%d"%[count.x,count.y]
 				# An independent objective ticks on its own effect, in any order
 				# (the movement rows: walk, jump, crouch, zoom).
@@ -158,11 +162,13 @@ static func evaluate(game, owner: String, page: Dictionary) -> Dictionary:
 		if machine == null:
 			blind[machine_id] = true
 			continue
-		var expected: Dictionary = cumulative.get(machine_id,scope.get(machine_id,{})).duplicate(true)
+		var expected: Dictionary = cumulative.get(machine_id,{}).duplicate(true)
 		# A later physical state can retire a temporary requirement (for example
-		# latched backpack hinges no longer need crane tension).
+		# latched backpack hinges no longer need crane tension). It retires the scope
+		# too: a crane that has let go may be on its next trip while the hands go on here.
 		if not proves(game,_bind(objective.get("completed_by",{}),owner)):
 			expected.merge(machine.manual_effect(effect_objective),true)
+			expected.merge(scope.get(machine_id,{}))
 		cumulative[machine_id] = expected
 		if blind.is_empty() and _machines_match(game,cumulative) and guards.all(func(guard):return proves(game,guard)):latest = k
 	for k in sequence.size():
@@ -405,13 +411,16 @@ static func _check_proof(value, definitions: Dictionary, machines: Dictionary, p
 	if str(value.get("machine","")) == "coil_winder":
 		var wound: bool = value.get("winding") in ["inner","outer"] or value.get("locks") == "shut"
 		if value.size()!=3 or value.get("owner")!="@self" or not wound:found.append(prefix+"invalid winder evidence")
-	elif str(value.get("machine","")) in ["engine_crank","band_handle","pump_drive","ring_catch","chamber_build"]:
-		if value.size()!=3 or value.get("owner")!="@self" or str(value.get("turned","")).is_empty():found.append(prefix+"invalid bench motion evidence")
+	elif str(value.get("machine","")) in ["engine_crank","band_handle","pump_drive","ring_catch","mount_latch","chamber_build"]:
+		# A definition that several builds share can't name one of them: that proof would never be true.
+		var builds: Dictionary = definitions.get("builds",{})
+		var own: Array = ["@self"]+builds.keys().filter(func(id):return str(builds[id])==def_id and builds.values().count(builds[id])==1)
+		if value.size()!=3 or not value.get("owner") in own or str(value.get("turned","")).is_empty():found.append(prefix+"invalid bench motion evidence")
 	elif value.has("state"):
 		# A gate's condition may carry its own words (EquipmentRegistry.slot_state_error()).
 		var extra := 1 if str(value.get("refusal","")) != "" else 0
 		if value.size()!=2+extra or not value.state is Dictionary or value.state.is_empty():found.append(prefix+"invalid completion state")
-	elif value.size()!=3 or value.get("machine")!="service_crane" or str(value.get("task","")).is_empty() or value.get("phase") not in ["arrived","delivered","released","parked"]:found.append(prefix+"invalid transport evidence")
+	elif value.size()!=3 or value.get("machine")!="service_crane" or str(value.get("task","")).is_empty() or value.get("phase") not in ["arrived","delivered","released","parked","cleared"]:found.append(prefix+"invalid transport evidence")
 
 static func _seat_label(game, owner: String, objective: Dictionary) -> Dictionary:
 	var spec: Dictionary = game.model.slot_definition(owner,str(objective.get("slot","")))

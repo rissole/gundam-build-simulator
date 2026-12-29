@@ -1,12 +1,57 @@
-# BPI4 booster chambers: handoff
+# BPI5 booster chambers: handoff
 
-Worktree `.claude/worktrees/BPI1`, branch `swarm/BPI4`. The chamber rings and the flares are on main. This slice: the flares' follow-ups, then the cooling jacket and the copper liner of both chambers (c5 and c6).
+Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645d65`. Pages c1 to c6 are done and reviewed; c7 to c13 are built (below).
 
-## Do this first
+## From c7 to the chamber's end
 
-1. GitHub run 52461340544 on `674c5445` passed, review job included. Only the arrowheads' size and solidity changed after it: read the newest push's run.
-2. The coordinator starts the fresh review. Fix what it finds, then go on to c7.
-3. Open: with empty hands, aiming at the fuel ring's lock hole on the Armour ring page says "Cooling jacket first", the game's usual answer at a later page's hole.
+| Slice | Page | Pieces per chamber | How each gets there | Missing |
+| --- | --- | --- | --- | --- |
+| 1 | c7 Air swirler | 14 | Both rings lie flat on the low bed, where the jacket stood; twelve vanes drop into their slots | Nothing |
+| 1 | c8 Injector | 19 | The finished swirler is lowered in, the plate on it, eighteen injectors screwed in by hand | Nothing |
+| 1 | c9 Igniters | 10 | Seal, cover, six bolts, two igniters | Nothing |
+| 2 | c10 Air casing | 5 | Casing in both hands, two band halves hooked on the lips, two screws draw the band shut | Nothing |
+| 2 | c11 Crossover pipes | 8 | Two seals rolled onto each pipe on the low bed, pipe pushed in, one screw | Nothing |
+| 3 | c12 Mounting ring | 17 | Elbows and leads in the notches, ring over them, guide vanes driven with the mallet | Nothing |
+| 3 | c13 Fuel and hot gas | 12 | Tap and sensor screwed in, nuts and copper rings loose, pipes pushed in, nuts tightened | Nothing |
+| 4 | c14 Main valve | 10 | Valve over the elbow, staple, disc turned by hand, actuator | Nothing |
+| 4 | c15 Turn it over | 16 | Crane turns the chamber, then brings the wedge pair | Both lifting frames and the turn button on the crane ([WB4](../../workshop-upper-body/WB4.md)), six small pads per flare, the flare's two paint marks |
+
+- **Shelves:** every number has its place kept in aisle 8 by WB3's plan. No limit goes up.
+- **Order:** all of chamber 1 first, then chamber 2, which its Swap finishes in one go, as in `chamber.md`. Each slice gets its own stage, so c7 can be played without building c3 to c6, and chamber 2 gets a stage where the Swap shows at once.
+- **Agreed with the coordinator:** "Booster chambers" still starts in the picker and ends on a finished page; the checklist's items get their new stage, step and title in the same commit; the Swap glows on the second chamber when its stage loads. The frames, pads and paint marks for c15 are being modelled. The turn button is ours: the kit's hold button, and say so before slice 4 if the platform's panel has no room.
+
+## Injector pages: c7 to c9 of chamber 1, and chamber 2's own stage
+
+- Three stages now: "Booster chambers" (chamber 1, c3 to c6), "Booster injectors" (c7 to c9, starts with the chamber lined) and "Second booster chamber" (starts with chamber 1 done). `build_stages.gd CHAMBER_BUILT` says how far each start is built.
+- **The swirler** is a build of its own (`booster_swirler_1/2`), laid flat on the low bed where the jacket and liner stood. Rings, then twelve vanes, then both hands lower it in.
+- `chamber.json`'s `inner` lists what goes into a chamber whole (jacket, liner, swirler); the bed and the Swap both read it.
+- The Swap on the second chamber glows from its page's start while it is offered (`chamber_build.gd manual_control_entries`), until the player picks up the first piece by hand.
+- **The review of `2b645d65`:** fixed on `swarm/BPI4`, one commit a fault, and merged here.
+- Test: `chamber_injector_test`; cue cases `cue_booster_injectors` and `cue_booster_chamber_second` on GitHub.
+
+## Air casing and crossover pipes: c10 and c11
+
+- Stage "Booster air casing" (`booster_casing`), starts with chamber 1's injector closed. The milestone is `closed`.
+- **The band:** each half stands 8 mm off the joint and comes in 4 mm for each of its two screws (`chamber_build.gd _band_pose`, slots in `chamber.json`'s `band` and `band_screws`). Nothing is saved for it: it follows from the screws.
+- **The crossover pipes** are four builds of one drawing (`booster_crossover_1..4`). They stand on their backs, plugs up, on two places of their own on the bed's north edge (`chamber_bed_pipe_1/2`), clear of the wedge rings, the jacket's place and the flare, so nothing there is ever in their way.
+- A build made in one place may have a second one like it: the station's meta `same_as` (`workshop.gd makes`).
+- The second chamber's Swap picks a different free build for each slot (`_inner`).
+- Shelves (c7 to c13): all the small pieces are in the first cabinet of aisle 8's east side (`chamber_storage.py SMALL`), across from the first ones; in the west cabinet they took looks meant for the pumps' shelf beside it (`shelf_aim_test.gd`). BP-177 stands over BP-159, BP-171 beside BP-164, BP-172 in the next bay on the east side with the four BP-173 side by side over it, OR-037 in the drawer beside D-10030.
+- Of two alike, the one in the hands goes on its own place beside the lit one (`manual_placement_guidance.gd _back`). Where the casing hides a pipe's socket, the arrow moves to the pipe's outer limb if that shows (`outside` in the slot, `_seat_point`).
+- Test: `chamber_casing_test`; cue case `cue_booster_casing`.
+
+## Mounting ring and the two pipes: c12 and c13
+
+- Stage "Booster engine pipes" (`booster_pipes`), starts with the casing closed. The milestone is `cased`.
+- **Guide vanes:** each stands 15 mm proud when set in and goes home with three taps of E. Only the next vane glows, the one last tapped until it is seated, then one already begun, then the neighbour round the ring (`chamber_build.gd _next_vane`). Every proud vane may be tapped.
+- **The mallet** hangs in its clip on the bed's south side (`WM4-handoff.md`). It swings itself over the vane; nobody carries it. Each tap queues one strike (`taps`), and a third is home, and saved, only as its strike lands.
+- **Union nuts:** a copper ring first, then its nut over it, then the pipe through both. A nut waits 7 mm out, two turns loose, and is wound with E held and the mouse circled, as on the leg. The gesture is in `nut_wind.gd`; `line_couplings.gd` has its own copy, which could use it.
+- Saved: how far home each vane and nut is (`home` in the chamber's save), and the vane last tapped (`next`). A stage, or the Swap, sets them home as the vane or the nut's pipe is supplied.
+- The second flare offers its Swap only once the first chamber's vanes and nuts are all home.
+- While the manual lights a control on a build, that build's connections with nothing in hand for them stay quiet (`targeting.gd _control_lit`): no "Get the copper ring" among the vanes.
+- A proof (`completed_by`) of a machine that works on builds names `@self`. A build's own id is only good where no other is made from the same definition (`manual_objectives.gd _check_proof`).
+- Pieces that move on the chamber need `render` = `separate` in `chamber.json`, or the drawing batches hold them still.
+- Test: `chamber_pipes_test`; cue case `cue_booster_pipes`.
 
 ## Slice three: pages c5 and c6 of both chambers
 
@@ -62,9 +107,9 @@ Worktree `.claude/worktrees/BPI1`, branch `swarm/BPI4`. The chamber rings and th
 - Flares aren't stock: they are counted as `parents` of `chamber.json` in `robot_content_test`, `core_parts_test`, `parts_hall_test` and `review_rules.py`. Later parents need nothing more.
 - `chamber_haul_test` walks both wide rings from aisle 8. The parts trolley parks across WB3's way at z -0.22, so the walk goes west at z 0.5.
 
-## Next: c7
+## Next: c12
 
-Page 7 in `design/torso/backpack/parts/chamber.md`. Each new page adds its slots after the liner's.
+Page 12 in `design/torso/backpack/parts/chamber.md`. Each new page adds its slots after the crossover pipes'.
 
 ## Dead ends
 

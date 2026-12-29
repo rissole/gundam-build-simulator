@@ -1,0 +1,114 @@
+--- a/game/workshop/tools/author_workshop_blockout.py
++++ b/game/workshop/tools/author_workshop_blockout.py
+@@ -205,4 +205,7 @@
+ DEEP_WALL = .3
+ LEGS_COLOUR = "#3f8a94"
++# Open in the drawn floor for the hand bench (x0, x1, z0, z1): its two rails, then the latch's sockets at the
++# mast and where it waits. The slab that feet stand on stays whole.
++FLOOR_OPENINGS = [[22.455,22.515,-1.78,2.57], [24.065,24.125,-1.78,2.57], [23.23,23.35,.01,.13], [23.23,23.35,2.31,2.43]]
+ DEEP_AISLES = {
+  "foot_1": dict(id="leg_drives", title="Leg drives", codes="LG", colour=LEGS_COLOUR,
+@@ -936,5 +939,5 @@
+         chest_trestles=chest_racks.trestles(),
+         orientation=orientation(),
+-        chest_lift=chest_lift(),
++        chest_lift=chest_lift(), floor_openings=FLOOR_OPENINGS,
+         floor_hoist=floor_hoist(),
+         mobile_platform=dict(size=[1.6,3.6], deck_size=[1.2,2.2], heights=[.45,2.4],
+@@ -1068,4 +1071,5 @@
+         for ix,x in enumerate([x0+.10,x1-.10]):
+             for iz,z in enumerate([z0+.10,z1-.10]):
++                if (key,ix,iz)==("foot",1,0):continue  # hand bench lane
+                 dx=1 if ix==0 else -1;dz=1 if iz==0 else -1
+                 box(f"{key}_mark_{ix}_{iz}_x",[x+dx*.35,.006,z],[.70,.012,.035],"yellow",solid=False)
+--- a/game/workshop/tools/workshop_zones.py
++++ b/game/workshop/tools/workshop_zones.py
+@@ -40,11 +40,13 @@
+ ZONES = {
+     "parts_hall": dict(title="Parts hall", rank=0, rects=[(-12.1, 12.2, -8.85, -.6)]),
+-    "staging": dict(title="Staging", rank=0, rects=[(12.6, 25.85, -8.85, .2)]),
++    "staging": dict(title="Staging", rank=0, rects=[(12.6, 21.29, -8.85, .2)]),
+     "stores": dict(title="Module stores", rank=0, rects=[(-11.4, -3.2, 1.2, 15.8)]),
+     "assembly_stores": dict(title="Assembly stores", rank=0, rects=[(-13.85, -2.1, 23.6, 38.85), (-2.1, 3.3, 28.2, 38.85)]),
+     "structural_stock": dict(title="Structural stock", rank=0, rects=[(-11.4, -2.1, 17.4, 23.6)]),
+-    "foot": dict(title="Foot Bay", rank=1, rects=[(8.85, 25.85, 1.2, 6.7), (8.85, 12.0, 6.7, 7.8), (17.6, 25.85, 6.7, 7.8)]),
++    "foot": dict(title="Foot Bay", rank=1, rects=[(8.85, 22.29, 1.2, 6.7), (22.29, 22.405, 1.2, 2.2), (22.29, 25.85, 3.5, 6.7), (8.85, 12.0, 6.7, 7.8), (17.6, 25.85, 6.7, 7.8)]),
+     "module": dict(title="Heavy Module Bay", rank=1, rects=[(-2.1, 8.75, 1.2, 21.2)]),
+     "limb": dict(title="Limb Bay", rank=2, rects=[(10.6, 18.8, 7.8, 21.2), (12.0, 17.6, 6.7, 7.8)]),
++    # The mast, and the lane its hand bench rolls out along, with the floor its player stands on behind the bar.
++    "arm_mast": dict(title="Arm mast", rank=2, rects=[(21.29, 25.85, -8.85, .2), (22.405, 25.85, .2, 2.2), (22.29, 25.85, 2.2, 3.5)]),
+     "leg_parking": dict(title="Leg parking", rank=2, rects=[(18.8, 25.85, 7.8, 21.2)]),
+     "assembly": dict(title="Final Assembly Bay", rank=3, rects=[(-2.1, 25.85, 22.2, 28.2), (3.3, 25.85, 28.2, 38.85)]),
+@@ -79,5 +81,5 @@
+ AISLES = {
+     "hall_front": (-12.1, 12.2, -.6, 1.2),
+-    "staging_front": (12.2, 25.85, .2, 1.2),
++    "staging_front": (12.2, 22.405, .2, 1.2),  # ends at the arm mast's own floor
+     "west_spine": (-3.2, -2.1, 1.2, 17.4),
+     "mid_spine": (8.75, 10.6, 7.8, 21.2),
+@@ -115,4 +117,9 @@
+     "lifting_frame": (6.22, 7.52, 3.8, 5.0),
+ }
++
++# The hand bench rolls on floor rails, so it can't close up to its neighbours. Workbench 4's longer end does,
++# 0.03 m from the bench's side; the crane column's foot is a full walkway away. This is its lane.
++HAND_BENCH = dict(body=(22.435, 24.145, .48, 2.82), handles=(22.32, 24.26, 2.40, 2.475))  # where it waits
++KEEP_CLEAR["hand_bench"] = (22.405, 24.175, -1.82, 3.5)
+ 
+ # Violations that stand today -> why. The list only shrinks.
+@@ -288,4 +295,9 @@
+         bench.add((b["x0"], b["x1"], b["z0"], b["z1"]), b["top"])
+ 
++    b = next(b for b in hall["benches"] if b["id"] == "bench_4")
++    assert 0 <= HAND_BENCH["body"][0] - b["x1"] < CLOSED
++    assert gap((b["x0"], b["x1"], b["z0"], b["z1"]), HAND_BENCH["body"]) < CLOSED
++    for q in HAND_BENCH.values():
++        unit("hand_bench", "arm_mast").add(q, 2.75)
+     stand = W["engine_stand"]
+     unit("engine_stand", "foot").add(rect(stand["position"][0], stand["position"][2], .86, .86), 1.45)
+--- a/game/workshop/scripts/hangar_dressing.gd
++++ b/game/workshop/scripts/hangar_dressing.gd
+@@ -405,10 +405,20 @@
+ 	return pieces.filter(func(piece):return piece.size.x > .001 and piece.size.y > .001)
+ 
++## The same without any of `holes`.
++static func _round_holes(area: Rect2, holes: Array[Rect2]) -> Array[Rect2]:
++	var pieces: Array[Rect2] = [area]
++	for hole in holes:
++		var left: Array[Rect2] = []
++		for piece in pieces:left.append_array(_round_hole(piece,hole))
++		pieces = left
++	return pieces
++
+ func _floor(bays: Array) -> void:
+ 	# 4 m slabs with 15 mm sawcut joints over a darker base.
+-	# Both stop at the chest lift's pit.
+-	var gap: Array = game.leg_layout.layout().workshop.chest_lift.hole
+-	var hole := Rect2(gap[0],gap[2],gap[1]-gap[0],gap[3]-gap[2])
+-	for part: Rect2 in _round_hole(Rect2(-14,-9,40,48),hole):
++	# Both stop at the chest lift's pit and at the hand bench's rails and sockets.
++	var hall: Dictionary = game.leg_layout.layout().workshop
++	var holes: Array[Rect2] = []
++	for gap in [hall.chest_lift.hole]+hall.floor_openings:holes.append(Rect2(gap[0],gap[2],gap[1]-gap[0],gap[3]-gap[2]))
++	for part: Rect2 in _round_holes(Rect2(-14,-9,40,48),holes):
+ 		_box(Vector3(part.get_center().x,-.1,part.get_center().y),Vector3(part.size.x,.16,part.size.y),mats.joint)
+ 	var slab := BoxMesh.new();slab.size = Vector3(3.985,.08,3.985)
+@@ -418,5 +428,5 @@
+ 			# the window light passes over them to the equipment.
+ 			var whole := Rect2(Vector2(-12+ix*4,-7+iz*4)-Vector2.ONE*3.985/2,Vector2.ONE*3.985)
+-			for part: Rect2 in _round_hole(whole,hole):
++			for part: Rect2 in _round_holes(whole,holes):
+ 				var node := MeshInstance3D.new();node.name = "Slab";node.mesh = slab;node.material_override = mats.slab
+ 				if part != whole:
+@@ -432,5 +442,10 @@
+ 		var middle = Vector3((bay[1]+bay[2])/2,.003,(bay[3]+bay[4])/2)
+ 		for x in [bay[1]+LINE/2,bay[2]-LINE/2]:lines.append(_scaled(Vector3(x,middle.y,middle.z),Vector3(LINE,1,bay[4]-bay[3])))
+-		for z in [bay[3]+LINE/2,bay[4]-LINE/2]:lines.append(_scaled(Vector3(middle.x,middle.y,z),Vector3(bay[2]-bay[1]-LINE*2,1,LINE)))
++		for z in [bay[3]+LINE/2,bay[4]-LINE/2]:
++			var spans := [[bay[1]+LINE,bay[2]-LINE]]
++			if bay[0]=="foot" and z<middle.z:
++				spans = [[bay[1]+LINE,22.405],[24.175,bay[2]-LINE]]
++			for span in spans:
++				lines.append(_scaled(Vector3((span[0]+span[1])/2,middle.y,z),Vector3(span[1]-span[0],1,LINE)))
+ 	_multi(paint_plane(),lines,mats.line)
+ 	var border: MultiMeshInstance3D = root.get_child(-1);border.name = "BayLines";border.layers = Shell.LAYER

@@ -20,6 +20,7 @@ runtime applies:
 Geometry is coarse (boxes and tubes) until Astra's models land. Coordinates:
 robot X right, Y forward, Z up (design) become pelvis-local [X, Z-9.2, -Y].
 """
+from manual_views import split_view
 import argparse
 import csv
 import json
@@ -265,7 +266,7 @@ def socket_collision(s):
             shapes.append(dict(type="box", position=[r(radius * math.cos(a)), y, r(radius * math.sin(a))], size=[width, height, depth],
                                rotation_degrees=[0, r(-math.degrees(a) - 90), 0]))
     shapes.append(dict(type="box", position=[0, .50, 0], size=[.78, .07, .78]))
-    shapes.append(dict(type="box", position=[0, .54, .60], size=[.30, .10, .30]))
+    shapes.append(dict(type="box", position=[0, .525, .60], size=[.30, .07, .30]))
     for upper, _lower in cylinder_points("l" if s < 0 else "r"):
         at = [upper[0] - s * 1.1, -.53, upper[2]]
         shapes.append(dict(type="box", position=[r(v) for v in at], size=[.20, .14, .20]))
@@ -299,6 +300,47 @@ def basis_euler(y_axis, up_hint):
     y = math.atan2(m[0][2], m[2][2])
     z = math.atan2(m[1][0], m[1][1])
     return [r(math.degrees(x)), r(math.degrees(y)), r(math.degrees(z))]
+
+
+def waist_profiles():
+    """Load-local solids shared by the rack, crane sweeps and mounted compounds."""
+    def ring(y, height, outer, bore):
+        return dict(type="ring", position=[0, y, 0], height=height, radius=outer, bore=bore)
+
+    def block(x, y, z, w, h, d):
+        return dict(type="box", position=[x, y, z], size=[w, h, d])
+
+    def boss(x, y, radius, length):
+        return dict(type="cylinder", position=[x, y, 0], rotation_degrees=[0, 0, 90],
+                    height=length, radius=radius)
+
+    bearing = [ring(-.072, .036, .73, .425), ring(.018, .144, .686, .425)]
+    yoke = [ring(.044, .088, .66, .4), ring(.217, .258, .412, .392)]
+    cradle = [block(0, .327, 0, 1.41, .014, .882)]
+    for s in (-1, 1):
+        yoke += [block(0, .047, s*.352, .228, .066, .174),
+                 block(s*.628, .104, 0, .08, .05, .31),
+                 block(s*.711, .152, 0, .248, .044, .366),
+                 block(s*.77, .292, 0, .138, .236, .318),
+                 boss(s*.775, .31, .145, .13),
+                 block(s*.656, .06, -.389, .122, .092, .04),
+                 block(s*.615, .054, -.304, .1, .058, .16)]
+        cradle += [block(s*.84, .355, 0, .272, .07, 1.10),
+                   block(0, .357, s*.58, 1.48, .074, .28),
+                   block(s*.629, .16, 0, .092, .32, .392),
+                   boss(s*.629, 0, .102, .10), boss(s*.704, 0, .065, .05),
+                   block(s*.67, .288, 0, .154, .064, .326)]
+        for t in (-1, 1):
+            bearing += [block(s*.754, -.12, t*.099, .084, .06, .076),
+                        block(s*.099, -.12, t*.754, .076, .06, .084)]
+            yoke.append(block(s*.762, .261, t*.176, .05, .17, .066))
+            cradle += [dict(type="cylinder", position=[s*.84, .36, t*.58], radius=.14, height=.08),
+                       block(s*.34, .33, t*.45, .164, .02, .04),
+                       block(s*.71, .257, t*.159, .154, .126, .022)]
+        for x in (.611, .709):
+            yoke.append(block(s*x, .059, -.469, .016, .096, .17))
+            cradle.append(block(s*x, .251, -.52, .016, .14, .112))
+    return bearing, yoke, cradle
 
 
 def primitive_collision(primitives):
@@ -449,9 +491,50 @@ class Hip:
             record["note"] = dict(at=0, text=note)
         if step:
             record["step_id"] = step
-        sources = [self.slots_of(owner)[sid]["pose_source"] for sid in ids if "pose_source" in self.slots_of(owner)[sid]]
+        # A crane carries the child assembly. Its root identifies the load even
+        # when the parent's logical slot has no pose mesh of its own.
+        sources = []
+        for sid in ids:
+            slot = self.slots_of(owner)[sid]
+            if "pose_source" in slot:
+                sources.append(slot["pose_source"])
+            elif "assembly" in slot:
+                sources.append(self.defs[slot["assembly"]]["frame_source"])
         record["diagram_views"] = [dict(title=title, sources=sources, context=[], offsets={}, direction=[1, 1, 1],
                                         up=[0, 1, 0], context_padding=.08)]
+        view = record["diagram_views"][0]
+        # Face the heads and lift captive stacks clear of deep counterbores.
+        if title == "Baseplate":
+            view["direction"] = [0, 5, 1]
+        elif title in ("Left brace", "Right brace"):
+            view["direction"] = [1, 5, 1]
+        elif title.endswith("socket cap"):
+            view["direction"] = [1, 5, 1]
+        elif title.endswith(("centre skirt", "side skirt")):
+            view["direction"] = [1, 1, 5]
+        elif title.endswith("lifting eyes"):
+            view["direction"] = [1, 5, 1]
+        elif title in ("Guard brackets", "Front plate"):
+            record["diagram_views"][0]["direction"] = [1, 1, -2]
+        elif title == "Socket liner":
+            record["diagram_views"][0]["direction"] = [1, -2, 1]
+        elif title == "Trunnion caps":
+            split_view(record, lambda sid: sid.startswith("cap_1"), ("Left", "Right"),
+                       ([-2, 1, 1], [2, 1, 1]))
+        elif title in ("Fixed waist band", "Moving waist band"):
+            split_view(record, lambda sid: sid.split("/")[0].endswith(("_1", "_3")),
+                       ("Front and left", "Rear and right"), ([-1, 1, -1], [1, 1, 1]))
+            # The long band spans the portrait panel vertically.
+            for view in record["diagram_views"]:
+                view["up"] = [1, 0, -1]
+        if title.endswith(("socket cap", "centre skirt", "side skirt", "waist band")):
+            for sid, uid in zip(ids, sources):
+                if "/" not in sid:continue
+                direction = self.slots_of(owner)[sid]["target_offset"]
+                length = .055 if "/washer" in sid else .155
+                offset = [r(length * x / max(map(abs, direction))) for x in direction]
+                for figure in record["diagram_views"]:
+                    if uid in figure["sources"]:figure["offsets"][uid] = offset
         manual = self.pelvis_pages if owner == "pelvis" else self.pages[owner]
         manual.append(record)
         self.order.append((stage, owner, len(manual) - 1))
@@ -491,7 +574,14 @@ class Hip:
         # at pelvis y -0.10 / 1.10), so the captive screws visibly land. Visual
         # only: the crossbeam's collision stays the bar and its horns.
         doc.source("PV-100__001", "PV-100", R(0, -.65, 9.70), PV100_SHAPES + STANDOFFS)
-        doc.parts["pv-100"]["collision_shapes"] = primitive_collision(PV100_SHAPES)
+        # The accepted beam is milled down to y=.54 under each socket.
+        # Its full-height proxy hid both housing screw rows inside the beam.
+        beam = [box([0, 0, 0], [1.732, .26, .30]), *PV100_SHAPES[1:]]
+        for side in (-1, 1):
+            beam += [box([side*1.10, -.045, 0], [.468, .17, .30]),
+                     box([side*1.342, 0, 0], [.016, .26, .30]),
+                     box([side*1.10, .06, .1275], [.468, .04, .045])]
+        doc.parts["pv-100"]["collision_shapes"] = primitive_collision(beam)
         doc.item("PV-100__001", "pv-100", "PV-100", "support:bulky_fixture")
         self.pelvis_slots["frame"] = dict(accepts="pv-100", requires=[], pose_source="PV-100__001",
                                           label="PV-100 · Rear crossbeam", merge_group="frame")
@@ -517,7 +607,8 @@ class Hip:
             # A diagonal tube's bounding box would fill the socket's landing space.
             doc.parts[key_of(f"PV-102-{side.upper()}")]["collision_shapes"] = [
                 dict(type="cylinder", radius=.09, height=r(length), position=[0, 0, 0], rotation_degrees=basis_euler(axis, [0, 1, 0]))]
-            points = [[s * .52, .66, .65 + d] for d in (-.08, .08)] + [[s * .42, 1.18, -.25 + d] for d in (-.12, .12)]
+            # PV-102 foot and recessed crown seats, in the model's hole pattern.
+            points = [[s * .477, .663, z] for z in (.61, .70)] + [[s * x, 1.116, -.205] for x in (.375, .465)]
             ids = self.bolted(P, f"brace_{side}", "PV-H36120", "W-36", points, [brace], group="frame")
             self.page("hip_frame", P, f"{'Left' if s < 0 else 'Right'} brace", "Bolt the diagonal brace to the crossbeam and pedestal.", [brace] + ids, step=step)
 
@@ -582,19 +673,21 @@ class Hip:
                              f"{Side} hip socket", support_required=True, source_supports=["crane_rigging"])
             self.crane_page("hip_frame", P, f"{Side} socket onto the crossbeam", f"Crane the {'left' if s < 0 else 'right'} socket from its stand into the crossbeam pocket.",
                             sid, "socket_" + side, "HF-09" if side == "l" else "HF-14")
-            bolts = self.bolted(P, f"housing_{side}", "PV-H36160", "W-36", [[s * 1.1 + d, .58, .60] for d in (-.15, .15)], [sid], group="hip-" + side.upper())
+            bolts = self.bolted(P, f"housing_{side}", "PV-H36160", "W-36", [[s * 1.1 + d, .56, .60] for d in (-.15, .15)], [sid], group="hip-" + side.upper())
             self.page("hip_frame", P, f"{Side} housing bolts", "Bolt the housing down through the crossbeam.", bolts, step="HF-15" if s < 0 else "HF-16")
             ids = []
             for n, z in enumerate((-.70, .70), 1):
                 at = [s * 1.15, .75, z]
                 shapes = [tube([0, 0, 0], .11, .05, .08, "z"), box([0, -.16, 0], [.14, .20, .12]), box([0, -.14, (.65 - z) / 2], [.14, .10, abs(.65 - z) + .12])]
-                # The part's own solids are the front pair's; on the rear pair their
-                # long arm would stand out, unseen, 1.1 m behind the hip.
-                own = {} if n == 1 else dict(collision_shapes=primitive_collision(shapes))
-                out = self.part(P, f"outrigger_{side}{n}", "PV-104", at, shapes, [bolts[-1], bolts[1]], group="hip-" + side.upper(), **own)
-                zs = (.52, .60) if z < 0 else (.72, .80)
+                # PV-104 is an eye on a low sole. No horizontal bar
+                # crosses the other lifting eye or the socket pocket.
+                out = self.part(P, f"outrigger_{side}{n}", "PV-104", at, shapes, [bolts[-1], bolts[1]], group="hip-" + side.upper())
+                doc.parts["pv-104"]["collision_shapes"] = primitive_collision([
+                    box([0, -.176, 0], [.312, .028, .108]), box([0, -.081, 0], [.178, .162, .036]),
+                    tube([0, 0, 0], .095, .05, .036, "z")])
+                zs = (z - .026, z + .026)
                 ids += [out] + self.bolted(P, f"outrigger_{side}{n}", "PV-H24080", "W-24",
-                                           [[s * 1.15 + dx, .66, zz] for zz in zs for dx in (-.04, .04)], [out], group="hip-" + side.upper())
+                                           [[s * 1.15 + dx, .568, zz] for zz in zs for dx in (-.123, .123)], [out], group="hip-" + side.upper())
             self.page("hip_frame", P, f"{Side} lifting eyes", "Bolt both lifting-eye outriggers over the housing crown.", ids,
                       step="HF-17" if s < 0 else "HF-18")
 
@@ -619,9 +712,9 @@ class Hip:
                           support_required=True, source_supports=["keel_slide"])
         self.page("hip_frame", P, "Run the keel in", "Push the slide in under the pedestal.", [keel], step="HF-22",
                   objectives=[dict(op="seat", slot=keel, via=dict(machine="hip_rig", command="slide:in"))])
-        # One row just inside the pedestal's front wall, seen down through its open top.
-        bolts = self.bolted(P, "keel", "PV-H24080", "W-24", [[x, .58, -.20] for x in (-.15, -.05, .05, .15)], [keel], group="frame")
-        self.page("hip_frame", P, "Keel bolts", "Bolt the keel up through the open pedestal.", bolts, step="HF-23")
+        # PV-105 has an open centre. Its two upper rails flank the pedestal.
+        bolts = self.bolted(P, "keel", "PV-H24080", "W-24", [[x, .55, z] for x in (-.287, .287) for z in (-.20, .14)], [keel], group="frame")
+        self.page("hip_frame", P, "Keel bolts", "Bolt the keel beside the pedestal.", bolts, step="HF-23")
         blocks = [self.part(P, f"service_{side}", "PV-401", R(s * .78, .70, 9.05), [box([0, 0, 0], [.24, .20, .12])], ["socket_" + side], group="frame")
                   for s, side in ((-1, "l"), (1, "r"))]
         self.page("hip_frame", P, "Service blocks", "Fit a service block to each housing front and plug them in.", blocks, step="HF-24",
@@ -635,7 +728,10 @@ class Hip:
                          [f"brace_{s}/bolt_{n}" for s in "lr" for n in (3, 4)], group="waist-base",
                          # The waist runs on the coupled services: fitted, it holds them coupled.
                          requires_state={"machine": "hip_rig", "state": {"services": True}}, state_refusal="Service plug first")
-        ids = self.bolted(P, "baseplate", "PV-H24080", "W-24", circle(12, .42, 1.15, math.pi / 12), [base], group="waist-base")
+        # PV-103's paired counterbores are 29 mm below the 1.21 m face.
+        deck = [[s*x, 1.181, z] for s in (-1, 1) for x, z in
+                ((.082, .47), (.195, .47), (.211, .238), (.211, .046), (.192, -.22), (.08, -.22))]
+        ids = self.bolted(P, "baseplate", "PV-H24080", "W-24", deck, [base], group="waist-base")
         self.page("hip_waist", P, "Baseplate", "Bolt the baseplate over the pedestal box.", [base] + ids, step="HW-01")
         doc.kind("pv-300", "PV-300", *KINDS["PV-300"])
         doc.source("PV-300__001", "PV-300", BEARING, [box([0, -.12, 0], [1.62, .06, 1.62]), tube([0, 0, 0], .70, .425, .18)])
@@ -644,7 +740,10 @@ class Hip:
                                             label="PV-300 · Rotary waist bearing", render="separate",
                                             support_required=True, source_supports=["crane_rigging"])
         self.crane_page("hip_waist", P, "Waist bearing", "Crane the bearing from the heavy-part rack onto the baseplate.", "bearing", "hip_bearing", "HW-02")
-        ring = self.bolted(P, "base_ring", "PV-H24080", "W-24", circle(24, .76, 1.21, math.pi / 24), ["bearing"], group="waist-base")
+        # Sixteen seats on PV-103, four flush side pads and four end
+        # pads relieved by 12 mm under the fixed band.
+        seats = [[x, 1.198 if abs(z) > .73 else y, z] for x, y, z in circle(24, .76, 1.21, math.pi / 24)]
+        ring = self.bolted(P, "base_ring", "PV-H24080", "W-24", seats, ["bearing"], group="waist-base")
         self.page("hip_waist", P, "Base-ring bolts", "Bolt the bearing's base ring all round.", ring, step="HW-03",
                   note="24 bolts: restock halfway round.")
         pinion = self.part(P, "pinion", "PV-301", [.89, 1.32, 0], [box([0, 0, 0], [.32, .33, .32])], ring, group="waist-base")
@@ -659,7 +758,7 @@ class Hip:
         self.page("hip_waist", P, "Yaw lock", "Fit the yaw lock and push it in.", [lock], step="HW-06",
                   objectives=[dict(op="fit", slots=[lock]), dict(op="operate", machine="module_supports", command="lock:yaw")])
         # Aimed at its top end, standing out of the bearing bore.
-        cassette = self.part(P, "cassette", "PV-403", [0, 1.25, 0], [tube([0, 0, 0], .14, .06, .50)], ring, target_offset=[0, .22, 0])
+        cassette = self.part(P, "cassette", "PV-403", [0, 1.25, 0], [tube([0, 0, 0], .14, .06, .50)], ring, target_offset=[.027, .25, -.099])
         self.page("hip_waist", P, "Service cassette", "Stand the cassette in the bearing bore and plug its lower end in.", [cassette], step="HW-08",
                   objectives=[dict(op="fit", slots=[cassette]), dict(op="operate", machine="hip_rig", command="couple:cassette_lower")])
         # hip_yaw and hip_lean, built in place once mounted.
@@ -673,6 +772,14 @@ class Hip:
         lean = self.assembly("hip_lean", "Lean cradle", "PV-320", "PV-320__001", self.cradle_shapes(), "equipment", ["support"], access_policy="mounted",
                              service_access="assisted")
         doc.item("PV-320__001", "pv-320", "PV-320", "support:heavy_rack_cradle")
+        bearing, yoke, cradle = waist_profiles()
+        # The shoes travel with the loose bearing and stay behind on fitting.
+        self.pelvis_slots["bearing"]["collision_shapes"] = bearing
+        doc.parts["pv-300"]["collision_shapes"] = bearing + [
+            dict(type="box", position=[x, -.12, z], size=[.19, .06, .096])
+            for x in (-.36, .36) for z in (-.43, .43)]
+        doc.parts["pv-310"]["collision_shapes"] = yoke
+        doc.parts["pv-320"]["collision_shapes"] = cradle
         gate_yaw = {"all": [{"machine": "module_supports", "state": {"yaw": True}},
                             {"machine": "hip_rig", "state": {"cassette_lower": True}, "refusal": "Plug in the cassette"}]}
         ysid = self.child(P, "yaw", "hip_yaw", "mountable", YAW, ring + [lock, cassette], "Lean yoke",
@@ -762,7 +869,9 @@ class Hip:
                           [f"housing_{side}/bolt_2"])
             ids += [h] + self.bolted(P, f"plate_hinge_{side}", "PV-H24080", "W-24", [[s * 1.875, .52, dz] for dz in (.165, -.165)], [h],
                                      axis="x", sign=-s, group="armour")
-        self.page("hip_armour", P, "Outer plate hinges", "Bolt an outer-plate hinge to each housing.", ids, step="HA-02")
+        hinges = self.page("hip_armour", P, "Outer plate hinges", "Bolt an outer-plate hinge to each housing.", ids, step="HA-02")
+        split_view(hinges, lambda sid: sid.startswith("plate_hinge_l"), ("Left", "Right"),
+                   ([-2, 1, 1], [2, 1, 1]))
         for s, side, step in ((-1, "l", "HA-03"), (1, "r", "HA-04")):
             # The cap sits outboard over the housing crown, on its crown posts.
             # Its blockout top is the screw seats (the model recesses them).
@@ -1011,6 +1120,10 @@ STANDS = {"socket_stand_l": [r(BX - 2.2), 1.1, r(BZ - 4.4)], "socket_stand_r": [
 # clear of the leg rail lanes and the parts hall (coarse; move freely).
 RACK = {"heavy_rack_bearing": ([r(BX - 1.85), .55, r(BZ - 8.6)], .40), "heavy_rack_yoke": ([r(BX), .30, r(BZ - 8.6)], .30),
         "heavy_rack_cradle": ([r(BX + 2.45), .45, r(BZ - 8.6)], .37)}
+# One steel bed carries all three stands: its solid, from the first stand's outer
+# edge to the last one's (hip_rig_look.gd `_rack_bed` draws it).
+RACK_BED = dict(x=[r(min(at[0] for at, _ in RACK.values()) - .5), r(max(at[0] for at, _ in RACK.values()) + .5)],
+                z=[r(BZ - 9.1), r(BZ - 8.1)], top=.1)
 # No rear deck: the backpack later rests on this rig and reaches back past
 # z 14.5. Each gallery's stair climbs from the floor outboard of its deck: west
 # of the left deck and, mirrored, east of the right one.
@@ -1049,6 +1162,7 @@ def equipment_spec(hip):
         slide=dict(keel=KEEL, travel=1.3, carriage_center=[BX, .90, r(BZ - .1)], carriage_size=[.6, .1, .6], handle=[BX, .9, r(BZ - 1.05)]),
         stands={sid: dict(center=c, half_span=1.05, wheel=[1.2, 0, 0]) for sid, c in STANDS.items()},
         rack={sid: dict(position=at, rotation_degrees=[0, 0, 0], stand_height=h, stand_size=[1.0, 1.0]) for sid, (at, h) in RACK.items()},
+        rack_bed=RACK_BED,
         couplings=dict(
             # Each coupling is a plug on the robot's hose tail (hip.md §2), its
             # ring at `offset` from its slot when home, pushed 80 mm down home.
