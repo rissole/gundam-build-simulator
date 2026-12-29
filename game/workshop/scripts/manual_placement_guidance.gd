@@ -192,7 +192,7 @@ func _places() -> Array[Dictionary]:
 		result = _destinations(owner,slots,held_build,true)
 		if result.is_empty():result = _taken_early(step)
 		# One with a place on the waiting rack is shown it there (coil_winder.gd).
-		var winder = game.equipment.get_equipment("coil_winder") if result.is_empty() and moves(held_build) else null
+		var winder = game.equipment.get_equipment("coil_winder") if result.is_empty() and moves(held_build) and not _at_its_place() else null
 		if winder!=null and winder.carried()!=held_build:
 			var station := _free_station(held_build,_bench_of(owner))
 			if not station.is_empty():result.append({"station":station,"build":held_build})
@@ -231,6 +231,7 @@ func _aside(places: Array[Dictionary]) -> bool:
 	var what := str(game.model.assemblies[held].definition) if not held.is_empty() else kind
 	var takes := func(sid):return game.model.slot_definition(str(step.owner),str(sid)).get("accepts" if held.is_empty() else "assembly","")==what
 	if places.any(func(place):return (not held.is_empty() and place.get("build","")==held or place.has("sid") and takes.call(place.sid)) and not place.has("pickup")):return false
+	if _at_its_place():return false
 	# What the lit work takes stays in the hands, whatever still keeps it out or stands before it.
 	var batch := batch_slots(step)
 	if held!=str(step.owner) and batch.any(func(entry):return entry.objective==batch[0].objective and str(game.model.assemblies[step.owner].slots.get(entry.sid,"")).is_empty() and takes.call(entry.sid)):return false
@@ -238,6 +239,17 @@ func _aside(places: Array[Dictionary]) -> bool:
 	if not load.is_empty() and load.build==held:return false
 	if load.is_empty() and batch.is_empty() and not _waits(str(step.owner)):return false
 	return not _back().is_empty() or moves(held)
+
+## Whether the player is at an open place for what is in the hands, on any work: the aim is on it, or
+## that work is turned to it. Then it goes in there, whatever page is lit.
+func _at_its_place() -> bool:
+	var build: String = game.held_build()
+	var what: String = build if not build.is_empty() else game.model.held_item()
+	var target: Dictionary = game.target if game.target.get("type","") in ["mount","component"] else {}
+	var turned: Dictionary = _stands().last_offer() if _stands()!=null else {}
+	for place in [target,turned if turned.get("connection",false) else {}]:
+		if not what.is_empty() and place.has("owner") and _goes_in(place.owner,str(place.get("sid",place.get("mount",""))),what,not build.is_empty()):return true
+	return false
 
 ## Whether `owner` is a build that waits to be hung up.
 func _waits(owner: String) -> bool:
