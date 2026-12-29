@@ -103,13 +103,17 @@ func _near(piece: Node3D, rim: Vector2) -> Vector3:
 	var up: Vector3 = piece.global_basis.y.normalized()
 	return piece.global_position+(game.camera.global_position-piece.global_position).slide(up).normalized()*rim.x+up*rim.y
 
-## Where on the bare flare the finished copy is offered: wherever it is looked at. With something in
-## the hands only below its neck, which is the throat ring's place.
+## Where on the bare flare the finished copy is offered: wherever it is looked at. With the throat
+## ring in the hands only below its neck, which is that ring's place.
 func _swap_point(flare: Node3D) -> Vector3:
 	var eye: Vector3 = game.camera.global_position
 	var seen: Dictionary = game.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye,eye-game.camera.global_basis.z*LOOK,game.WORLD_MASK))
-	if seen.get("collider") == flare and (not game.model.hands_occupied() or flare.to_local(seen.position).y < NECK.y-NECK_HEIGHT):return seen.position
+	if seen.get("collider") == flare and (not _ring_in_hand() or flare.to_local(seen.position).y < NECK.y-NECK_HEIGHT):return seen.position
 	return _near(flare,NECK)
+
+func _ring_in_hand() -> bool:
+	var first: String = game.runtime.definition(SECOND).manual[0].slots[0]
+	return game.model.items.get(game.model.held_item(),{}).get("kind","") == game.model.slot_definition(SECOND,first).accepts
 
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
