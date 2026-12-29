@@ -7,8 +7,9 @@ extends TextureRect
 const AMBIENT = 0.45
 const KEY = 0.85
 const FILL = 0.3
-## Rubber is as dark as the panel behind it, so a drawing shows it this much lighter.
-const RUBBER_DRAWN = Color("8a8a92")
+## Rubber is as dark as the panel behind it, so a drawing shows it this much lighter: a round
+## seal is a pixel or two thick there, and its edges blend towards black.
+const RUBBER_DRAWN = Color("b4b4bc")
 var viewport: SubViewport
 var stage: Node3D
 var camera: Camera3D
