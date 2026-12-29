@@ -2522,12 +2522,12 @@
   },
   {
    "id": "flare-bed",
-   "title": "Both flares and the wedge rings on the low bed, from across the walkway",
+   "title": "Both flares on the low bed, from across the walkway",
    "stage": "booster_chambers",
    "feet": [
-    3.6,
+    3.4,
     0,
-    -0.6
+    0.45
    ],
    "look": [
     3.2,
@@ -2542,16 +2542,15 @@
    "page": "Flare",
    "row": 2,
    "feet": [
-    -0.2,
+    2.8,
     0,
-    -1.05
+    1.0
    ],
    "look": [
-    0,
-    0.35,
-    0
+    3.0,
+    1.085,
+    2.05
    ],
-   "by": "booster_chamber_1",
    "hud": "play"
   },
   {
@@ -2561,16 +2560,15 @@
    "page": "Armour ring",
    "row": 0,
    "feet": [
-    -0.3,
+    2.7,
     0,
-    -1.2
+    0.85
    ],
    "look": [
-    0,
-    -0.1,
-    0
+    3.0,
+    0.635,
+    2.05
    ],
-   "by": "booster_chamber_1",
    "hud": "play"
   },
   {
@@ -2580,16 +2578,15 @@
    "page": "Armour ring",
    "row": 2,
    "feet": [
-    -0.3,
+    2.7,
     0,
-    -1.2
+    0.85
    ],
    "look": [
-    0,
-    -0.1,
-    0
+    3.0,
+    0.635,
+    2.05
    ],
-   "by": "booster_chamber_1",
    "hud": "play"
   },
   {

@@ -10,10 +10,10 @@ from workshop_zones import ASSETS, euler_basis
 
 # Keep the later chamber pieces' drawer positions open. The cap screws
 # already have a drawer in the common bank. BP-156 waits on the bed.
-# Keep H-12035 low so that a side look at the inlet elbow still takes it.
+# Keep H-12035 low and H-10035 to the right, so that a side look at the inlet elbow still takes it.
 WEST = [
     ("m", pump_storage.bp(152, 153, 154, 155, 160) + [None]*12 +
-     ["D-10030", "H-10035", None, None, None, "H-12035"]),
+     ["D-10030", None, None, "H-10035", None, "H-12035"]),
     ("P", ["BP-151"]),
     ("P", ["BP-161"]),
     ("L", ["BP-159", None]),
