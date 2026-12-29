@@ -93,6 +93,8 @@ const TURN_ROOM := .5
 ## A part let down from above comes over its place this share of its way up.
 const OVER_IT := .6
 const GOT_AWAY := .03
+## No further under a part than this is what carries it: a rack's rubber is drawn, not solid.
+const CARRIED := .08
 const READY := Color("5fe08a")
 
 var data: Dictionary
@@ -120,6 +122,8 @@ var bodies: Dictionary = {}
 var load_uid := ""
 ## On the hook but standing on the ground, the chain slack.
 var seated := false
+## Physics ticks since anything carried it.
+var _bare := 0
 var _bob := Vector3.ZERO
 var _drift := Vector2.ZERO
 var _yaw := 0.0
@@ -440,7 +444,7 @@ func action_error(action: String) -> String:
 		"turn":return Refusal.HANDS_FULL if game.model.hands_occupied() else _turn_error(_turned_for())
 		"unhook":
 			if game.model.hands_occupied():return Refusal.HANDS_FULL
-			return "" if seated else ask(["lower"],"Lower the %s"%_named(load_uid))
+			return "" if seated and _carried() else ask(["lower"],"Lower the %s"%_named(load_uid))
 	return "Unknown floor hoist control."
 
 func request(action: String) -> String:
@@ -504,6 +508,9 @@ func physics(delta: float) -> void:
 	_keep_back()
 	if game.paused:return
 	_find_place()
+	# What it stood on has gone, as on a deck that a loaded save sends home: the hook has its weight.
+	_bare = _bare+1 if seated and not _carried() else 0
+	if _bare > 3:seated = false
 	_work_pump(delta);_work_valve(delta);_drive(delta);_swing(delta)
 	_pose()
 
@@ -565,6 +572,9 @@ func _ray(from: Vector3, to: Vector3, past: Array[RID] = []) -> Dictionary:
 func _ground(at: Vector3, far: float) -> float:
 	var hit := _ray(at+Vector3.UP*.05,at+Vector3.DOWN*far)
 	return far if hit.is_empty() else at.y-hit.position.y
+
+## Whether the part on the hook stands on something: its place in the work, a shelf, a deck, the floor.
+func _carried() -> bool:return home_in() or _gap() <= CARRIED or not _cart_place().is_empty()
 
 ## Where a hanging part comes down: the hit under each of its corners, {} where there is nothing.
 func _tops(far: float) -> Array:

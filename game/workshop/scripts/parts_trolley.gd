@@ -798,7 +798,11 @@ func physics(delta: float) -> void:
 	if _settle:
 		# A saved place that something else now fills: back to its own.
 		_settle = false
-		if _depth(global_transform,_ignored()) > .05:_stand(Transform3D(Basis.IDENTITY,HOME))
+		var hoist: Node = game.equipment.get_equipment("floor_hoist")
+		# What hangs on the hoist's hook, on this deck or over it, comes off by the hoist and fills nothing.
+		var hung: Array[RID] = []
+		if hoist != null and hoist.bodies.has(hoist.load_uid):hung.append(hoist.bodies[hoist.load_uid].get_rid())
+		if _depth(global_transform,_ignored()+hung) > .05:_stand(Transform3D(Basis.IDENTITY,HOME))
 	if game.paused:return
 	if grip != 0:
 		_airborne = 0.0 if game.player.is_on_floor() else _airborne+delta
