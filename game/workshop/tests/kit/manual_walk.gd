@@ -293,7 +293,11 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 	var verb:=command.get_slice(":",0);var arg:=command.trim_prefix(verb+":")
 	match id:
 		"service_crane":return await _ride(m,command)
-		"floor_hoist":return m.request("unhook:"+m.load_uid)
+		"floor_hoist":
+			var error: String=m.request("unhook:"+m.load_uid)
+			# Rolled off for the next part.
+			if error.is_empty():m._stand(m._home(m.data.home))
+			return error
 		"chest_lift":
 			if command not in ["up","down"]:return "unknown chest lift command "+command
 			var error: String=game.equipment.control_error(m,command)
