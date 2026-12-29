@@ -52,27 +52,26 @@ An Astra lead does its whole packet alone and commits on its own branch: `bin/as
 
 | Lead | Worktree, branch | Packet |
 | --- | --- | --- |
-| HM9 | `HM2`, `swarm/HM2` | Mask's nose wall, glowing eyes, dark cheek screws (rings, faceplate and outline accepted) |
-| HM10, **launch when HD7 has finished** | `HM6`, `swarm/HM6` (`8021f1b4`) | Crown 150 mm higher, as in the picture; studs HD-121. From then on the only editor of `bowl.py` |
 | HD7 | `HD1`, `swarm/HD1` | Head's inside and stand; edits `bowl.py` until it finishes |
-| AI1 | `AI1`, `swarm/AI1` (from `swarm/WS6`) | **The arm mast into the game,** first slice: the empty machine in a stage of its own |
-| LK2 | `LK2`, `swarm/LK2` | Shiny shelf parts, specks on kit parts; the coordinator has the pictures drawn (`look.yml`) |
-| FX1 | `FX1`, `swarm/FX1` | Torso core without collision after a stage starts |
-| A35 | `A10`, `swarm/A11` | Hand bench as a whole. After it one closing packet: merge posts (`AR-24` `05044f1c`: crumpled bevel on the hood, wavy chrome, soft castings) and lifting head (`AR-25` `a16cedb6`, accepted) |
-| AM27 | `AM19`, `swarm/hand-models` | Hand beside its picture: narrower finger plates, corner screws, the thumb plate's support |
-| AM26 | `RV3`, `swarm/arm-base` | Threads (`AR-27` `4909129d`), the forearm's new shape (`AR-form` `75483930`, **accepted by eye**), armour, whole arm's picture |
+| HM10, **launch when HD7 has finished** | `HM6`, `swarm/HM6` (`8021f1b4`) | Crown 150 mm higher, as in the picture; studs HD-121; merges HD1 and HM2. The eye socket's floor blocks the camera's sight when shut: smoked glass? |
+| AI2 | `AI1`, `swarm/AI1` (contains `swarm/WS6`'s floor) | **Arm mast in the game, second slice:** cart, first bone, lift. The first slice, the empty machine, works by real input in the stage `arm_mast` |
+| AM26 | `RV3`, `swarm/arm-base` | Threads, the forearm's new shape (`AR-form` `75483930`, accepted by eye), armour, whole arm's picture |
+| AM28 | `AM19`, `swarm/hand-models` | The hand as solid as in its picture: palm, thumb and back plate closed. Finger covers, screws and bar are accepted, the hand as a whole isn't |
+| A38 | `A10`, `swarm/A11` | Hand bench closing: posts, lifting head, one yellow, table for the game |
+| WS8 | `WS1`, `swarm/WS6` | Hall floor: two red cases (bench move), each move ready to merge on its own |
+| PW1 | `PW1`, `swarm/PW1` | The robot's waist (PV-300 to PV-330, PV-403, PV-404), still bare boxes in the game; registers its models itself |
 
-Finished and accepted: the chamber's turning frames (`swarm/WM2` `3fc3b504`), the mallet (`swarm/AR-30` `c9ae2050`), the front thigh plate's face and cradle (LM1, merged into `swarm/L8`), **the whole arm mast** (`swarm/RM1` `447f1650`, table for the game in `models/rigs/arm-mast/integration.md` there). The pump's washer BP-121 has no fault: its nut is notched and both turn together.
+Finished and accepted: head A's mask, cheeks and eyes (`swarm/HM2` `f247b5a1`; a soft halo is left for the game), the steel's calmer finish (LK2) and the core's collision (FX1), both in merge 46; the chamber's turning frames (`swarm/WM2` `3fc3b504`), the mallet (`swarm/AR-30` `c9ae2050`), the front thigh plate's face and cradle (LM1, merged into `swarm/L8`), **the whole arm mast** (`swarm/RM1` `447f1650`, table for the game in `models/rigs/arm-mast/integration.md` there). The pump's washer BP-121 has no fault: its nut is notched and both turn together.
 
 **Hall floor** (WS7, `swarm/WS6` `69cd457c`, tests running): 63 islands and 8 gaps, with the arm floor 65 and 10. Nothing of it goes to main without the user's yes. Open: the mast's controls need 5 cm more room.
 
-**Main is at merge 45** (`82e7d34a`, 29 Dec 23:35): hold-R turning, the arrow at once, the cooling jacket. The thigh plate was taken out again because it carries the new beam braces, which the user hasn't accepted. It waits on `swarm/L8` (`27e25a41`, full run 52520267270): merge main, fresh review, then its own merge after the user's yes.
+**Main is at merge 45** (`82e7d34a`, 29 Dec 23:35), green. The front thigh plate was taken out again because it carries the new beam braces, which the user hasn't accepted. It waits on `swarm/L8` (`e7da0d33`, main merged in): long build test green, full run 52523549575 and one fresh review running, then its own merge after the user's yes.
 
-**Merge 46:** booster injectors (`swarm/BPI5-s1`: four must-fixes in work; alike builds become interchangeable everywhere) and cockpit mounts (`swarm/CP6` `4b2eff2c`, review running). Then air casing, crossover pipes, guide vanes.
+**Merge 46** (`M46`, `swarm/merge-46`): FX1 and LK2 are in; the Swap fix (`swarm/CP6-swap`) comes next. Then booster injectors (`swarm/BPI5-s1`) and cockpit mounts (`swarm/CP6-s1`), after them air casing, crossover pipes, guide vanes.
 
 **Swap with another part in hand:** main refuses it since merge 45 ("Hands full", `14ce758e`). CP6's builder adds that a fill which fails is taken back, and says which swaps could cost a save before that. `swarm/CP6` past `4b2eff2c` isn't mergeable yet: the three `cue_leg_engine` walks time out there.
 
-**Open with the user, asked 29 December:** the new beam braces on the leg rig and the floor's three moves (pallet's rest, hip's bed, ankle cradle's rack). Pictures of both are with them. **To show later:** closed barrels at the elbow with the forearm's new shape, the hand, the whole arm, the head.
+**Open with the user, asked 29 December:** the new beam braces on the leg rig and the floor's three moves (pallet's rest, hip's bed, ankle cradle's rack). Pictures of both are with them. The picture of the plate on the robot is with them too. **To show later:** closed barrels at the elbow with the forearm's new shape, the hand, the whole arm, the head.
 
 **Push only through `bin/push.sh WORKTREE` or `bin/gh-test.sh`** in the scratchpad: both refuse commits with another author and private text. Astra runs without the author set fall back on this computer's name.
 
@@ -104,10 +103,11 @@ Free worktree: `A4` (merged; keep the two untracked mast pictures). Private, nev
 | --- | --- | --- |
 | Left leg | All but L8 | |
 | Right leg | Short build | L9 waits until the user has played the left leg |
-| Chest | Base, 215 pieces, 49 pages | 3,776 more pieces in `assets/chest/rest/`, loaded by nothing ([how to add a page](CM1-handoff.md)) |
-| Boosters and backpack | Bands and pumps on the benches; the robot still wears the old compact pack | Remaining booster models on `swarm/M7`; 348 pages designed |
-| Arms | Old delivery | [Whole left arm](A3g-handoff.md) designed, 2,406 pieces. No models. A3g, A8 and A9 list the open checks |
-| Head | Old delivery | Not started |
+| Chest | Base, 215 pieces, 49 pages | 3,776 more pieces in `assets/chest/rest/`, loaded by nothing ([how to add a page](CM1-handoff.md)); cockpit mounts, ribs and spine in work on `swarm/CP6` |
+| Waist | All steps, drawn as bare boxes | Models in work (PW1) |
+| Boosters and backpack | Bands and pumps on the benches, chamber rings, chamber with its cooling jacket; the robot still wears the old compact pack | Injectors, air casing, second chamber, guide vanes in work on `swarm/BPI5`; remaining models on `swarm/M7`; 348 pages designed |
+| Arms | Old delivery | Whole left arm designed and most of it modelled; the arm mast works in its own stage on `swarm/AI1` |
+| Head | Old delivery | Head A: rings, faceplate, mask, eyes, cheeks, guards modelled; crown and inside in work |
 
 **Proposed next, not yet approved:** on 27 Dec the user said "i still see no properly modelled backpack, chest, helm". So one lane shows the finished chest and booster models on the visible robot before their steps exist, and Look restarts the head. Left leg and chambers go on beside it. It must keep to the web build's size: the unloaded chest models alone are 49 MB.
 
