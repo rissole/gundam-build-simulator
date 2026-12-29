@@ -433,7 +433,7 @@ STAGED = {
     'chest_base_down_input_test': 'chest_base',
     'mount_deck_test': 'chest_mounts',
     'swap_hands_mount_test': 'chest_mounts',
-    "eye_bench_test": "foot",
+    "eye_bench_test": "head_eye",
     "eye_iris_test": "foot",
     "eye_worm_test": "foot",
     "eye_storage_test": "foot",

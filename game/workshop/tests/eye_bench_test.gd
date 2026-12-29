@@ -1,5 +1,10 @@
 extends "res://tests/kit/mount_bench.gd"
 
+func work_on(id: String) -> void:
+	build = id
+	station = game.runtime.definition(id).get("only_station",station if station in ["prep9","prep10"] else "prep9")
+	bench = bench_of(station)
+
 func begin() -> void:
 	started = Time.get_ticks_msec()
 	adopt(await boot_workshop("foot"))
@@ -12,9 +17,26 @@ func begin() -> void:
 	await frames(12)
 
 func run() -> void:
-	await begin()
-	if await hung(build):await fit_pages(0,1)
+	started = Time.get_ticks_msec()
+	adopt(await boot_workshop("head_eye"))
+	latch = game.equipment.get_equipment("eye_drive")
+	var guide: Node = game.manual_placement_guidance
+	expect(guide._free_station("head_eye").is_empty(),"Two long holds, two pumps and two chamber rings occupy all eight stands")
+	var lit: Array = guide.placements()
+	var ring: String = lit[0].get("pickup","") if lit.size()==1 else ""
+	expect(ring in ["booster_ring_1","booster_ring_2"],"Only a removable ring glows: "+str(lit))
+	if not ring.is_empty():
+		work_on(ring)
+		if await grasped() and await put_away(ring):
+			expect(guide._free_station("head_eye")==station,"The vacated stand accepts the foot")
+			expect(at("booster_band_1")=="station:bench_2_span" and at("booster_band_2")=="station:bench_1_span","Both bands stay on their spans")
+			if await hung("head_eye"):await fit_pages(0,1)
 	finish("EYE_BENCH")
+
+func set_on_bench() -> bool:
+	var places: Array = game.manual_placement_guidance.placements()
+	expect(places.size()==1 and places[0].get("station")==station,"Only the nearest free stand glows: "+str(places))
+	return await super()
 
 func taken(sid: String) -> bool:
 	if sid.begins_with("HD-603__"):await pose_to(station,Basis(Vector3.RIGHT,deg_to_rad(-98)))
@@ -26,21 +48,25 @@ func taken(sid: String) -> bool:
 
 func tried(command: String) -> bool:
 	await frames(4)
-	if command=="run":await pose_to(station,Basis.IDENTITY)
+	if command=="shelve":return await shelve()
 	if not await at_hand(command):return false
-	if command in ["run","store"]:
+	if command=="run":
 		driver.tap(KEY_E)
 		await frames(3)
-		if command=="run":
-			expect(latch.running and latch.light.visible,"The ring lights on power")
-			await frames(78)
-			expect(latch.amount>.32 and latch.amount<.52,"Iris cycle in progress")
-			await frames(135)
-			expect(latch.made.has("run"),"The eye looks up")
-		else:expect(latch.stored(),"The eye stands in the head aisle")
+		expect(latch.running and latch.light.visible,"The ring lights on power")
+		await frames(78)
+		expect(latch.amount>.32 and latch.amount<.52,"Iris cycle in progress")
+		check_solids()
+		var leaf: Node3D = latch._mesh(latch.seats["HD-624"][0])
+		var narrow := leaf.transform
+		await frames(135)
+		expect(latch.made.has("run") and latch.light.visible,"The eye stays on")
+		expect(not narrow.is_equal_approx(leaf.transform),"Iris opens again")
+		await tracking()
 		return latch.made.has(command)
 	expect(latch.arrows.visible,command+" direction before touching")
 	if command == "lift":
+		expect(latch._lift_axis().y>0,"With the foot turned over, lift points down")
 		await stroke("lift",game.runtime.node(build).global_basis.y)
 	else:
 		driver.click()
@@ -82,3 +108,53 @@ func turned(title: String) -> bool:
 	moved[title] = true
 	await pose_to(station,Basis(Vector3.UP,PI) if work.stands[station].pose.is_equal_approx(Basis.IDENTITY) else Basis.IDENTITY)
 	return true
+
+func shelve() -> bool:
+	if not await grasped():return false
+	expect(not latch.light.visible,"Lifting the eye disconnects the test power")
+	if not await put_away(build):return false
+	expect(latch.stored(),"The finished eye stands in aisle six")
+	return latch.stored()
+
+func put_away(id: String) -> bool:
+	var pose: Variant = game.components.set_down_pose(id)
+	if pose==null:
+		expect(false,"No place for "+id)
+		return false
+	var point: Vector3 = pose*SolidHandling.bounds(game.bodies[id]).get_center()
+	await aim("at the glowing place for "+id,point,Vector3(point.x+1.2,.025,point.z))
+	await frames(3)
+	expect(aimed("equipment","action","put:"+id),"Place "+id+" at "+str(point)+" "+told())
+	click()
+	await frames(4)
+	expect(at(id)=="loose","Set down "+id+" "+toast())
+	return at(id)=="loose"
+
+func check_solids() -> void:
+	var body: Node3D = game.bodies[build]
+	var before := Roundtrip._solids(body)
+	body.remove_meta("solids_made")
+	game.refresh_assembly_collision(build)
+	var after := Roundtrip._solids(body)
+	expect(before.size()>0 and before.size()==after.size() and range(before.size()).all(func(i):
+		return before[i][0]==after[i][0] and before[i][2].is_equal_approx(after[i][2])
+	),"Moving solids match a fresh compound")
+
+func tracking() -> void:
+	var body: Node3D = game.bodies[build]
+	await pose_to(station,Basis.IDENTITY)
+	var old: Transform3D = game.camera.global_transform
+	for side in [-1.0,1.0]:
+		game.camera.global_position = body.to_global(latch.AXIS+Vector3(2*side,2*side,-1))
+		latch.physics(1.0)
+		check_solids()
+		expect(is_equal_approx(latch.gaze,-side*PI/6) and is_equal_approx(latch.pitch,side*PI/6),"Gaze follows both axes to the stops")
+		var saved: Dictionary = latch.capture()
+		var guide: Node3D = latch._mesh(latch.seats["HD-653"][0])
+		var before := guide.transform
+		game.camera.global_transform = old
+		latch.apply(saved)
+		expect(guide.transform.is_equal_approx(before),"Restoring the gaze does not sample the spawn camera")
+		game.interaction_outline.focus(body)
+		expect(not game.interaction_outline.copies.has(latch.light.get_instance_id()),"Aiming at the lit eye excludes its halo")
+	await frames(4)
