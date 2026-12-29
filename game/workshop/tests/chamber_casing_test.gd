@@ -51,8 +51,11 @@ func clamped() -> bool:
 func rolled() -> bool:
 	for id in PIPES:
 		if not await hung(id):return false
-		var foot: float = (game.bodies[id].global_transform*preload("res://scripts/solid_handling.gd").bounds(game.bodies[id])).position.y
-		expect(foot > .2995 and foot < .312,id+" stands on the bed's deck: %.4f"%foot)
+		var foot := INF
+		for child in game.bodies[id].get_children():
+			if child is MeshInstance3D:
+				for corner in child.mesh.get_faces():foot = minf(foot,(child.global_transform*corner).y)
+		expect(foot > .2995 and foot < .3035,id+" stands on the bed's deck: %.4f"%foot)
 	for id in PIPES:
 		work_on(id)
 		if not await fits(0):return false

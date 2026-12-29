@@ -36,7 +36,7 @@ Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645
 - **The crossover pipes** are four builds of one drawing (`booster_crossover_1..4`). They stand on their backs, plugs up, on two places of their own on the bed's north edge (`chamber_bed_pipe_1/2`), clear of the wedge rings, the jacket's place and the flare, so nothing there is ever in their way.
 - A build made in one place may have a second one like it: the station's meta `same_as` (`workshop.gd makes`).
 - The second chamber's Swap picks a different free build for each slot (`_inner`).
-- Shelves: BP-171 beside BP-164, BP-173 in the next bay on the east side, BP-172 after it, OR-037 in the drawer beside D-10030.
+- Shelves: BP-171 beside BP-164, BP-172 in the next bay on the east side with the four BP-173 side by side over it, OR-037 in the drawer beside D-10030.
 - Test: `chamber_casing_test`; cue case `cue_booster_casing`.
 
 ## Slice three: pages c5 and c6 of both chambers

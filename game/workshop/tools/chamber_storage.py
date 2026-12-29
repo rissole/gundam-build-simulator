@@ -23,8 +23,7 @@ EAST = [
     ("L", ["BP-164", "BP-171"]),
     ("s", ["BP-158", "BP-165", "BP-167"]),
     ("s", ["OR-327", "BP-169", "OR-410"]),
-    ("k", ["BP-173", None, None, None, None, None]),
-    ("s", ["BP-172", None, None]),
+    ("s", ["BP-172", "BP-173", None]),
 ]
 STOCK = [pn for _, places in WEST+EAST for pn in places if pn]
 RUN = dict(pump_storage.RUN, west=pump_storage.WEST+WEST, east=pump_storage.EAST+EAST)

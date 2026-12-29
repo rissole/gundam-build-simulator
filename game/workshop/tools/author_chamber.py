@@ -554,7 +554,7 @@ def generate():
         for i, first in enumerate((uid for uid in page["slots"] if sources[uid]["family"]=="BP-173"),1):
             n = 2*unit-2+i
             builds.append(dict(id=f"booster_crossover_{n}",definition="booster_crossover",label="Crossover pipe",base=first,
-                               home=[0,0,0],home_rotation_degrees=[0,0,0],home_shelf=True,home_aside=round(.095*(1 if n%2 else -1),3),home_forward=round(.09*(1 if n<3 else -1),3)))
+                               home=[0,0,0],home_rotation_degrees=[0,0,0],home_shelf=True,home_aside=round(.195*(2.5-n),4)))
             steps_here.append([f"booster_crossover_{n}",0])
         steps_here.append([parent["id"],7])
     for key,wanted in keep.items():

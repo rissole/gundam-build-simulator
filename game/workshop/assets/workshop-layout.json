@@ -16705,14 +16705,11 @@
         {
           "section": "booster_engines",
           "face": "east",
-          "type": "k",
+          "type": "s",
           "label": null,
           "families": [
+            "BP-172",
             "BP-173",
-            null,
-            null,
-            null,
-            null,
             null
           ],
           "x0": 19.7,
@@ -16724,16 +16721,15 @@
         {
           "section": "booster_engines",
           "face": "east",
-          "type": "s",
+          "type": "L",
           "label": null,
           "families": [
-            "BP-172",
             null,
             null
           ],
           "x0": 19.7,
           "x1": 20.3,
-          "z0": -15.45,
+          "z0": -16.25,
           "z1": -14.65,
           "facing": "west"
         },
@@ -16748,8 +16744,8 @@
           ],
           "x0": 19.7,
           "x1": 20.3,
-          "z0": -17.05,
-          "z1": -15.45,
+          "z0": -17.85,
+          "z1": -16.25,
           "facing": "west"
         },
         {
@@ -16763,8 +16759,8 @@
           ],
           "x0": 19.7,
           "x1": 20.3,
-          "z0": -18.65,
-          "z1": -17.05,
+          "z0": -19.45,
+          "z1": -17.85,
           "facing": "west"
         },
         {
@@ -16773,29 +16769,13 @@
           "type": "L",
           "label": null,
           "families": [
-            null,
-            null
-          ],
-          "x0": 19.7,
-          "x1": 20.3,
-          "z0": -20.25,
-          "z1": -18.65,
-          "facing": "west"
-        },
-        {
-          "section": "booster_engines",
-          "face": "east",
-          "type": "s",
-          "label": null,
-          "families": [
-            null,
             null,
             null
           ],
           "x0": 19.7,
           "x1": 20.3,
           "z0": -21.05,
-          "z1": -20.25,
+          "z1": -19.45,
           "facing": "west",
           "left_end": true
         },
@@ -18104,15 +18084,15 @@
           180.0,
           180.0
         ],
-        "BP-173": [
-          -90,
-          0,
-          0
-        ],
         "BP-172": [
           -84.0,
           180.0,
           180.0
+        ],
+        "BP-173": [
+          -90,
+          0,
+          0
         ]
       },
       "hall": {
