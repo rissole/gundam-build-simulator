@@ -11,7 +11,7 @@ extends WorkshopEquipment
 const Finish = preload("res://scripts/control_finish.gd")
 const Outline = preload("res://scripts/interaction_outline.gd")
 const Names = preload("res://scripts/player_names.gd")
-const MACHINES = ["coil_winder","engine_crank","pump_drive","ring_catch"]
+const MACHINES = ["coil_winder","engine_crank","pump_drive","ring_catch","finger_drive"]
 const INK = Color("eef5f4")
 ## Radians a pixel: a comfortable swipe is about a quarter turn.
 const SPEED = .010
