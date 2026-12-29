@@ -94,6 +94,7 @@ ROUTINE = (
     'chest_base_deck_input_test',  # The chest base's hand-built floor pages over the player's head, from the side floors to the kerb screws, by real input.
     'chest_base_down_input_test',  # The finished chest base lowered by hand with the lift, walked on, its last pages from above, and up again with the player on it.
     'pedal_air_test',
+    'pedal_plate_test', 'pedal_stomp_test',
     'mount_bench_test',  # The first cockpit mount on its workbench stand by real input: its base from the drawer, every piece to both jaws, without a turn.
     'mount_latch_test',  # The rest of the first mount: the cap shuts the slide, the ring pulled and pushed, the cone refused until then, saved open, the test stud pressed in, lifted and freed.
     'swap_hands_mount_test',  # The finished cockpit mount with something in the hands: refused, cut short or used up, each saved and loaded.
@@ -412,6 +413,7 @@ STAGED = {
     'mount_deck_test': 'chest_mounts',
     'swap_hands_mount_test': 'chest_mounts',
     'pedal_air_test': 'foot',
+    'pedal_plate_test': 'foot', 'pedal_stomp_test': 'foot',
     'mount_bench_test': 'foot',
     'mount_latch_test': 'foot',
     'chest_base_ledges_input_test': 'chest_base',

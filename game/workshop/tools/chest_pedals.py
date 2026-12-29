@@ -17,7 +17,7 @@ PAGES = [
     (BASE, "buffers", "Buffers", "Set the floor plate on stand C and screw in the four buffers."),
     (BASE, "brackets", "Brackets", "Set the centre and side brackets on the plate and tighten all six screws."),
     (FEET, "bushes", "Pedals", "Set both pedals on stand F and tap a bush into each end of each hub."),
-    (FEET, "sectors", "Pedal sectors", "Press a sector onto the inner end of each hub."),
+    (FEET, "sectors", "Pedal sectors", "Press a sector onto either end of the first hub, then fit the other sector opposite."),
     (BASE, "shaft", "Cross shaft", "Set the pedals between the brackets. Push the shaft through and clip on both rings."),
     (BASE, "dampers", "Dampers in", "Set the dampers under the pedals and tap in both pairs of pins."),
     (BASE, "stomp", "First stomp", "Push each pedal down to the rubber and let go."),

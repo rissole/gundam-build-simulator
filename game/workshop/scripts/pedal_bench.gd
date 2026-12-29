@@ -29,6 +29,39 @@ var demand := 0.0
 var rows := {}
 var plume: Node3D
 var age := 1.0
+const STOMP = ["left","right"]
+# Right then left in the design's repeated slots.
+var down := [0.0,0.0]
+
+func _leg(command: String) -> int:return 0 if command == "right" else 1
+
+func _rest(i: int) -> float:
+	var slots: Dictionary = game.model.assemblies[BASE].slots
+	if slots[rows.shaft[0]].is_empty():return 0.0
+	return 1.0 if slots[rows.dampers[i]].is_empty() or slots[rows.dampers[i+2]].is_empty() else 0.0
+
+func _stroke(amount: float) -> float:
+	var angle := deg_to_rad(amount*12)
+	return .005*(1-cos(angle))+.047*sin(angle)
+
+func _rock(pose: Transform3D, pivot: Vector3, amount: float) -> Transform3D:
+	var turn := Basis(Vector3.RIGHT,deg_to_rad(-12*amount))
+	return Transform3D(turn*pose.basis,pivot+turn*(pose.origin-pivot))
+
+func _settle(delta: float) -> void:
+	if not _on_stand(BASE):return
+	var moving := false
+	for i in 2:
+		var before: float = down[i]
+		if grip in STOMP and _leg(grip)==i:down[i] = travel
+		else:
+			var rest := _rest(i)
+			var speed := 4.0 if rest > 0 else 1.0 if made.has(STOMP[1-i]) else 2.5
+			down[i] = move_toward(before,rest,delta*speed)
+		moving = moving or before != down[i]
+	if moving:
+		for owner in [BASE,FEET,AIR]:_show(owner)
+
 
 ## A few pale motes spread out from the vent, fading as they rise.
 func _make_plume() -> void:
@@ -66,6 +99,7 @@ func _air(delta: float) -> void:
 		mote.transparency = age
 
 func _init_bench() -> void:
+	game.model.changed.connect(_pair_changed)
 	_make_plume()
 	ghost = Target.new(game.runtime)
 	add_child(ghost)
@@ -93,15 +127,52 @@ func _next() -> String:
 	if _on_stand(AIR) and _filled(AIR,"cylinder"):
 		for command in TRIAL:
 			if not made.has(command):return command
+	if _on_stand(BASE) and _filled(BASE,"dampers"):
+		for command in STOMP:
+			if not made.has(command):return command
 	return ""
+
+## Both choices start on the same bare hub. Fitting its outer sector
+## makes that the left pedal. The two identical pedals exchange places
+## as they leave F, so both sectors end up between the brackets.
+var exchanged := false
+
+func _pair_changed() -> void:
+	if rows.is_empty():return
+	var now := _on_stand(FEET) and _left_first()
+	if now == exchanged:return
+	exchanged = now
+	_show(FEET)
+
+func _left_first() -> bool:
+	for entry in game.model.assemblies[FEET].history:
+		if entry.slot in rows.sectors:return entry.slot == rows.sectors[1]
+	return false
 
 func _pose(owner: String, sid: String, goal := "") -> Transform3D:
 	var pose: Transform3D = game.runtime.local_slot_pose(owner,sid,false)
+	var i := 0 if sid.ends_with("1") or sid.ends_with("3") else 1
+	var amount: float = 1.0 if goal in STOMP else down[i]
+	if owner == FEET and sid in rows.sectors and _on_stand(FEET):
+		if sid == rows.sectors[1] and (game.model.assemblies[FEET].slots[rows.sectors[0]].is_empty() or _left_first()):
+			pose.origin.x += .32
+		if sid == rows.sectors[0] and _left_first():pose.origin.x -= .32
+	if owner == FEET and game.model.assemblies[FEET].parent == BASE:
+		return _rock(pose,Vector3(0,-.0951,0),amount)
+	if owner == BASE:
+		if sid in rows.treads:return _rock(pose,Vector3(0,.0545,-.0895),amount)
+		if sid in rows.dampers.slice(0,2):pose.origin.z += _stroke(amount)
 	if owner == AIR:
-		var side: int = rows.piston.find(sid)
-		if side in [0,2,4]:
-			var stroke := 1.0 if goal in ["push","slow"] else travel if grip in ["push","slow"] else 0.0
-			pose.origin.z += STROKE*stroke
+		var stroke := 0.0
+		if game.model.assemblies[AIR].parent == BASE:stroke = _stroke(amount)
+		elif i == 0:
+			stroke = STROKE*(1.0 if goal in ["push","slow"] else travel if grip in ["push","slow"] else 0.0)
+		if sid in rows.piston or sid in rows.spring.slice(2):
+			pose.origin.z += stroke
+		elif sid in rows.spring.slice(0,2):
+			# Cylinder shoulder fixed, fork end follows the piston.
+			pose.basis = Basis.from_scale(Vector3(1,1,1-stroke/.11))*pose.basis
+			pose.origin.z += stroke*.5
 		if sid == rows.cylinder[2]:
 			var turn := 1.0 if goal == "turn" or made.has("turn") else travel if grip == "turn" else 0.0
 			pose.basis = Basis(Vector3.UP,turn*TAU)*pose.basis
@@ -114,6 +185,7 @@ func _show(owner: String) -> void:
 			node.transform = _pose(owner,node.get_meta("slot_id"))
 
 func _part(command: String) -> Array:
+	if command in STOMP:return [FEET,rows.bushes[_leg(command)],Vector3(0,.09,0)]
 	if command == "turn":return [AIR,rows.cylinder[2],Vector3.UP*.008]
 	return [AIR,rows.piston[0],Vector3.FORWARD*.05]
 
@@ -124,8 +196,9 @@ func controls() -> Array[Dictionary]:
 	var part := _part(command)
 	var node := _mesh(part[0],part[1])
 	if node == null:return entries
-	entries.append(control_entry(node,command,HAND[command],.04,{"input":"drag","on_build":part[0],"on_work":true,
-		"allowed":[game.assembly_node(part[0])],"point":node.global_transform*part[2]}))
+	var owner: String = BASE if command in STOMP else AIR
+	entries.append(control_entry(node,command,HAND[command],.04,{"input":"drag","on_build":owner,"on_work":true,
+		"allowed":[game.assembly_node(owner),game.assembly_node(part[0])],"point":node.global_transform*part[2]}))
 	return entries
 
 func action_error(action: String) -> String:
@@ -154,7 +227,8 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 	if reset or action != _next():return
 	grip = action
 	var along := motion.x
-	if action != "turn":
+	if action in STOMP:along = motion.y
+	elif action != "turn":
 		var axis: Vector3 = game.runtime.node(AIR).global_basis.z
 		var camera: Basis = game.camera.global_basis
 		var way := Vector2(axis.dot(camera.x),-axis.dot(camera.y))
@@ -175,9 +249,11 @@ func physics(delta: float) -> void:
 			if grip in ["push","slow"] and travel == 0.0 and demand > 0:age = 0.0
 			travel = move_toward(travel,demand,delta*(.85 if grip == "slow" else 6.0))
 		_show(AIR)
+	_settle(delta)
 	if ghost.visible:refresh_ghost()
 
 func placement_error(owner: String, sid: String) -> String:
+	if owner == BASE and sid in rows.sensors and not made.has("right"):return ask(_next(),"Test both pedals")
 	if owner == AIR and sid in rows.spring and not made.has("slow"):return ask(_next(),"Test the damper")
 	return ""
 
@@ -185,6 +261,8 @@ func way_controls(way: Array) -> Array[Dictionary]:
 	return controls().filter(func(entry):return entry.action in way)
 
 func supplied(owner: String, sid: String) -> void:
+	if owner == BASE and sid in rows.sensors:
+		for command in STOMP:made[command] = true
 	if owner == AIR and sid in rows.spring:
 		for command in TRIAL:made[command] = true
 
@@ -199,6 +277,9 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 		if not model.assemblies.has(AIR):return bad
 		for sid in rows.cylinder:
 			if model.assemblies[AIR].slots[sid].is_empty():return bad
+	if data.made.has("left"):
+		for sid in rows.dampers:
+			if model.assemblies[BASE].slots[sid].is_empty():return bad
 	return []
 
 func apply(data: Dictionary) -> void:
@@ -207,7 +288,9 @@ func apply(data: Dictionary) -> void:
 	grip = ""
 	travel = 0.0
 	demand = 0.0
-	if not rows.is_empty():_show(AIR)
+	if not rows.is_empty():
+		for i in 2:down[i] = _rest(i)
+		for owner in [BASE,AIR,FEET]:_show(owner)
 	_stow()
 
 ## Only when launching a later stage. The built tray stays on C in play.

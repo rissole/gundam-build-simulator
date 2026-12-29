@@ -53,7 +53,7 @@ func knob_turned(command: String, title: String) -> bool:
 	expect(aimed("equipment","action",command),command+" at bench: "+told()+" "+shown())
 	driver.tap(KEY_Z)
 	await frames(3)
-	expect(tray.ghost.is_visible_in_tree() and entry.node in game.manual_control_guidance.visible_controls,command+" control and ghost after Z")
+	expect(tray.ghost.is_visible_in_tree() and game.manual_control_guidance.outlines.any(func(o):return lit(o,entry.node)),command+" control and ghost after Z")
 	driver.click()
 	await frames(1)
 	for tick in 14:
@@ -74,3 +74,52 @@ func knob_turned(command: String, title: String) -> bool:
 func glow(ready: bool) -> bool:
 	var color: Color = tray.ghost.material.get_shader_parameter("glow_color")
 	return tray.ghost.is_visible_in_tree() and color.is_equal_approx(Tray.Target.GHOST_READY_COLOR if ready else Tray.Target.GHOST_COLOR)
+
+func supplied_to(n: int) -> void:
+	var stages := Stages.new(game)
+	var chapter: Dictionary = game.manual_progress.chapters().filter(func(c):return c.id == "cockpit_pedals")[0]
+	for step in chapter.steps.slice(0,n):
+		work_on(step.owner)
+		if at(build) == "loose":expect(stages._on_stand(build).is_empty(),"setup "+build)
+		for obj in step.definition.objectives:
+			if obj.op=="operate":tray.work(build,obj.command)
+			if obj.op=="seat":expect(stages._mount_cylinder(obj.slot,build,obj.slot).is_empty(),"setup "+obj.slot)
+		if not step.definition.slots.is_empty():stages._fill(build,step.definition.slots)
+		game.refresh_assembly_collision(build)
+	await frames(32)
+
+## Inspect the actual material and visible mesh copies, including after Z.
+func click() -> void:
+	driver.tap(KEY_Z)
+	game._update_target()
+	expect(game.ghost.is_visible_in_tree() and game.ghost_material.albedo_color == game.SNAP_READY_COLOR,
+		"green preview after Z "+told())
+	super()
+
+func lit(outline: Node, node: Node) -> bool:
+	return outline.focused == node and outline.copies.values().any(func(pair):return pair.outline.is_visible_in_tree() and pair.outline.material_override != null)
+
+func taken(sid: String) -> bool:
+	var cue = game.manual_placement_guidance
+	var kind: String = game.model.slot_definition(build,sid).accepts
+	if game.model.pocket_for(kind) < 0:
+		driver.tap(KEY_Z)
+		cue.update()
+		var bin = game.bins[kind]
+		if bin.has_node("ShelfPart"):bin = bin.get_node("ShelfPart")
+		expect(cue.source_outlines.any(func(outline):return lit(outline,bin)) or lit(game.interaction_outline,bin),
+			kind+" drawer or shelf glows after Z")
+	return await super(sid)
+
+func fitted(open: Array, title: String) -> String:
+	var cue = game.manual_placement_guidance
+	driver.tap(KEY_Z)
+	cue.update()
+	var visible: bool = cue.assembly_ghost.is_visible_in_tree() or cue.component_ghosts.any(func(g):return g.is_visible_in_tree() and g.material_override == cue.material)
+	expect(visible or game.ghost.is_visible_in_tree(),str(open[0])+" destination glows after Z")
+	if title == "Pedal sectors" and open.size()==2:
+		var a: Vector3 = game.components.slot_point(build,open[0])
+		var b: Vector3 = game.components.slot_point(build,open[1])
+		expect(is_equal_approx(a.distance_to(b),.142),"either end of one hub")
+		return await super([open[1]],title)
+	return await super(open,title)
