@@ -1,5 +1,5 @@
 extends RefCounted
-## Turns the work on a workbench as a player does: R held, or the right button, and the mouse
+## Turns the work on a workbench as a player does: R held and the mouse
 ## (work_stands.gd). Every motion goes through the real input path.
 const Stands = preload("res://scripts/work_stands.gd")
 var game: Node
@@ -31,10 +31,10 @@ func look_at_work(station: String) -> bool:
 		if work.aimed(true) == station:return true
 	return false
 
-## R held past a tap, the mouse moved, R let go.
+## R held, the mouse moved, R let go.
 func held(motion: Vector2) -> void:
 	driver.key(KEY_R)
-	await driver.frames(18)
+	await driver.frames(1)
 	await move(motion)
 	driver.key(KEY_R,false)
 	await driver.frames(1)
@@ -44,11 +44,11 @@ func held(motion: Vector2) -> void:
 func to(station: String, pose: Basis) -> bool:
 	if work.aimed(true) != station:return false
 	driver.key(KEY_R)
-	await driver.frames(18)
+	await driver.frames(1)
 	if game.desktop_input.turning() == station:
 		var free: Variant = work.freedom(station)
 		if free == Vector3.ZERO:
-			var view: Basis = game.camera.global_basis.orthonormalized()
+			var view: Basis = work._bench(station).inverse()*game.camera.global_basis.orthonormalized()
 			var want: Basis = view.inverse()*pose*(work.stands[station].pose as Basis).inverse()*view
 			var up := want.y
 			var pitch := acos(clampf(up.y,-1,1))
@@ -60,7 +60,7 @@ func to(station: String, pose: Basis) -> bool:
 		elif free is Vector3:
 			var turn: Quaternion = (pose*(work.stands[station].pose as Basis).inverse()).get_rotation_quaternion()
 			var angle: float = 2.0*atan2(Vector3(turn.x,turn.y,turn.z).dot(free),turn.w)
-			await move(work._pull(station,free,game.camera.global_basis.orthonormalized())*wrapf(angle,-PI,PI)/Stands.SPEED)
+			await move(work._pull(station,free,work._bench(station).inverse()*game.camera.global_basis.orthonormalized())*wrapf(angle,-PI,PI)/Stands.SPEED)
 	driver.key(KEY_R,false)
 	await driver.frames(2)
 	return (work.stands[station].pose as Basis).get_rotation_quaternion().angle_to(pose.get_rotation_quaternion()) < .02
@@ -74,16 +74,9 @@ func glows_through(owner: String, sid: String) -> bool:
 	var at: Transform3D = game.slot_pose(owner,sid)
 	return cue.component_ghosts.any(func(ghost):return ghost.visible and ghost.material_override == cue.hidden_material and ghost.global_transform.is_equal_approx(at))
 
-func click() -> void:
-	driver.click()
-	driver.click(MOUSE_BUTTON_LEFT,false,false)
-
-## A click that brings a place round, waited for. False when nothing moved.
+## Follow the suggested turn using the same R and mouse events as a player.
 func brought(station: String) -> bool:
-	click()
-	if (work.stands[station].bring as Dictionary).is_empty():return false
-	for tick in 60:
-		await driver.frames(1)
-		if (work.stands[station].bring as Dictionary).is_empty():break
-	await driver.frames(2)
-	return true
+	var way: Dictionary = work.offer()
+	if way.get("station","") != station:return false
+	var axis: Vector3 = work._bench(station).inverse()*way.axis
+	return await to(station,Basis(axis.normalized(),way.angle)*work.stands[station].pose)

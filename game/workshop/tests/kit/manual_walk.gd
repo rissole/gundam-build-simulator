@@ -158,7 +158,8 @@ func _key() -> String:
 	var step: Dictionary=progress.tracked()
 	if step.is_empty():return "done"
 	var filled: int=game.model.assemblies[step.owner].slots.values().filter(func(uid):return not str(uid).is_empty()).size()
-	return progress.hint_key()+str(filled)+str(game.model.assemblies[step.owner].location)
+	var state: Dictionary=progress.evaluation(str(step.owner),int(step.page))
+	return str([step.owner,step.page,state.get("current",-1),state.get("ticked",[]),game.held_build(),game.selected_kind,filled,game.model.assemblies[step.owner].location])
 
 ## The current objective, looked at and then worked.
 func _do(at: Dictionary) -> String:
