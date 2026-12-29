@@ -19,10 +19,10 @@ BED, CART = .74, 2.25                                                        # t
 LEAVE, FLIGHT = 1.85, 15.0                                                  # advance clear of open head, then rise
 DECK_X, DECK_H, BEAM_H = 2.70, -2.12, 1.68                                  # relative to ball, both arms
 JAW, EYE_R, LEG = (.17, .32), .105, (.115, .150)                               # the jaws' yellow half rings, t; the fork's eye round the stub; the tongs' width along x
-GLOVE = (1.55, 4.25)                                                         # the gloves' posts, x and f
+GLOVE = (1.7075, 4.25)                                                        # the gloves' posts, x and f
 PLATE = [(-1.02, 1.02, -2.55, -1.80), (-1.66, 1.95, -1.80, 1.20)]            # the floor plate: a tail under the rakers, the rest under what you work at
-PLAN = {"uprights, rakers, tank": (-.98, .98, -2.52, -1.30), "carriage and fork, when low": (-.70, .70, -1.42, .13), "low step": (-1.66, -.84, -1.80, .10), "buttons' post": (1.65, 1.95, -1.30, -1.0),
-        "glove 1": (GLOVE[0]-.15, GLOVE[0]+.15, GLOVE[1]-.15, GLOVE[1]+.15), "glove 2": (-GLOVE[0]-.15, -GLOVE[0]+.15, GLOVE[1]-.15, GLOVE[1]+.15)}   # what stands between ankle and head, for the hall's check
+PLAN = {"uprights, rakers, tank": (-.98, .98, -2.52, -1.30), "carriage and fork, when low": (-.70, .70, -1.42, .13), "low step": (-1.66, -.84, -1.80, .10), "buttons' post": (.98, 1.37, -1.32, -.80),
+        "glove 1": (GLOVE[0]-.0925, GLOVE[0]+.0925, GLOVE[1]-.12, GLOVE[1]+.12), "glove 2": (-GLOVE[0]-.0925, -GLOVE[0]+.0925, GLOVE[1]-.12, GLOVE[1]+.12)}   # what stands between ankle and head, for the hall's check
 def bolts(pts, r=.03, h=.03): return [q for p in pts for q in tube(p, (0, 0, 1), [(0, r), (h, r)], STEEL, 6)]
 def frame():
     f = [q for r in PLATE for q in box(*r, 0, .02, DEEP)]
@@ -37,11 +37,48 @@ def frame():
     f += box(-.80, .80, -1.98, -1.34, 8.50, 8.68, SLATE, .02)+[q for x in (-.16, .16) for q in tube((x-.04, -1.52, 8.66), (1, 0, 0), [(0, .20), (.08, .20)], STEEL, 18)]
     f += box(-.42, .42, -2.50, -2.06, .10, .62, DEEP, .02)+tube((-.30, -2.28, .78), (1, 0, 0), [(0, .15), (.45, .15)], SLATE, 16)                      # oil tank, pump motor
     return f
+# Where the chain and the oil buttons are worked from. "side" is the design; "front" is the first one (the arm behind the player's back), "behind" the other one compared.
+LAYOUTS = {"side": dict(stand=(2.45, -2.00), press=(2.45, -2.00), chain=[(1.746, -1.512), (1.746, -1.798)], wheel=((1.70, -1.655, 2.52), (1, 0, 0)), post=(1.25, -0.92)),
+           "front": dict(stand=(1.35, -.40), press=(1.55, -.35), chain=[(1.157, -1.215), (1.443, -1.215)], wheel=((1.30, -1.24, 2.52), (0, 1, 0)), post=(1.80, -1.15)),
+           "behind": dict(stand=(1.90, -2.75), press=(1.90, -1.95), chain=[(1.443, -1.985), (1.157, -1.985)], wheel=((1.30, -2.01, 2.52), (0, 1, 0)), post=(1.85, -.72))}
+LAYOUT = LAYOUTS[os.environ.get("MAST_LAYOUT", "side")]
+GAZE = [1.1, 1.4, 1.7, 2.0]                                                   # heights at which the eye may rest on the chain
+def buttons_turn():
+    """How far the button post is turned about its own axis from facing f, so that it faces the player."""
+    (x, f), (a, b) = LAYOUT["press"], LAYOUT["post"]; return 0 if LAYOUT is LAYOUTS["front"] else math.degrees(math.atan2(-(x-a), f-b))
+def button(which):
+    """The top of a button's cap: Down is the one nearer the player."""
+    (x, f), t = LAYOUT["post"], math.radians(buttons_turn()); k, h = {"Down": (.150, .97), "Up": (-.049, 1.06)}[which]; return (x-k*math.sin(t), f+k*math.cos(t), h)
 def driver():
     """Right side: the chain's bevel box on its bracket, chain, and the two oil buttons on their post."""
     f = box(.70, 1.46, -1.62, -1.46, 2.42, 2.60, SLATE, .01)+K.G.beam((.70, -1.54, 1.95), (1.28, -1.54, 2.44), .10, .10, SLATE)+box(1.18, 1.44, -1.64, -1.38, 2.38, 2.66, DEEP, .02)
-    f += tube((1.30, -1.24, 2.52), (0, 1, 0), [(0, .16), (.05, .16)], YEL, 18)+[q for x in (1.157, 1.443) for q in tube((x, -1.215, .85), (0, 0, 1), [(0, .022), (1.67, .022)], STEEL, 6)]
-    return f+box(1.75, 1.85, -1.20, -1.10, .02, .88, SLATE)+box(1.65, 1.95, -1.30, -1.00, .02, .05, DEEP)+K.pitch(box(1.685, 1.915, -1.38, -.92, .90, .97, DEEP, .01), -1.15, .9, -25)+K.pitch([q for y in (-1.26, -1.04) for q in tube((1.80, y, .97), (0, 0, 1), [(0, .075), (.05, .07)], RUB, 14)], -1.15, .9, -25)
+    if LAYOUT is not LAYOUTS["front"]: f = move(f, (0, -.10, 0))                 # as modelled
+    f += tube(*LAYOUT["wheel"], [(0, .16), (.05, .16)], YEL, 18)+[q for x, y in LAYOUT["chain"] for q in tube((x, y, .85), (0, 0, 1), [(0, .022), (1.67, .022)], STEEL, 6)]
+    post = box(-.05, .05, -.05, .05, .02, .88, SLATE)+box(-.15, .15, -.15, .15, .02, .05, DEEP)+K.pitch(box(-.115, .115, -.23, .23, .90, .97, DEEP, .01), 0, .9, -25)+K.pitch([q for y in (-.11, .11) for q in tube((0, y, .97), (0, 0, 1), [(0, .075), (.05, .07)], RUB, 14)], 0, .9, -25)
+    t = math.radians(buttons_turn()); c, z = math.cos(t), math.sin(t); return f+move(P.mp(post, lambda p: (p[0]*c-p[1]*z, p[0]*z+p[1]*c, p[2])), (*LAYOUT["post"], 0))
+def frame_of(eye, aim, p):
+    """Where p stands in the picture while the eye rests on aim: degrees to the right and up, against 53 and 37 at the edges."""
+    f = [a-b for a, b in zip(aim, eye)]; n = math.hypot(*f); f = [v/n for v in f]; r = (f[1], -f[0], 0); k = math.hypot(*r); r = [v/k for v in r]; u = (r[1]*f[2]-r[2]*f[1], r[2]*f[0]-r[0]*f[2], r[0]*f[1]-r[1]*f[0])
+    d = [a-b for a, b in zip(p, eye)]; x, y, z = (sum(a*b for a, b in zip(d, v)) for v in (r, u, f)); return math.degrees(math.atan2(x, z)), math.degrees(math.atan2(y, z))
+def in_view(eye, aims, load):
+    """The best resting place for the eye on the control: (worst share of the half picture, 1 is the edge; aim; angles)."""
+    best = None
+    for a in aims:
+        v = [frame_of(eye, a, p) for p in load]; w = max(max(abs(x)/53.7, abs(y)/37.5) for x, y in v); best = min(best, (w, a, v)) if best else (w, a, v)
+    return best
+def moving(s=1):
+    """What moves while each control is worked, at the start, on the way and at the end: {step: (control, points)}. Step 20 starts overhead, so only its second half is asked."""
+    o = lambda p: (s*p[0], p[1], p[2]); el = lambda e, B, a: o(at((.43, 0, -e), B, a)); foot = lambda B: (.30*s, 1.07*math.sin(math.radians(raising(B)[0])), B-1.07*math.cos(math.radians(raising(B)[0])))
+    return {"4 haul the bone up": ("chain", [foot(1.5), foot(2.35), foot(3.0), (0, .46, 3.0)]), "8 haul up to work": ("chain", [(.4*s, .4, 1.34), (.4*s, .4, 2.84)]), "13 oil up and down": ("press", [el(4.23, B2, 90), el(4.23, B2, 100), (.67*s, .2, B2-2.75)]),
+            "19 haul to the top": ("chain", [el(6, B2, 90), el(6, 6., 90), (.67*s, .2, B2-2.75)]), "20 let it sink straight": ("press", [el(6, B3, a) for a in (20, 10, 0)])}
+def views():
+    """The arm in the picture while the eye rests on the control. Returns the number of steps that fail."""
+    bad = 0; print("The moving joint in the picture with the eye on the control (1.00 is its edge, at most 0.95)")
+    for s in (1, -1):
+        for name, (kind, load) in moving(s).items():
+            eye = (*LAYOUT["stand" if kind == "chain" else "press"], EYE); aims = [(*LAYOUT["chain"][0], h) for h in GAZE] if kind == "chain" else [button("Down"), button("Up")]
+            w, a, v = in_view(eye, aims, load); bad += w > .95; print(f"  {'ok ' if w <= .95 else 'BAD'} {name+' ('+arm_name(s)+' arm)':40} {w:.2f}  "+", ".join(f"{x:+.0f}/{y:+.0f}" for x, y in v))
+    return bad
 def step():
     f = box(-1.66, -.84, -1.80, -.65, .43, .51, DEEP)+box(-1.66, -.84, -.67, -.62, .45, .515, YEL)+[q for x in (-1.61, -.94) for y in (-1.75, -.75) for q in box(x-.0, x+.10, y-.05, y+.05, .02, .43, SLATE)]
     for i in (1, 2): f += box(-1.66, -.84, -.65+.36*(i-1), -.65+.36*i-.02, .51-.17*i-.04, .51-.17*i, DEEP)+box(-1.66, -.84, -.65+.36*i-.04, -.65+.36*i, .51-.17*i-.045, .51-.17*i+.005, YEL)
@@ -234,30 +271,30 @@ def steps(s=1):
     return [
     ("2 roll the bone in", lambda: RIG(B_LOAD, 90, 80, 90)+cart(.65)+move(m(lying()), (0, .6, 0)), (0, 3.45), 0, [(.25, 2.85, 1.04)], [(0, .10, B_LOAD+.40)]),
     ("3 close the jaws", lambda: RIG(B_LOAD, 90, 80, 90)+cart(.05)+m(lying()), (1.50, .50), 0, [(.60, .05, B_LOAD+.30)], [(.30, .30, B_LOAD+.16)]),
-    ("4 haul the bone up", lambda: RIG(2.35, lean)+cart(.05)+move(m(P.rotx(bone(), 0, 0, lean)), (0, 0, 2.35)), (1.35, -.40), 0, [(1.157, -1.215, 1.4)], [foot]),
+    ("4 haul the bone up", lambda: RIG(2.35, lean)+cart(.05)+move(m(P.rotx(bone(), 0, 0, lean)), (0, 0, 2.35)), LAYOUT["stand"], 0, [(*LAYOUT["chain"][0], 1.4)], [foot]),
     ("5 pull the cart away", lambda: RIG(B1)+cart(.05)+A(["bone"], B1), (0, 2.85), 0, [(.25, 2.25, 1.04)], O((.10, .25, B1-1.56))),
     ("6 motors, ring: outer side", lambda: RIG(B1)+A(["bone", "motors", "ring"], B1), L(1.20, .60), 0, [r(.58, 10, B1, 1.66), r(.58, 80, B1, 1.66), r(.38, 305, B1, 1.42)], []),
     ("6 motors, ring: inner side", lambda: RIG(B1)+A(["bone", "motors", "ring"], B1), L(-1.10, .75), 0, [r(.58, 170, B1, 1.66), r(.41, 145, B1, 1.42), r(.42, 200, B1, 1.0)], []),
     ("6 motors, ring: from the step", lambda: RIG(B1)+A(["bone", "motors", "ring"], B1), (-1.15, -.95), .51, [r(.58, 260 if s > 0 else 280, B1, 1.66), r(.41, 225, B1, 1.42)] if s > 0 else [r(.58, 280, B1, 1.66)], []),
     ("7 capstan, one end", lambda: RIG(B1)+A(["bone", "motors", "ring"], B1)+m(capstan(B1, 50)), L(1.35, .85), 0, [r(1.30, 50, B1, 1.66)], [r(.58, 30, B1, 1.66)]),
     ("7 capstan, other end", lambda: RIG(B1)+A(["bone", "motors", "ring"], B1)+m(capstan(B1, 130)), L(-.72, 1.55), 0, [r(1.30, 130, B1, 1.66)], [r(.58, 110, B1, 1.66)]),
-    ("8 haul up to work", lambda: RIG(4.0)+A(RINGED[:3], 4.0), (1.35, -.40), 0, [(1.157, -1.215, 1.5)], [r(.58, 340 if s > 0 else 200, 4.0, 1.66)]),
+    ("8 haul up to work", lambda: RIG(4.0)+A(RINGED[:3], 4.0), LAYOUT["stand"], 0, [(*LAYOUT["chain"][0], 1.5)], [r(.58, 340 if s > 0 else 200, 4.0, 1.66)]),
     ("9 lower bone, bolts from below", lambda: RIG(B2)+A(RINGED, B2), L(1.25, .60), 0, [r(.40, 30, B2, 1.745), r(.40, 60, B2, 1.745)], []),
     ("9 the same, inner side", lambda: RIG(B2)+A(RINGED, B2), L(-1.25, .60), 0, [r(.40, 150, B2, 1.745)], []),
     ("10 roll the forearm in", lambda: RIG(B2)+A(ELBOW, B2)+cart(-.45, False), (0, 2.45), 0, [(.25, 1.80, 1.04)], O((.30, .44, B2-2.74))),
     ("11 draw the axles in", lambda: RIG(B2)+A(ELBOW, B2)+cart(-.45, False), (1.55, .40), 0, [(.67, .20, B2-2.75), (.67, .554, B2-3.104)], []),
     ("12 rams, upper pins, hoses", lambda: RIG(B2)+A(ELBOW+["rams"], B2)+cart(-.45, False), (1.30, -.15), 0, [(.44, -.42, B2-1.86)], []),
     ("12 the same from the step", lambda: RIG(B2)+A(ELBOW+["rams"], B2)+cart(-.45, False), (-1.05, -1.05), .51, [(-.44, -.42, B2-1.86), (-.12, -.48, B2-2.0)], []),
-    ("13 oil up and down", lambda: RIG(B2)+A(ELBOW+["rams"], B2, 100)+cart(-.45, False), (1.55, -.35), 0, [(1.80, -1.20, .95), (1.80, -.98, .99)], [(.67, .20, B2-2.75), at((.43, 0, -4.23), B2, 100)]),
+    ("13 oil up and down", lambda: RIG(B2)+A(ELBOW+["rams"], B2, 100)+cart(-.45, False), LAYOUT["press"], 0, [button("Down"), button("Up")], [(.67, .20, B2-2.75), at((.43, 0, -4.23), B2, 100)]),
     ("14 upper shells: outer side", lambda: RIG(B2)+A(CLAD, B2), L(1.45, .50), 0, O((.62, .10, B2-1.90), (.62, .10, B2-2.45)), []),
     ("14 upper shells: front", lambda: RIG(B2)+A(CLAD, B2), L(.95, 1.35), 0, O((.35, .59, B2-1.90), (0, .59, B2-2.30)), []),
     ("14 upper shells: back, from the step", lambda: RIG(B2)+A(CLAD, B2), (-1.05, -1.25), .51, [(-.40, -.59, B2-1.95), (-.62, -.1, B2-2.4)], []),
     ("15 pull the tray down", lambda: RIG(B2)+A(CLAD, B2)+move(m(P.bend(tray(.45), 90)), (0, 0, B2)), L(1.20, 1.60), 0, O(at((.52, .75, -4.0), B2, 90)), O(at((.30, .28, -4.225), B2, 90))),
     ("16 cooler, wrist and hand", lambda: RIG(B2)+A(LIMB+["hand"], B2, 90, (0, 0, 0)), L(1.35, 3.45), 0, O(at((.95, .1, -4.6), B2, 90), at((.60, 0, -6.1), B2, 90), at((.27, .42, -6.9), B2, 90), at((.27, -.42, -6.9), B2, 90)), []),
     ("17 forearm shells, latches", lambda: RIG(B2)+A(LIMB+["hand", "shells"], B2, 90, (0, 0, 0)), L(1.65, 1.60), 0, O(*[at(p, B2, 90) for p in LATCH]), []),
-    ("18 glove", lambda: RIG(B2)+A(LIMB+["hand", "shells", "tie"], B2, 90, HALF)+glove(-1)+glove(1), L(-1.72, 4.95), 0, O((-GLOVE[0], GLOVE[1], 1.15)), O(at((-.30, .70, -6.86), B2, 90), at(tip(0), B2, 90), at(tip(3), B2, 90))),
-    ("19 haul to the top", lambda: RIG(6.5)+A(ALL, 6.5), (1.35, -.40), 0, [(1.157, -1.215, 1.5)], O((.62*s, 0, 6.5-2.2), at((1.08*s, 0, -4.2), 6.5, 90)) if s > 0 else [(.62, 0, 6.5-2.2), at((.93, 0, -4.2), 6.5, 90)]),
-    ("20 let it sink straight", lambda: RIG(B3)+A(ALL, B3, 45), (1.55, -.35), 0, [(1.80, -1.20, .95)], [(.67, .2, B3-2.75), at((1.08 if s > 0 else .93, 0, -4.2), B3, 45)]),
+    ("18 glove", lambda: RIG(B2)+A(LIMB+["hand", "shells", "tie"], B2, 90, HALF)+glove(-1)+glove(1), L(-2.18, 4.90), 0, O((-GLOVE[0], GLOVE[1], 1.15)), O(at((-.30, .70, -6.86), B2, 90), at(tip(0), B2, 90), at(tip(3), B2, 90))),
+    ("19 haul to the top", lambda: RIG(6.5)+A(ALL, 6.5), LAYOUT["stand"], 0, [(*LAYOUT["chain"][0], 1.5)], O((.62*s, 0, 6.5-2.2), at((1.08*s, 0, -4.2), 6.5, 90)) if s > 0 else [(.62, 0, 6.5-2.2), at((.93, 0, -4.2), 6.5, 90)]),
+    ("20 let it sink straight", lambda: RIG(B3)+A(ALL, B3, 45), LAYOUT["press"], 0, [button("Down")], [(.67, .2, B3-2.75), at((1.08 if s > 0 else .93, 0, -4.2), B3, 45)]),
     ("21 open the jaws, from the crane's deck", lambda: RIG(B3)+A(ALL, B3, 0)+rigging(s), (DECK_X, 0), B3+DECK_H, [(.95, .30, B3+.30), (.60, .30, B3-.05)], [(.45, .10, B3-.22)]),
     ]
 # ---- lift gear. Boxes are x0,x1,f0,f1,h0,h1 relative to the shoulder centre. ----
@@ -473,6 +510,7 @@ def checks():
         r = max(math.dist(e, p) for p in need); up = max(need, key=lambda p: abs(p[2]-e[2])); a = math.degrees(math.atan2(up[2]-e[2], math.dist(up[:2], e[:2])))
         v = [seen(e, p, T) for p in need]; w = [seen(e, p, T) for p in see]; b = body((x, y), solid, fl); ok = r <= REACH and all(v) and all(w) and b >= TIGHT; bad += not ok
         print(f"  {'ok ' if ok else 'BAD'} {name:50} stand ({x:5.2f}, {y:5.2f}) reach {r:.2f} look {a:+3.0f}  sees {sum(v)}/{len(v)} parts, {sum(w)}/{len(w)} load  room {b:.2f}")
+    bad += views()
     fixed = pts(frame()+step()+driver())
     print("Surface sample gaps capped at 0.10 m")
     def gap(label, distance, minimum=.02):
@@ -551,7 +589,7 @@ def checks():
     line = [(-.24, y, z/20) for y in (1.13, -1.05) for z in range(21,145)]; gap("Lines at tie bar ends", room(line, fixed+pts(carriage(B_TOP)+head(B_TOP)+arm([w for w in ALL if w != "tie"], B_TOP, 0))))
     gap("Jaws opening under fork", min(room(pts([q for q in head(0, 0, o) if max(p[2] for p in q[0]) <= .001-JAW[0]]), pts(carriage(0))) for o in range(0, 81, 10)))
     man = lambda g, s: (1.35*math.cos(math.radians(g))+s*.45*math.sin(math.radians(g)), 1.35*math.sin(math.radians(g))-s*.45*math.cos(math.radians(g))); print("Capstan walk, bar at 50 to 130 degrees, either side of the bar: room %.2f; 80 in and 60 back is %.1f m" % (min(body(man(g, s), fixed) for g in range(50, 131, 5) for s in (1, -1)), 1.4*math.radians(140)))
-    print("Uprights 1:%.0f, carriage top %.2f under the crown at 8.50, floor %.2f x %.2f, top %.2f" % (8.44/.36, B_TOP+.58, 3.65, 2.55+4.70, 8.86)); print("BAD: %d" % bad if bad else "all stands ok"); return bad
+    print("Uprights 1:%.0f, carriage top %.2f under the crown at 8.50, floor %.2f x %.2f, top %.2f" % (8.44/.36, B_TOP+.58, PLATE[1][1]+GLOVE[0]+.0925, 2.55+4.70, 8.86)); print("BAD: %d" % bad if bad else "all stands ok"); return bad
 if __name__ == "__main__":
     if "pictures" in sys.argv: import mast_pictures; mast_pictures.main()
     else: sys.exit(1 if checks() else 0)
