@@ -1,6 +1,6 @@
 # The hall floor's budget
 
-Proposed on 29 December 2026. **Nothing here is built or run in the game.** Hall metres, x east, z towards the gantry. An island is one free-standing thing, or several that touch. Limit: 65, plus 2 for the chest lift, so 67; 10 narrow gaps.
+Accepted as the direction on 29 December 2026; the user is still asked about moves 1, 2, 3 and 6. **Nothing here is built or run in the game.** Hall metres, x east, z towards the gantry. An island is one free-standing thing, or several that touch. Limit: 65, plus 2 for the chest lift, so 67; 10 narrow gaps.
 
 ![The hall today and planned](floor-budget.jpg)
 
@@ -92,5 +92,7 @@ Then, each with its own packet:
 ## Proof
 
 The counts come from the game's own collision shapes, taken from a new game and moved on paper with the same method. That paper count gives the game's 67 and 10 today, and WS3's 68 and 69 with the arm floor.
+
+**During play** the limit guards nothing: it counts a new game only. In the game today the stages start with 68 (hip delivery), 71 (left calf) and 66 (chest base). Later stages aren't counted.
 
 Not proven: every crane ride to the moved rest and rack, the cradle's ride platform beside the lifting frames, walking, reach to the kit table from one side only, and the look.

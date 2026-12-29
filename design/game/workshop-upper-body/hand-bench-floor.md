@@ -17,8 +17,8 @@ Settled on 29 December 2026, not in the game yet. Apply it after `BPI4` and `L8`
 | Its two handles | – | Out to x 22.32 and 24.26, only above 1.45 m |
 | Guard on workbench 4's end | – | x 22.29–22.405, z 1.35–2.15, 0.80 high |
 | Its lane, kept clear | – | x 22.405–24.175, z −1.82–3.5 |
-| East glove stand | – | Middle x 24.9975, z −1.03; all of it inside 0.195 across |
-| West glove stand | – | Middle x 21.5825, z −0.67; the view is still to check |
+| East glove stand | – | Middle x 24.9975, z −0.53, by [the glove's page](../rig-redesign/mast_glove.md) from `08f44058`; all of it inside 0.185 across |
+| West glove stand | – | Middle x 21.5825, z −0.53, worn from its west side, by the same page. The older places under "No rule changes" are out |
 | Mast's button post | – | Middle x 22.04, z −5.70, joined to the mast's right foot |
 
 Workbenches 3 and 4 go **0.91 m** west, z unchanged. Workbenches 1 and 2 stay.
