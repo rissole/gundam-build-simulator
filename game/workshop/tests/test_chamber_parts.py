@@ -25,8 +25,8 @@ class ChamberParts(unittest.TestCase):
 
     def test_stock_and_seats(self):
         stock = {i["instance_id"]: i for i in self.doc["items"]}
-        self.assertEqual(len(stock), 286)
-        self.assertEqual(len(self.doc["items"]), 286)
+        self.assertEqual(len(stock), 318)
+        self.assertEqual(len(self.doc["items"]), 318)
         self.assertEqual(len(self.doc["parts"]), 46)
         self.assertEqual({i["kind"] for i in stock.values()}-self.doc["parts"].keys(), {"h-06016", "h-08025"})
         fitted = set()
@@ -61,10 +61,11 @@ class ChamberParts(unittest.TestCase):
             self.assertEqual(parent["location"], f"support:chamber_bed_{unit}")
             self.assertEqual(self.doc["supports"][f"chamber_bed_{unit}"]["assembly_ids"], [parent["id"]])
             self.assertEqual(assembly["slots"].keys(), set(assembly["milestones"]["ready"]))
-            self.assertEqual(len(assembly["slots"]), 106)
-            pages = [p for p in self.reg["order"] if p["sub"]=="chamber" and p["unit"]==unit and p["page"] in ("c3","c4","c5","c6","c7","c8","c9","c10","c11","c12","c13","c14")]
+            self.assertEqual(len(assembly["slots"]), 123)
+            self.assertEqual(len(assembly["milestones"]["valved"]), 106)
+            pages = [p for p in self.reg["order"] if p["sub"]=="chamber" and p["unit"]==unit and p["page"] in ("c3","c4","c5","c6","c7","c8","c9","c10","c11","c12","c13","c14","c15")]
             # The swirler of c7 is a build of its own, lowered in on c8's page.
-            self.assertEqual([step["title"] for step in assembly["manual"]], [p["title"] for p in pages if p["page"]!="c7"])
+            self.assertEqual([step["title"] for step in assembly["manual"]], [p["title"] for p in pages if p["page"]!="c7"]+["Chamber rings"])
             self.assertEqual(assembly["milestones"]["lined"], [parent["base"]]+[uid for step in assembly["manual"][:4] for uid in step["slots"]])
             # What goes in whole: the jacket and the liner with their seals on, then the swirler.
             for step, planned, name in zip(assembly["manual"][2:5], (pages[2:3], pages[3:4], pages[4:6]), ("jacket", "liner", "swirler")):
@@ -122,6 +123,17 @@ class ChamberParts(unittest.TestCase):
             self.assertEqual(sub["valve"]["turns"], sub["manual"][0]["slots"])
             self.assertFalse(fitted & set(wanted))
             fitted.update(wanted)
+            # Turned over whole, then its finished rings by crane and sixteen screws up into them.
+            over, rings_on = assembly["manual"][11:]
+            self.assertEqual(over["slots"], [])
+            self.assertEqual(rings_on["slots"], ["ring"]+pages[12]["slots"])
+            self.assertEqual(assembly["slots"]["ring"]["assembly"], f"booster_ring_{unit}")
+            self.assertEqual(len(pages[12]["slots"]), 16)
+            self.assertTrue(all(assembly["slots"][uid]["requires"] == ["ring"] for uid in pages[12]["slots"]))
+            self.assertFalse(fitted & set(pages[12]["slots"]))
+            fitted.update(pages[12]["slots"])
+            for trip in (f"chamber_over_{unit}", f"rings_over_{unit}"):
+                self.assertIn(trip, json.loads((GAME/"assets/workshop-layout.json").read_text())["crane"]["order"])
             pages = pages[:2]
             for index, (step, planned) in enumerate(zip(assembly["manual"], pages)):
                 seats = step["slots"] if index else [parent["base"]] + step["slots"]
@@ -155,7 +167,7 @@ class ChamberParts(unittest.TestCase):
         for model, filename in self.doc["models"].items():
             glb, _ = read(GAME / filename.removeprefix("res://"))
             nodes[model] = {n.get("extras", {}).get("instance_id") for n in glb["nodes"]}
-        self.assertEqual(len(self.doc["sources"]), 286)
+        self.assertEqual(len(self.doc["sources"]), 318)
         for uid, source in self.doc["sources"].items():
             self.assertEqual(source, self.reg["sources"][uid])
             self.assertIn(source["node"], nodes[source["model"]])

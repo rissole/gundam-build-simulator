@@ -434,7 +434,7 @@ func move_assembly(id: String, location: String) -> String:
 	if definition.get("crane_when_ready",false) and milestone(id,"ready"):
 		return Refusal.use("crane")
 	if location.begins_with("station:") and definition.get("crane_when_ready",false) and definition.has("only_station") and location != "station:"+definition.only_station:
-		return "Use Workbench 2"
+		return "Use "+str(definition.get("own_bench","Workbench 2"))
 	if assemblies[id].location == "fixture":return "Can't be moved"
 	if assemblies[id].location.begins_with("support:") or definitions.assemblies[assemblies[id].definition].get("carry_class","") == "equipment":
 		var on: String = assemblies[id].location.trim_prefix("support:") if assemblies[id].location.begins_with("support:") else ""

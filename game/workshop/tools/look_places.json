@@ -2900,6 +2900,42 @@
    "hud": "play"
   },
   {
+   "id": "chamber-over",
+   "title": "The first chamber turned over on its guide vanes, its rings level on Workbench 4",
+   "stage": "booster_turnover",
+   "page": "Chamber rings",
+   "row": 2,
+   "feet": [
+    3.0,
+    0,
+    3.6
+   ],
+   "look": [
+    3.0,
+    1.1,
+    2.05
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "chamber-rings-on",
+   "title": "The chamber's rings on the flare, the screws' places lit under it",
+   "stage": "booster_turnover",
+   "page": "Chamber rings",
+   "row": 9,
+   "feet": [
+    3.0,
+    0,
+    3.4
+   ],
+   "look": [
+    3.0,
+    1.4,
+    2.05
+   ],
+   "hud": "play"
+  },
+  {
    "id": "chamber-swap",
    "title": "The second flare as its stage loads, a finished chamber on offer",
    "stage": "booster_chamber_second",

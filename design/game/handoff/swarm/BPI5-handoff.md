@@ -1,6 +1,6 @@
 # BPI5 booster chambers: handoff
 
-Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645d65`. Pages c1 to c6 are done and reviewed; c7 to c14 are built (below).
+Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645d65`. Pages c1 to c6 are done and reviewed; c7 to c15 are built (below).
 
 ## From c7 to the chamber's end
 
@@ -14,11 +14,11 @@ Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645
 | 3 | c12 Mounting ring | 17 | Elbows and leads in the notches, ring over them, guide vanes driven with the mallet | Nothing |
 | 3 | c13 Fuel and hot gas | 12 | Tap and sensor screwed in, nuts and copper rings loose, pipes pushed in, nuts tightened | Nothing |
 | 4 | c14 Main valve | 10 | Valve built on the low bed, its disc swung open by hand; then over the elbow, staple, actuator | Nothing |
-| 4 | c15 Turn it over | 16 | Crane turns the chamber, then brings the wedge pair | Both lifting frames and the turn button on the crane ([WB4](../../workshop-upper-body/WB4.md)), six small pads per flare, the flare's two paint marks |
+| 4 | c15 Turn it over | 16 | Crane turns the chamber, then brings the wedge pair turned over; sixteen screws from below | The flare's two paint marks aren't used: the frame finds its own way round |
 
 - **Shelves:** every number has its place kept in aisle 8 by WB3's plan. No limit goes up.
 - **Order:** all of chamber 1 first, then chamber 2, which its Swap finishes in one go, as in `chamber.md`. Each slice gets its own stage, so c7 can be played without building c3 to c6, and chamber 2 gets a stage where the Swap shows at once.
-- **Agreed with the coordinator:** "Booster chambers" still starts in the picker and ends on a finished page; the checklist's items get their new stage, step and title in the same commit; the Swap glows on the second chamber when its stage loads. The frames, pads and paint marks for c15 are being modelled. The turn button is ours: the kit's hold button, and say so before slice 4 if the platform's panel has no room.
+- **Agreed with the coordinator:** "Booster chambers" still starts in the picker and ends on a finished page; the checklist's items get their new stage, step and title in the same commit; the Swap glows on the second chamber when its stage loads. The turning frames come with the hook; none is parked on the floor. The second chamber's Swap finishes all of it, c15 included.
 
 ## Injector pages: c7 to c9 of chamber 1, and chamber 2's own stage
 
@@ -55,12 +55,24 @@ Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645
 
 ## Main valve: c14
 
-- Stage "Booster main valve" (`booster_valve`), starts with both pipes on. The milestone is `piped`. The second chamber now has 17 steps.
+- Stage "Booster main valve" (`booster_valve`), starts with both pipes on. The milestone is `piped`. The second chamber has 19 steps with c15.
 - **Two pages, not one.** On the chamber the bore is at eye level, so the disc can't be seen there. The valve is a build of its own (`booster_valve_1/2`): body, spindle, disc and two screws on the low bed, on the crossover pipes' places, where the player looks down into the bore. All workbench stands are taken in this stage.
 - **The disc** (`scripts/chamber_valve.gd`): E held and dragged swings it, either way round. It stays where it is let go; within the last twentieth it stands edge-on, and let go there it is open. Saved as `open` and `made`.
 - A valve that hasn't been opened is refused at the elbow: "Open the valve disc". A supplied or swapped valve is open (`finish()`).
 - The staple goes in from the engine's axis, under the actuator, so both are seen from the bed's far long side.
 - Test: `chamber_valve_test`; cue case `cue_booster_valve`.
+
+## Turn it over: c15
+
+- Stage "Booster turnover" (`booster_turnover`), starts with the main valve on. Two pages: "Turn it over" (a crane trip) and "Chamber rings" (the rings level on their stand, a crane trip, sixteen screws). The milestones are `valved` (up to the valve), `ringed` (the rings landed) and `ready`.
+- **Four trips** in `chamber_crane.py turning_tasks()`: `chamber_over_1/2`, `rings_over_1/2`. The chamber lands where it stood, on six guide pads (`chamber_storage.py GUIDES`), on a second support `chamber_bed_over_1/2`.
+- **The frames** (`scripts/chamber_frames.gd`, WM2's models): a crane participant that is rig adapter, receiver and, for the chamber, source. Everything it draws follows from the load's pose, so nothing of it is saved. Empty, it hangs folded and high under the hook (`reel`), opens on the way down, grips once the magnets are on, and the hook waits for it on both ends ("Wait for the frame").
+- **The button** is the kit's `press` on a post on the platform's free corner; its collision goes along with the platform. It turns the load only over a least height (`clear`) and sweeps every step. The crane asks its adapter four new things, all with empty defaults in `guided_receiver.gd`: `hanging`, `empty_hook_error`, `turning_target`, `turn_ready`.
+- **The rings' stand** swings its arm into the frame's gap once the finished rings are caught level (`ring_stand.gd FETCHED`); from the player's left the collar would come down through it.
+- **The screws' holes** are 1.47 m up under the flare. From beside the bed or a pace along it, twelve show standing; the four at the outer end only from a crouch. The holes are all round, so a turn of the chamber wouldn't change that.
+- **"Crouch" and "Stand up"** instead of "Can't see from here" come from swarm/L8 (`targeting.gd crouch_first`), "Stand up" is new here.
+- **The Swap** (`chamber_build.gd _swap`) is offered on the bare flare and on a chamber built up to its valve, not while the crane is down on it. It leaves the chamber on `chamber_bed_over_2`. An offer beside a page's own control glows without the arrow (`manual_offers`, `equipment.gd`).
+- Tests: `chamber_turnover_test` flies both trips; `chamber_rings_on_test`; `chamber_swap_built_test`; stage saves `booster_over` and `booster_valved` (`tests/kit/stage_recipes.gd`); cue case `cue_booster_turnover`.
 
 ## Slice three: pages c5 and c6 of both chambers
 
@@ -115,10 +127,6 @@ Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645
 - The flare's three shelves add 76 right picks of 84 looks to aisle 8. Looked at one by one, all 273 other shelves answer as on main.
 - Flares aren't stock: they are counted as `parents` of `chamber.json` in `robot_content_test`, `core_parts_test`, `parts_hall_test` and `review_rules.py`. Later parents need nothing more.
 - `chamber_haul_test` walks both wide rings from aisle 8. The parts trolley parks across WB3's way at z -0.22, so the walk goes west at z 0.5.
-
-## Next: c12
-
-Page 12 in `design/torso/backpack/parts/chamber.md`. Each new page adds its slots after the crossover pipes'.
 
 ## Dead ends
 

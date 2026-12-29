@@ -261,6 +261,9 @@ ROUTINE = (
     'chamber_casing_test',  # The first chamber's air casing, its band drawn shut, and both crossover pipes by hand, their seals rolled on at the bed.
     'chamber_pipes_test',  # The first chamber's mounting ring, its guide vanes knocked home, and both pipes by hand, their nuts wound tight, one half wound over a load.
     'chamber_valve_test',  # The first chamber's main valve: its disc screwed in at the bed and swung open by hand, half way over a load, then the valve on the fuel elbow with staple and actuator.
+    'chamber_turnover_test',  # The first chamber turned over by crane and its rings after it, with the rider's keys and the platform's held button; not turned, neither lands.
+    'chamber_rings_on_test',  # The chamber rings turned level with R for the crane, and their sixteen screws from the floor, the hidden ones crouched.
+    'chamber_swap_built_test',  # The second chamber built by hand up to its valve, and swapped for the finished one on the page that turns it over.
     'chamber_finished_test',  # The second chamber's stage as it loads: its Swap lit and arrowed to, then pressed.
     'chamber_injector_test',  # The first chamber's air swirler, injectors and igniters by hand; the bare swirler and the early plate refused.
     'pump_carry_test',
@@ -375,6 +378,9 @@ STAGED = {
     'chamber_casing_test': 'booster_casing',
     'chamber_pipes_test': 'booster_pipes',
     'chamber_valve_test': 'booster_valve',
+    'chamber_turnover_test': 'booster_turnover',
+    'chamber_rings_on_test': 'booster_over',
+    'chamber_swap_built_test': 'booster_valved',
     'chamber_finished_test': 'booster_chamber_second',
     'chamber_ride_test': 'booster_rings',
     'chamber_wedge_test': 'booster_rings',
@@ -619,6 +625,7 @@ CUE_WALKS = {
     'cue_booster_casing': 'booster_casing',
     'cue_booster_pipes': 'booster_pipes',
     'cue_booster_valve': 'booster_valve',
+    'cue_booster_turnover': 'booster_turnover',
     'cue_booster_chamber_second': 'booster_chamber_second',
     'cue_booster_bands': 'booster_bands',
     'cue_booster_pumps_1': 'booster_pumps:1:7',

@@ -182,7 +182,7 @@ def ring(reg, unit, pages, profiles):
     if unit == 2:
         build["behind"] = "booster_ring_1"
     assembly = dict(title=build["label"],carry_class="two_hand",interaction="components",
-                    root_slot=root,frame_source=root,work_locations=["station"],only_station="prep"+str(8+unit),crane_when_ready=True,
+                    root_slot=root,frame_source=root,work_locations=["station"],only_station="prep"+str(8+unit),crane_when_ready=True,own_bench="Workbench 4",
                     milestones=dict(pilot=ids[:8],ready=ids),slots=slots,manual=manual,
                     station_hold=dict(rotation_degrees=[90,0,0],position=[0,0,0]),handling=dict(distance=1.1),
                     ring_catch=dict(groups=groups,task=task))

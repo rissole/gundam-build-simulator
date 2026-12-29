@@ -9,7 +9,8 @@ var crouch_on := false
 var _arriving := false
 ## Keys a control was worked with, ignored until they and E are up (ignore_until_up).
 var _worked: Array = []
-## The eye's height over the feet, crouched.
+## The eye's height over the feet, standing and crouched.
+const EYE = 1.63
 const CROUCHED_EYE = 0.93
 const MOVE_KEYS = [KEY_W,KEY_A,KEY_S,KEY_D]
 
@@ -132,7 +133,7 @@ func update_crouch(wants_crouch: bool, delta: float) -> void:
 	game.crouched = wants_crouch
 	game.player_collision.shape.height = 1.0 if game.crouched else 1.7
 	game.player_collision.position.y = 0.51 if game.crouched else 0.86
-	game.camera.position.y = move_toward(game.camera.position.y,CROUCHED_EYE if game.crouched else 1.63,delta*4.5)
+	game.camera.position.y = move_toward(game.camera.position.y,CROUCHED_EYE if game.crouched else EYE,delta*4.5)
 
 ## Rope movement uses the same capsule and collision mask as walking. No pose
 ## assignment, platform carrying or hand-load exception is involved.

@@ -61,7 +61,10 @@ func perform(owner: String, objective: Dictionary, crane: WalkMachine) -> void:
 	# Bench controls prove each stop against its own build. Their unmatched
 	# effect ("unproven") must never enter the state reported by the walker:
 	# that would let the first pull tick both stands' untaken level stops.
-	var benches := {"chamber_build":"chambers","chamber_valve":"valves","ring_catch":"rings","pump_drive":"pumps","band_handle":"bands","engine_crank":"engines"}
+	var benches := {"chamber_build":"chambers","chamber_valve":"valves","ring_catch":"rings","pump_drive":"pumps","band_handle":"bands","engine_crank":"engines","chamber_frames":"loads"}
+	# A chamber's rings turned level for the crane are the frames' to prove (chamber_frames.gd).
+	if machine_id == "ring_catch" and effect_objective.command == "lift":
+		walker = game.equipment.get_equipment("chamber_frames");machine_id = "chamber_frames";effect_objective = {"command":"level"}
 	if benches.has(machine_id):
 		walker.real.get(benches[machine_id])[owner].made[str(effect_objective.command)] = true
 		walker.state = walker.real.manual_state()
@@ -111,6 +114,7 @@ func run() -> void:
 	var chambers := machine(preload("res://scripts/chamber_build.gd"),"chamber_build")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("chamber"):chambers.real.chambers[owner]={"made":{},"drawn":{},"spec":game.runtime.definition(owner).chamber}
+	machine(preload("res://tests/kit/manual_frames.gd"),"chamber_frames").real.setup(game)
 	var valve := machine(preload("res://scripts/chamber_valve.gd"),"chamber_valve")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("valve"):valve.real.valves[owner]={"made":{}}

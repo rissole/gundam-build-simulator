@@ -25,11 +25,12 @@ func run() -> void:
 		if entries.is_empty():break
 		await aim("beside the low bed, at the flare's wide end",entries[0].point,feet)
 		expect(aimed("equipment","action","swap:"+SECOND) and key_line() == "E Swap","the swap is offered from z %.2f: %s '%s'"%[z,told(),key_line()])
-		driver.look(flare.global_position+Vector3(-1.0,.35,0))
-		await frames(6)
-		var guide: Node = game.manual_control_guidance
-		expect(game.assembly_node(SECOND) in guide.visible_controls,"it glows beside the bed: "+str(guide.visible_controls))
-		expect(guide.marked != game.assembly_node(SECOND),"but the arrow shows the way to the crane: "+str(guide.marked))
+	# Not looked at, and a step back from the bed.
+	await aim("a step back from the low bed",flare.global_position+Vector3(-.9,.2,0),Vector3(flare.global_position.x,.025,SOUTH+1.4))
+	await frames(6)
+	var guide: Node = game.manual_control_guidance
+	expect(game.assembly_node(SECOND) in guide.visible_controls,"it glows: "+str(guide.visible_controls))
+	expect(guide.marked is Node3D and guide.marked != game.assembly_node(SECOND),"but the arrow shows the way to the crane: "+str(guide.marked))
 	await aim("beside the low bed, at the flare's wide end",game.equipment.get_equipment("chamber_build").controls()[0].point,Vector3(flare.global_position.x,.025,SOUTH+.45))
 	game.hud.toast_time = 0
 	driver.tap(KEY_E);await frames(6)

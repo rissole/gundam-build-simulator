@@ -6,6 +6,7 @@ class ConnectionEquipment extends Equipment:
 class ConnectionFixture extends Fixture:
 	var foot: Node3D
 	var prepared_flags = {}
+	var crouched := false
 	var completed_flags = {}
 	func equipment_access_error(_owner):return ""
 	func interactable_assembly(_owner):return true
@@ -93,6 +94,17 @@ func run():
 		game.camera.global_position = Vector3(-.25,at[0],1.6)
 		if at[0] == 2.0:ledge_box.size.y = 2.0;await frames(2)
 		expect(game.targeting.press_error() == at[1],"Hidden from an eye %.2f m up, a press says %s: %s"%[at[0],at[1],game.targeting.press_error()])
+	# The other way round: crouched, too low for a place that standing up reaches and shows.
+	game.crouched = true;frame.position.y = 1.63;ledge.position.y = 1.28;ledge_box.size.y = .1
+	await frames(2)
+	for at in [[1.6,"Stand up"],[1.92,"Stand up"],[2.4,"Get closer"]]:
+		game.target.point = Vector3(-.25,1.63,0);game.camera.global_position = Vector3(-.25,.93,at[0])
+		expect(game.targeting.press_error() == at[1],"Crouched %.2f m off, a press says %s: %s"%[at[0],at[1],game.targeting.press_error()])
+	ledge.position = Vector3(0,1.28,1.92);ledge_box.size.z = .4
+	game.camera.global_position = Vector3(-.25,.93,1.92)
+	await frames(2)
+	expect(game.targeting.press_error() == "Get closer","With no room to stand up it doesn't say so: "+game.targeting.press_error())
+	game.crouched = false
 	ledge.free();frame.position.y = 0
 	await frames(2)
 	# Proxy leniency cannot look through actual thick receiver material.

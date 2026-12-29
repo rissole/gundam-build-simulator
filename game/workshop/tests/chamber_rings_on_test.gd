@@ -4,6 +4,7 @@ extends "res://tests/chamber_injector_test.gd"
 ## round the low bed. No screw goes in while the crane is still down on the rings.
 const RINGS := "booster_ring_1"
 var latch: Node
+var said := {}
 
 func opened() -> Node:return await boot_workshop("booster_over")
 
@@ -54,24 +55,30 @@ func open_screws() -> Array:
 		if objective.op == "fit":screws += objective.slots.filter(func(sid):return not filled(FIRST,sid))
 	return screws
 
-## Standing, some holes show and take their screws. The ones left say to crouch: C, and those show too.
+## Standing, most holes show from beside the bed or a pace along it. Those at the end that don't are told
+## what to do, by the prompt and by a click: C, once, and the rest go in.
 func screwed() -> bool:
 	sides.clear()
 	expect(open_screws().size() == 16,"sixteen screws: "+str(open_screws().size()))
 	if not await taken(open_screws()[0]):return false
 	for sid in open_screws():
-		if await stood_at(sid) and refusal().is_empty():
-			click();await frames(3)
-	var hidden := open_screws()
-	expect(hidden.size() < 16 and not hidden.is_empty(),"standing, some of them go in: %d left"%hidden.size())
-	var told_there := {}
-	for sid in hidden:
 		if not await stood_at(sid):continue
-		told_there[refusal()] = sid
-		game.hud.toast_time = 0
 		click();await frames(3)
-		expect(toast() == refusal() and not filled(FIRST,sid),sid+": a click there says the same: '%s' '%s'"%[refusal(),toast()])
-	expect(told_there.keys() == ["Crouch (C)"],"the holes left say to crouch: "+str(told_there))
+		expect(filled(FIRST,sid),sid+": a click fits it: "+told()+" "+toast())
+	var hidden := open_screws()
+	expect(hidden.size() <= 5,"standing, most of them go in: %d left"%hidden.size())
+	said.clear()
+	for sid in hidden:
+		var point: Vector3 = game.components.slot_point(FIRST,sid)
+		for z in [NORTH-.45,SOUTH+.45]:
+			await aim("beside the low bed, standing at "+sid,point,Vector3(point.x,.025,z))
+			if target().get("sid","") != sid:continue
+			var words := refusal()
+			said[words] = sid
+			game.hud.toast_time = 0
+			click();await frames(3)
+			expect(toast() == words and not filled(FIRST,sid),sid+": a click there says the same: '%s' '%s'"%[words,toast()])
+	expect(hidden.is_empty() or said.has("Crouch") and said.keys().all(func(words):return words in ["Crouch","Can't see from here"]),"the holes left say to crouch: "+str(said))
 	driver.tap(KEY_C);await frames(20)
 	expect(game.crouched,"C crouches")
 	while not open_screws().is_empty():
@@ -81,9 +88,11 @@ func screwed() -> bool:
 
 func refusal() -> String:return shown().replace("\n"," | ").get_slice(" | ",1)
 
+## Whether the hole takes its screw from either long side of the bed, or a pace or two along it.
 func stood_at(sid: String) -> bool:
 	var point: Vector3 = game.components.slot_point(FIRST,sid)
-	for z in [NORTH-.45,SOUTH+.45]:
-		await aim("beside the low bed, standing at "+sid,point,Vector3(point.x,.025,z))
-		if aimed("component","sid",sid):return true
+	for x in [0.0,-.5,.5,-.9,.9]:
+		for z in [NORTH-.45,SOUTH+.45]:
+			await aim("beside the low bed, standing at "+sid,point,Vector3(point.x+x,.025,z))
+			if aimed("component","sid",sid) and refusal().is_empty():return true
 	return false

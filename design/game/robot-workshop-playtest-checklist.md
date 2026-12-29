@@ -163,13 +163,25 @@ Load **Booster main valve** (`./play.command -- --stage=booster_valve`). The cha
 | ☐ STEP 1 OF 2 · Valve disc | Stand the valve body on the low bed. Slide the spindle through, screw the disc to it and swing the disc open. | Do you see the disc open far enough to look through the valve? |
 | ☐ STEP 2 OF 2 · Main valve | Stretch the round seal onto the fuel elbow. Seat the main valve over it, push in the staple and screw the actuator on. | Do you find the side to push the staple in from without trying the wrong one? |
 
-Load **Second booster chamber** (`./play.command -- --stage=booster_chamber_second`). The chapter **Second booster chamber** opens at STEP 1 OF 17; the first chamber stands finished. Stage text (new): “Swap in a finished second chamber, or build it.”
+Load **Booster turnover** (`./play.command -- --stage=booster_turnover`). The chapter **Booster turnover** opens at STEP 1 OF 2; the first chamber is built up to its main valve and the crane may fetch it. Stage text (new): “Turn the first chamber over by crane, fetch its rings and screw them on.”
 
 | Go to | New goal | Judge |
 |---|---|---|
-| ☐ STEP 1 OF 17 · Flare | Swap in a finished chamber, or fit the throat ring. | Do you see the swap offered on the second flare's neck without looking for it? |
+| ☐ STEP 1 OF 2 · Turn it over | Take the crane, turn the chamber over in the air and stand it on its guide vanes. | Is holding the button while the chamber rolls over a good moment, or a wait? |
+| ☐ STEP 1 OF 2 · Turn it over, on the crane's platform | (new) A round button stands on the platform's corner while a frame hangs from the hook. | Do you find the button by its glow without searching the platform? |
+| ☐ STEP 2 OF 2 · Chamber rings | Turn the finished rings level on their stand. Fetch them by crane, turned over. Crouch and drive the sixteen screws up from below. | Do you mind crouching for the screws? Most also go in standing. |
 
-Steps 2 to 17 are the second chamber's own pages, the same as the first's. The second flare glows as the stage loads, until you pick up its first piece, and its neck offers “E Swap · Finished chamber”.
+The frame comes with the hook, like the steel shoes of the wedge rings, and is gone after the trip. New prompts: “Hold E Turn over” on the button, “Engage the magnets”, “Raise the crane”, “Wait for the frame”, “Turn the chamber over” and “Turn the rings over” for a load landed the wrong way up, “Turn the ring level” for rings the crane can't have yet. New manual rows: “Turn the ring level”, “Turn the chamber over”, “Turn the rings over”. New everywhere: a place that shows only from a crouch says “Crouch” instead of “Can't see from here”, and one that shows only standing says “Stand up”.
+
+Load **Second booster chamber** (`./play.command -- --stage=booster_chamber_second`). The chapter **Second booster chamber** opens at STEP 1 OF 19; the first chamber stands finished. Stage text (new): “Swap in a finished second chamber, or build it.”
+
+| Go to | New goal | Judge |
+|---|---|---|
+| ☐ STEP 1 OF 19 · Flare | Swap in a finished chamber, or fit the throat ring. | Do you see the swap offered on the second flare's neck without looking for it? |
+| ☐ STEP 1 OF 19 · Flare, after the swap | (changed) The swap finishes the whole second chamber: turned over, its rings on and their sixteen screws in. Until now it stopped at the main valve. | Is it right that the swap also saves you the second turn in the crane, or do you want to fly that yourself? |
+| ☐ STEP 18 OF 19 · Turn it over | Take the crane, turn the chamber over in the air and stand it on its guide vanes. Or swap in a finished chamber. | Only if you built the second chamber by hand: does the swap still make sense to you here? |
+
+Steps 2 to 19 are the second chamber's own pages, the same as the first's. The second flare glows as the stage loads, until you pick up its first piece, and its neck offers “E Swap · Finished chamber”.
 
 New names: “Air swirler”, “Swirler outer ring”, “Swirler inner ring”, “Swirler vane”, “Injector plate”, “Injector”, “Injector cover”, “Igniter”, “Air casing”, “Clamp band half”, “Crossover pipe”, “Round seal Ø37”, “Fuel elbow”, “Hot-gas elbow”, “Igniter lead”, “Mounting ring”, “Guide vane”, “Hot-gas tap”, “Copper ring”, “Union nut”, “Fuel pipe”, “Hot-gas pipe”, “Pressure sensor”, “Main valve”, “Valve body”, “Valve spindle”, “Valve disc”, “Staple”, “Valve actuator”, “Round seal Ø68”. New prompts: “E Tap” on a guide vane, “Hold E Tighten” on a union nut. New manual rows: “Tap in the guide vanes”, “Tighten the union nuts”, “Open the valve disc”. New errors: “Open the valve disc” for a valve held up to the chamber before its disc was opened, “Finish the air swirler” for the swirler lowered in without its vanes, “Air swirler first” for the plate before it, “Hands full” for a Swap with something in the hands that it can't use (chambers, pumps, clamp bands, coils).
 
@@ -409,7 +421,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Second player's playtest](#second-players-playtest-2026-12-29): 15 tasks in priority order.
 - [Calf engine connections](#calf-engine-connections-2026-12-27) has four open checks.
 - [Knee crossover and cable guard](#knee-crossover-and-cable-guard-2026-12-27) has three open reach checks.
-- [Booster chambers](#booster-chambers-2026-12-29) has fifteen open checks on five stages.
+- [Booster chambers](#booster-chambers-2026-12-29) has twenty-four open checks on seven stages.
 - [Booster chamber rings](#booster-chamber-rings-2026-12-29) has six open checks.
 - [Booster pumps](#booster-pumps-2026-12-27) has 28 open bench checks.
 - [Left leg closures](#left-leg-closures-2026-12-27) covers the rear lug and the second turnover.
