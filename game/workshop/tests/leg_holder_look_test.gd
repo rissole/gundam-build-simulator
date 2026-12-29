@@ -287,7 +287,7 @@ func against_leg() -> void:
 	expect(across.is_empty(),"the braces clear each other and their handles along their strokes"+brief(across))
 	expect(loose.is_empty(),"every brace piece touches what carries it along its stroke"+brief(loose))
 
-## LG-200 only closes after docking, so it is absent from the fixture above.
+## LG-200 only goes on at the gantry, so it is absent from the fixture above.
 ## Sweep each incoming front face through the fixed and sliding solids,
 ## including the hand grips. The union covers every intervening shoe position.
 func front_clearance(fixtures: Array) -> void:
