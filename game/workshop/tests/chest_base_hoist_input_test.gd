@@ -45,9 +45,9 @@ func hook_on(feet: Vector3) -> void:
 	expect(hoist.seated and not hoist.home_in() and not hoist.action_error("push").is_empty(),"hooked at stock, the load still needs pumping")
 	expect(not lit.place.is_empty() and not lit.place.any(func(row):return row.get("ready",false)),"at stock the destination is lit but not green: "+uid)
 
-## The hoist stood at `at`, its front to -`back`, the part on its hook hanging `high` with its eyes.
+## The hoist stood at `at`, its front to -`back`, the part on its hook hanging `high` with its eyes, or as high as the pump goes.
 func stood(at: Vector3, back: Vector3, high: float) -> void:
-	hoist.height=high;hoist._stand(Transform3D(Basis(Vector3.UP,atan2(back.x,back.z)),at*Vector3(1,0,1)+back*float(hoist.data.reach)))
+	hoist.height=clampf(high,hoist.data.hook[0],hoist.data.hook[1]);hoist._stand(Transform3D(Basis(Vector3.UP,atan2(back.x,back.z)),at*Vector3(1,0,1)+back*float(hoist.data.reach)))
 	if not hoist.load_uid.is_empty():
 		hoist.seated=false;hoist._yaw=hoist.global_rotation.y+hoist._yaw_from;hoist._bob=hoist.hook()+Vector3.DOWN*hoist._reach(hoist.load_uid);hoist._drift=Vector2.ZERO;hoist._yaw_speed=0.0
 		hoist.laid[hoist.load_uid]=hoist._hang()

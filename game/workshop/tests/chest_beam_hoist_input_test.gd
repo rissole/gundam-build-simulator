@@ -9,8 +9,8 @@ const JOBS: Array = [
 	["chest_beam","Neck pad","neck pad",{"ch-224":1}],
 	["chest_base","First back plate","beam back plate",{}],
 	["chest_base","Second back plate","beam back plate",{}],
-	["chest_base","First backpack rail","backpack rail",{}],
-	["chest_base","Second backpack rail","backpack rail",{}]]
+	["chest_base","First backpack rail","rail channel",{}],
+	["chest_base","Second backpack rail","rail channel",{}]]
 var stands: Node3D
 
 func named() -> String:return "CHEST_BEAM_HOIST_INPUT"

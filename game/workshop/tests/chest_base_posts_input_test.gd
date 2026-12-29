@@ -43,7 +43,8 @@ func bring(sid: String, last: bool) -> bool:
 		expect(said==[too_low%part],"rolled in too low, the hoist says so: "+str(said))
 		expect((await asks(sid,round)).contains(too_low%part),"and so does the place: "+shown())
 	await push(KEY_S,func():return hoist._flat(hoist._beside(hoist._hang())).length()>.55,240)
-	await pump(func():return hoist._along(hoist._hang())>.30,12)
+	# Stood as high as the pump goes, there is nothing to pump.
+	if hoist.height<float(hoist.data.hook[1])-.01:await pump(func():return hoist._along(hoist._hang())>.30,12)
 	said.clear();await ticks(120)
 	await push(KEY_W,func():return hoist.lets_in(BASE,sid),300)
 	expect(hoist.lets_in(BASE,sid) and (await cue()).place.any(func(row):return row.sid==sid and row.get("ready",false)),"over its blade, its place turns green: %.2f up, %s, %s"%[hoist._along(hoist._hang()),hoist._beside(hoist._hang()),said])
