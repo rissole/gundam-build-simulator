@@ -50,10 +50,10 @@ func other_ring_back() -> bool:
 	return await goes_back(NAMED,point,out,["BP-166"],"BP-165")
 
 ## What is in the hands (a build, or a part's item) is sent back to its shelf at `point`, open to `out`; `beside` it
-## only those drawers are lit, and put back there `next` is the hand part lit instead.
+## only those drawers are lit, and put back there `next`, the hand part or the build, is lit instead.
 func goes_back(what: String, point: Vector3, out: Vector3, beside: Array, next: String) -> bool:
 	var guide: Node = game.manual_placement_guidance
-	var drawers: Array = guide.sources.map(func(found):return str(found.get("bin",found)).to_upper())
+	var drawers: Array = guide.sources.map(func(found):return str(found.get("bin",found.get("build",""))).to_upper())
 	var places: Array = guide.placements()
 	expect(places.size() == 1 and places[0].get("home","") == what and drawers == beside,"in the hands, its shelf is lit: %s and %s"%[places,drawers])
 	for away in [1.35,1.1,1.6]:
@@ -64,9 +64,9 @@ func goes_back(what: String, point: Vector3, out: Vector3, beside: Array, next: 
 	var off: float = (marker.pointed-point).length() if marker.pointed is Vector3 else INF
 	expect(key_line() == "Click Place" and off < .25,"the arrow is on it and a click puts it back: %.2f %s"%[off,shown().replace("\n"," | ")])
 	click();await frames(6)
-	drawers = guide.sources.map(func(found):return str(found.get("bin",found)).to_upper())
+	drawers = guide.sources.map(func(found):return str(found.get("bin",found.get("build",""))).to_upper())
 	drawers.append_array(guide.placements().map(func(found):return str(found.get("pickup",""))))
-	expect(not game.model.hands_occupied() and next in drawers,"back on its shelf, and the next part is lit: %s %s"%[drawers,toast()])
+	expect(not game.model.hands_occupied() and next.to_upper() in drawers,"back on its shelf, and the next part is lit: %s %s"%[drawers,toast()])
 	return not game.model.hands_occupied()
 
 ## The swirler without its vanes doesn't go in yet.
