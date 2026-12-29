@@ -18,8 +18,9 @@ var ghost: Target
 var mallet: MeshInstance3D
 var held := ""
 var amount := 0.0
-var heading := INF
-var grip_angle := 0.0
+const Chamber = preload("res://scripts/chamber_build.gd")
+const Wind = preload("res://scripts/nut_wind.gd")
+var grip: Wind
 var refused := false
 
 func setup(workshop: Node) -> void:
@@ -33,6 +34,7 @@ func setup(workshop: Node) -> void:
 			moves[key] = d.hand_moves[key].duplicate()
 			moves[key].build = id
 	if not moves.is_empty():
+		grip = Wind.new(game)
 		mallet = Kit.add(self,"mallet","Mallet")
 		mallet.hide()
 		# The rail centre is 200 mm to the right of the seat centre in its frame.
@@ -112,11 +114,15 @@ func _offer(key: String, out: Array[Dictionary]) -> void:
 		"input":"spin" if spin else "drag","allowed":[game.assembly_node(move.build)],"verb":verb,"drag_verb":verb}))
 
 func _circle(pressed: bool, delta: float, key: String, node: Node3D) -> void:
-	if not pressed or _active()!=key:
-		game.hud.show_grip(Vector2(-1,-1))
+	if not pressed:
+		if grip.held==key:grip.let_go()
 		return
-	grip_angle = grip_angle+delta*TAU/1.5 if heading==INF else heading
-	game.hud.show_grip(game.camera.unproject_position(node.global_position)+Vector2.UP.rotated(grip_angle)*26)
+	if not action_error(key).is_empty():return
+	if grip.held.is_empty():grip.take(key)
+	if grip.held!=key or grip.spent:return
+	var turns := grip.turns(delta,node.global_position)
+	amount = clampf(amount+turns*(4 if moves[key].action=="quarter" else 1),0,1)
+	if amount>=1:grip.finish()
 
 ## Once mounted, a child has no stand of its own to work from. Keep a
 ## physically complete child here until its last stroke has been made.
@@ -142,11 +148,7 @@ func drag(key: String, motion: Vector2, reset := false) -> void:
 	var move: Dictionary = moves[key]
 	match move.action:
 		"wind","quarter","thread":
-			if motion.length()<2:return
-			if heading != INF:
-				var angle := wrapf(motion.angle()-heading,-PI,PI)
-				if absf(angle)<2.1:amount += angle/(PI/2 if move.action=="quarter" else TAU)
-			heading = motion.angle()
+			grip.move(motion)
 		"lower":amount += motion.y/140
 		"lift":amount -= motion.y/65
 		"push":amount -= motion.y/170
@@ -221,7 +223,8 @@ func _present(key: String, t: float) -> void:
 	if move.action in ["lift","push"]:_travel(move.action,t)
 	if move.action=="tap":
 		mallet.visible = true
-		mallet.global_transform = Transform3D(Basis(Vector3.RIGHT,.8*(1-t)),node.global_position+Vector3.UP*.08*(1-t))
+		var lift := Chamber.strike_lift(lerpf(Chamber.FETCH,Chamber.STRIKE,t))
+		mallet.global_transform = Chamber.strike_pose(node.global_position,game.camera.global_position,lift)
 	if move.action in ["slow","jerk","wind"]:
 		for sid in ["CH-723__001","CH-725__001","CH-726__001"]:
 			var other := _mesh(move.build,sid)
@@ -264,7 +267,7 @@ func physics(delta: float) -> void:
 				work(move.build,held)
 			elif move.action in ["slow","jerk"]:game.hud.toast("Pull slowly" if move.action=="slow" else "Jerk the belt")
 		held = ""
-		heading = INF
+		if grip!=null:grip.let_go()
 		amount = 0
 		refused = false
 		key = _active()
@@ -311,7 +314,7 @@ func apply(data: Dictionary) -> void:
 	releasing = 0.0
 	amount = 0
 	held = ""
-	heading = INF
+	if grip!=null:grip.let_go()
 	refused = false
 
 ## As on a driven platform the player keeps the spot where they got on.

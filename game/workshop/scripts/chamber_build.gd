@@ -365,9 +365,17 @@ func _held(id: String) -> bool:
 ## The mallet over the vane it strikes, its handle towards the player and its head `lift` radians up.
 func _over(lift: float) -> Transform3D:
 	var top := _spot(swing.vane.id,swing.vane.sid)
-	var back: Vector3 = (game.camera.global_position-top).slide(Vector3.UP).normalized()
+	return strike_pose(top,game.camera.global_position,lift)
+
+static func strike_pose(top: Vector3, eye: Vector3, lift: float) -> Transform3D:
+	var back := (eye-top).slide(Vector3.UP).normalized()
+	if back.is_zero_approx():back = Vector3.BACK
 	var frame := Transform3D(Basis(Vector3.UP.cross(back),Vector3.UP,back),top)
 	return frame*Transform3D(Basis(Vector3.RIGHT,lift),MALLET_GRIP)*Transform3D(Basis.IDENTITY,-MALLET_GRIP)
+
+static func strike_lift(t: float) -> float:
+	if t<STRIKE:return LIFT*(1.0-pow(clampf((t-FETCH)/(STRIKE-FETCH),0,1),2.0))
+	return LIFT*.6*smoothstep(STRIKE,BOUNCE,t)
 
 func _swing(delta: float) -> void:
 	if not taps.is_empty() and (swing.is_empty() or swing.t >= BOUNCE):
@@ -380,8 +388,7 @@ func _swing(delta: float) -> void:
 	swing.t += delta
 	var t: float = swing.t
 	if t < FETCH:mallet.global_transform = swing.from.interpolate_with(_over(LIFT),t/FETCH)
-	elif t < STRIKE:mallet.global_transform = _over(LIFT*(1.0-pow((t-FETCH)/(STRIKE-FETCH),2.0)))
-	elif t < WAIT:mallet.global_transform = _over(LIFT*.6*smoothstep(STRIKE,BOUNCE,t))
+	elif t < WAIT:mallet.global_transform = _over(strike_lift(t))
 	elif t < BACK:mallet.global_transform = _over(LIFT*.6).interpolate_with(MALLET_HOME,smoothstep(WAIT,BACK,t))
 	else:
 		mallet.global_transform = MALLET_HOME

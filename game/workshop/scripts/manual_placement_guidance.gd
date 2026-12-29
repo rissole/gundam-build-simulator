@@ -717,7 +717,11 @@ func update() -> void:
 	# glows where it lies, as the step's own build does.
 	var list: Array[Dictionary] = []
 	sources = pickup_sources()
-	if sources.is_empty() or _in_hand:
+	# When the selected pocket part already fits, keep its destination visible
+	# while the same trip still points to stock for the next holes.
+	var selected: String = game.components.selected_uid(game.selected_kind)
+	var can_fit := not selected.is_empty() and not placements().is_empty()
+	if sources.is_empty() or _in_hand or can_fit:
 		list = placements()
 		# A build's first piece that lies in a drawer is fetched like the stock beside it.
 		var drawer: Node3D = game.components.drawer_of(list[0].pickup) if list.size() == 1 and list[0].has("pickup") else null
