@@ -11,7 +11,7 @@ Core, chest, engine and booster parts bake from their models the same way.
 """
 import argparse, base64, io, json, math, os, struct, subprocess, sys, tempfile
 from pathlib import Path
-from PIL import Image, ImageDraw
+from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import foot_sources as fs  # noqa: E402
 from glb_io import read  # noqa: E402
@@ -96,30 +96,7 @@ def bake(kind,gltf,binary,meshes):
     draw_part(triangles, all_points).save(buffer, 'PNG')
     save(output/(kind+'.png'),buffer.getvalue())
 
-def draw_part(triangles, all_points):
-    xmin=min(p[0] for p in all_points);xmax=max(p[0] for p in all_points)
-    ymin=min(p[1] for p in all_points);ymax=max(p[1] for p in all_points)
-    size=512;scale=440/max(xmax-xmin,ymax-ymin);cx=(xmin+xmax)/2;cy=(ymin+ymax)/2
-    # The nearest face at each pixel: long thin faces have no one depth to paint them by.
-    shown=[(0,0,0,0)]*(size*size);near=[-math.inf]*(size*size)
-    for face,color in triangles:
-        (ax,ay,az),(bx,by,bz),(gx,gy,gz)=[(256+(p[0]-cx)*scale,256-(p[1]-cy)*scale,p[2]) for p in face]
-        area=(bx-ax)*(gy-ay)-(by-ay)*(gx-ax)
-        if abs(area)<1e-9:continue
-        for y in range(max(0,math.ceil(min(ay,by,gy)-.5)),min(size-1,math.floor(max(ay,by,gy)-.5))+1):
-            py=y+.5
-            # Where the pixel row crosses the face's edges.
-            cuts=[px+(py-qy)*(rx-px)/(ry-qy) for px,qy,rx,ry in ((ax,ay,bx,by),(bx,by,gx,gy),(gx,gy,ax,ay)) if (qy<=py)!=(ry<=py)]
-            if not cuts:continue
-            for x in range(max(0,math.ceil(min(cuts)-.5)),min(size-1,math.floor(max(cuts)-.5))+1):
-                u=((x+.5-ax)*(gy-ay)-(py-ay)*(gx-ax))/area;v=((bx-ax)*(py-ay)-(by-ay)*(x+.5-ax))/area
-                depth=az+u*(bz-az)+v*(gz-az);at=y*size+x
-                if depth>near[at]:near[at]=depth;shown[at]=color
-    im=Image.new('RGBA',(size,size));im.putdata(shown)
-    return im.resize((192,192),Image.Resampling.LANCZOS)
-
-
-def visible_faces(triangles, points):
+def draw_part(triangles, points):
     """Depth-test intersecting parts of the mechanism at subpixel resolution."""
     xs, ys, _ = zip(*points)
     scale = 440/max(max(xs)-min(xs),max(ys)-min(ys))
@@ -178,7 +155,7 @@ def model_picture(record):
             rgb = tuple(max(25,min(255,round((v+max(0,128-v)*.28)*shade))) for v in color)
             triangles.append(((a,b,c),rgb))
     buffer = io.BytesIO()
-    visible_faces(triangles,points).save(buffer,'PNG')
+    draw_part(triangles,points).save(buffer,'PNG')
     payload = base64.b64encode(buffer.getvalue()).decode()
     # Keep the authored catalogue paths and Godot import UIDs. ThorVG reads
     # the same transparent PNG that the physical card printer uses.
