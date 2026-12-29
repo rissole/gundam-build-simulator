@@ -13,6 +13,9 @@ const UNTURNED := "Turn the cooling jacket"
 ## gripped: radius and top, each in its own frame.
 const NECK := Vector2(.27,.295)
 const RIM := Vector2(.305,.115)
+## How far down from its top the neck reaches, and how far off the flare is still looked at.
+const NECK_HEIGHT := .06
+const LOOK := 4.0
 ## The jacket goes in this far (radians) short of home, its lugs between the teeth.
 const TRAVEL := PI/6
 ## Arrowheads outside its rim show the way round and how far is left: a turn of a round part shows nothing.
@@ -100,12 +103,20 @@ func _near(piece: Node3D, rim: Vector2) -> Vector3:
 	var up: Vector3 = piece.global_basis.y.normalized()
 	return piece.global_position+(game.camera.global_position-piece.global_position).slide(up).normalized()*rim.x+up*rim.y
 
+## Where on the bare flare the finished copy is offered: wherever it is looked at. With something in
+## the hands only below its neck, which is the throat ring's place.
+func _swap_point(flare: Node3D) -> Vector3:
+	var eye: Vector3 = game.camera.global_position
+	var seen: Dictionary = game.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(eye,eye-game.camera.global_basis.z*LOOK,game.WORLD_MASK))
+	if seen.get("collider") == flare and (not game.model.hands_occupied() or flare.to_local(seen.position).y < NECK.y-NECK_HEIGHT):return seen.position
+	return _near(flare,NECK)
+
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if _offer():
 		var flare: Node3D = game.assembly_node(SECOND)
 		result.append(control_entry(flare,"swap:"+SECOND,"Finished chamber",.06,{"verb":"Swap","allowed":[flare],
-			"on_build":SECOND,"on_work":true,"point":_near(flare,NECK)}))
+			"on_build":SECOND,"on_work":true,"point":_swap_point(flare)}))
 	for id in chambers:
 		var shell := _shell(id) if _can_turn(id) else null
 		if shell != null:result.append(control_entry(shell,"turn:"+id,"Cooling jacket",.05,{"input":"drag","allowed":[game.assembly_node(id),_jacket(id)],
