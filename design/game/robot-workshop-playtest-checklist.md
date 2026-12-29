@@ -35,18 +35,23 @@ About 30 minutes in the browser, new player, trackpad, to roughly halfway throug
   - A prompt no longer asks for the part in your hand: a screw hole that waits on the washer you hold gives way to the washer's own place. With the W-12 washers in hand at Left-foot frame STEP 9 OF 18 · Cradle nut plates, "Fit the W-12 washer first." (now "Washer first") → gone there.
   - Not widened: drawers, which touch each other, and the 2.35 m reach. Hidden places: PT7, below.
   - **Load:** "Left-foot frame" (`./play.command -- --stage=foot`). **Go to:** Left-foot frame, STEP 1 OF 18 · Outer rear rail, which shows as the stage loads; play on through STEP 8 OF 18 · Crossmember nut plates. **Judge:** does each part go where you meant without lining up the crosshair?
-- [ ] **FB1 Cues at once, turning only while R is held (user, 2026-12-29:** "delete the 20 second delay on the yellow arrow in the orientation, just make it appear. remove the "click to turn" feature, the user should always have to hold R to rotate."**).** With Astra on `swarm/FB1`. The click that brings a hidden place round, the tap that locks R and the right-drag all go. This replaces those parts of PT7 below; holding R stays as it is, which the user loves.
+- [ ] **FB1 Cues at once, turning only while R is held (user, 2026-12-29:** "delete the 20 second delay on the yellow arrow in the orientation, just make it appear. remove the "click to turn" feature, the user should always have to hold R to rotate."**).** Built, not played yet.
+  - The arrow is there as soon as the step wants it. From the door lever on it is over the doorway, and on the Human Manual once you are through; never through the wall.
+  - Only R held turns work. A click on a hidden place says "Wrong side" and turns nothing; tapping R and the right-drag do nothing. The bent arrow stays while you turn, until the place is in sight, and follows the work.
+  - With empty hands the work keeps its name and "E Carry"; "Hold R Turn" stands under them.
+  - Text, old → new: "Click Bring round", "R Turn" and "R Let go" → "Hold R Turn"; pause menu "Attach · bring a hidden place round" → "Attach", "R + mouse" → "Hold R + mouse"; drive cog note "Hold or tap R, …" → "Hold R, then move the mouse to turn the cog."
+  - **Load:** "Orientation" (`./play.command -- --stage=orientation`). **Go to:** chapter Orientation, STEP 2 OF 3, "Build the drive cog", the two screws. **Judge:** does following the bent arrow with R held get you to each screw without hunting?
 - [ ] **FB2 "BUG, indexing did not unpair geometries from light." spams the console (user, 2026-12-29).** Fixed, waiting for the player's console, since a run without a window can't show this error. Parts on far shelves were hidden by changing their render layer while lit, which leaves a stale pair in Godot 4.7.2 (#121989). Every such change now goes through `render_masks.gd`, and a test refuses new ones that don't.
   - **Load:** "Left-foot frame" (`./play.command -- --stage=foot`). **Go to:** STEP 1 OF 18 · Outer rear rail, which shows as the stage loads; walk past the shelves to the far end of the hall and back, then quit. **Judge:** is the console free of that error?
 - [ ] **PT7 Turning work at the workbench by hand (user, 2026-12-29: "I love the hold R and roll - with the subtle highlight on mouseover"; [test bench](https://claude.ai/artifact/4XnU2H912nc4Lw5zY8HvBb)).** Built. The dials and their pods are gone from every workbench.
-  - Aim at the work: a quiet outline round the whole of it, green while it turns, and `R` "Turn" in its prompt. Hold R and move the mouse, or tap R to keep hold, when `R` "Let go" stands there; a click or Esc lets go too. The near side follows the hand from wherever you stand. Shift goes in eighths. Right-drag does the same.
-  - Aimed at, the work glows amber where the hidden place is, through it. A click there brings it round in 0.4 s; the next click fits. Empty-handed, the same goes for a knob the step asks for. A place in sight that takes the part, a control or a dropped part under the crosshair keeps the click.
+  - Aim at the work: a quiet outline round the whole of it, green while it turns, and "Hold R Turn" in its prompt. Hold R and move the mouse; letting go of R leaves it there. The near side follows the hand from wherever you stand. Shift goes in eighths.
+  - Aimed at, the work glows amber where the hidden place is, through it, and a bent arrow shows which way to turn it (FB1). Empty-handed, the same goes for a knob the step asks for. A place in sight that takes the part, a control or a dropped part under the crosshair keeps the click.
   - Knee cylinders and clamp bands only roll. A coil with its strip out rolls and spins on itself, and only rolls while a layer waits for the crank.
   - The coil winder has a hand crank of its own on the bench's front edge while its reel is out: the rig kit's hand wheel, 20 cm across, on a small gearbox.
   - Turned work is saved as it stands. An empty stand goes back as it was.
-  - Text, old → new: "Turn the stand" / "Tilt the stand" → the prompt "Click Bring round", "Wrong side" where only turning by hand helps, and "Step along the bench" where no turn shows the place from where you stand; the arrow points to the side to step to, then stands on the floor there once you see it. With another place for the part in sight, "Aim at the glow", and that one glows. "R Let go" (new). "Tilt the ‹part› instead." → gone. "Stand A turn" / "Drag Turn" → gone; winding is "Winding crank" / "Hold E Wind". The errors of the coil winder, the pump and the calf engine are listed in PT8.
-  - Manual, old → new: drive cog note "Turn the stand to reach the back." → "Hold or tap R, then move the mouse to turn the cog."; coils "hold TURN" → "hold the winding crank"; "Tilt" → "Turn" or "Roll" on the coil, clamp band, pump, calf engine and knee cylinder pages.
-  - Pause menu: "Drag LMB: Stand controls" and "Double-click LMB: Reset one stand axis" → "R + mouse: Turn work on a workbench" and "Hold Shift: Snap while turning". "LMB: Attach at the preview" → "Attach · bring a hidden place round".
+  - Text, old → new: "Turn the stand" / "Tilt the stand" → the prompt "Hold R Turn", "Wrong side" for a click on a hidden place, and "Step along the bench" where no turn shows the place from where you stand; the arrow points to the side to step to, then stands on the floor there once you see it. With another place for the part in sight, "Aim at the glow", and that one glows. "Tilt the ‹part› instead." → gone. "Stand A turn" / "Drag Turn" → gone; winding is "Winding crank" / "Hold E Wind". The errors of the coil winder, the pump and the calf engine are listed in PT8.
+  - Manual, old → new: drive cog note "Turn the stand to reach the back." → "Hold R, then move the mouse to turn the cog."; coils "hold TURN" → "hold the winding crank"; "Tilt" → "Turn" or "Roll" on the coil, clamp band, pump, calf engine and knee cylinder pages.
+  - Pause menu: "Drag LMB: Stand controls" and "Double-click LMB: Reset one stand axis" → "Hold R + mouse: Turn work on a workbench" and "Hold Shift: Snap while turning". "LMB: Attach at the preview" → "Attach".
 
   Playtest:
   1. **Orientation** (`./play.command -- --stage=orientation`), chapter Orientation, STEP 2 OF 3, "Build the drive cog". With the hub on its stand, turn the cog with R. Does it go the way your hand does?
@@ -4556,11 +4561,6 @@ Intro (built 2026-12-19, not yet played):
 - [ ] With the key footer gone, do players find ↑/↓ for pages and Enter to track a step
   in the full-screen manual, or only click?
 - [ ] FAB-1's wreck at the stair foot, seen from the landing: solid, no prompt.
-- [ ] Delayed hints (user, 2026-12-19): in the orientation room and for the Human Manual's
-  case, the amber glow shows at once but the cone and edge arrow only after 20 s of play
-  without progress (a tick, a new objective, a part picked up or set down restarts it).
-  Tunable: `hint_delay_seconds` in `assets/manual-chapters.json`; chapters opt in with
-  `delayed_hints`. Is 20 s right?
 - [ ] Taking the Human Manual opens it on "FAB-1 Failure Protocol"; story pages now have about a
   line between paragraphs. The wreck's eye is lit on its own lens only.
 - [ ] The wreck's red eye flicker, neck sparks and smoke wisp run only for 120 s of play
