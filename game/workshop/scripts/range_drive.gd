@@ -18,14 +18,14 @@ var pivot: Vector3
 var swing_parts := {}
 var rebound := 0.0
 var falling := false
-
+var glint: OmniLight3D
 
 func _init() -> void:
 	build_id = ID
 	labels = LABELS
 
 func setup(workshop: Node) -> void:
-	setup_drive(workshop,ID,"range_drive",LABELS)
+	setup_drive(workshop,"range_drive")
 	if triggers.is_empty():return
 	var joint: Dictionary = Core.data(Core.EYE).motions.finder
 	pivot = game.runtime.source_to_local(ID)*AssemblyRuntime.vec(joint.pivot)
@@ -47,7 +47,9 @@ func pose(sid: String) -> Transform3D:
 	var family: String = Core.data(Core.EYE).sources[sid].family
 	if optics.has(sid):frame = _optical_pose(frame,family)
 	var cmd := pending()
-	var pull := amount if cmd in PULL else (1.0 if (cmd in DOWN+UP and cmd!="lower") or (made.has("lower") and not made.has("raise")) else 0.0)
+	var released_bolt := (cmd in UP or cmd in DOWN) and cmd!="lower"
+	var fitting := made.has("lower") and not made.has("raise")
+	var pull := amount if cmd in PULL else float(released_bolt or fitting)
 	if family in ["HD-669","HD-672"]:frame.origin.x += .008*pull
 	if family=="HD-670":
 		frame = frame.scaled_local(Vector3(1-.54*pull,1,1))
@@ -117,8 +119,12 @@ func released(cmd: String) -> void:
 func physics(delta: float) -> void:
 	if game.paused or triggers.is_empty():return
 	if not _on_stand():
+		if is_instance_valid(glint):glint.hide()
+		if is_instance_valid(card):card.hide()
+		if coated_count<0 and made.has("seat"):_glass()
 		if pending()=="shelve" and stored():work(ID,"shelve")
 		return
+	if is_instance_valid(glint):glint.visible = pending() in ["spin","shelve"]
 	if pending()=="shelve":
 		phase = fmod(phase+delta*3,TAU)
 		for family in ["HD-688","HD-689","R-30","HD-626"]:
@@ -126,9 +132,7 @@ func physics(delta: float) -> void:
 			var part := _mesh(sid)
 			if part!=null:part.transform = pose(sid)
 	var count: int = game.runtime.node(ID).get_child_count()
-	if count!=coated_count:
-		coated_count = count
-		_glass()
+	if count!=coated_count:_glass()
 	if rebound>0:
 		rebound = move_toward(rebound,0,delta*2)
 		show_motion()
@@ -149,6 +153,10 @@ func validate(data: Variant, candidate: AssemblyModel=null, _world: Dictionary={
 	var bad: Array[String] = ["Invalid range finder drive"]
 	if not data is Dictionary or not data.get("made") is Dictionary or typeof(data.get("amount")) not in [TYPE_FLOAT,TYPE_INT] or not (data.amount>=0 and data.amount<=1):return bad
 	if data.made.size()>triggers.size():return bad
+	if data.amount>0:
+		if data.made.size()==triggers.size():return bad
+		var next: String = triggers.keys()[data.made.size()]
+		if next=="shelve" or (candidate!=null and candidate.assemblies[ID].slots[triggers[next]]==""):return bad
 	for cmd in triggers.keys().slice(0,data.made.size()):
 		if data.made.get(cmd)!=true or (candidate!=null and candidate.assemblies[ID].slots[triggers[cmd]]==""):return bad
 	return []
@@ -159,6 +167,8 @@ func apply(data: Dictionary) -> void:
 	made = data.made.duplicate()
 	amount = data.amount
 	grip = ""
+	phase = 0
+	winding.let_go()
 	rebound = 0
 	falling = amount>0 and pending() in UP+DOWN
 	if pending()=="press" or pending() in PULL:amount = 0
@@ -166,7 +176,7 @@ func apply(data: Dictionary) -> void:
 
 # The tubes stand open end up beside the mast, centred on the lens plate.
 const OPTICAL_CENTRE = Vector3(0,.51,-.151)
-const SIDE = Vector3(-.16,.10,.41)
+const SIDE = Vector3(-.16,.12,.35)
 const GLASSES = ["HD-677","HD-681","HD-683","HD-689","HD-697"]
 var optics := {}
 var coated_count := -1
@@ -196,6 +206,7 @@ func _optical_pose(frame: Transform3D, family: String) -> Transform3D:
 	return frame.translated(-pivot-OPTICAL_CENTRE).rotated(Vector3.RIGHT,-PI/2*(1-progress)).translated(pivot+path)
 
 func _glass() -> void:
+	coated_count = game.runtime.node(ID).get_child_count()
 	for family in GLASSES:
 		for sid in seats[family]:
 			var glass := _mesh(sid)
@@ -208,6 +219,15 @@ func _glass() -> void:
 				mat.blend_mode = BaseMaterial3D.BLEND_MODE_MUL
 				mat.albedo_color = Color("ff3030eb")
 			if family=="HD-697":mat.albedo_color = Color("112439b0")
+			if family=="HD-689":
+				# A small test lamp behind the window catches the moving wedge.
+				glint = OmniLight3D.new()
+				glint.light_color = Color("fff0bc")
+				glint.omni_range = .048
+				glint.light_energy = .7
+				glass.add_child(glint)
+				glint.position = Vector3(.008,0,-.017)
+				glint.visible = false
 			glass.material_override = mat
 
 func _mark(mesh: PrimitiveMesh, color: Color, at: Vector3) -> MeshInstance3D:
@@ -226,7 +246,7 @@ func _make_card() -> void:
 	add_child(card)
 	var stand: Node3D = game.runtime.node(ID).get_parent()
 	card.global_transform = Transform3D(stand.get_parent_node_3d().global_basis,stand.global_position)
-	card.translate_object_local(Vector3(-.208,-.648,.192))
+	card.translate_object_local(Vector3(-.208,-.648,.30))
 	var paper := BoxMesh.new()
 	paper.size = Vector3(.19,.002,.14)
 	_mark(paper,Color("e8e7db"),Vector3.ZERO)

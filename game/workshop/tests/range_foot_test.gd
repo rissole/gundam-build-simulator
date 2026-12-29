@@ -59,6 +59,7 @@ func tried(command: String) -> bool:
 		expect(latch.stored() and work.work_on(station)=="","Finder on the open deck and stand free "+toast())
 		return latch.stored()
 	if command=="unlock":await pose_to(station,Basis(Vector3.UP,-PI/2))
+	if command=="lower_mast":check_swing()
 	if command=="seat":await pose_to(station,Basis.IDENTITY)
 	if command in ["aim","spin"]:
 		await pose_to(station,Basis.IDENTITY if command=="aim" else Basis(Vector3.RIGHT,-2.2))
@@ -118,3 +119,21 @@ func taken(sid: String) -> bool:
 	if sid.begins_with("HD-673"):await pose_to(station,Basis.IDENTITY)
 	if sid.begins_with("L-06006"):await pose_to(station,Basis(Vector3.UP,PI))
 	return await super(sid)
+
+## A turn of the stand preserves distance from its centre. For each corner the
+## squared distance through the hinge arc is constant + A cos(t) + B sin(t).
+## Check both stops and the interior maximum, including the housing and screws.
+func check_swing() -> void:
+	var hold: Transform3D = game.station_hold(build)
+	var radius: float = game.stations[station].get_meta("work_radius")
+	var center: Vector3 = hold.basis.inverse()*hold.origin+latch.pivot
+	var reach := 0.0
+	for node in game.bodies[build].get_children():
+		if not node is MeshInstance3D or not node.has_meta("slot_id"):continue
+		var box: AABB = node.get_aabb()
+		for corner in 8:
+			var arm: Vector3 = node.transform*box.get_endpoint(corner)-latch.pivot
+			var peak := atan2(center.z*arm.y-center.y*arm.z,center.y*arm.y+center.z*arm.z)
+			for angle in [0.0,clampf(peak,0,PI/2),PI/2]:
+				reach = maxf(reach,(center+arm.rotated(Vector3.RIGHT,angle)).length())
+	expect(reach<=radius,"Full swing stays within the stand at any bench turn: "+str(reach))

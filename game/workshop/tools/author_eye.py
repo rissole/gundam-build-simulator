@@ -105,7 +105,7 @@ def build(eye, finder=False):
                       drawer_root=True, workbench_stands=True, station_hold=dict(rotation_degrees=[-78,180,0], position=[0,-.21,-.1]),
                       handling=dict(distance=.8), drive=machine, slots=slots, manual=manual, triggers=triggers)
     if finder:
-        definition["station_hold"] = dict(rotation_degrees=[90,0,0], position=[0,.17,-.21])
+        definition["station_hold"] = dict(rotation_degrees=[90,0,0], position=[0,.11,-.23])
     base = dict(id=owner, definition=owner, label=title, base=root, home=[0,0,0],
                 home_rotation_degrees=[0,0,0], home_shelf=True, home_forward=0, finished_rest=eye["sources"][root]["family"])
     return dict(assemblies={owner:definition}, builds=[base], supports={}, items=[], sources={})
