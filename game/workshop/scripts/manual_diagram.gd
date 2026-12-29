@@ -7,10 +7,10 @@ extends TextureRect
 const AMBIENT = 0.45
 const KEY = 0.85
 const FILL = 0.3
-## Rubber is as dark as the panel behind it, and a round seal is under a pixel thick there. So a
-## drawing shows it this much lighter, and thicker by this many pixels all round.
+## Rubber is as dark as the panel behind it, so a drawing shows it this much lighter. A round seal
+## is under a pixel thick there: its cord is drawn at least this many of the picture's pixels in radius.
 const RUBBER_DRAWN = Color("b4b4bc")
-const RUBBER_GROWN = 2.2
+const SEAL_DRAWN = 2.5
 var viewport: SubViewport
 var stage: Node3D
 var camera: Camera3D
@@ -116,12 +116,26 @@ func _readable(made: Material) -> Material:
 		_rubber = StandardMaterial3D.new()
 		_rubber.albedo_color = RUBBER_DRAWN
 		_rubber.roughness = .85
-		_rubber.grow = true
 	return _rubber
 
-## Rubber grows by the same part of the picture whatever is drawn.
-func _thicken() -> void:
-	if _rubber != null:_rubber.grow_amount = RUBBER_GROWN*camera.size/viewport.size.y
+## The step's round seals (OR-) as rings of the same middle, their cords thick enough to see.
+func _thicken(seals: Array[MeshInstance3D]) -> void:
+	for drawn in seals:
+		var box: AABB = drawn.mesh.get_aabb()
+		var axis: int = box.size.min_axis_index()
+		var across: float = box.size[box.size.max_axis_index()]
+		var cord := box.size[axis]*.5
+		var middle := across*.5-cord
+		cord = maxf(cord,SEAL_DRAWN*camera.size/viewport.size.y)
+		var ring := TorusMesh.new()
+		ring.inner_radius = middle-cord
+		ring.outer_radius = middle+cord
+		ring.rings = 96
+		ring.ring_segments = 12
+		ring.material = _readable(drawn.mesh.surface_get_material(0))
+		drawn.set_surface_override_material(0,null)
+		drawn.mesh = ring
+		drawn.transform = drawn.transform*Transform3D(Basis(Quaternion(Vector3.UP,[Vector3.RIGHT,Vector3.UP,Vector3.BACK][axis])),box.get_center())
 
 func show_parts(game: Node, entries: Array, views: Array = [], options: Dictionary = {}) -> void:
 	# Authored panels show a fixed instructional figure. Installation progress is
@@ -180,6 +194,7 @@ func show_parts(game: Node, entries: Array, views: Array = [], options: Dictiona
 	var first = true
 	var authored = options.has("direction")
 	var context_materials: Array[ShaderMaterial] = []
+	var seals: Array[MeshInstance3D] = []
 	if context_shader == null:
 		context_shader = Shader.new()
 		context_shader.code = CONTEXT_SHADER
@@ -195,6 +210,7 @@ func show_parts(game: Node, entries: Array, views: Array = [], options: Dictiona
 		mesh.material_override = null
 		for surface in mesh.mesh.get_surface_count():mesh.set_surface_override_material(surface,_readable(mesh.mesh.surface_get_material(surface)))
 		var highlight: bool = entry.get("highlight",false)
+		if highlight and str(entry.source).begins_with("OR-") and _readable(mesh.mesh.surface_get_material(0)) != null:seals.append(mesh)
 		if highlight:
 			if not authored and not entry.get("installed",false):mesh.position.y -= 0.055
 			if options.get("offsets",{}).has(entry.source):
@@ -233,9 +249,9 @@ func show_parts(game: Node, entries: Array, views: Array = [], options: Dictiona
 		camera.near = 0.001
 		var projected = camera.transform.affine_inverse()*bounds
 		camera.size = maxf(maxf(projected.size.y,projected.size.x/float(viewport.size.x)*viewport.size.y)*1.2,0.085)
-		_thicken()
+		_thicken(seals)
 		return
 	camera.position = center+Vector3(0.35,-1.8,0.65)
 	camera.look_at(center,Vector3.FORWARD)
 	camera.size = maxf(bounds.size.length()*0.95,0.6)
-	_thicken()
+	_thicken(seals)

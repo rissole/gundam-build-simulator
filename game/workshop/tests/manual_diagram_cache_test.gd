@@ -89,8 +89,17 @@ func run() -> void:
 	game.source.part.mesh.material = preload("res://scripts/robot_kit_finish.gd").material("K.Rubber")
 	diagram.show_parts(game,[{"source":"part","highlight":true,"installed":true}])
 	var rubber: Material = diagram.stage.get_child(0).get_active_material(0)
-	expect(rubber.grow and is_equal_approx(rubber.grow_amount,diagram.RUBBER_GROWN*diagram.camera.size/diagram.viewport.size.y),"Rubber is drawn thicker by the same part of the picture: "+str(rubber.grow_amount))
 	expect(rubber.albedo_color.get_luminance() > .4 and game.source.part.mesh.material.get_shader_parameter("base").get_luminance() < .2,"Rubber draws light enough for the dark panel, and stays dark in the hangar")
+	var seal := TorusMesh.new()
+	seal.inner_radius = .201
+	seal.outer_radius = .205
+	seal.material = game.source.part.mesh.material
+	game.source["OR-410__1"] = {"mesh":seal,"transform":Transform3D(Basis.IDENTITY,Vector3(0,.4,0))}
+	diagram.show_parts(game,[{"source":"OR-410__1","highlight":true,"installed":true},{"source":"context","highlight":true,"installed":true}])
+	var ring: MeshInstance3D = diagram.stage.get_child(0)
+	var pixel: float = diagram.camera.size/diagram.viewport.size.y
+	expect(ring.mesh is TorusMesh and ring.mesh.outer_radius-ring.mesh.inner_radius > 4.9*pixel and absf((ring.mesh.outer_radius+ring.mesh.inner_radius)*.5-.203) < .0005,"A thin round seal is drawn as thick as the picture needs, on its own circle: %.4f"%(ring.mesh.outer_radius-ring.mesh.inner_radius))
+	expect(ring.get_active_material(0) == rubber and ring.global_position.distance_to(Vector3(0,.4,0)) < .001 and ring.global_basis.y.is_equal_approx(Vector3.UP),"It keeps its place and its rubber")
 	var environment: Environment = _environment(diagram)
 	var ambient: Color = environment.ambient_light_color
 	expect(is_equal_approx(ambient.r,ambient.g) and is_equal_approx(ambient.g,ambient.b),"Diagram ambient light is neutral white")
