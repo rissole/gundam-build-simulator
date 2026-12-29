@@ -19,6 +19,24 @@ var progress
 var crane: WalkMachine
 var reached:=-1
 
+## This walk keeps one robot manual and the same set of builds throughout.
+## Reuse only the printed pages while their bindings stay identical. The real
+## refresh still rebinds, evaluates every objective and picks the page each row.
+class PrintedManual extends "res://scripts/manual_progress.gd":
+	var groups: Array[Array] = []
+	var printed: Array[Dictionary] = []
+	var binding: Dictionary = {}
+
+	func _interchangeable_groups() -> Array[Array]:
+		if groups.is_empty():groups = super._interchangeable_groups()
+		return groups
+
+	func chapters() -> Array[Dictionary]:
+		if printed.is_empty() or binding!=_bound:
+			printed = super.chapters()
+			binding = _bound.duplicate()
+		return printed
+
 func run() -> void:
 	var started:=Time.get_ticks_msec()
 	var workshop: Node=await boot_workshop("foot")
@@ -29,7 +47,7 @@ func run() -> void:
 		var walker:=WalkMachine.new();game.add_child(walker);walker.game=game;walker.equipment_id=real.equipment_id;walker.real=real
 		walker.state=real.manual_state().duplicate(true);game.equipment.register(walker)
 	crane=game.equipment.get_equipment("service_crane")
-	progress=Progress.new(game)
+	progress=PrintedManual.new(game)
 	var strays: Dictionary={}
 	var rows:=0
 	while rows<2000:
