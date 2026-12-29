@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://700tnrnonk3v"
-path="res://.godot/imported/thrust_chamber_hardware.glb-6427a3951db98e3b08bda5c5a65c0db0.scn"
+uid="uid://pcxg6py8cgbj"
+path="res://.godot/imported/thrust_hardware.glb-b6c8821fa5b6f2eba148bcec4fe5fd73.scn"
 
 [deps]
 
-source_file="res://assets/boosters/thrust_chamber_hardware.glb"
-dest_files=["res://.godot/imported/thrust_chamber_hardware.glb-6427a3951db98e3b08bda5c5a65c0db0.scn"]
+source_file="res://assets/boosters/thrust_hardware.glb"
+dest_files=["res://.godot/imported/thrust_hardware.glb-b6c8821fa5b6f2eba148bcec4fe5fd73.scn"]
 
 [params]
 

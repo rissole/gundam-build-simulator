@@ -20,7 +20,7 @@ const DOWN := .25
 const UP := .08
 ## The arrowheads: round the ring on its rim, or over the valve; how far apart and how large.
 const RIM := .026
-const OVER := .045
+const OVER := .06
 const HEAD := .3
 var plugs := {}
 var ghost: RigTarget
@@ -192,7 +192,7 @@ func _target() -> void:
 	if state.pressed or grip.held == guided:arrows.clear();return
 	var seat: Transform3D = frame*_pose(guided,sid)
 	if goal == "press":
-		arrows.along([OVER,OVER*.8,OVER*.55].map(func(high):return seat*(Vector3.UP*high)),game.camera.global_position,HEAD)
+		arrows.along([OVER,OVER*.7,OVER*.4].map(func(high):return seat*(Vector3.UP*high)),game.camera.global_position,HEAD)
 		return
 	# Clockwise round the ring's near side, on top of it.
 	var near: Vector3 = (game.camera.global_position-seat.origin).slide(frame.basis.y).normalized()*RIM+frame.basis.y*.006

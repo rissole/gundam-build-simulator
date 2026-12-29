@@ -50,11 +50,9 @@ func out(sid: String) -> float:
 	return (mesh.transform.origin-game.runtime.local_slot_pose(PLUG,sid,false).origin).y
 
 func filled_up() -> bool:
-	var last := -INF
 	for sid in [spec.spring,spec.valve,spec.seal,spec.ring]:
-		var point: Vector3 = game.components.slot_point(PLUG,sid)
-		expect(point.y > last-.002,sid+": its place is on the ones before it: %.4f after %.4f"%[point.y,last])
-		last = point.y
+		var up: Vector3 = game.slot_pose(PLUG,sid).origin-game.runtime.node(PLUG).global_transform*game.runtime.local_slot_pose(PLUG,sid,false).origin
+		expect(sid == spec.spring or absf(up.length()-machine.PROUD) < .0002,sid+": its place is up on the spring: %.4f"%up.length())
 		if not await taken(sid) or (await fitted([sid],"Fuel plug")).is_empty():return false
 	await frames(4)
 	for sid in [spec.valve,spec.seal,spec.ring]:expect(absf(out(sid)-machine.PROUD) < .0002,"the spring holds "+sid+" up: %.4f"%out(sid))
