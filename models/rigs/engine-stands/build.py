@@ -71,25 +71,28 @@ def shoe(root, tag, d):
     p.box('slate',(.662,-.038,0),(.128,.014,.048),.002)
     for s in (-1,1):
         p.box('deep_slate',(.662,-.020,.024*s),(.128,.030,.006),.001)
-        for x in (.61,.709):
+        for x in (.637,.709):
             bolt(p,(x,-.025,.027*s),(0,0,s),.004,.003)
-    p.box('slate',(.692,.001,0),(.065,.043,.048),.003)
+    p.box('slate',(.692,.009,0),(.065,.027,.048),.003)
     turn(p,'graphite',(.699,.022,0),Y,.005,.010)
     obj('Sleeve'+tag,p,parent=mount)
     obj('Contact'+tag,kit.lens_part((.699,.027,0),Y,.007),parent=mount)
     p = Part()
-    turn(p,'steel',(0,0,0),Z,.046,.005)
-    turn(p,'yellow',(0,0,.045),Z,.008,.009)
-    obj('Latch'+tag,p,(.675,.006,-.011),mount)
+    turn(p,'steel',(0,0,0),Z,.021,.004)
+    turn(p,'yellow',(0,0,.020),Z,.008,.009)
+    obj('Latch'+tag,p,(.615,-.024,.028),mount)
     p = Part()
-    p.box('steel',(.062,0,0),(.124,.013,.041),.001)
+    for a,b in ((0,.100),(.110,.124)):
+        p.box('steel',((a+b)/2,0,0),(b-a,.014,.041),.001)
+    for s in (-1,1):
+        p.box('steel',(.105,.006*s,0),(.012,.002,.041))
     mid = obj('Slide'+tag,p,(.597,-.024,0),mount)
     p = Part()
     p.box('worn',(.124,0,0),(.124,.012,.035),.001)
     p.box('yellow',(.081,.018,0),(.039,.027,.036),.002)
     nose = obj('Ram'+tag,p,(-.058,.013,0),mid)
     p = Part()
-    p.box('yellow',(.002,.010,0),(.060,.030,.048),.002)
+    p.box('yellow',(.002,.014,0),(.060,.020,.040),.002)
     # A continuous rectangular land around an open pilot well.
     for j in range(24):
         a = radians(15*j)
@@ -108,11 +111,11 @@ def fork(tag, angle, cart):
     seat = 2.56 if cart else 2.72
     p = Part()
     if cart:
-        turn(p,'steel',(.91,2.32,0),Y,.18,.032)
-        turn(p,'yellow',(.91,2.45,0),Y,.058,.044)
+        turn(p,'steel',(.91,2.32,0),Y,.142,.032)
+        turn(p,'yellow',(.91,2.439,0),Y,.024,.044)
     y = seat-.035-(.024 if cart else 0)
     turn(p,'deep_slate',(.855,y,0),X,.091,.042,24,.022)
-    turn(p,'worn',(.847,y,0),X,.009,.037,24,.022)
+    turn(p,'worn',(.840,y,0),X,.016,.037,24,.022)
     turn(p,'steel',(.946,y,0),X,.006,.029,16)
     for i in range(6):
         a = radians(60*i)
@@ -120,19 +123,19 @@ def fork(tag, angle, cart):
     pivot = obj('Jack'+tag,p,parent=base)
     p = Part()
     if cart:
-        turn(p,'worn',(0,0,0),X,.117,.021,16,.0185)
-        obj('Stage'+tag,p,(.828,seat-.059,0),pivot)
+        turn(p,'worn',(0,0,0),X,.101,.021,16,.0185)
+        obj('Stage'+tag,p,(.844,seat-.059,0),pivot)
         p = Part()
     turn(p,'steel',(0,0,0),X,.125 if cart else .23,.018)
 
-    p.lathe('yellow',(0,0,0),X,[(-.023,.030),(.017,.030),(.022,.026),(.035,.026)],20)
+    p.lathe('yellow',(0,0,0),X,[(-.023,.030),(.017,.030),(.020,.026),(.022,.026)],20)
     shaft = obj('Hub'+tag,p,(.816 if cart else .64,seat-.035-(.024 if cart else 0),0),pivot)
     p = Part()
     for s in (-1,1):
-        path = [(0,0,0),(-.037,0,.177*s),(.006,0,.268*s)]
+        path = [(0,0,0),(-.043,-.055,.16*s),(-.008,-.057,.262*s)]
         p.sweep('slate',path,.023,8)
-        turn(p,'worn',path[-1],Y,.019,.023)
-        bolt(p,(.006,.019,.268*s),Y,.009,.006)
+        turn(p,'worn',path[-1],Y,.014,.023)
+        bolt(p,(-.008,-.079,.262*s),(0,-1,0),.009,.006)
     roll = obj('Roll'+tag,p,parent=shaft,m=rot(X,90 if cart else 0))
     for j,d in enumerate((-22.5,22.5)):
         shoe(roll,tag+str(j),d)
@@ -202,10 +205,10 @@ def wheel_corner(p, x,z,i):
     turn(w,'worn',(-.042,0,0),X,.084,.017)
     obj('Wheel'+i,w,(0,.065,.012),carrier)
     c = Part()
-    c.box('yellow',(0,.008,-.033),(.027,.011,.081),.002)
-    c.box('rubber',(0,.014,-.063),(.029,.005,.021),.001)
+    c.box('yellow',(0,.008,-.033),(.027,.011,.073),.002)
+    c.box('rubber',(0,.014,-.059),(.029,.005,.021),.001)
     turn(c,'steel',(-.043,0,0),X,.086,.006)
-    obj('Brake'+i,c,(0,.113,-.033),carrier)
+    obj('Brake'+i,c,(0,.122,-.036),carrier)
     fx = x*.64/.49
     with p.frame(move(fx,0,z)):
         turn(p,'deep_slate',(0,.114,0),Y,.068,.039,16,.016)
@@ -309,9 +312,144 @@ def panel():
     obj('PushRod',p,parent=bar)
 
 
+
+def bridge():
+    # Preserve the exact four magnets' lands and the bearing underneath.
+    import build as chamber
+    chamber.hanger()
+    for o in list(kit.bpy.context.scene.objects):
+        if o.name!='Bridge':
+            kit.bpy.data.objects.remove(o,do_unlink=True)
+    p = Part()
+    turn(p,'steel',(0,.843,0),Y,.028,.086,32)
+    turn(p,'deep_slate',(0,.827,0),Y,.02,.12,28)
+    for i in range(8):
+        with p.frame(rot(Y,45*i)):
+            bolt(p,(.102,.847,0),Y,.008,.006)
+    obj('Socket',p)
+
+
+def head():
+    p = Part()
+    turn(p,'slate',(0,.782,0),Y,.045,.114,28)
+    turn(p,'worn',(0,.812,0),Y,.013,.123,28)
+    for a in range(0,360,90):
+        with p.frame(rot(Y,a)):
+            bolt(p,(.081,.782,0),(0,-1,0))
+    return p
+
+
+def turnover():
+    p = head()
+    p.box('slate',(0,.785,0),(.68,.061,.084),.005)
+    p.box('deep_slate',(0,.75,0),(.69,.014,.126),.003)
+    for i,s in enumerate((-1,1)):
+        with p.frame(rot(Y,180 if s<0 else 0)):
+            p.prism('slate',[(-.067,.048),(-.048,.163),(-.048,.62),(-.082,.746),
+                             (.082,.746),(.048,.62),(.048,.163),(.067,.048)],'x',.305,.331,.004)
+            for side in (-1,1):
+                p.box('slate',(.334,.396,.041*side),(.022,.686,.012),.002)
+                p.prism('slate',[(.212,.746),(.306,.621),(.306,.746)],'z',side*.025-.006,side*.025+.006,.001)
+                bolt(p,(.311,.816,.022*side),Y)
+            turn(p,'slate',(.301,0,0),X,.058,.073,24,.034)
+            turn(p,'deep_slate',(.357,0,0),X,.026,.065,24,.031)
+            turn(p,'steel',(.382,0,0),X,.004,.042,24,.031)
+            for j in range(6):
+                a = radians(60*j)
+                bolt(p,(.383,.052*cos(a),.052*sin(a)),X,.006)
+        roll = obj('Trunnion%d'%i,m=rot(Y,180 if s<0 else 0))
+        q = Part()
+        turn(q,'worn',(0,0,0),X,.119,.031,24,.024)
+        obj('Quill%d'%i,q,(.300,0,0),roll)
+        q = Part()
+        turn(q,'steel',(.017,0,0),X,.128,.023,24)
+        # The registered BP-203 relief is a 44-sided cut. Span six facets.
+        for mat,inner,outer in [('rubber',.1455,.153),('yellow',.152,.169)]:
+            rings = []
+            for j in range(-3,4):
+                a = j*radians(360/44)
+                rings.append([(r*cos(a)-.1455,y,r*sin(a)) for r,y in
+                              ((inner,-.023),(outer,-.023),(outer,.023),(inner,.023))])
+            q.loft(rings,mat)
+        q.box('yellow',(.014,0,0),(.014,.048,.060),.004)
+        for z in (-.048,.048):
+            bolt(q,(.014,0,z),X,.005)
+        obj('Grip%d'%i,q,(.275,0,0),roll)
+    obj('AxleHead',p)
+
+
+def expander():
+    p = head()
+    turn(p,'slate',(0,.112,0),Y,.683,.053,24)
+    for y in (.718,.121):
+        turn(p,'deep_slate',(0,y,0),Y,.034,.07,24)
+        p.torus('steel',(0,y,0),Y,.066,.005)
+    turn(p,'deep_slate',(0,.052,0),Y,.074,.094,24)
+    # Six pairs of flats around the 60-sided bore. Both plates have
+    # the same bore but BP-212 has just six millimetres of depth.
+    for i in range(6):
+        angle = 3+60*i
+        with p.frame(rot(Y,-angle)):
+            p.box('slate',(.145,.085,0),(.16,.05,.058),.004)
+            turn(p,'worn',(.223,.085,0),X,.01,.024,16,.015)
+            bolt(p,(.181,.11,0),Y)
+        socket = obj('Radial%d'%i,m=rot(Y,-angle))
+        q = Part()
+        turn(q,'steel',(.191,.085,0),X,.054,.014,16)
+        q.prism('yellow',[(.231,.001),(.246,.001),(.246,.103),(.236,.103),
+                          (.236,.065),(.231,.032)],'z',-.018,.018,.001)
+        for j in (-1,0,1):
+            with q.frame(rot(Y,6*j)):
+                r = .270*cos(radians(3))
+                q.box('rubber',(r-.003,0,0),(.006,.004,.026))
+                q.box('yellow',(r-.015,.012,0),(.018,.028,.026),.001)
+        q.box('yellow',(.24,.017,0),(.019,.016,.072),.002)
+        obj('Chuck%d'%i,q,(-.012,0,0),socket)
+    obj('PlateHead',p)
+
+
+def transfer():
+    import build as chamber
+    chamber.fingers()
+    p = head()
+    for i,a in enumerate(chamber.FINGERS):
+        with p.frame(rot(Y,-a)):
+            p.box('slate',(.293,.783,0),(.563,.049,.052),.004)
+            p.box('deep_slate',(.306,.754,0),(.544,.012,.085),.002)
+            for s in (-1,1):
+                p.prism('slate',[(.451,.748),(.543,.621),(.557,.621),(.557,.748)],'z',
+                        s*.038-.005,s*.038+.005,.001)
+                p.box('slate',(.545,.413,.041*s),(.036,.68,.012),.002)
+                bolt(p,(.546,.808,s*.017),Y,.006)
+            for y in (.5,.64):
+                p.box('slate',(.545,y,0),(.028,.019,.079),.002)
+            for y in (.08,.18):
+                turn(p,'steel',(.545,y,-.05),Z,.1,.009)
+                for s in (-1,1):
+                    turn(p,'slate',(.545,y,.032*s),(0,0,s),.017,.019,16,.009)
+                turn(p,'graphite',(.545,y,.048),Z,.025,.016)
+                bolt(p,(.545,y,.073),Z,.007)
+        for name,y,angle in [('Upper',.08,-110),('Lower',.18,120)]:
+            place = rot(Y,-a)@move(.545,y,0)@rot(X,180)
+            base = obj('Pivot'+name+str(i),m=place)
+            finger = kit.bpy.data.objects[name].copy()
+            kit.bpy.context.scene.collection.objects.link(finger)
+            finger.name = name+str(i)
+            finger.parent = base
+            finger.matrix_basis = kit.C4 @ rot(Z,angle) @ kit.C4I
+    for name in ('Upper','Lower'):
+        kit.bpy.data.objects.remove(kit.bpy.data.objects[name],do_unlink=True)
+    obj('TransferHead',p)
+
+
 if __name__ == '__main__':
-    export('axle_block',block)
-    export('service_bed',bed)
-    export('engine_cart',cart)
-    export('tower_a',lambda:tower('A',135))
-    export('tower_b',lambda:tower('B',315))
+    if 'heads' not in sys.argv:
+        export('axle_block',block)
+        export('service_bed',bed)
+        export('engine_cart',cart)
+        export('tower_a',lambda:tower('A',135))
+        export('tower_b',lambda:tower('B',315))
+    export('lift_bridge',bridge)
+    export('axle_head',turnover)
+    export('plate_head',expander)
+    export('transfer_head',transfer)

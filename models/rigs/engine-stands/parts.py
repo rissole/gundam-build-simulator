@@ -37,7 +37,7 @@ def pose(nodes,hub=0,roll=0,jack=0,shoes=0,latch=0,dock=0):
         if name.startswith('Hub'):
             o.location.x = .816-.176*hub
         if name.startswith('Stage'):
-            o.location.x = .828-.088*hub
+            o.location.x = .844-.096*hub
         if name.startswith('Roll'):
             o.rotation_mode = 'XYZ'
             o.rotation_euler.x = radians(90*(1-roll))
@@ -48,7 +48,7 @@ def pose(nodes,hub=0,roll=0,jack=0,shoes=0,latch=0,dock=0):
         if name.startswith('Ram'):
             o.location.x = -.058-.087*shoes
         if name.startswith('Latch'):
-            o.location.y = .011+.013*latch
+            o.location.y = -.028+.013*latch
         if name.startswith('Draw'):
             o.location.z = .423+.027*dock
         if name.startswith('Foot'):
@@ -75,3 +75,33 @@ def controls(nodes,f):
             o.rotation_euler.y = radians(360*f)
         if name.startswith('Rise'):
             o.location.y = .004*f
+
+
+def grip(nodes,f,turn=0):
+    from math import radians
+    for name,o in nodes.items():
+        if name.startswith('Grip'):
+            o.location.x = .275-.1295*f
+        elif name.startswith('Quill'):
+            o.location.x = .300-.065*f
+        elif name.startswith('Trunnion'):
+            from mathutils import Matrix
+            o.matrix_basis = Matrix.Rotation(radians(turn),4,'X')@Matrix.Rotation(radians(int(name[-1])*180+180),4,'Z')
+        elif name.startswith('Chuck'):
+            o.location.x = -.012*(1-f)
+        elif name.startswith(('Upper','Lower')):
+            o.rotation_mode = 'XYZ'
+            o.rotation_euler.y = -radians((-110 if name.startswith('Upper') else 120)*(1-f))
+
+
+def load_parts(kind,side=1):
+    if kind=='axle':
+        for uid,v,t in axle(side):
+            yield uid,[(x,y-.738,z) for x,y,z in v],t
+    elif kind=='transfer':
+        for uid,v,t in engine(1,('chamber',)):
+            yield uid,[(x,y-2.26,z) for x,y,z in v],t
+    else:
+        v,t = b.mesh('BP-'+kind+'__001')
+        a0 = .18 if kind=='201' else -.357
+        yield kind,[(p,a0-a,q) for p,q,a in v],t

@@ -65,8 +65,32 @@ def stands():
         shot('stands%d'%i,((-.65 if i else 3.36),2.12,-5.64),(1,1.38,.35),38,(1440,790))
 
 
+
+def lifts():
+    for kind in ('201','212','axle','transfer'):
+        scene.hall()
+        name = 'plate' if kind.isdigit() else kind
+        load('lift_bridge',(0,.5,0))
+        n = load(name+'_head')
+        grip(n,1)
+        for o in n.values():
+            if not o.parent:
+                o.location.z += .5
+        metal(load_parts(kind),(0,.5,0))
+        if kind=='transfer':
+            n = load('tower_a',(0,-1.76,0))
+            pose(n,1,1,1,1,1)
+            shot(kind,(-1.27,1.27,1.29),(-.15,.89,.21),39,(780,780))
+        elif kind=='axle':
+            shot(kind,(.85,1.32,1.6),(0,.82,0),43,(780,780))
+        else:
+            shot(kind,(1.18,1.5,2.03),(0,.83,0),40,(780,780))
+
+
 if __name__=='__main__':
     if 'stands' in sys.argv:
         stands()
+    elif 'lifts' in sys.argv:
+        lifts()
     else:
         block()

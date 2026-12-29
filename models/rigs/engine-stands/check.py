@@ -183,9 +183,112 @@ def stations():
                 print('Shoe seats, stops, release and folding',file,unit)
 
 
+
+def tools(kind):
+    return read(OUT/(('plate' if kind.isdigit() else kind)+'_head.glb'))
+
+
+def lifts():
+    for kind in ('201','212','axle','transfer'):
+        parts = list(load_parts(kind))
+        v,t = combined((v,t) for uid,v,t in parts)
+        load = tree(v,t)
+        nodes = tools(kind)
+        for f in np.linspace(0,1,26):
+            grip(nodes,f)
+            mesh = meshset(nodes)
+            if not f:
+                for dy in np.linspace(0,.55,45):
+                    clear(mesh,load,(kind,'withdraw',dy),dy)
+            if f<1:
+                clear(mesh,load,(kind,'close',f))
+        # Check the middle of each individual rubber or steel seat.
+        for name,(pv,pt) in mesh.items():
+            if name.startswith(('Grip','Chuck','Upper','Lower')):
+                samples = pv
+                if kind=='transfer':
+                    angle = np.radians(56.25+90*int(name[-1]))
+                    c,s = np.cos(angle),np.sin(angle)
+                    samples = [[.485*c-z*s,.115 if name.startswith('Upper') else .145,.485*s+z*c]
+                               for z in ((0,) if name.startswith('Upper') else (-.022,.022))]
+                    for p in samples:
+                        assert tree(pv,pt).find_nearest(p)[3]<EPS and load.find_nearest(p)[3]<EPS,(name,p)
+                gap = min(load.find_nearest(p)[3] for p in samples)
+                assert gap < EPS,(kind,name,gap)
+        # For a touching surface distinguish float noise from penetration.
+        for name,(pv,pt) in mesh.items():
+            for j,k in load.overlap(tree(pv,pt)):
+                for point in pv[pt[k]]:
+                    hit,normal,_,dist = load.find_nearest(point)
+                    if (point-hit)@normal < -EPS:
+                        raise AssertionError((kind,name,point,hit,dist))
+        print('Lift grip and release',kind)
+
+
+def transfer():
+    fixtures = []
+    for file in ('tower_a','tower_b','service_bed'):
+        nodes = read(OUT/(file+'.glb'))
+        if file.startswith('tower'):
+            pose(nodes,1,1,1,1,1)
+            dy = 2.26
+        else:
+            for k,o in nodes.items():
+                if k.startswith('Slide'):
+                    o.location.x = .510
+                if k.startswith('Ram'):
+                    o.location.x = -.145
+            dy = 2.42
+        fixtures.extend((v-[0,dy,0],t) for v,t in meshset(nodes).values())
+    steel = tree(*combined(fixtures))
+    nodes = tools('transfer')
+    for f in np.linspace(0,1,31):
+        grip(nodes,f)
+        mesh = meshset(nodes)
+        clear(mesh,steel,'grip')
+        if f==0 or f==1:
+            for y in np.linspace(0,.55,56):
+                clear(mesh,steel,('withdraw/land',f,y),y)
+    print('Open frame at both seats, finger sweep, approach and withdrawal')
+
+
+def turnover():
+    nodes = tools('axle')
+    # Machine reaches over adjacent finished work, picks straight up and
+    # turns only once the lowest corner has cleared the entire row.
+    occupied = tree(*combined((np.array(v)+[i*.69,-.738,0],t)
+                    for i in (-1,1) for _,v,t in axle(i)))
+    for f in np.linspace(0,1,15):
+        grip(nodes,f)
+        mesh = meshset(nodes)
+        for dy in (np.linspace(0,.5,26) if f in (0,1) else [0]):
+            clear(mesh,occupied,'row neighbours',dy)
+    body = tree(*mesh['AxleHead'])
+    v,t = combined((v,t) for _,v,t in load_parts('axle'))
+    for a in np.linspace(0,np.pi/2,46):
+        c,s = np.cos(a),np.sin(a)
+        moved = v@np.array([[1,0,0],[0,c,s],[0,-s,c]])
+        assert moved[:,1].min()+.738+.70>.974
+        clear({'axle':(moved,t)},body,'turn')
+    for side in (-1,1):
+        # Horizontal journal above flange and beside the air way.
+        neighbours = tree(*combined((v,t) for uid,v,t in engine(1,('thrust',))
+                          if uid.split('__')[0] in ('BP-201','BP-210','BP-215','BP-222')))
+        for f in np.linspace(0,1,20):
+            grip(nodes,f,90)
+            fixture = {k:(v[:,[2,1,0]]*[-side,1,side]+[side*.712,.64,0],t)
+                       for k,(v,t) in meshset(nodes).items()}
+            for dy in (np.linspace(0,.6,31) if f in (0,1) else [0]):
+                clear(fixture,neighbours,'axle drop',dy)
+    print('Axle neighbour clearance, quarter turn, two flange-side releases')
+
+
 if __name__=='__main__':
-    if 'fast' not in sys.argv:
+    transfer()
+    turnover()
+    lifts()
+    if 'heads' not in sys.argv:
         pockets()
         site()
-    deck()
-    stations()
+        deck()
+        stations()
