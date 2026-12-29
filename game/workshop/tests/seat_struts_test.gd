@@ -7,7 +7,7 @@ func gesture(command: String) -> bool:
 		var hand: Node = game.equipment.get_equipment("seat_work")
 		await frames(3)
 		var entry: Dictionary = hand.controls()[0]
-		await aim(command,entry.point,Vector3(18.9155,.025,2.85))
+		await aim(command,entry.point,Vector3(entry.point.x,.025,2.85))
 		await frames(3)
 		var cue = game.manual_control_guidance
 		var marker = game.manual_cue_marker

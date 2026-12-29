@@ -197,11 +197,19 @@ func update() -> void:
 	var drag: Dictionary = game.desktop_input.dragged() if game.desktop_input.has_method("dragged") else {}
 	for entry in asked:
 		if not _stroke(entry):continue
-		if stroke.is_empty() or _same(entry,game.target):stroke = entry
+		# Multiple grips can share one action and one destination.
+		if stroke.is_empty() or (_same(entry,game.target) and not _same(stroke,game.target)) or (_same(entry,stroke) and _reachable(entry)):
+			stroke = entry
 		if _same(entry,drag) or _same(entry,held):
 			stroke = {}
 			break
+	var turn := {}
 	if not stroke.is_empty() and not _reachable(stroke):
+		var work = game.equipment.get_equipment("work_stands")
+		if work != null:
+			var offered: Dictionary = work.offer()
+			if offered.get("owner") == stroke.on_build and offered.get("sid") == stroke.action:
+				turn = stroke
 		for child in stroke.controller.get_children():
 			if child.has_method("stroke_access"):
 				child.stroke_access(false)
@@ -227,7 +235,9 @@ func update() -> void:
 		if not game.camera.is_position_in_frustum(entry.get("point",node.global_position)):continue
 		# The cue rests while E holds this control, so the player knows they found it.
 		if _same(entry,held):continue
-		if _stroke(entry) and not _reachable(entry):continue
+		# A hidden handle identifies what to bring round with R.
+		# Its stop and stroke arrows stay dark until the hand can act.
+		if _stroke(entry) and not _reachable(entry) and not _same(entry,turn):continue
 		# Pickup/obstruction focus wins over the quieter manual cue, but for a control on
 		# the aimed build: only its glow tells where on it that is, through it if need be.
 		var focus: Node3D = game.interaction_outline.focused
@@ -248,7 +258,7 @@ func update() -> void:
 		match stands.arrow_on(place.on_build,place.action,place.point) if stands != null else "place":
 			"place":cue_marker.mark(place.point,spot.box,spot.frame,"control",spot.get("whole",AABB()))
 			"work":stands.mark_work(cue_marker,place.on_build,"control")
-		if not stroke.is_empty() and stands != null and game.camera.global_position.distance_to(stroke.point)<=game.REACH:
+		if turn.is_empty() and not stroke.is_empty() and stands != null and game.camera.global_position.distance_to(stroke.point)<=game.REACH:
 			stroke_step = stands.control_step(stroke)
 			if stroke_step is Vector3:cue_marker.step_to(stroke_step)
 	for i in outlines.size():
