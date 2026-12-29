@@ -219,9 +219,9 @@ func update_target() -> void:
 			if control_aimed and candidate.type == "component" and (stands_in or not snap_candidate_valid(candidate,_valid_memo)):continue
 		if precise_snap and candidate.get("discovery_only",false):continue
 		if candidate.type == "component" and i != chosen:continue
-		# While the manual lights a control on a build, a connection the hand holds nothing for only
-		# answers a wrong part held to it.
-		if candidate.type == "component" and not candidate.get("compatible",false) and (not fitting_part or candidate.get("discovery_only",false)) and _control_lit(candidate.owner):continue
+		# While the manual lights a control on a build, a connection there that takes something else
+		# only answers a part that still has a place on that build.
+		if candidate.type == "component" and not candidate.get("compatible",false) and (not fitting_part or candidate.get("discovery_only",false) or not _still_goes_on(candidate.owner)) and _control_lit(candidate.owner):continue
 		if candidate.type == "bin" and game.bins[candidate.kind].has_meta("front") and _control_before(scored,candidate.point):continue
 		# Connection feedback and whole-assembly pickup describe the same object.
 		# With a part selected, a nearby connection owns that object's focus instead
@@ -246,6 +246,11 @@ func update_target() -> void:
 	_valid_memo = {}
 	present_target(access_error)
 	update_ghost(access_error)
+
+## Whether the part chosen for the hands has an open place left on `build`.
+func _still_goes_on(build: String) -> bool:
+	var slots: Dictionary = game.model.assemblies[build].slots
+	return slots.keys().any(func(sid):return str(slots[sid]).is_empty() and game.model.slot_definition(build,sid).get("accepts","") == game.selected_kind)
 
 func _control_lit(build: String) -> bool:
 	var guide = game.get("manual_control_guidance")
