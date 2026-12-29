@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import chamber_storage  # noqa: E402  screw rings and wedge bed
 import pump_storage  # noqa: E402  aisle 8 behind staging
 import thrust_storage  # noqa: E402  its end wall
+import engine_stands  # noqa: E402  the bed the engines are built on
 import author_band  # noqa: E402  clamp bands on the end wall of aisle 2
 import chest_storage  # noqa: E402  aisle 6's new half
 import chest_racks  # noqa: E402  the chest's largest pieces, on the open floor
@@ -175,7 +176,7 @@ PAULDRON_STOCK = [("d",["PD-H20120-A","PD-H20120-B"],"Pauldrons"),("P",["PD-100-
 HARDWARE = [
  dict(size="large", clear=[.54,.25,.35], across=2, pitch=.28, rows=2, from_top=True, families=["H-24070","H-36140"]+chest_storage.BANK["large"]),
  dict(size="medium", clear=[.27,.12,.17], across=4, pitch=.14, rows=5, from_top=True, families=["H-12030","H-12040","H-12050","W-24","W-36"]+core_storage.SCREWS+chest_storage.BANK["medium"]+leg_engine_storage.BANK["medium"]),
- dict(size="small", clear=[.135,.06,.085], across=8, pitch=.07, rows=6, from_top=False, families=[None,None,None,"W-12"]+chest_storage.BANK["small"]+leg_engine_storage.BANK["small"]),
+ dict(size="small", clear=[.135,.06,.085], across=8, pitch=.07, rows=6, from_top=False, families=[None,None,None,"W-12"]+chest_storage.BANK["small"]+leg_engine_storage.BANK["small"]+thrust_storage.BANK["small"]),
 ]
 SHARED = [f for d in HARDWARE for f in d["families"] if f]
 BANK_PLINTH, BANK_SHEET = .14, .018   # under the lowest drawers; each side
@@ -585,6 +586,7 @@ def parts_hall():
     rings = json.loads((ASSETS / "boosters/chamber.json").read_text())
     shelved.update(chamber_storage.shelved(rings))
     shelved["BP-151"] = chamber_storage.ring_shelf(rings)
+    shelved.update(thrust_storage.shelved(json.loads((ASSETS / "boosters/thrust.json").read_text())))
     assert all(shelved.values()), ("no way to stand on its shelf", [f for f, stands in shelved.items() if not stands])
     out["rotations"].update({f: stands["rotation"] for f, stands in shelved.items()})
     # The rail a leaning part rests on: how high, and how far back of its middle.
@@ -928,6 +930,7 @@ def contract():
         orientation=orientation(),
         chest_lift=chest_lift(),
         floor_hoist=floor_hoist(),
+        engine_bed=engine_stands.bed(),
         mobile_platform=dict(size=[1.6,3.6], deck_size=[1.2,2.2], heights=[.45,2.4],
                              speed=.8, lift_speed=.5, parking=[MOBILE_PARKING[0],0,MOBILE_PARKING[1]]),
         crane=dict(runways=[-12.5,25.3], columns=[-7,1,19,37],

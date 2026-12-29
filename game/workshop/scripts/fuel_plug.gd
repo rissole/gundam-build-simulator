@@ -22,6 +22,8 @@ const UP := .08
 const RIM := .026
 const OVER := .06
 const HEAD := .3
+## Turns between two arrowheads round the ring.
+const APART := .07
 var plugs := {}
 var ghost: RigTarget
 var arrows: WayArrows
@@ -194,9 +196,10 @@ func _target() -> void:
 	if goal == "press":
 		arrows.along([OVER,OVER*.7,OVER*.4].map(func(high):return seat*(Vector3.UP*high)),game.camera.global_position,HEAD)
 		return
-	# Clockwise round the ring's near side, on top of it.
+	# The way of the spot nearest the player, on top of the ring, by the ring's own motion.
 	var near: Vector3 = (game.camera.global_position-seat.origin).slide(frame.basis.y).normalized()*RIM+frame.basis.y*.006
-	arrows.along([.9,.45,0.0,-.45].map(func(angle):return seat.origin+near.rotated(frame.basis.y.normalized(),-angle)),game.camera.global_position,HEAD)
+	var spot: Vector3 = seat.affine_inverse()*(seat.origin+near)
+	arrows.along([-2,-1,0,1].map(func(step):return frame*_pose(guided,sid,state.wound+step*APART/TURNS)*spot),game.camera.global_position,HEAD)
 
 # ------------------------------------------------------------------ save
 func capture() -> Dictionary:

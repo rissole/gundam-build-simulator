@@ -228,6 +228,9 @@ func run() -> void:
 	var plug=machine(preload("res://scripts/fuel_plug.gd"),"fuel_plug")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("plug"):plug.plugs[owner]={"made":plug.DONE}
+	var nut=machine(preload("res://scripts/axle_nut.gd"),"axle_nut")
+	for owner in game.model.assemblies:
+		if game.runtime.definition(owner).has("axle"):nut.axles[owner]={"made":nut.DONE}
 	var pump=machine(preload("res://scripts/pump_drive.gd"),"pump_drive")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("pump"):pump.pumps[owner]={"made":{"spin":true,"lock":true,"invert":true}}

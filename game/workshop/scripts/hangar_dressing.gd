@@ -394,6 +394,15 @@ func _tray_runs(wall: String) -> Array:
 	var recess: Array = game.leg_layout.layout().workshop.orientation.tray_recess
 	return [[runs[0][0],recess[0]],[recess[1],runs[0][1]]]
 
+## `area` of the floor (x and z) without any of `holes`.
+static func _round_holes(area: Rect2, holes: Array) -> Array[Rect2]:
+	var pieces: Array[Rect2] = [area]
+	for hole: Rect2 in holes:
+		var left: Array[Rect2] = []
+		for piece in pieces:left.append_array(_round_hole(piece,hole))
+		pieces = left
+	return pieces
+
 ## `area` of the floor (x and z) without `hole`, in up to four pieces.
 static func _round_hole(area: Rect2, hole: Rect2) -> Array[Rect2]:
 	var cut := area.intersection(hole)
@@ -407,10 +416,10 @@ static func _round_hole(area: Rect2, hole: Rect2) -> Array[Rect2]:
 
 func _floor(bays: Array) -> void:
 	# 4 m slabs with 15 mm sawcut joints over a darker base.
-	# Both stop at the chest lift's pit.
-	var gap: Array = game.leg_layout.layout().workshop.chest_lift.hole
-	var hole := Rect2(gap[0],gap[2],gap[1]-gap[0],gap[3]-gap[2])
-	for part: Rect2 in _round_hole(Rect2(-14,-9,40,48),hole):
+	# Both stop at the chest lift's pit and the engine bed's.
+	var fixed: Dictionary = game.leg_layout.layout().workshop
+	var holes: Array = ([fixed.chest_lift.hole]+fixed.engine_bed.holes).map(func(gap):return Rect2(gap[0],gap[2],gap[1]-gap[0],gap[3]-gap[2]))
+	for part: Rect2 in _round_holes(Rect2(-14,-9,40,48),holes):
 		_box(Vector3(part.get_center().x,-.1,part.get_center().y),Vector3(part.size.x,.16,part.size.y),mats.joint)
 	var slab := BoxMesh.new();slab.size = Vector3(3.985,.08,3.985)
 	for ix in 10:
@@ -418,7 +427,7 @@ func _floor(bays: Array) -> void:
 			# One mesh for all, so Forward+ draws them together. On the shell's layer, so
 			# the window light passes over them to the equipment.
 			var whole := Rect2(Vector2(-12+ix*4,-7+iz*4)-Vector2.ONE*3.985/2,Vector2.ONE*3.985)
-			for part: Rect2 in _round_hole(whole,hole):
+			for part: Rect2 in _round_holes(whole,holes):
 				var node := MeshInstance3D.new();node.name = "Slab";node.mesh = slab;node.material_override = mats.slab
 				if part != whole:
 					node.mesh = BoxMesh.new();node.mesh.size = Vector3(part.size.x,.08,part.size.y)

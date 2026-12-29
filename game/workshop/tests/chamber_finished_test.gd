@@ -28,7 +28,7 @@ func run() -> void:
 	await at_swap()
 	expect(aimed("equipment","action","swap:"+SECOND) and key_line() == "E Swap","E is offered there: %s '%s'"%[told(),key_line()])
 	driver.tap(KEY_E);await frames(6)
-	expect(game.model.milestone(SECOND,"ready") and lit() == "booster_fuel_plug_1","E swaps in the finished chamber, and the manual goes on: %s '%s'"%[lit(),toast()])
+	expect(game.model.milestone(SECOND,"ready") and lit() == "booster_axle_1","E swaps in the finished chamber, and the manual goes on: %s '%s'"%[lit(),toast()])
 	finish("CHAMBER_FINISHED")
 
 ## The throat ring's groove glows, whatever else the page still wants fetched.

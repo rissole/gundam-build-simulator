@@ -61,7 +61,7 @@ func perform(owner: String, objective: Dictionary, crane: WalkMachine) -> void:
 	# Bench controls prove each stop against its own build. Their unmatched
 	# effect ("unproven") must never enter the state reported by the walker:
 	# that would let the first pull tick both stands' untaken level stops.
-	var benches := {"chamber_build":"chambers","chamber_valve":"valves","mount_latch":"mounts","ring_catch":"rings","pump_drive":"pumps","band_handle":"bands","engine_crank":"engines","chamber_frames":"loads","fuel_plug":"plugs"}
+	var benches := {"chamber_build":"chambers","chamber_valve":"valves","mount_latch":"mounts","ring_catch":"rings","pump_drive":"pumps","band_handle":"bands","engine_crank":"engines","chamber_frames":"loads","fuel_plug":"plugs","axle_nut":"axles"}
 	# A chamber's rings turned level for the crane are the frames' to prove (chamber_frames.gd).
 	if machine_id == "ring_catch" and effect_objective.command == "lift":
 		walker = game.equipment.get_equipment("chamber_frames");machine_id = "chamber_frames";effect_objective = {"command":"level"}
@@ -121,6 +121,9 @@ func run() -> void:
 	var plug := machine(preload("res://scripts/fuel_plug.gd"),"fuel_plug")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("plug"):plug.real.plugs[owner]={"made":{}}
+	var nut := machine(preload("res://scripts/axle_nut.gd"),"axle_nut")
+	for owner in game.model.assemblies:
+		if game.runtime.definition(owner).has("axle"):nut.real.axles[owner]={"made":{}}
 	var pump := machine(preload("res://scripts/pump_drive.gd"),"pump_drive")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("pump"):pump.real.pumps[owner]={"made":{}}

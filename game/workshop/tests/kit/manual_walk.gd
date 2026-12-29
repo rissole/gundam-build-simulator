@@ -334,7 +334,7 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 			m.turn(owner,1.0)
 			m.physics(0.0)
 			return ""
-		"fuel_plug":
+		"fuel_plug","axle_nut":
 			m.work(owner,command)
 			return ""
 		"chamber_build":

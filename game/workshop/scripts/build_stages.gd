@@ -24,6 +24,7 @@ static var TITLES: Dictionary = _titles()
 const HIP_BUILDS = ["socket_l","socket_r","keel","yaw","lean"]
 ## Cartridge batches: built on the workbenches before each leg docks.
 const BOOSTER_CHAMBERS = ["booster_chamber_1","booster_chamber_2"]
+const BOOSTER_AXLES = ["booster_axle_1","booster_axle_2"]
 const BOOSTER_PLUGS = ["booster_fuel_plug_1"]
 ## How far the first booster chamber is built where each of its stages starts (author_chamber.py); the
 ## second is built, or swapped, in the last one.
@@ -241,6 +242,9 @@ func stage_errors(stage: String) -> Array[String]:
 				if stage!="booster_bands":
 					_location(errors,id,"station:"+game.runtime.definition(id).only_station)
 					_need(errors,model.milestone(id,"ready"),"Pin the clamp band on the workbench.")
+				else:_location(errors,id,"loose")
+			for id in BOOSTER_AXLES:
+				if stage=="backpack":_need(errors,_equipment("axle_nut").finished(id),"Finish the axles on the axle block.")
 				else:_location(errors,id,"loose")
 			for id in BOOSTER_PLUGS:
 				if stage=="backpack":_need(errors,model.milestone(id,"ready") and _equipment("fuel_plug").finished(id),"Finish the fuel plug on Workbench 4.")
@@ -789,6 +793,11 @@ func _booster_rings_over(which: int) -> String:
 	return error if not error.is_empty() else _park()
 
 func _booster_axles() -> String:
+	for id in BOOSTER_AXLES:
+		var error := _on_stand(id)
+		if not error.is_empty():return "Clear the axle block"
+		_fill(id)
+		if not game.model.milestone(id,"ready"):return "Finish the axles on the axle block."
 	for id in BOOSTER_PLUGS:
 		var error := _on_stand(id)
 		if not error.is_empty():return "Clear Workbench 4"
