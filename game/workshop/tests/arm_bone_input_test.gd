@@ -59,6 +59,7 @@ func fit(i: int) -> bool:
 	await frames(2)
 	var motion := InputEventMouseMotion.new()
 	var axis := Vector2.RIGHT if b.verb() in ["Tighten","Wind","Slide"] else (Vector2.UP if b.verb()=="Hook" else Vector2.DOWN)
+	if b.verb() in ["Seat","Thread"]:axis = Vector2.LEFT
 	motion.relative = axis*80
 	game.automation.send(motion)
 	await frames(1)

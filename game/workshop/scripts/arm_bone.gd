@@ -4,7 +4,7 @@ extends Node3D
 const Shape = preload("res://scripts/rig_kit_shape.gd")
 const Kit = preload("res://scripts/rig_kit.gd")
 const Hold = preload("res://scripts/equipment_button.gd")
-const LIMIT = 106
+const LIMIT = 165
 const HOME = {"count":0,"held":false,"stroke":0.0,"turn":0.0}
 # Left side, rear, right side, front. Keep each pair on its own face.
 const EDGES = [37,38,41,42,39,40,43,44]
@@ -38,7 +38,7 @@ static func valid(state: Dictionary) -> bool:
 	return not state.empty and state.swap==0 and (b.count==LIMIT or (state.travel==0 and state.height==.99))
 
 func capture() -> Dictionary:
-	return {"count":count,"held":held,"stroke":stroke,"turn":turn}
+	return {"count":count,"held":held,"stroke":minf(.999999,roundf(stroke*1e6)/1e6),"turn":roundf(turn*1e6)/1e6}
 
 static func detent(n: int) -> int:
 	return clampi(floori((n-37)/2.0)+1,0,4)
@@ -99,22 +99,27 @@ func build(owner_mast: Node) -> void:
 	wheel = mast.kit.parts.cradle.grip
 
 func _home(i: int, small: int) -> Vector3:
+	if i==106:return Vector3(19.08,.60,-1.52)
+	if i in [115,116]:return Vector3(19.32,.16,-1.24 if i==115 else -1.81)
+	if i==139:return Vector3(19.21,.69,-2.37)
+	if i==157:return Vector3(19.55,.52,-1.53)
+	if i==144:return Vector3(19.19,.15,-2.91)
 	if i in [86,91]:return Vector3(19.35,1.67,-1.22 if i==86 else -1.79)
 	if i==45:return Vector3(19.35,.38,-2.52)
 	if i in [56,57,58]:return Vector3(19.35,.69,-2.32-(i-56)*.35)
 	if i in [96,97]:return Vector3(19.35,.81,-1.05-(i-96)*.24)
 	if i in [87,92,93,95]:return Vector3(19.35,.16,-2.28-.235*[87,92,93,95].find(i))
 	if i==1:return Vector3(19.37,1.12,-2.75)
-	if i in [8,13,14,24]:return Vector3(19.23,.35+.18*[8,13,14,24].find(i),-1.55)
-	if i in [0,9,10,11,12]:return Vector3(19.23,1.08,-1.1-.19*[0,9,10,11,12].find(i))
-	return Vector3(-7.44,.27+.102*floori(small/15.0),-19.58-.095*(small%15))
+	if i in [8,13,14,24]:return Vector3(19.26,.35+.18*[8,13,14,24].find(i),-1.55)
+	if i in [0,9,10,11,12]:return Vector3(19.26,1.08,-1.1-.19*[0,9,10,11,12].find(i))
+	return Vector3(-7.44,.27+.102*floori(small/18.0),-19.57-.079*(small%18))
 
 func _fixture() -> void:
 	var frame := Shape.new()
 	for x in [19.03,19.67]:
 		for z in [-3.22,-.91]:frame.rod(Vector3(x,0,z),Vector3(x,1.25,z),.035,"slate")
-	for y in [.31,.49,.67,.85]:
-		frame.box(Transform3D(Basis.IDENTITY,Vector3(19.35,y,-1.55)),Vector3(.68,.04,1.27),"slate")
+	for y in [.06,.31,.49,.67,.85]:
+		frame.box(Transform3D(Basis.IDENTITY,Vector3(19.35,y,-1.55)),Vector3(.33,.04,1.27),"slate")
 	frame.box(Transform3D(Basis.IDENTITY,Vector3(19.35,.97,-2.75)),Vector3(.68,.04,1.02),"slate")
 	for y in [.04,.32,.53]:
 		frame.box(Transform3D(Basis.IDENTITY,Vector3(19.35,y,-2.68)),Vector3(.68,.04,1.12),"slate")
@@ -161,7 +166,8 @@ func restore(data: Dictionary) -> void:
 
 func _stock(r: Dictionary) -> void:
 	var basis := Basis(Vector3.RIGHT,PI/2)
-	if r.part=="AR-159":basis = Basis.IDENTITY
+	if r.part in ["AR-159","AR-165","AR-166","AR-167","AR-168"]:basis = Basis.IDENTITY
+	if r.part=="AR-179":basis = Basis(Vector3.FORWARD,PI/2)*basis
 	if r.part in ["AR-156","AR-157"]:basis = Basis(Vector3.FORWARD,PI/2)*basis
 	r.mesh.global_transform = Transform3D(basis,r.home-basis*r.at)*r.seat
 
@@ -230,7 +236,11 @@ func follow() -> void:
 		var basis: Basis = mast.game.player.global_basis*Basis(Vector3.RIGHT,PI/2)
 		r.mesh.global_transform = Transform3D(basis,eye*Vector3(.34,-.31,-.85)-basis*r.at)*r.seat
 	else:
-		var pose := seat.translated_local(offset*(1-stroke))
+		var remaining := offset*(1-stroke)
+		if r.way.size()>2:
+			var middle := vector(r.way[1])
+			remaining = offset.lerp(middle,stroke*2) if stroke<.5 else middle.lerp(Vector3.ZERO,stroke*2-1)
+		var pose := seat.translated_local(remaining)
 		if verb() in ["Tighten","Wind"]:
 			var spin := Basis(offset.normalized(),TAU*(stroke-1)*2)
 			pose = pose*Transform3D(spin,r.at-spin*r.at)
@@ -239,10 +249,14 @@ func follow() -> void:
 func verb() -> String:
 	var r := current()
 	if r.has("heavy"):return "Hoist"
-	if r.part in ["AR-160","AR-161","AR-169"]:return "Hook"
+	if r.part in ["AR-170","AR-174"]:return "Seat"
+	if r.part in ["AR-172","AR-173"]:return "Drive"
+	if r.part in ["AR-175","AR-176","AR-177","AR-181"]:return "Clip"
+	if r.part=="AR-179":return "Thread"
+	if r.part in ["AR-160","AR-161","AR-169","AR-171"]:return "Hook"
 	if r.part in ["AR-162","AR-163","R-40"]:return "Press"
-	if r.part=="AR-167":return "Wind"
-	if r.part.begins_with("C-") or r.part.begins_with("H-"):return "Tighten"
+	if r.part in ["AR-167","AR-187"]:return "Wind"
+	if r.part.begins_with("L-") or r.part.begins_with("C-") or r.part.begins_with("H-"):return "Tighten"
 	if r.part.begins_with("D-"):return "Drive"
 	if r.page=="bone.2":return "Slot"
 	if r.part=="AR-351":return "Press"
@@ -279,9 +293,12 @@ func drag(_action: String, mouse: Vector2, reset := false) -> void:
 	if not dragging or reset:return
 	var push := mouse.x if verb() in ["Slide","Tighten","Wind"] else mouse.y
 	if verb()=="Hook":push = -mouse.y
+	if verb() in ["Seat","Thread"]:push = -mouse.x
 	var distance := 160.0
 	if verb()=="Hoist":distance = 560
 	if verb()=="Wind":distance = 360
+	if verb()=="Thread":distance = 440
+	if verb()=="Clip":distance = 110
 	if current().part=="D-08060":
 		# One motion event cannot pass both mallet stops.
 		if stroke<.5:push = minf(push,(.5-stroke)*distance)
