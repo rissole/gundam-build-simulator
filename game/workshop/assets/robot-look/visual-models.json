@@ -361,6 +361,28 @@
     ]
    }
   },
+  "hip-waist": {
+   "path": "res://assets/robot-look/hip-waist.glb",
+   "space": "Lean axis in metres, re-based to each workshop assembly",
+   "status": "PW1",
+   "offset": [
+    0,
+    1.7,
+    0
+   ],
+   "frame_offsets": {
+    "hip_yaw": [
+     0,
+     0.31,
+     0
+    ],
+    "hip_lean": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
   "hip-frame": {
    "path": "res://assets/robot-look/hip-frame.glb",
    "space": "robot metres; offset to pelvis-local [X, Z-9.2, -Y], socket and keel nodes to their assembly frames",
@@ -1812,6 +1834,23 @@
   "PV-209__001": {
    "source": "hip-cylinder",
    "node": "PV-209__001",
+   "frame": "source"
+  },
+  "PV-300__001": {
+   "source": "hip-waist",
+   "node": "PV-300__001",
+   "frame": "source",
+   "fitted_node": "PV-300__001.body",
+   "fitted_in": "pelvis"
+  },
+  "PV-310__001": {
+   "source": "hip-waist",
+   "node": "PV-310__001",
+   "frame": "source"
+  },
+  "PV-320__001": {
+   "source": "hip-waist",
+   "node": "PV-320__001",
    "frame": "source"
   },
   "PV-401__001": {

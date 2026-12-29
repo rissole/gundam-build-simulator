@@ -85,12 +85,16 @@ SOURCES = {
     # Socket and keel nodes are authored in robot metres but the game poses
     # their parts in each child assembly's frame (pelvis slots socket_l at
     # x -1.1, socket_r at x 1.1, keel at (0, 0.15, -0.1)).
+    "hip-waist": ("models/hip-pv01/output/hip-pv01-waist.glb", "hip", {
+        "space": "Lean axis in metres, re-based to each workshop assembly",
+        "status": "PW1", "offset": [0, 1.70, 0],
+        "frame_offsets": {"hip_yaw": [0, 0.31, 0], "hip_lean": [0, 0, 0]}}),
     "hip-frame": ("models/hip-pv01/output/hip-pv01-frame.glb", "hip", {"space": "robot metres; offset to pelvis-local [X, Z-9.2, -Y], socket and keel nodes to their assembly frames",
                                                                        "status": "accepted 2026-12-22 (11a-1 frame and keel, 11a-2 sockets and services, knuckle fixes)",
                                                                        "offset": [0, -9.2, 0], "frame_offsets": {"hip_socket_l": [1.1, -9.2, 0], "hip_socket_r": [-1.1, -9.2, 0], "hip_keel": [0, -9.35, 0.1]}}),
 }
 ORDER = ["hip-cylinder", "hip-armour-front",
-         "hip-armour-rear", "hip-frame", "shin-socket", "shin-services-parked", "shin-services", "shin-left", "spar-left", "knee-left", "thigh-armour-left", "calf-armour-left", "cradle-left", "knee-drive-left", "knee-cylinder", "service-block", "thigh-channel", "knee-crossover", "calf-engine"]
+         "hip-armour-rear", "hip-frame", "hip-waist", "shin-socket", "shin-services-parked", "shin-services", "shin-left", "spar-left", "knee-left", "thigh-armour-left", "calf-armour-left", "cradle-left", "knee-drive-left", "knee-cylinder", "service-block", "thigh-channel", "knee-crossover", "calf-engine"]
 # Game part numbers that differ from a model's instance id, mapped by hand:
 # model instance -> game source.
 SAME_PART = {"LG-100-L__001": "LG-100__001", "LG-110-L__001": "LG-110__001", "LG-120-L__001": "LG-120__001", "LG-512__001_parked": "LG-512__001", "LG-506-B__001_parked": "LG-506-B__001"}
@@ -494,6 +498,9 @@ def build(bounds):
                     instances[uid] = {"source": sid, "node": base, "frame": "local"}
             elif base not in drawn and not (sid in ATTACH and sid not in LATER and row["status"] == "new"):
                 unmapped.setdefault(sid, {})[base] = reason(sid, base, row, rows[sid])
+    # The four transit shoes stay behind when the ring seats on PV-103.
+    if "PV-300__001" in instances:
+        instances["PV-300__001"].update(fitted_node="PV-300__001.body", fitted_in="pelvis")
     mirrors, refused = mirrored(bounds, instances)
     instances.update(mirrors)
     # The left shin's socket and the left beam's hip end are parts of their own
