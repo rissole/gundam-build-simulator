@@ -41,6 +41,12 @@ func set_on_bench() -> bool:
 	return await super()
 
 func carried_over(sid: String) -> bool:
+	# After fitting the sectors the player still aims at the pedal pair.
+	# Check the pickup contour, then look aside to check the manual glow too.
+	if game.target.get("type")=="assembly" and game.target.get("build")==sid:
+		expect(lit(game.interaction_outline,game.bodies[sid]) or lit(work.outline,game.bodies[sid]),sid+" outlined under the aim")
+		driver.look_angles(PI/2,0)
+		await frames(4)
 	game.manual_placement_guidance.update()
 	expect(build_glows(),sid+" build glows")
 	work_on(sid)
