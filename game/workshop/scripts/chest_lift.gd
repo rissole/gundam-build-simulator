@@ -45,6 +45,9 @@ const BOOM_SPEED = 1.6
 const BOOM_NEAR = .3
 ## What hangs on the crane, this near the pit's middle or the post, sends the boom to its front.
 const CRANE_NEAR = 4.5
+## The hook holds the lift down from this far off its middle (x, z), and its magnets hang this far under it.
+const HOOK_OVER = Vector2(2.6,2.3)
+const HOOK_HANGS = 1.65
 const CABLE_LINKS = 14
 const CABLE_RADIUS = .009
 const READY = Color("7fd47a")
@@ -339,6 +342,7 @@ func _obstruction(run: int) -> String:
 func _in_the_way(run: int) -> String:
 	if _at_stop(run):return ""
 	if run < 0 and _base_at() == BED and not game.model.milestone(BASE,"floored"):return FINISH_FIRST
+	if run > 0 and _under_hook():return Refusal.crane(Refusal.RAISE_CRANE)
 	var next := move_toward(height,float(data.head[1 if run > 0 else 0]),CLEAR)
 	var meet: float = data.meet
 	var error := _on_plate() if run < 0 else ""
@@ -353,6 +357,19 @@ func _in_the_way(run: int) -> String:
 	from = minf(height,meet);to = minf(next,meet)
 	if error.is_empty() and from != to:error = _sweep(run,from,to,_frame()+[plate],passengers())
 	return error
+
+## The crane's hook over the base, too low for it to come up: the magnets are no solid the sweep would meet.
+func _under_hook() -> bool:
+	var base := _base_body()
+	var crane = game.equipment.get_equipment("service_crane")
+	if base == null or crane == null:return false
+	var hook: Vector3 = to_local(crane._beam_pose().origin)
+	if absf(hook.x) > HOOK_OVER.x or absf(hook.z) > HOOK_OVER.y:return false
+	_base_geometry.read(base)
+	var boxes: Array = _base_geometry.proxy if not _base_geometry.proxy.is_empty() else _base_geometry.shapes
+	var top := -INF
+	for box in boxes:top = maxf(top,(base.global_transform*(box.transform as Transform3D)*Sweep.local_bounds(box.shape)).end.y)
+	return to_global(hook).y-HOOK_HANGS < top+CLEAR
 
 ## The frame, with the base on it.
 func _frame() -> Array:return [head] if _base_body() == null else [head,_base_body()]

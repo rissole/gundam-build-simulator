@@ -28,8 +28,11 @@ func run() -> void:
 		held_down.clear()
 		if not await ride_route(trip,ROUND_Z):break
 		expect(game.model.items[uid].location=="installed" and game.model.assemblies[BASE].slots[uid]==uid,uid+" is in its place")
-		expect(not held_down.is_empty() and held_down[0].contains("crane"),trip+": with its magnets in the load the chest stays down: "+str(held_down))
+		expect(held_down==["Raise the crane"],trip+": with its magnets on the load the chest stays down: "+str(held_down))
 		expect(chest_lift.action_error("up").is_empty(),trip+": the hook gone, it may rise: "+chest_lift.action_error("up"))
+		var row: Dictionary=game.manual_placement_guidance.current_objective(game.manual_progress.tracked())
+		expect(game.manual_progress.tracked().page==page and row.get("op","")=="fit" and row.slots==manual[page].objectives.filter(func(entry):return entry.op=="fit")[0].slots,trip+": the page goes on with the hands' first pieces: "+str(row).left(160))
+		expect(not game.manual_placement_guidance.pickup_sources().is_empty(),"and lights them")
 		Staging.fill(game,BASE,manual[page].slots)
 	finish_as("CHEST_RIBS_CRANE_INPUT")
 

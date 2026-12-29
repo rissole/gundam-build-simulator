@@ -14,7 +14,10 @@ func run() -> void:
 	for page in range(titled.call("Rib feet"),titled.call(from)):supplied.append_array(manual[page].slots)
 	if not supplied.is_empty():Staging.fill(game,BASE,supplied);await frames(6)
 	for page in range(titled.call(from),titled.call(until)+1):
-		Staging.fill(game,BASE,manual[page].slots.filter(func(sid):return game.components.mover(BASE,sid) != null));await frames(6)
+		var heavy: Array = manual[page].slots.filter(func(sid):return not game.model.slot_definition(BASE,sid).get("source_supports",[]).is_empty())
+		expect(not heavy.is_empty() and heavy.size() < manual[page].slots.size(),manual[page].title+": %d come by machine, %d by hand"%[heavy.size(),manual[page].slots.size()-heavy.size()])
+		Staging.fill(game,BASE,heavy);await frames(6)
+		expect(heavy.all(func(sid):return filled(BASE,sid)) and not filled(BASE,manual[page].slots.back()),manual[page].title+": the hands' own pieces are still to come")
 		for sid in manual[page].slots:
 			if not filled(BASE,sid):await put(BASE,sid)
 			if not filled(BASE,sid):finish(named());return

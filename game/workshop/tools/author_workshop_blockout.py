@@ -2244,7 +2244,10 @@ def chest_base_tasks(layout, data, park):
         beside = {"header_1":(2.15,2.7),"header_2":(.73,2.7),"spine_foot":(1.55,2.27)}.get(key)
         if beside:turn, offset = math.degrees(math.atan2(beside[0],-beside[1])), r(math.hypot(*beside))
         side = [r(math.sin(math.radians(turn))),0,r(-math.cos(math.radians(turn)))]
-        layout["crane"]["ride"]["routes"][key] = dict(side=side,offset=offset,deck_y=r(.07-source[1]-.05-1.5),boarding_offset=wait,
+        # Lifted below its middle, a load brings the hook and the platform lower: the deck and its hanger stay off the floor.
+        lowest = min(at[1] for at in spec["points"].values())
+        low = lowest-.05 if lowest < 0 else .05
+        layout["crane"]["ride"]["routes"][key] = dict(side=side,offset=offset,deck_y=r(.07-source[1]-low-1.5),boarding_offset=wait,
             pickup_capture=dict(radius=.6,height=1.1),landing_capture=dict(radius=.4,height=r(straight+.35)))
         if key in order:order.remove(key)
         order.insert(order.index("core_store"),key)
