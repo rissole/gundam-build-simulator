@@ -95,6 +95,7 @@ const OVER_IT := .6
 const GOT_AWAY := .03
 ## No further under a part than this is what carries it: a rack's rubber is drawn, not solid.
 const CARRIED := .08
+const EDGE := .02
 const READY := Color("5fe08a")
 
 var data: Dictionary
@@ -582,12 +583,16 @@ func _ground(at: Vector3, far: float) -> float:
 ## Whether the part on the hook stands on something: its place in the work, or anything solid close under it, a rack's
 ## two bearers as well as a deck or the floor.
 func _carried() -> bool:
-	if home_in():return true
-	var box := _box(load_uid);var under := PhysicsShapeQueryParameters3D.new()
-	under.shape = BoxShape3D.new();under.shape.size = Vector3(box.size.x-.04,CARRIED,box.size.z-.04)
-	under.transform = _hang()*Transform3D(Basis.IDENTITY,Vector3(box.get_center().x,box.position.y-CARRIED/2,box.get_center().z))
-	under.collision_mask = PhysicsLayers.WORLD_MASK;under.exclude = _own(true)
-	return not get_world_3d().direct_space_state.intersect_shape(under,1).is_empty()
+	return home_in() or rests(get_world_3d().direct_space_state,_hang(),_box(load_uid),_own(true))
+
+## Whether `box`, standing at `at`, has anything solid close under it besides `own`. What only its edge meets doesn't
+## count, and a plate thinner than two edges is asked by half its thickness.
+static func rests(space: PhysicsDirectSpaceState3D, at: Transform3D, box: AABB, own: Array[RID]) -> bool:
+	var under := PhysicsShapeQueryParameters3D.new();under.shape = BoxShape3D.new()
+	under.shape.size = Vector3(maxf(box.size.x-EDGE*2,box.size.x/2),CARRIED,maxf(box.size.z-EDGE*2,box.size.z/2))
+	under.transform = at*Transform3D(Basis.IDENTITY,Vector3(box.get_center().x,box.position.y-CARRIED/2,box.get_center().z))
+	under.collision_mask = PhysicsLayers.WORLD_MASK;under.exclude = own
+	return not space.intersect_shape(under,1).is_empty()
 
 ## Where a hanging part comes down: the hit under each of its corners, {} where there is nothing.
 func _tops(far: float) -> Array:

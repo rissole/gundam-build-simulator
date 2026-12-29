@@ -39,6 +39,9 @@ func in_the_way(sid: String) -> void:
 	click();await frames(20)
 	expect(not filled(BASE,sid) and trolley._slides.is_empty(),"a click leaves the part on the deck: "+toast())
 
+## `in_the_way` asks that here, from the pit's edge.
+func in_its_way(_sid: String, _uid: String) -> void:pass
+
 ## The first one also with the chest up: the deck says to lower it.
 func slide(sid: String, uid: String) -> void:
 	if not tried_up:tried_up = true;await super(sid,uid)
