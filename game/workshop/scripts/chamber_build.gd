@@ -34,7 +34,7 @@ func setup(workshop: Node) -> void:
 	ghost.name = "JacketTarget"
 	# Solid, and over the amber of the jacket itself.
 	ghost.material.set_shader_parameter("dim_alpha",.95)
-	ghost.material.render_priority = 1
+	ghost.material.render_priority = 11
 	add_child(ghost)
 	head = _arrowhead()
 	add_child(head)
