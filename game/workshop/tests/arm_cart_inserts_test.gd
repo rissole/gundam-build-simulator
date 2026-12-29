@@ -26,10 +26,11 @@ func run() -> void:
 		else:await walk_to(18.65,-1.9 if i!=3 else -.85)
 		if not await press(mast,"insert",label,"Fit"):break
 		expect(mast.swap==i+1 and not game.hands.occupied(),"fitted "+label)
-		expect(mast.guide.lit.any(func(mesh):return mesh.material_overlay==mast.guide.green and (mast.guide.pieces[i]==mesh or mast.guide.pieces[i].is_ancestor_of(mesh))),"green "+label)
+		for mesh in [mast.guide.pieces[i]]+mast.guide.pieces[i].find_children("*","GeometryInstance3D",true,false):
+			if mesh is GeometryInstance3D:expect(mesh.material_overlay==null,"released "+label)
 		if i==0:await walk_to(18.65,-3.15)
 		if i==1:await reload_mast("trestles out")
 		if i==2:await reload_mast("V only")
-	expect(mast.swap==5 and mast.guide.goal.visible and mast.guide.active==mast.kit.parts.chain.grip,"all three inserts")
+	expect(mast.swap==5 and not mast.guide.goal.visible and not mast.guide.lit.is_empty() and mast.guide.active==mast.kit.parts.chain.grip,"all three inserts")
 	game.save.delete(game.save.path)
 	finish("ARM_CART_INSERTS")

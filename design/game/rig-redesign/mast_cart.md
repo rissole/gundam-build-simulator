@@ -129,3 +129,31 @@ The [floor comparison](../workshop-upper-body/arm-cart-way.jpg) supersedes the r
 Rows a–j use the shared wheel, walk and grab controls. Pump with E held and the view fixed for six mouse strokes down and back. Each downstroke raises the load 10 mm on the diagonal. Lift the catcher on the far side, then lift the screw from the rack from (1.95, −0.80). The guides take each to its bore. Wind from (2.25, 0.38). The press stroke includes the lock. The stage returns both tools with each axle seated. No separate unlocking turn in this trial.
 
 Draw from (1.30, 0.10) with S. Push home from (1.78, 0.95) with W. A stationary reach ran short. At x 1.50 a resumed push can meet the oil post 44 mm short. If interrupted during post lowering, press the cart button again. The shoes and the arm stay supported. The powered trial and service trip remain later work.
+
+### Standalone mast cues
+
+As in hip_rig, core_clamps and engine_crank, clear the previous target on transition.
+At rest only the named grip is amber. During use only the destination copy is cyan.
+A held insert's copy goes green only when aimed and Fit is available. Machine lamps
+still show interlocks. Hand and Pull are sockets on one shoe casting.
+
+| State | Amber target | Next action |
+|---|---|---|
+| empty, done | None | No request |
+| dock, return | Cart bar | Deliver the bone, then take the empty cart back |
+| jaws | Jaw handle | Capture the ball |
+| lift, raise | Chain | First stop, then elbow height |
+| insert0false through insert4false | Rear trestle, foot trestle, V post, heel post, catcher in turn | Pick up one fixture |
+| insert0true through insert4true | None | Fit at the rest or cart ghost |
+| in, pump | Bar | Dock, then pump six times |
+| catch_top, catch_low | Catcher | Lift to the next axle |
+| screw_top, screw_low | Draw screw | Lift to the bore |
+| press_top, press_low | Press wheel | Seat that axle |
+| draw, home | Right shoe | Walk the hold out or back |
+| close_R, close_L | Corresponding shoe | Push to pin |
+| release | Lower button | Fold the posts |
+| bend, level | Elbow wheel | Bend and return |
+| out | Bar | Clear the cart |
+| straight | Elbow wheel | Lower the forearm |
+| pin_R, pin_L | Corresponding pin | Lift to unlock |
+| open_R, open_L | Corresponding shoe | Pull clear |

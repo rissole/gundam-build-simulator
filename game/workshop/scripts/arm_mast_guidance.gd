@@ -10,7 +10,7 @@ var mast: Node
 var cart: Node
 var goal: Node3D
 var amber := ShaderMaterial.new()
-var green := ShaderMaterial.new()
+var operating := false
 var pieces := []
 var rests := []
 var seats := []
@@ -27,8 +27,6 @@ func build(owner_mast: Node) -> void:
 	add_child(goal)
 	add_child(shelf)
 	amber.shader = Target.GLOW
-	green.shader = Target.GLOW
-	Target.show_ready(green,true)
 	for id in ["Rear_Trestle","Foot_Trestle"]:
 		pieces.append(cart.trestles.find_child(id,true,false))
 	for id in ["cart_v_post","cart_heel_post","axle_catcher"]:
@@ -67,15 +65,19 @@ func sync() -> void:
 	cue = ""
 	refresh()
 
-func _colour(node: Node, material: Material) -> void:
+# A socket marker can be an empty on a single cast mesh (Hand and Pull).
+# Never light the other controls mounted on that casting.
+func _colour(node: Node) -> void:
+	if operating:return
 	if node is GeometryInstance3D:
-		node.material_overlay = material
+		node.material_overlay = amber
 		lit.append(node)
-	for child in node.get_children():_colour(child,material)
+		return
+	for child in node.get_children():_colour(child)
 
-func _light(node: Node3D, destination: Node3D, at: Transform3D) -> void:
+func _light(node: Node3D, destination: Node3D, at: Transform3D, casting: Node3D = null) -> void:
 	active = node
-	_colour(node,amber)
+	_colour(casting if casting else node)
 	goal.show_node(destination,cue,at)
 
 func refresh() -> void:
@@ -87,33 +89,33 @@ func refresh() -> void:
 		elif not cart.docked():next = "dock"
 		elif mast.phase<1 or not mast.closed:next = "jaws"
 		else:next = "lift"
-	if cue==next and (goal.visible or next=="empty" or mast.swap==5):return
+	var moving: bool = held or (next in ["dock","return","in","out"] and cart.grip!=0) or mast.trip.held==next or mast.trip.sinking
+	var grip: String = mast.kit.held_id()
+	if grip!="":
+		moving = moving or (grip=="chain" and next in ["raise","lift"]) or (grip=="jaws" and next=="jaws") or (mast.trip.active() and grip==mast.trip.wheel())
+	if cue==next and operating==moving and goal.visible==moving:return
+	operating = moving
 	cue = next
 	for mesh in lit:mesh.material_overlay = null
 	lit.clear()
 	active = null
 	goal.clear()
-	Target.show_ready(goal.material,held)
+	Target.show_ready(goal.material,false)
 	if next=="empty":return
 	if mast.swap==5:
-		_colour(pieces[4] if next=="raise" else cart.bone,green)
 		mast.trip.light(self)
 	elif next=="dock" or next=="return":
 		_light(cart.bar,cart.bed,cart.bed_at(cart.route(cart.END if next=="dock" else 0)))
-		if next=="dock":_colour(cart.bone,amber)
-		else:_colour(mast.rig.head,green)
 	elif next=="jaws":
-		_colour(cart.bone,green)
 		active = mast.kit.parts.jaws.grip
-		_colour(active,amber)
+		_colour(active)
 		goal.show_parts([{"node":mast.rig.head.find_child("Jaw_L",true,false),"pose":mast.global_transform*mast.rig.frames(.99,1).left},
 			{"node":mast.rig.head.find_child("Jaw_R",true,false),"pose":mast.global_transform*mast.rig.frames(.99,1).right}],"both jaws")
 	elif next=="lift":
-		_colour(cart.bone,amber)
 		_light(mast.kit.parts.chain.grip,mast.rig.head,mast.global_transform*mast.rig.frames(3,1).head)
 	else:
-		for i in mast.swap:_colour(pieces[i],green)
 		if mast.swap<5:_light(pieces[mast.swap],pieces[mast.swap],destination())
+	goal.visible = operating and active!=null
 
 func destination() -> Transform3D:
 	return rests[mast.swap] if mast.swap<2 else seats[mast.swap]
@@ -141,12 +143,15 @@ func follow() -> void:
 	var grip := Transform3D(mast.game.player.global_basis,eye*Vector3(.29,-.34,-.94))
 	pieces[mast.swap].global_transform = grip.translated_local(-CENTRES[mast.swap])
 
-## The arm stage has no manual chapter. Its arrow replaces the foot chapter's.
+
 func point(marker: Node) -> void:
 	refresh()
 	if active==null:return
 	var target: Vector3
-	if cart.grip!=0 or mast.kit.held_id()!="" or mast.trip.held!="":
+	if held:
+		var aim: Dictionary = mast.game.target
+		Target.show_ready(goal.material,aim.get("controller")==mast and aim.get("action")=="insert" and mast.action_error("insert")=="")
+	elif operating:
 		var box = goal.bounds()
 		if box is AABB:marker.point_at(box,cue)
 		return

@@ -72,6 +72,7 @@ ROUTINE = (
     'foot_jig_input_test',  # The foot jig's hand controls by real input, foot_drives to the hand-off (tactile controls pilot).
     'foot_prop_input_test',  # The core prop's hand chain by real input over its whole travel: PREP, then the hard stop at the pin line (K01-K04).
     'arm_mast_input_test',  # Empty mast, walked from the stage start.
+    'arm_mast_cue_test',  # Physical overlays and destinations at every stop.
     'arm_cart_input_test',  # First bone by bar, jaws and hand chain.
     'hand_bench_input_test',  # Standalone mast, empty hand bench.
     'arm_cart_inserts_test',  # Both trestles out and the three inserts in.

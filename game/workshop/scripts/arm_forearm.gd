@@ -103,6 +103,7 @@ func build(owner_mast: Node) -> void:
 			if number in [255,256,258,259,260,261]:parent = links
 			if number in [258,259,260]:mounts.append(mesh)
 			if number==261:caps.append(mesh)
+			mesh.owner = null
 			source.remove_child(mesh)
 			parent.add_child(mesh)
 		source.free()
@@ -399,14 +400,11 @@ func point() -> Vector3:
 	return mast.kit.grip_point(wheel()) if wheel()!="" else entry().point
 
 func light(g: Node) -> void:
-	if step=="done":
-		g._colour(frame,g.green)
-		return
+	if step=="done":return
 	if step=="raise":
 		g._light(mast.kit.parts.chain.grip,mast.rig.head,mast.global_transform*Transform3D(Basis.IDENTITY,Vector3.UP*4.5))
 		return
 	if step in ["in","out"]:
-		if step=="out":g._colour(frame,g.green)
 		g._light(cart.bar,cart.bed,cart.bed_at(cart.route(cart.END if step=="in" else 0,true)))
 		return
 	var node: Node3D = mast.kit.parts[wheel()].grip if wheel()!="" else entry().node
@@ -435,17 +433,4 @@ func light(g: Node) -> void:
 			destination = h.mesh
 			at = destination.global_transform.translated(mast.global_basis*h.axis*h.span*(1-progress))
 			if step=="home":at.origin.y = mast.global_position.y+1.75-RUN
-	g._light(node,destination,at)
-	if handles.has(step) and node!=handles[step].mesh:g._colour(handles[step].mesh,g.amber)
-	if after("pump"):g._colour(links,g.green)
-	if step in ["catch_top","catch_low"]:g._colour(table,g.green)
-	if step in ["screw_top","screw_low","press_top","press_low"]:g._colour(catcher,g.green)
-	if step in ["open_R","open_L"]:g._colour(holds[step.right(1)].Pin,g.green)
-	if step in ["level","pin_R"]:g._colour(frame,g.green)
-	if step=="pump":
-		for hook in cart.hooks:g._colour(hook,g.green)
-	if step in ["close_R","close_L"]:
-		g._colour(holds.L.Stage2 if step=="close_R" else holds.R.Shoe,g.green)
-	if step=="bend":g._colour(table,g.green)
-	if step=="straight":g._colour(cart.bed,g.green)
-	if step=="home":g._colour(holds.L.Shoe,g.green)
+	g._light(node,destination,at,handles[step].mesh if handles.has(step) else null)

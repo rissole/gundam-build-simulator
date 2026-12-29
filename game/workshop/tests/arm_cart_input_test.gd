@@ -105,7 +105,7 @@ func roll_cart(key: Key, goal: float) -> void:
 func cued(node: Node, key: String) -> void:
 	var g = mast.guide
 	expect(game.manual_cue_marker.pointed is Vector3,"arrow present "+key)
-	expect(g.active==node and g.cue==key and g.goal.is_visible_in_tree() and g.goal.get_child_count()>0 and g.lit.any(func(mesh):return mesh.material_overlay==g.amber and (node==mesh or node.is_ancestor_of(mesh))),"lit grip and destination "+key)
+	expect(g.active==node and g.cue==key and g.goal.is_visible_in_tree()==g.held and g.goal.get_child_count()>0 and (g.lit.is_empty() if g.held else g.lit.any(func(mesh):return mesh.material_overlay==g.amber and (node==mesh or node.is_ancestor_of(mesh)))),"lit grip and destination "+key)
 
 # Save copies only for the separate fresh-process pass. A normal run
 # always uses the private PID slot and deletes it at the end.
@@ -141,7 +141,7 @@ func cold_start(label: String) -> void:
 	expect(state==saved and mast.cart.grip==0 and mast.rate==0,"startup state "+str(state))
 	var feet := Vector3(data.player[0],data.player[1],data.player[2])
 	expect(game.player.global_position.distance_to(feet)<.08,"player restored at "+str(feet))
-	expect(mast.guide.goal.visible and mast.guide.active!=null,"next step lit after launch")
+	expect(not mast.guide.goal.visible and mast.guide.lit.size()>0 and mast.guide.active!=null,"next step lit after launch")
 	expect(not game.runtime.node("right_arm").visible,"old stand still stowed")
 
 func barrier() -> void:

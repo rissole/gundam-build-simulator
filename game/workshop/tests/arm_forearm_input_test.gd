@@ -19,7 +19,7 @@ func stand(x: float, f: float) -> void:
 
 func check_step(id: String) -> bool:
 	var g = mast.guide
-	expect(mast.trip.step==id and g.cue==id and (id=="done" or (g.active!=null and g.goal.visible and game.manual_cue_marker.pointed is Vector3)),
+	expect(mast.trip.step==id and g.cue==id and (id=="done" or (g.active!=null and not g.goal.visible and g.goal.get_child_count()>0 and not g.lit.is_empty() and game.manual_cue_marker.pointed is Vector3)),
 		"step "+id+" got "+mast.trip.step+" cue "+g.cue+" "+mast.trip.reason)
 	return mast.trip.step==id
 
