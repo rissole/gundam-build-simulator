@@ -423,6 +423,10 @@ func _ride(crane: Node, command: String) -> String:
 			if not error.is_empty():return error
 			ride._release()
 			return await _held(crane,KEY_SPACE,func():return ride.phase=="fly")
+		"ride_clear":
+			ride.hook=ride.clear_beam().origin
+			await _aboard(ride)
+			return "" if ride.clear() else "the hook is still over the work"
 	return "no way to ride "+command
 
 ## The rider stands on the deck where the skipped flight ends.
@@ -436,6 +440,8 @@ func _aboard(ride: Node3D) -> void:
 ## times as fast and with the aim and cues resting.
 func _held(crane: Node, key: int, done: Callable) -> String:
 	var ride: Node3D=crane.ride
+	# A picture taken on the way leaves the player where it was taken from.
+	if ride.rider()==null:await _aboard(ride)
 	var cap: Vector3=ride.operate_cap.global_position
 	_eye(game.player.global_position+Vector3.UP*EYE,cap)
 	var error: String=ride.controls_ui.open()

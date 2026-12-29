@@ -668,6 +668,11 @@ def recommend(content: review_rules.Content, aid: str, index: int, stages: list[
         return ROUTINE + ("mount_bench_test" if index < 4 else "mount_latch_test")
     if aid == "chest_base" and any(slot.startswith("mount_") for slot in page.get("slots", [])):
         return ROUTINE + "mount_deck_test swap_hands_mount_test"
+    if stage == "chest_ribs":
+        title = page.get("title", "")
+        by = "crane" if "service_crane" in machines else "trolley" if title == "Leaning ribs" or title.endswith("column side") else "hoist"
+        hand = "chest_spine_hand_input_test" if title.startswith("Spine") or "olumn" in title else "chest_ribs_hand_input_test"
+        return ROUTINE + f"chest_ribs_{by}_input_test {hand}"
     if machines & RIG_MACHINES and stage == "left_leg_build":
         return ROUTINE + "leg_rig_input_test leg_rig_dock_input_test  (every leg and foot rig control by desktop input)"
     if machines & RIG_MACHINES and stage == "right_leg_build":

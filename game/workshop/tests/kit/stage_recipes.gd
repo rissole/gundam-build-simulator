@@ -10,7 +10,7 @@ const Codec = preload("res://scripts/pose_codec.gd")
 ## Recipe -> the stage boundary it starts from.
 const BASES = {"pelvis_flight": "pelvis", "pelvis_seated": "pelvis",
 	"left_knee_axle": "left_leg_build", "right_knee_axle": "right_leg_build",
-	"left_leg_hung": "left_leg_dock", "left_leg_lugged": "left_leg_build"}
+	"left_leg_hung": "left_leg_dock", "left_leg_plated": "left_leg_dock", "left_leg_lugged": "left_leg_build"}
 
 static func is_recipe(name: String) -> bool:return BASES.has(name)
 static func base(name: String) -> String:return BASES.get(name,name)
@@ -24,6 +24,7 @@ static func make(game: Node, name: String) -> String:
 		"left_knee_axle":return _knee_axle(game,"left")
 		"right_knee_axle":return _knee_axle(game,"right")
 		"left_leg_hung":return _left_leg_hung(game)
+		"left_leg_plated":return await _walked(game,"left_leg_dock",23)
 		"left_leg_lugged":return await _walked(game,"left_leg_build",22)
 	return ""
 
@@ -49,6 +50,10 @@ static func errors(game: Node, name: String) -> Array[String]:
 		"left_leg_hung":
 			if game.model.assemblies.left_leg.parent!="pelvis" or not game.equipment.get_equipment("leg_rail").at_home() or not game.model.milestone("pelvis","left_leg_secured"):
 				problems.append("The left leg should hang from the hip with the leg rig home.")
+		"left_leg_plated":
+			var leg: Dictionary=game.model.assemblies.left_leg.slots
+			if leg["rear_outer_plate/bolt_4"].is_empty() or leg["inner_front_bracket/bolt_4"].is_empty() or not leg.front_plate.is_empty():
+				problems.append("The hanging leg should wear all its armour but the front thigh plate.")
 		"left_leg_lugged":
 			var slots: Dictionary=game.model.assemblies.left_leg.slots
 			if slots["rear_lug/bolt_2"].is_empty() or not slots.engine_cradle.is_empty():

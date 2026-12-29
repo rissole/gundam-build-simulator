@@ -3,6 +3,7 @@ extends "res://tests/core_storage_test.gd"
 ## rack with its number on it, offered from a walkway, with room in front for the machine that
 ## takes it, and leaving one by one from where it stands.
 const Limits = preload("res://tests/kit/layout_limits.gd")
+const Hoist = preload("res://scripts/floor_hoist.gd")
 ## The floor hoist: from its hook to its back wheels and a walkway behind, and its width.
 const HOIST_GROUND := 2.01
 const HOIST_WIDE := .90
@@ -34,6 +35,22 @@ func run() -> void:
 			elif not held.props[k].visible:on = false
 			if not on:wrong.append([place.number,k,box])
 	expect(data.places.size()==27 and pieces==39 and wrong.is_empty(),"27 numbers, 39 pieces, each lying on its own rack: %d, %d %s"%[data.places.size(),pieces,str(wrong.slice(0,4))])
+	# What it lies on is solid right under it: the floor hoist asks that of a part on its hook (floor_hoist.gd _carried).
+	await physics_frame
+	var afloat := [];var caught := []
+	var space: PhysicsDirectSpaceState3D = game.get_world_3d().direct_space_state;var stock: Array[RID] = []
+	for bin in game.bins.values():
+		if bin is CollisionObject3D:stock.append(bin.get_rid())
+	for place in data.places:
+		# The upper one of a pile lies on the one below it.
+		for at in place.stock.filter(func(one):return not place.stock.any(func(low):return low[1]<one[1]-.01 and absf(low[0]-one[0])<.01 and absf(low[2]-one[2])<.01)):
+			var stands: Transform3D = frame.call(place.rack)*Transform3D(Basis.IDENTITY,Vector3(at[0],at[1],at[2]))
+			var size := AssemblyRuntime.vec(place.size);var box := AABB(Vector3(-size.x/2,0,-size.z/2),size)
+			if not Hoist.rests(space,stands,box,stock):afloat.append(place.number)
+			# Lifted off by more than the hoist looks for, nothing does: the question is a real one.
+			if place.bed != "deck" and place.stock.size()==1 and Hoist.rests(space,stands.translated(Vector3.UP*.20),box,stock):caught.append(place.number)
+	expect(afloat.is_empty(),"Something solid carries each of them: "+str(afloat))
+	expect(caught.is_empty(),"and nothing does once it is lifted: "+str(caught))
 	var cards := 0
 	for node in game.storage.racks.find_children("Cards","MultiMeshInstance3D",true,false):cards += node.multimesh.instance_count
 	expect(cards==27,"One card a number: %d"%cards)
@@ -63,13 +80,14 @@ func run() -> void:
 			for r in rects:
 				if ground.intersects(Rect2(r.rect[0],r.rect[2],r.rect[1]-r.rect[0],r.rect[3]-r.rect[2])):shut.append([place.number,r.name]);break
 	expect(shut.is_empty(),"The floor hoist has its ground before all it takes: "+str(shut))
-	# Both header halves go one by one: the next is always the bin's own, the other stays where it stood.
+	# Two that lie side by side and are no crane load go one by one: the next is always the bin's own, the other stays where it stood.
 	var racks: Node3D = game.storage.racks
 	var steps := []
+	var pair: Dictionary = data.places.filter(func(p):return p.stock.size()==2 and p.get("trips",[]).is_empty() and absf(p.stock[0][0]-p.stock[1][0])>.1)[0]
 	for left in [2,1,0,2]:
-		racks.restock("ch-202",left)
-		var held: Dictionary = racks.stocked["ch-202"]
-		var stand: Array = held.props.filter(func(p):return p.visible).map(func(p):return snappedf((frame.call("chest_rack_a").affine_inverse()*p.global_transform*p.mesh.get_aabb()).get_center().x,.01))
+		racks.restock(pair.kind,left)
+		var held: Dictionary = racks.stocked[pair.kind]
+		var stand: Array = held.props.filter(func(p):return p.visible).map(func(p):return snappedf((frame.call(pair.rack).affine_inverse()*p.global_transform*p.mesh.get_aabb()).get_center().x,.01))
 		var want: Array = held.stock.slice(2-left).map(func(p):return snappedf(p.x,.01))
 		if stand!=want or held.solids.filter(func(s):return not s.disabled).size()!=left:steps.append([left,stand,want])
 	expect(steps.is_empty(),"Pieces leave one by one, the rest stay put: "+str(steps))

@@ -1,0 +1,13 @@
+# Brief, in draft: the arm mast, elbow holds, weight, carriage's back
+
+**Not ready to launch.** The review's points 3 to 6 and 11 and its look notes. To do: rooms in `hold_spec.json`, a sight check in `check_hold.py`, a dry run, one fresh reader. Files: `build_hold.py`, `build_head.py` (carriage), `build_tower.py` (weight). `hold_spec.json` has the frames; the numbers here are in the carrier's.
+
+1. **"Locked" is said the same way everywhere on the mast:** a pin with a yellow ring; a red band under the ring shows only while the pin is out. Now none of the hold's `Pin` can be seen from any of four stands: the lamp's box, 92 wide and 140 tall, stands in front of it.
+   - **Lamp up and out of the way:** `Mount_Lamp` from h .085 to about .235, on a short post of the carrier.
+   - **Pin taller:** ring Ø34, own h .087 to .112, resting just above the two cheeks (their top is h .080); red band Ø26, own h .067 to .087, between the cheeks (27 apart) when home. `Pin` still rises .020 while the shoe slides, so the band stands clear above the cheeks.
+   - **Check to write:** rays from the eyes at (±1.55, .36), (±1.55, 0), (±1.65, .35), (±1.40, .80), h 1.63, with the kit's wheel and lamp on their mounts: at least a third of the ring always seen, a third of the band with the pin out, none of it with the pin home. Planted fault: the lamp at its old place. The wheel's rim may pass in front from the first stand: not tried.
+2. **Two different grips.** The drawer grip (`Mount_Grip`, the kit's `grab_handle`, now an upright bar at mast (.75, −.49, 1.25) when parked) covers the jaw handle's grip at (.75, −.31, 1.29) from the jaw stand (1.50, .50). It becomes a **T or ring to pull, level and low on the shoe's sole**, about h −.29 in the carrier's frame, still 55 mm clear of the jaw handle's way. **The shoe's handle becomes a bar to push:** a broad level bar with a palm face, no loop, in the old one's room (x .799 to .903, f −.288 to −.257, h −.22 to −.06). The left hold too. Whether the kit's part is still used decides if `Mount_Grip` stays: then tell the game's side.
+3. **Hose (x .75, f −1.3 to .2, h 1.2):** a dead straight rod when drawn out. Carry it on the beam in clips, or let it sag.
+4. **Sleeves behind the uprights** (x ±.71 to ±.81, f −2.50 to −1.80, h 1.25 to 1.39): a strap to the raker or upright, two ribs.
+5. **`mast_weight`:** 18 mm of daylight between slabs, and nothing seen to carry them. Spacer washers on the two through rods, nuts at the top, or slabs that touch.
+6. **`mast_carriage`'s back** (x ±.66 by 1.30 high): a frame round the edge and two cross ribs, no scattered plates.

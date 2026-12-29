@@ -229,7 +229,7 @@ func track_selected() -> void:
 	var owner := str(_selected.owner)
 	var at := int(_selected.page)
 	var state: String = hud.game.manual_progress.status(owner,at)
-	if state == "done" or state.is_empty():return
+	if state == "done" or state.is_empty() or hud.game.manual_progress.standalone()!=null:return
 	var current: Dictionary = hud.game.manual_progress.tracked()
 	if not current.is_empty() and str(current.owner) == owner and int(current.page) == at:return
 	hud.game.manual_progress.pin(owner,at)
@@ -512,7 +512,7 @@ func _show_detail() -> void:
 	var reference := bool(_selected.get("reference",false))
 	var step_state: String = "" if reference else hud.game.manual_progress.status(owner,at)
 	var tracking := _is_tracked(_selected)
-	track_button.visible = not reference and step_state != "done" and not step_state.is_empty()
+	track_button.visible = hud.game.manual_progress.standalone()==null and not reference and step_state != "done" and not step_state.is_empty()
 	track_button.disabled = tracking
 	track_button.text = "Tracking" if tracking else "Track this step"
 	var packed: Array = hud.diagram_entries(owner,at)

@@ -1,0 +1,364 @@
+{
+ "about": "Every number check.py and render.py hold the arm mast's models to, in mast coordinates (x, f, h), metres. Room, empty and box rows are x0 x1 f0 f1 h0 h1.",
+ "materials": ["yellow", "slate", "deep_slate", "deck", "ochre", "steel", "graphite", "rubber", "bronze", "lamp", "red"],
+ "rig": {
+  "place": {"mast_tower": [0, 0, 0], "mast_weight": [0, -1.59, "8.60-B"], "mast_carriage": [0, 0, "B"], "mast_head": [0, 0, "B"],
+            "mast_hoist": [0, 0, 0], "mast_buttons": [0, 0, 0], "mast_step": [0, 0, 0], "capstan_bar": [1.12, -1.62, 0.40]},
+  "turn": {},
+  "upright": {"capstan_bar": "its own +x stands up"},
+  "kit": [
+   {"on": "mast_head", "mount": "Mount_Handle", "model": "throw_handle", "y": [0, 0, 1], "z": [1, 0, 0], "seat": [0.42, 0.70, 0.20, 0.40, 0.590, 0.680]},
+   {"on": "mast_hoist", "at": [1.446, -1.655, 2.52], "turn": 90, "model": "chain_wheel"},
+   {"on": "mast_hoist", "at": [0.70, -1.60, 2.80], "turn": 90, "model": "wall_lamp"},
+   {"on": "mast_buttons", "mount": "Mount_Buttons", "model": "lift_buttons"}
+  ],
+  "enter": [
+   {"what": "stubs in the fork's bearings, shaft in the turner", "node": "Head", "other": "Carriage", "axis": "x", "r": 0.0815},
+   {"what": "dog on its pivot pin", "node": "Dog_L", "other": "Carriage", "axis": "x", "r": 0.02},
+   {"what": "dog on its pivot pin", "node": "Dog_R", "other": "Carriage", "axis": "x", "r": 0.02},
+   {"what": "pin in its housing", "node": "Tip_Pin", "other": "Carriage", "axis": "f", "r": 0.017},
+   {"what": "jaw on its hinge pin", "node": "Jaw_L", "other": "Head", "axis": "h", "r": 0.028},
+   {"what": "jaw on its hinge pin", "node": "Jaw_R", "other": "Head", "axis": "h", "r": 0.028},
+   {"what": "wheel's shaft in its bearings", "node": "Sheave_L", "other": "Tower", "axis": "x", "r": 0.05},
+   {"what": "wheel's shaft in its bearings", "node": "Sheave_R", "other": "Tower", "axis": "x", "r": 0.05}
+  ],
+  "park": [[0.72, 0.785, -1.40, -0.55, 1.00, 1.41], [-0.785, -0.72, -1.40, -0.55, 1.00, 1.41]],
+  "about_free": "upright cylinders that nothing standing may enter, but for the kit part named last: what, x, f, radius, h0, h1",
+  "free": [["the player at chain and buttons", 2.45, -2.00, 0.26, 0.02, 1.80, ""],
+           ["the hand chain's near strand", 1.746, -1.798, 0.03, 0.85, 2.52, "chain_wheel"], ["the hand chain's far strand", 1.746, -1.512, 0.03, 0.85, 2.52, "chain_wheel"]],
+  "about_apart": "how far each standing piece is lifted off its seat when they are held against each other; the wheel and lamp sit on faces that look along x",
+  "apart": {"mast_hoist": [0.002, 0, 0], "kit on mast_hoist": [0.004, 0, 0], "mast_buttons": [0, 0, 0.002],
+            "kit on mast_buttons": [0.0004, -0.0008, 0.0038], "capstan_bar": [0, 0, 0.004], "mast_step": [0, 0, 0.002]}
+ },
+ "models": {
+  "mast_tower": {
+   "tris": [9000, 16000], "kb": 700, "floor": true,
+   "mats": ["slate", "deep_slate", "steel", "ochre", "rubber"],
+   "nodes": {
+    "Tower": {"at": [0, 0, 0], "parent": null},
+    "Sheave_L": {"at": [-0.12, -1.52, 8.66], "parent": "Tower", "moving": true, "share": "wheel"},
+    "Sheave_R": {"at": [0.12, -1.52, 8.66], "parent": "Tower", "moving": true, "share": "wheel"},
+    "Beam_1": {"share": "beam"}, "Beam_2": {"share": "beam"}, "Beam_3": {"share": "beam"}, "Beam_4": {"share": "beam"}, "Beam_5": {"share": "beam"}
+   },
+   "room": [
+    ["floor plate", -1.66, 1.95, -1.80, 1.20, 0, 0.02], ["floor plate's tail", -1.02, 1.02, -2.55, -1.80, 0, 0.02],
+    ["left upright", -0.72, -0.34, -1.82, -1.40, 0.02, 8.50], ["right upright", 0.34, 0.72, -1.82, -1.40, 0.02, 8.50],
+    ["left feet", -0.98, -0.28, -2.06, -1.30, 0.02, 0.85], ["right feet", 0.28, 0.98, -2.06, -1.30, 0.02, 0.85],
+    ["left rail", -0.58, -0.37, -1.40, -1.34, 0.06, 8.50], ["right rail", 0.37, 0.58, -1.40, -1.34, 0.06, 8.50],
+    ["cross beams", -0.72, 0.72, -1.95, -1.79, 0.40, 7.50],
+    ["left raker", -0.72, -0.34, -2.55, -1.78, 0.02, 3.00], ["right raker", 0.34, 0.72, -2.55, -1.78, 0.02, 3.00],
+    ["crown, bearings, wheels", -0.80, 0.80, -1.98, -1.30, 8.42, 8.86],
+    ["oil tank, pump", -0.41, 0.41, -2.54, -2.00, 0.02, 1.02]
+   ],
+   "empty": [
+    ["the weight's way", -0.336, 0.336, -1.75, -1.445, 0.10, 8.39], ["the weight's way", -0.275, 0.275, -1.75, -1.445, 0.04, 0.10],
+    ["the carriage's and arm's way", -1.02, 1.02, -1.33, 1.20, 0.10, 8.40], ["the carriage's and arm's way", -1.02, 1.02, -1.29, 1.20, 0.03, 0.10],
+    ["a chain's way", -0.155, -0.085, -1.335, -1.305, 0.1, 8.42], ["a chain's way", 0.085, 0.155, -1.335, -1.305, 0.1, 8.42],
+    ["a chain's way", -0.155, -0.085, -1.735, -1.705, 0.1, 8.42], ["a chain's way", 0.085, 0.155, -1.735, -1.705, 0.1, 8.42],
+    ["a chain's way through the crown", -0.155, -0.085, -1.335, -1.305, 8.42, 8.68, {"except": ["Sheave_L", "Sheave_R"]}],
+    ["a chain's way through the crown", 0.085, 0.155, -1.335, -1.305, 8.42, 8.68, {"except": ["Sheave_L", "Sheave_R"]}],
+    ["a chain's way through the crown", -0.155, -0.085, -1.735, -1.705, 8.42, 8.68, {"except": ["Sheave_L", "Sheave_R"]}],
+    ["a chain's way through the crown", 0.085, 0.155, -1.735, -1.705, 8.42, 8.68, {"except": ["Sheave_L", "Sheave_R"]}],
+    ["the shoes' way", -0.493, -0.440, -1.399, -1.376, 0.34, 8.36], ["the shoes' way", 0.440, 0.493, -1.399, -1.376, 0.34, 8.36],
+    ["the shoes' way", -0.62, -0.547, -1.399, -1.376, 0.34, 8.36], ["the shoes' way", 0.547, 0.62, -1.399, -1.376, 0.34, 8.36],
+    ["bare outer face", -0.86, -0.701, -1.82, -1.40, 0.95, 1.55], ["bare outer face", 0.701, 0.86, -1.82, -1.40, 0.95, 1.55],
+    ["bare outer face", 0.701, 0.86, -1.82, -1.40, 1.88, 2.70]
+   ],
+   "checks": [
+    {"k": "grid", "what": "rail front face", "dir": "-f", "from": -1.0, "a": [-0.55, -0.52, -0.49, 0.49, 0.52, 0.55], "b": {"from": 0.50, "step": 0.131, "n": 60}, "at": -1.34, "share": 0.8},
+    {"k": "grid", "what": "right rail's foot, outer side", "dir": "-x", "from": 0.60, "a": [-1.387], "b": {"from": 0.50, "step": 0.393, "n": 20}, "at": 0.545, "share": 0.7},
+    {"k": "grid", "what": "right rail's foot, inner side", "dir": "+x", "from": 0.45, "a": [-1.387], "b": {"from": 0.50, "step": 0.393, "n": 20}, "at": 0.495, "share": 0.7},
+    {"k": "grid", "what": "right rail's head, outer side", "dir": "-x", "from": 0.60, "a": [-1.357], "b": {"from": 0.50, "step": 0.393, "n": 20}, "at": 0.57, "share": 0.7},
+    {"k": "grid", "what": "right rail's head, inner side", "dir": "+x", "from": 0.45, "a": [-1.357], "b": {"from": 0.50, "step": 0.393, "n": 20}, "at": 0.47, "share": 0.7},
+    {"k": "grid", "what": "left rail's foot, outer side", "dir": "+x", "from": -0.60, "a": [-1.387], "b": {"from": 0.50, "step": 0.393, "n": 20}, "at": -0.545, "share": 0.7},
+    {"k": "grid", "what": "left rail's foot, inner side", "dir": "-x", "from": -0.45, "a": [-1.387], "b": {"from": 0.50, "step": 0.393, "n": 20}, "at": -0.495, "share": 0.7},
+    {"k": "grid", "what": "left rail's head, outer side", "dir": "+x", "from": -0.60, "a": [-1.357], "b": {"from": 0.50, "step": 0.393, "n": 20}, "at": -0.57, "share": 0.7},
+    {"k": "grid", "what": "left rail's head, inner side", "dir": "-x", "from": -0.45, "a": [-1.357], "b": {"from": 0.50, "step": 0.393, "n": 20}, "at": -0.47, "share": 0.7},
+    {"k": "notches", "what": "notch strips", "x": [-0.405, 0.405], "from": -1.2, "face": -1.37, "floor": -1.385, "first": 0.67, "step": 0.25, "n": 31, "high": 0.040},
+    {"k": "grid", "what": "floor plate top", "dir": "-h", "from": 0.3, "a": [-1.37, -0.63, 0.04, 0.66, 1.23, 1.71], "b": [-0.93, -0.31, 0.37, 0.91], "at": 0.02, "share": 0.75},
+    {"k": "plates", "what": "floor plates", "node": "Tower", "mat": "deep_slate", "max_h": 0.022, "min_area": 0.3, "n": 4},
+    {"k": "grid", "what": "right upright's inner face", "dir": "+x", "from": 0.0, "a": [-1.68, -1.52], "b": [1.25, 3.73, 6.47], "at": 0.34, "share": 0.8},
+    {"k": "grid", "what": "left upright's inner face", "dir": "-x", "from": 0.0, "a": [-1.68, -1.52], "b": [1.25, 3.73, 6.47], "at": -0.34, "share": 0.8},
+    {"k": "grid", "what": "right upright's front face", "dir": "-f", "from": -1.0, "a": [0.62], "b": [1.25, 3.73, 6.47], "at": -1.40, "share": 0.6},
+    {"k": "grid", "what": "left upright's front face", "dir": "-f", "from": -1.0, "a": [-0.62], "b": [1.25, 3.73, 6.47], "at": -1.40, "share": 0.6},
+    {"k": "grid", "what": "right upright's outer face", "dir": "-x", "from": 1.0, "a": [-1.66, -1.52], "b": [1.25, 2.20, 2.50], "at": 0.70, "share": 0.8},
+    {"k": "grid", "what": "left upright's outer face", "dir": "+x", "from": -1.0, "a": [-1.66, -1.52], "b": [1.05, 1.25, 1.45], "at": -0.70, "share": 0.8},
+    {"k": "maxr", "what": "left wheel's flange radius", "node": "Sheave_L", "axis": "x", "centre": [-0.12, -1.52, 8.66], "r": [0.1985, 0.2015]},
+    {"k": "maxr", "what": "right wheel's flange radius", "node": "Sheave_R", "axis": "x", "centre": [0.12, -1.52, 8.66], "r": [0.1985, 0.2015]},
+    {"k": "radial", "what": "left wheel's groove radius", "node": "Sheave_L", "axis": "x", "centre": [-0.12, -1.52, 8.66], "along": [-0.12], "deg": {"from": 0, "step": 15, "n": 24}, "inward": 0.3, "r": [0.1825, 0.1855], "share": 0.8},
+    {"k": "radial", "what": "right wheel's groove radius", "node": "Sheave_R", "axis": "x", "centre": [0.12, -1.52, 8.66], "along": [0.12], "deg": {"from": 0, "step": 15, "n": 24}, "inward": 0.3, "r": [0.1825, 0.1855], "share": 0.8},
+    {"k": "width", "what": "left wheel's width (.08)", "node": "Sheave_L", "axis": "x", "centre": [-0.12, -1.52, 8.66], "rmin": 0.19, "ends": [-0.16, -0.08]},
+    {"k": "width", "what": "right wheel's width (.08)", "node": "Sheave_R", "axis": "x", "centre": [0.12, -1.52, 8.66], "rmin": 0.19, "ends": [0.08, 0.16]},
+    {"k": "gap", "what": "left wheel, .064 between flanges (+x side)", "node": "Sheave_L", "from": [-0.12, -1.52, 8.855], "h": [8.855], "dir": "+x", "dist": [0.0305, 0.0335]},
+    {"k": "gap", "what": "left wheel, .064 between flanges (-x side)", "node": "Sheave_L", "from": [-0.12, -1.52, 8.855], "h": [8.855], "dir": "-x", "dist": [0.0305, 0.0335]},
+    {"k": "mid", "what": "cross beam's middle", "node": "Beam_1", "h": 0.55}, {"k": "mid", "what": "cross beam's middle", "node": "Beam_2", "h": 3.15},
+    {"k": "mid", "what": "cross beam's middle", "node": "Beam_3", "h": 4.55}, {"k": "mid", "what": "cross beam's middle", "node": "Beam_4", "h": 5.95},
+    {"k": "mid", "what": "cross beam's middle", "node": "Beam_5", "h": 7.35}
+   ]
+  },
+  "mast_weight": {
+   "tris": [1000, 2500], "kb": 110,
+   "mats": ["slate", "deep_slate", "steel", "bronze"],
+   "nodes": {"Weight": {"at": [0, 0, 0], "parent": null, "moving": true}},
+   "room": [["weight", -0.338, 0.338, -0.158, 0.145, -0.76, 0.78]],
+   "empty": [
+    ["narrow below h -.69, between the feet", -0.40, -0.2715, -0.20, 0.20, -0.80, -0.69],
+    ["narrow below h -.69, between the feet", 0.2715, 0.40, -0.20, 0.20, -0.80, -0.69]
+   ],
+   "checks": [
+    {"k": "reach", "what": "left shoes' bronze faces", "axis": "x", "side": "min", "at": -0.336, "mats": ["bronze"]},
+    {"k": "reach", "what": "right shoes' bronze faces", "axis": "x", "side": "max", "at": 0.336, "mats": ["bronze"]},
+    {"k": "has", "what": "lower left shoe (h -.62)", "box": [-0.338, -0.30, -0.16, 0.145, -0.74, -0.50], "mat": "bronze"},
+    {"k": "has", "what": "upper left shoe (h .62)", "box": [-0.338, -0.30, -0.16, 0.145, 0.50, 0.74], "mat": "bronze"},
+    {"k": "has", "what": "lower right shoe (h -.62)", "box": [0.30, 0.338, -0.16, 0.145, -0.74, -0.50], "mat": "bronze"},
+    {"k": "has", "what": "upper right shoe (h .62)", "box": [0.30, 0.338, -0.16, 0.145, 0.50, 0.74], "mat": "bronze"},
+    {"k": "radial", "what": "left chain pin along x at f -.13, h .748", "axis": "x", "centre": [-0.12, -0.13, 0.748], "along": [-0.12], "deg": {"from": 7, "step": 30, "n": 12}, "r": [0.006, 0.018], "share": 0.8, "mat": "steel"},
+    {"k": "radial", "what": "right chain pin along x at f -.13, h .748", "axis": "x", "centre": [0.12, -0.13, 0.748], "along": [0.12], "deg": {"from": 7, "step": 30, "n": 12}, "r": [0.006, 0.018], "share": 0.8, "mat": "steel"},
+    {"k": "reach", "what": "body's front face (f .13)", "axis": "f", "side": "max", "at": 0.13, "mats": ["slate", "deep_slate"]},
+    {"k": "reach", "what": "body's bottom (h -.75)", "axis": "h", "side": "min", "at": -0.75, "mats": ["slate", "deep_slate"]}
+   ]
+  },
+  "leaf_link": {
+   "tris": [120, 260], "kb": 14,
+   "mats": ["steel"],
+   "nodes": {"Link": {"at": [0, 0, 0], "parent": null, "moving": true}},
+   "room": [["link", -0.03, 0.03, -0.010, 0.010, -0.051, 0.051]],
+   "checks": [
+    {"k": "reach", "what": "plates' top end (.10 pitch)", "axis": "h", "side": "max", "at": 0.05, "tol": 0.001},
+    {"k": "reach", "what": "plates' bottom end (.10 pitch)", "axis": "h", "side": "min", "at": -0.05, "tol": 0.001},
+    {"k": "reach", "what": "width .06 (-x)", "axis": "x", "side": "min", "at": -0.03},
+    {"k": "reach", "what": "width .06 (+x)", "axis": "x", "side": "max", "at": 0.03},
+    {"k": "reach", "what": "thickness .018 (+f)", "axis": "f", "side": "max", "at": 0.009, "tol": 0.0012},
+    {"k": "reach", "what": "thickness .018 (-f)", "axis": "f", "side": "min", "at": -0.009, "tol": 0.0012}
+   ]
+  },
+  "mast_carriage": {
+   "tris": [6000, 11000], "kb": 480,
+   "mats": ["yellow", "slate", "steel", "bronze", "rubber"],
+   "nodes": {
+    "Carriage": {"at": [0, 0, 0], "parent": null, "moving": true},
+    "Dog_L": {"at": [-0.405, -1.26, -0.24], "parent": "Carriage", "moving": true, "mats": ["steel"]},
+    "Dog_R": {"at": [0.405, -1.26, -0.24], "parent": "Carriage", "moving": true, "mats": ["steel"]},
+    "Tip_Pin": {"at": [0.77, -0.13, 0], "parent": "Carriage", "moving": true, "mats": ["steel", "yellow"]}
+   },
+   "room": [
+    ["plate with ribs", -0.66, 0.66, -1.32, -1.13, -0.72, 0.58],
+    ["lower left shoe", -0.62, -0.44, -1.398, -1.30, -0.64, -0.40], ["upper left shoe", -0.62, -0.44, -1.398, -1.30, 0.34, 0.58],
+    ["lower right shoe", 0.44, 0.62, -1.398, -1.30, -0.64, -0.40], ["upper right shoe", 0.44, 0.62, -1.398, -1.30, 0.34, 0.58],
+    ["left fork arm", -0.705, -0.535, -1.21, 0.15, -0.52, 0.37], ["right fork arm", 0.535, 0.705, -1.21, 0.15, -0.52, 0.37],
+    ["left chain lug", -0.168, -0.072, -1.35, -1.19, 0.48, 0.64], ["right chain lug", 0.072, 0.168, -1.35, -1.19, 0.48, 0.64],
+    ["turner with its lines", -0.80, -0.53, -1.25, 0.135, -0.135, 0.26],
+    ["pin's housing", 0.70, 0.81, -0.27, -0.135, -0.06, 0.06]
+   ],
+   "own_room_not_in_the_brief_table": {
+    "Dog_L": [[-0.424, -0.386, -1.385, -1.17, -0.39, -0.14]],
+    "Dog_R": [[0.386, 0.424, -1.385, -1.17, -0.39, -0.14]],
+    "Tip_Pin": [[0.735, 0.805, -0.27, -0.089, -0.04, 0.04]]
+   },
+   "empty": [
+    ["rail head", -0.570, -0.470, -1.374, -1.340, -0.72, 0.58], ["rail head", 0.470, 0.570, -1.374, -1.340, -0.72, 0.58],
+    ["rail foot", -0.545, -0.495, -1.40, -1.374, -0.72, 0.58], ["rail foot", 0.495, 0.545, -1.40, -1.374, -0.72, 0.58],
+    ["notch strip", -0.432, -0.378, -1.40, -1.368, -0.72, 0.58, {"except": ["Dog_L", "Dog_R"]}],
+    ["notch strip", 0.378, 0.432, -1.40, -1.368, -0.72, 0.58, {"except": ["Dog_L", "Dog_R"]}],
+    ["dog's window", -0.442, -0.363, -1.319, -1.296, -0.387, -0.143, {"except": ["Dog_L", "Dog_R"]}],
+    ["dog's window", 0.363, 0.442, -1.319, -1.296, -0.387, -0.143, {"except": ["Dog_L", "Dog_R"]}],
+    ["elbow hold's side", 0.72, 3, -3, -0.50, -3, 3], ["elbow hold's side", -3, -0.72, -3, -0.50, -3, 3]
+   ],
+   "ball": [{"what": "inside the ball", "at": [0, 0, 0], "r": 0.3385}],
+   "round": [
+    {"what": "neck below the ball", "axis": "h", "at": [0, 0, 0], "r": 0.1095, "range": [-0.60, 0]},
+    {"what": "below the neck", "axis": "h", "at": [0, 0, 0], "r": 0.30, "range": [-0.60, -0.425]}
+   ],
+   "checks": [
+    {"k": "grid", "what": "plate's back face (f -1.32)", "node": "Carriage", "dir": "+f", "from": -1.6, "a": [-0.27, -0.21, -0.04, 0.03, 0.19, 0.29], "b": [-0.63, -0.33, -0.07, 0.11, 0.31], "at": -1.32, "share": 0.8},
+    {"k": "grid", "what": "plate's front face (f -1.295)", "node": "Carriage", "dir": "-f", "from": -0.9, "a": [-0.31, -0.23, -0.17, -0.07, 0.04, 0.13, 0.21, 0.29], "b": [-0.63, -0.47, -0.33, -0.07, 0.11, 0.23, 0.43], "at": -1.295, "share": 0.25, "proud": false},
+    {"k": "has", "what": "left shoe roller reaching f -1.3385", "box": [-0.565, -0.475, -1.3395, -1.3372, -0.72, 0.58]},
+    {"k": "has", "what": "right shoe roller reaching f -1.3385", "box": [0.475, 0.565, -1.3395, -1.3372, -0.72, 0.58]},
+    {"k": "gap", "what": "lower right shoe, bronze 1-2 mm off head's outer side", "from": [0.52, -1.357, -0.52], "h": [-0.58, -0.52, -0.46], "dir": "+x", "dist": [0.0508, 0.0525], "mat": "bronze"},
+    {"k": "gap", "what": "lower right shoe, bronze 1-2 mm off head's inner side", "from": [0.52, -1.357, -0.52], "h": [-0.58, -0.52, -0.46], "dir": "-x", "dist": [0.0508, 0.0525], "mat": "bronze"},
+    {"k": "gap", "what": "upper right shoe, bronze 1-2 mm off head's outer side", "from": [0.52, -1.357, 0.46], "h": [0.40, 0.46, 0.52], "dir": "+x", "dist": [0.0508, 0.0525], "mat": "bronze"},
+    {"k": "gap", "what": "upper right shoe, bronze 1-2 mm off head's inner side", "from": [0.52, -1.357, 0.46], "h": [0.40, 0.46, 0.52], "dir": "-x", "dist": [0.0508, 0.0525], "mat": "bronze"},
+    {"k": "gap", "what": "lower left shoe, bronze 1-2 mm off head's outer side", "from": [-0.52, -1.357, -0.52], "h": [-0.58, -0.52, -0.46], "dir": "-x", "dist": [0.0508, 0.0525], "mat": "bronze"},
+    {"k": "gap", "what": "lower left shoe, bronze 1-2 mm off head's inner side", "from": [-0.52, -1.357, -0.52], "h": [-0.58, -0.52, -0.46], "dir": "+x", "dist": [0.0508, 0.0525], "mat": "bronze"},
+    {"k": "gap", "what": "upper left shoe, bronze 1-2 mm off head's outer side", "from": [-0.52, -1.357, 0.46], "h": [0.40, 0.46, 0.52], "dir": "-x", "dist": [0.0508, 0.0525], "mat": "bronze"},
+    {"k": "gap", "what": "upper left shoe, bronze 1-2 mm off head's inner side", "from": [-0.52, -1.357, 0.46], "h": [0.40, 0.46, 0.52], "dir": "+x", "dist": [0.0508, 0.0525], "mat": "bronze"},
+    {"k": "gap", "what": "lower right shoe's lip behind the head (x .551)", "from": [0.52, -1.387, -0.52], "h": [-0.58, -0.52, -0.46], "dir": "+x", "dist": [0.0295, 0.0325]},
+    {"k": "gap", "what": "lower right shoe's lip behind the head (x .489)", "from": [0.52, -1.387, -0.52], "h": [-0.58, -0.52, -0.46], "dir": "-x", "dist": [0.0295, 0.0325]},
+    {"k": "gap", "what": "upper left shoe's lip behind the head (x -.551)", "from": [-0.52, -1.387, 0.46], "h": [0.40, 0.46, 0.52], "dir": "-x", "dist": [0.0295, 0.0325]},
+    {"k": "gap", "what": "upper left shoe's lip behind the head (x -.489)", "from": [-0.52, -1.387, 0.46], "h": [0.40, 0.46, 0.52], "dir": "+x", "dist": [0.0295, 0.0325]},
+    {"k": "radial", "what": "left bearing's bore (.082)", "node": "Carriage", "axis": "x", "centre": [-0.62, 0, 0], "along": [-0.56, -0.62, -0.68], "deg": {"from": 7, "step": 30, "n": 12}, "r": [0.0815, 0.0835], "mat": "bronze", "share": 0.9},
+    {"k": "radial", "what": "right bearing's bore (.082)", "node": "Carriage", "axis": "x", "centre": [0.62, 0, 0], "along": [0.56, 0.62, 0.68], "deg": {"from": 7, "step": 30, "n": 12}, "r": [0.0815, 0.0835], "mat": "bronze", "share": 0.9},
+    {"k": "radial", "what": "turner's bore (.047)", "node": "Carriage", "axis": "x", "centre": [-0.75, 0, 0], "along": [-0.73, -0.75, -0.77], "deg": {"from": 7, "step": 30, "n": 12}, "r": [0.0462, 0.0485], "share": 0.9},
+    {"k": "radial", "what": "turner's housing radius (.125)", "node": "Carriage", "axis": "x", "centre": [-0.75, 0, 0], "along": [-0.735, -0.75, -0.765], "deg": [3, -45, -87, -135, 177], "inward": 0.3, "r": [0.1232, 0.1265], "share": 0.8},
+    {"k": "has", "what": "left lug's cheek face at x -.152", "box": [-0.1535, -0.1505, -1.36, -1.19, 0.48, 0.65]},
+    {"k": "has", "what": "left lug's cheek face at x -.088", "box": [-0.0895, -0.0865, -1.36, -1.19, 0.48, 0.65]},
+    {"k": "has", "what": "right lug's cheek face at x .088", "box": [0.0865, 0.0895, -1.36, -1.19, 0.48, 0.65]},
+    {"k": "has", "what": "right lug's cheek face at x .152", "box": [0.1505, 0.1535, -1.36, -1.19, 0.48, 0.65]},
+    {"k": "radial", "what": "left chain lug's pin along x at f -1.32, h .60", "axis": "x", "centre": [-0.12, -1.32, 0.60], "along": [-0.12], "deg": {"from": 7, "step": 30, "n": 12}, "r": [0.006, 0.018], "share": 0.8, "mat": "steel"},
+    {"k": "radial", "what": "right chain lug's pin along x at f -1.32, h .60", "axis": "x", "centre": [0.12, -1.32, 0.60], "along": [0.12], "deg": {"from": 7, "step": 30, "n": 12}, "r": [0.006, 0.018], "share": 0.8, "mat": "steel"},
+    {"k": "gap", "what": "left fork arm's lower flange (h -.085)", "from": [-0.55, -0.45, -0.4], "x": [-0.55, -0.69, -0.62], "f": [-0.45, -0.62, -0.30], "dir": "+h", "dist": [0.3135, 0.3165]},
+    {"k": "gap", "what": "right fork arm's lower flange (h -.085)", "from": [0.55, -0.45, -0.4], "x": [0.55, 0.69, 0.62], "f": [-0.45, -0.62, -0.30], "dir": "+h", "dist": [0.3135, 0.3165]},
+    {"k": "gap", "what": "left fork arm's upper edge (h .1375 at f -.4)", "from": [-0.55, -0.4, 0.3], "x": [-0.55, -0.69, -0.545, -0.695], "dir": "-h", "dist": [0.1600, 0.1650]},
+    {"k": "gap", "what": "right fork arm's upper edge (h .1375 at f -.4)", "from": [0.55, -0.4, 0.3], "x": [0.55, 0.69, 0.545, 0.695], "dir": "-h", "dist": [0.1600, 0.1650]},
+    {"k": "reach", "what": "left dog's nose (f -1.383)", "node": "Dog_L", "axis": "f", "side": "min", "at": -1.383},
+    {"k": "reach", "what": "right dog's nose (f -1.383)", "node": "Dog_R", "axis": "f", "side": "min", "at": -1.383},
+    {"k": "reach", "what": "left dog's nose, top (h -.323)", "node": "Dog_L", "axis": "h", "side": "max", "at": -0.323, "tol": 0.002, "box": [-0.5, -0.3, -1.3845, -1.3815, -0.5, 0]},
+    {"k": "reach", "what": "left dog's nose, bottom (h -.337)", "node": "Dog_L", "axis": "h", "side": "min", "at": -0.337, "tol": 0.002, "box": [-0.5, -0.3, -1.3845, -1.3815, -0.5, 0]},
+    {"k": "reach", "what": "right dog's nose, top (h -.323)", "node": "Dog_R", "axis": "h", "side": "max", "at": -0.323, "tol": 0.002, "box": [0.3, 0.5, -1.3845, -1.3815, -0.5, 0]},
+    {"k": "reach", "what": "right dog's nose, bottom (h -.337)", "node": "Dog_R", "axis": "h", "side": "min", "at": -0.337, "tol": 0.002, "box": [0.3, 0.5, -1.3845, -1.3815, -0.5, 0]},
+    {"k": "reach", "what": "left dog's width .036 (-x)", "node": "Dog_L", "axis": "x", "side": "min", "at": -0.423},
+    {"k": "reach", "what": "left dog's width .036 (+x)", "node": "Dog_L", "axis": "x", "side": "max", "at": -0.387},
+    {"k": "reach", "what": "right dog's width .036 (-x)", "node": "Dog_R", "axis": "x", "side": "min", "at": 0.387},
+    {"k": "reach", "what": "right dog's width .036 (+x)", "node": "Dog_R", "axis": "x", "side": "max", "at": 0.423},
+    {"k": "reach", "what": "pin's front end (f -.13 + .04)", "node": "Tip_Pin", "axis": "f", "side": "max", "at": -0.09},
+    {"k": "reach", "what": "pin's back end (f -.13 - .07 or further)", "node": "Tip_Pin", "axis": "f", "side": "min", "le": -0.1985},
+    {"k": "maxr", "what": "pin's radius .015", "node": "Tip_Pin", "axis": "f", "centre": [0.77, -0.13, 0], "box": [0.6, 0.9, -0.135, 0, -0.1, 0.1], "r": [0.0138, 0.0163]}
+   ]
+  },
+  "mast_head": {
+   "tris": [9000, 14000], "kb": 640,
+   "mats": ["yellow", "steel", "rubber"],
+   "nodes": {
+    "Head": {"at": [0, 0, 0], "parent": null, "moving": true},
+    "Jaw_L": {"at": [-0.16, -0.50, 0], "parent": "Head", "moving": true, "mats": ["yellow", "rubber"]},
+    "Jaw_R": {"at": [0.16, -0.50, 0], "parent": "Head", "moving": true, "mats": ["yellow", "rubber"]},
+    "Hasp": {"at":[0.14,0.538,-0.244],"parent":"Jaw_R","moving":true,"mats":["slate"]},
+    "Lock_Pin": {"at":[-0.14,0.538,-0.244],"parent":"Jaw_L","moving":true,"mats":["red","yellow","steel"]},
+    "Mount_Handle": {"at": [0.60, 0.30, 0.650], "parent": "Head", "empty": true}
+   },
+   "room": [
+    ["bell and cap", -0.47, 0.47, -0.47, 0.47, -0.115, 0.62],
+    ["left stub", -0.80, -0.44, -0.13, 0.13, -0.13, 0.13], ["right stub", 0.44, 0.80, -0.13, 0.13, -0.13, 0.13],
+    ["jaw bracket and motor", -0.25, 0.25, -0.63, -0.35, -0.47, 0.16],
+    ["clasp", -0.19, 0.19, 0.45, 0.587, -0.358, -0.15],
+    ["jaws with their gears", -0.49, 0.49, -0.68, 0.49, -0.43, -0.12],
+    ["handle's outrigger, hoses", 0.10, 0.70, -0.62, 0.41, -0.10, 0.78]
+   ],
+   "empty": [
+    ["rail head", -0.570, -0.470, -1.374, -1.340, -0.72, 0.58], ["rail head", 0.470, 0.570, -1.374, -1.340, -0.72, 0.58],
+    ["elbow hold's side", 0.72, 3, -3, -0.50, -3, 3], ["elbow hold's side", -3, -0.72, -3, -0.50, -3, 3],
+    ["the handle's valve", 0.43, 0.52, 0.23, 0.37, 0.48, 0.60],
+    ["outrigger keeps f over .20 where x is over .50", 0.50, 1.0, -0.70, 0.20, 0.20, 0.80]
+   ],
+   "ball": [
+    {"what": "inside the ball", "at": [0, 0, 0], "r": 0.3385},
+    {"what": "bell below h 0 comes inside .345", "at": [0, 0, 0], "r": 0.345, "below": -0.002, "only": ["Head"]}
+   ],
+   "round": [
+    {"what": "neck below the ball", "axis": "h", "at": [0, 0, 0], "r": 0.1095, "range": [-0.60, 0]},
+    {"what": "below the neck", "axis": "h", "at": [0, 0, 0], "r": 0.30, "range": [-0.60, -0.425]},
+    {"what": "the pin's slot (.034)", "axis": "f", "at": [0.77, 0, 0], "r": 0.0167, "range": [-0.119, -0.086]}
+   ],
+   "only": [
+    {"what": "only the bare stub between |x| .535 and .705", "box": [-0.703, -0.537, -0.70, 0.15, -0.52, 0.37], "axis": "x", "at": [0, 0, 0], "r": 0.0815},
+    {"what": "only the bare stub between |x| .535 and .705", "box": [0.537, 0.703, -0.70, 0.15, -0.52, 0.37], "axis": "x", "at": [0, 0, 0], "r": 0.0815}
+   ],
+   "turned": [
+    {"node": "Jaw_L", "axis": "h", "deg": 80, "clear": 0.345},
+    {"node": "Jaw_R", "axis": "h", "deg": -80, "clear": 0.345}
+   ],
+   "checks": [
+    {"k": "ball", "what": "liner on radius .340", "node": "Head", "centre": [0, 0, 0], "elev": [4, 19, 33, 47, 58], "deg": {"from": 3, "step": 15, "n": 24}, "r": [0.3387, 0.3415], "mat": "rubber", "share": 0.95},
+    {"k": "radial", "what": "left jaw's upper inner face (.2929-.2940)", "node": "Jaw_L", "axis": "h", "centre": [0, 0, 0], "along": [-0.30], "deg": {"from": 107, "step": 10, "n": 12}, "r": [0.2926, 0.2943], "mat": "yellow", "share": 0.9},
+    {"k": "radial", "what": "left jaw's upper inner face (.2929-.2940)", "node": "Jaw_L", "axis": "h", "centre": [0, 0, 0], "along": [-0.19], "deg": {"from": 107, "step": 10, "n": 12}, "r": [0.2926, 0.2943], "mat": "yellow", "share": 0.9},
+    {"k": "radial", "what": "right jaw's upper inner face (.2929-.2940)", "node": "Jaw_R", "axis": "h", "centre": [0, 0, 0], "along": [-0.30], "deg": {"from": -43, "step": 10, "n": 12}, "r": [0.2926, 0.2943], "mat": "yellow", "share": 0.9},
+    {"k": "radial", "what": "right jaw's upper inner face (.2929-.2940)", "node": "Jaw_R", "axis": "h", "centre": [0, 0, 0], "along": [-0.19], "deg": {"from": -43, "step": 10, "n": 12}, "r": [0.2926, 0.2943], "mat": "yellow", "share": 0.9},
+    {"k": "radial", "what": "left jaw's tongue (.1105)", "node": "Jaw_L", "axis": "h", "centre": [0, 0, 0], "along": [-0.40, -0.37, -0.345], "deg": {"from": 107, "step": 10, "n": 12}, "r": [0.1096, 0.1120], "mat": "rubber", "share": 0.9},
+    {"k": "radial", "what": "right jaw's tongue (.1105)", "node": "Jaw_R", "axis": "h", "centre": [0, 0, 0], "along": [-0.40, -0.37, -0.345], "deg": {"from": -43, "step": 10, "n": 12}, "r": [0.1096, 0.1120], "mat": "rubber", "share": 0.9},
+    {"k": "reach", "what": "left jaw's front end (1 mm to the right jaw)", "node": "Jaw_L", "axis": "x", "side": "max", "at": -0.0005, "tol": 0.001, "box": [-1, 1, 0, 1, -1, 1]},
+    {"k": "reach", "what": "right jaw's front end (1 mm to the left jaw)", "node": "Jaw_R", "axis": "x", "side": "min", "at": 0.0005, "tol": 0.001, "box": [-1, 1, 0, 1, -1, 1]},
+    {"k": "maxr", "what": "left jaw's gear tip radius (under .172)", "node": "Jaw_L", "axis": "h", "centre": [-0.16, -0.50, 0], "box": [-0.36, 0.04, -0.70, -0.30, -0.161, -0.124], "r": [0.160, 0.1722]},
+    {"k": "maxr", "what": "right jaw's gear tip radius (under .172)", "node": "Jaw_R", "axis": "h", "centre": [0.16, -0.50, 0], "box": [-0.04, 0.36, -0.70, -0.30, -0.161, -0.124], "r": [0.160, 0.1722]},
+    {"k": "behind", "what": "left jaw's arm behind the pin-to-corner line", "node": "Jaw_L", "pin": [-0.16, -0.50], "corner": [-0.24, -0.4157], "max": 0.025, "eye": 0.0815, "rmin": 0.4915, "h": [-0.43, -0.17]},
+    {"k": "behind", "what": "right jaw's arm behind the pin-to-corner line", "node": "Jaw_R", "pin": [0.16, -0.50], "corner": [0.24, -0.4157], "max": 0.025, "eye": 0.0815, "rmin": 0.4915, "h": [-0.43, -0.17]},
+    {"k": "radial", "what": "left stub's radius (.08)", "node": "Head", "axis": "x", "centre": [-0.62, 0, 0], "along": [-0.62], "deg": {"from": 7, "step": 30, "n": 12}, "inward": 0.2, "r": [0.0785, 0.0815], "share": 0.9},
+    {"k": "radial", "what": "right stub's radius (.08)", "node": "Head", "axis": "x", "centre": [0.62, 0, 0], "along": [0.62], "deg": {"from": 7, "step": 30, "n": 12}, "inward": 0.2, "r": [0.0785, 0.0815], "share": 0.9},
+    {"k": "radial", "what": "left shaft's radius (.045)", "node": "Head", "axis": "x", "centre": [-0.75, 0, 0], "along": [-0.73, -0.75, -0.77], "deg": {"from": 7, "step": 30, "n": 12}, "inward": 0.12, "r": [0.0435, 0.0465], "share": 0.8},
+    {"k": "radial", "what": "right disc's radius (.12)", "node": "Head", "axis": "x", "centre": [0.77, 0, 0], "along": [0.76, 0.77, 0.78], "deg": {"from": -117, "step": 26, "n": 10}, "inward": 0.2, "r": [0.1183, 0.1215], "share": 0.8},
+    {"k": "reach", "what": "left shaft's end (x -.80)", "node": "Head", "axis": "x", "side": "min", "at": -0.80},
+    {"k": "gap", "what": "pin slot's upper wall", "node": "Head", "from": [0.77, -0.1025, 0], "h": [0], "dir": "+h", "dist": [0.0165, 0.030]},
+    {"k": "gap", "what": "pin slot's lower wall", "node": "Head", "from": [0.77, -0.1025, 0], "h": [0], "dir": "-h", "dist": [0.0165, 0.030]},
+    {"k": "grid", "what": "handle pad's underside (h .650)", "node": "Head", "dir": "+h", "from": 0.61, "a": [0.535, 0.60, 0.665], "b": [0.245, 0.30, 0.355], "at": 0.650, "share": 0.5, "proud": false}
+   ]
+  },
+  "mast_hoist": {
+   "tris": [2500, 4500], "kb": 220,
+   "mats": ["slate", "deep_slate", "steel"],
+   "nodes": {
+    "Hoist": {"at": [0, 0, 0], "parent": null},
+    "Mount_Wheel": {"at": [1.30, -1.54, 2.52], "empty": true, "y": [0, 0, 1], "z": [0, 1, 0]},
+    "Mount_Lamp": {"at": [0.93, -1.555, 2.51], "empty": true, "y": [0, 0, 1], "z": [0, 1, 0]}
+   },
+   "room": [
+    ["wall plate", 0.70, 0.735, -1.78, -1.42, 1.90, 2.68],
+    ["arm, knee brace", 0.70, 1.46, -1.75, -1.555, 1.88, 2.61],
+    ["gear box", 1.14, 1.46, -1.77, -1.54, 2.36, 2.69]
+   ],
+   "checks": [
+    {"k": "grid", "what": "wheel's flange seat face (f -1.54)", "dir": "-f", "from": -1.3, "a": [1.235, 1.30, 1.365], "b": [2.455, 2.52, 2.585], "at": -1.54, "share": 0.4, "mat": "steel"},
+    {"k": "grid", "what": "chain wheel's seat on the box's end (x 1.446)", "dir": "-x", "from": 1.7, "a": [-1.725, -1.655, -1.585], "b": [2.45, 2.52, 2.59], "at": 1.446, "share": 1, "mat": "steel"},
+    {"k": "grid", "what": "arm's flat spot for the lamp (f -1.555)", "dir": "-f", "from": -1.3, "a": [0.90, 0.93, 0.96], "b": [2.475, 2.545], "at": -1.555, "share": 0.8},
+    {"k": "reach", "what": "wall plate on the upright (x .70)", "axis": "x", "side": "min", "at": 0.70}
+   ]
+  },
+  "mast_buttons": {
+   "tris": [900, 3000], "kb": 150,
+   "mats": ["slate", "steel"],
+   "nodes": {
+    "Buttons_Post": {"at": [0, 0, 0], "parent": null},
+    "Mount_Buttons": {"at": [1.25, -0.92, 0.885], "empty": true, "y": [0.31407, -0.28279, 0.90631], "z": [0.67352, -0.60644, -0.42262]}
+   },
+   "room": [["foot", 1.12, 1.37, -1.05, -0.80, 0.02, 0.17], ["low beam", 0.98, 1.30, -1.32, -0.87, 0.02, 0.12], ["tab on the mast's foot", 0.98, 1.01, -1.46, -1.30, 0.02, 0.08], ["post and conduit", 1.16, 1.34, -1.01, -0.83, 0.04, 0.74], ["head", 1.01, 1.49, -1.15, -0.69, 0.72, 0.99]],
+   "checks": [
+    {"k": "plane", "what": "head's upper face, 25 deg", "at": [1.25, -0.92, 0.885], "n": [0.31407, -0.28279, 0.90631], "u": [-0.66913, -0.74314, 0], "v": [0.67352, -0.60644, -0.42262], "us": [-0.085, 0, 0.085], "vs": [-0.09, -0.045, 0.045, 0.09], "height": 0.15, "share": 0.75}
+   ]
+  },
+  "mast_step": {
+   "tris": [3000, 5500], "kb": 260,
+   "mats": ["deck", "yellow", "ochre"],
+   "nodes": {"Step": {"at": [0, 0, 0], "parent": null}},
+   "room": [
+    ["deck and frame", -1.66, -0.84, -1.80, -0.62, 0.40, 0.52],
+    ["legs, braces", -1.66, -0.84, -1.80, -0.62, 0.02, 0.45],
+    ["treads, stringers", -1.66, -0.84, -0.70, 0.08, 0.02, 0.45],
+    ["handrail", -1.66, -1.58, -1.80, -0.62, 0.40, 1.635]
+   ],
+   "own_room_not_in_the_brief_table": {"Step": [[-1.66, -0.84, -1.80, -1.74, 0.50, 0.615]]},
+   "empty": [
+    ["the machine's side (x over -.835)", -0.835, 2, -3, 2, 0, 3],
+    ["the mast's foot", -0.98, -0.28, -2.06, -1.30, 0.02, 0.12],
+    ["the mast's rib", -0.946, -0.70, -1.72, -1.68, 0.11, 0.19], ["the mast's rib", -0.918, -0.70, -1.72, -1.68, 0.19, 0.27],
+    ["the mast's rib", -0.889, -0.70, -1.72, -1.68, 0.27, 0.35], ["the mast's rib", -0.861, -0.70, -1.72, -1.68, 0.35, 0.41],
+    ["the mast's rib", -0.946, -0.70, -1.52, -1.48, 0.11, 0.19], ["the mast's rib", -0.918, -0.70, -1.52, -1.48, 0.19, 0.27],
+    ["the mast's rib", -0.889, -0.70, -1.52, -1.48, 0.27, 0.35], ["the mast's rib", -0.861, -0.70, -1.52, -1.48, 0.35, 0.41],
+    ["over the deck", -1.575, -0.84, -1.74, -0.62, 0.53, 1.70],
+    ["over the upper tread", -1.575, -0.84, -0.61, -0.29, 0.36, 1.70],
+    ["over the lower tread", -1.575, -0.84, -0.27, 0.08, 0.19, 1.70]
+   ],
+   "checks": [
+    {"k": "grid", "what": "deck top (h .51)", "dir": "-h", "from": 0.8, "a": [-1.52, -1.31, -1.12, -0.93], "b": [-1.67, -1.33, -1.03, -0.79], "at": 0.51, "share": 0.8},
+    {"k": "grid", "what": "upper tread's top (h .34)", "dir": "-h", "from": 0.45, "a": [-1.43, -1.23, -1.03], "b": [-0.52, -0.43], "at": 0.34, "share": 0.6},
+    {"k": "grid", "what": "lower tread's top (h .17)", "dir": "-h", "from": 0.3, "a": [-1.43, -1.23, -1.03], "b": [-0.16, -0.07], "at": 0.17, "share": 0.6},
+    {"k": "gap", "what": "upper rail (axis h 1.61, radius .018)", "from": [-1.62, -1.45, 1.75], "f": [-1.45, -1.31, -1.08, -0.93], "h": [1.75], "dir": "-h", "dist": [0.120, 0.124]},
+    {"k": "gap", "what": "middle rail (axis x -1.62, h 1.06)", "from": [-1.4, -1.45, 1.06], "f": [-1.45, -1.31, -1.08, -0.93], "h": [1.06], "dir": "-x", "dist": [0.200, 0.204]},
+    {"k": "has", "what": "yellow nosing on the deck's front edge", "box": [-1.66, -0.84, -0.671, -0.619, 0.45, 0.53], "mat": "yellow"}
+   ]
+  },
+  "capstan_bar": {
+   "tris": [250, 900], "kb": 30,
+   "mats": ["steel", "graphite"],
+   "nodes": {"Bar": {"at": [0, 0, 0], "parent": null}, "Hand": {"at": [0.90, 0, 0], "empty": true}},
+   "room": [["bar", 0, 1.10, -0.045, 0.045, -0.045, 0.045]],
+   "only": [{"what": "radius .045 round the bar's axis", "box": [-0.1, 1.2, -1, 1, -1, 1], "axis": "x", "at": [0, 0, 0], "r": 0.0462}],
+   "checks": [
+    {"k": "reach", "what": "inner end (x 0)", "axis": "x", "side": "min", "at": 0},
+    {"k": "reach", "what": "outer end (x 1.10)", "axis": "x", "side": "max", "at": 1.10},
+    {"k": "radial", "what": "bright end's radius (.030)", "axis": "x", "centre": [0.10, 0, 0], "along": [0.10], "deg": {"from": 7, "step": 30, "n": 12}, "inward": 0.1, "r": [0.0285, 0.0313], "share": 0.9},
+    {"k": "radial", "what": "shaft's radius (.030)", "axis": "x", "centre": [0.45, 0, 0], "along": [0.45], "deg": {"from": 7, "step": 30, "n": 12}, "inward": 0.1, "r": [0.0285, 0.0313], "share": 0.9},
+    {"k": "radial", "what": "shallow groove at x .17", "axis": "x", "centre": [0.17, 0, 0], "along": [0.17], "deg": {"from": 7, "step": 30, "n": 12}, "inward": 0.1, "r": [0.022, 0.0292], "share": 0.9},
+    {"k": "radial", "what": "collar's radius (.040 at x .205)", "axis": "x", "centre": [0.205, 0, 0], "along": [0.205], "deg": {"from": 7, "step": 30, "n": 12}, "inward": 0.1, "r": [0.0383, 0.0415], "share": 0.9},
+    {"k": "maxr", "what": "grip sleeve's radius (.042)", "axis": "x", "centre": [0, 0, 0], "box": [0.71, 1.05, -1, 1, -1, 1], "r": [0.0405, 0.0435]}
+   ]
+  }
+ }
+}

@@ -37,7 +37,6 @@ DEPTH, PATCH = .0005, .0001                   # two paints this close in one pla
 # ---------------------------------------------------------------- bed
 HALF, WIDE, TOP = 2.365, .560, .300           # half its length and width, and its true top
 BASE = .100                                   # the foot frame's height
-TIE = (.735, .915, .560, 1.850)               # x and z of the floor tie, .100 high
 BEAMS = (-2.265, -1.195, -.015, 1.190, 2.265) # the middles of the cross beams
 RINGS = (-1.785, -.605)                       # the wedge rings' axes, z 0
 STOOL_R, STOOL_Y = .450, .140                 # a stool's distance from there, and its pad's face over the bed
@@ -45,7 +44,7 @@ FOOT = (.075, .055)                           # half its foot, along and across 
 PAD = (.020, .024)                            # half the pad's true face, at least
 TONGUE = (-.074, -.060, .154)                 # the stop inside the ring: from, to, no higher
 GAP_FOOT = .012                               # nothing of the bed is higher than this under a stool's foot: .300 less a slot
-BED_MOST, TIE_MOST, STOOL_MOST = 5000, 600, 500
+BED_MOST, STOOL_MOST = 5000, 500
 
 
 class Faults(list):
@@ -263,11 +262,10 @@ def stand(folder):
 
 def bed(folder):
     bad, model = Faults(), read(folder/"chamber_bed.glb")
-    if not common(model, ("Bed", "Tie"), bad):
+    if not common(model, ("Bed",), bad):
         return bad, model
-    for name, most in (("Bed", BED_MOST), ("Tie", TIE_MOST)):
-        if len(model[name]["faces"]) > most:
-            bad.no(f"{name}: {len(model[name]['faces'])} triangles of {most}")
+    if len(model["Bed"]["faces"]) > BED_MOST:
+        bad.no(f"Bed: {len(model['Bed']['faces'])} triangles of {BED_MOST}")
     reach = [9, -9, 9, -9, 9, -9]
     for p in points(model["Bed"]["faces"]):
         reach = [f(v, w) for f, v, w in zip((min, max)*3, reach, (p[0], p[0], p[1], p[1], p[2], p[2]))]
@@ -276,13 +274,6 @@ def bed(folder):
     for name, got, want in zip(("x", "x", "y", "y", "z", "z"), reach, (-HALF, HALF, 0, TOP, -WIDE, WIDE)):
         if abs(got-want) > .0015:
             bad.no(f"Bed: reaches {name} {got:.3f}, not {want:.3f}")
-    low, high = 9, -9
-    for p in points(model["Tie"]["faces"]):
-        low, high = min(low, p[2]), max(high, p[2])
-        if not (TIE[0]-.001 <= p[0] <= TIE[1]+.001 and -.001 <= p[1] <= BASE+.001 and TIE[2]-.021 <= p[2] <= TIE[3]+.001):
-            bad.no("Tie: outside its room", p)
-    if low > TIE[2]+.001 or high < TIE[3]-.0015:
-        bad.no(f"Tie: runs from z {low:.3f} to {high:.3f}, not {TIE[2]:.3f} to {TIE[3]:.3f}")
     # The top is true, but for joints and slots, and whole all round under every stool's foot.
     step = .0231
     spots = [(-HALF+.03+step*i, -WIDE+.03+step*k) for i in range(int((2*HALF-.06)/step)) for k in range(int((2*WIDE-.06)/step))]

@@ -11,6 +11,125 @@
  ],
  "places": [
   {
+   "id": "arm-mast",
+   "title": "Empty mast from the west aisle",
+   "stage": "arm_mast",
+   "eye": [18.95, 1.63, 1.00],
+   "look": [23.29, 3.76, -6.10],
+   "fov": 70
+  },
+  {
+   "id": "arm-mast-controls",
+   "title": "Hand chain and oil buttons",
+   "stage": "arm_mast",
+   "feet": [21.05, 0, -6.68],
+   "look": [21.91, 1.39, -6.02]
+  },
+  {
+   "id": "arm-chain-direction",
+   "title": "Hauling strand before the first pull",
+   "stage": "arm_mast",
+   "mast_pose": "chain",
+   "feet": [21.05, 0, -6.68],
+   "look": [21.594, 1.62, -6.58]
+  },
+  {
+   "id": "arm-press-direction",
+   "title": "Press wheel before seating the upper axle",
+   "stage": "arm_mast",
+   "mast_pose": "press",
+   "feet": [21.04, 0, -4.40],
+   "look": [21.435, 1.75, -4.58]
+  },
+  {
+   "id": "arm-mast-jaws",
+   "title": "Open jaws from the step",
+   "stage": "arm_mast",
+   "feet": [24.55, 0.51, -5.74],
+   "look": [23.29, 1.05, -4.60]
+  },
+  {
+   "id": "arm-cart-bay",
+   "title": "Upper bone on both trestles",
+   "stage": "arm_mast",
+   "mast_pose": "bay",
+   "eye": [19.96, 1.72, -0.03],
+   "look": [17.74, 0.72, -1.62],
+   "fov": 56
+  },
+  {
+   "id": "arm-cart-docked",
+   "title": "Ball in the open head",
+   "stage": "arm_mast",
+   "mast_pose": "docked",
+   "eye": [21.40, 1.71, -3.14],
+   "look": [23.29, 0.91, -4.42],
+   "fov": 54
+  },
+  {
+   "id": "arm-bone-upright",
+   "title": "Upper bone hanging at the first stop",
+   "stage": "arm_mast",
+   "mast_pose": "upright",
+   "eye": [20.99, 1.95, -1.52],
+   "look": [23.29, 1.88, -4.52],
+   "fov": 58
+  },
+  {
+   "id": "arm-forearm-hanging",
+   "title": "Forearm straight with the hold home",
+   "stage": "arm_mast",
+   "mast_pose": "hanging",
+   "eye": [20.96, 1.80, -1.43],
+   "look": [23.29, 2.19, -4.68],
+   "fov": 66
+  },
+  {
+   "id": "arm-elbow-held",
+   "title": "Both shoes closed before cart release",
+   "stage": "arm_mast",
+   "mast_pose": "held",
+   "hud": "play",
+   "eye": [21.46, 1.72, -2.74],
+   "look": [23.29, 1.28, -4.25],
+   "fov": 55
+  },
+  {
+   "id": "arm-cart-overhead",
+   "title": "Arm cart crossing beside the parked hand bench",
+   "stage": "arm_mast",
+   "mast_pose": "crossing",
+   "eye": [21.45, 8.30, 0.4],
+   "look": [21.45, 0.95, -0.19],
+   "fov": 70
+  },
+  {
+   "id": "hand-bench",
+   "title": "Parked hand bench from the push bar side",
+   "stage": "arm_mast",
+   "eye": [25.34, 2.15, 5.86],
+   "look": [23.29, 1.89, 1.65],
+   "fov": 61
+  },
+  {
+   "id": "hand-bench-in",
+   "title": "Hand bench under the wrist position",
+   "stage": "arm_mast",
+   "bench_away": 0,
+   "eye": [24.97, 2.3, 3.55],
+   "look": [23.29, 1.87, -0.94],
+   "fov": 62
+  },
+  {
+   "id": "hand-bench-posts",
+   "title": "Finger post and lifting head",
+   "stage": "arm_mast",
+   "bench_away": 0,
+   "feet": [22.50, 0, 1.87],
+   "look": [23.29, 1.65, -0.1],
+   "fov": 70
+  },
+  {
    "id": "hall-front",
    "title": "Hall from the parts hall",
    "stage": "foot",
@@ -1551,6 +1670,111 @@
    ]
   },
   {
+   "id": "hip-stands",
+   "title": "The hip's three stands",
+   "stage": "foot",
+   "feet": [
+    7.4,
+    0,
+    7.4
+   ],
+   "look": [
+    3.3,
+    0.6,
+    4.3
+   ]
+  },
+  {
+   "id": "hip-stands-front",
+   "title": "The hip's three stands from the hip rig",
+   "stage": "foot",
+   "feet": [
+    3.55,
+    0,
+    8.2
+   ],
+   "look": [
+    3.55,
+    0.5,
+    4.4
+   ]
+  },
+  {
+   "id": "hip-stands-close",
+   "title": "Between two of the hip's stands",
+   "stage": "foot",
+   "feet": [
+    4.5,
+    0,
+    6.4
+   ],
+   "look": [
+    4.4,
+    0.25,
+    4.4
+   ]
+  },
+  {
+   "id": "hip-stands-empty",
+   "title": "The hip's stands once the hip has left",
+   "stage": "left_leg_build",
+   "feet": [
+    7.4,
+    0,
+    7.4
+   ],
+   "look": [
+    3.3,
+    0.6,
+    4.3
+   ]
+  },
+  {
+   "id": "pallet-rest",
+   "title": "Empty pallet's rest and the right foot",
+   "stage": "foot",
+   "feet": [
+    17.4,
+    0,
+    0.6
+   ],
+   "look": [
+    20.2,
+    0.4,
+    -3.4
+   ]
+  },
+  {
+   "id": "pallet-rest-close",
+   "title": "Empty pallet's rest at the right foot's stand",
+   "stage": "foot",
+   "feet": [
+    18.1,
+    0,
+    -2.0
+   ],
+   "look": [
+    20.1,
+    0.3,
+    -3.9
+   ]
+  },
+  {
+   "id": "pallet-rest-used",
+   "title": "The empty pallet on its rest",
+   "stage": "chest",
+   "feet": [
+    17.4,
+    0,
+    0.6
+   ],
+   "look": [
+    20.2,
+    0.4,
+    -3.4
+   ]
+  },
+  {
    "id": "rack-waist-bearing",
    "title": "Waist bearing rack",
    "stage": "foot",
@@ -2431,6 +2655,174 @@
     0.1,
     10.4
    ],
+   "hud": "play"
+  },
+  {
+   "id": "ribs-feet",
+   "title": "The rib feet on the chest's lowered corners, the spine's header to come",
+   "stage": "chest_ribs",
+   "page": "First header half",
+   "row": 0,
+   "feet": [
+    -4.1,
+    0,
+    6.9
+   ],
+   "look": [
+    -7.1,
+    0.35,
+    10.4
+   ],
+   "lift": -1.1,
+   "fov": 55
+  },
+  {
+   "id": "ribs-forks",
+   "title": "The four ribs up, leaning out, before the spine foot",
+   "stage": "chest_ribs",
+   "page": "Spine foot",
+   "row": 0,
+   "feet": [
+    -3.6,
+    0,
+    6.3
+   ],
+   "look": [
+    -7.3,
+    0.9,
+    10.5
+   ],
+   "lift": -1.1,
+   "fov": 60
+  },
+  {
+   "id": "ribs-spine",
+   "title": "The spine from behind, its head on, the second side to come",
+   "stage": "chest_ribs",
+   "page": "Second column side",
+   "row": 0,
+   "feet": [
+    -4.9,
+    0,
+    14.6
+   ],
+   "look": [
+    -7.3,
+    0.95,
+    11.2
+   ],
+   "lift": -1.1,
+   "fov": 55
+  },
+  {
+   "id": "ribs-shelf",
+   "title": "The rib feet's shelf, lit, from the aisle",
+   "stage": "chest_ribs",
+   "page": "Rib feet",
+   "row": 0,
+   "feet": [
+    -9.9,
+    0,
+    -15.7
+   ],
+   "look": [
+    -8.4,
+    0.9,
+    -16.3
+   ],
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "ribs-lower",
+   "title": "A rib foot on the floor hoist beside the pit, its place glowing",
+   "stage": "chest_ribs",
+   "page": "Rib feet",
+   "row": 0,
+   "hoist": {
+    "at": [
+     -4.598,
+     9.4,
+     90
+    ],
+    "height": 1.17,
+    "load": "CH-201__001"
+   },
+   "feet": [
+    -4.7,
+    0,
+    10.4
+   ],
+   "look": [
+    -5.95,
+    0.45,
+    9.6
+   ],
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "ribs-pin",
+   "title": "A rib foot's pin in the hands, its place glowing",
+   "stage": "chest_ribs",
+   "page": "Rib feet",
+   "row": 1,
+   "first": [
+    {
+     "take": "d-40210"
+    }
+   ],
+   "feet": [
+    -6.1,
+    0,
+    8.5
+   ],
+   "look": [
+    -6.65,
+    0.15,
+    9.35
+   ],
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "ribs-ride",
+   "title": "The header's first half on the crane, on its way to its place",
+   "stage": "chest_ribs",
+   "page": "First header half",
+   "row": 4,
+   "ride": 0,
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "ribs-channel",
+   "title": "Two rib channels on the parts trolley beside the pit, their places glowing",
+   "stage": "chest_ribs",
+   "page": "Leaning ribs",
+   "row": 0,
+   "trolley": {
+    "at": [
+     -4.8,
+     10.4,
+     90
+    ],
+    "load": [
+     "ch-203",
+     "ch-203"
+    ]
+   },
+   "feet": [
+    -4.6,
+    0,
+    12.1
+   ],
+   "look": [
+    -5.9,
+    0.8,
+    10.6
+   ],
+   "lift": -1.1,
    "hud": "play"
   },
   {
@@ -3434,6 +3826,16 @@
    "feet": [16.4, 0, 8.1],
    "look": [16.4, 1.4, 20],
    "hud": "play"
-  }
+  },
+  {"id": "brace-parked", "title": "The outer beam brace parked, from the floor beside it", "stage": "left_leg_build", "page": "Fasten the Upper-leg beam flange", "row": 1, "feet": [12.6, 0.02, 14.4], "look": [13.45, 2.8, 15.3]},
+  {"id": "brace-locked", "title": "The same brace locked", "stage": "left_leg_build", "page": "Fasten the Upper-leg beam flange", "row": 3, "feet": [12.6, 0.02, 14.4], "look": [13.45, 2.8, 15.3]},
+  {"id": "brace-parked-deck", "title": "The outer beam brace parked, from the outer walkway", "stage": "left_leg_build", "page": "Fasten the Upper-leg beam flange", "row": 1, "feet": [11.5, 1.51, 15.3], "look": [13.45, 2.75, 15.35]},
+  {"id": "brace-locked-deck", "title": "The same brace locked, from the outer walkway", "stage": "left_leg_build", "page": "Fasten the Upper-leg beam flange", "row": 3, "feet": [11.5, 1.51, 15.3], "look": [13.45, 2.75, 15.35]},
+  {"id": "front-bracket", "title": "The outer front thigh bracket carried to its place, from the shut lower gantry", "stage": "left_leg_dock", "page": "Outer front thigh bracket", "row": 1, "first": [{"take": "washer"}, {"take": "h-24090"}, {"take": "lg-260-a"}], "holding": "LG-260-A", "feet": [11.1, 8.41, 23.7], "look": [11.7, 8.35, 25.5], "hud": "play"},
+  {"id": "front-brackets-on", "title": "Both front thigh brackets on, from the shut lower gantry", "stage": "left_leg_dock", "page": "Deliver the Front thigh plate", "row": 0, "feet": [12.7, 8.41, 23.8], "look": [11.9, 8.5, 25.6]},
+  {"id": "front-plate-stand", "title": "The front thigh plate on its stand by the wall of the Foot Bay", "stage": "left_leg_dock", "page": "Deliver the Front thigh plate", "row": 0, "feet": [21.3, 0, 9.9], "look": [24.0, 1.6, 7.3]},
+  {"id": "front-plate-coming", "title": "The front thigh plate on the hook in front of the open lower gantry, from the floor", "stage": "left_leg_dock", "page": "Deliver the Front thigh plate", "row": 6, "feet": [9.2, 0, 17.6], "look": [11.9, 8.6, 25.0]},
+  {"id": "front-plate-on", "title": "The front thigh plate on, its screws to come, from the shut lower gantry", "stage": "left_leg_dock", "page": "Fasten the Front thigh plate", "row": 1, "feet": [12.9, 8.41, 23.8], "look": [11.9, 8.75, 25.2]},
+  {"id": "front-plate-hole", "title": "A low hole of the front thigh plate, crouched, its washer in hand", "stage": "left_leg_dock", "page": "Fasten the Front thigh plate", "row": 1, "first": [{"take": "lg-w36"}], "feet": [11.6, 8.41, 24.35], "crouch": true, "look": [11.64, 7.58, 25.25], "hud": "play"}
  ]
 }

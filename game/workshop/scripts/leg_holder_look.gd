@@ -642,8 +642,8 @@ func _nose_pieces(kind: String) -> Array:
 ## - the knee's pad rides just in front of the fork's lands and the knee stop
 ##   LG-155, and presses on the front of the stop's cheek in the last 12 mm;
 ## - knee and beam share the knee's top end: each draws its own half of it, and
-##   the beam's two thin rods straddle the knee's shoe. Its fixed bar and arm
-##   pass 2 mm over the knee stops LG-155 and outside the fork's ribs (`stand`),
+##   the beam's fixed guides run inside
+##   the front plate. Its fixed bar and arm pass over the knee stops LG-155,
 ##   up to a pad on the flat of its cheek above them.
 ## Per joint: the slate half's and the shoe's y spans from their stops (cross
 ## bar, sleeve or block, pad), the rods' z, radius and far end, the plunger's
@@ -652,9 +652,14 @@ const BRACES := {
 	"ankle":{"fixed":[-.055,.055],"sleeve":[-.06,.12],"fixed_pad":[-.12,.12],"shoe":[-.055,.055],"block":[-.06,.06],"grip":.062,"rods":[0.0],"rod":.018,"reach":1.55},
 	"knee":{"fixed":[-.06,.045],"sleeve":[-.14,.045],"fixed_pad":[-.12,.12],"shoe":[-.06,-.005],"block":[-.11,-.005],"grip":.032,"rods":[0.0],"rod":.018,"reach":-1.22,
 		"contact":-.413,"pad":[.405,.475],"span":[-.07,-.01],"deep":.025,"plunge":.033,"arrive":.012},
-	"beam":{"fixed":[.019,.06],"sleeve":[.005,.06],"fixed_pad":[.09,.21],"stand":.024,"shoe":[.005,.06],"block":[.005,.12],"grip":.062,"rods":[-.045,.045],"rod":.0115,"reach":-.76,
-		"contact":-.293,"pad":[.18,.30],"span":[-.045,.12],"deep":.055,"plunge":.09,"arrive":.05}}
-const BRACE_Z := -.5
+	"beam":{"fixed":[.038,.078],"sleeve":[.030,.080],"fixed_pad":[.09,.21],"stand":.024,"shoe":[-.02,.02],"block":[-.03,.03],"grip":.038,"rods":[-.020,.020],"rod":.011,
+		"contact":-.300,"pad":[.195,.285],"span":[-.015,.015],"deep":.04,"plunge":.024,"arrive":.05}}
+
+static func brace_z(spec: Dictionary) -> float:
+	for piece in spec.pieces:
+		if piece.id=="RigidLockLink":return piece.position[2]
+	return -.5
+
 static var _brace_cache: Dictionary = {}
 
 ## Draw `fixture`'s brace on its node. Both sides' slate halves are one mesh,
@@ -670,8 +675,8 @@ func dress_brace(fixture: Dictionary) -> void:
 	# Locked, the seated pad is part of the shoe's mesh: one draw, not two.
 	fixture["shoe_looks"] = [_brace("%s/shoe/%d"%[key,x],Callable()),_brace("%s/pinned/%d"%[key,x],func() -> void:
 		_brace_shoe(fixture.spec,x,true)
-		if BRACES[key].has("contact"):_brace_plunger(key,x))]
-	if BRACES[key].has("contact"):fixture["plunger"] = _place(_brace("%s/pad/%d"%[key,x],_brace_plunger.bind(key,x)),"BracePlunger",shoe)
+		if BRACES[key].has("contact"):_brace_plunger(fixture.spec,x))]
+	if BRACES[key].has("contact"):fixture["plunger"] = _place(_brace("%s/pad/%d"%[key,x],_brace_plunger.bind(fixture.spec,x)),"BracePlunger",shoe)
 
 func _brace(key: String, build: Callable) -> Dictionary:
 	if not _brace_cache.has(key):_brace_cache[key] = _shared(build)
@@ -698,6 +703,7 @@ static func plunge(spec: Dictionary, y: float) -> float:
 
 ## Whether `piece` is on the sliding half: it stands nearer that end's stop.
 static func rides_shoe(spec: Dictionary, piece: Dictionary) -> bool:
+	if piece.id=="RigidLockLink" and spec.key=="beam":return false
 	var y: float=piece.position[1]
 	return absf(y-float(spec.moving_y))<absf(y-float(spec.fixed_y))
 
@@ -712,56 +718,66 @@ static func _brace_place(spec: Dictionary, at_y: float) -> Dictionary:
 	return out
 
 func _brace_fixed(spec: Dictionary) -> void:
+	var rail_z := brace_z(spec)
 	var b: Dictionary = BRACES[spec.key];var p := _brace_place(spec,spec.fixed_y)
 	for s: float in [-1.0,1.0]:
 		var at := func(x: float, y: float, z: float) -> Vector3:return Vector3(s*x,y,z)
 		var inner: float = p.x-.025;var stand: float = inner+b.get("stand",.015)
-		span("brace_bar",at.call(stand,b.fixed[0],BRACE_Z-.028),at.call(p.link-.028,b.fixed[1],BRACE_Z+.028),"frame","host")
-		span("brace_sleeve",at.call(p.link-.030,b.sleeve[0],BRACE_Z-b.grip),at.call(p.link+.029,b.sleeve[1],BRACE_Z+b.grip),"frame","brace_bar")
-		span("brace_arm",at.call(stand,b.fixed[0],BRACE_Z+.02),at.call(stand+.03,b.fixed[1],p.z+p.half-.01),"frame","brace_bar")
+		var inward: bool = p.link<stand
+		span("brace_bar",at.call(stand,b.fixed[0],rail_z-.028),at.call(p.link+(.028 if inward else -.028),b.fixed[1],rail_z+.028),"frame","host")
+		span("brace_sleeve",at.call(p.link-.030,b.sleeve[0],rail_z-b.grip),at.call(p.link+.029,b.sleeve[1],rail_z+b.grip),"frame","brace_bar")
+		span("brace_arm",at.call(stand,b.fixed[0],rail_z+.02),at.call(stand+.03,b.fixed[1],p.z+p.half-.01),"frame","brace_bar")
 		span("brace_pad_plate",at.call(inner+.012,minf(b.fixed_pad[0]+(.003 if b.fixed_pad[0]>0 else .006),b.fixed[0]+.003),p.z-p.half+.004),at.call(stand+.017,b.fixed_pad[1]-.004,p.z+p.half-.004),"metal","brace_arm")
 		span("brace_pad",at.call(inner,b.fixed_pad[0],p.z-p.half),at.call(inner+.014,b.fixed_pad[1],p.z+p.half),"pad","brace_pad_plate")
-		gusset("brace_gusset",at.call(stand+.028,(b.fixed[0]+b.fixed[1])/2,BRACE_Z+.026),Vector3(s,0,0),Vector3.BACK,.09,.11,.02,"frame","brace_bar")
+		var direction: float = -1 if inward else 1
+		gusset("brace_gusset",at.call(stand+(.002 if inward else .028),(b.fixed[0]+b.fixed[1])/2,rail_z+.026),Vector3(s*direction,0,0),Vector3.BACK,.09,.11,.02,"frame","brace_bar")
+		if spec.key=="beam":
+			# Fixed guides keep the parked shoe clear of the knee stops.
+			for dz: float in b.rods:
+				tube("beam_guide",at.call(p.link,b.sleeve[0],rail_z+dz),at.call(p.link,spec.moving_y-spec.fixed_y+b.block[1]+.01,rail_z+dz),b.rod,"chrome","brace_sleeve",10)
+			continue
 		for dy: float in ([-.03,.03] if b.fixed[1]-b.fixed[0] > .08 else [0.0]):
 			for x: float in [inner+.09,p.link-.07]:
-				if x > inner+.06:bolt(at.call(x,(b.fixed[0]+b.fixed[1])/2+dy,BRACE_Z-.028),Vector3.FORWARD,.9)
+				if x > inner+.06:bolt(at.call(x,(b.fixed[0]+b.fixed[1])/2+dy,rail_z-.028),Vector3.FORWARD,.9)
 
 func _brace_shoe(spec: Dictionary, s: float, pinned: bool) -> void:
+	var rail_z := brace_z(spec)
 	var b: Dictionary = BRACES[spec.key];var link: float = _brace_place(spec,spec.fixed_y).link
 	var at := func(x: float, y: float, z: float) -> Vector3:return Vector3(s*x,y,z)
-	span("shoe_block",at.call(link-.03,b.block[0],BRACE_Z-b.grip),at.call(link+.03,b.block[1],BRACE_Z+b.grip),"moving","shoe_rod")
+	span("shoe_block",at.call(link-.03,b.block[0],rail_z-b.grip),at.call(link+.03,b.block[1],rail_z+b.grip),"moving","beam_guide" if spec.key=="beam" else "shoe_rod")
 	var mid: float = (float(b.block[0])+float(b.block[1]))/2
-	for z: float in b.rods:
+	for z: float in ([] if spec.key=="beam" else b.rods):
 		# Its rubber stop closes the rod's end, 5 mm past it.
 		var short: float = .005*signf(b.reach) if b.rods.size()==1 else 0.0
-		tube("shoe_rod",at.call(link,mid,BRACE_Z+z),at.call(link,mid+b.reach-short,BRACE_Z+z),b.rod,"chrome","brace_sleeve",10)
-		if b.rods.size()==1:tube("shoe_rod_stop",at.call(link,mid+b.reach-.02*signf(b.reach),BRACE_Z+z),at.call(link,mid+b.reach,BRACE_Z+z),.027,"grip","shoe_rod",10)
+		tube("shoe_rod",at.call(link,mid,rail_z+z),at.call(link,mid+b.reach-short,rail_z+z),b.rod,"chrome","brace_sleeve",10)
+		if b.rods.size()==1:tube("shoe_rod_stop",at.call(link,mid+b.reach-.02*signf(b.reach),rail_z+z),at.call(link,mid+b.reach,rail_z+z),.027,"grip","shoe_rod",10)
 	var pin := Vector2(link,0)
 	if spec.key=="ankle":
 		# The arm runs back outside the foot's side armour to a pad on it.
-		span("shoe_arm",at.call(link-.022,-.048,BRACE_Z+.03),at.call(link+.022,.048,.48),"moving","shoe_block")
+		span("shoe_arm",at.call(link-.022,-.048,rail_z+.03),at.call(link+.022,.048,.48),"moving","shoe_block")
 		var p := _brace_place(spec,spec.moving_y)
 		span("shoe_pad_plate",at.call(.744,-.055,p.z-p.half),at.call(link-.018,.055,.485),"metal","shoe_arm")
 		span("shoe_pad",at.call(.733,-.06,p.z-p.half),at.call(.746,.06,.49),"pad","shoe_pad_plate")
-		gusset("shoe_gusset",at.call(link,.046,BRACE_Z+.05),Vector3.BACK,Vector3.UP,.02,.012,.03,"moving","shoe_arm")
+		gusset("shoe_gusset",at.call(link,.046,rail_z+.05),Vector3.BACK,Vector3.UP,.02,.012,.03,"moving","shoe_arm")
 	else:
 		var y: float = (float(b.shoe[0])+float(b.shoe[1]))/2;var x: float = (float(b.pad[0])+float(b.pad[1]))/2
-		span("shoe_bar",at.call(b.pad[0],b.shoe[0],BRACE_Z-.028),at.call(link-.028,b.shoe[1],BRACE_Z+.028),"moving","shoe_block")
-		tube("plunger_bush",at.call(x,y,BRACE_Z-.045),at.call(x,y,minf(BRACE_Z+.038,b.contact-b.deep-b.plunge)),.0265,"grip","shoe_bar",12)
+		span("shoe_bar",at.call(b.pad[0],b.shoe[0],rail_z-.028),at.call(link-.028,b.shoe[1],rail_z+.028),"moving","shoe_block")
+		tube("plunger_bush",at.call(x,y,rail_z-.045),at.call(x,y,minf(rail_z+.038,b.contact-b.deep-b.plunge)),.0265,"grip","shoe_bar",12)
 		pin = Vector2(link-.085,y)
 	# The spring lock pin on the outward face: seated, or stood out.
 	var out := 0.0 if pinned else .03
-	var face: float = BRACE_Z-(b.grip if spec.key=="ankle" else .028)
+	var face: float = rail_z-(b.grip if spec.key=="ankle" else .028)
 	tube("lock_pin_boss",at.call(pin.x,pin.y,face+.004),at.call(pin.x,pin.y,face-.02),.02,"grip","shoe_block" if spec.key=="ankle" else "shoe_bar",10)
 	tube("lock_pin",at.call(pin.x,pin.y,face+.01),at.call(pin.x,pin.y,face-.03-out),.009,"metal","lock_pin_boss",8)
 	tube("lock_pin_knob",at.call(pin.x,pin.y,face-.03-out),at.call(pin.x,pin.y,face-.048-out),.018,"metal","lock_pin",10)
 
 ## The sprung pad of a knee or beam shoe, drawn in its seated place.
-func _brace_plunger(key: String, s: float) -> void:
-	var b: Dictionary = BRACES[key];var z: float = b.contact
+func _brace_plunger(spec: Dictionary, s: float) -> void:
+	var rail_z := brace_z(spec)
+	var b: Dictionary = BRACES[spec.key];var z: float = b.contact
 	var at := func(x: float, y: float, dz: float) -> Vector3:return Vector3(s*x,y,dz)
 	var x: float = (float(b.pad[0])+float(b.pad[1]))/2;var y: float = (float(b.shoe[0])+float(b.shoe[1]))/2
-	tube("plunger",at.call(x,y,z-b.deep+.005),at.call(x,y,BRACE_Z-.06),.014,"chrome","plunger_bush",10)
-	tube("plunger_knob",at.call(x,y,BRACE_Z-.06),at.call(x,y,BRACE_Z-.075),.022,"grip","plunger",10)
+	tube("plunger",at.call(x,y,z-b.deep+.005),at.call(x,y,rail_z-.06),.014,"chrome","plunger_bush",10)
+	tube("plunger_knob",at.call(x,y,rail_z-.06),at.call(x,y,rail_z-.075),.022,"grip","plunger",10)
 	span("plunger_plate",at.call(b.pad[0],b.span[0],z-b.deep),at.call(float(b.pad[1])+.016,b.span[1],z-b.deep+.017),"metal","plunger")
 	span("plunger_pad",at.call(b.pad[0],b.span[0],z-b.deep+.015),at.call(b.pad[1],b.span[1],z),"pad","plunger_plate")

@@ -35,6 +35,7 @@ func run() -> void:
 	var missing := preload("res://tests/kit/save_roundtrip.gd").missing_solids(game)
 	expect(missing.is_empty(),"fresh workshop builds have their solids: "+str(missing))
 	expect(game.save != null and not game.save.enabled(),"automated boots never read or write the human save")
+	expect(game.equipment.get_equipment("arm_mast")==null and game.runtime.node("right_arm").is_visible_in_tree() and game.runtime.node("right_arm").collision_layer!=0,"ordinary launch retains the right arm and omits the mast")
 	var braces=game.equipment.get_equipment("joint_restraints")
 	var crane=game.equipment.get_equipment("service_crane")
 	expect(braces.fixtures.size()==12 and braces.fixtures.all(func(fixture):return fixture.node.is_visible_in_tree() and not fixture.locked),"all attached braces start visibly parked on source stock")

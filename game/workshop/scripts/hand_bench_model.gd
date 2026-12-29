@@ -1,0 +1,108 @@
+extends Node3D
+## All rests in mast space. The import roots already include the mounting offsets.
+const Kit = preload("res://scripts/rig_kit.gd")
+const RUN := 1.0264
+var parts := {}
+var rest := {}
+
+func build(mast: Node3D) -> void:
+	_import("hand_bench_rails",mast)
+	_import("kneeling_mat",mast).position = Vector3(1.4,0,-3.7)
+	_import("hand_bench",self)
+	for suffix in ["slots","under","side_arm","front_post","finger_post","lifting_head"]:
+		_import("hand_bench_"+suffix,parts.Bench)
+	parts.Head_Base.reparent(parts.Bridge)
+	parts.Head_Base.transform = Transform3D.IDENTITY
+
+func _import(id: String, parent: Node3D) -> Node3D:
+	var path := "hand-bench/"+id
+	var scene: Node3D = load(Kit.DIR+path+".glb").instantiate()
+	parent.add_child(scene)
+	for mesh in scene.find_children("*","MeshInstance3D",true,false):
+		var key := str(mesh.name)
+		var single := Kit.mesh(path,key,[],{"nylon":"grip"})
+		mesh.mesh = _flex(mesh.mesh,single) if mesh.mesh.get_blend_shape_count() else single
+		parts[key] = mesh
+		rest[key] = mesh.position
+	return scene
+
+## The kit folds surfaces in source order. Keep the matching shape keys for
+## the coiled air hose and the two jaws of each pilot in that same order.
+func _flex(source: ArrayMesh, single: ArrayMesh) -> ArrayMesh:
+	var result := ArrayMesh.new()
+	result.blend_shape_mode = source.blend_shape_mode
+	result.add_blend_shape("Drawn")
+	var shape := []
+	shape.resize(Mesh.ARRAY_MAX)
+	for attr in [Mesh.ARRAY_VERTEX,Mesh.ARRAY_NORMAL]:
+		var all := PackedVector3Array()
+		for i in source.get_surface_count():
+			all.append_array(source.surface_get_blend_shape_arrays(i)[0][attr])
+		shape[attr] = all
+	result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,single.surface_get_arrays(0),[shape])
+	result.surface_set_material(0,Kit.material())
+	return result
+
+func shift(key: String, delta: Vector3) -> void:
+	parts[key].position = rest[key]+delta
+
+func pose(s: Dictionary, held: String) -> void:
+	var pushing := held=="bar"
+	parts.Bail.rotation.x = deg_to_rad(30) if pushing else 0
+	shift("Latch",Vector3.UP*(.045 if pushing or s.away not in [0.0,2.3] else 0.0))
+	var across := float(s.bridge)
+	var sliding := held in ["bridge","far_bridge"]
+	var free := sliding or across not in [0.0,RUN]
+	shift("Bridge",Vector3.BACK*across)
+	for side in ["L","R"]:
+		parts["Brake_"+side].rotation.x = deg_to_rad(4) if pushing else 0
+		for end in ["F","B"]:
+			parts["Wheel_"+end+side].rotation.x = (2.3-s.away)/.098
+			parts["Roller_"+end+side].rotation.x = across/.0505
+		parts["Trigger_"+side].rotation.x = deg_to_rad(-9) if sliding else 0
+		shift("Track_Pin_"+side,Vector3.RIGHT*(.045 if side=="L" else -.045)*float(free))
+		parts["Arm_"+side].position.y = s[side]
+	for key in ["Lift_2","Lift_3","Lift_4","Spider"]:
+		shift(key,Vector3.UP*s.lift*.25)
+	parts.Front_Post.position.x = s.front
+	shift("Front_Grip",Vector3.UP*.01*float(held=="front"))
+	shift("Front_Pin",Vector3.UP*.012*float(held=="front" or s.front not in [.06,.68]))
+	_finger(s,held)
+	_head(s,held)
+
+func _finger(s: Dictionary, held: String) -> void:
+	parts.Finger_Post.position.x = s.post
+	parts.Post_Lever.rotation.z = deg_to_rad(35) if held=="post" else 0
+	shift("Place_Pin",Vector3.UP*.016*float(held=="post" or s.post not in [-.30,.62]))
+	shift("Carriage",Vector3.UP*(s.row-.95))
+	shift("Row_Trigger",Vector3.FORWARD*.008*float(held=="row"))
+	for i in 12:
+		var link: MeshInstance3D = parts["Chain_%02d"%i]
+		link.visible = s.row+.075+link.position.y+link.mesh.get_aabb().end.y<=2.2125
+	shift("Beam",Vector3.FORWARD*maxf(0,s.feed))
+	shift("Ram",Vector3.FORWARD*minf(0,s.feed))
+	parts.Bar.rotation.z = s.turn*PI/2
+	shift("Hub_Pin",Vector3.DOWN*.012*float(held=="hub" or s.turn not in [0.0,1.0]))
+
+func _head(s: Dictionary, held: String) -> void:
+	parts.Coil.set_blend_shape_value(0,s.bridge/RUN)
+	shift("Feeler",Vector3.FORWARD*.008*float(s.bridge>0))
+	shift("Rise",Vector3.UP*s.head)
+	var pull := float(held=="up")-float(held=="down")
+	parts.Rocker.rotation.x = deg_to_rad(-15)*pull
+	shift("Cord_Up",Vector3.DOWN*.0134*pull)
+	shift("Cord_Down",Vector3.UP*.0134*pull)
+	var squeeze := float(held=="shoes")
+	parts.Squeeze.rotation.x = deg_to_rad(10.7)*squeeze
+	shift("Link",Vector3.BACK*.0045*squeeze)
+	shift("Handle_Pin",Vector3.UP*.01*float(held=="shoes" or s.open not in [0.0,1.0]))
+	var angle: float = s.open*PI/2
+	parts.Leg_L.rotation.y = angle
+	parts.Leg_R.rotation.y = -angle
+	parts.Trip.rotation.y = -angle
+	shift("Slide",Vector3.FORWARD*.046*(1+tan(angle-PI/4)))
+	shift("Trip_Rollers",Vector3.LEFT*.003*float(s.open not in [0.0,1.0]))
+	var draw := clampf((s.open-.45)/.5,0,1)
+	for key in ["Pilot_FL","Pilot_FR","Pilot_BL","Pilot_BR"]:
+		shift(key,Vector3.UP*.018*draw)
+		parts[key].set_blend_shape_value(0,draw)
