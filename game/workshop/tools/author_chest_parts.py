@@ -14,7 +14,7 @@ one of each). A number without a model stops the run.
 Metres in the robot's frame, Godot axes: design (X, Y, Z) is (X, Z, -Y).
 
 - `models`: the GLBs, only those the file uses; `sources`: a piece's model, node and finished pose.
-- `parts`: kinds, with `kg` and the design's way to carry them (`carry`); `shared_kinds` the game had already.
+- `parts`: kinds, with `kg`, the design's way to carry them (`carry`) and how many screws hold what the hoist or crane keeps until then (`held`); `shared_kinds` the game had already.
 - `items`: stock; `floor`: the numbers that stand on the open floor in the workshop's plan. The rest has neither.
 - `ways`: a piece's way in, offsets from its seat, from where it starts to the last before the seat; straight between them.
 - `order`: the design's pages in its default order, each with its pieces in the order they go on.
@@ -303,7 +303,13 @@ def kind(number, piece, mesh):
     carry = "hand" if piece.carry == "pocket" and kg > POCKET_KG else piece.carry
     return dict(family=number, variant="chest", title=f"{number} \u00b7 {name}", short_title=name, finish=row["finish"], carry_class=CARRY[carry], carry=carry, kg=float("%.2g" % kg),
                 collision_shapes=[dict(type="box", position=[neat((a + b) / 2) for a, b in zip(mesh.low, mesh.high)], size=[neat(v) for v in size])],
-                **({"standard_hardware": spec} if spec else {}))
+                **({"held": held} if (held := held_by_screws(piece)) else {}), **({"standard_hardware": spec} if spec else {}))
+
+
+def held_by_screws(piece):
+    """How many of its screws have to be in before the hoist or crane that brings a piece may let it go, from the design's words; 0 where it holds by itself."""
+    until = re.search(r"\bthe (?:floor hoist|crane)\b.*\buntil (?:its )?(two|three|four)(?: of its)? screws are in", piece.holds or "")
+    return {"two": 2, "three": 3, "four": 4}[until[1]] if until else 0
 
 
 def write(found, files, gear, game, places):

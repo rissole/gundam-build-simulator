@@ -134,7 +134,9 @@ func work_page(owner: String, page: int, allowed: Array) -> void:
 		if not moved:break
 	_busy=false
 
-func placed(_owner: String, _sid: String) -> void:pass
+## A supplied piece leaves its machine work undone: what only its screws hold still hangs on the floor hoist.
+func placed(owner: String, sid: String) -> void:
+	if game.model.slot_definition(owner,sid).has("hold"):hang_fitted(game,owner,sid)
 
 ## Whether pieces are still what the page asks for: machine work is looked at once its machine
 ## has come to it (manual_walk.gd _settled()).
@@ -449,11 +451,26 @@ static func hang_beside(workshop: Node, owner: String, sid: String, uid: String)
 		var back:=way.normalized().rotated(Vector3.UP,turn*TAU/16) if level else Vector3.BACK.rotated(Vector3.UP,turn*TAU/16)
 		var yaw:=atan2(back.x,back.z);var foot: Vector3=at*Vector3(1,0,1)+back*float(hoist.data.reach)
 		hoist.apply({"version":1,"at":[foot.x,foot.z,yaw],"height":clampf(at.y+hoist._reach(uid),hoist.data.hook[0],hoist.data.hook[1]),"load":uid,"seated":false,
-			"turned":wrapf(home.basis.get_euler().y-yaw,-PI,PI),"laid":[{"uid":uid,"at":[at.x,at.y,at.z,home.basis.get_euler().y]}]})
+			"turned":wrapf(home.basis.get_euler().y-yaw,-PI,PI),"laid":[{"uid":uid,"at":[at.x,at.y,at.z,home.basis.get_euler().y]}],"holds":[]})
 		hoist._find_place()
 		if hoist._depth(hoist.global_transform)<=0.0 and hoist.lets_in(owner,sid):return true
 		if level and turn==0:return false
 	return false
+
+## A part fitted by a supply, back on the hook that lets it go only once its screws hold it. False with no room there.
+static func hang_fitted(workshop: Node, owner: String, sid: String) -> bool:
+	var hoist: Node3D=workshop.equipment.get_equipment("floor_hoist");var slots: Dictionary=workshop.model.assemblies[owner].slots
+	var uid: String=slots[sid];var was: Dictionary=hoist.capture()
+	workshop.model.set_block_signals(true)
+	slots[sid]="";workshop.model._set_location(uid,"support:floor_hoist")
+	var fits:=hang_beside(workshop,owner,sid,uid)
+	workshop.model._set_location(uid,"installed");slots[sid]=uid
+	workshop.model.set_block_signals(false)
+	if not fits:hoist.apply(was);return false
+	var hung: Dictionary=hoist.capture();var short: Vector3=hoist._home_in(owner,sid,uid).origin-hoist._hang().origin
+	hung.at[0]+=short.x;hung.at[1]+=short.z;hung.load="";hung.seated=false;hung.holds=[owner,sid]
+	hoist.apply(hung);hoist._find_place();hoist._pose()
+	return true
 
 ## Whether the guide's glow is on a place in the world now: the held build's, or a part's at `at`.
 func _place_drawn(at: Vector3=Vector3.INF) -> bool:

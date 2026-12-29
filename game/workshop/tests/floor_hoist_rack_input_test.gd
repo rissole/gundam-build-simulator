@@ -45,6 +45,7 @@ func offered() -> void:
 	# What it can't reach from above another machine has to bring, or the shelf says nothing.
 	var beyond: Array=game.model.support_definitions.floor_hoist.out_of_reach
 	expect(hoist._shelf_part("ch-222")!=null and not hoist.waiting.has("CH-222__001") and beyond.has("ch-222"),"the shoulder block's shelf has no room over it: "+str(beyond))
+	expect(game.model.support_definitions.parts_trolley.parts.has("ch-222") and game.model._machine_move("Lift","ch-222").contains("parts trolley"),"so the parts trolley fetches it")
 	for kind in beyond:
 		var brought: bool=game.model.support_definitions.parts_trolley.parts.has(kind)
 		expect(game.model.machine_takes(kind)==brought and (not brought or game.model._machine_move("Lift",kind).contains("parts trolley")),kind+"'s shelf points to the parts trolley, or to nothing: "+game.model._machine_move("Lift",kind))

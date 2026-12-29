@@ -699,6 +699,7 @@ All items: **Load** "Shoulder beam" (`./play.command -- --stage=chest_beam`).
 - [ ] **Go to** SHOULDER BEAM · STEP 1 OF 13, "Beam channel": it shows as soon as the stage loads. **Judge:** do you find the floor stands and their pedal without searching?
 - [ ] **Go to** STEP 2 OF 13, "Shoulder blocks". **Judge:** is there room for the hoist, the trolley and you around the raised stands?
 - [ ] **Go to** STEP 2 OF 13, with a shoulder block on the hook, and aim at the hoist's lowering knob. **Judge:** do the new arrowheads tell you which way to pull the mouse?
+- [ ] **Go to** STEP 4 OF 13, "Neck pad", with the pad down on the beam. **Judge:** is it plain that it stays on the hoist until two of its screws are in?
 - [ ] **Go to** STEP 5 OF 13, "Beam on top". **Judge:** does the beam hang in its straps as something heavy would?
 - [ ] **Go to** STEP 8 OF 13, "First front rib". **Judge:** from the platform before the chest, do you see the knee the rib comes down on?
 - [ ] **Go to** STEP 13 OF 13, "Second backpack rail". **Judge:** the hoist can back out only a hand's width there and has to turn: is that plain, or a nuisance?
@@ -707,6 +708,12 @@ New text, to object to in play: stage and chapter "Shoulder beam"; every title a
 `chest_frame.py`, such as "Beam webs", "Lower four webs into the beam."; crane loads "Beam channel", "Shoulder beam", "First front rib", "Second front
 rib"; refusals "Raise the floor stands" (the crane, with the channel, while they are down), "Step off the pads" (someone or a machine stands on one),
 "Finish the shoulder beam" (sent down, or craned away, half built), "Crane the beam off" (sent down under the finished beam), "Beam channel first".
+
+Changed after the review: the neck pad, both back plates and, in "Ribs and spine", the column head stay on the floor hoist's hook until two of their
+screws are in, and only then "Unhook" is offered (before, they stood there with no screw at all). New refusals at Unhook, bar and pump: "Two screws
+first", "One more screw". The neck pad hangs 20 mm short of its seat until then. Empty hands that look at a place of a later step get no word from it
+any more; the wrong part tried there still does. Moving the empty crane out of the way no longer turns the manual to that crane's next trip while its
+load is unfinished, in every section.
 
 ## Ribs and spine — 2026-12-29
 

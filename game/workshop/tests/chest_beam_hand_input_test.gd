@@ -16,6 +16,7 @@ func run() -> void:
 	await frames(6)
 	# `-- --chest` starts with the beam on the chest, for one short run.
 	if not "--chest" in OS.get_cmdline_user_args():
+		await quiet_ahead()
 		for page in range(1,game.runtime.definition(BEAM).manual.size()):
 			if not await by_hand(page):finish(named());return
 		await saves("the finished beam on its stands")
@@ -27,6 +28,26 @@ func run() -> void:
 	finish(named())
 
 func named() -> String:return "CHEST_BEAM_HAND_INPUT"
+
+## STEP 2 with empty hands: the empty channel, looked at along its length, says nothing about the pieces of later steps.
+## One of those tried there is still told what comes first.
+func quiet_ahead() -> void:
+	expect(game.manual_progress.tracked().title=="Shoulder blocks","the shoulder blocks are next")
+	var ahead := ["CH-223__001","CH-223__004","CH-224__001","H-12100__CH001","H-12100__CH003"]
+	var said := func() -> Array:
+		var told: Array = []
+		for sid in ahead:
+			for feet in floors(game.components.slot_point(BEAM,sid)).slice(0,12):
+				await aim(sid,game.components.slot_point(BEAM,sid),feet)
+				if game.target.get("type","") == "component" and game.target.sid in ahead:told.append(shown().replace("\n"," / "))
+		return told
+	var empty: Array = await said.call()
+	expect(empty.is_empty(),"empty hands get no word from later steps: "+str(empty))
+	expect(game.model.transfer("h-12100","bin","pocket") != "","a neck pad screw goes into the pocket")
+	await frames(4)
+	var tried: Array = await said.call()
+	expect(tried.any(func(line):return line.contains("Neck pad first")),"tried there it is told what comes first: "+str(tried).left(200))
+	game.model.transfer("h-12100","pocket","bin");await frames(4)
 
 func by_hand(page: int) -> bool:
 	var row: Dictionary = game.runtime.definition(on).manual[page]

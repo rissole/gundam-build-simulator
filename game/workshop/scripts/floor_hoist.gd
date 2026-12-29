@@ -13,6 +13,7 @@ const Turning = preload("res://scripts/chamber_build.gd")
 const RigSounds = preload("res://scripts/rig_sounds.gd")
 const Hold = preload("res://scripts/equipment_button.gd")
 const Names = preload("res://scripts/player_names.gd")
+const HoistHold = preload("res://scripts/hoist_hold.gd")
 const SUPPORT := "floor_hoist"
 const PAINTS := {"yellow":"marking","steel":"worn"}
 ## It turns about its front wheels, which don't swivel.
@@ -143,6 +144,8 @@ var _swung_at := Transform3D.IDENTITY
 var _lean := 0.0
 var _feet := Vector3.ZERO
 var _dirty := true
+## What hangs here fitted until its screws hold it.
+var _hold := HoistHold.new()
 var _of_kind: Dictionary = {}
 var _counted := -1
 var _sling: Node3D
@@ -205,6 +208,7 @@ func setup(workshop: Node3D, layout: Node) -> void:
 	for i in 4:
 		var strip := MeshInstance3D.new();strip.mesh = BoxMesh.new();strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;_mark.add_child(strip)
 	game.model.changed.connect(func():_dirty = true)
+	_hold.setup(game,_slots())
 	_stand(_home(data.home));_pose()
 
 static func _home(at: Array) -> Transform3D:return Transform3D(Basis(Vector3.UP,deg_to_rad(at[2])),Vector3(at[0],0,at[1]))
@@ -282,16 +286,19 @@ func _copies() -> Dictionary:
 ## Keeps to what the model says: a part gone elsewhere is forgotten, one with no place here is back on its shelf.
 func _reconcile() -> void:
 	_dirty = false
-	var here: Array = game.model.uids_at("floor")+game.model.uids_at("support:"+SUPPORT)
+	var fitted := _hold.uid()
+	if fitted.is_empty():_hold.at = []
+	var here: Array = game.model.uids_at("floor")+game.model.uids_at("support:"+SUPPORT)+([] if fitted.is_empty() else [fitted])
 	for uid in here.filter(func(gone):return not laid.has(gone)):
 		here.erase(uid);game.model.set_item_location(uid,"bin")
 		if game.storage != null:game.storage.refresh()
 	for uid in bodies.keys():
-		if not uid in here:bodies[uid].free();bodies.erase(uid)
+		if not uid in here or uid == fitted:bodies[uid].free();bodies.erase(uid)
 	for uid in laid.keys():
 		if not uid in here:laid.erase(uid)
 	if not load_uid.is_empty() and (not load_uid in here or game.model.items[load_uid].location == "floor"):load_uid = "";seated = false
-	for uid in here:_set_body(uid,laid[uid])
+	for uid in here:
+		if uid != fitted:_set_body(uid,laid[uid])
 	_look_on_shelves()
 
 ## What stands on the shelves within its means: a kind's next piece where its bin shows it.
@@ -327,7 +334,7 @@ func _shown(uid: String) -> Node3D:return _cart().holders[uid] if _on_cart(uid) 
 ## Where the part on the hook lies on the trolley's deck, not yet lifted off it: {"at", "cell"}, or {}.
 func _cart_place() -> Dictionary:
 	var cart := _cart()
-	if cart == null or load_uid.is_empty() or not seated or not cart.heavy(_kind(load_uid)):return {}
+	if cart == null or load_uid.is_empty() or not seated or not _hold.at.is_empty() or not cart.heavy(_kind(load_uid)):return {}
 	var lies: Dictionary = cart.attitude(_kind(load_uid),"top")
 	if lies.is_empty():return {}
 	# As the trolley lays it: by how it is drawn, which may be more than its solid.
@@ -402,21 +409,47 @@ func controls() -> Array[Dictionary]:
 	var uid := load_uid if not load_uid.is_empty() else _under()
 	if not uid.is_empty() and uid == load_uid and not seated:
 		result.append(control_entry(bodies[uid],"turn:"+uid,game.components.title(_kind(uid)),.2,{"point":bodies[uid].global_transform*Vector3(0,.03,0),"allowed":[bodies[uid],body],"allow_body_hit":true,"on_work":true,"verb":"Turn","outline":true}))
-	elif not uid.is_empty():
-		var verb := "unhook" if uid == load_uid else "hook"
-		var part: Node3D = bodies[uid] if bodies.has(uid) else _shown(uid)
-		var extra := {"point":(bodies[uid].global_transform if bodies.has(uid) else _stands(uid))*Vector3(0,.03,0),"allowed":[part,body],"allow_body_hit":true,
-			"verb":"Unhook" if uid == load_uid else "Hook on","outline":true,"manual_command":verb,
-			# Aimed at it is meant, not a place in the work behind it that takes a screw left in the pocket.
-			"on_work":true}
-		if _on_cart(uid):extra.allowed = [_cart().body,body]
-		elif not bodies.has(uid):
-			var bin: Node3D = game.bins[_kind(uid)]
-			extra.merge({"allowed":[bin,body],"on_stock":_kind(uid)},true)
-			# In a bay of the shelving it is aimed at through the opening, as what the hands take there.
-			if bin.has_node("Standing"):extra.point = game.targeting._bin_point(bin)
-		result.append(control_entry(part,verb+":"+uid,game.components.title(_kind(uid)),.2,extra))
+	elif not uid.is_empty():result.append(_hook_entry(uid))
 	return result
+
+func _hook_entry(uid: String) -> Dictionary:
+	var verb := "unhook" if uid == load_uid else "hook"
+	var fitted: bool = uid == _hold.uid()
+	var part: Node3D = _hold.node() if fitted else bodies[uid] if bodies.has(uid) else _shown(uid)
+	var extra := {"point":(bodies[uid].global_transform if bodies.has(uid) else _stands(uid))*Vector3(0,.03,0),"allowed":[part,body],"allow_body_hit":true,
+		"verb":"Unhook" if uid == load_uid else "Hook on","outline":true,"manual_command":verb,
+		# Aimed at it is meant, not a place in the work behind it that takes a screw left in the pocket.
+		"on_work":true}
+	if fitted:extra.allowed = [game.assembly_node(game.model.top_level(_hold.at[0])),body]
+	elif _on_cart(uid):extra.allowed = [_cart().body,body]
+	elif not bodies.has(uid):
+		var bin: Node3D = game.bins[_kind(uid)]
+		extra.merge({"allowed":[bin,body],"on_stock":_kind(uid)},true)
+		# In a bay of the shelving it is aimed at through the opening, as what the hands take there.
+		if bin.has_node("Standing"):extra.point = game.targeting._bin_point(bin)
+	return control_entry(part,verb+":"+uid,game.components.title(_kind(uid)),.2,extra)
+
+# A part its screws hold leaves the hook as a step of its own in the manual.
+const MANUAL_COMMANDS = ["unhook"]
+func manual_commands() -> Array:return MANUAL_COMMANDS
+func command_label(action: String, _task: String = "") -> String:return "Unhook" if action == "unhook" else ""
+func manual_subject(_objective: Dictionary) -> String:return "Floor hoist"
+func manual_state() -> Dictionary:return _hold.state()
+func manual_effect(objective: Dictionary) -> Dictionary:
+	for proof in objective.get("completed_by",{}).get("all",[]):
+		if proof.get("machine","") == equipment_id:return proof.state
+	return {}
+## From however far.
+func manual_control_entries(_objective: Dictionary) -> Array[Dictionary]:
+	return [_hook_entry(load_uid)] as Array[Dictionary] if not _hold.at.is_empty() and not gripped and action_error("unhook:"+load_uid).is_empty() else [] as Array[Dictionary]
+
+## Why the part fitted on this hook keeps it here: its screws, else the hook itself. "" with none.
+func _held_error() -> String:
+	if _hold.at.is_empty():return ""
+	return _hold.error() if not _hold.error().is_empty() else ask(["unhook"],"Unhook the %s"%_named(load_uid))
+
+## The same for a machine that would move `build` (chest_lift.gd, service_crane.gd).
+func keeps(build: String) -> String:return _held_error() if not _hold.at.is_empty() and game.model.top_level(_hold.at[0]) == build else ""
 
 func _knob(spun: Dictionary) -> Dictionary:return control_entry(parts.Knob,"lower","Floor hoist",.07,spun.merged({"point":parts.Knob.global_transform*Vector3(0,.02,0),"verb":"Lower"}))
 
@@ -452,16 +485,20 @@ func action_error(action: String) -> String:
 	match action.get_slice(":",0):
 		"push":
 			if not gripped and game.model.hands_occupied():return Refusal.HANDS_FULL
+			if not _hold.at.is_empty():return _held_error()
 			if seated and not _cart_place().is_empty():return holds_cart()
 			return ask(["pump","unhook"],"Unhook the %s"%_named(load_uid) if home_in() else "Raise the hook") if seated else ""
-		"pump","lower":return Refusal.HANDS_FULL if game.model.hands_occupied() else ""
+		"pump":return Refusal.HANDS_FULL if game.model.hands_occupied() else _held_error()
+		"lower":return Refusal.HANDS_FULL if game.model.hands_occupied() else ""
 		"hook":
+			if not _hold.at.is_empty():return _held_error()
 			if not load_uid.is_empty():return ask(["unhook"],"Unhook the %s"%_named(load_uid))
 			if not laid.has(uid) and not waiting.has(uid):return "Unknown floor hoist control."
 			return Refusal.HANDS_FULL if game.model.hands_occupied() else _hook_error(uid)
 		"turn":return Refusal.HANDS_FULL if game.model.hands_occupied() else _turn_error(_turned_for())
 		"unhook":
 			if game.model.hands_occupied():return Refusal.HANDS_FULL
+			if not _hold.at.is_empty():return _hold.error()
 			return "" if seated and _carried() else ask(["lower"],"Lower the %s"%_named(load_uid))
 	return "Unknown floor hoist control."
 
@@ -474,7 +511,9 @@ func request(action: String) -> String:
 			laid[uid] = _stands(uid);waiting.erase(uid);_set_body(uid,laid[uid])
 			_take(uid);game.model.set_item_location(uid,"support:"+SUPPORT)
 		"unhook":
-			if home_in():
+			if not _hold.at.is_empty():
+				_hold.at = [];load_uid = "";seated = false;_place = {};_reconcile()
+			elif home_in():
 				var place := _place
 				var result: Dictionary = game.model.install_supported(place.owner,place.sid,uid,SUPPORT)
 				if not result.ok:return result.error
@@ -525,7 +564,7 @@ func physics(delta: float) -> void:
 	if _dirty or cart != null and not cart.cargo.is_empty() and cart.global_transform != _cart_at:_reconcile()
 	_keep_back()
 	if game.paused:return
-	_find_place()
+	_hold.step(delta);_find_place()
 	# What it stood on has gone, as on a deck that a loaded save sends home: the hook has its weight.
 	_bare = _bare+1 if seated and not _carried() else 0
 	if _bare > 3:seated = false
@@ -926,6 +965,10 @@ func _find_place() -> void:
 	var was := _place;_place = {}
 	game.components.hung_body = null
 	if load_uid.is_empty():_came_out = true;return
+	if not _hold.at.is_empty():
+		# Its screws draw it in, and the hook's hold on it goes along.
+		_place = _placed(_hold.at[0],_hold.at[1],_home_in(_hold.at[0],_hold.at[1],load_uid));_bob = _place.to.origin
+		laid[load_uid] = Transform3D(laid[load_uid].basis,_bob);return
 	var least := INF
 	for entry in _slots():
 		if not game.interactable_assembly(entry[0]) or not str(game.model.assemblies[entry[0]].slots[entry[1]]).is_empty() or game.model.slot_definition(entry[0],entry[1]).accepts != _kind(load_uid):continue
@@ -933,10 +976,13 @@ func _find_place() -> void:
 		if to == null or not game.components.placement_error(entry[0],entry[1],load_uid,false).is_empty():continue
 		var away: float = to.origin.distance_to(_hang().origin)
 		if away < least:
-			least = away;var out := _out_of(entry[0],entry[1])
-			_place = {"owner":entry[0],"sid":entry[1],"to":to,"way":out.normalized(),"far":out.length()}
+			least = away;_place = _placed(entry[0],entry[1],to)
 	if was.get("sid","") != _place.get("sid",""):_came_out = true
 	if not _place.is_empty() and not home_in() and _flat(_place.to.origin-_hang().origin).length() < TURN_BY:game.components.hung_body = bodies.get(load_uid)
+
+func _placed(owner: String, sid: String, to: Transform3D) -> Dictionary:
+	var out := _out_of(owner,sid)
+	return {"owner":owner,"sid":sid,"to":to,"way":out.normalized(),"far":out.length()}
 
 func _down() -> bool:return not _place.is_empty() and _place.way.y > .5
 func _along(at: Transform3D) -> float:return (at.origin-_place.to.origin).dot(_place.way)
@@ -962,6 +1008,11 @@ func _drawn_in(at: Transform3D, delta: float) -> Transform3D:
 func _go_home() -> void:
 	seated = true;_came_out = false;_bob = _place.to.origin;_yaw = _place.to.basis.get_euler().y;_drift = Vector2.ZERO;_yaw_speed = 0.0
 	laid[load_uid] = _hang();_say("thud",-4)
+	if not game.model.slot_definition(_place.owner,_place.sid).has("hold"):return
+	# Fitted as it hangs: its screws go in now. What refuses it says so at Unhook.
+	_hold.at = [_place.owner,_place.sid]
+	if not game.model.install_supported(_place.owner,_place.sid,load_uid,SUPPORT).ok:_hold.at = [];return
+	_reconcile();game.components.sync(_place.owner);game.hud.refresh()
 
 ## Whether the part on the hook stands home in the work.
 func home_in() -> bool:
@@ -1049,6 +1100,7 @@ func slide_in(owner: String, sid: String, _uid: String) -> String:return away_er
 func heavy_sources(owner: String, sids: Array) -> Array[Dictionary]:
 	if _dirty:_reconcile()
 	var result: Array[Dictionary] = []
+	if not _hold.at.is_empty():return [{"hook":load_uid,"node":_hold.node(),"point":laid[load_uid].origin}] as Array[Dictionary] if _hold.error().is_empty() else result
 	if home_in():return [{"hook":load_uid,"node":bodies[load_uid],"point":bodies[load_uid].global_position}] as Array[Dictionary]
 	if sids.any(func(sid):return not piece_for(owner,sid).is_empty()):return result
 	for uid in laid.keys()+waiting.keys():
@@ -1133,12 +1185,13 @@ func _pose_load() -> void:
 	var pinned: bool = not near.is_empty() and _spec(near).has("pin")
 	for eye in _eyes:eye.visible = not near.is_empty() and not pinned
 	_pin.visible = pinned
-	if near.is_empty() or hooked and not (laid.has(near) and bodies.has(near)):return
+	var fitted: bool = not near.is_empty() and near == _hold.uid()
+	if near.is_empty() or hooked and not (laid.has(near) and (fitted or bodies.has(near))):return
 	var at := _stands(near);var top := hook()
 	if hooked:
 		var chain := (top-_bob).normalized()
 		if not seated:at = _drawn(_lean)
-		_set_body(near,at)
+		if not fitted:_set_body(near,at)
 		# The ring stays on the hook; each leg goes to its own eye, straight if that takes its whole length.
 		_sling.global_transform = Transform3D(Basis(Quaternion(Vector3.UP,chain))*Basis(Vector3.UP,_yaw),top)
 		for side in [["Leg_L",-1.0],["Leg_R",1.0]]:
@@ -1305,15 +1358,20 @@ func capture() -> Dictionary:
 	var stands: Array = []
 	for uid in laid:
 		var at: Transform3D = laid[uid];stands.append({"uid":uid,"at":[at.origin.x,at.origin.y,at.origin.z,at.basis.get_euler().y]})
-	return {"version":1,"at":[global_position.x,global_position.z,global_rotation.y],"height":height,"load":held,"seated":seated and not held.is_empty(),"turned":_yaw_from,"laid":stands}
+	# What hangs here fitted already is no load to the model, but in `holds`.
+	return {"version":1,"at":[global_position.x,global_position.z,global_rotation.y],"height":height,"load":held,"seated":seated and not held.is_empty(),"turned":_yaw_from,"laid":stands,"holds":_hold.at.duplicate()}
 
 func validate(saved: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
-	if not PoseCodec.same_keys(saved,["version","at","height","load","seated","turned","laid"]) or saved.version != 1:return ["Invalid floor hoist snapshot."]
+	if not PoseCodec.same_keys(saved,["version","at","height","load","seated","turned","laid","holds"]) or saved.version != 1:return ["Invalid floor hoist snapshot."]
 	if not PoseCodec.number(saved.height) or saved.height < data.hook[0]-.001 or saved.height > data.hook[1]+.001:return ["Floor hoist height exceeds its limits."]
 	if not saved.at is Array or saved.at.size() != 3 or not saved.at.all(PoseCodec.number) or not PoseCodec.number(saved.turned) or not saved.laid is Array:return ["Invalid floor hoist place."]
 	if not saved.laid.all(func(stand):return stand is Dictionary and stand.get("uid") is String and stand.get("at") is Array and stand.at.size() == 4 and stand.at.all(PoseCodec.number)):return ["Invalid floor hoist load."]
 	if not saved.load is String or not saved.seated is bool or saved.seated and saved.load.is_empty():return ["Invalid floor hoist load."]
 	if not saved.load.is_empty() and not saved.laid.any(func(stand):return stand.uid == saved.load):return ["Invalid floor hoist load."]
+	if not saved.holds is Array or not (saved.holds.is_empty() or saved.holds in _hold.places and saved.load.is_empty()):return ["Invalid part on the floor hoist."]
+	if candidate != null and not saved.holds.is_empty():
+		var held := str(candidate.assemblies[saved.holds[0]].slots[saved.holds[1]])
+		if held.is_empty() or not saved.laid.any(func(stand):return stand.uid == held):return ["Invalid part on the floor hoist."]
 	if candidate != null and candidate.uids_at("support:"+SUPPORT) != ([saved.load] if not saved.load.is_empty() else []):return ["The floor hoist's load isn't the one on its hook."]
 	return []
 
@@ -1325,5 +1383,7 @@ func apply(saved: Dictionary) -> void:
 	height = saved.height;load_uid = saved.load;seated = saved.seated;_yaw_from = saved.turned;laid = {}
 	for stand in saved.laid:laid[stand.uid] = Transform3D(Basis(Vector3.UP,stand.at[3]),Vector3(stand.at[0],stand.at[1],stand.at[2]))
 	_swung_at = global_transform;_lean = 0.0
+	_hold.at = saved.holds.duplicate();_hold.settle()
+	if not _hold.at.is_empty():load_uid = _hold.uid();seated = true
 	if laid.has(load_uid):_bob = laid[load_uid].origin;_yaw = laid[load_uid].basis.get_euler().y
 	_reconcile();_pose()

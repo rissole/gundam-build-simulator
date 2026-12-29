@@ -271,6 +271,7 @@ func _lit_station(build: String) -> String:
 ## A supplied piece leaves its machine work undone, as a hand does: a strip is on but
 ## not wound, a knob in but not turned, an axle in but not driven.
 func placed(owner: String, sid: String) -> void:
+	super(owner,sid)
 	var winder=stages._equipment("coil_winder")
 	if winder!=null:
 		if winder.coils.has(owner):
@@ -292,6 +293,7 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 	var verb:=command.get_slice(":",0);var arg:=command.trim_prefix(verb+":")
 	match id:
 		"service_crane":return await _ride(m,command)
+		"floor_hoist":return m.request("unhook:"+m.load_uid)
 		"chest_lift":
 			if command not in ["up","down"]:return "unknown chest lift command "+command
 			var error: String=game.equipment.control_error(m,command)
