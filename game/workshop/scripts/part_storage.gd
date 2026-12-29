@@ -1,6 +1,7 @@
 extends Node3D
 ## One bin per family, including empty locations after a save or stage load.
 ## Printed stock cards use the catalogue and generated source meshes.
+const Masks = preload("res://scripts/render_masks.gd")
 const Hangar = preload("res://scripts/hangar_dressing.gd")
 const YAW = {"east":PI/2, "west":-PI/2, "south":0.0, "north":PI}
 ## A bay on the mouth end of the shelving, for a part taller than a shelf: its
@@ -129,8 +130,7 @@ func _aisle(section: Dictionary) -> void:
 	# sits close to the floor in value. Each strip stays on its floor's layer.
 	var paint := Color(section.colour)
 	if paint != Color("39464b"):paint = paint.lerp(Color(Hangar.PAINT.floor),.50)
-	var strip := Hangar.floor_mark(self,Vector3(section.cx,.008,(section.z0+section.z1)/2),Vector2(hall.strip_width,section.z1-section.z0),Hangar.floor_line(paint))
-	if section.has("sign_z"):strip.layers = 1
+	Hangar.floor_mark(self,Vector3(section.cx,.008,(section.z0+section.z1)/2),Vector2(hall.strip_width,section.z1-section.z0),Hangar.floor_line(paint),1 if section.has("sign_z") else Hangar.Shell.LAYER)
 	# The new half of an aisle nothing is planned for yet has no name.
 	if section.title==null:return
 	# Retain the original header solid, including the 3.40 m carry clearance.
@@ -156,10 +156,11 @@ func _aisle(section: Dictionary) -> void:
 		Signs.lettering(side_face,section.title.to_upper(),Vector3(.16,.072,0),.98,.143)
 		Signs.lettering(side_face,section.codes,Vector3(.16,-.102,0),.98,.083,Signs.SMALL_PRINT)
 
-func _member(parent: Node3D, mesh: Mesh, at: Vector3) -> MeshInstance3D:
+func _member(parent: Node3D, mesh: Mesh, at: Vector3, mask: int = 1) -> MeshInstance3D:
 	var member := MeshInstance3D.new()
 	member.mesh = mesh
 	member.position = at
+	Masks.set_layers(member,mask)
 	parent.add_child(member)
 	return member
 
@@ -305,8 +306,7 @@ func _contact(bin: StaticBody3D, at: Vector3, size: Vector3) -> void:
 		proxies[size] = box
 	# Keep the source in the tree so its children can draw on the normal
 	# camera layer. Only the contour and glow ever render this box.
-	var source := _member(bin,proxies[size],at)
-	source.layers = 0
+	var source := _member(bin,proxies[size],at,0)
 	source.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _card_width(model: String) -> float:
@@ -713,7 +713,7 @@ func _cull_stock() -> void:
 		elif distance<2.4*2.4 and batch.mesh==item.low:batch.mesh = item.full
 	for prop: MeshInstance3D in stock_boxes:
 		var layer := 0 if eye.y>.15 and eye.y<1.95 and _behind_back(eye,stock_boxes[prop]) else 1
-		if prop.layers!=layer:prop.layers = layer
+		if prop.layers != layer:Masks.set_layers(prop,layer)
 
 ## Eye and box are both inside the sheet's vertical range. In plan the
 ## four corner rays must all cross the SAME sheet, clear of both ends.
