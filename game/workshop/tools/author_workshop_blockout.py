@@ -672,7 +672,7 @@ FOOT_KIT_ROTATIONS = {
 # Benches (x0, z0) in the Foot Bay east of the jig, from the foot anchor: 3 and
 # 4 side by side in the north row, 2 and 1 in the south row, each worker's
 # metre to the south.
-BENCHES = {3: at("foot", 3.9, -3.25), 4: at("foot", 6.5, -3.25), 2: at("foot", 3.9, -.6), 1: at("foot", 6.5, -.6)}
+BENCHES = {3: at("foot", 2.99, -3.25), 4: at("foot", 5.59, -3.25), 2: at("foot", 3.9, -.6), 1: at("foot", 6.5, -.6)}
 
 
 def kit_modules(families, slots=FOOT_KIT_SLOTS, cabinet=CABINET):

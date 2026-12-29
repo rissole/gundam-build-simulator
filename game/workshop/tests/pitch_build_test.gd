@@ -107,7 +107,7 @@ func place_slot(owner: String, sid: String) -> bool:
 		# Travel out of the hall's foot aisle 2 and along the walkways to the
 		# Foot Bay's benches; teleporting the scripted camera straight through
 		# occupied stations correctly leaves a solid carried part behind.
-		for waypoint in [Vector3(6.1,1.4,-2.4),Vector3(6.1,1.4,0.5),Vector3(17.2,1.4,0.6),Vector3(17.2,1.4,3.2)]:
+		for waypoint in [Vector3(6.1,1.4,-2.4),Vector3(6.1,1.4,0.5),Vector3(16.3,1.4,0.6),Vector3(16.3,1.4,3.2)]:
 			await aim(waypoint,1.4)
 			await frames(100)
 		if owner == "foot":await travel_to_jig()
