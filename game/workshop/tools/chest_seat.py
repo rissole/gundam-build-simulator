@@ -1,5 +1,5 @@
 """The seat's bench work. The floor hardware stays in stock for installation."""
-from chest_mounts import fit, bare
+from chest_mounts import fit, bare, solid
 
 STAGE = "cockpit_seat"
 TITLE = "Pilot's seat"
@@ -50,6 +50,32 @@ PAGES = [
 JOIN = {"reelon": REEL, "feet": RODS, "drop": BACK}
 
 
+# Hand moves immediately follow the piece at which the player works.
+def gestures(key, ids):
+    if key == "lugs":
+        return [(uid, "tap", "Tap the lug pin") for uid in ids[-2:]]
+    if key == "web":
+        return [(uid, "stretch", "Stretch the strap") for uid in ids]
+    if key == "spool":
+        return [(ids[2], "wind", "Wind the belt")]
+    if key == "clock":
+        return [(ids[-1], "quarter", "Turn the cover")]
+    if key == "tug":
+        return [("CH-729__001", "slow", "Pull the belt slowly"), ("CH-729__001", "jerk", "Jerk the belt")]
+    return []
+
+
+def hoop(back):
+    # Leave the opening clear between the tubes. Approximate the 15 degree
+    # lean with short lengths, so a hand can reach the crossbar through it.
+    if back:
+        return solid([[x-.013,x+.013,y-.049,y+.049,y*.268-.026,y*.268+.026]
+                      for x in (-.225,.225) for y in [(i-3.5)*.094 for i in range(8)]]
+                     + [[-.225,.225,.352,.38,.084,.112]])
+    return solid([[x-.013,x+.013,-.013,.013,-.203,.203] for x in (-.225,.225)]
+                 + [[-.225,.225,-.013,.013,-.203,-.177]])
+
+
 def build(chest):
     rows = {p["page"]: p["slots"] for p in chest["order"] if p["sub"] == "seat"}
     assert list(rows)[:-2] == [p[1] for p in PAGES]
@@ -61,9 +87,9 @@ def build(chest):
             name, station, position = WORK[owner]
             root = ids[0]
             definitions[owner] = dict(title=name, carry_class="two_hand", interaction="components", root_slot=root,
-                frame_source=root, work_locations=["station"], only_station=station, render_groups=True,
+                frame_source=root, work_locations=["station"], only_station=station, bench_span=station.endswith("_span"), render_groups=True, merge_after="ready", merge_mounted=True,
                 station_hold=dict(rotation_degrees=[90, 0, 0], position=position), handling=dict(distance=1.05),
-                slots={}, manual=[], milestones={"ready": []})
+                slots={}, hand_moves={}, manual=[], milestones={"ready": []})
             builds.append(dict(id=owner, definition=owner, label=name, base=root, home=[0]*3,
                                home_rotation_degrees=[0]*3, home_shelf=True, home_forward=0))
             shown[owner], before[owner] = [], []
@@ -86,10 +112,30 @@ def build(chest):
                 required = before[owner]
             definition["slots"][uid] = dict(accepts=kind, label=chest["parts"][kind]["title"],
                                              pose_source=uid, requires=required)
+            if key == "web" and slots:
+                definition["slots"][uid]["requires"] = [slots[-1]]
             if uid != definition["root_slot"]:
                 fit(objectives, uid, kind)
                 slots.append(uid)
             before[owner] = list(objectives[-1]["slots"]) if objectives else [uid]
+        moves = gestures(key, ids)
+        if moves:
+            # A row per hook or pin, so that the next pickup waits for the hand.
+            ordered = []
+            for uid in ids or [None]:
+                if uid and uid != definition["root_slot"]:
+                    fit(ordered, uid, items[uid])
+                for index, (sid, action, label) in enumerate(moves):
+                    if uid and sid != uid:
+                        continue
+                    command = f"{key}_{index}"
+                    definition["hand_moves"][command] = dict(sid=sid, action=action, label=label)
+                    ordered.append(dict(op="operate", machine="seat_work", command=command,
+                                        completed_by=dict(machine="seat_work", owner="@self", turned=command)))
+            if key == "lugs":
+                objectives += [o for o in ordered if o["op"] == "operate"]
+            else:
+                objectives = ordered
         used.extend(ids)
         definition["milestones"]["ready"].extend(slots)
         view = dict(title=title, sources=sources or shown[owner], context=list(shown[owner]) if sources else [],
@@ -97,6 +143,8 @@ def build(chest):
         definition["manual"].append(dict(title=title, goal=goal, slots=slots, view="components",
                                          objectives=bare(objectives), diagram_views=[view]))
         shown[owner].extend(sources)
+    for uid in ("CH-715__001", "CH-716__001"):
+        definitions[BACK]["slots"][uid]["collision_shapes"] = hoop(uid.startswith("CH-715"))
     return definitions, builds, used
 
 

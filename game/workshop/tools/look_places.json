@@ -2126,6 +2126,12 @@
    "feet": [-1.95, 0, -12.45],
    "look": [-3.5, 1.47, -12.4]
   },
+  {"id": "seat-tap", "title": "Corner lugs on the bench", "stage": "cockpit_seat", "page": "Corner lugs", "row": 2, "by": "seat_back", "feet": [0.32, 0, 0.96], "look": [0.22, -0.33, -0.09], "fov": 43, "hud": "play"},
+  {"id": "seat-web", "title": "Webbing on the bench", "stage": "cockpit_seat", "page": "Webbing", "row": 1, "by": "seat_back", "feet": [0.32, 0, 0.96], "look": [0, -0.22, -0.065], "fov": 43, "hud": "play"},
+  {"id": "seat-wind", "title": "Belt spool on the bench", "stage": "cockpit_seat", "page": "Belt spool", "row": 2, "by": "seat_reel", "feet": [0.32, 0, 0.96], "look": [0, 0.04, 0], "fov": 43, "hud": "play"},
+  {"id": "seat-spring", "title": "Clock spring on the bench", "stage": "cockpit_seat", "page": "Clock spring", "row": 2, "by": "seat_reel", "feet": [0.32, 0, 0.96], "look": [-0.04, -0.1, 0], "fov": 43, "hud": "play"},
+  {"id": "seat-tug", "title": "Tug test on the bench", "stage": "cockpit_seat", "page": "Tug test", "row": 0, "by": "seat_reel", "feet": [0.32, 0, 0.96], "look": [0, 0.06, 0], "fov": 43, "hud": "play"},
+  {"id": "seat-lock", "title": "Tug test on the bench", "stage": "cockpit_seat", "page": "Tug test", "row": 1, "by": "seat_reel", "feet": [0.32, 0, 0.96], "look": [0, 0.06, 0], "fov": 43, "hud": "play"},
   {
    "id": "mount-half",
    "title": "The first cockpit mount on its stand, slide and jaws in, the end cap to come",

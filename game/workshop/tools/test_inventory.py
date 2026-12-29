@@ -94,6 +94,9 @@ ROUTINE = (
     'chest_base_deck_input_test',  # The chest base's hand-built floor pages over the player's head, from the side floors to the kerb screws, by real input.
     'chest_base_down_input_test',  # The finished chest base lowered by hand with the lift, walked on, its last pages from above, and up again with the player on it.
     'mount_bench_test',  # The first cockpit mount on its workbench stand by real input: its base from the drawer, every piece to both jaws, without a turn.
+    'seat_back_test',
+    'seat_web_test',
+    'seat_reel_test',
     'mount_latch_test',  # The rest of the first mount: the cap shuts the slide, the ring pulled and pushed, the cone refused until then, saved open, the test stud pressed in, lifted and freed.
     'swap_hands_mount_test',  # The finished cockpit mount with something in the hands: refused, cut short or used up, each saved and loaded.
     'mount_deck_test',  # Finished mounts carried to the chest's lowered floor and screwed down; the second one swapped on the stand; saved.
@@ -411,6 +414,9 @@ STAGED = {
     'mount_deck_test': 'chest_mounts',
     'swap_hands_mount_test': 'chest_mounts',
     'mount_bench_test': 'foot',
+    'seat_back_test': 'foot',
+    'seat_web_test': 'foot',
+    'seat_reel_test': 'foot',
     'mount_latch_test': 'foot',
     'chest_base_ledges_input_test': 'chest_base',
     'chest_base_spine_input_test': 'chest_base',
@@ -608,6 +614,8 @@ CUE_WALKS = {
     'cue_chest_mounts_1': 'chest_mounts:1:8',
     'cue_chest_mounts_2': 'chest_mounts:9:16',
     'cue_chest_mounts_3': 'chest_mounts:17:9999',
+    'cue_cockpit_seat_1': 'cockpit_seat:1:3',    'cue_cockpit_seat_1b': 'cockpit_seat:4:6',
+    'cue_cockpit_seat_2': 'cockpit_seat:7:11',
     'cue_core_shell': 'core_shell',
     'cue_core_coils_1': 'core_coils:1:11',
     'cue_core_coils_2': 'core_coils:12:23',

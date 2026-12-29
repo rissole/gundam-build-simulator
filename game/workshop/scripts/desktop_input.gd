@@ -227,6 +227,9 @@ func handle(event: InputEvent) -> void:
 					var error: String=rope.unclip()
 					if not error.is_empty():game.hud.toast(error)
 				else:game.drop_selected()
+			KEY_Z:
+				var seat = game.equipment.get_equipment("seat_work")
+				if seat != null:seat.undo_stroke()
 			KEY_B: game.deposit()
 			KEY_TAB: game.hud.toggle_panel()
 			KEY_PAGEUP: game.hud.body_scroll.scroll_vertical -= 140
