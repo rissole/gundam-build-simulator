@@ -73,13 +73,14 @@ assert zones.ANCHORS["foot"][0] == LIMB_X, "the foot dispatch stands on the limb
 # pallet's rest are in staging.
 FOOT_BAY = (*at("foot", -5.25, -3.4), *at("foot", 10.85, 3.1))
 FOOT_BAY = (FOOT_BAY[0], FOOT_BAY[2], FOOT_BAY[1], FOOT_BAY[3])
-# Ankle cradle rack (FA-103-L's four feet on 0.3 m posts): west of the kit
-# table, inside the Foot Bay, out of the jig sweep and off the carrier route,
-# with a walkway to the kit table. The C01 ride hangs its platform 3.75 m west
-# of the hook: at the pickup it stands on clear floor north of the hip's
-# heavy-part rack (z 3.68), and at the landing beside the jig it stays south of
-# this rack. Frame (x, z) of the cradle on the rack, its FA-01 origin.
-CRADLE_PAD = at("foot", -4.55, -2.4)
+# Ankle cradle rack (FA-103-L's four feet on 0.3 m posts): against the west side
+# of the kit table, one island with it (floor budget, 2026-12-29), inside the
+# Foot Bay, out of the jig sweep and off the carrier route. The table is worked
+# from its other side. The C01 ride hangs its platform 3.9 m west of the hook:
+# at the pickup it stands on clear floor north of the hip's heavy parts, and at
+# the landing beside the jig it stays south of this rack. Frame (x, z) of the
+# cradle on the rack, its FA-01 origin.
+CRADLE_PAD = at("foot", -3.68, -2.4)
 # The leg members' racks: how far each stands from X (left, right), and the right
 # ones right_z beyond. The knee forks are 1.6 m wide with their thigh lugs and
 # lift straight up past their neighbours' braces and handles; the right one stays
@@ -1886,6 +1887,12 @@ def cradle_task(data, carrier, park):
     receiver=pose([r(home[0]+node[0]),r(home[1]+node[1]-.8),r(home[2]+node[2]+.7)])
     source=pose([CRADLE_PAD[0],.68,CRADLE_PAD[1]])
     points,contacts=cradle_points()
+    # A low beam from the posts to the kit table's stretcher (foot_cradle_look.gd
+    # `_kit_table`: 0.02 m inside the top's edge): no slot is left between them
+    # once the cradle has flown.
+    west=r(CRADLE_PAD[0]+contacts[0][0]-.1);table=foot_jig(data)["kit_table"]
+    east=r(table["center"][0]-table["size"][0]/2+.02)
+    tie=dict(center=[r((west+east)/2),.1,r(CRADLE_PAD[1]+(contacts[0][2]+contacts[1][2])/2)],size=[r(east-west),.2,.16])
     return dict(title="Ankle cradle",load_uid=CRADLE,owner="foot",slot=CRADLE,
         source_support="foot_cradle_pad",support="crane_rigging",receiver_equipment="foot_jig",
         secured=dict(milestone="cradle_secured"),endpoint_ids=["magnet_a","magnet_b"],
@@ -1894,7 +1901,7 @@ def cradle_task(data, carrier, park):
         source_pose=source,receiver_pose=receiver,
         **plan(source["position"],receiver["position"],lift=[up(3.8)],approach=[up(3.8),up(.08),[0,0,0]],order="zx"),
         approach=dict(axis=[0,-1,0],distance=.08),
-        rack_contacts=contacts,rig_clearance=CRADLE_RIG_CLEARANCE,
+        rack_contacts=contacts,rack_ties=[tie],rig_clearance=CRADLE_RIG_CLEARANCE,
         up_y=6.9,console_position=data["crane"]["console"],overhead_y=23.0,park_position=list(park))
 
 
@@ -2003,7 +2010,7 @@ def foot_rig_post(data):
 def foot_bay_audit(layout, data):
     """The Foot Bay tidy (FA-02 identity switch Phase 4): the bays' floor pads
     never overlap; the cradle rack and both foot panels stand inside the Foot
-    Bay, and every gap between them and the kit table is either
+    Bay, the rack closed up to the kit table and every other gap between them
     closed or a walkway the player fits through; and the C01 ride platform
     finds room at the pickup and the landing. Its deck (crane_ride bounds: 1.6
     m square) hangs `offset` west of the beam, which rides over the cradle's
@@ -2027,7 +2034,7 @@ def foot_bay_audit(layout, data):
     assert inside(rack) and rack[1][0]<sweep_x0, ("cradle rack", rack)
     # A gap is closed (no one fits in) or a walkway: the 0.52 m player and margin.
     def passable(g):return g<.05 or g>=WALKWAY
-    assert table[0][0]-rack[1][0]>=.9, ("walkway between the cradle rack and the kit table", rack, table)
+    assert .02<=table[0][0]-rack[1][0]<.05, ("cradle rack against the kit table", rack, table)
     panels={}
     for name,panel,base in [("FOOT JIG",jig["panel"],[[.03,-.95],[.17,.95]])]:
         panels[name]=[[panel[0]+base[0][0],panel[2]+base[0][1]],[panel[0]+base[1][0],panel[2]+base[1][1]]]

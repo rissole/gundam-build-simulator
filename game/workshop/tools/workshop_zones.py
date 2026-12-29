@@ -316,6 +316,8 @@ def units(layout, hip):
     xs = [at[0] + c[0] for c in cradle["rack_contacts"]]
     zs = [at[2] + c[2] for c in cradle["rack_contacts"]]
     unit("cradle_rack", "foot").add((min(xs) - .1, max(xs) + .1, min(zs) - .1, max(zs) + .1), .6)
+    for tie in cradle["rack_ties"]:  # onto the kit table
+        unit("cradle_rack", "foot").add(rect(tie["center"][0], tie["center"][2], tie["size"][0], tie["size"][2]), .2)
 
     for stand in hall["stands"]:  # the pauldrons standing on them reach past their posts
         unit("pauldron_stores", "assembly_stores").add(rect(stand["x"], stand["z"], stand["w"], stand["d"]), 1.0)
