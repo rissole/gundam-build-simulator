@@ -9,7 +9,7 @@ const RigTarget = preload("res://scripts/rig_target.gd")
 const RigKit = preload("res://scripts/rig_kit.gd")
 const Marker = preload("res://scripts/manual_cue_marker.gd")
 const FinishedCopy = preload("res://scripts/finished_copy.gd")
-const Jacket = preload("res://scripts/chamber_build.gd")
+const WayArrows = preload("res://scripts/way_arrows.gd")
 const LABELS = {"pull":"Pull the yellow ring","push":"Push the yellow ring in","test":"Press in the test stud and lift the mount",
 	"free":"Pull the yellow ring","shut":"Push the yellow ring in"}
 ## A manual command -> what the hand does for it.
@@ -62,7 +62,7 @@ func setup(workshop: Node) -> void:
 	arrows.material.set_shader_parameter("dim_alpha",.95)
 	arrows.material.render_priority = 11
 	add_child(arrows)
-	head = Jacket.arrowhead()
+	head = WayArrows.arrowhead()
 	add_child(head)
 	for id in game.model.assemblies:
 		var d: Dictionary = game.runtime.definition(id)

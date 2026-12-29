@@ -5,7 +5,7 @@ extends WorkshopEquipment
 ## the air swirler is put together there; two crossover pipes stand beside it for theirs. The air
 ## casing's band closes as its two screws go in.
 const FinishedCopy = preload("res://scripts/finished_copy.gd")
-const Masks = preload("res://scripts/render_masks.gd")
+const WayArrows = preload("res://scripts/way_arrows.gd")
 const RigTarget = preload("res://scripts/rig_target.gd")
 const NutWind = preload("res://scripts/nut_wind.gd")
 const EquipmentButton = preload("res://scripts/equipment_button.gd")
@@ -81,7 +81,7 @@ func setup(workshop: Node) -> void:
 	ghost.material.set_shader_parameter("dim_alpha",.95)
 	ghost.material.render_priority = 11
 	add_child(ghost)
-	head = arrowhead()
+	head = WayArrows.arrowhead()
 	add_child(head)
 	for id in [FIRST,SECOND]:
 		if not game.model.assemblies.has(id) or not game.runtime.definition(id).has("chamber"):continue
@@ -497,22 +497,6 @@ func refresh_ghost() -> void:
 	if not guide is Object or guide.get("machine") != self or not _can_turn(id):ghost.clear();return
 	guided = id
 	_heads()
-
-## A flat arrowhead pointing along +X, seen from both sides. On no layer: only its copies in the ghost are drawn.
-static func arrowhead() -> MeshInstance3D:
-	var made := MeshInstance3D.new()
-	var sheet := SurfaceTool.new()
-	sheet.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for up in [1.0,-1.0]:
-		sheet.set_normal(Vector3.UP*up)
-		for half in [1.0,-1.0]:
-			var back := Vector3(-.04,0,.045*half)
-			var quad := [back,Vector3.ZERO,Vector3(.03,0,0),back+Vector3(.03,0,0)]
-			for i in ([0,1,2,0,2,3] if up*half > 0.0 else [0,2,1,0,3,2]):sheet.add_vertex(quad[i])
-	made.name = "TurnArrowhead"
-	made.mesh = sheet.commit()
-	Masks.set_layers(made,0)
-	return made
 
 ## Where round the chamber the turn starts, for the side the player is on.
 func _start(id: String) -> float:
