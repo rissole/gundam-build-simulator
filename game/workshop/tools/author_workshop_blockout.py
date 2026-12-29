@@ -51,8 +51,9 @@ FOOT_STORES = {"right_foot": at("right_foot")}
 # of the Foot Bay (reorganise 2026-12-22), the rest south of the store, so
 # both trips to the foot rig are short.
 # The rest is one frame with the store: its two rails run on to the store's legs
-# (floor budget, 2026-12-29), and the pallet's end hangs 0.04 short of the store's pallet.
-PALLET_REST = at("right_foot", 0, 3.54)
+# (floor budget, 2026-12-29). The crane lowers the pallet past the store's pallet, so
+# half a metre stays between their ends (audit).
+PALLET_REST = at("right_foot", 0, 4.01)
 PALLET_REST_TOP = .30
 # Pad (stand and rest) centres under a pallet, in its sole frame (x, z): clear
 # of the centre opening, 1.2 m either side of the pallet's centre.
@@ -1636,6 +1637,9 @@ def audit(data):
         assert -half_x<=lo[0] and hi[0]<=half_x and centre-half_z<=lo[2] and hi[2]<=centre+half_z, ("pallet plate", u)
     for x,z in PALLET_PADS:
         assert abs(x)<half_x and centre-half_z<z<centre+half_z, ("pallet pad", x, z)
+    # The crane lowers the empty pallet past the right foot's, end to end.
+    apart=PALLET_REST[1]-FOOT_STORES["right_foot"][1]-pallet["length"]
+    assert apart>=.5, ("empty pallet comes down too near the right foot's", apart)
     ids=[record["id"] for record in data["solids"]]
     assert len(ids)==len(set(ids)), "Duplicate geometry identity"
     for record in data["solids"]:
