@@ -144,6 +144,29 @@ def part(uid, piece=None):
     pieces.clear()
     obj.data.transform(Matrix.Scale(.001,4))
     finish(obj.data)
+    # The kit shader uses screen derivatives. Share corner masks at a
+    # vertex and weight the bevel normals towards their broad neighbours.
+    mesh = obj.data
+    mesh.uv_layers.remove(mesh.uv_layers.active)
+    mask = mesh.color_attributes['COLOR_0']
+    colours = [(0.,0.,0.,1.)]*len(mesh.vertices)
+    for loop in mesh.loops:
+        v = loop.vertex_index
+        colours[v] = tuple(map(max,colours[v],mask.data[loop.index].color))
+    mesh.color_attributes.remove(mask)
+    mask = mesh.color_attributes.new(name='COLOR_0',type='BYTE_COLOR',domain='POINT')
+    for item,col in zip(mask.data,colours):
+        item.color = col
+    mesh.color_attributes.active_color = mask
+    for poly in mesh.polygons:
+        poly.use_smooth = True
+    for e in mesh.edges:
+        e.use_edge_sharp = False
+    mesh.set_sharp_from_angle(angle=1.12)
+    mod = obj.modifiers.new('Seat normals','WEIGHTED_NORMAL')
+    mod.keep_sharp = True
+    mod.weight = 70
+    bpy.ops.object.modifier_apply(modifier=mod.name)
     obj.data.transform(Matrix.Translation(-origin*.001))
     obj.location = origin*.001
     if uid not in models:
@@ -222,3 +245,96 @@ def cradle():
             ear = box((x,520,251),(16,112,140),F,3)
             cut(ear,drum((x,520,220),21,38,n=20,axis=X))
     part('PV-320__001')
+
+
+def yoke():
+    flange = drum((0,0,-270),699,80,F,400,7,96)
+    for x,y in circle(550):
+        cut(flange,drum((x,y,-270),14,110,n=12))
+        drum((x,y,-227.5),32,5,S,14,1,16)
+    drum((0,0,-226),485,8,S,400,2,72)
+    drum((0,0,-226),689,8,G,670,2,80)
+    # Central dirt shield. The service column enters from below.
+    drum((0,0,-10),438,424,G,415,4,56)
+    drum((0,0,207),439,10,F,415,2,56)
+    for s in sides:
+        # Stop land inside the ring, clear of the parked cassette.
+        pad = box((0,s*352,-263),(228,174,66),F,5,corner=25)
+        for x in (-60,60):
+            cut(pad,drum((x,s*300,-240),7,70,n=12))
+        # Inboard and outboard plinths connected above the motor.
+        box((s*634,0,-206),(90,310,50),F,6,corner=20)
+        box((s*723,0,-159),(265,366,46),F,6,corner=20)
+        cheek = box((s*771,0,-18),(138,318,236),F,10,corner=45)
+        seat = drum((s*775,0,0),145,130,F,80,6,44,X)
+        cut(cheek,drum((s*770,0,0),81,200,n=44,axis=X))
+        for t in sides:
+            for d in sides:
+                for obj in (cheek,seat):
+                    cut(obj,drum((s*821,90*t,90*d),14,62,n=14,axis=X))
+            # Sling holes through the shoulders.
+            tab = box((s*762,t*176,-49),(50,66,170),F,5)
+            cut(tab,drum((s*762,t*178,4),20,80,n=20,axis=X))
+            drum((s*789,t*178,4),25,4,S,20,1,20,X)
+            box((s*762,t*208,-75),(28,4,12),O,1)
+        # Lower forks run tangentially off the deck.
+        for x in (610*s,710*s):
+            ear = box((x,469,-251),(16,170,96),F,3)
+            cut(ear,drum((x,500,-250),21,44,n=20,axis=X))
+        box((s*656,397,-250),(122,38,92),F,4)
+    part('PV-310__001')
+
+
+def gear(x,z,count,phase=0):
+    # Module 15, common rack pitch. Narrow tips leave backlash.
+    r = count*7.5
+    for i in range(count):
+        a = (i+phase)*2*pi/count
+        prism([(r-19,-15),(r+14,-6),(r+14,6),(r-19,15)],-18,18,S,0,
+              Matrix.Rotation(a,4,'Z'),(x,0,z))
+
+
+def bearing():
+    # Detachable shoes on the four stand pads. PV-103 occupies their height.
+    for s in sides:
+        for t in sides:
+            box((360*s,430*t,-520),(190,96,60),G,6,corner=16)
+    part('PV-300__001','shoes')
+    drum((0,0,-474),647,32,F,425,4,84)
+    # The outboard bolt pads let the fixed band pass between the last two
+    # holes on each side. Their seats are flush with the top of PV-103.
+    drum((0,0,-472),730,36,F,642,4,96)
+    for x,y in circle(760):
+        angle = atan2(y,x)
+        block = box((x,y,-520),(80,76,60),F,4,Matrix.Rotation(angle,4,'Z'),12)
+        cut(block,box((0,0,-520),(1461,1461,80),corner=218))
+        cut(block,drum((x,y,-520),14,90,n=12))
+        if abs(y)<730:
+            box((.96*x,.96*y,-480),(76,64,20),F,3,Matrix.Rotation(angle,4,'Z'))
+    drum((0,0,-438),651,32,S,425,3,84)
+    drum((0,0,-414),640,16,T,430,2,80)
+    drum((0,0,-398),652,16,F,425,3,84)
+    for x,y in circle(647,8,0):
+        rot = Matrix.Rotation(atan2(y,x),4,'Z')@X
+        for d,r,h,m in [(7,12,12,B),(17,6,10,S),(24,8,6,B)]:
+            drum((x+d*x/647,y+d*y/647,-437),r,h,m,0,1,8,rot)
+    drum((0,0,-365),657,50,G,425,4,96)
+    gear(0,-364,90)
+    face = drum((0,0,-325),648,30,S,425,4,96)
+    for x,y in circle(550):
+        cut(face,drum((x,y,-325),14,50,n=12))
+    drum((0,0,-311),492,2,G,462,0,80)
+    drum((0,0,-310),481,1,B,477,0,80)
+    for x,y in circle(612,4,0):
+        box((x,y,-310),(28,9,1),O,0,Matrix.Rotation(atan2(y,x),4,'Z'))
+    part('PV-300__001','body')
+
+
+def export():
+    bpy.ops.object.select_all(action='DESELECT')
+    for obj in scene.objects:
+        if obj.type in ('EMPTY','MESH'):
+            obj.select_set(True)
+    bpy.ops.export_scene.gltf(filepath=str(OUT.parent/'hip-pv01-waist.glb'),use_selection=True,
+        export_all_vertex_colors=False,export_extras=True,export_vertex_color='ACTIVE',export_yup=True,export_cameras=False,
+        export_format='GLB',export_animations=False)
