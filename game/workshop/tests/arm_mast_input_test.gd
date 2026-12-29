@@ -56,6 +56,8 @@ func haul_to(goal: float) -> void:
 	driver.key(code,false)
 	await let_go()
 	expect(mast.height==goal and not mast.moving,label+" stopped "+str(mast.capture())+" "+mast.blocked_reason)
+	var unions = mast.rig.carriage.get_node("OilUnions")
+	expect(unions.global_transform.is_equal_approx(mast.rig.carriage.global_transform),"unions ride with both hoses")
 	if goal in [3.0,4.5]:
 		expect(mast.rig.carriage.find_child("Dog_L",true,false).rotation.x==0 and mast.rig.head.rotation.x==0,label+" dogs seated and upright")
 		expect(is_equal_approx(mast.rig.carriage.find_child("Tip_Pin",true,false).position.z,.13),label+" tip pin home")
@@ -122,6 +124,13 @@ func run() -> void:
 	await walk_to(21.25,-4.28)
 	await walk_to(21.19,-6.78)
 	await walk_to(21.05,-6.68)
+	for id in ["up","down"]:
+		var cap: Vector3 = mast.to_local(mast.kit.grip_point(id))
+		for z in [-6.68,-6.78]:
+			var eye: Vector3 = mast.to_local(Vector3(21.05,1.63,z))
+			var fraction := (1.696-eye.x)/(cap.x-eye.x)
+			var sight := eye.lerp(cap,fraction)
+			expect(minf(absf(sight.z-1.512),absf(sight.z-1.798))>.022+.09*fraction,"both strands clear "+id+" at "+str(z)+" "+str(sight))
 	await refused(mast,"kit:up","Plug both oil hoses in first.","up",true)
 	await refused(mast,"kit:down","Haul the arm to the top first.","down",true)
 	await obstruction()

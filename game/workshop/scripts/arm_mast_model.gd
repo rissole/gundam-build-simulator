@@ -40,7 +40,8 @@ func build() -> void:
 	weight = _part("mast_weight",self)
 	carriage = _part("mast_carriage",self)
 	head = _part("mast_head",self)
-	buttons = _part("mast_buttons",self).find_child("Mount_Buttons",true,false)
+	_oil_unions()
+	buttons = _part("mast_buttons",self,Vector3.FORWARD*.22).find_child("Mount_Buttons",true,false)
 	for id in ["mast_step","mast_hoist","dock_strips","tie_rack"]:_part(id,self)
 	var hooks := _part("mast_hooks",self)
 	_part("capstan_bar",hooks.find_child("Rest_Bar",true,false),Vector3.ZERO,TOOL_UP)
@@ -78,6 +79,15 @@ func build() -> void:
 	add_child(mobile)
 	_solids()
 
+# The two lines in turner() enter the rising fork just behind the
+# last clip. Their feed and sockets belong to the non-tipping carriage.
+func _oil_unions() -> void:
+	var fittings := Shape.new()
+	fittings.box(Transform3D(Basis.IDENTITY,Vector3(-.626,.188,.897)),Vector3(.104,.082,.058),"deep_slate")
+	for x in [-.603,-.649]:
+		fittings.rod(Vector3(x,.202,.855),Vector3(x,.206,.881),.021,"steel",6)
+	fittings.commit(carriage,"OilUnions")
+
 func _box(at: Vector3, size: Vector3, frame := "", turn := Basis.IDENTITY) -> void:
 	var col := CollisionShape3D.new()
 	col.shape = BoxShape3D.new()
@@ -111,7 +121,7 @@ func _solids() -> void:
 	_box(Vector3(.60,.39,-.30),Vector3(.19,.55,.18),"head")
 	_box(Vector3.ZERO,Vector3(.67,1.51,.30),"weight")
 	_box(Vector3(1.12,1.41,1.62),Vector3(.21,2.1,.28))
-	_box(Vector3(1.25,.49,.92),Vector3(.35,.94,.38))
+	_box(Vector3(1.25,.49,.70),Vector3(.35,.94,.38))
 	_box(Vector3(1.33,2.53,1.65),Vector3(.99,.41,.41))
 	for z in [1.512,1.798]:_box(Vector3(1.696,1.68,z),Vector3(.032,1.66,.036))
 	_box(Vector3(-1.25,.265,1.21),Vector3(.82,.49,1.18))

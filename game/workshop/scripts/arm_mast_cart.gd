@@ -154,7 +154,7 @@ func pose() -> void:
 	if lamp:lamp.material_override = mast.kit.mat(Color("42ef76") if docked() else Color("303a3f"),docked())
 
 func entry_for(_id: String) -> Dictionary:
-	var extra := {"point":bed.to_global(Vector3(0,.98,-2.25)),"verb":"Push","allowed":[body],
+	var extra := {"point":bar.to_global(Vector3(0,.76,-.13)),"verb":"Push","allowed":[body],
 		"allow_body_hit":true,"kit":self,"kit_id":"bar","stands":true,"outline":true}
 	if grip!=0:extra.held_key = "S" if away else "W"
 	return mast.control_entry(bar,"kit:bar","Arm cart",.23,extra)
