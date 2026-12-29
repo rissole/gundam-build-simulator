@@ -1,6 +1,6 @@
 # The hall floor's budget
 
-Accepted as the direction on 29 December 2026; the user is still asked about moves 1, 2, 3 and 6. **Nothing here is built or run in the game.** Hall metres, x east, z towards the gantry. An island is one free-standing thing, or several that touch. Limit: 65, plus 2 for the chest lift, so 67; 10 narrow gaps.
+Accepted as the direction on 29 December 2026; the user is still asked about moves 1, 2, 3 and 6. Moves 1 to 3 are built on `swarm/WS1`, one commit each, and not on main ([state](../handoff/swarm/WS5-handoff.md)); the rest is not built. Hall metres, x east, z towards the gantry. An island is one free-standing thing, or several that touch. Limit: 65, plus 2 for the chest lift, so 67; 10 narrow gaps.
 
 ![The hall today and planned](floor-budget.jpg)
 
@@ -54,7 +54,7 @@ Nothing in the hall is without any use.
 
 | | Now | Planned | Frees |
 | --- | --- | --- | --- |
-| **1 Pallet's rest** | Two rails 1.05 behind the right foot's stand | 0.66 towards it, the rails as long as the pallet and part of that stand | 2 islands |
+| **1 Pallet's rest** | Two rails 1.05 behind the right foot's stand | 0.66 towards it, the rails bolted to that stand's legs | 2 islands |
 | **2 Hip's three stands** | Pieces 0.18 and 0.61 apart, too narrow to walk through | One steel bed under all three, x 0.9–6.2. **No piece moves.** The strip to the low bed goes | 2 islands, 2 gaps |
 | **3 Ankle cradle's rack** | On its own, 0.91 from the kit table | 0.87 east, against the kit table | 1 island |
 | **4 Workbench 4's end** | 0.145 from the waiting hand bench, a guard planned | Worktop and end leg 0.115 longer, stand H stays. **No guard** | – |
