@@ -133,7 +133,14 @@ Draw from (1.30, 0.10) with S. Push home from (1.78, 0.95) with W. A stationary 
 ### Standalone mast cues
 
 As in hip_rig, core_clamps and engine_crank, clear the previous target on transition.
-At rest only the named grip is amber. During use only the destination copy is cyan.
+At rest the available grip is amber. Taking it shows the cyan destination.
+Teal chevrons point down the hauling strand, follow the next pump half stroke
+or curve around the active wheel. They disappear on correct movement and
+reverse for the return stroke. A held chain shows S with Haul.
+A refusal keeps the same page. For an unparked bench, light the bail and its
+parked position together, or first the grip that unlocks bench travel.
+A carried part takes priority. A stance arrow leads behind a bar or clear of
+the swept tool. Wait for automatic motion before offering another grip.
 A held insert's copy goes green only when aimed and Fit is available. Machine lamps
 still show interlocks. Hand and Pull are sockets on one shoe casting.
 
@@ -162,11 +169,15 @@ still show interlocks. Hand and Pull are sockets on one shoe casting.
 
 Use a fresh private folder for each chain. Each section after the first opens
 the previous save on a new boot and checks the feet, mast, cart and page.
+At each physics sample, the walk checks moving visible meshes against
+the player capsule. The catcher and draw screw also test their full stroke
+on grip and motion, with a 31 mm allowance between samples. Neither check
+proves continuous mesh clearance against the other machine parts.
 The press still returns both tools automatically. The runner also accepts
 one uninterrupted walk with both variables unset.
 
 ```sh
-export ARM_ROUTE_SAVES="$(mktemp -d "$SWARM_SCRATCH/AI4/walk.XXXXXX")"
+export ARM_ROUTE_SAVES="$(mktemp -d "$SWARM_SCRATCH/AI5/walk.XXXXXX")"
 for part in bone fixtures forearm axles hold return
 do
   ARM_ROUTE_SECTION="$part" python3 game/workshop/tools/run_diagnostics.py --only arm_route_input_test || break
