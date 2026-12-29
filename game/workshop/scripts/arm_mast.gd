@@ -35,6 +35,8 @@ func setup(workshop: Node) -> void:
 	name = "ArmMast"
 	global_transform = Transform3D(Basis(Vector3.UP,PI),Vector3(23.29,0,-4.78))
 	_stow()
+	if game.manual_control_guidance:game.manual_control_guidance.clear()
+	if game.manual_placement_guidance:game.manual_placement_guidance.clear()
 	add_child(kit)
 	kit.setup(game,self)
 	add_child(rig)

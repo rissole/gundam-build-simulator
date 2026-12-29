@@ -476,6 +476,10 @@ func _process(_delta: float) -> void:
 	_update_markers()
 	# Each cue may point the shared marker; the held part's destinations go last and win.
 	manual_cue_marker.clear()
+	var mast: Node = equipment.get_equipment("arm_mast")
+	if mast!=null:
+		mast.guide.point(manual_cue_marker)
+		return
 	manual_control_guidance.update()
 	manual_placement_guidance.update()
 

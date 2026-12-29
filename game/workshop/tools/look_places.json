@@ -14,9 +14,9 @@
    "id": "arm-mast",
    "title": "Empty mast from the step side",
    "stage": "arm_mast",
-   "eye": [25.45, 3.5, 4.75],
-   "look": [23.29, 3.4, -4.78],
-   "fov": 74
+   "eye": [24.55, 3.85, 3.45],
+   "look": [23.29, 4.20, -5.55],
+   "fov": 61
   },
   {
    "id": "arm-mast-controls",

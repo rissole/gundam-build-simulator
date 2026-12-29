@@ -135,3 +135,19 @@ func follow() -> void:
 	var grip := Transform3D(mast.game.player.global_basis,eye*Vector3(.29,-.34,-.94))
 	if mast.swap==4:grip.basis *= Basis(Vector3.UP,PI/2)
 	pieces[mast.swap].global_transform = grip.translated_local(-CENTRES[mast.swap])
+
+## The arm stage has no manual chapter. Its arrow replaces the foot chapter's.
+func point(marker: Node) -> void:
+	refresh()
+	if active==null:return
+	var target: Vector3
+	if cart.grip!=0 or mast.kit.held_id() in ["jaws","chain"]:
+		var box = goal.bounds()
+		if box is AABB:marker.point_at(box,cue)
+		return
+	match cue:
+		"dock","return":target = cart.entry_for("bar").point
+		"lift":target = mast.kit.grip_point("chain")
+		"jaws":target = mast.kit.grip_point("jaws")
+		_:target = entry().point
+	marker.mark(target,AABB(),Transform3D.IDENTITY,cue,AABB(),held)
