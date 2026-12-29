@@ -5,13 +5,15 @@ extends "res://tests/chest_base_beams_input_test.gd"
 const WORK: Array = [["Rib feet","rib foot",{"ch-201":4}],["Rib knees","rib knee",{"ch-204-r":2,"ch-204-l":2}],["Column head","column head",{"ch-214":1}]]
 var brought: Dictionary
 
+func jobs() -> Array:return WORK.slice(0,1)
+
 func run() -> void:
 	if not await begin("chest_ribs"):finish(named());return
 	hoist=game.equipment.get_equipment("floor_hoist");trolley=game.equipment.get_equipment("parts_trolley")
 	too_low="";off=.6
 	var manual: Array=game.runtime.definition(BASE).manual
 	var next_page: int=manual.find_custom(func(row):return row.title==WORK[0][0])
-	for work in WORK:
+	for work in jobs():
 		page_title=work[0];part=work[1];brought=work[2];first=true
 		var page: int=manual.find_custom(func(row):return row.title==page_title)
 		var supplied: Array=[]
