@@ -2595,6 +2595,7 @@
    "stage": "booster_chambers",
    "page": "Jacket seals",
    "row": 0,
+   "hung": true,
    "feet": [
     1.6,
     0,
@@ -2631,6 +2632,7 @@
    "stage": "booster_chambers",
    "page": "Liner seal",
    "row": 0,
+   "hung": true,
    "feet": [
     1.6,
     0,
