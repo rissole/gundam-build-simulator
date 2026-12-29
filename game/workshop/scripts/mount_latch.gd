@@ -18,6 +18,7 @@ const NAMES = {"swap":"Finished mount","pull":"Pull ring","push":"Pull ring","pr
 const UNPULLED = "Pull the ring"
 const UNPUSHED = "Push the ring in"
 const UNFINISHED = "Finish the mount"
+const UNLIFTED = "Lift the mount"
 ## Metres: the ring's way out, and where on it the jaws let the stud go and the ball lets the slide go.
 const OUT := .014
 const FREE_AT := .72
@@ -155,18 +156,23 @@ func _can(id: String, hand: String) -> bool:
 	var state: Dictionary = mounts[id]
 	match hand:
 		"swap":return game.model.bare_piece(id) and mounts.keys().any(func(other):return other != id and _tried(other) and game.model.milestone(other,"ready"))
-		"pull":return _filled(id,"ring_pin") and not state.open and (not state.made.has("pull") or state.caught)
+		"pull":return _filled(id,"ring_pin") and not state.open and (not state.made.has("pull") or state.caught and state.made.has("test"))
 		"push":return state.open
 		"press":return _filled(id,"cone_screws") and state.made.has("push") and not state.open and not state.caught and not state.made.has("test")
 		"lift":return state.caught and not state.made.has("test")
 	return false
+
+## The ring once the stud is caught: let go now, the stud would never have been tried. It stays a
+## control and says what comes first.
+func _waits(id: String, hand: String) -> bool:
+	return hand == "pull" and mounts.has(id) and mounts[id].caught and not mounts[id].made.has("test")
 
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var id := _here()
 	if id.is_empty():return result
 	for hand in ["swap","pull","push","press","lift"]:
-		if not _can(id,hand):continue
+		if not _can(id,hand) and not _waits(id,hand):continue
 		var node: MeshInstance3D = copy if hand == "swap" else stud if hand in ["press","lift"] else _mesh(id,pieces.ring[0])
 		if node == null:continue
 		var extra := {"allowed":[game.assembly_node(id)]}
@@ -182,7 +188,7 @@ func action_error(action: String) -> String:
 	var id := action.get_slice(":",1)
 	if not mounts.has(id):return super(action)
 	if _can(id,hand):return FinishedCopy.new(game).shortage(id) if hand == "swap" else ""
-	return ask("next",UNFINISHED)
+	return ask("lift:"+id,UNLIFTED) if _waits(id,hand) else ask("next",UNFINISHED)
 
 func request(action: String) -> String:
 	var error := action_error(action)
@@ -218,6 +224,7 @@ func _pull(id: String, by: float) -> void:
 	if state.pull >= .98:
 		state.pull = 1.0
 		state.open = true
+		state.top = true
 	elif state.open and state.pull < LET_GO:
 		# Past the ball the springs take it in, whatever the hand does.
 		state.open = false
@@ -268,13 +275,20 @@ func physics(delta: float) -> void:
 
 func _release(id: String) -> void:
 	var state: Dictionary = mounts[id]
-	if state.hand in ["pull","push"]:
-		if state.open:state.made.pull = true
-		if state.made.has("test") and not state.caught:state.made.free = true
-	elif state.top:state.made.test = true
+	state.made = _let_go(id)
 	state.hand = ""
 	state.spent = false
 	state.top = false
+
+## What is tried once the hand lets go here; a save made with the hand still on it keeps this.
+func _let_go(id: String) -> Dictionary:
+	var state: Dictionary = mounts[id]
+	var made: Dictionary = state.made.duplicate()
+	if state.hand in ["pull","push"]:
+		if state.open or state.top:made.pull = true
+		if made.has("test") and not state.caught:made.free = true
+	elif state.top:made.test = true
+	return made
 
 ## Shut again by itself, or by the hand that let go.
 func _settle(id: String) -> void:
@@ -320,7 +334,7 @@ func busy_reason(subject: String) -> String:
 
 ## The work still to do on the mount, whatever refuses until it is done.
 func way_controls(way: Array) -> Array[Dictionary]:
-	return controls().filter(func(entry):return not entry.action.begins_with("swap:") and (way.has("next") or way.has(entry.action)))
+	return controls().filter(func(entry):return not entry.action.begins_with("swap:") and _can(entry.action.get_slice(":",1),entry.action.get_slice(":",0)) and (way.has("next") or way.has(entry.action)))
 
 func supplied(id: String, sid: String) -> void:
 	if mounts.has(id):
@@ -344,8 +358,15 @@ func manual_proves(condition: Dictionary) -> bool:
 	var id := str(condition.get("owner",""))
 	return mounts.has(id) and mounts[id].made.has(str(condition.get("turned","")))
 
+## The finished mount is lit, and arrowed to, while its page's first piece isn't in hand: then that piece's place is.
 func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 	var id := str(game.manual_progress.tracked().get("owner",""))
+	if objective.op == "fit":
+		var carried: Array = game.model.pockets+[str(game.model.items.get(game.model.held_item(),{}).get("kind",""))]
+		if not _can(id,"swap") or objective.slots.any(func(sid):return game.model.slot_definition(id,sid).accepts in carried) or not action_error("swap:"+id).is_empty():return []
+		var offered := controls().filter(func(entry):return entry.action == "swap:"+id)
+		for entry in offered:entry.leads = true
+		return offered
 	return controls().filter(func(entry):return entry.action.get_slice(":",0) in HANDS[objective.command] and entry.action.ends_with(":"+id))
 
 func refresh_ghost() -> void:
@@ -354,7 +375,8 @@ func refresh_ghost() -> void:
 	var guide = game.get("manual_control_guidance")
 	if not guide is Object or guide.get("machine") != self:_hide();return
 	var id := str(game.manual_progress.tracked().get("owner",""))
-	if not mounts.has(id) or not _station(id):_hide();return
+	# The Swap the first page offers is lit by itself.
+	if not mounts.has(id) or not _station(id) or guide.objective.op != "operate":_hide();return
 	guided = id
 	goal = guide.objective.command
 	_follow()
@@ -405,7 +427,7 @@ func _colour() -> void:
 # ------------------------------------------------------------------ save
 func capture() -> Dictionary:
 	var saved := {}
-	for id in mounts:saved[id] = {"made":mounts[id].made.duplicate(),"open":mounts[id].open,"caught":mounts[id].caught}
+	for id in mounts:saved[id] = {"made":_let_go(id),"open":mounts[id].open,"caught":mounts[id].caught}
 	return saved
 
 func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
@@ -432,6 +454,10 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 func apply(data: Dictionary) -> void:
 	for id in mounts:
 		var saved: Dictionary = data[id]
-		mounts[id].merge({"made":saved.made.duplicate(),"open":saved.open,"caught":saved.caught,"pull":1.0 if saved.open else 0.0,"cam":0.0,"free":0.0 if _filled(id,"cap") else 1.0,
+		var made: Dictionary = saved.made.duplicate()
+		# Saved in mid-pull before 30 December, what the ring had done was left out, and no control was left.
+		if saved.open:made.pull = true
+		if made.has("test") and not saved.caught:made.free = true
+		mounts[id].merge({"made":made,"open":saved.open,"caught":saved.caught,"pull":1.0 if saved.open else 0.0,"cam":0.0,"free":0.0 if _filled(id,"cap") else 1.0,
 			"over":1.0 if saved.caught else 0.0,"high":0.0 if saved.caught else OVER,"lift":0.0,"hand":"","spent":false,"top":false},true)
 		_show(id)

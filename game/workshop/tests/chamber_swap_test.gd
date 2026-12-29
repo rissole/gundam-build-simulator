@@ -89,6 +89,13 @@ func swapped() -> void:
 		found_all_over([-.15,-.05,.05,.14,.24],"with empty hands, from z %.2f"%z)
 	await hands_full()
 	build = SECOND
+	# Only the throat ring has its place in the neck: with another of its rings the neck answers as well.
+	if await taken("BP-159__002"):
+		await at_swap()
+		found_all_over([-.05,.05,.14,.24],"with its lower fuel ring in the hands")
+		# Put down out of the way, not over the neck.
+		await aim("away from the low bed",Vector3(4.23,0,SOUTH+2.4),Vector3(4.23,.025,SOUTH+1.6))
+		driver.tap(KEY_Q);await frames(6)
 	# The throat ring the second flare wants first, in the hands already, goes in with the rest.
 	if not await taken(RING%2):return
 	expect(game.model.items.get(game.model.held_item(),{}).get("kind","") == "bp-158","setup: the second flare's throat ring is in the hands")

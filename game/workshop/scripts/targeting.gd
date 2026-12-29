@@ -219,6 +219,9 @@ func update_target() -> void:
 			if control_aimed and candidate.type == "component" and (stands_in or not snap_candidate_valid(candidate,_valid_memo)):continue
 		if precise_snap and candidate.get("discovery_only",false):continue
 		if candidate.type == "component" and i != chosen:continue
+		# While the manual lights a control on a build, a connection there that takes something else
+		# only answers a part that still has a place on that build.
+		if candidate.type == "component" and not candidate.get("compatible",false) and (not fitting_part or candidate.get("discovery_only",false) or not _still_goes_on(candidate.owner)) and _control_lit(candidate.owner):continue
 		if candidate.type == "bin" and game.bins[candidate.kind].has_meta("front") and _control_before(scored,candidate.point):continue
 		# Connection feedback and whole-assembly pickup describe the same object.
 		# With a part selected, a nearby connection owns that object's focus instead
@@ -247,6 +250,15 @@ func update_target() -> void:
 	_valid_memo = {}
 	present_target(access_error)
 	update_ghost(access_error)
+
+## Whether the part chosen for the hands has an open place left on `build`.
+func _still_goes_on(build: String) -> bool:
+	var slots: Dictionary = game.model.assemblies[build].slots
+	return slots.keys().any(func(sid):return str(slots[sid]).is_empty() and game.model.slot_definition(build,sid).get("accepts","") == game.selected_kind)
+
+func _control_lit(build: String) -> bool:
+	var guide = game.get("manual_control_guidance")
+	return is_instance_valid(guide) and guide.asked_entries().any(func(entry):return entry.get("on_build","") == build)
 
 ## The ready place nearest to the aim for what is in hand, as {candidate, off, point_off, near}, or
 ## {}. `off` is the angle to the part's shape there: a rail is aimed at anywhere along it. `near`:
@@ -651,7 +663,7 @@ func _snap_valid(candidate: Dictionary, type: String, owner: String, sid: String
 			var uid: String = game.components.part_for(owner,sid) if game.components.mover(owner,sid) != null else memo["uid|"]
 			return not uid.is_empty() and game.components.placement_error(owner,candidate.sid,uid).is_empty()
 		"mount":
-			return game.model.assemblies[candidate.build].location == "held" and game.model.placement_error(owner,candidate.mount,candidate.build).is_empty()
+			return game.model.assemblies[candidate.build].location == "held" and game.components.mount_error(owner,candidate.mount,candidate.build).is_empty()
 	return false
 
 func target_receivers() -> Array:
@@ -740,8 +752,12 @@ func present_target(access_error: String) -> void:
 			caption = game.build_label(game.target.build)
 			# Only the exception is named: a finished assembly needs no label.
 			detail = "" if game.build_finished(game.target.build) or game.model.bare_piece(game.target.build) else "Unfinished"
+			# Work its bench keeps for now says why at once, not after an E that is refused; finished
+			# and kept for a later step, there is nothing left to say or do about it.
+			var kept := _kept(game.target.build)
 			if game.model.hands_occupied():detail = Refusal.HANDS_FULL
-			elif not _done_and_kept(game.target.build):
+			elif not kept.is_empty():detail = "" if game.build_finished(game.target.build) else kept
+			else:
 				action_key = "E"
 				action_label = "Carry"
 				usable = true
@@ -759,7 +775,7 @@ func present_target(access_error: String) -> void:
 			usable = true
 		"mount":
 			caption = game.model.slot_definition(game.target.owner,game.target.mount).get("label",game.target.mount)
-			detail = Refusal.asked(game.model.placement_error.bind(game.target.owner,game.target.mount,game.target.build))
+			detail = Refusal.asked(game.components.mount_error.bind(game.target.owner,game.target.mount,game.target.build))
 			usable = detail.is_empty()
 		"component":
 			var spec = game.model.slot_definition(game.target.owner,game.target.sid)
@@ -793,9 +809,9 @@ func present_target(access_error: String) -> void:
 	refusal_way = Refusal.way(refusal)
 	game.hud.present_target(caption,action_key,action_label,game.camera.unproject_position(presentation_point),usable)
 
-## Finished, and its bench keeps it for a later step: there is nothing left to say or do about it.
-func _done_and_kept(build: String) -> bool:
-	return game.build_finished(build) and game.get("equipment") is EquipmentRegistry and not game.equipment.busy_reason("build:"+build).is_empty()
+## Why a build stays on its bench for now, or "".
+func _kept(build: String) -> String:
+	return Refusal.asked(game.equipment.busy_reason.bind("build:"+build)) if game.get("equipment") is EquipmentRegistry else ""
 
 ## A refusal on the prompt that names a control lights it (manual_control_guidance.gd).
 func _heed(refusal: String) -> void:
@@ -903,7 +919,7 @@ func update_ghost(access_result: Variant = null) -> void:
 	var owner: String = game.target.build
 	if game.model.assemblies[owner].location != "held":return
 	if not distant and not (access(target_receivers()) if access_result == null else access_result).is_empty():return
-	if game.target.type == "mount" and not game.model.placement_error(game.target.owner,game.target.mount,owner).is_empty():return
+	if game.target.type == "mount" and not game.components.mount_error(game.target.owner,game.target.mount,owner).is_empty():return
 	game.ghost.global_transform = game.placement_destination()
 	game.ghost.visible = true
 	show_assembly_ghost(owner)

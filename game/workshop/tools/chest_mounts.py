@@ -14,7 +14,7 @@ PAGES = [
     ("Slide and jaws", ["slide", "jaws"], "Push the cam slide in from the side. Drop both jaws on it and pin them.", ASIDE),
     ("Flag and end cap", ["flag", "cap"], "Push on the flag sleeve and both springs, then screw the end cap over them.", ASIDE),
     ("Pull ring", ["ring", "try"], "Pin on the pull ring. Pull it right out, then push it back in.", ASIDE),
-    ("Guide cone", ["cone", "stud"], "Screw on the guide cone. Press in the test stud and lift the mount with it, then pull the ring out and push it back in.", ABOVE),
+    ("Guide cone", ["cone", "stud"], "Screw on the guide cone. Press in the test stud and lift the mount with it, then pull the ring to let it go.", ABOVE),
 ]
 # The design's pages without pieces are worked by hand: what the player does, in order.
 WORK = {"try": ["pull", "push"], "stud": ["test", "free", "shut"]}
@@ -114,6 +114,8 @@ def build(chest):
                 if uid != root:
                     fit(objectives, uid, items[uid]["kind"])
             objectives += [operate(command) for command in WORK.get(page, [])]
+        if not manual:  # From the second mount on, the finished one is offered here.
+            objectives[0].update(machine="mount_latch", command="swap")
         manual.append({"title": title, "goal": goal, "slots": [uid for uid in pieces if uid != root], "view": "components", "objectives": bare(objectives),
                        "diagram_views": [{"title": title, "sources": pieces, "context": list(shown), "offsets": {}, "direction": direction, "up": up, "context_padding": .02}]})
         shown += pieces

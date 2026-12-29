@@ -118,19 +118,55 @@ About 30 minutes in the browser, new player, trackpad, to roughly halfway throug
 
 ## Booster chambers, 2026-12-29
 
-Load **Booster chambers** (`./play.command -- --stage=booster_chambers`). The chapter **Booster chambers** opens at STEP 1 OF 12. Stage text: “Fit the fuel ring and the armour ring to both flares on the low bed.” → “Build both chambers on the low bed, up to the copper liner.”
+Load **Booster chambers** (`./play.command -- --stage=booster_chambers`). The chapter **Booster chambers** opens at STEP 1 OF 6. Stage text: “Fit the fuel ring and the armour ring to both flares on the low bed.” → “Build the first chamber on the low bed, up to the copper liner.”
 
 | Go to | New goal | Judge |
 |---|---|---|
-| ☐ STEP 1 OF 12 · Flare | Lay the throat ring in the groove on the flare's neck. Set the lower fuel ring on it and drive the eight screws. | Do you walk round to the bed's other side for the far screws without looking for them? |
-| ☐ STEP 2 OF 12 · Armour ring | Screw the eight spokes into the flare's rib. Lower the armour ring round their tips and drive the eight screws. | Can you carry the armour ring from aisle 8 to the bed without catching on anything? |
-| ☐ STEP 3 OF 12 · Jacket seals | Stand the cooling jacket upside down on the low bed. Stretch both round seals into its grooves. | Is it clear where on the bed the jacket goes, and why upside down? |
-| ☐ STEP 4 OF 12 · Cooling jacket | Lower the cooling jacket into the fuel ring. Turn it under the ring's teeth and lock it with the two screws. | Do the arrowheads on the rim show which way and how far to turn the jacket? |
-| ☐ STEP 5 OF 12 · Liner seal | Stand the copper liner upside down on the low bed. Stretch the round seal into its groove. | Is one seal on a page of its own too little to do? |
-| ☐ STEP 6 OF 12 · Copper liner | Lower the copper liner into the cooling jacket. | Do you like how the copper looks as it goes into the steel? |
-| ☐ STEP 7 OF 12 · Flare | Swap in a finished chamber, or build it again. | Do you see the swap offered on the second flare's neck without looking for it? |
+| ☐ STEP 1 OF 6 · Flare | Lay the throat ring in the groove on the flare's neck. Set the lower fuel ring on it and drive the eight screws. | Do you walk round to the bed's other side for the far screws without looking for them? |
+| ☐ STEP 2 OF 6 · Armour ring | Screw the eight spokes into the flare's rib. Lower the armour ring round their tips and drive the eight screws. | Can you carry the armour ring from aisle 8 to the bed without catching on anything? |
+| ☐ STEP 3 OF 6 · Jacket seals | Stand the cooling jacket upside down on the low bed. Stretch both round seals into its grooves. | Is it clear where on the bed the jacket goes, and why upside down? |
+| ☐ STEP 4 OF 6 · Cooling jacket | Lower the cooling jacket into the fuel ring. Turn it under the ring's teeth and lock it with the two screws. | Do the arrowheads on the rim show which way and how far to turn the jacket? |
+| ☐ STEP 5 OF 6 · Liner seal | Stand the copper liner upside down on the low bed. Stretch the round seal into its groove. | Is one seal on a page of its own too little to do? |
+| ☐ STEP 6 OF 6 · Copper liner | Lower the copper liner into the cooling jacket. | Do you like how the copper looks as it goes into the steel? |
 
-Steps 8 to 12 are the second chamber, the same pages as 2 to 6. Once the first chamber is built, the second flare's neck offers “E Swap · Finished chamber”, as the second screw ring does.
+Load **Booster injectors** (`./play.command -- --stage=booster_injectors`). The chapter **Booster injectors** opens at STEP 1 OF 3; the first chamber stands lined. Stage text (new): “Fit the first chamber's air swirler, injectors and igniters.”
+
+| Go to | New goal | Judge |
+|---|---|---|
+| ☐ STEP 1 OF 3 · Air swirler | Lay the outer ring flat on the low bed and the inner ring inside it. Drop the twelve vanes into their slots. | Are twelve vanes a pleasure to drop in, or too many? |
+| ☐ STEP 2 OF 3 · Injector | Lower the air swirler onto the liner. Lay the injector plate in it and screw in the eighteen injectors. | Can you reach all eighteen injectors without hunting for the last ones? |
+| ☐ STEP 3 OF 3 · Igniters | Lay the round seal in the plate's groove and bolt the injector cover over it. Screw in both igniters. | Does the closed top look like the head of an engine? |
+| ☐ STEP 1 OF 3 · Air swirler, one outer ring on the bed and the other in your hands | (new, on every page) What has no place now glows on its own shelf with the arrow on it, and a click there puts it back: “Click Place”. | Do you see at once where to put it down? |
+
+Load **Booster air casing** (`./play.command -- --stage=booster_casing`). The chapter **Booster air casing** opens at STEP 1 OF 4; the first chamber's injector is closed. Stage text (new): “Clamp the air casing on and push in both crossover pipes.”
+
+| Go to | New goal | Judge |
+|---|---|---|
+| ☐ STEP 1 OF 4 · Air casing | Lower the air casing over the swirler. Hook both band halves round the joint and draw them shut with the two screws. | Do you see the band close as you drive its screws? |
+| ☐ STEP 2 OF 4 · Pipe seals | Lay the crossover pipe on the low bed. Roll a round seal onto each plug. | Is it clear where on the bed the pipe goes? |
+| ☐ STEP 2 OF 4 · Pipe seals, one pipe on the bed and the next in your hands | (new) The place beside the first pipe glows. | Would you set both pipes down before the seals, or one after the other? |
+| ☐ STEP 4 OF 4 · Crossover pipes | Push both crossover pipes into the injector and the jacket. Lock each with its screw. | Do you find each pipe's side of the chamber without trying the wrong one? |
+
+STEP 3 is the second pipe's seals, the same as STEP 2.
+
+Load **Booster engine pipes** (`./play.command -- --stage=booster_pipes`). The chapter **Booster engine pipes** opens at STEP 1 OF 2; the first chamber's casing is closed. Stage text (new): “Fit the mounting ring and its guide vanes, then join the fuel and hot-gas pipes.”
+
+| Go to | New goal | Judge |
+|---|---|---|
+| ☐ STEP 1 OF 2 · Mounting ring | Lay both elbows and both igniter leads in the casing's notches. Screw the mounting ring down over them and set in the six guide vanes. Tap each guide vane three times. | Are three taps for each vane right, or do they drag by the sixth? |
+| ☐ STEP 2 OF 2 · Fuel and hot gas | Screw in the tap and the sensor. Start a union nut over each copper ring, push both pipes through and wind the nuts tight. | Do you see from the picture that the copper ring goes on before its nut? |
+
+Load **Second booster chamber** (`./play.command -- --stage=booster_chamber_second`). The chapter **Second booster chamber** opens at STEP 1 OF 15; the first chamber stands finished. Stage text (new): “Swap in a finished second chamber, or build it.”
+
+| Go to | New goal | Judge |
+|---|---|---|
+| ☐ STEP 1 OF 15 · Flare | Swap in a finished chamber, or fit the throat ring. | Do you see the swap offered on the second flare's neck without looking for it? |
+
+Steps 2 to 15 are the second chamber's own pages, the same as the first's. The second flare glows as the stage loads, until you pick up its first piece, and its neck offers “E Swap · Finished chamber”.
+
+New names: “Air swirler”, “Swirler outer ring”, “Swirler inner ring”, “Swirler vane”, “Injector plate”, “Injector”, “Injector cover”, “Igniter”, “Air casing”, “Clamp band half”, “Crossover pipe”, “Round seal Ø37”, “Fuel elbow”, “Hot-gas elbow”, “Igniter lead”, “Mounting ring”, “Guide vane”, “Hot-gas tap”, “Copper ring”, “Union nut”, “Fuel pipe”, “Hot-gas pipe”, “Pressure sensor”. New prompts: “E Tap” on a guide vane, “Hold E Tighten” on a union nut. New manual rows: “Tap in the guide vanes”, “Tighten the union nuts”. New errors: “Finish the air swirler” for the swirler lowered in without its vanes, “Air swirler first” for the plate before it, “Hands full” for a Swap with something in the hands that it can't use (chambers, pumps, clamp bands, coils).
+
+The manual's pictures draw rubber lighter everywhere, so a seal shows on the dark panel. The two seal pages show the whole jacket or liner upside down.
 
 New errors and names: “Aim at the glow” for a piece clicked onto the flare that isn't lit, “Finish the first chamber” for an early swap, “Turn the cooling jacket” for a lock screw before the turn, “Use the low bed” for a jacket or liner held up to a workbench stand. “Cooling jacket”, “Copper liner”, “Round seal Ø410”, “Round seal Ø327”.
 
@@ -366,7 +402,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Second player's playtest](#second-players-playtest-2026-12-29): 15 tasks in priority order.
 - [Calf engine connections](#calf-engine-connections-2026-12-27) has four open checks.
 - [Knee crossover and cable guard](#knee-crossover-and-cable-guard-2026-12-27) has three open reach checks.
-- [Booster chambers](#booster-chambers-2026-12-29) has two open checks.
+- [Booster chambers](#booster-chambers-2026-12-29) has fifteen open checks on five stages.
 - [Booster chamber rings](#booster-chamber-rings-2026-12-29) has six open checks.
 - [Booster pumps](#booster-pumps-2026-12-27) has 28 open bench checks.
 - [Left leg closures](#left-leg-closures-2026-12-27) covers the rear lug and the second turnover.
@@ -632,14 +668,15 @@ All items: **Load** "Cockpit mounts" (`./play.command -- --stage=chest_mounts`).
 - [ ] **Go to** STEP 7 OF 32, "Guide cone": press the test stud in and lift. **Judge:** is it plain that the stud is caught, and that the ring lets it go?
 - [ ] **Go to** STEP 9 OF 32, "Mount base", the second mount. **Judge:** did you notice the finished mount beside it, and would you rather swap or build?
 
-New text, to object to in play: stage and chapter "Cockpit mounts", "Build and test the four cockpit mounts on Workbench 2, then screw them to the
-chest's floor."; every title and goal in `PAGES` and `PLACES` of `game/workshop/tools/chest_mounts.py`, such as "Slide and jaws", "Rear right mount",
+New text, to object to in play: stage and chapter "Cockpit mounts", "Build, test and fit each cockpit mount."; every title and goal in `PAGES` and `PLACES` of `game/workshop/tools/chest_mounts.py`, such as "Slide and jaws", "Rear right mount",
 "Carry the mount to the chest's floor and screw it down."; names "Cockpit mount", "Finished mount", "Pull ring", "Test stud"; refusals "Pull the ring",
 "Push the ring in", "Finish the mount".
 
 Review changes (30 December): another mount's place now says "Wrong place" to hands that hold a mount (was "Cockpit mount first"), and so does any
 place that waits for one more of the part in hand. "red sleeve" is "flag sleeve" as on its drawer; "on the stub" is "in the middle of the mount base";
-"Pull it until it clicks" is "Pull it right out"; the guide cone's page ends with "and push it back in". A Swap that can't be finished puts all back
+"Pull it until it clicks" is "Pull it right out"; the guide cone's page ends with "then pull the ring to let it go." New on the ring while the
+test stud is caught but not lifted: "Lift the mount". Unfinished work a bench keeps (mount, clamp band, half wound coil) says why on its prompt
+("Finish the mount", "Wind the inner layer") instead of "Unfinished" and an "E Carry" that was then refused. "Cable clip first" with that very clip in the hands is "Wrong place", on every build. A Swap that can't be finished puts all back
 and says what is missing ("M8 × 25 screw missing"). Open for you: the finished mounts are carried 26 to 28 m from the stand to the chest, four times.
 
 ## Power core shell — 2026-12-26

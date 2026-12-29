@@ -167,6 +167,13 @@ func run() -> void:
 	expect(not Objectives.errors(manual_of(duplicate),commands).is_empty(),"duplicate slot is rejected")
 	var mismatch = {"title":"Miss","goal":"g","view":"components","slots":["a","b"],"objectives":[{"op":"fit","slots":["a"]}]}
 	expect(not Objectives.errors(manual_of(mismatch),commands).is_empty(),"slot mismatch is rejected")
+	# A definition two builds share is proved on the build itself; one of them by name would never tick.
+	for case in [["@self",["one","two"],true],["leg",["one","two"],false],["one",["one","two"],false],["leg",["leg"],true]]:
+		var moved := manual_of({"title":"Turn","goal":"g","view":"components","slots":[],"objectives":[{"op":"operate","machine":"engine_crank","command":"index","completed_by":{"machine":"engine_crank","owner":case[0],"turned":"index"}}]})
+		moved.builds = {}
+		for id in case[1]:moved.builds[id] = "leg"
+		var said: Array = Objectives.errors(moved,commands).filter(func(line):return line.contains("bench motion"))
+		expect(said.is_empty() == case[2],"a proof on %s, built as %s: %s"%[case[0],case[1],joined(said)])
 	var unknown = {"title":"Move","goal":"g","view":"components","slots":[],"objectives":[{"op":"operate","machine":"service_crane","command":"fly"}]}
 	expect(not Objectives.errors(manual_of(unknown),commands).is_empty(),"unknown command is rejected")
 	var unknown_end = {"title":"Connect","goal":"g","view":"components","slots":[],"objectives":[{"op":"operate","machine":"line_couplings","command":"missing_end"}]}

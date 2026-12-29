@@ -71,12 +71,26 @@ def bake(kind,gltf,binary,meshes):
             shade=0.42+0.58*max(0,dot(normal,light))
             rgb=tuple(max(25,min(255,int((v**(1/2.2))*255*shade))) for v in color[:3])+(255,)
             face=[projected[j] for j in [a,b,c]]
-            triangles.append((sum(p[2] for p in face)/3,face,rgb))
+            triangles.append((face,rgb))
     xmin=min(p[0] for p in all_points);xmax=max(p[0] for p in all_points)
     ymin=min(p[1] for p in all_points);ymax=max(p[1] for p in all_points)
     size=512;scale=440/max(xmax-xmin,ymax-ymin);cx=(xmin+xmax)/2;cy=(ymin+ymax)/2
-    im=Image.new('RGBA',(size,size));draw=ImageDraw.Draw(im)
-    for _,face,color in sorted(triangles,key=lambda t:t[0]):draw.polygon([(256+(p[0]-cx)*scale,256-(p[1]-cy)*scale) for p in face],fill=color)
+    # The nearest face at each pixel: long thin faces have no one depth to paint them by.
+    shown=[(0,0,0,0)]*(size*size);near=[-math.inf]*(size*size)
+    for face,color in triangles:
+        (ax,ay,az),(bx,by,bz),(gx,gy,gz)=[(256+(p[0]-cx)*scale,256-(p[1]-cy)*scale,p[2]) for p in face]
+        area=(bx-ax)*(gy-ay)-(by-ay)*(gx-ax)
+        if abs(area)<1e-9:continue
+        for y in range(max(0,math.ceil(min(ay,by,gy)-.5)),min(size-1,math.floor(max(ay,by,gy)-.5))+1):
+            py=y+.5
+            # Where the pixel row crosses the face's edges.
+            cuts=[px+(py-qy)*(rx-px)/(ry-qy) for px,qy,rx,ry in ((ax,ay,bx,by),(bx,by,gx,gy),(gx,gy,ax,ay)) if (qy<=py)!=(ry<=py)]
+            if not cuts:continue
+            for x in range(max(0,math.ceil(min(cuts)-.5)),min(size-1,math.floor(max(cuts)-.5))+1):
+                u=((x+.5-ax)*(gy-ay)-(py-ay)*(gx-ax))/area;v=((bx-ax)*(py-ay)-(by-ay)*(x+.5-ax))/area
+                depth=az+u*(bz-az)+v*(gz-az);at=y*size+x
+                if depth>near[at]:near[at]=depth;shown[at]=color
+    im=Image.new('RGBA',(size,size));im.putdata(shown)
     im.resize((192,192),Image.Resampling.LANCZOS).save(output/(kind+'.png'))
 only = {"--chest-only":"chest/chest-parts.json", "--bands-only":"boosters/band.json", "--pumps-only":"boosters/pump.json","--chamber-only":"boosters/chamber.json"}
 selected = {path for flag,path in only.items() if flag in sys.argv}

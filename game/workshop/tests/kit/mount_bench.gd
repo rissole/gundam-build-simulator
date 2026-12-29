@@ -155,6 +155,11 @@ func tried(command: String) -> bool:
 			expect(widest > .5 and latch.mounts[build].caught,"the head pushes the jaws apart and they shut over it: %.2f"%widest)
 			await let_go()
 			expect(latch.mounts[build].caught and not made("test"),"caught, it stays in the mount")
+			var ring: Array = latch.controls().filter(func(entry):return entry.action == "pull:"+build)
+			await aim("workbench, at the ring too early",ring[0].point,front(station))
+			expect(shown().contains("Lift the mount") and key_line() == "","the ring waits for the lift: "+shown().replace("\n"," | ")+" / "+key_line())
+			await stroke("ring",out())
+			expect(latch.mounts[build].caught and is_zero_approx(latch.mounts[build].pull) and shows("test",false),"and can't let the stud go before it is tried")
 			if not await at_hand("lift"):return false
 			expect(key_line() == "Drag Lift","the stud's prompt now lifts: "+key_line())
 			var from: Vector3 = game.bodies[build].global_position
