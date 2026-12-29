@@ -1279,7 +1279,7 @@ func _waiting(key: String) -> bool:
 func _start_error(spec: Dictionary) -> String:
 	if spec.get("source_station",false) and _record(game.model,spec.load_uid).location=="station:"+spec.source_support:
 		if not game.model.milestone(spec.load_uid,"ready"):return AssemblyModel.FINISH_ENGINE
-		if spec.get("source_equipment","") == "ring_catch":return game.equipment.get_equipment("ring_catch").source_error(spec.load_uid)
+		if spec.has("source_equipment"):return (game.equipment.get_equipment(spec.source_equipment) as CraneParticipant).source_error(spec.load_uid)
 		var crank: Node = game.equipment.get_equipment("engine_crank")
 		if not crank.engines[spec.load_uid].made.has("index") or not game.runtime.node(spec.load_uid).global_transform.is_equal_approx(Layout.authored_pose(spec.source_pose)):
 			return "Turn the bell upright"

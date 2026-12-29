@@ -6,8 +6,6 @@ extends CraneParticipant
 const RigKit = preload("res://scripts/rig_kit.gd")
 const Layout = preload("res://scripts/hangar_layout.gd")
 const WayArrows = preload("res://scripts/way_arrows.gd")
-## Each chamber and the pair of rings that goes on it.
-const RINGS := {"booster_chamber_1":"booster_ring_1","booster_chamber_2":"booster_ring_2"}
 const LABELS := {"chamber":"Turn the chamber over","rings":"Turn the rings over","away":"Raise the crane"}
 const BUTTON := "over"
 const BUTTON_AT := Vector3(-.455,.89,.52)
@@ -36,6 +34,8 @@ const HOOKS := [85.0,175.0,265.0,355.0]
 const FINGERS := [["Upper",-.340,-95.0],["Lower",-.440,120.0]]
 var kit: RigControls
 var ride: Node3D
+## Each chamber and the pair of rings that goes on it.
+var pairs := {}
 ## Nodes by name; the collars, fingers and hooks by kind.
 var parts := {}
 var grips := {"rim":[],"ring":[]}
@@ -52,6 +52,7 @@ var arrows: WayArrows
 func setup(workshop: Node, crane: Node) -> void:
 	game = workshop
 	equipment_id = "chamber_frames"
+	pairs = pairs_in(game.model)
 	if crane == null or game.leg_layout.blockout.pieces.get("chamber_bed") == null:return
 	ride = crane.ride
 	for id in game.leg_layout.blockout.pieces:
@@ -63,6 +64,13 @@ func setup(workshop: Node, crane: Node) -> void:
 	add_child(arrows)
 	arrows.setup(game.runtime)
 	crane.changed.connect(_follow)
+
+static func pairs_in(model: AssemblyModel) -> Dictionary:
+	var result := {}
+	for id in model.assemblies:
+		var ring: String = model.definitions.assemblies[model.assemblies[id].definition].get("chamber",{}).get("ring","")
+		if not ring.is_empty():result[id] = ring
+	return result
 
 func _build_frames() -> void:
 	var frame := Node3D.new();frame.name = "Frame";add_child(frame);frame.top_level = true
@@ -134,7 +142,7 @@ func _axis(frame: Transform3D) -> Vector3:return frame*AssemblyRuntime.vec(_trip
 func _is_over(uid: String) -> bool:
 	if _carried(uid):return _over_at(_crane().current_load_pose()) == 1.0
 	var location := str(game.model.assemblies[uid].location)
-	if RINGS.has(uid):return location not in ["support:"+str(_load_task(uid).source_support),"support:crane_rigging"]
+	if pairs.has(uid):return location not in ["support:"+str(_load_task(uid).source_support),"support:crane_rigging"]
 	return location == "parent"
 
 # ------------------------------------------------------------------ the crane's rig
@@ -321,9 +329,9 @@ func action_error(action: String) -> String:
 # ------------------------------------------------------------------ the low bed as a station
 ## A load goes down only turned over; the rings only on a chamber that is.
 func receiving_error(uid: String = "", _destination: String = "") -> String:
-	if ride.carrying() and _carried(uid) and not _is_over(uid):return ask("kit:"+BUTTON,LABELS["chamber" if RINGS.has(uid) else "rings"])
-	if RINGS.has(uid):return ""
-	return "" if _is_over(RINGS.find_key(uid)) else "Turn the chamber over"
+	if ride.carrying() and _carried(uid) and not _is_over(uid):return ask("kit:"+BUTTON,LABELS["chamber" if pairs.has(uid) else "rings"])
+	if pairs.has(uid):return ""
+	return "" if _is_over(pairs.find_key(uid)) else "Turn the chamber over"
 
 func source_error(uid: String = "") -> String:
 	return "" if game.model.milestone(uid,"valved") else "Finish the chamber"
@@ -333,7 +341,7 @@ func seat_holds(_uid: String = "") -> bool:return true
 
 ## The rings' screws wait until the crane is out of the way.
 func placement_error(owner: String, sid: String) -> String:
-	if not RINGS.has(owner) or not "ring" in game.model.slot_definition(owner,sid).get("requires",[]) or _trip().get("kind","") != "ring":return ""
+	if not pairs.has(owner) or not "ring" in game.model.slot_definition(owner,sid).get("requires",[]) or _trip().get("kind","") != "ring":return ""
 	var crane := _crane()
 	if crane.load_owner != owner or crane.station != "receiver":return ""
 	if crane.attached_count() > 0:return Refusal.crane(Refusal.MAGNETS_OFF)
@@ -344,23 +352,25 @@ func manual_commands() -> Array:return LABELS.keys()
 func command_label(action: String, _task: String = "") -> String:return LABELS.get(action,"")
 func manual_effect(_objective: Dictionary) -> Dictionary:return {"unproven":true}
 func manual_state() -> Dictionary:
-	return {"over":",".join((RINGS.keys()+RINGS.values()).filter(func(id):return game.model.assemblies.has(id) and _is_over(id)))}
+	return {"over":",".join((pairs.keys()+pairs.values()).filter(func(id):return game.model.assemblies.has(id) and _is_over(id)))}
 
 func manual_proves(condition: Dictionary) -> bool:
 	var id := str(condition.get("owner",""))
 	if ride != null and condition.get("turned","") == "away" and game.model.assemblies.has(id):return _left(id)
-	if ride == null or not RINGS.has(id) or not game.model.assemblies.has(id):return false
+	if ride == null or not pairs.has(id) or not game.model.assemblies.has(id):return false
 	match str(condition.get("turned","")):
 		"chamber":return _is_over(id)
-		"rings":return _is_over(RINGS[id])
-		"level":return game.equipment.get_equipment("ring_catch").lifting(RINGS[id])
+		"rings":return _is_over(pairs[id])
+		"level":return game.equipment.get_equipment("ring_catch").lifting(pairs[id])
 	return false
 
-## Whether the crane has brought `id` its ring and is out of the way of the screws.
+## Whether the crane has brought `id` what its trips put on it and is out of the way of the screws.
 func _left(id: String) -> bool:
-	var crane := _crane()
-	var brought: String = "ring" if RINGS.has(id) else game.runtime.definition(id).ring_catch.groups["BP-156"][0]
-	return not str(game.model.assemblies[id].slots[brought]).is_empty() and (crane.load_owner != id or crane.raised or crane.station != "receiver")
+	var trips: Array = _crane().tasks.values().filter(func(task):return task.owner == id and not str(task.slot).is_empty())
+	return not trips.is_empty() and trips.all(func(task):return not str(game.model.assemblies[id].slots[task.slot]).is_empty()) and (_crane().load_owner != id or _up())
+
+## Whether the hook is up off what it put down.
+func _up() -> bool:return _crane().raised or _crane().station != "receiver"
 
 ## Up first, at the crane's own controls; then the button.
 func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
@@ -382,6 +392,6 @@ func stand(id: String) -> void:
 
 func apply(_data: Dictionary) -> void:
 	if ride == null:return
-	for id in RINGS:
+	for id in pairs:
 		if game.model.assemblies.has(id):stand(id)
 	settle()

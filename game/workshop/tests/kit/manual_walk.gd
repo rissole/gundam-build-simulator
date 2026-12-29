@@ -318,7 +318,7 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 				m.physics(.2)
 			else:
 				# A chamber's page has its finished rings turned level.
-				stages._equipment("work_stands").set_pose(m.rings[m._frames().RINGS.get(owner,owner)].stand,Basis.IDENTITY)
+				stages._equipment("work_stands").set_pose(m.rings[m._frames().pairs.get(owner,owner)].stand,Basis.IDENTITY)
 			return ""
 		"pump_drive":
 			if command=="invert":m._invert(owner)

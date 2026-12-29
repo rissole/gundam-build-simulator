@@ -23,6 +23,13 @@ class ChamberParts(unittest.TestCase):
                               capture_output=True, text=True)
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
 
+    def test_crane_goes_by_its_data(self):
+        """Neither the crane nor its frames ask for a machine, a chamber or a part by name."""
+        crane, frames = [(GAME / "scripts" / name).read_text() for name in ("service_crane.gd", "chamber_frames.gd")]
+        self.assertNotIn("ring_catch", crane)
+        for named in ('"booster_', '"BP-'):
+            self.assertNotIn(named, frames)
+
     def test_stock_and_seats(self):
         stock = {i["instance_id"]: i for i in self.doc["items"]}
         self.assertEqual(len(stock), 318)
