@@ -64,13 +64,14 @@ def pockets():
     for i,x in enumerate(XS):
         side = (-1)**i
         assert np.allclose(nodes['Shoulder%d'%i].location,[x,0,.58],atol=EPS)
-        group = list(axle(side))
+        group = list(axle(side,unit=1+i//2))
         assert len(group)==12
         pieces = {uid:np.array(a) for uid,a,_ in group}
         all_v = np.vstack(list(pieces.values()))
         assert x+all_v[:,0].min()-prev>.18
         prev = x+all_v[:,0].max()
-        shaft = pieces['BP-203__00%d'%(1 if side==1 else 2)]
+        shaft = next(v for k,v in pieces.items() if k.startswith('BP-203'))
+        assert group[0][0].startswith('BP-203')
         tongue = shaft[shaft[:,1]<.58-EPS]
         assert np.all(np.abs(tongue[:,[0,2]])<=[.052,.143])
         assert abs(tongue[:,1].min()-.55)<EPS
@@ -80,13 +81,21 @@ def pockets():
         for dy in np.linspace(EPS,.031,32):
             assert not bed.overlap(tree(shaft+[x,dy,0],group[0][2]))
         # Nut sweep and socket extension to clear the lip, then 300 mm handle.
-        assert .148+.05 < .69-.25
+        nut = next(v for k,v in pieces.items() if k.startswith('BP-206'))
+        plate = next(v for k,v in pieces.items() if k.startswith('BP-202'))
+        neighbour = .69-np.abs(plate[:,0]).max()
+        assert np.linalg.norm(nut[:,[0,2]],axis=1).max()+.05 < neighbour
+        assert np.abs(plate[:,0]).max()+.075<neighbour
         for uid,a in pieces.items():
             if uid.startswith(('H-10040','H-08040')):
                 c = (a.min(0)+a.max(0))/2
                 r = np.linalg.norm(c[[0,2]])
                 assert r-.014>.10 and abs(c[0])+.014<.69-.25
-                assert a[:,1].max()+.09>all_v[:,1].max()+.025
+                y = a[:,1].max()+.09
+                assert y>all_v[:,1].max()+.025
+                for swing in np.radians(np.arange(-45,46)):
+                    assert abs(c[0]+.30*np.sin(swing))+.05<neighbour
+                    assert c[2]+.30*np.cos(swing)-.05>-.34
         assert abs(all_v[:,1].max()-.974)<EPS
     print('Four complete axle sets, shoulder and tongue seats, vertical sweeps, tool envelopes')
 
@@ -129,7 +138,16 @@ def deck():
         pose(nodes,dock=f)
         controls(nodes,f)
         meshes = meshset(nodes)
-        clear(meshes,load,'dock',-EPS)
+        # At full expansion a collet touches radially. Back off the same
+        # shared-face epsilon normal to that contact, not along the bore.
+        for name,(v,t) in meshes.items():
+            if f==1 and name.startswith('Collet'):
+                a = np.radians(11.25+90*int(name[-1]))
+                normal = np.array([np.cos(a),0,-np.sin(a)])
+                assert min(load.find_nearest(pt)[3] for pt in v)<EPS
+                clear({name:(v-EPS*normal,t)},load,'expanded pin')
+            else:
+                clear({name:(v,t)},load,'dock',-EPS)
         for k,(v,t) in meshes.items():
             bounds(v,(-.7,0,-.7),(.7,1.37,.7),k)
             if v[:,1].max()>.50:
@@ -283,12 +301,93 @@ def turnover():
     print('Axle neighbour clearance, quarter turn, two flange-side releases')
 
 
+def sink():
+    parts = []
+    for name in ('service_bed','axle_block'):
+        parts.extend(meshset(read(OUT/(name+'.glb'))).values())
+    pit = meshset(read(OUT/'bed_pit.glb'))
+    covers = {k:pit[k] for k in ('Cover0','Cover1')}
+    well = tree(*pit['Well'])
+    for name,(v,t) in covers.items():
+        assert abs(v[:,1].max())<EPS
+        for f in np.linspace(0,1,25):
+            d = f*(-2.72 if name=='Cover0' else .73)
+            assert not well.overlap(tree(v+[0,0,d],t)),(name,d)
+    for v,t in parts:
+        assert v[:,1].max()-2.82<-.05
+        # Inside the L-shaped well through the complete vertical stroke.
+        assert np.all((v[:,0]>-.86)|(v[:,2]>1.95))
+        bounds(v,(-3.18,0,-.74),(.86,2.77,2.65),'service pit')
+    v,t = pit['Platen']
+    for d in np.linspace(0,2.82,32):
+        assert not well.overlap(tree(v+[0,d,0],t)),d
+    assert abs(v[:,1].max()+2.82)<EPS
+    print('Covers flush, well and ram travel, bed inside openings')
+
+
+def seals():
+    hardware = meshset(read(ROOT/'models/boosters/output/boosters_thrust_hardware.glb'))
+    seats = [('OR-038',0,.34,.1775,[215,216,218]),
+             ('R-80',0,.34,.1657,[201,215]),('R-80__squeezed',0,.34,.1657,[201,215]),
+             ('OR-028',0,.34,.1035,[215,219]),('OR-028',0,.34,-.368,[220,219]),
+             ('OR-066',0,.18,-.459,[126,220]),
+             ('OR-552__flange',0,0,.168,[201,210]),('OR-552',0,0,-.354,[212,210]),
+             ('OR-080',.18,.18,-.9013,[130,185])]
+    bad = []
+    for key,x,q,a,loads in seats:
+        v,t = hardware[key]
+        world = v[:,[0,2,1]]*[1,-1,1]+[x,q,a]
+        for n in loads:
+            pv,pt = b.mesh('BP-%d__001'%n)
+            part = tree(np.array(pv),pt)
+            depths = []
+            for p in world:
+                hit,normal,_,distance = part.find_nearest(p)
+                if distance<.003 and (p-hit)@normal < -EPS:
+                    depths.append(distance)
+            if depths:
+                bad.append((key,n,round(1000*max(depths),4)))
+    print('Seal vertex intrusions in mm',bad)
+    assert not bad,bad
+
+
+def pickup():
+    # Lift the whole engine through the two parked heads after t18.
+    fixed = {}
+    for file in ('tower_a','tower_b','engine_cart'):
+        nodes = read(OUT/(file+'.glb'))
+        fixed.update(meshset(nodes))
+    near = {k:m for k,m in fixed.items() if m[0][:,1].max()>.45+EPS}
+    for unit in (1,2):
+        load = tree(*combined((v,t) for _,v,t in engine(unit)))
+        for dy in np.linspace(EPS,2.5,101):
+            clear(near,load,('pickup',unit,dy),-dy)
+    print('Both finished engines pass folded forks and north panel')
+
+
+def sliding():
+    for file in ('tower_a','tower_b'):
+        nodes = read(OUT/(file+'.glb'))
+        tag = file[-1].upper()
+        for f in np.linspace(0,1,21):
+            for hub,roll,jack,shoe,pin in [(f,0,0,0,0),(1,f,0,0,0),(1,1,f,0,0),
+                                          (1,1,1,f,0),(1,1,1,1,f)]:
+                pose(nodes,hub,roll,jack,shoe,pin)
+                mesh = meshset(nodes)
+                cross = tree(*mesh['Roll'+tag])
+                for j in '01':
+                    for k in ('Sole','Slide','Ram','Contact'):
+                        assert not tree(*mesh[k+tag+j]).overlap(cross),(file,k,f)
+                    assert not tree(*mesh['Latch'+tag+j]).overlap(tree(*mesh['Slide'+tag+j])),(file,'latch',f)
+                for a,bname in [('Hub','Jack'),('Roll','Stage'),('Stage','Jack')]:
+                    assert not tree(*mesh[a+tag]).overlap(tree(*mesh[bname+tag])),(file,a,bname,f)
+    print('Slide slots, crossheads and paired telescope strokes clear')
+
+
 if __name__=='__main__':
-    transfer()
-    turnover()
-    lifts()
-    if 'heads' not in sys.argv:
-        pockets()
-        site()
-        deck()
-        stations()
+    selected = sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
+    cases = [sink,sliding,pickup,transfer,turnover,lifts,pockets,site,deck,stations,seals]
+    assert set(selected)<={case.__name__ for case in cases}
+    for case in cases:
+        if not selected or case.__name__ in selected:
+            case()

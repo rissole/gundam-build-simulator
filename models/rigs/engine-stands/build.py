@@ -256,7 +256,7 @@ def cart():
         for k in range(4):
             jaw = Part()
             jaw.box('worn',(.0114,.010,0),(.0012,.012,.002),.0002)
-            obj('Collet%d%d'%(j,k),jaw,parent=draw,m=rot(Y,k*90))
+            obj('Collet%d%d'%(j,k),jaw,parent=draw,m=rot(Y,11.25+k*90))
     # Supply lines to the tower sockets, carried on the inside of the chassis.
     for s in (-1,1):
         for y in (.211,.236):
@@ -442,14 +442,57 @@ def transfer():
     obj('TransferHead',p)
 
 
+def pit():
+    # The bed spans both openings. Its deck follows the six ram ends.
+    well,deck = Part(),Part()
+    outline = [(-.86,-.74),(.86,-.74),(.86,2.65),(-3.18,2.65),(-3.18,1.95),(-.86,1.95)]
+    for x,z in [(-.62,-.5),(.62,-.5),(-.62,1.72),(.62,1.72),(-2.8,2.34),(-1.42,2.34)]:
+        turn(well,'deep_slate',(x,-6.07,z),Y,2.89,.126,24,.1)
+        turn(well,'slate',(x,-6.09,z),Y,.021,.126,24)
+    # Lined sump under the ram bores.
+    well.prism('deep_slate',outline,'y',-6.14,-6.09)
+    for a,b in zip(outline,outline[1:]+outline[:1]):
+        x,z = a
+        u,w = b
+        if x==u:
+            sign = 1 if w>z else -1
+            well.box('slate',(x+.015*sign,-3.045,(z+w)/2),(.03,6.09,abs(z-w)))
+        else:
+            sign = 1 if x>u else -1
+            well.box('slate',((x+u)/2,-3.07,z+.015*sign),(abs(x-u),6.04,.03))
+    for i,(x0,x1,z0,z1) in enumerate([(-.86,.86,-.74,1.95),(-3.18,.86,1.95,2.65)]):
+        lid = Part()
+        for p,h in ((lid,.044),(deck,.081)):
+            p.span('deck',(x0+.006,-h,z0+.006),(x1-.006,0,z1-.006),.003)
+            for x in (x0+.037,x1-.037):
+                for z in (z0+.042,z1-.042):
+                    turn(p,'worn',(x,-.003,z),Y,.003,.013,8)
+        obj('Cover%d'%i,lid)
+    deck.box('deep_slate',(0,-.106,1.95),(1.55,.05,.52),.003)
+    for x,z in [(-.62,-.5),(.62,-.5),(-.62,1.72),(.62,1.72),(-2.8,2.34),(-1.42,2.34)]:
+        with well.frame(move(x,0,z)):
+            turn(well,'deep_slate',(0,-3.19,0),Y,.16,.168,24,.10)
+            turn(well,'yellow',(0,-3.03,0),Y,.035,.137,24,.101)
+            for a in range(0,360,60):
+                with well.frame(rot(Y,a)):
+                    bolt(well,(.15,-3.03,0),Y,.009)
+        with deck.frame(move(x,0,z)):
+            turn(deck,'steel',(0,-3.181,0),Y,3.03,.098,24)
+            turn(deck,'slate',(0,-.154,0),Y,.074,.157,24)
+    obj('Well',well)
+    obj('Platen',deck,(0,-2.82,0))
+
+
 if __name__ == '__main__':
-    if 'heads' not in sys.argv:
+    export('bed_pit',pit)
+    if 'pit' not in sys.argv and 'heads' not in sys.argv:
         export('axle_block',block)
         export('service_bed',bed)
         export('engine_cart',cart)
         export('tower_a',lambda:tower('A',135))
         export('tower_b',lambda:tower('B',315))
-    export('lift_bridge',bridge)
-    export('axle_head',turnover)
-    export('plate_head',expander)
-    export('transfer_head',transfer)
+    if 'pit' not in sys.argv:
+        export('lift_bridge',bridge)
+        export('axle_head',turnover)
+        export('plate_head',expander)
+        export('transfer_head',transfer)

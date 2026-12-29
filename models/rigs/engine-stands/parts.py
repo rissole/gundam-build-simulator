@@ -11,9 +11,9 @@ XS = (-1.035,-.345,.345,1.035)
 BLOCK = (-1.765,0,2.34)
 
 
-def axle(side, full=True):
+def axle(side, full=True,unit=1):
     for uid,s in b.REG['sources'].items():
-        if s['sub']!='thrust' or s['unit']!=1 or s['family'] not in (
+        if s['sub']!='thrust' or s['unit']!=unit or s['family'] not in (
                 'BP-203','BP-204','BP-202','BP-205','BP-206','BP-207','H-10040','H-08040'):
             continue
         if not full and s['family']!='BP-203':
@@ -61,8 +61,9 @@ def controls(nodes,f):
     from math import radians,cos,sin
     for name,o in nodes.items():
         if name.startswith('Collet'):
-            a = radians(90*int(name[-1]))
-            o.location = (.00030*f*cos(a),.00030*f*sin(a),0)
+            a = radians(11.25+90*int(name[-1]))
+            r = (.0125*cos(radians(11.25))-.012)*f
+            o.location = (r*cos(a),r*sin(a),0)
         if name=='GrabHandle':
             o.location.x = -.093+.088*f
         if name=='TBar':

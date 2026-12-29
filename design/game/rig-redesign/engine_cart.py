@@ -85,7 +85,7 @@ def fixtures(station):
         panel = Tool([box(.25,.525,-.69,-.538, CART[2]-1.37, CART[2]-.18)])
         return posts+[panel]
     # Beam ends bolt into the service bed. Nothing between the worker and the ports.
-    return [Tool([box(s*.643-.041, s*.643+.041, -.69, 1.6, SEAT+.010, SEAT+.105)])
+    return [Tool([box(s*.643-.041, s*.643+.041, -.69, 1.83, SEAT+.010, SEAT+.105)])
             for s in (-1, 1)]
 
 
@@ -397,7 +397,20 @@ def travel():
     print("Between loaded axle and chamber to 1.85 m: %.3f m" % passage)
     lowest = .900+max(q.hi[2] for q in TRANSFER)
     assert .087 < lowest < .088
-    arms = ('receiver', (PREP[0]-.684,PREP[0]+.684,PREP[1]-.70,20.),2.50,2.72)
+    arms = ('receiver', (PREP[0]-.684,PREP[0]+.684,PREP[1]-.70,20.33),2.50,2.72)
+    # Repeat the affected WB3 high legs and approach with the new X.
+    for start in WB3.FLARES:
+        route = [(start,10.,WB3.ROW_Z),(PREP[0],10.,WB3.ROW_Z),
+                 (PREP[0],10.,PREP[1]),(PREP[0],1.70,PREP[1])]
+        for a,b in zip(route,route[1:]):
+            for half,low,high,dz in ((.58,0,3.50,(0,0)),(.80,1.70,3.95,(2.35,2.35)),
+                                      (.25,3.50,4.40,(0,2.35)),
+                                      (.72,3.50,work["crane"]["bridge_y"]-.15-max(a[1],b[1]),(0,0))):
+                sweep = (min(a[0],b[0])-half,max(a[0],b[0])+half,
+                         min(a[2],b[2])+dz[0]-half,max(a[2],b[2])+dz[1]+half)
+                assert zones.inside(sweep,[zones.INTERIOR])
+                for k,r,base,top in obstacles:
+                    assert max(zones.gap(sweep,r),min(a[1],b[1])+low-top,base-max(a[1],b[1])-high)>.04,(k,a,b)
     margin = math.inf
     points = [(PREP[0],1.70), (PREP[0],3.25), (CART[0],3.25), (CART[0],1.54)]
     for i,((x1,y1),(x2,y2)) in enumerate(zip(points,points[1:])):

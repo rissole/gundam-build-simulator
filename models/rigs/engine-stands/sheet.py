@@ -7,7 +7,7 @@ from parts import *
 sys.path.insert(0,str(ROOT/'models/workshop'))
 import chamber_sheet as scene
 import bpy
-from mathutils import Matrix
+
 
 K = scene.kit
 scratch = Path(os.environ['SWARM_SCRATCH'])/'WM5'
@@ -55,11 +55,20 @@ def stands():
     for i in range(2):
         scene.hall()
         offset = (2.25,0,0)
+        for o in bpy.context.scene.objects:
+            if o.type=='MESH':
+                o.location.z -= .001
+        well = load('bed_pit',offset)
+        well['Platen'].location.z += 2.82
+        # Both covers are now inside the adjacent floor pockets.
+        for k in ('Cover0','Cover1'):
+            well[k].hide_render = True
         for name in ['axle_block','service_bed','engine_cart','tower_a','tower_b']:
             bed = name in ('axle_block','service_bed')
             nodes = load(name,offset if bed else (0,0,0))
             if not bed:
                 pose(nodes,i,i,i,i,i,1)
+                controls(nodes,i)
         if i:
             metal(engine())
         shot('stands%d'%i,((-.65 if i else 3.36),2.12,-5.64),(1,1.38,.35),38,(1440,790))
