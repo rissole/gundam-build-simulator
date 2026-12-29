@@ -45,7 +45,9 @@ func carry(id: String) -> bool:
 	driver.look_angles(PI)
 	await caught_up(body)
 	if not await stride(body,KEY_D,Vector3.AXIS_X,17.4):return false
-	if not await stride(body,KEY_W,Vector3.AXIS_Z,-.22):return false
+	if not await stride(body,KEY_W,Vector3.AXIS_Z,-7.6):return false
+	if not await stride(body,KEY_D,Vector3.AXIS_X,15.9):return false
+	if not await stride(body,KEY_W,Vector3.AXIS_Z,.35):return false
 	driver.look_angles(-PI/2)
 	await caught_up(body)
 	var dest: Vector3 = game.stations[station].global_position
@@ -54,11 +56,11 @@ func carry(id: String) -> bool:
 	# with the load facing the bench rather than projecting east.
 	var corner: float = game.stations.prep9.global_position.x+.1
 	if not await stride(body,KEY_W,Vector3.AXIS_X,corner):return false
-	if not await stride(body,KEY_A,Vector3.AXIS_Z,-.35):return false
+	if not await stride(body,KEY_A,Vector3.AXIS_Z,-.20):return false
 	driver.look_angles(PI)
 	await caught_up(body)
 	if dest.x>corner and not await stride(body,KEY_A,Vector3.AXIS_X,dest.x+.1):return false
-	if not await stride(body,KEY_W,Vector3.AXIS_Z,-.22):return false
+	if not await stride(body,KEY_W,Vector3.AXIS_Z,-.12):return false
 	if id=="booster_ring_1":await wrong_stand(body)
 	driver.look(dest)
 	await caught_up(body)

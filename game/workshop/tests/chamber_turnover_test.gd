@@ -40,7 +40,9 @@ func fetched(key: String, label: String) -> bool:
 	await board()
 	expect(ride.request("operate").is_empty() or ride.controls_ui.is_open,label+"at the controls")
 	var pickup: Vector3 = ride._pickup_beam().origin
-	if not await fly_legs([[Vector3(ride.hook.x,CRUISE,ride.hook.z),"rise"],[Vector3(pickup.x,CRUISE,pickup.z),"crossing"],[pickup+Vector3.UP*.5,"descent"]],label):return false
+	# As high as the trip itself: the frame hangs far under the hook, and the foot clamp stands on the way to Workbench 4.
+	var high: float = maxf(CRUISE,crane.up_y)
+	if not await fly_legs([[Vector3(ride.hook.x,high,ride.hook.z),"rise"],[Vector3(pickup.x,high,pickup.z),"crossing"],[pickup+Vector3.UP*.5,"descent"]],label):return false
 	await board()
 	expect(ride.in_pickup_zone() and ride.ghost_ready,label+"pickup lights green")
 	await hold_key(KEY_C,func():return ride.docked())

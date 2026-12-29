@@ -76,6 +76,8 @@ const LEAN_BACK := 2.5
 const GUIDE := .10
 const GUIDE_HIGH := .06
 const GUIDE_TURN := .22
+## Pumped up more than it needs, a part still goes down onto its place from this far over its way in.
+const TOO_HIGH := .30
 const GUIDE_PULL := 8.0
 const GUIDE_LEAD := .03
 ## It is home this near its place. From home it must come this far out before it goes home again by itself.
@@ -86,9 +88,14 @@ const AT_WORK := .8
 ## Within which a part from above is turned straight for its place, and lets the place show through it.
 const TURN_BY := 1.5
 const CART_NEAR := 5.0
+## A part longer than that is turned before it comes near the work: so far off, and its own half length.
+const TURN_ROOM := .5
 ## A part let down from above comes over its place this share of its way up.
 const OVER_IT := .6
 const GOT_AWAY := .03
+## No further under a part than this is what carries it: a rack's rubber is drawn, not solid.
+const CARRIED := .08
+const EDGE := .02
 const READY := Color("5fe08a")
 
 var data: Dictionary
@@ -116,6 +123,8 @@ var bodies: Dictionary = {}
 var load_uid := ""
 ## On the hook but standing on the ground, the chain slack.
 var seated := false
+## Physics ticks since anything carried it.
+var _bare := 0
 var _bob := Vector3.ZERO
 var _drift := Vector2.ZERO
 var _yaw := 0.0
@@ -310,8 +319,8 @@ func _cart_place() -> Dictionary:
 	if cart == null or load_uid.is_empty() or not seated or not cart.heavy(_kind(load_uid)):return {}
 	var lies: Dictionary = cart.attitude(_kind(load_uid),"top")
 	if lies.is_empty():return {}
-	var box := _box(load_uid)
-	var middle: Vector3 = cart.to_local(laid[load_uid]*box.get_center())
+	# As the trolley lays it: by how it is drawn, which may be more than its solid.
+	var middle: Vector3 = cart.to_local(laid[load_uid]*_slung(load_uid)*cart._drawn(game.type_sources[_kind(load_uid)]).box.get_center())
 	var cell := [roundi((middle.x/cart.CELL+cart.CELLS.x-lies.cells.x)/2.0+(middle.x/cart.CELL)/2.0),roundi((middle.z-cart.DECK_Z)/cart.CELL+(cart.CELLS.y-lies.cells.y)/2.0)]
 	var entry := {"at":"top","cell":cell,"kind":_kind(load_uid)}
 	return entry if cart._middle(entry,0).distance_to(middle) < .03 and cart._open("top",Vector2i(cell[0],cell[1]),lies.cells) else {}
@@ -381,12 +390,14 @@ func controls() -> Array[Dictionary]:
 	if height > float(data.hook[0])+.001 and not (seated and _slack() >= SLACK-.001):result.append(_knob(spun))
 	var uid := load_uid if not load_uid.is_empty() else _under()
 	if not uid.is_empty() and uid == load_uid and not seated:
-		result.append(control_entry(bodies[uid],"turn:"+uid,game.components.title(_kind(uid)),.2,{"point":bodies[uid].global_transform*Vector3(0,.03,0),"allowed":[bodies[uid],body],"allow_body_hit":true,"verb":"Turn","outline":true}))
+		result.append(control_entry(bodies[uid],"turn:"+uid,game.components.title(_kind(uid)),.2,{"point":bodies[uid].global_transform*Vector3(0,.03,0),"allowed":[bodies[uid],body],"allow_body_hit":true,"on_work":true,"verb":"Turn","outline":true}))
 	elif not uid.is_empty():
 		var verb := "unhook" if uid == load_uid else "hook"
 		var part: Node3D = bodies[uid] if bodies.has(uid) else _shown(uid)
 		var extra := {"point":(bodies[uid].global_transform if bodies.has(uid) else _stands(uid))*Vector3(0,.03,0),"allowed":[part,body],"allow_body_hit":true,
-			"verb":"Unhook" if uid == load_uid else "Hook on","outline":true,"manual_command":verb}
+			"verb":"Unhook" if uid == load_uid else "Hook on","outline":true,"manual_command":verb,
+			# Aimed at it is meant, not a place in the work behind it that takes a screw left in the pocket.
+			"on_work":true}
 		if _on_cart(uid):extra.allowed = [_cart().body,body]
 		elif not bodies.has(uid):
 			var bin: Node3D = game.bins[_kind(uid)]
@@ -397,6 +408,12 @@ func controls() -> Array[Dictionary]:
 	return result
 
 func _knob(spun: Dictionary) -> Dictionary:return control_entry(parts.Knob,"lower","Floor hoist",.07,spun.merged({"point":parts.Knob.global_transform*Vector3(0,.02,0),"verb":"Lower"}))
+
+## With a part on the hook, the control its place names: what brings it on from here (manual_control_guidance.gd).
+func next_controls() -> Array[Dictionary]:
+	if load_uid.is_empty() or _place.is_empty() or home_in() or game.model.hands_occupied():return []
+	var reason: String = game.equipment.lead(Refusal.asked(away_error.bind(_place.owner,_place.sid)))
+	return game.equipment.answer_controls(reason).filter(func(entry):return not str(entry.action).begins_with("unhook"))
 
 func way_controls(asked: Array) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
@@ -431,8 +448,10 @@ func action_error(action: String) -> String:
 			if not load_uid.is_empty():return ask(["unhook"],"Unhook the %s"%_named(load_uid))
 			if not laid.has(uid) and not waiting.has(uid):return "Unknown floor hoist control."
 			return Refusal.HANDS_FULL if game.model.hands_occupied() else _hook_error(uid)
-		"turn":return Refusal.HANDS_FULL if game.model.hands_occupied() else ""
-		"unhook":return "" if seated else ask(["lower"],"Lower the %s"%_named(load_uid))
+		"turn":return Refusal.HANDS_FULL if game.model.hands_occupied() else _turn_error(_turned_for())
+		"unhook":
+			if game.model.hands_occupied():return Refusal.HANDS_FULL
+			return "" if seated and _carried() else ask(["lower"],"Lower the %s"%_named(load_uid))
 	return "Unknown floor hoist control."
 
 func request(action: String) -> String:
@@ -496,6 +515,9 @@ func physics(delta: float) -> void:
 	_keep_back()
 	if game.paused:return
 	_find_place()
+	# What it stood on has gone, as on a deck that a loaded save sends home: the hook has its weight.
+	_bare = _bare+1 if seated and not _carried() else 0
+	if _bare > 3:seated = false
 	_work_pump(delta);_work_valve(delta);_drive(delta);_swing(delta)
 	_pose()
 
@@ -557,6 +579,20 @@ func _ray(from: Vector3, to: Vector3, past: Array[RID] = []) -> Dictionary:
 func _ground(at: Vector3, far: float) -> float:
 	var hit := _ray(at+Vector3.UP*.05,at+Vector3.DOWN*far)
 	return far if hit.is_empty() else at.y-hit.position.y
+
+## Whether the part on the hook stands on something: its place in the work, or anything solid close under it, a rack's
+## two bearers as well as a deck or the floor.
+func _carried() -> bool:
+	return home_in() or rests(get_world_3d().direct_space_state,_hang(),_box(load_uid),_own(true))
+
+## Whether `box`, standing at `at`, has anything solid close under it besides `own`. What only its edge meets doesn't
+## count, and a plate thinner than two edges is asked by half its thickness.
+static func rests(space: PhysicsDirectSpaceState3D, at: Transform3D, box: AABB, own: Array[RID]) -> bool:
+	var under := PhysicsShapeQueryParameters3D.new();under.shape = BoxShape3D.new()
+	under.shape.size = Vector3(maxf(box.size.x-EDGE*2,box.size.x/2),CARRIED,maxf(box.size.z-EDGE*2,box.size.z/2))
+	under.transform = at*Transform3D(Basis.IDENTITY,Vector3(box.get_center().x,box.position.y-CARRIED/2,box.get_center().z))
+	under.collision_mask = PhysicsLayers.WORLD_MASK;under.exclude = own
+	return not space.intersect_shape(under,1).is_empty()
 
 ## Where a hanging part comes down: the hit under each of its corners, {} where there is nothing.
 func _tops(far: float) -> Array:
@@ -709,6 +745,8 @@ func _in_the_way(pose: Transform3D, rise: float) -> String:
 func _clear_of(against: Object) -> String:
 	if against == game.player or against == carried_body():return Refusal.STEP_BACK
 	if not _place.is_empty() and against == game.assembly_node(game.model.top_level(_place.owner)):return away_error(_place.owner,_place.sid)
+	var crane: Node = game.equipment.get_equipment("service_crane")
+	if crane != null and against is Node and crane.is_ancestor_of(against):return Refusal.move("crane")
 	return ask("push","Blocked by the %s"%_called(against))
 
 func _called(against: Object) -> String:
@@ -881,7 +919,7 @@ func _find_place() -> void:
 	for entry in _slots():
 		if not game.interactable_assembly(entry[0]) or not str(game.model.assemblies[entry[0]].slots[entry[1]]).is_empty() or game.model.slot_definition(entry[0],entry[1]).accepts != _kind(load_uid):continue
 		var to: Variant = _home_in(entry[0],entry[1],load_uid)
-		if to == null or not game.components.placement_error(entry[0],entry[1],load_uid).is_empty():continue
+		if to == null or not game.components.placement_error(entry[0],entry[1],load_uid,false).is_empty():continue
 		var away: float = to.origin.distance_to(_hang().origin)
 		if away < least:
 			least = away;var out := _out_of(entry[0],entry[1])
@@ -898,7 +936,7 @@ func _askew(at: Transform3D) -> float:return wrapf(at.basis.get_euler().y-_place
 func _guided(at: Transform3D) -> bool:
 	if _place.is_empty():return false
 	var along := _along(at);var beside := _beside(at)
-	return along > -.05 and along < _place.far+.05 and _flat(beside).length() <= GUIDE and absf(beside.y) <= GUIDE_HIGH and absf(_askew(at)) <= GUIDE_TURN
+	return along > -.05 and along < _place.far+(TOO_HIGH if _down() else .05) and _flat(beside).length() <= GUIDE and absf(beside.y) <= GUIDE_HIGH and absf(_askew(at)) <= GUIDE_TURN
 
 ## Drawn onto its line, and no further than home. Level with its place only as it goes in.
 func _drawn_in(at: Transform3D, delta: float) -> Transform3D:
@@ -938,6 +976,19 @@ func _turned_for() -> float:
 		if absf(wrapf(wanted-_yaw_from,-PI,PI)) > .2:return wanted
 	return wrapf(_yaw_from+PI/2,-PI,PI)
 
+## Half the way across the part, over the floor: what it needs round its balance point to turn.
+func _round() -> float:
+	var box := _box(load_uid)
+	return Vector2(maxf(-box.position.x,box.end.x),maxf(-box.position.z,box.end.z)).length()
+
+## What a turn of the hanging part to `turned` would swing it against.
+func _turn_error(turned: float) -> String:
+	var from := _hang();var swing := wrapf(global_rotation.y+turned-_yaw,-PI,PI);var stuck := _load_depth(from)+.002
+	var steps := ceili(absf(swing)/.2)
+	for i in range(1,steps):
+		if _load_depth(Transform3D(Basis(Vector3.UP,_yaw+swing*i/steps),from.origin)) > stuck:return ask(["push","pump"],"No room to turn")
+	return ""
+
 ## The part on the hook, for a connection it fits (component_interaction.gd MOVERS).
 func piece_for(owner: String, sid: String) -> String:
 	return load_uid if _kind(load_uid) == game.model.slot_definition(owner,sid).accepts and _home_in(owner,sid,load_uid) != null else ""
@@ -945,11 +996,15 @@ func piece_for(owner: String, sid: String) -> String:
 func fetch_error(owner: String, sid: String) -> String:
 	var kind: String = game.model.slot_definition(owner,sid).accepts
 	var named := Names.brief(Names.part(game.model,kind))
+	# The left one's place, the right one on the hook.
+	if not load_uid.is_empty() and _kind(load_uid) != kind and _either_side(_kind(load_uid)) == _either_side(kind):return Refusal.WRONG_SIDE
 	var cart := _cart()
 	if cart != null and cart.heavy(kind) and _kind(load_uid) != kind and not laid.keys().any(func(uid):return _kind(uid) == kind):
 		if cart.heavy_piece(kind).is_empty():return cart.fetch_error(owner,sid)
 		if _cart_far(owner,sid):return cart._roll_up()
-	return "Other side" if _kind(load_uid) == kind else "Hook on the %s"%named
+	return Refusal.WRONG_SIDE if _kind(load_uid) == kind else "Hook on the %s"%named
+
+static func _either_side(kind: String) -> String:return kind.trim_suffix("-l").trim_suffix("-r")
 
 func lets_in(owner: String, sid: String) -> bool:
 	# A freshly hooked load still rests on its rack, shelf or trolley.
@@ -965,8 +1020,11 @@ func away_error(owner: String, sid: String) -> String:
 	# The longer beams need to turn before the arms obstruct them. Offer the turn
 	# as soon as it can line up the part, including a diagonal approach from behind.
 	var away := _flat(_hang().origin-_place.to.origin).length()
-	if away >= (TURN_BY if _down() else AT_WORK):return ask(["push"],"Bring the %s closer"%named)
-	if absf(_askew(_hang())) > GUIDE_TURN:return ask(["turn"],"Turn the %s"%named)
+	var askew := absf(_askew(_hang())) > GUIDE_TURN
+	if away >= (TURN_BY if _down() else maxf(AT_WORK,_round()+TURN_ROOM) if askew else AT_WORK):return ask(["push"],"Bring the %s closer"%named)
+	if askew:
+		var stopped := _turn_error(_turned_for())
+		return ask(["turn"],"Turn the %s"%named) if stopped.is_empty() else stopped
 	if _down():
 		if _along(_hang()) < _place.far*OVER_IT:return ask(["pump"],"Raise the %s"%named)
 	elif beside.y > GUIDE_HIGH:return ask(["lower"],"Lower the %s"%named)
@@ -992,15 +1050,30 @@ func heavy_sources(owner: String, sids: Array) -> Array[Dictionary]:
 			var rest: Array[Dictionary] = _cart().heavy_sources(owner,sids)
 			if not rest.is_empty():return rest
 			result.clear()
-			if _cart().grip == 0:result.append({"push":true,"node":_cart()._near_bar().node,"point":_cart()._near_bar().point})
+			# With its bar in hand the way to the work shows (manual_placement_guidance.gd _places).
+			if _cart().grip != 0:return result
+			result.append({"push":true,"node":_cart()._near_bar().node,"point":_cart()._near_bar().point})
 			break
 		# Beside it, what brings the hook onto it; else the bar.
 		var asked: Array = Refusal.way(Refusal.asked(_hook_error.bind(uid))).get("way",[]) if _under() == uid else ["push"]
 		for control in [["push",parts.Bar],["pump",parts.Handle],["lower",parts.Knob]]:
 			if asked.has(control[0]):result.append({"push":true,"node":control[1],"point":control[1].global_position})
 		break
-	if result.is_empty() and _cart() != null and sids.any(func(sid):return _cart().heavy(game.model.slot_definition(owner,sid).accepts)):return _cart().heavy_sources(owner,sids)
+	if not result.is_empty():return result
+	if _cart() != null and sids.any(func(sid):return _cart().heavy(game.model.slot_definition(owner,sid).accepts)):result = _cart().heavy_sources(owner,sids)
+	# With nothing on the hook the page is never dark: the part itself shows, however it lies.
+	for uid in _known():
+		if not result.is_empty():break
+		if not sids.any(func(sid):return game.model.slot_definition(owner,sid).accepts == _kind(uid)):continue
+		var node: Node3D = bodies[uid] if bodies.has(uid) else _shown(uid)
+		if node != null and node.is_visible_in_tree():result.append({"hook":uid,"node":node,"point":node.global_position})
 	return result
+
+## Every part it can carry that is not fitted yet, off the shelves first.
+func _known() -> Array:
+	var loose: Array = _copies().values().reduce(func(sum,uids):return sum+uids,[]).filter(func(uid):return game.model.items[uid].location != "installed")
+	return loose.filter(_out)+loose.filter(func(uid):return not _out(uid))
+func _out(uid: String) -> bool:return game.model.items[uid].location != "bin"
 
 ## Too far from the work for the hoist to take the part straight across.
 func _cart_far(owner: String, sid: String) -> bool:

@@ -30,7 +30,20 @@ func check_bed() -> void:
 	var world: Node3D=game.leg_layout.blockout
 	var boxes: Array=world.pieces.values().filter(func(piece):return piece.spec.id.begins_with("chamber_"))
 	var models: Array=world.spec.models.filter(func(entry):return entry.model=="bed_stool")
-	expect(boxes.size()==56 and boxes.all(func(piece):return not piece.visual.visible and piece.body.collision_layer!=0),"the bed's boxes are bodies only: "+str(boxes.size()))
+	var beds: Array=world.spec.models.filter(func(entry):return entry.model=="chamber_bed")
+	expect(beds.size()==1 and beds[0].node=="Bed","only the low bed remains beside the hip stands")
+	var expected := ["chamber_base","chamber_bed"]
+	for i in 5:expected.append("chamber_web_"+str(i))
+	for i in [1,2]:
+		for kind in ["stop","pad","post","seat"]:
+			var count := 3 if kind in ["stop","pad"] else 6
+			for j in range(1,count+1):expected.append("chamber_%s_%d_%d"%[kind,i,j])
+		for j in range(1,7):expected.append("chamber_guide_%d_%d"%[i,j])
+	var ids: Array=boxes.map(func(piece):return piece.spec.id)
+	ids.sort()
+	expected.sort()
+	expect(ids==expected,"base, top, five webs and two bodies and six guide pads per stool, with no invisible tie to the hip: "+str(ids))
+	expect(boxes.all(func(piece):return not piece.visual.visible and piece.body.collision_layer!=0),"the bed's boxes are bodies only: "+str(boxes.size()))
 	expect(models.size()==18 and models.all(func(entry):
 		var at: Vector3=AssemblyRuntime.vec(entry.position)
 		return world.pieces.values().any(func(piece):return (piece.spec.id.begins_with("chamber_pad_") or piece.spec.id.begins_with("chamber_seat_")) and absf(piece.body.position.x-at.x)<.001 and absf(piece.body.position.z-at.z)<.001)),"a stool stands at each pad of the rings and the flares")

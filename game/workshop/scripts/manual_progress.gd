@@ -49,10 +49,28 @@ func owned() -> String:
 	var room = registry.get_equipment("orientation") if registry != null else null
 	return "robot" if room == null else str(room.manual)
 
+# Standalone machine pages follow the physical stops, including reversals
+# and restored saves. No assembly slots or independent completion flags.
+func standalone() -> Node:
+	var registry = game.get("equipment")
+	return registry.get_equipment("arm_mast") if registry!=null else null
+
+func _machine_chapter(machine: Node) -> Dictionary:
+	var book: Dictionary = _data.standalone[machine.equipment_id]
+	var steps := []
+	for page in book.pages:
+		steps.append({"owner":machine.equipment_id,"authored":machine.equipment_id,
+			"page":steps.size(),"title":page.title,"definition":page})
+	return {"id":machine.equipment_id,"title":book.title,"steps":steps,"after":[]}
+
 func chapters() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var authored: Array = _data.get("chapters",[]) if _data.get("chapters") is Array else []
 	var held := owned()
+	var machine := standalone()
+	if machine!=null:
+		if held=="robot" and not machine.empty:result.append(_machine_chapter(machine))
+		return result
 	for chapter in authored:
 		if not chapter is Dictionary:continue
 		# Each chapter belongs to one book; only the held book's chapters show.
@@ -74,6 +92,7 @@ func chapters() -> Array[Dictionary]:
 ## and story chapters as {"id", "title", "story": [{"title", "paragraphs",
 ## "image"}]}. Story pages have no status and never show in the step panel.
 func contents() -> Array[Dictionary]:
+	if standalone()!=null:return chapters()
 	# A book's story chapters come first, in authored order, then exactly the
 	# tracked chapters() list, so browsing and tracking never disagree.
 	var result: Array[Dictionary] = []
@@ -129,6 +148,7 @@ func procedure(owner: String, page: int) -> Dictionary:
 	return {}
 
 func reference_steps() -> Array[Dictionary]:
+	if standalone()!=null:return []
 	var result: Array[Dictionary] = []
 	var reference: Dictionary = _data.get("reference",{}) if _data.get("reference") is Dictionary else {}
 	var entries: Array = reference.get("steps",[]) if reference.get("steps") is Array else []
@@ -144,7 +164,7 @@ func reference_title() -> String:
 
 func refresh() -> void:
 	_tracked = null
-	_rebind()
+	if standalone()==null:_rebind()
 	if not pinned.is_empty():pinned.owner = _pinned_owner()
 	var built := chapters()
 	var flat: Array = []
@@ -160,6 +180,17 @@ func refresh() -> void:
 			var step: Dictionary = steps[index]
 			flat.append({"owner":step.owner,"page":step.definition})
 			rows.append({"owner":step.owner,"authored":step.authored,"page":int(step.page),"title":str(step.title),"definition":step.definition,"chapter":chapter,"index":index+1,"count":count})
+	var machine := standalone()
+	if machine!=null:
+		_order = rows
+		_status.clear()
+		_evaluation.clear()
+		var cue: String = machine.guide.cue.trim_suffix("true").trim_suffix("false")
+		var active := rows.find_custom(func(row):return cue in row.definition.cues)
+		for i in rows.size():
+			var key := _key(machine.equipment_id,i)
+			_status[key] = "done" if active<0 or i<active else ("in_progress" if i==active else "locked")
+		return
 	var evaluations: Array = []
 	for step in flat:evaluations.append(Objectives.evaluate(game,str(step.owner),step.page))
 	var done: Array = Objectives.done_states(game,flat,evaluations)
@@ -199,7 +230,7 @@ func tracked() -> Dictionary:
 	return _tracked.duplicate()
 
 func _find_tracked() -> Dictionary:
-	if not pinned.is_empty():
+	if not pinned.is_empty() and standalone()==null:
 		var row := _find(_pinned_owner(),int(pinned.get("page",-1)))
 		if not row.is_empty() and status(str(row.owner),int(row.page)) != "done":return _public(row)
 	for want in ["in_progress","ready"]:
@@ -208,6 +239,7 @@ func _find_tracked() -> Dictionary:
 	return {}
 
 func complete() -> bool:
+	if standalone()!=null:return standalone().guide.cue=="done"
 	return not _order.is_empty() and _order.all(func(row):return game.model.kept_out(str(row.owner)) == "passed_over" or status(str(row.owner),int(row.page)) == "done")
 
 ## A pin holds the build's own page, whichever of its twins gets further. Until one is
@@ -240,6 +272,7 @@ func chapter_progress(chapter: Dictionary) -> Vector2i:
 	return Vector2i(done_n,total)
 
 func step_for_part(kind: String) -> Dictionary:
+	if standalone()!=null:return {}
 	for row in _order:
 		if status(str(row.owner),int(row.page)) == "done":continue
 		if _empty_accepts(row,kind):

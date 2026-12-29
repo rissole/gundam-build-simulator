@@ -8,7 +8,7 @@ const Names=preload("res://scripts/player_names.gd")
 ## shared with play.command and the stage picker. Boundaries and work stay here.
 const DATA_PATH = "res://assets/build-stages.json"
 ## How far the chest's base is built where each of its later stages starts (author_chest_build.py STAGES).
-const BASE_BUILT = {"chest_base_legs":"flange","chest_base_floor":"legs","chest_mounts":"ready"}
+const BASE_BUILT = {"chest_base_legs":"flange","chest_base_floor":"legs","chest_mounts":"ready","chest_ribs":"mounted"}
 const MOUNTS = ["chest_mount_1","chest_mount_2","chest_mount_3","chest_mount_4"]
 ## {"groups": [{id, title}], "stages": [{id, title, group, modules, done, you_do}]}
 static var DATA: Dictionary = _read()
@@ -18,7 +18,8 @@ static var ALL: Array = DATA.stages.map(func(s):return str(s.id))
 static var ORIENTATION_STAGES: Array = DATA.stages.filter(func(s):return s.group=="orientation").map(func(s):return str(s.id))
 ## The left foot is built before the robot structure's first stage.
 static var FOOT_STAGES: Array = DATA.stages.filter(func(s):return s.group=="foot").map(func(s):return str(s.id))
-static var STAGES: Array = ALL.filter(func(id):return id not in FOOT_STAGES and id not in ORIENTATION_STAGES)
+static var SEQUENCE: Array = DATA.stages.filter(func(s):return not s.get("standalone",false)).map(func(s):return str(s.id))
+static var STAGES: Array = SEQUENCE.filter(func(id):return id not in FOOT_STAGES and id not in ORIENTATION_STAGES)
 static var TITLES: Dictionary = _titles()
 ## The hip's child assemblies built on the heavy module rig (hip-build-design.md).
 const HIP_BUILDS = ["socket_l","socket_r","keel","yaw","lean"]
@@ -78,13 +79,13 @@ static func stage_flag(user_args: Array) -> String:
 		if str(arg).begins_with("--stage="):return str(arg).trim_prefix("--stage=")
 	return ""
 
-func stages() -> Array:return ALL
+func stages() -> Array:return SEQUENCE
 
 ## Errors describing why the workshop is not at the start of stage.
 func stage_errors(stage: String) -> Array[String]:
 	var errors: Array[String]=[]
 	if not is_instance_valid(game):return ["Stages require the robot workshop."]
-	if stage not in stages():return ["Unknown stage: "+stage]
+	if stage not in ALL:return ["Unknown stage: "+stage]
 	var model=game.model;var rail=_equipment("leg_rail");var carrier=_equipment("foot_carrier")
 	var fixture=_equipment("module_supports");var crane=_equipment("service_crane")
 	_need(errors,crane.station=="park" and crane.raised and crane.attached_count()==0 and not crane.moving and crane.motion.is_empty(),"Park the empty crane raised with no motion.")
@@ -96,6 +97,9 @@ func stage_errors(stage: String) -> Array[String]:
 		_need(errors,model.items.keys().all(func(uid):return not model.items[uid].owner.is_empty() or model.items[uid].location==game.part_defs[uid].get("location","bin")),"Fresh workshop stock must remain at its authored source.")
 		return errors
 	_need(errors,room!=null and room.released and room.door=="locked" and room.manual=="robot" and model.assemblies.drive_cog.parent=="door_lock","Leave the orientation room with the robot manual, door locked.")
+	if stage=="arm_mast":
+		_need(errors,_equipment("arm_mast")!=null,"Set up the arm mast.")
+		return errors
 	if stage in FOOT_STAGES:
 		_foot_stage_errors(errors,stage)
 		errors.append_array(game.equipment.state_gate_errors())
@@ -205,6 +209,11 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,model.milestone("chest_base",BASE_BUILT[stage]),"Finish the chest base floor.")
 			_need(errors,_equipment("chest_lift").manual_state().get("lowered",false),"Lower the chest lift.")
 			for id in MOUNTS:_need(errors,model.assemblies[id].location=="loose" and model.assemblies[id].history.is_empty(),"Put the bare mount bases back in their drawer.")
+		"chest_ribs":
+			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
+			_location(errors,"chest_base","support:chest_lift_bed")
+			_need(errors,model.milestone("chest_base",BASE_BUILT[stage]),"Screw all four cockpit mounts to the chest's floor.")
+			_need(errors,_equipment("chest_lift").manual_state().get("lowered",false),"Lower the chest lift.")
 		"core_shell":
 			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
 			_need(errors,model.assemblies.power_core.location=="loose" and model.assemblies.power_core.history.is_empty(),"Put the narrow keel rail back on its shelf.")
@@ -291,6 +300,7 @@ func complete(stage: String) -> String:
 	if not errors.is_empty():return stage+": "+"; ".join(errors)
 	match stage:
 		"orientation":return _orientation()
+		"arm_mast":return _mast_ready()
 		"foot":return _foot_frame()
 		"actuator":return _foot_core()
 		"foot_drives":return _foot_drives()
@@ -310,6 +320,7 @@ func complete(stage: String) -> String:
 		"chest_base_legs":return _base_up_to("legs")
 		"chest_base_floor":return _base_floor()
 		"chest_mounts":return _chest_mounts()
+		"chest_ribs":return _chest_grown("ribbed",true)
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()
 		"core":return _core()
@@ -334,11 +345,26 @@ func complete(stage: String) -> String:
 		"left_calf":return _leg_build("left",true)
 	return stage+": No completion is defined for the last stage."
 
+## The standalone stage has no manual work. Check the empty rig at its stop.
+func _mast_ready() -> String:
+	var mast = _equipment("arm_mast")
+	if mast.capture()!=mast.HOME:return "Lower the mast and open the jaws"
+	return mast.blocked_reason
+
 ## Runs earlier stages from a fresh workshop, yielding between their commands.
 func run_to(stage: String, progress: Callable = Callable()) -> String:
-	if stage not in stages():return "Unknown stage: "+stage
+	if stage not in ALL:return "Unknown stage: "+stage
 	var fresh=stage_errors(stages()[0])
 	if not fresh.is_empty():return "Fresh workshop required: "+"; ".join(fresh)
+	if stage=="arm_mast":
+		if progress.is_valid():progress.call(TITLES.orientation)
+		var error := complete("orientation")
+		if not error.is_empty():return error
+		var mast = preload("res://scripts/arm_mast.gd")
+		if progress.is_valid():progress.call(TITLES[stage])
+		mast.install(game)
+		game.player_controller.arrive(mast.JAWS,_equipment(stage).kit.grip_point("jaws"))
+		return complete(stage)
 	for s in stages():
 		if progress.is_valid():progress.call(TITLES[s])
 		var errors=stage_errors(s)
@@ -699,8 +725,13 @@ func _chest_mounts() -> String:
 			error=_mount_cylinder(id,"chest_base",id.trim_prefix("chest_"))
 			if not error.is_empty():return error
 		_fill("chest_base",game.runtime.definition("chest_base").milestones.mounted.filter(func(sid):return sid not in MOUNTS))
-	if not game.model.milestone("chest_base","mounted"):return "chest_base: the supplied cockpit mounts are incomplete."
-	return _pass_base_over()
+	return "" if game.model.milestone("chest_base","mounted") else "chest_base: the supplied cockpit mounts are incomplete."
+
+## The skeleton as far as `milestone`, on the lowered base. The last of these stages passes the chest over.
+func _chest_grown(milestone: String, last := false) -> String:
+	_fill("chest_base",game.runtime.definition("chest_base").milestones[milestone])
+	if not game.model.milestone("chest_base",milestone):return "chest_base: the supplied skeleton is incomplete."
+	return _pass_base_over() if last else ""
 
 ## The robot still gets its prepared chest, so later stages go on without the base: it leaves
 ## the lift, which goes up again empty, and the manual and the crane pass it over.
@@ -1058,9 +1089,11 @@ func hang_armour(side: String) -> String:
 	for task in tasks:
 		if tasks[task].owner!=owner or tasks[task].slot.is_empty() or game.model.slot_definition(owner,tasks[task].slot).get("access_policy","")!="mounted" or not str(game.model.assemblies[owner].slots[tasks[task].slot]).is_empty():continue
 		var error: String=_transfer(task)
+		# Its screws go in from the lower front, shut again.
+		if error.is_empty() and tasks[task].has("needs_front"):error=_park()
 		if not error.is_empty():return owner+" "+task+": "+error
 		_fill(owner,hand_slots(owner,true))
-		error=_park()
+		if not tasks[task].has("needs_front"):error=_park()
 		if not error.is_empty():return owner+" "+task+": "+error
 	return "" if game.model.milestone(owner,"gantry_armour") else owner+": its gantry armour is not complete."
 

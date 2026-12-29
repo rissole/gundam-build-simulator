@@ -40,7 +40,7 @@ static func module_states(stage: String) -> Dictionary:
 		var here: bool = s.id == stage
 		for module in s.modules:result[module] = "active" if here else "done"
 		if here:break
-	if stage.is_empty():
+	if stage.is_empty() or Stages.info(stage).get("standalone",false):
 		for module in result:result[module] = "later"
 	elif stage == Stages.ALL.back():
 		for module in result:result[module] = "done"

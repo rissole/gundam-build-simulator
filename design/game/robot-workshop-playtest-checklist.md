@@ -116,6 +116,30 @@ About 30 minutes in the browser, new player, trackpad, to roughly halfway throug
 - **Finale:** the crane breaks and the player places the head by hand. Overlaps the parked "robot puts its own head on" ([list](rig-redesign/controls.md#set-pieces-are-construction-steps)). Parked.
 - **Rope for the upper sections:** finish later. **Automation:** later; the first version stays fully manual.
 
+## Left front thigh armour, 2026-12-29
+
+The left leg's last armour goes on at the gantry: both front brackets by hand from the front deck, then the front
+plate by the ridden crane, and its screws from the deck again. Real input in tests; not played yet.
+
+- [x] **The beam braces on the leg rig changed, on both legs: accepted by the user, 30 Dec 2026.** On the hanging leg they stay locked, and
+  there the old brace ran through the new front brackets: 88 mm of its 56 mm bar inside each. The new one is slimmer and stays below them. Its
+  handle slides 24 cm (was 64), sits 31.5 cm nearer the middle of the leg and 11 cm closer to its front, parks 4 cm further up
+  the leg and locks 36 cm lower down.
+  - **Load:** "Left-leg construction" (`./play.command -- --stage=left_leg_build`). **Go to:** STEP 12 OF 58, "Fasten the Upper-leg beam flange", after its four bolts. **Judge:** do you accept the new brace?
+- [ ] **Load:** "Left-leg docking" (`./play.command -- --stage=left_leg_dock`). **Go to:** STEP 14 OF 25, "Outer front thigh bracket". **Judge:** the two lower bolts are reached crouched. Does the prompt "Crouch" tell you in time?
+- [ ] **Load:** the same. **Go to:** STEP 23 OF 25, "Deliver the Front thigh plate". **Judge:** is it clear that the lower gantry opens first, before you call the crane?
+- [ ] **Load:** the same. **Go to:** STEP 24 OF 25, "Fasten the Front thigh plate". **Judge:** six of the eight screws go in crouched. Too much of it?
+
+Text, new:
+
+- "Crouch", where the prompt or a refused click said "Get closer" or "Can't see from here" though crouching on that spot was enough. Everywhere in
+  the game, not only here.
+- With the plate in its place and the magnets on, closing the lower gantry: "Move the front thigh plate" → "Release the magnets".
+- Pages "Outer front thigh bracket" (Bolt the outer bracket to the front of the upper-leg beam.), "Inner front thigh bracket" (Bolt the inner
+  bracket to the front of the upper-leg beam.), "Deliver the Front thigh plate" (Crane LG-200 from its stand onto both front brackets.), "Fasten the
+  Front thigh plate" (Fit a washer and a captive screw in each hole.). Both bracket pages ask for the lower gantry's "Close" while it is open.
+- Parts LG-260-A Outer front thigh bracket, LG-260-B Inner front thigh bracket, LG-200 Front thigh plate; place "Front thigh plate stand".
+
 ## The waist's parts, 2026-12-30
 
 Real models for the waist's 27 kinds of parts, in the hall, the manual, on the cards and in your hand. **Load** "Hip waist" (`./play.command -- --stage=hip_waist`).
@@ -697,6 +721,31 @@ Review changes
 - Track beams · new “Angle the hoist between the rear feet for the rear beams.”
 - Send it down · “Lower the lift: the floor over your head becomes the one you stand on.” → “Lower the chest floor into the pit.”
 - New prompts include “Step clear of the chest base.”, “Look for the part on its shelf.”, “Load the part on the parts trolley.”, “Unhook the ….”, “Unhook the … first.” and “Pump the … clear, or unhook it.” (previously “Pump the … off the floor, or unhook it.”)
+
+## Ribs and spine — 2026-12-29
+
+The chest grows up from its lowered floor: 80 pieces on 11 pages, by hoist, crane, parts trolley and hand. You stand on the chest's own floor. The
+rib feet, the knees and the spine's head ride on the trolley to the hoist; the five crane loads come from row A of the chest rack. Not played.
+
+All items: **Load** "Ribs and spine" (`./play.command -- --stage=chest_ribs`).
+
+- [ ] **Go to** RIBS AND SPINE · STEP 1 OF 11, "Rib feet": it shows as soon as the stage loads. **Judge:** is it plain that the foot goes by trolley first and by hoist then?
+- [ ] **Go to** STEP 2 OF 11, "First header half". **Judge:** is the crane's way down behind the chest easy to judge from the platform?
+- [ ] **Go to** STEP 5 OF 11, "Rib knees". **Judge:** do the ribs look like something that will carry the shoulders?
+- [ ] **Go to** STEP 8 OF 11, "Spine foot", the row "Fly clear of the chest lift". **Judge:** is it plain why the hook has to go, and where to?
+- [ ] **Go to** STEP 9 OF 11, "First column side". **Judge:** is there room to work behind the chest, with the trolley there too?
+
+New text, to object to in play: stage and chapter "Ribs and spine", "Build the chest's ribs and spine up from its floor, with the hoist, the crane and
+the parts trolley."; every title and goal in `PAGES` of `game/workshop/tools/chest_frame.py`, such as "Leaning ribs", "Lower a knee into each channel
+with the floor hoist and screw it on."; crane loads "First header half", "Second header half", "First rear fork", "Second rear fork", "Spine foot";
+refusal "Go round the pit" when the hoist or the trolley is pushed over the lowered chest (was "Raise the chest lift" there); the crane says "Lower the
+chest lift" for these loads while the chest is up; the lift says "Raise the crane" while the hook hangs over the chest; the manual's row "Crane: Fly clear
+of the chest lift" (new); the floor hoist pushed against the crane says "Move the crane" (was "Blocked by the crane platform"); a long part turned on the
+hoist's hook where it has no room says "No room to turn" (new; before, it turned into what stood there); "Unhook" with a part in the hands says "Hands
+full" (new; before, it let go). "Step back" where a part sliding off or onto the parts trolley would meet you, in every stage (new; before, it went through
+you). "Wrong side" at a left one's place with the right one on the hook (was "Use the parts trolley"), and at one of two alike with the other's part on it
+(was "Other side"). STEP 10 "Column head": "Lower the spine's head into the side with the floor hoist. Secure the head and both rungs." (was "... and screw
+all three on.").
 
 ## Cockpit mounts — 2026-12-29
 
@@ -1518,7 +1567,8 @@ wording changed. Checked headlessly; not seen in play.
 - [ ] Hook the beam and ride it: the near magnet lands in the window on the
   beam's front.
 - [ ] Slide the beam flange braces home: the sliding pads now press on the beam's
-  front face. The handles, strokes and locks are as before.
+  front face. On 2026-12-29 the left and right leg's beam braces were made slimmer and shorter, see
+  [Left front thigh armour](#left-front-thigh-armour-2026-12-29).
 - [ ] Fit the four flange bolts: can you see and reach them beside the beam's foot?
 - [ ] Fit the hip cylinders at docking. Each now sits turned about its own length
   so its eyes face the pins; are the lower pins and the neutral locks as easy to
@@ -1642,8 +1692,7 @@ supplied), and the outer plate is ridden in and screwed on by real input. Not
 yet played by a person.
 
 - [ ] **Still appears at docking**, and what each waits for:
-  - LG-200 thigh front: a lower front standing place at the gantry, or a split plate.
-  - LG-260-A/B front outriggers: the beam's brace, which must stay locked while the leg moves, runs through them.
+  - LG-200 thigh front and LG-260-A/B front brackets: fitted by hand and by crane on the left leg since 2026-12-29, see [Left front thigh armour](#left-front-thigh-armour-2026-12-29).
   - Knee: see [Left knee armour](#left-knee-armour--2026-12-24).
   - Calf plates (LG-4xx): not looked at yet; the calf stays and the shroud's cradle have no model.
   - The whole right leg: waits until the left is settled.
@@ -6276,3 +6325,43 @@ The pauldron route's tightest clearance is about 1 mm at seating.
 | 2026-10-25 | Hip assembly delivery | The four gantry hold-down grips could not be seen from the rear deck. Each grip was a 12 cm block centred inside its post, so one grip hid the other, and the Use prompt never appeared because the aim point was inside that solid. The forward grip now sticks outboard of the post and the rear grip reaches back toward the deck; aiming at the grip shows Close gantry hold-down jaw. Re-check from the 8.4 m rear hip deck before detaching the crane. | Blocking |
 
 Mechanical test passes are separate from these playtest results.
+
+
+## Arm mast direction cues · AI5
+
+Load **Arm mast** (`./play.command -- --stage=arm_mast`), chapter **Arm mast**.
+On **STEP 4 OF 17 · Empty cart** and **STEP 15 OF 17 · Cart return**, “Push” → “Pull”.
+On **STEP 10 OF 17 · Elbow axles**, catcher “Slide” → “Lift”.
+On **STEP 11 OF 17 · Elbow hold** and **STEP 17 OF 17 · Hold return**, the held drawer changes “Hold E” → “S” for Pull and “W” for Push.
+The prompts now use the shared “Hands full” refusal for all mast grips and “Path blocked” for an unsafe axle lift.
+
+- **STEP 3 OF 17 · First lift** and **STEP 7 OF 17 · Second lift**. Held chain “Hold E Haul” → “S Haul”. Is the pulling strand clear before moving?
+- **STEP 9 OF 17 · Gear mesh**. Does each reversal show which way to pump?
+- **STEP 10 OF 17 · Elbow axles**. Can you see which way to wind the press before turning?
+- **STEP 14 OF 17 · Trial bend** and **STEP 16 OF 17 · Forearm**. Is the wheel direction clear at each stop?
+
+## Arm mast standalone manual · AI4
+
+Load **Arm mast** (`./play.command -- --stage=arm_mast`). New pages in chapter **Arm mast**, in order. The first appears on load. Tab folds the panel and M opens the chapter. Player feedback is open.
+
+| Row | Page | New goal | Judge |
+|---|---|---|---|
+| Setup | STEP 1 OF 17 · Upper bone | Push the loaded cart to the mast. | Can you find the loaded bar? |
+| Setup | STEP 2 OF 17 · Shoulder ball | Pull the jaw handle down to lock the ball. | Is the pull direction clear? |
+| Setup | STEP 3 OF 17 · First lift | Pull the mast chain to raise the upper bone. | Can you see the bone tip upright? |
+| Setup | STEP 4 OF 17 · Empty cart | Walk the cart back to the bay. | Is the return route clear? |
+| Setup | STEP 5 OF 17 · Trestles | Move both trestles to the tool rest. | Can you find both rests? |
+| Setup | STEP 6 OF 17 · Forearm supports | Fit the V post, heel post and axle catcher. | Is the fitting order clear? |
+| Setup | STEP 7 OF 17 · Second lift | Pull the mast chain to elbow height. | Does the second stop make sense? |
+| a | STEP 8 OF 17 · Forearm cart | Push the forearm cart to the stop. | Can you see the hooks engage? |
+| b | STEP 9 OF 17 · Gear mesh | Pump the cart bar down and back six times. | Can you count the six strokes? |
+| c | STEP 10 OF 17 · Elbow axles | Lift the catcher, lift the draw screw and turn the press wheel for each axle. | Is the guided tool return clear? |
+| d | STEP 11 OF 17 · Elbow hold | Pull the elbow hold out by walking backwards. | Does walking back feel natural? |
+| e | STEP 12 OF 17 · Drum shoes | Push both shoes onto the elbow drums. | Can you see both pins seat? |
+| f | STEP 13 OF 17 · Cart posts | Lower the cart posts with the bar button. | Can you find the release button? |
+| g | STEP 14 OF 17 · Trial bend | Turn the elbow wheel to 70° and back. | Is the reversal clear? |
+| h | STEP 15 OF 17 · Cart return | Walk the cart back to the bay. | Can you see the cart clear the wrist? |
+| i | STEP 16 OF 17 · Forearm | Turn the elbow wheel until the forearm hangs straight. | Is the straight stop clear? |
+| j | STEP 17 OF 17 · Hold return | Lift each pin and pull the shoe clear. Walk the elbow hold home. | Can you tell when to push the hold home? |
+
+Refusals changed in this stage. “Plug both oil hoses in first.” → “Connect both oil hoses”, “Haul the arm to the top first.” → “Raise the arm fully”, “Close the jaw handle first.” → “Close the jaws”, “Parked” → “Cart parked”, “Blocked” → “Path blocked”, “Posts moving” → “Still moving”. Oil operation remains unavailable in this trial.

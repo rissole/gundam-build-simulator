@@ -52,7 +52,10 @@ FOOT_STORES = {"right_foot": at("right_foot")}
 # (X, Z of a foot root, as FOOT_STORES). Both stand in the staging area north
 # of the Foot Bay (reorganise 2026-12-22), the rest south of the store, so
 # both trips to the foot rig are short.
-PALLET_REST = at("right_foot", 0, 4.2)
+# The rest is one frame with the store: its two rails run on to the store's legs
+# (floor budget, 2026-12-29). The crane lowers the pallet past the store's pallet, so
+# half a metre stays between their ends (audit).
+PALLET_REST = at("right_foot", 0, 4.01)
 PALLET_REST_TOP = .30
 # Pad (stand and rest) centres under a pallet, in its sole frame (x, z): clear
 # of the centre opening, 1.2 m either side of the pallet's centre.
@@ -75,13 +78,14 @@ assert zones.ANCHORS["foot"][0] == LIMB_X, "the foot dispatch stands on the limb
 # pallet's rest are in staging.
 FOOT_BAY = (*at("foot", -5.25, -3.4), *at("foot", 10.85, 3.1))
 FOOT_BAY = (FOOT_BAY[0], FOOT_BAY[2], FOOT_BAY[1], FOOT_BAY[3])
-# Ankle cradle rack (FA-103-L's four feet on 0.3 m posts): west of the kit
-# table, inside the Foot Bay, out of the jig sweep and off the carrier route,
-# with a walkway to the kit table. The C01 ride hangs its platform 3.75 m west
-# of the hook: at the pickup it stands on clear floor north of the hip's
-# heavy-part rack (z 3.68), and at the landing beside the jig it stays south of
-# this rack. Frame (x, z) of the cradle on the rack, its FA-01 origin.
-CRADLE_PAD = at("foot", -4.55, -2.4)
+# Ankle cradle rack (FA-103-L's four feet on 0.3 m posts): against the west side
+# of the kit table, one island with it (floor budget, 2026-12-29), inside the
+# Foot Bay, out of the jig sweep and off the carrier route. The table is worked
+# from its other side. The C01 ride hangs its platform 3.9 m west of the hook:
+# at the pickup it stands on clear floor north of the hip's heavy parts, and at
+# the landing beside the jig it stays south of this rack. Frame (x, z) of the
+# cradle on the rack, its FA-01 origin.
+CRADLE_PAD = at("foot", -3.68, -2.4)
 # The leg members' racks: how far each stands from X (left, right), and the right
 # ones right_z beyond. The knee forks are 1.6 m wide with their thigh lugs and
 # lift straight up past their neighbours' braces and handles; the right one stays
@@ -216,7 +220,7 @@ DEEP_AISLES = {
  "hip_1": dict(id="core_shell", title="Core shell", codes="PC", colour=core_storage.COLOUR, west=core_storage.STOCK["3W"][1], east=[]),
  "limbs_torso": dict(id="legs", title="Legs", codes="LG", colour=LEGS_COLOUR,
      west=[("L",["LG-444","LG-460-A"]),("X",["LG-503-L","LG-510"]),("X",["LG-506-B","LG-480"]),*leg_engine_storage.LEGS],
-     east=[("L",["LG-250-L","LG-255"]),("L",["LG-501-L","LG-230"]),("c",["LG-502-A","LG-502-B","LG-506-A","LG-520-A","LG-520-B","LG-520-C"]),("X",["LG-504","LG-511"]),("d",["LG-H12230",None,None]),("L",["LG-244-L","LG-430"]),("L",["LG-470",None])]),
+     east=[("L",["LG-250-L","LG-255"]),("L",["LG-501-L","LG-230"]),("c",["LG-502-A","LG-502-B","LG-506-A","LG-520-A","LG-520-B","LG-520-C"]),("X",["LG-504","LG-511"]),("d",["LG-H12230",None,None]),("L",["LG-244-L","LG-430"]),("L",["LG-470",None])], back=[("X",["LG-260-A","LG-260-B"])]),
  # The chest's screws and frame (chest_storage.py), its end wall too.
  "head": chest_storage.deep(),
 }
@@ -607,7 +611,8 @@ def parts_hall():
         # hangs between both, centred on the bench, while neither stand holds
         # anything. Its sphere clears the pads: top 0.80 + pad 0.05 + 0.80.
         span = dict(id=f"bench_{n}_span", x=round(x0+1.3,3), z=round(z0+.4,3), y=1.65, radius=.8)
-        return dict(id=f"bench_{n}", title=f"Workbench {n}", x0=x0, x1=round(x0+2.6,3),
+        reach = BENCH_REACH.get(n, 0)
+        return dict(id=f"bench_{n}", title=f"Workbench {n}", x0=x0, x1=round(x0+2.6+reach,3), **(dict(reach=reach) if reach else {}),
                     z0=z0, z1=round(z0+.8,3), top=.8, stations=stations, span=span)
 
     # All four benches stand in the Foot Bay east of the jig, in two rows: the
@@ -671,7 +676,10 @@ FOOT_KIT_ROTATIONS = {
 # Benches (x0, z0) in the Foot Bay east of the jig, from the foot anchor: 3 and
 # 4 side by side in the north row, 2 and 1 in the south row, each worker's
 # metre to the south.
-BENCHES = {3: at("foot", 3.9, -3.25), 4: at("foot", 6.5, -3.25), 2: at("foot", 3.9, -.6), 1: at("foot", 6.5, -.6)}
+BENCHES = {3: at("foot", 2.99, -3.25), 4: at("foot", 5.59, -3.25), 2: at("foot", 3.9, -.6), 1: at("foot", 6.5, -.6)}
+# Workbench 4's worktop and end leg reach this much further east than the others', up to the hand
+# bench where it waits (floor budget, 2026-12-29). Its stands and long hold stay where they are.
+BENCH_REACH = {4: .115}
 
 
 def kit_modules(families, slots=FOOT_KIT_SLOTS, cabinet=CABINET):
@@ -808,6 +816,11 @@ def floor_hoist():
                        "ch-111": dict(kg=stock["ch-111"]["kg"], normal=[0, 1, 0], eyes=[[0, .475, 0]], pin=.085),
                        "ch-120-r": dict(kg=stock["ch-120-r"]["kg"], normal=[0, 1, 0], eyes=[[0, .055, 0]]),
                        "ch-120-l": dict(kg=stock["ch-120-l"]["kg"], normal=[0, 1, 0], eyes=[[0, .055, 0]]),
+                       # The ribs' feet and knees and the spine's head: their eyes stand on the spigots and tongues.
+                       "ch-201": dict(kg=stock["ch-201"]["kg"], normal=[0, 1, 0], eyes=[[.0514, .335, 0]]),
+                       "ch-204-r": dict(kg=stock["ch-204-r"]["kg"], normal=[0, 1, 0], eyes=[[.0112, .275, 0]]),
+                       "ch-204-l": dict(kg=stock["ch-204-l"]["kg"], normal=[0, 1, 0], eyes=[[-.0112, .275, 0]]),
+                       "ch-214": dict(kg=stock["ch-214"]["kg"], normal=[0, 1, 0], eyes=[[-.15, .14, -.02], [.15, .14, -.02]]),
                        "ch-363": dict(kg=172, normal=[0, 1, 0], eyes=[[-.192, .0125, .0125], [.192, .0125, .0125]]),
                        "ch-367-l": dict(kg=148, normal=[0, 1, 0], eyes=[[0, .34, -.16], [0, .34, .224]]),
                        "ch-367-r": dict(kg=148, normal=[0, 1, 0], eyes=[[0, .34, -.16], [0, .34, .224]])})
@@ -899,6 +912,8 @@ def contract():
         foot_storage={owner:pose([x,2,z]) for owner,(x,z) in FOOT_STORES.items()},
         # Empty pallet #1's sole frame on its rest (underside on the pad tops).
         pallet_rest=pose([PALLET_REST[0],r(PALLET_REST_TOP+.152),r(PALLET_REST[1]+.7)]),
+        # Its rails: from the face of the store's legs to 0.20 past the last pads.
+        pallet_rest_rails=[r(FOOT_STORES["right_foot"][1]+.7+PALLET_PADS[2][1]+.06),r(PALLET_REST[1]+.7+PALLET_PADS[2][1]+.2)],
         chest_storage=pose([STORAGE["chest"][0],.85,STORAGE["chest"][1]]),
         core_storage=pose([STORAGE["core"][0],1.3,STORAGE["core"][1]]),
         backpack_storage=pose([STORAGE["backpack"][0],.85,STORAGE["backpack"][1]]),
@@ -1635,6 +1650,9 @@ def audit(data):
         assert -half_x<=lo[0] and hi[0]<=half_x and centre-half_z<=lo[2] and hi[2]<=centre+half_z, ("pallet plate", u)
     for x,z in PALLET_PADS:
         assert abs(x)<half_x and centre-half_z<z<centre+half_z, ("pallet pad", x, z)
+    # The crane lowers the empty pallet past the right foot's, end to end.
+    apart=PALLET_REST[1]-FOOT_STORES["right_foot"][1]-pallet["length"]
+    assert apart>=.5, ("empty pallet comes down too near the right foot's", apart)
     ids=[record["id"] for record in data["solids"]]
     assert len(ids)==len(set(ids)), "Duplicate geometry identity"
     for record in data["solids"]:
@@ -1890,6 +1908,12 @@ def cradle_task(data, carrier, park):
     receiver=pose([r(home[0]+node[0]),r(home[1]+node[1]-.8),r(home[2]+node[2]+.7)])
     source=pose([CRADLE_PAD[0],.68,CRADLE_PAD[1]])
     points,contacts=cradle_points()
+    # A low beam from the posts to the kit table's stretcher (foot_cradle_look.gd
+    # `_kit_table`: 0.02 m inside the top's edge): no slot is left between them
+    # once the cradle has flown.
+    west=r(CRADLE_PAD[0]+contacts[0][0]-.1);table=foot_jig(data)["kit_table"]
+    east=r(table["center"][0]-table["size"][0]/2+.02)
+    tie=dict(center=[r((west+east)/2),.1,r(CRADLE_PAD[1]+(contacts[0][2]+contacts[1][2])/2)],size=[r(east-west),.2,.16])
     return dict(title="Ankle cradle",load_uid=CRADLE,owner="foot",slot=CRADLE,
         source_support="foot_cradle_pad",support="crane_rigging",receiver_equipment="foot_jig",
         secured=dict(milestone="cradle_secured"),endpoint_ids=["magnet_a","magnet_b"],
@@ -1898,7 +1922,7 @@ def cradle_task(data, carrier, park):
         source_pose=source,receiver_pose=receiver,
         **plan(source["position"],receiver["position"],lift=[up(3.8)],approach=[up(3.8),up(.08),[0,0,0]],order="zx"),
         approach=dict(axis=[0,-1,0],distance=.08),
-        rack_contacts=contacts,rig_clearance=CRADLE_RIG_CLEARANCE,
+        rack_contacts=contacts,rack_ties=[tie],rig_clearance=CRADLE_RIG_CLEARANCE,
         up_y=6.9,console_position=data["crane"]["console"],overhead_y=23.0,park_position=list(park))
 
 
@@ -2007,7 +2031,7 @@ def foot_rig_post(data):
 def foot_bay_audit(layout, data):
     """The Foot Bay tidy (FA-02 identity switch Phase 4): the bays' floor pads
     never overlap; the cradle rack and both foot panels stand inside the Foot
-    Bay, and every gap between them and the kit table is either
+    Bay, the rack closed up to the kit table and every other gap between them
     closed or a walkway the player fits through; and the C01 ride platform
     finds room at the pickup and the landing. Its deck (crane_ride bounds: 1.6
     m square) hangs `offset` west of the beam, which rides over the cradle's
@@ -2031,7 +2055,7 @@ def foot_bay_audit(layout, data):
     assert inside(rack) and rack[1][0]<sweep_x0, ("cradle rack", rack)
     # A gap is closed (no one fits in) or a walkway: the 0.52 m player and margin.
     def passable(g):return g<.05 or g>=WALKWAY
-    assert table[0][0]-rack[1][0]>=.9, ("walkway between the cradle rack and the kit table", rack, table)
+    assert .02<=table[0][0]-rack[1][0]<.05, ("cradle rack against the kit table", rack, table)
     panels={}
     for name,panel,base in [("FOOT JIG",jig["panel"],[[.03,-.95],[.17,.95]])]:
         panels[name]=[[panel[0]+base[0][0],panel[2]+base[0][1]],[panel[0]+base[1][0],panel[2]+base[1][1]]]
@@ -2145,6 +2169,9 @@ def hip_tasks(layout, data, park):
 
 # The thigh plate stands' floor frame: under the plates' lowest edge (author_leg_armour.py FOOT).
 FRAME = dict(height=.12, width=.12)
+# Where the front plate's rail, along the wall, meets the hall's wall column (hangar_shell.gd HangarSteel, x 25.25 to
+# 25.85, z from 9.65): near the wall, clear of the parked leg rig's corner.
+WALL_COLUMN = (25.6, 9.65)
 
 
 # A part lying as it does on the leg rolled rear up (indexed_leg_rail.gd frame).
@@ -2179,6 +2206,7 @@ def armour_tasks(layout, data, park):
                 sweep_rig=True, mate_top_level=True, sign=False, source_pose=pose(source), receiver_pose=pose(seat),
                 approach=dict(axis=[r(-c) for c in _unit(spec["out"][-1])],distance=max(abs(c) for c in spec["out"][-1])),
                 **plan(source,seat,lift=[up(r(travel-source[1]))],approach=[*spec["out"],[0,0,0]],order="lane",lane_z=TRANSFER_LANE["z"]))
+            if "fronts" in spec:task["needs_front"] = spec["fronts"]
             ride.update(side=spec["side"],offset=spec["offset"],deck_y=spec["deck_y"])
             lamps[key] = spec["lamps"]
         elif spec.get("leg_pose") == "rear_up":
@@ -2216,8 +2244,8 @@ def armour_tasks(layout, data, park):
 
 
 def chest_base_tasks(layout, data, park):
-    """The chest base's crane loads (author_chest_build.py `cranes`), from their rack
-    straight down onto the raised chest lift."""
+    """The chest base's and skeleton's crane loads (author_chest_build.py `cranes`), from their rack
+    straight down onto the chest lift, up for the base's own and down for the skeleton's."""
     from crane_routes import plan, up
     build = json.loads((ASSETS / "chest" / "chest-build.json").read_text())
     order = layout["crane"]["order"]
@@ -2237,10 +2265,20 @@ def chest_base_tasks(layout, data, park):
         turn, offset, wait = {"side_beam_1":(35,2.6,[-.15,.035,2.0]),"side_beam_2":(45,2.9,[.02,.035,2.1]),
                               "cross_beam_1":(55,3.3,[.02,.035,2.1]),"cross_beam_2":(50,2.9,[.02,.035,2.1]),"front_floor":(80,2.3,[.02,.035,2.1])}.get(
                                   # The spine's hangs over the walkway south of row A, between the crane's column and the backpack's stand.
-                                  key,(180-math.degrees(math.asin((-10.3-source[0])/2.6)),2.6,[-.15,.035,2.0]))
+                                  key,(180-math.degrees(math.asin(max(-1,(-10.3-source[0])/2.6))),2.6,[-.15,.035,2.0]))
+        # The rider of the header and of the spine foot hangs south of row A, past the backpack's stand, and
+        # behind the lowered chest: (east, south) of the load.
+        beside = {"header_1":(2.15,2.7),"header_2":(.73,2.7),"spine_foot":(1.55,2.27)}.get(key)
+        if beside:turn, offset = math.degrees(math.atan2(beside[0],-beside[1])), r(math.hypot(*beside))
         side = [r(math.sin(math.radians(turn))),0,r(-math.cos(math.radians(turn)))]
-        layout["crane"]["ride"]["routes"][key] = dict(side=side,offset=offset,deck_y=r(.07-source[1]-.05-1.5),boarding_offset=wait,
+        # Lifted below its middle, a load brings the hook and the platform lower: the deck and its hanger stay off the floor.
+        lowest = min(at[1] for at in spec["points"].values())
+        low = lowest-.05 if lowest < 0 else .05
+        layout["crane"]["ride"]["routes"][key] = dict(side=side,offset=offset,deck_y=r(.07-source[1]-low-1.5),boarding_offset=wait,
             pickup_capture=dict(radius=.6,height=1.1),landing_capture=dict(radius=.4,height=r(straight+.35)))
+        if "clear" in spec:  # Its deck on the floor there: the rider steps off.
+            route = layout["crane"]["ride"]["routes"][key]
+            route["clear"] = [spec["clear"][0],r(.035-route["deck_y"]),spec["clear"][1]]
         if key in order:order.remove(key)
         order.insert(order.index("core_store"),key)
     layout["crane"]["aside"] = [spec["task"] for spec in build["cranes"]]  # service_crane.gd _passes_aside
@@ -2251,7 +2289,8 @@ def chest_base_tasks(layout, data, park):
 def _plate_stand_frame(tasks):
     """The thigh plates' posts stand on one low floor frame, so the four are one
     stand: a rail under the hanging leg's plates and a cross rail to the inner
-    plate's nearest post."""
+    plate's nearest post. The front plate's two have a rail of their own,
+    tied to the wall column beside it."""
     posts = lambda key: [[tasks[key]["source_pose"]["position"][k]+at[k] for k in (0,2)] for at in tasks[key]["rack_contacts"]]
     upright = [p for key in ("outer_cheek","rear_inner_plate","rear_outer_plate") for p in posts(key)]
     # The inner plate lies turned, its leg y along the hall's z.
@@ -2264,6 +2303,11 @@ def _plate_stand_frame(tasks):
     tasks["outer_cheek"]["rack_ties"] = [
         dict(center=[r(x), r(y/2), r((front+back)/2)], size=[w, y, r(back-front)]),
         dict(center=[r((x+near[0])/2), r(y/2), r((near[1]+front)/2)], size=[r(x-near[0]), y, w])]
+    x0, z = min(posts("front_plate"))
+    west, front = WALL_COLUMN
+    tasks["front_plate"]["rack_ties"] = [
+        dict(center=[r((x0-w/2+west+w)/2), r(y/2), r(z)], size=[r(west+w-x0+w/2), y, w]),
+        dict(center=[r(west+w/2), r(y/2), r((z+w/2+front)/2)], size=[w, y, r(front-z-w/2)])]
 
 
 # The leg stock's row: each stand's stretch of the shared floor beam (x), end to end.

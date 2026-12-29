@@ -34,6 +34,7 @@ static func material() -> ShaderMaterial:
 
 ## A role, or a kit material by its own name, as a vertex colour.
 static func color(paint: String) -> Color:
+	if paint=="red":return Color(Color("e13823"),CODES[1])
 	var role: String = MATERIALS.get(paint,paint)
 	if not ROLES.has(role):push_error("Rig palette has no "+paint)
 	var spec: Array = ROLES.get(role,ROLES.frame)
