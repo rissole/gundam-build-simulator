@@ -2120,6 +2120,77 @@
    }
   },
   {
+   "id": "mount-half",
+   "title": "The first cockpit mount on its stand, slide and jaws in, the end cap to come",
+   "stage": "chest_mounts",
+   "page": "Flag and end cap",
+   "row": 0,
+   "by": "chest_mount_1",
+   "feet": [
+    0.3,
+    0,
+    0.95
+   ],
+   "look": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mount-stud",
+   "title": "The latch shut on the test stud",
+   "stage": "chest_mounts",
+   "page": "Guide cone",
+   "row": 3,
+   "by": "chest_mount_1",
+   "feet": [
+    0.3,
+    0,
+    0.95
+   ],
+   "look": [
+    0,
+    0.03,
+    0
+   ]
+  },
+  {
+   "id": "mount-shut",
+   "title": "The finished mount on its stand, its latch shut",
+   "stage": "chest_mounts",
+   "page": "Rear right mount",
+   "row": 0,
+   "by": "chest_mount_1",
+   "feet": [
+    0.3,
+    0,
+    0.95
+   ],
+   "look": [
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "id": "mount-chest",
+   "title": "The first cockpit mount screwed to the chest's lowered floor",
+   "stage": "chest_mounts",
+   "page": "Front right mount",
+   "row": 0,
+   "feet": [
+    -5.35,
+    0,
+    10.1
+   ],
+   "look": [
+    -6.58,
+    0.2,
+    10.7
+   ]
+  },
+  {
    "id": "core-shell-bench",
    "title": "Core shell: the heavy module rig as the player comes up to it",
    "stage": "core_shell",
