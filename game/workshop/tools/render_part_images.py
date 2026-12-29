@@ -151,6 +151,10 @@ def model_picture(record):
                     for p in struct.iter_unpack('<3f',geometry.read(count*12))]
         points.extend(vertices)
         color = bytes.fromhex(KIT[material])
+        # As in manual_diagram.gd, lift rubber for thin seals and wiring
+        # that disappear against the dark panel at hotbar scale.
+        if material == 'K.Rubber':
+            color = bytes.fromhex('b4b4bc')
         for i,j,k in struct.iter_unpack('<3i',geometry.read(length*4)):
             a,b,c = vertices[i],vertices[j],vertices[k]
             normal = unit(cross(sub(c,a),sub(b,a)))
@@ -175,8 +179,8 @@ VIEWS = {
     'PV-301': (-.8,-1.5,1), 'PV-320': (.7,-.65,-1.5),
     'PV-312': (2,.55,.6), 'PV-404': (2,.6,.9), 'PV-330': (2,.45,1), 'PV-P40120': (-1,.9,1.7),
     'PV-311': (1.6,.8,1), 'PV-310': (-.8,1.5,-1.4),
-    'LG-220-L': (.4,.6,-2), 'LG-225-L': (.4,.6,2), 'LG-330': (2,.5,.9),
-    'LG-130': (2,.6,1), 'LG-135': (2,.6,1), 'LG-150': (2,.6,1),
+    'LG-220-L': (.4,.6,-2), 'LG-225-L': (.4,.6,2), 'LG-330': (-2,.5,.9),
+    'LG-130': (2,.6,1), 'LG-135': (2,.6,1), 'LG-150': (-2,.6,1),
     **{key: (-2,.7,.8) for key in ('LG-210-L','LG-215-L',
                                     'LG-410-L','LG-415-L','LG-460-A','LG-460-B')},
     **{f'PV-{n}-{side}': (x,1,1.4) for n in (542,552) for side,x in [('L',-2),('R',2)]},
