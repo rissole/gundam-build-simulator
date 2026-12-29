@@ -1,0 +1,181 @@
+extends WorkshopEquipment
+## Standalone empty machine. No arm load or crane interlocks until the cart.
+const Model = preload("res://scripts/arm_mast_model.gd")
+const Kit = preload("res://scripts/rig_kit.gd")
+const Motion = preload("res://scripts/equipment_motion.gd")
+const HEIGHTS = [.99,3.0,4.5,7.8]
+const HOME = {"height":.99,"phase":0.0,"closed":false}
+const STAND = Vector3(21.05,.04,-6.68)
+const JAWS = Vector3(21.67,.04,-4.28)
+var kit := RigControls.new()
+var rig := Model.new()
+var height := .99
+var phase := 0.0
+var closed := false
+var moving := false
+var rate := 0.0
+var stopped := false
+const LIFT_RATE := .79 # Peak m/s, averaging .5 through the kit’s hand-over-hand cycle.
+
+static func install(workshop: Node) -> void:
+	var mast := new()
+	workshop.add_child(mast)
+	mast.setup(workshop)
+	workshop.equipment.register(mast)
+
+func setup(workshop: Node) -> void:
+	game = workshop
+	equipment_id = "arm_mast"
+	name = "ArmMast"
+	global_transform = Transform3D(Basis(Vector3.UP,PI),Vector3(23.29,0,-4.78))
+	_stow()
+	add_child(kit)
+	kit.setup(game,self)
+	add_child(rig)
+	rig.build()
+	rig.pose(height,phase,_caught())
+	kit.add({"id":"chain","type":"chain","label":"Mast chain","mount":self,
+		"at":Vector3(1.746,2.52,1.655),"basis":Basis(Vector3.FORWARD,Vector3.UP,Vector3.RIGHT),
+		"lamp":Vector3(.70,2.8,1.6),"lamp_normal":Vector3.RIGHT,"side":-1,
+		"drop":1.53,"hands":[.54,1.26],"per_unit":1.65,"hauls":1,"stand":STAND,"radius":.08,
+		"allowed":[rig.strand],"allow_body_hit":true})
+	# Align the kit plate with the underside of the cast outrigger. At the
+	# loading height the throw is horizontal, so close with a downward pull.
+	var mount := rig.head.find_child("Mount_Handle",true,false)
+	kit.add({"id":"jaws","type":"throw","label":"Jaw handle","mount":mount,
+		"at":Kit.at("throw_handle","Handle").origin,"basis":Basis(Vector3.RIGHT,Vector3.DOWN,Vector3.FORWARD),
+		"lamp":true,"stand":JAWS,"radius":.14,"pull_down":true,"allowed":[rig.mobile]})
+	var box := rig.buttons
+	Kit.add(box,"lift_buttons","LiftButtons")
+	var lens := Kit.lens(box,"lift_buttons","Lamp")
+	for id in ["up","down"]:
+		var cap: String = "Cap"+id.capitalize()
+		kit.add({"id":id,"type":"run","label":"Oil "+id.capitalize(),"mount":box,"at":Kit.at("lift_buttons",cap).origin,
+			"pair":"down" if id=="up" else "up","cap":cap,"hand":"Hand"+id.capitalize(),"leash":8.0,
+			"radius":.08,"stand":STAND,"lamp_node":lens if id=="up" else null,"allowed":[rig.fixed]})
+
+func _stow() -> void:
+	var blockout = game.leg_layout.blockout
+	for id in blockout.pieces:
+		if not id.begins_with("right_arm_store_"):continue
+		var piece: Dictionary = blockout.pieces[id]
+		piece.visual.hide()
+		if piece.has("body"):piece.body.collision_layer = 0
+	# The left cassette is in the other bay (x 14.1).
+	var body: PhysicsBody3D = game.runtime.node("right_arm")
+	body.hide()
+	body.collision_layer = 0
+	body.collision_mask = 0
+
+func controls() -> Array[Dictionary]:return kit.controls()
+
+func action_error(action: String) -> String:
+	if game.paused:return Refusal.PAUSED
+	return kit_error(action.trim_prefix("kit:"),0)
+
+func request(action: String) -> String:
+	var error := action_error(action)
+	if not error.is_empty():return error
+	return kit.press(action.trim_prefix("kit:")) if action in ["kit:up","kit:down"] else ""
+
+func kit_way(id: String) -> int:return 1 if id=="up" else -1
+func kit_value(id: String) -> float:return height-.99 if id=="chain" else float(closed)
+func kit_status(_id: String) -> String:return "stop" if stopped else ""
+func kit_at_end(id: String, way: int) -> bool:
+	return id=="chain" and ((way>0 and height==7.8) or (way<0 and height==.99))
+
+func kit_error(id: String, way: int) -> String:
+	match id:
+		"up":return "Plug both oil hoses in first."
+		"down":return "Haul the arm to the top first."
+		"chain":
+			if phase != float(closed):return "Wait for the jaws"
+			if not closed:return "Close the jaw handle first."
+			if kit_at_end(id,way):return "At stop"
+		"jaws":
+			if rate!=0:return "Stop the mast"
+			if phase != float(closed) and blocked_reason.is_empty():return "Wait for the jaws"
+	return ""
+
+func kit_set(_id: String, shut: bool) -> String:
+	closed = shut
+	blocked_reason = ""
+	return ""
+
+func kit_rate(_id: String, value: float) -> void:
+	rate = value
+	if rate==0:
+		stopped = false
+		if moving:
+			moving = false
+			rig.pose(height,phase,_caught())
+
+func _caught() -> bool:
+	return not moving and (height==.99 or is_zero_approx(fposmod(height,.25)))
+
+func kit_lamp(id: String) -> int:
+	if id=="jaws":return int(phase==1)
+	if id!="chain":return -1
+	if not blocked_reason.is_empty():return -1
+	return int(not moving)
+
+func _next_height() -> float:
+	var goal := height
+	for stop in HEIGHTS:
+		if rate>0 and stop>height:
+			return stop
+		if rate<0 and stop<height:goal = stop
+	return goal
+
+func physics(delta: float) -> void:
+	if game.paused:return
+	var next := height
+	var lock := phase
+	if phase!=float(closed):
+		lock = move_toward(phase,float(closed),delta/.85)
+	elif rate!=0:
+		var goal := _next_height()
+		next = move_toward(height,goal,absf(rate)*LIFT_RATE*delta)
+		stopped = next==goal
+	else:return
+	var hit := _sweep(next,lock)
+	blocked_reason = hit.get("error","")
+	if not hit.is_empty():
+		moving = false
+		stopped = rate!=0
+		rig.pose(height,phase,_caught())
+		return
+	motion_obstruction = {}
+	height = next
+	phase = lock
+	moving = not stopped and (rate!=0 or phase!=float(closed))
+	rig.pose(height,phase,_caught())
+
+func _sweep(next: float, lock: float) -> Dictionary:
+	var groups := []
+	for key in rig.members:
+		if height==next and key not in ["left","right"]:continue
+		var frame := func(t: Transform3D) -> Transform3D:
+			return global_transform*Model.frames(lerpf(height,next,t.origin.x),lerpf(phase,lock,t.origin.x))[key]
+		groups.append({"frame":frame,"shapes":rig.members[key]})
+	var samples := maxi(1,ceili(maxf(absf(next-height)*3,absf(lock-phase)*2.5)/.025))
+	return Motion.sweep(self,groups,samples,func(p):return Transform3D(Basis.IDENTITY,Vector3.RIGHT*p),
+		[rig.fixed.get_rid(),rig.mobile.get_rid(),rig.strand.get_rid()])
+
+func saves_in_motion() -> bool:return true
+func capture() -> Dictionary:return {"height":height,"phase":phase,"closed":closed}
+
+static func valid(state: Variant) -> bool:
+	return state is Dictionary and state.get("height") is float and state.height>=.99 and state.height<=7.8 \
+		and state.get("phase") is float and state.phase>=0 and state.phase<=1 and state.get("closed") is bool
+
+func apply(state: Dictionary) -> void:
+	height = state.height
+	phase = state.phase
+	closed = state.closed
+	moving = false
+	rate = 0
+	stopped = false
+	blocked_reason = ""
+	rig.pose(height,phase,_caught())
+	for id in kit.specs:kit._pose_rest(id,true)

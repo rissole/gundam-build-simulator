@@ -78,6 +78,7 @@ func drag(motion: Vector2) -> void:
 
 ## 1 where this throw pulls the bar down, -1 where it pushes it up.
 func _way_down() -> int:
+	if kit.specs[id].get("pull_down",false):return 1 if closing else -1
 	var frame: Basis = record.root.global_basis
 	return 1 if (frame.x.y < frame.y.y) == closing else -1
 

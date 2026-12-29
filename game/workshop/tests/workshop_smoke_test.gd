@@ -33,6 +33,7 @@ func run() -> void:
 	for node in room._hidden:node.visible=room._hidden[node]
 	room._hidden.clear();room._hiding=""
 	expect(game.save != null and not game.save.enabled(),"automated boots never read or write the human save")
+	expect(game.equipment.get_equipment("arm_mast")==null and game.runtime.node("right_arm").is_visible_in_tree() and game.runtime.node("right_arm").collision_layer!=0,"ordinary launch retains the right arm and omits the mast")
 	var braces=game.equipment.get_equipment("joint_restraints")
 	var crane=game.equipment.get_equipment("service_crane")
 	expect(braces.fixtures.size()==12 and braces.fixtures.all(func(fixture):return fixture.node.is_visible_in_tree() and not fixture.locked),"all attached braces start visibly parked on source stock")

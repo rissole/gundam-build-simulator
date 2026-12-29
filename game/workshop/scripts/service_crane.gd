@@ -1277,6 +1277,8 @@ func _waiting(key: String) -> bool:
 
 ## A receiver may hold back starting a delivery without refusing one under way.
 func _start_error(spec: Dictionary) -> String:
+	if spec.load_uid=="right_arm" and game.equipment.get_equipment("arm_mast")!=null:
+		return "Use the arm delivery stage"
 	if spec.get("source_station",false) and _record(game.model,spec.load_uid).location=="station:"+spec.source_support:
 		if not game.model.milestone(spec.load_uid,"ready"):return AssemblyModel.FINISH_ENGINE
 		var crank: Node = game.equipment.get_equipment("engine_crank")

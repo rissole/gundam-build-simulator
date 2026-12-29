@@ -128,7 +128,7 @@ FIXTURE_HANDOVERS = {"left_leg_dock": FIXTURE_JOB + "_late", "backpack": FIXTURE
 
 
 def stage_order() -> list[str]:
-    return [stage["id"] for stage in json.loads((PROJECT / "assets" / "build-stages.json").read_text())["stages"]]
+    return [stage["id"] for stage in json.loads((PROJECT / "assets" / "build-stages.json").read_text())["stages"] if not stage.get("standalone")]
 
 
 def recipe_bases() -> dict[str, str]:

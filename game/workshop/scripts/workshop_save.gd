@@ -5,6 +5,7 @@ extends RefCounted
 ## and where the player stands and looks, and where a build set down stands still.
 ## Anything invalid is deleted: there are no migrations. Pockets are kept; hands, loose
 ## parts and the manual are not.
+const Mast = preload("res://scripts/arm_mast.gd")
 const PATH = "user://workshop-save.json"
 ## Bump to discard every existing save after an incompatible change.
 const FORMAT = 1
@@ -189,6 +190,9 @@ func _check(data: Variant) -> String:
 	var standing: Variant = data.get("standing",{})
 	if not standing is Dictionary or not standing.values().all(PoseCodec.valid_pose):return "standing builds"
 	var fresh: Dictionary = _equipment_snapshot()
+	if data.equipment.has("arm_mast"):
+		if not Mast.valid(data.equipment.arm_mast):return "arm mast position"
+		fresh.arm_mast = Mast.HOME
 	# Saves from before the crane was saved reload it parked, as they did then.
 	if not data.equipment.has("service_crane") and fresh.has("service_crane"):data.equipment.service_crane = fresh.service_crane
 	if not data.equipment.has("parts_trolley") and fresh.has("parts_trolley"):data.equipment.parts_trolley = fresh.parts_trolley
@@ -229,6 +233,9 @@ func _rebuild(equipment: Dictionary) -> void:
 			game.components.place_at_home(id)
 	# Machines that follow the model resync with their restored state.
 	model.changed.emit()
+	if equipment.has("arm_mast") and game.equipment.get_equipment("arm_mast")==null:
+		Mast.install(game)
+		game.equipment.get_equipment("arm_mast").apply(equipment.arm_mast)
 
 func _depth(id: String) -> int:
 	var depth = 0

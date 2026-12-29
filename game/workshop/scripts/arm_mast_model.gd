@@ -12,6 +12,8 @@ var carriage: Node3D
 var head: Node3D
 var buttons: Node3D
 var links: MultiMesh
+## The transforms uploaded to the renderer. Headless Godot has no GPU readback.
+var chain_buffer := PackedFloat32Array()
 var fixed := StaticBody3D.new()
 var strand := StaticBody3D.new()
 var mobile := StaticBody3D.new()
@@ -68,6 +70,7 @@ func build() -> void:
 	links.transform_format = MultiMesh.TRANSFORM_3D
 	links.mesh = Kit.mesh(DIR+"leaf_link","Link")
 	links.instance_count = COUNT*2
+	chain_buffer.resize(links.instance_count*12)
 	chain.multimesh = links
 	add_child(chain)
 	add_child(fixed)
@@ -147,7 +150,18 @@ func _leaf_chain(height: float) -> void:
 	for i in COUNT:
 		var d := .05+.10*i-up
 		var angle := clampf(d/.20,0,PI)
-		var y := 8.66+.20*sin(angle)+minf(d,0)-maxf(d-.20*PI,0)
+		var c := cos(angle)
+		var s := sin(angle)
+		var y := 8.66+.20*s+minf(d,0)-maxf(d-.20*PI,0)
+		# Two 3x4 row-major transforms at each pitch, both turning about -X.
 		for lane in 2:
-			var at := Vector3(-.12+lane*.24,y,1.52+.20*cos(angle))
-			links.set_instance_transform(i*2+lane,Transform3D(Basis(Vector3.RIGHT,-angle),at))
+			var k := (i*2+lane)*12
+			chain_buffer[k] = 1
+			chain_buffer[k+3] = -.12+lane*.24
+			chain_buffer[k+5] = c
+			chain_buffer[k+6] = s
+			chain_buffer[k+7] = y
+			chain_buffer[k+9] = -s
+			chain_buffer[k+10] = c
+			chain_buffer[k+11] = 1.52+.20*c
+	links.buffer = chain_buffer
