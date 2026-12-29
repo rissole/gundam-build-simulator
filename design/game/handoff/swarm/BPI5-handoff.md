@@ -1,12 +1,24 @@
-# BPI4 booster chambers: handoff
+# BPI5 booster chambers: handoff
 
-Worktree `.claude/worktrees/BPI1`, branch `swarm/BPI4`. The chamber rings and the flares are on main. This slice: the flares' follow-ups, then the cooling jacket and the copper liner of both chambers (c5 and c6).
+Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645d65`. Pages c1 to c6 are done (below); c5 and c6 are in review.
 
-## Do this first
+## From c7 to the chamber's end
 
-1. GitHub run 52461340544 on `674c5445` passed, review job included. Only the arrowheads' size and solidity changed after it: read the newest push's run.
-2. The coordinator starts the fresh review. Fix what it finds, then go on to c7.
-3. Open: with empty hands, aiming at the fuel ring's lock hole on the Armour ring page says "Cooling jacket first", the game's usual answer at a later page's hole.
+| Slice | Page | Pieces per chamber | How each gets there | Missing |
+| --- | --- | --- | --- | --- |
+| 1 | c7 Air swirler | 14 | Both rings lie flat on the low bed, where the jacket stood; twelve vanes drop into their slots | Nothing |
+| 1 | c8 Injector | 19 | The finished swirler is lowered in, the plate on it, eighteen injectors screwed in by hand | Nothing |
+| 1 | c9 Igniters | 10 | Seal, cover, six bolts, two igniters | Nothing |
+| 2 | c10 Air casing | 5 | Casing in both hands, two band halves hooked on the lips, two screws draw the band shut | Nothing |
+| 2 | c11 Crossover pipes | 8 | Two seals rolled onto each pipe on the low bed, pipe pushed in, one screw | Nothing |
+| 3 | c12 Mounting ring | 17 | Elbows and leads in the notches, ring over them, guide vanes driven with the mallet | Nothing |
+| 3 | c13 Fuel and hot gas | 12 | Tap and sensor screwed in, nuts and copper rings loose, pipes pushed in, nuts tightened | Nothing |
+| 4 | c14 Main valve | 10 | Valve over the elbow, staple, disc turned by hand, actuator | Nothing |
+| 4 | c15 Turn it over | 16 | Crane turns the chamber, then brings the wedge pair | Both lifting frames and the turn button on the crane ([WB4](../../workshop-upper-body/WB4.md)), six small pads per flare, the flare's two paint marks |
+
+- **Shelves:** every number has its place kept in aisle 8 by WB3's plan. No limit goes up.
+- **Order:** all of chamber 1 first, then chamber 2, which its Swap finishes in one go, as in `chamber.md`. Each slice gets its own stage, so c7 can be played without building c3 to c6, and chamber 2 gets a stage where the Swap shows at once.
+- **Agreed with the coordinator:** "Booster chambers" still starts in the picker and ends on a finished page; the checklist's items get their new stage, step and title in the same commit; the Swap glows on the second chamber when its stage loads. The frames, pads and paint marks for c15 are being modelled. The turn button is ours: the kit's hold button, and say so before slice 4 if the platform's panel has no room.
 
 ## Slice three: pages c5 and c6 of both chambers
 
