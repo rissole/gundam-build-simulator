@@ -45,7 +45,8 @@ func in_its_way(sid: String, uid: String) -> void:
 	var part := func():return trolley.holders[uid].global_position
 	var fits := func():return str(target().get("action","")).begins_with("fit:")
 	stand = Vector3.ZERO
-	expect(await aim_from_floor("the tread from in between",part,fits,[trolley.to_global(Vector3(0,.05,1.0))]) and shown().contains("Step back") and not key_line().contains("Slide in"),"in the tread's way it says to step back: "+shown()+" "+key_line())
+	var between: Vector3=(part.call()+game.components.slot_point(BASE,sid))/2
+	expect(await aim_from_floor("the tread from in between",part,fits,[Vector3(between.x,.05,between.z)]) and shown().contains("Step back") and not key_line().contains("Slide in"),"in the tread's way it says to step back: "+shown()+" "+key_line())
 	driver.tap(KEY_E);await frames(6)
 	expect(not filled(BASE,sid) and game.model.items[uid].location=="trolley","and E leaves it on the deck")
 	stand = Vector3.ZERO
