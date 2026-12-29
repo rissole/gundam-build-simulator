@@ -438,6 +438,9 @@ def chamber(reg, unit, pages):
             slots[uid]["collision_shapes"] = chamber_solids("BP-171",s["position"][1]) if s["family"]=="BP-171" else []
         if s["seat"] in seen:
             slots[uid]["target_offset"] = seen[s["seat"]]
+    band, band_screws = groups["BP-172"], groups["H-08025@band"]
+    for uid in band:
+        slots[uid]["render"] = "separate"         # drawn shut by its screws (scripts/chamber_build.gd)
     apart = {uid:[0,.16,0] for uid in groups["BP-171"]}
     for key, out in (("BP-172",.10),("H-08025@band",.20)):
         for uid in groups[key]:
@@ -473,7 +476,7 @@ def chamber(reg, unit, pages):
     assembly = dict(title="Booster chamber",carry_class="equipment",interaction="components",root_slot=root,
                     frame_source=root,render_groups=True,milestones=dict(lined=[root]+lined,closed=[root]+closed,ready=list(slots)),slots=slots,manual=manual,
                     chamber=dict(jacket="jacket",inner=["jacket","liner","swirler","crossover_1","crossover_2"],locks=locks,
-                                 band=groups["BP-172"],band_screws=groups["H-08025@band"]))
+                                 band=band,band_screws=band_screws))
     return parent,assembly,support
 
 

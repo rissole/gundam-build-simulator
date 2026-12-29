@@ -42,6 +42,9 @@ func clamped() -> bool:
 			if sid.is_empty():return false
 			open.erase(sid)
 	expect(absf(gap()-.008) < .0005,"the band's halves stand off the joint: %.4f"%gap())
+	var band: Array = machine.chambers[FIRST].spec.band
+	var drawn: Array = game.runtime.node(FIRST).get_children().filter(func(child):return child is MeshInstance3D and child.get_meta("slot_id","") in band)
+	expect(drawn.size() == 2 and drawn.all(func(half):return half.has_meta("render_separate") and half.layers != 0),"each half is drawn by itself, so it is seen to move")
 	if not await fits(6):return false
 	await frames(60)
 	expect(gap() < .0001 and sides.size() == 2,"both screws draw it shut, from both sides: %.4f %s"%[gap(),sides.keys()])
