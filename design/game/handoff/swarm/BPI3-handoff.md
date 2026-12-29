@@ -1,13 +1,12 @@
 # BPI3 booster chambers: handoff
 
-Worktree `.claude/worktrees/BPI1`, branch `swarm/BPI3b`. Slice one (the chamber rings) is on main since `2a726aa8`. Slice two (the flares) is built and tested, not reviewed.
+Worktree `.claude/worktrees/BPI1`, branch `swarm/BPI3b`. Slice one (the chamber rings) is on main since `2a726aa8`. Slice two (the flares) is built, tested and up to date with main; not reviewed.
 
 ## Do this first
 
-1. Merge main into `swarm/BPI3b`. The rings' code is the same on both. Expect conflicts in the playtest checklist (the question about the stand's arm moved to STEP 1), this page, and generated files: run their generators again, in the order under slice one.
-2. Push, and read GitHub's run. The last full run, 52425792722 on `9eb4ae67`, failed only `shelf_aim_deep_test`. That is mended: H-10035's drawer hid the inlet elbow from the side, and the count now has the flare's three shelves.
-3. Order the pictures: `look_shots.py photograph --out DIR --only flare-bed flare-screws flare-spokes flare-armour flare-done`. Run 52424331149 drew only `flare-bed` and `flare-done`: the other three asked for a workbench stand, and now have places in the hall.
-4. Tell the coordinator the commit, for a fresh review.
+1. Main is merged in and the last full run on GitHub, 52430683514 on `7db66a42`, passed. Read the run of the newest push.
+2. Look at the five pictures: `look_shots.py photograph --out DIR --only flare-bed flare-screws flare-spokes flare-armour flare-done`.
+3. The coordinator starts the fresh review. Fix what it finds, then go on to c5.
 
 ## Slice one: pages c1 and c2 of both chambers
 
@@ -34,7 +33,7 @@ Worktree `.claude/worktrees/BPI1`, branch `swarm/BPI3b`. Slice one (the chamber 
 ## The left leg's cue cases, split with slice one
 
 - Seven cases instead of eight. `_4` to `_7` start from `left_leg_lugged`, a save made once at page 22 (`tests/kit/stage_recipes.gd`). All 58 pages are in exactly one range.
-- `tests/case_seconds.json` has the times of GitHub run 52421558852. `chamber_bed_test`, `chamber_haul_test` and `cue_booster_chambers` have none yet: `python3 game/workshop/tools/ci_seconds.py <run id>` adds them after a green run.
+- `tests/case_seconds.json` has the times of GitHub run 52430683514 (`ci_seconds.py`).
 
 ## Slice two: pages c3 and c4 of both chambers, on `swarm/BPI3b`
 
@@ -45,6 +44,8 @@ Worktree `.claude/worktrees/BPI1`, branch `swarm/BPI3b`. Slice one (the chamber 
 - Aisle 8: BP-160 and H-10035 in the west drawers (H-10035 to the right, or it hides the inlet elbow from the side), BP-161 in its own rack, BP-159 on the next shelf, BP-158 on the east side.
 - The bed and its stools are WM1's models here too: six of the same stools under each flare, at radius 0.425, where its foot is flat from 0.392 to 0.475. Steel and frame pieces show K.Machined and K.Cast (`author_chamber.py BRIGHT`).
 - Finished work that its bench keeps for a later step offers no "E Carry" (`targeting.gd _done_and_kept`), for every bench.
+  Only the pumps, clamp bands and chamber rings hold finished work so. `pump_swap_test` presses E on a finished pump (nothing) and on a finished pitch actuator (carried).
+- The flare's three shelves add 76 right picks of 84 looks to aisle 8. Looked at one by one, all 273 other shelves answer as on main.
 - Flares aren't stock: they are counted as `parents` of `chamber.json` in `robot_content_test`, `core_parts_test`, `parts_hall_test` and `review_rules.py`. Later parents need nothing more.
 - `chamber_haul_test` walks both wide rings from aisle 8. The parts trolley parks across WB3's way at z -0.22, so the walk goes west at z 0.5.
 
