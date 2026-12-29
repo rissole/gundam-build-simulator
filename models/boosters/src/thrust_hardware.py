@@ -52,6 +52,13 @@ def main():
     seal('OR-038',15,19,3.7,20,20)
     spring(0)
     spring(2.5)
+    # The pipe is bored to 28 and the pump inlet to 66. Match the
+    # installed outer loops to those flats, including the 28-sided inlet.
+    from chamber_hardware import section
+    section('OR-028',12.21,14,3,[20,20,24,20,20,24])
+    section('OR-066',29.76,33,4,[24,24,28,24,24,32])
+    seal('OR-552',270.2,276.2,3,48,48)
+    seal('OR-080',33.5,40,2.6,24,24)
     path = str((ROOT / (NAME+'.blend')).resolve())
     for image in bpy.data.images:
         if image.packed_file:
