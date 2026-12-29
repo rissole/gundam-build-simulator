@@ -421,6 +421,7 @@ func fitted_bays() -> void:
 					"LG-510":decks[1] = .99
 					"LG-330","PC-207":decks[2] = 1.35
 					"LG-320-L","LG-325-L":decks[1] = 1.05
+			if column.has("levels"):decks = column.levels
 			var model: String = {"s":"deck_80","L":"deck_160","X":"deck_240"}[column.type]
 			wanted[model] = []
 			for y in decks:wanted[model].append(Vector3(x,y,0))
