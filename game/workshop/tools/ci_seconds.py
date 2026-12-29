@@ -1,4 +1,4 @@
-"""Writes tests/case_seconds.json from a finished GitHub test run, so the five
+"""Writes tests/case_seconds.json from a finished GitHub test run, so the
 parts are dealt out by how long each case takes there (regression_support.shard_of).
 
     python3 game/workshop/tools/ci_seconds.py <run id>
