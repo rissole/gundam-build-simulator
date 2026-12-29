@@ -28,6 +28,7 @@ for name, hexcode in palette.items():
     mat = D.materials.new('K.' + name)
     mat.diffuse_color = [pow(int(hexcode[i:i+2], 16)/255, 2.2) for i in (0,2,4)] + [1]
     mat.metallic = .12 if name in (T,O,R) else .78 if name in (C,B,S) else .42
+    mat.use_backface_culling = True
     mat.roughness = .23 if name == C else .36 if name in (S,B) else .53
 
     shader = mat.node_tree.nodes.get('Principled BSDF')
@@ -198,16 +199,17 @@ def cradle():
             y = t*580
             cut(rail,drum((x,y,350),141,140,n=48))
             drum((x,y,356),140,72,F,19,5,48)
-            drum((x,y,396),131,8,S,19,2,48)
-            drum((x,y,397),38,6,G,19,1)
+            drum((x,y,396),131,8,S,38,2,48)
+            drum((x,y,395),38,6,G,19,1,48)
             # Holes are on the key centreline, 60 mm apart.
             for d in sides:
                 cut(rail,drum((920*s,t*250+d*30,355),7,100,n=12))
             pad = box((920*s,t*250,395),(92,148,10),S,2,corner=12)
             for d in sides:
                 cut(pad,drum((920*s,t*250+d*30,395),7,20,n=12))
-            box((s*784,t*250,395),(72,136,10),F,2,corner=15)
-            drum((s*784,t*250,400),24,1,S,14,0,20)
+            lug = box((s*784,t*250,395),(72,136,10),F,2,corner=15)
+            cut(lug,drum((s*784,t*250,395),14,30,n=20))
+            drum((s*784,t*250,400.5),24,1,S,14,0,20)
             cut(rail,drum((s*784,t*250,390),14,52,n=20))
             drum((s*784,t*250,380),11,30,G,0,2,12)
         # Inboard load webs keep the cap screws and the service face clear.
@@ -338,10 +340,13 @@ def bearing():
     face = drum((0,0,-325),648,30,S,425,4,96)
     for x,y in circle(550):
         cut(face,drum((x,y,-325),14,50,n=12))
-    drum((0,0,-311),492,2,G,462,0,80)
-    drum((0,0,-311),481,1,B,477,0,80)
+    cut(face,drum((0,0,-310),494,8,G,460,0,80))
+    drum((0,0,-313),492,2,G,462,0,80)
+    drum((0,0,-311.5),481,1,B,477,0,80)
     for x,y in circle(612,4,0):
-        box((x,y,-311),(28,9,1),O,0,Matrix.Rotation(atan2(y,x),4,'Z'))
+        axis = Matrix.Rotation(atan2(y,x),4,'Z')
+        cut(face,box((x,y,-310),(29,10,4),F,0,axis))
+        box((x,y,-311.5),(28,9,1),O,0,axis)
     part('PV-300__001','body')
 
 
@@ -415,10 +420,11 @@ def journals():
             for d in sides:
                 cut(cap,drum((s*860,t*90,d*90),25,60,n=24,axis=X))
                 drum((s*860,t*90,d*90),25,40,F,14,2,24,X)
-        drum((s*879,0,0),104,2,S,48,0,36,X)
-        drum((s*879,0,0),89,2,G,56,0,32,X)
+        cut(cap,drum((s*880,0,0),99,16,n=36,axis=X))
+        drum((s*875,0,0),98,6,S,46,1,36,X)
+        drum((s*879,0,0),84,2,G,61,0,32,X)
         if s<0:
-            drum((-860,0,0),44,40,S,0,2,24,X)
+            drum((-858,0,0),44,36,S,0,2,24,X)
             drum((-878,0,0),25,4,G,0,0,6,X)
         part(f'PV-312__{i:03}')
 
