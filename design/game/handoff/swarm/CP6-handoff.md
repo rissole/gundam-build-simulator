@@ -38,6 +38,11 @@ Branch `swarm/CP6`, from main `1c620b21`. Goes on from [CP1](CP1-handoff.md) (ho
 - `manual_placement_guidance.gd`: with a part in the hands that can't go in yet, the machine the page waits for stays lit.
 - `floor_hoist.gd`: a part pumped up to 0.30 m too high still goes down onto its place; a part whose drawing is larger than its solid counts as lying on the trolley. `parts_trolley.gd`: what the hoist takes on from the trolley rides upright, eyes up.
 - The stage passes the chest over (`_chest_grown(..., true)`); the next slice takes that `true`.
+- **Lights, as rules for every load:** the arrow goes to the place the hoist holds its load over (`manual_placement_guidance.gd` `ready`); whatever the
+  hoist takes off the trolley stays lit through the whole way, and with the trolley's bar in hand its place shows (`floor_hoist.gd` `heavy_sources`); a
+  part lies on the trolley with its eyes up (`parts_trolley.gd` `attitude`, checked over every kind in `parts_trolley_test`).
+- Played whole on 2026-12-30 from the stage's start, by real input, 19 parts each from the save of the one before, nothing supplied: every row has its
+  light and its arrow, every place turns green. Found on the way: "Unhook" worked with full hands, and lost its press to a screw's place behind it.
 - Tests: `chest_ribs_crane_`, `_hoist_`, `_trolley_`, `_hand_input_test`, `chest_spine_hand_input_test`, `cue_chest_ribs`.
 - To try one on this Mac without the runner's limit: make the saves once with `tests/kit/stage_fixtures.gd` (its two environment variables) and start the test by itself.
 

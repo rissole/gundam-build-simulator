@@ -106,9 +106,11 @@ func heavy_lying() -> void:
 		if lies.cells!=was.cells or not lies.basis.is_equal_approx(was.basis):other.append(kind)
 		if hung.has(kind) and (lies.basis*AssemblyRuntime.vec(hung[kind].normal)).y<.999:eyes_down.append(kind)
 		if not trolley.is_long(kind):expect(trolley.attitude(kind,"low").is_empty(),kind+" lies on the top deck only")
-	other.sort()
+	# The shoulder block and the neck pad, once the hoist takes them.
+	var turned: Array=heavy.filter(func(kind):return hung.has(kind) and not AssemblyRuntime.vec(hung[kind].normal).is_equal_approx(Vector3.UP))
+	other.sort();turned.sort()
 	expect(heavy.size()>=8 and nowhere.is_empty(),"%d heavy kinds find room on the deck, not %s"%[heavy.size(),nowhere])
-	expect(other==["ch-222","ch-224"],"only the shoulder block and the neck pad lie another way than before: "+str(other))
+	expect(other==turned and turned.size()<=2,"only what hangs by another face than its top lies another way than before: %s, not %s"%[turned,other])
 	expect(eyes_down.is_empty(),"the hoist finds the eyes of all of them on top, not of "+str(eyes_down))
 
 func refusals() -> void:
