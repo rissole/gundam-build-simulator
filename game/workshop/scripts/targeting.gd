@@ -734,11 +734,11 @@ func present_target(access_error: String) -> void:
 			caption = game.build_label(game.target.build)
 			# Only the exception is named: a finished assembly needs no label.
 			detail = "" if game.build_finished(game.target.build) or game.model.bare_piece(game.target.build) else "Unfinished"
-			if not game.model.hands_occupied():
+			if game.model.hands_occupied():detail = Refusal.HANDS_FULL
+			elif not _done_and_kept(game.target.build):
 				action_key = "E"
 				action_label = "Carry"
 				usable = true
-			else:detail = Refusal.HANDS_FULL
 		"loose":
 			pickup_target = true
 			caption = game.components.title(game.model.items[game.target.uid].kind)
@@ -786,6 +786,10 @@ func present_target(access_error: String) -> void:
 	refusal = "" if usable else detail
 	refusal_way = Refusal.way(refusal)
 	game.hud.present_target(caption,action_key,action_label,game.camera.unproject_position(presentation_point),usable)
+
+## Finished, and its bench keeps it for a later step: there is nothing left to say or do about it.
+func _done_and_kept(build: String) -> bool:
+	return game.build_finished(build) and game.get("equipment") is EquipmentRegistry and not game.equipment.busy_reason("build:"+build).is_empty()
 
 ## A refusal on the prompt that names a control lights it (manual_control_guidance.gd).
 func _heed(refusal: String) -> void:

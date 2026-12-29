@@ -30,10 +30,10 @@ func check_bed() -> void:
 	var world: Node3D=game.leg_layout.blockout
 	var boxes: Array=world.pieces.values().filter(func(piece):return piece.spec.id.begins_with("chamber_"))
 	var models: Array=world.spec.models.filter(func(entry):return entry.model=="bed_stool")
-	expect(boxes.size()==20 and boxes.all(func(piece):return not piece.visual.visible and piece.body.collision_layer!=0),"the bed's boxes are bodies only: "+str(boxes.size()))
-	expect(models.size()==6 and models.all(func(entry):
+	expect(boxes.size()==44 and boxes.all(func(piece):return not piece.visual.visible and piece.body.collision_layer!=0),"the bed's boxes are bodies only: "+str(boxes.size()))
+	expect(models.size()==18 and models.all(func(entry):
 		var at: Vector3=AssemblyRuntime.vec(entry.position)
-		return world.pieces.values().any(func(piece):return piece.spec.id.begins_with("chamber_pad_") and absf(piece.body.position.x-at.x)<.001 and absf(piece.body.position.z-at.z)<.001)),"a stool stands at each of the six pads")
+		return world.pieces.values().any(func(piece):return (piece.spec.id.begins_with("chamber_pad_") or piece.spec.id.begins_with("chamber_seat_")) and absf(piece.body.position.x-at.x)<.001 and absf(piece.body.position.z-at.z)<.001)),"a stool stands at each pad of the rings and the flares")
 
 ## Lit over the waiting ring, each plate has the ring itself close under it.
 func plates_lie(key: String, label: String) -> void:

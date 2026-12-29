@@ -1,31 +1,39 @@
-"""Chamber rings at the west side of aisle 8 and on the low bed (WB3)."""
+"""The chamber's pieces in aisle 8, and the wedge rings and flares on the low bed (WB3)."""
+import json
 import math
 
 import core_storage
 import leg_engine_storage
 import pump_storage
-from workshop_zones import euler_basis
+from workshop_zones import ASSETS, euler_basis
 
 
 # Keep the later chamber pieces' drawer positions open. The cap screws
 # already have a drawer in the common bank. BP-156 waits on the bed.
-# Keep H-12035 low so that a side look at the inlet elbow still takes it.
+# Keep H-12035 low and H-10035 to the right, so that a side look at the inlet elbow still takes it.
 WEST = [
-    ("m", pump_storage.bp(152, 153, 154, 155) + [None]*13 +
-     ["D-10030", None, None, None, None, "H-12035"]),
+    ("m", pump_storage.bp(152, 153, 154, 155, 160) + [None]*12 +
+     ["D-10030", None, None, "H-10035", None, "H-12035"]),
     ("P", ["BP-151"]),
+    ("P", ["BP-161"]),
+    ("L", ["BP-159", None]),
 ]
-STOCK = [pn for _, places in WEST for pn in places if pn]
-RUN = dict(pump_storage.RUN, west=pump_storage.WEST+WEST)
+EAST = [
+    ("L", [None, None]),
+    ("s", ["BP-158", None, None]),
+]
+STOCK = [pn for _, places in WEST+EAST for pn in places if pn]
+RUN = dict(pump_storage.RUN, west=pump_storage.WEST+WEST, east=pump_storage.EAST+EAST)
 BACK = -.095
 WEDGES = (.64, 1.82)
+FLARES = (3.00, 4.23)
 ROW_Z = 2.05
 PAD = .44
 
 
 def ring_shelf(doc):
     """Both screw rings stand in one panel rack, one behind the other."""
-    assert {p["family"] for p in doc["parts"].values()} == {*STOCK, "BP-156"}
+    assert {p["family"] for p in doc["parts"].values()} == {*STOCK, "BP-156", "BP-157"}
     # From the bell's frame to broadside in the hand, then lean back 6°.
     lean = euler_basis([-96, 0, 0])
     angles = []
@@ -48,7 +56,7 @@ def ring_shelf(doc):
 
 
 def bed(data, box):
-    """Tie the wedge and future flare bases to the hip yaw stand. The boxes are its solids; the
+    """Tie the wedge and flare bases to the hip yaw stand. The boxes are its solids; the
     rig kit's bed and stools are what is seen (models/workshop/chamber_bed.py)."""
     first = len(data["solids"])
     models = data["models"] = [dict(model="chamber_bed", node=node, position=[2.425, 0, ROW_Z], turn=0)
@@ -66,5 +74,27 @@ def bed(data, box):
             box(f"chamber_stop_{i}_{j}", [x, .35, z], [.052, .10, .052], "yellow")
             box(f"chamber_pad_{i}_{j}", [x, PAD-.020, z], [.012, .040, .012], "dark")
             models.append(dict(model="bed_stool", node="Stool", position=[x, .30, z], turn=angle))
+    # Each flare stands on its wide end, on six pads. The crane's forks get in between them later.
+    for i, centre in enumerate(FLARES, 1):
+        for j in range(6):
+            angle = math.radians(30+60*j)
+            x, z = round(centre+.425*math.cos(angle), 6), round(ROW_Z-.425*math.sin(angle), 6)
+            box(f"chamber_post_{i}_{j+1}", [x, .35, z], [.052, .10, .052], "yellow")
+            box(f"chamber_seat_{i}_{j+1}", [x, PAD-.020, z], [.012, .040, .012], "dark")
+            models.append(dict(model="bed_stool", node="Stool", position=[x, .30, z], turn=30+60*j))
     for solid in data["solids"][first:]:
         solid["hidden"] = True
+
+
+def shelved(doc):
+    """How the open shelves' pieces stand: rings on edge, their faces to the aisle."""
+    # The room each takes is its drawn size: the solids of the round ones have none.
+    drawn = json.loads((ASSETS/"boosters/rest/booster-rest.json").read_text())["parts"]
+    sized = dict(doc, parts={k: dict(v, collision_shapes=drawn[k]["collision_shapes"]) for k, v in doc["parts"].items() if k in drawn})
+    out = core_storage.shelved(sized, [bay for bay in WEST+EAST if bay[0] != "P"])
+    ring = [1000*v for v in drawn["bp-161"]["collision_shapes"][0]["size"]]
+    out["BP-161"] = core_storage.standing(ring, 2, leg_engine_storage.RACK)
+    for family, stands in out.items():
+        if stands and stands.get("lean"):
+            stands["rail"] = leg_engine_storage.bearing(family, stands, doc)
+    return out

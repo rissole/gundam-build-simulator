@@ -34,6 +34,11 @@ func seat_and_bolt() -> bool:
 	await round_trip(1)
 	if not await drive_screws(2):return false
 	expect(page_done(build,1) and game.model.milestone(build,"ready"),"the four bolts secure the wedge")
+	await aim("workbench, at the finished pair",middle(build),front(station))
+	var offered: String = game.targeting.offered_key
+	driver.tap(KEY_E)
+	await frames(4)
+	expect(str(target().get("build",target().get("owner","")))==build and offered.is_empty() and toast().is_empty() and not game.model.hands_occupied(),"finished, it stays for the engine and offers no carry: '%s' '%s' '%s' %s"%[offered,shown(),toast(),str(target().get("type",""))])
 	var tipped := Basis(Vector3.RIGHT,.7)*Basis(Vector3.UP,.5)
 	await pose_to(station,tipped)
 	expect(work.freedom(station)==Vector3.ZERO,"bolted, it turns any way")
