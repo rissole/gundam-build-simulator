@@ -891,7 +891,7 @@ func _find_place() -> void:
 	for entry in _slots():
 		if not game.interactable_assembly(entry[0]) or not str(game.model.assemblies[entry[0]].slots[entry[1]]).is_empty() or game.model.slot_definition(entry[0],entry[1]).accepts != _kind(load_uid):continue
 		var to: Variant = _home_in(entry[0],entry[1],load_uid)
-		if to == null or not game.components.placement_error(entry[0],entry[1],load_uid).is_empty():continue
+		if to == null or not game.components.placement_error(entry[0],entry[1],load_uid,false).is_empty():continue
 		var away: float = to.origin.distance_to(_hang().origin)
 		if away < least:
 			least = away;var out := _out_of(entry[0],entry[1])

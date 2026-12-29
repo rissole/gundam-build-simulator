@@ -654,7 +654,7 @@ func _places(kind: String) -> Array:
 		var slots: Dictionary = game.model.assemblies[owner].slots
 		for sid in slots:
 			if not str(slots[sid]).is_empty() or game.components.mover(owner,sid) != self or game.model.slot_definition(owner,sid).accepts != kind:continue
-			if not game.components.placement_error(owner,sid,uid).is_empty():continue
+			if not game.components.placement_error(owner,sid,uid,false).is_empty():continue
 			if game.equipment.slot_state_error(owner,sid).is_empty():result.append([owner,sid])
 			else:gated.append([owner,sid])
 	# Prefer an open connection. A blocked one still needs its refusal on the

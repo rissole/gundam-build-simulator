@@ -30,6 +30,27 @@ func run() -> void:
 
 func named() -> String:return "CHEST_RIBS_HOIST_INPUT"
 
+## The first one hooked on the deck, the chain still slack: full hands leave it there.
+func fetch() -> void:
+	if not first:await super();return
+	var at: Transform3D=hoist._stands(uid)
+	await stood(at.origin,Vector3.LEFT,at.origin.y+hoist._reach(uid));await hook_on(beside())
+	if hoist.load_uid==uid:await full_hands()
+	if hoist.load_uid==uid:await aim("unhook:",eyes,beside());await driver.tap(KEY_E);await frames(5)
+	expect(trolley.holders.has(uid) and hoist.load_uid.is_empty(),"with empty hands it is the trolley's again: "+shown())
+	await super()
+
+func full_hands() -> void:
+	var place: Dictionary=hoist._place.duplicate()
+	var pin: String=game.model.uids_at("bin").filter(func(id):return game.model.definitions.parts[game.model.items[id].kind].carry_class=="hand")[0]
+	expect(game.model.carry_item(pin).is_empty(),"a part goes into the hands: "+pin);await frames(12)
+	expect(not place.is_empty() and hoist._place.get("sid","")==place.sid,"with a part in the hands the hoist still knows where its own goes: %s, %s"%[place.get("sid",""),hoist._place.get("sid","")])
+	await aim("unhook:",eyes,beside())
+	expect(shown().contains("Hands full"),"and Unhook refuses: "+shown().replace("\n"," / "))
+	await driver.tap(KEY_E);await frames(5)
+	expect(hoist.load_uid==uid and game.model.held_item()==pin,"E changes nothing")
+	game.model.set_item_location(pin,"bin");await frames(5)
+
 ## The ribs from their own side of the pit, the spine from behind it.
 func way_in(sid: String) -> Vector3:
 	var at: Vector3=game.components.slot_point(BASE,sid)
