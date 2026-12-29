@@ -2140,9 +2140,9 @@
   {"id": "seat-guides", "title": "Guide tubes on the bench", "stage": "cockpit_seat", "page": "Guide tubes", "row": 2, "by": "pilot_seat", "feet": [0.22, 0, 1.25], "look": [0, -0.46, 0], "fov": 58, "hud": "play"},
   {"id": "seat-shoulder", "title": "Shoulder straps on the bench", "stage": "cockpit_seat", "page": "Shoulder straps", "row": 1, "turned": [180,0], "by": "pilot_seat", "feet": [0.22, 0, 1.25], "look": [0, 0.1, 0], "fov": 58, "hud": "play"},
   {"id": "seat-headrest", "title": "Headrest on the bench", "stage": "cockpit_seat", "page": "Headrest", "row": 3, "by": "pilot_seat", "feet": [0.22, 0, 1.25], "look": [0, 0.65, 0], "fov": 58, "hud": "play"},
-  {"id": "seat-front", "title": "Sit down on the bench", "stage": "cockpit_seat", "page": "Sit down", "row": 0, "by": "pilot_seat", "feet": [0.22, 0, 1.25], "look": [0, 0, 0], "fov": 58, "hud": "play"},
-  {"id": "seat-hall", "title": "Sit down on the bench", "stage": "cockpit_seat", "page": "Sit down", "row": 1, "seated_pitch": -12, "by": "pilot_seat", "feet": [0.22, 0, 1.25], "look": [0, 0, 0], "fov": 58, "hud": "play"},
-  {"id": "seat-buckle", "title": "Sit down on the bench", "stage": "cockpit_seat", "page": "Sit down", "row": 5, "seated_pitch": -69, "by": "pilot_seat", "feet": [0.22, 0, 1.25], "look": [0, 0, 0], "fov": 58, "hud": "play"},
+  {"id": "seat-front", "title": "Sit on the hangar floor", "stage": "cockpit_seat", "page": "Sit down", "row": 1, "by": "pilot_seat", "feet": [0.22, 0, 1.25], "look": [0, 0, 0], "fov": 58, "hud": "play"},
+  {"id": "seat-hall", "title": "Sit on the hangar floor", "stage": "cockpit_seat", "page": "Sit down", "row": 2, "seated_pitch": -12, "by": "pilot_seat", "feet": [0.22, 0, 1.25], "look": [0, 0, 0], "fov": 58, "hud": "play"},
+  {"id": "seat-buckle", "title": "Sit on the hangar floor", "stage": "cockpit_seat", "page": "Sit down", "row": 6, "seated_pitch": -69, "by": "pilot_seat", "feet": [0.22, 0, 1.25], "look": [0, 0, 0], "fov": 58, "hud": "play"},
   {
    "id": "pedals-start",
    "title": "Piston rod drawer in aisle four",
@@ -2172,7 +2172,7 @@
    "id": "pedals-finished",
    "title": "Both treads on the finished pedals",
    "stage": "cockpit_pedals",
-   "page": "Treads", "finish_page": true, "by": "pedal_plate",
+   "page": "Treads", "row": 1, "by": "pedal_plate",
    "feet": [0.46, 0, 1.05],
    "look": [0, -0.03, 0],
    "fov": 37

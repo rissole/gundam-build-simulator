@@ -12,7 +12,7 @@ func gesture(command: String) -> bool:
 	if entries.is_empty():return false
 	var point: Vector3 = entries[0].point
 	if command=="sit_0":
-		await aim(command,point,front(station))
+		await aim(command,point,Vector3(point.x,.025,5.65))
 	else:
 		expect(hand.sitting,"still seated before "+command)
 		var delta: Vector3 = game.bodies[build].global_basis.inverse()*(point-game.camera.global_position)

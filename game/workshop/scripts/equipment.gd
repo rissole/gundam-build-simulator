@@ -61,6 +61,17 @@ func manual_control_actions(objective: Dictionary) -> Array:
 ## it), or {}. The guidance then cues the build where it lies, its place on the
 ## machine once it is in hand, and, while the place refuses it, the control that
 ## readies the machine (manual_placement_guidance.gd machine_load()).
+## A fixed resting place uses the same pickup, ghost, clearance and save path as a stand.
+func resting_place(id: String, build: String, pose: Transform3D, volume: Vector3, check: Callable) -> void:
+	var station := Node3D.new()
+	add_child(station)
+	station.global_transform = pose*game.station_hold(build).affine_inverse()
+	station.set_meta("accepts_builds",[build])
+	station.set_meta("same_as",game.runtime.definition(build).only_station)
+	station.set_meta("station_error",check)
+	station.set_meta("work_volume",volume)
+	game.stations[id] = station
+
 func manual_load(_objective: Dictionary) -> Dictionary:return {}
 
 ## Whether the player goes up with this objective: its control is up a stair or on

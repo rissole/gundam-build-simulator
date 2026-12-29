@@ -37,9 +37,19 @@ func setup(workshop: Node) -> void:
 	if not moves.is_empty():
 		mallet = Kit.add(self,"mallet","Mallet")
 		mallet.hide()
+		# The rail centre is 200 mm to the right of the seat centre in its frame.
+		resting_place("seat_floor",SEAT,Transform3D(Basis(Vector3.UP,PI),Vector3(17.44,.016,4.4)),Vector3(.8,1.5,1),_floor_error)
 		game.model.changed.connect(_prune)
 
+func _floor_error(id: String) -> String:
+	return "" if game.model.milestone(id,"ready") and busy_reason("build:"+id).is_empty() else "Finish the seat"
+
+func manual_load(objective: Dictionary) -> Dictionary:
+	return {"build":SEAT,"station":"seat_floor"} if objective.command=="floor" else {}
+
 func _prune() -> void:
+	if game.model.assemblies[SEAT].location=="station:seat_floor":work(SEAT,"floor")
+	else:done.erase("floor")
 	# The final changed signal during load rebuilds the render groups.
 	if not restored:last_stroke = ""
 	restored = false
@@ -55,6 +65,7 @@ func _active() -> String:
 	if guide == null or guide.machine != self:return ""
 	var key := str(guide.objective.get("command",""))
 	if not moves.has(key) or done.has(key) or _piece(key).is_empty():return ""
+	if key=="floor" or (key.begins_with("sit_") and not done.has("floor")):return ""
 	if not game.model.assemblies[moves[key].build].location.begins_with("station:"):return ""
 	return key
 
@@ -102,7 +113,7 @@ func busy_reason(subject: String) -> String:
 	if id not in ["seat_reel","seat_back","seat_struts","pilot_seat"]:return ""
 	if not game.model.assemblies[id].location.begins_with("station:") or not game.model.milestone(id,"ready"):return ""
 	for key in moves:
-		if moves[key].build==id and not done.has(key):
+		if moves[key].build==id and not done.has(key) and key!="floor" and not key.begins_with("sit_"):
 			return ask(key,{"seat_reel":"Test the reel","seat_back":"Finish the frame","seat_struts":"Tighten the caps","pilot_seat":"Try the seat"}[id])
 	return ""
 
@@ -297,11 +308,10 @@ func apply(data: Dictionary) -> void:
 	refused = false
 
 ## As on a driven platform the player keeps the spot where they got on.
-## The seat carries their eye while the workbench takes their weight.
+## The seat carries their eye while its rails rest on the floor.
 func _sit() -> void:
 	if sitting:return
 	sitting = true
-	game.equipment.get_equipment("work_stands").set_pose(game.runtime.definition(SEAT).only_station,Basis.IDENTITY)
 	standing_view = game.camera.transform
 	game.desktop_input.push_modal(self)
 	game.jump_requested = false

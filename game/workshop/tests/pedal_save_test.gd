@@ -4,8 +4,8 @@ extends "res://tests/kit/pedal_input.gd"
 func run() -> void:
 	await begin()
 	var stages := Stages.new(game)
-	var result: String = tray.pass_over(stages,"pilot_seat")
-	expect(result == "" and game.model.kept_out("pilot_seat")=="passed_over","earlier work supplied: "+result)
+	var result: String = stages.supply_seat()
+	expect(result == "" and game.model.assemblies.pilot_seat.location=="station:seat_floor","earlier work supplied: "+result)
 	await supplied_to(3)
 	game.manual_progress.pin(Tray.AIR,3)
 	await frames(4)
@@ -25,7 +25,7 @@ func run() -> void:
 		driver.click(MOUSE_BUTTON_LEFT,false,false)
 		await frames(3)
 		var loaded: Node = await Roundtrip.boot_isolated(self,path)
-		expect(loaded.restored_save and loaded.model.kept_out("pilot_seat")=="passed_over","load the supplied work and both cylinders")
+		expect(loaded.restored_save and loaded.model.assemblies.pilot_seat.location=="station:seat_floor","load the supplied work and both cylinders")
 		var bench_test: Node = loaded.equipment.get_equipment("pedal_bench")
 		expect(bench_test.made.keys()==["push","turn"] and bench_test.travel==0,"the screw stays in and an incomplete push resets")
 		for chapter in loaded.manual_progress._data.chapters:

@@ -305,7 +305,7 @@ func complete(stage: String) -> String:
 		"chest_base_floor":return _base_floor()
 		"chest_mounts":return _chest_mounts()
 		"cockpit_seat":return supply_seat()
-		"cockpit_pedals":return _equipment("pedal_bench").pass_over(self,"pedal_plate")
+		"cockpit_pedals":return _equipment("pedal_bench").supply(self)
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()
 		"core":return _core()
@@ -695,7 +695,7 @@ func _chest_mounts() -> String:
 	return _pass_base_over()
 
 ## Supply a prefix of the seat chapter on the same stands used by hand.
-## The next stage leaves the completed seat on Workbench 1.
+## The last page moves the seat to the floor.
 func supply_seat(count: int = 34) -> String:
 	var machine := _equipment("seat_work")
 	var chapter: Dictionary = game.manual_progress.chapters().filter(func(c):return c.id=="cockpit_seat")[0]
@@ -712,6 +712,10 @@ func supply_seat(count: int = 34) -> String:
 					if not error.is_empty():return error
 				"fit":_fill(id,obj.slots)
 				"operate":
+					if obj.command=="floor":
+						var error: String = game.automation.suspend_at_station(id,"seat_floor")
+						if not error.is_empty():return error
+						continue
 					_observe(machine,obj.command)
 					machine.work(id,obj.command)
 		for sid in step.definition.slots:

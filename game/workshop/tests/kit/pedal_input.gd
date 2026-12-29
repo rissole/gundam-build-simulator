@@ -64,6 +64,7 @@ func pages(first: int, last: int) -> bool:
 	return true
 
 func knob_turned(command: String, title: String) -> bool:
+	if command=="rack":return await carry_finished("pedal_rack",Vector3.LEFT*1.35)
 	var entries: Array = tray.controls()
 	expect(entries.size() == 1 and entries[0].action == command,title+" offers "+command)
 	if entries.is_empty():return false

@@ -67,6 +67,9 @@ func hand_page(step: Dictionary) -> bool:
 					if sid.is_empty():return false
 					open.erase(sid)
 			"operate":
+				if obj.command=="floor":
+					if not await carry_finished("seat_floor",Vector3.BACK*1.35):return false
+					continue
 				if not await gesture(obj.command):return false
 				if obj.command in ["lugs_0","clicks_0","posts_0"]:
 					driver.tap(KEY_Z)

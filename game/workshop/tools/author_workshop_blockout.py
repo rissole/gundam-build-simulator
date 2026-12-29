@@ -549,6 +549,9 @@ def parts_hall():
     out["sections"].append(section)
     out["units"].extend(units)
     out["columns"].extend(bins)
+    tray = next(c for c in out["columns"] if c["section"] == "cockpit" and c["face"] == "east" and c["z1"] == -9.85)
+    assert tray["type"] == "L" and not any(tray["families"])
+    tray["receives"] = "pedal_plate"
     for room in out["deep"]:
         # Its own side walls: none where the next aisle is deep too.
         beside = dict(west=[o["x1"] for o in out["deep"]], east=[o["x0"] for o in out["deep"]])

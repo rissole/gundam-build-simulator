@@ -14495,7 +14495,8 @@
           "x1": 0.05,
           "z0": -11.45,
           "z1": -9.85,
-          "facing": "west"
+          "facing": "west",
+          "receives": "pedal_plate"
         },
         {
           "section": "cockpit",

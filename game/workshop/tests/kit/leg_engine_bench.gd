@@ -105,6 +105,19 @@ func hung(id := BUILD) -> bool:
 	return await set_on_bench()
 
 ## The held build onto its place on the bench.
+func carry_finished(place: String, offset: Vector3) -> bool:
+	if not await grasped():return false
+	var point: Vector3 = game.stations[place].global_position
+	var feet := point+offset
+	feet.y = .025
+	await aim(place,point,feet)
+	await caught_up(game.bodies[build])
+	expect(aimed("prep","station",place),"carry to "+place+" "+told())
+	click()
+	await frames(5)
+	expect(at(build)=="station:"+place,place+" "+toast())
+	return at(build)=="station:"+place
+
 func set_on_bench() -> bool:
 	await to_hold()
 	expect(aimed("prep","station",station),"the bench takes "+build+": "+told())

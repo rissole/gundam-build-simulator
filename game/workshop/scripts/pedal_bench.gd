@@ -3,13 +3,27 @@ extends WorkshopEquipment
 const AIR = "pedal_dampers"
 const BASE = "pedal_plate"
 const FEET = "pedal_pair"
-const LABELS = {"push":"Push the rod","turn":"Turn the air screw","slow":"Push the rod again","left":"Push the left pedal","right":"Push the right pedal"}
+const LABELS = {"push":"Push the rod","turn":"Turn the air screw","slow":"Push the rod again","left":"Push the left pedal","right":"Push the right pedal","rack":"Carry the tray to the cockpit rack"}
 var made := {}
 
 func setup(workshop: Node) -> void:
 	game = workshop
 	equipment_id = "pedal_bench"
 	_init_bench()
+	if game.model.assemblies.has(BASE):
+		# First unused double bay on the east face of aisle four.
+		resting_place("pedal_rack",BASE,Transform3D(Basis(Vector3.UP,PI/2),Vector3(-.25,.3705,-10.65)),Vector3(1.6,.8,.6),_rack_error)
+		game.model.changed.connect(_stored)
+
+func _rack_error(id: String) -> String:
+	return "" if game.model.milestone(id,"ready") and made.has("right") else "Finish the pedals"
+
+func _stored() -> void:
+	if game.model.assemblies[BASE].location=="station:pedal_rack":made.rack = true
+	else:made.erase("rack")
+
+func manual_load(objective: Dictionary) -> Dictionary:
+	return {"build":BASE,"station":"pedal_rack"} if objective.command=="rack" else {}
 
 func manual_commands() -> Array:return LABELS.keys()
 func command_label(action: String, _task: String = "") -> String:return LABELS.get(action,"")
@@ -308,27 +322,13 @@ func apply(data: Dictionary) -> void:
 	if not rows.is_empty():
 		for i in 2:down[i] = _rest(i)
 		for owner in [BASE,AIR,FEET]:_show(owner)
-	_stow()
 
-## Only when launching a later stage. The built tray stays on C in play.
-func pass_over(stages: RefCounted, owner: String) -> String:
-	var error: String = stages._on_stand(owner)
-	if owner == BASE:
-		for command in LABELS:work(owner,command)
-	if error.is_empty():error = stages.fill_whole(owner)
+func supply(stages: RefCounted) -> String:
+	var error: String = stages._on_stand(BASE)
 	if not error.is_empty():return error
-	if not game.model.milestone(owner,"ready"):return "Finish the build"
-	error = game.model.station_to_support(owner,game.runtime.definition(owner).only_station,owner+"_passed")
-	_stow()
-	return error
-
-func _stow() -> void:
-	for owner in ["pilot_seat",BASE]:
-		if game.model.kept_out(owner) != "passed_over":continue
-		var body: Node3D = game.runtime.node(owner)
-		body.visible = false
-		body.collision_layer = 0
-		body.freeze = true
-		if body.get_parent() != game:body.reparent(game)
-		body.position = Vector3(0,-40 if owner == BASE else -45,0)
-		body.basis = Basis.IDENTITY
+	error = stages.fill_whole(BASE)
+	if not error.is_empty():return error
+	if not game.model.milestone(BASE,"ready"):return "Finish the pedals"
+	for command in LABELS:
+		if command!="rack":work(BASE,command)
+	return game.automation.suspend_at_station(BASE,"pedal_rack")

@@ -23,9 +23,9 @@ PAGES = [
     (BASE, "stomp", "First stomp", "Push each pedal down to the rubber and let go."),
     (BASE, "sensors", "Sensors", "Mesh the sensors with the sectors and screw both sensors down."),
     (BASE, "lead", "Pedal lead", "Plug the pedal lead into both sensors."),
-    (BASE, "treads", "Treads", "Press the rubber treads onto the pedals."),
+    (BASE, "treads", "Treads", "Press the rubber treads onto the pedals. Carry the tray to the cockpit rack."),
 ]
-TESTS = {"puff": ["push", "turn", "slow"], "stomp": ["left", "right"]}
+TESTS = {"treads": ["rack"], "puff": ["push", "turn", "slow"], "stomp": ["left", "right"]}
 JOIN = {"shaft": FEET, "dampers": AIR}
 AIM = {"CH-785": [0, .008, 0], "CH-796": [0, .04, .008], "CH-795": [0, .008, 0]}
 

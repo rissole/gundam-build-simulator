@@ -45,7 +45,7 @@ PAGES = [
     (SEAT, "tongues", "Belt tongues", "Snap a tongue and lock onto each strap."),
     (SEAT, "buckle", "Buckle", "Set the buckle box on the leg strap. Stack the spring, plate and button, then screw on the cover."),
     (SEAT, "suit", "Suit socket", "Screw the socket under the pan and plug in the suit lead."),
-    (SEAT, "sit", "Sit down", "Sit in the seat, snap all four tongues into the buckle and press the button to stand up."),
+    (SEAT, "sit", "Sit down", "Carry the seat to the floor beside Workbench 2. Sit down, snap all four tongues into the buckle and press the button to stand up."),
 ]
 JOIN = {"reelon": REEL, "feet": RODS, "drop": BACK}
 
@@ -154,6 +154,10 @@ def build(chest):
                 objectives += [o for o in ordered if o["op"] == "operate"]
             else:
                 objectives = ordered
+        if key == "sit":
+            definition["hand_moves"]["floor"] = dict(sid="CH-734__001", action="place", label="Carry the seat to the floor")
+            objectives.insert(0, dict(op="operate", machine="seat_work", command="floor",
+                                      completed_by=dict(machine="seat_work", owner="@self", turned="floor")))
         used.extend(ids)
         definition["milestones"]["ready"].extend(slots)
         view = dict(title=title, sources=sources or shown[owner], context=list(shown[owner]) if sources else [],
