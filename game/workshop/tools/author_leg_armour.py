@@ -750,14 +750,16 @@ def document():
             page("Fasten the " + name, "Fit a washer and a captive screw in each hole.", fasteners(sid), shut + [dict(op="fit", slots=fasteners(sid))], [uids[sid]], step_id=step_id(1)),
         ]
 
-    def by_hand(title, goal, plates, step, context, facing_up="", last=()):
+    def by_hand(title, goal, plates, step, context, facing_up="", last=(), from_deck=""):
         """Plates carried in together, then their washers and screws. Bolts that
         face up are seen from the leg rig's walkways at LOW, past the braces: `facing_up` names them.
-        `last`: a part that goes on over them."""
+        `last`: a part that goes on over them. `from_deck`: the gantry front they are fitted from, asked shut if it is open."""
         small = [s for sid in plates for s in fasteners(sid)]
         slots_here = [*plates, *small, *last]
         done = dict(all=[dict(owner=OWNER, slot=s) for s in slots_here])
         before = [dict(op="operate", machine="leg_rail", command=f"gallery_{side}:low", hide_when_met=True, completed_by=done) for side in facing_up]
+        if from_deck:
+            before.append(dict(op="operate", machine="workshop_access", command=f"{from_deck}_close", hide_when_met=True, completed_by=done))
         return page(title, goal, slots_here, before + [dict(op="fit", slots=list(group)) for group in (plates, small, last) if group or group is small], [uids.get(c, c) for c in context], step_id=step)
 
     stays, bolts = ["outer_stay", "inner_stay"], fasteners("outer_stay") + fasteners("inner_stay")
@@ -926,8 +928,8 @@ def document():
         closure("Inner grab rail", "Bolt the inner grab rail on, turn the leg front up and return the leg to its clamps.", "l", "inner_grab", "A29b", last=True),
     ]
     docked_pages = [
-        by_hand("Outer front thigh bracket", "Bolt the outer bracket to the front of the upper-leg beam.", ["outer_front_bracket"], "H06", ["LG-120__001", "outer_lug"]),
-        by_hand("Inner front thigh bracket", "Bolt the inner bracket to the front of the upper-leg beam.", ["inner_front_bracket"], "H07", ["LG-120__001", "inner_lug"]),
+        by_hand("Outer front thigh bracket", "Bolt the outer bracket to the front of the upper-leg beam.", ["outer_front_bracket"], "H06", ["LG-120__001", "outer_lug"], from_deck="lower"),
+        by_hand("Inner front thigh bracket", "Bolt the inner bracket to the front of the upper-leg beam.", ["inner_front_bracket"], "H07", ["LG-120__001", "inner_lug"], from_deck="lower"),
         page("Rear thigh stays", "Bolt a stay to each side of the beam's back.", rear + rear_bolts, [dict(op="fit", slots=rear), dict(op="fit", slots=rear_bolts)], beam, step_id="A01"),
         *delivery("outer_cheek", "Crane LG-210-L from its stand onto the outer stay.", "A05", ["outer_stay"]),
         *delivery("rear_inner_plate", "Crane LG-225-L from its stand onto the inner rear stay.", "A32", ["rear_inner_stay"]),

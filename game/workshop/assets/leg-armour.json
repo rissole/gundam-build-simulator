@@ -43542,6 +43542,52 @@
      ],
      "objectives": [
       {
+       "op": "operate",
+       "machine": "workshop_access",
+       "command": "lower_close",
+       "hide_when_met": true,
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "outer_front_bracket"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_front_bracket/washer_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_front_bracket/bolt_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_front_bracket/washer_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_front_bracket/bolt_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_front_bracket/washer_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_front_bracket/bolt_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_front_bracket/washer_4"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "outer_front_bracket/bolt_4"
+         }
+        ]
+       }
+      },
+      {
        "op": "fit",
        "slots": [
         "outer_front_bracket"
@@ -43615,6 +43661,52 @@
       "inner_front_bracket/bolt_4"
      ],
      "objectives": [
+      {
+       "op": "operate",
+       "machine": "workshop_access",
+       "command": "lower_close",
+       "hide_when_met": true,
+       "completed_by": {
+        "all": [
+         {
+          "owner": "left_leg",
+          "slot": "inner_front_bracket"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_front_bracket/washer_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_front_bracket/bolt_1"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_front_bracket/washer_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_front_bracket/bolt_2"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_front_bracket/washer_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_front_bracket/bolt_3"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_front_bracket/washer_4"
+         },
+         {
+          "owner": "left_leg",
+          "slot": "inner_front_bracket/bolt_4"
+         }
+        ]
+       }
+      },
       {
        "op": "fit",
        "slots": [

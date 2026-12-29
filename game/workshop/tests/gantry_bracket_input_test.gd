@@ -37,6 +37,7 @@ func brackets() -> void:
 		var kind: String=game.model.slot_definition(LEG,sid).accepts
 		game.manual_progress.pin(LEG,game.runtime.definition(LEG).manual.find_custom(func(page):return sid in page.get("slots",[])))
 		await frames(3)
+		if side=="outer" and not await shut_again(sid):return
 		expect(not filled(sid) and asks(sid)=="fit" and game.model.held_item().is_empty(),"empty hands, fetch "+kind)
 		scene=await looked(FRONT)
 		if not await take_from_bin(kind):return
@@ -59,6 +60,7 @@ func brackets() -> void:
 			if not await seat_from_deck(bolt):return
 			if side=="outer" and n==2:await half_saved(sid)
 		expect(asks(sid)=="done","four pairs finish "+sid)
+	expect(crouch_cues>0,"standing, the lower holes ask to crouch: %d"%crouch_cues)
 	expect(game.model.integrity_errors().is_empty(),"both brackets stay on the pinned leg")
 
 func seat_from_deck(sid: String) -> bool:
@@ -95,6 +97,15 @@ func seat_from_deck(sid: String) -> bool:
 	expect(false,sid+" can be fitted from the front deck: "+str(game.hud.target_label.text))
 	return false
 
+## The player opened the lower gantry again: the brackets' own deck hangs down, so the page lights Close first.
+func shut_again(sid: String) -> bool:
+	expect(stages.gantry_front("lower",true).is_empty(),"the lower gantry is open again");await frames(4)
+	var guide=game.manual_control_guidance
+	guide.refresh();guide.update()
+	var lit: Array=guide.machine.manual_control_entries(guide.objective).map(func(entry):return entry.action) if is_instance_valid(guide.machine) else []
+	expect(deck(game.components.slot_point(LEG,sid),STAND).is_empty() and asks(sid)=="lower_close" and lit==["lower_close"],"with no deck to stand on, the gantry's Close glows: %s %s"%[asks(sid),lit])
+	return await press_front("lower","close")
+
 ## Standing where only a crouched player reaches, the prompt says so and never sends them closer.
 func told_to_crouch(sid: String, feet: Vector3, point: Vector3) -> void:
 	if game.crouched:driver.tap(KEY_C);await frames(14)
@@ -116,3 +127,18 @@ func half_saved(sid: String) -> void:
 	expect(loaded.restored_save and differences.is_empty() and loaded.model.integrity_errors().is_empty(),"reload on the leaf: "+str(differences))
 	expect(not str(slots[sid+"/bolt_2"]).is_empty() and str(slots[sid+"/washer_3"]).is_empty(),"two bolts still to fit")
 	loaded.get_parent().free();await frames(2)
+
+## Where the player stands to press a front's button: on the hinge apron, facing it.
+func feet_at(front_name: String) -> Vector3:
+	var station: Dictionary=game.equipment.get_equipment("workshop_access").stations[front_name]
+	return Vector3(station.head.x,8.44,station.head.z)+(station.button as Node3D).global_basis.z.slide(Vector3.UP).normalized()*.85
+
+func press_front(front_name: String, way: String) -> bool:
+	var access: Node=game.equipment.get_equipment("workshop_access")
+	driver.stage_pose("the %s gantry's button"%front_name,feet_at(front_name));await frames(4)
+	driver.look(access.stations[front_name].head);await frames(4)
+	expect(game.player.is_on_floor() and game.target.get("action","")==front_name+"_"+way,"the button offers %s: %s"%[way,str(game.target.get("action","none"))])
+	driver.tap(KEY_E);await frames(3)
+	var error: String=stages.settle(access)
+	expect(error.is_empty() and (access.front_opened(front_name) if way=="open" else access.front_closed(front_name)),"E at the button works the %s gantry: %s %s"%[front_name,way,error+str(game.hud.toast_label.text) if game.hud.get("toast_label")!=null else error])
+	return checks.back().passed

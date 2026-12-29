@@ -46,6 +46,7 @@ func front() -> void:
 		driver.select_kind(screw);await frames(3)
 		if not await seat_from_deck(bolt):return
 		if n==2:await half_saved(PLATE)
+	expect(crouch_cues>0,"standing, the lower holes ask to crouch: %d"%crouch_cues)
 	expect(crane.secured() and asks(PLATE+"/washer_1")=="done","eight washers and screws finish the plate")
 	expect(game.model.milestone(LEG,"gantry_armour") and game.model.integrity_errors().is_empty(),"and with it the leg's armour at the gantry")
 
@@ -70,18 +71,3 @@ func saved(_walkways: Array, _holds: Callable, at: String) -> void:
 func on_magnets() -> void:
 	var said: String=game.equipment.get_equipment("workshop_access").action_error("lower_close")
 	expect(said=="Release the magnets","the gantry can't shut on the plate before the crane lets go: "+said)
-
-## Where the player stands to press a front's button: on the hinge apron, facing it.
-func feet_at(front_name: String) -> Vector3:
-	var station: Dictionary=game.equipment.get_equipment("workshop_access").stations[front_name]
-	return Vector3(station.head.x,8.44,station.head.z)+(station.button as Node3D).global_basis.z.slide(Vector3.UP).normalized()*.85
-
-func press_front(front_name: String, way: String) -> bool:
-	var access: Node=game.equipment.get_equipment("workshop_access")
-	driver.stage_pose("the %s gantry's button"%front_name,feet_at(front_name));await frames(4)
-	driver.look(access.stations[front_name].head);await frames(4)
-	expect(game.player.is_on_floor() and game.target.get("action","")==front_name+"_"+way,"the button offers %s: %s"%[way,str(game.target.get("action","none"))])
-	driver.tap(KEY_E);await frames(3)
-	var error: String=stages.settle(access)
-	expect(error.is_empty() and (access.front_opened(front_name) if way=="open" else access.front_closed(front_name)),"E at the button works the %s gantry: %s %s"%[front_name,way,error+str(game.hud.toast_label.text) if game.hud.get("toast_label")!=null else error])
-	return checks.back().passed
