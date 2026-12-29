@@ -991,11 +991,15 @@ func piece_for(owner: String, sid: String) -> String:
 func fetch_error(owner: String, sid: String) -> String:
 	var kind: String = game.model.slot_definition(owner,sid).accepts
 	var named := Names.brief(Names.part(game.model,kind))
+	# The left one's place, the right one on the hook.
+	if not load_uid.is_empty() and _kind(load_uid) != kind and _either_side(_kind(load_uid)) == _either_side(kind):return Refusal.WRONG_SIDE
 	var cart := _cart()
 	if cart != null and cart.heavy(kind) and _kind(load_uid) != kind and not laid.keys().any(func(uid):return _kind(uid) == kind):
 		if cart.heavy_piece(kind).is_empty():return cart.fetch_error(owner,sid)
 		if _cart_far(owner,sid):return cart._roll_up()
-	return "Other side" if _kind(load_uid) == kind else "Hook on the %s"%named
+	return Refusal.WRONG_SIDE if _kind(load_uid) == kind else "Hook on the %s"%named
+
+static func _either_side(kind: String) -> String:return kind.trim_suffix("-l").trim_suffix("-r")
 
 func lets_in(owner: String, sid: String) -> bool:
 	# A freshly hooked load still rests on its rack, shelf or trolley.

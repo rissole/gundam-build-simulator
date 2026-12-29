@@ -32,7 +32,11 @@ func named() -> String:return "CHEST_RIBS_HOIST_INPUT"
 
 ## The first one hooked on the deck, the chain still slack: full hands leave it there, a save brings it back there.
 func fetch() -> void:
-	if not first:await super();return
+	if not first:
+		await super()
+		# A right knee at a left one's place.
+		if hoist.load_uid=="CH-204-R__001":expect((await asks("CH-204-L__001",before("CH-204-L__001"))).contains("Wrong side"),"the other side's place says so: "+shown().replace("\n"," / "))
+		return
 	var at: Transform3D=hoist._stands(uid)
 	await stood(at.origin,Vector3.LEFT,at.origin.y+hoist._reach(uid));await hook_on(beside())
 	await stood_behind();expect(asked()==["pump"],"hooked on the deck, the handle glows: "+str(asked()))
