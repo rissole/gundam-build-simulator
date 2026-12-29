@@ -47,6 +47,10 @@ The same pieces and pages. Only page 15 differs: the wedge pair goes on nine hol
 **Ready-made catch.** Once the first pair is finished, the second screw ring offers **Swap**: its catch (pin, spring, cap, two screws and knob) and the dowel go on at once, already tested. It uses the same seven pieces from stock.
 The reason: those seven go on the same way as before and the pull shows nothing new, while the page before it has just been played. The player may still build it by hand. The ring itself, the crane trip, the levelling and the four screws are never skipped: they are what makes the pair.
 
+**Ready-made chamber.** Once the first chamber is built, the second flare offers **Swap**: the whole second chamber goes on at once.
+
+**Seals before the funnels go in.** The jacket and the liner each stand upside down on the low bed for their round seals. Inside the chamber the grooves are out of reach.
+
 ## Ready-made
 
 Three things: **igniter** (sealed ceramic, 115 mm), **pressure sensor** (sealed, 96 mm), **valve actuator** (sealed motor, 104 mm). Everything else is built.

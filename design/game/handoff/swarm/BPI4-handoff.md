@@ -1,12 +1,17 @@
-# BPI3 booster chambers: handoff
+# BPI4 booster chambers: handoff
 
-Worktree `.claude/worktrees/BPI1`, branch `swarm/BPI3b`. Slice one (the chamber rings) is on main since `2a726aa8`. Slice two (the flares) is built, tested and up to date with main; not reviewed.
+Worktree `.claude/worktrees/BPI1`, branch `swarm/BPI4`. The chamber rings and the flares are on main. This slice: the flares' follow-ups, then the cooling jacket and the copper liner of both chambers (c5 and c6).
 
-## Do this first
+## Slice three: pages c5 and c6 of both chambers
 
-1. Main is merged in and the last full run on GitHub, 52430683514 on `7db66a42`, passed. Read the run of the newest push.
-2. Look at the five pictures: `look_shots.py photograph --out DIR --only flare-bed flare-screws flare-spokes flare-armour flare-done`.
-3. The coordinator starts the fresh review. Fix what it finds, then go on to c5.
+- Same stage, "Booster chambers", now 12 pages: Flare, Armour ring, Jacket seals, Cooling jacket, Liner seal, Copper liner, for chamber 1 then chamber 2.
+- **Seals first, on the low bed.** No workbench stand is free in this stage, and in the chamber the grooves are out of reach. The jacket and the liner are builds of their own (`booster_jacket_1/2`, `booster_liner_1/2`). They stand upside down on the bed's deck where wedge ring 2 lay (`chamber_bed_rest`, made in `scripts/chamber_build.gd`), and are refused there while that ring still lies on it.
+- **The turn.** The jacket goes in 30° short of home and is dragged round by its top rim from either long side of the bed. The ghost is amber, green at home; it counts when it is let go. Early lock screws are refused: "Turn the cooling jacket". Turn and proof are saved (`chamber_build` in the save).
+- **Swap** on the second flare completes and mounts its jacket and liner too. The stage picker fills them with `fill_whole`; a build with its own station is hung there (`build_stages.gd _on_stand`).
+- **Collision** of the two funnels is a few millimetres slimmer than drawn (`author_chamber.py chamber_solids`), or they can't pass one another.
+- **The flares' joints:** turned stretches that share an edge are one outline now (`models/tools/solids.py`). BP-212, the thrust frame's base plate, gets the same cure when it is next built.
+- `author_lettering.py` rewrites `assets/lettering/booster_engines.png` on every run. Put it back only if the run added no card; with new cards the sheet grows and `regions.json` goes with it.
+- Tests: `chamber_jacket_test` (chamber 1's c5 and c6 by real input), `chamber_swap_test`, `test_chamber_parts`, `cue_booster_chambers` on GitHub.
 
 ## Slice one: pages c1 and c2 of both chambers
 
@@ -49,9 +54,9 @@ Worktree `.claude/worktrees/BPI1`, branch `swarm/BPI3b`. Slice one (the chamber 
 - Flares aren't stock: they are counted as `parents` of `chamber.json` in `robot_content_test`, `core_parts_test`, `parts_hall_test` and `review_rules.py`. Later parents need nothing more.
 - `chamber_haul_test` walks both wide rings from aisle 8. The parts trolley parks across WB3's way at z -0.22, so the walk goes west at z 0.5.
 
-## Next: c5, the cooling jacket
+## Next: c7
 
-It drops between the fuel ring's teeth and turns 30° under them by hand, then two screws lock it. That needs a hand turn on a build that isn't on a workbench stand (`work_stands.gd` only turns work hung there). Read page 5 in `design/torso/backpack/parts/chamber.md` and `bayonet()` in `chamber.py`. A model that is only on `swarm/M7` is copied by path and scanned with `game/workshop/verification/paused-bpi1/swarm-check-private.py`; that branch is never merged or pushed.
+Page 7 in `design/torso/backpack/parts/chamber.md`. Each new page adds its slots after the liner's.
 
 ## Dead ends
 

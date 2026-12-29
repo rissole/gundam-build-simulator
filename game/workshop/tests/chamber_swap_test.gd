@@ -59,6 +59,10 @@ func swapped() -> void:
 	await frames(6)
 	expect(game.model.milestone(SECOND,"ready") and game.model.integrity_errors().is_empty() and toast().is_empty(),"E swaps in the finished chamber: "+toast()+str(game.model.integrity_errors()))
 	expect(game.model.assemblies[SECOND].location == "support:chamber_bed_2" and game.equipment.get_equipment("chamber_build").controls().is_empty(),"it stands on its pads and isn't offered again")
+	for sid in ["jacket","liner"]:
+		var inner: String = game.model.assemblies[SECOND].slots[sid]
+		var same: Transform3D = game.runtime.node(game.model.assemblies[FIRST].slots[sid]).transform
+		expect(game.model.milestone(inner,"ready") and game.runtime.node(inner).transform.is_equal_approx(same),"its "+sid+" is in, as in the first chamber")
 	expect(lit() == "chest","the manual goes on to the backpack: "+lit())
 	path = "user://chamber-swap-%d.json"%OS.get_process_id()
 	game.save.path = path
