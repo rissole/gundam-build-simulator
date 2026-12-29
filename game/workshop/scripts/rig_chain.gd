@@ -98,7 +98,9 @@ func _init(owner: Node3D, control_spec: Dictionary, control: Dictionary) -> void
 	pose(0.0)
 
 ## The hands stay on the chain: E holds you where you stand (desktop input).
-func entry() -> Dictionary:return {"stands":true}
+func entry() -> Dictionary:
+	if held and spec.has("held_key"):return {"stands":true,"held_key":spec.held_key}
+	return {"stands":true}
 func verb() -> String:return "Haul"
 
 ## The wheel's turn, radians, for `metres` of chain hauled.

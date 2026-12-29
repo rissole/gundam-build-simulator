@@ -168,7 +168,7 @@ var vertices := {}
 func sweep() -> void:
 	if moving_meshes.is_empty():
 		for mesh in mast.find_children("*","MeshInstance3D",true,false):
-			if mesh.mesh and not mast.guide.goal.is_ancestor_of(mesh):moving_meshes.append(mesh)
+			if mesh.mesh and not mast.guide.goal.is_ancestor_of(mesh) and not mast.guide.arrows.is_ancestor_of(mesh):moving_meshes.append(mesh)
 	var body: CollisionShape3D = game.player_collision
 	var capsule: CapsuleShape3D = body.shape
 	var dy := Vector3.UP*(capsule.height*.5-capsule.radius)

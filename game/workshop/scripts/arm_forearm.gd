@@ -199,10 +199,12 @@ func _hold(down: bool, _delta: float) -> void:
 	start = hand.hand()
 	feet = mast.game.player.global_position
 
+func half_stroke() -> int:return floori(progress*12+.000001)
+
 func drag(_action: String, mouse: Vector2, _reset := false) -> void:
 	if held!="pump" or step!="pump":return
 	# One downstroke and one return. A long flick cannot skip the ratchet.
-	var half := floori(progress*12+.000001)
+	var half := half_stroke()
 	var direction := 1 if half%2==0 else -1
 	if mouse.y*direction>0:
 		_move(minf((half+1)/12.0,progress+absf(mouse.y)/2160.0))

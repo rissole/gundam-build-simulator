@@ -47,6 +47,8 @@ func run() -> void:
 		invalid.trip = bad
 		expect(not mast.valid(invalid),"reject inconsistent state "+str(bad))
 	if await take(mast,"chain","second lift","Haul"):
+		await frames(2)
+		expect(prompt().key=="S" and prompt().verb=="Haul","held chain names S")
 		driver.key(KEY_S)
 		pace = 4
 		await travel(150,func():return mast.height>=3.75)
@@ -69,6 +71,8 @@ func run() -> void:
 		if await take(mast,"pump","pump","Pump"):
 			for i in 6:
 				await heave(210,5)
+				await frames(1)
+				expect(mast.guide.arrows.visible and mast.guide.arrows.get_child(1).global_basis.x==Vector3.UP,"show return stroke")
 				if i==2:
 					await let_go()
 					await checkpoint("third downstroke")

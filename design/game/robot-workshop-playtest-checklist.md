@@ -6234,6 +6234,16 @@ The pauldron route's tightest clearance is about 1 mm at seating.
 Mechanical test passes are separate from these playtest results.
 
 
+## Arm mast direction cues · AI5
+
+Load **Arm mast** (`./play.command -- --stage=arm_mast`), chapter **Arm mast**.
+The prompts now use the shared “Hands full” refusal for all mast grips and “Path blocked” for an unsafe axle lift.
+
+- **STEP 3 OF 17 · First lift** and **STEP 7 OF 17 · Second lift**. Held chain “Hold E Haul” → “S Haul”. Is the pulling strand clear before moving?
+- **STEP 9 OF 17 · Gear mesh**. Does each reversal show which way to pump?
+- **STEP 10 OF 17 · Elbow axles**. Can you see which way to wind the press before turning?
+- **STEP 14 OF 17 · Trial bend** and **STEP 16 OF 17 · Forearm**. Is the wheel direction clear at each stop?
+
 ## Arm mast standalone manual · AI4
 
 Load **Arm mast** (`./play.command -- --stage=arm_mast`). New pages in chapter **Arm mast**, in order. The first appears on load. Tab folds the panel and M opens the chapter. Player feedback is open.

@@ -19,9 +19,20 @@ func audit(id: String, target: Node = null) -> void:
 		expect(mast.action_error(command)=="Game is paused" and g.active==null and g.lit.is_empty() and not g.goal.visible,id+" pause clears guidance")
 		game.paused = false
 		g.refresh()
+	var directional := id in ["lift","raise","pump","press_top","press_low","bend","level","straight"]
+	expect(g.arrows.visible==directional,id+" direction visible only on directed strokes")
+	if directional:
+		var axis: Vector3 = g.arrows.get_child(1).global_basis.x
+		var way := Vector3.DOWN
+		if id not in ["lift","raise","pump"]:
+			way = mast.kit.parts[mast.trip.wheel()].root.global_basis.x*(-1 if id=="level" else 1)
+		expect(g.arrows.get_child_count()==3 and axis.is_equal_approx(way),id+" arrow sense")
 	var found := 0
 	var wrong := []
 	for mesh in mast.find_children("*","GeometryInstance3D",true,false):
+		if g.arrows.is_ancestor_of(mesh):
+			if mesh.material_override!=g.arrows.material:wrong.append(mesh.name)
+			continue
 		if g.goal.is_ancestor_of(mesh):
 			if mesh.is_visible_in_tree():
 				if not g.operating or mesh.material_override!=g.goal.material:wrong.append(mesh.name)

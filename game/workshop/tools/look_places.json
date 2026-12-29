@@ -26,6 +26,22 @@
    "look": [21.91, 1.39, -6.02]
   },
   {
+   "id": "arm-chain-direction",
+   "title": "Hauling strand before the first pull",
+   "stage": "arm_mast",
+   "mast_pose": "chain",
+   "feet": [21.05, 0, -6.68],
+   "look": [21.594, 1.62, -6.58]
+  },
+  {
+   "id": "arm-press-direction",
+   "title": "Press wheel before seating the upper axle",
+   "stage": "arm_mast",
+   "mast_pose": "press",
+   "feet": [21.04, 0, -4.40],
+   "look": [21.435, 1.75, -4.58]
+  },
+  {
    "id": "arm-mast-jaws",
    "title": "Open jaws from the step",
    "stage": "arm_mast",

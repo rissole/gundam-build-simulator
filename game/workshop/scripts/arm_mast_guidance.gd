@@ -9,6 +9,11 @@ const HEIGHTS = [.13,.22,.095,.095,-.135]
 var mast: Node
 var cart: Node
 var goal: Node3D
+var arrows: Node3D
+var head: MeshInstance3D
+var last_step := ""
+var last_progress := 0.0
+var quiet := 0.0
 var amber := ShaderMaterial.new()
 var operating := false
 var pieces := []
@@ -28,6 +33,13 @@ func build(owner_mast: Node) -> void:
 	cart = mast.cart
 	goal = Target.new(mast.game.runtime)
 	add_child(goal)
+	arrows = Target.new(mast.game.runtime)
+	add_child(arrows)
+	arrows.material.set_shader_parameter("bright_alpha",1.0)
+	arrows.material.set_shader_parameter("dim_alpha",.95)
+	arrows.material.render_priority = 11
+	head = preload("res://scripts/chamber_build.gd").arrowhead()
+	add_child(head)
 	add_child(shelf)
 	amber.shader = Target.GLOW
 	for id in ["Rear_Trestle","Foot_Trestle"]:
@@ -119,7 +131,41 @@ func redirect(next: String) -> String:
 	# Keep the landing ghost while the posts are coming down.
 	return "" if mast.trip.sinking and why==Refusal.MOVING else "wait"
 
-func refresh() -> void:
+func directions(delta: float) -> void:
+	var trip = mast.trip
+	var pump := cue=="pump"
+	var chain := cue in ["lift","raise"]
+	var wheel: String = trip.wheel() if mast.swap==5 else ""
+	var p: float = mast.height if chain else trip.progress
+	# A fresh half stroke or reversal needs its own cue straight away.
+	if cue!=last_step or not operating or (pump and trip.half_stroke()!=floori(last_progress*12+.000001)):
+		quiet = 0
+	elif p>last_progress:quiet = .16
+	else:quiet = maxf(0,quiet-delta)
+	last_progress = p
+	last_step = cue
+	if recovery!="" or quiet>0 or (not pump and not chain and wheel==""):
+		arrows.clear()
+		return
+	var parts := []
+	if wheel!="":
+		var rim: Transform3D = mast.kit.parts[wheel].root.global_transform
+		var sense := -1 if cue=="level" else 1
+		for i in [-1,0,1]:
+			var turn := Basis(Vector3.FORWARD,i*.49)
+			var way := Basis(Vector3.RIGHT*sense,Vector3.BACK,Vector3.DOWN*sense)
+			parts.append({"node":head,"pose":rim*Transform3D(turn*way,turn*Vector3(0,.18,.04))})
+	else:
+		var down: bool = chain or trip.half_stroke()%2==0
+		var axis := Vector3.DOWN if down else Vector3.UP
+		var at: Vector3 = mast.kit.parts.chain.grip.global_position if chain else trip.entry().point
+		var normal: Vector3 = mast.global_basis*(Vector3.RIGHT if chain else Vector3.FORWARD)
+		var way := Basis(axis,normal,axis.cross(normal))
+		for i in [-1,0,1]:
+			parts.append({"node":head,"pose":Transform3D(way,at+axis*i*.085+normal*.035)})
+	arrows.show_parts(parts,"direction")
+
+func refresh(delta := 0.0) -> void:
 	var next := "empty"
 	if not mast.empty:
 		if mast.swap==5:next = mast.trip.step
@@ -134,11 +180,14 @@ func refresh() -> void:
 		moving = moving or (grip=="chain" and next in ["raise","lift"]) or (grip=="jaws" and next=="jaws") or (mast.trip.active() and grip==mast.trip.wheel())
 	var fix := redirect(next)
 	if fix!="":moving = fix=="bench/bar"
-	if cue==next and recovery==fix and operating==moving and goal.visible==moving:return
+	if cue==next and recovery==fix and operating==moving and goal.visible==moving:
+		directions(delta)
+		return
 	recovery = fix
 	operating = moving
 	if cue!=next and mast.game.manual_progress!=null:mast.game.manual_progress.mark_dirty()
 	cue = next
+	directions(delta)
 	for mesh in lit:
 		if is_instance_valid(mesh):mesh.material_overlay = null
 	lit.clear()

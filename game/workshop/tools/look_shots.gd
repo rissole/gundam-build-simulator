@@ -130,11 +130,12 @@ static func set_mast(workshop: Node, place: Dictionary) -> void:
 	var state: Dictionary = mast.HOME.duplicate()
 	var pose: String = place.get("mast_pose","empty")
 	state.empty = pose=="empty"
-	if pose in ["docked","upright"]:state.travel = mast.Cart.END
-	if pose in ["held","hanging","crossing"]:
-		var step: String = {"held":"release","hanging":"done","crossing":"in"}[pose]
+	if pose in ["docked","upright","chain"]:state.travel = mast.Cart.END
+	if pose=="chain":state.merge({"phase":1.0,"closed":true},true)
+	if pose in ["held","hanging","crossing","press"]:
+		var step: String = {"held":"release","hanging":"done","crossing":"in","press":"press_top"}[pose]
 		state.merge({"height":4.5,"phase":1.0,"closed":true,"swap":5,"trip":{"step":step,"progress":0.0},
-			"travel":{"held":mast.Cart.END,"hanging":0.0,"crossing":8.75}[pose]},true)
+			"travel":{"held":mast.Cart.END,"hanging":0.0,"crossing":8.75,"press":mast.Cart.END}[pose]},true)
 	if pose=="upright":state.merge({"height":3.0,"phase":1.0,"closed":true},true)
 	mast.apply(state)
 	var bench = workshop.equipment.get_equipment("hand_bench")

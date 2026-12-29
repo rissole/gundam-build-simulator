@@ -48,7 +48,7 @@ func setup(workshop: Node) -> void:
 	kit.add({"id":"chain","type":"chain","label":"Mast chain","mount":self,
 		"at":Vector3(1.696,2.52,1.655),"basis":Basis(Vector3.FORWARD,Vector3.UP,Vector3.RIGHT),
 		"lamp":Vector3(.70,2.8,1.6),"lamp_normal":Vector3.RIGHT,"side":-1,
-		"drop":1.53,"hands":[.54,1.26],"per_unit":1.65,"hauls":1,"stand":STAND,"radius":.08,
+		"drop":1.53,"hands":[.54,1.26],"per_unit":1.65,"hauls":1,"held_key":"S","stand":STAND,"radius":.08,
 		"allowed":[rig.fixed],"allow_body_hit":true})
 	# Align the kit plate with the underside of the cast outrigger. At the
 	# loading height the throw is horizontal, so close with a downward pull.
@@ -197,7 +197,7 @@ func physics(delta: float) -> void:
 		cart.physics(delta)
 		if trip.active():trip.physics(delta)
 		guide.follow()
-		guide.refresh()
+		guide.refresh(delta)
 	var next := height
 	var lock := phase
 	if phase!=float(closed):
