@@ -257,5 +257,5 @@ static func arrowhead() -> MeshInstance3D:
 			for i in ([0,1,2,0,2,3] if up*half > 0.0 else [0,2,1,0,3,2]):sheet.add_vertex(quad[i])
 	made.name = "TurnArrowhead"
 	made.mesh = sheet.commit()
-	made.layers = 0
+	preload("res://scripts/render_masks.gd").set_layers(made,0)
 	return made
