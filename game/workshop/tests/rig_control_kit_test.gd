@@ -199,6 +199,13 @@ func _initialize() -> void:call_deferred("run")
 ## The two controls carried by the pressure door have no duplicate kit
 ## handle. The input case uses the actual build. Here check both releases.
 func door_stops() -> void:
+	var lean = RigControls.WORK.lean.new()
+	for stop in 3:
+		for i in 14:lean.tick(1.0/60,1)
+		for i in 24:lean.tick(1.0/60,0)
+		expect(lean.index==stop+1 and lean.gap==lean.REST[stop+1],"Lean catches at coil "+str(stop+1))
+	for i in 200:lean.tick(1.0/60,-1)
+	expect(lean.index==2,"pulling back releases one coil without a jump")
 	var shove = RigControls.WORK.shove.new()
 	shove.pull(100)
 	shove.tick(.1,true)

@@ -49,6 +49,7 @@ func latch_control() -> Dictionary:
 		game.hud.toast(error)
 		return {}
 	var latched := {"node":game.target.node,"handler":handler,"controller":game.target.get("controller"),"action":game.target.get("action","")}
+	if game.target.get("stands",false):latched.stands = true
 	if game.target.has("kit"):latched.merge({"kit":game.target.kit,"kit_id":game.target.kit_id,"stands":game.target.get("stands",false)})
 	return latched
 

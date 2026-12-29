@@ -109,7 +109,7 @@ func setup() -> void:
 ## production identities on their rack first, then stock one extra test piece
 ## in each bay. The rack builds keep their own roots throughout.
 func stock_core_test_bays() -> void:
-	for id in ["core_nose","core_quarter_near","core_contact","core_nose_cover","core_door","core_hinge_1","core_rim_block_1","core_grab_block","core_hinge_block","core_latch_1","core_tail_1","core_shaft","core_strut_1","core_lever"]:
+	for id in ["core_nose","core_quarter_near","core_contact","core_nose_cover","core_door","core_hinge_1","core_rim_block_1","core_grab_block","core_hinge_block","core_latch_1","core_tail_1","core_shaft","core_strut_1","core_lever","core_heart"]:
 		var assembly: Dictionary = game.model.assemblies[id]
 		var root_id: String = assembly.slots[game.runtime.definition(id).root_slot]
 		var item: Dictionary = game.model.items[root_id].duplicate()

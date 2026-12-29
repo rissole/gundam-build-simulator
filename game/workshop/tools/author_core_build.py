@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The power core's buildable pieces: the shell through the front contact, four coils, four leads and the earth cap.
+"""The power core's buildable pieces: shell through the front contact, coils, leads, cap, pressure door and heart.
 
 Reads assets/power-core/core-parts.json and writes
 assets/power-core/core-build.json (only the kinds, items, sources, definitions,
@@ -7,6 +7,7 @@ manual pages, supports and builds of PLAYABLE; scripts/workshop_content.gd
 `_apply_core` loads it) and the `core_shell` and `core_coils` chapters of manual-chapters.json.
 --check asserts both files are as written. Design: design/torso/core/shell.md and coil.md.
 """
+import core_heart
 import core_door
 import argparse
 import json
@@ -24,7 +25,7 @@ OUT = ASSETS / "power-core" / "core-build.json"
 CHAPTERS = ASSETS / "manual-chapters.json"
 
 PLAYABLE = ("power_core", "core_nose", "core_panel", "core_quarter", "core_hinge_quarter", "core_contact", "core_nose_cover", "core_coil", "core_lead", "core_cap")
-PLAYABLE += core_door.TYPES
+PLAYABLE += core_door.TYPES + ("core_heart",)
 # The core itself, built on the heavy module rig (scripts/core_saddles.gd): the pages
 # that can be played so far. Its first rail lies on the hall's shelf like any part.
 SHELL, SHELL_ROOT, SHELL_PAGES = "power_core", "PC-201__001", 12
@@ -67,7 +68,7 @@ LABELS = {SHELL: "Core shell", **{"core_coil_%d" % n: "Coil %d" % n for n in ran
           **{"core_lead_%d" % n: "Lead %d" % n for n in range(1, 5)}, "core_cap": "Earth cap"}
 # Each rig seat names the actual copy. Panel and ring copies share bench recipes.
 DOOR_BUILDS = [b for b in json.loads(PARTS.read_text())["builds"] if b["definition"] in core_door.TYPES]
-MOUNTS = {"nose": "core_nose", "panel_far": "core_panel_far", "hinge_quarter": "core_hinge_quarter",
+MOUNTS = {"heart": "core_heart", "nose": "core_nose", "panel_far": "core_panel_far", "hinge_quarter": "core_hinge_quarter",
           "quarter_bottom": "core_quarter_bottom", "quarter_near": "core_quarter_near",
           "quarter_top": "core_quarter_top", "contact": "core_contact"}
 LABELS.update({"core_nose": "Nose", "core_panel_far": "Far panel", "core_hinge_quarter": "Hinge quarter",
@@ -83,6 +84,8 @@ HOLD = {"core_nose_cover": [0, 0, 0], "core_nose": [0, 0, 0], "core_panel": [0, 
         "core_quarter": [0, 0, 0], "core_hinge_quarter": [0, 0, 0], "core_coil": [0, 0, 0], "core_lead": [0, 90, -45], "core_cap": [0, 90, -45]}
 
 HOLD.update({kind: [0, 0, 0] for kind in core_door.TYPES})
+LABELS["core_heart"] = "Heart"
+HOLD["core_heart"] = [0, 90, 0]
 HOLD["core_door"] = [90, 0, 0]
 # Where to aim at a ring, in the piece's own frame: its middle is the coil's hollow,
 # so the point is on the ring itself, on the side that faces the player once the
@@ -248,9 +251,13 @@ def manual(owner, definition, builds):
     for page in definition["pages"]:
         title = page["title"]
         hand = core_door.WORK.get(title) if owner in core_door.TYPES or title == "Hang the door" else None
+        if owner == "core_heart" or owner == SHELL and title in core_heart.WORK:
+            hand = core_heart.WORK[title]
         if hand:
             goal = hand[0]
             direction = FRONT if title in ("Rim screws", "First window", "Snatch springs", "Glass and gaskets", "Window frames", "Two rubbers", "Front cover") else REAR
+            if owner == "core_heart" and title not in ("Grab bar", "Rear glass"):
+                direction = [1, .5, -.35] if title in ("Arc tube", "Glass tube", "Tie bars", "Hoops") else FRONT
             up = [0, 1, 0]
         else:
             goal, direction, up = PAGES.get((owner, title)) or PAGES[title]
@@ -281,6 +288,8 @@ def manual(owner, definition, builds):
             for command in (["throw", "raise"] if title == "Bench test" else [hand[2]]):
                 objectives.append({"op": "operate", "machine": "core_controls", "command": command,
                                    "completed_by": {"machine": "core_controls", "owner": "@self", "turned": command+"."+hand[1]}})
+        if title == "Glass tube":
+            objectives.insert(2, objectives.pop())
         if title == "Plug in the leads":
             # Eight lead knobs fill all eight outlines. The earth cap has
             # its own seat and turn after them.
@@ -317,7 +326,8 @@ def shell(core):
     pages += [{"title": "Coils in", "slots": COIL_SEATS},
               {"title": "Plug in the leads", "slots": PLUGS},
               {"title": "Close the nose", "slots": ["nose_cover"]}]
-    pages.append(whole["pages"][12])
+    pages.extend([whole["pages"][12], {"title": "Push the heart", "slots": ["heart"]},
+                  {"title": "Swing the door", "slots": []}, {"title": "Throw the lever", "slots": []}])
     slots = {sid: whole["slots"][sid] for page in pages for sid in page["slots"]}
     # Everything stands on the first rail.
     slots["PC-202__001"] = dict(slots["PC-202__001"], requires=[SHELL_ROOT])
@@ -332,6 +342,11 @@ def shell(core):
         if sid == "door":
             slot["requires"] = ["nose_cover"]
             slot["target_position"] = [round(v-o, 6) for v, o in zip([-.42, .08, 1.12], origin)]
+        if sid == "heart":
+            slot["target_position"][2] += .845
+            slot["requires"].extend(["nose_cover", "cap"])
+            slot.update(requires_state={"machine": "core_controls", "owner": "core_heart", "turned": "start.PC-435__001"},
+                        state_refusal="Turn the starter cartridge")
         if sid == "contact":
             slot["target_position"][1] += .14
     for sid in COIL_SEATS:
@@ -343,7 +358,7 @@ def shell(core):
     slots["nose_cover"]["requires"] = PLUGS
     slots["nose"]["requires"] = pages[2]["slots"][-4:]
     made = {key: value for key, value in whole.items() if key != "carry_class"}
-    return dict(made, title="Core shell", pages=pages, slots=slots, root_slot=SHELL_ROOT, frame_source=SHELL_ROOT, milestones={"rims": [sid for page in pages[:3] for sid in page["slots"]], "shell": [sid for page in pages[:SHELL_PAGES] for sid in page["slots"]], "wound": list(slots)[:-1], "ready": list(slots)},
+    return dict(made, title="Core shell", pages=pages, slots=slots, root_slot=SHELL_ROOT, frame_source=SHELL_ROOT, milestones={"rims": [sid for page in pages[:3] for sid in page["slots"]], "shell": [sid for page in pages[:SHELL_PAGES] for sid in page["slots"]], "wound": list(slots)[:-2], "hung": list(slots)[:-1], "ready": list(slots)},
                 work_locations=["station", "support"], only_station=SADDLES)
 
 
@@ -359,6 +374,8 @@ def shelf_home(core):
 def document():
     core = json.loads(PARTS.read_text())
     core_door.prepare(core)
+    ties = core["assemblies"]["core_heart"]["pages"][8]["slots"]
+    ties[12:] = [ties[12+i] for i in (0, 3, 1, 4, 2, 5)]
     for b in DOOR_BUILDS:
         LABELS[b["id"]] = core["assemblies"][b["definition"]]["title"]
     core["assemblies"][SHELL] = shell(core)
@@ -368,7 +385,7 @@ def document():
 
     played = {owner: core["assemblies"][builds[owner]["definition"]]["slots"] for owner in LABELS}
     used = [uid for owner in LABELS for sid, uid in builds[owner]["seats"].items() if sid in played[owner]]
-    assert len(used) == len(set(used)) == 553
+    assert len(used) == len(set(used)) == 661
     records, sources = [], {}
     for uid in used:
         item = dict(items[uid], location="bin")
@@ -395,6 +412,8 @@ def document():
         if PIN_KINDS[0] <= kind <= PIN_KINDS[1] or kind in RAIL_KINDS:
             path = ROOT / core["models"][record["model"]].removeprefix("res://")
             kinds[kind]["collision_shapes"] = [square_box(path, record["node"])]
+        elif kind in core_heart.BORES:
+            kinds[kind]["collision_shapes"] = core_heart.walls(kind)
         elif kind == "pc-252":
             # Leave both washer seats exposed between the upright and the gussets.
             kinds[kind]["collision_shapes"] = [
@@ -432,11 +451,13 @@ def document():
             if owner == SHELL and kind in ("h-12030", "pc-h16x30"):
                 # The fastener mesh is centred down the shank. Aim at the head.
                 made["target_offset"] = [0, .012 if kind == "h-12030" else .009, 0]
+            if owner == "core_heart" and kind in core_heart.TARGETS:
+                made["target_offset"] = core_heart.TARGETS[kind]
             if sid in AIM:
                 made["target_offset"] = AIM[sid]
             if kind == OUTER:
                 made["wound"] = True
-            if kind in LOCK_KINDS or owner in core_door.TYPES:
+            if kind in LOCK_KINDS or owner in core_door.TYPES or owner == "core_heart" or kind == "pc-254":
                 made["render"] = "separate"
             elif sid != definition["root_slot"]:
                 made["merge_group"] = {"core_coil": "coil", SHELL: "shell"}.get(owner, "body")
@@ -450,6 +471,10 @@ def document():
         made["manual"] = manual(owner, dict(definition, slots=slots), builds)
         if owner in HOLD:
             made["station_hold"] = {"rotation_degrees": HOLD[owner], "position": [0, 0, 0]}
+        if owner == "core_heart":
+            made["bench_span"] = True
+            made["station_hold"].update(position=[.51, 0, 0], turns=False)
+            made["handling"] = {"distance": 1.18}
         if owner in ("core_panel", "core_door"):
             made["bench_span"] = True
             if owner == "core_panel":made["station_hold"]["turns"] = False
@@ -514,14 +539,14 @@ def steps(doc):
 
 def chapters(doc):
     lines = CHAPTERS.read_text().split("\n")
-    for chapter in ("core_shell", "core_coils", "core_door"):
+    for chapter in ("core_shell", "core_coils", "core_door", "core_heart"):
         for at, line in enumerate(lines):
             if line.lstrip().startswith('{"id": "%s"' % chapter):
                 del lines[at:at + 2]
                 break
     at = next(i for i, line in enumerate(lines) if line.lstrip().startswith('{"id": "core",'))
     # The prepared core comes through the same rig, so its delivery waits for the shell.
-    lines[at] = '    {"id": "core", "title": "Core delivery", "after": ["chest", "core_door"],'
+    lines[at] = '    {"id": "core", "title": "Core delivery", "after": ["chest", "core_heart"],'
     shell_steps = []
     for i, page in enumerate(doc["assemblies"][SHELL]["manual"][:SHELL_PAGES]):
         for sid in page["slots"]:
@@ -530,7 +555,7 @@ def chapters(doc):
                 name = doc["assemblies"][SHELL]["slots"][sid]["assembly"]
                 shell_steps.extend([child, j] for j in range(len(doc["assemblies"][name]["manual"])))
         shell_steps.append([SHELL, i])
-    lines[at:at] = [text for chapter, name, after, order in (("core_shell", "Power core shell", "chest", shell_steps), ("core_coils", "Power core coils", "core_shell", steps(doc)), ("core_door", "Power core door", "core_coils", core_door.order()))
+    lines[at:at] = [text for chapter, name, after, order in (("core_shell", "Power core shell", "chest", shell_steps), ("core_coils", "Power core coils", "core_shell", steps(doc)), ("core_door", "Power core door", "core_coils", core_door.order()), ("core_heart", "Power core heart", "core_door", core_heart.order()))
                     for text in ('    {"id": "%s", "title": "%s", "after": ["%s"],' % (chapter, name, after), '     "steps": ' + json.dumps(order) + "},")]
     return "\n".join(lines)
 

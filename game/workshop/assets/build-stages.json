@@ -192,6 +192,13 @@
       "you_do": "Build the pressure door, test the eight bolts and hang the door on the ring."
     },
     {
+      "id": "core_heart",
+      "title": "Power core heart",
+      "group": "torso",
+      "modules": ["core"],
+      "you_do": "Build and light the heart, push the heart into the coils and lock the door."
+    },
+    {
       "id": "core",
       "title": "Core delivery",
       "group": "torso",

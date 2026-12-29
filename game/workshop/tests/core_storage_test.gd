@@ -208,7 +208,7 @@ func shelves() -> void:
 	# Each bench build starts from its own first piece, which waits on the rack, and
 	# the shell from its narrow keel rail, on its shelf.
 	var begun: int = game.config.builds.filter(func(build):return build.id.begins_with("core_") or build.id=="power_core").size()
-	expect(begun==18 and stocked.size()==770-begun and homeless==["pc-309"] and hall.same_stock=={"PC-309":"PC-307"},"All 770 pieces are stocked or begin a build, each number in its place; the outer winding is on the inner one's reel: %d %s"%[stocked.size(),str(homeless)])
+	expect(begun==50 and stocked.size()==770-begun and homeless==["pc-309"] and hall.same_stock=={"PC-309":"PC-307"},"All 770 pieces are stocked or begin a build, each number in its place; the outer winding is on the inner one's reel: %d %s"%[stocked.size(),str(homeless)])
 	var hidden := []
 	var loose := []
 	for kind in core_bins():

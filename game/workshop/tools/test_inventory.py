@@ -120,6 +120,7 @@ ROUTINE = (
     'chest_base_hand_input_test',  # The chest base's hand-built pages by real input: every piece from its shelf into its place on the raised chest lift.
     'leg_engine_storage_test',  # Aisles 1 and 5: loose EA parts on their shelves, EB prepared on its stand.
     'core_coils_rig_input_test',
+    'core_heart_input_test',
     'core_door_input_test',
     'core_cover_input_test',
     'core_nose_input_test',
@@ -129,6 +130,7 @@ ROUTINE = (
     'core_ring_input_test',
     'core_contact_input_test',
     'core_shell_input_test',  # The core shell by real input: INSERT, the narrow keel rail onto the saddles and off, all three pages, refusals, save and load.
+    'core_first_recovery_test',
     'core_recovery_test',  # Shell before the crane, backpack inserts after it, including saves with a partial or finished shell trapped on the rig.
     'core_clamps_input_test',  # The core's lid clamps by real input: INSERT, the grip, Down and Up, every refusal, and what the backpack and the crane wait for.
     'core_crane_ends_test',  # The crane's bridge and yoke on the core: on from behind the flange, clear in its notches, over the rig and into the chest.
@@ -415,6 +417,7 @@ STAGED = {
     'core_crane_ends_test': 'core',
     'core_clamps_input_test': 'core_shell',
     'core_coils_rig_input_test': 'core_coils',
+    'core_heart_input_test': 'core_heart',
     'core_door_input_test': 'core_door',
     'core_cover_input_test': 'core_coils',
     'core_nose_input_test': 'core_shell',
@@ -424,6 +427,7 @@ STAGED = {
     'core_ring_input_test': 'core_shell',
     'core_contact_input_test': 'core_shell',
     'core_shell_input_test': 'core_shell',
+    'core_first_recovery_test': 'core_shell',
     'core_recovery_test': 'core_shell',
     'hangar_shell_clear_test': 'foot',
     'core_build_content_test': 'core_coils',
@@ -684,6 +688,10 @@ CUE_WALKS = {
     'cue_core_coils_2': 'core_coils:12:23',
     'cue_core_coils_3': 'core_coils:24:32',
     'cue_core_coils_4': 'core_coils:33:41',
+    'cue_core_heart': 'core_heart:1:6',
+    'cue_core_heart_glass': 'core_heart:7:11',
+    'cue_core_heart_start': 'core_heart:12:18',
+    'cue_core_heart_rig': 'core_heart:19:9999',
     'cue_core_door': 'core_door:1:13',
     'cue_core_door_latches': 'core_door:14:32',
     'cue_core_door_bolts': 'core_door:33:40:door_tails',

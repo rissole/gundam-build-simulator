@@ -135,6 +135,7 @@ func core_without_beams() -> void:
 	var built: String=stages._core_shell()
 	if built.is_empty():built=stages._core_coils()
 	if built.is_empty():built=stages.finish_door()
+	if built.is_empty():built=stages.finish_heart()
 	expect(built.is_empty(),"the core is ready for its trip: "+built)
 	manual.pin("chest",1);manual.refresh()
 	expect(page()==["chest",1] and crane._waiting("core_store"),"its shell built, the manual turns to the core's trip: %s, %s"%[page(),manual.status("chest",1)])

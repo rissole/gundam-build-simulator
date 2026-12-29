@@ -33,7 +33,7 @@ func pages(data: Dictionary) -> void:
 	var errors: Array = model.configure(data,{"version":1,"parts":data.items,"parents":[],"builds":data.builds})
 	expect(errors.is_empty(),"the playable core data configures: "+str(errors.slice(0,4)))
 	if not errors.is_empty():return
-	expect(data.items.size() == 553 and data.builds.size() == 49,"553 pieces make 49 builds")
+	expect(data.items.size() == 661 and data.builds.size() == 50,"661 pieces make 50 builds")
 	expect(data.items.filter(func(item):return model.assemblies[SHELL].slots.has(item.instance_id)).size() == 131,"131 direct shell parts")
 	var used := 0
 	var order: Array = data.builds.duplicate()
@@ -60,7 +60,7 @@ func pages(data: Dictionary) -> void:
 		expect(error.is_empty() and model.milestone(build.id,"ready"),build.id+" goes together in page order "+error)
 		used += 1+model.assemblies[build.id].history.size()
 		model.move_assembly(build.id,"loose")
-	expect(used == 553+48 and data.items.all(func(item):return model.items[item.instance_id].owner != ""),"the 49 builds use every piece")
+	expect(used == 661+49 and data.items.all(func(item):return model.items[item.instance_id].owner != ""),"the 50 builds use every piece")
 
 ## A slot and its manual page name a mesh by a source id of their own: an item's
 ## id draws that item, and the inner winding's stock is a reel.
@@ -133,6 +133,9 @@ func stage(data: Dictionary) -> void:
 	expect(stages.stage_errors("core_door").is_empty(),"the pressure door starts at the covered nose")
 	error = await stages.complete("core_door")
 	expect(error.is_empty(),"the door hangs on the rear ring: "+error)
+	expect(stages.stage_errors("core_heart").is_empty(),"the heart follows the door")
+	error = await stages.complete("core_heart")
+	expect(error.is_empty(),"the heart and door are home: "+error)
 	await frames(5)
 	var unfinished: Array = []
 	var astray: Array = []
@@ -156,7 +159,7 @@ func stage(data: Dictionary) -> void:
 				continue
 			var expected: Transform3D = frame.affine_inverse()*Core.seat(definition.slots[sid].pose_source)
 			if not game.runtime.local_slot_pose(build.id,sid,false).is_equal_approx(expected):misplaced.append(build.id+"/"+sid)
-	expect(unfinished.is_empty(),"all 49 builds are finished "+str(unfinished))
+	expect(unfinished.is_empty(),"all 50 builds are finished "+str(unfinished))
 	expect(astray.is_empty(),"all bench builds are mounted on the shell "+str(astray))
 	var saddles: Node = game.equipment.get_equipment("core_saddles")
 	expect(game.model.assemblies[SHELL].location == "support:"+saddles.RIG and game.bodies[SHELL].global_transform.is_equal_approx(saddles.places[saddles.RIG]),"and the shell on the heavy module rig: "+str(game.model.assemblies[SHELL].location))

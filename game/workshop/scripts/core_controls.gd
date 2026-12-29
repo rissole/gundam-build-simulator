@@ -4,8 +4,17 @@ const Core = preload("res://scripts/core_parts.gd")
 const Kit = preload("res://scripts/rig_controls.gd")
 const DOOR = "core_door"
 const SHELL = "power_core"
-const LABELS = {"spin":"Tighten","turn":"Turn","slide":"Slide","tap":"Tap","press":"Press","trace":"Seat the seal",
+const HEART = "core_heart"
+const START = "core_heart:start.PC-435__001"
+const HOME = "power_core:lean.heart"
+const CLOSED = "power_core:shove.door"
+const LOCKED = "power_core:lock.door"
+const LABELS = {"push":"Push the arc tube","glass":"Slide the glass","start":"Turn the cartridge",
+	"lean":"Lean","shove":"Swing the door","lock":"Throw the lever","spin":"Tighten","turn":"Turn","slide":"Slide","tap":"Tap","press":"Press","trace":"Seat the seal",
 	"pinch":"Pinch","squeeze":"Squeeze","bend":"Bend the tab","hang":"Push the door","throw":"Haul the lever","raise":"Lift the lever"}
+var lean = Kit.WORK.lean.new()
+var glow := 0.0
+var lamps: Array[OmniLight3D] = []
 var lever = Kit.WORK.haul.new()
 var door = Kit.WORK.shove.new()
 var made := {}
@@ -19,6 +28,15 @@ func setup(workshop: Node) -> void:
 	game = workshop
 	equipment_id = "core_controls"
 	if not game.model.assemblies.has(DOOR):return
+	game.runtime.mounted_poses["power_core.heart"] = _heart_pose
+	for z in [-.60,.045]:
+		var lamp := OmniLight3D.new()
+		lamp.light_color = Color("ff9e28")
+		lamp.omni_range = .75
+		lamp.position.z = z
+		lamp.light_energy = 0
+		add_child(lamp)
+		lamps.append(lamp)
 	game.runtime.mounted_poses["power_core.door"] = _door_pose
 	for id in game.model.assemblies:
 		if id != DOOR and not id.begins_with("core_latch_"):continue
@@ -34,6 +52,29 @@ func _queue() -> void:
 	if pending or not is_inside_tree():return
 	pending = true
 	_draw.call_deferred()
+
+func _heart_pose() -> Transform3D:
+	return game.runtime.local_slot_pose(SHELL,"heart",false).translated(Vector3.BACK*lean.gap)
+
+## The arc shines only once the pins of the starter cartridge have turned.
+## Each lamp travels with the drum. The last one lights the ring and windows.
+func _light() -> void:
+	var heart: Node3D = game.runtime.node(HEART)
+	for lamp in lamps:
+		if lamp.get_parent()!=heart:lamp.reparent(heart,false)
+		lamp.light_energy = glow*.85
+		lamp.visible = glow>0
+	for sid in ["PC-413__001","PC-416__001","PC-427__001"]:
+		var piece := _part(HEART,sid) as MeshInstance3D
+		if not piece:continue
+		for i in piece.mesh.get_surface_count():
+			var source := piece.mesh.surface_get_material(i) as ShaderMaterial
+			if source==null or source.resource_name not in ["K.CoreGlow","K.CoreGlass"]:continue
+			var mat := piece.get_surface_override_material(i) as ShaderMaterial
+			if not mat:
+				mat = source.duplicate()
+				piece.set_surface_override_material(i,mat)
+			mat.set_shader_parameter("glow",glow*(.6 if source.resource_name=="K.CoreGlow" else .26))
 
 func _door_pose() -> Transform3D:
 	var pivot := Vector3(-.42,0,1.12)
@@ -65,6 +106,12 @@ func _draw() -> void:
 	pending = false
 	if not is_instance_valid(game) or not game.is_inside_tree() or not game.runtime.node(DOOR):return
 	if game.model.assemblies[DOOR].parent == SHELL:game.runtime.node(DOOR).transform = _door_pose()
+	if game.model.assemblies[HEART].parent==SHELL:
+		game.runtime.node(HEART).transform = _heart_pose()
+		for sid in Core.data().motions.contact_pin.sources:
+			var pin := _part("core_contact",sid)
+			if pin:pin.transform = game.runtime.local_slot_pose("core_contact",sid).translated(Vector3.FORWARD*maxf(.006-lean.gap,0))
+	_light()
 	for id in articulated:
 		for sid in articulated[id]:
 			var piece := _part(id,sid)
@@ -79,6 +126,11 @@ func _show_hand(key: String, fraction: float) -> void:
 	var seat: Transform3D = game.runtime.local_slot_pose(id,sid)
 	var left := 1.0-fraction
 	match key.get_slice(":",1).get_slice(".",0):
+		"push","glass":
+			piece.transform = seat.translated(Vector3.FORWARD*left*(.6 if sid=="PC-413__001" else .8))
+		"start":
+			var twist := PI/2*minf(left*2,1)
+			piece.transform = seat.rotated_local(Vector3.FORWARD,twist).translated(Vector3.FORWARD*.137*maxf(0,left*2-1))
 		"spin","turn","trace":piece.transform = seat.rotated_local(Vector3.UP,-TAU*left)
 		"pinch":
 			for pin in ["PC-508__001","PC-508__002","PC-510__001","PC-510__002"]:
@@ -115,7 +167,8 @@ func _grip(key: String) -> Node3D:
 	var id := key.get_slice(":",0)
 	var sid := key.get_slice(".",1)
 	if sid=="tail":return _part(game.model.assemblies[id].slots.tail,"PC-525__001")
-	if sid == "lever":return _part("core_lever","PC-553__003")
+	if key==HOME:return _part(HEART,"PC-429__001")
+	if key==LOCKED or sid == "lever":return _part("core_lever","PC-553__003")
 	if sid == "door":return _part("core_grab_block","PC-505__001")
 	var part := _part(id,sid)
 	if part and not part is MeshInstance3D:
@@ -132,14 +185,20 @@ func controls() -> Array[Dictionary]:
 	var piece := _grip(key) as MeshInstance3D
 	if not piece or not piece.mesh:return result
 	var point := piece.global_transform*piece.mesh.get_aabb().get_center()
-	var label := "Door lever" if hand in ["throw","raise"] else "Heavy door" if hand=="hang" else game.model.slot_definition(id,key.get_slice(".",1)).get("label","Part") as String
+	var label := "Heart bar" if hand=="lean" else "Door lever" if hand in ["throw","raise","lock"] else "Heavy door" if hand in ["hang","shove"] else game.model.slot_definition(id,key.get_slice(".",1)).get("label","Part") as String
 	var extra := {"point":point,"input":"spin","manual_command":hand,"on_build":id,"on_work":true,"verb":LABELS[hand],"allow_body_hit":not id.begins_with("core_latch_"),
 		"allowed":game.runtime.descendants(id).map(func(owner):return game.runtime.node(owner))}
+	if hand=="lean":
+		extra.input = "hold"
+		extra.stands = true
 	piece.set_meta("hold_handler",_hold.bind(key))
 	result.append(control_entry(piece,key,label,.075,extra))
 	return result
 
-func action_error(action: String) -> String:return "" if action==_current() else "Check the manual"
+func action_error(action: String) -> String:
+	if action==CLOSED and lean.index!=3:return "Push the heart home"
+	if action==LOCKED and door.angle>0:return "Shut the door"
+	return "" if action==_current() else "Check the manual"
 
 func _hold(held: bool, _delta: float, key: String) -> void:
 	active = key if held and not made.has(key) else ""
@@ -147,13 +206,21 @@ func _hold(held: bool, _delta: float, key: String) -> void:
 func drag(key: String, motion: Vector2, reset := false) -> void:
 	if reset or key!=active or made.has(key):return
 	var hand := key.get_slice(":",1).get_slice(".",0)
-	if hand in ["throw","raise"]:
+	if hand=="shove":
+		door.pull(motion.x)
+		game.player_controller.look(motion/3)
+		return
+	if hand in ["throw","raise","lock"]:
 		var radians := deg_to_rad(float(lever.angle))
 		lever.pull(motion.dot(Vector2(cos(radians),sin(radians))))
 		game.player_controller.look(motion/3)
 		return
 	var by := motion.x if hand in ["spin","turn","trace","pinch","squeeze"] else motion.y
 	if hand=="hang":by = -motion.y
+	if hand in ["push","glass"]:by = motion.x*.32
+	if hand=="start":
+		by = -motion.y if partial.get(key,0.0)<.5 else motion.x
+		if partial.get(key,0.0)<.5:by = minf(by,(.5-partial.get(key,0.0))*85)
 	var fraction := clampf(partial.get(key,0.0)+by/(180 if hand in ["spin","trace"] else 85),0,1)
 	partial[key] = fraction
 	_show_hand(key,fraction)
@@ -162,29 +229,51 @@ func drag(key: String, motion: Vector2, reset := false) -> void:
 
 func physics(delta: float) -> void:
 	if game.paused:return
+	if made.has(START) and glow<1:
+		glow = minf(1,glow+delta*1.9)
+		_light()
+	if active==HOME or lean.snatch>0 or lean.gap!=lean.REST[lean.index]:
+		var direction := 0
+		if active==HOME:
+			direction = int(game.player_controller.movement_pressed(KEY_W))-int(game.player_controller.movement_pressed(KEY_S))
+		lean.tick(delta,direction)
+		if lean.index==3:finish(HOME)
+		_draw()
+	if active==CLOSED or door.speed!=0:
+		door.tick(delta,active==CLOSED)
+		if door.angle==0:finish(CLOSED)
+		_draw()
 	var before: float = lever.angle
-	lever.tick(delta,not active.is_empty())
+	lever.tick(delta,active in ["core_door:throw.lever","core_door:raise.lever",LOCKED])
 	if before!=lever.angle:
 		_draw()
-		if lever.home and not made.has("core_door:throw.lever"):finish("core_door:throw.lever")
+		if lever.home and made.has(CLOSED):finish(LOCKED)
+		elif lever.home and not made.has("core_door:throw.lever"):finish("core_door:throw.lever")
 		elif not lever.home and made.has("core_door:throw.lever"):finish("core_door:raise.lever")
 
 func finish(key: String) -> void:
 	partial.erase(key)
 	made[key] = true
 	if key=="power_core:hang.door":hanging = 0
+	if key==HOME:lean.restore(3)
+	if key==CLOSED:
+		door.angle = 0
+		door.demand = 0
+	if key==LOCKED:lever.restore(true)
 	if active==key:active = ""
 	if game.get("manual_progress")!=null:game.manual_progress.mark_dirty()
 	_queue()
 
 func capture() -> Dictionary:
-	return {"made":made.duplicate(),"partial":partial.duplicate(),"down":lever.home,"angle":door.angle}
+	return {"made":made.duplicate(),"partial":partial.duplicate(),"down":lever.home,"angle":door.angle,"rest":lean.index}
 
 func validate(data: Variant, _candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
 	var errors: Array[String] = []
 	if not data is Dictionary or not data.get("made") is Dictionary or not data.get("partial") is Dictionary or not data.get("down") is bool or not data.get("angle") is float and not data.get("angle") is int or data.angle<0 or data.angle>100:
 		errors.append("Invalid door position")
 		return errors
+	if typeof(data.get("rest",0)) not in [TYPE_INT,TYPE_FLOAT] or not data.get("rest",0) in [0,1,2,3]:
+		errors.append("Invalid heart position")
 	for key in data.made.keys()+data.partial.keys():
 		var owner := str(key).get_slice(":",0)
 		if not game.model.assemblies.has(owner) or not game.model.assemblies[owner].slots.has(str(key).get_slice(".",1)) or not LABELS.has(str(key).get_slice(":",1).get_slice(".",0)):
@@ -199,6 +288,9 @@ func apply(data: Dictionary) -> void:
 	lever.restore(data.down)
 	door.angle = data.angle
 	door.speed = 0
+	door.demand = 0
+	lean.restore(int(data.get("rest",0)))
+	glow = 1 if made.has(START) else 0
 	hanging = 0 if made.has("power_core:hang.door") else .12
 	active = ""
 	_queue()

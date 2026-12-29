@@ -224,12 +224,15 @@ func stage_errors(stage: String) -> Array[String]:
 		"core_door":
 			_need(errors,model.milestone("power_core","wound"),"Fit the nose cover.")
 			_location(errors,"power_core","support:core_saddles")
+		"core_heart":
+			_need(errors,model.milestone("power_core","hung") and _equipment("core_controls").made.has("power_core:hang.door"),"Hang the door")
+			_location(errors,"power_core","support:core_saddles")
 		"core":
-			_need(errors,_equipment("core_controls").made.has("power_core:hang.door"),"Hang the door")
+			_need(errors,_equipment("core_controls").made.has("power_core:lock.door"),"Throw the door lever")
 			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
 			_need(errors,model.support_occupant("bulky_fixture").is_empty(),"Clear the heavy module rig.")
 			_location(errors,"core","support:core_store")
-			_need(errors,model.milestone("power_core","ready"),"Fit the nose cover.")
+			_need(errors,model.milestone("power_core","ready"),"Fit the heart")
 		"booster_bands","booster_pumps","booster_rings","booster_chambers","booster_injectors","booster_casing","booster_pipes","booster_chamber_second","backpack":
 			var on_bed: bool=CHAMBER_BUILT.has(stage) or stage=="backpack"
 			for id in BOOSTER_CHAMBERS:
@@ -317,6 +320,7 @@ func complete(stage: String) -> String:
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()
 		"core_door":return finish_door()
+		"core_heart":return finish_heart()
 		"core":return _core()
 		"booster_bands":return _booster_bands()
 		"booster_pumps":return _booster_pumps()
@@ -802,6 +806,28 @@ func finish_door(before: int = -1) -> String:
 		if id!= "power_core" and id!="core_door" and game.model.assemblies[id].parent.is_empty():
 			var error: String = preload("res://scripts/waiting_rack.gd").put(game,id)
 			if not error.is_empty():return error
+	return ""
+
+func finish_heart(before: int = -1) -> String:
+	var machine := _equipment("core_controls")
+	var heart := "core_heart"
+	if game.model.assemblies[heart].location=="loose":
+		var error: String = game.automation.suspend_at_station(heart,"bench_1_span")
+		if not error.is_empty():return error
+	var pages: Array = game.runtime.definition(heart).manual
+	var permitted := []
+	for i in pages.size():
+		if i==before:break
+		permitted.append_array(pages[i].slots)
+	if not permitted.is_empty():_fill(heart,permitted)
+	for i in pages.size():
+		if i==before:return ""
+		for row in pages[i].objectives:
+			if row.op=="operate":machine.finish(heart+":"+row.completed_by.turned)
+	if before==18:return ""
+	var error := _mount_cylinder(heart,"power_core","heart")
+	if not error.is_empty():return error
+	for step in [machine.HOME,machine.CLOSED,machine.LOCKED]:machine.finish(step)
 	return ""
 
 ## A cylinder hung on a free workbench, unless it hangs there already, and built.

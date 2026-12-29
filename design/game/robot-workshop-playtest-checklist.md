@@ -739,6 +739,42 @@ test stud is caught but not lifted: "Lift the mount". Unfinished work a bench ke
 ("Finish the mount", "Wind the inner layer") instead of "Unfinished" and an "E Carry" that was then refused. "Cable clip first" with that very clip in the hands is "Wrong place", on every build. A Swap that can't be finished puts all back
 and says what is missing ("M8 × 25 screw missing"). Open for you: the finished mounts are carried 26 to 28 m from the stand to the chest, four times.
 
+## Power core heart — 2026-12-30
+
+Load **Power core heart** (`./play.command -- --stage=core_heart`). Player feedback remains open.
+
+- [ ] Go to Power core heart · STEP 8 OF 21, “Glass tube”. Can you tell where the front seal goes once the glass is in place?
+- [ ] Go to Power core heart · STEP 18 OF 21, “First glow”. Can you see the first light through the glass when the cartridge turns?
+- [ ] Go to Power core heart · STEP 19 OF 21, “Push the heart”. Can you feel each of the three magnetic stops?
+- [ ] Go to Power core heart · STEP 20 OF 21, “Swing the door”. Does the glow still light the inside as the door swings shut?
+- [ ] Go to Power core heart · STEP 21 OF 21, “Throw the lever”. Can you tell when the bolts lock?
+
+New stage and chapter “Power core heart”. New prompts include “Heart bar”, “Lean”, “Push the arc tube”, “Slide the glass”, “Turn the cartridge”, “Swing the door” and “Throw the lever”. New refusals include “Turn the starter cartridge”, “Push the heart home” and “Shut the door”.
+
+New pages and goals in order
+
+1. **Rear drum** Bolt the copper carrier to the three lugs.
+2. **Rear electrode** Seat the electrode and capsule, then press the graphite ring home.
+3. **Three posts** Spin the three posts into the hub.
+4. **Rings and spacers** Slide three spacers between each ring and the getter.
+5. **Spring the stack** Fit the plate and springs. Tighten each nut to the shoulder.
+6. **Arc tube** Push the arc tube through the rings to the rear electrode.
+7. **Front electrode** Press the electrode into the ring and clip the sleeves onto the posts.
+8. **Glass tube** Fit the seal and walk the glass tube home. Fit the front seal and head.
+9. **Tie bars** Hook the bars into the drum and tighten the screws in opposite pairs.
+10. **Hoops** Snap the hoops over the bars and fasten each hoop.
+11. **Rear glass** Press the seal and glass into the drum. Turn the retaining ring home.
+12. **Feed-through** Seat the seal and bolt the ceramic feed-through to the head.
+13. **Starter socket** Press the socket onto the spring and squeeze the ring into the groove.
+14. **Grab bar** Push the grab bar into the rear drum and tighten the four screws.
+15. **Front sleeve** Thread the pillars into the head and push the sleeve home.
+16. **Gas flask** Spin the flask into the head beside the socket.
+17. **Ring contact** Screw the face onto the pillars and press the contact into the groove.
+18. **First glow** Push the starter cartridge in and turn clockwise a quarter turn.
+19. **Push the heart** Set the heart in the bore. Hold the grab bar and lean forward through three coils.
+20. **Swing the door** Shove the heavy door shut by the grab bar.
+21. **Throw the lever** Pull the lever down until the eight bolts snap home.
+
 ## Power core door — 2026-12-30
 
 Load **Power core door** (`./play.command -- --stage=core_door`). Player feedback remains open.

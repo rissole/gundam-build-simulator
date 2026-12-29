@@ -320,7 +320,9 @@ func legs_secured() -> bool:
 ## Only the pickup waits for the shell. The core's inserts are needed to
 ## build it, and a load already lifted must still be able to come back.
 func start_error(assembly: String) -> String:
-	if assembly=="core" and not game.model.milestone("power_core","ready"):return SHELL_FIRST
+	if assembly=="core":
+		if not game.model.milestone("power_core","ready"):return SHELL_FIRST
+		if not game.equipment.get_equipment("core_controls").made.has("power_core:lock.door"):return "Throw the door lever"
 	return order_error(assembly) if assembly in ["chest","backpack"] else ""
 
 func receiving_error(assembly: String="pelvis", destination: String="pelvis_gantry") -> String:
