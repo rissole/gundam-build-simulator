@@ -2234,17 +2234,17 @@
    "row": 0,
    "by": "chest_mount_1",
    "feet": [
-    0.22,
+    0.55,
     0,
-    0.8
+    1.15
    ],
    "look": [
     0,
-    0.02,
+    -0.22,
     0
    ],
    "lift": -1.1,
-   "fov": 40
+   "fov": 50
   },
   {
    "id": "mount-stud",
@@ -2254,17 +2254,17 @@
    "row": 3,
    "by": "chest_mount_1",
    "feet": [
-    0.22,
+    0.55,
     0,
-    0.8
+    1.15
    ],
    "look": [
     0,
-    0.02,
+    -0.22,
     0
    ],
    "lift": -1.1,
-   "fov": 40
+   "fov": 50
   },
   {
    "id": "mount-shut",
@@ -2274,17 +2274,17 @@
    "row": 0,
    "by": "chest_mount_1",
    "feet": [
-    0.22,
+    0.55,
     0,
-    0.8
+    1.15
    ],
    "look": [
     0,
-    0.02,
+    -0.22,
     0
    ],
    "lift": -1.1,
-   "fov": 40
+   "fov": 50
   },
   {
    "id": "mount-chest",
@@ -2304,6 +2304,63 @@
    ],
    "lift": -1.1,
    "fov": 45
+  },
+  {
+   "id": "ribs-feet",
+   "title": "The rib feet on the chest's lowered corners, the spine's header to come",
+   "stage": "chest_ribs",
+   "page": "First header half",
+   "row": 0,
+   "feet": [
+    -4.1,
+    0,
+    6.9
+   ],
+   "look": [
+    -7.1,
+    0.35,
+    10.4
+   ],
+   "lift": -1.1,
+   "fov": 55
+  },
+  {
+   "id": "ribs-forks",
+   "title": "The four ribs up, leaning out, before the spine foot",
+   "stage": "chest_ribs",
+   "page": "Spine foot",
+   "row": 0,
+   "feet": [
+    -3.6,
+    0,
+    6.3
+   ],
+   "look": [
+    -7.3,
+    0.9,
+    10.5
+   ],
+   "lift": -1.1,
+   "fov": 60
+  },
+  {
+   "id": "ribs-spine",
+   "title": "The spine from behind, its head on, the second side to come",
+   "stage": "chest_ribs",
+   "page": "Second column side",
+   "row": 0,
+   "feet": [
+    -4.9,
+    0,
+    14.6
+   ],
+   "look": [
+    -7.3,
+    0.95,
+    11.2
+   ],
+   "lift": -1.1,
+   "fov": 55
   },
   {
    "id": "ribs-feet",

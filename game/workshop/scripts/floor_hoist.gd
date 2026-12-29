@@ -712,7 +712,7 @@ func _clear_of(against: Object) -> String:
 	if against == game.player or against == carried_body():return Refusal.STEP_BACK
 	if not _place.is_empty() and against == game.assembly_node(game.model.top_level(_place.owner)):return away_error(_place.owner,_place.sid)
 	var crane: Node = game.equipment.get_equipment("service_crane")
-	if crane != null and against is Node and crane.is_ancestor_of(against):return Refusal.crane("Move the crane")
+	if crane != null and against is Node and crane.is_ancestor_of(against):return Refusal.move("crane")
 	return ask("push","Blocked by the %s"%_called(against))
 
 func _called(against: Object) -> String:

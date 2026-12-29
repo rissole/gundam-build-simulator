@@ -50,18 +50,18 @@ func loaded(sid: String) -> bool:
 			await driver.tap(KEY_E);await frames(100);count+=1
 			expect(trolley.kinds().get(kind,0)==n+1,"%d of %s on the deck: %s"%[n+1,kind,game.hud.toast_label.text])
 	expect((await asks(sid,before(sid))).contains("Bring the parts trolley"),"far off, the place asks for the trolley: "+shown())
-	# As far along the pit as leaves the hoist its room past the stair.
-	await roll(AT_LIFT+Vector3(0,0,.5),PI/2)
+	# Where the hoist has its room between the stair's posts for either end of the deck.
+	await roll(AT_LIFT+Vector3(0,0,.33),PI/2)
 	return trolley.pieces()==count
 
 ## Left where it let the spine foot go, the crane hangs where the head goes: the hoist names it and its control lights.
 func crane_first() -> void:
-	var crane: Node3D=game.equipment.get_equipment("service_crane");var was: Dictionary=crane.capture()
+	var crane: Node3D=game.equipment.get_equipment("service_crane");var was: Dictionary=crane.capture();var stood_at: Transform3D=hoist.global_transform
 	crane.ride._bring("spine_foot");crane.ride.hook=crane._load_beam(crane.route.back()).origin;crane._refresh();await frames(4)
 	await stood(Vector3(-7.4,0,12.6),Vector3.BACK,1.5)
 	said.clear();await push(KEY_W,func():return not said.is_empty(),300)
-	expect(said==["Move the crane"] and preload("res://scripts/refusal.gd").way(said[0]).get("machine","")=="crane","under the crane's hook the hoist stops and sends to the crane: %s at %s"%[said,hoist.global_position])
-	crane.apply(was);await frames(4)
+	expect(said==["Move the crane"] and preload("res://scripts/refusal.gd").way(said[0]).get("machine","")=="service_crane","under the crane's hook the hoist stops and sends to the crane: %s at %s"%[said,hoist.global_position])
+	crane.apply(was);hoist._stand(stood_at);await frames(4)
 
 ## Pushed on over the pit's edge, the hoist says to go round.
 func kept_out() -> void:
