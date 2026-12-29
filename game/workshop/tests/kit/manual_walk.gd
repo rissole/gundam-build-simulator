@@ -60,7 +60,7 @@ func walk(stage: String, from: int = 1, to: int = 9999, row: int = 9999) -> void
 ## What a machine does by itself before its objective can be worked (the knee ram coming in)
 ## may take a moment, not leave the player with nothing lit.
 func _settled(at: Dictionary) -> void:
-	if at.objective.get("op","")!="operate":return
+	if at.objective.get("op","")!="operate" or at.objective.get("command")=="shelve":return
 	for tick in PATIENCE*60:
 		if not guide.asked_entries().is_empty() or place.fetching_first():return
 		await _ticks(1);sync()
@@ -240,6 +240,8 @@ func _make_room(at: Dictionary) -> String:
 		lit=lit.filter(func(found):return found.has("pickup") and found.pickup!=owner and game.model.assemblies[found.pickup].definition not in wanted)
 		if lit.is_empty():return ""
 		var other: String=lit[0].pickup
+		var blocked: String=game.equipment.busy_reason("build:"+other)
+		if not blocked.is_empty():return blocked
 		probe("opens")
 		var station:=_lit_station(other)
 		if station.is_empty() and not Rack.has(other):return "the %s is lit to be moved, and no place for it"%other
@@ -323,7 +325,11 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 			if command=="invert":m._invert(owner)
 			else:m.turn(owner,command,1.0)
 			return ""
-		"mount_latch":
+		"mount_latch","eye_drive","range_drive":
+			if command=="shelve":
+				var error := _sent_home(owner)
+				if not error.is_empty():return error
+				if not m.stored():return "The build missed its shelf"
 			m.work(owner,command)
 			return ""
 		"chamber_build":
