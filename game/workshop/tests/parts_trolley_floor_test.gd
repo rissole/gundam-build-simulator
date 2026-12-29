@@ -132,13 +132,13 @@ func corners() -> void:
 
 func reach() -> void:
 	# In the passage between the bench rows, behind someone at the bench.
-	trolley.apply({});await stand(Vector3(21.25,0,3.45),PI)
+	trolley.apply({});await stand(Vector3(20.34,0,3.45),PI)
 	for entry in LOAD:
 		var uid: String=game.model.uids_at("bin").filter(func(held):return game.model.items[held].kind==entry[0])[0]
 		expect(game.model.carry_item(uid).is_empty() and game.model.load_trolley(uid).is_empty(),"%s supplied"%entry[0])
 		var room: Array=trolley.room_for(entry[0]) if entry[1]!="top" else ["top",[10,4]]
 		trolley._add(uid,room[0],room[1]);trolley._reconcile()
-	var bench:=Vector3(21.25,.02,2.52)
+	var bench:=Vector3(20.34,.02,2.52)
 	driver.stage_pose("at the bench",bench);await frames(6)
 	var feet: Vector3=game.player.global_position
 	for entry in trolley.cargo:

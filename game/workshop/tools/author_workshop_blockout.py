@@ -204,6 +204,9 @@ DEEP_LENGTH = 16*COL          # each side's new shelving, from the old end wall'
 DEEP_ROOF = CARRY_CLEAR       # underside of the low roof, and the opening's height
 DEEP_WALL = .3
 LEGS_COLOUR = "#3f8a94"
+# Open in the drawn floor for the hand bench (x0, x1, z0, z1): its two rails, then the latch's sockets at the
+# mast and where it waits. The slab that feet stand on stays whole.
+FLOOR_OPENINGS = [[22.455,22.515,-1.78,2.57], [24.065,24.125,-1.78,2.57], [23.23,23.35,.01,.13], [23.23,23.35,2.31,2.43]]
 DEEP_AISLES = {
  "foot_1": dict(id="leg_drives", title="Leg drives", codes="LG", colour=LEGS_COLOUR,
     west=[("L",["LG-341","LG-343"]),("L",["LG-346-A","LG-346-B"]),("L",["LG-353",None]),("s",["LG-340","LG-345-A","LG-345-B"]),
@@ -608,7 +611,8 @@ def parts_hall():
         # hangs between both, centred on the bench, while neither stand holds
         # anything. Its sphere clears the pads: top 0.80 + pad 0.05 + 0.80.
         span = dict(id=f"bench_{n}_span", x=round(x0+1.3,3), z=round(z0+.4,3), y=1.65, radius=.8)
-        return dict(id=f"bench_{n}", title=f"Workbench {n}", x0=x0, x1=round(x0+2.6,3),
+        reach = BENCH_REACH.get(n, 0)
+        return dict(id=f"bench_{n}", title=f"Workbench {n}", x0=x0, x1=round(x0+2.6+reach,3), **(dict(reach=reach) if reach else {}),
                     z0=z0, z1=round(z0+.8,3), top=.8, stations=stations, span=span)
 
     # All four benches stand in the Foot Bay east of the jig, in two rows: the
@@ -672,7 +676,10 @@ FOOT_KIT_ROTATIONS = {
 # Benches (x0, z0) in the Foot Bay east of the jig, from the foot anchor: 3 and
 # 4 side by side in the north row, 2 and 1 in the south row, each worker's
 # metre to the south.
-BENCHES = {3: at("foot", 3.9, -3.25), 4: at("foot", 6.5, -3.25), 2: at("foot", 3.9, -.6), 1: at("foot", 6.5, -.6)}
+BENCHES = {3: at("foot", 2.99, -3.25), 4: at("foot", 5.59, -3.25), 2: at("foot", 3.9, -.6), 1: at("foot", 6.5, -.6)}
+# Workbench 4's worktop and end leg reach this much further east than the others', up to the hand
+# bench where it waits (floor budget, 2026-12-29). Its stands and long hold stay where they are.
+BENCH_REACH = {4: .115}
 
 
 def kit_modules(families, slots=FOOT_KIT_SLOTS, cabinet=CABINET):
@@ -931,7 +938,7 @@ def contract():
         chest_racks=chest_racks.rows(),
         chest_trestles=chest_racks.trestles(),
         orientation=orientation(),
-        chest_lift=chest_lift(),
+        chest_lift=chest_lift(), floor_openings=FLOOR_OPENINGS,
         floor_hoist=floor_hoist(),
         mobile_platform=dict(size=[1.6,3.6], deck_size=[1.2,2.2], heights=[.45,2.4],
                              speed=.8, lift_speed=.5, parking=[MOBILE_PARKING[0],0,MOBILE_PARKING[1]]),

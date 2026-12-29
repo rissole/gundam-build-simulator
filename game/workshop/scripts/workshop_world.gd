@@ -86,6 +86,23 @@ static func _bench_detail(mesh: ArrayMesh) -> void:
 	mesh.set_meta("far_profile",distant)
 	mesh.set_meta("detail_range",16.0)
 
+## The bench with its east end `reach` further out. The mesh is parted between four columns of its
+## drillings, where only straight plates and bars run through, so nothing is bent.
+const BENCH_PARTS := [.55,.65,.72]
+static func _longer_bench(mesh: ArrayMesh, reach: float) -> ArrayMesh:
+	var longer := ArrayMesh.new()
+	for surface in mesh.get_surface_count():
+		var arrays := mesh.surface_get_arrays(surface)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		for i in points.size():
+			var x := points[i].x
+			for cut: float in BENCH_PARTS:
+				if x > cut:points[i].x += reach/BENCH_PARTS.size()
+		arrays[Mesh.ARRAY_VERTEX] = points
+		longer.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+		longer.surface_set_material(surface,mesh.surface_get_material(surface))
+	return longer
+
 func _bench_solid(body: StaticBody3D, at: Vector3, size: Vector3, angle := 0.0) -> void:
 	var col := CollisionShape3D.new()
 	var shape := BoxShape3D.new()
@@ -105,7 +122,8 @@ func _make_preparation_area() -> void:
 		var frame := Node3D.new()
 		frame.name = bench.id
 		game.add_child(frame)
-		var x: float = (bench.x0+bench.x1)/2
+		var reach: float = bench.get("reach",0.0)
+		var x: float = (bench.x0+bench.x1-reach)/2
 		var z: float = (bench.z0+bench.z1)/2
 		var width: float = bench.x1-bench.x0
 		var depth: float = bench.z1-bench.z0
@@ -120,16 +138,22 @@ func _make_preparation_area() -> void:
 		body.add_child(model)
 		for node: MeshInstance3D in model.find_children("*","MeshInstance3D"):
 			_bench_detail(node.mesh)
+			if reach > 0:
+				var longer := _longer_bench(node.mesh,reach)
+				longer.set_meta("far_profile",_longer_bench(node.mesh.get_meta("far_profile"),reach))
+				longer.set_meta("detail_range",node.mesh.get_meta("detail_range"))
+				node.mesh = longer
 		# Continuous support across the drill pattern. Leave the space under
 		# the drawer open, including for dropped parts and sightlines.
-		_bench_solid(body,Vector3(0,top-.035,0),Vector3(width,.07,depth))
+		_bench_solid(body,Vector3(reach/2,top-.035,0),Vector3(width,.07,depth))
 		_bench_solid(body,Vector3(0,.644,.105),Vector3(1.02,.17,.59))
-		_bench_solid(body,Vector3(0,.192,0),Vector3(2.08,.088,.082))
+		_bench_solid(body,Vector3(reach/2,.192,0),Vector3(2.08+reach,.088,.082))
 		for side in [-1,1]:
-			_bench_solid(body,Vector3(side*1.119,.365,.025),Vector3(.266,.73,.74))
-			_bench_solid(body,Vector3(0,.694,side*.25),Vector3(1.972,.072,.082))
+			var out: float = reach if side > 0 else 0.0
+			_bench_solid(body,Vector3(side*1.119+out,.365,.025),Vector3(.266,.73,.74))
+			_bench_solid(body,Vector3(reach/2,.694,side*.25),Vector3(1.972+reach,.072,.082))
 			for edge in [-.25,.25]:
-				var brace := Vector3(side*.898,.56,edge)
+				var brace := Vector3(side*.898+out,.56,edge)
 				_bench_solid(body,brace,Vector3(.092,.397,.106),side*PI/4)
 		for spec in bench.stations:
 			var station := Node3D.new()
@@ -156,7 +180,7 @@ func _make_span(frame: Node3D, bench: Dictionary) -> void:
 	station.set_meta("work_volume",Vector3.ONE*(2*spec.radius))
 	station.set_meta("work_radius",spec.radius)
 	station.set_meta("bench_span",true)
-	station.set_meta("work_length",bench.x1-bench.x0)
+	station.set_meta("work_length",bench.x1-bench.x0-bench.get("reach",0.0))
 	station.set_meta("work_axis",PREP_BASIS.inverse()*Vector3.RIGHT)
 	var stands: Array = []
 	for stand in bench.stations:stands.append([stand.id,stand.letter])
