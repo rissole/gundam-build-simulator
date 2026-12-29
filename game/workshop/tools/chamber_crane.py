@@ -147,7 +147,7 @@ def turning_tasks(layout, bench, doc, park):
         for task, spec in trips.items():
             crane["tasks"][task] = spec
             crane["ride"]["routes"][task] = dict(
-                side=[0,0,1], offset=2.35, deck_y=-1.7, boarding_offset=[1.,.035,2.72], standing=[-.10,.15],
+                side=[0,0,1], offset=2.35, deck_y=-1.7, boarding_offset=[1.,.035,2.72], standing=[.25,-.3],
                 pickup_capture=dict(radius=.55, height=1.1), landing_capture=dict(radius=.4, height=.85))
             if task in order:
                 order.remove(task)
