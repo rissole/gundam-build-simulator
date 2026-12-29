@@ -114,6 +114,8 @@ def build(chest):
                 if uid != root:
                     fit(objectives, uid, items[uid]["kind"])
             objectives += [operate(command) for command in WORK.get(page, [])]
+        if not manual:  # From the second mount on, the finished one is offered here.
+            objectives[0].update(machine="mount_latch", command="swap")
         manual.append({"title": title, "goal": goal, "slots": [uid for uid in pieces if uid != root], "view": "components", "objectives": bare(objectives),
                        "diagram_views": [{"title": title, "sources": pieces, "context": list(shown), "offsets": {}, "direction": direction, "up": up, "context_padding": .02}]})
         shown += pieces

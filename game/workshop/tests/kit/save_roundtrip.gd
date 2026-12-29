@@ -41,6 +41,27 @@ static func boot_isolated(tree: SceneTree, path: String) -> Node:
 	workshop.set_paused(false)
 	return workshop
 
+## Read-only boundary check. Prepared structures have their own context shapes.
+## Fitted pieces contribute to the top body's compound, even when mounted.
+static func missing_solids(game: Node) -> Array[String]:
+	var problems: Array[String] = []
+	for id in game.runtime.nodes:
+		if game.model.top_level(id) != id:continue
+		var body: CollisionObject3D = game.runtime.node(id)
+		var enabled := false
+		var fitted := {}
+		for col in body.get_children():
+			if not col is CollisionShape3D or col.disabled or col.shape == null:continue
+			enabled = true
+			if col.has_meta("physical_uid"):fitted[col.get_meta("physical_uid")] = true
+		if not enabled and body.find_children("*","MeshInstance3D",true,false).any(func(m):return m.mesh and m.is_visible_in_tree()):
+			problems.append(id+" has no enabled shape at "+game.model.assemblies[id].location)
+		for piece in game._wanted_solids(id):
+			if not fitted.has(piece.uid):
+				problems.append("%s missing solid for %s" % [id,piece.uid if piece.uid else "unowned mesh"])
+				break
+	return problems
+
 ## Builds whose solids aren't what their parts make from nothing: one missing, left
 ## over or out of place. Every build is made again to compare (workshop.gd
 ## refresh_assembly_collision keeps solids it finds unchanged), piece by piece: a kept one

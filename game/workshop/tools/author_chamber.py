@@ -21,12 +21,14 @@ LEVEL = from_quaternion([.0075085, .0970332, -.0767842, .9922864])
 PIVOT = [-.01379301044, -2.07269506809, -.00272361296]
 TITLE = "Booster chamber rings"
 CHAMBERS = "Booster chambers"
+INJECTORS = "Booster injectors"
+SECOND = "Second booster chamber"
 # The flares' solids by height on the engine axis: [from, to, radius, radius at the top].
 FLARE = [(-1.935,-1.90,.478,.478), (-1.90,-1.73,.385,.362), (-1.73,-1.54,.338,.264),
          (-1.54,-1.365,.264,.171), (-1.365,-1.345,.285,.285)]
 # K.Steel and K.Frame mirror the dark hall and read as black up close. These show their own colour, there and on
 # the shelf, as the calf engine's bright works and its lighter castings do (author_leg_engine.py).
-BRIGHT = {**{n: {"K.Steel": "K.Machined"} for n in ("BP-151", "BP-160")},
+BRIGHT = {**{n: {"K.Steel": "K.Machined"} for n in ("BP-151", "BP-160", "BP-164", "BP-165")},
           **{n: {"K.Frame": "K.Cast"} for n in ("BP-157", "BP-159", "BP-161", "BP-162")}}
 
 
@@ -213,6 +215,16 @@ def chamber_solids(family, height):
     if family=="BP-163":
         return [ring(-1.3435,-1.29,.157,.157,.148), ring(-1.29,-1.12,.157,.256,.148,.247),
                 ring(-1.12,-1.0885,.256,.256,.247), ring(-1.0875,-1.0805,.2705,.2705,.247)]
+    # The swirler's two rings, the plate in the inner one and the cover over it, slimmer in the same way.
+    if family=="BP-164":
+        return [ring(-1.0795,-1.055,.2945,.2945,.2525)]
+    if family=="BP-165":
+        return [ring(-1.0795,-1.0765,.1845,.1845,.1635), ring(-1.0765,-1.045,.1845,.1845,.171)]
+    if family=="BP-167":
+        return [ring(-1.0755,-1.060,.1685,.1685)]
+    if family=="BP-169":
+        return [ring(-1.0595,-1.045,.168,.168,.151), ring(-1.0445,-1.035,.1845,.1845,.151),
+                ring(-1.035,-.998,.168,.168,.151), ring(-.998,-.990,.168,.168)]
     return []
 
 
@@ -240,10 +252,36 @@ def lined(reg, page):
                       station_hold=dict(rotation_degrees=[180,0,0],position=[0,0,0]),handling=dict(distance=1.1),slots=slots,manual=manual)
 
 
+def swirler(reg, page):
+    """The air swirler of either chamber: both rings lie flat on the low bed's deck, level as they are
+    drawn, so that nobody has to hold the inner one until its first vanes are in."""
+    outer, inside, *vanes = page["slots"]
+    source = reg["sources"]
+    assert [source[uid]["seat"] for uid in page["slots"]] == ["BP-164","BP-165"]+["BP-166"]*12
+    centre = source[outer]["position"][1]
+    slots = {}
+    for uid in page["slots"]:
+        s = source[uid]
+        slots[uid] = dict(accepts=s["family"].lower(),label=reg["parts"][s["family"].lower()]["title"],pose_source=uid,
+                          requires=[] if uid==outer else [outer] if uid==inside else [inside],
+                          collision_shapes=chamber_solids(s["family"],s["position"][1]))
+        if uid==inside:
+            slots[uid]["target"] = [.178,round(-1.045-centre,5),0]
+    foot = -1.080-centre
+    offsets = {**{inside:[0,.10,0]},**{uid:[0,.20,0] for uid in vanes}}
+    manual = [dict(title=page["title"],goal="Lay the outer ring flat on the low bed and the inner ring inside it. Drop the twelve vanes into their slots.",
+                   slots=[inside]+vanes,view="components",objectives=[dict(op="fit",slots=[inside]),dict(op="fit",slots=vanes)],
+                   diagram_views=[dict(title=page["title"],sources=page["slots"],context=[],direction=[.7,.75,1],up=[0,1,0],offsets=offsets,context_padding=.04)])]
+    return dict(title="Air swirler",carry_class="two_hand",interaction="components",root_slot=outer,frame_source=outer,
+                work_locations=["station"],only_station=chamber_storage.REST,milestones=dict(ready=page["slots"]),
+                station_hold=dict(rotation_degrees=[0,0,0],position=[0,round(chamber_storage.DECK+.0005-chamber_storage.REST_Y-foot,5),0]),
+                handling=dict(distance=1.1),slots=slots,manual=manual)
+
+
 def chamber(reg, unit, pages):
     """One flare on its pads on the low bed, the way up it is drawn (WB3)."""
     name = "booster_chamber_"+str(unit)
-    pages, inner = pages[:2], pages[2:]
+    pages, inner, (swirl, plate, cover) = pages[:2], pages[2:4], pages[4:]
     ids = [slot for page in pages for slot in page["slots"]]
     groups = defaultdict(list)
     for uid in ids:
@@ -276,16 +314,18 @@ def chamber(reg, unit, pages):
 
     first, second = [page["slots"] for page in pages]
     first_goal = ("Lay the throat ring in the groove on the flare's neck. Set the lower fuel ring on it and drive the eight screws."
-                  if unit==1 else "Swap in a finished chamber, or build it again.")
+                  if unit==1 else "Swap in a finished chamber, or fit the throat ring.")
     lift = {"BP-158":.12, "BP-159":.24, "H-10035@fuel":.42, "BP-161":.24}
     offsets = {uid:[0,lift[key],0] for key in lift for uid in groups[key]}
     for key, out in (("BP-160",.09),("H-10035@armour",.10)):
         for uid in groups[key]:
             x, _, z = reg["sources"][uid]["position"]
             offsets[uid] = vec([x/math.hypot(x,z)*out,0,z/math.hypot(x,z)*out])
+    # The second page like it lights its Swap as well (scripts/chamber_build.gd).
+    opening = [dict(fit("BP-158"),**(dict(machine="chamber_build",command="swap") if unit==2 else {})),fit("BP-159"),fit("H-10035@fuel")]
     manual = [
         dict(title="Flare",goal=first_goal,
-             slots=first[1:],view="components",objectives=[fit(k) for k in ("BP-158","BP-159","H-10035@fuel")],
+             slots=first[1:],view="components",objectives=opening,
              diagram_views=view("Flare",first,[],[.7,.75,1],{k:offsets[k] for k in first[1:]})),
         dict(title="Armour ring",goal="Screw the eight spokes into the flare's rib. Lower the armour ring round their tips and drive the eight screws.",
              slots=second,view="components",objectives=[fit(k) for k in ("BP-160","BP-161","H-10035@armour")],
@@ -312,14 +352,43 @@ def chamber(reg, unit, pages):
                            diagram_views=view(page["title"],page["slots"],shown,[.7,.75,1],
                                               {**{uid:[0,.28,0] for uid in body},**{uid:vec(v*.4 if i!=1 else 0 for i,v in enumerate(reg["sources"][uid]["position"])) for uid in extra}})))
         shown, before = shown+page["slots"], extra
+    lined = first[1:]+second+["jacket"]+locks+["liner"]
+    # The swirler goes in whole, then everything else drops in from above.
+    groups = defaultdict(list)
+    for uid in plate["slots"]+cover["slots"]:
+        groups[reg["sources"][uid]["seat"]].append(uid)
+    slots["swirler"] = dict(requires=["liner"],assembly="booster_swirler",milestone="ready",label="Air swirler",
+                            snap_position=[0,round(reg["sources"][swirl["slots"][0]]["position"][1]-centre,5),0],snap_rotation_degrees=[0,0,0],
+                            target=[0,round(-1.0805-centre,5),0])
+    requires = {"BP-167":["swirler"], "BP-168":groups["BP-167"], "OR-327@cover":groups["BP-168"], "BP-169":groups["OR-327@cover"],
+                "H-08025@cover":groups["BP-169"], "BP-170":groups["BP-169"]}
+    # Aim at what is seen from the bed's sides: the rings' metal, and the igniter's head over the cover.
+    seen = {"OR-327@cover":[.163,0,0], "BP-169":[.12,0,0], "BP-170":[0,.045,0]}
+    for uid in plate["slots"]+cover["slots"]:
+        s = reg["sources"][uid]
+        kind = s["family"].lower()
+        slots[uid] = dict(accepts=kind,label=SHARED[kind] if kind in SHARED else reg["parts"][kind]["title"],pose_source=uid,requires=requires[s["seat"]])
+        solids = chamber_solids(s["family"],s["position"][1])
+        if solids:
+            slots[uid]["collision_shapes"] = solids
+        if s["seat"] in seen:
+            slots[uid]["target_offset"] = seen[s["seat"]]
+    lift = {"BP-167":.12, "BP-168":.22, "OR-327@cover":.10, "BP-169":.19, "H-08025@cover":.30, "BP-170":.34}
+    raised = lambda page:{uid:[0,lift[reg["sources"][uid]["seat"]],0] for uid in page["slots"]}
+    manual.append(dict(title=plate["title"],goal="Lower the air swirler onto the liner. Lay the injector plate in it and screw in the eighteen injectors.",
+                       slots=["swirler"]+plate["slots"],view="components",objectives=[dict(op="seat",slot="swirler"),fit("BP-167"),fit("BP-168")],
+                       diagram_views=view(plate["title"],plate["slots"],swirl["slots"]+inner[1]["slots"],[.7,.75,1],raised(plate))))
+    manual.append(dict(title=cover["title"],goal="Lay the round seal in the plate's groove and bolt the injector cover over it. Screw in both igniters.",
+                       slots=cover["slots"],view="components",objectives=[fit(k) for k in ("OR-327@cover","BP-169","H-08025@cover","BP-170")],
+                       diagram_views=view(cover["title"],cover["slots"],swirl["slots"]+plate["slots"],[.7,.75,1],raised(cover))))
     support = "chamber_bed_"+str(unit)
     # The drawing's height on the engine axis, stood on the pads by the flare's wide end.
     home = [chamber_storage.FLARES[unit-1], round(chamber_storage.PAD-FLARE[0][0]+reg["sources"][root]["position"][1],5), chamber_storage.ROW_Z]
     parent = dict(id=name,definition=name,label="Booster chamber",base=root,location="support:"+support,
                   home=home,home_rotation_degrees=[0,0,0])
     assembly = dict(title="Booster chamber",carry_class="equipment",interaction="components",root_slot=root,
-                    frame_source=root,render_groups=True,milestones=dict(ready=list(slots)),slots=slots,manual=manual,
-                    chamber=dict(jacket="jacket",liner="liner",locks=locks))
+                    frame_source=root,render_groups=True,milestones=dict(lined=[root]+lined,ready=list(slots)),slots=slots,manual=manual,
+                    chamber=dict(jacket="jacket",inner=["jacket","liner","swirler"],locks=locks))
     return parent,assembly,support
 
 
@@ -341,7 +410,7 @@ def generate():
     import chamber_crane
     reg = json.loads((OUT/"rest/booster-rest.json").read_text())
     files, models, profiles, sources, parts, assemblies = {},{},{},{},{},{}
-    items, builds, steps, parents, supports, chamber_steps = [],[],[],[],{},[]
+    items, builds, steps, parents, supports, chamber_steps = [],[],[],[],{},{1:[],2:[]}
     keep = defaultdict(dict)
     for unit in (1,2):
         pages = [p for p in reg["order"] if p["sub"]=="chamber" and p["unit"]==unit and p["page"] in ("c1","c2")]
@@ -362,11 +431,14 @@ def generate():
         assemblies[build["id"]] = assembly
         steps.extend([[build["id"],i] for i in range(2)])
     for unit in (1,2):
-        pages = [p for p in reg["order"] if p["sub"]=="chamber" and p["unit"]==unit and p["page"] in ("c3","c4","c5","c6")]
+        pages = [p for p in reg["order"] if p["sub"]=="chamber" and p["unit"]==unit and p["page"] in ("c3","c4","c5","c6","c7","c8","c9")]
         for uid in (uid for page in pages for uid in page["slots"]):
             s = sources[uid] = reg["sources"][uid]
             keep[s["model"]][s["node"]] = s["node"]
             kind = reg["shared_kinds"].get(s["family"],s["family"].lower())
+            items.append(dict(instance_id=uid,source_id=uid,part_id=s["family"],kind=kind,location="bin"))
+            if kind in SHARED:
+                continue
             parts[kind] = reg["parts"][kind]
             solids = chamber_solids(s["family"],s["position"][1])
             if solids:
@@ -374,19 +446,20 @@ def generate():
             if s["family"] in ("BP-159","BP-161"):
                 # Carried face on, as they stand on the shelf (WB3).
                 parts[kind]["handling"] = dict(rotation_degrees=[90,0,0])
-            items.append(dict(instance_id=uid,source_id=uid,part_id=s["family"],kind=kind,location="bin"))
         parent,assembly,support = chamber(reg,unit,pages)
         parents.append(parent)
         assemblies[parent["id"]] = assembly
         supports[support] = dict(assemblies=[parent["definition"]],assembly_ids=[parent["id"]])
-        chamber_steps.extend([[parent["id"],i] for i in range(2)])
-        for n, page in enumerate(pages[2:]):
-            part, sub = lined(reg,page)
+        steps_here = chamber_steps[unit]
+        steps_here.extend([[parent["id"],i] for i in range(2)])
+        for n, page in enumerate(pages[2:5]):
+            part, sub = lined(reg,page) if page["page"] in LINED else ("swirler",swirler(reg,page))
             assemblies.setdefault("booster_"+part,sub)
-            builds.append(dict(id=f"booster_{part}_{unit}",definition="booster_"+part,label=sub["title"],
-                               base=next(uid for uid in page["slots"] if sources[uid]["family"]==LINED[page["page"]][1]),
+            first = next(uid for uid in page["slots"] if sources[uid]["family"]==reg["sources"][sub["root_slot"]]["family"])
+            builds.append(dict(id=f"booster_{part}_{unit}",definition="booster_"+part,label=sub["title"],base=first,
                                home=[0,0,0],home_rotation_degrees=[0,0,0],home_shelf=True,home_aside=round(.35*(2*unit-3),2)))
-            chamber_steps.extend([[f"booster_{part}_{unit}",0],[parent["id"],2+n]])
+            steps_here.extend([[f"booster_{part}_{unit}",0],[parent["id"],2+n]])
+        steps_here.append([parent["id"],5])
     for key,wanted in keep.items():
         path = ROOT / reg["models"][key]
         game_path = path
@@ -402,7 +475,9 @@ def generate():
     files[OUT/"chamber.json"] = text(doc).encode()
     path = ASSETS/"manual-chapters.json"
     lines = path.read_text().splitlines()
-    chapters(lines,[("booster_rings",TITLE,steps),("booster_chambers",CHAMBERS,chamber_steps)])
+    # The first chamber in parts, each with its own stage, then the second whole, for its Swap.
+    chapters(lines,[("booster_rings",TITLE,steps),("booster_chambers",CHAMBERS,chamber_steps[1][:6]),
+                    ("booster_injectors",INJECTORS,chamber_steps[1][6:]),("booster_chamber_second",SECOND,chamber_steps[2])])
     files[path] = ("\n".join(lines)+"\n").encode()
     return files
 
@@ -416,4 +491,4 @@ if __name__ == "__main__":
             assert path.exists() and path.read_bytes() == data, path
         else:
             path.write_bytes(data)
-    print("CHAMBER 2 × 13 ring pieces and 2 × 35 chamber pieces, 16 pages", "OK" if args.check else "written")
+    print("CHAMBER 2 × 13 ring pieces and 2 × 78 chamber pieces, 22 pages", "OK" if args.check else "written")
