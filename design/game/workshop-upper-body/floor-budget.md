@@ -1,17 +1,21 @@
 # The hall floor's budget
 
-Accepted as the direction on 29 December 2026; the user is still asked about moves 1, 2, 3 and 6. Moves 1 to 3 are built on `swarm/WS1`, one commit each, and not on main ([state](../handoff/swarm/WS5-handoff.md)); the rest is not built. Hall metres, x east, z towards the gantry. An island is one free-standing thing, or several that touch. Limit: 65, plus 2 for the chest lift, so 67; 10 narrow gaps.
+Accepted as the direction on 29 December 2026; the user is still asked about moves 1, 2, 3 and 6. Moves 1 to 4 and the reservation for 5 are on the trial branch. See [WS7](../handoff/swarm/WS7-handoff.md). Hall metres, x east, z towards the gantry.
+
+**Trial count** from the fresh workshop including the chest lift is 63 islands and 8 narrow gaps. Keep the file at 61 plus its existing two lift islands and 8 gaps. WS7's overall ceiling is 65 and 10 including the lift. The older estimates and diagram below describe the starting layout.
+
+[Hip bed comparison](hip-bed-comparison.jpg) · [Ankle rack comparison](ankle-rack-comparison.jpg)
 
 ![The hall today and planned](floor-budget.jpg)
 
-## In short
+## Original estimate before the trial
 
 - Today's count is 67. One of them is hidden: a strip on the floor (`chamber_tie`) joins the low bed to a hip stand only for the count. **Honestly it is 68.**
 - What is still to come adds 15 islands, the ready-made pieces take 10 away: 73. **Six have to go for good, eight or nine to have two or three to spare.**
 - Three moves take five away now (1 to 3 below). With the whole arm floor and the lifting frames that makes **65 of 67 islands and 8 of 10 gaps**, the strip gone too.
 - The other three or four come from new machines and racks that join what stands there (5, 8 and 9).
 
-## Today's 67
+## Original 67
 
 | What | Islands | Kind | Used, and last needed |
 | --- | ---: | --- | --- |
@@ -54,11 +58,15 @@ Nothing in the hall is without any use.
 
 | | Now | Planned | Frees |
 | --- | --- | --- | --- |
-| **1 Pallet's rest** | Two rails 1.05 behind the right foot's stand | 0.66 towards it, the rails bolted to that stand's legs | 2 islands |
+| **1 Pallet's rest** | Two rails 1.05 behind the right foot's stand | 0.19 towards it, the rails bolted to that stand's legs | 2 islands |
 | **2 Hip's three stands** | Pieces 0.18 and 0.61 apart, too narrow to walk through | One steel bed under all three, x 0.9–6.2. **No piece moves.** The strip to the low bed goes | 2 islands, 2 gaps |
 | **3 Ankle cradle's rack** | On its own, 0.91 from the kit table | 0.87 east, against the kit table | 1 island |
 | **4 Workbench 4's end** | 0.145 from the waiting hand bench, a guard planned | Worktop and end leg 0.115 longer, stand H stays. **No guard** | – |
 | **5 Lifting frames** | No place | On the east end of the hip's bed, x 6.22–7.52, z 3.8–5.0 | Adds none |
+
+**Move 1.** The first 0.66 m move brought the two pallets within 0.04 m during lowering. Moving only 0.19 m leaves 0.51 m against the 0.50 m requirement. The rails still run to the stand.
+
+**Move 5.** The zone check keeps x 6.22–7.52, z 3.8–5.0 free. On `swarm/WM2` at `23d846cf`, the chamber collar stands with its axis 0.460 m above the floor, the ring collar at 0.215 m. Add 0.900 m to the hanger top for 1.360 and 1.115 m respectively. The cradle deck ends near z 3.37 at pickup, 0.43 m short of the reservation. While crossing, the deck is at 5.12 + 0.88 − 1.40 = 4.60 m, 3.24 m above the taller frame. These are separate floor poses. Prove storage for both collars together, the hanger and any stand before putting them here.
 
 Then, each with its own packet:
 
@@ -73,9 +81,9 @@ Then, each with its own packet:
 
 ## What the player gains and loses
 
-- **Gains:** 0.66 more open floor in front of the staging area; the way past the ankle cradle stays 2.2 wide, although the lifting frames now stand there; the ground under the hip's stands from stage 10 on (move 6).
+- **Gains:** 0.19 more open floor in front of the staging area; the way past the ankle cradle stays 2.2 wide, although the lifting frames now stand there; the ground under the hip's stands from stage 10 on (move 6).
 - **Loses:** the 1.05 m way between the pallet's rest and the right foot, and the 0.91 m way between cradle rack and kit table. Round them is up to 6 and 2 m further. Whether a step's shortest way uses them isn't checked.
-- **Carries:** pallet 0.66 further by crane, ankle cradle 0.87 shorter, hip pieces unchanged. Finger stock to workbench 3 stays about 11 m.
+- **Carries:** pallet 0.19 further by crane, ankle cradle 0.87 shorter, hip pieces unchanged. Finger stock to workbench 3 stays about 11 m.
 
 ## Not used, and why
 
@@ -89,7 +97,7 @@ Then, each with its own packet:
 - The armour clamps' old place, x −10.65 to −5.35, z 13.80–15.40, lies on the chest's sinking stands at (−7.10, 15.40). They need another one.
 - With the empty pallet on its rest there are 10 gaps, the limit: 0.62 to the arm cart and 0.69 to the west glove stand.
 
-## Proof
+## Before the trial
 
 The counts come from the game's own collision shapes, taken from a new game and moved on paper with the same method. That paper count gives the game's 67 and 10 today, and WS3's 68 and 69 with the arm floor.
 
