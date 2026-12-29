@@ -121,8 +121,8 @@ plate by the ridden crane, and its screws from the deck again. Real input in tes
   the leg and locks 36 cm lower down.
   - **Load:** "Left-leg construction" (`./play.command -- --stage=left_leg_build`). **Go to:** STEP 12 OF 58, "Fasten the Upper-leg beam flange", after its four bolts. **Judge:** do you accept the new brace?
 - [ ] **Load:** "Left-leg docking" (`./play.command -- --stage=left_leg_dock`). **Go to:** STEP 14 OF 25, "Outer front thigh bracket". **Judge:** the two lower bolts are reached crouched. Does the prompt "Crouch" tell you in time?
-- [ ] **Load:** the same. **Go to:** STEP 24 OF 25, "Deliver the Front thigh plate". **Judge:** is it clear that the lower gantry opens first, before you call the crane?
-- [ ] **Load:** the same. **Go to:** STEP 25 OF 25, "Fasten the Front thigh plate". **Judge:** six of the eight screws go in crouched. Too much of it?
+- [ ] **Load:** the same. **Go to:** STEP 23 OF 25, "Deliver the Front thigh plate". **Judge:** is it clear that the lower gantry opens first, before you call the crane?
+- [ ] **Load:** the same. **Go to:** STEP 24 OF 25, "Fasten the Front thigh plate". **Judge:** six of the eight screws go in crouched. Too much of it?
 
 Text, new:
 
