@@ -71,6 +71,7 @@ func swapped() -> void:
 		await aim("beside the low bed, at the second flare's neck",entries[0].point,feet)
 		expect(aimed("equipment","action","swap:"+SECOND) and key_line() == "E Swap","the swap is offered from z %.2f: %s '%s'"%[z,told(),key_line()])
 	await hands_full()
+	build = SECOND
 	# The throat ring the second flare wants first, in the hands already, goes in with the rest.
 	if not await taken(RING%2):return
 	expect(game.model.items.get(game.model.held_item(),{}).get("kind","") == "bp-158","setup: the second flare's throat ring is in the hands")
