@@ -48,13 +48,27 @@ What a builder has to know from it:
 
 **Main:** batch 41 plus the playtest lane; full stage run 52382799588 and routine run 52386235984 green. Main's run 52389491784 is green on the second try: `cue_left_leg_build_2` first hit its 180 s limit on a slow machine; BPI3 is splitting it. **The web build is still `471837d8`** (28 Dec 13:00): pushing main doesn't update it, and a new one drops old saves, so the user decides. Batches 32 to 41 were led by Astra in Codex.
 
-### Resumed 29 December, 21:45
+### Astra leads from 29 December, 22:30
 
-All leads work again. **All of Astra's runs from the afternoon have ended and are committed on their own branches, none judged yet:** 07b `933a32bc`, 11c `e5eaf6c7` (AM23); 15b `b05c48cd`, 16 `4d3f76b9`, 18 `9c71f05b` (AM22); crest `c987c8b4`, brow `a66db8ce` (HM4; both like the picture by the coordinator's eye). The forearm's shape run was launched again in `AR-form`: never begin the allowed-files pattern with `^`.
+**User, 29 Dec: "please move all modelling leads, and workshop leads, and their subagents, to astra effective immediately til 2027. too much claude usage."** So until 1 January 2027 no Claude agent does modelling or workshop work, reads its briefs or judges it. Step builders (Game Integration) stay on Claude, few at a time. The coordinator moved the hand bench and the head's inside as well: they are modelling work.
 
-**`swarm/merge-45` is first in line:** FB3's fixes, the jacket's three from `swarm/BPI4` (`0242d835`), the thigh plate's review. Then full routine, stage test, `orientation_playthrough_test`, main, tell the user. Builders test on GitHub with `bin/gh-test.sh WORKTREE "cases" [diagnostics]` in the scratchpad.
+An Astra lead does its whole packet alone and commits on its own branch: `bin/astra-lead.sh WORKTREE NAME PACKET 'ALLOWED'` in the scratchpad. Its packet is `design/game/handoff/swarm/NAME-packet.md` in its worktree, its handoff `NAME-handoff.md`; it never pushes. Ten slots together with the plain runs (`astra-run.sh`); the rest wait their turn.
 
-**For the user, with a picture:** closed barrels at the elbow (`AF1/barrels.jpg` in the scratchpad): four half covers, about eight screws, the drum's model reopens; closer to their picture from the front.
+| Lead | Worktree, branch | Packet |
+| --- | --- | --- |
+| HM7 | `HM2`, `swarm/HM2` | Rings, faceplate with eyes, mask |
+| HM8 | `HM6`, `swarm/HM6` | Guards, bowl |
+| HD7 | `HD1`, `swarm/HD1` | Head's inside and stand; the only one who edits `bowl.py` |
+| WM3 | `WM2`, `swarm/WM2` | Chamber's turning frames |
+| WS7 | `WS1`, `swarm/WS6` | Hall floor, moves 1 to 5 and the arm floor |
+| RM10 | `RM1`, `swarm/RM1` | Mast: jaws' lock, tie bar, elbow holds |
+| A35, A36, A37 | `A10`, `AR-24`, `AR-25` | Hand bench: whole; posts; lifting head |
+| Next: hand | `AM19`, `swarm/hand-models` | After `AR-28a` and `AR-28b`: closing round. The knuckles' quadrants go dark, as in the picture |
+| Next: arm | `RV3`, `swarm/arm-base` | After `AR-27` and `AR-form`: rounds, 140 degree bend, whole arm's picture |
+
+**`swarm/merge-45` is first in line:** the hold-R turning is green (`dca55094`), the thigh plate is green (`swarm/L8` `478ad485`), the jacket's Swap (`swarm/BPI4` `83a3e1e8`) is under test. Then full routine, stage test, `orientation_playthrough_test`, main, tell the user. After it the cockpit mounts (`swarm/CP6` `4b2eff2c`, full run green, review missing).
+
+**Open with the user, asked 29 December:** the new beam braces on the leg rig (without a yes merge 45 goes without the thigh plate) and the floor's three moves (pallet's rest, hip's bed, ankle cradle's rack). Pictures of both are with them. **To show later:** closed barrels at the elbow (`AF1/barrels.jpg` in the scratchpad), the jaws' lock.
 
 ### Start here
 
