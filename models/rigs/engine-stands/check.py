@@ -91,6 +91,101 @@ def pockets():
     print('Four complete axle sets, shoulder and tongue seats, vertical sweeps, tool envelopes')
 
 
+def meshset(nodes):
+    bpy.context.view_layer.update()
+    return {name:geometry(o) for name,o in nodes.items() if o.type=='MESH'}
+
+
+def combined(parts):
+    vertices,faces = [],[]
+    offset = 0
+    for v,t in parts:
+        vertices.append(v)
+        faces.append(np.asarray(t)+offset)
+        offset += len(v)
+    return np.vstack(vertices),np.vstack(faces)
+
+
+def clear(nodes,load,label,dy=0):
+    for name,(v,t) in nodes.items():
+        hits = load.overlap(tree(v+[0,dy,0],t))
+        if hits:
+            raise AssertionError((label,name,len(hits),v[t[hits[0][1]]]))
+
+
+def bounds(v,lo,hi,name):
+    assert np.all(v.min(0)>=np.array(lo)-EPS) and np.all(v.max(0)<=np.array(hi)+EPS),(name,v.min(0),v.max(0))
+
+
+def deck():
+    nodes = read(OUT/'engine_cart.glb')
+    load = tree(*combined((v,t) for _,v,t in engine()))
+    v,t = b.mesh('BP-201__001')
+    flange = tree(np.array(v),t)
+    for x in (-.5,.5):
+        for z in (-.27,.17):
+            assert abs(flange.ray_cast((x,z,.24),(0,0,-1))[0].z-.19)<EPS
+    for f in np.linspace(0,1,9):
+        pose(nodes,dock=f)
+        controls(nodes,f)
+        meshes = meshset(nodes)
+        clear(meshes,load,'dock',-EPS)
+        for k,(v,t) in meshes.items():
+            bounds(v,(-.7,0,-.7),(.7,1.37,.7),k)
+            if v[:,1].max()>.50:
+                bounds(v,(.25,.18,-.69),(.525,1.37,-.538),k)
+    base = tree(*meshes['Chassis'])
+    for x in (-.5,.5):
+        for z in (-.27,.17):
+            assert abs(base.ray_cast((x,1,z),(0,-1,0))[0].y-.45)<EPS
+    print('Cart supports, four castors and feet, occupied pin travel and panel')
+
+
+def stations():
+    for cart in (True,False):
+        height = 2.56 if cart else 2.72
+        for file in (('tower_a','tower_b') if cart else ('service_bed',)):
+            nodes = read(OUT/(file+'.glb'))
+            for unit in (1,2):
+                items = [(np.array(v)+[0,height-2.56,0],t) for uid,v,t in engine(unit,None if cart else ('chamber',))]
+                load = tree(*combined(items))
+                if cart:
+                    for j in range(3):
+                        for f in np.linspace(0,1,17):
+                            pose(nodes,*([1]*j+[f]))
+                            meshes = meshset(nodes)
+                            for name,(v,t) in meshes.items():
+                                bounds(v,(-.7,0,-.7),(.7,3,.7),name)
+                            clear(meshes,load,(file,j,f))
+                # Empty receiver with load at pilot, descent, and load transfer.
+                for f in np.linspace(0,1,19):
+                    if cart:
+                        pose(nodes,1,1,1,f,f)
+                    else:
+                        for name,o in nodes.items():
+                            if name.startswith('Slide'):
+                                o.location.x = .597-.087*f
+                            if name.startswith('Ram'):
+                                o.location.x = -.058-.087*f
+                    meshes = meshset(nodes)
+                    clear(meshes,load,('slide',file,f),-.030)
+                    if cart:
+                        clear(meshes,load,('return',file,f),-.024)
+                for dy in np.linspace(EPS,.03,16):
+                    clear(meshes,load,('seat',file,dy),-dy)
+                for name,(v,t) in meshes.items():
+                    if name.startswith('Sole'):
+                        assert abs(v[:,1].max()-height)<EPS
+                        patch = v[v[:,1]>height-EPS]
+                        for x,y,z in patch:
+                            hit = load.ray_cast((x,y-.001,z),(0,1,0))[0]
+                            assert hit and abs(hit.y-y)<EPS,(file,name,x,y,z,hit)
+                print('Shoe seats, stops, release and folding',file,unit)
+
+
 if __name__=='__main__':
-    pockets()
-    site()
+    if 'fast' not in sys.argv:
+        pockets()
+        site()
+    deck()
+    stations()

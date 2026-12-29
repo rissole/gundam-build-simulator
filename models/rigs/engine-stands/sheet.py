@@ -50,5 +50,23 @@ def block():
             shot('row',(.85,1.63,2.35),(0,.51,0),32,(1360,600))
 
 
+
+def stands():
+    for i in range(2):
+        scene.hall()
+        offset = (2.25,0,0)
+        for name in ['axle_block','service_bed','engine_cart','tower_a','tower_b']:
+            bed = name in ('axle_block','service_bed')
+            nodes = load(name,offset if bed else (0,0,0))
+            if not bed:
+                pose(nodes,i,i,i,i,i,1)
+        if i:
+            metal(engine())
+        shot('stands%d'%i,((-.65 if i else 3.36),2.12,-5.64),(1,1.38,.35),38,(1440,790))
+
+
 if __name__=='__main__':
-    block()
+    if 'stands' in sys.argv:
+        stands()
+    else:
+        block()

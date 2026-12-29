@@ -22,7 +22,7 @@ SEAT = -1.920
 STOP = .030
 RELEASE = .024
 CART = (*WB3.CART, .450+t.FL1)
-PREP = (1.46, 18.50, 1.70-.900)
+PREP = (1.60, 18.50, 1.70-.900)
 FLANGE = t.one("BP-201").placed[0]
 HEAD = t.one("BP-228").placed
 TRANSFER = mine(12, 12)
@@ -364,8 +364,22 @@ def travel():
     # WB3 checks both approaches from the benches. Here include the dangling
     # plug below the chamber, service receiver, deck, hoist arm and service bed.
     layout, hip = zones.load()
-    hall, _ = WB3.layout_study(layout,hip)
-    blocks,_ = WB3.fixtures(layout,hip,hall)
+    hall = layout["workshop"]["parts_hall"]
+    # The installed benches have no legacy pod field. Bound the entire
+    # span and station swing, including both long assemblies, at once.
+    blocks = [(u.id,r) for u in zones.units(layout,hip).values() for r in u.rects]
+    blocks.append(("trolley_home",zones.KEEP_CLEAR["trolley_home"]))
+    rails = [r for key,r in blocks if key=="arm_cassette"]
+    blocks.append(("cassette",tuple(f(c) for f,c in zip((min,max,min,max),zip(*rails)))))
+    work = layout["workshop"]
+    pallet = work["rail"]["pallet"]
+    for key in ("right_foot","pallet_rest"):
+        x,_,z = (work["foot_storage"][key] if key=="right_foot" else work[key])["position"]
+        blocks.append((key,zones.rect(x,z+pallet["centre"],2*pallet["lugs"]["x"][1],pallet["length"])))
+    for bench in hall["benches"]:
+        for s in [bench["span"],*bench["stations"]]:
+            blocks.append((s["id"],zones.rect(s["x"],s["z"],bench["x1"]-bench["x0"],2*s["radius"])))
+    blocks.extend([("toe",(3.16,3.34,2.61,3.90)),("shoe bench",(.06,4.79,1.49,2.61))])
     obstacles = WB3.overhead(layout,hip,hall,blocks)
     assert math.isclose(CART[2]+.9,1.54) and math.isclose(PREP[2]+.9,1.70)
     assert zones.gap(zones.rect(*WB3.CART,1.4,1.4),WB3.SERVICE) >= zones.WALKWAY
@@ -379,7 +393,7 @@ def travel():
     # The west approach between stations stays past the loaded axle end.
     west = min(q.lo[0] for q in t.CHAMB+TRANSFER if PREP[2]-q.hi[2] <= 1.85)
     passage = PREP[0]+west-(CART[0]+.9)
-    assert passage >= zones.WALKWAY
+    assert passage >= max(.9,zones.WALKWAY)
     print("Between loaded axle and chamber to 1.85 m: %.3f m" % passage)
     lowest = .900+max(q.hi[2] for q in TRANSFER)
     assert .087 < lowest < .088

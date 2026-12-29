@@ -15,3 +15,7 @@ blender -b --factory-startup --python-exit-code 1 -P "$D/sheet.py"
 magick "$S/row.png" "$S/pair.png" -append -quality 94 "$D/output/axle-block.jpg"
 blender -b --factory-startup --python-exit-code 1 -P "$D/check.py"
 ```
+
+For the docked views run the sheet with `-- stands` and join stands0.png over stands1.png as engine-stands.jpg. Pose helpers in parts.py use Blender coordinates for imported GLBs. Apply strokes to the original local transforms. Keep bed and cart names in separate subtrees.
+
+The docked cart is centred at (−.65,0,18.50). Both modules of the bed rise together. The service centre is 140 mm east of the WB3 suggestion. The rear foundations begin at Z 20.11. Use a common pit cover, flush when stowed, supplied by the stage. Keep it closed until the machine is called and clear before sinking. The two towers install only for chamber work. Pin the unfolded forks before the final 30 mm. Load on the rim, never on bolt tips.
