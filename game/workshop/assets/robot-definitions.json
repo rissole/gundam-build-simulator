@@ -6192,7 +6192,7 @@
             -9.2,
             0
           ],
-          "label": "Structural left leg",
+          "label": "Structural right leg",
           "support_required": true,
           "source_supports": [
             "leg_holder"
