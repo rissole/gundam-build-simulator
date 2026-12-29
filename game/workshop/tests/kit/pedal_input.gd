@@ -4,10 +4,8 @@ var tray: Node
 
 func begin() -> void:
 	started = Time.get_ticks_msec()
-	adopt(await boot_workshop("foot"))
+	adopt(await boot_workshop("cockpit_pedals"))
 	tray = game.equipment.get_equipment("pedal_bench")
-	for chapter in game.manual_progress._data.chapters:
-		if chapter.id == "cockpit_pedals":chapter.after = []
 	await frames(10)
 
 func work_on(id: String) -> void:

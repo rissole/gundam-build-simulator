@@ -28,9 +28,7 @@ func carried_over(sid: String) -> bool:
 
 func exercise(first: int, last: int) -> void:
 	started = Time.get_ticks_msec()
-	adopt(await boot_workshop("foot"))
-	for chapter in game.manual_progress._data.chapters:
-		if chapter.id == "cockpit_seat":chapter.after = []
+	adopt(await boot_workshop("cockpit_seat"))
 	await frames(8)
 	if first>1:
 		var error := Stages.new(game).supply_seat(first-1)

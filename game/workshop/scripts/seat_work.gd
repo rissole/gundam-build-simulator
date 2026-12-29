@@ -98,6 +98,7 @@ func _offer(key: String, out: Array[Dictionary]) -> void:
 	if node == null:return
 	var at := node.global_transform*node.mesh.get_aabb().get_center()
 	if move.action=="tap":at += node.global_basis.y*.014
+	if move.action=="thread":at += game.runtime.node(move.build).global_basis.y*.006
 	if move.action in ["slow","jerk"]:at += node.global_basis.y*.13
 	var label: String = game.model.definitions.parts[game.model.items[_piece(key)].kind].short_title
 	if move.action=="sit":at += node.global_basis.y*.04
@@ -213,6 +214,13 @@ func _present(key: String, t: float) -> void:
 	var move: Dictionary = moves[key]
 	var node := _mesh(move.build,move.sid)
 	if node==null:return
+	# All the other unfinished fasteners stand proud as well. Looking from
+	# one to another must not change either control's height.
+	if move.has("group") and move.action!="snap":
+		for other in moves:
+			if other==key or done.has(other) or moves[other].get("group","")!=move.group:continue
+			var waiting := _mesh(move.build,moves[other].sid)
+			if waiting!=null:waiting.transform = _pose(moves[other],0)
 	if move.action!="snap":node.transform = _pose(move,t)
 	if move.action=="lower":
 		for sid in ["CH-731__001","CH-731__002","CH-732__001"]:
@@ -262,7 +270,7 @@ func physics(delta: float) -> void:
 		var move: Dictionary = moves[held]
 		var success := key==held and amount>=1
 		if key==held:
-			_present(held,0 if move.action in ["slow","jerk"] else 1)
+			_present(held,0 if not success or move.action in ["slow","jerk"] else 1)
 			if success:
 				work(move.build,held)
 			elif move.action in ["slow","jerk"]:game.hud.toast("Pull slowly" if move.action=="slow" else "Jerk the belt")
@@ -368,19 +376,42 @@ func _shoulder(belt: MeshInstance3D, side: float) -> void:
 	for surface in source.get_surface_count():
 		var arrays := source.surface_get_arrays(surface)
 		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-		for j in points.size():
-			var p := points[j]
-			var rise := smoothstep(-.22,.26,p.y)
-			var front := 1.0-smoothstep(-.14,.075,p.z)
-			# Fan out from the buckle, then roll over the shoulder below the eye.
-			p.x += side*.10*front*rise
-			p.z += front*(.086*rise*rise-.04*sin(PI*rise))
-			p.y -= front*.062*rise
-			points[j] = p
-		arrays[Mesh.ARRAY_VERTEX] = points
-		curved.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+		var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+		if indices.is_empty():indices = PackedInt32Array(range(points.size()))
+		var sheet := SurfaceTool.new()
+		sheet.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for j in range(0,indices.size(),3):
+			_weave(sheet,side,points[indices[j]],points[indices[j+1]],points[indices[j+2]])
+		sheet.generate_normals()
+		sheet.commit(curved)
 		curved.surface_set_material(surface,source.surface_get_material(surface))
 	belt.mesh = curved
+
+## The supplied mesh spans each straight run with a single long face.
+## Split long edges before bending so the webbing follows the chest.
+func _weave(sheet: SurfaceTool, side: float, a: Vector3, b: Vector3, c: Vector3) -> void:
+	var ab := a.distance_squared_to(b)
+	var bc := b.distance_squared_to(c)
+	var ca := c.distance_squared_to(a)
+	if minf(a.z,minf(b.z,c.z))<.075 and maxf(ab,maxf(bc,ca))>.04*.04:
+		if bc>ab and bc>=ca:
+			_weave(sheet,side,b,c,a)
+		elif ca>ab:
+			_weave(sheet,side,c,a,b)
+		else:
+			var mid := (a+b)*.5
+			_weave(sheet,side,a,mid,c)
+			_weave(sheet,side,mid,b,c)
+		return
+	for point in [a,b,c]:
+		var p: Vector3 = point
+		var rise := smoothstep(-.25,.15,p.y)
+		var front := 1.0-smoothstep(-.12,.075,p.z)
+		p.x += side*.12*front*rise
+		var bend := maxf(0,.10-absf(p.y-.026))
+		p.z += front*(.006*rise+2.5*bend*bend)
+		p.y -= front*.062*rise
+		sheet.add_vertex(p)
 
 func _belts(delta: float) -> void:
 	for i in 4:

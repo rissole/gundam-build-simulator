@@ -5,9 +5,12 @@ var repeated := false
 func run() -> void:await exercise(34,34)
 
 func gesture(command: String) -> bool:
+	# Start at the other shoulder. The counter must advance before tongue one.
+	if command=="sit_1":command = "sit_4"
+	elif command=="sit_4":command = "sit_1"
 	var hand: Node = game.equipment.get_equipment("seat_work")
 	await frames(5)
-	var entries: Array = hand.controls()
+	var entries: Array = hand.controls().filter(func(entry):return entry.action==command)
 	expect(not entries.is_empty() and hand.ghost.is_visible_in_tree(),"lit "+command)
 	if entries.is_empty():return false
 	var point: Vector3 = entries[0].point
@@ -35,6 +38,10 @@ func gesture(command: String) -> bool:
 	expect(hand.done.has(command),"completed "+command+" "+told())
 	if command=="sit_0":
 		expect(hand.sitting and game.camera.global_basis.z.z<-.8,"the view faces out over the hall")
+	if command=="sit_4":
+		var rows: Array = steps()[-1].definition.objectives
+		var groups := preload("res://scripts/manual_objectives.gd").grouped_rows(game,build,rows,range(rows.size()),[],2)
+		expect(groups[2].met==1 and groups[2].total==4,"one tongue latched out of order")
 	if command=="sit_2" and not repeated:
 		repeated = true
 		driver.tap(KEY_Z)

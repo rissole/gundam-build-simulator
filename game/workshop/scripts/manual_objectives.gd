@@ -34,7 +34,9 @@ static func grouped_rows(game, owner: String, rows: Array, indices: Array, ticks
 		if first==i:shown[i] = {"met":0,"total":0,"current":false,"text":move.label+"s"}
 		else:shown[i] = {}
 		shown[first].total += 1
-		if i<ticks.size() and ticks[i]:shown[first].met += 1
+		# The checklist's sequential ticks stop at the first unfinished
+		# operation. An already latched later tongue still counts.
+		if (i<ticks.size() and ticks[i]) or proves(game,_bind(rows[i].completed_by,owner)):shown[first].met += 1
 		if i==current:shown[first].current = true
 	return shown
 
