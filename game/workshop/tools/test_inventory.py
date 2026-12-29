@@ -669,7 +669,7 @@ CUE_WALKS = {
     'cue_cockpit_seat_8': 'cockpit_seat:29:30',
     'cue_cockpit_seat_9': 'cockpit_seat:31:32',
     'cue_cockpit_seat_9b': 'cockpit_seat:33:33',
-    'cue_cockpit_seat_10': 'cockpit_seat:34:34',
+    'cue_cockpit_seat_10': 'cockpit_seat:34:9999',
     'cue_core_shell': 'core_shell',
     'cue_core_coils_1': 'core_coils:1:11',
     'cue_core_coils_2': 'core_coils:12:23',

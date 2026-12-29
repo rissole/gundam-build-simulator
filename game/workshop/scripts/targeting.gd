@@ -241,7 +241,8 @@ func update_target() -> void:
 	elif game.target.is_empty() and not game.model.hands_occupied():game.target = _near_pickup(candidates)
 	# A seated player can work the harness but cannot pick up the bench
 	# or anything beyond it until the buckle is released.
-	var seat = game.equipment.get_equipment("seat_work")
+	var registry = game.get("equipment")
+	var seat = registry.get_equipment("seat_work") if registry != null and registry.has_method("get_equipment") else null
 	if seat!=null and seat.sitting and game.target.get("controller")!=seat:game.target = {}
 	_kept_place = _place_key(game.target)
 	# Share one current access result between prompt and preview. Actual clicks

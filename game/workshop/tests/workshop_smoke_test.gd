@@ -58,7 +58,7 @@ func run() -> void:
 	for gate in gates:
 		for label in gate.find_children("*","Label3D",true,false):
 			if label.text.is_valid_int():faces+=1
-	expect(gates.size()==12 and faces==2*gates.size(),"both sides of all twelve gates carry an integer: %d gates, %d faces"%[gates.size(),faces])
+	expect(gates.size()==13 and faces==2*gates.size(),"both sides of all thirteen gates carry an integer: %d gates, %d faces"%[gates.size(),faces])
 	expect(wordy.is_empty(),"world labels are short names, not sentences: "+str(wordy))
 	# Layout limits (organisation strategy rule 5): this boot has every piece
 	# of equipment at home; its islands and narrow gaps only go down.

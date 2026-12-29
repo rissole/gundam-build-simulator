@@ -113,7 +113,11 @@ class DeepAisles(unittest.TestCase):
         self.assertEqual({f: (at[f], want.get(f)) for f in at if at[f] != want.get(f) and f not in ("N-36", "CH-139", "L-12016")}, {})
         side, z, _, drawer = at["L-12016"]
         self.assertEqual(next(b for b in plan[side] if b["z"] == z)["families"][drawer:drawer + 2], [None, "L-06012"])
-        self.assertEqual(set(at), set(chest_storage.stocked()))
+        cockpit = [c for c in json.loads(blockout.PATH.read_text())["workshop"]["parts_hall"]["columns"]
+                   if c["section"] == "cockpit" and c["face"] == "west"]
+        wanted = chest_storage.cockpit()
+        self.assertEqual([(c["type"], c["families"]) for c in cockpit[:len(wanted)]], wanted)
+        self.assertEqual(set(at) | {f for c in cockpit for f in c["families"] if f}, set(chest_storage.stocked()))
 
 
 def slots_of(modules):

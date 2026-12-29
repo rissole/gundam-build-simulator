@@ -130,6 +130,8 @@ def build(chest):
                 required = before[owner]
             definition["slots"][uid] = dict(accepts=kind, label=chest["parts"][kind]["title"],
                                              pose_source=uid, requires=required)
+            if key == "web":
+                definition["slots"][uid]["target_offset"] = [-.15, 0, 0]  # aim on the hooked half, clear of the centre post
             if key == "web" and slots:
                 definition["slots"][uid]["requires"] = [slots[-1]]
             if uid != definition["root_slot"]:
