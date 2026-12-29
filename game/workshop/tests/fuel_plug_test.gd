@@ -17,6 +17,12 @@ func run() -> void:
 	adopt(await boot_workshop("booster_axles"))
 	machine = game.equipment.get_equipment("fuel_plug")
 	spec = machine.plugs[PLUG].spec
+	# Setup only: both axles stand finished on their block (axle_build_test, axle_swap_test).
+	var stages := Stages.new(game)
+	for id in Stages.BOOSTER_AXLES:
+		stages._on_stand(id);stages._fill(id)
+		expect(game.equipment.get_equipment("axle_nut").finished(id),"setup: "+id)
+	await frames(6)
 	work_on(PLUG)
 	expect(tracked() == [PLUG,0],"the manual asks for the fuel plug: "+str(tracked()))
 	expect(game.manual_placement_guidance.placements().any(func(place):return place.get("pickup","") == PLUG),"its body is lit in its drawer")

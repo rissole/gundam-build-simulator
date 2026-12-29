@@ -3166,6 +3166,42 @@
    "hud": "play"
   },
   {
+   "id": "axle-block",
+   "title": "The axle block on the service bed, the first axle's place lit",
+   "stage": "booster_axles",
+   "page": "Stub axle",
+   "row": 0,
+   "feet": [
+    0.2,
+    0,
+    22.2
+   ],
+   "look": [
+    -1.2,
+    0.7,
+    20.84
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "axle-nut",
+   "title": "The axle nut on its thread, its arrowheads and its place",
+   "stage": "booster_axles",
+   "page": "Axle nut",
+   "row": 2,
+   "feet": [
+    -1.2,
+    0,
+    21.75
+   ],
+   "look": [
+    -1.2,
+    0.95,
+    20.84
+   ],
+   "hud": "play"
+  },
+  {
    "id": "flare-done",
    "title": "Both finished flares from the north end",
    "stage": "backpack",

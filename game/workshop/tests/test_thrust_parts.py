@@ -1,0 +1,61 @@
+"""The thrust frame's playable pages against the registered build (thrust t1 to t3)."""
+from collections import Counter
+import json
+from pathlib import Path
+import subprocess
+import sys
+import unittest
+
+GAME = Path(__file__).resolve().parents[1]
+
+
+def family(uid):
+    return uid.split("__")[0]
+
+
+class ThrustParts(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.doc = json.loads((GAME / "assets/boosters/thrust.json").read_text())
+        cls.reg = json.loads((GAME / "assets/boosters/rest/booster-rest.json").read_text())
+        cls.bed = json.loads((GAME / "assets/workshop-layout.json").read_text())["workshop"]["engine_bed"]
+
+    def test_current(self):
+        proc = subprocess.run([sys.executable, str(GAME / "tools/author_thrust.py"), "--check"],
+                              capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+
+    def test_every_registered_piece_goes_on_once(self):
+        """Two axles and the fuel plug hold the pieces of the first engine's t1 to t3, none left over."""
+        planned = Counter(family(uid) for page in self.reg["order"] if page["sub"] == "thrust" and page["unit"] == 1
+                          and page["page"] in ("t1", "t2", "t3") for uid in page["slots"])
+        built = Counter()
+        for assembly in self.doc["assemblies"].values():
+            slots, seen = assembly["slots"], {assembly["root_slot"]}
+            for page in assembly["manual"]:
+                fitted = [uid for step in page["objectives"] if step["op"] == "fit" for uid in step["slots"]]
+                self.assertEqual(sorted(fitted), sorted(uid for uid in page["slots"] if uid != assembly["root_slot"]))
+                for uid in fitted:
+                    self.assertLessEqual(set(slots[uid]["requires"]), seen, uid)
+                    self.assertNotIn(uid, seen)
+                    seen.add(uid)
+            self.assertEqual(seen, set(slots))
+            self.assertEqual(seen, set(assembly["milestones"]["ready"]))
+            built.update(spec["accepts"].upper() for spec in slots.values())
+        self.assertEqual(built, planned)
+        self.assertEqual(Counter(item["kind"].upper() for item in self.doc["items"]), planned)
+
+    def test_axles_stand_on_the_block(self):
+        """Each has its own shoulder, and stands on its tongue with the engine's axis over it."""
+        axles = [a for a in self.doc["assemblies"].values() if "axle" in a]
+        self.assertEqual([a["only_station"] for a in axles], ["axle_1", "axle_2"])
+        self.assertGreaterEqual(len(self.bed["shoulders"]), len(axles))
+        shoulders = self.bed["shoulders"]
+        self.assertTrue(all(b[0]-a[0] > .6 and a[1:] == b[1:] for a, b in zip(shoulders, shoulders[1:])))
+        for axle in axles:
+            self.assertEqual(axle["carry_class"], "two_hand")
+            self.assertEqual(axle["axle"]["screws"], [uid for uid in axle["slots"] if uid.startswith("H-10040")])
+
+
+if __name__ == "__main__":
+    unittest.main()

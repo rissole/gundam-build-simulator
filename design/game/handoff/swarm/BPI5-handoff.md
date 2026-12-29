@@ -80,6 +80,17 @@ Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645
 - **Which rings go on which chamber** comes from the builds' own data (`chamber_frames.gd pairs_in`), what a trip puts on a build from the crane's tasks.
 - Tests: `chamber_turnover_test` flies both trips; `chamber_rings_on_test`; `chamber_swap_built_test`; stage saves `booster_over` and `booster_valved` (`tests/kit/stage_recipes.gd`); cue case `cue_booster_turnover`.
 
+## The thrust frame: axles and fuel plug, t1 to t3 of the first engine
+
+- Stage "Booster axles" (`booster_axles`), starts with both chambers finished. Five pages: Stub axle and Axle nut twice, then Fuel plug. Sources: `tools/author_thrust.py`, `thrust_storage.py`, `engine_stands.py`; run `author_thrust.py` after `author_chamber.py`, then `author_workshop_blockout.py`.
+- **The service bed** (`scripts/engine_bed.gd`, WM5's models) carries the axle block as its end piece and comes up out of the floor by itself: once both chambers are finished, or as soon as an axle is anywhere but on its shelf. Nothing of it is saved. It waits while anyone or anything is over it ("Step back"). The floor the player walks on stays whole; only the drawn floor has the two holes (`hangar_dressing.gd _round_holes`).
+- **Places are data:** `tools/engine_stands.py` ORIGIN moves all of it, SHOULDERS has four for both engines, of which 0 and 1 are used.
+- **An axle is a build of its own,** both made as one drawing. It stands on its tongue, so gravity holds each piece as it goes on. BP-203 is carried by hand from the end wall of aisle 8 (52.8 kg; the design says crane): nothing may lie out of sight on a sunk machine.
+- **The nut** (`scripts/axle_nut.gd`): five free turns, on which it swings on by itself while held, then one that draws the side plate 6 mm home on the cone. The screws wait for it. Saved: `wound` and `made`.
+- **The fuel plug** (`scripts/fuel_plug.gd`) hangs on stand G of Workbench 4: the spring holds what lies on it up, the seat ring is wound down against it, and E held on the valve opens it.
+- OR-038 comes from its own model (`STOCK` in `author_thrust.py`), until `booster-rest.json` has it.
+- Tests: `axle_build_test`, `axle_swap_test`, `fuel_plug_test`, `test_thrust_parts`; cue case `cue_booster_axles`.
+
 ## Slice three: pages c5 and c6 of both chambers
 
 - Same stage, "Booster chambers", now 12 pages: Flare, Armour ring, Jacket seals, Cooling jacket, Liner seal, Copper liner, for chamber 1 then chamber 2.

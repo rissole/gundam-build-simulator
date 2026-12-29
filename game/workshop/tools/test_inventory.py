@@ -220,6 +220,7 @@ ROUTINE = (
     'test_pump_parts',
     'test_chamber_parts',
     'test_leg_engine_parts',
+    'test_thrust_parts',
     'test_core_parts',
     'test_foot_sources',  # FA-02 identity contract, part frames and placeholders (fa02-identity-switch-plan.md §8).
     'test_play_command',
@@ -269,6 +270,8 @@ ROUTINE = (
     'chamber_rings_on_test',  # The chamber rings turned level with R for the crane, and their sixteen screws from the floor, the hidden ones crouched.
     'chamber_swap_built_test',  # The second chamber built by hand up to its valve, and swapped for the finished one on the page that turns it over.
     'chamber_finished_test',  # The second chamber's stage as it loads: its Swap lit and arrowed to, then pressed.
+    'axle_build_test',  # The first engine's first axle by real input: the nut spun down, half way over a load, its screws after it.
+    'axle_swap_test',  # The service bed out of its well round a player who stands on it, the axle block's empty place, the second axle by the Swap.
     'fuel_plug_test',  # The first engine's fuel plug: its spring holds the rest up until the seat ring is screwed down, half way over a load; the valve pressed and let go.
     'chamber_injector_test',  # The first chamber's air swirler, injectors and igniters by hand; the bare swirler and the early plate refused.
     'pump_carry_test',
@@ -387,6 +390,8 @@ STAGED = {
     'chamber_rings_on_test': 'booster_over',
     'chamber_swap_built_test': 'booster_valved',
     'chamber_finished_test': 'booster_chamber_second',
+    'axle_build_test': 'booster_axles',
+    'axle_swap_test': 'booster_axles',
     'fuel_plug_test': 'booster_axles',
     'chamber_ride_test': 'booster_rings',
     'chamber_wedge_test': 'booster_rings',

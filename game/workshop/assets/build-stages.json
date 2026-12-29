@@ -259,7 +259,7 @@
       "title": "Booster axles",
       "group": "torso",
       "modules": ["backpack"],
-      "you_do": "Build the first engine's fuel plug on Workbench 4."
+      "you_do": "Build the first engine's two axles and its fuel plug."
     },
     {
       "id": "backpack",

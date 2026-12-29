@@ -185,6 +185,18 @@ Load **Second booster chamber** (`./play.command -- --stage=booster_chamber_seco
 
 Steps 2 to 19 are the second chamber's own pages, the same as the first's. The second flare glows as the stage loads, until you pick up its first piece, and its neck offers “E Swap · Finished chamber”.
 
+Load **Booster axles** (`./play.command -- --stage=booster_axles`). The chapter **Booster axles** opens at STEP 1 OF 5; both chambers stand finished. Stage text (new): “Build the first engine's two axles and its fuel plug.”
+
+| Go to | New goal | Judge |
+|---|---|---|
+| ☐ As the stage loads | (new) The axle block has risen out of the floor in the open hall, with the tall service bed behind it. It comes up by itself once the second chamber is finished, under two lids that slide away. | Coming from the second chamber: did you see it come up, or did you have to look for it? |
+| ☐ STEP 1 OF 5 · Stub axle | Stand the stub axle on the axle block. Press the key into its slot and lower the side plate over both. | You carry the axle from aisle 8 by hand: is the walk all right, or should it lie nearer? |
+| ☐ STEP 2 OF 5 · Axle nut | Lay the thrust ring on the plate and spin the axle nut down on it. Drive its five screws, then lock it. | Hold E and circle the mouse: does the nut feel heavy and swing on by itself? |
+| ☐ STEP 3 OF 5 · Stub axle | Stand the second axle on the block. Swap in a finished one, or fit the key and the side plate. | Do you see the swap offered on the bare axle? |
+| ☐ STEP 5 OF 5 · Fuel plug | Drop the spring, the valve and the seal into the plug body. Screw the seat ring down on them, then press the valve once. | Is it clear that the seat ring has to go down against the spring? |
+
+New names: “Stub axle”, “Axle key”, “Side plate”, “Thrust ring”, “Axle nut”, “Lock plate”, “Screw M8×40”, “Fuel plug body”, “Valve spring”, “Fuel valve”, “Round seal Ø38”, “Seat ring”, “axle block”. New prompts: “Hold E Spin” on the axle nut, “E Swap · Finished axle”. New manual rows: “Spin the axle nut down”, “Screw the seat ring down”, “Press the fuel valve”. New errors: “Spin the axle nut down” for a screw before it, “Finish the first axle” for an early swap, “Finish the axle” for lifting a half-built one, “Step back” while the bed can't come up under you. Stage checks “Clear the axle block”, “Finish the axles on the axle block.”, “Finish the fuel plug on Workbench 4.”
+
 New names: “Air swirler”, “Swirler outer ring”, “Swirler inner ring”, “Swirler vane”, “Injector plate”, “Injector”, “Injector cover”, “Igniter”, “Air casing”, “Clamp band half”, “Crossover pipe”, “Round seal Ø37”, “Fuel elbow”, “Hot-gas elbow”, “Igniter lead”, “Mounting ring”, “Guide vane”, “Hot-gas tap”, “Copper ring”, “Union nut”, “Fuel pipe”, “Hot-gas pipe”, “Pressure sensor”, “Main valve”, “Valve body”, “Valve spindle”, “Valve disc”, “Staple”, “Valve actuator”, “Round seal Ø68”. New prompts: “E Tap” on a guide vane, “Hold E Tighten” on a union nut. New manual rows: “Tap in the guide vanes”, “Tighten the union nuts”, “Open the valve disc”. New errors: “Open the valve disc” for a valve held up to the chamber before its disc was opened, “Finish the air swirler” for the swirler lowered in without its vanes, “Air swirler first” for the plate before it, “Hands full” for a Swap with something in the hands that it can't use (chambers, pumps, clamp bands, coils).
 
 The manual's pictures draw rubber lighter everywhere, so a seal shows on the dark panel. The two seal pages show the whole jacket or liner upside down.
