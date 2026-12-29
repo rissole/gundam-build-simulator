@@ -1,5 +1,5 @@
-"""Bake small catalogue images from the foot's source meshes, without opening a window.
-Pure Python + Pillow; orthographic triangle rendering, shared by drawers and HUD.
+"""Bake small catalogue images from workshop meshes, without opening a window.
+Imported project + GODOT_BIN + Pillow; orthographic triangle rendering, shared by drawers and HUD.
 
 Each part type bakes from one source instance (the pitch scenario's parts and
 foot-build-content.json `images`), drawn in its part frame: sources.json's
@@ -9,19 +9,39 @@ placeholders keep their own. A kind whose instance is still a placeholder draws
 a modelled FA-02 instance of the same kind when there is one.
 Core, chest, engine and booster parts bake from their models the same way.
 """
-import json, math, struct, sys
+import argparse, base64, io, json, math, os, struct, subprocess, sys, tempfile
 from pathlib import Path
 from PIL import Image, ImageDraw
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import foot_sources as fs  # noqa: E402
 from glb_io import read  # noqa: E402
 ASSETS = Path(__file__).resolve().parents[1] / 'assets'
-# robot_kit_finish.gd FINISHES base colours (sRGB), as linear factors.
-KIT = {'K.Ivory': 'd2c8bc', 'K.Frame': '4c4c4b', 'K.Ochre': 'd4861d', 'K.Red': 'c2332a', 'K.Chrome': 'd6d4d0',
-       'K.Steel': '898881', 'K.Bronze': 'b97a39', 'K.Rubber': '202024', 'K.Gap': '111116', 'K.Grey': '777674',
-       'K.Copper': 'aa6840', 'K.CoreGlass': 'f59a0a', 'K.CoreGlow': 'f59a0a',
-       'K.Glass': 'cfdad8', 'K.BlueGlass': '12303f', 'K.Leather': '4a3024', 'K.MotorGreen': '3a5e4b',
-       'K.Machined': 'dcdad3', 'K.Milled': '8f8e89', 'K.Cast': '6f6f6b'}
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--check', action='store_true')
+filters = parser.add_mutually_exclusive_group()
+for name in ('bands', 'pumps', 'chamber', 'models'):
+    filters.add_argument('--'+name+'-only', action='store_true')
+parser.add_argument('--kinds', nargs='+', help='Registered kinds for a component recipe check')
+args = parser.parse_args()
+if args.kinds and not args.models_only:
+    parser.error('--kinds requires --models-only')
+
+# Read the active FINISHES (including conditional colours) directly from Godot.
+with tempfile.TemporaryDirectory() as tmp:
+    prefix = Path(tmp)/'models'
+    subprocess.run([os.environ.get('GODOT_BIN','godot'), '--headless', '--path', ASSETS.parent,
+                    '--script', 'res://tools/card_sources.gd', '--', prefix, '--models'], check=True)
+    models = json.loads(prefix.with_suffix('.json').read_text())
+    geometry = io.BytesIO(prefix.with_suffix('.bin').read_bytes())
+KIT = models['palette']
+
+def save(path, data):
+    if args.check:
+        if path.read_bytes() != data:
+            raise ValueError(f'Regenerate {path.name}')
+    elif not path.exists() or path.read_bytes() != data:
+        path.write_bytes(data)
+
 def linear(hex_colour): return [(int(hex_colour[i:i+2], 16)/255)**2.2 for i in (0, 2, 4)]
 glbs = {name: read(fs.DIR/name) for name in fs.GLBS}
 nodes = {}
@@ -72,12 +92,103 @@ def bake(kind,gltf,binary,meshes):
             rgb=tuple(max(25,min(255,int((v**(1/2.2))*255*shade))) for v in color[:3])+(255,)
             face=[projected[j] for j in [a,b,c]]
             triangles.append((sum(p[2] for p in face)/3,face,rgb))
+    buffer = io.BytesIO()
+    draw_part(triangles, all_points).save(buffer, 'PNG')
+    save(output/(kind+'.png'),buffer.getvalue())
+
+def draw_part(triangles, all_points):
     xmin=min(p[0] for p in all_points);xmax=max(p[0] for p in all_points)
     ymin=min(p[1] for p in all_points);ymax=max(p[1] for p in all_points)
     size=512;scale=440/max(xmax-xmin,ymax-ymin);cx=(xmin+xmax)/2;cy=(ymin+ymax)/2
     im=Image.new('RGBA',(size,size));draw=ImageDraw.Draw(im)
     for _,face,color in sorted(triangles,key=lambda t:t[0]):draw.polygon([(256+(p[0]-cx)*scale,256-(p[1]-cy)*scale) for p in face],fill=color)
-    im.resize((192,192),Image.Resampling.LANCZOS).save(output/(kind+'.png'))
+    return im.resize((192,192),Image.Resampling.LANCZOS)
+
+
+def visible_faces(triangles, points):
+    """Depth-test intersecting parts of the mechanism at subpixel resolution."""
+    xs, ys, _ = zip(*points)
+    scale = 440/max(max(xs)-min(xs),max(ys)-min(ys))
+    cx, cy = (max(xs)+min(xs))/2, (max(ys)+min(ys))/2
+    image = Image.new('RGBA',(512,512))
+    pixels = image.load()
+    depth = [[-math.inf]*512 for _ in range(512)]
+    for face, color in triangles:
+        a,b,c = sorted(((255.5+(x-cx)*scale,255.5-(y-cy)*scale,z) for x,y,z in face),
+                       key=lambda p:p[1])
+        if math.ceil(a[1]) == math.ceil(c[1]):
+            continue
+        # Interpolate x and depth along the long edge and each short edge.
+        for u,v in ((a,b),(b,c)):
+            for y in range(math.ceil(u[1]),math.ceil(v[1])):
+                t = (y-a[1])/(c[1]-a[1])
+                s = (y-u[1])/(v[1]-u[1])
+                left, low = a[0]+t*(c[0]-a[0]), a[2]+t*(c[2]-a[2])
+                right, high = u[0]+s*(v[0]-u[0]), u[2]+s*(v[2]-u[2])
+                if right < left:
+                    left,right,low,high = right,left,high,low
+                if right == left:
+                    continue
+                slope = (high-low)/(right-left)
+                row = depth[y]
+                for x in range(math.ceil(left),math.ceil(right)):
+                    z = low+(x-left)*slope
+                    if z > row[x]:
+                        row[x] = z
+                        pixels[x,y] = color
+    return image.resize((192,192),Image.Resampling.LANCZOS)
+
+
+def model_picture(record):
+    # Godot uses clockwise faces. Light from above the viewer's left shoulder.
+    view = unit(VIEWS.get(record['family'], (.8,1.2,1.7)))
+    across = unit(cross((0,1,0),view))
+    vertical = cross(view,across)
+    points, triangles = [], []
+    geometry.seek(record["offset"])
+    for material, count, length in record['surfaces']:
+        vertices = [(dot(p,across),dot(p,vertical),dot(p,view))
+                    for p in struct.iter_unpack('<3f',geometry.read(count*12))]
+        points.extend(vertices)
+        color = bytes.fromhex(KIT[material])
+        for i,j,k in struct.iter_unpack('<3i',geometry.read(length*4)):
+            a,b,c = vertices[i],vertices[j],vertices[k]
+            normal = unit(cross(sub(c,a),sub(b,a)))
+            if normal[2] <= 0:
+                continue
+            shade = .53 + .57*max(0,dot(normal,light))
+            rgb = tuple(max(25,min(255,round((v+max(0,128-v)*.28)*shade))) for v in color)
+            triangles.append(((a,b,c),rgb))
+    buffer = io.BytesIO()
+    visible_faces(triangles,points).save(buffer,'PNG')
+    payload = base64.b64encode(buffer.getvalue()).decode()
+    # Keep the authored catalogue paths and Godot import UIDs. ThorVG reads
+    # the same transparent PNG that the physical card printer uses.
+    return ('<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
+            'width="192" height="192"><image width="192" height="192" '
+            f'xlink:href="data:image/png;base64,{payload}"/></svg>\n').encode()
+
+
+# Show the pinion and cradle from below, caps and couplings face on,
+# and the broad faces of the leg plates and paired side skirts.
+VIEWS = {
+    'PV-301': (-.8,-1.5,1), 'PV-320': (.7,-.65,-1.5),
+    'PV-312': (2,.55,.6), 'PV-404': (2,.6,.9), 'PV-330': (2,.45,1), 'PV-P40120': (-1,.9,1.7),
+    'PV-311': (1.6,.8,1), 'PV-310': (-.8,1.5,-1.4),
+    'LG-220-L': (.4,.6,-2), 'LG-225-L': (.4,.6,2), 'LG-330': (2,.5,.9),
+    'LG-130': (2,.6,1), 'LG-135': (2,.6,1), 'LG-150': (2,.6,1),
+    **{key: (-2,.7,.8) for key in ('LG-210-L','LG-215-L',
+                                    'LG-410-L','LG-415-L','LG-460-A','LG-460-B')},
+    **{f'PV-{n}-{side}': (x,1,1.4) for n in (542,552) for side,x in [('L',-2),('R',2)]},
+}
+if args.models_only or not (args.bands_only or args.pumps_only or args.chamber_only):
+    pictures = models['pictures']
+    names = [kind+'.svg' for kind in args.kinds] if args.kinds else pictures.keys()
+    for name in names:
+        save(output/name,model_picture(pictures[name]))
+    print(len(names), 'registered model pictures')
+if args.models_only:
+    sys.exit()
 only = {"--bands-only":"boosters/band.json", "--pumps-only":"boosters/pump.json","--chamber-only":"boosters/chamber.json"}
 selected = {path for flag,path in only.items() if flag in sys.argv}
 for kind,uid in source.items():

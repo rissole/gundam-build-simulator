@@ -650,14 +650,33 @@ content["equipment"] = dict(
            ]})
 
 
+def registered_images(inventory):
+    """Reserve every kind with a model, even if the first copy is a blockout."""
+    registry = json.loads((ASSETS / "robot-look/visual-models.json").read_text())
+    return {item["kind"] for item in inventory
+            if item.get("source_id", item["instance_id"]) in registry["instances"]
+            or item.get("part_id") in registry["parts"]}
+
+
 def catalogue_images(check=False, definitions=None, inventory=None, descriptors=None, mirrors=None):
     """Small schematic thumbnails derived from actual descriptor primitive sizes.
 
     These support catalogue recognition, not rendered construction approval.
     """
     import html
-    for key, definition in (parts if definitions is None else definitions).items():
+    import subprocess
+    definitions = parts if definitions is None else definitions
+    modelled = registered_images(stock if inventory is None else inventory) & (definitions.keys() - CATALOGUE.keys())
+    if modelled and check:
+        subprocess.run([sys.executable, str(Path(__file__).with_name("render_part_images.py")),
+                        "--models-only", "--check", "--kinds", *sorted(modelled)], check=True)
+    for key, definition in definitions.items():
         if key in CATALOGUE:  # Existing canonical PNGs; no component-specific icons.
+            continue
+        if key in modelled:
+            # render_part_images.py owns this SVG. Keep the data path stable
+            # through the first recipe pass, before the new content is imported.
+            definition["catalogue_image"] = f"res://assets/part-images/{key}.svg"
             continue
         record = next(p for p in (stock if inventory is None else inventory) if p["kind"] == key)
         lookup = sources if descriptors is None else descriptors
