@@ -31,7 +31,6 @@ for name, hexcode in palette.items():
     mat.metallic = .12 if name in (T,O,R) else .78 if name in (C,B,S) else .42
     mat.roughness = .23 if name == C else .36 if name in (S,B) else .53
 
-    mat.use_nodes = True
     shader = mat.node_tree.nodes.get('Principled BSDF')
     shader.inputs['Base Color'].default_value = mat.diffuse_color
     shader.inputs['Metallic'].default_value = mat.metallic
@@ -48,7 +47,7 @@ frames = {'pelvis':1700, 'hip_yaw':310, 'hip_lean':0}
 
 def source(uid):
     if uid.startswith('liner'):
-        return ('hip_yaw' if uid=='liner-yaw' else 'hip_lean'),Vector((0,0,0))
+        return {'liner-yaw':'hip_yaw','liner-lean':'hip_lean','liner-floor':'pelvis'}[uid],Vector((0,0,0))
     family = uid.split('__')[0]
     frame = ('hip_lean' if family in ('PV-320','PV-321','PV-404') else
              'hip_yaw' if family.startswith(('PV-31','PV-33','PV-P')) else 'pelvis')
@@ -216,15 +215,15 @@ def cradle():
         prism([(72,-96),(72,96),(-225,196),(-320,196),(-320,-196),(-225,-196)],
               -46,46,F,6,X,(s*629,0,0))
         drum((s*629,0,0),102,100,F,45,6,40,X)
-        drum((s*688,0,0),68,18,S,43,2,32,X)
+        drum((s*688,0,0),65,18,S,43,2,32,X)
         # Open saddle drops onto the pre-installed index pin.
-        boss = drum((s*713,0,0),49,32,S,27,2,32,X)
+        boss = drum((s*713,0,0),48,32,S,27,2,32,X)
         if s>0:
             cut(boss,box((716,0,-37),(40,55,74)))
         box((s*670,0,288),(154,326,64),F,7,corner=24)
         box((s*709,0,237),(82,160,38),F,3,corner=8)
         for t in sides:
-            box((s*710,t*159,255),(154,22,132),F,4)
+            box((s*710,t*159,257),(154,22,126),F,4)
     for t in sides:
         y = t*580
         tie = box((0,y,357),(1480,280,74),F,6)
@@ -252,12 +251,12 @@ def cradle():
 
 
 def yoke():
-    flange = drum((0,0,-270),662,80,F,400,7,96)
+    flange = drum((0,0,-270),650,80,F,400,7,96)
     for x,y in circle(550):
         cut(flange,drum((x,y,-270),14,110,n=12))
         drum((x,y,-227.5),32,5,S,14,1,16)
     drum((0,0,-226),485,8,S,400,2,72)
-    drum((0,0,-226),660,8,G,642,2,80)
+    drum((0,0,-226),649,8,G,636,2,80)
     # Central dirt shield. The service column enters from below.
     shield = drum((0,0,-98),410,248,G,392,4,56)
     cut(shield,box((0,0,-198),(232,900,104)))
@@ -269,7 +268,7 @@ def yoke():
         for x in (-60,60):
             cut(pad,drum((x,s*300,-240),7,70,n=12))
         # Inboard and outboard plinths connected above the motor.
-        box((s*634,0,-206),(90,310,50),F,6,corner=20)
+        box((s*628,0,-206),(80,310,50),F,6,corner=20)
         box((s*711,0,-158),(248,366,44),F,6,corner=20)
         cheek = box((s*770,0,-18),(138,318,236),F,10,corner=45)
         seat = drum((s*775,0,0),145,130,F,80.5,6,44,X)
@@ -500,42 +499,55 @@ def services():
     drum((0,0,-318),124,26,F,84,2,36)
     part('PV-403__001')
     for i,s in enumerate(sides,1):
-        face = box((s*799,0,250),(192,156,38),F,4,X,16)
+        face = box((s*799,0,250),(190,156,38),F,4,X,16)
         for j in sides:
             for t in sides:
                 y,z = 36*j,250+42*t
                 cut(face,drum((s*799,y,z),17,60,n=16,axis=X))
                 drum((s*766,y,z),16,32,T,9,1,16,X)
-                drum((s*785,y,z),21,20,S,11,2,8,X)
+                drum((s*770,y,z),21,20,S,11,2,8,X)
                 drum((s*827,y,z),29,18,S,17,2,16,X)
                 drum((s*840,y,z),22,14,B,13,1,16,X)
                 drum((s*834,y,z),13,24,G,8,0,16,X)
-            drum((s*833,0,250+81*j),8,30,C,0,1,12,X)
+            drum((s*833,0,250+79*j),8,30,C,0,1,12,X)
         part(f'PV-404__{i:03}')
 
 
 def liners():
     # The accepted band liners belong to the installed stack only. Keep
     # them out of the three transport envelopes and the loose stock.
-    box((0,-320,-101),(2048,18,168),G,3)
-    box((0,-320,-195),(1820,18,22),G,1)
+    # Fixed returns beside PV-103, relieved for the outer bearing lugs.
     for s in sides:
-        box((s*478,0,-106),(16,1340,158),G,2)
-        box((s*478,0,-195),(16,1080,23),G,1)
+        box((s*923,0,-508),(224,1470,16),G,1)
+        for t in sides:
+            box((s*771,t*454,-508),(80,562,16),G,1)
+    part('liner-floor')
+    # A rear wall above the pinion and two webs below the window sills.
+    box((0,-429,-100),(2020,16,166),G,1)
+    box((0,-429,-194),(1480,16,22),G,1)
+    for s in sides:
+        box((s*478,0,-106),(16,1380,158),G,1)
+        box((s*478,0,-195),(16,1120,23),G,1)
         box((s*478,0,-213),(16,900,18),G,1)
-        box((s*478,0,-220),(16,80,18),G,1)
-        box((s*478,-660,-66),(16,94,72),G,2)
+        box((s*478,0,-221),(16,80,2),G)
+        box((s*921,-205,-167),(196,14,36),G,1)
+        box((s*910,-216,-191),(214,14,13),G,1)
+        box((s*921,-313,-166),(22,222,24),G,2)
+        for t in sides:
+            box((s*478,t*701,-54),(16,30,96),G,2)
     part('liner-yaw')
     for s in sides:
         # The moving band has a through window on each side.
-        box((s*539,0,86),(16,630,436),G,3)
-        box((s*539,0,310),(16,630,20),F,2)
-        box((s*1031,0,-110),(16,70,106),G,1)
-        box((s*1031,-337,-79),(16,75,181),G,1)
-        box((s*1031,-337,168),(16,75,314),G,1)
-        box((s*1031,0,330),(16,1420,18),G,2)
-        box((s*1001,0,330),(54,160,18),G,1)
-        box((s*1030,0,-124),(16,694,20),G,1)
+        box((s*539,0,102),(16,580,420),G,2)
+        box((s*539,0,316),(16,580,8),F,1)
+        box((s*1031,0,-125),(16,60,80),G,1)
+        box((s*1031,-338,105),(16,72,456),G,1)
+        box((s*1031,-170,-109),(16,340,24),G,1)
+        box((s*1009,0,337),(60,1470,24),G,2)
+        box((s*977,0,337),(6,320,22),G,1)
+        box((0,s*730,337),(1960,18,24),G,1)
+        for t in sides:
+            box((s*1031,t*729,140),(16,18,370),G,1)
     part('liner-lean')
 
 

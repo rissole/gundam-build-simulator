@@ -451,7 +451,9 @@ def build(bounds):
         twins = {b for b, r in rows[sid].items() if r["status"] != "mapped"} if sid in TWINS else set()
         drawn |= twins
         if sid == "hip-waist":
-            for node, assembly, slot in (("liner-yaw", "hip_yaw", "cradle"), ("liner-lean", "hip_lean", "band_1")):
+            for node, assembly, slot in (("liner-yaw", "hip_yaw", "cradle"),
+                                         ("liner-floor", "pelvis", "fixed_1"),
+                                         ("liner-lean", "hip_lean", "band_1")):
                 if node in rows[sid]:
                     drawn.add(node)
                     attachments.append({"id": node, "source": sid, "assembly": assembly,

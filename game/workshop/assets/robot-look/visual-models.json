@@ -4341,6 +4341,16 @@
    ]
   },
   {
+   "id": "liner-floor",
+   "source": "hip-waist",
+   "assembly": "pelvis",
+   "slot": "fixed_1",
+   "frame": "source",
+   "nodes": [
+    "liner-floor"
+   ]
+  },
+  {
    "id": "liner-lean",
    "source": "hip-waist",
    "assembly": "hip_lean",
