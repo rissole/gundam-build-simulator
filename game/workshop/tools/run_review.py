@@ -639,13 +639,13 @@ def recommend(content: review_rules.Content, aid: str, index: int, stages: list[
         return ROUTINE + ("chamber_carry_test chamber_catch_test" if index == 0 else "chamber_ride_test chamber_wedge_test")
     if aid in ("booster_pump_1", "booster_pump_2"):
         if aid == "booster_pump_2" and index == 0:
-            return ROUTINE + "pump_carry_test pump_swap_test pump_sweep_test"
+            return ROUTINE + "pump_carry_test pump_swap_test swap_hands_test pump_sweep_test"
         check = ("pump_wheel_test", "pump_bearings_test", "pump_spin_test", "pump_volute_test",
                  "pump_elbow_test", "pump_hot_test")
         return ROUTINE + check[sum(index >= first for first in (2, 4, 7, 10, 11))]
     if aid in ("booster_band_1", "booster_band_2"):
         if aid == "booster_band_2" and index == 0:
-            return ROUTINE + "band_carry_test band_swap_test"
+            return ROUTINE + "band_carry_test band_swap_test swap_hands_test"
         check = ("band_shoes_test", "band_link_test", "band_link_test", "band_grip_test", "band_grip_test")[index]
         return ROUTINE + check + "  (same parts on the first band)"
     if machines & RIG_MACHINES and stage == "left_leg_build":

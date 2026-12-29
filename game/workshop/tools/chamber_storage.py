@@ -12,8 +12,8 @@ from workshop_zones import ASSETS, euler_basis
 # already have a drawer in the common bank. BP-156 waits on the bed.
 # Keep H-12035 low and H-10035 to the right, so that a side look at the inlet elbow still takes it.
 WEST = [
-    ("m", pump_storage.bp(152, 153, 154, 155, 160, 166, 168, 170, 174, 175, 176, 178, 179, 180, 181, 182, 183) +
-     ["D-10030", "OR-037", "BP-184", "H-10035", None, "H-12035"]),
+    ("m", pump_storage.bp(152, 153, 154, 155, 160) + [None]*12 +
+     ["D-10030", None, None, "H-10035", None, "H-12035"]),
     ("P", ["BP-151"]),
     ("P", ["BP-161"]),
     ("L", ["BP-159", "BP-177"]),
@@ -25,12 +25,13 @@ EAST = [
     ("s", ["OR-327", "BP-169", "OR-410"]),
     ("s", ["BP-172", "BP-173", "BP-185"]),
 ]
-# The main valve's small pieces take the drawers the pumps left open.
-VALVE = ["OR-068", "BP-186", "BP-187", "BP-188", "BP-189"]
-PUMPS = [(kind, places[:-6]+VALVE+[None]) if places[-6:]==[None]*6 else (kind, places) for kind, places in pump_storage.WEST]
-assert PUMPS != pump_storage.WEST
-STOCK = [pn for _, places in WEST+EAST for pn in places if pn]+VALVE
-RUN = dict(pump_storage.RUN, west=PUMPS+WEST, east=pump_storage.EAST+EAST)
+# The other small pieces' drawers are in the empty first cabinet across the aisle: in this one they
+# would take the looks at the pumps' shelf that pass its front (shelf_aim_test.gd).
+SMALL = pump_storage.bp(166, 168, 170, 174, 175, 176, 178, 179, 180, 181, 182, 183)+["OR-037", "BP-184", "OR-068"]+pump_storage.bp(186, 187, 188, 189)
+FIRST, *PUMPS = pump_storage.EAST
+assert FIRST == ("m", [None]*23)
+STOCK = [pn for _, places in WEST+EAST for pn in places if pn]+SMALL
+RUN = dict(pump_storage.RUN, west=pump_storage.WEST+WEST, east=[("m", SMALL+[None]*(23-len(SMALL)))]+PUMPS+EAST)
 BACK = -.095
 WEDGES = (.64, 1.82)
 FLARES = (3.00, 4.23)

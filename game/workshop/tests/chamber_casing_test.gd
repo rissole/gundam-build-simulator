@@ -3,6 +3,7 @@ extends "res://tests/chamber_injector_test.gd"
 ## The band's halves stand off until both screws draw them shut. Two pipes stand side by side on the
 ## low bed for their seals; each is pushed in from its own side of the bed and locked.
 const PIPES := ["booster_crossover_1","booster_crossover_2"]
+const SIDE := Vector3(3.9,.025,.9)
 
 func opened() -> Node:return await boot_workshop("booster_casing")
 
@@ -50,6 +51,14 @@ func clamped() -> bool:
 	expect(gap() < .0001 and sides.size() == 2,"both screws draw it shut, from both sides: %.4f %s"%[gap(),sides.keys()])
 	return true
 
+## The second pipe, taken while the first still wants its seals, has its own place lit, not theirs.
+func set_on_bench() -> bool:
+	if build == PIPES[1]:
+		await frames(4)
+		var places: Array = game.manual_placement_guidance.placements()
+		expect(tracked() == [PIPES[0],0] and places == [{"station":station,"build":build}],"in the hands, the place beside the first is lit: "+str(places))
+	return await super()
+
 ## Both pipes on the bed at once, then two seals on each.
 func rolled() -> bool:
 	for id in PIPES:
@@ -64,6 +73,18 @@ func rolled() -> bool:
 		if not await fits(0):return false
 	return true
 
+## From beside it the casing hides the socket: the arrow is on the pipe's outer limb, which shows.
+func round_the_side(sid: String, id: String) -> void:
+	var point: Vector3 = game.mount_point(sid,FIRST,id)
+	var chamber: Vector3 = game.assembly_node(FIRST).global_position
+	await aim("beside the low bed, north of "+sid,point,SIDE)
+	await caught_up(game.bodies[id])
+	await frames(40)
+	var pointed: Vector3 = game.manual_cue_marker.pointed
+	var allowed := [game.bodies[id],game.assembly_node(FIRST)]
+	var out: float = (pointed-chamber).slide(Vector3.UP).length()
+	expect(not game.targeting.can_see(point,allowed) and game.targeting.can_see(pointed,allowed) and out > .34,"with the socket hidden the arrow is on the outer limb: %.3f from the middle, %s"%[out,shown().replace("\n"," | ")])
+
 func pushed() -> bool:
 	for i in PIPES.size():
 		var id: String = PIPES[i]
@@ -72,6 +93,7 @@ func pushed() -> bool:
 		if not await grasped():return false
 		expect(tracked() == [FIRST,7],"the manual asks for the pipes: "+str(tracked()))
 		var point: Vector3 = game.mount_point(sid,FIRST,id)
+		if i == 1:await round_the_side(sid,id)
 		await aim("beside the low bed, holding "+id,point,Vector3(point.x,.025,NORTH-.6 if i == 0 else SOUTH+.6))
 		await caught_up(game.bodies[id])
 		expect(aimed("mount","mount",sid) and target().owner == FIRST and game.ghost.visible,"its place in the chamber shows: "+told())

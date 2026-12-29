@@ -136,6 +136,7 @@ Load **Booster injectors** (`./play.command -- --stage=booster_injectors`). The 
 | ☐ STEP 1 OF 3 · Air swirler | Lay the outer ring flat on the low bed and the inner ring inside it. Drop the twelve vanes into their slots. | Are twelve vanes a pleasure to drop in, or too many? |
 | ☐ STEP 2 OF 3 · Injector | Lower the air swirler onto the liner. Lay the injector plate in it and screw in the eighteen injectors. | Can you reach all eighteen injectors without hunting for the last ones? |
 | ☐ STEP 3 OF 3 · Igniters | Lay the round seal in the plate's groove and bolt the injector cover over it. Screw in both igniters. | Does the closed top look like the head of an engine? |
+| ☐ STEP 1 OF 3 · Air swirler, one outer ring on the bed and the other in your hands | (new, on every page) What has no place now glows on its own shelf with the arrow on it, and a click there puts it back: “Click Place”. | Do you see at once where to put it down? |
 
 Load **Booster air casing** (`./play.command -- --stage=booster_casing`). The chapter **Booster air casing** opens at STEP 1 OF 4; the first chamber's injector is closed. Stage text (new): “Clamp the air casing on and push in both crossover pipes.”
 
@@ -143,6 +144,7 @@ Load **Booster air casing** (`./play.command -- --stage=booster_casing`). The ch
 |---|---|---|
 | ☐ STEP 1 OF 4 · Air casing | Lower the air casing over the swirler. Hook both band halves round the joint and draw them shut with the two screws. | Do you see the band close as you drive its screws? |
 | ☐ STEP 2 OF 4 · Pipe seals | Lay the crossover pipe on the low bed. Roll a round seal onto each plug. | Is it clear where on the bed the pipe goes? |
+| ☐ STEP 2 OF 4 · Pipe seals, one pipe on the bed and the next in your hands | (new) The place beside the first pipe glows. | Would you set both pipes down before the seals, or one after the other? |
 | ☐ STEP 4 OF 4 · Crossover pipes | Push both crossover pipes into the injector and the jacket. Lock each with its screw. | Do you find each pipe's side of the chamber without trying the wrong one? |
 
 STEP 3 is the second pipe's seals, the same as STEP 2.
@@ -151,7 +153,7 @@ Load **Booster engine pipes** (`./play.command -- --stage=booster_pipes`). The c
 
 | Go to | New goal | Judge |
 |---|---|---|
-| ☐ STEP 1 OF 2 · Mounting ring | Lay both elbows and both igniter leads in the casing's notches. Screw the mounting ring down over them and knock in the six guide vanes. | Are three taps for each vane right, or do they drag by the sixth? |
+| ☐ STEP 1 OF 2 · Mounting ring | Lay both elbows and both igniter leads in the casing's notches. Screw the mounting ring down over them and set in the six guide vanes. Tap each guide vane three times. | Are three taps for each vane right, or do they drag by the sixth? |
 | ☐ STEP 2 OF 2 · Fuel and hot gas | Screw in the tap and the sensor. Start a union nut over each copper ring, push both pipes through and wind the nuts tight. | Do you see from the picture that the copper ring goes on before its nut? |
 
 Load **Booster main valve** (`./play.command -- --stage=booster_valve`). The chapter **Booster main valve** opens at STEP 1 OF 2; the first chamber's pipes are on. Stage text (new): “Build the main valve on the low bed, then fit the valve over the fuel elbow.”
@@ -165,11 +167,11 @@ Load **Second booster chamber** (`./play.command -- --stage=booster_chamber_seco
 
 | Go to | New goal | Judge |
 |---|---|---|
-| ☐ STEP 1 OF 17 · Flare | Swap in a finished chamber, or build it again. | Do you see the swap offered on the second flare's neck without looking for it? |
+| ☐ STEP 1 OF 17 · Flare | Swap in a finished chamber, or fit the throat ring. | Do you see the swap offered on the second flare's neck without looking for it? |
 
 Steps 2 to 17 are the second chamber's own pages, the same as the first's. The second flare glows as the stage loads, until you pick up its first piece, and its neck offers “E Swap · Finished chamber”.
 
-New names: “Air swirler”, “Swirler outer ring”, “Swirler inner ring”, “Swirler vane”, “Injector plate”, “Injector”, “Injector cover”, “Igniter”, “Air casing”, “Clamp band half”, “Crossover pipe”, “Round seal Ø37”, “Fuel elbow”, “Hot-gas elbow”, “Igniter lead”, “Mounting ring”, “Guide vane”, “Hot-gas tap”, “Copper ring”, “Union nut”, “Fuel pipe”, “Hot-gas pipe”, “Pressure sensor”, “Main valve”, “Valve body”, “Valve spindle”, “Valve disc”, “Staple”, “Valve actuator”, “Round seal Ø68”. New prompts: “E Tap” on a guide vane, “Hold E Tighten” on a union nut. New manual rows: “Knock in the guide vanes”, “Tighten the union nuts”, “Open the valve disc”. New errors: “Open the valve disc” for a valve held up to the chamber before its disc was opened, “Finish the air swirler” for the swirler lowered in without its vanes, “Air swirler first” for the plate before it, “Hands full” for a Swap with something in the hands that it can't use (chambers, pumps, clamp bands, coils).
+New names: “Air swirler”, “Swirler outer ring”, “Swirler inner ring”, “Swirler vane”, “Injector plate”, “Injector”, “Injector cover”, “Igniter”, “Air casing”, “Clamp band half”, “Crossover pipe”, “Round seal Ø37”, “Fuel elbow”, “Hot-gas elbow”, “Igniter lead”, “Mounting ring”, “Guide vane”, “Hot-gas tap”, “Copper ring”, “Union nut”, “Fuel pipe”, “Hot-gas pipe”, “Pressure sensor”, “Main valve”, “Valve body”, “Valve spindle”, “Valve disc”, “Staple”, “Valve actuator”, “Round seal Ø68”. New prompts: “E Tap” on a guide vane, “Hold E Tighten” on a union nut. New manual rows: “Tap in the guide vanes”, “Tighten the union nuts”, “Open the valve disc”. New errors: “Open the valve disc” for a valve held up to the chamber before its disc was opened, “Finish the air swirler” for the swirler lowered in without its vanes, “Air swirler first” for the plate before it, “Hands full” for a Swap with something in the hands that it can't use (chambers, pumps, clamp bands, coils).
 
 The manual's pictures draw rubber lighter everywhere, so a seal shows on the dark panel. The two seal pages show the whole jacket or liner upside down.
 
