@@ -304,6 +304,8 @@ def units(layout, hip):
     panel = W["bulky_fixture"]["panel"]
     unit("module_supports_panel", "module").add((panel[0] - .02, panel[0] + .12, panel[2] - .35, panel[2] + .35), 1.3)
 
+    for x in (-.55, .55):  # the pallet rest's rails, onto the right foot's store
+        unit("pallet_rest", "staging").add((W["pallet_rest"]["position"][0] + x - .05, W["pallet_rest"]["position"][0] + x + .05, *W["pallet_rest_rails"]), .255)
     jig = layout["foot_jig"]
     foot_jig = unit("foot_jig", "foot")
     head = jig["head"]

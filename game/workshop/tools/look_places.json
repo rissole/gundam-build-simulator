@@ -1611,6 +1611,51 @@
    ]
   },
   {
+   "id": "pallet-rest",
+   "title": "Empty pallet's rest and the right foot",
+   "stage": "foot",
+   "feet": [
+    17.4,
+    0,
+    0.6
+   ],
+   "look": [
+    20.2,
+    0.4,
+    -3.4
+   ]
+  },
+  {
+   "id": "pallet-rest-close",
+   "title": "Empty pallet's rest at the right foot's stand",
+   "stage": "foot",
+   "feet": [
+    18.1,
+    0,
+    -2.0
+   ],
+   "look": [
+    20.1,
+    0.3,
+    -3.9
+   ]
+  },
+  {
+   "id": "pallet-rest-used",
+   "title": "The empty pallet on its rest",
+   "stage": "chest",
+   "feet": [
+    17.4,
+    0,
+    0.6
+   ],
+   "look": [
+    20.2,
+    0.4,
+    -3.4
+   ]
+  },
+  {
    "id": "rack-waist-bearing",
    "title": "Waist bearing rack",
    "stage": "foot",

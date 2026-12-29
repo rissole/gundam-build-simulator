@@ -50,7 +50,9 @@ FOOT_STORES = {"right_foot": at("right_foot")}
 # (X, Z of a foot root, as FOOT_STORES). Both stand in the staging area north
 # of the Foot Bay (reorganise 2026-12-22), the rest south of the store, so
 # both trips to the foot rig are short.
-PALLET_REST = at("right_foot", 0, 4.2)
+# The rest is one frame with the store: its two rails run on to the store's legs
+# (floor budget, 2026-12-29), and the pallet's end hangs 0.04 short of the store's pallet.
+PALLET_REST = at("right_foot", 0, 3.54)
 PALLET_REST_TOP = .30
 # Pad (stand and rest) centres under a pallet, in its sole frame (x, z): clear
 # of the centre opening, 1.2 m either side of the pallet's centre.
@@ -897,6 +899,8 @@ def contract():
         foot_storage={owner:pose([x,2,z]) for owner,(x,z) in FOOT_STORES.items()},
         # Empty pallet #1's sole frame on its rest (underside on the pad tops).
         pallet_rest=pose([PALLET_REST[0],r(PALLET_REST_TOP+.152),r(PALLET_REST[1]+.7)]),
+        # Its rails: from the face of the store's legs to 0.20 past the last pads.
+        pallet_rest_rails=[r(FOOT_STORES["right_foot"][1]+.7+PALLET_PADS[2][1]+.06),r(PALLET_REST[1]+.7+PALLET_PADS[2][1]+.2)],
         chest_storage=pose([STORAGE["chest"][0],.85,STORAGE["chest"][1]]),
         core_storage=pose([STORAGE["core"][0],1.3,STORAGE["core"][1]]),
         backpack_storage=pose([STORAGE["backpack"][0],.85,STORAGE["backpack"][1]]),
