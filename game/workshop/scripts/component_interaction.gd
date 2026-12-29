@@ -874,6 +874,11 @@ func put_home(owner: String) -> String:
 	if body.get_parent() != game:body.reparent(game)
 	body.stand_still(pose)
 	game.refresh_assembly_collision(owner)
+	# Only a successful Place earns the trip. Load recovery also stands
+	# carried builds on their decks, without going through this action.
+	if finished_rest(owner)!=null and game.runtime.definition(owner).has("drive"):
+		var drive = game.equipment.get_equipment(game.runtime.definition(owner).drive)
+		if drive.pending()=="shelve" and drive.stored():drive.work(owner,"shelve")
 	return ""
 
 ## Whether a build off the waiting rack was set down and stands still where it was put,

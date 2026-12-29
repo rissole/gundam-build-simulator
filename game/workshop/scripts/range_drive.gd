@@ -123,10 +123,9 @@ func physics(delta: float) -> void:
 		if is_instance_valid(glint):glint.hide()
 		if is_instance_valid(card):card.hide()
 		if coated_count<0 and made.has("seat"):_glass()
-		if pending()=="shelve" and stored():work(ID,"shelve")
 		return
-	if is_instance_valid(glint):glint.visible = pending() in ["spin","shelve"]
-	if pending()=="shelve":
+	if is_instance_valid(glint):glint.visible = pending()=="spin" or can_carry()
+	if can_carry():
 		phase = fmod(phase+delta*3,TAU)
 		for family in ["HD-688","HD-689","R-30","HD-626"]:
 			var sid: String = seats[family][0]

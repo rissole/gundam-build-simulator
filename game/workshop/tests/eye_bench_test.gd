@@ -18,7 +18,9 @@ func begin() -> void:
 
 func run() -> void:
 	started = Time.get_ticks_msec()
-	adopt(await boot_workshop("head_eye"))
+	adopt(await boot_workshop("head_sensors"))
+	expect(Stages.new(game).complete("head_sensors").is_empty(),"Finish the crown without a supplied eye start")
+	await frames(4)
 	latch = game.equipment.get_equipment("eye_drive")
 	var guide: Node = game.manual_placement_guidance
 	expect(guide._free_station("head_eye").is_empty(),"Two long holds, two pumps and two chamber rings occupy all eight stands")

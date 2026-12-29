@@ -129,7 +129,6 @@ func physics(delta: float) -> void:
 		if lit:
 			_dark()
 			show_motion()
-		if pending()=="shelve" and stored():work(ID,"shelve")
 		return
 	if separated != _apart():
 		separated = _apart()
@@ -163,7 +162,7 @@ func released(cmd: String) -> void:
 
 func work(_id: String, command: String) -> void:
 	made[command] = true
-	amount = 1 if command=="run" else 0
+	amount = 1 if made.has("run") else 0
 	if command=="shelve":_dark()
 	show_motion()
 	arrows.clear()
@@ -191,11 +190,12 @@ func apply(data: Dictionary) -> void:
 	if made.erase("store"):made.shelve = true
 	gaze = data.get("gaze",0.0)
 	pitch = data.get("pitch",0.0)
-	amount = data.amount
+	amount = 1.0 if made.has("run") else data.amount
 	running = pending()=="run" and amount>0
 	if _on_stand() and (running or made.has("run")):_ignite()
 	else:_dark()
 	grip = ""
+	winding.let_go()
 	show_motion()
 
 func _dark() -> void:

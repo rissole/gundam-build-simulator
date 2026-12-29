@@ -333,7 +333,7 @@ func run_to(stage: String, progress: Callable = Callable()) -> String:
 		if progress.is_valid():progress.call(TITLES[s])
 		var errors=stage_errors(s)
 		if not errors.is_empty():return s+": "+"; ".join(errors)
-		if s==stage:return ""
+		if s==stage:return _clear_stand(stage) if stage=="head_eye" else ""
 		var error=complete(s)
 		if not error.is_empty():return error
 		await game.get_tree().process_frame
@@ -1374,7 +1374,8 @@ func _foot_sole() -> String:
 func _supply_eye() -> String:
 	return _supply_head_build("head_eye")
 
-func _supply_head_build(owner: String) -> String:
+## Only supplied progress parks a ring. Playing through keeps both stands occupied.
+func _clear_stand(owner: String) -> String:
 	var guide: Node = game.manual_placement_guidance
 	if guide._free_station(owner).is_empty():
 		var other: String = guide._clears_stand(owner)
@@ -1382,7 +1383,11 @@ func _supply_head_build(owner: String) -> String:
 		var move: String = game.model.move_assembly(other,"held")
 		if move.is_empty():move = game.components.put_home(other)
 		if not move.is_empty():return move
-	var error := _on_stand(owner)
+	return ""
+
+func _supply_head_build(owner: String) -> String:
+	var error := _clear_stand(owner)
+	if error.is_empty():error = _on_stand(owner)
 	if error.is_empty():error = fill_whole(owner)
 	if not error.is_empty():return error
 	var drive := _equipment(game.runtime.definition(owner).drive)
@@ -1391,5 +1396,4 @@ func _supply_head_build(owner: String) -> String:
 	error = game.model.move_assembly(owner,"held")
 	if error.is_empty():error = game.components.put_home(owner)
 	if not error.is_empty():return error
-	if drive.stored():drive.work(owner,"shelve")
 	return "" if drive.stored() else drive.command_label("shelve")

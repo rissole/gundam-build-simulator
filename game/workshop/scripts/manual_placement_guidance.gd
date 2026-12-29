@@ -164,8 +164,8 @@ func _places() -> Array[Dictionary]:
 	if step.is_empty() or game.manual_progress.status(str(step.owner),int(step.page))=="locked":return result
 	var owner := str(step.owner)
 	var held_build: String = game.held_build()
-	if current_objective(step).get("command")=="shelve" and held_build.is_empty():
-		return _lying(owner)
+	if current_objective(step).get("command")=="shelve":
+		return _back() if game.model.hands_occupied() else _lying(owner)
 	if not held_build.is_empty() and game.get("builds") is Dictionary and game.builds.get(held_build,{}).has("finished_rest") and game.components.finished_rest(held_build)!=null:
 		return _back()
 	var taken := machine_load(step)
