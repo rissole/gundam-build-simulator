@@ -542,7 +542,8 @@ func unload_trolley(uid: String) -> String:
 ## Why a build is kept out of the workshop: "passed_over" by a stage that starts after it;
 ## "" for one that is there.
 func kept_out(id: String) -> String:
-	var at: String = str(assemblies.get(id,{}).get("location",""))
+	# A supplied bench build takes its mounted children with it.
+	var at: String = str(assemblies.get(top_level(id),{}).get("location",""))
 	return str(support_definitions.get(at.trim_prefix("support:"),{}).get("kept_out","")) if at.begins_with("support:") else ""
 
 func transfer_supported_assembly(id: String, from_support: String, to_support: String) -> String:

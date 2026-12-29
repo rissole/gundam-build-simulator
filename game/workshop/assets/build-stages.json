@@ -171,6 +171,13 @@
       "you_do": "Build the pilot's seat on the workbenches and buckle up."
     },
     {
+      "id": "cockpit_pedals",
+      "title": "Pilot's pedals",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build and test both pedals on the workbenches."
+    },
+    {
       "id": "core_shell",
       "title": "Power core shell",
       "group": "torso",

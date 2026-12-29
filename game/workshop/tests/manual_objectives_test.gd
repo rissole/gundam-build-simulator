@@ -143,6 +143,7 @@ func run() -> void:
 	commands["mount_latch"] = preload("res://scripts/mount_latch.gd").LABELS.keys()
 	commands["seat_work"] = []
 	for owner in game.model.assemblies:commands["seat_work"].append_array(game.runtime.definition(owner).get("hand_moves",{}).keys())
+	commands["pedal_bench"] = preload("res://scripts/pedal_bench.gd").LABELS.keys()
 	commands["band_handle"] = preload("res://scripts/band_handle.gd").LABELS.keys()
 	commands["engine_crank"] = preload("res://scripts/engine_crank.gd").LABELS.keys()
 	commands["knee_ram"] = preload("res://scripts/knee_ram.gd").command_ids()

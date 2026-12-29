@@ -2144,6 +2144,40 @@
   {"id": "seat-hall", "title": "Sit down on the bench", "stage": "cockpit_seat", "page": "Sit down", "row": 1, "seated_pitch": -12, "by": "pilot_seat", "feet": [0.22, 0, 1.25], "look": [0, 0, 0], "fov": 58, "hud": "play"},
   {"id": "seat-buckle", "title": "Sit down on the bench", "stage": "cockpit_seat", "page": "Sit down", "row": 5, "seated_pitch": -69, "by": "pilot_seat", "feet": [0.22, 0, 1.25], "look": [0, 0, 0], "fov": 58, "hud": "play"},
   {
+   "id": "pedals-start",
+   "title": "Piston rod drawer in aisle four",
+   "stage": "cockpit_pedals",
+   "feet": [-1.95, 0, -9.8],
+   "look": [-3.5, 1.3, -9.85]
+  },
+  {
+   "id": "pedals-puff",
+   "title": "First puff at the yellow screw",
+   "stage": "cockpit_pedals",
+   "page": "First puff", "row": 1, "by": "pedal_dampers",
+   "feet": [0.32, 0, 0.95],
+   "look": [0, -0.09, 0],
+   "fov": 28
+  },
+  {
+   "id": "pedals-stomp",
+   "title": "First stomp",
+   "stage": "cockpit_pedals",
+   "page": "First stomp", "row": 0, "by": "pedal_plate",
+   "feet": [-0.42, 0, 1.1],
+   "look": [0, -0.04, 0],
+   "fov": 37
+  },
+  {
+   "id": "pedals-finished",
+   "title": "Both treads on the finished pedals",
+   "stage": "cockpit_pedals",
+   "page": "Treads", "finish_page": true, "by": "pedal_plate",
+   "feet": [0.46, 0, 1.05],
+   "look": [0, -0.03, 0],
+   "fov": 37
+  },
+  {
    "id": "mount-half",
    "title": "The first cockpit mount on its stand, slide and jaws in, the end cap to come",
    "stage": "chest_mounts",

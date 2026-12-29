@@ -66,6 +66,10 @@ func perform(owner: String, objective: Dictionary, crane: WalkMachine) -> void:
 		walker.state = walker.real.manual_state()
 		return
 	var benches := {"chamber_build":"chambers","mount_latch":"mounts","ring_catch":"rings","pump_drive":"pumps","band_handle":"bands","engine_crank":"engines"}
+	if machine_id == "pedal_bench":
+		walker.real.work(owner,effect_objective.command)
+		walker.state = walker.real.manual_state()
+		return
 	if benches.has(machine_id):
 		walker.real.get(benches[machine_id])[owner].made[str(effect_objective.command)] = true
 		walker.state = walker.real.manual_state()
@@ -120,6 +124,7 @@ func run() -> void:
 		if game.runtime.definition(owner).has("pump"):pump.real.pumps[owner]={"made":{}}
 	var seat := machine(preload("res://scripts/seat_work.gd"),"seat_work")
 	for owner in game.model.assemblies:seat.real.moves.merge(game.runtime.definition(owner).get("hand_moves",{}))
+	machine(preload("res://scripts/pedal_bench.gd"),"pedal_bench")
 	var latch := machine(preload("res://scripts/mount_latch.gd"),"mount_latch")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("latch"):latch.real.mounts[owner]={"made":{}}

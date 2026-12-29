@@ -331,6 +331,7 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 			else:m.turn(owner,command,1.0)
 			return ""
 		"mount_latch","seat_work":
+		"mount_latch","pedal_bench":
 			m.work(owner,command)
 			return ""
 		"chamber_build":

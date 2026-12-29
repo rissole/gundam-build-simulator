@@ -180,6 +180,12 @@ func work_to(place: Dictionary, stage: String) -> String:
 	for tick in 4:await physics_frame
 	await walk_of(stage).walk(stage,9999,number,row)
 	root.disable_3d = false
+	if place.get("finish_page",false):
+		var step: Dictionary = _walk._steps()[number-1]
+		_walk.work_page(step.owner,step.page,step.definition.slots)
+		if game.manual_progress.status(step.owner,step.page) != "done":return place.id+": page unfinished"
+		await settle_stock()
+		return ""
 	var at: Dictionary = _walk.current()
 	if at.is_empty() or _walk._number(at) != number or int(at.index) < row:
 		return "%s: the work stopped at %s, not at objective %d of \"%s\". %s" % [place.id,_walk.label(at) if not at.is_empty() else "the end",row,place.page,_walk.faults]

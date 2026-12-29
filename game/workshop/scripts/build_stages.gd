@@ -206,6 +206,8 @@ func stage_errors(stage: String) -> Array[String]:
 		"cockpit_seat":
 			_location(errors,"chest_base","support:chest_passed")
 			_location(errors,"seat_back","loose")
+		"cockpit_pedals":
+			for id in ["pedal_dampers","pedal_plate","pedal_pair"]:_location(errors,id,"loose")
 		"core_shell":
 			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
 			_need(errors,model.assemblies.power_core.location=="loose" and model.assemblies.power_core.history.is_empty(),"Put the narrow keel rail back on its shelf.")
@@ -303,6 +305,7 @@ func complete(stage: String) -> String:
 		"chest_base_floor":return _base_floor()
 		"chest_mounts":return _chest_mounts()
 		"cockpit_seat":return supply_seat()
+		"cockpit_pedals":return _equipment("pedal_bench").pass_over(self,"pedal_plate")
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()
 		"core":return _core()
