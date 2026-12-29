@@ -6274,7 +6274,7 @@ New catalogue labels use the part numbers and names below. Each row gives the ne
 | STEP 31 OF 34 · Belt tongues | Snap a tongue and lock onto each strap. | Is the next hand movement clear from the bench? |
 | STEP 32 OF 34 · Buckle | Set the buckle box on the leg strap. Stack the spring, plate and button, then screw on the cover. | Is the next hand movement clear from the bench? |
 | STEP 33 OF 34 · Suit socket | Screw the socket under the pan and plug in the suit lead. | Is the next hand movement clear from the bench? |
-| STEP 34 OF 34 · Sit down | Sit in the seat, snap all four tongues into the buckle and press the button to stand up. | Is the next hand movement clear from the bench? |
+| STEP 34 OF 34 · Sit down | Carry the seat to the floor beside Workbench 2. Sit down, snap all four tongues into the buckle and press the button to stand up. | Can you see the buckle between the shoulder straps throughout the four clicks? |
 
 Seat stock — C-12040 · M12 × 40 socket screw, CH-700-L · Eared block, CH-700-R · Eared block, CH-701 · Floor rail, CH-702-L · Slide beam, CH-702-R · Slide beam, CH-703 · Tie bar, CH-704 · Lock pin, CH-705 · Click spring, CH-706 · Spring cap, CH-707 · Pull bar, CH-708 · Guide tube, CH-709 · Guide head, CH-710 · Strut tube, CH-711 · Crush ring, CH-712 · Piston, CH-713 · Strut rod, CH-714 · Strut cap, CH-715 · Back hoop, CH-716 · Pan hoop, CH-717 · Corner lug, CH-718-A · Guide block, CH-719 · Guide bush, CH-720 · Cross bar, CH-721 · Web strap, CH-722 · Reel frame, CH-723 · Spool, CH-724 · Reel shaft, CH-725 · Ratchet wheel, CH-726 · Weighted pawl, CH-727 · Clock spring, CH-728 · Spring cover, CH-729 · Reel belt, CH-730 · Headrest block, CH-731 · Headrest post, CH-732 · Headrest plate, CH-733 · Click plunger, CH-734 · Seat pad, CH-735 · Back pad, CH-736 · Headrest pad, CH-737 · Bolster, CH-738 · Lap strap, CH-739 · Shoulder strap, CH-740 · Leg strap, CH-741 · Strap guide, CH-742 · Tongue, CH-743 · Strap lock, CH-744 · Buckle box, CH-745 · Latch plate, CH-746 · Buckle spring, CH-747 · Release button, CH-748 · Buckle cover, CH-749-A · Suit socket, CH-749-B · Suit lead, D-06020 · Ø6 × 20 pin, D-06030 · Ø6 × 30 pin, D-08040 · Ø8 × 40 pin, H-06016 · M6 × 16 screw, H-06025 · M6 × 25 screw, H-06040 · M6 × 40 screw, H-08025 · M8 × 25 screw, H-10035 · M10 × 35 screw, P-03020 · Ø3 × 20 split pin, R-10 · Spring ring Ø10, W-10 · M10 washer.
 
@@ -6285,6 +6285,9 @@ New hand actions on steps 12–22 are “Wind on the piston”, “Tighten the s
 New actions on steps 29–34 are “Tighten the spring cap”, “Push down the headrest”, “Sit in the seat”, “Click in the tongue” and “Press the buckle button”. New prompts use Lower, Sit, Click in and Press with the part name. New refusal “Hold the control”. Invalid saved progress reports “Invalid seat progress”.
 
 New refusals when lifting a fully fitted build before its hand work is finished are “Test the reel”, “Finish the frame”, “Tighten the caps” and “Try the seat”.
+
+The joined chapters add “Carry the seat to the floor” before sitting and “Carry the tray to the cockpit rack” after fitting the treads. The goals above include both moves. Repeated single actions now show counts with “Fit 8 × CH-721”, “Stretch the straps”, “Tap the lug pins”, “Wind on the pistons”, “Tighten the strut caps”, “Tighten the spring caps”, “Tap the guide pins” and “Click in the tongues”. New refusals include “Finish the seat”, “Finish the pedals” and “Hands full”. Removed the seated turn hint and Z undo. The [cue table](../../game/workshop/tests/seat-cues.md) records the automated checks separately from player feedback.
+
 ## Pilot's pedals on the workbenches
 
 **Load** Pilot's pedals (`./play.command -- --stage=cockpit_pedals`). The first step opens on load. Steps 6 and 8 are also starting points.
@@ -6307,7 +6310,7 @@ New stage and chapter title “Pilot's pedals” and picker description “Build
 | STEP 12 OF 15 · First stomp | Push each pedal down to the rubber and let go. | Does pushing to the stop and letting go feel like working a sprung pedal? |
 | STEP 13 OF 15 · Sensors | Mesh the sensors with the sectors and screw both sensors down. | Can you reach all four screws without guessing where to aim? |
 | STEP 14 OF 15 · Pedal lead | Plug the pedal lead into both sensors. | Can you see both branches of the lead connect? |
-| STEP 15 OF 15 · Treads | Press the rubber treads onto the pedals. | Do both treads look seated with the heel plate still off? |
+| STEP 15 OF 15 · Treads | Press the rubber treads onto the pedals. Carry the tray to the cockpit rack. | Do both treads look seated with the heel plate still off? |
 
 New bench names and controls include “Pedal dampers”, “Pedals”, “Piston rod”, “Air screw”, “Left pedal” and “Right pedal”. The new manual actions are “Push the rod”, “Turn the air screw”, “Push the rod again”, “Push the left pedal” and “Push the right pedal”. The test refusals are “Test the damper” and “Test both pedals”. The existing “Already there” covers a completed action.
 
