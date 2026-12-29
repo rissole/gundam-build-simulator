@@ -674,7 +674,10 @@ refusal "Go round the pit" when the hoist or the trolley is pushed over the lowe
 chest lift" for these loads while the chest is up; the lift says "Raise the crane" while the hook hangs over the chest; the manual's row "Crane: Fly clear
 of the chest lift" (new); the floor hoist pushed against the crane says "Move the crane" (was "Blocked by the crane platform"); a long part turned on the
 hoist's hook where it has no room says "No room to turn" (new; before, it turned into what stood there); "Unhook" with a part in the hands says "Hands
-full" (new; before, it let go).
+full" (new; before, it let go). "Step back" where a part sliding off or onto the parts trolley would meet you, in every stage (new; before, it went through
+you). "Wrong side" at a left one's place with the right one on the hook (was "Use the parts trolley"), and at one of two alike with the other's part on it
+(was "Other side"). STEP 10 "Column head": "Lower the spine's head into the side with the floor hoist. Secure the head and both rungs." (was "... and screw
+all three on.").
 
 ## Cockpit mounts — 2026-12-29
 

@@ -15,7 +15,7 @@ PAGES = {
               ("Second rear fork", [1, 1], "Crane the second fork onto the other knee behind and pin it.", REAR, UP)],
     "foot": [("Spine foot", [1, 8, 8], "Crane the spine foot into the header and screw it from both sides.", REAR, UP)],
     "column": [("First column side", [1, 2], "Slide the first side of the spine onto its foot and push both rungs into it.", REAR, UP),
-               ("Column head", [1, 6], "Lower the spine's head into the side with the floor hoist and screw all three on.", REAR, UP),
+               ("Column head", [1, 6], "Lower the spine's head into the side with the floor hoist. Secure the head and both rungs.", REAR, UP),
                ("Second column side", [1, 6], "Slide the second side of the spine against the rungs and screw it on.", REAR, UP)],
 }
 # Pages whose two loads each have their own screws: the right one's pieces first.

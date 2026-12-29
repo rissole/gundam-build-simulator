@@ -44,6 +44,12 @@ Branch `swarm/CP6`, from main `1c620b21`. Goes on from [CP1](CP1-handoff.md) (ho
 - With a part on the hook, the hoist's own next control glows as well: handle, knob, bar or the part to turn (`floor_hoist.gd` `next_controls`, asked by
   `manual_control_guidance.gd`). It is what the place would say, so it never lights a control that refuses. No new words.
 - A part hooked on the trolley's deck and saved comes back there; "Unhook" lets go only where something carries the part (`_carried`).
+- A part sliding to or from the trolley's deck never meets the player: its whole way is looked at first ("Step back", nothing green), and walked into on
+  its way it waits (`parts_trolley.gd` `_strikes`, `_draw_slides`). For every slide, in every stage.
+- What stands in the crane's way down has arrow and light as long as it does (`crane_ride.gd` `held_up`, looked at again twice a second, and only after C
+  was refused).
+- **Still open:** the hoist's knob glows, but which way it opens shows only once it moves. The booster lane's `scripts/way_arrows.gd` is made for that: put
+  its heads on knob and handle once it is in main.
 - Played whole on 2026-12-30 from the stage's start, by real input, 19 parts each from the save of the one before, nothing supplied: every row has its
   light and its arrow, every place turns green. Found on the way: "Unhook" worked with full hands, and lost its press to a screw's place behind it.
 - Tests: `chest_ribs_crane_`, `_hoist_`, `_trolley_`, `_hand_input_test`, `chest_spine_hand_input_test`, `cue_chest_ribs`.
