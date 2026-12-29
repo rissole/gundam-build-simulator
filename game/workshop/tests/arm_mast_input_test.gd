@@ -156,6 +156,7 @@ func run() -> void:
 	await walk_to(21.25,-4.28)
 	await walk_to(21.19,-6.78)
 	await refused(mast,"kit:chain","Close the jaw handle first.","open jaws",true)
+	await walk_to(21.19,-4.28)
 	await walk_to(21.19,-3.5)
 	await walk_to(24.92,-3.5)
 	await walk_to(24.92,-4.81)

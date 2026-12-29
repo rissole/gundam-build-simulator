@@ -44,10 +44,10 @@ func setup(workshop: Node) -> void:
 	rig.build()
 	rig.pose(height,phase,_caught())
 	kit.add({"id":"chain","type":"chain","label":"Mast chain","mount":self,
-		"at":Vector3(1.746,2.52,1.655),"basis":Basis(Vector3.FORWARD,Vector3.UP,Vector3.RIGHT),
+		"at":Vector3(1.696,2.52,1.655),"basis":Basis(Vector3.FORWARD,Vector3.UP,Vector3.RIGHT),
 		"lamp":Vector3(.70,2.8,1.6),"lamp_normal":Vector3.RIGHT,"side":-1,
 		"drop":1.53,"hands":[.54,1.26],"per_unit":1.65,"hauls":1,"stand":STAND,"radius":.08,
-		"allowed":[rig.strand],"allow_body_hit":true})
+		"allowed":[rig.fixed],"allow_body_hit":true})
 	# Align the kit plate with the underside of the cast outrigger. At the
 	# loading height the throw is horizontal, so close with a downward pull.
 	var mount := rig.head.find_child("Mount_Handle",true,false)
@@ -207,7 +207,7 @@ func _sweep(next: float, lock: float) -> Dictionary:
 		groups.append({"frame":load_frame,"shapes":cart.load_shapes})
 	var samples := maxi(1,ceili(maxf(absf(next-height)*3,absf(lock-phase)*2.5)/.025))
 	return Motion.sweep(self,groups,samples,func(p):return Transform3D(Basis.IDENTITY,Vector3.RIGHT*p),
-		[rig.fixed.get_rid(),rig.mobile.get_rid(),rig.strand.get_rid(),cart.load_body.get_rid(),cart.body.get_rid()])
+		[rig.fixed.get_rid(),rig.mobile.get_rid(),cart.load_body.get_rid(),cart.body.get_rid()])
 
 func saves_in_motion() -> bool:return true
 func capture() -> Dictionary:

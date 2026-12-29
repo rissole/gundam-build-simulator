@@ -14,8 +14,13 @@ func run() -> void:
 	mast = game.equipment.get_equipment("arm_mast")
 	game.save.path = "res://verification/cart-%d.json"%OS.get_process_id()
 	await frames(5)
+	var limits = preload("res://tests/kit/layout_limits.gd")
+	var floor_check = limits.check(game)
+	expect(floor_check[0],floor_check[1])
 	cued(mast.cart.bar,"dock")
 	await refused(mast,"kit:jaws","Dock the cart","no ball",true)
+	await walk_to(21.12,-4.28)
+	await walk_to(21.12,-1.9)
 	await walk_to(21.23,.43)
 	await walk_to(17.74,.43)
 	await barrier()
@@ -66,7 +71,8 @@ func run() -> void:
 	expect(mast.cart.error()=="Lift the bone","cart remains locked")
 	await haul_to(3.0)
 	expect(mast.cart.bone.transform==mast.rig.head.transform,"upright")
-	await walk_to(21.19,-3.5)
+	await walk_to(21.19,-4.28)
+	await walk_to(21.12,-1.93)
 	await walk_to(22,-1.72)
 	await walk_to(23.29,-1.72)
 	cued(mast.cart.bar,"return")
@@ -81,7 +87,11 @@ func roll_cart(key: Key, goal: float) -> void:
 	if not await take(mast,"bar","cart","Push"):return
 	driver.key(key)
 	pace = 4
-	await travel(560,func():return (cart.travel>=goal if key==KEY_W else cart.travel<=goal) or cart.reason!="")
+	var bench = mast.get_node("HandBench")
+	var present := [true]
+	await travel(560,func():return (cart.travel>=goal if key==KEY_W else cart.travel<=goal) or cart.reason!="",
+		func(_ticks):present[0] = present[0] and bench.is_visible_in_tree() and bench.body.collision_layer!=0)
+	expect(present[0],"bench stays on the floor")
 	pace = 1
 	driver.key(key,false)
 	await let_go()

@@ -23,10 +23,10 @@ var tool_solids := []
 # Each span is measured at the faster of the operator and the cart.
 const ROUTE = [
 	[0.0,BAY,0.0], [.49,Vector3(17.25,0,-1.465),0.0],
-	[3.19,Vector3(17.25,0,-1.465),PI/2], [5.23,Vector3(17.25,0,.575),PI/2],
-	[10.93,Vector3(22.95,0,.575),PI/2], [11.93,Vector3(23.16,0,.72),PI/3],
-	[12.93,Vector3(23.45,0,.575),PI/6], [14.23,Vector3(23.45,0,.575),0.0],
-	[14.49,Vector3(23.29,0,.575),0.0], [18.66,DOCK,0.0]]
+	[3.19,Vector3(17.25,0,-1.465),PI/2], [4.55,Vector3(17.25,0,-.105),PI/2],
+	[10.06,Vector3(22.76,0,-.105),PI/2], [11.20,Vector3(22.76,0,-1.245),PI/2],
+	[11.90,Vector3(23.29,0,-1.72),PI/2], [14.60,Vector3(23.29,0,-1.72),0.0],
+	[18.66,DOCK,0.0]]
 const END := 18.66
 var travel := 0.0
 
@@ -134,7 +134,7 @@ static func bed_at(at: Transform3D) -> Transform3D:
 	var center := at.origin
 	var front := 0.0
 	var rear := 0.0
-	if absf(center.x-DOCK.x)<.002:
+	if absf(center.x-DOCK.x)<.002 and at.basis.is_equal_approx(TURN):
 		var f := center.z-DOCK.z+.05
 		front = .02*clampf((2.25-f-.25)/.15,0,1)
 		rear = .02*clampf((2.25-f-1.80)/.15,0,1)
@@ -198,7 +198,7 @@ func _advance(next: float) -> bool:
 	ignored.append(load_body.get_rid())
 	# On the straight final approach the ball deliberately enters the
 	# bell and the trestle nose enters the two windows in the base.
-	if next>=14.49:
+	if next>=14.60:
 		ignored.append(mast.rig.mobile.get_rid())
 		ignored.append(mast.rig.fixed.get_rid())
 	if not _clear(global_transform,to,ignored,0):return false

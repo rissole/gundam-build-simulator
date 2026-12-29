@@ -15,7 +15,7 @@ var links: MultiMesh
 ## The transforms uploaded to the renderer. Headless Godot has no GPU readback.
 var chain_buffer := PackedFloat32Array()
 var fixed := StaticBody3D.new()
-var strand := StaticBody3D.new()
+
 var mobile := StaticBody3D.new()
 var members := {}
 
@@ -53,14 +53,15 @@ func build() -> void:
 		_hardware(hold.find_child("Mount_Lamp",true,false),"wall_lamp")
 		if side=="R":_hardware(hold.find_child("Mount_Wheel",true,false),"hand_wheel")
 		var x := -1.7075 if side=="R" else 1.7075
-		var stand := _part("mast_glove_stand",self,Vector3(x,0,-4.25),Basis(Vector3.UP,PI))
-		var glove := _part("mast_glove_"+side.to_lower(),self,Vector3(x,1.02,-4.13))
+		var f := 2.08 if x>0 else 4.25
+		var stand := _part("mast_glove_stand",self,Vector3(x,0,-f),Basis(Vector3.UP,PI))
+		var glove := _part("mast_glove_"+side.to_lower(),self,Vector3(x,1.02,.12-f))
 		var cable := Shape.new()
 		var a := to_local(stand.find_child("Loom_Post",true,false).global_position)
 		var b := to_local(glove.find_child("Loom",true,false).global_position)
 		cable.tube([a,a+Vector3(0,-.08,.16),b+Vector3(0,-.18,.08),b],.009,"rubber")
 		cable.commit(self,"Loom")
-		_box(Vector3(x,.54,-4.25),Vector3(.19,1.08,.45))
+		_box(Vector3(x,.54,-f),Vector3(.19,1.08,.45))
 	for h in [1.05,1.80]:_part("end_seat",self,Vector3(-.74,h,1.54),Basis(Vector3.UP,PI))
 	for x in [-.9025,-.8475]:_part("bar_holder",self,Vector3(x,.8404,1.73))
 	_part("cuff_pin_front",self,Vector3(-.775,1.95,1.58),TOOL_UP)
@@ -75,15 +76,13 @@ func build() -> void:
 	add_child(chain)
 	add_child(fixed)
 	add_child(mobile)
-	add_child(strand)
 	_solids()
 
 func _box(at: Vector3, size: Vector3, frame := "", turn := Basis.IDENTITY) -> void:
 	var col := CollisionShape3D.new()
 	col.shape = BoxShape3D.new()
 	col.shape.size = size
-	if frame=="strand":strand.add_child(col)
-	elif frame.is_empty():fixed.add_child(col)
+	if frame.is_empty():fixed.add_child(col)
 	else:
 		mobile.add_child(col)
 		if not members.has(frame):members[frame] = []
@@ -114,7 +113,7 @@ func _solids() -> void:
 	_box(Vector3(1.12,1.41,1.62),Vector3(.21,2.1,.28))
 	_box(Vector3(1.25,.49,.92),Vector3(.35,.94,.38))
 	_box(Vector3(1.33,2.53,1.65),Vector3(.99,.41,.41))
-	for z in [1.512,1.798]:_box(Vector3(1.746,1.68,z),Vector3(.032,1.66,.036),"strand")
+	for z in [1.512,1.798]:_box(Vector3(1.696,1.68,z),Vector3(.032,1.66,.036))
 	_box(Vector3(-1.25,.265,1.21),Vector3(.82,.49,1.18))
 	_box(Vector3(-1.63,1.05,1.21),Vector3(.06,1.10,1.16))
 	# Top face from the plate at z -.08 to the deck at z .62.

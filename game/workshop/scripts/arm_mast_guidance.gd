@@ -38,9 +38,9 @@ func build(owner_mast: Node) -> void:
 		var seat: Transform3D = bay if i<4 else bay*cart.bed.global_transform.affine_inverse()*cart.bed.find_child("Mount_Catcher",true,false).global_transform
 		seats.append(seat)
 		var centre: Vector3 = seat.basis*CENTRES[i]
-		rests.append(Transform3D(seat.basis,Vector3(BAYS[i],.36-HEIGHTS[i],-4.37-centre.z)))
+		rests.append(Transform3D(seat.basis,Vector3(BAYS[i],.36-HEIGHTS[i],-4.47-centre.z)))
 	var shape := preload("res://scripts/rig_kit_shape.gd").new()
-	var table := Transform3D(Basis.IDENTITY,Vector3(17.77,.18,-4.37))
+	var table := Transform3D(Basis.IDENTITY,Vector3(17.77,.18,-4.47))
 	shape.box(global_transform.affine_inverse()*table,Vector3(2.64,.36,1.32),"deep_slate")
 	shape.commit(self,"ToolRest")
 	var col := CollisionShape3D.new()

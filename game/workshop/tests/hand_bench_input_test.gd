@@ -16,9 +16,11 @@ func run() -> void:
 
 func exercise() -> void:
 	expect(bench.model.find_children("*","MeshInstance3D",true,false).all(func(n):return n.mesh.get_surface_count()==1),"one surface per mesh")
-	await walk_to(21.23,.43)
-	await walk_to(21.96,.43)
-	await walk_to(21.96,3.45)
+	await walk_to(21.12,-4.28)
+	await walk_to(21.12,-1.9)
+	await walk_to(21.23,.03)
+	await walk_to(24.52,.03)
+	await walk_to(24.52,3.45)
 	await walk_to(23.29,3.45)
 	await obstruction_on_rails()
 	if not await push(KEY_W,1.15):return

@@ -73,3 +73,9 @@ An empty engine stand holds a player who only walks. One jump gets him out: ten 
 The WS3 kit with updated boxes, the hand bench outline and the real player measured 64 islands waiting and 65 pushed in, with eight gaps. Adding the pallet at its rest brought both to ten gaps. In the actual chest-base stage with the stand empty and the arm floor mocked up, the counts were 62 and 63 with ten gaps. Both gloves, both sides of the bench, the handles, the bar and all five shelf positions were reachable empty handed. These are waypoint checks. The player can coast past the point on release.
 
 See [WS7](../handoff/swarm/WS7-handoff.md) for the scratch walks. The model, controls and stock are still future work.
+
+## Arm mast stage correction
+
+[Two cart routes in plan](arm-cart-way.jpg). The WS6 layout already places benches 3 and 4. Moving them again made a false walking lane. Walk round the east end now, between the parked bench frame and the crane base (0.76 m). The arms ride above head height. Cross the flush strips at z −0.105 with the cart broadside, move north at x 22.76, then turn at (23.29, −1.72). The pusher clears the bench even at the end of the turn. Both loads use this way.
+
+The west glove stand moves up the aisle to z −2.70 to free the crossing. Pass west of it at x 21.12. Keep the east one where it was. The insert rest moves 0.10 north to z −4.47, leaving 0.785 to the trestle nose. The hand chain belongs to the fixed hoist, 50 mm further inboard to leave the walk past the toe. The stage checks the starting floor against the unmodified layout limits.

@@ -52,7 +52,6 @@ func build(owner_mast: Node3D) -> void:
 	equipment_id = "hand_bench"
 	mast = owner_mast
 	game = mast.game
-	_clear_aisle()
 	add_child(hand)
 	hand.setup(game,self)
 	body = AnimatableBody3D.new()
@@ -65,28 +64,13 @@ func build(owner_mast: Node3D) -> void:
 	beam_guard = _solid(AABB(Vector3.ZERO,Vector3(.65,.15,.11)))
 	for side in ["L","R"]:
 		track_guards.append(_solid(AABB(Vector3.ZERO,Vector3(.46,1.43,.09))))
-		side_guards[side] = _solid(AABB(Vector3.ZERO,Vector3(.98,.69,.40)))
+		side_guards[side] = _solid(AABB(Vector3.ZERO,Vector3(.98,.52,.40)))
 	add_child(model)
 	model.transform = Transform3D(TURN,Vector3(-MID,0,0))
 	model.build(mast)
 	for id in HANDLES:
 		Hold.set_hold_handler(model.parts[HANDLES[id][0]],_handle.bind(id))
 	apply(HOME)
-
-# hand_way.py reserves this aisle for the projecting stems. The stations
-# ride the bench frames. Their pads, solids and letters live on work_stands.
-func _clear_aisle() -> void:
-	if game.get_node("bench_4").position.x!=0:return
-	var stands = game.equipment.get_equipment("work_stands")
-	var winder = game.equipment.get_equipment("coil_winder")
-	for id in ["prep7","prep8","prep9","prep10"]:
-		var pad: Node3D = stands.signs[id].pads[0]
-		var at := pad.position
-		for child in stands.get_children():
-			if child is Node3D and (child.position.is_equal_approx(at) or child.position.is_equal_approx(at+Vector3.BACK*.162)):
-				child.position.x -= .91
-		if winder:winder.stands[id].at.x -= .91
-	for id in ["bench_3","bench_4"]:game.get_node(id).position.x = -.91
 
 func _solid(box: AABB) -> CollisionShape3D:
 	var col := CollisionShape3D.new()
@@ -118,7 +102,7 @@ func _pose() -> void:
 	for i in track_guards.size():
 		track_guards[i].position = Vector3(5.02-MID-state.bridge,1.91,-.9475 if i==0 else .9475)
 	for side in side_guards:
-		side_guards[side].position = Vector3(3.45-MID,state[side]-.15,.913 if side=="R" else -.913)
+		side_guards[side].position = Vector3(3.45-MID,state[side]-.067,.913 if side=="R" else -.913)
 	body.force_update_transform()
 
 func capture() -> Dictionary:
@@ -140,15 +124,6 @@ func apply(data: Dictionary) -> void:
 	state = data.duplicate()
 	_stand(_at(state.away))
 	_pose()
-	_stage()
-
-# The first bone's guided turn occupies the parked bench. Stage the two
-# jobs separately until the floor layout has a route for both machines.
-func _stage() -> void:
-	var present: bool = mast.empty or mast.cart.parked()
-	if visible==present:return
-	visible = present
-	body.collision_layer = PhysicsLayers.WORLD if present else 0
 
 func cart_error() -> String:
 	if state.away!=2.3:return "Park the bench"
@@ -186,6 +161,7 @@ func action_error(action: String) -> String:
 	if game.hands.occupied():return Refusal.HANDS_FULL
 	if held==id:return reason
 	if id=="bar":
+		if not mast.empty and not mast.cart.parked():return "Park the cart"
 		var error := _clearance()
 		if error!="":return error
 		var feet := to_local(game.player.global_position)
@@ -249,7 +225,6 @@ func _handle(down: bool, delta: float, id: String) -> void:
 	_pose()
 
 func physics(delta: float) -> void:
-	_stage()
 	if held=="" or game.paused:return
 	if game.camera.global_position.distance_to(entry_for(held).point)>game.REACH+RigControls.SLIP:
 		game.desktop_input.release_control()
