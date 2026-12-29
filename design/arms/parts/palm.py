@@ -55,7 +55,7 @@ def build():
 
     rear = add(622, "Heel post", "heel",
         [box(-.365,.44,-.53,-.50,-6.35,-5.824), box(-.365,-.335,-.50,-.435,-6.19,-5.824)],
-        "Braces the heel and supports the knuckle rails", "M12 screws in the wrist plate lip", "Cart jaw",
+        "Braces the heel and supports the knuckle rails", "M12 screws in the wrist plate lip", "Cart support",
         [(0,-.20,0)], made="aluminium", mat="dark", carry="two-hand",
         cut=[box(-.13,.30,-.55,-.48,-6.27,-5.935), box(-.37,-.216,-.55,-.48,-6.36,-6.19)])
     screws("heel","heel",[(x,-.53,-5.845) for x in (-.275,-.06,.16,.365)],Y,12,50,
@@ -65,7 +65,7 @@ def build():
     cheek = add(623,"Thumb post","thumb",
         [box(-.235,.44,.45,.48,-6.35,-5.824),
          box(-.230,.210,.26,.45,-6.132,-5.868)],
-        "Locates the thumb drive and the far ends of the rails", "M12 screws in the front lip", "Cart jaw",
+        "Locates the thumb drive and the far ends of the rails", "M12 screws in the front lip", "Cart support",
         [(0,.24,0)], mat="frame", made="aluminium", carry="two-hand",
         cut=[box(-.100,.161,.285,.49,-6.100,-5.883),rod((-.04,.255,-6.0),Y,.035,.017),
              box(-.175,.26,.445,.5,-6.30,-6.162),
@@ -73,19 +73,19 @@ def build():
              box(-.19,-.125,.245,.435,-6.105,-5.895),
              box(.25,.375,.445,.5,-6.25,-5.96)]
              +[rod((th.X0+x,.45,-th.T0-t),Y,.031,.006) for x,t in th.FOUR])
-    screws("front","thumb",[(x,.48,-5.845) for x in (-.185,-.01,.155,.365)],neg(Y),12,50,
+    screws("front","thumb",[(x,.48,-5.845) for x in (.365,.32,-.12,-.185)],neg(Y),12,50,
            "Clamp the thumb post to the wrist plate",cheek,crown)
 
-    ear = add(640, "Bevel bracket", "thumb",
+    ear = add(640, "Slanted bracket", "thumb",
         [prism([(-.365,.200),(-.230,.200),(-.230,.445),(-.245,.445),(-.365,.325)],"z",-6.164,-5.870)],
-        "Supports the grip without blocking thumb opposition", "Two long screws through the bevel", "Cart saddle",
+        "Supports the grip without blocking thumb opposition", "Two long screws through the bracket", "Cart tray",
         [(-.18,0,0)], made="aluminium", mat="dark", carry="two-hand",
         cut=[box(-.331,-.255,.245,.455,-6.012,-5.953)])
     screws("bevel","thumb",[(-.365,.30,-t) for t in (5.925,6.076)],X,12,160,
-           "Pull the bevel against the post",ear,cheek)
+           "Pull the bracket against the post",ear,cheek)
     lining = add(624, "Grip liner", "liner",
         [box(-.390,-.365,-.49,.255,-6.18,-5.88)],
-        "Spreads pressure across the heel", "Through screws into both posts", "Cart jaw",
+        "Spreads pressure across the heel", "Through screws into both posts", "Cart support",
         [(-.15,0,0)], mat="dark", made="aluminium")
     for tag,y,host in (("heelpad",-.46,rear),("thumbpad",.229,ear)):
         screws(tag,"liner",[(-.390,y,-t) for t in (5.918,6.03,6.143)],X,10,40,"Tie the posts together",lining,host)
@@ -100,7 +100,7 @@ def build():
     rails = []
     for n, label, a,b in ((626,"Inner rail",-.08,.04),(627,"Back rail",.29,.44)):
         rail = add(n,label,"rails",[box(a,b,-.56,.56,-6.41,-6.35)],
-                   "Carries the finger feet between the posts", "Four recessed M12 screws", "Cart cradle",
+                   "Carries the finger feet between the posts", "Four recessed M12 screws", "Cart clamp",
                    [(0,0,-.20)],made="aluminium",carry="two-hand",apart=(0,0,-.12))
         rails.append(rail)
     for rail in rails:
@@ -112,7 +112,7 @@ def build():
     # Machine one interchangeable block, including its own wire passage.
     foot = add(628, "Knuckle block", "feet",
         [prism([(-.12,-6.41),(.38,-6.41),(.38,-6.50),(-.03,-6.50)],"y",-.139,.139)],
-        "Gives a finger its square seat and room to curl", "Four M12 screws, two into each rail", "Cart shelf",
+        "Gives a finger its square seat and room to curl", "Four M12 screws, two into each rail", "Cart plug",
         [(0,0,-.19)], at=[(0,y,0) for y in ROWS], made="aluminium", mat="dark", carry="two-hand",
         apart=(0,0,-.345), cut=[box(-.002,.122,-.062,.062,-6.51,-6.448),
           rod((.084,.045,-6.51),Z,.11,.017)]
@@ -126,28 +126,28 @@ def build():
     # A replaceable socket per digit. All five lead ends are accessible from the open back.
     rows = (-.265,-.21,-.155,-.10,-.045,.01)
     lanes = [.257+i*.006 for i in range(5)]
-    bus = add(629,"Socket beam","bus",
+    bus = add(629,"Socket bar","bus",
         [box(.245,.296,-.337,.065,-5.916,-5.824),box(.296,.343,.010,.065,-5.916,-5.824)],
         "Insulates five bus strips", "Bolted to the wrist plate", "Cart clamp",
         [(.36,0,0)], mat="dark", made="glass-filled plastic",
         cut=[rod((.269,y,-5.917),Z,.051,.017) for y in rows]
             +[box(x-.0021,x+.0021,-.29,.066,-5.866,-5.832) for x in lanes]
             +[box(.249,.289,.030,.066,-5.871,-5.827)])
-    screws("bus","bus",[(.269,-.318,-5.916),(.321,.039,-5.916)],Z,10,110,"Secure the socket beam",bus,crown)
-    add(641,"Contact strip","strips",
+    screws("bus","bus",[(.269,-.318,-5.916),(.321,.039,-5.916)],Z,10,110,"Secure the socket bar",bus,crown)
+    add(641,"Copper strip","strips",
         [box(.255,.259,-.29,.03,-5.866,-5.832)],
-        "Connects one pin across six sockets", "Captured in the beam", "Slip fit",
+        "Connects one pin across six sockets", "The end cap closes the groove", "Slip fit",
         [(0,.355,0)], at=[(x-.257,0,0) for x in lanes],
         mat="copper", made="copper", apart=(.15,0,.1))
-    add(642,"Insulator","strips",[box(.249,.289,.030,.065,-5.871,-5.827)],
-        "Stops the strips sliding back out", "Snap fit in the end of the beam", "Clip edge",
+    add(642,"End cap","strips",[box(.249,.289,.030,.065,-5.871,-5.827)],
+        "Stops the strips sliding back out", "Snap fit in the end of the bar", "Clip edge",
         [(0,.070,0)], mat="rubber", made="insulating plastic")
-    add(630,"Digit socket","sockets",[rod((.269,-.265,-5.916),Z,.05,.0168)],
+    add(630,"Finger socket","sockets",[rod((.269,-.265,-5.916),Z,.05,.0168)],
         "Connects five contacts to the feed strips", "Clips into a bus bore", "Bore guides the sleeve", [(0,0,-.10)],
         cut=[rod((.269,-.265,-5.917),Z,.042,.009)],
         at=[(0,i*.055,0) for i in range(6)], mat="green", made="plastic, plated contacts", carry="pocket",
         ready="Potted sockets with spring contacts")
-    add(631,"Wrist jumper","sockets",pipe([(0,0,-5.80),(0,0,-5.935),(.12,-.265,-6.027),(.269,-.265,-5.966),(.269,-.265,-5.882)],.008),
+    add(631,"Wrist wire","sockets",pipe([(0,0,-5.80),(0,0,-5.935),(.12,-.265,-6.027),(.269,-.265,-5.966),(.269,-.265,-5.882)],.008),
         "Feeds the five sockets", "Latches into the bus and wrist", "Wrist cable clip",
         mat="ochre", made="copper in rubber", apart=(-.10,0,-.15))
 
@@ -156,29 +156,74 @@ def build():
         route = [( .269,v,-5.882),(.269,v,-6.14),(.214,v,-6.21+i*.024),(.193,y+.045,-6.28+i*.022),(.084,y+.045,-6.32)]
         add(632+i, ("Rear","Rear middle","Front middle","Front")[i]+" finger wire","wire",
             pipe(route,.008)+[rod(route[-1],neg(Z),.045,.016),rod(end,neg(Z),.017,.020,.0142)],
-            "Carries counts and power to one finger","Snap collar over the plug and a push fit in the beam",
+            "Carries counts and power to one finger","Snap collar over the plug and a push fit in the bar",
             "Plug collar", mat="ochre",made="copper in rubber", apart=(.22,0,0))
     add(636,"Thumb wire","wire",
         pipe([(.269,.01,-5.882),(.269,.01,-6.016),(.178,.084,-6.03),(-.04,.13,-6.0),(-.04,.195,-6.0)],.008)
         +[rod((-.04,.195,-6.0),Y,.040,.016),rod((-.04,.235,-6.0),Y,.018,.020,.0142)],
-        "Brings power to the sweeping base", "Snap collar over the plug and a push fit in the beam", "Plug collar",
+        "Brings power to the sweeping base", "Snap collar over the plug and a push fit in the bar", "Plug collar",
         mat="ochre",made="copper in rubber", apart=(.23,.16,0))
+
+    # Shut the service windows only after the loom has been exercised.
+    # The short leg of the inner fold lands on the rail, below the liner.
+    # The post seats stay flat. Press the outer skins into a shallow heel
+    # and a taller cheek, both running out before the existing driver lands.
+    heel = add(643,"Heel cover","cases",
+        [prism([(-.35,-5.862),(.436,-5.862),(.436,-6.344),(-.202,-6.344),
+                (-.35,-6.18)],"y",-.542,-.53),
+         box(.043,.287,-.542,-.53,-6.408,-6.34),
+         th.crown(-.134,.335,-6.340,-5.865,.094,-.539,-.591,.072,.110)],
+        "Closes the rear post window","Four M10 into the heel post","First screw started by hand",
+        [(0,-.16,0)],mat="dark",made="composite")
+    heel.cut.append(th.crown(-.118,.319,-6.324,-5.881,.080,-.525,-.580,.072,.110))
+    screws("heelcase","cases",[(x,-.542,-t) for x,t in
+           [(-.24,5.912),(-.16,6.236),(.356,5.918),(.384,6.302)]],
+           Y,10,30,"Hold the heel cover",heel,rear)
+    side = add(644,"Thumb post cover","cases",
+        [box(.21,.436,.48,.492,-6.16,-5.862),box(-.214,.436,.48,.492,-6.344,-6.14),
+         th.crown(.211,.434,-6.309,-5.979,.080,.489,.574,.054,.075),
+         th.crown(-.212,.208,-6.341,-6.143,.069,.489,.525,.088,.052)],
+        "Shields the plug and the front post windows","Three M10 into the thumb post","First screw started by hand",
+        [(.67,0,0)],mat="dark",made="composite")
+    side.cut.extend([th.crown(.224,.421,-6.296,-5.992,.067,.475,.561,.054,.075),
+                     th.crown(-.198,.194,-6.327,-6.157,.065,.475,.513,.082,.048)])
+    screws("sidecase","cases",[(x,.492,-t) for x,t in
+           [(.237,5.955),(.401,5.954),(.355,6.332)]],
+           neg(Y),10,30,"Hold the thumb post cover",side,cheek)
+    fold = add(645,"Palm fold","cases",
+        [box(-.092,-.08,-.43,.414,-6.404,-6.335),
+         prism([(-.092,-6.342),(-.342,-6.198),(-.336,-6.187),(-.08,-6.335)],"y",-.43,.414)],
+        "Closes the span between grip and rail","Three M10 into the inner rail","First screw started by hand",
+        [(-.22,0,0)],mat="dark",made="composite")
+    screws("fold","cases",[(-.092,y,-6.38) for y in (-.198,0,.198)],
+           X,10,30,"Seat the fold",fold,rails[0])
 
     # The plate stands on tubular spacers and leaves the digit connections accessible until last.
     seats = [(y,-t) for y in (-.515,.465) for t in (5.91,6.30)]
-    add(637,"Back spacer","posts",[rod((.44,*seats[0]),X,.13,.030,.007)],
-        "Lifts the plate clear of the wiring", "Clamped between the posts and back plate", "Mast cart fingers",
+    add(637,"Spacer tube","posts",[rod((.44,*seats[0]),X,.13,.030,.007)],
+        "Lifts the plate clear of the wiring", "Clamped between the posts and back plate", "Guide rods",
         [(.25,0,0)], at=offsets([(0,*p) for p in seats]), made="aluminium",mat="steel")
+    outer = [(-.62,-6.44),(-.62,-6.02),(-.56,-5.80),(.54,-5.80),(.62,-6.02),(.62,-6.44)]
+    inside = [(-.602,-6.44),(-.602,-6.023),(-.546,-5.818),(.527,-5.818),(.602,-6.023),(.602,-6.44)]
     plate = add(638,"Palm back plate","back",
-        [prism([(-.56,-5.80),(.54,-5.80),(.62,-6.02),(.62,-6.44),(-.62,-6.44),(-.62,-6.02)],"x",.57,.59)],
+        [prism(outer,"x",.57,.59)] +
+        [prism([outer[i],outer[i+1],inside[i+1],inside[i]],"x",.444,.572) for i in range(5)],
         "Protects the wiring and plug collars", "Four screws through the stand-offs", "Cart lift",
-        [(.32,0,0)],mat="ivory",made="composite",carry="two-hand",apart=(.52,0,0))
+        [(.32,0,0)],mat="ivory",made="composite",carry="two-hand",apart=(.52,0,0),
+        cut=[box(.554,.57,-.63,-.582,-t-.034,-t+.034) for t in (6.06,6.38)]
+            +[box(.554,.57,.582,.63,-6.27,-6.19)])
     for side,idx,host in (("heel",0,rear),("thumb",2,cheek)):
         screws(side+"back","back",[(.575,*p) for p in seats[idx:idx+2]],neg(X),12,160,
                "Clamp the back plate over the spacers",plate,host,.015)
     brow = add(639,"Knuckle guard","guard",
         [prism([(-.62,-6.44),(.62,-6.44),(.60,-6.62),(-.60,-6.62)],"x",.563,.60)]
-        +[box(.44,.563,y-.032,y+.032,-6.51,-6.35) for y in (-.38,0,.38)],
+        +[box(.44,.563,y-.032,y+.032,-6.51,-6.35) for y in (-.38,0,.38)]
+        # Fold the dark underside of the same guard back over the
+        # knuckles and up inside both edges of the plate. Keep clear
+        # of the four spacers, the clamp jaws and the first cover.
+        +[box(.326,.566,-.565,.565,-6.616,-6.606),
+          box(.326,.336,-.565,.565,-6.611,-6.504)]
+        +[box(.444,.56,y-.005,y+.005,-6.61,-6.444) for y in (-.560,.560)],
         "Protects the knuckles below the plate", "Six recessed screws into the back rail", "Cart clamp",
         [(.20,0,0)],mat="ochre",made="aluminium",carry="two-hand",apart=(.42,0,-.24))
     screws("guard","guard",[(.557,y,-t) for y in (-.38,0,.38) for t in (6.367,6.393)],neg(X),12,150,
@@ -189,24 +234,25 @@ def page(key, title, control, ask, see, **opts):
     return Page(key,title,control,"mast",ask,see,**opts)
 
 PAGES = [
-    page("wrist","Wrist plate","slide and torque","Fit the wrist plate first.","Light through the centre of the wrist"),
-    page("heel","Heel post","hook and bolt","Bolt the heel post to the plate.","The open rear post hangs from the lip"),
-    page("thumb","Thumb post","lift and screw","Secure the thumb post.","The pocket faces up on the bent arm"),
-    page("liner","Grip liner","slide","Join the posts with the liner.","The dark grip liner bridges the two posts"),
-    page("pads","Heel pads","press","Press all three heel pads home.","Six studs snap into the liner"),
-    page("rails","Knuckle rails","seat on cart","Seat both knuckle rails.","Two rails under the posts"),
-    page("railbolts","Rail screws","torque","Tighten the rail screws.","All eight heads sink below the rail faces"),
-    page("feet","Knuckle blocks","line up","Seat the four knuckle blocks.","Four square pockets in a row"),
-    page("footbolts","Block screws","wind and tighten","Tighten the knuckle block screws.","Four flush heads round each pocket"),
-    page("bus","Socket beam","slide and screw","Mount the socket beam.","Six empty bores"),
-    page("strips","Contact strips","drop in","Fit the five contact strips.","Five copper edges slide into the beam"),
-    page("sockets","Wrist power","press and latch","Plug in the wrist jumper.","Six green sockets under the beam"),
-    page("digits","Five digits","dock on cart","Bolt the four fingers and thumb to the palm.","Five plugs face the open back",kind="carry"),
-    page("wire","Digit leads","connect","Plug in the digit leads.","Five leads fan out to the fingers and thumb"),
-    page("test","First grip","close the glove","Test the fingers and thumb.","Curl the fingers and watch the leads through the open back",kind="test",extra=30),
-    page("guard","Knuckle guard","seat and torque","Bolt on the knuckle guard.","An ochre rim stands clear of the knuckles"),
-    page("posts","Plate spacers","slide on pegs","Line up the four spacers.","Four tubes over the post holes"),
-    page("back","Palm back plate","cart and screw","Bolt the back plate over the wires.","The last white panel closes the palm"),
+    page("wrist","Wrist plate","push bar","Fit the wrist plate first.","Light through the centre of the wrist"),
+    page("heel","Heel post","hand chain","Bolt the heel post to the wrist plate.","The open rear post hangs from the lip"),
+    page("thumb","Thumb post","hand wheel","Bolt on the thumb post.","The pocket faces up on the bent arm"),
+    page("liner","Grip liner","clamp handle","Join the posts with the liner.","The dark grip liner bridges the two posts"),
+    page("pads","Palm pads","rubber mallet","Knock in all three palm pads.","Six studs snap into the liner"),
+    page("rails","Knuckle rails","push bar","Seat both knuckle rails.","Two rails under the posts"),
+    page("railbolts","Rail screws","long wrench","Tighten the rail screws.","All eight heads sink below the rail faces"),
+    page("feet","Knuckle blocks","T-handle","Seat the four knuckle blocks.","Four square pockets in a row"),
+    page("footbolts","Block screws","crank driver","Tighten the block screws.","Four flush heads round each pocket"),
+    page("bus","Socket bar","slide handle","Fit the socket bar.","Six empty bores"),
+    page("strips","Copper strips","your hands","Fit the five copper strips.","Five copper edges slide into the bar"),
+    page("sockets","Wrist wire","push tool","Plug in the wrist wire.","Six green sockets under the bar"),
+    page("digits","Fingers and thumb","hand chain","Bolt on the four fingers and the thumb.","Five plugs face the open back",kind="carry"),
+    page("wire","Finger wires","your hands","Plug in the five finger wires.","Five wires fan out to the fingers and thumb"),
+    page("test","First grip","control glove","Test the fingers and thumb.","Curl the fingers and watch the wires through the open back",kind="test",extra=30),
+    page("cases","Palm covers","short wrench","Bolt the covers to the posts and inner rail.","The fold meets the liner"),
+    page("guard","Knuckle guard","clamp handle","Bolt on the knuckle guard.","An ochre rim stands clear of the knuckles"),
+    page("posts","Spacer tubes","your hands","Fit the four spacer tubes.","Four tubes over the post holes"),
+    page("back","Palm back plate","hand wheel","Bolt on the palm back plate.","The last white panel closes the palm"),
 ]
 SUB = Sub("palm","Palm",(621,669),(-.42,.60,-.62,.62,-6.62,-5.77),PAGES,build(),
           view=(45,16),down={"mast":(0,-1,0)})
@@ -216,7 +262,7 @@ def travel():
     """Place each actual curled digit, then inspect the installed stack, the
     driving socket path and the room to move. Parts are fixed in arm axes.
     """
-    bad = []
+    bad = fg.open_solids(SUB.pieces)
     hits = set()
     def check(name,a,b,way=(O,)):
         for offset in way:
@@ -271,7 +317,7 @@ def travel():
             x = (strip.lo[0]+strip.hi[0])/2
             if not all(abs(q.depth((x,y,-5.866)))<1e-6 for q in (socket,strip)):
                 bad.append(f"open contact at {x,y}")
-    before = [q for q in palm if q.piece.page not in ("wire","guard","posts","back")]
+    before = [q for q in palm if q.piece.page not in ("wire","cases","guard","posts","back")]
     mounted = list(FLANGE.placed)
     for p in SUB.pieces:
         if p.page == "wrist":
@@ -283,7 +329,7 @@ def travel():
                     tool = kit._Wall(rod((x,y,-5.841),neg(Z),.32,.016),"M16 driver")
                     check("wrist tool",[tool],mounted)
     for p in SUB.pieces:
-        if p.page not in ("wrist","wire","guard","posts","back"):
+        if p.page not in ("wrist","wire","cases","guard","posts","back"):
             for q in p.placed: check("wrist clearance",[q],FLANGE.placed)
     fingers = [fg.sub(abs(y)>.3,y) for y in ROWS]
     all_digits = []
@@ -313,7 +359,7 @@ def travel():
         straight = [q for p in s.pieces for q in p.placed]
         check(name+" seated",straight,palm)
         all_digits += straight
-        moves = [[(90,0,0),(0,0,0)],[(0,0,0),(0,84,84),(66,84,84)],
+        moves = [[(90,0,0),(0,0,0)],[(0,0,0),(0,*fg.FIST[1:]),fg.FIST],
                  [(0,0,0),(7,0,0),(7,80 if i in (0,3) else 90,0),
                   (7,80,74) if i in (0,3) else (7,90,62)]]
         for route in moves:
@@ -339,6 +385,16 @@ def travel():
             for k in range(17):
                 angles = [l+(h-l)*k/16 for l,h in zip(a,b)]
                 check("thumb sweep",[q for g,q in th.body(angles) if g],palm)
+    digits = all_digits + [q for p in th.SUB.pieces for q in p.placed]
+    for p in SUB.pieces:
+        if p.page == "cases":
+            check("cover entry",p.placed,digits,[*kit._steps(p.way),O])
+    guard = by["AR-639"]
+    at_guard = [q for q in palm if q.piece.page not in ("guard","posts","back")]
+    at_guard += all_digits + [q for p in th.SUB.pieces for q in p.placed]
+    check("guard entry",guard.placed,at_guard,[*kit._steps(guard.way),O])
+    check("plate entry",by["AR-638"].placed,at_guard+guard.placed+by["AR-637"].placed,
+          [*kit._steps(by["AR-638"].way),O])
     check("mast tie bar",[th.BAR],palm)
     print("  Thumb, its lead, four sockets, sweep through three gestures and mast bar.")
     return list(dict.fromkeys(bad))

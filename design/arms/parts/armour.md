@@ -2,7 +2,7 @@
 
 [Arm datums](README.md#interfaces) · [Approved C+B, 1A and 2A](../direction.md) · [Shell pages](shells.md) · [Shoulder pages](pauldron.md) · [Combined checks](armour_fit.py)
 
-One arm takes **417 pieces on 100 pages** for the shells and shoulder. Allow about 3,155 kg and 93 minutes. Pool C-12050 and H-12065 across the [shell bins](shells.csv) and [shoulder bins](pauldron.csv) for 92 distinct stock numbers. The stand, pins used for alignment, slings, mandrels and runners are reusable workshop equipment. No sealed assemblies arrive with this stock.
+One arm takes **417 pieces on 100 pages** for the shells and shoulder. Allow about 3,103 kg and 93 minutes. Pool C-12050 and H-12065 across the [shell bins](shells.csv) and [shoulder bins](pauldron.csv) for 94 distinct stock numbers. The stand, pins used for alignment, slings, mandrels and runners are reusable workshop equipment. No sealed assemblies arrive with this stock.
 
 Keep 300 pocket pieces, 59 hand pieces and nine two-hand pieces by their place of use. Reserve the larger racks for the 49 hoist pickups. Keep the long outrigger screws straight in a drawer at least 525 mm long. Store the membrane flat on its split form. Stand the hoops upright with the open sector down. Each pickup, including every screw, has its own destination. The two sides draw from the same bin only where the number matches. Offer the repeated bench build after the first full machine, retaining the physical inventory and all mounting steps.
 
@@ -26,15 +26,15 @@ Do not start a cuff stroke with either tie holder, pin or bar in place. The wris
 
 ## Flexible lines
 
-[The moving paths](armour_fit.py) use the early reference centrelines below. The installed [AR-351..379 fittings and cuts](lines.md#elbow-travel) supersede those reservations. For the 4650 mm blanks use 4553 mm return, 4593 mm pressure and 4604 mm cable, including the tails and both bores. Route the two Ø24 hoses and Ø40 cable through AR-263. Keep the two mast stems Ø42 on e ±0.050, t 2.00 clear to f −0.935. Pinch the oil routes to e ±0.014 at t 1.94..2.06 and keep the common mast yoke behind them. Only 4 mm separates the two hoses here. Keep their restraint outside the straight withdrawal lanes.
+[The moving paths](armour_fit.py) use the early reference centrelines below. The installed [AR-351..379 fittings and cuts](lines.md#elbow-travel) supersede those reservations. For the 4650 mm blanks use 4517 mm return, 4559 mm pressure and 4572 mm cable, including the tails and both bores. Route the two Ø24 hoses and Ø40 cable through AR-263. Keep the two mast stems Ø42 on e ±0.050, t 2.00 clear to f −0.935. Pinch the oil routes to e ±0.014 at t 1.94..2.06 and keep the common mast yoke behind them. Only 4 mm separates the two hoses here. Keep their restraint outside the straight withdrawal lanes.
 
-| Run | Forearm f | Reference centreline | Bend radius at the turns into the loop |
+| Run | Forearm f | Centreline between the seats | Tightest bend it slides round |
 | --- | ---: | ---: | ---: |
-| Return | −0.495 | 4.585 m | 45 mm |
-| Pressure | −0.548 | 4.625 m | 45 mm |
-| Cable | −0.443 | 4.097 m | 55 mm |
+| Return | −0.495 | 4.549 m | 84 mm |
+| Pressure | −0.548 | 4.591 m | 84 mm |
+| Cable | −0.443 | 4.065 m | 84 mm |
 
-In each plane, two 84 mm radius hairpins occupy t 3.495..3.831. Draw the turns away from one another to take up slack as the arm straightens. Moving each one 1 mm stores 4 mm of line in total. Offset the cable loop centre 30 mm inboard of the oil loops for the rear driver. Use the two captured sliding pins, six shoes and bonded spring tabs from [the line build](lines.md). Preserve the [four wrist hose planes](services.md#access-and-movement) for the separate AR-526 lines. Check loaded bends, clips, pressure and electrical continuity before accepting either route.
+In each plane, two 84 mm radius hairpins occupy t 3.495..3.831. A saddle of the same radius on the upper track turns each line into them. [How tight each bend is](lines.md#how-tight-each-bend-is) gives the reason for every radius. Draw the turns away from one another to take up slack as the arm straightens. Moving each one 1 mm stores 4 mm of line in total. Offset the cable loop centre 30 mm inboard of the oil loops for the rear driver. Use the two captured sliding pins, six shoes and bonded spring tabs from [the line build](lines.md). Preserve the [four wrist hose planes](services.md#access-and-movement) for the separate AR-526 lines. Check loaded bends, clips, pressure and electrical continuity before accepting either route.
 
 ## Clearance checks
 
@@ -44,6 +44,6 @@ Run `python3 -B pauldron.py draw`, `python3 -B shells.py draw` and `python3 -B a
 - Pages 42–52 run at the installed stop, with each approach and the 135 mm driver rotated with its leaf. Across 80 placements, 54 driver paths and the four latch trials, the furthest stock edge is 1.616 m out and the furthest bit end is 1.643 m out. This leaves 57 mm inside the narrower 1.70 m allowance on either side. Maximum sampled reach from the outer stand is 2.149 m. The earlier 22° stop put the rim 31 mm beyond that allowance.
 - The 133 shoulder approach positions and 255 combinations of elbow bend and roll include the actual cut shells. Keep the inner leaf bevel and the shorter front leg. Use 100° on the mast, 125° rolled out, 140° otherwise. The three trial lines keep their lengths over 29 bends. A tie pin left in the bore catches the cuff in the first 25 mm.
 - The extended cuff catches the palm crown at 45°. Withdraw 580 mm. At 63 wrist poses the four oil paths and both ram heads clear. The thumb gives the smallest hand margin, 62 mm below the t 4.92 edge, over the design vertices at seven curl fractions and both thumb gestures. The rigid intake ends at t 4.70, 20 mm above the withdrawn ring.
-- At 30 travel positions the membrane has a single continuous section from the bead to the conical bond. For combined tilt and twist, allow a 570 mm radius sleeve rounded over the ball and returned to the flange in the tilted palm plane. The longest trial meridian takes 1.627 m against 1.638 m in the main folds and wrist boot alone. Test deformation, pleat strain, friction and the pressure of the bond before accepting the flexible surface.
+- At 30 travel positions the membrane has a single continuous section from the bead to the conical bond. For combined tilt and twist, allow a 570 mm radius sleeve rounded over the ball and returned to the flange in the tilted palm plane. The longest trial meridian takes 1.622 m against 1.841 m in the main folds and the flat wrist boot. Test deformation, pleat strain, friction and the pressure of the bond before accepting the flexible surface.
 
 Use the [combined clearance study](whole_fit.md) for the 130° shoulder raise, chest, shut backpack and flight samples. Recheck the complete moving hand and true loaded equipment. Verify the 280 mm heel support, folding cart handle, 90° restraint, usable driver lengths, door slings, runner and support ratings. In play verify reach and sight from each side, blocked travel, an interrupted latch stroke, a partly retracted skirt, three of four pins engaged, and reloading under support. Preserve the exact hardware identities and plate positions when a closed machine is combined. Test the mirrored build after left-arm acceptance. These checks cover design only.

@@ -136,7 +136,11 @@ def loom():
 LEVEL = (3.579,3.747)
 TRACKS = (-.495,-.548,-.443)
 RADII = (.012,.012,.020)
+COMB = (-.05,.05,0)
 SIDE = (1,-1)
+# Above the upper track: centre of the three quarter turns, and the end of the
+# saddles. Turned over on the lower track they stop short of the heel pad.
+CORNER, SADDLE_END = .168, .149
 
 
 @lru_cache(None)
@@ -149,6 +153,28 @@ def at_track(k, solids):
     return kit._put(solids,kit.turned(O,Y,180*k,(0,0,-LEVEL[k])))
 
 
+def saddles():
+    """Three quarter saddles on one arm of the track, in the track's own axes.
+    On the upper track they turn the lines from the comb to the upper shoe.
+    The same casting end for end at the lower track lies along the lower runs.
+    """
+    def slab(x, f, r, d, lo, hi):
+        c = x+.084
+        first = math.degrees(math.asin((CORNER-SADDLE_END)/d))
+        arc = [first]+[a for a in range(10,91,10) if a>first+1]
+        edge = [(c-d*math.cos(math.radians(a)),CORNER-d*math.sin(math.radians(a))) for a in arc]
+        return kit.prism(edge+[(.150,CORNER-d),(.150,SADDLE_END)],"y",f+lo,f+hi)
+    # The arm is a flat plate between the cable shoes and the lane by which
+    # AR-726, the rear draw plate, still slides in behind the lower track.
+    out = [box(.100,.156,-.4185,-.4085,.008,SADDLE_END),
+           box(.106,.150,-.562,-.4085,.110,SADDLE_END)]
+    for x,f,r in zip(COMB,TRACKS,RADII):
+        d = .084-r
+        out += [slab(x,f,r,d,-r-.002,r+.002),
+                slab(x,f,r,d+.006,-r-.002,-r), slab(x,f,r,d+.006,r,r+.002)]
+    return out
+
+
 def track_hardware():
     page('ways','Take-up tracks','bond','Bond both tracks to the eye.',
          'Both mast shoes pinned and loaded at 0°, both track feet flat')
@@ -159,8 +185,8 @@ def track_hardware():
         item('361@'+str(k),'Take-up track','ways',at_track(k,[
              box(.071,.608,-.416,-.386,-.010,.010),
              box(.100,.153,-.386,-.300,-.010,.010),
-             rod((.581,-.416,-.013),Y,.030,.021)]),
-             'Hold the travelling line return','Bonded foot against AR-331',
+             rod((.581,-.416,-.013),Y,.030,.021)]+saddles()),
+             'Hold the travelling line return and turn the lines onto it','Bonded foot against AR-331',
              'Clamped against the eye',cut=at_track(k,[
                  box(.070,.581,-.4092,-.3938,-.0072,.0072),
                  box(.074,.078,-.407,-.396,.007,.0088),
@@ -223,7 +249,7 @@ def spring(k,bend):
 def pocket(i,k):
     # Distance from each shoe centre to its blind spring seat. The cable
     # slots lie on opposite sides of the through pins' nominal positions.
-    return SIDE[k]*.026 if i==0 else (.0586,.0014)[k]
+    return SIDE[k]*.026 if i==0 else (.0595,.0005)[k]
 
 
 def follower(i,k,bend):
@@ -245,7 +271,7 @@ def shoes():
             # The pressure shoe keys directly to the axle. The other two
             # slide in short slots with axial capture between spacers.
             high,low = ((-.465,-.481),(-.509,-.534),(-.418,-.421))[i]
-            item(('377-A','378','379')[i]+'@'+str(k),('Return','Pressure','Cable')[i]+' spacer',
+            item(('377-A','378','379')[i]+'@'+str(k),('Return','Pump','Cable')[i]+' spacer',
                  'shoe'+str(i),[sleeve(low,0,.010,0,high-low)],
                  'Keep the shoe in its own plane','Square bore over axle','Shoulder or previous shoe',
                  cut=[box(-.006,.006,low-.001,high+.001,-.006,.006)],
@@ -263,7 +289,7 @@ def shoes():
             if k:
                 cuts += [rod((e-anchor(i,90)[k],sy-l-.001,-.033),Y,2*l+.002,.011)
                          for e in (-.215,-.272)]
-            tag = ('Return','Pressure','Cable')[i] + (' lower' if k else ' upper')
+            tag = ('Return','Pump','Cable')[i] + (' lower' if k else ' upper')
             item(365+i*2+k,tag+' shoe','shoe'+str(i),[
                 sleeve(sy-l,0,D,0,2*l),
                 sleeve(sy-l,0,D+.006,D,.002),sleeve(sy+r,0,D+.006,D,.002)],
@@ -349,7 +375,7 @@ def connections():
         box(-.09,.09,-.579,-.451,-3.054,-3.05)],
         'Keep the jacket and both hoses apart','Lips over the crossbars',
         'First lip',cut=[rod((x,-.515,-3.055),Z,.050,r+.002)
-                         for x,r in zip((-.05,.05,0),RADII)],
+                         for x,r in zip(COMB,RADII)],
         mat='ivory',made='plastic',carry='two-hand',apart=(-.25,0,0))
     page('cuffs','Pressure cuffs','push','Slip a cuff over each hose tail.',
          'All four collars touch the hexagons')

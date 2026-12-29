@@ -210,15 +210,16 @@ shaft = add("AR-257","Hollow axle","press",
 add("AR-258","Thrust washer","washers",[axial(A,.2302,.235,.115,.0802)],
     "Keeps the link off the drum", "Trapped against drum shoulder", "On the axle",
     way=[(.41,0,0)], at=twice, mirror="x", made="oil bronze", mat="brass", apart=(.63,0,0))
-add("AR-259","Elbow drum","drums",
-    [axial(A,.235,.56,.107,.080), axial(A,.235,.475,.158,.130),
-     axial(A,.235,.257,.130,.107),
-     rod((.475,*A[1:]),X,.045,.158,.130,.250,m=48),
-     axial(A,.520,.610,.25,.223,48),axial(A,.54,.56,.225,.107),
-     axial(A,.56,.61,.225,.125)],
+# One casting, solid round the bore: nothing could core or see a hollow here.
+drum = add("AR-259","Elbow drum","drums",
+    [axial(A,.235,.475,.158,.080),
+     rod((.475,*A[1:]),X,.045,.158,.080,.250,m=48),
+     axial(A,.520,.56,.25,.080,48),axial(A,.56,.61,.25,.125,48)],
     "Guards the exposed shaft and backs the thrust washer", "Axle nut on the outer web",
     "Hoist on a rim sling", way=[(.42,0,0)], at=twice, mirror="x",
     carry="crane", made="cast aluminium", mat="frame", tool="hoist", apart=(.78,0,0))
+drum.kg = 87.1                                # its accepted model, measured
+# Four holes for the two pins, so the spanner finds a grip every quarter turn.
 add("AR-260","Axle nut","nuts",[axial(A,.56,.60,.108,.079)],
     "Sets the running clearance at each end", "158 mm prevailing torque thread", "Starts on the axle",
     cut=[rod(p,neg(X),.021,.009) for p in stations(A,.601,.094,(0,90,180,270))],
@@ -287,6 +288,34 @@ def group(q):
 def moving(angle):
     transforms = [None,carrier(angle),pose(angle)]
     return [q.moved(transforms[group(q)]) if group(q) else q for p in P for q in p.placed]
+
+
+def shut_in(q):
+    """Hollows with no way out, in a turned part on axle A: flood its half
+    section from outside, 2.5 mm a square, and count what stays dry."""
+    h = .0025
+    n,m = round((q.hi[0]-q.lo[0])/h)+4,round((q.hi[1]-A[1])/h)+3
+    air = {(i,j) for i in range(n) for j in range(m)
+           if q.depth((q.lo[0]+(i-1.5)*h,A[1]+(j+.5)*h,A[2]))<=0}
+    todo = [(0,0)]
+    air.remove((0,0))
+    for i,j in todo:
+        for k in ((i+1,j),(i-1,j),(i,j+1),(i,j-1)):
+            if k in air:
+                air.remove(k)
+                todo.append(k)
+    return len(air)
+
+
+def check_drum():
+    """The drum as it was drawn, with its shut-in hollow, must be refused."""
+    import copy
+    old = copy.copy(drum)
+    old.add = [axial(A,.235,.56,.107,.080),axial(A,.235,.475,.158,.130),
+               axial(A,.235,.257,.130,.107),rod((.475,*A[1:]),X,.045,.158,.130,.250,m=48),
+               axial(A,.520,.610,.25,.223,48),axial(A,.54,.56,.225,.107),axial(A,.56,.61,.225,.125)]
+    assert not shut_in(drum.placed[0]) and shut_in(kit.Placed(old,(0,0,0)))>500
+    print("Drums solid. The hollow one is refused.")
 
 
 def check_faces():
@@ -410,6 +439,7 @@ if __name__ == "__main__":
     if failed:
         sys.exit(1)
     if not kit.ONLY:
+        check_drum()
         check_faces()
         check_teeth()
         check_bend()

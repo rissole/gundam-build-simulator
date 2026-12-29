@@ -6,7 +6,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import kit
-from kit import Page, Sub, box, prism, rod, turned
+from kit import Page, Piece, Sub, box, prism, rod, turned
 from motor import Kitbag, cyl, pol, O, X, Y, Z, neg
 
 P = Kitbag()
@@ -207,47 +207,101 @@ def stack(shapes):
     return kit._put(shapes, (kit.I3, CENTRE))
 
 
+# One flat down the arm's side of the foot, the sleeve and the head. Their four screws alone
+# would let the sleeve sit a quarter turn wrong and the head half a turn.
+def flat(a, b):
+    return box(CENTRE[0]-.070, CENTRE[0]-.062, -.030, .030, -b, -a)
+
+
+# The lead feeds every second joint of the ring of coils: three phases, 120 degrees apart.
+FEEDS = (90, 210, 330)
+def motor_hole(angle, a, b, radius):
+    x, y = pol(.050, angle)[:2]
+    return tube(a, b, radius, centre=(CENTRE[0]+x, CENTRE[1]+y))
+
+
 bearing = add("AR-214", "Drive foot", "drive", [
     motor(1.565, 1.58, .087, .022), motor(1.544, 1.565, .064, .022)],
     "Centres the drive over the teeth", "Four bolts through the flange", "In the bench cradle",
-    cut=[motor(1.544, 1.562, .032), box(.20, .251, -.10, .10, -1.59, -1.55)], way=DOWN, mat="dark", made=AL, apart=(.66, 0, .24))
+    cut=[motor(1.544, 1.562, .032), box(.20, .251, -.10, .10, -1.59, -1.55), flat(1.543, 1.565)], way=DOWN, mat="dark", made=AL, apart=(.66, 0, .24))
 for tag, page, t, offset in (("foot", "drive", 1.544, .31), ("head", "lid", 1.142, .92)):
     add("AR-215@"+tag, "Rotor bearing", page, [motor(t, t+.018, .032, .018)],
         "Guides the rotor", "Pressed into the end plate", "Held by the stepped bore",
-        way=DOWN, carry="pocket", tool="mallet", mat="steel", ready="Sealed ball race",
+        way=DOWN, carry="pocket", tool="centre plug" if tag == "foot" else "mallet", mat="steel", ready="Sealed ball race",
         apart=(.66, 0, offset))
 
-# Six wound poles, each iron foot keyed into the cylindrical case by its
-# two flanks. Thin shoulders leave a continuous air gap around the magnets.
+# Six wound poles. Each iron shoe has a tooth with parallel sides. It is pushed through the
+# window of its coil on the bench and stands 2 mm proud at the back. That rib slides down one
+# of six slots in the sleeve, which sets the pole's angle.
+TOOTH, SLOT, WINDOW = .0080, .00805, .0081    # half widths: 0.05 mm of room in the slot, 0.1 in the coil
+JOIN, TOP = .050, 1.148
 sleeve = add("AR-216", "Motor sleeve", "field", [motor(1.160, 1.544, .064, .055)],
              "Closes the magnetic path around the poles", "Four long studs through both ends",
              "On the drive foot in the bench cradle", way=[(0, 0, .40)],
+             cut=[flat(1.159, 1.545)]+[q for i in range(6) for q in stack(spin([box(.050, .057, -SLOT, SLOT, -1.545, -1.159)], 60*i))],
              mat="dark", made="soft iron", carry="two-hand", apart=(.66, .25, .53))
-for number, name, ri, ro, a, b, mat, metal, job in (
-        (217, "Pole shoe", .040, .045, 1.16, 1.544, "steel", "laminated iron", "Concentrates the flux"),
-        (218, "Field winding", .045, .0548, 1.16, 1.544, "copper", "copper in resin", "Pulls the rotor round")):
-    add(f"AR-{number}", name, "field", stack(sector(-29.9, 29.9, ri, ro, a, b, 12)),
-        job, "Clamped between the end plates", "In the winding cradle", way=[(0, 0, .40)],
-        around=(6, CENTRE, Z), mat=mat, made=metal, apart=(.16 if number==217 else .30, 0, .53))
+# The turns run round the iron tooth. Each coil's start and finish stand up as copper
+# posts at its two flanks, coated with resin except on the flank. Six coils stand
+# post to post in a closed ring. A half round groove down each bare flank leaves a
+# 4 mm hole at every joint.
+
+
+# The ways of these two happen on the bench: the shoe goes into its own coil from inside.
+# POLES then takes each finished pair down the sleeve. check_steps follows both.
+coil = add("AR-218", "Field winding", "field", stack(sector(-29.9, 29.9, .045, .0548, 1.16, 1.544, 12)
+    +[q for a, b in ((-30, -21.5), (21.5, 30)) for q in sector(a, b, .046, .054, TOP, 1.162, 2)]),
+    "Pulls the rotor round", "Round its iron tooth, clamped between the end plates", "In the winding cradle", way=[(0, 0, .40)],
+    cut=stack([box(.044, .056, -WINDOW, WINDOW, -1.5246, -1.1794)]
+              +[tube(TOP-.001, 1.1585, .002, centre=pol(JOIN, a)[:2]) for a in (-30, 30)]),
+    around=(6, CENTRE, Z), mat="copper", made="copper in resin", apart=(.30, 0, .53))
+shoe = add("AR-217", "Pole shoe", "field", stack(
+    sector(-29.9, 29.9, .040, .045, 1.16, 1.544, 12)+[box(.0445, .0569, -TOOTH, TOOTH, -1.524, -1.180)]),
+    "Concentrates the flux", "Tooth through its coil into a slot in the sleeve", "Its tooth in the coil",
+    way=[(-.014, 0, 0)], around=(6, CENTRE, Z), mat="steel", made="laminated iron",
+    apart=(.16, 0, .53))
+POLES = [(f"Pole {i+1}", "field", [coil.placed[i], shoe.placed[i]], [(0, 0, .40), (0, 0, 0)]) for i in range(6)]
+# A bench tool, no part of the arm. It drives the lower bearing home, then stays standing: spigot in the bearing,
+# shoulder on the foot. Between plug and sleeve there is room for one pole and half a millimetre, so no pole can tip
+# inwards and no shoe can leave its winding. It lifts out once the sixth pole locks the ring.
+PLUG = Piece("plug", "Centre plug", "field", [motor(1.140, 1.544, .0395), motor(1.100, 1.140, .025), motor(1.543, 1.580, .01795)],
+             "Holds the poles upright until all six are in", "Loose in the lower bearing", "Shoulder on the drive foot",
+             way=[(0, 0, .45)], made="aluminium")
 shaft = add("AR-219", "Rotor shaft", "rotor", [
     motor(1.142, 1.160, .018), motor(1.16, 1.544, .021), motor(1.544, 1.645, .018)],
     "Takes the rotor through the lower bearing to the pinion", "Bearing shoulders and end screw",
-    "In the lower bearing", way=[(0, 0, .53)], mat="steel", made="hardened steel",
+    "Upright in the winding cradle", way=[(0, 0, .53)], mat="steel", made="hardened steel",
     cut=[box(.343, .355, -.004, .004, -1.526, -1.141),
          box(.344, .355, -.004, .004, -1.646, -1.601)], apart=(.66, -.20, .58))
-add("AR-220", "Rotor key", "rotor", [box(.343, .355, -.004, .004, -1.526, -1.16)],
+rotor_key = add("AR-220", "Rotor key", "rotor", [box(.343, .355, -.004, .004, -1.526, -1.16)],
     "Stops the rotor slipping", "In the two keyways", "Press fit in the shaft",
     way=[(0, 0, .4)], tool="mallet", mat="steel", apart=(.66, -.29, .58))
 rotor = add("AR-221", "Magnet drum", "rotor", [motor(1.160, 1.544, .033, .021)],
-            "Carries the magnetic poles", "Keyed to the shaft", "On the bearing in the cradle",
+            "Carries the magnetic poles", "Keyed to the shaft", "On the shaft in the winding cradle",
             cut=[box(.342, .355, -.004, .004, -1.545, -1.159)], way=[(0, 0, .4)],
             mat="dark", made="iron", apart=(.66, -.43, .58))
-add("AR-222", "Rotor magnet", "rotor", stack(sector(-22.4, 22.4, .033, .039, 1.16, 1.544, 12)),
-    "Eight alternating magnetic poles", "Bond to the drum", "Attracted to the drum",
-    way=[(0, 0, .4)], around=(8, CENTRE, Z), mat="frame", made="ceramic", apart=(.19, 0, .86))
+# All eight are the same: north faces out on one half and south on the other, painted red and white on both ends.
+# Every second one goes on the other way up. So red lies beside red and white beside white: eight poles in turn, one number.
+magnet = add("AR-222", "Rotor magnet", "rotor", stack(sector(-22.4, 22.4, .033, .039, 1.16, 1.544, 12)),
+    "Eight alternating magnetic poles: red half beside red half", "Bond to the drum", "Attracted to the drum",
+    way=[(.015, 0, 0)], around=(8, CENTRE, Z), mat="frame", made="ceramic", apart=(.19, 0, .86))
+# Built on the bench with its magnets on: no hand reaches down the 7 mm between shoes and drum. It goes in as one.
+ROTOR = ("Rotor", "rotor", [shaft.placed[0], rotor_key.placed[0], rotor.placed[0], *magnet.placed], [(0, 0, .53), (0, 0, 0)])
+def flare(angle):
+    """The mouth of one pocket: straight sides that open by 0.8 mm each from t 1157.5 to the face at 1160."""
+    def ring(t, out):
+        return [tuple(v+s*out*w for v, w in zip(pol(r, angle+8.6*s, -t), pol(1, angle+8.6*s+90)))
+                for r, s in ((.0457, -1), (.0543, -1), (.0543, 1), (.0457, 1))]
+    return kit.loft(ring(1.1575, 0), ring(1.1610, .0008*3.5/2.5))
+
+
 head = add("AR-223", "Drive head", "lid", [motor(1.124, 1.160, .064)],
            "Closes the drive after the spin test", "Four tie screws to the foot",
-           "On the sleeve in the bench cradle", cut=[motor(1.142, 1.161, .032)],
+           "On the sleeve in the bench cradle", cut=[motor(1.142, 1.161, .032), flat(1.123, 1.161)]
+           # Six pockets hold the pairs of posts together. Their mouths flare by 0.8 mm on each side to
+           # gather them. Three pockets open upwards for the lead.
+           +stack([q for i in range(6) for q in sector(30+60*i-8.6, 30+60*i+8.6, .0457, .0543, 1.146, 1.161, 3)]
+                  +[flare(30+60*i) for i in range(6)])
+           +[motor_hole(a, 1.123, 1.147, .005) for a in FEEDS],
            way=DOWN, mat="dark", made=AL, apart=(.66, 0, 1.02))
 def bolt_circle(r, t, phase):
     return [(.330+x, y, z) for x,y,z in (pol(r, phase+90*i, -t) for i in range(4))]
@@ -269,10 +323,20 @@ screws("end", "pinion", [(.33, 0, -1.649)], Z, 10, .025,
        "Lock the washer against the shaft", [shaft], low=True, apart=(.66, 0, -.17))
 screws("drive", "mesh", bolt_circle(.077, 1.565, 45), neg(Z), 8, .030,
        "Fasten the drive to the post", [bearing, post], apart=(0, 0, .28))
-lead = add("AR-227", "Drive lead", "wire", kit.pipe([(.205, -.045, -1.04), (.205, -.045, -1.098),
-    (.33, -.045, -1.098), (.33, -.045, -1.124)], .005),
-    "Carries current from the rear gland to the motor", "Clamped at both ends",
-    "Hooked through the gland", way=[(0, 0, .012)], mat="rubber", made="copper in rubber",
+def leg(angles):
+    """Points along the lead's inner legs, which lie on the head."""
+    return [(CENTRE[0]+x, CENTRE[1]+y, -1.1205) for x, y in (pol(JOIN, a)[:2] for a in angles)]
+
+
+# From the gland to the first plug, and on from there to the other two.
+RUN = [(.205, -.045, -1.04), (.205, -.045, -1.1175), (CENTRE[0]+JOIN*math.cos(math.radians(210)), -.025, -1.1175)]
+LEGS = {330: leg(range(210, 331, 20)), 90: leg(range(210, 89, -20))}
+lead = add("AR-227", "Drive lead", "wire", [
+    # The run stays low: the whole lead rises 34 mm to clear its pins, still under the gland.
+    *kit.pipe(RUN, .005), *kit.pipe(LEGS[330], .003), *kit.pipe(LEGS[90], .003),
+    *[motor_hole(a, 1.1175, 1.146, .005) for a in FEEDS], *[motor_hole(a, 1.145, 1.158, .002) for a in FEEDS]],
+    "Carries three phases from the rear gland to the coils", "Three pins wedged between the coil posts",
+    "Hooked through the gland", way=[(0, 0, .034)], mat="rubber", made="copper in rubber",
     apart=(.55, 0, .94))
 
 # Subassembly tests below treat the motor in its bench frame until the full
@@ -302,12 +366,13 @@ PAGES = [
     page("rim1", "Close the rim", "torque", "Bolt on the remaining spokes.", "Eight seats below the rim"),
     page("walk", "Walk the ring", "capstan", "Walk the ring to the stop and back to the mark.",
          "The yellow peg drops at centre", "test", 28),
-    page("drive", "Drive foot", "press", "Press in the lower bearing.", "A bright bearing in a dark foot"),
-    page("field", "Motor poles", "slot", "Fit the poles and windings.", "Six copper windings line the case"),
-    page("rotor", "Rotor", "key", "Fit the rotor and magnets.", "Eight magnets pass six poles"),
+    page("drive", "Drive foot", "press", "Set down the Drive foot. Drive in the Rotor bearing with the centre plug. Leave the plug standing.", "A bright bearing in a dark foot"),
+    page("field", "Motor poles", "slot", "Lower the Motor sleeve, white line over white line. Push each Pole shoe through a Field winding. Slide each pair down a slot, copper posts up. Lift out the centre plug.",
+         "Six copper windings line the sleeve", extra=8),
+    page("rotor", "Rotor", "key", "Bond the rotor magnets to the drum. Lower the rotor into the sleeve.", "Red beside red, white beside white"),
     page("pinion", "Roll pinion", "lock", "Key the roll pinion.", "Twenty teeth turn with the rotor"),
     page("spin", "Spin the shaft", "spin", "Turn the pinion by hand.", "The drum spins inside the poles", "test", 6),
-    page("lid", "Top bearing", "tie", "Fit the drive head.", "Four long screws pull the ends together"),
+    page("lid", "Top bearing", "tie", "Fit the Rotor bearing, then the Drive head.", "White line over white line"),
     page("mesh", "Mesh the drive", "lower", "Lower the drive into the post.", "The pinion meets the big teeth"),
     page("wire", "Drive lead", "plug", "Connect the drive lead.", "The lead bends into the rear gland")
 ]
@@ -450,19 +515,271 @@ def check_drive():
     print("Drive seated through the post with the wheel on the centre mark")
 
 
+ROUND = [kit._unit((x, y, z)) for x in (-1, 0, 1) for y in (-1, 0, 1) for z in (-1, 0, 1) if x or y or z]
+def skin(q, pitch=.003):
+    """Points on the metal's own surface, corners and edges first. Long straight faces get five stations."""
+    if not hasattr(q, "_skin"):
+        q._skin = []
+        for shape in (*q.piece.add, *q.piece.cut):
+            for face in shape.faces:
+                face = [q.put(v) for v in (face[1] if face[0] == "soft" else face)]
+                mid = tuple(sum(v)/len(face) for v in zip(*face))
+                quads = [face] if len(face) == 4 else [(u, v, mid, mid) for u, v in zip(face, face[1:]+face[:1])]
+                for c in quads:
+                    i, j = (max(1, min(4 if l > .05 else 999, math.ceil(l/pitch))) for l in
+                            (max(math.dist(c[0], c[1]), math.dist(c[3], c[2])), max(math.dist(c[1], c[2]), math.dist(c[0], c[3]))))
+                    for x in (k/i for k in range(i+1)):
+                        for y in (k/j for k in range(j+1)):
+                            p = tuple((1-y)*((1-x)*c[0][k]+x*c[1][k])+y*((1-x)*c[3][k]+x*c[2][k]) for k in range(3))
+                            if q.depth(p) > -1e-6:
+                                q._skin.append(p)
+        # Keep what has metal right beside it on one side and none on the other. That drops a hole's open
+        # mouth, the seams between two solids of one piece and the flats of a round hole drawn with corners.
+        def edge(p):
+            near = lambda r: (q.depth(tuple(v+r*w for v, w in zip(p, d))) for d in ROUND)
+            return any(v > 0 for v in near(.00002)) and any(v < 0 for v in near(.0003))
+        q._skin = [p for p in dict.fromkeys(tuple(round(v, 7) for v in p) for p in q._skin) if edge(p)]
+    return q._skin
+
+
+def inside(points, lo, hi):
+    (x0, y0, z0), (x1, y1, z1) = lo, hi
+    return [p for p in points if x0 <= p[0] <= x1 and y0 <= p[1] <= y1 and z0 <= p[2] <= z1]
+
+
+def bite(a, b, o=O, sa=None, sb=None, least=.00003):
+    """How deep a, moved by o, and b cut into each other, measured from both skins. 0 up to 0.03 mm."""
+    lo, hi = [max(a.lo[i]+o[i], b.lo[i]) for i in range(3)], [min(a.hi[i]+o[i], b.hi[i]) for i in range(3)]
+    if any(h-l < least for l, h in zip(lo, hi)):
+        return 0
+    moved = [(x+o[0], y+o[1], z+o[2]) for x, y, z in (skin(a) if sa is None else sa)]
+    worst = max((b.depth(p) for p in inside(moved, lo, hi)), default=0)
+    worst = max(worst, max((a.depth(p, o) for p in inside(skin(b) if sb is None else sb, lo, hi)), default=0))
+    return worst if worst > least else 0
+
+
+def scaled(v, k): return tuple(k*x for x in v)
+def stations(way, near=.015, fine=.00025, far=.006):
+    """Every 0.25 mm over the last 15 mm of a way in, every 6 mm before that."""
+    left = sum(math.dist(a, b) for a, b in zip(way, way[1:]))
+    for a, b in zip(way, way[1:]):
+        n, at = math.dist(a, b), 0
+        while at < n-1e-9:
+            yield tuple(u+(v-u)*at/n for u, v in zip(a, b))
+            at = min(n, at+(fine if left-at <= near+1e-9 else min(far, left-at-near)))
+        left -= n
+    yield way[-1]
+
+
+def check_steps(pieces=None, poles=None):
+    """Follow the motor's pieces in small steps, to 0.03 mm. The kit's own check looks at the last 12 mm only at
+    the start and the end, and lets 1.5 mm pass. A shoe meets nothing but its coil on the bench. The finished
+    pole then goes down between plug and sleeve beside those already there, and the plug comes out past all six.
+    The rotor's pieces meet each other on the bench, then go in as one. Without poles each piece goes in by itself."""
+    pieces = P if pieces is None else pieces
+    poles = [*POLES, ROTOR] if poles is None else poles; plug = PLUG.placed[0]
+    pole = {id(q): i for i, (_, _, pair, _) in enumerate(poles) for q in pair}
+    down, home = [], set()
+
+    def follow(group, way, near, name, thin=False):
+        if len(way) < 2 or math.dist(way[-1], O) > 1e-9:         # a way that ends short of the seat proves nothing about the rest
+            raise ValueError(f"{name}: its way in stops {math.dist(way[-1], O)*1000:.0f} mm from its place")
+        steps = [*kit._steps(way), way[-1]] if thin else list(stations(way))
+        least, most = ([f(o[i] for o in way) for i in range(3)] for f in (min, max))
+        for a in group:
+            for b in near:                           # only the points that ever come near the other piece
+                sa = inside(skin(a), [b.lo[i]-most[i] for i in range(3)], [b.hi[i]-least[i] for i in range(3)])
+                sb = inside(skin(b), [a.lo[i]+least[i] for i in range(3)], [a.hi[i]+most[i] for i in range(3)])
+                for o in steps if sa or sb else ():
+                    deep = bite(a, b, o, sa, sb)
+                    if deep:
+                        raise ValueError(f"{name} cuts {deep*1000:.2f} mm into {b.piece.name} {b.key}, {math.dist(o, O)*1000:.2f} mm from its place")
+
+    for page_ in [g for g in PAGES if g.id in BENCH or g.id == "wire"]:
+        if page_.id == "field":
+            follow([plug], [plug.turn(o) for o in PLUG.way], down, "Centre plug")
+            down.append(plug)
+        for piece in [p for p in pieces if p.page == page_.id]:
+            for q in piece.placed:
+                way = [q.turn(o) for o in piece.way]
+                if id(q) in pole:                    # on the bench, against its own partner only
+                    follow([q], way, [b for b in poles[pole[id(q)]][2] if id(b) in home], f"{piece.name} {q.key}")
+                    home.add(id(q))
+                else:
+                    follow([q], way, down, f"{piece.name} {q.key}")
+                    down.append(q)
+        now = [load for load in poles if load[1] == page_.id]
+        for i, (name, _, group, way) in enumerate(now):      # the last pole has a neighbour on both sides
+            follow(group, way, down, name, thin=0 < i < len(now)-1)
+            down += group
+        if page_.id == "field":
+            down.remove(plug)
+            follow([plug], [plug.turn(o) for o in PLUG.way], down, "Centre plug on its way out")
+    print("Motor: every piece in at 0.25 mm steps, none cuts more than 0.03 mm. Six poles down six slots past the plug, "
+          "the last between two others, then the plug out and the rotor in as one")
+
+
+PUSH = 5                                             # newtons: a light nudge at the top of a pole
+def check_plug(pieces=None, plug=None):
+    """What keeps a pole up before the ring is closed. Every pole is tried alone in its slot, as the first one stands there."""
+    pieces = P if pieces is None else pieces
+    plug = PLUG.placed[0] if plug is None else plug
+    coils, shoes, case, race = ([q for p in pieces if p.pn == n for q in p.placed] for n in ("AR-218", "AR-217", "AR-216", "AR-215@foot"))
+    case, race = case[0], race[0]
+    heavy = lambda q: 9.81*kit.weight(q.piece, 4000)
+    # Alone it stands on the inner corners of its foot, and its own weight is all that rights it.
+    load, foot = heavy(coils[0])+heavy(shoes[0]), .040*math.cos(math.radians(29.9))
+    out = sum(heavy(q)*(kit.centre(q, 4000)[0]-CENTRE[0]) for q in (coils[0], shoes[0]))/load
+    alone = load*(out-foot)/.384
+    # Against the plug a push has to lift the plug's own weight over the edge of its shoulder as well.
+    held = alone+heavy(plug)*.0395/.384
+    if held < PUSH:
+        raise ValueError(f"A push of {held:.1f} N tips a pole over, plug and all")
+    lean, drop = 0, 0
+    for i, (c, s) in enumerate(zip(coils, shoes)):
+        a = 60*i
+        inward, side = pol(-1, a), pol(1, a+90)
+        if bite(c, plug) or bite(s, plug):
+            raise ValueError(f"The plug cuts into the pole at {a} degrees")
+        # Straight inwards: the shoe meets the plug while its tooth is still in winding and slot.
+        go = next((k/1e4 for k in range(1, 160) if bite(s, plug, scaled(inward, k/1e4))), 1)
+        if go > .0008:
+            raise ValueError(f"Nothing stops the pole at {a} degrees: it moves in {go*1000:.1f} mm" if go < 1 else f"Nothing stops the pole at {a} degrees from falling inwards")
+        base = tuple(o+u for o, u in zip(CENTRE, pol(foot, a, -1.544)))
+        tip = next((k/50 for k in range(1, 150) if bite(s.moved(turned(base, side, -k/50)), plug)), 9)
+        if tip > .3:
+            raise ValueError(f"The pole at {a} degrees leans {tip:.2f} degrees inwards")
+        # As far in as the plug lets it, its slot still holds it: it can't twist, nor lean to one side.
+        near = s.moved((kit.I3, scaled(inward, .0005)))
+        for name, axis, d in (("twist", Z, .5), ("lean sideways", inward, .3)):
+            if not all(bite(near.moved(turned(tuple(o+u for o, u in zip(CENTRE, pol(.047, a, -1.544))), axis, k*d)), case) for k in (1, -1)):
+                raise ValueError(f"The pole at {a} degrees can {name}")
+        lean, drop = max(lean, tip), max(drop, go)
+    if not all(bite(plug, race, scaled(pol(1, a), .0003)) for a in range(0, 360, 45)):
+        raise ValueError("Nothing centres the plug")
+    # With all six in, each shoe can still fall in 0.4 mm before the ring locks. The plug comes out past them all the same.
+    if any(bite(s, plug, scaled(pol(-1, 60*i), .0004)) for i, s in enumerate(shoes)):
+        raise ValueError("The plug sticks between the shoes")
+    print(f"Plug: a pole alone tips at {alone:.1f} N, against the plug it stands {held:.1f}. It moves in {drop*1000:.1f} mm or leans {lean:.2f} degrees, its tooth stays in winding and slot")
+
+
+def check_poles(pieces=None):
+    """One closed path of iron through each coil, an angle set by a slot, and a ring of shoes that can't fall in."""
+    pieces = P if pieces is None else pieces
+    coils, shoes, case, end = ([q for p in pieces if p.pn == n for q in p.placed] for n in ("AR-218", "AR-217", "AR-216", "AR-223"))
+    case, end = case[0], end[0]
+    if (len(coils), len(shoes)) != (6, 6):
+        raise ValueError(f"{len(coils)} coils and {len(shoes)} shoes")
+    for i, (c, s) in enumerate(zip(coils, shoes)):
+        a = 60*i
+        u, v = pol(1, a), pol(1, a+90)
+        at = lambda r, side, t: tuple(o+r*x+side*y+z for o, x, y, z in zip(CENTRE, u, v, (0, 0, -t)))
+        for t in (1.182, 1.25, 1.352, 1.45, 1.522):
+            for side in (-.0075, 0, .0075):
+                if any(s.depth(at(r/1000, side, t)) <= 0 for r in range(41, 57)):
+                    raise ValueError(f"The shoe at {a} degrees has no iron tooth through its coil")
+                if any(c.depth(at(r/1000, side, t)) > 0 for r in range(46, 55)):
+                    raise ValueError(f"The coil at {a} degrees has no window for its tooth")
+                if case.depth(at(.0575, side, t)) <= 0:
+                    raise ValueError(f"The tooth at {a} degrees stops short of the sleeve")
+            if min(c.depth(at(.050, k*.010, t)) for k in (-1, 1)) <= 0:
+                raise ValueError(f"The coil at {a} degrees doesn't run round its tooth")
+        if min(c.depth(at(.050, 0, t)) for t in (1.170, 1.534)) <= 0:
+            raise ValueError(f"The coil at {a} degrees doesn't close at both ends")
+        if bite(s, case) or bite(s, c):
+            raise ValueError(f"The tooth at {a} degrees doesn't fit its {'slot in the sleeve' if bite(s, case) else 'coil'}")
+        if not all(bite(s.moved(turned(CENTRE, Z, d)), case) for d in (.2, -.2)):
+            raise ValueError(f"Nothing sets the angle of the pole at {a} degrees")
+    # Turned by itself a pole meets its slot long before its posts miss the mouths in the head.
+    loose = next(k/100 for k in range(1, 99) if bite(shoes[0].moved(turned(CENTRE, Z, k/100)), case))+math.degrees((WINDOW-TOOTH)/JOIN)
+    mouth = next(k/100 for k in range(1, 900) if end.depth(tuple(o+w for o, w in zip(CENTRE, pol(JOIN, 38.5+k/100, -1.1598)))) > 0)
+    if loose > mouth/2:
+        raise ValueError(f"The posts stand {loose:.2f} degrees out, the head gathers {mouth:.2f}")
+    # A magnet pulls the shoe inwards. Its neighbours stop it long before the 1 mm air gap closes.
+    fall = next((k/100 for k in range(1, 100) if bite(shoes[0], shoes[1], (-k/1e5, 0, 0))), 9)
+    if fall > .5:
+        raise ValueError("A shoe can fall on to the magnets")
+    # The same flat on foot, sleeve and head, and only on one side.
+    for q, t in ((next(q for p in pieces if p.pn == "AR-214" for q in p.placed), 1.555), (case, 1.35), (end, 1.135)):
+        if [a for a in range(0, 360, 90) if q.depth(tuple(o+w for o, w in zip(CENTRE, pol(.063, a, -t)))) <= 0] != [180]:
+            raise ValueError(f"{q.piece.name} doesn't show which way round it goes")
+    print(f"Poles: {loose:.2f} degrees of play in slot and window, the head's mouths gather {mouth:.2f}. A shoe locks after {fall:.2f} mm")
+
+
+def check_wiring(pieces=None):
+    """Follow the current: along the lead to three pins, each snug in every second joint, and round six joined coils."""
+    pieces = P if pieces is None else pieces
+    coils, end, wire = ([q for p in pieces if p.pn == n for q in p.placed] for n in ("AR-218", "AR-223", "AR-227"))
+    end, wire = end[0], wire[0]
+    at = lambda r, a, t: tuple(u+v for u, v in zip(CENTRE, pol(r, a, -t)))
+    joints = {}
+    for i in range(6):
+        angle = 30+60*i
+        sides = []
+        for d in (-.4, .4):
+            # Both bare flanks, inside and outside the pin's hole.
+            has = [k for k, q in enumerate(coils)
+                   if all(q.depth(at(r, angle+d, t)) > 0 for r in (.0465, .0475, .0525, .0535) for t in (1.149, 1.158))]
+            if len(has) != 1:
+                raise ValueError(f"Coil joint at {angle} degrees has no post on its {'far' if d > 0 else 'near'} side")
+            sides += has
+        if sides != [i, (i+1) % 6]:
+            raise ValueError(f"Coil joint at {angle} degrees links coils {sides}")
+        joints[angle] = sides
+        for r, a in ((.0459, angle), (.0541, angle), (.050, angle-8.55), (.050, angle+8.55)):
+            if end.depth(at(r, a, 1.153)) > 0:
+                raise ValueError(f"Drive head bites the posts at {angle} degrees")
+        if min(end.depth(at(.050, angle+k*8.8, 1.153)) for k in (-1, 1)) < 0:
+            raise ValueError(f"Drive head does not hold the posts together at {angle} degrees")
+    fed = [a for a in joints if wire.depth(at(JOIN, a, 1.157)) > 0]
+    if fed != list(FEEDS):
+        raise ValueError(f"Lead pins reach the joints at {fed}, not {FEEDS}")
+    # One unbroken run from the gland to every pin, clear of the head's metal.
+    plug = lambda a: [at(JOIN, a, t) for t in (1.1205, 1.1575)]
+    run = [RUN[0], *((x, y, z-.0015) for x, y, z in RUN[1:])]       # low in the run, where its end lies inside the first plug
+    for a, path in ((210, run+plug(210)), (330, LEGS[330]+plug(330)), (90, LEGS[90]+plug(90))):
+        for p, q in zip(path, path[1:]):
+            n = max(1, math.ceil(math.dist(p, q)/.0005))
+            for k in range(2 if p == run[0] else 0, n+1):            # not the cut end itself
+                here = tuple(u+(v-u)*k/n for u, v in zip(p, q))
+                if wire.depth(here) <= .0003:
+                    raise ValueError(f"The lead is broken on its way to the pin at {a} degrees")
+                if end.depth(here) > 0:
+                    raise ValueError(f"The lead cuts the head on its way to the pin at {a} degrees")
+    for a in fed:
+        def radius(solids, t, first):
+            """Out from the pin's middle: where solids end, or where they begin. Never along the joint, where two flanks meet."""
+            return [next(r/1e5 for r in range(0, 900) if first == any(q.depth(tuple(u+v for u, v in zip(at(JOIN, a, t), pol(r/1e5, a+d)))) > 0 for q in solids))
+                    for d in (30, 60, 120, 150, 210, 240, 300, 330)]
+        for name, t, solids in (("pin", 1.1505, coils), ("pin", 1.1565, coils), ("plug", 1.130, [end]), ("plug", 1.143, [end])):
+            peg, hole = max(radius([wire], t, False)), min(radius(solids, t, True))
+            if not -.00002 <= hole-peg <= .00015:
+                raise ValueError(f"The lead's {name} at {a} degrees is {peg*2000:.1f} mm thick in a {hole*2000:.1f} mm hole")
+    # Eight magnets put neighbouring coils 240 electrical degrees apart.
+    legs = [sum(complex(math.cos(math.radians(240*k)), math.sin(math.radians(240*k)))
+                for k in ((f-30)//60+1, (f-30)//60+2)) for f in fed]
+    if max(abs(sum(legs)), *(abs(abs(v)-1) for v in legs)) > 1e-9:
+        raise ValueError("The three phases do not balance")
+    print("Wiring: one lead to three snug pins 10 mm deep, in every second of six joints, phases balanced")
+
+
 def check():
     # Motor parts build on a separate bench. Their individual approach
     # vectors apply on that bench, before the grouped approach above.
     for build in (True,False):
         pages = [g for g in PAGES if (g.id in BENCH or g.id=="spin")==build]
         pieces = [p for p in P if (p.page in BENCH)==build]
-        sub = Sub("ring", "Drive bench" if build else "Mast", (201,249), ROOM, pages, pieces)
+        sub = Sub("ring", "Drive bench" if build else "Mast", (201,249), ROOM, pages, pieces, loads=[*POLES, ROTOR] if build else ())
         if kit.check(sub):
             raise SystemExit(1)
     check_mounts()
     check_sweep()
     check_teeth()
     check_drive()
+    check_poles()
+    check_plug()
+    check_wiring()
+    check_steps()
 
 
 if __name__ == "__main__":

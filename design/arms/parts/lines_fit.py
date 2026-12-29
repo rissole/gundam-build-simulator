@@ -15,6 +15,7 @@ import frame_fit as fit
 import armour_fit as armour
 import services_fit as service
 import lines
+import lines_move
 from wrist import sub, X, Y, Z
 from frame_fit import gauge, parts
 from armour_fit import clash
@@ -74,6 +75,10 @@ def check_elbow(a):
         for p in shells.parts(['guard']):
             for d in kit._steps([p.turn(x) for x in p.piece.way]):
                 clash([p],near[len(ctx):],'shell approach',d)
+            if p.key=='AR-726':
+                # From either side, under the lower track and past all three lines.
+                for j in range(-40,41):
+                    clash([p],near[len(ctx):],'draw plate slide',(.020*j,-.022,0))
     if a in (0,90,140):
         print(a,'degrees',len(fit.seen),'clashes so far',flush=True)
 
@@ -85,8 +90,9 @@ def by_number(key,stock=STOCK):
 def profile():
     """Angled seats, sampled curvature and matching rolling planes."""
     low=[1,1,1]
+    tracks=[by_number('AR-361@'+str(k)) for k in range(2)]
     for a in range(141):
-        for i,(cut,radius) in enumerate(zip((4.553,4.593,4.604),lines.RADII)):
+        for i,(cut,radius) in enumerate(zip(armour.CUTS,lines.RADII)):
             path=lines.run(i,a)
             assert abs(armour.total(path)-cut)<1e-6
             for p,q,r in zip(path,path[1:],path[2:]):
@@ -96,6 +102,20 @@ def profile():
                 sine=math.sqrt(max(0,1-cosine*cosine))
                 if sine>1e-6:
                     low[i]=min(low[i],math.dist(p,r)/(2*sine))
+            # The upper saddle fills the inside of the quarter turn, its twin
+            # on the lower track lies along the run from the lower shoe.
+            y,x=lines.TRACKS[i],lines.COMB[i]+.084
+            for k in range(2,10):
+                dx,dz=-math.cos(k*math.pi/18),-math.sin(k*math.pi/18)
+                assert min(math.dist(p,(x+.084*dx,y,-3.411+.084*dz)) for p in path)<1e-8
+                rim=(x+(.084-radius)*dx,y,-3.411+(.084-radius)*dz)
+                assert abs(tracks[0].depth(rim))<1e-7
+            for e in (-.149,-(x+.149)/2,-x):
+                if e < lines.anchor(i,a)[1]:
+                    continue  # near full bend the shoe itself carries it here
+                assert any(abs(p[2]+3.831)<1e-9 and abs(q[2]+3.831)<1e-9
+                           and min(p[0],q[0])<=e<=max(p[0],q[0]) for p,q in zip(path,path[1:]))
+                assert abs(tracks[1].depth((e,y,-3.831-radius)))<1e-7
             for n,c in enumerate(lines.anchor(i,a)):
                 y,t=lines.TRACKS[i],lines.LEVEL[n]
                 if i!=1:
@@ -115,8 +135,8 @@ def profile():
                 for h in (-.006,.006):
                     for v in (-.006,.006):
                         assert shoe.depth(shoe.put((x-c+h,y,v)))<1e-8
-    assert all(v+1e-8>=target for v,target in zip(low,(.045,.045,.055)))
-    print('141 positions, fixed cuts, axle slots, six R84 shoes. Minimum radii in mm',
+    assert all(v+1e-8>=target for v,target in zip(low,(armour.PORT,armour.PORT,armour.BORE)))
+    print('141 positions, fixed cuts, axle slots, six shoes and three saddles of 84 mm. Tightest bends in mm',
           [round(v*1000,2) for v in low],flush=True)
 
 
@@ -231,6 +251,7 @@ def check():
     dry()
     tools()
     profile()
+    lines_move.check()
     fit.isolation()
     for a in range(0,141,5):
         check_elbow(a)

@@ -24,6 +24,8 @@ def stock(machines):
     pooled, carry = Counter(), Counter()
     identities = defaultdict(set)
     for path in HERE.glob('*.csv'):
+        if path.name.startswith(('whole','lines-paths')):     # the arm's ledgers and the lines' centre lines, not a parts list
+            continue
         with path.open() as stream:
             for row in csv.DictReader(stream):
                 if row['part_no']:
