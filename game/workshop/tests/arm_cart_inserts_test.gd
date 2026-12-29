@@ -15,6 +15,14 @@ func run() -> void:
 	game.save.delete(game.save.path)
 	finish("ARM_CART_INSERTS")
 
+func approach(machine: Node, action: String, label: String) -> bool:
+	var aimed := await super(machine,action,label)
+	if aimed and action=="insert" and mast.guide.held:
+		var g = mast.guide
+		expect(g.goal.material.get_shader_parameter("glow_color")==g.Target.GHOST_READY_COLOR,"Fit is ready "+label)
+		expect(game.manual_cue_marker.marker.color==game.manual_cue_marker.READY,"arrow ready "+label)
+	return aimed
+
 func exchange(interrupt: bool) -> void:
 	await walk_to(18.65,.22)
 	for i in 5:
@@ -25,6 +33,9 @@ func exchange(interrupt: bool) -> void:
 		if not await press(mast,"insert",label,"Take"):break
 		expect(game.hands.occupant()==label,"hands hold "+label)
 		cued(mast.guide.pieces[i],"insert"+str(i)+"true")
+		driver.look(game.camera.global_position+Vector3.UP*2+Vector3.FORWARD)
+		await frames(2)
+		expect(mast.guide.goal.material.get_shader_parameter("glow_color")==mast.guide.Target.GHOST_COLOR,"off target "+label)
 		if i<2:
 			await walk_to(18.65,-3.13)
 			if i==0:await walk_to(17.90,-3.35)

@@ -73,6 +73,7 @@
    "title": "Both shoes closed before cart release",
    "stage": "arm_mast",
    "mast_pose": "held",
+   "hud": "play",
    "eye": [21.46, 1.72, -2.74],
    "look": [23.29, 1.28, -4.25],
    "fov": 55

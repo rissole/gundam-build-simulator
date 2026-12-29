@@ -144,14 +144,15 @@ func follow() -> void:
 	var grip := Transform3D(mast.game.player.global_basis,eye*Vector3(.29,-.34,-.94))
 	pieces[mast.swap].global_transform = grip.translated_local(-CENTRES[mast.swap])
 
-
 func point(marker: Node) -> void:
 	refresh()
 	if active==null:return
 	var target: Vector3
+	var ready := false
 	if held:
 		var aim: Dictionary = mast.game.target
-		Target.show_ready(goal.material,aim.get("controller")==mast and aim.get("action")=="insert" and mast.action_error("insert")=="")
+		ready = aim.get("controller")==mast and aim.get("action")=="insert" and mast.action_error("insert")==""
+		Target.show_ready(goal.material,ready)
 	elif operating:
 		var box = goal.bounds()
 		if box is AABB:marker.point_at(box,cue)
@@ -161,4 +162,4 @@ func point(marker: Node) -> void:
 		"lift","raise":target = mast.kit.grip_point("chain")
 		"jaws":target = mast.kit.grip_point("jaws")
 		_:target = mast.trip.point() if mast.swap==5 else entry().point
-	marker.mark(target,AABB(),Transform3D.IDENTITY,cue,AABB(),held)
+	marker.mark(target,AABB(),Transform3D.IDENTITY,cue,AABB(),ready)
