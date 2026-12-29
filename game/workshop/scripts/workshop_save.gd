@@ -201,6 +201,7 @@ func _check(data: Variant) -> String:
 	if not data.equipment.has("service_crane") and fresh.has("service_crane"):data.equipment.service_crane = fresh.service_crane
 	if not data.equipment.has("parts_trolley") and fresh.has("parts_trolley"):data.equipment.parts_trolley = fresh.parts_trolley
 	elif data.equipment.get("parts_trolley") is Dictionary and not data.equipment.parts_trolley.has("taken"):data.equipment.parts_trolley.taken = {}
+	if data.equipment.get("floor_hoist") is Dictionary and not data.equipment.floor_hoist.has("holds"):data.equipment.floor_hoist.holds = []
 	if fresh.has("range_drive") and not data.equipment.has("range_drive"):data.equipment.range_drive = fresh.range_drive
 	if data.equipment.get("eye_drive") is Dictionary:
 		data.equipment.eye_drive.merge({"gaze":0.0,"pitch":0.0})

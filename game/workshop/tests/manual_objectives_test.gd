@@ -133,10 +133,6 @@ func run() -> void:
 	commands["foot_jig"] = preload("res://scripts/foot_jig.gd").MANUAL_COMMANDS
 	commands["joint_restraints"] = preload("res://scripts/passive_joint_restraints.gd").command_ids(layout.restraints)
 	commands["shin_latches"] = preload("res://scripts/shin_latches.gd").MANUAL_COMMANDS
-	commands["chest_lift"] = preload("res://scripts/chest_lift.gd").MANUAL_COMMANDS
-	commands["core_clamps"] = preload("res://scripts/core_clamps.gd").MANUAL_COMMANDS
-	commands["core_saddles"] = preload("res://scripts/core_saddles.gd").MANUAL_COMMANDS
-	commands["coil_winder"] = preload("res://scripts/coil_winder.gd").MANUAL_COMMANDS
 	commands["chamber_build"] = preload("res://scripts/chamber_build.gd").LABELS.keys()
 	commands["chamber_valve"] = preload("res://scripts/chamber_valve.gd").LABELS.keys()
 	commands["chamber_frames"] = preload("res://scripts/chamber_frames.gd").LABELS.keys()
@@ -162,6 +158,10 @@ func run() -> void:
 		for operation in receiver_spec.get("operations", []):
 			receiver_commands.append("release:"+str(operation.id))
 		if not receiver_commands.is_empty():commands[receiver_id] = receiver_commands
+	# Any other machine names its commands in its script (equipment_factory.gd has them all).
+	for row in preload("res://scripts/equipment_factory.gd").new(null)._rows:
+		var named: Variant = row.script.get_script_constant_map().get("MANUAL_COMMANDS")
+		if named is Array and not commands.has(row.id):commands[row.id] = named
 	var good = {"title":"Bolt the flange","goal":"Fasten the flange","view":"components","slots":["a","b"],"objectives":[{"op":"fit","slots":["a"]},{"op":"fit","slots":["b"]}]}
 	var good_errors = Objectives.errors(manual_of(good),commands)
 	expect(good_errors.is_empty(),"valid page has no objective errors: "+joined(good_errors))

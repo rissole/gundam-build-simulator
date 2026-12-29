@@ -103,7 +103,6 @@ func run() -> void:
 	machine(preload("res://scripts/core_guide.gd"),"core_guide")
 	machine(preload("res://scripts/core_clamps.gd"),"core_clamps")
 	machine(preload("res://scripts/core_saddles.gd"),"core_saddles")
-	machine(preload("res://scripts/chest_lift.gd"),"chest_lift")
 	machine(preload("res://scripts/knee_ram.gd"),"knee_ram")
 	machine(preload("res://scripts/shin_latches.gd"),"shin_latches").real.specs = game.leg_content.equipment.shin_latches
 	machine(preload("res://scripts/line_couplings.gd"),"line_couplings").real.specs = game.leg_content.equipment.line_couplings
@@ -138,6 +137,14 @@ func run() -> void:
 		if game.runtime.definition(build).has("crank"):crank.real.engines[build] = {"made":{}}
 	for id in game.leg_content.equipment.receivers:
 		machine(preload("res://scripts/staged_receiver.gd"),str(id)).real.spec = game.leg_content.equipment.receivers[id]
+	# Any other machine the pages work needs nothing from here (equipment_factory.gd has them all). Without the
+	# orientation room the robot manual is always held.
+	var worked: Array = []
+	for definition in game.model.definitions.assemblies.values():
+		for page in definition.get("manual",[]):
+			for objective in page.get("objectives",[]):worked.append(str(objective.get("machine","")))
+	for row in preload("res://scripts/equipment_factory.gd").new(null)._rows:
+		if row.id in worked and row.id != "orientation" and game.equipment.get_equipment(row.id) == null:machine(row.script,row.id)
 	var progress = Progress.new(game)
 	var walked: Array = []
 	var pages := 0

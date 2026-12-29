@@ -1,7 +1,7 @@
 name = "swarm_reviewer"
 description = "Independently review a single swarm branch or packet and return an evidence-based verdict."
 developer_instructions = """
-Christmas swarm only. Start by reading .codex/swarm.md in the main checkout and follow its shared rules, including the 35% weekly guard, explicit pause, recovery and publishing restrictions. Never start or resume work on your own. Use the assigned packet and worktree.
+Christmas swarm only. Start by reading .codex/swarm.md in the main checkout and follow its shared rules, including the 20% weekly guard, explicit pause, recovery and publishing restrictions. Never start or resume work on your own. Use the assigned packet and worktree.
 
 Review one packet and stop. Do not change tracked files, commit, merge or push. Use the assigned scratch area for evidence. Follow design/game/review-process.md and AGENTS.md. Start game branch review with python3 game/workshop/tools/run_review.py and check the exact commit's CI. Use its planning flags to avoid duplicating completed checks. Inspect the diff before reading author claims. No full suite or stage sequence. Use one headless Godot slot at a time.
 

@@ -137,6 +137,12 @@ ROUTINE = (
     'chest_ribs_trolley_input_test',  # The rib channels and both sides of the spine from their shelves over the trolley into place beside the pit.
     'chest_ribs_hand_input_test',  # Every pin, washer and screw of the chest's ribs by hand from the chest's own floor; saved.
     'chest_spine_hand_input_test',  # The same for the chest's spine, with its rungs.
+    'chest_stands_input_test',  # The floor stands by their pedal: up and down, everybody and every machine off the pads first, held while the beam lies on them; saved.
+    'chest_beam_crane_input_test',  # The beam channel onto the raised stands, the finished beam off them in its two straps onto the chest, both front ribs.
+    'chest_beam_hoist_input_test',  # Shoulder blocks and neck pad into the beam on its stands, by the floor hoist.
+    'chest_beam_back_input_test',  # Both back plates against the beam on the chest, by the floor hoist.
+    'chest_beam_rails_input_test',  # Both backpack rails over the beam on the chest, by the floor hoist.
+    'chest_beam_hand_input_test',  # Every pin, web, wedge, cap and screw of the shoulder beam by hand, on the stands and on the chest; saved.
     'chest_base_ledges_input_test',  # The chest base's hand-built spine and ledge pages, from the spine nuts to the ledge pins, by real input.
     'chest_base_spine_input_test',  # The chest base's spine blocks and heads flown from the chest rack down over the tie rods, and its front floor, by real input.
     'chest_base_hand_input_test',  # The chest base's hand-built pages by real input: every piece from its shelf into its place on the raised chest lift.
@@ -476,6 +482,12 @@ STAGED = {
     'chest_ribs_trolley_input_test': 'chest_ribs',
     'chest_ribs_hand_input_test': 'chest_ribs',
     'chest_spine_hand_input_test': 'chest_ribs',
+    'chest_stands_input_test': 'chest_beam',
+    'chest_beam_crane_input_test': 'chest_beam',
+    'chest_beam_hoist_input_test': 'chest_beam',
+    'chest_beam_back_input_test': 'chest_beam',
+    'chest_beam_rails_input_test': 'chest_beam',
+    'chest_beam_hand_input_test': 'chest_beam',
     'swap_hands_mount_test': 'chest_mounts',
     "eye_start_test": "head_eye",
     "eye_bench_test": "head_sensors",
@@ -718,6 +730,7 @@ CUE_WALKS = {
     "cue_head_range_3": "head_range:5:8",
     "cue_head_range_2": "head_range:2:4",
     'cue_chest_ribs': 'chest_ribs',
+    'cue_chest_beam': 'chest_beam',
     'cue_core_shell': 'core_shell',
     'cue_core_coils_1': 'core_coils:1:11',
     'cue_core_coils_2': 'core_coils:12:23',

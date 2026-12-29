@@ -82,6 +82,8 @@
      "steps": [["chest_mount_1", 0], ["chest_mount_1", 1], ["chest_mount_1", 2], ["chest_mount_1", 3], ["chest_mount_1", 4], ["chest_mount_1", 5], ["chest_mount_1", 6], ["chest_base", 49], ["chest_mount_2", 0], ["chest_mount_2", 1], ["chest_mount_2", 2], ["chest_mount_2", 3], ["chest_mount_2", 4], ["chest_mount_2", 5], ["chest_mount_2", 6], ["chest_base", 50], ["chest_mount_3", 0], ["chest_mount_3", 1], ["chest_mount_3", 2], ["chest_mount_3", 3], ["chest_mount_3", 4], ["chest_mount_3", 5], ["chest_mount_3", 6], ["chest_base", 51], ["chest_mount_4", 0], ["chest_mount_4", 1], ["chest_mount_4", 2], ["chest_mount_4", 3], ["chest_mount_4", 4], ["chest_mount_4", 5], ["chest_mount_4", 6], ["chest_base", 52]]},
     {"id": "chest_ribs", "title": "Ribs and spine", "after": ["chest_mounts"],
      "steps": [["chest_base", 53], ["chest_base", 54], ["chest_base", 55], ["chest_base", 56], ["chest_base", 57], ["chest_base", 58], ["chest_base", 59], ["chest_base", 60], ["chest_base", 61], ["chest_base", 62], ["chest_base", 63]]},
+    {"id": "chest_beam", "title": "Shoulder beam", "after": ["chest_ribs"],
+     "steps": [["chest_beam", 0], ["chest_beam", 1], ["chest_beam", 2], ["chest_beam", 3], ["chest_base", 64], ["chest_base", 65], ["chest_base", 66], ["chest_base", 67], ["chest_base", 68], ["chest_base", 69], ["chest_base", 70], ["chest_base", 71], ["chest_base", 72]]},
     {"id": "core_shell", "title": "Power core shell", "after": ["chest"],
      "steps": [["power_core", 0], ["power_core", 1], ["power_core", 2]]},
     {"id": "core_coils", "title": "Power core coils", "after": ["chest"],
