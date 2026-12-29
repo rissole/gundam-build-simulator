@@ -55,7 +55,8 @@ CLOSE = .04        # between those two
 # What the crane's own trips take (author_chest_build.py), in the order the pieces lie: those aren't stock.
 TRIPS = {"CH-101": ["side_beam_1", "side_beam_2"], "CH-102": ["cross_beam_1", "cross_beam_2"],
          "CH-131": ["spine_block_1", "spine_block_2", "spine_block_3", "spine_block_4"], "CH-132": ["spine_head_1", "spine_head_2"], "CH-127": ["front_floor"],
-         "CH-202": ["header_1", "header_2"], "CH-205-R": ["rear_fork_1"], "CH-205-L": ["rear_fork_2"], "CH-211": ["spine_foot"]}
+         "CH-202": ["header_1", "header_2"], "CH-205-R": ["rear_fork_1"], "CH-205-L": ["rear_fork_2"], "CH-211": ["spine_foot"],
+         "CH-221": ["beam_channel"], "CH-206-R": ["front_rib_1"], "CH-206-L": ["front_rib_2"]}
 LEANS = {"CH-205-L": .72, "CH-205-R": .72, "CH-206-L": .72, "CH-206-R": .72, "CH-231": 1.30}  # the rail's height over the bed
 HOIST_BAY = (23.93, 25.32)
 UPPER = 1.38       # the bottom plate's underside: a sling and a lift clear over the feet below it
@@ -89,7 +90,9 @@ def parts():
             for i in range(3):
                 lo[i] = min(lo[i], shape["position"][i] - shape["size"][i] / 2)
                 hi[i] = max(hi[i], shape["position"][i] + shape["size"][i] / 2)
-        out[number] = dict(kind=kind, count=count[number], size=[hi[i] - lo[i] for i in range(3)], foot=[(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2], carry=data["parts"][kind]["carry"])
+        out[number] = dict(kind=kind, count=count[number], size=[hi[i] - lo[i] for i in range(3)], foot=[(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2],
+                           lies=[(lo[0] + hi[0]) / 2, lo[2], -(lo[1] + hi[1]) / 2],  # the same with its front down
+                           carry=data["parts"][kind]["carry"])
     return out
 
 
@@ -199,14 +202,15 @@ def rack_b2():
 def lies(number):
     """Where a number's own frame stands in the hall, piece by piece, the next to go first: [position, turn about y]."""
     row = next(p for p in rows()["places"] if p["number"] == number)
-    assert row["turn"][0] == row["turn"][2] == 0 and "over" not in row, number
+    lying = row["turn"] == LIES
+    assert (lying or row["turn"][0] == row["turn"][2] == 0) and "over" not in row, number
     out = []
     for k, (x, y, z) in enumerate(row["stock"]):
         turn = TURN[row["rack"]]
         x, z = (x, z) if turn == 0 else (-z, x)
         yaw = turn + row["turn"][1] + (180 if row.get("about") == k else 0)
         # Its solid's middle and underside stand there; its frame lies this far from them.
-        a, (mx, my, mz) = math.radians(yaw), parts()[number]["foot"]
+        a, (mx, my, mz) = math.radians(yaw), parts()[number]["lies" if lying else "foot"]
         out.append([[r(x-mx*math.cos(a)-mz*math.sin(a)), r(y-my), r(z+mx*math.sin(a)-mz*math.cos(a))], yaw])
     return out
 

@@ -1,0 +1,196 @@
+extends CraneParticipant
+## The two floor stands behind the chest lift (models/rigs/chest-stands), on which the long
+## beams of the chest are built. A foot pedal works both: up, they carry a beam waist-high;
+## down, their pads lie flush and people walk over them. They rise only with nothing over them,
+## sink again under whatever comes in on the way, and stay up under a load. The crane sets the
+## shoulder beam on them and takes it off again finished, in the straps of the lifting bar
+## (beam_sling.gd).
+## Numbers and solids: workshop-layout.json workshop.chest_stands, in this node's frame
+## (author_workshop_blockout.py chest_stands()).
+const RigKit = preload("res://scripts/rig_kit.gd")
+const Motion = preload("res://scripts/equipment_motion.gd")
+const Sweep = preload("res://scripts/motion_sweep.gd")
+const Names = preload("res://scripts/player_names.gd")
+const Hangar = preload("res://scripts/hangar_dressing.gd")
+const Layout = preload("res://scripts/hangar_layout.gd")
+const Sling = preload("res://scripts/beam_sling.gd")
+const MODEL := "chest_stands"
+const PAINTS := {"yellow":"marking","steel":"worn"}
+const BEAM := "chest_beam"
+const BED := "chest_stands_bed"
+const RACK := "chest_channel_rack"
+const RAISE_FIRST := "Raise the floor stands"
+const STEP_OFF := "Step off the pads"
+const FINISH_FIRST := "Finish the shoulder beam"
+const CRANE_OFF := "Crane the beam off"
+## Seconds to full speed and to a stop, and how near a stop counts as there.
+const PICK_UP := .35
+const BRAKE := .3
+const AT_STOP := .0006
+const PEDAL_SECONDS := .12
+
+var data: Dictionary
+var stands: AnimatableBody3D
+var pedal: MeshInstance3D
+## Metres the pads are up, 0 flush with the floor.
+var height := 0.0
+var rate := 0.0
+## 1 going up, -1 going down, 0 standing.
+var way := 0
+var sling: Node3D
+var _pressed := 0.0
+var _pedal_home: Transform3D
+var _beam_geometry := Sweep.RigidGeometry.new()
+
+func setup(workshop: Node3D, layout: Node) -> void:
+	game = workshop;equipment_id = "chest_stands";name = "ChestStands"
+	data = layout.layout().workshop.chest_stands
+	position = _vec(data.origin)
+	# The curb is floor paint, as the bays' lines; what lies in the floor is lit as the floor is.
+	RigKit.add(self,MODEL,"Ground",Transform3D.IDENTITY,["yellow"],PAINTS,Hangar.Shell.LAYER)
+	var curb := RigKit.add(self,MODEL,"Ground",Transform3D.IDENTITY,["deck","steel","deep_slate","slate","rubber","graphite"],{},Hangar.Shell.LAYER)
+	curb.name = "Curb";curb.material_override = Hangar.floor_line(Color(Hangar.MARKING))
+	stands = AnimatableBody3D.new();stands.name = "ChestStandsPads";stands.collision_mask = 0
+	stands.sync_to_physics = false;stands.set_meta("player_name",Names.EQUIPMENT.chest_stands);add_child(stands)
+	for side in ["L","R"]:
+		var drawn := RigKit.add(stands,MODEL,["Stand_"+side,"Pad_"+side],RigKit.at(MODEL,"Stand_"+side),[],PAINTS)
+		drawn.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+	for box in data.solids:
+		var solid := CollisionShape3D.new();solid.shape = BoxShape3D.new()
+		solid.shape.size = Vector3(box[1]-box[0],box[3]-box[2],box[5]-box[4])
+		solid.position = Vector3(box[0]+box[1],box[2]+box[3],box[4]+box[5])/2
+		stands.add_child(solid)
+	_pedal_home = RigKit.at(MODEL,"Pedal")
+	pedal = RigKit.add(self,MODEL,"Pedal",_pedal_home,[],PAINTS)
+	hardware = [stands.get_rid()]
+	sling = Sling.new();add_child(sling);sling.setup(self)
+	_pose()
+	game.model.changed.connect(_sync_beam)
+	_sync_beam.call_deferred()
+
+static func _vec(at: Array) -> Vector3:return Vector3(at[0],at[1],at[2])
+
+func _beam_at() -> String:return str(game.model.assemblies.get(BEAM,{}).get("location","")).trim_prefix("support:")
+func _loaded() -> bool:return _beam_at() == BED
+func _up() -> bool:return absf(float(data.rise)-height) < AT_STOP
+func _down() -> bool:return height < AT_STOP
+
+## The beam lies where the crane's trips say. On the magnets the crane moves it, on the chest it goes with that.
+func _sync_beam() -> void:
+	var at := _beam_at()
+	if at not in [BED,RACK]:return
+	var body: AnimatableBody3D = game.runtime.node(BEAM)
+	var trip: Dictionary = Layout.layout().crane.tasks.get("beam_channel",{})
+	if not is_instance_valid(body) or trip.is_empty():return
+	var pose: Transform3D = Layout.authored_pose(trip.receiver_pose if at == BED else trip.source_pose)
+	if body.visible and body.collision_layer == PhysicsLayers.LOOSE_PARTS and body.global_transform.is_equal_approx(pose):return
+	body.visible = true;body.collision_layer = PhysicsLayers.LOOSE_PARTS
+	body.global_transform = pose;body.force_update_transform()
+	PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,pose)
+
+# The crane's trips ----------------------------------------------------------
+func start_error(uid: String = "") -> String:
+	return ask("up",RAISE_FIRST) if uid == BEAM and not _loaded() and not _up() else ""
+func receiving_error(uid: String = "", _destination: String = "") -> String:
+	return start_error(uid) if uid == BEAM else Refusal.WRONG_LOAD
+func seat_holds(_uid: String = "") -> bool:return true
+func source_error(uid: String = "") -> String:
+	return FINISH_FIRST if uid == BEAM and not game.model.milestone(BEAM,"ready") else ""
+
+# How the finished beam hangs: in two straps under the lifting bar.
+func beam_for_load(frame: Transform3D) -> Transform3D:return sling.beam_for_load(frame)
+func end_transform(frame: Transform3D, index: int) -> Transform3D:return sling.end_transform(frame,index)
+func cable_position(frame: Transform3D, index: int) -> Vector3:return sling.end_transform(frame,index).origin+Vector3.UP*.045
+func rig_solids(frame: Transform3D, _amount: float = 0.0) -> Array[Dictionary]:return sling.solids(frame)
+func refresh_rig() -> void:sling.pose()
+
+# Controls -------------------------------------------------------------------
+func controls() -> Array[Dictionary]:
+	var up := way > 0 or way == 0 and _up()
+	return [control_entry(pedal,"down" if up else "up","Floor stands",.16,
+		{"point":to_global(_vec(data.pedal.at)+Vector3.UP*.03),"verb":"Lower" if up else "Raise"})]
+
+const MANUAL_COMMANDS = ["up","down"]
+func manual_commands() -> Array:return MANUAL_COMMANDS
+func command_label(action: String, _task: String = "") -> String:return {"up":"Raise the stands","down":"Lower the stands"}.get(action,"")
+func manual_subject(_objective: Dictionary) -> String:return "Floor stands"
+func manual_state() -> Dictionary:return {"raised":_up(),"lowered":_down(),"loaded":_loaded()}
+func manual_effect(objective: Dictionary) -> Dictionary:return {"up":{"raised":true},"down":{"lowered":true}}.get(objective.get("command",""),{})
+
+func action_error(action: String) -> String:
+	if action not in MANUAL_COMMANDS:return super(action)
+	return Refusal.MOVING if way != 0 else _obstruction(1 if action == "up" else -1)
+
+func request(action: String) -> String:
+	var refusal := action_error(action)
+	if not refusal.is_empty():return refusal
+	_pressed = PEDAL_SECONDS;way = 1 if action == "up" else -1;blocked_reason = ""
+	return ""
+
+# Motion ---------------------------------------------------------------------
+func physics(delta: float) -> void:
+	if game.paused:return
+	if _pressed > 0:_pressed = maxf(0,_pressed-delta)
+	var tilt := deg_to_rad(float(data.pedal.turn)) if _pressed > 0 else 0.0
+	pedal.transform = _pedal_home*Transform3D(Basis(Vector3.RIGHT,move_toward(pedal.transform.basis.get_euler().x,tilt,delta)),Vector3.ZERO)
+	if way != 0:_travel(delta)
+	sling.step(delta)
+
+func _travel(delta: float) -> void:
+	if way > 0:
+		var stopped := _obstruction(way)
+		if not stopped.is_empty():
+			# Something came in over a pad: they sink out of its way.
+			way = -1;rate = 0.0
+			game.hud.tell(stopped)
+	var speed: float = data.speed;var stop := float(data.rise) if way > 0 else 0.0
+	var left := absf(stop-height)
+	rate = minf(move_toward(rate,1.0,delta/PICK_UP),maxf(.08,sqrt(2*left/(speed*BRAKE))))
+	height = move_toward(height,stop,rate*speed*delta)
+	if absf(stop-height) < AT_STOP:height = stop;rate = 0.0;way = 0
+	_pose()
+
+func _pose() -> void:
+	stands.position.y = height-float(data.rise)
+	# Flush, they are floor.
+	stands.collision_layer = 0 if _down() else PhysicsLayers.WORLD
+	stands.force_update_transform()
+	PhysicsServer3D.body_set_state(stands.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,stands.global_transform)
+
+## Why they can't go up (1) or down (-1); "" when the whole way is clear.
+func _obstruction(run: int) -> String:
+	motion_obstruction = {}
+	if run > 0 and _up() or run < 0 and _down():return ""
+	if run < 0:
+		if not _loaded():return ""
+		var unfinished := source_error(BEAM)
+		return unfinished if not unfinished.is_empty() else Refusal.crane(CRANE_OFF)
+	var own: Array[RID] = []
+	Sweep.collect_rids(self,own)
+	own.append(game.leg_layout.blockout.pieces["floor_rear"].body.get_rid())
+	var shapes: Array[Dictionary] = []
+	Sweep.collect_shapes(stands,global_transform.affine_inverse(),shapes)
+	var pose := func(p):return global_transform.translated(Vector3.UP*(lerpf(height,float(data.rise),p)-height))
+	var hit: Dictionary = Motion.sweep(self,[{"shapes":shapes,"linear":true,"margin":-.002}],1,pose,own)
+	if hit.is_empty():return ""
+	var body: Object = hit.get("collider")
+	if body == game.player or body != null and body == carried_body():return STEP_OFF
+	var named: String = Names.obstacle(game.model,body)
+	if body is Node and body.has_meta("hoist_load"):return Refusal.use(Names.EQUIPMENT.floor_hoist)
+	return Refusal.move(Names.brief(named) if body is RigidBody3D else named) if not named.is_empty() else Refusal.IN_THE_WAY
+
+## Whoever stands on a raised pad goes down with it.
+func carries(body: CollisionObject3D) -> bool:return body == stands
+
+func saves_in_motion() -> bool:return true
+func capture() -> Dictionary:return {"version":1,"height":height}
+
+func validate(saved: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
+	if not saved is Dictionary or not saved.get("height") is float and not saved.get("height") is int:return ["Floor stands have no height."]
+	if saved.height < 0 or saved.height > float(data.rise):return ["Floor stands are off their travel."]
+	if candidate != null and candidate.assemblies.get(BEAM,{}).get("location","") == "support:"+BED and absf(float(saved.height)-float(data.rise)) > AT_STOP:return ["The shoulder beam lies on sunken floor stands."]
+	return []
+
+func apply(saved: Dictionary) -> void:
+	height = float(saved.height);rate = 0.0;way = 0;_pressed = 0.0;blocked_reason = "";motion_obstruction = {}
+	_pose();_sync_beam();sling.settle.call_deferred()
