@@ -3377,6 +3377,7 @@
    "look": [16.4, 1.4, 20],
    "hud": "play"
   },
+  {"id": "range-start", "title": "Range finder foot", "stage": "head_range", "feet": [-10.35, 0, -14.25], "look": [-11.5, 1.3, -14.25], "hud": "play"},
   {"id": "eye-start", "title": "Clear a stand on Workbench 4", "stage": "head_eye", "feet": [21.25, 0, 2.98], "look": [21.25, 1.45, 1.75], "hud": "play"},
   {"id": "eye-lift", "title": "Camera foot with its lock pin", "stage": "head_eye", "page": "Camera foot with its lock pin", "row": 7, "by": "head_eye", "feet": [0.25, 0, 0.95], "look": [0, 0.2, 0.08], "fov": 23, "turned": [0, -98]},
   {"id": "eye-turn", "title": "Turning table", "stage": "head_eye", "page": "Turning table", "row": 5, "by": "head_eye", "feet": [0.25, 0, 0.95], "look": [0, 0.2, 0.08], "fov": 23, "turned": [0, -98]},

@@ -94,6 +94,7 @@ ROUTINE = (
     'chest_base_deck_input_test',  # The chest base's hand-built floor pages over the player's head, from the side floors to the kerb screws, by real input.
     'chest_base_down_input_test',  # The finished chest base lowered by hand with the lift, walked on, its last pages from above, and up again with the player on it.
     "eye_bench_test",
+    "range_foot_test",
     "eye_iris_test",
     "eye_worm_test",
     "eye_storage_test",
@@ -434,6 +435,7 @@ STAGED = {
     'mount_deck_test': 'chest_mounts',
     'swap_hands_mount_test': 'chest_mounts',
     "eye_bench_test": "head_eye",
+    "range_foot_test": "head_range",
     "eye_iris_test": "foot",
     "eye_worm_test": "foot",
     "eye_storage_test": "foot",
@@ -655,6 +657,7 @@ CUE_WALKS = {
     "cue_head_eye_1": "head_eye:1:7",
     "cue_head_eye_2": "head_eye:8:13",
     "cue_head_eye_3": "head_eye:14:9999",
+    "cue_head_range_1": "head_range:1:1",
     'cue_core_shell': 'core_shell',
     'cue_core_coils_1': 'core_coils:1:11',
     'cue_core_coils_2': 'core_coils:12:23',

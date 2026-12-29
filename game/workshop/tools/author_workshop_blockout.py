@@ -577,6 +577,9 @@ def parts_hall():
     sensors = next(c for c in out["columns"] if "HD-120" in c["families"])
     assert sensors["families"][1] is None
     sensors["rests"] = {"1": "HD-601"}
+    opposite = next(c for c in out["columns"] if "PD-100-B" in c["families"])
+    assert opposite["families"][1] is None
+    opposite["rests"] = {"1": "HD-661"}
     shelved = core_storage.shelved() | chest_storage.shelved() | leg_engine_storage.shelved()
     shelved.update(core_storage.shelved(json.loads((ASSETS / "boosters/band.json").read_text()),author_band.BAYS))
     pumps = json.loads((ASSETS / "boosters/pump.json").read_text())
