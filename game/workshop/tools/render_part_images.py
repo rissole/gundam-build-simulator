@@ -20,7 +20,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--check', action='store_true')
 parser.add_argument('--pixels', action='store_true', help='Also compare decoded pixels with --check (requires Pillow)')
 filters = parser.add_mutually_exclusive_group()
-for name in ('bands', 'pumps', 'chamber', 'models'):
+for name in ('bands', 'pumps', 'chamber', 'eye', 'models'):
     filters.add_argument('--'+name+'-only', action='store_true')
 parser.add_argument('--kinds', nargs='+', help='Registered kinds for a component recipe check')
 args = parser.parse_args()
@@ -236,14 +236,14 @@ def draw_registered(kind):
     if needs_draw(name,recipe,[geometry.getbuffer()[start:start+size]]):
         save(output/name,model_picture(record,name))
 
-if args.models_only or not (args.bands_only or args.pumps_only or args.chamber_only):
+if args.models_only or not (args.bands_only or args.pumps_only or args.chamber_only or args.eye_only):
     for kind in args.kinds or registered:
         draw_registered(kind)
     print(len(args.kinds or registered), 'registered model pictures')
 if args.models_only:
     finish()
     sys.exit()
-only = {"--bands-only":"boosters/band.json", "--pumps-only":"boosters/pump.json","--chamber-only":"boosters/chamber.json"}
+only = {"--eye-only":"head/head-parts.json", "--bands-only":"boosters/band.json", "--pumps-only":"boosters/pump.json","--chamber-only":"boosters/chamber.json"}
 selected = {path for flag,path in only.items() if flag in sys.argv}
 for kind,uid in source.items():
     if selected:break
@@ -253,7 +253,7 @@ for kind,uid in source.items():
     bake(kind,gltf,binary,[(node['mesh'],lambda p:tuple(a+b for a,b in zip(fs.rotate(offset['quaternion'],p),offset['position'])))])
 # The power core's, the chest's and the calf engine's kinds (author_core_parts.py, author_chest_parts.py, author_leg_engine.py), each from its own model node and, for a winding, its turns.
 count=0 if selected else len(source)
-for path in ('power-core/core-parts.json','chest/chest-parts.json','leg-engine/engine-parts.json','boosters/band.json','boosters/pump.json','boosters/chamber.json'):
+for path in ('power-core/core-parts.json','chest/chest-parts.json','leg-engine/engine-parts.json','boosters/band.json','boosters/pump.json','boosters/chamber.json','head/head-parts.json'):
     if selected and path not in selected:continue
     core=json.loads((ASSETS/path).read_text());count+=len(core['parts'])
     files={name:read(ASSETS/path.removeprefix('res://assets/')) for name,path in core['models'].items()}

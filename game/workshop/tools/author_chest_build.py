@@ -18,6 +18,7 @@ import chest_beam
 import chest_frame
 import chest_mounts
 import chest_racks
+import hoist_hold
 from author_core_build import CHAPTERS, text
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -307,6 +308,8 @@ def document():
             assert len([uid for uid in shown if uid in flown]) < 2, title
             if not shown:   # The finished floor goes down; once something is fastened from above, it may come up again.
                 objectives.append({"op": "operate", "machine": "chest_lift", "command": "down"})
+            objectives = hoist_hold.page(chest, items, slots, objectives, BUILD)
+            wanted = [uid for row in objectives for uid in ([row["slot"]] if row["op"] == "seat" else row.get("slots", [])) if uid != ROOT_UID]
             manual.append({"title": title, "goal": goal, "slots": wanted, "view": "components", "objectives": objectives,
                            **({"note": {"at": 0, "text": "Angle the hoist between the rear feet for the rear beams."}} if (sub, name) == (SUB, "beams") else {}),
                            **({"machine_scope": {"service_crane": {"task": flown[shown[0]]}},

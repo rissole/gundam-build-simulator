@@ -127,9 +127,7 @@ func pushed(sid: String, last: bool) -> bool:
 	if last:await saved("it halfway in")
 	await push(KEY_W,func():return hoist.seated,300)
 	expect(hoist.home_in() and said.is_empty(),"rolled on, it goes home: %s %s"%[hoist._hang().origin-home.origin,said])
-	await let_down(func():return hoist._slack()>.05)
-	await aim("unhook:",eyes,beside());await driver.tap(KEY_E);await frames(5)
-	expect(hoist.load_uid.is_empty() and game.model.assemblies[BASE].slots[sid]==uid,"unhooked, it is fitted: "+shown())
+	await released(sid)
 	# West of the stands the stairs of the walkway are near: it rolls back so far and turns there.
 	var clear: float=.45 if out.x<-.5 else 1.2
 	said.clear();await push(KEY_S,func():return hoist._flat(hoist.hook()-home.origin).length()>clear,300)

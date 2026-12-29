@@ -699,6 +699,7 @@ All items: **Load** "Shoulder beam" (`./play.command -- --stage=chest_beam`).
 - [ ] **Go to** SHOULDER BEAM · STEP 1 OF 13, "Beam channel": it shows as soon as the stage loads. **Judge:** do you find the floor stands and their pedal without searching?
 - [ ] **Go to** STEP 2 OF 13, "Shoulder blocks". **Judge:** is there room for the hoist, the trolley and you around the raised stands?
 - [ ] **Go to** STEP 2 OF 13, with a shoulder block on the hook, and aim at the hoist's lowering knob. **Judge:** do the new arrowheads tell you which way to pull the mouse?
+- [ ] **Go to** STEP 4 OF 13, "Neck pad", with the pad down on the beam. **Judge:** is it plain that it stays on the hoist until two of its screws are in?
 - [ ] **Go to** STEP 5 OF 13, "Beam on top". **Judge:** does the beam hang in its straps as something heavy would?
 - [ ] **Go to** STEP 8 OF 13, "First front rib". **Judge:** from the platform before the chest, do you see the knee the rib comes down on?
 - [ ] **Go to** STEP 13 OF 13, "Second backpack rail". **Judge:** the hoist can back out only a hand's width there and has to turn: is that plain, or a nuisance?
@@ -707,6 +708,12 @@ New text, to object to in play: stage and chapter "Shoulder beam"; every title a
 `chest_frame.py`, such as "Beam webs", "Lower four webs into the beam."; crane loads "Beam channel", "Shoulder beam", "First front rib", "Second front
 rib"; refusals "Raise the floor stands" (the crane, with the channel, while they are down), "Step off the pads" (someone or a machine stands on one),
 "Finish the shoulder beam" (sent down, or craned away, half built), "Crane the beam off" (sent down under the finished beam), "Beam channel first".
+
+Changed after the review: the neck pad, both back plates and, in "Ribs and spine", the column head stay on the floor hoist's hook until two of their
+screws are in, and only then "Unhook" is offered (before, they stood there with no screw at all). New refusals at Unhook, bar and pump: "Two screws
+first", "One more screw". The neck pad hangs 20 mm short of its seat until then. Empty hands that look at a place of a later step get no word from it
+any more; the wrong part tried there still does. Moving the empty crane out of the way no longer turns the manual to that crane's next trip while its
+load is unfinished, in every section.
 
 ## Ribs and spine — 2026-12-29
 
@@ -6311,6 +6318,108 @@ The pauldron route's tightest clearance is about 1 mm at seating.
 | 2026-10-25 | Hip assembly delivery | The four gantry hold-down grips could not be seen from the rear deck. Each grip was a 12 cm block centred inside its post, so one grip hid the other, and the Use prompt never appeared because the aim point was inside that solid. The forward grip now sticks outboard of the post and the rear grip reaches back toward the deck; aiming at the grip shows Close gantry hold-down jaw. Re-check from the 8.4 m rear hip deck before detaching the crane. | Blocking |
 
 Mechanical test passes are separate from these playtest results.
+
+## Robot's eye
+
+Load **Robot's eye** (`./play.command -- --stage=head_eye`). Go to **Robot's eye**. The first page opens on load. The questions below are for play. Automated checks do not answer them.
+
+HP4 start update. **Robot's eye** now starts with one set of rings already on the floor. On **Robot's eye**, **STEP 1 OF 16 · Camera foot with its lock pin**, does the light lead straight to the foot drawer?
+
+For the two ring questions below only, load **Head sensor fitting** (`./play.command -- --stage=head_sensors`) and finish the crown. Go to **Robot's eye**, **STEP 1 OF 16 · Camera foot with its lock pin**. In those two rows, “on load” means as this page first opens in continuous play.
+
+The previous stages leave the clamp bands on Workbenches 1 and 2, the pumps on 3 and the chamber rings on 4. Once the crown is retained and the crane is clear, either finished ring can come off. The light leads to one, then its place in front of the shelf, the foot drawer and a free stand. Keep the short drawer prompts. The first review found the table and focus controls easiest to read, and the small screws, plugs and pin hardest. Identical rods may trade places. The glasses snap to orientation.
+
+Player text changes
+- “Build and test the camera on Workbench 2.” → “Build and test the camera on a free stand.”
+- “Hang the camera foot on stand C.” → “Hang the camera foot on a free stand.” New on the worm page, “Scroll to zoom in on the pin.”
+- “Finish the eye” → the pending action or “Fit the [part]”. New during Test, “Still moving”. Keep “Hands full” and “Fit the camera parts”.
+- “Seal the cap and test the eye.” → “Seal the cap. Test the eye and carry it to aisle 6.” “Store the eye” → “Carry the eye to aisle 6”. Camera · Store → E Carry and the usual placement click.
+
+| Go to | Judge | New page goal and control rows |
+|---|---|---|
+| STEP 1 OF 16 · Camera foot with its lock pin, on load | Does the light show which ring to take off first? | E Carry |
+| STEP 1 OF 16 · Camera foot with its lock pin | Can you find the foot drawer after putting the ring down? | E Carry |
+| STEP 1 OF 16 · Camera foot with its lock pin | Does the lift arrow agree with the drag after turning the foot? | Hang the camera foot on a free stand. Fit and lift the lock pin. Lift the lock pin |
+| STEP 2 OF 16 · Turning table | Can you see both stops as the table swings? | Fit the bearings and turn the table. Turn the table |
+| STEP 3 OF 16 · Worm drive | Does the worm turn far enough for you to see the table creep? | Fit the drive and spin the worm. Scroll to zoom in on the pin. Spin the worm |
+| STEP 3 OF 16 · Worm drive | Does zoom make the pin easy to pick out? | |
+| STEP 4 OF 16 · Saddle | Can you pick out the four screw heads above the cable? | Screw the saddle to the table.  |
+| STEP 5 OF 16 · Lens tube and three glasses | Can you tell the glasses from their spacers down the tube? | Drop the glasses into the lens tube.  |
+| STEP 6 OF 16 · Eight iris leaves | Can you see each leaf settle on the next pin? | Lay the leaves around the iris base.  |
+| STEP 7 OF 16 · Slot ring | Can you see the hole close as you turn the bronze ring? | Fit the slot ring and close the iris. Close the iris |
+| STEP 8 OF 16 · Iris motor | Can you find the motor shaft behind the tube? | Fit the iris motor and press on the gear.  |
+| STEP 9 OF 16 · Front barrel and the big glass | Can you see the glass seat inside the seal? | Fit the front barrel and seal the glass.  |
+| STEP 10 OF 16 · Camera picture board | Can you tell which spring takes the next screw? | Mount the picture board on the springs.  |
+| STEP 11 OF 16 · Rods and yoke | Can you follow the four rods into their holes? | Slide the rods through the yoke.  |
+| STEP 12 OF 16 · Focus drive | Can you see the lens move while you turn the wheel? | Spin the focus wheel before fitting the gear. Spin the focus wheel |
+| STEP 13 OF 16 · Camera housing | Can you see where the housing meets the saddle? | Slide the housing onto the saddle.  |
+| STEP 14 OF 16 · Ring of lamps | Can you distinguish the six strips before fitting the light guide? | Lay the lamp strips and fit the rim.  |
+| STEP 15 OF 16 · Signal board | Can you follow the plugs around the board? | Plug the cables into the signal board.  |
+| STEP 16 OF 16 · Camera rear cap, and a first look | Does the eye feel like it has spotted you before you put it away? | Seal the cap. Test the eye and carry it to aisle 6. Test the eye |
+| STEP 16 OF 16 · Camera rear cap, and a first look | Is Test easy to aim at from the last screw? | E Test |
+| STEP 16 OF 16 · Camera rear cap, and a first look | Can you see the opening narrow and widen with the crosshair on the glass? | |
+| STEP 16 OF 16 · Camera rear cap, and a first look | Can you find the upper shelf and pick the eye back up? | Carry the eye to aisle 6 |
+
+New drawer cards and part names, also used by the standard Fit rows with a count for repeated pieces. H-06016 keeps its existing card.
+
+- HD-601 · Camera foot, HD-602 · Main cable, R-38 · Spring ring 38, HD-603 · Camera lock pin, HD-604 · Lock spring, HD-605 · Pin cap, L-06010 · M6×10 low screw, HD-607 · Stop bolt
+- HD-608 · Turning table, HD-609 · Table bearing, R-78 · Spring ring 78, HD-610 · Stop pin, HD-611 · Ring nut
+- HD-606 · Gear segment, L-06020 · M6×20 low screw, HD-612 · Worm bracket, HD-613 · Worm bush, HD-614 · Worm, HD-620-T · Geared motor, H-06008 · M6×8 screw, D-03012 · 3×12 pin
+- L-06020 · M6×20 low screw, HD-647 · Saddle, D-06014 · 6×14 pin
+- HD-615 · Lens tube, HD-616 · Small glass, HD-617 · Narrow spacer, HD-618 · Hollow glass, HD-619 · Wide spacer, HD-621 · Middle glass, HD-622 · Glass ring 71
+- HD-623 · Iris base, HD-624 · Iris leaf
+- HD-625 · Slot ring, R-113 · Spring ring 113
+- HD-620 · Geared motor, L-06008 · M6×8 low screw, HD-626 · 14-tooth gear
+- HD-627 · Front barrel, L-06025 · M6×25 low screw, HD-628 · Middle lamps, HD-629 · Second glass, HD-630 · Glass holder, OR-1503 · Round seal 150, HD-631 · Front glass, HD-632 · Glass ring 154
+- HD-633 · Rear plate, HD-634 · Set spring, HD-635 · Board plate, L-06016 · M6×16 low screw, HD-636 · Camera picture board
+- HD-638 · Slide bush, HD-640 · Focus nut, HD-637 · Yoke half, HD-639 · Guide rod, L-06012 · M6×12 low screw
+- HD-620 · Geared motor, L-06006 · M6×6 low screw, HD-641 · Focus screw, HD-642 · Focus bearing, R-19 · Spring ring 19, HD-643 · 32-tooth gear, N-08 · Nut M8, HD-644 · 20-tooth gear, HD-645 · Iris cable, HD-646 · Focus cable
+- L-06016 · M6×16 low screw, HD-648 · Camera housing
+- L-06012 · M6×12 low screw, HD-649 · Lamp carrier, OR-164 · Wiper 164, HD-654 · Lamp ring cable, HD-651 · Camera lamp strip, HD-652 · Reflector, HD-653 · Light guide, HD-655 · Lamp rim
+- HD-657 · Pillar, HD-656 · Signal board, HD-650 · Turning cable, HD-659 · Cable plug
+- L-06016 · M6×16 low screw, OR-169 · Round seal 169, HD-658 · Camera rear cap
+
+## Folding range finder
+
+Load **Range finder** (`./play.command -- --stage=head_range`). Go to the **Range finder** chapter. STEP 1 OF 11 opens on load. These questions await play.
+
+HP4 review accepted the upright finder, housing, filter, prism ring, drawer start and swing. The screw and catch were hard to see under the glow. The flat target was too small. The updated grips have a lighter cue and the target stands behind the work. Check the following in the **Range finder** chapter.
+
+- **STEP 3 OF 11 · Catch** — Can you see the yellow knob inside the cue?
+- **STEP 7 OF 11 · Lens plate, and aiming** — Can you keep the screw and the moving spot in view together?
+- **STEP 11 OF 11 · Range finder on its mast, and a first swing** — Can you read the drag direction over the housing?
+
+New stage and chapter title “Range finder”. New stage description “Build the range finder and try the folding mast.” The first piece uses E Carry, as does the finished finder. The shelf click uses the usual placement prompt. New refusals use the current control row, “Fit the [part]” with the part name or “Fit the finder parts”. Existing “Hands full” and “Still moving” still apply.
+
+| Go to | Judge | New goal, control rows and prompts |
+|---|---|---|
+| STEP 1 OF 11 · Range finder foot with its socket | Does the light lead you from the foot drawer to a free stand? | Hang the foot on a free stand. Fit the socket, ring and buffers. |
+| STEP 2 OF 11 · Hinge | Does the fork spring back when you release a short press? | Pin the mast base and press it down. / Press the mast base / Mast base · Drag Press |
+| STEP 3 OF 11 · Catch | Can you tell when the catch seats in each position? | Lower the base and fit the catch. Lift the base, pull the knob and fold the base. / Lower the mast base / Lift the mast base / Pull the yellow knob / Fold the mast base / Mast base · Drag Lower, Drag Raise, Drag Fold. Yellow knob · Drag Pull |
+| STEP 4 OF 11 · Mast | Does scroll zoom let you tell the eight screw seats apart? | Lift the mast base. Scroll to zoom in on the clamp screws. / Pull the yellow knob / Lift the mast base / Mast base · Drag Lift |
+| STEP 5 OF 11 · Sender | Can you see the two glasses settle in turn? | Drop the glasses and spacers into the sender tube. |
+| STEP 6 OF 11 · Receiver | Can you see the workshop turn red through the open tube before fitting the catcher? | Fit the glass and red filter in the receiver tube. |
+| STEP 7 OF 11 · Lens plate, and aiming | Can you see the spot enter the ring from the yellow screw? | Fit the lens plate. Turn the yellow screw to centre the spot. / Turn the yellow screw / Yellow screw · Drag Aim |
+| STEP 8 OF 11 · Turning prism | Does the glint follow your finger as the spot circles? | Fit the prism and spin the toothed ring. / Spin the prism ring / Prism ring · Drag Spin |
+| STEP 9 OF 11 · Range finder housing and cables | Can you tell where each short cable goes? | Fit the housing and wire the board. |
+| STEP 10 OF 11 · Window | Can you still see the glass behind the dark window? | Seal the window and screw on the frame. |
+| STEP 11 OF 11 · Range finder on its mast, and a first swing | Does the mast sink if you let go halfway up? | Seat the housing and fit the bolts. Fold and lift the mast, then carry the finder to aisle 6. / Slide the housing onto the mast / Pull the yellow knob / Lower the mast / Pull the yellow knob / Lift the mast / Carry the finder to aisle 6 / Housing · Drag Seat. Yellow knob · Drag Pull. Mast · Drag Lower, Drag Lift |
+| STEP 11 OF 11 · Range finder on its mast, and a first swing | Can you see the prism turn after the mast locks upright? | |
+| STEP 11 OF 11 · Range finder on its mast, and a first swing | Can you find the open shelf across from the eye while carrying the finder? | |
+
+New drawer cards and part names, also used in fit prompts and manual parts lists
+
+- HD-661 · Range finder foot, HD-662 · Socket, HD-664 · Buffer
+- HD-667 · Hinge bush, HD-665-R · Counter-spring, HD-665-L · Counter-spring, HD-666 · Mast base, HD-668 · Hinge pin, R-10 · Spring ring 10
+- HD-671 · Catch sleeve, HD-670 · Mast catch spring, HD-669 · Catch bolt, HD-672 · Mast release knob
+- HD-673 · Mast tube, HD-674 · Rung, HD-675 · Top block
+- HD-676 · Sender tube, HD-677 · Sender glass, HD-678 · Sender spacer, HD-679 · Sender lamp
+- HD-680 · Receiver tube, HD-681 · Receiver glass, HD-682 · Receiver spacer, HD-683 · Filter, HD-684 · Catcher
+- HD-685 · Lens plate, HD-686 · Ball ring, HD-690 · Aiming bracket, HD-691 · Aiming spring, HD-692 · Aiming screw
+- HD-687 · Prism bearing, HD-688 · Prism gear, HD-689 · Prism, R-30 · Spring ring 30
+- HD-694 · Range finder housing, HD-695 · Measuring board, HD-693 · Short cable
+- HD-698 · Front frame, HD-696 · Window seal, HD-697 · Window
+- OR-1502 · Round seal 150, HD-663 · Mast cable, HD-699 · Finder cap
 
 
 ## Arm mast direction cues · AI5

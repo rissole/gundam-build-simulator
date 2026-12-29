@@ -57,10 +57,9 @@ func bring(sid: String, last: bool) -> bool:
 	await let_down(func():return hoist.seated,1200)
 	expect(hoist.home_in() and said.is_empty(),"let down, it goes home: %s %s"%[hoist._hang().origin-home.origin,said])
 	lit=await cue()
-	expect(lit.fetch.size()==1 and lit.fetch[0].get("hook","")==uid,"home, the post itself glows to be unhooked: "+str(lit.fetch).left(200))
-	await let_down(func():return hoist._slack()>.05)
-	await aim("unhook:",eyes,beside());await driver.tap(KEY_E);await frames(5)
-	expect(hoist.load_uid.is_empty() and game.model.assemblies[BASE].slots[sid]==uid and game.model.items[uid].location=="installed","unhooked, it is fitted: "+shown())
+	# What its screws hold goes on with those (released()).
+	if not game.model.slot_definition(BASE,sid).has("hold"):expect(lit.fetch.size()==1 and lit.fetch[0].get("hook","")==uid,"home, the post itself glows to be unhooked: "+str(lit.fetch).left(200))
+	await released(sid)
 	said.clear();await push(KEY_S,func():return hoist._flat(hoist.hook()-home.origin).length()>1.2,300)
 	expect(hoist._flat(hoist.hook()-home.origin).length()>1.1 and said.is_empty(),"and the hoist rolls away empty: "+str(said))
 	return game.model.assemblies[BASE].slots[sid]==uid

@@ -32,6 +32,7 @@ func models() -> void:
 	# The rest of the chest: ready for a shelf or a step, but nothing of it is among what the game loads.
 	var rest: Dictionary = Core.data(Core.REST).sources
 	expect(rest.size() == 3776 and rest.keys().all(func(uid):return not sources.has(uid)) and not Core._models.keys().any(func(glb):return glb.contains("/rest/")),"the rest of the chest isn't loaded with the game's pieces")
+	head_models(sources)
 	for uid in rest:sources[uid] = {"mesh":Core.mesh(uid),"transform":Core.seat(uid),"family":rest[uid].family}
 	for path in Core.FILES+[Core.REST]:
 		var records: Dictionary = Core.data(path).sources
@@ -44,8 +45,8 @@ func models() -> void:
 				var material: Material = mesh.surface_get_material(surface)
 				if material == null or not Finish.FINISHES.has(material.resource_name) or material != Finish.material(material.resource_name):bare.append(uid)
 			# What the hand holds is as large as its kind says. A mirrored mesh is its first one's size.
-			if path in [Core.CHEST,Core.REST] and kinds.has(record.family.to_lower()):
-				var size: Array = kinds[record.family.to_lower()].collision_shapes[0].size
+			if path in [Core.CHEST,Core.REST,Core.EYE] and kinds.has(record.family.to_lower()):
+				var size: Array = record.get("collision_shapes",kinds[record.family.to_lower()].collision_shapes)[0].size
 				var gap: Vector3 = (mesh.get_aabb().size-Vector3(size[0],size[1],size[2])).abs()
 				if maxf(gap.x,maxf(gap.y,gap.z)) > .002:odd.append(uid)
 			if path in [Core.BAND,Core.PUMP,Core.CHAMBER]:
@@ -74,13 +75,14 @@ func models() -> void:
 			if path == Core.REST and record.family >= "CH-681" and record.family <= "CH-688":continue
 			# The coils' and leads' later copies stand a whole number of 0.32 m steps behind the file's.
 			var pose: Transform3D = Core.model(record.model,path)[record.node].pose
+			if path == Core.EYE:pose.origin.y -= Core.data(path).robot_y
 			var gap: Vector3 = sources[uid].transform.origin-pose.origin
 			if record.model == "coil":gap.z -= .32*roundf(gap.z/.32)
 			if gap.length() > SEAT or not sources[uid].transform.basis.is_equal_approx(pose.basis):off.append(uid)
 	# Two kits of 53 pieces plus a fitted view for each of six split pins.
 	expect(seated==68 and fitted_hardware==44 and hardware.size()==44 and rebased.is_empty(),"the band loads 68 seated models and 44 hardware views in their own frames: "+str(rebased))
 	expect(pump_seats==108 and pump_hardware==114 and rebased.is_empty(),"both pumps load all pieces and six alternate views: "+str(rebased))
-	expect(sources.size() == 770+699+3776+406+2*(53+3+108+3+13+120) and bare.is_empty(),"every piece of the core, chest, calf engines, clamp bands, pumps and chambers draws a model in the kit's finishes: %d %s"%[sources.size(),str(bare.slice(0,4))])
+	expect(sources.size() == 139+85+770+699+3776+406+2*(53+3+108+3+13+120) and bare.is_empty(),"every piece of the core, chest, calf engines, clamp bands, pumps and chambers draws a model in the kit's finishes: %d %s"%[sources.size(),str(bare.slice(0,4))])
 	expect(odd.is_empty(),"every chest piece's mesh has its kind's size: %d %s"%[odd.size(),str(odd.slice(0,12))])
 	expect(off.is_empty(),"every seat lies on its model within 0.5 mm: %d %s"%[off.size(),str(off.slice(0,12))])
 	var seen := {}
@@ -92,6 +94,37 @@ func models() -> void:
 		seen[key] = sources[uid].mesh
 	expect(split.is_empty() and seen.size() < sources.size(),"copies share one mesh")
 	expect(Core.pieces("PC-307__001").size() == 12 and Core.pieces("PC-309__004").size() == 12,"each winding also comes as its twelve turns")
+
+func head_models(stock: Dictionary) -> void:
+	expect(not Core._data.has(Core.HEAD_REST) and not Core._models.keys().any(func(glb):return glb.contains("/head/rest/")), "stock loading leaves the head data and models unopened")
+	var doc: Dictionary = Core.data(Core.HEAD_REST)
+	var wrong := []
+	var second := []
+	for page in doc.order:
+		if page.has("unit") and int(page.unit[0]) == 2:second.append_array(page.slots)
+	for uid in doc.sources:
+		var record: Dictionary = doc.sources[uid]
+		var model: Dictionary = Core.model(record.model,Core.HEAD_REST)[record.node]
+		var mesh: Mesh = Core.mesh(uid)
+		var pose: Transform3D = model.pose
+		pose.origin.y -= doc.robot_y
+		if uid in second:pose.origin.x -= .60
+		var seat := Core.seat(uid)
+		if stock.has(uid) or seat.origin.distance_to(pose.origin)>SEAT or not seat.basis.is_equal_approx(pose.basis):wrong.append("seat "+uid)
+		if mesh == null or mesh.get_surface_count()==0 or model.pieces.size()!=1:
+			wrong.append(uid)
+			continue
+		if not mesh.get_aabb().is_equal_approx(model.pieces[0].mesh.get_aabb()):wrong.append("bounds "+uid)
+		var key: String = doc.shared_kinds.get(record.family,record.family.to_lower())
+		if doc.parts.has(key):
+			var size: Array = record.get("collision_shapes",doc.parts[key].collision_shapes)[0].size
+			var gap := (mesh.get_aabb().size-Vector3(size[0],size[1],size[2])).abs()
+			if maxf(gap.x,maxf(gap.y,gap.z)) > .002:wrong.append("size "+uid)
+		for i in mesh.get_surface_count():
+			var mat := mesh.surface_get_material(i)
+			if mat == null or not Finish.FINISHES.has(mat.resource_name) or mat != Finish.material(mat.resource_name):wrong.append("finish "+uid)
+	expect(Core.data(Core.EYE).sources.size()==139+85 and doc.sources.size()+doc.missing.size()==1183-85 and wrong.is_empty(),"head mesh, finish, size and stand seat for every modelled slot: "+str(wrong.slice(0,12)))
+	expect(doc.missing.keys().all(func(uid):return Core.file(uid).is_empty()),"unmodelled head slots have no drawable source")
 
 ## Hardware seats from the actual mating pieces and the dimensions of the
 ## clamp (design/torso/backpack/parts/band.py). Axes here are P, A, -Q.

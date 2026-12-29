@@ -77,6 +77,15 @@ Branch `swarm/CP6`. Slices 1 and 2 are in main (merge 51), slice 3 is on the bra
 - `workshop-layout.json` in a merge conflict: start from the other side's file, then regenerate. The braces (`restraints`) are kept as the file has them, no script writes them.
 - `Staging.fill` with an empty list fills the whole build: a test that supplies a finished page has to ask first what is open.
 - A platform's side is chosen for the rack; look at the landing too (`beside` in `author_workshop_blockout.py`: the first front rib's hung over the chest).
+- **Fitted but still hooked:** a part that only its own screws hold stays on the hoist's hook until so many are in. The design's words ("the floor hoist
+  ... until two of its screws are in") become `held` in `chest-parts.json`; `tools/hoist_hold.py` writes `hold` {count, screws, short} into the connection
+  and the row "unhook" into the page; `scripts/hoist_hold.gd` is the game's side (state `holds:SLOT`, saved in the hoist as `holds`). `short` lets the part hang
+  short of its place until the screws draw it home. Hoist, crane, lift: `floor_hoist.gd` `keeps(build)`. A new page gets it by itself from the design's words;
+  the test is `chest_base_hoist_input_test.gd` `released()`, which every hoist test calls.
+- **An empty crane starts a trip in the manual only if that load is ready to leave** (`service_crane.gd` `trip_begun`): moved out of the hoist's way it
+  stands at the finished beam's trip while the beam is only begun. Holds for every trip with a load that is built first.
+- **Empty hands hear only of the current step** on the build it works on (`targeting.gd` `_later_step`); a part tried early is still told what comes first.
+- **One weight for each part:** `kg` in `chest-parts.json`; the hoist's loads take it from there.
 - Tests: `chest_stands_`, `chest_beam_crane_`, `_hoist_` (on the stands), `_back_` and `_rails_` (on the chest), `_hand_input_test`, `cue_chest_beam`.
 
 ## From here to the chest on the robot

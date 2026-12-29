@@ -3,6 +3,8 @@ flown onto the chest as one load. author_chest_build.py puts it into chest-build
 come from chest_frame.py. Design: design/torso/chest/parts/skeleton.md, pages 8 and 9. The stands and the sling it
 flies in: scripts/chest_stands.gd, beam_sling.gd.
 """
+import hoist_hold
+
 BEAM, ROOT, TITLE = "chest_beam", "CH-221__001", "Shoulder beam"
 RACK, BED = "chest_channel_rack", "chest_stands_bed"
 PAGE, LAND = "beam", "land"
@@ -20,7 +22,7 @@ PAGES = [
 ]
 FIRST = "Beam channel first"
 # The pad goes straight down; its screws draw the last 20 mm.
-WAYS = {"ch-224": [0, 0, .45]}
+WAYS, SHORT = {"ch-224": [0, 0, .45]}, {"ch-224": [0, -.02, 0]}
 # Solids in a piece's own frame, x0 x1 y0 y1 z0 z1. The channel's lower flange is open where the spine's tongues come through.
 CHANNEL = [[-1.53, 1.53, -.22, .22, -.200, -.182], [-1.53, 1.53, .19, .22, -.182, .205],
            [-1.53, 1.53, -.22, -.19, -.182, .025], [-1.53, 1.53, -.22, -.19, .145, .205],
@@ -43,7 +45,7 @@ def stands(place):
 
 
 def build(chest, ride):
-    return on_stands(chest, ride, dict(id=BEAM, root=ROOT, title=TITLE, pages=PAGES, pieces=pieces(chest), task=CHANNEL_TASK, first=FIRST, ways=WAYS, aims=AIMS))
+    return on_stands(chest, ride, dict(id=BEAM, root=ROOT, title=TITLE, pages=PAGES, pieces=pieces(chest), task=CHANNEL_TASK, first=FIRST, ways=WAYS, aims=AIMS, short=SHORT, up=2))
 
 
 def gate(it):
@@ -81,13 +83,14 @@ def on_stands(chest, ride, it):
                 slots[uid] = slot
             if lot != [ROOT]:
                 objectives.append({"op": "fit", "slots": lot})
+        objectives = hoist_hold.page(chest, items, slots, objectives, it["id"], it.get("short"), it.get("up", 1))
         first = lots[0] == [ROOT]
         if first:
             brought = [{"op": "operate", "machine": "chest_stands", "command": "up", "hide_when_met": True,
                            "completed_by": {"machine": "service_crane", "task": it["task"], "phase": "released"}}] + ride(it["task"])
             objectives = brought + objectives
         flat = [uid for lot in lots for uid in lot]
-        manual.append({"title": title, "goal": goal, "slots": [uid for uid in flat if uid != ROOT], "view": "components", "objectives": objectives,
+        manual.append({"title": title, "goal": goal, "slots": [uid for row in objectives for uid in row.get("slots", [])], "view": "components", "objectives": objectives,
                        **({"machine_scope": {"service_crane": {"task": it["task"]}},
                            "completed_by": {"all": [{"machine": "service_crane", "task": it["task"], "phase": "released"}] + [{"owner": it["id"], "slot": uid} for lot in lots[1:] for uid in lot]}} if first else {}),
                        "diagram_views": [{"title": title, "sources": flat, "context": list(shown), "offsets": {}, "direction": direction, "up": up, "context_padding": .06}]})

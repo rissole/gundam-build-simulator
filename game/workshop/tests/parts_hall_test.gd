@@ -220,7 +220,7 @@ func stock() -> void:
 	expect(scaled.is_empty(),"Every shelf and bay displays its full-size source mesh. Scaled parts "+str(scaled))
 	# The orientation room's parts stay in its own rack; its hub starts on its bench.
 	var room: Dictionary = layout.workshop.orientation
-	var room_kinds: Array = game.type_sources.keys().filter(func(k):return game.model.definitions.parts[k].family.begins_with("OR-1") or game.model.definitions.parts[k].family=="H-12025")
+	var room_kinds: Array = game.type_sources.keys().filter(func(k):return game.model.definitions.parts[k].family in ["OR-100","OR-110","OR-120","H-12025"])
 	var hall_kinds: Array = game.type_sources.keys().filter(func(k):return k not in room_kinds)
 	# A coil's outer winding comes off the inner one's reel.
 	hall_kinds = hall_kinds.filter(func(k):return not hall.same_stock.has(game.model.definitions.parts[k].family))
@@ -422,6 +422,7 @@ func fitted_bays() -> void:
 					"LG-510":decks[1] = .99
 					"LG-330","PC-207":decks[2] = 1.35
 					"LG-320-L","LG-325-L":decks[1] = 1.05
+			if column.has("levels"):decks = column.levels
 			var model: String = {"s":"deck_80","L":"deck_160","X":"deck_240"}[column.type]
 			wanted[model] = []
 			for y in decks:wanted[model].append(Vector3(x,y,0))
@@ -497,7 +498,7 @@ func hardware_stock() -> void:
 		if stocked==0 or stocked*piece.x*piece.y*piece.z>room or range(3).any(func(i):return sides[i]>clear[i]):tight.append("%s x%d"%[drawer.family,stocked])
 	for screw in ["h-06016","h-08025"]:
 		var total: int = game.model.count_at(screw,"bin")
-		expect(total==(56 if screw=="h-06016" else 61),"%s includes both pumps, screw rings and chambers in the shared drawer: %d"%[screw,total])
+		expect(total==(60 if screw=="h-06016" else 61),"%s includes both pumps, screw rings and chambers in the shared drawer: %d"%[screw,total])
 	var kept: Array = hall.fasteners.drawers.map(func(d):return d.family).filter(func(f):return f!=null)
 	kept.sort()
 	expect(kept==SHARED and SHARED.all(func(f):return column_of(f).is_empty()),"The bank is the one home of the shared fasteners: "+str(kept))

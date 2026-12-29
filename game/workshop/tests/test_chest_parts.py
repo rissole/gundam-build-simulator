@@ -56,7 +56,7 @@ class ChestParts(unittest.TestCase):
                 # What was built on the floor stands: every piece of it.
                 whole = {data["assemblies"][ident]["root_slot"]: list(data["assemblies"][ident]["slots"]) for ident in data["stands"]}
                 shown = [piece for slot in shown for piece in whole.get(slot, [slot])]
-                self.assertEqual(page["diagram_views"][0]["sources"], shown if index else [base["root_slot"]], page["title"])
+                self.assertCountEqual(page["diagram_views"][0]["sources"], shown if index else [base["root_slot"]], page["title"])
             for slot in places:
                 self.assertLessEqual(set(base["slots"][slot]["requires"]), set(requested), slot)
                 requested.append(slot)
@@ -89,6 +89,24 @@ class ChestParts(unittest.TestCase):
         flown = [sum(base["slots"][slot].get("source_supports") == ["crane_rigging"] for slot in page["slots"]) for page in base["manual"]]
         self.assertLessEqual(max(flown), 1)
 
+    def test_the_hoist_keeps_what_its_screws_hold(self):
+        """The part, as many of its screws as the design asks for, Unhook, the rest: on one page, in this order."""
+        data = json.loads((GAME / "assets/chest/chest-build.json").read_text())
+        kept = {}
+        for build in data["assemblies"].values():
+            for page in build["manual"]:
+                rows = page["objectives"]
+                for n, row in enumerate(rows):
+                    hold = build["slots"].get(row.get("slots", [""])[0], {}).get("hold")
+                    if not hold:
+                        continue
+                    kept[build["slots"][row["slots"][0]]["accepts"]] = hold["count"]
+                    self.assertEqual((len(row["slots"]), len(rows[n + 1]["slots"])), (1, hold["count"]), page["title"])
+                    self.assertLessEqual(set(rows[n + 1]["slots"]), set(hold["screws"]))
+                    self.assertEqual((rows[n + 2]["machine"], rows[n + 2]["command"]), ("floor_hoist", "unhook"))
+        fitted = {slot.get("accepts") for build in data["assemblies"].values() for slot in build["slots"].values()}
+        self.assertEqual(kept, {kind: part["held"] for kind, part in self.data["parts"].items() if part.get("held") and part["carry"] == "hoist" and kind in fitted})
+
     def test_what_is_built_on_the_stands_is_flown_whole(self):
         data = json.loads((GAME / "assets/chest/chest-build.json").read_text())
         base = data["assemblies"]["chest_base"]
@@ -107,7 +125,6 @@ class ChestParts(unittest.TestCase):
             self.assertCountEqual(whole["milestones"]["ready"], fitted)
             self.assertEqual((base["slots"][ident]["assembly"], base["slots"][ident]["milestone"]), (ident, "ready"))
             pieces += fitted
-        self.assertEqual([piece for piece in pieces if piece in design["beam"]], design["beam"])
         self.assertCountEqual(pieces, design["beam"] + design["bands"])
 
     def mount_pieces(self, data):

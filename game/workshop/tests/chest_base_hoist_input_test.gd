@@ -104,6 +104,73 @@ func bring(sid: String, last: bool) -> bool:
 	expect(hoist.hook().distance_to(home.origin)>1.1 and said.is_empty(),"and the hoist rolls away empty: "+str(said))
 	return game.model.assemblies[BASE].slots[sid]==uid
 
+## Home in the work, its chain slackened, it is let go. What only its own screws hold stays on the hook until enough
+## of them are in, by hand past the hook, and saved with none, one and two.
+func released(sid: String) -> void:
+	await let_down(func():return hoist._slack()>.05)
+	var hold: Dictionary=game.model.slot_definition(BASE,sid).get("hold",{})
+	if not hold.is_empty():await screwed(sid,hold)
+	await aim("unhook:",eyes,beside());await driver.tap(KEY_E);await frames(5)
+	expect(hoist.load_uid.is_empty() and game.model.assemblies[BASE].slots[sid]==uid and game.model.items[uid].location=="installed","unhooked, it is fitted: "+shown())
+
+func screwed(sid: String, hold: Dictionary) -> void:
+	expect(game.model.assemblies[BASE].slots[sid]==uid and hoist.load_uid==uid and hoist._sling.visible,"home, it is in the work and still on the hook")
+	var seat: Transform3D=game.assembly_node(BASE).global_transform*game.runtime.local_slot_pose(BASE,sid,false)
+	var short: Vector3=AssemblyRuntime.vec(hold.get("short",[0,0,0]))
+	var drawn := func() -> float:return hoist._hold.node().global_position.distance_to(seat.origin)
+	expect(absf(drawn.call()-short.length())<.001,"as far from its place as its screws draw it: %.4f"%drawn.call())
+	await kept("Two screws first");await saved("held with no screw in")
+	var row: Dictionary=game.manual_placement_guidance.current_objective(game.manual_progress.tracked())
+	expect(row.get("op","")=="fit" and row.slots.size()==int(hold.count) and row.slots.all(func(one):return one in hold.screws),"the manual asks for the screws that hold it: "+str(row).left(200))
+	for n in row.slots.size():
+		await screw(row.slots[n])
+		if n==0:await kept("One more screw");await saved("held by one screw")
+	await ticks(60)
+	expect(drawn.call()<.001 and hoist._bob.distance_to(hoist._home_in(BASE,sid,uid).origin)<.001,"they draw it home, and the hook goes along: %.4f"%drawn.call())
+	var lit: Dictionary=await cue()
+	expect(lit.fetch.is_empty() and game.manual_control_guidance.asked_entries().map(func(entry):return str(entry.action))==["unhook:"+uid],"now the hook's own control glows: %s %s"%[game.manual_control_guidance.asked_entries().size(),str(lit.fetch).left(200)])
+	await saved("held by its screws")
+
+## Neither Unhook, bar nor pump lets it go, and each says why.
+func kept(words: String) -> void:
+	await aim("unhook:",eyes,beside())
+	expect(shown().contains(words) and game.targeting.offered_key.is_empty(),"its hook stays on: "+shown().replace("\n"," / "))
+	await driver.tap(KEY_E);await frames(4)
+	expect(hoist.load_uid==uid,"E lets nothing go")
+	if BASE=="chest_base":expect(game.equipment.get_equipment("chest_lift").action_error("up")==words,"nor does the lift take the chest up from under it: "+game.equipment.get_equipment("chest_lift").action_error("up"))
+	for control in [["push",bar],["pump",handle]]:
+		await aim(control[0],control[1],behind());expect(shown().contains(words),"nor does %s: %s"%[control[0],shown().replace("\n"," / ")])
+
+## Out of the pocket and into its hole, past the hook that holds the part.
+func screw(sid: String) -> void:
+	var kind: String=game.model.slot_definition(BASE,sid).accepts
+	expect((await cue()).fetch.any(func(found):return found.get("bin","")==kind),"its drawer glows: "+kind)
+	expect(not game.model.transfer(kind,"bin","pocket").is_empty(),"one "+kind+" in the pocket")
+	await frames(4)
+	expect((await cue()).place.any(func(found):return found.get("sid","")==sid),"with it in hand the hole glows: "+sid)
+	var point: Vector3=game.components.slot_point(BASE,sid);var seen:=false;var told: Array=[]
+	for feet in round_about(point):
+		await driver.stage_aim("at "+sid,point,feet);await frames(3)
+		seen=game.target.get("type","")=="component" and game.target.get("sid","")==sid and game.automation.access_error().is_empty()
+		if seen:break
+		if not told.has(shown()):told.append(shown())
+	expect(seen,"%s is in sight and in reach past the hook: %s"%[sid,str(told)])
+	driver.click();await frames(4)
+	expect(not str(game.model.assemblies[BASE].slots[sid]).is_empty(),"a click screws it in: "+game.hud.toast_label.text)
+
+## Floor to stand on near a hole, clear of everything, the nearest first.
+func round_about(point: Vector3) -> Array:
+	var space: PhysicsDirectSpaceState3D=game.get_world_3d().direct_space_state;var found: Array=[]
+	var body:=PhysicsShapeQueryParameters3D.new();body.shape=CapsuleShape3D.new();body.shape.radius=.3;body.shape.height=1.7;body.collision_mask=PhysicsLayers.WORLD
+	for out in [.6,.8,1.0,1.25,1.5]:
+		for turn in 16:
+			var over: Vector3=point+Vector3.BACK.rotated(Vector3.UP,turn*TAU/16)*out
+			var floor:=space.intersect_ray(PhysicsRayQueryParameters3D.create(over+Vector3.UP*.3,over+Vector3.DOWN*3.5,PhysicsLayers.WORLD))
+			if floor.is_empty() or floor.normal.y<.9:continue
+			var feet: Vector3=floor.position+Vector3.UP*.05;body.transform=Transform3D(Basis.IDENTITY,feet+Vector3.UP*.9)
+			if space.intersect_shape(body,1).is_empty() and point.y-feet.y<2.3:found.append(feet)
+	return found
+
 func saved(what: String) -> void:
 	var path:="user://chest-hoist-%d.json"%OS.get_process_id()
 	var error: String=RoundTrip.Save.new(game,path).write(game.save.snapshot())

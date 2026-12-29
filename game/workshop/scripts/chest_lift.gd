@@ -343,6 +343,9 @@ func _in_the_way(run: int) -> String:
 	if _at_stop(run):return ""
 	if run < 0 and _base_at() == BED and not game.model.milestone(BASE,"floored"):return FINISH_FIRST
 	if run > 0 and _under_hook():return Refusal.crane(Refusal.RAISE_CRANE)
+	var hoist = game.equipment.get_equipment("floor_hoist")
+	var kept: String = hoist.keeps(BASE) if hoist != null else ""
+	if not kept.is_empty():return kept
 	var next := move_toward(height,float(data.head[1 if run > 0 else 0]),CLEAR)
 	var meet: float = data.meet
 	var error := _on_plate() if run < 0 else ""
