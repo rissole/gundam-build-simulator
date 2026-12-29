@@ -201,6 +201,11 @@ func work_to(place: Dictionary, stage: String) -> String:
 	var at: Dictionary = _walk.current()
 	if at.is_empty() or _walk._number(at) != number or int(at.index) < row:
 		return "%s: the work stopped at %s, not at objective %d of \"%s\". %s" % [place.id,_walk.label(at) if not at.is_empty() else "the end",row,place.page,_walk.faults]
+	if place.get("shelved",false):
+		var error: String = _walk._sent_home(at.step.owner)
+		if not error.is_empty():return error
+		await physics_frame
+		if not game.equipment.get_equipment("eye_drive").stored():return "No eye on the shelf"
 	if place.get("hung",false):
 		var owner := str(at.step.owner)
 		var error: String = game.automation.suspend_at_station(owner,game.runtime.definition(owner).only_station)
@@ -255,7 +260,21 @@ func take(place: Dictionary, stage: String) -> void:
 		"manual":game.hud.browser.open_browser()
 		"paused":game.set_paused(true)
 		"stages":game.hud.stage_picker.open_picker(false)
+	# Compare frames of the same test without advancing the manual between views.
+	var drive: Node = game.equipment.get_equipment("eye_drive") if place.has("camera_cycle") else null
+	var saved := {}
+	if drive!=null:
+		saved = drive.capture()
+		var problem: String = drive.request("run:head_eye")
+		if not problem.is_empty():skip(place,problem);return
+		game.set_physics_process(false)
+		drive.physics(float(place.camera_cycle))
+		game._update_target()
+		game.hud.refresh()
+		row.meets = meets()
+		row.prompt = prompt()
 	if check:
+		if drive!=null:drive.apply(saved)
 		if block != null:block.free()
 		taken += 1
 		print("CHECK\t",place.id,"\t",row.standing,"\t",row.meets,"\t",row.held,"\t",row.prompt)
@@ -289,6 +308,7 @@ func take(place: Dictionary, stage: String) -> void:
 	if picture == null or picture.is_empty():fail("No picture for "+place.id);return
 	if picture.get_size() != SIZE:fail("Picture is "+str(picture.get_size())+", not "+str(SIZE));return
 	picture.save_png(out.path_join(place.id+".png"))
+	if drive!=null:drive.apply(saved)
 	var rid := root.get_viewport_rid()
 	for kind in [["view",RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE],["shadow",RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW]]:
 		row[kind[0]] = {

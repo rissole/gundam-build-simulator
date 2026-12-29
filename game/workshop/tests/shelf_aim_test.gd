@@ -57,7 +57,7 @@ func card_aim() -> void:
 		if game.target.get("kind","")!=kind or game.targeting.offered_key!=key:
 			missed.append([kind,game.target.get("kind","")])
 	var stocked := {"foot_1":52,"foot_2":112,"hip_1":39,"hip_2":17,"limbs_torso":39,"head":25,
-		"leg_drives":83,"core_works":70,"core_shell":47,"legs":25,"chest":127,"fasteners":33,"booster_engines":76}
+		"leg_drives":83,"core_works":70,"core_shell":47,"legs":25,"chest":127+77+42,"fasteners":33,"booster_engines":76}
 	expect(totals==stocked and missed.is_empty(),"First aim at each stocked card: %s missed %s"%[totals,missed.slice(0,10)])
 
 func shelf_aim(sections: Array) -> Dictionary:

@@ -221,10 +221,13 @@ def bake(prefix, check):
     for task in layout['crane']['tasks'].values():
         if task.get('payload') != 'assembly' and task.get('sign', True) and task.get('rack_contacts'):
             plates.add(task['title'].upper())
+    # A finished build's own deck has no card (part_storage.gd _rest).
+    bare = {build.get('finished_rest') for path in ASSETS.glob('**/*-build.json')
+            for build in json.loads(path.read_text()).get('builds', [])}
     for column in hall['columns'] + hall['end_bays'] + workshop['orientation']['columns']:
         if column['label']:
             enamel.add(column['label'])
-        for family in column['families'] + list(column.get('rests', {}).values()):
+        for family in column['families'] + [rest for rest in column.get('rests', {}).values() if rest not in bare]:
             if family:
                 wide = column['type'] == 'd' or (column['type'] == 'c' and column['section'] in hall['furniture']['sections'])
                 orders[column['section']][family] = 300 if wide else 90 if column['type'] == 'g' else 120 if column['type'] in ('h', 'w', 'f') else 200

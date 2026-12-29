@@ -403,9 +403,10 @@ func held_item() -> String:
 	var held: Array = uids_at("held")
 	return held[0] if not held.is_empty() else ""
 
-## Made on one machine only, a build is just its first piece until a second is on.
+## A dedicated machine or drawer supplies just the first piece until a second is on.
 func bare_piece(id: String) -> bool:
-	return definitions.assemblies.get(assemblies[id].definition,{}).has("only_station") and assemblies[id].history.is_empty() and assemblies[id].slots.values().filter(func(uid):return not uid.is_empty()).size()==1
+	var spec: Dictionary = definitions.assemblies.get(assemblies[id].definition,{})
+	return (spec.has("only_station") or spec.get("drawer_root",false)) and assemblies[id].history.is_empty() and assemblies[id].slots.values().filter(func(uid):return not uid.is_empty()).size()==1
 
 func hands_occupied() -> bool:
 	return not held_item().is_empty() or assemblies.values().any(func(a):return a.location == "held")

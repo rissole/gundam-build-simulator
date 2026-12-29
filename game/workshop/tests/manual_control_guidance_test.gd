@@ -240,7 +240,20 @@ func run() -> void:
 	var shape=CollisionShape3D.new();shape.shape=BoxShape3D.new();blocker.add_child(shape)
 	await frames(2)
 	cue.update();expect(cue.visible_controls==[node],"A control behind a real physics obstruction keeps its cue")
+	control.guide_grip=true
+	node.scale=Vector3.ONE*.2
+	cue.update()
+	expect(cue.visible_controls.is_empty(),"The same obstruction leaves a guided grip dark")
 	blocker.queue_free();await frames(2);cue.update()
+	var edge: Line2D=cue.outlines[0].grip_edge
+	expect(edge!=null and edge.is_visible_in_tree() and edge.width>=1.0 and Geometry2D.is_point_in_polygon(game.camera.unproject_position(control.point),edge.points) and not contour.visible,"A small reachable grip has a screen edge around its centre without a face tint")
+	game.camera.position.z=1;cue.update()
+	expect(cue.visible_controls.is_empty() and edge!=null and not edge.visible,"Stepping out of reach clears the edge")
+	game.camera.position.z=0
+	control.erase("guide_grip")
+	node.scale=Vector3.ONE
+	cue.update()
+	expect(contour.visible and edge!=null and not edge.visible,"The same outline returns to its mesh for an ordinary control")
 	game.desktop_input.held={"controller":machine,"action":control.action};cue.update()
 	expect(cue.visible_controls.is_empty(),"The cue rests while E holds its control")
 	game.desktop_input.held={};cue.update()

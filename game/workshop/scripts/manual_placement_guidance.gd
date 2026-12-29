@@ -173,6 +173,10 @@ func _places() -> Array[Dictionary]:
 	if step.is_empty() or game.manual_progress.status(str(step.owner),int(step.page))=="locked":return result
 	var owner := str(step.owner)
 	var held_build: String = game.held_build()
+	if current_objective(step).get("command")=="shelve":
+		return _back() if game.model.hands_occupied() else _lying(owner)
+	if not held_build.is_empty() and game.get("builds") is Dictionary and game.builds.get(held_build,{}).has("finished_rest") and game.components.finished_rest(held_build)!=null:
+		return _back()
 	var taken := machine_load(step)
 	if not taken.is_empty():
 		if held_build==taken.build and game.station_error(taken.station,taken.build).is_empty():result.append(taken)
@@ -295,7 +299,7 @@ func _back() -> Array[Dictionary]:
 	# The next of two alike goes on its own place beside the lit one (the crossover pipes' rests).
 	if held!=owner and game.model.assemblies[held].definition==game.model.assemblies[owner].definition and game.runtime.definition(held).has("only_station") and not _waits(owner):
 		station = _free_station(held)
-	if station.is_empty() and game.components.home_full(held):
+	if station.is_empty() and game.components.home_full(held) and not (held==_moved and _waits(owner)):
 		# Only what waits for a bench itself needs one kept free.
 		var wanted := _free_station(owner) if _waits(owner) else ""
 		var bench := _bench_of(owner)
@@ -708,6 +712,7 @@ func _clears_stand(build: String) -> String:
 	var best_score := INF
 	for id in game.builds:
 		if id==build or not benches.has(_bench_of(id)):continue
+		if game.get("equipment") is EquipmentRegistry and not game.equipment.busy_reason("build:"+id).is_empty():continue
 		var score: float = game.camera.global_position.distance_to(game.bodies[id].global_position)
 		if game.model.assemblies[id].slots.values().any(func(uid):return str(uid).is_empty()):score += 1000
 		if game.components.home_full(id):score += 2000
@@ -1032,9 +1037,12 @@ func _show_assembly(placement: Dictionary, glow: ShaderMaterial) -> void:
 			preview.set_meta("body_visual",piece.visual)
 			assembly_ghost.add_child(preview)
 		assembly_signature = key
+	var body: Node3D = game.assembly_node(build)
 	for child in assembly_ghost.get_children():
 		var visual = child.get_meta("body_visual")
 		child.visible = is_instance_valid(visual) and visual.visible
+		# A drive can move a part without replacing its mesh.
+		if child.visible and visual.get_parent()==body:child.transform = visual.transform
 		child.material_override = glow
 	if placement.has("pickup"):assembly_ghost.global_transform = game.assembly_node(build).global_transform
 	elif placement.has("home"):assembly_ghost.global_transform = game.components.set_down_pose(build)

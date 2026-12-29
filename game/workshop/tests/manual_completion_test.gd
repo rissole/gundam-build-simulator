@@ -228,6 +228,10 @@ func run() -> void:
 	var pump=machine(preload("res://scripts/pump_drive.gd"),"pump_drive")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("pump"):pump.pumps[owner]={"made":{"spin":true,"lock":true,"invert":true}}
+	var eye=machine(preload("res://scripts/eye_drive.gd"),"eye_drive")
+	for cmd in eye.LABELS:eye.made[cmd]=true
+	var finder=machine(preload("res://scripts/range_drive.gd"),"range_drive")
+	for cmd in finder.LABELS:finder.made[cmd]=true
 	var latch=machine(preload("res://scripts/mount_latch.gd"),"mount_latch")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("latch"):latch.mounts[owner]={"made":{"pull":true,"push":true,"test":true,"free":true,"shut":true}}
