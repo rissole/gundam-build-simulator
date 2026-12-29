@@ -9,12 +9,12 @@ TITLE = "Cockpit mount"
 ABOVE, ASIDE = ([.7, .9, .5], [0, 1, 0]), ([1, .55, .5], [0, 1, 0])
 PAGES = [
     ("Mount base", ["base"], "Hang a mount base on stand C and tap in both pins.", ABOVE),
-    ("Rubber", ["rubber"], "Stack three rubber pads on the stub and set the dust skirt round them.", ABOVE),
+    ("Rubber", ["rubber"], "Stack three rubber pads in the middle of the mount base, then set the dust skirt round them.", ABOVE),
     ("Latch body", ["body", "centre", "click"], "Lower the latch body over the pins. Screw in the centre bolt, then drop in the click spring and ball.", ABOVE),
     ("Slide and jaws", ["slide", "jaws"], "Push the cam slide in from the side. Drop both jaws on it and pin them.", ASIDE),
-    ("Flag and end cap", ["flag", "cap"], "Push on the red sleeve and both springs, then screw the end cap over them.", ASIDE),
-    ("Pull ring", ["ring", "try"], "Pin on the pull ring. Pull it until it clicks, then push it back in.", ASIDE),
-    ("Guide cone", ["cone", "stud"], "Screw on the guide cone. Press in the test stud, lift the mount with it, then pull the ring.", ABOVE),
+    ("Flag and end cap", ["flag", "cap"], "Push on the flag sleeve and both springs, then screw the end cap over them.", ASIDE),
+    ("Pull ring", ["ring", "try"], "Pin on the pull ring. Pull it right out, then push it back in.", ASIDE),
+    ("Guide cone", ["cone", "stud"], "Screw on the guide cone. Press in the test stud and lift the mount with it, then pull the ring out and push it back in.", ABOVE),
 ]
 # The design's pages without pieces are worked by hand: what the player does, in order.
 WORK = {"try": ["pull", "push"], "stud": ["test", "free", "shut"]}

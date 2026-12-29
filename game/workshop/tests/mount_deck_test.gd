@@ -46,6 +46,7 @@ func down_on_deck(id: String, n: int) -> bool:
 	expect(seen,id+": its place is in sight and in reach: "+shown())
 	if not seen:return false
 	await caught_up(game.bodies[id])
+	if n == 1:await elsewhere(id)
 	click()
 	await frames(4)
 	expect(filled(BASE,sid) and game.model.assemblies[id].parent == BASE,id+": a click sets it down "+toast())
@@ -55,6 +56,22 @@ func down_on_deck(id: String, n: int) -> bool:
 		if not filled(BASE,piece):return false
 	expect(page_done(BASE,page),"the page is done: "+game.runtime.definition(BASE).manual[page].title)
 	return page_done(BASE,page)
+
+## The places of the later mounts aren't for this one: said without naming what the hands hold.
+func elsewhere(id: String) -> void:
+	var feet := stand
+	var point: Vector3 = game.components.slot_point(BASE,"mount_2")
+	if await aim_from_floor("on the chest's floor, at another mount's place",func():return point,func():return target().get("mount","") == "mount_2"):
+		await caught_up(game.bodies[id])
+		var said := shown()
+		game.hud.toast_time = 0
+		click()
+		await frames(4)
+		expect("Wrong place" in said and toast() == "Wrong place" and at(id) == "held","another mount's place refuses it in two words: '"+said.replace("\n"," | ")+"' '"+toast()+"'")
+	else:expect(false,"another mount's place can be aimed at")
+	stand = feet
+	await aim("on the chest's floor, at the mount's own place",game.components.slot_point(BASE,"mount_1"),feet)
+	await caught_up(game.bodies[id])
 
 func swapped() -> bool:
 	var drawer: Node3D = game.components.drawer_of(NEXT)

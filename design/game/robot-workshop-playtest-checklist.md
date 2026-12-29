@@ -628,7 +628,7 @@ All items: **Load** "Cockpit mounts" (`./play.command -- --stage=chest_mounts`).
 
 - [ ] **Go to** COCKPIT MOUNTS · STEP 1 OF 32, "Mount base": it shows as soon as the stage loads. The base lies in a drawer of aisle 6. **Judge:** did the glow bring you to that drawer without help?
 - [ ] **Go to** STEP 4 OF 32, "Slide and jaws". **Judge:** can you see into the latch well enough to know where each jaw goes?
-- [ ] **Go to** STEP 6 OF 32, "Pull ring": pull until it clicks, then push. **Judge:** does the ring feel like a spring latch?
+- [ ] **Go to** STEP 6 OF 32, "Pull ring": pull the ring right out, then push it in. **Judge:** do the arrowheads make plain which way it goes and when it is out?
 - [ ] **Go to** STEP 7 OF 32, "Guide cone": press the test stud in and lift. **Judge:** is it plain that the stud is caught, and that the ring lets it go?
 - [ ] **Go to** STEP 9 OF 32, "Mount base", the second mount. **Judge:** did you notice the finished mount beside it, and would you rather swap or build?
 
@@ -636,6 +636,11 @@ New text, to object to in play: stage and chapter "Cockpit mounts", "Build and t
 chest's floor."; every title and goal in `PAGES` and `PLACES` of `game/workshop/tools/chest_mounts.py`, such as "Slide and jaws", "Rear right mount",
 "Carry the mount to the chest's floor and screw it down."; names "Cockpit mount", "Finished mount", "Pull ring", "Test stud"; refusals "Pull the ring",
 "Push the ring in", "Finish the mount".
+
+Review changes (30 December): another mount's place now says "Wrong place" to hands that hold a mount (was "Cockpit mount first"), and so does any
+place that waits for one more of the part in hand. "red sleeve" is "flag sleeve" as on its drawer; "on the stub" is "in the middle of the mount base";
+"Pull it until it clicks" is "Pull it right out"; the guide cone's page ends with "and push it back in". A Swap that can't be finished puts all back
+and says what is missing ("M8 × 25 screw missing"). Open for you: the finished mounts are carried 26 to 28 m from the stand to the chest, four times.
 
 ## Power core shell — 2026-12-26
 

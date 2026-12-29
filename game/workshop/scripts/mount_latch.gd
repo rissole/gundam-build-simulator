@@ -9,6 +9,7 @@ const RigTarget = preload("res://scripts/rig_target.gd")
 const RigKit = preload("res://scripts/rig_kit.gd")
 const Marker = preload("res://scripts/manual_cue_marker.gd")
 const FinishedCopy = preload("res://scripts/finished_copy.gd")
+const Jacket = preload("res://scripts/chamber_build.gd")
 const LABELS = {"pull":"Pull the yellow ring","push":"Push the yellow ring in","test":"Press in the test stud and lift the mount",
 	"free":"Pull the yellow ring","shut":"Push the yellow ring in"}
 ## A manual command -> what the hand does for it.
@@ -30,6 +31,9 @@ const LIFT := .05
 const PIXELS = {"ring":70.0,"stud":190.0,"lift":110.0}
 const SOCKET := Vector3(.17,.05,.05)
 const SHOWN := Vector3(-.16,.065,.03)
+## The ring's 14 mm hardly show from in front of the bench: arrowheads before it show which way it goes,
+## so far out from its seat, so far apart and so large.
+const HEADS := {"from":.055,"apart":.022,"count":3,"size":.42}
 const FACING := Basis(Vector3(0,0,1),Vector3(0,1,0),Vector3(-1,0,0))
 var mounts := {}
 var pieces := {}
@@ -41,6 +45,7 @@ var _shape := ""
 var socket: Node3D
 var stud: MeshInstance3D
 var copy: MeshInstance3D
+var head: MeshInstance3D
 var _bench := Vector3.ZERO
 
 func setup(workshop: Node) -> void:
@@ -49,6 +54,8 @@ func setup(workshop: Node) -> void:
 	ghost = RigTarget.new(game.runtime)
 	ghost.name = "LatchTarget"
 	add_child(ghost)
+	head = Jacket.arrowhead()
+	add_child(head)
 	for id in game.model.assemblies:
 		var d: Dictionary = game.runtime.definition(id)
 		if not d.has("latch"):continue
@@ -174,8 +181,8 @@ func request(action: String) -> String:
 	var error := action_error(action)
 	if error.is_empty() and action.begins_with("swap:"):
 		var id := action.get_slice(":",1)
-		FinishedCopy.new(game).complete(id)
-		_finish(id)
+		error = FinishedCopy.new(game).complete(id)
+		if error.is_empty():_finish(id)
 	return error
 
 func drag(action: String, motion: Vector2, reset := false) -> void:
@@ -364,9 +371,16 @@ func _follow() -> void:
 			for seat in ["slide","flag","ring"]:
 				var piece := _mesh(guided,pieces[seat][0])
 				if piece != null:parts.append({"node":piece,"pose":_pose(guided,pieces[seat][0],1.0 if shape in ["pull","free"] else 0.0)})
+			parts.append_array(_heads(shape in ["pull","free"]))
 		ghost.show_parts(parts,guided+"/"+shape)
 	_colour()
 	ghost.global_transform = game.stations[stand].global_transform*game.station_hold(guided)
+
+## In front of the ring, one after the other, along the way it is pulled or pushed.
+func _heads(outward: bool) -> Array:
+	var seat: Vector3 = game.runtime.local_slot_pose(guided,pieces.ring[0],false).origin
+	var way := Basis.from_scale(Vector3.ONE*HEADS.size) if outward else Basis(Vector3.UP,PI)*Basis.from_scale(Vector3.ONE*HEADS.size)
+	return range(HEADS.count).map(func(i):return {"node":head,"pose":Transform3D(way,seat+Vector3.RIGHT*(HEADS.from+HEADS.apart*i))})
 
 ## Green as soon as letting go will do.
 func _colour() -> void:

@@ -350,6 +350,7 @@
  "state_test": 1.1,
  "supported_model_test": 1.4,
  "swap_hands_chamber_test": 60.0,
+ "swap_hands_mount_test": 60.0,
  "swap_hands_test": 60.0,
  "targeting_candidates_test": 1.1,
  "test_band_parts": 7.8,

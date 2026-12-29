@@ -2191,6 +2191,135 @@
    ]
   },
   {
+   "id": "mount-drawer",
+   "title": "The drawer of the first mount's base, lit, from the aisle",
+   "stage": "chest_mounts",
+   "page": "Mount base",
+   "row": 0,
+   "feet": [
+    -10.0,
+    0,
+    -11.7
+   ],
+   "look": [
+    -11.53,
+    1.1,
+    -12.4
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "mount-ring-pull",
+   "title": "The pull ring on, to be pulled, as the player stands",
+   "stage": "chest_mounts",
+   "page": "Pull ring",
+   "row": 2,
+   "by": "chest_mount_1",
+   "feet": [
+    0,
+    0,
+    1.15
+   ],
+   "look": [
+    0,
+    -0.02,
+    0
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "mount-ring-open",
+   "title": "The pull ring out, to be pushed in, as the player stands",
+   "stage": "chest_mounts",
+   "page": "Pull ring",
+   "row": 3,
+   "by": "chest_mount_1",
+   "feet": [
+    0,
+    0,
+    1.15
+   ],
+   "look": [
+    0,
+    -0.02,
+    0
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "mount-stud-ready",
+   "title": "The test stud in its socket beside the mount, as the player stands",
+   "stage": "chest_mounts",
+   "page": "Guide cone",
+   "row": 2,
+   "by": "chest_mount_1",
+   "feet": [
+    0.1,
+    0,
+    1.15
+   ],
+   "look": [
+    0.1,
+    -0.2,
+    0
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "mount-swap",
+   "title": "The second mount's bare base with the finished one beside it to swap for",
+   "stage": "chest_mounts",
+   "page": "Mount base",
+   "of": "chest_mount_2",
+   "row": 0,
+   "hang": "chest_mount_2",
+   "by": "chest_mount_2",
+   "feet": [
+    -0.05,
+    0,
+    1.15
+   ],
+   "look": [
+    -0.16,
+    -0.45,
+    0.03
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "mount-places",
+   "title": "A finished mount in the hands at the chest's floor, its place glowing",
+   "stage": "chest_mounts",
+   "page": "Rear right mount",
+   "row": 0,
+   "first": [
+    {
+     "feet": [
+      18.65,
+      0,
+      5.55
+     ],
+     "look": [
+      18.65,
+      1.31,
+      4.44
+     ],
+     "press": "E"
+    }
+   ],
+   "feet": [
+    -4.9,
+    0,
+    11.6
+   ],
+   "look": [
+    -6.58,
+    -0.3,
+    10.7
+   ],
+   "hud": "play"
+  },
+  {
    "id": "core-shell-bench",
    "title": "Core shell: the heavy module rig as the player comes up to it",
    "stage": "core_shell",

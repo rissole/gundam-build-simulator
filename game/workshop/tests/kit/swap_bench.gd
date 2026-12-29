@@ -70,7 +70,8 @@ func unrelated(rig: Node, feet: Callable, wanted: Dictionary) -> void:
 	await press()
 	expect(state() == before and key_line().is_empty() and not shown().is_empty(),"E isn't offered, and pressed all the same it moves nothing")
 	await loads("refused with full hands")
-	driver.tap(KEY_Q)
+	# Back in stock: dropped here it could lie before the copy.
+	game.components.drop(true)
 	await frames(6)
 
 ## One slot stays shut, which nothing asked beforehand knows of.
@@ -96,7 +97,7 @@ func beside_it(rig: Node, feet: Callable, wanted: Dictionary) -> void:
 	expect(toast().is_empty() and _still().is_empty() and game.model.integrity_errors().is_empty(),"small pieces go in with a "+kind+" in the hands: '"+toast()+"'")
 	expect(game.model.items.get(game.model.held_item(),{}).get("kind","") == kind and is_instance_valid(game.components.held_body),"which stays in them")
 	await loads("swapped with full hands")
-	driver.tap(KEY_Q)
+	game.components.drop(true)
 	await frames(6)
 
 func with_its_own(rig: Node, feet: Callable, wanted: Dictionary) -> void:
