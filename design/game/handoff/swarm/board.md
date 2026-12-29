@@ -16,7 +16,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | Bone box and forged elbow (`059e5ebb`): fresh review | Reviewer | `RV3` (detached) | Read only |
 | AM2 tray, frame again, cooler pump, cooler core: four briefs ready, held; no lead until the user answers. Then the hand, whose briefs need `swarm/A11` merged in | Modelling, then Astra | `AM2`, `swarm/AM2` `dce7b476` | Its own files in `models/arms/` |
 | AM3 pauldron: armour refused on looks, correction run 07a2 going; then frame and drum briefs, no new launches (third lead) | Modelling, then Astra | `AM3`, `swarm/AM3` | Its own files in `models/arms/` |
-| RM1 arm mast: tower and head accepted (`9849de1f`), stands running since 11:09 (third lead) | Rig designer, then Astra | `RM1`, `swarm/RM1` | `models/rigs/arm-mast/` |
+| Arm mast, nine models finished (`714f83e5`): fresh review | Reviewer | `RV4` (detached) | Read only |
+| RM2 the mast's open parts: glove, elbow hold, arm cart, then hoses; design and briefs, no launches | Rig designer | `RM1`, `swarm/RM1` | `models/rigs/arm-mast/`, `mast*.md` |
 | A16 wrist ball and boot data, deeper boot folds. The branch also holds the finished roll motor fixes (`6fa06403`); one fresh review covers both | Build Sequence | `RV2`, `swarm/A12` | `wrist` design files, `wram.md` |
 | AM4 shells: gauntlet (12a) and upper shells (12b) ready to launch, held; no lead until the user answers | Modelling, then Astra | `AM4`, `swarm/AM4` `680dcdcc` | Motion test kept in `game/workshop/verification/am4-motion/` (git-ignored) |
 | A13 arm hose bends, cuts and clearances (question 7) | Build Sequence | `A10`, `swarm/A11` | The lines' files in `design/arms/parts/` |
