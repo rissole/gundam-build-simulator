@@ -5,7 +5,12 @@
     {"cues": ["bone.3"], "title": "Side plates", "goal": "Slide the side plates right. Drive the cross pins down.", "figure": false},
     {"cues": ["lines.1"], "title": "Gland return", "goal": "Press the return grommet down.", "figure": false},
     {"cues": ["bone.4"], "title": "Front plate", "goal": "Slide the front plate right and tighten the screws.", "figure": false},
-    {"cues": ["bone.5"], "title": "Plate edges", "goal": "Turn the cradle wheel clockwise to each lock and tighten the edge screws.", "figure": false}
+    {"cues": ["bone.5"], "title": "Plate edges", "goal": "Turn the cradle wheel clockwise to each lock and tighten the edge screws.", "figure": false},
+    {"cues": ["bone.6"], "title": "Foot flange", "goal": "Slide the flange right, tighten the screws and drive the pins down.", "figure": false},
+    {"cues": ["bone.7"], "title": "Motor lugs", "goal": "Hook each lug up and tighten the screws.", "figure": false},
+    {"cues": ["bone.8"], "title": "Bushes and motor pins", "goal": "Press the bushes, motor pins and rings down.", "figure": false},
+    {"cues": ["bone.9"], "title": "Ball", "goal": "Hoist each half over the key and pins. Wind the nut right and fit the pole cap.", "figure": false},
+    {"cues": ["bone.10"], "title": "Lifting lugs", "goal": "Hook both lifting lugs up and tighten the screws.", "figure": false}
   ]}, "arm_mast": {"title": "Arm mast", "pages": [
     {"cues": ["dock"], "title": "Upper bone", "goal": "Push the loaded cart to the mast.", "figure": false},
     {"cues": ["jaws"], "title": "Shoulder ball", "goal": "Pull the jaw handle down to lock the ball.", "figure": false},

@@ -4,7 +4,7 @@ extends Node3D
 const Shape = preload("res://scripts/rig_kit_shape.gd")
 const Kit = preload("res://scripts/rig_kit.gd")
 const Hold = preload("res://scripts/equipment_button.gd")
-const LIMIT = 45
+const LIMIT = 106
 const HOME = {"count":0,"held":false,"stroke":0.0,"turn":0.0}
 # Left side, rear, right side, front. Keep each pair on its own face.
 const EDGES = [37,38,41,42,39,40,43,44]
@@ -99,6 +99,11 @@ func build(owner_mast: Node) -> void:
 	wheel = mast.kit.parts.cradle.grip
 
 func _home(i: int, small: int) -> Vector3:
+	if i in [86,91]:return Vector3(19.35,1.67,-1.22 if i==86 else -1.79)
+	if i==45:return Vector3(19.35,.38,-2.52)
+	if i in [56,57,58]:return Vector3(19.35,.69,-2.32-(i-56)*.35)
+	if i in [96,97]:return Vector3(19.35,.81,-1.05-(i-96)*.24)
+	if i in [87,92,93,95]:return Vector3(19.35,.16,-2.28-.235*[87,92,93,95].find(i))
 	if i==1:return Vector3(19.37,1.12,-2.75)
 	if i in [8,13,14,24]:return Vector3(19.23,.35+.18*[8,13,14,24].find(i),-1.55)
 	if i in [0,9,10,11,12]:return Vector3(19.23,1.08,-1.1-.19*[0,9,10,11,12].find(i))
@@ -111,6 +116,11 @@ func _fixture() -> void:
 	for y in [.31,.49,.67,.85]:
 		frame.box(Transform3D(Basis.IDENTITY,Vector3(19.35,y,-1.55)),Vector3(.68,.04,1.27),"slate")
 	frame.box(Transform3D(Basis.IDENTITY,Vector3(19.35,.97,-2.75)),Vector3(.68,.04,1.02),"slate")
+	for y in [.04,.32,.53]:
+		frame.box(Transform3D(Basis.IDENTITY,Vector3(19.35,y,-2.68)),Vector3(.68,.04,1.12),"slate")
+	for z in [-.94,-2.07]:
+		for x in [19.03,19.67]:frame.rod(Vector3(x,0,z),Vector3(x,1.32,z),.025,"slate")
+	frame.box(Transform3D(Basis.IDENTITY,Vector3(19.35,1.31,-1.51)),Vector3(.72,.04,1.16),"slate")
 	for n in 8:
 		frame.box(Transform3D(Basis.IDENTITY,Vector3(-7.565,.235+n*.102,-20.25)),Vector3(.29,.012,1.46),"slate")
 	frame.rod(Vector3(19.6,0,-2.75),Vector3(19.6,2.55,-2.75),.075,"slate")
@@ -122,7 +132,7 @@ func _fixture() -> void:
 	solid.position = Vector3(19.35,.63,-2.07)
 	add_child(jib)
 	var boom := Shape.new()
-	boom.box(Transform3D(Basis.IDENTITY,Vector3(1.07,0,0)),Vector3(2.3,.14,.11),"yellow")
+	boom.box(Transform3D(Basis.IDENTITY,Vector3(1.25,0,0)),Vector3(2.66,.14,.11),"yellow")
 	boom.commit(jib,"Jib")
 	var block := Shape.new()
 	block.box(Transform3D.IDENTITY,Vector3(.19,.23,.19),"gunmetal")
@@ -151,6 +161,7 @@ func restore(data: Dictionary) -> void:
 
 func _stock(r: Dictionary) -> void:
 	var basis := Basis(Vector3.RIGHT,PI/2)
+	if r.part=="AR-159":basis = Basis.IDENTITY
 	if r.part in ["AR-156","AR-157"]:basis = Basis(Vector3.FORWARD,PI/2)*basis
 	r.mesh.global_transform = Transform3D(basis,r.home-basis*r.at)*r.seat
 
@@ -177,7 +188,7 @@ func update() -> void:
 	for i in count:
 		var r: Dictionary = rows[i]
 		r.mesh.global_transform = _seat(r)*r.seat
-	hub.visible = count<LIMIT
+	hub.visible = count<45
 	jib.visible = false
 	if not building():
 		g.cue = ""
@@ -219,12 +230,19 @@ func follow() -> void:
 		var basis: Basis = mast.game.player.global_basis*Basis(Vector3.RIGHT,PI/2)
 		r.mesh.global_transform = Transform3D(basis,eye*Vector3(.34,-.31,-.85)-basis*r.at)*r.seat
 	else:
-		r.mesh.global_transform = seat.translated_local(offset.limit_length(.16)*(1-stroke))*r.seat
+		var pose := seat.translated_local(offset*(1-stroke))
+		if verb() in ["Tighten","Wind"]:
+			var spin := Basis(offset.normalized(),TAU*(stroke-1)*2)
+			pose = pose*Transform3D(spin,r.at-spin*r.at)
+		r.mesh.global_transform = pose*r.seat
 
 func verb() -> String:
 	var r := current()
 	if r.has("heavy"):return "Hoist"
-	if r.part.begins_with("H-"):return "Tighten"
+	if r.part in ["AR-160","AR-161","AR-169"]:return "Hook"
+	if r.part in ["AR-162","AR-163","R-40"]:return "Press"
+	if r.part=="AR-167":return "Wind"
+	if r.part.begins_with("C-") or r.part.begins_with("H-"):return "Tighten"
 	if r.part.begins_with("D-"):return "Drive"
 	if r.page=="bone.2":return "Slot"
 	if r.part=="AR-351":return "Press"
@@ -259,9 +277,11 @@ func _hold(down: bool, _delta: float) -> void:
 
 func drag(_action: String, mouse: Vector2, reset := false) -> void:
 	if not dragging or reset:return
-	var push := mouse.x if verb() in ["Slide","Tighten"] else mouse.y
+	var push := mouse.x if verb() in ["Slide","Tighten","Wind"] else mouse.y
+	if verb()=="Hook":push = -mouse.y
 	var distance := 160.0
 	if verb()=="Hoist":distance = 560
+	if verb()=="Wind":distance = 360
 	if current().part=="D-08060":
 		# One motion event cannot pass both mallet stops.
 		if stroke<.5:push = minf(push,(.5-stroke)*distance)

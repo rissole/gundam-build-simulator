@@ -58,7 +58,8 @@ func fit(i: int) -> bool:
 	driver.key(KEY_E)
 	await frames(2)
 	var motion := InputEventMouseMotion.new()
-	motion.relative = Vector2(80,80)
+	var axis := Vector2.RIGHT if b.verb() in ["Tighten","Wind","Slide"] else (Vector2.UP if b.verb()=="Hook" else Vector2.DOWN)
+	motion.relative = axis*80
 	game.automation.send(motion)
 	await frames(1)
 	expect(b.stroke>0 and b.stroke<1,label+" part way "+_said(prompt()))
@@ -70,7 +71,7 @@ func fit(i: int) -> bool:
 		if not await aim("bone",label):return false
 		driver.key(KEY_E)
 		await frames(2)
-	motion.relative = Vector2(560,560)
+	motion.relative = axis*560
 	game.automation.send(motion)
 	await let_go()
 	await frames(2)
