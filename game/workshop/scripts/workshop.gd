@@ -382,7 +382,7 @@ func stock_primer() -> StandardMaterial3D:
 
 func _mesh(uid: String) -> MeshInstance3D:
 	var mesh = MeshInstance3D.new()
-	uid = source_uid(uid)
+	uid = resolve_source(uid) if source.has(uid) else source_uid(uid)
 	mesh.mesh = source[uid].mesh
 	mesh.set_meta("source_uid",uid)
 	# A registered detailed model replaces only the rendered mesh; source[uid]
@@ -511,7 +511,7 @@ func build_label(id: String) -> String:
 			var definition: Dictionary = model.definitions.assemblies[build.definition]
 			if model.bare_piece(id):return model.definitions.parts[definition.slots[definition.root_slot].accepts].title
 			# Its first piece's number is not its own.
-			if definition.has("only_station"):return build.label
+			if definition.has("only_station") or definition.get("drawer_root",false):return build.label
 			var family: String = definition.get("part_id",model.definitions.parts[definition.slots[definition.root_slot].accepts].family)
 			return family+" · "+build.get("label",definition.get("title",id))
 	if model.assemblies.has(id):return model.definitions.assemblies[model.assemblies[id].definition].get("title",id)
@@ -523,7 +523,9 @@ func default_parent_id() -> String:
 	return parents[0].id if not parents.is_empty() else ""
 
 func source_uid(uid: String) -> String:
-	var key: String = uid if source.has(uid) else model.source_uid(uid)
+	return resolve_source(model.source_uid(uid))
+
+func resolve_source(key: String) -> String:
 	# A drawer shows its baked card until a part or its manual picture is needed.
 	if source.get(key,{}).erase("deferred"):
 		source[key].mesh = preload("res://scripts/core_parts.gd").mesh(key)
@@ -546,6 +548,7 @@ func station_accepts(station: String, build: String) -> bool:
 	if node == null or not node.is_visible_in_tree():return false
 	# A build made on one machine only (the core shell) goes on no bench.
 	var only := str(runtime.definition(build).get("only_station",""))
+	if runtime.definition(build).get("workbench_stands",false) and station not in preload("res://scripts/build_stages.gd").CORE_STANDS:return false
 	if not only.is_empty() and not makes(station,build):return false
 	if node.has_meta("bench_span") and bool(node.get_meta("bench_span")) != bool(runtime.definition(build).get("bench_span",false)):return false
 	return not node.has_meta("accepts_builds") or build in node.get_meta("accepts_builds")
@@ -781,7 +784,7 @@ func _spawn_loose(uid: String, at_output: bool = false) -> void:
 	item.collision_layer = PhysicsLayers.LOOSE_PARTS
 	item.collision_mask = WORLD_MASK
 	add_child(item)
-	item.add_child(_mesh(uid))
+	item.add_child(_mesh(source_uid(uid)))
 	var profile: Array = model.definitions.parts[item.kind].get("collision_shapes",[])
 	var shape_index = 0
 	for entry in SolidHandling.authored_shapes(profile,source[source_uid(uid)].mesh.get_aabb()):

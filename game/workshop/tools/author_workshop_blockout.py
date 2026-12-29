@@ -573,6 +573,10 @@ def parts_hall():
         if column["type"] == "P" and column["families"][0]:
             # Panel fronts face source -Z. Turn them toward the aisle and lean back.
             out["rotations"][column["families"][0]] = wiring.get("rack_rotations", {}).get(column["families"][0], [out["panel_lean_degrees"],180,0])
+    # The completed eye stands above the sensors in the same aisle as its drawers.
+    sensors = next(c for c in out["columns"] if "HD-120" in c["families"])
+    assert sensors["families"][1] is None
+    sensors["rests"] = {"1": "HD-601"}
     shelved = core_storage.shelved() | chest_storage.shelved() | leg_engine_storage.shelved()
     shelved.update(core_storage.shelved(json.loads((ASSETS / "boosters/band.json").read_text()),author_band.BAYS))
     pumps = json.loads((ASSETS / "boosters/pump.json").read_text())

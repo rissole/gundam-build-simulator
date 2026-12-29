@@ -578,10 +578,12 @@ func _column(column: Dictionary, parent: Node3D = self) -> void:
 func _rest(frame: Node3D, family: String, level: float, width: float, section: String) -> void:
 	var deck := StaticBody3D.new()
 	deck.name = "Rest_"+by_family[family]
+	game.components.rests[family] = deck
 	deck.collision_layer = PhysicsLayers.WORLD
 	deck.position = Vector3(0,level,0)
 	frame.add_child(deck)
 	_collision(deck,Vector3(0,-.02,0),Vector3(width-.036,.04,.58))
+	if game.builds.values().any(func(build):return build.get("finished_rest","")==family):return
 	var clip := Vector3(0,-.06,.292)
 	_fit(section,"clip_200",frame.transform.translated_local(deck.position+clip))
 	_card(deck,section,family,clip+Kit.at("clip_200","Card").origin,.20)

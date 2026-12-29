@@ -164,6 +164,10 @@ func _places() -> Array[Dictionary]:
 	if step.is_empty() or game.manual_progress.status(str(step.owner),int(step.page))=="locked":return result
 	var owner := str(step.owner)
 	var held_build: String = game.held_build()
+	if current_objective(step).get("command")=="shelve" and held_build.is_empty():
+		return _lying(owner)
+	if not held_build.is_empty() and game.get("builds") is Dictionary and game.builds.get(held_build,{}).has("finished_rest") and game.components.finished_rest(held_build)!=null:
+		return _back()
 	var taken := machine_load(step)
 	if not taken.is_empty():
 		if held_build==taken.build and game.station_error(taken.station,taken.build).is_empty():result.append(taken)
@@ -273,7 +277,7 @@ func _back() -> Array[Dictionary]:
 	# The next of two alike goes on its own place beside the lit one (the crossover pipes' rests).
 	if held!=owner and game.model.assemblies[held].definition==game.model.assemblies[owner].definition and game.runtime.definition(held).has("only_station") and not _waits(owner):
 		station = _free_station(held)
-	if station.is_empty() and game.components.home_full(held):
+	if station.is_empty() and game.components.home_full(held) and not (held==_moved and _waits(owner)):
 		# Only what waits for a bench itself needs one kept free.
 		var wanted := _free_station(owner) if _waits(owner) else ""
 		var bench := _bench_of(owner)
@@ -685,6 +689,7 @@ func _clears_stand(build: String) -> String:
 	var best_score := INF
 	for id in game.builds:
 		if id==build or not benches.has(_bench_of(id)):continue
+		if game.get("equipment") is EquipmentRegistry and not game.equipment.busy_reason("build:"+id).is_empty():continue
 		var score: float = game.camera.global_position.distance_to(game.bodies[id].global_position)
 		if game.model.assemblies[id].slots.values().any(func(uid):return str(uid).is_empty()):score += 1000
 		if game.components.home_full(id):score += 2000

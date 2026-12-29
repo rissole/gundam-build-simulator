@@ -287,7 +287,7 @@
       "title": "Robot's eye",
       "group": "head",
       "modules": ["head"],
-      "you_do": "Build and test the camera on Workbench 2."
+      "you_do": "Build and test the camera on a free stand."
     },
     {
       "id": "complete",

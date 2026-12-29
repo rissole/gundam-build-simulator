@@ -72,6 +72,7 @@ func _show(id: String) -> void:
 func busy_reason(subject: String) -> String:
 	var id := subject.trim_prefix("build:")
 	if rings.has(id) and _station(id) and not game.model.assemblies[id].history.is_empty():
+		if game.model.milestone(id,"ready"):return _crane_error(id)
 		return "Finish the chamber"
 	return ""
 
@@ -324,7 +325,9 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 		if not saved is Dictionary or not saved.get("made") is Dictionary:return bad
 		if not saved.get("stroke") is float or not is_finite(saved.stroke) or saved.stroke<0.0 or saved.stroke>1.0:return bad
 		var a: Dictionary = model.assemblies[id]
-		if a.location!="station:"+rings[id].stand:
+		if a.location in ["held","loose"] and model.milestone(id,"ready"):
+			if saved.stroke!=0.0:return bad
+		elif a.location!="station:"+rings[id].stand:
 			if not saved.made.is_empty() or saved.stroke!=0.0 or not a.history.is_empty():return bad
 			continue
 		for key in saved.made:

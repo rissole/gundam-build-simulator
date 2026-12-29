@@ -150,4 +150,6 @@ func _writes_depth(visual: MeshInstance3D) -> bool:
 	for surface in visual.mesh.get_surface_count():
 		var material = visual.get_active_material(surface)
 		if material is BaseMaterial3D and material.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:return false
+		# Glass blends after the opaque contour, revealing its back face.
+		if material is ShaderMaterial and material.shader==preload("res://scripts/robot_kit_glass.gdshader"):return false
 	return true

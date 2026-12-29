@@ -9,5 +9,5 @@ void fragment() {
 	float guide = 1.0 - smoothstep(0.003, 0.008, d);
 	float halo = exp(-d * 77.0);
 	ALBEDO = vec3(1.0,0.26,0.015) * (0.63 * halo + guide) + vec3(1.0,0.94,0.62) * filament;
-	ALPHA = power;
+	ALPHA = power * (1.0 - smoothstep(0.028, 0.052, d));
 }

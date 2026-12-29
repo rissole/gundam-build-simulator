@@ -6237,13 +6237,22 @@ Mechanical test passes are separate from these playtest results.
 
 Load **Robot's eye** (`./play.command -- --stage=head_eye`). Go to **Robot's eye**. The first page opens on load. The questions below are for play. Automated checks do not answer them.
 
-New stage and chapter name, Robot's eye. New stage description, “Build and test the camera on Workbench 2.” New control names and actions, Lock pin (lift), Turning table (turn), Worm (spin), Slot ring (close), Focus wheel (spin), Camera (Test, Store). Refusals include “Fit the camera parts”, “Finish the eye” and the shared “Hands full”.
+The previous stages leave the clamp bands on Workbenches 1 and 2, the pumps on 3 and the chamber rings on 4. Both finished rings can come off after crane release. The light leads to one, then its place in front of the shelf, the foot drawer and a free stand. Keep the short drawer prompts. The first review found the table and focus controls easiest to read, and the small screws, plugs and pin hardest. Identical rods may trade places. The glasses snap to orientation.
+
+Player text changes
+- “Build and test the camera on Workbench 2.” → “Build and test the camera on a free stand.”
+- “Hang the camera foot on stand C.” → “Hang the camera foot on a free stand.” New on the worm page, “Scroll to zoom in on the pin.”
+- “Finish the eye” → the pending action or “Fit the [part]”. New during Test, “Still moving”. Keep “Hands full” and “Fit the camera parts”.
+- “Seal the cap and test the eye.” → “Seal the cap. Test the eye and carry it to aisle 6.” “Store the eye” → “Carry the eye to aisle 6”. Camera · Store → E Carry and the usual placement click.
 
 | Go to | Judge | New page goal and control rows |
 |---|---|---|
-| STEP 1 OF 16 · Camera foot with its lock pin | Can you find the foot drawer and see which way the yellow pin lifts? | Hang the camera foot on stand C. Fit and lift the lock pin. Lift the lock pin |
+| STEP 1 OF 16 · Camera foot with its lock pin, on load | Does the light show which ring to take off first? | E Carry |
+| STEP 1 OF 16 · Camera foot with its lock pin | Can you find the foot drawer after putting the ring down? | E Carry |
+| STEP 1 OF 16 · Camera foot with its lock pin | Does the lift arrow agree with the drag after turning the foot? | Hang the camera foot on a free stand. Fit and lift the lock pin. Lift the lock pin |
 | STEP 2 OF 16 · Turning table | Can you see both stops as the table swings? | Fit the bearings and turn the table. Turn the table |
-| STEP 3 OF 16 · Worm drive | Does the worm turn far enough for you to see the table creep? | Fit the drive and spin the worm. Spin the worm |
+| STEP 3 OF 16 · Worm drive | Does the worm turn far enough for you to see the table creep? | Fit the drive and spin the worm. Scroll to zoom in on the pin. Spin the worm |
+| STEP 3 OF 16 · Worm drive | Does zoom make the pin easy to pick out? | |
 | STEP 4 OF 16 · Saddle | Can you pick out the four screw heads above the cable? | Screw the saddle to the table.  |
 | STEP 5 OF 16 · Lens tube and three glasses | Can you tell the glasses from their spacers down the tube? | Drop the glasses into the lens tube.  |
 | STEP 6 OF 16 · Eight iris leaves | Can you see each leaf settle on the next pin? | Lay the leaves around the iris base.  |
@@ -6256,7 +6265,10 @@ New stage and chapter name, Robot's eye. New stage description, “Build and tes
 | STEP 13 OF 16 · Camera housing | Can you see where the housing meets the saddle? | Slide the housing onto the saddle.  |
 | STEP 14 OF 16 · Ring of lamps | Can you distinguish the six strips before fitting the light guide? | Lay the lamp strips and fit the rim.  |
 | STEP 15 OF 16 · Signal board | Can you follow the plugs around the board? | Plug the cables into the signal board.  |
-| STEP 16 OF 16 · Camera rear cap, and a first look | Does the eye feel like it has spotted you before you put it away? | Seal the cap and test the eye. Test the eye Store the eye |
+| STEP 16 OF 16 · Camera rear cap, and a first look | Does the eye feel like it has spotted you before you put it away? | Seal the cap. Test the eye and carry it to aisle 6. Test the eye |
+| STEP 16 OF 16 · Camera rear cap, and a first look | Is Test easy to aim at from the last screw? | E Test |
+| STEP 16 OF 16 · Camera rear cap, and a first look | Can you see the opening narrow and widen with the crosshair on the glass? | |
+| STEP 16 OF 16 · Camera rear cap, and a first look | Can you find the upper shelf and pick the eye back up? | Carry the eye to aisle 6 |
 
 New drawer cards and part names, also used by the standard Fit rows with a count for repeated pieces. H-06016 keeps its existing card.
 

@@ -5,9 +5,9 @@ from itertools import groupby
 
 HERE = Path(__file__).resolve().parents[1]/"assets/head"
 GOALS = [
-    "Hang the camera foot on stand C. Fit and lift the lock pin.",
+    "Hang the camera foot on a free stand. Fit and lift the lock pin.",
     "Fit the bearings and turn the table.",
-    "Fit the drive and spin the worm.",
+    "Fit the drive and spin the worm. Scroll to zoom in on the pin.",
     "Screw the saddle to the table.",
     "Drop the glasses into the lens tube.",
     "Lay the leaves around the iris base.",
@@ -20,7 +20,7 @@ GOALS = [
     "Slide the housing onto the saddle.",
     "Lay the lamp strips and fit the rim.",
     "Plug the cables into the signal board.",
-    "Seal the cap and test the eye.",
+    "Seal the cap. Test the eye and carry it to aisle 6.",
 ]
 WORK = {"foot":"lift", "table":"turn", "worm":"wind", "iris":"close", "cap":"run"}
 
@@ -61,7 +61,7 @@ def build(eye):
         if page["page"] in WORK:
             operate(WORK[page["page"]])
             if page["page"] == "cap":
-                operate("store")
+                operate("shelve")
         rear = page["page"] in ("irismotor","sensor","rods","focus","signal","cap")
         view = dict(title=page["title"], sources=pieces, context=shown[:-len(pieces)], offsets={},
                     direction=[.45,.55,1 if rear else -1], up=[0,1,0], context_padding=.02)
@@ -69,10 +69,10 @@ def build(eye):
                            view="components", objectives=objectives, diagram_views=[view]))
     definition = dict(title="Robot's eye", carry_class="two_hand", interaction="components", root_slot=root,
                       frame_source=root, work_locations=["station"], milestones=dict(ready=list(slots)),
-                      drawer_root=True, only_station="prep3", station_hold=dict(rotation_degrees=[-78,180,0], position=[0,-.21,-.1]),
+                      drawer_root=True, workbench_stands=True, station_hold=dict(rotation_degrees=[-78,180,0], position=[0,-.21,-.1]),
                       handling=dict(distance=.8), slots=slots, manual=manual, triggers=triggers)
     base = dict(id="head_eye", definition="head_eye", label="Robot's eye", base=root, home=[0,0,0],
-                home_rotation_degrees=[0,0,0], home_shelf=True, home_forward=0)
+                home_rotation_degrees=[0,0,0], home_shelf=True, home_forward=0, finished_rest="HD-601")
     return dict(assemblies=dict(head_eye=definition), builds=[base], supports={}, items=[], sources={})
 
 

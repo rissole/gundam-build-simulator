@@ -262,7 +262,7 @@ func stage_errors(stage: String) -> Array[String]:
 				_need(errors,game.zones.holder(uid+"_rig").is_empty(),"Stow every magnetic connector of "+uid+".")
 			_need(errors,model.milestone("chest","head_baseplate_connected"),"Connect and clip the central head loom.")
 			_need(errors,model.support_occupant("bulky_fixture").is_empty(),"Clear the heavy module rig.")
-	if stage == "complete":_need(errors,_equipment("eye_drive").stored(),"Store the eye")
+	if stage == "complete":_need(errors,_equipment("eye_drive").stored(),"Carry the eye to aisle 6")
 	if stage in ["head_eye","complete"]:
 		for uid in ["head_sensors","head_faceplate","head_mask","head_crown"]:
 			_need(errors,model.milestone("chest",uid+"_retained"),"Retain "+uid+".")
@@ -1370,9 +1370,21 @@ func _foot_sole() -> String:
 	])
 
 func _supply_eye() -> String:
-	var error: String = game.automation.suspend_at_station("head_eye","prep3")
+	var guide: Node = game.manual_placement_guidance
+	if guide._free_station("head_eye").is_empty():
+		var other: String = guide._clears_stand("head_eye")
+		if other.is_empty():return "Clear a workbench stand"
+		var move: String = game.model.move_assembly(other,"held")
+		if move.is_empty():move = game.components.put_home(other)
+		if not move.is_empty():return move
+	var error := _on_stand("head_eye")
 	if error.is_empty():error = fill_whole("head_eye")
 	if not error.is_empty():return error
 	var drive := _equipment("eye_drive")
-	for cmd in drive.triggers:drive.work("head_eye",cmd)
-	return "" if drive.stored() else "Store the eye"
+	for cmd in drive.triggers:
+		if cmd!="shelve" and not drive.made.has(cmd):drive.work("head_eye",cmd)
+	error = game.model.move_assembly("head_eye","held")
+	if error.is_empty():error = game.components.put_home("head_eye")
+	if not error.is_empty():return error
+	if drive.stored():drive.work("head_eye","shelve")
+	return "" if drive.stored() else "Carry the eye to aisle 6"

@@ -193,6 +193,8 @@ func _check(data: Variant) -> String:
 	if not data.equipment.has("service_crane") and fresh.has("service_crane"):data.equipment.service_crane = fresh.service_crane
 	if not data.equipment.has("parts_trolley") and fresh.has("parts_trolley"):data.equipment.parts_trolley = fresh.parts_trolley
 	elif data.equipment.get("parts_trolley") is Dictionary and not data.equipment.parts_trolley.has("taken"):data.equipment.parts_trolley.taken = {}
+	if data.equipment.get("eye_drive") is Dictionary:
+		data.equipment.eye_drive.merge({"gaze":0.0,"pitch":0.0})
 	if data.equipment.size() != fresh.size() or not fresh.keys().all(func(id):return data.equipment.has(id)):return "equipment changed"
 	for id in fresh:
 		if not same_shape(data.equipment[id],fresh[id]):return id+" state changed"

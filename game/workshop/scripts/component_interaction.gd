@@ -119,6 +119,11 @@ func preview_mesh(uid: String) -> Mesh:
 		piece.free()
 	return _previews[uid]
 
+func _seat_bounds(uid: String) -> AABB:
+	var record: Dictionary = game.source[uid]
+	if record.has("deferred"):game.resolve_source(uid)
+	return record.mesh.get_aabb()
+
 func slot_pose(owner: String, sid: String) -> Transform3D:
 	return game.slot_pose(owner,sid)
 
@@ -138,7 +143,7 @@ func slot_point(owner: String, sid: String) -> Vector3:
 	if d.has("target_offset"):
 		var offset: Array = d.target_offset
 		return slot_pose(owner,sid)*Vector3(offset[0],offset[1],offset[2])
-	return slot_pose(owner,sid)*game.source[game.source_uid(d.pose_source)].mesh.get_aabb().get_center()
+	return slot_pose(owner,sid)*_seat_bounds(d.pose_source).get_center()
 
 func selected_uid(kind: String) -> String:
 	var held: String = game.model.held_item()
@@ -252,12 +257,12 @@ func places(view: Object, slack: float) -> Array[Dictionary]:
 func _span(record: Dictionary) -> float:
 	if not record.has("span"):
 		var uid: String = record.spec.get("pose_source","")
-		record.span = 0.0 if uid.is_empty() else game.source[game.source_uid(uid)].mesh.get_aabb().size.length()*0.5
+		record.span = 0.0 if uid.is_empty() else _seat_bounds(uid).size.length()*0.5
 	return record.span
 
 ## The box the part fills once fitted: [its pose, its bounds there].
 func seat_box(owner: String, sid: String) -> Array:
-	return [slot_pose(owner,sid),game.source[game.source_uid(game.model.slot_definition(owner,sid).pose_source)].mesh.get_aabb()]
+	return [slot_pose(owner,sid),_seat_bounds(game.model.slot_definition(owner,sid).pose_source)]
 
 ## How far in front of a logical point the receiver surface may sit. The default
 ## matches a fastener head. A hollow seat with a solid collision proxy is larger.
@@ -627,9 +632,20 @@ func place_at_home(owner: String) -> void:
 	# Leaning on its shelf like the stock beside it, it stays as put.
 	if game.builds[owner].get("home_shelf",false):body.stand_still(body.global_transform)
 
-## Where a build stands when it is put back: on the waiting rack, or where its bare
-## piece first lay.
+## Open decks indexed by the drawing on the shelf.
+var rests := {}
+
+func finished_rest(owner: String) -> Node3D:
+	var family: String = game.builds[owner].get("finished_rest","")
+	if family.is_empty() or not game.model.milestone(owner,"ready"):return null
+	return rests.get(family)
+
+## A separate deck for finished work, the waiting rack, or the original stock location.
 func home_pose(owner: String) -> Transform3D:
+	var deck := finished_rest(owner)
+	if deck != null:
+		var pose := deck.global_transform.rotated_local(Vector3.UP,PI)
+		return pose.translated(Vector3.UP*(GAP-(Transform3D(pose.basis,Vector3.ZERO)*SolidHandling.bounds(game.bodies[owner])).position.y))
 	if Rack.has(owner):return Rack.pose(game,owner)
 	# A first piece with a place in the parts hall stands as that shelf shows it.
 	var shown: Node3D = _on_shelf(owner)
@@ -675,7 +691,7 @@ func drawer_of(owner: String) -> Node3D:
 
 ## The kind whose shelf a build's bare first piece stands on, or "".
 func shelf_kind(owner: String) -> String:
-	if not game.builds[owner].get("home_shelf",false):return ""
+	if finished_rest(owner)!=null or not game.builds[owner].get("home_shelf",false):return ""
 	var kind: String = definition(owner).slots[definition(owner).root_slot].accepts
 	return kind if game.bins.get(kind) != null else ""
 
@@ -900,11 +916,7 @@ func place_loose(builds: Array, stood: Dictionary = {}) -> void:
 			if turn == 0:
 				if stood.has(build):
 					pose = PoseCodec.to_pose(stood[build])
-					# The reserved bay lies inside the cabinet's solid picking proxy.
-					if build == "head_eye" and game.equipment.get_equipment("eye_drive").in_bay(pose):
-						pose = game.equipment.get_equipment("eye_drive").bay_pose()
-					else:
-						pose = _lowered(solids,pose,.3,others) if _fits(solids,pose,others) else null
+					pose = _lowered(solids,pose,.3,others) if _fits(solids,pose,others) else null
 			elif turn == 1:
 				# Lying on its shelf it touches it.
 				if _bare_on_shelf(build) or _fits(solids,home_pose(build).translated(Vector3.UP*.001),others):pose = home_pose(build)

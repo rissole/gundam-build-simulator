@@ -153,7 +153,7 @@
         ]
       },
       "drawer_root": true,
-      "only_station": "prep3",
+      "workbench_stands": true,
       "station_hold": {
         "rotation_degrees": [
           -78,
@@ -1438,7 +1438,7 @@
       "manual": [
         {
           "title": "Camera foot with its lock pin",
-          "goal": "Hang the camera foot on stand C. Fit and lift the lock pin.",
+          "goal": "Hang the camera foot on a free stand. Fit and lift the lock pin.",
           "slots": [
             "HD-602__HD_camera_1_001",
             "R-38__HD_camera_1_001",
@@ -1633,7 +1633,7 @@
         },
         {
           "title": "Worm drive",
-          "goal": "Fit the drive and spin the worm.",
+          "goal": "Fit the drive and spin the worm. Scroll to zoom in on the pin.",
           "slots": [
             "HD-606__HD_camera_1_001",
             "L-06020__HD_camera_1_001",
@@ -3588,7 +3588,7 @@
         },
         {
           "title": "Camera rear cap, and a first look",
-          "goal": "Seal the cap and test the eye.",
+          "goal": "Seal the cap. Test the eye and carry it to aisle 6.",
           "slots": [
             "OR-169__HD_camera_1_001",
             "HD-658__HD_camera_1_001",
@@ -3633,11 +3633,11 @@
             {
               "op": "operate",
               "machine": "eye_drive",
-              "command": "store",
+              "command": "shelve",
               "completed_by": {
                 "machine": "eye_drive",
                 "owner": "@self",
-                "turned": "store"
+                "turned": "shelve"
               }
             }
           ],
@@ -3810,7 +3810,7 @@
         "close": "R-113__HD_camera_1_001",
         "focus": "N-08__HD_camera_1_001",
         "run": "L-06016__HD_camera_1_011",
-        "store": "L-06016__HD_camera_1_011"
+        "shelve": "L-06016__HD_camera_1_011"
       }
     }
   },
@@ -3831,7 +3831,8 @@
         0
       ],
       "home_shelf": true,
-      "home_forward": 0
+      "home_forward": 0,
+      "finished_rest": "HD-601"
     }
   ],
   "supports": {},
