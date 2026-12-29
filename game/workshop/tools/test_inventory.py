@@ -249,6 +249,7 @@ ROUTINE = (
     'wrong_part_refusal_test',  # Every page's pocket parts clicked with each lookalike: the refusal names the right part (playtest 2026-12-24).
     'wrong_part_input_test',  # The wrong screw at a highlighted hole on the live game: prompt, click, card mark, lit control.
     'test_chest_parts',
+    'test_finger_parts',
     'test_head_parts',
     'test_band_parts',
     'test_pump_parts',
@@ -693,8 +694,8 @@ CUE_WALKS = {
     'cue_chest_mounts_2': 'chest_mounts:9:16',
     'cue_chest_mounts_3': 'chest_mounts:17:9999',
     "cue_finger_1": "arm_finger:1:4",
-    "cue_finger_3": "arm_finger:9:9999",
     "cue_finger_2": "arm_finger:5:8",
+    "cue_finger_3": "arm_finger:9:9999",
     "cue_head_eye_1": "head_eye:1:7",
     "cue_head_eye_2": "head_eye:8:13",
     "cue_head_eye_3": "head_eye:14:9999",
