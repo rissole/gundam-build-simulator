@@ -265,6 +265,9 @@ func run() -> void:
 	for child in ["socket_l","socket_r","keel","yaw"]:game.model.assemblies[child].parent="pelvis"
 	game.model.assemblies.lean.parent="yaw"
 	game.model.assemblies.chest_base.location="support:chest_lift_bed"
+	# The floor hoist empty: what its hook held until its screws were in is let go.
+	var hoist=machine(preload("res://scripts/floor_hoist.gd"),"floor_hoist")
+	hoist._hold.places=hoist._slots().filter(func(place):return game.model.slot_definition(place[0],place[1]).has("hold"))
 	progress=Progress.new(game)
 	var unfinished: Array[String]=[]
 	for chapter in progress.chapters():

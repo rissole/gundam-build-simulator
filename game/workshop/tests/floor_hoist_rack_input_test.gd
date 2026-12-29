@@ -42,7 +42,13 @@ func offered() -> void:
 	expect(hoist._depth(home)==0.0 and home.origin.distance_to(Vector3(-8.4,0,24.63))<.001,"its home before the rack is clear: "+str(hoist._met))
 	expect(hoist.waiting.has(FEET[0]) and hoist.waiting.has(PLATE),"it can take the upper foot and the plate: "+str(hoist.waiting.keys()))
 	expect(game.model.machine_takes("ch-363"),"the shelf says what takes the plate")
-	expect(hoist._shelf_part("ch-222")!=null and not hoist.waiting.has("CH-222__001") and not game.model.machine_takes("ch-222"),"the shoulder block's shelf has no room over it, and doesn't promise the hoist")
+	# What it can't reach from above another machine has to bring, or the shelf says nothing.
+	var beyond: Array=game.model.support_definitions.floor_hoist.out_of_reach
+	expect(hoist._shelf_part("ch-222")!=null and not hoist.waiting.has("CH-222__001") and beyond.has("ch-222"),"the shoulder block's shelf has no room over it: "+str(beyond))
+	expect(game.model.support_definitions.parts_trolley.parts.has("ch-222") and game.model._machine_move("Lift","ch-222").contains("parts trolley"),"so the parts trolley fetches it")
+	for kind in beyond:
+		var brought: bool=game.model.support_definitions.parts_trolley.parts.has(kind)
+		expect(game.model.machine_takes(kind)==brought and (not brought or game.model._machine_move("Lift",kind).contains("parts trolley")),kind+"'s shelf points to the parts trolley, or to nothing: "+game.model._machine_move("Lift",kind))
 
 ## Every change of the model asks it what is on the shelves: that may not cost a part of a frame.
 func quick() -> void:
