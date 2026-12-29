@@ -158,7 +158,8 @@ func _key() -> String:
 	var step: Dictionary=progress.tracked()
 	if step.is_empty():return "done"
 	var filled: int=game.model.assemblies[step.owner].slots.values().filter(func(uid):return not str(uid).is_empty()).size()
-	return progress.hint_key()+str(filled)+str(game.model.assemblies[step.owner].location)
+	var state: Dictionary=progress.evaluation(str(step.owner),int(step.page))
+	return str([step.owner,step.page,state.get("current",-1),state.get("ticked",[]),game.held_build(),game.selected_kind,filled,game.model.assemblies[step.owner].location])
 
 ## The current objective, looked at and then worked.
 func _do(at: Dictionary) -> String:
@@ -321,6 +322,10 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 		"pump_drive":
 			if command=="invert":m._invert(owner)
 			else:m.turn(owner,command,1.0)
+			return ""
+		"chamber_build":
+			m.turn(owner,1.0)
+			m.physics(0.0)
 			return ""
 		"band_handle":
 			m.turn(owner,1.0 if command=="open" else 0.0)

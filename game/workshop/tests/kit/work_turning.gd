@@ -1,7 +1,9 @@
 extends RefCounted
-## Turns the work on a workbench as a player does: R held, or the right button, and the mouse
+## Turns the work on a workbench as a player does: R held and the mouse
 ## (work_stands.gd). Every motion goes through the real input path.
 const Stands = preload("res://scripts/work_stands.gd")
+## A small pull of the mouse, in pixels.
+const PULL = 16.0
 var game: Node
 var driver: RefCounted
 var work: Node
@@ -31,10 +33,10 @@ func look_at_work(station: String) -> bool:
 		if work.aimed(true) == station:return true
 	return false
 
-## R held past a tap, the mouse moved, R let go.
+## R held, the mouse moved, R let go.
 func held(motion: Vector2) -> void:
 	driver.key(KEY_R)
-	await driver.frames(18)
+	await driver.frames(1)
 	await move(motion)
 	driver.key(KEY_R,false)
 	await driver.frames(1)
@@ -44,11 +46,11 @@ func held(motion: Vector2) -> void:
 func to(station: String, pose: Basis) -> bool:
 	if work.aimed(true) != station:return false
 	driver.key(KEY_R)
-	await driver.frames(18)
+	await driver.frames(1)
 	if game.desktop_input.turning() == station:
 		var free: Variant = work.freedom(station)
 		if free == Vector3.ZERO:
-			var view: Basis = game.camera.global_basis.orthonormalized()
+			var view: Basis = work._bench(station).inverse()*game.camera.global_basis.orthonormalized()
 			var want: Basis = view.inverse()*pose*(work.stands[station].pose as Basis).inverse()*view
 			var up := want.y
 			var pitch := acos(clampf(up.y,-1,1))
@@ -60,7 +62,7 @@ func to(station: String, pose: Basis) -> bool:
 		elif free is Vector3:
 			var turn: Quaternion = (pose*(work.stands[station].pose as Basis).inverse()).get_rotation_quaternion()
 			var angle: float = 2.0*atan2(Vector3(turn.x,turn.y,turn.z).dot(free),turn.w)
-			await move(work._pull(station,free,game.camera.global_basis.orthonormalized())*wrapf(angle,-PI,PI)/Stands.SPEED)
+			await move(work._pull(station,free,work._bench(station).inverse()*game.camera.global_basis.orthonormalized())*wrapf(angle,-PI,PI)/Stands.SPEED)
 	driver.key(KEY_R,false)
 	await driver.frames(2)
 	return (work.stands[station].pose as Basis).get_rotation_quaternion().angle_to(pose.get_rotation_quaternion()) < .02
@@ -74,16 +76,41 @@ func glows_through(owner: String, sid: String) -> bool:
 	var at: Transform3D = game.slot_pose(owner,sid)
 	return cue.component_ghosts.any(func(ghost):return ghost.visible and ghost.material_override == cue.hidden_material and ghost.global_transform.is_equal_approx(at))
 
-func click() -> void:
-	driver.click()
-	driver.click(MOUSE_BUTTON_LEFT,false,false)
-
-## A click that brings a place round, waited for. False when nothing moved.
+## Follow the suggested turn using the same R and mouse events as a player.
 func brought(station: String) -> bool:
-	click()
-	if (work.stands[station].bring as Dictionary).is_empty():return false
-	for tick in 60:
-		await driver.frames(1)
-		if (work.stands[station].bring as Dictionary).is_empty():break
+	var way: Dictionary = work.offer()
+	if way.get("station","") != station:return false
+	var axis: Vector3 = work._bench(station).inverse()*way.axis
+	return await to(station,Basis(axis.normalized(),way.angle)*work.stands[station].pose)
+
+## R held and the mouse taken the way the bent arrow points on the screen, a little at a time, until
+## it goes. `flips` counts how often it turned right round between two looks; `gaps` how often it
+## came back after it had gone; `beside` the looks with another arrow on the screen as well.
+func along_arrow(station: String, most := 80) -> Dictionary:
+	var cue: Node = game.manual_cue_marker
+	var result := {"pulls":0,"flips":0,"gaps":0,"beside":0,"degrees":0,"trace":[]}
+	var from: Basis = work.stands[station].pose
+	var last := Vector2.ZERO
+	driver.key(KEY_R)
+	while result.pulls < most:
+		await driver.frames(2)
+		if not cue.arc.visible:
+			var gone := 0
+			while gone < 20 and not cue.arc.visible:
+				await driver.frames(1)
+				gone += 1
+			if gone == 20:break
+			result.gaps += 1
+		if cue.marker.visible or cue.edge_arrow.visible:result.beside += 1
+		# Where it is nearest to the player, as the near side of the work goes.
+		var near := roundi(cue.ARC_POINTS*cue.ARC_LEAD)
+		var way: Vector2 = (game.camera.unproject_position(cue.arc_line[near+1])-game.camera.unproject_position(cue.arc_line[near-1])).normalized()
+		if way.dot(last) < -.5:result.flips += 1
+		last = way
+		result.trace.append("%d°"%roundi(rad_to_deg(way.angle())))
+		await move(way*PULL,2)
+		result.pulls += 1
+	driver.key(KEY_R,false)
 	await driver.frames(2)
-	return true
+	result.degrees = roundi(rad_to_deg(from.get_rotation_quaternion().angle_to((work.stands[station].pose as Basis).get_rotation_quaternion())))
+	return result

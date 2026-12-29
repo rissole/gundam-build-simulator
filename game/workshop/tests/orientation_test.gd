@@ -88,8 +88,8 @@ func ticks(game: Node) -> Array:
 	return game.manual_progress.evaluation("door_lock",0).get("ticked",[]).map(func(t):return bool(t))
 
 ## Holds one `kind` from the pockets, aims at the cog's `sid` from the aisle and
-## returns [the hold it says to turn, whether the place glows through the cog and no arrow
-## says turn] once the cue settles.
+## returns [the hold it says to turn, whether the place glows through the cog with the bent
+## arrow round it] once the cue settles.
 func turn_cue(game: Node, kind: String, sid: String) -> Array:
 	# The whole stack, as E at its drawer takes it.
 	if game.model.pocket_for(kind) < 0:game.model.stock_pocket(kind)
@@ -97,10 +97,10 @@ func turn_cue(game: Node, kind: String, sid: String) -> Array:
 	var feet := Vector3(-21.65,game.equipment.get_equipment("orientation").spec.annex.floor+.03,2.3)
 	var driver := PlayerDriver.new(game)
 	await driver.stage_aim(sid,game.components.slot_point("drive_cog",sid),feet,20)
-	return [game.manual_placement_guidance.turn_way.get("station",""),WorkTurning.new(game,driver).glows_through("drive_cog",sid) and not game.manual_cue_marker.arc.visible]
+	return [game.manual_placement_guidance.turn_way.get("station",""),WorkTurning.new(game,driver).glows_through("drive_cog",sid) and game.manual_cue_marker.arc.visible]
 
-## Clicks the aimed, hidden seat; true when that brought one of `sids` into sight and fitted none.
-func click_brings(game: Node, sids: Array) -> bool:
+## Turns to the aimed, hidden seat; true when that brought one of `sids` into sight and fitted none.
+func turn_shows(game: Node, sids: Array) -> bool:
 	var stands = game.equipment.get_equipment("work_stands")
 	if not await preload("res://tests/kit/work_turning.gd").new(game,PlayerDriver.new(game)).brought("prep5"):return false
 	return sids.any(func(sid):return stands.seen(stands.place("drive_cog",sid))) and sids.all(func(sid):return game.model.assemblies.drive_cog.slots[sid].is_empty())
@@ -135,17 +135,8 @@ func run() -> void:
 	game.handle_desktop_input(key)
 	expect(not game.hud.browser.visible,"M opens nothing without a manual")
 	expect(game.manual_control_guidance.objective.get("command","")=="take:orientation","the orientation manual is cued")
-	# Delayed hints: the booklet glows at once; the cone and edge arrow wait for
-	# hint_delay_seconds of play without progress (20 s, tunable data).
 	var marker=game.manual_cue_marker
-	var far:=AABB(Vector3(-15.0,spec.annex.floor+1.0,3.2),Vector3(.2,.2,.2))
-	expect(game.manual_progress.hint_delay()==20.0 and not marker.hint_ready(),"the booklet's cone waits: delay "+str(game.manual_progress.hint_delay()))
-	marker.point_at(far)
-	expect(not marker.marker.visible and not marker.edge_arrow.visible,"no cone or edge arrow before the delay")
-	marker._hint_idle=20.5
-	marker.point_at(far)
-	expect(marker.hint_ready() and (marker.marker.visible or marker.edge_arrow.visible),"after 20 s without progress the cone shows")
-	var idle_key: String=game.manual_progress.hint_key()
+	expect(marker.marker.visible or marker.edge_arrow.visible,"the booklet cue shows immediately")
 	marker.clear()
 	for kind in ["or-110","or-120","h-12025"]:
 		expect(game.bins.has(kind) and game.bins[kind].global_position.x < spec.annex.x1 and game.bins[kind].global_position.y > spec.annex.floor,kind+" is stocked in the orientation room's rack")
@@ -159,7 +150,6 @@ func run() -> void:
 	var booklet_distance: float=game.camera.global_position.distance_to(game.target.get("point",Vector3(INF,INF,INF)))
 	expect(lectern_error=="" and booklet_distance<=game.REACH,"the booklet is in reach and in view from the spawn: "+lectern_error+" "+str(booklet_distance))
 	expect(room.request("take:orientation").is_empty() and room.manual=="orientation","picking up the orientation manual holds it")
-	expect(game.manual_progress.hint_key()!=idle_key,"taking the booklet is progress: the wait restarts")
 	var browser=game.hud.browser
 	expect(browser.visible and game.paused and browser.selected_step().story and browser.selected_step().title=="Welcome","taking the booklet opens the full-screen manual on its Welcome page")
 	expect(browser.detail_box.get_children().size()==3 and browser.detail_box.get_child(0).text.begins_with("Mecha War Corp congratulates you") and browser.detail_box.get_theme_constant("separation")==browser.STORY_GAP,"the Welcome page shows its three paragraphs, a line apart")
@@ -208,12 +198,12 @@ func run() -> void:
 	await frames(2)
 	expect(seen.call("OR-120__001") and not seen.call("H-12025__001") and not seen.call("H-12025__002"),"from the aisle the cell bore faces the player and the screw seats face the wall: "+str([seen.call("OR-120__001"),seen.call("H-12025__001"),seen.call("H-12025__002")]))
 	# The turn cue (game-wide): with the screws in hand every screw seat faces away,
-	# so they glow through the cog; clicking the hidden seat fits nothing and brings
+	# so they glow through the cog; turning to the hidden seat fits nothing and brings
 	# it round. The cell comes on the same trip (the cue shows destinations once the trip is carried).
 	game.model.stock_pocket("or-120")
 	var screw_cue: Array=await turn_cue(game,"h-12025","H-12025__001")
 	expect(screw_cue==["prep5",true],"a screw in hand, every seat facing away: they glow through the cog: "+str(screw_cue))
-	expect(await click_brings(game,["H-12025__001","H-12025__002"]),"clicking the hidden screw seat fits nothing and brings a seat round")
+	expect(await turn_shows(game,["H-12025__001","H-12025__002"]),"turning to the hidden screw seat fits nothing and brings a seat round")
 	game.equipment.get_equipment("work_stands").set_pose("prep5",Basis.IDENTITY)
 	# Both seats are still physically hidden off to the side. A partial turn
 	# exposes the nearer one. The two seats are closer than the aim radius,
@@ -223,7 +213,7 @@ func run() -> void:
 	var side_driver:=PlayerDriver.new(game)
 	var side_seen:=func():return ["H-12025__001","H-12025__002"].map(func(sid):return game.targeting.can_see(game.components.slot_point("drive_cog",sid),game.components.receiving_bodies("drive_cog",sid),false,game.components.sight_depth("drive_cog",sid)))
 	await side_driver.stage_aim("hidden screw seat",game.components.slot_point("drive_cog","H-12025__001"),side_feet,20)
-	expect(side_seen.call()==[false,false] and game.target.get("sid","")=="H-12025__001" and game.manual_placement_guidance.turn_way.get("station","")=="prep5" and not game.manual_cue_marker.arc.visible and WorkTurning.new(game,side_driver).glows_through("drive_cog","H-12025__001"),"from the side the hidden seats glow through the cog, and a click brings one round")
+	expect(side_seen.call()==[false,false] and game.target.get("sid","")=="H-12025__001" and game.manual_placement_guidance.turn_way.get("station","")=="prep5" and game.manual_cue_marker.arc.visible and WorkTurning.new(game,side_driver).glows_through("drive_cog","H-12025__001"),"from the side the hidden seats glow through the cog, and holding R brings one round")
 	var part_turn:=.5
 	stands.set_pose("prep5",Basis(Vector3.UP,part_turn))
 	await physics_frame
@@ -237,7 +227,7 @@ func run() -> void:
 	# Turned round for the screws, the cell bore now faces away: the same cue.
 	var cell_cue: Array=await turn_cue(game,"or-120","OR-120__001")
 	expect(cell_cue==["prep5",true],"the cell in hand after the screws, its bore facing away: it glows through too: "+str(cell_cue))
-	expect(await click_brings(game,["OR-120__001"]),"clicking the hidden cell bore fits nothing and brings it round")
+	expect(await turn_shows(game,["OR-120__001"]),"turning to the hidden cell bore fits nothing and brings it round")
 	game.model.transfer("or-120","pocket","bin")
 	stands.set_pose("prep5",Basis.IDENTITY)
 	await physics_frame
@@ -287,7 +277,11 @@ func run() -> void:
 	await settle(game)
 	expect(game.manual_progress.tracked().is_empty() and not game.hud.manual.visible,"the finished orientation manual folds away")
 	expect(effects_all(room,true),"the door opening starts the wreck's eye flicker, sparks and smoke: "+str(room.effects_state()))
-	expect(game.manual_control_guidance.objective.get("command","")=="take:robot","the robot manual is cued")
+	expect(game.manual_control_guidance.objective.get("command","")=="take:robot","the robot manual is next")
+	# The book is past the wall: until the player is out, the one arrow is on the doorway.
+	var way_out: Vector3=room._closed_leaf()
+	var cued_at=func(point: Vector3) -> bool:return marker.marker.visible!=marker.edge_arrow.visible and not marker.arc.visible and marker.pointed is Vector3 and marker.pointed.distance_to(point)<.01
+	expect(cued_at.call(way_out),"from the lever on the doorway is cued, the door still closing it: "+str(marker.pointed))
 	expect(room.hidden_part()=="" and game.leg_layout.visible,"opening the door shows the hangar")
 	expect(room.controls().all(func(entry):return entry.action not in ["pin","lever"]),"a released lock offers no controls")
 	var mid: Vector3=room._closed_leaf()
@@ -299,10 +293,12 @@ func run() -> void:
 	expect(room.lift==1.0 and room.door=="open" and not room.moving,"the door rises in about four seconds and stays open while the player is inside")
 	await physics_frame
 	expect(not ray_hits(game,annex_side,hangar_side,room.leaf),"the open doorway is clear")
+	expect(cued_at.call(way_out),"and the open doorway is still cued from inside: "+str(marker.pointed))
 	# Out onto the balcony: the door shuts behind.
 	game.player.global_position=Vector3(-12.3,spec.annex.floor+.05,3.2)
 	await frames(2)
 	expect(room.door=="locked" and room.moving,"stepping clear onto the balcony shuts the door")
+	expect(cued_at.call(room._case_point()),"and moves the cue on to the Human Manual: "+str(marker.pointed))
 	game.player.global_position=Vector3(-14.0,spec.annex.floor+.05,3.2)
 	await frames(2)
 	expect(room.door=="open","stepping back under the closing leaf opens it again")
@@ -330,7 +326,7 @@ func run() -> void:
 	await aim(game,"take:robot",pickup_feet)
 	var door_rest: Transform3D=room.parts.CaseDoor.global_transform
 	await frames(3)
-	expect(game.manual_progress.hint_delay()==20.0,"the Human Manual's pickup cue is delayed too")
+	expect(marker.marker.visible or marker.edge_arrow.visible,"the Human Manual pickup cue shows immediately")
 	expect(room.request("take:robot").is_empty() and room.manual=="robot","picking up the robot manual holds it")
 	expect(browser.visible and browser.selected_step().story and browser.selected_step().title=="Do Not Panic" and browser.detail_box.get_child(0).text.contains("catastrophic failure") and browser.detail_box.get_child(0).text.contains(" steps detailing ") and not browser.detail_box.get_child(0).text.contains("{"),"taking the Human Manual opens it on FAB-1 Failure Protocol, with live step and part counts: "+browser.detail_box.get_child(0).text)
 	key(game,KEY_ESCAPE)
@@ -340,7 +336,7 @@ func run() -> void:
 	expect(not room.parts.BackupManual.visible and room.case_open==1.0 and not room.parts.CaseDoor.global_transform.is_equal_approx(door_rest),"the case door swings open and the backup manual is gone")
 	await settle(game)
 	expect(step_title(game)=="Outer rear rail" and game.hud.manual.visible,"the robot manual tracks the first robot step")
-	expect(game.manual_progress.hint_delay()==0.0,"robot-manual cues are not delayed")
+	expect(marker.marker.visible or marker.edge_arrow.visible,"robot-manual cues show immediately")
 	expect(game.manual_progress.chapters().all(func(chapter):return chapter.id!="orientation"),"the robot manual has no orientation chapter")
 	# Saved state round-trips; inconsistent snapshots are refused.
 	var saved: Dictionary=room.capture()

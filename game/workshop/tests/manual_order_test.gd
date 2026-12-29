@@ -83,8 +83,9 @@ func opened(strays: Dictionary) -> Dictionary:
 ## the way one of the others gets its first page, and the game is loaded again.
 func hung(open: Dictionary) -> Dictionary:
 	var twins: Array=progress._order.filter(func(row):return row.chapter.id==open.chapter.id and int(row.page)==0 and game.model.assemblies[row.owner].definition==game.model.assemblies[open.owner].definition).map(func(row):return row.owner)
-	if twins.size()<2:return open
 	var first: Array=progress._tracked_slots(progress._manual(open.owner)[0])
+	# One piece is the whole page (the copper liner's seal): there is nothing to leave half done.
+	if twins.size()<2 or first.size()<2:return open
 	var build: String=open.owner
 	if int(open.page)==0 and twins.all(func(id):return str(game.model.assemblies[id].location)=="loose"):
 		twins.sort();build=twins[-1]

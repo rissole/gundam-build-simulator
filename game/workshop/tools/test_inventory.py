@@ -245,7 +245,7 @@ ROUTINE = (
     'backpack_struts_input_test',  # "Attach the backpack struts" from the rear ropes by keys and mouse; stands for the page's nine known reach findings.
     'calf_armour_outer_input_test',  # calf_armour_input_test's second half: the outer shell and hatch by real input, a half-fastened save.
     'manual_order_test',  # The whole robot manual followed row by row from a fresh workshop: the open page is always the first unfinished one.
-    'knee_cylinder_bench_test',  # A knee cylinder built from its bare rod by real input: every place seen from the floor, the far side rolled round by a click.
+    'knee_cylinder_bench_test',  # A knee cylinder built from its bare rod by real input: every place seen from the floor, the far side rolled round with R.
     'chamber_ride_test',
     'chamber_wedge_test',
     'chamber_second_test',  # The second chamber ring on stand H by hand: its catch pulled, turned level, its four screws in.
@@ -253,6 +253,9 @@ ROUTINE = (
     'chamber_catch_test',
     'chamber_bed_test',
     'chamber_haul_test',
+    'shelf_draw_input_test',  # Every first piece on a hall shelf, taken with E from the aisle: out of the shelf's front, not its back.
+    'chamber_swap_test',
+    'chamber_jacket_test',  # The first chamber's cooling jacket and copper liner by hand: seals on the low bed, the jacket turned home, half turned over a load.
     'pump_carry_test',
     'pump_wheel_test',
     'pump_bearings_test',
@@ -290,8 +293,10 @@ ROUTINE = (
     'cylinder_set_down_input_test',  # A cylinder out of the way comes down when the part under it is taken, a filled place passes its glow on, and a washer pocketed looks for no room (2026-12-26).
     'save_player_place_test',  # The next launch puts the player where they saved: mid-hall, and where the parts trolley was before it was pushed (2026-12-26).
     'foot_rig_crane_input_test',  # The foot rig stopped by the crane on the right leg's dock: its refusal lights the crane teleporter, whose E clears it (2026-12-26).
-    'work_turn_input_test',  # Work on a workbench turned by hand: R held or tapped from three sides, Shift, what lets go, a click that brings a hidden place round, long work, the pose saved.
-    'coil_strap_tilt_input_test',  # A coil strap's seat under the winding from every place along the bench: a click brings it round and the next fits.
+    'work_turn_input_test',  # Work on a workbench turned by hand: R held from three sides, Shift, release, hidden click refusal, tap and right-drag, long work, the pose saved.
+    'work_turned_load_test',  # Work saved turned hangs there as it was after a load, no machine's catch going off with it; a new strip pulls its coil straight in .4 s.
+    'work_arrow_input_test',  # A hidden place on each machine whose work turns, found with R held along the bent arrow alone; the chamber rings' screws; the prompt with empty hands.
+    'coil_strap_tilt_input_test',  # A coil strap's seat under the winding from every place along the bench: holding R reveals it and a click fits it.
     'empty_stands_test',  # A crane rack or store is gone once its part has left and back before the part returns; the finished hall, saved and reloaded.
     'bridge_input_test',  # A bridge across the shroud, a rail each flank, final turnover and transfer to the clamps.
     'shroud_input_test',  # Second turnover, shroud flown and released, both pairs through the recessed holes at HIGH.
@@ -355,6 +360,8 @@ DIAGNOSTIC = (
 STAGED = {
     'chamber_bed_test': 'booster_chambers',
     'chamber_haul_test': 'booster_chambers',
+    'chamber_swap_test': 'booster_chambers',
+    'chamber_jacket_test': 'booster_chambers',
     'chamber_ride_test': 'booster_rings',
     'chamber_wedge_test': 'booster_rings',
     'chamber_second_test': 'booster_rings',

@@ -155,7 +155,7 @@ func pages_by_input(cue: Node3D, build: String) -> void:
 		if held.is_empty():return
 		var from:=""
 		var tried: Array=[]
-		# Facing away, the click offered brings it round.
+		# Facing away, the suggested turn brings it round.
 		for turn in 2:
 			if turn==1:
 				for place in places:
