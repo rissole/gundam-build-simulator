@@ -2626,6 +2626,24 @@
    "hud": "play"
   },
   {
+   "id": "liner-seal",
+   "title": "The copper liner upside down on the low bed, its seal to come",
+   "stage": "booster_chambers",
+   "page": "Liner seal",
+   "row": 0,
+   "feet": [
+    1.6,
+    0,
+    0.85
+   ],
+   "look": [
+    1.82,
+    0.5,
+    2.05
+   ],
+   "hud": "play"
+  },
+  {
    "id": "liner-in",
    "title": "The copper liner's place in the cooling jacket",
    "stage": "booster_chambers",
