@@ -251,6 +251,7 @@ ROUTINE = (
     'chamber_catch_test',
     'chamber_bed_test',
     'chamber_haul_test',
+    'chamber_swap_test',
     'pump_carry_test',
     'pump_wheel_test',
     'pump_bearings_test',
@@ -353,6 +354,7 @@ DIAGNOSTIC = (
 STAGED = {
     'chamber_bed_test': 'booster_chambers',
     'chamber_haul_test': 'booster_chambers',
+    'chamber_swap_test': 'booster_chambers',
     'chamber_ride_test': 'booster_rings',
     'chamber_wedge_test': 'booster_rings',
     'chamber_second_test': 'booster_rings',

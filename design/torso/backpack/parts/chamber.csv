@@ -13,7 +13,7 @@ c3,Flare,seat and tighten,bench,BP-158,Throat ring,1,331x331x2,copper,Soft coppe
 c3,Flare,seat and tighten,bench,BP-159,Lower fuel ring,1,570x570x107,steel,Cold fuel comes in here and spreads all round the jacket,Eight screws to the flare,Sits on the flare's neck,hand,two-hand,
 c3,Flare,seat and tighten,bench,H-10035,Screw M10×35,8,45x16x16,steel,Holds the lower fuel ring,Threads in the flare,Its thread,torque wrench,pocket,
 c4,Armour ring,screw in,bench,BP-160,Spoke,8,124x51x32,steel,Carries the armour ring clear of the hot flare,Thread M16 in the flare's rib,Its thread,torque wrench,pocket,
-c4,Armour ring,screw in,bench,BP-161,Armour ring,1,1000x1000x30,steel,The lower armour's ribs grip over it,Eight screws into the spokes' ends,"Rests round the spokes' tips, by hand",hand,two-hand,
+c4,Armour ring,screw in,bench,BP-161,Armour ring,1,1000x1000x30,steel,The lower armour's ribs grip over it,Eight screws into the spokes' ends,"Its lip rests on the spokes' tips, a notch over each",hand,two-hand,
 c4,Armour ring,screw in,bench,H-10035,Screw M10×35,8,47x21x16,steel,Holds the armour ring; its head is sunk so the armour slides over,Threads in a spoke,Its thread,torque wrench,pocket,
 c5,Cooling jacket,drop and turn,bench,BP-162,Cooling jacket,1,620x620x265,titanium,Keeps the fuel close round the liner; the hollow ring at its top collects the fuel again,"Six lugs under the lower fuel ring's teeth, two locking screws","Its lugs, once turned",hand,two-hand,
 c5,Cooling jacket,drop and turn,bench,OR-410,Round seal Ø410,2,412x412x4,rubber,Keeps the fuel inside the lower ring,Squeezed in the jacket's groove,"Stretched into its groove, before the jacket goes in",hand,pocket,

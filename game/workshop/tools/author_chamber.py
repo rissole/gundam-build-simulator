@@ -193,7 +193,7 @@ def chamber_solids(family, height):
     if family=="BP-159":
         return [ring(-1.345,-1.2375,.256,.256,.205)]
     if family=="BP-161":
-        return [ring(-1.765,-1.735,.5,.5,.47)]
+        return [ring(-1.765,-1.735,.5,.5,.462)]
     return []
 
 
@@ -231,6 +231,8 @@ def chamber(reg, unit, pages):
                      offsets=offsets,context_padding=.04)]
 
     first, second = [page["slots"] for page in pages]
+    first_goal = ("Lay the throat ring in the groove on the flare's neck. Set the lower fuel ring on it and drive the eight screws."
+                  if unit==1 else "Swap in a finished chamber, or build it again.")
     lift = {"BP-158":.12, "BP-159":.24, "H-10035@fuel":.42, "BP-161":.24}
     offsets = {uid:[0,lift[key],0] for key in lift for uid in groups[key]}
     for key, out in (("BP-160",.09),("H-10035@armour",.10)):
@@ -238,7 +240,7 @@ def chamber(reg, unit, pages):
             x, _, z = reg["sources"][uid]["position"]
             offsets[uid] = vec([x/math.hypot(x,z)*out,0,z/math.hypot(x,z)*out])
     manual = [
-        dict(title="Flare",goal="Lay the throat ring in the groove on the flare's neck. Set the lower fuel ring on it and drive the eight screws.",
+        dict(title="Flare",goal=first_goal,
              slots=first[1:],view="components",objectives=[fit(k) for k in ("BP-158","BP-159","H-10035@fuel")],
              diagram_views=view("Flare",first,[],[.7,.75,1],{k:offsets[k] for k in first[1:]})),
         dict(title="Armour ring",goal="Screw the eight spokes into the flare's rib. Lower the armour ring round their tips and drive the eight screws.",

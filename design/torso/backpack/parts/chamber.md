@@ -1,6 +1,6 @@
 # The combustion chamber
 
-One booster engine's fire, from the injector to the ring the bell screws into. **159 pieces, 48 part numbers (39 our own, 9 shared), 15 pages, about 20 minutes, 426 kg.**
+One booster engine's fire, from the injector to the ring the bell screws into. **159 pieces, 48 part numbers (39 our own, 9 shared), 15 pages, about 20 minutes, 431 kg.**
 [Pulled apart](chamber-apart.jpg), [together](chamber-together.jpg), [parts list](chamber.csv), [pieces and checks](chamber.py). Interfaces are in [the README](README.md).
 
 ## How it works
@@ -18,7 +18,7 @@ It stands the right way up on the flare's wide end, so everything drops in from 
 | 1 Screw ring | 8 | Press and pull | Dowel, spring, thread | Four tracks climb inside a ring; pull the knob, let go, the pin snaps in |
 | 2 Wedge ring | 5 | Bolts | Dowel, screws | Its top slopes on the screw ring. Set the pair aside |
 | 3 Flare | 11 | Seat and tighten | Copper ring, screws | A trumpet with a hollow ring on its neck |
-| 4 Armour ring | 17 | Screw in | Thread, sunk screws | Eight spokes, then a wide ring round their tips |
+| 4 Armour ring | 17 | Screw in | Thread, sunk screws | Eight spokes, then a wide ring whose lip rests on their tips |
 | 5 Cooling jacket | 5 | Drop and turn | Bayonet, round seals, lock screws | Lugs go between teeth and turn 30° under them |
 | 6 Copper liner | 2 | Lower in | Slide, lip, round seal | The copper funnel disappears into steel |
 | 7 Air swirler | 14 | Slot in | Slots | Twelve slanted vanes between two rings |

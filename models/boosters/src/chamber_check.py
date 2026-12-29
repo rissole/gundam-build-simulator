@@ -96,6 +96,24 @@ def bayonet():
     print('Jacket, 31 heights and 31 angles, lift restrained')
 
 
+def armour():
+    """The armour ring comes down over the eight spokes, its lip lands on their tips and every
+    screw has a clear way through it into its spoke."""
+    spokes = {key(160,i):tree(key(160,i)) for i in range(1,9)}
+    for j in range(56):
+        clear([key(161)],up(.55-.01*j),spokes,('armour ring',j))
+    resting = [n for n,t in spokes.items() if tree(key(161),up(-.001)).overlap(t)]
+    assert len(resting) == 8, ('armour ring rests on',resting)
+    ring = tree(key(161))
+    for a in C.ring_of(8,11.25):
+        start,end = (Vector(C.pol(a,r,-1.75)) for r in (.55,.456))
+        for x,y in ((0,0),(.0045,0),(-.0045,0),(0,.0045),(0,-.0045)):
+            side = Vector((-math.sin(math.radians(a))*x,math.cos(math.radians(a))*x,y))
+            hit = ring.ray_cast(start+side,(end-start).normalized(),(end-start).length)[0]
+            assert hit is None, ('armour screw blocked',a,hit)
+    print('Armour ring, 56 heights, rests on eight spokes, eight clear screw holes')
+
+
 def vanes():
     seats = {key(n):tree(key(n)) for n in (164,165)}
     blades = [key(166,j) for j in range(1,13)]
@@ -136,6 +154,7 @@ if __name__ == '__main__':
     climb(1)
     climb(-1)
     bayonet()
+    armour()
     valve()
     vanes()
     assert not bad,bad

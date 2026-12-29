@@ -116,7 +116,11 @@ Load **Booster chambers** (`./play.command -- --stage=booster_chambers`). The ch
 | ☐ STEP 1 OF 4 · Flare | Lay the throat ring in the groove on the flare's neck. Set the lower fuel ring on it and drive the eight screws. | Do you walk round to the bed's other side for the far screws without looking for them? |
 | ☐ STEP 2 OF 4 · Armour ring | Screw the eight spokes into the flare's rib. Lower the armour ring round their tips and drive the eight screws. | Can you carry the armour ring from aisle 8 to the bed without catching on anything? |
 
-Steps 3 and 4 are the same two pages on the second flare. New names “Flare”, “Throat ring”, “Lower fuel ring”, “Spoke”, “Armour ring”, “low bed”. Stage checks “Finish the booster chambers on the low bed.”, “Clear the flares on the low bed.”
+Steps 3 and 4 are the same two pages on the second flare. Once the first chamber is built, the second flare's neck offers “E Swap · Finished chamber”, as the second screw ring does. Its STEP 3 goal: “Swap in a finished chamber, or build it again.” Before that, a piece clicked onto the flare that isn't lit answers “Aim at the glow”. The swap's own refusal: “Finish the first chamber”.
+
+The armour ring now has a small lip that rests on the spokes' tips, so nothing hangs in the air before its screws are in. The flare's cone no longer shows light specks at its joints.
+
+New names “Flare”, “Throat ring”, “Lower fuel ring”, “Spoke”, “Armour ring”, “low bed”. Stage checks “Finish the booster chambers on the low bed.”, “Clear the flares on the low bed.”
 
 Changed on the chamber rings and everywhere: finished work that its bench keeps for a later step (rings, pumps, clamp bands) no longer offers “E Carry” and then refuses. The rings' STEP 3 goal: “Swap for a tested catch or fit and test the catch and dowel.” → “Swap in a tested catch, or build it again.”
 
