@@ -25,7 +25,8 @@ func _init() -> void:
 
 func setup(workshop: Node) -> void:
 	records = Core.data(Core.FINGER).sources
-	setup_drive(workshop,"finger_drive",Core.FINGER)
+	equipment_id = "finger_drive"
+	setup_drive(workshop,Core.FINGER)
 
 func _tool_piece(shape: Mesh, finish: String) -> MeshInstance3D:
 	var node := MeshInstance3D.new()

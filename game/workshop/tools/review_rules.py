@@ -215,12 +215,11 @@ def machine_catalog(source: Source, content: Content) -> dict[str, list[str] | N
     for path in scripts:
         text = source.text(str(path.relative_to(PROJECT))) or ""
         ids = re.findall(r'equipment_id\s*=\s*"(\w+)"', text)
-        drives = re.findall(r'setup_drive\(workshop,\s*"(\w+)"', text)
-        if drives:
-            labels = re.search(r"const LABELS\s*:?=\s*\{(.*?)\}", text, re.S)
-            for mid in drives:
-                catalog[mid] = re.findall(r'"(\w+)"\s*:', labels.group(1)) if labels else None
         commands = None
+        # A machine on the shared bench drive names its commands in LABELS.
+        labels = re.search(r"const LABELS\s*:?=\s*\{(.*?)\}", text, re.S)
+        if labels and "setup_drive(" in text:
+            commands = re.findall(r'"(\w+)"\s*:', labels.group(1))
         constant = re.search(r"const MANUAL_COMMANDS\s*:?=\s*\[(.*?)\]", text, re.S)
         static = re.search(r"func manual_commands\(\)\s*->\s*Array\s*:\s*return MANUAL_COMMANDS\b", text)
         if constant and static:
