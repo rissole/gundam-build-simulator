@@ -410,8 +410,7 @@ func collect(kind: String, all_stock: bool = false, uid: String = "") -> void:
 		held_body.freeze = true
 		held_body.linear_velocity = Vector3.ZERO
 		held_body.angular_velocity = Vector3.ZERO
-		held_body.add_collision_exception_with(game.player)
-		game.player.add_collision_exception_with(held_body)
+		_ignore_carried(held_body)
 	game.hud.refresh()
 
 ## Puts an already model-held identity into the hands, starting from `at`.
@@ -420,8 +419,17 @@ func hold_at(uid: String, at: Transform3D) -> void:
 	var body: WorkshopPart = game.loose[uid];game.loose.erase(uid)
 	body.global_transform = at;body.held = true;body.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC;body.freeze = true
 	body.linear_velocity = Vector3.ZERO;body.angular_velocity = Vector3.ZERO
-	body.add_collision_exception_with(game.player);game.player.add_collision_exception_with(body)
+	_ignore_carried(body)
 	held_body = body
+
+## Fitting or returning a carried part frees its loose body. Remove its
+## exception first so live player clearance queries never read a dead RID.
+func _ignore_carried(body: WorkshopPart) -> void:
+	var forget: Callable = game.player.remove_collision_exception_with.bind(body)
+	if body.tree_exiting.is_connected(forget):return
+	body.add_collision_exception_with(game.player)
+	game.player.add_collision_exception_with(body)
+	body.tree_exiting.connect(forget,CONNECT_ONE_SHOT)
 
 ## Kind -> its seats [owner, slot, degrees], for kinds with a seat that has
 ## `hand_turn_deg`.
