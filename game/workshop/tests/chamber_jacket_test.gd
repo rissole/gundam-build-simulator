@@ -30,6 +30,7 @@ func run() -> void:
 		if await locked() and await sealed("booster_liner_1") and await seated("booster_liner_1","liner",3):
 			expect(game.model.milestone(FIRST,"ready") and tracked() == ["booster_chamber_2",0],"the first chamber is built: "+str(tracked()))
 			await kept("the finished chamber")
+			await swapped_with_jacket()
 	expect(game.model.integrity_errors().is_empty(),"every piece is in one place: "+str(game.model.integrity_errors()))
 	finish("CHAMBER_JACKET")
 
@@ -39,10 +40,7 @@ func liner_early() -> void:
 	if not await hung("booster_liner_2"):return
 	var lit_up := func() -> Array:return game.manual_placement_guidance.placements().map(func(place):return place.get("pickup",""))
 	expect(tracked() == ["booster_jacket_1",0] and lit_up.call() == ["booster_liner_2"],"the liner on the bed is lit, to be taken off: "+str(lit_up.call()))
-	var point := middle("booster_jacket_1")
-	await aim("in the aisle, at the cooling jacket",point,Vector3(point.x+1.35,.025,point.z))
-	driver.tap(KEY_E);await frames(3)
-	build = "booster_jacket_1"
+	if not await jacket_in_hand("booster_jacket_1"):return
 	await to_hold()
 	game.hud.toast_time = 0
 	click();await frames(3)
@@ -55,6 +53,25 @@ func liner_early() -> void:
 	# Setup only: both back on their shelves for what follows.
 	for id in ["booster_jacket_1","booster_liner_2"]:game.components.place_at_home(id)
 	await frames(6)
+
+## The second jacket in the hands goes into the finished second chamber with the rest.
+func swapped_with_jacket() -> void:
+	if not await jacket_in_hand("booster_jacket_2"):return
+	var flare: Node3D = game.runtime.node("booster_chamber_2")
+	await aim("beside the low bed, facing the second flare",flare.global_position+Vector3.UP*.29,Vector3(flare.global_position.x,.025,SOUTH+.45))
+	await aim("beside the low bed, at its neck",machine._entries("swap:booster_chamber_2")[0].point,Vector3(flare.global_position.x,.025,SOUTH+.45))
+	expect(aimed("equipment","action","swap:booster_chamber_2"),"the swap is offered with a jacket in the hands: "+told()+" "+shown().replace("\n"," | "))
+	driver.tap(KEY_E);await frames(6)
+	expect(game.model.milestone("booster_chamber_2","ready") and game.model.assemblies["booster_jacket_2"].parent == "booster_chamber_2" and not game.model.hands_occupied(),"the jacket in the hands goes in with the rest: "+at("booster_jacket_2")+" "+toast())
+
+## `id` off its shelf and into the hands.
+func jacket_in_hand(id: String) -> bool:
+	var point := middle(id)
+	await aim("in the aisle, at "+id,point,Vector3(point.x+1.35,.025,point.z))
+	driver.tap(KEY_E);await frames(3)
+	build = id
+	expect(at(id) == "held","E takes it: "+at(id)+" "+toast())
+	return at(id) == "held"
 
 func filled_slot(sid: String) -> bool:return filled(FIRST,sid)
 

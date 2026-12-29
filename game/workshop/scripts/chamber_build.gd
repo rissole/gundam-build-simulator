@@ -129,22 +129,19 @@ func _inner() -> Dictionary:
 		result[sid] = game.builds.keys().filter(func(id):return game.model.assemblies[id].definition == wanted and game.model.assemblies[id].parent.is_empty())[0]
 	return result
 
-func _copy() -> RefCounted:
-	return FinishedCopy.new(game,game.runtime.definition(SECOND).slots.keys().filter(func(sid):return not game.model.slot_definition(SECOND,sid).has("assembly")))
-
-func _shortage() -> String:
-	var inner := _inner()
-	for sid in inner:
-		var short: String = FinishedCopy.new(game).shortage(inner[sid])
-		if not short.is_empty():return short
-	return _copy().shortage(SECOND)
+func _shortage() -> String:return FinishedCopy.new(game).shortage(SECOND,_inner().values())
 
 func _swap() -> void:
 	var inner := _inner()
-	for sid in inner:FinishedCopy.new(game).complete(inner[sid])
+	var copy: RefCounted = FinishedCopy.new(game)
+	# What the hands hold goes in as well: with something in them no large piece can be fitted.
+	copy.empty_hands()
+	for id in inner.values():
+		if game.model.assemblies[id].location == "held":game.model.assemblies[id].location = "loose"
+	for sid in inner:copy.complete(inner[sid])
 	# Each goes in as soon as what it needs is on.
 	for sid in inner:
-		_copy().complete(SECOND)
+		copy.complete(SECOND)
 		game.model.assemblies[inner[sid]].location = "held"
 		var result: Dictionary = game.model.install(SECOND,sid,inner[sid])
 		assert(result.ok,str(result))

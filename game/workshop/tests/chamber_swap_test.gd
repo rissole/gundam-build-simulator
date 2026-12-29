@@ -44,6 +44,22 @@ func other_flare() -> void:
 	expect(not filled(SECOND,RING%2) and toast() == "Aim at the glow" and "Aim at the glow" in said and not game.ghost.visible,"the flare that isn't lit refuses the ring: '%s' '%s'"%[said.replace("\n"," | "),toast()])
 	expect(lit() == FIRST and (game.model.pocket_for("bp-158") >= 0 or game.model.items.get(game.model.held_item(),{}).get("kind","") == "bp-158"),"the ring stays in hand and the first flare lit: "+lit())
 
+func at_swap() -> void:
+	var entries: Array = game.equipment.get_equipment("chamber_build").controls()
+	await aim("beside the low bed, at the second flare's neck",entries[0].point,Vector3(game.runtime.node(SECOND).global_position.x,.025,SOUTH+.45))
+
+## Anything else in the hands is in the way, and the prompt says so.
+func hands_full() -> void:
+	var wanted: Dictionary = preload("res://scripts/finished_copy.gd").new(game)._needed(SECOND)
+	var kind: String = game.bins.keys().filter(func(id):return game.model.definitions.parts[id].carry_class == "hand" and not wanted.has(id) and game.model.count_at(id,"bin") > 0)[0]
+	game.components.collect(kind)
+	await frames(3)
+	await at_swap()
+	expect(shown().ends_with("Hands full"),"with a "+kind+" in the hands the swap says so: "+shown().replace("\n"," | "))
+	driver.tap(KEY_E);await frames(4)
+	expect(not filled(SECOND,RING%2) and game.model.hands_occupied(),"and nothing is swapped")
+	driver.tap(KEY_Q);await frames(6)
+
 func swapped() -> void:
 	var flare: Node3D = game.runtime.node(SECOND)
 	for z in [NORTH-.45,SOUTH+.45]:
@@ -54,9 +70,16 @@ func swapped() -> void:
 		if entries.is_empty():return
 		await aim("beside the low bed, at the second flare's neck",entries[0].point,feet)
 		expect(aimed("equipment","action","swap:"+SECOND) and key_line() == "E Swap","the swap is offered from z %.2f: %s '%s'"%[z,told(),key_line()])
+	await hands_full()
+	# The throat ring the second flare wants first, in the hands already, goes in with the rest.
+	if not await taken(RING%2):return
+	expect(game.model.items.get(game.model.held_item(),{}).get("kind","") == "bp-158","setup: the second flare's throat ring is in the hands")
+	await at_swap()
+	expect(aimed("equipment","action","swap:"+SECOND) and key_line() == "E Swap","with its throat ring in the hands the swap is offered: %s '%s'"%[told(),shown().replace("\n"," | ")])
 	game.hud.toast_time = 0
 	driver.tap(KEY_E)
 	await frames(6)
+	expect(not game.model.hands_occupied() and not is_instance_valid(game.components.held_body),"the ring in the hands is used")
 	expect(game.model.milestone(SECOND,"ready") and game.model.integrity_errors().is_empty() and toast().is_empty(),"E swaps in the finished chamber: "+toast()+str(game.model.integrity_errors()))
 	expect(game.model.assemblies[SECOND].location == "support:chamber_bed_2" and game.equipment.get_equipment("chamber_build").controls().is_empty(),"it stands on its pads and isn't offered again")
 	for sid in ["jacket","liner"]:
