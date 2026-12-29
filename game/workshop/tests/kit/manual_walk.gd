@@ -338,6 +338,10 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 			m._turn_to(owner,TAU if m.MOVES[command].to>0 else 0.0)
 			return ""
 		"coil_winder":
+			if owner=="power_core":
+				for plug in m.locked:
+					if (plug=="core_cap")== (command=="lock_cap"):m.seat_locks(plug,1.0)
+				return ""
 			if command=="wind_outer":Staging.fill(game,owner,objective.slots)
 			if command.begins_with("wind_"):m._set_turns(owner,command.trim_prefix("wind_"),m.TURNS)
 			else:

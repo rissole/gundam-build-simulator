@@ -26,8 +26,8 @@ func run() -> void:
 	rails()
 	held_at_store()
 	var partial: Dictionary = game.save.normalised_model()
-	expect(Stages.new(game).finish_core_shell().is_empty(),"fit the shell through the front contact")
-	expect(game.model.milestone(SHELL,"ready") and crane.ride._pickup_error().is_empty(),"the shell alone opens the trip, before the coils")
+	complete_core()
+	expect(game.model.milestone(SHELL,"ready") and crane.ride._pickup_error().is_empty(),"the nose cover opens the trip after the coils")
 	var finished: Dictionary = game.save.normalised_model()
 	var error: String = stages._core()
 	expect(error.is_empty() and game.equipment.get_equipment("core_guide").secured(),"the crane delivers the core and it connects: "+error)
@@ -36,12 +36,18 @@ func run() -> void:
 		await backpack("shell first",finished)
 		await reload(delivered,partial,"both rails trapped")
 		expect(not game.model.milestone(SHELL,"ready"),"the recovered pair stays unfinished")
-		expect(Stages.new(game).finish_core_shell().is_empty(),"fit the shell through the front contact")
+		complete_core()
 		expect(game.model.milestone(SHELL,"ready"),"the rest can be fitted on the stand after exchanging inserts")
 		await reload(delivered,finished,"finished shell trapped")
 		await reload(delivered,unstarted,"core first")
 	Save.delete(game.save.path)
 	finish("CORE_RECOVERY")
+
+func complete_core() -> void:
+	var stages := Stages.new(game)
+	expect(stages.finish_core_shell().is_empty(),"fit the shell through the front contact")
+	expect(not game.model.milestone(SHELL,"ready"),"the shell still waits for its coils")
+	expect(stages._core_coils().is_empty(),"seat the coils, plugs and nose cover")
 
 func held_at_store() -> void:
 	expect(crane.next_trip()=="core_store" and crane.request("pickup")==supports.SHELL_FIRST,"the assigned hook refuses early pickup")
@@ -58,14 +64,16 @@ func reload(delivered: Dictionary, earlier: Dictionary, label: String) -> void:
 	for key in ["items","pockets","selected_pocket"]:save.model[key]=earlier[key]
 	for id in earlier.assemblies:
 		if id == SHELL or id.begins_with("core_"):save.model.assemblies[id]=earlier.assemblies[id]
+	if earlier.assemblies.power_core.slots.nose_cover.is_empty():
+		save.equipment.coil_winder = {"turns":{},"locks":{}}
 	expect(game.save.write(save).is_empty() and game.save.load_saved(),label+" reloads: "+Save.notice)
 	if earlier.assemblies.power_core.location=="loose":
 		# Even with its old stand fully retracted, a late shell can go there.
 		await frames(40)
 		expect(at(SHELL)=="loose" and supports.template=="core","the unstarted shell stays on its shelf")
 		rails()
-		expect(Stages.new(game).finish_core_shell().is_empty(),"fit the shell through the front contact")
-		expect(game.model.milestone(SHELL,"ready"),"all 224 pieces can still go on after delivery")
+		complete_core()
+		expect(game.model.milestone(SHELL,"ready"),"all 345 pieces can still go on after delivery")
 		await backpack(label,delivered.model)
 	else:
 		await backpack(label,earlier)

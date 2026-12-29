@@ -105,11 +105,11 @@ func setup() -> void:
 	game.started = true
 	game.paused = false
 
-## Keep testing the same pickup rays in the three now-empty bays. Check the
+## Keep testing the same pickup rays in the four now-empty bays. Check the
 ## production identities on their rack first, then stock one extra test piece
 ## in each bay. The rack builds keep their own roots throughout.
 func stock_core_test_bays() -> void:
-	for id in ["core_nose","core_quarter_near","core_contact"]:
+	for id in ["core_nose","core_quarter_near","core_contact","core_nose_cover"]:
 		var assembly: Dictionary = game.model.assemblies[id]
 		var root_id: String = assembly.slots[game.runtime.definition(id).root_slot]
 		var item: Dictionary = game.model.items[root_id].duplicate()

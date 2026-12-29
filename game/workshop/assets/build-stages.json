@@ -182,7 +182,7 @@
       "title": "Power core coils",
       "group": "torso",
       "modules": ["core"],
-      "you_do": "Build the four coils, four leads and the earth cap on the workbenches."
+      "you_do": "Wind and seat four coils, lock the leads and earth cap, then fit the nose cover."
     },
     {
       "id": "core",

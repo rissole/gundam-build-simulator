@@ -55,8 +55,9 @@ func section(first: int, last: int) -> void:
 
 func carry_to_rig(sid: String) -> void:
 	var id := "core_"+sid
-	await lift(id)
-	expect(at(id)=="held",id+" comes off the stand")
+	if at(id)=="loose":await take_from_rack(id)
+	else:await lift(id)
+	expect(at(id)=="held",id+" comes into the hands")
 	if at(id)!="held":return
 	if sid == "nose":
 		# Save in transit. The normal hand rule returns carried work to

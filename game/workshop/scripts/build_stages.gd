@@ -39,7 +39,7 @@ const CYLINDER_BENCHES = ["bench_1_span","bench_2_span","bench_3_span","bench_4_
 const CYLINDER_ORDINALS = {"cyl_1":"first","cyl_2":"second","cyl_3":"third","cyl_4":"fourth","cyl_5":"fifth","cyl_6":"sixth"}
 # Build -> the root part the start check and refusals name.
 const CORE_BUILDS = {"core_coil_1":"first core tube","core_coil_2":"second core tube","core_coil_3":"third core tube","core_coil_4":"fourth core tube",
-	"core_lead_1":"first lead jacket","core_lead_2":"second lead jacket","core_lead_3":"third lead jacket","core_lead_4":"fourth lead jacket","core_cap":"cap body"}
+	"core_lead_1":"first lead jacket","core_lead_2":"second lead jacket","core_lead_3":"third lead jacket","core_lead_4":"fourth lead jacket","core_cap":"cap body","core_nose_cover":"nose cover"}
 const CORE_STANDS = ["prep","prep2","prep3","prep4","prep7","prep8","prep9","prep10"]
 var game: Node
 ## Optional diagnostic observer, told before each staged control and given each
@@ -217,7 +217,7 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,model.assemblies.power_core.location=="loose" and model.assemblies.power_core.history.is_empty(),"Put the narrow keel rail back on its shelf.")
 		"core_coils":
 			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
-			_need(errors,model.milestone("power_core","ready"),"Fit the front contact.")
+			_need(errors,model.milestone("power_core","shell"),"Fit the front contact.")
 			_location(errors,"power_core","support:core_saddles")
 			for build in CORE_BUILDS:
 				_need(errors,model.assemblies[build].location=="loose" and model.assemblies[build].history.is_empty(),"Put the bare "+CORE_BUILDS[build]+" back on the waiting rack.")
@@ -225,7 +225,7 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
 			_need(errors,model.support_occupant("bulky_fixture").is_empty(),"Clear the heavy module rig.")
 			_location(errors,"core","support:core_store")
-			_need(errors,model.milestone("power_core","ready"),"Fit the front contact.")
+			_need(errors,model.milestone("power_core","ready"),"Fit the nose cover.")
 		"booster_bands","booster_pumps","booster_rings","booster_chambers","booster_injectors","booster_casing","booster_pipes","booster_chamber_second","backpack":
 			var on_bed: bool=CHAMBER_BUILT.has(stage) or stage=="backpack"
 			for id in BOOSTER_CHAMBERS:
@@ -743,6 +743,7 @@ func finish_core_shell(before: int = -1) -> String:
 	for i in pages.size():
 		if i == before:return ""
 		var page: Dictionary = pages[i]
+		if page.slots[0] not in game.runtime.definition("power_core").milestones.shell:break
 		for sid in page.slots:
 			if not shell.slots[sid].is_empty():continue
 			var slot: Dictionary = game.model.slot_definition("power_core",sid)
@@ -757,23 +758,21 @@ func finish_core_shell(before: int = -1) -> String:
 			if error.is_empty():error = _mount_cylinder(build,"power_core",sid)
 			if not error.is_empty():return error
 		_fill("power_core",page.slots)
-	return "" if game.model.milestone("power_core","ready") else "power_core: the supplied pieces are not complete."
+	return "" if game.model.milestone("power_core","shell") else "power_core: the supplied pieces are not complete."
 
-## The core's coils, leads and earth cap, each built on a free workbench stand
-## and put back finished in its place on the waiting rack.
+## A stage jump supplies the real bench builds, then mounts them in manual order.
 func _core_coils() -> String:
 	for build in CORE_BUILDS:
-		var error: String=_on_stand(build)
+		var sid: String = build.trim_prefix("core_")
+		if not game.model.assemblies.power_core.slots[sid].is_empty():continue
+		var error: String = _on_stand(build)
 		if not error.is_empty():return error
 		_fill(build)
 		if not game.model.milestone(build,"ready"):return build+": the supplied pieces are not complete."
-		error=game.model.move_assembly(build,"loose")
-		if not error.is_empty():return build+": "+error
-		var body: RigidBody3D=game.bodies[build]
-		body.reparent(game);body.freeze=false;body.gravity_scale=1
-		game.components.place_at_home(build)
-		game.refresh_assembly_collision(build)
-	return ""
+		error = _mount_cylinder(build,"power_core",sid)
+		if not error.is_empty():return error
+		_equipment("coil_winder").seat_locks(build,1.0)
+	return "" if game.model.milestone("power_core","ready") else "Fit the nose cover."
 
 ## A cylinder hung on a free workbench, unless it hangs there already, and built.
 func _bench_build(build: String, named: String) -> String:

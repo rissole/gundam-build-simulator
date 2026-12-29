@@ -117,6 +117,8 @@ ROUTINE = (
     'chest_base_spine_input_test',  # The chest base's spine blocks and heads flown from the chest rack down over the tie rods, and its front floor, by real input.
     'chest_base_hand_input_test',  # The chest base's hand-built pages by real input: every piece from its shelf into its place on the raised chest lift.
     'leg_engine_storage_test',  # Aisles 1 and 5: loose EA parts on their shelves, EB prepared on its stand.
+    'core_coils_rig_input_test',
+    'core_cover_input_test',
     'core_nose_input_test',
     'core_cradles_input_test',
     'core_upstands_input_test',
@@ -409,6 +411,8 @@ STAGED = {
     'core_pages_lit_test': 'core_shell',
     'core_crane_ends_test': 'core',
     'core_clamps_input_test': 'core_shell',
+    'core_coils_rig_input_test': 'core_coils',
+    'core_cover_input_test': 'core_coils',
     'core_nose_input_test': 'core_shell',
     'core_cradles_input_test': 'core_shell',
     'core_upstands_input_test': 'core_shell',
@@ -673,7 +677,8 @@ CUE_WALKS = {
     'cue_core_coils_1': 'core_coils:1:11',
     'cue_core_coils_2': 'core_coils:12:23',
     'cue_core_coils_3': 'core_coils:24:32',
-    'cue_core_coils_4': 'core_coils:33:9999',
+    'cue_core_coils_4': 'core_coils:33:41',
+    'cue_core_coils_rig': 'core_coils:42:9999',
     'cue_core': 'core',
     'cue_booster_rings': 'booster_rings',
     'cue_booster_chambers': 'booster_chambers',

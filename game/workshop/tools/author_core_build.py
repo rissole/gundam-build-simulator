@@ -22,7 +22,7 @@ PARTS = ASSETS / "power-core" / "core-parts.json"
 OUT = ASSETS / "power-core" / "core-build.json"
 CHAPTERS = ASSETS / "manual-chapters.json"
 
-PLAYABLE = ("power_core", "core_nose", "core_panel", "core_quarter", "core_hinge_quarter", "core_contact", "core_coil", "core_lead", "core_cap")
+PLAYABLE = ("power_core", "core_nose", "core_panel", "core_quarter", "core_hinge_quarter", "core_contact", "core_nose_cover", "core_coil", "core_lead", "core_cap")
 # The core itself, built on the heavy module rig (scripts/core_saddles.gd): the pages
 # that can be played so far. Its first rail lies on the hall's shelf like any part.
 SHELL, SHELL_ROOT, SHELL_PAGES = "power_core", "PC-201__001", 12
@@ -41,7 +41,7 @@ REEL_SOURCE = "PC-307__reel"
 # The inner layer's wound mesh is core-parts.json's PC-307__001, but here that is
 # the id of a stock item, which draws its reel. So the slot and its page name the
 # mesh by its own source id (scripts/core_parts.gd `ALIASES` maps it back).
-WOUND_OF, WOUND_SOURCE = "PC-307__001", "PC-307__wound"
+WOUND_SOURCES = {"PC-307__%03d" % n: "PC-307__wound" + (str(n) if n > 1 else "") for n in range(1, 5)}
 # The full reel of copper strip, flanges along Z like the wound layer.
 REEL = [
     {"material": "K.Frame", "radius": .24, "z0": .045, "z1": .05},
@@ -69,9 +69,13 @@ MOUNTS = {"nose": "core_nose", "panel_far": "core_panel_far", "hinge_quarter": "
           "quarter_top": "core_quarter_top", "contact": "core_contact"}
 LABELS.update({"core_nose": "Nose", "core_panel_far": "Far panel", "core_hinge_quarter": "Hinge quarter",
                "core_contact": "Front contact", **{b: "Ring quarter" for b in MOUNTS.values() if b.startswith("core_quarter")}})
+PLUGS = ["lead_%d" % n for n in range(1, 5)] + ["cap"]
+COIL_SEATS = ["coil_%d" % n for n in range(1, 5)]
+MOUNTS.update({sid: "core_" + sid for sid in COIL_SEATS + PLUGS + ["nose_cover"]})
+LABELS["core_nose_cover"] = "Nose cover"
 # On a stand (the shell only ever lies on its saddles): a coil stands on its axis, rear end up; a lead or the cap is held
 # upside down, its pins' inner ends up and its long side along the bench.
-HOLD = {"core_nose": [0, 0, 0], "core_panel": [0, 90, -90], "core_contact": [0, 0, 0],
+HOLD = {"core_nose_cover": [0, 0, 0], "core_nose": [0, 0, 0], "core_panel": [0, 90, -90], "core_contact": [0, 0, 0],
         "core_quarter": [0, 0, 0], "core_hinge_quarter": [0, 0, 0], "core_coil": [0, 0, 0], "core_lead": [0, 90, -45], "core_cap": [0, 90, -45]}
 
 # Where to aim at a ring, in the piece's own frame: its middle is the coil's hollow,
@@ -104,6 +108,10 @@ PAGES = {
     ("core_cap", "Earth cap"): ("Lay the earth tongue in the cap body, pin the tongue down, fit the wedge rod and lock knob, then drag the knob a quarter turn to lock.", PINS, PINS_UP),
 }
 SHELL_GOALS = {
+    "Coils in": "Lower each coil into a cradle with the terminals facing the open side.",
+    "Plug in the leads": "Fit the four leads and turn their knobs a quarter turn. Plug in and lock the earth cap.",
+    "Nose cover": "Press the gasket and both rubber buttons into the nose cover.",
+    "Close the nose": "Slide the nose cover into the notch above the plug.",
     "Keyed plug": "Slide the nose plug into the disc, fit the key inside and tighten the ring nut.",
     "Plug contact": "Push a bush into each end. Fit the stud from outside, then the fork and thin nut.",
     "Nose": "Lower the nose inside the front rim and screw the nose down from inside.",
@@ -246,11 +254,20 @@ def manual(owner, definition, builds):
             return [uid for sid in ids for uid in (builds[MOUNTS[sid]]["seats"].values()
                     if "assembly" in slots[sid] else [slots[sid]["pose_source"]])]
         sources, context = picture(wanted), picture(fitted)
+        sources = [WOUND_SOURCES.get(uid, uid) for uid in sources]
+        context = [WOUND_SOURCES.get(uid, uid) for uid in context]
         if (owner, title) == (SHELL, "Keel rails"):
             # This page sets the first rail down too, so its picture shows both going on.
             sources, context = context + sources, []
         objectives = [{"op": "seat", "slot": group[0]} if "assembly" in slots[group[0]]
                       else {"op": "fit", "slots": group} for group in groups]
+        if title == "Plug in the leads":
+            # Eight lead knobs fill all eight outlines. The earth cap has
+            # its own seat and turn after them.
+            objectives.insert(4, {"op": "operate", "machine": "coil_winder", "command": "lock_plugs",
+                                  "completed_by": {"machine": "coil_winder", "locks": "leads", "owner": "@self"}})
+            objectives.append({"op": "operate", "machine": "coil_winder", "command": "lock_cap",
+                               "completed_by": {"machine": "coil_winder", "locks": "shut", "owner": "@self"}})
         if (owner, title) in WINDER:
             command, proof = WINDER[(owner, title)]
             work = {"op": "operate", "machine": "coil_winder", "command": command,
@@ -277,6 +294,9 @@ def shell(core):
     """The core's definition cut to its playable pages, the narrow keel rail its first piece."""
     whole = core["assemblies"][SHELL]
     pages = whole["pages"][:SHELL_PAGES]
+    pages += [{"title": "Coils in", "slots": COIL_SEATS},
+              {"title": "Plug in the leads", "slots": PLUGS},
+              {"title": "Close the nose", "slots": ["nose_cover"]}]
     slots = {sid: whole["slots"][sid] for page in pages for sid in page["slots"]}
     # Everything stands on the first rail.
     slots["PC-202__001"] = dict(slots["PC-202__001"], requires=[SHELL_ROOT])
@@ -289,9 +309,16 @@ def shell(core):
         slot["target_position"] = list(slot["snap_position"])
         if sid == "contact":
             slot["target_position"][1] += .14
+    for sid in COIL_SEATS:
+        # The centre of a hollow coil is empty. Aim at the near rim.
+        slot = slots[sid]
+        slot["target_position"][0] += .22
+    for sid in PLUGS:
+        slots[sid]["plug"] = True
+    slots["nose_cover"]["requires"] = PLUGS
     slots["nose"]["requires"] = pages[2]["slots"][-4:]
     made = {key: value for key, value in whole.items() if key != "carry_class"}
-    return dict(made, title="Core shell", pages=pages, slots=slots, root_slot=SHELL_ROOT, frame_source=SHELL_ROOT, milestones={"rims": [sid for page in pages[:3] for sid in page["slots"]], "ready": list(slots)},
+    return dict(made, title="Core shell", pages=pages, slots=slots, root_slot=SHELL_ROOT, frame_source=SHELL_ROOT, milestones={"rims": [sid for page in pages[:3] for sid in page["slots"]], "shell": [sid for page in pages[:SHELL_PAGES] for sid in page["slots"]], "ready": list(slots)},
                 work_locations=["station", "support"], only_station=SADDLES)
 
 
@@ -313,7 +340,7 @@ def document():
 
     played = {owner: core["assemblies"][builds[owner]["definition"]]["slots"] for owner in LABELS}
     used = [uid for owner in LABELS for sid, uid in builds[owner]["seats"].items() if sid in played[owner]]
-    assert len(used) == len(set(used)) == 341
+    assert len(used) == len(set(used)) == 345
     records, sources = [], {}
     for uid in used:
         item = dict(items[uid], location="bin")
@@ -328,7 +355,8 @@ def document():
                 uid = slot["pose_source"]
                 sources[uid] = core["sources"][uid]
     sources[REEL_SOURCE] = {"family": "PC-307", "reel": REEL, "position": [0, 0, 0], "quaternion": [0, 0, 0, 1]}
-    sources[WOUND_SOURCE] = core["sources"][WOUND_OF]
+    for uid, alias in WOUND_SOURCES.items():
+        sources[alias] = core["sources"][uid]
 
     kinds = {}
     for kind in sorted({item["kind"] for item in records}):
@@ -364,8 +392,8 @@ def document():
                 continue
             kind = slot["accepts"]
             made = dict(slot) if kind in core["shared_kinds"] else dict(slot, label=core["parts"][kind]["title"])
-            if made["pose_source"] == WOUND_OF:
-                made["pose_source"] = WOUND_SOURCE
+            if made["pose_source"] in WOUND_SOURCES:
+                made["pose_source"] = WOUND_SOURCES[made["pose_source"]]
             if owner == SHELL and kind in ("h-12030", "pc-h16x30"):
                 # The fastener mesh is centred down the shank. Aim at the head.
                 made["target_offset"] = [0, .012 if kind == "h-12030" else .009, 0]
@@ -445,6 +473,7 @@ def steps(doc):
     out += [["core_cap", i] for i in range(count("core_cap"))]
     out += [[owner, i] for i in range(count("core_coil")) for owner in COILS]
     out += [[owner, i] for i in range(count("core_lead")) for owner in LEADS]
+    out.extend([[SHELL, SHELL_PAGES], [SHELL, SHELL_PAGES+1], ["core_nose_cover", 0], [SHELL, SHELL_PAGES+2]])
     return out
 
 
@@ -457,17 +486,17 @@ def chapters(doc):
                 break
     at = next(i for i, line in enumerate(lines) if line.lstrip().startswith('{"id": "core",'))
     # The prepared core comes through the same rig, so its delivery waits for the shell.
-    lines[at] = '    {"id": "core", "title": "Core delivery", "after": ["chest", "core_shell"],'
+    lines[at] = '    {"id": "core", "title": "Core delivery", "after": ["chest", "core_coils"],'
     shell_steps = []
-    for i, page in enumerate(doc["assemblies"][SHELL]["manual"]):
+    for i, page in enumerate(doc["assemblies"][SHELL]["manual"][:SHELL_PAGES]):
         for sid in page["slots"]:
             if sid in MOUNTS:
                 child = MOUNTS[sid]
                 name = doc["assemblies"][SHELL]["slots"][sid]["assembly"]
                 shell_steps.extend([child, j] for j in range(len(doc["assemblies"][name]["manual"])))
         shell_steps.append([SHELL, i])
-    lines[at:at] = [text for chapter, name, order in (("core_shell", "Power core shell", shell_steps), ("core_coils", "Power core coils", steps(doc)))
-                    for text in ('    {"id": "%s", "title": "%s", "after": ["chest"],' % (chapter, name), '     "steps": ' + json.dumps(order) + "},")]
+    lines[at:at] = [text for chapter, name, after, order in (("core_shell", "Power core shell", "chest", shell_steps), ("core_coils", "Power core coils", "core_shell", steps(doc)))
+                    for text in ('    {"id": "%s", "title": "%s", "after": ["%s"],' % (chapter, name, after), '     "steps": ' + json.dumps(order) + "},")]
     return "\n".join(lines)
 
 

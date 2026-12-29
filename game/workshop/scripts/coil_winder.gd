@@ -15,9 +15,9 @@ const Names = preload("res://scripts/player_names.gd")
 const Finish = preload("res://scripts/robot_kit_finish.gd")
 const ControlFinish = preload("res://scripts/control_finish.gd")
 const Rack = preload("res://scripts/waiting_rack.gd")
-const MANUAL_COMMANDS = ["wind_inner","wind_outer","lock_lead","lock_cap"]
+const MANUAL_COMMANDS = ["wind_inner","wind_outer","lock_lead","lock_cap","lock_plugs"]
 const LABELS = {"wind_inner":"Wind the inner layer","wind_outer":"Wind the outer layer",
-	"lock_lead":"Turn both lock knobs","lock_cap":"Turn the lock knob"}
+	"lock_lead":"Turn both lock knobs","lock_cap":"Turn the lock knob","lock_plugs":"Lock the leads"}
 ## The parts the winder reads: the strip clipped on by hand, the same strip
 ## coming back, and a quarter-turn lock's knob.
 const INNER = "pc-307"
@@ -210,6 +210,7 @@ func finished(build: String) -> bool:
 	return locked.get(build,[]).all(func(lock):return lock_of(build,lock.name) >= 1.0)
 
 func placement_error(owner: String, sid: String) -> String:
+	if owner == "power_core" and sid == "nose_cover" and not plugs_locked():return "Lock the plugs"
 	if not coils.has(owner):return ""
 	var coil: Dictionary = coils[owner]
 	if sid == coil.inner:
@@ -261,14 +262,17 @@ func controls() -> Array[Dictionary]:
 		if station.is_empty() or due(build).is_empty() or not cranks.has(station):continue
 		result.append(control_entry(cranks[station],"wind:"+station,"Winding crank",ControlFinish.CRANK_RIM,{"point":cranks[station].global_position,"verb":"Wind"}))
 	for build in locked:
-		# Finished, its knobs rest: aimed at anywhere, it lifts.
-		if not str(game.model.assemblies[build].location).begins_with("station:") or finished(build):continue
+		var assembly: Dictionary = game.model.assemblies[build]
+		var mounted: bool = assembly.parent=="power_core"
+		if mounted:
+			if _filled("power_core","nose_cover"):continue
+		elif not str(assembly.location).begins_with("station:") or finished(build):continue
 		for lock in locked[build]:
 			if not _filled(build,lock.knob):continue
 			var knob := _slot_mesh(build,lock.knob)
 			if knob == null:continue
 			result.append(control_entry(knob,"lock:%s/%s"%[build,lock.name],"Lock knob",.05,
-				{"input":"drag","point":knob.global_transform*knob.mesh.get_aabb().get_center(),"allowed":[game.assembly_node(build)],"on_build":build}))
+				{"input":"drag","point":knob.global_transform*knob.mesh.get_aabb().get_center(),"allowed":[game.assembly_node(build),game.assembly_node("power_core")] if mounted else [game.assembly_node(build)],"on_build":build}))
 	result.append_array(rack.controls())
 	return result
 
@@ -441,6 +445,18 @@ func _sound(name: String, build: String) -> void:
 	player.play()
 
 # ------------------------------------------------------------------ locks
+## The locks were tried on the bench. The rod slides in open, and the
+## player turns it home again at the rig. Each plug keeps its own travel.
+func seat_locks(build: String, share: float) -> void:
+	for lock in locked.get(build,[]):_set_lock(build,lock.name,share)
+	if locked.has(build):_queue()
+
+func plugs_locked(leads_only := false) -> bool:
+	for build in locked:
+		if leads_only and build=="core_cap":continue
+		if game.model.assemblies[build].parent!="power_core" or not finished(build):return false
+	return not locked.is_empty()
+
 func drag(action: String, motion: Vector2, reset := false) -> void:
 	if reset or not action_error(action).is_empty():return
 	var build := action.get_slice(":",1).get_slice("/",0)
@@ -480,6 +496,8 @@ func manual_state() -> Dictionary:
 
 func manual_proves(condition: Dictionary) -> bool:
 	var build := str(condition.get("owner",""))
+	if build=="power_core":return plugs_locked(condition.get("locks")=="leads")
+	if locked.has(build) and game.model.assemblies[build].parent=="power_core":return true
 	if condition.has("winding"):
 		var layer := str(condition.winding)
 		return coils.has(build) and _filled(build,coils[build][layer]) and turns_of(build,layer) >= TURNS
@@ -488,6 +506,14 @@ func manual_proves(condition: Dictionary) -> bool:
 ## The controls for the tracked page's own build.
 func manual_control_actions(objective: Dictionary) -> Array:
 	var build := str(game.manual_progress.tracked().get("owner",""))
+	if build=="power_core":
+		var remaining := []
+		for plug in locked:
+			if (plug=="core_cap") != (objective.get("command","")=="lock_cap"):continue
+			if game.model.assemblies[plug].parent!="power_core":continue
+			for lock in locked[plug]:
+				if lock_of(plug,lock.name)<1.0:remaining.append("lock:%s/%s"%[plug,lock.name])
+		return remaining
 	if str(objective.get("command","")).begins_with("wind_"):
 		if not coils.has(build) or _stand_of(build).is_empty():return []
 		return ["wind:"+_stand_of(build)]
@@ -697,7 +723,7 @@ func _draw_locks(build: String) -> void:
 	for lock in locked[build]:
 		if not _filled(build,lock.knob) and locks.has(build):locks[build].erase(lock.name)
 		if not _filled(build,lock.rod):continue
-		var open := 1.0-lock_of(build,lock.name)
+		var open := 1.0 if game.model.assemblies[build].location=="held" else 1.0-lock_of(build,lock.name)
 		var hub: Vector3 = game.runtime.local_slot_pose(build,lock.knob).origin
 		var axis: Vector3 = (hub-game.runtime.local_slot_pose(build,lock.rod).origin).normalized()
 		var turned := Basis(axis,open*PI/2)

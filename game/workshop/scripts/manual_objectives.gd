@@ -409,7 +409,7 @@ static func _check_proof(value, definitions: Dictionary, machines: Dictionary, p
 	if not machines.has(str(value.get("machine",""))):found.append(prefix+"unknown completion machine")
 	# The coil winder's evidence, on the page's own build.
 	if str(value.get("machine","")) == "coil_winder":
-		var wound: bool = value.get("winding") in ["inner","outer"] or value.get("locks") == "shut"
+		var wound: bool = value.get("winding") in ["inner","outer"] or value.get("locks") == "shut" or (def_id=="power_core" and value.get("locks")=="leads")
 		if value.size()!=3 or value.get("owner")!="@self" or not wound:found.append(prefix+"invalid winder evidence")
 	elif str(value.get("machine","")) in ["engine_crank","band_handle","pump_drive","ring_catch","mount_latch","chamber_build"]:
 		# A definition that several builds share can't name one of them: that proof would never be true.

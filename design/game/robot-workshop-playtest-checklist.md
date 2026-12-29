@@ -57,7 +57,7 @@ About 30 minutes in the browser, new player, trackpad, to roughly halfway throug
   Playtest:
   1. **Orientation** (`./play.command -- --stage=orientation`), chapter Orientation, STEP 2 OF 3, "Build the drive cog". With the hub on its stand, turn the cog with R. Does it go the way your hand does?
   2. **Left-leg construction** (`./play.command -- --stage=left_leg_build`), STEP 32 OF 58, "Eye bearings". Is rolling the long cylinder with R clear?
-  3. **Power core coils** (`./play.command -- --stage=core_coils`), STEP 3 OF 41, "Inner layer". Does the winding crank feel as good as the dial did?
+  3. **Power core coils** (`./play.command -- --stage=core_coils`), STEP 3 OF 45, "Inner layer". Does the winding crank feel as good as the dial did?
 - [ ] **PT8 Error messages of two or three words, impossible to miss.** Decided (user, 2026-12-29): two words are fine when clear, in human language. An agent audits and rewrites them all. Also a stronger look and a small shake on a refused click; its look goes on a visual page. Rule updated in `AGENTS.md`.
   - **Words done, not played yet** (shared words: [error-words.md](error-words.md)). 661 texts were audited; errors keep to five words, most have two or three. Old → new, by situation:
     - full hands: "Set down the ‹part› first.", "Both hands are occupied. Set down the carried component first." → "Hands full"
@@ -935,16 +935,31 @@ is offered there.
 All items: **Load** "Power core coils" (`./play.command -- --stage=core_coils`).
 
 - [ ] **Go to** the waiting rack between the workbenches and the hip rig, as soon as the stage loads. **Judge:** are the bare tubes and jackets on the rack easy to find and take?
-- [ ] **Go to** Power core coils, STEP 3 OF 41, "Inner layer". **Judge:** does holding TURN feel like winding something heavy?
-- [ ] **Go to** Power core coils, STEP 3 OF 41, "Inner layer". **Judge:** is it clear where the strip comes from once you clip it on?
-- [ ] **Go to** Power core coils, STEP 5 OF 41, "Outer layer". **Judge:** is it clear the outer layer is wound with empty hands, not fetched?
-- [ ] **Go to** Power core coils, STEP 9 OF 41, "Lead bar". **Judge:** does the lead held upside down on the stand read as something you drop parts into?
-- [ ] **Go to** Power core coils, STEP 10 OF 41, "Quarter-turn locks". **Judge:** does dragging a knob home feel like a lock shutting?
-- [ ] **Go to** Power core coils, STEP 8 OF 41, "Straps"; finish coil 1, then lift another bare tube off the waiting rack and look back at its place. **Judge:** does the finished coil standing there read as a swap for the tube in your hands?
-- [ ] **Go to** Power core coils, STEP 8 OF 41, "Straps"; lift the finished coil off its stand and take it to the rack. **Judge:** can you see the green ghost well enough with the coil in front of you?
-- [ ] **Go to** Power core coils, STEP 18 OF 41, "Inner layer". **Judge:** is three turns a second the right speed for the later coils?
+- [ ] **Go to** Power core coils, STEP 3 OF 45, "Inner layer". **Judge:** does holding TURN feel like winding something heavy?
+- [ ] **Go to** Power core coils, STEP 3 OF 45, "Inner layer". **Judge:** is it clear where the strip comes from once you clip it on?
+- [ ] **Go to** Power core coils, STEP 5 OF 45, "Outer layer". **Judge:** is it clear the outer layer is wound with empty hands, not fetched?
+- [ ] **Go to** Power core coils, STEP 9 OF 45, "Lead bar". **Judge:** does the lead held upside down on the stand read as something you drop parts into?
+- [ ] **Go to** Power core coils, STEP 10 OF 45, "Quarter-turn locks". **Judge:** does dragging a knob home feel like a lock shutting?
+- [ ] **Go to** Power core coils, STEP 8 OF 45, "Straps"; finish coil 1, then lift another bare tube off the waiting rack and look back at its place. **Judge:** does the finished coil standing there read as a swap for the tube in your hands?
+- [ ] **Go to** Power core coils, STEP 8 OF 45, "Straps"; lift the finished coil off its stand and take it to the rack. **Judge:** can you see the green ghost well enough with the coil in front of you?
+- [ ] **Go to** Power core coils, STEP 18 OF 45, "Inner layer". **Judge:** is three turns a second the right speed for the later coils?
 - [ ] **Go to** the waiting rack as the stage loads; lift a bare tube, then aim back at its place. **Judge:** is it clear that a click puts it back?
-- [ ] **Go to** Power core coils, STEP 3 OF 41, "Inner layer"; clip on the winding, then drag TILT. **Judge:** does the reel tipping with the coil look right?
+- [ ] **Go to** Power core coils, STEP 3 OF 45, "Inner layer"; clip on the winding, then drag TILT. **Judge:** does the reel tipping with the coil look right?
+
+- [ ] **Go to** Power core coils, STEP 42 OF 45, "Coils in". **Judge** Can you tell which cradle will take the coil in your hands?
+- [ ] **Go to** Power core coils, STEP 43 OF 45, "Plug in the leads". **Judge** Can you find every lock knob from the side of the rig?
+- [ ] **Go to** Power core coils, STEP 44 OF 45, "Nose cover". **Judge** Can you find the cover on the rack?
+- [ ] **Go to** Power core coils, STEP 45 OF 45, "Close the nose". **Judge** Can you see where the cover fits above the plug?
+
+On 30 December the stage summary changed from “Build the four coils, four leads and the earth cap on the workbenches.” to “Wind and seat four coils, lock the leads and earth cap, then fit the nose cover.”
+The delivery start refusal changed from “Fit the front contact.” to “Fit the nose cover.”
+New wording includes “Nose cover”, “Lock the plugs”, “Lock the leads” and “Put the bare nose cover back on the waiting rack.”
+The four new steps above have these goals, in order.
+
+- Lower each coil into a cradle with the terminals facing the open side.
+- Fit the four leads and turn their knobs a quarter turn. Plug in and lock the earth cap.
+- Press the gasket and both rubber buttons into the nose cover.
+- Slide the nose cover into the notch above the plug.
 
 New player text (object to any in play):
 

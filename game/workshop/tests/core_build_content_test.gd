@@ -3,7 +3,7 @@ extends "res://tests/kit/harness.gd"
 ## (assets/power-core/core-build.json, tools/author_core_build.py): every piece has
 ## stock and one page, each build goes together in page order, the finished poses are
 ## core-parts.json's, and the core_coils stage leaves the shell on the heavy module rig
-## and the nine bench builds finished at home for Core delivery.
+## and its bench builds seated for Core delivery.
 const Core = preload("res://scripts/core_parts.gd")
 const Stages = preload("res://scripts/build_stages.gd")
 const BUILD = "res://assets/power-core/core-build.json"
@@ -33,7 +33,7 @@ func pages(data: Dictionary) -> void:
 	var errors: Array = model.configure(data,{"version":1,"parts":data.items,"parents":[],"builds":data.builds})
 	expect(errors.is_empty(),"the playable core data configures: "+str(errors.slice(0,4)))
 	if not errors.is_empty():return
-	expect(data.items.size() == 341 and data.builds.size() == 17,"341 pieces make seventeen builds")
+	expect(data.items.size() == 345 and data.builds.size() == 18,"345 pieces make eighteen builds")
 	expect(data.items.filter(func(item):return model.assemblies[SHELL].slots.has(item.instance_id)).size() == 131,"131 direct shell parts")
 	var used := 0
 	for build in data.builds.filter(func(b):return b.id!=SHELL)+data.builds.filter(func(b):return b.id==SHELL):
@@ -57,7 +57,7 @@ func pages(data: Dictionary) -> void:
 		expect(error.is_empty() and model.milestone(build.id,"ready"),build.id+" goes together in page order "+error)
 		used += 1+model.assemblies[build.id].history.size()
 		model.move_assembly(build.id,"loose")
-	expect(used == 341+7 and data.items.all(func(item):return model.items[item.instance_id].owner != ""),"the seventeen builds use every piece")
+	expect(used == 345+17 and data.items.all(func(item):return model.items[item.instance_id].owner != ""),"the eighteen builds use every piece")
 
 ## A slot and its manual page name a mesh by a source id of their own: an item's
 ## id draws that item, and the inner winding's stock is a reel.
@@ -135,9 +135,7 @@ func stage(data: Dictionary) -> void:
 		var definition: Dictionary = data.assemblies[build.definition]
 		if not game.model.milestone(build.id,"ready"):unfinished.append(build.id)
 		var body: Node3D = game.bodies[build.id]
-		if build.id.begins_with("core_coil") or build.id.begins_with("core_lead") or build.id=="core_cap":
-			if not preload("res://scripts/waiting_rack.gd").holds(game,build.id):astray.append("%s %s" % [build.id,str(body.global_position)])
-		elif build.id!=SHELL and assembly.parent!=SHELL:astray.append(build.id)
+		if build.id!=SHELL and assembly.parent!=SHELL:astray.append(build.id)
 		var frame: Transform3D = Core.seat(definition.slots[definition.root_slot].pose_source)
 		for sid in definition.slots:
 			if definition.slots[sid].has("assembly"):
@@ -147,8 +145,8 @@ func stage(data: Dictionary) -> void:
 				continue
 			var expected: Transform3D = frame.affine_inverse()*Core.seat(definition.slots[sid].pose_source)
 			if not game.runtime.local_slot_pose(build.id,sid).is_equal_approx(expected):misplaced.append(build.id+"/"+sid)
-	expect(unfinished.is_empty(),"all seventeen builds are finished "+str(unfinished))
-	expect(astray.is_empty(),"the nine from the benches stand in their places on the waiting rack "+str(astray))
+	expect(unfinished.is_empty(),"all eighteen builds are finished "+str(unfinished))
+	expect(astray.is_empty(),"all bench builds are mounted on the shell "+str(astray))
 	var saddles: Node = game.equipment.get_equipment("core_saddles")
 	expect(game.model.assemblies[SHELL].location == "support:"+saddles.RIG and game.bodies[SHELL].global_transform.is_equal_approx(saddles.places[saddles.RIG]),"and the shell on the heavy module rig: "+str(game.model.assemblies[SHELL].location))
 	expect(misplaced.is_empty(),"finished poses match core-parts.json "+str(misplaced.slice(0,4)))

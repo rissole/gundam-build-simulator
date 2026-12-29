@@ -754,6 +754,8 @@ func square_benches() -> void:
 func mount_build(owner: String) -> void:
 	var assembly: Dictionary = model.assemblies[owner]
 	runtime.mount(assembly.parent,assembly.parent_slot,owner)
+	if model.slot_definition(assembly.parent,assembly.parent_slot).get("plug",false):
+		equipment.get_equipment("coil_winder").seat_locks(owner,0.0)
 	refresh_assembly_collision(assembly.parent)
 
 func drop_selected() -> void:

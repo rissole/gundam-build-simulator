@@ -73,11 +73,12 @@ func shell_trip() -> void:
 			var partial: Dictionary = game.model.capture().duplicate(true)
 			var piece: Dictionary = partial.assemblies.power_core.history.pop_back()
 			partial.assemblies.power_core.slots[last] = ""
-			partial.items[piece.uid].merge({"owner":"","slot":"","location":"bin"},true)
+			expect(last=="nose_cover" and piece.uid=="core_nose_cover","the last piece is the fitted nose cover")
+			partial.assemblies[piece.uid].merge({"parent":"","parent_slot":"","location":"loose"},true)
 			expect(game.model.restore(partial).is_empty(),"load a valid earlier shell for the return")
 		else:
 			expect(not game.model.milestone("power_core","ready"),"the return still works with an unfinished shell")
-			Staging.fill(game,"power_core")
+			expect(stages._mount_cylinder("core_nose_cover","power_core",last).is_empty(),"refit the completed nose cover")
 	expect(seen==["support:"+saddles.RIG,"support:"+saddles.STAND,"support:"+saddles.RIG],"it changes places once each way: "+str(seen))
 	expect(nearest>5.0,"and the core never comes within 5 m of it: %.2f"%nearest)
 	expect(game.model.assemblies.power_core.slots==pieces and game.model.integrity_errors().is_empty(),"with every piece it had")
