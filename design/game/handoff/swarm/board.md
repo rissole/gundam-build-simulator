@@ -9,9 +9,11 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 | Running | Agent | Worktree, slot | Owns |
 | --- | --- | --- | --- |
-| L8 left front thigh armour: merge 42 in, regenerate the brackets, then plate LG-200 as its own part (D04, D05) | Integration | `L6d`, `swarm/L8`, one Godot | Shared scripts with BPI3b: small changes, reported |
+| L8 the left leg's front thigh armour (`3d47669b`, `L8-handoff.md`): built; GitHub 52469782834 and 52469787558 running, fresh review running. It also moves the beam braces' shoe onto fixed guides inside the plate, the cure for an open clash in the checklist; the reviewer checks that handle, stroke and lock are as before | Integration | `L6d`, `swarm/L8` | Left leg docking |
 | WM1 low bed and ring stand: modelled, `994400e1`; the chamber lead is placing them on BPI3a | Integration | `RV1`, `swarm/BPI3a` | Never yet seen in the game |
-| BPI4 the flares' follow-ups, cooling jacket (c5) and copper liner (c6), both chambers: built, `2b645d65` green on GitHub, routine and stage test; in its fresh review, then a merge batch. Next is c7 | Integration | `BPI1`, `swarm/BPI4`, one Godot | Shared scripts with L8 |
+| BPI4 the flares' follow-ups, cooling jacket (c5) and copper liner (c6), both chambers: built, `2b645d65` green on GitHub, routine and stage test; in its fresh review, then a merge batch | Integration | `BPI1`, `swarm/BPI4`, one Godot | Shared scripts with L8 |
+| BPI5 the chambers from c7 on, from `2b645d65`; also fixes what BPI4's review finds, first | Integration | `BPI5`, `swarm/BPI5` | Chamber pages |
+| CP6 the chest after its base: neck, mounts, skeleton, in slices, each a stage of its own. 3,776 modelled pieces have no steps yet | Integration | `CP6`, `swarm/CP6` | Chest pages and shelves |
 | Kit surface picture without mipmaps (`assets/robot-kit/surface.png.import`): fine specks on every kit part as you walk. A branch and pictures of its own, with the shiny shelf parts (`K.Steel`) | Look | not started | Changes the whole hall |
 | AM1 plain bolts, pins, rings and turned parts finished by script (`7670db5e`, 69 numbers, 518 pieces), not reviewed. Next: bone ends (01d) once A14 has closed cap AR-184, then the rest of the elbow (02c). Plain ones to revisit: 168, 173, 176, 264 | Modelling | `AM1`, `swarm/AM1`, no lead now | Its own files in `models/arms/`, `models/hardware/` |
 | Pauldron armour, elbow and bone box (`c87e3632`): **armour accepted in its review.** One must-fix in the check: `RELIEVED` seats must lie 5 mm inside the neighbour's flat, two old pockets planted. Then the 69 scripted parts, the merges of `swarm/A12` and `swarm/hand-gears` | Modelling, AM21 | `RV3`, `swarm/arm-base` | Pauldron armour, elbow, bone box, the shape check |
@@ -21,7 +23,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 | Bone box correction brief (AR-157 paint, round pockets, 153 and 158 told apart): not started, facts in `AM5-handoff.md` | Modelling | After AM14 | |
 | AM2 tray, frame again, cooler pump, cooler core: four briefs ready, held; no lead until the user answers. Then the hand, whose briefs need `swarm/A11` merged in | Modelling, then Astra | `AM2`, `swarm/AM2` `dce7b476` | Its own files in `models/arms/` |
 | AM3 pauldron: armour accepted, frame (07b) ready to launch at `77939a43`; no lead until the user answers. Drum (07c) ready too at `dbe27424`. Cheek-end fix (07a3) goes last | Modelling, then Astra | `AM3`, `swarm/AM3` | Its own files in `models/arms/` |
-| **FB1 player feedback, first in line:** arrow at once, no click to turn, no R latch, no right-drag. Then one fresh review, merge 45, tell the user. `FB2`, the console's light errors, is on main since merge 44 and waits for the player's own console | Astra, launched by the coordinator | `FB1` | `desktop_input.gd`, `hud.gd`, work turning and its tests |
+| **FB1 player feedback, first in line:** arrow at once, no click to turn, no R latch, no right-drag. A snapshot merged with main (`17b8f507`, `swarm/FB1-ci`) is on GitHub (52469560817, stage test 52469574658) and in its fresh review; Astra still tidies tests in `FB1`. Then merge 45, tell the user. `FB2`, the console's light errors, is on main since merge 44 and waits for the player's own console | Astra, launched by the coordinator | `FB1` | `desktop_input.gd`, `hud.gd`, work turning and its tests |
 | RM6 arm mast: **every model is made.** Hooks, ram collar and draw screw (`d56ebcf1` on `swarm/RM1-hooks`) to judge and merge, then the machine sheet and one review of the whole mast | Modelling | `RM1`, `swarm/RM1` | Mast models, pages and briefs |
 | AM19 judges the hand's nine runs and brings them into `swarm/hand-models`: 14a (`223b50ec`) and 14b (`d6a7faba`) accepted; 13a, 13b, 15a, 15b, 16, 17, 18 with Astra. A fresh judge after about three more, and for the closing round, the fist and the clash check | Modelling | `AM19`, `swarm/hand-models` | Hand models |
 | The hold is used once per arm, then the rams hold on shut mast oil: `elbow.md`, `whole.md`, the arm's `README.md` and `mast.md` rows 10 to 13 still say the old way (pilot is 158 x 820, not 960). Also `direction.md:121`, `parts/README.md:118`, `armour.md:19`, `whole.md:67`. The hand cart's part is done | Worker | After A30's review | Arm pages |
@@ -227,7 +229,7 @@ Coordinator replaces this block as work changes. Follow [Dispatch and recovery](
 | L6b thigh pipes, hoses, harness | Integration | merged with F10 in batch 11 | `b968167f` | |
 | L5 | Integration | EN3 and EN4 merged | 03cd8813 | |
 | L6c–L7 | Integration | on main (batches 36 to 41) | `8b9f4d77` | |
-| L8 front thigh plate and brackets | Integration | models done, see Current shift | `983cdf16` | D04 and D05 after BPI3 merges |
+| L8 front thigh plate and brackets | Integration | built, see Current shift | `3d47669b` | in review |
 | L9 right leg | Integration | not started | | user plays the left leg |
 | BPI1, BPI2 booster bands and pumps | Integration | on main | `bc6ff961`, `6d7a98da` | |
 | BPI3 booster chambers | Integration | running since 29 Dec | `9f372307` | merge conflicts, new error words, review |
