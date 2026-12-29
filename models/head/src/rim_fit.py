@@ -62,13 +62,13 @@ def check(parts):
             print('Yaw cylinder',sign,round(1000*r,2),'mm against',group,
                   'horizontal bound in overlapping Z band',round(1000*gap,2),'mm',flush=True)
             assert gap>0
-    # The complete web blank of the three collars, before cutting slots.
+    # The complete web and liner blank of the three collars, before cutting slots.
     # Y(t) = hinge.y + (hinge.x-x) sin t + (y-hinge.y) cos t.
     # Both coefficients are positive, so the minimum is at one end.
     angle = math.radians(D.face.OPEN)
     x,y = D.face.HINGE
-    rear = .998-(16.188-15.776)*68/457-.042
-    low = min(rear,y+(x-.105)*math.sin(angle)+(rear-y)*math.cos(angle))
+    rear = .998-(16.188-15.768)*68/457-.062
+    low = min(rear,y+(x-.113)*math.sin(angle)+(rear-y)*math.cos(angle))
     for name,objects in [('guards', [o for o in parts if o['page'].startswith('guards.')]),
                           ('door',[o for o in parts if o['page'] in ('face.door','face.strap','face.hangf')])]:
         gap = low-max(vertices(o)[:,1].max() for o in objects)
@@ -91,3 +91,14 @@ def check(parts):
         for name,other in fixed:
             assert not moved.overlap(other),(step/4,name)
     print('Mask clears the lug and all six guards at 381 poses')
+
+    # Saved contact checks on each hand, with the cable and lock pin
+    # installed, and the tapered rear ledge beside the ring diagonal.
+    for a,b in [('HD-602','HD-603'),('HD-592','HD-212')]:
+        def pair(number):
+            objects = [o for o in parts if o['part_id'].split('-')[:2]==number.split('-')]
+            assert len(objects)==2,(number,len(objects))
+            return sorted(objects,key=lambda o:o.location.x)
+        for first,second in zip(pair(a),pair(b)):
+            assert not tree(first,first.matrix_world).overlap(tree(second,second.matrix_world)), (first.name,second.name)
+        print(a,b,'no mesh crossing on either side')

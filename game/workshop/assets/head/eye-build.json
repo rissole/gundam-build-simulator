@@ -169,6 +169,7 @@
       "handling": {
         "distance": 0.8
       },
+      "drive": "eye_drive",
       "slots": {
         "HD-601__HD_camera_1_001": {
           "accepts": "hd-601",
@@ -3812,6 +3813,2213 @@
         "run": "L-06016__HD_camera_1_011",
         "shelve": "L-06016__HD_camera_1_011"
       }
+    },
+    "head_range": {
+      "title": "Range finder",
+      "carry_class": "two_hand",
+      "interaction": "components",
+      "root_slot": "HD-661__HD_range_1_001",
+      "frame_source": "HD-661__HD_range_1_001",
+      "work_locations": [
+        "station"
+      ],
+      "milestones": {
+        "ready": [
+          "HD-661__HD_range_1_001",
+          "HD-662__HD_range_1_001",
+          "R-38__HD_range_1_001",
+          "HD-664__HD_range_1_001",
+          "HD-664__HD_range_1_002",
+          "HD-667__HD_range_1_001",
+          "HD-667__HD_range_1_002",
+          "HD-665-R__HD_range_1_001",
+          "HD-665-L__HD_range_1_001",
+          "HD-666__HD_range_1_001",
+          "HD-668__HD_range_1_001",
+          "R-10__HD_range_1_001",
+          "HD-671__HD_range_1_001",
+          "HD-670__HD_range_1_001",
+          "HD-669__HD_range_1_001",
+          "HD-672__HD_range_1_001",
+          "HD-673__HD_range_1_001",
+          "HD-673__HD_range_1_002",
+          "HD-674__HD_range_1_001",
+          "HD-674__HD_range_1_002",
+          "HD-675__HD_range_1_001",
+          "L-06006__HD_range_1_001",
+          "L-06006__HD_range_1_002",
+          "L-06006__HD_range_1_003",
+          "L-06006__HD_range_1_004",
+          "L-06006__HD_range_1_005",
+          "L-06006__HD_range_1_006",
+          "L-06006__HD_range_1_007",
+          "L-06006__HD_range_1_008",
+          "HD-676__HD_range_1_001",
+          "HD-677__HD_range_1_001",
+          "HD-678__HD_range_1_001",
+          "HD-677__HD_range_1_002",
+          "HD-678__HD_range_1_002",
+          "HD-679__HD_range_1_001",
+          "HD-680__HD_range_1_001",
+          "HD-681__HD_range_1_001",
+          "HD-682__HD_range_1_001",
+          "HD-683__HD_range_1_001",
+          "R-38__HD_range_1_002",
+          "HD-684__HD_range_1_001",
+          "HD-685__HD_range_1_001",
+          "HD-686__HD_range_1_001",
+          "HD-690__HD_range_1_001",
+          "L-06016__HD_range_1_001",
+          "L-06016__HD_range_1_002",
+          "HD-691__HD_range_1_001",
+          "HD-692__HD_range_1_001",
+          "HD-687__HD_range_1_001",
+          "HD-688__HD_range_1_001",
+          "HD-689__HD_range_1_001",
+          "R-30__HD_range_1_001",
+          "HD-620__HD_range_1_001",
+          "L-06008__HD_range_1_001",
+          "L-06008__HD_range_1_002",
+          "HD-626__HD_range_1_001",
+          "HD-694__HD_range_1_001",
+          "L-06016__HD_range_1_003",
+          "L-06016__HD_range_1_004",
+          "L-06016__HD_range_1_005",
+          "L-06016__HD_range_1_006",
+          "HD-695__HD_range_1_001",
+          "HD-659__HD_range_1_001",
+          "HD-659__HD_range_1_002",
+          "HD-659__HD_range_1_003",
+          "HD-659__HD_range_1_004",
+          "HD-693__HD_range_1_001",
+          "HD-693__HD_range_1_002",
+          "HD-693__HD_range_1_003",
+          "HD-698__HD_range_1_001",
+          "HD-696__HD_range_1_001",
+          "HD-697__HD_range_1_001",
+          "L-06020__HD_range_1_001",
+          "L-06020__HD_range_1_002",
+          "L-06020__HD_range_1_003",
+          "L-06020__HD_range_1_004",
+          "L-06020__HD_range_1_005",
+          "L-06020__HD_range_1_006",
+          "L-06020__HD_range_1_007",
+          "L-06020__HD_range_1_008",
+          "OR-1502__HD_range_1_001",
+          "HD-663__HD_range_1_001",
+          "HD-699__HD_range_1_001",
+          "L-06016__HD_range_1_007",
+          "L-06016__HD_range_1_008"
+        ]
+      },
+      "drawer_root": true,
+      "workbench_stands": true,
+      "station_hold": {
+        "rotation_degrees": [
+          90,
+          0,
+          0
+        ],
+        "position": [
+          0,
+          0.17,
+          -0.21
+        ]
+      },
+      "handling": {
+        "distance": 0.8
+      },
+      "drive": "range_drive",
+      "slots": {
+        "HD-661__HD_range_1_001": {
+          "accepts": "hd-661",
+          "pose_source": "HD-661__HD_range_1_001",
+          "requires": [],
+          "label": "HD-661 · Range finder foot"
+        },
+        "HD-662__HD_range_1_001": {
+          "accepts": "hd-662",
+          "pose_source": "HD-662__HD_range_1_001",
+          "requires": [
+            "HD-661__HD_range_1_001"
+          ],
+          "label": "HD-662 · Socket",
+          "collision_shapes": []
+        },
+        "R-38__HD_range_1_001": {
+          "accepts": "r-38",
+          "pose_source": "R-38__HD_range_1_001",
+          "requires": [
+            "HD-662__HD_range_1_001"
+          ],
+          "label": "R-38 · Spring ring 38",
+          "collision_shapes": []
+        },
+        "HD-664__HD_range_1_001": {
+          "accepts": "hd-664",
+          "pose_source": "HD-664__HD_range_1_001",
+          "requires": [
+            "R-38__HD_range_1_001"
+          ],
+          "label": "HD-664 · Buffer",
+          "collision_shapes": []
+        },
+        "HD-664__HD_range_1_002": {
+          "accepts": "hd-664",
+          "pose_source": "HD-664__HD_range_1_002",
+          "requires": [
+            "HD-664__HD_range_1_001"
+          ],
+          "label": "HD-664 · Buffer",
+          "collision_shapes": []
+        },
+        "HD-667__HD_range_1_001": {
+          "accepts": "hd-667",
+          "pose_source": "HD-667__HD_range_1_001",
+          "requires": [
+            "HD-664__HD_range_1_002"
+          ],
+          "label": "HD-667 · Hinge bush",
+          "collision_shapes": []
+        },
+        "HD-667__HD_range_1_002": {
+          "accepts": "hd-667",
+          "pose_source": "HD-667__HD_range_1_002",
+          "requires": [
+            "HD-667__HD_range_1_001"
+          ],
+          "label": "HD-667 · Hinge bush",
+          "collision_shapes": []
+        },
+        "HD-665-R__HD_range_1_001": {
+          "accepts": "hd-665-r",
+          "pose_source": "HD-665-R__HD_range_1_001",
+          "requires": [
+            "HD-667__HD_range_1_002"
+          ],
+          "label": "HD-665-R · Counter-spring",
+          "collision_shapes": []
+        },
+        "HD-665-L__HD_range_1_001": {
+          "accepts": "hd-665-l",
+          "pose_source": "HD-665-L__HD_range_1_001",
+          "requires": [
+            "HD-665-R__HD_range_1_001"
+          ],
+          "label": "HD-665-L · Counter-spring",
+          "collision_shapes": []
+        },
+        "HD-666__HD_range_1_001": {
+          "accepts": "hd-666",
+          "pose_source": "HD-666__HD_range_1_001",
+          "requires": [
+            "HD-665-L__HD_range_1_001"
+          ],
+          "label": "HD-666 · Mast base",
+          "collision_shapes": []
+        },
+        "HD-668__HD_range_1_001": {
+          "accepts": "hd-668",
+          "pose_source": "HD-668__HD_range_1_001",
+          "requires": [
+            "HD-666__HD_range_1_001"
+          ],
+          "label": "HD-668 · Hinge pin",
+          "collision_shapes": []
+        },
+        "R-10__HD_range_1_001": {
+          "accepts": "r-10",
+          "pose_source": "R-10__HD_range_1_001",
+          "requires": [
+            "HD-668__HD_range_1_001"
+          ],
+          "label": "R-10 · Spring ring 10",
+          "collision_shapes": []
+        },
+        "HD-671__HD_range_1_001": {
+          "accepts": "hd-671",
+          "pose_source": "HD-671__HD_range_1_001",
+          "requires": [
+            "R-10__HD_range_1_001"
+          ],
+          "label": "HD-671 · Catch sleeve",
+          "collision_shapes": []
+        },
+        "HD-670__HD_range_1_001": {
+          "accepts": "hd-670",
+          "pose_source": "HD-670__HD_range_1_001",
+          "requires": [
+            "HD-671__HD_range_1_001"
+          ],
+          "label": "HD-670 · Mast catch spring",
+          "collision_shapes": []
+        },
+        "HD-669__HD_range_1_001": {
+          "accepts": "hd-669",
+          "pose_source": "HD-669__HD_range_1_001",
+          "requires": [
+            "HD-670__HD_range_1_001"
+          ],
+          "label": "HD-669 · Catch bolt",
+          "collision_shapes": []
+        },
+        "HD-672__HD_range_1_001": {
+          "accepts": "hd-672",
+          "pose_source": "HD-672__HD_range_1_001",
+          "requires": [
+            "HD-669__HD_range_1_001"
+          ],
+          "label": "HD-672 · Mast release knob",
+          "collision_shapes": []
+        },
+        "HD-673__HD_range_1_001": {
+          "accepts": "hd-673",
+          "pose_source": "HD-673__HD_range_1_001",
+          "requires": [
+            "HD-672__HD_range_1_001"
+          ],
+          "label": "HD-673 · Mast tube"
+        },
+        "HD-673__HD_range_1_002": {
+          "accepts": "hd-673",
+          "pose_source": "HD-673__HD_range_1_002",
+          "requires": [
+            "HD-673__HD_range_1_001"
+          ],
+          "label": "HD-673 · Mast tube"
+        },
+        "HD-674__HD_range_1_001": {
+          "accepts": "hd-674",
+          "pose_source": "HD-674__HD_range_1_001",
+          "requires": [
+            "HD-673__HD_range_1_002"
+          ],
+          "label": "HD-674 · Rung",
+          "collision_shapes": []
+        },
+        "HD-674__HD_range_1_002": {
+          "accepts": "hd-674",
+          "pose_source": "HD-674__HD_range_1_002",
+          "requires": [
+            "HD-674__HD_range_1_001"
+          ],
+          "label": "HD-674 · Rung",
+          "collision_shapes": []
+        },
+        "HD-675__HD_range_1_001": {
+          "accepts": "hd-675",
+          "pose_source": "HD-675__HD_range_1_001",
+          "requires": [
+            "HD-674__HD_range_1_002"
+          ],
+          "label": "HD-675 · Top block"
+        },
+        "L-06006__HD_range_1_001": {
+          "accepts": "l-06006",
+          "pose_source": "L-06006__HD_range_1_001",
+          "requires": [
+            "HD-675__HD_range_1_001"
+          ],
+          "label": "L-06006 · M6×6 low screw",
+          "collision_shapes": []
+        },
+        "L-06006__HD_range_1_002": {
+          "accepts": "l-06006",
+          "pose_source": "L-06006__HD_range_1_002",
+          "requires": [
+            "L-06006__HD_range_1_001"
+          ],
+          "label": "L-06006 · M6×6 low screw",
+          "collision_shapes": []
+        },
+        "L-06006__HD_range_1_003": {
+          "accepts": "l-06006",
+          "pose_source": "L-06006__HD_range_1_003",
+          "requires": [
+            "L-06006__HD_range_1_002"
+          ],
+          "label": "L-06006 · M6×6 low screw",
+          "collision_shapes": []
+        },
+        "L-06006__HD_range_1_004": {
+          "accepts": "l-06006",
+          "pose_source": "L-06006__HD_range_1_004",
+          "requires": [
+            "L-06006__HD_range_1_003"
+          ],
+          "label": "L-06006 · M6×6 low screw",
+          "collision_shapes": []
+        },
+        "L-06006__HD_range_1_005": {
+          "accepts": "l-06006",
+          "pose_source": "L-06006__HD_range_1_005",
+          "requires": [
+            "L-06006__HD_range_1_004"
+          ],
+          "label": "L-06006 · M6×6 low screw",
+          "collision_shapes": []
+        },
+        "L-06006__HD_range_1_006": {
+          "accepts": "l-06006",
+          "pose_source": "L-06006__HD_range_1_006",
+          "requires": [
+            "L-06006__HD_range_1_005"
+          ],
+          "label": "L-06006 · M6×6 low screw",
+          "collision_shapes": []
+        },
+        "L-06006__HD_range_1_007": {
+          "accepts": "l-06006",
+          "pose_source": "L-06006__HD_range_1_007",
+          "requires": [
+            "L-06006__HD_range_1_006"
+          ],
+          "label": "L-06006 · M6×6 low screw",
+          "collision_shapes": []
+        },
+        "L-06006__HD_range_1_008": {
+          "accepts": "l-06006",
+          "pose_source": "L-06006__HD_range_1_008",
+          "requires": [
+            "L-06006__HD_range_1_007"
+          ],
+          "label": "L-06006 · M6×6 low screw",
+          "collision_shapes": []
+        },
+        "HD-676__HD_range_1_001": {
+          "accepts": "hd-676",
+          "pose_source": "HD-676__HD_range_1_001",
+          "requires": [
+            "L-06006__HD_range_1_008"
+          ],
+          "label": "HD-676 · Sender tube",
+          "collision_shapes": []
+        },
+        "HD-677__HD_range_1_001": {
+          "accepts": "hd-677",
+          "pose_source": "HD-677__HD_range_1_001",
+          "requires": [
+            "HD-676__HD_range_1_001"
+          ],
+          "label": "HD-677 · Sender glass",
+          "collision_shapes": []
+        },
+        "HD-678__HD_range_1_001": {
+          "accepts": "hd-678",
+          "pose_source": "HD-678__HD_range_1_001",
+          "requires": [
+            "HD-677__HD_range_1_001"
+          ],
+          "label": "HD-678 · Sender spacer",
+          "collision_shapes": []
+        },
+        "HD-677__HD_range_1_002": {
+          "accepts": "hd-677",
+          "pose_source": "HD-677__HD_range_1_002",
+          "requires": [
+            "HD-678__HD_range_1_001"
+          ],
+          "label": "HD-677 · Sender glass",
+          "collision_shapes": []
+        },
+        "HD-678__HD_range_1_002": {
+          "accepts": "hd-678",
+          "pose_source": "HD-678__HD_range_1_002",
+          "requires": [
+            "HD-677__HD_range_1_002"
+          ],
+          "label": "HD-678 · Sender spacer",
+          "collision_shapes": []
+        },
+        "HD-679__HD_range_1_001": {
+          "accepts": "hd-679",
+          "pose_source": "HD-679__HD_range_1_001",
+          "requires": [
+            "HD-678__HD_range_1_002"
+          ],
+          "label": "HD-679 · Sender lamp",
+          "collision_shapes": []
+        },
+        "HD-680__HD_range_1_001": {
+          "accepts": "hd-680",
+          "pose_source": "HD-680__HD_range_1_001",
+          "requires": [
+            "HD-679__HD_range_1_001"
+          ],
+          "label": "HD-680 · Receiver tube",
+          "collision_shapes": []
+        },
+        "HD-681__HD_range_1_001": {
+          "accepts": "hd-681",
+          "pose_source": "HD-681__HD_range_1_001",
+          "requires": [
+            "HD-680__HD_range_1_001"
+          ],
+          "label": "HD-681 · Receiver glass",
+          "collision_shapes": []
+        },
+        "HD-682__HD_range_1_001": {
+          "accepts": "hd-682",
+          "pose_source": "HD-682__HD_range_1_001",
+          "requires": [
+            "HD-681__HD_range_1_001"
+          ],
+          "label": "HD-682 · Receiver spacer",
+          "collision_shapes": []
+        },
+        "HD-683__HD_range_1_001": {
+          "accepts": "hd-683",
+          "pose_source": "HD-683__HD_range_1_001",
+          "requires": [
+            "HD-682__HD_range_1_001"
+          ],
+          "label": "HD-683 · Filter",
+          "collision_shapes": []
+        },
+        "R-38__HD_range_1_002": {
+          "accepts": "r-38",
+          "pose_source": "R-38__HD_range_1_002",
+          "requires": [
+            "HD-683__HD_range_1_001"
+          ],
+          "label": "R-38 · Spring ring 38",
+          "collision_shapes": []
+        },
+        "HD-684__HD_range_1_001": {
+          "accepts": "hd-684",
+          "pose_source": "HD-684__HD_range_1_001",
+          "requires": [
+            "R-38__HD_range_1_002"
+          ],
+          "label": "HD-684 · Catcher",
+          "collision_shapes": []
+        },
+        "HD-685__HD_range_1_001": {
+          "accepts": "hd-685",
+          "pose_source": "HD-685__HD_range_1_001",
+          "requires": [
+            "HD-684__HD_range_1_001"
+          ],
+          "label": "HD-685 · Lens plate",
+          "collision_shapes": []
+        },
+        "HD-686__HD_range_1_001": {
+          "accepts": "hd-686",
+          "pose_source": "HD-686__HD_range_1_001",
+          "requires": [
+            "HD-685__HD_range_1_001"
+          ],
+          "label": "HD-686 · Ball ring",
+          "collision_shapes": []
+        },
+        "HD-690__HD_range_1_001": {
+          "accepts": "hd-690",
+          "pose_source": "HD-690__HD_range_1_001",
+          "requires": [
+            "HD-686__HD_range_1_001"
+          ],
+          "label": "HD-690 · Aiming bracket",
+          "collision_shapes": []
+        },
+        "L-06016__HD_range_1_001": {
+          "accepts": "l-06016",
+          "pose_source": "L-06016__HD_range_1_001",
+          "requires": [
+            "HD-690__HD_range_1_001"
+          ],
+          "label": "L-06016 · M6×16 low screw",
+          "collision_shapes": []
+        },
+        "L-06016__HD_range_1_002": {
+          "accepts": "l-06016",
+          "pose_source": "L-06016__HD_range_1_002",
+          "requires": [
+            "L-06016__HD_range_1_001"
+          ],
+          "label": "L-06016 · M6×16 low screw",
+          "collision_shapes": []
+        },
+        "HD-691__HD_range_1_001": {
+          "accepts": "hd-691",
+          "pose_source": "HD-691__HD_range_1_001",
+          "requires": [
+            "L-06016__HD_range_1_002"
+          ],
+          "label": "HD-691 · Aiming spring",
+          "collision_shapes": []
+        },
+        "HD-692__HD_range_1_001": {
+          "accepts": "hd-692",
+          "pose_source": "HD-692__HD_range_1_001",
+          "requires": [
+            "HD-691__HD_range_1_001"
+          ],
+          "label": "HD-692 · Aiming screw",
+          "collision_shapes": []
+        },
+        "HD-687__HD_range_1_001": {
+          "accepts": "hd-687",
+          "pose_source": "HD-687__HD_range_1_001",
+          "requires": [
+            "HD-692__HD_range_1_001"
+          ],
+          "label": "HD-687 · Prism bearing",
+          "collision_shapes": []
+        },
+        "HD-688__HD_range_1_001": {
+          "accepts": "hd-688",
+          "pose_source": "HD-688__HD_range_1_001",
+          "requires": [
+            "HD-687__HD_range_1_001"
+          ],
+          "label": "HD-688 · Prism gear",
+          "collision_shapes": []
+        },
+        "HD-689__HD_range_1_001": {
+          "accepts": "hd-689",
+          "pose_source": "HD-689__HD_range_1_001",
+          "requires": [
+            "HD-688__HD_range_1_001"
+          ],
+          "label": "HD-689 · Prism",
+          "collision_shapes": []
+        },
+        "R-30__HD_range_1_001": {
+          "accepts": "r-30",
+          "pose_source": "R-30__HD_range_1_001",
+          "requires": [
+            "HD-689__HD_range_1_001"
+          ],
+          "label": "R-30 · Spring ring 30",
+          "collision_shapes": []
+        },
+        "HD-620__HD_range_1_001": {
+          "accepts": "hd-620",
+          "pose_source": "HD-620__HD_range_1_001",
+          "requires": [
+            "R-30__HD_range_1_001"
+          ],
+          "label": "HD-620 · Geared motor",
+          "collision_shapes": []
+        },
+        "L-06008__HD_range_1_001": {
+          "accepts": "l-06008",
+          "pose_source": "L-06008__HD_range_1_001",
+          "requires": [
+            "HD-620__HD_range_1_001"
+          ],
+          "label": "L-06008 · M6×8 low screw",
+          "collision_shapes": []
+        },
+        "L-06008__HD_range_1_002": {
+          "accepts": "l-06008",
+          "pose_source": "L-06008__HD_range_1_002",
+          "requires": [
+            "L-06008__HD_range_1_001"
+          ],
+          "label": "L-06008 · M6×8 low screw",
+          "collision_shapes": []
+        },
+        "HD-626__HD_range_1_001": {
+          "accepts": "hd-626",
+          "pose_source": "HD-626__HD_range_1_001",
+          "requires": [
+            "L-06008__HD_range_1_002"
+          ],
+          "label": "HD-626 · 14-tooth gear",
+          "collision_shapes": []
+        },
+        "HD-694__HD_range_1_001": {
+          "accepts": "hd-694",
+          "pose_source": "HD-694__HD_range_1_001",
+          "requires": [
+            "HD-626__HD_range_1_001"
+          ],
+          "label": "HD-694 · Range finder housing"
+        },
+        "L-06016__HD_range_1_003": {
+          "accepts": "l-06016",
+          "pose_source": "L-06016__HD_range_1_003",
+          "requires": [
+            "HD-694__HD_range_1_001"
+          ],
+          "label": "L-06016 · M6×16 low screw",
+          "collision_shapes": []
+        },
+        "L-06016__HD_range_1_004": {
+          "accepts": "l-06016",
+          "pose_source": "L-06016__HD_range_1_004",
+          "requires": [
+            "L-06016__HD_range_1_003"
+          ],
+          "label": "L-06016 · M6×16 low screw",
+          "collision_shapes": []
+        },
+        "L-06016__HD_range_1_005": {
+          "accepts": "l-06016",
+          "pose_source": "L-06016__HD_range_1_005",
+          "requires": [
+            "L-06016__HD_range_1_004"
+          ],
+          "label": "L-06016 · M6×16 low screw",
+          "collision_shapes": []
+        },
+        "L-06016__HD_range_1_006": {
+          "accepts": "l-06016",
+          "pose_source": "L-06016__HD_range_1_006",
+          "requires": [
+            "L-06016__HD_range_1_005"
+          ],
+          "label": "L-06016 · M6×16 low screw",
+          "collision_shapes": []
+        },
+        "HD-695__HD_range_1_001": {
+          "accepts": "hd-695",
+          "pose_source": "HD-695__HD_range_1_001",
+          "requires": [
+            "L-06016__HD_range_1_006"
+          ],
+          "label": "HD-695 · Measuring board",
+          "collision_shapes": []
+        },
+        "HD-659__HD_range_1_001": {
+          "accepts": "hd-659",
+          "pose_source": "HD-659__HD_range_1_001",
+          "requires": [
+            "HD-695__HD_range_1_001"
+          ],
+          "label": "HD-659 · Cable plug",
+          "collision_shapes": []
+        },
+        "HD-659__HD_range_1_002": {
+          "accepts": "hd-659",
+          "pose_source": "HD-659__HD_range_1_002",
+          "requires": [
+            "HD-659__HD_range_1_001"
+          ],
+          "label": "HD-659 · Cable plug",
+          "collision_shapes": []
+        },
+        "HD-659__HD_range_1_003": {
+          "accepts": "hd-659",
+          "pose_source": "HD-659__HD_range_1_003",
+          "requires": [
+            "HD-659__HD_range_1_002"
+          ],
+          "label": "HD-659 · Cable plug",
+          "collision_shapes": []
+        },
+        "HD-659__HD_range_1_004": {
+          "accepts": "hd-659",
+          "pose_source": "HD-659__HD_range_1_004",
+          "requires": [
+            "HD-659__HD_range_1_003"
+          ],
+          "label": "HD-659 · Cable plug",
+          "collision_shapes": []
+        },
+        "HD-693__HD_range_1_001": {
+          "accepts": "hd-693",
+          "pose_source": "HD-693__HD_range_1_001",
+          "requires": [
+            "HD-659__HD_range_1_004"
+          ],
+          "label": "HD-693 · Short cable",
+          "collision_shapes": []
+        },
+        "HD-693__HD_range_1_002": {
+          "accepts": "hd-693",
+          "pose_source": "HD-693__HD_range_1_002",
+          "requires": [
+            "HD-693__HD_range_1_001"
+          ],
+          "label": "HD-693 · Short cable",
+          "collision_shapes": []
+        },
+        "HD-693__HD_range_1_003": {
+          "accepts": "hd-693",
+          "pose_source": "HD-693__HD_range_1_003",
+          "requires": [
+            "HD-693__HD_range_1_002"
+          ],
+          "label": "HD-693 · Short cable",
+          "collision_shapes": []
+        },
+        "HD-698__HD_range_1_001": {
+          "accepts": "hd-698",
+          "pose_source": "HD-698__HD_range_1_001",
+          "requires": [
+            "HD-693__HD_range_1_003"
+          ],
+          "label": "HD-698 · Front frame",
+          "collision_shapes": []
+        },
+        "HD-696__HD_range_1_001": {
+          "accepts": "hd-696",
+          "pose_source": "HD-696__HD_range_1_001",
+          "requires": [
+            "HD-698__HD_range_1_001"
+          ],
+          "label": "HD-696 · Window seal",
+          "collision_shapes": []
+        },
+        "HD-697__HD_range_1_001": {
+          "accepts": "hd-697",
+          "pose_source": "HD-697__HD_range_1_001",
+          "requires": [
+            "HD-696__HD_range_1_001"
+          ],
+          "label": "HD-697 · Window",
+          "collision_shapes": []
+        },
+        "L-06020__HD_range_1_001": {
+          "accepts": "l-06020",
+          "pose_source": "L-06020__HD_range_1_001",
+          "requires": [
+            "HD-697__HD_range_1_001"
+          ],
+          "label": "L-06020 · M6×20 low screw",
+          "collision_shapes": []
+        },
+        "L-06020__HD_range_1_002": {
+          "accepts": "l-06020",
+          "pose_source": "L-06020__HD_range_1_002",
+          "requires": [
+            "L-06020__HD_range_1_001"
+          ],
+          "label": "L-06020 · M6×20 low screw",
+          "collision_shapes": []
+        },
+        "L-06020__HD_range_1_003": {
+          "accepts": "l-06020",
+          "pose_source": "L-06020__HD_range_1_003",
+          "requires": [
+            "L-06020__HD_range_1_002"
+          ],
+          "label": "L-06020 · M6×20 low screw",
+          "collision_shapes": []
+        },
+        "L-06020__HD_range_1_004": {
+          "accepts": "l-06020",
+          "pose_source": "L-06020__HD_range_1_004",
+          "requires": [
+            "L-06020__HD_range_1_003"
+          ],
+          "label": "L-06020 · M6×20 low screw",
+          "collision_shapes": []
+        },
+        "L-06020__HD_range_1_005": {
+          "accepts": "l-06020",
+          "pose_source": "L-06020__HD_range_1_005",
+          "requires": [
+            "L-06020__HD_range_1_004"
+          ],
+          "label": "L-06020 · M6×20 low screw",
+          "collision_shapes": []
+        },
+        "L-06020__HD_range_1_006": {
+          "accepts": "l-06020",
+          "pose_source": "L-06020__HD_range_1_006",
+          "requires": [
+            "L-06020__HD_range_1_005"
+          ],
+          "label": "L-06020 · M6×20 low screw",
+          "collision_shapes": []
+        },
+        "L-06020__HD_range_1_007": {
+          "accepts": "l-06020",
+          "pose_source": "L-06020__HD_range_1_007",
+          "requires": [
+            "L-06020__HD_range_1_006"
+          ],
+          "label": "L-06020 · M6×20 low screw",
+          "collision_shapes": []
+        },
+        "L-06020__HD_range_1_008": {
+          "accepts": "l-06020",
+          "pose_source": "L-06020__HD_range_1_008",
+          "requires": [
+            "L-06020__HD_range_1_007"
+          ],
+          "label": "L-06020 · M6×20 low screw",
+          "collision_shapes": []
+        },
+        "OR-1502__HD_range_1_001": {
+          "accepts": "or-1502",
+          "pose_source": "OR-1502__HD_range_1_001",
+          "requires": [
+            "L-06020__HD_range_1_008"
+          ],
+          "label": "OR-1502 · Round seal 150",
+          "collision_shapes": []
+        },
+        "HD-663__HD_range_1_001": {
+          "accepts": "hd-663",
+          "pose_source": "HD-663__HD_range_1_001",
+          "requires": [
+            "OR-1502__HD_range_1_001"
+          ],
+          "label": "HD-663 · Mast cable",
+          "collision_shapes": []
+        },
+        "HD-699__HD_range_1_001": {
+          "accepts": "hd-699",
+          "pose_source": "HD-699__HD_range_1_001",
+          "requires": [
+            "HD-663__HD_range_1_001"
+          ],
+          "label": "HD-699 · Finder cap",
+          "collision_shapes": []
+        },
+        "L-06016__HD_range_1_007": {
+          "accepts": "l-06016",
+          "pose_source": "L-06016__HD_range_1_007",
+          "requires": [
+            "HD-699__HD_range_1_001"
+          ],
+          "label": "L-06016 · M6×16 low screw",
+          "collision_shapes": []
+        },
+        "L-06016__HD_range_1_008": {
+          "accepts": "l-06016",
+          "pose_source": "L-06016__HD_range_1_008",
+          "requires": [
+            "L-06016__HD_range_1_007"
+          ],
+          "label": "L-06016 · M6×16 low screw",
+          "collision_shapes": []
+        }
+      },
+      "manual": [
+        {
+          "title": "Range finder foot with its socket",
+          "goal": "Hang the foot on a free stand. Fit the socket, ring and buffers.",
+          "slots": [
+            "HD-662__HD_range_1_001",
+            "R-38__HD_range_1_001",
+            "HD-664__HD_range_1_001",
+            "HD-664__HD_range_1_002"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "HD-662__HD_range_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "R-38__HD_range_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-664__HD_range_1_001",
+                "HD-664__HD_range_1_002"
+              ]
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Range finder foot with its socket",
+              "sources": [
+                "HD-661__HD_range_1_001",
+                "HD-662__HD_range_1_001",
+                "R-38__HD_range_1_001",
+                "HD-664__HD_range_1_001",
+                "HD-664__HD_range_1_002"
+              ],
+              "context": [],
+              "offsets": {},
+              "direction": [
+                0.45,
+                0.55,
+                -1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ],
+              "context_padding": 0.02
+            }
+          ]
+        },
+        {
+          "title": "Hinge",
+          "goal": "Pin the mast base and press it down.",
+          "slots": [
+            "HD-667__HD_range_1_001",
+            "HD-667__HD_range_1_002",
+            "HD-665-R__HD_range_1_001",
+            "HD-665-L__HD_range_1_001",
+            "HD-666__HD_range_1_001",
+            "HD-668__HD_range_1_001",
+            "R-10__HD_range_1_001"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "HD-667__HD_range_1_001",
+                "HD-667__HD_range_1_002"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-665-R__HD_range_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-665-L__HD_range_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-666__HD_range_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-668__HD_range_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "R-10__HD_range_1_001"
+              ]
+            },
+            {
+              "op": "operate",
+              "machine": "range_drive",
+              "command": "press",
+              "completed_by": {
+                "machine": "range_drive",
+                "owner": "@self",
+                "turned": "press"
+              }
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Hinge",
+              "sources": [
+                "HD-667__HD_range_1_001",
+                "HD-667__HD_range_1_002",
+                "HD-665-R__HD_range_1_001",
+                "HD-665-L__HD_range_1_001",
+                "HD-666__HD_range_1_001",
+                "HD-668__HD_range_1_001",
+                "R-10__HD_range_1_001"
+              ],
+              "context": [
+                "HD-661__HD_range_1_001",
+                "HD-662__HD_range_1_001",
+                "R-38__HD_range_1_001",
+                "HD-664__HD_range_1_001",
+                "HD-664__HD_range_1_002"
+              ],
+              "offsets": {},
+              "direction": [
+                0.45,
+                0.55,
+                -1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ],
+              "context_padding": 0.02
+            }
+          ]
+        },
+        {
+          "title": "Catch",
+          "goal": "Lower the base and fit the catch. Lift the base, pull the knob and fold the base.",
+          "slots": [
+            "HD-671__HD_range_1_001",
+            "HD-670__HD_range_1_001",
+            "HD-669__HD_range_1_001",
+            "HD-672__HD_range_1_001"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "operate",
+              "machine": "range_drive",
+              "command": "lower",
+              "completed_by": {
+                "machine": "range_drive",
+                "owner": "@self",
+                "turned": "lower"
+              }
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-671__HD_range_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-670__HD_range_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-669__HD_range_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-672__HD_range_1_001"
+              ]
+            },
+            {
+              "op": "operate",
+              "machine": "range_drive",
+              "command": "raise",
+              "completed_by": {
+                "machine": "range_drive",
+                "owner": "@self",
+                "turned": "raise"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "range_drive",
+              "command": "pull",
+              "completed_by": {
+                "machine": "range_drive",
+                "owner": "@self",
+                "turned": "pull"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "range_drive",
+              "command": "fold",
+              "completed_by": {
+                "machine": "range_drive",
+                "owner": "@self",
+                "turned": "fold"
+              }
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Catch",
+              "sources": [
+                "HD-671__HD_range_1_001",
+                "HD-670__HD_range_1_001",
+                "HD-669__HD_range_1_001",
+                "HD-672__HD_range_1_001"
+              ],
+              "context": [
+                "HD-661__HD_range_1_001",
+                "HD-662__HD_range_1_001",
+                "R-38__HD_range_1_001",
+                "HD-664__HD_range_1_001",
+                "HD-664__HD_range_1_002",
+                "HD-667__HD_range_1_001",
+                "HD-667__HD_range_1_002",
+                "HD-665-R__HD_range_1_001",
+                "HD-665-L__HD_range_1_001",
+                "HD-666__HD_range_1_001",
+                "HD-668__HD_range_1_001",
+                "R-10__HD_range_1_001"
+              ],
+              "offsets": {},
+              "direction": [
+                0.45,
+                0.55,
+                -1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ],
+              "context_padding": 0.02
+            }
+          ]
+        },
+        {
+          "title": "Mast",
+          "goal": "Lift the mast base. Scroll to zoom in on the clamp screws.",
+          "slots": [
+            "HD-673__HD_range_1_001",
+            "HD-673__HD_range_1_002",
+            "HD-674__HD_range_1_001",
+            "HD-674__HD_range_1_002",
+            "HD-675__HD_range_1_001",
+            "L-06006__HD_range_1_001",
+            "L-06006__HD_range_1_002",
+            "L-06006__HD_range_1_003",
+            "L-06006__HD_range_1_004",
+            "L-06006__HD_range_1_005",
+            "L-06006__HD_range_1_006",
+            "L-06006__HD_range_1_007",
+            "L-06006__HD_range_1_008"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "operate",
+              "machine": "range_drive",
+              "command": "release",
+              "completed_by": {
+                "machine": "range_drive",
+                "owner": "@self",
+                "turned": "release"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "range_drive",
+              "command": "lift",
+              "completed_by": {
+                "machine": "range_drive",
+                "owner": "@self",
+                "turned": "lift"
+              }
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-673__HD_range_1_001",
+                "HD-673__HD_range_1_002"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-674__HD_range_1_001",
+                "HD-674__HD_range_1_002"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-675__HD_range_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "L-06006__HD_range_1_001",
+                "L-06006__HD_range_1_002",
+                "L-06006__HD_range_1_003",
+                "L-06006__HD_range_1_004",
+                "L-06006__HD_range_1_005",
+                "L-06006__HD_range_1_006",
+                "L-06006__HD_range_1_007",
+                "L-06006__HD_range_1_008"
+              ]
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Mast",
+              "sources": [
+                "HD-673__HD_range_1_001",
+                "HD-673__HD_range_1_002",
+                "HD-674__HD_range_1_001",
+                "HD-674__HD_range_1_002",
+                "HD-675__HD_range_1_001",
+                "L-06006__HD_range_1_001",
+                "L-06006__HD_range_1_002",
+                "L-06006__HD_range_1_003",
+                "L-06006__HD_range_1_004",
+                "L-06006__HD_range_1_005",
+                "L-06006__HD_range_1_006",
+                "L-06006__HD_range_1_007",
+                "L-06006__HD_range_1_008"
+              ],
+              "context": [
+                "HD-661__HD_range_1_001",
+                "HD-662__HD_range_1_001",
+                "R-38__HD_range_1_001",
+                "HD-664__HD_range_1_001",
+                "HD-664__HD_range_1_002",
+                "HD-667__HD_range_1_001",
+                "HD-667__HD_range_1_002",
+                "HD-665-R__HD_range_1_001",
+                "HD-665-L__HD_range_1_001",
+                "HD-666__HD_range_1_001",
+                "HD-668__HD_range_1_001",
+                "R-10__HD_range_1_001",
+                "HD-671__HD_range_1_001",
+                "HD-670__HD_range_1_001",
+                "HD-669__HD_range_1_001",
+                "HD-672__HD_range_1_001"
+              ],
+              "offsets": {},
+              "direction": [
+                0.45,
+                0.55,
+                -1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ],
+              "context_padding": 0.02
+            }
+          ]
+        },
+        {
+          "title": "Sender",
+          "goal": "Drop the glasses and spacers into the sender tube.",
+          "slots": [
+            "HD-676__HD_range_1_001",
+            "HD-677__HD_range_1_001",
+            "HD-678__HD_range_1_001",
+            "HD-677__HD_range_1_002",
+            "HD-678__HD_range_1_002",
+            "HD-679__HD_range_1_001"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "HD-676__HD_range_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-677__HD_range_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-678__HD_range_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-677__HD_range_1_002"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-678__HD_range_1_002"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-679__HD_range_1_001"
+              ]
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Sender",
+              "sources": [
+                "HD-676__HD_range_1_001",
+                "HD-677__HD_range_1_001",
+                "HD-678__HD_range_1_001",
+                "HD-677__HD_range_1_002",
+                "HD-678__HD_range_1_002",
+                "HD-679__HD_range_1_001"
+              ],
+              "context": [
+                "HD-661__HD_range_1_001",
+                "HD-662__HD_range_1_001",
+                "R-38__HD_range_1_001",
+                "HD-664__HD_range_1_001",
+                "HD-664__HD_range_1_002",
+                "HD-667__HD_range_1_001",
+                "HD-667__HD_range_1_002",
+                "HD-665-R__HD_range_1_001",
+                "HD-665-L__HD_range_1_001",
+                "HD-666__HD_range_1_001",
+                "HD-668__HD_range_1_001",
+                "R-10__HD_range_1_001",
+                "HD-671__HD_range_1_001",
+                "HD-670__HD_range_1_001",
+                "HD-669__HD_range_1_001",
+                "HD-672__HD_range_1_001",
+                "HD-673__HD_range_1_001",
+                "HD-673__HD_range_1_002",
+                "HD-674__HD_range_1_001",
+                "HD-674__HD_range_1_002",
+                "HD-675__HD_range_1_001",
+                "L-06006__HD_range_1_001",
+                "L-06006__HD_range_1_002",
+                "L-06006__HD_range_1_003",
+                "L-06006__HD_range_1_004",
+                "L-06006__HD_range_1_005",
+                "L-06006__HD_range_1_006",
+                "L-06006__HD_range_1_007",
+                "L-06006__HD_range_1_008"
+              ],
+              "offsets": {},
+              "direction": [
+                0.45,
+                0.55,
+                -1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ],
+              "context_padding": 0.02
+            }
+          ]
+        },
+        {
+          "title": "Receiver",
+          "goal": "Fit the glass and red filter in the receiver tube.",
+          "slots": [
+            "HD-680__HD_range_1_001",
+            "HD-681__HD_range_1_001",
+            "HD-682__HD_range_1_001",
+            "HD-683__HD_range_1_001",
+            "R-38__HD_range_1_002",
+            "HD-684__HD_range_1_001"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "HD-680__HD_range_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-681__HD_range_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-682__HD_range_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-683__HD_range_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "R-38__HD_range_1_002"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-684__HD_range_1_001"
+              ]
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Receiver",
+              "sources": [
+                "HD-680__HD_range_1_001",
+                "HD-681__HD_range_1_001",
+                "HD-682__HD_range_1_001",
+                "HD-683__HD_range_1_001",
+                "R-38__HD_range_1_002",
+                "HD-684__HD_range_1_001"
+              ],
+              "context": [
+                "HD-661__HD_range_1_001",
+                "HD-662__HD_range_1_001",
+                "R-38__HD_range_1_001",
+                "HD-664__HD_range_1_001",
+                "HD-664__HD_range_1_002",
+                "HD-667__HD_range_1_001",
+                "HD-667__HD_range_1_002",
+                "HD-665-R__HD_range_1_001",
+                "HD-665-L__HD_range_1_001",
+                "HD-666__HD_range_1_001",
+                "HD-668__HD_range_1_001",
+                "R-10__HD_range_1_001",
+                "HD-671__HD_range_1_001",
+                "HD-670__HD_range_1_001",
+                "HD-669__HD_range_1_001",
+                "HD-672__HD_range_1_001",
+                "HD-673__HD_range_1_001",
+                "HD-673__HD_range_1_002",
+                "HD-674__HD_range_1_001",
+                "HD-674__HD_range_1_002",
+                "HD-675__HD_range_1_001",
+                "L-06006__HD_range_1_001",
+                "L-06006__HD_range_1_002",
+                "L-06006__HD_range_1_003",
+                "L-06006__HD_range_1_004",
+                "L-06006__HD_range_1_005",
+                "L-06006__HD_range_1_006",
+                "L-06006__HD_range_1_007",
+                "L-06006__HD_range_1_008",
+                "HD-676__HD_range_1_001",
+                "HD-677__HD_range_1_001",
+                "HD-678__HD_range_1_001",
+                "HD-677__HD_range_1_002",
+                "HD-678__HD_range_1_002",
+                "HD-679__HD_range_1_001"
+              ],
+              "offsets": {},
+              "direction": [
+                0.45,
+                0.55,
+                -1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ],
+              "context_padding": 0.02
+            }
+          ]
+        },
+        {
+          "title": "Lens plate, and aiming",
+          "goal": "Fit the lens plate. Turn the yellow screw to centre the spot.",
+          "slots": [
+            "HD-685__HD_range_1_001",
+            "HD-686__HD_range_1_001",
+            "HD-690__HD_range_1_001",
+            "L-06016__HD_range_1_001",
+            "L-06016__HD_range_1_002",
+            "HD-691__HD_range_1_001",
+            "HD-692__HD_range_1_001"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "HD-685__HD_range_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-686__HD_range_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-690__HD_range_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "L-06016__HD_range_1_001",
+                "L-06016__HD_range_1_002"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-691__HD_range_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-692__HD_range_1_001"
+              ]
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Lens plate, and aiming",
+              "sources": [
+                "HD-685__HD_range_1_001",
+                "HD-686__HD_range_1_001",
+                "HD-690__HD_range_1_001",
+                "L-06016__HD_range_1_001",
+                "L-06016__HD_range_1_002",
+                "HD-691__HD_range_1_001",
+                "HD-692__HD_range_1_001"
+              ],
+              "context": [
+                "HD-661__HD_range_1_001",
+                "HD-662__HD_range_1_001",
+                "R-38__HD_range_1_001",
+                "HD-664__HD_range_1_001",
+                "HD-664__HD_range_1_002",
+                "HD-667__HD_range_1_001",
+                "HD-667__HD_range_1_002",
+                "HD-665-R__HD_range_1_001",
+                "HD-665-L__HD_range_1_001",
+                "HD-666__HD_range_1_001",
+                "HD-668__HD_range_1_001",
+                "R-10__HD_range_1_001",
+                "HD-671__HD_range_1_001",
+                "HD-670__HD_range_1_001",
+                "HD-669__HD_range_1_001",
+                "HD-672__HD_range_1_001",
+                "HD-673__HD_range_1_001",
+                "HD-673__HD_range_1_002",
+                "HD-674__HD_range_1_001",
+                "HD-674__HD_range_1_002",
+                "HD-675__HD_range_1_001",
+                "L-06006__HD_range_1_001",
+                "L-06006__HD_range_1_002",
+                "L-06006__HD_range_1_003",
+                "L-06006__HD_range_1_004",
+                "L-06006__HD_range_1_005",
+                "L-06006__HD_range_1_006",
+                "L-06006__HD_range_1_007",
+                "L-06006__HD_range_1_008",
+                "HD-676__HD_range_1_001",
+                "HD-677__HD_range_1_001",
+                "HD-678__HD_range_1_001",
+                "HD-677__HD_range_1_002",
+                "HD-678__HD_range_1_002",
+                "HD-679__HD_range_1_001",
+                "HD-680__HD_range_1_001",
+                "HD-681__HD_range_1_001",
+                "HD-682__HD_range_1_001",
+                "HD-683__HD_range_1_001",
+                "R-38__HD_range_1_002",
+                "HD-684__HD_range_1_001"
+              ],
+              "offsets": {},
+              "direction": [
+                0.45,
+                0.55,
+                -1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ],
+              "context_padding": 0.02
+            }
+          ]
+        },
+        {
+          "title": "Turning prism",
+          "goal": "Fit the prism and spin the toothed ring.",
+          "slots": [
+            "HD-687__HD_range_1_001",
+            "HD-688__HD_range_1_001",
+            "HD-689__HD_range_1_001",
+            "R-30__HD_range_1_001",
+            "HD-620__HD_range_1_001",
+            "L-06008__HD_range_1_001",
+            "L-06008__HD_range_1_002",
+            "HD-626__HD_range_1_001"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "HD-687__HD_range_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-688__HD_range_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-689__HD_range_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "R-30__HD_range_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-620__HD_range_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "L-06008__HD_range_1_001",
+                "L-06008__HD_range_1_002"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-626__HD_range_1_001"
+              ]
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Turning prism",
+              "sources": [
+                "HD-687__HD_range_1_001",
+                "HD-688__HD_range_1_001",
+                "HD-689__HD_range_1_001",
+                "R-30__HD_range_1_001",
+                "HD-620__HD_range_1_001",
+                "L-06008__HD_range_1_001",
+                "L-06008__HD_range_1_002",
+                "HD-626__HD_range_1_001"
+              ],
+              "context": [
+                "HD-661__HD_range_1_001",
+                "HD-662__HD_range_1_001",
+                "R-38__HD_range_1_001",
+                "HD-664__HD_range_1_001",
+                "HD-664__HD_range_1_002",
+                "HD-667__HD_range_1_001",
+                "HD-667__HD_range_1_002",
+                "HD-665-R__HD_range_1_001",
+                "HD-665-L__HD_range_1_001",
+                "HD-666__HD_range_1_001",
+                "HD-668__HD_range_1_001",
+                "R-10__HD_range_1_001",
+                "HD-671__HD_range_1_001",
+                "HD-670__HD_range_1_001",
+                "HD-669__HD_range_1_001",
+                "HD-672__HD_range_1_001",
+                "HD-673__HD_range_1_001",
+                "HD-673__HD_range_1_002",
+                "HD-674__HD_range_1_001",
+                "HD-674__HD_range_1_002",
+                "HD-675__HD_range_1_001",
+                "L-06006__HD_range_1_001",
+                "L-06006__HD_range_1_002",
+                "L-06006__HD_range_1_003",
+                "L-06006__HD_range_1_004",
+                "L-06006__HD_range_1_005",
+                "L-06006__HD_range_1_006",
+                "L-06006__HD_range_1_007",
+                "L-06006__HD_range_1_008",
+                "HD-676__HD_range_1_001",
+                "HD-677__HD_range_1_001",
+                "HD-678__HD_range_1_001",
+                "HD-677__HD_range_1_002",
+                "HD-678__HD_range_1_002",
+                "HD-679__HD_range_1_001",
+                "HD-680__HD_range_1_001",
+                "HD-681__HD_range_1_001",
+                "HD-682__HD_range_1_001",
+                "HD-683__HD_range_1_001",
+                "R-38__HD_range_1_002",
+                "HD-684__HD_range_1_001",
+                "HD-685__HD_range_1_001",
+                "HD-686__HD_range_1_001",
+                "HD-690__HD_range_1_001",
+                "L-06016__HD_range_1_001",
+                "L-06016__HD_range_1_002",
+                "HD-691__HD_range_1_001",
+                "HD-692__HD_range_1_001"
+              ],
+              "offsets": {},
+              "direction": [
+                0.45,
+                0.55,
+                -1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ],
+              "context_padding": 0.02
+            }
+          ]
+        },
+        {
+          "title": "Range finder housing and cables",
+          "goal": "Fit the housing and wire the board.",
+          "slots": [
+            "HD-694__HD_range_1_001",
+            "L-06016__HD_range_1_003",
+            "L-06016__HD_range_1_004",
+            "L-06016__HD_range_1_005",
+            "L-06016__HD_range_1_006",
+            "HD-695__HD_range_1_001",
+            "HD-659__HD_range_1_001",
+            "HD-659__HD_range_1_002",
+            "HD-659__HD_range_1_003",
+            "HD-659__HD_range_1_004",
+            "HD-693__HD_range_1_001",
+            "HD-693__HD_range_1_002",
+            "HD-693__HD_range_1_003"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "HD-694__HD_range_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "L-06016__HD_range_1_003",
+                "L-06016__HD_range_1_004",
+                "L-06016__HD_range_1_005",
+                "L-06016__HD_range_1_006"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-695__HD_range_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-659__HD_range_1_001",
+                "HD-659__HD_range_1_002",
+                "HD-659__HD_range_1_003",
+                "HD-659__HD_range_1_004"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-693__HD_range_1_001",
+                "HD-693__HD_range_1_002",
+                "HD-693__HD_range_1_003"
+              ]
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Range finder housing and cables",
+              "sources": [
+                "HD-694__HD_range_1_001",
+                "L-06016__HD_range_1_003",
+                "L-06016__HD_range_1_004",
+                "L-06016__HD_range_1_005",
+                "L-06016__HD_range_1_006",
+                "HD-695__HD_range_1_001",
+                "HD-659__HD_range_1_001",
+                "HD-659__HD_range_1_002",
+                "HD-659__HD_range_1_003",
+                "HD-659__HD_range_1_004",
+                "HD-693__HD_range_1_001",
+                "HD-693__HD_range_1_002",
+                "HD-693__HD_range_1_003"
+              ],
+              "context": [
+                "HD-661__HD_range_1_001",
+                "HD-662__HD_range_1_001",
+                "R-38__HD_range_1_001",
+                "HD-664__HD_range_1_001",
+                "HD-664__HD_range_1_002",
+                "HD-667__HD_range_1_001",
+                "HD-667__HD_range_1_002",
+                "HD-665-R__HD_range_1_001",
+                "HD-665-L__HD_range_1_001",
+                "HD-666__HD_range_1_001",
+                "HD-668__HD_range_1_001",
+                "R-10__HD_range_1_001",
+                "HD-671__HD_range_1_001",
+                "HD-670__HD_range_1_001",
+                "HD-669__HD_range_1_001",
+                "HD-672__HD_range_1_001",
+                "HD-673__HD_range_1_001",
+                "HD-673__HD_range_1_002",
+                "HD-674__HD_range_1_001",
+                "HD-674__HD_range_1_002",
+                "HD-675__HD_range_1_001",
+                "L-06006__HD_range_1_001",
+                "L-06006__HD_range_1_002",
+                "L-06006__HD_range_1_003",
+                "L-06006__HD_range_1_004",
+                "L-06006__HD_range_1_005",
+                "L-06006__HD_range_1_006",
+                "L-06006__HD_range_1_007",
+                "L-06006__HD_range_1_008",
+                "HD-676__HD_range_1_001",
+                "HD-677__HD_range_1_001",
+                "HD-678__HD_range_1_001",
+                "HD-677__HD_range_1_002",
+                "HD-678__HD_range_1_002",
+                "HD-679__HD_range_1_001",
+                "HD-680__HD_range_1_001",
+                "HD-681__HD_range_1_001",
+                "HD-682__HD_range_1_001",
+                "HD-683__HD_range_1_001",
+                "R-38__HD_range_1_002",
+                "HD-684__HD_range_1_001",
+                "HD-685__HD_range_1_001",
+                "HD-686__HD_range_1_001",
+                "HD-690__HD_range_1_001",
+                "L-06016__HD_range_1_001",
+                "L-06016__HD_range_1_002",
+                "HD-691__HD_range_1_001",
+                "HD-692__HD_range_1_001",
+                "HD-687__HD_range_1_001",
+                "HD-688__HD_range_1_001",
+                "HD-689__HD_range_1_001",
+                "R-30__HD_range_1_001",
+                "HD-620__HD_range_1_001",
+                "L-06008__HD_range_1_001",
+                "L-06008__HD_range_1_002",
+                "HD-626__HD_range_1_001"
+              ],
+              "offsets": {},
+              "direction": [
+                0.45,
+                0.55,
+                -1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ],
+              "context_padding": 0.02
+            }
+          ]
+        },
+        {
+          "title": "Window",
+          "goal": "Seal the window and screw on the frame.",
+          "slots": [
+            "HD-698__HD_range_1_001",
+            "HD-696__HD_range_1_001",
+            "HD-697__HD_range_1_001",
+            "L-06020__HD_range_1_001",
+            "L-06020__HD_range_1_002",
+            "L-06020__HD_range_1_003",
+            "L-06020__HD_range_1_004"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "HD-698__HD_range_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-696__HD_range_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-697__HD_range_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "L-06020__HD_range_1_001",
+                "L-06020__HD_range_1_002",
+                "L-06020__HD_range_1_003",
+                "L-06020__HD_range_1_004"
+              ]
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Window",
+              "sources": [
+                "HD-698__HD_range_1_001",
+                "HD-696__HD_range_1_001",
+                "HD-697__HD_range_1_001",
+                "L-06020__HD_range_1_001",
+                "L-06020__HD_range_1_002",
+                "L-06020__HD_range_1_003",
+                "L-06020__HD_range_1_004"
+              ],
+              "context": [
+                "HD-661__HD_range_1_001",
+                "HD-662__HD_range_1_001",
+                "R-38__HD_range_1_001",
+                "HD-664__HD_range_1_001",
+                "HD-664__HD_range_1_002",
+                "HD-667__HD_range_1_001",
+                "HD-667__HD_range_1_002",
+                "HD-665-R__HD_range_1_001",
+                "HD-665-L__HD_range_1_001",
+                "HD-666__HD_range_1_001",
+                "HD-668__HD_range_1_001",
+                "R-10__HD_range_1_001",
+                "HD-671__HD_range_1_001",
+                "HD-670__HD_range_1_001",
+                "HD-669__HD_range_1_001",
+                "HD-672__HD_range_1_001",
+                "HD-673__HD_range_1_001",
+                "HD-673__HD_range_1_002",
+                "HD-674__HD_range_1_001",
+                "HD-674__HD_range_1_002",
+                "HD-675__HD_range_1_001",
+                "L-06006__HD_range_1_001",
+                "L-06006__HD_range_1_002",
+                "L-06006__HD_range_1_003",
+                "L-06006__HD_range_1_004",
+                "L-06006__HD_range_1_005",
+                "L-06006__HD_range_1_006",
+                "L-06006__HD_range_1_007",
+                "L-06006__HD_range_1_008",
+                "HD-676__HD_range_1_001",
+                "HD-677__HD_range_1_001",
+                "HD-678__HD_range_1_001",
+                "HD-677__HD_range_1_002",
+                "HD-678__HD_range_1_002",
+                "HD-679__HD_range_1_001",
+                "HD-680__HD_range_1_001",
+                "HD-681__HD_range_1_001",
+                "HD-682__HD_range_1_001",
+                "HD-683__HD_range_1_001",
+                "R-38__HD_range_1_002",
+                "HD-684__HD_range_1_001",
+                "HD-685__HD_range_1_001",
+                "HD-686__HD_range_1_001",
+                "HD-690__HD_range_1_001",
+                "L-06016__HD_range_1_001",
+                "L-06016__HD_range_1_002",
+                "HD-691__HD_range_1_001",
+                "HD-692__HD_range_1_001",
+                "HD-687__HD_range_1_001",
+                "HD-688__HD_range_1_001",
+                "HD-689__HD_range_1_001",
+                "R-30__HD_range_1_001",
+                "HD-620__HD_range_1_001",
+                "L-06008__HD_range_1_001",
+                "L-06008__HD_range_1_002",
+                "HD-626__HD_range_1_001",
+                "HD-694__HD_range_1_001",
+                "L-06016__HD_range_1_003",
+                "L-06016__HD_range_1_004",
+                "L-06016__HD_range_1_005",
+                "L-06016__HD_range_1_006",
+                "HD-695__HD_range_1_001",
+                "HD-659__HD_range_1_001",
+                "HD-659__HD_range_1_002",
+                "HD-659__HD_range_1_003",
+                "HD-659__HD_range_1_004",
+                "HD-693__HD_range_1_001",
+                "HD-693__HD_range_1_002",
+                "HD-693__HD_range_1_003"
+              ],
+              "offsets": {},
+              "direction": [
+                0.45,
+                0.55,
+                -1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ],
+              "context_padding": 0.02
+            }
+          ]
+        },
+        {
+          "title": "Range finder on its mast, and a first swing",
+          "goal": "Bolt the housing to the mast. Fold and lift the mast, then carry the finder to aisle 6.",
+          "slots": [
+            "L-06020__HD_range_1_005",
+            "L-06020__HD_range_1_006",
+            "L-06020__HD_range_1_007",
+            "L-06020__HD_range_1_008",
+            "OR-1502__HD_range_1_001",
+            "HD-663__HD_range_1_001",
+            "HD-699__HD_range_1_001",
+            "L-06016__HD_range_1_007",
+            "L-06016__HD_range_1_008"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "L-06020__HD_range_1_005",
+                "L-06020__HD_range_1_006",
+                "L-06020__HD_range_1_007",
+                "L-06020__HD_range_1_008"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "OR-1502__HD_range_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-663__HD_range_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-699__HD_range_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "L-06016__HD_range_1_007",
+                "L-06016__HD_range_1_008"
+              ]
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Range finder on its mast, and a first swing",
+              "sources": [
+                "L-06020__HD_range_1_005",
+                "L-06020__HD_range_1_006",
+                "L-06020__HD_range_1_007",
+                "L-06020__HD_range_1_008",
+                "OR-1502__HD_range_1_001",
+                "HD-663__HD_range_1_001",
+                "HD-699__HD_range_1_001",
+                "L-06016__HD_range_1_007",
+                "L-06016__HD_range_1_008"
+              ],
+              "context": [
+                "HD-661__HD_range_1_001",
+                "HD-662__HD_range_1_001",
+                "R-38__HD_range_1_001",
+                "HD-664__HD_range_1_001",
+                "HD-664__HD_range_1_002",
+                "HD-667__HD_range_1_001",
+                "HD-667__HD_range_1_002",
+                "HD-665-R__HD_range_1_001",
+                "HD-665-L__HD_range_1_001",
+                "HD-666__HD_range_1_001",
+                "HD-668__HD_range_1_001",
+                "R-10__HD_range_1_001",
+                "HD-671__HD_range_1_001",
+                "HD-670__HD_range_1_001",
+                "HD-669__HD_range_1_001",
+                "HD-672__HD_range_1_001",
+                "HD-673__HD_range_1_001",
+                "HD-673__HD_range_1_002",
+                "HD-674__HD_range_1_001",
+                "HD-674__HD_range_1_002",
+                "HD-675__HD_range_1_001",
+                "L-06006__HD_range_1_001",
+                "L-06006__HD_range_1_002",
+                "L-06006__HD_range_1_003",
+                "L-06006__HD_range_1_004",
+                "L-06006__HD_range_1_005",
+                "L-06006__HD_range_1_006",
+                "L-06006__HD_range_1_007",
+                "L-06006__HD_range_1_008",
+                "HD-676__HD_range_1_001",
+                "HD-677__HD_range_1_001",
+                "HD-678__HD_range_1_001",
+                "HD-677__HD_range_1_002",
+                "HD-678__HD_range_1_002",
+                "HD-679__HD_range_1_001",
+                "HD-680__HD_range_1_001",
+                "HD-681__HD_range_1_001",
+                "HD-682__HD_range_1_001",
+                "HD-683__HD_range_1_001",
+                "R-38__HD_range_1_002",
+                "HD-684__HD_range_1_001",
+                "HD-685__HD_range_1_001",
+                "HD-686__HD_range_1_001",
+                "HD-690__HD_range_1_001",
+                "L-06016__HD_range_1_001",
+                "L-06016__HD_range_1_002",
+                "HD-691__HD_range_1_001",
+                "HD-692__HD_range_1_001",
+                "HD-687__HD_range_1_001",
+                "HD-688__HD_range_1_001",
+                "HD-689__HD_range_1_001",
+                "R-30__HD_range_1_001",
+                "HD-620__HD_range_1_001",
+                "L-06008__HD_range_1_001",
+                "L-06008__HD_range_1_002",
+                "HD-626__HD_range_1_001",
+                "HD-694__HD_range_1_001",
+                "L-06016__HD_range_1_003",
+                "L-06016__HD_range_1_004",
+                "L-06016__HD_range_1_005",
+                "L-06016__HD_range_1_006",
+                "HD-695__HD_range_1_001",
+                "HD-659__HD_range_1_001",
+                "HD-659__HD_range_1_002",
+                "HD-659__HD_range_1_003",
+                "HD-659__HD_range_1_004",
+                "HD-693__HD_range_1_001",
+                "HD-693__HD_range_1_002",
+                "HD-693__HD_range_1_003",
+                "HD-698__HD_range_1_001",
+                "HD-696__HD_range_1_001",
+                "HD-697__HD_range_1_001",
+                "L-06020__HD_range_1_001",
+                "L-06020__HD_range_1_002",
+                "L-06020__HD_range_1_003",
+                "L-06020__HD_range_1_004"
+              ],
+              "offsets": {},
+              "direction": [
+                0.45,
+                0.55,
+                -1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ],
+              "context_padding": 0.02
+            }
+          ]
+        }
+      ],
+      "triggers": {
+        "press": "R-10__HD_range_1_001",
+        "lower": "R-10__HD_range_1_001",
+        "raise": "HD-672__HD_range_1_001",
+        "pull": "HD-672__HD_range_1_001",
+        "fold": "HD-672__HD_range_1_001",
+        "release": "HD-672__HD_range_1_001",
+        "lift": "HD-672__HD_range_1_001"
+      }
     }
   },
   "builds": [
@@ -3833,6 +6041,25 @@
       "home_shelf": true,
       "home_forward": 0,
       "finished_rest": "HD-601"
+    },
+    {
+      "id": "head_range",
+      "definition": "head_range",
+      "label": "Range finder",
+      "base": "HD-661__HD_range_1_001",
+      "home": [
+        0,
+        0,
+        0
+      ],
+      "home_rotation_degrees": [
+        0,
+        0,
+        0
+      ],
+      "home_shelf": true,
+      "home_forward": 0,
+      "finished_rest": "HD-661"
     }
   ],
   "supports": {},

@@ -25,6 +25,7 @@ REST = OUT / "rest"
 MODELS = ROOT / "models/head"
 DATUM = 15.40
 STOCK = {("camera", page) for page in "foot table worm saddle lens leaves iris irismotor barrel sensor rods focus housing lamps signal cap".split()}
+STOCK.update(("range", page) for page in "foot hinge catch mast sender receiver aim prism house window join".split())
 from author_core_parts import godot, text, to_quaternion
 from glb_io import read, refinish, subset
 from parts_models import CARRY, Mesh, POCKET_KG, box_miss, flat, publish
@@ -121,6 +122,9 @@ def match(meshes):
                 if not options:
                     continue
                 bounds = q
+                # The lamp branch is appended after the iris cable was placed.
+                if number == "HD-645":
+                    bounds = kit.Placed(p, q.off, q.rot, q.key)
                 if number == "HD-734":
                     # Placed measures the uncut cone. The split plane removes
                     # one side, including the clearance between the halves.
@@ -214,9 +218,9 @@ def author():
                     models={}, shared_kinds={}, parts={}, sources={}, missing={}, ways={}, order=[], fits=[])
     stock, rest = packet(), packet()
     rest.update(gear={}, stand=[], parked=[], motions=motions)
-    stock.update(drawer_cards=True, items=[], floor=[], motions={"camera_1": motions["camera_1"]})
+    stock.update(drawer_cards=True, items=[], floor=[], motions={key: motions[key] for key in ("camera_1", "finder")})
     # The chest and boosters reserve these numbers but have no live drawer yet.
-    for number in ("L-06020", "L-06016", "L-06012", "N-08"):
+    for number in ("L-06020", "L-06016", "L-06012", "N-08", "R-10"):
         existing.pop(number, None)
     nodes = defaultdict(set)
     for section, sub, g, on, numbers in pages():

@@ -17,3 +17,15 @@ Use [frame](../parts/frame.md), [top](../parts/top.md), [latch](../parts/latch.m
 - `head_top` (300 KB) — 575–577. Bare lifting blocks, dark cheeks and pressed bronze receivers. Keep the stud passages open.
 - `head_latch` (120 KB) — 548, 569, 547. Leave the reset horn and ball path exact. Break the exposed yellow tab edges and turn the ends of the steel pins.
 - `head_wiring` (190 KB) — 739, 741, 732. Break the two ochre shoulders without growing the 90 mm envelope. Keep the boot flexible and the grip tongue clear.
+
+## Camera casting budgets
+
+The individual limits below retain the smallest tested profiles that kept the
+fins, walls and screw seats together. Reducing the bearing circles further
+moved the seats. The 600 KB group limit and all fit and finish checks stand.
+
+| Casting | Triangles | Geometry retained |
+| --- | ---: | --- |
+| HD-648 | 3244 | Thirteen interrupted fins, saddle relief, 32 stations at the pilot and drilled shoulders |
+| HD-649 | 1440 | 32 stations through both carrier walls, wiper recess and screw lands |
+| HD-658 | 860 | 32 station pilot, four two-level screw wells and three rear cooling rings |

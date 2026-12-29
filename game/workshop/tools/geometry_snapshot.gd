@@ -670,7 +670,7 @@ func fill(owner: String, permitted: Array) -> void:
 	var definition: Dictionary = game.runtime.definition(owner)
 	var allowed: Array = permitted if not permitted.is_empty() else definition.slots.keys()
 	if definition.has("triggers") and definition.get("workbench_stands",false):
-		var drive: Node = game.equipment.get_equipment("eye_drive")
+		var drive: Node = game.equipment.get_equipment(definition.drive)
 		for page in definition.manual:
 			for objective in page.objectives:
 				if objective.op=="fit":

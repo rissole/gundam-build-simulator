@@ -113,13 +113,13 @@ def folded_plate(o,i):
             # The centre seam has no mitre. Keep its 3 mm half gap.
             setback = .00095 if i==0 and j==0 else .0026
             lip = g+(q-p)*(d/.022)
-            width = .0125
+            width = .0145
             if i==1 and j==0:
                 # Clear the rear plate as this corner slides down onto the ring.
                 width = .016
                 lip += (.023 if t<1 else .006)*side*(d/.022)
-            edge = [f+.006*side,
-                    a+(b-a)*(.52 if not outside else outside+.06)+setback*side,
+            edge = [f+(.006 if i==0 else .0026)*side,
+                    a+(b-a)*(.38 if not outside else outside+.06)+setback*side,
                     g-(q-p)*(.09 if not outside else .03)+setback*side]
             if d:
                 edge.append(lip-(q-p)*.08+setback*side)

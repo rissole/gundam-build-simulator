@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dckpux35tqvns"
-path="res://.godot/imported/prism.glb-566ef00448905f34a2f871f481270f90.scn"
+uid="uid://u521aqyl0cr6"
+path="res://.godot/imported/prism.glb-6cb9d517bd756f174b3b71cfb698bf0e.scn"
 
 [deps]
 
-source_file="res://assets/head/rest/prism.glb"
-dest_files=["res://.godot/imported/prism.glb-566ef00448905f34a2f871f481270f90.scn"]
+source_file="res://assets/head/prism.glb"
+dest_files=["res://.godot/imported/prism.glb-6cb9d517bd756f174b3b71cfb698bf0e.scn"]
 
 [params]
 

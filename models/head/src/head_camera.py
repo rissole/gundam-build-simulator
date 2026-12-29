@@ -79,7 +79,7 @@ def drill(o, omit=()):
 def carrier(o):
     # The shallow wiper groove is part of the turning, before drilling.
     profile=[(90.2,97.6),(122,97.6),(122,95.1),(98.5,95.1),
-             (98.5,93.6),(93.7,93.6),(93.7,87.3),(98.5,87.3),
+             (98.5,94.0),(93.7,93.6),(93.7,87.3),(98.5,86.9),
              (98.5,85.7),(122,85.7),(122,83.3),(98.5,83.3),
              (98.5,84.4),(93.5,84.4),(93.5,83.3),(90.2,83.3)]
     r.swap(o,turn_stock(o,profile,32))
@@ -123,12 +123,13 @@ def cap(o):
     lip=shoulder(pilot,loop(-97,81.65,32))
     land=shoulder(lip,loop(-97,76.15,32))
     floor(shoulder(land,loop(-100,76.15,32)))
+    # Draw the free ring tips in, keeping the roots at their full width.
     for radius,n in ((66,12),(48,12),(30,10)):
         base=loop(-106,radius+4,n)
         floor(back,base,*rear_holes)
         rear_holes=[]
-        high=shoulder(base,loop(-112,radius+4,n))
-        inner=shoulder(high,loop(-112,radius,n))
+        high=shoulder(base,loop(-112,radius+3.3,n))
+        inner=shoulder(high,loop(-112,radius+.7,n))
         back=shoulder(inner,loop(-106,radius,n))
     floor(back)
     bmesh.ops.recalc_face_normals(bm,faces=list(bm.faces))
@@ -147,9 +148,11 @@ def cast(o):
     # Use fewer angular stations on the cooling bank than on the pilot
     # and lip. Each rib closes against the same two vertical end faces.
     profile=[(-94,95.45)]
+    # Draft both sides of each fin. The saddle floor and the square
+    # lands either side of the bank retain their full widths.
     for i in range(13):
         y=-90+i*12
-        profile.extend([(y,95.45),(y,101.15),(y+3,101.15),(y+3,95.45)])
+        profile.extend([(y,95.45),(y+.45,101.15),(y+2.55,101.15),(y+3,95.45)])
     profile.append((64,95.45))
     p=r.parts[o.name]
     add=D.solids(p.piece)[0]

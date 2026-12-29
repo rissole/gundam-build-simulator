@@ -325,11 +325,11 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 			if command=="invert":m._invert(owner)
 			else:m.turn(owner,command,1.0)
 			return ""
-		"mount_latch","eye_drive":
+		"mount_latch","eye_drive","range_drive":
 			if command=="shelve":
 				var error := _sent_home(owner)
 				if not error.is_empty():return error
-				if not m.stored():return "The eye missed its shelf"
+				if not m.stored():return "The build missed its shelf"
 			m.work(owner,command)
 			return ""
 		"chamber_build":

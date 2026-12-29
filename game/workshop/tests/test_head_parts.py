@@ -28,7 +28,7 @@ class HeadParts(unittest.TestCase):
         cls.rest = load(REST / "head-rest.json")
         cls.eye = load(REST.parent / "head-parts.json")
         cls.doc = dict(cls.rest)
-        cls.doc["order"] = cls.rest["order"][:22]+cls.eye["order"]+cls.rest["order"][22:]
+        cls.doc["order"] = cls.rest["order"][:22]+cls.eye["order"][:16]+cls.rest["order"][22:42]+cls.eye["order"][16:]+cls.rest["order"][42:]
         for field in ("parts", "sources", "ways", "shared_kinds"):
             cls.doc[field] = cls.rest[field] | cls.eye[field]
         cls.records = cls.doc["sources"] | cls.doc["missing"]
@@ -79,7 +79,7 @@ class HeadParts(unittest.TestCase):
         for path in ("chest/chest-parts", "chest/rest/chest-rest", "leg-engine/engine-parts",
                      "boosters/band", "boosters/pump", "boosters/chamber", "boosters/rest/booster-rest"):
             shared.update(json.loads((GAME/f"assets/{path}.json").read_text())["parts"])
-        shared -= {"l-06020", "l-06016", "l-06012", "n-08"}  # Now live in the eye drawers.
+        shared -= {"l-06020", "l-06016", "l-06012", "n-08", "r-10"}  # Now live in the eye drawers.
         self.assertFalse(shared.intersection(d["parts"]))
         families = {r["family"] for r in self.records.values()}
         self.assertEqual(len(families), 416)
@@ -103,9 +103,9 @@ class HeadParts(unittest.TestCase):
             self.assertTrue({number+"-R", number+"-L"} <= families)
 
     def test_model_files(self):
-        self.assertEqual(len(self.eye["sources"]), 139)
+        self.assertEqual(len(self.eye["sources"]), 139+85)
         self.assertFalse(self.eye["missing"])
-        self.assertEqual(len(self.eye["parts"]), 78)
+        self.assertEqual(len(self.eye["parts"]), 78+43)
         self.check_models(self.eye, REST.parent)
         self.check_models(self.rest, REST)
         d = self.rest

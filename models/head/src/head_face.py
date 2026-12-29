@@ -33,7 +33,7 @@ def eye(o):
     across = np.array([axis[1], -axis[0], 0.])
     centre = np.array(at(.300, 16.360, .021))
     profile = [(38,21), (40,19), (40,13), (38.5,11.5), (36.7,11.5),
-               (34,14.5), (25,14.5), (23.5,9.5), (17,6), (13,5.2), (10,4.6), (8,4.2)]
+               (34,14.5), (25,14.5), (23.5,-3), (17,-10), (13,-12), (10,-12.6), (8,-13)]
     rays = [math.cos(a)*across + np.array([0,0,math.sin(a)])
             for a in (i*math.tau/32 for i in range(32))]
     r.swap(o, loft(o, [[centre+((21-d)*axis+radius*v)/1000 for v in rays]
@@ -48,7 +48,7 @@ def eye(o):
     r.paint(o, 'K.Gap', lambda c,m: radius(c) > .0236 and
             not (.0363 < radius(c) < .0386 and np.array(m)@axis > .99)
             or np.array(m)@axis < .1)
-    r.paint(o, 'K.CoreHot', lambda c,m: radius(c) < .0081 and np.array(m)@axis > .9)
+    r.paint(o, 'K.CoreHot', lambda c,m: radius(c) < .0171 and np.array(m)@axis > .8)
 
     # A taper within the taper. The hot ridge dies away before the amber
     # shoulders reach the tips. Kit colours are fixed in the workshop.
@@ -61,8 +61,8 @@ def eye(o):
     sections = []
     for end, steps in [(.160, [1,.73,.30,0]), (.548, [.30,.73,1])]:
         for t in steps:
-            sections.append(blade(.300+(end-.300)*t,.009-.0082*t,
-                                  .0030+.0095*t,.026-.008*t,.52-.48*t))
+            sections.append(blade(.300+(end-.300)*t,.016-.013*t,
+                                  -.003+.004*t,.026-.008*t,.48-.18*t))
     def coloured(mesh, select):
         for mat in o.data.materials:
             mesh.materials.append(mat)
@@ -73,7 +73,7 @@ def eye(o):
     def stripe(c, m):
         if np.array(m)@axis < .1:
             return 'K.Gap'
-        if abs(m.z) < .44 and .197 < c.x < .482:
+        if abs(m.z) < .44 and .16 < c.x < .548:
             return 'K.CoreHot'
         return 'K.CoreGlow'
 

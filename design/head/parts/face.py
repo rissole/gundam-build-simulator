@@ -61,14 +61,14 @@ pieces.append(Piece("HD-301", "Faceplate", "door", plate, "Shuts the front and s
 EYE, OUT = (.30, 16.36), kit._unit((.3, 1, 0))
 def eye(deep): k = .021-deep; return (EYE[0]+OUT[0]*k, face_y(EYE[0], -.021)+OUT[1]*k, EYE[1])          # the axis meets x .300 at 21 deep
 def disc(a, b, r, r2=None): return rod(eye(a), OUT, a-b, r, 0, r2, m=32)
-guide = [disc(.021, .019, .038, .040), disc(.019, .0145, .040), disc(.0145, .0095, .025, .0235), disc(.0095, .006, .0235, .017), disc(.006, .0042, .017, .008), disc(.020, .0062, .0165)]
+guide = [disc(.021, .019, .038, .040), disc(.019, .0145, .040), disc(.0145, -.003, .025, .0235), disc(-.003, -.010, .0235, .017), disc(-.010, -.013, .017, .008), disc(.020, .0062, .0165)]
 SIDE = kit._unit((1, -.3, 0))
 def round_(k, r, deep): a = math.tau*k/32; p = eye(deep); return (p[0]+r*math.cos(a)*SIDE[0], p[1]+r*math.cos(a)*SIDE[1], p[2]+r*math.sin(a))
 guide += [chunk([round_(k+i, r, deep) for i in (0, 1) for r, deep in ((.040, .0147), (.040, .013), (.0385, .0115), (.0367, .0115), (.034, .0145), (.034, .0147))]) for k in range(32)]          # the thin ring, its inner side sloping into the channel
 def section(x, h, d, b):
     """Across the blade at x: a ridge d deep in front, a facet at each shoulder, and the same behind, b deep."""
     m, z = .7*h, EYE[1]+.19*(x-EYE[0]); return [(x, face_y(x, -k), z+dz) for dz, e in ((0, 0), (m, m/2), (h, m/2+.48*h)) for k in (d+.70*e, b-.70*e) for dz in {dz, -dz}]
-guide += [chunk(section(.300, .009, .0046, .026)+section(x, .0008, .0125, .018)) for x in (.548, .160)]
+guide += [chunk(section(.300, .016, -.003, .026)+section(x, .003, .001, .018)) for x in (.548, .160)]
 guide.append(chunk([(x, face_y(x, -d), z) for x in (.2955, .3045) for z in (16.342, 16.378) for d in (.019, .029)]))          # its foot, behind the ring
 pieces.append(Piece("HD-306","Lamp light guide","door",guide,"Spreads light along the lower lid",
                     "Optical cement","Its foot, on the socket floor",way=[(0,.11,0)],mirror="x",
@@ -92,6 +92,12 @@ for sign in (-1,1):
                         (.115,.730,16.30),(.20,.800,16.20)) for d in (0,W)]))
 bridge = [chunk([(s*w, y-d, z) for (y, z, w) in ((.998, 16.188, .126), (.910, 16.300, .062)) for s in (1, -1) for d in (0, W)])]
 muzzle = [chunk([(s*w, y-d, z) for (y, z, w) in ((.998, 16.188, .126), (.930, 15.731, .128)) for s in (1, -1) for d in (0, W)]), chunk([(s*w, y-d, z) for (y, z, w) in ((.930, 15.731, .128), (.860, 15.696, .130)) for s in (1, -1) for d in (0, W)])]
+# Folded light trap. Air escapes at both sides and below the skirt.
+def trap(width, bottom, top, front, back):
+    return chunk([(x, .998-(16.188-z)*68/457-d, z) for x in (-width,width)
+                  for z in (bottom,top) for d in (front,back)])
+muzzle.extend([trap(.109,16.163,16.173,.007,.060),
+               trap(.113,15.768,16.170,.056,.062)])
 def cheekwall(s): return [chunk([(s*x, y, z) for x, y, z in q]) for q in (
     [(.126, .998, 16.188), (.128, .930, 15.731), (.200, .800, 15.746), (.200, .800, 16.200), (.114, .998, 16.188), (.116, .930, 15.731), (.188, .795, 15.746), (.188, .795, 16.200)],
     [(.126, .998, 16.188), (.062, .910, 16.300), (.200, .800, 16.200), (.122, .986, 16.188), (.058, .898, 16.296), (.190, .795, 16.196)],
@@ -107,7 +113,9 @@ for sign in (-1,1):
 low_lip = [chunk([(s*x, flank(x, -t), z+dz) for x, z in (a, b) for t in (0, .05) for dz in (0, .010)]) for s in (1, -1) for a, b in (((.28, 15.696), (.50, 15.708)), ((.50, 15.708), (.655, 15.720)))]
 chin = [chunk([(s*x, y, z) for s in (1, -1) for x, y in ((.130, .860), (.28, flank(.28)), (.28, .66), (.130, .66)) for z in (15.696,)]+[(s*x, y, 15.708) for s in (1, -1) for x, y in ((.130, .860), (.28, .66))])]
 jaw = [chunk([(s*x, y+dy, z+dz) for x, y, z in ((.130, .860, 15.696), (.200, .800, 15.746), (.280, flank(.28), 15.696)) for dy, dz in ((0, 0), (-W, .004))]) for s in (1, -1)]   # closes the corner between chin and side
-SLOTS = [box(x-.019, x+.019, .80, 1.05, 15.786, 16.155) for x in (-.076, 0, .076)]
+SLOTS = [chunk([(u, .998-(16.188-z)*68/457-d, z)
+                for u in (x-.019,x+.019) for z in (15.786,16.155)
+                for d in (-.01,.048)]) for x in (-.076, 0, .076)]
 MB = [(.61, z+dz) for z in MZ for dz in (-.013, .013)]
 CH = [(.375, 16.174), (.718, 16.285), (.750, 15.956), (.505, 15.752), (.342, 15.919)]                     # cheek, as in the approved outline
 CB = [(.389, 16.144), (.640, 16.225), (.484, 15.804)]  # upper corners and lower point, at the mask plane
