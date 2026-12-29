@@ -3,11 +3,11 @@ extends "res://scripts/equipment.gd"
 ## are as far over as its pages have been followed, and the crane as far away.
 const LABELS = preload("res://scripts/chamber_frames.gd").LABELS
 var loads := {}
+var pairs := {}
 
 func setup(workshop: Node, made: Array = []) -> void:
-	var rings: Dictionary = preload("res://scripts/chamber_frames.gd").RINGS
-	for owner in rings.keys()+rings.values():
-		if not workshop.model.assemblies.has(owner):continue
+	pairs = preload("res://scripts/chamber_frames.gd").pairs_in(workshop.model)
+	for owner in pairs.keys()+pairs.values():
 		loads[owner] = {"made":{}}
 		for step in made:loads[owner].made[step] = true
 

@@ -14,6 +14,8 @@ extends Node3D
 ## .3 for something in the fingers, 1 on a workbench, 2 on what hangs from the crane.
 const RigTarget = preload("res://scripts/rig_target.gd")
 const Masks = preload("res://scripts/render_masks.gd")
+## Closer than this two heads run into one.
+const APART := .045
 var ghost: RigTarget
 var head: MeshInstance3D
 
@@ -33,9 +35,14 @@ func show_ready(on: bool) -> void:
 	RigTarget.show_ready(ghost.material,on)
 	ghost.material.set_shader_parameter("bright_alpha",1.0)
 
+## A head at each of `points` but the first, which only says where the way comes from. Near its end,
+## where they come together, the last one stands alone.
 func along(points: Array, eye: Vector3, size: float) -> void:
 	var parts := []
-	for i in range(1,points.size()):
+	var next := Vector3.INF
+	for i in range(points.size()-1,0,-1):
+		if points[i].is_equal_approx(points[i-1]) or points[i].distance_to(next) < APART*size:continue
+		next = points[i]
 		var way: Vector3 = (points[i]-points[i-1]).normalized()
 		var out: Vector3 = (eye-points[i]).slide(way).normalized()
 		parts.append({"node":head,"pose":Transform3D(Basis(way,out,way.cross(out)).scaled_local(Vector3.ONE*size),points[i])})

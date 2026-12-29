@@ -170,7 +170,7 @@ func _can_level(id: String) -> bool:
 
 ## The finished rings may be fetched: their chamber stands on the low bed the other way up.
 func _can_lift(id: String) -> bool:
-	return _station(id) and game.model.milestone(id,"ready") and _frames().manual_proves({"owner":_frames().RINGS.find_key(id),"turned":"chamber"})
+	return _station(id) and game.model.milestone(id,"ready") and _frames().manual_proves({"owner":_frames().pairs.find_key(id),"turned":"chamber"})
 
 func _frames() -> Node:return game.equipment.get_equipment("chamber_frames")
 
@@ -294,7 +294,7 @@ func _manual_refusal(objective: Dictionary) -> String:
 func _tracked() -> String:
 	var id := str(game.manual_progress.tracked().get("owner",""))
 	# A chamber's own page has its rings fetched.
-	id = _frames().RINGS.get(id,id) if _frames()!=null else id
+	id = _frames().pairs.get(id,id) if _frames()!=null else id
 	return id if rings.has(id) else ""
 
 func _follow() -> void:

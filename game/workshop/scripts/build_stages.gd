@@ -781,7 +781,7 @@ func _booster_turnover(which: int) -> String:
 	return error if not error.is_empty() else _booster_chamber(which,"ready")
 
 func _booster_rings_over(which: int) -> String:
-	var ring: String = _equipment("chamber_frames").RINGS[BOOSTER_CHAMBERS[which]]
+	var ring: String = _equipment("chamber_frames").pairs[BOOSTER_CHAMBERS[which]]
 	_equipment("work_stands").set_pose(game.runtime.definition(ring).only_station,Basis.IDENTITY)
 	if observer!=null:observer.before_control(_equipment("ring_catch"),"lift:"+ring)
 	_equipment("ring_catch").physics(0.0)

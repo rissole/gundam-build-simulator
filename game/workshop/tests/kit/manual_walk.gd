@@ -318,7 +318,7 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 				m.physics(.2)
 			else:
 				# A chamber's page has its finished rings turned level.
-				stages._equipment("work_stands").set_pose(m.rings[m._frames().RINGS.get(owner,owner)].stand,Basis.IDENTITY)
+				stages._equipment("work_stands").set_pose(m.rings[m._frames().pairs.get(owner,owner)].stand,Basis.IDENTITY)
 			return ""
 		"pump_drive":
 			if command=="invert":m._invert(owner)
@@ -328,7 +328,7 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 			m.work(owner,command)
 			return ""
 		"chamber_frames":
-			if command=="away":return await _held(stages._equipment("service_crane"),KEY_SPACE,func():return m._left(owner))
+			if command in ["away","clear"]:return await _held(stages._equipment("service_crane"),KEY_SPACE,func():return m.manual_proves({"owner":owner,"turned":command}))
 			return await _turned_over(m)
 		"chamber_valve":
 			m.turn(owner,1.0)

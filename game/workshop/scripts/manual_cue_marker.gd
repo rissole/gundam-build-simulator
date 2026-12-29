@@ -179,7 +179,8 @@ func point_at(bounds: AABB, by: String = "") -> void:
 ## in the world, for one marked at a single point (a chain, a long lever): the arrow
 ## stands where it covers none of it, if it can. `ready`: a click fits the part now.
 ## Never beside the turn cue.
-func mark(point: Vector3, box: AABB = AABB(), frame: Transform3D = Transform3D.IDENTITY, by: String = "", whole: AABB = AABB(), ready: bool = false) -> void:
+## `under`: rather from below, for a place the player has to crouch to.
+func mark(point: Vector3, box: AABB = AABB(), frame: Transform3D = Transform3D.IDENTITY, by: String = "", whole: AABB = AABB(), ready: bool = false, under: bool = false) -> void:
 	clear()
 	pointed = point
 	var last: Dictionary = _last.get_or_add(by,{"off":false,"way":0})
@@ -193,13 +194,13 @@ func mark(point: Vector3, box: AABB = AABB(), frame: Transform3D = Transform3D.I
 		last.off = not rect.grow(-hold).has_point(screen) or _hud_box("manual").grow(hold).has_point(screen)
 		if not last.off:
 			marker.paint(READY if ready else AMBER)
-			_stand(point,ahead,box,frame,screen,rect,last,_drawn(whole))
+			_stand(point,ahead,box,frame,screen,rect,last,_drawn(whole),under)
 	if last.off:_lead_off_screen(point,ahead,rect,last)
 
 ## The arrow over the point as the player sees it, or beside or under it where there
 ## is no room. Its tip is just clear of the thing there, so it covers nothing of it,
 ## and its size on screen never changes.
-func _stand(point: Vector3, ahead: float, box: AABB, frame: Transform3D, screen: Vector2, rect: Rect2, last: Dictionary, whole: Rect2) -> void:
+func _stand(point: Vector3, ahead: float, box: AABB, frame: Transform3D, screen: Vector2, rect: Rect2, last: Dictionary, whole: Rect2, under: bool) -> void:
 	marker.fit(rect.size.y*MARKER_SCREEN_SHARE)
 	var axes: Basis = game.camera.global_basis.orthonormalized()
 	var view := 2.0*ahead*tan(deg_to_rad(game.camera.fov)*0.5)
@@ -215,9 +216,9 @@ func _stand(point: Vector3, ahead: float, box: AABB, frame: Transform3D, screen:
 	# those two; at the least of the screen's edge and the step panel.
 	for tries in 3:
 		var kept_clear := whole if tries == 0 else Rect2()
-		for i in WAYS.size():
+		for i in ([2,0,1] if under else range(WAYS.size())):
 			# Back to a better way only with room to spare.
-			var hold: float = rect.size.y*SCREEN_HOLD if i < int(last.way) else 0.0
+			var hold: float = rect.size.y*SCREEN_HOLD if i < int(last.way) and not under else 0.0
 			var at := Rect2(middles[i],Vector2.ZERO)
 			var room := at.grow(marker.reach()+bob+hold)
 			if not rect.encloses(room) or panel.intersects(room):continue

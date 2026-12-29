@@ -117,19 +117,22 @@ func look(relative: Vector2) -> void:
 	game.player.rotate_y(-relative.x*0.0022)
 	game.camera.rotation.x = clampf(game.camera.rotation.x-relative.y*0.0022,-1.35,1.35)
 
+## Whether nothing over a crouched player keeps them down.
+static func room_to_stand(workshop: Node) -> bool:
+	var shape = CapsuleShape3D.new()
+	shape.radius = 0.26
+	# Leave a small floor clearance in this occupancy query. The movement
+	# capsule remains full height; floor contact must not prevent standing.
+	shape.height = 1.68
+	var excluded: Array[RID] = [workshop.player.get_rid()]
+	for body in workshop.bodies.values():
+		if body.held:excluded.append(body.get_rid())
+	if is_instance_valid(workshop.components.held_body):excluded.append(workshop.components.held_body.get_rid())
+	var at = Transform3D(workshop.player.global_basis,workshop.player.global_position+Vector3.UP*0.87)
+	return Sweep.overlap(workshop.get_world_3d().direct_space_state,shape,at,workshop.WORLD_MASK,excluded,0.001).is_empty()
+
 func update_crouch(wants_crouch: bool, delta: float) -> void:
-	if game.crouched and not wants_crouch:
-		var shape = CapsuleShape3D.new()
-		shape.radius = 0.26
-		# Leave a small floor clearance in this occupancy query. The movement
-		# capsule remains full height; floor contact must not prevent standing.
-		shape.height = 1.68
-		var excluded: Array[RID] = [game.player.get_rid()]
-		for body in game.bodies.values():
-			if body.held:excluded.append(body.get_rid())
-		if is_instance_valid(game.components.held_body):excluded.append(game.components.held_body.get_rid())
-		var at = Transform3D(game.player.global_basis,game.player.global_position+Vector3.UP*0.87)
-		wants_crouch = not Sweep.overlap(game.get_world_3d().direct_space_state,shape,at,game.WORLD_MASK,excluded,0.001).is_empty()
+	if game.crouched and not wants_crouch:wants_crouch = not room_to_stand(game)
 	game.crouched = wants_crouch
 	game.player_collision.shape.height = 1.0 if game.crouched else 1.7
 	game.player_collision.position.y = 0.51 if game.crouched else 0.86

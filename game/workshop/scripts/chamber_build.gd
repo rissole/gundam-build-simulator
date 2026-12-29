@@ -306,7 +306,7 @@ func _inner() -> Dictionary:
 func _shortage() -> String:
 	var ring: String = chambers[SECOND].spec.ring
 	if not game.model.milestone(ring,"ready"):return Refusal.to("ring_catch","next:"+ring,"Finish the chamber rings")
-	return FinishedCopy.new(game).shortage(SECOND,_inner().values())
+	return FinishedCopy.new(game).shortage(SECOND,_inner().values(),true)
 
 ## The second chamber whole, over on its guide vanes with its rings on, as the crane would leave it.
 func _swap() -> String:

@@ -5,6 +5,8 @@ extends "res://tests/chamber_injector_test.gd"
 const RINGS := "booster_ring_1"
 var latch: Node
 var said := {}
+## How often the arrow asked for a crouch.
+var below := 0
 
 func opened() -> Node:return await boot_workshop("booster_over")
 
@@ -75,16 +77,37 @@ func screwed() -> bool:
 			if target().get("sid","") != sid:continue
 			var words := refusal()
 			said[words] = sid
+			if words == "Crouch":
+				await from_below(sid)
+				await aim("beside the low bed, standing at "+sid,point,Vector3(point.x,.025,z))
 			game.hud.toast_time = 0
 			click();await frames(3)
 			expect(toast() == words and not filled(FIRST,sid),sid+": a click there says the same: '%s' '%s'"%[words,toast()])
 	expect(hidden.is_empty() or said.has("Crouch") and said.keys().all(func(words):return words in ["Crouch","Can't see from here"]),"the holes left say to crouch: "+str(said))
+	expect(below > 0,"the arrow has asked for a crouch: %d times"%below)
 	driver.tap(KEY_C);await frames(20)
 	expect(game.crouched,"C crouches")
 	while not open_screws().is_empty():
 		if not await taken(open_screws()[0]) or (await placed(open_screws())).is_empty():return false
 	expect(page_done(FIRST,12),"the page is done")
 	return page_done(FIRST,12)
+
+## Refused, the arrow is on that hole. Not aimed at (the prompt out of the way), it points up at a
+## hole that only a crouch shows from here, and down at any other.
+func from_below(sid: String) -> void:
+	var marker: Node3D = game.manual_cue_marker
+	var cue: Node = game.manual_placement_guidance
+	var point: Vector3 = game.components.slot_point(FIRST,sid)
+	await frames(6)
+	expect(marker.pointed is Vector3 and marker.pointed.is_equal_approx(point),sid+": the arrow is on it: %s"%marker.pointed)
+	driver.look(point+Vector3(0,.25,0));await frames(60)
+	var on: Array = open_screws().filter(func(id):return marker.pointed is Vector3 and marker.pointed.is_equal_approx(game.components.slot_point(FIRST,id)))
+	if on.is_empty() or not marker.marker.visible:expect(false,sid+": looked past, the arrow is on a hole left: %s"%marker.pointed);return
+	var eye: Vector3 = game.camera.global_position
+	var shows: Array = [eye,eye+Vector3.DOWN*.7].map(func(from):return game.targeting.can_see.callv(cue._look_at({"point":marker.pointed,"for":{"owner":FIRST,"sid":on[0]}})+[from]))
+	var up: bool = is_equal_approx(marker.marker.rotation,Vector2.UP.angle())
+	expect(up == (shows == [false,true]),"%s: the arrow points %s at %s, standing and crouched it shows: %s"%[sid,"up" if up else "down",on[0],shows])
+	if up:below += 1
 
 func refusal() -> String:return shown().replace("\n"," | ").get_slice(" | ",1)
 
