@@ -78,6 +78,9 @@ func unrelated(rig: Node, feet: Callable, wanted: Dictionary) -> void:
 func cut_short(rig: Node, feet: Callable) -> void:
 	var all: Dictionary = game.runtime.definition(build).slots
 	var sid: String = all.keys().filter(func(id):return not all[id].has("assembly") and str(game.model.assemblies[build].slots[id]).is_empty() and (filled_slots.is_empty() or id in filled_slots)).back()
+	# The last of a kind in a pocket: used up, its pocket must come back too.
+	var small: Array = _still().keys().filter(func(kind):return game.model.definitions.parts[kind].carry_class == "pocket" and game.model.count_at(kind,"pocket") == 0)
+	expect(game.model.transfer(small[0],"bin","pocket") != "" and game.model.count_at(small[0],"pocket") == 1,"setup: a single "+small[0]+" is in a pocket")
 	await at_copy(rig,feet)
 	var before := state()
 	var drawn: int = game.assembly_node(build).get_child_count()

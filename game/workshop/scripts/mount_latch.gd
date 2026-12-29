@@ -358,8 +358,15 @@ func manual_proves(condition: Dictionary) -> bool:
 	var id := str(condition.get("owner",""))
 	return mounts.has(id) and mounts[id].made.has(str(condition.get("turned","")))
 
+## The finished mount is lit, and arrowed to, while its page's first piece isn't in hand: then that piece's place is.
 func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 	var id := str(game.manual_progress.tracked().get("owner",""))
+	if objective.op == "fit":
+		var carried: Array = game.model.pockets+[str(game.model.items.get(game.model.held_item(),{}).get("kind",""))]
+		if not _can(id,"swap") or objective.slots.any(func(sid):return game.model.slot_definition(id,sid).accepts in carried) or not action_error("swap:"+id).is_empty():return []
+		var offered := controls().filter(func(entry):return entry.action == "swap:"+id)
+		for entry in offered:entry.leads = true
+		return offered
 	return controls().filter(func(entry):return entry.action.get_slice(":",0) in HANDS[objective.command] and entry.action.ends_with(":"+id))
 
 func refresh_ghost() -> void:
@@ -368,7 +375,8 @@ func refresh_ghost() -> void:
 	var guide = game.get("manual_control_guidance")
 	if not guide is Object or guide.get("machine") != self:_hide();return
 	var id := str(game.manual_progress.tracked().get("owner",""))
-	if not mounts.has(id) or not _station(id):_hide();return
+	# The Swap the first page offers is lit by itself.
+	if not mounts.has(id) or not _station(id) or guide.objective.op != "operate":_hide();return
 	guided = id
 	goal = guide.objective.command
 	_follow()

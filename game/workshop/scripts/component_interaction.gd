@@ -7,6 +7,8 @@ const Refusal = preload("res://scripts/refusal.gd")
 const Rack = preload("res://scripts/waiting_rack.gd")
 ## Between a build set down and what it lies on.
 const GAP = .002
+## Drawer -> a plate as large as its front, for shelf_place().
+var _fronts: Dictionary = {}
 ## Build -> {key, full, pose} of its last set_down_pose(); no pose until it is asked for.
 var _set_down := {}
 ## How many times a build's home was searched for room (the tests hold it down: with all the
@@ -339,6 +341,11 @@ func placement_error(owner: String, sid: String, uid: String) -> String:
 		return game.model.placement_error(owner,sid,uid,brings.equipment_id)
 	return game.model.placement_error(owner,sid,uid)
 
+## The same for a whole build: a machine that has a say in it is asked before the model.
+func mount_error(owner: String, sid: String, build: String) -> String:
+	var error: String = game.equipment.placement_error(owner,sid)
+	return error if not error.is_empty() else game.model.placement_error(owner,sid,build)
+
 func attach() -> void:
 	var t: Dictionary = game.target
 	var item = part_for(t.owner,t.sid)
@@ -633,9 +640,9 @@ func shelf_aside(owner: String) -> Vector3:
 ## The shelf's own display of a build's bare first piece, or null: it has no place among
 ## the parts, or the shelves don't stand yet.
 func _on_shelf(owner: String) -> Node3D:
-	if not game.builds[owner].get("home_shelf",false):return null
-	var bin: Node3D = game.bins.get(definition(owner).slots[definition(owner).root_slot].accepts)
-	if bin == null:return null
+	var kind := shelf_kind(owner)
+	if kind.is_empty():return null
+	var bin: Node3D = game.bins[kind]
 	if not bin.get_meta("drawer",false):return bin.get_node_or_null("ShelfPart")
 	# A drawer shows nothing: the first pieces lie in it, one place for all of them.
 	if not bin.has_node("FirstPiece"):
@@ -650,10 +657,29 @@ func drawer_of(owner: String) -> Node3D:
 	var shelf := shelf_of(owner)
 	return shelf if shelf != null and shelf.get_meta("drawer",false) else null
 
+## The kind whose shelf a build's bare first piece stands on, or "".
+func shelf_kind(owner: String) -> String:
+	if not game.builds[owner].get("home_shelf",false):return ""
+	var kind: String = definition(owner).slots[definition(owner).root_slot].accepts
+	return kind if game.bins.get(kind) != null else ""
+
 ## Whether `owner` is still the bare first piece its shelf shows: that place is always its
 ## own, and its box may cut the shelf it lies on.
 func _bare_on_shelf(owner: String) -> bool:
 	return _on_shelf(owner) != null and game.model.assemblies[owner].history.is_empty()
+
+## A part's place on its own shelf, as the shelf shows it, or its drawer's front: {"mesh","at"}, {} when
+## it has none.
+func shelf_place(uid: String) -> Dictionary:
+	var bin = game.bins.get(game.model.items.get(uid,{}).get("kind",""))
+	if not bin is Node3D or not bin.is_visible_in_tree():return {}
+	var shown: MeshInstance3D = bin.get_node_or_null("ShelfPart")
+	if shown != null:return {"mesh":shown.mesh,"at":shown.global_transform}
+	if not bin.has_meta("front"):return {}
+	if not _fronts.has(bin):
+		_fronts[bin] = BoxMesh.new()
+		_fronts[bin].size = Vector3(bin.get_meta("front").x,bin.get_meta("front").y,.012)
+	return {"mesh":_fronts[bin],"at":bin.global_transform*Transform3D(Basis.IDENTITY,Vector3(0,0,.276))}
 
 ## The shelf a build's bare first piece stands on, or null when it is anywhere else.
 func shelf_of(owner: String) -> Node3D:
@@ -797,6 +823,9 @@ func _ray(from: Vector3, to: Vector3) -> Dictionary:
 ## it is done, or when something has come into the place that glowed: then the glow has moved,
 ## and the next click takes it.
 func put_home(owner: String) -> String:
+	if game.model.items.has(owner):
+		drop(true)
+		return ""
 	if Rack.has(owner):return Rack.put(game,owner)
 	var glowed: Variant = _set_down.get(owner,{}).get("pose")
 	var body: WorkshopPart = game.bodies[owner]

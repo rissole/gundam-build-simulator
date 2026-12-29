@@ -23,6 +23,8 @@ var cue_marker: Node3D
 var owns_marker := false
 ## The control the marker points at, if any, and that choice (Marker.pick()).
 var marked: Node3D
+## Whether the marker is at a control offered in place of the step's fetching: its parts' cue leaves it there.
+var leading := false
 var _marked: Dictionary = {}
 ## The refusal whose named control is lit, and for how much longer (heed()).
 const LIT_SECONDS = 4.0
@@ -127,6 +129,7 @@ func asked_entries() -> Array:
 func clear() -> void:
 	visible_controls.clear()
 	marked = null
+	leading = false
 	for outline in outlines:outline.clear()
 	if owns_marker and is_instance_valid(cue_marker):cue_marker.clear()
 
@@ -163,6 +166,7 @@ func update() -> void:
 	var eligible: Array[Node3D] = []
 	var places: Array[Dictionary] = []
 	marked = null
+	leading = false
 	if owns_marker:cue_marker.clear()
 	var aimed := {}
 	var in_hand := false
@@ -182,7 +186,7 @@ func update() -> void:
 		# The marker points at one cued control, on screen or not: the aimed one,
 		# else the nearest.
 		if _same(entry,held):in_hand = true
-		places.append({"key":str(entry.get("controller"))+str(entry.get("action","")),"point":entry.get("point",node.global_position),"node":node,"kit":entry.has("kit"),"on_build":entry.get("on_build",""),"action":entry.action})
+		places.append({"key":str(entry.get("controller"))+str(entry.get("action","")),"point":entry.get("point",node.global_position),"node":node,"kit":entry.has("kit"),"on_build":entry.get("on_build",""),"action":entry.action,"leads":entry.get("leads",false)})
 		if _same(entry,game.target):aimed = places[-1]
 		# Offscreen controls would only take a slot from visible ones.
 		if not game.camera.is_position_in_frustum(entry.get("point",node.global_position)):continue
@@ -201,6 +205,7 @@ func update() -> void:
 		if target is AABB:cue_marker.point_at(target,"control")
 	else:
 		marked = place.node
+		leading = place.leads
 		var spot := marker_spot(place.node,place.point,place.kit)
 		# One the work on a workbench hides (work_stands.gd arrow_on()).
 		var stands = game.equipment.get_equipment("work_stands") if not place.on_build.is_empty() else null
