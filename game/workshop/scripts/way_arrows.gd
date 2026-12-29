@@ -35,8 +35,8 @@ func show_ready(on: bool) -> void:
 	RigTarget.show_ready(ghost.material,on)
 	ghost.material.set_shader_parameter("bright_alpha",1.0)
 
-## A head at each of `points` but the first, which only says where the way comes from. Near its end,
-## where they come together, the last one stands alone.
+## A head at each of `points` but the first, which only says where the way comes from, in the order of
+## the way. Near its end, where they come together, the last one stands alone.
 func along(points: Array, eye: Vector3, size: float) -> void:
 	var parts := []
 	var next := Vector3.INF
@@ -46,6 +46,7 @@ func along(points: Array, eye: Vector3, size: float) -> void:
 		var way: Vector3 = (points[i]-points[i-1]).normalized()
 		var out: Vector3 = (eye-points[i]).slide(way).normalized()
 		parts.append({"node":head,"pose":Transform3D(Basis(way,out,way.cross(out)).scaled_local(Vector3.ONE*size),points[i])})
+	parts.reverse()
 	ghost.show_parts(parts,"way/%d"%parts.size())
 
 ## A flat arrowhead pointing along +X, seen from both sides. On no layer: only its copies in a ghost are drawn.

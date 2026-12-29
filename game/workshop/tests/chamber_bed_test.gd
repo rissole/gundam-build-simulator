@@ -24,7 +24,7 @@ func run() -> void:
 			if id==CHAMBERS[0] and page==0:await reload()
 		expect(sides.size()==2,id+" is built from both long sides of the bed: "+str(sides))
 		# The jacket and the liner are chamber_jacket_test's.
-		var error: String = Stages.new(game).fill_whole(id)
+		var error: String = Stages.new(game)._booster_whole(CHAMBERS.find(id))
 		game.refresh_assembly_collision(id)
 		await frames(4)
 		expect(error.is_empty() and game.model.milestone(id,"ready"),"setup: "+id+" is filled: "+error)

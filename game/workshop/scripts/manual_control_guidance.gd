@@ -215,6 +215,9 @@ func update() -> void:
 		match stands.arrow_on(place.on_build,place.action,place.point) if stands != null else "place":
 			"place":cue_marker.mark(place.point,spot.box,spot.frame,"control",spot.get("whole",AABB()))
 			"work":stands.mark_work(cue_marker,place.on_build,"control")
+		# Aimed at, and what it moves out of view: the edge arrow leads to that as well.
+		var way: Variant = machine.manual_way() if not aimed.is_empty() and is_instance_valid(machine) and machine.has_method("manual_way") else null
+		if way is Vector3:cue_marker.lead_also(way)
 	for i in outlines.size():
 		if i<eligible.size():outlines[i].focus(eligible[i])
 		else:outlines[i].clear()

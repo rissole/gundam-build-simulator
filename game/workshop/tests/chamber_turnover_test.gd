@@ -125,6 +125,7 @@ func turned(id: String, label: String) -> bool:
 	if not await at_button(label):return false
 	expect(prompt().verb == "Turn over",label+"it offers the turn: "+_said(prompt()))
 	arrows_true(label)
+	await seen_from_the_deck(label)
 	clear_of_rider(label)
 	driver.key(KEY_E)
 	await travel(600,func():return frames_.over > .5)
@@ -143,12 +144,14 @@ func turned(id: String, label: String) -> bool:
 	await board()
 	if not await at_button(label):return false
 	arrows_true(label+"half way, loaded: ")
+	await seen_from_the_deck(label+"half way, ")
 	# Near the end they run together: fewer, and none on top of another.
 	driver.key(KEY_E)
 	await travel(600,func():return frames_.over > .9)
 	driver.key(KEY_E,false);await frames(45)
 	var last: Array = frames_.arrows.ghost.get_children().filter(func(head):return head.visible)
 	expect(frames_.over < 1.0 and frames_.arrows.ghost.is_visible_in_tree() and last.size() == 1,label+"near the end one arrowhead shows the rest: %.3f %d"%[frames_.over,last.size()])
+	await seen_from_the_deck(label+"near the end, ")
 	if not await at_button(label):return false
 	driver.key(KEY_E)
 	await travel(600,func():return frames_.over == 1.0)
@@ -185,6 +188,41 @@ func arrows_true(label: String) -> void:
 		var on: Transform3D = frames_._turned(turn+.01,axis)
 		expect((on*was-now).normalized().dot(head.global_basis.x.normalized()) > .9,label+"the way the load goes there")
 		expect(game.camera.is_position_in_frustum(now) or absf((game.camera.global_position-now).normalized().dot(head.global_basis.y.normalized())) > .3,label+"flat to the rider")
+
+## Wherever the rider stands on the deck, looking at the button, a whole arrowhead is on the screen, or
+## the edge arrow leads to where the load goes.
+func seen_from_the_deck(label: String) -> void:
+	var screen: Rect2 = game.camera.get_viewport().get_visible_rect()
+	var cue: Node3D = game.manual_cue_marker
+	var asked := 0;var led := 0;var missed: Array = []
+	for x in [-.38,0.0,.38]:
+		for z in [-.38,0.0,.38]:
+			game.player.global_position = ride._deck_world()+Vector3(x,.05,z);game.player.velocity = Vector3.ZERO
+			await frames(3)
+			driver.look(frames_.kit.grip_point("over"));await frames(4)
+			if game.target.get("action") != "kit:over":continue
+			asked += 1
+			var whole: Array = frames_.arrows.ghost.get_children().filter(func(head):
+				return head.visible and Array(frames_.arrows.head.mesh.get_faces()).all(func(corner):
+					var at: Vector3 = head.global_transform*corner
+					return not game.camera.is_position_behind(at) and screen.has_point(game.camera.unproject_position(at))))
+			if not whole.is_empty():continue
+			led += 1
+			if not cue.edge_arrow.visible or not screen.encloses(cue.edge_arrow.covers()):missed.append([x,z])
+	expect(asked >= 5 and missed.is_empty(),label+"from %d places on the deck the way shows, %d of them by the edge arrow: %s"%[asked,led,missed])
+	keep_aboard();await frames(3)
+	await at_button(label)
+	# With as much zoom as there is it still shows. In a view far narrower than that, nothing of it does:
+	# the edge arrow leads to it, beside the button's own.
+	for i in 24:driver.wheel(false)
+	await frames(4)
+	expect(frames_.out_of_view == null and game.camera.fov < 50,label+"zoomed in, it shows still: %s"%game.camera.fov)
+	game.camera.fov = 12
+	await frames(4)
+	expect(frames_.out_of_view is Vector3 and cue.edge_arrow.visible and cue.marker.visible and screen.encloses(cue.edge_arrow.covers()),label+"out of view, the edge arrow leads to it: %s %s %s"%[game.camera.fov,frames_.out_of_view,cue.edge_arrow.visible])
+	game.camera.fov = 75
+	await frames(4)
+	expect(frames_.out_of_view == null and not cue.edge_arrow.visible,label+"and out again it is gone")
 
 ## The crane's sweep leaves its rider out: all the way round, the load and its frame stay off the
 ## platform and off anyone standing on it.

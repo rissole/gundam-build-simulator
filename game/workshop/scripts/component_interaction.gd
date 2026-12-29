@@ -109,6 +109,16 @@ func _cells_in_view(geometry: Dictionary, pose: Transform3D, eye: Vector3, forwa
 		reach[cell.index] = 1 if box.has_point(eye) or box.intersects_ray(eye,forward) != null else 0
 	return reach
 
+# Reuse the loose hall mesh for both overlays. Keep aim and collision on
+# the source, and never apply a glow material to the shared mesh itself.
+var _previews := {}
+func preview_mesh(uid: String) -> Mesh:
+	if not _previews.has(uid):
+		var piece: MeshInstance3D = game._mesh(uid)
+		_previews[uid] = piece.mesh
+		piece.free()
+	return _previews[uid]
+
 func slot_pose(owner: String, sid: String) -> Transform3D:
 	return game.slot_pose(owner,sid)
 

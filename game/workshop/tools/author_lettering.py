@@ -4,6 +4,8 @@ GODOT_BIN=/path/to/godot python3 game/workshop/tools/author_lettering.py [--chec
 Use --sources PREFIX to reuse a card_sources.gd export when iterating on print.
 """
 import argparse
+import base64
+import io
 from collections import defaultdict
 import json
 import math
@@ -49,7 +51,11 @@ GUTTER = 8
 
 def thumbnail(entry, geometry):
     if 'image' in entry:
-        picture = Image.open(ASSETS / entry['image']).convert('RGBA')
+        path = ASSETS / entry['image']
+        if path.suffix == '.svg':
+            payload = path.read_text().split('data:image/png;base64,')[1].split('"')[0]
+            path = io.BytesIO(base64.b64decode(payload, validate=True))
+        picture = Image.open(path).convert('RGBA')
         return picture.crop(picture.getbbox())
     # Orthographic catalogue view of generated parts. Sort the triangles back
     # to front and shade the steel from the upper left. Never use the SVG tile.

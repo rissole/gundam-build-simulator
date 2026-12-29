@@ -53,6 +53,8 @@ var turn_look_seconds := 0.1
 ## how many it looks at a frame (a look casts several rays).
 var sight_settle_seconds := 0.4
 const LOOKS_PER_FRAME = 2
+## A look from further off than this (metres) says nothing about where the player stands now.
+const SAME_SPOT = 0.25
 ## Seconds the aim must stay on another place before the marker goes there. It goes at
 ## once when the crosshair is this much nearer to it (a share of the way to the place
 ## marked): midway between two alike the aim hops with every step.
@@ -764,13 +766,13 @@ func update() -> void:
 			assembly_ghost.visible = not previewed
 			places[-1].merge(_build_place(placement))
 			continue
-		var mesh: Mesh = game.source[game.model.slot_definition(placement.owner,placement.sid).pose_source].mesh
+		var mesh: Mesh = game.components.preview_mesh(game.model.slot_definition(placement.owner,placement.sid).pose_source)
 		places[-1].merge({"point":game.components.slot_point(placement.owner,placement.sid),"box":mesh.get_aabb(),"frame":game.slot_pose(placement.owner,placement.sid)})
 		if previewed:continue
 		_show_component(used,mesh,places[-1].frame,hidden_material if turning else ready_material if placement.get("ready",false) else material)
 		used += 1
 	if brought.has("build"):_show_assembly(brought,hidden_material)
-	elif brought.has("sid") and used < component_ghosts.size():_show_component(used,game.source[game.model.slot_definition(brought.owner,brought.sid).pose_source].mesh,game.slot_pose(brought.owner,brought.sid),hidden_material)
+	elif brought.has("sid") and used < component_ghosts.size():_show_component(used,game.components.preview_mesh(game.model.slot_definition(brought.owner,brought.sid).pose_source),game.slot_pose(brought.owner,brought.sid),hidden_material)
 	# Every source of the trip glows; the marker points at one.
 	var outline = game.get("interaction_outline")
 	var focus: Node3D = outline.focused if outline != null else null
@@ -802,7 +804,7 @@ func update() -> void:
 			place.merge({"box":box if box is AABB else AABB(),"frame":place["for"].node.global_transform})
 		# While the aim hops between places a click fits one or the other: it keeps its colour.
 		_fits = not aimed.is_empty() and not aimed["for"] in sources and (_fits or place.key == aimed.key) and game.ghost_material.albedo_color == game.SNAP_READY_COLOR
-		cue_marker.mark(place.point,place.box,place.frame,"part",AABB(),_fits,low >= 0 or _from_below(place))
+		cue_marker.mark(place.point,place.box,place.frame,"part",AABB(),_fits,low >= 0 or _from_below(place,true))
 	if brought.has("spot"):cue_marker.step_to(brought.spot)
 	if offered.get("connection",false):_stands().point_way(cue_marker,offered)
 	elif turning:_stands().point_way(cue_marker,turn_way)
@@ -897,19 +899,23 @@ func _asks_crouch(found: Dictionary) -> bool:
 	return targeting != null and targeting.get("refusal") == Refusal.CROUCH and found.has("sid") and not found.has("build") and game.target.get("sid","") == found.sid and game.target.get("owner","") == found.owner
 
 ## Whether a connection near them is hidden from the player standing here and shows crouched: the
-## arrow then points up at it, whichever they do.
-func _from_below(place: Dictionary) -> bool:
+## arrow then points up at it, whichever they do. What was seen from another spot doesn't count;
+## `marked`, the arrow's own place is looked at again at once.
+func _from_below(place: Dictionary, marked: bool = false) -> bool:
 	if not game.get("crouched") is bool or not place["for"].has("sid") or place["for"].has("build"):return false
 	var up: Vector3 = game.camera.global_position-Vector3.UP*game.camera.position.y
 	if up.distance_to(place.point) > game.SNAP_DISCOVERY_RANGE:return false
 	var now := Engine.get_process_frames()
 	if now != _below_frame:
 		_below_frame = now;_below_looks = LOOKS_PER_FRAME;_below_clock += get_process_delta_time()
-	if _below_looks > 0 and (not _below.has(place.key) or _below_clock-_below[place.key].looked >= sight_settle_seconds):
+	var known: Dictionary = _below.get(place.key,{})
+	var elsewhere: bool = known.is_empty() or up.distance_to(known.spot) > SAME_SPOT
+	if elsewhere and marked or _below_looks > 0 and (elsewhere or _below_clock-known.looked >= sight_settle_seconds):
 		_below_looks -= 1
 		var sees := func(height: float) -> bool:return game.targeting.can_see.callv(_look_at(place)+[up+Vector3.UP*height])
-		_below[place.key] = {"looked":_below_clock,"so":not sees.call(Controller.EYE) and sees.call(Controller.CROUCHED_EYE)}
-	return _below.get(place.key,{}).get("so",false)
+		_below[place.key] = {"looked":_below_clock,"spot":up,"so":not sees.call(Controller.EYE) and sees.call(Controller.CROUCHED_EYE)}
+	elif elsewhere:return false
+	return _below[place.key].so
 
 ## Whether hands take `owner` to a stand to be worked on: any of the workbenches', or its own.
 func _bench_build(owner: String) -> bool:

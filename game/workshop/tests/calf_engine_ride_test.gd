@@ -26,7 +26,7 @@ func guard_pickup() -> void:
 	var last: Dictionary = engine.history.back()
 	# Simulate a missing part without emitting a change or modifying history.
 	engine.slots[last.slot]=""
-	expect(not crane._waiting(crane.task) and crane.action_error("up")==AssemblyModel.FINISH_ENGINE,"a stale pickup cannot lift an incomplete engine")
+	expect(not crane._waiting(crane.task) and crane.action_error("up")=="Finish the calf engine","a stale pickup cannot lift an incomplete engine")
 	engine.slots[last.slot]=last.uid
 
 func guard_flight() -> bool:

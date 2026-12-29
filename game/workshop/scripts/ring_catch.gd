@@ -179,7 +179,9 @@ func lifting(id: String) -> bool:return rings[id].made.has("lift") or not _stati
 
 ## Why the crane can't take the finished rings off their stand yet.
 func source_error(id: String = "") -> String:
-	return "" if not rings.has(id) or lifting(id) else ask("lift:"+id,LEVEL)
+	if not rings.has(id):return ""
+	if not game.model.milestone(id,"ready"):return "Finish the chamber rings"
+	return "" if lifting(id) else ask("lift:"+id,LEVEL)
 func lift_error(_id: String = "") -> String:return _frames().frame_error()
 
 ## The wedge ring rests on the dowel, its screws still to come.

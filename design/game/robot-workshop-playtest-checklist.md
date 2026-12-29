@@ -116,6 +116,17 @@ About 30 minutes in the browser, new player, trackpad, to roughly halfway throug
 - **Finale:** the crane breaks and the player places the head by hand. Overlaps the parked "robot puts its own head on" ([list](rig-redesign/controls.md#set-pieces-are-construction-steps)). Parked.
 - **Rope for the upper sections:** finish later. **Automation:** later; the first version stays fully manual.
 
+## The waist's parts, 2026-12-30
+
+Real models for the waist's 27 kinds of parts, in the hall, the manual, on the cards and in your hand. **Load** "Hip waist" (`./play.command -- --stage=hip_waist`).
+
+- [ ] **Crane pieces.** **Go to:** Hip waist, STEP 2 OF 17 "Waist bearing", and later STEP 8 OF 17 "Lean yoke" and STEP 13 OF 17 "Lean cradle". **Judge:** do the three pieces look like they carry a robot, also from close up?
+- [ ] **Bolts.** **Go to:** STEP 3 OF 17 "Base-ring bolts". **Judge:** can you see at a glance, in the hall and in the manual, where each bolt goes and which are in?
+- [ ] **Walking next to it.** On the same page, walk up to the baseplate and round it. **Judge:** do you ever bump into something you can't see, or stand inside the metal?
+- The robot's hip bar (PV-100) now lets you reach into its bolt pockets; its ends on the gantry's hooks are as they were.
+- Open: the washers on the front of the calf ("Left calf", "Front calf stays") are only a few pixels wide in the manual.
+- Text, to object to in play: "Bolt the keel up through the open pedestal." → "Bolt the keel beside the pedestal."; "Front calf stays" has two drawings now, "Outer" and "Inner" (new).
+
 ## Booster chambers, 2026-12-29
 
 Load **Booster chambers** (`./play.command -- --stage=booster_chambers`). The chapter **Booster chambers** opens at STEP 1 OF 6. Stage text: “Fit the fuel ring and the armour ring to both flares on the low bed.” → “Build the first chamber on the low bed, up to the copper liner.”
@@ -173,7 +184,7 @@ Load **Booster turnover** (`./play.command -- --stage=booster_turnover`). The ch
 
 The frame comes with the hook, like the steel shoes of the wedge rings, and is gone after the trip. New prompts: “Hold E Turn over” on the button, “Engage the magnets”, “Raise the crane”, “Wait for the frame”, “Turn the chamber over” and “Turn the rings over” for a load landed the wrong way up, “Turn the ring level” for rings the crane can't have yet. New manual rows: “Turn the ring level”, “Turn the chamber over”, “Turn the rings over”. New everywhere: a place that shows only from a crouch says “Crouch” instead of “Can't see from here”, and one that shows only standing says “Stand up”.
 
-Changed on every chamber page: with a part in the hands the cooling jacket, guide vanes, union nuts, valve disc and the rings' pull knob say “Hands full”, and that part's own shelf is lit. Arrowheads show which way the valve disc and the load in the crane's frame turn before you start them. “Raise the crane” is a manual row of its own before the screws, on Chamber rings and on both Wedge ring pages, and the last row of Turn it over. Until the hook is up, the teleporter brings you back to it. Everywhere: the arrow points up at a place that shows only from a crouch.
+Changed on every chamber page: with a part in the hands the cooling jacket, guide vanes, union nuts, valve disc and the rings' pull knob say “Hands full”, and that part's own shelf is lit. Arrowheads show which way the valve disc and the load in the crane's frame turn before you start them. “Raise the crane” is a manual row of its own before the screws, on Chamber rings and on both Wedge ring pages, and the last row of Turn it over. Until the hook is up, the teleporter brings you back to it. Everywhere: the arrow points up at a place that shows only from a crouch, beside the prompt if that is in its way. On the crane's platform the arrowheads on the load stand where you can see them from wherever you stand; the arrow at the screen's edge leads there if you look away from the load.
 
 Load **Second booster chamber** (`./play.command -- --stage=booster_chamber_second`). The chapter **Second booster chamber** opens at STEP 1 OF 19; the first chamber stands finished. Stage text (new): “Swap in a finished second chamber, or build it.”
 
