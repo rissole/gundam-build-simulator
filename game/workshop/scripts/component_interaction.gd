@@ -661,6 +661,19 @@ func shelf_of(owner: String) -> Node3D:
 	if shown == null or game.model.assemblies[owner].location != "loose":return null
 	return shown.get_parent() if game.bodies[owner].global_position.distance_to(home_pose(owner).origin) < .05 else null
 
+## The front of the shelving's solid (part_storage.gd _unit), from the middle of a shelf.
+const SHELF_FRONT := .268
+
+## A build on its shelf starts inside the cabinet's solid, which would push a deep one out through
+## its back. The hands take it from just in front of the shelf instead.
+func _draw_out(owner: String) -> void:
+	var shown := _on_shelf(owner)
+	var body: WorkshopPart = game.bodies[owner]
+	if shown == null or body.global_position.distance_to(home_pose(owner).origin) > .05:return
+	var shelf: Node3D = shown.get_parent()
+	var back: float = (shelf.global_transform.affine_inverse()*body.global_transform*SolidHandling.bounds(body)).position.z
+	body.stand_still(body.global_transform.translated(shelf.global_basis.z*maxf(0.0,SHELF_FRONT+.002-back)))
+
 ## Once the shelves stand: every bare first piece with a place there goes into it.
 func stand_on_shelves() -> void:
 	for owner in game.builds:
@@ -911,14 +924,7 @@ func interact(all_stock: bool = false) -> void:
 			var carry_error: String = game.model.move_assembly(owner,"held")
 			if not carry_error.is_empty():game.hud.toast(carry_error);return
 			var body: WorkshopPart = game.bodies[owner]
-			# On a deep rack the rear copy starts inside the cabinet solid.
-			# Draw it forward through the empty slot before sweeping the grip.
-			if target.has("shelf") and game.builds[owner].get("draw_forward",false):
-				var front: String = game.builds[owner].behind
-				body.stand_still(home_pose(owner).translated(shelf_aside(front)-shelf_aside(owner)))
-			# Out of a drawer it comes in front of it.
-			var drawer: Node3D = target.shelf if target.has("shelf") and target.shelf.get_meta("drawer",false) else null
-			if drawer != null:body.stand_still(Transform3D(body.global_basis,drawer.global_transform*Vector3(0,0,.27+SolidHandling.bounds(body).size.length()/2)))
+			_draw_out(owner)
 			body.reparent(game)
 			game.square_benches()
 			body.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC;body.freeze = true

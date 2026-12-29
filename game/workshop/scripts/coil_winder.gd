@@ -33,6 +33,8 @@ const QUICK_RATE = 3.0
 const RAMP = .6
 ## Radians a second the coil eases to front up before it winds.
 const LEVEL_SPEED = 2.5
+## How long a new strip takes to pull its coil straight.
+const PULL_SECONDS = .4
 ## A lock's drag in radians a pixel, and where it snaps home.
 const SENSITIVITY = .006
 const SNAP = .7
@@ -80,6 +82,8 @@ var _looks: Dictionary = {}
 var rack_piece: MeshInstance3D
 var _ghost: StandardMaterial3D
 var _queued := false
+## Station -> the turn that its coil's new strip pulls it straight by: {"from","axis","angle","time"}.
+var _pulled := {}
 
 func setup(workshop: Node) -> void:
 	game = workshop
@@ -312,7 +316,7 @@ func request(action: String) -> String:
 	var error := action_error(action)
 	if not error.is_empty():return error
 	match action.get_slice(":",0):
-		"swap":complete(action.get_slice(":",1))
+		"swap":error = FinishedCopy.new(game).complete(action.get_slice(":",1))
 		"put":error = game.components.put_home(action.get_slice(":",1))
 		_:return ""
 	game.hud.refresh()
@@ -345,8 +349,8 @@ func _hold(held: bool, delta: float, station: String) -> void:
 			_spent = true
 			return
 	holding = build
+	if _pulled.has(station):return
 	var work := _work_stands()
-	if not work.stands[station].bring.is_empty():return
 	var pose: Basis = work.stands[station].pose
 	# First level, front up.
 	var tipped := _tip(pose)
@@ -391,8 +395,7 @@ func _tethered(station: String) -> bool:
 	return coils.keys().any(func(build):return _stand_of(build) == station and not reel_stand(build).is_empty())
 
 func seat_work(station: String, pose: Basis) -> Basis:
-	# On its way there (_ease()).
-	if not stands.has(station) or not _tethered(station) or not _work_stands().stands[station].bring.is_empty():return pose
+	if not stands.has(station) or _pulled.has(station) or not _tethered(station):return pose
 	return Basis(_straight(pose))*pose
 
 ## The turn that lays the coil's own axis across the bench again.
@@ -413,13 +416,23 @@ func work_ways(station: String) -> Array:
 			if roll+spin > 0:result.append(Basis(Vector3.RIGHT,roll*TAU/16)*pose*Basis(Vector3.UP,spin*TAU/16)*pose.inverse())
 	return result
 
-## The strip just went on a coil that lies askew: it comes straight.
-func _ease(build: String) -> void:
-	var station := _stand_of(build)
-	var work := _work_stands()
-	if work == null or reel_stand(build).is_empty() or not work.stands[station].bring.is_empty():return
-	var turn := _straight(work.stands[station].pose)
-	if turn.get_angle() > .001 and turn.get_angle() < TAU-.001:work.bring(station,{"axis":turn.get_axis().normalized(),"angle":turn.get_angle()})
+## A strip that goes on a coil lying askew pulls it straight, until the player takes it in hand.
+func _pull_straight(delta: float) -> void:
+	var before := _pulled
+	_pulled = {}
+	for build in coils:
+		var station := _stand_of(build)
+		if reel_stand(build).is_empty() or _work_stands().turning() == station:continue
+		var pull: Dictionary = before.get(station,{})
+		if pull.is_empty():
+			var pose: Basis = _work_stands().stands[station].pose
+			var turn := _straight(pose)
+			if turn.get_angle() < .001:continue
+			pull = {"from":pose,"axis":turn.get_axis().normalized(),"angle":turn.get_angle(),"time":0.0}
+		pull.time = minf(pull.time+delta,PULL_SECONDS)
+		_pulled[station] = pull
+		_work_stands().set_pose(station,Basis(pull.axis,pull.angle*smoothstep(0.0,1.0,pull.time/PULL_SECONDS))*pull.from)
+		if pull.time >= PULL_SECONDS:_pulled.erase(station)
 
 func _halt() -> void:
 	speed = 0.0
@@ -522,7 +535,6 @@ func _draw_rack() -> void:
 	rack_piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shown.swap else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _short(build: String) -> String:return FinishedCopy.new(game).shortage(build)
-func complete(build: String) -> void:FinishedCopy.new(game).complete(build)
 
 ## `build` as one mesh in its own frame: what is on it, or with `whole` every
 ## piece in its seat.
@@ -598,12 +610,15 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 
 func apply(data: Dictionary) -> void:
 	_halt()
+	_pulled.clear()
 	turns = data.get("turns",{}).duplicate(true)
 	locks = data.get("locks",{}).duplicate(true)
 	_queue()
 
 # ------------------------------------------------------------------ drawing
-func physics(_delta: float) -> void:_refresh()
+func physics(delta: float) -> void:
+	_pull_straight(delta)
+	_refresh()
 
 ## Model changes are drawn once their meshes exist, before the frame is.
 func _queue() -> void:
@@ -736,9 +751,7 @@ func _draw_reel(build: String) -> void:
 			_reels[build].strip.queue_free()
 			_reels.erase(build)
 		return
-	if not _reels.has(build):
-		_reels[build] = _make_reel()
-		_ease(build)
+	if not _reels.has(build):_reels[build] = _make_reel()
 	var record: Dictionary = _reels[build]
 	var centre: Vector3 = game.stations[partner].global_position
 	# How far the coil is tipped from front up; everything below is drawn level, then tipped.

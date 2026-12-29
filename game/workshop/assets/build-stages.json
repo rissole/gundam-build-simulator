@@ -210,7 +210,7 @@
       "title": "Booster chambers",
       "group": "torso",
       "modules": ["backpack"],
-      "you_do": "Fit the fuel ring and the armour ring to both flares on the low bed."
+      "you_do": "Build both chambers on the low bed, up to the copper liner."
     },
     {
       "id": "backpack",

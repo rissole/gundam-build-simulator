@@ -4,8 +4,8 @@ extends "res://tests/kit/harness.gd"
 ## aisle 1 and hangs it on a bench's long hold, then works the eleven pages: E at
 ## each part's drawer or shelf, a click on its place from the floor around the
 ## bench. The manual's order must work as written: the valve side faces the
-## player for the first seven pages; what is out of sight after them comes round by the click that is
-## offered for it, and only rolls. Half built, it is there again after a load, as it was turned. Then
+## player for the first seven pages. After that, hold R to reveal hidden places.
+## The cylinder only rolls. Half built, it is there again after a load, as it was turned. Then
 ## it is lifted off, ready.
 const Roundtrip=preload("res://tests/kit/save_roundtrip.gd")
 const Turning=preload("res://tests/kit/work_turning.gd")
@@ -152,8 +152,8 @@ func fitted(sid: String, title: String, like: Array) -> String:
 				# A wrong hole in front of it answers for itself: the look moves along the work.
 				if stands.offer().is_empty():await turning.look_at_work(SPAN);await driver.frames(2)
 				if not stands.offer().is_empty():break
-			var offered: bool=game.hud.target_panel.visible and game.hud.target_action_label.text=="Bring round"
-			expect(offered and await turning.brought(SPAN) and before.distance_to(stands.stands[SPAN].pose*Vector3.RIGHT)<.001,title+", "+sid+": the click offered rolls its place round: "+told())
+			var offered: bool=game.hud.target_panel.visible and game.hud.target_action_label.text=="Turn" and game.hud.target_key.get_child(0).text=="Hold R"
+			expect(offered and await turning.brought(SPAN) and before.distance_to(stands.stands[SPAN].pose*Vector3.RIGHT)<.001,title+", "+sid+": the suggested turn rolls its place round: "+told())
 			rolls.append(title)
 		var point: Vector3=game.components.slot_point(BUILD,sid)
 		for x in [point.x,mid.x,point.x-.5,point.x+.5,mid.x-.9,mid.x+.9]:
@@ -172,7 +172,7 @@ func fitted(sid: String, title: String, like: Array) -> String:
 
 ## From the bench's ends no roll shows some hidden places: the prompt says to step along it, a click
 ## turns nothing and says the same, and the arrow is on the floor where one does. From there the
-## place is in sight, or a click brings it round.
+## place is in sight, or holding R brings it round.
 func from_the_end(sid: String) -> void:
 	var hidden: Vector3=game.components.slot_point(BUILD,sid)
 	for end in [float(bench.x0)-.3,float(bench.x0)+.2,float(bench.x1)-.2,float(bench.x1)+.3]:
@@ -201,7 +201,7 @@ func from_the_end(sid: String) -> void:
 			expect((spot.z-game.stations[SPAN].global_position.z)*(z-game.stations[SPAN].global_position.z)>0.0,from+": on their side of the bench")
 			await driver.stage_aim("a step along "+str(bench.title),hidden,Vector3(spot.x,0,spot.z))
 			await driver.frames(8)
-			expect(aimed("component","sid",sid) or not stands.offer().is_empty(),from+": %.1f m along the bench it is in sight or a click brings it round: %s"%[spot.x-end,told()])
+			expect(aimed("component","sid",sid) or not stands.offer().is_empty(),from+": %.1f m along the bench it is in sight or holding R brings it round: %s"%[spot.x-end,told()])
 
 ## The finished cylinder in both hands, and back on its bench.
 func lifted() -> void:

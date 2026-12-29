@@ -495,7 +495,7 @@ func _green(at: Dictionary, _state: String, aimed: Callable, point: Vector3, nam
 		if not aimed.call(game.target):why="aims at "+str(game.target.get("type","nothing"))+" "+str(game.target.get("sid",game.target.get("action","")))
 		else:
 			why=game.components.access() if game.target.type=="component" else game.targeting.access(game.targeting.target_receivers())
-			# Hidden by its own work on a workbench, a click has to bring it round.
+			# Hidden by its own work on a workbench, a turn has to bring it round.
 			if why in ["Wrong side","Aim at the glow"] and game.target.type in ["component","mount"]:
 				var brought: Node=game.equipment.get_equipment("work_stands")
 				var id: String=brought.hold_of(game.target.owner)

@@ -9,7 +9,7 @@ extends "res://tests/parts_hall_test.gd"
 ## and 76 of 84 at the flare's three (throat ring, fuel ring, armour ring), none of them a wrong one.
 const MAIN = {"foot_1":[244,0,448],"foot_2":[416,4,532],"hip_1":[530,19,756],"hip_2":[291,56,476],
 	"limbs_torso":[475,8,588],"head":[235,11,308],"leg_drives":[117,8,168],"core_works":[434,21,504],
-	"core_shell":[343,18,364],"booster_engines":[422,24,476],
+	"core_shell":[343,18,364],"booster_engines":[474,24,532],
 	# The rear hip lug, bridge and grab rail use three more leg shelves.
 	"legs":[392,0,420],
 	# As stocked (EN3), without what begins a build; the wrong ones are looks from aside across its narrow ring slots.
@@ -54,7 +54,7 @@ func card_aim() -> void:
 		if game.target.get("kind","")!=kind or game.targeting.offered_key!=key:
 			missed.append([kind,game.target.get("kind","")])
 	var stocked := {"foot_1":52,"foot_2":112,"hip_1":39,"hip_2":17,"limbs_torso":39,"head":25,
-		"leg_drives":83,"core_works":70,"core_shell":47,"legs":23,"chest":127,"fasteners":33,"booster_engines":49}
+		"leg_drives":83,"core_works":70,"core_shell":47,"legs":23,"chest":127,"fasteners":33,"booster_engines":51}
 	expect(totals==stocked and missed.is_empty(),"First aim at each stocked card: %s missed %s"%[totals,missed.slice(0,10)])
 
 func shelf_aim(sections: Array) -> Dictionary:

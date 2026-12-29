@@ -4,12 +4,15 @@ extends RefCounted
 const Staging = preload("res://scripts/supplied_progress.gd")
 const Names = preload("res://scripts/player_names.gd")
 const RenderGroup = preload("res://scripts/assembly_render_group.gd")
+const Refusal = preload("res://scripts/refusal.gd")
 ## Definition -> its finished mesh.
 static var _looks := {}
 var game: Node
 
 ## Only the bench steps may be exchanged when a crane trip follows.
 var permitted: Array
+## What the exchange under way has taken off the floor or the parts trolley.
+var _taken: Array = []
 
 func _init(workshop: Node, slots: Array = []) -> void:
 	game = workshop
@@ -20,7 +23,7 @@ func _needed(build: String) -> Dictionary:
 	var slots: Dictionary = game.model.definitions.assemblies[game.model.assemblies[build].definition].slots
 	var result := {}
 	for sid in slots:
-		if not permitted.is_empty() and sid not in permitted:continue
+		if not permitted.is_empty() and sid not in permitted or slots[sid].has("assembly"):continue
 		if str(game.model.assemblies[build].slots[sid]).is_empty():result[slots[sid].accepts] = result.get(slots[sid].accepts,0)+1
 	return result
 
@@ -46,19 +49,62 @@ func look(build: String) -> Mesh:
 	_looks[definition] = RenderGroup.finished(merged,RenderGroup.detail(merged))
 	return _looks[definition]
 
-## Why the bare build can't be filled from what is free, "" when it can.
-func shortage(build: String) -> String:
+## Why the bare build, and what goes into it whole (`inner`), can't be filled from what is free, ""
+## when they can. What the hands hold of it goes in too; anything else there is in the way.
+func shortage(build: String, inner: Array = []) -> String:
 	var needed := _needed(build)
+	for id in inner:
+		var more := _needed(id)
+		for kind in more:needed[kind] = needed.get(kind,0)+more[kind]
+	var item: String = str(game.model.items.get(game.model.held_item(),{}).get("kind",""))
+	var other: String = game.held_build()
+	var by_hand: bool = needed.keys().any(func(kind):return game.model.definitions.parts[kind].carry_class != "pocket")
+	if by_hand and (not item.is_empty() and not needed.has(item) or not other.is_empty() and other != build and other not in inner):return Refusal.HANDS_FULL
 	for kind in needed:
-		var part := Names.inline(Names.part(game.model,kind))
-		var free: int = game.model.count_at(kind,"bin")+game.model.count_at(kind,"pocket")+_lying(kind,needed[kind]).size()
-		if free < needed[kind]:return Names.line(part)+" missing"
+		var free: int = game.model.count_at(kind,"bin")+game.model.count_at(kind,"pocket")+_lying(kind,needed[kind]).size()+int(kind == item)
+		if free < needed[kind]:return _missing(kind)
 		if game.model.definitions.parts[kind].carry_class == "pocket" and game.model.pocket_for(kind) < 0 and not game.model.pockets.has(""):return "Pockets full"
 	return ""
 
-## Exchange a bare build in the hands or on its workbench for a finished one. Parts come off the shelves and out of the pockets, then off the floor.
-func complete(build: String) -> void:
+func _missing(kind: String) -> String:return Names.line(Names.inline(Names.part(game.model,kind)))+" missing"
+
+## Exchange a bare build in the hands or on its workbench for a finished one: "" when done.
+func complete(build: String) -> String:
+	return exchange([build],func():return fill(build))
+
+## `work` makes every one of `builds` whole and answers "" for it. One that falls short is an exchange
+## that never happened: the pieces, the pockets, the hands and the machines are as they were, and the
+## answer says what is missing. Nobody may call the copy finished before this has answered "".
+func exchange(builds: Array, work: Callable) -> String:
+	var before: Dictionary = game.model.capture()
+	var machines: Dictionary = game.equipment.capture()
+	_taken = []
+	game.model.set_block_signals(true)
+	var error: String = work.call()
+	for id in builds:
+		var short := _needed(id)
+		if error.is_empty() and not short.is_empty():error = _missing(short.keys()[0])
+	if error.is_empty():_clear_away()
+	else:
+		var wrong: Array[String] = game.model.restore(before)
+		if not wrong.is_empty():push_error("The exchange could not be undone: "+"; ".join(wrong))
+		for machine in game.equipment.all():
+			var was: Dictionary = machines[machine.equipment_id]
+			if machine.capture() != was:machine.apply(was)
+		for id in builds:game.components.sync(id)
+	game.model.set_block_signals(false)
+	game.model.changed.emit()
+	for id in builds:game.refresh_assembly_collision(id)
+	return error
+
+## The piece in the hands, one of those the exchange wants, goes back to the stock it is taken from.
+func empty_hands() -> void:
+	if not game.model.held_item().is_empty():game.model.set_item_location(game.model.held_item(),"bin")
+
+## Fills `build` within an exchange. Parts come off the shelves and out of the pockets, then off the floor.
+func fill(build: String) -> String:
 	var needed := _needed(build)
+	if needed.has(game.model.items.get(game.model.held_item(),{}).get("kind","")):empty_hands()
 	var lying: Array = []
 	for kind in needed:lying.append_array(_lying(kind,needed[kind]))
 	# The fill takes any free piece: nothing else lying about may go.
@@ -69,17 +115,21 @@ func complete(build: String) -> void:
 	var assembly: Dictionary = game.model.assemblies[build]
 	var where: String = assembly.location
 	var selected: int = game.model.selected_pocket
-	game.model.set_block_signals(true)
-	for uid in lying:
-		game.model.set_item_location(uid,"bin")
-		if game.loose.has(uid):
-			game.loose[uid].queue_free()
-			game.loose.erase(uid)
+	for uid in lying:game.model.set_item_location(uid,"bin")
+	_taken.append_array(lying)
 	assembly.location = "station:fill"
 	Staging.fill(game,build,permitted)
 	assembly.location = where
 	game.model.selected_pocket = selected
-	game.model.set_block_signals(false)
 	for item in elsewhere:item.owner = ""
-	game.model.changed.emit()
-	game.refresh_assembly_collision(build)
+	return ""
+
+## The bodies of what was used off the floor and out of the hands.
+func _clear_away() -> void:
+	for uid in _taken:
+		if not game.loose.has(uid):continue
+		game.loose[uid].queue_free()
+		game.loose.erase(uid)
+	if not game.model.held_item().is_empty() or not is_instance_valid(game.components.held_body):return
+	game.components.held_body.queue_free()
+	game.components.held_body = null
