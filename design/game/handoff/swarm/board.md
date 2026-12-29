@@ -48,6 +48,17 @@ What a builder has to know from it:
 
 **Main:** batch 41 plus the playtest lane; full stage run 52382799588 and routine run 52386235984 green. Main's run 52389491784 is green on the second try: `cue_left_leg_build_2` first hit its 180 s limit on a slow machine; BPI3 is splitting it. **The web build is still `471837d8`** (28 Dec 13:00): pushing main doesn't update it, and a new one drops old saves, so the user decides. Batches 32 to 41 were led by Astra in Codex.
 
+### Paused 29 December, 18:45: usage limit
+
+Leads were stopped in the middle of work, not finished: look at each worktree's `git status` before starting its next lead. Resume with a fresh lead from the handoff named in the row above, or by message to the old one.
+
+1. **First: `swarm/merge-45`** (`e74bc042`, main + turning + jacket + thigh plate). FB3 (`aa1e15ffd2ec09be5`) fixes the turning review's findings there; BPI5's builder (`ad678de63786a67e1`) the jacket's three on `swarm/BPI4` in `BPI1`; the thigh plate's reviewer (`a50b0af2a1d185649`) had not reported. These and CP6 (`a56a8651cc6fd2923`, mounts, first tests on GitHub) were left running and may have been cut off. Then merge, full routine, stage test and `orientation_playthrough_test`, main, tell the user where to play. Known red until FB3's first fix: `work_turn_input_test` (loaded coil 0.034 rad askew).
+2. **The forearm's shape run has to be launched again.** The change-watch stopped it after two minutes because the allowed files began with `^`; the watch compares lines that begin with git's status letters. Restore `shells.py` in `AR-form`, then the same command with the pattern starting at `design/arms/parts/`. Comparison, barrel picture and next steps: `AF1/AF1-handoff.md` in the scratchpad.
+3. **Astra may still be running** in `AR-07b`, `AR-11c`, `AR-15b`, `AR-16`, `AR-18`, `HR-crest`, `HR-brow`: read the end of each log, look at the sheet beside the picture, commit, judge.
+4. **Stopped leads:** HM4 (`HM2`; rings' trial was queued, readers out), HD6 (`HD1`, `1984596c`: roof plate and lids settled; two helpers on the mask's catch and on reach and pages), AM22 (`AM19`, had only begun), A32 (`A10`, begun; `AR-19` `9973639b` to judge, its spider goes back), RM7 (`RM1`, `9ed9127a`: places and end locks done, review and glove picture open), WS4 (`WS1`, had only begun: the floor's island budget), WM2 (`7122e52a`: brief corrected, `check.py` unfinished), CS2 (`CS1`, begun; sinking stands approved), AM23 (`RV3`, begun).
+5. Builders test on GitHub with `bin/gh-test.sh WORKTREE "cases" [diagnostics]` in the scratchpad.
+6. **For the user, with a picture:** closed barrels at the elbow (`AF1/barrels.jpg`): four half covers, about eight screws, the drum's model reopens; closer to their picture from the front.
+
 ### Start here
 
 1. Read this section, then [Dispatch and recovery](../../christmas-swarm-plan.md#dispatch-and-recovery). Check `git worktree list`, `git status` in each worktree, and that no Godot, Blender or agent is running.
