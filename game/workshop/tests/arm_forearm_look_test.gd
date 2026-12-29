@@ -9,10 +9,15 @@ func run() -> void:
 	mast = game.equipment.get_equipment("arm_mast")
 	var bench = mast.get_node("HandBench")
 	await frames(4)
+	check_finishes()
 	bar_ray(mast.cart.bar,mast.cart.entry_for("bar").point,Vector3(17.74,1.63,.22),mast.cart.bed)
 	bar_ray(bench.model.parts.Bail,bench.entry_for("bar").point,Vector3(23.29,1.63,3.45),bench.model)
 	var found := 0
 	for place in JSON.parse_string(FileAccess.get_file_as_string(Shots.PLACES)).places:
+		if place.get("mast_pose","") in ["chain","press"]:
+			Shots.set_mast(game,place)
+			await frames(2)
+			expect(mast.guide.arrows.visible and mast.guide.arrows.get_child_count()==3,"direction at "+place.id)
 		if place.id=="arm-mast":
 			Shots.set_mast(game,place)
 			await frames(3)
