@@ -72,6 +72,9 @@ Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645
 - **The screws' holes** are 1.47 m up under the flare. From beside the bed or a pace along it, twelve show standing; the four at the outer end only from a crouch. The holes are all round, so a turn of the chamber wouldn't change that.
 - **"Crouch" and "Stand up"** instead of "Can't see from here" come from swarm/L8 (`targeting.gd crouch_first`), "Stand up" is new here.
 - **The Swap** (`chamber_build.gd _swap`) is offered on the bare flare and on a chamber built up to its valve, not while the crane is down on it. It leaves the chamber on `chamber_bed_over_2`. An offer beside a page's own control glows without the arrow (`manual_offers`, `equipment.gd`).
+- **Which way it turns** is shown before the hand starts: `scripts/way_arrows.gd`, arrowheads along points the machine gives (the hoop's own way in `chamber_frames.gd _show_way`, the disc's in `chamber_valve.gd _way`). The jacket draws its own.
+- **Hands full**: jacket, vanes, nuts, valve disc and pull knob refuse with a part in the hands. `manual_placement_guidance.gd _wants_hands` then lights that part's own shelf, for any machine whose `manual_refusal` is `Refusal.HANDS_FULL`.
+- **Raise the crane** is an objective (`chamber_frames` "away") between the release and the screws, on c2 as well: until it is up the holes refuse, and nothing was lit.
 - Tests: `chamber_turnover_test` flies both trips; `chamber_rings_on_test`; `chamber_swap_built_test`; stage saves `booster_over` and `booster_valved` (`tests/kit/stage_recipes.gd`); cue case `cue_booster_turnover`.
 
 ## Slice three: pages c5 and c6 of both chambers

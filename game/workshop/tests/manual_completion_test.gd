@@ -239,6 +239,7 @@ func run() -> void:
 		if game.runtime.definition(owner).has("crank"):
 			crank.engines[owner]={"made":{"open":true,"shut":true,"throttle":true,"let_go":true,"index":true} if owner=="leg_engine_1" else {}}
 	game.model.assemblies.arm_cassette.location="support:cassette_station"
+	for unit in ["1","2"]:game.model.assemblies["booster_chamber_"+unit].location="support:chamber_bed_over_"+unit
 	game.model.assemblies.right_foot.parent="right_leg"
 	game.model.assemblies.sole_pallet.location="support:pallet_rest"
 	rail.active_assembly="right_leg";rail.engaged=false;rail.travel_z=rail.spec.home_z;rail.tilt_deg=0.0;rail.rise_m=0.0;rail.release=0.0;rail.index_x=rail.spec.lanes.parking

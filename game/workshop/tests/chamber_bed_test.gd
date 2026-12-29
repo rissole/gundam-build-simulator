@@ -103,3 +103,21 @@ func reload() -> void:
 	loaded.get_parent().free()
 	preload("res://scripts/workshop_save.gd").delete(path)
 	await frames(2)
+
+## Aimed at a control that wants both hands, with a part in them: it says so, stays dark, and the
+## part's own shelf is lit instead.
+func hands_full(label: String) -> void:
+	var guide: Node = game.manual_control_guidance
+	expect(not guide.visible_controls.is_empty() or guide.marked != null,label+": with free hands it is lit")
+	var uid := ""
+	for other in game.model.items:
+		var item: Dictionary = game.model.items[other]
+		if item.location == "bin" and str(game.model.definitions.parts[item.kind].carry_class) == "hand" and not game.components.shelf_place(other).is_empty():uid = other;break
+	var error: String = game.model.carry_item(uid)
+	await frames(6)
+	expect(error.is_empty() and "Hands full" in game.hud.target_label.text.split("\n"),"%s: with %s in the hands it says so: %s %s"%[label,uid,game.hud.target_label.text.split("\n"),error])
+	expect(guide.asked_entries().is_empty(),label+": and isn't lit: "+str(guide.visible_controls))
+	expect(game.manual_placement_guidance.placements().any(func(place):return place.get("home","") == uid),label+": its shelf is: "+str(game.manual_placement_guidance.placements()))
+	game.model.release_item("bin")
+	await frames(6)
+	expect(not guide.asked_entries().is_empty(),label+": the hands free, it is lit again")

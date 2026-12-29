@@ -5,9 +5,10 @@ extends CraneParticipant
 ## The low bed is the station: a chamber stands on its pads one way up and on its guide vanes the other.
 const RigKit = preload("res://scripts/rig_kit.gd")
 const Layout = preload("res://scripts/hangar_layout.gd")
+const WayArrows = preload("res://scripts/way_arrows.gd")
 ## Each chamber and the pair of rings that goes on it.
 const RINGS := {"booster_chamber_1":"booster_ring_1","booster_chamber_2":"booster_ring_2"}
-const LABELS := {"chamber":"Turn the chamber over","rings":"Turn the rings over"}
+const LABELS := {"chamber":"Turn the chamber over","rings":"Turn the rings over","away":"Raise the crane"}
 const BUTTON := "over"
 const BUTTON_AT := Vector3(-.455,.89,.52)
 const BUTTON_SCALE := .65
@@ -24,6 +25,11 @@ const PIN_TIME := .2
 ## The hanger's magnets over its pins, and a magnet's middle over its face.
 const LANDS := .900
 const MAGNET := .045
+## The arrowheads on the turn's way: on the hoop, by how far under the pins it is and how far out,
+## a twelfth of the turn apart.
+const HOOP := {"rim":Vector2(-.400,.64),"ring":Vector2(-.015,.64)}
+const HEADS := 3
+const HEAD := 2.2
 ## The collars' fingers and hooks, by bearing (models/rigs/chamber-frames/spec.json).
 const RIM := [56.25,146.25,236.25,326.25]
 const HOOKS := [85.0,175.0,265.0,355.0]
@@ -41,6 +47,7 @@ var pins := 0.0
 ## How fast the button turns the load now, and whether it has run onto the stop.
 var rate := 0.0
 var post: CollisionShape3D
+var arrows: WayArrows
 
 func setup(workshop: Node, crane: Node) -> void:
 	game = workshop
@@ -52,6 +59,9 @@ func setup(workshop: Node, crane: Node) -> void:
 			if id.begins_with(own):hardware.append(game.leg_layout.blockout.pieces[id].body.get_rid())
 	_build_frames()
 	_build_button()
+	arrows = WayArrows.new()
+	add_child(arrows)
+	arrows.setup(game.runtime)
 	crane.changed.connect(_follow)
 
 func _build_frames() -> void:
@@ -224,7 +234,9 @@ func settle() -> void:
 	refresh_rig()
 
 func physics(delta: float) -> void:
-	if ride == null or game.paused or _trip().is_empty() or not parts.frame.visible:return
+	if ride == null or game.paused:return
+	_show_way()
+	if _trip().is_empty() or not parts.frame.visible:return
 	var before := [grip,reel,over,pins]
 	if rate > 0.0:_turn(delta)
 	var held := _held()
@@ -261,6 +273,26 @@ func _turn(delta: float) -> void:
 	ride.velocity = Vector3.ZERO
 	ride.load_frame = to
 	_crane()._refresh()
+
+## The way the hoop is about to go, on the side of it where the player sees it go furthest.
+func _show_way() -> void:
+	if rate > 0.0 or _trip().is_empty() or not turn_ready():arrows.clear();return
+	var trip := _trip()
+	var now := _over_at(ride.load_frame)
+	var axis := _axis(ride.load_frame)
+	var eye: Vector3 = game.camera.global_position
+	var hoop: Vector2 = HOOP[trip.kind]
+	var best := []
+	var furthest := 0.0
+	for i in 8:
+		var spot: Vector3 = AssemblyRuntime.vec(trip.pivot)+Vector3(0,hoop.x,hoop.y).rotated(Vector3.UP,TAU*i/8+deg_to_rad(trip.yaw))
+		var points: Array = range(HEADS+1).map(func(k):return _turned(minf(1.0,now+k/12.0),axis)*spot)
+		if (points[0]-axis).slide(Vector3.UP).dot((eye-axis).slide(Vector3.UP)) < -.01:continue
+		var seen: float = (points[1]-points[0]).slide((eye-points[0]).normalized()).length()
+		if seen > furthest+.001:
+			furthest = seen
+			best = points
+	arrows.along(best,eye,HEAD)
 
 func kit_way(_id: String) -> int:return 1 if _held() and not _is_over(_crane().uid) else 0
 func kit_value(_id: String) -> float:return float(_held() and _is_over(_crane().uid))
@@ -316,6 +348,7 @@ func manual_state() -> Dictionary:
 
 func manual_proves(condition: Dictionary) -> bool:
 	var id := str(condition.get("owner",""))
+	if ride != null and condition.get("turned","") == "away" and game.model.assemblies.has(id):return _left(id)
 	if ride == null or not RINGS.has(id) or not game.model.assemblies.has(id):return false
 	match str(condition.get("turned","")):
 		"chamber":return _is_over(id)
@@ -323,9 +356,16 @@ func manual_proves(condition: Dictionary) -> bool:
 		"level":return game.equipment.get_equipment("ring_catch").lifting(RINGS[id])
 	return false
 
+## Whether the crane has brought `id` its ring and is out of the way of the screws.
+func _left(id: String) -> bool:
+	var crane := _crane()
+	var brought: String = "ring" if RINGS.has(id) else game.runtime.definition(id).ring_catch.groups["BP-156"][0]
+	return not str(game.model.assemblies[id].slots[brought]).is_empty() and (crane.load_owner != id or crane.raised or crane.station != "receiver")
+
 ## Up first, at the crane's own controls; then the button.
-func manual_control_entries(_objective: Dictionary) -> Array[Dictionary]:
+func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 	if ride == null:return []
+	if objective.command == "away":return ride.manual_control_entries("ride_carry")
 	if ride.out_of_reach():return _crane().console_entries()
 	if turn_ready():return controls()
 	return ride.manual_control_entries("ride_carry")
@@ -333,7 +373,7 @@ func manual_control_entries(_objective: Dictionary) -> Array[Dictionary]:
 func manual_target(_objective: Dictionary) -> Variant:
 	return ride.load_ghost.bounds() if ride != null and ride.load_ghost.visible else null
 
-func _manual_refusal(_objective: Dictionary) -> String:return kit_error(BUTTON,1)
+func _manual_refusal(objective: Dictionary) -> String:return kit_error(BUTTON,1) if objective.command != "away" else ""
 
 ## A chamber turned over stands on the bed as it was put down.
 func stand(id: String) -> void:

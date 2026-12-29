@@ -82,7 +82,11 @@ func swung() -> bool:
 	await unopened()
 	if not await at_disc("the disc is offered"):return false
 	expect(valve.ghost.is_visible_in_tree() and valve.ghost.material.get_shader_parameter("glow_color").is_equal_approx(Target.GHOST_COLOR),"and shows edge-on where it goes")
+	await hands_full("the disc")
+	var heads: Array = valve.arrows.ghost.get_children()
+	expect(valve.arrows.ghost.is_visible_in_tree() and heads.size() == 3 and heads[0].global_basis.x.y > 0.0 and heads[2].global_position.y > heads[0].global_position.y,"arrowheads go up out of the bore before the hand starts: %d"%heads.size())
 	await pull(.5)
+	expect(not valve.arrows.ghost.visible,"and are gone once it moves")
 	driver.click(MOUSE_BUTTON_LEFT,false,false);await frames(4)
 	var half: float = absf(valve.valves[VALVE].open)
 	expect(half > .4 and half < .7 and not page_done(VALVE,0) and valve.controls().size() == 1,"let go half way, it stays there: %.2f"%half)

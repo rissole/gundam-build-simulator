@@ -27,6 +27,7 @@ const MAX_COMPONENTS = 12
 ## The most pickup sources glowing at once (a trip's pocket kinds and one hand part).
 const MAX_SOURCES = 8
 const Marker = preload("res://scripts/manual_cue_marker.gd")
+const Refusal = preload("res://scripts/refusal.gd")
 const Outline = preload("res://scripts/interaction_outline.gd")
 const Storage = preload("res://scripts/part_storage.gd")
 const Rack = preload("res://scripts/waiting_rack.gd")
@@ -237,8 +238,15 @@ func _aside(places: Array[Dictionary]) -> bool:
 	if held!=str(step.owner) and batch.any(func(entry):return entry.objective==batch[0].objective and str(game.model.assemblies[step.owner].slots.get(entry.sid,"")).is_empty() and takes.call(entry.sid)):return false
 	var load := machine_load(step)
 	if not load.is_empty() and load.build==held:return false
-	if load.is_empty() and batch.is_empty() and not _waits(str(step.owner)):return false
+	if load.is_empty() and batch.is_empty() and not _waits(str(step.owner)):return _wants_hands(step)
 	return not _back().is_empty() or moves(held)
+
+## Whether the step's control wants the hands free: what is in them goes back first.
+func _wants_hands(step: Dictionary) -> bool:
+	var objective := current_objective(step)
+	if objective.get("op","") != "operate" or game.get("equipment") == null:return false
+	var machine = game.equipment.get_equipment(str(objective.get("machine","")))
+	return machine != null and machine.manual_refusal(objective) == Refusal.HANDS_FULL
 
 ## Whether the player is at an open place for what is in the hands, on any work: the aim is on it, or
 ## that work is turned to it. Then it goes in there, whatever page is lit.

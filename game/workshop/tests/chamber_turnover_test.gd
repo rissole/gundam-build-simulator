@@ -122,6 +122,8 @@ func turned(id: String, label: String) -> bool:
 	expect(lit().any(func(node):return button().is_ancestor_of(node)),label+"and the button is lit: "+str(lit()))
 	if not await at_button(label):return false
 	expect(prompt().verb == "Turn over",label+"it offers the turn: "+_said(prompt()))
+	arrows_true(label)
+	clear_of_rider(label)
 	driver.key(KEY_E)
 	await travel(600,func():return frames_.over > .5)
 	driver.key(KEY_E,false);await frames(45)
@@ -146,8 +148,41 @@ func turned(id: String, label: String) -> bool:
 	expect(prompt().key.is_empty(),label+"and no further: "+_said(prompt()))
 	return frames_.over == 1.0
 
+## Before the button is pressed three arrowheads on the hoop, in the rider's view, show the way it goes.
+func arrows_true(label: String) -> void:
+	var heads: Array = frames_.arrows.ghost.get_children()
+	expect(frames_.arrows.ghost.is_visible_in_tree() and heads.size() == 3,label+"arrowheads show the turn: %d"%heads.size())
+	if heads.size() != 3:return
+	var axis: Vector3 = frames_._axis(ride.load_frame)
+	var to_load: Transform3D = ride.load_frame.affine_inverse()
+	for head in heads:
+		var now: Vector3 = head.global_position
+		var was: Vector3 = to_load*now
+		var on: Transform3D = frames_._turned(.01,axis)
+		expect((on*was-frames_._turned(0.0,axis)*was).normalized().dot(head.global_basis.x.normalized()) > .9,label+"the way the load goes there")
+		expect(game.camera.is_position_in_frustum(now) or absf((game.camera.global_position-now).normalized().dot(head.global_basis.y.normalized())) > .3,label+"flat to the rider")
+
+## The crane's sweep leaves its rider out: all the way round, the load and its frame stay off the
+## platform and off anyone standing on it.
+func clear_of_rider(label: String) -> void:
+	var axis: Vector3 = frames_._axis(ride.load_frame)
+	var deck: Vector3 = ride._deck_world()
+	var pieces: Array = drawn(game.assembly_node(crane.uid))+drawn(frames_.parts.frame)
+	var reach := 0.0
+	for piece in pieces:
+		for i in 8:reach = maxf(reach,axis.distance_to(piece.global_transform*piece.get_aabb().get_endpoint(i)))
+	var near := INF
+	for shape in ride.body.find_children("*","CollisionShape3D",true,false):
+		if shape.disabled:continue
+		var box: AABB = shape.global_transform*shape.shape.get_debug_mesh().get_aabb()
+		near = minf(near,axis.distance_to(axis.clamp(box.position,box.end)))
+	# A rider anywhere on the deck, up to two metres tall.
+	var rider := AABB(deck-Vector3(.55,0,.55),Vector3(1.1,2.0,1.1))
+	near = minf(near,axis.distance_to(axis.clamp(rider.position,rider.end)))
+	expect(reach < near,label+"it turns clear of the platform and its rider: %.2f of %.2f"%[reach,near])
+
 ## Down in the landing zone, off the magnets, and the frame up off the load before the hook goes.
-func landed(label: String) -> bool:
+func landed(key: String, label: String) -> bool:
 	await board()
 	expect(ride.in_landing_zone() and ride.ghost_ready,label+"landing lights green: %s %s"%[ride.load_frame.origin,ride.landing().origin])
 	await hold_key(KEY_C,func():return crane._installed() and crane.motion.is_empty() or not crane.blocked_reason.is_empty(),1200)
@@ -159,11 +194,14 @@ func landed(label: String) -> bool:
 	driver.tap(KEY_E);await frames(2)
 	expect(crane.attached_count() == 0 and crane._installed(),label+"release leaves it standing")
 	var height: float = ride._deck_world().y
+	var guide: Node = game.manual_control_guidance
+	if key == RINGS:expect(guide.objective.get("command","") == "away" and frames_.manual_refusal(guide.objective).is_empty(),label+"the manual wants the crane raised first: "+str(guide.objective))
 	game.scripted_controls[KEY_SPACE] = true;await frames(4)
 	expect(ride.phase != "fly" and ride.blocked_reason == "Wait for the frame",label+"the hook waits for its frame: "+ride.blocked_reason)
 	await travel(600,func():return ride._deck_world().y > height+1)
 	game.scripted_controls[KEY_SPACE] = false;await frames(2)
 	expect(ride.phase == "fly" and frames_.reel == 1.0,label+"and lifts away: "+ride.blocked_reason)
+	if key == RINGS:expect(guide.objective.get("op","") == "fit",label+"then the screws: "+str(guide.objective.get("op","")))
 	expect(crane.validate(crane.capture()).is_empty(),label+"a save now")
 	ride.controls_ui.shut()
 	game.player.global_position = PlayerDriver.on_pad(crane);game.player.velocity = Vector3.ZERO
@@ -183,7 +221,7 @@ func chamber_over() -> bool:
 	await fly_to(crane.source_pose.origin,label+"back down over its pads")
 	if not await turned(CHAMBER,label):return false
 	await fly_to(ride.landing().origin,label+"down to the landing")
-	if not await landed(label):return false
+	if not await landed(CHAMBER,label):return false
 	expect(game.model.assemblies[CHAMBER].location == "support:chamber_bed_over_1" and game.assembly_node(CHAMBER).global_basis.y.y < -.999,label+"it stands on its guide vanes")
 	expect(tracked() == [CHAMBER,12],label+"the manual goes on: "+str(tracked()))
 	return true
@@ -203,6 +241,6 @@ func rings_over() -> bool:
 	var dest: Vector3 = ride.landing().origin;var at: Vector3 = ride.load_frame.origin
 	var high: float = maxf(at.y,dest.y)
 	if not await fly_legs([[Vector3(at.x,high,at.z),"loaded rise"],[Vector3(dest.x,high,at.z),"transverse carry"],[Vector3(dest.x,high,dest.z),"line up"],[dest,"loaded descent"]],label):return false
-	if not await landed(label):return false
+	if not await landed(RINGS,label):return false
 	expect(game.model.assemblies[CHAMBER].slots.ring == RINGS and game.model.milestone(CHAMBER,"ringed"),label+"they lie on the flare")
 	return true

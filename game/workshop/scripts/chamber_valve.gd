@@ -3,14 +3,21 @@ extends WorkshopEquipment
 ## a quarter turn, either way round, until it stands edge-on and light comes through the bore. Let go
 ## open, it stays open.
 const RigTarget = preload("res://scripts/rig_target.gd")
+const WayArrows = preload("res://scripts/way_arrows.gd")
 const COMMAND := "open"
 const LABELS = {COMMAND:"Open the valve disc"}
 const TRAVEL := PI/2
 ## Radians a pixel, and the share of the way from which it springs edge-on.
 const SPEED := .008
 const EDGE_ON := .96
+## The arrowheads on the disc's way: how far out from its spindle, and how large.
+const RIM := .029
+const HEAD := .3
 var valves := {}
 var ghost: RigTarget
+var arrows: WayArrows
+## The valve the page has opened now.
+var guided := ""
 
 func setup(workshop: Node) -> void:
 	game = workshop
@@ -18,6 +25,9 @@ func setup(workshop: Node) -> void:
 	ghost = RigTarget.new(game.runtime)
 	ghost.name = "ValveTarget"
 	add_child(ghost)
+	arrows = WayArrows.new()
+	add_child(arrows)
+	arrows.setup(game.runtime)
 	for id in game.model.assemblies:
 		var d: Dictionary = game.runtime.definition(id)
 		if not d.has("valve"):continue
@@ -57,7 +67,8 @@ func controls() -> Array[Dictionary]:
 
 func action_error(action: String) -> String:
 	var id := action.get_slice(":",1)
-	return "" if valves.has(id) and _can_turn(id) else Refusal.FITTED
+	if not valves.has(id) or not _can_turn(id):return Refusal.FITTED
+	return Refusal.HANDS_FULL if game.model.hands_occupied() else ""
 
 ## The side of the spindle towards the player goes with the mouse.
 func drag(action: String, motion: Vector2, reset := false) -> void:
@@ -81,6 +92,8 @@ func _held(id: String) -> bool:
 
 func physics(_delta: float) -> void:
 	if game.paused:return
+	# The work goes round on its stand, and the player round the work.
+	if not guided.is_empty():_target(guided)
 	for id in valves:
 		var state: Dictionary = valves[id]
 		if not state.drag or _held(id):continue
@@ -112,22 +125,41 @@ func manual_proves(condition: Dictionary) -> bool:
 	var id := str(condition.get("owner",""))
 	return valves.has(id) and valves[id].made.has(str(condition.get("turned","")))
 
-func manual_control_entries(_objective: Dictionary) -> Array[Dictionary]:
+func _manual_refusal(_objective: Dictionary) -> String:return action_error(COMMAND+":"+str(game.manual_progress.tracked().get("owner","")))
+
+func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
+	if not _manual_refusal(objective).is_empty():return []
 	return controls().filter(func(entry):return entry.action == COMMAND+":"+str(game.manual_progress.tracked().get("owner","")))
 
 func refresh_ghost() -> void:
 	var guide = game.get("manual_control_guidance")
 	var id := str(game.manual_progress.tracked().get("owner",""))
-	if guide is Object and guide.get("machine") == self and valves.has(id) and _can_turn(id):_target(id)
-	else:ghost.clear()
+	guided = id if guide is Object and guide.get("machine") == self and valves.has(id) and _can_turn(id) else ""
+	if not guided.is_empty():_target(id)
+	else:
+		ghost.clear()
+		arrows.clear()
 
 ## The disc edge-on, green once it stands there.
 func _target(id: String) -> void:
 	var disc := _mesh(id,valves[id].spec.disc)
-	if disc == null or not _can_turn(id):ghost.clear();return
+	if disc == null or not _can_turn(id):
+		ghost.clear()
+		arrows.clear()
+		return
 	var side := signf(valves[id].open) if valves[id].open != 0.0 else 1.0
 	ghost.show_parts([{"node":disc,"pose":game.runtime.node(id).global_transform*_pose(id,valves[id].spec.disc,side)}],"%s/%d"%[id,side])
 	RigTarget.show_ready(ghost.material,absf(valves[id].open) == 1.0)
+	_way(id,side)
+
+## The way still to go, on the edge of the disc that comes up out of the bore.
+func _way(id: String, side: float) -> void:
+	if _held(id) or absf(valves[id].open) == 1.0:arrows.clear();return
+	var frame: Transform3D = game.runtime.node(id).global_transform
+	var axis := _axis(id)
+	var out := axis.cross(Vector3.UP).normalized()*RIM
+	if (frame.basis*axis.cross(out)*side).y < 0.0:out = -out
+	arrows.along([0.0,.4,.7,1.0].map(func(share):return frame*(_pivot(id)+out.rotated(axis,lerpf(valves[id].open,side,share)*TRAVEL))),game.camera.global_position,HEAD)
 
 func capture() -> Dictionary:
 	var saved := {}

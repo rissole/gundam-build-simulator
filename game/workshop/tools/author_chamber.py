@@ -29,6 +29,8 @@ PIPES = "Booster engine pipes"
 VALVE = "Booster main valve"
 OVER = "Booster turnover"
 SECOND = "Second booster chamber"
+# A ring brought by crane has its screws once the hook is up and away.
+AWAY = dict(op="operate",machine="chamber_frames",command="away",completed_by=dict(machine="chamber_frames",owner="@self",turned="away"))
 # The flares' solids by height on the engine axis: [from, to, radius, radius at the top].
 FLARE = [(-1.935,-1.90,.478,.478), (-1.90,-1.73,.385,.362), (-1.73,-1.54,.338,.264),
          (-1.54,-1.365,.264,.171), (-1.365,-1.345,.285,.285)]
@@ -165,7 +167,7 @@ def ring(reg, unit, pages, profiles):
     trip = [test("level"),ride("call"),ride("pickup"),ride("engage"),ride("carry"),
             dict(op="seat",slot=wedge,task=task,via=dict(machine="service_crane",command="ride_seat"),
                  requires_state=dict(machine="service_crane",task=task,phase="arrived"),completed_by=done),
-            ride("release"),fit("H-12035@track")]
+            ride("release"),AWAY,fit("H-12035@track")]
     diagram = dict(up=[0,1,0],context_padding=.04)
     outward = [.80,.12,-.58]
     offsets = {sid:vec(d*k for d in outward) for k,sid in zip((.065,.115,.165,.215,.215,.270),ids[1:7])}
@@ -649,7 +651,7 @@ def chamber(reg, unit, pages):
     level = dict(op="operate",machine="ring_catch",command="lift",completed_by=dict(machine="chamber_frames",owner="@self",turned="level"))
     ring_pieces = [uid for page in reg["order"] if page["sub"]=="chamber" and page["unit"]==unit and page["page"] in ("c1","c2") for uid in page["slots"]]
     manual.append(dict(title="Chamber rings",goal="Turn the finished rings level on their stand. Fetch them by crane, turned over. Crouch and drive the sixteen screws up from below.",
-                       slots=["ring"]+turned["slots"],view="components",objectives=[level]+trips+[dict(op="fit",slots=turned["slots"])],
+                       slots=["ring"]+turned["slots"],view="components",objectives=[level]+trips+[AWAY,dict(op="fit",slots=turned["slots"])],
                        machine_scope=dict(service_crane=dict(task=task)),completed_by=dict(all=[dict(owner=name,slot="ring"),done]),
                        diagram_views=down(view("Chamber rings",ring_pieces+turned["slots"],[root]+second,[.7,-.45,1],
                                                {**{uid:[0,-.30,0] for uid in ring_pieces},**{uid:[0,.16,0] for uid in turned["slots"]}}))))

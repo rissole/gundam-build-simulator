@@ -1,11 +1,12 @@
 extends "res://scripts/equipment.gd"
 ## Manual-API double of chamber_frames for isolated manual tests, with no crane: each chamber's loads
-## are as far over as its pages have been followed.
+## are as far over as its pages have been followed, and the crane as far away.
 const LABELS = preload("res://scripts/chamber_frames.gd").LABELS
 var loads := {}
 
 func setup(workshop: Node, made: Array = []) -> void:
-	for owner in preload("res://scripts/chamber_frames.gd").RINGS:
+	var rings: Dictionary = preload("res://scripts/chamber_frames.gd").RINGS
+	for owner in rings.keys()+rings.values():
 		if not workshop.model.assemblies.has(owner):continue
 		loads[owner] = {"made":{}}
 		for step in made:loads[owner].made[step] = true

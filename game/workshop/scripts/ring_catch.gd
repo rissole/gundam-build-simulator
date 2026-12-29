@@ -110,7 +110,8 @@ func action_error(action: String) -> String:
 	if action.begins_with("swap:"):return _copy().shortage(id) if _offer(id) else ask("next:"+FIRST,"Finish the first ring")
 	if action.begins_with("level:"):return "" if _can_level(id) else _unfinished(id)
 	if action.begins_with("lift:"):return "" if _can_lift(id) else UNFINISHED
-	return "" if _can_pull(id) else ask("next:"+id,"Fit the pull knob")
+	if not _can_pull(id):return ask("next:"+id,"Fit the pull knob")
+	return Refusal.HANDS_FULL if game.model.hands_occupied() else ""
 
 ## A screw ring that isn't ready for its wedge ring, with what comes next on it lit: the pull, else
 ## the place of its next piece, or the ring where it lies before it hangs on its stand.

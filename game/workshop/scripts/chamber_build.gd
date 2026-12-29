@@ -278,9 +278,11 @@ func controls() -> Array[Dictionary]:
 func action_error(action: String) -> String:
 	var id := action.get_slice(":",1)
 	if action.begins_with("swap:"):return _shortage() if _offer() else "Finish the first chamber"
-	if action.begins_with("turn:"):return "" if _can_turn(id) else "Cooling jacket first" if _jacket(id) == null else Refusal.FITTED
-	if action.begins_with("drive:") or action.begins_with("tighten:"):return "" if action.get_slice(":",2) in _to_move(id,action.get_slice(":",0)) else Refusal.FITTED
+	if action.begins_with("turn:"):return _free_hands() if _can_turn(id) else "Cooling jacket first" if _jacket(id) == null else Refusal.FITTED
+	if action.begins_with("drive:") or action.begins_with("tighten:"):return _free_hands() if action.get_slice(":",2) in _to_move(id,action.get_slice(":",0)) else Refusal.FITTED
 	return super(action)
+
+func _free_hands() -> String:return Refusal.HANDS_FULL if game.model.hands_occupied() else ""
 
 func request(action: String) -> String:
 	var error := action_error(action)
@@ -474,14 +476,19 @@ func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 		var offered := _entries("swap:"+SECOND)
 		for entry in offered:entry.merge({"leads":true,"point":_near(game.assembly_node(SECOND),NECK)},true)
 		return offered
+	if not _free_hands().is_empty():return []
 	var id := str(game.manual_progress.tracked().get("owner",""))
 	if objective.command == "drive":return _entries("drive:%s:%s"%[id,_next_vane(id)])
 	if objective.command == "tighten":return controls().filter(func(entry):return entry.action.begins_with("tighten:"+id))
 	return _entries(str(objective.command)+":"+id)
 
-## Built by hand, it is offered beside the crane that is to turn it over.
+## With something in the hands, that goes back first.
+func _manual_refusal(objective: Dictionary) -> String:return _free_hands() if objective.op == "operate" else ""
+
+## Built by hand, it is offered beside the crane that is to turn it over, until the player is aboard.
 func manual_offers(objective: Dictionary, owner: String) -> Array[Dictionary]:
-	return _entries("swap:"+SECOND) if owner == SECOND and objective.get("command","") == "ride_call" and _shortage().is_empty() else ([] as Array[Dictionary])
+	if owner != SECOND or objective.get("machine","") != "service_crane" or game.equipment.get_equipment("service_crane").ride.rider() != null:return []
+	return _entries("swap:"+SECOND) if _shortage().is_empty() else ([] as Array[Dictionary])
 
 func refresh_ghost() -> void:
 	guided = ""
