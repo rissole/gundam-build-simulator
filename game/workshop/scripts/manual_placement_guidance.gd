@@ -27,6 +27,7 @@ const MAX_COMPONENTS = 12
 ## The most pickup sources glowing at once (a trip's pocket kinds and one hand part).
 const MAX_SOURCES = 8
 const Marker = preload("res://scripts/manual_cue_marker.gd")
+const Controller = preload("res://scripts/player_controller.gd")
 const Refusal = preload("res://scripts/refusal.gd")
 const Outline = preload("res://scripts/interaction_outline.gd")
 const Storage = preload("res://scripts/part_storage.gd")
@@ -82,6 +83,11 @@ var _sight_clock := 0.0
 ## Which of a build's place's points the arrow is on (_seat_point()): {"key","at","other"}.
 var _outside: Dictionary = {}
 var _sight_turn := 0
+## Key -> {"looked","so"} of the places looked at from standing and crouched height (_from_below()).
+var _below: Dictionary = {}
+var _below_clock := 0.0
+var _below_frame := -1
+var _below_looks := 0
 var component_ghosts: Array[MeshInstance3D] = []
 var assembly_ghost: Node3D
 var assembly_signature := ""
@@ -779,6 +785,9 @@ func update() -> void:
 		if i<source_outlines.size() and not (is_instance_valid(focus) and (focus==found.node or focus.is_ancestor_of(found.node))):source_outlines[i].focus(found.node)
 	var eye: Vector3 = game.camera.global_position
 	var place: Dictionary = Marker.take(aimed,_marked,eye) if _aim_settled(aimed,places) else Marker.pick(_in_sight(places),_marked,eye)
+	# Refused with "Crouch", it stays on the place aimed at.
+	var low := places.find_custom(func(each):return _asks_crouch(each["for"]))
+	if low >= 0:place = Marker.take(places[low],_marked,eye)
 	if place.get("for") in sources:source = place["for"]
 	# Prefer the hidden place indicated by the turn cue.
 	var offered: Dictionary = _stands().offer() if _stands() != null else {}
@@ -793,7 +802,7 @@ func update() -> void:
 			place.merge({"box":box if box is AABB else AABB(),"frame":place["for"].node.global_transform})
 		# While the aim hops between places a click fits one or the other: it keeps its colour.
 		_fits = not aimed.is_empty() and not aimed["for"] in sources and (_fits or place.key == aimed.key) and game.ghost_material.albedo_color == game.SNAP_READY_COLOR
-		cue_marker.mark(place.point,place.box,place.frame,"part",AABB(),_fits)
+		cue_marker.mark(place.point,place.box,place.frame,"part",AABB(),_fits,low >= 0 or _from_below(place))
 	if brought.has("spot"):cue_marker.step_to(brought.spot)
 	if offered.get("connection",false):_stands().point_way(cue_marker,offered)
 	elif turning:_stands().point_way(cue_marker,turn_way)
@@ -873,12 +882,34 @@ func _in_sight(places: Array[Dictionary]) -> Array[Dictionary]:
 		look.looked = _sight_clock
 		if look.other >= sight_settle_seconds:look.merge({"seen":not look.seen,"other":0.0},true)
 	var seen := places.filter(func(place):return _sight.get(place.key,{}).get("seen",false))
+	if seen.is_empty():seen = places.filter(_from_below)
 	return seen if not seen.is_empty() else places
 
-func _sees(place: Dictionary) -> bool:
+func _sees(place: Dictionary) -> bool:return game.targeting.can_see.callv(_look_at(place))
+
+func _look_at(place: Dictionary) -> Array:
 	var owner: String = place["for"].owner
 	var sid: String = place["for"].sid
-	return game.targeting.can_see(place.point,game.components.receiving_bodies(owner,sid),game.components.service_access(owner,sid),game.components.sight_depth(owner,sid))
+	return [place.point,game.components.receiving_bodies(owner,sid),game.components.service_access(owner,sid),game.components.sight_depth(owner,sid)]
+
+func _asks_crouch(found: Dictionary) -> bool:
+	var targeting = game.get("targeting")
+	return targeting != null and targeting.get("refusal") == Refusal.CROUCH and found.has("sid") and not found.has("build") and game.target.get("sid","") == found.sid and game.target.get("owner","") == found.owner
+
+## Whether a connection near them is hidden from the player standing here and shows crouched: the
+## arrow then points up at it, whichever they do.
+func _from_below(place: Dictionary) -> bool:
+	if not game.get("crouched") is bool or not place["for"].has("sid") or place["for"].has("build"):return false
+	var up: Vector3 = game.camera.global_position-Vector3.UP*game.camera.position.y
+	if up.distance_to(place.point) > game.SNAP_DISCOVERY_RANGE:return false
+	var now := Engine.get_process_frames()
+	if now != _below_frame:
+		_below_frame = now;_below_looks = LOOKS_PER_FRAME;_below_clock += get_process_delta_time()
+	if _below_looks > 0 and (not _below.has(place.key) or _below_clock-_below[place.key].looked >= sight_settle_seconds):
+		_below_looks -= 1
+		var sees := func(height: float) -> bool:return game.targeting.can_see.callv(_look_at(place)+[up+Vector3.UP*height])
+		_below[place.key] = {"looked":_below_clock,"so":not sees.call(Controller.EYE) and sees.call(Controller.CROUCHED_EYE)}
+	return _below.get(place.key,{}).get("so",false)
 
 ## Whether hands take `owner` to a stand to be worked on: any of the workbenches', or its own.
 func _bench_build(owner: String) -> bool:
