@@ -70,7 +70,7 @@ Finished and accepted: the chamber's turning frames (`swarm/WM2` `3fc3b504`), th
 
 **Merge 46:** booster injectors (`swarm/BPI5-s1`: four must-fixes in work; alike builds become interchangeable everywhere) and cockpit mounts (`swarm/CP6` `4b2eff2c`, review running). Then air casing, crossover pipes, guide vanes.
 
-**A Swap with another part in hand leaves a half-filled build,** and a save made then may be thrown away. Found on the cockpit mounts; pump, rings, clamp band, coils and chamber on main share the code. CP6's builder fixes it first, in its own commit for main.
+**Swap with another part in hand:** main refuses it since merge 45 ("Hands full", `14ce758e`). CP6's builder adds that a fill which fails is taken back, and says which swaps could cost a save before that. `swarm/CP6` past `4b2eff2c` isn't mergeable yet: the three `cue_leg_engine` walks time out there.
 
 **Open with the user, asked 29 December:** the new beam braces on the leg rig and the floor's three moves (pallet's rest, hip's bed, ankle cradle's rack). Pictures of both are with them. **To show later:** closed barrels at the elbow with the forearm's new shape, the hand, the whole arm, the head.
 
