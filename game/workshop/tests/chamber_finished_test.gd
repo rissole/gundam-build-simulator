@@ -8,14 +8,22 @@ func run() -> void:
 	adopt(await boot_workshop("booster_chamber_second"))
 	await frames(20)
 	expect(lit() == SECOND and game.model.milestone(FIRST,"ready"),"the stage starts on the second chamber: "+lit())
-	expect(swap_lit(),"the second flare is lit as it loads: "+str(game.manual_control_guidance.visible_controls))
+	var flare: Node3D = game.assembly_node(SECOND)
 	var marker: Node = game.manual_cue_marker
 	expect(marker.marker.visible or marker.edge_arrow.visible,"an arrow shows the way to it")
 	expect(marker.pointed is Vector3 and (marker.pointed-game.assembly_node(SECOND).global_position).slide(Vector3.UP).length() < .6,"and points at it: "+str(marker.pointed))
+	driver.look(flare.global_position)
+	await frames(6)
+	expect(swap_lit(),"the second flare glows when it is looked at from there: "+str(game.manual_control_guidance.visible_controls))
+	build = SECOND
 	if await taken(RING%2):
 		await frames(10)
 		expect(not swap_lit() and game.manual_placement_guidance.placements().any(func(place):return place.get("sid","") == RING%2),"with its throat ring in the hands the groove is lit instead: "+str(game.manual_placement_guidance.placements()))
+		driver.look_angles(PI,0.0)
+		await frames(20)
 		driver.tap(KEY_Q);await frames(20)
+		driver.look(flare.global_position)
+		await frames(6)
 		expect(swap_lit(),"with the ring put down the flare is lit again: "+str(game.manual_control_guidance.visible_controls))
 	await at_swap()
 	expect(aimed("equipment","action","swap:"+SECOND) and key_line() == "E Swap","E is offered there: %s '%s'"%[told(),key_line()])

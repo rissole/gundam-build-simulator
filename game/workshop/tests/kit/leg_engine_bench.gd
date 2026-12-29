@@ -184,7 +184,8 @@ func grasped() -> bool:
 		if lifts():break
 		tried.append(told())
 	expect(lifts(),"aiming at "+build+" targets it: "+"; ".join(tried))
-	var whole: bool = game.model.assemblies[build].slots.values().all(func(uid):return not str(uid).is_empty())
+	# A first piece with nothing on it yet is named as the part it is (targeting.gd).
+	var whole: bool = game.model.bare_piece(build) or game.model.assemblies[build].slots.values().all(func(uid):return not str(uid).is_empty())
 	if target().get("type","") == "assembly":expect(("Unfinished" in shown()) != whole,build+" is called unfinished only while it is: "+shown().replace("\n"," | "))
 	driver.tap(KEY_E)
 	await frames(3)

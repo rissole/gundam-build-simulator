@@ -45,10 +45,9 @@ func liner_early() -> void:
 	game.hud.toast_time = 0
 	click();await frames(3)
 	expect(at("booster_jacket_1") == "held" and toast() == "Stand is taken" and lit_up.call() == ["booster_liner_2"],"the bed is taken, and the liner lit: '%s' %s"%[toast(),lit_up.call()])
-	driver.tap(KEY_Q);await frames(6)
+	await put_aside()
 	build = "booster_liner_2"
-	if await grasped():
-		driver.tap(KEY_Q);await frames(6)
+	if await grasped():await put_aside()
 	expect(lit_up.call() == ["booster_jacket_1"],"with the liner off, the jacket is lit again: "+str(lit_up.call()))
 	# Setup only: both back on their shelves for what follows.
 	for id in ["booster_jacket_1","booster_liner_2"]:game.components.place_at_home(id)
@@ -67,6 +66,13 @@ func swapped_with_jacket() -> void:
 	expect(aimed("equipment","action","swap:booster_chamber_2"),"the swap is offered with a jacket in the hands: "+told()+" "+shown().replace("\n"," | "))
 	driver.tap(KEY_E);await frames(6)
 	expect(game.model.milestone("booster_chamber_2","ready") and game.model.assemblies["booster_jacket_2"].parent == "booster_chamber_2" and not game.model.hands_occupied(),"the jacket in the hands goes in with the rest: "+at("booster_jacket_2")+" "+toast())
+
+## What the hands hold, down on the floor away from the bed.
+func put_aside() -> void:
+	driver.look_angles(PI,0.0)
+	await caught_up(game.bodies[build])
+	driver.tap(KEY_Q);await frames(30)
+	expect(at(build) == "loose" and game.bodies[build].global_position.z > SOUTH+.6,"Q puts "+build+" down behind: %s %s"%[at(build),game.bodies[build].global_position])
 
 ## `id` off its shelf and into the hands.
 func jacket_in_hand(id: String) -> bool:
