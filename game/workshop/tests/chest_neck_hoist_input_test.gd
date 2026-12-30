@@ -21,6 +21,9 @@ func run() -> void:
 	await supplied("chest_gear",game.runtime.definition("chest_gear").slots.keys())
 	for job in jobs():
 		BASE=job[0];page_title=job[1];part=job[2];brought=job[3];first=true
+		about=AssemblyRuntime.vec(trestles.data.builds[BASE].at)*Vector3(1,0,1)
+		# A cross web hangs over the long ones' edges first.
+		held_over=.5 if page_title=="Cross webs" else .1
 		var manual: Array=game.runtime.definition(BASE).manual
 		var page: int=manual.find_custom(func(row):return row.title==page_title)
 		for before in page:await supplied(BASE,manual[before].slots)
@@ -41,6 +44,8 @@ func run() -> void:
 
 func way_in(sid: String) -> Vector3:
 	var at: Vector3=game.components.slot_point(BASE,sid)-AssemblyRuntime.vec(trestles.data.builds[BASE].at)
-	return Vector3(signf(at.x),0,0) if absf(at.x)>.1 else Vector3(0,0,signf(at.z)) if absf(at.z)>.1 else Vector3.RIGHT
+	# East of the west pair the other one stands.
+	if page_title=="Long webs" and at.x>0:return Vector3.BACK
+	return Vector3(signf(at.x),0,0) if absf(at.x)>.1 else Vector3(0,0,signf(at.z)) if absf(at.z)>.1 else Vector3.LEFT if BASE=="chest_nest" else Vector3.RIGHT
 ## North of the trestles.
 func parking() -> Vector3:return Vector3(-5.6,0,17.9)

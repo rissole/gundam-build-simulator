@@ -69,7 +69,8 @@ WAYS = {"ch-363": [0, .4, 0]}
 WOUND = {"ch-358": dict(rise=-.05, turns=4, at=[-.0175, -.0175], radius=.17), "ch-371": dict(rise=-.001, turns=.25, at=[-.017, -.017], radius=.15)}
 WIND_FIRST = {"ch-358": "Screw on the ring nut", "ch-371": "Turn the cover"}
 RELAYED = ["ch-351", "ch-352", "ch-353"]
-AIMS = {SHOE: [0, .06, 0], TRESTLE: [0, .94, 0]}
+# The spoke carrier lies deep between the webs: it is aimed at where their upper edges are.
+AIMS = {SHOE: [0, .06, 0], TRESTLE: [0, .94, 0], "ch-353": [0, .33, 0]}
 
 
 def ring(x, z, y0, y1, hole, at=0):
