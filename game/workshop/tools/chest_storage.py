@@ -29,6 +29,7 @@ def data():
     return json.loads((core_storage.ASSETS / "chest/chest-parts.json").read_text())
 
 
+COCKPIT_PINS = ["OR-050", "R-25", "D-16080", "D-20100"]
 HEAD_BANK = ["C-12030", "D-12030", "H-06012", "H-10100", "L-08020"]
 
 
@@ -54,6 +55,9 @@ def plan_with_eye():
         assert target[i] not in {p["part_id"] for p in data()["items"]}
         source[source.index(family)] = None
         target[i] = family
+    # Keep the four displaced wheel and floor fittings with their cockpit parts.
+    for family in COCKPIT_PINS:
+        source[source.index(family)] = None
     for bank in json.loads((core_storage.ASSETS / "head/drawers.json").read_text()):
         row = next(b for b in plan["bays"]["west"] if b["z"] == bank["z"])
         assert row["kind"] == bank["kind"]
@@ -93,6 +97,9 @@ def bays():
     low = out["west"][0][1]; at = json.loads(PLAN.read_text())["bays"]["west"][0]["families"].index("L-06012") - 1
     assert low[at] is None
     low[at] = "L-12016"
+    # The head occupies the bracket screw drawer.
+    screws = next(fs for side in out.values() for _, fs in side if "H-10060" in fs)
+    screws[screws.index("H-10060")] = None
     # N-24 shares the band drawer in aisle 2. Leave the planned duplicate front free.
     nut = next(fs for side in out.values() for _,fs in side if "N-24" in fs)
     nut[nut.index("N-24")] = None
@@ -151,6 +158,15 @@ def cockpit():
             column = columns.setdefault(z, (kind, [None]*len(core_storage.KINDS[kind][1])))
             if row["part_no"].lower() in data()["parts"]:
                 column[1][int(row["place_from"])-1] = row["part_no"]
+    drawers = columns[-8.25][1]
+    for i, family in enumerate(COCKPIT_PINS, 39):
+        assert drawers[i] is None
+        drawers[i] = family
+    # The hood fits beside the lid without opening the opposite aisle.
+    assert columns[-10.65][1][8] is None
+    columns[-10.65][1][8] = "CH-428"
+    assert drawers[43] is None
+    drawers[43] = "H-10060"
     return [columns[z] for z in sorted(columns, reverse=True) if z >= min(k for k, (_, fs) in columns.items() if any(fs))]
 
 
