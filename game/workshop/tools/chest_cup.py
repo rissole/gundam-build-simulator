@@ -79,6 +79,7 @@ def build(chest, steps, trip):
 
 
 ROOT_GOALS = {
+    "hublead": "Plug the hub motor lead into the junction box and motor.",
     "cable": "Thread the arm cable through the shaft and screw the junction box to the plate.",
     "boxbolts": "Drive two screws from below the turning plate and two through the lid.",
     "box": "Stand the lower lid and both end plates around the motor.",
@@ -109,6 +110,8 @@ def on_stand(chest, joint, steps):
                 if name == "cable" and family == "H-08020":
                     # Entry of the straight 160 mm wrench run above the clip.
                     slot["target"] = [.2455, round(chest["sources"][uid]["position"][1]-14.4, 4), .172]
+                if family == "CH-829":
+                    slot["target"] = [.2575,.175,.195]  # plug approach above the junction
                 if family == "CH-847":
                     slot["target"] = [.2575,0,0]  # shaft mouth
                 joint["slots"][uid] = slot

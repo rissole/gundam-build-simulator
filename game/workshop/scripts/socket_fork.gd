@@ -18,6 +18,10 @@ const PART = {"inner":"CH-807","feed":"CH-808","pump":"G-01","bolts":"CH-827-R",
 	"walk":"CH-818","push":"CH-827-R","swing":"CH-497"}
 const VERB = {"clamp":"Clamp","inner":"Tighten","feed":"Feed","pump":"Pump","bolts":"Tighten","spin":"Spin","stops":"Swing",
 	"walk":"Turn","secure":"Bolt","push":"Push","swing":"Press"}
+# A momentary brake test when the motor receives power. The pin stays in.
+const LEAD := "CH-829__001"
+var connected := false
+var pulse := 0.0
 var recipe := {}
 var made := 0
 var stroke := 0.0
@@ -120,10 +124,18 @@ func _show() -> void:
 	if not game.model.assemblies[MOTOR].parent.is_empty():
 		var motor: Node3D = game.runtime.node(MOTOR)
 		motor.transform = _pose("motor")
-		game.equipment.get_equipment("hub_drive").joint_turn(_angle(),_next()=="swing" and pressing)
+		game.equipment.get_equipment("hub_drive").joint_turn(_angle(),(_next()=="swing" and pressing) or pulse>0)
 
 func physics(_delta: float) -> void:
 	if recipe.is_empty():return
+	var powered := _on([LEAD],game.model)
+	if powered != connected:
+		connected = powered
+		pulse = .36 if powered else 0.0
+		_show()
+	if pulse>0:
+		pulse = maxf(0.0,pulse-_delta)
+		if pulse==0:_show()
 	var grip: Dictionary = game.desktop_input.dragged()
 	var held: bool = grip.get("controller")==self and grip.get("action")==_next()
 	if not held:gesture.clear()
@@ -266,6 +278,8 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 	return []
 
 func apply(data: Dictionary) -> void:
+	pulse = 0.0
+	connected = not recipe.is_empty() and _on([LEAD],game.model)
 	gesture.clear()
 	pressing = false
 	made = int(data.made)
