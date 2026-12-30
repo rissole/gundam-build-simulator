@@ -15,31 +15,17 @@ func deliver_core() -> bool:
 	var fixture=game.equipment.get_equipment("module_supports")
 	var crane=game.equipment.get_equipment("service_crane")
 	var guide=game.equipment.get_equipment("core_guide")
-	if not command(fixture,"template:core"):return false
-	if not command(crane,"task:core_store") or not command(crane,"go:source") or not command(crane,"down"):return false
-	supply_rig(crane,true)
-	if not command(crane,"up") or not command(crane,"go:receiver") or not command(crane,"down"):return false
-	expect(game.model.assemblies.core.location=="support:bulky_fixture","same prepared core reaches matched saddles")
-	# Clearing the shared fixture is independent of the downstream build order.
-	# Reacquire while both ends are still fitted, then return the same core to stock.
-	expect(crane.request("up").is_empty(),"occupied fixture permits supported return to storage")
-	crane.physics(.3);crane.request("stop")
-	expect(fixture.source_release>0 and fixture.source_release<1,"receiving clamps open only after crane takes weight for return")
-	if not command(crane,"resume") or not command(crane,"go:source") or not command(crane,"down"):return false
-	expect(game.model.assemblies.core.location=="support:core_store","shared fixture can clear back to the original storage support")
-	if not command(crane,"up") or not command(crane,"go:receiver") or not command(crane,"down"):return false
-	supply_rig(crane,false)
-	if not command(crane,"up") or not command(crane,"go:park"):return false
+	expect(game.model.milestone("power_core","built"),"the player's core is complete on the rig")
 	if not command(crane,"task:core") or not command(crane,"go:source") or not command(crane,"down"):return false
 	supply_rig(crane,true)
 	if not command(crane,"up"):return false
 	expect(crane.request("go:receiver").is_empty(),"rear core route starts through outboard bypass")
 	crane.physics(2.5);crane.request("stop")
 	if not command(crane,"resume") or not command(crane,"down"):return false
-	expect(guide.active and guide.travel==0 and game.model.assemblies.core.location=="support:crane_rigging","rear approach retains both-ended crane ownership")
+	expect(guide.active and guide.travel==0 and game.model.assemblies.power_core.location=="support:crane_rigging","rear approach retains both-ended crane ownership")
 	expect(not guide.rig_error("detach","core_front").is_empty(),"forward bridge cannot release before capture")
 	if not command(guide,"advance"):return false
-	expect(is_equal_approx(guide.travel,.85) and game.model.assemblies.core.location=="support:core_guide","captured guides take forward support at the authored stop")
+	expect(is_equal_approx(guide.travel,.85) and game.model.assemblies.power_core.location=="support:core_guide","captured guides take forward support at the authored stop")
 	expect(not guide.request("advance").is_empty(),"forward bridge blocks further insertion")
 	expect(guide.rig_error("detach","core_front").is_empty() and not guide.rig_error("detach","core_aft").is_empty(),"capture permits only the forward handoff")
 	end_state(crane,"core_front","held")
@@ -49,7 +35,7 @@ func deliver_core() -> bool:
 	expect(guide.rig>0 and guide.rig<1 and is_equal_approx(guide.travel,.85),"spreader folds above aft support before deep insertion")
 	guide.request("advance");guide.physics(2);guide.physics(1);guide.request("stop")
 	if not command(guide,"advance"):return false
-	expect(game.model.assemblies.core.parent=="chest","flange seating mounts the same core into the already mounted chest")
+	expect(game.model.assemblies.power_core.parent=="chest","flange seating mounts the same core into the already mounted chest")
 	expect(not guide.request("connection").is_empty(),"rear connection requires four captive bolts")
 	for i in range(4):
 		if not command(guide,"bolt:"+str(i)):return false
@@ -71,7 +57,7 @@ func deliver_core() -> bool:
 	end_state(crane,"core_front","attached")
 	guide.request("return");guide.physics(1);guide.request("stop")
 	if not command(guide,"return"):return false
-	expect(game.model.assemblies.core.location=="support:crane_rigging","both ends own the returned core outside the guides")
+	expect(game.model.assemblies.power_core.location=="support:crane_rigging","both ends own the returned core outside the guides")
 	# Repeat only the short supported insertion, preserving all physical stock.
 	if not command(guide,"advance"):return false
 	end_state(crane,"core_front","stowed")
@@ -86,6 +72,6 @@ func deliver_core() -> bool:
 
 func finish() -> void:
 	var passed=checks.all(func(check):return check.passed)
-	write_evidence("res://verification/core-delivery.json",{"scope":"mechanical rear route / captured handoff / captive retention / local correction; no walking or access review","checks":checks})
+	write_evidence("user://core-delivery.json",{"scope":"mechanical rear route / captured handoff / captive retention / local correction; no walking or access review","checks":checks})
 	print("CORE_DELIVERY ","PASS " if passed else "FAIL ",checks.size()," checks")
 	game.free();quit(0 if passed else 1)

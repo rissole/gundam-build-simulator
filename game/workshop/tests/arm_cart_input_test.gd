@@ -24,10 +24,24 @@ func run() -> void:
 	await walk_to(21.23,.43)
 	await walk_to(17.74,.43)
 	await barrier()
+	await first_lift()
+	if not mast.cart.docked():finish("ARM_CART_INPUT");return
+	await walk_to(21.19,-4.28)
+	await walk_to(21.12,-1.93)
+	await walk_to(22,-1.72)
+	await walk_to(23.29,-1.72)
+	cued(mast.cart.bar,"return")
+	await roll_cart(KEY_S,0)
+	expect(mast.cart.parked(),"back in bay")
+	cued(mast.guide.pieces[0],"insert0false")
+	game.save.delete(game.save.path)
+	finish("ARM_CART_INPUT")
+
+func first_lift() -> void:
 	await roll_cart(KEY_W,8.0)
 	await reload_mast("halfway")
 	await roll_cart(KEY_W,mast.Cart.END)
-	if not mast.cart.docked():finish("ARM_CART_INPUT");return
+	if not mast.cart.docked():return
 	await reload_mast("docked")
 	for hook in mast.cart.hooks:expect(is_zero_approx(hook.rotation.x),"hook in window")
 	for part in ["Rear_Trestle","Foot_Trestle"]:
@@ -71,16 +85,6 @@ func run() -> void:
 	expect(mast.cart.error()=="Lift the bone","cart remains locked")
 	await haul_to(3.0)
 	expect(mast.cart.bone.transform==mast.rig.head.transform,"upright")
-	await walk_to(21.19,-4.28)
-	await walk_to(21.12,-1.93)
-	await walk_to(22,-1.72)
-	await walk_to(23.29,-1.72)
-	cued(mast.cart.bar,"return")
-	await roll_cart(KEY_S,0)
-	expect(mast.cart.parked(),"back in bay")
-	cued(mast.guide.pieces[0],"insert0false")
-	game.save.delete(game.save.path)
-	finish("ARM_CART_INPUT")
 
 func roll_cart(key: Key, goal: float) -> void:
 	var cart = mast.cart

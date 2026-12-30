@@ -199,9 +199,16 @@ func stage_torso() -> void:
 	expect(game.model.transfer_supported_assembly("chest","chest_store","crane_rigging").is_empty(),"stage chest with declared crane ownership")
 	expect(game.model.install_supported("pelvis","chest","chest","crane_rigging").ok,"stage chest on the actual waist")
 	game.runtime.mount("pelvis","chest","chest");Staging.fill(game,"pelvis",game.runtime.definition("pelvis").milestones.chest_connected)
-	expect(game.model.transfer_supported_assembly("core","core_store","core_guide").is_empty(),"stage core on declared guide")
-	expect(game.model.install_supported("chest","core","core","core_guide").ok,"stage core in the actual chest")
-	game.runtime.mount("chest","core","core")
+	var build_core := preload("res://scripts/build_stages.gd").new(game)
+	var original: String = fixture.template
+	for chapter in ["core_shell","core_coils","core_door","core_heart","core_close"]:
+		var built: String = build_core.complete(chapter)
+		expect(built.is_empty(),chapter+" "+built)
+	expect(game.model.transfer_supported_assembly("power_core","core_saddles","core_guide").is_empty(),"stage core on declared guide")
+	expect(game.model.install_supported("chest","core","power_core","core_guide").ok,"stage core in the actual chest")
+	game.runtime.mount("chest","core","power_core")
+	fixture.template = original
+	fixture._pose()
 	expect(game.model.transfer_supported_assembly("backpack","backpack_store","crane_rigging").is_empty(),"stage backpack with crane support")
 	expect(game.model.install_supported("chest","backpack","backpack","crane_rigging").ok,"stage backpack on the actual chest hinge")
 	var hinge=game.equipment.get_equipment("backpack_hinge");var hs: Dictionary=hinge.capture()

@@ -85,6 +85,12 @@ func ride_shin() -> bool:
 	expect(crane.attached_count()==crane.required_ends and ride.controls_ui.is_open,"E at the magnet switch clamps the magnets on: "+str(crane.attached_count()))
 	await hold(KEY_SPACE,func():return ride.phase=="fly")
 	expect(ride.carrying(),"held Space lifts the shin off its rack: "+ride.blocked_reason)
+	await hold(KEY_C,func():return crane._waiting("shin") and crane.motion.is_empty())
+	expect(crane._waiting("shin") and crane.load_body.global_transform.is_equal_approx(crane.source_pose),"shin rests on the rack again")
+	expect(ride.request("magnets").is_empty() and ride.docked(),"release on the rack")
+	expect(ride.request("magnets").is_empty(),"engage again")
+	await hold(KEY_SPACE,func():return ride.phase=="fly")
+	expect(ride.carrying(),"lift the returned shin")
 	# Placed at the landing capture point: holding C lands it on the foot adapter.
 	ride.load_frame=crane.route[crane.route.size()-3];crane._refresh();await board()
 	expect(ride.in_landing_zone(),"the shin hangs in its landing zone")

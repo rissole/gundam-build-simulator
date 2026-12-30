@@ -26,7 +26,7 @@ const KNOWN := {
 ## the hip is on the gantry, when the galleries are put away (hip_rig.gd
 ## galleries_needed), so they are clear in their own stages.
 const HIP_GALLERIES := "the hip galleries stand there until the hip is on the gantry; put away by then"
-const KNOWN_HIP := ["core pickup","core_store seat","backpack_store seat","head_right pickup",
+const KNOWN_HIP := ["core pickup","backpack_store seat","head_right pickup",
 	"head_baseplate_to_fixture seat","head_right_to_fixture seat","head_top_to_fixture seat"]
 ## Trips judged only in their own stage: their world never matches the foot
 ## stage's. The right shin's pickup platform hangs over the left spar's rack,
@@ -56,7 +56,7 @@ const WAY_OPEN := {
 	"right_arm":"the gantry stands in the way here; clear where it flies",
 	"front_plate":"the lower gantry is shut here; its page opens it (leg_armour_gantry_test)",
 	"flange_1":CART,"axle_1":CART,"axle_2":CART,"base_1":CART,
-	"chest_store":JAWS,"core_store":JAWS,"backpack_store":JAWS,"head_baseplate_to_fixture":JAWS,
+	"chest_store":JAWS,"backpack_store":JAWS,"head_baseplate_to_fixture":JAWS,
 	"head_left_to_fixture":JAWS,"head_right_to_fixture":JAWS,"head_top_to_fixture":JAWS,
 }
 

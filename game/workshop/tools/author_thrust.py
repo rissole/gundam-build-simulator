@@ -241,7 +241,7 @@ def engine(reg, sources, parts):
                               + [ride("land", requires_state=dict(machine="service_crane", task=task, phase="arrived")), ride("release"), clear],
                    machine_scope=dict(service_crane=dict(task=task)), completed_by=dict(all=[done, clear["completed_by"]]),
                    diagram_views=view(planned["title"], [flange], [], {})),
-              dict(title="Joint plugs", goal="Set the fuel plug in the small hole and snap the spring ring in over it. Screw the power plug into the other.",
+              dict(title="Joint plugs", goal="Set the fuel plug in the small hole and snap the spring ring in over it. Fit the power plug and drive both screws.",
                    slots=joint, view="components", objectives=[dict(op="seat", slot="plug"), fit(ring), fit(plug), fit(*screws)],
                    diagram_views=view("Joint plugs", inside+joint[1:], [flange], {**{uid: .16 for uid in inside}, ring: .28, plug: .16, **{uid: .26 for uid in screws}})),
               dict(title="Air way", goal="Lay the round seal in its groove and stand the air way on it.", slots=[seal, air], view="components",
@@ -388,8 +388,6 @@ def generate():
         parts[kind] = reg["parts"][kind]
         if s["family"] in RENAMED:
             parts[kind] = dict(parts[kind], short_title=RENAMED[s["family"]], title=f'{s["family"]} · {RENAMED[s["family"]]}')
-    # By hand onto the axle block: the crane comes for the finished axle.
-    parts["bp-203"].update(carry="two-hand", carry_class="two_hand")
     for uid in list(sources):
         shaped = axle_solids(sources[uid]["family"], sources[uid]["position"])
         if shaped and sources[uid]["position"][0] > 0:

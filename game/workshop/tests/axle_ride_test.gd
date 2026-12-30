@@ -27,6 +27,15 @@ func on_magnets() -> void:pass
 func turned(task: String) -> bool:
 	var label := task+": "
 	await board()
+	# Straight up off its shoulder, held C stands it back there.
+	var home: Vector3 = crane.source_pose.origin
+	leads_to(ride,label)
+	await hold_key(KEY_C,func():return on_rests(home),900)
+	expect(on_rests(home) and crane.attached_count() == 4,label+"held C stands it back on the block: %s '%s' '%s'"%[crane.load_pose().origin,ride.blocked_reason,crane.blocked_reason])
+	await hold_key(KEY_SPACE,func():return ride.phase == "fly",1500)
+	expect(ride.carrying(),label+"and it lifts off again: "+ride.blocked_reason+crane.blocked_reason)
+	if not ride.carrying():return false
+	await board()
 	expect(head.over < 1.0 and not ride.ghost_ready or not head.turn_ready(),label+"it isn't ready to land upright")
 	await hold_key(KEY_SPACE,func():return head.turn_ready())
 	expect(head.turn_ready(),label+"high enough it can turn: "+head.kit_error("over",1))

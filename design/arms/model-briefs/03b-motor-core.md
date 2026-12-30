@@ -46,3 +46,7 @@ One 45° facet, 0.5 to 1: the outer rims of 121, 122, 123, 112 and the pillar's 
 **Pass:** the runner prints PASS for all ten, and `python3 models/arms/src/accept.py arms_motor_core 620` prints PASS.
 
 **Stop and report** when two numbers here or in `facts.txt` contradict each other, a check still fails after round three, the context passes 180k, or a fix needs a file other than `models/arms/src/arms_motor_core.py`. Save and write `CHECKPOINT.md` first. End as the chest's page says, in at most ten lines.
+
+## Installed contacts
+
+AR-108 takes 3,000 to preserve both tooth profiles and the bush. Use the listed 480 for the pillar bore on AR-109, 2,400 for the stator feet and tube seat on AR-112, and 1,800 for the fluted cup around the winding on AR-123. Keep the file limit above.

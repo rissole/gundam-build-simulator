@@ -42,6 +42,13 @@ func sync_crane(crane: WalkMachine) -> void:
 ## state: leave them as a full hold or the last knob drag does (`supplied`).
 func work_winder(walker: WalkMachine, owner: String, objective: Dictionary) -> void:
 	var winder = walker.real
+	if owner=="power_core":
+		for plug in winder.locked:
+			if (plug=="core_cap")!=(objective.command=="lock_cap"):continue
+			game.model.assemblies[plug].parent=owner
+			for lock in winder.locked[plug]:winder.supplied(plug,lock.knob)
+		walker.state.merge(winder.manual_state(),true)
+		return
 	var layer := str(objective.get("completed_by",{}).get("winding",""))
 	var slots: Array = [winder.coils[owner][layer]] if not layer.is_empty() else winder.locked[owner].map(func(lock):return lock.knob)
 	for sid in slots:winder.supplied(owner,sid)
@@ -62,6 +69,9 @@ func perform(owner: String, objective: Dictionary, crane: WalkMachine) -> void:
 	# effect ("unproven") must never enter the state reported by the walker:
 	# that would let the first pull tick both stands' untaken level stops.
 	var benches := {"chamber_build":"chambers","chamber_valve":"valves","mount_latch":"mounts","ring_catch":"rings","pump_drive":"pumps","band_handle":"bands","engine_crank":"engines","chamber_frames":"loads","engine_head":"loads","fuel_plug":"plugs","axle_nut":"axles","engine_frame":"engines"}
+	if machine_id=="core_controls":
+		walker.real.made[owner+":"+objective.completed_by.turned]=true
+		walker.state=walker.real.manual_state()
 	# A chamber's rings turned level for the crane are the frames' to prove (chamber_frames.gd).
 	if machine_id == "ring_catch" and effect_objective.command == "lift":
 		walker = game.equipment.get_equipment("chamber_frames");machine_id = "chamber_frames";effect_objective = {"command":"level"}
@@ -109,6 +119,7 @@ func run() -> void:
 	machine(preload("res://scripts/backpack_hinge.gd"),"backpack_hinge")
 	machine(preload("res://scripts/hip_rig.gd"),"hip_rig").real.spec = game.leg_content.equipment.hip_rig
 	for side in ["left","right"]:machine(preload("res://scripts/shoulder_support.gd"),side+"_shoulder")
+	machine(preload("res://scripts/core_controls.gd"),"core_controls")
 	var winder := machine(preload("res://scripts/coil_winder.gd"),"coil_winder")
 	for build in game.model.assemblies:winder.real._read_definition(build,game.runtime.definition(build).get("slots",{}))
 	var rings := machine(preload("res://scripts/ring_catch.gd"),"ring_catch")

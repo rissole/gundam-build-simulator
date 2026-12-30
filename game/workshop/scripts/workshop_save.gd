@@ -51,9 +51,10 @@ func snapshot() -> Dictionary:
 	var steady: Variant = game.equipment.steady_player
 	var player: Transform3D = steady if steady is Transform3D else game.player.global_transform
 	var rope = game.equipment.get_equipment("rope_access")
-	# The chest lift is saved where it is, and so is who rides it.
+	# The chest lift and the crane are saved where they are, and so is who rides them.
 	var lift = game.equipment.get_equipment("chest_lift")
-	if (rope!=null and rope.attached()) or (lift!=null and lift.rider()!=null):player = game.player.global_transform
+	var crane = game.equipment.get_equipment("service_crane")
+	if (rope!=null and rope.attached()) or (lift!=null and lift.rider()!=null) or (crane!=null and crane.ride!=null and crane.ride.rider()!=null):player = game.player.global_transform
 	return {"format":FORMAT,"model":normalised_model(),"equipment":_equipment_snapshot(),"standing":game.components.standing(),
 		"player":[player.origin.x,player.origin.y,player.origin.z,player.basis.get_euler().y,game.camera.rotation.x],
 		"given":_given_rows()}
@@ -193,7 +194,11 @@ func _check(data: Variant) -> String:
 	var fresh: Dictionary = _equipment_snapshot()
 	if data.equipment.has("arm_mast"):
 		if not Mast.valid(data.equipment.arm_mast):return "arm mast position"
-		fresh.arm_mast = Mast.HOME
+		fresh.arm_mast = Mast.HOME.duplicate()
+		if data.equipment.arm_mast.has("bone"):fresh.arm_mast.bone = Mast.Bone.HOME
+		if data.equipment.arm_mast.has("motor"):fresh.arm_mast.motor = Mast.Motor.HOME
+		if data.equipment.arm_mast.has("ring"):fresh.arm_mast.ring = Mast.Ring.HOME
+		if data.equipment.arm_mast.has("job"):fresh.arm_mast.job = Mast.Frame.FRAME_HOME if data.equipment.arm_mast.job.has("frame") else Mast.Elbow.HOME
 		if not data.equipment.has("hand_bench"):data.equipment.hand_bench = Bench.HOME.duplicate()
 		if not Bench.valid(data.equipment.hand_bench):return "hand bench position"
 		fresh.hand_bench = Bench.HOME
