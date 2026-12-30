@@ -57,13 +57,33 @@ func fit(resume: bool) -> bool:
 	if j.book()=="arm_rams" and j.lifting():
 		var saved_stroke: float = j.stroke
 		var side := int(j.step>=27)
+		var faces := PackedVector3Array()
+		for i in 46:
+			if i not in [43,45]:faces.append_array(j.rows[side*46+i].mesh.mesh.get_faces())
+		var load_mesh := TriangleMesh.new()
+		load_mesh.create_from_faces(faces)
 		for k in 101:
 			j.stroke = .01*k
 			j.follow()
 			var sling: Vector3 = j.straps[side].to_global(j.PICKUP)
 			var rope: Node3D = j.mast.build.rope
+			var local: Transform3D = j.rows[side*46].mesh.global_transform.affine_inverse()
+			for box in [j.mast.build.head,j.mast.build.jib.get_child(0)]:
+				var bounds: AABB = box.get_aabb()
+				var t: Transform3D = local*box.global_transform
+				for edge in 8:
+					for bit in [1,2,4]:
+						if edge&bit:continue
+						expect(not load_mesh.intersect_segment(t*bounds.get_endpoint(edge),t*bounds.get_endpoint(edge+bit)),"ram clear of "+box.name+" "+str(k))
+			for line in [rope,j.return_line]:
+				if not line.visible:continue
+				var t: Transform3D = local*line.global_transform
+				for i in 8:
+					var rim := Vector3.RIGHT.rotated(Vector3.UP,TAU*i/8)*.012
+					expect(not load_mesh.intersect_segment(t*rim,t*(rim+Vector3.DOWN)),"ram clear of fall "+str(k))
 			var tip := rope.to_global(Vector3.DOWN)
 			if j.return_line.visible:
+				expect(tip.distance_to(j.SHEAVE)<.001,"fall seated on fixed guide")
 				expect(tip.distance_to(j.return_line.global_position)<.001,"continuous fall over beam")
 				tip = j.return_line.to_global(Vector3.DOWN)
 			expect(tip.distance_to(sling)<.001,"sling supported "+str(k))

@@ -14,6 +14,7 @@ var straps := []
 var stays := []
 var return_line: MeshInstance3D
 var blocked := false
+const SHEAVE = Vector3(23.18,3.19,-6.08)
 const PICKUP = Vector3(0,.235,.58)
 var frame := Node3D.new()
 var links := Node3D.new()
@@ -96,16 +97,23 @@ func setup(owner_mast: Node) -> void:
 			rest.box(Transform3D(rot,Vector3(side*.084,-.0949,z)),Vector3(.135,.026,.086),"ochre")
 	block = rest.commit(self,"RamBlocks")
 	block.position = BENCH
+	var guide_block := Shape.new()
+	var axle := SHEAVE+Vector3.DOWN*.072
+	guide_block.rod(axle+Vector3.FORWARD*.50,axle+Vector3.FORWARD*.028,.019,"steel")
+	for z in [-.028,.028]:
+		guide_block.rod(axle+Vector3.BACK*(z-.006),axle+Vector3.BACK*(z+.006),.085,"ochre",24)
+	guide_block.rod(axle+Vector3.FORWARD*.022,axle+Vector3.BACK*.022,.06,"steel",24)
+	guide_block.commit(self,"BeamSheave")
 	var pulley := Shape.new()
 	pulley.rod(Vector3.ZERO,Vector3.DOWN,.012,"steel")
 	return_line = pulley.commit(self,"ReevedFall")
 	for side in 2:
 		var rig := Shape.new()
 		for z in [.46,.72]:
-			for x in [-.125,.125]:
-				rig.rod(Vector3(x,-.125,z),Vector3(x,.125,z),.011,"rubber")
-				rig.rod(Vector3(x,.125,z),PICKUP,.011,"rubber")
-			rig.rod(Vector3(-.125,-.125,z),Vector3(.125,-.125,z),.011,"rubber")
+			for x in [-.1237,.1237]:
+				rig.rod(Vector3(x,-.1237,z),Vector3(x,.1237,z),.011,"rubber")
+				rig.rod(Vector3(x,.1237,z),PICKUP,.011,"rubber")
+			rig.rod(Vector3(-.1237,-.1237,z),Vector3(.1237,-.1237,z),.011,"rubber")
 		straps.append(rig.commit(self,"RamSling"))
 		var stay := Shape.new()
 		stay.rod(Vector3.ZERO,Vector3.DOWN,.009,"steel")
@@ -213,7 +221,8 @@ func jack_pose() -> void:
 		pair[1].hide()
 	cart.fixtures(5)
 	return_line.hide()
-	mast.build.rope.rotation.z = 0
+	mast.build.rope.rotation = Vector3.ZERO
+	mast.build.rope.scale = Vector3.ONE
 	mast.build._jog(Vector3(19.35,2.19,-2.75))
 	for i in 2:
 		var u := progress(5 if step<SPAN else 32)
@@ -237,12 +246,11 @@ func jack_pose() -> void:
 			var down := Basis(Quaternion(Vector3.DOWN,line.normalized()))
 			stays[side].global_transform = Transform3D(down.scaled_local(Vector3(1,line.length(),1)),anchor)
 
-# The outside lift turns the fall over the rear crossbeam before closing
-# on the fork. A straight line from the trolley would cut the first barrel.
-func guide_at(end: Vector3) -> Vector3:
-	if step<53:return end
-	var f := smoothstep(.67,.77,stroke) if step==53 else 1.0
-	return end.lerp(Vector3(23.59,3.005,-6.58),f)
+func guide_at(end: Vector3, u := -1.0) -> Vector3:
+	if u<0:u = stroke
+	if lifting():return SHEAVE if u>=.60 else end
+	if step>26 and not (step==32 and held):return SHEAVE
+	return end
 
 func jib(tip: Vector3) -> void:
 	var end := guide_at(tip)
@@ -252,13 +260,20 @@ func jib(tip: Vector3) -> void:
 		var down := Basis(Quaternion(Vector3.DOWN,line.normalized()))
 		return_line.global_transform = Transform3D(down.scaled_local(Vector3(1,line.length(),1)),end)
 	var rig = mast.build
-	rig._jog(end)
-	var extra := maxf(0,rig.head.position.x-2.48)
-	rig.head.position.x -= extra
-	rig.rope.position.x = rig.head.position.x
-	var height: float = rig.jib.position.y-end.y
-	rig.rope.rotation.z = atan2(extra,height)
-	rig.rope.scale.y = Vector2(extra,height).length()
+	var hook := hook_at(end)
+	rig._jog(hook)
+	var fall := end-hook
+	rig.rope.global_transform = Transform3D(Basis(Quaternion(Vector3.DOWN,fall.normalized())).scaled_local(Vector3(1,fall.length(),1)),hook)
+
+func hook_at(end: Vector3) -> Vector3:
+	var base := Vector3(19.6,2.55,-2.75)
+	var r := Vector3(end.x,base.y,end.z)-base
+	if r.length()<=2.48:return base+r
+	var yoke := r.limit_length(2.48)
+	if end.x<21.5:
+		var x := lerpf(r.x,yoke.x,smoothstep(2.45,2.75,-r.z))
+		yoke = Vector3(x,0,-sqrt(2.48*2.48-x*x))
+	return base+yoke
 
 func strap(side: int, t: Transform3D) -> void:
 	straps[side].global_transform = t*bench().affine_inverse()*Transform3D(Basis.IDENTITY,BENCH)
@@ -271,14 +286,16 @@ func hoist(side: int, u: float) -> Transform3D:
 	var b := target*pivot
 	var lane := -5.53 if side==0 else -5.835
 	var lift := Vector3(a.x,2.09,a.z)
-	var clear := Vector3(20.85,2.09,a.z)
-	var turn := Vector3(20.85,2.15,-5.51)
+	var clear := Vector3(20.85,1.62,a.z)
+	var turn := Vector3(20.85,1.62,-5.51)
 	var across := Vector3(b.x,2.24,-5.51)
 	var p := a.lerp(lift,smoothstep(0,.13,u)).lerp(clear,smoothstep(.13,.27,u))
-	p = p.lerp(turn,smoothstep(.27,.46,u)).lerp(across,smoothstep(.46,.75,u))
+	p = p.lerp(turn,smoothstep(.27,.46,u))
+	p = p.lerp(Vector3(22.0 if side==0 else 22.84,2.24,-5.51),smoothstep(.46,.59,u))
+	p = p.lerp(across,smoothstep(.61,.75,u))
 	p.z = lerpf(p.z,lane,smoothstep(22.6,22.84,p.x))
 	p = p.lerp(Vector3(b.x,b.y,lane),smoothstep(.75,.82,u)).lerp(b,smoothstep(.82,1,u))
-	var basis := start.basis.slerp(target.basis,smoothstep(.29,.45,u))
+	var basis := start.basis.slerp(target.basis,smoothstep(.29,.414,u))
 	return Transform3D(basis,p-basis*pivot)
 
 func follow() -> void:
@@ -362,16 +379,15 @@ func obstructed(u: float) -> bool:
 	if line[0].distance_to(line[1])<.47:return true
 	var lift := pose*bench().affine_inverse()*Transform3D(Basis.IDENTITY,BENCH)
 	var tip := lift*PICKUP
-	var base := Vector3(19.6,2.55,-2.75)
-	var bend_at := guide_at(tip)
-	var hook := base+(Vector3(bend_at.x,base.y,bend_at.z)-base).limit_length(2.48)
+	var bend_at := guide_at(tip,u)
+	var hook := hook_at(bend_at)
 	line = Geometry3D.get_closest_points_between_segments(feet,eye,tip,bend_at)
 	if line[0].distance_to(line[1])<.30:return true
 	line = Geometry3D.get_closest_points_between_segments(feet,eye,bend_at,hook)
 	if line[0].distance_to(line[1])<.30:return true
 	for z in [.46,.72]:
-		for x in [-.125,.125]:
-			line = Geometry3D.get_closest_points_between_segments(feet,eye,tip,lift*Vector3(x,.125,z))
+		for x in [-.1237,.1237]:
+			line = Geometry3D.get_closest_points_between_segments(feet,eye,tip,lift*Vector3(x,.1237,z))
 			if line[0].distance_to(line[1])<.30:return true
 	return false
 
