@@ -3,7 +3,7 @@
 **Paused on purpose.** User, 31 December 2026: "i still want the chest and power core prioritised on the robot before the head", and "make sure checkpointing is clear and another agent can pick up the head later". Start here; you need no other history.
 Free lanes go to the chest until the chest is on the robot. Then this page is the next work.
 
-## State (31 December, 8:50 AEDT)
+## State (31 December, 9:50 AEDT)
 
 113 pages in all: `design/head/parts/build.csv`. One row, one page.
 
@@ -13,7 +13,7 @@ Free lanes go to the chest until the chest is on the robot. Then this page is th
 | 10 to 22 | Head signal box | In main |
 | 23 to 38 | Robot's eye | In main |
 | 39 to 49 | Head arms, first part | In main |
-| 50 to 58 | Head arms, top | Reviewed "merge"; joined on `swarm/chest-sockets`, waits for that branch's red tests (JN2) |
+| 50 to 58 | Head arms, top | In main (merge 68) |
 | 59 to 69 | Range finder | In main |
 | 70 to 79 | Head skull | Built, commit `e1d165557` on `swarm/head-bowl`; review: merge after two fixes, see [RVH5-handoff.md](RVH5-handoff.md); look accepted by the lead from four pictures of the running game |
 | 80 to 85 | Second eye | Built, `d0fc345f7` on `swarm/head-bowl`; not reviewed |

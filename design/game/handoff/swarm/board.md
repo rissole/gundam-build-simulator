@@ -5,7 +5,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## Current shift
 
-**State of 31 December, 5:35 AEDT.** Main is at **merge 67 `bfe74112a`**. Since merge 54: 55 the chest's shoulder beam, 56 the booster's main valve, the chamber turnover and the robot finger, 57 **the power core, built from its own 770 pieces and craned into the robot**, 58 the arm's bone with three motors, roll ring, elbow and forearm frame on the mast, 59 the booster's axles and thrust frame, 60 the chest's top frame, covers and lifting posts, 61 the pilot's seat and pedals, 62 **the left arm up to its powered wrist** (ten stages) with the booster's cross beams and base plate, 63 **the first booster engine, closed on its cart** (three stages), 64 **the left hand**: palm, four fingers, thumb and first grip; the left arm is whole on the mast, 65 **the neck box, the shoulder motor and the shoulder joint**, 66 **the head's stand, frame and signal box**, 67 **the finished neck on the chest**. Each was green in its full run and its long build test on the merged state, and reviewed. **The web build is still `471837d8`** (28 Dec): a new one drops old saves, so the user decides when.
+**State of 31 December, 9:50 AEDT.** Main is at **merge 68 `b96952166`**. Since merge 54: 55 the chest's shoulder beam, 56 the booster's main valve, the chamber turnover and the robot finger, 57 **the power core, built from its own 770 pieces and craned into the robot**, 58 the arm's bone with three motors, roll ring, elbow and forearm frame on the mast, 59 the booster's axles and thrust frame, 60 the chest's top frame, covers and lifting posts, 61 the pilot's seat and pedals, 62 **the left arm up to its powered wrist** (ten stages) with the booster's cross beams and base plate, 63 **the first booster engine, closed on its cart** (three stages), 64 **the left hand**: palm, four fingers, thumb and first grip; the left arm is whole on the mast, 65 **the neck box, the shoulder motor and the shoulder joint**, 66 **the head's stand, frame and signal box**, 67 **the finished neck on the chest**, 68 **the shoulder cup, the head's arms and top**, tests in 24 parts. Each was green in its full run and its long build test on the merged state, and reviewed. **The web build is still `471837d8`** (28 Dec): a new one drops old saves, so the user decides when.
 
 **Priority (user, 31 Dec): "i still want the chest and power core prioritised on the robot before the head".** Free lanes go to the chest, in the order of `design/torso/chest/direction.md`; the head after. **The head is paused with its own pickup page: [HEAD-resume.md](HEAD-resume.md).**
 
@@ -19,10 +19,10 @@ An Astra lead does its whole packet alone and commits on its own branch: `bin/as
 | --- | --- | --- |
 | HS11, Astra | `HS1`, `swarm/head-bowl` | Last head packet: pages 70 to 98 made right and green for main; then the head pauses ([HEAD-resume.md](HEAD-resume.md)) |
 | IN1, Astra | `JT1`, `swarm/chest-intakes` | Chest intakes, two alike, on the bench (28 pages) |
-| CK1, Astra | `CK1`, `swarm/cockpit` | Cockpit wheels (12 pages) and floor (14) |
+| Cockpit | branch `swarm/cockpit`, `e37a324a3` | Wheels (12 pages) and floor (14) built, in review (RVK3); then main |
 | JT3, Astra | `JT1`, `swarm/JT1` | Every test case under 100 s, fair shares; the clearance test with its 61 known contacts; `join_branch.py` |
 | DK4, Astra | `CP6`, `swarm/chest-dock` | Core dock: cables and cage (1 to 17) built, cables fixed; the cage's two review findings, then rails, shutter and gauge (18 to 28 of 37) |
-| JN2, Astra | `CS1`, `swarm/chest-sockets` | Shoulder cup, head's arms and top, split tests: joined; full run complete with 13 red cases, being repaired; then the rest of the shoulder sockets |
+| SK1, Astra | `CK1`, `swarm/shoulder-sockets` | Shoulder sockets, pages 13 to 41, then the second side |
 | Second engine, Astra (free) | from main | Starts once the lanes below are down to two; `BPI5-handoff.md`. First settle: the one engine cart is taken by engine 1 and no page moves it off; seals OR-080 and BP-230 overlap their faces |
 
 **Merge rule (user, 30 Dec: "yes"):** a batch that only adds build stages merges on its review plus the affected tests: the cases `run_review.py` picks for its diff, its own new cases, and the shared ones that keep going red (storage, shelf aim, stage picker, manual order, objectives, completion, smoke, `runner_contracts`), started with `gh workflow run tests.yml --ref BRANCH -f only="..."`. Main then gets the full run and the long tests twice a day, about 8:00 and 20:00; a red there goes ahead of everything else. A batch that changes shared controls, the crane, the floor hoist, targeting, guidance or saves still waits for its own green full run and long tests.
@@ -31,7 +31,7 @@ An Astra lead does its whole packet alone and commits on its own branch: `bin/as
 
 **Claude's limit (user, 30 Dec): stop at 90% of the week.** `~/.local/share/christmas-swarm/claude.json` holds the reading; it was 77% on 30 Dec, 22:58, and resets on 4 Jan at 21:00. No Claude builder runs any more.
 
-**Next into main:** the shoulder cup, the head's top and the test tools, joined. Join two ready branches before testing where they conflict: one full run then proves both. GitHub does one full run at a time (about 20 to 60 minutes, 18 parts and 5 of the geometry review); a new push cancels the branch's running one.
+**Next into main:** core dock cables and cage, the cockpit's wheels and floor, the head to page 98; in the order they turn green.
 
 **Queued by the user, 31 Dec: [cables from a coil](CABLES-task.md)** (click both ends, a physical cable trails between). Not now; before the next new cable pages.
 
@@ -83,7 +83,7 @@ Free worktree: `A4` (merged; keep the two untracked mast pictures). Private, nev
 | --- | --- | --- |
 | Left leg | All steps, with the front thigh plate | |
 | Right leg | Short build | L9 waits until the user has played the left leg |
-| Chest | Base, four cockpit mounts, ribs and spine, shoulder beam, top frame, covers and lifting posts, the finished neck, shoulder motor and joint; the pilot's seat and pedals on the benches. On the robot: still a block | The cup on `swarm/chest-sockets`; the rest modelled in `assets/chest/rest/` ([how to add a page](CM1-handoff.md)) |
+| Chest | Base, four cockpit mounts, ribs and spine, shoulder beam, top frame, covers and lifting posts, the finished neck, shoulder motor and joint; the pilot's seat and pedals on the benches. On the robot: still a block | The cup is in main; sockets, dock, cockpit and intakes on their branches; the rest modelled in `assets/chest/rest/` ([how to add a page](CM1-handoff.md)) |
 | Waist | All steps, with real models | |
 | Boosters and backpack | Bands and pumps; both chambers with rings, jacket, liner, injectors, air casing, engine pipes, main valve and turnover; the first engine closed on its cart. On the robot: the old compact pack | The second engine, then both on the backpack; remaining models on `swarm/M7`; 348 pages designed |
 | Arms | At the mast: the whole left arm with its hand; one finger on its bench. On the robot: old delivery, blocks | The arm onto the robot (rows 435 on), pauldrons designed; the right arm |
