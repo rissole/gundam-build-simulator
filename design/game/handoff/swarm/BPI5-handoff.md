@@ -143,6 +143,9 @@ Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645
 - **The six flange screws** belong to the chamber. `chamber.json` gives them moves of their own (`engine.on`), and `engine_frame.gd` works them once the chamber hangs on that engine: the landing pushes all six up 12 mm, held E winds each in. The barrel halves wait for them (`engine.waits`).
 - The barrel halves stand on their rims in the beam rack (`engine_stands.py BAYS`) and are pushed in 0.30 m. The seam pins slide down 0.42 m.
 - Saves `booster_hung`, `booster_landed`, `booster_met`; tests `joined_ride_test`, `flange_screws_test`, `barrel_test`, cue cases `cue_booster_engine_chamber_1` and `_2`.
+- A `seat` row that hand work follows on the same page needs its own `completed_by` (author_thrust.py, page t13), or the page goes back to it as soon as the crane leaves for its next trip.
+- The game saves the landed chamber's screws up even when it is saved before its first tick there (`engine_frame.gd capture`).
+- Proven locally, 30 Dec: joined_ride 49, flange_screws 30, barrel 67, service_ride 35, chamber_ports 20, crane_ride_clearance 136, manual_walk 863, manual_completion 58, both cue walks (22 and 12 objectives, 15 saves loaded). Not on GitHub yet.
 - **Open:** OR-080 overlaps BP-130 and BP-185 by 1.3 mm in the models (both port faces lie flat on each other).
 
 ## The first engine's covers: t16 to t18
