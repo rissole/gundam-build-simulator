@@ -60,7 +60,7 @@ func setup(workshop: Node) -> void:
 	# Keep a single obstacle as the fork folds and the spindle rotates.
 	for part in [wheel,spindle,screws]+arms+jaws:
 		var solid := CollisionShape3D.new()
-		solid.shape = part.mesh.create_convex_shape()
+		solid.shape = part.mesh.create_trimesh_shape() if part in arms or part in jaws else part.mesh.create_convex_shape()
 		fixed.add_child(solid)
 		moving_solids[part] = solid
 	visible = false

@@ -45,7 +45,9 @@ func build_range(first: int, last: int) -> void:
 func floors(point: Vector3) -> Array:
 	var result := []
 	for side in [-1,1]:
-		for z in [-.32,-.24,-.16]:result.append(CENTER+Vector3(.96*side,.04,z))
+		for z in [-1.38,-1.15,-.98,-.84,-.69,-.5,-.39,-.32,-.24,-.16]:
+			result.append(CENTER+Vector3(.96*side,.04,z))
+			result.append(CENTER+Vector3(1.19*side,.04,z))
 	for i in 12:
 		var feet := CENTER+Vector3.BACK.rotated(Vector3.UP,i*TAU/12)*1.07+Vector3.UP*.04
 		if absf(feet.x-CENTER.x)>.5 or feet.z>CENTER.z:result.append(feet)
