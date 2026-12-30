@@ -14,6 +14,7 @@ U = cos(radians(ANGLE))
 V = sin(radians(ANGLE))
 GOALS = [
     ("Ring half", "Lower the ring half onto the timbers and slide the bronze liner in from the open side."),
+    ("Joint key", "Fit the key and tighten the three screws from the open side."),
 ]
 
 
@@ -63,6 +64,10 @@ def build(chest,steps,trip):
                     slot = dict(accepts=kind,label=label,pose_source=uid,requires=before)
                     if kind=="ch-842":
                         slot["target"] = local(0,.308,.195)
+                    if n==1:
+                        # The wrench comes in along the open joint face.
+                        a = .43 if kind!="h-08020" else (.348 if uid==lot[0] else -.348)
+                        slot["target"] = local(a,-.018,.11 if kind=="h-08020" else .17)
                     slots[uid] = slot
                 rows.append(dict(op="fit",slots=lot))
                 before = lot
