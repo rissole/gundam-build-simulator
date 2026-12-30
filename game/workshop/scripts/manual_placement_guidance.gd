@@ -575,6 +575,8 @@ func _trip() -> Array[Dictionary]:
 		candidates.append_array(_build_sources(hand_builds))
 		var nearest := _nearest(candidates,eye,"hands")
 		if not nearest.is_empty():found.append(nearest)
+	# A part hanging on the hoist goes to its place first; pocket parts wait until it is home.
+	if heavy.get("floor_hoist",[]).any(func(sid):return not game.equipment.get_equipment("floor_hoist").piece_for(owner,sid).is_empty()):return found
 	for kind in _pocket_fetch(pocket_need,pocket_current,fits_now):
 		var nearest := _nearest(_part_sources(kind),eye,kind)
 		if not nearest.is_empty():found.append(nearest)

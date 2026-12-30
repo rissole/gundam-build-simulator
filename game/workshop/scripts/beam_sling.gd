@@ -5,6 +5,7 @@ extends Node3D
 ## the beam's middle.
 const RigKit = preload("res://scripts/rig_kit.gd")
 const Line = preload("res://scripts/service_crane.gd")
+const Straps = preload("res://scripts/load_straps.gd")
 const MODEL := "lifting_bar"
 ## The bar's top, and the crane's own spreader over it.
 const BAR := 1.90
@@ -14,16 +15,13 @@ const MAGNET := .045
 ## Where the straps leave their chains, off the bar's middle, and what they go round: y0, y1, z0, z1 of the beam there.
 const STRAP_AT := Vector3(.5,-1.15,0)
 const ROUND := [-.215,.225,-.2,.21]
-const WIDE := .05
-const THICK := .006
 ## With nothing in them they hang doubled, this long. Seconds to go round.
 const FOLDED := .3
 const WRAP_SECONDS := .7
-const SEGMENTS := 8
 
 var stands: Node
 var bar: Node3D
-var straps: MultiMeshInstance3D
+var straps: Straps
 ## 0 folded, 1 round the beam.
 var wrapped := 0.0
 
@@ -31,11 +29,7 @@ func setup(participant: Node) -> void:
 	stands = participant;top_level = true;name = "BeamSling"
 	bar = Node3D.new();bar.name = "LiftingBar";add_child(bar)
 	RigKit.add(bar,MODEL,["Bar","Chain_L","Chain_R"],RigKit.at(MODEL,"Bar"))
-	straps = MultiMeshInstance3D.new();straps.name = "Straps"
-	straps.multimesh = MultiMesh.new();straps.multimesh.transform_format = MultiMesh.TRANSFORM_3D
-	straps.multimesh.mesh = BoxMesh.new();straps.multimesh.instance_count = 2*SEGMENTS
-	straps.material_override = stands.game.material(Color("c9952c"),.92)
-	add_child(straps)
+	straps = Straps.new();straps.setup(stands.game,2);add_child(straps)
 	visible = false
 	_watch_crane.call_deferred()
 
@@ -62,25 +56,13 @@ func solids(frame: Transform3D) -> Array[Dictionary]:
 		var end := _strap_end(top,side)
 		result.append(Line.line_solid(end+Vector3.UP,end,.07))
 		var way := _round(end,frame)
-		for i in range(1,way.size()):result.append(Line.line_solid(way[i-1],way[i],THICK*2))
+		for i in range(1,way.size()):result.append(Line.line_solid(way[i-1],way[i],Straps.THICK*2))
 	return result
 
 ## The strap's way from its end down one side, under the beam and up again.
 func _round(end: Vector3, frame: Transform3D) -> PackedVector3Array:
-	var flat := PackedVector2Array([Vector2(end.z,end.y)])
-	for at in [[ROUND[0],ROUND[2]],[ROUND[1],ROUND[2]],[ROUND[1],ROUND[3]],[ROUND[0],ROUND[3]]]:
-		var corner := frame*Vector3(0,at[0],at[1])
-		flat.append(Vector2(corner.z,corner.y))
-	# Convex and closed: turned so that it begins where the strap hangs.
-	var hull := Geometry2D.convex_hull(flat);hull.remove_at(hull.size()-1)
-	var first := 0
-	for i in hull.size():
-		if hull[i].y > hull[first].y:first = i
-	var result := PackedVector3Array()
-	for i in hull.size()+1:
-		var at := hull[(first+i)%hull.size()]
-		result.append(Vector3(end.x,at.y,at.x))
-	return result
+	var corners := [[ROUND[0],ROUND[2]],[ROUND[1],ROUND[2]],[ROUND[1],ROUND[3]],[ROUND[0],ROUND[3]]].map(func(at):return frame*Vector3(0,at[0],at[1]))
+	return Straps.round_section(end,corners,func(at):return Vector2(at.z,at.y),func(at):return Vector3(end.x,at.y,at.x))
 
 # Drawing --------------------------------------------------------------------
 func _taken() -> bool:
@@ -106,24 +88,7 @@ func _draw(top: Vector3) -> void:
 	for side in 2:
 		var end := _strap_end(top,side*2-1)
 		var way := _round(end,frame) if wrapped > 0 else PackedVector3Array([end,end+Vector3.DOWN*FOLDED])
-		_lay(way,_length(way)*(wrapped if wrapped > 0 else 1.0),side)
-
-static func _length(way: PackedVector3Array) -> float:
-	var sum := 0.0
-	for i in range(1,way.size()):sum += way[i-1].distance_to(way[i])
-	return sum
-
-## The first `length` metres of the way as flat pieces, the rest unseen.
-func _lay(way: PackedVector3Array, length: float, side: int) -> void:
-	for i in SEGMENTS:
-		var piece := Transform3D(Basis.from_scale(Vector3.ZERO),way[0])
-		if i+1 < way.size() and length > .001:
-			var along := way[i+1]-way[i];var long := minf(length,along.length())
-			if long > .001:
-				var up := along.normalized()
-				piece = Transform3D(Basis(Vector3.RIGHT*WIDE,up*(long+THICK),Vector3.RIGHT.cross(up)*THICK),way[i]+up*long/2)
-			length -= long
-		straps.multimesh.set_instance_transform(side*SEGMENTS+i,piece)
+		straps.lay(side,way,Vector3.RIGHT,Straps.length(way)*(wrapped if wrapped > 0 else 1.0))
 
 ## The straps go round when the crane takes the beam, and fall away when it lets go.
 func step(delta: float) -> void:

@@ -48,7 +48,7 @@ Everything is at the workbench until page 16.
 | 11 | Underside cover | Turn | Cover, a quarter turn; then the seal, pressed from below into the step round its edge; rubber bush in the spoke's top | Two lugs | Shut from below |
 | 12 | Earth strap | Bolts | Copper strap, rear wall to foot, both screws from behind | The first screw | A copper bridge |
 | 13 | Front key | Press | Yellow key into the spoke, two M8 | A snug slot | The head's way on is clear |
-| 14 | Cable line (test) | Pull | A line, foot to spoke top | | It comes out at the top |
+| 14 | ~~Cable line (test)~~ | | Left out of the game (30 Dec 2026), as page 18 of [the skeleton](skeleton.md): the pull comes with the real cable, page 1 of [the core dock](dock.md) | | |
 | 15 | Window | Bolts | Seal, cover, four M8 | The first screw | The last opening shuts |
 | 16 | Over to the lift | Crane | The whole neck, straight down | Its key in the beam's slot | |
 | 17 | Neck on | Bolts | Four M24 with washers, from behind | The crane, until the last one is tight: the neck's weight hangs in front of the beam | It lets go, and the skeleton has a neck |

@@ -117,7 +117,8 @@ ROUTINE = (
     'chest_base_trolley_input_test',  # The chest base's keel and flange floors from their shelves over the parts trolley into the base by real input.
     'chest_base_legs_input_test',  # The chest base's hand-built leg pages, from the feet's pins to the tie rods, by real input.
     'chest_base_track_input_test',  # The chest base's hand-built track pages, from the arms to the rails, by real input.
-    'chest_base_stops_input_test',
+    'chest_base_stops_input_test',  # The rails' screws and the wheel stops.
+    'chest_base_bearers_input_test',  # The bearers under the planks.
     'chest_base_beams_input_test',  # The chest base's track beams from their shelf over the parts trolley onto the hoist's hook and down onto the arms by real input.
     'chest_base_deck_input_test',  # The chest base's hand-built floor pages over the player's head, from the side floors to the kerb screws, by real input.
     'chest_base_down_input_test',  # The finished chest base lowered by hand with the lift, walked on, its last pages from above, and up again with the player on it.
@@ -158,8 +159,10 @@ ROUTINE = (
     'mount_latch_test',  # The rest of the first mount: the cap shuts the slide, the ring pulled and pushed, the cone refused until then, saved open, the test stud pressed in, lifted and freed.
     'swap_hands_mount_test',  # The finished cockpit mount with something in the hands: refused, cut short or used up, each saved and loaded.
     'mount_deck_test',  # Finished mounts carried to the chest's lowered floor and screwed down; the second one swapped on the stand; saved.
-    'chest_ribs_crane_input_test',  # The header's halves, the rear forks and the spine foot flown from row A onto the lowered chest; the lift held down while the magnets hang in a load.
+    'chest_ribs_crane_input_test',  # The header's halves flown from row A onto the lowered chest; the lift held down while the magnets hang in a load.
+    'chest_forks_crane_input_test',  # Both rear forks and the spine's foot flown from row A onto the lowered chest.
     'chest_ribs_hoist_input_test',  # Rib feet from the shelf over the trolley onto the hoist and in from beside the pit; the pit's edge refused.
+    'chest_hoist_deck_input_test',  # A rib foot hooked on the trolley's deck: full hands, a save and Unhook leave it there.
     'chest_knees_hoist_input_test',  # The rib knees by the same way.
     'chest_spine_hoist_input_test',  # The spine's head by the same way, and the crane's hook over the lift in the hoist's way.
     'chest_ribs_trolley_input_test',  # The rib channels and both sides of the spine from their shelves over the trolley into place beside the pit.
@@ -167,10 +170,27 @@ ROUTINE = (
     'chest_spine_hand_input_test',  # The same for the chest's spine, with its rungs.
     'chest_stands_input_test',  # The floor stands by their pedal: up and down, everybody and every machine off the pads first, held while the beam lies on them; saved.
     'chest_beam_crane_input_test',  # The beam channel onto the raised stands, the finished beam off them in its two straps onto the chest, both front ribs.
-    'chest_beam_hoist_input_test',  # Shoulder blocks and neck pad into the beam on its stands, by the floor hoist.
+    'chest_beam_hoist_input_test',  # Both shoulder blocks into the beam on its stands, by the floor hoist.
+    'chest_beam_pad_input_test',  # The neck pad down into it, by the floor hoist.
     'chest_beam_back_input_test',  # Both back plates against the beam on the chest, by the floor hoist.
-    'chest_beam_rails_input_test',  # Both backpack rails over the beam on the chest, by the floor hoist.
-    'chest_beam_hand_input_test',  # Every pin, web, wedge, cap and screw of the shoulder beam by hand, on the stands and on the chest; saved.
+    'chest_beam_rails_input_test',  # The first backpack rail over the beam on the chest, by the floor hoist.
+    'chest_beam_second_rail_input_test',  # The second backpack rail by the floor hoist, out of its tight corner and over the shoulder beam.
+    'chest_frame_crane_input_test',  # Both band floors from rack A onto the ribs' ledges.
+    'chest_bands_crane_input_test',  # Both top bands from the rack onto the raised floor stands, and finished over onto the ribs.
+    'chest_rail_crane_input_test',  # The finished front rail from the floor stands down onto both bands.
+    'chest_frame_hoist_input_test',  # The front lifting brackets in one strap, down on the floor and up again, swung into the bands' slots; saved.
+    'chest_rear_hoist_input_test',  # The rear pair, from behind the chest.
+    'chest_rail_hoist_input_test',  # Both front rail halves off the trolley's side rack in two straps, pushed together on the floor stands; saved.
+    'chest_frame_hand_input_test',  # Both top bands by hand on the stands, their pins on the chest, the brackets' screws; saved.
+    'chest_rail_hand_input_test',  # The front rail's screws and risers on the floor stands, and its pins on the bands, by hand; saved.
+    'chest_posts_input_test',  # The front lifting posts from rack A into their brackets, let go and screwed in from the floor; saved halfway.
+    'chest_rear_posts_input_test',  # The rear pair of lifting posts.
+    'chest_pads_hoist_input_test',  # Both upper backpack pads off the trolley onto their keys, by the floor hoist; saved.
+    'chest_covers_trolley_input_test',  # Both rail covers off the parts trolley into place.
+    'chest_covers_hand_input_test',  # Rib covers, rail blocks, rail covers and lower pads, every piece by hand.
+    'chest_lids_hand_input_test',  # The upper pads' keys, the posts' washers, nuts and pins, column plates and header lids by hand; saved.
+    'chest_beam_hand_input_test',  # Every pin, web and screw of the shoulder beam on its stands by hand; saved.
+    'chest_beam_fixings_input_test',  # Every wedge, cap, pin and screw round the shoulder beam on the chest by hand; saved.
     'chest_base_ledges_input_test',  # The chest base's hand-built spine and ledge pages, from the spine nuts to the ledge pins, by real input.
     'chest_base_spine_input_test',  # The chest base's spine blocks and heads flown from the chest rack down over the tie rods, and its front floor, by real input.
     'chest_base_hand_input_test',  # The chest base's hand-built pages by real input: every piece from its shelf into its place on the raised chest lift.
@@ -551,12 +571,15 @@ STAGED = {
     'chest_base_hand_input_test': 'chest_base',
     'chest_base_track_input_test': 'chest_base',
     'chest_base_stops_input_test': 'chest_base',
+    'chest_base_bearers_input_test': 'chest_base',
     'chest_base_beams_input_test': 'chest_base',
     'chest_base_deck_input_test': 'chest_base',
     'chest_base_down_input_test': 'chest_base',
     'mount_deck_test': 'chest_mounts',
     'chest_ribs_crane_input_test': 'chest_ribs',
+    'chest_forks_crane_input_test': 'chest_ribs',
     'chest_ribs_hoist_input_test': 'chest_ribs',
+    'chest_hoist_deck_input_test': 'chest_ribs',
     'chest_knees_hoist_input_test': 'chest_ribs',
     'chest_spine_hoist_input_test': 'chest_ribs',
     'chest_ribs_trolley_input_test': 'chest_ribs',
@@ -565,9 +588,26 @@ STAGED = {
     'chest_stands_input_test': 'chest_beam',
     'chest_beam_crane_input_test': 'chest_beam',
     'chest_beam_hoist_input_test': 'chest_beam',
+    'chest_beam_pad_input_test': 'chest_beam',
     'chest_beam_back_input_test': 'chest_beam',
     'chest_beam_rails_input_test': 'chest_beam',
+    'chest_beam_second_rail_input_test': 'chest_beam',
     'chest_beam_hand_input_test': 'chest_beam',
+    'chest_beam_fixings_input_test': 'chest_beam',
+    'chest_frame_crane_input_test': 'chest_frame',
+    'chest_bands_crane_input_test': 'chest_frame',
+    'chest_rail_crane_input_test': 'chest_frame',
+    'chest_frame_hoist_input_test': 'chest_frame',
+    'chest_rear_hoist_input_test': 'chest_frame',
+    'chest_rail_hoist_input_test': 'chest_frame',
+    'chest_frame_hand_input_test': 'chest_frame',
+    'chest_rail_hand_input_test': 'chest_frame',
+    'chest_posts_input_test': 'chest_covers',
+    'chest_rear_posts_input_test': 'chest_covers',
+    'chest_pads_hoist_input_test': 'chest_covers',
+    'chest_covers_trolley_input_test': 'chest_covers',
+    'chest_covers_hand_input_test': 'chest_covers',
+    'chest_lids_hand_input_test': 'chest_covers',
     'swap_hands_mount_test': 'chest_mounts',
     "eye_start_test": "head_eye",
     "eye_bench_test": "head_sensors",
@@ -812,7 +852,8 @@ CUE_WALKS = {
     'cue_chest_base_floor_2': 'chest_base_floor:10:9999',
     'cue_chest_mounts_1': 'chest_mounts:1:8',
     'cue_chest_mounts_2': 'chest_mounts:9:16',
-    'cue_chest_mounts_3': 'chest_mounts:17:9999',
+    'cue_chest_mounts_3': 'chest_mounts:17:24',
+    'cue_chest_mounts_4': 'chest_mounts:25:9999',
     "cue_finger_1": "arm_finger:1:4",
     "cue_finger_2": "arm_finger:5:8",
     "cue_finger_3": "arm_finger:9:9999",
@@ -824,8 +865,14 @@ CUE_WALKS = {
     "cue_head_range_4": "head_range:9:10",
     "cue_head_range_3": "head_range:5:8",
     "cue_head_range_2": "head_range:2:4",
-    'cue_chest_ribs': 'chest_ribs',
-    'cue_chest_beam': 'chest_beam',
+    'cue_chest_ribs_1': 'chest_ribs:1:5',
+    'cue_chest_ribs_2': 'chest_ribs:6:9999',
+    'cue_chest_beam_1': 'chest_beam:1:7',
+    'cue_chest_beam_2': 'chest_beam:8:9999',
+    'cue_chest_frame_1': 'chest_frame:1:4',
+    'cue_chest_frame_2': 'chest_frame:5:9999',
+    'cue_chest_covers_1': 'chest_covers:1:6',
+    'cue_chest_covers_2': 'chest_covers:7:9999',
     'cue_core_shell': 'core_shell:1:6',
     'cue_core_shell_beds': 'core_shell:7:11',
     'cue_core_shell_panel': 'core_shell:12:15',
