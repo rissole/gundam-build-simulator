@@ -1,7 +1,8 @@
 extends WorkshopEquipment
 ## Stand S. The web lies arm side up. The front-to-back shaft turns
 ## the fork and its load as one. The plate can also turn on the web.
-const Shape = preload("res://scripts/rig_kit_shape.gd")
+const Kit = preload("res://scripts/rig_kit.gd")
+const MODEL = "socket_stand"
 const Copy = preload("res://scripts/finished_copy.gd")
 const ID = "chest_turn"
 const MOTOR = "chest_hub_motor"
@@ -21,10 +22,11 @@ var recipe := {}
 var made := 0
 var stroke := 0.0
 var wheel: MeshInstance3D
-var fork: MeshInstance3D
+var spindle: MeshInstance3D
+var arms: Array[MeshInstance3D] = []
 var screws: MeshInstance3D
 var fixed: StaticBody3D
-var jaw: MeshInstance3D
+var jaws: Array[MeshInstance3D] = []
 var body: Node3D
 
 
@@ -38,45 +40,20 @@ func setup(workshop: Node) -> void:
 	position = CENTER
 	fixed = StaticBody3D.new()
 	add_child(fixed)
-	var frame := Shape.new()
+	Kit.add(fixed,MODEL,"Pedestal")
 	for pair in [[Vector3(0,-1.04,-.43),Vector3(1.2,.12,1.85)],[Vector3(0,-.46,-1.17),Vector3(.36,1.04,.3)]]:
 		var solid := CollisionShape3D.new()
 		solid.shape = BoxShape3D.new()
 		solid.shape.size = pair[1]
 		solid.position = pair[0]
 		fixed.add_child(solid)
-		frame.box(Transform3D(Basis.IDENTITY,pair[0]),pair[1],"slate")
-	frame.rod(Vector3.FORWARD*1.36,Vector3.FORWARD*1.01,.21,"deep_slate",24)
-	frame.rod(Vector3.FORWARD*1.46,Vector3.FORWARD*.91,.075,"steel",24)
-	frame.commit(fixed,"Pedestal")
-	var hand := Shape.new()
-	for i in 32:
-		var a := Vector3.RIGHT.rotated(Vector3.BACK,i*TAU/32)*.235
-		var b := Vector3.RIGHT.rotated(Vector3.BACK,(i+1)*TAU/32)*.235
-		hand.rod(a,b,.018,"yellow")
-		if i%8==0:hand.rod(Vector3.ZERO,a,.014,"steel")
-	hand.rod(Vector3.RIGHT*.235,Vector3(.235,0,-.10),.018,"gunmetal")
-	wheel = hand.commit(self,"HandWheel")
-	wheel.position = Vector3.FORWARD*1.445
-	var arms := Shape.new()
-	var clamps := Shape.new()
-	for side in [-1,1]:
-		arms.box(Transform3D(Basis.IDENTITY,Vector3(.20*side,-.045,-.946)),Vector3(.44,.12,.075),"slate")
-		arms.box(Transform3D(Basis.IDENTITY,Vector3(.413*side,-.04,-.703)),Vector3(.07,.10,.545),"slate")
-		for z in [-.67,-.485]:
-			arms.box(Transform3D(Basis.IDENTITY,Vector3(side*.365,-.040,z)),Vector3(.15,.055,.083),"steel")
-			arms.box(Transform3D(Basis.IDENTITY,Vector3(side*.413,.042,z)),Vector3(.06,.12,.065),"slate")
-			clamps.box(Transform3D(Basis.IDENTITY,Vector3(side*.365,.0325,z)),Vector3(.15,.04,.065),"yellow")
-			clamps.rod(Vector3(side*.413,.03,z),Vector3(side*.413,.13,z),.022,"steel")
-	fork = arms.commit(self,"SocketFork")
-	jaw = clamps.commit(self,"Clamps")
-	var hold := Shape.new()
-	hold.box(Transform3D(Basis.IDENTITY,Vector3(0,-.0725,-.89)),Vector3(.44,.18,.06),"slate")
-	for x in [-.15,.15]:
-		for y in [-.12,-.025]:
-			hold.rod(Vector3(x,y,-.97),Vector3(x,y,-.855),.012,"steel")
-			hold.rod(Vector3(x,y,-.99),Vector3(x,y,-.96),.024,"yellow",6)
-	screws = hold.commit(self,"HeadBolts")
+	wheel = Kit.add(self,MODEL,"HandWheel",Kit.at(MODEL,"HandWheel"))
+	spindle = Kit.add(self,MODEL,"Spindle")
+	screws = Kit.add(spindle,MODEL,"HeadBolts")
+	for side in ["L","R"]:
+		var arm := Kit.add(spindle,MODEL,"Fork"+side)
+		arms.append(arm)
+		jaws.append(Kit.add(arm,MODEL,"Jaw"+side))
 	visible = false
 	fixed.collision_layer = 0
 	_show()
@@ -112,11 +89,18 @@ func _show() -> void:
 	var pivot := Basis(Vector3.BACK,PI*roll)
 	var secure := 1.0 if _done("secure") else (stroke if _next()=="secure" else 0.0)
 	var close := 1.0 if _done("clamp") else stroke
-	fork.visible = secure<1
-	jaw.visible = fork.visible
-	fork.transform = Transform3D(pivot,Vector3.ZERO)
-	jaw.transform = fork.transform.translated_local(Vector3.UP*.06*(1.0-close))
-	screws.transform = fork.transform.translated_local(Vector3.FORWARD*.045*(1-secure))
+	# Seat all four bolts before releasing the pads. Each arm then
+	# swings clear around its own pin, staying attached to the crosshead.
+	spindle.basis = pivot
+	screws.position = Vector3.FORWARD*.05*(1.0-minf(secure*2,1.0))
+	var lift := maxf(1.0-close,clampf((secure-.5)*8,0,1))
+	var fold := clampf((secure-.625)/.375,0,1)
+	for i in 2:
+		var side := 2*i-1
+		var pin := Vector3(side*.31,0,-.965)
+		var turn := Basis(Vector3.UP,side*PI*.5*fold)
+		arms[i].transform = Transform3D(turn,pin-turn*pin)
+		jaws[i].position = Vector3.UP*.06*lift
 	body.global_transform = Transform3D(pivot*UP,CENTER)
 	for mesh in body.get_children():
 		var sid := str(mesh.get_meta("slot_id",""))
@@ -146,12 +130,12 @@ func controls() -> Array[Dictionary]:
 		node = wheel
 		point = wheel.global_position+Vector3.UP*.235
 	elif key=="clamp":
-		node = jaw
-		point = jaw.global_transform*Vector3(.35,.05,-.485)
+		node = jaws[1]
+		point = node.global_transform*Vector3(.207,.0525,-.485)
 		title = "Fork clamps"
 	elif key=="secure":
 		node = screws
-		point = screws.global_transform*Vector3(.15,-.12,-.97)
+		point = screws.global_transform*Vector3(.13,-.1175,-1.026)
 		title = "Tongue bolts"
 	else:
 		var owner := MOTOR if key=="swing" else ID
