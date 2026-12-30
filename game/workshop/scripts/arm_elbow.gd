@@ -70,7 +70,7 @@ func read_parts(file: String) -> void:
 			var a := points[f[0]]
 			var n := (points[f[2]]-a).cross(points[f[1]]-a).normalized()
 			for j in f:
-				shape.tool.set_normal(Motor.rounded(n,around[points[j]]))
+				shape.tool.set_normal(Motor.rounded(n,around[points[j]],j))
 				shape.tool.add_vertex(points[j])
 		r.erase("faces")
 		r.erase("points")
