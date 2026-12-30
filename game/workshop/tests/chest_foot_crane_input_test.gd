@@ -61,6 +61,9 @@ func fasten(sid: String) -> void:
 	await frames(4)
 	var lit: Array=game.manual_placement_guidance.placements().map(func(row):return row.get("sid",""))
 	expect(sid in lit or lit.any(func(one):return game.model.slot_definition(BASE,one).accepts==kind),"with it its place glows: %s %s"%[sid,lit])
+	game.player.global_position=PlayerDriver.on_pad(crane);await frames(6)
+	var cue: Node=game.manual_control_guidance
+	expect((cue.marked==crane.console_node and cue.leading)==(load_id=="chest_foot"),sid+": only work from above sends the player back up")
 	var point: Vector3=game.components.slot_point(BASE,sid);var seen:=false;var told: Array=[]
 	for feet: Vector3 in stands_for(point):
 		game.player.global_position=feet;game.player.velocity=Vector3.ZERO;await frames(4)

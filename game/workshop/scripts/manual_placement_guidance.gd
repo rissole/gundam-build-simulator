@@ -826,7 +826,8 @@ func update() -> void:
 	for each in places:
 		if not offered.is_empty() and each["for"].get("owner","") == offered.get("owner") and each["for"].get("sid","") == offered.get("sid"):place = Marker.take(each,_marked,eye)
 	var controls = game.get("manual_control_guidance")
-	var on := "" if is_instance_valid(controls) and controls.leading else _arrow_on(place)
+	if is_instance_valid(controls) and controls.leading:return
+	var on := _arrow_on(place)
 	if on == "work":_stands().mark_work(cue_marker,place["for"].owner,"part")
 	elif on == "place":
 		if not place.has("box"):

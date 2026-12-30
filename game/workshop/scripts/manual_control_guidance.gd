@@ -145,6 +145,11 @@ func asked_entries() -> Array:
 	if objective.is_empty() or fetching():return []
 	if not is_instance_valid(machine):
 		var hoist = game.equipment.get_equipment("floor_hoist") if objective.get("op","")=="fit" else null
+		if objective.get("op") == "fit":
+			var lift = game.equipment.get_equipment("chest_lift")
+			if lift != null and objective_owner == lift.BASE:
+				var way: Array = lift.platform_for(objective_owner,game.manual_placement_guidance.placements())
+				if not way.is_empty():return way
 		return hoist.next_controls() if hoist!=null else []
 	var asked: Array = machine.manual_control_entries(objective)
 	asked.append_array(_performing_entries())

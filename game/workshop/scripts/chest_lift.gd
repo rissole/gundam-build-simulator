@@ -166,6 +166,21 @@ func seat_holds(_uid: String = "") -> bool:
 	var crane := _crane()
 	return crane == null or crane.ride == null or bool(crane.ride.spec.get("routes",{}).get(crane.task,{}).get("seat_holds",true))
 
+## A fastener driven from above on a high, crane-held load needs the rider's deck.
+## Side pins are worked from the floor. Keep the stock cue until a part fits.
+func platform_for(owner: String, places: Array) -> Array:
+	if owner != BASE or places.is_empty():return []
+	var crane := _crane()
+	if crane == null or crane.ride == null or crane.attached_count() == 0 or crane.load_owner != BASE or not crane._installed() or crane.ride.rider() != null:return []
+	for place in places:
+		if place.get("owner") != BASE or not place.has("sid"):return []
+		var sid: String = place.sid
+		var offset: Array = game.model.slot_definition(BASE,sid).get("target_offset",[0,0,0])
+		if offset[1] <= 0 or game.components.slot_point(BASE,sid).y <= preload("res://scripts/player_controller.gd").EYE:return []
+	var entries: Array = crane.console_entries()
+	for entry in entries:entry.leads = true
+	return entries
+
 func _body(body: PhysicsBody3D, title: String) -> PhysicsBody3D:
 	body.name = title;body.collision_layer = PhysicsLayers.WORLD;body.collision_mask = 0
 	if body is AnimatableBody3D:body.sync_to_physics = false
