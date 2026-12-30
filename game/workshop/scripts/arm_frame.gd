@@ -107,6 +107,19 @@ func stock(r: Dictionary) -> Transform3D:
 	if bounds.size.x<.13:p += Vector3(-.19+.11*(r.slot%4),0,.12-.19*floori(r.slot/4.0))
 	return Transform3D(b,p-bounds.get_center())
 
+# Guide the castings by hand for the last span beyond the end of the
+# boom. Keep the trolley on its rail and incline the fall to the load.
+func guide_hoist(p: Vector3) -> void:
+	var rig = mast.build
+	rig._jog(p)
+	var reach: float = rig.head.position.x
+	var overhang := maxf(0,reach-2.48)
+	rig.head.position.x -= overhang
+	rig.rope.position.x = rig.head.position.x
+	var drop: float = rig.jib.position.y-p.y
+	rig.rope.rotation.z = atan2(overhang,drop)
+	rig.rope.scale.y = Vector2(overhang,drop).length()
+
 func jack_pose() -> void:
 	for pair in mast.ring.pads:
 		pair[0].hide()
@@ -121,11 +134,11 @@ func jack_pose() -> void:
 	for i in 2:
 		clamps[i].visible = step>39+i and step<42
 		clamps[i].global_position = seated(rows[82+i])*rows[82+i].at
-	if step in [7,8,9] or step>=16 and step!=37:
-		mast.build._jog(Vector3(19.35,2.19,-2.75))
-	if step==15:mast.build._jog(seated(rows[30])*rows[30].at)
+	if step!=15 and (step==ops.size() or not supported(current())):
+		guide_hoist(Vector3(19.35,2.19,-2.75))
+	if step==15:guide_hoist(seated(rows[30])*rows[30].at)
 	if step<ops.size() and supported(current()) and not held:
-		mast.build._jog(stock(current())*current().at)
+		guide_hoist(stock(current())*current().at)
 
 # At the end of the cart the bar leaves 118 mm in front of the face.
 # Pick up at the limit of the jib, traverse clear of the dowels, then close.
@@ -149,12 +162,12 @@ func motion(r: Dictionary, u: float) -> Transform3D:
 		var start := stock(r)
 		var landing := target.translated(end_jack(u).origin-target*r.at)
 		if u>=.5:
-			mast.build._jog(Vector3(19.35,2.19,-2.75))
+			guide_hoist(Vector3(19.35,2.19,-2.75))
 			return landing
-		var top := start.translated(Vector3.UP*(1.96-(start*r.at).y))
-		var over := landing.translated(Vector3.UP*(1.96-(landing*r.at).y))
+		var top := start.translated(Vector3.UP*(1.93-(start*r.at).y))
+		var over := landing.translated(Vector3.UP*(1.93-(landing*r.at).y))
 		var pose := start.interpolate_with(top,smoothstep(0,.1,u)).interpolate_with(over,smoothstep(.1,.3,u)).interpolate_with(landing,smoothstep(.3,.5,u))
-		mast.build._jog(pose*r.at)
+		guide_hoist(pose*r.at)
 		return pose
 	if not supported(r):
 		if ops[step].verb=="Press":u = smoothstep(0,.98,u)
@@ -170,7 +183,7 @@ func motion(r: Dictionary, u: float) -> Transform3D:
 	elif u<.6:pose = high.interpolate_with(across,(u-.2)*2.5)
 	elif u<.8:pose = across.interpolate_with(b,(u-.6)*5)
 	else:pose = b.interpolate_with(t,(u-.8)*5)
-	mast.build._jog(pose*r.at)
+	guide_hoist(pose*r.at)
 	return pose
 
 func stop() -> float:

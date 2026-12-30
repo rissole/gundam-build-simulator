@@ -6637,3 +6637,9 @@ New text includes the picker title and summary, the 26 page titles and goals in
 [the manual](../../game/workshop/assets/manual-chapters.json), insert and ledger names,
 Key, Lower, Clamp, Seal, Seat, Draw, Latch, Drive, Bond, Tap and Snap. The other
 actions reuse the elbow verbs. No player verdict yet.
+
+AL4 wording pass for the new pages. The elbow summary and Lower bone change
+Jack → Raise, both torque goals and Arm bolts change Torque → Tighten, and
+Isolation contacts changes Crimp → Use the crimper. Cart inserts changes Key →
+Lock, both pipe pages change Grease → Fit the greased seals, Two dry leads
+changes Draw → Pull, and Trunk sockets changes Bond → Apply adhesive and seat.

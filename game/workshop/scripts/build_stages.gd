@@ -292,8 +292,8 @@ func complete(stage: String) -> String:
 	if not errors.is_empty():return stage+": "+"; ".join(errors)
 	match stage:
 		"orientation":return _orientation()
-		"arm_frame":return "" if _equipment("arm_mast").guide.cue=="inserts" else "Set up the frame cart"
-		"arm_elbow":return "" if _equipment("arm_mast").guide.cue=="jack" else "Set up the elbow"
+		"arm_frame":return _arm_ready("arm_frame","inserts")
+		"arm_elbow":return _arm_ready("arm_elbow","jack")
 		"arm_ring":return _ring_ready()
 		"arm_bone":return _bone_ready()
 		"arm_mast":return _mast_ready()
@@ -342,6 +342,14 @@ func complete(stage: String) -> String:
 	return stage+": No completion is defined for the last stage."
 
 ## The standalone mast stages supply no robot delivery work.
+func _arm_ready(stage: String, cue: String) -> String:
+	var mast = _equipment("arm_mast")
+	if mast==null or mast.job==null or mast.job.book()!=stage or mast.guide.cue!=cue:
+		return "Set up the frame cart" if stage=="arm_frame" else "Set up the elbow"
+	if mast.height!=4.5 or mast.ring.step!=mast.Ring.END:return "Raise the mast"
+	if not mast.cart.parked():return "Park the cart"
+	return mast.blocked_reason
+
 func _ring_ready() -> String:
 	var mast = _equipment("arm_mast")
 	if mast.ring==null or not mast.motor.done() or mast.guide.cue!="pad":return "Set up the roll ring"

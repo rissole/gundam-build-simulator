@@ -75,6 +75,11 @@ func run() -> void:
 		if mast.job.step==2:
 			for pad in mast.ring.pads:
 				expect(absf(pad[1].global_position.y+.014-2.74)<.001,"plate supported")
+				var pad_box: AABB = pad[1].global_transform*pad[1].get_aabb()
+				for i in range(1,9):
+					var screw: Vector3 = mast.cart.bone.global_transform*mast.job.rows[i].at
+					screw.y = pad_box.get_center().y
+					expect(not pad_box.grow(.014).has_point(screw),"driver clears split pad "+str(i))
 		if mast.job.step==6:expect(not mast.job.lift.visible,"jack released")
 	expect(mast.job.step==18,"both wheels fixed")
 	if mast.job.step==18:

@@ -276,7 +276,7 @@
       "group": "arms",
       "standalone": true,
       "modules": [],
-      "you_do": "Jack the lower bone into the roll plate and fit both fixed gears."
+      "you_do": "Raise the lower bone to the roll plate and fit both fixed gears."
     },
     {
       "id": "arm_frame",
