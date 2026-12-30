@@ -34,14 +34,22 @@ class RunnerTests(unittest.TestCase):
         """Orientation has its own manual and tests (orientation_test); `complete` has no pages."""
         walked = {walk.split(':')[0] for walk in CUE_WALKS.values()}
         self.assertEqual(set(runner.stage_order()) - {'orientation', 'complete'}, walked)
+        # Count a partitioned page once only after proving exact coverage
+        # of its objective indices, with no overlaps or gaps.
+        walks = [walk.split(':') for walk in CUE_WALKS.values()]
+        split = [fields for fields in walks if len(fields) > 4]
+        frame = json.loads((TOOLS.parent/'assets/head/eye-build.json').read_text())['assemblies']['head_frame']
+        self.assertEqual([row[:4] for row in split], [['head_skull', '8', '8', 'head_skull_p8']]*2)
+        self.assertEqual([i for row in split for i in range(int(row[4]), int(row[5]))],
+                         list(range(len(frame['manual'][49]['objectives']))))
         for stage in walked:
-            parts = [walk.split(':')[1:3] for walk in CUE_WALKS.values() if walk.split(':')[0] == stage]
+            parts = [row[1:3] for row in walks if row[0] == stage and row not in split[1:]]
             if parts != [[]]:
                 ends = sorted((int(start), int(end)) for start, end in parts)
                 self.assertEqual([start for start, _ in ends], [1] + [end + 1 for _, end in ends[:-1]], stage)
                 self.assertGreaterEqual(ends[-1][1], 9999, stage)
         for walk in CUE_WALKS.values():
-            for state in walk.split(':')[3:]:
+            for state in walk.split(':')[3:4]:
                 self.assertEqual(runner.recipe_bases().get(state), walk.split(':')[0], walk)
 
     def test_diagnostics_require_names_and_cannot_enter_routine(self):
