@@ -503,11 +503,28 @@ func hold(owner: String, sid: String, state: String) -> void:
 	# With the hands full its place is drawn, whatever the trip still fetches for the pockets.
 	if goals.any(func(goal):return goal.get("sid","")==sid) and (not game.model.hands_occupied() or _place_drawn(game.slot_pose(owner,sid).origin)):seen.place="lit"
 	else:fault(at,state,"holding %s, its place %s is not lit: '%s'"%[kind,sid,game.components.placement_error(owner,sid,game.components.selected_uid(game.selected_kind))])
+	_deck_return(at,state,owner,sid)
 	_t("placements",t);t=Time.get_ticks_usec()
 	_green(at,state,func(target):return target.get("type","")=="component" and target.get("owner","")==owner and target.get("sid","")==sid,game.components.slot_point(owner,sid),kind+" at "+sid)
 	_t("green",t);t=Time.get_ticks_usec()
 	put_back()
 	_t("put_back",t)
+
+## A green stand on a suspended deck is only useful if the player can find
+## the way back from stock. Probe from the floor before trying synthetic stands.
+func _deck_return(at: Dictionary, state: String, owner: String, sid: String) -> void:
+	var crane: Node=game.equipment.get_equipment("service_crane")
+	if crane==null or crane.ride==null or crane.attached_count()==0 or crane.load_owner!=owner or not crane._installed():return
+	var point: Vector3=game.components.slot_point(owner,sid)
+	if point.y<=EYE or crane.ride._deck_world().y<=.3 or game.model.slot_definition(owner,sid).get("target_offset",[0,0,0])[1]<=0:return
+	var feet: Vector3=game.player.global_position
+	var was: Transform3D=game.camera.global_transform
+	game.player.global_position=preload("res://tests/kit/player_driver.gd").on_pad(crane)
+	_eye(game.player.global_position+Vector3.UP*EYE,crane.console_hand.global_position)
+	game.target={};game.manual_cue_marker.clear();guide.update();place.update()
+	if not guide.leading or guide.marked!=crane.console_node or not _glows(crane.console_node):
+		fault(at,state,sid+": no lit way back to the crane deck from the floor")
+	game.player.global_position=feet;_camera(was)
 
 ## A part too heavy for the hands, on the parts trolley beside the work: its place glows and some
 ## stand takes it.
