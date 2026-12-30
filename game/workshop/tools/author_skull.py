@@ -11,6 +11,7 @@ GRIPS = {
     "103": (1.052, .72, .045),
     "102": (.98, 1.13, .045),
     "101": (1.022, 1.37, .045),
+    "221": (.32, 1.3, -.967),
 }
 
 
@@ -96,5 +97,10 @@ def dress(page, ids, stock, homes, seat, action, slots, commands, objectives):
             commands[slots[uid]["stroke"]].update(pick=[.978*(-1 if side else 1), 1.18, .045],
                                                   release=studs[1], lock=slots[studs[1]]["stroke"])
 
+    elif page == "skull_brow":
+        offer(ids[0], "Slide the brow", [0, 0, -.24])
+        commands[slots[ids[0]]["stroke"]].update(pick=[.34, 1.475, -.968], release=ids[3])
+        fasten(ids[2:])
+        fasten(ids[1:2])
     assert sorted(order) == sorted(ids)
     return order
