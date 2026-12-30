@@ -190,6 +190,14 @@ func _check(data: Variant) -> String:
 	# Without it, a build that stood still gets a place found for it.
 	var standing: Variant = data.get("standing",{})
 	if not standing is Dictionary or not standing.values().all(PoseCodec.valid_pose):return "standing builds"
+	# Before pickup the old stock cartridge has no player work. Retire
+	# only that unused item. Never silently discard a load in transit.
+	var builds: Variant = data.model.get("assemblies")
+	if builds is Dictionary and builds.has("core") and builds.core is Dictionary and builds.core.get("location")=="support:core_store":
+		builds.erase("core")
+		var crane: Variant = data.equipment.get("service_crane")
+		if crane is Dictionary and crane.get("task")=="core_store" and crane.get("station")=="park" and crane.get("motion")=="" and crane.get("ride")=={}:
+			crane.task = "core"
 	var fresh: Dictionary = _equipment_snapshot()
 	if data.equipment.has("arm_mast"):
 		if not Mast.valid(data.equipment.arm_mast):return "arm mast position"
@@ -204,6 +212,7 @@ func _check(data: Variant) -> String:
 	if not data.equipment.has("service_crane") and fresh.has("service_crane"):data.equipment.service_crane = fresh.service_crane
 	if not data.equipment.has("parts_trolley") and fresh.has("parts_trolley"):data.equipment.parts_trolley = fresh.parts_trolley
 	elif data.equipment.get("parts_trolley") is Dictionary and not data.equipment.parts_trolley.has("taken"):data.equipment.parts_trolley.taken = {}
+	if data.equipment.get("floor_hoist") is Dictionary and not data.equipment.floor_hoist.has("holds"):data.equipment.floor_hoist.holds = []
 	if fresh.has("finger_drive") and not data.equipment.has("finger_drive"):data.equipment.finger_drive = fresh.finger_drive
 	if fresh.has("range_drive") and not data.equipment.has("range_drive"):data.equipment.range_drive = fresh.range_drive
 	if data.equipment.get("eye_drive") is Dictionary:

@@ -4,6 +4,7 @@ extends "res://tests/shelf_aim_test.gd"
 
 func run() -> void:
 	setup()
+	stock_core_test_bays()
 	var totals := shelf_aim(DEEP)
 	expect(totals.hip_2[0]>=445 and totals.hip_2[1]==0,"Both pairs of hip panels have a clear opening")
 	expect(totals.hip_1[0]>=711 and totals.hip_1[1]<=3,"Keep the aisle 3 pickups on the merge")

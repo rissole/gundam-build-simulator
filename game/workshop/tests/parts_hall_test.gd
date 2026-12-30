@@ -70,6 +70,8 @@ func setup() -> void:
 	game.world._make_preparation_area()
 	game.leg_content.equipment = {}
 	game.equipment_factory.build(["work_stands"])
+	# A row that holds a lambda keeps the factory, and with it every machine's script, at exit.
+	expect(game.equipment_factory._rows.all(func(row):return row.setup.is_standard()),"every machine's row names its setup")
 	stands = game.equipment.get_equipment("work_stands")
 	stands.set_process(false)
 	game.hud = Prompt.new()
@@ -104,6 +106,23 @@ func setup() -> void:
 	game.model.changed.connect(game.storage.refresh)
 	game.started = true
 	game.paused = false
+
+## Keep testing the same pickup rays in the now-empty bays. Check the
+## production identities on their rack first, then stock one extra test piece
+## in each bay. The rack builds keep their own roots throughout.
+func stock_core_test_bays() -> void:
+	for id in ["core_nose","core_quarter_near","core_contact","core_nose_cover","core_door","core_hinge_1","core_rim_block_1","core_grab_block","core_hinge_block","core_latch_1","core_tail_1","core_shaft","core_strut_1","core_lever","core_heart","core_panel_near","core_lid","core_pad_far"]:
+		var assembly: Dictionary = game.model.assemblies[id]
+		var root_id: String = assembly.slots[game.runtime.definition(id).root_slot]
+		var item: Dictionary = game.model.items[root_id].duplicate()
+		expect(item.owner==id and game.model.count_at(item.kind,"bin")==0 and preload("res://scripts/waiting_rack.gd").has(id),id+" begins on the waiting rack with its shelf empty")
+		item.owner = ""
+		item.slot = ""
+		item.instance_id = root_id+"_test"
+		game.model.items[item.instance_id] = item
+		game.model.set_item_location(item.instance_id,"bin")
+	game.model.reindex()
+	game.storage.refresh()
 
 func sections_of(family: String) -> Array:
 	if family in SHARED:return ["fasteners"]
@@ -499,7 +518,7 @@ func hardware_stock() -> void:
 		if stocked==0 or stocked*piece.x*piece.y*piece.z>room or range(3).any(func(i):return sides[i]>clear[i]):tight.append("%s x%d"%[drawer.family,stocked])
 	for screw in ["h-06016","h-08025"]:
 		var total: int = game.model.count_at(screw,"bin")
-		expect(total==(60 if screw=="h-06016" else 61),"%s includes both pumps, screw rings and chambers in the shared drawer: %d"%[screw,total])
+		expect(total==(68 if screw=="h-06016" else 61),"%s includes both pumps, screw rings and chambers in the shared drawer: %d"%[screw,total])
 	var kept: Array = hall.fasteners.drawers.map(func(d):return d.family).filter(func(f):return f!=null)
 	kept.sort()
 	expect(kept==SHARED and SHARED.all(func(f):return column_of(f).is_empty()),"The bank is the one home of the shared fasteners: "+str(kept))

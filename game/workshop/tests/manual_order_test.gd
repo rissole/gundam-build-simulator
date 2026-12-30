@@ -52,7 +52,9 @@ func run() -> void:
 	for real in workshop.equipment.all():
 		if real.equipment_id=="orientation":continue
 		var walker:=WalkMachine.new();game.add_child(walker);walker.game=game;walker.equipment_id=real.equipment_id;walker.real=real
-		walker.state=real.manual_state().duplicate(true);game.equipment.register(walker)
+		if real.equipment_id=="chamber_frames":
+			walker.real=preload("res://tests/kit/manual_frames.gd").new();game.add_child(walker.real);walker.real.setup(game)
+		walker.state=walker.real.manual_state().duplicate(true);game.equipment.register(walker)
 	crane=game.equipment.get_equipment("service_crane")
 	progress=Progress.new(game)
 	var strays: Dictionary={}

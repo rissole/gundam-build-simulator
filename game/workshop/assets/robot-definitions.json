@@ -9381,10 +9381,10 @@
       ],
       "slots": {
         "core": {
-          "assembly": "core",
-          "milestone": "prepared",
+          "assembly": "power_core",
+          "milestone": "built",
           "requires": [],
-          "label": "Prepared power core",
+          "label": "Power core",
           "pose_source": "CH-CORE-DOCK__001",
           "snap_position": [
             0,
@@ -20383,105 +20383,6 @@
           "body": "Supplied assembled. The hip assembly manual covers mounting it."
         },
         {
-          "title": "Bring the core to the heavy module rig",
-          "view": "components",
-          "slots": [],
-          "goal": "Fit the matching inserts, then crane it onto the rig.",
-          "objectives": [
-            {
-              "op": "operate",
-              "machine": "module_supports",
-              "command": "template:core",
-              "hide_when_met": true
-            },
-            {
-              "op": "operate",
-              "machine": "service_crane",
-              "command": "ride_call",
-              "task": "core_store",
-              "completed_by": {
-                "machine": "service_crane",
-                "task": "core_store",
-                "phase": "released"
-              }
-            },
-            {
-              "op": "operate",
-              "machine": "service_crane",
-              "command": "ride_pickup",
-              "task": "core_store",
-              "completed_by": {
-                "machine": "service_crane",
-                "task": "core_store",
-                "phase": "released"
-              }
-            },
-            {
-              "op": "operate",
-              "machine": "service_crane",
-              "command": "ride_engage",
-              "task": "core_store",
-              "completed_by": {
-                "machine": "service_crane",
-                "task": "core_store",
-                "phase": "released"
-              }
-            },
-            {
-              "op": "operate",
-              "machine": "service_crane",
-              "command": "ride_carry",
-              "task": "core_store",
-              "completed_by": {
-                "machine": "service_crane",
-                "task": "core_store",
-                "phase": "released"
-              }
-            },
-            {
-              "op": "operate",
-              "machine": "service_crane",
-              "command": "ride_land",
-              "task": "core_store",
-              "requires_state": {
-                "machine": "service_crane",
-                "task": "core_store",
-                "phase": "arrived"
-              },
-              "completed_by": {
-                "machine": "service_crane",
-                "task": "core_store",
-                "phase": "released"
-              }
-            },
-            {
-              "op": "operate",
-              "machine": "service_crane",
-              "command": "ride_release",
-              "task": "core_store",
-              "completed_by": {
-                "machine": "service_crane",
-                "task": "core_store",
-                "phase": "released"
-              }
-            }
-          ],
-          "machine_scope": {
-            "service_crane": {
-              "task": "core_store"
-            }
-          },
-          "completed_by": {
-            "all": [
-              {
-                "machine": "service_crane",
-                "task": "core_store",
-                "phase": "released"
-              }
-            ]
-          }
-        },
-        {
           "title": "Deliver and guide the core",
           "view": "components",
           "slots": [
@@ -20582,46 +20483,14 @@
           ],
           "diagram_views": [
             {
-              "title": "Core and captured guides",
+              "title": "Core dock",
               "sources": [
-                "PC-BODY__001",
-                "PC-FLANGE__001",
-                "PC-KEY__001",
-                "PC-KEY__002",
-                "PC-LIFT__001"
-              ],
-              "context": [
                 "CH-CORE-GUIDE__001",
                 "CH-CORE-GUIDE__002",
                 "CH-CORE-DOCK__001"
               ],
-              "offsets": {
-                "PC-BODY__001": [
-                  0,
-                  0.65,
-                  0
-                ],
-                "PC-FLANGE__001": [
-                  0,
-                  0.65,
-                  0
-                ],
-                "PC-KEY__001": [
-                  0,
-                  0.65,
-                  0
-                ],
-                "PC-KEY__002": [
-                  0,
-                  0.65,
-                  0
-                ],
-                "PC-LIFT__001": [
-                  0,
-                  0.65,
-                  0
-                ]
-              },
+              "context": [],
+              "offsets": {},
               "direction": [
                 1,
                 1,
@@ -24997,44 +24866,6 @@
               }
             ]
           }
-        }
-      ]
-    },
-    "core": {
-      "title": "Prepared power core",
-      "carry_class": "equipment",
-      "bounds": [
-        0.94,
-        0.94,
-        1.81
-      ],
-      "work_locations": [
-        "support",
-        "parent"
-      ],
-      "interaction": "components",
-      "context_sources": [
-        "PC-BODY__001",
-        "PC-FLANGE__001",
-        "PC-KEY__001",
-        "PC-KEY__002",
-        "PC-LIFT__001"
-      ],
-      "slots": {},
-      "supplied_milestones": [
-        "prepared",
-        "built"
-      ],
-      "milestones": {
-        "prepared": [],
-        "built": []
-      },
-      "manual": [
-        {
-          "title": "Prepared core cartridge",
-          "view": "overview",
-          "slots": [],
-          "body": "Supplied with its keyed rails and captive bolts. The chest manual covers mounting it."
         }
       ]
     },

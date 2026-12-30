@@ -115,6 +115,11 @@ func _bed(rack: Dictionary, place: Dictionary, bearers: Dictionary) -> void:
 			var edge: float = at[2]+out*half
 			if rack.has("rail_z") and absf((rack.bounds[2] if out < 0 else rack.bounds[3])-edge) > .045:
 				_build.box("stop_%s_%.3f_%.2f"%[id,x,at[2]],Vector3(x,under+.012,edge+out*.017),Vector3(.056,.064,.03),"moving",bearers[key])
+			# What stands on edge leans on a post behind it, rubber to the piece.
+			if place.has("stays"):
+				var post := "stay_%s_%.3f_%.2f"%[id,x,at[2]];var back: float = at[2]-out*half
+				_build.box(post,Vector3(x,under-PAD+place.stays/2,back-out*.030),Vector3(.056,place.stays,.036),"frame",bearers[key])
+				_build.block(post+"_face",Vector3(x,under+place.stays*.72,back-out*.007),Vector3(.044,place.stays*.36,.010),"pad",post)
 
 ## The rail between a rack's two lines: tall pieces stand against its rubber, a finger either side of each.
 func _lean_rails(places: Array, z: float) -> void:

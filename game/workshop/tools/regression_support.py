@@ -135,7 +135,7 @@ def recipe_bases() -> dict[str, str]:
     """Mid-stage state -> its boundary, as tests/kit/stage_recipes.gd lists them."""
     text = (PROJECT / "tests" / "kit" / "stage_recipes.gd").read_text()
     table = re.search(r"const BASES = \{(.*?)\}", text, re.DOTALL)
-    return dict(re.findall(r'"(\w+)": "(\w+)"', table.group(1) if table else ""))
+    return dict(re.findall(r'"(\w+)":\s*"(\w+)"', table.group(1) if table else ""))
 
 
 def engine_version() -> str:

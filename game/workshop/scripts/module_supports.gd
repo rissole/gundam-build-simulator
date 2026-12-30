@@ -119,7 +119,9 @@ func order_error(identity: String) -> String:
 		"chest":return "" if legs_secured() else LEGS_FIRST
 		"core":return "" if game.model.milestone("pelvis","chest_secured") else CHEST_FIRST
 		"backpack":
-			if game.model.assemblies.core.parent!="chest":return "Power core first"
+			if game.model.assemblies.power_core.parent!="chest":return "Power core first"
+			if not game.model.milestone("power_core","built"):return CORE_UNBUILT
+			if not game.equipment.get_equipment("core_controls").made.has("power_core:lock.door"):return "Throw the door lever"
 			var dock=game.equipment.get_equipment("core_guide")
 			if dock==null or dock.secured():return ""
 			return "Connect the power core" if dock.retained() else "Fasten the core bolts"
@@ -320,16 +322,21 @@ func legs_secured() -> bool:
 ## Only the pickup waits for the shell. The core's inserts are needed to
 ## build it, and a load already lifted must still be able to come back.
 func start_error(assembly: String) -> String:
-	if assembly=="core" and not game.model.milestone("power_core","ready"):return SHELL_FIRST
+	if assembly=="power_core":
+		if not game.model.milestone("power_core","ready"):return SHELL_FIRST
+		if not game.equipment.get_equipment("core_controls").made.has("power_core:lock.door"):return "Throw the door lever"
 	return order_error(assembly) if assembly in ["chest","backpack"] else ""
 
 func receiving_error(assembly: String="pelvis", destination: String="pelvis_gantry") -> String:
+	if destination=="core_saddles":
+		if template!="core":return ask("template:core","Press INSERT")
+		return clamps_error(assembly)
 	if destination=="bulky_fixture":
 		var occupant=game.model.support_occupant("bulky_fixture")
 		if not occupant.is_empty() and occupant!=assembly:return game.model.occupied_error("bulky_fixture")
-		var ready:=_lowered_error(assembly)
+		var ready:=_lowered_error("core" if assembly=="power_core" else assembly)
 		if not ready.is_empty():return ready
-		var shell: Node=game.equipment.get_equipment("core_saddles") if assembly=="core" else null
+		var shell: Node=game.equipment.get_equipment("core_saddles") if assembly=="power_core" else null
 		if shell!=null and shell.lies_loose():return shell.RAIL_FIRST
 		return clamps_error(assembly)
 	if assembly=="chest":
@@ -347,16 +354,19 @@ func _lowered_error(assembly: String) -> String:
 	return "" if template==assembly else ask("template:"+next_template(),"Wrong inserts: press INSERT")
 
 func source_error(assembly: String="pelvis") -> String:
-	var ready:=_lowered_error(assembly)
+	var ready:=_lowered_error("core" if assembly=="power_core" else assembly)
 	if not ready.is_empty():return ready
 	if assembly=="pelvis" and not rig_built():return "Finish the hip"
 	if assembly=="pelvis" and not waist_ready():return "Waist lock pins first"
-	if assembly=="core" and not game.model.milestone("core","built"):return CORE_UNBUILT
+	if assembly=="power_core":
+		var error := clamps_error(assembly)
+		if not error.is_empty():return error
+		return start_error(assembly)
 	return clamps_error(assembly)
 
 ## The core's lid clamps stand raised and aside before the crane comes down here.
 func clamps_error(assembly: String) -> String:
-	var clamps=game.equipment.get_equipment("core_clamps") if assembly=="core" else null
+	var clamps=game.equipment.get_equipment("core_clamps") if assembly=="power_core" else null
 	return clamps.crane_error() if clamps!=null else ""
 
 ## Asked as the crane is about to lift off the rig, before anything moves: the
@@ -519,7 +529,7 @@ func motion_error(from_h: float,to_h: float,from_release: float,to_release: floa
 
 ## The rig's own sweep of that move: {} when clear, else MotionSweep's contact.
 func motion_contact(from_h: float,to_h: float,from_release: float,to_release: float,from_jaws: Array,to_jaws: Array) -> Dictionary:
-	var ignored: Array[RID]=hardware.duplicate();Sweep.collect_rids(game.runtime.node(template),ignored)
+	var ignored: Array[RID]=hardware.duplicate();Sweep.collect_rids(game.runtime.node("power_core" if template=="core" else template),ignored)
 	var roots: Array=[]
 	if from_h!=to_h:roots.append("bulky_frame")
 	elif from_release!=to_release:
@@ -551,6 +561,7 @@ func _pose() -> void:
 	look.pose_jaws(jaw_travel()*source_release)
 	if game.model.support_occupant("bulky_fixture")==template:game.runtime.node(template).global_transform=Layout.authored_pose(spec.templates[template]).translated(Vector3.UP*height*spec.height_travel)
 	_sync_locks()
+	if template=="core":return
 	var body: CollisionObject3D=game.runtime.node(template);body.force_update_transform();PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,body.global_transform)
 
 func _sync_locks() -> void:
@@ -618,7 +629,7 @@ func validate(data: Variant,candidate: AssemblyModel=null,world: Dictionary={}) 
 			if crane.task!="pelvis" or not waist_ready(data) or not crane.endpoints.values().all(func(end):return end.state=="attached"):return ["Unsecured hip assembly requires all four magnetic connectors and waist locks."]
 	if world.has("fixtures"):
 		for identity in spec.templates:
-			if identity=="pelvis":continue
+			if identity in ["pelvis","core"]:continue
 			var record: Dictionary=model.assemblies[identity]
 			if record.location=="support:bulky_fixture":
 				var expected=Layout.authored_pose(spec.templates[identity]).translated(Vector3.UP*data.height*spec.height_travel)

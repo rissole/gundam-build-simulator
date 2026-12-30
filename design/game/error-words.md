@@ -19,6 +19,7 @@ not both. The shared ones are constants in `game/workshop/scripts/refusal.gd`.
 | You are in the way | Step back |
 | Too far / no line of sight | Get closer / Can't see from here |
 | Crouching on this spot reaches it and shows it | Crouch |
+| Crouched, and standing up on this spot reaches it and shows it | Stand up |
 | No line of sight from a rope | Go lower, Go higher / Try another rope |
 | What you carry is caught | Stuck: step back, Stuck: step closer |
 | Click where E is meant / nothing aimed at | Press E / Nothing there |
@@ -29,6 +30,7 @@ not both. The shared ones are constants in `game/workshop/scripts/refusal.gd`.
 | A handle pushed past its end | Other way |
 | Another control comes first | Open, Close, Raise, Lower, Roll or Drive the … |
 | The crane still holds the load | Release the magnets / Put the load down |
+| A part hangs on its machine until its own screws hold it | Two screws first / One more screw |
 | A fitted thing is asked to come off again | … is bolted ("Load is bolted") |
 
 Names come from `player_names.gd`: `brief()` gives at most the last three words. A bolt or washer keeps its number
