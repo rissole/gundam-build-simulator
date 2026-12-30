@@ -75,7 +75,9 @@ func _out(key: String) -> Vector3:
 	var travel:=1.0-done
 	# The short end is already through the outlet. Pull out working length
 	# from the lower run, then let the tightened collar take it back.
-	if key=="chest_base.CH-194__001":travel*=home[key]
+	if key=="chest_base.CH-194__001":
+		# The foot covers the first 60 mm. Leave 50 mm to catch above it.
+		return Vector3.UP*lerpf(.110,float(spec.shift[1]),home[key])*travel
 	return AssemblyRuntime.vec(spec.shift)*travel
 
 # Each nut takes up a quarter of the assembly gap. The saved nut positions

@@ -136,13 +136,10 @@ func stroke(threads: Node,key: String,command: String) -> void:
 
 func tip(threads: Node,key: String,share: float) -> void:
 	var part: MeshInstance3D=threads._piece(key)
-	var point: Vector3=part.to_global(AssemblyRuntime.vec(threads.places[key].spec.line.back())+Vector3.UP*.178*share)
+	var point: Vector3=part.to_global(AssemblyRuntime.vec(threads.places[key].spec.line.back())+Vector3.UP*lerpf(.110,.178,share))
 	var entry: Dictionary=threads.controls().filter(func(e):return e.action=="wind:"+key)[0]
 	expect(entry.point.distance_to(point)<.0001,"grip follows exposed end")
-	if share==0:
-		expect(not part.has_meta("unrolled"),"whole tip visible before pulling")
-		return
 	var mat:=part.mesh.surface_get_material(0) as ShaderMaterial
-	expect(mat.get_shader_parameter("fed")==1.0 and is_equal_approx(mat.get_shader_parameter("cut")*mat.get_shader_parameter("run"),.178*share),"same length drawn from below")
+	expect(mat.get_shader_parameter("fed")==1.0 and is_equal_approx(mat.get_shader_parameter("cut")*mat.get_shader_parameter("run"),lerpf(.110,.178,share)),"same length drawn from below")
 	while mat.next_pass!=null:mat=mat.next_pass as ShaderMaterial
-	expect(mat.get_shader_parameter("boot") and is_equal_approx(mat.get_shader_parameter("slack").y,.178*share),"rigid boot reaches the grip")
+	expect(mat.get_shader_parameter("boot") and is_equal_approx(mat.get_shader_parameter("slack").y,lerpf(.110,.178,share)),"rigid boot reaches the grip")

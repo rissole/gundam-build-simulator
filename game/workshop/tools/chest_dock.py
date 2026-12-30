@@ -74,7 +74,7 @@ def prepare(chest, uid, slot):
     command = "across" if source["family"] == "CH-193" else "pull"
     if source["family"] == "CH-191":
         command = "coil"
-    slot.update(render="separate", collision_shapes=list(sleeves(line)), target_offset=[round(a+b,6) for a,b in zip(line[-1],work["shift"])] if work else line[-1],
+    slot.update(render="separate", collision_shapes=list(sleeves(line)), target_offset=[round(a+b,6) for a,b in zip(line[-1],[0,.110,0] if source["family"]=="CH-194" else work["shift"])] if work else line[-1],
                 wind=dict(command=command, line=line, side=1 if source["position"][0] > 0 else -1, rise=0, turns=1, at=[0, 0], radius=.011, verb="Wind" if command == "coil" else "Pull"))
 
 

@@ -21,9 +21,11 @@ func run() -> void:
 	await frames(4)
 	expect(platform.drive_controls.is_open,"operate the parked platform")
 	# With a 200 mm braking distance at speed, release before the target.
+	game.set_process(false)
 	for leg in [[KEY_W,2,17.15],[KEY_A,3,PI/2],[KEY_W,0,-4.35],[KEY_D,3,0],[KEY_W,2,9.5],[KEY_SPACE,1,1.78],
 			[KEY_C,1,.45],[KEY_S,2,16.05],[KEY_A,3,PI/2],[KEY_W,0,-10.08],[KEY_D,3,0],[KEY_W,2,9.5],[KEY_SPACE,1,1.78]]:
 		if not await drive_leg(leg[0],leg[1],leg[2]):break
+	game.set_process(true)
 	driver.tap(KEY_Q)
 	await frames(3)
 	finish(named())
