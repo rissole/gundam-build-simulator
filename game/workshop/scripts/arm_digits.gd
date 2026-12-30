@@ -23,9 +23,18 @@ func kits() -> void:
 		var first := rows.size()
 		if side%2==0:read_parts("finger-long.json" if side==0 else "finger-short.json")
 		else:
+			# The opposite row uses the same meshes, with the following
+			# consecutive lot of ledger seats for each part number.
+			var counts := {}
+			for old in fingers[side-1]:
+				var family := str(old.uid).get_slice("__",0)
+				counts[family] = counts.get(family,0)+1
 			for old in fingers[side-1]:
 				var r: Dictionary = old.duplicate()
+				var family := str(old.uid).get_slice("__",0)
+				r.uid = family+"__AR%03d"%(int(str(old.uid).right(3))+counts[family])
 				r.mesh = old.mesh.duplicate()
+				r.mesh.name = r.uid
 				add_child(r.mesh)
 				r.page = r.page.replace("+","-")
 				rows.append(r)
