@@ -7665,3 +7665,4 @@ New stage refusal — Fit the brow.
 Load Second eye (`./play.command -- --stage=head_second`). New picker text “Build and test the second camera.”
 
 - [ ] Second eye · STEP 1 OF 6 · Second camera foot (at load). Can you follow the glow from the lock pin to the worm without the first camera’s instructions? New goal “Fit the lock pin, table and worm.”
+- [ ] Second eye · STEP 2 OF 6 · Saddle and glass. Does the seat stay visible when changing from the saddle to the glasses? New goal “Fit the saddle, glass and board plate.”
