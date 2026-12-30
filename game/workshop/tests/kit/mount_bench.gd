@@ -60,17 +60,21 @@ func fit_pages(first: int, last: int) -> bool:
 		game.manual_progress.pin(build,i)
 		await frames(3)
 		print("MOUNT ",i," ",page.title)
-		for objective in page.objectives:
-			if objective.op == "operate":
-				if not await tried(objective.command):return false
-				continue
-			var open: Array = objective.slots.duplicate()
-			while not open.is_empty():
-				if not await taken(open[0]):return false
-				var sid := await fitted(open,page.title)
-				if sid.is_empty():return false
-				open.erase(sid)
+		if not await fit_rows(page,page.objectives):return false
 		expect(page_done(build,i),"page done: "+page.title)
+	return true
+
+func fit_rows(page: Dictionary, rows: Array) -> bool:
+	for objective in rows:
+		if objective.op == "operate":
+			if not await tried(objective.command):return false
+			continue
+		var open: Array = objective.slots.duplicate()
+		while not open.is_empty():
+			if not await taken(open[0]):return false
+			var sid := await fitted(open,page.title)
+			if sid.is_empty():return false
+			open.erase(sid)
 	return true
 
 func made(step: String) -> bool:return latch.mounts[build].made.has(step)

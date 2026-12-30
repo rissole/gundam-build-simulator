@@ -7,8 +7,18 @@ func stack(index: int) -> void:
 	latch = game.equipment.get_equipment("second_drive")
 	station = nearest_empty()
 	bench = bench_of(station)
-	if index:
+	if index or not test_part("first"):
 		await supply_bench_pages(index)
 	elif not await hung(build):
 		return
-	await fit_pages(index,index)
+	var page: Dictionary = pages()[index]
+	var split: int = [9,9,5,6,6,7][index]
+	if test_part("first"):
+		if not await fit_rows(page,page.objectives.slice(0,split)):return
+		expect(game.manual_progress.evaluation(build,index).current==split,"First half of "+page.title)
+	else:
+		for row in page.objectives.slice(0,split):Stages.new(game)._fill(build,row.slots)
+		await frames(3)
+	if test_part("last"):
+		if not await fit_rows(page,page.objectives.slice(split)):return
+		expect(page_done(build,index),page.title+" finished")

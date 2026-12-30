@@ -214,6 +214,12 @@ CUE_WALKS_DELIVERY = {
 }
 
 PARTS = {
+    "head_second_80_input_test": ("first", "last"),
+    "head_second_81_input_test": ("first", "last"),
+    "head_second_82_input_test": ("first", "last"),
+    "head_second_83_input_test": ("first", "last"),
+    "head_second_84_input_test": ("first", "last"),
+    "head_second_85_input_test": ("first", "last"),
     'head_arches_input_test': ('first', 'last'),
     'head_roof_input_test': ('first', 'last'),
     'head_ring_input_test': ('first', 'last'),
