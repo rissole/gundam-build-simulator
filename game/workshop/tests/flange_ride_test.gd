@@ -34,7 +34,7 @@ func waits() -> void:
 
 ## No grip while the head still comes down; then the chucks spread.
 func engage(label: String) -> bool:
-	expect(head.frame.visible and head.reel > 0.0 and ride.action_error("magnets") == head.WAIT,label+"no grip while the head comes down: "+ride.action_error("magnets"))
+	expect(head.frame.visible and head.reel > 0.0 and ride.action_error("magnets") == head._wait(),label+"no grip while the head comes down: "+ride.action_error("magnets"))
 	await hold_key(KEY_W,func():return head.reel == 0.0,240)
 	expect(head.reel == 0.0,label+"it is down in the flange")
 	if not await super(label):return false
