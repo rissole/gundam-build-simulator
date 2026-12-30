@@ -83,7 +83,7 @@ func models() -> void:
 	# Two kits of 53 pieces plus a fitted view for each of six split pins.
 	expect(seated==68 and fitted_hardware==44 and hardware.size()==44 and rebased.is_empty(),"the band loads 68 seated models and 44 hardware views in their own frames: "+str(rebased))
 	expect(pump_seats==108 and pump_hardware==114 and rebased.is_empty(),"both pumps load all pieces and six alternate views: "+str(rebased))
-	expect(sources.size() == 105+139+85+770+699+3776+406+2*(53+3+108+3+13+146)+37 and bare.is_empty(),"every piece of the core, chest, calf engines, clamp bands, pumps, chambers and thrust frame draws a model in the kit's finishes: %d %s"%[sources.size(),str(bare.slice(0,4))])
+	expect(sources.size() == 105+139+85+770+1071+3404+406+2*(53+3+108+3+13+146)+37 and bare.is_empty(),"every piece of the core, chest, calf engines, clamp bands, pumps, chambers and thrust frame draws a model in the kit's finishes: %d %s"%[sources.size(),str(bare.slice(0,4))])
 	expect(odd.is_empty(),"every chest piece's mesh has its kind's size: %d %s"%[odd.size(),str(odd.slice(0,12))])
 	expect(off.is_empty(),"every seat lies on its model within 0.5 mm: %d %s"%[off.size(),str(off.slice(0,12))])
 	var seen := {}

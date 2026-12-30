@@ -1083,6 +1083,12 @@ func _drawn_in(at: Transform3D, delta: float) -> Transform3D:
 	var high := beside.y*clampf(along/.15,0.0,1.0) if not _down() else beside.y
 	_drift -= _flat(Vector3(_drift.x,0,_drift.y)-_place.way*Vector3(_drift.x,0,_drift.y).dot(_place.way))
 	_yaw_speed = 0.0
+	# A flush shoulder slides along the head. Once centred, use the
+	# seat's actual line instead of easing forever against its edge.
+	if _down() and _flat(beside).length()<.0005 and absf(_askew(at))<.001:
+		var seat: Transform3D = _place.to
+		seat.origin.y = maxf(seat.origin.y,at.origin.y)
+		return seat
 	return Transform3D(Basis(Vector3.UP,at.basis.get_euler().y-_askew(at)*pull),_place.to.origin+_place.way*along+Vector3(beside.x,0,beside.z)*(1-pull)+Vector3.UP*high)
 
 func _go_home() -> void:
