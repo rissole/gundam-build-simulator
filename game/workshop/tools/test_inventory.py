@@ -372,7 +372,8 @@ ROUTINE = (
     'chamber_catch_test',
     'chamber_bed_test',
     'chamber_haul_test',
-    'shelf_draw_input_test',  # Every first piece on a hall shelf, taken with E from the aisle: out of the shelf's front, not its back.
+    'shelf_draw_input_test',  # Take each first piece out of its shelf from both distances.
+    'shelf_draw_booster_input_test',  # The same pickups for the boosters.
     'chamber_swap_test',
     'swap_hands_test',  # The finished band and pump with something in the hands: refused, cut short or used up, each saved and loaded.
     'swap_hands_chamber_test',  # The same for the ring catch and the chamber with what goes into it.

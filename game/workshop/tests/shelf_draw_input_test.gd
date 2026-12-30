@@ -7,13 +7,18 @@ const FRONT := .268
 func _initialize() -> void:call_deferred("run")
 
 func run() -> void:
+	await draw_from_shelves(false)
+
+func draw_from_shelves(boosters: bool) -> void:
 	started = Time.get_ticks_msec()
 	adopt(await boot_workshop("foot"))
 	await frames(30)
 	var builds: Array = game.builds.keys().filter(func(id):return game.components.shelf_of(id) != null)
 	expect(builds.size() >= 15,"the hall's shelves hold the first pieces: "+str(builds))
-	for id in builds:await taken_off(id)
-	finish("SHELF_DRAW")
+	var group := builds.filter(func(id):return id.begins_with("booster_")==boosters)
+	expect(not group.is_empty(),"the selected shelves hold builds")
+	for id in group:await taken_off(id)
+	finish("SHELF_DRAW_BOOSTER" if boosters else "SHELF_DRAW")
 
 func taken_off(id: String) -> void:
 	var body: WorkshopPart = game.bodies[id]
@@ -30,7 +35,11 @@ func taken_off(id: String) -> void:
 		if target().get("build") != id:
 			expect(false,id+" aim selected "+str(target().get("build","")))
 			return
-		driver.tap(KEY_E);await frames(45)
+		driver.tap(KEY_E)
+		# Turn as soon as the piece has cleared the front and reached the hands.
+		for tick in 45:
+			await frames(1)
+			if at(id)=="held" and (shelf.global_transform.affine_inverse()*middle(id)).z>FRONT and body.global_position.distance_to(body.carry_target)<.02:break
 		if at(id) != "held":
 			expect(false,"%s is taken from %.1f m: %s '%s'"%[id,away,at(id),toast()]);return
 		var before: float = (shelf.global_transform.affine_inverse()*middle(id)).z-FRONT
