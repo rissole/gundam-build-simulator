@@ -361,7 +361,7 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 			m.work(owner,command)
 			return ""
 		"engine_bed":
-			m.supply()
+			m.supply(command != m.OUT)
 			return ""
 		"chamber_build":
 			m.turn(owner,1.0)

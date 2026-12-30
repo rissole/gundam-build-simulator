@@ -238,6 +238,7 @@ func run() -> void:
 	var nut=machine(preload("res://scripts/axle_nut.gd"),"axle_nut")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("axle"):nut.axles[owner]={"made":nut.DONE}
+	game.model.assemblies.booster_chamber_1.parent="booster_engine_1"
 	var frame=machine(preload("res://scripts/engine_frame.gd"),"engine_frame")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("engine"):
@@ -270,7 +271,6 @@ func run() -> void:
 			crank.engines[owner]={"made":{"open":true,"shut":true,"throttle":true,"let_go":true,"index":true} if owner=="leg_engine_1" else {}}
 	game.model.assemblies.arm_cassette.location="support:cassette_station"
 	for unit in ["1","2"]:game.model.assemblies["booster_chamber_"+unit].location="support:chamber_bed_over_"+unit
-	game.model.assemblies.booster_chamber_1.parent="booster_engine_1"
 	var bed=machine(preload("res://scripts/engine_bed.gd"),"engine_bed")
 	bed.pushed=0.0;bed.pressed=0.0
 	game.model.assemblies.booster_engine_1.location="support:engine_cart"

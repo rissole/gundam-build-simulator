@@ -110,7 +110,7 @@ func _laid() -> bool:return game.model.assemblies.has(CHAMBER) and game.model.as
 func _hung() -> bool:return ride != null and _laid() and _crane().uid == CHAMBER and _crane().attached_count() > 0 and not _crane().raised and _crane().motion.is_empty()
 
 ## The crane fetches it, so the shoes come out; and it has been fetched.
-func _leaves() -> bool:return ride != null and _crane().task == TRIPS[1]
+func _leaves() -> bool:return ride != null and ride.crane.task == TRIPS[1]
 func _gone() -> bool:return game.model.assemblies.has(CHAMBER) and not str(game.model.assemblies[CHAMBER].parent).is_empty()
 
 func settle() -> void:
@@ -152,7 +152,8 @@ func _show_way() -> void:
 	RigTarget.show_ready(ghost.material,false)
 
 func kit_value(_id: String) -> float:return pushed
-func kit_verb(_id: String) -> String:return "Push" if pushed < 1.0 else "Pull"
+## Half way it goes on the way this trip needs.
+func kit_verb(_id: String) -> String:return "Push" if pushed == 0.0 or pushed < 1.0 and not _leaves() else "Pull"
 func kit_lamp(_id: String) -> int:return int(pressed)
 func kit_at_end(_id: String, direction: int) -> bool:return pushed == 1.0 if direction > 0 else pushed == 0.0
 

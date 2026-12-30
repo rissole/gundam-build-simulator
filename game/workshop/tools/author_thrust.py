@@ -457,7 +457,7 @@ def engine(reg, sources, parts):
     manual.append(dict(title=page(reg, 1, "t13")["title"], goal="Lay the two seals on the pump's ports. Fetch the chamber: magnets on, shoes out, then lower it onto the pump. Jump off and wind the seven flange screws from under the ports.",
                        slots=[fuel, gas, "chamber", corner], view="components",
                        objectives=[fit(fuel), fit(gas), ride("call"), ride("pickup"), ride("engage"), out, ride("carry"),
-                                   dict(op="seat", slot="chamber", task=task, via=dict(machine="service_crane", command="ride_seat")), move("screws"), fit(corner)],
+                                   dict(op="seat", slot="chamber", task=task, via=dict(machine="service_crane", command="ride_seat"), completed_by=on), move("screws"), fit(corner)],
                        machine_scope=dict(service_crane=dict(task=task)),
                        diagram_views=view(page(reg, 1, "t13")["title"], [fuel, gas, *hanging, corner], ready, {**{uid: .10 for uid in (fuel, gas)}, **{uid: .34 for uid in hanging}, corner: -.10})))
     units["chamber"] = hanging

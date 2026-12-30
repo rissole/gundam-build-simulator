@@ -50,7 +50,7 @@ func engage(label: String) -> bool:
 ## The bar pulled back to `share` of its way in.
 func pull_bar(share: float) -> void:
 	if not await take(bed,"shoes","the shoes' bar","Pull"):return
-	await look_to(handle_frame(bed,"shoes")*(Vector3.LEFT*bed.PUSH*(share-bed.pushed)),20)
+	await look_to(handle_frame(bed,"shoes")*(Vector3.LEFT*bed.PUSH*share),20)
 	await frames(30)
 	await let_go()
 
@@ -69,7 +69,7 @@ func held_on(seat: Vector3) -> void:
 	var hand = PlayerDriver.new(game)
 	hand.look(ride.magnets_cap.global_position);await frames(2)
 	hand.tap(KEY_E);await frames(2)
-	expect(game.target.get("action") == "ride:magnets" and crane.attached_count() == crane.required_ends and "Fasten the booster chamber" in game.hud.prompt.text,"E at the magnet switch says why they stay on: '%s' %d"%[game.hud.prompt.text.replace("\n"," | "),crane.attached_count()])
+	expect(game.target.get("action") == "ride:magnets" and crane.attached_count() == crane.required_ends and prompt().detail == "Fasten the booster chamber","E at the magnet switch says why they stay on: %s %d"%[_said(prompt()),crane.attached_count()])
 	await kept("the chamber just landed")
 	# The rider jumps off to the floor beside the cart, and the load stands still.
 	ride.controls_ui.shut()
@@ -79,7 +79,7 @@ func held_on(seat: Vector3) -> void:
 	frame.work(CHAMBER,"screws")
 	fill("met")
 	await travel(4)
-	expect(crane.action_error("up") == "Release the magnets","screwed to the pump it can't be lifted: "+crane.action_error("up"))
+	expect(crane.action_error("up") == "Load is bolted","screwed to the pump it can't be lifted: "+crane.action_error("up"))
 	stays("on its seven screws")
 	var last: String = game.runtime.definition(ENGINE).milestones.bolted.back()
 	fill("bolted",[last])
