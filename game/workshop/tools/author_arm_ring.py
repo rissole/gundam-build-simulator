@@ -11,6 +11,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from author_bone import casting
 import kit
 import ring
+import lines
+import bone
+sys.path.insert(0, str(Path("models/arms").resolve()))
+import centre_plug
 
 
 def xyz(v):
@@ -20,14 +24,19 @@ def xyz(v):
 def export():
     root = Path("game/workshop/assets/arms")
     ledger = json.loads((root/"rest/arm-rest.json").read_text())
-    bpy.ops.import_scene.gltf(filepath=str(Path("models/arms/output/arms_ring_simple.glb").resolve()))
+    for group in ("ring_simple", "bone_simple", "lines_simple"):
+        bpy.ops.import_scene.gltf(filepath=str(Path(f"models/arms/output/arms_{group}.glb").resolve()))
     pool = list(bpy.context.scene.objects)
     rows = []
-    for number, page in enumerate(ledger["order"][63:76], 1):
-        if page["key"] == "clearPad":
+    for page in ledger["order"][63:89]:
+        if not page["slots"]:
             continue
-        number = int(page["key"].split(".")[1])
-        parts = [(p, q) for p in ring.P if p.page == page["page"] for q in p.placed]
+        family, suffix = page["key"].split(".")
+        number = int(suffix) if family == "ring" else {"lines.2": 22, "bone.15b": 23, "bone.16": 24}[page["key"]]
+        sub = {"ring": ring, "bone": bone, "lines": lines}[family].SUB
+        parts = [(p, q) for p in sub.pieces if p.page == page["page"] for q in p.placed]
+        if number == 23:
+            parts = parts[-6:]
         assert len(parts) == len(page["slots"])
         for uid, (p, q) in zip(page["slots"], parts):
             seat = ledger["pieces"][uid]
@@ -43,7 +52,9 @@ def export():
             else:
                 casting(row, p, q)
             rows.append(row)
-    assert len(rows) == 65
+    assert len(rows) == 120
+    rows[106]["route"] = [[x, z, -y] for x, y, z in lines.ROLL]
+    rows.append(centre_plug.model())
     (root/"roll-ring.json").write_text(json.dumps(rows, ensure_ascii=False, separators=(",", ":"))+"\n")
 
 

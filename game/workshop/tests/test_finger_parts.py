@@ -90,3 +90,26 @@ class FingerParts(unittest.TestCase):
             self.assertLess(dist(lower, bone[77+k]["centre"]), .000001)
             self.assertEqual([bone[j+k]["uid"].split("__")[0] for j in (77, 80, 83)],
                              ["AR-163", "R-40", "R-40"])
+
+    def test_roll_ring(self):
+        ledger = json.loads((ASSETS/"rest/arm-rest.json").read_text())
+        order = ledger["order"][62:90]
+        manual = json.loads((GAME/"assets/manual-chapters.json").read_text())["standalone"]["arm_ring"]
+        self.assertEqual([p["cues"] for p in manual["pages"]], [[p["key"]] for p in order])
+        rows = json.loads((ASSETS/"roll-ring.json").read_text())
+        plug = rows.pop()
+        self.assertEqual(plug["uid"], "centre_plug")
+        profile = {(round(1000*(x-.330), 3), round(-y*1000)) for x, y, z in plug["points"]
+                   if z == 0 and x > .330}
+        self.assertEqual(profile, {(17.95, 1580), (17.95, 1544), (39.5, 1544),
+                                   (39.5, 1140), (25, 1140), (25, 1100)})
+        self.assertEqual(len(rows), 120)
+        self.assertEqual([r["uid"] for r in rows], [u for p in order for u in p["slots"]])
+        self.assertEqual(sum(r["page"] <= 21 for r in rows), 106)
+        self.assertEqual({i for i, r in enumerate(rows) if r["moving"]},
+                         set(range(20, 31)) | set(range(41, 65)))
+        for row in rows:
+            seat = ledger["pieces"][row["uid"]]
+            self.assertTrue(row["faces"], row["uid"])
+            for key in ("centre", "way", "name"):
+                self.assertEqual(row[key], seat[key])

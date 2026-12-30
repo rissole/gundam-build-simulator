@@ -10,6 +10,7 @@ func prepare_ring(n := 0) -> void:
 	if n>0:
 		var s: Dictionary = mast.capture()
 		s.ring.step = n
+		if n>=73:s.ring.angle = 0.0
 		if n<=mast.ring.CLEAR:s.travel = mast.cart.END
 		mast.apply(s)
 	await frames(4)
@@ -45,11 +46,18 @@ func fit() -> bool:
 	expect(mast.guide.arrows.visible,label+" direction")
 	driver.key(KEY_E)
 	await frames(2)
+	if n in [101,120]:
+		move_mouse(Vector2.DOWN*140)
+		await frames(1)
+		expect(m.stroke==0,label+" refuses seating before turn")
 	move_mouse(m.direction()*55)
 	await frames(1)
 	expect(m.stroke>0 and m.stroke<1,label+" mid stroke")
 	if m.stroke==0:return false
-	if n in [1,21,43]:
+	if n==113:
+		for i in range(80,95):expect(m.rows[i].mesh.transform!=m.rows[67].mesh.transform,"pinion turns rotor "+str(i))
+	if n==126:expect(m.drive.feed!=null and not m.rows[106].mesh.visible,"wire drawing through post")
+	if n in [1,21,43,76,80,96,101,108,113,120,126,137]:
 		await let_go()
 		await reload_mast(label)
 		m = mast.ring
@@ -57,6 +65,10 @@ func fit() -> bool:
 		driver.key(KEY_E)
 		await frames(2)
 	move_mouse(m.direction()*600)
+	if n in [101,103,105,107,120]:
+		await frames(2)
+		expect(m.stroke==.5 and m.direction()==Vector2.DOWN,"turn before seating")
+		move_mouse(Vector2.DOWN*200)
 	if n==21:
 		await frames(2)
 		expect(m.stroke==.5 and m.direction()==Vector2.RIGHT,"pin lifted")
@@ -73,6 +85,15 @@ func run() -> void:
 	expect(mast.ring.step==1 and mast.cart.locked,"pad caught")
 	while mast.ring.step in range(1,44):
 		if not await fit():break
+		var m = mast.ring
+		var levels := {2:1.40,23:1.39,24:1.34,25:1.316,43:1.316}
+		if levels.has(m.step):
+			for pad in m.pads:
+				var top: Vector3 = pad[1].global_position
+				expect(absf(top.y-levels[m.step])<.0001 and absf(top.z+4.78)<.0001,"pad under load "+str(top))
+				if m.step>=25:expect(absf(top.x-23.29)-pad[1].basis.x.length()*.5>.263,"clear of rim and collar tools")
+		if m.step==44:
+			for pad in m.pads:expect(pad[1].global_position.y<.4,"pad clear before withdrawal")
 	expect(mast.ring.step==44,"collar bolted")
 	if mast.ring.step==44:
 		driver.stage_pose("behind bar",Vector3(23.29,.04,-1.72))

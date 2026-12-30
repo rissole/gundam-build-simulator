@@ -84,6 +84,8 @@ ROUTINE = (
     'shoulder_motor_test',
     'arm_ring_post_test',
     'arm_ring_walk_test',
+    'arm_ring_drive_test',
+    'arm_ring_cap_test',
     'shoulder_run_test',
     'shoulder_hang_test',
     'shoulder_repeat_test',

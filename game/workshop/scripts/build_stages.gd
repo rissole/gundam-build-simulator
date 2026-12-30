@@ -292,9 +292,7 @@ func complete(stage: String) -> String:
 	if not errors.is_empty():return stage+": "+"; ".join(errors)
 	match stage:
 		"orientation":return _orientation()
-		"arm_ring":
-			var unit = _equipment("arm_mast")
-			return "" if unit.ring!=null and unit.motor.done() and unit.guide.cue=="pad" else "Set up the roll ring"
+		"arm_ring":return _ring_ready()
 		"arm_bone":return _bone_ready()
 		"arm_mast":return _mast_ready()
 		"foot":return _foot_frame()
@@ -341,7 +339,12 @@ func complete(stage: String) -> String:
 		"left_calf":return _leg_build("left",true)
 	return stage+": No completion is defined for the last stage."
 
-## Neither standalone machine supplies the robot delivery stages.
+## The standalone mast stages supply no robot delivery work.
+func _ring_ready() -> String:
+	var mast = _equipment("arm_mast")
+	if mast.ring==null or not mast.motor.done() or mast.guide.cue!="pad":return "Set up the roll ring"
+	return mast.blocked_reason
+
 func _bone_ready() -> String:
 	var mast = _equipment("arm_mast")
 	if mast.build==null or mast.build.capture()!=mast.Bone.HOME:return "Start with empty trestles"

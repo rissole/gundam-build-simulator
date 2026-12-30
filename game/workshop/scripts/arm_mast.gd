@@ -202,6 +202,9 @@ func kit_error(id: String, way: int) -> String:
 		if not trip.active() or trip.wheel()!=id:return "Wheel locked"
 		if way!=0 and (way<0)!=(trip.step=="level"):return "Other way"
 		return trip.reason if kit.held_id()==id else ""
+	if ring!=null and id=="chain":
+		if ring.step!=Ring.HAUL:return "At stop"
+		return "Raise the mast" if way<0 else ""
 	if trip.active() and id=="chain":
 		if trip.step!="raise":return "Mast locked"
 		if get_node("HandBench").state.away!=2.3:return "Park the bench"
@@ -293,6 +296,7 @@ func physics(delta: float) -> void:
 		if not trip.active():cart.away = height==3
 		cart.pose()
 		if trip.active():trip.pose()
+		if ring!=null:ring.lifted()
 
 func _sweep(next: float, lock: float) -> Dictionary:
 	# Use the sweep parameter as the travel fraction. Each moving group has
@@ -306,7 +310,9 @@ func _sweep(next: float, lock: float) -> Dictionary:
 	if not empty and height!=next:
 		var load_frame := func(t: Transform3D) -> Transform3D:
 			return global_transform*Model.frames(lerpf(height,next,t.origin.x),1).head
-		groups.append({"frame":load_frame,"shapes":cart.load_shapes})
+		var payload: Array = cart.load_shapes
+		if ring!=null:payload = payload+ring.guards()
+		groups.append({"frame":load_frame,"shapes":payload})
 	var samples := maxi(1,ceili(maxf(absf(next-height)*3,absf(lock-phase)*2.5)/.025))
 	return Motion.sweep(self,groups,samples,func(p):return Transform3D(Basis.IDENTITY,Vector3.RIGHT*p),
 		[rig.fixed.get_rid(),rig.mobile.get_rid(),cart.load_body.get_rid(),cart.body.get_rid()])

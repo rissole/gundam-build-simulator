@@ -6546,13 +6546,20 @@ Load **Arm bone** (`./play.command -- --stage=arm_bone`), chapter **Arm bone**. 
 Load **Roll ring** (`./play.command -- --stage=arm_ring`). Chapter **Roll ring**.
 The stage starts at the cart bar. Player feedback remains open.
 
-- [ ] STEP 1 OF 16 · Split pad. Can you tell where to push the split pad cart?
-- [ ] STEP 5 OF 16 · Pin block. Is the change from lifting to turning the peg clear?
-- [ ] STEP 10 OF 16 · Lower collar. Can you find all eight recessed screws from below?
-- [ ] STEP 11 OF 16 · Withdraw the pad. Does the wheel look supported as the pad leaves?
-- [ ] STEP 13 OF 16 · Bar sockets. Can you see the opposite socket seat?
-- [ ] STEP 15 OF 16 · Walk the ring. Can you follow the change from pushing to releasing the peg and pulling back?
-- [ ] STEP 16 OF 16 · Stow the bar. Is the bar hook easy to find?
+- [ ] STEP 1 OF 28 · Split pad. Can you tell where to push the split pad cart?
+- [ ] STEP 5 OF 28 · Pin block. Is the change from lifting to turning the peg clear?
+- [ ] STEP 10 OF 28 · Lower collar. Can you find all eight recessed screws from below?
+- [ ] STEP 11 OF 28 · Withdraw the pad. Does the wheel look supported as the pad leaves?
+- [ ] STEP 13 OF 28 · Bar sockets. Can you see the opposite socket seat?
+- [ ] STEP 15 OF 28 · Walk the ring. Can you follow the change from pushing to releasing the peg and pulling back?
+- [ ] STEP 16 OF 28 · Stow the bar. Is the bar hook easy to find?
+- [ ] STEP 18 OF 28 · Motor poles. Can you follow a winding and shoe into the sleeve?
+- [ ] STEP 19 OF 28 · Rotor. Can you tell which magnets to turn?
+- [ ] STEP 21 OF 28 · Spin the shaft. Can you see the colours move with the pinion?
+- [ ] STEP 23 OF 28 · Mesh the drive. Is the change from turning to lowering clear?
+- [ ] STEP 25 OF 28 · Through the roll post. Can you see the free end emerge below the joint?
+- [ ] STEP 27 OF 28 · Cap. Can you reach the two lower locks?
+- [ ] STEP 28 OF 28 · Raise the bone. Does the complete load stay in view through the lift?
 
 New picker title and chapter **Roll ring**. New goals and page titles follow.
 
@@ -6572,5 +6579,17 @@ New picker title and chapter **Roll ring**. New goals and page titles follow.
 - **Close the rim** Bolt on the last three spokes.
 - **Walk the ring** Insert the bar. Hold E and push with W to the stop. Release the peg, then pull with S to centre.
 - **Stow the bar** Return the capstan bar to the hook.
+- **Drive foot** Seat the bearing in the drive foot with the centre plug.
+- **Motor poles** Align the white stripe. Press each shoe through a winding and lower the pair. Lift out the plug.
+- **Rotor** Key the drum to the shaft. Turn alternate magnets red beside red. Lower the rotor.
+- **Roll pinion** Fit the key and pinion from below. Lock the washer.
+- **Spin the shaft** Turn the pinion and watch the magnets.
+- **Top bearing** Fit the bearing and head with the stripes together. Tighten four tie screws.
+- **Mesh the drive** Turn the pinion, lower the drive and tighten four screws.
+- **Drive lead** Feed the lead through the rear gland and press the three plugs into the head.
+- **Through the roll post** Pull the roll lead through the front gland and post.
+- **Junction lid** Fit the seal and tighten the four lid screws.
+- **Cap** Slide on the cap. Turn each screw a quarter turn and fit the edge.
+- **Raise the bone** Raise the bone to 4.50 m with the mast chain.
 
-New prompts use part names and Take, Raise, Seat, Drop, Wind, Lift, Turn, Slide, Press and Tighten. Capstan bar adds Insert, Push, Release, Pull and Hook. Wrong direction reuses Other way. Obstructions reuse Path blocked. The cart reuses Push and Pull.
+New prompts use part names and Take, Raise, Seat, Drop, Wind, Lift, Turn, Slide, Press and Tighten. Capstan bar adds Insert, Push, Release, Pull and Hook. Wrong direction reuses Other way. Obstructions reuse Path blocked. The cart reuses Push and Pull. The drive adds Centre plug, Lower, Bond, Spin, Mesh, Plug and Draw. Wrong way round, Raise the mast and At stop reuse existing refusals.

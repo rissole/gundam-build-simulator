@@ -79,7 +79,19 @@
     {"cues": ["ring.11"], "title": "Bar sockets", "goal": "Align the two ochre sockets and tighten their screws.", "figure": false},
     {"cues": ["ring.12"], "title": "Close the rim", "goal": "Bolt on the last three spokes.", "figure": false},
     {"cues": ["ring.13"], "title": "Walk the ring", "goal": "Insert the bar. Hold E and push with W to the stop. Release the peg, then pull with S to centre.", "figure": false},
-    {"cues": ["stowBar"], "title": "Stow the bar", "goal": "Return the capstan bar to the hook.", "figure": false}
+    {"cues": ["stowBar"], "title": "Stow the bar", "goal": "Return the capstan bar to the hook.", "figure": false},
+    {"cues": ["ring.14"], "title": "Drive foot", "goal": "Seat the bearing in the drive foot with the centre plug.", "figure": false},
+    {"cues": ["ring.15"], "title": "Motor poles", "goal": "Align the white stripe. Press each shoe through a winding and lower the pair. Lift out the plug.", "figure": false},
+    {"cues": ["ring.16"], "title": "Rotor", "goal": "Key the drum to the shaft. Turn alternate magnets red beside red. Lower the rotor.", "figure": false},
+    {"cues": ["ring.17"], "title": "Roll pinion", "goal": "Fit the key and pinion from below. Lock the washer.", "figure": false},
+    {"cues": ["ring.18"], "title": "Spin the shaft", "goal": "Turn the pinion and watch the magnets.", "figure": false},
+    {"cues": ["ring.19"], "title": "Top bearing", "goal": "Fit the bearing and head with the stripes together. Tighten four tie screws.", "figure": false},
+    {"cues": ["ring.20"], "title": "Mesh the drive", "goal": "Turn the pinion, lower the drive and tighten four screws.", "figure": false},
+    {"cues": ["ring.21"], "title": "Drive lead", "goal": "Feed the lead through the rear gland and press the three plugs into the head.", "figure": false},
+    {"cues": ["lines.2"], "title": "Through the roll post", "goal": "Pull the roll lead through the front gland and post.", "figure": false},
+    {"cues": ["bone.15b"], "title": "Junction lid", "goal": "Fit the seal and tighten the four lid screws.", "figure": false},
+    {"cues": ["bone.16"], "title": "Cap", "goal": "Slide on the cap. Turn each screw a quarter turn and fit the edge.", "figure": false},
+    {"cues": ["raise"], "title": "Raise the bone", "goal": "Raise the bone to 4.50 m with the mast chain.", "figure": false}
   ]}, "arm_mast": {"title": "Arm mast", "pages": [
     {"cues": ["dock"], "title": "Upper bone", "goal": "Push the loaded cart to the mast.", "figure": false},
     {"cues": ["jaws"], "title": "Shoulder ball", "goal": "Pull the jaw handle down to lock the ball.", "figure": false},

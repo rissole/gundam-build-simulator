@@ -6,7 +6,10 @@ const Hold = preload("res://scripts/equipment_button.gd")
 const Motor = preload("res://scripts/shoulder_motor.gd")
 const HOME = {"step":0,"angle":-20.0,"held":false,"stroke":0.0}
 const CLEAR = 44
-const END = 74
+const HAUL = 140
+const END = 141
+const Drive = preload("res://scripts/arm_ring_drive.gd")
+var drive := Drive.new()
 const Walk = preload("res://scripts/arm_capstan.gd")
 var walk := Walk.new()
 const PIN = Vector3(.227688,-1.635,.227688)
@@ -23,21 +26,22 @@ var stroke := 0.0
 
 static func valid(state: Dictionary) -> bool:
 	if not state.has("motor") or state.motor.step!=8 or state.bone.count!=165 or state.trip!=preload("res://scripts/arm_forearm.gd").HOME:return false
-	if state.height!=3 or not state.closed or state.phase!=1:return false
+	if state.height<3 or state.height>4.5 or not state.closed or state.phase!=1:return false
 	var s = state.ring
 	if not s is Dictionary or s.size()!=HOME.size() or not s.has_all(HOME.keys()):return false
 	if not s.held is bool or not s.step is float or not s.stroke is float:return false
 	if not is_finite(s.step) or s.step!=floor(s.step) or s.step<0 or s.step>END:return false
 	if not is_finite(s.stroke) or s.stroke<0 or s.stroke>=1:return false
-	if s.step in [0,CLEAR,END] and (s.held or s.stroke!=0):return false
+	if s.step<HAUL and state.height!=3 or s.step==END and state.height!=4.5:return false
+	if int(s.step) in [0,CLEAR,HAUL,END] and (s.held or s.stroke!=0):return false
 	if not s.angle is float or not is_finite(s.angle):return false
 	if s.angle< -20 or s.angle>60:return false
 	if s.step<70 and s.angle!=-20 or s.step==71 and s.angle!=60:return false
 	if s.step==72 and s.angle<0 or s.step>72 and s.angle!=0:return false
-	if s.step in [70,72] and s.stroke!=0:return false
-	if s.step in [21,70,71,72] and s.held:return false
-	if s.stroke>0 and not s.held and s.step not in [21,71]:return false
-	return s.step in [0,CLEAR] or state.travel==(preload("res://scripts/arm_mast_cart.gd").END if s.step<CLEAR else 0)
+	if int(s.step) in [70,72] and s.stroke!=0:return false
+	if int(s.step) in [21,70,71,72,96,113] and s.held:return false
+	if s.stroke>0 and not s.held and int(s.step) not in [21,71,96,113]:return false
+	return int(s.step) in [0,CLEAR] or state.travel==(preload("res://scripts/arm_mast_cart.gd").END if s.step<CLEAR else 0)
 
 func capture() -> Dictionary:
 	return {"step":step,"angle":snappedf(walk.angle,.000001),"held":held,"stroke":minf(.999999,roundf(stroke*1e6)/1e6)}
@@ -66,15 +70,18 @@ func setup(owner_mast: Node) -> void:
 		r.at = vec(r.centre)
 		r.part = r.uid.get_slice("__",0)
 		var shape := Shape.new()
-		shape.tool.set_color(Color(Color(Motor.PAINT.get(r.finish,"65778a")),.8))
+		var colour := Color(Color(Motor.PAINT.get(r.finish,"65778a")),.8)
 		var points := PackedVector3Array()
 		for p in r.points:points.append(vec(p))
 		for f in r.faces:
 			var a := points[f[0]]
 			var b := points[f[1]]
 			var c := points[f[2]]
-			shape.tool.set_normal((c-a).cross(b-a).normalized())
+			var normal := (c-a).cross(b-a).normalized()
+			shape.tool.set_color(Drive.paint(i,(a+b+c)/3,normal,colour))
+			shape.tool.set_normal(normal)
 			for v in [a,b,c]:shape.tool.add_vertex(v)
+		Drive.finish(shape,i)
 		r.erase("faces")
 		r.erase("points")
 		r.mesh = shape.commit(self,r.uid)
@@ -82,10 +89,12 @@ func setup(owner_mast: Node) -> void:
 		var bounds: AABB = r.mesh.get_aabb()
 		var home := Vector3(19.35,1.33+bounds.size.y*.5,-1.55)
 		if bounds.size.x<.18:home += Vector3(-.23+.14*(slot%4),0,.44-.12*floori(slot/4.0))
+		if i in [0,9]:home.z -= .1
 		if i==31:home.z += .08
 		if i==32:home.z -= .37
 		r.stock = Transform3D(Basis.IDENTITY,home-bounds.get_center())
 		slot += 1
+		if i>=65:continue
 		if i==41:ops.append({"cue":"clearPad"})
 		if i==17:operation(12,4,"Raise",17)
 		if i==19:operation(16,4,"Lift")
@@ -93,7 +102,15 @@ func setup(owner_mast: Node) -> void:
 		operation(i,r.page,verb(r))
 	walk.setup(self)
 	for action in ["Insert","Push","Release","Pull","Hook"]:
-		ops.append({"cue":"stowBar" if action=="Hook" else "ring.13","index":16 if action=="Release" else 65,"verb":action})
+		ops.append({"cue":"stowBar" if action=="Hook" else "ring.13","index":16 if action=="Release" else 121,"verb":action})
+	drive.setup(self)
+	var rest := Shape.new()
+	for side in [-1,1]:
+		# Two contact points on the underside of the sector, clear of the pin.
+		var tip := Motor.VISE+Vector3(.017*side,-.021,-.017*side)
+		rest.rod(tip,Vector3(19.17,.99,tip.z),.007,"steel")
+		rest.box(Transform3D(Basis.IDENTITY,tip),Vector3(.014,.014,.014),"ochre")
+	rest.commit(self,"PinCradle")
 	assert(ops.size()==END)
 	for side in [-1,1]:
 		var jack := Shape.new()
@@ -118,9 +135,13 @@ func verb(r: Dictionary) -> String:
 
 func current() -> Dictionary:return rows[ops[step].index]
 func driving() -> bool:return step in [0,CLEAR]
-func direct() -> bool:return step in [21,71]
+func direct() -> bool:return step in [21,71,96,113]
 func controls() -> Array[Dictionary]:
 	if step==END:return []
+	if step==HAUL:
+		var chain: Dictionary = mast.kit.entry_for("chain")
+		chain.outline = true
+		return [chain]
 	if walking():return [walk.entry_for("walk")]
 	if driving():return [cart.entry_for("bar")]
 	return [entry()]
@@ -129,6 +150,7 @@ func walking() -> bool:return step in [70,72]
 func bar_step() -> bool:return step in [69,73]
 
 func base(i: int) -> Transform3D:
+	if i>=65:return drive.base(i)
 	if i in range(12,17) and step<=18 and not (step==18 and held):
 		return Transform3D(Basis.IDENTITY,Motor.VISE-PIN)
 	var t: Transform3D = cart.bone.global_transform
@@ -153,12 +175,12 @@ func support() -> void:
 		h = 1.25+.15*progress(1)
 		inner = .145
 		if step>=2:h = 1.40
-		if step>=10:h = 1.39
-		if step>=22:h = 1.24+.15*progress(22)
-		if step>=23:
+		if step>=10:h = 1.40
+		if progress(22)>0:h = 1.24+.15*progress(22)
+		if progress(23)>0:
 			inner = .24
-			h = 1.34
-		if step>=24:
+			h = 1.19+.15*progress(23)
+		if progress(24)>0:
 			inner = .287
 			h = 1.166+.15*progress(24)
 	for pair in pads:
@@ -182,17 +204,28 @@ func refresh() -> void:
 	cart.locked = not driving()
 	cart.away = step>=CLEAR
 	walk.pose()
-	for i in 65:
+	drive.clear_feed()
+	get_node("PinCradle").visible = step<74
+	get_node("WindingCradle").visible = step>=74
+	for i in 121:
 		var r: Dictionary = rows[i]
-		r.mesh.visible = r.order<step or ops[r.order].cue==guide.cue
+		r.mesh.visible = (i==Drive.PLUG and step>=74) or r.order<step or ops[r.order].cue==guide.cue
 		r.mesh.transform = base(i) if r.order<step else r.stock
 	support()
 	if step==END:return
+	if step==HAUL:
+		guide.active = mast.kit.parts.chain.grip
+		guide._colour(guide.active)
+		guide.goal.show_node(cart.bone,"ring lift",mast.global_transform.translated_local(Vector3.UP*4.5))
+		return
 	guide.active = cart.bar if driving() else current().mesh
 	guide._colour(guide.active)
-	if driving():return
+	if driving():
+		guide.goal.show_node(cart.bed,guide.cue,cart.bed_at(cart.route(cart.END if step==0 else 0)))
+		return
 	if walking():
 		Hold.set_hold_handler(walk.bar,walk.hold)
+		guide.goal.show_node(walk.bar,guide.cue+str(step),walk.socket(60 if step==70 else 0))
 		return
 	if bar_step():
 		if held:
@@ -202,7 +235,7 @@ func refresh() -> void:
 		return
 	if held:
 		var copies := []
-		for i in range(ops[step].index,ops[step].last):
+		for i in ops[step].get("members",range(ops[step].index,ops[step].last)):
 			copies.append({"node":rows[i].mesh,"pose":base(i)})
 		guide.goal.show_parts(copies,"ring"+str(step))
 	if held or direct():Hold.set_hold_handler(guide.goal if held else guide.active,_hold)
@@ -216,7 +249,29 @@ func physics(_delta: float) -> void:
 			refresh()
 	else:follow()
 
+func guards() -> Array:
+	var wheel := CylinderShape3D.new()
+	wheel.radius = .58
+	wheel.height = .16
+	var cap := BoxShape3D.new()
+	cap.size = Vector3(.355,.594,.594)
+	var wire := CylinderShape3D.new()
+	wire.radius = .005
+	wire.height = .534
+	return [{"shape":wheel,"transform":Transform3D(Basis.IDENTITY,Vector3.DOWN*1.66)},
+		{"shape":cap,"transform":Transform3D(Basis.IDENTITY,Vector3(.3775,-1.07,0))},
+		{"shape":wire,"transform":Transform3D(Basis.IDENTITY,Vector3.DOWN*2.007)}]
+
+func lifted() -> void:
+	mast.motor.hang.select()
+	mast.motor.hang.stays[2].visible = true
+	for i in 120:rows[i].mesh.transform = base(i)
+	if mast.height==4.5:
+		step = END
+		refresh()
+
 func follow() -> void:
+	if step>=74 and (held or direct()):drive.follow();return
 	if not held:return
 	if bar_step():walk.pose();return
 	var r := current()
@@ -232,6 +287,7 @@ func follow() -> void:
 	for i in range(ops[step].index,ops[step].last):rows[i].mesh.transform = t
 
 func direction() -> Vector2:
+	if step>=74:return drive.direction()
 	if step==71:return Vector2.LEFT
 	if step==69:return Vector2.UP
 	if step==21:return Vector2.UP if stroke<.5 else Vector2.RIGHT
@@ -249,13 +305,21 @@ func entry() -> Dictionary:
 	var extra := {"point":p,"verb":ops[step].verb if work else "Take","outline":true,
 		"allowed":[mast.build.rack,cart.load_body],"allow_body_hit":true}
 	if work:extra.merge({"input":"spin","drag_target":self})
+	if step==125 and work:extra.point = cart.bone.global_transform*Vector3(.33,-1.124,-.05)
+	if step==126 and work:extra.point = cart.bone.global_transform*Vector3(.205,-1.04,-.045)
+	if step>=74 and drive.split() and held:extra.verb = "Turn" if stroke<.5 else ops[step].verb
 	if step==21 and stroke>=.5:extra.verb = "Turn"
 	return mast.control_entry(guide.goal if held else r.mesh,"ring",r.name,.075,extra)
 
 func point(marker: Node) -> void:
 	if step==END:return
+	if step==HAUL:
+		marker.mark(mast.kit.grip_point("chain"))
+		return
 	if driving():
-		marker.mark(cart.entry_for("bar").point)
+		if cart.grip==0 and cart.error()=="Stand behind the bar":
+			marker.mark(cart.to_global(Vector3(cart.MID+cart.STAND_OFF,.04,0)))
+		else:marker.mark(cart.entry_for("bar").point)
 		return
 	var p: Vector3 = entry().point
 	var ready: bool = mast.game.target.get("action")=="ring" and (held or direct()) and mast.game.targeting.press_error()==""
@@ -287,12 +351,15 @@ func _hold(down: bool, _delta: float) -> void:
 
 func drag(_action: String, mouse: Vector2, reset := false) -> void:
 	if not dragging or reset:return
-	var limit := .5 if step==21 and stroke<.5 else 1.0
-	stroke = clampf(stroke+mouse.dot(direction())/(320 if step==21 else 180),0,limit)
+	var limit := .5 if (step==21 or drive.split()) and stroke<.5 else 1.0
+	if drive.split() and stroke<.5 and mouse.y>absf(mouse.x):
+		mast.game.hud.toast("Wrong way round")
+		return
+	stroke = clampf(stroke+mouse.dot(direction())/(320 if step==21 or drive.split() else 180),0,limit)
 	if stroke>=1:
 		step += 1
 		drop()
-	elif direct():
+	elif direct() and step<74:
 		for i in [13,14,16]:rows[i].mesh.transform = base(i)
 	else:
 		support()
