@@ -57,10 +57,13 @@ func motion(r: Dictionary, u: float) -> Transform3D:
 func jack_pose() -> void:
 	# Imported stems are nested, each travel is relative to the preceding tube.
 	var m: Node = bench.model
+	# The bench faces the wrist. Its local -Z runs out along the floor rails.
+	# The shoe export rounds the wrist datum to 1.1964 m.
+	var datum := dock.origin.y-1.1964
 	var plate := step<=1
 	for side in ["L","R"]:
-		m.shift("Slide_621_"+side,Vector3.BACK*.25*(1-progress(0)))
-		m.shift("Shoe_621_"+side,Vector3.UP*.245*float(plate))
+		m.shift("Slide_621_"+side,Vector3.FORWARD*(.25*(1-progress(0))-datum*float(plate)))
+		m.shift("Shoe_621_"+side,Vector3.UP*(.245+datum)*float(plate))
 	var heel := step in [2,3]
 	for end in ["FL","FR","BL","BR"]:
 		m.shift("Pin_622_"+end,Vector3.UP*float(heel)*(.045+.2*progress(2)))
@@ -71,10 +74,10 @@ func jack_pose() -> void:
 	m.shift("Peg_623_R",Vector3.DOWN*.028*float(step in [4,5]))
 	var rails := step in [13,14,15]
 	for key in ["626","627_R"]:
-		m.shift("Slide_"+key,Vector3.BACK*.2*(1-progress(13 if key=="626" else 14))*float(rails))
+		m.shift("Slide_"+key,Vector3.FORWARD*.2*(1-progress(13 if key=="626" else 14))*float(rails))
 		m.shift("Shoe_"+key,Vector3.UP*.245*float(rails))
 	for key in ["TubeA","TubeB","Clamp"]:
-		m.shift(key+"_626_L",Vector3.FORWARD*.17482*float(step in [14,15]))
+		m.shift(key+"_626_L",Vector3.BACK*.17482*float(step in [14,15]))
 	m.shift("Jaw_626_L",Vector3.RIGHT*.004*float(step in [14,15]))
 
 	bench.state.L = 2.255
@@ -84,13 +87,13 @@ func jack_pose() -> void:
 	side_head("624_L",1.1764,.14767,float(step in [8,9])*(1-.15*(1-progress(8))/.44301))
 	side_head("627_R",1.0364,-.131,float(step==15))
 	side_head("629_R",1.0364,-.179,float(step in [22,23])*(1-.36*(1-progress(22))/.537))
-	m.shift("Jaw_621_R",Vector3.FORWARD*.004*float(step==1))
+	m.shift("Jaw_621_R",Vector3.BACK*.004*float(step==1))
 	for key in ["627_R","629_R"]:
 		var active := step==15 if key=="627_R" else step in [22,23]
-		m.shift("Boss_"+key,Vector3.FORWARD*.08*float(active))
+		m.shift("Boss_"+key,Vector3.BACK*.08*float(active))
 		m.shift("Jaw_"+key,Vector3.RIGHT*.004*float(active))
 	for end in ["F","B"]:
-		m.shift("Jaw_624_"+end+"_L",Vector3.BACK*(.035 if end=="F" else -.035)*float(step in [8,9]))
+		m.shift("Jaw_624_"+end+"_L",Vector3.FORWARD*(.035 if end=="F" else -.035)*float(step in [8,9]))
 
 	# All four pockets keep their own plug until the last screw is tight.
 	var park := progress(PARK)
@@ -100,8 +103,10 @@ func jack_pose() -> void:
 		var u := progress(rows[i].order)
 		var extend := (1-.19*(1-smoothstep(.35,1,u))/.43444)*float(step>=16)*(1-smoothstep(.16,.45,park))
 		for tube in ["TubeA","TubeB","TubeC","TubeD","Plug"]:
-			m.shift(tube+tag,Vector3.FORWARD*extend*(.045 if tube=="TubeA" else .09736))
-		m.shift("Nose"+tag+"L",Vector3.BACK*.052*float(extend>0))
+			m.shift(tube+tag,Vector3.BACK*extend*(.045 if tube=="TubeA" else .09736))
+		m.shift("Nose"+tag+"L",Vector3.FORWARD*.052*float(extend>0))
+		# Clear the rear face while the hook swings, take up on the shoulder.
+		m.shift("Nose"+tag+"R",Vector3.BACK*.0003*float(extend>0))
 		m.parts["Nose"+tag+"R"].rotation.z = PI*minf(1,u/.35)*(1-smoothstep(0,.16,park))
 	bench._pose()
 

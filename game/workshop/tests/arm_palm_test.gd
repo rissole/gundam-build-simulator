@@ -22,5 +22,21 @@ func position_for_fit() -> void:
 	driver.stage_pose("hand",feet)
 	await frames(4)
 
+func fit(resume: bool) -> bool:
+	var j = mast.job
+	if j.book()=="arm_palm":
+		var m = j.bench.model
+		if j.step in [0,1]:
+			var plate = j.rows[0].mesh
+			var edge: Vector3 = plate.global_transform*Vector3(.2,-5.812,.55)
+			var seat: Vector3 = m.parts.Shoe_621_R.to_global(Vector3.UP*.012)
+			expect(seat.distance_to(edge)<.0001,"plate on moving shoe")
+		if j.step in range(16,21):
+			for i in range(42,46):
+				var face: Vector3 = j.rows[i].mesh.global_transform*Vector3(.06,-6.448,.42-.28*(i-42))
+				var plug: Node3D = m.parts["Plug_628_"+str(i-41)]
+				expect(plug.global_position.distance_to(face)<.0001,"plug in pocket "+str(i))
+	return await super.fit(resume)
+
 func run() -> void:
 	await exercise("arm_palm",0,28,[2,16,21,27])
