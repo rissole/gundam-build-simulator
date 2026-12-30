@@ -204,7 +204,7 @@ What cost time in slice 2: the manual asks every machine for its `manual_state()
 - **Turned, not screwed:** `verb` in a slot's `wind` and the command `shut` give the cover "Turn" and "Turn the cover".
 - A supplied wound part is left undone in the cue walk now (`placed` in `manual_walk.gd`), so the walk looks at its cue.
 - `LATE` and the asserts in `chest_neck.py` hold that the pages name exactly the design's pieces and each screw belongs to its own part.
-- **Open, a model:** from below the cover is a plain disc and rises 1 mm, so its quarter turn doesn't show. It wants a painted index mark on `CH-371` and one
-  on the bottom plate `CH-363`, in line when shut. Asked of the coordinator.
+- **The turn shows by two painted marks** (`MK1-handoff.md`): one on the cover, one on the bottom plate, in line when shut. The cover's lugs stand left and right then,
+  across the plate's slots at front and rear.
 - Tests: `chest_walls_hoist_`, `chest_second_wall_hoist_`, `chest_wall_aside_hoist_`, `chest_neck_cover_`, `chest_walls_hand_`, `chest_window_hand_input_test`,
   `cue_chest_neck_walls_1`.
