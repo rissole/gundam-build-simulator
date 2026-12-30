@@ -384,11 +384,21 @@ func slide_stand() -> Vector3:
 	var side := 1.0 if entry().point.x<mast.global_position.x else -1.0
 	return mast.to_global(Vector3(side*1.66,.04,-.54))
 
+# Use the same shell, hook and sling test as the brake, including
+# the descent ahead of us when resuming a partially completed slide.
+func slide_crosses(feet: Vector3) -> bool:
+	var r := current()
+	var box: AABB = r.mesh.get_aabb()
+	var lift = carrying[r.index]
+	for k in range(ceili(stroke*100),101):
+		if lift.blocked(lift_pose(r,k*.01),box,feet):return true
+	return false
+
 func point(marker: Node) -> void:
 	if shells and held and not dragging and supported(current()) and ops[step].verb=="Slide":
 		var spot := slide_stand()
 		var feet: Vector3 = mast.game.player.global_position
-		if (feet.x-mast.global_position.x)*signf(spot.x-mast.global_position.x)<.9 or absf(feet.z-spot.z)>1.5:
+		if (feet.x-mast.global_position.x)*signf(spot.x-mast.global_position.x)<.9 or absf(feet.z-spot.z)>1.5 or slide_crosses(feet):
 			marker.mark(spot)
 			return
 	if direct() and not driving():
