@@ -33,13 +33,13 @@ func works() -> Array:return WORK.slice(0,1)
 
 func named() -> String:return "CHEST_RIBS_HOIST_INPUT"
 
-## The first one hooked on the deck, the chain still slack: full hands leave it there, a save brings it back there.
 func fetch() -> void:
-	if first:await kept_on_deck()
 	await super()
 	# A right knee at a left one's place.
 	if hoist.load_uid=="CH-204-R__001":expect((await asks("CH-204-L__001",before("CH-204-L__001"))).contains("Wrong side"),"the other side's place says so: "+shown().replace("\n"," / "))
 
+## Hooked on the deck, the chain still slack: full hands leave it there, a save brings it back there
+## (chest_hoist_deck_input_test).
 func kept_on_deck() -> void:
 	var at: Transform3D=hoist._stands(uid)
 	await stood(at.origin,Vector3.LEFT,at.origin.y+hoist._reach(uid));await hook_on(beside())

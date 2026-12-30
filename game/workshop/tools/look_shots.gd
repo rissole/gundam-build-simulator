@@ -109,11 +109,11 @@ func settle_stock() -> void:
 			stock_settled = true;return
 
 ## The floor hoist at its home, or where a place wants it: "at" x, z and turn, the hook's "height", the part on it
-## ("load"), which hangs, or "stands" on the floor with its chain slack.
+## ("load"), which hangs "turned" so many degrees from the hoist, or "stands" on the floor with its chain slack.
 func set_hoist(wanted: Dictionary) -> void:
 	var hoist: Node3D = game.equipment.get_equipment("floor_hoist")
 	if hoist == null:return
-	var at: Array = wanted.get("at",hoist.data.home);var uid: String = wanted.get("load","");var laid := []
+	var at: Array = wanted.get("at",hoist.data.home);var uid: String = wanted.get("load","");var laid := [];var turned: float = deg_to_rad(wanted.get("turned",0))
 	if not hoist.load_uid.is_empty():
 		var was: String = hoist.load_uid
 		hoist.load_uid = "";game.model.set_item_location(was,"bin")
@@ -121,9 +121,9 @@ func set_hoist(wanted: Dictionary) -> void:
 	if not uid.is_empty():
 		game.model.set_item_location(uid,"support:floor_hoist")
 		var low: float = -hoist._box(uid).position.y if wanted.has("stands") else hoist.height-hoist._reach(uid)
-		laid = [{"uid":uid,"at":[hoist.hook().x,low,hoist.hook().z,deg_to_rad(at[2])]}]
+		laid = [{"uid":uid,"at":[hoist.hook().x,low,hoist.hook().z,deg_to_rad(at[2])+turned]}]
 	game.model.changed.emit()
-	hoist.apply({"version":1,"at":[at[0],at[1],deg_to_rad(at[2])],"height":hoist.height,"load":uid,"seated":wanted.has("stands"),"turned":0.0,"laid":laid,"holds":[]})
+	hoist.apply({"version":1,"at":[at[0],at[1],deg_to_rad(at[2])],"height":hoist.height,"load":uid,"seated":wanted.has("stands"),"turned":turned,"laid":laid,"holds":[]})
 
 static func set_mast(workshop: Node, place: Dictionary) -> void:
 	var mast = workshop.equipment.get_equipment("arm_mast")

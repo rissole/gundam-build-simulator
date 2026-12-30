@@ -30,7 +30,7 @@ func run() -> void:
 		expect(error.is_empty() and game.model.milestone(id,"ready"),"setup: "+id+" is filled: "+error)
 		sides.clear()
 	expect(game.model.integrity_errors().is_empty(),"every piece is in one place: "+str(game.model.integrity_errors()))
-	expect(tracked()[0]=="chest","the manual goes on to the backpack: "+str(tracked()))
+	expect(tracked()==["booster_axle_1",0],"the manual goes on to the first axle: "+str(tracked()))
 	finish("CHAMBER_BED")
 
 ## The flare stays on its bed: hands are offered nothing there, and nothing without a name. The second

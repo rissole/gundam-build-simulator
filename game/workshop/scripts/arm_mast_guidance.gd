@@ -38,7 +38,7 @@ func build(owner_mast: Node) -> void:
 	arrows.material.set_shader_parameter("bright_alpha",1.0)
 	arrows.material.set_shader_parameter("dim_alpha",.95)
 	arrows.material.render_priority = 11
-	head = preload("res://scripts/chamber_build.gd").arrowhead()
+	head = preload("res://scripts/way_arrows.gd").arrowhead()
 	add_child(head)
 	add_child(shelf)
 	amber.shader = Target.GLOW
