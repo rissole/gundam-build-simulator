@@ -141,6 +141,7 @@ static func blocked(cmd: String, feet: Vector3) -> bool:
 	var area := TRAVERSE
 	match cmd:
 		"push_left","push_right","take_501","take_502","tip","lift_left","lift_right":area = AT_BENCH
+		"raise_top","cross_top","lower_top":area = Rect2(-.80,-.65,3.39,1.31)
 		"turn_base","lower_left","lower_right":pass
 		"slide_upper","slide_lower":area = Rect2(-.82,-1.01,2.95,.81)
 		"seat_upper","seat_lower":area = Rect2(-.82,-1.02,2.82,1.23)
@@ -259,5 +260,8 @@ static func hoop(index: int, side: float, t: float) -> Transform3D:
 	return Transform3D(Basis.IDENTITY,at-home)
 
 # The undersides of the sills are 1.46 m above the stand datum.
-static func top(t: float) -> Transform3D:
-	return Transform3D(Basis.IDENTITY,(BENCH+Vector3.DOWN*1.44)*(1-t))
+static func top(rise: float, across := 0.0, down := 0.0) -> Transform3D:
+	# Step away from the stand after clearing the trestles, before
+	# the left sill reaches the three projecting hoop seats.
+	var offset := .14*smoothstep(.265,.365,rise)
+	return Transform3D(Basis.IDENTITY,(BENCH+Vector3.RIGHT*offset)*(1-across)+Vector3.UP*lerpf(-1.44,.074,rise)-Vector3.UP*.074*down)

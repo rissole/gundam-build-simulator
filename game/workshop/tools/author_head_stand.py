@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[3]
 OWNER = "head_frame"
 DRIVE = "head_hoist"
 GOALS = {
+    "down": "Fit both locating pins. Lift the top, move the top over the posts and lower onto the pins. Tighten the screws.",
     "beams": "Bolt each block between two cheeks. Press in the bronze seats, then turn and return the lid stud.",
     "jaw": "Set the jaw on the sleeve. Turn the jaw open.",
     "pawl": "Hook the spring over both pegs. Push in HD-303, turn the hook and return the pin.",
@@ -44,7 +45,7 @@ def cable_shapes(origin):
 def build(stock):
     with (ROOT/"design/head/parts/build.csv").open() as stream:
         rows = list(csv.DictReader(stream))
-    stand = [*range(22), *range(38, 55)]
+    stand = [*range(22), *range(38, 56)]
     kinds = {i["instance_id"]: i["kind"] for i in stock["items"]}
     slots, commands, manual = {}, {}, []
     supports = {"head_stand": dict(assemblies=[OWNER], assembly_ids=[OWNER])}
@@ -129,6 +130,9 @@ def build(stock):
                 spec["collision_shapes"] = list(cable_shapes(stock["sources"][uid]["position"]))
             slots[uid] = spec
 
+        if key == "down":
+            pins = [uid for uid in ids if kinds[uid]=="d-1040"]
+            ids = pins + [uid for uid in ids if uid not in pins]
         if key == "ledge":
             ids = ids[::2] + ids[1::2]
         if key == "arches":
@@ -173,6 +177,10 @@ def build(stock):
             ids = ids[2:4] + ids[:2] + ids[4:]
         for kind, group in groupby(ids, kinds.get):
             pieces = list(group)
+            if key=="down" and kind=="c-12030":
+                action("raise_top", "Lift the top", "HD-576", [0,1,0])
+                action("cross_top", "Move the top", "HD-576", [-1,0,0])
+                action("lower_top", "Lower the top", "HD-576", [0,-1,0])
             if key=="roof" and kind=="n-16":
                 for uid in pieces:
                     seat(uid)

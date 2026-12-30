@@ -29,6 +29,7 @@ var cable_rest: Node3D
 var rig_shapes := {}
 const STUD := "HD-208__HD_bowl_1_001"
 var stud: MeshInstance3D
+var lifting_link: Node3D
 var trestles: Node3D
 var pin_tray: Node3D
 var loan: MeshInstance3D
@@ -117,7 +118,7 @@ func _top_supports() -> void:
 		for side in [-1,1]:
 			game.primitives.box(trestles,M.BENCH+Vector3(side*.42,.012,.56),Vector3(.09,.024,.08),steel)
 			for z in [-.35,.56]:
-				game.primitives.box(trestles,M.BENCH+Vector3(side*.68,.0101,z),Vector3(.075,.0202,.05),steel)
+				game.primitives.box(trestles,M.BENCH+Vector3(side*(.705 if z<0 else .65),.0101,z),Vector3(.06,.0202,.05),steel)
 		stud = MeshInstance3D.new()
 		stud.mesh = Core.mesh(STUD)
 		bench.add_child(stud)
@@ -228,6 +229,33 @@ func _block(at: Vector3, size: Vector3) -> void:
 	solid.position = at
 	bench.add_child(solid)
 
+func _top_pose() -> Transform3D:
+	return M.top(_stroke("raise_top"),_stroke("cross_top"),_stroke("lower_top"))
+
+# A low link between the M30 lifting holes leaves the hook below the drum
+# at the upper stop. The cross pin bears in the throat of the hook.
+func _link() -> void:
+	lifting_link = Node3D.new()
+	bench.add_child(lifting_link)
+	var steel := Core.Finish.material("K.Steel")
+	for z in [-.02,.42]:
+		var shank := CylinderMesh.new()
+		shank.top_radius = .014
+		shank.bottom_radius = .014
+		shank.height = .065
+		shank.material = steel
+		var node := MeshInstance3D.new()
+		node.mesh = shank
+		lifting_link.add_child(node)
+		node.position = Vector3(0,2.1325,z)
+		game.primitives.box(lifting_link,Vector3(0,2.155,z),Vector3(.126,.022,.03),steel)
+	for side in [-1,1]:
+		game.primitives.box(lifting_link,Vector3(.054*side,2.155,.20),Vector3(.018,.022,.44),steel)
+		var z: float = .10+.056*side
+		game.primitives.box(lifting_link,Vector3(0,2.155,z),Vector3(.11,.022,.016),steel)
+		game.primitives.box(lifting_link,Vector3(0,2.105,z),Vector3(.022,.101,.016),steel)
+	game.primitives.box(lifting_link,Vector3(0,2.060,.10),Vector3(.010,.010,.112),steel)
+
 func _rig() -> void:
 	var cmd := pending()
 	var point := Vector3(2.31,2.07,.045)
@@ -242,7 +270,13 @@ func _rig() -> void:
 	seat_pad.visible = made.has("hang_lower") and not made.has("seat_lower")
 	packing.visible = rests.visible and not made.has("lift_right")
 	spreader.visible = cmd in ["lower_left","lower_right","lift_left","lift_right","push_left","push_right"]
-	if clamp.visible:
+	var lifting := cmd in ["raise_top","cross_top","lower_top"]
+	if lifting and not lifting_link:_link()
+	if lifting_link:lifting_link.visible = lifting
+	if lifting:
+		lifting_link.transform = _top_pose()
+		point = _top_pose()*Vector3(0,2.010,.10)
+	elif clamp.visible:
 		var roll := .35*_stroke("tip")+.65*_stroke("turn_base")
 		var plate := _stroke("take_502")
 		point = M.pick(roll,plate,made.has("take_501"))
@@ -295,7 +329,7 @@ func _moving_pose(sid: String) -> Transform3D:
 	var at := Transform3D.IDENTITY
 	match groups[sid]:
 		"beams","arches","crest","sills","roof","ledge":
-			at = M.top(_stroke("lower_top"))
+			at = _top_pose()
 			if number=="N-16" and groups[sid]=="roof":
 				var turn := _stroke(game.model.slot_definition(ID,sid).nut)
 				seat.origin.y -= .008*(1-turn)
@@ -443,6 +477,8 @@ func controls() -> Array[Dictionary]:
 	if cmd in ["press_tab","reset_hook"]:
 		var contact := M.TAB if cmd=="press_tab" else M.HORN
 		point = node.to_global(contact-Core.seat(sid).origin)
+	if cmd in ["raise_top","cross_top","lower_top"]:
+		point = node.to_global(Vector3(0,.12,-.044))
 	if cmd=="take_501":point = node.to_global(Vector3(0,0,.22))
 	if cmd in ["tip","turn_base"]:
 		node = wheel
