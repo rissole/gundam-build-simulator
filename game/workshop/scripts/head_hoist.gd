@@ -758,7 +758,7 @@ func controls() -> Array[Dictionary]:
 		var contact := held.global_position
 		# Aim at the crown of the barrel, clear of the lens and rear cap.
 		if stroke.part=="HD-648":contact = held.to_global(Vector3.UP*.099)
-		if stroke.part=="HD-694":contact = held.to_global(Vector3(0,.04,-.04))
+		if stroke.part=="HD-694":contact = held.to_global(Vector3(-.04,.04,-.04))
 		var entry := control_entry(held,cmd+":"+ID,label,.085,{"allowed":[game.assembly_node(ID),game.assembly_node(stroke.child),bench],
 			"on_work":true,"point":contact,"input":"drag","manual_command":cmd,"drag_verb":labels[cmd].get_slice(" ",0)})
 		entry.guide_grip = false
