@@ -32,6 +32,9 @@ func walk(stage: String, from: int = 1, to: int = 9999, row: int = 9999, first_r
 	if stage=="chest_dock_rails" and from>1 and from<=to and _number(current())==1:
 		var error: String=stages.supply_rails(from-1)
 		if not error.is_empty():faults.append(error);return
+		if from==10:
+			var gauge: Node=stages._equipment("dock_gauge")
+			for i in first_row:gauge.supplied_command(gauge.current)
 		await _ticks(3)
 		sync()
 	if stage=="chest_dock_cage" and from>1 and from<=to and _number(current())==1:

@@ -694,6 +694,9 @@ def recommend(content: review_rules.Content, aid: str, index: int, stages: list[
         title = page.get("title", "")
         by = {"First side plate": "chest_walls_hoist", "Second side plate": "chest_second_wall_hoist"}[title] if title.endswith("side plate") else "chest_neck_cover" if title == "Underside cover" else ""
         return ROUTINE + (by + "_input_test " if by else "") + ("chest_walls" if title in ("Cable tray", "First side plate", "Second side plate") else "chest_window") + "_hand_input_test"
+    if stage == "chest_dock_rails":
+        cases = {'Rail chairs': ['chairs'], 'Narrow rail': ['narrow'], 'Wide rail': ['wide'], 'Rails in': ['insert', 'start_left', 'start_right'], 'Contacts': ['contacts'], 'Shutter': ['shutter'], 'Nose arms': ['arms', 'arm_screws'], 'Nose socket': ['nose'], 'The round gauge': ['gauge'], 'Tighten by the gauge': ['tight','tight_front','tight_rear','tight_ring'], 'Wear strips': ['wear']}[page["title"]]
+        return ROUTINE + " ".join("chest_rails_"+part+"_input_test" for part in cases)
     if stage == "chest_dock_cage":
         cases = {"Shoes":"shoes", "Cradles":"front rear", "Bows":"trolley bows bow_screws", "Tie rods":"rods push_rods nuts",
                  "Short tubes":"tubes", "Rear ring":"ring laps", "Bosses":"bosses",

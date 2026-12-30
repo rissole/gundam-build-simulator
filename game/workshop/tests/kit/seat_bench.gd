@@ -64,6 +64,7 @@ func hand_page(step: Dictionary) -> bool:
 					var sid := await fitted(open,title)
 					if sid.is_empty():return false
 					open.erase(sid)
+					if build=="dock_wide":open=open.filter(func(slot):return not filled(build,slot))
 			"operate":
 				if obj.command=="floor":
 					if not await carry_finished("seat_floor",Vector3.BACK*1.35):return false
@@ -78,6 +79,7 @@ func aim(label: String, point: Vector3, feet: Vector3) -> void:
 	game.automation.refresh_target()
 
 func gesture(command: String) -> bool:
+	if command=="test_shutter":await pose_to(station,Basis(Vector3.RIGHT,PI/2))
 	var hand: Node = game.equipment.get_equipment("seat_work")
 	await frames(3)
 	var entries: Array = hand.controls()
@@ -128,8 +130,18 @@ func gesture(command: String) -> bool:
 			expect(hand.ghost.is_visible_in_tree(),"in motion "+command)
 	await frames(1)
 	expect(hand.ghost.material.get_shader_parameter("glow_color")==hand.Target.GHOST_READY_COLOR,"green "+command)
+	if command=="test_shutter":
+		var eye: Node3D=hand._mesh(build,"CH-174__001")
+		var contact: Node3D=hand._mesh(build,"CH-177__001")
+		var rest: Transform3D=game.runtime.local_slot_pose(build,"CH-174__001",false)
+		var pin: Transform3D=game.runtime.local_slot_pose(build,"CH-177__001",false)
+		expect(is_equal_approx(rest.origin.z-eye.position.z,.065) and is_equal_approx(eye.basis.x.angle_to(rest.basis.x),PI/8),"65 mm and a 22.5 degree turn")
+		expect(is_equal_approx(pin.origin.z-contact.position.z,.020),"20 mm contact travel")
 	if spin:driver.key(KEY_E,false)
 	else:driver.click(MOUSE_BUTTON_LEFT,false,false)
 	await frames(4)
+	if command=="test_shutter":
+		for sid in ["CH-174__001","CH-177__001","CH-175__001","D-08020__CH001"]:
+			expect(hand._mesh(build,sid).transform.is_equal_approx(game.runtime.local_slot_pose(build,sid,false)),sid+" returns on release")
 	expect(hand.done.has(command),"completed "+command+" "+told())
 	return hand.done.has(command)

@@ -216,6 +216,8 @@ func run() -> void:
 		for sid in game.model.assemblies[owner].slots:winder.supplied(str(owner),str(sid))
 	for plug in winder.locked:game.model.assemblies[plug].parent="power_core"
 	# Every nut and post wound home in its thread.
+	var gauge=machine(preload("res://scripts/dock_gauge.gd"),"dock_gauge")
+	gauge.index=gauge.order.size()
 	var threads=machine(preload("res://scripts/thread_wind.gd"),"thread_wind")
 	for owner in game.model.assemblies:
 		for sid in game.model.assemblies[owner].slots:

@@ -18,6 +18,7 @@ func first_page() -> String:return "Neck cable"
 func span() -> Vector2i:return Vector2i(0,9999)
 func start_index(manual: Array) -> int:return manual.find_custom(func(row):return row.title==first_page())
 func prepare() -> void:pass
+func seat_child(_sid: String) -> void:pass
 
 func run() -> void:
 	started = Time.get_ticks_msec()
@@ -56,8 +57,13 @@ func run() -> void:
 					var stopped:=preload("res://scripts/build_stages.gd").new(game).settle(stands)
 					expect(stopped.is_empty() and stands._up(),"raise the stands "+stopped)
 					await frames(3)
+			elif row.op == "seat":
+				current=page.slots.find(row.slot)
+				if current>=span().x and current<span().y:
+					await seat_child(row.slot)
+					if not filled(BASE,row.slot):finish(named());return
 			elif row.op == "fit":
-				if current<0 and span().x>0:
+				if current<span().x and span().x>0:
 					var prefix: Array=page.slots.slice(0,span().x)
 					Staging.fill(game,BASE,prefix)
 					expect(prefix.all(func(sid):return filled(BASE,sid)),"supply the earlier pieces")
