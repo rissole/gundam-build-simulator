@@ -44,6 +44,7 @@ func on_magnets() -> void:
 
 # Lift clear of the parked hoist before crossing the rack aisle.
 func fly(key: String) -> void:
+	pace=4  # Only held crane travel. Each swept move and all hand input are retained.
 	expect(crane.next_trip()==key and crane._ready_error(key).is_empty(),"ready for "+key+" "+crane._ready_error(key))
 	await seen(key)
 	ends_clear([key],BASE);ways_clear([key],BASE)

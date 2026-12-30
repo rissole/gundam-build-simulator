@@ -82,6 +82,8 @@ def build(chest, slots, manual, steps, built, gate, trip):
                         objectives.append(release)
                     task = next(t for t, record in CRANES.items() if record[0]==uid)
                     flight = trip(task, uid)
+                    # Each trip must seat its own cradle before its pins can count.
+                    flight[-2]["requires_state"] = dict(owner=BASE, slot=uid)
                     release = flight.pop()
                     objectives.extend(flight)
                     built[task+"_pinned"] = [uid,*pieces[:2]]
@@ -105,7 +107,6 @@ def build(chest, slots, manual, steps, built, gate, trip):
                            diagram_views=[dict(title=title,sources=row["slots"],context=list(shown),offsets={},
                                                direction=[.6,.6,1],up=[0,1,0],context_padding=.08)]))
         if name == "cradles":
-            manual[-1]["machine_scope"] = {"service_crane":{"task":"cradle_front"}}
             manual[-1]["completed_by"]["all"].extend(dict(machine="service_crane",task=t,phase="released") for t in CRANES)
         shown += row["slots"]
     steps[STAGE] = [TITLE,chapter]

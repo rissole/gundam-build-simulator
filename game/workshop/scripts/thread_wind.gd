@@ -57,6 +57,7 @@ func setup(workshop: Node) -> void:
 func _in(key: String, model: AssemblyModel = null) -> bool:
 	return not str((game.model if model == null else model).assemblies[places[key].owner].slots[places[key].sid]).is_empty()
 func _emptied() -> void:
+	_state={}
 	for key in home:
 		if home[key] > 0.0 and not _in(key):home[key] = 0.0
 
@@ -113,6 +114,7 @@ func _feed(key: String, piece: MeshInstance3D) -> void:
 	if spec.has("line"):DockLine.feed(piece,spec.line,lerpf(.58,1.0,home[key]),_out(key),ends.get(key,{}).get("length",1.0))
 
 func _draw(key: String) -> void:
+	_state={}
 	var piece := _piece(key)
 	if piece == null:return
 	piece.transform = _pose(key)
@@ -142,7 +144,7 @@ func _draw(key: String) -> void:
 ## Standing in its thread, the crane's hook off it.
 func _open(key: String) -> bool:
 	if key == "chest_base.CH-199-C__001" and game.model.assemblies.chest_base.slots["CH-199-A__001"].is_empty():return false
-	if not _in(key) or home[key] == 1.0 and grip.held != key:return false
+	if home[key] == 1.0 and grip.held != key or not _in(key):return false
 	var crane: Node = game.equipment.get_equipment("service_crane")
 	return crane == null or crane.attached_count() == 0 or crane.tasks[crane.task].load_uid != game.model.assemblies[places[key].owner].slots[places[key].sid]
 
@@ -251,9 +253,16 @@ func command_label(action: String, _task: String = "") -> String:
 	return {"drive":"Drive","coil":"Wind","squeeze":"Squeeze","across":"Pull out","slide":"Slide in","press":"Press on","pull":"Pull up",
 		"quarter":"Turn","shut":"Turn the cover"}.get(action,"Screw it in")
 func manual_by_hand(_objective: Dictionary) -> bool:return true
+# A single progress refresh can ask once for every threaded fastener.
+# Share the snapshot until a stroke, a restore or an inventory change.
+# Test machines without setup and silent model transactions read live state.
+var _state := {}
 func manual_state() -> Dictionary:
+	var live: bool=grip==null or game.model.is_blocking_signals()
+	if not live and not _state.is_empty():return _state
 	var state := {}
 	for key in places:state["wound:"+key] = home[key] == 1.0 and _in(key)
+	if not live:_state=state
 	return state
 func manual_effect(objective: Dictionary) -> Dictionary:return objective.get("completed_by",{}).get("state",{})
 func action_effect(action: String) -> Dictionary:return {"wound:"+action.trim_prefix("wind:"):true} if places.has(action.trim_prefix("wind:")) else {}

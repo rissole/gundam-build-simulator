@@ -34,7 +34,6 @@ func run() -> void:
 			for sid in page.slots:threads.supplied(BASE,sid)
 			continue
 		await frames(5)
-		if span().x>0:Staging.fill(game,BASE,page.slots.slice(0,span().x))
 		var current := -1
 		for row in page.objectives:
 			if row.get("machine","")=="chest_lift":
@@ -58,6 +57,10 @@ func run() -> void:
 					expect(stopped.is_empty() and stands._up(),"raise the stands "+stopped)
 					await frames(3)
 			elif row.op == "fit":
+				if current<0 and span().x>0:
+					var prefix: Array=page.slots.slice(0,span().x)
+					Staging.fill(game,BASE,prefix)
+					expect(prefix.all(func(sid):return filled(BASE,sid)),"supply the earlier pieces")
 				for sid in row.slots:
 					current=page.slots.find(sid)
 					if current>=span().y:break
@@ -77,7 +80,9 @@ func run() -> void:
 						game.automation.send(event)
 						await frames(1)
 						if threads.home[key]==1.0:break
-				else:await driver.circle(float(threads.places[key].spec.turns)+.5)
+				else:
+					if stage()=="chest_dock_cage":await driver.circle(float(threads.places[key].spec.turns)+.5,90,16)
+					else:await driver.circle(float(threads.places[key].spec.turns)+.5)
 				driver.key(KEY_E,false);await frames(5)
 				expect(threads.home[key]==1.0,key+" at "+str(threads.home[key]))
 				if threads.home[key]!=1.0:finish(named());return
