@@ -30,7 +30,7 @@ Write the commit to `$SWARM_SCRATCH/HS5/ready.txt`. Don't push.
 
 ## Your files
 
-`game/workshop/`, `design/game/`, `models/head/`, `models/rigs/`.
+`game/workshop/`, `models/`, `design/`, `.github/` (the last two only as far as the merge itself brings them).
 
 ## At the end
 
