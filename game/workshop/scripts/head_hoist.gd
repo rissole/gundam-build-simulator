@@ -60,9 +60,13 @@ func _unpack() -> void:
 		add_child(bench)
 		bench.global_transform = game.runtime.node(ID).global_transform
 		_build_bench()
-	for cmd in ["take_501","take_502","take_747"]:
+	var loads := ["take_501","take_502","take_747"]
+	for side in ["left","right"]:
+		if strokes.has("push_"+side):loads.append("push_"+side)
+	for cmd in loads:
 		var uid: String = strokes[cmd].load
 		var show_piece: bool = not made.has(cmd) and (cmd!="take_747" or made.has("shelf"))
+		if cmd.begins_with("push_"):show_piece = pending()==cmd
 		if show_piece and not loose.has(uid):
 			var node := MeshInstance3D.new()
 			node.mesh = Core.mesh(uid)
@@ -110,6 +114,10 @@ func _top_supports() -> void:
 		for x in [-.38,0,.38]:
 			var h := .012 if x==0 else .020
 			game.primitives.box(trestles,M.BENCH+Vector3(x,h*.5,-.54+absf(x)*.23),Vector3(.09,h,.09),steel)
+		for side in [-1,1]:
+			game.primitives.box(trestles,M.BENCH+Vector3(side*.42,.012,.56),Vector3(.09,.024,.08),steel)
+			for z in [-.35,.56]:
+				game.primitives.box(trestles,M.BENCH+Vector3(side*.68,.0101,z),Vector3(.075,.0202,.05),steel)
 		stud = MeshInstance3D.new()
 		stud.mesh = Core.mesh(STUD)
 		bench.add_child(stud)
@@ -233,7 +241,7 @@ func _rig() -> void:
 	cable_rest.visible = made.has("shelf") and not made.has("draw")
 	seat_pad.visible = made.has("hang_lower") and not made.has("seat_lower")
 	packing.visible = rests.visible and not made.has("lift_right")
-	spreader.visible = cmd in ["lower_left","lower_right","lift_left","lift_right"]
+	spreader.visible = cmd in ["lower_left","lower_right","lift_left","lift_right","push_left","push_right"]
 	if clamp.visible:
 		var roll := .35*_stroke("tip")+.65*_stroke("turn_base")
 		var plate := _stroke("take_502")
@@ -247,6 +255,10 @@ func _rig() -> void:
 			var end := M.base(0)*M.HUB_CENTRE+Vector3.UP*.16*(1-_stroke("take_501"))
 			fall.position = Vector3(end.x,(end.y+point.y)*.5,end.z)
 			fall.scale.y = point.y-end.y
+	elif cmd in ["push_left","push_right"]:
+		point = pose(strokes[cmd].load).origin+Vector3(.005 if cmd=="push_right" else -.005,.2449,-.062)
+		spreader.position = point
+		spreader.rotation.y = 0
 	elif spreader.visible:
 		var left := cmd.ends_with("_left")
 		point = M.rail_pick(left,amount) if cmd.begins_with("lift_") else M.gate_pick(left,amount)
@@ -282,8 +294,10 @@ func _moving_pose(sid: String) -> Transform3D:
 	var side := "left" if seat.origin.x<0 else "right"
 	var at := Transform3D.IDENTITY
 	match groups[sid]:
-		"beams","arches","crest":
+		"beams","arches","crest","sills":
 			at = M.top(_stroke("lower_top"))
+			if number.begins_with("HD-578"):
+				seat.origin.x += signf(seat.origin.x)*.098*(1-_stroke("push_"+side))
 			if number in ["HD-580","HD-583"]:
 				var cmd: String = game.model.slot_definition(ID,sid).drive_pin
 				seat.origin -= direction(cmd)*.026*(1-_stroke(cmd))

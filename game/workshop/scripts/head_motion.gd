@@ -140,7 +140,7 @@ static func blocked(cmd: String, feet: Vector3) -> bool:
 		return feet.y<2.2 and route.grow(.27).has_point(Vector2(feet.x,feet.z))
 	var area := TRAVERSE
 	match cmd:
-		"take_501","take_502","tip","lift_left","lift_right":area = AT_BENCH
+		"push_left","push_right","take_501","take_502","tip","lift_left","lift_right":area = AT_BENCH
 		"turn_base","lower_left","lower_right":pass
 		"slide_upper","slide_lower":area = Rect2(-.82,-1.01,2.95,.81)
 		"seat_upper","seat_lower":area = Rect2(-.82,-1.02,2.82,1.23)

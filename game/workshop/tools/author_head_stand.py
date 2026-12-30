@@ -44,7 +44,7 @@ def cable_shapes(origin):
 def build(stock):
     with (ROOT/"design/head/parts/build.csv").open() as stream:
         rows = list(csv.DictReader(stream))
-    stand = [*range(22), *range(38, 52)]
+    stand = [*range(22), *range(38, 53)]
     kinds = {i["instance_id"]: i["kind"] for i in stock["items"]}
     slots, commands, manual = {}, {}, []
     supports = {"head_stand": dict(assemblies=[OWNER], assembly_ids=[OWNER])}
@@ -183,6 +183,14 @@ def build(stock):
                     else:
                         action(cmd, "Drive the taper pin", "HD-580", [0,0,-1 if rear else 1])
                     commands[cmd]["contact"] = uid
+                continue
+            if kind in ("hd-578-r", "hd-578-l"):
+                uid = pieces[0]
+                right = kind.endswith("-r")
+                side = "right" if right else "left"
+                action("push_"+side, "Push the "+side+" beam", stock["sources"][uid]["family"],
+                       [-1 if right else 1,0,0], uid)
+                seat(uid,"head_578_"+kind[-1])
                 continue
             if kind in ("hd-501","hd-502","hd-747"):
                 uid = pieces[0]
