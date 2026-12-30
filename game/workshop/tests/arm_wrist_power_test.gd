@@ -57,7 +57,8 @@ func fit(resume: bool) -> bool:
 		angles.append(j.drive())
 		var view: Transform3D = game.camera.global_transform.affine_inverse()
 		var grip: Vector3 = view*j.lever.to_global(Vector3.UP*.16)
-		var flange: Vector3 = view*(j.dock*j.BALL)
+		var ball: Node3D = j.pair.supplied["AR-472__AR001"]
+		var flange := view*ball.to_global(Vector3.DOWN*5.80)
 		expect(flange.z<0 and absf(flange.x)<-flange.z and absf(flange.y)<-.7*flange.z,"flange beside lever")
 		var tip: Vector3 = grip-view*j.lever.global_position
 		if i in [0,1] and start==20:
