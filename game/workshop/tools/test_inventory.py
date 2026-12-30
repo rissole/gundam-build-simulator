@@ -275,6 +275,7 @@ DIAGNOSTIC = (
     'save_roundtrip_stages_test',  # Every stage boundary; explicit request only.
     'stage_launch',
     'stage_sequence_test',
+    'stage_sequence_later_test',
     'stock_test',
     'wide_access_test',
     'wide_foundation_test',

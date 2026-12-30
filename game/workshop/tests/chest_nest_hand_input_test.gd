@@ -6,5 +6,6 @@ func named() -> String:return "CHEST_NEST_HAND_INPUT"
 func mine() -> Array:
 	var pages: Array=[]
 	if test_part("flange"):pages.append_array(["Top plate","Flange"])
-	if test_part("spoke"):pages.append_array(["Spoke","Ring nut","End plates"])
+	if test_part("spoke"):pages.append_array(["Spoke","Ring nut"])
+	if test_part("plates"):pages.append("End plates")
 	return pages
