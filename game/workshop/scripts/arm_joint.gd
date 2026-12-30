@@ -9,6 +9,8 @@ const STOPS = {4:"in",5:"pump",15:"catch_top",16:"screw_top",17:"press_top",
 	35:"close_L",36:"release",37:"bend",38:"level",43:"out",44:"straight"}
 var moving_frame := Node3D.new()
 var pilots := []
+var slings := []
+const PRESS_RUN = 1.01
 
 static func joint_valid(state: Dictionary) -> bool:
 	var s = state.job
@@ -53,8 +55,20 @@ func setup(owner_mast: Node) -> void:
 	for i in 2:
 		run_of(i,"Index")
 		var pin := Shape.new()
-		pin.rod(Vector3.LEFT*.24,Vector3.RIGHT*.24,.079,"steel")
+		# A Ø70 passage through each temporary Ø158 pilot takes the draw screw.
+		for sector in 32:
+			var a := Vector3.UP.rotated(Vector3.RIGHT,TAU*sector/32)
+			var b := Vector3.UP.rotated(Vector3.RIGHT,TAU*(sector+1)/32)
+			var end := Vector3.LEFT*.41
+			pin.prism([end+a*.035,end+a*.079,end+b*.079,end+b*.035],Vector3.RIGHT*.82,"steel")
 		pilots.append(pin.commit(self,"Pilot"))
+		var straps := Shape.new()
+		for x in [-.24,.24]:
+			for z in [-.084,.084]:
+				straps.rod(Vector3(x,-.082,z),Vector3(x,.11,z),.008,"rubber")
+				straps.rod(Vector3(x,.11,z),Vector3(0,.68,0),.008,"rubber")
+			straps.rod(Vector3(x,-.082,-.084),Vector3(x,-.082,.084),.008,"rubber")
+		slings.append(straps.commit(self,"AxleSling"))
 	for i in [2,10]:run_of(i,"Tighten",8)
 	stops(2)
 	for i in range(18,22):run_of(i,"Slide")
@@ -90,25 +104,39 @@ func controls() -> Array[Dictionary]:
 		return wheels
 	return [t.entry()]
 
-func supported(_r: Dictionary) -> bool:return false
+func supported(r: Dictionary) -> bool:return r.page in ["elbow.6","elbow.8","elbow.12"] and not r.uid.begins_with("H-")
+func available(_r: Dictionary) -> bool:return false
 
 func seated(r: Dictionary) -> Transform3D:
 	return mast.trip.frame.global_transform if r.page=="elbow.6" else mast.trip.links.global_transform
 
 func stock(r: Dictionary) -> Transform3D:
-	if r.page=="elbow.10":return seated(r).translated_local(r.offset)
+	if r.page=="elbow.10":return seated(r).translated_local(Vector3.RIGHT*PRESS_RUN)
 	var b := Basis(Vector3.RIGHT,PI/2)
 	var box: AABB = Transform3D(b,Vector3.ZERO)*r.mesh.get_aabb()
 	var at := Vector3(19.35,1.33+box.size.y*.5,-1.51)
-	if r.has("slot"):at+=Vector3(.09*(r.slot%4),0,.11*floori(r.slot/4.0))
+	if r.has("slot"):at+=Vector3(.10*(r.slot%4),0,.11*floori(r.slot/4.0))
 	return Transform3D(b,at-box.get_center())
 
 func motion(r: Dictionary, u: float) -> Transform3D:
+	if supported(r):
+		var a := stock(r)
+		var b := seated(r).translated_local(r.offset)
+		if step<2:
+			var rot := Basis(r.offset.normalized(),-PI/4)
+			b *= Transform3D(rot,r.at-rot*r.at)
+		var cross_end := .25 if step<2 else .7
+		if u<cross_end:
+			var transit := smoothstep(0,cross_end,u)
+			var centre: Vector3 = (a*r.at).lerp(b*r.at,transit)
+			centre.y += .57*sin(PI*transit)
+			var turn := a.basis.slerp(b.basis,transit)
+			return Transform3D(turn,centre-turn*r.at)
+		if step>=2:return seated(r).translated_local(r.offset*(1-smoothstep(cross_end,1,u)))
 	if ops[step].verb in ["Index","Turn"]:
-		var angle := (PI/4 if step<2 else TAU)*(minf(u/.4,1)-1 if step<2 else u-1)
+		var angle := (PI/4 if step<2 else TAU)*(smoothstep(.25,.4,u)-1 if step<2 else u-1)
 		var rot := Basis(r.offset.normalized(),angle)
 		return seated(r)*Transform3D(rot,r.at-rot*r.at+r.offset*(1-smoothstep(.4,1,u)))
-	if ops[step].verb in ["Hoist","Press"]:return seated(r).translated_local(r.offset*(1-smoothstep(0,1,u)))
 	return hand_motion(r,u)
 
 func stop() -> float:
@@ -139,10 +167,14 @@ func update_load() -> void:
 		var r: Dictionary = rows[30+i]
 		var u: float = t.amount("press_top" if i==0 else "press_low")
 		r.mesh.visible = step>=r.order-1
-		r.mesh.global_transform = seated(r).translated_local(r.offset*(1-u))
+		# The plate and the axle share a stroke. The leading thread starts
+		# at +410 mm, flush with the pilot, and finishes at -600 mm.
+		r.mesh.global_transform = seated(r).translated_local(Vector3.RIGHT*PRESS_RUN*(1-u))
+		slings[i].visible = r.mesh.visible and u<.36
+		slings[i].global_position = r.mesh.global_transform*r.at
 		pilots[i].visible = u<1
 		var base: Transform3D = t.fixed.global_transform if i==0 else t.frame.global_transform
-		pilots[i].global_transform = base.translated_local(r.at+Vector3.LEFT*maxf(0,1.08*u-.23))
+		pilots[i].global_transform = base.translated_local(r.at+Vector3.LEFT*PRESS_RUN*u)
 
 func physics() -> void:
 	if machine():update_load()

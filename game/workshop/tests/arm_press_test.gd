@@ -9,6 +9,18 @@ func resume_at(n: int, travel: float) -> void:
 	mast.apply(state)
 	await frames(4)
 
+func checkpoint(label: String) -> void:
+	await super(label)
+	var t = mast.trip
+	if t.wheel()!="press":return
+	var j = mast.job
+	var i := int(t.step=="press_low")
+	var axle: Dictionary = j.rows[30+i]
+	var nose: Vector3 = axle.mesh.global_transform*(axle.at+Vector3.LEFT*.60)
+	var face: Vector3 = j.pilots[i].global_transform*(Vector3.RIGHT*.41)
+	expect(nose.distance_to(face)<.0001,label+" thread against pilot")
+	expect(j.slings[i].visible or t.progress>=.36,label+" slung until supported")
+
 func run() -> void:
 	await resume_at(15,18.66)
 	for end in ["top","low"]:
