@@ -104,7 +104,7 @@ func controls() -> Array[Dictionary]:
 	for entry in entries:entry.outline = true
 	if build!=null:
 		if height==3 and rate==0:
-			if swap==2:return [] if motor==null or motor.done() else [motor.entry()]
+			if swap==2:return [] if motor==null else motor.controls()
 			return [guide.entry()] if cart.locked else [cart.entry_for("bar")]
 		if build.building():
 			if build.winding():return entries.filter(func(e):return e.action=="kit:cradle")
@@ -121,6 +121,7 @@ func controls() -> Array[Dictionary]:
 
 func action_error(action: String) -> String:
 	if game.paused:return Refusal.PAUSED
+	if action=="swap:motor":return game.hands.error() if motor!=null and motor.offer() else "Fit the block"
 	if action=="motor":return game.hands.error(equipment_id) if motor!=null and not motor.done() else "At stop"
 	if action=="bone":return game.hands.error(equipment_id) if build!=null and build.building() else "At stop"
 	if action=="insert":
@@ -141,6 +142,7 @@ func action_error(action: String) -> String:
 func request(action: String) -> String:
 	var error := action_error(action)
 	if not error.is_empty():return error
+	if action=="swap:motor":motor.swap();return ""
 	if action=="motor":motor.take();return ""
 	if action=="bone":build.take();return ""
 	if action=="insert":guide.use();return ""

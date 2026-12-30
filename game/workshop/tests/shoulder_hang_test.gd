@@ -5,8 +5,8 @@ func run() -> void:
 	mast.motor.run = mast.motor.CYCLE
 	mast.motor.refresh()
 	await frames(3)
-	await hang_motor(0)
-	expect(mast.motor.done(),"motor hung")
+	expect(await hang_motor(0),"motor hung")
+	expect(mast.motor.copy==1 and mast.motor.count==0,"second tray")
 	game.save.delete(game.save.path)
 	finish("SHOULDER_HANG")
 
@@ -15,7 +15,7 @@ func hang_motor(k: int) -> bool:
 	await frames(3)
 	if not await press(mast,"motor","Shoulder motor","Take"):return false
 	expect(game.hands.occupant()=="Shoulder motor","motor carried")
-	var feet: Vector3 = [Vector3(24.38,.04,-4.01),Vector3(24.49,.04,-5.28),Vector3(22.39,.04,-5.62)][k]
+	var feet: Vector3 = [Vector3(24.38,.04,-4.01),Vector3(24.40,.04,-4.66),Vector3(24.44,.54,-5.73)][k]
 	driver.stage_pose("fork",feet)
 	await frames(4)
 	for i in 8:

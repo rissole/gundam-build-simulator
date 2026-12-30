@@ -36,7 +36,8 @@ static func valid(s: Variant) -> bool:
 	if s.copy!=floor(s.copy) or s.copy<0 or s.copy>2 or s.step!=floor(s.step) or s.step<0 or s.step>8:return false
 	if s.step>0 and (s.run!=CYCLE or s.held):return false
 	if s.held and s.count==LIMIT and s.run!=CYCLE:return false
-	if s.step==8 and s.stroke!=0:return false
+	if s.step==8 and (s.copy!=2 or s.stroke!=0):return false
+	if s.copy>0 and s.count==LIMIT and s.run!=CYCLE:return false
 	if s.count<LIMIT and (s.run!=0 or s.powered):return false
 	if s.run==CYCLE and s.powered:return false
 	return s.stroke==0 or s.held or s.trial or s.step>0
@@ -107,6 +108,23 @@ func setup(owner_mast: Node) -> void:
 
 	hang.setup(self,data.mounts)
 
+func offer() -> bool:return copy>0 and count==1 and not held
+
+func controls() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if done():return result
+	result.append(entry())
+	if offer():
+		result.append(mast.control_entry(rows[0].mesh,"swap:motor","Finished motor",.075,
+			{"point":VISE,"verb":"Swap","outline":true,"allowed":[mast.build.rack],"allow_body_hit":true}))
+	return result
+
+func swap() -> void:
+	if not offer():return
+	count = LIMIT
+	run = CYCLE
+	refresh()
+
 func done() -> bool:return step==8
 func hanging() -> bool:return run==CYCLE
 func testing() -> bool:return count==LIMIT and not hanging()
@@ -168,7 +186,8 @@ func refresh() -> void:
 	var r := current()
 	guide.active = r.mesh
 	guide._colour(r.mesh)
-	if held:guide.goal.show_node(r.mesh,r.ids[0],frame_at())
+	if offer():guide._colour(rows[0].mesh)
+	if held:guide.goal.show_node(r.mesh,r.ids[copy],frame_at())
 	if held or trial:Hold.set_hold_handler(guide.goal if held else r.mesh,_hold)
 	follow()
 
@@ -258,7 +277,7 @@ func point(marker: Node) -> void:
 		guide.arrows.show_parts(arrows,"motor")
 	else:guide.arrows.clear()
 	guide.Target.show_ready(guide.goal.material,ready)
-	marker.mark(p,AABB(),Transform3D.IDENTITY,current().ids[0],AABB(),ready)
+	marker.mark(p,AABB(),Transform3D.IDENTITY,current().ids[copy],AABB(),ready)
 
 func take() -> void:
 	if testing():powered = not powered
@@ -284,7 +303,11 @@ func drag(_action: String, mouse: Vector2, reset := false) -> void:
 			held = false
 			dragging = false
 			step += 1
-			refresh()
+			if step==8 and copy<2:
+				var next := HOME.duplicate()
+				next.copy = copy+1
+				restore(next)
+			else:refresh()
 		return
 	var distance: float = {"Wind":360,"Snap":100,"Flick":140}.get(verb(),160)
 	var end := .5 if not trial and current().part=="AR-129" and stroke<.5 else 1.0
@@ -299,4 +322,5 @@ func drag(_action: String, mouse: Vector2, reset := false) -> void:
 	else:
 		count += 1
 		trial = TRIALS.has(count)
+		if count==LIMIT and copy>0:run = CYCLE
 	refresh()
