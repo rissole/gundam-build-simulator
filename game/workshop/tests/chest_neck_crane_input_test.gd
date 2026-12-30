@@ -10,6 +10,7 @@ func named() -> String:return "CHEST_NECK_CRANE_INPUT"
 func run() -> void:
 	if not await start("chest_neck"):finish_as(named());return
 	bind()
+	expect(crane.why_not("top_plate")=="Shoes first","sent for it at once, the crane says what can be done now: "+crane.why_not("top_plate"))
 	for id in ["chest_gear","chest_nest","chest_neck"]:
 		for page in game.runtime.definition(id).manual:
 			var trip: String=page.get("machine_scope",{}).get("service_crane",{}).get("task","")

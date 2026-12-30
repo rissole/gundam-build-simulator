@@ -179,6 +179,12 @@ What cost time in slice 2: the manual asks every machine for its `manual_state()
 - `scripts/chest_trestles.gd` keeps each build in its place and answers the crane; the floor hoist gets their bodies from its `hardware`.
 - **A turned part that can't be taken hold of from here** leads the player instead of glowing (`_come_to` in `manual_control_guidance.gd`, for every control that is a
   place on the work): off the crane's platform onto the floor it is turned from, round to where it shows, or, where crouching is enough, marked from below.
+- **A lit control answers wherever the player stands:** hidden from here, the one with the arrow says "Crouch", "Stand up" or "Can't see from here"
+  (`_marked_on_work` in `targeting.gd`; `seen_from` where the side it is held by moves with the eye). The crane, sent too early, names what can be done now
+  (`why_not` in `service_crane.gd`; it follows the whole build back, so only for an answer that is shown).
+- **What the first full run found:** the shoes stand against the last trestle (one island); the neck's trips are judged on their own stage, since the legs'
+  beams stand on place Q until then (`crane_neck_controls_test`, `NECK` in `crane_ride_clearance_test`); the hoist's hook goes down 5 mm further, so that the
+  bottom plate reaches the floor; the walk through the whole manual is six cases now (`manual_order_4_` to `_6_test` a twelfth each).
 - **The crane's coarse shapes are only a first look:** what they touch and the real solids don't is no obstacle (`_sweep` in `service_crane.gd`). The nest is a cage
   over the cross webs' lugs and could not land before that. Case: a ring over a post, in `equipment_motion_test`.
 - **Wound from below:** `rise` below zero. `thread_wind.gd` then turns the other way, and takes hold wherever round the nut the player sees it.

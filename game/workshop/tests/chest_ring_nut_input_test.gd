@@ -28,8 +28,11 @@ func run() -> void:
 	expect(game.equipment.slot_state_error(nest,after)==asks,"the lock screw waits until it is home: "+game.equipment.slot_state_error(nest,after))
 	var row: Dictionary=game.manual_placement_guidance.current_objective(game.manual_progress.tracked())
 	expect(row.get("command","")=="wind","the manual asks for it to be screwed on: "+str(row).left(200))
+	var stands: Array=stood_round(seat)
+	await answers(name,stands,"standing","Crouch")
 	driver.tap(KEY_C);await frames(20)
-	var from: Array=[];var stands: Array=stood_round(seat)
+	await answers(name,stands,"crouched","Stand up")
+	var from: Array=[]
 	for feet in stands:
 		await driver.stage_aim("the nut from below",threads._spot(name),feet);await frames(3)
 		driver.look(threads._spot(name));await frames(2)
@@ -58,6 +61,19 @@ func run() -> void:
 	expect(game.equipment.slot_state_error(nest,after).is_empty(),"now the lock screw goes in: "+game.equipment.slot_state_error(nest,after))
 	expect(game.model.integrity_errors().is_empty(),"the model holds")
 	finish_as(named())
+
+## Wherever they stand round it, the nut glows and an aim at it is answered: it turns, or a word how to come to see it.
+func answers(name: String, stands: Array, how: String, word: String) -> void:
+	var guide: Node=game.manual_control_guidance;var silent: Array=[];var dark: Array=[];var said: Array=[]
+	for i in range(0,stands.size(),5):
+		await looked_at(name,stands[i]);await frames(20)
+		var line: String="Hold E" if game.targeting.offered_key=="Hold E" else game.hud.target_label.text.get_slice("\n",1)
+		if line.is_empty():silent.append(stands[i])
+		elif not said.has(line):said.append(line)
+		# In hand's reach and aimed at, its outline is the pickup's.
+		if guide.on_foot_mark()!=threads._piece(name) or not (line=="Hold E" or threads._piece(name) in guide.visible_controls):dark.append(stands[i])
+	expect(silent.is_empty() and word in said,"%s, it answers wherever they stand: %s, silent at %s"%[how,said,silent])
+	expect(dark.is_empty(),"%s, it glows wherever they stand: %s"%[how,dark])
 
 func looked_at(name: String, feet: Vector3) -> void:
 	await driver.stage_aim("the nut from below",threads._spot(name),feet);await frames(3)

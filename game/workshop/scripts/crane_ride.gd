@@ -1161,7 +1161,7 @@ func _try_capture() -> bool:
 ## Why the waiting load can't be taken now, checked at the snap and again as
 ## the magnets engage.
 func _pickup_error() -> String:
-	var error: String = crane._ready_error(crane.task)
+	var error: String = crane.why_not(crane.task)
 	if error.is_empty() and crane.config.spec.has("source_equipment"):
 		error = crane._source_station().source_error(crane.uid)
 		if error.is_empty():error = crane._source_station().lift_error(crane.uid)

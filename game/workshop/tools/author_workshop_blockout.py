@@ -862,7 +862,8 @@ def floor_hoist():
     for kind, load in loads.items():
         for row in (load, *load.get("copies", {}).values()):
             row["kg"] = stock[kind]["kg"]
-    return dict(home=FLOOR_HOIST, hook=[.40, 2.75], reach=1.55, stroke=.12,
+    # Down to where the flattest load with two eyes, the neck's bottom plate, lies on the floor.
+    return dict(home=FLOOR_HOIST, hook=[.395, 2.75], reach=1.55, stroke=.12,
                 solids=dict(base=[[-.45, .45, .02, .20, -.65, .30], [-.40, .40, .18, .48, .20, .58],
                                   [-.345, -.22, .10, 1.95, -.62, -.40], [.22, .345, .10, 1.95, -.62, -.40],
                                   [-.37, .37, .95, 1.054, .54, .614], [.13, .27, .48, .78, .38, .54],

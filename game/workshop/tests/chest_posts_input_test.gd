@@ -95,16 +95,22 @@ func hold_key(code: int, until: Callable, limit: int = 900) -> bool:
 func led(uid: String) -> void:
 	var guide: Node=game.manual_control_guidance;var post: Vector3=threads._on(key(uid),0.0);var down:=down_there
 	var turned := func() -> bool:return game.target.get("action","")=="wind:"+key(uid) and game.targeting.offered_key=="Hold E"
-	await driver.stage_aim("where the arrow stood",threads._spot(key(uid)),down+Vector3.UP*.05)
-	await driver.stage_aim("where the arrow stood",threads._spot(key(uid)),down+Vector3.UP*.05);await frames(4)
-	if not turned.call():driver.tap(KEY_C);await frames(20);await driver.stage_aim("where the arrow stood",threads._spot(key(uid)),down+Vector3.UP*.05);await frames(4)
-	expect(turned.call(),"and from there it is offered: "+game.hud.target_label.text)
-	if game.crouched:driver.tap(KEY_C);await frames(20)
+	# Standing or, asked to by the prompt, crouched. Which side of it they look at is only known once they stand there.
+	var offered := func(at: Vector3) -> void:
+		for once in 2:await driver.stage_aim("where the arrow stood",threads._spot(key(uid)),at)
+		await frames(30)
+		if not turned.call():
+			expect(game.hud.target_label.text.ends_with("Crouch"),"there the prompt asks to crouch: "+game.hud.target_label.text)
+			driver.tap(KEY_C);await frames(20)
+			for once in 2:await driver.stage_aim("where the arrow stood",threads._spot(key(uid)),at)
+			await frames(4)
+		expect(turned.call(),"and from there it is offered: "+game.hud.target_label.text)
+		if game.crouched:driver.tap(KEY_C);await frames(20)
+	await offered.call(down+Vector3.UP*.05)
 	var hidden:=0;var middle: Vector3=threads._piece(key(uid)).global_position*Vector3(1,0,1)
 	for n in 64:
 		var feet: Vector3=middle+Vector3.BACK.rotated(Vector3.UP,n*TAU/16)*(.1+.1*(n/16))+Vector3.UP*.05
 		if [1.58,.88].any(func(up):return threads._shows(feet+Vector3.UP*up,key(uid))) or not game.equipment.get_equipment("work_stands").stands_free(feet):continue
-		# Which side of it they look at is only known once they stand there.
 		for once in 2:await driver.stage_aim("under its bracket",threads._spot(key(uid)),feet)
 		await frames(60)
 		if guide._comes!="round":continue
@@ -112,8 +118,7 @@ func led(uid: String) -> void:
 		var way: Array=guide.floor_way.way
 		expect(not way.is_empty() and game.manual_cue_marker.pointed is Vector3 and game.manual_cue_marker.pointed.distance_to(way[guide.floor_way._at])<.01,"under its bracket the arrow leads out over the floor: "+str(way))
 		if way.is_empty():return
-		await driver.stage_aim("where the arrow leads",threads._spot(key(uid)),way.back());await frames(4)
-		expect(turned.call(),"and from there it is offered: "+game.hud.target_label.text)
+		await offered.call(way.back())
 		if hidden==2:break
 	expect(hidden>0,"right under its bracket it is hidden")
 

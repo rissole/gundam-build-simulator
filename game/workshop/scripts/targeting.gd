@@ -736,8 +736,9 @@ func present_target(access_error: String) -> void:
 	var presentation_point: Vector3 = game.target.get("discovery_hit",game.target.point)
 	# A prompt should not disclose a connection through unrelated scenery. Keep
 	# the target itself so attempting the action can still explain an obstruction.
-	# A machine's place already glows for the part in hand, so it says what hides it.
-	if game.camera.is_position_behind(presentation_point) or (not _machine_place() and not can_see(presentation_point,receivers,true if game.target.has("discovery_hit") else target_allows_body_hit(),target_sight_depth())):
+	# A machine's place already glows for the part in hand, so it says what hides it. So does the control on the
+	# work that the manual has its arrow on.
+	if game.camera.is_position_behind(presentation_point) or (not _machine_place() and not _marked_on_work() and not can_see(presentation_point,receivers,true if game.target.has("discovery_hit") else target_allows_body_hit(),target_sight_depth())):
 		game.hud.present_target("")
 		_present_outline()
 		return
@@ -866,6 +867,10 @@ func target_allows_body_hit() -> bool:
 func _machine_place() -> bool:
 	return game.target.get("type","") == "prep" and game.stations[game.target.get("station","prep")].has_meta("accepts_builds")
 
+func _marked_on_work() -> bool:
+	var guide = game.get("manual_control_guidance")
+	return game.target.get("on_work",false) and is_instance_valid(guide) and guide.on_foot_mark() == game.target.get("node") and game.camera.global_position.distance_to(game.target.point) <= game.REACH
+
 ## What to do about something between the player's eye and `point`.
 func sight_refusal(point: Vector3, allowed: Array = [], allow_body_hit: bool = false, depth: float = 0.065) -> String:
 	var eye: Vector3 = game.camera.global_position
@@ -898,8 +903,10 @@ func crouch_first(words: String) -> String:
 	var receivers := target_receivers()
 	var through := target_allows_body_hit()
 	var depth := target_sight_depth()
-	if not can_see(game.target.point,receivers,through,depth,eye):return words
-	if _pace_shows(game.target.point,receivers,through,depth):return words
+	# Some are held by the side that faces the eye, wherever that is.
+	var sees: Callable = game.target.get("seen_from",func(from):return can_see(game.target.point,receivers,through,depth,from))
+	if not sees.call(eye):return words
+	if _pace_shows(game.target.point,sees):return words
 	return Refusal.STAND_UP if low else Refusal.CROUCH
 
 ## Whether the player goes where their feet take them: C lowers them on ropes and driven platforms.
@@ -913,7 +920,7 @@ func on_foot() -> bool:
 
 ## Try just inside the reach they have now first, so a short step up to a lip counts.
 ## If the sight line is blocked, try a pace forward and a small move either way.
-func _pace_shows(point: Vector3, receivers: Array, through: bool, depth: float) -> bool:
+func _pace_shows(point: Vector3, sees: Callable) -> bool:
 	var stands = game.equipment.get_equipment("work_stands")
 	if stands == null:return false
 	var eye: Vector3 = game.camera.global_position
@@ -931,7 +938,7 @@ func _pace_shows(point: Vector3, receivers: Array, through: bool, depth: float) 
 	var feet: Vector3 = game.player.global_position
 	for step: Vector3 in steps:
 		if (eye+step).distance_to(point) > game.REACH:continue
-		if not stands.walks_to(feet,feet+step) or not can_see(point,receivers,through,depth,eye+step):continue
+		if not stands.walks_to(feet,feet+step) or not sees.call(eye+step):continue
 		# Assisted fitting can ignore the receiver. A suggested view still needs
 		# a clear line to the mouth of the hole past the fitted parts.
 		if game.target.type == "component":
