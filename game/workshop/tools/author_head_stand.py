@@ -44,7 +44,7 @@ def cable_shapes(origin):
 def build(stock):
     with (ROOT/"design/head/parts/build.csv").open() as stream:
         rows = list(csv.DictReader(stream))
-    stand = [*range(22), *range(38, 53)]
+    stand = [*range(22), *range(38, 54)]
     kinds = {i["instance_id"]: i["kind"] for i in stock["items"]}
     slots, commands, manual = {}, {}, []
     supports = {"head_stand": dict(assemblies=[OWNER], assembly_ids=[OWNER])}
@@ -171,6 +171,15 @@ def build(stock):
             ids = ids[2:4] + ids[:2] + ids[4:]
         for kind, group in groupby(ids, kinds.get):
             pieces = list(group)
+            if key=="roof" and kind=="n-16":
+                for uid in pieces:
+                    seat(uid)
+                    objectives.append(dict(op="fit", slots=[uid]))
+                    cmd = "nut_"+uid[-3:]
+                    slots[uid]["nut"] = cmd
+                    action(cmd, "Tighten the roof nut", "N-16")
+                    commands[cmd]["contact"] = uid
+                continue
             if kind in ("hd-580","hd-583"):
                 for uid in pieces:
                     seat(uid)

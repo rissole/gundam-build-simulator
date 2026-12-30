@@ -294,8 +294,12 @@ func _moving_pose(sid: String) -> Transform3D:
 	var side := "left" if seat.origin.x<0 else "right"
 	var at := Transform3D.IDENTITY
 	match groups[sid]:
-		"beams","arches","crest","sills":
+		"beams","arches","crest","sills","roof":
 			at = M.top(_stroke("lower_top"))
+			if number=="N-16" and groups[sid]=="roof":
+				var turn := _stroke(game.model.slot_definition(ID,sid).nut)
+				seat.origin.y -= .008*(1-turn)
+				seat.basis = Basis(Vector3.UP,PI*(turn-1))*seat.basis
 			if number.begins_with("HD-578"):
 				seat.origin.x += signf(seat.origin.x)*.098*(1-_stroke("push_"+side))
 			if number in ["HD-580","HD-583"]:
@@ -410,6 +414,7 @@ func show_motion() -> void:
 func direction(cmd: String) -> Vector3:return AssemblyRuntime.vec(strokes[cmd].axis)
 
 func turns_needed(cmd: String) -> float:
+	if cmd.begins_with("nut_"):return .5
 	if cmd.begins_with("wind_"):return 4
 	if cmd.begins_with("plug_"):return 1
 	return .25
