@@ -262,7 +262,7 @@ func _aside(places: Array[Dictionary]) -> bool:
 	if _at_its_place():return false
 	# What the lit work takes stays in the hands, whatever still keeps it out or stands before it.
 	var batch := batch_slots(step)
-	if held!=str(step.owner) and batch.any(func(entry):return entry.objective==batch[0].objective and str(game.model.assemblies[step.owner].slots.get(entry.sid,"")).is_empty() and takes.call(entry.sid)):return false
+	if held!=str(step.owner) and not _waits(str(step.owner)) and batch.any(func(entry):return entry.objective==batch[0].objective and str(game.model.assemblies[step.owner].slots.get(entry.sid,"")).is_empty() and takes.call(entry.sid)):return false
 	var load := machine_load(step)
 	if not load.is_empty() and load.build==held:return false
 	if load.is_empty() and batch.is_empty() and not _waits(str(step.owner)):return _wants_hands(step)

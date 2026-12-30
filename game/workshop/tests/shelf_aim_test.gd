@@ -8,10 +8,11 @@ extends "res://tests/parts_hall_test.gd"
 ## (core_shell_input_test aims at it). Include 54 of 56 looks at the two clamp band shelves,
 ## and 76 of 84 at the flare's three (throat ring, fuel ring, armour ring), none of them a wrong one,
 ## all 84 at the injector's three (inner ring, plate, cover) and 80 of 84 at the casing's (casing,
-## clamp half, mounting ring), and 76 of 84 at the thrust frame's three.
+## clamp half, mounting ring), 76 of 84 at the thrust frame's three, and 21 of 28 at its pump brackets'
+## (7 wrong, and 3 more at the two shelves beside it, all from 0.8 m or more aside).
 const MAIN = {"foot_1":[244,0,448],"foot_2":[416,4,532],"hip_1":[530,19,756],"hip_2":[291,56,476],
 	"limbs_torso":[475,8,588],"head":[235,11,308],"leg_drives":[117,8,168],"core_works":[434,21,504],
-	"core_shell":[343,18,364],"booster_engines":[714,24,784],
+	"core_shell":[343,18,364],"booster_engines":[732,34,812],
 	# The rear hip lug, bridge and grab rail use three more leg shelves, and both
 	# LG-260 brackets occupy the end bay in Legs.
 	"legs":[444,0,476],
@@ -23,6 +24,7 @@ const NO_BASELINE = ["orientation","chest","chest_racks","engine_hand_rack"]
 
 func run() -> void:
 	setup()
+	stock_core_test_bays()
 	card_aim()
 	var totals := shelf_aim(MAIN.keys().filter(func(section):return section not in DEEP))
 	var right: int = totals.foot_2[0]+totals.core_works[0]

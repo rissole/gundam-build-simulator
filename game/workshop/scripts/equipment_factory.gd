@@ -54,13 +54,14 @@ func _init(workshop: Node) -> void:
 		_row("eye_drive",preload("res://scripts/eye_drive.gd"),40,40,_setup_plain),
 		_row("range_drive",preload("res://scripts/range_drive.gd"),41,41,_setup_plain),
 		_row("finger_drive",preload("res://scripts/finger_drive.gd"),42,42,_setup_plain),
-		_row("fuel_plug",preload("res://scripts/fuel_plug.gd"),43,43,_setup_plain),
-		_row("engine_bed",preload("res://scripts/engine_bed.gd"),44,44,_setup_with_crane),
-		_row("axle_nut",preload("res://scripts/axle_nut.gd"),45,45,_setup_plain),
-		_row("engine_cart",preload("res://scripts/engine_cart.gd"),46,46,_setup_with_layout),
-		_row("engine_rack",preload("res://scripts/engine_rack.gd"),47,47,_setup_with_layout),
-		_row("engine_head",preload("res://scripts/engine_head.gd"),48,48,_setup_with_crane),
-		_row("engine_frame",preload("res://scripts/engine_frame.gd"),49,49,_setup_with_cart),
+		_row("core_controls",preload("res://scripts/core_controls.gd"),43,43,_setup_plain),
+		_row("fuel_plug",preload("res://scripts/fuel_plug.gd"),44,44,_setup_plain),
+		_row("engine_bed",preload("res://scripts/engine_bed.gd"),45,45,_setup_with_crane),
+		_row("axle_nut",preload("res://scripts/axle_nut.gd"),46,46,_setup_plain),
+		_row("engine_cart",preload("res://scripts/engine_cart.gd"),47,47,_setup_with_layout),
+		_row("engine_rack",preload("res://scripts/engine_rack.gd"),48,48,_setup_with_layout),
+		_row("engine_head",preload("res://scripts/engine_head.gd"),49,49,_setup_with_crane),
+		_row("engine_frame",preload("res://scripts/engine_frame.gd"),50,50,_setup_with_cart),
 	]
 	_rows.sort_custom(func(a,b):return a.build_order < b.build_order)
 

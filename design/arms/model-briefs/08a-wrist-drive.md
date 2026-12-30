@@ -55,3 +55,7 @@ One 45° facet. The others are on seals and stay square.
 **Pass:** the runner prints PASS for all seven, and `python3 models/arms/src/accept.py arms_wrist_drive 1100` prints PASS.
 
 **Stop and report** when two numbers here or in `facts.txt` contradict each other, a check still fails after round three, the context passes 180k, or a fix needs a file other than `models/arms/src/arms_wrist_drive.py`. Save and write `CHECKPOINT.md` first. End as the chest's page says, in at most ten lines.
+
+## Installed contacts
+
+Use the listed 6,000 for AR-461 and 3,700 for AR-469 instead of the generic plate limits. Retain the screw lands at all 32 cuts and the gland seal. Keep the file limit above.

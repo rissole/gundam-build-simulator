@@ -23,6 +23,8 @@ func pumped() -> bool:
 	if not await grasped():return false
 	await frames(6)
 	expect(game.manual_placement_guidance.assembly_ghost.is_visible_in_tree(),"in the hands its place on the brackets glows")
+	var drive: Node = game.equipment.get_equipment("pump_drive")
+	expect(drive.validate(drive.capture()).is_empty(),"a save with it in the hands is whole")
 	work_on(ENGINE)
 	var tried: Array = []
 	var point: Vector3 = game.mount_point("pump",ENGINE,PUMP)
@@ -45,6 +47,8 @@ func loom() -> bool:
 	while not clips.open().is_empty():
 		var left: int = clips.open().size()
 		var k: int = clips.open()[0]
+		await frames(4)
+		expect(machine.arrows.ghost.is_visible_in_tree() and not game.manual_control_guidance.visible_controls.is_empty(),"%d clips to go: the loom is lit and arrowheads show the nearest"%left)
 		var action: String = machine._action(ENGINE,sid,k)
 		for feet in around(machine._spot(ENGINE,sid,k)):
 			await aim("beside the engine cart, at clip %d"%k,machine._spot(ENGINE,sid,k),feet)
@@ -52,7 +56,7 @@ func loom() -> bool:
 		expect(aimed("equipment","action",action),"clip %d is offered: %s"%[k,told()])
 		if not aimed("equipment","action",action):return false
 		driver.tap(KEY_E);await frames(20)
-		expect(clips.open().size() == left-1,"a press snaps the loom into it: %d left"%clips.open().size())
+		expect(clips.open().size() == left-1,"a press snaps the loom into it: %s %s %s"%[clips.drawn,told(),toast()])
 		if clips.open().size() != left-1:return false
 		if left == 4:await kept("the loom in two of its clips")
 	expect(out(sid) < .0002,"it lies in all of them: %.4f"%out(sid))

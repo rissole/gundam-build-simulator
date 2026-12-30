@@ -166,9 +166,12 @@ func directions(delta: float) -> void:
 	arrows.show_parts(parts,"direction")
 
 func refresh(delta := 0.0) -> void:
+	if mast.motor!=null:return
+	if mast.build!=null and mast.build.building():return
 	var next := "empty"
 	if not mast.empty:
-		if mast.swap==5:next = mast.trip.step
+		if mast.build!=null and mast.swap==2:next = "done"
+		elif mast.swap==5:next = mast.trip.step
 		elif cart.locked:next = "insert"+str(mast.swap)+str(held)
 		elif mast.height==3:next = "return"
 		elif not cart.docked():next = "dock"
@@ -194,7 +197,7 @@ func refresh(delta := 0.0) -> void:
 	active = null
 	goal.clear()
 	Target.show_ready(goal.material,false)
-	if next=="empty" or fix=="wait":return
+	if next in ["empty","done"] or fix=="wait":return
 	if fix=="hands":
 		active = mast.game.components.held_body
 		if is_instance_valid(active):_colour(active)
@@ -241,6 +244,7 @@ func use() -> void:
 	if held:
 		mast.swap += 1
 		sync()
+		if mast.build!=null and mast.swap==2:mast.start_motor()
 	else:
 		held = true
 		if mast.swap<2:cart.fixtures(mast.swap+1)
@@ -260,6 +264,18 @@ func follow() -> void:
 	pieces[mast.swap].global_transform = grip.translated_local(-CENTRES[mast.swap])
 
 func point(marker: Node) -> void:
+	if mast.job!=null:
+		mast.job.point(marker)
+		return
+	if mast.ring!=null:
+		mast.ring.point(marker)
+		return
+	if mast.motor!=null:
+		mast.motor.point(marker)
+		return
+	if mast.build!=null and mast.build.building():
+		mast.build.point(marker)
+		return
 	refresh()
 	if stand_here is Vector3:
 		marker.mark(stand_here,AABB(),Transform3D.IDENTITY,"stance")

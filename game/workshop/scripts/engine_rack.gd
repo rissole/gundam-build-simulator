@@ -1,7 +1,9 @@
 extends CraneParticipant
 ## The rack the crane takes the thrust frame's plates from (models/rigs/engine-racks): four plates one
 ## above the other, the next one always on top. The rests of a taken plate swing back out of the way of
-## the one below. Numbers from tools/engine_stands.py.
+## the one below. Its foot, posts and rests are solid each by itself: what comes back to it aslant meets
+## them, and only straight over its place does a plate go down between the posts onto the rests
+## (crane_ride.gd _try_return()). Numbers from tools/engine_stands.py.
 const RigKit = preload("res://scripts/rig_kit.gd")
 const PitStand = preload("res://scripts/pit_stand.gd")
 ## The plate on each tier, from the top, and the build it goes with. The lowest one's rests stay.
@@ -11,6 +13,8 @@ const TURN := 90.0
 const SPEED := 60.0
 ## The way each of a tier's four rests turns.
 const WAYS := [1,-1,-1,1]
+## A rest from its post inwards, in its own frame; the second pair's point the other way.
+const REST := [-.05,.373,-.06,.001,-.05,.05]
 var rests: Array = []
 var turned: Array = []
 
@@ -24,15 +28,19 @@ func setup(workshop: Node, layout: Node) -> void:
 		for i in 4:
 			var node := "Rest%d%d"%[tier,i]
 			row.append({"node":RigKit.add(self,"engine_plate_rack",node,RigKit.at("engine_plate_rack",node)),"at":RigKit.at("engine_plate_rack",node)})
+			PitStand._solid(_body(row[-1].node),REST if i < 2 else [-REST[1],-REST[0]]+REST.slice(2))
 		rests.append(row)
 	for tier in TIERS.size():turned.append(0.0)
-	# Its posts stand round the plates: walked round, and passed over by the sweeps of what lies in it.
-	var body := StaticBody3D.new();body.name = "Rack";body.set_meta("player_name","plate rack")
-	add_child(body)
-	PitStand._solid(body,data.solid)
-	hardware = [body.get_rid()]
+	var body := _body(self)
+	for box in data.solids:PitStand._solid(body,box)
 	game.model.changed.connect(_model_changed)
 	_model_changed()
+
+func _body(on: Node3D) -> StaticBody3D:
+	var body := StaticBody3D.new();body.set_meta("player_name","plate rack")
+	on.add_child(body)
+	hardware.append(body.get_rid())
+	return body
 
 func _taken(tier: int) -> bool:
 	# The first flange lies there as the frame it begins, the others as the pieces they are.

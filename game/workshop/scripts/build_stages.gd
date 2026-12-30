@@ -43,7 +43,7 @@ const CYLINDER_BENCHES = ["bench_1_span","bench_2_span","bench_3_span","bench_4_
 const CYLINDER_ORDINALS = {"cyl_1":"first","cyl_2":"second","cyl_3":"third","cyl_4":"fourth","cyl_5":"fifth","cyl_6":"sixth"}
 # Build -> the root part the start check and refusals name.
 const CORE_BUILDS = {"core_coil_1":"first core tube","core_coil_2":"second core tube","core_coil_3":"third core tube","core_coil_4":"fourth core tube",
-	"core_lead_1":"first lead jacket","core_lead_2":"second lead jacket","core_lead_3":"third lead jacket","core_lead_4":"fourth lead jacket","core_cap":"cap body"}
+	"core_lead_1":"first lead jacket","core_lead_2":"second lead jacket","core_lead_3":"third lead jacket","core_lead_4":"fourth lead jacket","core_cap":"cap body","core_nose_cover":"nose cover"}
 const CORE_STANDS = ["prep","prep2","prep3","prep4","prep7","prep8","prep9","prep10"]
 var game: Node
 ## Optional diagnostic observer, told before each staged control and given each
@@ -99,7 +99,7 @@ func stage_errors(stage: String) -> Array[String]:
 		_need(errors,model.items.keys().all(func(uid):return not model.items[uid].owner.is_empty() or model.items[uid].location==game.part_defs[uid].get("location","bin")),"Fresh workshop stock must remain at its authored source.")
 		return errors
 	_need(errors,room!=null and room.released and room.door=="locked" and room.manual=="robot" and model.assemblies.drive_cog.parent=="door_lock","Leave the orientation room with the robot manual, door locked.")
-	if stage=="arm_mast":
+	if stage in ["arm_bone","arm_ring","arm_elbow","arm_frame","arm_mast"]:
 		_need(errors,_equipment("arm_mast")!=null,"Set up the arm mast.")
 		return errors
 	if stage in FOOT_STAGES:
@@ -115,7 +115,7 @@ func stage_errors(stage: String) -> Array[String]:
 			for build in HIP_BUILDS:
 				var root: String=game.runtime.definition(build).get("root_slot","")
 				_need(errors,game.model.assemblies[build].slots.keys().all(func(sid):return sid==root or game.model.assemblies[build].slots[sid].is_empty()),"Fresh "+build+" must have no construction supplied.")
-			for pair in [["right_foot","right_foot_store"],["chest","chest_store"],["core","core_store"],["backpack","backpack_store"],["arm_cassette","cassette_park"],["left_arm","arm_cassette"],["right_arm","right_arm_store"],["left_leg","leg_holder"],["right_leg","leg_queue_right"],["sole_pallet","foot_rig_pallet"]]:_location(errors,pair[0],"support:"+pair[1])
+			for pair in [["right_foot","right_foot_store"],["chest","chest_store"],["backpack","backpack_store"],["arm_cassette","cassette_park"],["left_arm","arm_cassette"],["right_arm","right_arm_store"],["left_leg","leg_holder"],["right_leg","leg_queue_right"],["sole_pallet","foot_rig_pallet"]]:_location(errors,pair[0],"support:"+pair[1])
 			for owner in ["left_leg","right_leg","pelvis"]:
 				var root: String=game.runtime.definition(owner).get("root_slot","")
 				_need(errors,model.assemblies[owner].slots.keys().all(func(sid):return sid==root or model.assemblies[owner].slots[sid].is_empty()),"Fresh "+owner+" must have no construction supplied.")
@@ -137,7 +137,7 @@ func stage_errors(stage: String) -> Array[String]:
 		"pelvis":
 			_location(errors,"pelvis","support:bulky_fixture")
 			_need(errors,fixture.rig_built() and fixture.waist_ready() and not fixture.gantry_work_fitted(),"Finish the hip on the rig with both waist locks in.")
-			for pair in [["right_foot","right_foot_store"],["chest","chest_store"],["core","core_store"],["backpack","backpack_store"],["arm_cassette","cassette_park"],["left_arm","arm_cassette"],["right_arm","right_arm_store"],["left_leg","leg_holder"],["right_leg","leg_queue_right"],["sole_pallet","foot_rig_pallet"]]:_location(errors,pair[0],"support:"+pair[1])
+			for pair in [["right_foot","right_foot_store"],["chest","chest_store"],["backpack","backpack_store"],["arm_cassette","cassette_park"],["left_arm","arm_cassette"],["right_arm","right_arm_store"],["left_leg","leg_holder"],["right_leg","leg_queue_right"],["sole_pallet","foot_rig_pallet"]]:_location(errors,pair[0],"support:"+pair[1])
 			for owner in ["left_leg","right_leg"]:
 				var root: String=game.runtime.definition(owner).get("root_slot","")
 				_need(errors,model.assemblies[owner].slots.keys().all(func(sid):return sid==root or model.assemblies[owner].slots[sid].is_empty()),"Fresh "+owner+" must have no construction supplied.")
@@ -227,15 +227,25 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,model.assemblies.power_core.location=="loose" and model.assemblies.power_core.history.is_empty(),"Put the narrow keel rail back on its shelf.")
 		"core_coils":
 			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
-			_need(errors,model.milestone("power_core","ready"),"Finish the core shell's end rims.")
+			_need(errors,model.milestone("power_core","shell"),"Fit the front contact.")
 			_location(errors,"power_core","support:core_saddles")
 			for build in CORE_BUILDS:
 				_need(errors,model.assemblies[build].location=="loose" and model.assemblies[build].history.is_empty(),"Put the bare "+CORE_BUILDS[build]+" back on the waiting rack.")
+		"core_door":
+			_need(errors,model.milestone("power_core","wound"),"Fit the nose cover.")
+			_location(errors,"power_core","support:core_saddles")
+		"core_heart":
+			_need(errors,model.milestone("power_core","hung") and _equipment("core_controls").made.has("power_core:hang.door"),"Hang the door")
+			_location(errors,"power_core","support:core_saddles")
+		"core_close":
+			_location(errors,"power_core","support:core_saddles")
+			_need(errors,_equipment("core_controls").made.has("power_core:lock.door"),"Throw the door lever")
 		"core":
+			_need(errors,_equipment("core_controls").made.has("power_core:lock.door"),"Throw the door lever")
 			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
 			_need(errors,model.support_occupant("bulky_fixture").is_empty(),"Clear the heavy module rig.")
-			_location(errors,"core","support:core_store")
-			_need(errors,model.milestone("power_core","ready"),"Finish the core shell's end rims.")
+			_location(errors,"power_core","support:core_saddles")
+			_need(errors,model.milestone("power_core","ready"),"Fit the lifting pads")
 		"booster_bands","booster_pumps","booster_rings","booster_chambers","booster_injectors","booster_casing","booster_pipes","booster_valve","booster_turnover","booster_chamber_second","booster_axles","booster_frame","booster_beams","booster_base","booster_engine_pump","booster_engine_chamber","backpack":
 			var both: bool=stage in ["booster_axles","booster_frame","booster_beams","booster_base","booster_engine_pump","booster_engine_chamber","backpack"]
 			var on_bed: bool=CHAMBER_BUILT.has(stage) or both
@@ -274,7 +284,7 @@ func stage_errors(stage: String) -> Array[String]:
 			elif stage=="booster_engine_pump":_need(errors,model.milestone(BOOSTER_ENGINE,"bracketed"),"Finish the pump brackets on the thrust frame.")
 			else:_location(errors,BOOSTER_ENGINE,"support:plate_rack_1")
 			var guide=_equipment("core_guide")
-			_need(errors,guide.active and guide.secured() and is_equal_approx(guide.travel,guide.spec.travel) and model.assemblies.core.parent=="chest" and not guide.moving,"Retain and connect the seated core before releasing its crane.")
+			_need(errors,guide.active and guide.secured() and is_equal_approx(guide.travel,guide.spec.travel) and model.assemblies.power_core.parent=="chest" and not guide.moving,"Retain and connect the seated core before releasing its crane.")
 			_need(errors,model.support_occupant("bulky_fixture").is_empty(),"Clear the heavy module rig.")
 			_location(errors,"backpack","support:backpack_store")
 		"left_arm":
@@ -318,6 +328,10 @@ func complete(stage: String) -> String:
 	if not errors.is_empty():return stage+": "+"; ".join(errors)
 	match stage:
 		"orientation":return _orientation()
+		"arm_frame":return _arm_ready("arm_frame","inserts")
+		"arm_elbow":return _arm_ready("arm_elbow","jack")
+		"arm_ring":return _ring_ready()
+		"arm_bone":return _bone_ready()
 		"arm_mast":return _mast_ready()
 		"foot":return _foot_frame()
 		"actuator":return _foot_core()
@@ -342,6 +356,9 @@ func complete(stage: String) -> String:
 		"chest_beam":return _shoulder_beam()
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()
+		"core_door":return finish_door()
+		"core_heart":return finish_heart()
+		"core_close":return finish_lid()
 		"core":return _core()
 		"booster_bands":return _booster_bands()
 		"booster_pumps":return _booster_pumps()
@@ -372,7 +389,26 @@ func complete(stage: String) -> String:
 		"left_calf":return _leg_build("left",true)
 	return stage+": No completion is defined for the last stage."
 
-## The standalone stage has no manual work. Check the empty rig at its stop.
+## The standalone mast stages supply no robot delivery work.
+func _arm_ready(stage: String, cue: String) -> String:
+	var mast = _equipment("arm_mast")
+	if mast==null or mast.job==null or mast.job.book()!=stage or mast.guide.cue!=cue:
+		return "Set up the frame cart" if stage=="arm_frame" else "Set up the elbow"
+	if mast.height!=4.5 or mast.ring.step!=mast.Ring.END:return "Raise the mast"
+	if not mast.cart.parked():return "Park the cart"
+	return mast.blocked_reason
+
+func _ring_ready() -> String:
+	var mast = _equipment("arm_mast")
+	if mast.ring==null or not mast.motor.done() or mast.guide.cue!="pad":return "Set up the roll ring"
+	return mast.blocked_reason
+
+func _bone_ready() -> String:
+	var mast = _equipment("arm_mast")
+	if mast.build==null or mast.build.capture()!=mast.Bone.HOME:return "Start with empty trestles"
+	if mast.guide.cue!="bone.1" or not mast.cart.parked():return "Park the cart"
+	return mast.blocked_reason
+
 func _mast_ready() -> String:
 	var mast = _equipment("arm_mast")
 	if mast.capture()!=mast.HOME:return "Lower the mast and open the jaws"
@@ -383,13 +419,25 @@ func run_to(stage: String, progress: Callable = Callable()) -> String:
 	if stage not in ALL:return "Unknown stage: "+stage
 	var fresh=stage_errors(stages()[0])
 	if not fresh.is_empty():return "Fresh workshop required: "+"; ".join(fresh)
-	if stage=="arm_mast":
+	if stage in ["arm_bone","arm_ring","arm_elbow","arm_frame","arm_mast"]:
 		if progress.is_valid():progress.call(TITLES.orientation)
 		var error := complete("orientation")
 		if not error.is_empty():return error
 		var mast = preload("res://scripts/arm_mast.gd")
 		if progress.is_valid():progress.call(TITLES[stage])
 		mast.install(game)
+		if stage in ["arm_ring","arm_elbow","arm_frame"]:
+			var unit = _equipment("arm_mast")
+			if stage!="arm_ring":unit.start_elbow(stage=="arm_frame")
+			else:unit.start_ring()
+			if stage=="arm_frame":game.player_controller.arrive(Vector3(18.31,.04,-3.37),unit.job.entry().point)
+			else:game.player_controller.arrive(Vector3(17.74,.04,.43),unit.cart.entry_for("bar").point)
+			return complete(stage)
+		if stage=="arm_bone":
+			var machine = _equipment("arm_mast")
+			machine.start_bone()
+			game.player_controller.arrive(mast.Bone.STAND,machine.build.entry().point)
+			return complete(stage)
 		game.player_controller.arrive(mast.JAWS,_equipment(stage).kit.grip_point("jaws"))
 		return complete(stage)
 	for s in stages():
@@ -796,23 +844,111 @@ func _core_shell() -> String:
 	var error=command(_equipment("module_supports"),"template:core")
 	if error.is_empty():error=game.automation.suspend_at_station("power_core","core_saddles")
 	if not error.is_empty():return error
-	_fill("power_core")
-	return "" if game.model.milestone("power_core","ready") else "power_core: the supplied pieces are not complete."
+	return finish_core_shell()
 
-## The core's coils, leads and earth cap, each built on a free workbench stand
-## and put back finished in its place on the waiting rack.
+## Fill through each joint in order. The parent recipe alone skips assembly seats.
+func finish_core_shell(before: int = -1) -> String:
+	var shell: Dictionary = game.model.assemblies.power_core
+	var pages: Array = game.runtime.definition("power_core").manual
+	for i in pages.size():
+		if i == before:return ""
+		var page: Dictionary = pages[i]
+		if page.slots[0] not in game.runtime.definition("power_core").milestones.shell:break
+		for sid in page.slots:
+			if not shell.slots[sid].is_empty():continue
+			var slot: Dictionary = game.model.slot_definition("power_core",sid)
+			if not slot.has("assembly"):continue
+			var build: String = "core_"+sid
+			var error: String
+			if game.runtime.definition(build).get("bench_span",false):
+				error = _bench_build(build,game.build_label(build))
+			else:
+				error = _on_stand(build)
+				if error.is_empty():_fill(build)
+			if error.is_empty():error = _mount_cylinder(build,"power_core",sid)
+			if not error.is_empty():return error
+		_fill("power_core",page.slots)
+	return "" if game.model.milestone("power_core","shell") else "power_core: the supplied pieces are not complete."
+
+## A stage jump supplies the real bench builds, then mounts them in manual order.
 func _core_coils() -> String:
 	for build in CORE_BUILDS:
-		var error: String=_on_stand(build)
+		var sid: String = build.trim_prefix("core_")
+		if not game.model.assemblies.power_core.slots[sid].is_empty():continue
+		var error: String = _on_stand(build)
 		if not error.is_empty():return error
 		_fill(build)
 		if not game.model.milestone(build,"ready"):return build+": the supplied pieces are not complete."
-		error=game.model.move_assembly(build,"loose")
-		if not error.is_empty():return build+": "+error
-		var body: RigidBody3D=game.bodies[build]
-		body.reparent(game);body.freeze=false;body.gravity_scale=1
-		game.components.place_at_home(build)
-		game.refresh_assembly_collision(build)
+		error = _mount_cylinder(build,"power_core",sid)
+		if not error.is_empty():return error
+		_equipment("coil_winder").seat_locks(build,1.0)
+	return "" if game.model.milestone("power_core","wound") else "Fit the nose cover."
+
+## Build children first on the free stands, with a long hold for the plate.
+func finish_door(before: int = -1) -> String:
+	var machine := _equipment("core_controls")
+	var order: Array = JSON.parse_string(FileAccess.get_file_as_string("res://assets/manual-chapters.json")).chapters.filter(func(c):return c.id=="core_door")[0].steps
+	for i in order.size():
+		if i==before:break
+		var id: String = order[i][0]
+		var page: Dictionary = game.runtime.definition(id).manual[order[i][1]]
+		if game.model.assemblies[id].location=="loose":
+			var error: String = game.automation.suspend_at_station(id,"bench_1_span") if id=="core_door" else _on_stand(id)
+			if not error.is_empty():return error
+		for objective in page.objectives:
+			match objective.op:
+				"fit":_fill(id,objective.slots)
+				"seat":
+					var sid: String = objective.slot
+					var child: String = "core_"+sid if sid!="tail" else id.replace("latch","tail")
+					var error := _mount_cylinder(child,id,sid)
+					if not error.is_empty():return error
+				"operate":machine.finish(id+":"+objective.completed_by.turned)
+		if id!= "power_core" and id!="core_door" and game.model.assemblies[id].parent.is_empty():
+			var error: String = preload("res://scripts/waiting_rack.gd").put(game,id)
+			if not error.is_empty():return error
+	return ""
+
+func finish_heart(before: int = -1) -> String:
+	var machine := _equipment("core_controls")
+	var heart := "core_heart"
+	if game.model.assemblies[heart].location=="loose":
+		var error: String = game.automation.suspend_at_station(heart,"bench_1_span")
+		if not error.is_empty():return error
+	var pages: Array = game.runtime.definition(heart).manual
+	var permitted := []
+	for i in pages.size():
+		if i==before:break
+		permitted.append_array(pages[i].slots)
+	if not permitted.is_empty():_fill(heart,permitted)
+	for i in pages.size():
+		if i==before:return ""
+		for row in pages[i].objectives:
+			if row.op=="operate":machine.finish(heart+":"+row.completed_by.turned)
+	if before==18:return ""
+	var error := _mount_cylinder(heart,"power_core","heart")
+	if not error.is_empty():return error
+	for step in [machine.HOME,machine.CLOSED,machine.LOCKED]:machine.finish(step)
+	return ""
+
+func finish_lid(before: int = -1) -> String:
+	var clamps := _equipment("core_clamps")
+	for index in range(19,22):
+		if before==index:return ""
+		var page: Dictionary = game.runtime.definition("power_core").manual[index]
+		for sid in page.slots:
+			if not game.model.slot_definition("power_core",sid).has("assembly"):continue
+			var build: String = "core_"+sid
+			var error := ""
+			if index==21:
+				error = _on_stand(build)
+				if error.is_empty():_fill(build)
+			else:error = _bench_build(build,game.build_label(build))
+			if sid=="lid":_equipment("core_controls").finish("core_lid:flick.PC-234__001")
+			if error.is_empty():error = _mount_cylinder(build,"power_core",sid)
+			if not error.is_empty():return error
+			if sid=="lid":clamps.press_lid()
+		_fill("power_core",page.slots)
 	return ""
 
 ## A cylinder hung on a free workbench, unless it hangs there already, and built.
@@ -1252,11 +1388,7 @@ func _chest() -> String:
 
 func _core() -> String:
 	var guide=_equipment("core_guide");var crane=_equipment("service_crane")
-	var error=_transfer("core_store")
-	if not error.is_empty():return error
-	error=_park()
-	if not error.is_empty():return error
-	error=_transfer("core")
+	var error=_transfer("core")
 	if not error.is_empty():return error
 	error=command(guide,"advance")
 	if not error.is_empty():return error

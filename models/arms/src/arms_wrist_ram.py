@@ -35,7 +35,7 @@ def fork(o):
 
 def race(o):
     Mill(r,o,1.5)
-    r.cut(o,r.solid('rod',(0,-.017,0),(0,1,0),.0025,.034,r0=.0325,on=o))
+    r.cut(o,r.solid('rod',(0,-.017,0),(0,1,0),.0025,.0334,r0=.0326,on=o))
 
 
 def jaw(o):
