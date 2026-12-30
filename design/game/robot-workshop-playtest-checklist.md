@@ -6679,3 +6679,27 @@ New text includes the picker title and summary, 36 titles and goals in
 [the manual](../../game/workshop/assets/manual-chapters.json), ledger names,
 Elbow ram, Finished ram, Swap, Wrap, Stretch, Stick, Grip, Pull and Push.
 The remaining verbs reuse earlier fittings and rig actions. No player verdict yet.
+
+## AL7 · Valve tray
+
+Load **Valve tray** (`./play.command -- --stage=arm_tray`). Chapter **Valve tray** starts with the bed on the stock shelf.
+
+- [ ] STEP 4 OF 21 · Pump socket and strip. Can you tell which way to roll the bed?
+- [ ] STEP 16 OF 21 · Spool travel. Can you see the flags exchange sides before you release each winding?
+- [ ] STEP 20 OF 21 · Bridge pilots. Can you follow the grab bar from the bench to the pilots?
+
+## AL7 · Oil cooler
+
+Load **Oil cooler** (`./play.command -- --stage=arm_cooler`). Chapter **Oil cooler** starts with the casting on the stock shelf.
+
+- [ ] STEP 7 OF 41 · Gear test. Can you see the idler reverse as you turn the drive?
+- [ ] STEP 18 OF 41 · Finned tubes. Can you follow all eight seats in a single stroke?
+- [ ] STEP 37 OF 41 · Fan test. Can you judge clearance between the blades and tank?
+- [ ] STEP 40 OF 41 · Cooler cart. Is the change from rolling the cart to pushing the slide clear?
+
+New for both stages are the [picker titles and summaries](../../game/workshop/assets/build-stages.json),
+62 [manual titles and goals](../../game/workshop/assets/manual-chapters.json), ledger part names,
+Tray grab bar, Headers and Cooler cart. The two stages use Hook, Take, Grip, Lower, Wind,
+Slide, Tighten, Roll, Tap, Clip, Torque, Press, Check, Thread, Feed, Centre, Pulse, Clamp,
+Pull, Mesh, Turn, Lay, Lift, Fit, Spin and Push. Path blocked reuses the mast refusal.
+No player verdict yet.
