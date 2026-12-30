@@ -2340,8 +2340,8 @@ def chest_base_tasks(layout, data, park):
         # between the side beams' end and the rib. The top bands' hangs east of them, clear of the stairs and the knee fork.
         beside = {"header_1":(2.15,2.7),"header_2":(.73,2.7),"spine_foot":(1.55,2.27),"front_rib_1":(-.4,-2.45),
                   "band_rack_r":(2.8,.8),"band_rack_l":(2.8,.8),"band_r":(2.4,-1.6),"band_l":(2.4,-1.6),
-                  # South of both the timbers and the trestles; the spoke's before chest rack A.
-                  "top_plate":(1.9,2.3),"neck_nest":(0,2.7),"neck_flange":(1.9,2.3),"neck_spoke":(1.9,-1.9)}.get(key)
+                  # South of the trestles. The spoke rider hangs north of A between B and C1.
+                  "top_plate":(1.9,2.3),"neck_nest":(0,2.7),"neck_flange":(1.9,2.3),"neck_spoke":(.5,-2.7)}.get(key)
         if beside:turn, offset = math.degrees(math.atan2(beside[0],-beside[1])), r(math.hypot(*beside))
         side = [r(math.sin(math.radians(turn))),0,r(-math.cos(math.radians(turn)))]
         # Lifted below its middle, a load brings the hook and the platform lower: the deck and its hanger stay off the floor.
