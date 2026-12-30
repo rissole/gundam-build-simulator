@@ -150,7 +150,7 @@ def arm_cable(origin):
 
 def on_stand(chest, joint, steps, trip):
     """Continue on the joint without changing its earlier completion milestone."""
-    pages = [p for p in chest["order"] if p["sub"] == "sockets" and p["unit"] == [1]][4:]
+    pages = [p for p in chest["order"] if p["sub"] == "sockets" and p["unit"] == [1]][4:12]
     before = joint["manual"][-1]["slots"]
     shown = ["CH-827-R__001", "CH-480__001"]
     for page in pages:
