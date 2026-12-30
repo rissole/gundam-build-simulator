@@ -77,7 +77,8 @@ class ChestParts(unittest.TestCase):
                 # A mount's own page shows the whole mount by its base.
                 shown = [base["slots"][slot]["pose_source"] for slot in places]
                 # What was built on the floor stands: every piece of it.
-                whole = {base["slots"][ident]["pose_source"]: list(data["assemblies"][ident]["slots"]) for ident in data["stands"]}
+                inside = lambda ident: [piece for slot in data["assemblies"][ident]["slots"] for piece in (inside(slot) if slot in data["assemblies"] else [slot])]
+                whole = {base["slots"][ident]["pose_source"]: inside(ident) for ident in [*data["stands"], "chest_foot", "chest_neck"]}
                 shown = [piece for slot in shown for piece in whole.get(slot, [slot])]
                 self.assertCountEqual(page["diagram_views"][0]["sources"], shown if index else [base["root_slot"]], page["title"])
             for slot in places:
@@ -90,7 +91,7 @@ class ChestParts(unittest.TestCase):
         fitted = {slot for slot in requested if "accepts" in base["slots"][slot]}
         apart = self.mount_pieces(data) + [piece for ident in data["stands"] for piece in data["assemblies"][ident]["slots"]]
         # The neck's own builds, beside the chest.
-        apart += [piece for ident in ("chest_gear", "chest_nest", "chest_neck") for piece, slot in data["assemblies"][ident]["slots"].items() if "accepts" in slot]
+        apart += [piece for ident in ("chest_gear", "chest_nest", "chest_neck", "chest_foot") for piece, slot in data["assemblies"][ident]["slots"].items() if "accepts" in slot]
         self.assertCountEqual([item["instance_id"] for item in data["items"]], sorted(fitted) + apart)
         for item in data["items"]:
             sid = item["instance_id"]

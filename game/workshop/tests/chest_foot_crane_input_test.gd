@@ -50,13 +50,15 @@ func aboard() -> void:ride.controls_ui.open();await frames(3)
 
 const RoundTrip = preload("res://tests/kit/save_roundtrip.gd")
 
-## From where the rider stands on the platform, the part in the pocket.
+## From where the rider stands on the platform, the part taken from its drawer.
 func fasten(sid: String) -> void:
 	var kind: String=game.model.slot_definition(BASE,sid).accepts
 	ride.controls_ui.shut()
-	expect(not game.model.transfer(kind,"bin","pocket").is_empty(),"one "+kind+" in the pocket");await frames(4)
+	if game.model.definitions.parts[kind].carry_class=="pocket":expect(not game.model.transfer(kind,"bin","pocket").is_empty(),"one "+kind+" in the pocket")
+	else:expect(game.model.carry_item(game.model.find_item(kind,"bin")).is_empty(),"one "+kind+" in the hands")
+	await frames(4)
 	var lit: Array=game.manual_placement_guidance.placements().map(func(row):return row.get("sid",""))
-	expect(sid in lit or lit.any(func(one):return game.model.slot_definition(BASE,one).accepts==kind),"with it in the pocket its place glows: %s %s"%[sid,lit])
+	expect(sid in lit or lit.any(func(one):return game.model.slot_definition(BASE,one).accepts==kind),"with it its place glows: %s %s"%[sid,lit])
 	var point: Vector3=game.components.slot_point(BASE,sid);var seen:=false;var told: Array=[]
 	for feet: Vector3 in stands_for(point):
 		game.player.global_position=feet;game.player.velocity=Vector3.ZERO;await frames(4)

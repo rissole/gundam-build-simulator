@@ -210,7 +210,7 @@
       "title": "Neck on",
       "group": "torso",
       "modules": ["chest"],
-      "you_do": "Key the neck's foot, bolt it to the shoulder beam and bring the finished neck down over it. Four yellow pins hold it."
+      "you_do": "Screw the neck's foot to the shoulder beam and bring the finished neck down over it. Four yellow pins hold it."
     },
     {
       "id": "core_shell",
