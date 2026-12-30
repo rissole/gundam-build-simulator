@@ -16,6 +16,7 @@ from pathlib import Path
 import chest_bands
 import chest_beam
 import chest_dock
+import chest_cage
 import chest_frame
 import chest_mounts
 import chest_neck
@@ -399,6 +400,7 @@ def document():
     built.update(sets)
     dock_pages = grow(chest_dock.SUB, chest_dock.PAGES, chest_dock.STAGES, list(onto), GATES["seals"])
     built["cabled"] = [uid for page in dock_pages.values() for uid in page]
+    chest_cage.build(chest, slots, manual, steps, built, GATES["kerb"], trip)
     used = [uid for uid in slots if uid in items and uid not in WHOLE and uid not in chest_neck.PAGES] + [uid for uid in mounts if uid not in slots] + [uid for uids in whole_pieces.values() for uid in uids] + chest_neck.uids()
     for uid in used:
         line = chest["sources"][uid].get("line")
