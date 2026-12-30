@@ -5,10 +5,16 @@ const Cue = preload("res://tests/kit/cue_walk.gd")
 var machine: Node
 var survey: RefCounted
 
-func section(first: int, end: int) -> void:
+func section(first: int, end: int, fixture := "") -> void:
 	started = Time.get_ticks_msec()
 	var base := 22 if first>=22 else 9 if first>=9 else 0
-	adopt(await boot_workshop("head_arms" if base==22 else "head_signals" if base==9 else "head_frame"))
+	var prepared: Node = null
+	if not fixture.is_empty():prepared = await boot_fixture(fixture)
+	if prepared:
+		adopt(prepared)
+		base = first
+	else:
+		adopt(await boot_workshop("head_arms" if base==22 else "head_signals" if base==9 else "head_frame"))
 	build = "head_frame"
 	machine = game.equipment.get_equipment("head_hoist")
 	survey = Cue.new(game)

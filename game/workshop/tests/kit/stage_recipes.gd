@@ -16,6 +16,7 @@ const BASES = {
 	"head_signals_p8": "head_signals",
 	"head_signals_p10": "head_signals",
 	"head_signals_p12": "head_signals",
+	"head_signals_p13": "head_signals",
 	"door_latches":"core_door", "door_tails":"core_door", "door_star":"core_door", "pelvis_flight": "pelvis", "pelvis_seated": "pelvis",
 	"left_knee_axle": "left_leg_build", "right_knee_axle": "right_leg_build",
 	"left_leg_hung": "left_leg_dock", "left_leg_plated": "left_leg_dock", "left_leg_lugged": "left_leg_build",
