@@ -1,10 +1,11 @@
 """Dock pages on the lowered chest. The flexible parts follow their model's own line."""
 SUB = "dock"
 CABLES = "chest_dock_cables"
-STAGES = {CABLES: ("Core dock cables", "plug", "cabled")}
+STAGES = {CABLES: ("Core dock cables", "sockets", "cabled")}
 PAGES = {
     "neck": [("Neck cable", [1], "Pull the neck cable up through the spine.", [.65, .4, 1], [0, 1, 0])],
     "plug": [("The first plug", [1, 1, 1], "Slip on the collar, press the contact onto the wire and fit the body. Screw the collar up.", [.6, .45, 1], [0, 1, 0])],
+    "sockets": [("Backpack sockets", [2, 2, 2, 2, 2, 2, 2], "Pull both backpack cables through. Fit the plugs, slide the sleeves in and snap the rings on. Turn each socket a quarter turn.", [.6, .45, 1], [0, 1, 0])],
 }
 
 
@@ -14,6 +15,10 @@ def prepare(chest, uid, slot):
         slot.update(render="separate", wind=dict(command="wind", rise=-.027, turns=1.5, at=[0, .005], radius=.014, verb="Screw up"))
     if uid == "CH-199-B__001":
         slot.update(render="separate", wind=dict(command="press", rise=.026, turns=0, at=[0, .01], radius=.011, verb="Press on"))
+    if source["family"] == "CH-197":
+        slot.update(render="separate", wind=dict(command="slide", axis=[0, 0, 1], rise=.18, turns=0, at=[.12, .15], radius=.07, verb="Slide in"))
+    if source["family"] == "CH-198":
+        slot.update(render="separate", wind=dict(command="shut", axis=[0, 0, 1], rise=.003, turns=.25, at=[.02, .035], radius=.045, verb="Turn"))
     if "line" not in source:
         return
     line = source["line"]
@@ -25,6 +30,12 @@ def controls(page, slots):
     rows = []
     collar = None
     for row in page["objectives"]:
+        if len(row.get("slots", [])) > 1 and all("wind" in slots[u] for u in row["slots"]):
+            for uid in row["slots"]:
+                command = slots[uid]["wind"]["command"]
+                rows.extend([dict(op="fit", slots=[uid]), dict(op="operate", machine="thread_wind", command=command,
+                             completed_by=dict(machine="thread_wind", state={"wound:chest_base."+uid: True}))])
+            continue
         rows.append(row)
         for uid in row.get("slots", []):
             spec = slots[uid].get("wind")
@@ -41,7 +52,7 @@ def controls(page, slots):
         slot = slots[uid]
         for earlier in slot["requires"]:
             spec = slots[earlier].get("wind")
-            if not spec or earlier == "CH-199-C__001":
+            if not spec or earlier == "CH-199-C__001" and uid in ("CH-199-B__001", "CH-199-A__001"):
                 continue
             refusal = spec["verb"] + " the " + slots[earlier]["label"].split(" · ")[-1].lower()
             old = slot["requires_state"]
