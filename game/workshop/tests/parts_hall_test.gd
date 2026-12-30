@@ -70,6 +70,8 @@ func setup() -> void:
 	game.world._make_preparation_area()
 	game.leg_content.equipment = {}
 	game.equipment_factory.build(["work_stands"])
+	# A row that holds a lambda keeps the factory, and with it every machine's script, at exit.
+	expect(game.equipment_factory._rows.all(func(row):return row.setup.is_standard()),"every machine's row names its setup")
 	stands = game.equipment.get_equipment("work_stands")
 	stands.set_process(false)
 	game.hud = Prompt.new()
@@ -124,6 +126,7 @@ func stock_core_test_bays() -> void:
 
 func sections_of(family: String) -> Array:
 	if family in SHARED:return ["fasteners"]
+	if Core.data(Core.FINGER).parts.has(family.to_lower()):return ["legs"]
 	# The chest's own screws, pins and seals stand with it, whatever their number starts with.
 	if column_of(family).get("section","")=="chest":return ["chest"]
 	if Core.data(Core.BAND).parts.has(family.to_lower()):return ["core_works"]
@@ -193,7 +196,7 @@ func stock() -> void:
 		# Compact cabinets and the hardware bank keep small hand parts in drawers
 		# too; elsewhere a drawer holds exactly the pocket parts.
 		var column: Dictionary = column_of(part.family)
-		var drawer: bool = part.carry_class=="pocket" or column.get("type","") in ["c","m"] or part.family in SHARED
+		var drawer: bool = part.carry_class=="pocket" or column.get("type","") in ["c","m","d"] or part.family in SHARED
 		# The chest's long pocket strips stand on a shelf; its small drawers have a cabinet of their own.
 		# So do the calf engine's thin seals.
 		if section in ["chest","booster_engines"] or Core.data(Core.ENGINE).parts.has(kind) and section!="fasteners":drawer = column.type in ["c","m","h"]
@@ -515,7 +518,7 @@ func hardware_stock() -> void:
 		if stocked==0 or stocked*piece.x*piece.y*piece.z>room or range(3).any(func(i):return sides[i]>clear[i]):tight.append("%s x%d"%[drawer.family,stocked])
 	for screw in ["h-06016","h-08025"]:
 		var total: int = game.model.count_at(screw,"bin")
-		expect(total==(60 if screw=="h-06016" else 61),"%s includes both pumps, screw rings and chambers in the shared drawer: %d"%[screw,total])
+		expect(total==(68 if screw=="h-06016" else 61),"%s includes both pumps, screw rings and chambers in the shared drawer: %d"%[screw,total])
 	var kept: Array = hall.fasteners.drawers.map(func(d):return d.family).filter(func(f):return f!=null)
 	kept.sort()
 	expect(kept==SHARED and SHARED.all(func(f):return column_of(f).is_empty()),"The bank is the one home of the shared fasteners: "+str(kept))

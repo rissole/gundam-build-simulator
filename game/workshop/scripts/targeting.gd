@@ -158,6 +158,11 @@ func update_target() -> void:
 		else:
 			if game.camera.global_position.distance_to(candidate.point) > game.SNAP_DISCOVERY_RANGE:continue
 			score = aim_score(candidate.point,candidate.radius)
+			if candidate.has("grip_segments"):
+				var ray_end: Vector3 = eye-game.camera.global_basis.z*game.REACH
+				for segment in candidate.grip_segments:
+					var points := Geometry3D.get_closest_points_between_segments(eye,ray_end,segment[0],segment[1])
+					score = minf(score,aim_score(points[1],candidate.radius))
 			if score == INF and candidate.type == "component":score = aim_score(candidate.point,candidate.radius+minf(0.02,candidate.radius*0.25))
 			if candidate.type == "bin" and score != INF and _drawer_hidden(game.bins[candidate.kind],candidate.point):continue
 		# A landing rail can mask the centre while leaving the rim of
@@ -869,12 +874,16 @@ func sight_refusal(point: Vector3, allowed: Array = [], allow_body_hit: bool = f
 func press_error() -> String:return crouch_first(access(target_receivers()))
 
 ## A refusal about to be shown for too far or no line of sight says "Crouch" where that alone reaches
-## and shows the place from here. Looked at only then, not while places are chosen.
+## and shows the place from here, and "Stand up" to a crouched player. Looked at only then, not while
+## places are chosen.
 func crouch_first(words: String) -> String:
-	if not words in [Refusal.CLOSER,Refusal.UNSEEN] or game.target.is_empty() or game.get("crouched"):return words
-	var drop: float = game.camera.position.y-preload("res://scripts/player_controller.gd").CROUCHED_EYE
-	var eye: Vector3 = game.camera.global_position+Vector3.DOWN*drop
-	if drop <= 0 or eye.distance_to(game.target.point) > game.REACH:return words
+	if not words in [Refusal.CLOSER,Refusal.UNSEEN] or game.target.is_empty():return words
+	var low: bool = game.get("crouched") == true
+	const Controller = preload("res://scripts/player_controller.gd")
+	var rise: float = (Controller.EYE if low else Controller.CROUCHED_EYE)-game.camera.position.y
+	var eye: Vector3 = game.camera.global_position+Vector3.UP*rise
+	if (rise <= 0 if low else rise >= 0) or eye.distance_to(game.target.point) > game.REACH:return words
+	if low and not Controller.room_to_stand(game):return words
 	# C lowers the rider on ropes and driven platforms.
 	var rope = game.equipment.get_equipment("rope_access")
 	if rope != null and rope.attached():return words
@@ -886,11 +895,12 @@ func crouch_first(words: String) -> String:
 	var through := target_allows_body_hit()
 	var depth := target_sight_depth()
 	if not can_see(game.target.point,receivers,through,depth,eye):return words
-	return words if _standing_step(game.target.point,receivers,through,depth) else Refusal.CROUCH
+	if _pace_shows(game.target.point,receivers,through,depth):return words
+	return Refusal.STAND_UP if low else Refusal.CROUCH
 
-## Try just inside standing reach first, so a short step up to a lip counts.
+## Try just inside the reach they have now first, so a short step up to a lip counts.
 ## If the sight line is blocked, try a pace forward and a small move either way.
-func _standing_step(point: Vector3, receivers: Array, through: bool, depth: float) -> bool:
+func _pace_shows(point: Vector3, receivers: Array, through: bool, depth: float) -> bool:
 	var stands = game.equipment.get_equipment("work_stands")
 	if stands == null:return false
 	var eye: Vector3 = game.camera.global_position

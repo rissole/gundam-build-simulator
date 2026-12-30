@@ -21,7 +21,8 @@ def gear(c, z0, z1, n, m, phase=0, bore=0, rim=0):
         a = f0+i*p; u, w = (half+1.1*m*T)/root, (half-.95*m*T)/tip; Q = [(root, a-u), (tip, a-w), (tip, a+w), (root, a+u), (root, a+p-u)]
         fs += [("soft", [at(*g, z0), at(*h, z0), at(*h, z1), at(*g, z1)]) for g, h in zip(Q, Q[1:])]
         for z in (z0, z1): fs += [("soft", [at(*g, z) for g in Q[:4]]), ("soft", [at(back, a-u, z), at(root, a-u, z), at(root, a+u, z), at(back, a+u, z)]), ("soft", [at(back, a+u, z), at(root, a+u, z), at(root, a+p-u, z), at(back, a+p-u, z)])]
-        if back: fs.append(("soft", [at(back, a-u, z0), at(back, a+p-u, z0), at(back, a+p-u, z1), at(back, a-u, z1)]))
+        # The bore or rim has a corner wherever the end faces have one.
+        if back: fs += [("soft", [at(back, g, z0), at(back, h, z0), at(back, h, z1), at(back, g, z1)]) for g, h in ((a-u, a+u), (a+u, a+p-u))]
     return Shape((c[0]-far, c[1]-far, z0), (c[0]+far, c[1]+far, z1), depth, fs)
 class Kitbag(list):
     """Pieces in the order they are fitted."""
@@ -88,9 +89,16 @@ screws("pot", "brake", [pol(.040, a, .1735) for a in (90, 210, 330)], Z, 6, .025
 F6 = range(0, 360, 60)
 tube = add("AR-126", "Motor tube", "tube", [cyl(.150, .3335, .050, .047)], "covers motor and gears and carries their pull to the eye", "six screws into the block", "slides on to the block's rim", way=[(0, 0, -.25)], mat="dark", made="steel tube, blackened", apart=(.22, 0, -.40))
 screws("tube", "tube", [pol(.050, a, .3285) for a in F6], [neg(pol(1, a)) for a in F6], 6, .012, "hold the tube on the block", [tube, block], low=True)
+def eye(z):
+    """A ring 16 wide with a round seat 78 across, and the way in for its ball: two notches, cut from the open face (+x)
+    to the middle. They lie across the shaft, so the push and pull never run through them."""
+    mouth = math.sqrt(.039**2-.008**2)            # 76.3 across at both faces, the ball 77.8: a whole lip at the closed face, two arcs of it at the open one
+    way_in = rod((0, 0, z), X, .009, .03905, m=30); deep = way_in.depth
+    way_in.depth = lambda p: min(deep(p), .0312-abs(p[2]-z))
+    return [rod((-.008, 0, z), X, .016, .045, mouth, m=30)], [ball((0, 0, z), .039), way_in]
 def eyeball(z): return [ball((0, 0, z), .0389)], [box(-.05, -.031, -.05, .05, z-.05, z+.05), box(.031, .05, -.05, .05, z-.05, z+.05), rod((-.05, 0, z), X, .10, .020)]
 add("AR-127", "End cap", "tube", [cyl(.140, .150, .050), cyl(.150, .1665, .047)], "closes the tube and carries the eye", "thread 94 mm wide into the tube", "its thread", way=[(0, 0, -.12)], cut=[cyl(.13, .17, .012), rod((0, -.0205, .158), Y, .08, .003)], mat="dark", tool="torque wrench", apart=(0, 0, -.83))
-add("AR-128", "Fixed eye", "tube", [rod((-.008, 0, 0), X, .016, .045, .039, m=30), cyl(.0435, .140, .014), cyl(.140, .1665, .012)], "holds the motor on the chest's pin", "M24 thread and a cross pin", "its thread", way=[(0, 0, -.12)], cut=[rod((0, -.0205, .158), Y, .08, .003)], mat="steel", made="steel, forged", apart=(0, 0, -.95))
+ring, way_in = eye(0); add("AR-128", "Fixed eye", "tube", [*ring, cyl(.0435, .140, .014), cyl(.140, .1665, .012)], "holds the motor on the chest's pin", "M24 thread and a cross pin", "its thread", way=[(0, 0, -.12)], cut=[rod((0, -.0205, .158), Y, .08, .003), *way_in], mat="steel", made="steel, forged", apart=(0, 0, -.95))
 add("D-06070", "Pin 6×70", "tube", [rod((0, -.020, .158), Y, .070, .003, m=10)], "locks tube, cap and eye at once", "a push fit, level with the tube", "the push fit", mat="yellow", carry="pocket", tool="mallet", way=[(0, .08, 0)], apart=(0, .09, -.86))
 tube.cut.append(rod((0, .02, .158), Y, .05, .003))
 a, c = eyeball(0); add("AR-129", "Eye ball", "tube", a, "lets the motor lean any way on its pin", "goes in edge first through two notches, then a quarter turn", "the quarter turn", way=[(.08, 0, 0)], cut=c, mat="steel", made="hardened steel", carry="pocket", apart=(.09, 0, -.95))
@@ -123,7 +131,7 @@ add("AR-145", "Dust ring", "nose", [cyl(.7318, .7378, .029, .0219)], "scrapes di
 screws("nose", "nose", [pol(.0625, a, .706) for a in B45], neg(Z), 8, .025, "hold the nose", [nose, big], apart=(0, 0, 1.17))
 add("G-01", "Grease nipple", "nose", [cyl(.7062, .7142, .0045, c=(.050, 0), m=10), cyl(.698, .7062, .003, c=(.050, 0), m=10)], "grease for screw and nut", "M6 thread in the nose", "its thread", way=[(0, 0, .06)], mat="yellow", carry="pocket", apart=(.05, 0, 1.17))
 # 13 rod eye
-add("AR-146", "Rod eye", "eye", [rod((-.008, 0, .820), X, .016, .045, .039, m=30), cyl(.762, .7775, .018), cyl(.732, .762, .012)], "holds the motor on the arm bone's pin", "M24 thread and a cross pin", "its thread", way=[(0, 0, .10)], cut=[rod((0, -.0205, .748), Y, .041, .003)], mat="steel", made="steel, forged", apart=(0, 0, 1.16))
+ring, way_in = eye(.820); add("AR-146", "Rod eye", "eye", [*ring, cyl(.762, .7775, .018), cyl(.732, .762, .012)], "holds the motor on the arm bone's pin", "M24 thread and a cross pin", "its thread", way=[(0, 0, .10)], cut=[rod((0, -.0205, .748), Y, .041, .003), *way_in], mat="steel", made="steel, forged", apart=(0, 0, 1.16))
 add("D-06040@rod", "Pin 6×40", "eye", [rod((0, -.020, .748), Y, .040, .003, m=10)], "the rod eye can't unscrew", "a push fit across the rod", "the push fit", way=[(0, .07, 0)], mat="yellow", tool="mallet", carry="pocket", apart=(0, .09, 1.14))
 a, c = eyeball(.82); add("AR-129@rod", "Eye ball", "eye", a, "lets the arm lean any way on its pin", "goes in edge first through two notches, then a quarter turn", "the quarter turn", way=[(.08, 0, 0)], cut=c, mat="steel", made="hardened steel", carry="pocket", apart=(.09, 0, 1.16))
 
@@ -278,6 +286,41 @@ def approach():
     return sorted(hits)+mounts(so, W, origin, bone)
 
 
+def check_eyes(pieces=None):
+    """Each ball goes in edge first through its two notches, turns, and can't come out. On the solids, to 0.05 mm."""
+    pieces = P if pieces is None else pieces; fine = .00005
+    for ring, pn, z in (("AR-128", "AR-129", 0), ("AR-146", "AR-129@rod", .820)):
+        hold, core = (next(q for p in pieces if p.pn == n for q in p.placed) for n in (ring, pn))
+        # The ring's inner skin, just inside the metal: every 2 degrees round and 1 mm across.
+        skin = []
+        for i in range(180):
+            c, d = math.cos(math.radians(2*i)), math.sin(math.radians(2*i))
+            for x in [-.0079]+[k/1000 for k in range(-7, 8)]+[.0079]:
+                at = next((v for v in (.0378+k*.00001 for k in range(200)) if hold.depth((x, v*c, z+v*d)) > 0), None)
+                if at is None: raise ValueError(f"{ring} has no seat at {2*i} degrees")
+                skin.append((x, at*c, at*d))
+        def bite(turn, shift=0):
+            """How deep the ring cuts the ball, turned about the line through the notches and shifted out of the open face."""
+            R = turned(O, Y, -turn)[0]
+            return max(core.depth(tuple(a+b for a, b in zip(kit._mv(R, (x-shift, y, w)), (0, 0, z)))) for x, y, w in skin)
+        if any(abs(math.hypot(*p)-.039) > .0001 for p in skin if p[0] < -.0005): raise ValueError(f"The notches of {ring} go past its middle, into the closed face")
+        lip = [.0389-math.hypot(y, w) for x, y, w in skin if x == -.0079]; arcs = 2*sum(math.hypot(y, w) < .0389 for x, y, w in skin if x == .0079)
+        if min(lip) < .0005 or arcs < 120: raise ValueError(f"The lip of {ring} is {min(lip)*1000:.2f} mm at the closed face and covers {arcs} degrees of the open one")
+        if bite(0, .010) < .0005: raise ValueError(f"The ball falls straight out of {ring}")
+        if max(bite(90, -.001*k) for k in range(1, 11)) < .0005: raise ValueError(f"The ball goes out through the back of {ring}")
+        for k in range(81):
+            if bite(90, .001*k) > fine: raise ValueError(f"The ball jams {k} mm before its seat in {ring}: {bite(90, .001*k)*1000:.2f} mm")
+        for t in range(0, 91, 3):
+            if bite(t) > fine: raise ValueError(f"The ball jams in {ring} after turning {90-t} degrees")
+        for x in (-.007, .007):
+            if min(hold.depth((x, 0, z+k*.0386)) for k in (-1, 1)) < 0: raise ValueError(f"The notches of {ring} lie in the line of the push")
+        for lean in range(0, 33, 4):              # the furthest lean on a pin is 32.0 degrees
+            for way in range(0, 360, 30):
+                R = turned(O, (0, math.cos(math.radians(way)), math.sin(math.radians(way))), lean)[0]
+                # Just inside the round seat there must be ball everywhere, right to both edges.
+                if min(core.depth(tuple(a+.99*b for a, b in zip((0, 0, z), kit._mv(R, p)))) for p in skin if math.hypot(*p) < .03902) < 0:
+                    raise ValueError(f"The ball leaves its seat in {ring} at {lean} degrees")
+    print(f"  Both eyes: ball in edge first through two notches 0.88 deep, quarter turn, then held by {min(lip)*1000:.2f} all round at the closed face and on two arcs of {arcs//2} degrees at the open one; 32 degrees of lean stay on the seat.")
 def more():
     import bone, ring
     bad = approach()
@@ -332,5 +375,6 @@ def pictures():
 if __name__ == "__main__":
     if "more" in sys.argv: sys.exit(bool(more()))
     if "numbers" in sys.argv: sys.exit(numbers())
+    if not kit.ONLY: check_eyes()
     try: kit.main(SUB)
     finally: "draw" in sys.argv and pictures()

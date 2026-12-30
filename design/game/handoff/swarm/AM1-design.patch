@@ -1,0 +1,26 @@
+--- a/models/arms/src/design.py
++++ b/models/arms/src/design.py
+@@ -23,12 +23,14 @@
+ RUNS = [
+     ('arms_bone_box', 'The arm bone: neck, its plate, the four walls, ribs, foot', '152 151 153 156 157 158 154 155 159'),
+     ('arms_elbow_forged', 'The elbow: forked lower bone, link, drum, drum cap, gear', '252 255 259 261 254'),
++    ('arms_bone_ends', 'The bone\'s ends: ball half, cap, pauldron ear, bracket ring, lifting lug, motor lugs, junction tub', '164 184 171 170 169 160 161 174'),
++    ('arms_elbow_rest', 'The elbow: roll plate, hollow axle, line guide', '251 257 263'),
+ ]
+ OWN_AXES = ('motor', 'wram')
+ _units = whole.load(); SUBS_ = {n: _units[whole.COPIES.get(n, (n,))[0]] for n in whole.SOURCES}
+ SUBS_['finger_short'] = _units['finger+420']
+ UNITS = {n: len(whole.COPIES.get(n, (n,))) for n in whole.SOURCES}; UNITS.update(finger=2, finger_short=2)
+ for n in SUBS_: SUBS_[n] = copy.copy(SUBS_[n]); SUBS_[n].units = UNITS[n]          # two long fingers and two short, not four of each
+ PAIRS = {r['part_no'][:-2] for n in whole.SOURCES for r in csv.DictReader(open(os.path.join(DESIGN, n+'.csv'), encoding='utf-8')) if re.fullmatch(r'AR-\d+-[RL]', r['part_no'] or '')}
+ copies.use(SUBS_, RUNS, 'AR-', 'models/arms', PAIRS)
+ from copies import FOLDER, ORDER, WHERE, PIECES, PLACED, PREFIX, RUN, SUBS, both, budget, first, of, place, soft
+@@ -53,6 +55,8 @@
+           'AR-255': [_box((.124, .181), (y-.015, y+.015), -2.945) for y in (-.585, -.445)]}                                # the line guides hook over here
+ SQUARE.update({'AR-259': [_box((.234, .476)), _box(.52, (.068, .332), (-2.882, -2.618))], 'AR-261': [_box(.585)]})          # inside the joint: the drum's waist, its mouth, the cap's lip
+ LOOSE = {'AR-151', 'AR-154', 'AR-155'}
++# The bone's ends (brief 01d): the motors swing past the lugs; the ball's joint face and the cap's mouth stay crisp.
++copies.FORGED.update({'AR-171': 2400, 'AR-184': 3000}); TIGHT.update({'AR-160': .002, 'AR-161': .002}); SQUARE.update({'AR-164': [_box(z=0)], 'AR-184': [_box(.2)]})
+ GROOVED = {'AR-259': [_box((.5255, .5325))]}          # what a brief cuts out of a seat, so it needn't stay: the drums roll on each other along their rims, and brief 02 runs a groove round there, clear of the mast's shoes at X 534 to 610
+ ROOM = 1.6                 # as on the boosters: a round part may have this many times its plain solid's triangles
+ 

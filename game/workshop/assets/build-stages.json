@@ -269,6 +269,20 @@
       "you_do": "Fit the mounting ring and its guide vanes, then join the fuel and hot-gas pipes."
     },
     {
+      "id": "booster_valve",
+      "title": "Booster main valve",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Build the main valve on the low bed, then fit the valve over the fuel elbow."
+    },
+    {
+      "id": "booster_turnover",
+      "title": "Booster turnover",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Turn the first chamber over by crane, fetch its rings and screw them on."
+    },
+    {
       "id": "booster_chamber_second",
       "title": "Second booster chamber",
       "group": "torso",
@@ -338,6 +352,13 @@
       "group": "head",
       "modules": ["head"],
       "you_do": "Build the range finder and try the folding mast."
+    },
+    {
+      "id": "arm_finger",
+      "title": "Robot finger",
+      "group": "arms",
+      "modules": ["left_arm"],
+      "you_do": "Build a finger and curl it with the crank."
     },
     {
       "id": "complete",

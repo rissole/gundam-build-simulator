@@ -138,7 +138,7 @@ lid = add("AR-183", "Junction lid", "cable", [bx(.248, .253, -.095, .095, .905, 
 screws("lid", "cable", [(.253, f, -t) for f in (-.083, .083) for t in (.916, 1.044)], neg(X), 6, .020, "squeeze the seal", [lid, tub, P[-2]], apart=(.68, 0, 0))
 # 16 cap, after the ring's drive
 SK = [rod((.200, 0, -BC), X, .300, .297, .293, m=48), rod((.500, 0, -BC), X, .055, .297, .240, r2=.246, m=48), rod((.535, 0, -BC), X, .005, .243, m=48)]
-cap = add("AR-184", "Cap", "cap", SK, "dished cover over roll drive and junction box", "five quarter-turn screws", "stands on the cap blocks", way=[(.35, 0, 0)], cut=[rod((.499, 0, -BC), X, .042, .292, r2=.243), bx(.19, .46, -.12, .12, 1.28, 1.40)], mat="dark", made="aluminium, spun", carry="two-hand", apart=(.80, 0, 0))
+cap = add("AR-184", "Cap", "cap", SK, "dished cover over roll drive and junction box", "five quarter-turn screws", "stands on the cap blocks", way=[(.35, 0, 0)], cut=[rod((.499, 0, -BC), X, .036, .292, r2=.250), bx(.19, .46, -.12, .12, 1.28, 1.40)], mat="dark", made="aluminium, spun", carry="two-hand", apart=(.80, 0, 0))
 cap.cut += [rod(inT(.28, a, .217), tuple(b-c for b, c in zip(inT(1, a, 0), inT(0, a, 0))), .03, .0062) for a in KA]
 QS = [rod(inT(.274, 90, .217), Z, .0232, .006, m=12), rod(inT(.2971, 90, .217), Z, .003, .012, m=16)]
 for k, d, ar in (("", -35, UP), ("@low", 135, LO)): add("AR-185"+k, "Quarter-turn screw", "cap", spin(QS, d), "holds the cap; comes off without a wrench", "a cross pin turns under a ramp", "pushed into its hole", way=[tuple(kit._mv(turned(O, X, d)[0], (0, 0, .06)))], mat="yellow", carry="pocket", ready="", apart=tuple(a+b for a, b in zip((.80, 0, 0), kit._mv(turned(O, X, d)[0], (0, 0, .10)))), **ar)
@@ -202,6 +202,19 @@ def ear_threads():
     return hits
 
 
+def cap_shut():
+    """The cap closes the front over the drive, and stays hollow behind it. Drawn
+    with the hollow running on through the front, as it once was, it must be refused."""
+    import copy
+    def faults(q):
+        front = [(r, a) for r in (0, .06, .12, .18, .235) for a in range(0, 360, 30) if q.depth(inT(r, a, .5375)) <= 0]
+        return front+[("filled", r) for r in (0, .10, .20) if q.depth((.530, r, -BC)) >= 0]
+    old = copy.copy(cap); old.cut = [rod((.499, 0, -BC), X, .042, .292, r2=.243), *cap.cut[1:]]
+    bad = faults(cap.placed[0]); assert faults(kit.Placed(old, O)), "an open cap passes"
+    print("FAIL" if bad else "ok  ", "cap closed in front, hollow behind; the open one is refused", bad[:4])
+    return bad
+
+
 def lower_plate(roll):
     """Size the future elbow's first plate against the real spokes at B 4.50.
     Install before the blade because four socket axes nearly touch its sides."""
@@ -234,7 +247,7 @@ def lower_plate(roll):
 
 
 def more():
-    bad = ear_threads()
+    bad = ear_threads()+cap_shut()
     so, W, o = chest()
     stay = [q for p in receivers(so) if p.pn != "CH-825" and p.page != "pins"
             for q in p.placed]

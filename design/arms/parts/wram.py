@@ -5,7 +5,7 @@ import kit
 import wrist
 from kit import (Piece, Page, Sub, rod, ball, box, _dot, _mv, _unit, _cross,
                  _Wall, meet)
-from wrist import O, X, Y, Z, add, sub, scale
+from wrist import O, X, Y, Z, FOOT, add, sub, scale
 
 LOW, HIGH = 1.010, 1.520
 TAPS = [(0, y, .100) for y in (-.093,.093)]
@@ -27,7 +27,7 @@ def cyl(lo,hi,r,bore=0,x=0,y=0):
     return rod((x,y,lo),Z,hi-lo,r,bore,m=24)
 
 def limit(s,lo,hi,axis):
-    """A slice normal to axis. Clip the drawing polygons to the same shoulders."""
+    """A slice normal to axis. Clip the drawing polygons to the same shoulders, and shut each cut with a flat face."""
     def clip(points,d,h):
         out=[]
         for a,b in zip(points[-1:]+points[:-1],points):
@@ -39,7 +39,17 @@ def limit(s,lo,hi,axis):
     for f in s.faces:
         pts=list(f[1] if f[0]=="soft" else f)
         pts=clip(clip(pts,1,lo),-1,hi)
-        if len(pts)>2: faces.append(("soft",pts))
+        # A face squeezed flat against the cut has no width, and would give an edge a third face.
+        if len({tuple(round(v,6) for v in p) for p in pts})>2: faces.append(("soft",pts))
+    i,j=(axis+1)%3,(axis+2)%3
+    for h,out in ((lo,-1),(hi,1)):
+        # The slice is convex, so its corners in order round their middle make the face.
+        cut=list({tuple(round(v,6) for v in p):p for _,pts in faces for p in pts if abs(p[axis]-h)<1e-9}.values())
+        if len(cut)<3: continue
+        ci,cj=(sum(p[k] for p in cut)/len(cut) for k in (i,j))
+        cut.sort(key=lambda p:out*math.atan2(p[j]-cj,p[i]-ci))
+        if any(abs(p[i]-ci)>1e-6 for p in cut) and any(abs(p[j]-cj)>1e-6 for p in cut):
+            faces.append(("soft",cut))
     return kit._hull([p for _,pts in faces for p in pts],
                      lambda p:min(s.depth(p),p[axis]-lo,hi-p[axis]),faces)
 
@@ -142,12 +152,17 @@ union(524,"Head swivel","ports",TAPS,.008)
 # The detached tray swivels and uncut lines are shown in the workbench rack.
 # Their moving, installed route is separate from this rigid machine.
 union(525,"Tray swivel","tails",[(.22,y,.100) for _,y,_ in TAPS],.016)
-def coil():
+def coil_path():
     # Four turns, 20 mm pitch, 24 chords per turn. Cut length is exactly four metres.
     radius=math.sqrt(4**2-.080**2)/(192*math.sin(math.pi/24))
     pts=[(radius*math.cos(i*math.pi/12),radius*math.sin(i*math.pi/12),i*.080/96)
          for i in range(97)]
     assert abs(sum(map(math.dist,pts,pts[1:]))-4)<1e-9
+    return pts
+
+
+def coil():
+    pts=coil_path()
     return [rod(a,sub(b,a),math.dist(a,b),.008,.004,m=8) for a,b in zip(pts,pts[1:])]
 
 part(526,"Wrist oil line","lines",coil(),
@@ -157,18 +172,22 @@ part(526,"Wrist oil line","lines",coil(),
 
 # Two blocks close around the rod head and lower stud while the cart holds both.
 # Counterbores and tapped holes distinguish the palm-side block from the other one.
-sc=[(x,0,z) for x in (-.028,.028) for z in (.909,.951)]
+# The mouth reaches 9.5 mm past the middle of the ball. Under a pull the ball wedges
+# the jaws apart there, so the screws sit as far forward as the seat allows, two rows of
+# two. The outside stays round: the folds of the wrist boot leave no room for ears.
+SEAT, LIP = .05005, .0095
+sc=[(x*s,0,z) for x,z in ((.028,.951),(.042,.972)) for s in (-1,1)]
 for s in (1,-1):
     lo,hi=(0,.060) if s==1 else (-.060,0)
-    cuts=[cyl(.894,.924,.0141),cyl(.924,.942,.0321),ball((0,0,LOW),.0502)]
+    cuts=[cyl(.894,.924,.0141),cyl(.924,.942,.0321),ball((0,0,LOW),SEAT)]
     for x,_,z in sc:
         cuts.append(rod((x,-.025,z),Y,.052,.004 if s==1 else .0043))
         if s==-1: cuts.append(rod((x,-.060,z),Y,.035,.0063))
     part("AR-527-"+("A" if s==1 else "B"),
          "Threaded jaw" if s==1 else "Counterbored jaw","jaws",
-         [limit(cyl(.895,.959,.046),lo,hi,1),limit(cyl(.959,1.016,.060),lo,hi,1)],
+         [limit(cyl(.895,.959,.046),lo,hi,1),limit(cyl(.959,LOW+LIP,.060),lo,hi,1)],
          "Captures the mushroom and ball","Four transverse screws","Cart jaw",scale(Y,s*.160),
-         cut=cuts,made="bronze",mat="brass" if s==1 else "frame",carry="two-hand")
+         cut=cuts,made="hard bronze",mat="brass" if s==1 else "frame",carry="two-hand")
 part("H-08050@jaw","Screw M8×50","jawbolts",
      [rod((0,-.025,0),Y,.050,.004),rod((0,-.033,0),Y,.008,.006)],
      "Holds the socket closed","M8 into threaded jaw","First turn",scale(Y,-.12),
@@ -262,7 +281,66 @@ def fluids():
         assert P[0].placed[0].depth((.0319,0,.640),(0,0,h-.112))>0
     print("  Two oil routes, 101 piston positions and both 1 mm end pockets.")
 
+def level(flex,side):
+    """The most either ram has to pull, in kN, when the arm is held so that the hand is level with this bend of the
+    wrist. The hand weighs 1.23 t with its middle 0.76 m past the wrist. Friction, pressure and jerks are left out."""
+    h=.001; middle=lambda f,s: wrist.shifted(wrist.bend(f,s),(0,0,-5.6-.76))
+    long=lambda f,s: [math.dist(a,b) for a,b,_,_ in wrist.axes(0,f,s)]
+    turn=2*math.radians(h)
+    go=[((flex+h,side),(flex-h,side)),((flex,side+h),(flex,side-h))]      # the hand's two ways to bend
+    d=[[(x-y)/turn for x,y in zip(long(*p),long(*q))] for p,q in go]       # how fast each ram grows with each
+    m=[[(x-y)/turn for x,y in zip(middle(*p),middle(*q))] for p,q in go]   # and where the hand's middle goes
+    det=d[0][0]*d[1][1]-d[0][1]*d[1][0]
+    pulls=([(d[1][1]*a-d[0][1]*b)/det for a,b in zip(*m)],[(d[0][0]*b-d[1][0]*a)/det for a,b in zip(*m)])
+    return max(1230*9.81/1000*math.hypot(*v) for v in pulls)
+
+def check_grip(pieces=None, swing=math.radians(66.70), pin=None):
+    """Measure on the solids how the closed jaws hold the ball against a pull, and what the wedge does to the screws."""
+    pieces = P if pieces is None else pieces
+    jaws=[q for p in pieces if p.pn.startswith("AR-527") for q in p.placed]
+    screws=[q.off for p in pieces if p.pn=="H-08050@jaw" for q in p.placed]
+    solid=lambda r,z: max(q.depth((r*math.cos(1),r*math.sin(1),z)) for q in jaws)>0
+    step=.00001
+    deep=max(k for k in range(1,2000) if solid(.056,LOW+k*step))*step
+    edge=next(r*step for r in range(4500,6000) if solid(r*step,LOW+deep-step))
+    capture=.050-edge
+    reach=math.sqrt(.050**2-edge**2)               # where the ball meets the mouth's edge
+    play,wedge=deep-reach,reach/edge
+    # The stud at its furthest swing, against the edge of the mouth.
+    stud=next(q for p in (pin or wrist.SUB.pieces) if p.pn=="AR-476" for q in p.placed)
+    along=max(.0525,edge*math.sin(swing)+deep*math.cos(swing))      # past the ball itself
+    stem=max(k for k in range(1,2000)
+             if stud.depth(add(FOOT,add(scale(wrist.STUD,-along),scale(Y,k*step))))>0)*step
+    gap=edge*math.cos(swing)-deep*math.sin(swing)-stem
+    # With the wrist straight one ram pulls on a 0.36 m arm. Bent, the arm gets shorter.
+    pull=level(0,0)
+    one=max(level(f,s) for f,s in ((45,0),(-45,0),(0,45),(0,-45)))
+    both=max(level(f,s) for f in range(-45,46,15) for s in range(-45,46,15))
+    press=pull*1000/(math.pi*(reach*1000)**2)
+    apart=pull/(math.pi*wedge)                     # kN on each jaw, greased and with no help from friction
+    # The jaws pry open about their back edge. Each screw takes its share by its distance from there.
+    arms=[z-.895 for _,_,z in screws]
+    each=apart*(LOW+reach-.895)*max(arms)/sum(v*v for v in arms)
+    proof=36.6*.970                                # M8, class 12.9
+    print(f"  Jaw mouth {deep*1000:.1f} past the middle, ball held by {capture*1000:.2f}, end play {play*1000:.2f}, "
+          f"stud {gap*1000:.2f} clear at {math.degrees(swing):.1f}°.")
+    print(f"  Straight wrist only: a level hand pulls {pull:.1f} kN: {press:.0f} MPa on the lip, {each:.0f} of {proof:.0f} kN in each front screw.")
+    print(f"  NOT held by these sums: up to {one:.0f} kN bent 45° one way, {both:.0f} kN bent both ways. The front screws reach proof at {pull*proof/each:.0f} kN.")
+    assert capture>=.0008, f"Ball held by only {capture*1000:.2f} mm"
+    assert play<=.00035, f"Ball slides {play*1000:.1f} mm before the lip holds it"
+    assert gap>=.0005, f"Stud {gap*1000:.2f} mm from the mouth at full swing"
+    assert press<=100 and each<=.75*proof, (press,each)
+    # The jaws may roll, and the folds of AR-480 come within 5 mm of them: check_boot in wrist.py.
+    assert max(math.hypot(x,y) for q in jaws for a in q.piece.add for f in a.faces for x,y,_ in f[1])<=.0601
+
+
+def check_closed(pieces=None):
+    """The modelling tool builds from the faces, so every solid and every hole has to be shut."""
+    bad=[p.pn for p in (P if pieces is None else pieces) if not all(wrist.closed(s) for s in p.add+p.cut)]
+    assert not bad,f"Open solid, some edge has only one face: {', '.join(bad)}"
+
 def verify():
+    check_closed()
     errors={}
     def check(placed,near,tag,offset=O,budget=130):
         for q in placed:
@@ -329,8 +407,7 @@ def verify():
                                and q.key!="AR-519"],tag)
                 near+=qs
     assert min(spans)>=LOW and max(spans)<=HIGH
-    assert max(lower)+math.asin(.012/.050)<math.acos(.006/.050)
-    assert math.sqrt(.0502**2-.006**2)<.050
+    check_grip(swing=max(lower))
     assert .040*math.sin(max(upper))+.016*math.cos(max(upper))<.028
     for t in range(-45,46,5):
         fixed=[q for q in wrist.moving(t,0,0) if hasattr(q,"piece") and q.piece.page in wrist.FIXED]

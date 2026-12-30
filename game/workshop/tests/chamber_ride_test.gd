@@ -38,10 +38,11 @@ func check_bed() -> void:
 		for kind in ["stop","pad","post","seat"]:
 			var count := 3 if kind in ["stop","pad"] else 6
 			for j in range(1,count+1):expected.append("chamber_%s_%d_%d"%[kind,i,j])
+		for j in range(1,7):expected.append("chamber_guide_%d_%d"%[i,j])
 	var ids: Array=boxes.map(func(piece):return piece.spec.id)
 	ids.sort()
 	expected.sort()
-	expect(ids==expected,"base, top, five webs and two bodies per stool, with no invisible tie to the hip: "+str(ids))
+	expect(ids==expected,"base, top, five webs and two bodies and six guide pads per stool, with no invisible tie to the hip: "+str(ids))
 	expect(boxes.all(func(piece):return not piece.visual.visible and piece.body.collision_layer!=0),"the bed's boxes are bodies only: "+str(boxes.size()))
 	expect(models.size()==18 and models.all(func(entry):
 		var at: Vector3=AssemblyRuntime.vec(entry.position)
@@ -67,6 +68,7 @@ func deliver(i: int) -> bool:
 	var why: String = crane._ready_error(key)
 	var lit: Array = game.equipment.answer_controls(why)
 	expect(not why.is_empty() and lit.size()==1 and lit[0].node==game.assembly_node(owner),key+" cannot be collected before the catch and dowel, and the screw ring is lit: "+why)
+	expect(crane._start_error(crane.tasks["rings_over_"+str(i)]) == "Finish the chamber rings","unfinished, the rings don't go: "+crane._start_error(crane.tasks["rings_over_"+str(i)]))
 	for sid in definition.manual[0].slots:stages._fill(owner,[sid])
 	var latch: Node = game.equipment.get_equipment("ring_catch")
 	latch.pull(owner,1.0)

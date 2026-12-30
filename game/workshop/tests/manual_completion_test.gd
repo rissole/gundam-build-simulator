@@ -227,13 +227,19 @@ func run() -> void:
 	var chambers=machine(preload("res://scripts/chamber_build.gd"),"chamber_build")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("chamber"):chambers.chambers[owner]={"made":{"turn":true,"drive":true,"tighten":true},"drawn":{},"spec":game.runtime.definition(owner).chamber}
+	machine(preload("res://tests/kit/manual_frames.gd"),"chamber_frames").setup(game,["chamber","clear","rings","level"])
+	var valve=machine(preload("res://scripts/chamber_valve.gd"),"chamber_valve")
+	for owner in game.model.assemblies:
+		if game.runtime.definition(owner).has("valve"):valve.valves[owner]={"made":{"open":true}}
 	var pump=machine(preload("res://scripts/pump_drive.gd"),"pump_drive")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("pump"):pump.pumps[owner]={"made":{"spin":true,"lock":true,"invert":true}}
 	var eye=machine(preload("res://scripts/eye_drive.gd"),"eye_drive")
 	for cmd in eye.LABELS:eye.made[cmd]=true
 	var finder=machine(preload("res://scripts/range_drive.gd"),"range_drive")
+	var finger=machine(preload("res://scripts/finger_drive.gd"),"finger_drive")
 	for cmd in finder.LABELS:finder.made[cmd]=true
+	for cmd in finger.LABELS:finger.made[cmd]=true
 	var latch=machine(preload("res://scripts/mount_latch.gd"),"mount_latch")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("latch"):latch.mounts[owner]={"made":{"pull":true,"push":true,"test":true,"free":true,"shut":true}}
@@ -245,6 +251,7 @@ func run() -> void:
 		if game.runtime.definition(owner).has("crank"):
 			crank.engines[owner]={"made":{"open":true,"shut":true,"throttle":true,"let_go":true,"index":true} if owner=="leg_engine_1" else {}}
 	game.model.assemblies.arm_cassette.location="support:cassette_station"
+	for unit in ["1","2"]:game.model.assemblies["booster_chamber_"+unit].location="support:chamber_bed_over_"+unit
 	game.model.assemblies.right_foot.parent="right_leg"
 	game.model.assemblies.sole_pallet.location="support:pallet_rest"
 	rail.active_assembly="right_leg";rail.engaged=false;rail.travel_z=rail.spec.home_z;rail.tilt_deg=0.0;rail.rise_m=0.0;rail.release=0.0;rail.index_x=rail.spec.lanes.parking

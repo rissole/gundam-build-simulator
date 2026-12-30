@@ -148,7 +148,12 @@ func on_progress_updated() -> void:
 ## Tab has not hidden it. The orientation manual folds away once it is finished.
 func shown(step: Dictionary) -> bool:
 	if hud.panel_hidden or game.manual_progress == null:return not hud.panel_hidden
-	if step.is_empty() and game.manual_progress.standalone()!=null:return false
+	if step.is_empty():
+		if game.manual_progress.standalone()!=null:return false
+		# The current manual ends with a loose finger on its shelf.
+		# No whole robot is assembled by that last step.
+		var order: Array = game.manual_progress._order
+		if not order.is_empty() and order.back().owner=="arm_finger" and game.manual_progress.complete():return false
 	var held: String = game.manual_progress.owned()
 	return held == "robot" or (held == "orientation" and not step.is_empty())
 

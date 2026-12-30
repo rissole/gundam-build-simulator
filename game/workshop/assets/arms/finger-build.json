@@ -1,0 +1,3252 @@
+{
+  "assemblies": {
+    "arm_finger": {
+      "title": "Robot finger",
+      "carry_class": "two_hand",
+      "interaction": "components",
+      "root_slot": "AR-541__FG002",
+      "frame_source": "AR-541__FG002",
+      "work_locations": [
+        "station"
+      ],
+      "milestones": {
+        "ready": [
+          "AR-541__FG002",
+          "AR-541__FG001",
+          "AR-541__FG003",
+          "AR-542__FG001",
+          "AR-542__FG002",
+          "AR-542__FG003",
+          "AR-543__FG001",
+          "AR-543__FG002",
+          "AR-543__FG003",
+          "AR-544__FG001",
+          "AR-544__FG002",
+          "AR-544__FG003",
+          "AR-545__FG001",
+          "AR-545__FG002",
+          "AR-545__FG003",
+          "AR-542__FG004",
+          "AR-542__FG005",
+          "AR-542__FG006",
+          "AR-541__FG004",
+          "AR-541__FG005",
+          "AR-541__FG006",
+          "AR-546__FG001",
+          "AR-546__FG002",
+          "AR-546__FG003",
+          "AR-547__FG001",
+          "AR-547__FG002",
+          "AR-547__FG003",
+          "AR-567__FG001",
+          "AR-567__FG002",
+          "AR-567__FG003",
+          "AR-548__FG001",
+          "AR-548__FG002",
+          "AR-550__FG001",
+          "AR-550__FG002",
+          "H-10030__FG001",
+          "H-10030__FG002",
+          "H-10030__FG003",
+          "H-10030__FG004",
+          "AR-549__FG001",
+          "AR-549__FG002",
+          "AR-553__FG001",
+          "AR-553__FG002",
+          "AR-552__FG001",
+          "AR-552__FG002",
+          "AR-551__FG001",
+          "AR-551__FG002",
+          "AR-554__FG001",
+          "AR-554__FG002",
+          "AR-554__FG003",
+          "AR-554__FG004",
+          "AR-554__FG005",
+          "AR-554__FG006",
+          "H-08050__FG001",
+          "H-08050__FG002",
+          "H-08050__FG003",
+          "H-08050__FG004",
+          "H-08050__FG005",
+          "H-08050__FG006",
+          "H-08050__FG007",
+          "H-08050__FG008",
+          "H-08050__FG009",
+          "H-08050__FG010",
+          "H-08050__FG011",
+          "H-08050__FG012",
+          "H-08050__FG013",
+          "H-08050__FG014",
+          "H-08050__FG015",
+          "H-08050__FG016",
+          "AR-548__FG003",
+          "AR-555__FG001",
+          "H-10030__FG005",
+          "H-10030__FG006",
+          "AR-549__FG003",
+          "AR-556__FG001",
+          "AR-556__FG002",
+          "AR-556__FG003",
+          "R-32__FG001",
+          "R-32__FG002",
+          "R-32__FG003",
+          "AR-557__FG001",
+          "AR-558__FG001",
+          "AR-560__FG001",
+          "AR-562__FG001",
+          "H-10040__FG001",
+          "H-10040__FG002",
+          "H-10040__FG003",
+          "H-10040__FG004",
+          "H-10040__FG005",
+          "H-10040__FG006",
+          "AR-559__FG001",
+          "AR-559__FG002",
+          "AR-559__FG003",
+          "AR-559__FG004",
+          "AR-568__FG001",
+          "AR-568__FG002",
+          "AR-568__FG003",
+          "AR-563__FG001",
+          "AR-564__FG001",
+          "AR-565__FG001",
+          "H-10040__FG007",
+          "H-10040__FG008",
+          "H-10040__FG009",
+          "H-10040__FG010",
+          "H-10040__FG011",
+          "H-10040__FG012"
+        ]
+      },
+      "drawer_root": true,
+      "workbench_stands": true,
+      "station_hold": {
+        "rotation_degrees": [
+          0,
+          0,
+          -90
+        ],
+        "position": [
+          0,
+          0,
+          0
+        ]
+      },
+      "handling": {
+        "distance": 0.95
+      },
+      "drive": "finger_drive",
+      "slots": {
+        "AR-541__FG002": {
+          "accepts": "ar-541",
+          "pose_source": "AR-541__FG002",
+          "requires": []
+        },
+        "AR-541__FG001": {
+          "accepts": "ar-541",
+          "pose_source": "AR-541__FG001",
+          "requires": [
+            "AR-541__FG002"
+          ],
+          "label": "AR-541 · Drive plate",
+          "collision_shapes": [
+            {
+              "type": "box",
+              "size": [
+                0.015,
+                0.15,
+                0.159
+              ],
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        "AR-541__FG003": {
+          "accepts": "ar-541",
+          "pose_source": "AR-541__FG003",
+          "requires": [
+            "AR-541__FG002"
+          ],
+          "label": "AR-541 · Drive plate",
+          "collision_shapes": [
+            {
+              "type": "box",
+              "size": [
+                0.015,
+                0.15,
+                0.159
+              ],
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        "AR-542__FG001": {
+          "accepts": "ar-542",
+          "pose_source": "AR-542__FG001",
+          "requires": [
+            "AR-541__FG001",
+            "AR-541__FG003"
+          ],
+          "label": "AR-542 · Worm bush",
+          "collision_shapes": []
+        },
+        "AR-542__FG002": {
+          "accepts": "ar-542",
+          "pose_source": "AR-542__FG002",
+          "requires": [
+            "AR-541__FG001",
+            "AR-541__FG003"
+          ],
+          "label": "AR-542 · Worm bush",
+          "collision_shapes": []
+        },
+        "AR-542__FG003": {
+          "accepts": "ar-542",
+          "pose_source": "AR-542__FG003",
+          "requires": [
+            "AR-541__FG001",
+            "AR-541__FG003"
+          ],
+          "label": "AR-542 · Worm bush",
+          "collision_shapes": []
+        },
+        "AR-543__FG001": {
+          "accepts": "ar-543",
+          "pose_source": "AR-543__FG001",
+          "requires": [
+            "AR-542__FG001",
+            "AR-542__FG002",
+            "AR-542__FG003"
+          ],
+          "label": "AR-543 · Turn sensor",
+          "collision_shapes": []
+        },
+        "AR-543__FG002": {
+          "accepts": "ar-543",
+          "pose_source": "AR-543__FG002",
+          "requires": [
+            "AR-542__FG001",
+            "AR-542__FG002",
+            "AR-542__FG003"
+          ],
+          "label": "AR-543 · Turn sensor",
+          "collision_shapes": []
+        },
+        "AR-543__FG003": {
+          "accepts": "ar-543",
+          "pose_source": "AR-543__FG003",
+          "requires": [
+            "AR-542__FG001",
+            "AR-542__FG002",
+            "AR-542__FG003"
+          ],
+          "label": "AR-543 · Turn sensor",
+          "collision_shapes": []
+        },
+        "AR-544__FG001": {
+          "accepts": "ar-544",
+          "pose_source": "AR-544__FG001",
+          "requires": [
+            "AR-543__FG001",
+            "AR-543__FG002",
+            "AR-543__FG003"
+          ],
+          "label": "AR-544 · Finger motor",
+          "collision_shapes": []
+        },
+        "AR-544__FG002": {
+          "accepts": "ar-544",
+          "pose_source": "AR-544__FG002",
+          "requires": [
+            "AR-543__FG001",
+            "AR-543__FG002",
+            "AR-543__FG003"
+          ],
+          "label": "AR-544 · Finger motor",
+          "collision_shapes": []
+        },
+        "AR-544__FG003": {
+          "accepts": "ar-544",
+          "pose_source": "AR-544__FG003",
+          "requires": [
+            "AR-543__FG001",
+            "AR-543__FG002",
+            "AR-543__FG003"
+          ],
+          "label": "AR-544 · Finger motor",
+          "collision_shapes": []
+        },
+        "AR-545__FG001": {
+          "accepts": "ar-545",
+          "pose_source": "AR-545__FG001",
+          "requires": [
+            "AR-544__FG001",
+            "AR-544__FG002",
+            "AR-544__FG003"
+          ],
+          "label": "AR-545 · Worm",
+          "collision_shapes": []
+        },
+        "AR-545__FG002": {
+          "accepts": "ar-545",
+          "pose_source": "AR-545__FG002",
+          "requires": [
+            "AR-544__FG001",
+            "AR-544__FG002",
+            "AR-544__FG003"
+          ],
+          "label": "AR-545 · Worm",
+          "collision_shapes": []
+        },
+        "AR-545__FG003": {
+          "accepts": "ar-545",
+          "pose_source": "AR-545__FG003",
+          "requires": [
+            "AR-544__FG001",
+            "AR-544__FG002",
+            "AR-544__FG003"
+          ],
+          "label": "AR-545 · Worm",
+          "collision_shapes": []
+        },
+        "AR-542__FG004": {
+          "accepts": "ar-542",
+          "pose_source": "AR-542__FG004",
+          "requires": [
+            "AR-545__FG001",
+            "AR-545__FG002",
+            "AR-545__FG003"
+          ],
+          "label": "AR-542 · Worm bush",
+          "collision_shapes": []
+        },
+        "AR-542__FG005": {
+          "accepts": "ar-542",
+          "pose_source": "AR-542__FG005",
+          "requires": [
+            "AR-545__FG001",
+            "AR-545__FG002",
+            "AR-545__FG003"
+          ],
+          "label": "AR-542 · Worm bush",
+          "collision_shapes": []
+        },
+        "AR-542__FG006": {
+          "accepts": "ar-542",
+          "pose_source": "AR-542__FG006",
+          "requires": [
+            "AR-545__FG001",
+            "AR-545__FG002",
+            "AR-545__FG003"
+          ],
+          "label": "AR-542 · Worm bush",
+          "collision_shapes": []
+        },
+        "AR-541__FG004": {
+          "accepts": "ar-541",
+          "pose_source": "AR-541__FG004",
+          "requires": [
+            "AR-542__FG004",
+            "AR-542__FG005",
+            "AR-542__FG006"
+          ],
+          "label": "AR-541 · Drive plate",
+          "collision_shapes": [
+            {
+              "type": "box",
+              "size": [
+                0.015,
+                0.15,
+                0.159
+              ],
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        "AR-541__FG005": {
+          "accepts": "ar-541",
+          "pose_source": "AR-541__FG005",
+          "requires": [
+            "AR-542__FG004",
+            "AR-542__FG005",
+            "AR-542__FG006"
+          ],
+          "label": "AR-541 · Drive plate",
+          "collision_shapes": [
+            {
+              "type": "box",
+              "size": [
+                0.015,
+                0.15,
+                0.159
+              ],
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        "AR-541__FG006": {
+          "accepts": "ar-541",
+          "pose_source": "AR-541__FG006",
+          "requires": [
+            "AR-542__FG004",
+            "AR-542__FG005",
+            "AR-542__FG006"
+          ],
+          "label": "AR-541 · Drive plate",
+          "collision_shapes": [
+            {
+              "type": "box",
+              "size": [
+                0.015,
+                0.15,
+                0.159
+              ],
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        "AR-546__FG001": {
+          "accepts": "ar-546",
+          "pose_source": "AR-546__FG001",
+          "requires": [
+            "AR-541__FG004",
+            "AR-541__FG005",
+            "AR-541__FG006"
+          ],
+          "label": "AR-546 · Motor gear",
+          "collision_shapes": []
+        },
+        "AR-546__FG002": {
+          "accepts": "ar-546",
+          "pose_source": "AR-546__FG002",
+          "requires": [
+            "AR-541__FG004",
+            "AR-541__FG005",
+            "AR-541__FG006"
+          ],
+          "label": "AR-546 · Motor gear",
+          "collision_shapes": []
+        },
+        "AR-546__FG003": {
+          "accepts": "ar-546",
+          "pose_source": "AR-546__FG003",
+          "requires": [
+            "AR-541__FG004",
+            "AR-541__FG005",
+            "AR-541__FG006"
+          ],
+          "label": "AR-546 · Motor gear",
+          "collision_shapes": []
+        },
+        "AR-547__FG001": {
+          "accepts": "ar-547",
+          "pose_source": "AR-547__FG001",
+          "requires": [
+            "AR-546__FG001",
+            "AR-546__FG002",
+            "AR-546__FG003"
+          ],
+          "label": "AR-547 · Worm gear",
+          "collision_shapes": []
+        },
+        "AR-547__FG002": {
+          "accepts": "ar-547",
+          "pose_source": "AR-547__FG002",
+          "requires": [
+            "AR-546__FG001",
+            "AR-546__FG002",
+            "AR-546__FG003"
+          ],
+          "label": "AR-547 · Worm gear",
+          "collision_shapes": []
+        },
+        "AR-547__FG003": {
+          "accepts": "ar-547",
+          "pose_source": "AR-547__FG003",
+          "requires": [
+            "AR-546__FG001",
+            "AR-546__FG002",
+            "AR-546__FG003"
+          ],
+          "label": "AR-547 · Worm gear",
+          "collision_shapes": []
+        },
+        "AR-567__FG001": {
+          "accepts": "ar-567",
+          "pose_source": "AR-567__FG001",
+          "requires": [
+            "AR-547__FG001",
+            "AR-547__FG002",
+            "AR-547__FG003"
+          ],
+          "label": "AR-567 · Spring ring Ø16",
+          "collision_shapes": []
+        },
+        "AR-567__FG002": {
+          "accepts": "ar-567",
+          "pose_source": "AR-567__FG002",
+          "requires": [
+            "AR-547__FG001",
+            "AR-547__FG002",
+            "AR-547__FG003"
+          ],
+          "label": "AR-567 · Spring ring Ø16",
+          "collision_shapes": []
+        },
+        "AR-567__FG003": {
+          "accepts": "ar-567",
+          "pose_source": "AR-567__FG003",
+          "requires": [
+            "AR-547__FG001",
+            "AR-547__FG002",
+            "AR-547__FG003"
+          ],
+          "label": "AR-567 · Spring ring Ø16",
+          "collision_shapes": []
+        },
+        "AR-548__FG001": {
+          "accepts": "ar-548",
+          "pose_source": "AR-548__FG001",
+          "requires": [
+            "AR-567__FG001",
+            "AR-567__FG002",
+            "AR-567__FG003"
+          ],
+          "label": "AR-548 · Dark quadrant",
+          "collision_shapes": []
+        },
+        "AR-548__FG002": {
+          "accepts": "ar-548",
+          "pose_source": "AR-548__FG002",
+          "requires": [
+            "AR-567__FG001",
+            "AR-567__FG002",
+            "AR-567__FG003"
+          ],
+          "label": "AR-548 · Dark quadrant",
+          "collision_shapes": []
+        },
+        "AR-550__FG001": {
+          "accepts": "ar-550",
+          "pose_source": "AR-550__FG001",
+          "requires": [
+            "AR-548__FG001",
+            "AR-548__FG002"
+          ],
+          "label": "AR-550 · Bridge",
+          "collision_shapes": []
+        },
+        "AR-550__FG002": {
+          "accepts": "ar-550",
+          "pose_source": "AR-550__FG002",
+          "requires": [
+            "AR-548__FG001",
+            "AR-548__FG002"
+          ],
+          "label": "AR-550 · Bridge",
+          "collision_shapes": []
+        },
+        "H-10030__FG001": {
+          "accepts": "h-10030",
+          "pose_source": "H-10030__FG001",
+          "requires": [
+            "AR-550__FG001",
+            "AR-550__FG002"
+          ],
+          "collision_shapes": []
+        },
+        "H-10030__FG002": {
+          "accepts": "h-10030",
+          "pose_source": "H-10030__FG002",
+          "requires": [
+            "AR-550__FG001",
+            "AR-550__FG002"
+          ],
+          "collision_shapes": []
+        },
+        "H-10030__FG003": {
+          "accepts": "h-10030",
+          "pose_source": "H-10030__FG003",
+          "requires": [
+            "AR-550__FG001",
+            "AR-550__FG002"
+          ],
+          "collision_shapes": []
+        },
+        "H-10030__FG004": {
+          "accepts": "h-10030",
+          "pose_source": "H-10030__FG004",
+          "requires": [
+            "AR-550__FG001",
+            "AR-550__FG002"
+          ],
+          "collision_shapes": []
+        },
+        "AR-549__FG001": {
+          "accepts": "ar-549",
+          "pose_source": "AR-549__FG001",
+          "requires": [
+            "H-10030__FG001",
+            "H-10030__FG002",
+            "H-10030__FG003",
+            "H-10030__FG004"
+          ],
+          "label": "AR-549 · Lead ring",
+          "collision_shapes": []
+        },
+        "AR-549__FG002": {
+          "accepts": "ar-549",
+          "pose_source": "AR-549__FG002",
+          "requires": [
+            "H-10030__FG001",
+            "H-10030__FG002",
+            "H-10030__FG003",
+            "H-10030__FG004"
+          ],
+          "label": "AR-549 · Lead ring",
+          "collision_shapes": []
+        },
+        "AR-553__FG001": {
+          "accepts": "ar-553",
+          "pose_source": "AR-553__FG001",
+          "requires": [
+            "AR-549__FG001",
+            "AR-549__FG002"
+          ],
+          "label": "AR-553 · Side cheek, tip",
+          "collision_shapes": [
+            {
+              "type": "box",
+              "size": [
+                0.2,
+                0.285,
+                0.062
+              ],
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        "AR-553__FG002": {
+          "accepts": "ar-553",
+          "pose_source": "AR-553__FG002",
+          "requires": [
+            "AR-549__FG001",
+            "AR-549__FG002"
+          ],
+          "label": "AR-553 · Side cheek, tip",
+          "collision_shapes": [
+            {
+              "type": "box",
+              "size": [
+                0.2,
+                0.285,
+                0.062
+              ],
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        "AR-552__FG001": {
+          "accepts": "ar-552",
+          "pose_source": "AR-552__FG001",
+          "requires": [
+            "AR-553__FG001",
+            "AR-553__FG002"
+          ],
+          "label": "AR-552 · Side cheek, middle",
+          "collision_shapes": [
+            {
+              "type": "box",
+              "size": [
+                0.2,
+                0.57,
+                0.062
+              ],
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        "AR-552__FG002": {
+          "accepts": "ar-552",
+          "pose_source": "AR-552__FG002",
+          "requires": [
+            "AR-553__FG001",
+            "AR-553__FG002"
+          ],
+          "label": "AR-552 · Side cheek, middle",
+          "collision_shapes": [
+            {
+              "type": "box",
+              "size": [
+                0.2,
+                0.57,
+                0.062
+              ],
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        "AR-551__FG001": {
+          "accepts": "ar-551",
+          "pose_source": "AR-551__FG001",
+          "requires": [
+            "AR-552__FG001",
+            "AR-552__FG002"
+          ],
+          "label": "AR-551 · Side cheek, first",
+          "collision_shapes": [
+            {
+              "type": "box",
+              "size": [
+                0.2,
+                0.69,
+                0.062
+              ],
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        "AR-551__FG002": {
+          "accepts": "ar-551",
+          "pose_source": "AR-551__FG002",
+          "requires": [
+            "AR-552__FG001",
+            "AR-552__FG002"
+          ],
+          "label": "AR-551 · Side cheek, first",
+          "collision_shapes": [
+            {
+              "type": "box",
+              "size": [
+                0.2,
+                0.69,
+                0.062
+              ],
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        "AR-554__FG001": {
+          "accepts": "ar-554",
+          "pose_source": "AR-554__FG001",
+          "requires": [
+            "AR-551__FG001",
+            "AR-551__FG002"
+          ],
+          "label": "AR-554 · Ear bush",
+          "collision_shapes": []
+        },
+        "AR-554__FG002": {
+          "accepts": "ar-554",
+          "pose_source": "AR-554__FG002",
+          "requires": [
+            "AR-551__FG001",
+            "AR-551__FG002"
+          ],
+          "label": "AR-554 · Ear bush",
+          "collision_shapes": []
+        },
+        "AR-554__FG003": {
+          "accepts": "ar-554",
+          "pose_source": "AR-554__FG003",
+          "requires": [
+            "AR-551__FG001",
+            "AR-551__FG002"
+          ],
+          "label": "AR-554 · Ear bush",
+          "collision_shapes": []
+        },
+        "AR-554__FG004": {
+          "accepts": "ar-554",
+          "pose_source": "AR-554__FG004",
+          "requires": [
+            "AR-551__FG001",
+            "AR-551__FG002"
+          ],
+          "label": "AR-554 · Ear bush",
+          "collision_shapes": []
+        },
+        "AR-554__FG005": {
+          "accepts": "ar-554",
+          "pose_source": "AR-554__FG005",
+          "requires": [
+            "AR-551__FG001",
+            "AR-551__FG002"
+          ],
+          "label": "AR-554 · Ear bush",
+          "collision_shapes": []
+        },
+        "AR-554__FG006": {
+          "accepts": "ar-554",
+          "pose_source": "AR-554__FG006",
+          "requires": [
+            "AR-551__FG001",
+            "AR-551__FG002"
+          ],
+          "label": "AR-554 · Ear bush",
+          "collision_shapes": []
+        },
+        "H-08050__FG001": {
+          "accepts": "h-08050",
+          "pose_source": "H-08050__FG001",
+          "requires": [
+            "AR-554__FG001",
+            "AR-554__FG002",
+            "AR-554__FG003",
+            "AR-554__FG004",
+            "AR-554__FG005",
+            "AR-554__FG006"
+          ],
+          "collision_shapes": []
+        },
+        "H-08050__FG002": {
+          "accepts": "h-08050",
+          "pose_source": "H-08050__FG002",
+          "requires": [
+            "AR-554__FG001",
+            "AR-554__FG002",
+            "AR-554__FG003",
+            "AR-554__FG004",
+            "AR-554__FG005",
+            "AR-554__FG006"
+          ],
+          "collision_shapes": []
+        },
+        "H-08050__FG003": {
+          "accepts": "h-08050",
+          "pose_source": "H-08050__FG003",
+          "requires": [
+            "AR-554__FG001",
+            "AR-554__FG002",
+            "AR-554__FG003",
+            "AR-554__FG004",
+            "AR-554__FG005",
+            "AR-554__FG006"
+          ],
+          "collision_shapes": []
+        },
+        "H-08050__FG004": {
+          "accepts": "h-08050",
+          "pose_source": "H-08050__FG004",
+          "requires": [
+            "AR-554__FG001",
+            "AR-554__FG002",
+            "AR-554__FG003",
+            "AR-554__FG004",
+            "AR-554__FG005",
+            "AR-554__FG006"
+          ],
+          "collision_shapes": []
+        },
+        "H-08050__FG005": {
+          "accepts": "h-08050",
+          "pose_source": "H-08050__FG005",
+          "requires": [
+            "AR-554__FG001",
+            "AR-554__FG002",
+            "AR-554__FG003",
+            "AR-554__FG004",
+            "AR-554__FG005",
+            "AR-554__FG006"
+          ],
+          "collision_shapes": []
+        },
+        "H-08050__FG006": {
+          "accepts": "h-08050",
+          "pose_source": "H-08050__FG006",
+          "requires": [
+            "AR-554__FG001",
+            "AR-554__FG002",
+            "AR-554__FG003",
+            "AR-554__FG004",
+            "AR-554__FG005",
+            "AR-554__FG006"
+          ],
+          "collision_shapes": []
+        },
+        "H-08050__FG007": {
+          "accepts": "h-08050",
+          "pose_source": "H-08050__FG007",
+          "requires": [
+            "AR-554__FG001",
+            "AR-554__FG002",
+            "AR-554__FG003",
+            "AR-554__FG004",
+            "AR-554__FG005",
+            "AR-554__FG006"
+          ],
+          "collision_shapes": []
+        },
+        "H-08050__FG008": {
+          "accepts": "h-08050",
+          "pose_source": "H-08050__FG008",
+          "requires": [
+            "AR-554__FG001",
+            "AR-554__FG002",
+            "AR-554__FG003",
+            "AR-554__FG004",
+            "AR-554__FG005",
+            "AR-554__FG006"
+          ],
+          "collision_shapes": []
+        },
+        "H-08050__FG009": {
+          "accepts": "h-08050",
+          "pose_source": "H-08050__FG009",
+          "requires": [
+            "AR-554__FG001",
+            "AR-554__FG002",
+            "AR-554__FG003",
+            "AR-554__FG004",
+            "AR-554__FG005",
+            "AR-554__FG006"
+          ],
+          "collision_shapes": []
+        },
+        "H-08050__FG010": {
+          "accepts": "h-08050",
+          "pose_source": "H-08050__FG010",
+          "requires": [
+            "AR-554__FG001",
+            "AR-554__FG002",
+            "AR-554__FG003",
+            "AR-554__FG004",
+            "AR-554__FG005",
+            "AR-554__FG006"
+          ],
+          "collision_shapes": []
+        },
+        "H-08050__FG011": {
+          "accepts": "h-08050",
+          "pose_source": "H-08050__FG011",
+          "requires": [
+            "AR-554__FG001",
+            "AR-554__FG002",
+            "AR-554__FG003",
+            "AR-554__FG004",
+            "AR-554__FG005",
+            "AR-554__FG006"
+          ],
+          "collision_shapes": []
+        },
+        "H-08050__FG012": {
+          "accepts": "h-08050",
+          "pose_source": "H-08050__FG012",
+          "requires": [
+            "AR-554__FG001",
+            "AR-554__FG002",
+            "AR-554__FG003",
+            "AR-554__FG004",
+            "AR-554__FG005",
+            "AR-554__FG006"
+          ],
+          "collision_shapes": []
+        },
+        "H-08050__FG013": {
+          "accepts": "h-08050",
+          "pose_source": "H-08050__FG013",
+          "requires": [
+            "AR-554__FG001",
+            "AR-554__FG002",
+            "AR-554__FG003",
+            "AR-554__FG004",
+            "AR-554__FG005",
+            "AR-554__FG006"
+          ],
+          "collision_shapes": []
+        },
+        "H-08050__FG014": {
+          "accepts": "h-08050",
+          "pose_source": "H-08050__FG014",
+          "requires": [
+            "AR-554__FG001",
+            "AR-554__FG002",
+            "AR-554__FG003",
+            "AR-554__FG004",
+            "AR-554__FG005",
+            "AR-554__FG006"
+          ],
+          "collision_shapes": []
+        },
+        "H-08050__FG015": {
+          "accepts": "h-08050",
+          "pose_source": "H-08050__FG015",
+          "requires": [
+            "AR-554__FG001",
+            "AR-554__FG002",
+            "AR-554__FG003",
+            "AR-554__FG004",
+            "AR-554__FG005",
+            "AR-554__FG006"
+          ],
+          "collision_shapes": []
+        },
+        "H-08050__FG016": {
+          "accepts": "h-08050",
+          "pose_source": "H-08050__FG016",
+          "requires": [
+            "AR-554__FG001",
+            "AR-554__FG002",
+            "AR-554__FG003",
+            "AR-554__FG004",
+            "AR-554__FG005",
+            "AR-554__FG006"
+          ],
+          "collision_shapes": []
+        },
+        "AR-548__FG003": {
+          "accepts": "ar-548",
+          "pose_source": "AR-548__FG003",
+          "requires": [
+            "H-08050__FG001",
+            "H-08050__FG002",
+            "H-08050__FG003",
+            "H-08050__FG004",
+            "H-08050__FG005",
+            "H-08050__FG006",
+            "H-08050__FG007",
+            "H-08050__FG008",
+            "H-08050__FG009",
+            "H-08050__FG010",
+            "H-08050__FG011",
+            "H-08050__FG012",
+            "H-08050__FG013",
+            "H-08050__FG014",
+            "H-08050__FG015",
+            "H-08050__FG016"
+          ],
+          "label": "AR-548 · Dark quadrant",
+          "collision_shapes": []
+        },
+        "AR-555__FG001": {
+          "accepts": "ar-555",
+          "pose_source": "AR-555__FG001",
+          "requires": [
+            "AR-548__FG003"
+          ],
+          "label": "AR-555 · Finger foot",
+          "collision_shapes": [
+            {
+              "type": "box",
+              "size": [
+                0.278,
+                0.0125,
+                0.264
+              ],
+              "position": [
+                0,
+                0.06125,
+                0
+              ]
+            },
+            {
+              "type": "box",
+              "size": [
+                0.12,
+                0.055,
+                0.12
+              ],
+              "position": [
+                -0.051,
+                0.09,
+                0
+              ]
+            },
+            {
+              "type": "box",
+              "size": [
+                0.17,
+                0.175,
+                0.028
+              ],
+              "position": [
+                -0.051,
+                -0.03,
+                -0.118
+              ]
+            },
+            {
+              "type": "box",
+              "size": [
+                0.17,
+                0.175,
+                0.028
+              ],
+              "position": [
+                -0.051,
+                -0.03,
+                0.118
+              ]
+            }
+          ],
+          "target_offset": [
+            -0.051,
+            0.115,
+            0
+          ]
+        },
+        "H-10030__FG005": {
+          "accepts": "h-10030",
+          "pose_source": "H-10030__FG005",
+          "requires": [
+            "AR-555__FG001"
+          ],
+          "collision_shapes": []
+        },
+        "H-10030__FG006": {
+          "accepts": "h-10030",
+          "pose_source": "H-10030__FG006",
+          "requires": [
+            "AR-555__FG001"
+          ],
+          "collision_shapes": []
+        },
+        "AR-549__FG003": {
+          "accepts": "ar-549",
+          "pose_source": "AR-549__FG003",
+          "requires": [
+            "H-10030__FG005",
+            "H-10030__FG006"
+          ],
+          "label": "AR-549 · Lead ring",
+          "collision_shapes": []
+        },
+        "AR-556__FG001": {
+          "accepts": "ar-556",
+          "pose_source": "AR-556__FG001",
+          "requires": [
+            "AR-549__FG003"
+          ],
+          "target_offset": [
+            0,
+            0,
+            0.127
+          ],
+          "label": "AR-556 · Hinge pin",
+          "collision_shapes": []
+        },
+        "AR-556__FG002": {
+          "accepts": "ar-556",
+          "pose_source": "AR-556__FG002",
+          "requires": [
+            "AR-549__FG003"
+          ],
+          "target_offset": [
+            0,
+            0,
+            0.127
+          ],
+          "label": "AR-556 · Hinge pin",
+          "collision_shapes": []
+        },
+        "AR-556__FG003": {
+          "accepts": "ar-556",
+          "pose_source": "AR-556__FG003",
+          "requires": [
+            "AR-549__FG003"
+          ],
+          "target_offset": [
+            0,
+            0,
+            0.127
+          ],
+          "label": "AR-556 · Hinge pin",
+          "collision_shapes": []
+        },
+        "R-32__FG001": {
+          "accepts": "r-32",
+          "pose_source": "R-32__FG001",
+          "requires": [
+            "AR-556__FG001",
+            "AR-556__FG002",
+            "AR-556__FG003"
+          ],
+          "label": "R-32 · Spring ring Ø32",
+          "collision_shapes": []
+        },
+        "R-32__FG002": {
+          "accepts": "r-32",
+          "pose_source": "R-32__FG002",
+          "requires": [
+            "AR-556__FG001",
+            "AR-556__FG002",
+            "AR-556__FG003"
+          ],
+          "label": "R-32 · Spring ring Ø32",
+          "collision_shapes": []
+        },
+        "R-32__FG003": {
+          "accepts": "r-32",
+          "pose_source": "R-32__FG003",
+          "requires": [
+            "AR-556__FG001",
+            "AR-556__FG002",
+            "AR-556__FG003"
+          ],
+          "label": "R-32 · Spring ring Ø32",
+          "collision_shapes": []
+        },
+        "AR-557__FG001": {
+          "accepts": "ar-557",
+          "pose_source": "AR-557__FG001",
+          "requires": [
+            "R-32__FG001",
+            "R-32__FG002",
+            "R-32__FG003"
+          ],
+          "target_offset": [
+            0,
+            -0.62,
+            0
+          ],
+          "label": "AR-557 · Finger lead",
+          "collision_shapes": []
+        },
+        "AR-558__FG001": {
+          "accepts": "ar-558",
+          "pose_source": "AR-558__FG001",
+          "requires": [
+            "AR-557__FG001"
+          ],
+          "label": "AR-558 · Shoe, first",
+          "collision_shapes": [
+            {
+              "type": "box",
+              "size": [
+                0.064,
+                0.265757,
+                0.25
+              ],
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        "AR-560__FG001": {
+          "accepts": "ar-560",
+          "pose_source": "AR-560__FG001",
+          "requires": [
+            "AR-558__FG001"
+          ],
+          "label": "AR-560 · Shoe, middle",
+          "collision_shapes": [
+            {
+              "type": "box",
+              "size": [
+                0.034,
+                0.179172,
+                0.25
+              ],
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        "AR-562__FG001": {
+          "accepts": "ar-562",
+          "pose_source": "AR-562__FG001",
+          "requires": [
+            "AR-560__FG001"
+          ],
+          "label": "AR-562 · Fingertip",
+          "collision_shapes": [
+            {
+              "type": "box",
+              "size": [
+                0.2255,
+                0.169939,
+                0.256
+              ],
+              "position": [
+                -5e-05,
+                -0.00053,
+                0.0
+              ]
+            }
+          ]
+        },
+        "H-10040__FG001": {
+          "accepts": "h-10040",
+          "pose_source": "H-10040__FG001",
+          "requires": [
+            "AR-562__FG001"
+          ],
+          "collision_shapes": []
+        },
+        "H-10040__FG002": {
+          "accepts": "h-10040",
+          "pose_source": "H-10040__FG002",
+          "requires": [
+            "AR-562__FG001"
+          ],
+          "collision_shapes": []
+        },
+        "H-10040__FG003": {
+          "accepts": "h-10040",
+          "pose_source": "H-10040__FG003",
+          "requires": [
+            "AR-562__FG001"
+          ],
+          "collision_shapes": []
+        },
+        "H-10040__FG004": {
+          "accepts": "h-10040",
+          "pose_source": "H-10040__FG004",
+          "requires": [
+            "AR-562__FG001"
+          ],
+          "collision_shapes": []
+        },
+        "H-10040__FG005": {
+          "accepts": "h-10040",
+          "pose_source": "H-10040__FG005",
+          "requires": [
+            "AR-562__FG001"
+          ],
+          "collision_shapes": []
+        },
+        "H-10040__FG006": {
+          "accepts": "h-10040",
+          "pose_source": "H-10040__FG006",
+          "requires": [
+            "AR-562__FG001"
+          ],
+          "collision_shapes": []
+        },
+        "AR-559__FG001": {
+          "accepts": "ar-559",
+          "pose_source": "AR-559__FG001",
+          "requires": [
+            "H-10040__FG001",
+            "H-10040__FG002",
+            "H-10040__FG003",
+            "H-10040__FG004",
+            "H-10040__FG005",
+            "H-10040__FG006"
+          ],
+          "label": "AR-559 · Grip pad",
+          "collision_shapes": [
+            {
+              "type": "box",
+              "size": [
+                0.038,
+                0.06,
+                0.244
+              ],
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        "AR-559__FG002": {
+          "accepts": "ar-559",
+          "pose_source": "AR-559__FG002",
+          "requires": [
+            "H-10040__FG001",
+            "H-10040__FG002",
+            "H-10040__FG003",
+            "H-10040__FG004",
+            "H-10040__FG005",
+            "H-10040__FG006"
+          ],
+          "label": "AR-559 · Grip pad",
+          "collision_shapes": [
+            {
+              "type": "box",
+              "size": [
+                0.038,
+                0.06,
+                0.244
+              ],
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        "AR-559__FG003": {
+          "accepts": "ar-559",
+          "pose_source": "AR-559__FG003",
+          "requires": [
+            "H-10040__FG001",
+            "H-10040__FG002",
+            "H-10040__FG003",
+            "H-10040__FG004",
+            "H-10040__FG005",
+            "H-10040__FG006"
+          ],
+          "label": "AR-559 · Grip pad",
+          "collision_shapes": [
+            {
+              "type": "box",
+              "size": [
+                0.038,
+                0.06,
+                0.244
+              ],
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        "AR-559__FG004": {
+          "accepts": "ar-559",
+          "pose_source": "AR-559__FG004",
+          "requires": [
+            "H-10040__FG001",
+            "H-10040__FG002",
+            "H-10040__FG003",
+            "H-10040__FG004",
+            "H-10040__FG005",
+            "H-10040__FG006"
+          ],
+          "label": "AR-559 · Grip pad",
+          "collision_shapes": [
+            {
+              "type": "box",
+              "size": [
+                0.038,
+                0.06,
+                0.244
+              ],
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        "AR-568__FG001": {
+          "accepts": "ar-568",
+          "pose_source": "AR-568__FG001",
+          "requires": [
+            "AR-559__FG001",
+            "AR-559__FG002",
+            "AR-559__FG003",
+            "AR-559__FG004"
+          ],
+          "target_offset": [
+            0.1,
+            0.02,
+            0
+          ],
+          "label": "AR-568 · Knuckle cover",
+          "collision_shapes": [
+            {
+              "type": "box",
+              "size": [
+                0.2,
+                0.198,
+                0.273
+              ],
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        "AR-568__FG002": {
+          "accepts": "ar-568",
+          "pose_source": "AR-568__FG002",
+          "requires": [
+            "AR-559__FG001",
+            "AR-559__FG002",
+            "AR-559__FG003",
+            "AR-559__FG004"
+          ],
+          "target_offset": [
+            0.1,
+            0.02,
+            0
+          ],
+          "label": "AR-568 · Knuckle cover",
+          "collision_shapes": [
+            {
+              "type": "box",
+              "size": [
+                0.2,
+                0.198,
+                0.273
+              ],
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        "AR-568__FG003": {
+          "accepts": "ar-568",
+          "pose_source": "AR-568__FG003",
+          "requires": [
+            "AR-559__FG001",
+            "AR-559__FG002",
+            "AR-559__FG003",
+            "AR-559__FG004"
+          ],
+          "target_offset": [
+            0.1,
+            0.02,
+            0
+          ],
+          "label": "AR-568 · Knuckle cover",
+          "collision_shapes": [
+            {
+              "type": "box",
+              "size": [
+                0.2,
+                0.198,
+                0.273
+              ],
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        "AR-563__FG001": {
+          "accepts": "ar-563",
+          "pose_source": "AR-563__FG001",
+          "requires": [
+            "AR-568__FG001",
+            "AR-568__FG002",
+            "AR-568__FG003"
+          ],
+          "label": "AR-563 · Back plate, first",
+          "collision_shapes": [
+            {
+              "type": "box",
+              "size": [
+                0.148,
+                0.484,
+                0.236
+              ],
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        "AR-564__FG001": {
+          "accepts": "ar-564",
+          "pose_source": "AR-564__FG001",
+          "requires": [
+            "AR-563__FG001"
+          ],
+          "label": "AR-564 · Back plate, middle",
+          "collision_shapes": [
+            {
+              "type": "box",
+              "size": [
+                0.068,
+                0.371,
+                0.236
+              ],
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        "AR-565__FG001": {
+          "accepts": "ar-565",
+          "pose_source": "AR-565__FG001",
+          "requires": [
+            "AR-564__FG001"
+          ],
+          "label": "AR-565 · Tip cover",
+          "collision_shapes": [
+            {
+              "type": "box",
+              "size": [
+                0.259,
+                0.297,
+                0.273
+              ],
+              "position": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        },
+        "H-10040__FG007": {
+          "accepts": "h-10040",
+          "pose_source": "H-10040__FG007",
+          "requires": [
+            "AR-565__FG001"
+          ],
+          "target_offset": [
+            0,
+            0.129,
+            0
+          ],
+          "collision_shapes": []
+        },
+        "H-10040__FG008": {
+          "accepts": "h-10040",
+          "pose_source": "H-10040__FG008",
+          "requires": [
+            "AR-565__FG001"
+          ],
+          "target_offset": [
+            0,
+            0.129,
+            0
+          ],
+          "collision_shapes": []
+        },
+        "H-10040__FG009": {
+          "accepts": "h-10040",
+          "pose_source": "H-10040__FG009",
+          "requires": [
+            "AR-565__FG001"
+          ],
+          "target_offset": [
+            0,
+            0.049,
+            0
+          ],
+          "collision_shapes": []
+        },
+        "H-10040__FG010": {
+          "accepts": "h-10040",
+          "pose_source": "H-10040__FG010",
+          "requires": [
+            "AR-565__FG001"
+          ],
+          "target_offset": [
+            0,
+            0.049,
+            0
+          ],
+          "collision_shapes": []
+        },
+        "H-10040__FG011": {
+          "accepts": "h-10040",
+          "pose_source": "H-10040__FG011",
+          "requires": [
+            "AR-565__FG001"
+          ],
+          "target_offset": [
+            0,
+            0.007,
+            0
+          ],
+          "collision_shapes": []
+        },
+        "H-10040__FG012": {
+          "accepts": "h-10040",
+          "pose_source": "H-10040__FG012",
+          "requires": [
+            "AR-565__FG001"
+          ],
+          "target_offset": [
+            0,
+            0.007,
+            0
+          ],
+          "collision_shapes": []
+        }
+      },
+      "manual": [
+        {
+          "title": "Drive plates",
+          "goal": "Hang a drive plate on a free stand. Fit the other plates, bushes and sensors.",
+          "slots": [
+            "AR-541__FG001",
+            "AR-541__FG003",
+            "AR-542__FG001",
+            "AR-542__FG002",
+            "AR-542__FG003",
+            "AR-543__FG001",
+            "AR-543__FG002",
+            "AR-543__FG003"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "AR-541__FG001",
+                "AR-541__FG003"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "AR-542__FG001",
+                "AR-542__FG002",
+                "AR-542__FG003"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "AR-543__FG001",
+                "AR-543__FG002",
+                "AR-543__FG003"
+              ]
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Drive plates",
+              "sources": [
+                "AR-541__FG001",
+                "AR-542__FG001",
+                "AR-543__FG001",
+                "AR-541__FG002",
+                "AR-542__FG002",
+                "AR-543__FG002",
+                "AR-541__FG003",
+                "AR-542__FG003",
+                "AR-543__FG003"
+              ],
+              "context": [],
+              "offsets": {},
+              "direction": [
+                1,
+                0.3,
+                0.7
+              ],
+              "up": [
+                0,
+                0,
+                1
+              ],
+              "context_padding": 0.02
+            }
+          ]
+        },
+        {
+          "title": "Motors",
+          "goal": "Fit the motors. Give each motor a quarter turn.",
+          "slots": [
+            "AR-544__FG001",
+            "AR-544__FG002",
+            "AR-544__FG003"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "AR-544__FG001",
+                "AR-544__FG002",
+                "AR-544__FG003"
+              ]
+            },
+            {
+              "op": "operate",
+              "machine": "finger_drive",
+              "command": "tip",
+              "completed_by": {
+                "machine": "finger_drive",
+                "owner": "@self",
+                "turned": "tip"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "finger_drive",
+              "command": "middle",
+              "completed_by": {
+                "machine": "finger_drive",
+                "owner": "@self",
+                "turned": "middle"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "finger_drive",
+              "command": "base",
+              "completed_by": {
+                "machine": "finger_drive",
+                "owner": "@self",
+                "turned": "base"
+              }
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Motors",
+              "sources": [
+                "AR-544__FG001",
+                "AR-544__FG002",
+                "AR-544__FG003"
+              ],
+              "context": [
+                "AR-541__FG002",
+                "AR-541__FG001",
+                "AR-541__FG003",
+                "AR-542__FG001",
+                "AR-542__FG002",
+                "AR-542__FG003",
+                "AR-543__FG001",
+                "AR-543__FG002",
+                "AR-543__FG003"
+              ],
+              "offsets": {},
+              "direction": [
+                1,
+                0.3,
+                0.7
+              ],
+              "up": [
+                0,
+                0,
+                1
+              ],
+              "context_padding": 0.02
+            }
+          ]
+        },
+        {
+          "title": "Worms and gears",
+          "goal": "Fit the worms and gears. Scroll to zoom in on the rings. Spin the brass gear.",
+          "slots": [
+            "AR-545__FG001",
+            "AR-545__FG002",
+            "AR-545__FG003",
+            "AR-542__FG004",
+            "AR-542__FG005",
+            "AR-542__FG006",
+            "AR-541__FG004",
+            "AR-541__FG005",
+            "AR-541__FG006",
+            "AR-546__FG001",
+            "AR-546__FG002",
+            "AR-546__FG003",
+            "AR-547__FG001",
+            "AR-547__FG002",
+            "AR-547__FG003",
+            "AR-567__FG001",
+            "AR-567__FG002",
+            "AR-567__FG003"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "AR-545__FG001",
+                "AR-545__FG002",
+                "AR-545__FG003"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "AR-542__FG004",
+                "AR-542__FG005",
+                "AR-542__FG006"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "AR-541__FG004",
+                "AR-541__FG005",
+                "AR-541__FG006"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "AR-546__FG001",
+                "AR-546__FG002",
+                "AR-546__FG003"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "AR-547__FG001",
+                "AR-547__FG002",
+                "AR-547__FG003"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "AR-567__FG001",
+                "AR-567__FG002",
+                "AR-567__FG003"
+              ]
+            },
+            {
+              "op": "operate",
+              "machine": "finger_drive",
+              "command": "spin",
+              "completed_by": {
+                "machine": "finger_drive",
+                "owner": "@self",
+                "turned": "spin"
+              }
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Worms and gears",
+              "sources": [
+                "AR-545__FG001",
+                "AR-542__FG004",
+                "AR-541__FG004",
+                "AR-546__FG001",
+                "AR-547__FG001",
+                "AR-567__FG001",
+                "AR-545__FG002",
+                "AR-542__FG005",
+                "AR-541__FG005",
+                "AR-546__FG002",
+                "AR-547__FG002",
+                "AR-567__FG002",
+                "AR-545__FG003",
+                "AR-542__FG006",
+                "AR-541__FG006",
+                "AR-546__FG003",
+                "AR-547__FG003",
+                "AR-567__FG003"
+              ],
+              "context": [
+                "AR-541__FG002",
+                "AR-541__FG001",
+                "AR-541__FG003",
+                "AR-542__FG001",
+                "AR-542__FG002",
+                "AR-542__FG003",
+                "AR-543__FG001",
+                "AR-543__FG002",
+                "AR-543__FG003",
+                "AR-544__FG001",
+                "AR-544__FG002",
+                "AR-544__FG003"
+              ],
+              "offsets": {},
+              "direction": [
+                1,
+                0.3,
+                0.7
+              ],
+              "up": [
+                0,
+                0,
+                1
+              ],
+              "context_padding": 0.02
+            }
+          ]
+        },
+        {
+          "title": "Quadrants",
+          "goal": "Bolt the quarter wheels to the bridges and fit the lead rings.",
+          "slots": [
+            "AR-548__FG001",
+            "AR-548__FG002",
+            "AR-550__FG001",
+            "AR-550__FG002",
+            "H-10030__FG001",
+            "H-10030__FG002",
+            "H-10030__FG003",
+            "H-10030__FG004",
+            "AR-549__FG001",
+            "AR-549__FG002"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "AR-548__FG001",
+                "AR-548__FG002"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "AR-550__FG001",
+                "AR-550__FG002"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "H-10030__FG001",
+                "H-10030__FG002",
+                "H-10030__FG003",
+                "H-10030__FG004"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "AR-549__FG001",
+                "AR-549__FG002"
+              ]
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Quadrants",
+              "sources": [
+                "AR-548__FG001",
+                "AR-550__FG001",
+                "H-10030__FG001",
+                "H-10030__FG002",
+                "AR-549__FG001",
+                "AR-548__FG002",
+                "AR-550__FG002",
+                "H-10030__FG003",
+                "H-10030__FG004",
+                "AR-549__FG002"
+              ],
+              "context": [
+                "AR-541__FG002",
+                "AR-541__FG001",
+                "AR-541__FG003",
+                "AR-542__FG001",
+                "AR-542__FG002",
+                "AR-542__FG003",
+                "AR-543__FG001",
+                "AR-543__FG002",
+                "AR-543__FG003",
+                "AR-544__FG001",
+                "AR-544__FG002",
+                "AR-544__FG003",
+                "AR-545__FG001",
+                "AR-545__FG002",
+                "AR-545__FG003",
+                "AR-542__FG004",
+                "AR-542__FG005",
+                "AR-542__FG006",
+                "AR-541__FG004",
+                "AR-541__FG005",
+                "AR-541__FG006",
+                "AR-546__FG001",
+                "AR-546__FG002",
+                "AR-546__FG003",
+                "AR-547__FG001",
+                "AR-547__FG002",
+                "AR-547__FG003",
+                "AR-567__FG001",
+                "AR-567__FG002",
+                "AR-567__FG003"
+              ],
+              "offsets": {},
+              "direction": [
+                1,
+                0.3,
+                0.7
+              ],
+              "up": [
+                0,
+                0,
+                1
+              ],
+              "context_padding": 0.02
+            }
+          ]
+        },
+        {
+          "title": "Side cheeks",
+          "goal": "Roll the finger to fit the cheeks and bushes on both sides, tip first.",
+          "slots": [
+            "AR-553__FG001",
+            "AR-553__FG002",
+            "AR-552__FG001",
+            "AR-552__FG002",
+            "AR-551__FG001",
+            "AR-551__FG002",
+            "AR-554__FG001",
+            "AR-554__FG002",
+            "AR-554__FG003",
+            "AR-554__FG004",
+            "AR-554__FG005",
+            "AR-554__FG006"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "AR-553__FG001",
+                "AR-553__FG002"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "AR-552__FG001",
+                "AR-552__FG002"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "AR-551__FG001",
+                "AR-551__FG002"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "AR-554__FG001",
+                "AR-554__FG002",
+                "AR-554__FG003",
+                "AR-554__FG004",
+                "AR-554__FG005",
+                "AR-554__FG006"
+              ]
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Side cheeks",
+              "sources": [
+                "AR-553__FG001",
+                "AR-553__FG002",
+                "AR-554__FG001",
+                "AR-554__FG002",
+                "AR-552__FG001",
+                "AR-552__FG002",
+                "AR-554__FG003",
+                "AR-554__FG004",
+                "AR-551__FG001",
+                "AR-551__FG002",
+                "AR-554__FG005",
+                "AR-554__FG006"
+              ],
+              "context": [
+                "AR-541__FG002",
+                "AR-541__FG001",
+                "AR-541__FG003",
+                "AR-542__FG001",
+                "AR-542__FG002",
+                "AR-542__FG003",
+                "AR-543__FG001",
+                "AR-543__FG002",
+                "AR-543__FG003",
+                "AR-544__FG001",
+                "AR-544__FG002",
+                "AR-544__FG003",
+                "AR-545__FG001",
+                "AR-545__FG002",
+                "AR-545__FG003",
+                "AR-542__FG004",
+                "AR-542__FG005",
+                "AR-542__FG006",
+                "AR-541__FG004",
+                "AR-541__FG005",
+                "AR-541__FG006",
+                "AR-546__FG001",
+                "AR-546__FG002",
+                "AR-546__FG003",
+                "AR-547__FG001",
+                "AR-547__FG002",
+                "AR-547__FG003",
+                "AR-567__FG001",
+                "AR-567__FG002",
+                "AR-567__FG003",
+                "AR-548__FG001",
+                "AR-548__FG002",
+                "AR-550__FG001",
+                "AR-550__FG002",
+                "H-10030__FG001",
+                "H-10030__FG002",
+                "H-10030__FG003",
+                "H-10030__FG004",
+                "AR-549__FG001",
+                "AR-549__FG002"
+              ],
+              "offsets": {},
+              "direction": [
+                1,
+                0.3,
+                0.7
+              ],
+              "up": [
+                0,
+                0,
+                1
+              ],
+              "context_padding": 0.02
+            }
+          ]
+        },
+        {
+          "title": "Side screws",
+          "goal": "Fit the side screws. Scroll to zoom in.",
+          "slots": [
+            "H-08050__FG001",
+            "H-08050__FG002",
+            "H-08050__FG003",
+            "H-08050__FG004",
+            "H-08050__FG005",
+            "H-08050__FG006",
+            "H-08050__FG007",
+            "H-08050__FG008",
+            "H-08050__FG009",
+            "H-08050__FG010",
+            "H-08050__FG011",
+            "H-08050__FG012",
+            "H-08050__FG013",
+            "H-08050__FG014",
+            "H-08050__FG015",
+            "H-08050__FG016"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "H-08050__FG001",
+                "H-08050__FG002",
+                "H-08050__FG003",
+                "H-08050__FG004",
+                "H-08050__FG005",
+                "H-08050__FG006",
+                "H-08050__FG007",
+                "H-08050__FG008",
+                "H-08050__FG009",
+                "H-08050__FG010",
+                "H-08050__FG011",
+                "H-08050__FG012",
+                "H-08050__FG013",
+                "H-08050__FG014",
+                "H-08050__FG015",
+                "H-08050__FG016"
+              ]
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Side screws",
+              "sources": [
+                "H-08050__FG001",
+                "H-08050__FG002",
+                "H-08050__FG003",
+                "H-08050__FG004",
+                "H-08050__FG005",
+                "H-08050__FG006",
+                "H-08050__FG007",
+                "H-08050__FG008",
+                "H-08050__FG009",
+                "H-08050__FG010",
+                "H-08050__FG011",
+                "H-08050__FG012",
+                "H-08050__FG013",
+                "H-08050__FG014",
+                "H-08050__FG015",
+                "H-08050__FG016"
+              ],
+              "context": [
+                "AR-541__FG002",
+                "AR-541__FG001",
+                "AR-541__FG003",
+                "AR-542__FG001",
+                "AR-542__FG002",
+                "AR-542__FG003",
+                "AR-543__FG001",
+                "AR-543__FG002",
+                "AR-543__FG003",
+                "AR-544__FG001",
+                "AR-544__FG002",
+                "AR-544__FG003",
+                "AR-545__FG001",
+                "AR-545__FG002",
+                "AR-545__FG003",
+                "AR-542__FG004",
+                "AR-542__FG005",
+                "AR-542__FG006",
+                "AR-541__FG004",
+                "AR-541__FG005",
+                "AR-541__FG006",
+                "AR-546__FG001",
+                "AR-546__FG002",
+                "AR-546__FG003",
+                "AR-547__FG001",
+                "AR-547__FG002",
+                "AR-547__FG003",
+                "AR-567__FG001",
+                "AR-567__FG002",
+                "AR-567__FG003",
+                "AR-548__FG001",
+                "AR-548__FG002",
+                "AR-550__FG001",
+                "AR-550__FG002",
+                "H-10030__FG001",
+                "H-10030__FG002",
+                "H-10030__FG003",
+                "H-10030__FG004",
+                "AR-549__FG001",
+                "AR-549__FG002",
+                "AR-553__FG001",
+                "AR-553__FG002",
+                "AR-552__FG001",
+                "AR-552__FG002",
+                "AR-551__FG001",
+                "AR-551__FG002",
+                "AR-554__FG001",
+                "AR-554__FG002",
+                "AR-554__FG003",
+                "AR-554__FG004",
+                "AR-554__FG005",
+                "AR-554__FG006"
+              ],
+              "offsets": {},
+              "direction": [
+                1,
+                0.3,
+                0.7
+              ],
+              "up": [
+                0,
+                0,
+                1
+              ],
+              "context_padding": 0.02
+            }
+          ]
+        },
+        {
+          "title": "Foot and hinge pins",
+          "goal": "Fit the foot and push the pins through the hinges. Snap on the rings.",
+          "slots": [
+            "AR-548__FG003",
+            "AR-555__FG001",
+            "H-10030__FG005",
+            "H-10030__FG006",
+            "AR-549__FG003",
+            "AR-556__FG001",
+            "AR-556__FG002",
+            "AR-556__FG003",
+            "R-32__FG001",
+            "R-32__FG002",
+            "R-32__FG003"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "AR-548__FG003"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "AR-555__FG001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "H-10030__FG005",
+                "H-10030__FG006"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "AR-549__FG003"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "AR-556__FG001",
+                "AR-556__FG002",
+                "AR-556__FG003"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "R-32__FG001",
+                "R-32__FG002",
+                "R-32__FG003"
+              ]
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Foot and hinge pins",
+              "sources": [
+                "AR-548__FG003",
+                "AR-555__FG001",
+                "H-10030__FG005",
+                "H-10030__FG006",
+                "AR-549__FG003",
+                "AR-556__FG001",
+                "R-32__FG001",
+                "AR-556__FG002",
+                "R-32__FG002",
+                "AR-556__FG003",
+                "R-32__FG003"
+              ],
+              "context": [
+                "AR-541__FG002",
+                "AR-541__FG001",
+                "AR-541__FG003",
+                "AR-542__FG001",
+                "AR-542__FG002",
+                "AR-542__FG003",
+                "AR-543__FG001",
+                "AR-543__FG002",
+                "AR-543__FG003",
+                "AR-544__FG001",
+                "AR-544__FG002",
+                "AR-544__FG003",
+                "AR-545__FG001",
+                "AR-545__FG002",
+                "AR-545__FG003",
+                "AR-542__FG004",
+                "AR-542__FG005",
+                "AR-542__FG006",
+                "AR-541__FG004",
+                "AR-541__FG005",
+                "AR-541__FG006",
+                "AR-546__FG001",
+                "AR-546__FG002",
+                "AR-546__FG003",
+                "AR-547__FG001",
+                "AR-547__FG002",
+                "AR-547__FG003",
+                "AR-567__FG001",
+                "AR-567__FG002",
+                "AR-567__FG003",
+                "AR-548__FG001",
+                "AR-548__FG002",
+                "AR-550__FG001",
+                "AR-550__FG002",
+                "H-10030__FG001",
+                "H-10030__FG002",
+                "H-10030__FG003",
+                "H-10030__FG004",
+                "AR-549__FG001",
+                "AR-549__FG002",
+                "AR-553__FG001",
+                "AR-553__FG002",
+                "AR-552__FG001",
+                "AR-552__FG002",
+                "AR-551__FG001",
+                "AR-551__FG002",
+                "AR-554__FG001",
+                "AR-554__FG002",
+                "AR-554__FG003",
+                "AR-554__FG004",
+                "AR-554__FG005",
+                "AR-554__FG006",
+                "H-08050__FG001",
+                "H-08050__FG002",
+                "H-08050__FG003",
+                "H-08050__FG004",
+                "H-08050__FG005",
+                "H-08050__FG006",
+                "H-08050__FG007",
+                "H-08050__FG008",
+                "H-08050__FG009",
+                "H-08050__FG010",
+                "H-08050__FG011",
+                "H-08050__FG012",
+                "H-08050__FG013",
+                "H-08050__FG014",
+                "H-08050__FG015",
+                "H-08050__FG016"
+              ],
+              "offsets": {},
+              "direction": [
+                1,
+                0.3,
+                0.7
+              ],
+              "up": [
+                0,
+                0,
+                1
+              ],
+              "context_padding": 0.02
+            }
+          ]
+        },
+        {
+          "title": "First curl",
+          "goal": "Wind the crank to curl the finger. Wind it back to open the finger.",
+          "slots": [],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "operate",
+              "machine": "finger_drive",
+              "command": "curl",
+              "completed_by": {
+                "machine": "finger_drive",
+                "owner": "@self",
+                "turned": "curl"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "finger_drive",
+              "command": "open",
+              "completed_by": {
+                "machine": "finger_drive",
+                "owner": "@self",
+                "turned": "open"
+              }
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "First curl",
+              "sources": [
+                "AR-541__FG002",
+                "AR-541__FG001",
+                "AR-541__FG003",
+                "AR-542__FG001",
+                "AR-542__FG002",
+                "AR-542__FG003",
+                "AR-543__FG001",
+                "AR-543__FG002",
+                "AR-543__FG003",
+                "AR-544__FG001",
+                "AR-544__FG002",
+                "AR-544__FG003",
+                "AR-545__FG001",
+                "AR-545__FG002",
+                "AR-545__FG003",
+                "AR-542__FG004",
+                "AR-542__FG005",
+                "AR-542__FG006",
+                "AR-541__FG004",
+                "AR-541__FG005",
+                "AR-541__FG006",
+                "AR-546__FG001",
+                "AR-546__FG002",
+                "AR-546__FG003",
+                "AR-547__FG001",
+                "AR-547__FG002",
+                "AR-547__FG003",
+                "AR-567__FG001",
+                "AR-567__FG002",
+                "AR-567__FG003",
+                "AR-548__FG001",
+                "AR-548__FG002",
+                "AR-550__FG001",
+                "AR-550__FG002",
+                "H-10030__FG001",
+                "H-10030__FG002",
+                "H-10030__FG003",
+                "H-10030__FG004",
+                "AR-549__FG001",
+                "AR-549__FG002",
+                "AR-553__FG001",
+                "AR-553__FG002",
+                "AR-552__FG001",
+                "AR-552__FG002",
+                "AR-551__FG001",
+                "AR-551__FG002",
+                "AR-554__FG001",
+                "AR-554__FG002",
+                "AR-554__FG003",
+                "AR-554__FG004",
+                "AR-554__FG005",
+                "AR-554__FG006",
+                "H-08050__FG001",
+                "H-08050__FG002",
+                "H-08050__FG003",
+                "H-08050__FG004",
+                "H-08050__FG005",
+                "H-08050__FG006",
+                "H-08050__FG007",
+                "H-08050__FG008",
+                "H-08050__FG009",
+                "H-08050__FG010",
+                "H-08050__FG011",
+                "H-08050__FG012",
+                "H-08050__FG013",
+                "H-08050__FG014",
+                "H-08050__FG015",
+                "H-08050__FG016",
+                "AR-548__FG003",
+                "AR-555__FG001",
+                "H-10030__FG005",
+                "H-10030__FG006",
+                "AR-549__FG003",
+                "AR-556__FG001",
+                "AR-556__FG002",
+                "AR-556__FG003",
+                "R-32__FG001",
+                "R-32__FG002",
+                "R-32__FG003"
+              ],
+              "context": [],
+              "offsets": {},
+              "direction": [
+                1,
+                0.3,
+                0.7
+              ],
+              "up": [
+                0,
+                0,
+                1
+              ],
+              "context_padding": 0.02
+            }
+          ]
+        },
+        {
+          "title": "Lead",
+          "goal": "Feed the lead into the tip. Pull it through to the foot.",
+          "slots": [
+            "AR-557__FG001"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "AR-557__FG001"
+              ]
+            },
+            {
+              "op": "operate",
+              "machine": "finger_drive",
+              "command": "thread",
+              "completed_by": {
+                "machine": "finger_drive",
+                "owner": "@self",
+                "turned": "thread"
+              }
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Lead",
+              "sources": [
+                "AR-557__FG001"
+              ],
+              "context": [
+                "AR-541__FG002",
+                "AR-541__FG001",
+                "AR-541__FG003",
+                "AR-542__FG001",
+                "AR-542__FG002",
+                "AR-542__FG003",
+                "AR-543__FG001",
+                "AR-543__FG002",
+                "AR-543__FG003",
+                "AR-544__FG001",
+                "AR-544__FG002",
+                "AR-544__FG003",
+                "AR-545__FG001",
+                "AR-545__FG002",
+                "AR-545__FG003",
+                "AR-542__FG004",
+                "AR-542__FG005",
+                "AR-542__FG006",
+                "AR-541__FG004",
+                "AR-541__FG005",
+                "AR-541__FG006",
+                "AR-546__FG001",
+                "AR-546__FG002",
+                "AR-546__FG003",
+                "AR-547__FG001",
+                "AR-547__FG002",
+                "AR-547__FG003",
+                "AR-567__FG001",
+                "AR-567__FG002",
+                "AR-567__FG003",
+                "AR-548__FG001",
+                "AR-548__FG002",
+                "AR-550__FG001",
+                "AR-550__FG002",
+                "H-10030__FG001",
+                "H-10030__FG002",
+                "H-10030__FG003",
+                "H-10030__FG004",
+                "AR-549__FG001",
+                "AR-549__FG002",
+                "AR-553__FG001",
+                "AR-553__FG002",
+                "AR-552__FG001",
+                "AR-552__FG002",
+                "AR-551__FG001",
+                "AR-551__FG002",
+                "AR-554__FG001",
+                "AR-554__FG002",
+                "AR-554__FG003",
+                "AR-554__FG004",
+                "AR-554__FG005",
+                "AR-554__FG006",
+                "H-08050__FG001",
+                "H-08050__FG002",
+                "H-08050__FG003",
+                "H-08050__FG004",
+                "H-08050__FG005",
+                "H-08050__FG006",
+                "H-08050__FG007",
+                "H-08050__FG008",
+                "H-08050__FG009",
+                "H-08050__FG010",
+                "H-08050__FG011",
+                "H-08050__FG012",
+                "H-08050__FG013",
+                "H-08050__FG014",
+                "H-08050__FG015",
+                "H-08050__FG016",
+                "AR-548__FG003",
+                "AR-555__FG001",
+                "H-10030__FG005",
+                "H-10030__FG006",
+                "AR-549__FG003",
+                "AR-556__FG001",
+                "AR-556__FG002",
+                "AR-556__FG003",
+                "R-32__FG001",
+                "R-32__FG002",
+                "R-32__FG003"
+              ],
+              "offsets": {},
+              "direction": [
+                1,
+                0.3,
+                0.7
+              ],
+              "up": [
+                0,
+                0,
+                1
+              ],
+              "context_padding": 0.02
+            }
+          ]
+        },
+        {
+          "title": "Shoes and grip pads",
+          "goal": "Bolt on the shoes and fingertip. Press on the pads.",
+          "slots": [
+            "AR-558__FG001",
+            "AR-560__FG001",
+            "AR-562__FG001",
+            "H-10040__FG001",
+            "H-10040__FG002",
+            "H-10040__FG003",
+            "H-10040__FG004",
+            "H-10040__FG005",
+            "H-10040__FG006",
+            "AR-559__FG001",
+            "AR-559__FG002",
+            "AR-559__FG003",
+            "AR-559__FG004"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "AR-558__FG001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "AR-560__FG001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "AR-562__FG001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "H-10040__FG001",
+                "H-10040__FG002",
+                "H-10040__FG003",
+                "H-10040__FG004",
+                "H-10040__FG005",
+                "H-10040__FG006"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "AR-559__FG001",
+                "AR-559__FG002",
+                "AR-559__FG003",
+                "AR-559__FG004"
+              ]
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Shoes and grip pads",
+              "sources": [
+                "AR-558__FG001",
+                "H-10040__FG001",
+                "H-10040__FG002",
+                "AR-559__FG001",
+                "AR-560__FG001",
+                "H-10040__FG003",
+                "H-10040__FG004",
+                "AR-559__FG002",
+                "AR-562__FG001",
+                "H-10040__FG005",
+                "H-10040__FG006",
+                "AR-559__FG003",
+                "AR-559__FG004"
+              ],
+              "context": [
+                "AR-541__FG002",
+                "AR-541__FG001",
+                "AR-541__FG003",
+                "AR-542__FG001",
+                "AR-542__FG002",
+                "AR-542__FG003",
+                "AR-543__FG001",
+                "AR-543__FG002",
+                "AR-543__FG003",
+                "AR-544__FG001",
+                "AR-544__FG002",
+                "AR-544__FG003",
+                "AR-545__FG001",
+                "AR-545__FG002",
+                "AR-545__FG003",
+                "AR-542__FG004",
+                "AR-542__FG005",
+                "AR-542__FG006",
+                "AR-541__FG004",
+                "AR-541__FG005",
+                "AR-541__FG006",
+                "AR-546__FG001",
+                "AR-546__FG002",
+                "AR-546__FG003",
+                "AR-547__FG001",
+                "AR-547__FG002",
+                "AR-547__FG003",
+                "AR-567__FG001",
+                "AR-567__FG002",
+                "AR-567__FG003",
+                "AR-548__FG001",
+                "AR-548__FG002",
+                "AR-550__FG001",
+                "AR-550__FG002",
+                "H-10030__FG001",
+                "H-10030__FG002",
+                "H-10030__FG003",
+                "H-10030__FG004",
+                "AR-549__FG001",
+                "AR-549__FG002",
+                "AR-553__FG001",
+                "AR-553__FG002",
+                "AR-552__FG001",
+                "AR-552__FG002",
+                "AR-551__FG001",
+                "AR-551__FG002",
+                "AR-554__FG001",
+                "AR-554__FG002",
+                "AR-554__FG003",
+                "AR-554__FG004",
+                "AR-554__FG005",
+                "AR-554__FG006",
+                "H-08050__FG001",
+                "H-08050__FG002",
+                "H-08050__FG003",
+                "H-08050__FG004",
+                "H-08050__FG005",
+                "H-08050__FG006",
+                "H-08050__FG007",
+                "H-08050__FG008",
+                "H-08050__FG009",
+                "H-08050__FG010",
+                "H-08050__FG011",
+                "H-08050__FG012",
+                "H-08050__FG013",
+                "H-08050__FG014",
+                "H-08050__FG015",
+                "H-08050__FG016",
+                "AR-548__FG003",
+                "AR-555__FG001",
+                "H-10030__FG005",
+                "H-10030__FG006",
+                "AR-549__FG003",
+                "AR-556__FG001",
+                "AR-556__FG002",
+                "AR-556__FG003",
+                "R-32__FG001",
+                "R-32__FG002",
+                "R-32__FG003",
+                "AR-557__FG001"
+              ],
+              "offsets": {},
+              "direction": [
+                1,
+                0.3,
+                0.7
+              ],
+              "up": [
+                0,
+                0,
+                1
+              ],
+              "context_padding": 0.02
+            }
+          ]
+        },
+        {
+          "title": "Back plates",
+          "goal": "Snap on the knuckle covers. Bolt on the back plates. Curl the finger and carry it to aisle 5.",
+          "slots": [
+            "AR-568__FG001",
+            "AR-568__FG002",
+            "AR-568__FG003",
+            "AR-563__FG001",
+            "AR-564__FG001",
+            "AR-565__FG001",
+            "H-10040__FG007",
+            "H-10040__FG008",
+            "H-10040__FG009",
+            "H-10040__FG010",
+            "H-10040__FG011",
+            "H-10040__FG012"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "AR-568__FG001",
+                "AR-568__FG002",
+                "AR-568__FG003"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "AR-563__FG001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "AR-564__FG001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "AR-565__FG001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "H-10040__FG007",
+                "H-10040__FG008",
+                "H-10040__FG009",
+                "H-10040__FG010",
+                "H-10040__FG011",
+                "H-10040__FG012"
+              ]
+            },
+            {
+              "op": "operate",
+              "machine": "finger_drive",
+              "command": "close",
+              "completed_by": {
+                "machine": "finger_drive",
+                "owner": "@self",
+                "turned": "close"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "finger_drive",
+              "command": "shelve",
+              "completed_by": {
+                "machine": "finger_drive",
+                "owner": "@self",
+                "turned": "shelve"
+              }
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Back plates",
+              "sources": [
+                "AR-568__FG001",
+                "AR-568__FG002",
+                "AR-568__FG003",
+                "AR-563__FG001",
+                "H-10040__FG007",
+                "H-10040__FG008",
+                "AR-564__FG001",
+                "H-10040__FG009",
+                "H-10040__FG010",
+                "AR-565__FG001",
+                "H-10040__FG011",
+                "H-10040__FG012"
+              ],
+              "context": [
+                "AR-541__FG002",
+                "AR-541__FG001",
+                "AR-541__FG003",
+                "AR-542__FG001",
+                "AR-542__FG002",
+                "AR-542__FG003",
+                "AR-543__FG001",
+                "AR-543__FG002",
+                "AR-543__FG003",
+                "AR-544__FG001",
+                "AR-544__FG002",
+                "AR-544__FG003",
+                "AR-545__FG001",
+                "AR-545__FG002",
+                "AR-545__FG003",
+                "AR-542__FG004",
+                "AR-542__FG005",
+                "AR-542__FG006",
+                "AR-541__FG004",
+                "AR-541__FG005",
+                "AR-541__FG006",
+                "AR-546__FG001",
+                "AR-546__FG002",
+                "AR-546__FG003",
+                "AR-547__FG001",
+                "AR-547__FG002",
+                "AR-547__FG003",
+                "AR-567__FG001",
+                "AR-567__FG002",
+                "AR-567__FG003",
+                "AR-548__FG001",
+                "AR-548__FG002",
+                "AR-550__FG001",
+                "AR-550__FG002",
+                "H-10030__FG001",
+                "H-10030__FG002",
+                "H-10030__FG003",
+                "H-10030__FG004",
+                "AR-549__FG001",
+                "AR-549__FG002",
+                "AR-553__FG001",
+                "AR-553__FG002",
+                "AR-552__FG001",
+                "AR-552__FG002",
+                "AR-551__FG001",
+                "AR-551__FG002",
+                "AR-554__FG001",
+                "AR-554__FG002",
+                "AR-554__FG003",
+                "AR-554__FG004",
+                "AR-554__FG005",
+                "AR-554__FG006",
+                "H-08050__FG001",
+                "H-08050__FG002",
+                "H-08050__FG003",
+                "H-08050__FG004",
+                "H-08050__FG005",
+                "H-08050__FG006",
+                "H-08050__FG007",
+                "H-08050__FG008",
+                "H-08050__FG009",
+                "H-08050__FG010",
+                "H-08050__FG011",
+                "H-08050__FG012",
+                "H-08050__FG013",
+                "H-08050__FG014",
+                "H-08050__FG015",
+                "H-08050__FG016",
+                "AR-548__FG003",
+                "AR-555__FG001",
+                "H-10030__FG005",
+                "H-10030__FG006",
+                "AR-549__FG003",
+                "AR-556__FG001",
+                "AR-556__FG002",
+                "AR-556__FG003",
+                "R-32__FG001",
+                "R-32__FG002",
+                "R-32__FG003",
+                "AR-557__FG001",
+                "AR-558__FG001",
+                "AR-560__FG001",
+                "AR-562__FG001",
+                "H-10040__FG001",
+                "H-10040__FG002",
+                "H-10040__FG003",
+                "H-10040__FG004",
+                "H-10040__FG005",
+                "H-10040__FG006",
+                "AR-559__FG001",
+                "AR-559__FG002",
+                "AR-559__FG003",
+                "AR-559__FG004"
+              ],
+              "offsets": {},
+              "direction": [
+                1,
+                0.3,
+                0.7
+              ],
+              "up": [
+                0,
+                0,
+                1
+              ],
+              "context_padding": 0.02
+            }
+          ]
+        }
+      ],
+      "triggers": {
+        "tip": [
+          "AR-544__FG001",
+          "AR-544__FG002",
+          "AR-544__FG003"
+        ],
+        "middle": [
+          "AR-544__FG001",
+          "AR-544__FG002",
+          "AR-544__FG003"
+        ],
+        "base": [
+          "AR-544__FG001",
+          "AR-544__FG002",
+          "AR-544__FG003"
+        ],
+        "spin": [
+          "AR-567__FG001",
+          "AR-567__FG002",
+          "AR-567__FG003"
+        ],
+        "curl": [
+          "R-32__FG001",
+          "R-32__FG002",
+          "R-32__FG003"
+        ],
+        "open": [
+          "R-32__FG001",
+          "R-32__FG002",
+          "R-32__FG003"
+        ],
+        "thread": [
+          "AR-557__FG001"
+        ],
+        "close": [
+          "H-10040__FG007",
+          "H-10040__FG008",
+          "H-10040__FG009",
+          "H-10040__FG010",
+          "H-10040__FG011",
+          "H-10040__FG012"
+        ],
+        "shelve": [
+          "H-10040__FG007",
+          "H-10040__FG008",
+          "H-10040__FG009",
+          "H-10040__FG010",
+          "H-10040__FG011",
+          "H-10040__FG012"
+        ]
+      }
+    }
+  },
+  "builds": [
+    {
+      "id": "arm_finger",
+      "definition": "arm_finger",
+      "label": "Robot finger",
+      "base": "AR-541__FG002",
+      "home": [
+        0,
+        0,
+        0
+      ],
+      "home_rotation_degrees": [
+        0,
+        0,
+        0
+      ],
+      "home_shelf": true,
+      "home_forward": 0,
+      "finished_rest": "AR-541"
+    }
+  ],
+  "supports": {},
+  "items": [],
+  "sources": {}
+}

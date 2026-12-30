@@ -253,7 +253,9 @@ func console_entries() -> Array[Dictionary]:
 
 ## A machine stopped by the crane sends the player to the teleporter that takes it away (refusal.gd).
 func way_controls(way: Array) -> Array[Dictionary]:
-	return console_entries() if way == ["ride:teleport"] else super(way)
+	if way == ["ride:teleport"]:return console_entries()
+	# With the platform's controls in hand, Operate would only take them away again.
+	return super(way).filter(func(entry):return entry.action != "ride:operate" or not ride.controls_ui.is_open)
 
 ## E at the button. A second one while it goes down adds nothing.
 func _press_teleporter() -> String:
@@ -1199,6 +1201,14 @@ func next_trip() -> String:
 	if _route_memo_depth>0:_route_memo = result
 	return result
 
+## Whether the hook is still down at what it put down and the manual's page has it raised before it goes on.
+func still_down() -> bool:
+	if station != "receiver" or raised:return false
+	var progress: Variant = game.get("manual_progress")
+	var page: Dictionary = progress.tracked() if progress != null else {}
+	var frames: Node = game.equipment.get_equipment("chamber_frames")
+	return frames != null and not page.is_empty() and page.definition.get("objectives",[]).any(func(row):return frames.wants_raised(row,task,str(page.owner)))
+
 ## The trip the manual's page asks for, while its load still waits; else "".
 func _page_trip() -> String:
 	var progress: Variant = game.get("manual_progress")
@@ -1286,7 +1296,8 @@ func _start_error(spec: Dictionary) -> String:
 	if spec.load_uid=="right_arm" and game.equipment.get_equipment("arm_mast")!=null:
 		return "Use the arm delivery stage"
 	if spec.get("source_station",false) and _record(game.model,spec.load_uid).location=="station:"+spec.source_support:
-		if not game.model.milestone(spec.load_uid,"ready"):return AssemblyModel.FINISH_ENGINE
+		if not game.model.milestone(spec.load_uid,"ready"):return game.model.finish_error(spec.load_uid)
+		if spec.has("source_equipment"):return (game.equipment.get_equipment(spec.source_equipment) as CraneParticipant).source_error(spec.load_uid)
 		var crank: Node = game.equipment.get_equipment("engine_crank")
 		if not crank.engines[spec.load_uid].made.has("index") or not game.runtime.node(spec.load_uid).global_transform.is_equal_approx(Layout.authored_pose(spec.source_pose)):
 			return "Turn the bell upright"
@@ -1311,7 +1322,7 @@ func _ready_error(key: String) -> String:
 ## Why a trip's load isn't ready to leave where it waits.
 func _load_error(key: String) -> String:
 	var spec: Dictionary = tasks[key]
-	if spec.get("source_station",false) and not game.model.milestone(spec.load_uid,"ready"):return AssemblyModel.FINISH_ENGINE
+	if spec.get("source_station",false) and not game.model.milestone(spec.load_uid,"ready"):return game.model.finish_error(spec.load_uid)
 	# A part of it still hangs on the floor hoist.
 	var hoist: Node = game.equipment.get_equipment("floor_hoist") if game.model.assemblies.has(spec.load_uid) else null
 	var error: String = hoist.keeps(spec.load_uid) if hoist != null else ""

@@ -205,11 +205,15 @@ func work_to(place: Dictionary, stage: String) -> String:
 		var controls := game.equipment.get_equipment("core_controls") as Node
 		controls.lean.restore(int(place.magnet))
 		controls._draw()
+	if place.has("finger_amount"):
+		var finger: Node = game.equipment.get_equipment("finger_drive")
+		finger.amount = float(place.finger_amount)
+		finger.show_motion()
 	if place.get("shelved",false):
 		var error: String = _walk._sent_home(at.step.owner)
 		if not error.is_empty():return error
 		await physics_frame
-		if not game.equipment.get_equipment("eye_drive").stored():return "No eye on the shelf"
+		if not game.equipment.get_equipment(game.runtime.definition(at.step.owner).drive).stored():return "No build on the shelf"
 	if place.get("hung",false):
 		var owner := str(at.step.owner)
 		var error: String = game.automation.suspend_at_station(owner,game.runtime.definition(owner).only_station)
