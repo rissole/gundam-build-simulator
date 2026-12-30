@@ -367,14 +367,25 @@ func _draws(node: Node3D, point: Vector3, entry: Dictionary) -> bool:
 		var allowed: Array=entry.get("allowed",[])
 		var through: bool=entry.get("allow_body_hit",false)
 		if not game.targeting.can_see(point,allowed,through):
+			# A hidden grip can identify the offered turn. Its stroke
+			# and stop must still wait for a clear view.
+			var stands: Node=game.equipment.get_equipment("work_stands")
+			var turn: Dictionary=stands.offer() if stands!=null else {}
+			var turning: bool=turn.get("owner")==entry.on_build and turn.get("sid")==entry.action and not turn.connection
 			if guide.visible_controls.has(node):
-				game.camera.global_transform=was
-				return false
+				if not turning or not _turns_up(stands,entry,point) or entry.controller.get_children().any(func(child):return child.has_method("stroke_access") and child.visible):
+					game.camera.global_transform=was
+					return false
+			var clear:=false
 			for eye in _stands(point):
 				if not game.targeting.can_see(point,allowed,through,.065,eye):continue
 				_eye(eye,point)
 				guide.update()
+				clear=true
 				break
+			if not clear:
+				game.camera.global_transform=was
+				return false
 	var i: int=guide.visible_controls.find(node)
 	var drawn: bool=i>=0 and guide.outlines[i].focused==node and place.Marker.bounds_of(node) is AABB
 	game.camera.global_transform=was
