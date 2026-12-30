@@ -7,9 +7,10 @@ BEARING = "chest_bearing"
 GOALS = {
     "snap": "Snap the spring ring into the rim groove.",
     "liners": "Turn the cup mouth up. Press in the crown button and lay in the four liners.",
+    "ports": "Screw in the holder, nipple and sensor. Turn the lock nut.",
 }
 FIRST = {"liners": "mouth_up"}
-LAST = {}
+LAST = {"ports": "lock_sensor", }
 
 
 def on_stand(chest, joint, steps):
@@ -42,6 +43,10 @@ def on_stand(chest, joint, steps):
                             requires=before, fitting_only=True, collision_shapes=[])
                 way = chest["ways"][uid][-1]
                 slot["way"] = way
+                if name == "ports":
+                    slot["target_offset"] = [round(.38*v, 6) for v in way]
+                if kind == "n-10":
+                    mechanism["moving"].append(uid)
                 if name == "snap":
                     # Grasp the near edge of the split ring, clear of the empty bore.
                     slot["target_offset"] = [0, 0, -.36]

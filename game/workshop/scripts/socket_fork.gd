@@ -14,8 +14,8 @@ const LABELS = {"clamp":"Close the fork clamps","inner":"Tighten the inner race"
 	"spin":"Spin the turning plate","stops":"Swing between the stops","carrier_up":"Turn the carrier side up",
 	"walk":"Turn the carrier","secure":"Bolt the tongue head to the stand","hub_up":"Turn the arm side up",
 	"push":"Push the turning plate","swing":"Hold the release and swing","cup_up":"Turn the saddle to the side",
-	"mouth_up":"Turn the cup mouth up"}
-const PART = {"inner":"CH-807","feed":"CH-808","pump":"G-01","bolts":"CH-827-R","spin":"CH-827-R","stops":"CH-827-R",
+	"mouth_up":"Turn the cup mouth up","lock_sensor":"Turn the lock nut"}
+const PART = {"lock_sensor":"N-10","inner":"CH-807","feed":"CH-808","pump":"G-01","bolts":"CH-827-R","spin":"CH-827-R","stops":"CH-827-R",
 	"walk":"CH-818","push":"CH-827-R","swing":"CH-497"}
 const VERB = {"clamp":"Clamp","inner":"Tighten","feed":"Feed","pump":"Pump","bolts":"Tighten","spin":"Spin","stops":"Swing",
 	"walk":"Turn","secure":"Bolt","push":"Push","swing":"Press"}
@@ -92,6 +92,10 @@ func _angle() -> float:
 
 func _pose(sid: String) -> Transform3D:
 	var at: Transform3D = game.runtime.local_slot_pose(ID,sid,false)
+	if sid.begins_with("N-10__"):
+		var left := 0.0 if _done("lock_sensor") else 1.0-stroke
+		var axis := AssemblyRuntime.vec(game.model.slot_definition(ID,sid).way).normalized()
+		return Transform3D(Basis(axis,TAU*left)*at.basis,at.origin+axis*.008*left)
 	var angle := _angle()
 	if sid.begins_with("CH-810") or sid.begins_with("CH-809"):
 		angle = floorf(stroke*24)*TAU/24 if _next()=="feed" else .5*angle
@@ -192,7 +196,7 @@ func controls() -> Array[Dictionary]:
 				break
 		if node==null:return result
 		point = node.global_transform*node.mesh.get_aabb().get_center()
-		if key!="swing" and key!="pump":point += body.global_basis.y*(.295 if key=="walk" else .205)
+		if key not in ["swing","pump","lock_sensor"]:point += body.global_basis.y*(.295 if key=="walk" else .205)
 	result.append(control_entry(node,key,title,.07,{"input":"drag","drag_verb":VERB.get(key,"Circle"),"on_work":true,
 		"on_build":ID,"outline":true,"point":point,"allowed":[body,fixed,game.runtime.node(MOTOR)]}))
 	return result
@@ -238,6 +242,8 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 	if action in WHEEL:
 		stroke = clampf(stroke+RigControls.circle_travel(gesture,motion)/(TAU*(1.75 if action=="cup_up" else 3.0)),0,1)
 		if is_equal_approx(stroke,1.0):stroke = 1.0
+	elif action=="lock_sensor":
+		stroke = clampf(stroke+RigControls.circle_travel(gesture,motion)/TAU,0,1)
 	elif action in ["swing","stops"]:
 		# Push to the far stop, then pull back. Backtracking before
 		# the stop gives back the same travel.

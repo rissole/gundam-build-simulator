@@ -1,6 +1,7 @@
 ROUTINE = (
     'chest_liners_input_test',
     'chest_spring_input_test',
+    'chest_ports_input_test',
     'chest_cup_box_input_test',
     'chest_cup_bolts_input_test',
     'chest_cup_cable_input_test',
@@ -129,6 +130,7 @@ ROUTINE_FRAME = (
 STAGED = {
     'chest_liners_input_test': 'chest_bearing',
     'chest_spring_input_test': 'chest_bearing',
+    'chest_ports_input_test': 'chest_bearing',
     'chest_cup_box_input_test': 'chest_cup',
     'chest_cup_bolts_input_test': 'chest_cup',
     'chest_cup_cable_input_test': 'chest_cup',
