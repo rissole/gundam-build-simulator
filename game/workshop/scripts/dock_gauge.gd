@@ -1,7 +1,7 @@
 extends WorkshopEquipment
 ## The gauging disc is supported under its rim at the open rear of the dock.
 ## A dry pass locates the rails laterally before the screws can be torqued.
-const Button=preload("res://scripts/equipment_button.gd")
+const GripButton=preload("res://scripts/equipment_button.gd")
 const Shutter=preload("res://scripts/dock_shutter.gd")
 const Nut=preload("res://scripts/nut_wind.gd")
 const BASE="chest_base"
@@ -9,7 +9,7 @@ const NOSE="dock_nose"
 # Positions of the front face of the disc. The three stops leave the
 # corresponding pair of chair screws clear on both sides.
 const STOPS=[1.28,-.53,-.34,.66,1.12,1.28]
-var order: Array[String]=["push"]
+var order: Array[String]=commands()
 var screws: Dictionary={}
 var index:=0
 var progress:=0.0
@@ -23,18 +23,25 @@ var dirty:=true
 var current: String:
 	get:return order[index] if index<order.size() else ""
 
+static func commands() -> Array[String]:
+	var actions: Array[String]=["push"]
+	for i in 4:
+		for j in 4:actions.append("tighten_"+str(actions.size()-1))
+		actions.append("back_"+str(i))
+	return actions
+
 func setup(workshop: Node) -> void:
 	game=workshop
 	equipment_id="dock_gauge"
 	nut=Nut.new(game)
 	visible=false
 	if not game.model.assemblies.has(NOSE):return
-	for i in 4:
-		for j in 4:order.append("tighten_"+str(order.size()-1))
-		order.append("back_"+str(i))
 	for sid in game.runtime.definition(BASE).slots:
 		var spec: Dictionary=game.model.slot_definition(BASE,sid)
-		if spec.has("gauge_order"):screws[order[int(spec.gauge_order)+1]]=sid
+		if spec.has("gauge_order"):
+			var command:=order[int(spec.gauge_order)+1]
+			screws[command]=sid
+			game.runtime.mounted_poses[BASE+"."+sid]=screw_pose.bind(command)
 	add_child(carriage)
 	# Ground steel disc, keys, short pilot nose and a hollow pull handle.
 	cylinder(carriage,.42,.06,.03,"667178")
@@ -96,6 +103,12 @@ func depth() -> float:
 	var frame:=1+int((index-1)/5.0)
 	return lerpf(STOPS[frame],STOPS[frame+1],progress if current.begins_with("back") else 0.0)
 
+# A hand-started screw stands proud from the moment it is fitted.
+func screw_pose(cmd: String) -> Transform3D:
+	var rest: Transform3D=game.runtime.local_slot_pose(BASE,screws[cmd],false)
+	var left:=0.0 if order.find(cmd)<index else 1.0-progress if cmd==current else 1.0
+	return rest*Transform3D(Basis(Vector3.UP,TAU*left),Vector3.UP*.004*left)
+
 func refresh() -> void:
 	if not dirty or handle==null:return
 	dirty=false
@@ -119,12 +132,13 @@ func refresh() -> void:
 		var sid: String=screws[cmd]
 		var part:=_screw(sid)
 		if part==null:continue
-		var rest: Transform3D=game.runtime.local_slot_pose(BASE,sid,false)
-		var left:=0.0 if order.find(cmd)<index else 1.0-progress if cmd==current else 1.0
-		part.transform=rest*Transform3D(Basis(Vector3.UP,TAU*left),Vector3.UP*.004*left)
+		part.transform=screw_pose(cmd)
 	base.set_meta("visual_revision",int(base.get_meta("visual_revision",0))+1)
 
-func physics(_delta: float) -> void:refresh()
+func physics(_delta: float) -> void:
+	refresh()
+	if visible and not in_dock():
+		global_transform=game.runtime.frame_transform(BASE)*Transform3D(Basis.IDENTITY,Vector3(0,11.95,0))
 
 func controls() -> Array[Dictionary]:
 	refresh()
@@ -133,7 +147,7 @@ func controls() -> Array[Dictionary]:
 	var turning:=screws.has(current)
 	var part:=_screw(screws[current]) if turning else handle
 	if part==null:return result
-	Button.set_hold_handler(part,hold.bind(current))
+	GripButton.set_hold_handler(part,hold.bind(current))
 	var verb:="Tighten" if turning else "Pull back" if caught or current!="push" else "Push"
 	var title: String=game.components.title(game.model.slot_definition(BASE,screws[current]).accepts) if turning else "Round gauge"
 	var spot: Vector3=part.global_position
@@ -143,6 +157,7 @@ func controls() -> Array[Dictionary]:
 
 func action_error(action: String) -> String:
 	if not visible or action!=current:return Refusal.FITTED
+	if not game.equipment.get_equipment("chest_lift").manual_state().raised:return "Raise the chest lift"
 	return Refusal.HANDS_FULL if game.model.hands_occupied() else ""
 
 func drag(_action: String,motion: Vector2,_reset:=false) -> void:

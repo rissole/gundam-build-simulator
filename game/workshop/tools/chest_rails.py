@@ -12,12 +12,12 @@ def build(chest, slots, manual, steps, built, gate, builds):
     kinds = {i["instance_id"]:i["kind"] for i in chest["items"]}
     definitions = {BASE:dict(slots=slots, manual=manual)}
     chapter, used = [], []
-    context = {BASE:list(built["caged"])}
+    context = {BASE:[u for p in ("shoes","cradles","bows","rods","tubes","ring","bosses","seal","hang") for u in rows[p]]}
     def bench(owner, label, root, station, rotation):
         definitions[owner] = dict(title=label, carry_class="two_hand", interaction="components",
             root_slot=root, frame_source=root, work_locations=["station"], only_station=station,
             bench_span=station.endswith("_span"), render_groups=True,
-            station_hold=dict(rotation_degrees=rotation, position=[0,0,0]), handling=dict(distance=1.1),
+            station_hold=dict(rotation_degrees=rotation, position=[0,0,0], turns=not station.endswith("_span")), handling=dict(distance=1.1),
             slots={}, manual=[], milestones={"ready":[]})
         builds.append(dict(id=owner,definition=owner,label=label,base=root,home=[0]*3,
                            home_rotation_degrees=[0]*3,home_shelf=True,home_forward=0))
@@ -102,7 +102,7 @@ def build(chest, slots, manual, steps, built, gate, builds):
          [[block],contacts[:4],contacts[4:8],contacts[8:10],contacts[10:]])
     for uid in contacts[:8]:definitions[NOSE]["slots"][uid]["render"]="separate"
     spring,sleeve,eye,*rest=rows["cam"]
-    shutter=page(NOSE,"Shutter","Fit the spring, sleeve and shutter. Drive the pins, close the hub and push the shutter.",
+    shutter=page(NOSE,"Shutter","Fit the spring, sleeve and shutter. Drive the pins and close the hub. Turn the socket back and push the shutter.",
                  [[spring],[sleeve],[eye],rest[:3],[rest[3]],[rest[4]],rest[5:]],rows["contact"])
     for uid in [spring,eye,*rest[:3],*rows["contact"][-4:]]:definitions[NOSE]["slots"][uid]["render"]="separate"
     definitions[NOSE]["hand_moves"]=dict(test_shutter=dict(sid=eye,action="press",label="Push the shutter"))
@@ -110,7 +110,11 @@ def build(chest, slots, manual, steps, built, gate, builds):
     shutter["objectives"].append(dict(op="operate",machine="seat_work",command="test_shutter",completed_by=pushed))
     shutter["completed_by"]["all"].append(pushed)
     arms=page(BASE,"Nose arms","Bolt the four nose arms to the front frame.",[rows["arms"][:4],rows["arms"][4:]],rows["railin"],(.5,.4,-1))
-    for uid in rows["arms"][4:]:
+    # The two heads are only 29 mm apart. Seat one before aiming at its neighbour.
+    screws=arms["objectives"].pop()["slots"]
+    assert screws==rows["arms"][4:]
+    for uid in screws:
+        arms["objectives"].append(dict(op="fit",slots=[uid]))
         spec=slots[uid]
         hand(spec,"wind","Tighten",[0,1,0],.032,.5 if uid==rows["arms"][4] else .375,.01)
         spec["target_offset"]=[0,.009,0]
@@ -131,7 +135,7 @@ def build(chest, slots, manual, steps, built, gate, builds):
         chapter.append([BASE,len(manual)])
         manual.append(dict(title=title,goal=goal,view="components",slots=[],objectives=actions,
             completed_by={"all":[a["completed_by"] for a in actions]},
-            diagram_views=[dict(title=title,sources=rows["rails"]+rows["cam"],context=built["caged"][:34],
+            diagram_views=[dict(title=title,sources=rows["rails"]+rows["cam"],context=rows["ring"]+rows["chairs"],
                 offsets={},direction=[.4,.6,1],up=[0,1,0],context_padding=.08)]))
     test("The round gauge","Push the gauge from behind. Ease the gauge back where the keys drag and push through.",["push"])
     # Tighten the four bolts on the nose, then a pair per rail at each cross frame.

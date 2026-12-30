@@ -16,7 +16,7 @@ static var DATA: Dictionary = _read()
 ## Every stage name, in build order.
 static var ALL: Array = DATA.stages.map(func(s):return str(s.id))
 ## Keep the unfinished top addressable by name until page 58 lands.
-static var PICKER: Array = ALL.filter(func(id):return id not in ["head_arms","chest_dock_rails"])
+static var PICKER: Array = ALL.filter(func(id):return id!="head_arms")
 ## The orientation room comes first; it leaves through the hangar's west wall.
 static var ORIENTATION_STAGES: Array = DATA.stages.filter(func(s):return s.group=="orientation").map(func(s):return str(s.id))
 ## The left foot is built before the robot structure's first stage.

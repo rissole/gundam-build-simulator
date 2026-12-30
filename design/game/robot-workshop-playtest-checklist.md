@@ -788,6 +788,26 @@ Review changes
 - Send it down · “Lower the lift: the floor over your head becomes the one you stand on.” → “Lower the chest floor into the pit.”
 - New prompts include “Step clear of the chest base.”, “Look for the part on its shelf.”, “Load the part on the parts trolley.”, “Unhook the ….”, “Unhook the … first.” and “Pump the … clear, or unhook it.” (previously “Pump the … off the floor, or unhook it.”)
 
+## Core dock rails — 2026-12-31
+
+**Load** "Core dock rails" (`./play.command -- --stage=chest_dock_rails`). Player feedback is open.
+
+- [ ] **Go to** CORE DOCK RAILS · STEP 1 OF 11, "Rail chairs" as soon as the stage loads. **Judge** Can you find the three seats on each side of the cage?
+- [ ] **Go to** CORE DOCK RAILS · STEP 2 OF 11, "Narrow rail". **Judge** Can you turn the rail to reach the lip screws?
+- [ ] **Go to** CORE DOCK RAILS · STEP 3 OF 11, "Wide rail". **Judge** Does fitting pairs of screws make the second rail feel quicker?
+- [ ] **Go to** CORE DOCK RAILS · STEP 4 OF 11, "Rails in". **Judge** Can you see the leading end enter the chairs from behind?
+- [ ] **Go to** CORE DOCK RAILS · STEP 5 OF 11, "Contacts". **Judge** Can you tell which way the copper pins face?
+- [ ] **Go to** CORE DOCK RAILS · STEP 6 OF 11, "Shutter". **Judge** Can you see the four tips appear and disappear when you release the shutter?
+- [ ] **Go to** CORE DOCK RAILS · STEP 7 OF 11, "Nose arms". **Judge** Can you see the screw heads from in front of the lift?
+- [ ] **Go to** CORE DOCK RAILS · STEP 8 OF 11, "Nose socket". **Judge** Does the socket settle visibly between all four arms?
+- [ ] **Go to** CORE DOCK RAILS · STEP 9 OF 11, "The round gauge". **Judge** When the gauge drags, is it clear how to free the keys?
+- [ ] **Go to** CORE DOCK RAILS · STEP 10 OF 11, "Tighten by the gauge". **Judge** Can you tell which screws to tighten at each stop?
+- [ ] **Go to** CORE DOCK RAILS · STEP 11 OF 11, "Wear strips". **Judge** Do the bronze strips cover the rail screws all the way to the stops?
+
+New picker text includes “Core dock rails” and “Build the rails and nose socket. Align the rails with the round gauge.” The new titles above and step instructions come from `tools/chest_rails.py`. New part cards follow the parts list. New prompts and refusals include “Push the shutter”, “Round gauge”, “Pull back”, “Push the gauge”, “Draw the gauge back”, “Tighten the screw”, “Slide the rail in”, “Tighten the arm screws”, “Pull the round gauge out first” and “Slide the strips in”.
+
+Picture slots for review cover the rails in place, the shutter released and pressed, the gauge binding and seated, and the finished strips.
+
 ## Core dock cage — 2026-12-31
 
 **Load** "Core dock cage" (`./play.command -- --stage=chest_dock_cage`). Player feedback is open.
