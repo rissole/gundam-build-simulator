@@ -32,10 +32,12 @@ PAGES = {
            ("First side plate", [["CH-367-R__001"], screws(29, 45), ["L-12016__CH003", "L-12016__CH004"]], "Hold the side plate against the box with the floor hoist and screw it on. Close its eyes' holes with the plugs.", SIDE),
            ("Second side plate", [["CH-367-L__001"], screws(30, 45), ["L-12016__CH001", "L-12016__CH002"]], "Hold the other side plate against the box, screw it on and plug its holes.", [-1, .6, .7]),
            ("Underside cover", [["CH-371__001"], ["OR-400__CH001"]], "Push the cover up into the bottom plate, turn it a quarter and press its seal in.", UNDER),
-           ("Spoke's top", [["CH-375__001"], ["H-08060__CH005", "H-08060__CH006"], ["CH-372__001"]], "Set the yellow key into the front of the spoke, screw it on and press the rubber bush into the bore.", [.5, .7, -1]),
+           ("Spoke's top", [["CH-375__001"], ["H-08060__CH001", "H-08060__CH002"], ["CH-372__001"]], "Set the yellow key into the front of the spoke, screw it on and press the rubber bush into the bore.", [.5, .7, -1]),
            ("Window", [["OR-280__CH001"], ["CH-373__001"], [f"H-08030__CH{n:03d}" for n in range(1, 5)]], "Close the rear plate's window: seal, cover and four screws.", REAR)]}
 # The game's stages: their chapter and the pages of each build in it.
 STAGES = {"chest_neck": ("Neck box", {GEAR: (0, 1), NEST: (0, 7), NECK: (0, 3)}), "chest_neck_walls": ("Neck walls", {NECK: (3, 9)})}
+# The design's pages that come after the finished neck: its foot, and both on the chest.
+LATE = ("foot", "carry", "land", "footup", "strap")
 BOXED = "boxed"    # the milestone of the neck's own pages of the first
 # The chest's frame has its middle over the feet; each build's own frame is on its underside, and stands here in the hall.
 FRAMES = {GEAR: [0, 0, 0], NEST: [0, 14.875, 0], NECK: [0, 14.8495, 0]}
@@ -118,6 +120,9 @@ def seat(chest, uid, build):
 
 def build(chest, trip, ident):
     """`chest` with the gear in it."""
+    design = {row["page"]: row["slots"] for row in chest["order"] if row["sub"] == "neck"}
+    assert ident == GEAR or set(uids(ident)) <= {uid for page, row in design.items() if page not in LATE for uid in row}, "a page of the neck names a piece from another"
+    assert set(uids()) - set(uids(GEAR)) == {uid for page, row in design.items() if page not in LATE for uid in row}, "every piece of the neck once"
     items = {item["instance_id"]: item["kind"] for item in chest["items"]}
     shared = set(chest["shared_kinds"].values())
     task_of = {load: task for task, (load, *_) in CRANES.items()}
