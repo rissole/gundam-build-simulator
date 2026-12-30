@@ -224,7 +224,8 @@ class ChestParts(unittest.TestCase):
             self.assertCountEqual(whole["milestones"]["ready"], fitted)
             self.assertEqual((base["slots"][ident]["assembly"], base["slots"][ident]["milestone"]), (ident, "ready"))
             pieces += fitted
-        self.assertCountEqual(pieces, design["beam"] + design["bands"] + design["railbuild"])
+        ring = [u for page in self.data["order"] if page["sub"] == "dock" and page["page"] in ("ring","bosses","seal") for u in page["slots"]]
+        self.assertCountEqual(pieces, design["beam"] + design["bands"] + design["railbuild"] + ring)
 
     def mount_pieces(self, data):
         """The design's pieces of the four cockpit mounts that go together on the bench, sorted."""

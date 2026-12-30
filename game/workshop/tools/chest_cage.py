@@ -110,3 +110,98 @@ def build(chest, slots, manual, steps, built, gate, trip):
         shown += row["slots"]
     steps[STAGE] = [TITLE,chapter]
     built["caged"] = shown[len(built["cabled"]):]
+
+
+RING = "chest_dock_ring"
+MIDDLE = [0, 11.95, .99]
+WHOLE = dict(root="CH-157__001", frame=MIDDLE, title="Rear ring", over="hang_ring", land="hang",
+             rack="", bed="chest_ring_bed", task="", name="rear ring", short="ring")
+BENCH = {
+    "bosses": ("Drive the four bronze bosses in from the front.", [4]),
+    "seal": ("Press the bumpers into the rear face and the four seals into the groove.", [8,4]),
+    "ring": ("Raise the floor stands. Set the bottom quarter, both sides and the top on the bearer and screw the laps together.", [1,2,1,8]),
+}
+
+
+def bench(chest, trip, steps):
+    import chest_beam
+    design = {p["page"]:p for p in chest["order"] if p["sub"]=="dock"}
+    pages = [(design[name]["title"], lots, goal, ([.4,.5,1],[0,1,0])) for name in ("ring","bosses","seal") if name in design for goal,lots in [BENCH[name]]]
+    pieces = [uid for name in ("ring","bosses","seal") if name in design for uid in design[name]["slots"]]
+    # The bottom flat bears on the crossbar, the sides on its laps.
+    pieces[:4] = [pieces[3],pieces[0],pieces[1],pieces[2]]
+    ring = chest_beam.on_stands(chest,trip,dict(id=RING,root="",title=WHOLE["title"],pages=pages,
+                                              pieces=pieces,first=chest_beam.RAISE,aims={}))
+    ring["slots"][pieces[3]]["requires"] = pieces[1:3]
+    for uid in pieces[4:12]:ring["slots"][uid]["requires"] = pieces[:4]
+    for page in ring["manual"]:
+        rows = []
+        for obj in page["objectives"]:
+            if obj["op"] != "fit":
+                rows.append(obj)
+                continue
+            for uid in obj["slots"]:
+                slot = ring["slots"][uid]
+                part = slot["accepts"]
+                if part=="h-10060":
+                    hand(slot,"wind","Tighten",[0,1,0],.04,.5,.009)
+                elif part=="ch-159":
+                    hand(slot,"drive","Drive",[0,0,-1],.065,0,.018)
+                elif part in ("ch-160","ch-161"):
+                    hand(slot,"press","Press in",[0,0,1],.015,0,.012)
+                rows.append(dict(op="fit", slots=[uid]))
+                if "wind" in slot:
+                    rows.append(dict(op="operate",machine="thread_wind",command=slot["wind"]["command"],
+                                     completed_by=dict(machine="thread_wind",state={"wound:"+RING+"."+uid:True})))
+        page.update(objectives=rows,completed_by={"all":[dict(owner=RING,slot=u) for u in page["slots"]] +
+                    [o["completed_by"] for o in rows if o.get("machine")=="thread_wind"]})
+    steps[STAGE][1].extend([RING,n] for n in range(len(pages)))
+    return ring, pieces
+
+
+def flight(place, raised):
+    seat = [round(a+b,4) for a,b in zip(MIDDLE,raised)]
+    return dict(task=WHOLE["over"],title="Rear ring",load_uid=RING,owner=BASE,slot=RING,
+                held=True,secured="hang_ring_pinned",support=WHOLE["bed"],payload="assembly",source="chest_stands",
+                position=[place[0],1.43,place[2]],rotation=[0,0,0],seat=seat,seat_rotation=[0,0,0],
+                points={"ring_left":[-.50,0,.04],"ring_right":[.50,0,.04]},fork=1.05,drop=0)
+
+
+def hang(chest, slots, manual, steps, built, gate, trip, pieces):
+    task = WHOLE["over"]
+    slots[RING] = dict(assembly=RING, milestone="ready", label=WHOLE["title"],
+                       pose_source=WHOLE["root"], child_anchor_slot=WHOLE["root"],
+                       support_required=True, source_supports=["crane_rigging"],
+                       requires=built["caged"][-4:], requires_state=gate[0],
+                       state_refusal=gate[1], fitting_only=True)
+    built["hang_ring_pinned"] = [RING]
+    page = next((p for p in chest["order"] if p["sub"]=="dock" and p["page"]=="hang"),None)
+    if not page:return
+    uid_list = page["slots"]
+    flight = trip(task,RING)
+    release = flight.pop()
+    objectives = flight + [dict(op="fit",slots=uid_list[:4])]
+    required = [dict(owner=BASE,slot=RING),release["completed_by"]]
+    items = {item["instance_id"]:item["kind"] for item in chest["items"]}
+    for i,uid in enumerate(uid_list):
+        kind = items[uid]
+        slot = dict(accepts=kind, pose_source=uid, requires=[RING] if i<4 else uid_list[:4],
+                    requires_state=gate[0], state_refusal=gate[1], fitting_only=True)
+        slots[uid] = slot
+        required.append(dict(owner=BASE, slot=uid))
+        if i>=4:
+            slot["label"] = chest["parts"][kind]["title"]
+            hand(slot,"wind","Tighten",[0,1,0],.015,1 if i==4 else .75,.021)
+            done = dict(machine="thread_wind",state={"wound:"+BASE+"."+uid:True})
+            objectives.extend([dict(op="fit",slots=[uid]),dict(op="operate",machine="thread_wind",
+                               command="wind",completed_by=done)])
+            required.append(done)
+            built["hang_ring_pinned"].append(uid)
+    objectives.append(release)
+    steps[STAGE][1].append([BASE,len(manual)])
+    manual.append(dict(title=page["title"],goal="Crane the ring onto the rods. Fit the washers and tighten the nuts before releasing the magnets.",
+                       slots=[RING,*uid_list],view="components",objectives=objectives,
+                       machine_scope={"service_crane":{"task":task}},completed_by={"all":required},
+                       diagram_views=[dict(title=page["title"],sources=pieces+uid_list,context=list(built["caged"]),
+                                           offsets={},direction=[.6,.4,1],up=[0,1,0],context_padding=.08)]))
+    built["caged"] += [RING,*uid_list]

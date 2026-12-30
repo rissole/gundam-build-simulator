@@ -45,6 +45,16 @@ func run() -> void:
 				preload("res://scripts/build_stages.gd").new(game).supply_chest_height(chest_lift,"up")
 				await frames(4)
 				expect(chest_lift._at_stop(1),"raise the chest: "+chest_lift.blocked_reason)
+			elif row.get("machine","")=="chest_stands":
+				var stands: Node=game.equipment.get_equipment("chest_stands")
+				if not stands._up():
+					var pedal: Vector3=stands.pedal.global_position
+					await aim("pedal",pedal,pedal*Vector3(1,0,1)+Vector3(.65,.05,-.6))
+					driver.tap(KEY_E)
+					for tick in 180:
+						await frames(1)
+						if stands._up():break
+					expect(stands._up(),"raise the stands "+shown())
 			elif row.op == "fit":
 				for sid in row.slots:
 					current=page.slots.find(sid)

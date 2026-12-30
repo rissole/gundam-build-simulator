@@ -968,6 +968,25 @@ func supply_cables(count: int) -> void:
 		_fill("chest_base",step.definition.slots)
 		for sid in step.definition.slots:_equipment("thread_wind").supplied("chest_base",sid)
 
+func supply_cage(count: int) -> String:
+	if count==0:return ""
+	var chapter: Dictionary=game.manual_progress.chapters().filter(func(c):return c.id=="chest_dock_cage")[0]
+	supply_chest_height(_equipment("chest_lift"),"up")
+	var stands:=_equipment("chest_stands")
+	for step in chapter.steps.slice(0,count):
+		var owner: String=step.owner
+		if owner=="chest_dock_ring":stands.apply({"height":float(stands.data.rise)})
+		for sid in step.definition.slots:
+			if sid=="chest_dock_ring":
+				var error:=_flown_over(sid)
+				if not error.is_empty():return error
+			else:
+				_fill(owner,[sid])
+				if game.model.assemblies[owner].slots[sid].is_empty():return "Fit "+sid
+				_equipment("thread_wind").supplied(owner,sid)
+	game.model.changed.emit()
+	return ""
+
 func _dock_cables() -> String:
 	supply_cables(8)
 	return _chest_grown("cabled",true)
