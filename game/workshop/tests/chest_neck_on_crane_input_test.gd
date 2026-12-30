@@ -8,7 +8,7 @@ func _init() -> void:load_id="chest_neck"
 func named() -> String:return "CHEST_NECK_ON_CRANE_INPUT"
 func trip() -> String:return "neck_on"
 func holds() -> Array:return ["CH-368__001","CH-368__002","CH-368__003","CH-368__004"]
-func held_for() -> String:return "Fasten the neck box"
+func held_for() -> String:return "Fasten the neck"
 
 func before() -> void:
 	Staging.fill(game,"chest_foot")

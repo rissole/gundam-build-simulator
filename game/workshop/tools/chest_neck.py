@@ -201,7 +201,7 @@ def on_chest(chest, trip, before, gate, fitted):
         delivered = {"machine": "service_crane", "task": task, "phase": "delivered"}
         if load:
             anchor = uids(load)[0]
-            slots[load] = {"assembly": load, "milestone": "ready", "label": TITLES[load], "pose_source": anchor, "child_anchor_slot": anchor, "requires": list(before),
+            slots[load] = {"assembly": load, "milestone": "ready", "label": "Neck" if load == NECK else TITLES[load], "pose_source": anchor, "child_anchor_slot": anchor, "requires": list(before),
                            "support_required": True, "source_supports": ["crane_rigging"], **gate}
             objectives = [row for row in trip(task, load)]
             for row in objectives[:-1]:

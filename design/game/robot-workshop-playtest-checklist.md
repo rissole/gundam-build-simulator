@@ -770,7 +770,8 @@ All items: **Load** "Neck on" (`./play.command -- --stage=chest_neck_on`).
 - [ ] **Go to** STEP 3 OF 4, "Neck on". **Judge:** is the box going down over its foot the payoff it should be?
 
 New text, to object to in play: stage "Neck on"; the titles and goals of its four pages in `game/workshop/tools/chest_neck.py`; crane loads "Neck foot" and
-"Neck box"; the refusals "Fasten the neck foot" and "Fasten the neck box" (letting go too early) and "Crane the neck nest off" (the foot, too early).
+"Neck" (receiving label "Neck box" → "Neck"); the refusals "Fasten the neck foot" and "Fasten the neck box" → "Fasten the neck" (letting go too early) and "Crane the neck nest off" (the foot, too early).
+The chest lift uses the same fastening refusals and then "Release the magnets".
 
 ## Neck walls — 2026-12-30
 

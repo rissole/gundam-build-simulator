@@ -359,6 +359,11 @@ func _obstruction(run: int) -> String:
 
 func _in_the_way(run: int) -> String:
 	if _at_stop(run):return ""
+	# A seated load moves with the bed, even when the hook clears the sweep.
+	var crane := _crane()
+	if crane != null and crane.attached_count() > 0 and crane.config.spec.get("receiver_equipment") == equipment_id and crane._installed():
+		if not crane._seat_holds() and not crane.secured():return crane._retention_block(false)
+		return Refusal.crane(Refusal.MAGNETS_OFF)
 	if run < 0 and _base_at() == BED and not game.model.milestone(BASE,"floored"):return FINISH_FIRST
 	if run > 0 and _under_hook():return Refusal.crane(Refusal.RAISE_CRANE)
 	var hoist = game.equipment.get_equipment("floor_hoist")

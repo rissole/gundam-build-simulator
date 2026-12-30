@@ -31,6 +31,8 @@ func before() -> void:
 ## Seated, the crane keeps it.
 func on_magnets() -> void:
 	expect(ride.request("magnets")==held_for() and crane.attached_count()==crane.required_ends,"the crane keeps hold of it: %s"%ride.blocked_reason)
+	var lift: Node=game.equipment.get_equipment("chest_lift")
+	expect(lift.request("up")==held_for(),"the lift waits for fastening: "+lift.action_error("up"))
 	var level: Transform3D=game.assembly_node(load_id).global_transform
 	expect(level.basis.y.dot(Vector3.UP)>.9999,"it lies the right way up: %s"%level)
 	var path:="user://%s-%d.json"%[named().to_lower(),OS.get_process_id()]
@@ -43,6 +45,8 @@ func on_magnets() -> void:
 		await fasten(sid)
 		if str(game.model.assemblies[BASE].slots[sid]).is_empty():return
 		if sid!=holds().back():expect(ride.request("magnets")==held_for(),"not all in, the crane keeps hold: "+sid)
+	expect(lift.request("up")=="Release the magnets","even fastened the load stays with the crane")
+	expect(not crane.request("up").is_empty() and not crane.moving,"the crane cannot lift a fastened load")
 	await aboard()
 
 func aboard() -> void:
