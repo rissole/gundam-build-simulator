@@ -3,6 +3,8 @@ extends "res://tests/chest_frame_crane_input_test.gd"
 ## the finished nest from there onto the bottom plate beside it. The rest is supplied.
 var stops: Array = ["top_plate","neck_flange","neck_spoke","neck_nest"]
 
+var going:=""
+
 func named() -> String:return "CHEST_NECK_CRANE_INPUT"
 
 func run() -> void:
@@ -24,7 +26,11 @@ func run() -> void:
 	finish_as(named())
 
 func over(trip: String, onto: String) -> void:
+	going=trip
 	expect(crane.next_trip()==trip and crane._ready_error(trip).is_empty(),"the crane goes for it next: "+crane.next_trip()+" "+crane._ready_error(trip))
 	await seen(trip)
 	ends_clear([trip],"neck");ways_clear([trip],"neck")
 	if await ride_route(trip,ROUND_Z):expect(game.model.assemblies[onto].slots[crane.tasks[trip].load_uid]==crane.tasks[trip].load_uid,trip+" is in its place")
+
+## Beside the hole in its middle.
+func shown_at(body: Node3D) -> Vector3:return body.global_transform*Vector3(.3,0,0) if going=="neck_flange" else body.global_position

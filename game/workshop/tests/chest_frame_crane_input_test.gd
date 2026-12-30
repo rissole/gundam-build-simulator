@@ -17,7 +17,7 @@ func seen(trip: String) -> void:
 	var uid: String=crane.tasks[trip].load_uid;var body: Node3D=crane.load_body
 	expect(ride.marks.poses().size()==crane.required_ends,"%s has a glowing plate for each magnet: %d"%[uid,ride.marks.poses().size()])
 	crane._select_route(keep)
-	var at: Vector3=body.global_position;var from: Array=[]
+	var at: Vector3=shown_at(body);var from: Array=[]
 	for turn in 16:
 		var feet: Vector3=Vector3(at.x,.05,at.z)+Vector3.BACK.rotated(Vector3.UP,turn*TAU/16)*1.6
 		var stands:=PhysicsShapeQueryParameters3D.new();stands.shape=CapsuleShape3D.new();stands.shape.radius=.3;stands.shape.height=1.7;stands.collision_mask=PhysicsLayers.WORLD
@@ -28,6 +28,8 @@ func seen(trip: String) -> void:
 		var hit: Dictionary=space.intersect_ray(PhysicsRayQueryParameters3D.create(game.camera.global_position,at,0xFFFFFFFF,[game.player.get_rid()]))
 		if not hit.is_empty() and (hit.collider==body or body.is_ancestor_of(hit.collider)):from.append(turn)
 	expect(from.size()>=3,"it is in sight from the floor beside it: %d stands"%from.size())
+
+func shown_at(body: Node3D) -> Vector3:return body.global_position
 
 func fly(trip: String) -> void:
 	expect(crane.next_trip()==trip and crane._ready_error(trip).is_empty(),"the crane goes for it next: "+crane.next_trip()+" "+crane._ready_error(trip))

@@ -13,6 +13,8 @@ func run() -> void:
 	await frames(6)
 	Staging.fill(game,NEST,[NUT]);await frames(6)
 	var name:=NEST+"."+NUT;var after: String=manual[page].slots.back()
+	# As a hand leaves it: a supplied one is wound home already.
+	threads.home[name]=0.0;threads._draw(name);game.model.changed.emit();await frames(4)
 	var seat: Vector3=(game.assembly_node(NEST).global_transform*game.runtime.local_slot_pose(NEST,NUT,false)).origin
 	var piece: Node3D=threads._piece(name)
 	expect(absf(seat.y-piece.global_position.y-.05)<.002,"on the first thread it hangs .05 under its seat: %.3f"%(seat.y-piece.global_position.y))
