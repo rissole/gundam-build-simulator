@@ -109,4 +109,8 @@ def build(chest, chapters, builds, used):
              "Set the drive wheel on C. Tap the tyre on and screw the tooth ring to the shoulder.",
              [rear, tyre], (f"tap{n}", "CH-413", "Tap the tyre"), [ring], side(n, "w4"))
     rim(1)
+    def axle(n):
+        return (f"rim_{n}", (f"rock{n}", "CH-413", "Rock the wheel"), side(n, "w5", "w6"),
+                (f"spin{n}", "CH-413", "Turn the wheel"))
+    page("drive_1", "Turn it by hand", "Rock the wheel into mesh. Push the key and axle through, fit the washer, nut and rings, then turn the wheel.", *axle(1))
     return definitions
