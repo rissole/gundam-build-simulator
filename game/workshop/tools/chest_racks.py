@@ -262,8 +262,9 @@ def shoulder_row():
             plate["size"] = [x, z, y]
         out.append(plate)
     # Stand on the same two bearers as each shoulder plate, behind the plate.
-    out.append(place("CH-152", rack, "back", [[x, BED, 5.065] for x in (27.61, 28.87)],
-                     AS_BUILT, "bearers", bearers=[-.40, .40]))
+    if "CH-152" in parts():
+        out.append(place("CH-152", rack, "back", [[x, BED, 5.065] for x in (27.61, 28.87)],
+                         AS_BUILT, "bearers", bearers=[-.40, .40]))
     return out
 
 

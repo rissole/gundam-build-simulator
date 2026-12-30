@@ -102,6 +102,7 @@ STANDS = [-7.4, -10.3, 10.4]
 # With it lowered, 2.1 m further down.
 LOWERED = [-7.4, -12.4, 10.4]
 # Crane loads, in the order they go: task -> (piece, title, its support in the rack).
+CAGE = "CH-152" in chest_racks.parts()
 CRANES = {"side_beam_1": (ROOT_UID, "First side beam", "chest_beam_rack_1"),
           "side_beam_2": ("CH-101__002", "Second side beam", "chest_beam_rack_2"),
           "cross_beam_1": ("CH-102__001", "First cross beam", "chest_cross_rack_1"),
@@ -109,7 +110,7 @@ CRANES = {"side_beam_1": (ROOT_UID, "First side beam", "chest_beam_rack_1"),
           **{"spine_block_%d" % n: ("CH-131__%03d" % n, "%s spine block" % nth, "chest_spine_rack_%d" % n) for n, nth in enumerate(("First", "Second", "Third", "Fourth"), 1)},
           "spine_head_1": ("CH-132__001", "First spine head", "chest_head_rack_1"),
           "spine_head_2": ("CH-132__002", "Second spine head", "chest_head_rack_2"),
-          "front_floor": ("CH-127__001", "Front floor", "chest_floor_rack"), **chest_frame.CRANES, **chest_cage.CRANES}
+          "front_floor": ("CH-127__001", "Front floor", "chest_floor_rack"), **chest_frame.CRANES, **(chest_cage.CRANES if CAGE else {})}
 # The magnets' places on a piece's top, in its own frame (CP1-handoff.md, "Crane magnets of the
 # base"): on steel, the load's middle between them.
 POINTS = {"CH-101": {"beam_near": [0, .05, .68], "beam_far": [0, .05, -.68]},
@@ -117,7 +118,7 @@ POINTS = {"CH-101": {"beam_near": [0, .05, .68], "beam_far": [0, .05, -.68]},
           # The tie rod comes up between a block's two.
           "CH-131": {"block_front": [0, .165, -.08], "block_rear": [0, .165, .08]},
           "CH-132": {"head": [0, .3, 0]},
-          "CH-127": {"floor_front": [0, .02, .215], "floor_rear": [0, .02, -.215]}, **chest_frame.POINTS, **chest_cage.POINTS}
+          "CH-127": {"floor_front": [0, .02, .215], "floor_rear": [0, .02, -.215]}, **chest_frame.POINTS, **(chest_cage.POINTS if CAGE else {})}
 FLOWN = {number: chest_racks.lies(number) for number in POINTS}   # where they lie: [middle, turn]
 FLOWN_BEAM = chest_racks.lies("CH-221")
 
@@ -400,7 +401,8 @@ def document():
     built.update(sets)
     dock_pages = grow(chest_dock.SUB, chest_dock.PAGES, chest_dock.STAGES, list(onto), GATES["seals"])
     built["cabled"] = [uid for page in dock_pages.values() for uid in page]
-    chest_cage.build(chest, slots, manual, steps, built, GATES["kerb"], trip)
+    if CAGE:
+        chest_cage.build(chest, slots, manual, steps, built, GATES["kerb"], trip)
     used = [uid for uid in slots if uid in items and uid not in WHOLE and uid not in chest_neck.PAGES] + [uid for uid in mounts if uid not in slots] + [uid for uids in whole_pieces.values() for uid in uids] + chest_neck.uids()
     for uid in used:
         line = chest["sources"][uid].get("line")
@@ -449,7 +451,7 @@ def document():
     cranes[at:at] = flights
     cranes += chest_neck.cranes(chest) + chest_neck.flights(lambda at: [round(a + b, 4) for a, b in zip(at, LOWERED)])
     # These three loads enter below the floor from behind, in the last chapter.
-    for task in chest_cage.CRANES:
+    for task in chest_cage.CRANES if CAGE else ():
         cradle = next(c for c in cranes if c["task"] == task)
         cranes.remove(cradle)
         cradle.update(fork=2.10, drop=.12)
