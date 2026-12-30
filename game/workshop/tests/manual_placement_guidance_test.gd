@@ -117,7 +117,7 @@ class World extends Node3D:
 	var bins={}
 	var loose={}
 	var targeting: RefCounted
-	var equipment: RefCounted
+	var equipment: RefCounted = Registry.new()
 	func held_build() -> String:return held
 	func interactable_assembly(owner: String) -> bool:return owner=="frame"
 	func slot_pose(_owner: String,sid: String) -> Transform3D:return Transform3D(Basis.IDENTITY,Components.at(sid))
@@ -384,7 +384,7 @@ func put_back_first(cue) -> void:
 	expect("pin" in fetched(cue),"A build with no home free: the next part glows")
 	game.components.home=Transform3D(Basis.IDENTITY,Vector3(0,1,-9));cue.update()
 	expect(cue.placements()==[{"home":"arm","build":"arm"}] and fetched(cue)==["bolt"] and cue.assembly_ghost.visible and cue.assembly_ghost.global_position==Vector3(0,1,-9),"A build in the hands goes home first: %s %s"%[cue.placements(),fetched(cue)])
-	game.held="";game.model.assemblies.arm.location="loose";game.components.home=null;game.components.shelf=null;game.equipment=null
+	game.held="";game.model.assemblies.arm.location="loose";game.components.home=null;game.components.shelf=null;game.equipment=Registry.new()
 	game.manual_progress.definition.objectives=whole;cue.update()
 
 ## The kinds (or loose parts and builds) the trip fetches from, sorted.
@@ -402,7 +402,7 @@ func glowing(cue) -> Array:
 ## pocket kind and one hand part glow at once, the marker over the nearest.
 ## Here a bolt is a pocket part and the pin a hand part.
 func pickup_cue(cue) -> void:
-	game.targeting=null;game.equipment=null;game.builds={};game.held=""
+	game.targeting=null;game.equipment=Registry.new();game.builds={};game.held=""
 	game.manual_progress.current=0;game.components.uid=""
 	game.model.assemblies.frame.slots.bolt_a="";game.model.assemblies.frame.slots.bolt_b="";game.model.assemblies.frame.slots.pin=""
 	game.model.items={"b1":{"kind":"bolt","location":"bin"},"b2":{"kind":"bolt","location":"bin"},"p1":{"kind":"pin","location":"bin"}}
