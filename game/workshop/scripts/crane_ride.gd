@@ -1340,7 +1340,31 @@ func apply(data: Dictionary) -> void:
 	if data.has("hook"):hook = Codec.to_vector(data.hook);phase = "fly"
 	elif data.has("load"):
 		load_frame = Codec.to_pose(data.load)
-		phase = "lift" if data.has("lift") else "fly"
-		weight = float(data.get("lift",0))
+		weight = _saved_lift(data)
+		phase = "lift" if weight < 1 else "fly"
 	else:phase = ""
 	_configure_route()
+
+## The hanging pose is authoritative. Recover stale progress on the current
+## route, or keep the pose in free flight if the route no longer fits.
+func _saved_lift(data: Dictionary) -> float:
+	if not data.has("lift") or crane.station != "source":return 1.0
+	var through := _lift_through()
+	if through <= 1:return 1.0
+	var saved: Variant = data.lift
+	if (saved is float or saved is int) and saved >= 0 and saved < 1 and _lift_load(saved).is_equal_approx(load_frame):
+		return saved
+	for i in range(1,through):
+		var a: Transform3D = crane.route[i]
+		var b: Transform3D = crane.route[i+1]
+		var delta := b.origin-a.origin
+		var fraction := 0.0
+		if not delta.is_zero_approx():
+			fraction = (load_frame.origin-a.origin).dot(delta)/delta.length_squared()
+		else:
+			var start := a.basis.get_rotation_quaternion()
+			var angle := start.angle_to(b.basis.get_rotation_quaternion())
+			if angle > 0:fraction = start.angle_to(load_frame.basis.get_rotation_quaternion())/angle
+		var at := (i-1+clampf(fraction,0,1))/(through-1)
+		if _lift_load(at).is_equal_approx(load_frame):return at
+	return 1.0
