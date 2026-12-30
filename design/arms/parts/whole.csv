@@ -81,7 +81,7 @@ step,key,support,source_page,operation,control,where,release,pieces,kit_seconds,
 80,ring.15,mast 3,field,Motor poles,slot,bench,Six copper windings line the sleeve,13,138,AR-216*1 AR-218*6 AR-217*6
 81,ring.16,mast 3,rotor,Rotor,key,bench,"Red beside red, white beside white",11,105,AR-219*1 AR-220*1 AR-221*1 AR-222*8
 82,ring.17,mast 3,pinion,Roll pinion,lock,bench,Twenty teeth turn with the rotor,4,30,AR-224*1 AR-225*1 AR-226*1 L-10025*1
-83,ring.18,mast 3,spin,Spin the shaft,spin,mast,The drum spins inside the poles,0,12,
+83,ring.18,mast 3,spin,Spin the shaft,spin,bench,The drum spins inside the poles,0,12,
 84,ring.19,mast 3,lid,Top bearing,tie,bench,White line over white line,6,40,AR-215*1 AR-223*1 H-06436*4
 85,ring.20,mast 3,mesh,Mesh the drive,lower,mast,The pinion meets the big teeth,4,26,H-08030*4
 86,ring.21,mast 3,wire,Drive lead,plug,mast,The lead bends into the rear gland,1,15,AR-227*1

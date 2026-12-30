@@ -16,6 +16,18 @@ from glb_io import read
 
 
 class FingerParts(unittest.TestCase):
+    def test_ring_instructions(self):
+        with (DESIGN/"whole.csv").open() as source:
+            spin = list(csv.DictReader(source))[82]
+        book = json.loads((GAME/"assets/manual-chapters.json").read_text())["standalone"]["arm_ring"]
+        with self.subTest("cradle"):
+            self.assertEqual((spin["key"], spin["where"]), ("ring.18", "bench"))
+        with self.subTest("collar"):
+            self.assertEqual(book["pages"][9]["goal"],
+                             "Slide on the thrust ring. Crouch and tighten the eight collar screws.")
+        with self.subTest("flanks"):
+            self.assertNotIn("push with W to the stop", book["pages"][14]["goal"])
+
     def test_arm(self):
         data = json.loads((ASSETS/"rest/arm-rest.json").read_text())
         with (DESIGN/"whole-stock.csv").open() as f:

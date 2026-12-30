@@ -1,12 +1,12 @@
 extends "res://tests/arm_cart_input_test.gd"
 
-func prepare_ring(n := 0) -> void:
+func prepare_ring(n := 0, folder := "AL3") -> void:
 	game = await boot_workshop()
 	expect(await game.run_stage("arm_ring")=="","Roll ring stage")
 	driver = PlayerDriver.new(game)
 	mast = game.equipment.get_equipment("arm_mast")
 	var scratch := OS.get_environment("SWARM_SCRATCH")
-	game.save.path = (scratch+"/AL3/" if scratch!="" else "res://verification/")+"ring-%d.json"%OS.get_process_id()
+	game.save.path = (scratch+"/"+folder+"/" if scratch!="" else "res://verification/")+"ring-%d.json"%OS.get_process_id()
 	if n>0:
 		var s: Dictionary = mast.capture()
 		s.ring.step = n

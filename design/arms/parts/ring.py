@@ -347,7 +347,7 @@ BENCH = DRIVE-{"wire", "mesh"}
 # bearing goes onto the shaft before the head closes over it.
 
 def page(key, title, action, cue, view, kind="build", extra=0):
-    return Page(key, title, action, "bench" if key in BENCH or key == "index" else "mast",
+    return Page(key, title, action, "bench" if key in BENCH or key in ("index", "spin") else "mast",
                 cue, view, kind=kind, extra=extra)
 
 

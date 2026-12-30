@@ -47,7 +47,7 @@ pinion,Roll pinion,lock,bench,AR-224,Pinion key,1,43x8x8,steel,Turns the pinion 
 pinion,Roll pinion,lock,bench,AR-225,Roll pinion,1,131x131x43,hardened steel,Moves the large gear by twenty teeth per revolution,Parallel key and end washer,Over the key in the bench cradle,hand,hand,
 pinion,Roll pinion,lock,bench,AR-226,End washer,1,50x50x4,steel,Traps both key and pinion,Socket screw,Held by hand,hand,pocket,
 pinion,Roll pinion,lock,bench,L-10025,Screw M10×25 low,1,32x16x16,steel,Lock the washer against the shaft,M10 thread,"its thread, turned in by hand",torque wrench,pocket,
-spin,Spin the shaft,spin,mast,,,,,,,,,,,
+spin,Spin the shaft,spin,bench,,,,,,,,,,,
 lid,Top bearing,tie,bench,AR-215,Rotor bearing,1,64x64x18,steel,Guides the rotor,Pressed into the end plate,Held by the stepped bore,mallet,pocket,Sealed ball race
 lid,Top bearing,tie,bench,AR-223,Drive head,1,128x128x36,aluminium alloy,Closes the drive after the spin test,Four tie screws to the foot,On the sleeve in the bench cradle,hand,hand,
 lid,Top bearing,tie,bench,H-06436,Screw M6×436,4,442x9x9,steel,Clamp the stator between the end plates,M6 thread,"its thread, turned in by hand",torque wrench,pocket,

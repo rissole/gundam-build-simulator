@@ -199,6 +199,7 @@ func refresh() -> void:
 	guide.active = null
 	guide.operating = false
 	guide.goal.clear()
+	guide.Target.show_ready(guide.goal.material,false)
 	guide.arrows.clear()
 	guide.stand_here = null
 	guide.cue = "done" if step==END else ops[step].cue
@@ -325,7 +326,14 @@ func point(marker: Node) -> void:
 		return
 	var p: Vector3 = entry().point
 	var ready: bool = mast.game.target.get("action")=="ring" and (held or direct()) and mast.game.targeting.press_error()==""
-	if (ready or dragging) and not walking():
+	if walking():
+		var along := walk.socket(walk.angle).basis.z*(1.0 if step==72 else -1.0)
+		var way := Basis(along,Vector3.UP,along.cross(Vector3.UP))
+		var arrows := []
+		for i in [1,2,3]:
+			arrows.append({"node":guide.head,"pose":Transform3D(way,p+Vector3.UP*.12+along*i*.085)})
+		guide.arrows.show_parts(arrows,"walk")
+	elif ready or dragging:
 		var eye: Basis = mast.game.camera.global_basis
 		var axis := direction()
 		var along := eye.x*axis.x-eye.y*axis.y

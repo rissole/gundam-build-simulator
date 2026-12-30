@@ -6541,6 +6541,18 @@ Load **Arm bone** (`./play.command -- --stage=arm_bone`), chapter **Arm bone**. 
 | STEP 50 OF 63 · Bearing block | Fit the block. Swap the bare block for a finished motor or press in the bearings. | Is the choice to swap still clear at the last block? |
 | STEP 63 OF 63 · 260° motor | Hang the fixed eye. Pull the rings and pin, swing the rod eye in and refit the hardware. | Does the low step give a clear view of the rear eye? |
 
+## RVR1 · Roll ring
+
+Load **Roll ring** (`./play.command -- --stage=arm_ring`). Chapter **Roll ring**.
+
+- [ ] STEP 10 OF 28 · Lower collar. Does crouching reveal the screw heads?
+- [ ] STEP 15 OF 28 · Walk the ring. Does the indicated key match your stance on either side of the grip?
+- [ ] STEP 16 OF 28 · Stow the bar. Can you walk away from the grip on both sides?
+
+Step 10 changes “secure the collar with eight screws” → “Crouch and tighten the eight collar screws.”
+Step 15 changes fixed W then S → walk to the stop, release the peg and walk back.
+The prompt shows W Push or S Pull for the current side. The tray order stays fixed.
+
 ## AL3 · Roll ring
 
 Load **Roll ring** (`./play.command -- --stage=arm_ring`). Chapter **Roll ring**.
