@@ -11,7 +11,10 @@ var connected=false
 var buttons: Array[Dictionary]=[]
 ## The buttons' box behind the chest, there only while they can move the core: it hangs on nothing.
 var panel: Node3D
-var bolt_nodes: Array[Node3D]=[]
+# In the same order as the guide commands. The repeated quarters
+# share the near quarter's local slot ids.
+const QUARTERS := ["core_hinge_quarter","core_quarter_near","core_quarter_bottom","core_quarter_top"]
+
 var connection_nodes: Dictionary={}
 var bridge: Node3D
 var bridge_shapes: Array[Dictionary]=[]
@@ -30,10 +33,6 @@ func setup(workshop: Node3D, definition: Dictionary) -> void:
 	for i in range(3):
 		var node=game.box(panel,Vector3(0,.11-i*.11,.08),Vector3(.16,.08,.06),game.material(Color("e8b46b")))
 		buttons.append(control_entry(node,["advance","stop","return"][i],["Core guide: Next","Core guide: Stop","Core guide: Back"][i],.09))
-	for entry in spec.bolts:
-		var node=game._mesh(entry.source);game.runtime.node(spec.uid).add_child(node);node.transform=game.source[entry.source].transform
-		game.box(node,Vector3(0,0,.012),Vector3(.019,.004,.003),game.material(Color("263a43")))
-		bolt_nodes.append(node)
 	for key in ["connection","isolation"]:
 		connection_nodes[key]=game.box(game.runtime.node(spec.owner),AssemblyRuntime.vec(spec[key]),Vector3(.10,.10,.06),game.material(Color("e8b46b")))
 	bridge=Node3D.new();bridge.name="CraneBridge";add_child(bridge);RigKit.add(bridge,"core_bridge","Bridge")
@@ -108,12 +107,21 @@ func depart() -> void:
 		active=false
 		_sync_claims()
 
+func _bolt(i: int) -> MeshInstance3D:
+	var owner: String = QUARTERS[i]
+	var sid := "PC-H16-CAPTIVE__C003" if i==0 else "PC-H16-CAPTIVE__C001"
+	return game.equipment.get_equipment("core_controls")._part(owner,sid) as MeshInstance3D
+
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary]=[]
 	for entry in buttons:
 		if not panel.visible:break
 		var control=entry.duplicate();control.point=control.node.global_position;result.append(control)
-	for i in range(4):result.append(control_entry(bolt_nodes[i],"bolt:"+str(i),"Core: "+("Loosen" if bolts[i] else "Fasten")+" bolt",.065,{"point":bolt_nodes[i].global_position}))
+	if _record().parent==spec.owner:
+		for i in 4:
+			var bolt := _bolt(i)
+			if bolt:
+				result.append(control_entry(bolt,"bolt:"+str(i),"Core: "+("Loosen" if bolts[i] else "Fasten")+" bolt",.065,{"point":bolt.to_global(Vector3(0,.045,0)),"allowed":[game.runtime.node(QUARTERS[i])],"allow_body_hit":true}))
 	for key in connection_nodes:result.append(control_entry(connection_nodes[key],key,"Core: Connect rear plug" if key=="connection" else "Core: Disconnect rear plug",.08,{"point":connection_nodes[key].global_position}))
 	return result
 
@@ -269,8 +277,10 @@ func transport_shapes() -> Array[Dictionary]:
 	if has_point(spec.aft_point):result.append_array(yoke_shapes)
 	return result
 func motion_error(from: float,to: float) -> String:
-	var shapes: Array[Dictionary]=[];var body=game.runtime.node(spec.uid)
-	Sweep.collect_shapes(body,body.global_transform.affine_inverse(),shapes);shapes.append_array(transport_shapes())
+	var body=game.runtime.node(spec.uid)
+	var shapes: Array[Dictionary] = []
+	Sweep.collect_shapes(body,body.global_transform.affine_inverse(),shapes)
+	shapes.append_array(transport_shapes())
 	var ignored: Array[RID]=game.leg_layout.blockout.rids_for_groups(["crane_bridge"]);Sweep.collect_rids(body,ignored)
 	var groups: Array=[{"shapes":shapes,"margin":0.0001,"error":Refusal.IN_THE_WAY},{"shapes_at":func(frame: Transform3D,_p: float)->Array:return rig_solids(frame,rig),"margin":.001,"error":Refusal.IN_THE_WAY}]
 	_with_platform(groups,ignored,func(frame: Transform3D,_p: float)->Transform3D:return beam_pose(frame,rig))
@@ -349,9 +359,8 @@ func _pose() -> void:
 	if active and _record().parent.is_empty():
 		var body: CollisionObject3D=game.runtime.node(spec.uid);body.global_transform=load_pose();body.force_update_transform()
 		PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,body.global_transform)
-	for i in range(4):
-		bolt_nodes[i].rotation.z=PI/2 if bolts[i] else 0
-		bolt_nodes[i].material_override=game.material(Color("7cc7a7") if bolts[i] else Color("e8b46b"))
+	if game.equipment!=null and game.equipment.get_equipment("core_controls")!=null:
+		game.equipment.get_equipment("core_controls")._queue()
 	if panel!=null:panel.visible=active and not bolts.any(func(value):return value)
 	if _crane()!=null:_crane()._refresh()
 	refresh_rig()

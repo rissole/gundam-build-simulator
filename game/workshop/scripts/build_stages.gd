@@ -111,7 +111,7 @@ func stage_errors(stage: String) -> Array[String]:
 			for build in HIP_BUILDS:
 				var root: String=game.runtime.definition(build).get("root_slot","")
 				_need(errors,game.model.assemblies[build].slots.keys().all(func(sid):return sid==root or game.model.assemblies[build].slots[sid].is_empty()),"Fresh "+build+" must have no construction supplied.")
-			for pair in [["right_foot","right_foot_store"],["chest","chest_store"],["core","core_store"],["backpack","backpack_store"],["arm_cassette","cassette_park"],["left_arm","arm_cassette"],["right_arm","right_arm_store"],["left_leg","leg_holder"],["right_leg","leg_queue_right"],["sole_pallet","foot_rig_pallet"]]:_location(errors,pair[0],"support:"+pair[1])
+			for pair in [["right_foot","right_foot_store"],["chest","chest_store"],["backpack","backpack_store"],["arm_cassette","cassette_park"],["left_arm","arm_cassette"],["right_arm","right_arm_store"],["left_leg","leg_holder"],["right_leg","leg_queue_right"],["sole_pallet","foot_rig_pallet"]]:_location(errors,pair[0],"support:"+pair[1])
 			for owner in ["left_leg","right_leg","pelvis"]:
 				var root: String=game.runtime.definition(owner).get("root_slot","")
 				_need(errors,model.assemblies[owner].slots.keys().all(func(sid):return sid==root or model.assemblies[owner].slots[sid].is_empty()),"Fresh "+owner+" must have no construction supplied.")
@@ -133,7 +133,7 @@ func stage_errors(stage: String) -> Array[String]:
 		"pelvis":
 			_location(errors,"pelvis","support:bulky_fixture")
 			_need(errors,fixture.rig_built() and fixture.waist_ready() and not fixture.gantry_work_fitted(),"Finish the hip on the rig with both waist locks in.")
-			for pair in [["right_foot","right_foot_store"],["chest","chest_store"],["core","core_store"],["backpack","backpack_store"],["arm_cassette","cassette_park"],["left_arm","arm_cassette"],["right_arm","right_arm_store"],["left_leg","leg_holder"],["right_leg","leg_queue_right"],["sole_pallet","foot_rig_pallet"]]:_location(errors,pair[0],"support:"+pair[1])
+			for pair in [["right_foot","right_foot_store"],["chest","chest_store"],["backpack","backpack_store"],["arm_cassette","cassette_park"],["left_arm","arm_cassette"],["right_arm","right_arm_store"],["left_leg","leg_holder"],["right_leg","leg_queue_right"],["sole_pallet","foot_rig_pallet"]]:_location(errors,pair[0],"support:"+pair[1])
 			for owner in ["left_leg","right_leg"]:
 				var root: String=game.runtime.definition(owner).get("root_slot","")
 				_need(errors,model.assemblies[owner].slots.keys().all(func(sid):return sid==root or model.assemblies[owner].slots[sid].is_empty()),"Fresh "+owner+" must have no construction supplied.")
@@ -234,7 +234,7 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,_equipment("core_controls").made.has("power_core:lock.door"),"Throw the door lever")
 			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
 			_need(errors,model.support_occupant("bulky_fixture").is_empty(),"Clear the heavy module rig.")
-			_location(errors,"core","support:core_store")
+			_location(errors,"power_core","support:core_saddles")
 			_need(errors,model.milestone("power_core","ready"),"Fit the lifting pads")
 		"booster_bands","booster_pumps","booster_rings","booster_chambers","booster_injectors","booster_casing","booster_pipes","booster_chamber_second","backpack":
 			var on_bed: bool=CHAMBER_BUILT.has(stage) or stage=="backpack"
@@ -258,7 +258,7 @@ func stage_errors(stage: String) -> Array[String]:
 					_need(errors,model.milestone(id,"ready"),"Pin the clamp band on the workbench.")
 				else:_location(errors,id,"loose")
 			var guide=_equipment("core_guide")
-			_need(errors,guide.active and guide.secured() and is_equal_approx(guide.travel,guide.spec.travel) and model.assemblies.core.parent=="chest" and not guide.moving,"Retain and connect the seated core before releasing its crane.")
+			_need(errors,guide.active and guide.secured() and is_equal_approx(guide.travel,guide.spec.travel) and model.assemblies.power_core.parent=="chest" and not guide.moving,"Retain and connect the seated core before releasing its crane.")
 			_need(errors,model.support_occupant("bulky_fixture").is_empty(),"Clear the heavy module rig.")
 			_location(errors,"backpack","support:backpack_store")
 		"left_arm":
@@ -1221,11 +1221,7 @@ func _chest() -> String:
 
 func _core() -> String:
 	var guide=_equipment("core_guide");var crane=_equipment("service_crane")
-	var error=_transfer("core_store")
-	if not error.is_empty():return error
-	error=_park()
-	if not error.is_empty():return error
-	error=_transfer("core")
+	var error=_transfer("core")
 	if not error.is_empty():return error
 	error=command(guide,"advance")
 	if not error.is_empty():return error

@@ -25,7 +25,6 @@ func run() -> void:
 		expect(page_done(SHELL,page),"page %d is done"%(page+1))
 	expect(game.build_label(SHELL) == "Core shell","the finished shell goes by its name alone: "+game.build_label(SHELL))
 	await saved("the finished shell")
-	await on_its_stand()
 	finish("CORE_SHELL_INPUT")
 
 func tracked() -> Dictionary:
@@ -54,9 +53,9 @@ func aim_rail() -> bool:
 ## The floors round the rig, or the shell's stand, nearest the point first.
 func floors(point: Vector3) -> Array:
 	var found: Array = []
-	var middle: Vector3 = saddles.places[Saddles.STAND if at(SHELL) == "support:"+Saddles.STAND else Saddles.RIG].origin
+	var middle: Vector3 = saddles.places[Saddles.RIG].origin
 	for x in [-1.75,-1.45,-1.15,1.15,1.45,1.75]:
-		for z in [-1.5,-1.0,-.5,0.0,.5,1.0,1.5]:found.append(Vector3(middle.x+.31+x,.05,middle.z+z))
+		for z in [-1.5,-1.0,-.5,0.0,.5,1.0,1.5]:found.append(Vector3(middle.x+x,.05,middle.z+z))
 	found.sort_custom(func(a,b):return a.distance_squared_to(point) < b.distance_squared_to(point))
 	return found
 
@@ -72,19 +71,6 @@ func saved(what: String) -> void:
 	Save.delete(path)
 	await frames(6)
 	expect(at(SHELL) == before[0] and game.model.assemblies[SHELL].slots == before[1] and game.runtime.node(SHELL).global_transform.is_equal_approx(before[2]),what+" stands as it was saved: "+at(SHELL))
-
-## The prepared core on the rig (setup: as the crane leaves it) sends the shell to the
-## stand intact.
-func on_its_stand() -> void:
-	expect(game.equipment.get_equipment("core_clamps").action_error("kit:bar") == game.equipment.get_equipment("core_clamps").CORE_FIRST,"the lid clamps keep off the shell on the rig")
-	game.model.assemblies.core.location = "support:bulky_fixture";supports.source_release = 0.0;supports._pose()
-	stand = Vector3.ZERO
-	await frames(6)
-	expect(at(SHELL) == "support:"+Saddles.STAND and game.runtime.node(SHELL).global_transform.is_equal_approx(saddles.places[Saddles.STAND]),"with the prepared core on the rig the shell stands on the stand: "+at(SHELL))
-	expect(game.model.milestone(SHELL,"rims"),"and it is still whole")
-	game.model.assemblies.core.location = "support:core_store";supports.source_release = 1.0;supports._pose()
-	await frames(6)
-	expect(at(SHELL) == "support:"+Saddles.RIG,"the core back on its stand, the shell is back on the rig: "+at(SHELL))
 
 func keel_rails() -> void:
 	var home: Transform3D = game.bodies[SHELL].global_transform
@@ -108,7 +94,7 @@ func keel_rails() -> void:
 	expect(await aim_saddles(),"the saddles can be aimed at from the floor: "+shown())
 	click();await frames(4)
 	expect(at(SHELL) == "station:"+Saddles.RIG and game.runtime.node(SHELL).global_transform.is_equal_approx(saddles.places[Saddles.RIG]),"a click lays it on the saddles: "+at(SHELL)+" "+toast())
-	expect(supports.action_error("template:chest") == Saddles.RAIL_FIRST and supports.receiving_error("core","bulky_fixture") == Saddles.RAIL_FIRST,"INSERT and the crane name the rail in the way")
+	expect(supports.action_error("template:chest") == Saddles.RAIL_FIRST and supports.start_error("power_core")==supports.SHELL_FIRST,"INSERT and the crane name the rail in the way")
 	await saved("the bare rail on the saddles")
 	expect(await aim_from_floor("at the rail on the saddles",func():return game.runtime.node(SHELL).global_position,func():return target().get("type","") == "assembly"),"it can be aimed at there "+shown())
 	driver.tap(KEY_E);await frames(3)

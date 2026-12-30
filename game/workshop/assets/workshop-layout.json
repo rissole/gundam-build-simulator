@@ -61,7 +61,6 @@
       "rear_fork_1",
       "rear_fork_2",
       "spine_foot",
-      "core_store",
       "core",
       "wedge_1",
       "wedge_2",
@@ -356,40 +355,6 @@
             "height": 0.36
           },
           "lamp_offsets": []
-        },
-        "core_store": {
-          "side": [
-            1,
-            0,
-            0
-          ],
-          "offset": 4.35,
-          "deck_y": -1.72,
-          "boarding_offset": [
-            0.02,
-            0.035,
-            2.1
-          ],
-          "pickup_capture": {
-            "radius": 0.85,
-            "height": 1.1
-          },
-          "landing_capture": {
-            "radius": 0.85,
-            "height": 0.85
-          },
-          "lamp_offsets": [
-            [
-              0.85,
-              -1.06,
-              0.0
-            ],
-            [
-              0.85,
-              -1.06,
-              1.3
-            ]
-          ]
         },
         "core": {
           "side": [
@@ -2014,12 +1979,6 @@
         "title": "Chest rig",
         "supports": [
           "chest_store"
-        ]
-      },
-      "core_store": {
-        "title": "Core rig",
-        "supports": [
-          "core_store"
         ]
       },
       "backpack_store": {
@@ -3723,156 +3682,9 @@
           "distance": 0.18
         }
       },
-      "core_store": {
-        "payload": "assembly",
-        "load_uid": "core",
-        "rig_adapter": "core_guide",
-        "support": "crane_rigging",
-        "endpoint_ids": [
-          "magnet_a",
-          "magnet_b"
-        ],
-        "magnetic_points": {
-          "core_front": [
-            0,
-            0.58,
-            -0.15
-          ],
-          "core_aft": [
-            0,
-            0.545,
-            1.245
-          ]
-        },
-        "point_ends": {
-          "core_front": "magnet_a",
-          "core_aft": "magnet_b"
-        },
-        "endpoint_labels": {
-          "magnet_a": "forward magnetic connector",
-          "magnet_b": "aft magnetic connector"
-        },
-        "handle_points": {
-          "core_front": [
-            0.42,
-            0.32,
-            -0.15
-          ],
-          "core_aft": [
-            0,
-            0.545,
-            1.245
-          ]
-        },
-        "spreader_points": [
-          [
-            0,
-            0,
-            -0.65
-          ],
-          [
-            0,
-            0,
-            0.65
-          ]
-        ],
-        "rig_center_offset": [
-          0,
-          0,
-          0.0525
-        ],
-        "rig_clearance": 1.17,
-        "up_y": 20.22,
-        "rack_contacts": [],
-        "console_position": [
-          7.4,
-          0,
-          23.6
-        ],
-        "overhead_y": 23.0,
-        "park_position": [
-          8.4,
-          0,
-          18
-        ],
-        "title": "Core to Heavy Module Bay",
-        "owner": "core",
-        "slot": "",
-        "source_support": "core_store",
-        "receiver_support": "bulky_fixture",
-        "receiver_equipment": "module_supports",
-        "receiver_contact": true,
-        "secured": {
-          "milestone": ""
-        },
-        "source_pose": {
-          "position": [
-            -7,
-            1.3,
-            31.3
-          ],
-          "rotation_degrees": [
-            0,
-            0,
-            0
-          ]
-        },
-        "receiver_pose": {
-          "position": [
-            3.25,
-            1.3,
-            13
-          ],
-          "rotation_degrees": [
-            0,
-            0,
-            0
-          ]
-        },
-        "route_positions": [
-          [
-            -7.0,
-            1.3,
-            31.3
-          ],
-          [
-            -7.0,
-            6.0,
-            31.3
-          ],
-          [
-            -7.0,
-            6.0,
-            13.0
-          ],
-          [
-            3.25,
-            6.0,
-            13.0
-          ],
-          [
-            3.25,
-            1.4,
-            13.0
-          ],
-          [
-            3.25,
-            1.3,
-            13.0
-          ]
-        ],
-        "approach": {
-          "axis": [
-            0,
-            -1,
-            0
-          ],
-          "distance": 0.1
-        }
-      },
       "core": {
         "payload": "assembly",
-        "load_uid": "core",
+        "load_uid": "power_core",
         "rig_adapter": "core_guide",
         "support": "crane_rigging",
         "endpoint_ids": [
@@ -3945,7 +3757,7 @@
         "title": "Core to rear dock",
         "owner": "chest",
         "slot": "core",
-        "source_support": "bulky_fixture",
+        "source_support": "core_saddles",
         "source_equipment": "module_supports",
         "guided_receiver": "core_guide",
         "receiver_equipment": "core_guide",
@@ -12696,18 +12508,6 @@
         -7,
         0.85,
         27.5
-      ],
-      "rotation_degrees": [
-        0,
-        0,
-        0
-      ]
-    },
-    "core_storage": {
-      "position": [
-        -7,
-        1.3,
-        31.3
       ],
       "rotation_degrees": [
         0,
@@ -25075,19 +24875,6 @@
         ],
         "enabled": false
       },
-      "core_store": {
-        "parent": "",
-        "position": [
-          -7,
-          0,
-          31.3
-        ],
-        "rotation_degrees": [
-          0,
-          0,
-          0
-        ]
-      },
       "bulky_insert_core_saddle_-0.35_-0.35": {
         "parent": "bulky_insert_core",
         "position": [
@@ -25129,58 +24916,6 @@
       },
       "bulky_insert_core_saddle_0.35_0.75": {
         "parent": "bulky_insert_core",
-        "position": [
-          0,
-          1.3,
-          0.75
-        ],
-        "rotation_degrees": [
-          0,
-          0,
-          -135
-        ]
-      },
-      "core_store_saddle_-0.35_-0.35": {
-        "parent": "core_store",
-        "position": [
-          0,
-          1.3,
-          -0.35
-        ],
-        "rotation_degrees": [
-          0,
-          0,
-          135
-        ]
-      },
-      "core_store_saddle_-0.35_0.75": {
-        "parent": "core_store",
-        "position": [
-          0,
-          1.3,
-          0.75
-        ],
-        "rotation_degrees": [
-          0,
-          0,
-          135
-        ]
-      },
-      "core_store_saddle_0.35_-0.35": {
-        "parent": "core_store",
-        "position": [
-          0,
-          1.3,
-          -0.35
-        ],
-        "rotation_degrees": [
-          0,
-          0,
-          -135
-        ]
-      },
-      "core_store_saddle_0.35_0.75": {
-        "parent": "core_store",
         "position": [
           0,
           1.3,
@@ -31449,198 +31184,6 @@
           0.16
         ],
         "material": "yellow",
-        "solid": true
-      },
-      {
-        "id": "core_store_rail_-0.35",
-        "parent": "core_store",
-        "position": [
-          -0.35,
-          0.65,
-          0.2
-        ],
-        "size": [
-          0.12,
-          0.12,
-          1.35
-        ],
-        "material": "steel",
-        "solid": true
-      },
-      {
-        "id": "core_store_post_-0.35_-0.35",
-        "parent": "core_store",
-        "position": [
-          -0.35,
-          0.785,
-          -0.35
-        ],
-        "size": [
-          0.1,
-          0.33,
-          0.12
-        ],
-        "material": "steel",
-        "solid": true
-      },
-      {
-        "id": "core_store_saddle_-0.35_-0.35_pad",
-        "parent": "core_store_saddle_-0.35_-0.35",
-        "position": [
-          0,
-          0.468,
-          0
-        ],
-        "size": [
-          0.065,
-          0.04,
-          0.16
-        ],
-        "material": "yellow",
-        "solid": true
-      },
-      {
-        "id": "core_store_post_-0.35_0.75",
-        "parent": "core_store",
-        "position": [
-          -0.35,
-          0.785,
-          0.75
-        ],
-        "size": [
-          0.1,
-          0.33,
-          0.12
-        ],
-        "material": "steel",
-        "solid": true
-      },
-      {
-        "id": "core_store_saddle_-0.35_0.75_pad",
-        "parent": "core_store_saddle_-0.35_0.75",
-        "position": [
-          0,
-          0.468,
-          0
-        ],
-        "size": [
-          0.065,
-          0.04,
-          0.16
-        ],
-        "material": "yellow",
-        "solid": true
-      },
-      {
-        "id": "core_store_leg_-0.35",
-        "parent": "core_store",
-        "position": [
-          -0.35,
-          0.295,
-          0.2
-        ],
-        "size": [
-          0.18,
-          0.59,
-          1.35
-        ],
-        "material": "dark",
-        "solid": true
-      },
-      {
-        "id": "core_store_rail_0.35",
-        "parent": "core_store",
-        "position": [
-          0.35,
-          0.65,
-          0.2
-        ],
-        "size": [
-          0.12,
-          0.12,
-          1.35
-        ],
-        "material": "steel",
-        "solid": true
-      },
-      {
-        "id": "core_store_post_0.35_-0.35",
-        "parent": "core_store",
-        "position": [
-          0.35,
-          0.785,
-          -0.35
-        ],
-        "size": [
-          0.1,
-          0.33,
-          0.12
-        ],
-        "material": "steel",
-        "solid": true
-      },
-      {
-        "id": "core_store_saddle_0.35_-0.35_pad",
-        "parent": "core_store_saddle_0.35_-0.35",
-        "position": [
-          0,
-          0.468,
-          0
-        ],
-        "size": [
-          0.065,
-          0.04,
-          0.16
-        ],
-        "material": "yellow",
-        "solid": true
-      },
-      {
-        "id": "core_store_post_0.35_0.75",
-        "parent": "core_store",
-        "position": [
-          0.35,
-          0.785,
-          0.75
-        ],
-        "size": [
-          0.1,
-          0.33,
-          0.12
-        ],
-        "material": "steel",
-        "solid": true
-      },
-      {
-        "id": "core_store_saddle_0.35_0.75_pad",
-        "parent": "core_store_saddle_0.35_0.75",
-        "position": [
-          0,
-          0.468,
-          0
-        ],
-        "size": [
-          0.065,
-          0.04,
-          0.16
-        ],
-        "material": "yellow",
-        "solid": true
-      },
-      {
-        "id": "core_store_leg_0.35",
-        "parent": "core_store",
-        "position": [
-          0.35,
-          0.295,
-          0.2
-        ],
-        "size": [
-          0.18,
-          0.59,
-          1.35
-        ],
-        "material": "dark",
         "solid": true
       },
       {

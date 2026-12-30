@@ -120,6 +120,15 @@ func _part(id: String, sid: String) -> Node3D:
 func _draw() -> void:
 	pending = false
 	if not is_instance_valid(game) or not game.is_inside_tree() or not game.runtime.node(DOOR):return
+	var guide := game.equipment.get_equipment("core_guide") as Node
+	if guide:
+		for i in 4:
+			var owner: String = guide.QUARTERS[i]
+			for sid in ["PC-243__003","PC-H16-CAPTIVE__C003"] if i==0 else ["PC-243__001","PC-H16-CAPTIVE__C001"]:
+				var part := _part(owner,sid)
+				if part:
+					var seat: Transform3D = game.runtime.local_slot_pose(owner,sid,false)
+					part.transform = seat if guide.bolts[i] else seat.translated(Vector3.BACK*.02)
 	if game.model.assemblies.core_lid.parent==SHELL:
 		game.runtime.node("core_lid").transform = _lid_pose()
 		for side in ["catch_1","catch_2"]:
@@ -169,11 +178,14 @@ func _show_hand(key: String, fraction: float) -> void:
 func manual_commands() -> Array:return LABELS.keys()
 func command_label(action: String, _task: String = "") -> String:return LABELS.get(action,"")
 func manual_effect(_objective: Dictionary) -> Dictionary:return {"unproven":true}
-func manual_state() -> Dictionary:return {"done":",".join(made.keys())}
+func manual_state() -> Dictionary:
+	var state := {"done":",".join(made.keys()),"started":made.has(START),"locked":made.has(LOCKED),"tested":made.has("core_door:raise.lever")}
+	for owner in [DOOR,"core_hinge_block"]:
+		var build: Dictionary = game.model.assemblies[owner]
+		state[owner+"_bench"] = str(build.location).begins_with("station:") or not build.history.is_empty()
+	return state
+
 func manual_proves(condition: Dictionary) -> bool:
-	if condition.turned=="stand":
-		var build: Dictionary = game.model.assemblies[condition.owner]
-		return str(build.location).begins_with("station:") or not build.history.is_empty()
 	return made.has(str(condition.owner)+":"+str(condition.turned))
 
 func _current() -> String:
@@ -225,7 +237,7 @@ func action_error(action: String) -> String:
 	if action in [OPEN,UNLOCK]:
 		if game.model.assemblies.backpack.parent!="":return "Take off the backpack"
 		var crane := game.equipment.get_equipment("service_crane") as Node
-		if (crane.uid==SHELL and crane.attached_count()>0) or game.model.assemblies[SHELL].location not in ["parent","support:core_saddles"]:return "Unhook the crane"
+		if (crane.uid in [SHELL,"backpack"] and crane.attached_count()>0) or game.model.assemblies[SHELL].location not in ["parent","support:core_saddles"]:return "Unhook the crane"
 		if action==OPEN and lever.home:return "Lift the door lever"
 		return ""
 	if action==CLOSED and lean.index!=3:return "Push the heart home"

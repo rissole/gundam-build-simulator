@@ -40,7 +40,7 @@ const SUPPORTS = [
 	["crane_rigging","crane"],["foot_jig","Foot cradle"],["foot_cradle_pad","Foot cradle"],["foot_prop","core prop"],
 	["foot_carriage","toe carriage"],["foot_carrier","foot rig"],["foot_rig_pallet","sole pallet"],
 	["pallet_rest","pallet rest"],["leg_holder","leg holder"],["keel_slide","keel slide"],["socket_stand_","socket stand"],
-	["core_guide","core guide"],["chamber_bed_","low bed"],["arm_cassette","arm rig"],["cassette_","arm rig park"],["bulky_fixture","heavy module rig"],["core_saddles","heavy module rig"],["core_shell_stand","core stand"],
+	["core_guide","core guide"],["chamber_bed_","low bed"],["arm_cassette","arm rig"],["cassette_","arm rig park"],["bulky_fixture","heavy module rig"],["core_saddles","heavy module rig"],
 	["heavy_rack_","heavy-part rack"],["leg_queue_","leg parking"],["leg_","leg rack"],["pelvis_gantry","gantry"],
 	["left_","lift shelf"],["right_arm_store","arm store"],["right_","lift shelf"],
 ]

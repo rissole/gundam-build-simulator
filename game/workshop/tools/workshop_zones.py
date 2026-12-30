@@ -214,7 +214,6 @@ SOLID_UNITS = [
     ("chamber_", "chamber_bed", "module"),
     ("core_rack_", "core_rack", "module"),
     ("chest_store_", "chest_store", "assembly_stores"),
-    ("core_store", "core_store", "assembly_stores"),
     ("backpack_store", "backpack_store", "assembly_stores"),
     ("arm_cassette", "arm_cassette", "staging"), ("arm_park_pedestal_", "arm_cassette", "staging"),
     ("right_arm_store", "right_arm_store", "staging"),

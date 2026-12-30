@@ -46,7 +46,7 @@ func pages(data: Dictionary) -> void:
 		var once: Array = paged.duplicate();once.sort()
 		var slots: Array = definition.slots.keys();slots.sort()
 		expect(once == slots,build.id+": every piece is on exactly one page")
-		var error: String = model.move_assembly(build.id,"station:prep")
+		var error: String = model.move_assembly(build.id,"station:core_saddles" if build.id==SHELL else "station:prep")
 		for page in definition.manual:
 			for objective in page.objectives:
 				if objective.op=="seat" and error.is_empty():
@@ -149,7 +149,7 @@ func stage(data: Dictionary) -> void:
 		if not game.model.milestone(build.id,"ready"):unfinished.append(build.id)
 		var body: Node3D = game.bodies[build.id]
 		if build.id!=SHELL and game.model.top_level(build.id)!=SHELL:astray.append(build.id)
-		var frame: Transform3D = Core.seat(definition.slots[definition.root_slot].pose_source)
+		var frame: Transform3D = Transform3D.IDENTITY if build.id==SHELL else Core.seat(definition.slots[definition.root_slot].pose_source)
 		for sid in definition.slots:
 			if definition.slots[sid].has("assembly"):
 				if assembly.slots[sid].is_empty():

@@ -183,9 +183,8 @@ func _shapes_at(up: float, out: float) -> Array[Dictionary]:
 func _way_error(to_lift: float, to_swing: float) -> String:
 	var ignored: Array[RID] = own_rids.duplicate();ignored.append_array(supports.hardware)
 	if to_lift != lift:
-		Sweep.collect_rids(game.runtime.node(CORE),ignored)
 		if game.model.support_occupant("core_saddles")=="power_core":
-			for id in game.runtime.descendants("power_core")+["power_core"]:Sweep.collect_rids(game.runtime.node(id),ignored)
+			Sweep.collect_rids(game.runtime.node("power_core"),ignored)
 	var steps := maxi(1,ceili(maxf(absf(to_lift-lift)*RISE,absf(to_swing-swing)*deg_to_rad(TURN)*ARM)/.02))
 	var from_lift := lift;var from_swing := swing
 	var hit: Dictionary = Sweep.sweep(get_world_3d().direct_space_state,[{"margin":.001,"error":"blocked",
@@ -217,7 +216,7 @@ func _away(machine: Node) -> String:
 
 # --------------------------------------------------------------------- state
 func core_here() -> bool:
-	return game.model.support_occupant("bulky_fixture") == CORE or (game.model.support_occupant("core_saddles")=="power_core" and game.model.assemblies.power_core.slots.lid=="core_lid")
+	return (game.model.support_occupant("core_saddles")=="power_core" and game.model.assemblies.power_core.slots.lid=="core_lid")
 
 func press_lid() -> void:
 	pressed = true
@@ -236,7 +235,7 @@ func crane_error() -> String:
 ## raised again.
 func _crane_over() -> bool:
 	var crane: Node = game.equipment.get_equipment("service_crane")
-	if crane == null or crane.uid != CORE:return false
+	if crane == null or crane.uid != "power_core":return false
 	if crane.station != ("receiver" if crane.receiver_support == "bulky_fixture" else "source"):return false
 	return crane.attached_count() > 0 or not crane.raised or crane.motion in ["up","down"]
 
@@ -395,7 +394,7 @@ func validate(data: Variant, candidate: AssemblyModel = null, world: Dictionary 
 	if world.has("equipment"):
 		var model: AssemblyModel = game.model if candidate == null else candidate
 		var parked: bool = data.lift == 1 and data.swing == 1
-		if not parked and (world.equipment.module_supports.template != CORE or (model.support_occupant("bulky_fixture") != CORE and model.assemblies.power_core.slots.lid!="core_lid")):return ["Lid clamps need the power core on its rig."]
+		if not parked and (world.equipment.module_supports.template != CORE or (model.support_occupant("core_saddles")!="power_core" or model.assemblies.power_core.slots.lid!="core_lid")):return ["Lid clamps need the power core on its rig."]
 	return []
 
 func apply(data: Dictionary) -> void:

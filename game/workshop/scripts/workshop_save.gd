@@ -190,6 +190,14 @@ func _check(data: Variant) -> String:
 	# Without it, a build that stood still gets a place found for it.
 	var standing: Variant = data.get("standing",{})
 	if not standing is Dictionary or not standing.values().all(PoseCodec.valid_pose):return "standing builds"
+	# Before pickup the old stock cartridge has no player work. Retire
+	# only that unused item. Never silently discard a load in transit.
+	var builds: Variant = data.model.get("assemblies")
+	if builds is Dictionary and builds.has("core") and builds.core is Dictionary and builds.core.get("location")=="support:core_store":
+		builds.erase("core")
+		var crane: Variant = data.equipment.get("service_crane")
+		if crane is Dictionary and crane.get("task")=="core_store" and crane.get("station")=="park" and crane.get("motion")=="" and crane.get("ride")=={}:
+			crane.task = "core"
 	var fresh: Dictionary = _equipment_snapshot()
 	if data.equipment.has("arm_mast"):
 		if not Mast.valid(data.equipment.arm_mast):return "arm mast position"

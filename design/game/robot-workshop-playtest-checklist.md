@@ -6582,3 +6582,13 @@ New stage “Power core lid”. New prompts “Flick the hook”, “Press the l
 New refusals include “Press the lid and park the clamps”, “Fit the lifting pads”, “Take off the backpack”, “Lift the door lever” and “Unhook the crane”.
 New step instructions cover sliding the panel in, tightening three bolts, fastening the lid rims, turning the rib studs, testing one catch, repeating seven, pressing the lid, raising and parking the clamps, and fitting both pad faces and pads.
 The first three steps repeat the far panel recipe. The two pad builds each get their own step.
+
+### PC3 · Carry the built core to the chest
+
+Load **Core delivery** (`./play.command -- --stage=core`). The old store pickup and spare core stand are gone. Earlier feedback on that pickup is historical.
+
+- [ ] At load, Core delivery · STEP 1 OF 2, “Deliver and guide the core”, can you line up the crane with both pads on the rig?
+- [ ] Core delivery · STEP 1 OF 2, “Deliver and guide the core”, after flying to the chest, can you find the guide from the right lift?
+- [ ] Core delivery · STEP 2 OF 2, “Retain and connect the core”, can you reach the four captive bolts around the door?
+
+New delivery goal “Crane the core into the chest's rear dock.” New refusals include “Power core first”, “Throw the door lever”, “Press lid and park clamps”, “Take off the backpack” and “Unhook the crane”. The backpack waits for the lever, bolts and connection.

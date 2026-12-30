@@ -245,7 +245,7 @@ func update() -> void:
 		if i<eligible.size():
 			var outline = outlines[i]
 			outline.focus(eligible[i])
-			if grip_materials.get(eligible[i])==grip_glow.next_pass:
+			if (outline.copies.is_empty() and eligible[i] is MeshInstance3D) or grip_materials.get(eligible[i])==grip_glow.next_pass:
 				outline.trace_grip(game.camera,Marker.AMBER)
 			elif grip_materials.has(eligible[i]):
 				for copy in outline.copies.values():

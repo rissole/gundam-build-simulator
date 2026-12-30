@@ -100,7 +100,8 @@ ROUTINE = (
     'chest_base_posts_input_test',  # The chest base's leg posts off their shelf in aisle 6 on the hoist's lift pin, out of the aisle, over their blades and home by real input.
     'chest_base_trolley_input_test',  # The chest base's keel and flange floors from their shelves over the parts trolley into the base by real input.
     'chest_base_legs_input_test',  # The chest base's hand-built leg pages, from the feet's pins to the tie rods, by real input.
-    'chest_base_track_input_test',  # The chest base's hand-built track pages, from the arms to the plank bearers, by real input.
+    'chest_base_track_input_test',  # The chest base's hand-built track pages, from the arms to the rails, by real input.
+    'chest_base_stops_input_test',
     'chest_base_beams_input_test',  # The chest base's track beams from their shelf over the parts trolley onto the hoist's hook and down onto the arms by real input.
     'chest_base_deck_input_test',  # The chest base's hand-built floor pages over the player's head, from the side floors to the kerb screws, by real input.
     'chest_base_down_input_test',  # The finished chest base lowered by hand with the lift, walked on, its last pages from above, and up again with the player on it.
@@ -157,7 +158,7 @@ ROUTINE = (
     'core_contact_input_test',
     'core_shell_input_test',  # The core shell by real input: INSERT, the narrow keel rail onto the saddles and off, all three pages, refusals, save and load.
     'core_first_recovery_test',
-    'core_recovery_test',  # Shell before the crane, backpack inserts after it, including saves with a partial or finished shell trapped on the rig.
+    'core_recovery_test',  # Fit the last pad and fly the built core, reloading in flight.
     'core_clamps_input_test',  # The core's lid clamps by real input: INSERT, the grip, Down and Up, every refusal, and what the backpack and the crane wait for.
     'core_crane_ends_test',  # The crane's bridge and yoke on the core: on from behind the flange, clear in its notches, over the rig and into the chest.
     'core_pages_lit_test',  # The core's delivery pages ridden end to end: every objective has a control or target lit on every frame.
@@ -440,7 +441,7 @@ STAGED = {
     'chamber_ride_test': 'booster_rings',
     'chamber_wedge_test': 'booster_rings',
     'chamber_second_test': 'booster_rings',
-    'core_pages_lit_test': 'core_shell',
+    'core_pages_lit_test': 'core',
     'core_crane_ends_test': 'core',
     'core_clamps_input_test': 'core_shell',
     'core_coils_rig_input_test': 'core_coils',
@@ -458,8 +459,8 @@ STAGED = {
     'core_ring_input_test': 'core_shell',
     'core_contact_input_test': 'core_shell',
     'core_shell_input_test': 'core_shell',
-    'core_first_recovery_test': 'core_shell',
-    'core_recovery_test': 'core_shell',
+    'core_first_recovery_test': 'core',
+    'core_recovery_test': 'core_close',
     'hangar_shell_clear_test': 'foot',
     'core_build_content_test': 'core_coils',
     'coil_winder_input_test': 'core_coils',
@@ -487,6 +488,7 @@ STAGED = {
     'chest_base_trolley_input_test': 'chest_base',
     'chest_base_hand_input_test': 'chest_base',
     'chest_base_track_input_test': 'chest_base',
+    'chest_base_stops_input_test': 'chest_base',
     'chest_base_beams_input_test': 'chest_base',
     'chest_base_deck_input_test': 'chest_base',
     'chest_base_down_input_test': 'chest_base',

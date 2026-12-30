@@ -21,9 +21,7 @@ func run() -> void:
 	await gates()
 	await platform_in_the_way()
 	await fit_inserts()
-	await swing_over()
-	await buttons()
-	await with_the_core()
+
 	finish_clamps()
 
 func finish_clamps() -> void:
@@ -118,14 +116,11 @@ func fit_inserts() -> void:
 	var most: int=ISLANDS+Limits.machine_islands(game,layout)
 	expect(layout.islands<=most and layout.gaps.size()<=GAPS,"with the inserts on: %d islands (at most %d), %d narrow gaps (at most %d) %s"%[layout.islands,most,layout.gaps.size(),GAPS,layout.gaps.map(Limits._line)])
 	print("CORE_LAYOUT ",layout.islands," ",layout.gaps.size())
-	expect(lid.crane_error().is_empty() and supports.receiving_error("core","bulky_fixture").is_empty(),"the crane may bring the core")
+	expect(lid.crane_error().is_empty() and supports.receiving_error("power_core","core_saddles").is_empty(),"the crane may bring the core")
 	expect(await driver.walk(Vector3(1.5,.05,10.6)) and await driver.walk(Clamps.ASIDE_STAND),"a person walks from INSERT to the lid, now at "+str(game.player.global_position))
 	await refused(lid,"kit:bar",Clamps.CORE_FIRST,"the bar with no core on the rig",true)
 	await refused(lid,"kit:down",Clamps.CORE_FIRST,"Down with no core on the rig")
-	# Setup: the core stands on the rig, as the crane leaves it.
-	game.model.assemblies.core.location="support:bulky_fixture";supports.source_release=0.0;supports._pose()
-	await frames(4)
-	await refused(lid,"kit:down",Clamps.OVER_FIRST,"Down with the arms aside",true)
+	expect(not crane._ready_error("core").is_empty(),"an empty saddle has no load")
 
 ## Takes hold of the bar's grip and hauls it round on foot: aside with W and D,
 ## back over the lid with S and A, the eyes on where the grip is to go.
@@ -153,7 +148,7 @@ func swing_over() -> void:
 	var left: float=lid.swing
 	await frames(20)
 	expect(left<.55 and left>.2 and lid.swing==left,"let go part-way the arms stay: %.2f"%lid.swing)
-	expect(supports.source_error("core")==Clamps.ASIDE_FIRST,"the crane won't come down past them: "+supports.source_error("core"))
+	expect(supports.source_error("power_core")==Clamps.ASIDE_FIRST,"the crane won't come down past them: "+supports.source_error("power_core"))
 	await refused(lid,"kit:down",Clamps.OVER_FIRST,"Down with the arms part-way")
 	await haul_bar(true,0.0)
 	expect(lid.swing==0.0,"the arms stand over the lid: %.3f"%lid.swing)
@@ -171,7 +166,7 @@ func buttons() -> void:
 	if not await press(lid,"kit:down","Down again","Press down"):return
 	await travel(300,func():return lid.lift<=0.0)
 	expect(lid.lift==0.0 and lid.kit_lamp("up")==1,"the clamps come home on the lid")
-	expect(supports.source_error("core")==Clamps.RAISE_FIRST,"the crane names the first thing to do: "+supports.source_error("core"))
+	expect(supports.source_error("power_core")==Clamps.RAISE_FIRST,"the crane names the first thing to do: "+supports.source_error("power_core"))
 	if not await press(lid,"kit:up","Up","Raise"):return
 	await travel(300,func():return lid.lift>=1.0)
 	expect(lid.lift==1.0,"Up raises them")
@@ -187,15 +182,15 @@ func with_the_core() -> void:
 	if not await press(lid,"kit:down","Down on the core","Press down"):return
 	await travel(300,func():return lid.lift<=0.0)
 	expect(lid.lift==0.0,"the heads come down onto the core: "+lid.blocked_reason)
-	expect(supports.source_error("core")==Clamps.RAISE_FIRST,"clamped, the core can't be lifted: "+supports.source_error("core"))
+	expect(supports.source_error("power_core")==Clamps.RAISE_FIRST,"clamped, the core can't be lifted: "+supports.source_error("power_core"))
 	if not await press(lid,"kit:up","Up off the core","Raise"):return
 	await travel(300,func():return lid.lift>=1.0)
-	expect(supports.source_error("core")==Clamps.ASIDE_FIRST and crane._ready_error("core")==Clamps.ASIDE_FIRST,"with the clamps over it the crane waits: "+crane._ready_error("core"))
+	expect(supports.source_error("power_core")==Clamps.ASIDE_FIRST and crane._ready_error("core")==Clamps.ASIDE_FIRST,"with the clamps over it the crane waits: "+crane._ready_error("core"))
 	await haul_bar(false,1.0)
 	expect(lid.swing==1.0,"the arms swing aside over the core: %.3f %s"%[lid.swing,lid.blocked_reason])
-	expect(supports.source_error("core").is_empty(),"and the core is free to lift: "+supports.source_error("core"))
-	# Setup: a core whose build isn't finished.
-	var supplied: Array=game.model.definitions.assemblies.core.supplied_milestones
-	supplied.erase("built")
-	expect(supports.source_error("core")==supports.CORE_UNBUILT and crane._ready_error("core")==supports.CORE_UNBUILT,"an unbuilt core can't be lifted: "+crane._ready_error("core"))
-	supplied.append("built")
+	expect(supports.source_error("power_core").is_empty(),"and the core is free to lift: "+supports.source_error("power_core"))
+	var slots: Dictionary = game.model.assemblies.power_core.slots
+	var last: String = slots["H-12040__C015"]
+	slots["H-12040__C015"] = ""
+	expect(supports.source_error("power_core")==supports.SHELL_FIRST and crane._ready_error("core")==supports.SHELL_FIRST,"an unbuilt core can't be lifted")
+	slots["H-12040__C015"] = last

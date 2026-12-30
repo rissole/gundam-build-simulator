@@ -411,6 +411,9 @@ static func _check_proof(value, definitions: Dictionary, machines: Dictionary, p
 	if str(value.get("machine","")) == "coil_winder":
 		var wound: bool = value.get("winding") in ["inner","outer"] or value.get("locks") == "shut" or (def_id=="power_core" and value.get("locks")=="leads")
 		if value.size()!=3 or value.get("owner")!="@self" or not wound:found.append(prefix+"invalid winder evidence")
+	elif str(value.get("machine",""))=="core_controls" and value.has("state"):
+		var allowed := ["started","locked","tested","core_door_bench","core_hinge_block_bench"]
+		if value.size()!=2 or not value.state is Dictionary or value.state.size()!=1 or not value.state.keys()[0] in allowed or not value.state.values()[0] is bool:found.append(prefix+"invalid core gate")
 	elif str(value.get("machine","")) in ["engine_crank","band_handle","pump_drive","ring_catch","mount_latch","eye_drive","range_drive","chamber_build","core_controls"]:
 		# A definition that several builds share can't name one of them: that proof would never be true.
 		var builds: Dictionary = definitions.get("builds",{})
