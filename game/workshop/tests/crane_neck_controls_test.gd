@@ -1,7 +1,6 @@
 extends "res://tests/crane_controls_test.gd"
 ## The view from the crane's platform over its controls to what is built on the neck's trestles, as crane_controls_test has it
 ## for every other load: the nest, the finished neck and its foot, each once it lies there.
-const Stages := preload("res://scripts/build_stages.gd")
 
 func run() -> void:
 	summary_label="CRANE_NECK_CONTROLS"
