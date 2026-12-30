@@ -1016,7 +1016,7 @@ CUE_WALKS = {
     "cue_head_arms_3": "head_arms:4:5:head_arms_p4",
     "cue_head_arms_4": "head_arms:6:7:head_arms_p6",
     "cue_head_arms_5": "head_arms:8:9:head_arms_p8",
-    "cue_head_arms_6": "head_arms:10:11:head_arms_p10",
+    "cue_head_arms_6": "head_arms:10:9999:head_arms_p10",
     "cue_head_eye_1": "head_eye:1:7",
     "cue_head_eye_2": "head_eye:8:13",
     "cue_head_eye_3": "head_eye:14:9999",
