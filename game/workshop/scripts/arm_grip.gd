@@ -1,6 +1,6 @@
 extends "res://scripts/arm_digits.gd"
 
-const END = 84
+const END = 86
 const VIEW_FEET := Vector3(25.48,0,-.27)
 const VIEW_TARGET := Vector3(23.29,1.22,-1.29)
 const RUN = 1.0264
@@ -72,8 +72,12 @@ func setup(owner_mast: Node) -> void:
 	run_of(93,"Plug")
 	screws(96,2)
 	action("thumb.10",56,"Release")
-	screws(94,2)
 	action("palm.13",56,"Raise")
+	action("palm.13",56,"Pull")
+	action("palm.13",56,"Turn")
+	# The pair belongs to the flange kit, but its holes are occupied until return.
+	screws(94,2)
+	ops.back().cue = "palm.13"
 	for i in range(98,103):
 		run_of(i,"Plug")
 		rows[i].offset = Vector3.RIGHT*.12
@@ -132,8 +136,24 @@ func stock(r: Dictionary) -> Transform3D:
 	if r.index in [103,108,112,116,127]:return dock.translated_local(r.offset)
 	return super.stock(r)
 
+func head_control() -> String:
+	match step-transfer:
+		6,9:return "shoes"
+		7:return "up"
+		8:return "bridge"
+	return ""
+
 func refresh() -> void:
 	super.refresh()
+	if head_control()!="":
+		for node in guide.lit:node.material_overlay = null
+		guide.lit.clear()
+		guide.active = bench.entry_for(head_control()).node
+		guide._colour(guide.active)
+		guide.goal.clear()
+		if held:
+			var h: Dictionary = bench.entry_for(head_control())
+			guide.goal.show_node(h.node,verb(),h.node.global_transform)
 	if on_bar() or on_glove():
 		for node in guide.lit:node.material_overlay = null
 		guide.lit.clear()
@@ -145,6 +165,12 @@ func refresh() -> void:
 func entry() -> Dictionary:
 	if on_bar():return bench.entry_for("bar")
 	var e := super.entry()
+	if head_control()!="":
+		var h: Dictionary = bench.entry_for(head_control())
+		e.point = h.point
+		if not held:
+			e.node = h.node
+			e.input = "pickup"
 	if verb()=="Wind" and held:e.point = wheel.global_position
 	if step==transfer and not held:e.verb = "Take"
 	if on_glove():
@@ -161,8 +187,9 @@ func label() -> String:
 	if on_glove():return "Control glove"
 	if step==transfer+1:return "Fingers"
 	if step in [transfer,transfer+2,transfer+3]:return "Thumb"
-	if step==transfer+6:return "Thumb shoes"
-	if step==transfer+8:return "Lifting head"
+	if step in [transfer+6,transfer+9]:return "Thumb shoes"
+	if step==transfer+7:return "Lifting head"
+	if step==transfer+8:return "Bridge"
 	return super.label()
 
 func controls() -> Array[Dictionary]:
@@ -185,13 +212,10 @@ func direction() -> Vector2:
 	if on_glove():
 		if step==close:return Vector2.DOWN if stroke<.625 else Vector2.RIGHT
 		return Vector2.LEFT if stroke<.375 else Vector2.UP
-	if step==transfer+8:return Vector2.UP
+	if step==transfer+7:return Vector2.UP
+	if step==transfer+9:return Vector2.LEFT
 	if step==transfer+6:return Vector2.RIGHT
 	return super.direction()
-
-func stop() -> float:
-	if step==transfer+8 and stroke<.4:return .4
-	return super.stop()
 
 func path_blocked() -> bool:
 	if on_glove():return not at_view()
@@ -207,7 +231,7 @@ func path_blocked() -> bool:
 		var player: Vector3 = mast.game.player.global_position
 		player.y = box.get_center().y
 		return box.has_point(player)
-	if not held or step not in [transfer,transfer+1,transfer+2,transfer+3,transfer+8]:return false
+	if not held or step not in [transfer,transfer+1,transfer+2,transfer+3,transfer+7,transfer+8]:return false
 	var feet: Vector3 = mast.game.player.global_position
 	return feet.x>22.18 and feet.x<24.88 and feet.z> -1.96 and feet.z<.74
 
@@ -253,9 +277,9 @@ func jack_pose() -> void:
 			stock_spin(gear,frames[gear.link],stroke if verb()=="Spin" else sweep*7/90,axis)
 	bench.state.front = .68
 	bench.state.post = .62
-	bench.state.open = progress(transfer+6)-smoothstep(.88,1,progress(transfer+8))
-	bench.state.bridge = RUN*(progress(transfer+2)-smoothstep(.4,.88,progress(transfer+8)))
-	bench.state.head = .45 if step<transfer else lerpf(-.626,.35,progress(transfer))-.35*progress(transfer+3)+.45*smoothstep(0,.4,progress(transfer+8))
+	bench.state.open = progress(transfer+6)-progress(transfer+9)
+	bench.state.bridge = RUN*(progress(transfer+2)-progress(transfer+8))
+	bench.state.head = .45 if step<transfer else lerpf(-.626,.35,progress(transfer))-.35*progress(transfer+3)+.45*progress(transfer+7)
 	bench._pose()
 	wheel.visible = verb()=="Wind"
 	if wheel.visible:

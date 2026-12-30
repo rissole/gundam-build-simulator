@@ -8,6 +8,7 @@ func position_for_fit() -> void:
 		return
 	var feet := Vector3(22.03,.04,p.z+.09)
 	if j.on_glove():feet = Vector3(25.48,.04,-.27)
+	elif j.step==60:feet = Vector3(22.79,.04,.99)
 	elif p.x>23.29 and j.step not in [51,52,53,54,59]:feet.x = 24.67
 	feet.y = .04
 	driver.stage_pose("thumb",feet)
@@ -40,13 +41,13 @@ func run() -> void:
 			await draw(Vector2.DOWN,10)
 			expect(j.stroke==.625 and j.direction()==Vector2.RIGHT,"fist before thumb")
 			await draw(Vector2.RIGHT,10)
-			expect(j.step==67 and j.direction()==Vector2.LEFT,"thumb across")
+			expect(j.step==j.close+1 and j.direction()==Vector2.LEFT,"thumb across")
 			await draw(Vector2.LEFT,10)
 			expect(j.stroke==.375 and j.direction()==Vector2.UP,"thumb clear")
 			await draw(Vector2.UP,14)
 			await let_go()
 			await frames(26)
-			expect(j.step==68 and j.glove.global_transform.is_equal_approx(j.rest),"open and back in cradle")
+			expect(j.step==j.close+2 and j.glove.global_transform.is_equal_approx(j.rest),"open and back in cradle")
 	game.save.delete(game.save.path)
 	finish("ARM_GRIP")
 
@@ -63,6 +64,6 @@ func grasp() -> bool:
 
 func draw(d: Vector2, count: int) -> void:
 	for i in count:
-		if mast.job.step==68 or mast.job.direction()!=d:return
+		if mast.job.step==mast.job.close+2 or mast.job.direction()!=d:return
 		motion(d*54)
 		await frames(1)

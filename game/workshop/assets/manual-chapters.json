@@ -376,7 +376,7 @@
     {"cues": ["thumb.8"], "title": "First sweep", "goal": "Wind the sweep drive and return the thumb to straight.", "figure": false},
     {"cues": ["thumb.9"], "title": "Shoes and plates", "goal": "Fit the pads and plates and bolt on the yoke cap.", "figure": false},
     {"cues": ["thumb.10"], "title": "On the palm", "goal": "Open the fingers, lower the thumb and plug the lead. Tighten both free screws before releasing the shoes.", "figure": false},
-    {"cues": ["palm.13"], "title": "Fingers and thumb", "goal": "Raise the head and return the bridge.", "figure": false},
+    {"cues": ["palm.13"], "title": "Fingers and thumb", "goal": "Raise the head, pull the bridge back and close the shoes. Tighten the last two flange screws.", "figure": false},
     {"cues": ["palm.14"], "title": "Finger wires", "goal": "Connect the leads from heel to thumb.", "figure": false},
     {"cues": ["palm.15"], "title": "First grip", "goal": "Pull the bench out. Pull down to close the fingers. Sweep the thumb across and back, then lift to open.", "figure": false},
     {"cues": ["palm.16"], "title": "Palm covers", "goal": "Push the bench in. Fit the heel cover, slide in the thumb cover and seat the fold.", "figure": false},
