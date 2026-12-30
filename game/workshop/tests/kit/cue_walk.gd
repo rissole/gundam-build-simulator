@@ -526,9 +526,12 @@ func _deck_return(at: Dictionary, state: String, owner: String, sid: String) -> 
 	var was: Transform3D=game.camera.global_transform
 	game.player.global_position=preload("res://tests/kit/player_driver.gd").on_pad(crane)
 	_eye(game.player.global_position+Vector3.UP*EYE,crane.console_hand.global_position)
+	# The simulated pickup and the look happen in one tick. Flush the deferred
+	# manual update just as the end of the pickup frame would.
+	if progress._queued:sync()
 	game.target={};game.manual_cue_marker.clear();guide.update();place.update()
-	if not guide.leading or guide.marked!=crane.console_node or not _glows(crane.console_node):
-		fault(at,state,sid+": no lit way back to the crane deck from the floor")
+	if not guide.leading or guide.marked!=crane.console_node or not _glows(crane.console_node) or not _pointed(crane.console_hand.global_position):
+		fault(at,state,sid+": no lit way back to the crane deck from the floor (lead %s, mark %s, glow %s, arrow %s, asked %s)"%[guide.leading,guide.marked,_glows(crane.console_node),game.manual_cue_marker.pointed,guide.asked_entries().map(func(entry):return entry.action)])
 	game.player.global_position=feet;_camera(was)
 
 ## A part too heavy for the hands, on the parts trolley beside the work: its place glows and some
