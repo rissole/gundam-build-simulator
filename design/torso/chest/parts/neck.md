@@ -76,7 +76,7 @@ Nothing. Seals and the bush are plain rubber rings.
 
 ## Not proven
 
-- **The four M24** at Z14.69, 0.66 m above your eyes, are seen from the floor behind the chest from about 1.3 m away on, and are 2.3 m from the eye, at the end of the reach. The probe with the real foot comes with the page.
+- **The four M24** at Z14.69, 0.66 m above your eyes, are seen from the floor behind the chest from about 1.3 m away on, and are 2.3 m from the eye, at the end of the reach. Measured with the real foot on the crane (30 Dec): all four are driven from the crane's platform. Its deck hangs over the floor behind the chest, so from below they are in reach only at its west end.
 - The cover's quarter turn: the kit moves pieces straight only.
 - Strength of the arm and the cone, of the foot, where only a hand sum says that 42CrMo4 holds the worst case, 530 of 650 MPa; what the head weighs.
 - Whether the crane reaches the trestles on pages 4, 7 and 10, and where they stand: the Workshop plans them at the booster stand.
