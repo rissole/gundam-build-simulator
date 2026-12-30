@@ -80,6 +80,7 @@ ROUTINE = (
     'arm_bone_lugs_test',
     'arm_bone_cable_test',
     'arm_bone_lift_test',
+    'shoulder_motor_test',
     'hand_bench_input_test',  # Standalone mast, empty hand bench.
     'arm_cart_inserts_test',  # Both trestles out and the three inserts in.
     'arm_forearm_input_test',  # Loaded second stop and six strokes.

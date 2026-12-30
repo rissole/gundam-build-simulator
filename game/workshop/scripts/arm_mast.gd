@@ -2,6 +2,15 @@ extends WorkshopEquipment
 ## Standalone mast and first load. No crane handover in this stage.
 const Bone = preload("res://scripts/arm_bone.gd")
 var build: Node
+const Motor = preload("res://scripts/shoulder_motor.gd")
+var motor: Node
+
+func start_motor(data: Dictionary = Motor.HOME) -> void:
+	if motor==null:
+		motor = Motor.new()
+		add_child(motor)
+		motor.setup(self)
+	motor.restore(data)
 
 func start_bone(data: Dictionary = Bone.HOME) -> void:
 	if build==null:
@@ -95,7 +104,7 @@ func controls() -> Array[Dictionary]:
 	for entry in entries:entry.outline = true
 	if build!=null:
 		if height==3 and rate==0:
-			if swap>=2:return []
+			if swap==2:return [] if motor==null or motor.done() else [motor.entry()]
 			return [guide.entry()] if cart.locked else [cart.entry_for("bar")]
 		if build.building():
 			if build.winding():return entries.filter(func(e):return e.action=="kit:cradle")
@@ -112,6 +121,7 @@ func controls() -> Array[Dictionary]:
 
 func action_error(action: String) -> String:
 	if game.paused:return Refusal.PAUSED
+	if action=="motor":return game.hands.error(equipment_id) if motor!=null and not motor.done() else "At stop"
 	if action=="bone":return game.hands.error(equipment_id) if build!=null and build.building() else "At stop"
 	if action=="insert":
 		if not cart.locked or swap>=5:return "Park the cart"
@@ -131,16 +141,21 @@ func action_error(action: String) -> String:
 func request(action: String) -> String:
 	var error := action_error(action)
 	if not error.is_empty():return error
+	if action=="motor":motor.take();return ""
 	if action=="bone":build.take();return ""
 	if action=="insert":guide.use();return ""
 	if action=="release":trip.release_table();return ""
 	return kit.press(action.trim_prefix("kit:")) if action in ["kit:up","kit:down"] else ""
 
 func hand_payload() -> String:
+	if motor!=null and motor.held:return motor.current().name
 	if build!=null and build.held:return build.current().name
 	return guide.NAMES[swap] if guide.held else ""
 
 func drop() -> Dictionary:
+	if motor!=null and motor.held:
+		motor.drop()
+		return {"handled":true,"error":""}
 	if build!=null and build.held:
 		build.drop()
 		return {"handled":true,"error":""}
@@ -228,6 +243,7 @@ func physics(delta: float) -> void:
 		cart.physics(delta)
 		if trip.active():trip.physics(delta)
 		if build!=null and build.building():build.follow()
+		if motor!=null:motor.follow()
 		guide.follow()
 		guide.refresh(delta)
 	var next := height
@@ -282,6 +298,7 @@ func capture() -> Dictionary:
 		"roll":roundf(cart.roll*1e6)/1e6,"steer":roundf(cart.steer*1e6)/1e6,"swap":swap,"empty":empty,
 		"trip":trip.capture()}
 	if build!=null:result.bone = build.capture()
+	if motor!=null:result.motor = motor.capture()
 	return result
 
 static func valid(state: Variant) -> bool:
@@ -298,6 +315,7 @@ static func valid(state: Variant) -> bool:
 	if state.height<.99 or state.height>7.8 or state.phase<0 or state.phase>1:return false
 	if state.travel<0 or state.travel>Cart.END or state.swap!=floor(state.swap) or state.swap<0 or state.swap>5:return false
 	if state.has("bone") and not Bone.valid(state):return false
+	if state.has("motor") and (not state.has("bone") or state.swap!=2 or not Motor.valid(state.motor)):return false
 	if state.swap==5:
 		return not state.empty and state.closed and state.phase==1 and Trip.valid(state,Cart.END)
 	if state.trip!=Trip.HOME:return false
@@ -331,5 +349,7 @@ func apply(state: Dictionary) -> void:
 	rig.pose(height,phase,_caught())
 	cart.pose()
 	guide.sync()
-	if state.has("bone"):start_bone(state.bone)
+	if state.has("bone"):
+		start_bone(state.bone)
+		if swap==2:start_motor(state.get("motor",Motor.HOME))
 	for id in kit.specs:kit._pose_rest(id,true)

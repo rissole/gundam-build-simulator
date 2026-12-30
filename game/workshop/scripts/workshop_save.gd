@@ -195,6 +195,7 @@ func _check(data: Variant) -> String:
 		if not Mast.valid(data.equipment.arm_mast):return "arm mast position"
 		fresh.arm_mast = Mast.HOME.duplicate()
 		if data.equipment.arm_mast.has("bone"):fresh.arm_mast.bone = Mast.Bone.HOME
+		if data.equipment.arm_mast.has("motor"):fresh.arm_mast.motor = Mast.Motor.HOME
 		if not data.equipment.has("hand_bench"):data.equipment.hand_bench = Bench.HOME.duplicate()
 		if not Bench.valid(data.equipment.hand_bench):return "hand bench position"
 		fresh.hand_bench = Bench.HOME

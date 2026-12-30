@@ -166,6 +166,7 @@ func directions(delta: float) -> void:
 	arrows.show_parts(parts,"direction")
 
 func refresh(delta := 0.0) -> void:
+	if mast.motor!=null:return
 	if mast.build!=null and mast.build.building():return
 	var next := "empty"
 	if not mast.empty:
@@ -243,6 +244,7 @@ func use() -> void:
 	if held:
 		mast.swap += 1
 		sync()
+		if mast.build!=null and mast.swap==2:mast.start_motor()
 	else:
 		held = true
 		if mast.swap<2:cart.fixtures(mast.swap+1)
@@ -262,6 +264,9 @@ func follow() -> void:
 	pieces[mast.swap].global_transform = grip.translated_local(-CENTRES[mast.swap])
 
 func point(marker: Node) -> void:
+	if mast.motor!=null:
+		mast.motor.point(marker)
+		return
 	if mast.build!=null and mast.build.building():
 		mast.build.point(marker)
 		return

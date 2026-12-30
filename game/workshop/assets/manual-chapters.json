@@ -20,7 +20,14 @@
     {"cues": ["jaws"], "title": "Shoulder ball", "goal": "Pull the jaw handle down to lock the ball.", "figure": false},
     {"cues": ["lift"], "title": "First lift", "goal": "Pull the mast chain to raise the upper bone.", "figure": false},
     {"cues": ["return"], "title": "Empty cart", "goal": "Walk the cart back to the bay.", "figure": false},
-    {"cues": ["insert0", "insert1"], "title": "Trestles", "goal": "Move both trestles to the tool rest.", "figure": false}
+    {"cues": ["insert0", "insert1"], "title": "Trestles", "goal": "Move both trestles to the tool rest.", "figure": false},
+    {"cues": ["motor100.1"], "title": "Bearing block", "goal": "Press both bearings into the block and snap in the ring.", "figure": false},
+    {"cues": ["motor100.2"], "title": "Lead screw", "goal": "Wind on the ring nut. Flick the screw right.", "figure": false},
+    {"cues": ["motor100.3"], "title": "Three twin gears", "goal": "Press the gears onto the pins. Flick a twin gear right.", "figure": false},
+    {"cues": ["motor100.4"], "title": "Gear plate", "goal": "Tighten the plate screws through the pillars.", "figure": false},
+    {"cues": ["motor100.5"], "title": "Stator", "goal": "Slide the six coils onto the stator teeth.", "figure": false},
+    {"cues": ["motor100.6"], "title": "Rotor", "goal": "Snap the magnets onto the shaft. Flick the shaft right.", "figure": false},
+    {"cues": ["motor100.7"], "title": "Brake", "goal": "Stack the brake and tighten the screws. Try the shaft again.", "figure": false}
   ]}, "arm_mast": {"title": "Arm mast", "pages": [
     {"cues": ["dock"], "title": "Upper bone", "goal": "Push the loaded cart to the mast.", "figure": false},
     {"cues": ["jaws"], "title": "Shoulder ball", "goal": "Pull the jaw handle down to lock the ball.", "figure": false},

@@ -1,0 +1,217 @@
+extends Node3D
+## One work tray at a time on the vacated bone rack. Local Y runs from
+## fixed eye to rod. All meshes are already in that shared frame.
+const Shape = preload("res://scripts/rig_kit_shape.gd")
+const Hold = preload("res://scripts/equipment_button.gd")
+const PAINT = {"yellow":"f3bb35","steel":"a7b4c1","dark":"323945","brass":"ca963b","ochre":"c77e2c",
+	"rubber":"181e23","leather":"783f20","green":"47ad68","copper":"d76e2b","red":"ac353c","ivory":"ede7da"}
+const VISE = Vector3(18.89,1.15,-2.56)
+const HOME = {"count":0,"held":false,"stroke":0.0,"trial":false}
+const LIMIT = 61
+const TRIALS = {8:4,20:14,44:36,61:36}
+var mast: Node
+var guide: Node
+var rows: Array
+var count := 0
+var held := false
+var stroke := 0.0
+var trial := false
+var dragging := false
+
+static func valid(s: Variant) -> bool:
+	if not s is Dictionary or s.size()!=HOME.size() or not s.has_all(HOME.keys()):return false
+	if not s.held is bool or not s.trial is bool:return false
+	for key in ["stroke","count"]:
+		if not s[key] is float or not is_finite(s[key]):return false
+	if s.count!=floor(s.count) or s.count<0 or s.count>LIMIT or s.stroke<0 or s.stroke>=1:return false
+	if s.trial and (s.held or not TRIALS.has(int(s.count))):return false
+	if s.held and s.count==LIMIT:return false
+	return s.stroke==0 or s.held or s.trial
+
+func capture() -> Dictionary:
+	return {"count":count,"held":held,"stroke":minf(.999999,roundf(stroke*1e6)/1e6),"trial":trial}
+
+func restore(s: Dictionary) -> void:
+	count = int(s.count)
+	held = s.held
+	stroke = s.stroke
+	trial = s.trial
+	dragging = false
+	refresh()
+
+func vec(a: Array) -> Vector3:return Vector3(a[0],a[1],a[2])
+
+func setup(owner_mast: Node) -> void:
+	mast = owner_mast
+	guide = mast.guide
+	top_level = true
+	global_transform = Transform3D.IDENTITY
+	var clamp := Shape.new()
+	for sign_z in [-1,1]:
+		var p := VISE+Vector3(0,0,sign_z*.078)
+		clamp.box(Transform3D(Basis.IDENTITY,p),Vector3(.055,.032,.02),"rubber")
+		clamp.rod(p,Vector3(19.23,1.03,p.z),.018,"steel")
+		clamp.box(Transform3D(Basis.IDENTITY,Vector3(19.23,1.01,p.z)),Vector3(.09,.04,.09),"slate")
+	clamp.commit(self,"BlockVise")
+	var data = JSON.parse_string(FileAccess.get_file_as_string("res://assets/arms/shoulder-motor.json"))
+	rows = data.rows
+	var slot := 0
+	for i in rows.size():
+		var r: Dictionary = rows[i]
+		r.at = vec(r.centre)
+		r.part = r.ids[0].get_slice("__",0)
+		var shape := Shape.new()
+		shape.tool.set_color(Color(Color(PAINT[r.finish]),.8))
+		var points := PackedVector3Array()
+		for p in r.points:points.append(vec(p))
+		for f in r.faces:
+			var a := points[f[0]]
+			var b := points[f[1]]
+			var c := points[f[2]]
+			shape.tool.set_normal((c-a).cross(b-a).normalized())
+			for v in [a,b,c]:shape.tool.add_vertex(v)
+		r.erase("faces")
+		r.erase("points")
+		r.mesh = shape.commit(self,r.ids[0])
+		if i==0 or r.page!=rows[i-1].page:slot = 0
+		var bounds: AABB = r.mesh.get_aabb()
+		r.home = Vector3(19.11+.16*(slot%4),1.33+bounds.size.y*.5,-1.14-.18*floori(slot/4.0))
+		r.stock = Transform3D(Basis.IDENTITY,r.home-bounds.get_center())
+		slot += 1
+
+func done() -> bool:return count==LIMIT and not trial
+func current() -> Dictionary:return rows[TRIALS[count] if trial else count]
+func page() -> int:return int(rows[count-1 if trial else count].page)
+
+func frame_at() -> Transform3D:
+	var basis := Basis(Vector3.RIGHT,PI)
+	return Transform3D(basis,VISE-basis*Vector3.UP*.33225)
+
+func verb() -> String:
+	if trial:return "Flick"
+	match current().part:
+		"AR-103","AR-106":return "Wind"
+		"AR-116","R-52","R-12":return "Snap"
+		"AR-113","AR-114":return "Slide"
+		"AR-125","AR-121","AR-122","AR-124","AR-123":return "Stack"
+	if current().part.begins_with("H-") or current().part.begins_with("L-"):return "Tighten"
+	return "Press"
+
+func direction() -> Vector2:
+	match verb():
+		"Flick","Wind","Tighten":return Vector2.RIGHT
+		"Slide":return Vector2.LEFT
+		"Snap":return Vector2.UP
+	return Vector2.DOWN
+
+func refresh() -> void:
+	for item in guide.lit:item.material_overlay = null
+	guide.lit.clear()
+	guide.active = null
+	guide.operating = false
+	guide.goal.clear()
+	guide.arrows.clear()
+	guide.stand_here = null
+	guide.cue = "done" if done() else "motor100."+str(page())
+	mast.game.manual_progress.mark_dirty()
+	for i in rows.size():
+		var r: Dictionary = rows[i]
+		r.mesh.visible = i<count or (not trial and not done() and r.page==page())
+		r.mesh.transform = frame_at() if i<count else r.stock
+	if done():return
+	var r := current()
+	guide.active = r.mesh
+	guide._colour(r.mesh)
+	if held:guide.goal.show_node(r.mesh,r.ids[0],frame_at())
+	if held or trial:Hold.set_hold_handler(guide.goal if held else r.mesh,_hold)
+	follow()
+
+func spin(angle: float) -> void:
+	for i in count:
+		var r: Dictionary = rows[i]
+		var centre := Vector3.ZERO
+		var ratio := 1.0
+		match r.part:
+			"AR-103","AR-104","AR-105","AR-106":pass
+			"AR-108","AR-107":
+				centre = r.at
+				ratio = -7.0/3
+			"AR-115","AR-116","AR-117","AR-120","AR-121","R-12":ratio = 7
+			_:continue
+		var rot := Basis(Vector3.UP,angle*ratio)
+		r.mesh.transform = frame_at()*Transform3D(rot,centre-rot*centre)
+
+func follow() -> void:
+	if trial:
+		if count!=61:spin(stroke*TAU*3)
+		return
+	if not held:return
+	var r := current()
+	if stroke==0:
+		var eye: Transform3D = mast.game.camera.global_transform
+		r.mesh.transform = Transform3D(eye.basis,eye*Vector3(.2,-.16,-.56)-eye.basis*r.at)
+		return
+	var offset := vec(r.way[0])
+	if offset.is_zero_approx():offset = Vector3.FORWARD*.08
+	var shift := offset*(1-stroke)
+	if r.way.size()>2:
+		var elbow := vec(r.way[1])
+		shift = offset.lerp(elbow,stroke*2) if stroke<.5 else elbow*(2-2*stroke)
+	var rot := Basis.IDENTITY
+	if verb() in ["Wind","Tighten"]:rot = Basis(offset.normalized(),TAU*(stroke-1)*2)
+	if r.part=="AR-116":shift = offset*(1-stroke*.8)
+	r.mesh.transform = frame_at()*Transform3D(rot,shift+r.at-rot*r.at)
+
+func entry() -> Dictionary:
+	var r := current()
+	var p: Vector3 = frame_at()*r.at if held or trial else r.home
+	var extra := {"point":p,"verb":verb() if held or trial else "Take","outline":true,
+		"allowed":[mast.build.rack],"allow_body_hit":true}
+	if held or trial:extra.merge({"input":"spin","drag_target":self})
+	return mast.control_entry(guide.goal if held else r.mesh,"motor",r.name,.075,extra)
+
+func point(marker: Node) -> void:
+	if done():return
+	var p: Vector3 = entry().point
+	var ready: bool = mast.game.target.get("action")=="motor" and (held or trial) and mast.game.targeting.press_error()==""
+	if ready or dragging:
+		var eye: Basis = mast.game.camera.global_basis
+		var axis := direction()
+		var along := eye.x*axis.x-eye.y*axis.y
+		var way := Basis(along,eye.z,along.cross(eye.z))
+		var arrows := []
+		for i in [1,2,3]:
+			arrows.append({"node":guide.head,"pose":Transform3D(way,p+along*i*.075+eye.z*.08)})
+		guide.arrows.show_parts(arrows,"motor")
+	else:guide.arrows.clear()
+	guide.Target.show_ready(guide.goal.material,ready)
+	marker.mark(p,AABB(),Transform3D.IDENTITY,current().ids[0],AABB(),ready)
+
+func take() -> void:
+	held = true
+	refresh()
+
+func drop() -> void:
+	dragging = false
+	held = false
+	stroke = 0
+	refresh()
+
+func _hold(down: bool, _delta: float) -> void:
+	dragging = down and (held or trial)
+
+func drag(_action: String, mouse: Vector2, reset := false) -> void:
+	if not dragging or reset:return
+	var distance: float = {"Wind":360,"Snap":100,"Flick":140}.get(verb(),160)
+	stroke = clampf(stroke+mouse.dot(direction())/distance,0,1)
+	if stroke<1:
+		follow()
+		return
+	dragging = false
+	held = false
+	stroke = 0
+	if trial:trial = false
+	else:
+		count += 1
+		trial = TRIALS.has(count)
+	refresh()
