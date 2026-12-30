@@ -37,7 +37,7 @@ func run() -> void:
 	driver.tap(KEY_E);await frames(6)
 	expect(game.model.milestone(SECOND,"ready") and game.model.integrity_errors().is_empty() and toast().is_empty(),"E swaps in the finished chamber: "+toast()+str(game.model.integrity_errors()))
 	whole()
-	expect(lit() == "chest","the manual goes on to the backpack: "+lit())
+	expect(lit() == "booster_axle_1","the manual goes on to the first axle: "+lit())
 	path = "user://chamber-swap-built-%d.json"%OS.get_process_id()
 	game.save.path = path
 	error = game.save.save_now()

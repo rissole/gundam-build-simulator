@@ -5,7 +5,7 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 ## Current shift
 
-**State of 30 December, 15:50 AEDT.** Main is at **merge 58 `eab02bd20`**. Since merge 54: 55 the chest's shoulder beam, 56 the booster's main valve, the chamber turnover and the robot finger, 57 **the power core, built from its own 770 pieces and craned into the robot**, 58 the arm's bone with three motors, roll ring, elbow and forearm frame on the mast. Each was green in its full run and its long build test on the merged state, and reviewed. **The web build is still `471837d8`** (28 Dec): a new one drops old saves, so the user decides when.
+**State of 30 December, 16:30 AEDT.** Main is at **merge 59 `8c473f598`**. Since merge 54: 55 the chest's shoulder beam, 56 the booster's main valve, the chamber turnover and the robot finger, 57 **the power core, built from its own 770 pieces and craned into the robot**, 58 the arm's bone with three motors, roll ring, elbow and forearm frame on the mast, 59 the booster's axles and thrust frame. Each was green in its full run and its long build test on the merged state, and reviewed. **The web build is still `471837d8`** (28 Dec): a new one drops old saves, so the user decides when.
 
 **The robot still wears blocks for the chest, backpack, both arms and head. The power core is the first section that is the player's own build.** User, 30 Dec: "part of the build process should be getting it into the robot", and "you can wait for their build process to be complete first". So every section's build ends with it going onto the robot, and no stand-in is swapped for looks before that. Say in every report which sections are still blocks.
 
@@ -22,10 +22,10 @@ An Astra lead does its whole packet alone and commits on its own branch: `bin/as
 | RVS1, Astra | `RVS1` (review of `swarm/chest-shoulders` `3e4217f6b`) | Shoulder motor and shoulder joint |
 | HS2, Astra | `HS1`, `swarm/head-stand` | Head frame pages 18 to 22, the hoist's model, then "Head arms" |
 | SE5, Astra | `SE1`, `swarm/SE1` | Seat and pedals: one merge with main 58, then its last runs |
-| CP6, Claude | `CP6`, `swarm/CP6` and `CP6-s5`, `CP6-s6` | Chest's top frame, green on merge 56: takes main 58, then pushes with slice 5 if ready |
-| BPI5, Claude | `BPI5`, `swarm/BPI5e`; `BPI5s1`, `swarm/BPI5f` | Booster axles and thrust frame: review RVB1's fixes, takes main 58, last runs; then t5 to t9 |
+| CP6, Claude | `CP6`, `swarm/CP6` and `CP6-s5`, `CP6-s6` | Chest's top frame, with covers and posts: takes main 59 with its last fixes, one push. The neck's foot goes onto the chest before the neck (decided 30 Dec) |
+| BPI5, Claude | `BPI5s1`, `swarm/BPI5f` | Thrust frame pages t5 to t9: last red case, then full run, review, main after the chest |
 
-**Next into main:** the chest's top frame; seat and pedals; booster axles and thrust frame; elbow joint and rams, then tray, cooler, lines, shells, wrist from `swarm/arm-joined`; shoulder motor and joint; the head's frame. Each takes the main of that moment before its last pair of runs.
+**Next into main:** the chest's top frame; seat and pedals; elbow joint and rams, then tray, cooler, lines, shells, wrist from `swarm/arm-joined`; shoulder motor and joint; the head's frame. Each takes the main of that moment before its last pair of runs.
 
 **Later, in order:** real models for the arm's bench machines (tray jaws, valve test stand, cooler cart, transfer jib, wrist fixtures); pauldrons, rows 541 to 582, and the arm onto the robot; chest sticks and door, intakes and hatch, screens, core dock; the parts trolley for finished builds. **Astra's quota was 87% at 15:33 after a reset, reserve 20% (user, 30 Dec), next reset 6 January.** About 6% an hour with seven lanes. **The Mac is the limit:** 8 cores, load 12 to 30; long test runs belong on GitHub.
 
@@ -75,7 +75,7 @@ Free worktree: `A4` (merged; keep the two untracked mast pictures). Private, nev
 | Right leg | Short build | L9 waits until the user has played the left leg |
 | Chest | Base, four cockpit mounts, ribs and spine, shoulder beam. On the robot: still a block | Top frame on `swarm/CP6`; shoulder motor and joint on `swarm/chest-shoulders`; seat and pedals on `swarm/SE1`; the rest modelled in `assets/chest/rest/` ([how to add a page](CM1-handoff.md)) |
 | Waist | All steps, with real models | |
-| Boosters and backpack | Bands and pumps; both chambers with rings, jacket, liner, injectors, air casing, engine pipes, main valve and turnover. On the robot: the old compact pack | Axles and thrust frame on `swarm/BPI5e`; remaining models on `swarm/M7`; 348 pages designed |
+| Boosters and backpack | Bands and pumps; both chambers with rings, jacket, liner, injectors, air casing, engine pipes, main valve and turnover; axles and the start of the thrust frame. On the robot: the old compact pack | The thrust frame's rest on `swarm/BPI5f`; remaining models on `swarm/M7`; 348 pages designed |
 | Arms | At the mast: bone, three motors, roll ring, elbow, forearm frame; one finger on its bench. On the robot: old delivery, blocks | Joint, rams, lines, shells, valve tray, cooler and wrist built on their branches; hand in work; pauldrons designed |
 | Power core | **All steps, and into the robot** | |
 | Head | Crown sensors, running eye and range finder on the bench. On the robot: old delivery, a block | Head A: outside accepted, inside modelled; signal box, frame and stand still need their steps |

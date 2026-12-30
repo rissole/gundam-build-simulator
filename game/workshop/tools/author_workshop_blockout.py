@@ -15,6 +15,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import chamber_storage  # noqa: E402  screw rings and wedge bed
 import pump_storage  # noqa: E402  aisle 8 behind staging
+import thrust_storage  # noqa: E402  its end wall
+import engine_stands  # noqa: E402  the bed the engines are built on
 import author_band  # noqa: E402  clamp bands on the end wall of aisle 2
 import finger_storage as fingers
 import chest_storage  # noqa: E402  aisle 6's new half
@@ -180,7 +182,7 @@ PAULDRON_STOCK = [("d",["PD-H20120-A","PD-H20120-B"],"Pauldrons"),("P",["PD-100-
 HARDWARE = [
  dict(size="large", clear=[.54,.25,.35], across=2, pitch=.28, rows=2, from_top=True, families=["H-24070","H-36140"]+chest_storage.BANK["large"]),
  dict(size="medium", clear=[.27,.12,.17], across=4, pitch=.14, rows=5, from_top=True, families=["H-12030","H-12040","H-12050","W-24","W-36"]+core_storage.SCREWS+chest_storage.BANK["medium"]+leg_engine_storage.BANK["medium"]),
- dict(size="small", clear=[.135,.06,.085], across=8, pitch=.07, rows=6, from_top=False, families=[None,None,None,"W-12"]+chest_storage.BANK["small"]+leg_engine_storage.BANK["small"]),
+ dict(size="small", clear=[.135,.06,.085], across=8, pitch=.07, rows=6, from_top=False, families=[None,None,None,"W-12"]+chest_storage.BANK["small"]+leg_engine_storage.BANK["small"]+thrust_storage.BANK["small"]),
 ]
 SHARED = [f for d in HARDWARE for f in d["families"] if f]
 BANK_PLINTH, BANK_SHEET = .14, .018   # under the lowest drawers; each side
@@ -549,8 +551,8 @@ def parts_hall():
         # Whole builds lying on a deck kept for them, not stock in a bin (part_storage.gd).
         for column, planned_here in zip([c for c in bins if c["face"] == "west"], deep["west"]):
             for family in set(planned_here[1]) & set(knee["rests"]):column.setdefault("rests", {})[str(planned_here[1].index(family))] = family
-    room, section, units, bins = deep_half(pump_storage.AISLE, chamber_storage.RUN, [],
-                                            pump_storage.STOCK + chamber_storage.STOCK, standalone=True)
+    room, section, units, bins = deep_half(pump_storage.AISLE, thrust_storage.RUN, [],
+                                            pump_storage.STOCK + chamber_storage.STOCK + thrust_storage.stock(json.loads((ASSETS / "boosters/thrust.json").read_text())), standalone=True)
     out["deep"].append(room)
     out["sections"].append(section)
     out["units"].extend(units)
@@ -600,6 +602,7 @@ def parts_hall():
     rings = json.loads((ASSETS / "boosters/chamber.json").read_text())
     shelved.update(chamber_storage.shelved(rings))
     shelved["BP-151"] = chamber_storage.ring_shelf(rings)
+    shelved.update(thrust_storage.shelved(json.loads((ASSETS / "boosters/thrust.json").read_text())))
     assert all(shelved.values()), ("no way to stand on its shelf", [f for f, stands in shelved.items() if not stands])
     out["rotations"].update({f: stands["rotation"] for f, stands in shelved.items()})
     # The rail a leaning part rests on: how high, and how far back of its middle.
@@ -989,6 +992,9 @@ def contract():
         chest_lift=chest_lift(),
         chest_stands=chest_stands(),
         floor_hoist=floor_hoist(),
+        engine_bed=engine_stands.bed(),
+        engine_cart=engine_stands.cart(),
+        engine_rack=engine_stands.rack(),
         mobile_platform=dict(size=[1.6,3.6], deck_size=[1.2,2.2], heights=[.45,2.4],
                              speed=.8, lift_speed=.5, parking=[MOBILE_PARKING[0],0,MOBILE_PARKING[1]]),
         crane=dict(runways=[-12.5,25.3], columns=[-7,1,19,37],
@@ -2555,6 +2561,8 @@ def delivery_inputs(layout, data):
     author_engine_fit.crane_tasks(layout,data,park)
     import chamber_crane
     chamber_crane.crane_tasks(layout,data,park)
+    import engine_crane
+    engine_crane.crane_tasks(layout,park)
     chest_base_tasks(layout,data,park)
     chest_common=dict(payload="assembly",load_uid="chest",support="crane_rigging",
         endpoint_ids=["magnet_a","magnet_b","magnet_c","magnet_d"],
@@ -2705,6 +2713,8 @@ def landing_lamps(layout, on_decks):
         **{f"wedge_{i}":[[r(at["x"]+x),bench["top"],r(at["z"]+.34)] for x in (-.55,.55)] for bench in layout["workshop"]["parts_hall"]["benches"] if bench["id"]=="bench_4" for i,at in enumerate(bench["stations"],1)},
         # On the low bed's near corners by the chamber, clear of its stools.
         **{f"{trip}_{i}":[[r(at+x),chamber_storage.DECK,2.5] for x in (-.45,.45)] for trip in ("chamber_over","rings_over") for i,at in enumerate(chamber_storage.FLARES,1)},
+        # On the engine cart's near corners.
+        flange_1=[[r(engine_stands.CART[0]+x),.29,r(engine_stands.CART[2]-.62)] for x in (-.55,.55)],
         empty_pallet=[[r(PALLET_REST[0]-1.25),0,r(PALLET_REST[1]+z)] for z in (-1,1)])
     for key, ride in layout["crane"]["ride"]["routes"].items():
         seat = layout["crane"]["tasks"][key]["receiver_pose"]["position"]

@@ -318,6 +318,20 @@
       "you_do": "Swap in a finished second chamber, or build it."
     },
     {
+      "id": "booster_axles",
+      "title": "Booster axles",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Build the first engine's two axles and its fuel plug."
+    },
+    {
+      "id": "booster_frame",
+      "title": "Booster thrust frame",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Crane in the joint flange. Fit its two plugs and stand the air way on it."
+    },
+    {
       "id": "backpack",
       "title": "Backpack delivery",
       "group": "torso",
