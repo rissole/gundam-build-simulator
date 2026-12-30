@@ -172,3 +172,19 @@ func path_blocked() -> bool:
 
 func drag(action_id: String, mouse: Vector2, reset := false) -> void:
 	if not path_blocked():super(action_id,mouse,reset)
+
+# One continuous run still follows the specified driver order. Every
+# unfilled seat and every matching loose piece accepts the same gesture.
+func controls() -> Array[Dictionary]:
+	var result := super.controls()
+	if result.is_empty() or tool() or ops[step].members.size()==1:return result
+	result.clear()
+	for index in ops[step].members:
+		var r: Dictionary = rows[index]
+		if held and r.slot+1<=stroke*ops[step].members.size():continue
+		var e := entry()
+		e.point = (landing(r) if held else stock(r))*r.at
+		if not held:e.node = r.mesh
+		e.control_id = "fit:"+str(index)
+		result.append(e)
+	return result

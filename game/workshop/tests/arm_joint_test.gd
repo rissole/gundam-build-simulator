@@ -54,7 +54,12 @@ func fit(resume: bool) -> bool:
 		if not await approach(mast,"fit",label):return false
 		driver.key(KEY_E)
 		await frames(2)
-	if j.book()=="arm_rams" and (j.glide() or j.lifting()):
+	if j.book()=="arm_cooler" and j.verb() in ["Turn","Spin"]:
+		motion(j.direction()*650)
+		await frames(2)
+		expect(j.step==n and j.stroke<.5,label+" single flick cannot skip turn")
+		await travel(140,func():return j.step!=n)
+	elif j.book()=="arm_rams" and (j.glide() or j.lifting()):
 		var trial: bool = j.glide()
 		motion(j.direction()*530)
 		await frames(4)

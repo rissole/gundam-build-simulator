@@ -199,7 +199,7 @@
     {"cues": ["tray.17"], "title": "Lifting eyes", "goal": "Thread the four eyes into the bed.", "figure": false},
     {"cues": ["tray.18"], "title": "Grab bars", "goal": "Clamp the grab bars to both sides.", "figure": false},
     {"cues": ["tray.19"], "title": "Bar feet", "goal": "Tighten two screws beside each foot.", "figure": false},
-    {"cues": ["tray.20"], "title": "Bridge pilots", "goal": "Hook all four eyes and pull the tray down onto the bridge pilots.", "figure": false},
+    {"cues": ["tray.20"], "title": "Bridge pilots", "goal": "Grip a bar and pull the tray onto the bridge pilots.", "figure": false},
     {"cues": ["tray.21"], "title": "Pilot screws", "goal": "Tighten the four pilot screws to release the sling.", "figure": false}
   ]}, "arm_cooler": {"title": "Oil cooler", "pages": [
     {"cues": ["cooler.1"], "title": "Oil casting", "goal": "Lower the cooler casting into the cart slots.", "figure": false},

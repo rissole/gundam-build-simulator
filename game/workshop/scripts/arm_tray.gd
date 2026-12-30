@@ -41,8 +41,8 @@ func setup(owner_mast: Node) -> void:
 		jaw.box(Transform3D(Basis.IDENTITY,Vector3(0,-.16,.035*side)),Vector3(.105,.26,.038),"slate")
 		jaws.append(jaw.commit(self,"Jaw"))
 		var flag := Shape.new()
-		flag.box(Transform3D.IDENTITY,Vector3(.056,.05,.018),"yellow" if side==1 else "steel")
-		flag.rod(Vector3.ZERO,Vector3.DOWN*.21,.006,"slate")
+		flag.box(Transform3D.IDENTITY,Vector3(.054,.042,.023),"yellow" if side==1 else "steel")
+		flag.rod(Vector3.ZERO,Vector3.DOWN*.145,.006,"slate")
 		flags.append(flag.commit(self,"OilFlag"))
 	var coupler := Shape.new()
 	# The two ram blocks have front ports. The twist block feeds through
@@ -101,7 +101,10 @@ func jack_pose() -> void:
 	for i in 2:
 		jaws[i].position = BED+Vector3(0,0,-.004+(2*i-1)*(.222+.095*(1-progress(0)+smoothstep(0,.06,progress(places.Pull)))))
 		flags[i].visible = verb()=="Pulse"
-		flags[i].position = BED+Vector3(-.409,.17,-.08+.16*i)
+		if verb()=="Pulse":
+			var coil: int = current().index-67
+			var axis: Vector3 = bench()*rows[40+floori(coil*.5)].at
+			flags[i].position = axis+Vector3((2*i-1)*.204,.174,0)
 	harness.visible = (held and verb()=="Pull") or step==places.Pull+1
 	if harness.visible:
 		harness.global_transform = dock
@@ -130,8 +133,8 @@ func follow() -> void:
 			var push := (1-2*(coil%2))*smoothstep(.04,.23,stroke)
 			rows[40+floori(coil*.5)].mesh.global_transform = bench().translated_local(Vector3.RIGHT*.011*push)
 			for i in 2:
-				flags[i].position.y = BED.y+.17+(2*i-1)*push*.061
-				flags[i].position.z = BED.z+(2*i-1)*(.08-.16*absf(push))
+				flags[i].position.y = BED.y+.351+(2*i-1)*push*.061
+				flags[i].position.x = BED.x+(2*i-1)*.204-push*.035
 
 func direction() -> Vector2:
 	if verb()=="Check":return Vector2.LEFT if .25<=stroke and stroke<.75 else Vector2.RIGHT
@@ -143,10 +146,46 @@ func stop() -> float:
 	return super.stop()
 
 # Release the switch at the detent. The springs centre the spool before
-# another winding can be energised. Partial strokes can be resumed.
+# another winding can be energised. An incomplete pulse retries on the same coil.
 func _hold(down: bool, delta: float) -> void:
-	var release := dragging and not down and verb()=="Pulse" and stroke==.5
+	var release := dragging and not down and verb()=="Pulse"
 	super(down,delta)
 	if release:
-		step += 1
-		drop()
+		if stroke==.5:
+			step += 1
+			held = false
+		stroke = 0
+		refresh()
+
+func capture() -> Dictionary:
+	var data := super.capture()
+	if verb()=="Pulse":data.stroke = 0.0
+	return data
+
+func restore(data: Dictionary) -> void:
+	var saved := data.duplicate()
+	if ops.size()>saved.step and ops[int(saved.step)].verb=="Pulse":saved.stroke = 0.0
+	super.restore(saved)
+
+func refresh() -> void:
+	super.refresh()
+	if verb()=="Pulse" and held:guide._colour(current().mesh)
+	if verb()=="Pull" and not held:guide._colour(rows[84].mesh)
+
+func controls() -> Array[Dictionary]:
+	var result := super.controls()
+	if verb()=="Pull" and not held:
+		var other := entry()
+		other.node = rows[84].mesh
+		other.point = other.node.global_transform*rows[84].at
+		other.control_id = "fit:bar"
+		result.append(other)
+	return result
+
+func point(marker: Node) -> void:
+	if verb()=="Pull" and held and not dragging and stroke==0 and mast.game.target.get("action")!="fit":
+		var feet: Vector3 = mast.game.player.global_position
+		if feet.x<21.94:
+			marker.mark(Vector3(19.6 if feet.z<-.85 and feet.x<20 else 22.12,1,-.48))
+			return
+	super.point(marker)

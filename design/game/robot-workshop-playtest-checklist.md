@@ -6721,3 +6721,19 @@ Load **Wrist ball** (`./play.command -- --stage=arm_ball`). Chapter **Wrist ball
 - [ ] STEP 8 OF 8 · Free movement. Does the flange follow your hand when you rock diagonally?
 
 New [picker title and summary](../../game/workshop/assets/build-stages.json), eight [titles and goals](../../game/workshop/assets/manual-chapters.json), ledger part names and actions Hook, Lower, Take, Clamp, Wind, Torque, Slide, Grip and Rock. The crane uses Path blocked.
+
+## RVO1 · Tray and cooler follow-up
+
+Load **Valve tray** (`./play.command -- --stage=arm_tray`). Chapter **Valve tray** starts at the bench.
+
+- [ ] STEP 16 OF 21 · Spool travel. From each side, can you tell which way the selected spool went before release?
+- [ ] STEP 20 OF 21 · Bridge pilots. Does the cue lead you around the front after gripping either bar?
+
+Load **Oil cooler** (`./play.command -- --stage=arm_cooler`). Chapter **Oil cooler** starts at the casting.
+
+- [ ] STEP 7 OF 41 · Gear test. Can you see the reversed roll at the new hand speed?
+- [ ] STEP 20 OF 41 · Header ties. Can you follow the alternating driver?
+- [ ] STEP 40 OF 41 · Cooler cart. Is there enough room to follow the loaded cart past the glove stand?
+- [ ] STEP 41 OF 41 · Cooler feet. Can you see the pads drop before the table withdraws?
+
+Bridge pilots changed from “Hook all four eyes and pull the tray down onto the bridge pilots.” to “Grip a bar and pull the tray onto the bridge pilots.” Keep “Watch the idler reverse.” The reviewer liked the opposite screw order. The four hooks still attach together. The old 210 mm detour crossed the glove, loom and stand. Cart guards, withdrawal and interrupted pulses need player judgement separately from headless checks.

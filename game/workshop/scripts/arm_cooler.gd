@@ -8,6 +8,11 @@ const FAN = Vector3(.85,-4.44,-.025)
 var deck: MeshInstance3D
 var slide: MeshInstance3D
 var comb: MeshInstance3D
+var pads := []
+var wheels := []
+var rails: MeshInstance3D
+var guards := []
+var demand := 0.0
 
 func book() -> String:return "arm_cooler"
 
@@ -72,16 +77,44 @@ func setup(owner_mast: Node) -> void:
 	for x in [-.226,.226]:
 		for z in [-.42,.42]:
 			base.rod(Vector3(x,.09,z),Vector3(x,.55,z),.032,"steel")
-			base.rod(Vector3(x-.04,.09,z),Vector3(x+.04,.09,z),.09,"rubber")
+			wheels.append(Vector3(x,.09,z))
 	for x in [-.23,.23]:
 		base.rod(Vector3(x,.59,.49),Vector3(x,1.08,.49),.018,"steel")
 	base.rod(Vector3(-.23,1.08,.49),Vector3(.23,1.08,.49),.024,"ochre")
 	deck = base.commit(self,"CoolerCart")
+	for i in wheels.size():
+		var wheel := Shape.new()
+		wheel.rod(Vector3.LEFT*.04,Vector3.RIGHT*.04,.09,"rubber",24)
+		var tyre := wheel.commit(deck,"Tyre")
+		tyre.position = wheels[i]
+		wheels[i] = tyre
 	var cradle_shape := Shape.new()
 	for z in [-.355,-.046]:
 		cradle_shape.box(Transform3D(Basis.IDENTITY,Vector3(0,.696,z)),Vector3(.59,.112,.058),"slate")
-		cradle_shape.box(Transform3D(Basis.IDENTITY,Vector3(.039,.803223,z)),Vector3(.022,.102446,.042),"ochre")
+		var pad := Shape.new()
+		pad.box(Transform3D(Basis.IDENTITY,Vector3(.039,.051223,z)),Vector3(.022,.102446,.042),"ochre")
+		pads.append(pad)
 	slide = cradle_shape.commit(self,"SlidingTable")
+	for i in pads.size():
+		pads[i] = pads[i].commit(slide,"Pad")
+		pads[i].position.y = .752
+	var ways := Shape.new()
+	for z in [-.355,-.046]:
+		ways.box(Transform3D(Basis.IDENTITY,Vector3(0,.662,z+.048)),Vector3(.58,.044,.038),"steel")
+		for x in [-.22,.22]:
+			cradle_shape = Shape.new()
+			cradle_shape.box(Transform3D(Basis.IDENTITY,Vector3(x,.694,z+.048)),Vector3(.065,.02,.038),"ochre")
+			cradle_shape.commit(slide,"Shoe")
+	rails = ways.commit(self,"TelescopingWays")
+	for size in [Vector3(.58,1.10,1.03),Vector3(.59,.265,.41),Vector3(.58,.99,.99)]:
+		var body := StaticBody3D.new()
+		var collider := CollisionShape3D.new()
+		var box := BoxShape3D.new()
+		box.size = size
+		collider.shape = box
+		body.add_child(collider)
+		add_child(body)
+		guards.append(body)
 	var teeth := Shape.new()
 	for i in 9:
 		teeth.box(Transform3D(Basis.IDENTITY,Vector3(.01,1.194,.17+.04*i)),Vector3(.036,.274,.006),"steel")
@@ -96,9 +129,9 @@ func supported(r: Dictionary) -> bool:return r.index in [0,44]
 
 func table() -> Transform3D:
 	var u := progress(places.Push)
-	# Sidestep the mast pedestal before crossing. Square the cart with
+	# Clear the glove, loom and stand before crossing. Square the cart with
 	# the sockets again only once the trailing wheel is past the post.
-	var approach := Vector3.FORWARD*.21*(smoothstep(0,.10,u)-smoothstep(.48,.58,u))
+	var approach := Vector3.FORWARD*.43*(smoothstep(0,.10,u)-smoothstep(.48,.58,u))
 	var distance := RUN*(1-smoothstep(.10,.48,u))+SLIDE*(1-smoothstep(.58,1,u))
 	return dock.translated(approach+Vector3.LEFT*distance)
 
@@ -125,9 +158,18 @@ func jack_pose() -> void:
 	deck.position = p+Vector3.LEFT*SLIDE*smoothstep(.58,1,progress(places.Push))
 	comb.visible = step>=rows[27].order and step<=places.Lift
 	comb.position = p+Vector3.FORWARD*.1*progress(places.Lift)
-	if step==END:
-		slide.position.x -= SLIDE
-		slide.position.y -= .015
+	var retract := smoothstep(.80,1,progress(END-1))
+	for pad in pads:pad.scale.y = 1-.94*smoothstep(0,.15,retract)
+	# The 20 mm floor plate begins at the mast pedestal.
+	for wheel in wheels:
+		var w: Vector3 = wheel.global_position
+		wheel.position.y = .09+.02*smoothstep(21.23,21.30,w.x)*smoothstep(3.52,3.58,-w.z)
+	slide.position.x -= SLIDE*smoothstep(.15,1,retract)
+	rails.position = deck.position.lerp(slide.position,.5)
+	guards[0].position = deck.position+Vector3.UP*.55
+	guards[1].position = slide.position+Vector3(0,.75,-.20)
+	guards[2].position = p+Vector3(0,1.23,.005)
+	guards[2].collision_layer = 1 if step>=places.Push else 0
 
 func spin_about(index: int, pivot: Vector3, angle: float) -> void:
 	var turn := Basis(Vector3.RIGHT,angle)
@@ -136,6 +178,8 @@ func spin_about(index: int, pivot: Vector3, angle: float) -> void:
 func follow() -> void:
 	super.follow()
 	if not held:return
+	if current().index==37 or current().index==88:
+		for i in ops[step].members:rows[i].mesh.global_transform = motion(rows[i],stroke)
 	match verb():
 		"Check":rows[1].mesh.global_transform = table().translated_local(Vector3.UP*.028*sin(TAU*stroke))
 		"Turn":
@@ -167,6 +211,12 @@ func stock(r: Dictionary) -> Transform3D:
 	return super.stock(r)
 
 func motion(r: Dictionary, u: float) -> Transform3D:
+	if r.index in [37,38]:
+		# Alternate half turns, starting both threads before torquing.
+		var v := stroke*8
+		var turns := floorf(v*.5)+clampf(fposmod(v,2)-r.slot,0,1)
+		return super.motion(r,turns*.25)
+	if r.index>=88:return super.motion(r,clampf(stroke*5-r.slot,0,1))
 	if r.index!=44:return super.motion(r,u)
 	# Lower clear of the pump, then draw the tank feet in from outside.
 	var start := stock(r)
@@ -186,15 +236,52 @@ func path_blocked() -> bool:
 	if held and current().index==44:
 		var feet: Vector3 = mast.game.player.global_position
 		if absf(feet.z+3.286)<.72 and absf(feet.x-20.48)<.46:return true
+	if held and verb()=="Push":
+		var feet: Vector3 = mast.game.player.global_position
+		var initial := stroke
+		var blocked := false
+		for i in 41:
+			stroke = lerpf(initial,.58 if initial<.58 else 1.0,i/40.0)
+			var p := table()*Vector3(.69,-4.19,0)
+			p.y = 0
+			var deck_at := p+Vector3.LEFT*SLIDE*smoothstep(.58,1,stroke)
+			for j in 3:
+				var centre: Vector3 = [deck_at,p+Vector3.FORWARD*.2,p+Vector3.BACK*.005][j]
+				var size: Vector3 = guards[j].get_child(0).shape.size
+				var d := (feet-centre).abs()-size*.5
+				if Vector2(maxf(0,d.x),maxf(0,d.z)).length()<.285:blocked = true
+			if blocked:break
+		stroke = initial
+		return blocked
 	return super.path_blocked()
 
 func entry() -> Dictionary:
 	var e := super.entry()
+	e.allowed.append_array(guards)
 	if verb()=="Push" and not held:
 		e.node = deck
 		e.point = deck.to_global(Vector3(0,1.08,.49))
 	return e
 
 func refresh() -> void:
+	demand = stroke
 	super.refresh()
 	if verb()=="Push" and not held:guide._colour(deck)
+
+func _hold(down: bool, delta: float) -> void:
+	super(down,delta)
+	if not down:demand = stroke
+
+func drag(id: String, mouse: Vector2, reset := false) -> void:
+	if verb() not in ["Turn","Spin"]:
+		super(id,mouse,reset)
+		return
+	if dragging and not reset:demand = clampf(demand+mouse.dot(direction())/185,0,1)
+
+func physics() -> void:
+	if dragging and verb() in ["Turn","Spin"]:
+		stroke = move_toward(stroke,demand,get_physics_process_delta_time()*(.65 if verb()=="Spin" else 1.35))
+		if stroke==1:
+			step += 1
+			drop()
+	super.physics()

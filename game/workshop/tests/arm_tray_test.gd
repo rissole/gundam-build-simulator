@@ -6,7 +6,7 @@ func bench_start(stage: String, first: int) -> void:
 	driver = PlayerDriver.new(game)
 	mast = game.equipment.get_equipment("arm_mast")
 	var scratch := OS.get_environment("SWARM_SCRATCH")
-	game.save.path = (scratch+"/AL7/" if scratch!="" else "user://")+stage+"-%d.json"%OS.get_process_id()
+	game.save.path = (scratch+"/AL8/" if scratch!="" else "user://")+stage+"-%d.json"%OS.get_process_id()
 	if first:
 		var state: Dictionary = mast.capture()
 		state.job.step = first
@@ -42,6 +42,9 @@ func run() -> void:
 # The input and save assertions in the parent do not inspect the load.
 func let_go() -> void:
 	var j = mast.job
+	var pulse: bool = j.held and j.verb()=="Pulse"
+	var before: int = j.step
+	var full: bool = j.stroke==.5
 	if j.held and j.stroke>0:
 		match j.verb():
 			"Pulse":
@@ -51,7 +54,8 @@ func let_go() -> void:
 				expect(shift.x*(1-2*(k%2))>0,"selected spool moves towards coil")
 				if j.stroke==.5:
 					expect(is_equal_approx(absf(shift.x),.011),"11 mm stop")
-					expect(j.flags[0].position.z>j.flags[1].position.z,"flags exchange sides")
+					expect((j.flags[1].position.y-j.flags[0].position.y)*shift.x>0,"height follows polarity")
+					expect(absf(j.flags[0].position.z-(j.bench()*j.current().at).z)<.001,"flags beside selected coil")
 			"Turn":
 				var turn: Basis = j.table().basis.inverse()*j.rows[7].mesh.global_basis
 				var back: Basis = j.table().basis.inverse()*j.rows[8].mesh.global_basis
@@ -68,6 +72,9 @@ func let_go() -> void:
 				var tip: Vector3 = j.fall.to_global(Vector3.DOWN)
 				expect(tip.distance_to(j.harness.to_global(j.CENTRE+Vector3.FORWARD*.49))<.001,"fall follows the four eyes")
 	await super.let_go()
+	if pulse:
+		expect(j.step==before+int(full),"only full pulse advances")
+		for i in [40,41,42]:expect(j.rows[i].mesh.global_transform==j.bench(),"spool centred after release")
 
 func check_cart(j: Node) -> void:
 	var original: Dictionary = j.capture()
@@ -84,6 +91,8 @@ func check_cart(j: Node) -> void:
 			var box: AABB = node.global_transform*node.shape.get_debug_mesh().get_aabb()
 			if box.end.y<=.021:continue # The floor plates carry the wheels.
 			if box.intersects(deck) or box.intersects(slide):blocked = true
+		var rails: AABB = j.rails.global_transform*j.rails.get_aabb()
+		expect(rails.position.x<deck.end.x and rails.end.x>slide.position.x,"ways bridge table and deck")
 		if i==58:aligned = j.table().origin.distance_to(j.dock.origin+Vector3.LEFT*.6)<.001
 	expect(not blocked and aligned,"cart clears mast and aligns before the 600 mm slide")
 	j.restore(original)

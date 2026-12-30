@@ -148,13 +148,28 @@ func place_player() -> void:
 	if _player.is_empty():return
 	var spawned: Transform3D = game.player.global_transform
 	game.player.global_position = Vector3(_player[0],_player[1],_player[2])
-	if _player_blocked():
+	if _player_blocked() and not _nearby_stance():
 		game.player.global_transform = spawned
 		_player = []
 		return
 	game.player.rotation.y = _player[3]
 	game.camera.rotation.x = _player[4]
 	_player = []
+
+# Keep a blocked ground-level equipment save in the same aisle. Require
+# a floor at the saved height rather than moving onto a platform edge.
+func _nearby_stance() -> bool:
+	var origin: Vector3 = game.player.global_position
+	if origin.y>.1:return false
+	var space := (game.player as Node3D).get_world_3d().direct_space_state
+	for ring in range(1,11):
+		for j in 16:
+			var candidate := origin+Vector3.RIGHT.rotated(Vector3.UP,j*TAU/16)*ring*.1
+			game.player.global_position = candidate
+			if _player_blocked():continue
+			var ray := PhysicsRayQueryParameters3D.create(candidate+Vector3.UP*.1,candidate-Vector3.UP*.1,game.player.collision_mask,[game.player.get_rid()])
+			if not space.intersect_ray(ray).is_empty():return true
+	return false
 
 func _player_blocked() -> bool:
 	var shape: CollisionShape3D = game.get("player_collision")
