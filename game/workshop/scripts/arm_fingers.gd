@@ -128,7 +128,7 @@ func jack_pose() -> void:
 			for i in [24,27,28,29]:
 				stock_spin(fingers[side][i],frames[1],stroke if verb()=="Spin" else curl*7,Vector3.RIGHT)
 	bench._pose()
-	bench.model.shift("Fork_Out",Vector3.RIGHT*(.0312 if step>=pushes[2] else 0.0))
+	bench.model.select_length(step>=pushes[2],bench.state.turn==0)
 
 func work(side: int) -> Transform3D:
 	var b := Basis(Vector3.FORWARD,Vector3.LEFT,Vector3.UP)

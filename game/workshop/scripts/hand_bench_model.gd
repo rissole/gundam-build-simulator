@@ -4,6 +4,7 @@ const Kit = preload("res://scripts/rig_kit.gd")
 const RUN := 1.0264
 var parts := {}
 var rest := {}
+var feelers: MeshInstance3D
 
 func build(mast: Node3D) -> void:
 	_import("hand_bench_rails",mast)
@@ -11,6 +12,13 @@ func build(mast: Node3D) -> void:
 	_import("hand_bench",self)
 	for suffix in ["slots","under","side_arm","front_post","finger_post","lifting_head"]:
 		_import("hand_bench_"+suffix,parts.Bench)
+	# Only the two nylon length feelers telescope. The outer fork, jaws
+	# and sleeve bearings keep their machined positions throughout feed.
+	var path := "hand-bench/hand_bench_finger_post"
+	parts.Fork_Out.mesh = Kit.mesh(path,"Fork_Out",["nylon"])
+	feelers = Kit.add(parts.Fork_Out,path,"Fork_Out",Transform3D.IDENTITY,
+		["yellow","steel","bronze","graphite"],{"nylon":"grip"})
+	feelers.name = "LengthFeelers"
 	parts.Head_Base.reparent(parts.Bridge)
 	parts.Head_Base.transform = Transform3D.IDENTITY
 
@@ -70,7 +78,14 @@ func pose(s: Dictionary, held: String) -> void:
 	_finger(s,held)
 	_head(s,held)
 
+func select_length(short: bool, selected: bool) -> void:
+	shift("Fork_Out",Vector3.RIGHT*(.0312 if short else 0.0))
+	# Retract to 22 mm projection from the 20 mm shoulder.
+	feelers.scale.z = .022/.172 if selected else 1.0
+	feelers.position.z = .020*(1-feelers.scale.z)
+
 func _finger(s: Dictionary, held: String) -> void:
+	select_length(false,false)
 	parts.Finger_Post.position.x = s.post
 	parts.Post_Lever.rotation.z = deg_to_rad(35) if held=="post" else 0
 	shift("Place_Pin",Vector3.UP*.016*float(held=="post" or s.post not in [-.30,.62]))
