@@ -140,4 +140,5 @@ def build(chest, chapters, builds, used):
          ("pin", "D-20100", "Tap the pins"), rows["f3"])
     page("ear_1", "First ear", "Set the ear across workbench 2. Fit both studs, washers and nuts.", side(1, "f4"))
     page("ear_2", "Second ear", "Set the other ear across workbench 1 and tighten both stud nuts.", side(2, "f4"))
+    page(TRACK, "Ears on", "Carry each ear to the matching rail and bolt the ear down.", "ear_1", side(1, "f5"), "ear_2", side(2, "f5"))
     return definitions
