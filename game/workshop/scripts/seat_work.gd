@@ -13,6 +13,7 @@ var entry_feet: Vector3
 var yaw := 0.0
 var pitch := -.22
 var snaps := [0.0,0.0,0.0,0.0]
+const Shutter=preload("res://scripts/dock_shutter.gd")
 var moves := {}
 var done := {}
 var ghost: Target
@@ -147,11 +148,11 @@ func _circle(pressed: bool, delta: float, key: String, node: Node3D) -> void:
 ## physically complete child here until its last stroke has been made.
 func busy_reason(subject: String) -> String:
 	var id := subject.trim_prefix("build:")
-	if id not in ["seat_reel","seat_back","seat_struts","pilot_seat"]:return ""
+	if id not in ["dock_nose","seat_reel","seat_back","seat_struts","pilot_seat"]:return ""
 	if not game.model.assemblies[id].location.begins_with("station:") or not game.model.milestone(id,"ready"):return ""
 	for key in moves:
 		if moves[key].build==id and not done.has(key) and key!="floor" and not key.begins_with("sit_"):
-			return ask(key,{"seat_reel":"Test the reel","seat_back":"Finish the frame","seat_struts":"Tighten the caps","pilot_seat":"Try the seat"}[id])
+			return ask(key,{"dock_nose":"Push the shutter","seat_reel":"Test the reel","seat_back":"Finish the frame","seat_struts":"Tighten the caps","pilot_seat":"Try the seat"}[id])
 	return ""
 
 func way_controls(way: Array) -> Array[Dictionary]:
@@ -174,6 +175,7 @@ func drag(key: String, motion: Vector2, reset := false) -> void:
 		"lower":amount += motion.y/140
 		"lift":amount -= motion.y/65
 		"push":amount -= motion.y/170
+		"press":amount -= motion.y/140
 		"stretch":amount += motion.x/125.0
 		"tap":amount += motion.y/55.0
 		"slow","jerk":
@@ -188,6 +190,7 @@ func drag(key: String, motion: Vector2, reset := false) -> void:
 func _pose(move: Dictionary, t: float) -> Transform3D:
 	var pose: Transform3D = game.runtime.local_slot_pose(move.build,move.sid,false)
 	match move.action:
+		"press":return Shutter.pose(game,move.sid,t)
 		"stretch":
 			var scale_x := lerpf(.55,1,t)
 			pose.basis.x *= scale_x
@@ -243,6 +246,7 @@ func _present(key: String, t: float) -> void:
 			var waiting := _mesh(move.build,moves[other].sid)
 			if waiting!=null:waiting.transform = _pose(moves[other],0)
 	if move.action!="snap":node.transform = _pose(move,t)
+	if move.action=="press":Shutter.press(game,t)
 	if move.action=="lower":
 		for sid in ["CH-731__001","CH-731__002","CH-732__001"]:
 			var piece := _mesh(move.build,sid)
@@ -291,8 +295,9 @@ func physics(delta: float) -> void:
 	if not held.is_empty() and (key!=held or game.desktop_input.dragged().get("controller")!=self):
 		var move: Dictionary = moves[held]
 		var success := key==held and amount>=1
+		if move.action=="press":Shutter.press(game,0)
 		if key==held:
-			_present(held,0 if not success or move.action in ["slow","jerk"] else 1)
+			_present(held,0 if not success or move.action in ["press","slow","jerk"] else 1)
 			if success:
 				work(move.build,held)
 			elif move.action in ["slow","jerk"]:game.hud.toast("Pull slowly" if move.action=="slow" else "Jerk the belt")

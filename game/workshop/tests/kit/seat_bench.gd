@@ -118,6 +118,7 @@ func gesture(command: String) -> bool:
 			"stretch":event.relative = Vector2.RIGHT*12
 			"lower":event.relative = Vector2.DOWN*12
 			"lift":event.relative = Vector2.UP*6
+			"press":event.relative = Vector2.UP*11
 			"push":event.relative = Vector2.UP*14
 			"slow":event.relative = Vector2.UP*9
 			"jerk":event.relative = Vector2.UP*45

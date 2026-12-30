@@ -101,6 +101,14 @@ def build(chest, slots, manual, steps, built, gate, builds):
     page(NOSE,"Contacts","Clamp the block on stand D. Press the contacts onto the springs and fit both bars and rings.",
          [[block],contacts[:4],contacts[4:8],contacts[8:10],contacts[10:]])
     for uid in contacts[:8]:definitions[NOSE]["slots"][uid]["render"]="separate"
+    spring,sleeve,eye,*rest=rows["cam"]
+    shutter=page(NOSE,"Shutter","Fit the spring, sleeve and shutter. Drive the pins, close the hub and push the shutter.",
+                 [[spring],[sleeve],[eye],rest[:3],[rest[3]],[rest[4]],rest[5:]],rows["contact"])
+    for uid in [spring,eye,*rest[:3],*rows["contact"][-4:]]:definitions[NOSE]["slots"][uid]["render"]="separate"
+    definitions[NOSE]["hand_moves"]=dict(test_shutter=dict(sid=eye,action="press",label="Push the shutter"))
+    pushed=dict(machine="seat_work",owner=NOSE,turned="test_shutter")
+    shutter["objectives"].append(dict(op="operate",machine="seat_work",command="test_shutter",completed_by=pushed))
+    shutter["completed_by"]["all"].append(pushed)
     steps[STAGE]=[TITLE,chapter]
     built["railed"]=[s for o,n in chapter if o==BASE for s in manual[n]["slots"]]
     del definitions[BASE]
