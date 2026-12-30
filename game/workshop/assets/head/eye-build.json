@@ -4562,23 +4562,23 @@
           "B-008__HD_latch_1_001",
           "HD-550__HD_latch_1_001",
           "G-10008__HD_latch_1_001",
+          "L-08040__HD_latch_1_007",
+          "L-08040__HD_latch_1_004",
           "HD-561__HD_latch_1_001",
+          "L-08040__HD_latch_1_015",
           "HD-562__HD_latch_1_001",
+          "L-08040__HD_latch_1_012",
           "L-08040__HD_latch_1_001",
           "L-08040__HD_latch_1_002",
           "L-08040__HD_latch_1_003",
-          "L-08040__HD_latch_1_004",
           "L-08040__HD_latch_1_005",
           "L-08040__HD_latch_1_006",
-          "L-08040__HD_latch_1_007",
           "L-08040__HD_latch_1_008",
           "L-08040__HD_latch_1_009",
           "L-08040__HD_latch_1_010",
           "L-08040__HD_latch_1_011",
-          "L-08040__HD_latch_1_012",
           "L-08040__HD_latch_1_013",
           "L-08040__HD_latch_1_014",
-          "L-08040__HD_latch_1_015",
           "L-08040__HD_latch_1_016",
           "HD-551__HD_latch_1_001",
           "HD-552__HD_latch_1_001",
@@ -4931,7 +4931,7 @@
         "hang_upper": {
           "label": "Hang the faceplate lug",
           "grip": "HD-541",
-          "after": "G-10008__HD_latch_1_001",
+          "after": "L-08040__HD_latch_1_007",
           "axis": [
             0,
             1,
@@ -4942,7 +4942,29 @@
         "hang_lower": {
           "label": "Hang the mask lug",
           "grip": "HD-542",
-          "after": "G-10008__HD_latch_1_001",
+          "after": "L-08040__HD_latch_1_004",
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "load": ""
+        },
+        "seat_upper": {
+          "label": "Hang the faceplate catch seat",
+          "grip": "HD-561",
+          "after": "L-08040__HD_latch_1_015",
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "load": ""
+        },
+        "seat_lower": {
+          "label": "Hang the mask catch seat",
+          "grip": "HD-562",
+          "after": "L-08040__HD_latch_1_012",
           "axis": [
             0,
             1,
@@ -9284,29 +9306,75 @@
           "label": "G-10008 · M10 set screw",
           "collision_shapes": []
         },
-        "HD-561__HD_latch_1_001": {
-          "accepts": "hd-561",
-          "pose_source": "HD-561__HD_latch_1_001",
+        "L-08040__HD_latch_1_007": {
+          "accepts": "l-08040",
+          "pose_source": "L-08040__HD_latch_1_007",
           "requires": [
             "G-10008__HD_latch_1_001"
           ],
           "page": "posts",
-          "label": "HD-561 · Faceplate catch seat"
+          "label": "L-08040 · M8×40 low screw",
+          "collision_shapes": [],
+          "hang": "hang_upper"
+        },
+        "L-08040__HD_latch_1_004": {
+          "accepts": "l-08040",
+          "pose_source": "L-08040__HD_latch_1_004",
+          "requires": [
+            "L-08040__HD_latch_1_007"
+          ],
+          "page": "posts",
+          "label": "L-08040 · M8×40 low screw",
+          "collision_shapes": [],
+          "hang": "hang_lower"
+        },
+        "HD-561__HD_latch_1_001": {
+          "accepts": "hd-561",
+          "pose_source": "HD-561__HD_latch_1_001",
+          "requires": [
+            "L-08040__HD_latch_1_004"
+          ],
+          "page": "posts",
+          "label": "HD-561 · Faceplate catch seat",
+          "hang": "seat_upper"
+        },
+        "L-08040__HD_latch_1_015": {
+          "accepts": "l-08040",
+          "pose_source": "L-08040__HD_latch_1_015",
+          "requires": [
+            "HD-561__HD_latch_1_001"
+          ],
+          "page": "posts",
+          "label": "L-08040 · M8×40 low screw",
+          "collision_shapes": [],
+          "hang": "seat_upper"
         },
         "HD-562__HD_latch_1_001": {
           "accepts": "hd-562",
           "pose_source": "HD-562__HD_latch_1_001",
           "requires": [
-            "HD-561__HD_latch_1_001"
+            "L-08040__HD_latch_1_015"
           ],
           "page": "posts",
-          "label": "HD-562 · Mask catch seat"
+          "label": "HD-562 · Mask catch seat",
+          "hang": "seat_lower"
+        },
+        "L-08040__HD_latch_1_012": {
+          "accepts": "l-08040",
+          "pose_source": "L-08040__HD_latch_1_012",
+          "requires": [
+            "HD-562__HD_latch_1_001"
+          ],
+          "page": "posts",
+          "label": "L-08040 · M8×40 low screw",
+          "collision_shapes": [],
+          "hang": "seat_lower"
         },
         "L-08040__HD_latch_1_001": {
           "accepts": "l-08040",
           "pose_source": "L-08040__HD_latch_1_001",
           "requires": [
-            "HD-562__HD_latch_1_001"
+            "L-08040__HD_latch_1_012"
           ],
           "page": "posts",
           "label": "L-08040 · M8×40 low screw",
@@ -9335,22 +9403,11 @@
           "collision_shapes": [],
           "sweep": "L-08040__HD_latch_1_001"
         },
-        "L-08040__HD_latch_1_004": {
-          "accepts": "l-08040",
-          "pose_source": "L-08040__HD_latch_1_004",
-          "requires": [
-            "L-08040__HD_latch_1_003"
-          ],
-          "page": "posts",
-          "label": "L-08040 · M8×40 low screw",
-          "collision_shapes": [],
-          "sweep": "L-08040__HD_latch_1_001"
-        },
         "L-08040__HD_latch_1_005": {
           "accepts": "l-08040",
           "pose_source": "L-08040__HD_latch_1_005",
           "requires": [
-            "L-08040__HD_latch_1_004"
+            "L-08040__HD_latch_1_003"
           ],
           "page": "posts",
           "label": "L-08040 · M8×40 low screw",
@@ -9368,22 +9425,11 @@
           "collision_shapes": [],
           "sweep": "L-08040__HD_latch_1_001"
         },
-        "L-08040__HD_latch_1_007": {
-          "accepts": "l-08040",
-          "pose_source": "L-08040__HD_latch_1_007",
-          "requires": [
-            "L-08040__HD_latch_1_006"
-          ],
-          "page": "posts",
-          "label": "L-08040 · M8×40 low screw",
-          "collision_shapes": [],
-          "sweep": "L-08040__HD_latch_1_001"
-        },
         "L-08040__HD_latch_1_008": {
           "accepts": "l-08040",
           "pose_source": "L-08040__HD_latch_1_008",
           "requires": [
-            "L-08040__HD_latch_1_007"
+            "L-08040__HD_latch_1_006"
           ],
           "page": "posts",
           "label": "L-08040 · M8×40 low screw",
@@ -9423,22 +9469,11 @@
           "collision_shapes": [],
           "sweep": "L-08040__HD_latch_1_009"
         },
-        "L-08040__HD_latch_1_012": {
-          "accepts": "l-08040",
-          "pose_source": "L-08040__HD_latch_1_012",
-          "requires": [
-            "L-08040__HD_latch_1_011"
-          ],
-          "page": "posts",
-          "label": "L-08040 · M8×40 low screw",
-          "collision_shapes": [],
-          "sweep": "L-08040__HD_latch_1_009"
-        },
         "L-08040__HD_latch_1_013": {
           "accepts": "l-08040",
           "pose_source": "L-08040__HD_latch_1_013",
           "requires": [
-            "L-08040__HD_latch_1_012"
+            "L-08040__HD_latch_1_011"
           ],
           "page": "posts",
           "label": "L-08040 · M8×40 low screw",
@@ -9456,22 +9491,11 @@
           "collision_shapes": [],
           "sweep": "L-08040__HD_latch_1_009"
         },
-        "L-08040__HD_latch_1_015": {
-          "accepts": "l-08040",
-          "pose_source": "L-08040__HD_latch_1_015",
-          "requires": [
-            "L-08040__HD_latch_1_014"
-          ],
-          "page": "posts",
-          "label": "L-08040 · M8×40 low screw",
-          "collision_shapes": [],
-          "sweep": "L-08040__HD_latch_1_009"
-        },
         "L-08040__HD_latch_1_016": {
           "accepts": "l-08040",
           "pose_source": "L-08040__HD_latch_1_016",
           "requires": [
-            "L-08040__HD_latch_1_015"
+            "L-08040__HD_latch_1_014"
           ],
           "page": "posts",
           "label": "L-08040 · M8×40 low screw",
@@ -17414,29 +17438,35 @@
         },
         {
           "title": "Lugs and seats",
-          "goal": "Hang both lugs. Fit the seats and tighten the screws on each post.",
+          "goal": "Start one screw in each lug and seat before hanging. Tighten the remaining screws on each post.",
           "slots": [
+            "L-08040__HD_latch_1_007",
+            "L-08040__HD_latch_1_004",
             "HD-561__HD_latch_1_001",
+            "L-08040__HD_latch_1_015",
             "HD-562__HD_latch_1_001",
+            "L-08040__HD_latch_1_012",
             "L-08040__HD_latch_1_001",
             "L-08040__HD_latch_1_002",
             "L-08040__HD_latch_1_003",
-            "L-08040__HD_latch_1_004",
             "L-08040__HD_latch_1_005",
             "L-08040__HD_latch_1_006",
-            "L-08040__HD_latch_1_007",
             "L-08040__HD_latch_1_008",
             "L-08040__HD_latch_1_009",
             "L-08040__HD_latch_1_010",
             "L-08040__HD_latch_1_011",
-            "L-08040__HD_latch_1_012",
             "L-08040__HD_latch_1_013",
             "L-08040__HD_latch_1_014",
-            "L-08040__HD_latch_1_015",
             "L-08040__HD_latch_1_016"
           ],
           "view": "components",
           "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "L-08040__HD_latch_1_007"
+              ]
+            },
             {
               "op": "operate",
               "machine": "head_hoist",
@@ -17446,6 +17476,12 @@
                 "owner": "@self",
                 "turned": "hang_upper"
               }
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "L-08040__HD_latch_1_004"
+              ]
             },
             {
               "op": "operate",
@@ -17466,8 +17502,40 @@
             {
               "op": "fit",
               "slots": [
+                "L-08040__HD_latch_1_015"
+              ]
+            },
+            {
+              "op": "operate",
+              "machine": "head_hoist",
+              "command": "seat_upper",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "seat_upper"
+              }
+            },
+            {
+              "op": "fit",
+              "slots": [
                 "HD-562__HD_latch_1_001"
               ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "L-08040__HD_latch_1_012"
+              ]
+            },
+            {
+              "op": "operate",
+              "machine": "head_hoist",
+              "command": "seat_lower",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "seat_lower"
+              }
             },
             {
               "op": "fit",
@@ -17475,10 +17543,8 @@
                 "L-08040__HD_latch_1_001",
                 "L-08040__HD_latch_1_002",
                 "L-08040__HD_latch_1_003",
-                "L-08040__HD_latch_1_004",
                 "L-08040__HD_latch_1_005",
                 "L-08040__HD_latch_1_006",
-                "L-08040__HD_latch_1_007",
                 "L-08040__HD_latch_1_008"
               ]
             },
@@ -17488,10 +17554,8 @@
                 "L-08040__HD_latch_1_009",
                 "L-08040__HD_latch_1_010",
                 "L-08040__HD_latch_1_011",
-                "L-08040__HD_latch_1_012",
                 "L-08040__HD_latch_1_013",
                 "L-08040__HD_latch_1_014",
-                "L-08040__HD_latch_1_015",
                 "L-08040__HD_latch_1_016"
               ]
             }
@@ -17500,23 +17564,23 @@
             {
               "title": "Lugs and seats",
               "sources": [
+                "L-08040__HD_latch_1_007",
+                "L-08040__HD_latch_1_004",
                 "HD-561__HD_latch_1_001",
+                "L-08040__HD_latch_1_015",
                 "HD-562__HD_latch_1_001",
+                "L-08040__HD_latch_1_012",
                 "L-08040__HD_latch_1_001",
                 "L-08040__HD_latch_1_002",
                 "L-08040__HD_latch_1_003",
-                "L-08040__HD_latch_1_004",
                 "L-08040__HD_latch_1_005",
                 "L-08040__HD_latch_1_006",
-                "L-08040__HD_latch_1_007",
                 "L-08040__HD_latch_1_008",
                 "L-08040__HD_latch_1_009",
                 "L-08040__HD_latch_1_010",
                 "L-08040__HD_latch_1_011",
-                "L-08040__HD_latch_1_012",
                 "L-08040__HD_latch_1_013",
                 "L-08040__HD_latch_1_014",
-                "L-08040__HD_latch_1_015",
                 "L-08040__HD_latch_1_016"
               ],
               "context": [
@@ -18227,23 +18291,23 @@
                 "B-008__HD_latch_1_001",
                 "HD-550__HD_latch_1_001",
                 "G-10008__HD_latch_1_001",
+                "L-08040__HD_latch_1_007",
+                "L-08040__HD_latch_1_004",
                 "HD-561__HD_latch_1_001",
+                "L-08040__HD_latch_1_015",
                 "HD-562__HD_latch_1_001",
+                "L-08040__HD_latch_1_012",
                 "L-08040__HD_latch_1_001",
                 "L-08040__HD_latch_1_002",
                 "L-08040__HD_latch_1_003",
-                "L-08040__HD_latch_1_004",
                 "L-08040__HD_latch_1_005",
                 "L-08040__HD_latch_1_006",
-                "L-08040__HD_latch_1_007",
                 "L-08040__HD_latch_1_008",
                 "L-08040__HD_latch_1_009",
                 "L-08040__HD_latch_1_010",
                 "L-08040__HD_latch_1_011",
-                "L-08040__HD_latch_1_012",
                 "L-08040__HD_latch_1_013",
                 "L-08040__HD_latch_1_014",
-                "L-08040__HD_latch_1_015",
                 "L-08040__HD_latch_1_016"
               ],
               "offsets": {},
@@ -18684,23 +18748,23 @@
                 "B-008__HD_latch_1_001",
                 "HD-550__HD_latch_1_001",
                 "G-10008__HD_latch_1_001",
+                "L-08040__HD_latch_1_007",
+                "L-08040__HD_latch_1_004",
                 "HD-561__HD_latch_1_001",
+                "L-08040__HD_latch_1_015",
                 "HD-562__HD_latch_1_001",
+                "L-08040__HD_latch_1_012",
                 "L-08040__HD_latch_1_001",
                 "L-08040__HD_latch_1_002",
                 "L-08040__HD_latch_1_003",
-                "L-08040__HD_latch_1_004",
                 "L-08040__HD_latch_1_005",
                 "L-08040__HD_latch_1_006",
-                "L-08040__HD_latch_1_007",
                 "L-08040__HD_latch_1_008",
                 "L-08040__HD_latch_1_009",
                 "L-08040__HD_latch_1_010",
                 "L-08040__HD_latch_1_011",
-                "L-08040__HD_latch_1_012",
                 "L-08040__HD_latch_1_013",
                 "L-08040__HD_latch_1_014",
-                "L-08040__HD_latch_1_015",
                 "L-08040__HD_latch_1_016",
                 "HD-551__HD_latch_1_001",
                 "HD-552__HD_latch_1_001",
@@ -19165,23 +19229,23 @@
                 "B-008__HD_latch_1_001",
                 "HD-550__HD_latch_1_001",
                 "G-10008__HD_latch_1_001",
+                "L-08040__HD_latch_1_007",
+                "L-08040__HD_latch_1_004",
                 "HD-561__HD_latch_1_001",
+                "L-08040__HD_latch_1_015",
                 "HD-562__HD_latch_1_001",
+                "L-08040__HD_latch_1_012",
                 "L-08040__HD_latch_1_001",
                 "L-08040__HD_latch_1_002",
                 "L-08040__HD_latch_1_003",
-                "L-08040__HD_latch_1_004",
                 "L-08040__HD_latch_1_005",
                 "L-08040__HD_latch_1_006",
-                "L-08040__HD_latch_1_007",
                 "L-08040__HD_latch_1_008",
                 "L-08040__HD_latch_1_009",
                 "L-08040__HD_latch_1_010",
                 "L-08040__HD_latch_1_011",
-                "L-08040__HD_latch_1_012",
                 "L-08040__HD_latch_1_013",
                 "L-08040__HD_latch_1_014",
-                "L-08040__HD_latch_1_015",
                 "L-08040__HD_latch_1_016",
                 "HD-551__HD_latch_1_001",
                 "HD-552__HD_latch_1_001",
@@ -19638,23 +19702,23 @@
                 "B-008__HD_latch_1_001",
                 "HD-550__HD_latch_1_001",
                 "G-10008__HD_latch_1_001",
+                "L-08040__HD_latch_1_007",
+                "L-08040__HD_latch_1_004",
                 "HD-561__HD_latch_1_001",
+                "L-08040__HD_latch_1_015",
                 "HD-562__HD_latch_1_001",
+                "L-08040__HD_latch_1_012",
                 "L-08040__HD_latch_1_001",
                 "L-08040__HD_latch_1_002",
                 "L-08040__HD_latch_1_003",
-                "L-08040__HD_latch_1_004",
                 "L-08040__HD_latch_1_005",
                 "L-08040__HD_latch_1_006",
-                "L-08040__HD_latch_1_007",
                 "L-08040__HD_latch_1_008",
                 "L-08040__HD_latch_1_009",
                 "L-08040__HD_latch_1_010",
                 "L-08040__HD_latch_1_011",
-                "L-08040__HD_latch_1_012",
                 "L-08040__HD_latch_1_013",
                 "L-08040__HD_latch_1_014",
-                "L-08040__HD_latch_1_015",
                 "L-08040__HD_latch_1_016",
                 "HD-551__HD_latch_1_001",
                 "HD-552__HD_latch_1_001",
@@ -20123,23 +20187,23 @@
                 "B-008__HD_latch_1_001",
                 "HD-550__HD_latch_1_001",
                 "G-10008__HD_latch_1_001",
+                "L-08040__HD_latch_1_007",
+                "L-08040__HD_latch_1_004",
                 "HD-561__HD_latch_1_001",
+                "L-08040__HD_latch_1_015",
                 "HD-562__HD_latch_1_001",
+                "L-08040__HD_latch_1_012",
                 "L-08040__HD_latch_1_001",
                 "L-08040__HD_latch_1_002",
                 "L-08040__HD_latch_1_003",
-                "L-08040__HD_latch_1_004",
                 "L-08040__HD_latch_1_005",
                 "L-08040__HD_latch_1_006",
-                "L-08040__HD_latch_1_007",
                 "L-08040__HD_latch_1_008",
                 "L-08040__HD_latch_1_009",
                 "L-08040__HD_latch_1_010",
                 "L-08040__HD_latch_1_011",
-                "L-08040__HD_latch_1_012",
                 "L-08040__HD_latch_1_013",
                 "L-08040__HD_latch_1_014",
-                "L-08040__HD_latch_1_015",
                 "L-08040__HD_latch_1_016",
                 "HD-551__HD_latch_1_001",
                 "HD-552__HD_latch_1_001",
@@ -20606,23 +20670,23 @@
                 "B-008__HD_latch_1_001",
                 "HD-550__HD_latch_1_001",
                 "G-10008__HD_latch_1_001",
+                "L-08040__HD_latch_1_007",
+                "L-08040__HD_latch_1_004",
                 "HD-561__HD_latch_1_001",
+                "L-08040__HD_latch_1_015",
                 "HD-562__HD_latch_1_001",
+                "L-08040__HD_latch_1_012",
                 "L-08040__HD_latch_1_001",
                 "L-08040__HD_latch_1_002",
                 "L-08040__HD_latch_1_003",
-                "L-08040__HD_latch_1_004",
                 "L-08040__HD_latch_1_005",
                 "L-08040__HD_latch_1_006",
-                "L-08040__HD_latch_1_007",
                 "L-08040__HD_latch_1_008",
                 "L-08040__HD_latch_1_009",
                 "L-08040__HD_latch_1_010",
                 "L-08040__HD_latch_1_011",
-                "L-08040__HD_latch_1_012",
                 "L-08040__HD_latch_1_013",
                 "L-08040__HD_latch_1_014",
-                "L-08040__HD_latch_1_015",
                 "L-08040__HD_latch_1_016",
                 "HD-551__HD_latch_1_001",
                 "HD-552__HD_latch_1_001",
@@ -21123,23 +21187,23 @@
                 "B-008__HD_latch_1_001",
                 "HD-550__HD_latch_1_001",
                 "G-10008__HD_latch_1_001",
+                "L-08040__HD_latch_1_007",
+                "L-08040__HD_latch_1_004",
                 "HD-561__HD_latch_1_001",
+                "L-08040__HD_latch_1_015",
                 "HD-562__HD_latch_1_001",
+                "L-08040__HD_latch_1_012",
                 "L-08040__HD_latch_1_001",
                 "L-08040__HD_latch_1_002",
                 "L-08040__HD_latch_1_003",
-                "L-08040__HD_latch_1_004",
                 "L-08040__HD_latch_1_005",
                 "L-08040__HD_latch_1_006",
-                "L-08040__HD_latch_1_007",
                 "L-08040__HD_latch_1_008",
                 "L-08040__HD_latch_1_009",
                 "L-08040__HD_latch_1_010",
                 "L-08040__HD_latch_1_011",
-                "L-08040__HD_latch_1_012",
                 "L-08040__HD_latch_1_013",
                 "L-08040__HD_latch_1_014",
-                "L-08040__HD_latch_1_015",
                 "L-08040__HD_latch_1_016",
                 "HD-551__HD_latch_1_001",
                 "HD-552__HD_latch_1_001",
@@ -21636,23 +21700,23 @@
                 "B-008__HD_latch_1_001",
                 "HD-550__HD_latch_1_001",
                 "G-10008__HD_latch_1_001",
+                "L-08040__HD_latch_1_007",
+                "L-08040__HD_latch_1_004",
                 "HD-561__HD_latch_1_001",
+                "L-08040__HD_latch_1_015",
                 "HD-562__HD_latch_1_001",
+                "L-08040__HD_latch_1_012",
                 "L-08040__HD_latch_1_001",
                 "L-08040__HD_latch_1_002",
                 "L-08040__HD_latch_1_003",
-                "L-08040__HD_latch_1_004",
                 "L-08040__HD_latch_1_005",
                 "L-08040__HD_latch_1_006",
-                "L-08040__HD_latch_1_007",
                 "L-08040__HD_latch_1_008",
                 "L-08040__HD_latch_1_009",
                 "L-08040__HD_latch_1_010",
                 "L-08040__HD_latch_1_011",
-                "L-08040__HD_latch_1_012",
                 "L-08040__HD_latch_1_013",
                 "L-08040__HD_latch_1_014",
-                "L-08040__HD_latch_1_015",
                 "L-08040__HD_latch_1_016",
                 "HD-551__HD_latch_1_001",
                 "HD-552__HD_latch_1_001",

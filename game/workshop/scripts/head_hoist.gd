@@ -22,6 +22,7 @@ var solids := {}
 var wheel: MeshInstance3D
 var pickup: Node3D
 var rests: Node3D
+var seat_pad: Node3D
 var packing: Node3D
 var fan_rest: Node3D
 var cable_rest: Node3D
@@ -139,6 +140,10 @@ func _build_bench() -> void:
 	spreader = _piece("Spreader")
 	rests = _piece("Rests")
 	rests.position = M.BENCH
+	seat_pad = Node3D.new()
+	bench.add_child(seat_pad)
+	for x in [1.39,1.89]:
+		game.primitives.box(seat_pad,Vector3(x,.015,0),Vector3(.10,.03,.22),Core.Finish.material("K.Steel"))
 	packing = Node3D.new()
 	bench.add_child(packing)
 	for z in [-.12,.32]:
@@ -194,6 +199,7 @@ func _rig() -> void:
 	wheel.visible = clamp.visible
 	fan_rest.visible = made.has("lower_right") and not made.has("shelf")
 	cable_rest.visible = made.has("shelf") and not made.has("draw")
+	seat_pad.visible = made.has("hang_lower") and not made.has("seat_lower")
 	packing.visible = rests.visible and not made.has("lift_right")
 	spreader.visible = cmd in ["lower_left","lower_right","lift_left","lift_right"]
 	if clamp.visible:
@@ -268,6 +274,12 @@ func _moving_pose(sid: String) -> Transform3D:
 			at = M.catch_frame(upper,_stroke("slide_upper" if upper else "slide_lower"))
 			if number=="D-04016":number = "jaw_peg" if seat.origin.x<-.728 else "hook_peg"
 			at *= M.latch_piece(number,_stroke("open_jaw"),_stroke("test_pin") if upper else 0.0,_stroke("trip_hook") if upper else 0.0)
+		"posts":
+			var hang: String = game.model.slot_definition(ID,sid).get("hang","")
+			if hang!="":
+				var t := _stroke(hang)
+				at = M.hinge(hang.ends_with("upper"),t,hang.begins_with("seat_"))
+				if number=="L-08040":seat *= M.first_screw(t)
 		"lugs","hold":
 			var upper := seat.origin.y>.75
 			at = M.hinge(upper,_stroke("hang_upper" if upper else "hang_lower"))

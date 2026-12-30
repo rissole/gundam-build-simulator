@@ -72,3 +72,5 @@ for a driver than the envelope. The player start stays at (−7.6, 2.4).
 The two rail tubes lie across 92 mm packing strips. Each cap spigot lands on a 30 mm pad. With the four tongue screws fitted, the existing spreader picks each rail over its mass centre and clears the post tops by 108 mm before lowering.
 
 Two 15 mm strips take the fan flange all the way to the signal box. Slide the formed jacket into position against a fence on the deck saddles and thread both ends there. The bracket rests on a 30 mm pad. On Cable run fit the first baseplate clip and its screw before drawing the cable off the bench. The bracket drops beside the clip as the jacket snaps through its lips. The hand lets go after the plug seats. The remaining five clips follow.
+
+On Lugs and seats, start one of the sixteen L-08040 screws in each foot on the bench. Its tip stays inside the back face through the lift. The last tenth of the Hang movement seats that screw before the next foot becomes available. The other six screws per post take one sweep each side.

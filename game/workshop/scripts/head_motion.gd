@@ -143,6 +143,7 @@ static func blocked(cmd: String, feet: Vector3) -> bool:
 		"take_501","take_502","tip","lift_left","lift_right":area = AT_BENCH
 		"turn_base","lower_left","lower_right":pass
 		"slide_upper","slide_lower":area = Rect2(-.82,-1.01,2.95,.81)
+		"seat_upper","seat_lower":area = Rect2(-.82,-1.02,2.82,1.23)
 		"hang_upper","hang_lower":area = Rect2(.66,-1.02,1.31,1.23)
 		"draw":area = Rect2(-.56,-.30,2.4,2.0)
 		"shelf":area = Rect2(-.31,-1.5,2.26,2.2)
@@ -151,9 +152,11 @@ static func blocked(cmd: String, feet: Vector3) -> bool:
 
 # The backs rest on the deck. Roll each hinge clear of its neighbour
 # and carry it in front of the post before seating the foot flat.
-static func hinge(upper: bool, t: float) -> Transform3D:
+static func hinge(upper: bool, stroke: float, catch_seat := false) -> Transform3D:
+	var t := minf(stroke/.90,1)
 	var foot := Vector3(.7375,.866 if upper else .56,-.41)
-	var start := Vector3(1.39 if upper else 1.89,.003,0)
+	if catch_seat:foot = Vector3(-.745,.842 if upper else .635,-.41)
+	var start := Vector3(1.39 if upper else 1.89,.03 if catch_seat else .003,0)
 	var away := Vector3(start.x,foot.y,-.86)
 	var raised := start.lerp(Vector3(start.x,foot.y,0),minf(t*5,1))
 	var front := raised.lerp(away,clampf((t-.2)/.3,0,1))
@@ -161,6 +164,12 @@ static func hinge(upper: bool, t: float) -> Transform3D:
 	var at := across.lerp(foot,clampf((t-.8)*5,0,1))
 	var turn := Basis(Vector3.RIGHT,PI*.5*(1-clampf((t-.2)/.3,0,1)))
 	return Transform3D(turn,at-turn*foot)
+
+# The tip stays just inside the back face during transfer. The final
+# tenth of the same stroke winds the screw into the threaded strip.
+static func first_screw(stroke: float) -> Transform3D:
+	var out := 1-smoothstep(.9,1,stroke)
+	return Transform3D(Basis(Vector3.BACK,TAU*3*out),Vector3.FORWARD*.033*out)
 
 # latch.py HOLD. The horn and the yellow tab rock about the same pivot.
 const HOOK_PIVOT := Vector3(.738944,.530,-.44479)

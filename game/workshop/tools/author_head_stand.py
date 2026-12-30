@@ -14,7 +14,7 @@ GOALS = {
     "catches": "Slide each catch into its seat and drive the taper pin. Fit the releases.",
     "lugs": "Press in the bushes. Fit the click pins and springs, then wind in both plugs.",
     "hold": "Pin the hook. Press the yellow tab, then push the horn to reset the hook.",
-    "posts": "Hang both lugs. Fit the seats and tighten the screws on each post.",
+    "posts": "Start one screw in each lug and seat before hanging. Tighten the remaining screws on each post.",
     "dress": "Stand the front posts on the knees. Fit the strips, seats and collars.",
     "lintel": "Cap both rails on the bench. Lift each rail onto the posts and tighten the screws.",
     "hub": "Lower the hub and baseplate. Bolt the plate, tip the hub and press in the cable ring.",
@@ -128,8 +128,24 @@ def build(stock):
         if key == "catches":
             action("slide_upper", "Slide the faceplate catch", "HD-560", [-1, 0, 0])
         if key == "posts":
-            action("hang_upper", "Hang the faceplate lug", "HD-541", [0, 1, 0])
-            action("hang_lower", "Hang the mask lug", "HD-542", [0, 1, 0])
+            # Each fastener starts through its own hole on the deck. Keep
+            # the other six per post together for the tightening sweep.
+            upper, lower, *screws = ids
+            for cmd, name, grip, part, first in [
+                    ("hang_upper", "faceplate lug", "HD-541", None, 6),
+                    ("hang_lower", "mask lug", "HD-542", None, 3),
+                    ("seat_upper", "faceplate catch seat", "HD-561", upper, 6+8),
+                    ("seat_lower", "mask catch seat", "HD-562", lower, 3+8)]:
+                if part:
+                    seat(part)
+                    slots[part]["hang"] = cmd
+                    objectives.append(dict(op="fit", slots=[part]))
+                screw = screws[first]
+                seat(screw)
+                slots[screw]["hang"] = cmd
+                objectives.append(dict(op="fit", slots=[screw]))
+                action(cmd, "Hang the "+name, grip, [0,1,0])
+            ids = [uid for uid in screws if uid not in slots]
         if key == "set":
             action("turn_base", "Turn the baseplate", "HD-502", [0, 1, 0])
         if key == "stand":
@@ -161,7 +177,7 @@ def build(stock):
             if key in ("hangr","hangl"):
                 runs = [pieces[i:i+2] for i in range(0,8,2)]
             if key=="posts" and kind=="l-08040":
-                runs = [pieces[:8], pieces[8:]]
+                runs = [pieces[:6], pieces[6:]]
             if key=="catches" and kind=="d-08110":
                 runs = [[uid] for uid in pieces]
             if kind=="hd-522":
@@ -200,6 +216,8 @@ def build(stock):
         if key=="lid":
             action("lock", "Turn the lid knobs", "HD-782")
         title = row["title"]
+        if key=="posts":
+            ids = [sid for sid in slots if sid not in context]
         view = dict(title=title, sources=ids or context, context=context if ids else [], offsets={},
                     direction=[.45,.55,1 if key in ("rotor","coils","fanon","mount") else -1], up=[0,1,0])
         manual.append(dict(title=title, goal=GOALS.get(key,row["goal"]), slots=ids,

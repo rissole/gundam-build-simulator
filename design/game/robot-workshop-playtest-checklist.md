@@ -7073,3 +7073,5 @@ remains for the high collar and collet. No stool change.
 - Upper rails — “Screw the upper rails to the posts.” → “Cap both rails on the bench. Lift each rail onto the posts and tighten the screws.”
 - New grips — “Lift the left rail” and “Lift the right rail”.
 - Cable run — “Draw the cable up the left post and fit the clips.” → “Fit the first clip to the baseplate. Draw the cable into the clip, then secure the bracket and remaining clips.”
+- Lugs and seats — “Hang both lugs. Fit the seats and tighten the screws on each post.” → “Start one screw in each lug and seat before hanging. Tighten the remaining screws on each post.”
+- New grips — “Hang the faceplate catch seat” and “Hang the mask catch seat”.

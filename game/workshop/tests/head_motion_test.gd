@@ -59,6 +59,12 @@ func _initialize() -> void:
 	for pose in [M.base(1),M.gate(1),M.box(1),M.fan(true,1,1)]:
 		expect(pose.is_equal_approx(Transform3D.IDENTITY),"Returns to the exported seat")
 	for upper in [true,false]:
+		var pad := Vector3(-.745,.842 if upper else .635,-.41)
+		expect(is_equal_approx((M.hinge(upper,0,true)*pad).y,.03),"Seat rests on the pad")
+		for tick in 101:
+			var t := tick*.01
+			guarded = guarded and M.blocked("seat_upper" if upper else "seat_lower",M.hinge(upper,t,true)*pad)
+		expect(M.hinge(upper,.9,true).is_equal_approx(Transform3D.IDENTITY) and M.first_screw(.9).origin.z<-.032 and M.first_screw(1).is_equal_approx(Transform3D.IDENTITY),"Seat lands before the first screw drives home")
 		var foot := Vector3(.7375,.866 if upper else .56,-.41)
 		expect(is_equal_approx((M.hinge(upper,0)*foot).y,.003),"Lug rests on the bench")
 		expect(M.hinge(upper,1).is_equal_approx(Transform3D.IDENTITY),"Lug returns to the front post")
