@@ -123,4 +123,5 @@ def build(chest, chapters, builds, used):
     page("drive_2", "Second housing", "Press the bearings into the housing on F and slide in the gears.", side(2, "w1", "w2"))
     rim(2)
     page("drive_2", "Second drive", "Rock the wheel onto the gears. Lock the axle and turn the wheel before fitting the motor.", *axle(2), side(2, "w8"))
+    page("drive_2", "Second brake", "Fit the brake, try the wheel and pull the ring before snapping on the covers.", *brake(2))
     return definitions
