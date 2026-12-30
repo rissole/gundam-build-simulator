@@ -66,6 +66,11 @@ func stays(when: String) -> void:
 func held_on(seat: Vector3) -> void:
 	var hangs := func():return game.runtime.node(CHAMBER).global_position.distance_to(seat) < .0005
 	expect(hangs.call(),"it stands where the drawing has it")
+	await board()
+	var hand = PlayerDriver.new(game)
+	hand.look(ride.magnets_cap.global_position);await frames(2)
+	hand.tap(KEY_E);await frames(2)
+	expect(game.target.get("action") == "ride:magnets" and crane.attached_count() == crane.required_ends and "Fasten the booster chamber" in game.hud.prompt.text,"E at the magnet switch says why they stay on: '%s' %d"%[game.hud.prompt.text.replace("\n"," | "),crane.attached_count()])
 	await kept("the chamber just landed")
 	# The rider jumps off to the floor beside the cart, and the load stands still.
 	ride.controls_ui.shut()
@@ -75,7 +80,7 @@ func held_on(seat: Vector3) -> void:
 	frame.work(CHAMBER,"screws")
 	fill("met")
 	await travel(4)
-	expect(crane.action_error("up") == "Fasten the booster chamber" or not crane.action_error("up").is_empty(),"screwed to the pump it can't be lifted: "+crane.action_error("up"))
+	expect(crane.action_error("up") == "Release the magnets","screwed to the pump it can't be lifted: "+crane.action_error("up"))
 	stays("on its seven screws")
 	var last: String = game.runtime.definition(ENGINE).milestones.bolted.back()
 	fill("bolted",[last])
