@@ -762,7 +762,7 @@ All items: **Load** "Covers and posts" (`./play.command -- --stage=chest_covers`
 
 - [ ] **Go to** COVERS AND POSTS · STEP 1 OF 11, "Rib covers": it shows as soon as the stage loads. **Judge:** do you see on which side of a rib its cover goes?
 - [ ] **Go to** STEP 5 OF 11, "Upper pads". **Judge:** does an upper pad go onto its key without a fight?
-- [ ] **Go to** STEP 6 OF 11, "First lifting post". **Judge:** once the crane has let go of the post, is it plain where you have to stand to take hold of it (right under its bracket you can't), and that you circle the mouse to screw it in?
+- [ ] **Go to** STEP 6 OF 11, "First lifting post". **Judge:** once the crane has let go of the post, the arrow leads you off the platform to where you take hold of it (right under its bracket it leads you out again): do you follow it, and is it plain that you circle the mouse to screw it in?
 - [ ] **Go to** the same step. **Judge:** five turns by hand for each of the four posts: enough to feel its thread, or too many?
 - [ ] **Go to** STEP 10 OF 11, "Column plates". **Judge:** do you find the way round to the front of the column for its second plate?
 
