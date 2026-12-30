@@ -15,7 +15,7 @@ Free lanes go to the chest until the chest is on the robot. Then this page is th
 | 39 to 49 | Head arms, first part | In main |
 | 50 to 58 | Head arms, top | Reviewed "merge"; joined on `swarm/chest-sockets`, waits for that branch's red tests (JN2) |
 | 59 to 69 | Range finder | In main |
-| 70 to 79 | Head skull | Built, commit `e1d165557` on `swarm/head-bowl`; review: merge after two fixes, see [RVH5-handoff.md](RVH5-handoff.md) |
+| 70 to 79 | Head skull | Built, commit `e1d165557` on `swarm/head-bowl`; review: merge after two fixes, see [RVH5-handoff.md](RVH5-handoff.md); look accepted by the lead from four pictures of the running game |
 | 80 to 85 | Second eye | Wired in on `swarm/head-bowl`, checks running (HS10) |
 | 86 to 98 | Sensor bridge | The same |
 | **99 to 113** | none yet | **Not started: the next work** |
