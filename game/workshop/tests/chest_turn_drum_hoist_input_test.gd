@@ -20,7 +20,7 @@ func place_load_on_joint(page: int) -> void:
 				page_title=manual[page].title
 				too_low=""
 				off=.84
-				expect(await bring(row.slots[0],true),"load seated and unhooked")
+				expect(await bring(row.slots[0],true),outcome())
 				finish(named())
 				return
 			else:Staging.fill(game,BASE,row.slots)
@@ -28,3 +28,5 @@ func place_load_on_joint(page: int) -> void:
 	finish(named())
 
 func named() -> String:return "CHEST_TURN_HOIST_INPUT"
+
+func outcome() -> String:return "load seated and unhooked"
