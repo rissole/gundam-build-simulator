@@ -26,6 +26,7 @@ def build(chest, slots, manual, steps, built, gate, trip):
     chapter = []
     shown = list(before)
     for name, (goal, lots) in PAGES.items():
+        if name not in design:break
         row = design[name]
         pieces = list(row["slots"])
         title = row["title"]
@@ -37,7 +38,6 @@ def build(chest, slots, manual, steps, built, gate, trip):
             lot, pieces = pieces[:count], pieces[count:]
             assert len(lot) == count
             for uid in lot:
-                source = chest["sources"][uid]
                 kind = items[uid]
                 slot = dict(pose_source=uid, accepts=kind, requires=list(before),
                             requires_state=gate[0], state_refusal=gate[1], fitting_only=True)

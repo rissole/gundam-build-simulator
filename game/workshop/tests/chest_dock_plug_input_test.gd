@@ -12,14 +12,17 @@ func floors(point: Vector3) -> Array:
 			found.append(at)
 	return found
 
+func stage() -> String:return "chest_dock_cables"
+func first_page() -> String:return "Neck cable"
+
 func run() -> void:
 	started = Time.get_ticks_msec()
-	adopt(await boot_workshop("chest_dock_cables"))
+	adopt(await boot_workshop(stage()))
 	trolley = game.equipment.get_equipment("parts_trolley")
 	chest_lift = game.equipment.get_equipment("chest_lift")
 	var threads: Node = game.equipment.get_equipment("thread_wind")
 	var manual: Array = game.runtime.definition(BASE).manual
-	for index in range(manual.find_custom(func(row):return row.title=="Neck cable"),manual.size()):
+	for index in range(manual.find_custom(func(row):return row.title==first_page()),manual.size()):
 		var page: Dictionary = manual[index]
 		if page.title not in pages():
 			Staging.fill(game,BASE,page.slots)
@@ -27,7 +30,16 @@ func run() -> void:
 			continue
 		await frames(5)
 		for row in page.objectives:
-			if row.op == "fit":
+			if row.get("machine","")=="chest_lift":
+				var post: Vector3=chest_lift.boom.global_position
+				await aim("the pendant",button("Up"),Vector3(post.x+.1,.05,post.z-1.6))
+				driver.key(KEY_E);await frames(5)
+				expect(chest_lift.way==1,"held Up starts the lift")
+				driver.key(KEY_E,false);await frames(3)
+				preload("res://scripts/build_stages.gd").new(game).supply_chest_height(chest_lift,"up")
+				await frames(4)
+				expect(chest_lift._at_stop(1),"raise the chest: "+chest_lift.blocked_reason)
+			elif row.op == "fit":
 				for sid in row.slots:
 					await put(BASE,sid)
 					if not filled(BASE,sid):finish(named());return

@@ -401,7 +401,7 @@ def document():
     built.update(sets)
     dock_pages = grow(chest_dock.SUB, chest_dock.PAGES, chest_dock.STAGES, list(onto), GATES["seals"])
     built["cabled"] = [uid for page in dock_pages.values() for uid in page]
-    if CAGE:
+    if "CH-151__001" in chest["sources"]:
         chest_cage.build(chest, slots, manual, steps, built, GATES["kerb"], trip)
     used = [uid for uid in slots if uid in items and uid not in WHOLE and uid not in chest_neck.PAGES] + [uid for uid in mounts if uid not in slots] + [uid for uids in whole_pieces.values() for uid in uids] + chest_neck.uids()
     for uid in used:
