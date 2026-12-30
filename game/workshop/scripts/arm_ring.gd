@@ -209,7 +209,7 @@ func refresh() -> void:
 	walk.pose()
 	drive.clear_feed()
 	get_node("PinCradle").visible = step<74
-	get_node("WindingCradle").visible = step>=74
+	get_node("WindingCradle").visible = step>=74 and step<END
 	for i in 121:
 		var r: Dictionary = rows[i]
 		r.mesh.visible = (i==Drive.PLUG and step>=74) or r.order<step or ops[r.order].cue==guide.cue

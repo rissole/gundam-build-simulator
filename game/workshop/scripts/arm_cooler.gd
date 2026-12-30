@@ -152,6 +152,8 @@ func label() -> String:
 
 func jack_pose() -> void:
 	super.jack_pose()
+	# Fold the idle bench jib over the short shelf before the cooler lift.
+	mast.build._jog(Vector3(19.60,2.19,-1.80))
 	var p := table()*Vector3(.69, -4.19,0)
 	p.y = 0
 	slide.position = p
@@ -217,18 +219,22 @@ func motion(r: Dictionary, u: float) -> Transform3D:
 		var turns := floorf(v*.5)+clampf(fposmod(v,2)-r.slot,0,1)
 		return super.motion(r,turns*.25)
 	if r.index>=88:return super.motion(r,clampf(stroke*5-r.slot,0,1))
-	if r.index!=44:return super.motion(r,u)
+	if not supported(r):return super.motion(r,u)
 	# Lower clear of the pump, then draw the tank feet in from outside.
 	var start := stock(r)
 	var end := seated(r)
 	var pivot: Vector3 = r.box.get_center()
 	var a := start*pivot
 	var b := end*pivot
-	var outer := b+Vector3.LEFT*.32
-	var rot := start.basis.slerp(end.basis,smoothstep(.19,.54,u))
-	var p := a.lerp(Vector3(a.x,2.18,a.z),smoothstep(0,.19,u))
-	p = p.lerp(Vector3(outer.x,2.18,outer.z),smoothstep(.19,.54,u))
-	p = p.lerp(outer,smoothstep(.54,.78,u)).lerp(b,smoothstep(.78,1,u))
+	var outer := b+Vector3.LEFT*.32 if r.index==44 else b
+	# Pass behind the stock post with the narrow face towards it. Turn
+	# only after both ends have cleared the column and the parked block.
+	var rot := start.basis.slerp(end.basis,smoothstep(.51,.70,u))
+	var p := a.lerp(Vector3(a.x,2.09,a.z),smoothstep(0,.19,u))
+	p = p.lerp(Vector3(a.x,2.09,-3.47),smoothstep(.19,.36,u))
+	p = p.lerp(Vector3(outer.x,2.09,-3.47),smoothstep(.36,.64,u))
+	p = p.lerp(Vector3(outer.x,2.09,outer.z),smoothstep(.64,.70,u))
+	p = p.lerp(outer,smoothstep(.70,.87,u)).lerp(b,smoothstep(.87,1,u))
 	jog(p)
 	return Transform3D(rot,p-rot*pivot)
 
