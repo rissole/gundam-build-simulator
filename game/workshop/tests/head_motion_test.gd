@@ -52,6 +52,15 @@ func _initialize() -> void:
 	expect(M.fan(false,.25,1).is_equal_approx(Transform3D.IDENTITY),"Coils stay still")
 	for pose in [M.base(1),M.gate(1),M.box(1),M.fan(true,1,1)]:
 		expect(pose.is_equal_approx(Transform3D.IDENTITY),"Returns to the exported seat")
+	for upper in [true,false]:
+		var foot := Vector3(.7375,.866 if upper else .56,-.41)
+		expect(is_equal_approx((M.hinge(upper,0)*foot).y,.003),"Lug rests on the bench")
+		expect(M.hinge(upper,1).is_equal_approx(Transform3D.IDENTITY),"Lug returns to the front post")
+		for tick in 51:
+			var pose := M.hinge(upper,tick/50.0)
+			guarded = guarded and M.blocked("hang_upper" if upper else "hang_lower",pose*foot)
+	expect(guarded,"Keep the player out of both lug approaches")
+	expect((M.hold_hook(1)*M.HOOK_PIVOT).is_equal_approx(M.HOOK_PIVOT) and (M.hold_hook(1)*M.TAB).y<M.TAB.y,"The tab presses down around its pin")
 	var passed := checks.all(func(row):return row.passed)
 	print("HEAD_MOTION ","PASS " if passed else "FAIL ",checks.size()," checks")
 	quit(0 if passed else 1)

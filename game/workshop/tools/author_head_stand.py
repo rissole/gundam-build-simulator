@@ -1,4 +1,4 @@
-"""The first 22 Head A pages. Positions stay in the exported neck frame."""
+"""The Head A pages worked at the frame stand. Positions stay in the exported neck frame."""
 import csv
 import math
 import sys
@@ -9,6 +9,9 @@ ROOT = Path(__file__).resolve().parents[3]
 OWNER = "head_frame"
 DRIVE = "head_hoist"
 GOALS = {
+    "lugs": "Press in the bushes. Fit the click pins and springs, then wind in both plugs.",
+    "hold": "Pin the hook. Press the yellow tab, then push the horn to reset the hook.",
+    "posts": "Hang both lugs. Fit the seats and tighten the screws on each post.",
     "hub": "Lower the hub and baseplate. Bolt the plate, tip the hub and press in the cable ring.",
     "set": "Lift and turn the baseplate. Lower the hub over the yellow key.",
     "brace": "Swing both braces into the collars. Turn each turnbuckle four times.",
@@ -34,11 +37,14 @@ def cable_shapes(origin):
 
 def build(stock):
     with (ROOT/"design/head/parts/build.csv").open() as stream:
-        rows = list(csv.DictReader(stream))[:22]
+        rows = list(csv.DictReader(stream))
+    stand = [*range(22), *range(38, 41)]
     kinds = {i["instance_id"]: i["kind"] for i in stock["items"]}
     slots, commands, manual = {}, {}, []
     supports = {"head_stand": dict(assemblies=[OWNER], assembly_ids=[OWNER])}
-    for index, (row, page) in enumerate(zip(rows, stock["order"][:22], strict=True)):
+    for index in stand:
+        row, page = rows[index], stock["order"][index]
+        assert (row["file"], row["page"]) == (page["sub"], page["page"])
         key, ids = page["page"], page["slots"]
         assert row["page"] == key
         objectives, context = [], list(slots)
@@ -60,6 +66,14 @@ def build(stock):
                 x, y, z, w = record["quaternion"]
                 up = (2*(x*y+w*z), 1-2*(x*x+z*z), 2*(y*z-w*x))
                 spec["target_offset"] = [round(u*(1.013-record["position"][1]), 6) for u in up]
+            if kind in ("hd-541", "hd-542"):
+                # The flat mounting foot and its rib. Leave the two open
+                # bores and the slot behind the mask hook accessible.
+                x, y, z = stock["sources"][uid]["position"]
+                height = .212 if kind == "hd-541" else .34
+                spec["collision_shapes"] = [
+                    dict(type="box", position=[-.037, 0, round(-.416-z, 6)], size=[.057, height, .012]),
+                    dict(type="box", position=[-.0515, 0, round(-.4435-z, 6)], size=[.028, height, .043])]
             if kind == "hd-785":
                 spec["collision_shapes"] = [dict(type="ring", position=[0,0,0], rotation_degrees=[90,0,0],
                                                    height=.092, radius=.108, bore=.104)]
@@ -85,6 +99,9 @@ def build(stock):
                 spec["collision_shapes"] = list(cable_shapes(stock["sources"][uid]["position"]))
             slots[uid] = spec
 
+        if key == "posts":
+            action("hang_upper", "Hang the faceplate lug", "HD-541", [0, 1, 0])
+            action("hang_lower", "Hang the mask lug", "HD-542", [0, 1, 0])
         if key == "set":
             action("turn_base", "Turn the baseplate", "HD-502", [0, 1, 0])
         if key == "stand":
@@ -107,10 +124,12 @@ def build(stock):
             if kind == "hd-503":
                 action("tip", "Tip the hub", "HD-502", [0,1,0])
             runs = [pieces]
+            if key=="posts" and kind=="l-08040":
+                runs = [pieces[:8], pieces[8:]]
             if kind=="hd-522":
                 runs = [pieces[:2],pieces[2:]]
             for num, run in enumerate(runs):
-                if num:
+                if num and kind=="hd-522":
                     for side in ("left","right"):
                         action("swing_"+side, "Swing the "+side+" brace", "HD-521", [0,0,-1])
                         action("wind_"+side, "Turn the "+side+" turnbuckle", "HD-519")
@@ -120,6 +139,12 @@ def build(stock):
                     for uid in run:
                         slots[uid]["sweep"] = run[0]
                 objectives.append(dict(op="fit", slots=run))
+        if key=="lugs":
+            action("plug_upper", "Turn the upper plug", "HD-546")
+            action("plug_lower", "Turn the lower plug", "HD-546")
+        if key=="hold":
+            action("press_tab", "Press the tab", "HD-548", [0,-1,0])
+            action("reset_hook", "Push the horn", "HD-548", [0,1,0])
         if key=="rotor":
             action("spin", "Spin the fan", "HD-792")
         if key=="lid":
@@ -131,8 +156,10 @@ def build(stock):
                            view="components", objectives=objectives, diagram_views=[view]))
         if index==8:
             frame = list(slots)
+        if index==21:
+            signals = list(slots)
     definition = dict(title="Head frame", interaction="components", carry_class="equipment", work_locations=["support"],
-                      milestones=dict(frame=frame, ready=list(slots)), drive=DRIVE, strokes=commands,
+                      milestones=dict(frame=frame, signals=signals, ready=list(slots)), drive=DRIVE, strokes=commands,
                       slots=slots, manual=manual)
     parent = dict(id=OWNER, definition=OWNER, label="Head frame", location="support:head_stand", home=[-5.8,.75,4.25])
     return dict(assemblies={OWNER:definition}, builds=[], supports=supports, parents=[parent], items=[], sources={})

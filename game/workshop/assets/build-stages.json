@@ -340,6 +340,13 @@
       "you_do": "Build and test the camera on a free stand."
     },
     {
+      "id": "head_arms",
+      "title": "Head arms",
+      "group": "head",
+      "modules": ["head"],
+      "you_do": "Build the hinges, try the hook and fit the lugs and seats."
+    },
+    {
       "id": "head_range",
       "title": "Range finder",
       "group": "head",

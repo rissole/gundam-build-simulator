@@ -111,7 +111,30 @@ static func blocked(cmd: String, feet: Vector3) -> bool:
 	match cmd:
 		"take_501","take_502","tip":area = AT_BENCH
 		"turn_base","lower_left","lower_right":pass
+		"hang_upper","hang_lower":area = Rect2(.66,-1.02,1.31,1.23)
 		"draw":area = Rect2(-.56,-.30,2.4,2.0)
 		"shelf":area = Rect2(-.31,-1.5,2.26,2.2)
 		_:return false
 	return feet.y<2.9 and area.grow(.26).has_point(Vector2(feet.x,feet.z))
+
+# The backs rest on the deck. Roll each hinge clear of its neighbour
+# and carry it in front of the post before seating the foot flat.
+static func hinge(upper: bool, t: float) -> Transform3D:
+	var foot := Vector3(.7375,.866 if upper else .56,-.41)
+	var start := Vector3(1.39 if upper else 1.89,.003,0)
+	var away := Vector3(start.x,foot.y,-.86)
+	var raised := start.lerp(Vector3(start.x,foot.y,0),minf(t*5,1))
+	var front := raised.lerp(away,clampf((t-.2)/.3,0,1))
+	var across := front.lerp(Vector3(foot.x,foot.y,away.z),clampf((t-.5)/.3,0,1))
+	var at := across.lerp(foot,clampf((t-.8)*5,0,1))
+	var turn := Basis(Vector3.RIGHT,PI*.5*(1-clampf((t-.2)/.3,0,1)))
+	return Transform3D(turn,at-turn*foot)
+
+# latch.py HOLD. The horn and the yellow tab rock about the same pivot.
+const HOOK_PIVOT := Vector3(.738944,.530,-.44479)
+const TAB := Vector3(.697,.537,-.540)
+const HORN := Vector3(.711,.571,-.48)
+
+static func hold_hook(t: float) -> Transform3D:
+	var a := deg_to_rad(39.07)
+	return about(HOOK_PIVOT,Vector3(-sin(a),0,-cos(a)),deg_to_rad(13)*t)

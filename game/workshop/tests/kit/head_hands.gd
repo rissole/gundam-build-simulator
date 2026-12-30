@@ -7,12 +7,12 @@ var survey: RefCounted
 
 func section(first: int, end: int) -> void:
 	started = Time.get_ticks_msec()
-	var signal_box := first>=9
-	adopt(await boot_workshop("head_signals" if signal_box else "head_frame"))
+	var base := 22 if first>=22 else 9 if first>=9 else 0
+	adopt(await boot_workshop("head_arms" if base==22 else "head_signals" if base==9 else "head_frame"))
 	build = "head_frame"
 	machine = game.equipment.get_equipment("head_hoist")
 	survey = Cue.new(game)
-	var error := Stages.new(game)._supply_stand(9 if signal_box else 0,first)
+	var error := Stages.new(game)._supply_stand(base,first)
 	expect(error.is_empty(),"Setup "+error)
 	await frames(3)
 	for index in range(first,end):
@@ -82,6 +82,10 @@ func stroke(cmd: String) -> bool:
 	driver.click()
 	await frames(1)
 	if machine.direction(cmd)==Vector3.ZERO:
+		# Begin with a short arc so even the quarter-turn catches
+		# are saved and gripped again before reaching the stop.
+		await driver.circle(.125,85,16)
+		if not await regrip(cmd,entries[0].action):return false
 		await driver.circle(machine.turns_needed(cmd)+.15,85,16)
 	else:
 		for i in 5:
@@ -90,28 +94,7 @@ func stroke(cmd: String) -> bool:
 			game.automation.send(event)
 			await frames(1)
 			if i==1:
-				var snapshot: Dictionary = game.save.snapshot()
-				var saved: Dictionary = JSON.parse_string(JSON.stringify(snapshot.equipment.head_hoist))
-				expect(saved.amount>0 and saved.amount<1 and game.save._check(snapshot).is_empty(),"Save during "+cmd)
-				driver.click(MOUSE_BUTTON_LEFT,false,false)
-				await frames(2)
-				var at: Vector3 = machine.controls()[0].point
-				var hook: Transform3D = machine.block.global_transform
-				var slot := preload("res://scripts/workshop_save.gd").new(game,path)
-				var write_error := slot.write(snapshot)
-				# Force the mechanism away from the saved pose before reloading.
-				machine.amount = 0
-				machine.show_motion()
-				var restored := write_error.is_empty() and slot.load_saved()
-				preload("res://scripts/workshop_save.gd").delete(path)
-				expect(restored and machine.block.global_transform.is_equal_approx(hook),"Restore hook "+cmd+" "+write_error)
-				if not restored:return false
-				expect(machine.validate(saved,game.model).is_empty() and machine.controls()[0].point.is_equal_approx(at),"Restore grip "+cmd)
-				if not await sight(at,"action",entries[0].action):
-					expect(false,"Grip again "+cmd)
-					return false
-				driver.click()
-				await frames(1)
+				if not await regrip(cmd,entries[0].action):return false
 	await frames(2)
 	driver.click(MOUSE_BUTTON_LEFT,false,false)
 	await frames(3)
@@ -120,3 +103,28 @@ func stroke(cmd: String) -> bool:
 		while machine.coast>0:await frames(1)
 	expect(machine.made.has(cmd),"Drag "+cmd+" "+str(machine.amount))
 	return machine.made.has(cmd)
+
+func regrip(cmd: String, action: String) -> bool:
+	var snapshot: Dictionary = game.save.snapshot()
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(snapshot.equipment.head_hoist))
+	expect(saved.amount>0 and saved.amount<1 and game.save._check(snapshot).is_empty(),"Save during "+cmd)
+	driver.click(MOUSE_BUTTON_LEFT,false,false)
+	await frames(2)
+	var at: Vector3 = machine.controls()[0].point
+	var hook: Transform3D = machine.block.global_transform
+	var slot := preload("res://scripts/workshop_save.gd").new(game,path)
+	var write_error := slot.write(snapshot)
+	# Force the mechanism away from the saved pose before reloading.
+	machine.amount = 0
+	machine.show_motion()
+	var restored := write_error.is_empty() and slot.load_saved()
+	preload("res://scripts/workshop_save.gd").delete(path)
+	expect(restored and machine.block.global_transform.is_equal_approx(hook),"Restore hook "+cmd+" "+write_error)
+	if not restored:return false
+	expect(machine.validate(saved,game.model).is_empty() and machine.controls()[0].point.is_equal_approx(at),"Restore grip "+cmd)
+	if not await sight(at,"action",action):
+		expect(false,"Grip again "+cmd)
+		return false
+	driver.click()
+	await frames(1)
+	return true

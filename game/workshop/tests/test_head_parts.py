@@ -28,7 +28,7 @@ class HeadParts(unittest.TestCase):
         cls.rest = load(REST / "head-rest.json")
         cls.eye = load(REST.parent / "head-parts.json")
         cls.doc = dict(cls.rest, stand=cls.eye["stand"])
-        cls.doc["order"] = cls.eye["order"][:38]+cls.rest["order"][:20]+cls.eye["order"][38:]+cls.rest["order"][20:]
+        cls.doc["order"] = cls.eye["order"][:41]+cls.rest["order"][:17]+cls.eye["order"][41:]+cls.rest["order"][17:]
         for field in ("parts", "sources", "ways", "shared_kinds"):
             cls.doc[field] = cls.rest[field] | cls.eye[field]
         cls.records = cls.doc["sources"] | cls.doc["missing"]
@@ -80,7 +80,7 @@ class HeadParts(unittest.TestCase):
                      "boosters/band", "boosters/pump", "boosters/chamber", "boosters/rest/booster-rest"):
             shared.update(json.loads((GAME/f"assets/{path}.json").read_text())["parts"])
         shared -= {"l-06020", "l-06016", "l-06012", "n-08", "r-10",
-                   "h-08020", "r-16", "h-10100", "c-12030", "w-08", "l-08020", "h-06012"}  # Now live in the eye drawers.
+                   "h-08020", "r-16", "h-10100", "c-12030", "w-08", "l-08020", "h-06012", "l-08040"}  # Now live in the eye drawers.
         self.assertFalse(shared.intersection(d["parts"]))
         families = {r["family"] for r in self.records.values()}
         self.assertEqual(len(families), 416)
@@ -104,11 +104,11 @@ class HeadParts(unittest.TestCase):
             self.assertTrue({number+"-R", number+"-L"} <= families)
 
     def test_model_files(self):
-        self.assertEqual(len(self.eye["sources"]), 291+139+85+40)
-        self.assertEqual(len(self.eye["items"]), 291+139+85)
+        self.assertEqual(len(self.eye["sources"]), 291+139+37+85+40)
+        self.assertEqual(len(self.eye["items"]), 291+139+37+85)
         self.assertFalse({i["instance_id"] for i in self.eye["items"]} & {u for p in self.eye["stand"] for u in p["slots"]})
         self.assertFalse(self.eye["missing"])
-        self.assertEqual(len(self.eye["parts"]), 102+78+43)
+        self.assertEqual(len(self.eye["parts"]), 102+78+16+43)
         self.check_models(self.eye, REST.parent)
         self.check_models(self.rest, REST)
         d = self.rest

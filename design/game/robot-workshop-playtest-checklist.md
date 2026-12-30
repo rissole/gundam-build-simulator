@@ -6585,3 +6585,51 @@ New stock names
 - HD-742 · Socket body, HD-748 · Box plug shell, HD-735 · Plug pin, HD-736 · Five-pin insert
 - HD-734 · Clamp half, HD-750 · Head cable clip, H-06012 · M6×12 screw, HD-727-R · Keeper
 - HD-727-L · Keeper, HD-729 · Rubber stop
+
+## Head arms, pages 39–41
+
+New stage and manual text
+
+- **Head arms** Build the hinges, try the hook and fit the lugs and seats.
+- **Hinge lugs** Press in the bushes. Fit the click pins and springs, then wind in both plugs.
+  - Turn the upper plug
+  - Turn the lower plug
+- **Hold-open hook** Pin the hook. Press the yellow tab, then push the horn to reset the hook.
+  - Press the tab
+  - Push the horn
+- **Lugs and seats** Hang both lugs. Fit the seats and tighten the screws on each post.
+  - Hang the faceplate lug
+  - Hang the mask lug
+
+New drawer cards
+
+- B-008 · Steel ball, G-10008 · M10 set screw, HD-541 · Faceplate hinge lug
+- HD-542 · Mask hinge lug, HD-543 · Flanged bush, HD-544 · Click pin
+- HD-545 · Click spring, HD-546 · Threaded plug M16, HD-548 · Hold-open hook
+- HD-549 · Hold-open spring, HD-550 · Ball spring, HD-561 · Faceplate catch seat
+- HD-562 · Mask catch seat, HD-568 · Long click spring, HD-569 · Pivot pin
+- L-08040 · M8×40 low screw
+
+- Load Head arms (`./play.command -- --stage=head_arms`). Go to Head arms, STEP 2 OF 3, Hold-open hook. Can you find the horn to reset the hook after pressing the yellow tab?
+
+Drag prompts now use the action in the manual.
+
+- Take 501 → Lower
+- Take 502 → Lower
+- Turn Base → Turn
+- Swing Left → Swing
+- Wind Left → Turn
+- Swing Right → Swing
+- Wind Right → Turn
+- Lower Left → Lower
+- Lower Right → Lower
+- Fan → Push
+- Lock → Turn
+- Shelf → Lift
+- Take 747 → Draw
+- Plug Upper → Turn
+- Plug Lower → Turn
+- Press Tab → Press
+- Reset Hook → Push
+- Hang Upper → Hang
+- Hang Lower → Hang

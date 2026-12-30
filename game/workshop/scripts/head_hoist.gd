@@ -190,6 +190,14 @@ func _moving_pose(sid: String) -> Transform3D:
 				var spin := _stroke("spin")+2*(1-coast)*(1-coast) if made.has("spin") else _stroke("spin")
 				at *= M.fan(groups[sid]=="rotor",spin,_stroke("fan"))
 			if number=="HD-782":seat.basis = Basis(Vector3.UP,PI*.5*_stroke("lock"))*seat.basis
+		"lugs","hold":
+			var upper := seat.origin.y>.75
+			at = M.hinge(upper,_stroke("hang_upper" if upper else "hang_lower"))
+			if number=="HD-548":at *= M.hold_hook(_stroke("press_tab")-_stroke("reset_hook"))
+			if number=="HD-546":
+				var wind := _stroke("plug_upper" if upper else "plug_lower")
+				seat.origin.y -= .006*(1-wind)
+				seat.basis = Basis(Vector3.UP,TAU*wind)*seat.basis
 		"ends","socket":
 			var t := _stroke("draw")
 			at.origin = M.cable(t)+Vector3.UP*.12*(1-_stroke("take_747"))
@@ -235,6 +243,7 @@ func direction(cmd: String) -> Vector3:return AssemblyRuntime.vec(strokes[cmd].a
 
 func turns_needed(cmd: String) -> float:
 	if cmd.begins_with("wind_"):return 4
+	if cmd.begins_with("plug_"):return 1
 	return .25
 
 func controls() -> Array[Dictionary]:
@@ -243,12 +252,15 @@ func controls() -> Array[Dictionary]:
 	if cmd.is_empty():return []
 	var stroke: Dictionary = strokes[cmd]
 	var sid: String = seats[stroke.grip][0]
-	if cmd.ends_with("_left") and seats[stroke.grip].size()>1:sid = seats[stroke.grip][1]
+	if (cmd.ends_with("_left") or cmd=="plug_lower") and seats[stroke.grip].size()>1:sid = seats[stroke.grip][1]
 	var node: MeshInstance3D = loose[sid] if not stroke.load.is_empty() else _mesh(sid)
 	if node==null:return []
 	# The tub origin is inside the closed box. Use the front rim,
 	# visible both above the bench and from below during the lift.
 	var point := node.global_position
+	if cmd in ["press_tab","reset_hook"]:
+		var contact := M.TAB if cmd=="press_tab" else M.HORN
+		point = node.to_global(contact-Core.seat(sid).origin)
 	if cmd=="take_501":point = node.to_global(Vector3(0,0,.22))
 	if cmd in ["tip","turn_base"]:
 		node = wheel
@@ -259,7 +271,7 @@ func controls() -> Array[Dictionary]:
 	# behind the socket nut, including when regripping in mid-air.
 	if cmd in ["take_747","draw"]:point = node.to_global(Vector3(-.0757,.0002,-.2429))
 	var extra := {"allowed":[game.assembly_node(ID),bench],"on_work":true,"point":point,
-		"input":"drag","manual_command":cmd,"verb":labels[cmd].get_slice(" ",0)}
+		"input":"drag","manual_command":cmd,"drag_verb":labels[cmd].get_slice(" ",0)}
 	var kind: String = game.model.slot_definition(ID,sid).accepts
 	var entry := control_entry(node,cmd+":"+ID,Names.brief(Names.part(game.model,kind)),.085,extra)
 	# This fixed bench has no turning stand. Mark the actual part from the aisle.
