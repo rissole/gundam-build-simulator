@@ -1,4 +1,5 @@
 ROUTINE = (
+    "head_bridge_94_input_test",
     "head_bridge_93_input_test",
     "head_bridge_92_input_test",
     "head_bridge_91_input_test",
@@ -87,6 +88,7 @@ ROUTINE_RANGE = (
 )
 
 STAGED = {
+    "head_bridge_94_input_test": "head_bridge_p9",
     "head_bridge_93_input_test": "head_bridge_p8",
     "head_bridge_92_input_test": "head_bridge_p7",
     "head_bridge_91_input_test": "head_bridge_p6",
@@ -173,6 +175,7 @@ STAGED_RANGE = {
 }
 
 CUE_WALKS = {
+    "cue_head_bridge_94": "head_bridge:9:9:head_bridge_p9",
     "cue_head_bridge_93": "head_bridge:8:8:head_bridge_p8",
     "cue_head_bridge_92": "head_bridge:7:7:head_bridge_p7",
     "cue_head_bridge_91": "head_bridge:6:6:head_bridge_p6",
