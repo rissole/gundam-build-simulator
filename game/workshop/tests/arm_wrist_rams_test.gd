@@ -3,6 +3,27 @@ extends "res://tests/arm_wrist_test.gd"
 func run() -> void:
 	await exercise("arm_wrist_rams",0,14,[5,6])
 
+func fit(resume: bool) -> bool:
+	var j = mast.job
+	if j.step in [0,30]:
+		var x: Vector3 = j.BENCH
+		var start := Vector3(23.96,.04,x.z+.24)
+		expect(not game.save._straight_exit(start,start+Vector3.RIGHT),"never restore through the guarded bench")
+		expect(game.save._straight_exit(start,start+Vector3.BACK*.3),"same aisle remains open")
+		for i in 101:
+			j.step = 5 if j.step==0 or j.step==5 else 35
+			j.stroke = float(i)/100
+			j.jack_pose()
+			for k in 2:
+				var drop: float = x.y-j.shoes[k].position.y
+				if i<=8:expect(absf(drop)<.0001,"pads carry the rod before bore contact")
+				var nose: float = .111+.9*(1-j.stroke)
+				if nose<=j.stops[k]+.012:expect(drop>=.124,"barrel clears V")
+		j.stroke = 0
+		j.step -= 5
+		j.refresh()
+	return await super.fit(resume)
+
 func position_for_fit() -> void:
 	var j = mast.job
 	var p: Vector3 = j.entry().point
