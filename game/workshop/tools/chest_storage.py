@@ -36,13 +36,18 @@ def head_places():
     return json.loads((core_storage.ASSETS / "head/stand-bays.json").read_text())
 
 
+# Keep both handed rails and the lips upright. Their planned back-wall
+# slots now hold the head. Divide the unused first long bay in aisle 3.
+RAIL_SLOTS = ["CH-163","CH-165","CH-166","CH-164",None]
+NOSE_SLOTS = ["CH-172", "CH-173", "CH-171", "CH-174", "CH-175", None]
 DOCK_DRAWERS = {
+    42: "CH-162 CH-169 CH-177 CH-178 CH-181 D-08020 R-12 H-12080",
     10: "CH-199-C CH-199-B CH-199-A CH-195 CH-198 CH-198-A CH-198-B CH-198-C CH-198-D CH-198-E",
     30: "CH-193-E CH-193-C CH-193-B N-10 CH-193-D D-16060 H-10060 CH-156 CH-159 CH-160 CH-161",
 }
 DOCK_SHOULDER = {8: "CH-194 CH-192 CH-193 CH-193-F CH-191 CH-197 CH-151 R-120",
-                 2: "CH-157 CH-158", 1: "CH-153"}
-RELOCATED = set(" ".join([*DOCK_DRAWERS.values(), *DOCK_SHOULDER.values(), "CH-154"]).split())
+                 2: "CH-157 CH-158", 1: "CH-153 CH-170"}
+RELOCATED = {"CH-163","CH-164","CH-165","CH-166","CH-167","CH-168","CH-171","CH-172","CH-173","CH-174","CH-175"} | set(" ".join([*DOCK_DRAWERS.values(), *DOCK_SHOULDER.values(), "CH-154"]).split())
 
 
 def plan_with_eye():
@@ -78,13 +83,14 @@ def plan_with_eye():
     spare = east[9]
     assert spare["kind"] == "L" and not set(spare["families"]) & {p["part_id"] for p in data()["items"]}
     east[9:10] = [dict(kind=k, z=round(spare["z"] - .8*i, 2), first=0,
-                       families=[None]*len(core_storage.KINDS[k][1])) for i, k in enumerate(("h", "w"))]
+                       families=[None]*len(core_storage.KINDS[k][1])) for i, k in enumerate(("h", "f"))]
     # Dock hardware beside the neck. Keep the head drawers in the middle clear.
     drawers = east[9]["families"]
     for start, numbers in DOCK_DRAWERS.items():
         for index, family in enumerate(numbers.split(), start):
             assert drawers[index] is None
             drawers[index] = family
+    east[10]["families"] = ["CH-167",None,None,None,"CH-168"]
     rods = plan["bays"]["west"][15]["families"]
     rods[rods.index(None)] = "CH-154"
     return plan
@@ -190,4 +196,6 @@ def shoulder_bays():
             assert rows[column][1][index] is None
             if family in dock_stock:
                 rows[column][1][index] = family
+    assert rows[0] == ("L", [None, None])
+    rows[:1] = [("f", RAIL_SLOTS), ("k", NOSE_SLOTS)]
     return rows
