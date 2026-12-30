@@ -7,6 +7,8 @@ Rules: [plan](../../christmas-swarm-plan.md). Worktrees: `.claude/worktrees/<pac
 
 **State of 31 December, 5:35 AEDT.** Main is at **merge 67 `bfe74112a`**. Since merge 54: 55 the chest's shoulder beam, 56 the booster's main valve, the chamber turnover and the robot finger, 57 **the power core, built from its own 770 pieces and craned into the robot**, 58 the arm's bone with three motors, roll ring, elbow and forearm frame on the mast, 59 the booster's axles and thrust frame, 60 the chest's top frame, covers and lifting posts, 61 the pilot's seat and pedals, 62 **the left arm up to its powered wrist** (ten stages) with the booster's cross beams and base plate, 63 **the first booster engine, closed on its cart** (three stages), 64 **the left hand**: palm, four fingers, thumb and first grip; the left arm is whole on the mast, 65 **the neck box, the shoulder motor and the shoulder joint**, 66 **the head's stand, frame and signal box**, 67 **the finished neck on the chest**. Each was green in its full run and its long build test on the merged state, and reviewed. **The web build is still `471837d8`** (28 Dec): a new one drops old saves, so the user decides when.
 
+**Priority (user, 31 Dec): "i still want the chest and power core prioritised on the robot before the head".** Free lanes go to the chest, in the order of `design/torso/chest/direction.md`; the head after.
+
 **The robot still wears blocks for the chest, backpack, both arms and head. The power core is the first section that is the player's own build.** User, 30 Dec: "part of the build process should be getting it into the robot", and "you can wait for their build process to be complete first". So every section's build ends with it going onto the robot, and no stand-in is swapped for looks before that. Say in every report which sections are still blocks.
 
 **Who works on what (user, 29 Dec: "please move all modelling leads, and workshop leads, and their subagents, to astra effective immediately til 2027. too much claude usage.").** Until 1 January 2027 no Claude agent does modelling or workshop work, reads its briefs or judges it. Reviews, small repairs and extra step lanes run on Astra too. The two Claude step builders (boosters, chest) finished on 30 Dec; Astra has their lanes. The coordinator judges Astra's models by eye.
@@ -15,10 +17,11 @@ An Astra lead does its whole packet alone and commits on its own branch: `bin/as
 
 | Lane | Worktree, branch | Doing now |
 | --- | --- | --- |
-| HS10, Astra | `HS1`, `swarm/head-bowl` | Skull (pages 70 to 79) built, in review (RVH5); now second eye and sensor bridge (80 to 98 of 113) |
+| HS10, Astra | `HS1`, `swarm/head-bowl` | Skull (pages 70 to 79) built, in review (RVH5); now second eye and sensor bridge (80 to 98 of 113). **Then this lane builds the chest; the head waits at page 98** |
+| CK1, Astra | `CK1`, `swarm/cockpit` | Cockpit wheels (12 pages) and floor (14) |
 | JT3, Astra | `JT1`, `swarm/JT1` | Every test case under 100 s, fair shares; the clearance test with its 61 known contacts; `join_branch.py` |
 | DK2, Astra | `CP6`, `swarm/chest-dock` | Core dock cables (pages 1 to 8) built, in review (RVK1); now the cage (9 to 17 of 37) |
-| JN1, Astra | `CS1`, `swarm/chest-sockets` | Shoulder cup, head's arms and top (pages 39 to 58) and the split tests, joined for one full run |
+| JN2, Astra | `CS1`, `swarm/chest-sockets` | Shoulder cup, head's arms and top, split tests: joined; full run complete with 13 red cases, being repaired; then the rest of the shoulder sockets |
 | Second engine, Astra (free) | from main | Starts once the lanes below are down to two; `BPI5-handoff.md`. First settle: the one engine cart is taken by engine 1 and no page moves it off; seals OR-080 and BP-230 overlap their faces |
 
 **Merge rule (user, 30 Dec: "yes"):** a batch that only adds build stages merges on its review plus the affected tests: the cases `run_review.py` picks for its diff, its own new cases, and the shared ones that keep going red (storage, shelf aim, stage picker, manual order, objectives, completion, smoke, `runner_contracts`), started with `gh workflow run tests.yml --ref BRANCH -f only="..."`. Main then gets the full run and the long tests twice a day, about 8:00 and 20:00; a red there goes ahead of everything else. A batch that changes shared controls, the crane, the floor hoist, targeting, guidance or saves still waits for its own green full run and long tests.
