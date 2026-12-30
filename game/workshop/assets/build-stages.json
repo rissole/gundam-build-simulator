@@ -297,6 +297,14 @@
       "you_do": "Hinge the backpack on, connect services, then close and latch it."
     },
     {
+      "id": "arm_mast",
+      "title": "Arm mast",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Try the empty mast’s jaws and hand chain."
+    },
+    {
       "id": "arm_bone",
       "title": "Arm bone",
       "group": "arms",
@@ -311,14 +319,6 @@
       "standalone": true,
       "modules": [],
       "you_do": "Build the roll joint under the suspended arm bone."
-    },
-    {
-      "id": "arm_mast",
-      "title": "Arm mast",
-      "group": "arms",
-      "standalone": true,
-      "modules": [],
-      "you_do": "Try the empty mast’s jaws and hand chain."
     },
     {
       "id": "left_arm",
