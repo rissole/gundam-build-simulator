@@ -63,6 +63,8 @@ class Sight extends RefCounted:
 	func can_see(_point: Vector3,allowed: Array,_body_hit: bool,_depth: float) -> bool:
 		looks+=1
 		return not allowed[0] in covered
+	## No floor to be led over here: floor_way_test has that.
+	func on_foot() -> bool:return false
 ## The work's sightlines and the way round (work_stands.gd), set by hand.
 class Stands extends Node:
 	var station="near"

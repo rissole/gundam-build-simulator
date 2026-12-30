@@ -1,6 +1,6 @@
 # CP6: the chest after its base
 
-Slices 1 to 3 are in main (merges 51 and 55). Slices 4 and 5 are on `swarm/CP6`, merged with main's batches 57 and 58. Slice 6 is on the local branch `swarm/CP6-s6`. Goes on from [CP1](CP1-handoff.md) (how the base's pages are written) and [CM1](CM1-handoff.md) (how a kind gets its shelf).
+Slices 1 to 3 are in main (merges 51 and 55). Slices 4 and 5 are on `swarm/CP6`, merged with main's batches 57 to 59. Slice 6 is on the local branch `swarm/CP6-s6`. Goes on from [CP1](CP1-handoff.md) (how the base's pages are written) and [CM1](CM1-handoff.md) (how a kind gets its shelf).
 
 ## The pages up to the end of the skeleton
 484 pieces. All of them are stocked, on shelves or racks, already: no shelf is missing. H hand, T parts trolley, F floor hoist, C crane. A number is pieces.
@@ -64,7 +64,7 @@ Slices 1 to 3 are in main (merges 51 and 55). Slices 4 and 5 are on `swarm/CP6`,
   the hoist and both tests: `floor_hoist.gd` `rests`.
 - Judge a test on this Mac with `run_regressions.py --only NAME`, not by its own last line: that runner also fails a case for an `ERROR:` in its log. And
   look first who inherits a test you change (`grep -rn 'extends "res://tests/NAME' tests`).
-- Tests: `chest_ribs_crane_` (header), `chest_forks_crane_`, `chest_ribs_hoist_`, `_trolley_`, `_hand_input_test`, `chest_spine_hand_input_test`, `cue_chest_ribs_1` and `_2`.
+- Tests: `chest_ribs_crane_` (header), `chest_forks_crane_`, `chest_ribs_hoist_`, `chest_hoist_deck_` (hooked, not lifted), `chest_ribs_trolley_`, `_hand_input_test`, `chest_spine_hand_input_test`, `cue_chest_ribs_1` and `_2`.
 - To try one on this Mac without the runner's limit: make the saves once with `tests/kit/stage_fixtures.gd` (its two environment variables) and start the test by itself.
 
 ## Slice 3, Shoulder beam: how it is made
