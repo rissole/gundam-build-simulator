@@ -105,6 +105,7 @@ ROUTINE = (
     'chest_base_deck_input_test',  # The chest base's hand-built floor pages over the player's head, from the side floors to the kerb screws, by real input.
     'chest_base_down_input_test',  # The finished chest base lowered by hand with the lift, walked on, its last pages from above, and up again with the player on it.
     "eye_start_test",
+    "head_motion_test",
     "eye_bench_test",
     "finger_motors_test",
     "finger_gears_test",
