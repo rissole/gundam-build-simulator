@@ -41,8 +41,8 @@ def export(name, pages, groups, modules=None):
             row = dict(uid=uid, page=page["key"], name=seat["name"], centre=seat["centre"],
                        way=seat["way"][0], finish=p.mat)
             matches = [o for o in pool if o.name.startswith(seat["family"]+"__")]
-            if family == "ramOut":
-                source = rows[len(rows)-46]
+            if family in ("ramOut", "wramOuter"):
+                source = rows[-46 if family == "ramOut" else -52]
                 assert source["centre"] == row["centre"] and source["name"] == row["name"]
                 row["points"], row["faces"] = source["points"], source["faces"]
             elif matches:
