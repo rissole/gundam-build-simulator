@@ -37,4 +37,11 @@ func exercise(stage: String, before: int, cmd: String) -> void:
 		await frames(4)
 		expect(machine.made.has(cmd),"finish "+cmd)
 		expect(machine.validate(machine.capture()).is_empty(),"save "+cmd)
+	if cmd=="roll":
+		var lift: Node = game.equipment.get_equipment("chest_lift")
+		var floor_body: Node3D = game.runtime.node(step.owner)
+		expect(floor_body.global_position.is_equal_approx(Vector3(-7.4,.254,7.35)),"floor stands 15 cm down the track")
+		expect(not lift._own().has(floor_body.get_rid()),"lift still sweeps against a parked load")
+		expect(preload("res://tests/kit/lift_ground.gd").standing(game).is_empty(),"only lift equipment in the reserved ground")
+		expect(lift._in_the_way(-1).is_empty(),"the loaded track leaves the lift free")
 	finish("COCKPIT_"+cmd.to_upper())

@@ -132,6 +132,15 @@ func setup(workshop: Node3D, layout: Node) -> void:
 	game.model.changed.connect(_sync_base)
 	_sync_base.call_deferred()
 
+## The two fixed rail strips are part of lift_ground. They stay put through
+## the full stroke. The rear beam datum is 3.60 m forward of its installed pose.
+var cockpit_track: Node3D
+
+func dock_track(station: Node3D) -> void:
+	cockpit_track = station
+	station.reparent(get_node("ChestLiftFixed"),false)
+	station.position = Vector3(0,.274,-3.2)
+
 func _base_at() -> String:return str(game.model.assemblies.get(BASE,{}).get("location","")).trim_prefix("support:")
 
 ## The base's body while it lies on the frame: it goes along.
@@ -411,6 +420,12 @@ func _riders() -> Array[CollisionObject3D]:
 func _own() -> Array[RID]:
 	var own: Array[RID] = []
 	Sweep.collect_rids(self,own)
+	# A cockpit on the stationary track must still obstruct the travelling
+	# head if a later build ever protrudes across the pit.
+	if cockpit_track!=null:
+		var parked: Array[RID] = []
+		Sweep.collect_rids(cockpit_track,parked)
+		for rid in parked:own.erase(rid)
 	var base := _base_body()
 	if base != null:
 		_base_geometry.read(base)

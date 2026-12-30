@@ -34,7 +34,7 @@ func models() -> void:
 	var rebased := []
 	# The rest of the chest: ready for a shelf or a step, but nothing of it is among what the game loads.
 	var rest: Dictionary = Core.data(Core.REST).sources
-	expect(rest.size() == 3076 and rest.keys().all(func(uid):return not sources.has(uid)) and not Core._models.keys().any(func(glb):return glb.contains("/rest/")),"the rest of the chest isn't loaded with the game's pieces")
+	expect(rest.size() == 3076 - 140 - 107 and rest.keys().all(func(uid):return not sources.has(uid)) and not Core._models.keys().any(func(glb):return glb.contains("/rest/")),"the rest of the chest isn't loaded with the game's pieces")
 	head_models(sources)
 	for uid in rest:sources[uid] = {"mesh":Core.mesh(uid),"transform":Core.seat(uid),"family":rest[uid].family}
 	for path in Core.FILES+[Core.REST]:

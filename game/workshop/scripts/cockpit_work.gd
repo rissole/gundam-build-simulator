@@ -4,7 +4,7 @@ const Shape = preload("res://scripts/rig_kit_shape.gd")
 const FRAME = "cockpit_frame"
 const TRACK = "floor_track"
 # Rear beam centre. The wheels touch at design height 12.350.
-const REST = Vector3(-7.4,.254,7.2)
+var rest: Vector3
 var jobs := {}
 var made := {}
 var gates := {}
@@ -17,10 +17,10 @@ var distance_rolled := 0.0
 var lamps: Array[MeshInstance3D] = []
 var blink := 0.0
 
-func setup(workshop: Node) -> void:
+func setup(workshop: Node, lift: Node = null) -> void:
 	game = workshop
 	equipment_id = "cockpit_work"
-	if not game.model.assemblies.has(FRAME):return
+	if lift==null or not game.model.assemblies.has(FRAME):return
 	for owner in game.model.assemblies:
 		var spec: Dictionary = game.runtime.definition(owner)
 		if not spec.has("cockpit_actions"):continue
@@ -31,11 +31,13 @@ func setup(workshop: Node) -> void:
 		for sid in spec.slots:
 			if spec.slots[sid].has("accepts"):
 				game.runtime.mounted_poses[owner+"."+sid] = _pose.bind(owner,sid)
-	resting_place(TRACK,FRAME,Transform3D(Basis.IDENTITY,REST+Vector3.UP*.02),Vector3(2.1,.6,2),func(_id):return "")
+	resting_place(TRACK,FRAME,Transform3D.IDENTITY,Vector3(2.1,.6,2),func(_id):return "")
 	track = game.stations[TRACK]
+	lift.dock_track(track)
+	rest = track.global_position-Vector3.UP*.02
 	for i in 2:
-		var z := REST.z-1.3*i
-		_fixture("stand"+str(i),Vector3(REST.x,.09,z),Vector3(.94,.18,.18),"slate")
+		var z := rest.z-1.3*i
+		_fixture("stand"+str(i),Vector3(rest.x,.09,z),Vector3(.94,.18,.18),"slate")
 		for j in 2:
 			var shape := Shape.new()
 			var x := .22*(2*j-1)
@@ -43,7 +45,7 @@ func setup(workshop: Node) -> void:
 			shape.prism(points,Vector3.RIGHT*.18,"yellow")
 			var key := "wedge"+str(i*2+j)
 			fixtures[key] = shape.commit(self,key)
-			fixtures[key].position = Vector3(REST.x+x,.20,z)
+			fixtures[key].position = Vector3(rest.x+x,.20,z)
 	for sign_x in [1,-1]:
 		var lamp := MeshInstance3D.new()
 		var lens := SphereMesh.new()
@@ -76,14 +78,14 @@ func _update_track() -> void:
 	for i in lamps.size():
 		var slots: Dictionary = game.model.assemblies[FRAME].slots
 		lamps[i].visible = active and blink<.45 and not slots["CH-467__00"+str(i+1)].is_empty() and slots["CH-472__001"].is_empty()
-	var at := REST + Vector3.UP*.02*(1-_progress("wedge3")) + Vector3.BACK*_roll()
+	var at := rest + Vector3.UP*.02*(1-_progress("wedge3")) + Vector3.BACK*_roll()
 	track.global_position = at
 	for key in fixtures:
 		var mesh: MeshInstance3D = fixtures[key]
 		mesh.visible = active and not made.has(key)
 		var wedge: bool = key.begins_with("wedge")
 		var index := int(key.right(1))
-		mesh.position.z = REST.z-1.3*(index/2 if wedge else index)-_progress(key)*(.32 if wedge else .65)
+		mesh.position.z = rest.z-1.3*(index/2 if wedge else index)-_progress(key)*(.32 if wedge else .65)
 
 func _available(cmd: String) -> bool:
 	if made.has(cmd):return false
