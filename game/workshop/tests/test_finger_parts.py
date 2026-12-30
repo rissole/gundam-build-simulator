@@ -204,3 +204,6 @@ class FingerParts(unittest.TestCase):
                     self.assertEqual(r["way"], seat["way"][0])
                     self.assertTrue(r["faces"])
                     self.assertIn(r["link"], range(4))
+
+    def test_arm_grip(self):
+        self.check_pages("arm_grip", "thumb-and-first-grip.json", slice(416, 434))

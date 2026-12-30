@@ -365,6 +365,25 @@
     {"cues": ["finger-420.10"], "title": "Shoes and grip pads", "goal": "Bolt on the shoes and press in the pads.", "figure": false},
     {"cues": ["finger-420.11"], "title": "Back plates", "goal": "Snap on the shields, bolt the plates down and curl the finger.", "figure": false},
     {"cues": ["finger-420.12"], "title": "On the palm", "goal": "Push the finger home, plug the lead and tighten the foot screws.", "figure": false}
+  ]}, "arm_grip": {"title": "Thumb and first grip", "pages": [
+    {"cues": ["thumb.1"], "title": "Three drives", "goal": "Press the bushes and sensors into the plates and turn the motors.", "figure": false},
+    {"cues": ["thumb.2"], "title": "Worms and gears", "goal": "Fit the worms and gears and spin each brass gear.", "figure": false},
+    {"cues": ["thumb.3"], "title": "Side cheeks and knuckle", "goal": "Slide the knuckle between the cheeks and bolt on the quadrant.", "figure": false},
+    {"cues": ["thumb.4"], "title": "Side screws", "goal": "Tighten the side screws.", "figure": false},
+    {"cues": ["thumb.5"], "title": "Sweep base", "goal": "Mesh the sweep wheel and close both walls.", "figure": false},
+    {"cues": ["thumb.6"], "title": "Yoke", "goal": "Press the yoke through the wheel and fit the shaft ring.", "figure": false},
+    {"cues": ["thumb.7"], "title": "Hinge pins and lead", "goal": "Pin both hinges and pull the lead through the rings.", "figure": false},
+    {"cues": ["thumb.8"], "title": "First sweep", "goal": "Wind the sweep drive and return the thumb to straight.", "figure": false},
+    {"cues": ["thumb.9"], "title": "Shoes and plates", "goal": "Fit the pads and plates and bolt on the yoke cap.", "figure": false},
+    {"cues": ["thumb.10"], "title": "On the palm", "goal": "Open the fingers, lower the thumb and plug the lead. Tighten both free screws before releasing the shoes.", "figure": false},
+    {"cues": ["palm.13"], "title": "Fingers and thumb", "goal": "Raise the head and return the bridge.", "figure": false},
+    {"cues": ["palm.14"], "title": "Finger wires", "goal": "Connect the leads from heel to thumb.", "figure": false},
+    {"cues": ["palm.15"], "title": "First grip", "goal": "Pull down to close the fingers. Sweep the thumb across and back, then lift to open.", "figure": false},
+    {"cues": ["palm.16"], "title": "Palm covers", "goal": "Fit the heel cover, slide in the thumb cover and seat the fold.", "figure": false},
+    {"cues": ["palm.17"], "title": "Knuckle guard", "goal": "Clamp the guard against the back rail and tighten the screws.", "figure": false},
+    {"cues": ["palm.18"], "title": "Spacer tubes", "goal": "Push the tubes past the guide balls.", "figure": false},
+    {"cues": ["palm.19"], "title": "Palm back plate", "goal": "Wind the back plate down and replace each guide with a screw.", "figure": false},
+    {"cues": ["clearHand"], "title": "Hand bench", "goal": "Pull the hand bench clear.", "figure": false}
   ]}, "arm_mast": {"title": "Arm mast", "pages": [
     {"cues": ["dock"], "title": "Upper bone", "goal": "Push the loaded cart to the mast.", "figure": false},
     {"cues": ["jaws"], "title": "Shoulder ball", "goal": "Pull the jaw handle down to lock the ball.", "figure": false},

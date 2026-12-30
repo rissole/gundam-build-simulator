@@ -22,7 +22,8 @@ const BENCHES = {"arm_tray":Tray,"arm_cooler":preload("res://scripts/arm_cooler.
 	"arm_ball":preload("res://scripts/arm_ball.gd"),
 	"arm_wrist_rams":preload("res://scripts/arm_wrist_rams.gd"),
 	"arm_palm":preload("res://scripts/arm_palm.gd"),
-	"arm_fingers":preload("res://scripts/arm_fingers.gd")}
+	"arm_fingers":preload("res://scripts/arm_fingers.gd"),
+	"arm_grip":preload("res://scripts/arm_grip.gd")}
 
 func start_joint(rams := false, bench := "") -> void:
 	start_ring()

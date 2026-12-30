@@ -1,0 +1,308 @@
+extends "res://scripts/arm_digits.gd"
+
+const END = 82
+const RUN = 1.0264
+var glove: MeshInstance3D
+var rods := []
+var rest: Transform3D
+var wear := 0.0
+var original_loom: Mesh
+var look_start: Vector2
+var view := 0.0
+var goal_phase := -1
+var wind := 0
+var release := 0
+var close := 0
+var transfer := 0
+var guides := 0
+
+func book() -> String:return "arm_grip"
+
+func setup(owner_mast: Node) -> void:
+	super.setup(owner_mast)
+	parts("thumb-and-first-grip.json")
+	kits()
+	glove = mast.rig.gloves.L.hand
+	rest = glove.global_transform
+	original_loom = mast.rig.gloves.L.loom.mesh
+	Hold.set_hold_handler(glove,wear_glove)
+	for i in [0,4,8]:
+		run_of(i,"Press",3)
+		run_of(i+3,"Turn")
+	for i in [12,18,24]:
+		run_of(i,"Slide",3)
+		run_of(i+3,"Snap",3)
+		action("thumb.2",i+4,"Spin")
+	run_of(30,"Slide",2)
+	run_of(32,"Press",2)
+	run_of(34,"Slide",2)
+	screws(36,2)
+	run_of(38,"Press")
+	run_of(39,"Slide",2)
+	run_of(41,"Press",2)
+	screws(43,12)
+	run_of(55,"Mesh")
+	for i in [56,58]:
+		run_of(i,"Slide")
+		run_of(i+1,"Press")
+	screws(60,4)
+	run_of(65,"Press")
+	run_of(64,"Fit")
+	screws(66,2)
+	run_of(68,"Press")
+	run_of(69,"Snap")
+	for i in [70,72]:run_of(i,"Pin",2)
+	run_of(74,"Pull")
+	wind = ops.size()
+	action("thumb.8",16,"Sweep")
+	action("thumb.8",16,"Return")
+	for i in [75,79,84,87,90]:
+		run_of(i,"Fit")
+		screws(i+1,2)
+		if i==75:run_of(78,"Press")
+		if i==79:run_of(82,"Press",2)
+	transfer = ops.size()
+	action("thumb.10",56,"Lift")
+	action("thumb.10",132+96,"Open")
+	action("thumb.10",56,"Push")
+	action("thumb.10",56,"Lower")
+	run_of(93,"Plug")
+	screws(94,2)
+	action("thumb.10",56,"Release")
+	screws(96,2)
+	action("palm.13",56,"Raise")
+	for i in range(98,103):
+		run_of(i,"Plug")
+		rows[i].offset = Vector3.RIGHT*.12
+	close = ops.size()
+	action("palm.15",56,"Close")
+	action("palm.15",56,"Open")
+	for i in [103,108,112,116]:
+		run_of(i,"Clamp" if i==116 else "Slide")
+		run_of(i+1,"Torque",4 if i==103 else 6 if i==116 else 3)
+	guides = ops.size()
+	run_of(123,"Snap",4)
+	run_of(127,"Wind")
+	for i in range(128,132):
+		run_of(i,"Thread")
+		var rod := Shape.new()
+		rod.rod(Vector3.ZERO,Vector3.RIGHT*.50,.0055,"steel")
+		rods.append(rod.commit(self,"BackGuide"))
+	release = ops.size()
+	action("clearHand",127,"Pull")
+	assert(ops.size()==END)
+
+func on_glove() -> bool:return step in [close,close+1]
+
+func seated(r: Dictionary) -> Transform3D:
+	if r.has("side"):return links(r.side,Vector3.ZERO)[r.link]
+	if r.index>=93:return dock
+	if step<transfer:
+		return Transform3D(Basis.IDENTITY,Vector3(19.21,1.31,-1.42)-Vector3(-.04,-6.44,-.62))
+	return dock.translated(Vector3(0,lerpf(-.626,.35,progress(transfer))-.35*progress(transfer+3),RUN*(1-progress(transfer+2))))
+
+func landing(r: Dictionary) -> Transform3D:
+	if step==transfer:return dock.translated(Vector3(0,.35,RUN))
+	if step==transfer+2:return dock.translated(Vector3.UP*.35)
+	if step==transfer+3:return dock
+	return seated(r)
+
+func stock(r: Dictionary) -> Transform3D:
+	if r.index in [103,108,112,116,127]:return dock.translated_local(r.offset)
+	return super.stock(r)
+
+func refresh() -> void:
+	super.refresh()
+	if step==release or on_glove():
+		for node in guide.lit:node.material_overlay = null
+		guide.lit.clear()
+		guide.active = bench.model.parts.Bail if step==release else glove
+		guide.goal.clear()
+		guide._colour(guide.active)
+		goal_phase = -1
+
+func entry() -> Dictionary:
+	if step==release:return bench.entry_for("bar")
+	var e := super.entry()
+	if on_glove():
+		e.point = glove.global_position
+		e.allowed.append(mast.rig.fixed)
+		e.node = glove
+		e.verb = "Close" if step==close else "Open"
+		e.input = "spin"
+		e.drag_target = self
+		e.stands = true
+	return e
+
+func label() -> String:
+	if on_glove():return "Control glove"
+	if step==transfer+1:return "Fingers"
+	if step in [transfer,transfer+2,transfer+3]:return "Thumb"
+	if step==transfer+6:return "Thumb shoes"
+	if step==transfer+8:return "Lifting head"
+	return super.label()
+
+func controls() -> Array[Dictionary]:
+	if step==release:return []
+	return super.controls()
+
+func point(marker: Node) -> void:
+	if step==release:marker.mark(bench.entry_for("bar").point)
+	else:super(marker)
+
+func physics() -> void:
+	if wear>0 and not dragging:raise_glove(move_toward(wear,0,get_physics_process_delta_time()/.35))
+	if step==release and bench.state.away==2.3:
+		step += 1
+		refresh()
+	super.physics()
+
+func direction() -> Vector2:
+	if on_glove():
+		if step==close:return Vector2.DOWN if stroke<.625 else Vector2.RIGHT
+		return Vector2.LEFT if stroke<.375 else Vector2.UP
+	if step==transfer+8:return Vector2.UP
+	if step==transfer+6:return Vector2.RIGHT
+	return super.direction()
+
+func stop() -> float:
+	if step==transfer+8 and stroke<.4:return .4
+	return super.stop()
+
+func path_blocked() -> bool:
+	if not held or step not in [transfer,transfer+1,transfer+2,transfer+3,transfer+8]:return false
+	var feet: Vector3 = mast.game.player.global_position
+	return feet.x>22.18 and feet.x<24.88 and feet.z> -1.96 and feet.z<.74
+
+func jack_pose() -> void:
+	var grip := progress(close)-progress(close+1)
+	var sweep := 80*(progress(wind)-progress(wind+1))
+	var tip := 0.0
+	var fold := 0.0
+	if grip>0:
+		var thumb := clampf((grip-.625)/.375,0,1)
+		var first := minf(1,thumb/.6)
+		var last := smoothstep(.6,1,thumb)
+		tip = 30*first+44*last
+		sweep = 41*first+9*last
+		fold = 2.5*last
+	var curl := 90*(1-progress(transfer+1))
+	for side in 4:
+		var order: int = [2,1,3,0][side]
+		var u := clampf(minf(1,grip/.625)*1.36-.12*order,0,1)
+		var angles := finger_angles(u)+Vector3.RIGHT*curl
+		finger_pose(side,links(side,angles))
+		for i in 3:
+			var joint := glove.find_child("Finger%d_%s"%[order+1,"ABC"[i]],true,false) as Node3D
+			joint.rotation.y = -deg_to_rad(angles[i] if step>=close else 0.0)
+	glove.find_child("Thumb_A",true,false).rotation.y = -deg_to_rad(sweep if step>=close else 0.0)
+	glove.find_child("Thumb_B",true,false).rotation.y = deg_to_rad(tip)
+	var frames := [seated(rows[0])]
+	frames.append(frames.back()*hinge(Vector3(-.04,-6,0),Vector3.FORWARD,sweep))
+	frames.append(frames.back()*hinge(Vector3(-.04,-6.24,-.73),Vector3.LEFT,fold))
+	frames.append(frames.back()*hinge(Vector3(-.04,-6.70,0),Vector3.BACK,tip))
+	for i in 93:
+		var r: Dictionary = rows[i]
+		if r.order<step:r.mesh.global_transform = frames[r.link]
+	if step>rows[74].order:
+		flex(rows[74],frames,[[0,Vector3(-.04,-6,-.245)],[1,Vector3(-.04,-6,-.60)],
+			[1,Vector3(-.085,-6.055,-.754)],[2,Vector3(-.085,-6.455,-.754)],
+			[2,Vector3(-.064,-6.525,-.685)],[3,Vector3(-.064,-6.848,-.685)]])
+	if verb()=="Spin" or sweep>0:
+		var base: int = current().index-4 if verb()=="Spin" else 12
+		var axis: Vector3 = [Vector3.DOWN,Vector3.FORWARD,Vector3.LEFT][(base-12)/6]
+		for k in [0,3,4,5]:
+			var gear: Dictionary = rows[base+k]
+			stock_spin(gear,frames[gear.link],stroke if verb()=="Spin" else sweep*7/90,axis)
+	bench.state.front = .68
+	bench.state.post = .62
+	bench.state.open = progress(transfer+6)-smoothstep(.88,1,progress(transfer+8))
+	bench.state.bridge = RUN*(progress(transfer+2)-smoothstep(.4,.88,progress(transfer+8)))
+	bench.state.head = .45 if step<transfer else lerpf(-.626,.35,progress(transfer))-.35*progress(transfer+3)+.45*smoothstep(0,.4,progress(transfer+8))
+	bench._pose()
+	for i in 4:
+		var screw: Dictionary = rows[128+i]
+		rods[i].visible = step>=guides and step<=screw.order
+		rods[i].transform = dock.translated_local(Vector3(.44+.55*minf(1,2*progress(screw.order)),screw.at.y,screw.at.z))
+
+func motion(r: Dictionary, u: float) -> Transform3D:
+	if r.index>=128 and r.index<132:
+		if u<.5:return stock(r)
+		u = 2*u-1
+	return super.motion(r,u)
+
+func finger_angles(u: float) -> Vector3:
+	# Fold the two outer joints before the root to stay inside the bench.
+	return Vector3(66*smoothstep(.51,1,u),88*smoothstep(0,.51,u),84*smoothstep(0,.51,u))
+
+func raise_glove(u: float) -> void:
+	wear = u
+	var t := smoothstep(0,1,u)
+	glove.global_transform = rest.rotated_local(Vector3.RIGHT,deg_to_rad(20)*t).translated(Vector3(.28,.24,.18)*t)
+	var fixture: Dictionary = mast.rig.gloves.L
+	if u==0:
+		fixture.loom.mesh = original_loom
+		return
+	var a: Vector3 = fixture.post
+	var b: Vector3 = mast.rig.to_local(glove.find_child("Loom",true,false).global_position)
+	var cable := Shape.new()
+	cable.tube([a,a+Vector3(0,-.08,.16),b+Vector3(0,-.18,.08),b],.009,"rubber")
+	var mesh := cable.commit(self,"Cord")
+	fixture.loom.mesh = mesh.mesh
+	mesh.free()
+
+func wear_glove(down: bool, delta: float) -> void:
+	if not down or not on_glove():
+		dragging = false
+		guide.goal.clear()
+		goal_phase = -1
+		return
+	var game: Node = mast.game
+	if not dragging:
+		look_start = Vector2(game.player.rotation.y,game.camera.rotation.x)
+		view = 0
+		held = true
+		dragging = true
+	if wear<1:raise_glove(minf(1,wear+delta/.35))
+	view = minf(1,view+delta/.35)
+	var toward: Vector3 = Vector3(23.41,1.04,-1.94)-game.camera.global_position
+	var t := smoothstep(0,1,view)
+	game.player.rotation.y = lerp_angle(look_start.x,atan2(-toward.x,-toward.z),t)
+	game.camera.rotation.x = lerpf(look_start.y,atan2(toward.y,Vector2(toward.x,toward.z).length()),t)
+	show_grip()
+
+func show_grip() -> void:
+	var phase := (0 if stroke<.625 else 1) if step==close else (2 if stroke<.375 else 3)
+	if goal_phase==phase:return
+	goal_phase = phase
+	var copies := []
+	if phase in [0,3]:
+		for side in 4:
+			var frames := links(side,finger_angles(1 if phase==0 else 0))
+			for i in [96,99,102]:
+				var r: Dictionary = fingers[side][i]
+				copies.append({"node":r.mesh,"pose":frames[r.link]})
+	else:
+		var u := float(phase==1)
+		var base := dock*hinge(Vector3(-.04,-6,0),Vector3.FORWARD,50*u)*hinge(Vector3(-.04,-6.24,-.73),Vector3.LEFT,2.5*u)
+		copies.append({"node":rows[87].mesh,"pose":base})
+		copies.append({"node":rows[84].mesh,"pose":base*hinge(Vector3(-.04,-6.70,0),Vector3.BACK,74*u)})
+	guide.goal.show_parts(copies,"grip"+str(phase))
+
+func drag(id: String, mouse: Vector2, reset := false) -> void:
+	if not on_glove():
+		super.drag(id,mouse,reset)
+		return
+	if reset or not dragging:return
+	var limit := .625 if step==close else .375
+	var along := mouse.dot(direction())/800
+	stroke = clampf(stroke+clampf(along,-.08,.08),0 if stroke<limit else limit,limit if stroke<limit else 1)
+	if stroke>=1:
+		step += 1
+		stroke = 0
+		if not on_glove():
+			mast.game.desktop_input.release_control()
+			drop()
+			return
+	jack_pose()
+	show_grip()

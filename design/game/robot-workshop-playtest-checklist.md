@@ -6764,3 +6764,12 @@ Load **Fingers** (`./play.command -- --stage=arm_fingers`). New text includes th
 - Fingers, STEP 1 OF 37, On the palm, on load. Is the curled foot easy to line up?
 - Fingers, STEP 2 OF 37, Drive plates. Is the choice between building and swapping clear?
 - Fingers, STEP 37 OF 37, On the palm. Is the lowest plug visible?
+
+### AL9 · Thumb and first grip
+
+Load **Thumb and first grip** (`./play.command -- --stage=arm_grip`). New text includes the stage description, all 18 goals in manual-chapters.json, parts list names, Control glove, Thumb, Fingers, Thumb shoes, Lifting head, Mesh, Sweep, Return, Release, Raise, Wind, Thread and the earlier hand verbs.
+
+- Thumb and first grip, STEP 8 OF 18, First sweep. Can you see the yoke turn relative to the flange?
+- Thumb and first grip, STEP 10 OF 18, On the palm. Can you see the thumb plug through the back?
+- Thumb and first grip, STEP 13 OF 18, First grip. From the outside of the west stand, can you see the glove and hand together through all four strokes?
+- Thumb and first grip, STEP 18 OF 18, Hand bench. Is the route backwards clear?

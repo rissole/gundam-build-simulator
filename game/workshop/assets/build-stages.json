@@ -359,6 +359,14 @@
       "you_do": "Fit four curled fingers to the palm."
     },
     {
+      "id": "arm_grip",
+      "title": "Thumb and first grip",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Build the thumb and close the hand with the glove."
+    },
+    {
       "id": "arm_mast",
       "title": "Arm mast",
       "group": "arms",

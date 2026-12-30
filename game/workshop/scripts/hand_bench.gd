@@ -131,7 +131,9 @@ func cart_error() -> String:
 
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	if mast.job!=null and mast.job.get("bench")==self:return result
+	if mast.job!=null and mast.job.book() in ["arm_palm","arm_fingers","arm_grip"]:
+		if mast.job.book()=="arm_grip" and mast.job.step==mast.job.release:result.append(entry_for("bar"))
+		return result
 	if visible:
 		for id in HANDLES:result.append(entry_for(id))
 	return result
