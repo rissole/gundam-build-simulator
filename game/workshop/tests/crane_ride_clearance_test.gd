@@ -37,7 +37,7 @@ const KNOWN_HIP := ["core pickup","backpack_store seat","head_right pickup",
 const OWN_STAGE := ["right_shin","right_arm_store","flange_1","axle_1","axle_2","base_1"]
 ## Both legs' knee forks and upper-leg beams wait where the neck's trestles stand later: the trestles say "Finish the legs
 ## first" until those four are on. Judged and ridden in chest_neck_crane_input_test.
-const NECK := ["top_plate","neck_flange","neck_spoke","neck_nest"]
+const NECK := ["top_plate","neck_flange","neck_spoke","neck_nest","neck_foot","neck_on"]
 
 ## Trips whose way down meets something in this world -> why it may, judged
 ## 2026-12-26 in the stage that makes the trip, drawn triangles against drawn

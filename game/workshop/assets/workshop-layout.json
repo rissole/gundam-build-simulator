@@ -80,6 +80,8 @@
       "neck_flange",
       "neck_spoke",
       "neck_nest",
+      "neck_foot",
+      "neck_on",
       "core",
       "wedge_1",
       "wedge_2",
@@ -2531,54 +2533,6 @@
           },
           "lamp_offsets": []
         },
-        "service_1": {
-          "side": [
-            0,
-            0,
-            1
-          ],
-          "offset": 2.35,
-          "deck_y": -1.7,
-          "boarding_offset": [
-            1.0,
-            0.035,
-            2.72
-          ],
-          "seat_holds": false,
-          "pickup_capture": {
-            "radius": 0.55,
-            "height": 1.1
-          },
-          "landing_capture": {
-            "radius": 0.4,
-            "height": 0.85
-          },
-          "lamp_offsets": []
-        },
-        "joined_1": {
-          "side": [
-            0,
-            0,
-            1
-          ],
-          "offset": 2.35,
-          "deck_y": -1.7,
-          "boarding_offset": [
-            1.0,
-            0.035,
-            2.72
-          ],
-          "seat_holds": false,
-          "pickup_capture": {
-            "radius": 0.55,
-            "height": 1.1
-          },
-          "landing_capture": {
-            "radius": 0.4,
-            "height": 0.85
-          },
-          "lamp_offsets": []
-        },
         "top_plate": {
           "side": [
             0.636881,
@@ -2669,6 +2623,103 @@
             "radius": 0.4,
             "height": 0.85
           },
+          "lamp_offsets": []
+        },
+        "service_1": {
+          "side": [
+            0,
+            0,
+            1
+          ],
+          "offset": 2.35,
+          "deck_y": -1.7,
+          "boarding_offset": [
+            1.0,
+            0.035,
+            2.72
+          ],
+          "seat_holds": false,
+          "pickup_capture": {
+            "radius": 0.55,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "joined_1": {
+          "side": [
+            0,
+            0,
+            1
+          ],
+          "offset": 2.35,
+          "deck_y": -1.7,
+          "boarding_offset": [
+            1.0,
+            0.035,
+            2.72
+          ],
+          "seat_holds": false,
+          "pickup_capture": {
+            "radius": 0.55,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "neck_foot": {
+          "side": [
+            0.0,
+            0,
+            1.0
+          ],
+          "offset": 2.3,
+          "deck_y": -3.5225,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.65
+          },
+          "lift_through": 2,
+          "seat_holds": false,
+          "lamp_offsets": []
+        },
+        "neck_on": {
+          "side": [
+            0.0,
+            0,
+            1.0
+          ],
+          "offset": 2.7,
+          "deck_y": -2.48,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.95
+          },
+          "seat_holds": false,
           "lamp_offsets": []
         }
       }
@@ -2917,7 +2968,9 @@
           "chest_top_plate_rack",
           "chest_flange_rack",
           "chest_spoke_rack",
-          "chest_nest_bed"
+          "chest_nest_bed",
+          "chest_foot_bed",
+          "chest_neck_bed"
         ]
       },
       "chest_lift": {
@@ -2994,18 +3047,19 @@
           "axle_2"
         ]
       },
-      "service_bed": {
-        "title": "Service bed",
-        "supports": [
-          "service_bed"
-        ]
-      },
       "chest_trestles": {
         "title": "Trestles",
         "supports": [
           "chest_gear_floor",
           "chest_nest_bed",
-          "chest_neck_bed"
+          "chest_neck_bed",
+          "chest_foot_bed"
+        ]
+      },
+      "service_bed": {
+        "title": "Service bed",
+        "supports": [
+          "service_bed"
         ]
       }
     },
@@ -15117,378 +15171,6 @@
           ]
         ]
       },
-      "service_1": {
-        "payload": "assembly",
-        "title": "Booster chamber",
-        "load_uid": "booster_chamber_1",
-        "support": "crane_rigging",
-        "rig_adapter": "engine_head",
-        "sign": false,
-        "console_position": [
-          7.4,
-          0,
-          23.6
-        ],
-        "park_position": [
-          8.4,
-          0,
-          18
-        ],
-        "overhead_y": 23.0,
-        "endpoint_ids": [
-          "magnet_a",
-          "magnet_b",
-          "magnet_c",
-          "magnet_d"
-        ],
-        "hanger": {
-          "kind": "rim",
-          "above": 2.6,
-          "reel": 1.4,
-          "pivot": [
-            0.0,
-            0.02,
-            0.0
-          ]
-        },
-        "spreader_points": [
-          [
-            -0.22,
-            0,
-            -0.09
-          ],
-          [
-            0.22,
-            0,
-            -0.09
-          ],
-          [
-            -0.22,
-            0,
-            0.09
-          ],
-          [
-            0.22,
-            0,
-            0.09
-          ]
-        ],
-        "sweep_rig": true,
-        "rack_contacts": [],
-        "approach": {
-          "axis": [
-            0,
-            -1,
-            0
-          ],
-          "distance": 0.5
-        },
-        "magnetic_points": {
-          "land_1": [
-            -0.22,
-            -0.88,
-            0.09
-          ],
-          "land_2": [
-            0.22,
-            -0.88,
-            0.09
-          ],
-          "land_3": [
-            -0.22,
-            -0.88,
-            -0.09
-          ],
-          "land_4": [
-            0.22,
-            -0.88,
-            -0.09
-          ]
-        },
-        "handle_points": {
-          "land_1": [
-            0.269452,
-            -0.095,
-            -0.403263
-          ],
-          "land_2": [
-            -0.403263,
-            -0.095,
-            -0.269452
-          ],
-          "land_3": [
-            -0.269452,
-            -0.095,
-            0.403263
-          ],
-          "land_4": [
-            0.403263,
-            -0.095,
-            0.269452
-          ]
-        },
-        "rig_clearance": 1.7,
-        "owner": "booster_chamber_1",
-        "slot": "",
-        "source_support": "chamber_bed_over_1",
-        "receiver_support": "service_bed",
-        "source_equipment": "engine_head",
-        "receiver_equipment": "engine_bed",
-        "secured": {
-          "milestone": ""
-        },
-        "up_y": 10,
-        "source_pose": {
-          "position": [
-            3.0,
-            1.18,
-            2.05
-          ],
-          "rotation_degrees": [
-            180,
-            0,
-            0
-          ]
-        },
-        "receiver_pose": {
-          "position": [
-            1.6,
-            2.44,
-            18.5
-          ],
-          "rotation_degrees": [
-            180,
-            0,
-            0
-          ]
-        },
-        "route_positions": [
-          [
-            3.0,
-            1.18,
-            2.05
-          ],
-          [
-            3.0,
-            2.18,
-            2.05
-          ],
-          [
-            3.0,
-            10.0,
-            2.05
-          ],
-          [
-            3.0,
-            10.0,
-            18.5
-          ],
-          [
-            1.6,
-            10.0,
-            18.5
-          ],
-          [
-            1.6,
-            3.14,
-            18.5
-          ],
-          [
-            1.6,
-            2.64,
-            18.5
-          ],
-          [
-            1.6,
-            2.44,
-            18.5
-          ]
-        ]
-      },
-      "joined_1": {
-        "payload": "assembly",
-        "title": "Booster chamber",
-        "load_uid": "booster_chamber_1",
-        "support": "crane_rigging",
-        "rig_adapter": "engine_head",
-        "sign": false,
-        "console_position": [
-          7.4,
-          0,
-          23.6
-        ],
-        "park_position": [
-          8.4,
-          0,
-          18
-        ],
-        "overhead_y": 23.0,
-        "endpoint_ids": [
-          "magnet_a",
-          "magnet_b",
-          "magnet_c",
-          "magnet_d"
-        ],
-        "hanger": {
-          "kind": "rim",
-          "above": 2.6,
-          "reel": 1.4,
-          "pivot": [
-            0.0,
-            0.02,
-            0.0
-          ]
-        },
-        "spreader_points": [
-          [
-            -0.22,
-            0,
-            -0.09
-          ],
-          [
-            0.22,
-            0,
-            -0.09
-          ],
-          [
-            -0.22,
-            0,
-            0.09
-          ],
-          [
-            0.22,
-            0,
-            0.09
-          ]
-        ],
-        "sweep_rig": true,
-        "rack_contacts": [],
-        "approach": {
-          "axis": [
-            0,
-            -1,
-            0
-          ],
-          "distance": 0.5
-        },
-        "magnetic_points": {
-          "land_1": [
-            -0.22,
-            -0.88,
-            0.09
-          ],
-          "land_2": [
-            0.22,
-            -0.88,
-            0.09
-          ],
-          "land_3": [
-            -0.22,
-            -0.88,
-            -0.09
-          ],
-          "land_4": [
-            0.22,
-            -0.88,
-            -0.09
-          ]
-        },
-        "handle_points": {
-          "land_1": [
-            0.269452,
-            -0.095,
-            -0.403263
-          ],
-          "land_2": [
-            -0.403263,
-            -0.095,
-            -0.269452
-          ],
-          "land_3": [
-            -0.269452,
-            -0.095,
-            0.403263
-          ],
-          "land_4": [
-            0.403263,
-            -0.095,
-            0.269452
-          ]
-        },
-        "rig_clearance": 1.7,
-        "owner": "booster_engine_1",
-        "slot": "chamber",
-        "source_support": "service_bed",
-        "source_equipment": "engine_bed",
-        "receiver_equipment": "engine_cart",
-        "receiver_place": "engine_cart",
-        "secured": {
-          "milestone": "bolted",
-          "after": "sealed_ports"
-        },
-        "up_y": 3.8,
-        "source_pose": {
-          "position": [
-            1.6,
-            2.44,
-            18.5
-          ],
-          "rotation_degrees": [
-            180,
-            0,
-            0
-          ]
-        },
-        "receiver_pose": {
-          "position": [
-            -0.65,
-            2.28,
-            18.5
-          ],
-          "rotation_degrees": [
-            180,
-            0,
-            0
-          ]
-        },
-        "route_positions": [
-          [
-            1.6,
-            2.44,
-            18.5
-          ],
-          [
-            1.6,
-            2.84,
-            18.5
-          ],
-          [
-            1.6,
-            3.8,
-            18.5
-          ],
-          [
-            -0.65,
-            3.8,
-            18.5
-          ],
-          [
-            -0.65,
-            2.98,
-            18.5
-          ],
-          [
-            -0.65,
-            2.48,
-            18.5
-          ],
-          [
-            -0.65,
-            2.28,
-            18.5
-          ]
-        ]
-      },
       "top_plate": {
         "title": "Top plate",
         "payload": "part",
@@ -15901,6 +15583,663 @@
           ]
         ],
         "source_equipment": "chest_trestles"
+      },
+      "service_1": {
+        "payload": "assembly",
+        "title": "Booster chamber",
+        "load_uid": "booster_chamber_1",
+        "support": "crane_rigging",
+        "rig_adapter": "engine_head",
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b",
+          "magnet_c",
+          "magnet_d"
+        ],
+        "hanger": {
+          "kind": "rim",
+          "above": 2.6,
+          "reel": 1.4,
+          "pivot": [
+            0.0,
+            0.02,
+            0.0
+          ]
+        },
+        "spreader_points": [
+          [
+            -0.22,
+            0,
+            -0.09
+          ],
+          [
+            0.22,
+            0,
+            -0.09
+          ],
+          [
+            -0.22,
+            0,
+            0.09
+          ],
+          [
+            0.22,
+            0,
+            0.09
+          ]
+        ],
+        "sweep_rig": true,
+        "rack_contacts": [],
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "magnetic_points": {
+          "land_1": [
+            -0.22,
+            -0.88,
+            0.09
+          ],
+          "land_2": [
+            0.22,
+            -0.88,
+            0.09
+          ],
+          "land_3": [
+            -0.22,
+            -0.88,
+            -0.09
+          ],
+          "land_4": [
+            0.22,
+            -0.88,
+            -0.09
+          ]
+        },
+        "handle_points": {
+          "land_1": [
+            0.269452,
+            -0.095,
+            -0.403263
+          ],
+          "land_2": [
+            -0.403263,
+            -0.095,
+            -0.269452
+          ],
+          "land_3": [
+            -0.269452,
+            -0.095,
+            0.403263
+          ],
+          "land_4": [
+            0.403263,
+            -0.095,
+            0.269452
+          ]
+        },
+        "rig_clearance": 1.7,
+        "owner": "booster_chamber_1",
+        "slot": "",
+        "source_support": "chamber_bed_over_1",
+        "receiver_support": "service_bed",
+        "source_equipment": "engine_head",
+        "receiver_equipment": "engine_bed",
+        "secured": {
+          "milestone": ""
+        },
+        "up_y": 10,
+        "source_pose": {
+          "position": [
+            3.0,
+            1.18,
+            2.05
+          ],
+          "rotation_degrees": [
+            180,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            1.6,
+            2.44,
+            18.5
+          ],
+          "rotation_degrees": [
+            180,
+            0,
+            0
+          ]
+        },
+        "route_positions": [
+          [
+            3.0,
+            1.18,
+            2.05
+          ],
+          [
+            3.0,
+            2.18,
+            2.05
+          ],
+          [
+            3.0,
+            10.0,
+            2.05
+          ],
+          [
+            3.0,
+            10.0,
+            18.5
+          ],
+          [
+            1.6,
+            10.0,
+            18.5
+          ],
+          [
+            1.6,
+            3.14,
+            18.5
+          ],
+          [
+            1.6,
+            2.64,
+            18.5
+          ],
+          [
+            1.6,
+            2.44,
+            18.5
+          ]
+        ]
+      },
+      "joined_1": {
+        "payload": "assembly",
+        "title": "Booster chamber",
+        "load_uid": "booster_chamber_1",
+        "support": "crane_rigging",
+        "rig_adapter": "engine_head",
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b",
+          "magnet_c",
+          "magnet_d"
+        ],
+        "hanger": {
+          "kind": "rim",
+          "above": 2.6,
+          "reel": 1.4,
+          "pivot": [
+            0.0,
+            0.02,
+            0.0
+          ]
+        },
+        "spreader_points": [
+          [
+            -0.22,
+            0,
+            -0.09
+          ],
+          [
+            0.22,
+            0,
+            -0.09
+          ],
+          [
+            -0.22,
+            0,
+            0.09
+          ],
+          [
+            0.22,
+            0,
+            0.09
+          ]
+        ],
+        "sweep_rig": true,
+        "rack_contacts": [],
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "magnetic_points": {
+          "land_1": [
+            -0.22,
+            -0.88,
+            0.09
+          ],
+          "land_2": [
+            0.22,
+            -0.88,
+            0.09
+          ],
+          "land_3": [
+            -0.22,
+            -0.88,
+            -0.09
+          ],
+          "land_4": [
+            0.22,
+            -0.88,
+            -0.09
+          ]
+        },
+        "handle_points": {
+          "land_1": [
+            0.269452,
+            -0.095,
+            -0.403263
+          ],
+          "land_2": [
+            -0.403263,
+            -0.095,
+            -0.269452
+          ],
+          "land_3": [
+            -0.269452,
+            -0.095,
+            0.403263
+          ],
+          "land_4": [
+            0.403263,
+            -0.095,
+            0.269452
+          ]
+        },
+        "rig_clearance": 1.7,
+        "owner": "booster_engine_1",
+        "slot": "chamber",
+        "source_support": "service_bed",
+        "source_equipment": "engine_bed",
+        "receiver_equipment": "engine_cart",
+        "receiver_place": "engine_cart",
+        "secured": {
+          "milestone": "bolted",
+          "after": "sealed_ports"
+        },
+        "up_y": 3.8,
+        "source_pose": {
+          "position": [
+            1.6,
+            2.44,
+            18.5
+          ],
+          "rotation_degrees": [
+            180,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -0.65,
+            2.28,
+            18.5
+          ],
+          "rotation_degrees": [
+            180,
+            0,
+            0
+          ]
+        },
+        "route_positions": [
+          [
+            1.6,
+            2.44,
+            18.5
+          ],
+          [
+            1.6,
+            2.84,
+            18.5
+          ],
+          [
+            1.6,
+            3.8,
+            18.5
+          ],
+          [
+            -0.65,
+            3.8,
+            18.5
+          ],
+          [
+            -0.65,
+            2.98,
+            18.5
+          ],
+          [
+            -0.65,
+            2.48,
+            18.5
+          ],
+          [
+            -0.65,
+            2.28,
+            18.5
+          ]
+        ]
+      },
+      "neck_foot": {
+        "title": "Neck foot",
+        "payload": "assembly",
+        "load_uid": "chest_foot",
+        "owner": "chest_base",
+        "slot": "chest_foot",
+        "source_support": "chest_foot_bed",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "neck_foot_set"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "strap_left": [
+            -0.25,
+            0,
+            0
+          ],
+          "strap_right": [
+            0.25,
+            0,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -8.2,
+            1.0925,
+            19.685
+          ],
+          "rotation_degrees": [
+            180,
+            90,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -7.4,
+            2.3125,
+            11.2
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.3
+        },
+        "route_positions": [
+          [
+            -8.2,
+            1.0925,
+            19.685
+          ],
+          [
+            -8.2,
+            1.9925,
+            19.685
+          ],
+          [
+            -8.2,
+            2.8925,
+            19.685
+          ],
+          [
+            -8.2,
+            5.0,
+            19.685
+          ],
+          [
+            -7.4,
+            5.0,
+            11.2
+          ],
+          [
+            -7.4,
+            2.6125,
+            11.2
+          ],
+          [
+            -7.4,
+            2.3125,
+            11.2
+          ]
+        ],
+        "route_rotations": [
+          [
+            180,
+            90,
+            0
+          ],
+          [
+            180,
+            90,
+            0
+          ],
+          [
+            0,
+            90,
+            0
+          ],
+          [
+            0,
+            90,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "source_equipment": "chest_trestles",
+        "level_contact": {
+          "lift": 0,
+          "seat": 0.3,
+          "rests": []
+        },
+        "rig_adapter": "chest_trestles",
+        "handle_points": {
+          "strap_left": [
+            -0.48,
+            0.03,
+            0
+          ],
+          "strap_right": [
+            0.48,
+            0.03,
+            0
+          ]
+        },
+        "spreader_points": [
+          [
+            -0.25,
+            0,
+            0
+          ],
+          [
+            0.25,
+            0,
+            0
+          ]
+        ]
+      },
+      "neck_on": {
+        "title": "Neck",
+        "payload": "assembly",
+        "load_uid": "chest_neck",
+        "owner": "chest_base",
+        "slot": "chest_neck",
+        "source_support": "chest_neck_bed",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "neck_on_set"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "neck_rear": [
+            0,
+            0.4835,
+            0.555
+          ],
+          "neck_front": [
+            0,
+            0.5345,
+            -0.33
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -5.5,
+            1.0,
+            19.6
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -7.4,
+            2.4495,
+            10.4
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.6
+        },
+        "route_positions": [
+          [
+            -5.5,
+            1.0,
+            19.6
+          ],
+          [
+            -5.5,
+            5.0,
+            19.6
+          ],
+          [
+            -7.4,
+            5.0,
+            10.4
+          ],
+          [
+            -7.4,
+            3.0495,
+            10.4
+          ],
+          [
+            -7.4,
+            2.4495,
+            10.4
+          ]
+        ],
+        "source_equipment": "chest_trestles"
       }
     },
     "aside": [
@@ -15938,7 +16277,9 @@
       "top_plate",
       "neck_flange",
       "neck_spoke",
-      "neck_nest"
+      "neck_nest",
+      "neck_foot",
+      "neck_on"
     ]
   },
   "foot_carrier": {
@@ -24231,7 +24572,7 @@
           -90
         ],
         "CH-371": [
-          -90,
+          0,
           0,
           -90
         ],
@@ -29617,6 +29958,11 @@
             0,
             19.6
           ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
           "name": "trestles"
         },
         "chest_nest": {
@@ -29625,6 +29971,11 @@
             -8.2,
             1.0,
             19.6
+          ],
+          "turn": [
+            0,
+            0,
+            0
           ],
           "name": "neck nest"
         },
@@ -29635,7 +29986,26 @@
             1.0,
             19.6
           ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
           "name": "neck box"
+        },
+        "chest_foot": {
+          "bed": "chest_foot_bed",
+          "at": [
+            -8.2,
+            1.0925,
+            19.685
+          ],
+          "turn": [
+            180,
+            90,
+            0
+          ],
+          "name": "neck foot"
         }
       },
       "stock": {

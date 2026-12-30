@@ -788,6 +788,38 @@ Review changes
 - Send it down · “Lower the lift: the floor over your head becomes the one you stand on.” → “Lower the chest floor into the pit.”
 - New prompts include “Step clear of the chest base.”, “Look for the part on its shelf.”, “Load the part on the parts trolley.”, “Unhook the ….”, “Unhook the … first.” and “Pump the … clear, or unhook it.” (previously “Pump the … off the floor, or unhook it.”)
 
+## Neck on — 2026-12-30
+
+The neck goes onto the chest: its foot is keyed upside down on the empty trestles, turns over in its straps on the way up and is screwed to the
+shoulder beam; then the finished neck comes down over it, four yellow pins hold it, and the earth strap closes the joint. 19 pieces on 4 pages. Not played.
+
+All items: **Load** "Neck on" (`./play.command -- --stage=chest_neck_on`).
+
+- [ ] **Go to** NECK ON · STEP 1 OF 4, "Foot and key": it shows as soon as the stage loads. **Judge:** is it clear why the foot lies upside down?
+- [ ] **Go to** STEP 2 OF 4, "Foot on", on the crane. **Judge:** does the turn in the straps look heavy and believable, and do you see where it comes down?
+- [ ] **Go to** the same step, the foot seated. **Judge:** the crane keeps hold until the four big screws are in: do you find them from the platform you stand on?
+- [ ] **Go to** STEP 3 OF 4, "Neck on". **Judge:** is the box going down over its foot the payoff it should be?
+
+New text, to object to in play: stage "Neck on"; the titles and goals of its four pages in `game/workshop/tools/chest_neck.py`; crane loads "Neck foot" and
+"Neck" (receiving label "Neck box" → "Neck"); the refusals "Fasten the neck foot" and "Fasten the neck box" → "Fasten the neck" (letting go too early) and "Crane the neck nest off" (the foot, too early).
+The chest lift uses the same fastening refusals and then "Release the magnets".
+New while turning in the straps, on a sideways or downward input: "Finish lifting".
+
+## Neck walls — 2026-12-30
+
+The rest of the head's stand: cable tray, both side plates, underside cover, spoke's key and bush, and the window that closes the box. 37 pieces on
+6 pages, all where the box stands behind the floor stands. Not played.
+
+All items: **Load** "Neck walls" (`./play.command -- --stage=chest_neck_walls`).
+
+- [ ] **Go to** NECK WALLS · STEP 2 OF 6, "First side plate". **Judge:** do you see from which side the hoist brings it, and that it stays on the hook until four screws are in?
+- [ ] **Go to** STEP 3 OF 6, "Second side plate". **Judge:** it goes in aslant, past the empty trestles. Do you follow the arrow on the floor round to that side?
+- [ ] **Go to** STEP 4 OF 6, "Underside cover". **Judge:** do you find out by yourself that you crouch and turn it shut from below?
+- [ ] **Go to** STEP 6 OF 6, "Window", its last screw in. **Judge:** does the finished box look like the thing a head stands on?
+
+New text, to object to in play: stage "Neck walls"; the titles and goals of its six pages in `game/workshop/tools/chest_neck.py`; the refusal
+"Turn the cover" (its seal, too early); the cover's prompt "Turn" and its row "Turn the cover" (before "Screw in", "Screw it in").
+
 ## Neck box — 2026-12-30
 
 The box the head will stand on: 40 pieces on 11 pages, 32 of the robot's and 8 of the workshop's own. You carry four trestles and four shoes from behind

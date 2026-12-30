@@ -290,6 +290,8 @@ func placed(owner: String, sid: String) -> void:
 				if sid==winder.coils[owner][layer]:winder._set_turns(owner,layer,0.0)
 		for lock in winder.locked.get(owner,[]):
 			if sid==lock.knob:winder._set_lock(owner,lock.name,0.0)
+	var threads=stages._equipment("thread_wind")
+	if threads!=null and threads.home.get(owner+"."+sid,0.0)>0.0:threads.home[owner+"."+sid]=0.0;threads._draw(owner+"."+sid)
 	var crank=stages._equipment("engine_crank")
 	if crank!=null and crank.engines.has(owner):
 		var spec: Dictionary=crank.engines[owner].spec

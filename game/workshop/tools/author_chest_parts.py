@@ -268,6 +268,8 @@ def kind(number, piece, mesh):
 def held_by_screws(piece):
     """How many of its screws have to be in before the hoist or crane that brings a piece may let it go, from the design's words; 0 where it holds by itself."""
     until = re.search(r"\bthe (?:floor hoist|crane)\b.*\buntil (?:its )?(two|three|four)(?: of its)? screws are in", piece.holds or "")
+    if "until the first screws are in the bottom plate and the walls" in (piece.holds or ""):
+        return 4  # two in either
     return {"two": 2, "three": 3, "four": 4}[until[1]] if until else 0
 
 

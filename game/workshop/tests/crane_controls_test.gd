@@ -42,7 +42,7 @@ func run() -> void:
 	finish()
 
 ## Built on the neck's trestles, which stand only once the legs are finished: crane_neck_controls_test.
-const TRESTLED := ["chest_nest"]
+const TRESTLED := ["chest_nest","chest_neck","chest_foot"]
 
 ## Where the player stands: each trip's own arrival spot.
 var spot := Vector2.ZERO

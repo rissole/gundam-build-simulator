@@ -290,6 +290,15 @@ ROUTINE = (
     'chest_neck_crane_input_test',  # Top plate, flange and spoke from the chest racks onto the nest, the nest onto the bottom plate.
     'chest_neck_trolley_input_test',  # Both end plates off the parts trolley against the webs.
     'chest_ring_nut_input_test',  # The ring nut wound up onto the spoke from below, crouched beside the trestles.
+    'chest_walls_hand_input_test',  # The neck's cable tray, its side plates' screws and plugs by hand; saved.
+    'chest_window_hand_input_test',  # The neck's underside cover and seal, the spoke's key and bush, the window by hand; saved.
+    'chest_walls_hoist_input_test',  # The neck's east side plate against the box by the floor hoist, which holds it until four screws are in.
+    'chest_second_wall_hoist_input_test',  # The west one, the hoist coming aslant past the empty trestles.
+    'chest_wall_aside_hoist_input_test',  # The same plate pushed up from another side: the arrow leads round, and what the place asks for brings it in.
+    'chest_foot_hand_input_test',  # The neck's foot by trolley and hand, then the pins' screws and the earth strap on the chest; saved.
+    'chest_foot_crane_input_test',  # The foot over in its straps and onto the chest by crane, held until its four big screws are in.
+    'chest_neck_on_crane_input_test',  # The finished neck down over its foot, held until its four pins are in.
+    'chest_neck_cover_input_test',  # The underside cover turned shut from below, then its seal.
     'chest_lids_hand_input_test',  # The upper pads' keys, the posts' washers, nuts and pins, column plates and header lids by hand; saved.
     'chest_beam_hand_input_test',  # Every pin, web and screw of the shoulder beam on its stands by hand; saved.
     'chest_beam_fixings_input_test',  # Every wedge, cap, pin and screw round the shoulder beam on the chest by hand; saved.
@@ -753,6 +762,15 @@ STAGED = {
     'chest_neck_crane_input_test': 'chest_neck',
     'chest_neck_trolley_input_test': 'chest_neck',
     'chest_ring_nut_input_test': 'chest_neck',
+    'chest_walls_hand_input_test': 'chest_neck_walls',
+    'chest_window_hand_input_test': 'chest_neck_walls',
+    'chest_walls_hoist_input_test': 'chest_neck_walls',
+    'chest_second_wall_hoist_input_test': 'chest_neck_walls',
+    'chest_wall_aside_hoist_input_test': 'chest_neck_walls',
+    'chest_neck_cover_input_test': 'chest_neck_walls',
+    'chest_foot_hand_input_test': 'chest_neck_on',
+    'chest_foot_crane_input_test': 'chest_neck_on',
+    'chest_neck_on_crane_input_test': 'chest_neck_on',
     'swap_hands_mount_test': 'chest_mounts',
     "head_hub_input_test": "head_frame",
     "head_posts_input_test": "head_frame",
@@ -1119,6 +1137,8 @@ CUE_WALKS = {
     'cue_chest_covers_2': 'chest_covers:7:9999',
     'cue_chest_neck_1': 'chest_neck:1:6',
     'cue_chest_neck_2': 'chest_neck:7:9999',
+    'cue_chest_neck_walls_1': 'chest_neck_walls:1:9999',
+    'cue_chest_neck_on_1': 'chest_neck_on:1:9999',
     'cue_core_shell': 'core_shell:1:6',
     'cue_core_shell_beds': 'core_shell:7:11',
     'cue_core_shell_panel': 'core_shell:12:15',

@@ -508,11 +508,50 @@ func hold(owner: String, sid: String, state: String) -> void:
 	# With the hands full its place is drawn, whatever the trip still fetches for the pockets.
 	if goals.any(func(goal):return goal.get("sid","")==sid) and (not game.model.hands_occupied() or _place_drawn(game.slot_pose(owner,sid).origin)):seen.place="lit"
 	else:fault(at,state,"holding %s, its place %s is not lit: '%s'"%[kind,sid,game.components.placement_error(owner,sid,game.components.selected_uid(game.selected_kind))])
+	_deck_return(at,state,owner,sid)
 	_t("placements",t);t=Time.get_ticks_usec()
 	_green(at,state,func(target):return target.get("type","")=="component" and target.get("owner","")==owner and target.get("sid","")==sid,game.components.slot_point(owner,sid),kind+" at "+sid)
 	_t("green",t);t=Time.get_ticks_usec()
 	put_back()
 	_t("put_back",t)
+
+## A high slot can still take a pocket fastener from the hall floor. Require
+## the exact target and normal access, without a stand turn or simulated lift.
+func _fits_from_floor(owner: String, sid: String, point: Vector3) -> bool:
+	if game.model.hands_occupied() or point.y > EYE + game.REACH:return false
+	var was: Transform3D = game.camera.global_transform
+	for eye in _stands(point):
+		if absf(eye.y-EYE) > .05:continue
+		_eye(eye,point)
+		SolidHandling.clear_approach_cache()
+		game._update_target()
+		if game.target.get("type") != "component" or game.target.owner != owner or game.target.sid != sid:continue
+		if game.components.access().is_empty():
+			_camera(was)
+			game.target = {}
+			return true
+	_camera(was)
+	game.target = {}
+	return false
+
+## Otherwise the player must be able to find the way back from stock.
+func _deck_return(at: Dictionary, state: String, owner: String, sid: String) -> void:
+	var crane: Node=game.equipment.get_equipment("service_crane")
+	if crane==null or crane.ride==null or crane.attached_count()==0 or crane.load_owner!=owner or not crane._installed():return
+	var point: Vector3=game.components.slot_point(owner,sid)
+	if point.y<=EYE or crane.ride._deck_world().y<=.3 or game.model.slot_definition(owner,sid).get("target_offset",[0,0,0])[1]<=0:return
+	if _fits_from_floor(owner,sid,point):return
+	var feet: Vector3=game.player.global_position
+	var was: Transform3D=game.camera.global_transform
+	game.player.global_position=preload("res://tests/kit/player_driver.gd").on_pad(crane)
+	_eye(game.player.global_position+Vector3.UP*EYE,crane.console_hand.global_position)
+	# The simulated pickup and the look happen in one tick. Flush the deferred
+	# manual update just as the end of the pickup frame would.
+	if progress._queued:sync()
+	game.target={};game.manual_cue_marker.clear();guide.update();place.update()
+	if not guide.leading or guide.marked!=crane.console_node or not _glows(crane.console_node) or not _pointed(crane.console_hand.global_position):
+		fault(at,state,sid+": no lit way back to the crane deck from the floor (lead %s, mark %s, glow %s, arrow %s, asked %s)"%[guide.leading,guide.marked,_glows(crane.console_node),game.manual_cue_marker.pointed,guide.asked_entries().map(func(entry):return entry.action)])
+	game.player.global_position=feet;_camera(was)
 
 ## A part too heavy for the hands, on the parts trolley beside the work: its place glows and some
 ## stand takes it.

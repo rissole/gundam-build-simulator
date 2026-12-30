@@ -3421,6 +3421,96 @@
    "look": [-6.2, 1.1, 19.4]
   },
   {
+   "id": "neck-side",
+   "title": "The first side plate up against the neck box, the other side still open",
+   "stage": "chest_neck_walls",
+   "page": "First side plate",
+   "finish_page": true,
+   "feet": [-6.6, 0, 22.3],
+   "look": [-5.1, 1.2, 19.4]
+  },
+  {
+   "id": "neck-cover",
+   "title": "Crouched beside the trestles: the underside cover up in the bottom plate",
+   "stage": "chest_neck_walls",
+   "page": "Underside cover",
+   "row": 1,
+   "feet": [-6.25, 0, 19.7],
+   "look": [-5.5, 1.02, 19.6],
+   "crouch": true,
+   "hud": "play"
+  },
+  {
+   "id": "neck-done",
+   "title": "The finished neck on the trestles, walls, window and spoke",
+   "stage": "chest_neck_walls",
+   "page": "Window",
+   "finish_page": true,
+   "feet": [-4.2, 0, 17.4],
+   "look": [-5.6, 1.2, 19.5]
+  },
+  {
+   "id": "neck-foot",
+   "title": "The neck's foot upside down on the empty trestles, key screwed in",
+   "stage": "chest_neck_on",
+   "lift": -1.1,
+   "page": "Foot and key",
+   "row": 2,
+   "feet": [-10.1, 0, 21.4],
+   "look": [-8.2, 1.05, 19.7]
+  },
+  {
+   "id": "neck-foot-on",
+   "title": "The neck's foot screwed onto the shoulder beam, on the lowered chest",
+   "stage": "chest_neck_on",
+   "lift": -1.1,
+   "page": "Foot on",
+   "row": 7,
+   "feet": [-6.0, 0, 13.3],
+   "look": [-7.4, 2.2, 11.2]
+  },
+  {
+   "id": "neck-front",
+   "title": "The neck above the front rail between the four lifting posts",
+   "stage": "chest_neck_on",
+   "lift": -1.1,
+   "page": "Earth strap",
+   "finish_page": true,
+   "feet": [-7.4, 0, 6.9],
+   "look": [-7.4, 2.81, 10.4]
+  },
+  {
+   "id": "neck-below",
+   "title": "Under the neck between the front ribs",
+   "stage": "chest_neck_on",
+   "lift": -1.1,
+   "page": "Earth strap",
+   "finish_page": true,
+   "feet": [-7.4, 0, 8.15],
+   "look": [-7.4, 2.45, 10.4],
+   "crouch": true
+  },
+  {
+   "id": "neck-earth",
+   "title": "Copper earth strap across the rear joint, both screws in",
+   "stage": "chest_neck_on",
+   "lift": -1.1,
+   "page": "Earth strap",
+   "finish_page": true,
+   "feet": [-7.23, 0, 12.0],
+   "look": [-6.965, 2.425, 11.352]
+  },
+  {
+   "id": "neck-on",
+   "title": "The finished neck on the chest, pins and earth strap in",
+   "stage": "chest_neck_on",
+   "lift": -1.1,
+   "page": "Earth strap",
+   "finish_page": true,
+   "feet": [-4.6, 0, 14.6],
+   "look": [-7.4, 2.8, 10.8]
+  },
+  {
    "id": "core-shell-bench",
    "title": "Core shell: the heavy module rig as the player comes up to it",
    "stage": "core_shell",

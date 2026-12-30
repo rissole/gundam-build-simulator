@@ -199,6 +199,20 @@
       "you_do": "Build the box the head will stand on: a nest of webs with flange, spoke and ring nut, then the plates round it."
     },
     {
+      "id": "chest_neck_walls",
+      "title": "Neck walls",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Close the neck box: cable tray, two side plates, the cover underneath, the spoke's yellow key and the window."
+    },
+    {
+      "id": "chest_neck_on",
+      "title": "Neck on",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Screw the neck's foot to the shoulder beam and bring the finished neck down over it. Four yellow pins hold it."
+    },
+    {
       "id": "cockpit_seat",
       "title": "Pilot's seat",
       "group": "torso",

@@ -145,6 +145,11 @@ func asked_entries() -> Array:
 	if objective.is_empty() or fetching():return []
 	if not is_instance_valid(machine):
 		var hoist = game.equipment.get_equipment("floor_hoist") if objective.get("op","")=="fit" else null
+		if objective.get("op") == "fit":
+			var lift = game.equipment.get_equipment("chest_lift")
+			if lift != null and objective_owner == lift.BASE:
+				var way: Array = lift.platform_for(objective_owner,game.manual_placement_guidance.placements())
+				if not way.is_empty():return way
 		return hoist.next_controls() if hoist!=null else []
 	var asked: Array = machine.manual_control_entries(objective)
 	asked.append_array(_performing_entries())
@@ -292,6 +297,13 @@ func update() -> void:
 		if eligible.size()<MAX_CONTROLS and not eligible.has(node):eligible.append(node)
 	visible_controls = eligible
 	var eye: Vector3 = game.camera.global_position
+	# Refusal and manual can both name the same pair. Keep every grip lit.
+	if aimed.is_empty() and places.size()>1:
+		var first: Dictionary = places.front().entry
+		if places.all(func(p):return first.controller==p.entry.controller and _grip_command(first)==_grip_command(p.entry)):
+			var accessible := places.filter(func(p):return game.targeting.control_accessible(p.entry))
+			if accessible.is_empty():_marked.clear() # Out of reach, lead to the nearer grip.
+			else:places = accessible
 	var place: Dictionary = Marker.pick(places,_marked,eye) if aimed.is_empty() else Marker.take(aimed,_marked,eye)
 	if in_hand or place.is_empty():
 		# Nothing left to take hold of.
@@ -400,6 +412,10 @@ static func marker_spot(node: Node3D, point: Vector3, kit: bool) -> Dictionary:
 	var box: Variant = Marker.bounds_of(node,not kit)
 	if kit:return {"box":AABB(point-Vector3.ONE*HAND*0.5,Vector3.ONE*HAND),"frame":Transform3D.IDENTITY,"whole":box if box is AABB else AABB()}
 	return {"box":box if box is AABB else AABB(),"frame":node.global_transform}
+
+## Opposite grips can have distinct action IDs for one operation.
+func _grip_command(entry: Dictionary) -> String:
+	return entry.get("grip_group",entry.get("manual_command",entry.action))
 
 ## Whether `entry` is the control `other` (the target, or what is in hand) is.
 func _same(entry: Dictionary, other: Dictionary) -> bool:

@@ -826,7 +826,8 @@ func update() -> void:
 	for each in places:
 		if not offered.is_empty() and each["for"].get("owner","") == offered.get("owner") and each["for"].get("sid","") == offered.get("sid"):place = Marker.take(each,_marked,eye)
 	var controls = game.get("manual_control_guidance")
-	var on := "" if is_instance_valid(controls) and controls.leading else _arrow_on(place)
+	if is_instance_valid(controls) and controls.leading:return
+	var on := _arrow_on(place)
 	if on == "work":_stands().mark_work(cue_marker,place["for"].owner,"part")
 	elif on == "place":
 		if not place.has("box"):
@@ -951,9 +952,14 @@ func _from_below(place: Dictionary, marked: bool = false) -> bool:
 
 ## Where to step for the arrow's place while they are near it and neither see it, standing or crouched, nor
 ## get to it straight ahead: on the way round, to the nearest spot that shows it within reach. Else null.
-## Not for what the floor hoist brings to its place ("ready"): nobody has to step there.
+## Not for what the floor hoist brings to its place ("ready"): nobody has to step there. Whoever pushes it from the
+## wrong side is led to where it goes in from.
 func _walk_round(place: Dictionary) -> Variant:
 	var targeting = game.get("targeting")
+	var hoist = game.equipment.get_equipment("floor_hoist")
+	if hoist != null and hoist.gripped and not place.is_empty() and place["for"].has("sid") and place["for"].has("owner"):
+		var side: Variant = hoist.come_round(place["for"].owner,place["for"].sid)
+		if side != null:return side
 	if floor_way == null or targeting == null or place.is_empty() or not place["for"].has("sid") or place["for"].has("build") or place["for"].has("ready") \
 			or game.camera.global_position.distance_to(place.point) > AROUND or not targeting.on_foot():
 		_around = false;_around_other = 0.0
