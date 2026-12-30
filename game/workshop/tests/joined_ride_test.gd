@@ -8,7 +8,7 @@ var frame: Node
 
 func run() -> void:
 	if await begin("booster_hung"):
-		bind()
+		bind();ends_clear(["joined_1"],"served chamber")
 		head = game.equipment.get_equipment("engine_head")
 		bed = game.equipment.get_equipment("engine_bed")
 		frame = game.equipment.get_equipment("engine_frame")

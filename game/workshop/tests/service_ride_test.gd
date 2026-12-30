@@ -7,7 +7,7 @@ var bed: Node
 
 func run() -> void:
 	if await begin("booster_engine_chamber"):
-		bind()
+		bind();ends_clear(["service_1"],"loomed frame")
 		head = game.equipment.get_equipment("engine_head")
 		bed = game.equipment.get_equipment("engine_bed")
 		expect(tracked() == [CHAMBER,PAGE] and bed.way == 1.0 and bed.pushed == 0.0,"the chamber's way to the service bed is next, its shoes out: %s %.2f %.2f"%[tracked(),bed.way,bed.pushed])

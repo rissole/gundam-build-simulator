@@ -438,6 +438,7 @@ ROUTINE = (
     'frame_beams_test',  # The cross beams slid down their slots by hand, the dowels tapped in and the screws.
     'frame_pipe_test',  # The fuel pipe pushed home on its seal and the rear socket screwed into its housing, each let go half way.
     'service_ride_test',  # The first chamber by crane onto the service bed, its four shoes slid in under it by hand before the magnets let go.
+    'engine_trips_test',  # No later trip's platform comes down where the finished first engine stands.
     'joined_ride_test',  # The first chamber by crane onto the pump, its shoes pulled out first, and on the magnets until the last big screw.
     'flange_screws_test',  # The chamber's six flange screws and the corner one wound in from the floor, the chamber on the crane.
     'barrel_test',  # The barrel's halves pushed in and its seam pins.
@@ -583,6 +584,7 @@ STAGED = {
     'service_ride_test': 'booster_engine_chamber',
     'chamber_ports_test': 'booster_served',
     'joined_ride_test': 'booster_hung',
+    'engine_trips_test': 'backpack',
     'flange_screws_test': 'booster_landed',
     'barrel_test': 'booster_met',
     'barrel_screws_test': 'booster_barrelled',
