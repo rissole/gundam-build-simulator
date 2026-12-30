@@ -14,6 +14,7 @@ var recipe := {}
 var made := 0
 var stroke := 0.0
 var running := false
+var pressing := false
 var supply: MeshInstance3D
 
 func setup(workshop: Node) -> void:
@@ -42,7 +43,7 @@ func _pose(sid: String) -> Transform3D:
 	var seat: Transform3D = game.runtime.local_slot_pose(ID,sid,false)
 	var family := sid.get_slice("__",0)
 	var key := _next()
-	var release := clampf(stroke*5,0,1) if key=="release" else float(running)
+	var release := float(pressing) if key=="release" else float(running)
 	if family in ROTATES:
 		var steps := 3.0 if _done("turn") else 0.0
 		if key=="turn":steps = roundf(stroke*3)
@@ -101,6 +102,11 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 
 func physics(delta: float) -> void:
 	if recipe.is_empty() or game.paused:return
+	var grip: Dictionary = game.desktop_input.dragged()
+	var down: bool = _next()=="release" and grip.get("controller")==self and grip.get("action")=="release"
+	if down!=pressing:
+		pressing = down
+		_show()
 	supply.visible = _here()
 	if not running:return
 	stroke = minf(1.0,stroke+delta/2)
@@ -155,6 +161,7 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 	return []
 
 func apply(data: Dictionary) -> void:
+	pressing = false
 	made = int(data.made)
 	stroke = data.stroke
 	running = data.running

@@ -21,6 +21,8 @@ const VERB = {"clamp":"Clamp","inner":"Tighten","feed":"Feed","pump":"Pump","bol
 var recipe := {}
 var made := 0
 var stroke := 0.0
+var gesture := {}
+var pressing := false
 var wheel: MeshInstance3D
 var spindle: MeshInstance3D
 var arms: Array[MeshInstance3D] = []
@@ -74,7 +76,8 @@ func _can_work() -> bool:return not recipe.is_empty() and visible and not _next(
 func _angle() -> float:
 	match _next():
 		"spin":return TAU*stroke
-		"stops","walk","swing":return deg_to_rad(130)*sin(PI*stroke)
+		"stops","swing":return deg_to_rad(130)*2*minf(stroke,1.0-stroke)
+		"walk":return deg_to_rad(130)*sin(PI*stroke)
 	return 0
 
 func _pose(sid: String) -> Transform3D:
@@ -90,8 +93,8 @@ func _show() -> void:
 	if recipe.is_empty():return
 	var count := 0
 	for command in WHEEL:count += int(_done(command))
-	var roll := float(count%2)
-	if _next() in WHEEL:roll = lerpf(roll,1.0-roll,stroke)
+	var roll := float(count)
+	if _next() in WHEEL:roll += stroke
 	wheel.rotation.z = TAU*3*roll
 	var pivot := Basis(Vector3.BACK,PI*roll)
 	var secure := 1.0 if _done("secure") else (stroke if _next()=="secure" else 0.0)
@@ -117,10 +120,20 @@ func _show() -> void:
 	if not game.model.assemblies[MOTOR].parent.is_empty():
 		var motor: Node3D = game.runtime.node(MOTOR)
 		motor.transform = _pose("motor")
-		game.equipment.get_equipment("hub_drive").joint_turn(_angle(),_next()=="swing" and stroke>0)
+		game.equipment.get_equipment("hub_drive").joint_turn(_angle(),_next()=="swing" and pressing)
 
 func physics(_delta: float) -> void:
 	if recipe.is_empty():return
+	var grip: Dictionary = game.desktop_input.dragged()
+	var held: bool = grip.get("controller")==self and grip.get("action")==_next()
+	if not held:gesture.clear()
+	elif not gesture.is_empty():
+		gesture.idle += _delta
+		if gesture.idle>.16:gesture.clear()
+	var down: bool = held and _next()=="swing"
+	if pressing!=down:
+		pressing = down
+		_show()
 	var present: bool = game.model.assemblies[ID].location=="support:turn_stand" and (
 		not game.model.assemblies[ID].history.is_empty() or game.equipment.get_equipment("hub_drive")._done("power"))
 	game.storage.racks.socket_trestles(present and _done("swing") and game.model.milestone(ID,"ready"))
@@ -158,7 +171,7 @@ func controls() -> Array[Dictionary]:
 		if node==null:return result
 		point = node.global_transform*node.mesh.get_aabb().get_center()
 		if key!="swing" and key!="pump":point += body.global_basis.y*(.295 if key=="walk" else .205)
-	result.append(control_entry(node,key,title,.07,{"input":"drag","drag_verb":VERB.get(key,"Turn"),"on_work":true,
+	result.append(control_entry(node,key,title,.07,{"input":"drag","drag_verb":VERB.get(key,"Circle"),"on_work":true,
 		"on_build":ID,"outline":true,"point":point,"allowed":[body,fixed,game.runtime.node(MOTOR)]}))
 	return result
 
@@ -195,8 +208,17 @@ func action_error(action: String) -> String:
 
 func drag(action: String, motion: Vector2, reset := false) -> void:
 	if reset or action!=_next() or not _can_work() or _sweep_blocked(action):return
-	var length := 540.0 if action in WHEEL or action=="feed" else (40.0 if action=="push" else 180.0)
-	stroke = minf(1.0,stroke+motion.length()/length)
+	if action in WHEEL:
+		stroke = clampf(stroke+RigControls.circle_travel(gesture,motion)/(TAU*3),0,1)
+		if is_equal_approx(stroke,1.0):stroke = 1.0
+	elif action in ["swing","stops"]:
+		# Push to the far stop, then pull back. Backtracking before
+		# the stop gives back the same travel.
+		if stroke<.5:stroke = clampf(stroke+motion.x/240,0,.5)
+		else:stroke = clampf(stroke-motion.x/240,.5,1)
+	else:
+		var length := 540.0 if action=="feed" else (40.0 if action=="push" else 180.0)
+		stroke = minf(1.0,stroke+motion.length()/length)
 	if action=="feed":
 		var group: Array = recipe.runs.feed
 		var count := mini(group.size()-1,int(stroke*24))
@@ -210,6 +232,8 @@ func work(owner: String, command: String) -> void:
 	if owner!=ID or command!=_next() or not _on(recipe.trials[command],game.model):return
 	if recipe.runs.has(command) and not _on(recipe.runs[command],game.model):
 		if not Copy.new(game,recipe.runs[command]).complete(ID).is_empty():return
+	gesture.clear()
+	pressing = false
 	made += 1
 	stroke = 0
 	_show()
@@ -243,6 +267,8 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 	return []
 
 func apply(data: Dictionary) -> void:
+	gesture.clear()
+	pressing = false
 	made = int(data.made)
 	stroke = data.stroke
 	_show()

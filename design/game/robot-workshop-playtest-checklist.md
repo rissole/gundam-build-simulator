@@ -6578,3 +6578,5 @@ New controls use Hand wheel, Fork clamps, Tongue bolts and part names with Turn,
 - Shoulder joint, STEP 17 OF 17 · The brake holds. Can you feel when the yellow release lets the plate swing?
 
 New refusal on the fork and hand wheel when the turning space is occupied — “Path blocked”.
+
+Shoulder joint wheel prompt changed from “Turn” to “Circle”. The brake release now springs back on letting go.

@@ -53,7 +53,7 @@ func tried(command: String) -> bool:
 			event.relative = Vector2.DOWN*18 if command=="flip" else Vector2.RIGHT*18
 			game.automation.send(event)
 			await frames(1)
-			if n==1 and command in ["turn","twist"]:await reload_stroke()
+			if n==1 and command in ["turn","twist","release"]:await reload_stroke()
 		await let_go()
 	expect(drive._done(command),command+" done "+str(drive.capture())+" "+toast())
 	return drive._done(command)
@@ -63,6 +63,8 @@ func reload_stroke() -> void:
 	var error: String = game.save.save_now()
 	var before: Dictionary = drive.capture()
 	var loaded: Node = await Roundtrip.boot_isolated(self,path)
+	if drive._next()=="release":
+		expect(drive.pressing and not loaded.equipment.get_equipment("hub_drive").pressing,"load returns the release button")
 	var after: Dictionary = loaded.equipment.get_equipment("hub_drive").capture()
 	# boot_isolated advances eight physics ticks. The switch stays on through the load.
 	var advanced := 8.0/Engine.physics_ticks_per_second/2 if before.running else 0.0

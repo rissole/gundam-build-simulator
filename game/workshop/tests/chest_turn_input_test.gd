@@ -44,6 +44,8 @@ func build_range(first: int, last: int) -> void:
 
 func floors(point: Vector3) -> Array:
 	var result := []
+	for side in [-1,1]:
+		for z in [-.32,-.24,-.16]:result.append(CENTER+Vector3(.96*side,.04,z))
 	for i in 12:
 		var feet := CENTER+Vector3.BACK.rotated(Vector3.UP,i*TAU/12)*1.07+Vector3.UP*.04
 		if absf(feet.x-CENTER.x)>.5 or feet.z>CENTER.z:result.append(feet)
@@ -107,9 +109,22 @@ func control(command: String) -> void:
 	expect(game.manual_control_guidance.objective.get("command")==command,"lit "+command)
 	driver.click()
 	await frames(1)
-	for n in 25:
+	if command in drive.WHEEL or command=="swing":
+		for i in 24:
+			var wiggle := InputEventMouseMotion.new()
+			wiggle.relative = Vector2.RIGHT*(24 if i%2==0 else -24)
+			game.automation.send(wiggle)
+			await frames(1)
+		expect(is_zero_approx(drive.stroke) and not drive._done(command),"wiggle cannot finish "+command)
+		driver.click(MOUSE_BUTTON_LEFT,false,false)
+		await frames(2)
+		expect(not drive.pressing,"button returns on release")
+		driver.click()
+		await frames(1)
+	for n in 28:
 		var event := InputEventMouseMotion.new()
 		event.relative = Vector2.RIGHT.rotated(n*TAU/8)*24
+		if command in ["stops","swing"]:event.relative = Vector2.RIGHT*(24 if n<5 else -24)
 		game.automation.send(event)
 		await frames(1)
 		if n==3 and command in ["teeth_up","feed","swing","secure","hub_up"]:await saves(command+" in motion")
