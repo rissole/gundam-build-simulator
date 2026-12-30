@@ -18,6 +18,7 @@ var dragging := false
 var stroke := 0.0
 var drag_tick := -1
 var tick_start := 0.0
+const MAX_TRAVEL := .08
 var cradle: MeshInstance3D
 var lift: MeshInstance3D
 var sling: MeshInstance3D
@@ -307,16 +308,24 @@ func _hold(down: bool, _delta: float) -> void:dragging = held and down
 
 func stop() -> float:return 1.0
 
-func drag(_action: String, mouse: Vector2, reset := false) -> void:
-	if reset or not dragging:return
+func begin_tick() -> bool:
 	# Discard excess travel. A stopped mouse leaves no queued movement.
 	var tick := Engine.get_physics_frames()
 	if tick!=drag_tick:
 		drag_tick = tick
 		tick_start = stroke
+		return true
+	return false
+
+func limited(value: float, low: float, high: float) -> float:
+	begin_tick()
+	return clampf(value,maxf(low,tick_start-MAX_TRAVEL),minf(high,tick_start+MAX_TRAVEL))
+
+func drag(_action: String, mouse: Vector2, reset := false) -> void:
+	if reset or not dragging:return
 	var prior := next_slot()
 	var travel: float = mouse.dot(direction())/(145+40*ops[step].members.size())
-	stroke = clampf(stroke+travel,maxf(0,tick_start-.08),minf(stop(),tick_start+.08))
+	stroke = limited(stroke+travel,0,stop())
 	if stroke<1 and next_slot()!=prior:
 		guide.active = next_seat().mesh
 		show_run()

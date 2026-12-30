@@ -376,13 +376,14 @@ func drag(id: String, mouse: Vector2, reset := false) -> void:
 	if not on_glove():
 		super.drag(id,mouse,reset)
 		return
-	if reset or not dragging:return
+	if reset or not dragging or wear<1:return
 	var limit := .625 if step==close else .375
 	var along := mouse.dot(direction())/800
-	stroke = clampf(stroke+clampf(along,-.08,.08),0 if stroke<limit else limit,limit if stroke<limit else 1)
+	stroke = limited(stroke+along,0 if stroke<limit else limit,limit if stroke<limit else 1)
 	if stroke>=1:
 		step += 1
 		stroke = 0
+		tick_start = -MAX_TRAVEL
 		if not on_glove():
 			mast.game.desktop_input.release_control()
 			drop()
