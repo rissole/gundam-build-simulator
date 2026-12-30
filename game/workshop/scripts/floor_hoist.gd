@@ -436,6 +436,7 @@ func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if gripped or game.camera.global_position.distance_to(to_global(Vector3(0,.9,-.5))) > NEAR:return result
 	var spun := {"allowed":[body],"allow_body_hit":true,"input":"spin","drag_target":self}
+	if is_instance_valid(fixture) and fixture.transferring():spun.outline = true
 	var stood := to_local(game.player.global_position)
 	if stood.z > .2:result.append(_bar())
 	if height < float(data.hook[1])-.001:result.append(control_entry(parts.Handle,"pump","Floor hoist",.09,spun.merged({"point":parts.Handle.global_transform*Vector3(0,.47,0),"verb":"Pump"})))

@@ -284,6 +284,11 @@ func add_load_hulls(hulls: Array, pose: Transform3D, rise: float) -> void:
 	var at := load_at(pose,rise)
 	var size := Vector3(.43,.655,1.11) if thumb_load() else Vector3(1.39,.273,.46)
 	hulls.append([size,at,at])
+	# Include the full webbing up to the hook even where it tapers.
+	var low := .009 if thumb_load() else -.14
+	var span := Vector3(.45,depth()-low+.008,.05) if thumb_load() else Vector3(.05,depth()-low+.008,.29)
+	var centre := at.translated_local(Vector3.UP*(depth()+low)*.5)
+	hulls.append([span,centre,centre])
 
 # Slide under the side arm before indexing to the selected row. The thumb
 # comes up between the pilots before the lifting head closes over it.

@@ -180,11 +180,16 @@ func _clearance() -> String:
 	if state.lift!=0:return "Lower the thumb post"
 	if state.L!=2.255 or state.R!=2.255:return "Raise both arms"
 	if state.bridge!=0:return "Return the bridge"
-	if state.head!=.45:return "Raise the head"
-	if state.open!=0:return "Close the shoes"
-	if state.feed!=0:return "Centre the beam"
-	if state.row!=.95:return "Centre the row"
-	if state.turn!=1:return "Stand bar upright"
+	# Only the active carrier may leave its transit detents. The other
+	# fixture, the bridge and both arms must still be parked.
+	var loading := _loading()
+	if not loading or not mast.job.thumb_load():
+		if state.head!=.45:return "Raise the head"
+		if state.open!=0:return "Close the shoes"
+	if not loading or mast.job.thumb_load():
+		if state.feed!=0:return "Centre the beam"
+		if state.row!=.95:return "Centre the row"
+		if state.turn!=1:return "Stand bar upright"
 	if state.post not in STOPS.post or state.front not in STOPS.front:return "Lock both posts"
 	return ""
 
@@ -195,7 +200,7 @@ func action_error(action: String) -> String:
 	if held==id:return reason
 	if id=="bar":
 		if not mast.empty and (not mast.cart.parked() or (mast.trip.active() and state.away==2.3 and mast.trip.step in ["raise","in"])):return "Park the cart"
-		var error := "" if _loading() else _clearance()
+		var error := _clearance()
 		if error!="":return error
 		var feet := to_local(game.player.global_position)
 		if feet.x<_half().x+.28 or absf(feet.z)>.96:return "Stand behind bar"
