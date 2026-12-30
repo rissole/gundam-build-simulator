@@ -12,7 +12,7 @@ z = w.zones
 layout,hip = z.load()
 original = z.units
 plate = z.rect(-3.60,33.65,1.20,1.70)
-hand = z.rect(-11.99,32.80,.68,4.98)
+hand = z.rect(-13.40,32.80,.68,4.98)
 
 
 def proposed(layout,hip):

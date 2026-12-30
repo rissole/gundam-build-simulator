@@ -95,14 +95,32 @@ Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645
 
 ## The thrust frame on its cart: t4 of the first engine
 
-- Stage "Booster thrust frame" (`booster_frame`), three pages: Joint flange, Joint plugs, Air way. The frame is one parent, `booster_engine_1`, that starts as its joint flange (BP-201) on the plate rack and stands upside down on the engine cart. Later pages go on this build (`author_thrust.py engine()`).
-- **Pit stands** (`scripts/pit_stand.gd`): lids, plate, and the wait while anyone is over them, for the service bed (`engine_bed.gd`) and the cart (`engine_cart.gd`). The cart comes up when both axles and the plug are finished. Two pins rise into the flange once it lies there. Nothing of a stand's own stands in its way (`fuel_plug_test` waits for the cart straight after the plug).
+- Stage "Booster thrust frame" (`booster_frame`), pages 1 to 3: Joint flange, Joint plugs, Air way. The frame is one parent, `booster_engine_1`, that starts as its joint flange (BP-201) on the plate rack and stands upside down on the engine cart. Later pages go on this build (`author_thrust.py engine()`).
+- **Pit stands** (`scripts/pit_stand.gd`): lids, plate, and the wait while anyone is over them, for the service bed (`engine_bed.gd`) and the cart (`engine_cart.gd`). The cart comes up when both axles and the plug are finished. Two pins rise 27 mm once the flange lies there, 20 mm of that into its 25: any higher and they stand in the axles' side plates. Nothing of a stand's own stands in its way (`fuel_plug_test` waits for the cart straight after the plug).
 - **Crane:** task `flange_1` from `tools/engine_crane.py`; its head is `scripts/engine_head.gd` (bridge, plate head with six chucks). The flight goes up to 10 m, north to the cart's z, then east.
-- **Plate rack** (`scripts/engine_rack.gd`): the rests of a taken plate swing back for the one below. Its foot, posts and rests are solid each by itself, so a plate goes back onto its rests with C held near its place, and is stopped by them further off (`flange_ride_test`). The hand rack comes with t6.
+- **Plate rack** (`scripts/engine_rack.gd`): the rests of a taken plate swing back for the one below. Its foot, posts and rests are solid each by itself, so a plate goes back onto its rests with C held near its place, and is stopped by them further off (`flange_ride_test`).
 - **Spring ring** R-80 goes in squeezed (`insertion_node`) and springs open (`engine_cart.gd fitted`). BP-222 lies in the end wall's cabinet, R-80 in drawer 10, the air way and its seal in two new bays of aisle 8 (`thrust_storage.py`).
 - **Where the crane's loads lie:** a parent's `home_rotation_degrees` isn't used by the game. `pit_stand.gd lay()` puts the flange where its trip says, on the rack and on the cart, at the start and after a load.
 - Tests: `flange_ride_test`, `frame_build_test`, `test_thrust_parts`; cue case `cue_booster_frame`; save `booster_flange`.
-- **Next:** t5, the two axles by crane (WM5's axle head turns each from its tongue to lying) and their eight screws.
+- **Axles by crane, t5** (pages First axle, Second axle, same stage): tasks `axle_1/2`; the head's second kind, an axle head, swings the load from its tongue to lying while the platform's button is held. Everything that turns a load under the hook shares `scripts/turn_rig.gd` (this head and `chamber_frames.gd`); a trip's numbers are its `hanger`. Test `axle_ride_test`, save `booster_piped`. Held C puts an axle back on its block and the base plate back on its rests (`axle_ride_test`, `base_ride_test`).
+- **Up off a load** (`crane_ride.gd raised_beam()`): while the rider drives and the page wants the hook up, or is on to another trip, the empty platform's place above is lit and the arrow leads there. For every load; `tests/kit/crane_ride_check.gd ride_route` checks it. `lands_clear` there checks the last 20 cm of a landing, drawn piece against drawn piece.
+
+## The thrust frame's beams: t6 and t7 of the first engine
+
+- Stage and chapter "Booster cross beams" (`booster_beams`), four pages: Cross beams, Beam dowels, Fuel pipe, Rear socket, all on `booster_engine_1` (`author_thrust.py BEAMS` is where the chapter begins).
+- **What has a way to go** once it is set in place is data: `moves` in the build's `engine` (how, how far, along what). `scripts/engine_frame.gd` does all four kinds: a beam dragged down, a dowel tapped, a pipe pushed with E held, a socket screwed in. Each stays where it is let go and is saved as a share of its way.
+- **The mallet** (`scripts/mallet.gd`) is the one of `chamber_build.gd` as a piece of its own; the chambers still have theirs.
+- **Beam rack** (`scripts/engine_hand_rack.gd`, WM6's model): one bin a number, at the next piece; the first engine's on the upper shelf. Its back stands against the west wall: beside chest rack A it hid the band floors and lifting posts (`chest_frame_crane_input_test`). Numbers in `engine_stands.py hand_rack()`. The barrel halves (t14) get a line in `BAYS`.
+- Tests: `frame_beams_test`, `frame_pipe_test`, saves `booster_beams` and `booster_beamed`; cue case `cue_booster_beams`.
+
+## The thrust frame's base plate and pump brackets: t8 and t9 of the first engine
+
+- Stage and chapter "Booster base plate" (`booster_base`), three pages: Base plate, Fuel elbow, Pump brackets. The plate (BP-212) is a loose piece on tier 2 of the plate rack and flies as `base_1` with the flange's plate head, 5 mm off its middle.
+- The two large seals share a number and have a model each (`author_thrust.py NODES`).
+- The fuel elbow is one more `push` of `engine_frame.gd`. The brackets are one part for three places; the first page row takes any of them.
+- Test `base_ride_test`, save `booster_sealed`, cue case `cue_booster_base`.
+- Test of t9: `frame_brackets_test`, save `booster_based`.
+- **Next:** t10, the finished pump by hand onto its three brackets, then the wiring loom (t11).
 
 ## Slice three: pages c5 and c6 of both chambers
 

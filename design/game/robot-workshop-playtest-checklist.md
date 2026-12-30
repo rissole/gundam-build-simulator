@@ -232,16 +232,40 @@ Load **Booster axles** (`./play.command -- --stage=booster_axles`). The chapter 
 
 New names: “Stub axle”, “Axle key”, “Side plate”, “Thrust ring”, “Axle nut”, “Lock plate”, “Screw M8×40”, “Fuel plug body”, “Valve spring”, “Fuel valve”, “Round seal Ø38”, “Seat ring”, “axle block”. New prompts: “Hold E Spin” on the axle nut, “E Swap · Finished axle”. New manual rows: “Spin the axle nut down”, “Screw the seat ring down”, “Press the fuel valve”. New errors: “Spin the axle nut down” for a screw before it, “Finish the first axle” for an early swap, “Finish the axle” for lifting a half-built one, “Step back” while the bed can't come up under you. Stage checks “Clear the axle block”, “Finish the axles on the axle block.”, “Finish the fuel plug on Workbench 4.”
 
-Load **Booster thrust frame** (`./play.command -- --stage=booster_frame`). The chapter **Booster thrust frame** opens at STEP 1 OF 3; both axles stand on their block, the fuel plug hangs on stand G. Stage text (new): “Crane in the joint flange. Fit its two plugs and stand the air way on it.”
+Load **Booster thrust frame** (`./play.command -- --stage=booster_frame`). The chapter **Booster thrust frame** opens at STEP 1 OF 5; both axles stand on their block, the fuel plug hangs on stand G. Stage text (new): “Crane in the joint flange, fit its plugs and stand both axles on it.”
 
 | Go to | New goal | Judge |
 |---|---|---|
 | ☐ As the stage loads | (new) Beside the service bed two lids in the floor slide apart and the engine cart comes up between them. | Do you see where the frame will be built before you take the crane? |
-| ☐ STEP 1 OF 3 · Joint flange | (new) Take the crane and lay the joint flange on the engine cart. | A round head goes down into the flange's opening and grips it from inside: can you see that it holds? |
-| ☐ STEP 2 OF 3 · Joint plugs | (new) Set the fuel plug in the small hole and snap the spring ring in over it. Fit the power plug and drive both screws. | Does the spring ring look as if it snaps open in its groove? |
-| ☐ STEP 3 OF 3 · Air way | (new) Lay the round seal in its groove and stand the air way on it. | The frame is built upside down: is that clear by now, or does it puzzle you? |
+| ☐ STEP 1 OF 5 · Joint flange | (new) Take the crane and lay the joint flange on the engine cart. | A round head goes down into the flange's opening and grips it from inside: can you see that it holds? |
+| ☐ STEP 2 OF 5 · Joint plugs | (new) Set the fuel plug in the small hole and snap the spring ring in over it. Fit the power plug and drive both screws. | Does the spring ring look as if it snaps open in its groove? |
+| ☐ STEP 3 OF 5 · Air way | (new) Lay the round seal in its groove and stand the air way on it. | The frame is built upside down: is that clear by now, or does it puzzle you? |
+| ☐ STEP 4 OF 5 · First axle | (new) Take the crane, lay the first axle down in the air and stand its side plate on the joint flange. Drive its four screws. | Hold the platform's button and the axle swings from standing to lying: does it feel like you are handling 100 kg? |
+| ☐ STEP 5 OF 5 · Second axle | (new) Take the crane, lay the second axle down in the air and stand its side plate on the joint flange. Drive its four screws. | With an axle on both sides, does it start to look like something the robot can hold? |
 
-New names: “Joint flange”, “Thrust frame”, “Spring ring Ø80”, “Power plug”, “Round seal Ø552”, “Air way”, “engine cart”, “plate rack”. New manual row and prompt: “Raise the crane” after the flange. New errors: “Wait for the head” while the crane's head still goes down or grips, “Finish the axles” and “Finish the fuel plug” for the crane taken too early.
+New names: “Joint flange”, “Thrust frame”, “Spring ring Ø80”, “Power plug”, “Round seal Ø552”, “Air way”, “engine cart”, “plate rack”. New manual row and prompt: “Raise the crane” after the flange. New errors: “Wait for the head” while the crane's head still goes down or grips, “Finish the axles” and “Finish the fuel plug” for the crane taken too early. New buttons and errors on the platform: “Lay the axle down”, “Screw both axles onto the joint flange.” as a stage check.
+
+Load **Booster cross beams** (`./play.command -- --stage=booster_beams`). The chapter **Booster cross beams** opens at STEP 1 OF 4; the frame stands on the engine cart with both axles on. Stage text (new): “Slide in both cross beams, then fit the fuel pipe and the rear socket.”
+
+| Go to | New goal | Judge |
+|---|---|---|
+| ☐ As the stage loads | The beams lie on a new two-tier rack against the west wall, across the aisle from the chest's rack. | Do you find the lit beam without looking around for it? |
+| ☐ STEP 1 OF 4 · Cross beams | (new) Set each beam in the slots of both side plates and slide it down. | Is pulling the beam down its slots better than one click that drops it in? |
+| ☐ STEP 2 OF 4 · Beam dowels | (new) Tap a dowel into each end of both beams. Drive the four screws down into the joint flange. | Three mallet taps for each of four dowels: right, or too many? |
+| ☐ STEP 3 OF 4 · Fuel pipe | (new) Lay the seal on the fuel plug's stem and push the fuel pipe down over it. | Can you see the pipe go over its seal? |
+| ☐ STEP 4 OF 4 · Rear socket | (new) Screw the socket housing to the rear beam and hang the upper loom beside it. Screw the rear socket into the housing. | Do you see at once which side of the frame this is? |
+
+New names: “Front beam”, “Rear beam”, “Dowel 12×40”, “Round seal Ø28”, “Fuel pipe”, “Socket housing”, “Upper loom”, “Rear socket”, “beam rack”. New prompts: “Drag Down”, “Tap”, “Push”, “Screw in”. New manual rows: “Slide the front beam down”, “Slide the rear beam down”, “Tap in the dowels”, “Push the fuel pipe home”, “Screw the rear socket in”; the first three are also the errors for a piece that comes too early.
+
+Load **Booster base plate** (`./play.command -- --stage=booster_base`). The chapter **Booster base plate** opens at STEP 1 OF 3; the frame stands on the engine cart with its beams, fuel pipe and rear socket. Stage text (new): “Crane the base plate onto the frame, then fit the fuel elbow and the pump brackets.”
+
+| Go to | New goal | Judge |
+|---|---|---|
+| ☐ STEP 1 OF 3 · Base plate | (new) Lay the round seal on the air way. Take the crane, lower the base plate onto the frame and drive its sixteen screws. | Sixteen screws one by one: satisfying, or too many here? |
+| ☐ STEP 2 OF 3 · Fuel elbow | (new) Lay the small seal in the fuel pipe's mouth and push the fuel elbow in. Drive its two screws and lay the large seal on its nose. | Do you see where the elbow's short leg goes before you carry it over? |
+| ☐ STEP 3 OF 3 · Pump brackets | (new) Stand the three pump brackets on the base plate, one of them astride the fuel elbow. Drive two screws into each. | Is it clear that any bracket fits any of the three places? |
+
+New names: “Base plate”, “Fuel elbow”, “Pump bracket”. New prompt: “Push” on the fuel elbow; refused until it is home: “Push the fuel elbow home”. New prompt on the crane platform: “Lay down” for the axles. New errors on the crane: “Finish turning” for a half turned load let down over its stand; the magnets' switch says “Raise the crane” once a load is let go (it was “Lower the crane”), for every load.
 
 New names: “Air swirler”, “Swirler outer ring”, “Swirler inner ring”, “Swirler vane”, “Injector plate”, “Injector”, “Injector cover”, “Igniter”, “Air casing”, “Clamp band half”, “Crossover pipe”, “Round seal Ø37”, “Fuel elbow”, “Hot-gas elbow”, “Igniter lead”, “Mounting ring”, “Guide vane”, “Hot-gas tap”, “Copper ring”, “Union nut”, “Fuel pipe”, “Hot-gas pipe”, “Pressure sensor”, “Main valve”, “Valve body”, “Valve spindle”, “Valve disc”, “Staple”, “Valve actuator”, “Round seal Ø68”. New prompts: “E Tap” on a guide vane, “Hold E Tighten” on a union nut. New manual rows: “Tap in the guide vanes”, “Tighten the union nuts”, “Open the valve disc”. New errors: “Open the valve disc” for a valve held up to the chamber before its disc was opened, “Finish the air swirler” for the swirler lowered in without its vanes, “Air swirler first” for the plate before it, “Hands full” for a Swap with something in the hands that it can't use (chambers, pumps, clamp bands, coils).
 

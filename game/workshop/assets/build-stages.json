@@ -329,7 +329,21 @@
       "title": "Booster thrust frame",
       "group": "torso",
       "modules": ["backpack"],
-      "you_do": "Crane in the joint flange. Fit its two plugs and stand the air way on it."
+      "you_do": "Crane in the joint flange, fit its plugs and stand both axles on it."
+    },
+    {
+      "id": "booster_beams",
+      "title": "Booster cross beams",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Slide in both cross beams, then fit the fuel pipe and the rear socket."
+    },
+    {
+      "id": "booster_base",
+      "title": "Booster base plate",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Crane the base plate onto the frame, then fit the fuel elbow and the pump brackets."
     },
     {
       "id": "backpack",
