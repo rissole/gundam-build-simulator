@@ -4,5 +4,7 @@ extends "res://tests/chest_neck_hoist_input_test.gd"
 
 func named() -> String:return "CHEST_WALLS_HOIST_INPUT"
 func stage() -> String:return "chest_neck_walls"
+## The west plate from the south-west: straight out from it stands the empty pair of trestles.
+func way_in(sid: String) -> Vector3:return Vector3.RIGHT if sid.begins_with("CH-367-R") else Vector3(-1,0,1).normalized()
 func pages() -> Array:return ["First side plate","Second side plate"]
 func jobs() -> Array:return [["chest_neck","First side plate","side plate",{}],["chest_neck","Second side plate","side plate",{}]]
