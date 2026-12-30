@@ -85,6 +85,9 @@ func fetch() -> void:
 	stood_at=hoist.global_position;await push(KEY_W,func():return hoist.global_position.distance_to(stood_at)>2.0,400)
 	expect(hoist.global_position.distance_to(stood_at)>1.9 and said.is_empty(),"with little room behind it turns and drives out with it: %.2f %s"%[hoist.global_position.distance_to(stood_at),said])
 
+## Whether a long part's turn has something to meet at its place.
+func cramped() -> bool:return hoist._round()>.8
+
 ## Hung on, held level before its place, rolled in along its way, home and let go.
 func pushed(sid: String, last: bool) -> bool:
 	uid="";var lit: Dictionary=await cue()
@@ -101,7 +104,7 @@ func pushed(sid: String, last: bool) -> bool:
 	first=false
 	var home: Transform3D=hoist._home_in(BASE,sid,uid);var out:=way_in(sid)
 	# As it hung in the rack, first too near to turn it if it is long, then with room.
-	if hoist._round()>.8:
+	if cramped():
 		await stood(home.origin+out*.7,out,home.origin.y+hoist._reach(uid)+.12)
 		if absf(hoist._askew(hoist._hang()))>.3:
 			expect((await asks(sid,before(sid))).contains("No room to turn"),"across and too near, the place says so: "+shown())

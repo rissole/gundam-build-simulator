@@ -1,6 +1,6 @@
 # CP6: the chest after its base
 
-Branch `swarm/CP6`. Slices 1 and 2 are in main (merge 51), slice 3 is on the branch. Goes on from [CP1](CP1-handoff.md) (how the base's pages are written) and [CM1](CM1-handoff.md) (how a kind gets its shelf).
+Slices 1 to 3 are in main (merges 51 and 55). Slice 4 is on the local branch `swarm/CP6-s4`; it goes up as `swarm/CP6`. Goes on from [CP1](CP1-handoff.md) (how the base's pages are written) and [CM1](CM1-handoff.md) (how a kind gets its shelf).
 
 ## The pages up to the end of the skeleton
 484 pieces. All of them are stocked, on shelves or racks, already: no shelf is missing. H hand, T parts trolley, F floor hoist, C crane. A number is pieces.
@@ -10,7 +10,7 @@ Branch `swarm/CP6`. Slices 1 and 2 are in main (merge 51), slice 3 is on the bra
 | **1 Cockpit mounts** `chest_mounts`, 132 | On the workbench, one mount: base 3, rubber 4, latch body 4, slide and jaws 5, flag and cap 6, pull ring 2 and its first pull, cone 5 and the test stud. The other three the same, or by Swap. Then on the lowered base: 4 mounts, 16 deck screws. All H | Test stud, a small tool |
 | **2 Ribs and spine** `chest_ribs`, 80 | Rib feet 8 (F 4, H), spine header 14 (C 2, H), leaning ribs 8 (T 4, H), knees 12 (F 4, H), rear forks 4 (C 2, H), spine foot 17 (C 1, H), column 17 (T 2, F 1, H) | |
 | **3 Shoulder beam** `chest_beam`, 66 | On two floor stands: beam 14 (C 1, F 3, H). Over to the ribs by crane, wedges 2, rib caps 8, front ribs 10 (C 2, H), beam back 14 (F 2, H), backpack rails 18 (F 2, H) | |
-| **4 Top frame** `chest_frame`, 42 | Band floors 2 (C), top bands 14 on the stands (C 2, H), bands on 2 (C 2 units, H), brackets 12 (F 4, H), front rail 10 on the stands (F 2, H), rail on 2 (C 1 unit, H) | The hoist's strap |
+| **4 Top frame** `chest_frame`, 42 | Band floors 2 (C), top bands 14 on the stands (C 2, H), bands on 2 (C 2 units, H), brackets 12 (F 4, H), front rail 10 on the stands (F 2, H), rail on 2 (C 1 unit, H) | |
 | **5 Skeleton closed** `chest_covers`, 72 | Rib covers 12, rail blocks 12, backpack pads 20 (T 2, F 2, H), lifting posts 16 (C 4, then wound), spine covers 12 (T 2, H) | |
 | **6 Neck box** `chest_neck`, 36 | On the trestles: nest 9 (F 5, H), top and flange 4 (C 2, H), flange screws 4, spoke 2 (C 1), ring nut 2 (wind), foot and key 4 (T 1, H), walls 11 (C the nest, F 1, T 2, H) | Trestles and shoes as something to build on; lifting bar |
 | **7 Neck on** `chest_neck_on`, 56 | Tray 3, side plates 22 (F 2, H), foot up 8 (C, twice), cover 3 (turn), strap 3, front key 3, window 6, over to the lift (C 1 unit), neck screws 8 | |
@@ -91,14 +91,37 @@ Branch `swarm/CP6`. Slices 1 and 2 are in main (merge 51), slice 3 is on the bra
 - **One weight for each part:** `kg` in `chest-parts.json`; the hoist's loads take it from there.
 - Tests: `chest_stands_`, `chest_beam_crane_`, `_hoist_` (on the stands), `_back_` and `_rails_` (on the chest), `_hand_input_test`, `cue_chest_beam`.
 
+## Slice 4, Top frame: how it is made
+- **Three builds of their own on the floor stands:** `tools/chest_bands.py` (`chest_band_r`, `_l`, two alike, side by side) and `tools/chest_rail.py`
+  (`chest_rail`). What lies there keeps every other build off: `chest_stands.gd` `_taken` ("Crane the band off"), manual state `ready_ID`.
+- **A build with no first piece** (`chest_rail`): the two halves go into each other, either may come first. It has no `root_slot`; its frame comes from the
+  parent's record (`frame_offset`), its place on the chest is known by the slot `child_anchor_slot`. Only a scenario's `parents` may do that.
+- **The band floors lie on the front end of chest rack A,** one on the other (moved there from row B; agreed; noted in the aisle plan). Proven by the sweep:
+  the flight from there, the beam channel and the spine blocks behind in any order with the pair there or gone (`crane_ride_clearance_test`
+  `_off_the_racks`), sight and glow from the floor (`chest_frame_crane_input_test` `seen`).
+- **One webbing for long and flat loads:** `scripts/load_straps.gd`, drawn from the hoist's own strap, used by the hoist (one strap for a bracket, two for a
+  rail half) and by the beam's lifting bar. A load gets it by its row in `floor_hoist()` of `author_workshop_blockout.py` (`eyes`, `loop`, `round`).
+- **From the trolley's side rack to the hook:** long parts ride there; a mirrored one (`copies`) lies face up (`parts_trolley.gd` `_turned_over`). Of two,
+  only the upper one is offered to the hook. Hooked and let go, it is the trolley's again.
+- **`stood`** in a slot: from which side the hoist stands before it, where that isn't its way in (brackets: before and behind the chest). `chest_frame.STOOD`.
+- **The pit's edge** counts for the hoist's wheels only (`WHEELS`), its toes may reach a hand's width over. The rear brackets need that.
+- **Unhook at the rear brackets** is in sight only from the hoist's outer side, 1.2 behind and 1.3 out (map of the floor: `chest_frame_hoist_input_test` `beside`).
+- The riser's tongue goes through a hole in band and rib head: `HOLE` in `chest_bands.py`, `RIB_HEAD` in `chest_frame.py`. A new solid over it shuts it.
+- **The crane's trips stand in the manual's order** in `author_chest_build.py`: the crane offers the first one that can go. A `ride_clear` row counts only with
+  hand work after it on its page (both in `test_chest_parts.py`). `ends_clear` looks at the place it is flown to as well.
+- **Aim points of sunk heads** lie in the mouth of the bore (`AIMS`): buried ones say "Can't see from here" from nearly everywhere.
+- The neck cable's way stays open: `test_chest_parts.py` runs it past every fitted piece's own model.
+- Tests: `chest_frame_crane_` (floors), `chest_bands_crane_`, `chest_rail_crane_`, `chest_frame_hoist_` (brackets; `-- --rear` starts behind), `chest_rail_hoist_`,
+  `chest_frame_hand_input_test`, `cue_chest_frame`.
+
 ## From here to the chest on the robot
 **The user's rule (30 Dec):** a section's last step puts the built section onto the robot in place of the block, and not before the section is complete.
-Playable are 493 of the chest's 4,475 pieces (base, cockpit mounts, skeleton up to the backpack rails). Still to come are 641 pages, 3,982 pieces, 640 minutes
+Playable are 535 of the chest's 4,475 pieces (base, cockpit mounts, skeleton up to the front rail). Still to come are 634 pages, 3,940 pieces, 625 minutes
 by the design's count, both of a pair counted (`design/torso/chest/parts/whole.csv`). Steps as in `design/torso/chest/direction.md`, "How it goes together":
 
 | | What, in order | Pages | Pieces |
 | --- | --- | --- | --- |
-| B | Skeleton: band floors to spine covers (slices 4 and 5) | 12 | 114 |
+| B | Skeleton: rib covers to spine covers (slice 5) | 5 | 72 |
 | B | Neck box on the bench, then onto the skeleton (slices 6 and 7) | 17 | 92 |
 | C | Core dock and its power: neck cables with the skeleton down, the dock itself with it up | 38 | 333 |
 | D | Core frame round the core's door, without its corner covers | 22 | 210 |

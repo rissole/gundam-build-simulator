@@ -5,8 +5,10 @@ extends CraneParticipant
 ## sink again under whatever comes in on the way, and stay up under a load. The crane sets the
 ## first piece of a build on them and takes the build off again finished, the shoulder beam in
 ## the straps of the lifting bar (beam_sling.gd).
+## The front rail has no first piece: both its halves come by floor hoist, so it is here from the
+## start, empty (`rack` and `task` are ""). Two builds of one name lie side by side, any other waits.
 ## Numbers, solids and `builds` (build -> its bed here, its rack, the trip that brings its first
-## piece, its names): workshop-layout.json workshop.chest_stands, in this node's frame
+## piece, the one that flies it `over`, its names): workshop-layout.json workshop.chest_stands, in this node's frame
 ## (author_workshop_blockout.py chest_stands()).
 const RigKit = preload("res://scripts/rig_kit.gd")
 const Motion = preload("res://scripts/equipment_motion.gd")
@@ -72,9 +74,18 @@ func setup(workshop: Node3D, layout: Node) -> void:
 static func _vec(at: Array) -> Vector3:return Vector3(at[0],at[1],at[2])
 
 func _at(id: String) -> String:return str(game.model.assemblies.get(id,{}).get("location","")).trim_prefix("support:")
-func _on(id: String) -> bool:return data.builds.has(id) and _at(id) == data.builds[id].bed
+func _on(id: String) -> bool:return data.builds.has(id) and _at(id) == data.builds[id].bed and _begun(game.model,id)
+static func _begun(model: AssemblyModel, id: String) -> bool:return model.assemblies[id].slots.values().any(func(uid):return not str(uid).is_empty())
 func _up() -> bool:return absf(float(data.rise)-height) < AT_STOP
 func _down() -> bool:return height < AT_STOP
+
+## What must leave the stands before `id` can come onto them, as one reason, or "".
+func _taken(id: String) -> String:
+	for other in data.builds:
+		if data.builds[other].name == data.builds[id].name or not _on(other):continue
+		var unfinished := source_error(other)
+		return unfinished if not unfinished.is_empty() else Refusal.crane(CRANE_OFF%data.builds[other].short)
+	return ""
 
 ## Each build lies where the crane's trips say. On the magnets the crane moves it, on the chest it goes with that.
 func _sync() -> void:
@@ -82,11 +93,11 @@ func _sync() -> void:
 
 func _lay(id: String, build: Dictionary) -> void:
 	var at := _at(id)
-	if at not in [build.bed,build.rack]:return
+	if at.is_empty() or at not in [build.bed,build.rack]:return
 	var body: AnimatableBody3D = game.runtime.node(id)
-	var trip: Dictionary = Layout.layout().crane.tasks.get(build.task,{})
+	var trip: Dictionary = Layout.layout().crane.tasks.get(build.over if at == build.bed else build.task,{})
 	if not is_instance_valid(body) or trip.is_empty():return
-	var pose: Transform3D = Layout.authored_pose(trip.receiver_pose if at == build.bed else trip.source_pose)
+	var pose: Transform3D = Layout.authored_pose(trip.source_pose)
 	if body.visible and body.collision_layer == PhysicsLayers.LOOSE_PARTS and body.global_transform.is_equal_approx(pose):return
 	body.visible = true;body.collision_layer = PhysicsLayers.LOOSE_PARTS
 	body.global_transform = pose;body.force_update_transform()
@@ -94,7 +105,14 @@ func _lay(id: String, build: Dictionary) -> void:
 
 # The crane's trips ----------------------------------------------------------
 func start_error(uid: String = "") -> String:
-	return ask("up",RAISE_FIRST) if data.builds.has(uid) and not _on(uid) and not _up() else ""
+	if not data.builds.has(uid) or _on(uid):return ""
+	return ask("up",RAISE_FIRST) if not _up() else _taken(uid)
+## Raised, a build waits for what still lies there.
+func gate_refusal(reason: String, _machines: Array = []) -> String:
+	if reason != RAISE_FIRST or not _up():return reason
+	for id in data.builds:
+		if data.builds[id].rack.is_empty() and not _taken(id).is_empty():return _taken(id)
+	return reason
 func receiving_error(uid: String = "", _destination: String = "") -> String:
 	return start_error(uid) if data.builds.has(uid) else Refusal.WRONG_LOAD
 func seat_holds(_uid: String = "") -> bool:return true
@@ -120,7 +138,7 @@ func command_label(action: String, _task: String = "") -> String:return {"up":"R
 func manual_subject(_objective: Dictionary) -> String:return "Floor stands"
 func manual_state() -> Dictionary:
 	var state := {"raised":_up(),"lowered":_down()}
-	for id in data.builds:state["on_"+id] = _on(id)
+	for id in data.builds:state["on_"+id] = _on(id);state["ready_"+id] = _up() and _taken(id).is_empty()
 	return state
 func manual_effect(objective: Dictionary) -> Dictionary:return {"up":{"raised":true},"down":{"lowered":true}}.get(objective.get("command",""),{})
 
@@ -197,7 +215,7 @@ func capture() -> Dictionary:return {"version":1,"height":height}
 func validate(saved: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
 	if not saved is Dictionary or not saved.get("height") is float and not saved.get("height") is int:return ["Floor stands have no height."]
 	if saved.height < 0 or saved.height > float(data.rise):return ["Floor stands are off their travel."]
-	if candidate != null and data.builds.keys().any(func(id):return candidate.assemblies.get(id,{}).get("location","") == "support:"+str(data.builds[id].bed)) and absf(float(saved.height)-float(data.rise)) > AT_STOP:return ["The shoulder beam lies on sunken floor stands."]
+	if candidate != null and data.builds.keys().any(func(id):return candidate.assemblies.get(id,{}).get("location","") == "support:"+str(data.builds[id].bed) and _begun(candidate,id)) and absf(float(saved.height)-float(data.rise)) > AT_STOP:return ["The shoulder beam lies on sunken floor stands."]
 	return []
 
 func apply(saved: Dictionary) -> void:

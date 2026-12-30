@@ -689,6 +689,31 @@ Review changes
 - Send it down · “Lower the lift: the floor over your head becomes the one you stand on.” → “Lower the chest floor into the pit.”
 - New prompts include “Step clear of the chest base.”, “Look for the part on its shelf.”, “Load the part on the parts trolley.”, “Unhook the ….”, “Unhook the … first.” and “Pump the … clear, or unhook it.” (previously “Pump the … off the floor, or unhook it.”)
 
+## Top frame — 2026-12-30
+
+The ribs are joined over your head: 42 pieces on 11 pages. Two band floors go by crane from rib to rib. Two top bands and the front rail are built on the
+floor stands and flown over. Four lifting brackets hang in one strap from the floor hoist and swing in from the side. Not played.
+
+All items: **Load** "Top frame" (`./play.command -- --stage=chest_frame`).
+
+- [ ] **Go to** TOP FRAME · STEP 1 OF 11, "First band floor": it shows as soon as the stage loads. **Judge:** do you find the two band floors, one on the other at the front of chest rack A?
+- [ ] **Go to** STEP 3 OF 11, "First top band". **Judge:** is it plain that both bands lie on the stands at once, side by side?
+- [ ] **Go to** STEP 5 OF 11, "First band on", on the crane. **Judge:** the platform hangs to the east of the chest for both bands now, not before it. Do you see the ribs the band comes down on?
+- [ ] **Go to** STEP 7 OF 11, "Front brackets". **Judge:** does a bracket in its one strap swing in the way you expect when you turn it?
+- [ ] **Go to** STEP 8 OF 11, "Rear brackets". **Judge:** can you get at "Unhook" without searching? It is out of sight from most places behind the chest.
+- [ ] **Go to** STEP 9 OF 11, "Front rail". **Judge:** do you see that the two halves go in from the two ends of the stands?
+
+New text, to object to in play: stage and chapter "Top frame"; every title and goal of its pages in `game/workshop/tools/chest_frame.py`, `chest_bands.py`
+and `chest_rail.py`, such as "Front brackets", "Swing a lifting bracket into each band from the front with the floor hoist, then screw it from below.";
+crane loads "First band floor", "Second band floor", "First top band", "Second top band", "Front rail"; refusals "Finish the top band" and "Finish
+the front rail" (the stands sent down, or the crane, while it is half built), "Crane the band off" (a rail half brought to the stands while a band
+still lies there).
+
+Changed for every load: of two pieces on the trolley's side rack only the upper one is offered to the hook. The floor hoist's front feet may reach a hand's
+width over the edge of the chest's pit, its wheels may not (before, "Go round the pit" came as soon as a toe was over). STEP 6 "Second band on" has the
+row "Fly clear of the chest lift", because the platform would stand where the hoist comes next. The same row is gone from "Beam on top" in "Shoulder
+beam": that page was done before it was ever asked for.
+
 ## Shoulder beam — 2026-12-30
 
 The chest's shoulder beam: 66 pieces on 13 pages. Its channel goes by crane onto two floor stands that rise from the hall's floor, is built out there,

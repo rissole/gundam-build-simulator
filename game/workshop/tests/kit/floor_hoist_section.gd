@@ -78,7 +78,7 @@ func let_down(done: Callable, most := 900) -> void:
 func hook_on(feet: Vector3) -> void:
 	await aim("hook:",eyes,feet)
 	await driver.tap(KEY_E);await frames(5)
-	expect(hoist.load_uid==uid and hoist.seated and hoist._sling.visible,"one press brings the sling on: %s %s %s %s"%[hoist.action_error("hook:"+uid),hoist.load_uid,game.hud.toast_label.text,shown()])
+	expect(hoist.load_uid==uid and hoist.seated and (hoist._sling.visible or hoist._straps.visible),"one press brings the sling on: %s %s %s %s"%[hoist.action_error("hook:"+uid),hoist.load_uid,game.hud.toast_label.text,shown()])
 
 func unhook(feet: Vector3) -> void:
 	await let_down(func():return hoist._slack()>.05)

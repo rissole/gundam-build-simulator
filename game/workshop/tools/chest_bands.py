@@ -24,8 +24,11 @@ BANDS = [_band("r", "First", 1), _band("l", "Second", -1)]
 # Solids as [x0, x1, y0, y1, z0, z1] in a piece's own frame: an open box over rib head and rib cap, 2 mm clear of both.
 # In the wall towards the cockpit, a slot for each bracket's tongue.
 SLOTS = [[-.565, -.445], [.735, .855]]
+# In the roof, over the rib head, the hole for the front rail's riser.
+HOLE = [-.071, .011, -.936, -.854]
 WALL = [[-.965, SLOTS[0][0]], [SLOTS[0][1], SLOTS[1][0]], [SLOTS[1][1], .965]]
-BAND = [[-.13, .13, .03, .055, -.965, .965], [.107, .13, -.053, .03, -.965, .965], [-.13, .13, -.053, .03, -.965, -.942], [-.13, .13, -.053, .03, .942, .965],
+BAND = [[-.13, .13, .03, .055, -.965, HOLE[2]], [-.13, HOLE[0], .03, .055, HOLE[2], HOLE[3]], [HOLE[1], .13, .03, .055, HOLE[2], HOLE[3]], [-.13, .13, .03, .055, HOLE[3], .965],
+        [.107, .13, -.053, .03, -.965, .965], [-.13, .13, -.053, .03, -.965, -.942], [-.13, .13, -.053, .03, .942, .965],
         [-.13, -.107, -.053, -.026, -.965, .965], [-.13, -.107, .015, .03, -.965, .965], *[[-.13, -.107, -.026, .015, a, b] for a, b in WALL]]
 LUG = [[-.08, 0, -.133, .135, -.09, .09], [0, .08, -.133, -.119, -.09, .09]]
 SOLIDS = {"ch-241-r": BAND, "ch-241-l": [[-b[1], -b[0], *b[2:]] for b in BAND], "ch-242": LUG}
@@ -40,6 +43,9 @@ def builds(chest, ride):
     return {band["id"]: chest_beam.on_stands(chest, ride, dict(band, pieces=pieces(chest, band))) for band in BANDS}
 
 
+CLEAR = [-3.4, 11.36]
+
+
 def cranes(lies, place, seat):
     """Both flights of each band: `lies` its number's place in the rack, `place` the stands' middle, `seat` its place on the chest."""
     out = {}
@@ -52,4 +58,6 @@ def cranes(lies, place, seat):
                  seat=on, seat_rotation=[0, 90, 0], receiver="chest_stands", receiver_support=band["bed"]),
             dict(common, task=band["over"], title=band["title"], owner="chest_base", slot=band["id"], secured=band["over"] + "_set", support=band["bed"], position=on, rotation=[0, 90, 0],
                  seat=seat(band["root"]), seat_rotation=[0, 0, 0], source="chest_stands")]
+    # The platform would stand where the hoist comes with the brackets next.
+    out[BANDS[1]["id"]][1]["clear"] = CLEAR
     return out

@@ -2,7 +2,9 @@
 game's file or in the rest's, in an order that can be followed, on a model of the right size; and the files are current."""
 import csv
 import json
+import math
 import re
+import struct
 import subprocess
 import sys
 import unittest
@@ -24,6 +26,26 @@ OTHER_SIZE = {"CH-605", "CH-879-B", "CH-171", "CH-340", "CH-862-R", "CH-862-L", 
 
 
 def plain(number): return re.sub("-[RL]$", "", number) if re.sub("-[RL]$", "", number) in HANDED else number
+
+
+def cross(a, b): return [a[k - 2] * b[k - 1] - a[k - 1] * b[k - 2] for k in range(3)]
+def dot(a, b): return sum(x * y for x, y in zip(a, b))
+
+
+def turned(q, p):
+    t = [2 * c for c in cross(q[:3], p)]; u = cross(q[:3], t)
+    return [p[k] + q[3] * t[k] + u[k] for k in range(3)]
+
+
+def crossings(faces, p, d=(.5377, .6123, .5796)):
+    """How many faces a line from p goes through: odd inside a closed solid."""
+    count = 0
+    for a, b, c in faces:
+        e, f, s = ([v[k] - a[k] for k in range(3)] for v in (b, c, p)); h = cross(d, f); det = dot(e, h)
+        if abs(det) < 1e-12: continue
+        g = cross(s, e); u, v = dot(s, h) / det, dot(d, g) / det
+        count += 0 <= u and 0 <= v and u + v <= 1 and dot(f, g) / det > 0
+    return count
 
 
 class ChestParts(unittest.TestCase):
@@ -54,7 +76,7 @@ class ChestParts(unittest.TestCase):
                 # A mount's own page shows the whole mount by its base.
                 shown = [base["slots"][slot]["pose_source"] for slot in places]
                 # What was built on the floor stands: every piece of it.
-                whole = {data["assemblies"][ident]["root_slot"]: list(data["assemblies"][ident]["slots"]) for ident in data["stands"]}
+                whole = {base["slots"][ident]["pose_source"]: list(data["assemblies"][ident]["slots"]) for ident in data["stands"]}
                 shown = [piece for slot in shown for piece in whole.get(slot, [slot])]
                 self.assertCountEqual(page["diagram_views"][0]["sources"], shown if index else [base["root_slot"]], page["title"])
             for slot in places:
@@ -77,8 +99,8 @@ class ChestParts(unittest.TestCase):
 
     def test_the_skeleton_goes_on_as_the_design_has_it(self):
         base = json.loads((GAME / "assets/chest/chest-build.json").read_text())["assemblies"]["chest_base"]
-        # The shoulder beam and the top bands are builds of their own, on the floor stands.
-        design = [page for page in self.data["order"] if page["sub"] == "skeleton" and page["slots"] and page["page"] not in ("beam", "bands")]
+        # The shoulder beam, the top bands and the front rail are builds of their own, on the floor stands.
+        design = [page for page in self.data["order"] if page["sub"] == "skeleton" and page["slots"] and page["page"] not in ("beam", "bands", "railbuild")]
         grown = [slot for page in base["manual"] for slot in page["slots"] if slot in {s for p in design for s in p["slots"]}]
         done = [page for page in design if set(page["slots"]) <= set(grown)]
         self.assertEqual(done, design[:len(done)])
@@ -114,18 +136,20 @@ class ChestParts(unittest.TestCase):
         pieces = []
         for ident in data["stands"]:
             whole = data["assemblies"][ident]
-            fitted = [whole["root_slot"]]
+            # The front rail has no first piece: either half goes onto the raised stands.
+            root = whole.get("root_slot")
+            fitted = [root] if root else []
             for page in whole["manual"]:
                 self.assertEqual([slot for action in page["objectives"] for slot in action.get("slots", [])], page["slots"], page["title"])
                 for slot in page["slots"]:
                     self.assertLessEqual(set(whole["slots"][slot]["requires"]), set(fitted), slot)
-                    # Only once its first piece lies on the stands.
-                    self.assertEqual(whole["slots"][slot]["requires_state"], {"machine": "chest_stands", "state": {"on_" + ident: True}}, slot)
+                    # Only once its first piece lies on the stands, or they stand ready for one.
+                    self.assertEqual(whole["slots"][slot]["requires_state"], {"machine": "chest_stands", "state": {("on_" if root else "ready_") + ident: True}}, slot)
                     fitted.append(slot)
             self.assertCountEqual(whole["milestones"]["ready"], fitted)
             self.assertEqual((base["slots"][ident]["assembly"], base["slots"][ident]["milestone"]), (ident, "ready"))
             pieces += fitted
-        self.assertCountEqual(pieces, design["beam"] + design["bands"])
+        self.assertCountEqual(pieces, design["beam"] + design["bands"] + design["railbuild"])
 
     def mount_pieces(self, data):
         """The design's pieces of the four cockpit mounts that go together on the bench, sorted."""
@@ -223,6 +247,55 @@ class ChestParts(unittest.TestCase):
             for unit in page.get("unit", [0]):         # a set's ones may wait for a page done fewer times
                 for wait in page["waits"]: self.assertTrue((page["sub"], wait, min(unit, last[page["sub"], wait])) in done, (page["sub"], page["page"], unit, wait))
             done |= {(page["sub"], page["page"], unit) for unit in page.get("unit", [0])}
+
+    def test_the_hook_is_flown_clear_only_before_more_work(self):
+        """A page is done with its last piece, so a row after that one is never asked for."""
+        for ident, build in json.loads((GAME / "assets/chest/chest-build.json").read_text())["assemblies"].items():
+            for page in build["manual"]:
+                rows = [row.get("command", row["op"]) for row in page["objectives"]]
+                if "ride_clear" in rows: self.assertIn("fit", rows[rows.index("ride_clear"):], (ident, page["title"]))
+
+    def test_the_crane_goes_in_the_manuals_order(self):
+        build = json.loads((GAME / "assets/chest/chest-build.json").read_text()); trips = [crane["task"] for crane in build["cranes"]]; asked = []
+        for chapter in json.loads((GAME / "assets/manual-chapters.json").read_text())["chapters"]:
+            for owner, page in chapter.get("steps", []):
+                if owner not in build["assemblies"]: continue
+                task = build["assemblies"][owner]["manual"][page].get("machine_scope", {}).get("service_crane", {}).get("task", "")
+                if task in trips: asked.append(task)
+        self.assertEqual(trips, list(dict.fromkeys(asked)))
+
+    def test_the_neck_cables_way_stays_open(self):
+        """The cable comes last of all, at the core dock: from the spine header's front hole up the spine and out on top of the beam (dock.py, CH-194)."""
+        way = [(.385, -.765, 12.80), (.37, -.80, 12.845), (.33, -.955, 12.848), (.03, -.955, 12.85), (0, -.955, 12.97), (0, -.955, 14.27), (0, -.90, 14.42), (0, -.90, 14.75)]
+        way = [(x, z, -y) for x, y, z in way]; points = []
+        for a, b in zip(way, way[1:]):
+            long = math.dist(a, b); u = [(q - p) / long for p, q in zip(a, b)]; side = (u[1], -u[0], 0) if abs(u[2]) < .9 else (1, 0, 0)
+            m = math.hypot(*side); side = [c / m for c in side]; up = [u[k - 2] * side[k - 1] - u[k - 1] * side[k - 2] for k in range(3)]
+            for i in range(math.ceil(long / .02)):
+                points += [[p + (q - p) * i * .02 / long + .02 * (math.cos(t) * s + math.sin(t) * w) for p, q, s, w in zip(a, b, side, up)] for t in (0, 1.57, 3.14, 4.71)]
+        build = json.loads((GAME / "assets/chest/chest-build.json").read_text()); crossed, shut = set(), {}
+        files = {model: read(GAME / path.removeprefix("res://")) for model, path in self.data["models"].items()}
+        for uid, source in build["sources"].items():
+            at, q = source["position"], source["quaternion"]
+            near = [p for p in points if math.dist(p, at) < 1.7]
+            if not near: continue
+            data, blob = files[source["model"]]; faces = []
+            node = next(n for n in data["nodes"] if n.get("name") == source["node"])
+            for piece in data["meshes"][node["mesh"]]["primitives"]:
+                rows = []
+                for index, form in ((piece["attributes"]["POSITION"], "3f"), (piece["indices"], None)):
+                    a = data["accessors"][index]; view = data["bufferViews"][a["bufferView"]]; form = "<" + (form or {5121: "B", 5123: "H", 5125: "I"}[a["componentType"]])
+                    start = view.get("byteOffset", 0) + a.get("byteOffset", 0); step = view.get("byteStride", struct.calcsize(form))
+                    rows.append([struct.unpack_from(form, blob, start + i * step) for i in range(a["count"])])
+                faces += [[rows[0][k[0]] for k in rows[1][i:i + 3]] for i in range(0, len(rows[1]), 3)]
+            low, high = ([f(p[k] for face in faces for p in face) for k in range(3)] for f in (min, max))
+            local = [turned([-q[0], -q[1], -q[2], q[3]], [p[k] - at[k] for k in range(3)]) for p in near]
+            local = [p for p in local if all(low[k] <= p[k] <= high[k] for k in range(3))]
+            if local: crossed.add(uid)
+            inside = sum(crossings(faces, p) % 2 for p in local)
+            if inside: shut[uid] = inside
+        self.assertEqual(shut, {}, "these stand in the cable's way")
+        self.assertLessEqual({"CH-202__001", "CH-211__001", "CH-213__001", "CH-213__002", "CH-214__001", "CH-221__001"}, crossed, "it runs through all of these")
 
     def test_what_nobody_lifts_is_marked_for_a_machine(self):
         for name, part in self.kinds.items():

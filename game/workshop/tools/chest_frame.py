@@ -32,12 +32,22 @@ PAGES = {
     # The bands are built on the floor stands (chest_bands.py), a load each.
     "bandpins": [("First band on", [1, 1], "Crane the first top band over its floor and drive the pin behind.", RIGHT, UP),
                  ("Second band on", [1, 1], "Crane the second top band over its floor and drive the pin behind.", [-1, .7, .9], UP)],
+    "brackets": [("Front brackets", [1, 2, 1, 2], "Swing a lifting bracket into each band from the front with the floor hoist, then screw it from below.", [.5, .8, -1], UP),
+                 ("Rear brackets", [1, 2, 1, 2], "Swing the other two in from behind and screw them.", [.5, .8, 1], UP)],
+    # The rail is built on the floor stands (chest_rail.py).
+    "railland": [("Rail on", [1, 2], "Crane the front rail onto both bands and drive its pins.", [.5, .7, -1], UP)],
 }
+# A pull on nothing: the real cable goes through later (skeleton.md, page 18).
+LEFT_OUT = ["cable"]
+# A page with a piece in each corner of the chest: the front first, the right one before the left.
+CORNERS = ["brackets"]
+# The hoist can't stand where such a piece comes out: from where, in the chest's frame.
+STOOD = {"ch-243": lambda at: [0, 0, 1 if at[2] > 0 else -1]}
 # Pages whose two loads each have their own screws: the right one's pieces first.
 SIDED = ["header", "forks", "front", "back", "rails", "floors", "bandpins"]
 # Stage -> (title, its last page, the milestone that page reaches).
 STAGES = {"chest_ribs": ("Ribs and spine", "column", "ribbed"), "chest_beam": ("Shoulder beam", "rails", "beamed"),
-          "chest_frame": ("Top frame", "bandpins", "framed")}
+          "chest_frame": ("Top frame", "railland", "framed")}
 CRANES = {"header_1": ("CH-202__001", "First header half", "chest_header_rack_1"),
           "header_2": ("CH-202__002", "Second header half", "chest_header_rack_2"),
           "rear_fork_1": ("CH-205-R__001", "First rear fork", "chest_fork_rack_1"),
@@ -62,9 +72,13 @@ OVER = {"CH-244__002": {"floor_front": [0, -.005, .296], "floor_rear": [0, -.005
 # The spine foot goes down into the header's trough, 5 mm clear of its walls.
 STRAIGHT = {"CH-211": .6}
 # These stand in aisle 6, where the hoist can't get them by the top: the trolley brings them to it.
-RELAYED = ["ch-201", "ch-204-r", "ch-204-l", "ch-214", "ch-222", "ch-224"]
+RELAYED = ["ch-201", "ch-204-r", "ch-204-l", "ch-214", "ch-222", "ch-224", "ch-243", "ch-251"]
 # Aimed at where they still show: a drift pin's outer end, a rib head's face towards the chest, over the post it plugs into.
-AIMS = {"d-40210": [0, .2, 0], "d-30220": [0, .01, 0], "ch-207-r": [-.10, .075, 0], "ch-207-l": [.10, .075, 0]}
+AIMS = {"d-40210": [0, .2, 0], "d-30220": [0, .01, 0], "ch-207-r": [-.10, .075, 0], "ch-207-l": [.10, .075, 0],
+        # Its head is sunk in the rib cap, seen from below.
+        "h-16100": [0, .022, 0],
+        # Its inner end, flush in the band.
+        "d-20260": [0, -.012, 0]}
 
 # Solids as [x0, x1, y0, y1, z0, z1] in a piece's own frame. A rib leans 0.339 outwards for 1 up: in steps, without the
 # spigots, which stand inside the next piece.
@@ -83,15 +97,18 @@ COLUMN_HEAD = [[-.225, .225, -.14, 0, -.115, .115], [-.184, -.116, 0, .14, -.08,
 # A square tube, open at both ends, with a plate across it for the magnet.
 FRONT_RIB = [[-.13, .13, -.508, .51, -.11, -.081], [-.13, .13, -.508, .51, .081, .11], [-.13, -.101, -.508, .51, -.11, .11], [.101, .13, -.508, .51, -.11, .11],
              [-.10, .10, .33, .355, -.08, .08]]
-RIB_HEAD = [[-.105, .105, .035, .105, -.085, .085]]
+# Round the hole for the front rail's riser.
+RIB_HEAD = [[-.105, -.071, .035, .105, -.085, .085], [.011, .105, .035, .105, -.085, .085], [-.071, .011, .035, .105, .001, .085]]
 RIB_CAP = [[-.13, -.01, -.095, .025, -.04, .13], [-.01, .13, .005, .025, -.09, .13], [-.105, .105, .025, .095, -.09, .105]]
 # A channel, open to the rear, with a hook over the beam at the top.
 RAIL = [[-.12, .12, -.975, .975, -.086, -.058], [-.12, -.095, -.975, .975, -.086, .1475], [.095, .12, -.975, .975, -.086, .1475], [-.095, .095, .947, .975, -.1475, -.086]]
+# Its tongue lies in the band's slot.
+BRACKET = [[-.30, .07, -.07, .07, -.094, .094], [.07, .30, -.06, -.022, -.06, .06]]
 # It lies on a ledge at either end, a block behind each.
 BAND_FLOOR = [[-.104, .104, -.0105, .0125, -.754, .754]]
 SOLIDS = {"ch-201": RIB_FOOT, "ch-202": HEADER, "ch-203": RIB_CHANNEL, "ch-204-r": RIB_KNEE, "ch-205-r": REAR_FORK, "ch-211": SPINE_FOOT, "ch-214": COLUMN_HEAD,
-          "ch-206-r": FRONT_RIB, "ch-206-l": FRONT_RIB, "ch-207-r": RIB_HEAD, "ch-207-l": RIB_HEAD, "ch-226-r": RIB_CAP, "ch-231": RAIL, "ch-244": BAND_FLOOR}
-MIRRORED = {"ch-204-l": "ch-204-r", "ch-205-l": "ch-205-r", "ch-226-l": "ch-226-r"}
+          "ch-206-r": FRONT_RIB, "ch-206-l": FRONT_RIB, "ch-207-r": RIB_HEAD, "ch-226-r": RIB_CAP, "ch-231": RAIL, "ch-243": BRACKET, "ch-244": BAND_FLOOR}
+MIRRORED = {"ch-207-l": "ch-207-r", "ch-204-l": "ch-204-r", "ch-205-l": "ch-205-r", "ch-226-l": "ch-226-r"}
 # Pages whose pieces lie one on the other in their rack: the second waits for the first.
 PILED = ["floors"]
 # Pins that stand up through a crane load: it goes down over them.

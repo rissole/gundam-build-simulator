@@ -142,7 +142,12 @@ ROUTINE = (
     'chest_beam_hoist_input_test',  # Shoulder blocks and neck pad into the beam on its stands, by the floor hoist.
     'chest_beam_back_input_test',  # Both back plates against the beam on the chest, by the floor hoist.
     'chest_beam_rails_input_test',  # Both backpack rails over the beam on the chest, by the floor hoist.
-    'chest_frame_crane_input_test',  # Both band floors from rack A onto the ribs' ledges; the bands onto the stands and over.
+    'chest_frame_crane_input_test',  # Both band floors from rack A onto the ribs' ledges.
+    'chest_bands_crane_input_test',  # Both top bands from the rack onto the raised floor stands, and finished over onto the ribs.
+    'chest_rail_crane_input_test',  # The finished front rail from the floor stands down onto both bands.
+    'chest_frame_hoist_input_test',  # The four lifting brackets in one strap, swung into the bands' slots from before and behind the chest; saved.
+    'chest_rail_hoist_input_test',  # Both front rail halves off the trolley's side rack in two straps, pushed together on the floor stands; saved.
+    'chest_frame_hand_input_test',  # Every lug, riser, pin and screw of the top frame by hand, on the stands and on the chest; saved.
     'chest_beam_hand_input_test',  # Every pin, web, wedge, cap and screw of the shoulder beam by hand, on the stands and on the chest; saved.
     'chest_base_ledges_input_test',  # The chest base's hand-built spine and ledge pages, from the spine nuts to the ledge pins, by real input.
     'chest_base_spine_input_test',  # The chest base's spine blocks and heads flown from the chest rack down over the tie rods, and its front floor, by real input.
@@ -482,6 +487,11 @@ STAGED = {
     'chest_beam_rails_input_test': 'chest_beam',
     'chest_beam_hand_input_test': 'chest_beam',
     'chest_frame_crane_input_test': 'chest_frame',
+    'chest_bands_crane_input_test': 'chest_frame',
+    'chest_rail_crane_input_test': 'chest_frame',
+    'chest_frame_hoist_input_test': 'chest_frame',
+    'chest_rail_hoist_input_test': 'chest_frame',
+    'chest_frame_hand_input_test': 'chest_frame',
     'swap_hands_mount_test': 'chest_mounts',
     "eye_start_test": "head_eye",
     "eye_bench_test": "head_sensors",

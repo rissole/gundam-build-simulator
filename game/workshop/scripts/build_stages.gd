@@ -742,7 +742,8 @@ func _flown_over(id: String) -> String:
 	if not model.assemblies[id].parent.is_empty():return ""
 	stands.apply({"height":float(stands.data.rise)})
 	var bed: String=stands.data.builds[id].bed
-	var error: String=model.transfer_supported_assembly(id,str(model.assemblies[id].location).trim_prefix("support:"),bed)
+	var from: String=str(model.assemblies[id].location).trim_prefix("support:")
+	var error: String="" if from==bed else model.transfer_supported_assembly(id,from,bed)
 	if error.is_empty():
 		_fill(id)
 		error=model.transfer_supported_assembly(id,bed,"crane_rigging")
@@ -762,7 +763,8 @@ func _shoulder_beam() -> String:
 ## The band floors, then what is built on the stands, in the order it goes on.
 func _top_frame() -> String:
 	var stands:=_equipment("chest_stands")
-	for sid in game.runtime.definition("chest_base").milestones.framed:
+	var framed: Array=game.runtime.definition("chest_base").milestones.framed
+	for sid in game.runtime.definition("chest_base").manual.reduce(func(sum,page):return sum+page.slots,[]).filter(func(one):return framed.has(one)):
 		if not stands.data.builds.has(sid):_fill("chest_base",[sid]);continue
 		var error:=_flown_over(sid)
 		if not error.is_empty():return error

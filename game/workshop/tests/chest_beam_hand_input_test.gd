@@ -22,7 +22,7 @@ func run() -> void:
 		await saves("the finished beam on its stands")
 	on = BASE;stand = Vector3.ZERO;await flown()
 	var manual: Array = game.runtime.definition(BASE).manual
-	for page in range(manual.find_custom(func(row):return row.title == "Beam wedges"),manual.size()):
+	for page in range(manual.find_custom(func(row):return row.title == "Beam wedges"),manual.find_custom(func(row):return row.title == "Second backpack rail")+1):
 		if not await by_hand(page):finish(named());return
 	await saves("the chest with its shoulder beam")
 	finish(named())
@@ -53,9 +53,11 @@ func by_hand(page: int) -> bool:
 	var row: Dictionary = game.runtime.definition(on).manual[page]
 	var heavy: Array = row.slots.filter(func(sid):return not game.model.slot_definition(on,sid).get("source_supports",[]).is_empty())
 	expect(heavy.size() < row.slots.size(),row.title+": %d come by machine, %d by hand"%[heavy.size(),row.slots.size()-heavy.size()])
-	if not heavy.is_empty():Staging.fill(game,on,heavy);await frames(6)
 	for sid in row.slots:
-		if not filled(on,sid):await put(on,sid)
+		if not filled(on,sid):
+			# A machine's piece in its turn: the second bracket waits for the first one's screws.
+			if sid in heavy:Staging.fill(game,on,[sid]);await frames(6)
+			else:await put(on,sid)
 		if not filled(on,sid):return false
 	expect(page_done(on,page),row.title+" is done")
 	return page_done(on,page)

@@ -17,6 +17,7 @@ import chest_bands
 import chest_beam
 import chest_frame
 import chest_mounts
+import chest_rail
 import chest_racks
 import hoist_hold
 from author_core_build import CHAPTERS, text
@@ -185,19 +186,19 @@ def mirrored(boxes):
 
 
 SOLIDS = {**{kind: solid(boxes) for kind, boxes in chest_frame.SOLIDS.items()}, **{kind: solid(mirrored(chest_frame.SOLIDS[of])) for kind, of in chest_frame.MIRRORED.items()},
-          **{kind: solid(boxes) for kind, boxes in {**chest_beam.SOLIDS, **chest_bands.SOLIDS}.items()},
+          **{kind: solid(boxes) for kind, boxes in {**chest_beam.SOLIDS, **chest_bands.SOLIDS, **chest_rail.SOLIDS, "ch-252-l": mirrored(chest_rail.RISER)}.items()},
           "ch-101": solid(BEAM), "ch-102": solid(CROSS_BEAM), "ch-103": solid(KEY_BLOCK), "ch-131": solid(SPINE_BLOCK), "ch-132": solid(SPINE_HEAD),
           "ch-113-r": solid(LEG_HEAD), "ch-113-l": solid(mirrored(LEG_HEAD)), "ch-118-r": solid(TRACK_ARM), "ch-118-l": solid(mirrored(TRACK_ARM))}
 # How far over its place a crane part comes down straight, if more than the crane's own half metre: over its rod.
 STRAIGHT = {"CH-131": 1.0, "CH-132": .9, **chest_frame.STRAIGHT}
 
 
-CLEARED = [*chest_frame.CLEARED, chest_beam.BEAM_TASK]
+CLEARED = [*chest_frame.CLEARED, chest_bands.BANDS[1]["over"]]
 # What is built on the floor stands and flown over as one load: its first piece, its name, the trip and the milestone
 # that says it is on, and the page of the design it lands on. Its own pages come before that one.
 WHOLE = {chest_beam.BEAM: dict(root=chest_beam.ROOT, title=chest_beam.TITLE, over=chest_beam.BEAM_TASK, land=chest_beam.LAND, rack=chest_beam.RACK, bed=chest_beam.BED, task=chest_beam.CHANNEL_TASK, name="shoulder beam", short="beam"),
-         **{band["id"]: dict(band, land=chest_bands.LAND) for band in chest_bands.BANDS}}
-ELSEWHERE = [chest_beam.PAGE, chest_bands.PAGE]
+         **{band["id"]: dict(band, land=chest_bands.LAND) for band in chest_bands.BANDS}, chest_rail.RAIL: chest_rail.WHOLE}
+ELSEWHERE = [chest_beam.PAGE, chest_bands.PAGE, chest_rail.PAGE, *chest_frame.LEFT_OUT]
 
 
 def ride(task, command, **extra):
@@ -225,6 +226,8 @@ def split(chest, sub, table):
         rest = [ident for ident, whole in WHOLE.items() if sub == chest_frame.SUB and whole["land"] == page["page"]] + list(page["slots"])
         if sub == chest_frame.SUB and page["page"] in chest_frame.SIDED:
             rest.sort(key=lambda uid: chest["sources"][uid]["position"][0] < 0)
+        if sub == chest_frame.SUB and page["page"] in chest_frame.CORNERS:
+            rest.sort(key=lambda uid: (chest["sources"][uid]["position"][2] > 0, chest["sources"][uid]["position"][0] < 0))
         for title, lots, *view in table[page["page"]]:
             took = []
             for count in lots if isinstance(lots, list) else [lots]:
@@ -245,7 +248,7 @@ def document():
     for ident, whole in WHOLE.items():
         chest["sources"][ident] = chest["sources"][whole["root"]]
         items[ident] = {"kind": ident}
-    whole_pieces = {chest_beam.BEAM: chest_beam.pieces(chest), **{band["id"]: chest_bands.pieces(chest, band) for band in chest_bands.BANDS}}
+    whole_pieces = {chest_beam.BEAM: chest_beam.pieces(chest), **{band["id"]: chest_bands.pieces(chest, band) for band in chest_bands.BANDS}, chest_rail.RAIL: chest_beam.pieces(chest, chest_rail.PAGE)}
     drawn = lambda uids: [piece for uid in uids for piece in whole_pieces.get(uid, [uid])]
     slots, manual, fitted, built, steps = {}, [], [], {}, {}
     pages = {page["page"]: page for page in chest["order"] if page["sub"] == SUB}
@@ -278,12 +281,16 @@ def document():
                 if uid in WHOLE:
                     del slot["accepts"]
                     slot.update(assembly=uid, milestone="ready", label=WHOLE[uid]["title"], pose_source=WHOLE[uid]["root"])
+                    if "frame" in WHOLE[uid]:  # its frame lies between its pieces
+                        slot["child_anchor_slot"] = WHOLE[uid]["root"]
                 if uid in flown and uid != ROOT_UID:
                     slot.update(support_required=True, source_supports=[RIGGING])
                 if kind_of(uid).get("carry") == "trolley":
                     slot.update(support_required=True, source_supports=[TROLLEY])
                 if kind_of(uid).get("carry") == "hoist":
                     slot.update(support_required=True, source_supports=[HOIST], way=chest["ways"][uid][-1])
+                    if kind in chest_frame.STOOD:
+                        slot["stood"] = chest_frame.STOOD[kind](chest["sources"][uid]["position"])
                 if kind in AIMS:
                     slot["target_offset"] = AIMS[kind]
                 if gate:
@@ -349,7 +356,7 @@ def document():
         built[milestone] = [uid for page in chest["order"] if page["sub"] == chest_frame.SUB and page["page"] in pages_to(last)
                             for uid in [ident for ident, whole in WHOLE.items() if whole["land"] == page["page"]] + page["slots"]]
     assert len(built[milestone]) == len(slots) - len(floor) - len(deck)
-    wholes = {chest_beam.BEAM: chest_beam.build(chest, trip), **chest_bands.builds(chest, trip)}
+    wholes = {chest_beam.BEAM: chest_beam.build(chest, trip), **chest_bands.builds(chest, trip), chest_rail.RAIL: chest_rail.build(chest, trip)}
     # A build's own pages come right before the page it goes on with, all of those that land on one page together.
     for land in dict.fromkeys(whole["land"] for whole in WHOLE.values()):
         first = next(i for i, page in enumerate(manual) if any(uid in WHOLE and WHOLE[uid]["land"] == land for uid in page["slots"]))
@@ -379,8 +386,10 @@ def document():
     flights = chest_beam.cranes([lies[0], lies[1]], FLOOR_STANDS, landing(chest_beam.ROOT))
     at = [crane["task"] for crane in cranes].index("front_rib_1")
     cranes[at:at] = flights
-    for flights in chest_bands.cranes(chest_racks.lies, FLOOR_STANDS, landing).values():
+    # Both onto the stands, then both over, as the manual has it.
+    for flights in zip(*chest_bands.cranes(chest_racks.lies, FLOOR_STANDS, landing).values()):
         cranes += flights
+    cranes += chest_rail.cranes(FLOOR_STANDS, [round(a + b, 4) for a, b in zip(chest_rail.MIDDLE, LOWERED)])
     first, parts = CRANES["side_beam_1"][2], {task: load for task, load in CRANES.items() if load[0] != ROOT_UID and load[0] in slots}
     held = {uid: support for uid, _, support in parts.values()}
     return {"version": 1, "about": "Generated by tools/author_chest_build.py from chest-parts.json.",
@@ -391,18 +400,18 @@ def document():
                          TROLLEY: {"parts": [kind for kind in kinds if chest["parts"][kind].get("carry") == "trolley" or kind in RELAYED], "place": "trolley"},
                          HOIST: {"parts": [kind for kind in kinds if chest["parts"][kind].get("carry") == "hoist"]},   # floor_hoist.gd adds the rest
                          first: {"assemblies": [BUILD], "assembly_ids": [BUILD]},
-                         **{whole[support]: {"assemblies": [ident], "assembly_ids": [ident]} for ident, whole in WHOLE.items() for support in ("rack", "bed")},
+                         **{whole[support]: {"assemblies": [ident], "assembly_ids": [ident]} for ident, whole in WHOLE.items() for support in ("rack", "bed") if whole[support]},
                          **{support: {"parts": [items[uid]["kind"]], "item_ids": [uid]} for uid, support in held.items()}},
             "crane_rigging": {"assemblies": [BUILD, *WHOLE], "assembly_ids": [BUILD, *WHOLE], "parts": sorted({items[uid]["kind"] for uid in held}), "item_ids": list(held)},
             "crane_parts": {crane["load_uid"]: {"owner": BUILD, "slot": crane["slot"], "support": crane["support"], "stock_position": crane["position"], "delivery_support": RIGGING} for crane in cranes if crane["slot"] and crane["slot"] != chest_beam.BEAM},
             "cranes": cranes,
             # What the floor stands carry (chest_stands.gd).
-            "stands": {ident: {key: whole[key] for key in ("bed", "rack", "task", "name", "short")} for ident, whole in WHOLE.items()},
+            "stands": {ident: {key: whole[key] for key in ("bed", "rack", "task", "over", "name", "short")} for ident, whole in WHOLE.items()},
             # The crane carries it whole, as it does the chest and the core: a parent, not a bench build.
             "parents": [{"id": BUILD, "definition": BUILD, "label": "Chest base", "base": ROOT_UID, "location": "support:" + first,
                          "home": FLOWN["CH-101"][0][0], "home_rotation_degrees": [0, FLOWN["CH-101"][0][1], 0]},
-                        *[{"id": ident, "definition": ident, "label": whole["title"], "base": whole["root"], "location": "support:" + whole["rack"],
-                           "home": at["position"], "home_rotation_degrees": at["rotation"]} for ident, whole in WHOLE.items() for at in cranes if at["task"] == whole["task"]]]}, steps
+                        *[{"id": ident, "definition": ident, "label": whole["title"], "location": "support:" + (whole["rack"] or whole["bed"]), **({"frame_offset": [-c for c in whole["frame"]]} if "frame" in whole else {"base": whole["root"]}),
+                           "home": at["position"], "home_rotation_degrees": at["rotation"]} for ident, whole in WHOLE.items() for at in cranes if at["task"] == (whole["task"] or whole["over"])]]}, steps
 
 
 def chapters(steps):

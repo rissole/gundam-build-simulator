@@ -85,7 +85,7 @@
     {"id": "chest_beam", "title": "Shoulder beam", "after": ["chest_ribs"],
      "steps": [["chest_beam", 0], ["chest_beam", 1], ["chest_beam", 2], ["chest_beam", 3], ["chest_base", 64], ["chest_base", 65], ["chest_base", 66], ["chest_base", 67], ["chest_base", 68], ["chest_base", 69], ["chest_base", 70], ["chest_base", 71], ["chest_base", 72]]},
     {"id": "chest_frame", "title": "Top frame", "after": ["chest_beam"],
-     "steps": [["chest_base", 73], ["chest_base", 74], ["chest_band_r", 0], ["chest_band_l", 0], ["chest_base", 75], ["chest_base", 76]]},
+     "steps": [["chest_base", 73], ["chest_base", 74], ["chest_band_r", 0], ["chest_band_l", 0], ["chest_base", 75], ["chest_base", 76], ["chest_base", 77], ["chest_base", 78], ["chest_rail", 0], ["chest_rail", 1], ["chest_base", 79]]},
     {"id": "core_shell", "title": "Power core shell", "after": ["chest"],
      "steps": [["power_core", 0], ["power_core", 1], ["power_core", 2]]},
     {"id": "core_coils", "title": "Power core coils", "after": ["chest"],

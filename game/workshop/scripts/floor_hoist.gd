@@ -25,6 +25,8 @@ const VALVE := Vector3(-.21,.48,.48)
 const NEAR := 4.0
 ## What it covers of the floor.
 const ROUND := AABB(Vector3(-.45,0,-.65),Vector3(.90,1,1.26))
+## What its wheels stand on: only its toes reach out over an edge.
+const WHEELS := AABB(Vector3(-.42,0,-.52),Vector3(.84,1,1.05))
 ## Metres behind the bar the pusher stands, how far a brush may push them off that, and the least room.
 const STAND_OFF := .52
 const ARM := .40
@@ -335,6 +337,8 @@ func _look_on_shelves() -> void:
 		for entry in cart.cargo:
 			var uid: String = entry.uids.back()
 			if not _of_kind.has(entry.kind) or laid.has(uid):continue
+			# On the side rack only the uppermost has room over it.
+			if entry.at == "rack" and cart.cargo.any(func(other):return other.at == "rack" and other.cell[0] > entry.cell[0]):continue
 			var at: Transform3D = cart.holders[uid].global_transform*_slung(uid).affine_inverse()
 			if at.basis.y.y >= .999:waiting[uid] = at.orthonormalized()
 	game.model.support_definitions[SUPPORT].out_of_reach = beyond
@@ -344,17 +348,20 @@ func _on_cart(uid: String) -> bool:return _cart() != null and _cart().holders.ha
 ## A part that waits: on its shelf or on the parts trolley.
 func _shown(uid: String) -> Node3D:return _cart().holders[uid] if _on_cart(uid) else _shelf_part(_kind(uid))
 
-## Where the part on the hook lies on the trolley's deck, not yet lifted off it: {"at", "cell"}, or {}.
+## Where the part on the hook lies on the trolley, not yet lifted off it: {"at", "cell"}, or {}.
 func _cart_place() -> Dictionary:
 	var cart := _cart()
 	if cart == null or load_uid.is_empty() or not seated or not _hold.at.is_empty() or not cart.heavy(_kind(load_uid)):return {}
-	var lies: Dictionary = cart.attitude(_kind(load_uid),"top")
+	var at := "rack" if cart.is_long(_kind(load_uid)) else "top"
+	var lies: Dictionary = cart.attitude(_kind(load_uid),at)
 	if lies.is_empty():return {}
 	# As the trolley lays it: by how it is drawn, which may be more than its solid.
 	var middle: Vector3 = cart.to_local(laid[load_uid]*_slung(load_uid)*cart._drawn(game.type_sources[_kind(load_uid)]).box.get_center())
 	var cell := [roundi((middle.x/cart.CELL+cart.CELLS.x-lies.cells.x)/2.0+(middle.x/cart.CELL)/2.0),roundi((middle.z-cart.DECK_Z)/cart.CELL+(cart.CELLS.y-lies.cells.y)/2.0)]
-	var entry := {"at":"top","cell":cell,"kind":_kind(load_uid)}
-	return entry if cart._middle(entry,0).distance_to(middle) < .03 and cart._open("top",Vector2i(cell[0],cell[1]),lies.cells) else {}
+	if at == "rack":cell = [roundi((middle.y-lies.size.y/2-cart.RACK_LOW)/cart.HOLE),0]
+	var entry := {"at":at,"cell":cell,"kind":_kind(load_uid)}
+	if cart._middle(entry,0).distance_to(middle) > .03:return {}
+	return entry if (cart._hole_open(_kind(load_uid),cell[0]) if at == "rack" else cart._open("top",Vector2i(cell[0],cell[1]),lies.cells)) else {}
 
 ## Whether the trolley may not roll: a part on its deck hangs on this hook (parts_trolley.gd).
 func holds_cart() -> String:
@@ -435,6 +442,8 @@ func _hook_entry(uid: String) -> Dictionary:
 		"on_work":true}
 	if fitted:extra.allowed = [game.assembly_node(game.model.top_level(_hold.at[0])),body]
 	elif _on_cart(uid):extra.allowed = [_cart().body,body]
+	# Hooked, it still lies between the trolley's arms.
+	elif uid == load_uid and not _cart_place().is_empty():extra.allowed.append(_cart().body)
 	elif not bodies.has(uid):
 		var bin: Node3D = game.bins[_kind(uid)]
 		extra.merge({"allowed":[bin,body],"on_stock":_kind(uid)},true)
@@ -901,7 +910,7 @@ func _held_by(reason: String) -> bool:
 	return false
 
 func _no_floor(to: Transform3D) -> String:
-	var open: String = game.equipment.get_equipment("chest_lift").pit_error(ROUND,to)
+	var open: String = game.equipment.get_equipment("chest_lift").pit_error(WHEELS,to)
 	return ask("push","Find flat floor") if open.is_empty() else open
 
 func _strain(pose: Transform3D, feet: Vector3) -> Vector2:
@@ -995,7 +1004,9 @@ func _find_place() -> void:
 
 func _placed(owner: String, sid: String, to: Transform3D) -> Dictionary:
 	var out := _out_of(owner,sid)
-	return {"owner":owner,"sid":sid,"to":to,"way":out.normalized(),"far":out.length()}
+	# Where the hoist stands for it, if not at the end of the way in.
+	var stood: Array = game.model.slot_definition(owner,sid).get("stood",[])
+	return {"owner":owner,"sid":sid,"to":to,"way":out.normalized(),"far":out.length(),"stood":out if stood.is_empty() else game.assembly_node(owner).global_basis*_vec(stood)}
 
 func _down() -> bool:return not _place.is_empty() and _place.way.y > .5
 func _along(at: Transform3D) -> float:return (at.origin-_place.to.origin).dot(_place.way)
@@ -1040,13 +1051,15 @@ func _into() -> Array[RID]:
 	# What it lies on touches the part too: the lift's keys come up through both.
 	var lift: Node = game.equipment.get_equipment("chest_lift")
 	if lift != null and build == lift.BASE and lift.start_error("").is_empty():result.append(lift.head.get_rid())
+	var stands: Node = game.equipment.get_equipment("chest_stands")
+	if stands != null and stands.data.builds.has(build):result.append(stands.stands.get_rid())
 	return result
 
 ## The turn a hand gives the hanging part, from the hoist's own: straight to the one with which the hoist stands
 ## outside a level way in, or at work over its place to the one it goes in by; else a quarter.
 func _turned_for() -> float:
 	if not _place.is_empty() and (not _down() or _flat(_place.to.origin-_hang().origin).length() < TURN_BY):
-		var stood := atan2(_place.way.x,_place.way.z) if not _down() else global_rotation.y
+		var stood := atan2(_place.stood.x,_place.stood.z) if not _down() else global_rotation.y
 		var wanted := wrapf(_place.to.basis.get_euler().y-stood,-PI,PI)
 		if absf(wrapf(wanted-_yaw_from,-PI,PI)) > .2:return wanted
 	return wrapf(_yaw_from+PI/2,-PI,PI)

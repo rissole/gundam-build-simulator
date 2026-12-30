@@ -68,9 +68,10 @@
       "band_floor_1",
       "band_floor_2",
       "band_rack_r",
-      "band_r",
       "band_rack_l",
+      "band_r",
       "band_l",
+      "front_rail",
       "core_store",
       "core",
       "wedge_1",
@@ -1978,11 +1979,6 @@
             "radius": 0.4,
             "height": 0.95
           },
-          "clear": [
-            -3.4,
-            3.52,
-            11.36
-          ],
           "lamp_offsets": []
         },
         "front_rib_1": {
@@ -2154,6 +2150,34 @@
           ],
           "offset": 2.884441,
           "deck_y": -2.385,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "clear": [
+            -3.4,
+            2.42,
+            11.36
+          ],
+          "lamp_offsets": []
+        },
+        "front_rail": {
+          "side": [
+            -1.0,
+            0,
+            0.0
+          ],
+          "offset": 2.6,
+          "deck_y": -2.41,
           "boarding_offset": [
             -0.15,
             0.035,
@@ -2410,9 +2434,10 @@
           "chest_band_floor_rack_1",
           "chest_band_floor_rack_2",
           "chest_band_rack_r",
-          "chest_band_bed_r",
           "chest_band_rack_l",
-          "chest_band_bed_l"
+          "chest_band_bed_r",
+          "chest_band_bed_l",
+          "chest_rail_bed"
         ]
       },
       "chest_lift": {
@@ -12590,6 +12615,110 @@
           ]
         ],
         "source_equipment": "chest_stands"
+      },
+      "front_rail": {
+        "title": "Front rail",
+        "payload": "assembly",
+        "load_uid": "chest_rail",
+        "owner": "chest_base",
+        "slot": "chest_rail",
+        "source_support": "chest_rail_bed",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "front_rail_set"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "rail_left": [
+            -1.34,
+            0.08,
+            0
+          ],
+          "rail_right": [
+            1.34,
+            0.08,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -7.1,
+            0.93,
+            15.4
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -7.4,
+            2.64,
+            9.36
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -7.1,
+            0.93,
+            15.4
+          ],
+          [
+            -7.1,
+            5.0,
+            15.4
+          ],
+          [
+            -7.4,
+            5.0,
+            9.36
+          ],
+          [
+            -7.4,
+            3.14,
+            9.36
+          ],
+          [
+            -7.4,
+            2.64,
+            9.36
+          ]
+        ],
+        "source_equipment": "chest_stands"
       }
     },
     "aside": [
@@ -12616,9 +12745,10 @@
       "band_floor_1",
       "band_floor_2",
       "band_rack_r",
-      "band_r",
       "band_rack_l",
-      "band_l"
+      "band_r",
+      "band_l",
+      "front_rail"
     ]
   },
   "foot_carrier": {
@@ -24888,6 +25018,7 @@
           "bed": "chest_stands_bed",
           "rack": "chest_channel_rack",
           "task": "beam_channel",
+          "over": "shoulder_beam",
           "name": "shoulder beam",
           "short": "beam"
         },
@@ -24895,6 +25026,7 @@
           "bed": "chest_band_bed_r",
           "rack": "chest_band_rack_r",
           "task": "band_rack_r",
+          "over": "band_r",
           "name": "top band",
           "short": "band"
         },
@@ -24902,8 +25034,17 @@
           "bed": "chest_band_bed_l",
           "rack": "chest_band_rack_l",
           "task": "band_rack_l",
+          "over": "band_l",
           "name": "top band",
           "short": "band"
+        },
+        "chest_rail": {
+          "bed": "chest_rail_bed",
+          "rack": "",
+          "task": "",
+          "over": "front_rail",
+          "name": "front rail",
+          "short": "rail"
         }
       },
       "pedal": {

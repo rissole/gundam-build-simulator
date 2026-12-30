@@ -2928,6 +2928,71 @@
    "lift": -1.1
   },
   {
+   "id": "frame-bands",
+   "title": "Both top bands finished on the floor stands, side by side",
+   "stage": "chest_frame",
+   "page": "First band on",
+   "row": 0,
+   "feet": [-5.2, 0, 17.3],
+   "look": [-7.1, 0.9, 15.4],
+   "lift": -1.1
+  },
+  {
+   "id": "frame-over",
+   "title": "The first top band on the crane, on its way to its ribs",
+   "stage": "chest_frame",
+   "page": "First band on",
+   "row": 4,
+   "ride": 0,
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "frame-bracket",
+   "title": "A lifting bracket in one strap on the floor hoist, beside its slot in the band",
+   "stage": "chest_frame",
+   "page": "Front brackets",
+   "row": 0,
+   "hoist": {"at": [-6.443, 8.2, 180], "height": 2.65, "load": "CH-243__001", "turned": -90},
+   "feet": [-7.7, 0, 8.3],
+   "look": [-6.4, 2.3, 9.7],
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "frame-halves",
+   "title": "A half of the front rail in two straps, on its way onto the floor stands",
+   "stage": "chest_frame",
+   "page": "Front rail",
+   "row": 1,
+   "hoist": {"at": [-9.95, 15.4, -90], "height": 1.55, "load": "CH-251__002", "turned": 90},
+   "feet": [-8.6, 0, 17.6],
+   "look": [-7.6, 0.95, 15.4],
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "frame-risers",
+   "title": "The front rail in one piece on the floor stands, its risers to come",
+   "stage": "chest_frame",
+   "page": "Rail risers",
+   "row": 0,
+   "feet": [-4.6, 0, 17.4],
+   "look": [-6.7, 0.85, 15.4],
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "frame-chest",
+   "title": "The chest's frame closed on top, the front rail across the way in",
+   "stage": "chest_frame",
+   "page": "Rail on",
+   "row": 7,
+   "feet": [-3.6, 0, 5.6],
+   "look": [-7.2, 1.5, 10.2],
+   "lift": -1.1
+  },
+  {
    "id": "core-shell-bench",
    "title": "Core shell: the heavy module rig as the player comes up to it",
    "stage": "core_shell",
