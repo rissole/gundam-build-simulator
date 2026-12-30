@@ -29,6 +29,8 @@ func run_pages(first: int, last: int) -> void:
 	finish("CHEST_HUB_INPUT")
 
 func tried(command: String) -> bool:
+	if command=="coils":
+		expect(not drive.placement_error(HUB,"CH-485__001").is_empty(),"contact ring waits for the coil sweep")
 	var entries: Array = drive.controls()
 	if entries.is_empty():
 		expect(false,"missing control "+command)
@@ -56,6 +58,8 @@ func tried(command: String) -> bool:
 			await frames(1)
 			if n==1 and command in ["turn","twist","release"]:await reload_stroke()
 		await let_go()
+	if command=="coils":
+		expect(drive.placement_error(HUB,"CH-485__001").is_empty(),"the sweep frees the contact ring")
 	expect(drive._done(command),command+" done "+str(drive.capture())+" "+toast())
 	return drive._done(command)
 
