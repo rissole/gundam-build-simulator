@@ -158,6 +158,10 @@ static func set_mast(workshop: Node, place: Dictionary) -> void:
 		if place.stage=="arm_elbow" and state.job.step<=mast.Elbow.RETURN:state.travel = mast.Cart.END
 	mast.apply(state)
 	var bench = workshop.equipment.get_equipment("hand_bench")
+	if place.stage=="arm_grip" and mast.job.on_glove():
+		var parked: Dictionary = bench.capture()
+		parked.away = 2.3
+		bench.apply(parked)
 	if place.stage in ["arm_palm","arm_fingers","arm_grip"]:return
 	var setup: Dictionary = bench.HOME.duplicate()
 	setup.away = float(place.get("bench_away",2.3))
@@ -276,6 +280,9 @@ func take(place: Dictionary, stage: String) -> void:
 	# Walking sets the eye's height every tick; a painted view has its own.
 	if place.has("eye"):game.set_physics_process(false)
 	aim(place)
+	if stage=="arm_grip":
+		var hand = game.equipment.get_equipment("arm_mast").job
+		if hand.on_glove():hand.raise_glove(1)
 	if place.has("turning"):await turn_work(place.turning)
 	var row := {"stage":stage,"standing":standing(place),"meets":meets(),"held":game.hands.occupant(),"prompt":prompt()}
 	game.hud.visible = place.has("hud")
