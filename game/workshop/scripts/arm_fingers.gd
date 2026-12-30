@@ -69,7 +69,7 @@ func controls() -> Array[Dictionary]:
 	return result
 
 func point(marker: Node) -> void:
-	if offer() and mast.game.target.get("action")=="swap:ram":marker.mark(controls()[1].point)
+	if offer() and mast.game.target.get("action")=="swap:ram":marker.mark(post.global_position)
 	else:super(marker)
 
 func refresh() -> void:
