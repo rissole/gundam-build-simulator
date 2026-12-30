@@ -160,7 +160,7 @@ func path_blocked() -> bool:
 	if not held:return false
 	var feet: Vector3 = mast.game.player.global_position
 	if verb()=="Push":
-		return feet.x>20.23 and feet.x<22.95 and absf(feet.z+3.286)<.82
+		return feet.x>20.23 and feet.x<22.95 and feet.z> -4.32 and feet.z< -2.46
 	if verb()=="Pull":
 		return absf(feet.z+3.476)<.50 and absf(feet.x-23.29)<.74
 	if not supported(current()):return false

@@ -19,7 +19,7 @@ func position_for_fit() -> void:
 	if p.x>22.5:feet = Vector3(22.32,.04,-2.86)
 	elif p.x>20:feet = Vector3(20.07,.04,p.z+.14)
 	if mast.job.book()=="arm_cooler" and mast.job.step==25 and mast.job.held:feet = Vector3(20.07,.04,-2.48)
-	if mast.job.book()=="arm_cooler" and p.x>22:feet = Vector3(21.55,.04,-3.14)
+	if mast.job.book()=="arm_cooler" and p.x>22:feet = Vector3(21.30,.04,-3.48)
 	if mast.job.verb()=="Push":feet = Vector3(21.1 if not mast.job.held else 22.05,.04,-2.34)
 	driver.stage_pose("work",feet)
 	await frames(4)
@@ -28,9 +28,8 @@ func exercise(stage: String, first: int, end: int, saves: Array) -> void:
 	await bench_start(stage,first)
 	var j = mast.job
 	expect(j.ops.size()==j.END,"operation count")
-	print(stage," ",j.dock)
+	if stage=="arm_cooler" and first==32:check_cart(j)
 	while mast.job.step<end:
-		print(mast.job.step," ",mast.guide.cue)
 		if not await fit(mast.job.step in saves):break
 	expect(mast.job.step==end,"end of bench run")
 	game.save.delete(game.save.path)
@@ -69,3 +68,22 @@ func let_go() -> void:
 				var tip: Vector3 = j.fall.to_global(Vector3.DOWN)
 				expect(tip.distance_to(j.harness.to_global(j.CENTRE+Vector3.FORWARD*.49))<.001,"fall follows the four eyes")
 	await super.let_go()
+
+func check_cart(j: Node) -> void:
+	var original: Dictionary = j.capture()
+	var blocked := false
+	var aligned := false
+	for i in 101:
+		j.step = j.places.Push
+		j.stroke = i*.01
+		j.jack_pose()
+		var deck: AABB = j.deck.global_transform*j.deck.get_aabb()
+		var slide: AABB = j.slide.global_transform*j.slide.get_aabb()
+		for node in mast.rig.fixed.get_children():
+			if not node is CollisionShape3D or node.disabled:continue
+			var box: AABB = node.global_transform*node.shape.get_debug_mesh().get_aabb()
+			if box.end.y<=.021:continue # The floor plates carry the wheels.
+			if box.intersects(deck) or box.intersects(slide):blocked = true
+		if i==58:aligned = j.table().origin.distance_to(j.dock.origin+Vector3.LEFT*.6)<.001
+	expect(not blocked and aligned,"cart clears mast and aligns before the 600 mm slide")
+	j.restore(original)

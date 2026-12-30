@@ -2,7 +2,7 @@ extends "res://scripts/arm_oil.gd"
 ## The bundle sits 100 mm towards the wrist until both long ties seat.
 ## Roll the locked cradle into line before advancing the slide 600 mm.
 const END = 48
-const RUN = 1.10
+const RUN = .97
 const SLIDE = .6
 const FAN = Vector3(.85,-4.44,-.025)
 var deck: MeshInstance3D
@@ -68,14 +68,14 @@ func setup(owner_mast: Node) -> void:
 	run_of(88,"Torque",4)
 	assert(ops.size()==END)
 	var base := Shape.new()
-	base.box(Transform3D(Basis.IDENTITY,Vector3(0,.59,0)),Vector3(.74,.096,1.02),"slate")
-	for x in [-.29,.29]:
+	base.box(Transform3D(Basis.IDENTITY,Vector3(0,.59,0)),Vector3(.58,.096,1.02),"slate")
+	for x in [-.226,.226]:
 		for z in [-.42,.42]:
 			base.rod(Vector3(x,.09,z),Vector3(x,.55,z),.032,"steel")
 			base.rod(Vector3(x-.04,.09,z),Vector3(x+.04,.09,z),.09,"rubber")
-	for x in [-.28,.28]:
+	for x in [-.23,.23]:
 		base.rod(Vector3(x,.59,.49),Vector3(x,1.08,.49),.018,"steel")
-	base.rod(Vector3(-.28,1.08,.49),Vector3(.28,1.08,.49),.024,"ochre")
+	base.rod(Vector3(-.23,1.08,.49),Vector3(.23,1.08,.49),.024,"ochre")
 	deck = base.commit(self,"CoolerCart")
 	var cradle_shape := Shape.new()
 	for z in [-.355,-.046]:
@@ -96,7 +96,11 @@ func supported(r: Dictionary) -> bool:return r.index in [0,44]
 
 func table() -> Transform3D:
 	var u := progress(places.Push)
-	return dock.translated(Vector3.LEFT*(RUN*(1-smoothstep(0,.58,u))+SLIDE*(1-smoothstep(.58,1,u))))
+	# Sidestep the mast pedestal before crossing. Square the cart with
+	# the sockets again only once the trailing wheel is past the post.
+	var approach := Vector3.FORWARD*.21*(smoothstep(0,.10,u)-smoothstep(.48,.58,u))
+	var distance := RUN*(1-smoothstep(.10,.48,u))+SLIDE*(1-smoothstep(.58,1,u))
+	return dock.translated(approach+Vector3.LEFT*distance)
 
 func seated(r: Dictionary) -> Transform3D:
 	if r.index>=88:return dock
