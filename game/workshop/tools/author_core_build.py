@@ -188,7 +188,7 @@ def settled(value):
 
 
 def dump(value):
-    return json.dumps(settled(value), ensure_ascii=False, separators=(",", ":"))
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"))
 
 
 def vertices(path, node_name):
@@ -616,7 +616,7 @@ def main():
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     doc = document()
-    files = {OUT: text(doc), CHAPTERS: chapters(doc)}
+    files = {OUT: text(settled(doc)), CHAPTERS: chapters(doc)}
     if args.check:
         stale = [path.name for path, raw in files.items() if not path.exists() or path.read_text() != raw]
         assert not stale, "Regenerate with author_core_build.py: " + ", ".join(stale)
