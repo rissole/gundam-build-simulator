@@ -7,6 +7,7 @@ PAGES = {
     "frame-keys": ("Fit a key across each corner and tighten both screws.", "Tighten", "wrench"),
     "strap": ("Screw the pull strap to the lower rail.", "Screw in", "turn"),
     "vane-rail": ("Set the lower rail, tap in three bushes and fasten the rail.", "Tighten", "wrench"),
+    "vanes": ("Stand each vane on its arm and press the last vane down.", "Press", "press"),
 }
 
 STAGES = [(10, "vanes", "vanes"), (24, "fan", "fan"), (28, "filter", "filter")]
