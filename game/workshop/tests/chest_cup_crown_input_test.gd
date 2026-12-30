@@ -37,7 +37,7 @@ func tighten() -> void:
 	expect(game.manual_control_guidance.objective.get("command")=="tighten","grip lit")
 	driver.click()
 	await frames(1)
-	for n in 16:
+	for n in 26:
 		var event=InputEventMouseMotion.new()
 		event.relative=Vector2.RIGHT.rotated(n*TAU/8)*20
 		game.automation.send(event)
@@ -46,6 +46,9 @@ func tighten() -> void:
 	driver.click(MOUSE_BUTTON_LEFT,false,false)
 	await frames(4)
 	expect(game.model.milestone(CUP,"ready"),"eight tight "+toast())
+	expect(tool.stroke==0.0 and tool.validate(tool.capture()).is_empty(),"extra circles leave no travel")
+	tool.apply({"stroke":.169154})
+	expect(tool.stroke==0.0 and tool.validate(tool.capture()).is_empty(),"restore clears old travel after screw eight")
 
 func aim(label:String, point:Vector3, feet:Vector3) -> void:
 	await super(label,point,feet)

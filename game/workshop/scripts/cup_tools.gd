@@ -67,7 +67,7 @@ func action_error(action: String) -> String:
 	return Copy.new(game,screws.slice(1)).shortage(ID)
 
 func drag(action: String, motion: Vector2, reset := false) -> void:
-	if reset or not action_error(action).is_empty():return
+	if reset or game.model.milestone(ID,"ready") or not action_error(action).is_empty():return
 	# Each turn of the wrench seats another screw. Keep the original
 	# screw as the grip so the hand stays on it across a save.
 	var next := minf(1.0,stroke+motion.length()/280)
@@ -100,5 +100,5 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 	return []
 
 func apply(data: Dictionary) -> void:
-	stroke = data.stroke
+	stroke = 0.0 if game.model.milestone(ID,"ready") else data.stroke
 	_sync()
