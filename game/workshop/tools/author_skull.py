@@ -7,6 +7,7 @@ GRIPS = {
     "211": (.772, 1.64, .04), "212": (.395, 2.11, .04),
     "201": (.22, 1.66, .875), "202": (.568, 1.66, .69),
     "203": (.78, 1.66, .04), "204": (.6, 1.66, -.585),
+    "205": (.24, 1.665, -.71),
 }
 
 
@@ -55,5 +56,8 @@ def dress(page, ids, stock, homes, seat, action, slots, commands, objectives):
             for side in (0, 1):
                 offer(ids[start+side], "Hook the side plate", [.045, .14, 0])
                 fasten(ids[start+2+side:start+8:2])
+    elif page == "front":
+        offer(ids[0], "Press the front plate", [0, .10, -.022])
+        fasten(ids[1:])
     assert sorted(order) == sorted(ids)
     return order
