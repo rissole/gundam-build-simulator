@@ -27,7 +27,7 @@ const KNOWN := {
 ## galleries_needed), so they are clear in their own stages.
 const HIP_GALLERIES := "the hip galleries stand there until the hip is on the gantry; put away by then"
 const KNOWN_HIP := ["core pickup","backpack_store seat","head_right pickup",
-	"head_baseplate_to_fixture seat","head_right_to_fixture seat","head_top_to_fixture seat"]
+	"head_right_to_fixture seat","head_top_to_fixture seat"]
 ## Trips judged only in their own stage: their world never matches the foot
 ## stage's. The right shin's pickup platform hangs over the left spar's rack,
 ## and the left spar has left it by then (crane_ride_right_leg_test). The right
