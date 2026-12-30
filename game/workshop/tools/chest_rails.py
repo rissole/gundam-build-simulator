@@ -134,6 +134,18 @@ def build(chest, slots, manual, steps, built, gate, builds):
             diagram_views=[dict(title=title,sources=rows["rails"]+rows["cam"],context=built["caged"][:34],
                 offsets={},direction=[.4,.6,1],up=[0,1,0],context_padding=.08)]))
     test("The round gauge","Push the gauge from behind. Ease the gauge back where the keys drag and push through.",["push"])
+    # Tighten the four bolts on the nose, then a pair per rail at each cross frame.
+    frames=[sorted(rows["hub"])]
+    for z in (-.48,.52,.99):
+        frames.append([u for u in rows["railin"] if abs(chest["sources"][u]["position"][2]-z)<.04])
+    assert all(len(frame)==4 for frame in frames)
+    commands=[]
+    for n,frame in enumerate(frames):
+        for uid in frame:
+            slots[uid]["gauge_order"]=len(commands)
+            commands.append("tighten_"+str(len(commands)))
+        commands.append("back_"+str(n))
+    test("Tighten by the gauge","Tighten the socket first. Draw the gauge back past each frame and tighten the rail screws.",commands)
     steps[STAGE]=[TITLE,chapter]
     built["railed"]=[s for o,n in chapter if o==BASE for s in manual[n]["slots"]]
     del definitions[BASE]
