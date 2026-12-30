@@ -28,4 +28,4 @@ func plug_test() -> void:
 	expect(m.rows[111].mesh.position.distance_to(m.frame_at().origin)>.28,"rod extends")
 	await travel(240,func():return m.hanging())
 	pace = 1
-	expect(m.hanging() and m.rows[111].mesh.transform.is_equal_approx(m.frame_at()),"back home")
+	expect(m.hanging() and m.rows[111].mesh.transform.is_equal_approx(m.frame_at()),"back home "+str(m.run))

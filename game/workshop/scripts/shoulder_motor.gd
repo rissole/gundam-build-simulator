@@ -43,7 +43,7 @@ static func valid(s: Variant) -> bool:
 	return s.stroke==0 or s.held or s.trial or s.step>0
 
 func capture() -> Dictionary:
-	return {"count":count,"held":held,"stroke":minf(.999999,roundf(stroke*1e6)/1e6),"trial":trial,"run":run,"powered":powered,"copy":copy,"step":step}
+	return {"count":count,"held":held,"stroke":minf(.999999,roundf(stroke*1e6)/1e6),"trial":trial,"run":roundf(run*1e6)/1e6,"powered":powered,"copy":copy,"step":step}
 
 func restore(s: Dictionary) -> void:
 	count = int(s.count)
@@ -216,7 +216,8 @@ func drive() -> void:
 func physics(delta: float) -> void:
 	if powered:
 		run = minf(run+delta*.0725,CYCLE)
-		if run==CYCLE:
+		if CYCLE-run<.0000005:
+			run = CYCLE
 			powered = false
 			refresh()
 		else:drive()
