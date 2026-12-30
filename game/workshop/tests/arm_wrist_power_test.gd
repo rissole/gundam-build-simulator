@@ -25,6 +25,10 @@ func fit(resume: bool) -> bool:
 	await frames(2,false)
 	expect(game.manual_cue_marker.pointed.is_equal_approx(j.DRIVE_STAND),"aisle before the lever")
 	expect(mast.controls().is_empty() and game.target.get("action")!="fit","no blind grip")
+	# The jib column and the low rack leave less than a player width
+	# on the diagonal. Walk around the east end from the coil bench.
+	if not await walk_to(22.08,-2.12):return false
+	if not await walk_to(22.06,-3.48):return false
 	if not await walk_to(j.DRIVE_STAND.x,j.DRIVE_STAND.z):return false
 	await frames(2,false)
 	expect(game.manual_cue_marker.pointed.is_equal_approx(j.entry().point),"lever from side aisle")
