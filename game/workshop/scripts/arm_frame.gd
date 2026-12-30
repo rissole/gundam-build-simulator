@@ -2,7 +2,7 @@ extends "res://scripts/arm_elbow.gd"
 ## The cart table uses the first stop of the existing forearm pump stroke.
 ## Both the frame's bench pose and its later rolling pose share that datum.
 const FRAME_HOME = {"step":0,"held":false,"stroke":0.0,"frame":true}
-const END = 16
+const END = 34
 
 static func frame_valid(state: Dictionary) -> bool:
 	var s = state.job
@@ -46,8 +46,26 @@ func setup(owner_mast: Node) -> void:
 	run_of(28,"Seal",2)
 	run_of(30,"Lower")
 	run_of(31,"Torque",8)
-	for i in range(39,rows.size()):rows[i].mesh.free()
-	rows.resize(39)
+	run_of(39,"Thread",4)
+	run_of(43,"Seal",4)
+	for i in [47,49]:run_of(i,"Thread",2)
+	run_of(51,"Press",4)
+	run_of(55,"Seat")
+	run_of(56,"Draw")
+	run_of(57,"Latch")
+	for i in [58,59]:run_of(i,"Drive")
+	for i in [60,61]:run_of(i,"Crimp")
+	run_of(62,"Plug")
+	run_of(63,"Tighten",2)
+	for i in [65,66]:run_of(i,"Bond")
+	for i in [67,68]:run_of(i,"Press")
+	# Draw the preformed leads from the open wrist and tray ends.
+	rows[56].offset = Vector3.DOWN*.52
+	rows[57].offset = Vector3.FORWARD*.19
+	rows[60].offset = Vector3.DOWN*.08
+	rows[61].offset = Vector3.FORWARD*.08
+	for i in range(69,rows.size()):rows[i].mesh.free()
+	rows.resize(69)
 	assert(ops.size()==END)
 
 func seated(r: Dictionary) -> Transform3D:
@@ -78,7 +96,9 @@ func jack_pose() -> void:
 		mast.build._jog(stock(current())*current().at)
 
 func motion(r: Dictionary, u: float) -> Transform3D:
-	if not supported(r):return hand_motion(r,u)
+	if not supported(r):
+		if ops[step].verb=="Press":u = smoothstep(0,.98,u)
+		return hand_motion(r,u)
 	var t := seated(r)
 	var a := stock(r)
 	var b := t.translated_local(r.offset if ops[step].verb=="Clamp" else Vector3.FORWARD*.23)
