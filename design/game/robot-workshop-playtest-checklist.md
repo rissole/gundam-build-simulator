@@ -249,7 +249,7 @@ Load **Booster cross beams** (`./play.command -- --stage=booster_beams`). The ch
 
 | Go to | New goal | Judge |
 |---|---|---|
-| ☐ As the stage loads | The beams lie on a new two-tier rack on the west side, beside the plate rack. | Do you find the lit beam without looking around for it? |
+| ☐ As the stage loads | The beams lie on a new two-tier rack against the west wall, across the aisle from the chest's rack. | Do you find the lit beam without looking around for it? |
 | ☐ STEP 1 OF 4 · Cross beams | (new) Set each beam in the slots of both side plates and slide it down. | Is pulling the beam down its slots better than one click that drops it in? |
 | ☐ STEP 2 OF 4 · Beam dowels | (new) Tap a dowel into each end of both beams. Drive the four screws down into the joint flange. | Three mallet taps for each of four dowels: right, or too many? |
 | ☐ STEP 3 OF 4 · Fuel pipe | (new) Lay the seal on the fuel plug's stem and push the fuel pipe down over it. | Can you see the pipe go over its seal? |
