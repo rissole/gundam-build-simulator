@@ -213,6 +213,10 @@ func what_the_player_holds() -> void:
 	expect(rope.validate(rope.capture(),null,{"player":[]}).is_empty(),"the rope is left as an unclip leaves it")
 	ride.controls_ui.shut();ride.end_flight();await frames(3)
 
+func _stage_load(id: String, location: String) -> void:
+	if game.model.items.has(id):game.model.set_item_location(id,location)
+	else:game.model.assemblies[id].location = location
+
 ## Stage each authored turning load on its magnets without advancing the
 ## manual. Round-trip the crane while the model still owns the same load.
 func guided_saves() -> void:
@@ -224,7 +228,7 @@ func guided_saves() -> void:
 		crane._select_route(key)
 		var record: Dictionary = crane._record()
 		var location: String = record.location
-		record.location = "support:"+crane.support
+		_stage_load(crane.uid,"support:"+crane.support)
 		crane.station = "source"
 		for i in crane.required_ends:
 			var point: String = crane.POINT_IDS[i]
@@ -243,6 +247,6 @@ func guided_saves() -> void:
 				ride.phase = ""
 				crane.apply(saved)
 				expect(ride.phase=="lift" and is_equal_approx(ride.weight,moment) and ride.load_pose().is_equal_approx(pose),label+" resumes in place, stale "+str(stale))
-		record.location = location
+		_stage_load(crane.uid,location)
 	expect(trips>0,"tested guided trips")
 	crane.apply(parked_state)
