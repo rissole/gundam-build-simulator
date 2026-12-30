@@ -703,7 +703,7 @@ def recommend(content: review_rules.Content, aid: str, index: int, stages: list[
         part = {"Neck cable": "plug", "The first plug": "plug", "Backpack sockets": "sockets",
                 "Shoulder cables": "shoulder", "Front sockets": "front", "Front cables": "runs",
                 "Branches": "branches", "Cockpit coils": "coils"}[page["title"]]
-        extra = {"plug":"pull","front":"far route","branches":"jaws","sockets":"sleeves","shoulder":"across","runs":"plugs"}
+        extra = {"plug":"pull","front":"far route","branches":"jaws knobs","sockets":"sleeves","shoulder":"across","runs":"plugs front_ends"}
         return ROUTINE + " ".join("chest_dock_"+name+"_input_test" for name in [part, *extra.get(part,"").split()])
     if stage == "chest_neck_on":
         by = {"Foot on": "chest_foot_crane_input_test ", "Neck on": "chest_neck_on_crane_input_test "}.get(page.get("title", ""), "")
