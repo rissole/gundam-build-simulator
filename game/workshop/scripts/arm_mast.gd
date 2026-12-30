@@ -9,12 +9,14 @@ var ring: Node
 const Elbow = preload("res://scripts/arm_elbow.gd")
 var job: Node
 
-func start_elbow() -> void:
+const Frame = preload("res://scripts/arm_frame.gd")
+
+func start_elbow(frame := false) -> void:
 	start_ring()
 	var state := capture()
 	state.height = 4.5
 	state.ring.merge({"step":Ring.END,"angle":0.0},true)
-	state.job = Elbow.HOME
+	state.job = Frame.FRAME_HOME if frame else Elbow.HOME
 	apply(state)
 
 func start_ring() -> void:
@@ -366,7 +368,9 @@ static func valid(state: Variant) -> bool:
 	if state.travel<0 or state.travel>Cart.END or state.swap!=floor(state.swap) or state.swap<0 or state.swap>5:return false
 	if state.has("bone") and not Bone.valid(state):return false
 	if state.has("motor") and (not state.has("bone") or state.swap!=2 or not Motor.valid(state.motor)):return false
-	if state.has("job"):return Elbow.valid(state)
+	if state.has("job"):
+		if state.job is Dictionary and state.job.has("frame"):return Frame.frame_valid(state)
+		return Elbow.valid(state)
 	if state.has("ring"):return Ring.valid(state)
 	if state.swap==5:
 		return not state.empty and state.closed and state.phase==1 and Trip.valid(state,Cart.END)
@@ -378,7 +382,7 @@ static func valid(state: Variant) -> bool:
 
 func apply(state: Dictionary) -> void:
 	if cart.grip!=0 or trip.held!="" or kit.held_id()!="":game.desktop_input.release_control()
-	if job!=null and not state.has("job"):
+	if job!=null and (not state.has("job") or (job.book()=="arm_frame")!=state.job.has("frame")):
 		job.free()
 		job = null
 	if ring!=null and not state.has("ring"):
@@ -423,7 +427,7 @@ func apply(state: Dictionary) -> void:
 		ring.restore(state.ring)
 	if state.has("job"):
 		if job==null:
-			job = Elbow.new()
+			job = Frame.new() if state.job.has("frame") else Elbow.new()
 			add_child(job)
 			job.setup(self)
 		job.restore(state.job)

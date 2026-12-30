@@ -1,0 +1,97 @@
+extends "res://scripts/arm_elbow.gd"
+## The cart table uses the first stop of the existing forearm pump stroke.
+## Both the frame's bench pose and its later rolling pose share that datum.
+const FRAME_HOME = {"step":0,"held":false,"stroke":0.0,"frame":true}
+const END = 16
+
+static func frame_valid(state: Dictionary) -> bool:
+	var s = state.job
+	if not s is Dictionary or s.size()!=FRAME_HOME.size() or not s.has_all(FRAME_HOME.keys()) or s.frame!=true:return false
+	if not s.step is float or not is_finite(s.step) or s.step!=floor(s.step) or s.step<0 or s.step>END:return false
+	if not s.held is bool or not s.stroke is float or not is_finite(s.stroke) or s.stroke<0 or s.stroke>=1:return false
+	if (not s.held and s.stroke!=0) or (s.step==END and s.held):return false
+	var finished := state.duplicate()
+	finished.job = {"step":float(RETURN+1),"held":false,"stroke":0.0}
+	return valid(finished)
+
+func capture() -> Dictionary:
+	var data := super.capture()
+	data.frame = true
+	return data
+
+func book() -> String:return "arm_frame"
+func driving() -> bool:return false
+
+func setup(owner_mast: Node) -> void:
+	mast = owner_mast
+	cart = mast.cart
+	guide = mast.guide
+	top_level = true
+	global_transform = Transform3D.IDENTITY
+	read_parts("upper-elbow.json")
+	for r in rows:r.mesh.global_transform = cart.bone.global_transform
+	rows.clear()
+	for i in [2,3]:
+		rows.append({"uid":"fixture"+str(i),"name":guide.NAMES[i],"mesh":guide.pieces[i],
+			"at":guide.CENTRES[i],"offset":Vector3.UP*.18,"page":"inserts","fixture":i})
+		run_of(i-2,"Key")
+	read_parts("forearm-frame.json")
+	run_of(2,"Lower")
+	run_of(3,"Lower")
+	for i in [4,5]:run_of(i,"Thread")
+	for i in [6,7]:run_of(i,"Clamp")
+	for i in [8,16]:run_of(i,"Tighten",8)
+	run_of(24,"Seal",2)
+	for i in [26,27]:run_of(i,"Slide")
+	run_of(28,"Seal",2)
+	run_of(30,"Lower")
+	run_of(31,"Torque",8)
+	for i in range(39,rows.size()):rows[i].mesh.free()
+	rows.resize(39)
+	assert(ops.size()==END)
+
+func seated(r: Dictionary) -> Transform3D:
+	if r.has("fixture"):return mast.trip.table.global_transform
+	if r.at.y> -3:return cart.bone.global_transform
+	return cart.bed.global_transform*mast.trip._bed_frame(0)
+
+func supported(r: Dictionary) -> bool:return r.uid.get_slice("__",0) in ["AR-331","AR-332","AR-333-I","AR-333-O","AR-337"]
+
+func stock(r: Dictionary) -> Transform3D:
+	if r.has("fixture"):return guide.rests[r.fixture]
+	var box: AABB = r.mesh.get_aabb()
+	var b := Basis(Vector3.RIGHT,PI/2)
+	var bounds := Transform3D(b,Vector3.ZERO)*box
+	var p := Vector3(19.35,1.33+bounds.size.y*.5,-1.51)
+	if bounds.size.x<.13:p += Vector3(-.19+.11*(r.slot%4),0,.12-.19*floori(r.slot/4.0))
+	return Transform3D(b,p-bounds.get_center())
+
+func jack_pose() -> void:
+	for pair in mast.ring.pads:
+		pair[0].hide()
+		pair[1].hide()
+	mast.trip._cart_pose(0)
+	cart.fixtures(2+mini(step,2))
+	for i in 2:
+		if step<=i:rows[i].mesh.global_transform = stock(rows[i])
+	if step<ops.size() and supported(current()) and not held:
+		mast.build._jog(stock(current())*current().at)
+
+func motion(r: Dictionary, u: float) -> Transform3D:
+	if not supported(r):return hand_motion(r,u)
+	var t := seated(r)
+	var a := stock(r)
+	var b := t.translated_local(r.offset if ops[step].verb=="Clamp" else Vector3.FORWARD*.23)
+	var high := a.translated(Vector3.UP*(2.02-(a*r.at).y))
+	var across := b.translated(Vector3.UP*(2.02-(b*r.at).y))
+	var pose: Transform3D
+	if u<.2:pose = a.interpolate_with(high,u*5)
+	elif u<.6:pose = high.interpolate_with(across,(u-.2)*2.5)
+	elif u<.8:pose = across.interpolate_with(b,(u-.6)*5)
+	else:pose = b.interpolate_with(t,(u-.8)*5)
+	mast.build._jog(pose*r.at)
+	return pose
+
+func direction() -> Vector2:
+	if ops[step].verb in ["Key","Lower","Seal"]:return Vector2.DOWN
+	return super.direction()

@@ -197,7 +197,7 @@ func _check(data: Variant) -> String:
 		if data.equipment.arm_mast.has("bone"):fresh.arm_mast.bone = Mast.Bone.HOME
 		if data.equipment.arm_mast.has("motor"):fresh.arm_mast.motor = Mast.Motor.HOME
 		if data.equipment.arm_mast.has("ring"):fresh.arm_mast.ring = Mast.Ring.HOME
-		if data.equipment.arm_mast.has("job"):fresh.arm_mast.job = Mast.Elbow.HOME
+		if data.equipment.arm_mast.has("job"):fresh.arm_mast.job = Mast.Frame.FRAME_HOME if data.equipment.arm_mast.job.has("frame") else Mast.Elbow.HOME
 		if not data.equipment.has("hand_bench"):data.equipment.hand_bench = Bench.HOME.duplicate()
 		if not Bench.valid(data.equipment.hand_bench):return "hand bench position"
 		fresh.hand_bench = Bench.HOME

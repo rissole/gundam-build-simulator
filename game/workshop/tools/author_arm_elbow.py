@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from author_bone import casting
 import kit
 import elbow
+import frame
 import lines
 
 
@@ -29,7 +30,7 @@ def export(name, pages, groups):
         if not page["slots"]:
             continue
         family = page["key"].split(".")[0]
-        sub = {"elbow": elbow, "lines": lines}[family].SUB
+        sub = {"elbow": elbow, "lines": lines, "frame": frame}[family].SUB
         parts = [(p, q) for p in sub.pieces if p.page == page["page"] for q in p.placed]
         assert len(parts) == len(page["slots"])
         for uid, (p, q) in zip(page["slots"], parts):
@@ -51,3 +52,5 @@ def export(name, pages, groups):
 
 
 export("upper-elbow.json", slice(90, 98), ["elbow_simple", "elbow_forged", "lines_simple"])
+bpy.ops.wm.read_factory_settings(use_empty=True)
+export("forearm-frame.json", slice(98, 124), ["frame", "frame_simple", "lines_simple"])

@@ -279,6 +279,14 @@
       "you_do": "Jack the lower bone into the roll plate and fit both fixed gears."
     },
     {
+      "id": "arm_frame",
+      "title": "Forearm frame",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Build the forearm on the parked cart."
+    },
+    {
       "id": "arm_mast",
       "title": "Arm mast",
       "group": "arms",

@@ -101,6 +101,16 @@
     {"cues": ["lines.4"], "title": "Isolation contacts", "goal": "Crimp each pair of contacts into the dry passages.", "figure": false},
     {"cues": ["elbow.4"], "title": "Oil changeover", "goal": "Thread both sockets into the manifold. Press in the valves and tighten the screws.", "figure": false},
     {"cues": ["elbow.5"], "title": "Fixed gears", "goal": "Slide each gear onto its pilot with the teeth down. Torque both sets of screws and pull the cart back.", "figure": false}
+  ]}, "arm_frame": {"title": "Forearm frame", "pages": [
+    {"cues": ["inserts"], "title": "Cart inserts", "goal": "Key the V post and heel post into the cart.", "figure": false},
+    {"cues": ["frame.1"], "title": "Eye and heel", "goal": "Lower the forearm eye into the V and the heel onto the pad with the jib.", "figure": false},
+    {"cues": ["frame.2"], "title": "Hose bushes", "goal": "Thread both bushes into the heel from below.", "figure": false},
+    {"cues": ["frame.3"], "title": "Side rails", "goal": "Clamp the rails against the eye and heel.", "figure": false},
+    {"cues": ["frame.4"], "title": "Rail bolts", "goal": "Tighten the eight bolts on each rail in one stroke.", "figure": false},
+    {"cues": ["frame.5"], "title": "Elbow feed and return", "goal": "Grease the heel seals and slide both pipes into the bores.", "figure": false},
+    {"cues": ["frame.6"], "title": "Front packings", "goal": "Press the packings onto the pipe tips.", "figure": false},
+    {"cues": ["frame.7"], "title": "Valve bridge", "goal": "Lower the valve bridge over both pipes.", "figure": false},
+    {"cues": ["frame.8"], "title": "Bridge bolts", "goal": "Torque the bridge bolts to release the sling.", "figure": false}
   ]}, "arm_mast": {"title": "Arm mast", "pages": [
     {"cues": ["dock"], "title": "Upper bone", "goal": "Push the loaded cart to the mast.", "figure": false},
     {"cues": ["jaws"], "title": "Shoulder ball", "goal": "Pull the jaw handle down to lock the ball.", "figure": false},
