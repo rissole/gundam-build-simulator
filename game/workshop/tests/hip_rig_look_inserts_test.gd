@@ -1,5 +1,5 @@
 extends "res://tests/hip_rig_look_test.gd"
-## The hip rig as drawn with each other module's insert on it (chest, core,
+## The hip rig as drawn with each other module's insert on it (chest,
 ## backpack and the head's five): the hip's saddles, columns, jaws and their hoses go with
 ## the hip's insert, every piece still reaches the floor, the insert's rails stand
 ## on drawn seats, and nothing drawn passes through the insert or its module.
@@ -15,10 +15,12 @@ func run() -> void:
 	await _ready_rig()
 	var stages=Stages.new(game);var away:=0
 	game.model.assemblies.pelvis.location="support:pelvis_gantry"
-	for owner in supports.spec.templates:
+	var templates: Array=supports.spec.templates.keys() if supports.spec.templates is Dictionary else supports.spec.templates.duplicate()
+	templates.erase("core")  # hip_rig_look_core_insert_test
+	for owner in templates:
 		if owner!="pelvis":stages._fill(owner)
 		game.runtime.node(owner).global_position=Vector3(-20-4*away,40,26);away+=1
-	for template in supports.spec.templates:
+	for template in templates:
 		if template=="pelvis":continue
 		game.model.assemblies[template].location="support:bulky_fixture"
 		supports.source_release=0.0;supports.template=template;supports._pose()
@@ -28,13 +30,15 @@ func run() -> void:
 		game.runtime.node(template).global_position=Vector3(-20,40,26)
 	_end("HIP_RIG_LOOK_INSERTS")
 
+func _assembly(template: String) -> String:return "power_core" if template=="core" else template
+
 func _insert(template: String) -> void:
 	var groups:=drawn_groups();var ids: Dictionary={}
 	for group in groups:
 		for box in group:ids[box.id]=true
 	expect(not ids.keys().any(func(id):return id.begins_with("jaw_") or id.begins_with("column") or id.begins_with("saddle") or id.begins_with("hose")),"%s: the hip's saddles, columns, jaws and hoses go with its insert"%template)
 	kit_chains("module_supports",[roots[1]],"%s on the rig"%template)
-	var body: Node3D=game.runtime.node(template)
+	var body: Node3D=game.runtime.node(_assembly(template))
 	var robot:=triangles([body],body.global_transform,AABB(Vector3.ONE*-6,Vector3.ONE*12))
 	var module: Dictionary={};into(groups,robot,body.global_transform,"at rest",module)
 	_aside(template,module)

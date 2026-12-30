@@ -27,7 +27,8 @@ const RenderGroup = preload("res://scripts/assembly_render_group.gd")
 const Finish = preload("res://scripts/robot_kit_finish.gd")
 ## A build's own source ids for a core-parts.json piece (core-build.json
 ## "sources"): the wound inner layer, whose own id there is a reel's stock item.
-const ALIASES = {"PC-307__wound":"PC-307__001"}
+const ALIASES = {"PC-307__wound":"PC-307__001","PC-307__wound2":"PC-307__002",
+	"PC-307__wound3":"PC-307__003","PC-307__wound4":"PC-307__004"}
 
 static var _data: Dictionary = {}
 static var _models: Dictionary = {}

@@ -192,19 +192,24 @@ func update() -> void:
 	entries.append_array(asked)
 	var rope = game.equipment.get_equipment("rope_access")
 	if rope!=null and not objective.is_empty():entries.append_array(rope.access_control_entries(objective,objective_owner,machine))
-	for entry in entries:
+	var offers: Array = []
+	if not objective.is_empty():
+		for equipment in game.equipment.all():offers.append_array(equipment.manual_offers(objective,objective_owner))
+	for entry in entries+offers:
 		var node = entry.get("node") as Node3D
 		if not is_instance_valid(node) or not node.is_visible_in_tree():continue
 		# The marker points at one cued control, on screen or not: the aimed one,
 		# else the nearest.
 		if _same(entry,held):in_hand = true
-		places.append({"key":str(entry.get("controller"))+str(entry.get("action","")),"point":entry.get("point",node.global_position),"node":node,"kit":entry.has("kit"),"on_build":entry.get("on_build",""),"action":entry.action,"leads":entry.get("leads",false)})
-		if _same(entry,game.target):aimed = places[-1]
+		# What is only offered glows; the marker leads to what is asked for.
+		var offered: bool = entry in offers
+		if not offered:places.append({"key":str(entry.get("controller"))+str(entry.get("action","")),"point":entry.get("point",node.global_position),"node":node,"kit":entry.has("kit"),"on_build":entry.get("on_build",""),"action":entry.action,"leads":entry.get("leads",false)})
+		if _same(entry,game.target) and not offered:aimed = places[-1]
 		# Keep the grip in asked_entries for the stand's turn search. Until
 		# the hand can take it, point at the work and leave the grip dark.
 		if entry.get("guide_grip",false):
 			if not game.targeting.control_accessible(entry):
-				places[-1].blocked = true
+				if not offered:places[-1].blocked = true
 				continue
 			# The drag chevrons take over from the amber pointer on aim.
 			if _same(entry,game.target):in_hand = true
@@ -241,11 +246,14 @@ func update() -> void:
 		match aim:
 			"place":cue_marker.mark(place.point,spot.box,spot.frame,"control",spot.get("whole",AABB()))
 			"work":stands.mark_work(cue_marker,place.on_build,"control")
+		# Aimed at, and what it moves out of view: the edge arrow leads to that as well.
+		var way: Variant = machine.manual_way() if not aimed.is_empty() and is_instance_valid(machine) and machine.has_method("manual_way") else null
+		if way is Vector3:cue_marker.lead_also(way)
 	for i in outlines.size():
 		if i<eligible.size():
 			var outline = outlines[i]
 			outline.focus(eligible[i])
-			if grip_materials.get(eligible[i])==grip_glow.next_pass:
+			if (outline.copies.is_empty() and eligible[i] is MeshInstance3D) or grip_materials.get(eligible[i])==grip_glow.next_pass:
 				outline.trace_grip(game.camera,Marker.AMBER)
 			elif grip_materials.has(eligible[i]):
 				for copy in outline.copies.values():

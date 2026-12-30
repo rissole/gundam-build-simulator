@@ -133,11 +133,10 @@ func run() -> void:
 	commands["foot_jig"] = preload("res://scripts/foot_jig.gd").MANUAL_COMMANDS
 	commands["joint_restraints"] = preload("res://scripts/passive_joint_restraints.gd").command_ids(layout.restraints)
 	commands["shin_latches"] = preload("res://scripts/shin_latches.gd").MANUAL_COMMANDS
-	commands["chest_lift"] = preload("res://scripts/chest_lift.gd").MANUAL_COMMANDS
-	commands["core_clamps"] = preload("res://scripts/core_clamps.gd").MANUAL_COMMANDS
-	commands["core_saddles"] = preload("res://scripts/core_saddles.gd").MANUAL_COMMANDS
-	commands["coil_winder"] = preload("res://scripts/coil_winder.gd").MANUAL_COMMANDS
+	commands["core_controls"] = preload("res://scripts/core_controls.gd").LABELS.keys()
 	commands["chamber_build"] = preload("res://scripts/chamber_build.gd").LABELS.keys()
+	commands["chamber_valve"] = preload("res://scripts/chamber_valve.gd").LABELS.keys()
+	commands["chamber_frames"] = preload("res://scripts/chamber_frames.gd").LABELS.keys()
 	commands["ring_catch"] = preload("res://scripts/ring_catch.gd").LABELS.keys()
 	commands["pump_drive"] = preload("res://scripts/pump_drive.gd").LABELS.keys()
 	commands["mount_latch"] = preload("res://scripts/mount_latch.gd").LABELS.keys()
@@ -161,6 +160,10 @@ func run() -> void:
 		for operation in receiver_spec.get("operations", []):
 			receiver_commands.append("release:"+str(operation.id))
 		if not receiver_commands.is_empty():commands[receiver_id] = receiver_commands
+	# Any other machine names its commands in its script (equipment_factory.gd has them all).
+	for row in preload("res://scripts/equipment_factory.gd").new(null)._rows:
+		var named: Variant = row.script.get_script_constant_map().get("MANUAL_COMMANDS")
+		if named is Array and not commands.has(row.id):commands[row.id] = named
 	var good = {"title":"Bolt the flange","goal":"Fasten the flange","view":"components","slots":["a","b"],"objectives":[{"op":"fit","slots":["a"]},{"op":"fit","slots":["b"]}]}
 	var good_errors = Objectives.errors(manual_of(good),commands)
 	expect(good_errors.is_empty(),"valid page has no objective errors: "+joined(good_errors))
@@ -182,7 +185,7 @@ func run() -> void:
 	var untasked = {"title":"Deliver","goal":"g","view":"components","slots":[],"objectives":[{"op":"operate","machine":"service_crane","command":"go:receiver"}]}
 	var untasked_errors = Objectives.errors(manual_of(untasked),commands)
 	expect(not untasked_errors.is_empty() and joined(untasked_errors).contains("go:receiver needs a task"),"go:receiver without a task is rejected: "+joined(untasked_errors))
-	var foreign_guard = {"title":"Park","goal":"g","view":"components","slots":[],"machine_scope":{"service_crane":{"task":"core_store"}},"objectives":[{"op":"detach","machine":"service_crane","requires_state":{"machine":"service_crane","task":"core","phase":"arrived"}}]}
+	var foreign_guard = {"title":"Park","goal":"g","view":"components","slots":[],"machine_scope":{"service_crane":{"task":"chest_store"}},"objectives":[{"op":"detach","machine":"service_crane","requires_state":{"machine":"service_crane","task":"core","phase":"arrived"}}]}
 	var foreign_errors = Objectives.errors(manual_of(foreign_guard),commands)
 	expect(joined(foreign_errors).contains("outside the page's crane scope"),"a crane guard on another trip is rejected: "+joined(foreign_errors))
 	var goalless = {"title":"Bolt","view":"components","slots":["a"],"objectives":[{"op":"fit","slots":["a"]}]}
