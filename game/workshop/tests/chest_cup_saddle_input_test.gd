@@ -26,9 +26,28 @@ func flight() -> void:
 	await frames(5)
 	ends_clear([task],JOINT)
 	ways_clear([task],JOINT)
-	if await ride_route(task,17.0):
+	if await ride_route(task,17.0,Vector3.ZERO,0.0,[],[],aloft):
 		expect(crane.secured() and crane.attached_count()==0,"released after four")
 	expect(game.model.integrity_errors().is_empty(),"sound model")
+
+# Neither trip turns in the straps. A stale turn fraction must not
+# reject this save or move the hanging load back to the rack.
+func aloft() -> bool:
+	var pose: Transform3D=ride.load_pose()
+	var saved: Dictionary=game.save.snapshot()
+	var state: Dictionary=saved.equipment.service_crane
+	expect(crane.validate(state).is_empty(),"airborne crane save")
+	state.ride.lift=.37
+	var errors: Array=crane.validate(state)
+	expect(errors.is_empty(),"airborne save accepts stale travel "+str(errors))
+	var path:="user://cup-aloft-%d.json"%OS.get_process_id()
+	expect(RoundTrip.Save.new(game,path).write(saved).is_empty(),"write airborne save")
+	var twin: Node=await RoundTrip.boot_isolated(self,path)
+	var hook: Node=twin.equipment.get_equipment("service_crane")
+	expect(twin.restored_save and hook.task==task and hook.ride.phase=="fly" and hook.ride.load_pose().is_equal_approx(pose),"resume free flight in place")
+	twin.get_parent().free()
+	DirAccess.remove_absolute(path)
+	return true
 
 func on_magnets() -> void:
 	var refusal: String=ride.request("magnets")
@@ -49,6 +68,7 @@ func on_magnets() -> void:
 	expect(crane.secured(),"four screws hold")
 	if task=="socket_saddle":
 		expect(game.equipment.get_equipment("socket_fork").controls().is_empty(),"no turning under the hook")
+	expect(ride.manual_control_entries("ride_release").any(func(entry):return entry.action=="ride:teleport"),"release leads back to the deck")
 	expect((await teleport_to_crane()).is_empty() and ride.rider()!=null,"back aboard")
 	ride.controls_ui.open()
 	await frames(3)
