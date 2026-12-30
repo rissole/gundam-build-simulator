@@ -1,4 +1,4 @@
-"""The thrust frame's playable pages against the registered build (thrust t1 to t6)."""
+"""The thrust frame's playable pages against the registered build (thrust t1 to t7)."""
 from collections import Counter
 import json
 from pathlib import Path
@@ -26,9 +26,9 @@ class ThrustParts(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
 
     def test_every_registered_piece_goes_on_once(self):
-        """Two axles, the fuel plug and the frame on its cart hold the first engine's t1 to t6, none left over."""
+        """Two axles, the fuel plug and the frame on its cart hold the first engine's t1 to t7, none left over."""
         planned = Counter(family(uid) for page in self.reg["order"] if page["sub"] == "thrust" and page["unit"] == 1
-                          and page["page"] in ("t1", "t2", "t3", "t4", "t5", "t6") for uid in page["slots"])
+                          and page["page"] in ("t1", "t2", "t3", "t4", "t5", "t6", "t7") for uid in page["slots"])
         built = Counter()
         for assembly in self.doc["assemblies"].values():
             slots, seen = assembly["slots"], {assembly["root_slot"]}

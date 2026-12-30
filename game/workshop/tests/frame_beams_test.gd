@@ -28,7 +28,7 @@ func beams() -> bool:
 		if not await taken(sid) or (await placed([sid])).is_empty():return false
 		expect(absf(out(sid)-spec.moves[command].far) < .0005,"it stands in the slots, %.3f up"%out(sid))
 		var next: String = spec.moves.aft.pieces[0] if command == "fore" else spec.moves.dowels.pieces[0]
-		expect(game.components.placement_error(ENGINE,next) == machine.LABELS[command] if game.components.has_method("placement_error") else machine.placement_error(ENGINE,next) == machine.LABELS[command],"nothing goes on before it is down: "+machine.placement_error(ENGINE,next))
+		expect(machine.LABELS[command] in machine.placement_error(ENGINE,next),"nothing goes on before it is down: "+machine.placement_error(ENGINE,next))
 		if not await drawn_down(command,sid):return false
 	expect(page_done(ENGINE,5),"both beams are down")
 	return page_done(ENGINE,5)

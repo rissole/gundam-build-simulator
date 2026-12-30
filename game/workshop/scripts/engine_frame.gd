@@ -8,7 +8,7 @@ const RigTarget = preload("res://scripts/rig_target.gd")
 const WayArrows = preload("res://scripts/way_arrows.gd")
 const NutWind = preload("res://scripts/nut_wind.gd")
 const Mallet = preload("res://scripts/mallet.gd")
-const LABELS := {"fore":"Slide the fore beam down","aft":"Slide the aft beam down","dowels":"Tap in the dowels"}
+const LABELS := {"fore":"Slide the front beam down","aft":"Slide the rear beam down","dowels":"Tap in the dowels","pipe":"Push the fuel pipe home","socket":"Screw the rear socket in"}
 const VERBS := {"slide":"Slide down","tap":"Tap","push":"Push","spin":"Screw in"}
 ## A slide's metres a pixel, and the share of the way from which it drops home.
 const SPEED := .0012

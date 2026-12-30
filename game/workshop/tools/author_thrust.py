@@ -13,18 +13,23 @@ import engine_stands
 from author_pump import HERE, ROOT, ASSETS, OUT, text
 from glb_io import refinish, subset
 
-CHAPTERS = [("booster_axles", "Booster axles"), ("booster_frame", "Booster thrust frame")]
+CHAPTERS = [("booster_axles", "Booster axles"), ("booster_frame", "Booster thrust frame"), ("booster_beams", "Booster cross beams")]
 AFTER = "booster_chamber_second"
+# The frame's page its beams begin with: a chapter and a stage of their own.
+BEAMS = 5
 PLUG_STAND = "prep9"
 AXLE_TOP = engine_stands.AXLE_TOP
 # As the chamber's: K.Steel mirrors the dark hall.
 BRIGHT = {n: {"K.Steel": "K.Machined"} for n in ("BP-203", "BP-204", "BP-205", "BP-215", "BP-218")}
 # Screws the chest has brought already: kind and label are its own.
-SHARED = {"h-12040": "H-12040 · M12 × 40 screw", "h-10040": "H-10040 · M10 × 40 screw", "h-06016": "H-06016 · M6 × 16 screw"}
+SHARED = {"h-08025": "H-08025 · M8 × 25 screw", "h-12040": "H-12040 · M12 × 40 screw", "h-10040": "H-10040 · M10 × 40 screw", "h-06016": "H-06016 · M6 × 16 screw"}
+# The player reads front and rear.
+RENAMED = {"BP-208": "Front beam", "BP-209": "Rear beam"}
 # Bought stock modelled since booster-rest.json was written (models/boosters/src/thrust_hardware.py):
 # the part each is described like, and where its lower face lies in the engine. A line goes as soon as
 # its model is in there (asserted in source()).
-STOCK, STOCK_MODEL = {"OR-038": dict(like="OR-037", at=[0, .1775, -.34]),
+STOCK, STOCK_MODEL = {"OR-028": dict(like="OR-037", at=[0, .1035, -.34], box=[.028, .003, .028]),
+                      "OR-038": dict(like="OR-037", at=[0, .1775, -.34]),
                       "R-80": dict(like="R-62", at=[0, .1657, -.34], insertion="R-80__squeezed", box=[.083, .0023, .084]),
                       "OR-552": dict(like="OR-410", at=[0, .168, 0], node="OR-552__flange", box=[.5524, .0032, .5524])}, "boosters_thrust_hardware"
 # In its bench stand the plug's mouth is up and leans 35 degrees to the player, 12 cm below the stand's middle.
@@ -254,6 +259,25 @@ def engine(reg, sources, parts):
                        diagram_views=view("Beam dowels", [*pins, *screws], [*ready, fore, aft], {uid: .34 for uid in screws})))
     manual[-1]["diagram_views"][0]["offsets"].update({uid: out(uid, .14) for uid in pins})
     ready = made["beamed"] = ready+planned
+    seal, pipe, housing, *screws, loom, rear = planned = page(reg, 1, "t7")["slots"]
+    assert [sources[uid]["family"] for uid in planned] == ["OR-028", "BP-219", "BP-223", *["H-08025"]*4, "BP-225", "BP-224"]
+    order = {seal: ready, pipe: [seal], housing: [pipe], **{uid: [housing] for uid in screws}, loom: [housing], rear: [*screws, loom]}
+    for uid, before in order.items():
+        kind = sources[uid]["family"].lower()
+        slots[uid] = dict(accepts=kind, label=SHARED.get(kind) or parts[kind]["title"], pose_source=uid, requires=before)
+        if uid in (pipe, rear):
+            slots[uid]["render"] = "separate"
+    slots[seal].update(target_offset=[.0125, .0015, 0], sight_depth=.03)
+    moves["pipe"] = dict(how="push", pieces=[pipe], name="Fuel pipe", out=[0, -1, 0], far=.045, grip=[0, -.2512, 0], rim=.0165)
+    moves["socket"] = dict(how="spin", pieces=[rear], name="Rear socket", out=[0, 0, 1], far=.012, turns=2.0, grip=[0, 0, .059], rim=.052)
+    manual.append(dict(title="Fuel pipe", goal="Lay the seal on the fuel plug's stem and push the fuel pipe down over it.", slots=[seal, pipe], view="components",
+                       objectives=[fit(seal), fit(pipe), move("pipe")], diagram_views=view("Fuel pipe", [seal, pipe], ready, {seal: .30, pipe: .34})))
+    manual.append(dict(title="Rear socket", goal="Screw the socket housing to the rear beam and hang the upper loom beside it. Screw the rear socket into the housing.",
+                       slots=[housing, *screws, loom, rear], view="components", objectives=[fit(housing), fit(*screws), fit(loom), fit(rear), move("socket")],
+                       diagram_views=view("Rear socket", [housing, *screws, loom, rear], [*ready, seal, pipe], {loom: .34})))
+    manual[-1]["diagram_views"][0].update(direction=[.6, -1, .7])
+    manual[-1]["diagram_views"][0]["offsets"].update({housing: [0, 0, .12], rear: [0, 0, .34], **{uid: [0, 0, .24] for uid in screws}})
+    ready = made["rear"] = ready+planned
     home, turned = engine_stands.on_rack(flange, frame)
     parent = dict(id=name, definition=name, label="Thrust frame", base=flange, location="support:plate_rack_1", home=home, home_rotation_degrees=turned)
     return parent, dict(title="Thrust frame", carry_class="equipment", interaction="components", root_slot=flange, frame_source=flange, render_groups=True,
@@ -264,7 +288,7 @@ def generate():
     reg = json.loads((OUT/"rest/booster-rest.json").read_text())
     files, models, sources, parts, items = {}, {}, {}, {}, []
     keep = defaultdict(dict)
-    pages = [page(reg, 1, name) for name in ("t1", "t2", "t3", "t4", "t5", "t6")]
+    pages = [page(reg, 1, name) for name in ("t1", "t2", "t3", "t4", "t5", "t6", "t7")]
     for uid in (uid for p in pages for uid in p["slots"]):
         s = sources[uid] = source(reg, uid)
         keep[s["model"]][s["node"]] = s["node"]
@@ -277,6 +301,8 @@ def generate():
             continue
         like = STOCK.get(s["family"], {}).get("like")
         parts[kind] = reg["parts"][like.lower() if like else kind]
+        if s["family"] in RENAMED:
+            parts[kind] = dict(parts[kind], short_title=RENAMED[s["family"]], title=f'{s["family"]} · {RENAMED[s["family"]]}')
         if like:
             number = lambda name: "Ø"+name.split("-")[1].lstrip("0")
             parts[kind] = json.loads(json.dumps(parts[kind], ensure_ascii=False).replace(like, s["family"]).replace(number(like), number(s["family"])))
@@ -315,7 +341,7 @@ def generate():
     engine_crane.register(doc)
     files[OUT/"thrust.json"] = text(doc).encode()
     steps = dict(booster_axles=[["booster_axle_1", 0], ["booster_axle_1", 1], ["booster_axle_2", 0], ["booster_axle_2", 1], ["booster_fuel_plug_1", 0]],
-                 booster_frame=[[parent["id"], i] for i in range(len(frame["manual"]))])
+                 booster_frame=[[parent["id"], i] for i in range(BEAMS)], booster_beams=[[parent["id"], i] for i in range(BEAMS, len(frame["manual"]))])
     path = ASSETS/"manual-chapters.json"
     chapters, after = path.read_text(), AFTER
     for name, title in CHAPTERS:

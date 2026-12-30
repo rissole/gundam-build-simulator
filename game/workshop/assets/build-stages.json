@@ -276,6 +276,13 @@
       "you_do": "Crane in the joint flange, fit its plugs and stand both axles on it."
     },
     {
+      "id": "booster_beams",
+      "title": "Booster cross beams",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Slide in both cross beams, then fit the fuel pipe and the rear socket."
+    },
+    {
       "id": "backpack",
       "title": "Backpack delivery",
       "group": "torso",
