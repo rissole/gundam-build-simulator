@@ -96,7 +96,16 @@ func stroke(cmd: String) -> bool:
 				driver.click(MOUSE_BUTTON_LEFT,false,false)
 				await frames(2)
 				var at: Vector3 = machine.controls()[0].point
-				machine.apply(saved)
+				var hook: Transform3D = machine.block.global_transform
+				var slot := preload("res://scripts/workshop_save.gd").new(game,path)
+				var write_error := slot.write(snapshot)
+				# Force the mechanism away from the saved pose before reloading.
+				machine.amount = 0
+				machine.show_motion()
+				var restored := write_error.is_empty() and slot.load_saved()
+				preload("res://scripts/workshop_save.gd").delete(path)
+				expect(restored and machine.block.global_transform.is_equal_approx(hook),"Restore hook "+cmd+" "+write_error)
+				if not restored:return false
 				expect(machine.validate(saved,game.model).is_empty() and machine.controls()[0].point.is_equal_approx(at),"Restore grip "+cmd)
 				if not await sight(at,"action",entries[0].action):
 					expect(false,"Grip again "+cmd)

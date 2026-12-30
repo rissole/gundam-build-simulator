@@ -15,6 +15,10 @@ var trolley: Node3D
 var line: MeshInstance3D
 var clamp: Node3D
 var hub_grab: Node3D
+var fall: MeshInstance3D
+var block: Node3D
+var spreader: Node3D
+var solids := {}
 
 func setup(workshop: Node) -> void:
 	equipment_id = "head_hoist"
@@ -50,9 +54,17 @@ func _unpack() -> void:
 			node.mesh = Core.mesh(uid)
 			bench.add_child(node)
 			loose[uid] = node
+			if cmd!="take_747":
+				var col := CollisionShape3D.new()
+				col.shape = node.mesh.create_trimesh_shape()
+				bench.add_child(col)
+				solids[uid] = col
 		if loose.has(uid):
 			loose[uid].visible = show_piece
 			if show_piece:loose[uid].transform = pose(uid)
+			if solids.has(uid):
+				solids[uid].disabled = not show_piece
+				solids[uid].transform = pose(uid)
 
 	_rig()
 
@@ -90,16 +102,27 @@ func _build_bench() -> void:
 	builder.begin(clamp,"HeadClamp")
 	builder.box("beam",Vector3.ZERO,Vector3(1.53,.06,.065),"moving","host")
 	for side in [-1,1]:
-		builder.box("jaw"+str(side),Vector3(.75*side,-.74,0),Vector3(.036,1.42,.05),"metal","beam")
-		builder.box("shoe"+str(side),Vector3(.735*side,-1.43,0),Vector3(.055,.06,.075),"grip","jaw"+str(side))
+		builder.box("jaw"+str(side),Vector3(.75*side,-M.DROP*.5,0),Vector3(.06,M.DROP,.10),"metal","beam")
 	builder.finish()
-	# A second, sliding pickup hangs inside the turning yoke until the
-	# hub rests on the bench and the plate can descend.
 	hub_grab = Node3D.new()
 	bench.add_child(hub_grab)
 	builder.begin(hub_grab,"HubGrab")
+	builder.box("mandrel",Vector3.ZERO,Vector3(.316,.06,.04),"moving","host")
+	builder.finish()
+	fall = MeshInstance3D.new()
+	fall.mesh = wire
+	bench.add_child(fall)
+	block = Node3D.new()
+	bench.add_child(block)
+	builder.begin(block,"Hook")
+	builder.box("block",Vector3(0,.09,0),Vector3(.10,.16,.06),"moving","host")
+	builder.finish()
+	spreader = Node3D.new()
+	bench.add_child(spreader)
+	builder.begin(spreader,"Spreader")
+	builder.box("bar",Vector3.ZERO,Vector3(.055,.048,.54),"moving","host")
 	for side in [-1,1]:
-		builder.box("finger"+str(side),Vector3(side*.48,0,0),Vector3(.54,.055,.08),"metal","host")
+		builder.box("link"+str(side),Vector3(0,-M.GATE_DROP*.5,.205*side),Vector3(.03,M.GATE_DROP,.045),"metal","bar")
 	builder.finish()
 	_block(M.BENCH+Vector3(0,-.375,.05),Vector3(1.78,.75,1.30))
 
@@ -113,23 +136,30 @@ func _block(at: Vector3, size: Vector3) -> void:
 
 func _rig() -> void:
 	var cmd := pending()
-	var point := Vector3(2.34,2.2,.045)
+	var point := Vector3(2.31,2.07,.045)
 	hub_grab.visible = not made.has("take_501")
-	if hub_grab.visible:hub_grab.position = pose(strokes.take_501.load).origin
+	fall.visible = hub_grab.visible
 	clamp.visible = not made.has("turn_base")
+	spreader.visible = cmd in ["lower_left","lower_right"]
 	if clamp.visible:
-		var centre := M.base(.35*_stroke("tip")+.65*_stroke("turn_base"))*M.BASE_CENTRE
-		if not made.has("take_502"):centre.y += .43*(1-_stroke("take_502"))
-		point = centre+Vector3.UP*1.43
-		clamp.position = point
-	elif cmd in ["lower_left","lower_right"]:
-		var centre := M.RIGHT_CENTRE
-		if cmd=="lower_left":centre.x *= -1
-		centre.y = 1.46
-		point = M.gate(amount)*centre
-	trolley.position = Vector3(point.x,2.385,point.z)
-	line.scale.y = maxf(.001,trolley.position.y-point.y)
-	line.position.y = -line.scale.y*.5
+		var roll := .35*_stroke("tip")+.65*_stroke("turn_base")
+		var plate := _stroke("take_502")
+		point = M.pick(roll,plate,made.has("take_501"))
+		clamp.position = M.base(roll)*M.BASE_CENTRE+Vector3.UP*(M.DROP+.43*(1-plate))
+		if hub_grab.visible:
+			hub_grab.position = pose(strokes.take_501.load).origin
+			var end := M.base(0)*M.HUB_CENTRE+Vector3.UP*.16*(1-_stroke("take_501"))
+			fall.position = Vector3(end.x,(end.y+point.y)*.5,end.z)
+			fall.scale.y = point.y-end.y
+	elif spreader.visible:
+		var left := cmd=="lower_left"
+		point = M.gate_pick(left,amount)
+		spreader.position = point
+		spreader.rotation.y = atan2(.135,.85)*(1 if left else -1)
+	block.position = point
+	trolley.position = Vector3(point.x,2.385,.045)
+	line.scale.y = trolley.position.y-point.y-.17
+	line.position = Vector3(0,-line.scale.y*.5,point.z-.045)
 
 func pending() -> String:
 	for cmd in strokes:
@@ -225,6 +255,8 @@ func controls() -> Array[Dictionary]:
 	# The tub origin is inside the closed box. Use the front rim,
 	# visible both above the bench and from below during the lift.
 	var point := node.global_position
+	if cmd=="take_501":point = node.to_global(Vector3(0,0,.22))
+	if cmd in ["tip","turn_base","take_502"]:point = node.to_global(Vector3(0,0,.56))
 	if cmd=="shelf":point = node.to_global(Vector3(.013,.108,-.1975))
 	# The formed lead surrounds empty space. Grab the jacket just
 	# behind the socket nut, including when regripping in mid-air.
@@ -240,17 +272,7 @@ func controls() -> Array[Dictionary]:
 func action_error(action: String) -> String:
 	if not _on_stand() or action!=pending()+":"+ID:return "Fit the head parts"
 	if game.model.hands_occupied():return Refusal.HANDS_FULL
-	if pending() in ["draw","shelf"]:
-		var at: Vector3 = bench.to_local(game.player.global_position)
-		var area := Rect2(-.56,-.30,2.4,2.0) if pending()=="draw" else Rect2(-.31,-1.5,2.26,2.2)
-		if area.grow(.26).has_point(Vector2(at.x,at.z)) and at.y<1.6:return Refusal.STEP_BACK
-	if pending() in ["take_501","take_502","tip","turn_base","lower_left","lower_right"]:
-		var feet: Vector3 = bench.to_local(game.player.global_position)
-		# The turning plate sweeps farther than its flat edges. Keep
-		# the player's 260 mm capsule outside that whole swept volume.
-		var path := Rect2(-.81,-.62,3.26,1.33)
-		if pending() in ["take_501","take_502","tip"]:path = Rect2(.86,-.62,1.59,1.33)
-		if path.grow(.26).has_point(Vector2(feet.x,feet.z)) and feet.y<1.8:return Refusal.STEP_BACK
+	if M.blocked(pending(),bench.to_local(game.player.global_position)):return Refusal.STEP_BACK
 	return ""
 
 func placement_error(owner: String, sid: String) -> String:

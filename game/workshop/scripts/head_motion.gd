@@ -75,3 +75,43 @@ static func slack(t: float) -> float:
 static func flex(p: Vector3, pull: float) -> Vector3:
 	if p.y>.70:p.x -= pull*clampf((p.x+.49)/.135,0,1)
 	return p
+
+const HUB_CENTRE := Vector3(-.000003,.138416,.005968)
+const PLATE_CENTRE := Vector3(-.000239,.014953,.053707)
+const DROP := 1.14
+const GATE_DROP := .205
+
+static func gate_centre(left: bool) -> Vector3:
+	return RIGHT_CENTRE*Vector3(-1 if left else 1,1,1)
+
+# A cross slide trims the pick point above the trunnions. The inner
+# fall carries the hub through the plate bore until it touches the deck.
+static func pick(roll: float, plate: float, hub_down: bool) -> Vector3:
+	var load := base(roll)
+	var axis := load*BASE_CENTRE + Vector3.UP*.43*(1-plate)
+	var point := axis + Vector3.UP*DROP
+	if plate<1:
+		var centre := PLATE_CENTRE if hub_down else (PLATE_CENTRE*331+HUB_CENTRE*121)/452
+		var trim := load.basis*(centre-BASE_CENTRE)
+		point += Vector3(trim.x,0,trim.z)
+	return point
+
+static func gate_pick(left: bool, t: float) -> Vector3:
+	var p := gate_centre(left)
+	p.y = 1.46+GATE_DROP
+	return gate(t)*p
+
+# The entire stroke, including both cheeks of the turning clamp. The
+# guard is checked again on every motion event, even on reversal.
+const TRAVERSE := Rect2(-.82,-.62,3.29,1.34)
+const AT_BENCH := Rect2(.85,-.62,1.62,1.34)
+
+static func blocked(cmd: String, feet: Vector3) -> bool:
+	var area := TRAVERSE
+	match cmd:
+		"take_501","take_502","tip":area = AT_BENCH
+		"turn_base","lower_left","lower_right":pass
+		"draw":area = Rect2(-.56,-.30,2.4,2.0)
+		"shelf":area = Rect2(-.31,-1.5,2.26,2.2)
+		_:return false
+	return feet.y<2.9 and area.grow(.26).has_point(Vector2(feet.x,feet.z))

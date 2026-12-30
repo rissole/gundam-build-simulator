@@ -8,6 +8,8 @@ func _initialize() -> void:
 	var gate_gap := INF
 	var box_gap := INF
 	var drift := 0.0
+	var centred := true
+	var guarded := true
 	var plate := AABB(Vector3(-.72,0,-.50),Vector3(1.44,.03,1.12))
 	var tub := AABB(Vector3(-.29,.74,-.035),Vector3(.58,.28,.68))
 	for tick in 201:
@@ -15,13 +17,24 @@ func _initialize() -> void:
 		var pose := M.base(t)
 		var centre := pose*M.BASE_CENTRE
 		if t<=.50:drift = maxf(drift,absf(centre.z-M.BASE_CENTRE.z))
+		var pick := M.pick(t,1,true)
+		centred = centred and (pick-centre).is_equal_approx(Vector3.UP*M.DROP)
+		for left in [true,false]:
+			var mass := M.gate(t)*M.gate_centre(left)
+			var hook := M.gate_pick(left,t)
+			centred = centred and hook.y>mass.y and absf(hook.x-mass.x)<.00001 and absf(hook.z-mass.z)<.00001
+			guarded = guarded and M.blocked("lower_left" if left else "lower_right",mass)
 		var bounds := pose*plate
+		for corner in 8:
+			guarded = guarded and M.blocked("turn_base",bounds.get_endpoint(corner))
 		floor_gap = minf(floor_gap,bounds.position.y)
 		if t>=.5 and t<=.8:pilot_gap = minf(pilot_gap,bounds.position.y-.18)
 		if t>=.25 and t<=.75:gate_gap = minf(gate_gap,M.gate(t).origin.y+.015-.220)
 		var enclosure := M.box(t)*tub
 		if enclosure.end.x>.55 and enclosure.position.x<.81:
 			box_gap = minf(box_gap,-.42-enclosure.end.z)
+	expect(centred,"Hook follows each centre through roll, traverse and descent")
+	expect(guarded and M.blocked("lower_left",Vector3(-1.07,-.75,0)) and not M.blocked("turn_base",Vector3(0,-.75,-1.0)),"The guard covers the load and a standing capsule, leaving the front aisle free")
 	expect(drift<.00001 and floor_gap>-.00001,"The plate rolls about its centre above the bench")
 	expect(pilot_gap>.119 and gate_gap>.094,"The pilot clears the plate and the hub clears both pins")
 	expect(box_gap>.35,"The box crosses in front of the right gate")
