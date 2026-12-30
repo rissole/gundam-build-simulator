@@ -10,6 +10,7 @@ GRIPS = {
     "205": (.24, 1.665, -.71),
     "103": (1.052, .72, .045),
     "102": (.98, 1.13, .045),
+    "101": (1.022, 1.37, .045),
 }
 
 
@@ -78,12 +79,13 @@ def dress(page, ids, stock, homes, seat, action, slots, commands, objectives):
         action("crest_stud", "Wind in the crest stud", "HD-231")
         commands["crest_stud"]["contact"] = uid
         slots[uid].update(stroke="crest_stud", travel=[0, .008088, -.028887], turns=2)
-    elif page == "low":
+    elif page in ("low", "top"):
         for side in (0, 1):
             uid = ids[side]
             offer(uid, "Lower the guard", [.002, .064, -.006])
             screws = ids[2+side::2]
-            commands[slots[uid]["stroke"]].update(pick=[1.04*(-1 if side else 1), .78, .045], release=screws[1])
+            commands[slots[uid]["stroke"]].update(pick=[(1.04 if page == "low" else .999)*(-1 if side else 1),
+                                                      .78 if page == "low" else 1.53, .045], release=screws[1])
             fasten(screws)
     elif page == "mid":
         for side in (0, 1):
@@ -93,5 +95,6 @@ def dress(page, ids, stock, homes, seat, action, slots, commands, objectives):
             fasten(studs)
             commands[slots[uid]["stroke"]].update(pick=[.978*(-1 if side else 1), 1.18, .045],
                                                   release=studs[1], lock=slots[studs[1]]["stroke"])
+
     assert sorted(order) == sorted(ids)
     return order
