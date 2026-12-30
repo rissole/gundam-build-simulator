@@ -14,6 +14,7 @@ PAGES = {
     "link": ("Connect the motor arm and the three vane arms with the bar. Push in each pin and split pin.", "Push", "press"),
     "try-vanes": ("Pull the vane open and push back to close all three.", "Pull", "vanes"),
     "plate-runs": ("Bolt the filter runs to the fan plate.", "Tighten", "wrench"),
+    "catches": ("Fit each nose and spring, then wind in the cap.", "Wind", "turn"),
 }
 
 STAGES = [(10, "vanes", "vanes"), (24, "fan", "fan"), (28, "filter", "filter")]
