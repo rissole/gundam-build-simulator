@@ -159,3 +159,16 @@ func apply(data: Dictionary) -> void:
 	stroke = data.stroke
 	running = data.running
 	_show()
+
+## With the ring fixed the sun makes 1+66/18 turns per carrier turn.
+## The motor housing already follows the carrier.
+func joint_turn(angle: float, released: bool) -> void:
+	for mesh in game.runtime.node(ID).get_children():
+		var sid := str(mesh.get_meta("slot_id",""))
+		if not mesh is MeshInstance3D or not game.runtime.mounted_poses.has(ID+"."+sid):continue
+		var seat := _pose(sid)
+		var part := sid.get_slice("__",0)
+		if part in ROTATES:seat = seat.rotated(Vector3.RIGHT,angle*66/18)
+		if released and part in ["CH-490","CH-497"]:seat.origin += Vector3(0,.5,.866)*.006
+		if released and part=="CH-493":seat.origin.x += .0015
+		mesh.transform = seat

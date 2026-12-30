@@ -825,10 +825,10 @@ def floor_hoist():
     foot = lambda up: dict(normal=[0, up, 0], eyes=[[.016, up * .04, .083], [.016, up * .04, .243]])
     plate = lambda up: dict(normal=[0, up, 0], eyes=[[-.197, up * .22, 0], [.187, up * .22, 0]])
     # The two eyes on the drum stand on opposite sides of the annulus. The
-    # long plates hang by their solid cheeks, the window between them.
+    # long plates hang by the solid bridge behind the window.
     loads = {"ch-816": dict(normal=[-1,0,0], eyes=[[-.06,-.242,0],[-.06,.242,0]]),
-             "ch-802-r": dict(normal=[-1,0,0], eyes=[[-.0125,0,-.46],[-.0125,0,.46]]),
-             "ch-802-l": dict(normal=[1,0,0], eyes=[[.0125,0,-.46],[.0125,0,.46]]),
+             "ch-802-r": dict(normal=[-1,0,0], eyes=[[-.0125,-.18,0],[-.0125,.18,0]]),
+             "ch-802-l": dict(normal=[1,0,0], eyes=[[.0125,-.18,0],[.0125,.18,0]]),
              "ch-222": dict(normal=[0, 0, 1], eyes=[[.005, -.17, .19], [.005, .17, .19]]),
              "ch-107": foot(1) | dict(copies={"CH-107__002": foot(-1)}),
              "ch-111": dict(normal=[0, 1, 0], eyes=[[0, .475, 0]], pin=.085),

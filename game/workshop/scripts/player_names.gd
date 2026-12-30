@@ -14,7 +14,7 @@ const EQUIPMENT = {
 	"left_shelf":"lift shelf","right_shelf":"lift shelf","service_crane":"crane","foot_carrier":"foot rig",
 	"joint_restraints":"joint brace","workshop_access":"gantry","mobile_platform":"mobile platform",
 	"rope_access":"rope rig","work_stands":"workbench stand","hip_rig":"hip rig","sole_pallets":"sole pallet","knee_ram":"knee ram","shin_latches":"harness clamp","line_couplings":"pipe coupling","parts_trolley":"parts trolley","chest_lift":"chest lift","chest_stands":"floor stands","floor_hoist":"floor hoist",
-	"coil_winder":"coil winder","engine_crank":"hand knob","band_handle":"clamp handle","pump_drive":"booster pump","ring_catch":"ring catch","hub_drive":"shoulder motor","mount_latch":"cockpit mount","chamber_build":"booster chamber","chamber_frames":"crane frame","chamber_valve":"valve disc",
+	"coil_winder":"coil winder","engine_crank":"hand knob","band_handle":"clamp handle","pump_drive":"booster pump","ring_catch":"ring catch","socket_fork":"socket stand","hub_drive":"shoulder motor","mount_latch":"cockpit mount","chamber_build":"booster chamber","chamber_frames":"crane frame","chamber_valve":"valve disc",
 	"core_clamps":"lid clamps","core_saddles":"heavy module rig",
 }
 ## Scenery by the first word its id contains; order matters ("gantry_jaw" is gantry).

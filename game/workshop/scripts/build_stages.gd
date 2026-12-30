@@ -218,6 +218,9 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,model.milestone("chest_base",BASE_BUILT[stage]),"Finish the chest's ribs and spine.")
 			_need(errors,_equipment("chest_lift").manual_state().get("lowered",false),"Lower the chest lift.")
 			_location(errors,"chest_beam","support:chest_channel_rack")
+		"chest_turn":
+			_location(errors,"chest_hub_motor","station:prep4")
+			_need(errors,_equipment("hub_drive").manual_proves({"owner":"chest_hub_motor","turned":"power"}),"Run the shoulder motor")
 		"core_shell":
 			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
 			_need(errors,model.assemblies.power_core.location=="loose" and model.assemblies.power_core.history.is_empty(),"Put the narrow keel rail back on its shelf.")
@@ -323,6 +326,7 @@ func complete(stage: String) -> String:
 		"chest_ribs":return _chest_grown("ribbed")
 		"chest_beam":return _shoulder_beam()
 		"chest_hub_motor":return _shoulder_motor()
+		"chest_turn":return _shoulder_joint()
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()
 		"core":return _core()
@@ -764,7 +768,7 @@ func _pass_base_over() -> String:
 	lift.apply(state)
 	return ""
 
-## Later stages leave D free, as for the other bench work.
+## Leave the tested motor on D until the stand takes it.
 func _shoulder_motor() -> String:
 	var id := "chest_hub_motor"
 	var drive := _equipment("hub_drive")
@@ -777,7 +781,23 @@ func _shoulder_motor() -> String:
 				_observe(drive,row.command)
 				drive.work(id,row.command)
 	if not drive.manual_proves({"owner":id,"turned":"power"}):return "Run the shoulder motor"
-	return game.model.station_to_support(id,"prep4","hub_passed")
+	return ""
+
+func _shoulder_joint() -> String:
+	var id := "chest_turn"
+	var stand := _equipment("socket_fork")
+	for page in game.runtime.definition(id).manual:
+		for row in page.objectives:
+			if row.op=="seat":
+				var error := _mount_cylinder("chest_hub_motor",id,"motor")
+				if not error.is_empty():return error
+			elif row.op=="operate":
+				_observe(stand,row.command)
+				if row.has("slots"):_fill(id,row.slots)
+				stand.work(id,row.command)
+			else:_fill(id,row.slots)
+	if not game.model.milestone(id,"ready"):return "Lock the shoulder joint"
+	return game.model.transfer_supported_assembly(id,"turn_stand","turn_passed")
 
 ## The core's shell, as far as it is built by hand, on the heavy module rig.
 func _core_shell() -> String:

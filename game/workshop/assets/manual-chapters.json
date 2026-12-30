@@ -86,6 +86,8 @@
      "steps": [["chest_beam", 0], ["chest_beam", 1], ["chest_beam", 2], ["chest_beam", 3], ["chest_base", 64], ["chest_base", 65], ["chest_base", 66], ["chest_base", 67], ["chest_base", 68], ["chest_base", 69], ["chest_base", 70], ["chest_base", 71], ["chest_base", 72]]},
     {"id": "chest_hub_motor", "title": "Shoulder motor", "after": ["chest_beam"],
      "steps": [["chest_hub_motor", 0], ["chest_hub_motor", 1], ["chest_hub_motor", 2], ["chest_hub_motor", 3], ["chest_hub_motor", 4], ["chest_hub_motor", 5], ["chest_hub_motor", 6], ["chest_hub_motor", 7], ["chest_hub_motor", 8], ["chest_hub_motor", 9]]},
+    {"id": "chest_turn", "title": "Shoulder joint", "after": ["chest_hub_motor"],
+     "steps": [["chest_turn", 0], ["chest_turn", 1], ["chest_turn", 2], ["chest_turn", 3], ["chest_turn", 4], ["chest_turn", 5], ["chest_turn", 6], ["chest_turn", 7], ["chest_turn", 8], ["chest_turn", 9], ["chest_turn", 10], ["chest_turn", 11], ["chest_turn", 12], ["chest_turn", 13], ["chest_turn", 14], ["chest_turn", 15], ["chest_turn", 16]]},
     {"id": "core_shell", "title": "Power core shell", "after": ["chest"],
      "steps": [["power_core", 0], ["power_core", 1], ["power_core", 2]]},
     {"id": "core_coils", "title": "Power core coils", "after": ["chest"],
