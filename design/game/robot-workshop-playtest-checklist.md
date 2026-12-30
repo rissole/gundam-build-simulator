@@ -6749,3 +6749,10 @@ Load **Wrist rams** (`./play.command -- --stage=arm_wrist_rams`). Chapter **Wris
 - [ ] STEP 38 OF 41 · Upper pivots. Can you see both supports release after the second pivot?
 
 New [picker title and summary](../../game/workshop/assets/build-stages.json), 41 [titles and goals](../../game/workshop/assets/manual-chapters.json), part names from the ledger, Wrist ram, Finished ram and actions Take, Grip, Hook, Lay, Thread, Wrap, Stretch, Slide, Pull, Push, Fit, Index, Torque, Press, Tip, Tap, Hang, Rack, Hoist, Close, Check, Turn and Swap. Obstructions use Path blocked. Wrist flange and neck goals changed “Torque” to “Tighten” for the shared wording check. The wrench action stays Torque.
+
+### AL9 · Palm
+
+Load **Palm** (`./play.command -- --stage=arm_palm`). New text includes the Palm goals in manual-chapters.json, the stage description, parts list names and Hook, Push, Lift, Lower, Slide, Clamp, Tap, Turn, Torque, Snap, Press and Plug.
+
+- Palm, STEP 8 OF 12, Knuckle blocks. Can you choose a pocket and tell where the handle changes from turning to pushing?
+- Palm, STEP 12 OF 12, Wrist wire. Can you see the six sockets from the open back?

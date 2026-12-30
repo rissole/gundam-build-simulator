@@ -343,6 +343,14 @@
       "you_do": "Build the rams and pin both eyes to the forks."
     },
     {
+      "id": "arm_palm",
+      "title": "Palm",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Build the palm on the locked wrist."
+    },
+    {
       "id": "arm_mast",
       "title": "Arm mast",
       "group": "arms",

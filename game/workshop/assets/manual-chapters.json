@@ -314,6 +314,19 @@
     {"cues": ["wramRear.19"], "title": "Tray ports", "goal": "Thread the rear swivels into the valve tray.", "figure": false},
     {"cues": ["swivel"], "title": "Rear swivels", "goal": "Turn the rear swivel tails clear.", "figure": false},
     {"cues": ["wramOuter.19"], "title": "Tray ports", "goal": "Thread the outer swivels into the valve tray.", "figure": false}
+  ]}, "arm_palm": {"title": "Palm", "pages": [
+    {"cues": ["palm.1"], "title": "Wrist plate", "goal": "Push the wrist plate over the feed and tighten the eight screws.", "figure": false},
+    {"cues": ["palm.2"], "title": "Heel post", "goal": "Lift the heel post and tighten the screws from below.", "figure": false},
+    {"cues": ["palm.3"], "title": "Thumb post", "goal": "Lower the thumb post and slide in the slanted bracket.", "figure": false},
+    {"cues": ["palm.4"], "title": "Grip liner", "goal": "Clamp the grip liner between the posts.", "figure": false},
+    {"cues": ["palm.5"], "title": "Palm pads", "goal": "Tap each palm pad onto the studs.", "figure": false},
+    {"cues": ["palm.6"], "title": "Knuckle rails", "goal": "Push both rails against the posts.", "figure": false},
+    {"cues": ["palm.7"], "title": "Rail screws", "goal": "Tighten the recessed rail screws.", "figure": false},
+    {"cues": ["palm.8"], "title": "Knuckle blocks", "goal": "Turn each handle and push the block home.", "figure": false},
+    {"cues": ["palm.9"], "title": "Block screws", "goal": "Wind in the block screws in opposite pairs.", "figure": false},
+    {"cues": ["palm.10"], "title": "Socket bar", "goal": "Slide the socket bar in from the open back.", "figure": false},
+    {"cues": ["palm.11"], "title": "Copper strips", "goal": "Drop the strips into the grooves and snap on the cap.", "figure": false},
+    {"cues": ["palm.12"], "title": "Wrist wire", "goal": "Press in the sockets and connect the wrist wire.", "figure": false}
   ]}, "arm_mast": {"title": "Arm mast", "pages": [
     {"cues": ["dock"], "title": "Upper bone", "goal": "Push the loaded cart to the mast.", "figure": false},
     {"cues": ["jaws"], "title": "Shoulder ball", "goal": "Pull the jaw handle down to lock the ball.", "figure": false},

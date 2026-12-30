@@ -97,6 +97,7 @@ ROUTINE = (
     'arm_cooler_test',
     'arm_matrix_test',
     'arm_fan_test',
+    'arm_palm_test',
     'arm_wrist_rams_test',
     'arm_wrist_swap_test',
     'arm_wrist_pivots_test',
