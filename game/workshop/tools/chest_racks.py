@@ -15,6 +15,8 @@ from functools import lru_cache
 
 import chest_storage
 
+# Keep the platform hanger 20 mm above the floor on these two low pickups.
+NECK_RISE = {"CH-354": .08, "CH-355": .07}
 BED = .28          # the underside of what lies on bearers
 LOW_BED = .20      # of the tall rail halves, on rubber on the skid itself: the hoist lifts them by the top
 GROUP = .12        # between two numbers
@@ -205,7 +207,7 @@ def rack_b2():
         wide = max(turned(n, t)[0] for n, t in [(front, ALONG if front == "CH-354" else AS_BUILT)] + [(b, AS_BUILT if b == "CH-127" else ALONG) for b in behind])
         x = at + wide / 2
         w, h, d = turned(front, ALONG if front == "CH-354" else AS_BUILT)
-        out.append(place(front, "chest_rack_b2", "front", [[x, BED, z0 + d / 2]], ALONG if front == "CH-354" else AS_BUILT, "bearers", bearers=bearers))
+        out.append(place(front, "chest_rack_b2", "front", [[x, BED + NECK_RISE[front], z0 + d / 2]], ALONG if front == "CH-354" else AS_BUILT, "bearers", bearers=bearers))
         z = z0 + d + PIECE
         for number in behind:
             turn = AS_BUILT if number == "CH-127" else ALONG

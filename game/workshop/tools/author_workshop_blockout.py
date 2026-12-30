@@ -2374,7 +2374,10 @@ def chest_base_tasks(layout, data, park):
         lowest = min(at[2 if spec["rotation"][0] else 1] * (-1 if spec["rotation"][2] else 1) for at in spec["points"].values())
         low = lowest-.05 if lowest < 0 else min(.05,lowest+.03)
         if "sling" in spec:low = spec["sling"]-1.5  # its bar and straps, under the hook's own clearance
-        layout["crane"]["ride"]["routes"][key] = dict(side=side,offset=offset,deck_y=r(.07-source[1]-low-1.5),boarding_offset=wait,
+        # Keep the original drop for the raised rack pickups. The foot turns
+        # in straps over fixed trestles, so shorten its drop by 50 mm instead.
+        rise = chest_racks.NECK_RISE.get(spec["load_uid"].split("__")[0], .05 if key == "neck_foot" else 0)
+        layout["crane"]["ride"]["routes"][key] = dict(side=side,offset=offset,deck_y=r(.07+rise-source[1]-low-1.5),boarding_offset=wait,
             pickup_capture=dict(radius=.6,height=1.1),landing_capture=dict(radius=.4,height=r(straight+.35)))
         if "rolled" in spec:layout["crane"]["ride"]["routes"][key]["lift_through"] = 2
         if spec.get("held"):layout["crane"]["ride"]["routes"][key]["seat_holds"] = False  # the crane holds it until it is fastened

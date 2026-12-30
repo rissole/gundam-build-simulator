@@ -289,6 +289,14 @@ func check_crane(key: String) -> void:
 	pad.collision_layer=PhysicsLayers.WORLD
 	ride.phase="dock"
 	var pickup: Transform3D=crane._station_beam("source",false)
+	if key in ["top_plate","neck_flange","neck_foot"]:
+		# The visible posts extend below the deck collision box.
+		var frame_at_pickup: Transform3D=ride._deck_transform(pickup)*ride.root.global_transform.affine_inverse()
+		for post in ride.root.get_node("Hanger/Header").get_children():
+			var pose: Transform3D=frame_at_pickup*post.global_transform
+			var bottom:=INF
+			for vertex in post.mesh.get_faces():bottom=minf(bottom,(pose*vertex).y)
+			expect(bottom>=.020-1e-6,"%s %s pickup clearance %.4f m"%[key,post.name,bottom])
 	sweep("pickup","platform",_raised(pickup),pickup)
 	ride.phase="approach"
 	var landing: Transform3D=crane._load_beam(ride.landing())
@@ -343,10 +351,15 @@ func check_hoist(owner: String, sid: String, title: String) -> void:
 	var approach:=seat.translated(side)
 	var reach: float=hoist._reach(uid)
 	var high: float=minf(way.y,hoist.data.hook[1]-reach-home.origin.y)
+	# As in the petal input cases, pump above the previous 370 mm petal
+	# before rolling in from the east. Probe the full descent from there.
+	if owner=="chest_cup":
+		high=minf(.43,hoist.data.hook[1]-reach-home.origin.y)
+		expect(high>.42,label+" can rise above the fitted petals")
 	var entry:=home.translated(side+Vector3.UP*high)
 	hoist.height=entry.origin.y+reach
 	roll_paths("way in",approach,entry)
-	var count:=maxi(1,ceili(way.length()/.04))
+	var count:=maxi(1,ceili(maxf(way.length(),high)/.04))
 	var reverse: Array[Transform3D]=[]
 	var angle:=0.0
 	if swung:

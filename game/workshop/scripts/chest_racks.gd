@@ -104,7 +104,8 @@ func _bed(rack: Dictionary, place: Dictionary, bearers: Dictionary) -> void:
 	# What stands on a shoulder hangs so far down between its two bearers.
 	var under: float = place.stock.map(func(at):return at[1]).min()+float(place.get("hangs",0.0))
 	# On the low bed the rubber is on the skid itself: its bearers lie level with the rails, between them.
-	var deep: float = minf(BEARER if place.bed == "bearers" else BEARER-.02,under-PAD-TOP)
+	# The two raised neck bearers still rest on the rails.
+	var deep: float = under-PAD-TOP if place.bed == "bearers" else minf(BEARER-.02,under-PAD-TOP)
 	if deep < .001:
 		deep = DEEP-.008
 		if place.facing == "front":z0 = rack.bounds[2]+RAIL;z1 = float(rack.rail_z)-RAIL/2
