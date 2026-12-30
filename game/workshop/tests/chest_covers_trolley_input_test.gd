@@ -1,6 +1,6 @@
 extends "res://tests/chest_ribs_trolley_input_test.gd"
-## What the parts trolley brings to close the chest, by real input: a cover over each backpack rail from behind, and both
-## plates of the spine's column. The rest is supplied.
+## What the parts trolley brings to close the chest, by real input: a cover over each backpack rail, from behind. The rest is
+## supplied.
 
 func run() -> void:
 	# Somebody in a part's way: chest_ribs_trolley_input_test.
@@ -20,12 +20,14 @@ func run() -> void:
 		expect(page_done(BASE,page),manual[page].title+" is done")
 	finish("CHEST_COVERS_TROLLEY_INPUT")
 
-## Behind the rails, and behind and before the column.
-func places(sid: String) -> Vector3:
-	var at: Vector3 = game.components.slot_point(BASE,sid)
-	return Vector3(at.x,0,at.z+(1.0 if game.model.slot_definition(BASE,sid).pose_source != "CH-272__002" else -1.0))
+## Behind the rails, where it has the room.
+func places(sid: String) -> Vector3:return clear_of(game.components.slot_point(BASE,sid)*Vector3(1,0,1),Vector3.BACK)
 
-## Round the place itself, on the hall's floor behind the chest and on its own floor before the column.
+func clear_of(at: Vector3, side: Vector3) -> Vector3:
+	var free: Array = [1.0,1.05,.95,1.1,1.2].filter(func(out):return trolley._depth(Transform3D(Basis.IDENTITY,at+side*out),others()) <= .005)
+	return at+side*(1.0 if free.is_empty() else free[0])
+
+## Round the place itself, on the hall's floor behind the chest.
 func floors(point: Vector3) -> Array:
 	var found: Array = []
 	for out in [1.2,1.5,1.8]:

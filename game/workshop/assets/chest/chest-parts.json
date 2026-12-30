@@ -183,7 +183,7 @@
 "ch-261":{"family":"CH-261","variant":"chest","title":"CH-261 · Lifting post","short_title":"Lifting post","finish":"machined steel","carry_class":"equipment","carry":"crane","kg":52.0,"collision_shapes":[{"type":"box","position":[0.0,0.0,0.0],"size":[0.16,0.73,0.16]}]},
 "ch-262":{"family":"CH-262","variant":"chest","title":"CH-262 · Slotted nut","short_title":"Slotted nut","finish":"ochre","carry_class":"pocket","carry":"pocket","kg":0.21,"collision_shapes":[{"type":"box","position":[0.0,0.0,0.0],"size":[0.05056,0.029,0.05056]}]},
 "p-06070":{"family":"P-06070","variant":"chest","title":"P-06070 · Ø6 × 70 split pin","short_title":"Ø6 × 70 split pin","finish":"machined steel","carry_class":"pocket","carry":"pocket","kg":0.014,"collision_shapes":[{"type":"box","position":[-0.00641,0.0,0.0],"size":[0.08282,0.01056,0.00915]}]},
-"ch-272":{"family":"CH-272","variant":"chest","title":"CH-272 · Column plate","short_title":"Column plate","finish":"dark steel","carry_class":"equipment","carry":"trolley","kg":45.0,"collision_shapes":[{"type":"box","position":[0.0,0.0,0.0],"size":[0.26,1.23,0.025]}]},
+"ch-272":{"family":"CH-272","variant":"chest","title":"CH-272 · Column plate","short_title":"Column plate","finish":"dark steel","carry_class":"two_hand","carry":"two-hand","kg":45.0,"collision_shapes":[{"type":"box","position":[0.0,0.0,0.0],"size":[0.26,1.23,0.025]}]},
 "ch-273":{"family":"CH-273","variant":"chest","title":"CH-273 · Header lid","short_title":"Header lid","finish":"dark steel","carry_class":"two_hand","carry":"two-hand","kg":31.0,"collision_shapes":[{"type":"box","position":[0.0,0.0,0.0],"size":[1.07,0.02,0.28]}]}},
 "items":[
 {"instance_id":"CH-101__001","source_id":"CH-101__001","part_id":"CH-101","kind":"ch-101"},
