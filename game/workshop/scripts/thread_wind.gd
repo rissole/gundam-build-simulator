@@ -67,16 +67,25 @@ func _open(key: String) -> bool:
 
 ## Where it is taken hold of: on the side towards the player, as low as they see it; from below, as near as they see it.
 func _spot(key: String) -> Vector3:
-	var allowed: Array = [game.assembly_node(game.model.top_level(places[key].owner))]
-	var spots: Array = range(HOLDS).map(func(n):return _on(key,float(n)/(HOLDS-1))) if _up(key) > 0.0 else ROUND.map(func(turned):return _on(key,0.0,turned))
-	for spot in spots:
-		if game.targeting.can_see(spot,allowed):return spot
-	return spots[0]
+	var eye: Vector3 = game.camera.global_position
+	var seen: Variant = _hold_from(eye,key)
+	return seen if seen != null else _holds(eye,key)[0]
 
-func _on(key: String, along: float, turned := 0.0) -> Vector3:
+func _holds(eye: Vector3, key: String) -> Array:
+	return range(HOLDS).map(func(n):return _on(key,float(n)/(HOLDS-1),0.0,eye)) if _up(key) > 0.0 else ROUND.map(func(turned):return _on(key,0.0,turned,eye))
+
+## The first hold an eye there sees, or null.
+func _hold_from(eye: Vector3, key: String) -> Variant:
+	var allowed: Array = [game.assembly_node(game.model.top_level(places[key].owner))]
+	for spot in _holds(eye,key):
+		if game.targeting.can_see(spot,allowed,false,.065,eye):return spot
+	return null
+func _shows(eye: Vector3, key: String) -> bool:return _hold_from(eye,key) != null
+
+func _on(key: String, along: float, turned := 0.0, eye: Vector3 = game.camera.global_position) -> Vector3:
 	var at: Transform3D = game.runtime.node(places[key].owner).global_transform*_pose(key)
 	var middle: Vector3 = at*Vector3(0,lerpf(places[key].spec.at[0],places[key].spec.at[1],along),0)
-	return middle+(game.camera.global_position-middle).slide(at.basis.y.normalized()).normalized().rotated(at.basis.y.normalized(),deg_to_rad(turned))*float(places[key].spec.radius)
+	return middle+(eye-middle).slide(at.basis.y.normalized()).normalized().rotated(at.basis.y.normalized(),deg_to_rad(turned))*float(places[key].spec.radius)
 
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
@@ -87,7 +96,7 @@ func controls() -> Array[Dictionary]:
 		var spot := _spot(key)
 		if not piece.has_meta("hold_handler"):EquipmentButton.set_hold_handler(piece,_wind.bind(key))
 		result.append(control_entry(piece,"wind:"+key,game.components.title(game.model.slot_definition(places[key].owner,places[key].sid).accepts),.09,{"verb":"Screw in","input":"spin","drag_target":self,
-			"allowed":[game.assembly_node(game.model.top_level(places[key].owner))],"on_build":places[key].owner,"on_work":true,"outline":true,"point":spot,"grip_segments":[[_on(key,0.0),_on(key,1.0)] if _up(key) > 0.0 else [spot,spot]]}))
+			"allowed":[game.assembly_node(game.model.top_level(places[key].owner))],"on_build":places[key].owner,"on_work":true,"outline":true,"point":spot,"seen_from":_shows.bind(key),"grip_segments":[[_on(key,0.0),_on(key,1.0)] if _up(key) > 0.0 else [spot,spot]]}))
 	return result
 
 func action_error(action: String) -> String:
