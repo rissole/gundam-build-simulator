@@ -113,4 +113,5 @@ def build(chest, chapters, builds, used):
         return (f"rim_{n}", (f"rock{n}", "CH-413", "Rock the wheel"), side(n, "w5", "w6"),
                 (f"spin{n}", "CH-413", "Turn the wheel"))
     page("drive_1", "Turn it by hand", "Rock the wheel into mesh. Push the key and axle through, fit the washer, nut and rings, then turn the wheel.", *axle(1))
+    page("drive_1", "Motor", "Bolt on the bracket. Sandwich the rubber star between the coupling halves and screw on the motor.", side(1, "w8"))
     return definitions
