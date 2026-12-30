@@ -331,5 +331,5 @@ def build(stock):
     definition = dict(title="Head frame", interaction="components", carry_class="equipment", work_locations=["support"],
                       milestones=dict(frame=frame, signals=signals, arms=arms, ready=list(slots)), drive=DRIVE, strokes=commands,
                       slots=slots, manual=manual)
-    parent = dict(id=OWNER, definition=OWNER, label="Head frame", location="support:head_stand", home=[-5.728,.75,3.858])
+    parent = dict(id=OWNER, definition=OWNER, label="Head frame", location="support:head_stand", home=[-5.728,.75,3.508])
     return dict(assemblies={OWNER:definition}, builds=[], supports=supports, parents=[parent], items=[], sources={})

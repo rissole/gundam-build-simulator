@@ -67,7 +67,7 @@ func _unpack() -> void:
 	for side in ["left","right"]:
 		if strokes.has("push_"+side):loads.append("push_"+side)
 	var next := pending()
-	if next.begins_with("shell_") and not next in loads:loads.append(next)
+	if next.begins_with("shell_"):loads.append(next)
 	for uid in loose:
 		if stock[uid].sub in ["guards","bowl"] and (next.is_empty() or strokes[next].load!=uid):
 			loose[uid].visible = false
@@ -583,6 +583,10 @@ func placement_error(owner: String, sid: String) -> String:
 
 func physics(delta: float) -> void:
 	if game.paused or not _on_stand():return
+	# The finder settles on its shelf after the restore notification.
+	if made.has("brow_5") and not made.has("shell_113_r"):
+		var uid: String = strokes.shell_113_r.load
+		if (pending()=="shell_113_r")!=(loose.has(uid) and loose[uid].visible):_unpack()
 	if coast>0:
 		coast = maxf(0,coast-delta/1.25)
 		show_motion()

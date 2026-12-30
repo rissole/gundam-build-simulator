@@ -28,7 +28,7 @@ def dress(page, ids, stock, homes, seat, action, slots, commands, objectives):
         action(cmd, label, family, [round(-v, 6) for v in offset], uid)
         commands[cmd]["handle"] = [side*x, y, z]
         seat(uid, homes[uid])
-        slots[uid].update(stroke=cmd, travel=offset)
+        slots[uid].update(stroke=cmd, travel=offset, collision_shapes=list(shell_shapes(sources[uid])))
         order.append(uid)
 
     def fasten(pieces):
@@ -104,3 +104,49 @@ def dress(page, ids, stock, homes, seat, action, slots, commands, objectives):
         fasten(ids[1:2])
     assert sorted(order) == sorted(ids)
     return order
+
+
+def shell_shapes(source):
+    """Follow each folded face. A stock envelope would fill the entire helmet."""
+    import math
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3]/"design/head/parts"))
+    import bowl
+    import guards
+    from shell import Shell
+    family = source["family"]
+    n = int(family[3:6])
+    sides = [-1 if family.endswith("-L") else 1]
+    if n in (205, 221):
+        sides = [-1, 1]
+    if n in (101, 102, 103):
+        shell = guards.skin(n-100)
+        faces = range(4)
+    elif n in (111, 112, 113):
+        t = n-110
+        shell = Shell(*(guards.ring(t, h, .014, guards.WALL) for h in guards.HZ[t]))
+        faces = range(4)
+    elif n in (211, 212):
+        shell = Shell(*((bowl.at(z, .0135), z, .016, 0) for z in bowl.LOW)) if n == 211 else Shell(
+            *((bowl.up(z, .026), z, .030, 0) for z in bowl.HIGH))
+        faces = range(5)
+    elif n == 221:
+        shell, faces = bowl.brow, range(3)
+    else:
+        shell, faces = bowl.bowl, [n-201]
+    for side in sides:
+        for lo, hi in zip(shell.out, shell.out[1:]):
+            for face in faces:
+                # Local x along a horizontal edge, z toward the inside.
+                a, b, c, d = [(side*x, z-15.4, -y) for ring in (lo, hi)
+                              for x, y, z in ring[face:face+2]]
+                yaw = math.atan2(a[2]-b[2], b[0]-a[0])
+                rise = [(r+s-p-q)/2 for p, q, r, s in zip(a, b, c, d)]
+                depth = rise[0]*math.sin(yaw)+rise[2]*math.cos(yaw)
+                pitch = math.atan2(depth, rise[1])
+                center = [(p+q+r+s)/4-v for p,q,r,s,v in zip(a,b,c,d,source["position"])]
+                width = (math.dist(a,b)+math.dist(c,d))/2
+                yield dict(type="box", position=[round(v,6) for v in center],
+                           size=[round(width,6),round(math.hypot(rise[1],depth),6),.014],
+                           rotation_degrees=[round(math.degrees(pitch),5),round(math.degrees(yaw),5),0])
