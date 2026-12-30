@@ -11,6 +11,7 @@ PAGES = {
     "vane-top": ("Push the bushes onto the upper pins and screw on the top rail.", "Tighten", "wrench"),
     "walls": ("Slide the four walls into the frame groove.", "Slide", "slide"),
     "vane-motor": ("Bolt on the bracket and tighten the motor screws with the long wrench.", "Tighten", "long"),
+    "link": ("Connect the motor arm and the three vane arms with the bar. Push in each pin and split pin.", "Push", "press"),
 }
 
 STAGES = [(10, "vanes", "vanes"), (24, "fan", "fan"), (28, "filter", "filter")]
