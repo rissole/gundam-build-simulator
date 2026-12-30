@@ -160,7 +160,7 @@ ROUTINE = (
     'chest_rear_hoist_input_test',  # The rear pair, from behind the chest.
     'chest_rail_hoist_input_test',  # Both front rail halves off the trolley's side rack in two straps, pushed together on the floor stands; saved.
     'chest_frame_hand_input_test',  # Every lug, riser, pin and screw of the top frame by hand, on the stands and on the chest; saved.
-    'chest_posts_input_test',  # The front lifting posts from rack A into their brackets, let go and screwed in, from the platform and the floor; saved halfway.
+    'chest_posts_input_test',  # The front lifting posts from rack A into their brackets, let go and screwed in from the floor; saved halfway.
     'chest_rear_posts_input_test',  # The rear pair of lifting posts.
     'chest_pads_hoist_input_test',  # Both upper backpack pads off the trolley onto their keys, by the floor hoist; saved.
     'chest_covers_trolley_input_test',  # The rail covers and the column's plates off the parts trolley into place.

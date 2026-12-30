@@ -1,7 +1,7 @@
 extends "res://scripts/equipment.gd"
 ## What the crane or the hands only stand in its thread, and the hands then wind home like a union nut (nut_wind.gd):
 ## the chest's lifting posts. Its connection says so: `wind` {rise, turns, at}, how far over its place it stands
-## before, in how many turns it goes down, and how high over its origin it is taken hold of. What goes on after it
+## before, in how many turns it goes down, and `at`, from where to where along it a hand gets hold of it. What goes on after it
 ## waits (`requires_state` on `wound:OWNER.SLOT`). It is drawn by itself (`render`: "separate").
 const NutWind = preload("res://scripts/nut_wind.gd")
 const EquipmentButton = preload("res://scripts/equipment_button.gd")
@@ -9,6 +9,8 @@ const WayArrows = preload("res://scripts/way_arrows.gd")
 ## Arrowheads round it, in degrees from the side towards the player, and how far off its skin.
 const HEADS := [-75.0,-45.0,-15.0,15.0]
 const OFF := .03
+## Heights a hold is looked for at, along `at`.
+const HOLDS := 4
 var grip: RefCounted
 var arrows: Node3D
 ## "owner.slot" -> {"owner","sid","spec"}, and how far home each is, 0 to 1.
@@ -57,9 +59,16 @@ func _open(key: String) -> bool:
 	var crane: Node = game.equipment.get_equipment("service_crane")
 	return crane == null or crane.attached_count() == 0 or crane.tasks[crane.task].load_uid != game.model.assemblies[places[key].owner].slots[places[key].sid]
 
+## Where it is taken hold of: on the side towards the player, as low as they see it.
 func _spot(key: String) -> Vector3:
+	var allowed: Array = [game.assembly_node(game.model.top_level(places[key].owner))]
+	for n in HOLDS:
+		if game.targeting.can_see(_on(key,float(n)/(HOLDS-1)),allowed):return _on(key,float(n)/(HOLDS-1))
+	return _on(key,0.0)
+
+func _on(key: String, along: float) -> Vector3:
 	var at: Transform3D = game.runtime.node(places[key].owner).global_transform*_pose(key)
-	var middle: Vector3 = at*Vector3(0,float(places[key].spec.at),0)
+	var middle: Vector3 = at*Vector3(0,lerpf(places[key].spec.at[0],places[key].spec.at[1],along),0)
 	return middle+(game.camera.global_position-middle).slide(at.basis.y.normalized()).normalized()*float(places[key].spec.radius)
 
 func controls() -> Array[Dictionary]:
@@ -70,7 +79,7 @@ func controls() -> Array[Dictionary]:
 		if piece == null:continue
 		if not piece.has_meta("hold_handler"):EquipmentButton.set_hold_handler(piece,_wind.bind(key))
 		result.append(control_entry(piece,"wind:"+key,game.components.title(game.model.slot_definition(places[key].owner,places[key].sid).accepts),.09,{"verb":"Screw in","input":"spin","drag_target":self,
-			"allowed":[game.assembly_node(game.model.top_level(places[key].owner))],"on_build":places[key].owner,"on_work":true,"outline":true,"point":_spot(key)}))
+			"allowed":[game.assembly_node(game.model.top_level(places[key].owner))],"on_build":places[key].owner,"on_work":true,"outline":true,"point":_spot(key),"grip_segments":[[_on(key,0.0),_on(key,1.0)]]}))
 	return result
 
 func action_error(action: String) -> String:
@@ -88,7 +97,7 @@ func _wind(on: bool, delta: float, key: String) -> void:
 		if not action_error("wind:"+key).is_empty():return
 		grip.take(key)
 	if grip.held != key or grip.spent:return
-	if game.camera.global_position.distance_to(_spot(key)) > float(game.REACH)+.2:grip.finish();return
+	if game.camera.global_position.distance_to(_on(key,0.0)) > float(game.REACH)+.2:grip.finish();return
 	var turned: float = grip.turns(delta,_spot(key))
 	if turned == 0.0:return
 	home[key] = clampf(home[key]+turned/float(places[key].spec.turns),0.0,1.0)
@@ -102,7 +111,7 @@ func physics(_delta: float) -> void:
 	var key := str(game.target.get("action","")).trim_prefix("wind:") if game.target.get("controller") == self else ""
 	if not places.has(key) or not _open(key) or grip.held == key and grip._shown:arrows.clear();return
 	var at: Transform3D = game.runtime.node(places[key].owner).global_transform*_pose(key)
-	var up: Vector3 = at.basis.y.normalized();var middle: Vector3 = at*Vector3(0,float(places[key].spec.at),0)
+	var up: Vector3 = at.basis.y.normalized();var middle: Vector3 = at.origin+up*up.dot(_spot(key)-at.origin)
 	var out: Vector3 = (game.camera.global_position-middle).slide(up).normalized()*(float(places[key].spec.radius)+OFF)
 	arrows.along(HEADS.map(func(turned):return middle+out.rotated(up,-deg_to_rad(turned))),game.camera.global_position,.8)
 

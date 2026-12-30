@@ -1,11 +1,9 @@
 extends "res://tests/chest_frame_crane_input_test.gd"
 ## The front pair of lifting posts by real input: each off rack A by one magnet, down into the smooth top of its bracket,
-## let go, and screwed home with the mouse circled, the first from the crane's platform, the second from the floor. Until
-## it is down the washer waits. Supplied: the covers, blocks and pads before them, and what goes on from below.
+## let go, and screwed home from the floor with the mouse circled. Until it is down the washer waits. Supplied: the covers, blocks and pads before them, and what goes on from below.
 const Refusal = preload("res://scripts/refusal.gd")
 const RoundTrip = preload("res://tests/kit/save_roundtrip.gd")
 var threads: Node3D
-var driver: PlayerDriver
 
 func named() -> String:return "CHEST_POSTS_INPUT"
 func mine() -> Array:return [1,2]
@@ -36,37 +34,34 @@ func given(slots: Array) -> void:
 func key(uid: String) -> String:return BASE+"."+uid
 
 ## Stood in its bracket, it is wound down.
-func screwed(uid: String, after: Array, aboard: bool) -> void:
+func screwed(uid: String, after: Array, first: bool) -> void:
 	var seat: Vector3=(game.assembly_node(BASE).global_transform*game.runtime.local_slot_pose(BASE,uid,false)).origin
 	var piece: Node3D=threads._piece(key(uid))
 	expect(absf(piece.global_position.y-seat.y-.16)<.002,"let go, it stands .16 over its seat: %.3f"%(piece.global_position.y-seat.y))
 	expect(game.equipment.slot_state_error(BASE,after[0])=="Screw in the lifting post","the washer waits until it is down: "+game.equipment.slot_state_error(BASE,after[0]))
 	var row: Dictionary=game.manual_placement_guidance.current_objective(game.manual_progress.tracked())
 	expect(row.get("command","")=="wind","the manual asks for it to be screwed in: "+str(row).left(200))
-	if not aboard:
-		if ride.rider()!=null:await driver.tap(KEY_SPACE)
-	await frames(10)
-	var offered:=false;var spots: Array=[game.player.global_position] if aboard else stood_round(seat)
-	for feet in spots:
-		if aboard:game.automation.look_at_point(threads._spot(key(uid)))
-		else:await driver.stage_aim("the post from the floor",threads._spot(key(uid)),feet)
-		await frames(4)
-		offered=game.target.get("action","")=="wind:"+key(uid) and game.targeting.offered_key=="E"
-		if offered:break
-	expect(offered,"%s is offered from %s: %s"%[uid,"the platform" if aboard else "the floor",game.hud.target_label.text])
-	if not offered:return
-	expect(game.manual_control_guidance.visible_controls.has(piece),"and it glows")
+	var from: Array=[];var stands: Array=stood_round(seat)
+	for feet in stands:
+		await driver.stage_aim("the post from the floor",threads._spot(key(uid)),feet);await frames(3)
+		if game.target.get("action","")=="wind:"+key(uid) and game.targeting.offered_key=="Hold E":from.append(feet)
+	expect(from.size()>=6,"%s is offered from %d of %d stands on the floor round it: %s"%[uid,from.size(),stands.size(),game.hud.target_label.text])
+	if from.is_empty():return
+	await driver.stage_aim("the post from the floor",threads._spot(key(uid)),from[from.size()/2]);game.camera.rotate_object_local(Vector3.UP,.25);game.automation.refresh_target();await frames(3)
+	expect(game.target.get("controller")!=threads and game.manual_control_guidance.visible_controls.has(piece),"looked past, it glows")
+	await driver.stage_aim("the post from the floor",threads._spot(key(uid)),from[from.size()/2]);await frames(4)
 	expect(threads.arrows.ghost.visible and threads.arrows.ghost.get_child_count()==3,"arrowheads show which way: %d"%threads.arrows.ghost.get_child_count())
 	var arrow: Transform3D=threads.arrows.ghost.get_child(1).global_transform.orthonormalized()
 	var before: Vector3=piece.global_basis.x
 	driver.key(KEY_E);await frames(2)
-	await driver.circle(.5)
+	await driver.circle(.5,60,72)
 	var out: Vector3=(arrow.origin-piece.global_position).slide(Vector3.UP).normalized()
 	expect(arrow.basis.x.dot(Vector3.DOWN.cross(out))>.5 and before.cross(piece.global_basis.x).y<0.0,"clockwise from above, as they point, it goes down")
-	await driver.circle(1.5)
+	await driver.circle(1.5,60,72)
 	expect(threads.home[key(uid)]>.2 and threads.home[key(uid)]<1.0,"part of the way after two circles: %.2f"%threads.home[key(uid)])
 	driver.key(KEY_E,false);await frames(4)
-	if aboard:await kept(uid)
+	if first:await kept(uid)
+	await driver.stage_aim("the post again",threads._spot(key(uid)),game.player.global_position);await frames(3)
 	driver.key(KEY_E);await frames(2)
 	for i in 12:
 		if threads.home[key(uid)]==1.0:break

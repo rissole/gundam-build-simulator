@@ -50,7 +50,7 @@ PAGES = {
 LEVELS = {"pads": lambda uid, y: 0 if uid[:6] == "CH-233" or uid[:7] == "H-16050" else 1 if y < 13.5 else 2}
 # What a post is wound down by: how far over its seat the crane lets it go (its stem's end in the bore, its smooth
 # collar round the stem), in how many turns, and how high over its middle and how thick it is where it is taken hold of.
-WOUND = {"ch-261": dict(rise=.16, turns=5, at=.05, radius=.08)}
+WOUND = {"ch-261": dict(rise=.16, turns=5, at=[.02, .34], radius=.08)}
 # A pull on nothing: the real cable goes through later (skeleton.md, page 18).
 LEFT_OUT = ["cable"]
 # A page with a piece in each corner of the chest: the front first, the right one before the left.
