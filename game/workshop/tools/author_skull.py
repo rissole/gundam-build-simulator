@@ -5,6 +5,7 @@ from itertools import groupby
 GRIPS = {
     "113": (1.04, .745, .1), "112": (.975, 1.145, .1), "111": (1.016, 1.36, .1),
     "211": (.772, 1.64, .04), "212": (.395, 2.11, .04),
+    "201": (.22, 1.66, .875), "202": (.568, 1.66, .69),
 }
 
 
@@ -24,6 +25,16 @@ def dress(page, ids, stock, homes, seat, action, slots, commands, objectives):
         slots[uid].update(stroke=cmd, travel=offset)
         order.append(uid)
 
+    def fasten(pieces):
+        for family, group in groupby(pieces, lambda u: sources[u]["family"]):
+            run = list(group)
+            for uid in run:
+                seat(uid)
+                order.append(uid)
+                if len(run) >= 3:
+                    slots[uid]["sweep"] = run[0]
+            objectives.append(dict(op="fit", slots=run))
+
     if page == "hoops":
         for uid in ids:
             offer(uid, "Hang the hoop", [.11, .020, .003])
@@ -33,5 +44,10 @@ def dress(page, ids, stock, homes, seat, action, slots, commands, objectives):
             upper = uid.startswith("HD-212")
             offer(uid, "Slide the upper ring" if upper else "Lower the bowl ring",
                   [.14, .002, 0] if upper else [0, .16, 0])
+    elif page == "back":
+        for start in (0, 8):
+            for side in (0, 1):
+                offer(ids[start+side], "Lower the back plate", [0, .13, 0])
+                fasten(ids[start+2+side:start+8:2])
     assert sorted(order) == sorted(ids)
     return order

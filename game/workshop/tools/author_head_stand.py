@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[3]
 OWNER = "head_frame"
 DRIVE = "head_hoist"
 GOALS = {
+    "back": "Lower each back plate and tighten the three screws.",
     "rings": "Lower the bowl rings. Slide the upper rings under the ledges.",
     "sills": "Push both side beams in.",
     "ring": "Wind in the ring posts and fit the seats.",
@@ -49,7 +50,7 @@ def cable_shapes(origin):
 def build(stock):
     with (ROOT/"design/head/parts/build.csv").open() as stream:
         rows = list(csv.DictReader(stream))
-    stand = [*range(22), *range(38, 58), *range(69, 71)]
+    stand = [*range(22), *range(38, 58), *range(69, 72)]
     kinds = {i["instance_id"]: i["kind"] for i in stock["items"]}
     slots, commands, manual = {}, {}, []
     supports = {"head_stand": dict(assemblies=[OWNER], assembly_ids=[OWNER])}
@@ -310,7 +311,7 @@ def build(stock):
         if key=="posts":
             ids = [sid for sid in slots if sid not in context]
         view = dict(title=title, sources=ids or context, context=context if ids else [], offsets={},
-                    direction=[.45,.55,1 if key in ("rotor","coils","fanon","mount") else -1], up=[0,1,0])
+                    direction=[.45,.55,1 if key in ("rotor","coils","fanon","mount","back") else -1], up=[0,1,0])
         manual.append(dict(title=title, goal=GOALS.get(key,row["goal"]), slots=ids,
                            view="components", objectives=objectives, diagram_views=[view]))
         if index==8:
