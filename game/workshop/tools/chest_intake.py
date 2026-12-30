@@ -30,6 +30,7 @@ PAGES = {
     "guard": ("Give the guard a quarter turn to hook the arms.", "Twist", "guard"),
     "wiring": ("Fit the cable pipe, wires and plug. Twist the plug home.", "Twist", "turn"),
     "drawer": ("Fit the mesh, filter and spring wire. Slide the drawer into the runs.", "Slide", "drawer"),
+    "seal": ("Press the seal into the groove and send the intake to the rack.", "Send", "store"),
 }
 
 STAGES = [(10, "vanes", "vanes"), (24, "fan", "fan"), (28, "filter", "filter")]
