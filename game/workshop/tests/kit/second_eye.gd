@@ -22,3 +22,9 @@ func stack_section(index: int) -> void:
 	if test_part("last"):
 		if not await fit_rows(page,page.objectives.slice(split)):return
 		expect(page_done(build,index),page.title+" finished")
+
+# One stack spans several of the first eye's pages. A turn to reach
+# the focus gears must not use up the turn for fitting the housing.
+func taken(sid: String) -> bool:
+	moved.clear()
+	return await super(sid)
