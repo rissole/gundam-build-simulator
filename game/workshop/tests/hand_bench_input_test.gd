@@ -154,7 +154,7 @@ func restore(label: String) -> void:
 	expect(bench.capture()==saved and bench.held=="" and bench.grip==0,label+" restored stopped")
 
 func push(key: Key, goal: float) -> bool:
-	if not await take(bench,"bar","bench","Push"):return false
+	if not await take(bench,"bar","bench","Pull" if mast.job!=null and mast.job.book()=="arm_grip" and key==KEY_S else "Push"):return false
 	driver.key(key)
 	await travel(150,func():return (bench.state.away<=goal if key==KEY_W else bench.state.away>=goal) or bench.reason!="")
 	driver.key(key,false)

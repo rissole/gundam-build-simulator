@@ -14,15 +14,21 @@ from workshop_zones import ASSETS, euler_basis
 LANDS = [(-.22, -.09), (.22, -.09), (-.22, .09), (.22, .09)]
 LAND = .900
 PLATE = dict(kind="plate", above=2.60, reel=1.40)
+# Four pairs of fingers round a turned chamber's rim (WM5: they swing about A -1.620).
+RIM = dict(kind="rim", above=2.60, reel=1.40)
+RIM_AT = -1.620
 AXLE = dict(kind="axle", above=2.60, reel=1.40, turn=90, clear=1.44)
 GRIP = .158
 HIGH = 10
 AXLE_HIGH = 3.2
+# A chamber's datum this high clears the service bed's beams with its ports.
+OVER_BED = 3.8
 
 
 def register(doc):
     """The thrust frame starts as its joint flange, on the plate rack."""
     doc["supports"] = {name: dict(assemblies=["booster_engine_1"], assembly_ids=["booster_engine_1"]) for name in ("plate_rack_1", "engine_cart")}
+    doc["supports"]["service_bed"] = dict(assemblies=["booster_chamber_1"], assembly_ids=["booster_chamber_1"])
     carried = ["booster_engine_1", "booster_axle_1", "booster_axle_2"]
     doc["supports"]["plate_rack_2"] = dict(parts=["bp-212"], item_ids=["BP-212__001"])
     doc["crane_rigging"] = dict(assemblies=carried, assembly_ids=carried, parts=["bp-212"], item_ids=["BP-212__001"])
@@ -61,7 +67,9 @@ def crane_tasks(layout, park):
     crane["order"].insert(crane["order"].index("backpack_store"), task)
     axle_tasks(crane, doc, engine, seat, park)
     base_task(crane, doc, engine, park)
+    chamber_tasks(crane, doc, engine, park)
     crane["places"]["plate_rack"] = dict(title="Engine plates", supports=["plate_rack_1", "plate_rack_2"])
+    crane["places"]["service_bed"] = dict(title="Service bed", supports=["service_bed"])
     crane["places"]["engine_cart"] = dict(title="Engine cart", supports=["engine_cart"])
 
 
@@ -100,6 +108,44 @@ def axle_tasks(crane, doc, engine, flange_seat, park):
             crane["order"].remove(task)
         crane["order"].insert(crane["order"].index("backpack_store"), task)
     crane["places"]["axle_block"] = dict(title="Axle block", supports=[doc["assemblies"][f"booster_axle_{i}"]["only_station"] for i in (1, 2)])
+
+
+def chamber_tasks(crane, doc, engine, park):
+    """The first chamber, turned over and with its rings on, from the low bed onto the service bed's
+    shoes, and from there onto the pump. The shoes go in under it by hand, and out again
+    (scripts/engine_bed.gd); on the pump the magnets hold it until the barrel does."""
+    from author_chamber import act
+    built = json.loads((ASSETS/"boosters/chamber.json").read_text())
+    name, turned = "booster_chamber_1", [180, 0, 0]
+    at = built["sources"][built["assemblies"][name]["root_slot"]]["position"]
+    pivot = [round(0-at[0], 4), round(RIM_AT-at[1], 4), round(0-at[2], 4)]
+    bed = engine_stands.on_bed(at)[0]
+    slot = doc["assemblies"][engine["id"]]["slots"]["chamber"]
+    seat = [round(a+b, 6) for a, b in zip(crane["tasks"]["flange_1"]["receiver_pose"]["position"], act(euler_basis(turned), slot["snap_position"]))]
+    common = dict(
+        payload="assembly", title="Booster chamber", load_uid=name, support="crane_rigging", rig_adapter="engine_head",
+        sign=False, console_position=crane["tasks"]["flange_1"]["console_position"], park_position=list(park),
+        overhead_y=23., endpoint_ids=["magnet_a", "magnet_b", "magnet_c", "magnet_d"], hanger=dict(RIM, pivot=pivot),
+        spreader_points=[[x, 0, z] for x, z in LANDS], sweep_rig=True, rack_contacts=[], approach=dict(axis=[0, -1, 0], distance=.5),
+        magnetic_points={f"land_{i}": [round(pivot[0]+x, 4), round(pivot[1]-LAND, 4), round(pivot[2]-z, 4)] for i, (x, z) in enumerate(LANDS, 1)},
+        # What is lit on the load: its rim, where the fingers take it.
+        handle_points=crane["tasks"]["chamber_over_1"]["handle_points"], rig_clearance=round(RIM["above"]-LAND, 3))
+    home = crane["tasks"]["chamber_over_1"]["receiver_pose"]["position"]
+    trips = dict(
+        service_1=dict(common, owner=name, slot="", source_support="chamber_bed_over_1", receiver_support="service_bed", source_equipment="engine_head", receiver_equipment="engine_bed",
+                       secured=dict(milestone=""), up_y=HIGH, source_pose=dict(position=home, rotation_degrees=turned), receiver_pose=dict(position=bed, rotation_degrees=turned),
+                       **plan(home, bed, lift=[up(1.), up(HIGH-home[1])], approach=[up(.7), up(.2), up(0)], order="zx")),
+        joined_1=dict(common, owner=engine["id"], slot="chamber", source_support="service_bed", source_equipment="engine_bed", receiver_equipment="engine_cart", receiver_place="engine_cart",
+                      secured=dict(milestone="bolted", after="sealed_ports"), up_y=OVER_BED, source_pose=dict(position=bed, rotation_degrees=turned), receiver_pose=dict(position=seat, rotation_degrees=turned),
+                      **plan(bed, seat, lift=[up(.4), up(round(OVER_BED-bed[1], 4))], approach=[up(.7), up(.2), up(0)], order="xz")))
+    for task, spec in trips.items():
+        crane["tasks"][task] = spec
+        crane["ride"]["routes"][task] = dict(
+            side=[0, 0, 1], offset=2.35, deck_y=-1.7, boarding_offset=[1., .035, 2.72], seat_holds=False,
+            pickup_capture=dict(radius=.55, height=1.1), landing_capture=dict(radius=.4, height=.85))
+        if task in crane["order"]:
+            crane["order"].remove(task)
+        crane["order"].insert(crane["order"].index("backpack_store"), task)
 
 
 def base_task(crane, doc, engine, park):

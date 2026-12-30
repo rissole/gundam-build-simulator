@@ -11,11 +11,12 @@ func setup(workshop: Node, made: Array = []) -> void:
 		loads[owner] = {"made":{}}
 		for step in made:loads[owner].made[step] = true
 
-## The same for the engine's crane head (engine_head.gd).
+## The same for the engine's crane head (engine_head.gd), which takes the chambers too.
 func setup_head(workshop: Node, made: Array = []) -> void:
 	labels = preload("res://scripts/engine_head.gd").LABELS
 	for owner in workshop.model.assemblies:
-		if not workshop.model.definitions.assemblies[workshop.model.assemblies[owner].definition].has("engine"):continue
+		var definition: Dictionary = workshop.model.definitions.assemblies[workshop.model.assemblies[owner].definition]
+		if not definition.has("engine") and not definition.has("chamber"):continue
 		loads[owner] = {"made":{}}
 		for step in made:loads[owner].made[step] = true
 

@@ -231,7 +231,11 @@ func update_target() -> void:
 		# While the manual lights a control on a build, a connection there that takes something else
 		# only answers a part that still has a place on that build.
 		if candidate.type == "component" and not candidate.get("compatible",false) and (not fitting_part or candidate.get("discovery_only",false) or not _still_goes_on(candidate.owner)) and _control_lit(candidate.owner):continue
-		if candidate.type == "bin" and game.bins[candidate.kind].has_meta("front") and _control_before(scored,candidate.point):continue
+		# Stock behind a reachable control can score an exact ray hit
+		# even when the stock itself is outside the player's reach.
+		if candidate.type=="bin" or candidate.has("shelf"):
+			if eye.distance_to(candidate.point)>game.REACH and _control_before(scored,candidate.point,true):continue
+			if candidate.type=="bin" and game.bins[candidate.kind].has_meta("front") and _control_before(scored,candidate.point):continue
 		# Connection feedback and whole-assembly pickup describe the same object.
 		# With a part selected, a nearby connection owns that object's focus instead
 		# of trading places with its center as the geometric scores fluctuate.
@@ -407,11 +411,11 @@ func _off_box(pose: Transform3D, box: AABB) -> float:
 
 ## Match the reach and receiver rules of _access without changing the aim.
 func control_accessible(control: Dictionary) -> bool:
-	return game.camera.global_position.distance_to(control.point)<=game.REACH and can_see(control.point,control.get("allowed",[]),control.get("allow_body_hit",false))
+	return game.camera.global_position.distance_to(control.point)<=game.REACH and can_see(control.point,control.get("allowed",[]),control.get("allow_body_hit",false),control.get("sight_depth",.065))
 
 ## A control the player can see and work now.
 func _control_ready(control: Dictionary) -> bool:
-	return can_see(control.point,control.get("allowed",[]),control.get("allow_body_hit",false)) and EquipmentRegistry.control_refusal(game,control.controller,control.action,control.get("performs",{})).is_empty()
+	return can_see(control.point,control.get("allowed",[]),control.get("allow_body_hit",false),control.get("sight_depth",.065)) and EquipmentRegistry.control_refusal(game,control.controller,control.action,control.get("performs",{})).is_empty()
 
 ## Which of the scored connections the aim means (an index, or -1): the best
 ## rank, then the best score. A wrong part is refused at the hole the manual
@@ -549,11 +553,11 @@ func _drawer_hidden(bin: Node3D, point: Vector3) -> bool:
 
 ## Whether a control aimed at stands nearer than a bank's drawer: the drawer, aimed
 ## at exactly, would otherwise take every look past the control's middle.
-func _control_before(scored: Array[Dictionary], point: Vector3) -> bool:
+func _control_before(scored: Array[Dictionary], point: Vector3, reachable := false) -> bool:
 	var eye: Vector3 = game.camera.global_position
 	return scored.any(func(entry):
 		var control: Dictionary = entry.candidate
-		return control.type == "equipment" and eye.distance_to(control.point) < eye.distance_to(point) and can_see(control.point,control.get("allowed",[]),control.get("allow_body_hit",false)))
+		return control.type == "equipment" and (not reachable or eye.distance_to(control.point)<=game.REACH) and eye.distance_to(control.point) < eye.distance_to(point) and can_see(control.point,control.get("allowed",[]),control.get("allow_body_hit",false)))
 
 ## How high up a bin is aimed at: its board, or on a rack whose part stands on
 ## the floor deck, wherever along the part the player looks.
@@ -763,7 +767,7 @@ func present_target(access_error: String) -> void:
 				action_key = "Click" if game.target.get("input","") == "place" else ("Hold E" if preload("res://scripts/equipment_button.gd").hold_handler(game.target).is_valid() else "E")
 				# In hand, a bar you drive with other keys shows those.
 				action_key = str(game.target.get("held_key",action_key))
-				action_label = "Carry" if game.target.get("input","") == "pickup" else ("Place" if game.target.get("input","") == "place" else str(game.target.get("verb","Use")))
+				action_label = game.target.get("verb","Carry") if game.target.get("input","") == "pickup" else ("Place" if game.target.get("input","") == "place" else str(game.target.get("verb","Use")))
 		"bin":
 			pickup_target = true
 			var count: int = game.model.count_at(game.target.kind,"bin")+game.storage.racks.loads(game.target.kind).size()
@@ -853,7 +857,7 @@ func _heed(refusal: String) -> void:
 	guidance.read(refusal)
 
 func target_sight_depth() -> float:
-	if game.target.get("type","") != "component":return 0.065
+	if game.target.get("type","") != "component":return game.target.get("sight_depth",.065)
 	return game.components.sight_depth(game.target.owner,game.target.sid)
 
 func target_allows_body_hit() -> bool:
@@ -966,7 +970,7 @@ func _access(allowed: Array, check_approach: bool) -> String:
 		var own: String = game.own_place(game.target.get("station","prep"),game.target.build)
 		if not own.is_empty():return game.equipment.get_equipment("work_stands").send(own)
 	if game.camera.global_position.distance_to(game.target.point) > game.REACH: return Refusal.CLOSER
-	if not can_see(game.target.point,allowed,target_allows_body_hit()): return sight_refusal(game.target.point,allowed,target_allows_body_hit())
+	if not can_see(game.target.point,allowed,target_allows_body_hit(),target_sight_depth()): return sight_refusal(game.target.point,allowed,target_allows_body_hit(),target_sight_depth())
 	if game.target.type == "equipment":return EquipmentRegistry.control_refusal(game,game.target.controller,game.target.action,game.target.get("performs",{}))
 	if game.target.type == "prep":
 		var station: Node3D = game.stations[game.target.get("station","prep")]

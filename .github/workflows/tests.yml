@@ -38,15 +38,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/godot
-      - name: Routine tests, part ${{ matrix.part }} of 15
+      - name: Routine tests, part ${{ matrix.part }} of 18
         env:
           ONLY: ${{ inputs.only }}
         run: |
-          python3 game/workshop/tools/run_regressions.py --jobs 3 --shard ${{ matrix.part }}/15 ${ONLY:+--only $ONLY}
+          python3 game/workshop/tools/run_regressions.py --jobs 3 --shard ${{ matrix.part }}/18 ${ONLY:+--only $ONLY}
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

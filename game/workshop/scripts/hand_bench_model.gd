@@ -4,6 +4,7 @@ const Kit = preload("res://scripts/rig_kit.gd")
 const RUN := 1.0264
 var parts := {}
 var rest := {}
+var feelers: MeshInstance3D
 
 func build(mast: Node3D) -> void:
 	_import("hand_bench_rails",mast)
@@ -11,6 +12,13 @@ func build(mast: Node3D) -> void:
 	_import("hand_bench",self)
 	for suffix in ["slots","under","side_arm","front_post","finger_post","lifting_head"]:
 		_import("hand_bench_"+suffix,parts.Bench)
+	# Only the two nylon length feelers telescope. The outer fork, jaws
+	# and sleeve bearings keep their machined positions throughout feed.
+	var path := "hand-bench/hand_bench_finger_post"
+	parts.Fork_Out.mesh = Kit.mesh(path,"Fork_Out",["nylon"])
+	feelers = Kit.add(parts.Fork_Out,path,"Fork_Out",Transform3D.IDENTITY,
+		["yellow","steel","bronze","graphite"],{"nylon":"grip"})
+	feelers.name = "LengthFeelers"
 	parts.Head_Base.reparent(parts.Bridge)
 	parts.Head_Base.transform = Transform3D.IDENTITY
 
@@ -70,6 +78,12 @@ func pose(s: Dictionary, held: String) -> void:
 	_finger(s,held)
 	_head(s,held)
 
+func select_length(short: bool, selected: bool) -> void:
+	shift("Fork_Out",Vector3.RIGHT*(.0312 if short else 0.0))
+	# Retract to 22 mm projection from the 20 mm shoulder.
+	feelers.scale.z = .022/.172 if selected else 1.0
+	feelers.position.z = .020*(1-feelers.scale.z)
+
 func _finger(s: Dictionary, held: String) -> void:
 	parts.Finger_Post.position.x = s.post
 	parts.Post_Lever.rotation.z = deg_to_rad(35) if held=="post" else 0
@@ -99,6 +113,9 @@ func _head(s: Dictionary, held: String) -> void:
 	var angle: float = s.open*PI/2
 	parts.Leg_L.rotation.y = angle
 	parts.Leg_R.rotation.y = -angle
+	# While the cross-slide drives the shoes the manual grip idles on
+	# its hub. Keep it aft so it clears the parked finger post.
+	parts.Grip.rotation.y = angle if s.away>0 else 0.0
 	parts.Trip.rotation.y = -angle
 	shift("Slide",Vector3.FORWARD*.046*(1+tan(angle-PI/4)))
 	shift("Trip_Rollers",Vector3.LEFT*.003*float(s.open not in [0.0,1.0]))
@@ -106,3 +123,85 @@ func _head(s: Dictionary, held: String) -> void:
 	for key in ["Pilot_FL","Pilot_FR","Pilot_BL","Pilot_BR"]:
 		shift(key,Vector3.UP*.018*draw)
 		parts[key].set_blend_shape_value(0,draw)
+
+# Once the palm shoes are parked, slide the left column out on the
+# sill and header. Retract past the fingertips to reopen the east walk.
+const OUTSET := .43
+var outrigger: MeshInstance3D
+var ways: MeshInstance3D
+var fixed_frame: ArrayMesh
+var original: ArrayMesh
+
+func clear_fingers(out: bool, away: float) -> float:
+	var slide := OUTSET*(1-smoothstep(1.35,1.95,away)) if out else 0.0
+	if out and not outrigger:_split_column()
+	if not outrigger:return slide
+	if outrigger.visible!=out:
+		parts.Bench.mesh = fixed_frame if out else original
+		outrigger.visible = out
+	if outrigger.position.x== -slide:return slide
+	outrigger.position.x = -slide
+	ways.visible = slide>0
+	if slide>0:ways.scale.x = slide/OUTSET
+	for key in ["Arm_L","Chain_L"]:
+		parts[key].position.x = rest[key].x-slide
+	return slide
+
+func _split_column() -> void:
+	# The casting is one imported node. Separate the front left post and
+	# its gussets between the sill and the underside of the roller channel.
+	original = parts.Bench.mesh
+	var arrays: Array = original.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var ids: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	var fixed := PackedInt32Array()
+	var post := PackedInt32Array()
+	# Include the end caps and fillets by connectivity across split normals.
+	var links := {}
+	var pending := []
+	for i in range(0,ids.size(),3):
+		for k in 3:
+			var p := points[ids[i+k]]
+			if not links.has(p):links[p] = []
+			links[p].append(points[ids[i+(k+1)%3]])
+			if p.x< -.76 and p.z> -3.26 and p.y>.366 and p.y<2.629:pending.append(p)
+	var column := {}
+	while not pending.is_empty():
+		var p: Vector3 = pending.pop_back()
+		if column.has(p):continue
+		column[p] = true
+		pending.append_array(links[p])
+	for index in ids:
+		if column.has(points[index]):post.append(index)
+		else:fixed.append(index)
+	fixed_frame = _section(arrays,fixed)
+	outrigger = MeshInstance3D.new()
+	outrigger.hide()
+	outrigger.name = "LeftColumn"
+	outrigger.mesh = _section(arrays,post)
+	parts.Bench.add_child(outrigger)
+	var slides := preload("res://scripts/rig_kit_shape.gd").new()
+	for y in [.325,2.67]:
+		slides.box(Transform3D(Basis.IDENTITY,Vector3(-OUTSET*.5,y,-3.03)),Vector3(OUTSET,.08,.1),"slate")
+	ways = slides.commit(parts.Bench,"ColumnSlides")
+	ways.position.x = -.845
+	ways.hide()
+
+func _section(arrays: Array, indices: PackedInt32Array) -> ArrayMesh:
+	var mesh := ArrayMesh.new()
+	var section := []
+	section.resize(Mesh.ARRAY_MAX)
+	for slot in [Mesh.ARRAY_VERTEX,Mesh.ARRAY_NORMAL,Mesh.ARRAY_COLOR]:
+		section[slot] = arrays[slot].slice(0,0)
+	var remap := {}
+	for i in indices.size():
+		var index := indices[i]
+		if not remap.has(index):
+			remap[index] = remap.size()
+			for slot in [Mesh.ARRAY_VERTEX,Mesh.ARRAY_NORMAL,Mesh.ARRAY_COLOR]:
+				section[slot].append(arrays[slot][index])
+		indices[i] = remap[index]
+	section[Mesh.ARRAY_INDEX] = indices
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,section)
+	mesh.surface_set_material(0,Kit.material())
+	return mesh

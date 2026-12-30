@@ -59,7 +59,7 @@ func _init(workshop: Node) -> void:
 		_row("finger_drive",preload("res://scripts/finger_drive.gd"),42,42,_setup_plain),
 		_row("core_controls",preload("res://scripts/core_controls.gd"),43,43,_setup_plain),
 		_row("fuel_plug",preload("res://scripts/fuel_plug.gd"),44,44,_setup_plain),
-		_row("engine_bed",preload("res://scripts/engine_bed.gd"),45,45,_setup_with_layout),
+		_row("engine_bed",preload("res://scripts/engine_bed.gd"),45,45,_setup_with_crane),
 		_row("axle_nut",preload("res://scripts/axle_nut.gd"),46,46,_setup_plain),
 		_row("engine_cart",preload("res://scripts/engine_cart.gd"),47,47,_setup_with_layout),
 		_row("engine_rack",preload("res://scripts/engine_rack.gd"),48,48,_setup_with_layout),

@@ -339,15 +339,27 @@ func _come_to(place: Dictionary) -> Variant:
 	var entry: Dictionary = place.entry;var targeting = game.get("targeting")
 	if targeting == null or not entry.get("on_work",false):return _seen("")
 	var eye: Vector3 = game.camera.global_position
-	var sees: Callable = entry.get("seen_from",func(from):return targeting.can_see(place.point,entry.get("allowed",[]),entry.get("allow_body_hit",false),.065,from))
+	var sees: Callable = entry.get("seen_from",func(from):return targeting.can_see(place.point,entry.get("allowed",[]),entry.get("allow_body_hit",false),entry.get("sight_depth",.065),from))
 	var now := ""
 	if not targeting.on_foot():
 		var crane = game.equipment.get_equipment("service_crane")
 		if crane == null or crane.ride == null or crane.ride.rider() == null:return _seen("")
 		if eye.distance_to(place.point) > game.REACH or not sees.call(eye):now = "down"
+	elif entry.get("from_below",false):
+		return _step_round(place,sees)
 	elif eye.distance_to(place.point) <= AROUND:
 		var feet: Vector3 = eye-Vector3.UP*game.camera.position.y
 		if not sees.call(feet+Vector3.UP*Controller.EYE):now = "under" if sees.call(feet+Vector3.UP*Controller.CROUCHED_EYE) else "round"
+	return _settle(place,sees,now)
+
+## A low control needs a route only when neither eye height shows it.
+func _step_round(place: Dictionary, sees: Callable) -> Variant:
+	var eye: Vector3 = game.camera.global_position
+	var feet: Vector3 = eye-Vector3.UP*game.camera.position.y
+	var hidden: bool = eye.distance_to(place.point) <= AROUND and not [Controller.EYE,Controller.CROUCHED_EYE].any(func(up):return sees.call(feet+Vector3.UP*up))
+	return _settle(place,sees,"round" if hidden else "under")
+
+func _settle(place: Dictionary, sees: Callable, now: String) -> Variant:
 	if now != _comes_next[0]:_comes_next = [now,0.0]
 	_comes_next[1] += get_process_delta_time()
 	if _comes_next[1] >= SETTLE_SECONDS:_comes = now

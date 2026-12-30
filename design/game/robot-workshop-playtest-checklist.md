@@ -267,6 +267,37 @@ Load **Booster base plate** (`./play.command -- --stage=booster_base`). The chap
 
 New names: “Base plate”, “Fuel elbow”, “Pump bracket”. New prompt: “Push” on the fuel elbow; refused until it is home: “Push the fuel elbow home”. New prompt on the crane platform: “Lay down” for the axles. New errors on the crane: “Finish turning” for a half turned load let down over its stand; the magnets' switch says “Raise the crane” once a load is let go (it was “Lower the crane”), for every load.
 
+Load **Booster pump mounting** (`./play.command -- --stage=booster_engine_pump`). The chapter **Booster pump mounting** opens at STEP 1 OF 2; the thrust frame stands on the engine cart with its base plate, fuel elbow and pump brackets, both pumps are finished on Workbench 3. Stage text (new): “Stand the finished pump on its brackets and press the wiring loom into its clips.”
+
+| Go to | New goal | Judge |
+|---|---|---|
+| ☐ STEP 1 OF 2 · Pump | (new) Lower the finished booster pump onto its three brackets, its inlet over the fuel elbow's nose. Lay a washer on each foot and drive the screws. | You carry the whole pump by hand from the bench to the cart: right, or should it hang from something? |
+| ☐ STEP 2 OF 2 · Wiring loom | (new) Push five wire clips onto the brackets. Lay the lower loom over them, press it into each clip and plug in the speed lead. | Pressing the loom in clip by clip: does it feel like it snaps? |
+
+Load **Booster chamber mounting** (`./play.command -- --stage=booster_engine_chamber`). The chapter **Booster chamber mounting** opens at STEP 1 OF 5; the first chamber stands on the low bed with its rings on, the thrust frame with its pump on the engine cart, the empty service bed beside it. Stage text (new): “Crane the first chamber onto its pump and close the barrel round them.”
+
+| Go to | New goal | Judge |
+|---|---|---|
+| ☐ STEP 1 OF 5 · Service bed | (new) Take the crane and carry the finished chamber to the service bed. Push the shoes in under it before you release the magnets. | From the platform, do you see the four shoes go in under the chamber as you push the bar? |
+| ☐ STEP 2 OF 5 · Under the chamber | (new) Reach up from under the chamber. Hang six flange screws in its two ports, hook the clip nut on and plug in the actuator lead. | Working overhead: clear where each piece goes, and not too cramped? |
+| ☐ STEP 3 OF 5 · Pump meets chamber | (new) Lay the two seals on the pump's ports. Fetch the chamber: magnets on, shoes out, then lower it onto the pump. Jump off. From under the ports, wind in the six flange screws, then drive the corner screw. | The crane goes on holding the chamber while you work beside it: does that feel right, and is it clear that you may leave the platform? |
+| ☐ STEP 4 OF 5 · Barrel | (new) Close the barrel round the pump: set each half beside it and push it in. Slide a seam pin down each side and lock it with a screw. | Does pushing a barrel half home round the pump feel heavy enough? |
+| ☐ STEP 5 OF 5 · Twelve big screws | (new) Lay a washer on each of the twelve holes and drive the big screws down into the barrel. Then take the crane off the chamber. | Is it a good moment when the crane lets go and the engine stands by itself? |
+
+New names: “Shoes” (the bar on the crane's platform), “Flange screw”, “Clip nut”, “Actuator lead”. “Barrel half”, “Seam pin”, “Gas seal”, “beam rack”. New prompts: “Screw in” at a flange screw, “Push in” at a barrel half. New refusals: “Push the shoes in”, “Pull the shoes out”, “Finish the wiring loom”, “Wind the flange screws”, “Push the barrel half in”, “Slide the seam pins down”; at the crane's bar while its head is still closing: “Wait for the head”. The magnets' switch names the next job until the crane may let go (“Fasten the booster chamber” → new): “Wind the flange screws”, “Drive the corner screw”, “Finish the barrel”, “Drive the big screws”.
+
+Load **Booster engine covers** (`./play.command -- --stage=booster_covers`). The chapter **Booster engine covers** opens at STEP 1 OF 3; the first engine stands on its cart, the barrel closed, the crane gone. Stage text (new): “Plug in the outside leads, put on the armour ring and close both windows.”
+
+| Go to | New goal | Judge |
+|---|---|---|
+| ☐ STEP 1 OF 3 · Outside leads | (new) Screw a socket block on both sides of the barrel. Hang two igniter leads and the sensor lead over them and plug each one in. | Is it clear which end of a lead goes down into the socket? |
+| ☐ STEP 2 OF 3 · Armour ring | (new) Turn four armour posts into the barrel. Hang an arc on each, screw it on and tap a dowel through where two arcs meet. | Four posts, arcs, screws and dowels round the engine: a good round, or too much walking? |
+| ☐ STEP 3 OF 3 · Last spin and covers | (new) Crouch at a window and spin the turbine once. Then close both windows: seal, cover, and four studs a quarter turn each. | Does the arrow bring you to the window and up to the turbine, and is the last spin worth its place? |
+
+New names: “Socket block”, “Lead”, “Sensor lead”, “Armour post”, “Armour arc”, “Window seal”, “Window cover”, “Quarter-turn stud”, “Turbine”. New prompts: “Plug in”, “Turn”, “Spin”. New refusals: “Plug the leads in”, “Spin the turbine”.
+
+New names: “Wire clip”, “Lower loom”, “Speed lead”. New prompt: “Press in” at each clip; refused until all five are in: “Press the loom into its clips”.
+
 New names: “Air swirler”, “Swirler outer ring”, “Swirler inner ring”, “Swirler vane”, “Injector plate”, “Injector”, “Injector cover”, “Igniter”, “Air casing”, “Clamp band half”, “Crossover pipe”, “Round seal Ø37”, “Fuel elbow”, “Hot-gas elbow”, “Igniter lead”, “Mounting ring”, “Guide vane”, “Hot-gas tap”, “Copper ring”, “Union nut”, “Fuel pipe”, “Hot-gas pipe”, “Pressure sensor”, “Main valve”, “Valve body”, “Valve spindle”, “Valve disc”, “Staple”, “Valve actuator”, “Round seal Ø68”. New prompts: “E Tap” on a guide vane, “Hold E Tighten” on a union nut. New manual rows: “Tap in the guide vanes”, “Tighten the union nuts”, “Open the valve disc”. New errors: “Open the valve disc” for a valve held up to the chamber before its disc was opened, “Finish the air swirler” for the swirler lowered in without its vanes, “Air swirler first” for the plate before it, “Hands full” for a Swap with something in the hands that it can't use (chambers, pumps, clamp bands, coils).
 
 The manual's pictures draw rubber lighter everywhere, so a seal shows on the dark panel. The two seal pages show the whole jacket or liner upside down.
@@ -7322,3 +7353,65 @@ New stage and chapter **Wrist power**. New picker line “Connect the wrist line
 New tool names include Pump shaft, Fill valves, Wrist drive, Split form and Dock screw. New drag prompts include Bleed, Cycle, Sweep and Vent. No player verdict recorded.
 
 - **Elbow joint** — New refusal “Step back” on Side links and Elbow drums. The floor cue marks the working side outside the approaching load. Automated checks only.
+
+### AL9 · Palm
+
+Load **Palm** (`./play.command -- --stage=arm_palm`). New text includes the Palm goals in manual-chapters.json, the stage description, parts list names and Hook, Push, Lift, Lower, Slide, Clamp, Tap, Turn, Torque, Snap, Press and Plug.
+
+- Palm, STEP 8 OF 12, Knuckle blocks. Can you choose a pocket and tell where the handle changes from turning to pushing?
+- Palm, STEP 12 OF 12, Wrist wire. Can you see the six sockets from the open back?
+
+### AL9 · Fingers
+
+Load **Fingers** (`./play.command -- --stage=arm_fingers`). New text includes the stage description, Fingers goals in manual-chapters.json, parts list names, Finished finger, Swap, Spin, Pin, Pull, Curl, Open, Fit and the Palm verbs.
+
+- Fingers, STEP 1 OF 37, On the palm, on load. Is the curled foot easy to line up?
+- Fingers, STEP 2 OF 37, Drive plates. Is the choice between building and swapping clear?
+- Fingers, STEP 37 OF 37, On the palm. Is the lowest plug visible?
+
+### AL9 · Thumb and first grip
+
+Load **Thumb and first grip** (`./play.command -- --stage=arm_grip`). New text includes the stage description, all 18 goals in manual-chapters.json, parts list names, Control glove, Thumb, Fingers, Thumb shoes, Lifting head, Mesh, Sweep, Return, Release, Raise, Wind, Thread and the earlier hand verbs.
+
+- Thumb and first grip, STEP 8 OF 18, First sweep. Can you see the yoke turn relative to the flange?
+- Thumb and first grip, STEP 10 OF 18, On the palm. Can you see the thumb plug through the back?
+- Thumb and first grip, STEP 13 OF 18, First grip. From the marker by the east stand, can you see the glove and hand together through all four strokes?
+- Thumb and first grip, STEP 18 OF 18, Hand bench. Is the route backwards clear?
+
+### AL11 hand repairs
+
+Thumb and first grip, First grip and Knuckle guard add “Pull the bench out.” and “Push the bench in.” New refusal “Stand on marker”. Outward bar “Push” → “Pull”. The east glove now faces the palm with the bench parked. The west view hid the fingertips.
+Fingers and thumb changes “Raise the head and return the bridge.” → “Raise the head, pull the bridge back and close the shoes. Tighten the last two flange screws.” New bridge prompt uses Pull and the grip uses Turn.
+Socket bar adds “Push the front post aside.” New Front post prompt uses Grip and Push.
+
+AL11 carry decision remains open for Fingers and Thumb and first grip. The bench design calls for a two-hand walk from Workbench 4. The completed finger and thumb exceed the coordinator's 60 kg condition even using the lower estimates of 148 and 138 kg. The existing transfer still skips the walk. A supported route needs a handling decision. The mast jib does not reach the workbench.
+Palm covers changes “slide in the thumb cover” → “Slide the thumb post cover across and lower it.” The bench stays parked until Knuckle guard.
+
+## AL13 · Floor hoist at Workbench 4
+
+Automated input reached all four posts with the same hoist and resumed a suspended digit halfway down. The empty return and parking before pulling the bench still need player feedback. [Handoff](handoff/swarm/AL13-handoff.md)
+
+- Load **Fingers** (`./play.command -- --stage=arm_fingers`). Go to **Fingers, STEP 1 OF 37, On the palm** at load. Judge whether the arrow makes the turn out of Workbench 4 clear.
+- Same stage, **Fingers, STEP 13 OF 37, On the palm**. Judge whether you can find the way back for the next finger.
+- Load **Thumb and first grip** (`./play.command -- --stage=arm_grip`). Go to **Thumb and first grip, STEP 13 OF 18, First grip**. Judge whether you know where to leave the empty hoist before pulling the bench.
+
+### Player wording
+
+- New actions “Hook on”, “Seat”, “Unhook” and “Grip”.
+- New refusals “Hook occupied”, “Align the hook”, “Lower the hook”, “Raise the hook”, “Seat the load” and “Unhook the strap”.
+- Fingers (1) “Seat the finished finger, plug the lead and tighten the foot screws.” → “Hook the finger to the floor hoist. Pump, back out and turn. Lower, seat and unhook the finger. Push home, plug the lead and tighten the foot screws.”
+- Fingers (13, 25, 37) “Push the finger home, plug the lead and tighten the foot screws.” → “Hoist the finger to the post. Lower, seat and unhook the finger. Push home, plug the lead and tighten the foot screws.”
+- Thumb and first grip (10) “Open the fingers, lower the thumb and plug the lead. Tighten both free screws before releasing the shoes.” → “Hoist the thumb to the shoes. Lower, seat and unhook the thumb. Lift, open the fingers and lower the thumb into the palm. Plug the lead and tighten both free screws before releasing the shoes.”
+
+## AL15 · Loading the hand bench
+
+New refusals “Pull the bench” and “Back the hoist away”. “Seat” → “Slide” after unhooking. The valve stops at the holder.
+
+- Fingers (1) “Hook the finger to the floor hoist. Pump, back out and turn. Lower, seat and unhook the finger. Push home, plug the lead and tighten the foot screws.” → “Hook the finger. Pump, reverse and turn into the east aisle. Pull the hand bench out. Lower and unhook the finger. Back the hoist away. Slide the finger across and push the bench in. Push home, plug the lead and tighten the foot screws.”
+- Fingers (13, 25, 37) “Hoist the finger to the post. Lower, seat and unhook the finger. Push home, plug the lead and tighten the foot screws.” → “Hoist the finger. Pull the bench out, lower and unhook. Back the hoist away. Slide the finger across and push the bench in. Push home, plug the lead and tighten the foot screws.”
+- Thumb and first grip (10) “Hoist the thumb to the shoes. Lower, seat and unhook the thumb. Lift, open the fingers and lower the thumb into the palm. Plug the lead and tighten both free screws before releasing the shoes.” → “Hoist the thumb. Pull the bench out, lower and unhook. Back the hoist away. Slide the thumb across and push the bench in. Lift, open the fingers and lower the thumb into the palm. Plug the lead and tighten both free screws before releasing the shoes.”
+
+### AL17 · East aisle clearance
+
+- The four fingers struck the distribution board at east station 3.0. The westward drive trial stopped against the engine stand. A straight line past the lamp needs the 695 mm half-load centred west of 24.745 m, with room still needed for steering. At the stand the 900 mm base and 520 mm player need a centre east of 25.03 m to walk past on the bench side. The opposite passage narrows again between the uprights and the board. Keep the receiving mark. Board and lamp moved one bay to station 12.0. The fire point stays at 4.6. All hoist trips now test the wall services.
+- Fixed controls on the front post, thumb shoes, lifting head and bridge change Carry → Grip. Palm stock already held in bench shoes changes Hook → Grip. The floor hoist strap keeps Hook on.

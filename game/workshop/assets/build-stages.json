@@ -381,6 +381,27 @@
       "you_do": "Crane the base plate onto the frame, then fit the fuel elbow and the pump brackets."
     },
     {
+      "id": "booster_engine_pump",
+      "title": "Booster pump mounting",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Stand the finished pump on its brackets and press the wiring loom into its clips."
+    },
+    {
+      "id": "booster_engine_chamber",
+      "title": "Booster chamber mounting",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Crane the first chamber onto its pump and close the barrel round them."
+    },
+    {
+      "id": "booster_covers",
+      "title": "Booster engine covers",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Plug in the outside leads, put on the armour ring and close both windows."
+    },
+    {
       "id": "backpack",
       "title": "Backpack delivery",
       "group": "torso",
@@ -506,6 +527,30 @@
       "standalone": true,
       "modules": [],
       "you_do": "Connect the wrist lines and drive both rams."
+    },
+    {
+      "id": "arm_palm",
+      "title": "Palm",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Build the palm on the locked wrist."
+    },
+    {
+      "id": "arm_fingers",
+      "title": "Fingers",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Fit four curled fingers to the palm."
+    },
+    {
+      "id": "arm_grip",
+      "title": "Thumb and first grip",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Build the thumb and close the hand with the glove."
     },
     {
       "id": "left_arm",
