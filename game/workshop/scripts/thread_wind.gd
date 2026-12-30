@@ -111,12 +111,15 @@ func _pose(key: String) -> Transform3D:
 ## 1 for what goes down into its thread, -1 for what goes up: clockwise is seen from over it, or from under it.
 func _up(key: String) -> float:return signf(float(places[key].spec.rise))
 
-func _piece(key: String) -> MeshInstance3D:
+func _piece(key: String) -> Node3D:
+	var place: Dictionary=places[key]
+	if game.model.slot_definition(place.owner,place.sid).has("assembly"):
+		return game.runtime.node(place.sid) if _in(key) else null
 	for child in game.runtime.node(places[key].owner).get_children():
 		if child is MeshInstance3D and child.get_meta("slot_id","") == places[key].sid:return child
 	return null
 
-func _feed(key: String, piece: MeshInstance3D) -> void:
+func _feed(key: String, piece: Node3D) -> void:
 	var spec: Dictionary = places[key].spec
 	if spec.has("line"):
 		var fed:=1.0 if key=="chest_base.CH-194__001" else lerpf(.58,1.0,home[key])
@@ -195,7 +198,7 @@ func controls() -> Array[Dictionary]:
 		_feed(key,piece)
 		var spot := _spot(key)
 		if not piece.has_meta("hold_handler"):EquipmentButton.set_hold_handler(piece,_wind.bind(key))
-		result.append(control_entry(piece,"wind:"+key,game.components.title(game.model.slot_definition(places[key].owner,places[key].sid).accepts),.09,{"verb":places[key].spec.get("verb","Screw in"),"input":"spin","drag_target":self,
+		result.append(control_entry(piece,"wind:"+key,game.model.slot_definition(places[key].owner,places[key].sid).label if game.model.slot_definition(places[key].owner,places[key].sid).has("assembly") else game.components.title(game.model.slot_definition(places[key].owner,places[key].sid).accepts),.09,{"verb":places[key].spec.get("verb","Screw in"),"input":"spin","drag_target":self,
 			"allowed":[game.assembly_node(game.model.top_level(places[key].owner))],"on_build":places[key].owner,"on_work":true,"outline":true,"point":spot,"seen_from":_shows.bind(key),"grip_segments":[[_on(key,0.0),_on(key,1.0)] if _up(key) > 0.0 else [spot,spot]]}))
 	return result
 

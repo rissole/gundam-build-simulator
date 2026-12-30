@@ -83,6 +83,19 @@ def build(chest, slots, manual, steps, built, gate, builds):
                 a,b=screws[i:i+2]
                 dest["slots"][a]["pocket_group"]=[b]
                 dest["slots"][b]["pocket_group"]=[a]
+    rails=page(BASE,"Rails in","Slide both rails in from behind. Start the screws by hand and leave them loose.",
+               [[NARROW,WIDE],rows["railin"]],rows["chairs"])
+    for uid in (NARROW,WIDE):
+        hand(slots[uid],"slide","Slide in",[0,0,1],1.57,0,.035)
+        slots[uid]["wind"]["at"]=[-.8,.79]
+        slots[uid]["target_offset"]=[0,0,-.78]
+        done=dict(machine="thread_wind",state={"wound:"+BASE+"."+uid:True})
+        rails["objectives"].insert(1 if uid==NARROW else 3,dict(op="operate",machine="thread_wind",command="slide",completed_by=done))
+        rails["completed_by"]["all"].append(done)
+    for uid in rows["railin"]:
+        slots[uid].update(render="separate",target_offset=[0,.005,0], requires_state={"all":[
+            dict(gate[0],refusal=gate[1]),*[dict(machine="thread_wind",state={"wound:"+BASE+"."+rail:True},
+                refusal="Slide the rail in") for rail in (NARROW,WIDE)]]})
     steps[STAGE]=[TITLE,chapter]
     built["railed"]=[s for o,n in chapter if o==BASE for s in manual[n]["slots"]]
     del definitions[BASE]
