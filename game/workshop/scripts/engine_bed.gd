@@ -31,7 +31,7 @@ func _place(build: String, at: Vector3) -> void:
 	place.global_position = at
 	place.set_meta("accepts_builds",[build])
 	place.set_meta("work_volume",Vector3.ONE*3.0);place.set_meta("work_radius",1.5)
-	place.set_meta("station_error",func(_build: String) -> String:return "" if way == 1.0 else Refusal.MOVING)
+	place.set_meta("station_error",func(_build: String) -> String:return "" if up() else Refusal.MOVING)
 	game.stations[station] = place
 
 # ------------------------------------------------------------------ where the crane takes the axles
