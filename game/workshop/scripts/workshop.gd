@@ -761,6 +761,8 @@ func square_benches() -> void:
 func mount_build(owner: String) -> void:
 	var assembly: Dictionary = model.assemblies[owner]
 	runtime.mount(assembly.parent,assembly.parent_slot,owner)
+	if model.slot_definition(assembly.parent,assembly.parent_slot).get("plug",false):
+		equipment.get_equipment("coil_winder").seat_locks(owner,0.0)
 	refresh_assembly_collision(assembly.parent)
 
 func drop_selected() -> void:
@@ -906,7 +908,7 @@ func run_stage(stage: String) -> String:
 	# A loading bar timed per stage: each earlier stage is supplied, then the
 	# browser warms shaders. The toast afterwards names the stage.
 	var stage_loading: LoadingScreen = null
-	var supplied: Array = ["orientation"] if stage=="arm_mast" else Stages.SEQUENCE.slice(0,maxi(0,Stages.SEQUENCE.find(stage)))
+	var supplied: Array = ["orientation"] if stage in ["arm_bone","arm_ring","arm_elbow","arm_frame","arm_mast"] else Stages.SEQUENCE.slice(0,maxi(0,Stages.SEQUENCE.find(stage)))
 	var ids_by_title := {}
 	for id in Stages.TITLES:ids_by_title[Stages.TITLES[id]] = id
 	if not was_automated:

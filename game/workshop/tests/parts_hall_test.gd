@@ -107,6 +107,23 @@ func setup() -> void:
 	game.started = true
 	game.paused = false
 
+## Keep testing the same pickup rays in the now-empty bays. Check the
+## production identities on their rack first, then stock one extra test piece
+## in each bay. The rack builds keep their own roots throughout.
+func stock_core_test_bays() -> void:
+	for id in ["core_nose","core_quarter_near","core_contact","core_nose_cover","core_door","core_hinge_1","core_rim_block_1","core_grab_block","core_hinge_block","core_latch_1","core_tail_1","core_shaft","core_strut_1","core_lever","core_heart","core_panel_near","core_lid","core_pad_far"]:
+		var assembly: Dictionary = game.model.assemblies[id]
+		var root_id: String = assembly.slots[game.runtime.definition(id).root_slot]
+		var item: Dictionary = game.model.items[root_id].duplicate()
+		expect(item.owner==id and game.model.count_at(item.kind,"bin")==0 and preload("res://scripts/waiting_rack.gd").has(id),id+" begins on the waiting rack with its shelf empty")
+		item.owner = ""
+		item.slot = ""
+		item.instance_id = root_id+"_test"
+		game.model.items[item.instance_id] = item
+		game.model.set_item_location(item.instance_id,"bin")
+	game.model.reindex()
+	game.storage.refresh()
+
 func sections_of(family: String) -> Array:
 	if family in SHARED:return ["fasteners"]
 	if Core.data(Core.FINGER).parts.has(family.to_lower()):return ["legs"]

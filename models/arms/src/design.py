@@ -22,6 +22,8 @@ import copies, models
 
 # What is modelled in one go: name of the .blend, what is in it, its numbers. A right and a left are one drawing.
 RUNS = [
+    ('arms_clip_skins', 'Open skins and integral catches', '265 266 697'),
+    ('arms_clip_seats', 'Floating plate, keeper and split guide sleeve', '267 268 147'),
     ('arms_bone_box', 'The arm bone: neck, its plate, the four walls, ribs, foot', '152 151 153 156 157 158 154 155 159'),
     ('arms_axle', 'Both hollow elbow axles', '257'),
     ('arms_elbow_forged', 'The elbow: forked lower bone, link, drum, drum cap, gear', '252 255 259 261 254'),
@@ -75,6 +77,14 @@ copies.count = count
 # Brief 09 prices a continuous four-metre hose, including the shared
 # bend rings along all 96 chords, as one piece of stock.
 copies.FORGED['AR-526'] = 4000
+# Seat-driven export allocations. See briefs 08a, 08b, 03b and 09.
+copies.FORGED.update({'AR-461': 6000, 'AR-469': 3700,
+                      'AR-470': 4000, 'AR-471': 4800, 'AR-472': 6000, 'AR-480': 6000,
+                      'AR-108': 3000, 'AR-109': 480, 'AR-112': 2400, 'AR-123': 1800,
+                      'AR-512': 1800, 'AR-515': 6000, 'AR-517': 5600})
+# 20: each moulding includes its own catching surfaces and linings.
+copies.FORGED.update({'AR-265': 3200, 'AR-266': 3200, 'AR-697': 1800,
+                      'AR-267': 2200, 'AR-268': 2000, 'AR-147': 1200})
 # Structure that shows gets forged depth: about 2.3 times its plain solid, 6,000 at most, and never under the 1.6 times its plain solid that a round part gets (design/torso/backpack/model-briefs/runs.md, Triangles); see the briefs for each
 copies.FORGED.update({'AR-151': 1620, 'AR-152': 4000, 'AR-153': 3000, 'AR-154': 1200, 'AR-155': 2200, 'AR-156': 3000, 'AR-157': 3400, 'AR-158': 3000, 'AR-159': 3000,
                       'AR-252': 11140, 'AR-255': 6000, 'AR-259': 7120, 'AR-261': 2400, 'AR-254': 6160})
@@ -125,6 +135,7 @@ copies.FORGED.update({'AR-331': 6000, 'AR-332': 3000, 'AR-333-I': 4000, 'AR-333-
                       'AR-381': 8800, 'AR-387': 2400, 'AR-388': 2400, 'AR-385': 1400, 'AR-396': 1400, 'AR-395': 1500, 'AR-393': 900, 'AR-382': 1300, 'AR-390': 1700, 'AR-389': 2560,
                       'AR-431': 9000, 'AR-439': 2400, 'AR-442': 2400, 'AR-447': 4400, 'AR-449': 2300, 'AR-443-A': 2400, 'AR-443-B': 2400, 'AR-451': 2400, 'AR-454': 1800, 'AR-455': 700, 'AR-448': 1800,
                       'AR-432': 820, 'AR-433': 1100, 'AR-453': 1000, 'AR-457': 900, 'AR-436': 4200, 'AR-437': 4200, 'AR-338': 1500, 'AR-340': 1500, 'AR-444': 1640})
+TIGHT.update({pn: .0005 for k in ('arms_clip_skins','arms_clip_seats') for pn in RUN[k]})
 TIGHT['AR-331'] = .0005
 LOOSE |= {'AR-332', 'AR-333-I', 'AR-333-O', 'AR-333', 'AR-337', 'AR-346', 'AR-381', 'AR-387', 'AR-388', 'AR-431', 'AR-439', 'AR-443-A', 'AR-443-B', 'AR-451', 'AR-457'}          # each hangs or lies alone before a neighbour covers its edges
 # The upper shells and what carries them (briefs 12b and 12c).
@@ -179,9 +190,9 @@ TIGHT.update({pn: .0005 for k in RUN if k.startswith(('arms_hand', 'arms_finger'
 LOOSE |= {'AR-555', 'AR-551', 'AR-561', 'AR-552', 'AR-553', 'AR-562', 'AR-621', 'AR-622', 'AR-623', 'AR-626', 'AR-627', 'AR-628', 'AR-594', 'AR-595', 'AR-596'}
 
 
-def motors():
-    """The three shoulder motors as they hang in the bone's axes, brakes on, at the delivered 15 degrees."""
-    import pauldron; return [('motor', q) for q in pauldron.motors((0, 0, 0))]
+def motors(splay=15):
+    """The three shoulder motors as they hang in the bone's axes, brakes on, at delivery unless the run fits after docking."""
+    import pauldron; return [('motor', q) for q in pauldron.motors((splay-15, 0, 0))]
 
 
 def near(run, only=None):
@@ -189,7 +200,7 @@ def near(run, only=None):
     mine = [q for pn in only or RUN[run] for _, q in of(pn)]; own = {of(pn)[0][0] for pn in only or RUN[run]}; apart = own & set(OWN_AXES)
     if apart and len(own) > 1: raise SystemExit(f'{run}: its parts are drawn in several axes: {own}')
     lo = [min(min(q.lo[i], q.hi[i]) for q in mine)-.06 for i in range(3)]; hi = [max(max(q.lo[i], q.hi[i]) for q in mine)+.06 for i in range(3)]
-    all_ = [(n, q) for n, q in PLACED if n in apart] if apart else [(n, q) for n, q in PLACED if n not in OWN_AXES]+motors()
+    all_ = [(n, q) for n, q in PLACED if n in apart] if apart else [(n, q) for n, q in PLACED if n not in OWN_AXES]+motors(18.5 if 'covers' in own else 15)
     return [(n, q) for n, q in all_ if all(min(q.lo[i], q.hi[i]) < hi[i] and max(q.lo[i], q.hi[i]) > lo[i] for i in range(3))]
 
 

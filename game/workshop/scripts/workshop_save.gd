@@ -193,7 +193,11 @@ func _check(data: Variant) -> String:
 	var fresh: Dictionary = _equipment_snapshot()
 	if data.equipment.has("arm_mast"):
 		if not Mast.valid(data.equipment.arm_mast):return "arm mast position"
-		fresh.arm_mast = Mast.HOME
+		fresh.arm_mast = Mast.HOME.duplicate()
+		if data.equipment.arm_mast.has("bone"):fresh.arm_mast.bone = Mast.Bone.HOME
+		if data.equipment.arm_mast.has("motor"):fresh.arm_mast.motor = Mast.Motor.HOME
+		if data.equipment.arm_mast.has("ring"):fresh.arm_mast.ring = Mast.Ring.HOME
+		if data.equipment.arm_mast.has("job"):fresh.arm_mast.job = Mast.Frame.FRAME_HOME if data.equipment.arm_mast.job.has("frame") else Mast.Elbow.HOME
 		if not data.equipment.has("hand_bench"):data.equipment.hand_bench = Bench.HOME.duplicate()
 		if not Bench.valid(data.equipment.hand_bench):return "hand bench position"
 		fresh.hand_bench = Bench.HOME

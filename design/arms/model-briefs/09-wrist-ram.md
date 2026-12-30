@@ -46,3 +46,9 @@ One 45° facet. 4 on the barrel's two end rims; 2.5 on the fork plate's rim; 2 o
 **Pass:** the runner prints PASS for all nine, and `python3 models/arms/src/accept.py arms_wrist_ram 1600` prints PASS.
 
 **Stop and report** when two numbers here or in `facts.txt` contradict each other, a check still fails after round three, the context passes 180k, or a fix needs a file other than `models/arms/src/arms_wrist_ram.py`. Save and write `CHECKPOINT.md` first. End as the chest's page says, in at most ten lines.
+
+## Installed contacts
+
+Use the listed 6,000 on AR-515 to keep the drilled flanges and bore intact. Keep the file limit above.
+
+Use 1,800 on AR-512 to retain the piston lands around the oil pockets and 5,600 on AR-517 for the through-eye, neck and screw seats. Narrow the AR-518 face groove to radii 32.6–33.4 mm to preserve the spherical wall and press contact. Put interior hose seams 0.24 mm toward the outgoing chord to bridge the outside of the bend without changing either end.

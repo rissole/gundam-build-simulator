@@ -4,7 +4,7 @@
 
 The hollow post hangs from the bone. A bronze bush and two thrust rings let the lower plate turn on the post without carrying the arm on the gear teeth. Eight spokes connect the plate to the lower bone. Two take the walking bar. The drive on the fixed post turns a 20-tooth pinion against 90 teeth on the plate. Four and a half turns of the motor would turn the arm once, but two cast stops limit travel to 80°. The cable twists in the 160 mm passage. No oil crosses the joint.
 
-106 pieces, 35 numbers, 21 pages, about 16 minutes of handling for one arm. The second arm repeats the work. Once the first spoke shows the pattern, fit the remaining five plain and two socket positions in any order, one spoke at a time. The lower bone needs all eight. Only the two identical 64 mm rotor bearings arrive sealed, to keep dirt out of the ground races.
+106 pieces, 35 numbers, 21 pages, about 16 minutes of handling for one arm. The second arm repeats the work. Fit the spokes, sockets and poles in tray order, one seat at a time. The lower bone needs all eight. Only the two identical 64 mm rotor bearings arrive sealed, to keep dirt out of the ground races.
 
 ## At the mast
 

@@ -206,6 +206,7 @@ def stripe(o):
 
 
 
+r.as_drawn(723,'The accepted front shield turns directly into its cheeks without a raised field')
 r.plain(723,'the front shield has no raised fields','+Y -Y')
 r.plain(724,'one side fold returning to the front shield','+X -X +Y')
 r.plain(748,'uninterrupted taper into the wrist ring','-X +X +Y -Y -Z')
