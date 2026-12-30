@@ -22,3 +22,6 @@ func run() -> void:
 
 func on_magnets() -> void:
 	expect(game.model.items[PLATE].location == "installed" and not page_done(9),"it lies on the frame, the crane still over it")
+	# Its bore is as wide as the air way's end that it goes over: the two faces lie in one another, to a micron.
+	var there: Array = (pieces_of(cart)+pieces_of(game.runtime.node(ENGINE))).filter(func(piece):return piece.get_meta("slot_id","") != "BP-219__001")
+	lands_clear(game.equipment.get_equipment("engine_frame")._mesh(ENGINE,PLATE),there,"the base plate: ")
