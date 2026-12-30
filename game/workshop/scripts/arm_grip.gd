@@ -67,9 +67,9 @@ func setup(owner_mast: Node) -> void:
 	action("thumb.10",56,"Push")
 	action("thumb.10",56,"Lower")
 	run_of(93,"Plug")
-	screws(94,2)
-	action("thumb.10",56,"Release")
 	screws(96,2)
+	action("thumb.10",56,"Release")
+	screws(94,2)
 	action("palm.13",56,"Raise")
 	for i in range(98,103):
 		run_of(i,"Plug")
