@@ -307,7 +307,8 @@ func slide_pose(u: float) -> Transform3D:
 func position_slide(at: Transform3D, lower: float) -> void:
 	var top := at.origin-Vector3.UP*((.3275 if thumb_load() else .1365)+lower)
 	saddle.global_transform = Transform3D(at.basis,top)
-	var root := Vector3(23.2,.49,top.z)
+	# The 70 mm rail bears on the bench deck at 365 mm.
+	var root := Vector3(23.2,.400,top.z)
 	var foot := Vector3(top.x,root.y,top.z)
 	rail.global_transform = Transform3D(Basis.from_scale(Vector3(foot.x-root.x,1,1)),(foot+root)*.5)
 	stem.global_transform = Transform3D(Basis.from_scale(Vector3(1,maxf(.01,top.y-.07-root.y),1)),foot)
