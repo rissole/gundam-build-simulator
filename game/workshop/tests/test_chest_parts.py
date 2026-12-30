@@ -78,7 +78,7 @@ class ChestParts(unittest.TestCase):
                 shown = [base["slots"][slot]["pose_source"] for slot in places]
                 # What was built on the floor stands: every piece of it.
                 inside = lambda ident: [piece for slot in data["assemblies"][ident]["slots"] for piece in (inside(slot) if slot in data["assemblies"] else [slot])]
-                whole = {base["slots"][ident]["pose_source"]: inside(ident) for ident in [*data["stands"], "chest_foot", "chest_neck"]}
+                whole = {base["slots"][ident]["pose_source"]: inside(ident) for ident in [*data["stands"], "chest_foot", "chest_neck", "dock_narrow","dock_wide","dock_nose"] if ident in base["slots"]}
                 shown = [piece for slot in shown for piece in whole.get(slot, [slot])]
                 self.assertCountEqual(page["diagram_views"][0]["sources"], shown if index else [base["root_slot"]], page["title"])
             for slot in places:
