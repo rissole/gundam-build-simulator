@@ -1,6 +1,6 @@
 # CP6: the chest after its base
 
-Slices 1 to 5 are in main (merges 51, 55 and 60). Slice 6 is on `swarm/CP6-s6`, slice 7a ("Neck walls") on the local branch `swarm/CP6-s7`. Goes on from [CP1](CP1-handoff.md) (how the base's pages are written) and [CM1](CM1-handoff.md) (how a kind gets its shelf).
+Slices 1 to 5 are in main (merges 51, 55 and 60). Slice 6 is on `swarm/CP6-s6`, 7a ("Neck walls") on the local branch `swarm/CP6-s7`, 7b ("Neck on") on `swarm/CP6-s8`. Goes on from [CP1](CP1-handoff.md) (how the base's pages are written) and [CM1](CM1-handoff.md) (how a kind gets its shelf).
 
 ## The pages up to the end of the skeleton
 484 pieces. All of them are stocked, on shelves or racks, already: no shelf is missing. H hand, T parts trolley, F floor hoist, C crane. A number is pieces.
@@ -186,3 +186,22 @@ What cost time in slice 2: the manual asks every machine for its `manual_state()
 - **The order after this slice changed in the design** (`neck.md`, coordinator's yes): the neck's foot goes onto the chest first, the finished neck comes down over
   its lugs last, held by the crane until all four pins are in. Hung on the neck from below, the foot's lugs would have to pass the plate.
 - Tests: `chest_neck_crane_`, `chest_neck_carrier_`, `chest_neck_hoist_`, `chest_neck_hand_`, `chest_neck_trolley_`, `chest_ring_nut_input_test`, `cue_chest_neck_1` and `_2`.
+
+## Slice 7a, Neck walls: how it is made
+- Same recipe, stage `chest_neck_walls`: cable tray, both side plates (floor hoist, held on the hook until four screws are in), underside cover (turned shut
+  from below, `wind` with `rise` .001), spoke's key and bush, window. The box stays on the east trestles.
+- `STOOD` in `chest_neck.py`: the hoist brings the west plate from the south-west, since the empty pair stands straight out from it.
+- `LATE` and the asserts in `chest_neck.py` hold that the pages name exactly the design's pieces and each screw belongs to its own part.
+- Tests: `chest_walls_hoist_`, `chest_second_wall_hoist_`, `chest_neck_cover_`, `chest_walls_hand_`, `chest_window_hand_input_test`, `cue_chest_neck_walls_1`.
+
+## Slice 7b, Neck on: how it is made
+- Stage `chest_neck_on`, 4 pages. `chest_foot`: CH-361 off the parts trolley onto the empty west pair, upside down, so its key goes in from above. Then two
+  flights onto `chest_base`: "Foot on" and "Neck on", and the earth strap over the joint.
+- **The foot turns over in its straps.** `scripts/foot_sling.gd` (a `beam_sling.gd`) draws them through the pin holes of its lugs; the route's `lift_through` 2
+  lets the load turn between its first two points while Space is held. Nothing new for the player to work.
+- **The crane holds on until it is fastened:** a route with `seat_holds` false waits for the milestone in `secured`: the foot for its four M24 with washers
+  ("Fasten the neck foot"), the neck for its four pins ("Fasten the neck box"). Parts are fetched meanwhile, the teleporter brings the player back up.
+- **Reach, measured on the lowered chest (REACH 2.35):** the M24 from the crane's platform and from the floor behind (1.9 out, 69 places); pins and their screws
+  from the floor at each side (1.1 out, the rear ones .2); the strap 0.65. No new platform.
+- `_pass_base_over` ends this stage now. The next one is the core dock (table above).
+- Tests: `chest_foot_crane_`, `chest_neck_on_crane_`, `chest_foot_hand_input_test`, `cue_chest_neck_on_1`.

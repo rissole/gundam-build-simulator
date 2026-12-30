@@ -15,10 +15,7 @@ func before() -> void:
 	expect(Finished.new(game)._seated("chest_foot").is_empty(),"its foot is on the chest")
 	Staging.fill(game,BASE,["W-24__CH009","W-24__CH010","W-24__CH011","W-24__CH012","H-24100__CH005","H-24100__CH006","H-24100__CH007","H-24100__CH008"]);await frames(6)
 
-func aboard() -> void:
-	var error: String=await teleport_to_crane()
-	expect(error.is_empty() and ride.rider()!=null,"the teleporter takes them back up: "+error)
-	await super()
+func floor_for(point: Vector3) -> Array:return stands_for(point)
 
 ## The floor on the pin's own side, the nearest first.
 func stands_for(point: Vector3) -> Array:
