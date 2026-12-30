@@ -5,6 +5,7 @@ const SPAN = 30
 const END = 68
 const BENCH = Vector3(24.55,1.22,-3.126447)
 const SLACK = 1.25255738-1.010
+var guard := StaticBody3D.new()
 var block: MeshInstance3D
 var rigs := []
 var hoists := []
@@ -60,7 +61,17 @@ func setup(owner_mast: Node) -> void:
 	assert(ops.size()==END)
 	build_bench()
 
+func guard_box(at: Vector3, size: Vector3) -> void:
+	var hull := CollisionShape3D.new()
+	hull.shape = BoxShape3D.new()
+	hull.shape.size = size
+	guard.add_child(hull)
+	hull.position = at
+
 func build_bench() -> void:
+	add_child(guard)
+	guard_box(Vector3(BENCH.x,.79,BENCH.z+.72),Vector3(.33,1.58,1.64))
+	guard_box(Vector3(25.56,.76,-2.72),Vector3(.70,1.52,1.05))
 	var frame := Shape.new()
 	frame.box(Transform3D(Basis.IDENTITY,Vector3(0,-.40,.51)),Vector3(.32,.08,1.16),"slate")
 	for z in [.12,.84]:
@@ -90,8 +101,8 @@ func build_rig(side: int) -> void:
 	var first := .188 if side==0 else .337
 	for z in [first,.55]:
 		for s in [-1,1]:
-			sling.rod(Vector3(.131*s,-.131,z),Vector3(.131*s,.17,z),.009,"rubber")
-		sling.rod(Vector3(-.131,-.131,z),Vector3(.131,-.131,z),.009,"rubber")
+			sling.rod(Vector3(.131*s,-.129,z),Vector3(.131*s,.17,z),.009,"rubber")
+		sling.rod(Vector3(-.131,-.129,z),Vector3(.131,-.129,z),.009,"rubber")
 		sling.rod(Vector3(-.131,.17,z),Vector3(.131,.17,z),.012,"steel")
 	sling.rod(Vector3(0,.17,first),Vector3(0,.17,.55),.012,"steel")
 	if side==0:
@@ -103,8 +114,8 @@ func build_rig(side: int) -> void:
 	saddle.rod(Vector3(0,.17,.55),Vector3(0,.17,.82),.012,"steel")
 	saddle.rod(Vector3(-.043,.17,.82),Vector3(.043,.17,.82),.009,"steel")
 	for x in [-.043,.043]:
-		saddle.rod(Vector3(x,-.042,.82),Vector3(x,.17,.82),.009,"rubber")
-	saddle.rod(Vector3(-.043,-.042,.82),Vector3(.043,-.042,.82),.009,"rubber")
+		saddle.rod(Vector3(x,-.041,.82),Vector3(x,.17,.82),.009,"rubber")
+	saddle.rod(Vector3(-.043,-.041,.82),Vector3(.043,-.041,.82),.009,"rubber")
 	supports.append(saddle.commit(self,"RodSupport"))
 	var rope := Shape.new()
 	rope.rod(Vector3.ZERO,Vector3.DOWN,.008,"steel")
@@ -223,6 +234,7 @@ func label() -> String:
 
 func entry() -> Dictionary:
 	var e := super.entry()
+	e.allowed.append(guard)
 	if verb()=="Hoist" and not held:e.verb = "Hook"
 	if verb()=="Pull":
 		e.point = BENCH+Vector3.BACK*(.94+extension())
@@ -237,8 +249,12 @@ func jack_pose() -> void:
 	var barrel := progress(side*SPAN+5)
 	# Drop below the lower strap before it reaches either V. Raise the
 	# blocks under the barrel only after both straps have passed.
-	var depth := .228*smoothstep(0,.32,barrel)-.104*smoothstep(.95,1,barrel)
+	# The mouth reaches the rod at 7.67%. Keep the first V bearing
+	# until the nose is well inside, and the second until the barrel
+	# approaches its own station. The last strap passes at 88.7%.
 	for i in shoes.size():
+		var start := .43 if i==1 else .59
+		var depth := .228*smoothstep(start,start+.12,barrel)-.10374*smoothstep(.95,1,barrel)
 		shoes[i].position = BENCH+Vector3(0,-depth,stops[i])
 		posts[i].scale.y = .244-depth
 	for j in 2:
