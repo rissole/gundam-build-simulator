@@ -4,6 +4,7 @@ from chest_mounts import bare, fit
 # Last hand movement of each page. The repeat keeps the tests and closures.
 PAGES = {
     "frame": ("Lay the bottom rail on Workbench 2. Fit the sides and top, then slide the inner rail home.", "Slide", "slide"),
+    "frame-keys": ("Fit a key across each corner and tighten both screws.", "Tighten", "wrench"),
 }
 
 STAGES = [(10, "vanes", "vanes"), (24, "fan", "fan"), (28, "filter", "filter")]
