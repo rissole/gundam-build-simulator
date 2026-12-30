@@ -5,6 +5,8 @@ const END = 32
 var jaws := []
 var flags := []
 var harness: MeshInstance3D
+var manifold: MeshInstance3D
+var forks: MeshInstance3D
 
 func book() -> String:return "arm_tray"
 
@@ -40,15 +42,41 @@ func setup(owner_mast: Node) -> void:
 		jaws.append(jaw.commit(self,"Jaw"))
 		var flag := Shape.new()
 		flag.box(Transform3D.IDENTITY,Vector3(.056,.05,.018),"yellow" if side==1 else "steel")
-		flag.rod(Vector3.ZERO,Vector3.DOWN*.115,.006,"slate")
+		flag.rod(Vector3.ZERO,Vector3.DOWN*.21,.006,"slate")
 		flags.append(flag.commit(self,"OilFlag"))
+	var coupler := Shape.new()
+	# The two ram blocks have front ports. The twist block feeds through
+	# the rear tails. Connect the flags only for the unloaded test.
+	coupler.box(Transform3D(Basis.IDENTITY,Vector3(.409,-4,-.30)),Vector3(.09,.32,.054),"slate")
+	for i in range(1,6):
+		var p: Vector3 = rows[i].at
+		p.z = -.206 if i<5 else -.246
+		coupler.rod(p,Vector3(p.x,p.y,-.168),.008,"rubber")
+		coupler.rod(Vector3(p.x,p.y,-.168),Vector3(.409,p.y,-.168),.007,"rubber")
+		coupler.rod(Vector3(.409,p.y,-.168),Vector3(.409,p.y,-.273),.007,"rubber")
+	for y in [-3.87,-4.13]:
+		for x in [-.028,.028]:
+			var a := Vector3(x,y,-.54)
+			var b := Vector3(x,y,-.59)
+			coupler.rod(a,b,.007,"steel")
+			coupler.rod(b,Vector3(.409,y,-.59),.006,"rubber")
+		coupler.rod(Vector3(.409,y,-.59),Vector3(.409,y,-.327),.007,"rubber")
+	manifold = coupler.commit(self,"TestCoupler")
+	var holder := Shape.new()
+	for i in range(55,61):
+		var p: Vector3 = rows[i].at
+		for side in [-1,1]:
+			var tip := p+Vector3(signf(p.x)*.034,.006*side,0)
+			holder.rod(tip,p+Vector3(0,.006*side,0),.002,"ochre")
+			holder.rod(tip,tip+Vector3.BACK*.12,.002,"steel")
+	forks = holder.commit(self,"SpringForks")
 	var rig := Shape.new()
 	for i in range(79,83):
 		rig.rod(rows[i].at+Vector3.FORWARD*.032,CENTRE+Vector3.FORWARD*.49,.009,"rubber")
 	harness = rig.commit(self,"EyeSlings")
 
 func bench() -> Transform3D:
-	var b := dock.basis*Basis(Vector3.RIGHT,(1-progress(places.Roll))*PI)
+	var b := dock.basis*Basis(Vector3.UP,(1-progress(places.Roll))*PI)
 	return Transform3D(b,BED-b*CENTRE)
 
 func seated(r: Dictionary) -> Transform3D:
@@ -66,10 +94,14 @@ func label() -> String:
 
 func jack_pose() -> void:
 	super.jack_pose()
+	manifold.visible = verb()=="Pulse"
+	manifold.global_transform = bench()
+	forks.visible = step>=rows[49].order and step<=rows[61].order
+	forks.global_transform = bench().translated(Vector3.DOWN*.12*progress(rows[61].order))
 	for i in 2:
-		jaws[i].position = BED+Vector3(0,0,(2*i-1)*(.222+.095*(1-progress(0)+smoothstep(0,.06,progress(places.Pull)))))
+		jaws[i].position = BED+Vector3(0,0,-.004+(2*i-1)*(.222+.095*(1-progress(0)+smoothstep(0,.06,progress(places.Pull)))))
 		flags[i].visible = verb()=="Pulse"
-		flags[i].position = BED+Vector3(-.29,.13,-.08+.16*i)
+		flags[i].position = BED+Vector3(-.409,.17,-.08+.16*i)
 	harness.visible = (held and verb()=="Pull") or step==places.Pull+1
 	if harness.visible:
 		harness.global_transform = dock
@@ -98,15 +130,16 @@ func follow() -> void:
 			var push := (1-2*(coil%2))*smoothstep(.04,.23,stroke)
 			rows[40+floori(coil*.5)].mesh.global_transform = bench().translated_local(Vector3.RIGHT*.011*push)
 			for i in 2:
-				flags[i].position.y = BED.y+.13+(2*i-1)*push*.061
+				flags[i].position.y = BED.y+.17+(2*i-1)*push*.061
 				flags[i].position.z = BED.z+(2*i-1)*(.08-.16*absf(push))
 
 func direction() -> Vector2:
-	if verb()=="Check":return Vector2.RIGHT if stroke<.5 else Vector2.LEFT
+	if verb()=="Check":return Vector2.LEFT if .25<=stroke and stroke<.75 else Vector2.RIGHT
 	return super.direction()
 
 func stop() -> float:
-	if verb()=="Pulse" or (verb()=="Check" and stroke<.5):return .5
+	if verb()=="Pulse":return .5
+	if verb()=="Check" and stroke<.75:return .25 if stroke<.25 else .75
 	return super.stop()
 
 # Release the switch at the detent. The springs centre the spool before
