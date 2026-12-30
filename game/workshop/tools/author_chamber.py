@@ -403,9 +403,45 @@ def valve(reg, page):
                 valve=dict(axis=vec([math.sqrt(.5),0,-math.sqrt(.5)]),pivot=pivot,turns=[spindle,disc]+screws,disc=disc,screws=screws))
 
 
-def chamber(reg, unit, pages):
+def served(reg, name, root, slots, shown, hung):
+    """The turned chamber on the service bed (tools/engine_stands.py), and what is hung in its lower
+    flanges there, from under it: the first engine's t12."""
+    task = "service_1"
+    done = dict(machine="service_crane",task=task,phase="released")
+    ride = lambda command, **more:dict(op="operate",machine="service_crane",command="ride_"+command,task=task,completed_by=done,**more)
+    shoes = dict(op="operate",machine="engine_bed",command="shoes",completed_by=dict(machine="engine_bed",owner="@self",turned="shoes"))
+    away = dict(op="operate",machine="engine_head",command="served",task=task,completed_by=dict(machine="engine_head",owner="@self",turned="served"))
+    before = list(slots)[-16:]
+    *screws, nut, lead = hung
+    assert [reg["sources"][uid]["family"] for uid in hung] == [*["BP-228"]*6,"BP-241","BP-229"]
+    # Seen from below: a screw by its tip, the nut by its ear, the lead by its plug.
+    aim = {**{uid:[0,.015,0] for uid in screws}, nut:[-.012,.008,.012]}
+    for uid in hung:
+        kind = reg["sources"][uid]["family"].lower()
+        slots[uid] = dict(accepts=kind,label=reg["parts"][kind]["title"],pose_source=uid,requires=before)
+        if uid in aim:
+            slots[uid].update(target_offset=aim[uid],sight_depth=.03)
+    slots[lead]["collision_shapes"] = []
+    # Drawn as it stands there, the second page from under it.
+    def view(title, sources, context, direction, offsets):
+        return [dict(title=title,sources=sources,context=context,direction=direction,up=[0,-1,0],offsets=offsets,context_padding=.04)]
+    rings = [page for page in reg["order"] if page["sub"]=="chamber" and page["unit"]==1 and page["page"] in ("c1","c2")]
+    whole = [uid for page in [*rings,*shown] for uid in page["slots"]]
+    ports = [uid for page in shown[-4:-1] for uid in page["slots"]]
+    return [dict(title="Service bed",goal="Take the crane and carry the finished chamber to the service bed. Push the shoes in under it before you release the magnets.",
+                 slots=[],view="components",objectives=[ride(command) for command in ("call","pickup","engage","carry")]
+                 +[ride("land",requires_state=dict(machine="service_crane",task=task,phase="arrived")),shoes,ride("release"),away],
+                 machine_scope=dict(service_crane=dict(task=task)),completed_by=dict(all=[done,shoes["completed_by"],away["completed_by"]]),
+                 diagram_views=view("Service bed",whole,[],[.7,-.45,1],{})),
+            dict(title="Under the chamber",goal="Reach up from under the chamber. Hang six flange screws in its two ports, hook the clip nut on and plug in the actuator lead.",
+                 slots=hung,view="components",objectives=[dict(op="fit",slots=screws),dict(op="fit",slots=[nut]),dict(op="fit",slots=[lead])],
+                 diagram_views=view("Under the chamber",hung,ports,[.6,.8,-.7],{**{uid:[0,.10,0] for uid in [*screws,nut]},lead:[0,.20,0]}))]
+
+
+def chamber(reg, unit, pages, hung=()):
     """One flare on its pads on the low bed, the way up it is drawn (WB3)."""
     name = "booster_chamber_"+str(unit)
+    every = pages
     pages, inner, (swirl, plate, cover, casing, pipes, mount, lines, main, turned) = pages[:2], pages[2:4], pages[4:]
     ids = [slot for page in pages for slot in page["slots"]]
     groups = defaultdict(list)
@@ -661,13 +697,16 @@ def chamber(reg, unit, pages):
                        machine_scope=dict(service_crane=dict(task=task)),completed_by=dict(all=[dict(owner=name,slot="ring"),done]),
                        diagram_views=down(view("Chamber rings",ring_pieces+turned["slots"],[root]+second,[.7,-.45,1],
                                                {**{uid:[0,-.30,0] for uid in ring_pieces},**{uid:[0,.16,0] for uid in turned["slots"]}}))))
+    ready = list(slots)
+    if hung:
+        manual.extend(served(reg,name,root,slots,every,list(hung)))
     support = "chamber_bed_"+str(unit)
     # The drawing's height on the engine axis, stood on the pads by the flare's wide end.
     home = [chamber_storage.FLARES[unit-1], round(chamber_storage.PAD-FLARE[0][0]+reg["sources"][root]["position"][1],5), chamber_storage.ROW_Z]
     parent = dict(id=name,definition=name,label="Booster chamber",base=root,location="support:"+support,
                   home=home,home_rotation_degrees=[0,0,0])
     assembly = dict(title="Booster chamber",carry_class="equipment",interaction="components",root_slot=root,
-                    frame_source=root,render_groups=True,milestones=dict(lined=[root]+lined,closed=[root]+closed,cased=[root]+cased,piped=[root]+piped,valved=[root]+valved,ringed=[root]+valved+["ring"],ready=list(slots)),slots=slots,manual=manual,
+                    frame_source=root,render_groups=True,milestones=dict(lined=[root]+lined,closed=[root]+closed,cased=[root]+cased,piped=[root]+piped,valved=[root]+valved,ringed=[root]+valved+["ring"],ready=ready,**(dict(hung=list(slots)) if hung else {})),slots=slots,manual=manual,
                     chamber=dict(jacket="jacket",valve="valve",inner=["jacket","liner","swirler","crossover_1","crossover_2","valve"],locks=locks,ring=rings,
                                  band=band,band_screws=band_screws,vanes=groups["BP-178"],
                                  nuts={nut:pipe for pipe,nuts in through.items() for nut in nuts}))
@@ -732,7 +771,10 @@ def generate():
             if s["family"] in ("BP-159","BP-161","BP-171","BP-177"):
                 # Carried face on, as they stand on the shelf (WB3).
                 parts[kind]["handling"] = dict(rotation_degrees=[90,0,0])
-        parent,assembly,support = chamber(reg,unit,pages)
+        # What goes on the first one over the service bed is the thrust frame's stock (author_thrust.py);
+        # the second one's comes with the second engine.
+        hung = next(p for p in reg["order"] if p["sub"]=="thrust" and p["unit"]==1 and p["page"]=="t12")["slots"] if unit==1 else ()
+        parent,assembly,support = chamber(reg,unit,pages,hung)
         parents.append(parent)
         assemblies[parent["id"]] = assembly
         supports[support] = dict(assemblies=[parent["definition"]],assembly_ids=[parent["id"]])

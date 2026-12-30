@@ -274,6 +274,15 @@ Load **Booster pump mounting** (`./play.command -- --stage=booster_engine_pump`)
 | ☐ STEP 1 OF 2 · Pump | (new) Lower the finished booster pump onto its three brackets, its inlet over the fuel elbow's nose. Lay a washer on each foot and drive the screws. | You carry the whole pump by hand from the bench to the cart: right, or should it hang from something? |
 | ☐ STEP 2 OF 2 · Wiring loom | (new) Push five wire clips onto the brackets. Lay the lower loom over them, press it into each clip and plug in the speed lead. | Pressing the loom in clip by clip: does it feel like it snaps? |
 
+Load **Booster chamber mounting** (`./play.command -- --stage=booster_engine_chamber`). The chapter **Booster chamber mounting** opens at STEP 1 OF 2; the first chamber stands on the low bed with its rings on, the thrust frame with its pump on the engine cart, the empty service bed beside it. Stage text (new): “Crane the finished chamber onto the service bed and hang its port screws from below.”
+
+| Go to | New goal | Judge |
+|---|---|---|
+| ☐ STEP 1 OF 2 · Service bed | (new) Take the crane and carry the finished chamber to the service bed. Push the shoes in under it before you release the magnets. | From the platform, do you see the four shoes go in under the chamber as you push the bar? |
+| ☐ STEP 2 OF 2 · Under the chamber | (new) Reach up from under the chamber. Hang six flange screws in its two ports, hook the clip nut on and plug in the actuator lead. | Working overhead: clear where each piece goes, and not too cramped? |
+
+New names: “Shoes” (the bar on the crane's platform), “Flange screw”, “Clip nut”, “Actuator lead”. New refusals: “Push the shoes in”, “Finish the wiring loom”.
+
 New names: “Wire clip”, “Lower loom”, “Speed lead”. New prompt: “Press in” at each clip; refused until all five are in: “Press the loom into its clips”.
 
 New names: “Air swirler”, “Swirler outer ring”, “Swirler inner ring”, “Swirler vane”, “Injector plate”, “Injector”, “Injector cover”, “Igniter”, “Air casing”, “Clamp band half”, “Crossover pipe”, “Round seal Ø37”, “Fuel elbow”, “Hot-gas elbow”, “Igniter lead”, “Mounting ring”, “Guide vane”, “Hot-gas tap”, “Copper ring”, “Union nut”, “Fuel pipe”, “Hot-gas pipe”, “Pressure sensor”, “Main valve”, “Valve body”, “Valve spindle”, “Valve disc”, “Staple”, “Valve actuator”, “Round seal Ø68”. New prompts: “E Tap” on a guide vane, “Hold E Tighten” on a union nut. New manual rows: “Tap in the guide vanes”, “Tighten the union nuts”, “Open the valve disc”. New errors: “Open the valve disc” for a valve held up to the chamber before its disc was opened, “Finish the air swirler” for the swirler lowered in without its vanes, “Air swirler first” for the plate before it, “Hands full” for a Swap with something in the hands that it can't use (chambers, pumps, clamp bands, coils).

@@ -12,6 +12,8 @@ ORIGIN = [1.60, 0, 18.50]
 BLOCK = [-1.765, 0, 2.34]
 SHOULDERS = [-1.035, -.345, .345, 1.035]
 SHOULDER = .580
+# A chamber stands on its four shoes upside down, its axes (P, HANGS - A, Q) in the bed's frame.
+HANGS = .800
 # The engine's axis over the shoulders.
 AXLE_TOP = .870
 HOLES = [[-.86, .86, -.74, 1.95], [-3.18, .86, 1.95, 2.65]]
@@ -109,6 +111,12 @@ def on_cart(position):
     """Where the cart holds what the drawing has at `position` (models' axes), and how it is turned."""
     x, y, z = position
     return rounded([CART[0]+x, AXLES-y, CART[2]-z]), [180, 0, 0]
+
+
+def on_bed(position):
+    """The same for the service bed."""
+    x, y, z = position
+    return rounded([ORIGIN[0]+x, HANGS-y, ORIGIN[2]-z]), [180, 0, 0]
 
 
 def on_rack(uid, position):

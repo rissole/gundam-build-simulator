@@ -12,7 +12,7 @@ const BASES = {"pelvis_flight": "pelvis", "pelvis_seated": "pelvis",
 	"left_knee_axle": "left_leg_build", "right_knee_axle": "right_leg_build",
 	"left_leg_hung": "left_leg_dock", "left_leg_plated": "left_leg_dock", "left_leg_lugged": "left_leg_build",
 	"booster_over": "booster_turnover", "booster_valved": "booster_chamber_second",
-	"booster_flange": "booster_frame", "booster_piped": "booster_frame", "booster_beamed": "booster_beams", "booster_sealed": "booster_base", "booster_based": "booster_base"}
+	"booster_flange": "booster_frame", "booster_piped": "booster_frame", "booster_beamed": "booster_beams", "booster_sealed": "booster_base", "booster_based": "booster_base", "booster_served": "booster_engine_chamber"}
 
 static func is_recipe(name: String) -> bool:return BASES.has(name)
 static func base(name: String) -> String:return BASES.get(name,name)
@@ -32,6 +32,7 @@ static func make(game: Node, name: String) -> String:
 		"booster_valved":return Stages.new(game)._booster_chamber(1,"valved")
 		"booster_flange":return _booster_flange(game)
 		"booster_based":return _booster_based(game)
+		"booster_served":return Stages.new(game)._booster_served()
 		"booster_piped":return _booster_flange(game,"piped")
 		"booster_beamed","booster_sealed":return Stages.new(game).fill_whole("booster_engine_1",game.runtime.definition("booster_engine_1").milestones[name.trim_prefix("booster_")])
 	return ""
@@ -75,6 +76,9 @@ static func errors(game: Node, name: String) -> Array[String]:
 		"booster_piped","booster_beamed","booster_sealed","booster_based":
 			if not game.model.milestone("booster_engine_1",name.trim_prefix("booster_")) or game.model.milestone("booster_engine_1","ready"):
 				problems.append("The thrust frame should be built up to its air way, its beams or the base plate's seal.")
+		"booster_served":
+			if game.model.assemblies.booster_chamber_1.location!="support:service_bed" or game.equipment.get_equipment("engine_bed").pressed<1.0 or game.model.milestone("booster_chamber_1","hung") or game.equipment.get_equipment("service_crane").station!="park":
+				problems.append("The first chamber should stand on the service bed's shoes, its port screws still to come, the crane parked.")
 		"booster_flange":
 			if game.model.assemblies.booster_engine_1.location!="support:engine_cart" or not str(game.model.assemblies.booster_engine_1.slots.plug).is_empty() or game.equipment.get_equipment("service_crane").station!="park":
 				problems.append("The joint flange should lie bare on the engine cart, the crane parked.")

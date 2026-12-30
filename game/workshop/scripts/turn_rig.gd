@@ -123,7 +123,8 @@ func _axis(pose: Transform3D) -> Vector3:return pose*AssemblyRuntime.vec(_trip()
 func _is_over(uid: String) -> bool:
 	if _carried(uid):return _over_at(_crane().current_load_pose()) == 1.0
 	var location := str(game.model.assemblies.get(uid,game.model.items.get(uid,{})).get("location",""))
-	return location in ["parent","installed"] or location == "support:"+str(_load_task(uid).get("receiver_support",""))
+	# Where its trip put it down, or wherever a later one takes it from there.
+	return location in ["parent","installed"] or location.begins_with("support:") and location != "support:"+str(_load_task(uid).get("source_support",""))
 
 # ------------------------------------------------------------------ the crane's rig
 func beam_for_load(pose: Transform3D) -> Transform3D:

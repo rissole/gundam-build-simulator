@@ -11,7 +11,7 @@ from workshop_zones import ASSETS
 
 # The drawers before these are the chamber's in homes.csv; its small pieces went to the east side's
 # first cabinet instead, so they stay open.
-WALL = [None, "BP-221"] + [None]*6 + bp(204, 207, 215, 217, 216, 218, 222, 219, 223, 225, 224, 220, 226) + bp(205, 206)
+WALL = [None, "BP-221", "BP-228", "BP-241", "BP-229"] + [None]*3 + bp(204, 207, 215, 217, 216, 218, 222, 219, 223, 225, 224, 220, 226) + bp(205, 206)
 SHARED = {9: "OR-038", 10: "R-80", 12: "OR-028", 13: "OR-066"}
 # The axles low: they are the heaviest thing here that is carried.
 SHELF = ("L", ["BP-203", "BP-202"])

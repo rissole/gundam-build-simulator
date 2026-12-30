@@ -77,6 +77,7 @@
       "axle_1",
       "axle_2",
       "base_1",
+      "service_1",
       "backpack_store",
       "backpack",
       "cassette",
@@ -2295,6 +2296,30 @@
             "height": 0.85
           },
           "lamp_offsets": []
+        },
+        "service_1": {
+          "side": [
+            0,
+            0,
+            1
+          ],
+          "offset": 2.35,
+          "deck_y": -1.7,
+          "boarding_offset": [
+            1.0,
+            0.035,
+            2.72
+          ],
+          "seat_holds": false,
+          "pickup_capture": {
+            "radius": 0.55,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
         }
       }
     },
@@ -2608,6 +2633,12 @@
         "supports": [
           "axle_1",
           "axle_2"
+        ]
+      },
+      "service_bed": {
+        "title": "Service bed",
+        "supports": [
+          "service_bed"
         ]
       }
     },
@@ -13751,6 +13782,194 @@
             0
           ]
         ]
+      },
+      "service_1": {
+        "payload": "assembly",
+        "title": "Booster chamber",
+        "owner": "booster_chamber_1",
+        "slot": "",
+        "load_uid": "booster_chamber_1",
+        "source_support": "chamber_bed_over_1",
+        "support": "crane_rigging",
+        "receiver_support": "service_bed",
+        "source_equipment": "engine_head",
+        "receiver_equipment": "engine_bed",
+        "rig_adapter": "engine_head",
+        "secured": {
+          "milestone": ""
+        },
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "up_y": 10,
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b",
+          "magnet_c",
+          "magnet_d"
+        ],
+        "hanger": {
+          "kind": "rim",
+          "above": 2.6,
+          "reel": 1.4,
+          "pivot": [
+            -0.0,
+            0.02,
+            -0.0
+          ]
+        },
+        "spreader_points": [
+          [
+            -0.22,
+            0,
+            -0.09
+          ],
+          [
+            0.22,
+            0,
+            -0.09
+          ],
+          [
+            -0.22,
+            0,
+            0.09
+          ],
+          [
+            0.22,
+            0,
+            0.09
+          ]
+        ],
+        "sweep_rig": true,
+        "rack_contacts": [],
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "magnetic_points": {
+          "land_1": [
+            -0.22,
+            -0.88,
+            0.09
+          ],
+          "land_2": [
+            0.22,
+            -0.88,
+            0.09
+          ],
+          "land_3": [
+            -0.22,
+            -0.88,
+            -0.09
+          ],
+          "land_4": [
+            0.22,
+            -0.88,
+            -0.09
+          ]
+        },
+        "handle_points": {
+          "land_1": [
+            0.269452,
+            -0.095,
+            -0.403263
+          ],
+          "land_2": [
+            -0.403263,
+            -0.095,
+            -0.269452
+          ],
+          "land_3": [
+            -0.269452,
+            -0.095,
+            0.403263
+          ],
+          "land_4": [
+            0.403263,
+            -0.095,
+            0.269452
+          ]
+        },
+        "rig_clearance": 1.7,
+        "source_pose": {
+          "position": [
+            3.0,
+            1.18,
+            2.05
+          ],
+          "rotation_degrees": [
+            180,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            1.6,
+            2.44,
+            18.5
+          ],
+          "rotation_degrees": [
+            180,
+            0,
+            0
+          ]
+        },
+        "route_positions": [
+          [
+            3.0,
+            1.18,
+            2.05
+          ],
+          [
+            3.0,
+            2.18,
+            2.05
+          ],
+          [
+            3.0,
+            10.0,
+            2.05
+          ],
+          [
+            3.0,
+            10.0,
+            18.5
+          ],
+          [
+            1.6,
+            10.0,
+            18.5
+          ],
+          [
+            1.6,
+            3.14,
+            18.5
+          ],
+          [
+            1.6,
+            2.64,
+            18.5
+          ],
+          [
+            1.6,
+            2.44,
+            18.5
+          ]
+        ]
       }
     },
     "aside": [
@@ -20215,9 +20434,9 @@
           "families": [
             null,
             "BP-221",
-            null,
-            null,
-            null,
+            "BP-228",
+            "BP-241",
+            "BP-229",
             null,
             null,
             null,

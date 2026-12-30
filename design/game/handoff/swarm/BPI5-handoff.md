@@ -125,7 +125,15 @@ Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645
 - Stage and chapter "Booster pump mounting" (`booster_engine_pump`), two pages: Pump, Wiring loom. The finished `booster_pump_1` goes by hand from its stand on Workbench 3 onto the three brackets, then a washer and a screw at each foot.
 - The loom is a move of its own kind in `engine_frame.gd` (`snap`, `scripts/loom_clips.gd`): a stiff piece that lies in the clips it has been pressed into and stands 12 mm off the others, tilted in between. Each open clip is a control. Which clips are in is saved.
 - Test `frame_pump_test`, cue case `cue_booster_engine_pump`.
-- **Next:** t12, the six hanging screws, clip nut and actuator lead under the chamber, with the cart's folded forks before the ride (`rig-redesign/engine_cart.md`).
+
+## The chamber on the service bed: t12 of the first engine
+
+- Stage and chapter "Booster chamber mounting" (`booster_engine_chamber`), two pages of `booster_chamber_1` after its own thirteen (`author_chamber.py served()`): Service bed, Under the chamber. The chamber's `ready` is as before, `hung` is with these. The pieces are the thrust frame's stock (`thrust.json`).
+- The trip is `service_1` (`engine_crane.py`), the head WM5's `transfer_head`, a third kind in `engine_head.gd`. It starts once the wiring loom is in.
+- **The shoes** (`scripts/engine_bed.gd`): the load lands at its own height and stays on the magnets (`seat_holds` false). The rider pushes the bar on the platform's inboard rail 174 mm; slide and ram each take half of it, then the soles rise 14 mm under the flare. Only then do the magnets let go. How far they are in is saved.
+- A load counts as turned over wherever a later trip takes it (`turn_rig.gd _is_over`).
+- Tests `service_ride_test` and `chamber_ports_test` (save `booster_served`), cue case `cue_booster_engine_chamber`.
+- **Next:** t13, the chamber onto the pump.
 
 ## Slice three: pages c5 and c6 of both chambers
 

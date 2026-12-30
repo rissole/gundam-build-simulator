@@ -304,6 +304,13 @@
       "you_do": "Stand the finished pump on its brackets and press the wiring loom into its clips."
     },
     {
+      "id": "booster_engine_chamber",
+      "title": "Booster chamber mounting",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Crane the finished chamber onto the service bed and hang its port screws from below."
+    },
+    {
       "id": "backpack",
       "title": "Backpack delivery",
       "group": "torso",

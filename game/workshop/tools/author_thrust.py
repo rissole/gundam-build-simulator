@@ -15,10 +15,12 @@ from author_pump import HERE, ROOT, ASSETS, OUT, text
 from glb_io import refinish, subset
 
 CHAPTERS = [("booster_axles", "Booster axles"), ("booster_frame", "Booster thrust frame"), ("booster_beams", "Booster cross beams"), ("booster_base", "Booster base plate"),
-            ("booster_engine_pump", "Booster pump mounting")]
+            ("booster_engine_pump", "Booster pump mounting"), ("booster_engine_chamber", "Booster chamber mounting")]
 AFTER = "booster_chamber_second"
 # The frame's pages its beams and its base plate begin with: each a chapter and a stage of their own.
 BEAMS, BASE, PUMP = 5, 9, 12
+# The first chamber's own page on the service bed (author_chamber.served) and the one after it.
+SERVED = 13
 PLUG_STAND = "prep9"
 AXLE_TOP = engine_stands.AXLE_TOP
 # As the chamber's: K.Steel mirrors the dark hall.
@@ -409,7 +411,7 @@ def generate():
     reg = json.loads((OUT/"rest/booster-rest.json").read_text())
     files, models, sources, parts, items = {}, {}, {}, {}, []
     keep = defaultdict(dict)
-    pages = [page(reg, 1, name) for name in ("t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "t9", "t10", "t11")]
+    pages = [page(reg, 1, name) for name in ("t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "t9", "t10", "t11", "t12")]
     for uid in (uid for p in pages for uid in p["slots"]):
         s = sources[uid] = source(reg, uid)
         keep[s["model"]][s["node"]] = s["node"]
@@ -456,7 +458,8 @@ def generate():
     steps = dict(booster_axles=[["booster_axle_1", 0], ["booster_axle_1", 1], ["booster_axle_2", 0], ["booster_axle_2", 1], ["booster_fuel_plug_1", 0]],
                  booster_frame=[[parent["id"], i] for i in range(BEAMS)], booster_beams=[[parent["id"], i] for i in range(BEAMS, BASE)],
                  booster_base=[[parent["id"], i] for i in range(BASE, PUMP)],
-                 booster_engine_pump=[[parent["id"], i] for i in range(PUMP, len(frame["manual"]))])
+                 booster_engine_pump=[[parent["id"], i] for i in range(PUMP, len(frame["manual"]))],
+                 booster_engine_chamber=[["booster_chamber_1", i] for i in range(SERVED, SERVED+2)])
     path = ASSETS/"manual-chapters.json"
     chapters, after = path.read_text(), AFTER
     for name, title in CHAPTERS:
