@@ -47,6 +47,8 @@ static func place_load(model: AssemblyModel, uid: String, location: String) -> v
 static func instantiate_workshop(tree: SceneTree, options: Dictionary = {}) -> Node:
 	var workshop = load("res://scenes/workshop.tscn").instantiate()
 	workshop.automated_test = true
+	# The named workshop cases also exercise unreleased Head arms stock.
+	workshop.include_head_arms = true
 	for property in options:workshop.set(property,options[property])
 	tree.root.add_child(workshop)
 	return workshop

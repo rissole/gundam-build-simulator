@@ -1,8 +1,8 @@
 step,file,page,title,where,control,pieces,minutes,kg,parts,goal,try result,try glow
 1,frame,hub,Hub and baseplate,bench,"hoist, bolts, press",10,3.0,450.7,HD-501x1 HD-502x1 H-10040x7 HD-503x1,Bolt the baseplate to the hub and press in the cable ring.,,
 2,frame,set,Baseplate on the stand,stand,hoist and turn over,0,1.6,0.0,,Set the baseplate on the stand.,,
-3,frame,dress,Two front posts,bench,"slide in, then clamp",22,3.2,86.5,HD-504-Rx1 HD-504-Lx1 HD-505-Rx1 HD-505-Lx1 L-08020x4 HD-506-Rx1 HD-506-Lx1 H-10030x4 HD-507x2 HD-508x2 H-10100x4,Clamp the collars round the front posts.,,
-4,frame,feet,Four feet,bench,mallet,14,2.5,101.4,HD-509-Rx1 HD-509-Lx1 HD-511-Rx1 HD-511-Lx1 HD-510-Rx1 HD-510-Lx1 HD-512x2 HD-513x2 D-12030x4,Drive the pins into the four feet.,,
+3,frame,dress,Two front posts,bench,"slide in, then clamp",24,3.7,112.3,HD-509-Rx1 HD-509-Lx1 HD-504-Rx1 HD-504-Lx1 HD-505-Rx1 HD-505-Lx1 L-08020x4 HD-506-Rx1 HD-506-Lx1 H-10030x4 HD-507x2 HD-508x2 H-10100x4,Clamp the collars round the front posts.,,
+4,frame,feet,Four feet,bench,mallet,12,1.9,75.6,HD-510-Rx1 HD-510-Lx1 HD-511-Rx1 HD-511-Lx1 HD-512x2 HD-513x2 D-12030x4,Drive the pins into the four feet.,,
 5,frame,lintel,Upper rails,bench,"hoist down, then bolts",22,2.8,46.1,HD-514x2 HD-515-Rx1 HD-515-Lx1 HD-516-Rx1 HD-516-Lx1 L-08020x8 C-12030x8,Screw the upper rails to the posts.,,
 6,frame,slide,Bridge rails,bench,slide,18,2.4,55.4,HD-517-Rx1 HD-517-Lx1 HD-513x2 H-10040x4 HD-518x2 H-08020x8,Slide the bridge rails into the rear posts.,,
 7,frame,brace,Braces,bench,turn,16,2.3,10.5,HD-519x2 N-24019x2 HD-520x2 HD-521x2 HD-522x4 R-16x4,Turn the turnbuckles tight.,,

@@ -10,7 +10,11 @@ func begin() -> void:
 	adopt(await boot_workshop("foot"))
 	work_on("head_eye")
 	var core = preload("res://scripts/core_parts.gd")
-	expect(not core._models.keys().any(func(f):return f.contains("/head/")),"Camera models stay closed until the drawer or manual is used")
+	var stock: Dictionary = core.data(core.EYE)
+	var optics := {}
+	for record in stock.sources.values():
+		if record.sub in ["camera","range"]:optics[stock.models[record.model]] = true
+	expect(not optics.is_empty() and not core._models.keys().any(func(f):return optics.has(f)),"Camera models stay closed until the drawer or manual is used")
 	latch = game.equipment.get_equipment("eye_drive")
 	for chapter in game.manual_progress._data.chapters:
 		if chapter.id == build:chapter.after = []
@@ -20,12 +24,14 @@ func run() -> void:
 	started = Time.get_ticks_msec()
 	adopt(await boot_workshop("head_sensors"))
 	expect(Stages.new(game).complete("head_sensors").is_empty(),"Finish the crown without a supplied eye start")
+	expect(Stages.new(game).complete("head_frame").is_empty(),"Finish the frame on the stand")
+	expect(Stages.new(game).complete("head_signals").is_empty(),"Finish the box and keepers")
 	await frames(4)
 	latch = game.equipment.get_equipment("eye_drive")
 	var guide: Node = game.manual_placement_guidance
 	# The booster chambers took their rings off Workbench 4 by crane, so nothing has to be cleared.
 	var free: String = guide._free_station("head_eye")
-	expect(not free.is_empty(),"A free stand after the crown")
+	expect(not free.is_empty(),"A free stand after the keepers")
 	for id in ["booster_ring_1","booster_ring_2"]:expect(at(id)=="parent",id+" is on its chamber: "+at(id))
 	var lit: Array = guide.placements()
 	expect(lit.size()==1 and lit[0].get("pickup")=="head_eye","Only the camera foot glows: "+str(lit))

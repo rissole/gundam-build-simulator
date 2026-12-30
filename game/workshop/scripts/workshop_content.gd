@@ -142,6 +142,29 @@ static func load_workshop() -> Dictionary:
 
 	return {"data":data,"scenario":config,"content":leg_content}
 
+## Keep the live frame through the keepers. Remove only the parked copies
+## of shared fasteners, leaving the other chapters' drawers intact.
+static func withhold_head_arms(loaded: Dictionary) -> Dictionary:
+	var head: Dictionary = loaded.data.assemblies.head_frame
+	var parked := {}
+	for page in head.manual.slice(22):
+		for sid in page.slots:
+			parked[sid] = true
+			head.slots.erase(sid)
+		for row in page.objectives:
+			if row.op=="operate":head.strokes.erase(row.command)
+	head.manual = head.manual.slice(0,22)
+	head.milestones.ready = head.milestones.signals
+	var families := {}
+	var live := {}
+	for item in loaded.scenario.parts:
+		var family: String = loaded.data.parts[item.kind].family
+		if parked.has(item.instance_id):families[family] = true
+		else:live[family] = true
+	for family in live:families.erase(family)
+	loaded.scenario.parts = loaded.scenario.parts.filter(func(item):return not parked.has(item.instance_id))
+	return families
+
 ## The power core's and the chest's loose parts, on their shelves (tools/core_storage.py,
 ## chest_storage.py). Last, so a kind or piece a build overlay already brought keeps that
 ## overlay's record. The chest's largest stand on the open floor (chest_racks.gd).

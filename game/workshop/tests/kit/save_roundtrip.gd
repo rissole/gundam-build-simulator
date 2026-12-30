@@ -35,6 +35,8 @@ static func boot_isolated(tree: SceneTree, path: String) -> Node:
 	tree.root.add_child(viewport)
 	var workshop = load("res://scenes/workshop.tscn").instantiate()
 	workshop.automated_test = true
+	# Match the stock used by the harness that wrote the fixture.
+	workshop.include_head_arms = true
 	workshop.save_path = path
 	viewport.add_child(workshop)
 	for tick in range(8):await tree.physics_frame

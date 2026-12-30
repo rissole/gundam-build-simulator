@@ -62,12 +62,21 @@ func fasten(sid: String) -> void:
 	ride.controls_ui.shut()
 	if game.model.definitions.parts[kind].carry_class=="pocket":expect(not game.model.transfer(kind,"bin","pocket").is_empty(),"one "+kind+" in the pocket")
 	else:expect(game.model.carry_item(game.model.find_item(kind,"bin")).is_empty(),"one "+kind+" in the hands")
+	var extra: Array=[]
+	if load_id=="chest_foot" and sid==holds().front():
+		var drawer: Node3D=game.bins[game.model.slot_definition(BASE,holds().back()).accepts]
+		var point_at: Vector3=game.storage.aim_point(drawer)
+		game.player.global_position=(point_at+drawer.global_basis.z*1.2)*Vector3(1,0,1)+Vector3.UP*.025
+		for i in 3:extra.append(game.model.transfer(kind,"bin","pocket"))
+		await frames(6)
+		expect(game.manual_cue_marker.pointed.is_equal_approx(point_at),"With the washers, fetch the nearby screws before returning to the crane")
 	await frames(4)
 	var lit: Array=game.manual_placement_guidance.placements().map(func(row):return row.get("sid",""))
 	expect(sid in lit or lit.any(func(one):return game.model.slot_definition(BASE,one).accepts==kind),"with it its place glows: %s %s"%[sid,lit])
 	game.player.global_position=PlayerDriver.on_pad(crane);await frames(6)
 	var cue: Node=game.manual_control_guidance
 	expect((cue.marked==crane.console_node and cue.leading)==(load_id=="chest_foot"),sid+": only work from above sends the player back up")
+	for uid in extra:game.model.transfer(kind,"pocket","bin",uid)
 	var point: Vector3=game.components.slot_point(BASE,sid);var seen:=false;var told: Array=[]
 	for feet: Vector3 in stands_for(point):
 		game.player.global_position=feet;game.player.velocity=Vector3.ZERO;await frames(4)

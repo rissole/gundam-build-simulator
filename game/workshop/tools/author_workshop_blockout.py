@@ -182,7 +182,7 @@ PAULDRON_STOCK = [("d",["PD-H20120-A","PD-H20120-B"],"Pauldrons"),("P",["PD-100-
 HARDWARE = [
  dict(size="large", clear=[.54,.25,.35], across=2, pitch=.28, rows=2, from_top=True, families=["H-24070","H-36140"]+chest_storage.BANK["large"]),
  dict(size="medium", clear=[.27,.12,.17], across=4, pitch=.14, rows=5, from_top=True, families=["H-12030","H-12040","H-12050","W-24","W-36"]+core_storage.SCREWS+chest_storage.BANK["medium"]+leg_engine_storage.BANK["medium"]),
- dict(size="small", clear=[.135,.06,.085], across=8, pitch=.07, rows=6, from_top=False, families=[None,None,None,"W-12"]+chest_storage.BANK["small"]+leg_engine_storage.BANK["small"]+thrust_storage.BANK["small"]+["H-06025","D-08030","H-08020","H-06012","G-01","H-08035"]),
+ dict(size="small", clear=[.135,.06,.085], across=8, pitch=.07, rows=6, from_top=False, families=[None,None,None,"W-12"]+chest_storage.BANK["small"]+leg_engine_storage.BANK["small"]+thrust_storage.BANK["small"]+["H-06025","D-08030","H-08020","G-01","H-08035"]+chest_storage.HEAD_BANK),
 ]
 SHARED = [f for d in HARDWARE for f in d["families"] if f]
 BANK_PLINTH, BANK_SHEET = .14, .018   # under the lowest drawers; each side
@@ -600,6 +600,10 @@ def parts_hall():
     assert opposite["families"][1] is None
     opposite["rests"] = {"1": "HD-661"}
     shelved = core_storage.shelved() | chest_storage.shelved() | leg_engine_storage.shelved()
+    # The open fork bears on its web, inside the overall bounding box.
+    if "HD-573" in shelved:
+        head = json.loads((ASSETS / "head/head-parts.json").read_text())
+        shelved["HD-573"]["rail"] = leg_engine_storage.bearing("HD-573", shelved["HD-573"], head)
     shelved.update(core_storage.shelved(json.loads((ASSETS / "boosters/band.json").read_text()),author_band.BAYS))
     pumps = json.loads((ASSETS / "boosters/pump.json").read_text())
     assert {p["family"] for p in pumps["parts"].values()} == set(pump_storage.STOCK)

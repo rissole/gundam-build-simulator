@@ -31,8 +31,9 @@ func setup(workshop: Node) -> void:
 	if triggers.is_empty():return
 	var data := Core.data(Core.EYE)
 	for sid in data.motions.camera_1.sources:turning[sid] = true
-	for sid in data.order[9].slots:plate[sid] = true
-	for page in data.order.slice(4,9):
+	var camera: Array = data.order.filter(func(p):return p.sub=="camera")
+	for sid in camera[9].slots:plate[sid] = true
+	for page in camera.slice(4,9):
 		for sid in page.slots:lenses[sid] = true
 
 ## Keep the rear plate beside the lens until all four rods can take it.

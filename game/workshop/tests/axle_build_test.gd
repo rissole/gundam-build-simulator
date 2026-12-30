@@ -96,6 +96,8 @@ func arrows_true() -> void:
 func spun() -> bool:
 	expect(machine.ghost.is_visible_in_tree() and machine.ghost.material.get_shader_parameter("glow_color").is_equal_approx(Target.GHOST_COLOR),"where the nut goes shows")
 	arrows_true()
+	# The refused screw left the camera aimed at its hole. Check the nut’s own prompt.
+	expect(await reached(),"the nut is in reach before filling the hands: "+told())
 	await hands_full("the axle nut")
 	var there := await reached()
 	expect(there and key_line() == "Hold E Spin","the nut is offered: "+told()+" '"+key_line()+"' "+shown().replace("\n"," | "))

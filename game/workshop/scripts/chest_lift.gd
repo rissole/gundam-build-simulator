@@ -177,6 +177,9 @@ func platform_for(owner: String, places: Array) -> Array:
 		var sid: String = place.sid
 		var offset: Array = game.model.slot_definition(BASE,sid).get("target_offset",[0,0,0])
 		if offset[1] <= 0 or game.components.slot_point(BASE,sid).y <= preload("res://scripts/player_controller.gd").EYE:return []
+	# Finish this trip's pocket stock while still beside the drawers.
+	for stock in game.manual_placement_guidance.pickup_sources():
+		if stock.has("bin") and game.camera.global_position.distance_to(stock.point)<=game.REACH:return []
 	var entries: Array = crane.console_entries()
 	for entry in entries:entry.leads = true
 	return entries

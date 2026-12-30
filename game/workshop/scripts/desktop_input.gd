@@ -12,6 +12,27 @@ const EquipmentButton = preload("res://scripts/equipment_button.gd")
 var _held_control: Dictionary = {}
 var _interact_held = false
 var _drag := {}
+var _sweep := ""
+var _last_swept := ""
+
+## Keep a held click on the same authored run. Each new seat still needs
+## the player to aim, reach it and have the correct fastener in a pocket.
+func _sweep_target() -> String:
+	var t: Dictionary = game.target
+	if t.get("type")!="component":return ""
+	return game.model.slot_definition(t.owner,t.sid).get("sweep","")
+
+func _follow_run() -> void:
+	if _sweep.is_empty():return
+	if not game.automated_test and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		_sweep = ""
+		return
+	if _sweep_target()!=_sweep or game.target.sid==_last_swept:return
+	var kind: String = game.model.slot_definition(game.target.owner,game.target.sid).accepts
+	if game.model.selected_kind()!=kind or not game.components.access().is_empty():return
+	_last_swept = game.target.sid
+	game.components.attach()
+
 var _turn := ""
 ## While a click acts on the thing aimed at: a refusal gives the reason on its prompt (hud.gd toast()).
 var clicking := false
@@ -153,6 +174,7 @@ func held_control() -> Dictionary:return _held_control
 func standing() -> bool:return bool(_held_control.get("stands",false))
 
 func release_control() -> void:
+	_sweep = ""
 	_end_drag()
 	_end_turn()
 	_release_interact()
@@ -164,6 +186,7 @@ func _release_interact() -> void:
 	if not previous.is_empty() and previous.handler.is_valid():previous.handler.call(false,0.0)
 
 func handle(event: InputEvent) -> void:
+	if event is InputEventMouseButton and not event.pressed and event.button_index==MOUSE_BUTTON_LEFT:_sweep = ""
 	# Track E before any menu consumes it. Closing a menu while E is still down
 	# must not reacquire a control; only release followed by a fresh press can.
 	var fresh_interact = false
@@ -260,7 +283,11 @@ func handle(event: InputEvent) -> void:
 		elif dragging():
 			if event.relative.is_zero_approx():return
 			_drag.controller.drag(_drag.action,event.relative)
-		else:game.player_controller.look(_without_pull(event.relative))
+		else:
+			game.player_controller.look(_without_pull(event.relative))
+			if not _sweep.is_empty() and not event.relative.is_zero_approx():
+				game._update_target()
+				_follow_run()
 	if event is InputEventMouseButton and event.pressed and not dragging():
 		# macOS reports Control + left click as right + Control while crouching.
 		var control_click = (OS.has_feature("macos") or OS.has_feature("web_macos")) and event.button_index == MOUSE_BUTTON_RIGHT and event.ctrl_pressed
@@ -271,7 +298,11 @@ func handle(event: InputEvent) -> void:
 			else:
 				var stands: Node = game.equipment.get_equipment("work_stands")
 				if stands != null and stands.hidden_at_aim():game.hud.toast(Refusal.WRONG_SIDE)
-				else:game.attach()
+				else:
+					if event.button_index==MOUSE_BUTTON_LEFT:
+						_sweep = _sweep_target()
+						_last_swept = game.target.get("sid","")
+					game.attach()
 			clicking = false
 	if not dragging():zoom_with(event)
 
@@ -307,7 +338,7 @@ func _use_target(shift: bool) -> void:
 		# A wheel turns with the view held: mouse motion goes to it while E is down.
 		if not _held_control.is_empty() and game.target.get("input","")=="spin":
 			game.jump_requested = false
-			_drag = {"controller":game.target.get("drag_target",game.target.controller),"action":game.target.action,"key":KEY_E}
+			_drag = {"controller":game.target.get("drag_target",game.target.controller),"action":game.target.action,"key":KEY_E,"prompt":game.target.duplicate()}
 	else:game.interact(shift)
 	game.hud.quiet_errors = false
 
@@ -357,7 +388,7 @@ func _end_turn() -> void:
 func _capture_drag(controller: Node, action: String, button: int) -> void:
 	_release_interact()
 	game.jump_requested = false
-	_drag = {"controller":controller,"action":action,"button":button}
+	_drag = {"controller":controller,"action":action,"button":button,"prompt":game.target.duplicate()}
 
 func _end_drag() -> void:
 	_drag = {}
