@@ -15,6 +15,7 @@ PAGES = {
     "try-vanes": ("Pull the vane open and push back to close all three.", "Pull", "vanes"),
     "plate-runs": ("Bolt the filter runs to the fan plate.", "Tighten", "wrench"),
     "catches": ("Fit each nose and spring, then wind in the cap.", "Wind", "turn"),
+    "ring": ("Fit the duct ring and tighten the six screws around the rim.", "Tighten", "wrench"),
 }
 
 STAGES = [(10, "vanes", "vanes"), (24, "fan", "fan"), (28, "filter", "filter")]
