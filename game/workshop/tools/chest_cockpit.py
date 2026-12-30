@@ -152,4 +152,7 @@ def build(chest, chapters, builds, used):
     page(TRACK, "First roll", "Pull the red handle and push the floor. Let go to stop.", ("roll", "CH-468", "Pull and push"))
     page(TRACK, "Floor plates", "Lay the three plates and turn each stud a quarter turn.", rows["f13"][:3],
          *[part for uid in rows["f13"][3:] for part in ([uid], ("turn"+uid[-3:], uid, "Turn the stud"))])
+    page(TRACK, "Floor hatch", "Fit the pedal socket and seal. Snap the lid shut and fit both latches.", rows["f14"][:3],
+         ("shut", "CH-476", "Snap the lid shut"), rows["f14"][3:])
+    assert len(chapters[WHEELS][1]) == 12 and len(steps) == 14
     return definitions
