@@ -7626,3 +7626,64 @@ RVH4 follow-up
 - Step 18 lowering grip changes from Lifting block → Side beam. The last drag starts beside the front locating pin. The halfway gap looked closed from the old grip.
 - Steps 8, 10 and 19 still take 24 shelf trips for HD-570. A tray would need to carry hand parts and support picking them back up.
 - The reviewer completed all 20 steps, including the stud return and eight separate taper pins. The empty floor hoist passed at x = −7.5 and caught at x = −7 near z = 4. Loaded travel remains open.
+
+## Cockpit wheels and floor
+
+Player feedback remains open. The bench sequence teaches the first drive over six pages and repeats the second over four. Each ear uses a separate span.
+
+Load **Cockpit wheels** (`./play.command -- --stage=cockpit_wheels`).
+
+- [ ] **Cockpit wheels**, **STEP 1 OF 12**, **Drive housing**, on load. Can you pick the housing from its slot and find E from the glow?
+- [ ] **Cockpit wheels**, **STEP 4 OF 12**, **Turn it by hand**. Can you see the pinion spin while you turn the tyre?
+- [ ] **Cockpit wheels**, **STEP 6 OF 12**, **Brake and covers**. Does the stopped tyre make the effect of pulling the ring clear?
+- [ ] **Cockpit wheels**, **STEP 10 OF 12**, **Second brake**. Does the shorter second build leave enough guidance to test the brake?
+- [ ] **Cockpit wheels**, **STEP 12 OF 12**, **Second plain wheel**. Is the free spin easy to distinguish from a braked wheel?
+
+New stage description and manual goals
+
+- Turn both drives by hand and test the brakes. Build both plain wheels.
+- Drive housing — Set the housing on E. Press the bearings, spacers and seal into the three bores.
+- Gear train — Slide the layshaft through the big gear and mesh the motor pinion.
+- Tooth ring — Set the drive wheel on C. Tap the tyre on and screw the tooth ring to the shoulder.
+- Turn it by hand — Rock the wheel into mesh. Push the key and axle through, fit the washer, nut and rings, then turn the wheel.
+- Motor — Bolt on the bracket. Sandwich the rubber star between the coupling halves and screw on the motor.
+- Brake and covers — Fit the brake and squeeze the springs under the magnet. Screw down the magnet, fit the ring and try the wheel. Pull the ring before closing the drive.
+- Second housing — Press the bearings into the housing on F and slide in the gears.
+- Second tooth ring — Set the drive wheel on C. Tap the tyre on and screw the tooth ring to the shoulder.
+- Second drive — Rock the wheel onto the gears. Lock the axle and turn the wheel before fitting the motor.
+- Second brake — Fit the brake, try the wheel and pull the ring before snapping on the covers.
+- Plain wheel — Fit the tyre on G. Press the bearings around the spacer, lock the stub axle to the bracket and flick the wheel.
+- Second plain wheel — Fit the tyre on H. Press the bearings around the spacer, lock the stub axle to the bracket and flick the wheel.
+
+New actions include Turn the pinion, Rock the wheel, Turn the wheel, Squeeze the springs, Try the braked wheel, Pull the ring, Tap the tyre, Flick the wheel.
+
+Load **Cockpit floor** (`./play.command -- --stage=cockpit_floor`).
+
+- [ ] **Cockpit floor**, **STEP 1 OF 14**, **Ends of the floor**, on load. Can you find the stands from the rear beam shelf?
+- [ ] **Cockpit floor**, **STEP 5 OF 14**, **Ears on**. Can you line up each ear from beside the track?
+- [ ] **Cockpit floor**, **STEP 8 OF 14**, **Onto its wheels**. Can you see the wheels take the weight as the final wedge comes out?
+- [ ] **Cockpit floor**, **STEP 12 OF 14**, **First roll**. Does letting go of the handle stop the floor where you expect?
+- [ ] **Cockpit floor**, **STEP 13 OF 14**, **Floor plates**. Are the turned slots clear enough to follow all twelve studs?
+- [ ] **Cockpit floor**, **STEP 14 OF 14**, **Floor hatch**. Is the snap of the hatch clear from beside the track?
+
+New stage description and manual goals
+
+- Build the floor on the track and roll the floor off the stands.
+- Ends of the floor — Set both beams on the stands in front of the lift. Drop the corners over the ends and bolt them down.
+- Side rails and cross beams — Tap the four rail pins home. Hook both cross beams into the rails and tighten the screws.
+- First ear — Set the ear across workbench 2. Fit both studs, washers and nuts.
+- Second ear — Set the other ear across workbench 1 and tighten both stud nuts.
+- Ears on — Carry each ear to the matching rail and bolt the ear down.
+- Front wheels — Slide the brackets into the front corners and drop in both pairs of pins.
+- Drives — Lower each drive into a rear corner and tighten the four screws.
+- Onto its wheels — Knock out the wedges and pull both stands forward.
+- Battery — Screw down the tray, link the four blocks and clamp the strap.
+- Drive cables — Fit both boxes and plug in the motor cables and side leads.
+- Brake release — Hook both brake wires to the red handle.
+- First roll — Pull the red handle and push the floor. Let go to stop.
+- Floor plates — Lay the three plates and turn each stud a quarter turn.
+- Floor hatch — Fit the pedal socket and seal. Snap the lid shut and fit both latches.
+
+New actions include Tap the pins, Knock out the wedge, Pull the stand, Pull and push, Turn the stud, Snap the lid shut.
+
+New refusal and cue text includes “On the track”, “Already there”, “Brake release” and the action for the unfinished test.
