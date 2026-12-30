@@ -7,8 +7,8 @@ const FAR := .75
 const THROW := .0095
 const ARM := .0135
 # The near post sits beside the guard arm. Set the jig at the outside
-# of the existing 1.78 m bench, leaving its last 60 mm clear.
-const BED := Vector3(1.83,0,0)
+# of the existing 1.78 m bench, leaving its last 25 mm clear.
+const BED := Vector3(1.87,0,0)
 const PRESS := BED+Vector3(0,-.55,.32)
 
 static func travel(drive: Node) -> Vector3:
