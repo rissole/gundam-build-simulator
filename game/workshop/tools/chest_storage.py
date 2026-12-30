@@ -38,7 +38,7 @@ def head_places():
 
 # Keep both handed rails and the lips upright. Their planned back-wall
 # slots now hold the head. Divide the unused first long bay in aisle 3.
-RAIL_SLOTS = ["CH-163","CH-165","CH-166","CH-164",None]
+RAIL_SLOTS = ["CH-163", "CH-165", None, "CH-166", "CH-164"]
 NOSE_SLOTS = ["CH-172", "CH-173", "CH-171", "CH-174", "CH-175", None]
 DOCK_DRAWERS = {
     42: "CH-162 CH-169 CH-177 CH-178 CH-181 H-12080",
