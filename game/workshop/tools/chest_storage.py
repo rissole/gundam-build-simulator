@@ -99,6 +99,17 @@ def bays():
         assert row[index] not in live and row[index] not in ("N-36", "L-12016")
         row[index] = family
         live.add(family)
+    # Dock hardware beside the neck. Keep the head drawers in the middle clear.
+    drawers = out["east"][9][1]
+    for start, numbers in (
+        (10, "CH-199-C CH-199-B CH-199-A CH-195 CH-198 CH-198-A CH-198-B CH-198-C CH-198-D CH-198-E"),
+        (30, "CH-193-E CH-193-C CH-193-B N-10 CH-193-D D-16060 H-10060 CH-156 CH-159 CH-160 CH-161"),
+    ):
+        for index, family in enumerate(numbers.split(), start):
+            assert drawers[index] is None
+            drawers[index] = family
+    rods = out["west"][15][1]
+    rods[rods.index(None)] = "CH-154"
     return out
 
 
@@ -165,4 +176,11 @@ def shoulder_bays():
     first[8:] = [None, None]
     # The head's drawers now occupy the seal's old place. Use a wide bottom drawer.
     rows[7][1][-1] = "OR-240"
+    # Rolled lengths in the deep drawers with the shoulder stock. Keep
+    # the two ring sections on separate levels of the last wide bay.
+    for column, numbers in ((8, "CH-194 CH-192 CH-193 CH-193-F CH-191 CH-197 CH-151 R-120"),
+                            (2, "CH-157 CH-158"), (1, "CH-153")):
+        for index, family in enumerate(numbers.split()):
+            assert rows[column][1][index] is None
+            rows[column][1][index] = family
     return rows
