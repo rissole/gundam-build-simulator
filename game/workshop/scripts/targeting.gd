@@ -155,6 +155,11 @@ func update_target() -> void:
 		else:
 			if game.camera.global_position.distance_to(candidate.point) > game.SNAP_DISCOVERY_RANGE:continue
 			score = aim_score(candidate.point,candidate.radius)
+			if candidate.has("grip_segments"):
+				var ray_end: Vector3 = eye-game.camera.global_basis.z*game.REACH
+				for segment in candidate.grip_segments:
+					var points := Geometry3D.get_closest_points_between_segments(eye,ray_end,segment[0],segment[1])
+					score = minf(score,aim_score(points[1],candidate.radius))
 			if score == INF and candidate.type == "component":score = aim_score(candidate.point,candidate.radius+minf(0.02,candidate.radius*0.25))
 			if candidate.type == "bin" and score != INF and _drawer_hidden(game.bins[candidate.kind],candidate.point):continue
 		# A landing rail can mask the centre while leaving the rim of

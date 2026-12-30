@@ -1,0 +1,25 @@
+# Proposed for models/arms/src/design.py: the runs arms_wrist_drive and arms_wrist_joint.
+# The check's limit is the larger of this figure and 1.6 times the block-out (chest.py). Block-out counts are estimates: Blender was not run.
+copies.FORGED.update({
+    'AR-461': 6000,   # 870 mm plate, pockets both faces; its holes and grooves alone cost about 2900
+    'AR-463': 3600,   # twelve outer bays
+    'AR-466': 2300,   # bore recess and sleeve groove
+    'AR-469': 3700,   # twelve ribs, bosses and bays
+    'AR-470': 3600,   # forked forging, bays on disc and arms
+    'AR-471': 4800,   # 1.1 m tube, 24 bays and two bands
+    'AR-472': 6000,   # ball, flared mouth and ribbed flange
+    'AR-473': 2400,   # spherical seat plus outer bays
+    'AR-477': 1200,   # thread rings need about 1000 on a small pin
+})
+
+# Edges a brief keeps square (metres, run axes). Add after SQUARE is made.
+SQUARE.update({
+    'AR-463': [_box((-.2006, .2006), (-.2006, .2006), z) for z in (-4.270, -4.310)],   # bore mouths: the vane's corners seal there
+    'AR-465': [_box()],                                   # oil divider: every edge seals
+    'AR-467': [_box()],                                   # drive vane: every edge seals
+    'AR-466': [_box(z=-4.270), _box(z=-4.310)],           # the rotor flange's two rims run on oil
+    'AR-468': [_box()],                                   # 4 mm thrust washer, as drawn
+    'AR-480': [_box()],                                   # moulded rubber, 3 mm wall, as drawn
+})
+
+# LOOSE: no entry. Nothing in either run lies on the bench alone first; wrist.md builds all of it on the mast.

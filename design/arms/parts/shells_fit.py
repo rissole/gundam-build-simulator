@@ -103,9 +103,22 @@ def slide(g,s,stationary):
     print(len(stations),"stations for both shutters, eight carriage shoes and the skirt")
 
 
+def covers(g,s,stationary):
+    # Withdraw service pieces after removing their own locks. Keep all
+    # other fittings in place, including the runner at its closed stop.
+    closed=g.forearm()
+    for part,fastener in ((g.lid,"skinlid"),(g.hatch,"skinhatch"),(g.trim,"skinband")):
+        fixed=stationary+[q for q in closed if q.piece!=part and fastener not in q.key]
+        for q in part.placed:
+            for i in range(21):
+                check_span(s,[q],fixed,"cover removal",q.turn(scale(part.way[0],i/20)),180)
+    print("21 removal positions for both covers and each half ring")
+
+
 def check(g):
     seen=set()
     fixed,upperbase,lower,hand=bodies()
+    covers(g,seen,upperbase+lower+hand)
     access(g,seen,fixed,upperbase,lower,hand)
     stationary=g.parts(["guard"])+upperbase+lower+hand
     # The shoes, studs and final apron buttons go on after closing.

@@ -231,7 +231,9 @@ func run() -> void:
 	var eye=machine(preload("res://scripts/eye_drive.gd"),"eye_drive")
 	for cmd in eye.LABELS:eye.made[cmd]=true
 	var finder=machine(preload("res://scripts/range_drive.gd"),"range_drive")
+	var finger=machine(preload("res://scripts/finger_drive.gd"),"finger_drive")
 	for cmd in finder.LABELS:finder.made[cmd]=true
+	for cmd in finger.LABELS:finger.made[cmd]=true
 	var latch=machine(preload("res://scripts/mount_latch.gd"),"mount_latch")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("latch"):latch.mounts[owner]={"made":{"pull":true,"push":true,"test":true,"free":true,"shut":true}}

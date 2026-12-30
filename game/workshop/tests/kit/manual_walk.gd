@@ -134,7 +134,7 @@ func _asides(at: Dictionary, error: String) -> bool:
 ## A hand off the handle that met something: what it was driving stops where it is.
 func _let_go(objective: Dictionary) -> void:
 	var machine: Node=stages._equipment(str(objective.get("machine",objective.get("via",{}).get("machine",""))))
-	if machine==null or not machine.moving or not machine.has_method("_command_kit"):return
+	if machine==null or not machine.has_method("_command_kit") or not machine.moving:return
 	var handle: String=machine._command_kit(str(objective.get("command",objective.get("via",{}).get("command",""))))
 	if not handle.is_empty():machine.kit_goal(handle,machine.kit_value(handle))
 
@@ -332,7 +332,7 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 			if command=="invert":m._invert(owner)
 			else:m.turn(owner,command,1.0)
 			return ""
-		"mount_latch","eye_drive","range_drive":
+		"mount_latch","eye_drive","range_drive","finger_drive":
 			if command=="shelve":
 				var error := _sent_home(owner)
 				if not error.is_empty():return error

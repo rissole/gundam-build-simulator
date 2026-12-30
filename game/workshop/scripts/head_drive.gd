@@ -1,5 +1,5 @@
 extends WorkshopEquipment
-## Shared drawer, moving seats, controls and shelf for small head assemblies.
+## Shared drawer, moving seats, controls and shelf for small bench assemblies.
 var build_id: String
 var labels: Dictionary
 const Target = preload("res://scripts/rig_target.gd")
@@ -15,12 +15,12 @@ var head: MeshInstance3D
 const Names = preload("res://scripts/player_names.gd")
 
 
-func setup_drive(workshop: Node) -> void:
+func setup_drive(workshop: Node, source := Core.EYE) -> void:
 	game = workshop
 	if not game.model.assemblies.has(build_id):return
 	game.model.changed.connect(_unpack)
 	triggers = game.runtime.definition(build_id).triggers
-	var data := Core.data(Core.EYE)
+	var data := Core.data(source)
 	for sid in game.runtime.definition(build_id).slots:
 		seats.get_or_add(data.sources[sid].family,[]).append(sid)
 		game.runtime.mounted_poses[build_id+"."+sid] = pose.bind(sid)
@@ -90,6 +90,8 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 	else:winding.move(motion)
 	show_motion()
 
+func winding_sign(_cmd: String) -> float:return 1.0
+
 func turns_needed(_cmd: String) -> float:return 1.0
 
 func handle_grip(delta: float) -> void:
@@ -107,7 +109,7 @@ func handle_grip(delta: float) -> void:
 	if direction(grip)==Vector3.ZERO:
 		var entries := controls()
 		if entries.is_empty():return
-		amount = clampf(amount+winding.turns(delta,entries[0].point)/turns_needed(grip),0,1)
+		amount = clampf(amount+winding_sign(grip)*winding.turns(delta,entries[0].point)/turns_needed(grip),0,1)
 		show_motion()
 	refresh_ghost()
 
@@ -158,7 +160,7 @@ func refresh_ghost() -> void:
 		arrows.clear()
 		return
 	var entries := controls()
-	if pending() in ["run","shelve"] or entries.is_empty() or game.model.hands_occupied():
+	if pending() in ["run","shelve"] or entries.is_empty() or not action_error(entries[0].action).is_empty():
 		arrows.clear()
 		return
 	if grip.is_empty() and not game.targeting.control_accessible(entries[0]):
@@ -178,8 +180,8 @@ func refresh_ghost() -> void:
 	var size := clampf(16.0/maxf(pixels,1.0),1.0,2.5)
 	var parts := []
 	for i in 3:
-		var a := -.7+.7*i
-		var way := Vector3(axis.x,-axis.y,0) if linear else Vector3.RIGHT.rotated(Vector3.FORWARD,a)
+		var a := (-.7+.7*i)*winding_sign(cmd)
+		var way := Vector3(axis.x,-axis.y,0) if linear else Vector3.RIGHT.rotated(Vector3.FORWARD,a)*winding_sign(cmd)
 		var offset := way*(.029+.024*i) if linear else Vector3.UP.rotated(Vector3.FORWARD,a)*.053
 		var basis := Basis(way,Vector3.BACK,way.cross(Vector3.BACK)).scaled(Vector3.ONE*.29*size)
 		parts.append({"node":head,"pose":Transform3D(view*basis,at+view*offset*size)})

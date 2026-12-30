@@ -22,8 +22,8 @@ ports,Head swivels,thread,bench,AR-524,Head swivel,2,58x24x24,steel,Allows the l
 lines,Hose coils,hang,bench,AR-526,Wrist oil line,2,335x335x96,braided rubber,Takes oil between tray and ram,Cut to length and snap both ends into collets,Bench comb,hand,hand,
 tails,Tray swivels,rack,bench,AR-525,Tray swivel,2,66x24x24,steel,Allows the line to turn without winding up,M16 fine thread and spring collet,First turns,torque wrench,hand,Lapped swivel and captive collet
 lift,Ram sling,hoist,mast,,,,,,,,,,,
-jaws,Ball socket,close,mast,AR-527-A,Threaded jaw,1,121x120x60,bronze,Captures the mushroom and ball,Four transverse screws,Cart jaw,hand,two-hand,
-jaws,Ball socket,close,mast,AR-527-B,Counterbored jaw,1,121x120x60,bronze,Captures the mushroom and ball,Four transverse screws,Cart jaw,hand,two-hand,
+jaws,Ball socket,close,mast,AR-527-A,Threaded jaw,1,125x120x60,hard bronze,Captures the mushroom and ball,Four transverse screws,Cart jaw,hand,two-hand,
+jaws,Ball socket,close,mast,AR-527-B,Counterbored jaw,1,125x120x60,hard bronze,Captures the mushroom and ball,Four transverse screws,Cart jaw,hand,two-hand,
 jawbolts,Socket screws,torque,mast,H-08050,Screw M8×50,4,58x12x12,steel,Holds the socket closed,M8 into threaded jaw,First turn,torque wrench,pocket,
 plug,Tray ports,thread,mast,,,,,,,,,,,
 feed,Oil lines,cut and plug,mast,,,,,,,,,,,

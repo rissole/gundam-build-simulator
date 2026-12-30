@@ -1322,7 +1322,7 @@ func _ready_error(key: String) -> String:
 ## Why a trip's load isn't ready to leave where it waits.
 func _load_error(key: String) -> String:
 	var spec: Dictionary = tasks[key]
-	if spec.get("source_station",false) and not game.model.milestone(spec.load_uid,"ready"):return AssemblyModel.FINISH_ENGINE
+	if spec.get("source_station",false) and not game.model.milestone(spec.load_uid,"ready"):return game.model.finish_error(spec.load_uid)
 	# A part of it still hangs on the floor hoist.
 	var hoist: Node = game.equipment.get_equipment("floor_hoist") if game.model.assemblies.has(spec.load_uid) else null
 	var error: String = hoist.keeps(spec.load_uid) if hoist != null else ""

@@ -65,7 +65,7 @@ func perform(owner: String, objective: Dictionary, crane: WalkMachine) -> void:
 	# A chamber's rings turned level for the crane are the frames' to prove (chamber_frames.gd).
 	if machine_id == "ring_catch" and effect_objective.command == "lift":
 		walker = game.equipment.get_equipment("chamber_frames");machine_id = "chamber_frames";effect_objective = {"command":"level"}
-	if machine_id in ["eye_drive","range_drive"]:
+	if machine_id in ["eye_drive","range_drive","finger_drive"]:
 		walker.real.made[str(effect_objective.command)] = true
 		walker.state = walker.real.manual_state()
 		return
@@ -126,6 +126,7 @@ func run() -> void:
 		if game.runtime.definition(owner).has("pump"):pump.real.pumps[owner]={"made":{}}
 	machine(preload("res://scripts/eye_drive.gd"),"eye_drive")
 	machine(preload("res://scripts/range_drive.gd"),"range_drive")
+	machine(preload("res://scripts/finger_drive.gd"),"finger_drive")
 	var latch := machine(preload("res://scripts/mount_latch.gd"),"mount_latch")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("latch"):latch.real.mounts[owner]={"made":{}}

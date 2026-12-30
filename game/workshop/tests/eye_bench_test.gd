@@ -65,7 +65,7 @@ func at_hand(hand: String) -> bool:
 	if not latch.arrows.visible:return false
 	var offset: Vector3 = latch.arrows.get_child(1).global_position-entry.point
 	var linear: bool = latch.direction(hand)!=Vector3.ZERO
-	var way: Vector2 = latch.screen_axis(hand) if linear else Vector2.RIGHT
+	var way: Vector2 = latch.screen_axis(hand) if linear else Vector2.RIGHT*latch.winding_sign(hand)
 	expect(arrow_way().is_equal_approx(way) and offset.normalized().dot(game.camera.global_basis*(Vector3(way.x,-way.y,0) if linear else Vector3.UP))>.99999,hand+" arrows stay on the grip and face the drag")
 	return true
 

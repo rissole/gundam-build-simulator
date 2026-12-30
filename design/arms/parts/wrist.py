@@ -30,6 +30,71 @@ def axes(twist,flex,side):
         R = _mm(spin(twist),_mm(bend(flex,side),spin(az)))
         yield _mv(A,TOP),shifted(R,FOOT),_mv(A,Y),_mv(R,STUD)
 
+# The wrist boot's outer face, from its foot on the hand flange to its top edge: radius and height above the foot.
+# Five folds stand 35 out over valleys at 430. The lowest and the highest run keep 6: AR-747 is bonded round the highest.
+FOLD, WALL = .035, .003                   # how deep a fold is, how thick the rubber
+FOLDS = [(r,.0225*j) for j,r in enumerate([.430,.424]+[.430+FOLD,.430]*4+[.430+FOLD,.424,.430])]
+FLAT = sum(math.dist(p,q) for p,q in zip(FOLDS,FOLDS[1:]))         # its length with every fold pulled flat
+SLEEVE, SEATED, GROOVE = .570, .170, .738 # radius of the bulge round the wrist's ball, how far below it the first fold starts (t 5.770), and how far above it the withdrawn cuff's groove
+def behind(line,t):
+    """The inner face of a sheet t thick, from its outer face: t behind every run, and flat t behind the tip of a valley."""
+    runs=[]
+    for (a,h),(b,k) in zip(line,line[1:]):
+        m=(b-a)/(k-h)
+        runs.append((a-m*h-t*math.hypot(1,m),m))
+    out=[(runs[0][0]+runs[0][1]*line[0][1],line[0][1])]
+    for (r,_),(c,m),(d,n) in zip(line[1:],runs,runs[1:]):
+        if m<0<n: out+=[(r-t,(r-t-c)/m),(r-t,(r-t-d)/n)]
+        else: out.append((c+m*(d-c)/(m-n),(d-c)/(m-n)))
+    return out+[(runs[-1][0]+runs[-1][1]*line[-1][1],line[-1][1])]
+def spun(line,z,m=48):
+    """A ring about the arm's axis from one closed outline, points (radius, height above z). `spec` says the same to the modelling tool, models/tools/solids.py."""
+    lo,hi=(tuple(f(p[i] for p in line) for i in (0,1)) for f in (min,max))
+    sides=[(a,h,b-a,k-h,(b-a)**2+(k-h)**2) for (a,h),(b,k) in zip(line,line[1:]+line[:1])]
+    def depth(p):
+        r,h=math.hypot(p[0],p[1]),p[2]-z
+        off=max(lo[0]-r,r-hi[0],lo[1]-h,h-hi[1])
+        if off>0: return -off
+        near,within=9,False
+        for a,k,u,v,n in sides:
+            w=min(1,max(0,((r-a)*u+(h-k)*v)/n))
+            near=min(near,math.hypot(r-a-w*u,h-k-w*v))
+            if (k>h)!=(k+v>h) and r<a+u*(h-k)/v: within=not within
+        return near if within else -near
+    at=lambda i,p:(p[0]*math.cos(2*math.pi*i/m),p[0]*math.sin(2*math.pi*i/m),p[1]+z)
+    s=kit.Shape((-hi[0],-hi[0],lo[1]+z),(hi[0],hi[0],hi[1]+z),depth,
+        [("soft",[at(i,p),at(i+1,p),at(i+1,q),at(i,q)]) for p,q in zip(line,line[1:]+line[:1]) for i in range(m)])
+    s.spec=("turn",(0,0,z),Z,[(h,r) for r,h in line],0)
+    return s
+def boot(folds=FOLDS,t=WALL):
+    """At rest, as it is moulded and as the split form holds it: one closed solid. A band 10 high under the folds,
+    a disc 3 thick in to the hand flange and a lip 4 thick over its rim, which ends at t 5.800."""
+    return [spun([(.224,-.030),(.224,-.013),(.430,-.013)]+list(folds)+behind(folds,t)[::-1]+
+        [(.427,-.0004),(.427,-.010),(.220,-.010),(.220,-.030)],-5.77)]
+def drawn(flex,side,azimuth):
+    """The way the rubber takes on one side of the wrist with the cuff withdrawn 580: from the boot's foot out over its own plane,
+    then round the bulge and up to the cuff's groove, or straight across where the hand leans towards that side.
+    Returns how long it is, and a function: the point so far along it from the middle of the ball, and the direction of the inner face."""
+    # The rim turns freely in its groove, so only the lean counts, not the twist that comes with it.
+    n=_mv(bend(flex,side),Z)
+    R=turned(O,(-n[1],n[0],0),math.degrees(math.acos(min(1,n[2]))))[0] if n[2]<1-1e-9 else kit.I3
+    u=radial(1,azimuth,0); out=_mv(R,u); up=_mv(R,Z)
+    face=math.sqrt(SLEEVE**2-SEATED**2); level=face-.430
+    foot,edge=(add(scale(out,r),scale(up,-SEATED)) for r in (.430,face))
+    if edge[2]<0:
+        arc=SLEEVE*math.acos(min(1,_dot(edge,u)/SLEEVE))
+        e=_unit(edge); on=_unit(sub(u,scale(e,_dot(e,u))))
+        def at(d):
+            if d<=level: return add(foot,scale(out,d)),up
+            a=(d-level)/SLEEVE
+            if d-level<=arc:
+                e_=add(scale(e,math.cos(a)),scale(on,math.sin(a)))
+                return scale(e_,SLEEVE),scale(e_,-1)
+            return add(scale(u,SLEEVE),(0,0,d-level-arc)),scale(u,-1)
+        return level+arc+GROOVE,at
+    end=add(scale(u,SLEEVE),(0,0,GROOVE)); c=_unit(sub(end,edge)); away=_unit(sub(up,scale(c,_dot(c,up))))
+    return level+math.dist(edge,end),lambda d:(add(foot,scale(out,d)),up) if d<=level else (add(edge,scale(c,d-level)),away)
+
 def half_ring(r,i,t,h):
     """Positive x half of a turned ring, including the two sawn faces."""
     def pt(a,s,z): return (math.cos(a)*s,math.sin(a)*s,z)
@@ -90,7 +155,7 @@ def build():
         mat="rubber",made="nitrile rubber")
     part(482,"Rotor face seal","seals",[tube(4.270,.003,.124,.118)],
         "Keeps oil out of the cable passage","Press into plate groove","Grease in groove",
-        mat="dark",made="PTFE plastic")
+        mat="ivory",made="white PTFE plastic")
     housing=part(463,"Vane housing","shell",[tube(4.310,.040,.255,.20)],
         "Seals the outer wall","Through screws in the gland","Cart centring fingers",
         made="aluminium",carry="two-hand",apart=(0,0,.43))
@@ -147,11 +212,18 @@ def build():
         "Join the neck to the cage",[neck],spider)
     # A single forging carries the hand. The annular slot follows the two
     # fixed keys in the ball frame. Limit it to two arcs about the equator.
-    slot=rod((0,-.0082,-5.60),Y,.0164,.128,.104)
-    arcs=kit.Shape(slot.lo,slot.hi,lambda p:min(slot.depth(p),abs(p[0])-.061),slot.faces)
+    ring=rod((0,-.0082,-5.60),Y,.0164,.128,.104)
+    def slot(s,n=40):
+        """One of the two, closed all round: the ring from its cut 61 beside the middle outwards."""
+        pt=lambda r,i,y:(s*r*math.cos(k:=math.acos(.061/r)*(2*i/n-1)),y,-5.60+r*math.sin(k))
+        row=[[pt(.128,i,-.0082),pt(.128,i,.0082),pt(.104,i,.0082),pt(.104,i,-.0082)] for i in range(n+1)]
+        tall=math.sqrt(.128**2-.061**2)
+        return kit.Shape((min(s*.061,s*.128),-.0082,-5.60-tall),(max(s*.061,s*.128),.0082,-5.60+tall),
+            lambda p:min(ring.depth(p),s*p[0]-.061),
+            [row[0],row[-1]]+[("soft",[a[j-1],a[j],b[j],b[j-1]]) for a,b in zip(row,row[1:]) for j in range(4)])
     hand=part(472,"Wrist ball","ball",[ball(B,.122),tube(5.765,.056,.038),tube(5.80,.035,.220)],
         "Carries the palm and both lower pins","Split socket and guide keys","Cart V block",
-        cut=[tube(5.801,.350,.030),rod(B,Z,.13,.016,r2=.091),arcs]+
+        cut=[tube(5.801,.350,.030),rod(B,Z,.13,.016,r2=.091),slot(1),slot(-1)]+
             [rod(p,Z,.031,.008) for p in circle(.18,22.5,5.801,8)],
         mat="steel",made="titanium",carry="crane",apart=(0,0,-.56))
     halves=(2,O,Z)
@@ -186,7 +258,13 @@ def build():
             hand.cut.extend([rod(q,Z,.026,.0055),rod(q,(0,0,-1),.011,.00825)])
     arm.cut.extend(rod(p,Z,.047,.005) for p in feet)
     screws("foot","feetbolts",feet,10,45,"Clamp the ram feet",around=PAIR).apart=(.26,0,-.68)
-    part(476,"Ball pin","stud",[ball(FOOT,.050),rod(FOOT,scale(STUD,-1),.130,.012),
+    # The neck is as thin as the core of the M24 thread. That costs nothing in a
+    # straight pull only: bent sideways it carries 58 % of what 24 mm would. The
+    # thin neck lets the ram's jaws reach further round the ball.
+    down=scale(STUD,-1)
+    part(476,"Ball pin","stud",[ball(FOOT,.050),rod(FOOT,down,.056,.010),
+        rod(add(FOOT,scale(down,.056)),down,.004,.010,r2=.012),
+        rod(add(FOOT,scale(down,.060)),down,.070,.012),
         rod(add(boss,scale(STUD,.008)),scale(STUD,-1),.008,.018)],
         "Lets a lower rod end swing on two axes","M24 thread to shoulder","First thread",
         scale(STUD,.125),around=PAIR,mat="steel",tool="open spanner",apart=(.16,0,-.39))
@@ -201,19 +279,8 @@ def build():
         "Presents the hand connection","Press into flange after crimp","Cable end",
         made="plastic",mat="green",ready="Potted spring contacts inside the sleeve",
         carry="pocket",apart=(0,0,-.63))
-    # Axial sock. The first few folds open around the two lower sockets.
-    folds=[]
-    for j in range(6):
-        t=5.50+.045*j
-        for a,b in ((.430,.424),(.424,.430)):
-            outer=rod((0,0,-t),(0,0,-1),.0225,a,r2=b,m=40)
-            inner=rod((0,0,-t),(0,0,-1),.0225,a-.003,r2=b-.003,m=40)
-            folds.append(kit.Shape(outer.lo,outer.hi,
-                lambda p,o=outer,i=inner:min(o.depth(p),-i.depth(p)),outer.faces[:-2]))
-            t+=.0225
-    folds += [tube(5.780,.010,.430,.427),tube(5.783,.003,.430,.220),tube(5.80,.017,.224,.220)]
-    part(480,"Wrist boot","boot",folds,
-        "Keeps grit off the rod ends","Stretch lips over flange and cuff bead",
+    part(480,"Wrist boot","boot",boot(),
+        "Keeps grit off the rod ends","Lower lip stretched over the hand flange, top fold bonded inside AR-747",
         "Cart hoop",(0,0,-.34),made="rubber",mat="rubber",carry="two-hand",apart=(.97,0,-.54))
     # Spread the two sets of seals and the bolt circles alongside the
     # hollow neck so the small pieces remain visible in the exploded view.
@@ -244,7 +311,7 @@ PAGES=[
     pg("oil","Oil feeds","plug","Seat both oil ferrules.","Two brass rings in the frame"),
     pg("plate","Frame flange","slide","Seat the twist plate.","Two feeds level with the plate"),
     pg("bolt","Flange screws","torque","Tighten the twelve flange screws.","A clear centre bore"),
-    pg("seals","Face seals","bed","Bed both seals in grease.","Two black circles in the plate"),
+    pg("seals","Face seals","bed","Bed both seals in grease.","A black ring round a white one"),
     pg("shell","Vane housing","press","Centre the housing and press in the stops.","Two steel pins inside the drum"),
     pg("dam","Oil divider","screw","Screw the divider between the ports.","A feed on either side"),
     pg("seam","Housing seal","press","Press the seal into the housing.","A dark circle surrounds the stops"),
@@ -271,7 +338,7 @@ PAGES=[
     pg("axles","Upper pivots","pin","Lock both pivots through the eyes.","Both pivot heads touch the cheeks"),
     pg("wire","Jumper socket","crimp","Crimp the lead and press in the socket.","A green socket in the flange"),
     pg("drive","First stroke","cycle","Test both wrist rams.","The two rods move independently","test",25),
-    pg("boot","Dust boot","stretch","Seat the boot on the flange.","The folds cover the ball pins"),
+    pg("boot","Wrist boot","stretch","Seat the boot on the flange.","The folds cover the ball pins"),
 ]
 SUB=Sub("wrist","Twist cage and wrist",(461,509),(-.60,.60,-.60,.60,-5.80,-4.22),
         PAGES,build(),view=(35,18),down={"mast":(0,-1,0)})
@@ -446,9 +513,136 @@ def travel():
           "At least 20 mm inside sleeve. Boot must fold against the crown.")
     return list(dict.fromkeys(bad))
 
+def edges_of(shape):
+    """Every edge of a shape and how many of its faces meet there."""
+    edges={}
+    for f in shape.faces:
+        ring=[tuple(round(v,6) for v in p) for p in (f[1] if f[0]=="soft" else f)]
+        for e in zip(ring,ring[1:]+ring[:1]):
+            if e[0]!=e[1]: edges[frozenset(e)]=edges.get(frozenset(e),0)+1
+    return edges
+def closed(shape):
+    """Whether a shape's faces shut it in: every edge between exactly two of them."""
+    return set(edges_of(shape).values())=={2}
+def skins(part, step=.00125):
+    """The boot as its solid has it: height above the foot, radius of the inner and of the outer face, every 1.25 mm.
+    Then the points where the outer face turns, the two ends among them."""
+    solid=part.placed[0]
+    into=lambda r,h: solid.depth((r,0,h-5.77))>0
+    rows=[]
+    for i in range(2000):
+        h=max(.0001,i*step)
+        if h>solid.hi[2]+5.77-.0001: h=solid.hi[2]+5.77-.0001
+        rs=[.38+.0015*j for j in range(148)]
+        walls=[(p,q) for p,q in zip(rs,rs[1:]) if into(p,h)!=into(q,h)]
+        if len(walls)!=2: raise ValueError(f"AR-480 isn't one sheet at height {h*1000:.1f}: {len(walls)} faces in a row, not two")
+        ends=[]
+        for p,q in walls:
+            was=into(p,h)
+            for _ in range(14):
+                m=(p+q)/2
+                p,q=(m,q) if into(m,h)==was else (p,m)
+            ends.append((p+q)/2)
+        rows.append((h,*ends))
+        if h<i*step: break
+    turns=[(rows[0][2],rows[0][0])]; far=turns[0]; way=0
+    for h,_,r in rows[1:]:
+        if way==0 and abs(r-far[0])>.002: way=1 if r>far[0] else -1
+        if way and (far[0]-r)*way>.002: turns.append(far); way=-way; far=(r,h)
+        if way==0 or (r-far[0])*way>0: far=(r,h) if way else far
+    return rows,turns+[(rows[-1][2],rows[-1][0])]
+def flat(turns): return sum(math.dist(p,q) for p,q in zip(turns,turns[1:]))
+def rams(flex,side):
+    """How far a point is from the nearest wrist ram with the hand bent so. Each ram's rod and jaws may turn, so every piece of it counts as round."""
+    import wram
+    round_=[]
+    for q,a in ((q,a) for q in wram.LOCAL for a in q.piece.add):
+        P=[q.put(v) for f in a.faces for v in (f[1] if f[0]=="soft" else f)]
+        round_.append((min(p[2] for p in P),max(p[2] for p in P),max(math.hypot(*p[:2]) for p in P),q.key in wram.ROD))
+    round_=[p for p in set(round_) if not any(p!=q and p[3]==q[3] and q[0]<=p[0] and p[1]<=q[1] and p[2]<=q[2] for q in round_)]
+    both=[(a,_unit(sub(b,a)),math.dist(a,b)-wram.LOW) for a,b,_,_ in axes(0,flex,side)]
+    def far(p):
+        best=9
+        for a,d,out in both:
+            v=sub(p,a); t=_dot(v,d); c=math.sqrt(max(0,_dot(v,v)-t*t))
+            for lo,hi,r,rod_ in round_:
+                x,y=max(lo+out*rod_-t,t-hi-out*rod_),c-r
+                best=min(best,math.hypot(x,y) if x>0 and y>0 else max(x,y))
+        return best
+    return far
+def check_boot(pieces=None, lip=None):
+    """Everything here is measured on the solid of AR-480, whatever folds it has: at rest, while the cuff withdraws and in every bend.
+    The rubber never stretches along its length. Its top fold must lie in the lip of AR-747, the solid from shells.py, which pays out everything else."""
+    import shells
+    gaiter=lip or next(p for p in shells.P if p.pn=="AR-747")
+    part=next(p for p in (SUB.pieces if pieces is None else pieces) if p.pn=="AR-480")
+    for s in part.add:
+        if not closed(s): raise ValueError("AR-480 is an open skin: some edge has only one face")
+    rows,turns=skins(part)
+    if len(turns)!=13: raise ValueError(f"AR-480 has {(len(turns)-1)/2:g} folds, not six")
+    depths=[abs(p[0]-q[0]) for p,q in zip(turns,turns[1:])]
+    wall=min(min(math.hypot(r-a,h-k) for k,a,_ in rows if abs(h-k)<.012) for h,_,r in rows if .004<h<rows[-1][0]-.004)
+    if wall<WALL-.0001: raise ValueError(f"AR-480 is only {wall*1000:.2f} mm thick somewhere")
+    # The air between two neighbouring walls, half way down each fold: outside at a valley, inside at a peak.
+    air=[]
+    for i in range(1,12):
+        face=2 if turns[i][0]<turns[i-1][0] else 1
+        near=[q for q in rows if turns[i-1][1]<=q[0]<=turns[i+1][1]]
+        tip=(min if face==2 else max)(q[face] for q in near)
+        ends=[(max if face==2 else min)(q[face] for q in near if (q[0]<=turns[i][1])==low) for low in (True,False)]
+        half=(tip+(min if face==2 else max)(ends))/2
+        free=[q[0] for q in near if (q[face]<half if face==2 else q[face]>half)]
+        air.append(max(free)-min(free))
+    if min(air)<2*WALL: raise ValueError(f"Two folds of AR-480 come within {min(air)*1000:.1f} mm of each other")
+    # Rubber against rubber all round the top fold.
+    long=flat(turns)
+    solid,held=part.placed[0],gaiter.placed[0]
+    top=[(h,r) for h,_,r in rows if turns[-2][1]<=h]
+    for h,r in top[::max(1,len(top)//5)]:
+        for a in range(0,360,15):
+            if solid.depth(radial(r-.0003,a,5.77-h))<=0 or held.depth(radial(r+.0003,a,5.77-h))<=0:
+                raise ValueError(f"AR-747 doesn't hold the top fold of AR-480 at {a} degrees, height {h*1000:.1f}")
+    shells.reserve(gaiter,long)
+    # At rest, then opening from its folds to flat while the cuff withdraws with the hand straight.
+    far=rams(0,0)
+    rest=min(far(radial(r,a,5.77-h)) for h,r,_ in rows for a in range(-105,16,15))
+    along=[0]
+    for p,q in zip(turns,turns[1:]): along.append(along[-1]+math.dist(p,q))
+    _,at=drawn(0,0,0)
+    end=[(p[0],p[2]+SEATED) for p in (at(d)[0] for d in along)]
+    opening=9
+    for i in range(1,11):
+        line=[tuple(u+(v-u)*i/10 for u,v in zip(p,q)) for p,q in zip(turns,end)]
+        if min(math.dist(p,q)/2 for p,q in zip(line,line[2:]))<2*WALL: raise ValueError(f"Two folds of AR-480 touch while it opens, {i} tenths of the way")
+        opening=min(opening,*(far(radial(p[0]+(q[0]-p[0])*j/4-WALL,a,5.77-p[1]-(q[1]-p[1])*j/4)) for p,q in zip(line,line[1:]) for j in range(5) for a in range(-105,16,15)))
+    # In a bend it lies flat along the way the rubber takes, its outer face on it.
+    def closest(flexes,sides,round_):
+        best=(9,)
+        for f in flexes:
+            for s in sides:
+                far=rams(f,s)
+                for a in round_:
+                    _,at=drawn(f,s,a)
+                    for j in range(51):
+                        p,n=at(long*j/50)
+                        best=min(best,(far(add(add(B,p),scale(n,WALL))),f,s,a))
+        return best
+    bent=closest(range(-45,46,15),range(-45,46,15),range(0,360,15))
+    for step in (5,2):                          # the closest bend may lie between two of these
+        bent=min(bent,closest(*([v for v in range(c-2*step,c+2*step+1,step) if abs(v)<=45] for c in bent[1:3]),range(bent[3]-2*step,bent[3]+2*step+1,step)))
+    bent=bent[0]
+    for name,gap in (("at rest",rest),("while it opens",opening),("in a bend",bent)):
+        if gap<.003: raise ValueError(f"AR-480 comes within {gap*1000:.1f} mm of a wrist ram {name}")
+    wide=max(q[0]/p[0] for p,q in zip(turns,end))-1
+    if wide>.35: raise ValueError(f"AR-480 has to open {wide:.0%} round the wrist")
+    print(f"  Boot AR-480: {(len(turns)-1)/2:g} folds, {min(depths[1:-1])*1000:.0f} to {max(depths)*1000:.0f} deep, first and last {depths[0]*1000:.0f}. "
+          f"Wall {wall*1000:.1f} at least, {min(air)*1000:.0f} of air between neighbours, {long*1000:.1f} along the folds.")
+    print(f"  From the rams: {rest*1000:.1f} at rest, {opening*1000:.1f} while the cuff withdraws, {bent*1000:.0f} in the closest bend. Opens {wide:.0%} at most.")
+
 if __name__=="__main__":
     bad=[] if kit.ONLY else travel()
     if bad:
         print(*("  FAIL "+s for s in bad[:20]),sep="\n")
         sys.exit(1)
+    if not kit.ONLY: check_boot()
     kit.main(SUB)

@@ -17716,16 +17716,49 @@
         {
           "section": "legs",
           "face": "west",
-          "type": "L",
+          "type": "m",
           "label": null,
           "families": [
-            null,
-            null
+            "AR-541",
+            "AR-542",
+            "AR-543",
+            "AR-544",
+            "AR-545",
+            "AR-546",
+            "AR-547",
+            "AR-567",
+            "AR-548",
+            "AR-549",
+            "AR-550",
+            "AR-554",
+            "AR-556",
+            "AR-559",
+            "AR-568",
+            "R-32"
+          ],
+          "x0": -8.05,
+          "x1": -7.45,
+          "z0": -17.05,
+          "z1": -16.25,
+          "facing": "east"
+        },
+        {
+          "section": "legs",
+          "face": "west",
+          "type": "c",
+          "label": null,
+          "families": [
+            "AR-553",
+            "AR-558",
+            "AR-560",
+            "AR-562",
+            "AR-563",
+            "AR-564"
           ],
           "x0": -8.05,
           "x1": -7.45,
           "z0": -17.85,
-          "z1": -16.25,
+          "z1": -17.05,
           "facing": "east"
         },
         {
@@ -17756,6 +17789,13 @@
           "z0": -21.05,
           "z1": -19.45,
           "facing": "east",
+          "rests": {
+            "1": "AR-541"
+          },
+          "levels": [
+            0.21,
+            1.15
+          ],
           "right_end": true
         },
         {
@@ -17829,8 +17869,8 @@
           "label": null,
           "families": [
             "LG-H12230",
-            null,
-            null
+            "AR-555",
+            "AR-565"
           ],
           "x0": -4.6,
           "x1": -4.0,
@@ -17871,12 +17911,12 @@
         {
           "section": "legs",
           "face": "east",
-          "type": "s",
+          "type": "d",
           "label": null,
           "families": [
-            null,
-            null,
-            null
+            "AR-551",
+            "AR-552",
+            "AR-557"
           ],
           "x0": -4.6,
           "x1": -4.0,

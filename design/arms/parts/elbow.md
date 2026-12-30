@@ -22,7 +22,7 @@ Centre the [roll ring](ring.md) and lift the ball to 4.50 m. Bring the frame on 
 | 10 · Axle press | Pass the screw through each slung axle. Wind the press from the side, displacing the pilots. | Equal threads at both ends |
 | 11 · Thrust faces | Slide four bronze washers onto the journals. | Four bright rings |
 | 12 · Elbow drums | Hoist the drums along the shafts to the washers. | Waists nearest the links |
-| 13 · Axle nuts | Tighten each nut against its drum with the pin spanner in the two opposing holes. | Threads even with nuts |
+| 13 · Axle nuts | Tighten each nut against its drum with the two-pin spanner in opposite holes. The nut has four, so shift the spanner each quarter turn. | Threads even with nuts |
 | 14 · First bend | Turn the cart handwheel from 90° to 70° and back. | Bare axle ends follow the eye, links turn 10° |
 | 15 · Drum caps | Start the lips inside the drums. Close with the strap wrench. Lower the supported forearm to 0° for the rams. | Four dark hubs |
 | 16 · Barrel pins | Use the lift on ram page 17 to sling both rams from behind. Tap the upper pins in from outside and screw each head to the fork. | Barrels swing on pins |
