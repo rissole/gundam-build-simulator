@@ -33,9 +33,9 @@ cases in `FULL_MESHES` (`tools/test_inventory.py`: `visual_models_test`,
 ## On GitHub
 
 `.github/workflows/tests.yml` runs on every push to `main` and `swarm/**`: the routine cases
-in twelve parts side by side (`run_regressions.py --jobs 3 --shard 1/12` … `12/12`), dealt out by
+in eighteen parts side by side (`run_regressions.py --jobs 3 --shard 1/18` … `18/18`), dealt out by
 `tests/case_seconds.json` (`tools/ci_seconds.py <run id>` writes it from a finished run), and on `swarm/**` also
-`run_review.py origin/main...HEAD --no-regressions` in two parts. It uses the same Godot version as the Mac.
+`run_review.py origin/main...HEAD --no-regressions` in five parts. It uses the same Godot version as the Mac.
 
 ```sh
 git push -u origin swarm/<packet>
@@ -123,8 +123,8 @@ need, into `verification/stage-fixtures/<key>/<stage>.json`. The runner prints
 `STAGE_FIXTURES <key>: making …` or `reused`.
 
 - So that no setup job nears the case time limit, also on a slow GitHub machine,
-  `stage_fixtures` walks to the left leg dock, `stage_fixtures_late` from that save
-  to the core's shell, `stage_fixtures_core` on to the backpack, `stage_fixtures_last` from there to the end
+  setup jobs hand over at left leg construction, left leg docking, the chest base,
+  the core shell, the booster bands and the backpack
   (`FIXTURE_HANDOVERS`), and each mid-stage state is a job of its own.
 
 - The key hashes the runtime inputs (scripts, scenes, assets and their
@@ -170,7 +170,7 @@ Expensive investigations require an explicit user request and named cases:
 
 ```sh
 python3 game/workshop/tools/run_diagnostics.py --list
-python3 game/workshop/tools/run_diagnostics.py --only arm_preflight_test
+python3 game/workshop/tools/run_diagnostics.py --only arm_delivery_test
 ```
 
 There is no default or `--all` diagnostic selection, and routine verification
@@ -416,7 +416,7 @@ passing. The fixture setup is supplied state, not evidence of player access.
 | crane_pickup | Routine crane_policy checks actual authored ordering, refusal without skipping, carry/delivery/put-back menus, interrupted Stop/Resume, incomplete rig rejection and exact reacquisition. Full physical transfer/beam continuity remains a diagnostic. |
 | pelvis_delivery, chest_delivery, core_delivery, backpack_delivery, arm_delivery, pauldron_delivery, head_crane, head_closure | Routine receiver_contract checks real model seating, wrong source/occupied-zone rejection, actual mounted transform, retention, partial rig, release and closure gates. Specialized controller behavior, complete delivery sequences, correction paths and full-scene interactions remain named diagnostics. |
 | arm_cassette, backpack_fixture, indexed_leg_rail | Named diagnostics retain their unique shared fixture, clamp and rail sequence coverage. They are not silently substituted with fake controller decisions. |
-| arm_preflight, backpack_preflight, pauldron_preflight, head_preflight, core_content | Named diagnostics retain full payload/rig paths and unique obstruction/clocking checks. |
+| backpack_preflight, pauldron_preflight, head_preflight, core_content | Named diagnostics retain full payload/rig paths and unique obstruction/clocking checks. |
 | mirrored_leg_content, stock | Named diagnostics retain physical source contacts, holder switching, canonical runtime stock bodies and task-switch identity checks. |
 | parent_sequence, pitch_desktop, pitch_swapped_desktop, pockets_desktop, manual_candidates | Named diagnostics retain full desktop/manual integration. Pitch build helper stays available to explicitly requested visual review. manual_candidates retired with the manual browser (2026-10-25). |
 | robot_workshop, wide_foundation, wide_access, stage_sequence, stage_launch | Named diagnostics retain stage journeys, actual equipment integration and full-blockout motion. Startup and local controller coverage are routine; long sequence success is not inferred. |

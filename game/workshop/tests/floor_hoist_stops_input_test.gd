@@ -11,6 +11,11 @@ func run() -> void:
 	if not await begin("foot"):finish("FLOOR_HOIST_STOPS");return
 	hoist=game.equipment.get_equipment("floor_hoist");chest=game.equipment.get_equipment("chest_lift");uid="CH-222__001"
 	await frames(5)
+	# The east services project past the wall steel. Test a load corner
+	# and the much smaller lamp separately on the ordinary hoist path.
+	for p in [Vector3(25.49,1.6,12),Vector3(25.455,2.35,11.6)]:
+		var at := Transform3D(Basis.IDENTITY,p)
+		expect(hoist._deep([[Vector3.ONE*.016,at]])>0 and hoist._met is MeshInstance3D,"wall fitting stops hoist")
 	await under_the_arm();await open_pit();await on_the_plate();await crate()
 	expect(game.model.integrity_errors().is_empty(),"the model holds")
 	finish("FLOOR_HOIST_STOPS")

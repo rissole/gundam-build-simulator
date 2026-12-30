@@ -37,6 +37,15 @@ def plan_with_eye():
     for bay in plan["bays"].values():
         for row in bay:
             row["families"] = [None if f in numbers else f for f in row["families"]]
+    # The camera fills the second cabinet. Keep the displaced cockpit
+    # hardware together in the next small drawers in the same aisle.
+    hardware = ["R-20", "OR-008", "OR-020", "P-03020", "D-06030"]
+    source, target = (next(b["families"] for b in plan["bays"]["west"] if b["z"] == z)
+                      for z in (-9.05, -11.45))
+    for i, family in enumerate(hardware, 25):
+        assert target[i] not in {p["part_id"] for p in data()["items"]}
+        source[source.index(family)] = None
+        target[i] = family
     for bank in json.loads((core_storage.ASSETS / "head/drawers.json").read_text()):
         row = next(b for b in plan["bays"]["west"] if b["z"] == bank["z"])
         assert row["kind"] == bank["kind"]
@@ -80,13 +89,35 @@ def deep():
 def stocked():
     """The numbers with pieces in the game that have a place on these shelves."""
     placed = {f for side in bays().values() for _, fams in side for f in fams if f}
+    placed.update(f for _, fs in cockpit() for f in fs if f)
     placed.update(f for _, row in shoulder_bays() for f in row if f)
     eye = json.loads((core_storage.ASSETS / "head/head-parts.json").read_text())
     return sorted(placed & {i["part_id"] for i in data()["items"] + eye["items"]})
 
 
 def shelved():
-    return core_storage.shelved(data(), [v for side in bays().values() for v in side]+shoulder_bays(), set(stocked()), FEW, PLUMB)
+    poses = core_storage.shelved(data(), [v for side in bays().values() for v in side]+cockpit()+shoulder_bays(), set(stocked()), FEW, PLUMB)
+    # Undo the lean of the seat back before turning the thin edge across the slot.
+    for family in ("CH-715", "CH-735"):
+        poses[family] = dict(rotation=[-15, 90, 0], lean=0, rail=None)
+    return poses
+
+
+@lru_cache(None)
+def cockpit():
+    """Keep the empty columns between the occupied bays in aisle four."""
+    import csv
+    columns = {}
+    with PLAN.with_name("homes.csv").open() as homes:
+        for row in csv.DictReader(homes):
+            if row["aisle_side"] != "4W":
+                continue
+            kind = row["shelf"]
+            z = float(row["front_z"])
+            column = columns.setdefault(z, (kind, [None]*len(core_storage.KINDS[kind][1])))
+            if row["part_no"].lower() in data()["parts"]:
+                column[1][int(row["place_from"])-1] = row["part_no"]
+    return [columns[z] for z in sorted(columns, reverse=True) if z >= min(k for k, (_, fs) in columns.items() if any(fs))]
 
 
 def shoulder_bays():
@@ -102,6 +133,12 @@ def shoulder_bays():
             kind, places = rows[3 + round((-14.65 - float(row["front_z"])) / .8)]
             assert kind == row["shelf"]
             places[int(row["place_from"]) - 1] = row["part_no"]
+    # Adjacent rings in the narrow slots hide each other from oblique looks.
+    # Spread them across the same two top shelves with empty slots between.
+    first, second = rows[-2][1], rows[-1][1]
+    assert first[7:] == ["CH-807", "CH-817", "CH-809"] and not any(second)
+    second[8], second[5] = first[8:]
+    first[8:] = [None, None]
     # The head's drawers now occupy the seal's old place. Use a wide bottom drawer.
     rows[7][1][-1] = "OR-240"
     return rows

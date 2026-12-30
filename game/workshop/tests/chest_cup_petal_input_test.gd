@@ -5,7 +5,7 @@ func run() -> void:await petal(0)
 
 func petal(i: int) -> void:
 	BASE="chest_cup"
-	if not await begin(BASE):finish("CUP_PETAL");return
+	if not await begin("core_shell"):finish("CUP_PETAL");return
 	hoist=game.equipment.get_equipment("floor_hoist")
 	trolley=game.equipment.get_equipment("parts_trolley")
 	expect(game.model.transfer_supported_assembly(BASE,"cup_rack","cup_trestles").is_empty(),"rim on trestles")
@@ -27,7 +27,7 @@ func way_in(_sid: String) -> Vector3:return Vector3.RIGHT
 # Look across the rim from that side and around the hanging load.
 func asks(sid: String, feet: Vector3) -> String:
 	var why := await super(sid,feet)
-	for spot in [Vector3(-3.4,.04,19.75),Vector3(-4.3,.04,18.7),Vector3(-4.3,.04,20.8),Vector3(-5.32,.04,19.75)]:
+	for spot in [Vector3(-4.6,.04,19.685),Vector3(-5.5,.04,18.635),Vector3(-5.5,.04,20.735),Vector3(-6.52,.04,19.685)]:
 		if "Hook on" in why or "Turn the" in why or "Lower the" in why:break
 		why=await super(sid,spot)
 	return why
@@ -42,6 +42,6 @@ func pump(done: Callable, most := 30) -> int:
 # Reach each far sling from its own outer face, clear of the rim.
 func beside() -> Vector3:
 	if hoist.seated:
-		if uid=="CH-813__002":return Vector3(-4.3,0,18.7)
-		if uid=="CH-813__003":return Vector3(-5.32,0,19.75)
+		if uid=="CH-813__002":return Vector3(-5.5,0,18.635)
+		if uid=="CH-813__003":return Vector3(-6.52,0,19.685)
 	return super()

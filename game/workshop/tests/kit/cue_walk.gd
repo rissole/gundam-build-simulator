@@ -320,15 +320,17 @@ func _arrow(at: Dictionary, state: String, asked: Array) -> void:
 	# Read again: some points face the player (a pump's inducer).
 	on=guide.asked_entries().filter(func(entry):return is_instance_valid(entry.get("node")))
 	var marks: Array=[]
+	# Following the arrow can move it to another grip of the same action.
+	var distant: Node=guide.marked
 	for entry in on:
-		if entry.node!=guide.marked:continue
+		if entry.node!=distant:continue
 		if _leads_to_work(entry):
 			if not _work_marked(entry):
 				fault(at,state,"expected the arrow on the work for "+str(entry.action))
 			elif not _follow_work(entry):
 				fault(at,state,"no step or offered turn lights "+str(entry.action)+" with its arrow")
 			else:marks.append(entry)
-		elif _pointed(entry.get("point",entry.node.global_position)):
+		elif _pointed(entry.get("point",entry.node.global_position)) or _led_down(entry):
 			marks.append(entry)
 	var seen:=row(at)
 	if marks.is_empty():fault(at,state,"no verified control arrow: at %s, %s requested"%[marker.pointed,", ".join(on.map(func(entry):return str(entry.action)))])
@@ -349,6 +351,15 @@ func _arrow(at: Dictionary, state: String, asked: Array) -> void:
 func _pointed(point: Vector3) -> bool:
 	var marker: Node=game.manual_cue_marker
 	return (marker.marker.visible or marker.edge_arrow.visible) and marker.pointed is Vector3 and marker.pointed.is_equal_approx(point)
+
+## Still on the crane's platform, a control that can't be worked from there is dark: the arrow stands on a floor it can be
+## worked from.
+func _led_down(entry: Dictionary) -> bool:
+	if guide._comes!="down" or guide.marked!=entry.node or guide._down.get("spot")==null or not _pointed(guide._down.spot):return false
+	var point: Vector3=entry.get("point",entry.node.global_position)
+	return [guide.Controller.EYE,guide.Controller.CROUCHED_EYE].any(func(up):
+		var from: Vector3=guide._down.spot+Vector3.UP*up
+		return from.distance_to(point)<=game.REACH and (entry.seen_from.call(from) if entry.has("seen_from") else game.targeting.can_see(point,entry.get("allowed",[]),entry.get("allow_body_hit",false),.065,from)))
 
 func _leads_to_work(entry: Dictionary) -> bool:
 	if entry.get("guide_grip",false):return not game.targeting.control_accessible(entry)
@@ -402,6 +413,17 @@ func _follow_work(entry: Dictionary) -> bool:
 	_camera(was)
 	return shown
 
+func _turns_up(stands: Node, entry: Dictionary, point: Vector3) -> bool:
+	var id: String=stands.hold_of(entry.on_build)
+	var found: Array=stands.controls_on(id).filter(func(control):return control.owner==entry.on_build and control.sid==str(entry.action))
+	var was: Transform3D=game.camera.global_transform
+	var shown:=false
+	for eye in _stands(point):
+		_eye(eye,point)
+		if not stands.way_round(id,found).is_empty():shown=true;break
+	game.camera.global_transform=was
+	return shown
+
 ## Why a lit control refuses a player who has gone to it: some only answer from their own
 ## deck or step, or with the player beside them.
 func _refusal_there(entry: Dictionary) -> String:
@@ -423,14 +445,37 @@ func _draws(entry: Dictionary) -> bool:
 	_eye(point+Vector3(1.2,.6,1.2),point)
 	game.target={}
 	game.manual_cue_marker.clear();guide.update()
-	var drawn:=_glows(entry.node)
+	# From here the nearest of a row of screws may be the one beside it: that one is asked for then.
+	var row_of:=func(one):return one.action.get_slice(":",0)
+	var asked: Array=guide.asked_entries().filter(func(one):return one.controller==entry.controller and row_of.call(one)==row_of.call(entry))
+	var node: Node3D=entry.node
+	if asked.size()==1:node=asked[0].node
+	var drawn:=_glows(node) or _led_down(entry)
 	if entry.get("guide_grip",false):
 		if game.targeting.control_accessible(entry):
 			drawn=drawn and guide.marked==entry.node and _pointed(point)
 		else:
 			drawn=_work_marked(entry) and _follow_work(entry)
+	elif guide._stroke(entry) and not game.targeting.control_accessible(entry):
+		drawn=_stroke_from_floor(entry,point)
 	_camera(was)
 	return drawn
+
+## A hidden stroke may identify an offered turn, but its stop must wait.
+## Require the actual outline from reachable floor as well.
+func _stroke_from_floor(entry: Dictionary, point: Vector3) -> bool:
+	if guide.visible_controls.has(entry.node):
+		var stands: Node=game.equipment.get_equipment("work_stands")
+		var turn: Dictionary=stands.offer() if stands!=null else {}
+		if turn.get("owner")!=entry.on_build or turn.get("sid")!=entry.action or turn.connection:return false
+		if not _turns_up(stands,entry,point):return false
+		if entry.controller.get_children().any(func(child):return child.has_method("stroke_access") and child.visible):return false
+	for eye in _stands(point):
+		_eye(eye,point)
+		if not game.targeting.control_accessible(entry):continue
+		game.manual_cue_marker.clear();guide.update()
+		return _glows(entry.node)
+	return false
 
 func _glows(node: Node3D) -> bool:
 	var i: int=guide.visible_controls.find(node)
@@ -463,11 +508,31 @@ func hold(owner: String, sid: String, state: String) -> void:
 	# With the hands full its place is drawn, whatever the trip still fetches for the pockets.
 	if goals.any(func(goal):return goal.get("sid","")==sid) and (not game.model.hands_occupied() or _place_drawn(game.slot_pose(owner,sid).origin)):seen.place="lit"
 	else:fault(at,state,"holding %s, its place %s is not lit: '%s'"%[kind,sid,game.components.placement_error(owner,sid,game.components.selected_uid(game.selected_kind))])
+	_deck_return(at,state,owner,sid)
 	_t("placements",t);t=Time.get_ticks_usec()
 	_green(at,state,func(target):return target.get("type","")=="component" and target.get("owner","")==owner and target.get("sid","")==sid,game.components.slot_point(owner,sid),kind+" at "+sid)
 	_t("green",t);t=Time.get_ticks_usec()
 	put_back()
 	_t("put_back",t)
+
+## A green stand on a suspended deck is only useful if the player can find
+## the way back from stock. Probe from the floor before trying synthetic stands.
+func _deck_return(at: Dictionary, state: String, owner: String, sid: String) -> void:
+	var crane: Node=game.equipment.get_equipment("service_crane")
+	if crane==null or crane.ride==null or crane.attached_count()==0 or crane.load_owner!=owner or not crane._installed():return
+	var point: Vector3=game.components.slot_point(owner,sid)
+	if point.y<=EYE or crane.ride._deck_world().y<=.3 or game.model.slot_definition(owner,sid).get("target_offset",[0,0,0])[1]<=0:return
+	var feet: Vector3=game.player.global_position
+	var was: Transform3D=game.camera.global_transform
+	game.player.global_position=preload("res://tests/kit/player_driver.gd").on_pad(crane)
+	_eye(game.player.global_position+Vector3.UP*EYE,crane.console_hand.global_position)
+	# The simulated pickup and the look happen in one tick. Flush the deferred
+	# manual update just as the end of the pickup frame would.
+	if progress._queued:sync()
+	game.target={};game.manual_cue_marker.clear();guide.update();place.update()
+	if not guide.leading or guide.marked!=crane.console_node or not _glows(crane.console_node) or not _pointed(crane.console_hand.global_position):
+		fault(at,state,sid+": no lit way back to the crane deck from the floor (lead %s, mark %s, glow %s, arrow %s, asked %s)"%[guide.leading,guide.marked,_glows(crane.console_node),game.manual_cue_marker.pointed,guide.asked_entries().map(func(entry):return entry.action)])
+	game.player.global_position=feet;_camera(was)
 
 ## A part too heavy for the hands, on the parts trolley beside the work: its place glows and some
 ## stand takes it.

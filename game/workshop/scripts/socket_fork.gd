@@ -136,7 +136,6 @@ func physics(_delta: float) -> void:
 		_show()
 	var present: bool = game.model.assemblies[ID].location=="support:turn_stand" and (
 		not game.model.assemblies[ID].history.is_empty() or game.equipment.get_equipment("hub_drive")._done("power"))
-	game.storage.racks.socket_trestles(present and _done("swing") and game.model.milestone(ID,"ready"))
 	if present!=visible:
 		visible = present
 		fixed.collision_layer = PhysicsLayers.WORLD if visible else 0

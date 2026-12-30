@@ -77,7 +77,8 @@ class ChestParts(unittest.TestCase):
                 # A mount's own page shows the whole mount by its base.
                 shown = [base["slots"][slot]["pose_source"] for slot in places]
                 # What was built on the floor stands: every piece of it.
-                whole = {base["slots"][ident]["pose_source"]: list(data["assemblies"][ident]["slots"]) for ident in data["stands"]}
+                inside = lambda ident: [piece for slot in data["assemblies"][ident]["slots"] for piece in (inside(slot) if slot in data["assemblies"] else [slot])]
+                whole = {base["slots"][ident]["pose_source"]: inside(ident) for ident in [*data["stands"], "chest_foot", "chest_neck"]}
                 shown = [piece for slot in shown for piece in whole.get(slot, [slot])]
                 self.assertCountEqual(page["diagram_views"][0]["sources"], shown if index else [base["root_slot"]], page["title"])
             for slot in places:
@@ -104,14 +105,55 @@ class ChestParts(unittest.TestCase):
         self.assertEqual(list(cup["slots"]), [uid for page in pages for uid in page["slots"]])
         self.assertEqual([p["title"] for p in cup["manual"]], [p["title"] for p in pages])
         apart.extend(cup["slots"])
-        self.assertCountEqual([item["instance_id"] for item in data["items"]], sorted(fitted) + apart)
+        # The neck's own builds, beside the chest.
+        apart += [piece for ident in ("chest_gear", "chest_nest", "chest_neck", "chest_foot") for piece, slot in data["assemblies"][ident]["slots"].items() if "accepts" in slot]
+        self.assertCountEqual([item["instance_id"] for item in data["items"]], sorted(fitted) + apart + self.seat_pieces() + self.pedal_pieces())
         for item in data["items"]:
             sid = item["instance_id"]
-            self.assertEqual(data["sources"][sid], self.data["sources"][sid])
+            # The workshop's own trestles aren't the chest's.
+            if "kit" not in data["sources"][sid]:
+                self.assertEqual(data["sources"][sid], self.data["sources"][sid])
             if sid not in fitted:
                 continue
             self.assertEqual(base["slots"][sid]["accepts"], item["kind"])
             self.assertEqual(base["slots"][sid]["pose_source"], sid)
+
+    def pedal_pieces(self):
+        pages = [p for p in self.data["order"] if p["sub"] == "pedals"]
+        self.assertEqual(sum(len(p["slots"]) for p in pages), 69)
+        return [sid for p in pages[:15] for sid in p["slots"]]
+
+    def test_pedal_chapter(self):
+        data = json.loads((GAME / "assets/chest/chest-build.json").read_text())
+        chapters = json.loads((GAME / "assets/manual-chapters.json").read_text())["chapters"]
+        steps = next(c["steps"] for c in chapters if c["id"] == "cockpit_pedals")
+        self.assertEqual(len(steps), 15)
+        fitted = []
+        for owner, index in steps:
+            definition = data["assemblies"][owner]
+            if not index:
+                fitted.append(definition["root_slot"])
+            fitted.extend(s for s in definition["manual"][index]["slots"] if "accepts" in definition["slots"][s])
+        self.assertCountEqual(fitted, self.pedal_pieces())
+        self.assertEqual(len(fitted), 58)
+
+    def seat_pieces(self):
+        return [sid for p in self.data["order"] if p["sub"] == "seat" and p["page"] != "bolt" for sid in p["slots"]]
+
+    def test_seat_chapter(self):
+        data = json.loads((GAME / "assets/chest/chest-build.json").read_text())
+        steps = next(c["steps"] for c in json.loads((GAME / "assets/manual-chapters.json").read_text())["chapters"] if c["id"] == "cockpit_seat")
+        self.assertEqual(len(steps), 34)
+        fitted = []
+        for owner, index in steps:
+            definition = data["assemblies"][owner]
+            if not index:
+                fitted.append(definition["root_slot"])
+            for sid in definition["manual"][index]["slots"]:
+                if "accepts" in definition["slots"][sid]:
+                    fitted.append(sid)
+        self.assertCountEqual(fitted, self.seat_pieces())
+        self.assertEqual(len(fitted), 163)
 
     def test_the_skeleton_goes_on_as_the_design_has_it(self):
         base = json.loads((GAME / "assets/chest/chest-build.json").read_text())["assemblies"]["chest_base"]
@@ -150,6 +192,23 @@ class ChestParts(unittest.TestCase):
         fitted = {slot.get("accepts") for build in data["assemblies"].values() for slot in build["slots"].values()}
         self.assertEqual(kept, {kind: part["held"] for kind, part in self.data["parts"].items() if part.get("held") and part["carry"] == "hoist" and kind in fitted})
 
+    def test_the_neck_goes_together_as_the_design_has_it(self):
+        data = json.loads((GAME / "assets/chest/chest-build.json").read_text())
+        design = {page["page"]: page["slots"] for page in self.data["order"] if page["sub"] == "neck"}
+        made = lambda ident: [slot for page in data["assemblies"][ident]["manual"] for slot in page["slots"]]
+        self.assertEqual(made("chest_nest"), [slot for page in ("nest", "flange", "flangebolts", "spoke", "ring") for slot in design[page]])
+        # Side by side, its walls first; the foot goes on later.
+        self.assertCountEqual(made("chest_neck"), ["chest_nest"] + [slot for page in ("plates", "tray", "sides", "cover", "frontkey", "window") for slot in design[page]])
+        self.assertCountEqual(data["assemblies"]["chest_neck"]["milestones"]["boxed"], design["plates"] + ["chest_nest"])
+        for ident in ("chest_gear", "chest_nest", "chest_neck"):
+            before = []
+            for slot in made(ident):
+                spec = data["assemblies"][ident]["slots"][slot]
+                self.assertLessEqual(set(spec["requires"]), set(before), slot)
+                self.assertTrue(spec["requires"] or spec["requires_state"], slot)
+                before.append(slot)
+            self.assertCountEqual(before, data["assemblies"][ident]["milestones"]["ready"])
+
     def test_what_is_built_on_the_stands_is_flown_whole(self):
         data = json.loads((GAME / "assets/chest/chest-build.json").read_text())
         base = data["assemblies"]["chest_base"]
@@ -181,7 +240,7 @@ class ChestParts(unittest.TestCase):
         mount, base = data["assemblies"]["chest_mount"], data["assemblies"]["chest_base"]
         kind = {item["instance_id"]: item["kind"] for item in data["items"]}
         places = {slot: row for slot, row in base["slots"].items() if row.get("assembly") == "chest_mount"}
-        self.assertEqual([build["definition"] for build in data["builds"]], ["chest_mount"] * len(places) + ["chest_hub_motor"])
+        self.assertEqual([build["definition"] for build in data["builds"] if build["definition"] in ("chest_mount", "chest_hub_motor")], ["chest_mount"] * len(places) + ["chest_hub_motor"])
         # Each build's bare base is the one that lies at its place on the floor.
         self.assertEqual([build["base"] for build in data["builds"] if build["definition"] == "chest_mount"], [row["pose_source"] for row in places.values()])
         have = Counter(kind[sid] for sid in self.mount_pieces(data))

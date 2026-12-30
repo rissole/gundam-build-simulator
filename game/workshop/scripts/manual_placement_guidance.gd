@@ -756,7 +756,11 @@ func update() -> void:
 	# glows where it lies, as the step's own build does.
 	var list: Array[Dictionary] = []
 	sources = pickup_sources()
-	if sources.is_empty() or _in_hand:
+	# When the selected pocket part already fits, keep its destination visible
+	# while the same trip still points to stock for the next holes.
+	var selected: String = game.components.selected_uid(game.selected_kind)
+	var can_fit := not selected.is_empty() and not placements().is_empty()
+	if sources.is_empty() or _in_hand or can_fit:
 		list = placements()
 		# A build's first piece that lies in a drawer is fetched like the stock beside it.
 		var drawer: Node3D = game.components.drawer_of(list[0].pickup) if list.size() == 1 and list[0].has("pickup") else null
@@ -785,14 +789,14 @@ func update() -> void:
 				used += 1
 			continue
 		if placement.has("build"):
-			_show_assembly(placement,hidden_material if turning else material)
+			_show_assembly(placement,hidden_material if turning or brought.get("listed") == placement else material)
 			assembly_ghost.visible = not previewed
 			places[-1].merge(_build_place(placement))
 			continue
 		var mesh: Mesh = game.components.preview_mesh(game.model.slot_definition(placement.owner,placement.sid).pose_source)
 		places[-1].merge({"point":game.components.slot_point(placement.owner,placement.sid),"box":mesh.get_aabb(),"frame":game.slot_pose(placement.owner,placement.sid)})
 		if previewed:continue
-		_show_component(used,mesh,places[-1].frame,hidden_material if turning else ready_material if placement.get("ready",false) else material)
+		_show_component(used,mesh,places[-1].frame,hidden_material if turning or brought.get("listed") == placement else ready_material if placement.get("ready",false) else material)
 		used += 1
 	if brought.has("build"):_show_assembly(brought,hidden_material)
 	elif brought.has("sid") and used < component_ghosts.size():_show_component(used,game.components.preview_mesh(game.model.slot_definition(brought.owner,brought.sid).pose_source),game.slot_pose(brought.owner,brought.sid),hidden_material)
@@ -822,7 +826,8 @@ func update() -> void:
 	for each in places:
 		if not offered.is_empty() and each["for"].get("owner","") == offered.get("owner") and each["for"].get("sid","") == offered.get("sid"):place = Marker.take(each,_marked,eye)
 	var controls = game.get("manual_control_guidance")
-	var on := "" if is_instance_valid(controls) and controls.leading else _arrow_on(place)
+	if is_instance_valid(controls) and controls.leading:return
+	var on := _arrow_on(place)
 	if on == "work":_stands().mark_work(cue_marker,place["for"].owner,"part")
 	elif on == "place":
 		if not place.has("box"):
@@ -947,9 +952,14 @@ func _from_below(place: Dictionary, marked: bool = false) -> bool:
 
 ## Where to step for the arrow's place while they are near it and neither see it, standing or crouched, nor
 ## get to it straight ahead: on the way round, to the nearest spot that shows it within reach. Else null.
-## Not for what the floor hoist brings to its place ("ready"): nobody has to step there.
+## Not for what the floor hoist brings to its place ("ready"): nobody has to step there. Whoever pushes it from the
+## wrong side is led to where it goes in from.
 func _walk_round(place: Dictionary) -> Variant:
 	var targeting = game.get("targeting")
+	var hoist = game.equipment.get_equipment("floor_hoist")
+	if hoist != null and hoist.gripped and not place.is_empty() and place["for"].has("sid") and place["for"].has("owner"):
+		var side: Variant = hoist.come_round(place["for"].owner,place["for"].sid)
+		if side != null:return side
 	if floor_way == null or targeting == null or place.is_empty() or not place["for"].has("sid") or place["for"].has("build") or place["for"].has("ready") \
 			or game.camera.global_position.distance_to(place.point) > AROUND or not targeting.on_foot():
 		_around = false;_around_other = 0.0
@@ -995,7 +1005,10 @@ func _suggested_place(list: Array[Dictionary]) -> Dictionary:
 	if way.is_empty():way = stands.shown_instead()
 	if not way.get("connection",false):return {}
 	var result := {"spot":way.spot} if way.has("spot") else {}
-	if list.any(func(placement):return placement.has("build") and not way.child.is_empty() or placement.get("owner","") == way.owner and placement.get("sid","") == way.sid):return result
+	for placement in list:
+		if placement.get("build","") == way.child and placement.get("owner","") == way.owner and placement.get("sid","") == way.sid:
+			result.listed = placement
+			return result
 	result.merge({"owner":way.owner,"sid":way.sid})
 	if not way.child.is_empty():result.build = way.child
 	return result

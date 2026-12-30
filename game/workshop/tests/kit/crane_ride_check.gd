@@ -201,12 +201,14 @@ func lands_at_ghost(label: String) -> bool:
 	expect(ride.in_landing_zone() and ride.ghost_ready and ride.lamp_state=="amber",label+"there the ghost goes green and the lamps amber: "+ride.lamp_state)
 	await board()
 	await hold_key(KEY_C,func():return crane._installed() and crane.motion.is_empty(),1500)
-	expect(crane._installed(),label+"held C lands it: "+ride.blocked_reason+" "+crane.blocked_reason)
+	expect(crane._installed(),label+"held C lands it: "+panel_said+" "+crane.blocked_reason)
 	return crane._installed()
 
+## The last thing the panel said while a key was held: letting go wipes it.
+var panel_said := ""
 func hold_key(code: int, until: Callable, limit: int = 900) -> bool:
-	game.scripted_controls[code]=true
-	await travel(limit,until)
+	game.scripted_controls[code]=true;panel_said=""
+	await travel(limit,until,func(_waited):if not ride.blocked_reason.is_empty():panel_said=ride.blocked_reason)
 	game.scripted_controls[code]=false;await frames(2)
 	return until.call()
 
@@ -257,6 +259,8 @@ func fly_legs(legs: Array, label: String) -> bool:
 
 ## The load seated, its magnets still on.
 func on_magnets() -> void:pass
+## Whether the magnets let go there and then: a load that others hold only later keeps them on.
+func lets_go() -> bool:return true
 
 ## Rides `key` end to end as the player does: teleport aboard, across and down
 ## into the pickup zone, seat the spreader, engage the magnets with E at the
@@ -307,9 +311,10 @@ func ride_route(key: String, via_z: float = NAN, away: Vector3 = Vector3.ZERO, c
 	await board()
 	expect(ride.in_landing_zone(),label+"the load hangs in its landing zone")
 	await hold_key(KEY_C,func():return crane._installed() and crane.motion.is_empty(),1500)
-	expect(crane._installed(),label+"held C seats the load: "+ride.blocked_reason+" "+crane.blocked_reason)
+	expect(crane._installed(),label+"held C seats the load: "+panel_said+" "+crane.blocked_reason)
 	if not crane._installed():return false
-	on_magnets()
+	await on_magnets()
+	if not lets_go():return true
 	expect(ride.lamps.all(func(lamp):return lamp.visible),label+"its landing lamps, if any, stand on something: "+str(ride.lamps.map(func(lamp):return lamp.global_position)))
 	if crane.config.spec.get("flange_shoes",false):
 		var pilot = PlayerDriver.new(game)
@@ -319,6 +324,11 @@ func ride_route(key: String, via_z: float = NAN, away: Vector3 = Vector3.ZERO, c
 		expect(crane.END_IDS.all(func(id):return not crane.tongues[id].visible),label+"retracts both tongues before withdrawing")
 	else:error=ride.request("magnets")
 	expect(error.is_empty() and crane.attached_count()==0,label+"the platform's magnet switch lets the load go: "+error)
+	expect(ride.engage_error()=="Raise the crane",label+"the switch says to raise the crane next: "+ride.engage_error())
+	await frames(3)
+	if crane.still_down() or game.manual_control_guidance.machine==crane:
+		var up: Variant=ride.manual_target()
+		expect(ride.ghost.visible and up is AABB and up.position.y>game.camera.global_position.y,label+"the hook's place over it is lit, and the arrow points up there: "+str(up))
 	var seat_y: float=ride._deck_world().y
 	await hold_key(KEY_SPACE,func():return ride.phase=="fly" and ride._deck_world().y>seat_y+1.0,400)
 	expect(ride.phase=="fly",label+"the empty hook lifts away: "+ride.blocked_reason)
@@ -332,6 +342,47 @@ func ride_route(key: String, via_z: float = NAN, away: Vector3 = Vector3.ZERO, c
 	game.player.global_position=PlayerDriver.on_pad(crane);game.player.velocity=Vector3.ZERO
 	await frames(3)
 	return true
+
+## The meshes under a node that show, each piece's own: a drawing batch has the same ones again.
+func pieces_of(root: Node) -> Array:
+	return ([root] if root is MeshInstance3D else [])+root.find_children("*","MeshInstance3D",true,false).filter(func(piece):return piece.is_visible_in_tree() and piece.mesh != null and not piece.has_meta("assembly_render_proxy"))
+
+var _solid := {}
+var _corners := {}
+## Which of `ones`' edges go through which of `others`' faces.
+func crossings(ones: Array, others: Array) -> Array:
+	var result := []
+	for one: MeshInstance3D in ones:
+		var box: AABB = one.global_transform*one.get_aabb()
+		for other: MeshInstance3D in others:
+			if not box.intersects(other.global_transform*other.get_aabb()):continue
+			if not _corners.has(one.mesh):_corners[one.mesh] = one.mesh.get_faces()
+			if not _solid.has(other.mesh):_solid[other.mesh] = other.mesh.generate_triangle_mesh()
+			var into: Transform3D = other.global_transform.affine_inverse()*one.global_transform
+			var bounds: AABB = other.get_aabb()
+			var faces: PackedVector3Array = into*(_corners[one.mesh] as PackedVector3Array)
+			for i in range(0,faces.size(),3):
+				var hit := false
+				for j in 3:
+					var from: Vector3 = faces[i+j];var to: Vector3 = faces[i+(j+1)%3]
+					if from.is_equal_approx(to) or not bounds.intersects_segment(from,to):continue
+					if not _solid[other.mesh].intersect_segment(from,to).is_empty():hit = true;break
+				if hit:result.append("%s through %s"%[_called(one),_called(other)]);break
+	return result
+
+func _called(piece: Node) -> String:return str(piece.get_meta("slot_id",piece.get_path().get_concatenated_names().right(60)))
+## The last of the way down onto its seat, drawn piece against drawn piece: nothing of `load` goes through `others`.
+func lands_clear(load: Node3D, others: Array, label: String) -> void:
+	var own: Array = pieces_of(load)
+	others = others.filter(func(piece):return piece not in own)
+	expect(own.size() > 0 and others.size() > 0,label+"there are pieces to compare: %d %d"%[own.size(),others.size()])
+	var seat: Vector3 = load.global_position
+	var met := {}
+	for up in [.2,.1,.05,.03,.02,.01,.005,.002,.0005]:
+		load.global_position = seat+Vector3.UP*up
+		for hit in crossings(own,others)+crossings(others,own):met[hit] = up
+	load.global_position = seat
+	expect(met.is_empty(),label+"it comes down clear of everything: "+str(met))
 
 ## A rider who has not read the way round takes the load off its stand low and
 ## straight to its landing. The ride stops it before anything solid and before a

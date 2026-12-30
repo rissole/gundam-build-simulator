@@ -42,6 +42,7 @@ func _init(workshop: Node) -> void:
 		_row("core_saddles",preload("res://scripts/core_saddles.gd"),29,29,_setup_core_clamps),
 		_row("chest_lift",preload("res://scripts/chest_lift.gd"),30,30,_setup_with_layout),
 		_row("chest_stands",preload("res://scripts/chest_stands.gd"),38,38,_setup_with_layout),
+		_row("chest_trestles",preload("res://scripts/chest_trestles.gd"),51,51,_setup_with_layout),
 		_row("floor_hoist",preload("res://scripts/floor_hoist.gd"),31,31,_setup_with_layout),
 		_row("engine_crank",preload("res://scripts/engine_crank.gd"),32,32,_setup_plain),
 		_row("band_handle",preload("res://scripts/band_handle.gd"),33,33,_setup_plain),
@@ -53,18 +54,21 @@ func _init(workshop: Node) -> void:
 		_row("chamber_frames",preload("res://scripts/chamber_frames.gd"),39,39,_setup_with_crane),
 		_row("eye_drive",preload("res://scripts/eye_drive.gd"),40,40,_setup_plain),
 		_row("range_drive",preload("res://scripts/range_drive.gd"),41,41,_setup_plain),
+		_row("hub_drive",preload("res://scripts/hub_drive.gd"),43,43,_setup_plain),
+		_row("socket_fork",preload("res://scripts/socket_fork.gd"),44,44,_setup_plain),
 		_row("finger_drive",preload("res://scripts/finger_drive.gd"),42,42,_setup_plain),
 		_row("core_controls",preload("res://scripts/core_controls.gd"),43,43,_setup_plain),
 		_row("fuel_plug",preload("res://scripts/fuel_plug.gd"),44,44,_setup_plain),
-		_row("engine_bed",preload("res://scripts/engine_bed.gd"),45,45,_setup_with_layout),
+		_row("engine_bed",preload("res://scripts/engine_bed.gd"),45,45,_setup_with_crane),
 		_row("axle_nut",preload("res://scripts/axle_nut.gd"),46,46,_setup_plain),
 		_row("engine_cart",preload("res://scripts/engine_cart.gd"),47,47,_setup_with_layout),
 		_row("engine_rack",preload("res://scripts/engine_rack.gd"),48,48,_setup_with_layout),
 		_row("engine_head",preload("res://scripts/engine_head.gd"),49,49,_setup_with_crane),
 		_row("thread_wind",preload("res://scripts/thread_wind.gd"),50,50,_setup_plain),
-		_row("hub_drive",preload("res://scripts/hub_drive.gd"),51,51,_setup_plain),
-		_row("socket_fork",preload("res://scripts/socket_fork.gd"),52,52,_setup_plain),
-		_row("cup_tools",preload("res://scripts/cup_tools.gd"),53,53,_setup_plain),
+		_row("seat_work",preload("res://scripts/seat_work.gd"),51,51,_setup_plain),
+		_row("pedal_bench",preload("res://scripts/pedal_bench.gd"),52,52,_setup_plain),
+		_row("engine_frame",preload("res://scripts/engine_frame.gd"),53,53,_setup_with_cart),
+		_row("cup_tools",preload("res://scripts/cup_tools.gd"),54,54,_setup_plain),
 	]
 	_rows.sort_custom(func(a,b):return a.build_order < b.build_order)
 
@@ -134,6 +138,9 @@ func _setup_crane(item: Node3D, _id: String, _made: Dictionary) -> void:
 ## Rows name a method: a lambda that uses `game` holds this factory, and it holds the row.
 func _setup_with_crane(item: Node3D, _id: String, made: Dictionary) -> void:
 	item.setup(game,made.get("service_crane"))
+
+func _setup_with_cart(item: Node3D, _id: String, made: Dictionary) -> void:
+	item.setup(game,made.get("engine_cart"))
 
 func _setup_lift(item: Node3D, id: String, _made: Dictionary) -> void:
 	var side: String = id.trim_suffix("_lift")

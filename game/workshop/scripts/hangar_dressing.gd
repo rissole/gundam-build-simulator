@@ -10,8 +10,8 @@ extends RefCounted
 ## from both sides, on equipment alone, picks out bolts on black parts.
 ## Colours are authored as painted; linear tone mapping shows them so where the light
 ## adds up to 1, so a cue's or pilot's glow stays at or below 1.
-## Everything here is visual: the blockout floor and wall solids keep their
-## collision, and nothing enters a bay, route or the crane envelope.
+## The blockout keeps its floor and wall solids. The floor hoist also
+## checks the projecting wall services along its routes.
 ## Compatibility draws at most 32 spots and 32 all-round lamps a frame and 8 a mesh,
 ## so floor and walls come in slabs and panels. It has no glow or probe.
 const Masks = preload("res://scripts/render_masks.gd")
@@ -38,8 +38,8 @@ const WINDOWS = .25
 ## Structure above this casts no shadow from the key: from up there it only lays wide
 ## washes over the floor. Everything a player walks past keeps its own.
 const SHADOW_CEILING = 6.0
-## Distribution boards: wall, and place along it. A fire point hangs 1.6 m on.
-const BOARDS = [["W",4.0],["W",26.0],["E",3.0],["E",22.0],["E",31.0]]
+## Distribution boards: wall, and place along it. The third coordinate keeps a fire point in its original bay.
+const BOARDS = [["W",4.0],["W",26.0],["E",12.0,4.6],["E",22.0],["E",31.0]]
 const Shell = preload("res://scripts/hangar_shell.gd")
 const Surfaces = preload("res://scripts/hangar_surfaces.gd")
 # The rear walk is less than three metres from lamps aimed 15.5 m
@@ -462,17 +462,27 @@ func _walls() -> void:
 		for run in _kerb_runs(wall):_wall_box(wall,run[0],run[1],0,Shell.KERB,-.08,.16,mats.wall)
 		for run in _tray_runs(wall):_wall_box(wall,run[0],run[1],4.55,4.65,0,.35,mats.tray)
 
+# Keep the bounds of the projecting fittings with this hall. The hoist
+# checks these even where the wall itself is behind the service.
+var services := {}
+
+func _service(at: Vector3, size: Vector3, mat: Material) -> void:
+	var visual := _box(at,size,mat)
+	visual.set_meta("player_name","wall" if mat!=mats.hazard else "column")
+	services[visual] = AABB(at-size*.5,size)
+
 func _services() -> void:
+	game.set_meta("hall_services",services)
 	# Column hazard sleeves start on each foot plate.
 	for x in [-12.5,25.3]:
-		for z in [-7.0,1.0,19.0,37.0]:_box(Vector3(x,.84,z),Vector3(.44,1.2,.44),mats.hazard)
-	for x in [8.8,17.2]:_box(Vector3(x,.9,31.1),Vector3(.64,1.2,.64),mats.hazard)
+		for z in [-7.0,1.0,19.0,37.0]:_service(Vector3(x,.84,z),Vector3(.44,1.2,.44),mats.hazard)
+	for x in [8.8,17.2]:_service(Vector3(x,.9,31.1),Vector3(.64,1.2,.64),mats.hazard)
 	# Distribution boards with one dim status lamp, and flush fire points.
 	for item in BOARDS:
 		var wall: String = item[0];var along: float = item[1]
-		_box(_wall_at(wall,along,1.6,.08+.15),_wall_size(wall,1.2,1.8,.3),mats.panel)
-		_box(_wall_at(wall,along-.4,2.35,.38+.015),_wall_size(wall,.08,.08,.03),mats.status)
-		_box(_wall_at(wall,along+1.6,1.25,.08+.05),_wall_size(wall,.4,.7,.1),mats.fire)
+		_service(_wall_at(wall,along,1.6,.08+.15),_wall_size(wall,1.2,1.8,.3),mats.panel)
+		_service(_wall_at(wall,along-.4,2.35,.38+.015),_wall_size(wall,.08,.08,.03),mats.status)
+		_service(_wall_at(wall,item[2] if item.size()>2 else along+1.6,1.25,.08+.05),_wall_size(wall,.4,.7,.1),mats.fire)
 
 ## The general lighting: three rows of high-bays between the trusses, hung on stems
 ## below them and .2 m above the crane's bridge. Each pools its own light; the ground

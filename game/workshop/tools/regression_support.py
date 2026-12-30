@@ -71,7 +71,9 @@ def discovered_cases() -> dict[str, Case]:
     }
     for name, arguments in launches.items():
         result[name] = Case(["--quit-after", "5", "--", *arguments], "launch")
-    from test_inventory import CUE_WALKS
+    from test_inventory import ARM_LIFTS, CUE_WALKS
+    for name, route in ARM_LIFTS.items():
+        result[name] = Case(["--script", "tests/kit/arm_lift_sweep.gd", "--", route])
     for name, walk in CUE_WALKS.items():
         result[name] = Case(["--script", "tests/kit/cue_walk_run.gd", "--", "--walk=" + walk])
     python_names = {"test_source_assets": "source_assets", "test_runner": "runner_contracts"}
@@ -121,10 +123,17 @@ LEAN_ENV = "GUNDAM_LEAN_MESHES"
 FIXTURE_STAGES_ENV = "GUNDAM_STAGE_FIXTURE_STAGES"
 FIXTURE_SCRIPT = "tests/kit/stage_fixtures.gd"
 FIXTURE_JOB = "stage_fixtures"
-# The stage walk is made by four setup jobs so none nears the case time limit on a
+# The stage walk is split at stage boundaries so none nears the case time limit on a
 # slow machine: each later one, named here, carries on from its boundary's save.
 # Each mid-stage state is a job of its own, from its boundary's save.
-FIXTURE_HANDOVERS = {"left_leg_dock": FIXTURE_JOB + "_late", "core_shell": FIXTURE_JOB + "_core", "backpack": FIXTURE_JOB + "_last"}
+FIXTURE_HANDOVERS = {
+    "left_leg_build": FIXTURE_JOB + "_leg",
+    "left_leg_dock": FIXTURE_JOB + "_late",
+    "chest_base": FIXTURE_JOB + "_chest",
+    "core_shell": FIXTURE_JOB + "_core",
+    "booster_bands": FIXTURE_JOB + "_boosters",
+    "backpack": FIXTURE_JOB + "_last",
+}
 
 
 def stage_order() -> list[str]:
@@ -448,6 +457,11 @@ def shard_of(chosen: list[str], available: dict[str, Case], shard: str, seconds:
     index, count = (int(part) for part in shard.split("/"))
     if not 1 <= index <= count:
         raise ValueError(shard)
+    return dealt(chosen, available, count, seconds)[index - 1][0]
+
+
+def dealt(chosen: list[str], available: dict[str, Case], count: int, seconds: dict[str, float] | None = None) -> list[tuple[list[str], float]]:
+    """Every part's cases, and the seconds of those and of the staged saves it makes for them."""
     seconds = case_seconds() if seconds is None else seconds
     order, bases = stage_order(), recipe_bases()
     weigh = lambda name: seconds.get(name, 40.0 if name not in available or available[name].stage else 5.0)
@@ -466,7 +480,7 @@ def shard_of(chosen: list[str], available: dict[str, Case], shard: str, seconds:
         names, jobs = min(parts, key=lambda part: load(part[0] + [name], part[1] | needs))
         names.append(name)
         jobs |= needs
-    return parts[index - 1][0]
+    return [(names, load(names, jobs)) for names, jobs in parts]
 
 
 def main(diagnostic: bool = False) -> int:

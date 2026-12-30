@@ -35,6 +35,11 @@ static func validate(crane, data: Variant, candidate: AssemblyModel = null, _wor
 	var ride_error: String = ride_shape_error(data.get("ride"))
 	if not ride_error.is_empty():
 		return [ride_error]
+	if data.ride.has("lift"):
+		var route: Dictionary = preload("res://scripts/hangar_layout.gd").layout().crane.ride.routes.get(data.task,{})
+		var through := mini(int(route.get("lift_through",1)),crane.route.size()-3)
+		if through <= 1 or data.station != "source" or not crane.load_pose(1+float(data.ride.lift)*(through-1)).is_equal_approx(Codec.to_pose(data.ride.load)):
+			return ["Saved lift progress disagrees with its crane route."]
 	var riding: bool = not data.ride.is_empty()
 	if riding and (not data.motion.is_empty() or not data.raised or data.moving):
 		return ["A ridden hook is held still and up."]
@@ -134,12 +139,15 @@ static func validate(crane, data: Variant, candidate: AssemblyModel = null, _wor
 			return ["Suspended assembly pose disagrees with its crane route."]
 	return []
 
+## During a guided lift the load also carries its progress along the route.
 ## A ridden hook saves `{}`, `{"hook": point}` (empty) or `{"load": pose}`.
 static func ride_shape_error(data: Variant) -> String:
 	if not data is Dictionary:return "Invalid crane ride."
 	if data.is_empty():return ""
 	if data.size()==1 and data.has("hook") and Codec.valid_vector(data.hook):return ""
-	if data.size()==1 and data.has("load") and Codec.valid_pose(data.load):return ""
+	if data.has("load") and Codec.valid_pose(data.load):
+		if data.size()==1:return ""
+		if data.size()==2 and (data.get("lift") is float or data.get("lift") is int) and data.lift >= 0 and data.lift < 1:return ""
 	return "Invalid crane ride."
 
 ## Every crane load besides the active one must sit on a declared support or

@@ -11,6 +11,47 @@ var job: Node
 
 const Frame = preload("res://scripts/arm_frame.gd")
 
+const Joint = preload("res://scripts/arm_joint.gd")
+
+const Rams = preload("res://scripts/arm_rams.gd")
+
+const Lines = preload("res://scripts/arm_lines.gd")
+
+func start_lines(shells: bool) -> void:
+	start_ring()
+	var state := capture()
+	state.height = 4.5
+	state.ring.merge({"step":Ring.END,"angle":0.0},true)
+	state.job = Lines.START.duplicate()
+	state.job.shells = shells
+	state.trip = {"step":"pin_R","progress":0.0}
+	if shells:state.travel = Cart.END
+	apply(state)
+
+const Oil = preload("res://scripts/arm_oil.gd")
+const Tray = preload("res://scripts/arm_tray.gd")
+const HAND = ["arm_palm","arm_fingers","arm_grip"]
+const BENCHES = {"arm_tray":Tray,"arm_cooler":preload("res://scripts/arm_cooler.gd"),
+	"arm_wrist":preload("res://scripts/arm_wrist.gd"),
+	"arm_ball":preload("res://scripts/arm_ball.gd"),
+	"arm_wrist_rams":preload("res://scripts/arm_wrist_rams.gd"),
+	"arm_wrist_power":preload("res://scripts/arm_wrist_power.gd"),
+	"arm_palm":preload("res://scripts/arm_palm.gd"),
+	"arm_fingers":preload("res://scripts/arm_fingers.gd"),
+	"arm_grip":preload("res://scripts/arm_grip.gd")}
+
+func start_joint(rams := false, bench := "") -> void:
+	start_ring()
+	var state := capture()
+	state.height = 4.5
+	state.ring.merge({"step":Ring.END,"angle":0.0},true)
+	state.job = Rams.INITIAL if rams else Joint.START
+	if bench!="":
+		state.travel = 0.0 if bench in HAND else Cart.END
+		state.job = Oil.initial(bench)
+	state.trip = {"step":"pin_R" if rams else "in","progress":0.0}
+	apply(state)
+
 func start_elbow(frame := false) -> void:
 	start_ring()
 	var state := capture()
@@ -145,9 +186,23 @@ func controls() -> Array[Dictionary]:
 
 func action_error(action: String) -> String:
 	if game.paused:return Refusal.PAUSED
+	if action=="groove":return "Wrong groove"
+	if action=="short_cut":return "Too short"
+	if action=="fit" and job is Rams and job.blocked:return "Path blocked"
+	if action=="swap:ram":return game.hands.error() if job!=null and job.book() in ["arm_rams","arm_wrist_rams","arm_fingers"] and job.offer() else "Hands full"
 	if action=="swap:motor":return game.hands.error() if motor!=null and motor.offer() else "Fit the block"
 	if action=="kit:walk":return ring.walk.error()
-	if action=="fit":return game.hands.error(equipment_id) if job!=null else "At stop"
+	if action in ["fit","operate"] and job is Lines and job.refusal()!="":return job.reason
+	if action=="operate":return game.hands.error() if job is Lines and job.direct() else "At stop"
+	if action=="fit":
+		if job==null:return "At stop"
+		if job.book()=="arm_grip" and job.on_glove() and not job.at_view():return "Stand on marker"
+		if job.book() in ["arm_fingers","arm_grip"] and job.transferring():
+			var reason: String = job.transfer_error()
+			if reason!="":return reason
+		if job is Joint and job.in_way():return "Step back"
+		if job is Oil and job.path_blocked():return "Path blocked"
+		return game.hands.error(equipment_id)
 	if action=="ring":return game.hands.error(equipment_id) if ring!=null else "At stop"
 	if action=="motor":return game.hands.error(equipment_id) if motor!=null and not motor.done() else "At stop"
 	if action=="bone":return game.hands.error(equipment_id) if build!=null and build.building() else "At stop"
@@ -169,6 +224,7 @@ func action_error(action: String) -> String:
 func request(action: String) -> String:
 	var error := action_error(action)
 	if not error.is_empty():return error
+	if action=="swap:ram":job.swap();return ""
 	if action=="swap:motor":motor.swap();return ""
 	if action=="fit":job.take();return ""
 	if action=="ring":ring.take();return ""
@@ -219,7 +275,7 @@ func kit_error(id: String, way: int) -> String:
 	if id=="cradle":return "" if build.winding() and way>=0 else "Wheel locked"
 	if id in ["elbow","press"]:
 		if not trip.active() or trip.wheel()!=id:return "Wheel locked"
-		if way!=0 and (way<0)!=(trip.step=="level"):return "Other way"
+		if not trip.hand_trial() and way!=0 and (way<0)!=(trip.step=="level"):return "Other way"
 		return trip.reason if kit.held_id()==id else ""
 	if ring!=null and id=="chain":
 		if ring.step!=Ring.HAUL:return "At stop"
@@ -264,6 +320,7 @@ func _caught() -> bool:
 	return not moving and (height==.99 or is_zero_approx(fposmod(height,.25)))
 
 func kit_lamp(id: String) -> int:
+	if id=="up" and job is Lines:return int(job.bearing())
 	if id=="cradle":return int(not build.winding())
 	if id=="jaws":return int(phase==1)
 	if id in ["elbow","press"]:return int(trip.active() and trip.after("pump") and trip.wheel()!=id)
@@ -369,6 +426,19 @@ static func valid(state: Variant) -> bool:
 	if state.has("bone") and not Bone.valid(state):return false
 	if state.has("motor") and (not state.has("bone") or state.swap!=2 or not Motor.valid(state.motor)):return false
 	if state.has("job"):
+		if state.job is Dictionary and state.job.has("lines"):return Lines.lines_valid(state)
+		if state.job is Dictionary and state.job.has("oil"):
+			if state.job.oil=="arm_wrist_power":return BENCHES.arm_wrist_power.valid_power(state)
+			if state.job.oil=="arm_ball":return BENCHES.arm_ball.valid_ball(state)
+			if state.job.oil in HAND:
+				if state.travel!=0:return false
+				var prior: Dictionary = state.duplicate()
+				prior.travel = Cart.END
+				if state.job.oil=="arm_palm":return BENCHES.arm_palm.valid_palm(prior)
+				return BENCHES[state.job.oil].valid_transfer(prior,BENCHES[state.job.oil].END)
+			return BENCHES.has(state.job.oil) and Oil.oil_valid(state,BENCHES[state.job.oil].END)
+		if state.job is Dictionary and state.job.has("rams"):return Rams.rams_valid(state)
+		if state.job is Dictionary and state.job.has("joint"):return Joint.joint_valid(state)
 		if state.job is Dictionary and state.job.has("frame"):return Frame.frame_valid(state)
 		return Elbow.valid(state)
 	if state.has("ring"):return Ring.valid(state)
@@ -382,7 +452,7 @@ static func valid(state: Variant) -> bool:
 
 func apply(state: Dictionary) -> void:
 	if cart.grip!=0 or trip.held!="" or kit.held_id()!="":game.desktop_input.release_control()
-	if job!=null and (not state.has("job") or (job.book()=="arm_frame")!=state.job.has("frame")):
+	if job!=null and (not state.has("job") or state.job.get("oil","")!=(job.book() if BENCHES.has(job.book()) else "") or (job is Lines)!=state.job.has("lines") or (job is Lines and job.shells!=state.job.shells) or (job.book()=="arm_rams")!=state.job.has("rams") or (job.book()=="arm_joint")!=state.job.has("joint") or (job.book()=="arm_frame")!=state.job.has("frame")):
 		guide.lit.clear()
 		job.free()
 		job = null
@@ -401,7 +471,7 @@ func apply(state: Dictionary) -> void:
 	cart.load_body.collision_layer = 0 if empty else 1
 	trip.restore(state.trip)
 	cart.travel = state.travel
-	cart._stand(Cart.route(cart.travel,trip.active()))
+	cart._stand(Cart.route(cart.travel,trip.active() or state.get("job",{}).has("joint") or state.get("job",{}).has("lines") or state.get("job",{}).has("oil")))
 	cart.away = trip.step=="out" if trip.active() else state.height==3
 	cart.locked = trip.step not in ["in","out"] if trip.active() else cart.away and cart.parked()
 	cart.roll = state.roll
@@ -428,8 +498,9 @@ func apply(state: Dictionary) -> void:
 		ring.restore(state.ring)
 	if state.has("job"):
 		if job==null:
-			job = Frame.new() if state.job.has("frame") else Elbow.new()
+			job = BENCHES[state.job.oil].new() if state.job.has("oil") else Lines.new() if state.job.has("lines") else Rams.new() if state.job.has("rams") else Joint.new() if state.job.has("joint") else Frame.new() if state.job.has("frame") else Elbow.new()
 			add_child(job)
+			if job is Lines:job.shells = state.job.shells
 			job.setup(self)
 		job.restore(state.job)
 	for id in kit.specs:kit._pose_rest(id,true)

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://evtylyx6hhmh"
-path="res://.godot/imported/seat.glb-f16cb6d635e5d0217cb703897f94cd8c.scn"
+uid="uid://eflqhid1v8ia"
+path="res://.godot/imported/thrust_barrel_b.glb-d54574f2cbca59734c71f702c78b42e1.scn"
 
 [deps]
 
-source_file="res://assets/chest/rest/seat.glb"
-dest_files=["res://.godot/imported/seat.glb-f16cb6d635e5d0217cb703897f94cd8c.scn"]
+source_file="res://assets/boosters/thrust_barrel_b.glb"
+dest_files=["res://.godot/imported/thrust_barrel_b.glb-d54574f2cbca59734c71f702c78b42e1.scn"]
 
 [params]
 

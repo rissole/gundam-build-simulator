@@ -5,14 +5,18 @@ func put(owner: String, sid: String) -> void:
 	await super(owner,sid)
 	if not game.model.milestone(ID,"ready"):return
 	await frames(3)
-	var root: Node = game.storage.racks.get_node("ChestTrestles")
-	for i in 2:
-		var sign_x := 2*i-1
-		var at := Vector3(-4.30,0,19.75+sign_x*.44)
-		var beam: Node3D = root.get_node("Trestle%d"%i)
-		var timber: Node3D = root.get_node("Timber%d"%i)
-		expect(beam.global_position.is_equal_approx(at),"trestle under rim")
-		expect(timber.global_position.is_equal_approx(Vector3(-7+sign_x*.27,0,19.8)),"timber on floor")
-		for j in 2:
-			var shoe: Node3D = root.get_node("Shoe%d"%(2*i+j))
-			expect(shoe.global_position.is_equal_approx(at+Vector3((2*j-1)*.17,.45,0)),"shoe on lower beam")
+	# Both pairs belong to the neck. Finishing the joint must leave them there.
+	var gear: Node3D = game.runtime.node("chest_gear")
+	var builds: Dictionary = preload("res://scripts/hangar_layout.gd").layout().workshop.chest_trestles.builds
+	var east := AssemblyRuntime.vec(builds.chest_gear.at);var west := AssemblyRuntime.vec(builds.chest_nest.at)
+	expect(gear.global_position.is_equal_approx(east),"neck trestles stay in place")
+	expect(game.model.milestone("chest_neck","ready") and game.model.assemblies.chest_neck.location=="support:chest_neck_bed","neck box stays on the second pair")
+	expect(game.model.assemblies[ID].location=="support:turn_stand","locked joint stays on its stand")
+	for i in 4:
+		var dz := -.36 if i%2==0 else .53
+		for kind in ["WG-11","WG-10"]:
+			var slot := "%s__00%d"%[kind,i+1]
+			var at := Vector3(west.x if i<2 else east.x,0,east.z+dz)
+			if kind=="WG-10":at = west+Vector3(-.25 if i%2==0 else .25,0,-.36 if i<2 else .53)
+			expect(filled("chest_gear",slot),slot+" still fitted")
+			expect(game.runtime.slot_pose("chest_gear",slot).origin.is_equal_approx(at),slot+" stays at the neck")

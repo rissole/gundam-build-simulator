@@ -5,7 +5,7 @@ func _initialize() -> void:call_deferred("run")
 const CUP = "chest_cup"
 func run() -> void:
 	started = Time.get_ticks_msec()
-	adopt(await boot_workshop(CUP))
+	adopt(await boot_workshop("core_shell"))
 	expect(game.model.transfer_supported_assembly(CUP,"cup_rack","cup_trestles").is_empty(),"rim on trestles")
 	var pages=game.runtime.definition(CUP).manual
 	Staging.fill(game,CUP,pages[1].slots)
@@ -23,7 +23,7 @@ func run() -> void:
 func floors(point: Vector3) -> Array:
 	var feet=[]
 	for i in 12:
-		feet.append(Vector3(-4.3,.04,19.75)+Vector3.BACK.rotated(Vector3.UP,i*TAU/12)*1.0)
+		feet.append(Vector3(-5.5,.04,19.685)+Vector3.BACK.rotated(Vector3.UP,i*TAU/12)*1.0)
 	feet.sort_custom(func(a,b):return point.distance_squared_to(a)<point.distance_squared_to(b))
 	return feet
 

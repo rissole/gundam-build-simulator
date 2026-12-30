@@ -3,8 +3,12 @@ const CUP := "chest_cup"
 const TASK := "socket_rim"
 
 func run() -> void:
-	if not await start(CUP):finish_as("CUP_RIM");return
+	if not await start("core_shell"):finish_as("CUP_RIM");return
 	bind()
+	var builds: Dictionary = game.model.assemblies
+	expect(builds.chest_turn.location=="support:turn_stand" and game.model.milestone("chest_turn","ready"),"locked on S")
+	expect(builds.chest_neck.parent=="chest_base" and builds.chest_foot.parent=="chest_base" and builds.chest_nest.parent=="chest_neck","both pairs empty")
+	expect(game.model.milestone("chest_gear","ready"),"trestles still standing")
 	await frames(6)
 	expect(game.manual_progress.tracked().title=="Rim","the rim is first")
 	expect(crane.next_trip()==TASK and crane._ready_error(TASK).is_empty(),"ready for rim")

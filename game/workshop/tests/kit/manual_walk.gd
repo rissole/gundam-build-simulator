@@ -27,6 +27,13 @@ static func chapters_of(stage: String) -> Array:return CHAPTERS.get(stage,[stage
 func walk(stage: String, from: int = 1, to: int = 9999, row: int = 9999) -> void:
 	stages=Stages.new(game);chapters=chapters_of(stage);sync()
 	if _steps().is_empty():faults.append(stage+": the manual has no pages for it");return
+	# For a split seat walk, supply only the pages before the first one under
+	# test. Picture runs (from=9999) continue from their previous page.
+	if stage=="cockpit_seat" and from>1 and from<=to and _number(current())==1:
+		var error: String=stages.supply_seat(from-1)
+		if not error.is_empty():faults.append(error);return
+		await _ticks(3)
+		sync()
 	var stirred:=true
 	for turn in 3000:
 		# Hand work on a page that is not looked at moves nothing: no frame, and no second reading.
@@ -283,6 +290,8 @@ func placed(owner: String, sid: String) -> void:
 				if sid==winder.coils[owner][layer]:winder._set_turns(owner,layer,0.0)
 		for lock in winder.locked.get(owner,[]):
 			if sid==lock.knob:winder._set_lock(owner,lock.name,0.0)
+	var threads=stages._equipment("thread_wind")
+	if threads!=null and threads.home.get(owner+"."+sid,0.0)>0.0:threads.home[owner+"."+sid]=0.0;threads._draw(owner+"."+sid)
 	var crank=stages._equipment("engine_crank")
 	if crank!=null and crank.engines.has(owner):
 		var spec: Dictionary=crank.engines[owner].spec
@@ -332,7 +341,7 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 			return ""
 		"pump_drive":
 			if command=="invert":m._invert(owner)
-			else:m.turn(owner,command,1.0)
+			else:m.turn(m._pump(owner),command,1.0)
 			return ""
 		"core_clamps":
 			m.swing = 0 if command=="press" else 1
@@ -343,7 +352,7 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 		"core_controls":
 			m.finish(owner+":"+objective.completed_by.turned)
 			return ""
-		"hub_drive","socket_fork","cup_tools","mount_latch","eye_drive","range_drive","finger_drive":
+		"hub_drive","cup_tools","socket_fork","mount_latch","seat_work","pedal_bench","eye_drive","range_drive","finger_drive":
 			if command=="shelve":
 				var error := _sent_home(owner)
 				if not error.is_empty():return error
@@ -351,14 +360,17 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 			m.work(owner,command)
 			return ""
 		"chamber_frames","engine_head":
-			if command in ["away","clear"]:return await _held(stages._equipment("service_crane"),KEY_SPACE,func():return m.manual_proves({"owner":owner,"turned":command}))
+			if command in ["away","clear"] or command.ends_with("_off"):return await _held(stages._equipment("service_crane"),KEY_SPACE,func():return m.manual_proves({"owner":owner,"turned":command}))
 			return await _turned_over(m)
 		"chamber_valve":
 			m.turn(owner,1.0)
 			m.physics(0.0)
 			return ""
-		"fuel_plug","axle_nut":
+		"fuel_plug","axle_nut","engine_frame":
 			m.work(owner,command)
+			return ""
+		"engine_bed":
+			m.supply(command != m.OUT)
 			return ""
 		"chamber_build":
 			m.turn(owner,1.0)

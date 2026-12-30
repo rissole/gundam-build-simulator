@@ -215,6 +215,12 @@ func run() -> void:
 		winder._read_definition(str(owner),game.runtime.definition(owner).get("slots",{}))
 		for sid in game.model.assemblies[owner].slots:winder.supplied(str(owner),str(sid))
 	for plug in winder.locked:game.model.assemblies[plug].parent="power_core"
+	# Every nut and post wound home in its thread.
+	var threads=machine(preload("res://scripts/thread_wind.gd"),"thread_wind")
+	for owner in game.model.assemblies:
+		for sid in game.model.assemblies[owner].slots:
+			if not game.model.slot_definition(owner,sid).has("wind"):continue
+			threads.places[owner+"."+sid]={"owner":owner,"sid":sid};threads.home[owner+"."+sid]=1.0
 	var hands=machine(preload("res://scripts/core_controls.gd"),"core_controls")
 	for owner in game.model.assemblies:
 		for step in game.runtime.definition(owner).get("manual",[]):
@@ -228,7 +234,7 @@ func run() -> void:
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("chamber"):chambers.chambers[owner]={"made":{"turn":true,"drive":true,"tighten":true},"drawn":{},"spec":game.runtime.definition(owner).chamber}
 	machine(preload("res://tests/kit/manual_frames.gd"),"chamber_frames").setup(game,["chamber","clear","rings","level"])
-	machine(preload("res://tests/kit/manual_frames.gd"),"engine_head").setup_head(game,["clear"])
+	machine(preload("res://tests/kit/manual_frames.gd"),"engine_head").setup_head(game,preload("res://scripts/engine_head.gd").LABELS.keys())
 	var valve=machine(preload("res://scripts/chamber_valve.gd"),"chamber_valve")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("valve"):valve.valves[owner]={"made":{"open":true}}
@@ -238,9 +244,31 @@ func run() -> void:
 	var nut=machine(preload("res://scripts/axle_nut.gd"),"axle_nut")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("axle"):nut.axles[owner]={"made":nut.DONE}
+	game.model.assemblies.booster_chamber_1.parent="booster_engine_1"
+	var frame=machine(preload("res://scripts/engine_frame.gd"),"engine_frame")
+	for owner in game.model.assemblies:
+		if game.runtime.definition(owner).has("engine"):
+			frame.engines[owner]={"moves":game.runtime.definition(owner).engine.moves,"on":str(game.runtime.definition(owner).engine.get("on","")),"joined":true,"waits":{},"made":{},"home":{},"drawn":{},"clips":{}}
+			for command in frame.engines[owner].moves:
+				frame.engines[owner].made[command]=true
+				for sid in frame.engines[owner].moves[command].pieces:frame.engines[owner].home[sid]=1.0;frame.engines[owner].drawn[sid]=1.0
+				if frame.engines[owner].moves[command].how=="snap":
+					for sid in frame.engines[owner].moves[command].pieces:
+						frame.engines[owner].clips[sid]=frame.LoomClips.new(frame.engines[owner].moves[command].spots)
+						frame.engines[owner].clips[sid].put(1.0)
+	game.model.assemblies.booster_pump_1.parent="booster_engine_1"
 	var pump=machine(preload("res://scripts/pump_drive.gd"),"pump_drive")
 	for owner in game.model.assemblies:
-		if game.runtime.definition(owner).has("pump"):pump.pumps[owner]={"made":{"spin":true,"lock":true,"invert":true}}
+		if game.runtime.definition(owner).has("pump"):pump.pumps[owner]={"made":{"spin":true,"lock":true,"invert":true,"last":true}}
+	var seat=machine(preload("res://scripts/seat_work.gd"),"seat_work")
+	for owner in game.model.assemblies:
+		for command in game.runtime.definition(owner).get("hand_moves",{}):seat.done[command]=true
+	var pedal=machine(preload("res://scripts/pedal_bench.gd"),"pedal_bench")
+	for command in pedal.LABELS:pedal.made[command]=true
+	var hub=machine(preload("res://scripts/hub_drive.gd"),"hub_drive")
+	hub.made=hub.LABELS.size()
+	var fork=machine(preload("res://scripts/socket_fork.gd"),"socket_fork")
+	fork.made=fork.LABELS.size()
 	var eye=machine(preload("res://scripts/eye_drive.gd"),"eye_drive")
 	for cmd in eye.LABELS:eye.made[cmd]=true
 	var finder=machine(preload("res://scripts/range_drive.gd"),"range_drive")
@@ -259,6 +287,8 @@ func run() -> void:
 			crank.engines[owner]={"made":{"open":true,"shut":true,"throttle":true,"let_go":true,"index":true} if owner=="leg_engine_1" else {}}
 	game.model.assemblies.arm_cassette.location="support:cassette_station"
 	for unit in ["1","2"]:game.model.assemblies["booster_chamber_"+unit].location="support:chamber_bed_over_"+unit
+	var bed=machine(preload("res://scripts/engine_bed.gd"),"engine_bed")
+	bed.pushed=0.0;bed.pressed=0.0
 	game.model.assemblies.booster_engine_1.location="support:engine_cart"
 	game.model.assemblies.right_foot.parent="right_leg"
 	game.model.assemblies.sole_pallet.location="support:pallet_rest"

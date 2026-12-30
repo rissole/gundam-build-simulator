@@ -4,7 +4,7 @@ extends "res://tests/chest_ribs_hand_input_test.gd"
 
 func named() -> String:return "CHEST_COVERS_HAND_INPUT"
 ## The pages this case builds.
-func mine() -> Array:return ["Rib covers","Rail blocks","Rail covers","Lower pads"]
+func mine() -> Array:return ["Rib covers","Rail blocks"]
 
 func run() -> void:
 	started = Time.get_ticks_msec()

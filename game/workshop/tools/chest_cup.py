@@ -1,12 +1,13 @@
 """Right socket, pages 1–4. The same rim frame goes on to the saddle."""
 from itertools import groupby
-import chest_racks
+import chest_racks, chest_neck
 
 ID, ROOT, TITLE = "chest_cup", "CH-811__001", "Shoulder cup"
 TASK, RACK, BED = "socket_rim", "cup_rack", "cup_trestles"
 TURN = [0, 180, -15]
 # The mesh origin is 71.939 mm above the lip and .455 mm off centre.
-SEAT = [-4.299545, 1.071939, 19.75]
+x, y, z = chest_neck.PLACES[chest_neck.NECK]
+SEAT = [x + .000455, y + .071939, z + sum(chest_neck.BEAMS)/2]
 GOALS = [
     "Lower the rim onto the trestles with the crane.",
     "Lower the back petal and three side petals into the rim with the floor hoist.",

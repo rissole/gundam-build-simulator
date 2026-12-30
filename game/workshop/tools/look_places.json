@@ -10,6 +10,16 @@
   "spawn-hud"
  ],
  "places": [
+  {"id": "tracks-rear", "title": "Loaded tracks", "stage": "arm_lines", "job": {"step": 28}, "eye": [23.9, 1.62, -6.32], "look": [23.29, 0.82, -5.23], "fov": 65},
+  {"id": "cable-fork", "title": "First loop", "stage": "arm_lines", "job": {"step": 37}, "eye": [22.02, 1.62, -5.63], "look": [23.27, 0.97, -5.24], "fov": 65},
+  {"id": "cuffs-rear", "title": "Cuffs and comb", "stage": "arm_lines", "job": {"step": 39}, "eye": [24.55, 1.62, -5.98], "look": [23.29, 1.59, -5.27], "fov": 65},
+  {"id": "oil-sweep", "title": "First powered bend", "stage": "arm_lines", "job": {"step": 52, "stroke": 0.65}, "eye": [20.84, 1.62, -6.78], "look": [23.29, 1.77, -4.96], "fov": 65},
+  {"id": "drums-level", "title": "Drums pinned level", "stage": "arm_lines", "job": {"step": 57}, "eye": [21.4, 1.62, -4.06], "look": [23.29, 1.57, -4.32], "fov": 65},
+  {"id": "saddle-jaws", "title": "Saddle tied", "stage": "arm_shells", "job": {"step": 3}, "eye": [22.06, 1.62, -3.79], "look": [23.29, 2.5, -4.63], "fov": 65},
+  {"id": "shield-rails", "title": "Front rails locked", "stage": "arm_shells", "job": {"step": 6}, "eye": [24.51, 1.62, -3.48], "look": [23.29, 2.42, -4.38], "fov": 65},
+  {"id": "shield-lip", "title": "Shield and gears", "stage": "arm_shells", "job": {"step": 8}, "eye": [21.7, 1.62, -3.39], "look": [23.29, 2.33, -4.42], "fov": 65},
+  {"id": "cheek-opening", "title": "Rear oil opening", "stage": "arm_shells", "job": {"step": 12}, "eye": [24.49, 1.62, -6.06], "look": [23.29, 2.49, -5.19], "fov": 65},
+  {"id": "gauntlet-ties", "title": "Clamp and heel", "stage": "arm_shells", "job": {"step": 18}, "eye": [21.81, 1.62, -3.12], "look": [23.29, 1.19, -3.65], "fov": 65},
   {
    "id": "bone-rack", "title": "Arm stock and jib", "stage": "arm_bone",
    "mast_pose": "bay", "bone_count": 0,
@@ -106,6 +116,52 @@
    "id": "frame-done", "title": "Forearm on both posts", "stage": "arm_frame",
    "job": {"step": 47}, "eye": [16, 1.63, -0.56], "look": [17.74, 1, -1.46], "fov": 63
   },
+  {"id": "valve-tails", "title": "Plug and four spigots", "stage": "arm_tray", "job": {"step": 4}, "eye": [18.52, 1.63, -1.24], "look": [19.35, 1.73, -1.51], "fov": 42},
+  {"id": "valve-blocks", "title": "Three valve blocks", "stage": "arm_tray", "job": {"step": 13}, "eye": [18.52, 1.63, -1.24], "look": [19.35, 1.73, -1.51], "fov": 42},
+  {"id": "valve-flags", "title": "First winding under test", "stage": "arm_tray", "job": {"step": 21, "held": true, "stroke": 0.5}, "eye": [18.52, 1.63, -1.24], "look": [19.35, 1.73, -1.51], "fov": 42},
+  {"id": "valve-sling", "title": "Four eyes on the jib", "stage": "arm_tray", "job": {"step": 30, "held": true, "stroke": 0.75}, "eye": [22.22, 1.63, -2.86], "look": [23.29, 2.2, -3.48], "fov": 49},
+  {"id": "valve-pilots", "title": "Bed on the bridge", "stage": "arm_tray", "job": {"step": 32}, "eye": [22.22, 1.63, -2.86], "look": [23.29, 1.55, -3.48], "fov": 42},
+  {"id": "cooler-drive", "title": "Pump tooth mesh", "stage": "arm_cooler", "job": {"step": 8, "held": true, "stroke": 0.5}, "eye": [20.04, 1.63, -3.38], "look": [20.96, 1.36, -3.47], "fov": 32},
+  {"id": "cooler-matrix", "title": "Tied headers", "stage": "arm_cooler", "job": {"step": 22}, "eye": [20.04, 1.63, -3.38], "look": [21.02, 1.2, -3.03], "fov": 54},
+  {"id": "cooler-fan", "title": "Fan turning", "stage": "arm_cooler", "job": {"step": 42, "held": true, "stroke": 0.34}, "eye": [20.04, 1.63, -3.38], "look": [20.85, 1.22, -3.04], "fov": 54},
+  {"id": "cooler-leads", "title": "Both branches clipped", "stage": "arm_cooler", "job": {"step": 46}, "eye": [20.04, 1.63, -3.38], "look": [20.93, 1.19, -3.24], "fov": 54},
+  {"id": "cooler-feet", "title": "Cooler bolted to the ribs", "stage": "arm_cooler", "job": {"step": 48}, "eye": [21.3, 1.63, -3.48], "look": [22.53, 1.22, -3.24], "fov": 56},
+  {"id": "arm-wrist-rings", "title": "Concentric face seals", "stage": "arm_wrist", "job": {"step": 6}, "eye": [23.64, 1.63, -2.14], "look": [23.29, 1.2, -3.17], "fov": 47},
+  {"id": "arm-wrist-vane", "title": "Vane at the stop", "stage": "arm_wrist", "job": {"step": 13, "held": true, "stroke": 0.25}, "eye": [23.64, 1.63, -2.14], "look": [23.29, 1.2, -3.17], "fov": 47},
+  {"id": "arm-wrist-forks", "title": "Indexed spider", "stage": "arm_wrist", "job": {"step": 20}, "eye": [23.64, 1.63, -2.14], "look": [23.29, 1.2, -3.17], "fov": 47},
+  {"id": "arm-wrist-tube", "title": "Neck on the crane", "stage": "arm_wrist", "job": {"step": 20, "held": true, "stroke": 0.36}, "eye": [24.46, 1.63, -1.67], "look": [23.29, 1.55, -2.14], "fov": 56},
+  {"id": "arm-wrist-lead", "title": "Hand lead in the bore", "stage": "arm_wrist", "job": {"step": 24}, "eye": [23.48, 1.63, -1.06], "look": [23.29, 1.2, -2.04], "fov": 38},
+  {"id": "arm-ball-block", "title": "Ball over the cradle", "stage": "arm_ball", "job": {"step": 0, "held": true, "stroke": 0.44}, "eye": [24.22, 1.63, -1.44], "look": [23.29, 1.2, -1.91], "fov": 46},
+  {"id": "arm-ball-seam", "title": "Closed socket", "stage": "arm_ball", "job": {"step": 3}, "eye": [24.22, 1.63, -1.44], "look": [23.29, 1.2, -1.91], "fov": 46},
+  {"id": "arm-ball-keys", "title": "Guide key shoulders", "stage": "arm_ball", "job": {"step": 5}, "eye": [24.22, 1.63, -1.44], "look": [23.29, 1.2, -1.91], "fov": 46},
+  {"id": "arm-ball-feet", "title": "Both feet fitted", "stage": "arm_ball", "job": {"step": 9}, "eye": [22.52, 1.63, -1.03], "look": [23.29, 1.2, -1.91], "fov": 46},
+  {"id": "arm-ball-rock", "title": "Flange at full tilt", "stage": "arm_ball", "job": {"step": 12, "held": true, "stroke": 0.2, "tilt": [1.0, 0.0]}, "eye": [22.52, 1.63, -1.03], "look": [23.29, 1.2, -1.91], "fov": 46},
+  {"id": "arm-wrist-rams-piston", "title": "Piston in the open bore", "stage": "arm_wrist_rams", "job": {"step": 6, "held": true, "stroke": 0.18}, "eye": [25.29, 1.63, -3.60], "look": [24.55, 1.22, -2.82], "fov": 36},
+  {"id": "arm-wrist-rams-eye", "title": "Pivot ball", "stage": "arm_wrist_rams", "job": {"step": 13, "held": true, "stroke": 0.25}, "eye": [25.33, 1.63, -3.46], "look": [24.55, 1.22, -3.13], "fov": 28},
+  {"id": "arm-wrist-rams-rear", "title": "Rear ram below the fork", "stage": "arm_wrist_rams", "job": {"step": 26, "held": true, "stroke": 0.79}, "eye": [24.23, 1.63, -1.58], "look": [23.37, 0.74, -2.69], "fov": 62},
+  {"id": "arm-wrist-rams-outer", "title": "Outer ram descending", "stage": "arm_wrist_rams", "job": {"step": 56, "held": true, "stroke": 0.74}, "eye": [22.12, 1.63, -1.88], "look": [22.78, 1.48, -2.67], "fov": 56},
+  {"id": "arm-wrist-rams-pins", "title": "Two upper pivots", "stage": "arm_wrist_rams", "job": {"step": 64}, "eye": [22.08, 1.63, -2.13], "look": [23.05, 1.02, -3.01], "fov": 48},
+  {"id": "arm-power-clips", "title": "Paired rim jaws", "stage": "arm_wrist_power", "job": {"step": 2, "stroke": 0, "held": false}, "eye": [22.08, 1.63, -2.13], "look": [23.29, 1.19, -3.17], "fov": 60},
+  {"id": "arm-power-tails", "title": "Rear collets", "stage": "arm_wrist_power", "job": {"step": 10, "stroke": 0, "held": false}, "eye": [22.08, 1.63, -2.13], "look": [23.29, 1.72, -3.6], "fov": 60},
+  {"id": "arm-power-drive", "title": "First stroke", "stage": "arm_wrist_power", "job": {"step": 20, "stroke": 0.166667, "held": true}, "eye": [22.08, 1.63, -2.13], "look": [23.29, 1.1, -2.29], "fov": 60},
+  {"id": "arm-power-bends", "title": "Rolling returns", "stage": "arm_wrist_power", "job": {"step": 21, "stroke": 0.25, "held": true}, "eye": [24.13, 1.63, -2.45], "look": [23.29, 1.2, -3.17], "fov": 60},
+  {"id": "arm-power-boot", "title": "Boot and lip", "stage": "arm_wrist_power", "job": {"step": 27, "stroke": 0, "held": false}, "eye": [24.13, 1.63, -0.71], "look": [23.29, 1.2, -1.86], "fov": 60},
+  {"id": "arm-palm-plate", "title": "Wrist plate", "stage": "arm_palm", "job": {"step": 2}, "eye": [21.97, 1.63, -0.54], "look": [23.29, 1.19, -1.3], "fov": 52},
+  {"id": "arm-palm-posts", "title": "Heel and thumb posts", "stage": "arm_palm", "job": {"step": 8}, "eye": [21.97, 1.63, -0.54], "look": [23.29, 1.19, -1.3], "fov": 52},
+  {"id": "arm-palm-pads", "title": "Three palm pads", "stage": "arm_palm", "job": {"step": 13}, "eye": [24.64, 1.63, -0.54], "look": [23.29, 1.19, -1.3], "fov": 52},
+  {"id": "arm-palm-pockets", "title": "Knuckle blocks", "stage": "arm_palm", "job": {"step": 20}, "eye": [21.97, 1.63, -0.54], "look": [23.29, 1.19, -1.3], "fov": 52},
+  {"id": "arm-palm-bus", "title": "Wrist wire", "stage": "arm_palm", "job": {"step": 28}, "eye": [21.97, 1.63, -0.54], "look": [23.29, 1.19, -1.3], "fov": 52},
+  {"id": "arm-fingers-post", "title": "First finger on the post", "stage": "arm_fingers", "job": {"step": 0, "held": true, "stroke": 0.44}, "eye": [22.08, 1.63, -0.46], "look": [23.42, 1.33, -0.48], "fov": 54},
+  {"id": "arm-fingers-works", "title": "Three drives", "stage": "arm_fingers", "job": {"step": 14}, "eye": [20.99, 1.63, 0.58], "look": [20.99, 1.65, 1.75], "fov": 56},
+  {"id": "arm-fingers-bend", "title": "Root hinge", "stage": "arm_fingers", "job": {"step": 33, "held": true, "stroke": 0.47}, "eye": [20.22, 1.63, 0.52], "look": [20.99, 1.65, 1.75], "fov": 56},
+  {"id": "arm-fingers-pair", "title": "Inner fingers", "stage": "arm_fingers", "job": {"step": 56}, "eye": [24.8, 1.63, -0.04], "look": [23.61, 1.19, -0.91], "fov": 62},
+  {"id": "arm-fingers-four", "title": "All four plugged", "stage": "arm_fingers", "job": {"step": 162}, "eye": [24.95, 1.63, 0.19], "look": [23.74, 1.19, -0.98], "fov": 64},
+  {"id": "arm-grip-wheel", "title": "Sweep wheel", "stage": "arm_grip", "job": {"step": 37, "held": true, "stroke": 0.64}, "eye": [20.28, 1.63, 0.79], "look": [20.99, 1.65, 1.75], "fov": 60},
+  {"id": "arm-grip-head", "title": "Thumb on the lifting head", "stage": "arm_grip", "job": {"step": 53, "held": true, "stroke": 0.59}, "eye": [21.92, 1.63, 0.34], "look": [23.29, 2.02, -0.69], "fov": 60},
+  {"id": "arm-grip-wires", "title": "Five leads", "stage": "arm_grip", "job": {"step": 67}, "eye": [21.94, 1.63, -0.85], "look": [23.12, 1.23, -1.34], "fov": 52},
+  {"id": "arm-grip-glove", "title": "Closing the glove", "stage": "arm_grip", "job": {"step": 68, "held": true, "stroke": 0.47}, "eye": [25.48, 1.62, -0.27], "look": [23.29, 1.22, -1.29], "fov": 75},
+  {"id": "arm-grip-fist", "title": "First fist", "stage": "arm_grip", "job": {"step": 69}, "eye": [25.48, 1.62, -0.27], "look": [23.29, 1.22, -1.29], "fov": 75},
+  {"id": "arm-grip-back", "title": "Closed back plate", "stage": "arm_grip", "job": {"step": 85}, "eye": [21.76, 1.63, -0.27], "look": [23.04, 1.21, -1.17], "fov": 62},
   {
    "id": "arm-mast",
    "title": "Empty mast from the west aisle",
@@ -2482,6 +2538,64 @@
    }
   },
   {
+   "id": "seat-start",
+   "title": "Back hoop in aisle 4",
+   "stage": "cockpit_seat",
+   "feet": [-1.95, 0, -12.45],
+   "look": [-3.5, 1.47, -12.4]
+  },
+  {"id": "seat-tap", "title": "Corner lugs on the bench", "stage": "cockpit_seat", "page": "Corner lugs", "row": 2, "by": "seat_back", "feet": [0.32, 0, 0.96], "look": [0.22, -0.33, -0.09], "fov": 43, "hud": "play"},
+  {"id": "seat-web", "title": "Webbing on the bench", "stage": "cockpit_seat", "page": "Webbing", "row": 1, "by": "seat_back", "feet": [0.32, 0, 0.96], "look": [0, -0.22, -0.065], "fov": 43, "hud": "play"},
+  {"id": "seat-wind", "title": "Belt spool on the bench", "stage": "cockpit_seat", "page": "Belt spool", "row": 2, "by": "seat_reel", "feet": [0.32, 0, 0.96], "look": [0, 0.04, 0], "fov": 43, "hud": "play"},
+  {"id": "seat-spring", "title": "Clock spring on the bench", "stage": "cockpit_seat", "page": "Clock spring", "row": 2, "by": "seat_reel", "feet": [0.32, 0, 0.96], "look": [-0.04, -0.1, 0], "fov": 43, "hud": "play"},
+  {"id": "seat-tug", "title": "Tug test on the bench", "stage": "cockpit_seat", "page": "Tug test", "row": 0, "by": "seat_reel", "feet": [0.32, 0, 0.96], "look": [0, 0.06, 0], "fov": 43, "hud": "play"},
+  {"id": "seat-lock", "title": "Tug test on the bench", "stage": "cockpit_seat", "page": "Tug test", "row": 1, "by": "seat_reel", "feet": [0.32, 0, 0.96], "look": [0, 0.06, 0], "fov": 43, "hud": "play"},
+  {"id": "seat-piston", "title": "Strut rods on the bench", "stage": "cockpit_seat", "page": "Strut rods", "row": 3, "by": "seat_struts", "feet": [0.22, 0, 1.25], "look": [0, -0.25, 0], "fov": 58, "hud": "play"},
+  {"id": "seat-crush", "title": "Crush rings on the bench", "stage": "cockpit_seat", "page": "Crush rings", "row": 2, "by": "seat_struts", "feet": [0.22, 0, 1.25], "look": [0, -0.22, 0], "fov": 58, "hud": "play"},
+  {"id": "seat-pins", "title": "Lock pins on the bench", "stage": "cockpit_seat", "page": "Lock pins", "row": 3, "by": "pilot_seat", "feet": [0.22, 0, 1.25], "look": [0, -0.52, 0.1], "fov": 58, "hud": "play"},
+  {"id": "seat-lift", "title": "Five clicks on the bench", "stage": "cockpit_seat", "page": "Five clicks", "row": 0, "by": "pilot_seat", "feet": [0.22, 0, 1.25], "look": [0, -0.48, 0.2], "fov": 58, "hud": "play"},
+  {"id": "seat-push", "title": "Five clicks on the bench", "stage": "cockpit_seat", "page": "Five clicks", "row": 1, "by": "pilot_seat", "feet": [0.22, 0, 1.25], "look": [0, -0.48, 0.2], "fov": 58, "hud": "play"},
+  {"id": "seat-guides", "title": "Guide tubes on the bench", "stage": "cockpit_seat", "page": "Guide tubes", "row": 2, "by": "pilot_seat", "feet": [0.22, 0, 1.25], "look": [0, -0.46, 0], "fov": 58, "hud": "play"},
+  {"id": "seat-shoulder", "title": "Shoulder straps on the bench", "stage": "cockpit_seat", "page": "Shoulder straps", "row": 1, "turned": [180,0], "by": "pilot_seat", "feet": [0.22, 0, 1.25], "look": [0, 0.1, 0], "fov": 58, "hud": "play"},
+  {"id": "seat-headrest", "title": "Headrest on the bench", "stage": "cockpit_seat", "page": "Headrest", "row": 3, "by": "pilot_seat", "feet": [0.22, 0, 1.25], "look": [0, 0.65, 0], "fov": 58, "hud": "play"},
+  {"id": "seat-front", "title": "Sit on the hangar floor", "stage": "cockpit_seat", "page": "Sit down", "row": 1, "by": "pilot_seat", "feet": [0.22, 0, 1.25], "look": [0, 0, 0], "fov": 58, "hud": "play"},
+  {"id": "seat-hall", "title": "Sit on the hangar floor", "stage": "cockpit_seat", "page": "Sit down", "row": 2, "seated_pitch": -12, "by": "pilot_seat", "feet": [0.22, 0, 1.25], "look": [0, 0, 0], "fov": 58, "hud": "play"},
+  {"id": "seat-buckle", "title": "Sit on the hangar floor", "stage": "cockpit_seat", "page": "Sit down", "row": 6, "seated_pitch": -69, "by": "pilot_seat", "feet": [0.22, 0, 1.25], "look": [0, 0, 0], "fov": 58, "hud": "play"},
+  {
+   "id": "pedals-start",
+   "title": "Piston rod drawer in aisle four",
+   "stage": "cockpit_pedals",
+   "feet": [-1.95, 0, -9.8],
+   "look": [-3.5, 1.3, -9.85]
+  },
+  {
+   "id": "pedals-puff",
+   "title": "First puff at the yellow screw",
+   "stage": "cockpit_pedals",
+   "page": "First puff", "row": 1, "by": "pedal_dampers",
+   "feet": [0.32, 0, 0.95],
+   "look": [0, -0.09, 0],
+   "fov": 28
+  },
+  {
+   "id": "pedals-stomp",
+   "title": "First stomp",
+   "stage": "cockpit_pedals",
+   "page": "First stomp", "row": 0, "by": "pedal_plate",
+   "feet": [-0.42, 0, 1.1],
+   "look": [0, -0.04, 0],
+   "fov": 37
+  },
+  {
+   "id": "pedals-finished",
+   "title": "Both treads on the finished pedals",
+   "stage": "cockpit_pedals",
+   "page": "Treads", "row": 1, "by": "pedal_plate",
+   "feet": [0.46, 0, 1.05],
+   "look": [0, -0.03, 0],
+   "fov": 37
+  },
+  {
    "id": "hub-crown",
    "title": "Shoulder motor · Twelve coils",
    "stage": "chest_hub_motor",
@@ -2587,16 +2701,8 @@
    "stage": "chest_turn",
    "page": "Inner race",
    "row": 0,
-   "feet": [
-    0.125,
-    0,
-    6.68
-   ],
-   "look": [
-    -0.975,
-    1.16,
-    6.03
-   ],
+   "feet": [0.125, 0, 6.3],
+   "look": [-0.975, 1.14, 5.65],
    "fov": 54
   },
   {
@@ -2605,16 +2711,8 @@
    "stage": "chest_turn",
    "page": "Twenty-four balls",
    "row": 0,
-   "feet": [
-    -0.075,
-    0,
-    6.69
-   ],
-   "look": [
-    -0.975,
-    1.16,
-    6.03
-   ],
+   "feet": [-0.075, 0, 6.31],
+   "look": [-0.975, 1.14, 5.65],
    "fov": 54
   },
   {
@@ -2623,16 +2721,8 @@
    "stage": "chest_turn",
    "page": "Stops",
    "row": 0,
-   "feet": [
-    -2.075,
-    0,
-    6.43
-   ],
-   "look": [
-    -0.975,
-    1.16,
-    6.03
-   ],
+   "feet": [-2.075, 0, 6.05],
+   "look": [-0.975, 1.14, 5.65],
    "fov": 54
   },
   {
@@ -2641,16 +2731,8 @@
    "stage": "chest_turn",
    "page": "Tongue",
    "row": 0,
-   "feet": [
-    -0.075,
-    0,
-    6.67
-   ],
-   "look": [
-    -0.975,
-    1.16,
-    6.03
-   ],
+   "feet": [-0.075, 0, 6.29],
+   "look": [-0.975, 1.14, 5.65],
    "fov": 54
   },
   {
@@ -2659,16 +2741,8 @@
    "stage": "chest_turn",
    "page": "The brake holds",
    "row": 0,
-   "feet": [
-    -0.325,
-    0,
-    6.93
-   ],
-   "look": [
-    -0.975,
-    1.16,
-    6.03
-   ],
+   "feet": [0.0, 0, 6.42],
+   "look": [-0.975, 1.14, 5.65],
    "fov": 54
   },
   {
@@ -2696,14 +2770,14 @@
    "page": "Four petals",
    "row": 0,
    "feet": [
-    -5.52,
+    -6.72,
     0,
-    19.6
+    19.535
    ],
    "look": [
-    -4.3,
+    -5.5,
     1.08,
-    19.75
+    19.685
    ],
    "fov": 56
   },
@@ -2714,14 +2788,14 @@
    "page": "Four petals",
    "row": 1,
    "feet": [
-    -4.9,
+    -6.1,
     0,
-    20.85
+    20.785
    ],
    "look": [
-    -4.26,
+    -5.46,
     1.23,
-    19.75
+    19.685
    ],
    "fov": 56
   },
@@ -2732,14 +2806,14 @@
    "page": "Crown",
    "row": 1,
    "feet": [
-    -3.32,
+    -4.52,
     0,
-    19.33
+    19.265
    ],
    "look": [
-    -4.3,
+    -5.5,
     1.46,
-    19.75
+    19.685
    ],
    "fov": 56
   },
@@ -2750,14 +2824,14 @@
    "page": "Rim screws",
    "row": 1,
    "feet": [
-    -5.19,
+    -6.39,
     0,
-    19.75
+    19.685
    ],
    "look": [
-    -4.3,
+    -5.5,
     1.06,
-    19.75
+    19.685
    ],
    "fov": 56,
    "crouch": true
@@ -3398,6 +3472,128 @@
    "feet": [-10.4, 0, 13.9],
    "look": [-7.5, 1.4, 10.2],
    "lift": -1.1
+  },
+  {
+   "id": "neck-gear",
+   "title": "The neck's trestles and shoes on the floor behind chest rack B",
+   "stage": "chest_neck",
+   "page": "Trestles",
+   "row": 0,
+   "feet": [-13.6, 0, 23.4],
+   "look": [-12.0, 0.6, 25.4]
+  },
+  {
+   "id": "neck-webs",
+   "title": "The nest of webs in its shoes on the west trestles, a cross web still missing",
+   "stage": "chest_neck",
+   "page": "Cross webs",
+   "row": 0,
+   "feet": [-10.0, 0, 21.3],
+   "look": [-8.0, 1.1, 19.6]
+  },
+  {
+   "id": "neck-ring",
+   "title": "Crouched beside the trestles: the ring nut on the spoke's thread, up between the webs",
+   "stage": "chest_neck",
+   "page": "Ring nut",
+   "row": 1,
+   "feet": [-8.92, 0, 19.68],
+   "look": [-8.05, 1.09, 19.6],
+   "crouch": true,
+   "hud": "play"
+  },
+  {
+   "id": "neck-box",
+   "title": "The finished neck box on the east trestles, the west pair empty beside it",
+   "stage": "chest_neck",
+   "page": "End plates",
+   "row": 3,
+   "feet": [-6.9, 0, 22.3],
+   "look": [-6.2, 1.1, 19.4]
+  },
+  {
+   "id": "neck-side",
+   "title": "The first side plate up against the neck box, the other side still open",
+   "stage": "chest_neck_walls",
+   "page": "First side plate",
+   "finish_page": true,
+   "feet": [-6.6, 0, 22.3],
+   "look": [-5.1, 1.2, 19.4]
+  },
+  {
+   "id": "neck-cover",
+   "title": "Crouched beside the trestles: the underside cover up in the bottom plate",
+   "stage": "chest_neck_walls",
+   "page": "Underside cover",
+   "row": 1,
+   "feet": [-6.25, 0, 19.7],
+   "look": [-5.5, 1.02, 19.6],
+   "crouch": true,
+   "hud": "play"
+  },
+  {
+   "id": "neck-done",
+   "title": "The finished neck on the trestles, walls, window and spoke",
+   "stage": "chest_neck_walls",
+   "page": "Window",
+   "finish_page": true,
+   "feet": [-4.2, 0, 17.4],
+   "look": [-5.6, 1.2, 19.5]
+  },
+  {
+   "id": "neck-foot",
+   "title": "The neck's foot upside down on the empty trestles, key screwed in",
+   "stage": "chest_neck_on",
+   "page": "Foot and key",
+   "row": 2,
+   "feet": [-10.1, 0, 21.4],
+   "look": [-8.2, 1.05, 19.7]
+  },
+  {
+   "id": "neck-foot-on",
+   "title": "The neck's foot screwed onto the shoulder beam, on the lowered chest",
+   "stage": "chest_neck_on",
+   "page": "Foot on",
+   "row": 7,
+   "feet": [-6.0, 0, 13.3],
+   "look": [-7.4, 2.2, 11.2]
+  },
+  {
+   "id": "neck-front",
+   "title": "The neck above the front rail between the four lifting posts",
+   "stage": "chest_neck_on",
+   "page": "Earth strap",
+   "finish_page": true,
+   "feet": [-7.4, 0, 6.9],
+   "look": [-7.4, 2.81, 10.4]
+  },
+  {
+   "id": "neck-below",
+   "title": "Under the neck between the front ribs",
+   "stage": "chest_neck_on",
+   "page": "Earth strap",
+   "finish_page": true,
+   "feet": [-7.4, 0, 8.15],
+   "look": [-7.4, 2.45, 10.4],
+   "crouch": true
+  },
+  {
+   "id": "neck-earth",
+   "title": "Copper earth strap across the rear joint, both screws in",
+   "stage": "chest_neck_on",
+   "page": "Earth strap",
+   "finish_page": true,
+   "feet": [-7.23, 0, 12.0],
+   "look": [-6.965, 2.425, 11.352]
+  },
+  {
+   "id": "neck-on",
+   "title": "The finished neck on the chest, pins and earth strap in",
+   "stage": "chest_neck_on",
+   "page": "Earth strap",
+   "finish_page": true,
+   "feet": [-4.6, 0, 14.6],
+   "look": [-7.4, 2.8, 10.8]
   },
   {
    "id": "core-shell-bench",
@@ -4280,6 +4476,30 @@
   {"id": "plate-rack", "title": "The joint flange lit on the plate rack", "stage": "booster_frame", "page": "Joint flange", "row": 1, "feet": [-5.3, 0, 32.2], "look": [-3.6, 0.4, 33.65], "hud": "play"},
   {"id": "frame-plugs", "title": "The joint flange on the engine cart, the fuel plug's place lit", "stage": "booster_frame", "page": "Joint plugs", "row": 0, "feet": [-0.65, 0, 20.0], "look": [-0.65, 0.5, 18.6], "hud": "play"},
   {"id": "frame-air-way", "title": "The air way's place on the joint flange", "stage": "booster_frame", "page": "Air way", "row": 1, "feet": [-0.65, 0, 17.0], "look": [-0.65, 0.6, 18.5], "hud": "play"},
+  {"id": "frame-axle", "title": "The first axle on the joint flange, its first screw's place lit", "stage": "booster_frame", "page": "First axle", "row": 8, "feet": [1.0, 0, 16.4], "look": [-0.4, 0.7, 18.5], "hud": "play"},
+  {"id": "frame-beams", "title": "The front beam's place between the side plates, lit on the engine cart", "stage": "booster_beams", "page": "Cross beams", "row": 0, "feet": [-0.65, 0, 20.3], "look": [-0.65, 0.7, 18.6], "hud": "play"},
+  {"id": "beam-rack", "title": "The beam rack with the front and rear beams, the wanted one lit", "stage": "booster_beams", "page": "Cross beams", "row": 0, "feet": [-12.0, 0, 30.83], "look": [-13.4, 1.15, 32.33], "hud": "play"},
+  {"id": "frame-dowels", "title": "Beam end dowels from beside the cart", "stage": "booster_beams", "page": "Beam dowels", "row": 0, "feet": [1.0, 0, 18.5], "look": [-0.4, 0.7, 18.5], "hud": "play"},
+  {"id": "beam-rack-ties", "title": "The beam rack's end tied to the wall column", "stage": "booster_beams", "feet": [-12.2, 0, 30.0], "look": [-13.55, 1.0, 28.85]},
+  {"id": "frame-pipe", "title": "The fuel pipe's place down through the frame", "stage": "booster_beams", "page": "Fuel pipe", "row": 1, "feet": [-0.65, 0, 20.2], "look": [-0.65, 0.8, 18.7], "hud": "play"},
+  {"id": "frame-socket", "title": "Socket housing on the rear beam", "stage": "booster_beams", "page": "Rear socket", "row": 0, "feet": [-0.65, 0, 20.3], "look": [-0.65, 0.8, 18.7], "hud": "play"},
+  {"id": "frame-base", "title": "The thrust frame waiting for its base plate, the round seal's place lit", "stage": "booster_base", "page": "Base plate", "row": 0, "feet": [0.9, 0, 17.2], "look": [-0.6, 0.8, 18.5], "hud": "play"},
+  {"id": "frame-plate-screws", "title": "Base plate screws from the corner of the cart", "stage": "booster_base", "page": "Base plate", "row": 8, "feet": [0.8, 0, 19.8], "look": [-0.6, 0.9, 18.5], "hud": "play"},
+  {"id": "frame-elbow", "title": "The fuel elbow's place on the base plate", "stage": "booster_base", "page": "Fuel elbow", "row": 1, "feet": [-0.65, 0, 20.2], "look": [-0.65, 1.0, 18.7], "hud": "play"},
+  {"id": "frame-elbow-seal", "title": "Seal on the nose of the fuel elbow", "stage": "booster_base", "page": "Fuel elbow", "row": 4, "feet": [0.9, 0, 17.2], "look": [-0.6, 1, 18.5], "hud": "play"},
+  {"id": "frame-brackets", "title": "The three pump brackets' places on the base plate, one astride the elbow", "stage": "booster_base", "page": "Pump brackets", "row": 0, "feet": [0.8, 0, 19.8], "look": [-0.6, 1.0, 18.5], "hud": "play"},
+  {"id": "frame-pump", "title": "The finished pump's place on the three brackets", "stage": "booster_engine_pump", "page": "Pump", "row": 0, "feet": [0.8, 0, 19.8], "look": [-0.6, 1.2, 18.5], "hud": "play"},
+  {"id": "frame-loom", "title": "The wire clips' places on the pump brackets, the pump standing on them", "stage": "booster_engine_pump", "page": "Wiring loom", "row": 0, "feet": [-0.65, 0, 20.2], "look": [-0.65, 1.1, 18.6], "hud": "play"},
+  {"id": "pump-on", "title": "The pump on its brackets with its loom clipped in, on the engine cart", "stage": "booster_engine_chamber", "feet": [-1.9, 0, 20.1], "look": [-0.65, 1.1, 18.5]},
+  {"id": "service-shoes", "title": "The service bed from the hall, its shoes out", "stage": "booster_engine_chamber", "page": "Service bed", "row": 0, "feet": [3.4, 0, 21.0], "look": [1.6, 2.4, 18.5], "hud": "play"},
+  {"id": "chamber-ports", "title": "The flange screws' places in the hanging chamber's ports, from under it", "stage": "booster_engine_chamber", "page": "Under the chamber", "row": 0, "feet": [2.35, 0, 18.9], "look": [1.6, 1.75, 18.5], "hud": "play"},
+  {"id": "pump-meets", "title": "The chamber on the crane over the pump, its flange screws to be wound in", "stage": "booster_engine_chamber", "page": "Pump meets chamber", "row": 8, "feet": [-2.1, 0, 19.3], "look": [-0.65, 1.5, 18.5], "hud": "play"},
+  {"id": "barrel-half", "title": "The first barrel half's place beside the pump", "stage": "booster_engine_chamber", "page": "Barrel", "row": 0, "feet": [0.7, 0, 20.0], "look": [-0.6, 1.3, 18.5], "hud": "play"},
+  {"id": "barrel-closed", "title": "The closed barrel under the chamber, the big screws' washers next", "stage": "booster_engine_chamber", "page": "Twelve big screws", "row": 0, "feet": [0.9, 0, 19.9], "look": [-0.6, 1.4, 18.5], "hud": "play"},
+  {"id": "chamber-on", "title": "The first chamber screwed onto the barrel, the crane gone", "stage": "booster_covers", "feet": [-1.9, 0, 20.7], "look": [-0.65, 1.7, 18.5]},
+  {"id": "engine-leads", "title": "The socket blocks' places on the closed barrel", "stage": "booster_covers", "page": "Outside leads", "row": 0, "feet": [-0.65, 0, 20.2], "look": [-0.65, 1.5, 18.6], "hud": "play"},
+  {"id": "engine-turbine", "title": "The turbine under the exhaust ring, crouched before the barrel's window, the armour ring on", "stage": "booster_covers", "page": "Last spin and covers", "row": 0, "feet": [-1.05, 0, 17.3], "crouch": true, "look": [-0.7, 1.4, 18.4], "hud": "play"},
+  {"id": "engine-done", "title": "The first engine finished on its cart", "stage": "backpack", "feet": [-1.9, 0, 20.7], "look": [-0.65, 1.5, 18.5]},
   {
    "id": "flare-done",
    "title": "Both finished flares from the north end",

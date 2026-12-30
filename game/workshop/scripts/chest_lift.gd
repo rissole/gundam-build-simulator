@@ -161,7 +161,25 @@ func start_error(uid: String = "") -> String:
 	if moving or not _at_stop(1):return ask("up",RAISE_FIRST)
 	return "" if uid in ["",BASE] or _base_at() == BED else FIRST_BEAM
 func receiving_error(uid: String = "", _destination: String = "") -> String:return start_error(uid)
-func seat_holds(_uid: String = "") -> bool:return true
+## All but what the crane holds until it is fastened (the neck's foot, the neck).
+func seat_holds(_uid: String = "") -> bool:
+	var crane := _crane()
+	return crane == null or crane.ride == null or bool(crane.ride.spec.get("routes",{}).get(crane.task,{}).get("seat_holds",true))
+
+## A fastener driven from above on a high, crane-held load needs the rider's deck.
+## Side pins are worked from the floor. Keep the stock cue until a part fits.
+func platform_for(owner: String, places: Array) -> Array:
+	if owner != BASE or places.is_empty():return []
+	var crane := _crane()
+	if crane == null or crane.ride == null or crane.attached_count() == 0 or crane.load_owner != BASE or not crane._installed() or crane.ride.rider() != null:return []
+	for place in places:
+		if place.get("owner") != BASE or not place.has("sid"):return []
+		var sid: String = place.sid
+		var offset: Array = game.model.slot_definition(BASE,sid).get("target_offset",[0,0,0])
+		if offset[1] <= 0 or game.components.slot_point(BASE,sid).y <= preload("res://scripts/player_controller.gd").EYE:return []
+	var entries: Array = crane.console_entries()
+	for entry in entries:entry.leads = true
+	return entries
 
 func _body(body: PhysicsBody3D, title: String) -> PhysicsBody3D:
 	body.name = title;body.collision_layer = PhysicsLayers.WORLD;body.collision_mask = 0
@@ -341,6 +359,11 @@ func _obstruction(run: int) -> String:
 
 func _in_the_way(run: int) -> String:
 	if _at_stop(run):return ""
+	# A seated load moves with the bed, even when the hook clears the sweep.
+	var crane := _crane()
+	if crane != null and crane.attached_count() > 0 and crane.config.spec.get("receiver_equipment") == equipment_id and crane._installed():
+		if not crane._seat_holds() and not crane.secured():return crane._retention_block(false)
+		return Refusal.crane(Refusal.MAGNETS_OFF)
 	if run < 0 and _base_at() == BED and not game.model.milestone(BASE,"floored"):return FINISH_FIRST
 	if run > 0 and _under_hook():return Refusal.crane(Refusal.RAISE_CRANE)
 	var hoist = game.equipment.get_equipment("floor_hoist")

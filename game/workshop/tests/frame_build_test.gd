@@ -20,7 +20,7 @@ func run() -> void:
 	spec = game.runtime.definition(ENGINE).engine
 	expect(tracked() == [ENGINE,1] and cart.way == 1.0 and cart.pins == 1.0,"the flange lies on the cart, held, and the plugs are next: "+str(tracked()))
 	if await plugged() and await rows(1) and await rows(2):
-		expect(game.model.milestone(ENGINE,"ready") and tracked()[0] == "chest","the first pages are done and the manual goes on: "+str(tracked()))
+		expect(game.model.milestone(ENGINE,"piped") and tracked() == [ENGINE,3],"the first pages are done and the first axle is next: "+str(tracked()))
 		await kept("the thrust frame with its air way")
 	expect(game.model.integrity_errors().is_empty(),"every piece is in one place: "+str(game.model.integrity_errors()))
 	finish("FRAME_BUILD")

@@ -76,6 +76,12 @@
       "post_2",
       "post_3",
       "post_4",
+      "top_plate",
+      "neck_flange",
+      "neck_spoke",
+      "neck_nest",
+      "neck_foot",
+      "neck_on",
       "socket_rim",
       "core",
       "wedge_1",
@@ -85,6 +91,11 @@
       "chamber_over_2",
       "rings_over_2",
       "flange_1",
+      "axle_1",
+      "axle_2",
+      "base_1",
+      "service_1",
+      "joined_1",
       "backpack_store",
       "backpack",
       "cassette",
@@ -585,7 +596,7 @@
             0,
             0
           ],
-          "offset": 3.65,
+          "offset": 2.3,
           "deck_y": -2.12,
           "boarding_offset": [
             1.0,
@@ -631,7 +642,7 @@
             0,
             0
           ],
-          "offset": 5.25,
+          "offset": 6.65,
           "deck_y": -1.72,
           "boarding_offset": [
             1.0,
@@ -2446,6 +2457,272 @@
           },
           "lamp_offsets": []
         },
+        "axle_1": {
+          "side": [
+            -1,
+            0,
+            0
+          ],
+          "offset": 2.35,
+          "deck_y": -1.7,
+          "boarding_offset": [
+            1.0,
+            0.035,
+            2.72
+          ],
+          "standing": [
+            0.25,
+            -0.3
+          ],
+          "pickup_capture": {
+            "radius": 0.55,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "axle_2": {
+          "side": [
+            -1,
+            0,
+            0
+          ],
+          "offset": 2.35,
+          "deck_y": -1.7,
+          "boarding_offset": [
+            1.0,
+            0.035,
+            2.72
+          ],
+          "standing": [
+            0.25,
+            -0.3
+          ],
+          "pickup_capture": {
+            "radius": 0.55,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "base_1": {
+          "side": [
+            -1,
+            0,
+            0
+          ],
+          "offset": 2.35,
+          "deck_y": -1.7,
+          "boarding_offset": [
+            1.0,
+            0.035,
+            2.72
+          ],
+          "pickup_capture": {
+            "radius": 0.55,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "top_plate": {
+          "side": [
+            0.636881,
+            0,
+            0.770962
+          ],
+          "offset": 2.983287,
+          "deck_y": -1.765,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "neck_flange": {
+          "side": [
+            0.636881,
+            0,
+            0.770962
+          ],
+          "offset": 2.983287,
+          "deck_y": -1.79,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "neck_spoke": {
+          "side": [
+            0.182089,
+            0,
+            -0.983282
+          ],
+          "offset": 2.745906,
+          "deck_y": -2.0925,
+          "boarding_offset": [
+            0.27,
+            0.035,
+            2.14
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 1.15
+          },
+          "lamp_offsets": []
+        },
+        "neck_nest": {
+          "side": [
+            0.0,
+            0,
+            1.0
+          ],
+          "offset": 2.7,
+          "deck_y": -2.48,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "service_1": {
+          "side": [
+            0,
+            0,
+            1
+          ],
+          "offset": 2.35,
+          "deck_y": -1.7,
+          "boarding_offset": [
+            1.0,
+            0.035,
+            2.72
+          ],
+          "seat_holds": false,
+          "pickup_capture": {
+            "radius": 0.55,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "joined_1": {
+          "side": [
+            0,
+            0,
+            1
+          ],
+          "offset": 2.35,
+          "deck_y": -1.7,
+          "boarding_offset": [
+            1.0,
+            0.035,
+            2.72
+          ],
+          "seat_holds": false,
+          "pickup_capture": {
+            "radius": 0.55,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "neck_foot": {
+          "side": [
+            0.0,
+            0,
+            1.0
+          ],
+          "offset": 2.3,
+          "deck_y": -3.5225,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.65
+          },
+          "lift_through": 2,
+          "seat_holds": false,
+          "lamp_offsets": []
+        },
+        "neck_on": {
+          "side": [
+            0.0,
+            0,
+            1.0
+          ],
+          "offset": 2.7,
+          "deck_y": -2.48,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.95
+          },
+          "seat_holds": false,
+          "lamp_offsets": []
+        },
         "socket_rim": {
           "side": [
             -0.544988,
@@ -2712,6 +2989,12 @@
           "chest_lifting_post_rack_2",
           "chest_lifting_post_rack_3",
           "chest_lifting_post_rack_4",
+          "chest_top_plate_rack",
+          "chest_flange_rack",
+          "chest_spoke_rack",
+          "chest_nest_bed",
+          "chest_foot_bed",
+          "chest_neck_bed",
           "cup_rack"
         ]
       },
@@ -2772,13 +3055,36 @@
       "plate_rack": {
         "title": "Engine plates",
         "supports": [
-          "plate_rack_1"
+          "plate_rack_1",
+          "plate_rack_2"
         ]
       },
       "engine_cart": {
         "title": "Engine cart",
         "supports": [
           "engine_cart"
+        ]
+      },
+      "axle_block": {
+        "title": "Axle block",
+        "supports": [
+          "axle_1",
+          "axle_2"
+        ]
+      },
+      "chest_trestles": {
+        "title": "Trestles",
+        "supports": [
+          "chest_gear_floor",
+          "chest_nest_bed",
+          "chest_neck_bed",
+          "chest_foot_bed"
+        ]
+      },
+      "service_bed": {
+        "title": "Service bed",
+        "supports": [
+          "service_bed"
         ]
       }
     },
@@ -12209,7 +12515,7 @@
           "milestone": ""
         },
         "up_y": 3.0,
-        "turnover": {
+        "hanger": {
           "kind": "rim",
           "pivot": [
             0,
@@ -12388,7 +12694,7 @@
           "after": "valved"
         },
         "up_y": 10.147,
-        "turnover": {
+        "hanger": {
           "kind": "ring",
           "pivot": [
             -0.058,
@@ -12570,7 +12876,7 @@
           "milestone": ""
         },
         "up_y": 3.0,
-        "turnover": {
+        "hanger": {
           "kind": "rim",
           "pivot": [
             0,
@@ -12749,7 +13055,7 @@
           "after": "valved"
         },
         "up_y": 10.147,
-        "turnover": {
+        "hanger": {
           "kind": "ring",
           "pivot": [
             -0.058,
@@ -12899,7 +13205,8 @@
           "magnet_c",
           "magnet_d"
         ],
-        "head": {
+        "hanger": {
+          "kind": "plate",
           "above": 2.6,
           "reel": 1.4,
           "pivot": [
@@ -14208,6 +14515,1757 @@
           ]
         ]
       },
+      "axle_1": {
+        "payload": "assembly",
+        "title": "Axle",
+        "owner": "booster_engine_1",
+        "slot": "axle_1",
+        "load_uid": "booster_axle_1",
+        "source_support": "axle_1",
+        "source_station": true,
+        "support": "crane_rigging",
+        "source_equipment": "engine_bed",
+        "receiver_equipment": "engine_cart",
+        "receiver_place": "engine_cart",
+        "rig_adapter": "engine_head",
+        "secured": {
+          "milestone": "axled_1",
+          "after": "piped"
+        },
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "up_y": 3.2,
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b",
+          "magnet_c",
+          "magnet_d"
+        ],
+        "hanger": {
+          "kind": "axle",
+          "above": 2.6,
+          "reel": 1.4,
+          "turn": 90,
+          "clear": 1.44,
+          "pivot": [
+            0.0195,
+            0,
+            0
+          ],
+          "slew": -90
+        },
+        "spreader_points": [
+          [
+            -0.22,
+            0,
+            -0.09
+          ],
+          [
+            0.22,
+            0,
+            -0.09
+          ],
+          [
+            -0.22,
+            0,
+            0.09
+          ],
+          [
+            0.22,
+            0,
+            0.09
+          ]
+        ],
+        "sweep_rig": true,
+        "rack_contacts": [],
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "magnetic_points": {
+          "land_1": [
+            -0.8805,
+            -0.09,
+            0.22
+          ],
+          "land_2": [
+            -0.8805,
+            -0.09,
+            -0.22
+          ],
+          "land_3": [
+            -0.8805,
+            0.09,
+            0.22
+          ],
+          "land_4": [
+            -0.8805,
+            0.09,
+            -0.22
+          ]
+        },
+        "handle_points": {
+          "land_1": [
+            0.0195,
+            0,
+            0.146
+          ],
+          "land_2": [
+            0.0195,
+            0,
+            -0.146
+          ],
+          "land_3": [
+            0.0195,
+            0.146,
+            0
+          ],
+          "land_4": [
+            0.0195,
+            -0.146,
+            0
+          ]
+        },
+        "rig_clearance": 1.7,
+        "source_pose": {
+          "position": [
+            -1.2,
+            0.7575,
+            20.84
+          ],
+          "rotation_degrees": [
+            0.0,
+            -90.0,
+            -90.0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            0.0425,
+            0.64,
+            18.5
+          ],
+          "rotation_degrees": [
+            0.0,
+            180.0,
+            180.0
+          ]
+        },
+        "route_positions": [
+          [
+            -1.2,
+            0.7575,
+            20.84
+          ],
+          [
+            -1.2,
+            3.2,
+            20.84
+          ],
+          [
+            -1.2,
+            3.2,
+            18.5
+          ],
+          [
+            0.0425,
+            3.2,
+            18.5
+          ],
+          [
+            0.0425,
+            1.34,
+            18.5
+          ],
+          [
+            0.0425,
+            0.84,
+            18.5
+          ],
+          [
+            0.0425,
+            0.64,
+            18.5
+          ]
+        ],
+        "route_rotations": [
+          [
+            0.0,
+            -90.0,
+            -90.0
+          ],
+          [
+            0.0,
+            -90.0,
+            -90.0
+          ],
+          [
+            0.0,
+            180.0,
+            180.0
+          ],
+          [
+            0.0,
+            180.0,
+            180.0
+          ],
+          [
+            0.0,
+            180.0,
+            180.0
+          ],
+          [
+            0.0,
+            180.0,
+            180.0
+          ],
+          [
+            0.0,
+            180.0,
+            180.0
+          ]
+        ]
+      },
+      "axle_2": {
+        "payload": "assembly",
+        "title": "Axle",
+        "owner": "booster_engine_1",
+        "slot": "axle_2",
+        "load_uid": "booster_axle_2",
+        "source_support": "axle_2",
+        "source_station": true,
+        "support": "crane_rigging",
+        "source_equipment": "engine_bed",
+        "receiver_equipment": "engine_cart",
+        "receiver_place": "engine_cart",
+        "rig_adapter": "engine_head",
+        "secured": {
+          "milestone": "axled_2",
+          "after": "axled_1"
+        },
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "up_y": 3.2,
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b",
+          "magnet_c",
+          "magnet_d"
+        ],
+        "hanger": {
+          "kind": "axle",
+          "above": 2.6,
+          "reel": 1.4,
+          "turn": 90,
+          "clear": 1.44,
+          "pivot": [
+            0.0195,
+            0,
+            0
+          ],
+          "slew": 90
+        },
+        "spreader_points": [
+          [
+            -0.22,
+            0,
+            -0.09
+          ],
+          [
+            0.22,
+            0,
+            -0.09
+          ],
+          [
+            -0.22,
+            0,
+            0.09
+          ],
+          [
+            0.22,
+            0,
+            0.09
+          ]
+        ],
+        "sweep_rig": true,
+        "rack_contacts": [],
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "magnetic_points": {
+          "land_1": [
+            -0.8805,
+            -0.09,
+            0.22
+          ],
+          "land_2": [
+            -0.8805,
+            -0.09,
+            -0.22
+          ],
+          "land_3": [
+            -0.8805,
+            0.09,
+            0.22
+          ],
+          "land_4": [
+            -0.8805,
+            0.09,
+            -0.22
+          ]
+        },
+        "handle_points": {
+          "land_1": [
+            0.0195,
+            0,
+            0.146
+          ],
+          "land_2": [
+            0.0195,
+            0,
+            -0.146
+          ],
+          "land_3": [
+            0.0195,
+            0.146,
+            0
+          ],
+          "land_4": [
+            0.0195,
+            -0.146,
+            0
+          ]
+        },
+        "rig_clearance": 1.7,
+        "source_pose": {
+          "position": [
+            -0.51,
+            0.7575,
+            20.84
+          ],
+          "rotation_degrees": [
+            0.0,
+            -90.0,
+            -90.0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -1.3425,
+            0.64,
+            18.5
+          ],
+          "rotation_degrees": [
+            -0.0,
+            0.0,
+            180.0
+          ]
+        },
+        "route_positions": [
+          [
+            -0.51,
+            0.7575,
+            20.84
+          ],
+          [
+            -0.51,
+            3.2,
+            20.84
+          ],
+          [
+            -0.51,
+            3.2,
+            18.5
+          ],
+          [
+            -1.3425,
+            3.2,
+            18.5
+          ],
+          [
+            -1.3425,
+            1.34,
+            18.5
+          ],
+          [
+            -1.3425,
+            0.84,
+            18.5
+          ],
+          [
+            -1.3425,
+            0.64,
+            18.5
+          ]
+        ],
+        "route_rotations": [
+          [
+            0.0,
+            -90.0,
+            -90.0
+          ],
+          [
+            0.0,
+            -90.0,
+            -90.0
+          ],
+          [
+            -0.0,
+            0.0,
+            180.0
+          ],
+          [
+            -0.0,
+            0.0,
+            180.0
+          ],
+          [
+            -0.0,
+            0.0,
+            180.0
+          ],
+          [
+            -0.0,
+            0.0,
+            180.0
+          ],
+          [
+            -0.0,
+            0.0,
+            180.0
+          ]
+        ]
+      },
+      "base_1": {
+        "payload": "part",
+        "title": "Base plate",
+        "owner": "booster_engine_1",
+        "slot": "BP-212__001",
+        "load_uid": "BP-212__001",
+        "source_support": "plate_rack_2",
+        "support": "crane_rigging",
+        "source_equipment": "engine_rack",
+        "receiver_equipment": "engine_cart",
+        "receiver_place": "engine_cart",
+        "rig_adapter": "engine_head",
+        "secured": {
+          "milestone": "based",
+          "after": "sealed"
+        },
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "up_y": 10,
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b",
+          "magnet_c",
+          "magnet_d"
+        ],
+        "hanger": {
+          "kind": "plate",
+          "above": 2.6,
+          "reel": 1.4,
+          "pivot": [
+            -0.0,
+            -0.005,
+            -0.0275
+          ]
+        },
+        "spreader_points": [
+          [
+            -0.22,
+            0,
+            -0.09
+          ],
+          [
+            0.22,
+            0,
+            -0.09
+          ],
+          [
+            -0.22,
+            0,
+            0.09
+          ],
+          [
+            0.22,
+            0,
+            0.09
+          ]
+        ],
+        "sweep_rig": true,
+        "rack_contacts": [],
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "magnetic_points": {
+          "land_1": [
+            -0.22,
+            -0.905,
+            0.0625
+          ],
+          "land_2": [
+            0.22,
+            -0.905,
+            0.0625
+          ],
+          "land_3": [
+            -0.22,
+            -0.905,
+            -0.1175
+          ],
+          "land_4": [
+            0.22,
+            -0.905,
+            -0.1175
+          ]
+        },
+        "handle_points": {
+          "land_1": [
+            -0.3,
+            -0.034,
+            -0.0275
+          ],
+          "land_2": [
+            0.3,
+            -0.034,
+            -0.0275
+          ],
+          "land_3": [
+            0.0,
+            -0.034,
+            -0.3275
+          ],
+          "land_4": [
+            0.0,
+            -0.034,
+            0.2725
+          ]
+        },
+        "rig_clearance": 1.7,
+        "source_pose": {
+          "position": [
+            -3.6275,
+            0.354,
+            33.65
+          ],
+          "rotation_degrees": [
+            180,
+            90,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -0.65,
+            0.992,
+            18.4725
+          ],
+          "rotation_degrees": [
+            180,
+            0,
+            0
+          ]
+        },
+        "route_positions": [
+          [
+            -3.6275,
+            0.354,
+            33.65
+          ],
+          [
+            -3.6275,
+            1.354,
+            33.65
+          ],
+          [
+            -3.6275,
+            10.0,
+            33.65
+          ],
+          [
+            -3.6275,
+            10.0,
+            18.4725
+          ],
+          [
+            -0.65,
+            10.0,
+            18.4725
+          ],
+          [
+            -0.65,
+            1.692,
+            18.4725
+          ],
+          [
+            -0.65,
+            1.192,
+            18.4725
+          ],
+          [
+            -0.65,
+            0.992,
+            18.4725
+          ]
+        ],
+        "route_rotations": [
+          [
+            180,
+            90,
+            0
+          ],
+          [
+            180,
+            90,
+            0
+          ],
+          [
+            180,
+            0,
+            0
+          ],
+          [
+            180,
+            0,
+            0
+          ],
+          [
+            180,
+            0,
+            0
+          ],
+          [
+            180,
+            0,
+            0
+          ],
+          [
+            180,
+            0,
+            0
+          ],
+          [
+            180,
+            0,
+            0
+          ]
+        ]
+      },
+      "top_plate": {
+        "title": "Top plate",
+        "payload": "part",
+        "load_uid": "CH-354__001",
+        "owner": "chest_nest",
+        "slot": "CH-354__001",
+        "source_support": "chest_top_plate_rack",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_trestles",
+        "secured": {
+          "milestone": "top_plate_set"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "plate_front": [
+            0,
+            0.0125,
+            0.505
+          ],
+          "plate_rear": [
+            0,
+            0.0125,
+            -0.585
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -10.505,
+            0.2925,
+            27.53
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -8.2,
+            1.4525,
+            19.835
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -10.505,
+            0.2925,
+            27.53
+          ],
+          [
+            -10.505,
+            5.0,
+            27.53
+          ],
+          [
+            -8.2,
+            5.0,
+            19.835
+          ],
+          [
+            -8.2,
+            1.9525,
+            19.835
+          ],
+          [
+            -8.2,
+            1.4525,
+            19.835
+          ]
+        ]
+      },
+      "neck_flange": {
+        "title": "Flange",
+        "payload": "part",
+        "load_uid": "CH-355__001",
+        "owner": "chest_nest",
+        "slot": "CH-355__001",
+        "source_support": "chest_flange_rack",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_trestles",
+        "secured": {
+          "milestone": "neck_flange_set"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "flange_front": [
+            0,
+            0.03,
+            -0.33
+          ],
+          "flange_rear": [
+            0,
+            0.03,
+            0.33
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -10.4885,
+            0.31,
+            29.305
+          ],
+          "rotation_degrees": [
+            0,
+            -90,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -8.2,
+            1.495,
+            19.6
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -10.4885,
+            0.31,
+            29.305
+          ],
+          [
+            -10.4885,
+            5.0,
+            29.305
+          ],
+          [
+            -8.2,
+            5.0,
+            19.6
+          ],
+          [
+            -8.2,
+            1.995,
+            19.6
+          ],
+          [
+            -8.2,
+            1.495,
+            19.6
+          ]
+        ]
+      },
+      "neck_spoke": {
+        "title": "Spoke",
+        "payload": "part",
+        "load_uid": "CH-356__001",
+        "owner": "chest_nest",
+        "slot": "CH-356__001",
+        "source_support": "chest_spoke_rack",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_trestles",
+        "secured": {
+          "milestone": "neck_spoke_set"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "spoke_right": [
+            0.11,
+            0.3325,
+            0
+          ],
+          "spoke_left": [
+            -0.11,
+            0.3325,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -7.75,
+            0.6125,
+            33.955
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -8.2,
+            1.3725,
+            19.6
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.8
+        },
+        "route_positions": [
+          [
+            -7.75,
+            0.6125,
+            33.955
+          ],
+          [
+            -7.75,
+            5.0,
+            33.955
+          ],
+          [
+            -8.2,
+            5.0,
+            19.6
+          ],
+          [
+            -8.2,
+            2.1725,
+            19.6
+          ],
+          [
+            -8.2,
+            1.3725,
+            19.6
+          ]
+        ]
+      },
+      "neck_nest": {
+        "title": "Neck nest",
+        "payload": "assembly",
+        "load_uid": "chest_nest",
+        "owner": "chest_neck",
+        "slot": "chest_nest",
+        "source_support": "chest_nest_bed",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_trestles",
+        "secured": {
+          "milestone": "neck_nest_set"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "nest_right": [
+            0.355,
+            0.465,
+            -0.395
+          ],
+          "nest_left": [
+            -0.335,
+            0.458,
+            0.53
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -8.2,
+            1.0,
+            19.6
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -5.5,
+            1.0255,
+            19.6
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -8.2,
+            1.0,
+            19.6
+          ],
+          [
+            -8.2,
+            5.0,
+            19.6
+          ],
+          [
+            -5.5,
+            5.0,
+            19.6
+          ],
+          [
+            -5.5,
+            1.5255,
+            19.6
+          ],
+          [
+            -5.5,
+            1.0255,
+            19.6
+          ]
+        ],
+        "source_equipment": "chest_trestles"
+      },
+      "service_1": {
+        "payload": "assembly",
+        "title": "Booster chamber",
+        "load_uid": "booster_chamber_1",
+        "support": "crane_rigging",
+        "rig_adapter": "engine_head",
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b",
+          "magnet_c",
+          "magnet_d"
+        ],
+        "hanger": {
+          "kind": "rim",
+          "above": 2.6,
+          "reel": 1.4,
+          "pivot": [
+            0.0,
+            0.02,
+            0.0
+          ]
+        },
+        "spreader_points": [
+          [
+            -0.22,
+            0,
+            -0.09
+          ],
+          [
+            0.22,
+            0,
+            -0.09
+          ],
+          [
+            -0.22,
+            0,
+            0.09
+          ],
+          [
+            0.22,
+            0,
+            0.09
+          ]
+        ],
+        "sweep_rig": true,
+        "rack_contacts": [],
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "magnetic_points": {
+          "land_1": [
+            -0.22,
+            -0.88,
+            0.09
+          ],
+          "land_2": [
+            0.22,
+            -0.88,
+            0.09
+          ],
+          "land_3": [
+            -0.22,
+            -0.88,
+            -0.09
+          ],
+          "land_4": [
+            0.22,
+            -0.88,
+            -0.09
+          ]
+        },
+        "handle_points": {
+          "land_1": [
+            0.269452,
+            -0.095,
+            -0.403263
+          ],
+          "land_2": [
+            -0.403263,
+            -0.095,
+            -0.269452
+          ],
+          "land_3": [
+            -0.269452,
+            -0.095,
+            0.403263
+          ],
+          "land_4": [
+            0.403263,
+            -0.095,
+            0.269452
+          ]
+        },
+        "rig_clearance": 1.7,
+        "owner": "booster_chamber_1",
+        "slot": "",
+        "source_support": "chamber_bed_over_1",
+        "receiver_support": "service_bed",
+        "source_equipment": "engine_head",
+        "receiver_equipment": "engine_bed",
+        "secured": {
+          "milestone": ""
+        },
+        "up_y": 10,
+        "source_pose": {
+          "position": [
+            3.0,
+            1.18,
+            2.05
+          ],
+          "rotation_degrees": [
+            180,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            1.6,
+            2.44,
+            18.5
+          ],
+          "rotation_degrees": [
+            180,
+            0,
+            0
+          ]
+        },
+        "route_positions": [
+          [
+            3.0,
+            1.18,
+            2.05
+          ],
+          [
+            3.0,
+            2.18,
+            2.05
+          ],
+          [
+            3.0,
+            10.0,
+            2.05
+          ],
+          [
+            3.0,
+            10.0,
+            18.5
+          ],
+          [
+            1.6,
+            10.0,
+            18.5
+          ],
+          [
+            1.6,
+            3.14,
+            18.5
+          ],
+          [
+            1.6,
+            2.64,
+            18.5
+          ],
+          [
+            1.6,
+            2.44,
+            18.5
+          ]
+        ]
+      },
+      "joined_1": {
+        "payload": "assembly",
+        "title": "Booster chamber",
+        "load_uid": "booster_chamber_1",
+        "support": "crane_rigging",
+        "rig_adapter": "engine_head",
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b",
+          "magnet_c",
+          "magnet_d"
+        ],
+        "hanger": {
+          "kind": "rim",
+          "above": 2.6,
+          "reel": 1.4,
+          "pivot": [
+            0.0,
+            0.02,
+            0.0
+          ]
+        },
+        "spreader_points": [
+          [
+            -0.22,
+            0,
+            -0.09
+          ],
+          [
+            0.22,
+            0,
+            -0.09
+          ],
+          [
+            -0.22,
+            0,
+            0.09
+          ],
+          [
+            0.22,
+            0,
+            0.09
+          ]
+        ],
+        "sweep_rig": true,
+        "rack_contacts": [],
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "magnetic_points": {
+          "land_1": [
+            -0.22,
+            -0.88,
+            0.09
+          ],
+          "land_2": [
+            0.22,
+            -0.88,
+            0.09
+          ],
+          "land_3": [
+            -0.22,
+            -0.88,
+            -0.09
+          ],
+          "land_4": [
+            0.22,
+            -0.88,
+            -0.09
+          ]
+        },
+        "handle_points": {
+          "land_1": [
+            0.269452,
+            -0.095,
+            -0.403263
+          ],
+          "land_2": [
+            -0.403263,
+            -0.095,
+            -0.269452
+          ],
+          "land_3": [
+            -0.269452,
+            -0.095,
+            0.403263
+          ],
+          "land_4": [
+            0.403263,
+            -0.095,
+            0.269452
+          ]
+        },
+        "rig_clearance": 1.7,
+        "owner": "booster_engine_1",
+        "slot": "chamber",
+        "source_support": "service_bed",
+        "source_equipment": "engine_bed",
+        "receiver_equipment": "engine_cart",
+        "receiver_place": "engine_cart",
+        "secured": {
+          "milestone": "bolted",
+          "after": "sealed_ports"
+        },
+        "up_y": 3.8,
+        "source_pose": {
+          "position": [
+            1.6,
+            2.44,
+            18.5
+          ],
+          "rotation_degrees": [
+            180,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -0.65,
+            2.28,
+            18.5
+          ],
+          "rotation_degrees": [
+            180,
+            0,
+            0
+          ]
+        },
+        "route_positions": [
+          [
+            1.6,
+            2.44,
+            18.5
+          ],
+          [
+            1.6,
+            2.84,
+            18.5
+          ],
+          [
+            1.6,
+            3.8,
+            18.5
+          ],
+          [
+            -0.65,
+            3.8,
+            18.5
+          ],
+          [
+            -0.65,
+            2.98,
+            18.5
+          ],
+          [
+            -0.65,
+            2.48,
+            18.5
+          ],
+          [
+            -0.65,
+            2.28,
+            18.5
+          ]
+        ]
+      },
+      "neck_foot": {
+        "title": "Neck foot",
+        "payload": "assembly",
+        "load_uid": "chest_foot",
+        "owner": "chest_base",
+        "slot": "chest_foot",
+        "source_support": "chest_foot_bed",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "neck_foot_set"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "strap_left": [
+            -0.25,
+            0,
+            0
+          ],
+          "strap_right": [
+            0.25,
+            0,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -8.2,
+            1.0925,
+            19.685
+          ],
+          "rotation_degrees": [
+            180,
+            90,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -7.4,
+            2.3125,
+            11.2
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.3
+        },
+        "route_positions": [
+          [
+            -8.2,
+            1.0925,
+            19.685
+          ],
+          [
+            -8.2,
+            1.9925,
+            19.685
+          ],
+          [
+            -8.2,
+            2.8925,
+            19.685
+          ],
+          [
+            -8.2,
+            5.0,
+            19.685
+          ],
+          [
+            -7.4,
+            5.0,
+            11.2
+          ],
+          [
+            -7.4,
+            2.6125,
+            11.2
+          ],
+          [
+            -7.4,
+            2.3125,
+            11.2
+          ]
+        ],
+        "route_rotations": [
+          [
+            180,
+            90,
+            0
+          ],
+          [
+            180,
+            90,
+            0
+          ],
+          [
+            0,
+            90,
+            0
+          ],
+          [
+            0,
+            90,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        "source_equipment": "chest_trestles",
+        "level_contact": {
+          "lift": 0,
+          "seat": 0.3,
+          "rests": []
+        },
+        "rig_adapter": "chest_trestles",
+        "handle_points": {
+          "strap_left": [
+            -0.48,
+            0.03,
+            0
+          ],
+          "strap_right": [
+            0.48,
+            0.03,
+            0
+          ]
+        },
+        "spreader_points": [
+          [
+            -0.25,
+            0,
+            0
+          ],
+          [
+            0.25,
+            0,
+            0
+          ]
+        ]
+      },
+      "neck_on": {
+        "title": "Neck",
+        "payload": "assembly",
+        "load_uid": "chest_neck",
+        "owner": "chest_base",
+        "slot": "chest_neck",
+        "source_support": "chest_neck_bed",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "neck_on_set"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "neck_rear": [
+            0,
+            0.4835,
+            0.555
+          ],
+          "neck_front": [
+            0,
+            0.5345,
+            -0.33
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -5.5,
+            1.0,
+            19.6
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -7.4,
+            2.4495,
+            10.4
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.6
+        },
+        "route_positions": [
+          [
+            -5.5,
+            1.0,
+            19.6
+          ],
+          [
+            -5.5,
+            5.0,
+            19.6
+          ],
+          [
+            -7.4,
+            5.0,
+            10.4
+          ],
+          [
+            -7.4,
+            3.0495,
+            10.4
+          ],
+          [
+            -7.4,
+            2.4495,
+            10.4
+          ]
+        ],
+        "source_equipment": "chest_trestles"
+      },
       "socket_rim": {
         "title": "Rim",
         "payload": "assembly",
@@ -14266,9 +16324,9 @@
         },
         "receiver_pose": {
           "position": [
-            -4.299545,
+            -5.499545,
             1.071939,
-            19.75
+            19.685000000000002
           ],
           "rotation_degrees": [
             0,
@@ -14296,19 +16354,19 @@
             24.12
           ],
           [
-            -4.299545,
+            -5.499545,
             5.0,
-            19.75
+            19.685
           ],
           [
-            -4.299545,
+            -5.499545,
             1.571939,
-            19.75
+            19.685
           ],
           [
-            -4.299545,
+            -5.499545,
             1.071939,
-            19.75
+            19.685
           ]
         ]
       }
@@ -14345,6 +16403,12 @@
       "post_2",
       "post_3",
       "post_4",
+      "top_plate",
+      "neck_flange",
+      "neck_spoke",
+      "neck_nest",
+      "neck_foot",
+      "neck_on",
       "socket_rim"
     ]
   },
@@ -16166,6 +18230,20 @@
           "cx": 10.175
         },
         {
+          "id": "cockpit",
+          "n": 4,
+          "title": "Cockpit",
+          "codes": "CH",
+          "colour": "#b39a56",
+          "width": 2.85,
+          "x0": -3.4,
+          "x1": -0.55,
+          "z0": -21.05,
+          "z1": -8.25,
+          "cx": -1.975,
+          "sign_z": -8.63
+        },
+        {
           "id": "leg_drives",
           "n": 1,
           "title": "Leg drives",
@@ -16274,14 +18352,6 @@
           "z1": -1.05
         },
         {
-          "id": "hip_2_back",
-          "x0": -3.4,
-          "x1": -0.55,
-          "z0": -8.85,
-          "z1": -8.25,
-          "spine": "z0"
-        },
-        {
           "id": "divider_3",
           "x0": -0.55,
           "x1": 0.65,
@@ -16309,6 +18379,32 @@
           "z0": -8.85,
           "z1": -1.05,
           "spine": "x1"
+        },
+        {
+          "id": "cockpit_west",
+          "x0": -4.0,
+          "x1": -3.4,
+          "z0": -21.65,
+          "z1": -8.85,
+          "spine": "x0",
+          "joins": "z1"
+        },
+        {
+          "id": "cockpit_east",
+          "x0": -0.55,
+          "x1": 0.05,
+          "z0": -21.65,
+          "z1": -8.85,
+          "spine": "x1",
+          "joins": "z1"
+        },
+        {
+          "id": "cockpit_back",
+          "x0": -3.4,
+          "x1": -0.55,
+          "z0": -21.65,
+          "z1": -21.05,
+          "spine": "z0"
         },
         {
           "id": "leg_drives_west",
@@ -17314,32 +19410,27 @@
           "x1": 0.05,
           "z0": -8.25,
           "z1": -7.45,
-          "facing": "west",
-          "left_end": true
+          "facing": "west"
         },
         {
           "section": "hip_2",
-          "face": "back",
+          "face": "east",
           "type": "L",
           "families": [
             "PV-521-L",
             "PV-510-L"
           ],
           "label": null,
-          "x0": -2.25,
-          "x1": -0.65,
-          "z0": -8.85,
+          "x0": -0.55,
+          "x1": 0.05,
+          "z0": -9.85,
           "z1": -8.25,
-          "facing": "south",
+          "facing": "west",
           "open_top": true,
           "levels": [
             0.21,
             1.3
-          ],
-          "left_end": true,
-          "right_end": true,
-          "return_left": 1.15,
-          "return_right": 0.1
+          ]
         },
         {
           "section": "hip_2",
@@ -17359,8 +19450,7 @@
           "levels": [
             0.21,
             1.3
-          ],
-          "right_end": true
+          ]
         },
         {
           "section": "hip_2",
@@ -17972,6 +20062,595 @@
           "z0": -7.45,
           "z1": -5.85,
           "facing": "west"
+        },
+        {
+          "section": "cockpit",
+          "face": "west",
+          "type": "h",
+          "label": null,
+          "families": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "CH-700-R",
+            "CH-700-L",
+            "CH-718-A"
+          ],
+          "x0": -4.0,
+          "x1": -3.4,
+          "z0": -9.05,
+          "z1": -8.25,
+          "facing": "east"
+        },
+        {
+          "section": "cockpit",
+          "face": "west",
+          "type": "h",
+          "label": null,
+          "families": [
+            "CH-719",
+            "CH-720",
+            "CH-717",
+            "CH-721",
+            "CH-722",
+            "CH-723",
+            "CH-724",
+            "CH-725",
+            "CH-726",
+            "CH-727",
+            "CH-728",
+            "CH-713",
+            "CH-714",
+            "CH-712",
+            "CH-711",
+            "CH-710",
+            "CH-703",
+            "CH-704",
+            "CH-705",
+            "CH-706",
+            "CH-709",
+            "CH-740",
+            "CH-743",
+            "CH-741",
+            "CH-742",
+            "CH-744",
+            "CH-746",
+            "CH-745",
+            "CH-747",
+            "CH-748",
+            "CH-730",
+            "CH-733",
+            "CH-749-A",
+            "CH-749-B",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "CH-771",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "x0": -4.0,
+          "x1": -3.4,
+          "z0": -9.85,
+          "z1": -9.05,
+          "facing": "east"
+        },
+        {
+          "section": "cockpit",
+          "face": "west",
+          "type": "h",
+          "label": null,
+          "families": [
+            "CH-790",
+            "CH-791",
+            "CH-792",
+            "CH-789",
+            "CH-795",
+            "CH-793",
+            "CH-794",
+            "CH-782",
+            "CH-784",
+            "CH-787",
+            "CH-788",
+            "CH-785",
+            "CH-796",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "x0": -4.0,
+          "x1": -3.4,
+          "z0": -10.65,
+          "z1": -9.85,
+          "facing": "east"
+        },
+        {
+          "section": "cockpit",
+          "face": "west",
+          "type": "m",
+          "label": null,
+          "families": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "CH-729",
+            "CH-702-R",
+            "CH-702-L",
+            "CH-738",
+            null,
+            null,
+            "CH-783",
+            "CH-786",
+            null,
+            null,
+            null,
+            "CH-707"
+          ],
+          "x0": -4.0,
+          "x1": -3.4,
+          "z0": -11.45,
+          "z1": -10.65,
+          "facing": "east"
+        },
+        {
+          "section": "cockpit",
+          "face": "west",
+          "type": "w",
+          "label": null,
+          "families": [
+            "CH-735",
+            "CH-737",
+            "CH-739",
+            "CH-731",
+            "CH-781",
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "x0": -4.0,
+          "x1": -3.4,
+          "z0": -12.25,
+          "z1": -11.45,
+          "facing": "east"
+        },
+        {
+          "section": "cockpit",
+          "face": "west",
+          "type": "w",
+          "label": null,
+          "families": [
+            "CH-797",
+            null,
+            null,
+            null,
+            null,
+            "CH-715",
+            "CH-716",
+            "CH-701",
+            "CH-708",
+            "CH-734"
+          ],
+          "x0": -4.0,
+          "x1": -3.4,
+          "z0": -13.05,
+          "z1": -12.25,
+          "facing": "east"
+        },
+        {
+          "section": "cockpit",
+          "face": "west",
+          "type": "f",
+          "label": null,
+          "families": [
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "x0": -4.0,
+          "x1": -3.4,
+          "z0": -13.85,
+          "z1": -13.05,
+          "facing": "east"
+        },
+        {
+          "section": "cockpit",
+          "face": "west",
+          "type": "f",
+          "label": null,
+          "families": [
+            null,
+            null,
+            null,
+            null,
+            "CH-798"
+          ],
+          "x0": -4.0,
+          "x1": -3.4,
+          "z0": -14.65,
+          "z1": -13.85,
+          "facing": "east"
+        },
+        {
+          "section": "cockpit",
+          "face": "west",
+          "type": "g",
+          "label": null,
+          "families": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "x0": -4.0,
+          "x1": -3.4,
+          "z0": -15.45,
+          "z1": -14.65,
+          "facing": "east"
+        },
+        {
+          "section": "cockpit",
+          "face": "west",
+          "type": "g",
+          "label": null,
+          "families": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "x0": -4.0,
+          "x1": -3.4,
+          "z0": -16.25,
+          "z1": -15.45,
+          "facing": "east"
+        },
+        {
+          "section": "cockpit",
+          "face": "west",
+          "type": "g",
+          "label": null,
+          "families": [
+            null,
+            "CH-732",
+            "CH-736",
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "x0": -4.0,
+          "x1": -3.4,
+          "z0": -17.05,
+          "z1": -16.25,
+          "facing": "east"
+        },
+        {
+          "section": "cockpit",
+          "face": "west",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": -4.0,
+          "x1": -3.4,
+          "z0": -18.65,
+          "z1": -17.05,
+          "facing": "east"
+        },
+        {
+          "section": "cockpit",
+          "face": "west",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": -4.0,
+          "x1": -3.4,
+          "z0": -20.25,
+          "z1": -18.65,
+          "facing": "east"
+        },
+        {
+          "section": "cockpit",
+          "face": "west",
+          "type": "s",
+          "label": null,
+          "families": [
+            null,
+            null,
+            null
+          ],
+          "x0": -4.0,
+          "x1": -3.4,
+          "z0": -21.05,
+          "z1": -20.25,
+          "facing": "east",
+          "right_end": true
+        },
+        {
+          "section": "cockpit",
+          "face": "east",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": -0.55,
+          "x1": 0.05,
+          "z0": -11.45,
+          "z1": -9.85,
+          "facing": "west",
+          "receives": "pedal_plate"
+        },
+        {
+          "section": "cockpit",
+          "face": "east",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": -0.55,
+          "x1": 0.05,
+          "z0": -13.05,
+          "z1": -11.45,
+          "facing": "west"
+        },
+        {
+          "section": "cockpit",
+          "face": "east",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": -0.55,
+          "x1": 0.05,
+          "z0": -14.65,
+          "z1": -13.05,
+          "facing": "west"
+        },
+        {
+          "section": "cockpit",
+          "face": "east",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": -0.55,
+          "x1": 0.05,
+          "z0": -16.25,
+          "z1": -14.65,
+          "facing": "west"
+        },
+        {
+          "section": "cockpit",
+          "face": "east",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": -0.55,
+          "x1": 0.05,
+          "z0": -17.85,
+          "z1": -16.25,
+          "facing": "west"
+        },
+        {
+          "section": "cockpit",
+          "face": "east",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": -0.55,
+          "x1": 0.05,
+          "z0": -19.45,
+          "z1": -17.85,
+          "facing": "west"
+        },
+        {
+          "section": "cockpit",
+          "face": "east",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": -0.55,
+          "x1": 0.05,
+          "z0": -21.05,
+          "z1": -19.45,
+          "facing": "west",
+          "left_end": true
+        },
+        {
+          "section": "cockpit",
+          "face": "back",
+          "type": "L",
+          "label": null,
+          "families": [
+            null,
+            null
+          ],
+          "x0": -3.175,
+          "x1": -1.575,
+          "z0": -21.65,
+          "z1": -21.05,
+          "facing": "south",
+          "left_end": true,
+          "return_left": 0.225
+        },
+        {
+          "section": "cockpit",
+          "face": "back",
+          "type": "s",
+          "label": null,
+          "families": [
+            null,
+            null,
+            null
+          ],
+          "x0": -1.575,
+          "x1": -0.775,
+          "z0": -21.65,
+          "z1": -21.05,
+          "facing": "south",
+          "right_end": true,
+          "return_right": 0.225
         },
         {
           "section": "leg_drives",
@@ -19489,8 +22168,8 @@
             null,
             null,
             "CH-807",
-            "CH-817",
-            "CH-809"
+            null,
+            null
           ],
           "x0": 3.5,
           "x1": 4.1,
@@ -19509,10 +22188,10 @@
             null,
             null,
             null,
+            "CH-809",
             null,
             null,
-            null,
-            null,
+            "CH-817",
             null
           ],
           "x0": 3.5,
@@ -20088,11 +22767,11 @@
             null,
             null,
             null,
-            null,
-            null,
-            null,
-            null,
-            null,
+            "R-20",
+            "OR-008",
+            "OR-020",
+            "P-03020",
+            "D-06030",
             null,
             null,
             null,
@@ -20862,7 +23541,7 @@
           "families": [
             null,
             "OR-552",
-            null
+            "BP-232"
           ],
           "x0": 16.25,
           "x1": 16.85,
@@ -20898,8 +23577,8 @@
             "BP-189",
             null,
             null,
-            null,
-            null
+            "BP-235",
+            "BP-239"
           ],
           "x0": 19.7,
           "x1": 20.3,
@@ -20926,11 +23605,11 @@
             null,
             "OR-038",
             "R-80",
-            null,
-            null,
-            null,
-            null,
-            null,
+            "BP-240",
+            "OR-028",
+            "OR-066",
+            "OR-080",
+            "H-16055",
             null,
             null,
             null,
@@ -21015,7 +23694,7 @@
           "label": null,
           "families": [
             "BP-210",
-            null
+            "BP-227"
           ],
           "x0": 19.7,
           "x1": 20.3,
@@ -21030,7 +23709,7 @@
           "label": null,
           "families": [
             null,
-            null
+            "BP-214"
           ],
           "x0": 19.7,
           "x1": 20.3,
@@ -21041,15 +23720,16 @@
         {
           "section": "booster_engines",
           "face": "east",
-          "type": "L",
+          "type": "s",
           "label": null,
           "families": [
-            null,
+            "BP-237",
+            "BP-238",
             null
           ],
           "x0": 19.7,
           "x1": 20.3,
-          "z0": -19.45,
+          "z0": -18.65,
           "z1": -17.85,
           "facing": "west"
         },
@@ -21064,8 +23744,24 @@
           ],
           "x0": 19.7,
           "x1": 20.3,
+          "z0": -20.25,
+          "z1": -18.65,
+          "facing": "west"
+        },
+        {
+          "section": "booster_engines",
+          "face": "east",
+          "type": "s",
+          "label": null,
+          "families": [
+            null,
+            null,
+            null
+          ],
+          "x0": 19.7,
+          "x1": 20.3,
           "z0": -21.05,
-          "z1": -19.45,
+          "z1": -20.25,
           "facing": "west",
           "left_end": true
         },
@@ -21075,14 +23771,14 @@
           "type": "m",
           "label": null,
           "families": [
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
+            "BP-236",
+            "BP-221",
+            "BP-228",
+            "BP-241",
+            "BP-229",
+            "BP-230",
+            "BP-233",
+            "BP-234",
             "BP-204",
             "BP-207",
             "BP-215",
@@ -21090,12 +23786,12 @@
             "BP-216",
             "BP-218",
             "BP-222",
-            null,
-            null,
-            null,
-            null,
-            null,
-            null,
+            "BP-219",
+            "BP-223",
+            "BP-225",
+            "BP-224",
+            "BP-220",
+            "BP-226",
             "BP-205",
             "BP-206"
           ],
@@ -21925,7 +24621,7 @@
           -90
         ],
         "CH-371": [
-          -90,
+          0,
           0,
           -90
         ],
@@ -22144,17 +24840,87 @@
           0,
           0
         ],
+        "CH-735": [
+          -15,
+          90,
+          0
+        ],
+        "CH-737": [
+          0,
+          0,
+          0
+        ],
+        "CH-739": [
+          0,
+          0,
+          0
+        ],
+        "CH-731": [
+          0,
+          0,
+          0
+        ],
+        "CH-781": [
+          0,
+          0,
+          -90
+        ],
+        "CH-797": [
+          0,
+          0,
+          -90
+        ],
+        "CH-715": [
+          -15,
+          90,
+          0
+        ],
+        "CH-716": [
+          -90,
+          0,
+          -90
+        ],
+        "CH-701": [
+          -90,
+          0,
+          -90
+        ],
+        "CH-708": [
+          0,
+          0,
+          0
+        ],
+        "CH-734": [
+          -90,
+          0,
+          -90
+        ],
+        "CH-798": [
+          0,
+          0,
+          -90
+        ],
+        "CH-732": [
+          0,
+          -90,
+          0
+        ],
+        "CH-736": [
+          0,
+          -90,
+          0
+        ],
         "CH-807": [
           0,
           0,
           0
         ],
-        "CH-817": [
+        "CH-809": [
           0,
           0,
           0
         ],
-        "CH-809": [
+        "CH-817": [
           0,
           0,
           0
@@ -22454,10 +25220,35 @@
           0,
           0
         ],
+        "BP-227": [
+          0,
+          -90,
+          -90
+        ],
         "OR-552": [
           -45.0,
           180.0,
           180.0
+        ],
+        "BP-232": [
+          -90,
+          0,
+          -90
+        ],
+        "BP-237": [
+          0,
+          0,
+          0
+        ],
+        "BP-238": [
+          0,
+          0,
+          0
+        ],
+        "BP-214": [
+          -90,
+          0,
+          -90
         ]
       },
       "hall": {
@@ -22746,6 +25537,15 @@
       ],
       "deep": [
         {
+          "aisle": "hip_2",
+          "x0": -4.0,
+          "x1": 0.05,
+          "z0": -21.65,
+          "z1": -8.85,
+          "roof": 3.4,
+          "walls": []
+        },
+        {
           "aisle": "foot_1",
           "x0": 8.15,
           "x1": 12.2,
@@ -22772,9 +25572,7 @@
           "z0": -21.65,
           "z1": -8.85,
           "roof": 3.4,
-          "walls": [
-            "west"
-          ]
+          "walls": []
         },
         {
           "aisle": "limbs_torso",
@@ -22783,9 +25581,7 @@
           "z0": -21.65,
           "z1": -8.85,
           "roof": 3.4,
-          "walls": [
-            "east"
-          ]
+          "walls": []
         },
         {
           "aisle": "head",
@@ -23135,6 +25931,7 @@
           "hip_1",
           "foot_2",
           "foot_1",
+          "cockpit",
           "leg_drives",
           "core_works",
           "core_shell",
@@ -23630,7 +26427,10 @@
         "forward": {
           "PV-205": 0.135,
           "PV-502": 0.06,
-          "BP-151": -0.095
+          "BP-151": -0.095,
+          "CH-807": 0.04,
+          "CH-817": 0.06,
+          "CH-809": 0.028
         }
       },
       "fasteners": {
@@ -23955,7 +26755,7 @@
           },
           {
             "size": "small",
-            "family": "H-06012",
+            "family": "D-12040",
             "x": 0.21825,
             "y": 1.505,
             "w": 0.1365,
@@ -23963,7 +26763,7 @@
           },
           {
             "size": "small",
-            "family": "G-01",
+            "family": "H-06025",
             "x": 0.36375,
             "y": 1.505,
             "w": 0.1365,
@@ -23971,7 +26771,7 @@
           },
           {
             "size": "small",
-            "family": null,
+            "family": "D-08030",
             "x": 0.50925,
             "y": 1.505,
             "w": 0.1365,
@@ -23979,7 +26779,7 @@
           },
           {
             "size": "small",
-            "family": null,
+            "family": "H-08020",
             "x": -0.50925,
             "y": 1.575,
             "w": 0.1365,
@@ -23987,7 +26787,7 @@
           },
           {
             "size": "small",
-            "family": null,
+            "family": "H-06012",
             "x": -0.36375,
             "y": 1.575,
             "w": 0.1365,
@@ -23995,7 +26795,7 @@
           },
           {
             "size": "small",
-            "family": null,
+            "family": "G-01",
             "x": -0.21825,
             "y": 1.575,
             "w": 0.1365,
@@ -24003,7 +26803,7 @@
           },
           {
             "size": "small",
-            "family": null,
+            "family": "H-08035",
             "x": -0.07275,
             "y": 1.575,
             "w": 0.1365,
@@ -26324,6 +29124,9 @@
           "bearers": [
             -0.132,
             0.132
+          ],
+          "trips": [
+            "neck_spoke"
           ]
         },
         {
@@ -26605,6 +29408,9 @@
           "bearers": [
             -0.42,
             0.42
+          ],
+          "trips": [
+            "top_plate"
           ]
         },
         {
@@ -26664,6 +29470,9 @@
           "bearers": [
             -0.3,
             0.3
+          ],
+          "trips": [
+            "neck_flange"
           ]
         },
         {
@@ -27163,104 +29972,150 @@
       ]
     },
     "chest_trestles": {
-      "trestles": [
-        [
-          -12.04,
-          24.3
+      "builds": {
+        "chest_gear": {
+          "bed": "chest_gear_floor",
+          "at": [
+            -5.5,
+            0,
+            19.6
+          ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
+          "name": "trestles"
+        },
+        "chest_nest": {
+          "bed": "chest_nest_bed",
+          "at": [
+            -8.2,
+            1.0,
+            19.6
+          ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
+          "name": "neck nest"
+        },
+        "chest_neck": {
+          "bed": "chest_neck_bed",
+          "at": [
+            -5.5,
+            1.0,
+            19.6
+          ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
+          "name": "neck box"
+        },
+        "chest_foot": {
+          "bed": "chest_foot_bed",
+          "at": [
+            -8.2,
+            1.0925,
+            19.685
+          ],
+          "turn": [
+            180,
+            90,
+            0
+          ],
+          "name": "neck foot"
+        }
+      },
+      "stock": {
+        "id": "chest_gear",
+        "bounds": [
+          24.0,
+          26.8,
+          11.54,
+          12.54
         ],
-        [
-          -12.04,
-          25.0
+        "turn": -90,
+        "places": [
+          {
+            "kind": "wg-11",
+            "facing": "back",
+            "bed": "floor",
+            "turn": [
+              0,
+              90,
+              0
+            ],
+            "size": [
+              0.6,
+              1.0,
+              1.0
+            ],
+            "stock": [
+              [
+                24.3,
+                0,
+                12.04
+              ],
+              [
+                24.94,
+                0,
+                12.04
+              ],
+              [
+                25.58,
+                0,
+                12.04
+              ],
+              [
+                26.22,
+                0,
+                12.04
+              ]
+            ]
+          },
+          {
+            "kind": "wg-10",
+            "facing": "back",
+            "bed": "floor",
+            "turn": [
+              0,
+              0,
+              0
+            ],
+            "size": [
+              0.1,
+              0.2,
+              0.16
+            ],
+            "stock": [
+              [
+                26.59,
+                0.08,
+                11.76
+              ],
+              [
+                26.59,
+                0.08,
+                11.94
+              ],
+              [
+                26.59,
+                0.08,
+                12.12
+              ],
+              [
+                26.59,
+                0.08,
+                12.3
+              ]
+            ]
+          }
         ]
-      ],
-      "solids": [
-        [
-          -0.5,
-          0.5,
-          0.88,
-          1.0,
-          -0.05,
-          0.05
-        ],
-        [
-          -0.29,
-          0.29,
-          0.33,
-          0.45,
-          -0.05,
-          0.05
-        ],
-        [
-          0.29,
-          0.37,
-          0.02,
-          0.88,
-          -0.04,
-          0.04
-        ],
-        [
-          -0.37,
-          -0.29,
-          0.02,
-          0.88,
-          -0.04,
-          0.04
-        ],
-        [
-          0.28,
-          0.38,
-          0,
-          0.11,
-          -0.3,
-          0.3
-        ],
-        [
-          -0.38,
-          -0.28,
-          0,
-          0.11,
-          -0.3,
-          0.3
-        ]
-      ],
-      "timbers": [
-        [
-          -12.29,
-          1.0,
-          24.65
-        ],
-        [
-          -11.79,
-          1.0,
-          24.65
-        ]
-      ],
-      "shoes": [
-        [
-          -12.21,
-          0.45,
-          24.3,
-          0
-        ],
-        [
-          -11.87,
-          0.45,
-          24.3,
-          180
-        ],
-        [
-          -12.21,
-          0.45,
-          25.0,
-          0
-        ],
-        [
-          -11.87,
-          0.45,
-          25.0,
-          180
-        ]
-      ]
+      }
     },
     "orientation": {
       "annex": {
@@ -28227,7 +31082,7 @@
         90
       ],
       "hook": [
-        0.4,
+        0.395,
         2.75
       ],
       "reach": 1.55,
@@ -28799,6 +31654,61 @@
           ],
           "kg": 190.0
         },
+        "ch-351": {
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "eyes": [
+            [
+              0,
+              0.22,
+              -0.192
+            ],
+            [
+              0,
+              0.22,
+              0.192
+            ]
+          ],
+          "kg": 78.0
+        },
+        "ch-352": {
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "eyes": [
+            [
+              0,
+              0.22,
+              0
+            ]
+          ],
+          "kg": 49.0
+        },
+        "ch-353": {
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "eyes": [
+            [
+              -0.192,
+              0.02,
+              0
+            ],
+            [
+              0.192,
+              0.02,
+              0
+            ]
+          ],
+          "kg": 40.0
+        },
         "ch-363": {
           "normal": [
             0,
@@ -28979,7 +31889,9 @@
           0.39,
           2.13,
           2.55
-        ],
+        ]
+      ],
+      "rests": [
         [
           -3.14,
           -0.39,
@@ -29065,6 +31977,11 @@
           0.23
         ]
       ],
+      "mallet": [
+        0.53,
+        0.29,
+        0.4
+      ],
       "pads": [
         [
           -0.555,
@@ -29147,6 +32064,203 @@
           0.158,
           0.24200000000000002
         ]
+      ]
+    },
+    "engine_hand_rack": {
+      "origin": [
+        -13.4,
+        0,
+        31.33
+      ],
+      "turn": 90,
+      "front": 0.34,
+      "solids": [
+        [
+          -2.49,
+          2.49,
+          0,
+          1.72,
+          -0.34,
+          0.34
+        ],
+        [
+          2.46,
+          2.67,
+          0.775,
+          0.825,
+          -0.32,
+          -0.26
+        ],
+        [
+          2.46,
+          2.67,
+          1.245,
+          1.295,
+          -0.32,
+          -0.26
+        ],
+        [
+          2.666,
+          2.68,
+          0.755,
+          0.845,
+          -0.447,
+          0.247
+        ],
+        [
+          2.666,
+          2.68,
+          1.225,
+          1.315,
+          -0.447,
+          0.247
+        ]
+      ],
+      "places": [
+        {
+          "kind": "bp-208",
+          "number": "BP-208",
+          "seats": [
+            {
+              "at": [
+                -1.715,
+                1.4027,
+                0.048
+              ],
+              "turn": [
+                180,
+                0,
+                0
+              ]
+            },
+            {
+              "at": [
+                -1.715,
+                0.7127,
+                0.048
+              ],
+              "turn": [
+                180,
+                0,
+                0
+              ]
+            }
+          ],
+          "size": [
+            1.264,
+            0.505,
+            0.171
+          ],
+          "card": [
+            -1.715,
+            1.05,
+            0.222
+          ]
+        },
+        {
+          "kind": "bp-209",
+          "number": "BP-209",
+          "seats": [
+            {
+              "at": [
+                -0.315,
+                1.4027,
+                0.057
+              ],
+              "turn": [
+                180,
+                0,
+                0
+              ]
+            },
+            {
+              "at": [
+                -0.315,
+                0.7127,
+                0.057
+              ],
+              "turn": [
+                180,
+                0,
+                0
+              ]
+            }
+          ],
+          "size": [
+            1.281,
+            0.505,
+            0.29
+          ],
+          "card": [
+            -0.315,
+            1.05,
+            0.222
+          ]
+        },
+        {
+          "kind": "bp-231",
+          "number": "BP-231",
+          "seats": [
+            {
+              "at": [
+                0.9218,
+                2.0826,
+                0.119
+              ],
+              "turn": [
+                180,
+                -30,
+                0
+              ]
+            },
+            {
+              "at": [
+                1.9218,
+                2.0826,
+                0.119
+              ],
+              "turn": [
+                180,
+                -30,
+                0
+              ]
+            },
+            {
+              "at": [
+                0.9218,
+                1.3926,
+                0.119
+              ],
+              "turn": [
+                180,
+                -30,
+                0
+              ]
+            },
+            {
+              "at": [
+                1.9218,
+                1.3926,
+                0.119
+              ],
+              "turn": [
+                180,
+                -30,
+                0
+              ]
+            }
+          ],
+          "size": [
+            0.88,
+            0.57,
+            0.452
+          ],
+          "card": [
+            0.95,
+            1.05,
+            0.222
+          ]
+        }
       ]
     },
     "mobile_platform": {
@@ -30802,23 +33916,7 @@
         "solid": true
       },
       {
-        "id": "wall_z-9_2",
-        "parent": "",
-        "position": [
-          -1.975,
-          12.5,
-          -9.0
-        ],
-        "size": [
-          4.05,
-          25,
-          0.3000000000000007
-        ],
-        "material": "wall",
-        "solid": true
-      },
-      {
-        "id": "wall_z-9_5",
+        "id": "wall_z-9_6",
         "parent": "",
         "position": [
           14.225,
@@ -30834,7 +33932,7 @@
         "solid": true
       },
       {
-        "id": "wall_z-9_6",
+        "id": "wall_z-9_7",
         "parent": "",
         "position": [
           23.075000000000003,
@@ -30949,32 +34047,16 @@
         "id": "floor_limbs_torso",
         "parent": "",
         "position": [
-          -5.874750000000001,
+          -6.025,
           -0.15,
           -15.475
         ],
         "size": [
-          4.3495,
+          4.049,
           0.3,
           12.95
         ],
         "material": "floor",
-        "solid": true
-      },
-      {
-        "id": "wall_limbs_torso_east",
-        "parent": "",
-        "position": [
-          -3.85,
-          1.8,
-          -15.55
-        ],
-        "size": [
-          0.2999999999999998,
-          3.6,
-          12.799999999999999
-        ],
-        "material": "wall",
         "solid": true
       },
       {
@@ -31010,6 +34092,70 @@
         "solid": true
       },
       {
+        "id": "wall_z-9_over_hip_2",
+        "parent": "",
+        "position": [
+          -1.9749999999999999,
+          14.2,
+          -9.0
+        ],
+        "size": [
+          4.0489999999999995,
+          21.6,
+          0.29799999999999827
+        ],
+        "material": "wall",
+        "solid": true
+      },
+      {
+        "id": "floor_hip_2",
+        "parent": "",
+        "position": [
+          -1.9749999999999999,
+          -0.15,
+          -15.475
+        ],
+        "size": [
+          4.0489999999999995,
+          0.3,
+          12.95
+        ],
+        "material": "floor",
+        "solid": true
+      },
+      {
+        "id": "wall_hip_2_back",
+        "parent": "",
+        "position": [
+          -1.9749999999999999,
+          1.8,
+          -21.799999999999997
+        ],
+        "size": [
+          4.0489999999999995,
+          3.6,
+          0.3000000000000007
+        ],
+        "material": "wall",
+        "solid": true
+      },
+      {
+        "id": "roof_hip_2",
+        "parent": "",
+        "position": [
+          -1.9749999999999999,
+          3.5,
+          -15.399999999999999
+        ],
+        "size": [
+          4.0489999999999995,
+          0.20000000000000018,
+          12.499999999999998
+        ],
+        "material": "dark",
+        "solid": true
+      },
+      {
         "id": "wall_z-9_over_hip_1",
         "parent": "",
         "position": [
@@ -31029,32 +34175,16 @@
         "id": "floor_hip_1",
         "parent": "",
         "position": [
-          1.92475,
+          2.075,
           -0.15,
           -15.475
         ],
         "size": [
-          4.3495,
+          4.0489999999999995,
           0.3,
           12.95
         ],
         "material": "floor",
-        "solid": true
-      },
-      {
-        "id": "wall_hip_1_west",
-        "parent": "",
-        "position": [
-          -0.1,
-          1.8,
-          -15.55
-        ],
-        "size": [
-          0.3,
-          3.6,
-          12.799999999999999
-        ],
-        "material": "wall",
         "solid": true
       },
       {

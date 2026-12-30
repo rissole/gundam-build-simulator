@@ -20,10 +20,9 @@ func setup(workshop: Node) -> void:
 func _where() -> String:return game.model.assemblies.get(ID,{}).get("location","")
 
 func _sync() -> void:
-	if hardware.is_empty() and game.storage!=null and game.storage.racks!=null:
-		for i in 2:
-			var trestle := game.storage.racks.get_node("ChestTrestles/Trestle%d"%i) as StaticBody3D
-			hardware.append(trestle.get_rid())
+	if hardware.is_empty():
+		var gear: Node3D = game.runtime.node("chest_gear")
+		if is_instance_valid(gear):hardware.append(gear.get_rid())
 	if _where() not in [RACK,BED]:return
 	var body: AnimatableBody3D = game.runtime.node(ID)
 	if not is_instance_valid(body):return
@@ -37,6 +36,7 @@ func _sync() -> void:
 	PhysicsServer3D.body_set_state(body.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,at)
 
 func receiving_error(_uid: String = "", _destination: String = "") -> String:
+	if game.model.assemblies.chest_neck.parent!="chest_base":return "Fit the neck"
 	return "" if game.model.milestone("chest_turn","ready") else "Lock the shoulder joint"
 
 func seat_holds(_uid: String = "") -> bool:return true

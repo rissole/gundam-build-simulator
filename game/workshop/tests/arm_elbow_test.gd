@@ -28,6 +28,12 @@ func stand() -> void:
 	driver.stage_pose("work",feet)
 	await frames(3)
 
+func drag_to(j: Node, n: int, target: float) -> void:
+	for i in 18:
+		if j.step!=n or j.stroke>=target:break
+		motion(j.direction()*65)
+		await frames(1)
+
 func fit(resume: bool) -> bool:
 	var j = mast.job
 	check_stock()
@@ -60,14 +66,12 @@ func fit(resume: bool) -> bool:
 		driver.key(KEY_E)
 		await frames(2)
 	if j.ops[n].verb=="Tap" or (j.book()=="arm_frame" and n==37):
-		motion(j.direction()*650)
-		await frames(1)
+		await drag_to(j,n,.5)
 		expect(j.stroke==.5,label+" first stop")
 		if n==37:
-			motion(j.direction()*650)
-			await frames(1)
+			await drag_to(j,n,.8)
 			expect(j.stroke==.8,label+" aligned with dowels")
-	motion(j.direction()*650)
+	await drag_to(j,n,1)
 	await let_go()
 	await frames(2)
 	expect(j.step==n+1,label+" complete")

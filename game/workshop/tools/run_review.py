@@ -658,6 +658,13 @@ def recommend(content: review_rules.Content, aid: str, index: int, stages: list[
             return ROUTINE + "band_carry_test band_swap_test swap_hands_test"
         check = ("band_shoes_test", "band_link_test", "band_link_test", "band_grip_test", "band_grip_test")[index]
         return ROUTINE + check + "  (same parts on the first band)"
+    if aid == "seat_back":
+        return ROUTINE + ("seat_back_test" if index < 3 else "seat_web_test" if index < 6 else "seat_reel_test")
+    if aid in ("seat_reel", "seat_struts"):
+        return ROUTINE + aid + "_test"
+    if aid == "pilot_seat":
+        checks = ("rails", "locks", "slide", "frame", "harness", "headrest", "buckle", "sit")
+        return ROUTINE + "seat_" + checks[sum(index >= first for first in (3, 6, 9, 12, 15, 17, 20))] + "_test"
     if aid == "chest_mount":
         return ROUTINE + ("mount_bench_test" if index < 4 else "mount_latch_test")
     if aid == "chest_base" and any(slot.startswith("mount_") for slot in page.get("slots", [])):
@@ -683,6 +690,17 @@ def recommend(content: review_rules.Content, aid: str, index: int, stages: list[
         hoisted = {"Shoulder blocks": "hoist", "Neck pad": "pad"}.get(title) or ("back" if "plate" in title else "second_rail" if title.startswith("Second") else "rails" if "rail" in title else "")
         by = "crane" if "service_crane" in machines else hoisted
         return ROUTINE + ("chest_stands_input_test " if index == 0 and aid == "chest_beam" else "") + (f"chest_beam_{by}_input_test " if by else "") + ("chest_beam_hand_input_test" if aid == "chest_beam" else "chest_beam_fixings_input_test")
+    if stage == "chest_neck":
+        title = page.get("title", "")
+        by = {"Long webs": "neck_hoist", "Cross webs": "cross_webs_hoist", "Spoke carrier": "neck_carrier", "Bottom plate": "neck_carrier", "End plates": "neck_trolley"}.get(title, "neck_crane" if "service_crane" in machines else "")
+        return ROUTINE + (f"chest_{by}_input_test " if by else "") + ("chest_ring_nut_input_test " if title == "Ring nut" else "") + ("chest_neck" if title in ("Trestles", "Spoke carrier") else "chest_nest") + "_hand_input_test"
+    if stage == "chest_neck_walls":
+        title = page.get("title", "")
+        by = {"First side plate": "chest_walls_hoist", "Second side plate": "chest_second_wall_hoist"}[title] if title.endswith("side plate") else "chest_neck_cover" if title == "Underside cover" else ""
+        return ROUTINE + (by + "_input_test " if by else "") + ("chest_walls" if title in ("Cable tray", "First side plate", "Second side plate") else "chest_window") + "_hand_input_test"
+    if stage == "chest_neck_on":
+        by = {"Foot on": "chest_foot_crane_input_test ", "Neck on": "chest_neck_on_crane_input_test "}.get(page.get("title", ""), "")
+        return ROUTINE + by + ("" if by.startswith("chest_foot") else "chest_foot_hand_input_test")
     if stage == "chest_covers":
         title = page.get("title", "")
         by = ("chest_posts" if title[:5] in ("First", "Secon") else "chest_rear_posts") if "service_crane" in machines else {"Upper pads": "chest_pads_hoist", "Rail covers": "chest_covers_trolley"}.get(title, "")

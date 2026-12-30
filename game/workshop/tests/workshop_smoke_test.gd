@@ -1,7 +1,7 @@
 extends "res://tests/kit/harness.gd"
 ## Exactly one fresh scene, no stage replay or equipment journey.
 ## The same count with the core's inserts and clamps on, measured 2026-12-26: lower only.
-const CORE_ON:={"islands":67,"narrow_gaps":11}
+const CORE_ON:={"islands":65,"narrow_gaps":10}
 func _initialize() -> void:call_deferred("run")
 func run() -> void:
 	var game=instantiate_workshop(self)
@@ -59,7 +59,7 @@ func run() -> void:
 	for gate in gates:
 		for label in gate.find_children("*","Label3D",true,false):
 			if label.text.is_valid_int():faces+=1
-	expect(gates.size()==12 and faces==2*gates.size(),"both sides of all twelve gates carry an integer: %d gates, %d faces"%[gates.size(),faces])
+	expect(gates.size()==13 and faces==2*gates.size(),"both sides of all thirteen gates carry an integer: %d gates, %d faces"%[gates.size(),faces])
 	expect(wordy.is_empty(),"world labels are short names, not sentences: "+str(wordy))
 	# Layout limits (organisation strategy rule 5): this boot has every piece
 	# of equipment at home; its islands and narrow gaps only go down.
@@ -139,7 +139,7 @@ func switched_equipment_counts(game: Node, limits: Script) -> void:
 	expect(counted.call("bulky_insert_core")>0 and counted.call("ClampPost")>0,"the layout count takes in the core's inserts and clamps once fitted")
 	expect(counted.call("bulky_insert_"+fitted)==0,"and leaves out the set they replace")
 	var result: Dictionary=limits.measure(limits.obstacles(game))
-	var islands: int=CORE_ON.islands+limits.machine_islands(game,result)
+	var islands: int=mini(68,CORE_ON.islands+limits.machine_islands(game,result))
 	var most:="with the core's inserts and clamps on: %d islands (at most %d), %d narrow gaps (at most %d)"%[result.islands,islands,result.gaps.size(),CORE_ON.narrow_gaps]
 	print("LAYOUT_LIMITS ",most)
 	expect(result.islands<=islands and result.gaps.size()<=CORE_ON.narrow_gaps,most)
