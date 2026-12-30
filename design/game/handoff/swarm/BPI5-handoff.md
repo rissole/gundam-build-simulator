@@ -110,7 +110,13 @@ Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645
 - **The mallet** (`scripts/mallet.gd`) is the one of `chamber_build.gd` as a piece of its own; the chambers still have theirs.
 - **Beam rack** (`scripts/engine_hand_rack.gd`, WM6's model): one bin a number, at the next piece; the first engine's on the upper shelf. Numbers in `engine_stands.py hand_rack()`. The barrel halves (t14) get a line in `BAYS`.
 - Tests: `frame_beams_test`, `frame_pipe_test`, saves `booster_beams` and `booster_beamed`; cue case `cue_booster_beams`.
-- **Next:** t8, the base plate by crane: a loose piece like the wedge rings, tier 2 of the plate rack, chuck height A −.357.
+
+## The thrust frame's base plate: t8 of the first engine
+
+- Stage and chapter "Booster base plate" (`booster_base`), one page. The plate (BP-212) is a loose piece on tier 2 of the plate rack and flies as `base_1` with the flange's plate head, 5 mm off its middle.
+- The two large seals share a number and have a model each (`author_thrust.py AGAIN`).
+- Test `base_ride_test`, save `booster_sealed`, cue case `cue_booster_base`.
+- **Next:** t9, the pump brackets: three stirrups and the fuel elbow with two seals.
 
 ## Slice three: pages c5 and c6 of both chambers
 

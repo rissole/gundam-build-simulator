@@ -72,6 +72,7 @@
       "flange_1",
       "axle_1",
       "axle_2",
+      "base_1",
       "backpack_store",
       "backpack",
       "cassette",
@@ -2170,6 +2171,29 @@
             "height": 0.85
           },
           "lamp_offsets": []
+        },
+        "base_1": {
+          "side": [
+            -1,
+            0,
+            0
+          ],
+          "offset": 2.35,
+          "deck_y": -1.7,
+          "boarding_offset": [
+            1.0,
+            0.035,
+            2.72
+          ],
+          "pickup_capture": {
+            "radius": 0.55,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
         }
       }
     },
@@ -2464,7 +2488,8 @@
       "plate_rack": {
         "title": "Engine plates",
         "supports": [
-          "plate_rack_1"
+          "plate_rack_1",
+          "plate_rack_2"
         ]
       },
       "engine_cart": {
@@ -12919,6 +12944,237 @@
             -0.0,
             0.0,
             180.0
+          ]
+        ]
+      },
+      "base_1": {
+        "payload": "part",
+        "title": "Base plate",
+        "owner": "booster_engine_1",
+        "slot": "BP-212__001",
+        "load_uid": "BP-212__001",
+        "source_support": "plate_rack_2",
+        "support": "crane_rigging",
+        "source_equipment": "engine_rack",
+        "receiver_equipment": "engine_cart",
+        "receiver_place": "engine_cart",
+        "rig_adapter": "engine_head",
+        "secured": {
+          "milestone": "based",
+          "after": "sealed"
+        },
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "up_y": 10,
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b",
+          "magnet_c",
+          "magnet_d"
+        ],
+        "hanger": {
+          "kind": "plate",
+          "above": 2.6,
+          "reel": 1.4,
+          "pivot": [
+            -0.0,
+            -0.005,
+            -0.0275
+          ]
+        },
+        "spreader_points": [
+          [
+            -0.22,
+            0,
+            -0.09
+          ],
+          [
+            0.22,
+            0,
+            -0.09
+          ],
+          [
+            -0.22,
+            0,
+            0.09
+          ],
+          [
+            0.22,
+            0,
+            0.09
+          ]
+        ],
+        "sweep_rig": true,
+        "rack_contacts": [],
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "magnetic_points": {
+          "land_1": [
+            -0.22,
+            -0.905,
+            0.0625
+          ],
+          "land_2": [
+            0.22,
+            -0.905,
+            0.0625
+          ],
+          "land_3": [
+            -0.22,
+            -0.905,
+            -0.1175
+          ],
+          "land_4": [
+            0.22,
+            -0.905,
+            -0.1175
+          ]
+        },
+        "handle_points": {
+          "land_1": [
+            -0.3,
+            -0.034,
+            -0.0275
+          ],
+          "land_2": [
+            0.3,
+            -0.034,
+            -0.0275
+          ],
+          "land_3": [
+            0.0,
+            -0.034,
+            -0.3275
+          ],
+          "land_4": [
+            0.0,
+            -0.034,
+            0.2725
+          ]
+        },
+        "rig_clearance": 1.7,
+        "source_pose": {
+          "position": [
+            -3.6275,
+            0.354,
+            33.65
+          ],
+          "rotation_degrees": [
+            180,
+            90,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -0.65,
+            0.992,
+            18.4725
+          ],
+          "rotation_degrees": [
+            180,
+            0,
+            0
+          ]
+        },
+        "route_positions": [
+          [
+            -3.6275,
+            0.354,
+            33.65
+          ],
+          [
+            -3.6275,
+            1.354,
+            33.65
+          ],
+          [
+            -3.6275,
+            10.0,
+            33.65
+          ],
+          [
+            -3.6275,
+            10.0,
+            18.4725
+          ],
+          [
+            -0.65,
+            10.0,
+            18.4725
+          ],
+          [
+            -0.65,
+            1.692,
+            18.4725
+          ],
+          [
+            -0.65,
+            1.192,
+            18.4725
+          ],
+          [
+            -0.65,
+            0.992,
+            18.4725
+          ]
+        ],
+        "route_rotations": [
+          [
+            180,
+            90,
+            0
+          ],
+          [
+            180,
+            90,
+            0
+          ],
+          [
+            180,
+            0,
+            0
+          ],
+          [
+            180,
+            0,
+            0
+          ],
+          [
+            180,
+            0,
+            0
+          ],
+          [
+            180,
+            0,
+            0
+          ],
+          [
+            180,
+            0,
+            0
+          ],
+          [
+            180,
+            0,
+            0
           ]
         ]
       }

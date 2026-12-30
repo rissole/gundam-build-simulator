@@ -257,6 +257,14 @@ Load **Booster cross beams** (`./play.command -- --stage=booster_beams`). The ch
 
 New names: “Front beam”, “Rear beam”, “Dowel 12×40”, “Round seal Ø28”, “Fuel pipe”, “Socket housing”, “Upper loom”, “Rear socket”, “beam rack”. New prompts: “Slide down”, “Tap”, “Push”, “Screw in”. New manual rows: “Slide the front beam down”, “Slide the rear beam down”, “Tap in the dowels”, “Push the fuel pipe home”, “Screw the rear socket in”; the first three are also the errors for a piece that comes too early.
 
+Load **Booster base plate** (`./play.command -- --stage=booster_base`). The chapter **Booster base plate** opens at STEP 1 OF 1; the frame stands on the engine cart with its beams, fuel pipe and rear socket. Stage text (new): “Crane the base plate onto the frame and screw it down.”
+
+| Go to | New goal | Judge |
+|---|---|---|
+| ☐ STEP 1 OF 1 · Base plate | (new) Lay the round seal on the air way. Take the crane, lower the base plate onto the frame and drive its sixteen screws. | Sixteen screws one by one: satisfying, or too many here? |
+
+New names: “Base plate”. New prompt on the crane platform: “Lay down” for the axles.
+
 New names: “Air swirler”, “Swirler outer ring”, “Swirler inner ring”, “Swirler vane”, “Injector plate”, “Injector”, “Injector cover”, “Igniter”, “Air casing”, “Clamp band half”, “Crossover pipe”, “Round seal Ø37”, “Fuel elbow”, “Hot-gas elbow”, “Igniter lead”, “Mounting ring”, “Guide vane”, “Hot-gas tap”, “Copper ring”, “Union nut”, “Fuel pipe”, “Hot-gas pipe”, “Pressure sensor”, “Main valve”, “Valve body”, “Valve spindle”, “Valve disc”, “Staple”, “Valve actuator”, “Round seal Ø68”. New prompts: “E Tap” on a guide vane, “Hold E Tighten” on a union nut. New manual rows: “Tap in the guide vanes”, “Tighten the union nuts”, “Open the valve disc”. New errors: “Open the valve disc” for a valve held up to the chamber before its disc was opened, “Finish the air swirler” for the swirler lowered in without its vanes, “Air swirler first” for the plate before it, “Hands full” for a Swap with something in the hands that it can't use (chambers, pumps, clamp bands, coils).
 
 The manual's pictures draw rubber lighter everywhere, so a seal shows on the dark panel. The two seal pages show the whole jacket or liner upside down.

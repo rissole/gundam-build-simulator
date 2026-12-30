@@ -122,8 +122,8 @@ func _axis(pose: Transform3D) -> Vector3:return pose*AssemblyRuntime.vec(_trip()
 ## Whether `uid` hangs in its frame, or has been, the way up it is to stand.
 func _is_over(uid: String) -> bool:
 	if _carried(uid):return _over_at(_crane().current_load_pose()) == 1.0
-	var location := str(game.model.assemblies[uid].location)
-	return location == "parent" or location == "support:"+str(_load_task(uid).get("receiver_support",""))
+	var location := str(game.model.assemblies.get(uid,game.model.items.get(uid,{})).get("location",""))
+	return location in ["parent","installed"] or location == "support:"+str(_load_task(uid).get("receiver_support",""))
 
 # ------------------------------------------------------------------ the crane's rig
 func beam_for_load(pose: Transform3D) -> Transform3D:

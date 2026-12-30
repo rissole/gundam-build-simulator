@@ -4,8 +4,9 @@ extends "res://scripts/turn_rig.gd"
 ## opening and presses six chucks outwards. The axle head takes a finished axle between two grips over its
 ## shoulder and swings it from its tongue to lying, in the air. Trips and numbers: tools/engine_crane.py.
 const ENGINE := "booster_engine_1"
-const LABELS := {"clear":RAISED,"axle_1":"Lay the axle down","axle_1_off":RAISED,"axle_2":"Lay the axle down","axle_2_off":RAISED}
+const LABELS := {"clear":RAISED,"axle_1":"Lay the axle down","axle_1_off":RAISED,"axle_2":"Lay the axle down","axle_2_off":RAISED,"base_off":RAISED}
 const AXLES := {"axle_1":"booster_axle_1","axle_2":"booster_axle_2"}
+const PLATE := "BP-212__001"
 const GRIPPING := {"plate":.8,"axle":1.2}
 ## How far a chuck travels; an axle grip, and then its quill.
 const CHUCK := .012
@@ -71,6 +72,7 @@ func rig_solids(pose: Transform3D, _amount: float = 0.0) -> Array[Dictionary]:
 
 # ------------------------------------------------------------------ the manual
 func _labels() -> Dictionary:return LABELS
+func kit_verb(_id: String) -> String:return "Lay down"
 
 ## The axle lies level in the air or has been put on; or the hook is up off what its trip put down.
 func manual_proves(condition: Dictionary) -> bool:
@@ -78,5 +80,5 @@ func manual_proves(condition: Dictionary) -> bool:
 	if ride == null or not game.model.assemblies.has(id) or not LABELS.has(made):return false
 	if AXLES.has(made):return _is_over(AXLES[made])
 	var crane := _crane()
-	var laid: String = id if made == "clear" else AXLES[made.trim_suffix("_off")]
+	var laid: String = id if made == "clear" else PLATE if made == "base_off" else AXLES[made.trim_suffix("_off")]
 	return _is_over(laid) and not _carried(laid) and (crane.uid != laid or _up())

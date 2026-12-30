@@ -229,8 +229,8 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,model.support_occupant("bulky_fixture").is_empty(),"Clear the heavy module rig.")
 			_location(errors,"core","support:core_store")
 			_need(errors,model.milestone("power_core","ready"),"Finish the core shell's end rims.")
-		"booster_bands","booster_pumps","booster_rings","booster_chambers","booster_injectors","booster_casing","booster_pipes","booster_valve","booster_turnover","booster_chamber_second","booster_axles","booster_frame","booster_beams","backpack":
-			var both: bool=stage in ["booster_axles","booster_frame","booster_beams","backpack"]
+		"booster_bands","booster_pumps","booster_rings","booster_chambers","booster_injectors","booster_casing","booster_pipes","booster_valve","booster_turnover","booster_chamber_second","booster_axles","booster_frame","booster_beams","booster_base","backpack":
+			var both: bool=stage in ["booster_axles","booster_frame","booster_beams","booster_base","backpack"]
 			var on_bed: bool=CHAMBER_BUILT.has(stage) or both
 			for id in BOOSTER_CHAMBERS:
 				var built: String="ready" if both else CHAMBER_BUILT.get(stage,"") if id==BOOSTER_CHAMBERS[0] else ""
@@ -261,6 +261,7 @@ func stage_errors(stage: String) -> Array[String]:
 				else:_location(errors,id,"loose")
 			if stage=="backpack":_need(errors,model.milestone(BOOSTER_ENGINE,"ready"),"Finish the thrust frame on the engine cart.")
 			elif stage=="booster_beams":_need(errors,model.milestone(BOOSTER_ENGINE,"axled_2"),"Screw both axles onto the joint flange.")
+			elif stage=="booster_base":_need(errors,model.milestone(BOOSTER_ENGINE,"rear"),"Finish the rear socket on the thrust frame.")
 			else:_location(errors,BOOSTER_ENGINE,"support:plate_rack_1")
 			var guide=_equipment("core_guide")
 			_need(errors,guide.active and guide.secured() and is_equal_approx(guide.travel,guide.spec.travel) and model.assemblies.core.parent=="chest" and not guide.moving,"Retain and connect the seated core before releasing its crane.")
@@ -341,6 +342,7 @@ func complete(stage: String) -> String:
 		"booster_axles":return _booster_axles()
 		"booster_frame":return _booster_frame()
 		"booster_beams":return _booster_beams()
+		"booster_base":return _booster_base()
 		"backpack":return _backpack()
 		"left_arm":return _arm("left")
 		"right_arm":return _arm("right")
@@ -851,7 +853,15 @@ func _booster_frame() -> String:
 	return "" if game.model.milestone(BOOSTER_ENGINE,"axled_2") else "Screw both axles onto the joint flange."
 
 func _booster_beams() -> String:
-	var error := fill_whole(BOOSTER_ENGINE)
+	var error := fill_whole(BOOSTER_ENGINE,game.runtime.definition(BOOSTER_ENGINE).milestones.rear)
+	if not error.is_empty():return error
+	return "" if game.model.milestone(BOOSTER_ENGINE,"rear") else "Finish the rear socket on the thrust frame."
+
+func _booster_base() -> String:
+	var error := fill_whole(BOOSTER_ENGINE,game.runtime.definition(BOOSTER_ENGINE).milestones.sealed)
+	if error.is_empty():error = _transfer("base_1")
+	if error.is_empty():error = fill_whole(BOOSTER_ENGINE)
+	if error.is_empty():error = _park()
 	if not error.is_empty():return error
 	return "" if game.model.milestone(BOOSTER_ENGINE,"ready") else "Finish the thrust frame on the engine cart."
 

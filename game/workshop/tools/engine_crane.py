@@ -24,7 +24,10 @@ def register(doc):
     """The thrust frame starts as its joint flange, on the plate rack."""
     doc["supports"] = {name: dict(assemblies=["booster_engine_1"], assembly_ids=["booster_engine_1"]) for name in ("plate_rack_1", "engine_cart")}
     carried = ["booster_engine_1", "booster_axle_1", "booster_axle_2"]
-    doc["crane_rigging"] = dict(assemblies=carried, assembly_ids=carried)
+    doc["supports"]["plate_rack_2"] = dict(parts=["bp-212"], item_ids=["BP-212__001"])
+    doc["crane_rigging"] = dict(assemblies=carried, assembly_ids=carried, parts=["bp-212"], item_ids=["BP-212__001"])
+    doc["crane_parts"] = {"BP-212__001": dict(owner="booster_engine_1", slot="BP-212__001", support="plate_rack_2", delivery_support="crane_rigging",
+                                              stock_position=engine_stands.on_rack("BP-212__001", doc["sources"]["BP-212__001"]["position"])[0])}
 
 
 def crane_tasks(layout, park):
@@ -57,7 +60,8 @@ def crane_tasks(layout, park):
         crane["order"].remove(task)
     crane["order"].insert(crane["order"].index("backpack_store"), task)
     axle_tasks(crane, doc, engine, seat, park)
-    crane["places"]["plate_rack"] = dict(title="Engine plates", supports=["plate_rack_1"])
+    base_task(crane, doc, engine, park)
+    crane["places"]["plate_rack"] = dict(title="Engine plates", supports=["plate_rack_1", "plate_rack_2"])
     crane["places"]["engine_cart"] = dict(title="Engine cart", supports=["engine_cart"])
 
 
@@ -96,3 +100,33 @@ def axle_tasks(crane, doc, engine, flange_seat, park):
             crane["order"].remove(task)
         crane["order"].insert(crane["order"].index("backpack_store"), task)
     crane["places"]["axle_block"] = dict(title="Axle block", supports=[doc["assemblies"][f"booster_axle_{i}"]["only_station"] for i in (1, 2)])
+
+
+def base_task(crane, doc, engine, park):
+    """The base plate from under the first flange's rests, over the air way's end onto the frame."""
+    uid, task = "BP-212__001", "base_1"
+    at = doc["sources"][uid]["position"]
+    home, lying = engine_stands.on_rack(uid, at)
+    seat, turned = engine_stands.on_cart(at)
+    # Its round opening's middle, where the chucks take it (WM5: A -.357).
+    pivot = [round(-at[0], 4), round(-.357-at[1], 4), round(-at[2], 4)]
+    flange = crane["tasks"]["flange_1"]
+    crane["tasks"][task] = dict(
+        payload="part", title="Base plate", owner=engine["id"], slot=uid, load_uid=uid, source_support="plate_rack_2", support="crane_rigging",
+        source_equipment="engine_rack", receiver_equipment="engine_cart", receiver_place="engine_cart", rig_adapter="engine_head", secured=dict(milestone="based", after="sealed"),
+        sign=False, console_position=flange["console_position"], park_position=list(park),
+        overhead_y=23., up_y=HIGH, endpoint_ids=["magnet_a", "magnet_b", "magnet_c", "magnet_d"], hanger=dict(PLATE, pivot=pivot),
+        spreader_points=[[x, 0, z] for x, z in LANDS], sweep_rig=True, rack_contacts=[], approach=dict(axis=[0, -1, 0], distance=.5),
+        magnetic_points={f"land_{i}": [round(pivot[0]+x, 4), round(pivot[1]-LAND, 4), round(pivot[2]-z, 4)] for i, (x, z) in enumerate(LANDS, 1)},
+        # What is lit on the load: the opening's rim.
+        handle_points={f"land_{i}": [round(pivot[0]+x, 4), -.034, round(pivot[2]+z, 4)] for i, (x, z) in enumerate(((-.3, 0), (.3, 0), (0, -.3), (0, .3)), 1)},
+        rig_clearance=round(PLATE["above"]-LAND, 3),
+        source_pose=dict(position=home, rotation_degrees=lying), receiver_pose=dict(position=seat, rotation_degrees=turned),
+        **plan(home, seat, lift=[up(1.), up(HIGH-home[1])], approach=[up(.7), up(.2), up(0)], order="zx",
+               rotations=dict(source=lying, lift=[lying, turned], carry=turned)))
+    crane["ride"]["routes"][task] = dict(
+        side=[-1, 0, 0], offset=2.35, deck_y=-1.7, boarding_offset=[1., .035, 2.72],
+        pickup_capture=dict(radius=.55, height=1.1), landing_capture=dict(radius=.4, height=.85))
+    if task in crane["order"]:
+        crane["order"].remove(task)
+    crane["order"].insert(crane["order"].index("backpack_store"), task)

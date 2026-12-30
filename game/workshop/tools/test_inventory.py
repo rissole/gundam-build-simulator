@@ -297,6 +297,7 @@ ROUTINE = (
     'axle_ride_test',  # Both finished axles by crane from their block onto the joint flange, laid down in the air on the way.
     'frame_beams_test',  # The cross beams slid down their slots by hand, the dowels tapped in and the screws.
     'frame_pipe_test',  # The fuel pipe pushed home on its seal and the rear socket screwed into its housing, each let go half way.
+    'base_ride_test',  # The base plate by crane from under the first flange's empty rests, over the air way's end onto the frame.
     'frame_build_test',  # The fuel plug, its spring ring, the power plug and the air way into the flange by hand, from the floor round the cart.
     'fuel_plug_test',  # The first engine's fuel plug: its spring holds the rest up until the seat ring is screwed down, half way over a load; the valve pressed and let go.
     'chamber_injector_test',  # The first chamber's air swirler, injectors and igniters by hand; the bare swirler and the early plate refused.
@@ -426,6 +427,7 @@ STAGED = {
     'axle_ride_test': 'booster_piped',
     'frame_beams_test': 'booster_beams',
     'frame_pipe_test': 'booster_beamed',
+    'base_ride_test': 'booster_sealed',
     'chamber_ride_test': 'booster_rings',
     'chamber_wedge_test': 'booster_rings',
     'chamber_second_test': 'booster_rings',
@@ -702,6 +704,7 @@ CUE_WALKS = {
     'cue_booster_axles': 'booster_axles',
     'cue_booster_frame': 'booster_frame',
     'cue_booster_beams': 'booster_beams',
+    'cue_booster_base': 'booster_base',
     'cue_booster_bands': 'booster_bands',
     'cue_booster_pumps_1': 'booster_pumps:1:7',
     'cue_booster_pumps_2': 'booster_pumps:8:14',

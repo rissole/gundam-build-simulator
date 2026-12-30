@@ -4,7 +4,7 @@ extends CraneParticipant
 ## the one below. Numbers from tools/engine_stands.py.
 const RigKit = preload("res://scripts/rig_kit.gd")
 ## The plate on each tier, from the top, and the build it goes with. The lowest one's rests stay.
-const TIERS := [["BP-201__001","booster_engine_1"]]
+const TIERS := [["BP-201__001","booster_engine_1"],["BP-212__001",""]]
 ## A rest turns back this far, and how fast, degrees and degrees a second.
 const TURN := 90.0
 const SPEED := 60.0
@@ -34,8 +34,10 @@ func setup(workshop: Node, layout: Node) -> void:
 	_model_changed()
 
 func _taken(tier: int) -> bool:
-	var id: String = TIERS[tier][1]
-	return not game.model.assemblies.has(id) or game.model.assemblies[id].location not in ["support:plate_rack_%d"%(tier+1),"support:crane_rigging"]
+	# The first flange lies there as the frame it begins, the others as the pieces they are.
+	var id: String = TIERS[tier][1] if not TIERS[tier][1].is_empty() else TIERS[tier][0]
+	var record: Dictionary = game.model.assemblies.get(id,game.model.items.get(id,{}))
+	return record.get("location","") not in ["support:plate_rack_%d"%(tier+1),"support:crane_rigging"]
 
 ## A save being restored or a stage being supplied has them where they belong.
 func _model_changed() -> void:
