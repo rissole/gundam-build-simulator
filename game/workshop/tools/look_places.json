@@ -2386,6 +2386,106 @@
    }
   },
   {
+   "id": "hub-crown",
+   "title": "Shoulder motor · Twelve coils",
+   "stage": "chest_hub_motor",
+   "page": "Twelve coils",
+   "row": 3,
+   "by": "chest_hub_motor",
+   "feet": [
+    0.3,
+    0,
+    1.02
+   ],
+   "look": [
+    0,
+    -0.14,
+    0
+   ],
+   "lift": -1.1,
+   "fov": 43
+  },
+  {
+   "id": "hub-rotor",
+   "title": "Shoulder motor · Brake housing",
+   "stage": "chest_hub_motor",
+   "page": "Brake housing",
+   "row": 2,
+   "by": "chest_hub_motor",
+   "feet": [
+    -0.3,
+    0,
+    1.02
+   ],
+   "look": [
+    0,
+    -0.14,
+    0
+   ],
+   "lift": -1.1,
+   "fov": 43
+  },
+  {
+   "id": "hub-release",
+   "title": "Shoulder motor · Brake magnet",
+   "stage": "chest_hub_motor",
+   "page": "Brake magnet",
+   "row": 5,
+   "by": "chest_hub_motor",
+   "feet": [
+    0.45,
+    0,
+    1.02
+   ],
+   "look": [
+    0,
+    -0.14,
+    0
+   ],
+   "lift": -1.1,
+   "fov": 43
+  },
+  {
+   "id": "hub-cap",
+   "title": "Shoulder motor · End cap",
+   "stage": "chest_hub_motor",
+   "page": "End cap",
+   "row": 2,
+   "by": "chest_hub_motor",
+   "feet": [
+    0.15,
+    0,
+    1.02
+   ],
+   "look": [
+    0,
+    -0.14,
+    0
+   ],
+   "lift": -1.1,
+   "fov": 43
+  },
+  {
+   "id": "hub-sun",
+   "title": "Shoulder motor · Bench power",
+   "stage": "chest_hub_motor",
+   "page": "Bench power",
+   "row": 0,
+   "by": "chest_hub_motor",
+   "feet": [
+    0.35,
+    0,
+    1.02
+   ],
+   "look": [
+    0,
+    -0.14,
+    0
+   ],
+   "lift": -1.1,
+   "fov": 43
+  },
+  {
    "id": "mount-half",
    "title": "The first cockpit mount on its stand, slide and jaws in, the end cap to come",
    "stage": "chest_mounts",

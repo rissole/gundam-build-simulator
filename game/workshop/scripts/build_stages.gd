@@ -322,6 +322,7 @@ func complete(stage: String) -> String:
 		"chest_mounts":return _chest_mounts()
 		"chest_ribs":return _chest_grown("ribbed")
 		"chest_beam":return _shoulder_beam()
+		"chest_hub_motor":return _shoulder_motor()
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()
 		"core":return _core()
@@ -762,6 +763,21 @@ func _pass_base_over() -> String:
 	state.height=lift.data.head[1]
 	lift.apply(state)
 	return ""
+
+## Later stages leave D free, as for the other bench work.
+func _shoulder_motor() -> String:
+	var id := "chest_hub_motor"
+	var drive := _equipment("hub_drive")
+	var error: String = game.automation.suspend_at_station(id,"prep4")
+	if not error.is_empty():return error
+	for page in game.runtime.definition(id).manual:
+		if not page.slots.is_empty():_fill(id,page.slots)
+		for row in page.objectives:
+			if row.op=="operate":
+				_observe(drive,row.command)
+				drive.work(id,row.command)
+	if not drive.manual_proves({"owner":id,"turned":"power"}):return "Run the shoulder motor"
+	return game.model.station_to_support(id,"prep4","hub_passed")
 
 ## The core's shell, as far as it is built by hand, on the heavy module rig.
 func _core_shell() -> String:

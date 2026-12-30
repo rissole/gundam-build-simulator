@@ -15,7 +15,7 @@ func run() -> void:
 	slots()
 	# The four mounts start from their bases, in their drawer: taken as builds (mount_bench_test).
 	var bases := chest.filter(func(kind):return game.model.count_at(kind,"bin")==0)
-	expect(bases==["ch-301"],"only the mounts' bases are no stock: "+str(bases))
+	expect(bases==["ch-301"],"only the mount bases are no stock: "+str(bases))
 	chest = chest.filter(func(kind):return kind not in bases)
 	looked_at()
 	long_parts()

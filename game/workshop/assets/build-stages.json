@@ -178,6 +178,13 @@
       "you_do": "Build the shoulder beam on the floor stands, fly it onto the chest and close the frame round it."
     },
     {
+      "id": "chest_hub_motor",
+      "title": "Shoulder motor",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build the shoulder motor on stand D, try the brake and run the sun gear."
+    },
+    {
       "id": "core_shell",
       "title": "Power core shell",
       "group": "torso",

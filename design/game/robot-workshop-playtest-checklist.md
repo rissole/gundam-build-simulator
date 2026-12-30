@@ -6518,3 +6518,30 @@ Load **Robot finger** (`./play.command -- --stage=arm_finger`), chapter **Robot 
 - **STEP 8 OF 11 · First curl** and **STEP 11 OF 11 · Back plates**. Aiming at the handle, arm or shaft offers the existing crank drag. Does the crank stay easy to find after you release it halfway?
 - **STEP 11 OF 11 · Back plates**. “Robot structure complete” → panel folds when the last job is done. Is putting the finger on the shelf clear enough to end the chapter?
 - **New words after the review (RVF1):** Finger motor · Drag Tip / Middle / Base → Drag Spin. Finger lead · Drag Thread → Drag Pull.
+
+
+## CS1 · Shoulder motor
+
+Load Shoulder motor (`./play.command -- --stage=chest_hub_motor`). The following wording is new.
+The stage picker says “Build the shoulder motor on stand D, try the brake and run the sun gear.”
+
+| Shoulder motor | New goal |
+| --- | --- |
+| STEP 1 OF 10 · Motor housing | Set the motor housing on stand D. Press in the shaft seal and bearing. |
+| STEP 2 OF 10 · Twelve coils | Seat the coil core. Fit one copper coil, sweep the rest round and press on the contact ring. |
+| STEP 3 OF 10 · Rotor | Lower the rotor. Slide in one magnet, sweep the rest round and fit the cover and bearing. |
+| STEP 4 OF 10 · Brake housing | Bolt down the brake housing. Turn the rotor by hand. |
+| STEP 5 OF 10 · Brake disc | Lay in the release fork and brake disc. Fit the guide bushes, brake plate and springs. |
+| STEP 6 OF 10 · Brake magnet | Press in the brake coil and screw down the brake magnet. Fit the yellow button. Try the rotor, then press the button and turn. |
+| STEP 7 OF 10 · Sensor and plug | Screw down the angle sensor and plug socket. |
+| STEP 8 OF 10 · End cap | Fit the seal. Push and twist the end cap, then turn the motor over. |
+| STEP 9 OF 10 · Shaft and sun gear | Slide in the hollow shaft and clip on the spring ring. Fit the sun gear, nut and cable tube. |
+| STEP 10 OF 10 · Bench power | Switch on bench power for one turn. |
+
+New controls use the part names with Sweep, Slide, Turn, Press, Twist and Flip. Bench power uses Switch on.
+New manual actions and refusals use “Sweep the copper coils round”, “Slide the magnets round”, “Turn the rotor”, “Try the rotor”, “Press the yellow button and turn”, “Twist the end cap”, “Turn the motor over”, “Switch on bench power”, “Finish the motor” and “Run the shoulder motor”.
+
+- Shoulder motor, STEP 4 OF 10 · Brake housing. Are the magnet detents distinct by hand?
+- Shoulder motor, STEP 6 OF 10 · Brake magnet. Is the difference between the locked rotor and the yellow release clear?
+- Shoulder motor, STEP 8 OF 10 · End cap. Does the short twist feel distinct from turning the housing over?
+- Shoulder motor, STEP 10 OF 10 · Bench power. Can you follow one revolution of the sun gear?

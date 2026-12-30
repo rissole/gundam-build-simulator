@@ -138,6 +138,7 @@ ROUTINE = (
     "eye_board_test",
     "eye_barrel_test",
     'mount_bench_test',  # The first cockpit mount on its workbench stand by real input: its base from the drawer, every piece to both jaws, without a turn.
+    'chest_hub_input_test', 'chest_hub_brake_input_test', 'chest_hub_power_input_test',
     'mount_latch_test',  # The rest of the first mount: the cap shuts the slide, the ring pulled and pushed, the cone refused until then, saved open, the test stud pressed in, lifted and freed.
     'swap_hands_mount_test',  # The finished cockpit mount with something in the hands: refused, cut short or used up, each saved and loaded.
     'mount_deck_test',  # Finished mounts carried to the chest's lowered floor and screwed down; the second one swapped on the stand; saved.
@@ -535,6 +536,7 @@ STAGED = {
     "eye_board_test": "foot",
     "eye_barrel_test": "foot",
     'mount_bench_test': 'foot',
+    'chest_hub_input_test': 'foot', 'chest_hub_brake_input_test': 'foot', 'chest_hub_power_input_test': 'foot',
     'mount_latch_test': 'foot',
     'chest_base_ledges_input_test': 'chest_base',
     'chest_base_spine_input_test': 'chest_base',
@@ -756,6 +758,7 @@ CUE_WALKS = {
     "cue_head_range_3": "head_range:5:8",
     "cue_head_range_2": "head_range:2:4",
     'cue_chest_ribs': 'chest_ribs',
+    'cue_chest_hub_motor': 'chest_hub_motor',
     'cue_chest_beam': 'chest_beam',
     'cue_core_shell': 'core_shell',
     'cue_core_coils_1': 'core_coils:1:11',
