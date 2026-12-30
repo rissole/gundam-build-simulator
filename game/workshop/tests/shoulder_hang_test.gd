@@ -15,8 +15,11 @@ func hang_motor(k: int) -> bool:
 	await frames(3)
 	if not await press(mast,"motor","Shoulder motor","Take"):return false
 	expect(game.hands.occupant()=="Shoulder motor","motor carried")
-	var feet: Vector3 = [Vector3(24.38,.04,-4.01),Vector3(24.40,.04,-4.66),Vector3(24.44,.54,-5.73)][k]
-	driver.stage_pose("fork",feet)
+	var feet: Vector3 = [Vector3(22.42,.04,-3.95),Vector3(24.40,.04,-4.66),Vector3(24.44,.54,-5.73)][k]
+	if k==0:
+		for at in [Vector2(18.55,.35),Vector2(21.2,.35),Vector2(21.2,-1.8),Vector2(22.42,-1.8),Vector2(feet.x,feet.z)]:
+			if not await walk_to(at.x,at.y):return false
+	else:driver.stage_pose("fork",feet)
 	await frames(4)
 	for i in 8:
 		var m = mast.motor

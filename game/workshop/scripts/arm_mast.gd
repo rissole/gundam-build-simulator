@@ -328,6 +328,10 @@ static func valid(state: Variant) -> bool:
 
 func apply(state: Dictionary) -> void:
 	if cart.grip!=0 or trip.held!="" or kit.held_id()!="":game.desktop_input.release_control()
+	if motor!=null and (not state.has("bone") or state.swap!=2):
+		for stay in motor.hang.stays:stay.free()
+		motor.free()
+		motor = null
 	empty = state.empty
 	swap = int(state.swap)
 	cart.visible = not empty

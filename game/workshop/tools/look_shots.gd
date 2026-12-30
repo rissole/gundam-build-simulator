@@ -140,6 +140,10 @@ static func set_mast(workshop: Node, place: Dictionary) -> void:
 	if place.get("stage")=="arm_bone":
 		var n := int(place.bone_count)
 		state.bone = {"count":n,"turn":mast.Bone.detent(n),"held":false,"stroke":0.0}
+		if place.has("motor"):
+			state.merge({"height":3.0,"phase":1.0,"closed":true,"travel":0.0,"swap":2},true)
+			state.motor = mast.Motor.HOME.duplicate()
+			state.motor.merge(place.motor,true)
 	mast.apply(state)
 	var bench = workshop.equipment.get_equipment("hand_bench")
 	var setup: Dictionary = bench.HOME.duplicate()
