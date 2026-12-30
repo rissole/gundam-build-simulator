@@ -203,6 +203,16 @@ WAIT = {
     "nose": ((.61, .25, .61), 1, 1.55, .05, ["core_nose"]),
     "lead": ((.10, .10, .32), 1, 1.55, .72, ["core_lead_1", "core_lead_2", "core_lead_3", "core_lead_4"]),
     "earth cap": ((.10, .10, .14), 1, 1.55, 1.24, ["core_cap"]),
+    # Two more decks between the existing posts. Narrow pieces stand end-on.
+    "rim block": ((.10, .15, .4), 0, 1.81, .05, ["core_rim_block_"+str(i) for i in (1,2,3,5,6,7)]),
+    "grab block": ((.10, .15, .4), 0, 1.81, .83, ["core_grab_block"]),
+    "hinge block": ((.13, .15, .4), 0, 1.81, .96, ["core_hinge_block"]),
+    "barrel": ((.10, .15, .2), 0, 1.81, 1.12, ["core_hinge_1","core_hinge_2"]),
+    "lever": ((.20, .19, .55), 0, 1.81, 1.39, ["core_lever"]),
+    "latch": ((.065, .13, .42), 1, 1.87, .045, ["core_latch_"+str(i) for i in range(1,9)]),
+    "tail": ((.047, .13, .2), 1, 1.87, .805, ["core_tail_"+str(i) for i in range(1,9)]),
+    "strut": ((.045, .13, .2), 1, 1.87, 1.421, ["core_strut_1","core_strut_2"]),
+    "shaft": ((.081, .13, .26), 1, 1.87, 1.571, ["core_shaft"]),
     "pad": ((.12, .10, .21), 1, 1.55, 1.40, ["core_pad_near", "core_pad_far"]),
 }
 
@@ -273,7 +283,7 @@ def finished_box(build, solid=None):
 
 @lru_cache(None)
 def rack_places():
-    """The rack's 23 places: [dict(name, build, position, size, home, home_rotation_degrees, room)].
+    """The rack's 53 places: [dict(name, build, position, size, home, home_rotation_degrees, room)].
 
     `position` is the middle of the place's floor and `size` its room (x, y, z). `home` and
     `home_rotation_degrees` put the finished piece's first part where the whole piece stands on
@@ -297,6 +307,9 @@ def rack_places():
             # The game stands it on its collision boxes: a block fills the gap under the round ones.
             rest = max(0, centre[1]-dims[1]/2-finished_box(build, basis)[0][1])
             home = [rx-centre[0], y+rest+dims[1]/2-centre[1], middle-centre[2]]
+            if y > 1.8:
+                lo, hi = finished_box(build, basis)
+                home = [rx+.27-hi[0], y-lo[1], middle-(lo[2]+hi[2])/2]
             out.append(dict(name=name+(f" {i+1}" if len(builds) > 1 else ""), build=build, position=[rx, y, round(middle, 4)], size=[d, h, w], rest=round(rest, 4),
                             home=[round(v, 4) for v in home], home_rotation_degrees=angles, finished=[round(v, 4) for v in dims], over=round(over, 4)))
     return out

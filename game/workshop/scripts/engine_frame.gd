@@ -224,7 +224,8 @@ func physics(delta: float) -> void:
 		if state.joined != _on(id):_join(id)
 		if not state.slid.is_empty() and not _dragged(id,state.slid):state.slid = ""
 		for sid in state.home:
-			if state.drawn[sid] >= state.home[sid]:continue
+			# Each clip by itself: the shares of a nearly closed one can round to the same number.
+			if state.drawn[sid] >= state.home[sid] and (not state.clips.has(sid) or state.clips[sid].drawn == state.clips[sid].home):continue
 			if state.clips.has(sid):
 				var clips: LoomClips = state.clips[sid]
 				for k in clips.home.size():clips.drawn[k] = move_toward(clips.drawn[k],clips.home[k],DROP/float(_move_of(id,sid).far)*delta)

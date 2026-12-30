@@ -47,6 +47,19 @@ func route_ends(key: String) -> Dictionary:
 	crane._select_route(keep);crane.station=station;ride._configure_route();crane._refresh()
 	return ends
 
+## Where the next pieces go up under the hook, the manual has the rider fly it off first. The platform shows where, any
+## place as far off will do, and its deck stands on the floor there.
+func flown_clear(trip: String, rise := 2.6) -> void:
+	var row: Dictionary=game.manual_placement_guidance.current_objective(game.manual_progress.tracked())
+	expect(row.get("command","")=="ride_clear" and crane.command_label("ride_clear",trip)=="Fly clear of the chest lift",trip+": the page has the hook flown off: "+str(row).left(120))
+	expect(not crane.manual_control_entries(row).is_empty(),trip+": and a control for it is lit")
+	await board();await frames(2)
+	expect(ride.ghost.visible and ride.ghost.global_position.distance_to(ride._deck_transform(ride.clear_beam()).origin)<.01,trip+": the platform's ghost stands where it goes")
+	var to: Vector3=ride.clear_beam().origin
+	if not await fly_legs([[Vector3(ride.hook.x,to.y+rise,ride.hook.z),"the empty rise"],[Vector3(to.x,to.y+rise,to.z),"the empty way off"],[to,"the empty way down to the floor"]],trip+" ride: "):return
+	expect(ride.clear() and not ride.ghost.visible and ride._deck_world().y<.08,trip+": clear, on the floor: "+str(ride._deck_world()))
+	ride.controls_ui.shut();await frames(3)
+
 ## Held C flies a landing on the crane's own last two route legs, up to 24 m,
 ## and there the game sweeps only the load and its rigging, and not against the
 ## leg rig: the right arm's trip drove its spreader and hook block through the

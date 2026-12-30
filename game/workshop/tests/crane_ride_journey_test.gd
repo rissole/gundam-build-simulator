@@ -168,9 +168,7 @@ func chest() -> String:
 	return park()
 
 func core() -> String:
-	var error: String=stages.command(equipment("module_supports"),"template:core")
-	if error.is_empty():error=await trip("core_store")
-	if error.is_empty():error=await trip("core")
+	var error: String=await trip("core")
 	if error.is_empty():error=stages._commands(equipment("core_guide"),["bolt:0","bolt:1","bolt:2","bolt:3","connection"])
 	return error if not error.is_empty() else park()
 

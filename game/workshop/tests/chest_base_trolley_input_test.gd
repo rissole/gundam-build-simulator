@@ -30,6 +30,9 @@ func run() -> void:
 	finish("CHEST_BASE_TROLLEY_INPUT")
 
 func bring(sids: Array, load: int) -> void:
+	if await load_up(sids,load):await put_in(sids)
+
+func load_up(sids: Array, load: int) -> bool:
 	var kind: String = game.model.slot_definition(BASE,sids[0]).accepts
 	var bin: Node3D = game.bins[kind]
 	# Empty hands, the trolley at home: both glow.
@@ -40,12 +43,15 @@ func bring(sids: Array, load: int) -> void:
 	# Not beside it, the shelf says what to do.
 	await aim("the shelf",game.targeting._bin_point(bin),bin.global_position*Vector3(1,0,1)+out*1.3+Vector3.UP*.05)
 	expect(shown().contains("Bring the parts trolley"),"without the trolley the shelf asks for it: "+shown())
-	await roll_to(bin.global_position*Vector3(1,0,1)+out*1.0,atan2(-out.z,out.x)+PI/2)
+	# At an aisle's end wall a little along the shelf.
+	var turned := atan2(-out.z,out.x)+PI/2
+	var by: Array = [0.0,.4,-.4,.7,-.7,1.0,-1.0].map(func(side):return bin.global_position*Vector3(1,0,1)+out*1.0+bin.global_basis.x*side).filter(func(at):return trolley._depth(Transform3D(Basis(Vector3.UP,turned),at),others()) <= .005)
+	await roll_to(by[0] if not by.is_empty() else bin.global_position*Vector3(1,0,1)+out*1.0,turned)
 	for n in load:
 		stand = Vector3.ZERO
 		var found := await aim_from_floor("the shelf",func():return game.targeting._bin_point(bin),func():return str(target().get("action","")) == "load:"+kind and key_line().contains("Slide on"),shelf_floors(bin))
 		expect(found,"beside it the shelf offers E: "+shown()+" "+key_line())
-		if not found:return
+		if not found:return false
 		driver.tap(KEY_E);await frames(100)
 		expect(trolley.kinds().get(kind,0) == n+1,"%d of them on the deck: %s"%[n+1,toast()])
 	var uid: String = trolley.heavy_piece(kind)
@@ -57,6 +63,10 @@ func bring(sids: Array, load: int) -> void:
 	stand = Vector3.ZERO
 	var early := await aim_from_floor("round the lift, at the place",func():return game.components.slot_point(BASE,sids[0]),func():return shown().contains("Bring the parts trolley"))
 	expect(early,"without the trolley the place asks for it: "+shown())
+	return true
+
+func put_in(sids: Array) -> void:
+	var uid: String;var lit: Dictionary
 	await roll_to(at_lift,0)
 	for sid in sids:
 		stand = Vector3.ZERO

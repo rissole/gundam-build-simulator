@@ -262,7 +262,7 @@ func _aside(places: Array[Dictionary]) -> bool:
 	if _at_its_place():return false
 	# What the lit work takes stays in the hands, whatever still keeps it out or stands before it.
 	var batch := batch_slots(step)
-	if held!=str(step.owner) and batch.any(func(entry):return entry.objective==batch[0].objective and str(game.model.assemblies[step.owner].slots.get(entry.sid,"")).is_empty() and takes.call(entry.sid)):return false
+	if held!=str(step.owner) and not _waits(str(step.owner)) and batch.any(func(entry):return entry.objective==batch[0].objective and str(game.model.assemblies[step.owner].slots.get(entry.sid,"")).is_empty() and takes.call(entry.sid)):return false
 	var load := machine_load(step)
 	if not load.is_empty() and load.build==held:return false
 	if load.is_empty() and batch.is_empty() and not _waits(str(step.owner)):return _wants_hands(step)
@@ -575,6 +575,8 @@ func _trip() -> Array[Dictionary]:
 		candidates.append_array(_build_sources(hand_builds))
 		var nearest := _nearest(candidates,eye,"hands")
 		if not nearest.is_empty():found.append(nearest)
+	# A part hanging on the hoist goes to its place first; pocket parts wait until it is home.
+	if heavy.get("floor_hoist",[]).any(func(sid):return not game.equipment.get_equipment("floor_hoist").piece_for(owner,sid).is_empty()):return found
 	for kind in _pocket_fetch(pocket_need,pocket_current,fits_now):
 		var nearest := _nearest(_part_sources(kind),eye,kind)
 		if not nearest.is_empty():found.append(nearest)

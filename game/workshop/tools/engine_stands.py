@@ -69,7 +69,8 @@ RACK = [-3.60, 0, 33.65]
 # The plates lie on it as they go on the cart, a quarter turn round, their datum this high (the
 # drawing's own height is its A).
 TIERS = {"BP-201__001": .646, "BP-212__001": .002, "BP-201__002": .410, "BP-212__002": -.234}
-RACK_SOLID = [-.60, .60, 0, .50, -.85, .85]
+# What stands there, in the rack's own frame (a quarter turn round): its foot as one low step, its posts.
+RACK_SOLIDS = [[-.85, .85, 0, .05, -.60, .60], *[[x-.042, x+.042, .05, .481, z-.042, z+.042] for x in (-.755, .755) for z in (-.20, .20)]]
 
 
 def cart():
@@ -108,7 +109,7 @@ def hand_rack():
 
 
 def rack():
-    return dict(origin=RACK, solid=RACK_SOLID)
+    return dict(origin=RACK, solids=RACK_SOLIDS)
 
 
 def on_cart(position):
