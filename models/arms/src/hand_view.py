@@ -11,6 +11,7 @@ Optional "files" lists blend paths. Missing parts use design solids. Flexible
 leads are shown only when straight. Counts include only the finished meshes.
 """
 import json
+import re
 import os
 import sys
 
@@ -139,6 +140,16 @@ scene.render.resolution_x, scene.render.resolution_y = job.get('size', [900, 100
 index = 0
 for pose in job['poses']:
     objects = assemble(pose)
+    if 'geometry' in pose:
+        # Share these exact placed copies with the painting comparison.
+        bpy.context.view_layer.update()
+        with open(pose['geometry'], 'w') as stream:
+            for obj in objects:
+                mesh = obj.data
+                coords = [tuple(obj.matrix_world @ v.co) for v in mesh.vertices]
+                for slot, mat in enumerate(mesh.materials):
+                    faces = [list(f.vertices) for f in mesh.polygons if f.material_index == slot]
+                    print(json.dumps([re.sub(r'\.\d+$','',mat.name), coords, faces]), file=stream)
     for shot in pose['shots']:
         if 'forward' in shot:
             scene.render.film_transparent = True

@@ -120,7 +120,16 @@ def run_godot(places, out, check):
 def shoot(args):
     if not os.environ.get("GITHUB_ACTIONS"):
         sys.exit("Pictures are drawn on GitHub: use `look_shots.py photograph`.")
-    run_godot(load_places(args.places.split()), Path(args.out).resolve(), False)
+    places = load_places(args.places.split())
+    # look.yml checks out main at its own commit, then overlays the branch's
+    # tool and places. Only the comparison checkout may lack a new stage.
+    requested = os.environ.get("GITHUB_SHA")
+    if requested and subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=PROJECT, text=True).strip() != requested:
+        stages = {r["id"] for r in json.loads((PROJECT / "assets/build-stages.json").read_text())["stages"]}
+        for stage in sorted({p["stage"] for p in places} - stages):
+            print(f"SKIPPED main comparison for {stage}: no such stage on main.")
+        places = [p for p in places if p["stage"] in stages]
+    run_godot(places, Path(args.out).resolve(), False)
 
 
 def check(args):

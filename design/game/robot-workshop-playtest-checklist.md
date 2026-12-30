@@ -6709,3 +6709,179 @@ Load **Robot finger** (`./play.command -- --stage=arm_finger`), chapter **Robot 
 - **STEP 8 OF 11 · First curl** and **STEP 11 OF 11 · Back plates**. Aiming at the handle, arm or shaft offers the existing crank drag. Does the crank stay easy to find after you release it halfway?
 - **STEP 11 OF 11 · Back plates**. “Robot structure complete” → panel folds when the last job is done. Is putting the finger on the shelf clear enough to end the chapter?
 - **New words after the review (RVF1):** Finger motor · Drag Tip / Middle / Base → Drag Spin. Finger lead · Drag Thread → Drag Pull.
+
+## AL1 · Arm bone
+
+Load **Arm bone** (`./play.command -- --stage=arm_bone`), chapter **Arm bone**. The first page appears on load. The aim tests staged feet for stock and seats. They leave walking, readability and player acceptance open.
+
+New stage text “Build the upper bone on the cart and lift it into the mast.” New control “Cradle wheel”. Pickup names come from the parts list. Actions use Take, Hook, Hoist, Slide, Drive, Slot, Press, Tighten, Wind, Seat, Clip and Thread. The wheel uses Turn. New guards include “Finish the bone” and “Start with empty trestles”. Existing mast actions and refusals carry over. First sixteen pages new, final three repeated from Arm mast.
+
+| Manual page | Goal | Judge |
+| --- | --- | --- |
+| STEP 1 OF 63 · Neck | Slide the plate right. Hook the neck and pull down to hoist. Tighten right and drive pins down. | Can you find the plate and follow the neck from its hook to the seat? |
+| STEP 2 OF 63 · Rear plate and ribs | Slot the rear plate and ribs down. | Can you distinguish the foot rib from the three matching ribs? |
+| STEP 3 OF 63 · Side plates | Slide the side plates right. Drive the cross pins down. | Can you tell when the next pin is already in hand? |
+| STEP 4 OF 63 · Gland return | Press the return grommet down. | Can you see the return hole before the front closes? |
+| STEP 5 OF 63 · Front plate | Slide the front plate right and tighten the screws. | Can you follow the sequence of screw seats without losing your place? |
+| STEP 6 OF 63 · Plate edges | Turn the cradle wheel clockwise to each lock and tighten the edge screws. | Does each lock make the next face clear? |
+| STEP 7 OF 63 · Foot flange | Slide the flange right, drive both pins down and tighten the screws. | Does the flange look supported when the cradle comes away? |
+| STEP 8 OF 63 · Motor lugs | Hook each lug up and tighten the screws. | Can you tell which way to hook the second corner lug? |
+| STEP 9 OF 63 · Bushes and motor pins | Press the bushes, motor pins and rings down. | Are the rings large enough to aim at? |
+| STEP 10 OF 63 · Ball | Hoist one half. Slide in the key, drive the pins and hoist the other half. Wind the nut right, tighten the screws and fit the pole cap. | Does releasing the jib halfway leave the bowl where you expect? |
+| STEP 11 OF 63 · Lifting lugs | Hook both lifting lugs up and tighten the screws. | Can you see the rear lug from beside the cart? |
+| STEP 12 OF 63 · Bracket ring | Seat the bracket ring to the left and tighten the screws. | Can you follow the screws around the ring? |
+| STEP 13 OF 63 · Pauldron ears | Hook the ears up and bolt each ear on. | Can you reach the second ear without guessing where to stand? |
+| STEP 14 OF 63 · Cap blocks and thread sleeves | Drive the blocks and sleeves down. Tighten the long screws. | Can you distinguish the four sleeve seats? |
+| STEP 15 OF 63 · Junction box | Seat the tub left. Clip the rail, clamps and glands down and wind the nuts right. | Are the five clamps easy to tell apart? |
+| STEP 16 OF 63 · Arm cable | Slide the grommet right. Pull the cable left, park the plug and press the clips down. | After reloading during the pull, can you follow the remaining cable to the plug? |
+| STEP 17 OF 63 · Upper bone | Push the loaded cart to the mast. | Can you find the push bar after the last clip? |
+| STEP 18 OF 63 · Shoulder ball | Pull the jaw handle down to lock the ball. | Is it clear when the ball is seated for locking? |
+| STEP 19 OF 63 · First lift | Pull the mast chain to raise the upper bone. | Is the next move clear when the bone stops upright? |
+
+
+## AL2 · Shoulder motors
+
+Load **Arm bone** (`./play.command -- --stage=arm_bone`), chapter **Arm bone**. The same stage now continues from the first lift through three motors. Input tests cover the loose builds and both swaps. Walking and hand feel still need player judgment.
+
+- Stage description changed from “Build the upper bone on the cart and lift it into the mast.” to “Lift the upper bone into the mast and fit three shoulder motors.”
+- Neck changed from “Slide the plate right. Hook the neck and pull down to hoist. Tighten right and press pins down.” to “Slide the plate right. Hook the neck and pull down to hoist. Tighten right and drive pins down.”
+- Foot flange changed from “Slide the flange right, tighten the screws and drive the pins down.” to “Slide the flange right, drive both pins down and tighten the screws.”
+- Ball changed from “Hoist each half over the key and pins. Wind the nut right and fit the pole cap.” to “Hoist one half. Slide in the key, drive the pins and hoist the other half. Wind the nut right, tighten the screws and fit the pole cap.”
+- New controls use the parts list plus “Shoulder motor”, “Bench plug” and “Finished motor”. New actions here include Flick, Stack, Snap, Connect, Pull, Hang, Unclip, Swing, Turn and Swap. New guard “Fit the block”.
+- **STEP 16 OF 63 · Arm cable** — Were the 33 walks to the aisle reasonable by the end of the bone?
+- Empty cart and Trestles reuse the mast goals. The first motor goals below are new. The other two use the same goals except for the block, rod eye and hanging pages. The rear seat repeats the middle seat wording.
+
+| Manual page | Goal | Judge |
+| --- | --- | --- |
+| STEP 20 OF 63 · Empty cart | Walk the cart back to the bay. | Can you get back behind the bar without losing the cue? |
+| STEP 21 OF 63 · Trestles | Move both trestles to the tool rest. | Can you find both trestle rests? |
+| STEP 22 OF 63 · Bearing block | Press both bearings into the block and snap in the ring. | Can you pick out the thin spring ring? |
+| STEP 23 OF 63 · Lead screw | Wind on the ring nut. Flick the screw right. | Does the screw visibly spin without sliding? |
+| STEP 24 OF 63 · Three twin gears | Press the gears onto the pins. Flick a twin gear right. | Can you see the three gears move together? |
+| STEP 25 OF 63 · Gear plate | Tighten the plate screws through the pillars. | Are the pillar screw seats distinct? |
+| STEP 26 OF 63 · Stator | Slide the six coils onto the stator teeth. | Can you follow the six coil seats? |
+| STEP 27 OF 63 · Rotor | Snap the magnets onto the shaft. Flick the shaft right. | Does the last part of the magnet stroke feel like a snap? |
+| STEP 28 OF 63 · Brake | Stack the brake and tighten the screws. Try the shaft again. | Is the locked shaft obvious after the earlier flick? |
+| STEP 29 OF 63 · Motor tube and fixed eye | Screw in the fixed eye. Slide the ball left and turn it a quarter right. | Is the turn clear when the ball reaches the centre? |
+| STEP 30 OF 63 · Travelling nut and rod | Wind the travelling nut down the screw and fit the rod. | Can you follow the nut down the screw? |
+| STEP 31 OF 63 · Guide tube | Slide the guide tube over the rod. Fit the key and tighten the screws. | Can you see how the key meets the slot? |
+| STEP 32 OF 63 · End switches and lead | Clip in the switches and connect the motor lead. | Can you trace the lead to the plug? |
+| STEP 33 OF 63 · Nose and seals | Press in the seals and tighten the nose screws. | Can you distinguish the two outer seals? |
+| STEP 34 OF 63 · Rod eye, and a first run | Fit the rod eye and ball. Connect the bench plug. Pull the plug to stop the rod. → Connect the bench plug. Pull to pause, reconnect to finish. | Does the rod stop where you pull the plug? |
+| STEP 35 OF 63 · 100° motor | Hang the fixed eye. Pull both rings and the pin. Swing the rod eye in and refit the pin and rings. | Can you follow the first pin and both rings while the restraint carries the motor? |
+| STEP 36 OF 63 · Bearing block | Fit the block. Swap the bare block for a finished motor or press in the bearings. | Can you discover the finished motor swap without losing the choice to keep building? |
+| STEP 48 OF 63 · Rod eye | Wind in the rod eye, drive the pin and turn the ball. | Is the change straight from the eye to hanging clear? |
+| STEP 49 OF 63 · 180° motor | Hang the fixed eye. Pull the rings and pin, swing the rod eye in and refit the hardware. | Can you see the middle lug from the floor? |
+| STEP 50 OF 63 · Bearing block | Fit the block. Swap the bare block for a finished motor or press in the bearings. | Is the choice to swap still clear at the last block? |
+| STEP 63 OF 63 · 260° motor | Hang the fixed eye. Pull the rings and pin, swing the rod eye in and refit the hardware. | Does the low step give a clear view of the rear eye? |
+
+## RVR1 · Roll ring
+
+Load **Roll ring** (`./play.command -- --stage=arm_ring`). Chapter **Roll ring**.
+
+- [ ] STEP 10 OF 28 · Lower collar. Does crouching reveal the screw heads?
+- [ ] STEP 15 OF 28 · Walk the ring. Does the indicated key match your stance on either side of the grip?
+- [ ] STEP 16 OF 28 · Stow the bar. Can you walk away from the grip on both sides?
+
+Step 10 changes “secure the collar with eight screws” → “Crouch and tighten the eight collar screws.”
+Step 15 changes fixed W then S → walk to the stop, release the peg and walk back.
+The prompt shows W Push or S Pull for the current side. The tray order stays fixed.
+
+## AL3 · Roll ring
+
+Load **Roll ring** (`./play.command -- --stage=arm_ring`). Chapter **Roll ring**.
+The stage starts at the cart bar. Player feedback remains open.
+
+- [ ] STEP 1 OF 28 · Split pad. Can you tell where to push the split pad cart?
+- [ ] STEP 5 OF 28 · Pin block. Is the change from lifting to turning the peg clear?
+- [ ] STEP 10 OF 28 · Lower collar. Can you find all eight recessed screws from below?
+- [ ] STEP 11 OF 28 · Withdraw the pad. Does the wheel look supported as the pad leaves?
+- [ ] STEP 13 OF 28 · Bar sockets. Can you see the opposite socket seat?
+- [ ] STEP 15 OF 28 · Walk the ring. Can you follow the change from pushing to releasing the peg and pulling back?
+- [ ] STEP 16 OF 28 · Stow the bar. Is the bar hook easy to find?
+- [ ] STEP 18 OF 28 · Motor poles. Can you follow a winding and shoe into the sleeve?
+- [ ] STEP 19 OF 28 · Rotor. Can you tell which magnets to turn?
+- [ ] STEP 21 OF 28 · Spin the shaft. Can you see the colours move with the pinion?
+- [ ] STEP 23 OF 28 · Mesh the drive. Is the change from turning to lowering clear?
+- [ ] STEP 25 OF 28 · Through the roll post. Can you see the free end emerge below the joint?
+- [ ] STEP 27 OF 28 · Cap. Can you reach the two lower locks?
+- [ ] STEP 28 OF 28 · Raise the bone. Does the complete load stay in view through the lift?
+
+New picker title and chapter **Roll ring**. New goals and page titles follow.
+
+- **Split pad** Push the split pad cart to the mast.
+- **Hollow post** Raise the hollow post and tighten eight screws from below.
+- **Stop block** Seat the stop block and tighten both screws.
+- **Centre pin** Drop the pin and spring into the block. Wind in the plug and thumb peg.
+- **Pin block** Fit the pin block and tighten both screws. Lift the peg and turn right.
+- **Top thrust ring** Slide the bronze ring up the post.
+- **Roll gear** Lift the gear onto the outer supports.
+- **Turning plate** Raise the turning plate and press in the bush.
+- **Rim screws** Tighten eight screws through the plate.
+- **Lower collar** Slide on the thrust ring and secure the collar with eight screws.
+- **Withdraw the pad** Pull the cart back to the bay.
+- **First three spokes** Bolt three spokes to the plate from below.
+- **Bar sockets** Align the two ochre sockets and tighten their screws.
+- **Close the rim** Bolt on the last three spokes.
+- **Walk the ring** Insert the bar. Hold E and push with W to the stop. Release the peg, then pull with S to centre.
+- **Stow the bar** Return the capstan bar to the hook.
+- **Drive foot** Seat the bearing in the drive foot with the centre plug.
+- **Motor poles** Align the white stripe. Press each shoe through a winding and lower the pair. Lift out the plug.
+- **Rotor** Key the drum to the shaft. Turn alternate magnets red beside red. Lower the rotor.
+- **Roll pinion** Fit the key and pinion from below. Lock the washer.
+- **Spin the shaft** Turn the pinion and watch the magnets.
+- **Top bearing** Fit the bearing and head with the stripes together. Tighten four tie screws.
+- **Mesh the drive** Turn the pinion, lower the drive and tighten four screws.
+- **Drive lead** Feed the lead through the rear gland and press the three plugs into the head.
+- **Through the roll post** Pull the roll lead through the front gland and post.
+- **Junction lid** Fit the seal and tighten the four lid screws.
+- **Cap** Slide on the cap. Turn each screw a quarter turn and fit the edge.
+- **Raise the bone** Raise the bone to 4.50 m with the mast chain.
+
+New prompts use part names and Take, Raise, Seat, Drop, Wind, Lift, Turn, Slide, Press and Tighten. Capstan bar adds Insert, Push, Release, Pull and Hook. Wrong direction reuses Other way. Obstructions reuse Path blocked. The cart reuses Push and Pull. The drive adds Centre plug, Lower, Bond, Spin, Mesh, Plug and Draw. Wrong way round, Raise the mast and At stop reuse existing refusals.
+
+## AL4 · Elbow
+
+Load **Elbow** (`./play.command -- --stage=arm_elbow`). Chapter **Elbow** starts at the cart bar.
+
+- [ ] STEP 1 OF 8 · Split pad. Can you see where to push the loaded cart?
+- [ ] STEP 2 OF 8 · Roll plate. Can you follow all eight screws in one wrench stroke?
+- [ ] STEP 3 OF 8 · Lower bone. Is the moment the heads disappear clear from the floor?
+- [ ] STEP 6 OF 8 · Isolation contacts. Can you find both pairs from behind?
+- [ ] STEP 8 OF 8 · Fixed gears. Can you see the bottom tooth on both wheels?
+
+New text includes the picker title and summary, the eight page titles and goals in
+[the manual](../../game/workshop/assets/manual-chapters.json), ledger names and
+Take, Hook, Raise, Jack, Tighten, Torque, Plug, Crimp, Thread, Press and Slide.
+The cart reuses Push and Pull. Player findings remain open.
+
+## AL4 · Forearm frame
+
+Load **Forearm frame** (`./play.command -- --stage=arm_frame`). Chapter **Forearm frame** starts at the insert shelf.
+
+- [ ] STEP 1 OF 26 · Cart inserts. Can you find the V and heel posts?
+- [ ] STEP 3 OF 26 · Hose bushes. Can you see where each bush enters under the heel?
+- [ ] STEP 8 OF 26 · Valve bridge. Can you tell when both pipes enter the bridge?
+- [ ] STEP 16 OF 26 · Branch anchors. Can you follow the move from the hanging bone back to the cart?
+- [ ] STEP 20 OF 26 · Dowel seats. Do the two mallet taps feel distinct?
+- [ ] STEP 21 OF 26 · Wrist seat. Is the change from jib to jack clear?
+- [ ] STEP 26 OF 26 · Cooler lips. Can you see both lips snap open?
+
+New text includes the picker title and summary, the 26 page titles and goals in
+[the manual](../../game/workshop/assets/manual-chapters.json), insert and ledger names,
+Key, Lower, Clamp, Seal, Seat, Draw, Latch, Drive, Bond, Tap and Snap. The other
+actions reuse the elbow verbs. No player verdict yet.
+
+AL4 wording pass for the new pages. The elbow summary and Lower bone change
+Jack → Raise, both torque goals and Arm bolts change Torque → Tighten, and
+Isolation contacts changes Crimp → Use the crimper. Cart inserts changes Key →
+Lock, both pipe pages change Grease → Fit the greased seals, Two dry leads
+changes Draw → Pull, and Trunk sockets changes Bond → Apply adhesive and seat.
+
+### RVE1 · Elbow and Forearm frame
+
+Elbow STEP 6 OF 8 · Isolation contacts. “Inner valve lead” → “Valve leads”
+for the carried pair and pickup. “Use the crimper to seat each contact pair.”
+→ “Crimp each pair of valve leads.” Same load commands as AL4 above.
+Tray order applies to seats, rails, pipes and sockets. The through-metal cue
+remains for the high collar and collet. No stool change.
