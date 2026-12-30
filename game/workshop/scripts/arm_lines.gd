@@ -378,7 +378,19 @@ func entry() -> Dictionary:
 			e.point = seated(current())*vec(path[tip])
 	return e
 
+# Show the working aisle before Slide, while the ghost still marks the seat.
+# The player can use any clear stance once on that side of the mast.
+func slide_stand() -> Vector3:
+	var side := 1.0 if entry().point.x<mast.global_position.x else -1.0
+	return mast.to_global(Vector3(side*1.66,.04,-.54))
+
 func point(marker: Node) -> void:
+	if shells and held and not dragging and supported(current()) and ops[step].verb=="Slide":
+		var spot := slide_stand()
+		var feet: Vector3 = mast.game.player.global_position
+		if (feet.x-mast.global_position.x)*signf(spot.x-mast.global_position.x)<.9 or absf(feet.z-spot.z)>1.5:
+			marker.mark(spot)
+			return
 	if direct() and not driving():
 		var ready: bool = mast.game.target.get("action")=="operate" and mast.game.targeting.press_error()==""
 		marker.mark(entry().point,AABB(),Transform3D.IDENTITY,"",AABB(),ready)
