@@ -10,6 +10,8 @@ extends Node3D
 ## while its hand chain hung 2.5 m aside).
 const Outline = preload("res://scripts/interaction_outline.gd")
 const Marker = preload("res://scripts/manual_cue_marker.gd")
+const FloorWay = preload("res://scripts/floor_way.gd")
+const Controller = preload("res://scripts/player_controller.gd")
 const MAX_CONTROLS = 8
 ## Metres of a kit handle a hand covers.
 const HAND = 0.1
@@ -28,6 +30,12 @@ var marked: Node3D
 ## Whether the marker is at a control offered in place of the step's fetching: its parts' cue leaves it there.
 var leading := false
 var _marked: Dictionary = {}
+## No further off than this are they led round to a control low in the work, and only once it has been hidden for a moment.
+const AROUND := 3.5
+const SETTLE_SECONDS := .4
+var floor_way: RefCounted
+var _round := false
+var _round_for := 0.0
 ## The refusal whose named control is lit, and for how much longer (heed()).
 const LIT_SECONDS = 4.0
 ## A prompt's refusal lights its control once read, not as the aim sweeps by.
@@ -40,6 +48,7 @@ var _read_frame := -1
 
 func setup(workshop: Node) -> void:
 	game = workshop
+	floor_way = FloorWay.new(game)
 	# Pulsing face tint drawn through geometry, then a steady thin contour that
 	# keeps small parts readable where they are in plain view. The contour keeps
 	# its depth test: an inverted hull without one fills the whole silhouette.
@@ -246,7 +255,7 @@ func update() -> void:
 		if _same(entry,held):in_hand = true
 		# What is only offered glows; the marker leads to what is asked for.
 		var offered: bool = entry in offers
-		if not offered:places.append({"key":str(entry.get("controller"))+str(entry.get("action","")),"point":entry.get("point",node.global_position),"node":node,"kit":entry.has("kit"),"on_build":entry.get("on_build",""),"action":entry.action,"leads":entry.get("leads",false)})
+		if not offered:places.append({"key":str(entry.get("controller"))+str(entry.get("action","")),"point":entry.get("point",node.global_position),"node":node,"kit":entry.has("kit"),"on_build":entry.get("on_build",""),"action":entry.action,"leads":entry.get("leads",false),"entry":entry})
 		if _same(entry,game.target) and not offered:aimed = places[-1]
 		# Keep the grip in asked_entries for the stand's turn search. Until
 		# the hand can take it, point at the work and leave the grip dark.
@@ -289,8 +298,10 @@ func update() -> void:
 		var aim := "place"
 		if stands != null:
 			aim = "work" if place.get("blocked",false) else stands.arrow_on(place.on_build,place.action,place.point)
+		var step: Variant = _step_round(place) if aim == "place" else null
 		match aim:
-			"place":cue_marker.mark(place.point,spot.box,spot.frame,"control",spot.get("whole",AABB()))
+			"place" when step != null:cue_marker.step_to(step)
+			"place":cue_marker.mark(place.point,spot.box,spot.frame,"control",spot.get("whole",AABB()),false,place.entry.get("from_below",false))
 			"work":stands.mark_work(cue_marker,place.on_build,"control")
 		if turn.is_empty() and not stroke.is_empty() and stands != null and game.camera.global_position.distance_to(stroke.point)<=game.REACH:
 			stroke_step = stands.control_step(stroke)
@@ -308,6 +319,20 @@ func update() -> void:
 				for copy in outline.copies.values():
 					copy.outline.material_override = grip_materials[eligible[i]]
 		else:outlines[i].clear()
+
+## Where on the floor to step for a control that shows only from low down ("from_below") and not even crouched from
+## here, or null.
+func _step_round(place: Dictionary) -> Variant:
+	var entry: Dictionary = place.entry
+	var eye: Vector3 = game.camera.global_position
+	var sees := func(from: Vector3) -> bool:return game.targeting.can_see(place.point,entry.get("allowed",[]),entry.get("allow_body_hit",false),entry.get("sight_depth",.065),from)
+	var feet: Vector3 = eye-Vector3.UP*game.camera.position.y
+	var hidden: bool = entry.get("from_below",false) and eye.distance_to(place.point) <= AROUND and not [Controller.EYE,Controller.CROUCHED_EYE].any(func(up):return sees.call(feet+Vector3.UP*up))
+	_round_for = _round_for+get_process_delta_time() if hidden != _round else 0.0
+	if _round_for >= SETTLE_SECONDS:_round = hidden;_round_for = 0.0
+	if _round:return floor_way.to(str(place.key),place.point,sees)
+	floor_way.forget()
+	return null
 
 ## What the arrow stands clear of at a cued control: its meshes, in their own axes.
 ## A kit handle is taken at one point (its knob, its rim, the middle of its bar),

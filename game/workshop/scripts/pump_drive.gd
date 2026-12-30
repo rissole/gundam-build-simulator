@@ -3,18 +3,26 @@ extends WorkshopEquipment
 ## shaft axis. Turned over on its stand (work_stands.gd), the pump catches hot end up.
 const RigTarget = preload("res://scripts/rig_target.gd")
 const FinishedCopy = preload("res://scripts/finished_copy.gd")
-const LABELS = {"spin":"Spin the inducer","lock":"Turn the inlet elbow","invert":"Turn the pump turbine up"}
+const WayArrows = preload("res://scripts/way_arrows.gd")
+const LABELS = {"spin":"Spin the inducer","lock":"Turn the inlet elbow","invert":"Turn the pump turbine up","last":"Spin the turbine"}
 const FIRST = "booster_pump_1"
 const SECOND = "booster_pump_2"
+## In the engine, before its windows close, the turbine is spun once more through the one that shows it: its
+## rim, from the axis and down from its middle, under the exhaust ring to one crouching before it.
+const ENGINE = "booster_engine_1"
+const WINDOW := Vector3(-.5,0,.866)
+const RIM := .112
+const DROP := .0115
 const UNTRIED = "Spin the inducer"
 const UNLOCKED = "Turn the inlet elbow"
 const UPRIGHT = "Turn the pump over"
-const TRAVEL = {"spin":TAU,"lock":PI/2}
+const TRAVEL = {"spin":TAU,"lock":PI/2,"last":TAU}
 const APART = .005
 ## How near upside down (radians) the pump catches.
 const CATCH = .3
 var pumps := {}
 var ghost: RigTarget
+var arrows: WayArrows
 var guided := ""
 var goal := ""
 var ring_time := {}
@@ -27,14 +35,22 @@ func setup(workshop: Node) -> void:
 	ghost = RigTarget.new(game.runtime)
 	ghost.name = "PumpTarget"
 	add_child(ghost)
+	arrows = WayArrows.new()
+	add_child(arrows)
+	arrows.setup(game.runtime)
 	for id in game.model.assemblies:
 		var d: Dictionary = game.runtime.definition(id)
 		if not d.has("pump"):continue
 		var spec: Dictionary = d.pump
 		var group: Dictionary = spec.groups
-		var state := {"spec":spec,"stand":d.only_station,"made":{},"spin":0.0,"lock":0.0,
+		var state := {"spec":spec,"stand":d.only_station,"made":{},"spin":0.0,"lock":0.0,"last":0.0,
 			"drag":"","lamp":null,"flash":0.0,"dirty":false,"rise":0.0,"spring":0.0,"sensor":0.0}
 		pumps[id] = state
+		# Where it goes in the end, if any engine has a place for it yet.
+		state.place = []
+		for owner in game.model.assemblies:
+			for sid in game.model.assemblies[owner].slots:
+				if game.model.slot_definition(owner,sid).get("assembly","") == id:state.place = [owner,sid]
 		state.moving = spec.rotor+group["BP-126"]+group["BP-113"]+group["BP-132"]+group["BP-116"]
 		for sid in state.moving:
 			game.runtime.mounted_poses[id+"."+sid] = _pose.bind(id,sid)
@@ -71,7 +87,7 @@ func _pose(id: String, sid: String) -> Transform3D:
 		return seat.rotated(Vector3.UP,(state.lock-1.0)*PI/2)
 	# The shaft hangs 5 mm below the running position until drawn up.
 	var drop := 0.0 if _filled(id,"BP-122") else APART if _filled(id,"BP-108") else 0.0
-	return seat.rotated(Vector3.UP,state.spin*TAU).translated(Vector3.DOWN*(drop+state.rise))
+	return seat.rotated(Vector3.UP,(state.spin+state.last)*TAU).translated(Vector3.DOWN*(drop+state.rise))
 
 func _show_motion(id: String) -> void:
 	var state: Dictionary = pumps[id]
@@ -80,14 +96,23 @@ func _show_motion(id: String) -> void:
 		if piece != null:piece.transform = _pose(id,sid)
 	state.dirty = true
 
+## Begun it stays on its stand until it is finished and the engine it goes in waits for it.
 func busy_reason(subject: String) -> String:
 	var id := subject.trim_prefix("build:")
-	if pumps.has(id) and _station(id) and not game.model.assemblies[id].history.is_empty():
+	if pumps.has(id) and _station(id) and not game.model.assemblies[id].history.is_empty() and not (game.model.milestone(id,"ready") and _awaited(id)):
 		return "Finish the pump"
 	return ""
 
+func _awaited(id: String) -> bool:
+	var place: Array = pumps[id].place
+	if place.is_empty():return false
+	var slots: Dictionary = game.model.assemblies[place[0]].slots
+	return str(slots[place[1]]).is_empty() and game.model.slot_definition(place[0],place[1]).get("requires",[]).all(func(sid):return not str(slots[sid]).is_empty())
+
 func _can_operate(id: String, work: String) -> bool:
-	if not pumps.has(id) or not _station(id):return false
+	if not pumps.has(id):return false
+	if work == "last":return not pumps[id].made.has("last") and _engine(id) == ENGINE and game.model.milestone(ENGINE,"armoured")
+	if not _station(id):return false
 	match work:
 		"swap":return id==SECOND and game.model.bare_piece(id) and game.model.milestone(FIRST,"ready")
 		"spin":return not pumps[id].made.has("spin") and _filled(id,"BP-122") and _filled(id,"BP-113") and not _filled(id,"OR-218")
@@ -95,7 +120,15 @@ func _can_operate(id: String, work: String) -> bool:
 		"invert":return _filled(id,"H-06016@elbow") and not _filled(id,"BP-127")
 	return false
 
+func _engine(id: String) -> String:return str(game.model.assemblies[id].parent)
+## The pump `owner` is, or has in it.
+func _pump(owner: String) -> String:
+	for id in pumps:
+		if id == owner or _engine(id) == owner:return id
+	return ""
+
 func placement_error(id: String, sid: String) -> String:
+	if id == ENGINE and sid.begins_with("BP-239") and _can_operate(_pump(id),"last"):return ask("last:"+_pump(id),LABELS.last)
 	if not pumps.has(id):return ""
 	var state: Dictionary = pumps[id]
 	var group: Dictionary = state.spec.groups
@@ -111,6 +144,7 @@ func way_controls(way: Array) -> Array[Dictionary]:
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for id in pumps:
+		if _can_operate(id,"last"):result.append(_last(id))
 		if not _station(id):continue
 		for work in ["swap","spin","lock"]:
 			if not _can_operate(id,work):continue
@@ -134,13 +168,28 @@ func controls() -> Array[Dictionary]:
 			result.append(control_entry(piece,work+":"+id,title,.05,extra))
 	return result
 
+## The turbine's rim in the window, `turn` degrees round from its middle.
+func _rim(id: String, turn := 0.0) -> Vector3:
+	var disc := _piece(id,"BP-101")
+	var down: Vector3 = game.runtime.node(id).global_basis.y.normalized()
+	var way: Vector3 = (game.runtime.node(ENGINE).global_basis*WINDOW).slide(down).normalized()
+	return disc.global_transform*disc.mesh.get_aabb().get_center()+down*DROP+way.rotated(down,deg_to_rad(turn))*RIM
+
+func _last(id: String) -> Dictionary:
+	return control_entry(_piece(id,"BP-101"),"last:"+id,"Turbine",.05,{"allowed":[game.assembly_node(ENGINE)],"on_build":ENGINE,"on_work":true,"input":"drag","drag_verb":"Spin",
+		"sight_depth":.13, # The exhaust ring's collision is solid where the ring is open.
+		"from_below":true,
+		"point":_rim(id)})
+
 func action_error(action: String) -> String:
 	var id := action.get_slice(":",1)
 	var work := action.get_slice(":",0)
 	if not _can_operate(id,work):
 		if work=="swap":return "Finish the first pump"
 		if work=="lock":return "Inlet elbow first"
+		if work=="last":return Refusal.FITTED
 		return "Speed sensor first"
+	if work=="last" and game.model.hands_occupied():return Refusal.HANDS_FULL
 	return FinishedCopy.new(game).shortage(id) if work=="swap" else ""
 
 func request(action: String) -> String:
@@ -161,7 +210,7 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 	var tangent := frame.basis.y.cross(near.normalized())
 	var pull := motion.x*tangent.dot(view.x)-motion.y*tangent.dot(view.y)
 	if absf(tangent.dot(view.z))>.9 or near.length()<.005:pull = motion.x
-	var delta := absf(pull)*.02 if work=="spin" else pull*.008
+	var delta := absf(pull)*.02 if work in ["spin","last"] else pull*.008
 	turn(id,work,pumps[id][work]+delta/TRAVEL[work])
 
 func turn(id: String, work: String, value: float) -> void:
@@ -314,6 +363,9 @@ func physics(delta: float) -> void:
 	_follow()
 
 func supplied(id: String, sid: String) -> void:
+	if id == ENGINE and sid.begins_with("BP-239"):
+		pumps[_pump(id)].made.last = true
+		pumps[_pump(id)].last = 1.0
 	if not pumps.has(id):return
 	var state: Dictionary = pumps[id]
 	var group: Dictionary = state.spec.groups
@@ -336,7 +388,7 @@ func manual_state() -> Dictionary:
 	return {"done":",".join(done)}
 
 func manual_proves(condition: Dictionary) -> bool:
-	var id := str(condition.get("owner",""))
+	var id := _pump(str(condition.get("owner","")))
 	return pumps.has(id) and pumps[id].made.has(str(condition.get("turned","")))
 
 func _entries(id: String, work: String) -> Array[Dictionary]:
@@ -349,11 +401,17 @@ func _entries(id: String, work: String) -> Array[Dictionary]:
 	return result
 
 func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
-	var id := str(game.manual_progress.tracked().get("owner",""))
-	if pumps.has(id):return _entries(id,objective.command)
+	var id := _pump(str(game.manual_progress.tracked().get("owner","")))
+	if pumps.has(id) and not (objective.command == "last" and game.model.hands_occupied()):return _entries(id,objective.command)
 	return []
 
+## The way round, in the window, until a hand is on the turbine.
+func _show_way() -> void:
+	if guided.is_empty() or goal != "last" or not _can_operate(guided,"last") or not pumps[guided].drag.is_empty() or game.model.hands_occupied():arrows.clear();return
+	arrows.along([-22.0,0.0,22.0].map(func(turn):return _rim(guided,turn)),game.camera.global_position,.5)
+
 func _follow() -> void:
+	_show_way()
 	if guided.is_empty() or not ghost.visible:return
 	var pose: Transform3D = game.runtime.node(guided).global_transform
 	if goal=="invert":
@@ -365,7 +423,7 @@ func refresh_ghost() -> void:
 	guided = ""
 	var guide = game.get("manual_control_guidance")
 	if not guide is Object or guide.get("machine")!=self:ghost.clear();return
-	var id := str(game.manual_progress.tracked().get("owner",""))
+	var id := _pump(str(game.manual_progress.tracked().get("owner","")))
 	var work: String = guide.objective.command
 	if not _can_operate(id,work):ghost.clear();return
 	guided = id
@@ -377,7 +435,7 @@ func refresh_ghost() -> void:
 	else:
 		var parts := []
 		var group: Dictionary = state.spec.groups
-		for sid in group["BP-126"] if work=="lock" else group["BP-117"]+group["BP-120"]:
+		for sid in {"lock":group["BP-126"],"last":group["BP-101"]}.get(work,group["BP-117"]+group["BP-120"]):
 			var piece := _mesh(id,sid)
 			if piece!=null:parts.append({"node":piece,"pose":game.runtime.local_slot_pose(id,sid,false)})
 		ghost.show_parts(parts,id+"/"+work)
@@ -388,7 +446,7 @@ func capture() -> Dictionary:
 	var saved := {}
 	for id in pumps:
 		var state: Dictionary = pumps[id]
-		saved[id] = {"spin":state.spin,"lock":state.lock,"made":state.made.duplicate()}
+		saved[id] = {"spin":state.spin,"lock":state.lock,"last":state.last,"made":state.made.duplicate()}
 	return saved
 
 func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
@@ -400,13 +458,17 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 		var slots: Dictionary = model.assemblies[id].slots
 		var state: Variant = data.get(id)
 		if not state is Dictionary or not state.get("made") is Dictionary:return bad
-		var supported: bool = model.assemblies[id].location=="station:"+pumps[id].stand
+		var inside: bool = not str(model.assemblies[id].parent).is_empty()
+		# Unfinished it stays on its stand; whole, it goes in the engine.
+		var supported: bool = inside or model.assemblies[id].location=="station:"+pumps[id].stand or model.milestone(id,"ready")
 		if not supported and (not state.made.is_empty() or not model.assemblies[id].history.is_empty()):return bad
 		for step in state.made:
 			if not LABELS.has(step) or state.made[step]!=true:return bad
-		for key in ["spin","lock"]:
+		for key in ["spin","lock","last"]:
 			if not state.get(key) is float or not is_finite(state[key]) or state[key]<0.0 or state[key]>1.0:return bad
 			if state.made.has(key) and state[key]!=1.0:return bad
+		if state.last>0.0 and not (inside and model.milestone(ENGINE,"armoured")):return bad
+		if inside and not state.made.has("last") and model.assemblies[ENGINE].slots.keys().any(func(sid):return sid.begins_with("BP-239") and not str(model.assemblies[ENGINE].slots[sid]).is_empty()):return bad
 		if state.spin>0.0 and (slots[group["BP-122"][0]].is_empty() or slots[group["BP-113"][0]].is_empty()):return bad
 		if state.lock>0.0 and slots[group["BP-126"][0]].is_empty():return bad
 		if not state.made.has("spin") and (not slots[group["OR-218"][0]].is_empty() or group["D-08020@volute"].any(func(sid):return not slots[sid].is_empty())):return bad
@@ -424,6 +486,6 @@ func apply(data: Dictionary) -> void:
 		state.rise = 0.0
 		state.spring = 0.0
 		state.sensor = 0.0
-		for key in ["spin","lock","made"]:state[key] = data[id][key]
+		for key in ["spin","lock","last","made"]:state[key] = data[id][key]
 		if _station(id) and state.made.has("invert") and _can_operate(id,"invert"):_invert(id)
 		_show_motion(id)
