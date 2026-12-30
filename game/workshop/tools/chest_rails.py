@@ -64,6 +64,25 @@ def build(chest, slots, manual, steps, built, gate, builds):
         bench(owner,name+" rail",rail,station,[0,90,0])
         page(owner,name+" rail",f"Clamp the {name.lower()} rail on Workbench {station[6]}. Fit both lips.",
              [[rail],lips],direction=(.6,.6,.3))
+    for owner,side in [(NARROW,0),(WIDE,1)]:
+        dest=definitions[owner]
+        step=dest["manual"][0]
+        lips=step["slots"][:2]
+        screws=rows["lips"][10*side:10*side+10]
+        step["goal"]+=" Turn the rail and fit the screws from behind."
+        for uid in screws:
+            dest["slots"][uid]=dict(accepts=kinds[uid],pose_source=uid,requires=lips)
+            used.append(uid)
+            step["completed_by"]["all"].append(dict(owner=owner,slot=uid))
+        step["slots"].extend(screws)
+        step["diagram_views"][0]["sources"].extend(screws)
+        step["objectives"].append(dict(op="fit",slots=screws))
+        dest["milestones"]["ready"].extend(screws)
+        if side:
+            for i in range(0,10,2):
+                a,b=screws[i:i+2]
+                dest["slots"][a]["pocket_group"]=[b]
+                dest["slots"][b]["pocket_group"]=[a]
     steps[STAGE]=[TITLE,chapter]
     built["railed"]=[s for o,n in chapter if o==BASE for s in manual[n]["slots"]]
     del definitions[BASE]
