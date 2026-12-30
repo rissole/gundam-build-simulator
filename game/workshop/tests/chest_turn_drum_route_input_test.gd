@@ -21,5 +21,12 @@ func bring(sid: String, _last: bool) -> bool:
 	driver.key(KEY_SHIFT,false)
 	await push(KEY_A,func():return hoist.global_rotation.y>-.008,60)
 	await push(KEY_W,func():return hoist.global_position.z<9.2 or not hoist.blocked_reason.is_empty(),700)
+	expect(nearest>0 and nearest<INF,"room behind handles "+str(nearest))
 	expect(said.is_empty() and hoist.load_uid==uid and not hoist.seated,"clear route with load suspended "+str(said))
 	return absf(hoist.global_position.z-9.15)<.15 and absf(hoist.global_position.x-home.origin.x)<.15
+
+var nearest := INF
+func watch() -> void:
+	super()
+	if hoist.gripped:
+		nearest = minf(nearest,hoist.to_local(game.player.global_position).z-.614-game.player_collision.shape.radius)

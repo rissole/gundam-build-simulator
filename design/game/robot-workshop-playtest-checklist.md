@@ -6580,3 +6580,5 @@ New controls use Hand wheel, Fork clamps, Tongue bolts and part names with Turn,
 New refusal on the fork and hand wheel when the turning space is occupied — “Path blocked”.
 
 Shoulder joint wheel prompt changed from “Turn” to “Circle”. The brake release now springs back on letting go.
+
+New floor hoist refusal when the hook is outside the guide’s reach — “Move the hoist closer”.

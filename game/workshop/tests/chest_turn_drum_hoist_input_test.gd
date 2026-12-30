@@ -30,3 +30,19 @@ func place_load_on_joint(page: int) -> void:
 func named() -> String:return "CHEST_TURN_HOIST_INPUT"
 
 func outcome() -> String:return "load seated and unhooked"
+
+var lowered := 0
+var offset := 0.0
+var last_height := INF
+
+func watch() -> void:
+	super()
+	if hoist.lowering and not hoist.seated and hoist._down() and hoist._guided(hoist._hang()) and hoist.height<last_height:
+		lowered += 1
+		offset = maxf(offset,hoist._flat(hoist.hook()-hoist._bob).length())
+		offset = maxf(offset,(hoist._drawn(hoist._lean).basis.y-Vector3.UP).length())
+	last_height = hoist.height
+
+func released(sid: String) -> void:
+	expect(lowered>0 and offset<.001,"level under the hook through descent "+str(offset))
+	await super(sid)
