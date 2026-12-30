@@ -146,6 +146,24 @@ def build(chest, slots, manual, steps, built, gate, builds):
             commands.append("tighten_"+str(len(commands)))
         commands.append("back_"+str(n))
     test("Tighten by the gauge","Tighten the socket first. Draw the gauge back past each frame and tighten the rail screws.",commands)
+    wear=page(BASE,"Wear strips","Slide both bronze strips into the grooves. Screw down the stops.",
+              [[uid for uid in rows["strips"] if uid.startswith(prefix)] for prefix in ("CH-167","CH-168","CH-169","H-")],rows["railin"])
+    for uid in rows["strips"]:
+        if not uid.startswith(("CH-167","CH-168")):continue
+        spec=slots[uid]
+        hand(spec,"slide","Slide in",[0,0,1],1.65,0,.02)
+        spec["wind"]["at"]=[-.80,.80]
+        spec["target_offset"]=[0,0,-.78]
+        done=dict(machine="thread_wind",state={"wound:"+BASE+"."+uid:True})
+        wear["objectives"].insert(1 if uid.startswith("CH-167") else 3,dict(op="operate",machine="thread_wind",command="slide",completed_by=done))
+        wear["completed_by"]["all"].append(done)
+        spec["requires_state"]=dict(all=[dict(gate[0],refusal=gate[1]),dict(machine="dock_gauge",state={"back_3":True},refusal="Pull the round gauge out first")])
+    strips=[u for u in rows["strips"] if u.startswith(("CH-167","CH-168"))]
+    for uid in rows["strips"]:
+        if uid.startswith("CH-169"):
+            slots[uid]["requires_state"]={"all":[dict(gate[0],refusal=gate[1]),*[
+                dict(machine="thread_wind",state={"wound:"+BASE+"."+strip:True},refusal="Slide the strips in")
+                for strip in strips]]}
     steps[STAGE]=[TITLE,chapter]
     built["railed"]=[s for o,n in chapter if o==BASE for s in manual[n]["slots"]]
     del definitions[BASE]
