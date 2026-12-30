@@ -74,7 +74,12 @@
     {"cues": ["ring.7"], "title": "Turning plate", "goal": "Raise the turning plate and press in the bush.", "figure": false},
     {"cues": ["ring.8"], "title": "Rim screws", "goal": "Tighten eight screws through the plate.", "figure": false},
     {"cues": ["ring.9"], "title": "Lower collar", "goal": "Slide on the thrust ring and secure the collar with eight screws.", "figure": false},
-    {"cues": ["clearPad"], "title": "Withdraw the pad", "goal": "Pull the cart back to the bay.", "figure": false}
+    {"cues": ["clearPad"], "title": "Withdraw the pad", "goal": "Pull the cart back to the bay.", "figure": false},
+    {"cues": ["ring.10"], "title": "First three spokes", "goal": "Bolt three spokes to the plate from below.", "figure": false},
+    {"cues": ["ring.11"], "title": "Bar sockets", "goal": "Align the two ochre sockets and tighten their screws.", "figure": false},
+    {"cues": ["ring.12"], "title": "Close the rim", "goal": "Bolt on the last three spokes.", "figure": false},
+    {"cues": ["ring.13"], "title": "Walk the ring", "goal": "Insert the bar. Hold E and push with W to the stop. Release the peg, then pull with S to centre.", "figure": false},
+    {"cues": ["stowBar"], "title": "Stow the bar", "goal": "Return the capstan bar to the hook.", "figure": false}
   ]}, "arm_mast": {"title": "Arm mast", "pages": [
     {"cues": ["dock"], "title": "Upper bone", "goal": "Push the loaded cart to the mast.", "figure": false},
     {"cues": ["jaws"], "title": "Shoulder ball", "goal": "Pull the jaw handle down to lock the ball.", "figure": false},

@@ -133,6 +133,7 @@ func controls() -> Array[Dictionary]:
 func action_error(action: String) -> String:
 	if game.paused:return Refusal.PAUSED
 	if action=="swap:motor":return game.hands.error() if motor!=null and motor.offer() else "Fit the block"
+	if action=="kit:walk":return ring.walk.error()
 	if action=="ring":return game.hands.error(equipment_id) if ring!=null else "At stop"
 	if action=="motor":return game.hands.error(equipment_id) if motor!=null and not motor.done() else "At stop"
 	if action=="bone":return game.hands.error(equipment_id) if build!=null and build.building() else "At stop"

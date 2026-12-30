@@ -23,7 +23,10 @@ def export():
     bpy.ops.import_scene.gltf(filepath=str(Path("models/arms/output/arms_ring_simple.glb").resolve()))
     pool = list(bpy.context.scene.objects)
     rows = []
-    for number, page in enumerate(ledger["order"][63:72], 1):
+    for number, page in enumerate(ledger["order"][63:76], 1):
+        if page["key"] == "clearPad":
+            continue
+        number = int(page["key"].split(".")[1])
         parts = [(p, q) for p in ring.P if p.page == page["page"] for q in p.placed]
         assert len(parts) == len(page["slots"])
         for uid, (p, q) in zip(page["slots"], parts):
@@ -40,7 +43,7 @@ def export():
             else:
                 casting(row, p, q)
             rows.append(row)
-    assert len(rows) == 41
+    assert len(rows) == 65
     (root/"roll-ring.json").write_text(json.dumps(rows, ensure_ascii=False, separators=(",", ":"))+"\n")
 
 

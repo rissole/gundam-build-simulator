@@ -6546,10 +6546,13 @@ Load **Arm bone** (`./play.command -- --stage=arm_bone`), chapter **Arm bone**. 
 Load **Roll ring** (`./play.command -- --stage=arm_ring`). Chapter **Roll ring**.
 The stage starts at the cart bar. Player feedback remains open.
 
-- [ ] STEP 1 OF 11 · Split pad. Can you tell where to push the split pad cart?
-- [ ] STEP 5 OF 11 · Pin block. Is the change from lifting to turning the peg clear?
-- [ ] STEP 10 OF 11 · Lower collar. Can you find all eight recessed screws from below?
-- [ ] STEP 11 OF 11 · Withdraw the pad. Does the wheel look supported as the pad leaves?
+- [ ] STEP 1 OF 16 · Split pad. Can you tell where to push the split pad cart?
+- [ ] STEP 5 OF 16 · Pin block. Is the change from lifting to turning the peg clear?
+- [ ] STEP 10 OF 16 · Lower collar. Can you find all eight recessed screws from below?
+- [ ] STEP 11 OF 16 · Withdraw the pad. Does the wheel look supported as the pad leaves?
+- [ ] STEP 13 OF 16 · Bar sockets. Can you see the opposite socket seat?
+- [ ] STEP 15 OF 16 · Walk the ring. Can you follow the change from pushing to releasing the peg and pulling back?
+- [ ] STEP 16 OF 16 · Stow the bar. Is the bar hook easy to find?
 
 New picker title and chapter **Roll ring**. New goals and page titles follow.
 
@@ -6564,5 +6567,10 @@ New picker title and chapter **Roll ring**. New goals and page titles follow.
 - **Rim screws** Tighten eight screws through the plate.
 - **Lower collar** Slide on the thrust ring and secure the collar with eight screws.
 - **Withdraw the pad** Pull the cart back to the bay.
+- **First three spokes** Bolt three spokes to the plate from below.
+- **Bar sockets** Align the two ochre sockets and tighten their screws.
+- **Close the rim** Bolt on the last three spokes.
+- **Walk the ring** Insert the bar. Hold E and push with W to the stop. Release the peg, then pull with S to centre.
+- **Stow the bar** Return the capstan bar to the hook.
 
-New prompts use part names and Take, Raise, Seat, Drop, Wind, Lift, Turn, Slide, Press and Tighten. The cart reuses Push and Pull.
+New prompts use part names and Take, Raise, Seat, Drop, Wind, Lift, Turn, Slide, Press and Tighten. Capstan bar adds Insert, Push, Release, Pull and Hook. Wrong direction reuses Other way. Obstructions reuse Path blocked. The cart reuses Push and Pull.

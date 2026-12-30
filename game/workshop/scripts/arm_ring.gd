@@ -4,9 +4,11 @@ extends Node3D
 const Shape = preload("res://scripts/rig_kit_shape.gd")
 const Hold = preload("res://scripts/equipment_button.gd")
 const Motor = preload("res://scripts/shoulder_motor.gd")
-const HOME = {"step":0,"held":false,"stroke":0.0}
+const HOME = {"step":0,"angle":-20.0,"held":false,"stroke":0.0}
 const CLEAR = 44
-const END = 45
+const END = 74
+const Walk = preload("res://scripts/arm_capstan.gd")
+var walk := Walk.new()
 const PIN = Vector3(.227688,-1.635,.227688)
 var mast: Node
 var guide: Node
@@ -28,15 +30,21 @@ static func valid(state: Dictionary) -> bool:
 	if not is_finite(s.step) or s.step!=floor(s.step) or s.step<0 or s.step>END:return false
 	if not is_finite(s.stroke) or s.stroke<0 or s.stroke>=1:return false
 	if s.step in [0,CLEAR,END] and (s.held or s.stroke!=0):return false
-	if s.step==21 and s.held:return false
-	if s.stroke>0 and not s.held and s.step!=21:return false
+	if not s.angle is float or not is_finite(s.angle):return false
+	if s.angle< -20 or s.angle>60:return false
+	if s.step<70 and s.angle!=-20 or s.step==71 and s.angle!=60:return false
+	if s.step==72 and s.angle<0 or s.step>72 and s.angle!=0:return false
+	if s.step in [70,72] and s.stroke!=0:return false
+	if s.step in [21,70,71,72] and s.held:return false
+	if s.stroke>0 and not s.held and s.step not in [21,71]:return false
 	return s.step in [0,CLEAR] or state.travel==(preload("res://scripts/arm_mast_cart.gd").END if s.step<CLEAR else 0)
 
 func capture() -> Dictionary:
-	return {"step":step,"held":held,"stroke":minf(.999999,roundf(stroke*1e6)/1e6)}
+	return {"step":step,"angle":snappedf(walk.angle,.000001),"held":held,"stroke":minf(.999999,roundf(stroke*1e6)/1e6)}
 
 func restore(s: Dictionary) -> void:
 	step = int(s.step)
+	walk.angle = s.angle
 	stroke = s.stroke
 	held = s.held
 	dragging = false
@@ -78,11 +86,14 @@ func setup(owner_mast: Node) -> void:
 		if i==32:home.z -= .37
 		r.stock = Transform3D(Basis.IDENTITY,home-bounds.get_center())
 		slot += 1
+		if i==41:ops.append({"cue":"clearPad"})
 		if i==17:operation(12,4,"Raise",17)
 		if i==19:operation(16,4,"Lift")
 		r.order = ops.size()
 		operation(i,r.page,verb(r))
-	ops.append({"cue":"clearPad"})
+	walk.setup(self)
+	for action in ["Insert","Push","Release","Pull","Hook"]:
+		ops.append({"cue":"stowBar" if action=="Hook" else "ring.13","index":16 if action=="Release" else 65,"verb":action})
 	assert(ops.size()==END)
 	for side in [-1,1]:
 		var jack := Shape.new()
@@ -107,20 +118,25 @@ func verb(r: Dictionary) -> String:
 
 func current() -> Dictionary:return rows[ops[step].index]
 func driving() -> bool:return step in [0,CLEAR]
-func direct() -> bool:return step==21
+func direct() -> bool:return step in [21,71]
 func controls() -> Array[Dictionary]:
 	if step==END:return []
+	if walking():return [walk.entry_for("walk")]
 	if driving():return [cart.entry_for("bar")]
 	return [entry()]
+
+func walking() -> bool:return step in [70,72]
+func bar_step() -> bool:return step in [69,73]
 
 func base(i: int) -> Transform3D:
 	if i in range(12,17) and step<=18 and not (step==18 and held):
 		return Transform3D(Basis.IDENTITY,Motor.VISE-PIN)
 	var t: Transform3D = cart.bone.global_transform
-	if rows[i].moving:t = t.rotated_local(Vector3.UP,deg_to_rad(-20))
+	if rows[i].moving:t = t.rotated_local(Vector3.UP,deg_to_rad(walk.angle))
 	if i in [13,14,16]:
 		var lift := clampf(progress(21)*2,0,1)
-		var twist := maxf(0,2*progress(21)-1)
+		var twist := maxf(0,2*progress(21)-1)-progress(71)
+		if step>=73:lift = 0
 		var b := Basis(Vector3.UP,deg_to_rad(32)*twist)
 		if i==14:b = Basis.from_scale(Vector3(1,1-.4*lift,1))
 		t *= Transform3D(b,PIN-b*PIN+Vector3.UP*lift*(.018 if i==14 else .016))
@@ -165,7 +181,8 @@ func refresh() -> void:
 	if mast.game.manual_progress!=null:mast.game.manual_progress.mark_dirty()
 	cart.locked = not driving()
 	cart.away = step>=CLEAR
-	for i in rows.size():
+	walk.pose()
+	for i in 65:
 		var r: Dictionary = rows[i]
 		r.mesh.visible = r.order<step or ops[r.order].cue==guide.cue
 		r.mesh.transform = base(i) if r.order<step else r.stock
@@ -174,6 +191,15 @@ func refresh() -> void:
 	guide.active = cart.bar if driving() else current().mesh
 	guide._colour(guide.active)
 	if driving():return
+	if walking():
+		Hold.set_hold_handler(walk.bar,walk.hold)
+		return
+	if bar_step():
+		if held:
+			guide.goal.show_node(walk.bar,"bar"+str(step),walk.destination())
+			Hold.set_hold_handler(guide.goal,_hold)
+		follow()
+		return
 	if held:
 		var copies := []
 		for i in range(ops[step].index,ops[step].last):
@@ -192,6 +218,7 @@ func physics(_delta: float) -> void:
 
 func follow() -> void:
 	if not held:return
+	if bar_step():walk.pose();return
 	var r := current()
 	var t := base(ops[step].index)
 	if stroke==0:
@@ -205,6 +232,8 @@ func follow() -> void:
 	for i in range(ops[step].index,ops[step].last):rows[i].mesh.transform = t
 
 func direction() -> Vector2:
+	if step==71:return Vector2.LEFT
+	if step==69:return Vector2.UP
 	if step==21:return Vector2.UP if stroke<.5 else Vector2.RIGHT
 	match ops[step].verb:
 		"Wind","Tighten":return Vector2.RIGHT
@@ -212,6 +241,8 @@ func direction() -> Vector2:
 	return Vector2.DOWN
 
 func entry() -> Dictionary:
+	if bar_step():return walk.transfer()
+	if walking():return walk.entry_for("walk")
 	var r := current()
 	var work := held or direct()
 	var p: Vector3 = base(ops[step].index)*r.at if work else r.mesh.transform*r.at
@@ -228,7 +259,7 @@ func point(marker: Node) -> void:
 		return
 	var p: Vector3 = entry().point
 	var ready: bool = mast.game.target.get("action")=="ring" and (held or direct()) and mast.game.targeting.press_error()==""
-	if ready or dragging:
+	if (ready or dragging) and not walking():
 		var eye: Basis = mast.game.camera.global_basis
 		var axis := direction()
 		var along := eye.x*axis.x-eye.y*axis.y

@@ -23,6 +23,8 @@ func stand() -> void:
 	var p: Vector3 = mast.ring.entry().point
 	var side := -1 if p.x<23.29 else 1
 	var feet := Vector3(18.46,.04,-1.98) if p.x<20 else Vector3(23.29+side*1.04,.04,-4.64)
+	if p.z< -6:feet = Vector3(21.36,.04,-6.44)
+	elif mast.ring.bar_step():feet = mast.ring.walk.feet(mast.ring.walk.angle,1)+Vector3.UP*.04
 	driver.stage_pose("work",feet)
 	await frames(3)
 
@@ -32,7 +34,7 @@ func fit() -> bool:
 	var label: String = str(n)+" "+m.current().name
 	var page: Dictionary = game.manual_progress.tracked()
 	expect(not page.is_empty() and mast.guide.cue in page.definition.cues,label+" tracked")
-	expect(mast.guide.active.material_overlay!=null and mast.guide.active.is_visible_in_tree(),label+" lit")
+	expect(not mast.guide.lit.is_empty() and mast.guide.lit[0].material_overlay!=null and mast.guide.active.is_visible_in_tree(),label+" lit")
 	if not m.direct():
 		await stand()
 		if not await press(mast,"ring",label,"Take"):return false
@@ -71,6 +73,7 @@ func run() -> void:
 	expect(mast.ring.step==1 and mast.cart.locked,"pad caught")
 	while mast.ring.step in range(1,44):
 		if not await fit():break
+	expect(mast.ring.step==44,"collar bolted")
 	if mast.ring.step==44:
 		driver.stage_pose("behind bar",Vector3(23.29,.04,-1.72))
 		await frames(4)
