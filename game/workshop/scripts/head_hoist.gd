@@ -32,6 +32,10 @@ var stud: MeshInstance3D
 var lifting_link: Node3D
 var shell_clamp: Node3D
 var corner_driver: MeshInstance3D
+var supply_shelf: Node3D
+var shelf_load: MeshInstance3D
+var shelf_solid: CollisionShape3D
+var shelf_uid := ""
 var brow_pad: MeshInstance3D
 var trestles: Node3D
 var pin_tray: Node3D
@@ -105,10 +109,47 @@ func _unpack() -> void:
 		else:
 			spring.set_meta("snap",true)
 			_deform(spring,clip,M.clip_lip,t)
+	_shelf(next)
 	_driver(next)
 	_loan()
 	_top_supports()
 	_rig()
+
+# Only the exposed shelf of the stand magazine occupies the deck.
+# Present the next support in build order, with the long edge upright.
+func _shelf(current: String) -> void:
+	var waiting := ""
+	if made.has("brow_5"):
+		for cmd in strokes:
+			if cmd.begins_with("shell_") and cmd!=current and not made.has(cmd):
+				waiting = strokes[cmd].load
+				break
+	if waiting==shelf_uid:return
+	shelf_uid = waiting
+	if waiting.is_empty():
+		supply_shelf.visible = false
+		shelf_solid.disabled = true
+		return
+	if not supply_shelf:
+		supply_shelf = Node3D.new()
+		bench.add_child(supply_shelf)
+		supply_shelf.position = Vector3(1.94,0,.045)
+		var steel := Core.Finish.material("K.Steel")
+		for x in [-.24,.24]:
+			game.primitives.box(supply_shelf,Vector3(x,.016,0),Vector3(.04,.032,1.30),steel)
+		game.primitives.box(supply_shelf,Vector3(0,.043,0),Vector3(.78,.022,1.60),steel)
+		shelf_load = MeshInstance3D.new()
+		supply_shelf.add_child(shelf_load)
+		shelf_solid = CollisionShape3D.new()
+		bench.add_child(shelf_solid)
+	supply_shelf.visible = true
+	shelf_load.mesh = Core.mesh(waiting)
+	var turn := Basis(Vector3.BACK,PI/2 if stock[waiting].position[0]>=0 else -PI/2)
+	var box := Transform3D(turn,Vector3.ZERO)*shelf_load.mesh.get_aabb()
+	shelf_load.transform = Transform3D(turn,Vector3(0,.054+box.size.y/2,0)-box.get_center())
+	shelf_solid.shape = shelf_load.mesh.create_trimesh_shape()
+	shelf_solid.transform = supply_shelf.transform*shelf_load.transform
+	shelf_solid.disabled = false
 
 # The high rear fold hides the screw as it advances. Follow the same
 # driver handle all the way down the bore, including after a save.
