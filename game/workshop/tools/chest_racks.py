@@ -76,7 +76,7 @@ SLOTS = ["CH-367-L", "CH-367-R", "CH-105", "CH-105", "CH-137", "CH-137", "CH-134
 # The neck's trestles wait behind B1, in the racks' turned axes, their shoes on the floor beside them.
 GEAR = dict(id="chest_gear", bounds=[24.0, 26.80, 11.54, 12.54], turn=-90)
 TRESTLES, SHOES = [[24.30, 12.04], [24.94, 12.04], [25.58, 12.04], [26.22, 12.04]], [[26.68, 11.76], [26.68, 11.94], [26.68, 12.12], [26.68, 12.30]]
-# x0, x1, y0, y1, z0, z1 in a trestle's frame (models/rigs/chest-trestles/spec.json): beams, legs and feet.
+# x0, x1, y0, y1, z0, z1 in a trestle's frame (design/game/rig-redesign/chest_machines.py): beams, legs and feet.
 TRESTLE_SOLIDS = [[-.5, .5, .88, 1.0, -.05, .05], [-.29, .29, .33, .45, -.05, .05], [.29, .37, .02, .88, -.04, .04],
                   [-.37, -.29, .02, .88, -.04, .04], [.28, .38, 0, .11, -.3, .3], [-.38, -.28, 0, .11, -.3, .3]]
 
