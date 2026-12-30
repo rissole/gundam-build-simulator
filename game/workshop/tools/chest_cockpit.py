@@ -149,4 +149,5 @@ def build(chest, chapters, builds, used):
     page(TRACK, "Battery", "Screw down the tray, link the four blocks and clamp the strap.", rows["f9"])
     page(TRACK, "Drive cables", "Fit both boxes and plug in the motor cables and side leads.", rows["f10"])
     page(TRACK, "Brake release", "Hook both brake wires to the red handle.", rows["f11"])
+    page(TRACK, "First roll", "Pull the red handle and push the floor. Let go to stop.", ("roll", "CH-468", "Pull and push"))
     return definitions
