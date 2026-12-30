@@ -467,7 +467,7 @@ stow swap swing switch take tap tighten tilt tip try turn twist unbolt unclamp u
 walk watch wear wire work
 apply cap clip couple dismount empty fill hinge jog land mark mind nest unclip unfasten unscrew refit retighten route teleport
 screw sleeve snap thread tie transfer unplug unstack wind
-complete isolate join reacquire reattach recover retain suspend
+complete crimp isolate join reacquire reattach recover retain suspend
 """.split())
 # Words after "this" that are not the noun it should name.
 NOT_NOUNS = set("""
