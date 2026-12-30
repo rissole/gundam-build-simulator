@@ -7,14 +7,14 @@ var survey: RefCounted
 
 func section(first: int, end: int, fixture := "") -> void:
 	started = Time.get_ticks_msec()
-	var base := 22 if first>=22 else 9 if first>=9 else 0
+	var base := 42 if first>=42 else 22 if first>=22 else 9 if first>=9 else 0
 	var prepared: Node = null
 	if not fixture.is_empty():prepared = await boot_fixture(fixture)
 	if prepared:
 		adopt(prepared)
 		base = first
 	else:
-		adopt(await boot_workshop("head_arms" if base==22 else "head_signals" if base==9 else "head_frame"))
+		adopt(await boot_workshop("head_skull" if base==42 else "head_arms" if base==22 else "head_signals" if base==9 else "head_frame"))
 	build = "head_frame"
 	machine = game.equipment.get_equipment("head_hoist")
 	survey = Cue.new(game)

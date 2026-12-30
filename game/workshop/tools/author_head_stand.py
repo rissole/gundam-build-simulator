@@ -48,13 +48,18 @@ def cable_shapes(origin):
 def build(stock):
     with (ROOT/"design/head/parts/build.csv").open() as stream:
         rows = list(csv.DictReader(stream))
-    stand = [*range(22), *range(38, 58)]
+    stand = [*range(22), *range(38, 58), *range(69, 70)]
     kinds = {i["instance_id"]: i["kind"] for i in stock["items"]}
     slots, commands, manual = {}, {}, []
     supports = {"head_stand": dict(assemblies=[OWNER], assembly_ids=[OWNER])}
     for side in "rl":
         kind = "hd-578-"+side
         supports["head_578_"+side] = dict(parts=[kind], item_ids=[uid for uid in kinds if kinds[uid]==kind])
+    # Each shell has its own stand support. Like the beams, only the
+    # next support presents a load at the working height.
+    homes = {i["instance_id"]: i["location"].split(":")[1] for i in stock["items"] if "location" in i}
+    for uid, home in homes.items():
+        supports[home] = dict(parts=[kinds[uid]], item_ids=[uid])
     for index in stand:
         row, page = rows[index], stock["order"][index]
         assert (row["file"], row["page"]) == (page["sub"], page["page"])
@@ -133,7 +138,10 @@ def build(stock):
                 spec["collision_shapes"] = list(cable_shapes(stock["sources"][uid]["position"]))
             slots[uid] = spec
 
-        if key == "brow":
+        if index >= 69:
+            from author_skull import dress
+            ids = dress(key, ids, stock, homes, seat, action, slots, commands, objectives)
+        if key == "brow" and index < 69:
             for i, arm in enumerate(ids[:6]):
                 first = 6 + (i//2)*4 + i%2
                 cmd = "brow_"+str(i)
@@ -194,7 +202,7 @@ def build(stock):
         if key == "run":
             # Snap into the first baseplate clip before letting go of the formed cable.
             ids = ids[2:4] + ids[:2] + ids[4:]
-        for kind, group in groupby([] if key=="brow" else ids, kinds.get):
+        for kind, group in groupby([] if key=="brow" or index >= 69 else ids, kinds.get):
             pieces = list(group)
             if kind=="hd-588":
                 uid = pieces[0]
@@ -306,10 +314,12 @@ def build(stock):
                            view="components", objectives=objectives, diagram_views=[view]))
         if index==8:
             frame = list(slots)
+        if index==57:
+            arms = list(slots)
         if index==21:
             signals = list(slots)
     definition = dict(title="Head frame", interaction="components", carry_class="equipment", work_locations=["support"],
-                      milestones=dict(frame=frame, signals=signals, ready=list(slots)), drive=DRIVE, strokes=commands,
+                      milestones=dict(frame=frame, signals=signals, arms=arms, ready=list(slots)), drive=DRIVE, strokes=commands,
                       slots=slots, manual=manual)
     parent = dict(id=OWNER, definition=OWNER, label="Head frame", location="support:head_stand", home=[-5.728,.75,3.858])
     return dict(assemblies={OWNER:definition}, builds=[], supports=supports, parents=[parent], items=[], sources={})

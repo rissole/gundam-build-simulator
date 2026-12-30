@@ -65,6 +65,12 @@ func _unpack() -> void:
 	var loads := ["take_501","take_502","take_747"]
 	for side in ["left","right"]:
 		if strokes.has("push_"+side):loads.append("push_"+side)
+	var next := pending()
+	if next.begins_with("shell_") and not next in loads:loads.append(next)
+	for uid in loose:
+		if stock[uid].sub in ["guards","bowl"] and (next.is_empty() or strokes[next].load!=uid):
+			loose[uid].visible = false
+			solids[uid].disabled = true
 	for cmd in loads:
 		var uid: String = strokes[cmd].load
 		var show_piece: bool = not made.has(cmd) and (cmd!="take_747" or made.has("shelf"))
@@ -313,6 +319,9 @@ func _rig() -> void:
 func pending() -> String:
 	for cmd in strokes:
 		if made.has(cmd):continue
+		if cmd.begins_with("shell_") and not made.has("shell_113_r"):
+			var finder = game.equipment.get_equipment("range_drive")
+			if finder==null or not finder.stored():return ""
 		var sid: String = strokes[cmd].after
 		return cmd if sid.is_empty() or not game.model.assemblies[ID].slots[sid].is_empty() else ""
 	return ""
@@ -330,6 +339,13 @@ func _moving_pose(sid: String) -> Transform3D:
 	var number: String = stock[sid].family
 	var side := "left" if seat.origin.x<0 else "right"
 	var at := Transform3D.IDENTITY
+	if stock[sid].sub in ["guards","bowl"]:
+		var slot: Dictionary = game.model.slot_definition(ID,sid)
+		if slot.has("stroke"):
+			var cmd: String = slot.stroke
+			var t := _stroke(cmd)
+			seat.origin += AssemblyRuntime.vec(slot.travel)*(1-t)
+		return seat
 	match groups[sid]:
 		"brow":
 			var spec: Dictionary = game.model.slot_definition(ID,sid)
@@ -462,7 +478,12 @@ func show_motion() -> void:
 	_unpack()
 	super()
 
-func direction(cmd: String) -> Vector3:return AssemblyRuntime.vec(strokes[cmd].axis)
+func direction(cmd: String) -> Vector3:return AssemblyRuntime.vec(strokes[cmd].axis).normalized()
+
+# On the second half the hand knows the stop. Keep the same world travel.
+func drag(action: String, motion: Vector2, reset := false) -> void:
+	var cmd := pending()
+	super(action,motion*1.35 if cmd.begins_with("shell_") and cmd.ends_with("_l") else motion,reset)
 
 func turns_needed(cmd: String) -> float:
 	if cmd.begins_with("post_"):return 1.25
@@ -486,6 +507,7 @@ func controls() -> Array[Dictionary]:
 	# The tub origin is inside the closed box. Use the front rim,
 	# visible both above the bench and from below during the lift.
 	var point := node.global_position
+	if stroke.has("handle"):point = node.to_global(AssemblyRuntime.vec(stroke.handle)-Core.seat(sid).origin)
 	# The rear casting has open webs. Grip its post flange.
 	if stroke.grip in ["HD-573","HD-574"]:
 		var top := .055 if stroke.grip=="HD-573" else .1275
