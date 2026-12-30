@@ -368,6 +368,8 @@ func _in_the_way(run: int) -> String:
 		if not crane._seat_holds() and not crane.secured():return crane._retention_block(false)
 		return Refusal.crane(Refusal.MAGNETS_OFF)
 	if run < 0 and _base_at() == BED and not game.model.milestone(BASE,"floored"):return FINISH_FIRST
+	if run > 0 and _base_at() == BED and game.model.milestone(BASE,"necked") and not game.model.milestone(BASE,"cabled"):
+		return "Hang both cockpit coils first"
 	if run > 0 and _under_hook():return Refusal.crane(Refusal.RAISE_CRANE)
 	var hoist = game.equipment.get_equipment("floor_hoist")
 	var kept: String = hoist.keeps(BASE) if hoist != null else ""

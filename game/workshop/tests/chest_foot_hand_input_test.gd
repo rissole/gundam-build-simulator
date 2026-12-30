@@ -22,7 +22,7 @@ func run() -> void:
 		elif sid.begins_with("H-08060") or sid in ["CH-374__001","H-10020__CH001","H-10020__CH002"]:await put(BASE,sid)
 		else:Staging.fill(game,BASE,[sid]);await frames(4)
 		if not filled(BASE,sid):finish("CHEST_FOOT_HAND_INPUT");return
-	expect(game.model.milestone(BASE,"necked") and game.manual_progress.tracked().owner != BASE,"the neck is on, and the manual goes on: "+str(game.manual_progress.tracked().owner))
+	expect(game.model.milestone(BASE,"necked") and game.manual_progress.tracked().owner == BASE and game.manual_placement_guidance.current_objective(game.manual_progress.tracked()).get("slots",[]) == ["CH-194__001"],"the neck is on, and the manual goes on: "+str(game.manual_progress.tracked().owner))
 	await saves("the neck on the chest")
 	finish("CHEST_FOOT_HAND_INPUT")
 

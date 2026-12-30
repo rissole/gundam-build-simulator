@@ -397,7 +397,8 @@ def document():
     steps[chest_neck.LANDS][1].extend([BUILD, len(manual) + n] for n in range(len(pages_onto)))
     manual += pages_onto
     built.update(sets)
-    grow(chest_dock.SUB, chest_dock.PAGES, chest_dock.STAGES, list(onto), GATES["seals"])
+    dock_pages = grow(chest_dock.SUB, chest_dock.PAGES, chest_dock.STAGES, list(onto), GATES["seals"])
+    built["cabled"] = [uid for page in dock_pages.values() for uid in page]
     used = [uid for uid in slots if uid in items and uid not in WHOLE and uid not in chest_neck.PAGES] + [uid for uid in mounts if uid not in slots] + [uid for uids in whole_pieces.values() for uid in uids] + chest_neck.uids()
     for uid in used:
         line = chest["sources"][uid].get("line")

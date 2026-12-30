@@ -213,6 +213,13 @@
       "you_do": "Screw the neck's foot to the shoulder beam and bring the finished neck down over it. Four yellow pins hold it."
     },
     {
+      "id": "chest_dock_cables",
+      "title": "Core dock cables",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Pull the cables through the chest, fit the sockets and clamp the branches."
+    },
+    {
       "id": "cockpit_seat",
       "title": "Pilot's seat",
       "group": "torso",

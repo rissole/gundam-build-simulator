@@ -9,7 +9,7 @@ const PitStand=preload("res://scripts/pit_stand.gd")
 ## shared with play.command and the stage picker. Boundaries and work stay here.
 const DATA_PATH = "res://assets/build-stages.json"
 ## How far the chest's base is built where each of its later stages starts (author_chest_build.py STAGES).
-const BASE_BUILT = {"chest_base_legs":"flange","chest_base_floor":"legs","chest_mounts":"ready","chest_ribs":"mounted","chest_beam":"ribbed","chest_frame":"beamed","chest_covers":"framed","chest_neck":"closed","chest_neck_walls":"closed","chest_neck_on":"closed"}
+const BASE_BUILT = {"chest_base_legs":"flange","chest_base_floor":"legs","chest_mounts":"ready","chest_ribs":"mounted","chest_beam":"ribbed","chest_frame":"beamed","chest_covers":"framed","chest_neck":"closed","chest_neck_walls":"closed","chest_neck_on":"closed","chest_dock_cables":"necked"}
 const MOUNTS = ["chest_mount_1","chest_mount_2","chest_mount_3","chest_mount_4"]
 ## {"groups": [{id, title}], "stages": [{id, title, group, modules, done, you_do}]}
 static var DATA: Dictionary = _read()
@@ -245,7 +245,7 @@ func stage_errors(stage: String) -> Array[String]:
 		"chest_turn":
 			_location(errors,"chest_hub_motor","station:prep4")
 			_need(errors,_equipment("hub_drive").manual_proves({"owner":"chest_hub_motor","turned":"power"}),"Run the shoulder motor")
-		"chest_neck","chest_neck_walls","chest_neck_on":
+		"chest_neck","chest_neck_walls","chest_neck_on","chest_dock_cables":
 			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
 			if stage=="chest_neck_walls":_need(errors,model.milestone("chest_neck","boxed"),"Screw the end plates to the neck's webs.")
 			if stage=="chest_neck_on":_need(errors,model.milestone("chest_neck","ready"),"Close the neck box.")
@@ -409,6 +409,7 @@ func complete(stage: String) -> String:
 		"chest_neck":return _neck_up_to("boxed")
 		"chest_neck_walls":return _neck_up_to("ready")
 		"chest_neck_on":return _neck_on()
+		"chest_dock_cables":return _dock_cables()
 		"cockpit_seat":return supply_seat()
 		"cockpit_pedals":return _equipment("pedal_bench").supply(self)
 
@@ -959,7 +960,13 @@ func _neck_on() -> String:
 				var error:=_seated(sid)
 				if not error.is_empty():return error
 			elif game.model.assemblies.chest_base.slots[sid].is_empty():_fill("chest_base",[sid])
-	return _chest_grown("necked",true)
+	return _chest_grown("necked")
+
+func _dock_cables() -> String:
+	for sid in game.runtime.definition("chest_base").milestones.cabled:
+		if game.model.assemblies.chest_base.slots[sid].is_empty():_fill("chest_base",[sid])
+		_equipment("thread_wind").supplied("chest_base",sid)
+	return _chest_grown("cabled",true)
 
 func _seated(id: String) -> String:
 	var model=game.model
