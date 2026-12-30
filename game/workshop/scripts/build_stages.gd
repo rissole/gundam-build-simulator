@@ -410,11 +410,7 @@ func complete(stage: String) -> String:
 		"chest_neck_walls":return _neck_up_to("ready")
 		"chest_neck_on":return _neck_on()
 		"chest_dock_cables":return _dock_cables()
-		"chest_dock_cage":
-			var cage_error:=supply_cage(9)
-			if not cage_error.is_empty():return cage_error
-			_equipment("chest_stands").apply({"height":0.0})
-			return _chest_grown("caged",true)
+		"chest_dock_cage":return _dock_cage()
 		"cockpit_seat":return supply_seat()
 		"cockpit_pedals":return _equipment("pedal_bench").supply(self)
 
@@ -990,6 +986,12 @@ func supply_cage(count: int) -> String:
 		for sid in pieces:
 			if game.model.assemblies[owner].slots[sid].is_empty():return "Fit "+sid
 	return ""
+
+func _dock_cage() -> String:
+	var error:=supply_cage(9)
+	if not error.is_empty():return error
+	_equipment("chest_stands").apply({"height":0.0})
+	return _chest_grown("caged",true)
 
 func _dock_cables() -> String:
 	supply_cables(8)

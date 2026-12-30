@@ -166,7 +166,23 @@ class ChestParts(unittest.TestCase):
             # What goes on under a lifting post waits until that post is wound down.
             under = next((page["slots"][0] for page in base["manual"] if slot in page["slots"][1:] and "wind" in base["slots"][page["slots"][0]]), None)
             self.assertEqual(more, [{"machine": "thread_wind", "state": {f"wound:chest_base.{under}": True}}] if under else [], slot)
-        flown = [sum(base["slots"][slot].get("source_supports") == ["crane_rigging"] for slot in page["slots"]) for page in base["manual"]]
+        # The two cradle trips share a page. Each must end with its own
+        # pair of driven pins and release before the next pickup.
+        flown = []
+        for page in base["manual"]:
+            groups = [page["slots"]]
+            if page["title"] == "Cradles":
+                groups = [page["slots"][:3], page["slots"][3:]]
+                self.assertEqual([group[0] for group in groups], ["CH-152__001", "CH-152__002"])
+                expected = []
+                for task, group in zip(("cradle_front", "cradle_rear"), groups):
+                    self.assertEqual(len(group), 3)
+                    expected.extend((task, op) for op in ("ride_call", "ride_pickup", "ride_engage", "ride_carry", "seat"))
+                    expected.extend([("", "fit"), ("", "drive")] * 2)
+                    expected.append((task, "ride_release"))
+                self.assertEqual([(o.get("task", ""), o.get("command", o["op"])) for o in page["objectives"]], expected)
+            for group in groups:
+                flown.append(sum(base["slots"][slot].get("source_supports") == ["crane_rigging"] for slot in group))
         self.assertLessEqual(max(flown), 1)
 
     def test_the_hoist_keeps_what_its_screws_hold(self):
@@ -253,7 +269,10 @@ class ChestParts(unittest.TestCase):
 
     def test_base_parallel_pages_and_joins(self):
         base = json.loads((GAME / "assets/chest/chest-build.json").read_text())["assemblies"]["chest_base"]
-        pages = {page["title"]: page for page in base["manual"]}
+        # The later dock chapter also has a Tie rods page.
+        end = next(i for i, page in enumerate(base["manual"]) if page["title"] == "Gap strips")
+        pages = {page["title"]: page for page in base["manual"][:end+1]}
+        self.assertIn("CH-130__001", pages["Tie rods"]["slots"])
         top = ("Spine dowels", "Ledge treads", "Gap strips")
         # Each branch starts at the same point and both sides must finish before the join.
         for title, needed in {
