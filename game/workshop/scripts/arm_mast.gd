@@ -6,6 +6,16 @@ const Motor = preload("res://scripts/shoulder_motor.gd")
 var motor: Node
 const Ring = preload("res://scripts/arm_ring.gd")
 var ring: Node
+const Elbow = preload("res://scripts/arm_elbow.gd")
+var job: Node
+
+func start_elbow() -> void:
+	start_ring()
+	var state := capture()
+	state.height = 4.5
+	state.ring.merge({"step":Ring.END,"angle":0.0},true)
+	state.job = Elbow.HOME
+	apply(state)
 
 func start_ring() -> void:
 	var state := HOME.duplicate()
@@ -112,6 +122,7 @@ func _stow() -> void:
 func controls() -> Array[Dictionary]:
 	var entries := kit.controls()
 	for entry in entries:entry.outline = true
+	if job!=null:return job.controls()
 	if ring!=null:return ring.controls()
 	if build!=null:
 		if height==3 and rate==0:
@@ -134,6 +145,7 @@ func action_error(action: String) -> String:
 	if game.paused:return Refusal.PAUSED
 	if action=="swap:motor":return game.hands.error() if motor!=null and motor.offer() else "Fit the block"
 	if action=="kit:walk":return ring.walk.error()
+	if action=="fit":return game.hands.error(equipment_id) if job!=null else "At stop"
 	if action=="ring":return game.hands.error(equipment_id) if ring!=null else "At stop"
 	if action=="motor":return game.hands.error(equipment_id) if motor!=null and not motor.done() else "At stop"
 	if action=="bone":return game.hands.error(equipment_id) if build!=null and build.building() else "At stop"
@@ -156,6 +168,7 @@ func request(action: String) -> String:
 	var error := action_error(action)
 	if not error.is_empty():return error
 	if action=="swap:motor":motor.swap();return ""
+	if action=="fit":job.take();return ""
 	if action=="ring":ring.take();return ""
 	if action=="motor":motor.take();return ""
 	if action=="bone":build.take();return ""
@@ -164,12 +177,16 @@ func request(action: String) -> String:
 	return kit.press(action.trim_prefix("kit:")) if action in ["kit:up","kit:down"] else ""
 
 func hand_payload() -> String:
+	if job!=null and job.held:return job.current().name
 	if ring!=null and ring.held:return ring.current().name
 	if motor!=null and motor.held:return "Shoulder motor" if motor.hanging() else motor.current().name
 	if build!=null and build.held:return build.current().name
 	return guide.NAMES[swap] if guide.held else ""
 
 func drop() -> Dictionary:
+	if job!=null and job.held:
+		job.drop()
+		return {"handled":true,"error":""}
 	if ring!=null and ring.held:
 		ring.drop()
 		return {"handled":true,"error":""}
@@ -266,7 +283,8 @@ func physics(delta: float) -> void:
 		cart.physics(delta)
 		if trip.active():trip.physics(delta)
 		if build!=null and build.building():build.follow()
-		if ring!=null:ring.physics(delta)
+		if job!=null:job.physics()
+		elif ring!=null:ring.physics(delta)
 		elif motor!=null:motor.physics(delta)
 		guide.follow()
 		guide.refresh(delta)
@@ -325,6 +343,7 @@ func capture() -> Dictionary:
 		"roll":roundf(cart.roll*1e6)/1e6,"steer":roundf(cart.steer*1e6)/1e6,"swap":swap,"empty":empty,
 		"trip":trip.capture()}
 	if build!=null:result.bone = build.capture()
+	if job!=null:result.job = job.capture()
 	if ring!=null:result.ring = ring.capture()
 	if motor!=null:result.motor = motor.capture()
 	return result
@@ -347,6 +366,7 @@ static func valid(state: Variant) -> bool:
 	if state.travel<0 or state.travel>Cart.END or state.swap!=floor(state.swap) or state.swap<0 or state.swap>5:return false
 	if state.has("bone") and not Bone.valid(state):return false
 	if state.has("motor") and (not state.has("bone") or state.swap!=2 or not Motor.valid(state.motor)):return false
+	if state.has("job"):return Elbow.valid(state)
 	if state.has("ring"):return Ring.valid(state)
 	if state.swap==5:
 		return not state.empty and state.closed and state.phase==1 and Trip.valid(state,Cart.END)
@@ -358,6 +378,9 @@ static func valid(state: Variant) -> bool:
 
 func apply(state: Dictionary) -> void:
 	if cart.grip!=0 or trip.held!="" or kit.held_id()!="":game.desktop_input.release_control()
+	if job!=null and not state.has("job"):
+		job.free()
+		job = null
 	if ring!=null and not state.has("ring"):
 		ring.free()
 		ring = null
@@ -398,4 +421,10 @@ func apply(state: Dictionary) -> void:
 			add_child(ring)
 			ring.setup(self)
 		ring.restore(state.ring)
+	if state.has("job"):
+		if job==null:
+			job = Elbow.new()
+			add_child(job)
+			job.setup(self)
+		job.restore(state.job)
 	for id in kit.specs:kit._pose_rest(id,true)

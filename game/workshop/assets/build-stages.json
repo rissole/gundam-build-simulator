@@ -271,6 +271,14 @@
       "you_do": "Build the roll joint under the suspended arm bone."
     },
     {
+      "id": "arm_elbow",
+      "title": "Elbow",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Jack the lower bone into the roll plate and fit both fixed gears."
+    },
+    {
       "id": "arm_mast",
       "title": "Arm mast",
       "group": "arms",

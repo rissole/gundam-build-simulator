@@ -92,6 +92,15 @@
     {"cues": ["bone.15b"], "title": "Junction lid", "goal": "Fit the seal and tighten the four lid screws.", "figure": false},
     {"cues": ["bone.16"], "title": "Cap", "goal": "Slide on the cap. Turn each screw a quarter turn and fit the edge.", "figure": false},
     {"cues": ["raise"], "title": "Raise the bone", "goal": "Raise the bone to 4.50 m with the mast chain.", "figure": false}
+  ]}, "arm_elbow": {"title": "Elbow", "pages": [
+    {"cues": ["jack"], "title": "Split pad", "goal": "Push the loaded cart under the roll ring.", "figure": false},
+    {"cues": ["elbow.1"], "title": "Roll plate", "goal": "Raise the plate on the split pad. Tighten the eight screws from below in one stroke.", "figure": false},
+    {"cues": ["elbow.2"], "title": "Lower bone", "goal": "Jack the lower bone up until the screw heads disappear.", "figure": false},
+    {"cues": ["elbow.3"], "title": "Tie screws", "goal": "Torque the long screws on each side to release the jack.", "figure": false},
+    {"cues": ["lines.3"], "title": "Valve branch block", "goal": "Plug the roll lead into the branch block from behind.", "figure": false},
+    {"cues": ["lines.4"], "title": "Isolation contacts", "goal": "Crimp each pair of contacts into the dry passages.", "figure": false},
+    {"cues": ["elbow.4"], "title": "Oil changeover", "goal": "Thread both sockets into the manifold. Press in the valves and tighten the screws.", "figure": false},
+    {"cues": ["elbow.5"], "title": "Fixed gears", "goal": "Slide each gear onto its pilot with the teeth down. Torque both sets of screws and pull the cart back.", "figure": false}
   ]}, "arm_mast": {"title": "Arm mast", "pages": [
     {"cues": ["dock"], "title": "Upper bone", "goal": "Push the loaded cart to the mast.", "figure": false},
     {"cues": ["jaws"], "title": "Shoulder ball", "goal": "Pull the jaw handle down to lock the ball.", "figure": false},

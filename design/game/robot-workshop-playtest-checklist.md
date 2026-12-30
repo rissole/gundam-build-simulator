@@ -6593,3 +6593,18 @@ New picker title and chapter **Roll ring**. New goals and page titles follow.
 - **Raise the bone** Raise the bone to 4.50 m with the mast chain.
 
 New prompts use part names and Take, Raise, Seat, Drop, Wind, Lift, Turn, Slide, Press and Tighten. Capstan bar adds Insert, Push, Release, Pull and Hook. Wrong direction reuses Other way. Obstructions reuse Path blocked. The cart reuses Push and Pull. The drive adds Centre plug, Lower, Bond, Spin, Mesh, Plug and Draw. Wrong way round, Raise the mast and At stop reuse existing refusals.
+
+## AL4 · Elbow
+
+Load **Elbow** (`./play.command -- --stage=arm_elbow`). Chapter **Elbow** starts at the cart bar.
+
+- [ ] STEP 1 OF 8 · Split pad. Can you see where to push the loaded cart?
+- [ ] STEP 2 OF 8 · Roll plate. Can you follow all eight screws in one wrench stroke?
+- [ ] STEP 3 OF 8 · Lower bone. Is the moment the heads disappear clear from the floor?
+- [ ] STEP 6 OF 8 · Isolation contacts. Can you find both pairs from behind?
+- [ ] STEP 8 OF 8 · Fixed gears. Can you see the bottom tooth on both wheels?
+
+New text includes the picker title and summary, the eight page titles and goals in
+[the manual](../../game/workshop/assets/manual-chapters.json), ledger names and
+Take, Hook, Raise, Jack, Tighten, Torque, Plug, Crimp, Thread, Press and Slide.
+The cart reuses Push and Pull. Player findings remain open.

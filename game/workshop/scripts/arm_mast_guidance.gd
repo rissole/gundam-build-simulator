@@ -264,6 +264,9 @@ func follow() -> void:
 	pieces[mast.swap].global_transform = grip.translated_local(-CENTRES[mast.swap])
 
 func point(marker: Node) -> void:
+	if mast.job!=null:
+		mast.job.point(marker)
+		return
 	if mast.ring!=null:
 		mast.ring.point(marker)
 		return
