@@ -6985,3 +6985,7 @@ Load **Wrist rams** (`./play.command -- --stage=arm_wrist_rams`). Chapter **Wris
 - [ ] STEP 38 OF 41 · Upper pivots. Can you see both supports release after the second pivot?
 
 New [picker title and summary](../../game/workshop/assets/build-stages.json), 41 [titles and goals](../../game/workshop/assets/manual-chapters.json), part names from the ledger, Wrist ram, Finished ram and actions Take, Grip, Hook, Lay, Thread, Wrap, Stretch, Slide, Pull, Push, Fit, Index, Torque, Press, Tip, Tap, Hang, Rack, Hoist, Close, Check, Turn and Swap. Obstructions use Path blocked. Wrist flange and neck goals changed “Torque” to “Tighten” for the shared wording check. The wrench action stays Torque.
+
+## AL10 · First elbow stroke
+
+“Oil Up” and “Oil Down” with Hold → “Mast oil” with Raise and Lower. “Hold Oil Up to 100° and Oil Down to 90°.” → “Raise the forearm to 100° and lower the forearm to 90°.” Only the working grip lights during paired shoe motion.

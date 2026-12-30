@@ -203,7 +203,7 @@
     {"cues": ["ramOut.18"], "title": "Outer oil loops", "goal": "Plug both hoses into the outer ram.", "figure": false},
     {"cues": ["charge"], "title": "First oil", "goal": "Test both isolators. Connect the mast head and charge the rams.", "figure": false},
     {"cues": ["clearShoes"], "title": "Drum supports", "goal": "Pull the shoes clear and retract the carriers.", "figure": false},
-    {"cues": ["lines.28"], "title": "Line travel", "goal": "Hold Oil Up to 100° and Oil Down to 90°.", "figure": false},
+    {"cues": ["lines.28"], "title": "Line travel", "goal": "Raise the forearm to 100° and lower the forearm to 90°.", "figure": false},
     {"cues": ["recapture"], "title": "Load the drums", "goal": "Advance the carriers. Push and pin both shoes.", "figure": false},
     {"cues": ["redock"], "title": "Heel support", "goal": "Push the empty cart to the mast and raise the heel.", "figure": false}
   ]}, "arm_shells": {"title": "Forearm shells", "pages": [

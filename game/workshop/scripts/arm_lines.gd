@@ -14,6 +14,7 @@ var fittings := []
 var shells := false
 var angle := -1.0
 var reason := ""
+var refused_stroke := 0.0
 var nozzle := Node3D.new()
 var opening := 0.0
 var supply: MeshInstance3D
@@ -118,8 +119,8 @@ func setup(owner_mast: Node) -> void:
 	action("clearShoes","Pull",h.Pull,"Shoes")
 	action("clearShoes","Retract",h.Hand,"Carriers")
 	assert(ops.size()==UP)
-	action("lines.28","Hold",mast.kit.parts.up.grip,"Oil Up")
-	action("lines.28","Hold",mast.kit.parts.down.grip,"Oil Down")
+	action("lines.28","Raise",mast.kit.parts.up.grip,"Mast oil")
+	action("lines.28","Lower",mast.kit.parts.down.grip,"Mast oil")
 	action("recapture","Advance",h.Hand,"Carriers")
 	action("recapture","Push",h.Hand,"Shoes")
 	action("recapture","Pin",h.Pin,"Shoe pins")
@@ -260,9 +261,7 @@ func refresh() -> void:
 	guide.goal.clear()
 	guide.arrows.clear()
 	guide.active = ops[step].node
-	if step in [50,51,54,55,56]:
-		for h in mast.trip.holds.values():guide._colour(h.Shoe)
-	else:guide._colour(guide.active)
+	guide._colour(guide.active)
 	guide.cue = ops[step].cue
 	cart.locked = true
 	jack_pose()
@@ -355,6 +354,7 @@ func operate(down: bool, delta: float, n: int) -> void:
 	oil_pose()
 	mast.trip.pose()
 	if step in [UP,DOWN] and mast.trip.blocked():
+		refused_stroke = stroke
 		stroke = before
 		pose()
 		reason = "Path blocked"
@@ -397,7 +397,15 @@ func refusal() -> String:
 		var box: AABB = at*r.mesh.get_aabb()
 		if not box.grow(.27).has_point(Vector3(feet.x,clampf(box.get_center().y,feet.y,feet.y+1.73),feet.z)):
 			reason = ""
-	if reason!="" and step in [UP,DOWN] and not mast.trip.blocked():reason = ""
+	if reason=="Path blocked" and step in [UP,DOWN]:
+		# Test the rejected increment, not the safe pose we braked at.
+		var safe := stroke
+		stroke = refused_stroke
+		mast.trip.pose()
+		var blocked: bool = mast.trip.blocked()
+		stroke = safe
+		mast.trip.pose()
+		if not blocked:reason = ""
 	return reason
 
 func _hold(down: bool, delta: float) -> void:
