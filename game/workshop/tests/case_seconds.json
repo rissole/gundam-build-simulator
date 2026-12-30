@@ -106,6 +106,8 @@
  "chest_cage_ring_input_test": 90.0,
  "chest_cage_laps_input_test": 90.0,
  "chest_cage_bosses_input_test": 90.0,
+ "chest_cage_bumpers_input_test": 90.0,
+ "chest_cage_seal_input_test": 90.0,
  "chest_dock_branches_input_test": 90.0,
  "chest_dock_coils_input_test": 90.0,
  "chest_dock_front_input_test": 90.0,

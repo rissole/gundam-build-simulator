@@ -538,7 +538,7 @@
     {"id": "chest_dock_cables", "title": "Core dock cables", "after": ["chest_neck_on"],
      "steps": [["chest_base", 94], ["chest_base", 95], ["chest_base", 96], ["chest_base", 97], ["chest_base", 98], ["chest_base", 99], ["chest_base", 100], ["chest_base", 101]]},
     {"id": "chest_dock_cage", "title": "Core dock cage", "after": ["chest_dock_cables"],
-     "steps": [["chest_base", 102], ["chest_base", 103], ["chest_base", 104], ["chest_base", 105], ["chest_base", 106], ["chest_dock_ring", 0], ["chest_dock_ring", 1]]},
+     "steps": [["chest_base", 102], ["chest_base", 103], ["chest_base", 104], ["chest_base", 105], ["chest_base", 106], ["chest_dock_ring", 0], ["chest_dock_ring", 1], ["chest_dock_ring", 2]]},
     {"id": "cockpit_seat", "title": "Pilot's seat", "after": ["chest_dock_cage"],
      "steps": [["seat_back", 0], ["seat_back", 1], ["seat_back", 2], ["seat_back", 3], ["seat_back", 4], ["seat_back", 5], ["seat_reel", 0], ["seat_reel", 1], ["seat_reel", 2], ["seat_reel", 3], ["seat_back", 6], ["seat_struts", 0], ["seat_struts", 1], ["pilot_seat", 0], ["pilot_seat", 1], ["pilot_seat", 2], ["pilot_seat", 3], ["pilot_seat", 4], ["pilot_seat", 5], ["pilot_seat", 6], ["pilot_seat", 7], ["pilot_seat", 8], ["pilot_seat", 9], ["pilot_seat", 10], ["pilot_seat", 11], ["pilot_seat", 12], ["pilot_seat", 13], ["pilot_seat", 14], ["pilot_seat", 15], ["pilot_seat", 16], ["pilot_seat", 17], ["pilot_seat", 18], ["pilot_seat", 19], ["pilot_seat", 20]]},
     {"id": "cockpit_pedals", "title": "Pilot's pedals", "after": ["cockpit_seat"],
