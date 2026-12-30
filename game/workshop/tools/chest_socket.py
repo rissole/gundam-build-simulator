@@ -1,0 +1,57 @@
+"""Continue on stand S after the crown sling comes off."""
+from itertools import groupby
+
+import chest_turn
+
+BEARING = "chest_bearing"
+GOALS = {
+    "liners": "Turn the cup mouth up. Press in the crown button and lay in the four liners.",
+}
+FIRST = {"liners": "mouth_up"}
+LAST = {}
+
+
+def on_stand(chest, joint, steps):
+    pages = [p for p in chest["order"] if p["sub"] == "sockets" and p["unit"] == [1]]
+    mechanism = joint["joint"]
+    before = joint["milestones"]["cup_set"]
+    context = [uid for p in pages[:4] for uid in p["slots"]] + before[1:]
+    chapter = []
+    gate = ""
+    for page in pages[12:]:
+        name = page["page"]
+        if name not in GOALS:
+            break
+        rows = []
+
+        def operate(command):
+            nonlocal gate
+            gate = command
+            mechanism["trials"][command] = before
+            rows.append(dict(op="operate", machine="socket_fork", command=command,
+                             completed_by=dict(machine="socket_fork", owner="@self", turned=command)))
+
+        if name in FIRST:
+            operate(FIRST[name])
+        pieces = page["slots"]
+        for kind, group in groupby(pieces, lambda uid: chest["sources"][uid]["family"].lower()):
+            lot = list(group)
+            for uid in lot:
+                slot = dict(accepts=kind, label=chest["parts"][kind]["title"], pose_source=uid,
+                            requires=before, fitting_only=True, collision_shapes=[])
+                way = chest["ways"][uid][-1]
+                slot["way"] = way
+                joint["slots"][uid] = slot
+                mechanism["gates"][uid] = gate
+            rows.append(dict(op="fit", slots=lot))
+            before = lot
+        if name in LAST:
+            operate(LAST[name])
+        title = page["title"]
+        diagram = dict(title=title, sources=pieces or before, context=context[:], offsets={},
+                       direction=[.55,-1,.28], up=[0,0,-1], context_padding=.05)
+        chapter.append([chest_turn.ID, len(joint["manual"])])
+        joint["manual"].append(dict(title=title, goal=GOALS[name], slots=pieces, view="components",
+                                    objectives=rows, diagram_views=[diagram]))
+        context.extend(pieces)
+    steps[BEARING] = ["Shoulder bearing", chapter]

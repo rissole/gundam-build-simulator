@@ -24,6 +24,7 @@ import chest_pedals
 import chest_hub
 import chest_turn
 import chest_cup
+import chest_socket
 import chest_racks
 import hoist_hold
 from author_core_build import CHAPTERS, text
@@ -407,6 +408,7 @@ def document():
     joint, stand = chest_turn.build(chest, steps)
     cup, rim, rim_trip = chest_cup.build(chest, steps, trip)
     chest_cup.on_stand(chest, joint, steps, trip)
+    chest_socket.on_stand(chest, joint, steps)
     used.extend(uid for uid in joint["slots"] if uid in items)
     used.extend(cup["slots"])
     assert len(used) == len(set(used)), "A piece goes on twice"

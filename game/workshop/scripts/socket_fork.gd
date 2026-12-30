@@ -8,12 +8,13 @@ const ID = "chest_turn"
 const MOTOR = "chest_hub_motor"
 const CENTER = Vector3(-.975,1.10,6.03)
 const UP = Basis(Vector3.UP,Vector3.RIGHT,Vector3.FORWARD)
-const WHEEL = ["teeth_up","race_up","carrier_up","hub_up","cup_up"]
+const WHEEL = ["teeth_up","race_up","carrier_up","hub_up","cup_up","mouth_up"]
 const LABELS = {"clamp":"Close the fork clamps","inner":"Tighten the inner race","teeth_up":"Turn the toothed side up",
 	"race_up":"Turn the races up","feed":"Feed the balls","pump":"Pump grease","bolts":"Tighten the turning plate",
 	"spin":"Spin the turning plate","stops":"Swing between the stops","carrier_up":"Turn the carrier side up",
 	"walk":"Turn the carrier","secure":"Bolt the tongue head to the stand","hub_up":"Turn the arm side up",
-	"push":"Push the turning plate","swing":"Hold the release and swing","cup_up":"Turn the saddle to the side"}
+	"push":"Push the turning plate","swing":"Hold the release and swing","cup_up":"Turn the saddle to the side",
+	"mouth_up":"Turn the cup mouth up"}
 const PART = {"inner":"CH-807","feed":"CH-808","pump":"G-01","bolts":"CH-827-R","spin":"CH-827-R","stops":"CH-827-R",
 	"walk":"CH-818","push":"CH-827-R","swing":"CH-497"}
 const VERB = {"clamp":"Clamp","inner":"Tighten","feed":"Feed","pump":"Pump","bolts":"Tighten","spin":"Spin","stops":"Swing",
@@ -77,9 +78,9 @@ func _on(slots: Array, model: AssemblyModel) -> bool:
 	return slots.all(func(sid):return not str(model.assemblies[ID].slots[sid]).is_empty())
 func _can_work() -> bool:
 	if recipe.is_empty() or not visible or _next().is_empty():return false
-	if _next()=="cup_up":
+	if _next() in ["cup_up","mouth_up"]:
 		var crane = game.equipment.get_equipment("service_crane")
-		if crane!=null and crane.task=="socket_saddle" and crane.attached_count()>0:return false
+		if crane!=null and crane.task in ["socket_saddle","socket_crown"] and crane.attached_count()>0:return false
 	return _on(recipe.trials[_next()],game.model)
 
 func _angle() -> float:
@@ -101,11 +102,14 @@ func _pose(sid: String) -> Transform3D:
 func _show() -> void:
 	if recipe.is_empty():return
 	var count := 0
-	for command in WHEEL:count += int(command!="cup_up" and _done(command))
+	for command in WHEEL:count += int(command not in ["cup_up","mouth_up"] and _done(command))
 	var roll := float(count)
 	if _done("cup_up"):roll += 105.0/180
 	elif _next()=="cup_up":roll += stroke*105.0/180
 	elif _next() in WHEEL:roll += stroke
+	# Reverse over the top. Continuing under the spindle would hit the floor.
+	if _done("mouth_up"):roll -= 1.0
+	elif _next()=="mouth_up":roll -= stroke
 	wheel.rotation.z = TAU*3*roll
 	var pivot := Basis(Vector3.BACK,PI*roll)
 	var secure := 1.0 if _done("secure") else (stroke if _next()=="secure" else 0.0)
@@ -202,7 +206,9 @@ func _sweep_blocked(action: String) -> bool:
 	query.shape = shape
 	query.collision_mask = PhysicsLayers.ALL
 	var own: Array[RID] = [fixed.get_rid()]
-	for node in [body,game.runtime.node(MOTOR)]:
+	var carried := [body,game.runtime.node(MOTOR)]
+	if action=="mouth_up":carried.append(game.runtime.node("chest_cup"))
+	for node in carried:
 		if node is CollisionObject3D:own.append(node.get_rid())
 		for child in node.find_children("*","CollisionObject3D",true,false):
 			own.append(child.get_rid())
@@ -211,6 +217,8 @@ func _sweep_blocked(action: String) -> bool:
 	var bounds := [[Vector3(0,0,-.75),Vector3(1.78,.42,.66)]]
 	if action in WHEEL:
 		bounds = [[Vector3(0,0,-.32),Vector3(.86,.86,1.52)]]
+		if action=="mouth_up":
+			bounds.append([Vector3(0,.39,0),Vector3(2.6,1.82,1.1)])
 		if action=="cup_up":bounds.append([Vector3(0,0,-.05),Vector3(1.5,1.5,1.25)])
 		if _done("secure"):bounds.append([Vector3(0,0,-.92),Vector3(1.78,1.78,.36)])
 	for box in bounds:
