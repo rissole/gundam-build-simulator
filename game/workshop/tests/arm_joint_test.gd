@@ -121,10 +121,10 @@ func fit(resume: bool) -> bool:
 			motion(j.direction()*530)
 			await travel(150,func():return j.step!=n)
 	else:
-		for i in 6:
-			motion(j.direction()*650)
-			await frames(2)
-			if j.step!=n:break
+		for i in 18:
+			motion(j.direction()*65)
+			await frames(1)
+			if j.step!=n or (j.ops[n].verb=="Pulse" and j.stroke==.5):break
 	await let_go()
 	await frames(2)
 	expect(j.step==n+1,label+" complete")

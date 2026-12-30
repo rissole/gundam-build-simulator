@@ -16,6 +16,8 @@ var step := 0
 var held := false
 var dragging := false
 var stroke := 0.0
+var drag_tick := -1
+var tick_start := 0.0
 var cradle: MeshInstance3D
 var lift: MeshInstance3D
 var sling: MeshInstance3D
@@ -196,14 +198,12 @@ func refresh() -> void:
 		guide._colour(cart.bar)
 		guide.goal.show_node(cart.bed,guide.cue,cart.bed_at(cart.route(0 if cart.away else cart.END)))
 		return
-	guide.active = current().mesh
-	var copies := []
+	guide.active = next_seat().mesh
 	for i in ops[step].members:
 		var r: Dictionary = rows[i]
 		if not held:guide._colour(r.mesh)
-		copies.append({"node":r.mesh,"pose":landing(r)})
 	if held:
-		guide.goal.show_parts(copies,book()+str(step))
+		show_run()
 		Hold.set_hold_handler(guide.goal,_hold)
 	follow()
 
@@ -258,8 +258,22 @@ func controls() -> Array[Dictionary]:
 	if step==ops.size():return []
 	return [cart.entry_for("bar") if driving() else entry()]
 
+# Only the unfinished suffix can receive a driver after a release.
+func next_slot() -> int:
+	return floori(stroke*ops[step].members.size()) if held else 0
+
+func next_seat() -> Dictionary:
+	return rows[ops[step].members[next_slot()]]
+
+func show_run() -> void:
+	var copies := []
+	for i in ops[step].members.slice(next_slot()):
+		var r: Dictionary = rows[i]
+		copies.append({"node":r.mesh,"pose":landing(r)})
+	guide.goal.show_parts(copies,book()+str(step)+":"+str(next_slot()))
+
 func entry() -> Dictionary:
-	var r := current()
+	var r := next_seat()
 	var p: Vector3 = (landing(r) if held else stock(r))*r.at
 	var extra := {"point":p,"verb":ops[step].verb if held else ("Hook" if supported(r) else "Take"),
 		"outline":true,"allowed":[mast.build.rack,guide.shelf,cart.body,cart.load_body],"allow_body_hit":true}
@@ -283,7 +297,7 @@ func point(marker: Node) -> void:
 		guide.arrows.show_parts(arrows,book())
 	else:guide.arrows.clear()
 	guide.Target.show_ready(guide.goal.material,ready)
-	marker.mark(p,AABB(),Transform3D.IDENTITY,current().uid,AABB(),ready)
+	marker.mark(p,AABB(),Transform3D.IDENTITY,next_seat().uid,AABB(),ready)
 
 func take() -> void:
 	held = true
@@ -301,7 +315,17 @@ func stop() -> float:return 1.0
 
 func drag(_action: String, mouse: Vector2, reset := false) -> void:
 	if reset or not dragging:return
-	stroke = clampf(stroke+mouse.dot(direction())/(145+40*ops[step].members.size()),0,stop())
+	# Discard excess travel. A stopped mouse leaves no queued movement.
+	var tick := Engine.get_physics_frames()
+	if tick!=drag_tick:
+		drag_tick = tick
+		tick_start = stroke
+	var prior := next_slot()
+	var travel: float = mouse.dot(direction())/(145+40*ops[step].members.size())
+	stroke = clampf(stroke+travel,maxf(0,tick_start-.08),minf(stop(),tick_start+.08))
+	if stroke<1 and next_slot()!=prior:
+		guide.active = next_seat().mesh
+		show_run()
 	if stroke==1:
 		step += 1
 		drop()

@@ -46,7 +46,11 @@ func setup(owner_mast: Node) -> void:
 		flag.rod(Vector3.ZERO,Vector3.DOWN*.164,.006,"slate")
 		var sleeve := Shape.new()
 		sleeve.rod(Vector3(.173*side,0,0),Vector3(.212*side,0,0),.009,"steel")
-		sleeve.rod(Vector3(.212*side,0,0),Vector3(.212*side,.13,0),.011,"gunmetal")
+		var foot := Vector3(.212*side,0,0)
+		if side==1:
+			sleeve.rod(foot,foot+Vector3.BACK*.112,.009,"steel")
+			foot.z += .112
+		sleeve.rod(foot,foot+Vector3.UP*.13,.011,"gunmetal")
 		guides.append(sleeve.commit(self,"FlagSleeve"))
 		flags.append(flag.commit(self,"OilFlag"))
 	var coupler := Shape.new()
@@ -111,7 +115,7 @@ func jack_pose() -> void:
 			var coil: int = current().index-67
 			var axis: Vector3 = bench()*rows[40+floori(coil*.5)].at
 			guides[i].position = axis
-			flags[i].position = axis+Vector3((2*i-1)*.212,.222,0)
+			flags[i].position = axis+Vector3((2*i-1)*.212,.222,.112*i)
 	harness.visible = (held and verb()=="Pull") or step==places.Pull+1
 	if harness.visible:
 		harness.global_transform = dock
