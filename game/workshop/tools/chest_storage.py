@@ -42,7 +42,7 @@ def plan_with_eye():
         assert row["kind"] == bank["kind"]
         for i, f in enumerate(bank["families"]):
             if f:
-                assert row["families"][i] not in {p["part_id"] for p in data()["items"]}
+                assert row["families"][i] == "OR-240" or row["families"][i] not in {p["part_id"] for p in data()["items"]}
                 row["families"][i] = f
                 numbers.remove(f)
     assert not numbers
@@ -80,9 +80,28 @@ def deep():
 def stocked():
     """The numbers with pieces in the game that have a place on these shelves."""
     placed = {f for side in bays().values() for _, fams in side for f in fams if f}
+    placed.update(f for _, row in shoulder_bays() for f in row if f)
     eye = json.loads((core_storage.ASSETS / "head/head-parts.json").read_text())
     return sorted(placed & {i["part_id"] for i in data()["items"] + eye["items"]})
 
 
 def shelved():
     return core_storage.shelved(data(), [v for side in bays().values() for v in side], set(stocked()), FEW, PLUMB)
+
+
+def shoulder_bays():
+    """Aisle 3 east starts at -9.85. Preserve the approach and unstocked bays."""
+    import csv
+    rows = [("L", [None, None]) for _ in range(3)]
+    for kind in "hhhmmcww":
+        rows.append((kind, [None] * len(core_storage.KINDS[kind][1])))
+    with PLAN.with_name("homes.csv").open() as file:
+        for row in csv.DictReader(file):
+            if row["aisle_side"] != "3E" or not row["part_no"].startswith("CH-4"):
+                continue
+            kind, places = rows[3 + round((-14.65 - float(row["front_z"])) / .8)]
+            assert kind == row["shelf"]
+            places[int(row["place_from"]) - 1] = row["part_no"]
+    # The head's drawers now occupy the seal's old place. Use a wide bottom drawer.
+    rows[7][1][-1] = "OR-240"
+    return rows
