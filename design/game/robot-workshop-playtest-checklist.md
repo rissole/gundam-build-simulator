@@ -772,6 +772,7 @@ All items: **Load** "Neck on" (`./play.command -- --stage=chest_neck_on`).
 New text, to object to in play: stage "Neck on"; the titles and goals of its four pages in `game/workshop/tools/chest_neck.py`; crane loads "Neck foot" and
 "Neck" (receiving label "Neck box" → "Neck"); the refusals "Fasten the neck foot" and "Fasten the neck box" → "Fasten the neck" (letting go too early) and "Crane the neck nest off" (the foot, too early).
 The chest lift uses the same fastening refusals and then "Release the magnets".
+New while turning in the straps, on a sideways or downward input: "Finish lifting".
 
 ## Neck walls — 2026-12-30
 

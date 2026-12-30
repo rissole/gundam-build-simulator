@@ -836,6 +836,7 @@ func drive(input: Vector3, delta: float) -> void:
 		"dock","approach":
 			_glide(input.y < 0,dt);return
 		"lift":
+			if input.y <= 0 and not input.is_zero_approx():blocked_reason = "Finish lifting"
 			_lift(input.y > 0,dt);return
 		"":
 			_route_hold(input,dt);return
@@ -1329,13 +1330,17 @@ func end_flight() -> void:
 
 func capture() -> Dictionary:
 	if phase.is_empty():return {}
-	if crane._crane_owned() or phase in ["lift","approach"]:return {"load":Codec.pose(load_pose())}
+	if phase == "lift":return {"load":Codec.pose(load_pose()),"lift":weight}
+	if crane._crane_owned() or phase == "approach":return {"load":Codec.pose(load_pose())}
 	return {"hook":Codec.vector(crane._beam_pose().origin)}
 
 func apply(data: Dictionary) -> void:
 	held_motion = "";velocity = Vector3.ZERO;blocked_reason = ""
 	if controls_ui.is_open:controls_ui.shut()
 	if data.has("hook"):hook = Codec.to_vector(data.hook);phase = "fly"
-	elif data.has("load"):load_frame = Codec.to_pose(data.load);phase = "fly"
+	elif data.has("load"):
+		load_frame = Codec.to_pose(data.load)
+		phase = "lift" if data.has("lift") else "fly"
+		weight = float(data.get("lift",0))
 	else:phase = ""
 	_configure_route()

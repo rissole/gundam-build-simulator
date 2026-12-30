@@ -87,3 +87,28 @@ func stands_for(_point: Vector3) -> Array:
 	for z in [0.0,-.3,.3]:
 		for x in [0.0,-.3,.3,-.5,.5]:found.append(deck+Vector3(x,.05,z))
 	return found
+
+## Stop in the straps and finish the turn by hand in the reloaded workshop.
+func engage(label: String) -> bool:
+	if not await super(label):return false
+	if ride._lift_through() <= 1:return true
+	if not await hold_key(KEY_SPACE,func():return ride.phase=="lift" and ride.weight>=.45,1500):
+		expect(false,"the load turns halfway");return false
+	var pose: Transform3D=ride.load_pose()
+	for key in [KEY_W,KEY_C]:
+		expect("Finish lifting" in await heard([key],4),"the crane asks for the rest of the lift")
+	var path:="user://turn-%d.json"%OS.get_process_id()
+	expect(RoundTrip.Save.new(game,path).write(game.save.snapshot()).is_empty(),"the half turn saves")
+	var twin: Node=await RoundTrip.boot_isolated(self,path)
+	var hook: Node=twin.equipment.get_equipment("service_crane")
+	expect(hook.ride.phase=="lift" and hook.ride.load_pose().is_equal_approx(pose),"the half turn loads in place")
+	if hook.ride.phase=="lift":
+		hook.ride.controls_ui.open()
+		twin.scripted_controls[KEY_SPACE]=true
+		for tick in 600:
+			if hook.ride.phase!="lift":break
+			await frames(1)
+		twin.scripted_controls[KEY_SPACE]=false
+		expect(hook.ride.phase=="fly" and hook.ride.load_pose().basis.y.dot(Vector3.UP)>.999,"held Space finishes the loaded turn upright")
+	twin.get_parent().free();DirAccess.remove_absolute(path)
+	return true
