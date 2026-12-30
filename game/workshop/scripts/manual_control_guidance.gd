@@ -209,6 +209,7 @@ func update() -> void:
 		if _same(entry,drag) or _same(entry,held):
 			stroke = {}
 			break
+	var reachable := {}
 	var turn := {}
 	if not stroke.is_empty() and not game.targeting.control_accessible(stroke):
 		var work = game.equipment.get_equipment("work_stands")
@@ -220,7 +221,9 @@ func update() -> void:
 			if child.has_method("stroke_access"):
 				child.stroke_access(false)
 				_muted.append(child)
-	else:stroke = {}
+	else:
+		reachable = stroke
+		stroke = {}
 	# Where the machine must end up, while it shows. With nothing asked for, the machine
 	# is under way (a ridden crane): a control a refusal named a moment ago only glows.
 	var target: Variant = machine.manual_target(objective) if is_instance_valid(machine) and not fetching() else null
@@ -235,6 +238,9 @@ func update() -> void:
 	for entry in entries+offers:
 		var node = entry.get("node") as Node3D
 		if not is_instance_valid(node) or not node.is_visible_in_tree():continue
+		# The marker remembers an action, so a hidden sibling can otherwise
+		# keep its arrow when only the other grip lights up.
+		if _same(entry,reachable) and node != reachable.node and not game.targeting.control_accessible(entry):continue
 		# The marker points at one cued control, on screen or not: the aimed one,
 		# else the nearest.
 		if _same(entry,held):in_hand = true

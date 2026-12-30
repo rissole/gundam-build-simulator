@@ -320,8 +320,10 @@ func _arrow(at: Dictionary, state: String, asked: Array) -> void:
 	# Read again: some points face the player (a pump's inducer).
 	on=guide.asked_entries().filter(func(entry):return is_instance_valid(entry.get("node")))
 	var marks: Array=[]
+	# Following the arrow can move it to another grip of the same action.
+	var distant: Node=guide.marked
 	for entry in on:
-		if entry.node!=guide.marked:continue
+		if entry.node!=distant:continue
 		if _leads_to_work(entry):
 			if not _work_marked(entry):
 				fault(at,state,"expected the arrow on the work for "+str(entry.action))
