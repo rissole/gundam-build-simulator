@@ -7687,3 +7687,4 @@ Load Sensor bridge (`./play.command -- --stage=head_bridge`). New picker text �
 - [ ] Sensor bridge · STEP 10 OF 13 · Into the rails. Can you feel when the rails take the weight? New goal “Set the bridge in its rails.”
 - [ ] Sensor bridge · STEP 11 OF 13 · Three plugs. Can you reach all three plugs from below? New goal “Push the three plugs in from below.”
 - [ ] Sensor bridge · STEP 12 OF 13 · Bridge home. Can you see the wings snap level at home? New goal “Push the bridge home.”
+- [ ] Sensor bridge · STEP 13 OF 13 · Mast up. Does the mast click into line with the brow slot? New goal “Swing the mast up by its rungs.”
