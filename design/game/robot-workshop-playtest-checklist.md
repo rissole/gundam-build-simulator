@@ -6916,3 +6916,72 @@ New text includes both picker titles and summaries, 37 page titles and goals in
 Wind, Compress, Cut, Draw, Crimp, Test, Connect, Charge, Retract, Advance, Pin,
 Isolators, Mast head, Mast oil, Oil Up, Oil Down, Shoes, Carriers, Shoe pins, Arm cart,
 Heel, “Wrong groove”, “Too short” and “Charge the rams”. Blocked lifts reuse “Path blocked”.
+## AL7 · Valve tray
+
+Load **Valve tray** (`./play.command -- --stage=arm_tray`). Chapter **Valve tray** starts with the bed on the stock shelf.
+
+- [ ] STEP 4 OF 21 · Pump socket and strip. Can you tell which way to roll the bed?
+- [ ] STEP 16 OF 21 · Spool travel. Can you see the flags exchange sides before you release each winding?
+- [ ] STEP 20 OF 21 · Bridge pilots. Can you follow the grab bar from the bench to the pilots?
+
+## AL7 · Oil cooler
+
+Load **Oil cooler** (`./play.command -- --stage=arm_cooler`). Chapter **Oil cooler** starts with the casting on the stock shelf.
+
+- [ ] STEP 7 OF 41 · Gear test. Can you see the idler reverse as you turn the drive?
+- [ ] STEP 18 OF 41 · Finned tubes. Can you follow all eight seats in a single stroke?
+- [ ] STEP 37 OF 41 · Fan test. Can you judge clearance between the blades and tank?
+- [ ] STEP 40 OF 41 · Cooler cart. Is the change from rolling the cart to pushing the slide clear?
+
+New for both stages are the [picker titles and summaries](../../game/workshop/assets/build-stages.json),
+62 [manual titles and goals](../../game/workshop/assets/manual-chapters.json), ledger part names,
+Tray grab bar, Headers and Cooler cart. The two stages use Hook, Take, Grip, Lower, Wind,
+Slide, Tighten, Roll, Tap, Clip, Torque, Press, Check, Thread, Feed, Centre, Pulse, Clamp,
+Pull, Mesh, Turn, Lay, Lift, Fit, Spin and Push. Path blocked reuses the mast refusal.
+No player verdict yet.
+
+## AL8 · Wrist
+
+Load **Wrist** (`./play.command -- --stage=arm_wrist`). Chapter **Wrist** starts at Oil feeds.
+
+- [ ] STEP 10 OF 19 · First turn. Can you tell when the vane reaches each stop?
+- [ ] STEP 16 OF 19 · Neck. Is the change from lowering to sliding clear?
+
+New [picker title and summary](../../game/workshop/assets/build-stages.json), 19 [titles and goals](../../game/workshop/assets/manual-chapters.json), part names from the ledger and actions Take, Grip, Hook, Plug, Slide, Torque, Fit, Press, Tap, Tighten, Key, Turn, Index, Lower, Pull and Crimp. Obstructions use Path blocked.
+
+## AL8 · Wrist ball
+
+Load **Wrist ball** (`./play.command -- --stage=arm_ball`). Chapter **Wrist ball** opens at STEP 1 OF 8 · Wrist ball.
+
+- [ ] STEP 4 OF 8 · Socket screws. Can you see the sideways entry above the flange?
+- [ ] STEP 8 OF 8 · Free movement. Does the flange follow your hand when you rock diagonally?
+
+New [picker title and summary](../../game/workshop/assets/build-stages.json), eight [titles and goals](../../game/workshop/assets/manual-chapters.json), ledger part names and actions Hook, Lower, Take, Clamp, Wind, Torque, Slide, Grip and Rock. The crane uses Path blocked.
+
+## RVO1 · Tray and cooler follow-up
+
+Load **Valve tray** (`./play.command -- --stage=arm_tray`). Chapter **Valve tray** starts at the bench.
+
+- [ ] STEP 16 OF 21 · Spool travel. From each side, can you tell which way the selected spool went before release?
+- [ ] STEP 20 OF 21 · Bridge pilots. Does the cue lead you around the front after gripping either bar?
+
+Load **Oil cooler** (`./play.command -- --stage=arm_cooler`). Chapter **Oil cooler** starts at the casting.
+
+- [ ] STEP 7 OF 41 · Gear test. Can you see the reversed roll at the new hand speed?
+- [ ] STEP 20 OF 41 · Header ties. Can you follow the alternating driver?
+- [ ] STEP 40 OF 41 · Cooler cart. Is there enough room to follow the loaded cart past the glove stand?
+- [ ] STEP 41 OF 41 · Cooler feet. Can you see the pads drop before the table withdraws?
+
+Bridge pilots changed from “Hook all four eyes and pull the tray down onto the bridge pilots.” to “Grip a bar and pull the tray onto the bridge pilots.” Keep “Watch the idler reverse.” The reviewer liked the opposite screw order. The four hooks still attach together. The old 210 mm detour crossed the glove, loom and stand. Cart guards, withdrawal and interrupted pulses need player judgement separately from headless checks.
+
+## AL8 · Wrist rams
+
+Load **Wrist rams** (`./play.command -- --stage=arm_wrist_rams`). Chapter **Wrist rams** starts at STEP 1 OF 41 · Mushroom rod.
+
+- [ ] STEP 5 OF 41 · Open stroke. Can you see the piston return to the short stop?
+- [ ] STEP 16 OF 41 · Ram sling. Can you follow the rod as the eye rises between the cheeks?
+- [ ] STEP 19 OF 41 · Mushroom rod. Is the choice between the V blocks and the loose rod clear?
+- [ ] STEP 34 OF 41 · Ram sling. Is the inward slide clear after lowering?
+- [ ] STEP 38 OF 41 · Upper pivots. Can you see both supports release after the second pivot?
+
+New [picker title and summary](../../game/workshop/assets/build-stages.json), 41 [titles and goals](../../game/workshop/assets/manual-chapters.json), part names from the ledger, Wrist ram, Finished ram and actions Take, Grip, Hook, Lay, Thread, Wrap, Stretch, Slide, Pull, Push, Fit, Index, Torque, Press, Tip, Tap, Hang, Rack, Hoist, Close, Check, Turn and Swap. Obstructions use Path blocked. Wrist flange and neck goals changed “Torque” to “Tighten” for the shared wording check. The wrench action stays Torque.

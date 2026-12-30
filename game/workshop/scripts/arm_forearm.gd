@@ -77,8 +77,8 @@ func restore(data: Dictionary) -> void:
 			for i in 2:pair[i].rotation.x = 0
 		_hold_pose(0,PI/4)
 
-func assembled() -> bool:return mast.job!=null and mast.job.book() in ["arm_joint","arm_rams","arm_lines","arm_shells"]
-func powered() -> bool:return assembled() and mast.job.book() in ["arm_lines","arm_shells"]
+func assembled() -> bool:return mast.job!=null and (mast.BENCHES.has(mast.job.book()) or mast.job.book() in ["arm_joint","arm_rams","arm_lines","arm_shells"])
+func powered() -> bool:return assembled() and (mast.BENCHES.has(mast.job.book()) or mast.job.book() in ["arm_lines","arm_shells"])
 func hand_trial() -> bool:return assembled() and mast.job.book()=="arm_rams" and mast.job.step==mast.job.LAST
 func active() -> bool:return mast!=null and (mast.swap==5 or assembled())
 func after(id: String) -> bool:return ORDER.find(step)>ORDER.find(id)

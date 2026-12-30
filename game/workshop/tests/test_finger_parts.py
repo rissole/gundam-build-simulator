@@ -192,3 +192,17 @@ class FingerParts(unittest.TestCase):
             for lane, pin in enumerate(sample["pins"]):
                 self.assertAlmostEqual(max(p[0] for p in sample["paths"][[1,2,0][lane]])-.084,
                                        pin,delta=.0002)
+    def test_arm_tray(self):
+        self.check_pages("arm_tray", "valve-tray.json", slice(210, 231))
+
+    def test_arm_cooler(self):
+        self.check_pages("arm_cooler", "oil-cooler.json", slice(231, 272))
+
+    def test_arm_wrist(self):
+        self.check_pages("arm_wrist", "wrist.json", slice(272, 291))
+
+    def test_arm_ball(self):
+        self.check_pages("arm_ball", "wrist-ball.json", slice(291, 299))
+
+    def test_arm_wrist_rams(self):
+        self.check_pages("arm_wrist_rams", "wrist-rams.json", slice(299, 340))

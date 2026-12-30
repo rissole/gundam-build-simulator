@@ -369,6 +369,46 @@
       "you_do": "Fit the shield, cheeks and gauntlet clamp."
     },
     {
+      "id": "arm_tray",
+      "title": "Valve tray",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Build and test the valves, then lower the tray onto the bridge."
+    },
+    {
+      "id": "arm_cooler",
+      "title": "Oil cooler",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Build the pump, spin the fan and dock the cooler."
+    },
+    {
+      "id": "arm_wrist",
+      "title": "Wrist",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Turn the vane by hand and fit the neck."
+    },
+    {
+      "id": "arm_ball",
+      "title": "Wrist ball",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Close the socket and rock the hand flange."
+    },
+    {
+      "id": "arm_wrist_rams",
+      "title": "Wrist rams",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Build the rams and pin both eyes to the forks."
+    },
+    {
       "id": "left_arm",
       "title": "Left-arm delivery",
       "group": "arms",

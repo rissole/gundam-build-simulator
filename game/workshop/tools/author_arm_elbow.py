@@ -20,7 +20,8 @@ def xyz(v):
     return [round(c, 7) for c in (v.x, v.z, -v.y)]
 
 
-def export(name, pages, groups):
+def export(name, pages, groups, modules=None):
+    modules = modules or {"elbow": elbow, "lines": lines, "frame": frame, "ramIn": ram, "ramOut": ram}
     root = Path("game/workshop/assets/arms")
     ledger = json.loads((root/"rest/arm-rest.json").read_text())
     for group in groups:
@@ -31,7 +32,7 @@ def export(name, pages, groups):
         if not page["slots"]:
             continue
         family = page["key"].split(".")[0]
-        sub = {"elbow": elbow, "lines": lines, "frame": frame, "ramIn": ram, "ramOut": ram}[family].SUB
+        sub = modules[family].SUB
         parts = [(p, q) for p in sub.pieces if p.page == page["page"] for q in p.placed]
         assert len(parts) == len(page["slots"])
         for uid, (p, q) in zip(page["slots"], parts):
@@ -40,8 +41,8 @@ def export(name, pages, groups):
             row = dict(uid=uid, page=page["key"], name=seat["name"], centre=seat["centre"],
                        way=seat["way"][0], finish=p.mat)
             matches = [o for o in pool if o.name.startswith(seat["family"]+"__")]
-            if family == "ramOut":
-                source = rows[len(rows)-46]
+            if family in ("ramOut", "wramOuter"):
+                source = rows[-46 if family == "ramOut" else -52]
                 assert source["centre"] == row["centre"] and source["name"] == row["name"]
                 row["points"], row["faces"] = source["points"], source["faces"]
             elif matches:
@@ -56,15 +57,16 @@ def export(name, pages, groups):
     (root/name).write_text(json.dumps(rows, ensure_ascii=False, separators=(",", ":"))+"\n")
 
 
-if "--joint" not in sys.argv and "--rams" not in sys.argv:
-    export("upper-elbow.json", slice(90, 98), ["elbow_simple", "elbow_forged", "lines_simple"])
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    export("forearm-frame.json", slice(98, 124), ["frame", "frame_simple", "lines_simple"])
+if __name__ == "__main__":
+    if "--joint" not in sys.argv and "--rams" not in sys.argv:
+        export("upper-elbow.json", slice(90, 98), ["elbow_simple", "elbow_forged", "lines_simple"])
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        export("forearm-frame.json", slice(98, 124), ["frame", "frame_simple", "lines_simple"])
 
-if "--rams" not in sys.argv:
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    export("elbow-joint.json", slice(124, 137), ["axle", "elbow_forged", "elbow_simple"])
+    if "--rams" not in sys.argv:
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        export("elbow-joint.json", slice(124, 137), ["axle", "elbow_forged", "elbow_simple"])
 
-if "--joint" not in sys.argv:
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    export("elbow-rams.json", slice(137, 173), ["ram_simple", "elbow_simple"])
+    if "--joint" not in sys.argv:
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        export("elbow-rams.json", slice(137, 173), ["ram_simple", "elbow_simple"])
