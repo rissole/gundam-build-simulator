@@ -4,7 +4,7 @@ TITLE = "Core dock cage"
 BASE = "chest_base"
 CRANES = {"cradle_front": ("CH-152__001", "Front cradle", "chest_cradle_1"),
           "cradle_rear": ("CH-152__002", "Rear cradle", "chest_cradle_2")}
-POINTS = {"CH-152": {"left": [-.46, .11, .032], "right": [.46, .11, .032]}}
+POINTS = {"CH-152": {"left": [-.50, .15, .03], "right": [.50, .15, .03]}}
 PAGES = {
     "shoes": ("Raise the chest lift. Set the four shoes on the flange and screw them down.", [4, 4]),
     "cradles": ("Crane each cradle in from behind. Lower the feet between the ears and drive the pins through.", [2, 4]),
@@ -29,6 +29,11 @@ def build(chest, slots, manual, steps, built, gate, trip):
         if name not in design:break
         row = design[name]
         pieces = list(row["slots"])
+        if name == "cradles":
+            # A load and its own pair of pins before the second flight.
+            pieces = [pieces[0], *pieces[2:4], pieces[1], *pieces[4:]]
+            lots = [1,2,1,2]
+        ordered = list(pieces)
         title = row["title"]
         objectives = []
         if name == "shoes":
@@ -43,6 +48,14 @@ def build(chest, slots, manual, steps, built, gate, trip):
                             requires_state=gate[0], state_refusal=gate[1], fitting_only=True)
                 if kind in chest["parts"]:
                     slot["label"] = chest["parts"][kind]["title"]
+                # The manual can be set aside. Enforce the previous stroke at the seat too.
+                for earlier in before if name != "shoes" else []:
+                    wind = slots[earlier].get("wind")
+                    if not wind:continue
+                    old = slot["requires_state"]
+                    gates = old.get("all", [dict(old, refusal=gate[1])])
+                    slot["requires_state"] = {"all": gates + [dict(machine="thread_wind",
+                        state={"wound:"+BASE+"."+earlier: True}, refusal=wind["verb"]+" the "+slots[earlier]["label"].split(" · ")[-1].lower())]}
                 slots[uid] = slot
                 if name == "shoes" and kind == "h-20060":
                     hand(slot, "wind", "Tighten", [0,1,0], .032, .75, .016)
@@ -66,9 +79,12 @@ def build(chest, slots, manual, steps, built, gate, trip):
                 if kind == "ch-152":
                     slot.update(support_required=True, source_supports=["crane_rigging"])
                     if uid.endswith("002"):
-                        slot["requires"].append("CH-152__001")
+                        objectives.append(release)
                     task = next(t for t, record in CRANES.items() if record[0]==uid)
-                    objectives.extend(trip(task, uid))
+                    flight = trip(task, uid)
+                    release = flight.pop()
+                    objectives.extend(flight)
+                    built[task+"_pinned"] = [uid,*pieces[:2]]
                     continue
                 if "wind" in slot:
                     objectives.append(dict(op="fit", slots=[uid]))
@@ -79,9 +95,11 @@ def build(chest, slots, manual, steps, built, gate, trip):
                 else:
                     objectives.append(dict(op="fit", slots=[uid]))
             before = lot
+        if name == "cradles":
+            objectives.append(release)
         assert not pieces
         chapter.append([BASE,len(manual)])
-        manual.append(dict(title=title,goal=goal,slots=row["slots"],view="components",objectives=objectives,
+        manual.append(dict(title=title,goal=goal,slots=ordered,view="components",objectives=objectives,
                            completed_by={"all":[dict(owner=BASE,slot=uid) for uid in row["slots"]] +
                                          [o["completed_by"] for o in objectives if o.get("machine")=="thread_wind"]},
                            diagram_views=[dict(title=title,sources=row["slots"],context=list(shown),offsets={},

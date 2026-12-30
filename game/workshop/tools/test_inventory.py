@@ -296,6 +296,8 @@ ROUTINE = (
     'chest_second_wall_hoist_input_test',  # The west one, the hoist coming aslant past the empty trestles.
     'chest_wall_aside_hoist_input_test',  # The same plate pushed up from another side: the arrow leads round, and what the place asks for brings it in.
     'chest_cage_shoes_input_test',
+    'chest_cage_front_input_test',
+    'chest_cage_rear_input_test',
     'chest_dock_plug_input_test',  # Neck cable, The first plug by hand.
     'chest_dock_sockets_input_test',  # Backpack sockets by hand.
     'chest_dock_shoulder_input_test',  # Shoulder cables by hand.
@@ -777,6 +779,8 @@ STAGED = {
     'chest_wall_aside_hoist_input_test': 'chest_neck_walls',
     'chest_neck_cover_input_test': 'chest_neck_walls',
     'chest_cage_shoes_input_test': 'chest_dock_cables',
+    'chest_cage_front_input_test': 'chest_dock_cables',
+    'chest_cage_rear_input_test': 'chest_dock_cables',
     'chest_dock_plug_input_test': 'chest_dock_cables',
     'chest_dock_sockets_input_test': 'chest_dock_cables',
     'chest_dock_shoulder_input_test': 'chest_dock_cables',

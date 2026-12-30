@@ -178,7 +178,7 @@ func _wind(on: bool, delta: float, key: String) -> void:
 	var turned: float = pull if places[key].spec.get("command","") in ["pull","press","drive","slide","squeeze","across"] else grip.turns(delta,_spot(key))
 	pull = 0.0
 	if turned == 0.0:return
-	home[key] = clampf(home[key]+turned/float(places[key].spec.turns),0.0,1.0)
+	home[key] = clampf(home[key]+turned/(float(places[key].spec.turns) if places[key].spec.turns else 1.0),0.0,1.0)
 	_draw(key)
 	if home[key] == 1.0:grip.finish();game.refresh_assembly_collision(game.model.top_level(places[key].owner));game.model.changed.emit()
 

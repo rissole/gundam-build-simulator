@@ -454,7 +454,7 @@ def document():
     for task in chest_cage.CRANES if CAGE else ():
         cradle = next(c for c in cranes if c["task"] == task)
         cranes.remove(cradle)
-        cradle.update(fork=2.10, drop=.12)
+        cradle.update(fork=2.10, drop=.12, held=True, secured=task+"_pinned")
         cranes.append(cradle)
     first, parts = CRANES["side_beam_1"][2], {task: load for task, load in CRANES.items() if load[0] != ROOT_UID and load[0] in slots}
     held = {**{uid: support for uid, _, support in parts.values()}, **chest_neck.held()}

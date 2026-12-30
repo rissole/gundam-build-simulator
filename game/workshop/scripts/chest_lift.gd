@@ -661,3 +661,13 @@ func _retract_fork(delta: float) -> void:
 	elif crane.attached_count()==0 and extension>0.0 and crane.station!="source":
 		extension = move_toward(extension,0,delta*1.25)
 		refresh_rig()
+
+func empty_hook_error() -> String:
+	return "Wait for the fork" if extension>0 else ""
+
+func detach_error(owner: String, milestone: String = "") -> String:
+	if owner!=BASE or not milestone.ends_with("_pinned"):return ""
+	var wind: Node = game.equipment.get_equipment("thread_wind")
+	for sid in game.runtime.definition(BASE).milestones[milestone].slice(1):
+		if wind.home[BASE+"."+sid]<1.0:return "Drive the pins"
+	return ""
