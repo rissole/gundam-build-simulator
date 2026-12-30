@@ -161,6 +161,7 @@ def bench(chest, trip, steps):
 
 def flight(place, raised):
     seat = [round(a+b,4) for a,b in zip(MIDDLE,raised)]
+    seat[2] += .008  # The nuts draw the remaining gap closed.
     return dict(task=WHOLE["over"],title="Rear ring",load_uid=RING,owner=BASE,slot=RING,
                 held=True,secured="hang_ring_pinned",support=WHOLE["bed"],payload="assembly",source="chest_stands",
                 position=[place[0],1.43,place[2]],rotation=[0,0,0],seat=seat,seat_rotation=[0,0,0],
@@ -178,6 +179,7 @@ def hang(chest, slots, manual, steps, built, gate, trip, pieces):
     page = next((p for p in chest["order"] if p["sub"]=="dock" and p["page"]=="hang"),None)
     if not page:return
     uid_list = page["slots"]
+    slots[RING]["draw_nuts"] = uid_list[4:]
     flight = trip(task,RING)
     release = flight.pop()
     objectives = flight + [dict(op="fit",slots=uid_list[:4])]
@@ -187,6 +189,7 @@ def hang(chest, slots, manual, steps, built, gate, trip, pieces):
         kind = items[uid]
         slot = dict(accepts=kind, pose_source=uid, requires=[RING] if i<4 else uid_list[:4],
                     requires_state=gate[0], state_refusal=gate[1], fitting_only=True)
+        slot.update(render="separate", draw_nuts=uid_list[4:])
         slots[uid] = slot
         required.append(dict(owner=BASE, slot=uid))
         if i>=4:

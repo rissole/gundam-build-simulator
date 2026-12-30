@@ -9,7 +9,7 @@ const PitStand=preload("res://scripts/pit_stand.gd")
 ## shared with play.command and the stage picker. Boundaries and work stay here.
 const DATA_PATH = "res://assets/build-stages.json"
 ## How far the chest's base is built where each of its later stages starts (author_chest_build.py STAGES).
-const BASE_BUILT = {"chest_base_legs":"flange","chest_base_floor":"legs","chest_mounts":"ready","chest_ribs":"mounted","chest_beam":"ribbed","chest_frame":"beamed","chest_covers":"framed","chest_neck":"closed","chest_neck_walls":"closed","chest_neck_on":"closed","chest_dock_cables":"necked"}
+const BASE_BUILT = {"chest_base_legs":"flange","chest_base_floor":"legs","chest_mounts":"ready","chest_ribs":"mounted","chest_beam":"ribbed","chest_frame":"beamed","chest_covers":"framed","chest_neck":"closed","chest_neck_walls":"closed","chest_neck_on":"closed","chest_dock_cables":"necked","chest_dock_cage":"cabled"}
 const MOUNTS = ["chest_mount_1","chest_mount_2","chest_mount_3","chest_mount_4"]
 ## {"groups": [{id, title}], "stages": [{id, title, group, modules, done, you_do}]}
 static var DATA: Dictionary = _read()
@@ -245,7 +245,7 @@ func stage_errors(stage: String) -> Array[String]:
 		"chest_turn":
 			_location(errors,"chest_hub_motor","station:prep4")
 			_need(errors,_equipment("hub_drive").manual_proves({"owner":"chest_hub_motor","turned":"power"}),"Run the shoulder motor")
-		"chest_neck","chest_neck_walls","chest_neck_on","chest_dock_cables":
+		"chest_neck","chest_neck_walls","chest_neck_on","chest_dock_cables","chest_dock_cage":
 			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
 			if stage=="chest_neck_walls":_need(errors,model.milestone("chest_neck","boxed"),"Screw the end plates to the neck's webs.")
 			if stage=="chest_neck_on":_need(errors,model.milestone("chest_neck","ready"),"Close the neck box.")
@@ -410,6 +410,11 @@ func complete(stage: String) -> String:
 		"chest_neck_walls":return _neck_up_to("ready")
 		"chest_neck_on":return _neck_on()
 		"chest_dock_cables":return _dock_cables()
+		"chest_dock_cage":
+			var cage_error:=supply_cage(9)
+			if not cage_error.is_empty():return cage_error
+			_equipment("chest_stands").apply({"height":0.0})
+			return _chest_grown("caged",true)
 		"cockpit_seat":return supply_seat()
 		"cockpit_pedals":return _equipment("pedal_bench").supply(self)
 
@@ -976,20 +981,19 @@ func supply_cage(count: int) -> String:
 	for step in chapter.steps.slice(0,count):
 		var owner: String=step.owner
 		if owner=="chest_dock_ring":stands.apply({"height":float(stands.data.rise)})
-		for sid in step.definition.slots:
-			if sid=="chest_dock_ring":
-				var error:=_flown_over(sid)
-				if not error.is_empty():return error
-			else:
-				_fill(owner,[sid])
-				if game.model.assemblies[owner].slots[sid].is_empty():return "Fit "+sid
-				_equipment("thread_wind").supplied(owner,sid)
-	game.model.changed.emit()
+		var pieces: Array=step.definition.slots
+		if "chest_dock_ring" in pieces:
+			var error:=_flown_over("chest_dock_ring")
+			if not error.is_empty():return error
+		# Staging supplies every installed stroke before trying dependent slots.
+		_fill(owner,pieces)
+		for sid in pieces:
+			if game.model.assemblies[owner].slots[sid].is_empty():return "Fit "+sid
 	return ""
 
 func _dock_cables() -> String:
 	supply_cables(8)
-	return _chest_grown("cabled",true)
+	return _chest_grown("cabled")
 
 func _seated(id: String) -> String:
 	var model=game.model

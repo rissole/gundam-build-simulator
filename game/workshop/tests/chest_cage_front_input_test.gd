@@ -6,9 +6,8 @@ func trip() -> String:return "cradle_front"
 func holds() -> Array:return ["D-20110__CH001","D-20110__CH002"]
 
 func run() -> void:
-	if not await begin("chest_dock_cables"):finish_as(named());return
+	if not await begin("chest_dock_cage"):finish_as(named());return
 	bind()
-	stages.supply_cables(8)
 	stages.supply_chest_height(game.equipment.get_equipment("chest_lift"),"up")
 	var manual: Array=game.runtime.definition(BASE).manual
 	for page in manual:

@@ -16,6 +16,7 @@ func stage() -> String:return "chest_dock_cables"
 func first_page() -> String:return "Neck cable"
 
 func span() -> Vector2i:return Vector2i(0,9999)
+func start_index(manual: Array) -> int:return manual.find_custom(func(row):return row.title==first_page())
 func prepare() -> void:pass
 
 func run() -> void:
@@ -26,14 +27,14 @@ func run() -> void:
 	prepare()
 	var threads: Node = game.equipment.get_equipment("thread_wind")
 	var manual: Array = game.runtime.definition(BASE).manual
-	for index in range(manual.find_custom(func(row):return row.title==first_page()),manual.size()):
+	for index in range(start_index(manual),manual.size()):
 		var page: Dictionary = manual[index]
 		if page.title not in pages():
-			for sid in page.slots:
-				Staging.fill(game,BASE,[sid])
-				threads.supplied(BASE,sid)
+			Staging.fill(game,BASE,page.slots)
+			for sid in page.slots:threads.supplied(BASE,sid)
 			continue
 		await frames(5)
+		if span().x>0:Staging.fill(game,BASE,page.slots.slice(0,span().x))
 		var current := -1
 		for row in page.objectives:
 			if row.get("machine","")=="chest_lift":
@@ -51,18 +52,16 @@ func run() -> void:
 					var pedal: Vector3=stands.pedal.global_position
 					await aim("pedal",pedal,pedal*Vector3(1,0,1)+Vector3(.65,.05,-.6))
 					driver.tap(KEY_E)
-					for tick in 180:
-						await frames(1)
-						if stands._up():break
-					expect(stands._up(),"raise the stands "+shown())
+					await frames(4)
+					expect(stands.way==1,"the pedal raises the stands")
+					var stopped:=preload("res://scripts/build_stages.gd").new(game).settle(stands)
+					expect(stopped.is_empty() and stands._up(),"raise the stands "+stopped)
+					await frames(3)
 			elif row.op == "fit":
 				for sid in row.slots:
 					current=page.slots.find(sid)
 					if current>=span().y:break
-					if current<span().x:
-						Staging.fill(game,BASE,[sid])
-						threads.supplied(BASE,sid)
-						continue
+					if current<span().x:continue
 					await put(BASE,sid)
 					if not filled(BASE,sid):finish(named());return
 			elif current>=span().x and current<span().y:

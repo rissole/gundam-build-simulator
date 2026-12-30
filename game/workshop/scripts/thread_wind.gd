@@ -22,6 +22,8 @@ var arrows: Node3D
 ## "owner.slot" -> {"owner","sid","spec"}, and how far home each is, 0 to 1.
 var ends := {}
 var jaws := {}
+var draw_nuts: Array = []
+var drawn_slots: Array = []
 var places := {}
 var home := {}
 
@@ -36,6 +38,10 @@ func setup(workshop: Node) -> void:
 				var reference: String = owner+"."+sid
 				ends[reference] = slot.work_end
 				game.runtime.mounted_poses[reference] = _end_pose.bind(reference)
+			if slot.has("draw_nuts"):
+				draw_nuts=slot.draw_nuts
+				drawn_slots.append(sid)
+				game.runtime.mounted_poses[owner+"."+sid]=_drawn_pose.bind(owner+"."+sid)
 			if slot.has("jaw"):
 				var lead: String = owner+"."+slot.jaw.leader
 				if not jaws.has(lead):jaws[lead] = []
@@ -67,6 +73,18 @@ func _out(key: String) -> Vector3:
 	if spec.release == "CH-199-C__001":done = smoothstep(.9,1.0,done)
 	return AssemblyRuntime.vec(spec.shift)*(1.0-done)
 
+# Each nut takes up a quarter of the assembly gap. The saved nut positions
+# also define the gap after loading, including a part turn.
+func ring_gap() -> float:
+	var gap:=0.0
+	for sid in draw_nuts:gap+=.002*(1.0-home.get("chest_base."+sid,0.0))
+	return gap
+
+func _drawn_pose(key: String) -> Transform3D:
+	var pose:=_end_pose(key)
+	pose.origin.z+=ring_gap()
+	return pose
+
 func _end_pose(key: String) -> Transform3D:
 	var pair := key.split(".")
 	var pose: Transform3D = game.runtime.local_slot_pose(pair[0],pair[1],false)
@@ -79,7 +97,7 @@ func _axis(key: String) -> Vector3:
 
 func _pose(key: String) -> Transform3D:
 	var place: Dictionary = places[key];var left: float = 1.0-home[key]
-	var seat := _end_pose(key)
+	var seat := _drawn_pose(key) if place.sid in draw_nuts else _end_pose(key)
 	return Transform3D(seat.basis*Basis(_axis(key),left*float(place.spec.turns)*TAU*_up(key)),seat.origin+seat.basis*_axis(key)*float(place.spec.rise)*left)
 
 ## 1 for what goes down into its thread, -1 for what goes up: clockwise is seen from over it, or from under it.
@@ -111,6 +129,14 @@ func _draw(key: String) -> void:
 		for child in owner.get_children():
 			var sid: String = child.get_meta("slot_id","")
 			if sid in jaws[key]:child.transform = _jaw_pose(places[key].owner,sid,key)
+	if places[key].sid in draw_nuts:
+		var ring: Node3D=game.runtime.node("chest_dock_ring")
+		if ring.get_parent()==owner:
+			ring.global_transform=game.runtime.mount_pose("chest_base","chest_dock_ring","chest_dock_ring")
+			for child in owner.get_children():
+				var sid: String=child.get_meta("slot_id","")
+				if sid in drawn_slots and child is MeshInstance3D:
+					child.transform=game.runtime.local_slot_pose("chest_base",sid)
 	owner.set_meta("visual_revision",int(owner.get_meta("visual_revision",0))+1)
 
 ## Standing in its thread, the crane's hook off it.
@@ -174,7 +200,13 @@ func _wind(on: bool, delta: float, key: String) -> void:
 		grip.take(key)
 		pull = 0.0
 	if grip.held != key or grip.spent:return
-	if game.camera.global_position.distance_to(_on(key,0.0)) > float(game.REACH)+.2:grip.finish();return
+	# A long rod slides through the hand. Use the same grip segment that
+	# targeting offers, so the far tip can pass through the second hoop.
+	var eye: Vector3=game.camera.global_position
+	var hand:=_on(key,0.0)
+	if places[key].spec.get("command","")=="slide":
+		hand=Geometry3D.get_closest_point_to_segment(eye,hand,_on(key,1.0))
+	if eye.distance_to(hand) > float(game.REACH)+.2:grip.finish();return
 	var turned: float = pull if places[key].spec.get("command","") in ["pull","press","drive","slide","squeeze","across"] else grip.turns(delta,_spot(key))
 	pull = 0.0
 	if turned == 0.0:return

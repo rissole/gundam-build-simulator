@@ -3657,6 +3657,60 @@
    "crouch": true
   },
   {
+   "id": "dock-cradles",
+   "title": "Cradles",
+   "stage": "chest_dock_cage",
+   "lift": 1.0,
+   "page": "Cradles",
+   "finish_page": true,
+   "feet": [
+    -5.65,
+    0,
+    11.57
+   ],
+   "look": [
+    -7.4,
+    1.39,
+    10.45
+   ]
+  },
+  {
+   "id": "dock-rods",
+   "title": "Tie rods",
+   "stage": "chest_dock_cage",
+   "lift": 1.0,
+   "page": "Tie rods",
+   "finish_page": true,
+   "feet": [
+    -5.58,
+    0,
+    12.19
+   ],
+   "look": [
+    -7.32,
+    1.65,
+    10.64
+   ]
+  },
+  {
+   "id": "dock-ring",
+   "title": "Hang the ring",
+   "stage": "chest_dock_cage",
+   "lift": 1.0,
+   "page": "Hang the ring",
+   "finish_page": true,
+   "feet": [
+    -6.43,
+    0,
+    13.11
+   ],
+   "look": [
+    -7.4,
+    1.65,
+    11.17
+   ]
+  },
+  {
    "id": "core-shell-bench",
    "title": "Core shell: the heavy module rig as the player comes up to it",
    "stage": "core_shell",

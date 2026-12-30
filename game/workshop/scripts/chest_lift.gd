@@ -644,6 +644,8 @@ func refresh_rig() -> void:
 		var end: Node3D = crane.end_nodes[crane.END_IDS[i]]
 		var tail: Vector3 = crane.beam.global_position+frame.basis*Vector3(crane.points[i].x,-1.5,0)
 		var nose: Vector3 = tail-frame.basis.z*lerpf(.16,float(crane.config.spec.dock_fork)-.045,extension)
+		if crane.task=="hang_ring" and crane._installed():
+			nose.z+=game.equipment.get_equipment("thread_wind").ring_gap()-.008
 		end.global_transform = Transform3D(frame.basis*Basis(Vector3.RIGHT,PI/2),nose)
 		var anchor: Vector3 = crane.beam.global_position+AssemblyRuntime.vec(crane.config.spec.spreader_points[i])
 		crane._line(crane.cables[crane.END_IDS[i]],anchor,tail,1)
@@ -669,5 +671,5 @@ func detach_error(owner: String, milestone: String = "") -> String:
 	if owner!=BASE or not milestone.ends_with("_pinned"):return ""
 	var wind: Node = game.equipment.get_equipment("thread_wind")
 	for sid in game.runtime.definition(BASE).milestones[milestone].slice(1):
-		if wind.home[BASE+"."+sid]<1.0:return "Drive the pins"
+		if wind.home[BASE+"."+sid]<1.0:return "Tighten the nuts" if milestone=="hang_ring_pinned" else "Drive the pins"
 	return ""
