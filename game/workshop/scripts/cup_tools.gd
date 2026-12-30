@@ -90,7 +90,8 @@ func work(owner: String, command: String) -> void:
 	stroke = 0
 	if not game.model.milestone(ID,"ready"):Copy.new(game,screws.slice(1)).complete(ID)
 
-func manual_commands() -> Array:return ["tighten"]
+const MANUAL_COMMANDS = ["tighten"]
+func manual_commands() -> Array:return MANUAL_COMMANDS
 func command_label(_action: String, _task: String = "") -> String:return "Tighten the rim screws"
 func manual_effect(_objective: Dictionary) -> Dictionary:return {"unproven":true}
 func manual_state() -> Dictionary:return {"landed":_where()==BED,"closed":game.model.milestone(ID,"ready")}
