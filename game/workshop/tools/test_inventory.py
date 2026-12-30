@@ -105,7 +105,7 @@ ROUTINE = (
     'arm_wrist_rear_test',
     'arm_ball_test',
     'arm_wrist_power_test',
-    'arm_wrist_drive_test',
+    'arm_wrist_supply_test', 'arm_wrist_drive_test',
     'arm_wrist_boot_test',
     'arm_wrist_test',
     'arm_ram_repeat_test',
