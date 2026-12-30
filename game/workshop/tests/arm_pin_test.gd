@@ -1,5 +1,17 @@
 extends "res://tests/arm_ram_repeat_test.gd"
 
+func position_for_fit() -> void:
+	if mast.job.step==58 and mast.job.held:
+		driver.stage_pose("behind fork",Vector3(22.09,.04,-4.97))
+		await frames(2,false)
+		var spot := Vector3(22.11,.04,-4.04)
+		expect(game.manual_cue_marker.pointed.is_equal_approx(spot),"step out to see the lower pin")
+		if await walk_to(spot.x,spot.z):
+			await frames(2,false)
+			expect(game.manual_cue_marker.pointed.is_equal_approx(mast.job.entry().point),"pin from clear angle")
+		return
+	await super.position_for_fit()
+
 func pin_centres() -> void:
 	var j = mast.job
 	var extensions := []

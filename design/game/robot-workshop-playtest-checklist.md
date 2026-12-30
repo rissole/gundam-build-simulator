@@ -232,16 +232,40 @@ Load **Booster axles** (`./play.command -- --stage=booster_axles`). The chapter 
 
 New names: “Stub axle”, “Axle key”, “Side plate”, “Thrust ring”, “Axle nut”, “Lock plate”, “Screw M8×40”, “Fuel plug body”, “Valve spring”, “Fuel valve”, “Round seal Ø38”, “Seat ring”, “axle block”. New prompts: “Hold E Spin” on the axle nut, “E Swap · Finished axle”. New manual rows: “Spin the axle nut down”, “Screw the seat ring down”, “Press the fuel valve”. New errors: “Spin the axle nut down” for a screw before it, “Finish the first axle” for an early swap, “Finish the axle” for lifting a half-built one, “Step back” while the bed can't come up under you. Stage checks “Clear the axle block”, “Finish the axles on the axle block.”, “Finish the fuel plug on Workbench 4.”
 
-Load **Booster thrust frame** (`./play.command -- --stage=booster_frame`). The chapter **Booster thrust frame** opens at STEP 1 OF 3; both axles stand on their block, the fuel plug hangs on stand G. Stage text (new): “Crane in the joint flange. Fit its two plugs and stand the air way on it.”
+Load **Booster thrust frame** (`./play.command -- --stage=booster_frame`). The chapter **Booster thrust frame** opens at STEP 1 OF 5; both axles stand on their block, the fuel plug hangs on stand G. Stage text (new): “Crane in the joint flange, fit its plugs and stand both axles on it.”
 
 | Go to | New goal | Judge |
 |---|---|---|
 | ☐ As the stage loads | (new) Beside the service bed two lids in the floor slide apart and the engine cart comes up between them. | Do you see where the frame will be built before you take the crane? |
-| ☐ STEP 1 OF 3 · Joint flange | (new) Take the crane and lay the joint flange on the engine cart. | A round head goes down into the flange's opening and grips it from inside: can you see that it holds? |
-| ☐ STEP 2 OF 3 · Joint plugs | (new) Set the fuel plug in the small hole and snap the spring ring in over it. Fit the power plug and drive both screws. | Does the spring ring look as if it snaps open in its groove? |
-| ☐ STEP 3 OF 3 · Air way | (new) Lay the round seal in its groove and stand the air way on it. | The frame is built upside down: is that clear by now, or does it puzzle you? |
+| ☐ STEP 1 OF 5 · Joint flange | (new) Take the crane and lay the joint flange on the engine cart. | A round head goes down into the flange's opening and grips it from inside: can you see that it holds? |
+| ☐ STEP 2 OF 5 · Joint plugs | (new) Set the fuel plug in the small hole and snap the spring ring in over it. Fit the power plug and drive both screws. | Does the spring ring look as if it snaps open in its groove? |
+| ☐ STEP 3 OF 5 · Air way | (new) Lay the round seal in its groove and stand the air way on it. | The frame is built upside down: is that clear by now, or does it puzzle you? |
+| ☐ STEP 4 OF 5 · First axle | (new) Take the crane, lay the first axle down in the air and stand its side plate on the joint flange. Drive its four screws. | Hold the platform's button and the axle swings from standing to lying: does it feel like you are handling 100 kg? |
+| ☐ STEP 5 OF 5 · Second axle | (new) Take the crane, lay the second axle down in the air and stand its side plate on the joint flange. Drive its four screws. | With an axle on both sides, does it start to look like something the robot can hold? |
 
-New names: “Joint flange”, “Thrust frame”, “Spring ring Ø80”, “Power plug”, “Round seal Ø552”, “Air way”, “engine cart”, “plate rack”. New manual row and prompt: “Raise the crane” after the flange. New errors: “Wait for the head” while the crane's head still goes down or grips, “Finish the axles” and “Finish the fuel plug” for the crane taken too early.
+New names: “Joint flange”, “Thrust frame”, “Spring ring Ø80”, “Power plug”, “Round seal Ø552”, “Air way”, “engine cart”, “plate rack”. New manual row and prompt: “Raise the crane” after the flange. New errors: “Wait for the head” while the crane's head still goes down or grips, “Finish the axles” and “Finish the fuel plug” for the crane taken too early. New buttons and errors on the platform: “Lay the axle down”, “Screw both axles onto the joint flange.” as a stage check.
+
+Load **Booster cross beams** (`./play.command -- --stage=booster_beams`). The chapter **Booster cross beams** opens at STEP 1 OF 4; the frame stands on the engine cart with both axles on. Stage text (new): “Slide in both cross beams, then fit the fuel pipe and the rear socket.”
+
+| Go to | New goal | Judge |
+|---|---|---|
+| ☐ As the stage loads | The beams lie on a new two-tier rack against the west wall, across the aisle from the chest's rack. | Do you find the lit beam without looking around for it? |
+| ☐ STEP 1 OF 4 · Cross beams | (new) Set each beam in the slots of both side plates and slide it down. | Is pulling the beam down its slots better than one click that drops it in? |
+| ☐ STEP 2 OF 4 · Beam dowels | (new) Tap a dowel into each end of both beams. Drive the four screws down into the joint flange. | Three mallet taps for each of four dowels: right, or too many? |
+| ☐ STEP 3 OF 4 · Fuel pipe | (new) Lay the seal on the fuel plug's stem and push the fuel pipe down over it. | Can you see the pipe go over its seal? |
+| ☐ STEP 4 OF 4 · Rear socket | (new) Screw the socket housing to the rear beam and hang the upper loom beside it. Screw the rear socket into the housing. | Do you see at once which side of the frame this is? |
+
+New names: “Front beam”, “Rear beam”, “Dowel 12×40”, “Round seal Ø28”, “Fuel pipe”, “Socket housing”, “Upper loom”, “Rear socket”, “beam rack”. New prompts: “Drag Down”, “Tap”, “Push”, “Screw in”. New manual rows: “Slide the front beam down”, “Slide the rear beam down”, “Tap in the dowels”, “Push the fuel pipe home”, “Screw the rear socket in”; the first three are also the errors for a piece that comes too early.
+
+Load **Booster base plate** (`./play.command -- --stage=booster_base`). The chapter **Booster base plate** opens at STEP 1 OF 3; the frame stands on the engine cart with its beams, fuel pipe and rear socket. Stage text (new): “Crane the base plate onto the frame, then fit the fuel elbow and the pump brackets.”
+
+| Go to | New goal | Judge |
+|---|---|---|
+| ☐ STEP 1 OF 3 · Base plate | (new) Lay the round seal on the air way. Take the crane, lower the base plate onto the frame and drive its sixteen screws. | Sixteen screws one by one: satisfying, or too many here? |
+| ☐ STEP 2 OF 3 · Fuel elbow | (new) Lay the small seal in the fuel pipe's mouth and push the fuel elbow in. Drive its two screws and lay the large seal on its nose. | Do you see where the elbow's short leg goes before you carry it over? |
+| ☐ STEP 3 OF 3 · Pump brackets | (new) Stand the three pump brackets on the base plate, one of them astride the fuel elbow. Drive two screws into each. | Is it clear that any bracket fits any of the three places? |
+
+New names: “Base plate”, “Fuel elbow”, “Pump bracket”. New prompt: “Push” on the fuel elbow; refused until it is home: “Push the fuel elbow home”. New prompt on the crane platform: “Lay down” for the axles. New errors on the crane: “Finish turning” for a half turned load let down over its stand; the magnets' switch says “Raise the crane” once a load is let go (it was “Lower the crane”), for every load.
 
 New names: “Air swirler”, “Swirler outer ring”, “Swirler inner ring”, “Swirler vane”, “Injector plate”, “Injector”, “Injector cover”, “Igniter”, “Air casing”, “Clamp band half”, “Crossover pipe”, “Round seal Ø37”, “Fuel elbow”, “Hot-gas elbow”, “Igniter lead”, “Mounting ring”, “Guide vane”, “Hot-gas tap”, “Copper ring”, “Union nut”, “Fuel pipe”, “Hot-gas pipe”, “Pressure sensor”, “Main valve”, “Valve body”, “Valve spindle”, “Valve disc”, “Staple”, “Valve actuator”, “Round seal Ø68”. New prompts: “E Tap” on a guide vane, “Hold E Tighten” on a union nut. New manual rows: “Tap in the guide vanes”, “Tighten the union nuts”, “Open the valve disc”. New errors: “Open the valve disc” for a valve held up to the chamber before its disc was opened, “Finish the air swirler” for the swirler lowered in without its vanes, “Air swirler first” for the plate before it, “Hands full” for a Swap with something in the hands that it can't use (chambers, pumps, clamp bands, coils).
 
@@ -6546,6 +6570,97 @@ The pauldron route's tightest clearance is about 1 mm at seating.
 | 2026-10-25 | Hip assembly delivery | The four gantry hold-down grips could not be seen from the rear deck. Each grip was a 12 cm block centred inside its post, so one grip hid the other, and the Use prompt never appeared because the aim point was inside that solid. The forward grip now sticks outboard of the post and the rear grip reaches back toward the deck; aiming at the grip shows Close gantry hold-down jaw. Re-check from the 8.4 m rear hip deck before detaching the crane. | Blocking |
 
 Mechanical test passes are separate from these playtest results.
+
+## Pilot's seat on the workbenches
+
+**Load** Pilot's seat (`./play.command -- --stage=cockpit_seat`). The first page opens on load.
+New stage and chapter title “Pilot's seat”, picker “Build the pilot's seat on the workbenches and buckle up.” New aisle sign “Cockpit”.
+New catalogue labels use the part numbers and names below. Each row gives the new page title and goal. Player feedback is open.
+
+| Go to in Pilot's seat | New goal | Judge |
+|---|---|---|
+| STEP 1 OF 34 · Back hoop | Hang the back hoop on Workbench 4. Fit the blocks, press in the bushes and screw the blocks down. | Is the next hand movement clear from the bench? |
+| STEP 2 OF 34 · Back crossbar | Bolt the crossbar across the hoop. | Is the next hand movement clear from the bench? |
+| STEP 3 OF 34 · Corner lugs | Slide on both corner lugs and tap in the pins. | Is the next hand movement clear from the bench? |
+| STEP 4 OF 34 · Pan hoop | Push the pan hoop into the lugs and pin both ends. | Is the next hand movement clear from the bench? |
+| STEP 5 OF 34 · Pan crossbar | Turn the frame and bolt the crossbar on from below. | Is the next hand movement clear from the bench? |
+| STEP 6 OF 34 · Webbing | Stretch each strap across the frame and hook the free end. | Is the next hand movement clear from the bench? |
+| STEP 7 OF 34 · Belt spool | Set the reel frame on stand D. Wind the belt around the spool and slide the shaft through. | Is the next hand movement clear from the bench? |
+| STEP 8 OF 34 · Ratchet and pawl | Clip the ratchet wheel onto the shaft and pin the pawl beside it. | Is the next hand movement clear from the bench? |
+| STEP 9 OF 34 · Clock spring | Hook the clock spring into the shaft and turn the cover a quarter turn. | Is the next hand movement clear from the bench? |
+| STEP 10 OF 34 · Tug test | Pull the belt slowly, then jerk the belt to lock the reel. | Is the next hand movement clear from the bench? |
+| STEP 11 OF 34 · Belt reel | Carry the reel to the frame and bolt the reel on from the front. | Is the next hand movement clear from the bench? |
+| STEP 12 OF 34 · Strut rods | Set the rods on stand E. Slip on the caps and wind on both pistons. | Is the next hand movement clear from the bench? |
+| STEP 13 OF 34 · Crush rings | Stack four crush rings in each tube and wind the caps down. | Is the next hand movement clear from the bench? |
+| STEP 14 OF 34 · Floor rails | Set the rails on Workbench 1 and bolt on the rear tie bar. | Is the next hand movement clear from the bench? |
+| STEP 15 OF 34 · Slide beams | Slide a beam into each rail. | Is the next hand movement clear from the bench? |
+| STEP 16 OF 34 · Slide ties | Bolt both tie bars across the slide beams. | Is the next hand movement clear from the bench? |
+| STEP 17 OF 34 · Lock pins | Drop in the lock pins and springs, then wind down the caps. | Is the next hand movement clear from the bench? |
+| STEP 18 OF 34 · Pull bar | Hook the pull bar over both pins. Fit the pivot screws and split pins. | Is the next hand movement clear from the bench? |
+| STEP 19 OF 34 · Front tie bar | Bolt the front tie bar across the rails. | Is the next hand movement clear from the bench? |
+| STEP 20 OF 34 · Five clicks | Lift the yellow bar and push the slide through all five stops. | Is the next hand movement clear from the bench? |
+| STEP 21 OF 34 · Guide tubes | Set the guide tubes in the sockets and tap the pins through the feet. | Is the next hand movement clear from the bench? |
+| STEP 22 OF 34 · Strut feet | Carry the struts to the slide and bolt down both feet. | Is the next hand movement clear from the bench? |
+| STEP 23 OF 34 · Frame and guides | Lower the frame over both guides. Bolt on the struts and screw down the guide head. | Is the next hand movement clear from the bench? |
+| STEP 24 OF 34 · Lap straps | Bolt the leg strap and both lap straps to the frame. | Is the next hand movement clear from the bench? |
+| STEP 25 OF 34 · Seat and back pads | Hook both pads over the frame and press the studs home. | Is the next hand movement clear from the bench? |
+| STEP 26 OF 34 · Bolsters | Snap the four bolsters onto the edges of the pads. | Is the next hand movement clear from the bench? |
+| STEP 27 OF 34 · Shoulder straps | Lay both straps over the hoop. Turn the seat and clip the locks into the reel yoke. | Is the next hand movement clear from the bench? |
+| STEP 28 OF 34 · Strap guide | Bolt the guide over the shoulder straps. | Is the next hand movement clear from the bench? |
+| STEP 29 OF 34 · Headrest blocks | Screw down both blocks. Fit the plungers and springs, then wind on the caps. | Is the next hand movement clear from the bench? |
+| STEP 30 OF 34 · Headrest | Push in the posts and fit the plate. Turn the seat back, fit the pad and push the headrest down. | Is the next hand movement clear from the bench? |
+| STEP 31 OF 34 · Belt tongues | Snap a tongue and lock onto each strap. | Is the next hand movement clear from the bench? |
+| STEP 32 OF 34 · Buckle | Set the buckle box on the leg strap. Stack the spring, plate and button, then screw on the cover. | Is the next hand movement clear from the bench? |
+| STEP 33 OF 34 · Suit socket | Screw the socket under the pan and plug in the suit lead. | Is the next hand movement clear from the bench? |
+| STEP 34 OF 34 · Sit down | Carry the seat to the floor beside Workbench 2. Sit down, snap all four tongues into the buckle and press the button to stand up. | Can you see the buckle between the shoulder straps throughout the four clicks? |
+
+At STEP 12 OF 34 · Strut rods and STEP 13 OF 34 · Crush rings, the step arrow points to a clear view when the work hides the first piston or cap. Does the arrow lead you to a spot where you can start winding?
+
+At STEP 34 OF 34 · Sit down, the seat now rests 4 cm closer to the end of Workbench 2, facing down the hall. Enter from the front with E. The existing “Wrong side” now covers attempts from behind or beside the seat. Does standing up put you back where you expected?
+
+Seat stock — C-12040 · M12 × 40 socket screw, CH-700-L · Eared block, CH-700-R · Eared block, CH-701 · Floor rail, CH-702-L · Slide beam, CH-702-R · Slide beam, CH-703 · Tie bar, CH-704 · Lock pin, CH-705 · Click spring, CH-706 · Spring cap, CH-707 · Pull bar, CH-708 · Guide tube, CH-709 · Guide head, CH-710 · Strut tube, CH-711 · Crush ring, CH-712 · Piston, CH-713 · Strut rod, CH-714 · Strut cap, CH-715 · Back hoop, CH-716 · Pan hoop, CH-717 · Corner lug, CH-718-A · Guide block, CH-719 · Guide bush, CH-720 · Cross bar, CH-721 · Web strap, CH-722 · Reel frame, CH-723 · Spool, CH-724 · Reel shaft, CH-725 · Ratchet wheel, CH-726 · Weighted pawl, CH-727 · Clock spring, CH-728 · Spring cover, CH-729 · Reel belt, CH-730 · Headrest block, CH-731 · Headrest post, CH-732 · Headrest plate, CH-733 · Click plunger, CH-734 · Seat pad, CH-735 · Back pad, CH-736 · Headrest pad, CH-737 · Bolster, CH-738 · Lap strap, CH-739 · Shoulder strap, CH-740 · Leg strap, CH-741 · Strap guide, CH-742 · Tongue, CH-743 · Strap lock, CH-744 · Buckle box, CH-745 · Latch plate, CH-746 · Buckle spring, CH-747 · Release button, CH-748 · Buckle cover, CH-749-A · Suit socket, CH-749-B · Suit lead, D-06020 · Ø6 × 20 pin, D-06030 · Ø6 × 30 pin, D-08040 · Ø8 × 40 pin, H-06016 · M6 × 16 screw, H-06025 · M6 × 25 screw, H-06040 · M6 × 40 screw, H-08025 · M8 × 25 screw, H-10035 · M10 × 35 screw, P-03020 · Ø3 × 20 split pin, R-10 · Spring ring Ø10, W-10 · M10 washer.
+
+New hand controls on steps 3–10 use the part name with Tap, Stretch, Wind, Turn, Pull or Jerk. New manual actions are “Tap the lug pin”, “Stretch the strap”, “Wind the belt”, “Turn the cover”, “Pull the belt slowly” and “Jerk the belt”. New refusals are “Finish the step”, “Pull slowly” and “Jerk the belt”. The equipment name is “pilot’s seat”. At STEP 1 OF 34 · Back hoop, carrying the opposite block changes “Hands full” → “Wrong side”.
+
+New hand actions on steps 12–22 are “Wind on the piston”, “Tighten the strut cap”, “Tighten the spring cap”, “Lift the yellow bar”, “Push the slide” and “Tap the guide pin”. Prompts use Lift, Push and Tap. For all threaded parts, belt and cover, Wind / Turn → Hold E Circle.
+
+New actions on steps 29–34 are “Tighten the spring cap”, “Push down the headrest”, “Sit in the seat”, “Click in the tongue” and “Press the buckle button”. New prompts use Lower, Sit, Click in and Press with the part name. New refusal “Hold the control”. Invalid saved progress reports “Invalid seat progress”.
+
+New refusals when lifting a fully fitted build before its hand work is finished are “Test the reel”, “Finish the frame”, “Tighten the caps” and “Try the seat”.
+
+The joined chapters add “Carry the seat to the floor” before sitting and “Carry the tray to the cockpit rack” after fitting the treads. The goals above include both moves. Repeated single actions now show counts with “Fit 8 × CH-721”, “Stretch the straps”, “Tap the lug pins”, “Wind on the pistons”, “Tighten the strut caps”, “Tighten the spring caps”, “Tap the guide pins” and “Click in the tongues”. New refusals include “Finish the seat”, “Finish the pedals” and “Hands full”. Removed the seated turn hint and Z undo. The [cue table](../../game/workshop/tests/seat-cues.md) records the automated checks separately from player feedback.
+
+## Pilot's pedals on the workbenches
+
+**Load** Pilot's pedals (`./play.command -- --stage=cockpit_pedals`). The first step opens on load. Steps 6 and 8 are also starting points.
+
+New stage and chapter title “Pilot's pedals” and picker description “Build and test both pedals on the workbenches.”
+
+| Go to in Pilot's pedals | New goal | Judge |
+|---|---|---|
+| STEP 1 OF 15 · Pistons | Set both rods on stand E. Screw on the pistons and roll the seals into their grooves. | Can you find the first rod drawer as soon as the stage loads? |
+| STEP 2 OF 15 · Glands | Slide the small seals and glands onto the rods. | Can you tell which seal belongs inside the gland? |
+| STEP 3 OF 15 · Cylinders | Push the cylinders over the pistons and fit the yellow air screws. | Can you see where the air screws go from in front of stand E? |
+| STEP 4 OF 15 · First puff | Push the rod, turn the yellow screw, then push the rod slowly. | Does the second push feel slower after you turn the screw? |
+| STEP 5 OF 15 · Springs and forks | Slip on the springs, then wind on the nuts and forks. | Can you see which way round the forks go? |
+| STEP 6 OF 15 · Buffers | Set the floor plate on stand C and screw in the four buffers. | Can you start here without having built either damper? |
+| STEP 7 OF 15 · Brackets | Set the centre and side brackets on the plate and tighten all six screws. | Can you pick out each screw hole between the brackets? |
+| STEP 8 OF 15 · Pedals | Set both pedals on stand F and tap a bush into each end of each hub. | Can you start with the pedals on F and see both ends of each hub? |
+| STEP 9 OF 15 · Pedal sectors | Press a sector onto either end of the first hub, then fit the other sector opposite. | Does choosing an end make it clear which pedal you just made? |
+| STEP 10 OF 15 · Cross shaft | Set the pedals between the brackets. Push the shaft through and clip on both rings. | Can you see the pedals drop when the shaft goes through? |
+| STEP 11 OF 15 · Dampers in | Set the dampers under the pedals and tap in both pairs of pins. | Does each pedal spring up as its damper takes the load? |
+| STEP 12 OF 15 · First stomp | Push each pedal down to the rubber and let go. | Does pushing to the stop and letting go feel like working a sprung pedal? |
+| STEP 13 OF 15 · Sensors | Mesh the sensors with the sectors and screw both sensors down. | Can you reach all four screws without guessing where to aim? |
+| STEP 14 OF 15 · Pedal lead | Plug the pedal lead into both sensors. | Can you see both branches of the lead connect? |
+| STEP 15 OF 15 · Treads | Press the rubber treads onto the pedals. Carry the tray to the cockpit rack. | Do both treads look seated with the heel plate still off? |
+
+At STEP 4 OF 15 · First puff, “Drag Slow” → “Drag Push” and “then push the rod again” → “then push the rod slowly”. At STEP 12 OF 15 · First stomp, “Drag Left” and “Drag Right” → “Drag Push” with down arrows.
+
+New bench names and controls include “Pedal dampers”, “Pedals”, “Piston rod”, “Air screw”, “Left pedal” and “Right pedal”. The new manual actions are “Push the rod”, “Turn the air screw”, “Push the rod again”, “Push the left pedal” and “Push the right pedal”. The test refusals are “Test the damper” and “Test both pedals”. The existing “Already there” covers a completed action.
+
+Pedal stock including shared numbers and installation stock — CH-771 · Angle sensor, CH-781 · Floor plate, CH-782 · Buffer, CH-783 · Centre bracket, CH-784 · Side bracket, CH-785 · Cross shaft, CH-786 · Pedal, CH-787 · Bush, CH-788 · Pedal sector, CH-789 · Cylinder, CH-790 · Piston rod, CH-791 · Piston, CH-792 · Gland, CH-793 · Pedal spring, CH-794 · Fork, CH-795 · Air screw, CH-796 · Tread, CH-797 · Heel plate, CH-798 · Pedal lead, D-08030 · Ø8 × 30 pin, H-06016 · M6 × 16 screw, H-08020 · M8 × 20 screw, H-10030 · M10 × 30 screw, N-08 · M8 nut, OR-008 · Seal ring 8, OR-020 · Seal ring 20, R-20 · Spring ring Ø20, W-10 · M10 washer.
+
+New validation and staging messages are “Invalid pedal test.” and “Finish the build”. The equipment name is “pedals”.
 
 ## Robot's eye
 

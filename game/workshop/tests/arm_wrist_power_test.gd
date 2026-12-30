@@ -21,9 +21,16 @@ func fit(resume: bool) -> bool:
 		await roll_cart(KEY_S,0)
 		return mast.cart.parked()
 	if j.step not in [20,21]:return await super.fit(resume)
-	await position_for_fit()
+	await driver.stage_aim("coil bench",j.entry().point,Vector3(21.52,.04,-2.21))
+	await frames(2,false)
+	expect(game.manual_cue_marker.pointed.is_equal_approx(j.DRIVE_STAND),"aisle before the lever")
+	expect(mast.controls().is_empty() and game.target.get("action")!="fit","no blind grip")
+	if not await walk_to(j.DRIVE_STAND.x,j.DRIVE_STAND.z):return false
+	await frames(2,false)
+	expect(game.manual_cue_marker.pointed.is_equal_approx(j.entry().point),"lever from side aisle")
 	if not await press(mast,"fit","test lever"):return false
 	if not await approach(mast,"fit","stroke"):return false
+	await frames(2,false)
 	expect(mast.guide.goal.visible and mast.guide.arrows.visible,"test ghost and direction")
 	var start: int = j.step
 	driver.key(KEY_E)
@@ -48,6 +55,16 @@ func fit(resume: bool) -> bool:
 			if j.step!=start or j.direction()!=d:break
 		await frames(1)
 		angles.append(j.drive())
+		var view: Transform3D = game.camera.global_transform.affine_inverse()
+		var grip: Vector3 = view*j.lever.to_global(Vector3.UP*.16)
+		var ball: Node3D = j.pair.supplied["AR-472__AR001"]
+		var flange := view*ball.to_global(Vector3.DOWN*5.80)
+		expect(flange.z<0 and absf(flange.x)<-flange.z and absf(flange.y)<-.7*flange.z,"flange beside lever")
+		var tip: Vector3 = grip-view*j.lever.global_position
+		if i in [0,1] and start==20:
+			expect(tip.y>.14 if i==0 else tip.y<.04,"pitch moves grip vertically")
+		elif i%3!=2:
+			expect(tip.x*signf(j.drive().y+j.drive().z)>.04,"side stroke moves grip sideways")
 		for k in 4:
 			expect(absf(j.hoses[k].length-j.Hose.CUTS[k])<.0001,"cut length follows motion")
 			expect(j.pair.rows[j.COILS[k]].mesh.is_visible_in_tree(),"same line")

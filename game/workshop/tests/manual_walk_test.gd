@@ -68,7 +68,15 @@ func perform(owner: String, objective: Dictionary, crane: WalkMachine) -> void:
 	# Bench controls prove each stop against its own build. Their unmatched
 	# effect ("unproven") must never enter the state reported by the walker:
 	# that would let the first pull tick both stands' untaken level stops.
-	var benches := {"chamber_build":"chambers","chamber_valve":"valves","mount_latch":"mounts","ring_catch":"rings","pump_drive":"pumps","band_handle":"bands","engine_crank":"engines","chamber_frames":"loads","engine_head":"loads","fuel_plug":"plugs","axle_nut":"axles"}
+	if machine_id=="seat_work":
+		walker.real.done[effect_objective.command] = true
+		walker.state = walker.real.manual_state()
+		return
+	if machine_id == "pedal_bench":
+		walker.real.work(owner,effect_objective.command)
+		walker.state = walker.real.manual_state()
+		return
+	var benches := {"chamber_build":"chambers","chamber_valve":"valves","mount_latch":"mounts","ring_catch":"rings","pump_drive":"pumps","band_handle":"bands","engine_crank":"engines","chamber_frames":"loads","engine_head":"loads","fuel_plug":"plugs","axle_nut":"axles","engine_frame":"engines"}
 	if machine_id=="core_controls":
 		walker.real.made[owner+":"+objective.completed_by.turned]=true
 		walker.state=walker.real.manual_state()
@@ -139,9 +147,15 @@ func run() -> void:
 	var nut := machine(preload("res://scripts/axle_nut.gd"),"axle_nut")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("axle"):nut.real.axles[owner]={"made":{}}
+	var frame := machine(preload("res://scripts/engine_frame.gd"),"engine_frame")
+	for owner in game.model.assemblies:
+		if game.runtime.definition(owner).has("engine"):frame.real.engines[owner]={"made":{}}
 	var pump := machine(preload("res://scripts/pump_drive.gd"),"pump_drive")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("pump"):pump.real.pumps[owner]={"made":{}}
+	var seat := machine(preload("res://scripts/seat_work.gd"),"seat_work")
+	for owner in game.model.assemblies:seat.real.moves.merge(game.runtime.definition(owner).get("hand_moves",{}))
+	machine(preload("res://scripts/pedal_bench.gd"),"pedal_bench")
 	machine(preload("res://scripts/eye_drive.gd"),"eye_drive")
 	machine(preload("res://scripts/range_drive.gd"),"range_drive")
 	machine(preload("res://scripts/finger_drive.gd"),"finger_drive")

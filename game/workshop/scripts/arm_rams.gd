@@ -187,6 +187,10 @@ func stock(r: Dictionary) -> Transform3D:
 func label() -> String:return "Elbow ram" if lifting() else super.label()
 
 func point(marker: Node) -> void:
+	# Behind the upper fork the first lower pin is hidden by the links.
+	if step==58 and held and not dragging and mast.game.player.global_position.z< -4.38:
+		marker.mark(Vector3(22.11,.04,-4.04),AABB(),Transform3D.IDENTITY,"stance")
+		return
 	if offer() and mast.game.target.get("action")=="swap:ram":
 		marker.mark(BENCH+Vector3(0,-.16,.34))
 		return

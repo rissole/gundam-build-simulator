@@ -108,6 +108,7 @@ func tag(n: Node) -> String:
 func operator() -> Vector3:
 	var p: Vector3 = j.entry().point
 	match stage:
+		"arm_cooler":return Vector3(20.07,0,-2.48 if j.step==25 else p.z+.14)
 		"arm_joint":return j.lift_stand()-Vector3.UP*.04
 		"arm_wrist_rams":return Vector3(22.23,0,-2.22) if j.verb()=="Hoist" else Vector3(23.78,0,p.z+.22)
 	if p.x<18.3:return Vector3(16.68,0,p.z)
@@ -116,6 +117,9 @@ func operator() -> Vector3:
 
 func identify_gear() -> void:
 	match stage:
+		"arm_cooler":
+			# Keep the parked bench fall and jib distinct from the transfer rig.
+			label[j.fall]="TransferFall"
 		"arm_wrist_rams":
 			for node in j.rigs:label[node]="WristSling"
 			for node in j.supports:label[node]="RodSupport"
@@ -138,6 +142,9 @@ func connected(a: Node,b: Node,k: int) -> bool:
 
 func mates(x: String,y: String,k: int) -> bool:
 	match x:
+		"TransferJib":return y in ["TransferPost","TransferFall","Trolley"]
+		"TransferFall":return y=="Trolley" or y==tag(j.current().mesh).get_slice("__",0)
+		"AR-447":return k==100 and y in ["AR-431","AR-445"]
 		"AR-255-L","AR-255-R":return y=="AR-256" and k>=94
 		"AR-259":return y=="AR-257" and k>=80
 		# Packing seats in the barrel and the sling saddle joins its crossbar.
@@ -156,6 +163,10 @@ func mates(x: String,y: String,k: int) -> bool:
 	return false
 
 func supported() -> bool:
+	if stage=="arm_cooler":
+		var r: Dictionary = j.current()
+		var centre: Vector3 = r.mesh.to_global(r.box.get_center())
+		return j.fall.visible and j.fall.to_global(Vector3.DOWN).distance_to(centre)<.001
 	if stage=="arm_rams" and j.lifting():
 		var tip: Vector3 = mast.build.rope.to_global(Vector3.DOWN)
 		var wheel = j.reeving
@@ -179,6 +190,23 @@ func overlap_floor(n: MeshInstance3D) -> bool:
 		if v.y<0:return true
 	return false
 
+# The outer sling turns 60 degrees in four percent of the hoist.
+# Check the full thickness of both falls and the loops between whole percentages.
+func check_roll(nodes: Array) -> void:
+	var rim := nodes.filter(func(n):return tag(n) in ["AR-211","AR-212","AR-213"])
+	expect(rim.size()>=9,"ring and all six spokes in the roll check")
+	var lines := [mast.build.rope,j.return_line,j.straps[1]]
+	for k in 1001:
+		j.stroke = k*.001
+		j.follow()
+		for line in lines:
+			var box: AABB = line.global_transform*line.get_aabb()
+			for part in rim:
+				if box.intersects(part.global_transform*part.get_aabb()) and overlap(line,part):
+					expect(false,"%s crosses %s at %d/1000" % [tag(line),part.name,k])
+					return
+	expect(true,"outer sling and falls clear the rim through 1001 poses")
+
 func sweep(i: int) -> void:
 	strokes+=1
 	player.position=operator()+game.player_collision.position
@@ -198,6 +226,9 @@ func sweep(i: int) -> void:
 		if not n.is_visible_in_tree():continue
 		if not zone.intersects(n.global_transform*n.get_aabb()):continue
 		if n.mesh.get_surface_count()>0 and n.get_aabb().has_volume():nodes.append(n)
+	if stage=="arm_rams" and i==53:
+		check_roll(nodes)
+		move(0)
 	var fixed := {}
 	var moving := []
 	for n in nodes:fixed[n]=n.global_transform

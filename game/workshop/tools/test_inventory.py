@@ -116,7 +116,7 @@ ROUTINE = (
     'arm_wrist_rear_test',
     'arm_ball_test',
     'arm_wrist_power_test',
-    'arm_wrist_drive_test',
+    'arm_wrist_supply_test', 'arm_wrist_drive_test',
     'arm_wrist_boot_test',
     'arm_wrist_test',
     'arm_ram_repeat_test',
@@ -157,6 +157,12 @@ ROUTINE = (
     'chest_base_beams_input_test',  # The chest base's track beams from their shelf over the parts trolley onto the hoist's hook and down onto the arms by real input.
     'chest_base_deck_input_test',  # The chest base's hand-built floor pages over the player's head, from the side floors to the kerb screws, by real input.
     'chest_base_down_input_test',  # The finished chest base lowered by hand with the lift, walked on, its last pages from above, and up again with the player on it.
+    'pedal_air_test',
+    'pedal_finish_test',
+    'pedal_save_test',
+    'pedal_stage_test',
+    'pedal_reload_test',
+    'pedal_plate_test', 'pedal_stomp_test',
     "eye_start_test",
     "eye_bench_test",
     "finger_motors_test",
@@ -191,6 +197,18 @@ ROUTINE = (
     "eye_board_test",
     "eye_barrel_test",
     'mount_bench_test',  # The first cockpit mount on its workbench stand by real input: its base from the drawer, every piece to both jaws, without a turn.
+    'seat_struts_test',
+    'seat_rails_test',
+    'seat_locks_test',
+    'seat_slide_test',
+    'seat_frame_test',
+    'seat_harness_test',
+    'seat_headrest_test',
+    'seat_buckle_test',
+    'seat_sit_test',
+    'seat_back_test',
+    'seat_web_test',
+    'seat_reel_test',
     'mount_latch_test',  # The rest of the first mount: the cap shuts the slide, the ring pulled and pushed, the cone refused until then, saved open, the test stud pressed in, lifted and freed.
     'swap_hands_mount_test',  # The finished cockpit mount with something in the hands: refused, cut short or used up, each saved and loaded.
     'mount_deck_test',  # Finished mounts carried to the chest's lowered floor and screwed down; the second one swapped on the stand; saved.
@@ -410,7 +428,8 @@ ROUTINE = (
     'chamber_catch_test',
     'chamber_bed_test',
     'chamber_haul_test',
-    'shelf_draw_input_test',  # Every first piece on a hall shelf, taken with E from the aisle: out of the shelf's front, not its back.
+    'shelf_draw_input_test',  # Take each first piece out of its shelf from both distances.
+    'shelf_draw_booster_input_test',  # The same pickups for the boosters.
     'chamber_swap_test',
     'swap_hands_test',  # The finished band and pump with something in the hands: refused, cut short or used up, each saved and loaded.
     'swap_hands_chamber_test',  # The same for the ring catch and the chamber with what goes into it.
@@ -426,6 +445,11 @@ ROUTINE = (
     'axle_build_test',  # The first engine's first axle by real input: the nut spun down, half way over a load, its screws after it.
     'axle_swap_test',  # The service bed out of its well round a player who stands on it, the axle block's empty place, the second axle by the Swap.
     'flange_ride_test',  # The thrust frame's joint flange by crane from the plate rack onto the engine cart; two pins hold it there.
+    'axle_ride_test',  # Both finished axles by crane from their block onto the joint flange, laid down in the air on the way.
+    'frame_beams_test',  # The cross beams slid down their slots by hand, the dowels tapped in and the screws.
+    'frame_pipe_test',  # The fuel pipe pushed home on its seal and the rear socket screwed into its housing, each let go half way.
+    'frame_brackets_test',  # The fuel elbow pushed into the pipe on its seal, and the three pump brackets with their screws.
+    'base_ride_test',  # The base plate by crane from under the first flange's empty rests, over the air way's end onto the frame.
     'frame_build_test',  # The fuel plug, its spring ring, the power plug and the air way into the flange by hand, from the floor round the cart.
     'fuel_plug_test',  # The first engine's fuel plug: its spring holds the rest up until the seat ring is screwed down, half way over a load; the valve pressed and let go.
     'chamber_injector_test',  # The first chamber's air swirler, injectors and igniters by hand; the bare swirler and the early plate refused.
@@ -552,6 +576,11 @@ STAGED = {
     'fuel_plug_test': 'booster_axles',
     'flange_ride_test': 'booster_frame',
     'frame_build_test': 'booster_flange',
+    'axle_ride_test': 'booster_piped',
+    'frame_beams_test': 'booster_beams',
+    'frame_pipe_test': 'booster_beamed',
+    'base_ride_test': 'booster_sealed',
+    'frame_brackets_test': 'booster_based',
     'chamber_ride_test': 'booster_rings',
     'chamber_wedge_test': 'booster_rings',
     'chamber_second_test': 'booster_rings',
@@ -644,6 +673,12 @@ STAGED = {
     'chest_covers_hand_input_test': 'chest_covers',
     'chest_lids_hand_input_test': 'chest_covers',
     'swap_hands_mount_test': 'chest_mounts',
+    'pedal_air_test': 'cockpit_pedals',
+    'pedal_finish_test': 'cockpit_pedals',
+    'pedal_save_test': 'cockpit_pedals',
+    'pedal_stage_test': 'cockpit_pedals',
+    'pedal_reload_test': 'cockpit_pedals',
+    'pedal_plate_test': 'cockpit_pedals', 'pedal_stomp_test': 'cockpit_pedals',
     "eye_start_test": "head_eye",
     "eye_bench_test": "head_sensors",
     "finger_motors_test": "arm_finger",
@@ -678,6 +713,18 @@ STAGED = {
     "eye_board_test": "foot",
     "eye_barrel_test": "foot",
     'mount_bench_test': 'foot',
+    'seat_struts_test': 'cockpit_seat',
+    'seat_rails_test': 'cockpit_seat',
+    'seat_locks_test': 'cockpit_seat',
+    'seat_slide_test': 'cockpit_seat',
+    'seat_frame_test': 'cockpit_seat',
+    'seat_harness_test': 'cockpit_seat',
+    'seat_headrest_test': 'cockpit_seat',
+    'seat_buckle_test': 'cockpit_seat',
+    'seat_sit_test': 'cockpit_seat',
+    'seat_back_test': 'cockpit_seat',
+    'seat_web_test': 'cockpit_seat',
+    'seat_reel_test': 'cockpit_seat',
     'mount_latch_test': 'foot',
     'chest_base_ledges_input_test': 'chest_base',
     'chest_base_spine_input_test': 'chest_base',
@@ -885,10 +932,28 @@ CUE_WALKS = {
     'cue_chest_base_legs_2': 'chest_base_legs:10:9999',
     'cue_chest_base_floor_1': 'chest_base_floor:1:9',
     'cue_chest_base_floor_2': 'chest_base_floor:10:9999',
+    'cue_cockpit_pedals_1': 'cockpit_pedals:1:4',
+    'cue_cockpit_pedals_2': 'cockpit_pedals:5:10',
+    'cue_cockpit_pedals_3': 'cockpit_pedals:11:9999',
     'cue_chest_mounts_1': 'chest_mounts:1:8',
     'cue_chest_mounts_2': 'chest_mounts:9:16',
     'cue_chest_mounts_3': 'chest_mounts:17:24',
     'cue_chest_mounts_4': 'chest_mounts:25:9999',
+    'cue_cockpit_seat_1': 'cockpit_seat:1:3',
+    'cue_cockpit_seat_1b': 'cockpit_seat:4:6',
+    'cue_cockpit_seat_2': 'cockpit_seat:7:11',
+    'cue_cockpit_seat_3': 'cockpit_seat:12:13',
+    'cue_cockpit_seat_3b': 'cockpit_seat:14:15',
+    'cue_cockpit_seat_4': 'cockpit_seat:16:17',
+    'cue_cockpit_seat_4b': 'cockpit_seat:18:19',
+    'cue_cockpit_seat_5': 'cockpit_seat:20:20',
+    'cue_cockpit_seat_5b': 'cockpit_seat:21:22',
+    'cue_cockpit_seat_6': 'cockpit_seat:23:25',
+    'cue_cockpit_seat_7': 'cockpit_seat:26:28',
+    'cue_cockpit_seat_8': 'cockpit_seat:29:30',
+    'cue_cockpit_seat_9': 'cockpit_seat:31:32',
+    'cue_cockpit_seat_9b': 'cockpit_seat:33:33',
+    'cue_cockpit_seat_10': 'cockpit_seat:34:9999',
     "cue_finger_1": "arm_finger:1:4",
     "cue_finger_2": "arm_finger:5:8",
     "cue_finger_3": "arm_finger:9:9999",
@@ -947,6 +1012,8 @@ CUE_WALKS = {
     'cue_booster_chamber_second_3': 'booster_chamber_second:18:9999:booster_valved',
     'cue_booster_axles': 'booster_axles',
     'cue_booster_frame': 'booster_frame',
+    'cue_booster_beams': 'booster_beams',
+    'cue_booster_base': 'booster_base',
     'cue_booster_bands': 'booster_bands',
     'cue_booster_pumps_1': 'booster_pumps:1:7',
     'cue_booster_pumps_2': 'booster_pumps:8:14',
@@ -968,6 +1035,7 @@ STAGED |= {name: (walk.split(':')[3:] or walk.split(':'))[0] for name, walk in C
 
 # Both barrel insertion and the slung transfer, split by ram.
 ARM_LIFTS = {
+    "lift_cooler": "arm_cooler:0,25",
     "lift_joint": "arm_joint:10,11,25,26,27,28",
     "lift_ram_inner": "arm_rams:5,26",
     "lift_ram_outer": "arm_rams:32,53",

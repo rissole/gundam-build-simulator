@@ -5,6 +5,7 @@ const Pair = preload("res://scripts/arm_wrist_rams.gd")
 const Hose = preload("res://scripts/arm_wrist_hose.gd")
 const Tube = preload("res://scripts/arm_line_body.gd")
 const BALL = Vector3(0,-5.60,0)
+const DRIVE_STAND = Vector3(21.05,.04,-3.50)
 const FIRST = 20
 const SWEEP = 21
 const SCREW = 27
@@ -176,7 +177,21 @@ func stop() -> float:
 	if step in PLUGS and stroke<.5:return .5
 	return super.stop()
 
+# Aim along the side of the wrist so the flange stays beside the lever.
+func approach_drive() -> bool:
+	if step not in [FIRST,SWEEP]:return false
+	var delta: Vector3 = mast.game.player.global_position-DRIVE_STAND
+	return absf(delta.x)>.20 or absf(delta.z)>.22
+
+func point(marker: Node) -> void:
+	if approach_drive():
+		guide.arrows.clear()
+		marker.mark(DRIVE_STAND,AABB(),Transform3D.IDENTITY,"stance")
+		return
+	super.point(marker)
+
 func controls() -> Array[Dictionary]:
+	if approach_drive():return []
 	if driving():return [cart.entry_for("bar")]
 	return super.controls()
 
@@ -220,7 +235,9 @@ func jack_pose() -> void:
 	lever.visible = step in [FIRST,SWEEP]
 	var pose := drive()
 	lever.position = dock*Vector3(.66,-4,-.66)
-	lever.rotation = Vector3(pose.x,0,pose.y+pose.z)
+	# Cant the grip towards the aisle. Up straightens it and right
+	# swings it towards the flange, even when seen along the pivot.
+	lever.rotation = Vector3(pose.y+pose.z,0,deg_to_rad(50)-pose.x)
 	var opening := 1-progress(25)+smoothstep(.8,1,progress(26))
 	for i in 2:
 		form[i].visible = step in [25,26]

@@ -223,6 +223,12 @@ func work_to(place: Dictionary, stage: String) -> String:
 	for tick in 4:await physics_frame
 	await walk_of(stage).walk(stage,9999,number,row)
 	root.disable_3d = false
+	if place.get("finish_page",false):
+		var step: Dictionary = _walk._steps()[number-1]
+		_walk.work_page(step.owner,step.page,step.definition.slots)
+		if game.manual_progress.status(step.owner,step.page) != "done":return place.id+": page unfinished"
+		await settle_stock()
+		return ""
 	var at: Dictionary = _walk.current()
 	if at.is_empty() or _walk._number(at) != number or int(at.index) < row:
 		return "%s: the work stopped at %s, not at objective %d of \"%s\". %s" % [place.id,_walk.label(at) if not at.is_empty() else "the end",row,place.page,_walk.faults]
@@ -516,6 +522,11 @@ func feet_of(place: Dictionary) -> Vector3:
 	return Vector3(place.eye[0],0,place.eye[2]) if place.has("eye") else start.origin
 
 func aim(place: Dictionary) -> void:
+	if place.has("seated_pitch"):
+		var seat: Node = game.equipment.get_equipment("seat_work")
+		seat.pitch = deg_to_rad(float(place.seated_pitch))
+		seat._look()
+		return
 	var camera: Camera3D = game.camera
 	if not place.get("crouch",false):camera.position = Vector3(0,eye_height,0)
 	camera.fov = place.get("fov",field_of_view)

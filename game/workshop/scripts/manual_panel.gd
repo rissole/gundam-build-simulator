@@ -386,7 +386,10 @@ func _fill_step_panel(step: Dictionary) -> void:
 	if has_objectives and not single:
 		# A met `hide_when_met` row hides only while this step is in progress.
 		var live: bool = game.manual_progress.status(owner,page_index) == "in_progress" and state.get("ticked") is Array
-		for i in ManualObjectives.display_indices(definition,procedure,state.ticked if live else []):
+		var indices := ManualObjectives.display_indices(definition,procedure,state.ticked if live else [])
+		var groups := ManualObjectives.grouped_rows(game,owner,objectives,indices,state.get("ticked",[]),current)
+		for i in indices:
+			if groups.has(i) and groups[i].is_empty():continue
 			var objective = objectives[i]
 			if not objective is Dictionary:
 				continue
@@ -396,13 +399,17 @@ func _fill_step_panel(step: Dictionary) -> void:
 			var count := ""
 			if state.get("counts") is Array and i < state.counts.size():
 				count = str(state.counts[i])
-			var kind := "done" if ticked else ("current" if i == current else "pending")
+			var group: Dictionary = groups.get(i,{})
+			if not group.is_empty():
+				ticked = group.met==group.total
+				count = "%d/%d"%[group.met,group.total]
+			var kind := "done" if ticked else ("current" if group.get("current",i==current) else "pending")
 			var row = HBoxContainer.new()
 			row.add_theme_constant_override("separation",8)
 			row.alignment = BoxContainer.ALIGNMENT_CENTER
 			row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			row.add_child(_tick_box(kind))
-			var text := ManualObjectives.text(game,owner,objective)
+			var text: String = group.text if not group.is_empty() else ManualObjectives.text(game,owner,objective)
 			said += " "+text
 			var color: Color = hud.muted if ticked else Color("f6f2e7")
 			var text_label = hud.label(text,15,color)
