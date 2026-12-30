@@ -21,7 +21,7 @@ An Astra lead does its whole packet alone and commits on its own branch: `bin/as
 | IN1, Astra | `JT1`, `swarm/chest-intakes` | Chest intakes, two alike, on the bench (28 pages) |
 | CK1, Astra | `CK1`, `swarm/cockpit` | Cockpit wheels (12 pages) and floor (14) |
 | JT3, Astra | `JT1`, `swarm/JT1` | Every test case under 100 s, fair shares; the clearance test with its 61 known contacts; `join_branch.py` |
-| DK3, Astra | `CP6`, `swarm/chest-dock` | Core dock: cables and cage (1 to 17) built; the cables' three fixes, then rails, shutter and gauge (18 to 28 of 37); cage in review (RVK2) |
+| DK4, Astra | `CP6`, `swarm/chest-dock` | Core dock: cables and cage (1 to 17) built, cables fixed; the cage's two review findings, then rails, shutter and gauge (18 to 28 of 37) |
 | JN2, Astra | `CS1`, `swarm/chest-sockets` | Shoulder cup, head's arms and top, split tests: joined; full run complete with 13 red cases, being repaired; then the rest of the shoulder sockets |
 | Second engine, Astra (free) | from main | Starts once the lanes below are down to two; `BPI5-handoff.md`. First settle: the one engine cart is taken by engine 1 and no page moves it off; seals OR-080 and BP-230 overlap their faces |
 
@@ -32,6 +32,8 @@ An Astra lead does its whole packet alone and commits on its own branch: `bin/as
 **Claude's limit (user, 30 Dec): stop at 90% of the week.** `~/.local/share/christmas-swarm/claude.json` holds the reading; it was 77% on 30 Dec, 22:58, and resets on 4 Jan at 21:00. No Claude builder runs any more.
 
 **Next into main:** the shoulder cup, the head's top and the test tools, joined. Join two ready branches before testing where they conflict: one full run then proves both. GitHub does one full run at a time (about 20 to 60 minutes, 18 parts and 5 of the geometry review); a new push cancels the branch's running one.
+
+**Queued by the user, 31 Dec: [cables from a coil](CABLES-task.md)** (click both ends, a physical cable trails between). Not now; before the next new cable pages.
 
 **Later, in order:** real models for the arm's bench machines (tray jaws, valve test stand, cooler cart, transfer jib, wrist fixtures); pauldrons, rows 541 to 582, and the arm onto the robot; chest sticks and door, intakes and hatch, screens, core dock; the parts trolley for finished builds. **Astra's quota was 87% at 15:33 after a reset, reserve 20% (user, 30 Dec), next reset 6 January.** About 6% an hour with seven lanes. **The Mac is the limit:** 8 cores, load 12 to 30; long test runs belong on GitHub.
 
