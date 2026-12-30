@@ -61,3 +61,17 @@ static func box(t: float) -> Transform3D:
 	var front := minf(clampf((t-.20)/.15,0,1),clampf((.75-t)/.1,0,1))
 	var path := Vector3(BENCH.x*(1-over),lerpf(-.737,.25,lift)-.25*down,-1.45*front)
 	return Transform3D(Basis.IDENTITY,path)
+
+## Feed the socket forward under the shelf from behind the frame. Keep the
+## plug back from the inlet until the bracket rests on the baseplate.
+static func cable(t: float) -> Vector3:
+	var rear := clampf(minf(t/.24,(.86-t)/.26),0,1)
+	var across := clampf((t-.24)/.36,0,1)
+	return Vector3((BENCH.x+.42)*(1-across),.009*minf(1,minf(t,1-t)/.08),1.1*rear)
+
+static func slack(t: float) -> float:
+	return .060*clampf(minf(t,1-t)/.06,0,1)
+
+static func flex(p: Vector3, pull: float) -> Vector3:
+	if p.y>.70:p.x -= pull*clampf((p.x+.49)/.135,0,1)
+	return p

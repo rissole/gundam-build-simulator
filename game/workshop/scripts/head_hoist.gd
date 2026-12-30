@@ -168,15 +168,42 @@ func _moving_pose(sid: String) -> Transform3D:
 			if number=="HD-782":seat.basis = Basis(Vector3.UP,PI*.5*_stroke("lock"))*seat.basis
 		"ends","socket":
 			var t := _stroke("draw")
-			# Carry the formed cable above the caps, then lower the
-			# bracket and the run together down the inside of the left post.
-			var across := clampf((t-.3)/.4,0,1)
-			at.origin = (M.BENCH+Vector3(.42,0,0))*(1-across)
-			at.origin.y = 1.49*minf(1,minf(t,1-t)/.30)+.12*(1-_stroke("take_747"))
+			at.origin = M.cable(t)+Vector3.UP*.12*(1-_stroke("take_747"))
+			if seat.origin.y>.70:at.origin.x -= M.slack(t)
 	return at*seat
+
+# Bend only the exposed return above the rear post. Each connector and
+# the cores inside it move as one. Never modify a shared source mesh.
+func _bend() -> void:
+	var uid: String = strokes.take_747.load
+	var node := _mesh(uid)
+	var pull := M.slack(_stroke("draw"))
+	if node==null or node.get_meta("pull",0.0)==pull:return
+	node.set_meta("pull",pull)
+	var source := Core.mesh(uid)
+	if pull==0:
+		node.mesh = source
+		node.remove_meta("moving_solids")
+		return
+	var shaped := ArrayMesh.new()
+	var origin := Core.seat(uid).origin
+	for surface in source.get_surface_count():
+		var arrays := source.surface_get_arrays(surface)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		for i in points.size():points[i] = M.flex(origin+points[i],pull)-origin
+		arrays[Mesh.ARRAY_VERTEX] = points
+		shaped.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+		shaped.surface_set_material(surface,source.surface_get_material(surface))
+	node.mesh = shaped
+	var shapes: Array = game.model.slot_definition(ID,uid).collision_shapes.duplicate(true)
+	for shape in shapes:
+		var p := M.flex(origin+AssemblyRuntime.vec(shape.position),pull)-origin
+		shape.position = [p.x,p.y,p.z]
+	node.set_meta("moving_solids",shapes)
 
 func show_motion() -> void:
 	poses.clear()
+	_bend()
 	_unpack()
 	super()
 
@@ -195,7 +222,14 @@ func controls() -> Array[Dictionary]:
 	if cmd.ends_with("_left") and seats[stroke.grip].size()>1:sid = seats[stroke.grip][1]
 	var node: MeshInstance3D = loose[sid] if not stroke.load.is_empty() else _mesh(sid)
 	if node==null:return []
-	var extra := {"allowed":[game.assembly_node(ID),bench],"on_work":true,"point":node.global_position,
+	# The tub origin is inside the closed box. Use the front rim,
+	# visible both above the bench and from below during the lift.
+	var point := node.global_position
+	if cmd=="shelf":point = node.to_global(Vector3(.013,.108,-.1975))
+	# The formed lead surrounds empty space. Grab the jacket just
+	# behind the socket nut, including when regripping in mid-air.
+	if cmd in ["take_747","draw"]:point = node.to_global(Vector3(-.0757,.0002,-.2429))
+	var extra := {"allowed":[game.assembly_node(ID),bench],"on_work":true,"point":point,
 		"input":"drag","manual_command":cmd,"verb":labels[cmd].get_slice(" ",0)}
 	var kind: String = game.model.slot_definition(ID,sid).accepts
 	var entry := control_entry(node,cmd+":"+ID,Names.brief(Names.part(game.model,kind)),.085,extra)
@@ -206,6 +240,10 @@ func controls() -> Array[Dictionary]:
 func action_error(action: String) -> String:
 	if not _on_stand() or action!=pending()+":"+ID:return "Fit the head parts"
 	if game.model.hands_occupied():return Refusal.HANDS_FULL
+	if pending() in ["draw","shelf"]:
+		var at: Vector3 = bench.to_local(game.player.global_position)
+		var area := Rect2(-.56,-.30,2.4,2.0) if pending()=="draw" else Rect2(-.31,-1.5,2.26,2.2)
+		if area.grow(.26).has_point(Vector2(at.x,at.z)) and at.y<1.6:return Refusal.STEP_BACK
 	if pending() in ["take_501","take_502","tip","turn_base","lower_left","lower_right"]:
 		var feet: Vector3 = bench.to_local(game.player.global_position)
 		# The turning plate sweeps farther than its flat edges. Keep

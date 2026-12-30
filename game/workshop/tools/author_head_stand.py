@@ -1,5 +1,7 @@
 """The first 22 Head A pages. Positions stay in the exported neck frame."""
 import csv
+import math
+import sys
 from itertools import groupby
 from pathlib import Path
 
@@ -14,6 +16,20 @@ GOALS = {
     "rotor": "Fit the rotor and spin the fan.",
     "run": "Draw the cable up the left post and fit the clips.",
 }
+
+
+def cable_shapes(origin):
+    # Keep the space between bends open for the socket, clamps and clips.
+    sys.path.insert(0, str(ROOT/"design/head/parts"))
+    from wiring import PATH2, CORE
+    points = [(x, z-15.40, -y) for x, y, z in PATH2]
+    for a, b in zip(points, points[1:]):
+        x, y, z = (q-p for p, q in zip(a, b))
+        pitch = math.degrees(math.atan2(z, math.hypot(x, y)))
+        roll = math.degrees(math.atan2(-x, y))
+        yield dict(type="capsule", radius=CORE, height=round(math.dist(a, b)+2*CORE, 6),
+                   position=[round((p+q)/2-c, 6) for p, q, c in zip(a, b, origin)],
+                   rotation_degrees=[round(pitch, 5), 0, round(roll, 5)])
 
 
 def build(stock):
@@ -63,8 +79,10 @@ def build(stock):
             if source:
                 supports[source] = dict(parts=[kind], item_ids=[uid])
                 spec.update(support_required=True, source_supports=[source])
-            if stock["sources"][uid]["kg"] < .5 or kind in ("hd-747","hd-501"):
+            if stock["sources"][uid]["kg"] < .5 or kind == "hd-501":
                 spec["collision_shapes"] = []
+            if kind == "hd-747":
+                spec["collision_shapes"] = list(cable_shapes(stock["sources"][uid]["position"]))
             slots[uid] = spec
 
         if key == "set":

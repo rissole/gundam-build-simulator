@@ -7151,7 +7151,683 @@
           "source_supports": [
             "head_747"
           ],
-          "collision_shapes": []
+          "collision_shapes": [
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.09,
+              "position": [
+                -0.0672,
+                0.0605,
+                -0.3728
+              ],
+              "rotation_degrees": [
+                90.0,
+                0,
+                -0.0
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.048504,
+              "position": [
+                -0.0672,
+                0.059299,
+                -0.327607
+              ],
+              "rotation_degrees": [
+                84.375,
+                0,
+                -180.0
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.048504,
+              "position": [
+                -0.0672,
+                0.054542,
+                -0.303689
+              ],
+              "rotation_degrees": [
+                73.125,
+                0,
+                -180.0
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.048504,
+              "position": [
+                -0.0672,
+                0.045209,
+                -0.281159
+              ],
+              "rotation_degrees": [
+                61.875,
+                0,
+                -180.0
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.048504,
+              "position": [
+                -0.0672,
+                0.031661,
+                -0.260883
+              ],
+              "rotation_degrees": [
+                50.625,
+                0,
+                -180.0
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.048504,
+              "position": [
+                -0.0672,
+                0.014417,
+                -0.243639
+              ],
+              "rotation_degrees": [
+                39.375,
+                0,
+                -180.0
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.048504,
+              "position": [
+                -0.0672,
+                -0.005859,
+                -0.230091
+              ],
+              "rotation_degrees": [
+                28.125,
+                0,
+                -180.0
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.048504,
+              "position": [
+                -0.0672,
+                -0.028389,
+                -0.220758
+              ],
+              "rotation_degrees": [
+                16.875,
+                0,
+                -180.0
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.048504,
+              "position": [
+                -0.0672,
+                -0.052307,
+                -0.216001
+              ],
+              "rotation_degrees": [
+                5.625,
+                0,
+                -180.0
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.246,
+              "position": [
+                -0.0672,
+                -0.1755,
+                -0.2148
+              ],
+              "rotation_degrees": [
+                0.0,
+                0,
+                -180.0
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.048504,
+              "position": [
+                -0.0672,
+                -0.298693,
+                -0.213599
+              ],
+              "rotation_degrees": [
+                5.625,
+                0,
+                -180.0
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.048504,
+              "position": [
+                -0.0672,
+                -0.322611,
+                -0.208842
+              ],
+              "rotation_degrees": [
+                16.875,
+                0,
+                -180.0
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.048504,
+              "position": [
+                -0.0672,
+                -0.345141,
+                -0.199509
+              ],
+              "rotation_degrees": [
+                28.125,
+                0,
+                -180.0
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.048504,
+              "position": [
+                -0.0672,
+                -0.365417,
+                -0.185961
+              ],
+              "rotation_degrees": [
+                39.375,
+                0,
+                -180.0
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.048504,
+              "position": [
+                -0.0672,
+                -0.382661,
+                -0.168717
+              ],
+              "rotation_degrees": [
+                50.625,
+                0,
+                -180.0
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.048504,
+              "position": [
+                -0.0672,
+                -0.396209,
+                -0.148441
+              ],
+              "rotation_degrees": [
+                61.875,
+                0,
+                -180.0
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.048504,
+              "position": [
+                -0.0672,
+                -0.405542,
+                -0.125911
+              ],
+              "rotation_degrees": [
+                73.125,
+                0,
+                -180.0
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.048504,
+              "position": [
+                -0.0672,
+                -0.410299,
+                -0.101993
+              ],
+              "rotation_degrees": [
+                84.375,
+                0,
+                -180.0
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.104824,
+              "position": [
+                -0.0672,
+                -0.4115,
+                -0.049388
+              ],
+              "rotation_degrees": [
+                90.0,
+                0,
+                -0.0
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.042304,
+              "position": [
+                -0.06787,
+                -0.4115,
+                0.000151
+              ],
+              "rotation_degrees": [
+                85.80135,
+                0,
+                90.0
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.314375,
+              "position": [
+                -0.089743,
+                -0.4115,
+                0.152909
+              ],
+              "rotation_degrees": [
+                81.6027,
+                0,
+                90.0
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.048504,
+              "position": [
+                -0.112726,
+                -0.410299,
+                0.308603
+              ],
+              "rotation_degrees": [
+                79.90405,
+                0,
+                56.00308
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.048504,
+              "position": [
+                -0.116219,
+                -0.405542,
+                0.332264
+              ],
+              "rotation_degrees": [
+                71.20568,
+                0,
+                25.70699
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.048504,
+              "position": [
+                -0.119509,
+                -0.396209,
+                0.354552
+              ],
+              "rotation_degrees": [
+                60.74653,
+                0,
+                15.28113
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.048504,
+              "position": [
+                -0.12247,
+                -0.382661,
+                0.374611
+              ],
+              "rotation_degrees": [
+                49.88237,
+                0,
+                10.08994
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.048504,
+              "position": [
+                -0.124988,
+                -0.365417,
+                0.39167
+              ],
+              "rotation_degrees": [
+                38.87269,
+                0,
+                6.83425
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.048504,
+              "position": [
+                -0.126967,
+                -0.345141,
+                0.405073
+              ],
+              "rotation_degrees": [
+                27.79717,
+                0,
+                4.46335
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.048504,
+              "position": [
+                -0.12833,
+                -0.322611,
+                0.414305
+              ],
+              "rotation_degrees": [
+                16.68876,
+                0,
+                2.53653
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.048504,
+              "position": [
+                -0.129025,
+                -0.298693,
+                0.419012
+              ],
+              "rotation_degrees": [
+                5.5645,
+                0,
+                0.82405
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.576,
+              "position": [
+                -0.1292,
+                -0.0105,
+                0.4202
+              ],
+              "rotation_degrees": [
+                0.0,
+                0,
+                -0.0
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.048504,
+              "position": [
+                -0.128519,
+                0.277693,
+                0.419211
+              ],
+              "rotation_degrees": [
+                -4.62983,
+                0,
+                -3.19806
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.048504,
+              "position": [
+                -0.12582,
+                0.301611,
+                0.415293
+              ],
+              "rotation_degrees": [
+                -13.83057,
+                0,
+                -9.7644
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.048504,
+              "position": [
+                -0.120526,
+                0.324141,
+                0.407608
+              ],
+              "rotation_degrees": [
+                -22.84247,
+                0,
+                -16.86893
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.048504,
+              "position": [
+                -0.112839,
+                0.344417,
+                0.396451
+              ],
+              "rotation_degrees": [
+                -31.49524,
+                0,
+                -24.96553
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.048504,
+              "position": [
+                -0.103057,
+                0.361661,
+                0.382251
+              ],
+              "rotation_degrees": [
+                -39.53727,
+                0,
+                -34.65469
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.048504,
+              "position": [
+                -0.091554,
+                0.375209,
+                0.365553
+              ],
+              "rotation_degrees": [
+                -46.57451,
+                0,
+                -46.70483
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.048504,
+              "position": [
+                -0.078773,
+                0.384542,
+                0.346999
+              ],
+              "rotation_degrees": [
+                -52.00343,
+                0,
+                -61.86591
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.048504,
+              "position": [
+                -0.065204,
+                0.389299,
+                0.327303
+              ],
+              "rotation_degrees": [
+                -55.03899,
+                0,
+                -80.1509
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.051899,
+              "position": [
+                -0.050373,
+                0.3905,
+                0.305774
+              ],
+              "rotation_degrees": [
+                -55.43748,
+                0,
+                -90.0
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.048151,
+              "position": [
+                -0.034681,
+                0.3905,
+                0.285051
+              ],
+              "rotation_degrees": [
+                -49.89373,
+                0,
+                -90.0
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.048151,
+              "position": [
+                -0.017491,
+                0.3905,
+                0.268247
+              ],
+              "rotation_degrees": [
+                -38.80623,
+                0,
+                -90.0
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.048151,
+              "position": [
+                0.002609,
+                0.3905,
+                0.255062
+              ],
+              "rotation_degrees": [
+                -27.71874,
+                0,
+                -90.0
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.048151,
+              "position": [
+                0.02487,
+                0.3905,
+                0.245989
+              ],
+              "rotation_degrees": [
+                -16.63124,
+                0,
+                -90.0
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.048151,
+              "position": [
+                0.048459,
+                0.3905,
+                0.241367
+              ],
+              "rotation_degrees": [
+                -5.54375,
+                0,
+                -90.0
+              ]
+            },
+            {
+              "type": "capsule",
+              "radius": 0.012,
+              "height": 0.070321,
+              "position": [
+                0.083639,
+                0.3905,
+                0.2402
+              ],
+              "rotation_degrees": [
+                0.0,
+                0,
+                -90.0
+              ]
+            }
+          ]
         },
         "HD-733__HD_wiring_1_001": {
           "accepts": "hd-733",
