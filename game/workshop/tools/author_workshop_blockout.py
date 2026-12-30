@@ -415,7 +415,7 @@ def aisle_furniture(hall):
     hall["furniture"]["forward"] = {"PV-205": .135, "PV-502": .060, "BP-151": chamber_storage.BACK}
     # Keep the shoulder rings inside the lip, visible between the dividers.
     # Bring the thin plates to the lip, out from below the upper races.
-    hall["furniture"]["forward"].update({"CH-804": .160, "CH-806": .149})
+    hall["furniture"]["forward"].update({"CH-804": .152, "CH-806": .141})
     hall["furniture"]["forward"].update({"CH-807": .040, "CH-817": .060, "CH-809": .028})
     hall["furniture"]["shelves"].update(fresh["shelves"])
     hall["furniture"]["drawers"].update(fresh["drawers"])

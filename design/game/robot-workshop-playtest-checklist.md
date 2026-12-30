@@ -37,6 +37,10 @@ Load **Left intake filter** (`./play.command -- --stage=intake_left_filter`).
 
 New player text includes the six stage titles above, their picker descriptions, page titles and goals in [the intake recipe](../../game/workshop/tools/chest_intake.py), and stock names on the cards. New actions include Slide, Tighten, Screw in, Press, Push, Pull, Wind, Squeeze, Torque, Tap, Clip, Spin, Twist and Send. Refusals include “Finish the intake”, “Use the bench” and “Use the crane”.
 
+## Cables feel rigid (user, 2026-12-31)
+
+- [ ] Deferred by the user, queued as [cables from a coil](handoff/swarm/CABLES-task.md): pick every cable up as a coil, left-click the two places it connects to, a physical cable drapes and trails between them.
+
 ## Second player's playtest, 2026-12-29
 
 About 30 minutes in the browser, new player, trackpad, to roughly halfway through the left foot. Causes marked "code" were read in the scripts, not reproduced. Tasks in priority order.
@@ -7621,6 +7625,10 @@ Load **Shoulder cup** (`./play.command -- --stage=chest_cup`). Go to each page i
 - **STEP 10 OF 12**, **Saddle**. Can you see where to reach the last screw while the crane holds the saddle?
 - **STEP 11 OF 12**, **Cup on the root**. Can you tell where to line up for the sideways approach?
 - **STEP 12 OF 12**, **Four big screws inside**. Does crouching beside the bowl give a clear view of all four heads?
+
+The cup's rack stands beside the floor hoist's way. Load **Chest base legs** (`./play.command -- --stage=chest_base_legs`).
+
+- **STEP 1 OF 20**, **Rear feet**. With a foot on the hook, can you turn the hoist out of the rack without a fight? The player has to step in close to the bar first.
 
 
 ## Head arms, pages 50–58

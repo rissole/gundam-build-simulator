@@ -340,7 +340,7 @@ PARTS = {
     'chest_beam_back_input_test': ('first', 'second'),
     'chest_lift_guard_input_test': ('plate', 'pit'),
     'chest_lift_input_test': ('down', 'up'),
-    'chest_nest_hand_input_test': ('flange', 'spoke'),
+    'chest_nest_hand_input_test': ('flange', 'spoke', 'plates'),
     'chest_posts_input_test': ('first', 'second'),
     'chest_ribs_hand_input_test': ('header', 'forks'),
 }

@@ -5,6 +5,8 @@ const TASK := "socket_rim"
 func run() -> void:
 	if not await start("chest_cup"):finish_as("CUP_RIM");return
 	bind()
+	for mounted in ["left_leg","right_leg","chest"]:
+		expect(game.model.assemblies[mounted].parent=="pelvis",mounted+" is mounted before the cup flight")
 	var builds: Dictionary = game.model.assemblies
 	expect(builds.chest_turn.location=="support:turn_stand" and game.model.milestone("chest_turn","ready"),"locked on S")
 	expect(builds.chest_neck.parent=="chest_base" and builds.chest_foot.parent=="chest_base" and builds.chest_nest.parent=="chest_neck","both pairs empty")
