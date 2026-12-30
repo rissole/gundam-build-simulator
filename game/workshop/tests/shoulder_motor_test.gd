@@ -10,7 +10,7 @@ func prepare(n: int) -> void:
 	var state: Dictionary = mast.capture()
 	state.merge({"height":3.0,"closed":true,"phase":1.0,"swap":2,
 		"bone":{"count":165,"turn":4,"held":false,"stroke":0},
-		"motor":{"count":n,"held":false,"stroke":0,"trial":false}},true)
+		"motor":{"count":n,"held":false,"stroke":0,"trial":false,"run":0.0,"powered":false}},true)
 	mast.apply(state)
 	driver.stage_pose("vise",Vector3(18.45,.04,-2.04))
 	await frames(4)
@@ -66,6 +66,10 @@ func fit() -> bool:
 		driver.key(KEY_E)
 		await frames(2)
 	move_mouse(axis*600)
+	if n in [71,111]:
+		await frames(2)
+		expect(m.stroke==.5 and m.direction()==Vector2.RIGHT,"ball edge in")
+		move_mouse(Vector2.RIGHT*120)
 	await let_go()
 	await frames(2)
 	var ok: bool = m.count==(n if test else n+1) and (not test or not m.trial)

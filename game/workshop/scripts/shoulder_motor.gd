@@ -6,8 +6,12 @@ const Hold = preload("res://scripts/equipment_button.gd")
 const PAINT = {"yellow":"f3bb35","steel":"a7b4c1","dark":"323945","brass":"ca963b","ochre":"c77e2c",
 	"rubber":"181e23","leather":"783f20","green":"47ad68","copper":"d76e2b","red":"ac353c","ivory":"ede7da"}
 const VISE = Vector3(18.89,1.15,-2.56)
-const HOME = {"count":0,"held":false,"stroke":0.0,"trial":false}
-const LIMIT = 61
+const HOME = {"count":0,"held":false,"stroke":0.0,"trial":false,"run":0.0,"powered":false}
+const LIMIT = 112
+const CYCLE = .58
+var run := 0.0
+var powered := false
+var plug: MeshInstance3D
 const TRIALS = {8:4,20:14,44:36,61:36}
 var mast: Node
 var guide: Node
@@ -20,22 +24,27 @@ var dragging := false
 
 static func valid(s: Variant) -> bool:
 	if not s is Dictionary or s.size()!=HOME.size() or not s.has_all(HOME.keys()):return false
+	if not s.powered is bool or not s.run is float or not is_finite(s.run) or s.run<0 or s.run>CYCLE:return false
 	if not s.held is bool or not s.trial is bool:return false
 	for key in ["stroke","count"]:
 		if not s[key] is float or not is_finite(s[key]):return false
 	if s.count!=floor(s.count) or s.count<0 or s.count>LIMIT or s.stroke<0 or s.stroke>=1:return false
 	if s.trial and (s.held or not TRIALS.has(int(s.count))):return false
 	if s.held and s.count==LIMIT:return false
+	if s.count<LIMIT and (s.run!=0 or s.powered):return false
+	if s.run==CYCLE and s.powered:return false
 	return s.stroke==0 or s.held or s.trial
 
 func capture() -> Dictionary:
-	return {"count":count,"held":held,"stroke":minf(.999999,roundf(stroke*1e6)/1e6),"trial":trial}
+	return {"count":count,"held":held,"stroke":minf(.999999,roundf(stroke*1e6)/1e6),"trial":trial,"run":run,"powered":powered}
 
 func restore(s: Dictionary) -> void:
 	count = int(s.count)
 	held = s.held
 	stroke = s.stroke
 	trial = s.trial
+	run = s.run
+	powered = s.powered
 	dragging = false
 	refresh()
 
@@ -53,6 +62,14 @@ func setup(owner_mast: Node) -> void:
 		clamp.rod(p,Vector3(19.23,1.03,p.z),.018,"steel")
 		clamp.box(Transform3D(Basis.IDENTITY,Vector3(19.23,1.01,p.z)),Vector3(.09,.04,.09),"slate")
 	clamp.commit(self,"BlockVise")
+	var socket := Shape.new()
+	socket.rod(Vector3.ZERO,Vector3.DOWN*.057,.024,"yellow")
+	socket.rod(Vector3.DOWN*.057,Vector3.DOWN*.12,.012,"rubber")
+	plug = socket.commit(self,"BenchPlug")
+	var supply := Shape.new()
+	supply.rod(Vector3(18.79,.77,-2.56),Vector3(18.79,.93,-2.56),.028,"gunmetal")
+	supply.rod(Vector3(18.79,.79,-2.56),Vector3(19.25,.97,-2.56),.02,"slate")
+	supply.commit(self,"Supply")
 	var data = JSON.parse_string(FileAccess.get_file_as_string("res://assets/arms/shoulder-motor.json"))
 	rows = data.rows
 	var slot := 0
@@ -79,18 +96,23 @@ func setup(owner_mast: Node) -> void:
 		r.stock = Transform3D(Basis.IDENTITY,r.home-bounds.get_center())
 		slot += 1
 
-func done() -> bool:return count==LIMIT and not trial
-func current() -> Dictionary:return rows[TRIALS[count] if trial else count]
-func page() -> int:return int(rows[count-1 if trial else count].page)
+func done() -> bool:return run==CYCLE
+func testing() -> bool:return count==LIMIT and not done()
+func current() -> Dictionary:return rows[98 if testing() else (TRIALS[count] if trial else count)]
+func page() -> int:return int(rows[count-1 if trial or testing() else count].page)
 
 func frame_at() -> Transform3D:
-	var basis := Basis(Vector3.RIGHT,PI)
+	var basis := Basis(Vector3.RIGHT,PI) if count<72 else Basis(Vector3.UP,PI/2)
 	return Transform3D(basis,VISE-basis*Vector3.UP*.33225)
 
 func verb() -> String:
+	if testing():return "Pull" if powered else "Connect"
 	if trial:return "Flick"
 	match current().part:
-		"AR-103","AR-106":return "Wind"
+		"AR-103","AR-106","AR-126","AR-127","AR-128","AR-130","AR-146","G-01":return "Wind"
+		"AR-129":return "Slide" if stroke<.5 else "Turn"
+		"AR-135","AR-136","AR-134","AR-131":return "Slide"
+		"AR-137","AR-138","AR-139","AR-140","AR-141","AR-132":return "Snap"
 		"AR-116","R-52","R-12":return "Snap"
 		"AR-113","AR-114":return "Slide"
 		"AR-125","AR-121","AR-122","AR-124","AR-123":return "Stack"
@@ -99,7 +121,7 @@ func verb() -> String:
 
 func direction() -> Vector2:
 	match verb():
-		"Flick","Wind","Tighten":return Vector2.RIGHT
+		"Turn","Flick","Wind","Tighten":return Vector2.RIGHT
 		"Slide":return Vector2.LEFT
 		"Snap":return Vector2.UP
 	return Vector2.DOWN
@@ -118,7 +140,13 @@ func refresh() -> void:
 		var r: Dictionary = rows[i]
 		r.mesh.visible = i<count or (not trial and not done() and r.page==page())
 		r.mesh.transform = frame_at() if i<count else r.stock
+	plug.visible = testing()
 	if done():return
+	if testing():
+		drive()
+		guide.active = plug
+		guide._colour(plug)
+		return
 	var r := current()
 	guide.active = r.mesh
 	guide._colour(r.mesh)
@@ -141,6 +169,22 @@ func spin(angle: float) -> void:
 		var rot := Basis(Vector3.UP,angle*ratio)
 		r.mesh.transform = frame_at()*Transform3D(rot,centre-rot*centre)
 
+func drive() -> void:
+	var out := minf(run,CYCLE-run)
+	for r in rows:
+		if r.moving:r.mesh.transform = frame_at().translated_local(Vector3.UP*out)
+	spin(out*TAU/.01)
+	plug.position = frame_at()*rows[98].at+Vector3.DOWN*(.025 if powered else .075)
+
+func physics(delta: float) -> void:
+	if powered:
+		run = minf(run+delta*.0725,CYCLE)
+		if run==CYCLE:
+			powered = false
+			refresh()
+		else:drive()
+	else:follow()
+
 func follow() -> void:
 	if trial:
 		if count!=61:spin(stroke*TAU*3)
@@ -159,10 +203,17 @@ func follow() -> void:
 		shift = offset.lerp(elbow,stroke*2) if stroke<.5 else elbow*(2-2*stroke)
 	var rot := Basis.IDENTITY
 	if verb() in ["Wind","Tighten"]:rot = Basis(offset.normalized(),TAU*(stroke-1)*2)
+	if r.part=="AR-130":rot = Basis(Vector3.UP,TAU*(stroke-1)*36)
+	if r.part=="AR-129":
+		shift = offset*maxf(0,1-2*stroke)
+		rot = Basis(Vector3.BACK,PI*minf(.5,1-stroke))
 	if r.part=="AR-116":shift = offset*(1-stroke*.8)
 	r.mesh.transform = frame_at()*Transform3D(rot,shift+r.at-rot*r.at)
 
 func entry() -> Dictionary:
+	if testing():
+		return mast.control_entry(plug,"motor","Bench plug",.09,{"point":plug.global_position+Vector3.DOWN*.03,
+			"verb":verb(),"outline":true,"allowed":[mast.build.rack],"allow_body_hit":true})
 	var r := current()
 	var p: Vector3 = frame_at()*r.at if held or trial else r.home
 	var extra := {"point":p,"verb":verb() if held or trial else "Take","outline":true,
@@ -188,7 +239,8 @@ func point(marker: Node) -> void:
 	marker.mark(p,AABB(),Transform3D.IDENTITY,current().ids[0],AABB(),ready)
 
 func take() -> void:
-	held = true
+	if testing():powered = not powered
+	else:held = true
 	refresh()
 
 func drop() -> void:
@@ -203,7 +255,8 @@ func _hold(down: bool, _delta: float) -> void:
 func drag(_action: String, mouse: Vector2, reset := false) -> void:
 	if not dragging or reset:return
 	var distance: float = {"Wind":360,"Snap":100,"Flick":140}.get(verb(),160)
-	stroke = clampf(stroke+mouse.dot(direction())/distance,0,1)
+	var end := .5 if not trial and current().part=="AR-129" and stroke<.5 else 1.0
+	stroke = clampf(stroke+mouse.dot(direction())/distance,0,end)
 	if stroke<1:
 		follow()
 		return

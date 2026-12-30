@@ -243,7 +243,7 @@ func physics(delta: float) -> void:
 		cart.physics(delta)
 		if trip.active():trip.physics(delta)
 		if build!=null and build.building():build.follow()
-		if motor!=null:motor.follow()
+		if motor!=null:motor.physics(delta)
 		guide.follow()
 		guide.refresh(delta)
 	var next := height

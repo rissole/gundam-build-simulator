@@ -27,7 +27,13 @@
     {"cues": ["motor100.4"], "title": "Gear plate", "goal": "Tighten the plate screws through the pillars.", "figure": false},
     {"cues": ["motor100.5"], "title": "Stator", "goal": "Slide the six coils onto the stator teeth.", "figure": false},
     {"cues": ["motor100.6"], "title": "Rotor", "goal": "Snap the magnets onto the shaft. Flick the shaft right.", "figure": false},
-    {"cues": ["motor100.7"], "title": "Brake", "goal": "Stack the brake and tighten the screws. Try the shaft again.", "figure": false}
+    {"cues": ["motor100.7"], "title": "Brake", "goal": "Stack the brake and tighten the screws. Try the shaft again.", "figure": false},
+    {"cues": ["motor100.8"], "title": "Motor tube and fixed eye", "goal": "Screw in the fixed eye. Slide the ball left and turn it a quarter right.", "figure": false},
+    {"cues": ["motor100.9"], "title": "Travelling nut and rod", "goal": "Wind the travelling nut down the screw and fit the rod.", "figure": false},
+    {"cues": ["motor100.10"], "title": "Guide tube", "goal": "Slide the guide tube over the rod. Fit the key and tighten the screws.", "figure": false},
+    {"cues": ["motor100.11"], "title": "End switches and lead", "goal": "Clip in the switches and connect the motor lead.", "figure": false},
+    {"cues": ["motor100.12"], "title": "Nose and seals", "goal": "Press in the seals and tighten the nose screws.", "figure": false},
+    {"cues": ["motor100.13"], "title": "Rod eye, and a first run", "goal": "Fit the rod eye and ball. Connect the bench plug. Pull the plug to stop the rod.", "figure": false}
   ]}, "arm_mast": {"title": "Arm mast", "pages": [
     {"cues": ["dock"], "title": "Upper bone", "goal": "Push the loaded cart to the mast.", "figure": false},
     {"cues": ["jaws"], "title": "Shoulder ball", "goal": "Pull the jaw handle down to lock the ball.", "figure": false},
