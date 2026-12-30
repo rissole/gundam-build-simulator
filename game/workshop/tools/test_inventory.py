@@ -507,6 +507,7 @@ ROUTINE = (
     'line_couplings_input_test',  # The inner hoses' ride: their drawer lit before the lever up the stair, pipe and hose nuts wound on with the mouse.
     'coupling_return_input_test',  # A hose nut half wound saved and reloaded; one loosened and tightened again.
     'hose_ends_input_test',  # Hose ends and sensor leads pushed on from the floor under the knee, the leg front up.
+    'arm_preflight_test',  # Both arms' whole paths to the shoulder with all their tackle, from the staged save.
 )
 
 DIAGNOSTIC = (
@@ -519,7 +520,6 @@ DIAGNOSTIC = (
     'crane_ride_journey_test',  # Expensive: the whole build with every crane trip ridden.
     'arm_cassette_test',
     'arm_delivery_test',
-    'arm_preflight_test',
     'backpack_delivery_test',
     'backpack_fixture_test',
     'backpack_preflight_test',
@@ -748,6 +748,7 @@ STAGED = {
     'crane_ride_legs_test': 'left_leg_build',
     'crane_ride_right_leg_test': 'right_leg_build',
     'crane_ride_arm_rig_test': 'left_arm',
+    'arm_preflight_test': 'left_arm',
     'crane_ride_arm_store_test': 'right_arm',
     'crane_ride_pauldrons_test': 'pauldrons',
     'crane_ride_head_test': 'head',
@@ -884,6 +885,7 @@ STAGED = {
 # render-only work (assembly_render_group.gd `lean`); the merged surfaces they
 # see are the same. Diagnostics and direct launches always build in full.
 FULL_MESHES = (
+    'arm_preflight_test',
     'parts_hall_test',
     'visual_models_test',
 )
