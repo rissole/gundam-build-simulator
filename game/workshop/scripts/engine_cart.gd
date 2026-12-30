@@ -101,6 +101,6 @@ func start_error(_uid: String = "") -> String:
 	return receiving_error()
 
 func receiving_error(_uid: String = "", _destination: String = "") -> String:
-	return "" if way == 1.0 else blocked_reason if not blocked_reason.is_empty() else Refusal.MOVING
+	return "" if up() else blocked_reason if not blocked_reason.is_empty() else Refusal.MOVING
 
 func seat_holds(_uid: String = "") -> bool:return true
