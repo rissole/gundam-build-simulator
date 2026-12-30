@@ -26,7 +26,7 @@ You stand on the chest's own deck, level with the floor, unless the page says ot
 | 4 | Knees | Hoist, then bolts | Four knees | Their spigots | The ribs bend upright |
 | 5 | Rear forks | Crane | Two forks; a cross pin each | The crane, then the knee's spigot | Taller than you, an open step at the back |
 | 6 | Spine foot | Bolts, set in by crane | One hollow block across the header's joint | The trough round it | The gap closes |
-| 7 | Spine column | Hoist, then bolts | The right side; two rungs and the head, 116 kg, let down from above and screwed onto it; then the left side | Rungs: snug between the side's lips. Head: the floor hoist, on an eye in each tongue | A ladder with two tongues |
+| 7 | Spine column | Hoist, then bolts | The right side; two rungs and the head, 100 kg, let down from above and screwed onto it; then the left side | Rungs: snug between the side's lips. Head: the floor hoist, on an eye in each tongue | A ladder with two tongues |
 | 8 | Shoulder beam (floor stands) | Pins, parts by hoist | Channel, end blocks with long pins, webs, neck pad | Snug fits; the neck pad by the floor hoist until two screws are in | A long trough, open back up, fills up |
 | 9 | The beam comes over | Crane | The beam, straight down | Forks and column take it | 3.4 m of steel lands round you |
 | 10 | Wedges | Mallet | Two, through the tongues, from behind | Friction | The last gap closes |
@@ -38,13 +38,13 @@ You stand on the chest's own deck, level with the floor, unless the page says ot
 | 16 | Top bands (floor stands) | Bolts, bands by crane | Four lugs on top, here because their screws look up, 2.5 m over the deck once the band is on; two M12 × 40 down through the foot of each | Both bands lie upright across the two stands the beam has left, their middles between them, 0.10 apart | Two blocks on each band |
 | 17 | Bands on | Crane | Left and right band; a pin behind | The blocks inside | Front and back become one |
 | 18 | ~~Cable line (test)~~ | | Left out of the game (30 Dec 2026): it builds nothing. The pull comes with the real cable, page 1 "Neck cable" of [the core dock](dock.md), so its holes stay clear | | |
-| 19 | Lifting brackets | Bolts, hung by hoist | Four, 81 kg each, tongue through the band, over its floor | A strap, then the slot. For the front pair the hoist stands in front of the chest, for the rear pair behind it. It rolls straight in with the bracket 0.30 short of its slot, then you turn it 16 degrees outwards and the tongue swings into the slot. 0.10 clear all the way, the bracket 0.07 | Four arms reach in |
+| 19 | Lifting brackets | Bolts, hung by hoist | Four, 57 kg each, tongue through the band, over its floor | A strap, then the slot. For the front pair the hoist stands in front of the chest, for the rear pair behind it. It rolls straight in with the bracket 0.30 short of its slot, then you turn it 16 degrees outwards and the tongue swings into the slot. 0.10 clear all the way, the bracket 0.07 | Four arms reach in |
 | 20 | Front rail (floor stands) | Hoist, push together | Two equal bars in two straps, half lapped, when the bands have left the stands; a riser clasped over each end; all six screws from above, waist-high | Each bar lies balanced on its own stand; a riser hangs by its upper jaw | One long bar, a dark clasp at each end |
 | 21 | Rail on | Crane | One pin a side through band, head and riser | Its tongues | The cockpit's gateway |
 | 22 | Rib covers | Bolts | Four covers | The first screw | The ribs close |
 | 23 | Rail blocks | Mallet | Six blocks, six pins | A snug fit | They vanish into the rails |
 | 24 | Backpack pads | Hoist, then bolts | Covers, bent over the rails' tops, keys, four pads | The key | Four dark lips to hang things on |
-| 25 | Lifting posts | Crane, then wind | Four posts, 85 kg each, on one magnet; nut and split pin below | The smooth top of the bracket's hole, 40 mm deep; then their thread | Four bright posts |
+| 25 | Lifting posts | Crane, then wind | Four posts, 52 kg each, on one magnet; nut and split pin below | The smooth top of the bracket's hole, 40 mm deep; then their thread | Four bright posts |
 | 26 | Spine covers | Bolts | Column plates; header lids, set down beside the column and pushed in under its screw heads | The first screw | One clean shape |
 | 27 | Front ties (bench) | Screw in | Two bars, turnbuckle, two lock nuts, twice | The bench | Both bars creep in |
 | 28 | **Ties on, much later** | Hoist, then bolts | Each tie into its two notches, a flush M24 at each end | The hoist, until both bolts are in | 2.6 m of steel leans in your hand |

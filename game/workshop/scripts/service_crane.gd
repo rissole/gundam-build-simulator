@@ -1039,6 +1039,8 @@ func _sweep(from: Transform3D, to: Transform3D, source_leg := false) -> String:
 	if not proxy.is_empty():
 		var coarse: Array = [group.merged({"shapes":proxy},true)]+groups.slice(1)
 		if EquipmentRegistry.Motion.sweep(self,coarse,samples,pose_at,ignored,EquipmentRegistry.Motion.ALL,exclusions).is_empty():return ""
+		# What only the coarse shapes met isn't in the way.
+		motion_obstruction = {}
 	return EquipmentRegistry.Motion.sweep(self,groups,samples,pose_at,ignored,EquipmentRegistry.Motion.ALL,exclusions).get("error","")
 
 ## The load's shapes in its own frame, their coarse proxy (empty for a simple

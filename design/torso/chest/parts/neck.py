@@ -41,7 +41,7 @@ screw("lock", "ring", [(.172, 0, 14.925)], Z, 8, 50, "locks the ring nut to the 
 # Four lugs stand up from it inside the side plates; two pins a side go through plate and lug and carry the pull (the sum: neck.md, "How it works"). The rear pins stand in line with the M24. A tooth on each edge, in a notch of the side plate, sets the foot fore and aft; it is off the foot's middle, so a foot turned round stays 25 mm too low for any pin (`footing` below).
 NB = [(s*x, -.90) for s in (1, -1) for x in (.16, .38)]; PY, PZ = (-.905, -.685), 14.745; TY = (-.740, -.715)      # TY: the tooth, 25 high; its notch has 0.5 mm more at each end
 add("CH-361", "Foot", "foot", [box(-.48, .48, -.95, -.65, 14.62, 14.66), *[prism([(s*.411, 14.66), (s*.4545, 14.66), (s*.4545, 14.795), (s*.4445, 14.805), (s*.411, 14.805)], "y", y-.045, min(y+.045, -.65)) for s in (1, -1) for y in PY],
-    *[prism([(TY[0], 14.65), (TY[1], 14.65), (TY[1], 14.675), (TY[1]-.007, 14.685), (TY[0]+.007, 14.685), (TY[0], 14.675)], "x", *sorted((s*.4445, s*.48))) for s in (1, -1)]], "the neck's only stand on the shoulder beam; its four lugs hold the side plates, a tooth each side sets it", "four M24 into the beam; two thick pins a side through plate and lug", "the bench, then two straps of the crane", carry="two-hand", made="steel 42CrMo4, forged in one, quenched and tempered", apart=(0, -.05, -.62), mat="dark",
+    *[prism([(TY[0], 14.65), (TY[1], 14.65), (TY[1], 14.675), (TY[1]-.007, 14.685), (TY[0]+.007, 14.685), (TY[0], 14.675)], "x", *sorted((s*.4445, s*.48))) for s in (1, -1)]], "the neck's only stand on the shoulder beam; its four lugs hold the side plates, a tooth each side sets it", "four M24 into the beam; two thick pins a side through plate and lug", "the bench, then two straps of the crane, one through both holes of each side's lugs", way=[(0, 0, -.3)], carry="two-hand", made="steel 42CrMo4, forged in one, quenched and tempered", apart=(0, -.05, -.62), mat="dark",
     cut=[*[bore((x, y, 14.62), Z, .04, 24) for x, y in NB], rod((0, -.90, 14.61), Z, .06, .04), box(-.485, .485, -.82, -.78, 14.61, 14.64), *[bore((s*.24, -.80, 14.64), Z, .015, 6) for s in (1, -1)], *[c for s in (1, -1) for y in PY for c in (rod((s*.4555, y, PZ), (-s, 0, 0), .0355, .02), bore((s*.420, y, PZ), (-s, 0, 0), .010, 8))], bore((.435, -.95, 14.705), Y, .018, 10)])
 add("CH-362", "Cross key", "foot", [box(-.48, .48, -.82, -.78, 14.60, 14.64)], "half in the foot, half in the beam: takes the push when the head swings forward", "tapped into its slot, two small screws", "a tight slot", way=[(0, 0, -.1)], cut=[bore((s*.24, -.80, 14.60), Z, .04, 6) for s in (1, -1)]+[rod((s*.24, -.80, 14.599), Z, .011, .0055) for s in (1, -1)], tool="mallet", mat="yellow", apart=(0, -.05, -.78))
 screw("key", "foot", [(.24, -.80, 14.61)], Z, 6, 40, "keeps the key in the foot", "x", apart=(0, -.05, -.88))
@@ -81,33 +81,33 @@ PAGES = [
  Page("flangebolts", "Flange screws", "bolts", "bench", "Screw the flange down first.", "Reach in from the side, under the top plate: the four heads are where nobody will see them again."),
  Page("spoke", "Spoke", "crane", "bench", "Lower the spoke in first.", "The cone slides in and stops dead, flush with the flange.", extra=30),
  Page("ring", "Ring nut", "wind", "bench", "Wind the ring nut up first.", "The last hair of gap round the cone closes."),
- Page("foot", "Foot and key", "mallet", "bench", "Tap the cross key into the foot first.", "A yellow bar stands half out of the foot's underside.", waits=[], up=(0, 0, -1)),
  Page("plates", "Walls", "crane, then bolts", "bench", "Screw the front and rear walls on first.", "Lift the nest, take the four shoes off, lay the bottom plate on the trestles and lower the nest onto it. Then screw on front and rear wall.", waits=["ring"], extra=30),
  Page("tray", "Cable tray", "slide", "bench", "Slide the cable tray in first.", "A brass gutter runs from the back to the spoke, through the webs' windows."),
  Page("sides", "Side plates", "hoist, then bolts", "bench", "Screw both side plates on first.", "The side plates close the box. Behind it they reach down further, with two big holes in each.", waits=["tray"], up=(0, 0, 1)),
- Page("footup", "Foot up", "crane, then mallet", "bench", "Pin the foot under the neck first.", "Turn the foot over with the crane and pull it up until its teeth stand in their notches. Drive in the four yellow pins, then their small screws.", waits=["sides", "foot"], extra=30, up=(0, 0, 1)),
  Page("cover", "Underside cover", "turn", "bench", "Turn the underside cover shut first.", "Push it up, a quarter turn, then press the seal into the step round it. A rubber bush presses into the top of the spoke.", up=(0, 0, 1)),
- Page("strap", "Earth strap", "bolts", "bench", "Screw the earth strap on first.", "A copper bridge from wall to foot."),
  Page("frontkey", "Front key", "press", "bench", "Press the front key into the spoke first.", "One yellow key at the front: the head can only go on facing forward."),
  Page("cable", "Cable line", "pull", "bench", "Pull a line through the neck first.", "In at the foot, along the tray, out of the top of the spoke.", kind="test", extra=20),
  Page("window", "Window", "bolts", "bench", "Close the window first.", "The last opening shuts."),
- Page("carry", "Over to the lift", "crane", "lift down", "Hook the neck onto the crane first.", "The neck flies over the skeleton and down onto the shoulder beam; the key drops into its slot.", kind="move", extra=60),
- Page("land", "Neck on", "bolts", "lift down", "Bolt the neck to the shoulder beam first.", "Four big screws from behind. The crane holds the neck until the last one is tight, then lets go: the skeleton has a neck."),
+ Page("foot", "Foot and key", "mallet", "bench", "Tap the cross key into the foot first.", "A yellow bar stands half out of the foot's underside.", waits=[], up=(0, 0, -1)),
+ Page("carry", "Over to the lift", "crane", "lift down", "Hook the foot onto the crane first.", "The crane turns the foot over in the air and lowers it onto the shoulder beam; the key drops into its slot.", waits=["foot"], kind="move", extra=60, up=(0, 0, 1)),
+ Page("land", "Foot on", "bolts", "lift down", "Bolt the foot to the shoulder beam first.", "Four big screws, straight down, nothing over them yet. Then the crane lets go."),
+ Page("footup", "Neck on", "crane, then mallet", "lift down", "Pin the neck to its foot first.", "The neck flies over the skeleton and comes down over the four lugs until the foot's teeth stand in their notches. Drive in the four yellow pins, then their small screws. Then the crane lets go: the skeleton has a neck.", waits=["window", "land"], extra=60, up=(0, 0, 1)),
+ Page("strap", "Earth strap", "bolts", "lift down", "Screw the earth strap on first.", "A copper bridge from wall to foot."),
 ]
 beam = [box(-1.53, 1.53, -1.10, -.821, 14.18, 14.62), box(-1.53, 1.53, -.779, -.65, 14.18, 14.62), box(-1.53, 1.53, -.821, -.779, 14.18, 14.60)]
 def holed(b): return kit.Shape(b.lo, b.hi, lambda p, d=b.depth: min(d(p), *(-bore((x, y, 14.53), Z, .10, 24).depth(p) for x, y in NB)), b.faces)
 FIXED = [holed(beam[0]), *beam[1:], *[box(*sorted((s*1.04, s*1.41)), *y, 14.76, 14.90) for s in (1, -1) for y in ((.56, .74), (-.74, -.56))], box(-1.58, 1.58, .96, 1.12, 14.96, 15.12), box(-.98, .98, -.55, 1.0, 12.5, 14.85)]
 kit.ways(P, {'D-20060': [(0, 0, 0.1)], 'H-06020@tray': [(0, 0, 0.08)], 'OR-400': [(0, 0, -0.1)], 'CH-371': [(0, 0, -0.1)]})
 # ---- what the neck stands on at the bench ----
-# The boosters' pair of trestles, crosswise under the box: free between them for ring nut and cover, free behind them for the foot. The long webs stand on them first, from "Walls" on the bottom plate.
+# The boosters' pair of trestles, crosswise under the box: free between them for ring nut and cover. The long webs stand on them first, from "Walls" on the bottom plate.
 def trestles(top): return [box(-.50, .50, *y, top-.10, top) for y in ((-.58, -.48), (.31, .41))]
-def shoes(top): return [box(*sorted((s*a, s*b)), *y, top, top+.12) for s in (1, -1) for a, b in ((.212, .236), (.264, .288)) for y in ((-.58, -.48), (.31, .41))]      # four, clipped on the beams up to "Walls": two cheeks each, 28 mm apart, a knob in the outer one; without them a long web, 112 kg, stands on an edge 24 mm wide
-STRAPS = [b for y in ((-.865, -.835), (-.775, -.745)) for b in (box(-.488, .488, *y, 14.616, 14.62), box(.482, .488, *y, 14.616, 15.70), box(-.488, -.482, *y, 14.616, 15.70))]      # 30 wide, round the foot, either side of its key and clear of teeth and pins, up to the 2.0 m sling bar
+def shoes(top): return [box(*sorted((s*a, s*b)), *y, top, top+.12) for s in (1, -1) for a, b in ((.212, .236), (.264, .288)) for y in ((-.58, -.48), (.31, .41))]      # four, clipped on the beams up to "Walls": two cheeks each, 28 mm apart, a knob in the outer one; without them a long web, 78 kg, stands on an edge 24 mm wide
+STRAPS = [box(*sorted((s*a, s*b)), y-.015, y+.015, PZ-.005, 15.80) for s in (1, -1) for y in PY for a, b in ((.403, .409), (.4565, .4625))]      # 30 wide, one a side, through both of its lugs' pin holes and up either side of each lug to the lifting bar; they hang free of the foot whichever way up it is
 P += kit.plugs(P)
 SUB = Sub("neck", "Neck mount", (351, 399), (-.482, .482, -.98, .482, 14.56, 15.585), PAGES, P, fits=[("CH-372", "CH-356", "a rubber bush pressed into a groove"), ("OR-400", "CH-371", "a squeezed seal"), ("OR-400", "CH-363", "a squeezed seal"), ("OR-280", "CH-365", "a squeezed seal"), ("OR-280", "CH-373", "a squeezed seal")],
           fixed=FIXED, mount=[(0, 0, .6)], view=(215, 18))
 def footing():
-    """The foot under the side plates: its teeth stop it fore and aft, it comes in from behind with its straps, and turned round it takes no pin where it belongs."""
+    """The foot under the side plates: its teeth stop it fore and aft, the neck comes straight down over it, and turned round it takes no pin where it belongs."""
     foot = next(p for p in P if p.pn == "CH-361").placed[0]; bad = []; mid = -.80; x = .4675; plate = next(q for p in P+SUB.lefts if p.page == "sides" and p.pn.startswith("CH-367") for q in p.placed if q.lo[0] > 0)
     points = lambda t, top: [(y, z) for y, z in ((-.95+t*(i+.5), 14.66+t*(j+.5)) for i in range(int(.3/t)) for j in range(int(top/t))) if plate.depth((x, y, z)) > 0]; coarse, fine = points(.002, .19), points(.001, .03)      # the plate's lower end, cut open along its middle: foot, tooth and notch are the same all through it
     def say(t, ok): print(f"  {'' if ok else 'FAIL '}{t}"); ok or bad.append(t)
@@ -119,8 +119,9 @@ def footing():
             if w < 14.69: best = max(best, foot.depth((x, 2*mid-u+d if turned else u-d, w)))
         return 2000*best
     stop = min(into(s*d/1000) for d in (2, 3, 5, 10, 20, 30) for s in (1, -1)); say(f"Foot in its place: {into():.1f} mm into the side plates; pushed 2 to 30 mm fore or aft, {stop:.1f} mm or more: the teeth stop it, and a pin's nose takes 5", into() == 0 and stop > 0)
-    was = [q for p in P+SUB.lefts if p.page in ("nest", "flange", "flangebolts", "spoke", "ring", "plates", "tray", "sides") for q in p.placed]; gear = [foot, *(kit._Wall(b, "a strap") for b in STRAPS)]; ways = [(0, -.04*i, -.20) for i in range(26)]+[(0, 0, -.02*i) for i in range(10)]
-    hit = sorted({f"{a.key} meets {b.key}" for a in gear for b in was for o in ways if kit.meet(a, b, o)}); say("Foot in its straps, from 1 m behind and 0.2 m low, then up: "+(", ".join(hit) or "clear"), not hit)
+    late = ("foot", "land", "footup", "strap"); was = [q for p in P+SUB.lefts if p.page not in late for q in p.placed]; stands = [foot, *(q for p in P+SUB.lefts if p.page in ("foot", "land") and p.pn != "CH-361" for q in p.placed)]
+    hit = sorted({f"{a.key} meets {b.key}" for a in was for b in stands for i in range(31) if kit.meet(a, b, (0, 0, .02*i))}); say("The finished neck, from 0.6 m above straight down over the foot and its four screws: "+(", ".join(hit) or "clear"), not hit)
+    hit = sorted({f"{b.name if hasattr(b, 'name') else b.key} meets {q.key}" for b in (kit._Wall(b, "a strap") for b in STRAPS) for q in stands if q is not foot and kit.meet(b, q, (0, 0, 0))}); say("The foot's two straps, on the beam: "+(", ".join(hit) or "clear of its key"), not hit)
     d = sum(PY)-2*mid; low = into(d, turned=True); say(f"Turned round, all four holes in line: {low:.0f} mm into the side plates", low > 15)
     one = {y0: min(into(d, t, y0, True) for t in range(-30, 31, 3)) for y0 in PY}; say("Turned round, on its rear or its front pins alone and tilted up to 30 degrees: "+" and ".join(f"{v:.0f}" for v in one.values())+" mm or more into them", min(one.values()) > 2)
     return bad

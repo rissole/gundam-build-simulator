@@ -47,8 +47,9 @@ func way_in(sid: String) -> Vector3:
 	# East of the west pair the other one stands.
 	if page_title=="Long webs" and at.x>0:return Vector3.BACK
 	return Vector3(signf(at.x),0,0) if absf(at.x)>.1 else Vector3(0,0,signf(at.z)) if absf(at.z)>.1 else Vector3.LEFT if BASE=="chest_nest" else Vector3.RIGHT
-## Beside the hoist's way in, clear of the trestles' feet.
+## A long web's shoes from beside the hoist's way in, clear of the trestles' feet.
 func before(sid: String) -> Vector3:
+	if page_title!="Long webs":return super(sid)
 	var out:=way_in(sid)
 	return game.components.slot_point(BASE,sid)*Vector3(1,0,1)+out*.5+out.cross(Vector3.UP)*1.1+Vector3.UP*.05
 ## North of the trestles.

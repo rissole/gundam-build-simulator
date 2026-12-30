@@ -254,15 +254,14 @@ SLACK = .015                                                # how much fuller th
 TURNED = {"CH-107": (11.30, DOWN_), "CH-227": (14.18, DOWN_)}                         # one of the two lies the other way up, so the underside has the same threads: both sets on both pieces, __001 hangs by the upper one, __002 by this
 NO_EYE = {"CH-111": "the hoist's lift pin, through its own cross hole", "CH-251": "two 50 mm straps round it, 0.195 either side of its middle, on the hoist's chain", "CH-243": "one 50 mm strap round its thick end, at |X| 1.257, its loop 0.12 over the bracket, on the hoist's hook; the hoist stands in front of the chest for the front pair, behind it for the rear pair"}
 # The finished units: list, page they fly on, name, how many, machine, gear, the pages they are made on, the part under the magnets, its places on the robot (look up; the last copies stand mirrored), and in words. BAR: the lifting bar, two chains 1.0 long at 0.50 either side of its middle; fetched and put back on each of its pages.
-BAR, BAR_PAGES = (.50, 1.0), {("neck", "spoke"), ("neck", "footup"), ("skeleton", "land")}
+BAR, BAR_PAGES = (.50, 1.0), {("neck", "spoke"), ("neck", "carry"), ("skeleton", "land")}
 UNITS = [("skeleton", "land", "Shoulder beam", 1, "crane", "bar", ("beam",), None, (), "two 50 mm straps round it at 0.50 either side of its middle, on the lifting bar; they turn it upright too"),
          ("skeleton", "bandpins", "Top band with its lugs", 2, "crane", "magnet", ("bands",), ("CH-241-R",), ((1.520, -.270, 14.842), (1.520, .480, 14.842)), "one at a time; the lugs move the middle, so not the band's own two places; the left band mirrored"),
          ("skeleton", "railland", "Front rail", 1, "crane", "magnet", ("railbuild",), ("CH-251",), ((-1.340, 1.040, 15.12), (1.340, 1.040, 15.12)), "one magnet near each end, beside the riser"),
          ("skeleton", "ties", "Front tie", 2, "hoist", "strap", ("tiebuild",), None, (), "one 50 mm strap round its turnbuckle, on the hoist's hook"),
          ("neck", "plates", "Nest of webs", 1, "crane", "magnet", ("nest", "flange", "flangebolts", "spoke", "ring"), ("CH-354",), ((.355, .395, 15.340), (-.335, -.530, 15.333)), "on the top plate, one in its front right corner, one behind on the left, past the flange"),
-         ("neck", "footup", "Foot, turned over", 1, "crane", "bar", ("foot",), None, (), "two shackles in its outer M24 holes, on the lifting bar"),
-         ("neck", "footup", "Foot, pulled up", 1, "crane", "bar", ("foot",), None, (), "two 30 mm straps under it, either side of its key, on the lifting bar"),
-         ("neck", "land", "Neck", 1, "crane", "magnet", ("nest", "flange", "flangebolts", "spoke", "ring", "foot", "plates", "tray", "sides", "footup", "cover", "strap", "frontkey", "window"), ("CH-354", "CH-355"), ((0, -.640, 15.333), (0, .330, 15.384)), "one on the top plate behind, one in the flange's groove in front; off when the last screw in the beam is tight")]
+         ("neck", "carry", "Foot", 1, "crane", "bar", ("foot",), None, (), "two 30 mm straps, one a side through both pin holes of its lugs, on the lifting bar; they turn it over in the air"),
+         ("neck", "footup", "Neck", 1, "crane", "magnet", ("nest", "flange", "flangebolts", "spoke", "ring", "plates", "tray", "sides", "cover", "frontkey", "window"), ("CH-354", "CH-355"), ((0, -.555, 15.333), (0, .330, 15.384)), "one on the top plate behind, one in the flange's groove in front; off when all four pins are in")]
 BY_HAND_ONCE = "CH-107"                                     # on the first of the two the player screws both eyes in and out; every other eye comes fitted
 PLUGGED = {"CH-367": [UP_]}                # which threads get a plug, by hand: those that still look at open air in the finished chest. The rest lie under a later part within a metre
 BARE = {"CH-356": "under the head", "CH-236": "on the lip's top, under the backpack", "CH-107": "underside, towards the lift", "CH-227": "underside of the beam, in front of the rail"}      # threads that stay open without a plug, and why
@@ -295,6 +294,13 @@ def kg(p, cells=90000):
     q = p.placed[0]; n = [max(4, min(160 if cells == 90000 else 600, math.ceil((h-l)/.0025))) for l, h in zip(q.lo, q.hi)]; d = [(h-l)/k for l, h, k in zip(q.lo, q.hi, n)]
     while n[0]*n[1]*n[2] > cells: i = max(range(3), key=lambda k: n[k]); n[i] = max(4, n[i]//2 if cells == 90000 else n[i]*9//10); d[i] = (q.hi[i]-q.lo[i])/n[i]
     c = sum(q.depth((q.lo[0]+(i+.5)*d[0], q.lo[1]+(j+.5)*d[1], q.lo[2]+(k+.5)*d[2])) > 0 for i in range(n[0]) for j in range(n[1]) for k in range(n[2])); m = c*d[0]*d[1]*d[2]*density(p); return kg(p, 400000) if cells == 90000 and BY_HAND-10 < m < BY_HAND+10 else m
+_STOCK = {}
+def stock_kg(p):
+    """The finished model's weight, as the game's stock has it: the one weight of a part. Before there is a model, the drawing's."""
+    if not _STOCK:
+        import json
+        with open(os.path.join(HERE, "../../../../game/workshop/assets/chest/chest-parts.json"), encoding="utf-8") as f: _STOCK.update({k: v["kg"] for k, v in json.load(f)["parts"].items() if "kg" in v and v["family"].startswith("CH-")})
+    return _STOCK.get(short(p.pn).lower()) or kg(p)
 def density(p): return next((d for w, d in DENSITY if w in p.made), 7850)
 def on_trolley(size):
     """Fits the parts trolley (parts_trolley.gd): a deck 1.20 × 0.60 with 0.95 above it, flat or on edge, or the side rack, 3.0 long, 1.0 high, 0.45 deep."""
