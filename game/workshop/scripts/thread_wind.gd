@@ -96,7 +96,7 @@ func controls() -> Array[Dictionary]:
 		var spot := _spot(key)
 		if not piece.has_meta("hold_handler"):EquipmentButton.set_hold_handler(piece,_wind.bind(key))
 		result.append(control_entry(piece,"wind:"+key,game.components.title(game.model.slot_definition(places[key].owner,places[key].sid).accepts),.09,{"verb":"Screw in","input":"spin","drag_target":self,
-			"allowed":[game.assembly_node(game.model.top_level(places[key].owner))],"on_build":places[key].owner,"on_work":true,"outline":true,"point":spot,"seen_from":_shows.bind(key),"grip_segments":[[_on(key,0.0),_on(key,1.0)] if _up(key) > 0.0 else [spot,spot]]}))
+			"allowed":[game.assembly_node(game.model.top_level(places[key].owner))],"on_build":places[key].owner,"on_work":true,"mark_from_below":_up(key)<0,"outline":true,"point":spot,"seen_from":_shows.bind(key),"grip_segments":[[_on(key,0.0),_on(key,1.0)] if _up(key) > 0.0 else [spot,spot]]}))
 	return result
 
 func action_error(action: String) -> String:

@@ -281,7 +281,8 @@ func update() -> void:
 		if _same(entry,held):continue
 		# A hidden handle identifies what to bring round with R.
 		# Its stop and stroke arrows stay dark until the hand can act.
-		if _stroke(entry) and not game.targeting.control_accessible(entry) and not _same(entry,turn):continue
+		# A part wound from below stays marked while the player finds the underside.
+		if _stroke(entry) and not entry.get("mark_from_below",false) and not game.targeting.control_accessible(entry) and not _same(entry,turn):continue
 		# Pickup/obstruction focus wins over the quieter manual cue, but for a control on
 		# the aimed build: only its glow tells where on it that is, through it if need be.
 		var focus: Node3D = game.interaction_outline.focused
