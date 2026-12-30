@@ -298,7 +298,8 @@ ROUTINE = (
     'chest_dock_plug_input_test',  # Neck cable, The first plug by hand.
     'chest_dock_sockets_input_test',  # Backpack sockets by hand.
     'chest_dock_shoulder_input_test',  # Shoulder cables by hand.
-    'chest_dock_front_input_test',  # Front sockets, Front cables by hand.
+    'chest_dock_front_input_test',  # Front sockets on the band.
+    'chest_dock_runs_input_test',  # Front cables under the band.
     'chest_dock_branches_input_test',  # Branches by hand.
     'chest_dock_coils_input_test',  # Cockpit coils by hand.
     'chest_foot_hand_input_test',  # The neck's foot by trolley and hand, then the pins' screws and the earth strap on the chest; saved.
@@ -777,6 +778,7 @@ STAGED = {
     'chest_dock_plug_input_test': 'chest_dock_cables',
     'chest_dock_sockets_input_test': 'chest_dock_cables',
     'chest_dock_shoulder_input_test': 'chest_dock_cables',
+    'chest_dock_runs_input_test': 'chest_dock_cables',
     'chest_dock_front_input_test': 'chest_dock_cables',
     'chest_dock_branches_input_test': 'chest_dock_cables',
     'chest_dock_coils_input_test': 'chest_dock_cables',

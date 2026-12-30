@@ -33,7 +33,7 @@ func run() -> void:
 					if not filled(BASE,sid):finish(named());return
 			else:
 				var key: String = row.completed_by.state.keys()[0].trim_prefix("wound:")
-				var reached := await aim_from_floor(key,func():return threads._spot(key),func():return target().get("action","")=="wind:"+key)
+				var reached := await aim_from_floor(key,func():return threads._spot(key),func():return target().get("action","")=="wind:"+key and game.targeting.offered_key=="Hold E")
 				expect(reached,"reach "+key)
 				if not reached:finish(named());return
 				driver.key(KEY_E);await frames(4)

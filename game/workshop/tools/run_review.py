@@ -696,7 +696,7 @@ def recommend(content: review_rules.Content, aid: str, index: int, stages: list[
         return ROUTINE + (by + "_input_test " if by else "") + ("chest_walls" if title in ("Cable tray", "First side plate", "Second side plate") else "chest_window") + "_hand_input_test"
     if stage == "chest_dock_cables":
         part = {"Neck cable": "plug", "The first plug": "plug", "Backpack sockets": "sockets",
-                "Shoulder cables": "shoulder", "Front sockets": "front", "Front cables": "front",
+                "Shoulder cables": "shoulder", "Front sockets": "front", "Front cables": "runs",
                 "Branches": "branches", "Cockpit coils": "coils"}[page["title"]]
         return ROUTINE + "chest_dock_" + part + "_input_test"
     if stage == "chest_neck_on":
