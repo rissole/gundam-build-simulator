@@ -62,7 +62,9 @@ def plan_with_eye():
                 assert row["families"][i] == "OR-240" or row["families"][i] not in {p["part_id"] for p in data()["items"]}
                 row["families"][i] = f
                 numbers.remove(f)
-    assert numbers == {n for _, _, _, n in head_places()} | set(HEAD_BANK) | {"HD-501", "HD-502", "HD-747", "HD-578-R", "HD-578-L"}
+    # The oversize shells wait on dedicated stand supports like the side beams.
+    supported = {i["part_id"] for i in eye["items"] if i.get("location", "").startswith("support:")}
+    assert numbers == {n for _, _, _, n in head_places()} | set(HEAD_BANK) | supported
     # The neck now fills the first cabinet and one upright slot. Split the
     # unused double bay opposite into drawers and slots of the same width.
     east = plan["bays"]["east"]

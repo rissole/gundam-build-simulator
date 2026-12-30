@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dgicli0m0t1nh"
-path="res://.godot/imported/guards.glb-b732c44dc87a4c8632503e925300f058.scn"
+uid="uid://bxfuk3u7fmibx"
+path="res://.godot/imported/bowl.glb-38c49f2c325c321b61fa6dead8b6082e.scn"
 
 [deps]
 
-source_file="res://assets/head/rest/guards.glb"
-dest_files=["res://.godot/imported/guards.glb-b732c44dc87a4c8632503e925300f058.scn"]
+source_file="res://assets/head/bowl.glb"
+dest_files=["res://.godot/imported/bowl.glb-38c49f2c325c321b61fa6dead8b6082e.scn"]
 
 [params]
 

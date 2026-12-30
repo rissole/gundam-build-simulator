@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://s1m45o747mvq"
-path="res://.godot/imported/brow.glb-3c6fcc2cc4fa804f7cda3368f1de173d.scn"
+uid="uid://dy0bcfbhl0o38"
+path="res://.godot/imported/crest.glb-f4b81872c54f634ece7a9ba3bca56b7f.scn"
 
 [deps]
 
-source_file="res://assets/head/rest/brow.glb"
-dest_files=["res://.godot/imported/brow.glb-3c6fcc2cc4fa804f7cda3368f1de173d.scn"]
+source_file="res://assets/head/crest.glb"
+dest_files=["res://.godot/imported/crest.glb-f4b81872c54f634ece7a9ba3bca56b7f.scn"]
 
 [params]
 

@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://b10d7dweh7pb5"
-path="res://.godot/imported/rings.glb-bb0d1175b744442f5f405e718cf4541f.scn"
+uid="uid://cc2feclpvbguj"
+path="res://.godot/imported/rings.glb-00c267f36d77a26b0123fc6c4e71c3f0.scn"
 
 [deps]
 
-source_file="res://assets/head/rest/rings.glb"
-dest_files=["res://.godot/imported/rings.glb-bb0d1175b744442f5f405e718cf4541f.scn"]
+source_file="res://assets/head/rings.glb"
+dest_files=["res://.godot/imported/rings.glb-00c267f36d77a26b0123fc6c4e71c3f0.scn"]
 
 [params]
 
