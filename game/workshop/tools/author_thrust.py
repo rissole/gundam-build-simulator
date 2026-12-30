@@ -7,7 +7,7 @@ import sys
 from collections import defaultdict
 
 sys.dont_write_bytecode = True
-from author_chamber import angles, vec
+from author_chamber import act, angles, mul, vec
 import engine_crane
 import engine_stands
 from author_pump import HERE, ROOT, ASSETS, OUT, text
@@ -16,12 +16,11 @@ from glb_io import refinish, subset
 CHAPTERS = [("booster_axles", "Booster axles"), ("booster_frame", "Booster thrust frame")]
 AFTER = "booster_chamber_second"
 PLUG_STAND = "prep9"
-# The engine's axis over the axle block's shoulders (models/rigs/engine-stands).
-AXLE_TOP = .870
+AXLE_TOP = engine_stands.AXLE_TOP
 # As the chamber's: K.Steel mirrors the dark hall.
 BRIGHT = {n: {"K.Steel": "K.Machined"} for n in ("BP-203", "BP-204", "BP-205", "BP-215", "BP-218")}
 # Screws the chest has brought already: kind and label are its own.
-SHARED = {"h-10040": "H-10040 · M10 × 40 screw", "h-06016": "H-06016 · M6 × 16 screw"}
+SHARED = {"h-12040": "H-12040 · M12 × 40 screw", "h-10040": "H-10040 · M10 × 40 screw", "h-06016": "H-06016 · M6 × 16 screw"}
 # Bought stock modelled since booster-rest.json was written (models/boosters/src/thrust_hardware.py):
 # the part each is described like, and where its lower face lies in the engine. A line goes as soon as
 # its model is in there (asserted in source()).
@@ -97,10 +96,8 @@ def axle(reg, sources, parts, unit):
                    objectives=[fit(ring), fit(nut), spin, fit(*screws), fit(lock), fit(lock_screw)],
                    diagram_views=view("Axle nut", [ring, nut, *screws, lock, lock_screw], [root, key, plate],
                                       {ring: .06, nut: .13, **{uid: .22 for uid in screws}, lock: .10, lock_screw: .17}))]
-    # From the engine's axes to the block's: the tongue down, the key south.
-    upright = [[0, 0, -1], [-1, 0, 0], [0, 1, 0]]
     return dict(title="Axle", carry_class="two_hand", crane_when_ready=True, interaction="components", root_slot=root, frame_source=root, work_locations=["station"],
-                only_station="axle_"+str(unit), milestones=dict(ready=mine), station_hold=dict(rotation_degrees=angles(upright), position=vec([0, AXLE_TOP-sources[root]["position"][0], 0])),
+                only_station="axle_"+str(unit), milestones=dict(ready=mine), station_hold=dict(rotation_degrees=angles(UPRIGHT), position=vec([0, AXLE_TOP-sources[root]["position"][0], 0])),
                 handling=dict(distance=1.0), slots=slots, manual=manual, axle=dict(plate=plate, ring=ring, nut=nut, screws=screws))
 
 
@@ -148,6 +145,10 @@ def plug(reg, sources, parts):
     return dict(title="Fuel plug", carry_class="hand", interaction="components", root_slot=body, frame_source=body, work_locations=["station"],
                 only_station=PLUG_STAND, milestones=dict(ready=list(planned["slots"])), station_hold=PLUG_HOLD, handling=dict(distance=.7), slots=slots, manual=manual,
                 plug=dict(spring=spring, valve=valve, seal=seal, ring=ring))
+
+
+# The axle as it stands in the block, from the engine's axes: its tongue down, its key south.
+UPRIGHT = [[0, 0, -1], [-1, 0, 0], [0, 1, 0]]
 
 
 def frame_solids(family):
@@ -207,18 +208,42 @@ def engine(reg, sources, parts):
                    diagram_views=view("Joint plugs", inside+joint[1:], [flange], {**{uid: .16 for uid in inside}, ring: .28, plug: .16, **{uid: .26 for uid in screws}})),
               dict(title="Air way", goal="Lay the round seal in its groove and stand the air way on it.", slots=[seal, air], view="components",
                    objectives=[fit(seal), fit(air)], diagram_views=view("Air way", [seal, air], [flange, *inside, *joint[1:]], {seal: .10, air: .26}))]
+    ready = [flange, *joint, seal, air]
+    made = dict(joined=[flange, *joint], piped=ready)     # milestones
+    screws = page(reg, 1, "t5")["slots"]
+    for unit, side in ((1, 1), (2, -1)):
+        root, name_, sid = page(reg, 1, "t1")["slots"][unit-1], f"booster_axle_{unit}", f"axle_{unit}"
+        its = [uid for uid in screws if sources[uid]["position"][0]*side > 0]
+        at = here(sources[root]["position"])
+        slots[sid] = dict(requires=[air], assembly=name_, milestone="ready", label="Axle", support_required=True, source_supports=["crane_rigging"],
+                          snap_position=at, snap_rotation_degrees=[0, 0, 0] if side > 0 else [0, 180, 0])
+        for uid in its:
+            slots[uid] = dict(accepts="h-12040", label=SHARED["h-12040"], pose_source=uid, requires=[sid])
+        done = dict(machine="service_crane", task=sid, phase="released")
+        head = lambda command: dict(op="operate", machine="engine_head", command=command, task=sid, completed_by=dict(machine="engine_head", owner="@self", turned=command))
+        ride = lambda command: dict(op="operate", machine="service_crane", command="ride_"+command, task=sid, completed_by=done)
+        whole = [uid for p in ("t1", "t2") for uid in page(reg, 1, p)["slots"] if sources[uid]["position"][0]*side > 0]
+        title = "First axle" if unit == 1 else "Second axle"
+        manual.append(dict(title=title, goal="Take the crane, lay the "+title.lower()+" down in the air and stand its side plate on the joint flange. Drive its four screws.",
+                           slots=[sid, *its], view="components",
+                           objectives=[ride("call"), ride("pickup"), ride("engage"), head(sid), ride("carry"),
+                                       dict(op="seat", slot=sid, task=sid, via=dict(machine="service_crane", command="ride_seat"), completed_by=done,
+                                            requires_state=dict(machine="service_crane", task=sid, phase="arrived")),
+                                       ride("release"), head(sid+"_off"), fit(*its)],
+                           machine_scope=dict(service_crane=dict(task=sid)), completed_by=dict(all=[dict(owner=name, slot=sid), done]),
+                           diagram_views=view(title, [*whole, *its], ready, {**{uid: .22 for uid in whole}, **{uid: .34 for uid in its}})))
+        ready = made[f"axled_{unit}"] = ready+[sid, *its]
     home, turned = engine_stands.on_rack(flange, frame)
     parent = dict(id=name, definition=name, label="Thrust frame", base=flange, location="support:plate_rack_1", home=home, home_rotation_degrees=turned)
-    ready = [flange, *joint, seal, air]
     return parent, dict(title="Thrust frame", carry_class="equipment", interaction="components", root_slot=flange, frame_source=flange, render_groups=True,
-                        milestones=dict(joined=[flange, *joint], ready=ready), slots=slots, manual=manual, engine=dict(ring=ring))
+                        milestones=dict(made, ready=ready), slots=slots, manual=manual, engine=dict(ring=ring))
 
 
 def generate():
     reg = json.loads((OUT/"rest/booster-rest.json").read_text())
     files, models, sources, parts, items = {}, {}, {}, {}, []
     keep = defaultdict(dict)
-    pages = [page(reg, 1, name) for name in ("t1", "t2", "t3", "t4")]
+    pages = [page(reg, 1, name) for name in ("t1", "t2", "t3", "t4", "t5")]
     for uid in (uid for p in pages for uid in p["slots"]):
         s = sources[uid] = source(reg, uid)
         keep[s["model"]][s["node"]] = s["node"]

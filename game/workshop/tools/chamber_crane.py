@@ -135,13 +135,13 @@ def turning_tasks(layout, bench, doc, park):
             f"chamber_over_{i}": dict(
                 common, title="Booster chamber", owner=name, slot="", load_uid=name, source_support=f"chamber_bed_{i}",
                 receiver_support=over(i), source_equipment="chamber_frames", secured=dict(milestone=""), up_y=3.,
-                turnover=CHAMBER, magnetic_points=lands(CHAMBER), handle_points=handles(rim), rig_clearance=CHAMBER["above"]-.9,
+                hanger=CHAMBER, magnetic_points=lands(CHAMBER), handle_points=handles(rim), rig_clearance=CHAMBER["above"]-.9,
                 source_pose=dict(position=list(home), rotation_degrees=[0,0,0]), receiver_pose=dict(position=seat, rotation_degrees=[180,0,0]),
                 **plan(home, seat, lift=[up(2.4)], approach=[up(.7), up(.2), up(0)])),
             f"rings_over_{i}": dict(
                 common, title="Chamber rings", owner=name, slot="ring", load_uid=ring, source_support=station["id"], source_station=True,
                 source_equipment="ring_catch", receiver_place=over(i), secured=dict(milestone="ringed", after="valved"), up_y=high,
-                turnover=rings, magnetic_points=lands(rings), handle_points=handles(lip), rig_clearance=rings["above"]-.9,
+                hanger=rings, magnetic_points=lands(rings), handle_points=handles(lip), rig_clearance=rings["above"]-.9,
                 source_pose=dict(position=bench_at, rotation_degrees=[0,0,0]), receiver_pose=dict(position=fitted, rotation_degrees=fitted_turn),
                 **plan(bench_at, fitted, lift=[up(high-bench_at[1])], approach=[up(high-fitted[1]), up(.5), up(0)], order="zx"))}
         for task, spec in trips.items():

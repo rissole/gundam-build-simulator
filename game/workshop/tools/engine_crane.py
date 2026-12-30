@@ -1,24 +1,30 @@
-"""The crane trips of the thrust frame: its plates from their rack onto the engine cart (engine_stands.py)."""
+"""The crane trips of the thrust frame: its plates from their rack onto the engine cart, and the finished
+axles from their block onto its joint flange (engine_stands.py)."""
 import json
 
 import engine_stands
 from crane_routes import plan, up
-from workshop_zones import ASSETS
+from workshop_zones import ASSETS, euler_basis
 
 # The head that comes with the hook (models/rigs/engine-stands, scripts/engine_head.gd): six chucks press
 # outwards in a plate's round opening. `above`: the spreader over the plate; `reel`: how much higher the
 # empty head hangs; `lands`: where the four magnets take its bridge; `pivot`: the opening's middle in the
-# load; `up`: the way up, in the load. The engine is upside down.
+# load. An axle's is .158 over its shoulder: the grips close on it there and turn it from its tongue to
+# lying, `turn` degrees, no lower than `clear`, while the head swings `slew` degrees round.
 LANDS = [(-.22, -.09), (.22, -.09), (-.22, .09), (.22, .09)]
 LAND = .900
-HEAD = dict(above=2.60, reel=1.40)
+PLATE = dict(kind="plate", above=2.60, reel=1.40)
+AXLE = dict(kind="axle", above=2.60, reel=1.40, turn=90, clear=1.44)
+GRIP = .158
 HIGH = 10
+AXLE_HIGH = 3.2
 
 
 def register(doc):
     """The thrust frame starts as its joint flange, on the plate rack."""
     doc["supports"] = {name: dict(assemblies=["booster_engine_1"], assembly_ids=["booster_engine_1"]) for name in ("plate_rack_1", "engine_cart")}
-    doc["crane_rigging"] = dict(assemblies=["booster_engine_1"], assembly_ids=["booster_engine_1"])
+    carried = ["booster_engine_1", "booster_axle_1", "booster_axle_2"]
+    doc["crane_rigging"] = dict(assemblies=carried, assembly_ids=carried)
 
 
 def crane_tasks(layout, park):
@@ -35,12 +41,12 @@ def crane_tasks(layout, park):
         payload="assembly", title="Joint flange", owner=engine["id"], slot="", load_uid=engine["id"], source_support="plate_rack_1", support="crane_rigging",
         receiver_support="engine_cart", source_equipment="engine_rack", receiver_equipment="engine_cart", rig_adapter="engine_head", secured=dict(milestone=""),
         sign=False, console_position=crane["tasks"]["wedge_1"]["console_position"], park_position=list(park),
-        overhead_y=23., up_y=HIGH, endpoint_ids=["magnet_a", "magnet_b", "magnet_c", "magnet_d"], head=dict(HEAD, pivot=pivot),
+        overhead_y=23., up_y=HIGH, endpoint_ids=["magnet_a", "magnet_b", "magnet_c", "magnet_d"], hanger=dict(PLATE, pivot=pivot),
         spreader_points=[[x, 0, z] for x, z in LANDS], sweep_rig=True, rack_contacts=[], approach=dict(axis=[0, -1, 0], distance=.5),
         magnetic_points={f"land_{i}": [round(pivot[0]+x, 4), round(pivot[1]-LAND, 4), round(pivot[2]-z, 4)] for i, (x, z) in enumerate(LANDS, 1)},
         # What is lit on the load: the opening's rim.
         handle_points={f"land_{i}": [round(pivot[0]+x, 4), -.0125, round(pivot[2]+z, 4)] for i, (x, z) in enumerate(((-.3, 0), (.3, 0), (0, -.3), (0, .3)), 1)},
-        rig_clearance=round(HEAD["above"]-LAND, 3),
+        rig_clearance=round(PLATE["above"]-LAND, 3),
         source_pose=dict(position=home, rotation_degrees=lying), receiver_pose=dict(position=seat, rotation_degrees=turned),
         **plan(home, seat, lift=[up(1.), up(HIGH-home[1])], approach=[up(.7), up(.2), up(0)], order="zx",
                rotations=dict(source=lying, lift=[lying, turned], carry=turned)))
@@ -50,5 +56,43 @@ def crane_tasks(layout, park):
     if task in crane["order"]:
         crane["order"].remove(task)
     crane["order"].insert(crane["order"].index("backpack_store"), task)
+    axle_tasks(crane, doc, engine, seat, park)
     crane["places"]["plate_rack"] = dict(title="Engine plates", supports=["plate_rack_1"])
     crane["places"]["engine_cart"] = dict(title="Engine cart", supports=["engine_cart"])
+
+
+def axle_tasks(crane, doc, engine, flange_seat, park):
+    """Each finished axle up off its shoulder, laid down in the air and its side plate stood on the flange."""
+    from author_chamber import act, angles, mul
+    over_x = euler_basis([180, 0, 0])
+    for i, side in ((1, 1), (2, -1)):
+        task, name = f"axle_{i}", f"booster_axle_{i}"
+        axle, slot = doc["assemblies"][name], doc["assemblies"][engine["id"]]["slots"][task]
+        shoulder = engine_stands.bed()["shoulders"][i-1]
+        hold = axle["station_hold"]
+        home, lying = [round(a+b, 4) for a, b in zip(shoulder, hold["position"])], hold["rotation_degrees"]
+        seat = [round(a+b, 6) for a, b in zip(flange_seat, act(over_x, slot["snap_position"]))]
+        turned = angles(mul(over_x, euler_basis(slot["snap_rotation_degrees"])))
+        # Along the axle from its middle to over the shoulder, on the side away from the tongue.
+        pivot = [round(engine_stands.AXLE_TOP-GRIP-doc["sources"][axle["root_slot"]]["position"][0], 4), 0, 0]
+        crane["tasks"][task] = dict(
+            payload="assembly", title="Axle", owner=engine["id"], slot=task, load_uid=name, source_support=axle["only_station"], source_station=True, support="crane_rigging",
+            source_equipment="engine_bed", receiver_equipment="engine_cart", receiver_place="engine_cart", rig_adapter="engine_head", secured=dict(milestone=f"axled_{i}", after="piped" if i == 1 else "axled_1"),
+            sign=False, console_position=crane["tasks"]["flange_1"]["console_position"], park_position=list(park),
+            overhead_y=23., up_y=AXLE_HIGH, endpoint_ids=["magnet_a", "magnet_b", "magnet_c", "magnet_d"], hanger=dict(AXLE, pivot=pivot, slew=-90*side),
+            spreader_points=[[x, 0, z] for x, z in LANDS], sweep_rig=True, rack_contacts=[], approach=dict(axis=[0, -1, 0], distance=.5),
+            # The bridge's lands over the axle as it stands: up is away from its tongue, east its key's left.
+            magnetic_points={f"land_{j}": [round(pivot[0]-LAND, 4), round(z, 4), round(-x, 4)] for j, (x, z) in enumerate(LANDS, 1)},
+            # What is lit on the load: where the grips take it.
+            handle_points={f"land_{j}": p for j, p in enumerate(([pivot[0], 0, .146], [pivot[0], 0, -.146], [pivot[0], .146, 0], [pivot[0], -.146, 0]), 1)},
+            rig_clearance=round(AXLE["above"]-LAND, 3),
+            source_pose=dict(position=home, rotation_degrees=lying), receiver_pose=dict(position=seat, rotation_degrees=turned),
+            **plan(home, seat, lift=[up(round(AXLE_HIGH-home[1], 4))], approach=[up(.7), up(.2), up(0)], order="zx",
+                   rotations=dict(source=lying, lift=[lying], carry=turned)))
+        crane["ride"]["routes"][task] = dict(
+            side=[-1, 0, 0], offset=2.35, deck_y=-1.7, boarding_offset=[1., .035, 2.72], standing=[.25, -.3],
+            pickup_capture=dict(radius=.55, height=1.1), landing_capture=dict(radius=.4, height=.85))
+        if task in crane["order"]:
+            crane["order"].remove(task)
+        crane["order"].insert(crane["order"].index("backpack_store"), task)
+    crane["places"]["axle_block"] = dict(title="Axle block", supports=[doc["assemblies"][f"booster_axle_{i}"]["only_station"] for i in (1, 2)])

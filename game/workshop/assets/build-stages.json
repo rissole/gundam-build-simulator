@@ -273,7 +273,7 @@
       "title": "Booster thrust frame",
       "group": "torso",
       "modules": ["backpack"],
-      "you_do": "Crane in the joint flange. Fit its two plugs and stand the air way on it."
+      "you_do": "Crane in the joint flange, fit its plugs and stand both axles on it."
     },
     {
       "id": "backpack",

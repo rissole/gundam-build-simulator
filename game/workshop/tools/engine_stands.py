@@ -8,6 +8,8 @@ ORIGIN = [1.60, 0, 18.50]
 BLOCK = [-1.765, 0, 2.34]
 SHOULDERS = [-1.035, -.345, .345, 1.035]
 SHOULDER = .580
+# The engine's axis over the shoulders.
+AXLE_TOP = .870
 HOLES = [[-.86, .86, -.74, 1.95], [-3.18, .86, 1.95, 2.65]]
 STROKE = 2.82
 # How far each lid goes under the floor, the bed's then the block's.
@@ -27,15 +29,19 @@ def solids():
     x, _, z = BLOCK
     for s in SHOULDERS:
         boxes += [[x+s-.163, x+s+.163, .04, .39, z-.21, z+.21]]
-    # Only up to the pockets' floor: an axle's tongue goes 29 mm down into the block.
-    boxes.append([x-1.375, x+1.375, .39, SHOULDER-.032, z-.207, z+.207])
     return [rounded(box) for box in boxes]
+
+
+def block():
+    """What the axles stand on: only up to the pockets' floor, their tongues go 29 mm down into it."""
+    x, _, z = BLOCK
+    return [rounded([x-1.375, x+1.375, .39, SHOULDER-.032, z-.207, z+.207])]
 
 
 def bed():
     x, _, z = ORIGIN
     return dict(origin=ORIGIN, block=BLOCK, holes=[rounded([x+a, x+b, z+c, z+d]) for a, b, c, d in HOLES], stroke=STROKE,
-                lids=LIDS, solids=solids(),
+                lids=LIDS, solids=solids(), rests=block(),
                 shoulders=[rounded([x+BLOCK[0]+s, SHOULDER, z+BLOCK[2]]) for s in SHOULDERS])
 
 
