@@ -83,8 +83,14 @@ func fit(resume: bool) -> bool:
 					expect(not load_mesh.intersect_segment(t*rim,t*(rim+Vector3.DOWN)),"ram clear of fall "+str(k))
 			var tip := rope.to_global(Vector3.DOWN)
 			if j.return_line.visible:
-				expect(tip.distance_to(j.SHEAVE)<.001,"fall seated on fixed guide")
-				expect(tip.distance_to(j.return_line.global_position)<.001,"continuous fall over beam")
+				for segment in j.reeving.wrap:
+					expect(tip.distance_to(segment.global_position)<.001,"continuous fall over beam")
+					expect(absf(tip.distance_to(j.SHEAVE)-j.Lift.RADIUS)<.00001,"groove radius")
+					expect(absf((tip-j.SHEAVE).dot(j.reeving.wheel.global_basis.z))<.00001,"between cheeks")
+					tip = segment.to_global(Vector3.DOWN)
+				expect(tip.distance_to(j.return_line.global_position)<.001,"continuous exit")
+				expect(absf((tip-j.SHEAVE).dot(j.return_line.global_basis.y.normalized()))<.00001,"tangent exit")
+				expect(absf((j.reeving.entry-j.SHEAVE).dot(rope.global_basis.y.normalized()))<.00001,"tangent entry")
 				tip = j.return_line.to_global(Vector3.DOWN)
 			expect(tip.distance_to(sling)<.001,"sling supported "+str(k))
 		j.stroke = saved_stroke

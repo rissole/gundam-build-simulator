@@ -25,7 +25,8 @@ func operate() -> bool:
 	var label := str(n)+" "+str(j.ops[n].title)
 	expect(not mast.guide.lit.is_empty(),label+" lit")
 	expect(mast.guide.cue in game.manual_progress.tracked().definition.cues,label+" tracked")
-	if n in [49,52,53]:await stand(2.45,-2)
+	if n in [52,53]:await stand(2.45,-1.63)
+	elif n==49:await stand(2.45,-2)
 	elif n in [51,54]:await stand(1.78,.95)
 	else:await position_for_fit()
 	if not await approach(mast,"operate",label):return false
@@ -90,7 +91,10 @@ func thread_line() -> bool:
 			if not await approach(mast,"fit",label):return false
 			driver.key(KEY_E)
 			await frames(2)
-		motion(j.direction()*185)
+		for event in 4:
+			motion(j.direction()*65)
+			await frames(1)
+			if j.step!=n or j.section()!=k:break
 		await let_go()
 		await frames(2)
 	expect(j.step==n+1,label+" home")

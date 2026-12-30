@@ -12,9 +12,17 @@ var arm := Rams.new()
 var hoses := Body.new()
 var fittings := []
 var shells := false
+const Lift = preload("res://scripts/arm_lift.gd")
+# Mesh row, travelling beam and the first operation carried by the seat.
+# The jaws wait for both ties, the rails for their four screws, the shield
+# and cheeks for their screws. Both clamp stops positively hook the rails.
+const LOADS = [[0,0,3],[1,1,3],[4,0,6],[5,1,6],[10,0,8],[15,0,11],[16,1,12],[25,0,13],[26,1,14]]
+var lifts := []
+var carrying := {}
 var angle := -1.0
 var reason := ""
 var refused_stroke := 0.0
+var grip: MeshInstance3D
 var nozzle := Node3D.new()
 var opening := 0.0
 var supply: MeshInstance3D
@@ -96,6 +104,11 @@ func setup(owner_mast: Node) -> void:
 			[25,"Slide"],[26,"Slide"],[27,"Hook"],[28,"Hook"],[29,"Tighten",4],[33,"Tighten",4]]:
 			run_of.callv(spec)
 		assert(ops.size()==SHELL_END)
+		if mast.job==self:
+			for side in 2:
+				var rig := Lift.new()
+				rig.travelling(self,side)
+				lifts.append(rig)
 		return
 	for i in 10:run_of(i,["Clamp","Slide","Wind","Press","Snap"][i/2])
 	for i in [10,13,16,19]:
@@ -115,6 +128,13 @@ func setup(owner_mast: Node) -> void:
 	action("charge","Test",rows[32].mesh,"Isolators",32)
 	action("charge","Connect",supply,"Mast head")
 	action("charge","Charge",mast.kit.parts.up.grip,"Mast oil")
+	var collar := Shape.new()
+	for i in 16:
+		var a := TAU*i/16
+		var b := TAU*(i+1)/16
+		collar.rod(Vector3(0,.034*cos(a),.034*sin(a)),Vector3(0,.034*cos(b),.034*sin(b)),.005,"ochre")
+	grip = collar.commit(self,"WorkingGrip")
+	grip.hide()
 	var h: Dictionary = mast.trip.holds.R
 	action("clearShoes","Pull",h.Pull,"Shoes")
 	action("clearShoes","Retract",h.Hand,"Carriers")
@@ -222,6 +242,7 @@ func stock(r: Dictionary) -> Transform3D:
 	var p := Vector3(19.35,1.33,-1.51)
 	var b := Basis.IDENTITY
 	if shells and r.index==10:b = Basis(Vector3.UP,PI/2)
+	if shells and r.index in [25,26]:b = Basis(Vector3.RIGHT,PI/2)
 	var box: AABB = Transform3D(b,Vector3.ZERO)*r.mesh.get_aabb()
 	p.y += box.size.y*.5
 	var count: int = ops[r.order].members.size()
@@ -241,8 +262,24 @@ func jack_pose() -> void:
 	mast.build.rope.rotation.z = 0
 	cart.away = false
 	mast.build._jog(Vector3(19.35,2.19,-2.75))
+	if not lifts.is_empty():stage_lifts()
+
+func stage_lifts() -> void:
+	mast.build._jog(Vector3(19.60,2.19,-3.30))
+	for rig in lifts:rig.park()
+	carrying.clear()
+	for load in LOADS:
+		var r: Dictionary = rows[load[0]]
+		if step<r.order or step>=load[2] or (step==r.order and not held):continue
+		var rig: RefCounted = lifts[load[1]]
+		var outward: Vector3 = r.offset.normalized()
+		var up := Vector3.FORWARD if r.index>=25 else Vector3.UP
+		rig.grips(r.mesh.mesh,outward,up.cross(outward),up,.25 if r.index<2 else .13)
+		carrying[r.index] = rig
+		rig.carry(seated(r) if step>r.order else lift_pose(r,stroke))
 
 func refresh() -> void:
+	if grip:grip.hide()
 	blade.hide()
 	opening = stroke
 	reason = ""
@@ -261,6 +298,10 @@ func refresh() -> void:
 	guide.goal.clear()
 	guide.arrows.clear()
 	guide.active = ops[step].node
+	if step in [50,51,54,55]:
+		grip.global_transform = guide.active.global_transform
+		grip.show()
+		guide.active = grip
 	guide._colour(guide.active)
 	guide.cue = ops[step].cue
 	cart.locked = true
@@ -353,6 +394,7 @@ func operate(down: bool, delta: float, n: int) -> void:
 	pose()
 	oil_pose()
 	mast.trip.pose()
+	if step in [50,51,54,55]:grip.global_transform = ops[step].node.global_transform
 	if step in [UP,DOWN] and mast.trip.blocked():
 		refused_stroke = stroke
 		stroke = before
@@ -374,10 +416,8 @@ func physics() -> void:
 			var next := move_toward(stroke,opening,.24*get_physics_process_delta_time())
 			var r := current()
 			var at := lift_pose(r,next)
-			var box: AABB = at*r.mesh.get_aabb()
-			var feet: Vector3 = mast.game.player.global_position
-			var near := Vector3(feet.x,clampf(box.get_center().y,feet.y,feet.y+1.73),feet.z)
-			if box.grow(.27).has_point(near):
+			if carrying[r.index].blocked(at,r.mesh.get_aabb(),mast.game.player.global_position):
+				refused_stroke = next
 				reason = "Path blocked"
 				return
 			reason = ""
@@ -393,9 +433,8 @@ func refusal() -> String:
 	if reason!="" and held and supported(current()):
 		var feet: Vector3 = mast.game.player.global_position
 		var r := current()
-		var at := lift_pose(r,minf(1,stroke+.004))
-		var box: AABB = at*r.mesh.get_aabb()
-		if not box.grow(.27).has_point(Vector3(feet.x,clampf(box.get_center().y,feet.y,feet.y+1.73),feet.z)):
+		var at := lift_pose(r,refused_stroke)
+		if not carrying[r.index].blocked(at,r.mesh.get_aabb(),feet):
 			reason = ""
 	if reason=="Path blocked" and step in [UP,DOWN]:
 		# Test the rejected increment, not the safe pose we braked at.
@@ -475,15 +514,7 @@ func motion(r: Dictionary, u: float) -> Transform3D:
 		return seated(r)*Transform3D(rot,centre-rot*centre+Vector3.BACK*.06*(1-u))
 	if not supported(r):return hand_motion(r,u)
 	var at := lift_pose(r,u)
-	var centre: Vector3 = at*r.at
-	var rig = mast.build
-	rig._jog(centre)
-	var overhang := maxf(0,rig.head.position.x-2.48)
-	rig.head.position.x -= overhang
-	rig.rope.position.x = rig.head.position.x
-	var drop_height: float = rig.jib.position.y-centre.y
-	rig.rope.rotation.z = atan2(overhang,drop_height)
-	rig.rope.scale.y = Vector2(overhang,drop_height).length()
+	carrying[r.index].carry(at)
 	return at
 
 # Cross in front of the folded cart tools before turning down either side.
