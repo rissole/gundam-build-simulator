@@ -2,9 +2,10 @@ extends "res://tests/kit/pump_bench.gd"
 
 func run() -> void:
 	await begin()
-	await supply_before(7)
-	await fit_pages(7,9)
-	await ring_out_of_sight()
+	var first:=7 if test_part("volute") else 8
+	await supply_before(first)
+	await fit_pages(first,9 if test_part("ring") else 7)
+	if test_part("ring"):await ring_out_of_sight()
 	finish("PUMP_VOLUTE")
 
 ## The second pump with half of its return ring on and the other half in hand, turned about: the

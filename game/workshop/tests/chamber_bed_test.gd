@@ -12,17 +12,19 @@ func run() -> void:
 	started = Time.get_ticks_msec()
 	adopt(await boot_workshop("booster_chambers"))
 	for id in CHAMBERS:
+		if id==CHAMBERS[1] and not test_part("second"):break
 		build = id
-		var flare: Node3D = game.runtime.node(id)
-		var lip: float = flare.global_position.y-.295
-		expect(at(id)=="support:"+id.replace("booster_chamber","chamber_bed") and absf(lip-.44)<.0005,id+": the flare stands on its pads: %.4f"%lip)
-		expect(tracked()==[id,0],"the manual comes to "+id+": "+str(tracked()))
-		await empty_handed(flare)
-		if id==CHAMBERS[1]:await supply_far_half()
-		for page in 2:
-			if not await page_on(page):finish("CHAMBER_BED");return
-			if id==CHAMBERS[0] and page==0:await reload()
-		expect(sides.size()==2,id+" is built from both long sides of the bed: "+str(sides))
+		if test_part("first") or id==CHAMBERS[1]:
+			var flare: Node3D = game.runtime.node(id)
+			var lip: float = flare.global_position.y-.295
+			expect(at(id)=="support:"+id.replace("booster_chamber","chamber_bed") and absf(lip-.44)<.0005,id+": the flare stands on its pads: %.4f"%lip)
+			expect(tracked()==[id,0],"the manual comes to "+id+": "+str(tracked()))
+			await empty_handed(flare)
+			if id==CHAMBERS[1]:await supply_far_half()
+			for page in 2:
+				if not await page_on(page):finish("CHAMBER_BED");return
+				if id==CHAMBERS[0] and page==0:await reload()
+			expect(sides.size()==2,id+" is built from both long sides of the bed: "+str(sides))
 		# The jacket and the liner are chamber_jacket_test's.
 		var error: String = Stages.new(game)._booster_whole(CHAMBERS.find(id))
 		game.refresh_assembly_collision(id)
@@ -30,7 +32,7 @@ func run() -> void:
 		expect(error.is_empty() and game.model.milestone(id,"ready"),"setup: "+id+" is filled: "+error)
 		sides.clear()
 	expect(game.model.integrity_errors().is_empty(),"every piece is in one place: "+str(game.model.integrity_errors()))
-	expect(tracked()==["booster_axle_1",0],"the manual goes on to the first axle: "+str(tracked()))
+	if test_part("second"):expect(tracked()==["booster_axle_1",0],"the manual goes on to the first axle: "+str(tracked()))
 	finish("CHAMBER_BED")
 
 ## The flare stays on its bed: hands are offered nothing there, and nothing without a name. The second

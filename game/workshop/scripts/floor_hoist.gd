@@ -275,7 +275,8 @@ func _slung(uid: String) -> Transform3D:
 func _box(uid: String) -> AABB:
 	var box: Variant = null;var slung := _slung(uid)
 	for shape in game.model.definitions.parts[_kind(uid)].collision_shapes:
-		var one: AABB = slung*AABB(_vec(shape.position)-_vec(shape.size)/2,_vec(shape.size))
+		var local := Transform3D(Basis.from_euler(_vec(shape.get("rotation_degrees",[0,0,0]))*PI/180),_vec(shape.position))
+		var one: AABB = (slung*local)*AABB(-_vec(shape.size)/2,_vec(shape.size))
 		box = one if box == null else box.merge(one)
 	return box
 
@@ -919,11 +920,22 @@ func _in_the_way(pose: Transform3D, rise: float) -> String:
 	return _clear_of(against)
 
 func _clear_of(against: Object) -> String:
-	if against == game.player or against == carried_body():return Refusal.STEP_BACK
+	if against == game.player or against == carried_body():return _step_back()
 	if not _place.is_empty() and against == game.assembly_node(game.model.top_level(_place.owner)):return away_error(_place.owner,_place.sid)
 	var crane: Node = game.equipment.get_equipment("service_crane")
 	if crane != null and against is Node and crane.is_ancestor_of(against):return Refusal.move("crane")
 	return ask("push","Blocked by the %s"%_called(against))
+
+# Check the step we are asking for, even if the last turn only brushed
+# the obstacle and left the pusher too close to the bar.
+func _step_back() -> String:
+	var hit := KinematicCollision3D.new()
+	var at: Transform3D = game.player.global_transform.translated(Vector3.UP*.02)
+	var away := (at.origin-to_global(BAR))*Vector3(1,0,1)
+	if game.player.test_move(at,away.normalized()*.3,hit):
+		var obstacle := hit.get_collider()
+		if obstacle!=body and obstacle!=carried_body():return _clear_of(obstacle)
+	return Refusal.STEP_BACK
 
 func _called(against: Object) -> String:
 	var named: String = Names.obstacle(game.model,against)
@@ -996,7 +1008,7 @@ func _try(along: float, yaw: float, stuck: float) -> bool:
 		_feet = _slide(to*(from.affine_inverse()*feet)-feet)
 		var was := _strain(from,feet);var now := _strain(to,_feet)
 		if (now.x>0.0 and now.x>=was.x) or (now.y>ARM and now.y>=was.y):
-			return _held_by(_clear_of(_brushed) if _brushed!=null else Refusal.STEP_BACK)
+			return _held_by(_clear_of(_brushed) if _brushed!=null else _step_back())
 		if not _floored(_feet,feet.y):
 			return _held_by(_clear_of(_brushed) if _brushed != null else _no_floor(to))
 	_trail(from,to,along)
@@ -1185,10 +1197,10 @@ func _turned_for() -> float:
 		if not turns.is_empty():return turns[0] if free.is_empty() else free[0]
 	return wrapf(_yaw_from+PI/2,-PI,PI)
 
-## Where on the floor the pusher comes from to a place it goes into level, while they push the hoist from another side; null
+## Where the pusher stands for a level insertion or a drop with an authored approach, while they push the hoist from another side; null
 ## once they are round, or where there is no room for them.
 func come_round(owner: String, sid: String) -> Variant:
-	if not gripped or seated or _place.is_empty() or _down() or _place.owner != owner or _place.sid != sid:return null
+	if not gripped or seated or _place.is_empty() or (_down() and not _place.narrow) or _place.owner != owner or _place.sid != sid:return null
 	var way := _flat(_place.stood).normalized();var home: Vector3 = _place.to.origin
 	var off := absf(way.angle_to(_flat(game.player.global_position-home)))
 	if off < deg_to_rad((NARROW_SIDE if _place.narrow else ROUND_SIDE)[int(_coming_round)]):

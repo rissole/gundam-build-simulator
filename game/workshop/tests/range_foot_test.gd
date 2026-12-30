@@ -11,6 +11,10 @@ func section(first: int, last: int) -> void:
 	work_on("head_range")
 	latch = game.equipment.get_equipment("range_drive")
 	await frames(4)
+	if first==0:
+		driver.stage_pose("Clear of the hoist lane",Vector3(-9.95,0,-6.25))
+		await frames(4)
+		check_head_lane()
 	if first>0:await supply_bench_pages(first)
 	elif not await hung(build):
 		finish("RANGE")
@@ -156,3 +160,11 @@ func check_board() -> void:
 		var box: AABB = node.global_transform*node.get_aabb()
 		var nearest := centre.clamp(box.position,box.end)
 		expect(nearest.distance_to(centre)>game.stations[station].get_meta("work_radius"),"Target clears every turn")
+
+func check_head_lane() -> void:
+	# The frame now reaches into the former straight run at x = -7.
+	var hoist = game.equipment.get_equipment("floor_hoist")
+	var blocked := []
+	for cm in range(100,801):
+		if hoist._depth(Transform3D(Basis.IDENTITY,Vector3(-7.5,0,cm*.01)))>0:blocked.append(cm)
+	expect(blocked.is_empty(),"Empty hoist clears the finished head at x = -7.5, blocked cm "+str(blocked.slice(0,3)))

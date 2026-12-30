@@ -9,17 +9,23 @@ func run() -> void:
 	trolley = game.equipment.get_equipment("parts_trolley");chest_lift = game.equipment.get_equipment("chest_lift")
 	var foot := "CH-361__001";var page: Dictionary = game.runtime.definition(BASE).manual[0]
 	expect(game.manual_progress.tracked().owner == BASE,"the manual opens at the foot: "+str(game.manual_progress.tracked().owner))
-	if not await load_up([foot],1):finish("CHEST_FOOT_HAND_INPUT");return
-	at_lift = places(foot);await put_in([foot])
-	if not filled(BASE,foot):finish("CHEST_FOOT_HAND_INPUT");return
-	expect(game.assembly_node(BASE).global_transform.basis.y.dot(Vector3.DOWN) > .999,"it lies upside down on the trestles")
-	for sid in page.slots.slice(1):await put(BASE,sid)
+	if test_part("key"):
+		if not await load_up([foot],1):finish("CHEST_FOOT_HAND_INPUT");return
+		at_lift = places(foot);await put_in([foot])
+		if not filled(BASE,foot):finish("CHEST_FOOT_HAND_INPUT");return
+		expect(game.assembly_node(BASE).global_transform.basis.y.dot(Vector3.DOWN) > .999,"it lies upside down on the trestles")
+		for sid in page.slots.slice(1):await put(BASE,sid)
+	else:
+		Staging.fill(game,BASE)
+		await frames(6)
 	expect(page_done(BASE,0) and game.model.milestone(BASE,"ready"),"Foot and key is done")
+	if not test_part("strap") and not test_part("pins"):finish("CHEST_FOOT_HAND_INPUT");return
 	BASE = "chest_base"
 	for sid in game.runtime.definition(BASE).manual.filter(func(row):return row.title in ["Foot on","Neck on","Earth strap"]).reduce(func(all,row):return all+row.slots,[]):
 		if sid in ["chest_foot","chest_neck"]:
 			expect(Stages.new(game)._seated(sid).is_empty(),sid+" is on the chest");await frames(6)
-		elif sid.begins_with("H-08060") or sid in ["CH-374__001","H-10020__CH001","H-10020__CH002"]:await put(BASE,sid)
+		elif test_part("pins") and sid.begins_with("H-08060"):await put(BASE,sid)
+		elif test_part("strap") and sid in ["CH-374__001","H-10020__CH001","H-10020__CH002"]:await put(BASE,sid)
 		else:Staging.fill(game,BASE,[sid]);await frames(4)
 		if not filled(BASE,sid):finish("CHEST_FOOT_HAND_INPUT");return
 	expect(game.model.milestone(BASE,"necked") and game.manual_progress.tracked().owner == BASE and game.manual_placement_guidance.current_objective(game.manual_progress.tracked()).get("slots",[]) == ["CH-194__001"],"the neck is on, and the manual goes on: "+str(game.manual_progress.tracked().owner))

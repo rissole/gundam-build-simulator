@@ -5,7 +5,8 @@ extends "res://tests/kit/leg_engine_bench.gd"
 func run() -> void:
 	await begin()
 	saved_after = "Open and shut"
-	await build_pages("Chamber seal","Retaining ring")
+	await build_pages("Chamber seal" if test_part("seal") else "Open and shut",
+		"Retaining ring" if test_part("knob") else "Chamber")
 	finish("LEG_ENGINE_CHAMBER")
 
 func fitted(open: Array, title: String) -> String:

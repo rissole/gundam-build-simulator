@@ -180,6 +180,10 @@ func run() -> void:
 	var good = {"title":"Bolt the flange","goal":"Fasten the flange","view":"components","slots":["a","b"],"objectives":[{"op":"fit","slots":["a"]},{"op":"fit","slots":["b"]}]}
 	var good_errors = Objectives.errors(manual_of(good),commands)
 	expect(good_errors.is_empty(),"valid page has no objective errors: "+joined(good_errors))
+	for gate in [{"tighten":true},{"landed":"yes"},{"closed":true,"landed":true}]:
+		var bad_gate: Array[String]=[]
+		Objectives._check_proof({"machine":"cup_tools","state":gate},{},commands,"",bad_gate)
+		expect("invalid cup gate" in bad_gate,"reject invalid cup gate "+str(gate))
 	var duplicate = {"title":"Twice","goal":"g","view":"components","slots":["a"],"objectives":[{"op":"fit","slots":["a","a"]}]}
 	expect(not Objectives.errors(manual_of(duplicate),commands).is_empty(),"duplicate slot is rejected")
 	var mismatch = {"title":"Miss","goal":"g","view":"components","slots":["a","b"],"objectives":[{"op":"fit","slots":["a"]}]}

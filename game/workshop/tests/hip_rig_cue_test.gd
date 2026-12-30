@@ -31,10 +31,11 @@ var unglowing: Array = []
 var shelves: Dictionary = {}
 
 func run() -> void:
-	if not await begin("hip_frame"):finish("HIP_RIG_CUE");return
+	if not await begin("hip_frame" if test_part("frame") else "hip_waist"):finish("HIP_RIG_CUE");return
 	hip=game.equipment.get_equipment("hip_rig");supports=game.equipment.get_equipment("module_supports");crane=game.equipment.get_equipment("service_crane")
 	var chapters=JSON.parse_string(FileAccess.get_file_as_string("res://assets/hip-workshop.json")).chapters
 	for chapter in CHAPTERS:
+		if not test_part("frame" if chapter=="hip_frame" else "waist"):continue
 		for step in chapters[chapter]:pages[str(step[0])+":"+str(int(step[1]))]=true
 	var worked: Array=[]
 	var screws: Array=[]
@@ -78,15 +79,21 @@ func run() -> void:
 		else:
 			expect(false,row.title+": no supplied step for "+str(row.raw))
 			break
-	expect(worked==["turn:socket_stand_l","turn:socket_stand_r","slide:out","slide:in","couple:services","lock:yaw","couple:cassette_lower","lock:lean","couple:cassette_upper"],"every hip rig row on the normal path was cued and worked by hand, in order: "+str(worked))
+	var expected: Array=[]
+	if test_part("frame"):expected.append_array(["turn:socket_stand_l","turn:socket_stand_r","slide:out","slide:in","couple:services"])
+	if test_part("waist"):expected.append_array(["lock:yaw","couple:cassette_lower","lock:lean","couple:cassette_upper"])
+	expect(worked==expected,"every hip rig row on the normal path was cued and worked by hand, in order: "+str(worked))
 	# The side skirts' screws come after the legs dock, outside these chapters.
 	var groups: Array=hip.spec.fasten_groups.keys().filter(func(g):return not str(g).contains("side_skirt"))
+	# The socket caps also belong to the later armour pages.
+	if not test_part("waist"):groups=[]
 	expect(screws.size()==groups.size(),"every captive screw row of the hip chapters was cued and a screw fastened by E: %d of %d"%[screws.size(),groups.size()])
 	expect(unglowing.is_empty(),"every hardware row's bins glow before it is supplied (the pickup trip): "+", ".join(unglowing))
 	print("HIP_RIG_CUE shelves lit ",", ".join(shelves.keys()))
-	expect(["pv-505","pv-520","pv-540","pv-541","pv-542-l","pv-542-r","pv-550","pv-551","pv-552-l","pv-552-r","pv-p40120"].all(func(kind):return shelves.has(kind)),"each waist plate and the cartridge pins light their own shelf: "+str(shelves.keys()))
-	expect(supports.rig_built(),"the hip is finished on the rig")
-	await plugs_ride_the_trip()
+	if test_part("waist"):
+		expect(["pv-505","pv-520","pv-540","pv-541","pv-542-l","pv-542-r","pv-550","pv-551","pv-552-l","pv-552-r","pv-p40120"].all(func(kind):return shelves.has(kind)),"each waist plate and the cartridge pins light their own shelf: "+str(shelves.keys()))
+		expect(supports.rig_built(),"the hip is finished on the rig")
+		await plugs_ride_the_trip()
 	finish("HIP_RIG_CUE")
 
 ## The tracked row while it is one of the hip chapters' pages, or {}.

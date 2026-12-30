@@ -912,7 +912,7 @@ func crouch_first(words: String) -> String:
 	if not words in [Refusal.CLOSER,Refusal.UNSEEN] or game.target.is_empty():return words
 	var low: bool = game.get("crouched") == true
 	const Controller = preload("res://scripts/player_controller.gd")
-	var rise: float = (Controller.EYE if low else Controller.CROUCHED_EYE)-game.camera.position.y
+	var rise: float = (Controller.EYE if low else Controller.crouch_eye(game,game.player.global_position))-game.camera.position.y
 	var eye: Vector3 = game.camera.global_position+Vector3.UP*rise
 	if (rise <= 0 if low else rise >= 0) or eye.distance_to(game.target.point) > game.REACH:return words
 	if low and not Controller.room_to_stand(game):return words

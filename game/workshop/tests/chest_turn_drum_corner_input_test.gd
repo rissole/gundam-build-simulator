@@ -18,7 +18,10 @@ func bring(sid: String, _last: bool) -> bool:
 		await push(KEY_D,func():return not said.is_empty() or hoist.global_rotation.y < 0,240)
 	expect(nearest > 0 and nearest < INF,"room behind the handles "+str(nearest))
 	expect(deepest == 0.0,"bar and base clear of the corner "+str(deepest))
-	return said == ["Step back"] and hoist.load_uid == uid and not hoist.seated
+	# A step back is itself blocked. Name what stops the operator on each path.
+	var obstacle := "storage rack" if sid.begins_with("CH-816") else "right pauldron carrier"
+	expect(said == ["Blocked by the "+obstacle],"the obstruction behind the handles: "+str(said))
+	return hoist.speed == 0.0 and hoist.spin == 0.0 and hoist.load_uid == uid and not hoist.seated
 
 func watch() -> void:
 	super()

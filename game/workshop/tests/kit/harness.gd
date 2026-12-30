@@ -10,6 +10,12 @@ static func record(into: Array, ok: bool, label: String) -> void:
 	print("CHECK ","PASS " if ok else "FAIL ",label)
 	if not ok:push_error(label)
 
+## A direct script run still exercises all sections in order.
+func test_part(name: String) -> bool:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--part="):return arg.trim_prefix("--part=")==name
+	return true
+
 func expect(ok: bool, label: String) -> void:
 	record(checks,ok,label)
 
@@ -47,8 +53,6 @@ static func place_load(model: AssemblyModel, uid: String, location: String) -> v
 static func instantiate_workshop(tree: SceneTree, options: Dictionary = {}) -> Node:
 	var workshop = load("res://scenes/workshop.tscn").instantiate()
 	workshop.automated_test = true
-	# The named workshop cases also exercise unreleased Head arms stock.
-	workshop.include_head_arms = true
 	for property in options:workshop.set(property,options[property])
 	tree.root.add_child(workshop)
 	return workshop

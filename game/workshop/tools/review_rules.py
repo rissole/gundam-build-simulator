@@ -445,13 +445,20 @@ def check_stages(source: Source, content: Content) -> list[Finding]:
                                      "page index past the build's manual"))
     # Staged test fixtures start at real stages or recipes.
     inventory = source.text("tools/test_inventory.py") or ""
-    staged = re.search(r"STAGED = (\{.*?\n\})", inventory, re.S)
+    # Read historical revisions without importing code from the branch.
+    sections = {"tools/test_inventory.py": inventory}
+    for module in re.findall(r"^import (cases_\w+) as ", inventory, re.M):
+        path = "tools/" + module + ".py"
+        sections[path] = source.text(path) or ""
     recipes = set(re.findall(r'"(\w+)":\s*"\w+"', re.search(r"const BASES = \{(.*?)\}", source.text(
         "tests/kit/stage_recipes.gd") or "", re.S).group(1))) if source.text("tests/kit/stage_recipes.gd") else set()
-    if staged:
-        for name, stage in ast.literal_eval(staged.group(1)).items():
-            if stage not in stage_ids and stage not in recipes:
-                found.append(Finding("stages", "tools/test_inventory.py", name, stage, "staged at an unknown stage"))
+    for path, text in sections.items():
+        for block in re.findall(r"^STAGED(?:_\w+)? = (\{.*?^\})", text, re.M | re.S):
+            # Each **section.STAGED expansion is checked in its own file.
+            rows = re.sub(r"^ +\*\*\w+\.STAGED\w*,\s*$", "", block, flags=re.M)
+            for name, stage in ast.literal_eval(rows).items():
+                if stage not in stage_ids and stage not in recipes:
+                    found.append(Finding("stages", path, name, stage, "staged at an unknown stage"))
     return found
 
 

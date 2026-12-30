@@ -61,8 +61,6 @@ var active_build: String = ""
 var prepared_flags: Dictionary = {}
 var completed_flags: Dictionary = {}
 var automated_test: bool = false
-var include_head_arms := false
-var withheld_families := {}
 ## The stage this launch started from (--stage or the stage picker), or "" for the
 ## saved or fresh workshop.
 var start_stage: String = ""
@@ -183,8 +181,6 @@ func _ready() -> void:
 ## Loads the scenario and content, then configures the model and runtime.
 func _load_content() -> void:
 	var loaded = Content.load_workshop()
-	if menu_start==null and Stages.stage_flag(Array(OS.get_cmdline_user_args()))=="head_arms":include_head_arms = true
-	if not include_head_arms:withheld_families = Content.withhold_head_arms(loaded)
 	config = loaded.scenario
 	var data: Dictionary = loaded.data
 	leg_content = loaded.content

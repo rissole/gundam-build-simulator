@@ -39,15 +39,16 @@ def head_places():
 # Keep both handed rails and the lips upright. Their planned back-wall
 # slots now hold the head. Divide the unused first long bay in aisle 3.
 RAIL_SLOTS = ["CH-163", "CH-165", None, "CH-166", "CH-164"]
-NOSE_SLOTS = ["CH-172", "CH-173", "CH-171", "CH-174", "CH-175", None]
+NOSE_SLOTS = ["CH-172", "CH-173", "CH-171", "CH-174", "CH-175", "CH-176"]
 DOCK_DRAWERS = {
     42: "CH-162 CH-169 CH-177 CH-178 CH-181 H-12080",
     10: "CH-199-C CH-199-B CH-199-A CH-195 CH-198 CH-198-A CH-198-B CH-198-C CH-198-D CH-198-E",
-    30: "CH-193-E CH-193-C CH-193-B N-10 CH-193-D D-16060 H-10060 CH-156 CH-159 CH-160 CH-161",
+    1: "CH-193-E CH-193-C CH-193-B N-10 CH-193-D D-16060 H-10060 CH-156",
+    38: "CH-159 CH-160 CH-161",
 }
 DOCK_SHOULDER = {8: "CH-194 CH-192 CH-193 CH-193-F CH-191 CH-197 CH-151 R-120",
-                 2: "CH-157 CH-158", 1: "CH-153 CH-170"}
-RELOCATED = {"CH-163","CH-164","CH-165","CH-166","CH-167","CH-168","CH-171","CH-172","CH-173","CH-174","CH-175"} | set(" ".join([*DOCK_DRAWERS.values(), *DOCK_SHOULDER.values(), "CH-154"]).split())
+                 1: "CH-153 CH-170"}
+RELOCATED = {"CH-163","CH-164","CH-165","CH-166","CH-167","CH-168","CH-171","CH-172","CH-173","CH-174","CH-175"} | set(" ".join([*DOCK_DRAWERS.values(), *DOCK_SHOULDER.values(), "CH-154 CH-155 CH-157 CH-158 CH-176"]).split())
 
 
 def plan_with_eye():
@@ -76,23 +77,26 @@ def plan_with_eye():
                 assert row["families"][i] == "OR-240" or row["families"][i] not in {p["part_id"] for p in data()["items"]}
                 row["families"][i] = f
                 numbers.remove(f)
-    assert numbers == {n for _, _, _, n in head_places()} | set(HEAD_BANK) | {"HD-501", "HD-502", "HD-747"}
+    assert numbers == {n for _, _, _, n in head_places()} | set(HEAD_BANK) | {"HD-501", "HD-502", "HD-747", "HD-578-R", "HD-578-L"}
     # The neck now fills the first cabinet and one upright slot. Split the
     # unused double bay opposite into drawers and slots of the same width.
     east = plan["bays"]["east"]
     spare = east[9]
     assert spare["kind"] == "L" and not set(spare["families"]) & {p["part_id"] for p in data()["items"]}
     east[9:10] = [dict(kind=k, z=round(spare["z"] - .8*i, 2), first=0,
-                       families=[None]*len(core_storage.KINDS[k][1])) for i, k in enumerate(("h", "f"))]
+                       families=[None]*len(core_storage.KINDS[k][1])) for i, k in enumerate(("h", "w"))]
     # Dock hardware beside the neck. Keep the head drawers in the middle clear.
     drawers = east[9]["families"]
     for start, numbers in DOCK_DRAWERS.items():
         for index, family in enumerate(numbers.split(), start):
             assert drawers[index] is None
             drawers[index] = family
-    east[10]["families"] = ["CH-167",None,None,None,"CH-168"]
-    rods = plan["bays"]["west"][15]["families"]
-    rods[rods.index(None)] = "CH-154"
+    # Stand the two roof ledges on end. The short chest plate fits
+    # beside the front ribs in the split bay at the back.
+    shelf = east[3]
+    assert shelf["families"][0] == "CH-236"
+    east[10]["families"][9] = "CH-236"
+    east[3:4] = [dict(kind="t", z=round(shelf["z"]-.4*i, 2), first=0, families=[None]) for i in range(2)]
     return plan
 
 
@@ -114,7 +118,7 @@ def bays():
     nut = next(fs for side in out.values() for _,fs in side if "N-24" in fs)
     nut[nut.index("N-24")] = None
     # The gap strips are 780 long and a shelf is open for 750: they stand in the empty tall bay instead.
-    shelf, tall = out["back"][2][1], next(fams for kind, fams in out["east"] if fams == [None])
+    shelf, tall = out["back"][2][1], next(fams for kind, fams in out["east"][5:] if fams == [None])
     shelf[shelf.index("CH-139")], tall[0] = None, "CH-139"
     live = {item["part_id"] for item in data()["items"]}
     for side, column, index, family in head_places():
@@ -147,7 +151,11 @@ def shelved():
     # Undo the lean of the seat back before turning the thin edge across the slot.
     for family in ("CH-715", "CH-735"):
         poses[family] = dict(rotation=[-15, 90, 0], lean=0, rail=None)
-    return poses | core_storage.shelved(head, rows, families)
+    stand = core_storage.shelved(head, rows, families)
+    # The arch foot sets the box depth. At rail height the web sits
+    # 16 mm farther forward, so bring the rubber up to the web.
+    stand["HD-579"]["rail"][1] = -.036
+    return poses | stand
 
 
 @lru_cache(None)
@@ -184,6 +192,10 @@ def shoulder_bays():
     # Spread them across the same two top shelves with empty slots between.
     first, second = rows[-2][1], rows[-1][1]
     assert first[7:] == ["CH-807", "CH-817", "CH-809"] and not any(second)
+    # Keep the lid and end plates on separate lower shelves so an
+    # oblique look at one edge cannot pick the neighbouring plate.
+    assert first[:2] == ["CH-804", "CH-806"]
+    second[1], first[1] = first[1], None
     second[8], second[5] = first[8:]
     first[8:] = [None, None]
     # The head's drawers now occupy the seal's old place. Use a wide bottom drawer.
@@ -198,4 +210,9 @@ def shoulder_bays():
                 rows[column][1][index] = family
     assert rows[0] == ("L", [None, None])
     rows[:1] = [("f", RAIL_SLOTS), ("k", NOSE_SLOTS)]
+    # The head fills the far slots in aisle six. Stand the two arcs,
+    # rods and strips in the footprint of the third long bay.
+    assert rows[3] == ("L", [None, None])
+    rows[3:4] = [("f", ["CH-157", None, "CH-155", None, "CH-158"]),
+                 ("f", ["CH-167", None, "CH-154", None, "CH-168"])]
     return rows

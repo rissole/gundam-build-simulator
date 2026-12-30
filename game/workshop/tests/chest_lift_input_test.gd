@@ -14,13 +14,19 @@ func feet() -> Vector3:return game.player.global_position-lift.global_position
 func run() -> void:
 	if not await start("foot"):finish();return
 	lift = game.equipment.get_equipment("chest_lift");driver = PlayerDriver.new(game)
-	stands_proud()
-	await closed_pit()
-	await ride_down()
-	await lowered_plate()
-	await climb_out()
-	await up_in_two_holds()
-	await cable_runs_out()
+	if test_part("down"):
+		stands_proud()
+		await closed_pit()
+		await ride_down()
+		await lowered_plate()
+	else:
+		lift.height=float(lift.data.head[0]);lift._pose()
+		await in_the_pit()
+		await to_ladder()
+	if test_part("up"):
+		await climb_out()
+		await up_in_two_holds()
+		await cable_runs_out()
 	finish()
 
 ## Buttons and lamps show in front of the case they sit in: they were drawn inside it.

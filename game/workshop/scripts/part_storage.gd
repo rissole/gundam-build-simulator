@@ -61,9 +61,6 @@ func setup() -> void:
 	for unit in hall.units:_unit(unit)
 	for section in hall.sections:_aisle(section)
 	for column in hall.columns:
-		if game.get("withheld_families") and column.section=="chest":
-			column = column.duplicate()
-			column.families = column.families.map(func(f):return null if game.withheld_families.has(f) else f)
 		_column(column)
 	for column in hall.end_bays:_column(column)
 	_hardware_bank(hall.fasteners)

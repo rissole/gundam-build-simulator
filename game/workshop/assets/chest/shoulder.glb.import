@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://chok4xkewemud"
-path="res://.godot/imported/arms.glb-96fe93835d6f8246e9d3e35c6eb8b2a0.scn"
+uid="uid://c7hyp2rpr4l2p"
+path="res://.godot/imported/shoulder.glb-80ea7ea3952038ec943eb5413dbd4129.scn"
 
 [deps]
 
-source_file="res://assets/head/rest/arms.glb"
-dest_files=["res://.godot/imported/arms.glb-96fe93835d6f8246e9d3e35c6eb8b2a0.scn"]
+source_file="res://assets/chest/shoulder.glb"
+dest_files=["res://.godot/imported/shoulder.glb-80ea7ea3952038ec943eb5413dbd4129.scn"]
 
 [params]
 

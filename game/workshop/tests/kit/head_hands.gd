@@ -5,7 +5,7 @@ const Cue = preload("res://tests/kit/cue_walk.gd")
 var machine: Node
 var survey: RefCounted
 
-func section(first: int, end: int, fixture := "") -> void:
+func section(first: int, end: int, fixture := "", split := 0) -> void:
 	started = Time.get_ticks_msec()
 	var base := 22 if first>=22 else 9 if first>=9 else 0
 	var prepared: Node = null
@@ -24,7 +24,17 @@ func section(first: int, end: int, fixture := "") -> void:
 	for index in range(first,end):
 		var page: Dictionary = game.runtime.definition(build).manual[index]
 		print("PAGE ",index+1," ",page.title)
-		for objective in page.objectives:
+		# Split between complete rows so a held sweep or drag stays intact.
+		# Supply the other rows just as the picker does for earlier pages.
+		for i in page.objectives.size():
+			var objective: Dictionary=page.objectives[i]
+			if split and not test_part("first" if i<split else "last"):
+				if objective.op=="fit":Stages.new(game)._fill(build,objective.slots)
+				else:
+					expect(machine.pending()==objective.command,"Supply "+objective.command)
+					machine.work(build,objective.command)
+				await frames(2)
+				continue
 			if objective.op=="operate":
 				if not await stroke(objective.command):return
 			elif not await row_of_parts(objective.slots):return

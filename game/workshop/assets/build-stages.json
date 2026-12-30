@@ -262,6 +262,13 @@
       "you_do": "Build the shoulder joint on the socket stand, fit the motor and try the brake."
     },
     {
+      "id": "chest_cup",
+      "title": "Shoulder cup",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build the cup on the trestles and bolt it to the shoulder joint."
+    },
+    {
       "id": "core_shell",
       "title": "Power core shell",
       "group": "torso",
@@ -634,7 +641,7 @@
       "title": "Head arms",
       "group": "head",
       "modules": ["head"],
-      "you_do": "Try the catches and hang the hoop arms on both sides."
+      "you_do": "Try the catches, hang the arms and lower the top onto the posts."
     },
     {
       "id": "head_range",

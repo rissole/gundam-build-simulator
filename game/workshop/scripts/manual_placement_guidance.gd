@@ -946,7 +946,7 @@ func _from_below(place: Dictionary, marked: bool = false) -> bool:
 	if elsewhere and marked or _below_looks > 0 and (elsewhere or _below_clock-known.looked >= sight_settle_seconds):
 		_below_looks -= 1
 		var sees := func(height: float) -> bool:return game.targeting.can_see.callv(_look_at(place)+[up+Vector3.UP*height])
-		_below[place.key] = {"looked":_below_clock,"spot":up,"so":not sees.call(Controller.EYE) and sees.call(Controller.CROUCHED_EYE)}
+		_below[place.key] = {"looked":_below_clock,"spot":up,"so":not sees.call(Controller.EYE) and sees.call(Controller.crouch_eye(game,up))}
 	elif elsewhere:return false
 	return _below[place.key].so
 
@@ -965,7 +965,7 @@ func _walk_round(place: Dictionary) -> Variant:
 		if feet.z>=-.5 and feet.x<1.6:return Vector3(2.28,0,.3)
 		if absf(feet.x-2.28)<1 and feet.z> -16:return Vector3(2.28,0,-19)
 	var targeting = game.get("targeting")
-	var hoist = game.equipment.get_equipment("floor_hoist")
+	var hoist = game.equipment.get_equipment("floor_hoist") if game.equipment!=null else null
 	if hoist != null and hoist.gripped and not place.is_empty() and place["for"].has("sid") and place["for"].has("owner"):
 		var side: Variant = hoist.come_round(place["for"].owner,place["for"].sid)
 		if side != null:return side

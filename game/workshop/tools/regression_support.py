@@ -31,7 +31,7 @@ SUMMARY_GRACE = 5.0
 CASE_TIMEOUTS = {"arm_delivery_test": 600.0, "orientation_playthrough_test": 420.0, "pitch_desktop_test": 600.0, "pitch_swapped_desktop_test": 600.0,
                  "save_roundtrip_stages_test": 420.0,
                  "hangar_shell_stages_test": 1500.0,  # All 25 stages, booted one after another.
-                 **{name: 360.0 for name in ("stage_sequence_test", "head_closure_test", "head_crane_test",
+                 **{name: 360.0 for name in ("stage_sequence_test", "stage_sequence_later_test", "head_closure_test", "head_crane_test",
                                              "head_preflight_test", "pauldron_delivery_test", "pauldron_preflight_test")}}
 
 
@@ -71,7 +71,18 @@ def discovered_cases() -> dict[str, Case]:
     }
     for name, arguments in launches.items():
         result[name] = Case(["--quit-after", "5", "--", *arguments], "launch")
-    from test_inventory import ARM_LIFTS, CUE_WALKS
+    from test_inventory import ARM_LIFTS, CUE_WALKS, TRIPS, TRIP_GROUPS
+    from test_inventory import SECTIONS
+    for source, parts in SECTIONS.items():
+        original = result[source]
+        for name, part in parts.items():
+            if name != source and name in result:
+                raise ValueError(f"Duplicate case {name}")
+            result[name] = replace(original, arguments=[*original.arguments, "--", "--part=" + part])
+    from review_rules import CHAPTER_STAGES
+    for name, group in TRIPS.items():
+        result[name] = Case(["--script", "tests/kit/trip_clearance.gd", "--", group[0], group[-1],
+                             json.dumps(TRIP_GROUPS), json.dumps(CHAPTER_STAGES)])
     for name, route in ARM_LIFTS.items():
         result[name] = Case(["--script", "tests/kit/arm_lift_sweep.gd", "--", route])
     for name, walk in CUE_WALKS.items():
@@ -133,6 +144,7 @@ FIXTURE_HANDOVERS = {
     "core_shell": FIXTURE_JOB + "_core",
     "booster_bands": FIXTURE_JOB + "_boosters",
     "backpack": FIXTURE_JOB + "_last",
+    "head_frame": FIXTURE_JOB + "_head",
 }
 
 
@@ -451,9 +463,7 @@ def case_seconds() -> dict[str, float]:
 
 
 def shard_of(chosen: list[str], available: dict[str, Case], shard: str, seconds: dict[str, float] | None = None) -> list[str]:
-    """Part INDEX/COUNT of the cases: the longest first, each to the part that
-    then has the least to do, counting the staged saves it must make for it.
-    Every case lands in exactly one part."""
+    """Part INDEX/COUNT of the cases, including the cost of each part's saves."""
     index, count = (int(part) for part in shard.split("/"))
     if not 1 <= index <= count:
         raise ValueError(shard)
@@ -473,14 +483,36 @@ def dealt(chosen: list[str], available: dict[str, Case], count: int, seconds: di
         at = order.index(bases.get(stage, stage))
         return jobs | {name for handover, name in FIXTURE_HANDOVERS.items() if at > order.index(handover)}
 
-    parts: list[tuple[list[str], set[str]]] = [([], set()) for _ in range(count)]
-    load = lambda names, jobs: sum(map(weigh, names)) + sum(map(weigh, jobs))
+    # Deal deeper fixtures first. A shard can run early cases while it
+    # builds its later saves. Keep batches of the same save together.
+    groups: dict[str, list[str]] = {}
     for name in sorted(chosen, key=lambda name: (-weigh(name), name)):
-        needs = setups(available[name].stage)
-        names, jobs = min(parts, key=lambda part: load(part[0] + [name], part[1] | needs))
-        names.append(name)
-        jobs |= needs
-    return [(names, load(names, jobs)) for names, jobs in parts]
+        groups.setdefault(available[name].stage, []).append(name)
+    parts: list[tuple[list[str], set[str], float]] = [([], set(), 0.0) for _ in range(count)]
+    # About three long cases. Use smaller batches for small named runs.
+    batch_size = min(200, sum(map(weigh, chosen)) / count)
+    for stage in sorted(groups, key=lambda stage: -len(setups(stage))):
+        needs = setups(stage)
+        batch = []
+        weight = 0.0
+        for name in groups[stage]:
+            batch.append(name)
+            weight += weigh(name)
+            if name != groups[stage][-1] and stage and weight < batch_size:
+                continue
+            # An unbuilt save can also leave workers waiting. Prefer reuse
+            # when loads are close, but charge the real setup cost only once.
+            setup = [sum(weigh(job) for job in sorted(needs - jobs)) for _, jobs, _ in parts]
+            i = min(range(count), key=lambda j: parts[j][2] + 1.5 * setup[j])
+            names, jobs, load = parts[i]
+            names.extend(batch)
+            parts[i] = names, jobs | needs, load + setup[i] + weight
+            batch = []
+            weight = 0.0
+    # Number shards by the first requested case they contain.
+    rank = {name: i for i, name in enumerate(chosen)}
+    parts.sort(key=lambda part: min(map(rank.get, part[0]), default=len(rank)))
+    return [(names, load) for names, _, load in parts]
 
 
 def main(diagnostic: bool = False) -> int:
@@ -529,7 +561,7 @@ def main(diagnostic: bool = False) -> int:
     started = time.monotonic()
     budget = None if diagnostic else RuntimeBudget(started)
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")
-    expected = expected_seconds(PROJECT / "verification")
+    expected = case_seconds() if args.shard else expected_seconds(PROJECT / "verification")
     output = PROJECT / "verification" / (("diagnostics-" if diagnostic else "regressions-") + stamp)
     output.mkdir(parents=True)
     before = fingerprints()
