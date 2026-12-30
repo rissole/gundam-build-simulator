@@ -260,7 +260,7 @@
       "group": "arms",
       "standalone": true,
       "modules": [],
-      "you_do": "Build the upper bone on the cart and lift it into the mast."
+      "you_do": "Lift the upper bone into the mast and fit three shoulder motors."
     },
     {
       "id": "arm_mast",

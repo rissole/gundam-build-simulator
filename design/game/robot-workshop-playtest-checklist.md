@@ -6484,22 +6484,59 @@ New stage text “Build the upper bone on the cart and lift it into the mast.”
 
 | Manual page | Goal | Judge |
 | --- | --- | --- |
-| STEP 1 OF 19 · Neck | Slide the plate right. Hook the neck and pull down to hoist. Tighten right and press pins down. | Can you find the plate and follow the neck from its hook to the seat? |
-| STEP 2 OF 19 · Rear plate and ribs | Slot the rear plate and ribs down. | Can you distinguish the foot rib from the three matching ribs? |
-| STEP 3 OF 19 · Side plates | Slide the side plates right. Drive the cross pins down. | Can you tell when the next pin is already in hand? |
-| STEP 4 OF 19 · Gland return | Press the return grommet down. | Can you see the return hole before the front closes? |
-| STEP 5 OF 19 · Front plate | Slide the front plate right and tighten the screws. | Can you follow the sequence of screw seats without losing your place? |
-| STEP 6 OF 19 · Plate edges | Turn the cradle wheel clockwise to each lock and tighten the edge screws. | Does each lock make the next face clear? |
-| STEP 7 OF 19 · Foot flange | Slide the flange right, tighten the screws and drive the pins down. | Does the flange look supported when the cradle comes away? |
-| STEP 8 OF 19 · Motor lugs | Hook each lug up and tighten the screws. | Can you tell which way to hook the second corner lug? |
-| STEP 9 OF 19 · Bushes and motor pins | Press the bushes, motor pins and rings down. | Are the rings large enough to aim at? |
-| STEP 10 OF 19 · Ball | Hoist each half over the key and pins. Wind the nut right and fit the pole cap. | Does releasing the jib halfway leave the bowl where you expect? |
-| STEP 11 OF 19 · Lifting lugs | Hook both lifting lugs up and tighten the screws. | Can you see the rear lug from beside the cart? |
-| STEP 12 OF 19 · Bracket ring | Seat the bracket ring to the left and tighten the screws. | Can you follow the screws around the ring? |
-| STEP 13 OF 19 · Pauldron ears | Hook the ears up and bolt each ear on. | Can you reach the second ear without guessing where to stand? |
-| STEP 14 OF 19 · Cap blocks and thread sleeves | Drive the blocks and sleeves down. Tighten the long screws. | Can you distinguish the four sleeve seats? |
-| STEP 15 OF 19 · Junction box | Seat the tub left. Clip the rail, clamps and glands down and wind the nuts right. | Are the five clamps easy to tell apart? |
-| STEP 16 OF 19 · Arm cable | Slide the grommet right. Pull the cable left, park the plug and press the clips down. | After reloading during the pull, can you follow the remaining cable to the plug? |
-| STEP 17 OF 19 · Upper bone | Push the loaded cart to the mast. | Can you find the push bar after the last clip? |
-| STEP 18 OF 19 · Shoulder ball | Pull the jaw handle down to lock the ball. | Is it clear when the ball is seated for locking? |
-| STEP 19 OF 19 · First lift | Pull the mast chain to raise the upper bone. | Does the upright stop feel like a clear end to the chapter? |
+| STEP 1 OF 63 · Neck | Slide the plate right. Hook the neck and pull down to hoist. Tighten right and drive pins down. | Can you find the plate and follow the neck from its hook to the seat? |
+| STEP 2 OF 63 · Rear plate and ribs | Slot the rear plate and ribs down. | Can you distinguish the foot rib from the three matching ribs? |
+| STEP 3 OF 63 · Side plates | Slide the side plates right. Drive the cross pins down. | Can you tell when the next pin is already in hand? |
+| STEP 4 OF 63 · Gland return | Press the return grommet down. | Can you see the return hole before the front closes? |
+| STEP 5 OF 63 · Front plate | Slide the front plate right and tighten the screws. | Can you follow the sequence of screw seats without losing your place? |
+| STEP 6 OF 63 · Plate edges | Turn the cradle wheel clockwise to each lock and tighten the edge screws. | Does each lock make the next face clear? |
+| STEP 7 OF 63 · Foot flange | Slide the flange right, drive both pins down and tighten the screws. | Does the flange look supported when the cradle comes away? |
+| STEP 8 OF 63 · Motor lugs | Hook each lug up and tighten the screws. | Can you tell which way to hook the second corner lug? |
+| STEP 9 OF 63 · Bushes and motor pins | Press the bushes, motor pins and rings down. | Are the rings large enough to aim at? |
+| STEP 10 OF 63 · Ball | Hoist one half. Slide in the key, drive the pins and hoist the other half. Wind the nut right, tighten the screws and fit the pole cap. | Does releasing the jib halfway leave the bowl where you expect? |
+| STEP 11 OF 63 · Lifting lugs | Hook both lifting lugs up and tighten the screws. | Can you see the rear lug from beside the cart? |
+| STEP 12 OF 63 · Bracket ring | Seat the bracket ring to the left and tighten the screws. | Can you follow the screws around the ring? |
+| STEP 13 OF 63 · Pauldron ears | Hook the ears up and bolt each ear on. | Can you reach the second ear without guessing where to stand? |
+| STEP 14 OF 63 · Cap blocks and thread sleeves | Drive the blocks and sleeves down. Tighten the long screws. | Can you distinguish the four sleeve seats? |
+| STEP 15 OF 63 · Junction box | Seat the tub left. Clip the rail, clamps and glands down and wind the nuts right. | Are the five clamps easy to tell apart? |
+| STEP 16 OF 63 · Arm cable | Slide the grommet right. Pull the cable left, park the plug and press the clips down. | After reloading during the pull, can you follow the remaining cable to the plug? |
+| STEP 17 OF 63 · Upper bone | Push the loaded cart to the mast. | Can you find the push bar after the last clip? |
+| STEP 18 OF 63 · Shoulder ball | Pull the jaw handle down to lock the ball. | Is it clear when the ball is seated for locking? |
+| STEP 19 OF 63 · First lift | Pull the mast chain to raise the upper bone. | Is the next move clear when the bone stops upright? |
+
+
+## AL2 · Shoulder motors
+
+Load **Arm bone** (`./play.command -- --stage=arm_bone`), chapter **Arm bone**. The same stage now continues from the first lift through three motors. Input tests cover the loose builds and both swaps. Walking and hand feel still need player judgment.
+
+- Stage description changed from “Build the upper bone on the cart and lift it into the mast.” to “Lift the upper bone into the mast and fit three shoulder motors.”
+- Neck changed from “Slide the plate right. Hook the neck and pull down to hoist. Tighten right and press pins down.” to “Slide the plate right. Hook the neck and pull down to hoist. Tighten right and drive pins down.”
+- Foot flange changed from “Slide the flange right, tighten the screws and drive the pins down.” to “Slide the flange right, drive both pins down and tighten the screws.”
+- Ball changed from “Hoist each half over the key and pins. Wind the nut right and fit the pole cap.” to “Hoist one half. Slide in the key, drive the pins and hoist the other half. Wind the nut right, tighten the screws and fit the pole cap.”
+- New controls use the parts list plus “Shoulder motor”, “Bench plug” and “Finished motor”. New actions here include Flick, Stack, Snap, Connect, Pull, Hang, Unclip, Swing, Turn and Swap. New guard “Fit the block”.
+- **STEP 16 OF 63 · Arm cable** — Were the 33 walks to the aisle reasonable by the end of the bone?
+- Empty cart and Trestles reuse the mast goals. The first motor goals below are new. The other two use the same goals except for the block, rod eye and hanging pages. The rear seat repeats the middle seat wording.
+
+| Manual page | Goal | Judge |
+| --- | --- | --- |
+| STEP 20 OF 63 · Empty cart | Walk the cart back to the bay. | Can you get back behind the bar without losing the cue? |
+| STEP 21 OF 63 · Trestles | Move both trestles to the tool rest. | Can you find both trestle rests? |
+| STEP 22 OF 63 · Bearing block | Press both bearings into the block and snap in the ring. | Can you pick out the thin spring ring? |
+| STEP 23 OF 63 · Lead screw | Wind on the ring nut. Flick the screw right. | Does the screw visibly spin without sliding? |
+| STEP 24 OF 63 · Three twin gears | Press the gears onto the pins. Flick a twin gear right. | Can you see the three gears move together? |
+| STEP 25 OF 63 · Gear plate | Tighten the plate screws through the pillars. | Are the pillar screw seats distinct? |
+| STEP 26 OF 63 · Stator | Slide the six coils onto the stator teeth. | Can you follow the six coil seats? |
+| STEP 27 OF 63 · Rotor | Snap the magnets onto the shaft. Flick the shaft right. | Does the last part of the magnet stroke feel like a snap? |
+| STEP 28 OF 63 · Brake | Stack the brake and tighten the screws. Try the shaft again. | Is the locked shaft obvious after the earlier flick? |
+| STEP 29 OF 63 · Motor tube and fixed eye | Screw in the fixed eye. Slide the ball left and turn it a quarter right. | Is the turn clear when the ball reaches the centre? |
+| STEP 30 OF 63 · Travelling nut and rod | Wind the travelling nut down the screw and fit the rod. | Can you follow the nut down the screw? |
+| STEP 31 OF 63 · Guide tube | Slide the guide tube over the rod. Fit the key and tighten the screws. | Can you see how the key meets the slot? |
+| STEP 32 OF 63 · End switches and lead | Clip in the switches and connect the motor lead. | Can you trace the lead to the plug? |
+| STEP 33 OF 63 · Nose and seals | Press in the seals and tighten the nose screws. | Can you distinguish the two outer seals? |
+| STEP 34 OF 63 · Rod eye, and a first run | Fit the rod eye and ball. Connect the bench plug. Pull the plug to stop the rod. | Does the rod stop where you pull the plug? |
+| STEP 35 OF 63 · 100° motor | Hang the fixed eye. Pull both rings and the pin. Swing the rod eye in and refit the pin and rings. | Can you follow the first pin and both rings while the restraint carries the motor? |
+| STEP 36 OF 63 · Bearing block | Fit the block. Swap the bare block for a finished motor or press in the bearings. | Can you discover the finished motor swap without losing the choice to keep building? |
+| STEP 48 OF 63 · Rod eye | Wind in the rod eye, drive the pin and turn the ball. | Is the change straight from the eye to hanging clear? |
+| STEP 49 OF 63 · 180° motor | Hang the fixed eye. Pull the rings and pin, swing the rod eye in and refit the hardware. | Can you see the middle lug from the floor? |
+| STEP 50 OF 63 · Bearing block | Fit the block. Swap the bare block for a finished motor or press in the bearings. | Is the choice to swap still clear at the last block? |
+| STEP 63 OF 63 · 260° motor | Hang the fixed eye. Pull the rings and pin, swing the rod eye in and refit the hardware. | Does the low step give a clear view of the rear eye? |
