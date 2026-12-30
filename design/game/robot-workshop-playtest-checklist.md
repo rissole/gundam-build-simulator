@@ -7087,6 +7087,9 @@ New stage and chapter **Wrist power**. New picker line “Connect the wrist line
 - **Dock screw** — Lower the heel and pull the folded cart back to the bay.
 
 New tool names include Pump shaft, Fill valves, Wrist drive, Split form and Dock screw. New drag prompts include Bleed, Cycle, Sweep and Vent. No player verdict recorded.
+
+- **Elbow joint** — New refusal “Step back” on Side links and Elbow drums. The floor cue marks the working side outside the approaching load. Automated checks only.
+
 ### AL9 · Palm
 
 Load **Palm** (`./play.command -- --stage=arm_palm`). New text includes the Palm goals in manual-chapters.json, the stage description, parts list names and Hook, Push, Lift, Lower, Slide, Clamp, Tap, Turn, Torque, Snap, Press and Plug.

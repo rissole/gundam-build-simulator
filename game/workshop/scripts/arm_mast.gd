@@ -200,6 +200,7 @@ func action_error(action: String) -> String:
 		if job.book() in ["arm_fingers","arm_grip"] and job.transferring():
 			var reason: String = job.transfer_error()
 			if reason!="":return reason
+		if job is Joint and job.in_way():return "Step back"
 		if job is Oil and job.path_blocked():return "Path blocked"
 		return game.hands.error(equipment_id)
 	if action=="ring":return game.hands.error(equipment_id) if ring!=null else "At stop"

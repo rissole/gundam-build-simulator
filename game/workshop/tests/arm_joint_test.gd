@@ -15,6 +15,7 @@ func position_for_fit() -> void:
 	if p.x<18.3:feet = Vector3(16.68,.04,p.z)
 	if p.x>21:feet = Vector3(23.29+(-1.18 if p.x<23.29 else 1.18),.04,p.z+.13)
 	if p.x>21 and mast.job.book()=="arm_rams" and mast.job.step>=58:feet.z = -4.02
+	if mast.job.book()=="arm_joint" and mast.job.side_lift():feet = mast.job.lift_stand()
 	driver.stage_pose("work",feet)
 	await frames(4)
 

@@ -968,6 +968,7 @@ STAGED |= {name: (walk.split(':')[3:] or walk.split(':'))[0] for name, walk in C
 
 # Both barrel insertion and the slung transfer, split by ram.
 ARM_LIFTS = {
+    "lift_joint": "arm_joint:10,11,25,26,27,28",
     "lift_ram_inner": "arm_rams:5,26",
     "lift_ram_outer": "arm_rams:32,53",
     "lift_wrist_rear": "arm_wrist_rams:5,26",

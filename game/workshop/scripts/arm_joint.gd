@@ -118,21 +118,58 @@ func stock(r: Dictionary) -> Transform3D:
 	if r.has("slot"):at+=Vector3(.10*(r.slot%4),0,.11*floori(r.slot/4.0))
 	return Transform3D(b,at-box.get_center())
 
+# Leave the side of the cart clear for the links and drums. Aim from
+# outside the load, including its approach before the axial stroke.
+func side_lift() -> bool:
+	return held and step>=2 and supported(current())
+
+func lift_stand() -> Vector3:
+	var p: Vector3 = entry().point
+	return Vector3(23.29+signf(p.x-23.29)*1.64,.04,p.z+.13)
+
+func in_way() -> bool:
+	if not side_lift():return false
+	var spot := lift_stand()
+	var feet: Vector3 = mast.game.player.global_position
+	return (feet.x-23.29)*signf(spot.x-23.29)<1.56
+
+func point(marker: Node) -> void:
+	if side_lift() and (in_way() or mast.game.player.global_position.distance_to(lift_stand())>1.5):
+		marker.mark(lift_stand())
+	else:super.point(marker)
+
+func drag(action: String, mouse: Vector2, reset := false) -> void:
+	if not in_way():super.drag(action,mouse,reset)
+
 func motion(r: Dictionary, u: float) -> Transform3D:
 	if supported(r):
 		var a := stock(r)
 		var b := seated(r).translated_local(r.offset)
-		if step<2:
-			var rot := Basis(r.offset.normalized(),-PI/4)
-			b *= Transform3D(rot,r.at-rot*r.at)
-		var cross_end := .25 if step<2 else .7
+		if step>=2:
+			# Face the pilot in front of the cart. Approach inside the
+			# operator's stance, then feed straight along the bore.
+			var start: Vector3 = a*r.at
+			var seat := seated(r)
+			var end: Vector3 = seat*r.at
+			var approach: Vector3 = b*r.at+seat.basis*r.offset.normalized()*.24
+			var travel := smoothstep(0,.70,u)
+			var centre := start.lerp(Vector3(approach.x,2.14,start.z),minf(1,travel/.58))
+			centre.y = lerpf(start.y,2.14,smoothstep(0,.36,travel))
+			centre.z = lerpf(start.z,approach.z,smoothstep(.58,.88,travel))
+			centre.y = lerpf(centre.y,approach.y,smoothstep(.62,.90,travel))
+			centre = centre.lerp(b*r.at,smoothstep(.90,1,travel))
+			centre = centre.lerp(end,smoothstep(.70,1,u))
+			var turn := a.basis.slerp(seat.basis,smoothstep(.15,.55,travel))
+			return Transform3D(turn,centre-turn*r.at)
+		var rot := Basis(r.offset.normalized(),-PI/4)
+		b *= Transform3D(rot,r.at-rot*r.at)
+		var cross_end := .25
 		if u<cross_end:
 			var transit := smoothstep(0,cross_end,u)
 			var centre: Vector3 = (a*r.at).lerp(b*r.at,transit)
 			centre.y += .57*sin(PI*transit)
 			var turn := a.basis.slerp(b.basis,transit)
 			return Transform3D(turn,centre-turn*r.at)
-		if step>=2:return seated(r).translated_local(r.offset*(1-smoothstep(cross_end,1,u)))
 	if ops[step].verb in ["Index","Turn"]:
 		var angle := (PI/4 if step<2 else TAU)*(smoothstep(.25,.4,u)-1 if step<2 else u-1)
 		var rot := Basis(r.offset.normalized(),angle)
