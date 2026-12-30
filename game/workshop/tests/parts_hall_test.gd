@@ -270,6 +270,17 @@ func stock() -> void:
 			if item.kind==kind:copies.append(item.location)
 		expect(copies==["support:head_"+number.replace("-","_")] and not game.bins.has(kind),kind+" starts on its head bench support")
 		hall_kinds.erase(kind)
+	# The bridge has a separate bench support for each copy, even for paired leads.
+	for drawing in [701,702,703,705,723]:
+		var kind := "hd-%d"%drawing
+		var homes := ["support:head_%d_001"%drawing]
+		if drawing!=701:homes.append("support:head_%d_002"%drawing)
+		var copies := []
+		for item in game.model.items.values():
+			if item.kind==kind:copies.append(item.location)
+		copies.sort()
+		expect(copies==homes and not game.bins.has(kind),kind+" starts on its numbered supports")
+		hall_kinds.erase(kind)
 	expect(game.model.items["BP-212__001"].location=="support:plate_rack_2" and not game.bins.has("bp-212"),"and the base plate under it")
 	hall_kinds.erase("bp-212")
 	for beam in ["bp-208","bp-209","bp-231"]:
@@ -542,7 +553,7 @@ func hardware_stock() -> void:
 		if stocked==0 or stocked*piece.x*piece.y*piece.z>room or range(3).any(func(i):return sides[i]>clear[i]):tight.append("%s x%d"%[drawer.family,stocked])
 	for screw in ["h-06016","h-08025"]:
 		var total: int = game.model.count_at(screw,"bin")
-		expect(total==(86+4 if screw=="h-06016" else 71+6),"%s includes both pumps, screw rings, chambers, shoulder motors and the first thrust frame in the shared drawer: %d"%[screw,total])
+		expect(total==(86+4+4 if screw=="h-06016" else 71+6),"%s includes both pumps, screw rings, chambers, shoulder motors, cameras and the first thrust frame in the shared drawer: %d"%[screw,total])
 	var kept: Array = hall.fasteners.drawers.map(func(d):return d.family).filter(func(f):return f!=null)
 	kept.sort()
 	expect(kept==SHARED and SHARED.all(func(f):return column_of(f).is_empty()),"The bank is the one home of the shared fasteners: "+str(kept))

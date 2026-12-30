@@ -21,7 +21,16 @@ func run() -> void:
 	print("CORE_PARTS ","PASS " if passed else "FAIL ",checks.size()," checks")
 	quit(0 if passed else 1)
 
+# The two camera feet stand 600 mm apart. Both use the right camera's exports.
+func camera_copies(doc: Dictionary) -> Array:
+	var copies := []
+	for page in doc.order:
+		if page.has("unit") and int(page.unit[0])==2:copies.append_array(page.slots)
+	return copies
+
 func models() -> void:
+	var second := camera_copies(Core.data(Core.EYE))
+	expect(second.size()==139,"All 139 second camera seats use the other foot")
 	var sources: Dictionary = Core.load_sources()
 	var bare: Array = []
 	var off: Array = []
@@ -79,7 +88,9 @@ func models() -> void:
 			if path == Core.REST and record.family >= "CH-681" and record.family <= "CH-688":continue
 			# The coils' and leads' later copies stand a whole number of 0.32 m steps behind the file's.
 			var pose: Transform3D = Core.model(record.model,path)[record.node].pose
-			if path == Core.EYE:pose.origin.y -= Core.data(path).robot_y
+			if path == Core.EYE:
+				pose.origin.y -= Core.data(path).robot_y
+				if uid in second:pose.origin.x -= .60
 			var gap: Vector3 = sources[uid].transform.origin-pose.origin
 			if record.model == "coil":gap.z -= .32*roundf(gap.z/.32)
 			if gap.length() > SEAT or not sources[uid].transform.basis.is_equal_approx(pose.basis):off.append(uid)
@@ -106,9 +117,7 @@ func head_models(stock: Dictionary) -> void:
 		expect(eye.sources.has(uid) and not eye.items.any(func(item):return item.instance_id==uid),"Borrow a model without duplicating stock for "+uid)
 	var doc: Dictionary = Core.data(Core.HEAD_REST)
 	var wrong := []
-	var second := []
-	for page in doc.order:
-		if page.has("unit") and int(page.unit[0]) == 2:second.append_array(page.slots)
+	var second := camera_copies(doc)
 	for uid in doc.sources:
 		var record: Dictionary = doc.sources[uid]
 		var model: Dictionary = Core.model(record.model,Core.HEAD_REST)[record.node]
