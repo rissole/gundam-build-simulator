@@ -4,6 +4,7 @@ const CENTRE = Vector3(0,-4,-.303)
 const END = 32
 var jaws := []
 var flags := []
+var guides := []
 var harness: MeshInstance3D
 var manifold: MeshInstance3D
 var forks: MeshInstance3D
@@ -42,7 +43,11 @@ func setup(owner_mast: Node) -> void:
 		jaws.append(jaw.commit(self,"Jaw"))
 		var flag := Shape.new()
 		flag.box(Transform3D.IDENTITY,Vector3(.054,.042,.023),"yellow" if side==1 else "steel")
-		flag.rod(Vector3.ZERO,Vector3.DOWN*.145,.006,"slate")
+		flag.rod(Vector3.ZERO,Vector3.DOWN*.164,.006,"slate")
+		var sleeve := Shape.new()
+		sleeve.rod(Vector3(.173*side,0,0),Vector3(.212*side,0,0),.009,"steel")
+		sleeve.rod(Vector3(.212*side,0,0),Vector3(.212*side,.13,0),.011,"gunmetal")
+		guides.append(sleeve.commit(self,"FlagSleeve"))
 		flags.append(flag.commit(self,"OilFlag"))
 	var coupler := Shape.new()
 	# The two ram blocks have front ports. The twist block feeds through
@@ -101,10 +106,12 @@ func jack_pose() -> void:
 	for i in 2:
 		jaws[i].position = BED+Vector3(0,0,-.004+(2*i-1)*(.222+.095*(1-progress(0)+smoothstep(0,.06,progress(places.Pull)))))
 		flags[i].visible = verb()=="Pulse"
+		guides[i].visible = flags[i].visible
 		if verb()=="Pulse":
 			var coil: int = current().index-67
 			var axis: Vector3 = bench()*rows[40+floori(coil*.5)].at
-			flags[i].position = axis+Vector3((2*i-1)*.204,.174,0)
+			guides[i].position = axis
+			flags[i].position = axis+Vector3((2*i-1)*.212,.222,0)
 	harness.visible = (held and verb()=="Pull") or step==places.Pull+1
 	if harness.visible:
 		harness.global_transform = dock
@@ -133,8 +140,7 @@ func follow() -> void:
 			var push := (1-2*(coil%2))*smoothstep(.04,.23,stroke)
 			rows[40+floori(coil*.5)].mesh.global_transform = bench().translated_local(Vector3.RIGHT*.011*push)
 			for i in 2:
-				flags[i].position.y = BED.y+.351+(2*i-1)*push*.061
-				flags[i].position.x = BED.x+(2*i-1)*.204-push*.035
+				flags[i].position.y = guides[i].position.y+.222+(2*i-1)*push*.055
 
 func direction() -> Vector2:
 	if verb()=="Check":return Vector2.LEFT if .25<=stroke and stroke<.75 else Vector2.RIGHT

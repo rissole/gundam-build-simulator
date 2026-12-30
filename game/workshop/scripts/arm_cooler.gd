@@ -100,7 +100,7 @@ func setup(owner_mast: Node) -> void:
 		pads[i].position.y = .752
 	var ways := Shape.new()
 	for z in [-.355,-.046]:
-		ways.box(Transform3D(Basis.IDENTITY,Vector3(0,.662,z+.048)),Vector3(.58,.044,.038),"steel")
+		ways.box(Transform3D(Basis.IDENTITY,Vector3(0,.661,z+.048)),Vector3(.58,.046,.038),"steel")
 		for x in [-.22,.22]:
 			cradle_shape = Shape.new()
 			cradle_shape.box(Transform3D(Basis.IDENTITY,Vector3(x,.694,z+.048)),Vector3(.065,.02,.038),"ochre")
