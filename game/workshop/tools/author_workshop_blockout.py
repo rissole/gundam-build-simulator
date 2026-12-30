@@ -2337,7 +2337,7 @@ def chest_base_tasks(layout, data, park):
             turned["rotations"]["lift"] = [spec["rotation"], spec["rolled"], spec["rolled"]]
         layout["crane"]["tasks"][key] = dict(title=spec["title"],payload="assembly" if assembly else "part",load_uid=spec["load_uid"],owner=spec["owner"],slot=spec["slot"],
             source_support=spec["support"],support="crane_rigging",receiver_equipment=spec.get("receiver","chest_lift"),**(dict(receiver_support=spec.get("receiver_support","chest_lift_bed")) if assembly else {}),
-            secured=dict(milestone=spec["secured"]),endpoint_ids=["magnet_a","magnet_b"][:len(spec["points"])],magnetic_points=spec["points"],rack_contacts=[],sign=False,
+            secured=dict(milestone=spec["secured"]),endpoint_ids=["magnet_a","magnet_b","magnet_c"][:len(spec["points"])],magnetic_points=spec["points"],rack_contacts=[],sign=False,
             console_position=data["crane"]["console"],park_position=list(park),overhead_y=23.0,rig_clearance=1.5,up_y=6.9,
             source_pose=pose(source,spec["rotation"]),receiver_pose=pose(seat,spec["seat_rotation"]),approach=dict(axis=[0,-1,0],distance=straight),
             **plan(source,seat,lift=lift,approach=[[0,r(5.0-seat[1]),0],[0,straight,0],[0,0,0]],**turned))
@@ -2360,7 +2360,7 @@ def chest_base_tasks(layout, data, park):
         # The rider of the header and of the spine foot hangs south of row A, past the backpack's stand, and
         # behind the lowered chest: (east, south) of the load. The first front rib's hangs before the chest, and at the rack
         # between the side beams' end and the rib. The top bands' hangs east of them, clear of the stairs and the knee fork.
-        beside = {"socket_ball":(2.6,0),"socket_rim":(-1.3,-2.0),"socket_saddle":(2.6,0),"socket_crown":(0,-2.6),"header_1":(2.15,2.7),"header_2":(.73,2.7),"spine_foot":(1.55,2.27),"front_rib_1":(-.4,-2.45),
+        beside = {"socket_half_1":(-2.6,0),"socket_half_2":(-2.6,0),"socket_ball":(2.6,0),"socket_rim":(-1.3,-2.0),"socket_saddle":(2.6,0),"socket_crown":(0,-2.6),"header_1":(2.15,2.7),"header_2":(.73,2.7),"spine_foot":(1.55,2.27),"front_rib_1":(-.4,-2.45),
                   "band_rack_r":(2.8,.8),"band_rack_l":(2.8,.8),"band_r":(2.4,-1.6),"band_l":(2.4,-1.6),
                   # South of the trestles. The spoke rider hangs north of A between B and C1.
                   "top_plate":(1.9,2.3),"neck_nest":(0,2.7),"neck_foot":(0,2.3),"neck_on":(0,2.7),"neck_flange":(1.9,2.3),"neck_spoke":(.5,-2.7)}.get(key)
@@ -2372,6 +2372,7 @@ def chest_base_tasks(layout, data, park):
         # Lifted below its middle, a load brings the hook and the platform lower: the deck and its hanger stay off the floor.
         # A beam that lies on its front has its y level, its z up.
         lowest = min(at[2 if spec["rotation"][0] else 1] * (-1 if spec["rotation"][2] else 1) for at in spec["points"].values())
+        if key.startswith("socket_half_"):lowest = .09
         low = lowest-.05 if lowest < 0 else min(.05,lowest+.03)
         if "sling" in spec:low = spec["sling"]-1.5  # its bar and straps, under the hook's own clearance
         # Keep the original drop for the raised rack pickups. The foot turns

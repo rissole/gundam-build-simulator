@@ -101,6 +101,13 @@ class ChestParts(unittest.TestCase):
         self.assertEqual([p["title"] for p in joint["manual"]], [p["title"] for p in design])
         self.assertCountEqual(joint["slots"], ["motor","chest_cup"]+[s for p in design for s in p["slots"]])
         apart.extend(s for s in joint["slots"] if s not in ("motor","chest_cup"))
+        halves = [data["assemblies"]["socket_half_"+str(i+1)] for i in range(2)]
+        rings = [p for p in self.data["order"] if p["sub"]=="sockets" and p["unit"]==[1]][18:19]
+        for i,half in enumerate(halves):
+            want = [u for p in rings for u in p["slots"][i*len(p["slots"])//2:(i+1)*len(p["slots"])//2]]
+            self.assertEqual(list(half["slots"]), want)
+            self.assertEqual([half["root_slot"]]+[s for p in half["manual"] for s in p["slots"]], want)
+            apart.extend(want)
         ball = data["assemblies"]["socket_ball"]
         self.assertEqual(list(ball["slots"]), ["WG-12__001"])
         apart.append(ball["root_slot"])

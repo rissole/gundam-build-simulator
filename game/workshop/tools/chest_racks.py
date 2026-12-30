@@ -302,7 +302,7 @@ def socket_row():
 
 def halves():
     return [place("CH-841","chest_rack_c2","back",[[30.39+i*.78,BED,5.68] for i in range(4)],
-                  LIES,"bearers",bearers=[-.16,.16])]
+                  LIES,"bearers",bearers=[-.16,.16],trips=["socket_half_1","socket_half_2"])]
 
 
 def rows():
