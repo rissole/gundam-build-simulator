@@ -295,7 +295,8 @@ func jack_pose() -> void:
 	bench.state.bridge = RUN*(progress(transfer+2)-progress(transfer+8))
 	bench.state.head = .45 if step<transfer else lerpf(-.626,.35,progress(transfer))-.35*progress(transfer+3)+.45*progress(transfer+7)
 	if transferring() and rigging in [WAITING,SLUNG]:
-		bench.state.head = lerpf(.45,-.626,smoothstep(.45,1,seat))
+		bench.state.open = 1.0
+		bench.state.head = .45
 	bench._pose()
 	wheel.visible = verb()=="Wind"
 	if wheel.visible:

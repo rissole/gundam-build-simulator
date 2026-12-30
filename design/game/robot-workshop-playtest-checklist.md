@@ -7135,3 +7135,11 @@ Automated input reached all four posts with the same hoist and resumed a suspend
 - Fingers (1) “Seat the finished finger, plug the lead and tighten the foot screws.” → “Hook the finger to the floor hoist. Pump, back out and turn. Lower, seat and unhook the finger. Push home, plug the lead and tighten the foot screws.”
 - Fingers (13, 25, 37) “Push the finger home, plug the lead and tighten the foot screws.” → “Hoist the finger to the post. Lower, seat and unhook the finger. Push home, plug the lead and tighten the foot screws.”
 - Thumb and first grip (10) “Open the fingers, lower the thumb and plug the lead. Tighten both free screws before releasing the shoes.” → “Hoist the thumb to the shoes. Lower, seat and unhook the thumb. Lift, open the fingers and lower the thumb into the palm. Plug the lead and tighten both free screws before releasing the shoes.”
+
+## AL15 · Loading the hand bench
+
+New refusals “Pull the bench” and “Back the hoist away”. “Seat” → “Slide” after unhooking. The valve stops at the holder.
+
+- Fingers (1) “Hook the finger to the floor hoist. Pump, back out and turn. Lower, seat and unhook the finger. Push home, plug the lead and tighten the foot screws.” → “Hook the finger. Pump, reverse and turn into the east aisle. Pull the hand bench out. Lower and unhook the finger. Back the hoist away. Slide the finger across and push the bench in. Push home, plug the lead and tighten the foot screws.”
+- Fingers (13, 25, 37) “Hoist the finger to the post. Lower, seat and unhook the finger. Push home, plug the lead and tighten the foot screws.” → “Hoist the finger. Pull the bench out, lower and unhook. Back the hoist away. Slide the finger across and push the bench in. Push home, plug the lead and tighten the foot screws.”
+- Thumb and first grip (10) “Hoist the thumb to the shoes. Lower, seat and unhook the thumb. Lift, open the fingers and lower the thumb into the palm. Plug the lead and tighten both free screws before releasing the shoes.” → “Hoist the thumb. Pull the bench out, lower and unhook. Back the hoist away. Slide the thumb across and push the bench in. Lift, open the fingers and lower the thumb into the palm. Plug the lead and tighten both free screws before releasing the shoes.”

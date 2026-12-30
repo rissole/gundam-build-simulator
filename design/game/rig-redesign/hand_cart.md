@@ -25,7 +25,7 @@ Use mast metres throughout. For arm coordinates e, f, −t, the level [left wris
 
 **The second hand is a mirror image, and nothing changes over.** No box of spare fittings, no hand wheel. Shoes, lift, side arms and front post serve either hand as they stand: [what holds the palm](hand_holders.md). The player pushes the front post and the [finger post](finger_post.md) to the mirrored places, and hangs the thumb on the [lifting head](lifting_head.md)'s other two pilots.
 
-**Fingers and thumb are built on the hall's workbench,** using the small stand and long hold. See [finger](../../arms/parts/finger.md) pages 1 to 11, [thumb](../../arms/parts/thumb.md) pages 1 to 9. Take each finished digit in one strap on the floor hoist. The player guides the suspended load onto the post or shoes, then unhooks before using the fixture.
+**Fingers and thumb are built on the hall's workbench,** using the small stand and long hold. See [finger](../../arms/parts/finger.md) pages 1 to 11, [thumb](../../arms/parts/thumb.md) pages 1 to 9. Take each finished digit in one strap on the floor hoist. Keep the single hook over the centre. With the hoist in the east aisle, pull the bench out 2.30 m. Its holder extends sideways to receive one digit. Lower onto the pads, unhook and back the hoist away. Slide the holder under the side arm, index to the jaws or lifting shoes, then roll the loaded bench in for the existing feed.
 
 ## Equipment and loads
 

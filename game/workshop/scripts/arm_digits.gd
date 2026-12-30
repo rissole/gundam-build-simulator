@@ -120,9 +120,15 @@ func stock_spin(r: Dictionary, frame: Transform3D, u: float, axis: Vector3) -> v
 const Straps = preload("res://scripts/load_straps.gd")
 const PICK = Vector3(21.77,0,2.04)
 const RIGHT_ANGLE = Basis(Vector3.UP,PI/2)
-const DOOR = Vector3(24.65,1.235,.045)
+const BAY = Vector3(25.11,0,2.22)
+var saddle: MeshInstance3D
+var rail: MeshInstance3D
+var stem: MeshInstance3D
+var slide_handle: MeshInstance3D
+var pickup_rest: MeshInstance3D
+var landed := Vector3.ZERO # x, z, yaw when the hook comes off
 var seat := 0.0
-enum { WAITING, SLUNG, LATCHED, FREE }
+enum { WAITING, SLUNG, LOADED, FREE }
 var rigging := WAITING
 var hoist: Node
 var strap := Straps.new()
@@ -137,10 +143,47 @@ func setup(owner_mast: Node) -> void:
 	add_child(strap)
 	strap.setup(mast.game,1)
 	strap.hide()
+	build_holder()
+
+func build_holder() -> void:
+	var pads := Shape.new()
+	# The folded thumb bears on its root and the underside of its tip.
+	# Leave the middle free so the webbing can come off under the load.
+	var rests := [Vector3(-.37,0,0),Vector3(.37,0,0)]
+	if thumb_load():rests = [Vector3(0,0,-.413),Vector3(0,.353,.29)]
+	for offset in rests:
+		var size := Vector3(.29,.032,.092) if thumb_load() else Vector3(.14,.032,.21)
+		pads.box(Transform3D(Basis.IDENTITY,offset+Vector3.DOWN*.016),size,"ochre")
+		var knee: Vector3 = Vector3(0,-.045,offset.z)
+		if offset.y>0:
+			pads.rod(knee,offset+Vector3.DOWN*.032,.024,"steel")
+		else:knee = offset+Vector3.DOWN*.045
+		pads.rod(Vector3.DOWN*.075,knee,.024,"steel")
+	saddle = pads.commit(self,"ReceivingPads")
+	var beam := Shape.new()
+	beam.box(Transform3D.IDENTITY,Vector3(1,.07,.09),"slate")
+	rail = beam.commit(self,"CrossSlide")
+	var post := Shape.new()
+	post.rod(Vector3.ZERO,Vector3.UP,.033,"steel")
+	stem = post.commit(self,"SlideJack")
+	var lever := Shape.new()
+	lever.rod(Vector3.DOWN*.61,Vector3.ZERO,.018,"steel")
+	lever.rod(Vector3.UP*-.07,Vector3.UP*.07,.03,"ochre")
+	lever.rod(Vector3.DOWN*.61,Vector3(-.22,-.61,-.51),.024,"slate")
+	lever.rod(Vector3(-.22,-.61,-.51),Vector3(-.22,-.735,-.51),.035,"slate")
+	slide_handle = lever.commit(self,"SlideLever")
+	Hold.set_hold_handler(slide_handle,_seat_hold)
+	if not thumb_load():
+		var rest := Shape.new()
+		rest.box(Transform3D(Basis.IDENTITY,Vector3(0,.884,.005)),Vector3(.16,.068,.90),"slate")
+		for side in [-1,1]:
+			rest.box(Transform3D(Basis.IDENTITY,Vector3(0,.96575,.37*side)),Vector3(.21,.0955,.11),"ochre")
+		pickup_rest = rest.commit(self,"FingerRest")
+		pickup_rest.global_position = PICK
 
 func transferring() -> bool:return false
 func thumb_load() -> bool:return book()=="arm_grip"
-func attached() -> bool:return rigging in [SLUNG,LATCHED] and transferring()
+func attached() -> bool:return rigging==SLUNG and transferring()
 func mass() -> float:return 138.0 if thumb_load() else 149.0
 func depth() -> float:return .47 if thumb_load() else .70
 func pickup() -> Transform3D:
@@ -151,6 +194,7 @@ func capture() -> Dictionary:
 	if transferring():
 		saved.rigging = rigging
 		saved.seat = seat
+		if rigging==LOADED:saved.landed = [landed.x,landed.y,landed.z]
 	return saved
 
 static func valid_transfer(state: Dictionary, last: int) -> bool:
@@ -162,71 +206,59 @@ static func valid_transfer(state: Dictionary, last: int) -> bool:
 		if s.step not in ([51.0] if s.oil=="arm_grip" else [0.0,53.0,106.0,159.0]):return false
 		if s.held and s.rigging!=FREE:return false
 		if not s.get("seat") is float or not is_finite(s.seat) or s.seat<0 or s.seat>=1:return false
-		if s.rigging!=SLUNG and s.seat!=0:return false
+		if s.rigging!=LOADED and s.seat!=0:return false
+		if s.rigging==LOADED:
+			var v = s.get("landed")
+			if not v is Array or v.size()!=3:return false
+			for a in v:
+				if not a is float or not is_finite(a):return false
+			if absf(v[0]-BAY.x)>.065 or absf(v[1]-BAY.z)>.065 or absf(v[2])>.065:return false
+			s.erase("landed")
 		s.erase("seat")
 		s.erase("rigging")
 	return oil_valid(prior,last)
 
 func restore(data: Dictionary) -> void:
+	landed = vec(data.get("landed",[0,0,0]))
 	seat = data.get("seat",0.0)
 	rigging = int(data.get("rigging",WAITING))
 	super.restore(data)
 
 func hook_target() -> Vector3:
-	if thumb_load():return Vector3(receive.origin.x,receive.origin.y+depth(),.066)
-	return Vector3(23.91,DOOR.y+depth(),DOOR.z)
+	return BAY+Vector3.UP*((.98 if thumb_load() else 1.34)+depth())
 
 func aligned(pose: Transform3D) -> bool:
 	var diff := pose*Vector3(0,0,-hoist.data.reach)-hook_target()
 	return absf(diff.x)<.065 and absf(diff.z)<.065 and absf(pose.basis.get_euler().y)<.065
 
-func carry_height() -> float:return 1.90 if thumb_load() else 2.63
-
-# Pass the post end first. Turn outside the trigger, go under the side
-# arm, line up with the selected row, then draw back onto the four jaws.
-func guide_in(u: float) -> Transform3D:
-	var p := receive.origin
-	if thumb_load():
-		return receive.translated(Vector3.BACK*.091*(1-smoothstep(0,.45,u)))
-	var turn := Basis(Vector3.UP,lerpf(-PI/2,0.0,smoothstep(0,.25,u)))
-	var from := DOOR.lerp(Vector3(DOOR.x,DOOR.y,-.33),smoothstep(.25,.38,u))
-	from.x = lerpf(from.x,p.x,smoothstep(.38,.68,u))
-	from.y = lerpf(from.y,p.y,smoothstep(.68,.85,u))
-	from.z = lerpf(from.z,p.z,smoothstep(.85,1,u))
-	return Transform3D(turn,from)
+func carry_height() -> float:return 2.40 if thumb_load() else 2.63
 
 func load_at(pose: Transform3D, rise := 0.0) -> Transform3D:
-	if rigging==LATCHED:return receive
-	var pos := pose*Vector3(0,hoist.height+rise-depth(),-hoist.data.reach)
-	var at := Transform3D(pose.basis,pos)
-	if aligned(pose):
-		var target := guide_in(seat)
-		if seat>0:return target
-		var weight := smoothstep(0,.15,pos.y-target.origin.y)
-		at.basis = target.basis.slerp(at.basis,weight)
-		at.origin.z = lerpf(target.origin.z,pos.z,weight)
-		at.origin.x = lerpf(target.origin.x,pos.x,weight)
-		at.origin.y = maxf(pos.y,target.origin.y)
-	if not thumb_load() and absf(pos.x-hook_target().x)<.10 and absf(pose.basis.get_euler().y)<.10:
-		if seat==0:
-			var slip := smoothstep(.0,.08,.99-pos.z)
-			var turn := smoothstep(.08,.16,.99-pos.z)
-			var along := smoothstep(.16,.24,.99-pos.z)
-			at.origin.x = lerpf(lerpf(pos.x,24.30,slip),DOOR.x,along)
-			at.basis = Basis(Vector3.UP,lerpf(pose.basis.get_euler().y,-PI/2,turn))
-	return at
+	return pose.translated_local(Vector3(0,hoist.height+rise-depth(),-hoist.data.reach))
+
+func pulling() -> bool:
+	return rigging==SLUNG and aligned(hoist.global_transform) and hoist.height>=carry_height() and bench.state.away<2.3
+
+func rolling() -> bool:
+	return transferring() and (pulling() or (rigging==FREE and bench.state.away>0))
+
+func clear_hook() -> bool:
+	return hoist.hook().z>BAY.z+.85 or hoist.hook().x<22.5
 
 func drop_room() -> float:
-	if aligned(hoist.global_transform):return hoist.height-hook_target().y
+	if aligned(hoist.global_transform) and bench.state.away==2.3:return hoist.height-hook_target().y
+	if bench.state.away>0:return hoist.height-carry_height()
 	return hoist.height-(pickup().origin.y+depth())
 
 func lower_error() -> String:
-	return "" if aligned(hoist.global_transform) else "Align the hook"
+	if not aligned(hoist.global_transform):return "Align the hook"
+	return "" if bench.state.away==2.3 else "Pull the bench"
 
 func hoist_error(action: String) -> String:
-	if rigging==LATCHED:return "Unhook the strap"
-	if seat>0:return "Seat the load"
-	if action=="push" and hoist.height<pickup().origin.y+depth()+.04 and not aligned(hoist.global_transform):return "Raise the hook"
+	if action=="push":
+		if bench.state.away>0:return "Unhook the strap"
+		if hoist.height<carry_height():return "Raise the hook"
+	if action=="lower" and aligned(hoist.global_transform):return lower_error()
 	return ""
 
 func transfer_error() -> String:
@@ -237,36 +269,72 @@ func transfer_error() -> String:
 		if diff.y>depth()+.01:return "Lower the hook"
 		if diff.y<depth()-.07:return "Raise the hook"
 	if rigging==SLUNG:
-		if not aligned(hoist.global_transform):return "Align the hook"
+		var reason := lower_error()
+		if reason!="":return reason
 		if drop_room()>.002:return "Lower the hook"
+	if rigging==LOADED:
+		if not clear_hook():return "Back the hoist away"
+		var feet: Vector3 = mast.game.player.global_position
+		var limit := 3.11 if thumb_load() else 2.78
+		if feet.x>24.15 and feet.z<limit and feet.z>1.12:return "Step back"
 	return ""
 
 func add_load_hulls(hulls: Array, pose: Transform3D, rise: float) -> void:
+	if not attached():return
 	var at := load_at(pose,rise)
 	var size := Vector3(.43,.655,1.11) if thumb_load() else Vector3(1.39,.273,.46)
-	# The bench's broad player guard fills the hollow between its posts.
-	# Only the approaching hook and its load can enter the receiving lane.
-	var hook := pose*Vector3(0,0,-hoist.data.reach)
-	var lane := absf(hook.x-hook_target().x)<.10 and absf(pose.basis.get_euler().y)<.10 and hook.z>hook_target().z-.07 and hook.z<1.12
-	var load := [size,at,at]
-	if lane:
-		for hull in hulls:
-			if hull[1].origin.z<.55 or (hull[0].z>.9 and hull[0].x<.11):hull.append_array([at,bench.body.get_rid()])
-		load.append(bench.body.get_rid())
-	if attached():hulls.append(load)
+	hulls.append([size,at,at])
+
+# Slide under the side arm before indexing to the selected row. The thumb
+# comes up between the pilots before the lifting head closes over it.
+func slide_pose(u: float) -> Transform3D:
+	var start := hook_target()-Vector3.UP*depth()
+	var end := receive.origin+Vector3.BACK*2.3
+	var p := start
+	p.x = lerpf(landed.x,end.x,smoothstep(.07,.55,u))
+	p.z = lerpf(landed.y,1.96,smoothstep(0,.07,u))
+	p.y = lerpf(start.y,end.y,smoothstep(.55,.71,u))
+	if thumb_load():
+		p.z = lerpf(p.z,end.z,smoothstep(.61,.76,u))
+	else:p.z = lerpf(p.z,end.z,smoothstep(.71,.9,u))
+	return Transform3D(Basis(Vector3.UP,landed.z*(1-smoothstep(0,.07,u))),p)
+
+func position_slide(at: Transform3D, lower: float) -> void:
+	var top := at.origin-Vector3.UP*((.3275 if thumb_load() else .1365)+lower)
+	saddle.global_transform = Transform3D(at.basis,top)
+	var root := Vector3(23.2,.49,top.z)
+	var foot := Vector3(top.x,root.y,top.z)
+	rail.global_transform = Transform3D(Basis.from_scale(Vector3(foot.x-root.x,1,1)),(foot+root)*.5)
+	stem.global_transform = Transform3D(Basis.from_scale(Vector3(1,maxf(.01,top.y-.07-root.y),1)),foot)
 
 func pose_load() -> void:
 	if lift_frames.is_empty():return
-	if thumb_load() and rigging==SLUNG:
-		bench.state.head = lerpf(.45,-.626,smoothstep(.45,1,seat))
-		bench._pose()
 	var at := load_at(hoist.global_transform) if attached() else pickup()
+	if rigging==LOADED:
+		at = slide_pose(seat)
+		if thumb_load():
+			bench.state.open = 1-smoothstep(.91,1,seat)
+			bench.state.head = lerpf(.45,-.626,smoothstep(.76,.91,seat))
+			bench._pose()
+	elif rigging==FREE:at = receive.translated(Vector3.BACK*bench.state.away)
 	for piece in lift_frames:piece.node.global_transform = at*piece.pose
+	slide_handle.global_position = Vector3(24.29,1.1,.44+bench.state.away)
+	slide_handle.rotation.y = -.14*seat
+	var out: bool = bench.state.away>1.9 and rigging!=FREE
+	for part in [saddle,rail,stem,slide_handle]:part.visible = out
+	if rigging==LOADED:position_slide(at,.085*smoothstep(.94,1,seat))
+	elif out:
+		var p := hook_target()-Vector3.UP*depth()
+		p.x = lerpf(23.6,p.x,smoothstep(1.9,2.3,bench.state.away))
+		p.z += bench.state.away-2.3
+		position_slide(Transform3D(Basis.IDENTITY,p),0)
+	if not strap.visible:return
 	var across := Vector3.BACK if thumb_load() else Vector3.RIGHT
-	var width := .18 if thumb_load() else .133
-	var high := .31 if thumb_load() else .136
+	var width := .22 if thumb_load() else .14
+	var high := .334 if thumb_load() else .14
+	var low := .009 if thumb_load() else -.14
 	var way := PackedVector3Array()
-	for corner in [Vector2(0,depth()),Vector2(-width,high),Vector2(-width,-high),Vector2(width,-high),Vector2(width,high),Vector2(0,depth())]:
+	for corner in [Vector2(0,depth()),Vector2(-width,high),Vector2(-width,low),Vector2(width,low),Vector2(width,high),Vector2(0,depth())]:
 		way.append(at*(across.cross(Vector3.UP)*corner.x+Vector3.UP*corner.y))
 	if attached():
 		way[0] = hoist.hook()
@@ -280,8 +348,9 @@ func refresh() -> void:
 	lift_frames.clear()
 	lit_control = null
 	super.refresh()
-	strap.visible = transferring() and rigging!=FREE
-	if not strap.visible:return
+	strap.visible = transferring() and rigging in [WAITING,SLUNG]
+	for part in [saddle,rail,stem,slide_handle]:part.hide()
+	if not transferring() or (rigging==FREE and bench.state.away==0):return
 	var kit: Array = rows.slice(0,93) if thumb_load() else fingers[current().side].slice(0,105)
 	var box: AABB = kit[0].mesh.global_transform*kit[0].mesh.get_aabb()
 	for r in kit:box = box.merge(r.mesh.global_transform*r.mesh.get_aabb())
@@ -290,14 +359,16 @@ func refresh() -> void:
 	pose_load()
 	if rigging==SLUNG:
 		var copies := []
-		for piece in lift_frames:copies.append({"node":piece.node,"pose":receive*piece.pose})
+		for piece in lift_frames:copies.append({"node":piece.node,"pose":Transform3D(Basis.IDENTITY,hook_target()-Vector3.UP*depth())*piece.pose})
 		guide.goal.show_parts(copies,book()+str(step)+"sling")
 	update_control()
 
 func update_control() -> void:
 	var active: Node = strap
-	if rigging==SLUNG:
-		if aligned(hoist.global_transform):active = hoist.parts.Knob if drop_room()>.002 else current().mesh
+	if rolling():active = bench.model.parts.Bail
+	elif rigging==LOADED:active = slide_handle if clear_hook() else hoist.parts.Bar
+	elif rigging==SLUNG:
+		if bench.state.away==2.3:active = hoist.parts.Knob if drop_room()>.002 else strap
 		elif hoist.height<carry_height():active = hoist.parts.Handle
 		else:active = hoist.parts.Bar
 	elif rigging==WAITING:
@@ -315,17 +386,33 @@ func update_control() -> void:
 
 func physics() -> void:
 	super.physics()
-	if transferring() and rigging!=FREE:update_control()
+	if not transferring():return
+	if rigging==FREE and bench.state.away==0:
+		if not lift_frames.is_empty():refresh()
+		return
+	if lift_frames.is_empty():refresh()
+	if not attached():pose_load()
+	update_control()
 
 func point(marker: Node) -> void:
+	if rolling():
+		marker.mark(bench.entry_for("bar").point)
+		return
 	if not transferring() or rigging==FREE:
 		super(marker)
 		return
 	if lit_control==hoist.parts.Bar:
 		var goal := pickup().origin if rigging==WAITING else hook_target()
+		if rigging==LOADED:goal += Vector3.BACK*1.0
 		if hoist.gripped:
 			var axle: Vector3 = hoist.to_global(Vector3(0,0,hoist.AXLE))
-			if absf(axle.x-hook_target().x)>.09 and hoist.global_rotation.y>.25:goal = Vector3(hook_target().x,.04,PICK.z)
+			if rigging==SLUNG:
+				if axle.x<23.79:goal = Vector3(23.87,.04,PICK.z)
+				elif axle.x<24.31:goal = Vector3(24.38,.04,2.48)
+				elif axle.x<25.03:goal = Vector3(BAY.x,.04,5.4)
+			elif rigging==WAITING:
+				if axle.x>24.44:goal = Vector3(24.38,.04,2.48)
+				elif axle.z>2.12:goal = Vector3(23.87,.04,PICK.z)
 			marker.mark(goal)
 			return
 		marker.mark(hoist.to_global(hoist.BAR))
@@ -334,7 +421,7 @@ func point(marker: Node) -> void:
 	else:
 		var p: Vector3 = entry().point
 		marker.mark(p)
-		if rigging==SLUNG and transfer_error()=="":
+		if rigging==LOADED and transfer_error()=="":
 			var d := direction_for_seat()
 			var eye: Basis = mast.game.camera.global_basis
 			var along := eye.x*d.x-eye.y*d.y
@@ -343,54 +430,47 @@ func point(marker: Node) -> void:
 			for i in [1,2,3]:arrows.append({"node":guide.head,"pose":Transform3D(way,p+along*i*.075+eye.z*.08)})
 			guide.arrows.show_parts(arrows,book())
 
+func controls() -> Array[Dictionary]:
+	if rolling():return []
+	return super.controls()
+
 func entry() -> Dictionary:
+	if rolling():return bench.entry_for("bar")
 	if not transferring() or rigging==FREE:return super.entry()
-	var at := load_at(hoist.global_transform) if attached() else pickup()
-	var point := at.origin+Vector3.UP*(depth()-.035)
-	if rigging==SLUNG:point = at.origin
-	elif rigging==LATCHED:point = hoist.hook()
-	var extra := {"point":point,"verb":["Hook on","Seat","Unhook"][rigging],
+	var point: Vector3 = hoist.hook() if attached() else pickup().origin+Vector3.UP*(depth()-.035)
+	var extra := {"point":point,"verb":["Hook on","Unhook","Slide"][rigging],
 		"outline":true,"allowed":[bench.body,hoist.body],"allow_body_hit":true}
-	if rigging==SLUNG:
+	if rigging==LOADED:
+		extra.point = slide_handle.global_position
 		extra.merge({"input":"spin","drag_target":self})
-		Hold.set_hold_handler(current().mesh,_seat_hold)
-	elif current().mesh.has_meta("hold_handler"):current().mesh.remove_meta("hold_handler")
+		return mast.control_entry(slide_handle,"fit",label(),.14,extra)
 	return mast.control_entry(current().mesh,"fit",label(),.14,extra)
 
 func _seat_hold(down: bool, _delta: float) -> void:
-	dragging = down and rigging==SLUNG
+	dragging = down and rigging==LOADED
 
-func direction_for_seat() -> Vector2:
-	if thumb_load():return Vector2.UP
-	if seat<.25:return Vector2.RIGHT
-	if seat<.38:return Vector2.UP
-	if seat<.68:return Vector2.LEFT
-	if seat<.85:return Vector2.UP if receive.origin.y>DOOR.y else Vector2.DOWN
-	return Vector2.DOWN
+func direction_for_seat() -> Vector2:return Vector2.LEFT
 
 func drag(action_id: String, mouse: Vector2, reset := false) -> void:
-	if not attached():
+	if rigging!=LOADED:
 		super(action_id,mouse,reset)
 		return
 	if reset or not dragging or transfer_error()!="":return
 	if begin_tick():tick_start = seat
-	var stop_at := 1.0
-	if not thumb_load():
-		for edge in [.25,.38,.68,.85]:
-			if seat<edge:
-				stop_at = edge
-				break
-	seat = clampf(seat+mouse.dot(direction_for_seat())/370,seat,minf(stop_at,tick_start+MAX_TRAVEL))
+	seat = clampf(seat+mouse.dot(direction_for_seat())/370,seat,minf(1,tick_start+MAX_TRAVEL))
 	if seat==1:
 		seat = 0
-		rigging = LATCHED
+		rigging = FREE
 		dragging = false
 		refresh()
 	else:pose_load()
 
 func take() -> void:
 	if transferring() and rigging!=FREE:
-		if rigging==SLUNG:return
+		if rigging==LOADED:return
+		if attached():
+			var p: Vector3 = hoist.hook()
+			landed = Vector3(p.x,p.z,hoist.global_rotation.y)
 		rigging += 1
 		refresh()
 	else:super.take()

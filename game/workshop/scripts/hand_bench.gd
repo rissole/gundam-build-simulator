@@ -135,11 +135,14 @@ func cart_error() -> String:
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if mast.job!=null and mast.job.book() in ["arm_palm","arm_fingers","arm_grip"]:
-		if mast.job.book()=="arm_grip" and mast.job.on_bar():result.append(entry_for("bar"))
+		if _loading() or (mast.job.book()=="arm_grip" and mast.job.on_bar()):result.append(entry_for("bar"))
 		return result
 	if visible:
 		for id in HANDLES:result.append(entry_for(id))
 	return result
+
+func _loading() -> bool:
+	return mast.job!=null and mast.job.book() in ["arm_fingers","arm_grip"] and mast.job.rolling()
 
 func entry_for(id: String) -> Dictionary:
 	var h: Array = HANDLES[id]
@@ -148,6 +151,7 @@ func entry_for(id: String) -> Dictionary:
 		"kit":self,"kit_id":id,"stands":id=="bar","outline":true}
 	if id=="bar" and mast.job!=null and mast.job.book()=="arm_grip" and mast.job.on_bar() and mast.job.step!=mast.job.return_bench:
 		extra.verb = "Pull"
+	if id=="bar" and _loading() and mast.job.pulling():extra.verb = "Pull"
 	if held=="bar" and id=="bar":extra.held_key = "W / S"
 	return control_entry(node,"kit:"+id,h[2],.18 if id=="bar" else .085,extra)
 
@@ -191,7 +195,7 @@ func action_error(action: String) -> String:
 	if held==id:return reason
 	if id=="bar":
 		if not mast.empty and (not mast.cart.parked() or (mast.trip.active() and state.away==2.3 and mast.trip.step in ["raise","in"])):return "Park the cart"
-		var error := _clearance()
+		var error := "" if _loading() else _clearance()
 		if error!="":return error
 		var feet := to_local(game.player.global_position)
 		if feet.x<_half().x+.28 or absf(feet.z)>.96:return "Stand behind bar"

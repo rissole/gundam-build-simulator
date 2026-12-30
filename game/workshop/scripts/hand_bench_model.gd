@@ -113,6 +113,9 @@ func _head(s: Dictionary, held: String) -> void:
 	var angle: float = s.open*PI/2
 	parts.Leg_L.rotation.y = angle
 	parts.Leg_R.rotation.y = -angle
+	# While the cross-slide drives the shoes the manual grip idles on
+	# its hub. Keep it aft so it clears the parked finger post.
+	parts.Grip.rotation.y = angle if s.away>0 else 0.0
 	parts.Trip.rotation.y = -angle
 	shift("Slide",Vector3.FORWARD*.046*(1+tan(angle-PI/4)))
 	shift("Trip_Rollers",Vector3.LEFT*.003*float(s.open not in [0.0,1.0]))
