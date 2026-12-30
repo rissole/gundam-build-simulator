@@ -140,7 +140,7 @@
   {"id": "arm-wrist-rams-eye", "title": "Pivot ball", "stage": "arm_wrist_rams", "job": {"step": 13, "held": true, "stroke": 0.25}, "eye": [25.33, 1.63, -3.46], "look": [24.55, 1.22, -3.13], "fov": 28},
   {"id": "arm-wrist-rams-rear", "title": "Rear ram below the fork", "stage": "arm_wrist_rams", "job": {"step": 26, "held": true, "stroke": 0.79}, "eye": [24.23, 1.63, -1.58], "look": [23.37, 0.74, -2.69], "fov": 62},
   {"id": "arm-wrist-rams-outer", "title": "Outer ram descending", "stage": "arm_wrist_rams", "job": {"step": 56, "held": true, "stroke": 0.74}, "eye": [22.12, 1.63, -1.88], "look": [22.78, 1.48, -2.67], "fov": 56},
-  {"id": "arm-wrist-rams-pins", "title": "Two upper pivots", "stage": "arm_wrist_rams", "job": {"step": 63}, "eye": [22.08, 1.63, -2.13], "look": [23.05, 1.02, -3.01], "fov": 48},
+  {"id": "arm-wrist-rams-pins", "title": "Two upper pivots", "stage": "arm_wrist_rams", "job": {"step": 64}, "eye": [22.08, 1.63, -2.13], "look": [23.05, 1.02, -3.01], "fov": 48},
   {
    "id": "arm-mast",
    "title": "Empty mast from the west aisle",

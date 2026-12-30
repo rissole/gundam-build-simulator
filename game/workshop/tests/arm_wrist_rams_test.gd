@@ -11,7 +11,7 @@ func position_for_fit() -> void:
 	if p.x>25:feet = Vector3(24.81,.04,p.z+.61)
 	if p.x>21 and p.x<=24:feet = Vector3(22.21,.04,p.z+.35)
 	if j.verb()=="Hoist" and j.held:feet = Vector3(22.23,.04,-2.22)
-	if j.step>=63 and (j.held or j.verb()=="Turn"):feet = Vector3(22.45,.04,-2.69)
+	if j.step>=64 and (j.held or j.verb()=="Turn"):feet = Vector3(22.45,.04,-2.69)
 	driver.stage_pose("work",feet)
 	await frames(4)
 
@@ -30,9 +30,13 @@ func let_go() -> void:
 	if j.held and j.verb()=="Pull":
 		var piston: Vector3 = j.rows[1+52*int(j.step>=30)].mesh.global_position
 		expect(is_equal_approx(piston.z-j.BENCH.z,j.extension()),"piston follows rod")
-	if j.step in [60,61,62,63]:
+	if j.held and j.verb()=="Check":
+		var eye := int(j.step==61)
+		expect(j.current().index==21+52*eye,"one cue per eye")
+		expect(not j.current().mesh.global_basis.is_equal_approx(j.hung(eye).basis),"bore still turning")
+	if j.step in [60,61,62,63,64]:
 		for i in 2:
-			expect(j.rigs[i].visible==(j.step<63) and j.supports[i].visible==(j.step<63),"release after both pivots")
+			expect(j.rigs[i].visible==(j.step<64) and j.supports[i].visible==(j.step<64),"release after both pivots")
 			var eye: Vector3 = j.rows[i*52+21].mesh.global_position
 			var socket: Vector3 = j.rows[i*52+46].mesh.global_transform*(Vector3.UP*1.010)
 			expect(eye.distance_to(j.hung(i).origin)<.001 and absf(eye.distance_to(socket)-1.252557)<.001,"pin pitch")
