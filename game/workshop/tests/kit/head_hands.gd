@@ -111,6 +111,8 @@ func stroke(cmd: String) -> bool:
 	return machine.made.has(cmd)
 
 func regrip(cmd: String, action: String) -> bool:
+	game._update_target()
+	expect(game.target.get("action")==action and game.hud.target_panel.visible,"Keep the prompt during "+cmd)
 	var snapshot: Dictionary = game.save.snapshot()
 	var saved: Dictionary = JSON.parse_string(JSON.stringify(snapshot.equipment.head_hoist))
 	expect(saved.amount>0 and saved.amount<1 and game.save._check(snapshot).is_empty(),"Save during "+cmd)

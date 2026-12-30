@@ -320,7 +320,7 @@ func _use_target(shift: bool) -> void:
 		# A wheel turns with the view held: mouse motion goes to it while E is down.
 		if not _held_control.is_empty() and game.target.get("input","")=="spin":
 			game.jump_requested = false
-			_drag = {"controller":game.target.get("drag_target",game.target.controller),"action":game.target.action,"key":KEY_E}
+			_drag = {"controller":game.target.get("drag_target",game.target.controller),"action":game.target.action,"key":KEY_E,"prompt":game.target.duplicate()}
 	else:game.interact(shift)
 	game.hud.quiet_errors = false
 
@@ -370,7 +370,7 @@ func _end_turn() -> void:
 func _capture_drag(controller: Node, action: String, button: int) -> void:
 	_release_interact()
 	game.jump_requested = false
-	_drag = {"controller":controller,"action":action,"button":button}
+	_drag = {"controller":controller,"action":action,"button":button,"prompt":game.target.duplicate()}
 
 func _end_drag() -> void:
 	_drag = {}
