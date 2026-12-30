@@ -539,16 +539,30 @@ func _hold_on_hoist(at: Dictionary, owner: String, sid: String, kind: String, st
 		if place.placements().any(func(goal):return goal.get("sid","")==sid):row(at).place="lit"
 		else:fault(at,state,"with %s on the hook its place %s is not lit: '%s'"%[kind,sid,game.components.placement_error(owner,sid,uid)])
 		_green(at,state,func(target):return target.get("type","")=="component" and target.get("owner","")==owner and target.get("sid","")==sid,game.components.slot_point(owner,sid),kind+" at "+sid)
+		_across(at,owner,sid,uid,state)
 	else:fault(at,state,"the floor hoist has no room beside the place of %s: %s"%[kind,hoist._met])
 	game.model.set_item_location(uid,"bin");hoist.apply(was)
+
+## The same part hanging across: whatever the place asks for then is lit from beside the hoist.
+func _across(at: Dictionary, owner: String, sid: String, uid: String, state: String) -> void:
+	var hoist: Node3D=game.equipment.get_equipment("floor_hoist");var hung: Dictionary=hoist.capture()
+	hung.laid[0].at[3]+=PI/2;hung.turned=wrapf(hung.turned+PI/2,-PI,PI);hoist.apply(hung);hoist._find_place()
+	var eye: Transform3D=game.camera.global_transform
+	for beside in [Vector3(0,1.6,1.1),Vector3(-.85,1.6,-.2),Vector3(.85,1.6,-.2)]:
+		game.camera.global_position=hoist.to_global(beside)
+		var words: String=hoist.away_error(owner,sid)
+		if hoist.next_controls().is_empty():fault(at,state,"with %s hanging across, nothing lights for '%s' from %s: place %s, home %s, offered %s"%[game.model.items[uid].kind,words,beside,hoist._place.get("sid",""),hoist.home_in(),hoist.controls().map(func(entry):return entry.action)])
+	game.camera.global_transform=eye
 
 ## Stands the floor hoist where the part on its hook hangs in line with a connection. False when it can't.
 static func hang_beside(workshop: Node, owner: String, sid: String, uid: String) -> bool:
 	var hoist: Node3D=workshop.equipment.get_equipment("floor_hoist")
 	var home: Transform3D=hoist._home_in(owner,sid,uid);var way: Vector3=hoist._out_of(owner,sid)
 	var at: Vector3=home.origin+way.normalized()*minf(.15,way.length()/2);var level:=absf(way.normalized().y)<.5
+	# From where the hoist stands for it, which for some isn't the end of their way in.
+	var stood: Vector3=hoist._placed(owner,sid,home).stood*Vector3(1,0,1)
 	for turn in 16:
-		var back:=way.normalized().rotated(Vector3.UP,turn*TAU/16) if level else Vector3.BACK.rotated(Vector3.UP,turn*TAU/16)
+		var back:=stood.normalized() if level else Vector3.BACK.rotated(Vector3.UP,turn*TAU/16)
 		var yaw:=atan2(back.x,back.z);var foot: Vector3=at*Vector3(1,0,1)+back*float(hoist.data.reach)
 		hoist.apply({"version":1,"at":[foot.x,foot.z,yaw],"height":clampf(at.y+hoist._reach(uid),hoist.data.hook[0],hoist.data.hook[1]),"load":uid,"seated":false,
 			"turned":wrapf(home.basis.get_euler().y-yaw,-PI,PI),"laid":[{"uid":uid,"at":[at.x,at.y,at.z,home.basis.get_euler().y]}],"holds":[]})

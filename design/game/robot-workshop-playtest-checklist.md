@@ -208,7 +208,7 @@ Load **Booster turnover** (`./play.command -- --stage=booster_turnover`). The ch
 
 The frame comes with the hook, like the steel shoes of the wedge rings, and is gone after the trip. New prompts: “Hold E Turn over” on the button, “Engage the magnets”, “Raise the crane”, “Wait for the frame”, “Turn the chamber over” and “Turn the rings over” for a load landed the wrong way up, “Turn the ring level” for rings the crane can't have yet. New manual rows: “Turn the ring level”, “Turn the chamber over”, “Turn the rings over”. New everywhere: a place that shows only from a crouch says “Crouch” instead of “Can't see from here”, and one that shows only standing says “Stand up”.
 
-Changed on every chamber page: with a part in the hands the cooling jacket, guide vanes, union nuts, valve disc and the rings' pull knob say “Hands full”, and that part's own shelf is lit. Arrowheads show which way the valve disc and the load in the crane's frame turn before you start them. “Raise the crane” is a manual row of its own before the screws, on Chamber rings and on both Wedge ring pages, and the last row of Turn it over. Until the hook is up, the teleporter brings you back to it. Everywhere: the arrow points up at a place that shows only from a crouch, beside the prompt if that is in its way. On the crane's platform the arrowheads on the load stand where you can see them from wherever you stand; the arrow at the screen's edge leads there if you look away from the load.
+Changed on every chamber page: with a part in the hands the cooling jacket, guide vanes, union nuts, valve disc and the rings' pull knob say “Hands full”, and that part's own shelf is lit. Arrowheads show which way the valve disc and the load in the crane's frame turn before you start them. “Raise the crane” is a manual row of its own before the screws, on Chamber rings and on both Wedge ring pages, and the last row of Turn it over. Until the hook is up, the teleporter brings you back to it. Everywhere: the arrow points up at a place that shows only from a crouch, beside the prompt if that is in its way. Near a place that shows neither standing nor crouched, the arrow leaves it and leads over the floor to where it does. On the crane's platform the arrowheads on the load stand where you can see them from wherever you stand; the arrow at the screen's edge leads there if you look away from the load.
 
 Load **Second booster chamber** (`./play.command -- --stage=booster_chamber_second`). The chapter **Second booster chamber** opens at STEP 1 OF 19; the first chamber stands finished. Stage text (new): “Swap in a finished second chamber, or build it.”
 
@@ -219,6 +219,29 @@ Load **Second booster chamber** (`./play.command -- --stage=booster_chamber_seco
 | ☐ STEP 18 OF 19 · Turn it over | Take the crane, turn the chamber over in the air and stand it on its guide vanes. Or swap in a finished chamber. | Only if you built the second chamber by hand: does the swap still make sense to you here? |
 
 Steps 2 to 19 are the second chamber's own pages, the same as the first's. The second flare glows as the stage loads, until you pick up its first piece, and its neck offers “E Swap · Finished chamber”.
+
+Load **Booster axles** (`./play.command -- --stage=booster_axles`). The chapter **Booster axles** opens at STEP 1 OF 5; both chambers stand finished. Stage text (new): “Build the first engine's two axles and its fuel plug.”
+
+| Go to | New goal | Judge |
+|---|---|---|
+| ☐ As the stage loads | (new) The axle block has risen out of the floor in the open hall, with the tall service bed behind it. It comes up by itself once the second chamber is finished, under two lids that slide away. | Coming from the second chamber: did you see it come up, or did you have to look for it? |
+| ☐ STEP 1 OF 5 · Stub axle | Stand the stub axle on the axle block. Press the key into its slot and lower the side plate over both. | You carry the axle from aisle 8 by hand: is the walk all right, or should it lie nearer? |
+| ☐ STEP 2 OF 5 · Axle nut | Lay the thrust ring on the plate and spin the axle nut down on it. Drive its five screws, then lock it. | Hold E and circle the mouse: does the nut feel heavy and swing on by itself? |
+| ☐ STEP 3 OF 5 · Stub axle | Stand the second axle on the block. Swap in a finished one, or fit the key and the side plate. | Do you see the swap offered on the bare axle? |
+| ☐ STEP 5 OF 5 · Fuel plug | Drop the spring, the valve and the seal into the plug body. Screw the seat ring down on them, then press the valve once. | Is it clear that the seat ring has to go down against the spring? |
+
+New names: “Stub axle”, “Axle key”, “Side plate”, “Thrust ring”, “Axle nut”, “Lock plate”, “Screw M8×40”, “Fuel plug body”, “Valve spring”, “Fuel valve”, “Round seal Ø38”, “Seat ring”, “axle block”. New prompts: “Hold E Spin” on the axle nut, “E Swap · Finished axle”. New manual rows: “Spin the axle nut down”, “Screw the seat ring down”, “Press the fuel valve”. New errors: “Spin the axle nut down” for a screw before it, “Finish the first axle” for an early swap, “Finish the axle” for lifting a half-built one, “Step back” while the bed can't come up under you. Stage checks “Clear the axle block”, “Finish the axles on the axle block.”, “Finish the fuel plug on Workbench 4.”
+
+Load **Booster thrust frame** (`./play.command -- --stage=booster_frame`). The chapter **Booster thrust frame** opens at STEP 1 OF 3; both axles stand on their block, the fuel plug hangs on stand G. Stage text (new): “Crane in the joint flange. Fit its two plugs and stand the air way on it.”
+
+| Go to | New goal | Judge |
+|---|---|---|
+| ☐ As the stage loads | (new) Beside the service bed two lids in the floor slide apart and the engine cart comes up between them. | Do you see where the frame will be built before you take the crane? |
+| ☐ STEP 1 OF 3 · Joint flange | (new) Take the crane and lay the joint flange on the engine cart. | A round head goes down into the flange's opening and grips it from inside: can you see that it holds? |
+| ☐ STEP 2 OF 3 · Joint plugs | (new) Set the fuel plug in the small hole and snap the spring ring in over it. Fit the power plug and drive both screws. | Does the spring ring look as if it snaps open in its groove? |
+| ☐ STEP 3 OF 3 · Air way | (new) Lay the round seal in its groove and stand the air way on it. | The frame is built upside down: is that clear by now, or does it puzzle you? |
+
+New names: “Joint flange”, “Thrust frame”, “Spring ring Ø80”, “Power plug”, “Round seal Ø552”, “Air way”, “engine cart”, “plate rack”. New manual row and prompt: “Raise the crane” after the flange. New errors: “Wait for the head” while the crane's head still goes down or grips, “Finish the axles” and “Finish the fuel plug” for the crane taken too early.
 
 New names: “Air swirler”, “Swirler outer ring”, “Swirler inner ring”, “Swirler vane”, “Injector plate”, “Injector”, “Injector cover”, “Igniter”, “Air casing”, “Clamp band half”, “Crossover pipe”, “Round seal Ø37”, “Fuel elbow”, “Hot-gas elbow”, “Igniter lead”, “Mounting ring”, “Guide vane”, “Hot-gas tap”, “Copper ring”, “Union nut”, “Fuel pipe”, “Hot-gas pipe”, “Pressure sensor”, “Main valve”, “Valve body”, “Valve spindle”, “Valve disc”, “Staple”, “Valve actuator”, “Round seal Ø68”. New prompts: “E Tap” on a guide vane, “Hold E Tighten” on a union nut. New manual rows: “Tap in the guide vanes”, “Tighten the union nuts”, “Open the valve disc”. New errors: “Open the valve disc” for a valve held up to the chamber before its disc was opened, “Finish the air swirler” for the swirler lowered in without its vanes, “Air swirler first” for the plate before it, “Hands full” for a Swap with something in the hands that it can't use (chambers, pumps, clamp bands, coils).
 
@@ -709,6 +732,56 @@ Review changes
 - Track beams · new “Angle the hoist between the rear feet for the rear beams.”
 - Send it down · “Lower the lift: the floor over your head becomes the one you stand on.” → “Lower the chest floor into the pit.”
 - New prompts include “Step clear of the chest base.”, “Look for the part on its shelf.”, “Load the part on the parts trolley.”, “Unhook the ….”, “Unhook the … first.” and “Pump the … clear, or unhook it.” (previously “Pump the … off the floor, or unhook it.”)
+
+## Covers and posts — 2026-12-30
+
+The skeleton is closed: 72 pieces on 11 pages. Covers over the leaning ribs and the backpack rails, blocks and pads for the backpack, four lifting posts
+by crane that you screw in yourself, and the column's plates and lids. Not played.
+
+All items: **Load** "Covers and posts" (`./play.command -- --stage=chest_covers`).
+
+- [ ] **Go to** COVERS AND POSTS · STEP 1 OF 11, "Rib covers": it shows as soon as the stage loads. **Judge:** do you see on which side of a rib its cover goes?
+- [ ] **Go to** STEP 5 OF 11, "Upper pads". **Judge:** does an upper pad go onto its key without a fight?
+- [ ] **Go to** STEP 6 OF 11, "First lifting post". **Judge:** once the crane has let go of the post, is it plain that you take hold of it and circle the mouse to screw it in?
+- [ ] **Go to** the same step. **Judge:** five turns by hand for each of the four posts: enough to feel its thread, or too many?
+- [ ] **Go to** STEP 10 OF 11, "Column plates". **Judge:** do you find the way round to the front of the column for its second plate?
+
+New text, to object to in play: stage and chapter "Covers and posts"; every title and goal of its pages in `game/workshop/tools/chest_frame.py`, such as
+"First lifting post", "Crane the first lifting post into its bracket and screw it down. Then secure it from below: washer, nut, split pin."; crane loads
+"First lifting post" to "Fourth lifting post"; the verb "Screw in" on a post; the refusal "Screw in the lifting post" (its washer, too early).
+
+The four lifting posts moved from their shelf at the far end of aisle 6 to chest rack A, behind the band floors, where the crane reaches them. The two upper pads lie in their old bay now, no longer in a drawer: the trolley takes them there.
+
+## Top frame — 2026-12-30
+
+The ribs are joined over your head: 42 pieces on 11 pages. Two band floors go by crane from rib to rib. Two top bands and the front rail are built on the
+floor stands and flown over. Four lifting brackets hang in one strap from the floor hoist and swing in from the side. Not played.
+
+All items: **Load** "Top frame" (`./play.command -- --stage=chest_frame`).
+
+- [ ] **Go to** TOP FRAME · STEP 1 OF 11, "First band floor": it shows as soon as the stage loads. **Judge:** do you find the two band floors, one on the other at the front of chest rack A?
+- [ ] **Go to** STEP 3 OF 11, "First top band". **Judge:** is it plain that both bands lie on the stands at once, side by side?
+- [ ] **Go to** STEP 5 OF 11, "First band on", on the crane. **Judge:** the platform hangs to the east of the chest for both bands now, not before it. Do you see the ribs the band comes down on?
+- [ ] **Go to** STEP 7 OF 11, "Front brackets". **Judge:** does a bracket in its one strap swing in the way you expect when you turn it?
+- [ ] **Go to** STEP 8 OF 11, "Rear brackets". **Judge:** can you get at "Unhook" without searching? It is out of sight from most places behind the chest.
+- [ ] **Go to** STEP 9 OF 11, "Front rail". **Judge:** do you see that the two halves go in from the two ends of the stands?
+
+New text, to object to in play: stage and chapter "Top frame"; every title and goal of its pages in `game/workshop/tools/chest_frame.py`, `chest_bands.py`
+and `chest_rail.py`, such as "Front brackets", "Swing a lifting bracket into each band from the front with the floor hoist, then screw it from below.";
+crane loads "First band floor", "Second band floor", "First top band", "Second top band", "Front rail"; refusals "Finish the top band" and "Finish
+the front rail" (the stands sent down, or the crane, while it is half built), "Crane the band off" (a rail half brought to the stands while a band
+still lies there).
+
+Changed for every load: of two pieces on the trolley's side rack only the upper one is offered to the hook. The floor hoist's front feet may reach a hand's
+width over the edge of the chest's pit, its wheels may not (before, "Go round the pit" came as soon as a toe was over). STEP 6 "Second band on" has the
+row "Fly clear of the chest lift", because the platform would stand where the hoist comes next. The same row is gone from "Beam on top" in "Shoulder
+beam": that page was done before it was ever asked for. The crane offers its trips in the manual's order: after the second
+band floor it goes to the first top band, not to the second.
+
+Changed after the review: a part that hangs across lights itself to be turned, on every page with the floor hoist (before, only its place said "Turn the
+…"). "Take off the …" is new: it names a light part that lies too low over a heavy one on the trolley's side rack, and that part glows. The floor stands,
+the chest lift and the crane wait for a part that is home on the hook ("Unhook the …"): the stands sank away from under a rail half. A bracket's strap
+is longer, so a bracket can be let down on the floor as well.
 
 ## Shoulder beam — 2026-12-30
 
@@ -6739,6 +6812,8 @@ Refusals changed in this stage. “Plug both oil hoses in first.” → “Conne
 ### Power core lid
 
 Load Power core lid (`./play.command -- --stage=core_close`). The door starts locked.
+
+**Look settled.** The user on the finished core's picture, 30 Dec 2026: "looks fucking awesome bro". Change nothing about its shape or colours. The build itself is not played yet.
 
 - [ ] At load, Power core lid · STEP 1 OF 12, “Panel skin and rims”, can you find the near panel on the rack?
 - [ ] Power core lid · STEP 6 OF 12, “First catch”, does flicking the hook make the spring action clear?

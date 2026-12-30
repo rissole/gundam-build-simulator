@@ -178,6 +178,20 @@
       "you_do": "Build the shoulder beam on the floor stands, fly it onto the chest and close the frame round it."
     },
     {
+      "id": "chest_frame",
+      "title": "Top frame",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Join the ribs over your head: two bands from the floor stands, lifting brackets and the front rail."
+    },
+    {
+      "id": "chest_covers",
+      "title": "Covers and posts",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Close ribs, rails and spine, and screw in the four posts the chest will hang from."
+    },
+    {
       "id": "cockpit_seat",
       "title": "Pilot's seat",
       "group": "torso",
@@ -302,6 +316,20 @@
       "group": "torso",
       "modules": ["backpack"],
       "you_do": "Swap in a finished second chamber, or build it."
+    },
+    {
+      "id": "booster_axles",
+      "title": "Booster axles",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Build the first engine's two axles and its fuel plug."
+    },
+    {
+      "id": "booster_frame",
+      "title": "Booster thrust frame",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Crane in the joint flange. Fit its two plugs and stand the air way on it."
     },
     {
       "id": "backpack",

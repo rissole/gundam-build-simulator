@@ -32,8 +32,9 @@ const KNOWN_HIP := ["core pickup","backpack_store seat","head_right pickup",
 ## stage's. The right shin's pickup platform hangs over the left spar's rack,
 ## and the left spar has left it by then (crane_ride_right_leg_test). The right
 ## arm's hangs over the right foot's stand, whose foot is on its leg by then
-## (crane_ride_arm_store_test).
-const OWN_STAGE := ["right_shin","right_arm_store"]
+## (crane_ride_arm_store_test). The engine cart's platform lands where the right
+## upper-leg beam lies until the right leg is built (flange_ride_test).
+const OWN_STAGE := ["right_shin","right_arm_store","flange_1"]
 
 ## Trips whose way down meets something in this world -> why it may, judged
 ## 2026-12-26 in the stage that makes the trip, drawn triangles against drawn
@@ -52,6 +53,7 @@ const WAY_OPEN := {
 	"left_arm":"the gantry stands in the way here; clear where it flies",
 	"right_arm":"the gantry stands in the way here; clear where it flies",
 	"front_plate":"the lower gantry is shut here; its page opens it (leg_armour_gantry_test)",
+	"flange_1":"the right upper-leg beam lies where its platform lands here; clear where it flies (flange_ride_test)",
 	"chest_store":JAWS,"backpack_store":JAWS,"head_baseplate_to_fixture":JAWS,
 	"head_left_to_fixture":JAWS,"head_right_to_fixture":JAWS,"head_top_to_fixture":JAWS,
 }
@@ -64,9 +66,28 @@ func run() -> void:
 	for end in KNOWN_HIP:known[end]=HIP_GALLERIES
 	ends_clear(crane.tasks.keys().filter(func(key):return ride.ridden(key) and key not in OWN_STAGE),"foot",known)
 	ways_clear(crane.tasks.keys().filter(func(key):return ride.ridden(key) and key!="right_arm_store"),"foot",WAY_OPEN.keys())
+	_off_the_racks()
 	for key in ["foot_cradle","right_foot","empty_pallet"]:expect(ride.ridden(key),key+" is ridden")
 	if fill_to_cradle():await ride_route("foot_cradle",NAN,Vector3(-2.0,0,0))
 	finish_as("CRANE_RIDE_CLEARANCE")
+
+## What the crane takes from the chest's open racks comes straight up past everything that lies there in stock, so in any
+## order: only the upper one of a pile goes first.
+func _off_the_racks() -> void:
+	var keep: String=crane.task;var caught: Array[String]=[];var count:=0;var bodies:={}
+	var keys: Array=crane.tasks.keys().filter(func(key):return ride.ridden(key) and str(crane.tasks[key].source_support).begins_with("chest_") and str(crane.tasks[key].source_support).contains("_rack"))
+	for key in keys:crane._select_route(key);bodies[key]=crane.load_body
+	for key in keys:
+		crane._select_route(key);count+=1
+		var from: Transform3D=preload("res://scripts/hangar_layout.gd").authored_pose(crane.tasks[key].source_pose)
+		var own: Array[RID]=[]
+		MotionSweep.collect_rids(bodies[key],own)
+		for other in keys:
+			if other!=key and Vector2(bodies[other].global_position.x-from.origin.x,bodies[other].global_position.z-from.origin.z).length()<.01 and bodies[other].global_position.y>from.origin.y:MotionSweep.collect_rids(bodies[other],own)
+		var hit: Dictionary=EquipmentRegistry.Motion.sweep(crane,[{"shapes":crane.load_geometry().shapes,"linear":true,"margin":-.003}],4,func(p):return from.translated(Vector3.UP*p*1.2),own)
+		if not hit.is_empty():caught.append("%s: %s"%[key,hit.get("collider")])
+	crane._select_route(keep);crane._refresh()
+	expect(count>15 and caught.is_empty(),"%d loads come straight up off the chest's racks past all that lies there: %s"%[count,"; ".join(caught)])
 
 ## The left foot's frame-up steps until C01 is the next pickup.
 func fill_to_cradle() -> bool:

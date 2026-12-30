@@ -11,7 +11,7 @@ func run() -> void:
 	adopt(await boot_workshop("chest_ribs"))
 	trolley = game.equipment.get_equipment("parts_trolley");chest_lift = game.equipment.get_equipment("chest_lift")
 	var manual: Array = game.runtime.definition(BASE).manual
-	for page in range(manual.find_custom(func(row):return row.title == "Rib feet"),manual.size()):
+	for page in range(manual.find_custom(func(row):return row.title == "Rib feet"),manual.find_custom(func(row):return row.title == "Beam on top")):
 		var heavy: Array = manual[page].slots.filter(func(sid):return game.components.mover(BASE,sid) == trolley)
 		if heavy.is_empty():Staging.fill(game,BASE,manual[page].slots);await frames(6);continue
 		for side in [1.0,-1.0]:

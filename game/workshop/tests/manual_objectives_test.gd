@@ -128,6 +128,7 @@ func run() -> void:
 	rig_commands.append_array(supports_script.template_commands(layout.workshop.bulky_fixture.templates.keys()))
 	var commands = {"service_crane":preload("res://scripts/service_crane.gd").MANUAL_COMMANDS,"foot_carrier":preload("res://scripts/foot_carrier.gd").MANUAL_COMMANDS,"module_supports":rig_commands,"leg_rail":preload("res://scripts/indexed_leg_rail.gd").MANUAL_COMMANDS,"captive_controls":preload("res://scripts/captive_controls.gd").lock_commands(lock_ids),"core_guide":preload("res://scripts/core_guide.gd").MANUAL_COMMANDS,"backpack_hinge":preload("res://scripts/backpack_hinge.gd").MANUAL_COMMANDS}
 	commands["workshop_access"] = preload("res://tests/kit/manual_fronts.gd").MANUAL_COMMANDS
+	commands["thread_wind"] = preload("res://scripts/thread_wind.gd").MANUAL_COMMANDS
 	commands["hip_rig"] = preload("res://scripts/hip_rig.gd").command_ids(JSON.parse_string(FileAccess.get_file_as_string("res://assets/hip-workshop.json")).equipment)
 	commands["orientation"] = preload("res://scripts/orientation_room.gd").MANUAL_COMMANDS
 	commands["foot_jig"] = preload("res://scripts/foot_jig.gd").MANUAL_COMMANDS
@@ -137,6 +138,9 @@ func run() -> void:
 	commands["chamber_build"] = preload("res://scripts/chamber_build.gd").LABELS.keys()
 	commands["chamber_valve"] = preload("res://scripts/chamber_valve.gd").LABELS.keys()
 	commands["chamber_frames"] = preload("res://scripts/chamber_frames.gd").LABELS.keys()
+	commands["engine_head"] = preload("res://scripts/engine_head.gd").LABELS.keys()
+	commands["axle_nut"] = preload("res://scripts/axle_nut.gd").LABELS.keys()
+	commands["fuel_plug"] = preload("res://scripts/fuel_plug.gd").LABELS.keys()
 	commands["ring_catch"] = preload("res://scripts/ring_catch.gd").LABELS.keys()
 	commands["pump_drive"] = preload("res://scripts/pump_drive.gd").LABELS.keys()
 	commands["mount_latch"] = preload("res://scripts/mount_latch.gd").LABELS.keys()

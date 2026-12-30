@@ -46,7 +46,8 @@ func run() -> void:
 	expect(picker.preview_title.text==chest.title and picker.do_text.text==chest.you_do,"the preview shows the shared stage text")
 	var listed: Array=JSON.parse_string(FileAccess.get_file_as_string("res://assets/build-stages.json")).stages
 	expect(listed[17].id=="chest" and picker.preview_meta.text=="STAGE 18 OF %d · TORSO"%listed.size(),"the preview places Chest delivery 18th in the full build")
-	expect(listed[21].id=="chest_mounts" and listed[22].id=="chest_ribs" and listed[23].id=="chest_beam" and listed[24].id=="cockpit_seat" and listed[25].id=="cockpit_pedals" and listed[32].id=="booster_bands" and listed[33].id=="booster_pumps" and listed[34].id=="booster_rings" and listed[35].id=="booster_chambers" and listed[36].id=="booster_injectors" and listed[37].id=="booster_casing" and listed[38].id=="booster_pipes" and listed[39].id=="booster_valve" and listed[40].id=="booster_turnover" and listed[41].id=="booster_chamber_second" and listed[42].id=="backpack","Booster bands, pumps, rings and chambers precede Backpack delivery")
+	var order:=["chest_base_floor","chest_mounts","chest_ribs","chest_beam","chest_frame","chest_covers","cockpit_seat","cockpit_pedals","core_shell","core_coils","core_door","core_heart","core_close","core","booster_bands","booster_pumps","booster_rings","booster_chambers","booster_injectors","booster_casing","booster_pipes","booster_valve","booster_turnover","booster_chamber_second","booster_axles","booster_frame","backpack"]
+	expect(listed.slice(20,47).map(func(stage):return stage.id)==order,"the chest, the core and the boosters precede Backpack delivery, in that order: "+str(listed.slice(20,47).map(func(stage):return stage.id)))
 	picker.handle_key(KEY_DOWN);picker.handle_key(KEY_ENTER)
 	expect(game.chosen=="chest_base" and not picker.visible,"arrows move the selection and Enter starts the stage")
 	game.chosen=null;game.save.changed=true;picker.open_picker(false)

@@ -357,12 +357,15 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 				if not m.stored():return "The build missed its shelf"
 			m.work(owner,command)
 			return ""
-		"chamber_frames":
+		"chamber_frames","engine_head":
 			if command in ["away","clear"]:return await _held(stages._equipment("service_crane"),KEY_SPACE,func():return m.manual_proves({"owner":owner,"turned":command}))
 			return await _turned_over(m)
 		"chamber_valve":
 			m.turn(owner,1.0)
 			m.physics(0.0)
+			return ""
+		"fuel_plug","axle_nut":
+			m.work(owner,command)
 			return ""
 		"chamber_build":
 			m.turn(owner,1.0)
@@ -384,6 +387,13 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 			if command.begins_with("wind_"):m._set_turns(owner,command.trim_prefix("wind_"),m.TURNS)
 			else:
 				for lock in m.locked.get(owner,[]):m._set_lock(owner,lock.name,1.0)
+			return ""
+		"thread_wind":
+			for key in m.manual_effect(objective).keys().map(func(state):return str(state).trim_prefix("wound:")):
+				var error: String=game.equipment.control_error(m,"wind:"+key)
+				if not error.is_empty():return error
+				m.supplied(m.places[key].owner,m.places[key].sid)
+			game.model.changed.emit()
 			return ""
 		"line_couplings":
 			# An end at a time: the ones still to join stay lit.

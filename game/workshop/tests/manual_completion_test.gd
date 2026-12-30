@@ -228,9 +228,16 @@ func run() -> void:
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("chamber"):chambers.chambers[owner]={"made":{"turn":true,"drive":true,"tighten":true},"drawn":{},"spec":game.runtime.definition(owner).chamber}
 	machine(preload("res://tests/kit/manual_frames.gd"),"chamber_frames").setup(game,["chamber","clear","rings","level"])
+	machine(preload("res://tests/kit/manual_frames.gd"),"engine_head").setup_head(game,["clear"])
 	var valve=machine(preload("res://scripts/chamber_valve.gd"),"chamber_valve")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("valve"):valve.valves[owner]={"made":{"open":true}}
+	var plug=machine(preload("res://scripts/fuel_plug.gd"),"fuel_plug")
+	for owner in game.model.assemblies:
+		if game.runtime.definition(owner).has("plug"):plug.plugs[owner]={"made":plug.DONE}
+	var nut=machine(preload("res://scripts/axle_nut.gd"),"axle_nut")
+	for owner in game.model.assemblies:
+		if game.runtime.definition(owner).has("axle"):nut.axles[owner]={"made":nut.DONE}
 	var pump=machine(preload("res://scripts/pump_drive.gd"),"pump_drive")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("pump"):pump.pumps[owner]={"made":{"spin":true,"lock":true,"invert":true}}
@@ -257,6 +264,7 @@ func run() -> void:
 			crank.engines[owner]={"made":{"open":true,"shut":true,"throttle":true,"let_go":true,"index":true} if owner=="leg_engine_1" else {}}
 	game.model.assemblies.arm_cassette.location="support:cassette_station"
 	for unit in ["1","2"]:game.model.assemblies["booster_chamber_"+unit].location="support:chamber_bed_over_"+unit
+	game.model.assemblies.booster_engine_1.location="support:engine_cart"
 	game.model.assemblies.right_foot.parent="right_leg"
 	game.model.assemblies.sole_pallet.location="support:pallet_rest"
 	rail.active_assembly="right_leg";rail.engaged=false;rail.travel_z=rail.spec.home_z;rail.tilt_deg=0.0;rail.rise_m=0.0;rail.release=0.0;rail.index_x=rail.spec.lanes.parking

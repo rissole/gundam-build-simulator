@@ -278,6 +278,7 @@ BP-180,Fuel pipe,2,318x98x98,5.26,hand,shelf,own part,chamber
 BP-181,Hot-gas pipe,2,220x149x110,4.61,hand,shelf,own part,chamber
 BP-185,Valve body,2,126x126x88,3.27,hand,shelf,own part,chamber
 BP-202,Side plate,4,505x500x169,44.49,two-hand,shelf,own part,thrust
+BP-203,Stub axle,4,415x300x300,51.26,two-hand,shelf,own part,thrust
 BP-205,Thrust ring,4,296x296x8,2.24,hand,shelf,own part,thrust
 BP-206,Axle nut,4,296x296x41,11.63,two-hand,shelf,own part,thrust
 BP-210,Air way,2,552x552x519,14.23,two-hand,shelf,own part,thrust
@@ -614,7 +615,6 @@ BP-740-L,Swivel lead,1,2136x1010x499,0.0,hand,rack,own part,lines
 BP-740-R,Swivel lead,1,2136x1010x499,0.0,hand,rack,own part,lines
 BP-156,Wedge ring,2,1008x999x183,78.9,crane,crane stand,own part,chamber
 BP-201,Joint flange,2,1380x940x25,62.02,crane,crane stand,own part,thrust
-BP-203,Stub axle,4,415x300x300,51.26,crane,crane stand,own part,thrust
 BP-212,Base plate,2,1280x905x76,69.33,crane,crane stand,own part,thrust
 BP-251,Neck ring,2,910x910x380,73.16,crane,crane stand,own part,bell
 BP-256,Upper ring,2,1112x1112x107,60.81,crane,crane stand,own part,bell

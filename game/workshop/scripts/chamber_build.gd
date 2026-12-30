@@ -5,7 +5,7 @@ extends WorkshopEquipment
 ## the air swirler is put together there; two crossover pipes stand beside it for theirs. The air
 ## casing's band closes as its two screws go in.
 const FinishedCopy = preload("res://scripts/finished_copy.gd")
-const Masks = preload("res://scripts/render_masks.gd")
+const WayArrows = preload("res://scripts/way_arrows.gd")
 const RigTarget = preload("res://scripts/rig_target.gd")
 const NutWind = preload("res://scripts/nut_wind.gd")
 const EquipmentButton = preload("res://scripts/equipment_button.gd")
@@ -81,7 +81,7 @@ func setup(workshop: Node) -> void:
 	ghost.material.set_shader_parameter("dim_alpha",.95)
 	ghost.material.render_priority = 11
 	add_child(ghost)
-	head = arrowhead()
+	head = WayArrows.arrowhead()
 	add_child(head)
 	for id in [FIRST,SECOND]:
 		if not game.model.assemblies.has(id) or not game.runtime.definition(id).has("chamber"):continue
@@ -473,12 +473,11 @@ func _entries(action: String) -> Array[Dictionary]:
 
 func way_controls(way: Array) -> Array[Dictionary]:return _entries(str(way[0]))
 
-## The finished chamber is lit, and arrowed to, while its page's first piece isn't in hand: then that piece's place is.
+## The finished chamber is lit, and arrowed to, until its page's first piece is in hand or its pocket picked: then that piece's place is.
 func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 	if objective.op == "fit":
 		if not _bare():return []
-		var carried: Array = game.model.pockets+[str(game.model.items.get(game.model.held_item(),{}).get("kind",""))]
-		if not _offer() or not _shortage().is_empty() or objective.slots.any(func(sid):return game.model.slot_definition(SECOND,sid).accepts in carried):return []
+		if not _offer() or not _shortage().is_empty() or objective.slots.any(func(sid):return game.model.slot_definition(SECOND,sid).accepts in kinds_in_hand()):return []
 		# The arrow goes to it, not to that piece's shelf, and stays at the neck while the flare is looked over.
 		var offered := _entries("swap:"+SECOND)
 		for entry in offered:entry.merge({"leads":true,"point":_near(game.assembly_node(SECOND),NECK)},true)
