@@ -148,7 +148,7 @@ func request(action: String) -> String:
 	return kit.press(action.trim_prefix("kit:")) if action in ["kit:up","kit:down"] else ""
 
 func hand_payload() -> String:
-	if motor!=null and motor.held:return motor.current().name
+	if motor!=null and motor.held:return "Shoulder motor" if motor.hanging() else motor.current().name
 	if build!=null and build.held:return build.current().name
 	return guide.NAMES[swap] if guide.held else ""
 

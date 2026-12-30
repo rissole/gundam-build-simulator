@@ -26,6 +26,6 @@ func plug_test() -> void:
 	await travel(128,func():return mast.motor.run>=.29)
 	var m = mast.motor
 	expect(m.rows[111].mesh.position.distance_to(m.frame_at().origin)>.28,"rod extends")
-	await travel(240,func():return m.done())
+	await travel(240,func():return m.hanging())
 	pace = 1
-	expect(m.done() and m.rows[111].mesh.transform.is_equal_approx(m.frame_at()),"back home")
+	expect(m.hanging() and m.rows[111].mesh.transform.is_equal_approx(m.frame_at()),"back home")

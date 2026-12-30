@@ -10,7 +10,7 @@ func prepare(n: int) -> void:
 	var state: Dictionary = mast.capture()
 	state.merge({"height":3.0,"closed":true,"phase":1.0,"swap":2,
 		"bone":{"count":165,"turn":4,"held":false,"stroke":0},
-		"motor":{"count":n,"held":false,"stroke":0,"trial":false,"run":0.0,"powered":false}},true)
+		"motor":{"count":n,"held":false,"stroke":0,"trial":false,"run":0.0,"powered":false,"copy":0,"step":0}},true)
 	mast.apply(state)
 	driver.stage_pose("vise",Vector3(18.45,.04,-2.04))
 	await frames(4)
