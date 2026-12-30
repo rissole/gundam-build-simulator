@@ -363,6 +363,13 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 			else:
 				for lock in m.locked.get(owner,[]):m._set_lock(owner,lock.name,1.0)
 			return ""
+		"thread_wind":
+			for key in m.manual_effect(objective).keys().map(func(state):return str(state).trim_prefix("wound:")):
+				var error: String=game.equipment.control_error(m,"wind:"+key)
+				if not error.is_empty():return error
+				m.supplied(m.places[key].owner,m.places[key].sid)
+			game.model.changed.emit()
+			return ""
 		"line_couplings":
 			# An end at a time: the ones still to join stay lit.
 			var ends: Array=m.manual_control_actions(objective)
