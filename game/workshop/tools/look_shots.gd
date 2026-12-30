@@ -159,11 +159,11 @@ static func set_mast(workshop: Node, place: Dictionary) -> void:
 		if place.stage=="arm_elbow" and state.job.step<=mast.Elbow.RETURN:state.travel = mast.Cart.END
 	mast.apply(state)
 	var bench = workshop.equipment.get_equipment("hand_bench")
-	if place.stage=="arm_grip" and mast.job.on_glove():
+	if place.get("stage","")=="arm_grip" and mast.job.on_glove():
 		var parked: Dictionary = bench.capture()
 		parked.away = 2.3
 		bench.apply(parked)
-	if place.stage in ["arm_palm","arm_fingers","arm_grip"]:return
+	if place.get("stage","") in ["arm_palm","arm_fingers","arm_grip"]:return
 	var setup: Dictionary = bench.HOME.duplicate()
 	setup.away = float(place.get("bench_away",2.3))
 	bench.apply(setup)
