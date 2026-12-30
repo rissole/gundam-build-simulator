@@ -201,6 +201,10 @@ func work_to(place: Dictionary, stage: String) -> String:
 	var at: Dictionary = _walk.current()
 	if at.is_empty() or _walk._number(at) != number or int(at.index) < row:
 		return "%s: the work stopped at %s, not at objective %d of \"%s\". %s" % [place.id,_walk.label(at) if not at.is_empty() else "the end",row,place.page,_walk.faults]
+	if place.has("magnet"):
+		var controls := game.equipment.get_equipment("core_controls") as Node
+		controls.lean.restore(int(place.magnet))
+		controls._draw()
 	if place.has("finger_amount"):
 		var finger: Node = game.equipment.get_equipment("finger_drive")
 		finger.amount = float(place.finger_amount)

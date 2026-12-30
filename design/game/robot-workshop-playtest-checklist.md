@@ -57,7 +57,7 @@ About 30 minutes in the browser, new player, trackpad, to roughly halfway throug
   Playtest:
   1. **Orientation** (`./play.command -- --stage=orientation`), chapter Orientation, STEP 2 OF 3, "Build the drive cog". With the hub on its stand, turn the cog with R. Does it go the way your hand does?
   2. **Left-leg construction** (`./play.command -- --stage=left_leg_build`), STEP 32 OF 58, "Eye bearings". Is rolling the long cylinder with R clear?
-  3. **Power core coils** (`./play.command -- --stage=core_coils`), STEP 3 OF 41, "Inner layer". Does the winding crank feel as good as the dial did?
+  3. **Power core coils** (`./play.command -- --stage=core_coils`), STEP 3 OF 45, "Inner layer". Does the winding crank feel as good as the dial did?
 - [ ] **PT8 Error messages of two or three words, impossible to miss.** Decided (user, 2026-12-29): two words are fine when clear, in human language. An agent audits and rewrites them all. Also a stronger look and a small shake on a refused click; its look goes on a visual page. Rule updated in `AGENTS.md`.
   - **Words done, not played yet** (shared words: [error-words.md](error-words.md)). 661 texts were audited; errors keep to five words, most have two or three. Old → new, by situation:
     - full hands: "Set down the ‹part› first.", "Both hands are occupied. Set down the carried component first." → "Hands full"
@@ -786,20 +786,139 @@ test stud is caught but not lifted: "Lift the mount". Unfinished work a bench ke
 ("Finish the mount", "Wind the inner layer") instead of "Unfinished" and an "E Carry" that was then refused. "Cable clip first" with that very clip in the hands is "Wrong place", on every build. A Swap that can't be finished puts all back
 and says what is missing ("M8 × 25 screw missing"). Open for you: the finished mounts are carried 26 to 28 m from the stand to the chest, four times.
 
+## Power core heart — 2026-12-30
+
+Load **Power core heart** (`./play.command -- --stage=core_heart`). Player feedback remains open.
+
+- [ ] Go to Power core heart · STEP 8 OF 21, “Glass tube”. Can you tell where the front seal goes once the glass is in place?
+- [ ] Go to Power core heart · STEP 18 OF 21, “First glow”. Can you see the first light through the glass when the cartridge turns?
+- [ ] Go to Power core heart · STEP 19 OF 21, “Push the heart”. Can you feel each of the three magnetic stops?
+- [ ] Go to Power core heart · STEP 20 OF 21, “Swing the door”. Does the glow still light the inside as the door swings shut?
+- [ ] Go to Power core heart · STEP 21 OF 21, “Throw the lever”. Can you tell when the bolts lock?
+
+New stage and chapter “Power core heart”. New prompts include “Heart bar”, “Lean”, “Push the arc tube”, “Slide the glass”, “Turn the cartridge”, “Swing the door” and “Throw the lever”. New refusals include “Turn the starter cartridge”, “Push the heart home” and “Shut the door”.
+
+New pages and goals in order
+
+1. **Rear drum** Bolt the copper carrier to the three lugs.
+2. **Rear electrode** Seat the electrode and capsule, then press the graphite ring home.
+3. **Three posts** Spin the three posts into the hub.
+4. **Rings and spacers** Slide three spacers between each ring and the getter.
+5. **Spring the stack** Fit the plate and springs. Tighten each nut to the shoulder.
+6. **Arc tube** Push the arc tube through the rings to the rear electrode.
+7. **Front electrode** Press the electrode into the ring and clip the sleeves onto the posts.
+8. **Glass tube** Fit the seal and walk the glass tube home. Fit the front seal and head.
+9. **Tie bars** Hook the bars into the drum and tighten the screws in opposite pairs.
+10. **Hoops** Snap the hoops over the bars and fasten each hoop.
+11. **Rear glass** Press the seal and glass into the drum. Turn the retaining ring home.
+12. **Feed-through** Seat the seal and bolt the ceramic feed-through to the head.
+13. **Starter socket** Press the socket onto the spring and squeeze the ring into the groove.
+14. **Grab bar** Push the grab bar into the rear drum and tighten the four screws.
+15. **Front sleeve** Thread the pillars into the head and push the sleeve home.
+16. **Gas flask** Spin the flask into the head beside the socket.
+17. **Ring contact** Screw the face onto the pillars and press the contact into the groove.
+18. **First glow** Push the starter cartridge in and turn clockwise a quarter turn.
+19. **Push the heart** Set the heart in the bore. Hold the grab bar and lean forward through three coils.
+20. **Swing the door** Shove the heavy door shut by the grab bar.
+21. **Throw the lever** Pull the lever down until the eight bolts snap home.
+
+## Power core door — 2026-12-30
+
+Load **Power core door** (`./play.command -- --stage=core_door`). Player feedback remains open.
+
+- [ ] Go to Power core door · STEP 1 OF 64, “Hinge barrels”. Can you pick the barrel off the upper deck when the stage opens?
+- [ ] Go to Power core door · STEP 9 OF 64, “Plate and rim”. Does the cue show which pieces to move to clear the long hold?
+- [ ] Go to Power core door · STEP 18 OF 64, “First latch”. Can you tell how the first latch sits in its gap?
+- [ ] Go to Power core door · STEP 57 OF 64, “Window frames”. Can you see which two frames each screw holds?
+- [ ] Go to Power core door · STEP 63 OF 64, “Bench test”. Can you feel the lever pass the point where the spring takes over?
+- [ ] Go to Power core door · STEP 64 OF 64, “Hang the door”. Can you see both barrels meet the ring as you push?
+
+New stage text reads “Build the pressure door, test the eight bolts and hang the door on the ring.”
+New controls and prompts include “Heavy door”, “Door lever”, “Tighten”, “Turn”, “Slide”, “Tap”, “Press”, “Seat the seal”, “Pinch”, “Squeeze”, “Bend the tab”, “Push the door”, “Haul the lever”, “Lift the lever”, “Test the door lever”, “Check the manual” and “Hang the door”. The smaller builds use the existing parts list names.
+
+New manual text, listed once per different page.
+
+- **Hinge barrels** — Load the spring and pins, screw in the studs and pinch the pins together.
+- **Rim dowels** — Tap both dowels into the rim block.
+- **Plate and rim** — Press the six rim blocks onto the plate.
+- **Grab bar** — Bolt the grab bar into the block and tap in the dowels.
+- **Grab block** — Press the grab block onto the free edge.
+- **Hinge side** — Bolt both barrels into the hinge block and tap in the dowels.
+- **Hinge block** — Press the hinge block onto the opposite edge.
+- **Latch guide** — Press the bush into the latch guide.
+- **Cam follower** — Spin the follower into the tail.
+- **Bolt and spring** — Slide in the bolt and spring. Squeeze the tail against the spring.
+- **Latch dowel** — Tap the dowel below the foot.
+- **First latch** — Seat the first latch and tighten both screws.
+- **Round the clock** — Seat the other seven latches and tighten their screws.
+- **Shaft key** — Press the key into the shaft.
+- **Lever shaft** — Press in the bush and slide the shaft through.
+- **Slotted disc** — Fit the disc over the rollers and squeeze the ring onto the shaft.
+- **Rim screws** — Turn the door over and tighten the ten rim screws.
+- **First window** — Press the panes and gasket into the recess and seat the frame.
+- **Spring strut** — Slide the spring and rod into the tube.
+- **Snatch springs** — Secure the crank, fit the dowels and squeeze both struts onto the pins.
+- **Glass and gaskets** — Press seven more pairs of panes around their gaskets.
+- **Window frames** — Seat seven frames and tighten the eight shared screws.
+- **Two rubbers** — Run a thumb around each seal.
+- **Front cover** — Lower the cover over the dowels and tighten the four screws.
+- **Lever arm** — Slide the arm into the boss and tighten both long screws.
+- **Grip** — Slide the sleeve and five rings onto the arm. Turn the collar home.
+- **Lever on** — Turn the door back. Fit the lever, washer and nut, then bend the tab.
+- **Bench test** — Haul the lever down, then lift the lever back up.
+- **Hang the door** — Push the open door into the hinge pockets on the rear ring.
+
 ## Power core shell — 2026-12-26
 
 New refusal on 27 December at the crane before the shell is complete — “Finish the core shell first.” This applies to forward pickup only. A core already on the magnets can still return. Older saves with the core delivered first move the shell to its stand intact.
 
-A new stage: the first half of the power core's shell, built by hand on the heavy module rig. Tests with real keys and mouse are green and pictures inspected; not played.
+The original three steps had input checks and pictures. The chapter now continues through the front contact. Player feedback is still open.
 
 All items: **Load** "Power core shell" (`./play.command -- --stage=core_shell`).
 
-- [ ] **Go to** POWER CORE SHELL · STEP 1 OF 3, "Keel rails": press INSERT, fetch both rails and set them on the rig. **Judge:** did you find where each rail goes without help?
-- [ ] **Go to** STEP 2 OF 3, "Bottom skin": lay the skin and bolt it down. **Judge:** does laying the curved skin feel like handling a big heavy sheet?
-- [ ] **Go to** STEP 3 OF 3, "End rims": stand both rims and close the rim cramps. **Judge:** are the cramps fun or fiddly?
+- [ ] **Go to** POWER CORE SHELL · STEP 1 OF 30, "Keel rails": press INSERT, fetch both rails and set them on the rig. **Judge:** did you find where each rail goes without help?
+- [ ] **Go to** STEP 2 OF 30, "Bottom skin": lay the skin and bolt it down. **Judge:** does laying the curved skin feel like handling a big heavy sheet?
+- [ ] **Go to** STEP 3 OF 30, "End rims": stand both rims and close the rim cramps. **Judge:** are the cramps fun or fiddly?
 - [ ] The dark slab with the yellow INSERT button beside the rig is still an old box; on the look list.
 
 New text, to object to in play: "Core shell" (was "PC-201 · Core shell"), "Set the narrow keel rail, then the wide keel rail, on the heavy module rig.", "Lay the bottom skin over both keel rails and bolt it down.", "Stand a bottom rim at each end of the bottom skin and fasten both rims with the rim cramps.", "Finish the core shell's end rims."
+
+### Shell through the front contact, 30 December
+
+Load “Power core shell” (`./play.command -- --stage=core_shell`). In POWER CORE SHELL the first three steps lead straight into the bench work.
+
+- [ ] Go to STEP 4 OF 30, “Keyed plug”. **Judge** Does the cue lead you from the end rims to the nose disc on the waiting rack?
+- [ ] Go to STEP 8 OF 30, “Cradle walls”. **Judge** Can you tell which way the cradle wedges go in?
+- [ ] Go to STEP 15 OF 30, “Far panel”. **Judge** Can you see where to land the panel across the shell?
+- [ ] Go to STEP 25 OF 30, “Rear ring”. **Judge** Can you find the hinge quarter first?
+- [ ] Go to STEP 30 OF 30, “Front contact”. **Judge** Can you see the blade meet the fork?
+
+Stage summary changed from “Lay the keel rails, bottom skin and end rims on the heavy module rig.” to “Build the shell on the heavy module rig and bolt in the front contact.”
+Stage refusal changed from “Finish the core shell's end rims.” to “Fit the front contact.”
+New build names include “Nose”, “Far panel”, “Hinge quarter”, “Ring quarter” and “Front contact”.
+New page titles and goals, with repeated quarter steps listed once.
+
+- **Keyed plug** Slide the nose plug into the disc, fit the key inside and tighten the ring nut.
+- **Plug contact** Push a bush into each end. Fit the stud from outside, then the fork and thin nut.
+- **Nose** Lower the nose inside the front rim and screw the nose down from inside.
+- **Coil saddles** Bolt down the four coil saddles and screw a dog into each saddle.
+- **Cradle walls** Slide the cradle walls over the saddle tabs and tap the wedges down.
+- **Coil rubbers** Press the rubber buttons into the cradle walls.
+- **Upstands** Screw the far and near upstands to the bottom skin.
+- **Red mark** Tap the red mark into the outer slot.
+- **Panel skin and rims** Set the side rims in the skin and fasten the rim cramps.
+- **Hoop ribs** Seat the hoop ribs and lock each rib with two quarter-turn studs.
+- **Catch keepers** Screw the catch keepers into the pockets.
+- **Far panel** Lift the panel over the shell and bolt the panel to the far upstands.
+- **Latch sleeves** Press both latch sleeves outwards from the well.
+- **Dock bolt** Insert the dock bolt from behind and snap the keeper onto the front.
+- **Hinge bushes** Press the hinge bushes into the two pockets.
+- **Rear ring** Fit the hinge quarter, then the bottom, near and top quarters. Pin and bolt the ring.
+- **Foot and plate** Bolt the contact plate to the contact foot.
+- **Holders and bars** Fit the holders from behind and secure the copper bars with four nuts.
+- **Sprung contacts** Load each holder with a spring and pin, then snap on the ring.
+- **Lead terminal** Screw the lead terminal to the end of the bar.
+- **Front contact** Lower the contact blade into the plug fork and bolt down the foot.
 
 ## Crane teleporter — 2026-12-26
 
@@ -945,16 +1064,31 @@ is offered there.
 All items: **Load** "Power core coils" (`./play.command -- --stage=core_coils`).
 
 - [ ] **Go to** the waiting rack between the workbenches and the hip rig, as soon as the stage loads. **Judge:** are the bare tubes and jackets on the rack easy to find and take?
-- [ ] **Go to** Power core coils, STEP 3 OF 41, "Inner layer". **Judge:** does holding TURN feel like winding something heavy?
-- [ ] **Go to** Power core coils, STEP 3 OF 41, "Inner layer". **Judge:** is it clear where the strip comes from once you clip it on?
-- [ ] **Go to** Power core coils, STEP 5 OF 41, "Outer layer". **Judge:** is it clear the outer layer is wound with empty hands, not fetched?
-- [ ] **Go to** Power core coils, STEP 9 OF 41, "Lead bar". **Judge:** does the lead held upside down on the stand read as something you drop parts into?
-- [ ] **Go to** Power core coils, STEP 10 OF 41, "Quarter-turn locks". **Judge:** does dragging a knob home feel like a lock shutting?
-- [ ] **Go to** Power core coils, STEP 8 OF 41, "Straps"; finish coil 1, then lift another bare tube off the waiting rack and look back at its place. **Judge:** does the finished coil standing there read as a swap for the tube in your hands?
-- [ ] **Go to** Power core coils, STEP 8 OF 41, "Straps"; lift the finished coil off its stand and take it to the rack. **Judge:** can you see the green ghost well enough with the coil in front of you?
-- [ ] **Go to** Power core coils, STEP 18 OF 41, "Inner layer". **Judge:** is three turns a second the right speed for the later coils?
+- [ ] **Go to** Power core coils, STEP 3 OF 45, "Inner layer". **Judge:** does holding TURN feel like winding something heavy?
+- [ ] **Go to** Power core coils, STEP 3 OF 45, "Inner layer". **Judge:** is it clear where the strip comes from once you clip it on?
+- [ ] **Go to** Power core coils, STEP 5 OF 45, "Outer layer". **Judge:** is it clear the outer layer is wound with empty hands, not fetched?
+- [ ] **Go to** Power core coils, STEP 9 OF 45, "Lead bar". **Judge:** does the lead held upside down on the stand read as something you drop parts into?
+- [ ] **Go to** Power core coils, STEP 10 OF 45, "Quarter-turn locks". **Judge:** does dragging a knob home feel like a lock shutting?
+- [ ] **Go to** Power core coils, STEP 8 OF 45, "Straps"; finish coil 1, then lift another bare tube off the waiting rack and look back at its place. **Judge:** does the finished coil standing there read as a swap for the tube in your hands?
+- [ ] **Go to** Power core coils, STEP 8 OF 45, "Straps"; lift the finished coil off its stand and take it to the rack. **Judge:** can you see the green ghost well enough with the coil in front of you?
+- [ ] **Go to** Power core coils, STEP 18 OF 45, "Inner layer". **Judge:** is three turns a second the right speed for the later coils?
 - [ ] **Go to** the waiting rack as the stage loads; lift a bare tube, then aim back at its place. **Judge:** is it clear that a click puts it back?
-- [ ] **Go to** Power core coils, STEP 3 OF 41, "Inner layer"; clip on the winding, then drag TILT. **Judge:** does the reel tipping with the coil look right?
+- [ ] **Go to** Power core coils, STEP 3 OF 45, "Inner layer"; clip on the winding, then drag TILT. **Judge:** does the reel tipping with the coil look right?
+
+- [ ] **Go to** Power core coils, STEP 42 OF 45, "Coils in". **Judge** Can you tell which cradle will take the coil in your hands?
+- [ ] **Go to** Power core coils, STEP 43 OF 45, "Plug in the leads". **Judge** Can you find every lock knob from the side of the rig?
+- [ ] **Go to** Power core coils, STEP 44 OF 45, "Nose cover". **Judge** Can you find the cover on the rack?
+- [ ] **Go to** Power core coils, STEP 45 OF 45, "Close the nose". **Judge** Can you see where the cover fits above the plug?
+
+On 30 December the stage summary changed from “Build the four coils, four leads and the earth cap on the workbenches.” to “Wind and seat four coils, lock the leads and earth cap, then fit the nose cover.”
+The delivery start refusal changed from “Fit the front contact.” to “Fit the nose cover.”
+New wording includes “Nose cover”, “Lock the plugs”, “Lock the leads” and “Put the bare nose cover back on the waiting rack.”
+The four new steps above have these goals, in order.
+
+- Lower each coil into a cradle with the terminals facing the open side.
+- Fit the four leads and turn their knobs a quarter turn. Plug in and lock the earth cap.
+- Press the gasket and both rubber buttons into the nose cover.
+- Slide the nose cover into the notch above the plug.
 
 New player text (object to any in play):
 
@@ -6510,6 +6644,40 @@ Load **Arm mast** (`./play.command -- --stage=arm_mast`). New pages in chapter *
 | j | STEP 17 OF 17 · Hold return | Lift each pin and pull the shoe clear. Walk the elbow hold home. | Can you tell when to push the hold home? |
 
 Refusals changed in this stage. “Plug both oil hoses in first.” → “Connect both oil hoses”, “Haul the arm to the top first.” → “Raise the arm fully”, “Close the jaw handle first.” → “Close the jaws”, “Parked” → “Cart parked”, “Blocked” → “Path blocked”, “Posts moving” → “Still moving”. Oil operation remains unavailable in this trial.
+
+### Power core lid
+
+Load Power core lid (`./play.command -- --stage=core_close`). The door starts locked.
+
+- [ ] At load, Power core lid · STEP 1 OF 12, “Panel skin and rims”, can you find the near panel on the rack?
+- [ ] Power core lid · STEP 6 OF 12, “First catch”, does flicking the hook make the spring action clear?
+- [ ] Power core lid · STEP 9 OF 12, “Lid”, can you follow the bar to Down and see the lid snap home?
+- [ ] Power core lid · STEP 12 OF 12, “Pads on”, can you see which seam takes each lifting pad?
+
+New stage “Power core lid”. New prompts “Flick the hook”, “Press the lid” and “Lift the lever”.
+New refusals include “Press the lid and park the clamps”, “Fit the lifting pads”, “Take off the backpack”, “Lift the door lever” and “Unhook the crane”.
+New step instructions cover sliding the panel in, tightening three bolts, fastening the lid rims, turning the rib studs, testing one catch, repeating seven, pressing the lid, raising and parking the clamps, and fitting both pad faces and pads.
+The first three steps repeat the far panel recipe. The two pad builds each get their own step.
+
+### PC3 · Carry the built core to the chest
+
+Load **Core delivery** (`./play.command -- --stage=core`). The old store pickup and spare core stand are gone. Earlier feedback on that pickup is historical.
+
+- [ ] At load, Core delivery · STEP 1 OF 2, “Deliver and guide the core”, can you line up the crane with both pads on the rig?
+- [ ] Core delivery · STEP 1 OF 2, “Deliver and guide the core”, after flying to the chest, can you find the guide from the right lift?
+- [ ] Core delivery · STEP 2 OF 2, “Retain and connect the core”, can you reach the four captive bolts around the door?
+
+New delivery goal “Crane the core into the chest's rear dock.” New refusals include “Power core first”, “Throw the door lever”, “Press lid and park clamps”, “Take off the backpack” and “Unhook the crane”. The backpack waits for the lever, bolts and connection.
+
+### PC4 · Core controls and returns
+
+Wording changes for the door, heart and delivery pages
+
+- “Part” → the stock screw title on the lever and heart. “Tighten” stays.
+- “Turn the cartridge” → “Push the cartridge” until half stroke, then “Turn the cartridge”.
+- “Core · E Use” → “Core bolt · E Fasten” or “Rear plug · E Connect”. Reverse actions use “Loosen” and “Disconnect”.
+- With the door open, “Throw the door lever” → “Shut the door” for core pickup and the backpack. The lever instruction follows once shut.
+- A hidden socket seal now uses “Step along the bench” with the floor arrow when the bench roll cannot expose the bore and a clear spot exists.
 
 ## FG2 · Robot finger
 

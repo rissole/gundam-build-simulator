@@ -8,11 +8,13 @@ render_mode blend_mix, depth_draw_always, cull_back, diffuse_burley, specular_sc
 uniform vec4 base : source_color = vec4(0.96, 0.60, 0.04, 1.0);
 uniform float metal = 0.0;
 uniform float rough = 0.25;
+uniform float glow = 0.0;
 uniform float opacity = 0.35;
 
 void fragment() {
 	ALBEDO = base.rgb;
 	METALLIC = metal;
 	ROUGHNESS = rough;
+	EMISSION = base.rgb * glow;
 	ALPHA = opacity;
 }
