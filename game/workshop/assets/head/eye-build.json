@@ -5512,6 +5512,816 @@
           "L-10030__HD_bowl_1_004",
           "L-10030__HD_bowl_1_005",
           "L-10030__HD_bowl_1_006",
+          "HD-222__HD_bowl_1_001",
+          "HD-701__HD_bridge_1_001",
+          "HD-702__HD_bridge_1_001",
+          "HD-702__HD_bridge_1_002",
+          "R-5012__HD_bridge_1_001",
+          "R-5012__HD_bridge_1_002",
+          "R-5012__HD_bridge_1_003",
+          "R-5012__HD_bridge_1_004",
+          "R-5012__HD_bridge_1_005",
+          "R-5012__HD_bridge_1_006",
+          "R-5012__HD_bridge_1_007",
+          "R-5012__HD_bridge_1_008",
+          "R-5012__HD_bridge_1_009",
+          "R-5012__HD_bridge_1_010",
+          "R-5012__HD_bridge_1_011",
+          "R-5012__HD_bridge_1_012",
+          "HD-703__HD_bridge_1_001",
+          "HD-703__HD_bridge_1_002",
+          "HD-704__HD_bridge_1_001",
+          "H-06010__HD_bridge_1_001",
+          "H-06010__HD_bridge_1_002",
+          "H-06010__HD_bridge_1_003",
+          "H-06010__HD_bridge_1_004",
+          "H-06010__HD_bridge_1_005",
+          "H-06010__HD_bridge_1_006",
+          "H-06010__HD_bridge_1_007",
+          "H-06010__HD_bridge_1_008",
+          "H-06010__HD_bridge_1_009",
+          "H-06010__HD_bridge_1_010",
+          "HD-705__HD_bridge_1_001",
+          "HD-705__HD_bridge_1_002",
+          "W-10__HD_bridge_1_001",
+          "W-10__HD_bridge_1_002",
+          "W-10__HD_bridge_1_003",
+          "W-10__HD_bridge_1_004",
+          "H-10025__HD_bridge_1_001",
+          "H-10025__HD_bridge_1_002",
+          "H-10025__HD_bridge_1_003",
+          "H-10025__HD_bridge_1_004",
+          "HD-706-R__HD_bridge_1_001",
+          "HD-706-L__HD_bridge_1_001",
+          "HD-707-R__HD_bridge_1_001",
+          "HD-707-R__HD_bridge_1_002",
+          "HD-707-R__HD_bridge_1_003",
+          "HD-707-L__HD_bridge_1_001",
+          "HD-707-L__HD_bridge_1_002",
+          "HD-707-L__HD_bridge_1_003",
+          "HD-708__HD_bridge_1_001",
+          "HD-708__HD_bridge_1_002",
+          "HD-709-R__HD_bridge_1_001",
+          "HD-709-L__HD_bridge_1_001",
+          "H-06070__HD_bridge_1_001",
+          "H-06070__HD_bridge_1_002",
+          "H-06070__HD_bridge_1_003",
+          "H-06070__HD_bridge_1_004",
+          "HD-711__HD_bridge_1_001",
+          "HD-711__HD_bridge_1_002",
+          "HD-710__HD_bridge_1_001",
+          "HD-710__HD_bridge_1_002",
+          "HD-712-R__HD_bridge_1_001",
+          "HD-712-L__HD_bridge_1_001",
+          "HD-713__HD_bridge_1_001",
+          "HD-713__HD_bridge_1_002",
+          "L-06012__HD_bridge_1_001",
+          "L-06012__HD_bridge_1_002",
+          "L-06012__HD_bridge_1_003",
+          "L-06012__HD_bridge_1_004",
+          "HD-714__HD_bridge_1_001",
+          "HD-714__HD_bridge_1_002",
+          "P-3016__HD_bridge_1_001",
+          "P-3016__HD_bridge_1_002",
+          "HD-715__HD_bridge_1_001",
+          "HD-715__HD_bridge_1_002",
+          "HD-715__HD_bridge_1_003",
+          "HD-715__HD_bridge_1_004",
+          "HD-716__HD_bridge_1_001",
+          "HD-716__HD_bridge_1_002",
+          "HD-716__HD_bridge_1_003",
+          "HD-716__HD_bridge_1_004",
+          "HD-717__HD_bridge_1_001",
+          "HD-718__HD_bridge_1_001",
+          "HD-715__HD_bridge_1_005",
+          "H-10065__HD_bridge_1_001",
+          "HD-717__HD_bridge_1_002",
+          "HD-718__HD_bridge_1_002",
+          "HD-715__HD_bridge_1_006",
+          "H-10065__HD_bridge_1_002",
+          "HD-717__HD_bridge_1_003",
+          "HD-718__HD_bridge_1_003",
+          "HD-715__HD_bridge_1_007",
+          "H-10065__HD_bridge_1_003",
+          "HD-717__HD_bridge_1_004",
+          "HD-718__HD_bridge_1_004",
+          "HD-715__HD_bridge_1_008",
+          "H-10065__HD_bridge_1_004",
+          "HD-719__HD_bridge_1_001",
+          "HD-720__HD_bridge_1_001",
+          "HD-720__HD_bridge_1_002",
+          "L-06012__HD_bridge_1_005",
+          "L-06012__HD_bridge_1_006",
+          "HD-728__HD_bridge_1_001",
+          "HD-728__HD_bridge_1_002",
+          "HD-728__HD_bridge_1_003",
+          "HD-728__HD_bridge_1_004",
+          "HD-723__HD_bridge_1_001",
+          "HD-723__HD_bridge_1_002",
+          "HD-724__HD_bridge_1_001",
+          "HD-721__HD_bridge_1_001",
+          "HD-721__HD_bridge_1_002",
+          "HD-721__HD_bridge_1_003",
+          "HD-721__HD_bridge_1_004",
+          "HD-721__HD_bridge_1_005",
+          "HD-721__HD_bridge_1_006",
+          "HD-721__HD_bridge_1_007",
+          "HD-721__HD_bridge_1_008",
+          "HD-721__HD_bridge_1_009",
+          "HD-721__HD_bridge_1_010",
+          "HD-722__HD_bridge_1_001",
+          "HD-725__HD_bridge_1_001",
+          "HD-726__HD_bridge_1_001",
+          "HD-725__HD_bridge_1_002",
+          "HD-726__HD_bridge_1_002",
+          "HD-725__HD_bridge_1_003",
+          "HD-726__HD_bridge_1_003",
+          "HD-601__HD_camera_1_001",
+          "HD-601__HD_camera_2_001",
+          "HD-661__HD_range_1_001",
+          "L-08020__HD_bridge_1_001",
+          "L-08020__HD_bridge_1_002",
+          "L-08020__HD_bridge_1_003",
+          "L-08020__HD_bridge_1_004"
+        ],
+        "skull": [
+          "HD-501__HD_frame_1_001",
+          "HD-502__HD_frame_1_001",
+          "H-10040__HD_frame_1_001",
+          "H-10040__HD_frame_1_002",
+          "H-10040__HD_frame_1_003",
+          "H-10040__HD_frame_1_004",
+          "H-10040__HD_frame_1_005",
+          "H-10040__HD_frame_1_006",
+          "H-10040__HD_frame_1_007",
+          "HD-503__HD_frame_1_001",
+          "HD-509-R__HD_frame_1_001",
+          "HD-509-L__HD_frame_1_001",
+          "HD-504-R__HD_frame_1_001",
+          "HD-504-L__HD_frame_1_001",
+          "HD-505-R__HD_frame_1_001",
+          "HD-505-L__HD_frame_1_001",
+          "L-08020__HD_frame_1_001",
+          "L-08020__HD_frame_1_002",
+          "L-08020__HD_frame_1_003",
+          "L-08020__HD_frame_1_004",
+          "HD-506-R__HD_frame_1_001",
+          "HD-506-L__HD_frame_1_001",
+          "H-10030__HD_frame_1_001",
+          "H-10030__HD_frame_1_002",
+          "H-10030__HD_frame_1_003",
+          "H-10030__HD_frame_1_004",
+          "HD-507__HD_frame_1_001",
+          "HD-507__HD_frame_1_002",
+          "HD-508__HD_frame_1_001",
+          "HD-508__HD_frame_1_002",
+          "H-10100__HD_frame_1_001",
+          "H-10100__HD_frame_1_002",
+          "H-10100__HD_frame_1_003",
+          "H-10100__HD_frame_1_004",
+          "HD-510-R__HD_frame_1_001",
+          "HD-510-L__HD_frame_1_001",
+          "HD-511-R__HD_frame_1_001",
+          "HD-511-L__HD_frame_1_001",
+          "HD-512__HD_frame_1_001",
+          "HD-512__HD_frame_1_002",
+          "HD-513__HD_frame_1_001",
+          "HD-513__HD_frame_1_002",
+          "D-12030__HD_frame_1_001",
+          "D-12030__HD_frame_1_002",
+          "D-12030__HD_frame_1_003",
+          "D-12030__HD_frame_1_004",
+          "HD-514__HD_frame_1_001",
+          "HD-514__HD_frame_1_002",
+          "HD-515-R__HD_frame_1_001",
+          "HD-515-L__HD_frame_1_001",
+          "HD-516-R__HD_frame_1_001",
+          "HD-516-L__HD_frame_1_001",
+          "L-08020__HD_frame_1_005",
+          "L-08020__HD_frame_1_006",
+          "L-08020__HD_frame_1_007",
+          "L-08020__HD_frame_1_008",
+          "L-08020__HD_frame_1_009",
+          "L-08020__HD_frame_1_010",
+          "L-08020__HD_frame_1_011",
+          "L-08020__HD_frame_1_012",
+          "C-12030__HD_frame_1_001",
+          "C-12030__HD_frame_1_002",
+          "C-12030__HD_frame_1_003",
+          "C-12030__HD_frame_1_004",
+          "C-12030__HD_frame_1_005",
+          "C-12030__HD_frame_1_006",
+          "C-12030__HD_frame_1_007",
+          "C-12030__HD_frame_1_008",
+          "HD-517-R__HD_frame_1_001",
+          "HD-517-L__HD_frame_1_001",
+          "HD-513__HD_frame_1_003",
+          "HD-513__HD_frame_1_004",
+          "H-10040__HD_frame_1_008",
+          "H-10040__HD_frame_1_009",
+          "H-10040__HD_frame_1_010",
+          "H-10040__HD_frame_1_011",
+          "HD-518__HD_frame_1_001",
+          "HD-518__HD_frame_1_002",
+          "H-08020__HD_frame_1_001",
+          "H-08020__HD_frame_1_002",
+          "H-08020__HD_frame_1_003",
+          "H-08020__HD_frame_1_004",
+          "H-08020__HD_frame_1_005",
+          "H-08020__HD_frame_1_006",
+          "H-08020__HD_frame_1_007",
+          "H-08020__HD_frame_1_008",
+          "HD-519__HD_frame_1_001",
+          "HD-519__HD_frame_1_002",
+          "N-24019__HD_frame_1_001",
+          "N-24019__HD_frame_1_002",
+          "HD-520__HD_frame_1_001",
+          "HD-520__HD_frame_1_002",
+          "HD-521__HD_frame_1_001",
+          "HD-521__HD_frame_1_002",
+          "HD-522__HD_frame_1_001",
+          "HD-522__HD_frame_1_002",
+          "HD-522__HD_frame_1_003",
+          "HD-522__HD_frame_1_004",
+          "R-16__HD_frame_1_001",
+          "R-16__HD_frame_1_002",
+          "R-16__HD_frame_1_003",
+          "R-16__HD_frame_1_004",
+          "C-12040__HD_frame_1_001",
+          "C-12040__HD_frame_1_002",
+          "C-12040__HD_frame_1_003",
+          "C-12040__HD_frame_1_004",
+          "C-12040__HD_frame_1_005",
+          "C-12040__HD_frame_1_006",
+          "C-12040__HD_frame_1_007",
+          "C-12040__HD_frame_1_008",
+          "C-12040__HD_frame_1_009",
+          "C-12040__HD_frame_1_010",
+          "C-12040__HD_frame_1_011",
+          "C-12040__HD_frame_1_012",
+          "C-12040__HD_frame_1_013",
+          "C-12040__HD_frame_1_014",
+          "C-12040__HD_frame_1_015",
+          "C-12040__HD_frame_1_016",
+          "HD-523__HD_frame_1_001",
+          "HD-523__HD_frame_1_002",
+          "H-10030__HD_frame_1_005",
+          "H-10030__HD_frame_1_006",
+          "H-10030__HD_frame_1_007",
+          "H-10030__HD_frame_1_008",
+          "HD-524__HD_frame_1_001",
+          "HD-524__HD_frame_1_002",
+          "L-08020__HD_frame_1_013",
+          "L-08020__HD_frame_1_014",
+          "L-08020__HD_frame_1_015",
+          "L-08020__HD_frame_1_016",
+          "L-08020__HD_frame_1_017",
+          "L-08020__HD_frame_1_018",
+          "L-08020__HD_frame_1_019",
+          "L-08020__HD_frame_1_020",
+          "HD-755__HD_wiring_1_001",
+          "HD-758__HD_wiring_1_001",
+          "HD-758__HD_wiring_1_002",
+          "HD-758__HD_wiring_1_003",
+          "HD-758__HD_wiring_1_004",
+          "HD-756__HD_wiring_1_001",
+          "HD-757__HD_wiring_1_001",
+          "HD-757__HD_wiring_1_002",
+          "HD-757__HD_wiring_1_003",
+          "HD-757__HD_wiring_1_004",
+          "HD-759__HD_wiring_1_001",
+          "HD-760__HD_wiring_1_001",
+          "HD-760__HD_wiring_1_002",
+          "HD-760__HD_wiring_1_003",
+          "HD-760__HD_wiring_1_004",
+          "HD-760__HD_wiring_1_005",
+          "HD-760__HD_wiring_1_006",
+          "HD-770__HD_wiring_1_001",
+          "H-06016__HD_wiring_1_001",
+          "H-06016__HD_wiring_1_002",
+          "HD-775__HD_wiring_1_001",
+          "HD-773__HD_wiring_1_001",
+          "HD-773__HD_wiring_1_002",
+          "HD-771__HD_wiring_1_001",
+          "HD-772__HD_wiring_1_001",
+          "HD-772__HD_wiring_1_002",
+          "HD-774__HD_wiring_1_001",
+          "HD-743__HD_wiring_1_001",
+          "HD-744__HD_wiring_1_001",
+          "HD-744__HD_wiring_1_002",
+          "HD-744__HD_wiring_1_003",
+          "HD-744__HD_wiring_1_004",
+          "HD-744__HD_wiring_1_005",
+          "R-75__HD_wiring_1_001",
+          "HD-776__HD_wiring_1_001",
+          "HD-777__HD_wiring_1_001",
+          "HD-761__HD_wiring_1_001",
+          "HD-761__HD_wiring_1_002",
+          "HD-762__HD_wiring_1_001",
+          "HD-763__HD_wiring_1_001",
+          "HD-763__HD_wiring_1_002",
+          "HD-764__HD_wiring_1_001",
+          "HD-765__HD_wiring_1_001",
+          "HD-765__HD_wiring_1_002",
+          "HD-765__HD_wiring_1_003",
+          "HD-767__HD_wiring_1_001",
+          "HD-768__HD_wiring_1_001",
+          "HD-766__HD_wiring_1_001",
+          "HD-769__HD_wiring_1_001",
+          "H-06016__HD_wiring_1_003",
+          "H-06016__HD_wiring_1_004",
+          "HD-785__HD_wiring_1_001",
+          "HD-788__HD_wiring_1_001",
+          "HD-788__HD_wiring_1_002",
+          "HD-786__HD_wiring_1_001",
+          "HD-787__HD_wiring_1_001",
+          "HD-787__HD_wiring_1_002",
+          "HD-787__HD_wiring_1_003",
+          "HD-787__HD_wiring_1_004",
+          "HD-787__HD_wiring_1_005",
+          "HD-787__HD_wiring_1_006",
+          "HD-796__HD_wiring_1_001",
+          "HD-789__HD_wiring_1_001",
+          "HD-790__HD_wiring_1_001",
+          "HD-791__HD_wiring_1_001",
+          "HD-791__HD_wiring_1_002",
+          "HD-791__HD_wiring_1_003",
+          "HD-791__HD_wiring_1_004",
+          "HD-791__HD_wiring_1_005",
+          "HD-791__HD_wiring_1_006",
+          "HD-791__HD_wiring_1_007",
+          "HD-791__HD_wiring_1_008",
+          "HD-792__HD_wiring_1_001",
+          "HD-792__HD_wiring_1_002",
+          "HD-792__HD_wiring_1_003",
+          "HD-792__HD_wiring_1_004",
+          "HD-792__HD_wiring_1_005",
+          "HD-793__HD_wiring_1_001",
+          "R-08__HD_wiring_1_001",
+          "HD-794__HD_wiring_1_001",
+          "HD-795__HD_wiring_1_001",
+          "HD-795__HD_wiring_1_002",
+          "HD-795__HD_wiring_1_003",
+          "HD-795__HD_wiring_1_004",
+          "HD-778__HD_wiring_1_001",
+          "HD-778__HD_wiring_1_002",
+          "HD-778__HD_wiring_1_003",
+          "HD-779__HD_wiring_1_001",
+          "HD-781__HD_wiring_1_001",
+          "HD-783__HD_wiring_1_001",
+          "HD-780__HD_wiring_1_001",
+          "HD-782__HD_wiring_1_001",
+          "HD-782__HD_wiring_1_002",
+          "W-08__HD_wiring_1_001",
+          "W-08__HD_wiring_1_002",
+          "W-08__HD_wiring_1_003",
+          "W-08__HD_wiring_1_004",
+          "H-08020__HD_wiring_1_001",
+          "H-08020__HD_wiring_1_002",
+          "H-08020__HD_wiring_1_003",
+          "H-08020__HD_wiring_1_004",
+          "HD-751__HD_wiring_1_001",
+          "L-08016__HD_wiring_1_001",
+          "L-08016__HD_wiring_1_002",
+          "HD-747__HD_wiring_1_001",
+          "HD-733__HD_wiring_1_001",
+          "HD-745__HD_wiring_1_001",
+          "HD-746__HD_wiring_1_001",
+          "HD-742__HD_wiring_1_001",
+          "HD-733__HD_wiring_1_002",
+          "HD-748__HD_wiring_1_001",
+          "HD-744__HD_wiring_1_006",
+          "HD-744__HD_wiring_1_007",
+          "HD-744__HD_wiring_1_008",
+          "HD-744__HD_wiring_1_009",
+          "HD-744__HD_wiring_1_010",
+          "HD-743__HD_wiring_1_002",
+          "HD-735__HD_wiring_1_001",
+          "HD-735__HD_wiring_1_002",
+          "HD-735__HD_wiring_1_003",
+          "HD-735__HD_wiring_1_004",
+          "HD-735__HD_wiring_1_005",
+          "HD-736__HD_wiring_1_001",
+          "R-75__HD_wiring_1_002",
+          "HD-734__HD_wiring_1_001",
+          "HD-734__HD_wiring_1_002",
+          "R-75__HD_wiring_1_003",
+          "HD-734__HD_wiring_1_003",
+          "HD-734__HD_wiring_1_004",
+          "HD-750__HD_wiring_1_001",
+          "H-06012__HD_wiring_1_001",
+          "H-10025__HD_wiring_1_001",
+          "H-10025__HD_wiring_1_002",
+          "HD-750__HD_wiring_1_002",
+          "H-06012__HD_wiring_1_002",
+          "HD-750__HD_wiring_1_003",
+          "H-06012__HD_wiring_1_003",
+          "HD-750__HD_wiring_1_004",
+          "H-06012__HD_wiring_1_004",
+          "HD-750__HD_wiring_1_005",
+          "H-06012__HD_wiring_1_005",
+          "HD-750__HD_wiring_1_006",
+          "H-06012__HD_wiring_1_006",
+          "HD-727-R__HD_bridge_1_001",
+          "HD-727-L__HD_bridge_1_001",
+          "HD-729__HD_bridge_1_001",
+          "HD-729__HD_bridge_1_002",
+          "L-06020__HD_bridge_1_001",
+          "L-06020__HD_bridge_1_002",
+          "L-06020__HD_bridge_1_003",
+          "L-06020__HD_bridge_1_004",
+          "L-06020__HD_bridge_1_005",
+          "L-06020__HD_bridge_1_006",
+          "L-06020__HD_bridge_1_007",
+          "L-06020__HD_bridge_1_008",
+          "L-06020__HD_bridge_1_009",
+          "L-06020__HD_bridge_1_010",
+          "HD-541__HD_latch_1_001",
+          "HD-542__HD_latch_1_001",
+          "HD-543__HD_latch_1_001",
+          "HD-543__HD_latch_1_002",
+          "HD-543__HD_latch_1_003",
+          "HD-543__HD_latch_1_004",
+          "HD-544__HD_latch_1_001",
+          "HD-544__HD_latch_1_002",
+          "HD-545__HD_latch_1_001",
+          "HD-568__HD_latch_1_001",
+          "HD-546__HD_latch_1_001",
+          "HD-546__HD_latch_1_002",
+          "HD-549__HD_latch_1_001",
+          "HD-548__HD_latch_1_001",
+          "HD-569__HD_latch_1_001",
+          "R-10__HD_latch_1_001",
+          "B-008__HD_latch_1_001",
+          "HD-550__HD_latch_1_001",
+          "G-10008__HD_latch_1_001",
+          "L-08040__HD_latch_1_007",
+          "L-08040__HD_latch_1_004",
+          "HD-561__HD_latch_1_001",
+          "L-08040__HD_latch_1_015",
+          "HD-562__HD_latch_1_001",
+          "L-08040__HD_latch_1_012",
+          "L-08040__HD_latch_1_001",
+          "L-08040__HD_latch_1_002",
+          "L-08040__HD_latch_1_003",
+          "L-08040__HD_latch_1_005",
+          "L-08040__HD_latch_1_006",
+          "L-08040__HD_latch_1_008",
+          "L-08040__HD_latch_1_009",
+          "L-08040__HD_latch_1_010",
+          "L-08040__HD_latch_1_011",
+          "L-08040__HD_latch_1_013",
+          "L-08040__HD_latch_1_014",
+          "L-08040__HD_latch_1_016",
+          "HD-551__HD_latch_1_001",
+          "HD-552__HD_latch_1_001",
+          "HD-553__HD_latch_1_001",
+          "HD-554__HD_latch_1_001",
+          "HD-555__HD_latch_1_001",
+          "D-04016__HD_latch_1_001",
+          "HD-556__HD_latch_1_001",
+          "D-04016__HD_latch_1_002",
+          "HD-557__HD_latch_1_001",
+          "HD-558__HD_latch_1_001",
+          "HD-559__HD_latch_1_001",
+          "HD-560__HD_latch_1_001",
+          "L-08045__HD_latch_1_001",
+          "L-06045__HD_latch_1_001",
+          "L-06045__HD_latch_1_002",
+          "L-06045__HD_latch_1_003",
+          "HD-551__HD_latch_1_002",
+          "HD-552__HD_latch_1_002",
+          "HD-553__HD_latch_1_002",
+          "HD-554__HD_latch_1_002",
+          "HD-555__HD_latch_1_002",
+          "D-04016__HD_latch_1_003",
+          "HD-556__HD_latch_1_002",
+          "D-04016__HD_latch_1_004",
+          "HD-557__HD_latch_1_002",
+          "HD-558__HD_latch_1_002",
+          "HD-559__HD_latch_1_002",
+          "HD-560__HD_latch_1_002",
+          "L-08045__HD_latch_1_002",
+          "L-06045__HD_latch_1_004",
+          "L-06045__HD_latch_1_005",
+          "L-06045__HD_latch_1_006",
+          "D-08110__HD_latch_1_001",
+          "D-08110__HD_latch_1_002",
+          "HD-563__HD_latch_1_001",
+          "HD-564__HD_latch_1_001",
+          "HD-565__HD_latch_1_001",
+          "H-04016__HD_latch_1_001",
+          "HD-567__HD_latch_1_001",
+          "HD-566__HD_latch_1_001",
+          "H-04016__HD_latch_1_002",
+          "HD-567__HD_latch_1_002",
+          "HD-571__HD_top_1_001",
+          "HD-572__HD_top_1_001",
+          "HD-573__HD_top_1_001",
+          "HD-574__HD_top_1_001",
+          "HD-570__HD_top_1_001",
+          "HD-570__HD_top_1_002",
+          "HD-570__HD_top_1_003",
+          "HD-570__HD_top_1_004",
+          "HD-570__HD_top_1_005",
+          "HD-570__HD_top_1_006",
+          "HD-570__HD_top_1_007",
+          "HD-570__HD_top_1_008",
+          "HD-570__HD_top_1_009",
+          "H-10025__HD_top_1_001",
+          "H-10025__HD_top_1_002",
+          "H-10025__HD_top_1_003",
+          "H-10025__HD_top_1_004",
+          "H-10025__HD_top_1_005",
+          "H-10025__HD_top_1_006",
+          "H-10025__HD_top_1_007",
+          "H-10025__HD_top_1_008",
+          "H-10025__HD_top_1_009",
+          "L-10020__HD_top_1_001",
+          "L-10020__HD_top_1_002",
+          "L-10020__HD_top_1_003",
+          "L-10020__HD_top_1_004",
+          "L-10020__HD_top_1_005",
+          "L-10020__HD_top_1_006",
+          "L-10020__HD_top_1_007",
+          "L-10020__HD_top_1_008",
+          "HD-571__HD_top_1_002",
+          "HD-572__HD_top_1_002",
+          "HD-573__HD_top_1_002",
+          "HD-574__HD_top_1_002",
+          "HD-570__HD_top_1_010",
+          "HD-570__HD_top_1_011",
+          "HD-570__HD_top_1_012",
+          "HD-570__HD_top_1_013",
+          "HD-570__HD_top_1_014",
+          "HD-570__HD_top_1_015",
+          "HD-570__HD_top_1_016",
+          "HD-570__HD_top_1_017",
+          "HD-570__HD_top_1_018",
+          "H-10025__HD_top_1_010",
+          "H-10025__HD_top_1_011",
+          "H-10025__HD_top_1_012",
+          "H-10025__HD_top_1_013",
+          "H-10025__HD_top_1_014",
+          "H-10025__HD_top_1_015",
+          "H-10025__HD_top_1_016",
+          "H-10025__HD_top_1_017",
+          "H-10025__HD_top_1_018",
+          "L-10020__HD_top_1_009",
+          "L-10020__HD_top_1_010",
+          "L-10020__HD_top_1_011",
+          "L-10020__HD_top_1_012",
+          "L-10020__HD_top_1_013",
+          "L-10020__HD_top_1_014",
+          "L-10020__HD_top_1_015",
+          "L-10020__HD_top_1_016",
+          "HD-575__HD_top_1_001",
+          "HD-576__HD_top_1_001",
+          "HD-575__HD_top_1_002",
+          "H-16060__HD_top_1_001",
+          "H-16060__HD_top_1_002",
+          "N-16__HD_top_1_001",
+          "N-16__HD_top_1_002",
+          "HD-577__HD_top_1_001",
+          "HD-577__HD_top_1_002",
+          "HD-575__HD_top_1_003",
+          "HD-576__HD_top_1_002",
+          "HD-575__HD_top_1_004",
+          "H-16060__HD_top_1_003",
+          "H-16060__HD_top_1_004",
+          "N-16__HD_top_1_003",
+          "N-16__HD_top_1_004",
+          "HD-577__HD_top_1_003",
+          "HD-577__HD_top_1_004",
+          "HD-579__HD_top_1_001",
+          "HD-580__HD_top_1_001",
+          "HD-580__HD_top_1_003",
+          "HD-579__HD_top_1_002",
+          "HD-580__HD_top_1_002",
+          "HD-580__HD_top_1_004",
+          "HD-579__HD_top_1_003",
+          "HD-580__HD_top_1_005",
+          "HD-580__HD_top_1_007",
+          "HD-579__HD_top_1_004",
+          "HD-580__HD_top_1_006",
+          "HD-580__HD_top_1_008",
+          "HD-586__HD_top_1_001",
+          "HD-586__HD_top_1_002",
+          "HD-586__HD_top_1_003",
+          "HD-586__HD_top_1_004",
+          "L-10020__HD_top_1_017",
+          "L-10020__HD_top_1_018",
+          "L-10020__HD_top_1_019",
+          "L-10020__HD_top_1_020",
+          "L-10020__HD_top_1_021",
+          "L-10020__HD_top_1_022",
+          "L-10020__HD_top_1_023",
+          "L-10020__HD_top_1_024",
+          "HD-581__HD_top_1_001",
+          "HD-582-R__HD_top_1_001",
+          "HD-582-L__HD_top_1_001",
+          "HD-583__HD_top_1_001",
+          "HD-583__HD_top_1_002",
+          "HD-584__HD_top_1_001",
+          "HD-578-R__HD_top_1_001",
+          "HD-578-L__HD_top_1_001",
+          "L-10020__HD_top_1_025",
+          "L-10020__HD_top_1_026",
+          "L-10020__HD_top_1_027",
+          "L-10020__HD_top_1_028",
+          "L-10020__HD_top_1_029",
+          "L-10020__HD_top_1_030",
+          "L-10020__HD_top_1_031",
+          "L-10020__HD_top_1_032",
+          "C-12030__HD_top_1_001",
+          "C-12030__HD_top_1_002",
+          "C-12030__HD_top_1_003",
+          "C-12030__HD_top_1_004",
+          "C-12030__HD_top_1_005",
+          "C-12030__HD_top_1_006",
+          "C-12030__HD_top_1_007",
+          "C-12030__HD_top_1_008",
+          "HD-585-R__HD_top_1_001",
+          "HD-585-L__HD_top_1_001",
+          "L-10020__HD_top_1_033",
+          "L-10020__HD_top_1_034",
+          "L-10020__HD_top_1_035",
+          "L-10020__HD_top_1_036",
+          "L-10020__HD_top_1_037",
+          "L-10020__HD_top_1_038",
+          "L-10020__HD_top_1_039",
+          "L-10020__HD_top_1_040",
+          "HD-587__HD_top_1_001",
+          "HD-587__HD_top_1_002",
+          "HD-587__HD_top_1_003",
+          "HD-587__HD_top_1_004",
+          "HD-587__HD_top_1_005",
+          "HD-587__HD_top_1_006",
+          "N-16__HD_top_1_005",
+          "N-16__HD_top_1_006",
+          "N-16__HD_top_1_007",
+          "N-16__HD_top_1_008",
+          "N-16__HD_top_1_009",
+          "N-16__HD_top_1_010",
+          "HD-592-R__HD_top_1_001",
+          "L-10020__HD_top_1_041",
+          "L-10020__HD_top_1_043",
+          "L-10020__HD_top_1_045",
+          "L-10020__HD_top_1_047",
+          "L-10020__HD_top_1_049",
+          "HD-592-L__HD_top_1_001",
+          "L-10020__HD_top_1_042",
+          "L-10020__HD_top_1_044",
+          "L-10020__HD_top_1_046",
+          "L-10020__HD_top_1_048",
+          "L-10020__HD_top_1_050",
+          "D-1040__HD_top_1_001",
+          "D-1040__HD_top_1_002",
+          "C-12030__HD_top_1_009",
+          "C-12030__HD_top_1_010",
+          "C-12030__HD_top_1_011",
+          "C-12030__HD_top_1_012",
+          "C-12030__HD_top_1_013",
+          "C-12030__HD_top_1_014",
+          "C-12030__HD_top_1_015",
+          "C-12030__HD_top_1_016",
+          "N-20__HD_top_1_001",
+          "HD-588__HD_top_1_001",
+          "HD-570__HD_top_1_019",
+          "H-10025__HD_top_1_019",
+          "N-20__HD_top_1_002",
+          "HD-588__HD_top_1_002",
+          "HD-570__HD_top_1_020",
+          "H-10025__HD_top_1_020",
+          "N-20__HD_top_1_003",
+          "HD-588__HD_top_1_003",
+          "HD-570__HD_top_1_021",
+          "H-10025__HD_top_1_021",
+          "N-20__HD_top_1_004",
+          "HD-588__HD_top_1_004",
+          "HD-570__HD_top_1_022",
+          "H-10025__HD_top_1_022",
+          "N-20__HD_top_1_005",
+          "HD-588__HD_top_1_005",
+          "HD-570__HD_top_1_023",
+          "H-10025__HD_top_1_023",
+          "N-20__HD_top_1_006",
+          "HD-588__HD_top_1_006",
+          "HD-570__HD_top_1_024",
+          "H-10025__HD_top_1_024",
+          "HD-589-R__HD_top_1_001",
+          "L-10020__HD_top_1_051",
+          "L-10020__HD_top_1_053",
+          "HD-589-L__HD_top_1_001",
+          "L-10020__HD_top_1_052",
+          "L-10020__HD_top_1_054",
+          "HD-590-R__HD_top_1_001",
+          "L-10020__HD_top_1_055",
+          "L-10020__HD_top_1_057",
+          "HD-590-L__HD_top_1_001",
+          "L-10020__HD_top_1_056",
+          "L-10020__HD_top_1_058",
+          "HD-591-R__HD_top_1_001",
+          "L-10020__HD_top_1_059",
+          "L-10020__HD_top_1_061",
+          "HD-591-L__HD_top_1_001",
+          "L-10020__HD_top_1_060",
+          "L-10020__HD_top_1_062",
+          "HD-113-R__HD_guards_1_001",
+          "HD-113-L__HD_guards_1_001",
+          "HD-112-R__HD_guards_1_001",
+          "HD-112-L__HD_guards_1_001",
+          "HD-111-R__HD_guards_1_001",
+          "HD-111-L__HD_guards_1_001",
+          "HD-211-R__HD_bowl_1_001",
+          "HD-211-L__HD_bowl_1_001",
+          "HD-212-R__HD_bowl_1_001",
+          "HD-212-L__HD_bowl_1_001",
+          "HD-201-R__HD_bowl_1_001",
+          "L-08020__HD_bowl_1_001",
+          "L-08020__HD_bowl_1_003",
+          "L-08020__HD_bowl_1_005",
+          "HD-201-L__HD_bowl_1_001",
+          "L-08020__HD_bowl_1_002",
+          "L-08020__HD_bowl_1_004",
+          "L-08020__HD_bowl_1_006",
+          "HD-202-R__HD_bowl_1_001",
+          "L-08020__HD_bowl_1_007",
+          "L-08020__HD_bowl_1_009",
+          "L-08020__HD_bowl_1_011",
+          "HD-202-L__HD_bowl_1_001",
+          "L-08020__HD_bowl_1_008",
+          "L-08020__HD_bowl_1_010",
+          "L-08020__HD_bowl_1_012",
+          "HD-203-R__HD_bowl_1_001",
+          "L-08020__HD_bowl_1_013",
+          "L-08020__HD_bowl_1_015",
+          "L-08020__HD_bowl_1_017",
+          "HD-203-L__HD_bowl_1_001",
+          "L-08020__HD_bowl_1_014",
+          "L-08020__HD_bowl_1_016",
+          "L-08020__HD_bowl_1_018",
+          "HD-204-R__HD_bowl_1_001",
+          "L-08020__HD_bowl_1_019",
+          "L-08020__HD_bowl_1_021",
+          "L-08020__HD_bowl_1_023",
+          "HD-204-L__HD_bowl_1_001",
+          "L-08020__HD_bowl_1_020",
+          "L-08020__HD_bowl_1_022",
+          "L-08020__HD_bowl_1_024",
+          "HD-205__HD_bowl_1_001",
+          "L-08020__HD_bowl_1_025",
+          "L-08020__HD_bowl_1_026",
+          "HD-231__HD_bowl_1_001",
+          "HD-103-R__HD_guards_1_001",
+          "L-10020__HD_guards_1_001",
+          "L-10020__HD_guards_1_003",
+          "L-10020__HD_guards_1_005",
+          "L-10020__HD_guards_1_007",
+          "L-10020__HD_guards_1_009",
+          "HD-103-L__HD_guards_1_001",
+          "L-10020__HD_guards_1_002",
+          "L-10020__HD_guards_1_004",
+          "L-10020__HD_guards_1_006",
+          "L-10020__HD_guards_1_008",
+          "L-10020__HD_guards_1_010",
+          "HD-102-R__HD_guards_1_001",
+          "HD-121__HD_guards_1_001",
+          "HD-121__HD_guards_1_003",
+          "HD-121__HD_guards_1_005",
+          "HD-121__HD_guards_1_007",
+          "HD-121__HD_guards_1_009",
+          "HD-102-L__HD_guards_1_001",
+          "HD-121__HD_guards_1_002",
+          "HD-121__HD_guards_1_004",
+          "HD-121__HD_guards_1_006",
+          "HD-121__HD_guards_1_008",
+          "HD-121__HD_guards_1_010",
+          "HD-101-R__HD_guards_1_001",
+          "L-10020__HD_guards_1_011",
+          "L-10020__HD_guards_1_013",
+          "H-10020F__HD_guards_1_001",
+          "H-10020F__HD_guards_1_003",
+          "H-10020F__HD_guards_1_005",
+          "H-10020F__HD_guards_1_007",
+          "H-10020F__HD_guards_1_009",
+          "H-10020F__HD_guards_1_011",
+          "HD-101-L__HD_guards_1_001",
+          "L-10020__HD_guards_1_012",
+          "L-10020__HD_guards_1_014",
+          "H-10020F__HD_guards_1_002",
+          "H-10020F__HD_guards_1_004",
+          "H-10020F__HD_guards_1_006",
+          "H-10020F__HD_guards_1_008",
+          "H-10020F__HD_guards_1_010",
+          "H-10020F__HD_guards_1_012",
+          "HD-221__HD_bowl_1_001",
+          "L-10030__HD_bowl_1_001",
+          "L-10030__HD_bowl_1_002",
+          "L-10030__HD_bowl_1_003",
+          "L-10030__HD_bowl_1_004",
+          "L-10030__HD_bowl_1_005",
+          "L-10030__HD_bowl_1_006",
           "HD-222__HD_bowl_1_001"
         ]
       },
@@ -6985,6 +7795,370 @@
             -0.968
           ],
           "release": "L-10030__HD_bowl_1_002"
+        },
+        "offer_hd-701_001": {
+          "label": "Lower the plate",
+          "grip": "HD-701",
+          "contact": "HD-701__HD_bridge_1_001",
+          "after": "HD-222__HD_bowl_1_001",
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "load": "HD-701__HD_bridge_1_001"
+        },
+        "offer_hd-702_001": {
+          "label": "Lift the rib",
+          "grip": "HD-702",
+          "contact": "HD-702__HD_bridge_1_001",
+          "after": "HD-701__HD_bridge_1_001",
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "load": "HD-702__HD_bridge_1_001"
+        },
+        "offer_hd-702_002": {
+          "label": "Lift the rib",
+          "grip": "HD-702",
+          "contact": "HD-702__HD_bridge_1_002",
+          "after": "HD-702__HD_bridge_1_001",
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "load": "HD-702__HD_bridge_1_002"
+        },
+        "offer_hd-703_001": {
+          "label": "Lift the pad",
+          "grip": "HD-703",
+          "contact": "HD-703__HD_bridge_1_001",
+          "after": "R-5012__HD_bridge_1_012",
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "load": "HD-703__HD_bridge_1_001"
+        },
+        "offer_hd-703_002": {
+          "label": "Lift the pad",
+          "grip": "HD-703",
+          "contact": "HD-703__HD_bridge_1_002",
+          "after": "HD-703__HD_bridge_1_001",
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "load": "HD-703__HD_bridge_1_002"
+        },
+        "offer_hd-705_001": {
+          "label": "Lower the handle",
+          "grip": "HD-705",
+          "contact": "HD-705__HD_bridge_1_001",
+          "after": "H-06010__HD_bridge_1_010",
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "load": "HD-705__HD_bridge_1_001"
+        },
+        "offer_hd-705_002": {
+          "label": "Lower the handle",
+          "grip": "HD-705",
+          "contact": "HD-705__HD_bridge_1_002",
+          "after": "HD-705__HD_bridge_1_001",
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "load": "HD-705__HD_bridge_1_002"
+        },
+        "press_shoes": {
+          "label": "Press the shoes",
+          "grip": "HD-708",
+          "contact": "HD-708__HD_bridge_1_002",
+          "after": "HD-708__HD_bridge_1_002",
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "load": ""
+        },
+        "test_right": {
+          "label": "Push the bolt",
+          "grip": "HD-710",
+          "contact": "HD-710__HD_bridge_1_001",
+          "after": "P-3016__HD_bridge_1_002",
+          "axis": [
+            -1,
+            0,
+            0
+          ],
+          "load": ""
+        },
+        "test_left": {
+          "label": "Push the bolt",
+          "grip": "HD-710",
+          "contact": "HD-710__HD_bridge_1_002",
+          "after": "P-3016__HD_bridge_1_002",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "load": ""
+        },
+        "seat_plate": {
+          "label": "Lower the plate",
+          "grip": "HD-705",
+          "contact": "HD-705__HD_bridge_1_001",
+          "after": "HD-716__HD_bridge_1_004",
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "load": ""
+        },
+        "offer_hd-723_001": {
+          "label": "Lift the cable",
+          "grip": "HD-723",
+          "contact": "HD-723__HD_bridge_1_001",
+          "after": "HD-728__HD_bridge_1_004",
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "load": "HD-723__HD_bridge_1_001"
+        },
+        "offer_hd-723_002": {
+          "label": "Lift the cable",
+          "grip": "HD-723",
+          "contact": "HD-723__HD_bridge_1_002",
+          "after": "HD-723__HD_bridge_1_001",
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "load": "HD-723__HD_bridge_1_002"
+        },
+        "snap_cap": {
+          "label": "Press the cap",
+          "grip": "HD-722",
+          "contact": "HD-722__HD_bridge_1_001",
+          "after": "HD-722__HD_bridge_1_001",
+          "axis": [
+            0,
+            0,
+            -1
+          ],
+          "load": ""
+        },
+        "drop_right": {
+          "label": "Lower the camera",
+          "grip": "HD-601",
+          "contact": "HD-601__HD_camera_1_001",
+          "after": "HD-601__HD_camera_1_001",
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "load": "",
+          "child": "head_eye",
+          "part": "HD-648"
+        },
+        "lock_right": {
+          "label": "Turn the camera",
+          "grip": "HD-601",
+          "contact": "HD-601__HD_camera_1_001",
+          "after": "HD-601__HD_camera_1_001",
+          "axis": [
+            0,
+            0,
+            0
+          ],
+          "load": "",
+          "child": "head_eye",
+          "part": "HD-648"
+        },
+        "drop_left": {
+          "label": "Lower the camera",
+          "grip": "HD-601",
+          "contact": "HD-601__HD_camera_2_001",
+          "after": "HD-601__HD_camera_2_001",
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "load": "",
+          "child": "head_second",
+          "part": "HD-648"
+        },
+        "lock_left": {
+          "label": "Turn the camera",
+          "grip": "HD-601",
+          "contact": "HD-601__HD_camera_2_001",
+          "after": "HD-601__HD_camera_2_001",
+          "axis": [
+            0,
+            0,
+            0
+          ],
+          "load": "",
+          "child": "head_second",
+          "part": "HD-648"
+        },
+        "pull_mast": {
+          "label": "Pull the knob",
+          "grip": "HD-661",
+          "contact": "HD-661__HD_range_1_001",
+          "after": "HD-661__HD_range_1_001",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "load": "",
+          "child": "head_range",
+          "part": "HD-672"
+        },
+        "fold_mast": {
+          "label": "Fold the mast",
+          "grip": "HD-661",
+          "contact": "HD-661__HD_range_1_001",
+          "after": "HD-661__HD_range_1_001",
+          "axis": [
+            0,
+            -1,
+            1
+          ],
+          "load": "",
+          "child": "head_range",
+          "part": "HD-694"
+        },
+        "seat_finder": {
+          "label": "Lower the finder",
+          "grip": "HD-661",
+          "contact": "HD-661__HD_range_1_001",
+          "after": "HD-661__HD_range_1_001",
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "load": "",
+          "child": "head_range",
+          "part": "HD-661"
+        },
+        "bring_bridge": {
+          "label": "Bring the bridge",
+          "grip": "HD-705",
+          "contact": "HD-705__HD_bridge_1_002",
+          "after": "L-08020__HD_bridge_1_004",
+          "axis": [
+            0,
+            0,
+            -1
+          ],
+          "load": ""
+        },
+        "raise_bridge": {
+          "label": "Lift the bridge",
+          "grip": "HD-705",
+          "contact": "HD-705__HD_bridge_1_002",
+          "after": "L-08020__HD_bridge_1_004",
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "load": ""
+        },
+        "enter_rails": {
+          "label": "Push the handles",
+          "grip": "HD-705",
+          "contact": "HD-705__HD_bridge_1_002",
+          "after": "L-08020__HD_bridge_1_004",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "load": ""
+        },
+        "connect_0": {
+          "label": "Push the plug",
+          "grip": "HD-725",
+          "contact": "HD-725__HD_bridge_1_001",
+          "after": "L-08020__HD_bridge_1_004",
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "load": ""
+        },
+        "connect_1": {
+          "label": "Push the plug",
+          "grip": "HD-725",
+          "contact": "HD-725__HD_bridge_1_002",
+          "after": "L-08020__HD_bridge_1_004",
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "load": ""
+        },
+        "connect_2": {
+          "label": "Push the plug",
+          "grip": "HD-725",
+          "contact": "HD-725__HD_bridge_1_003",
+          "after": "L-08020__HD_bridge_1_004",
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "load": ""
+        },
+        "bridge_home": {
+          "label": "Push the handles",
+          "grip": "HD-705",
+          "contact": "HD-705__HD_bridge_1_002",
+          "after": "L-08020__HD_bridge_1_004",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "load": ""
+        },
+        "mast_up": {
+          "label": "Lift the mast",
+          "grip": "HD-661",
+          "contact": "HD-661__HD_range_1_001",
+          "after": "L-08020__HD_bridge_1_004",
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "load": "",
+          "child": "head_range",
+          "part": "HD-674"
         }
       },
       "slots": {
@@ -17668,6 +18842,1527 @@
           "page": "skull_brow",
           "label": "HD-222 · Brow marker",
           "collision_shapes": []
+        },
+        "HD-701__HD_bridge_1_001": {
+          "accepts": "hd-701",
+          "pose_source": "HD-701__HD_bridge_1_001",
+          "requires": [
+            "HD-222__HD_bowl_1_001"
+          ],
+          "page": "bridge",
+          "plate": true,
+          "label": "HD-701 · Bridge plate",
+          "stroke": "offer_hd-701_001",
+          "support_required": true,
+          "source_supports": [
+            "head_701_001"
+          ]
+        },
+        "HD-702__HD_bridge_1_001": {
+          "accepts": "hd-702",
+          "pose_source": "HD-702__HD_bridge_1_001",
+          "requires": [
+            "HD-701__HD_bridge_1_001"
+          ],
+          "page": "bridge",
+          "plate": true,
+          "label": "HD-702 · Bridge rib",
+          "stroke": "offer_hd-702_001",
+          "support_required": true,
+          "source_supports": [
+            "head_702_001"
+          ]
+        },
+        "HD-702__HD_bridge_1_002": {
+          "accepts": "hd-702",
+          "pose_source": "HD-702__HD_bridge_1_002",
+          "requires": [
+            "HD-702__HD_bridge_1_001"
+          ],
+          "page": "bridge",
+          "plate": true,
+          "label": "HD-702 · Bridge rib",
+          "stroke": "offer_hd-702_002",
+          "support_required": true,
+          "source_supports": [
+            "head_702_002"
+          ]
+        },
+        "R-5012__HD_bridge_1_001": {
+          "accepts": "r-5012",
+          "pose_source": "R-5012__HD_bridge_1_001",
+          "requires": [
+            "HD-702__HD_bridge_1_002"
+          ],
+          "page": "bridge",
+          "plate": true,
+          "label": "R-5012 · Flat rivet",
+          "collision_shapes": [],
+          "sweep": "R-5012__HD_bridge_1_001"
+        },
+        "R-5012__HD_bridge_1_002": {
+          "accepts": "r-5012",
+          "pose_source": "R-5012__HD_bridge_1_002",
+          "requires": [
+            "R-5012__HD_bridge_1_001"
+          ],
+          "page": "bridge",
+          "plate": true,
+          "label": "R-5012 · Flat rivet",
+          "collision_shapes": [],
+          "sweep": "R-5012__HD_bridge_1_001"
+        },
+        "R-5012__HD_bridge_1_003": {
+          "accepts": "r-5012",
+          "pose_source": "R-5012__HD_bridge_1_003",
+          "requires": [
+            "R-5012__HD_bridge_1_002"
+          ],
+          "page": "bridge",
+          "plate": true,
+          "label": "R-5012 · Flat rivet",
+          "collision_shapes": [],
+          "sweep": "R-5012__HD_bridge_1_001"
+        },
+        "R-5012__HD_bridge_1_004": {
+          "accepts": "r-5012",
+          "pose_source": "R-5012__HD_bridge_1_004",
+          "requires": [
+            "R-5012__HD_bridge_1_003"
+          ],
+          "page": "bridge",
+          "plate": true,
+          "label": "R-5012 · Flat rivet",
+          "collision_shapes": [],
+          "sweep": "R-5012__HD_bridge_1_001"
+        },
+        "R-5012__HD_bridge_1_005": {
+          "accepts": "r-5012",
+          "pose_source": "R-5012__HD_bridge_1_005",
+          "requires": [
+            "R-5012__HD_bridge_1_004"
+          ],
+          "page": "bridge",
+          "plate": true,
+          "label": "R-5012 · Flat rivet",
+          "collision_shapes": [],
+          "sweep": "R-5012__HD_bridge_1_001"
+        },
+        "R-5012__HD_bridge_1_006": {
+          "accepts": "r-5012",
+          "pose_source": "R-5012__HD_bridge_1_006",
+          "requires": [
+            "R-5012__HD_bridge_1_005"
+          ],
+          "page": "bridge",
+          "plate": true,
+          "label": "R-5012 · Flat rivet",
+          "collision_shapes": [],
+          "sweep": "R-5012__HD_bridge_1_001"
+        },
+        "R-5012__HD_bridge_1_007": {
+          "accepts": "r-5012",
+          "pose_source": "R-5012__HD_bridge_1_007",
+          "requires": [
+            "R-5012__HD_bridge_1_006"
+          ],
+          "page": "bridge",
+          "plate": true,
+          "label": "R-5012 · Flat rivet",
+          "collision_shapes": [],
+          "sweep": "R-5012__HD_bridge_1_001"
+        },
+        "R-5012__HD_bridge_1_008": {
+          "accepts": "r-5012",
+          "pose_source": "R-5012__HD_bridge_1_008",
+          "requires": [
+            "R-5012__HD_bridge_1_007"
+          ],
+          "page": "bridge",
+          "plate": true,
+          "label": "R-5012 · Flat rivet",
+          "collision_shapes": [],
+          "sweep": "R-5012__HD_bridge_1_001"
+        },
+        "R-5012__HD_bridge_1_009": {
+          "accepts": "r-5012",
+          "pose_source": "R-5012__HD_bridge_1_009",
+          "requires": [
+            "R-5012__HD_bridge_1_008"
+          ],
+          "page": "bridge",
+          "plate": true,
+          "label": "R-5012 · Flat rivet",
+          "collision_shapes": [],
+          "sweep": "R-5012__HD_bridge_1_001"
+        },
+        "R-5012__HD_bridge_1_010": {
+          "accepts": "r-5012",
+          "pose_source": "R-5012__HD_bridge_1_010",
+          "requires": [
+            "R-5012__HD_bridge_1_009"
+          ],
+          "page": "bridge",
+          "plate": true,
+          "label": "R-5012 · Flat rivet",
+          "collision_shapes": [],
+          "sweep": "R-5012__HD_bridge_1_001"
+        },
+        "R-5012__HD_bridge_1_011": {
+          "accepts": "r-5012",
+          "pose_source": "R-5012__HD_bridge_1_011",
+          "requires": [
+            "R-5012__HD_bridge_1_010"
+          ],
+          "page": "bridge",
+          "plate": true,
+          "label": "R-5012 · Flat rivet",
+          "collision_shapes": [],
+          "sweep": "R-5012__HD_bridge_1_001"
+        },
+        "R-5012__HD_bridge_1_012": {
+          "accepts": "r-5012",
+          "pose_source": "R-5012__HD_bridge_1_012",
+          "requires": [
+            "R-5012__HD_bridge_1_011"
+          ],
+          "page": "bridge",
+          "plate": true,
+          "label": "R-5012 · Flat rivet",
+          "collision_shapes": [],
+          "sweep": "R-5012__HD_bridge_1_001"
+        },
+        "HD-703__HD_bridge_1_001": {
+          "accepts": "hd-703",
+          "pose_source": "HD-703__HD_bridge_1_001",
+          "requires": [
+            "R-5012__HD_bridge_1_012"
+          ],
+          "page": "bridge",
+          "plate": true,
+          "label": "HD-703 · Camera pad",
+          "collision_shapes": [],
+          "stroke": "offer_hd-703_001",
+          "support_required": true,
+          "source_supports": [
+            "head_703_001"
+          ]
+        },
+        "HD-703__HD_bridge_1_002": {
+          "accepts": "hd-703",
+          "pose_source": "HD-703__HD_bridge_1_002",
+          "requires": [
+            "HD-703__HD_bridge_1_001"
+          ],
+          "page": "bridge",
+          "plate": true,
+          "label": "HD-703 · Camera pad",
+          "collision_shapes": [],
+          "stroke": "offer_hd-703_002",
+          "support_required": true,
+          "source_supports": [
+            "head_703_002"
+          ]
+        },
+        "HD-704__HD_bridge_1_001": {
+          "accepts": "hd-704",
+          "pose_source": "HD-704__HD_bridge_1_001",
+          "requires": [
+            "HD-703__HD_bridge_1_002"
+          ],
+          "page": "bridge",
+          "plate": true,
+          "label": "HD-704 · Range finder pad",
+          "collision_shapes": []
+        },
+        "H-06010__HD_bridge_1_001": {
+          "accepts": "h-06010",
+          "pose_source": "H-06010__HD_bridge_1_001",
+          "requires": [
+            "HD-704__HD_bridge_1_001"
+          ],
+          "page": "bridge",
+          "plate": true,
+          "label": "H-06010 · M6×10 screw",
+          "collision_shapes": [],
+          "sweep": "H-06010__HD_bridge_1_001"
+        },
+        "H-06010__HD_bridge_1_002": {
+          "accepts": "h-06010",
+          "pose_source": "H-06010__HD_bridge_1_002",
+          "requires": [
+            "H-06010__HD_bridge_1_001"
+          ],
+          "page": "bridge",
+          "plate": true,
+          "label": "H-06010 · M6×10 screw",
+          "collision_shapes": [],
+          "sweep": "H-06010__HD_bridge_1_001"
+        },
+        "H-06010__HD_bridge_1_003": {
+          "accepts": "h-06010",
+          "pose_source": "H-06010__HD_bridge_1_003",
+          "requires": [
+            "H-06010__HD_bridge_1_002"
+          ],
+          "page": "bridge",
+          "plate": true,
+          "label": "H-06010 · M6×10 screw",
+          "collision_shapes": [],
+          "sweep": "H-06010__HD_bridge_1_001"
+        },
+        "H-06010__HD_bridge_1_004": {
+          "accepts": "h-06010",
+          "pose_source": "H-06010__HD_bridge_1_004",
+          "requires": [
+            "H-06010__HD_bridge_1_003"
+          ],
+          "page": "bridge",
+          "plate": true,
+          "label": "H-06010 · M6×10 screw",
+          "collision_shapes": [],
+          "sweep": "H-06010__HD_bridge_1_001"
+        },
+        "H-06010__HD_bridge_1_005": {
+          "accepts": "h-06010",
+          "pose_source": "H-06010__HD_bridge_1_005",
+          "requires": [
+            "H-06010__HD_bridge_1_004"
+          ],
+          "page": "bridge",
+          "plate": true,
+          "label": "H-06010 · M6×10 screw",
+          "collision_shapes": [],
+          "sweep": "H-06010__HD_bridge_1_001"
+        },
+        "H-06010__HD_bridge_1_006": {
+          "accepts": "h-06010",
+          "pose_source": "H-06010__HD_bridge_1_006",
+          "requires": [
+            "H-06010__HD_bridge_1_005"
+          ],
+          "page": "bridge",
+          "plate": true,
+          "label": "H-06010 · M6×10 screw",
+          "collision_shapes": [],
+          "sweep": "H-06010__HD_bridge_1_001"
+        },
+        "H-06010__HD_bridge_1_007": {
+          "accepts": "h-06010",
+          "pose_source": "H-06010__HD_bridge_1_007",
+          "requires": [
+            "H-06010__HD_bridge_1_006"
+          ],
+          "page": "bridge",
+          "plate": true,
+          "label": "H-06010 · M6×10 screw",
+          "collision_shapes": [],
+          "sweep": "H-06010__HD_bridge_1_001"
+        },
+        "H-06010__HD_bridge_1_008": {
+          "accepts": "h-06010",
+          "pose_source": "H-06010__HD_bridge_1_008",
+          "requires": [
+            "H-06010__HD_bridge_1_007"
+          ],
+          "page": "bridge",
+          "plate": true,
+          "label": "H-06010 · M6×10 screw",
+          "collision_shapes": [],
+          "sweep": "H-06010__HD_bridge_1_001"
+        },
+        "H-06010__HD_bridge_1_009": {
+          "accepts": "h-06010",
+          "pose_source": "H-06010__HD_bridge_1_009",
+          "requires": [
+            "H-06010__HD_bridge_1_008"
+          ],
+          "page": "bridge",
+          "plate": true,
+          "label": "H-06010 · M6×10 screw",
+          "collision_shapes": [],
+          "sweep": "H-06010__HD_bridge_1_001"
+        },
+        "H-06010__HD_bridge_1_010": {
+          "accepts": "h-06010",
+          "pose_source": "H-06010__HD_bridge_1_010",
+          "requires": [
+            "H-06010__HD_bridge_1_009"
+          ],
+          "page": "bridge",
+          "plate": true,
+          "label": "H-06010 · M6×10 screw",
+          "collision_shapes": [],
+          "sweep": "H-06010__HD_bridge_1_001"
+        },
+        "HD-705__HD_bridge_1_001": {
+          "accepts": "hd-705",
+          "pose_source": "HD-705__HD_bridge_1_001",
+          "requires": [
+            "H-06010__HD_bridge_1_010"
+          ],
+          "page": "bridge",
+          "plate": true,
+          "label": "HD-705 · Handle",
+          "stroke": "offer_hd-705_001",
+          "support_required": true,
+          "source_supports": [
+            "head_705_001"
+          ]
+        },
+        "HD-705__HD_bridge_1_002": {
+          "accepts": "hd-705",
+          "pose_source": "HD-705__HD_bridge_1_002",
+          "requires": [
+            "HD-705__HD_bridge_1_001"
+          ],
+          "page": "bridge",
+          "plate": true,
+          "label": "HD-705 · Handle",
+          "stroke": "offer_hd-705_002",
+          "support_required": true,
+          "source_supports": [
+            "head_705_002"
+          ]
+        },
+        "W-10__HD_bridge_1_001": {
+          "accepts": "w-10",
+          "pose_source": "W-10__HD_bridge_1_001",
+          "requires": [
+            "HD-705__HD_bridge_1_002"
+          ],
+          "page": "bridge",
+          "plate": true,
+          "collision_shapes": [],
+          "sweep": "W-10__HD_bridge_1_001"
+        },
+        "W-10__HD_bridge_1_002": {
+          "accepts": "w-10",
+          "pose_source": "W-10__HD_bridge_1_002",
+          "requires": [
+            "W-10__HD_bridge_1_001"
+          ],
+          "page": "bridge",
+          "plate": true,
+          "collision_shapes": [],
+          "sweep": "W-10__HD_bridge_1_001"
+        },
+        "W-10__HD_bridge_1_003": {
+          "accepts": "w-10",
+          "pose_source": "W-10__HD_bridge_1_003",
+          "requires": [
+            "W-10__HD_bridge_1_002"
+          ],
+          "page": "bridge",
+          "plate": true,
+          "collision_shapes": [],
+          "sweep": "W-10__HD_bridge_1_001"
+        },
+        "W-10__HD_bridge_1_004": {
+          "accepts": "w-10",
+          "pose_source": "W-10__HD_bridge_1_004",
+          "requires": [
+            "W-10__HD_bridge_1_003"
+          ],
+          "page": "bridge",
+          "plate": true,
+          "collision_shapes": [],
+          "sweep": "W-10__HD_bridge_1_001"
+        },
+        "H-10025__HD_bridge_1_001": {
+          "accepts": "h-10025",
+          "pose_source": "H-10025__HD_bridge_1_001",
+          "requires": [
+            "W-10__HD_bridge_1_004"
+          ],
+          "page": "bridge",
+          "plate": true,
+          "collision_shapes": [],
+          "sweep": "H-10025__HD_bridge_1_001"
+        },
+        "H-10025__HD_bridge_1_002": {
+          "accepts": "h-10025",
+          "pose_source": "H-10025__HD_bridge_1_002",
+          "requires": [
+            "H-10025__HD_bridge_1_001"
+          ],
+          "page": "bridge",
+          "plate": true,
+          "collision_shapes": [],
+          "sweep": "H-10025__HD_bridge_1_001"
+        },
+        "H-10025__HD_bridge_1_003": {
+          "accepts": "h-10025",
+          "pose_source": "H-10025__HD_bridge_1_003",
+          "requires": [
+            "H-10025__HD_bridge_1_002"
+          ],
+          "page": "bridge",
+          "plate": true,
+          "collision_shapes": [],
+          "sweep": "H-10025__HD_bridge_1_001"
+        },
+        "H-10025__HD_bridge_1_004": {
+          "accepts": "h-10025",
+          "pose_source": "H-10025__HD_bridge_1_004",
+          "requires": [
+            "H-10025__HD_bridge_1_003"
+          ],
+          "page": "bridge",
+          "plate": true,
+          "collision_shapes": [],
+          "sweep": "H-10025__HD_bridge_1_001"
+        },
+        "HD-706-R__HD_bridge_1_001": {
+          "accepts": "hd-706-r",
+          "pose_source": "HD-706-R__HD_bridge_1_001",
+          "requires": [
+            "H-10025__HD_bridge_1_004"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-706-R · Runner"
+        },
+        "HD-706-L__HD_bridge_1_001": {
+          "accepts": "hd-706-l",
+          "pose_source": "HD-706-L__HD_bridge_1_001",
+          "requires": [
+            "HD-706-R__HD_bridge_1_001"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-706-L · Runner"
+        },
+        "HD-707-R__HD_bridge_1_001": {
+          "accepts": "hd-707-r",
+          "pose_source": "HD-707-R__HD_bridge_1_001",
+          "requires": [
+            "HD-706-L__HD_bridge_1_001"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-707-R · Shoe",
+          "collision_shapes": []
+        },
+        "HD-707-R__HD_bridge_1_002": {
+          "accepts": "hd-707-r",
+          "pose_source": "HD-707-R__HD_bridge_1_002",
+          "requires": [
+            "HD-707-R__HD_bridge_1_001"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-707-R · Shoe",
+          "collision_shapes": []
+        },
+        "HD-707-R__HD_bridge_1_003": {
+          "accepts": "hd-707-r",
+          "pose_source": "HD-707-R__HD_bridge_1_003",
+          "requires": [
+            "HD-707-R__HD_bridge_1_002"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-707-R · Shoe",
+          "collision_shapes": []
+        },
+        "HD-707-L__HD_bridge_1_001": {
+          "accepts": "hd-707-l",
+          "pose_source": "HD-707-L__HD_bridge_1_001",
+          "requires": [
+            "HD-707-R__HD_bridge_1_003"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-707-L · Shoe",
+          "collision_shapes": []
+        },
+        "HD-707-L__HD_bridge_1_002": {
+          "accepts": "hd-707-l",
+          "pose_source": "HD-707-L__HD_bridge_1_002",
+          "requires": [
+            "HD-707-L__HD_bridge_1_001"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-707-L · Shoe",
+          "collision_shapes": []
+        },
+        "HD-707-L__HD_bridge_1_003": {
+          "accepts": "hd-707-l",
+          "pose_source": "HD-707-L__HD_bridge_1_003",
+          "requires": [
+            "HD-707-L__HD_bridge_1_002"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-707-L · Shoe",
+          "collision_shapes": []
+        },
+        "HD-708__HD_bridge_1_001": {
+          "accepts": "hd-708",
+          "pose_source": "HD-708__HD_bridge_1_001",
+          "requires": [
+            "HD-707-L__HD_bridge_1_003"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-708 · Top shoe",
+          "collision_shapes": []
+        },
+        "HD-708__HD_bridge_1_002": {
+          "accepts": "hd-708",
+          "pose_source": "HD-708__HD_bridge_1_002",
+          "requires": [
+            "HD-708__HD_bridge_1_001"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-708 · Top shoe",
+          "collision_shapes": []
+        },
+        "HD-709-R__HD_bridge_1_001": {
+          "accepts": "hd-709-r",
+          "pose_source": "HD-709-R__HD_bridge_1_001",
+          "requires": [
+            "HD-708__HD_bridge_1_002"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-709-R · Latch housing",
+          "collision_shapes": []
+        },
+        "HD-709-L__HD_bridge_1_001": {
+          "accepts": "hd-709-l",
+          "pose_source": "HD-709-L__HD_bridge_1_001",
+          "requires": [
+            "HD-709-R__HD_bridge_1_001"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-709-L · Latch housing",
+          "collision_shapes": []
+        },
+        "H-06070__HD_bridge_1_001": {
+          "accepts": "h-06070",
+          "pose_source": "H-06070__HD_bridge_1_001",
+          "requires": [
+            "HD-709-L__HD_bridge_1_001"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "H-06070 · M6×70 screw",
+          "collision_shapes": [],
+          "sweep": "H-06070__HD_bridge_1_001"
+        },
+        "H-06070__HD_bridge_1_002": {
+          "accepts": "h-06070",
+          "pose_source": "H-06070__HD_bridge_1_002",
+          "requires": [
+            "H-06070__HD_bridge_1_001"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "H-06070 · M6×70 screw",
+          "collision_shapes": [],
+          "sweep": "H-06070__HD_bridge_1_001"
+        },
+        "H-06070__HD_bridge_1_003": {
+          "accepts": "h-06070",
+          "pose_source": "H-06070__HD_bridge_1_003",
+          "requires": [
+            "H-06070__HD_bridge_1_002"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "H-06070 · M6×70 screw",
+          "collision_shapes": [],
+          "sweep": "H-06070__HD_bridge_1_001"
+        },
+        "H-06070__HD_bridge_1_004": {
+          "accepts": "h-06070",
+          "pose_source": "H-06070__HD_bridge_1_004",
+          "requires": [
+            "H-06070__HD_bridge_1_003"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "H-06070 · M6×70 screw",
+          "collision_shapes": [],
+          "sweep": "H-06070__HD_bridge_1_001"
+        },
+        "HD-711__HD_bridge_1_001": {
+          "accepts": "hd-711",
+          "pose_source": "HD-711__HD_bridge_1_001",
+          "requires": [
+            "H-06070__HD_bridge_1_004"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-711 · Bridge latch spring",
+          "collision_shapes": []
+        },
+        "HD-711__HD_bridge_1_002": {
+          "accepts": "hd-711",
+          "pose_source": "HD-711__HD_bridge_1_002",
+          "requires": [
+            "HD-711__HD_bridge_1_001"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-711 · Bridge latch spring",
+          "collision_shapes": []
+        },
+        "HD-710__HD_bridge_1_001": {
+          "accepts": "hd-710",
+          "pose_source": "HD-710__HD_bridge_1_001",
+          "requires": [
+            "HD-711__HD_bridge_1_002"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-710 · Latch bolt",
+          "collision_shapes": []
+        },
+        "HD-710__HD_bridge_1_002": {
+          "accepts": "hd-710",
+          "pose_source": "HD-710__HD_bridge_1_002",
+          "requires": [
+            "HD-710__HD_bridge_1_001"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-710 · Latch bolt",
+          "collision_shapes": []
+        },
+        "HD-712-R__HD_bridge_1_001": {
+          "accepts": "hd-712-r",
+          "pose_source": "HD-712-R__HD_bridge_1_001",
+          "requires": [
+            "HD-710__HD_bridge_1_002"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-712-R · Wing shaft",
+          "collision_shapes": []
+        },
+        "HD-712-L__HD_bridge_1_001": {
+          "accepts": "hd-712-l",
+          "pose_source": "HD-712-L__HD_bridge_1_001",
+          "requires": [
+            "HD-712-R__HD_bridge_1_001"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-712-L · Wing shaft",
+          "collision_shapes": []
+        },
+        "HD-713__HD_bridge_1_001": {
+          "accepts": "hd-713",
+          "pose_source": "HD-713__HD_bridge_1_001",
+          "requires": [
+            "HD-712-L__HD_bridge_1_001"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-713 · Latch cover",
+          "collision_shapes": []
+        },
+        "HD-713__HD_bridge_1_002": {
+          "accepts": "hd-713",
+          "pose_source": "HD-713__HD_bridge_1_002",
+          "requires": [
+            "HD-713__HD_bridge_1_001"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-713 · Latch cover",
+          "collision_shapes": []
+        },
+        "L-06012__HD_bridge_1_001": {
+          "accepts": "l-06012",
+          "pose_source": "L-06012__HD_bridge_1_001",
+          "requires": [
+            "HD-713__HD_bridge_1_002"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "L-06012 · M6×12 low screw",
+          "collision_shapes": [],
+          "sweep": "L-06012__HD_bridge_1_001"
+        },
+        "L-06012__HD_bridge_1_002": {
+          "accepts": "l-06012",
+          "pose_source": "L-06012__HD_bridge_1_002",
+          "requires": [
+            "L-06012__HD_bridge_1_001"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "L-06012 · M6×12 low screw",
+          "collision_shapes": [],
+          "sweep": "L-06012__HD_bridge_1_001"
+        },
+        "L-06012__HD_bridge_1_003": {
+          "accepts": "l-06012",
+          "pose_source": "L-06012__HD_bridge_1_003",
+          "requires": [
+            "L-06012__HD_bridge_1_002"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "L-06012 · M6×12 low screw",
+          "collision_shapes": [],
+          "sweep": "L-06012__HD_bridge_1_001"
+        },
+        "L-06012__HD_bridge_1_004": {
+          "accepts": "l-06012",
+          "pose_source": "L-06012__HD_bridge_1_004",
+          "requires": [
+            "L-06012__HD_bridge_1_003"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "L-06012 · M6×12 low screw",
+          "collision_shapes": [],
+          "sweep": "L-06012__HD_bridge_1_001"
+        },
+        "HD-714__HD_bridge_1_001": {
+          "accepts": "hd-714",
+          "pose_source": "HD-714__HD_bridge_1_001",
+          "requires": [
+            "L-06012__HD_bridge_1_004"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-714 · Wing",
+          "collision_shapes": []
+        },
+        "HD-714__HD_bridge_1_002": {
+          "accepts": "hd-714",
+          "pose_source": "HD-714__HD_bridge_1_002",
+          "requires": [
+            "HD-714__HD_bridge_1_001"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-714 · Wing",
+          "collision_shapes": []
+        },
+        "P-3016__HD_bridge_1_001": {
+          "accepts": "p-3016",
+          "pose_source": "P-3016__HD_bridge_1_001",
+          "requires": [
+            "HD-714__HD_bridge_1_002"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "P-3016 · Spring pin",
+          "collision_shapes": []
+        },
+        "P-3016__HD_bridge_1_002": {
+          "accepts": "p-3016",
+          "pose_source": "P-3016__HD_bridge_1_002",
+          "requires": [
+            "P-3016__HD_bridge_1_001"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "P-3016 · Spring pin",
+          "collision_shapes": []
+        },
+        "HD-715__HD_bridge_1_001": {
+          "accepts": "hd-715",
+          "pose_source": "HD-715__HD_bridge_1_001",
+          "requires": [
+            "P-3016__HD_bridge_1_002"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-715 · Cup",
+          "collision_shapes": [],
+          "sweep": "HD-715__HD_bridge_1_001"
+        },
+        "HD-715__HD_bridge_1_002": {
+          "accepts": "hd-715",
+          "pose_source": "HD-715__HD_bridge_1_002",
+          "requires": [
+            "HD-715__HD_bridge_1_001"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-715 · Cup",
+          "collision_shapes": [],
+          "sweep": "HD-715__HD_bridge_1_001"
+        },
+        "HD-715__HD_bridge_1_003": {
+          "accepts": "hd-715",
+          "pose_source": "HD-715__HD_bridge_1_003",
+          "requires": [
+            "HD-715__HD_bridge_1_002"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-715 · Cup",
+          "collision_shapes": [],
+          "sweep": "HD-715__HD_bridge_1_001"
+        },
+        "HD-715__HD_bridge_1_004": {
+          "accepts": "hd-715",
+          "pose_source": "HD-715__HD_bridge_1_004",
+          "requires": [
+            "HD-715__HD_bridge_1_003"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-715 · Cup",
+          "collision_shapes": [],
+          "sweep": "HD-715__HD_bridge_1_001"
+        },
+        "HD-716__HD_bridge_1_001": {
+          "accepts": "hd-716",
+          "pose_source": "HD-716__HD_bridge_1_001",
+          "requires": [
+            "HD-715__HD_bridge_1_004"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-716 · Tall rubber",
+          "collision_shapes": [],
+          "sweep": "HD-716__HD_bridge_1_001"
+        },
+        "HD-716__HD_bridge_1_002": {
+          "accepts": "hd-716",
+          "pose_source": "HD-716__HD_bridge_1_002",
+          "requires": [
+            "HD-716__HD_bridge_1_001"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-716 · Tall rubber",
+          "collision_shapes": [],
+          "sweep": "HD-716__HD_bridge_1_001"
+        },
+        "HD-716__HD_bridge_1_003": {
+          "accepts": "hd-716",
+          "pose_source": "HD-716__HD_bridge_1_003",
+          "requires": [
+            "HD-716__HD_bridge_1_002"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-716 · Tall rubber",
+          "collision_shapes": [],
+          "sweep": "HD-716__HD_bridge_1_001"
+        },
+        "HD-716__HD_bridge_1_004": {
+          "accepts": "hd-716",
+          "pose_source": "HD-716__HD_bridge_1_004",
+          "requires": [
+            "HD-716__HD_bridge_1_003"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-716 · Tall rubber",
+          "collision_shapes": [],
+          "sweep": "HD-716__HD_bridge_1_001"
+        },
+        "HD-717__HD_bridge_1_001": {
+          "accepts": "hd-717",
+          "pose_source": "HD-717__HD_bridge_1_001",
+          "requires": [
+            "HD-716__HD_bridge_1_004"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-717 · Bush",
+          "collision_shapes": []
+        },
+        "HD-718__HD_bridge_1_001": {
+          "accepts": "hd-718",
+          "pose_source": "HD-718__HD_bridge_1_001",
+          "requires": [
+            "HD-717__HD_bridge_1_001"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-718 · Flat rubber",
+          "collision_shapes": []
+        },
+        "HD-715__HD_bridge_1_005": {
+          "accepts": "hd-715",
+          "pose_source": "HD-715__HD_bridge_1_005",
+          "requires": [
+            "HD-718__HD_bridge_1_001"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-715 · Cup",
+          "collision_shapes": []
+        },
+        "H-10065__HD_bridge_1_001": {
+          "accepts": "h-10065",
+          "pose_source": "H-10065__HD_bridge_1_001",
+          "requires": [
+            "HD-715__HD_bridge_1_005"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "H-10065 · M10×65 screw",
+          "collision_shapes": []
+        },
+        "HD-717__HD_bridge_1_002": {
+          "accepts": "hd-717",
+          "pose_source": "HD-717__HD_bridge_1_002",
+          "requires": [
+            "H-10065__HD_bridge_1_001"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-717 · Bush",
+          "collision_shapes": []
+        },
+        "HD-718__HD_bridge_1_002": {
+          "accepts": "hd-718",
+          "pose_source": "HD-718__HD_bridge_1_002",
+          "requires": [
+            "HD-717__HD_bridge_1_002"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-718 · Flat rubber",
+          "collision_shapes": []
+        },
+        "HD-715__HD_bridge_1_006": {
+          "accepts": "hd-715",
+          "pose_source": "HD-715__HD_bridge_1_006",
+          "requires": [
+            "HD-718__HD_bridge_1_002"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-715 · Cup",
+          "collision_shapes": []
+        },
+        "H-10065__HD_bridge_1_002": {
+          "accepts": "h-10065",
+          "pose_source": "H-10065__HD_bridge_1_002",
+          "requires": [
+            "HD-715__HD_bridge_1_006"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "H-10065 · M10×65 screw",
+          "collision_shapes": []
+        },
+        "HD-717__HD_bridge_1_003": {
+          "accepts": "hd-717",
+          "pose_source": "HD-717__HD_bridge_1_003",
+          "requires": [
+            "H-10065__HD_bridge_1_002"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-717 · Bush",
+          "collision_shapes": []
+        },
+        "HD-718__HD_bridge_1_003": {
+          "accepts": "hd-718",
+          "pose_source": "HD-718__HD_bridge_1_003",
+          "requires": [
+            "HD-717__HD_bridge_1_003"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-718 · Flat rubber",
+          "collision_shapes": []
+        },
+        "HD-715__HD_bridge_1_007": {
+          "accepts": "hd-715",
+          "pose_source": "HD-715__HD_bridge_1_007",
+          "requires": [
+            "HD-718__HD_bridge_1_003"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-715 · Cup",
+          "collision_shapes": []
+        },
+        "H-10065__HD_bridge_1_003": {
+          "accepts": "h-10065",
+          "pose_source": "H-10065__HD_bridge_1_003",
+          "requires": [
+            "HD-715__HD_bridge_1_007"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "H-10065 · M10×65 screw",
+          "collision_shapes": []
+        },
+        "HD-717__HD_bridge_1_004": {
+          "accepts": "hd-717",
+          "pose_source": "HD-717__HD_bridge_1_004",
+          "requires": [
+            "H-10065__HD_bridge_1_003"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-717 · Bush",
+          "collision_shapes": []
+        },
+        "HD-718__HD_bridge_1_004": {
+          "accepts": "hd-718",
+          "pose_source": "HD-718__HD_bridge_1_004",
+          "requires": [
+            "HD-717__HD_bridge_1_004"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-718 · Flat rubber",
+          "collision_shapes": []
+        },
+        "HD-715__HD_bridge_1_008": {
+          "accepts": "hd-715",
+          "pose_source": "HD-715__HD_bridge_1_008",
+          "requires": [
+            "HD-718__HD_bridge_1_004"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-715 · Cup",
+          "collision_shapes": []
+        },
+        "H-10065__HD_bridge_1_004": {
+          "accepts": "h-10065",
+          "pose_source": "H-10065__HD_bridge_1_004",
+          "requires": [
+            "HD-715__HD_bridge_1_008"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "H-10065 · M10×65 screw",
+          "collision_shapes": []
+        },
+        "HD-719__HD_bridge_1_001": {
+          "accepts": "hd-719",
+          "pose_source": "HD-719__HD_bridge_1_001",
+          "requires": [
+            "H-10065__HD_bridge_1_004"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-719 · Rear plug",
+          "collision_shapes": []
+        },
+        "HD-720__HD_bridge_1_001": {
+          "accepts": "hd-720",
+          "pose_source": "HD-720__HD_bridge_1_001",
+          "requires": [
+            "HD-719__HD_bridge_1_001"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-720 · Guide bush",
+          "collision_shapes": []
+        },
+        "HD-720__HD_bridge_1_002": {
+          "accepts": "hd-720",
+          "pose_source": "HD-720__HD_bridge_1_002",
+          "requires": [
+            "HD-720__HD_bridge_1_001"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-720 · Guide bush",
+          "collision_shapes": []
+        },
+        "L-06012__HD_bridge_1_005": {
+          "accepts": "l-06012",
+          "pose_source": "L-06012__HD_bridge_1_005",
+          "requires": [
+            "HD-720__HD_bridge_1_002"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "L-06012 · M6×12 low screw",
+          "collision_shapes": []
+        },
+        "L-06012__HD_bridge_1_006": {
+          "accepts": "l-06012",
+          "pose_source": "L-06012__HD_bridge_1_006",
+          "requires": [
+            "L-06012__HD_bridge_1_005"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "L-06012 · M6×12 low screw",
+          "collision_shapes": []
+        },
+        "HD-728__HD_bridge_1_001": {
+          "accepts": "hd-728",
+          "pose_source": "HD-728__HD_bridge_1_001",
+          "requires": [
+            "L-06012__HD_bridge_1_006"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-728 · Bridge cable clip",
+          "collision_shapes": [],
+          "sweep": "HD-728__HD_bridge_1_001"
+        },
+        "HD-728__HD_bridge_1_002": {
+          "accepts": "hd-728",
+          "pose_source": "HD-728__HD_bridge_1_002",
+          "requires": [
+            "HD-728__HD_bridge_1_001"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-728 · Bridge cable clip",
+          "collision_shapes": [],
+          "sweep": "HD-728__HD_bridge_1_001"
+        },
+        "HD-728__HD_bridge_1_003": {
+          "accepts": "hd-728",
+          "pose_source": "HD-728__HD_bridge_1_003",
+          "requires": [
+            "HD-728__HD_bridge_1_002"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-728 · Bridge cable clip",
+          "collision_shapes": [],
+          "sweep": "HD-728__HD_bridge_1_001"
+        },
+        "HD-728__HD_bridge_1_004": {
+          "accepts": "hd-728",
+          "pose_source": "HD-728__HD_bridge_1_004",
+          "requires": [
+            "HD-728__HD_bridge_1_003"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-728 · Bridge cable clip",
+          "collision_shapes": [],
+          "sweep": "HD-728__HD_bridge_1_001"
+        },
+        "HD-723__HD_bridge_1_001": {
+          "accepts": "hd-723",
+          "pose_source": "HD-723__HD_bridge_1_001",
+          "requires": [
+            "HD-728__HD_bridge_1_004"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-723 · Camera cable",
+          "collision_shapes": [],
+          "stroke": "offer_hd-723_001",
+          "support_required": true,
+          "source_supports": [
+            "head_723_001"
+          ]
+        },
+        "HD-723__HD_bridge_1_002": {
+          "accepts": "hd-723",
+          "pose_source": "HD-723__HD_bridge_1_002",
+          "requires": [
+            "HD-723__HD_bridge_1_001"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-723 · Camera cable",
+          "collision_shapes": [],
+          "stroke": "offer_hd-723_002",
+          "support_required": true,
+          "source_supports": [
+            "head_723_002"
+          ]
+        },
+        "HD-724__HD_bridge_1_001": {
+          "accepts": "hd-724",
+          "pose_source": "HD-724__HD_bridge_1_001",
+          "requires": [
+            "HD-723__HD_bridge_1_002"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-724 · Range finder cable",
+          "collision_shapes": []
+        },
+        "HD-721__HD_bridge_1_001": {
+          "accepts": "hd-721",
+          "pose_source": "HD-721__HD_bridge_1_001",
+          "requires": [
+            "HD-724__HD_bridge_1_001"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-721 · Contact pin",
+          "collision_shapes": [],
+          "sweep": "HD-721__HD_bridge_1_001"
+        },
+        "HD-721__HD_bridge_1_002": {
+          "accepts": "hd-721",
+          "pose_source": "HD-721__HD_bridge_1_002",
+          "requires": [
+            "HD-721__HD_bridge_1_001"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-721 · Contact pin",
+          "collision_shapes": [],
+          "sweep": "HD-721__HD_bridge_1_001"
+        },
+        "HD-721__HD_bridge_1_003": {
+          "accepts": "hd-721",
+          "pose_source": "HD-721__HD_bridge_1_003",
+          "requires": [
+            "HD-721__HD_bridge_1_002"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-721 · Contact pin",
+          "collision_shapes": [],
+          "sweep": "HD-721__HD_bridge_1_001"
+        },
+        "HD-721__HD_bridge_1_004": {
+          "accepts": "hd-721",
+          "pose_source": "HD-721__HD_bridge_1_004",
+          "requires": [
+            "HD-721__HD_bridge_1_003"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-721 · Contact pin",
+          "collision_shapes": [],
+          "sweep": "HD-721__HD_bridge_1_001"
+        },
+        "HD-721__HD_bridge_1_005": {
+          "accepts": "hd-721",
+          "pose_source": "HD-721__HD_bridge_1_005",
+          "requires": [
+            "HD-721__HD_bridge_1_004"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-721 · Contact pin",
+          "collision_shapes": [],
+          "sweep": "HD-721__HD_bridge_1_001"
+        },
+        "HD-721__HD_bridge_1_006": {
+          "accepts": "hd-721",
+          "pose_source": "HD-721__HD_bridge_1_006",
+          "requires": [
+            "HD-721__HD_bridge_1_005"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-721 · Contact pin",
+          "collision_shapes": [],
+          "sweep": "HD-721__HD_bridge_1_001"
+        },
+        "HD-721__HD_bridge_1_007": {
+          "accepts": "hd-721",
+          "pose_source": "HD-721__HD_bridge_1_007",
+          "requires": [
+            "HD-721__HD_bridge_1_006"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-721 · Contact pin",
+          "collision_shapes": [],
+          "sweep": "HD-721__HD_bridge_1_001"
+        },
+        "HD-721__HD_bridge_1_008": {
+          "accepts": "hd-721",
+          "pose_source": "HD-721__HD_bridge_1_008",
+          "requires": [
+            "HD-721__HD_bridge_1_007"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-721 · Contact pin",
+          "collision_shapes": [],
+          "sweep": "HD-721__HD_bridge_1_001"
+        },
+        "HD-721__HD_bridge_1_009": {
+          "accepts": "hd-721",
+          "pose_source": "HD-721__HD_bridge_1_009",
+          "requires": [
+            "HD-721__HD_bridge_1_008"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-721 · Contact pin",
+          "collision_shapes": [],
+          "sweep": "HD-721__HD_bridge_1_001"
+        },
+        "HD-721__HD_bridge_1_010": {
+          "accepts": "hd-721",
+          "pose_source": "HD-721__HD_bridge_1_010",
+          "requires": [
+            "HD-721__HD_bridge_1_009"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-721 · Contact pin",
+          "collision_shapes": [],
+          "sweep": "HD-721__HD_bridge_1_001"
+        },
+        "HD-722__HD_bridge_1_001": {
+          "accepts": "hd-722",
+          "pose_source": "HD-722__HD_bridge_1_001",
+          "requires": [
+            "HD-721__HD_bridge_1_010"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-722 · Plug cap",
+          "collision_shapes": []
+        },
+        "HD-725__HD_bridge_1_001": {
+          "accepts": "hd-725",
+          "pose_source": "HD-725__HD_bridge_1_001",
+          "requires": [
+            "HD-722__HD_bridge_1_001"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-725 · Angle plug shell",
+          "collision_shapes": []
+        },
+        "HD-726__HD_bridge_1_001": {
+          "accepts": "hd-726",
+          "pose_source": "HD-726__HD_bridge_1_001",
+          "requires": [
+            "HD-725__HD_bridge_1_001"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-726 · Angle plug insert",
+          "collision_shapes": []
+        },
+        "HD-725__HD_bridge_1_002": {
+          "accepts": "hd-725",
+          "pose_source": "HD-725__HD_bridge_1_002",
+          "requires": [
+            "HD-726__HD_bridge_1_001"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-725 · Angle plug shell",
+          "collision_shapes": []
+        },
+        "HD-726__HD_bridge_1_002": {
+          "accepts": "hd-726",
+          "pose_source": "HD-726__HD_bridge_1_002",
+          "requires": [
+            "HD-725__HD_bridge_1_002"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-726 · Angle plug insert",
+          "collision_shapes": []
+        },
+        "HD-725__HD_bridge_1_003": {
+          "accepts": "hd-725",
+          "pose_source": "HD-725__HD_bridge_1_003",
+          "requires": [
+            "HD-726__HD_bridge_1_002"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-725 · Angle plug shell",
+          "collision_shapes": []
+        },
+        "HD-726__HD_bridge_1_003": {
+          "accepts": "hd-726",
+          "pose_source": "HD-726__HD_bridge_1_003",
+          "requires": [
+            "HD-725__HD_bridge_1_003"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "HD-726 · Angle plug insert",
+          "collision_shapes": []
+        },
+        "HD-601__HD_camera_1_001": {
+          "assembly": "head_eye",
+          "milestone": "ready",
+          "pose_source": "HD-601__HD_camera_1_001",
+          "label": "Camera",
+          "requires": [
+            "HD-726__HD_bridge_1_003"
+          ],
+          "page": "bridge"
+        },
+        "HD-601__HD_camera_2_001": {
+          "assembly": "head_second",
+          "milestone": "ready",
+          "pose_source": "HD-601__HD_camera_2_001",
+          "label": "Camera",
+          "requires": [
+            "HD-601__HD_camera_1_001"
+          ],
+          "page": "bridge"
+        },
+        "HD-661__HD_range_1_001": {
+          "assembly": "head_range",
+          "milestone": "ready",
+          "pose_source": "HD-661__HD_range_1_001",
+          "label": "Range finder",
+          "requires": [
+            "HD-601__HD_camera_2_001"
+          ],
+          "page": "bridge"
+        },
+        "L-08020__HD_bridge_1_001": {
+          "accepts": "l-08020",
+          "pose_source": "L-08020__HD_bridge_1_001",
+          "requires": [
+            "HD-661__HD_range_1_001"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "L-08020 · M8×20 low screw",
+          "collision_shapes": [],
+          "sweep": "L-08020__HD_bridge_1_001"
+        },
+        "L-08020__HD_bridge_1_002": {
+          "accepts": "l-08020",
+          "pose_source": "L-08020__HD_bridge_1_002",
+          "requires": [
+            "L-08020__HD_bridge_1_001"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "L-08020 · M8×20 low screw",
+          "collision_shapes": [],
+          "sweep": "L-08020__HD_bridge_1_001"
+        },
+        "L-08020__HD_bridge_1_003": {
+          "accepts": "l-08020",
+          "pose_source": "L-08020__HD_bridge_1_003",
+          "requires": [
+            "L-08020__HD_bridge_1_002"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "L-08020 · M8×20 low screw",
+          "collision_shapes": [],
+          "sweep": "L-08020__HD_bridge_1_001"
+        },
+        "L-08020__HD_bridge_1_004": {
+          "accepts": "l-08020",
+          "pose_source": "L-08020__HD_bridge_1_004",
+          "requires": [
+            "L-08020__HD_bridge_1_003"
+          ],
+          "page": "bridge",
+          "plate": false,
+          "label": "L-08020 · M8×20 low screw",
+          "collision_shapes": [],
+          "sweep": "L-08020__HD_bridge_1_001"
         }
       },
       "manual": [
@@ -41760,6 +44455,2502 @@
               ]
             }
           ]
+        },
+        {
+          "title": "Ribs",
+          "goal": "Rivet the ribs to the plate.",
+          "slots": [
+            "HD-701__HD_bridge_1_001",
+            "HD-702__HD_bridge_1_001",
+            "HD-702__HD_bridge_1_002",
+            "R-5012__HD_bridge_1_001",
+            "R-5012__HD_bridge_1_002",
+            "R-5012__HD_bridge_1_003",
+            "R-5012__HD_bridge_1_004",
+            "R-5012__HD_bridge_1_005",
+            "R-5012__HD_bridge_1_006",
+            "R-5012__HD_bridge_1_007",
+            "R-5012__HD_bridge_1_008",
+            "R-5012__HD_bridge_1_009",
+            "R-5012__HD_bridge_1_010",
+            "R-5012__HD_bridge_1_011",
+            "R-5012__HD_bridge_1_012"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "operate",
+              "machine": "head_hoist",
+              "command": "offer_hd-701_001",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "offer_hd-701_001"
+              },
+              "slots": [
+                "HD-701__HD_bridge_1_001"
+              ]
+            },
+            {
+              "op": "operate",
+              "machine": "head_hoist",
+              "command": "offer_hd-702_001",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "offer_hd-702_001"
+              },
+              "slots": [
+                "HD-702__HD_bridge_1_001"
+              ]
+            },
+            {
+              "op": "operate",
+              "machine": "head_hoist",
+              "command": "offer_hd-702_002",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "offer_hd-702_002"
+              },
+              "slots": [
+                "HD-702__HD_bridge_1_002"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "R-5012__HD_bridge_1_001",
+                "R-5012__HD_bridge_1_002",
+                "R-5012__HD_bridge_1_003",
+                "R-5012__HD_bridge_1_004",
+                "R-5012__HD_bridge_1_005",
+                "R-5012__HD_bridge_1_006",
+                "R-5012__HD_bridge_1_007",
+                "R-5012__HD_bridge_1_008",
+                "R-5012__HD_bridge_1_009",
+                "R-5012__HD_bridge_1_010",
+                "R-5012__HD_bridge_1_011",
+                "R-5012__HD_bridge_1_012"
+              ]
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Ribs",
+              "sources": [
+                "HD-701__HD_bridge_1_001",
+                "HD-702__HD_bridge_1_001",
+                "HD-702__HD_bridge_1_002",
+                "R-5012__HD_bridge_1_001",
+                "R-5012__HD_bridge_1_002",
+                "R-5012__HD_bridge_1_003",
+                "R-5012__HD_bridge_1_004",
+                "R-5012__HD_bridge_1_005",
+                "R-5012__HD_bridge_1_006",
+                "R-5012__HD_bridge_1_007",
+                "R-5012__HD_bridge_1_008",
+                "R-5012__HD_bridge_1_009",
+                "R-5012__HD_bridge_1_010",
+                "R-5012__HD_bridge_1_011",
+                "R-5012__HD_bridge_1_012"
+              ],
+              "context": [],
+              "offsets": {},
+              "direction": [
+                0.45,
+                0.55,
+                -1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Camera pads and handles",
+          "goal": "Fit the camera pads and handles.",
+          "slots": [
+            "HD-703__HD_bridge_1_001",
+            "HD-703__HD_bridge_1_002",
+            "HD-704__HD_bridge_1_001",
+            "H-06010__HD_bridge_1_001",
+            "H-06010__HD_bridge_1_002",
+            "H-06010__HD_bridge_1_003",
+            "H-06010__HD_bridge_1_004",
+            "H-06010__HD_bridge_1_005",
+            "H-06010__HD_bridge_1_006",
+            "H-06010__HD_bridge_1_007",
+            "H-06010__HD_bridge_1_008",
+            "H-06010__HD_bridge_1_009",
+            "H-06010__HD_bridge_1_010",
+            "HD-705__HD_bridge_1_001",
+            "HD-705__HD_bridge_1_002",
+            "W-10__HD_bridge_1_001",
+            "W-10__HD_bridge_1_002",
+            "W-10__HD_bridge_1_003",
+            "W-10__HD_bridge_1_004",
+            "H-10025__HD_bridge_1_001",
+            "H-10025__HD_bridge_1_002",
+            "H-10025__HD_bridge_1_003",
+            "H-10025__HD_bridge_1_004"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "operate",
+              "machine": "head_hoist",
+              "command": "offer_hd-703_001",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "offer_hd-703_001"
+              },
+              "slots": [
+                "HD-703__HD_bridge_1_001"
+              ]
+            },
+            {
+              "op": "operate",
+              "machine": "head_hoist",
+              "command": "offer_hd-703_002",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "offer_hd-703_002"
+              },
+              "slots": [
+                "HD-703__HD_bridge_1_002"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-704__HD_bridge_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "H-06010__HD_bridge_1_001",
+                "H-06010__HD_bridge_1_002",
+                "H-06010__HD_bridge_1_003",
+                "H-06010__HD_bridge_1_004",
+                "H-06010__HD_bridge_1_005",
+                "H-06010__HD_bridge_1_006",
+                "H-06010__HD_bridge_1_007",
+                "H-06010__HD_bridge_1_008",
+                "H-06010__HD_bridge_1_009",
+                "H-06010__HD_bridge_1_010"
+              ]
+            },
+            {
+              "op": "operate",
+              "machine": "head_hoist",
+              "command": "offer_hd-705_001",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "offer_hd-705_001"
+              },
+              "slots": [
+                "HD-705__HD_bridge_1_001"
+              ]
+            },
+            {
+              "op": "operate",
+              "machine": "head_hoist",
+              "command": "offer_hd-705_002",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "offer_hd-705_002"
+              },
+              "slots": [
+                "HD-705__HD_bridge_1_002"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "W-10__HD_bridge_1_001",
+                "W-10__HD_bridge_1_002",
+                "W-10__HD_bridge_1_003",
+                "W-10__HD_bridge_1_004"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "H-10025__HD_bridge_1_001",
+                "H-10025__HD_bridge_1_002",
+                "H-10025__HD_bridge_1_003",
+                "H-10025__HD_bridge_1_004"
+              ]
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Camera pads and handles",
+              "sources": [
+                "HD-703__HD_bridge_1_001",
+                "HD-703__HD_bridge_1_002",
+                "HD-704__HD_bridge_1_001",
+                "H-06010__HD_bridge_1_001",
+                "H-06010__HD_bridge_1_002",
+                "H-06010__HD_bridge_1_003",
+                "H-06010__HD_bridge_1_004",
+                "H-06010__HD_bridge_1_005",
+                "H-06010__HD_bridge_1_006",
+                "H-06010__HD_bridge_1_007",
+                "H-06010__HD_bridge_1_008",
+                "H-06010__HD_bridge_1_009",
+                "H-06010__HD_bridge_1_010",
+                "HD-705__HD_bridge_1_001",
+                "HD-705__HD_bridge_1_002",
+                "W-10__HD_bridge_1_001",
+                "W-10__HD_bridge_1_002",
+                "W-10__HD_bridge_1_003",
+                "W-10__HD_bridge_1_004",
+                "H-10025__HD_bridge_1_001",
+                "H-10025__HD_bridge_1_002",
+                "H-10025__HD_bridge_1_003",
+                "H-10025__HD_bridge_1_004"
+              ],
+              "context": [
+                "HD-701__HD_bridge_1_001",
+                "HD-702__HD_bridge_1_001",
+                "HD-702__HD_bridge_1_002",
+                "R-5012__HD_bridge_1_001",
+                "R-5012__HD_bridge_1_002",
+                "R-5012__HD_bridge_1_003",
+                "R-5012__HD_bridge_1_004",
+                "R-5012__HD_bridge_1_005",
+                "R-5012__HD_bridge_1_006",
+                "R-5012__HD_bridge_1_007",
+                "R-5012__HD_bridge_1_008",
+                "R-5012__HD_bridge_1_009",
+                "R-5012__HD_bridge_1_010",
+                "R-5012__HD_bridge_1_011",
+                "R-5012__HD_bridge_1_012"
+              ],
+              "offsets": {},
+              "direction": [
+                0.45,
+                0.55,
+                -1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Runners",
+          "goal": "Press the shoes into the runners.",
+          "slots": [
+            "HD-706-R__HD_bridge_1_001",
+            "HD-706-L__HD_bridge_1_001",
+            "HD-707-R__HD_bridge_1_001",
+            "HD-707-R__HD_bridge_1_002",
+            "HD-707-R__HD_bridge_1_003",
+            "HD-707-L__HD_bridge_1_001",
+            "HD-707-L__HD_bridge_1_002",
+            "HD-707-L__HD_bridge_1_003",
+            "HD-708__HD_bridge_1_001",
+            "HD-708__HD_bridge_1_002"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "HD-706-R__HD_bridge_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-706-L__HD_bridge_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-707-R__HD_bridge_1_001",
+                "HD-707-R__HD_bridge_1_002",
+                "HD-707-R__HD_bridge_1_003"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-707-L__HD_bridge_1_001",
+                "HD-707-L__HD_bridge_1_002",
+                "HD-707-L__HD_bridge_1_003"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-708__HD_bridge_1_001",
+                "HD-708__HD_bridge_1_002"
+              ]
+            },
+            {
+              "op": "operate",
+              "machine": "head_hoist",
+              "command": "press_shoes",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "press_shoes"
+              }
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Runners",
+              "sources": [
+                "HD-706-R__HD_bridge_1_001",
+                "HD-706-L__HD_bridge_1_001",
+                "HD-707-R__HD_bridge_1_001",
+                "HD-707-R__HD_bridge_1_002",
+                "HD-707-R__HD_bridge_1_003",
+                "HD-707-L__HD_bridge_1_001",
+                "HD-707-L__HD_bridge_1_002",
+                "HD-707-L__HD_bridge_1_003",
+                "HD-708__HD_bridge_1_001",
+                "HD-708__HD_bridge_1_002"
+              ],
+              "context": [
+                "HD-701__HD_bridge_1_001",
+                "HD-702__HD_bridge_1_001",
+                "HD-702__HD_bridge_1_002",
+                "R-5012__HD_bridge_1_001",
+                "R-5012__HD_bridge_1_002",
+                "R-5012__HD_bridge_1_003",
+                "R-5012__HD_bridge_1_004",
+                "R-5012__HD_bridge_1_005",
+                "R-5012__HD_bridge_1_006",
+                "R-5012__HD_bridge_1_007",
+                "R-5012__HD_bridge_1_008",
+                "R-5012__HD_bridge_1_009",
+                "R-5012__HD_bridge_1_010",
+                "R-5012__HD_bridge_1_011",
+                "R-5012__HD_bridge_1_012",
+                "HD-703__HD_bridge_1_001",
+                "HD-703__HD_bridge_1_002",
+                "HD-704__HD_bridge_1_001",
+                "H-06010__HD_bridge_1_001",
+                "H-06010__HD_bridge_1_002",
+                "H-06010__HD_bridge_1_003",
+                "H-06010__HD_bridge_1_004",
+                "H-06010__HD_bridge_1_005",
+                "H-06010__HD_bridge_1_006",
+                "H-06010__HD_bridge_1_007",
+                "H-06010__HD_bridge_1_008",
+                "H-06010__HD_bridge_1_009",
+                "H-06010__HD_bridge_1_010",
+                "HD-705__HD_bridge_1_001",
+                "HD-705__HD_bridge_1_002",
+                "W-10__HD_bridge_1_001",
+                "W-10__HD_bridge_1_002",
+                "W-10__HD_bridge_1_003",
+                "W-10__HD_bridge_1_004",
+                "H-10025__HD_bridge_1_001",
+                "H-10025__HD_bridge_1_002",
+                "H-10025__HD_bridge_1_003",
+                "H-10025__HD_bridge_1_004"
+              ],
+              "offsets": {},
+              "direction": [
+                0.45,
+                0.55,
+                -1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Latches",
+          "goal": "Build both latches.",
+          "slots": [
+            "HD-709-R__HD_bridge_1_001",
+            "HD-709-L__HD_bridge_1_001",
+            "H-06070__HD_bridge_1_001",
+            "H-06070__HD_bridge_1_002",
+            "H-06070__HD_bridge_1_003",
+            "H-06070__HD_bridge_1_004",
+            "HD-711__HD_bridge_1_001",
+            "HD-711__HD_bridge_1_002",
+            "HD-710__HD_bridge_1_001",
+            "HD-710__HD_bridge_1_002",
+            "HD-712-R__HD_bridge_1_001",
+            "HD-712-L__HD_bridge_1_001",
+            "HD-713__HD_bridge_1_001",
+            "HD-713__HD_bridge_1_002",
+            "L-06012__HD_bridge_1_001",
+            "L-06012__HD_bridge_1_002",
+            "L-06012__HD_bridge_1_003",
+            "L-06012__HD_bridge_1_004",
+            "HD-714__HD_bridge_1_001",
+            "HD-714__HD_bridge_1_002",
+            "P-3016__HD_bridge_1_001",
+            "P-3016__HD_bridge_1_002"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "HD-709-R__HD_bridge_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-709-L__HD_bridge_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "H-06070__HD_bridge_1_001",
+                "H-06070__HD_bridge_1_002",
+                "H-06070__HD_bridge_1_003",
+                "H-06070__HD_bridge_1_004"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-711__HD_bridge_1_001",
+                "HD-711__HD_bridge_1_002"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-710__HD_bridge_1_001",
+                "HD-710__HD_bridge_1_002"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-712-R__HD_bridge_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-712-L__HD_bridge_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-713__HD_bridge_1_001",
+                "HD-713__HD_bridge_1_002"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "L-06012__HD_bridge_1_001",
+                "L-06012__HD_bridge_1_002",
+                "L-06012__HD_bridge_1_003",
+                "L-06012__HD_bridge_1_004"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-714__HD_bridge_1_001",
+                "HD-714__HD_bridge_1_002"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "P-3016__HD_bridge_1_001",
+                "P-3016__HD_bridge_1_002"
+              ]
+            },
+            {
+              "op": "operate",
+              "machine": "head_hoist",
+              "command": "test_right",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "test_right"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "head_hoist",
+              "command": "test_left",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "test_left"
+              }
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Latches",
+              "sources": [
+                "HD-709-R__HD_bridge_1_001",
+                "HD-709-L__HD_bridge_1_001",
+                "H-06070__HD_bridge_1_001",
+                "H-06070__HD_bridge_1_002",
+                "H-06070__HD_bridge_1_003",
+                "H-06070__HD_bridge_1_004",
+                "HD-711__HD_bridge_1_001",
+                "HD-711__HD_bridge_1_002",
+                "HD-710__HD_bridge_1_001",
+                "HD-710__HD_bridge_1_002",
+                "HD-712-R__HD_bridge_1_001",
+                "HD-712-L__HD_bridge_1_001",
+                "HD-713__HD_bridge_1_001",
+                "HD-713__HD_bridge_1_002",
+                "L-06012__HD_bridge_1_001",
+                "L-06012__HD_bridge_1_002",
+                "L-06012__HD_bridge_1_003",
+                "L-06012__HD_bridge_1_004",
+                "HD-714__HD_bridge_1_001",
+                "HD-714__HD_bridge_1_002",
+                "P-3016__HD_bridge_1_001",
+                "P-3016__HD_bridge_1_002"
+              ],
+              "context": [
+                "HD-701__HD_bridge_1_001",
+                "HD-702__HD_bridge_1_001",
+                "HD-702__HD_bridge_1_002",
+                "R-5012__HD_bridge_1_001",
+                "R-5012__HD_bridge_1_002",
+                "R-5012__HD_bridge_1_003",
+                "R-5012__HD_bridge_1_004",
+                "R-5012__HD_bridge_1_005",
+                "R-5012__HD_bridge_1_006",
+                "R-5012__HD_bridge_1_007",
+                "R-5012__HD_bridge_1_008",
+                "R-5012__HD_bridge_1_009",
+                "R-5012__HD_bridge_1_010",
+                "R-5012__HD_bridge_1_011",
+                "R-5012__HD_bridge_1_012",
+                "HD-703__HD_bridge_1_001",
+                "HD-703__HD_bridge_1_002",
+                "HD-704__HD_bridge_1_001",
+                "H-06010__HD_bridge_1_001",
+                "H-06010__HD_bridge_1_002",
+                "H-06010__HD_bridge_1_003",
+                "H-06010__HD_bridge_1_004",
+                "H-06010__HD_bridge_1_005",
+                "H-06010__HD_bridge_1_006",
+                "H-06010__HD_bridge_1_007",
+                "H-06010__HD_bridge_1_008",
+                "H-06010__HD_bridge_1_009",
+                "H-06010__HD_bridge_1_010",
+                "HD-705__HD_bridge_1_001",
+                "HD-705__HD_bridge_1_002",
+                "W-10__HD_bridge_1_001",
+                "W-10__HD_bridge_1_002",
+                "W-10__HD_bridge_1_003",
+                "W-10__HD_bridge_1_004",
+                "H-10025__HD_bridge_1_001",
+                "H-10025__HD_bridge_1_002",
+                "H-10025__HD_bridge_1_003",
+                "H-10025__HD_bridge_1_004",
+                "HD-706-R__HD_bridge_1_001",
+                "HD-706-L__HD_bridge_1_001",
+                "HD-707-R__HD_bridge_1_001",
+                "HD-707-R__HD_bridge_1_002",
+                "HD-707-R__HD_bridge_1_003",
+                "HD-707-L__HD_bridge_1_001",
+                "HD-707-L__HD_bridge_1_002",
+                "HD-707-L__HD_bridge_1_003",
+                "HD-708__HD_bridge_1_001",
+                "HD-708__HD_bridge_1_002"
+              ],
+              "offsets": {},
+              "direction": [
+                0.45,
+                -0.55,
+                -1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Rubber mounts",
+          "goal": "Set the plate on its rubber mounts.",
+          "slots": [
+            "HD-715__HD_bridge_1_001",
+            "HD-715__HD_bridge_1_002",
+            "HD-715__HD_bridge_1_003",
+            "HD-715__HD_bridge_1_004",
+            "HD-716__HD_bridge_1_001",
+            "HD-716__HD_bridge_1_002",
+            "HD-716__HD_bridge_1_003",
+            "HD-716__HD_bridge_1_004",
+            "HD-717__HD_bridge_1_001",
+            "HD-718__HD_bridge_1_001",
+            "HD-715__HD_bridge_1_005",
+            "H-10065__HD_bridge_1_001",
+            "HD-717__HD_bridge_1_002",
+            "HD-718__HD_bridge_1_002",
+            "HD-715__HD_bridge_1_006",
+            "H-10065__HD_bridge_1_002",
+            "HD-717__HD_bridge_1_003",
+            "HD-718__HD_bridge_1_003",
+            "HD-715__HD_bridge_1_007",
+            "H-10065__HD_bridge_1_003",
+            "HD-717__HD_bridge_1_004",
+            "HD-718__HD_bridge_1_004",
+            "HD-715__HD_bridge_1_008",
+            "H-10065__HD_bridge_1_004"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "HD-715__HD_bridge_1_001",
+                "HD-715__HD_bridge_1_002",
+                "HD-715__HD_bridge_1_003",
+                "HD-715__HD_bridge_1_004"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-716__HD_bridge_1_001",
+                "HD-716__HD_bridge_1_002",
+                "HD-716__HD_bridge_1_003",
+                "HD-716__HD_bridge_1_004"
+              ]
+            },
+            {
+              "op": "operate",
+              "machine": "head_hoist",
+              "command": "seat_plate",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "seat_plate"
+              }
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-717__HD_bridge_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-718__HD_bridge_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-715__HD_bridge_1_005"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "H-10065__HD_bridge_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-717__HD_bridge_1_002"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-718__HD_bridge_1_002"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-715__HD_bridge_1_006"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "H-10065__HD_bridge_1_002"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-717__HD_bridge_1_003"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-718__HD_bridge_1_003"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-715__HD_bridge_1_007"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "H-10065__HD_bridge_1_003"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-717__HD_bridge_1_004"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-718__HD_bridge_1_004"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-715__HD_bridge_1_008"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "H-10065__HD_bridge_1_004"
+              ]
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Rubber mounts",
+              "sources": [
+                "HD-715__HD_bridge_1_001",
+                "HD-715__HD_bridge_1_002",
+                "HD-715__HD_bridge_1_003",
+                "HD-715__HD_bridge_1_004",
+                "HD-716__HD_bridge_1_001",
+                "HD-716__HD_bridge_1_002",
+                "HD-716__HD_bridge_1_003",
+                "HD-716__HD_bridge_1_004",
+                "HD-717__HD_bridge_1_001",
+                "HD-718__HD_bridge_1_001",
+                "HD-715__HD_bridge_1_005",
+                "H-10065__HD_bridge_1_001",
+                "HD-717__HD_bridge_1_002",
+                "HD-718__HD_bridge_1_002",
+                "HD-715__HD_bridge_1_006",
+                "H-10065__HD_bridge_1_002",
+                "HD-717__HD_bridge_1_003",
+                "HD-718__HD_bridge_1_003",
+                "HD-715__HD_bridge_1_007",
+                "H-10065__HD_bridge_1_003",
+                "HD-717__HD_bridge_1_004",
+                "HD-718__HD_bridge_1_004",
+                "HD-715__HD_bridge_1_008",
+                "H-10065__HD_bridge_1_004"
+              ],
+              "context": [
+                "HD-701__HD_bridge_1_001",
+                "HD-702__HD_bridge_1_001",
+                "HD-702__HD_bridge_1_002",
+                "R-5012__HD_bridge_1_001",
+                "R-5012__HD_bridge_1_002",
+                "R-5012__HD_bridge_1_003",
+                "R-5012__HD_bridge_1_004",
+                "R-5012__HD_bridge_1_005",
+                "R-5012__HD_bridge_1_006",
+                "R-5012__HD_bridge_1_007",
+                "R-5012__HD_bridge_1_008",
+                "R-5012__HD_bridge_1_009",
+                "R-5012__HD_bridge_1_010",
+                "R-5012__HD_bridge_1_011",
+                "R-5012__HD_bridge_1_012",
+                "HD-703__HD_bridge_1_001",
+                "HD-703__HD_bridge_1_002",
+                "HD-704__HD_bridge_1_001",
+                "H-06010__HD_bridge_1_001",
+                "H-06010__HD_bridge_1_002",
+                "H-06010__HD_bridge_1_003",
+                "H-06010__HD_bridge_1_004",
+                "H-06010__HD_bridge_1_005",
+                "H-06010__HD_bridge_1_006",
+                "H-06010__HD_bridge_1_007",
+                "H-06010__HD_bridge_1_008",
+                "H-06010__HD_bridge_1_009",
+                "H-06010__HD_bridge_1_010",
+                "HD-705__HD_bridge_1_001",
+                "HD-705__HD_bridge_1_002",
+                "W-10__HD_bridge_1_001",
+                "W-10__HD_bridge_1_002",
+                "W-10__HD_bridge_1_003",
+                "W-10__HD_bridge_1_004",
+                "H-10025__HD_bridge_1_001",
+                "H-10025__HD_bridge_1_002",
+                "H-10025__HD_bridge_1_003",
+                "H-10025__HD_bridge_1_004",
+                "HD-706-R__HD_bridge_1_001",
+                "HD-706-L__HD_bridge_1_001",
+                "HD-707-R__HD_bridge_1_001",
+                "HD-707-R__HD_bridge_1_002",
+                "HD-707-R__HD_bridge_1_003",
+                "HD-707-L__HD_bridge_1_001",
+                "HD-707-L__HD_bridge_1_002",
+                "HD-707-L__HD_bridge_1_003",
+                "HD-708__HD_bridge_1_001",
+                "HD-708__HD_bridge_1_002",
+                "HD-709-R__HD_bridge_1_001",
+                "HD-709-L__HD_bridge_1_001",
+                "H-06070__HD_bridge_1_001",
+                "H-06070__HD_bridge_1_002",
+                "H-06070__HD_bridge_1_003",
+                "H-06070__HD_bridge_1_004",
+                "HD-711__HD_bridge_1_001",
+                "HD-711__HD_bridge_1_002",
+                "HD-710__HD_bridge_1_001",
+                "HD-710__HD_bridge_1_002",
+                "HD-712-R__HD_bridge_1_001",
+                "HD-712-L__HD_bridge_1_001",
+                "HD-713__HD_bridge_1_001",
+                "HD-713__HD_bridge_1_002",
+                "L-06012__HD_bridge_1_001",
+                "L-06012__HD_bridge_1_002",
+                "L-06012__HD_bridge_1_003",
+                "L-06012__HD_bridge_1_004",
+                "HD-714__HD_bridge_1_001",
+                "HD-714__HD_bridge_1_002",
+                "P-3016__HD_bridge_1_001",
+                "P-3016__HD_bridge_1_002"
+              ],
+              "offsets": {},
+              "direction": [
+                0.45,
+                0.55,
+                -1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Rear plug",
+          "goal": "Build the rear plug.",
+          "slots": [
+            "HD-719__HD_bridge_1_001",
+            "HD-720__HD_bridge_1_001",
+            "HD-720__HD_bridge_1_002",
+            "L-06012__HD_bridge_1_005",
+            "L-06012__HD_bridge_1_006",
+            "HD-728__HD_bridge_1_001",
+            "HD-728__HD_bridge_1_002",
+            "HD-728__HD_bridge_1_003",
+            "HD-728__HD_bridge_1_004",
+            "HD-723__HD_bridge_1_001",
+            "HD-723__HD_bridge_1_002",
+            "HD-724__HD_bridge_1_001",
+            "HD-721__HD_bridge_1_001",
+            "HD-721__HD_bridge_1_002",
+            "HD-721__HD_bridge_1_003",
+            "HD-721__HD_bridge_1_004",
+            "HD-721__HD_bridge_1_005",
+            "HD-721__HD_bridge_1_006",
+            "HD-721__HD_bridge_1_007",
+            "HD-721__HD_bridge_1_008",
+            "HD-721__HD_bridge_1_009",
+            "HD-721__HD_bridge_1_010",
+            "HD-722__HD_bridge_1_001"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "HD-719__HD_bridge_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-720__HD_bridge_1_001",
+                "HD-720__HD_bridge_1_002"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "L-06012__HD_bridge_1_005",
+                "L-06012__HD_bridge_1_006"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-728__HD_bridge_1_001",
+                "HD-728__HD_bridge_1_002",
+                "HD-728__HD_bridge_1_003",
+                "HD-728__HD_bridge_1_004"
+              ]
+            },
+            {
+              "op": "operate",
+              "machine": "head_hoist",
+              "command": "offer_hd-723_001",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "offer_hd-723_001"
+              },
+              "slots": [
+                "HD-723__HD_bridge_1_001"
+              ]
+            },
+            {
+              "op": "operate",
+              "machine": "head_hoist",
+              "command": "offer_hd-723_002",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "offer_hd-723_002"
+              },
+              "slots": [
+                "HD-723__HD_bridge_1_002"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-724__HD_bridge_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-721__HD_bridge_1_001",
+                "HD-721__HD_bridge_1_002",
+                "HD-721__HD_bridge_1_003",
+                "HD-721__HD_bridge_1_004",
+                "HD-721__HD_bridge_1_005",
+                "HD-721__HD_bridge_1_006",
+                "HD-721__HD_bridge_1_007",
+                "HD-721__HD_bridge_1_008",
+                "HD-721__HD_bridge_1_009",
+                "HD-721__HD_bridge_1_010"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-722__HD_bridge_1_001"
+              ]
+            },
+            {
+              "op": "operate",
+              "machine": "head_hoist",
+              "command": "snap_cap",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "snap_cap"
+              }
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Rear plug",
+              "sources": [
+                "HD-719__HD_bridge_1_001",
+                "HD-720__HD_bridge_1_001",
+                "HD-720__HD_bridge_1_002",
+                "L-06012__HD_bridge_1_005",
+                "L-06012__HD_bridge_1_006",
+                "HD-728__HD_bridge_1_001",
+                "HD-728__HD_bridge_1_002",
+                "HD-728__HD_bridge_1_003",
+                "HD-728__HD_bridge_1_004",
+                "HD-723__HD_bridge_1_001",
+                "HD-723__HD_bridge_1_002",
+                "HD-724__HD_bridge_1_001",
+                "HD-721__HD_bridge_1_001",
+                "HD-721__HD_bridge_1_002",
+                "HD-721__HD_bridge_1_003",
+                "HD-721__HD_bridge_1_004",
+                "HD-721__HD_bridge_1_005",
+                "HD-721__HD_bridge_1_006",
+                "HD-721__HD_bridge_1_007",
+                "HD-721__HD_bridge_1_008",
+                "HD-721__HD_bridge_1_009",
+                "HD-721__HD_bridge_1_010",
+                "HD-722__HD_bridge_1_001"
+              ],
+              "context": [
+                "HD-701__HD_bridge_1_001",
+                "HD-702__HD_bridge_1_001",
+                "HD-702__HD_bridge_1_002",
+                "R-5012__HD_bridge_1_001",
+                "R-5012__HD_bridge_1_002",
+                "R-5012__HD_bridge_1_003",
+                "R-5012__HD_bridge_1_004",
+                "R-5012__HD_bridge_1_005",
+                "R-5012__HD_bridge_1_006",
+                "R-5012__HD_bridge_1_007",
+                "R-5012__HD_bridge_1_008",
+                "R-5012__HD_bridge_1_009",
+                "R-5012__HD_bridge_1_010",
+                "R-5012__HD_bridge_1_011",
+                "R-5012__HD_bridge_1_012",
+                "HD-703__HD_bridge_1_001",
+                "HD-703__HD_bridge_1_002",
+                "HD-704__HD_bridge_1_001",
+                "H-06010__HD_bridge_1_001",
+                "H-06010__HD_bridge_1_002",
+                "H-06010__HD_bridge_1_003",
+                "H-06010__HD_bridge_1_004",
+                "H-06010__HD_bridge_1_005",
+                "H-06010__HD_bridge_1_006",
+                "H-06010__HD_bridge_1_007",
+                "H-06010__HD_bridge_1_008",
+                "H-06010__HD_bridge_1_009",
+                "H-06010__HD_bridge_1_010",
+                "HD-705__HD_bridge_1_001",
+                "HD-705__HD_bridge_1_002",
+                "W-10__HD_bridge_1_001",
+                "W-10__HD_bridge_1_002",
+                "W-10__HD_bridge_1_003",
+                "W-10__HD_bridge_1_004",
+                "H-10025__HD_bridge_1_001",
+                "H-10025__HD_bridge_1_002",
+                "H-10025__HD_bridge_1_003",
+                "H-10025__HD_bridge_1_004",
+                "HD-706-R__HD_bridge_1_001",
+                "HD-706-L__HD_bridge_1_001",
+                "HD-707-R__HD_bridge_1_001",
+                "HD-707-R__HD_bridge_1_002",
+                "HD-707-R__HD_bridge_1_003",
+                "HD-707-L__HD_bridge_1_001",
+                "HD-707-L__HD_bridge_1_002",
+                "HD-707-L__HD_bridge_1_003",
+                "HD-708__HD_bridge_1_001",
+                "HD-708__HD_bridge_1_002",
+                "HD-709-R__HD_bridge_1_001",
+                "HD-709-L__HD_bridge_1_001",
+                "H-06070__HD_bridge_1_001",
+                "H-06070__HD_bridge_1_002",
+                "H-06070__HD_bridge_1_003",
+                "H-06070__HD_bridge_1_004",
+                "HD-711__HD_bridge_1_001",
+                "HD-711__HD_bridge_1_002",
+                "HD-710__HD_bridge_1_001",
+                "HD-710__HD_bridge_1_002",
+                "HD-712-R__HD_bridge_1_001",
+                "HD-712-L__HD_bridge_1_001",
+                "HD-713__HD_bridge_1_001",
+                "HD-713__HD_bridge_1_002",
+                "L-06012__HD_bridge_1_001",
+                "L-06012__HD_bridge_1_002",
+                "L-06012__HD_bridge_1_003",
+                "L-06012__HD_bridge_1_004",
+                "HD-714__HD_bridge_1_001",
+                "HD-714__HD_bridge_1_002",
+                "P-3016__HD_bridge_1_001",
+                "P-3016__HD_bridge_1_002",
+                "HD-715__HD_bridge_1_001",
+                "HD-715__HD_bridge_1_002",
+                "HD-715__HD_bridge_1_003",
+                "HD-715__HD_bridge_1_004",
+                "HD-716__HD_bridge_1_001",
+                "HD-716__HD_bridge_1_002",
+                "HD-716__HD_bridge_1_003",
+                "HD-716__HD_bridge_1_004",
+                "HD-717__HD_bridge_1_001",
+                "HD-718__HD_bridge_1_001",
+                "HD-715__HD_bridge_1_005",
+                "H-10065__HD_bridge_1_001",
+                "HD-717__HD_bridge_1_002",
+                "HD-718__HD_bridge_1_002",
+                "HD-715__HD_bridge_1_006",
+                "H-10065__HD_bridge_1_002",
+                "HD-717__HD_bridge_1_003",
+                "HD-718__HD_bridge_1_003",
+                "HD-715__HD_bridge_1_007",
+                "H-10065__HD_bridge_1_003",
+                "HD-717__HD_bridge_1_004",
+                "HD-718__HD_bridge_1_004",
+                "HD-715__HD_bridge_1_008",
+                "H-10065__HD_bridge_1_004"
+              ],
+              "offsets": {},
+              "direction": [
+                0.45,
+                -0.55,
+                -1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Cables",
+          "goal": "Put the plugs on the cables.",
+          "slots": [
+            "HD-725__HD_bridge_1_001",
+            "HD-726__HD_bridge_1_001",
+            "HD-725__HD_bridge_1_002",
+            "HD-726__HD_bridge_1_002",
+            "HD-725__HD_bridge_1_003",
+            "HD-726__HD_bridge_1_003"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "HD-725__HD_bridge_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-726__HD_bridge_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-725__HD_bridge_1_002"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-726__HD_bridge_1_002"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-725__HD_bridge_1_003"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-726__HD_bridge_1_003"
+              ]
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Cables",
+              "sources": [
+                "HD-725__HD_bridge_1_001",
+                "HD-726__HD_bridge_1_001",
+                "HD-725__HD_bridge_1_002",
+                "HD-726__HD_bridge_1_002",
+                "HD-725__HD_bridge_1_003",
+                "HD-726__HD_bridge_1_003"
+              ],
+              "context": [
+                "HD-701__HD_bridge_1_001",
+                "HD-702__HD_bridge_1_001",
+                "HD-702__HD_bridge_1_002",
+                "R-5012__HD_bridge_1_001",
+                "R-5012__HD_bridge_1_002",
+                "R-5012__HD_bridge_1_003",
+                "R-5012__HD_bridge_1_004",
+                "R-5012__HD_bridge_1_005",
+                "R-5012__HD_bridge_1_006",
+                "R-5012__HD_bridge_1_007",
+                "R-5012__HD_bridge_1_008",
+                "R-5012__HD_bridge_1_009",
+                "R-5012__HD_bridge_1_010",
+                "R-5012__HD_bridge_1_011",
+                "R-5012__HD_bridge_1_012",
+                "HD-703__HD_bridge_1_001",
+                "HD-703__HD_bridge_1_002",
+                "HD-704__HD_bridge_1_001",
+                "H-06010__HD_bridge_1_001",
+                "H-06010__HD_bridge_1_002",
+                "H-06010__HD_bridge_1_003",
+                "H-06010__HD_bridge_1_004",
+                "H-06010__HD_bridge_1_005",
+                "H-06010__HD_bridge_1_006",
+                "H-06010__HD_bridge_1_007",
+                "H-06010__HD_bridge_1_008",
+                "H-06010__HD_bridge_1_009",
+                "H-06010__HD_bridge_1_010",
+                "HD-705__HD_bridge_1_001",
+                "HD-705__HD_bridge_1_002",
+                "W-10__HD_bridge_1_001",
+                "W-10__HD_bridge_1_002",
+                "W-10__HD_bridge_1_003",
+                "W-10__HD_bridge_1_004",
+                "H-10025__HD_bridge_1_001",
+                "H-10025__HD_bridge_1_002",
+                "H-10025__HD_bridge_1_003",
+                "H-10025__HD_bridge_1_004",
+                "HD-706-R__HD_bridge_1_001",
+                "HD-706-L__HD_bridge_1_001",
+                "HD-707-R__HD_bridge_1_001",
+                "HD-707-R__HD_bridge_1_002",
+                "HD-707-R__HD_bridge_1_003",
+                "HD-707-L__HD_bridge_1_001",
+                "HD-707-L__HD_bridge_1_002",
+                "HD-707-L__HD_bridge_1_003",
+                "HD-708__HD_bridge_1_001",
+                "HD-708__HD_bridge_1_002",
+                "HD-709-R__HD_bridge_1_001",
+                "HD-709-L__HD_bridge_1_001",
+                "H-06070__HD_bridge_1_001",
+                "H-06070__HD_bridge_1_002",
+                "H-06070__HD_bridge_1_003",
+                "H-06070__HD_bridge_1_004",
+                "HD-711__HD_bridge_1_001",
+                "HD-711__HD_bridge_1_002",
+                "HD-710__HD_bridge_1_001",
+                "HD-710__HD_bridge_1_002",
+                "HD-712-R__HD_bridge_1_001",
+                "HD-712-L__HD_bridge_1_001",
+                "HD-713__HD_bridge_1_001",
+                "HD-713__HD_bridge_1_002",
+                "L-06012__HD_bridge_1_001",
+                "L-06012__HD_bridge_1_002",
+                "L-06012__HD_bridge_1_003",
+                "L-06012__HD_bridge_1_004",
+                "HD-714__HD_bridge_1_001",
+                "HD-714__HD_bridge_1_002",
+                "P-3016__HD_bridge_1_001",
+                "P-3016__HD_bridge_1_002",
+                "HD-715__HD_bridge_1_001",
+                "HD-715__HD_bridge_1_002",
+                "HD-715__HD_bridge_1_003",
+                "HD-715__HD_bridge_1_004",
+                "HD-716__HD_bridge_1_001",
+                "HD-716__HD_bridge_1_002",
+                "HD-716__HD_bridge_1_003",
+                "HD-716__HD_bridge_1_004",
+                "HD-717__HD_bridge_1_001",
+                "HD-718__HD_bridge_1_001",
+                "HD-715__HD_bridge_1_005",
+                "H-10065__HD_bridge_1_001",
+                "HD-717__HD_bridge_1_002",
+                "HD-718__HD_bridge_1_002",
+                "HD-715__HD_bridge_1_006",
+                "H-10065__HD_bridge_1_002",
+                "HD-717__HD_bridge_1_003",
+                "HD-718__HD_bridge_1_003",
+                "HD-715__HD_bridge_1_007",
+                "H-10065__HD_bridge_1_003",
+                "HD-717__HD_bridge_1_004",
+                "HD-718__HD_bridge_1_004",
+                "HD-715__HD_bridge_1_008",
+                "H-10065__HD_bridge_1_004",
+                "HD-719__HD_bridge_1_001",
+                "HD-720__HD_bridge_1_001",
+                "HD-720__HD_bridge_1_002",
+                "L-06012__HD_bridge_1_005",
+                "L-06012__HD_bridge_1_006",
+                "HD-728__HD_bridge_1_001",
+                "HD-728__HD_bridge_1_002",
+                "HD-728__HD_bridge_1_003",
+                "HD-728__HD_bridge_1_004",
+                "HD-723__HD_bridge_1_001",
+                "HD-723__HD_bridge_1_002",
+                "HD-724__HD_bridge_1_001",
+                "HD-721__HD_bridge_1_001",
+                "HD-721__HD_bridge_1_002",
+                "HD-721__HD_bridge_1_003",
+                "HD-721__HD_bridge_1_004",
+                "HD-721__HD_bridge_1_005",
+                "HD-721__HD_bridge_1_006",
+                "HD-721__HD_bridge_1_007",
+                "HD-721__HD_bridge_1_008",
+                "HD-721__HD_bridge_1_009",
+                "HD-721__HD_bridge_1_010",
+                "HD-722__HD_bridge_1_001"
+              ],
+              "offsets": {},
+              "direction": [
+                0.45,
+                -0.55,
+                -1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Eyes on the bridge",
+          "goal": "Lock both cameras on the bridge.",
+          "slots": [
+            "HD-601__HD_camera_1_001",
+            "HD-601__HD_camera_2_001"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "HD-601__HD_camera_1_001"
+              ]
+            },
+            {
+              "op": "operate",
+              "machine": "head_hoist",
+              "command": "drop_right",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "drop_right"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "head_hoist",
+              "command": "lock_right",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "lock_right"
+              }
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-601__HD_camera_2_001"
+              ]
+            },
+            {
+              "op": "operate",
+              "machine": "head_hoist",
+              "command": "drop_left",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "drop_left"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "head_hoist",
+              "command": "lock_left",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "lock_left"
+              }
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Eyes on the bridge",
+              "sources": [
+                "HD-601__HD_camera_1_001",
+                "HD-601__HD_camera_2_001"
+              ],
+              "context": [
+                "HD-701__HD_bridge_1_001",
+                "HD-702__HD_bridge_1_001",
+                "HD-702__HD_bridge_1_002",
+                "R-5012__HD_bridge_1_001",
+                "R-5012__HD_bridge_1_002",
+                "R-5012__HD_bridge_1_003",
+                "R-5012__HD_bridge_1_004",
+                "R-5012__HD_bridge_1_005",
+                "R-5012__HD_bridge_1_006",
+                "R-5012__HD_bridge_1_007",
+                "R-5012__HD_bridge_1_008",
+                "R-5012__HD_bridge_1_009",
+                "R-5012__HD_bridge_1_010",
+                "R-5012__HD_bridge_1_011",
+                "R-5012__HD_bridge_1_012",
+                "HD-703__HD_bridge_1_001",
+                "HD-703__HD_bridge_1_002",
+                "HD-704__HD_bridge_1_001",
+                "H-06010__HD_bridge_1_001",
+                "H-06010__HD_bridge_1_002",
+                "H-06010__HD_bridge_1_003",
+                "H-06010__HD_bridge_1_004",
+                "H-06010__HD_bridge_1_005",
+                "H-06010__HD_bridge_1_006",
+                "H-06010__HD_bridge_1_007",
+                "H-06010__HD_bridge_1_008",
+                "H-06010__HD_bridge_1_009",
+                "H-06010__HD_bridge_1_010",
+                "HD-705__HD_bridge_1_001",
+                "HD-705__HD_bridge_1_002",
+                "W-10__HD_bridge_1_001",
+                "W-10__HD_bridge_1_002",
+                "W-10__HD_bridge_1_003",
+                "W-10__HD_bridge_1_004",
+                "H-10025__HD_bridge_1_001",
+                "H-10025__HD_bridge_1_002",
+                "H-10025__HD_bridge_1_003",
+                "H-10025__HD_bridge_1_004",
+                "HD-706-R__HD_bridge_1_001",
+                "HD-706-L__HD_bridge_1_001",
+                "HD-707-R__HD_bridge_1_001",
+                "HD-707-R__HD_bridge_1_002",
+                "HD-707-R__HD_bridge_1_003",
+                "HD-707-L__HD_bridge_1_001",
+                "HD-707-L__HD_bridge_1_002",
+                "HD-707-L__HD_bridge_1_003",
+                "HD-708__HD_bridge_1_001",
+                "HD-708__HD_bridge_1_002",
+                "HD-709-R__HD_bridge_1_001",
+                "HD-709-L__HD_bridge_1_001",
+                "H-06070__HD_bridge_1_001",
+                "H-06070__HD_bridge_1_002",
+                "H-06070__HD_bridge_1_003",
+                "H-06070__HD_bridge_1_004",
+                "HD-711__HD_bridge_1_001",
+                "HD-711__HD_bridge_1_002",
+                "HD-710__HD_bridge_1_001",
+                "HD-710__HD_bridge_1_002",
+                "HD-712-R__HD_bridge_1_001",
+                "HD-712-L__HD_bridge_1_001",
+                "HD-713__HD_bridge_1_001",
+                "HD-713__HD_bridge_1_002",
+                "L-06012__HD_bridge_1_001",
+                "L-06012__HD_bridge_1_002",
+                "L-06012__HD_bridge_1_003",
+                "L-06012__HD_bridge_1_004",
+                "HD-714__HD_bridge_1_001",
+                "HD-714__HD_bridge_1_002",
+                "P-3016__HD_bridge_1_001",
+                "P-3016__HD_bridge_1_002",
+                "HD-715__HD_bridge_1_001",
+                "HD-715__HD_bridge_1_002",
+                "HD-715__HD_bridge_1_003",
+                "HD-715__HD_bridge_1_004",
+                "HD-716__HD_bridge_1_001",
+                "HD-716__HD_bridge_1_002",
+                "HD-716__HD_bridge_1_003",
+                "HD-716__HD_bridge_1_004",
+                "HD-717__HD_bridge_1_001",
+                "HD-718__HD_bridge_1_001",
+                "HD-715__HD_bridge_1_005",
+                "H-10065__HD_bridge_1_001",
+                "HD-717__HD_bridge_1_002",
+                "HD-718__HD_bridge_1_002",
+                "HD-715__HD_bridge_1_006",
+                "H-10065__HD_bridge_1_002",
+                "HD-717__HD_bridge_1_003",
+                "HD-718__HD_bridge_1_003",
+                "HD-715__HD_bridge_1_007",
+                "H-10065__HD_bridge_1_003",
+                "HD-717__HD_bridge_1_004",
+                "HD-718__HD_bridge_1_004",
+                "HD-715__HD_bridge_1_008",
+                "H-10065__HD_bridge_1_004",
+                "HD-719__HD_bridge_1_001",
+                "HD-720__HD_bridge_1_001",
+                "HD-720__HD_bridge_1_002",
+                "L-06012__HD_bridge_1_005",
+                "L-06012__HD_bridge_1_006",
+                "HD-728__HD_bridge_1_001",
+                "HD-728__HD_bridge_1_002",
+                "HD-728__HD_bridge_1_003",
+                "HD-728__HD_bridge_1_004",
+                "HD-723__HD_bridge_1_001",
+                "HD-723__HD_bridge_1_002",
+                "HD-724__HD_bridge_1_001",
+                "HD-721__HD_bridge_1_001",
+                "HD-721__HD_bridge_1_002",
+                "HD-721__HD_bridge_1_003",
+                "HD-721__HD_bridge_1_004",
+                "HD-721__HD_bridge_1_005",
+                "HD-721__HD_bridge_1_006",
+                "HD-721__HD_bridge_1_007",
+                "HD-721__HD_bridge_1_008",
+                "HD-721__HD_bridge_1_009",
+                "HD-721__HD_bridge_1_010",
+                "HD-722__HD_bridge_1_001",
+                "HD-725__HD_bridge_1_001",
+                "HD-726__HD_bridge_1_001",
+                "HD-725__HD_bridge_1_002",
+                "HD-726__HD_bridge_1_002",
+                "HD-725__HD_bridge_1_003",
+                "HD-726__HD_bridge_1_003"
+              ],
+              "offsets": {},
+              "direction": [
+                0.45,
+                0.55,
+                -1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Range finder on the bridge",
+          "goal": "Lay the mast down, then screw on the range finder.",
+          "slots": [
+            "HD-661__HD_range_1_001",
+            "L-08020__HD_bridge_1_001",
+            "L-08020__HD_bridge_1_002",
+            "L-08020__HD_bridge_1_003",
+            "L-08020__HD_bridge_1_004"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "HD-661__HD_range_1_001"
+              ]
+            },
+            {
+              "op": "operate",
+              "machine": "head_hoist",
+              "command": "pull_mast",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "pull_mast"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "head_hoist",
+              "command": "fold_mast",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "fold_mast"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "head_hoist",
+              "command": "seat_finder",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "seat_finder"
+              }
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "L-08020__HD_bridge_1_001",
+                "L-08020__HD_bridge_1_002",
+                "L-08020__HD_bridge_1_003",
+                "L-08020__HD_bridge_1_004"
+              ]
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Range finder on the bridge",
+              "sources": [
+                "HD-661__HD_range_1_001",
+                "L-08020__HD_bridge_1_001",
+                "L-08020__HD_bridge_1_002",
+                "L-08020__HD_bridge_1_003",
+                "L-08020__HD_bridge_1_004"
+              ],
+              "context": [
+                "HD-701__HD_bridge_1_001",
+                "HD-702__HD_bridge_1_001",
+                "HD-702__HD_bridge_1_002",
+                "R-5012__HD_bridge_1_001",
+                "R-5012__HD_bridge_1_002",
+                "R-5012__HD_bridge_1_003",
+                "R-5012__HD_bridge_1_004",
+                "R-5012__HD_bridge_1_005",
+                "R-5012__HD_bridge_1_006",
+                "R-5012__HD_bridge_1_007",
+                "R-5012__HD_bridge_1_008",
+                "R-5012__HD_bridge_1_009",
+                "R-5012__HD_bridge_1_010",
+                "R-5012__HD_bridge_1_011",
+                "R-5012__HD_bridge_1_012",
+                "HD-703__HD_bridge_1_001",
+                "HD-703__HD_bridge_1_002",
+                "HD-704__HD_bridge_1_001",
+                "H-06010__HD_bridge_1_001",
+                "H-06010__HD_bridge_1_002",
+                "H-06010__HD_bridge_1_003",
+                "H-06010__HD_bridge_1_004",
+                "H-06010__HD_bridge_1_005",
+                "H-06010__HD_bridge_1_006",
+                "H-06010__HD_bridge_1_007",
+                "H-06010__HD_bridge_1_008",
+                "H-06010__HD_bridge_1_009",
+                "H-06010__HD_bridge_1_010",
+                "HD-705__HD_bridge_1_001",
+                "HD-705__HD_bridge_1_002",
+                "W-10__HD_bridge_1_001",
+                "W-10__HD_bridge_1_002",
+                "W-10__HD_bridge_1_003",
+                "W-10__HD_bridge_1_004",
+                "H-10025__HD_bridge_1_001",
+                "H-10025__HD_bridge_1_002",
+                "H-10025__HD_bridge_1_003",
+                "H-10025__HD_bridge_1_004",
+                "HD-706-R__HD_bridge_1_001",
+                "HD-706-L__HD_bridge_1_001",
+                "HD-707-R__HD_bridge_1_001",
+                "HD-707-R__HD_bridge_1_002",
+                "HD-707-R__HD_bridge_1_003",
+                "HD-707-L__HD_bridge_1_001",
+                "HD-707-L__HD_bridge_1_002",
+                "HD-707-L__HD_bridge_1_003",
+                "HD-708__HD_bridge_1_001",
+                "HD-708__HD_bridge_1_002",
+                "HD-709-R__HD_bridge_1_001",
+                "HD-709-L__HD_bridge_1_001",
+                "H-06070__HD_bridge_1_001",
+                "H-06070__HD_bridge_1_002",
+                "H-06070__HD_bridge_1_003",
+                "H-06070__HD_bridge_1_004",
+                "HD-711__HD_bridge_1_001",
+                "HD-711__HD_bridge_1_002",
+                "HD-710__HD_bridge_1_001",
+                "HD-710__HD_bridge_1_002",
+                "HD-712-R__HD_bridge_1_001",
+                "HD-712-L__HD_bridge_1_001",
+                "HD-713__HD_bridge_1_001",
+                "HD-713__HD_bridge_1_002",
+                "L-06012__HD_bridge_1_001",
+                "L-06012__HD_bridge_1_002",
+                "L-06012__HD_bridge_1_003",
+                "L-06012__HD_bridge_1_004",
+                "HD-714__HD_bridge_1_001",
+                "HD-714__HD_bridge_1_002",
+                "P-3016__HD_bridge_1_001",
+                "P-3016__HD_bridge_1_002",
+                "HD-715__HD_bridge_1_001",
+                "HD-715__HD_bridge_1_002",
+                "HD-715__HD_bridge_1_003",
+                "HD-715__HD_bridge_1_004",
+                "HD-716__HD_bridge_1_001",
+                "HD-716__HD_bridge_1_002",
+                "HD-716__HD_bridge_1_003",
+                "HD-716__HD_bridge_1_004",
+                "HD-717__HD_bridge_1_001",
+                "HD-718__HD_bridge_1_001",
+                "HD-715__HD_bridge_1_005",
+                "H-10065__HD_bridge_1_001",
+                "HD-717__HD_bridge_1_002",
+                "HD-718__HD_bridge_1_002",
+                "HD-715__HD_bridge_1_006",
+                "H-10065__HD_bridge_1_002",
+                "HD-717__HD_bridge_1_003",
+                "HD-718__HD_bridge_1_003",
+                "HD-715__HD_bridge_1_007",
+                "H-10065__HD_bridge_1_003",
+                "HD-717__HD_bridge_1_004",
+                "HD-718__HD_bridge_1_004",
+                "HD-715__HD_bridge_1_008",
+                "H-10065__HD_bridge_1_004",
+                "HD-719__HD_bridge_1_001",
+                "HD-720__HD_bridge_1_001",
+                "HD-720__HD_bridge_1_002",
+                "L-06012__HD_bridge_1_005",
+                "L-06012__HD_bridge_1_006",
+                "HD-728__HD_bridge_1_001",
+                "HD-728__HD_bridge_1_002",
+                "HD-728__HD_bridge_1_003",
+                "HD-728__HD_bridge_1_004",
+                "HD-723__HD_bridge_1_001",
+                "HD-723__HD_bridge_1_002",
+                "HD-724__HD_bridge_1_001",
+                "HD-721__HD_bridge_1_001",
+                "HD-721__HD_bridge_1_002",
+                "HD-721__HD_bridge_1_003",
+                "HD-721__HD_bridge_1_004",
+                "HD-721__HD_bridge_1_005",
+                "HD-721__HD_bridge_1_006",
+                "HD-721__HD_bridge_1_007",
+                "HD-721__HD_bridge_1_008",
+                "HD-721__HD_bridge_1_009",
+                "HD-721__HD_bridge_1_010",
+                "HD-722__HD_bridge_1_001",
+                "HD-725__HD_bridge_1_001",
+                "HD-726__HD_bridge_1_001",
+                "HD-725__HD_bridge_1_002",
+                "HD-726__HD_bridge_1_002",
+                "HD-725__HD_bridge_1_003",
+                "HD-726__HD_bridge_1_003",
+                "HD-601__HD_camera_1_001",
+                "HD-601__HD_camera_2_001"
+              ],
+              "offsets": {},
+              "direction": [
+                0.45,
+                0.55,
+                -1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Into the rails",
+          "goal": "Set the bridge in its rails.",
+          "slots": [],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "operate",
+              "machine": "head_hoist",
+              "command": "bring_bridge",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "bring_bridge"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "head_hoist",
+              "command": "raise_bridge",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "raise_bridge"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "head_hoist",
+              "command": "enter_rails",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "enter_rails"
+              }
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Into the rails",
+              "sources": [
+                "HD-701__HD_bridge_1_001",
+                "HD-702__HD_bridge_1_001",
+                "HD-702__HD_bridge_1_002",
+                "R-5012__HD_bridge_1_001",
+                "R-5012__HD_bridge_1_002",
+                "R-5012__HD_bridge_1_003",
+                "R-5012__HD_bridge_1_004",
+                "R-5012__HD_bridge_1_005",
+                "R-5012__HD_bridge_1_006",
+                "R-5012__HD_bridge_1_007",
+                "R-5012__HD_bridge_1_008",
+                "R-5012__HD_bridge_1_009",
+                "R-5012__HD_bridge_1_010",
+                "R-5012__HD_bridge_1_011",
+                "R-5012__HD_bridge_1_012",
+                "HD-703__HD_bridge_1_001",
+                "HD-703__HD_bridge_1_002",
+                "HD-704__HD_bridge_1_001",
+                "H-06010__HD_bridge_1_001",
+                "H-06010__HD_bridge_1_002",
+                "H-06010__HD_bridge_1_003",
+                "H-06010__HD_bridge_1_004",
+                "H-06010__HD_bridge_1_005",
+                "H-06010__HD_bridge_1_006",
+                "H-06010__HD_bridge_1_007",
+                "H-06010__HD_bridge_1_008",
+                "H-06010__HD_bridge_1_009",
+                "H-06010__HD_bridge_1_010",
+                "HD-705__HD_bridge_1_001",
+                "HD-705__HD_bridge_1_002",
+                "W-10__HD_bridge_1_001",
+                "W-10__HD_bridge_1_002",
+                "W-10__HD_bridge_1_003",
+                "W-10__HD_bridge_1_004",
+                "H-10025__HD_bridge_1_001",
+                "H-10025__HD_bridge_1_002",
+                "H-10025__HD_bridge_1_003",
+                "H-10025__HD_bridge_1_004",
+                "HD-706-R__HD_bridge_1_001",
+                "HD-706-L__HD_bridge_1_001",
+                "HD-707-R__HD_bridge_1_001",
+                "HD-707-R__HD_bridge_1_002",
+                "HD-707-R__HD_bridge_1_003",
+                "HD-707-L__HD_bridge_1_001",
+                "HD-707-L__HD_bridge_1_002",
+                "HD-707-L__HD_bridge_1_003",
+                "HD-708__HD_bridge_1_001",
+                "HD-708__HD_bridge_1_002",
+                "HD-709-R__HD_bridge_1_001",
+                "HD-709-L__HD_bridge_1_001",
+                "H-06070__HD_bridge_1_001",
+                "H-06070__HD_bridge_1_002",
+                "H-06070__HD_bridge_1_003",
+                "H-06070__HD_bridge_1_004",
+                "HD-711__HD_bridge_1_001",
+                "HD-711__HD_bridge_1_002",
+                "HD-710__HD_bridge_1_001",
+                "HD-710__HD_bridge_1_002",
+                "HD-712-R__HD_bridge_1_001",
+                "HD-712-L__HD_bridge_1_001",
+                "HD-713__HD_bridge_1_001",
+                "HD-713__HD_bridge_1_002",
+                "L-06012__HD_bridge_1_001",
+                "L-06012__HD_bridge_1_002",
+                "L-06012__HD_bridge_1_003",
+                "L-06012__HD_bridge_1_004",
+                "HD-714__HD_bridge_1_001",
+                "HD-714__HD_bridge_1_002",
+                "P-3016__HD_bridge_1_001",
+                "P-3016__HD_bridge_1_002",
+                "HD-715__HD_bridge_1_001",
+                "HD-715__HD_bridge_1_002",
+                "HD-715__HD_bridge_1_003",
+                "HD-715__HD_bridge_1_004",
+                "HD-716__HD_bridge_1_001",
+                "HD-716__HD_bridge_1_002",
+                "HD-716__HD_bridge_1_003",
+                "HD-716__HD_bridge_1_004",
+                "HD-717__HD_bridge_1_001",
+                "HD-718__HD_bridge_1_001",
+                "HD-715__HD_bridge_1_005",
+                "H-10065__HD_bridge_1_001",
+                "HD-717__HD_bridge_1_002",
+                "HD-718__HD_bridge_1_002",
+                "HD-715__HD_bridge_1_006",
+                "H-10065__HD_bridge_1_002",
+                "HD-717__HD_bridge_1_003",
+                "HD-718__HD_bridge_1_003",
+                "HD-715__HD_bridge_1_007",
+                "H-10065__HD_bridge_1_003",
+                "HD-717__HD_bridge_1_004",
+                "HD-718__HD_bridge_1_004",
+                "HD-715__HD_bridge_1_008",
+                "H-10065__HD_bridge_1_004",
+                "HD-719__HD_bridge_1_001",
+                "HD-720__HD_bridge_1_001",
+                "HD-720__HD_bridge_1_002",
+                "L-06012__HD_bridge_1_005",
+                "L-06012__HD_bridge_1_006",
+                "HD-728__HD_bridge_1_001",
+                "HD-728__HD_bridge_1_002",
+                "HD-728__HD_bridge_1_003",
+                "HD-728__HD_bridge_1_004",
+                "HD-723__HD_bridge_1_001",
+                "HD-723__HD_bridge_1_002",
+                "HD-724__HD_bridge_1_001",
+                "HD-721__HD_bridge_1_001",
+                "HD-721__HD_bridge_1_002",
+                "HD-721__HD_bridge_1_003",
+                "HD-721__HD_bridge_1_004",
+                "HD-721__HD_bridge_1_005",
+                "HD-721__HD_bridge_1_006",
+                "HD-721__HD_bridge_1_007",
+                "HD-721__HD_bridge_1_008",
+                "HD-721__HD_bridge_1_009",
+                "HD-721__HD_bridge_1_010",
+                "HD-722__HD_bridge_1_001",
+                "HD-725__HD_bridge_1_001",
+                "HD-726__HD_bridge_1_001",
+                "HD-725__HD_bridge_1_002",
+                "HD-726__HD_bridge_1_002",
+                "HD-725__HD_bridge_1_003",
+                "HD-726__HD_bridge_1_003",
+                "HD-601__HD_camera_1_001",
+                "HD-601__HD_camera_2_001",
+                "HD-661__HD_range_1_001",
+                "L-08020__HD_bridge_1_001",
+                "L-08020__HD_bridge_1_002",
+                "L-08020__HD_bridge_1_003",
+                "L-08020__HD_bridge_1_004"
+              ],
+              "context": [],
+              "offsets": {},
+              "direction": [
+                0.45,
+                0.55,
+                -1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Three plugs",
+          "goal": "Push the three plugs in from below.",
+          "slots": [],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "operate",
+              "machine": "head_hoist",
+              "command": "connect_0",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "connect_0"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "head_hoist",
+              "command": "connect_1",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "connect_1"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "head_hoist",
+              "command": "connect_2",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "connect_2"
+              }
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Three plugs",
+              "sources": [
+                "HD-701__HD_bridge_1_001",
+                "HD-702__HD_bridge_1_001",
+                "HD-702__HD_bridge_1_002",
+                "R-5012__HD_bridge_1_001",
+                "R-5012__HD_bridge_1_002",
+                "R-5012__HD_bridge_1_003",
+                "R-5012__HD_bridge_1_004",
+                "R-5012__HD_bridge_1_005",
+                "R-5012__HD_bridge_1_006",
+                "R-5012__HD_bridge_1_007",
+                "R-5012__HD_bridge_1_008",
+                "R-5012__HD_bridge_1_009",
+                "R-5012__HD_bridge_1_010",
+                "R-5012__HD_bridge_1_011",
+                "R-5012__HD_bridge_1_012",
+                "HD-703__HD_bridge_1_001",
+                "HD-703__HD_bridge_1_002",
+                "HD-704__HD_bridge_1_001",
+                "H-06010__HD_bridge_1_001",
+                "H-06010__HD_bridge_1_002",
+                "H-06010__HD_bridge_1_003",
+                "H-06010__HD_bridge_1_004",
+                "H-06010__HD_bridge_1_005",
+                "H-06010__HD_bridge_1_006",
+                "H-06010__HD_bridge_1_007",
+                "H-06010__HD_bridge_1_008",
+                "H-06010__HD_bridge_1_009",
+                "H-06010__HD_bridge_1_010",
+                "HD-705__HD_bridge_1_001",
+                "HD-705__HD_bridge_1_002",
+                "W-10__HD_bridge_1_001",
+                "W-10__HD_bridge_1_002",
+                "W-10__HD_bridge_1_003",
+                "W-10__HD_bridge_1_004",
+                "H-10025__HD_bridge_1_001",
+                "H-10025__HD_bridge_1_002",
+                "H-10025__HD_bridge_1_003",
+                "H-10025__HD_bridge_1_004",
+                "HD-706-R__HD_bridge_1_001",
+                "HD-706-L__HD_bridge_1_001",
+                "HD-707-R__HD_bridge_1_001",
+                "HD-707-R__HD_bridge_1_002",
+                "HD-707-R__HD_bridge_1_003",
+                "HD-707-L__HD_bridge_1_001",
+                "HD-707-L__HD_bridge_1_002",
+                "HD-707-L__HD_bridge_1_003",
+                "HD-708__HD_bridge_1_001",
+                "HD-708__HD_bridge_1_002",
+                "HD-709-R__HD_bridge_1_001",
+                "HD-709-L__HD_bridge_1_001",
+                "H-06070__HD_bridge_1_001",
+                "H-06070__HD_bridge_1_002",
+                "H-06070__HD_bridge_1_003",
+                "H-06070__HD_bridge_1_004",
+                "HD-711__HD_bridge_1_001",
+                "HD-711__HD_bridge_1_002",
+                "HD-710__HD_bridge_1_001",
+                "HD-710__HD_bridge_1_002",
+                "HD-712-R__HD_bridge_1_001",
+                "HD-712-L__HD_bridge_1_001",
+                "HD-713__HD_bridge_1_001",
+                "HD-713__HD_bridge_1_002",
+                "L-06012__HD_bridge_1_001",
+                "L-06012__HD_bridge_1_002",
+                "L-06012__HD_bridge_1_003",
+                "L-06012__HD_bridge_1_004",
+                "HD-714__HD_bridge_1_001",
+                "HD-714__HD_bridge_1_002",
+                "P-3016__HD_bridge_1_001",
+                "P-3016__HD_bridge_1_002",
+                "HD-715__HD_bridge_1_001",
+                "HD-715__HD_bridge_1_002",
+                "HD-715__HD_bridge_1_003",
+                "HD-715__HD_bridge_1_004",
+                "HD-716__HD_bridge_1_001",
+                "HD-716__HD_bridge_1_002",
+                "HD-716__HD_bridge_1_003",
+                "HD-716__HD_bridge_1_004",
+                "HD-717__HD_bridge_1_001",
+                "HD-718__HD_bridge_1_001",
+                "HD-715__HD_bridge_1_005",
+                "H-10065__HD_bridge_1_001",
+                "HD-717__HD_bridge_1_002",
+                "HD-718__HD_bridge_1_002",
+                "HD-715__HD_bridge_1_006",
+                "H-10065__HD_bridge_1_002",
+                "HD-717__HD_bridge_1_003",
+                "HD-718__HD_bridge_1_003",
+                "HD-715__HD_bridge_1_007",
+                "H-10065__HD_bridge_1_003",
+                "HD-717__HD_bridge_1_004",
+                "HD-718__HD_bridge_1_004",
+                "HD-715__HD_bridge_1_008",
+                "H-10065__HD_bridge_1_004",
+                "HD-719__HD_bridge_1_001",
+                "HD-720__HD_bridge_1_001",
+                "HD-720__HD_bridge_1_002",
+                "L-06012__HD_bridge_1_005",
+                "L-06012__HD_bridge_1_006",
+                "HD-728__HD_bridge_1_001",
+                "HD-728__HD_bridge_1_002",
+                "HD-728__HD_bridge_1_003",
+                "HD-728__HD_bridge_1_004",
+                "HD-723__HD_bridge_1_001",
+                "HD-723__HD_bridge_1_002",
+                "HD-724__HD_bridge_1_001",
+                "HD-721__HD_bridge_1_001",
+                "HD-721__HD_bridge_1_002",
+                "HD-721__HD_bridge_1_003",
+                "HD-721__HD_bridge_1_004",
+                "HD-721__HD_bridge_1_005",
+                "HD-721__HD_bridge_1_006",
+                "HD-721__HD_bridge_1_007",
+                "HD-721__HD_bridge_1_008",
+                "HD-721__HD_bridge_1_009",
+                "HD-721__HD_bridge_1_010",
+                "HD-722__HD_bridge_1_001",
+                "HD-725__HD_bridge_1_001",
+                "HD-726__HD_bridge_1_001",
+                "HD-725__HD_bridge_1_002",
+                "HD-726__HD_bridge_1_002",
+                "HD-725__HD_bridge_1_003",
+                "HD-726__HD_bridge_1_003",
+                "HD-601__HD_camera_1_001",
+                "HD-601__HD_camera_2_001",
+                "HD-661__HD_range_1_001",
+                "L-08020__HD_bridge_1_001",
+                "L-08020__HD_bridge_1_002",
+                "L-08020__HD_bridge_1_003",
+                "L-08020__HD_bridge_1_004"
+              ],
+              "context": [],
+              "offsets": {},
+              "direction": [
+                0.45,
+                -0.55,
+                -1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Bridge home",
+          "goal": "Push the bridge home.",
+          "slots": [],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "operate",
+              "machine": "head_hoist",
+              "command": "bridge_home",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "bridge_home"
+              }
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Bridge home",
+              "sources": [
+                "HD-701__HD_bridge_1_001",
+                "HD-702__HD_bridge_1_001",
+                "HD-702__HD_bridge_1_002",
+                "R-5012__HD_bridge_1_001",
+                "R-5012__HD_bridge_1_002",
+                "R-5012__HD_bridge_1_003",
+                "R-5012__HD_bridge_1_004",
+                "R-5012__HD_bridge_1_005",
+                "R-5012__HD_bridge_1_006",
+                "R-5012__HD_bridge_1_007",
+                "R-5012__HD_bridge_1_008",
+                "R-5012__HD_bridge_1_009",
+                "R-5012__HD_bridge_1_010",
+                "R-5012__HD_bridge_1_011",
+                "R-5012__HD_bridge_1_012",
+                "HD-703__HD_bridge_1_001",
+                "HD-703__HD_bridge_1_002",
+                "HD-704__HD_bridge_1_001",
+                "H-06010__HD_bridge_1_001",
+                "H-06010__HD_bridge_1_002",
+                "H-06010__HD_bridge_1_003",
+                "H-06010__HD_bridge_1_004",
+                "H-06010__HD_bridge_1_005",
+                "H-06010__HD_bridge_1_006",
+                "H-06010__HD_bridge_1_007",
+                "H-06010__HD_bridge_1_008",
+                "H-06010__HD_bridge_1_009",
+                "H-06010__HD_bridge_1_010",
+                "HD-705__HD_bridge_1_001",
+                "HD-705__HD_bridge_1_002",
+                "W-10__HD_bridge_1_001",
+                "W-10__HD_bridge_1_002",
+                "W-10__HD_bridge_1_003",
+                "W-10__HD_bridge_1_004",
+                "H-10025__HD_bridge_1_001",
+                "H-10025__HD_bridge_1_002",
+                "H-10025__HD_bridge_1_003",
+                "H-10025__HD_bridge_1_004",
+                "HD-706-R__HD_bridge_1_001",
+                "HD-706-L__HD_bridge_1_001",
+                "HD-707-R__HD_bridge_1_001",
+                "HD-707-R__HD_bridge_1_002",
+                "HD-707-R__HD_bridge_1_003",
+                "HD-707-L__HD_bridge_1_001",
+                "HD-707-L__HD_bridge_1_002",
+                "HD-707-L__HD_bridge_1_003",
+                "HD-708__HD_bridge_1_001",
+                "HD-708__HD_bridge_1_002",
+                "HD-709-R__HD_bridge_1_001",
+                "HD-709-L__HD_bridge_1_001",
+                "H-06070__HD_bridge_1_001",
+                "H-06070__HD_bridge_1_002",
+                "H-06070__HD_bridge_1_003",
+                "H-06070__HD_bridge_1_004",
+                "HD-711__HD_bridge_1_001",
+                "HD-711__HD_bridge_1_002",
+                "HD-710__HD_bridge_1_001",
+                "HD-710__HD_bridge_1_002",
+                "HD-712-R__HD_bridge_1_001",
+                "HD-712-L__HD_bridge_1_001",
+                "HD-713__HD_bridge_1_001",
+                "HD-713__HD_bridge_1_002",
+                "L-06012__HD_bridge_1_001",
+                "L-06012__HD_bridge_1_002",
+                "L-06012__HD_bridge_1_003",
+                "L-06012__HD_bridge_1_004",
+                "HD-714__HD_bridge_1_001",
+                "HD-714__HD_bridge_1_002",
+                "P-3016__HD_bridge_1_001",
+                "P-3016__HD_bridge_1_002",
+                "HD-715__HD_bridge_1_001",
+                "HD-715__HD_bridge_1_002",
+                "HD-715__HD_bridge_1_003",
+                "HD-715__HD_bridge_1_004",
+                "HD-716__HD_bridge_1_001",
+                "HD-716__HD_bridge_1_002",
+                "HD-716__HD_bridge_1_003",
+                "HD-716__HD_bridge_1_004",
+                "HD-717__HD_bridge_1_001",
+                "HD-718__HD_bridge_1_001",
+                "HD-715__HD_bridge_1_005",
+                "H-10065__HD_bridge_1_001",
+                "HD-717__HD_bridge_1_002",
+                "HD-718__HD_bridge_1_002",
+                "HD-715__HD_bridge_1_006",
+                "H-10065__HD_bridge_1_002",
+                "HD-717__HD_bridge_1_003",
+                "HD-718__HD_bridge_1_003",
+                "HD-715__HD_bridge_1_007",
+                "H-10065__HD_bridge_1_003",
+                "HD-717__HD_bridge_1_004",
+                "HD-718__HD_bridge_1_004",
+                "HD-715__HD_bridge_1_008",
+                "H-10065__HD_bridge_1_004",
+                "HD-719__HD_bridge_1_001",
+                "HD-720__HD_bridge_1_001",
+                "HD-720__HD_bridge_1_002",
+                "L-06012__HD_bridge_1_005",
+                "L-06012__HD_bridge_1_006",
+                "HD-728__HD_bridge_1_001",
+                "HD-728__HD_bridge_1_002",
+                "HD-728__HD_bridge_1_003",
+                "HD-728__HD_bridge_1_004",
+                "HD-723__HD_bridge_1_001",
+                "HD-723__HD_bridge_1_002",
+                "HD-724__HD_bridge_1_001",
+                "HD-721__HD_bridge_1_001",
+                "HD-721__HD_bridge_1_002",
+                "HD-721__HD_bridge_1_003",
+                "HD-721__HD_bridge_1_004",
+                "HD-721__HD_bridge_1_005",
+                "HD-721__HD_bridge_1_006",
+                "HD-721__HD_bridge_1_007",
+                "HD-721__HD_bridge_1_008",
+                "HD-721__HD_bridge_1_009",
+                "HD-721__HD_bridge_1_010",
+                "HD-722__HD_bridge_1_001",
+                "HD-725__HD_bridge_1_001",
+                "HD-726__HD_bridge_1_001",
+                "HD-725__HD_bridge_1_002",
+                "HD-726__HD_bridge_1_002",
+                "HD-725__HD_bridge_1_003",
+                "HD-726__HD_bridge_1_003",
+                "HD-601__HD_camera_1_001",
+                "HD-601__HD_camera_2_001",
+                "HD-661__HD_range_1_001",
+                "L-08020__HD_bridge_1_001",
+                "L-08020__HD_bridge_1_002",
+                "L-08020__HD_bridge_1_003",
+                "L-08020__HD_bridge_1_004"
+              ],
+              "context": [],
+              "offsets": {},
+              "direction": [
+                0.45,
+                0.55,
+                -1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Mast up",
+          "goal": "Swing the mast up by its rungs.",
+          "slots": [],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "operate",
+              "machine": "head_hoist",
+              "command": "mast_up",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "mast_up"
+              }
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Mast up",
+              "sources": [
+                "HD-701__HD_bridge_1_001",
+                "HD-702__HD_bridge_1_001",
+                "HD-702__HD_bridge_1_002",
+                "R-5012__HD_bridge_1_001",
+                "R-5012__HD_bridge_1_002",
+                "R-5012__HD_bridge_1_003",
+                "R-5012__HD_bridge_1_004",
+                "R-5012__HD_bridge_1_005",
+                "R-5012__HD_bridge_1_006",
+                "R-5012__HD_bridge_1_007",
+                "R-5012__HD_bridge_1_008",
+                "R-5012__HD_bridge_1_009",
+                "R-5012__HD_bridge_1_010",
+                "R-5012__HD_bridge_1_011",
+                "R-5012__HD_bridge_1_012",
+                "HD-703__HD_bridge_1_001",
+                "HD-703__HD_bridge_1_002",
+                "HD-704__HD_bridge_1_001",
+                "H-06010__HD_bridge_1_001",
+                "H-06010__HD_bridge_1_002",
+                "H-06010__HD_bridge_1_003",
+                "H-06010__HD_bridge_1_004",
+                "H-06010__HD_bridge_1_005",
+                "H-06010__HD_bridge_1_006",
+                "H-06010__HD_bridge_1_007",
+                "H-06010__HD_bridge_1_008",
+                "H-06010__HD_bridge_1_009",
+                "H-06010__HD_bridge_1_010",
+                "HD-705__HD_bridge_1_001",
+                "HD-705__HD_bridge_1_002",
+                "W-10__HD_bridge_1_001",
+                "W-10__HD_bridge_1_002",
+                "W-10__HD_bridge_1_003",
+                "W-10__HD_bridge_1_004",
+                "H-10025__HD_bridge_1_001",
+                "H-10025__HD_bridge_1_002",
+                "H-10025__HD_bridge_1_003",
+                "H-10025__HD_bridge_1_004",
+                "HD-706-R__HD_bridge_1_001",
+                "HD-706-L__HD_bridge_1_001",
+                "HD-707-R__HD_bridge_1_001",
+                "HD-707-R__HD_bridge_1_002",
+                "HD-707-R__HD_bridge_1_003",
+                "HD-707-L__HD_bridge_1_001",
+                "HD-707-L__HD_bridge_1_002",
+                "HD-707-L__HD_bridge_1_003",
+                "HD-708__HD_bridge_1_001",
+                "HD-708__HD_bridge_1_002",
+                "HD-709-R__HD_bridge_1_001",
+                "HD-709-L__HD_bridge_1_001",
+                "H-06070__HD_bridge_1_001",
+                "H-06070__HD_bridge_1_002",
+                "H-06070__HD_bridge_1_003",
+                "H-06070__HD_bridge_1_004",
+                "HD-711__HD_bridge_1_001",
+                "HD-711__HD_bridge_1_002",
+                "HD-710__HD_bridge_1_001",
+                "HD-710__HD_bridge_1_002",
+                "HD-712-R__HD_bridge_1_001",
+                "HD-712-L__HD_bridge_1_001",
+                "HD-713__HD_bridge_1_001",
+                "HD-713__HD_bridge_1_002",
+                "L-06012__HD_bridge_1_001",
+                "L-06012__HD_bridge_1_002",
+                "L-06012__HD_bridge_1_003",
+                "L-06012__HD_bridge_1_004",
+                "HD-714__HD_bridge_1_001",
+                "HD-714__HD_bridge_1_002",
+                "P-3016__HD_bridge_1_001",
+                "P-3016__HD_bridge_1_002",
+                "HD-715__HD_bridge_1_001",
+                "HD-715__HD_bridge_1_002",
+                "HD-715__HD_bridge_1_003",
+                "HD-715__HD_bridge_1_004",
+                "HD-716__HD_bridge_1_001",
+                "HD-716__HD_bridge_1_002",
+                "HD-716__HD_bridge_1_003",
+                "HD-716__HD_bridge_1_004",
+                "HD-717__HD_bridge_1_001",
+                "HD-718__HD_bridge_1_001",
+                "HD-715__HD_bridge_1_005",
+                "H-10065__HD_bridge_1_001",
+                "HD-717__HD_bridge_1_002",
+                "HD-718__HD_bridge_1_002",
+                "HD-715__HD_bridge_1_006",
+                "H-10065__HD_bridge_1_002",
+                "HD-717__HD_bridge_1_003",
+                "HD-718__HD_bridge_1_003",
+                "HD-715__HD_bridge_1_007",
+                "H-10065__HD_bridge_1_003",
+                "HD-717__HD_bridge_1_004",
+                "HD-718__HD_bridge_1_004",
+                "HD-715__HD_bridge_1_008",
+                "H-10065__HD_bridge_1_004",
+                "HD-719__HD_bridge_1_001",
+                "HD-720__HD_bridge_1_001",
+                "HD-720__HD_bridge_1_002",
+                "L-06012__HD_bridge_1_005",
+                "L-06012__HD_bridge_1_006",
+                "HD-728__HD_bridge_1_001",
+                "HD-728__HD_bridge_1_002",
+                "HD-728__HD_bridge_1_003",
+                "HD-728__HD_bridge_1_004",
+                "HD-723__HD_bridge_1_001",
+                "HD-723__HD_bridge_1_002",
+                "HD-724__HD_bridge_1_001",
+                "HD-721__HD_bridge_1_001",
+                "HD-721__HD_bridge_1_002",
+                "HD-721__HD_bridge_1_003",
+                "HD-721__HD_bridge_1_004",
+                "HD-721__HD_bridge_1_005",
+                "HD-721__HD_bridge_1_006",
+                "HD-721__HD_bridge_1_007",
+                "HD-721__HD_bridge_1_008",
+                "HD-721__HD_bridge_1_009",
+                "HD-721__HD_bridge_1_010",
+                "HD-722__HD_bridge_1_001",
+                "HD-725__HD_bridge_1_001",
+                "HD-726__HD_bridge_1_001",
+                "HD-725__HD_bridge_1_002",
+                "HD-726__HD_bridge_1_002",
+                "HD-725__HD_bridge_1_003",
+                "HD-726__HD_bridge_1_003",
+                "HD-601__HD_camera_1_001",
+                "HD-601__HD_camera_2_001",
+                "HD-661__HD_range_1_001",
+                "L-08020__HD_bridge_1_001",
+                "L-08020__HD_bridge_1_002",
+                "L-08020__HD_bridge_1_003",
+                "L-08020__HD_bridge_1_004"
+              ],
+              "context": [],
+              "offsets": {},
+              "direction": [
+                0.45,
+                0.55,
+                -1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ]
+            }
+          ]
         }
       ]
     },
@@ -47203,6 +52394,78 @@
       ],
       "item_ids": [
         "HD-221__HD_bowl_1_001"
+      ]
+    },
+    "head_701_001": {
+      "parts": [
+        "hd-701"
+      ],
+      "item_ids": [
+        "HD-701__HD_bridge_1_001"
+      ]
+    },
+    "head_702_001": {
+      "parts": [
+        "hd-702"
+      ],
+      "item_ids": [
+        "HD-702__HD_bridge_1_001"
+      ]
+    },
+    "head_702_002": {
+      "parts": [
+        "hd-702"
+      ],
+      "item_ids": [
+        "HD-702__HD_bridge_1_002"
+      ]
+    },
+    "head_703_001": {
+      "parts": [
+        "hd-703"
+      ],
+      "item_ids": [
+        "HD-703__HD_bridge_1_001"
+      ]
+    },
+    "head_703_002": {
+      "parts": [
+        "hd-703"
+      ],
+      "item_ids": [
+        "HD-703__HD_bridge_1_002"
+      ]
+    },
+    "head_705_001": {
+      "parts": [
+        "hd-705"
+      ],
+      "item_ids": [
+        "HD-705__HD_bridge_1_001"
+      ]
+    },
+    "head_705_002": {
+      "parts": [
+        "hd-705"
+      ],
+      "item_ids": [
+        "HD-705__HD_bridge_1_002"
+      ]
+    },
+    "head_723_001": {
+      "parts": [
+        "hd-723"
+      ],
+      "item_ids": [
+        "HD-723__HD_bridge_1_001"
+      ]
+    },
+    "head_723_002": {
+      "parts": [
+        "hd-723"
+      ],
+      "item_ids": [
+        "HD-723__HD_bridge_1_002"
       ]
     }
   },

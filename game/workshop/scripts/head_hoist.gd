@@ -1,6 +1,7 @@
 extends "res://scripts/head_drive.gd"
 ## Fixed parent at the neck datum. The bench and the stand share the same
 ## assembly, including during a partial stroke and while restoring a save.
+const Bridge = preload("res://scripts/bridge_motion.gd")
 const M = preload("res://scripts/head_motion.gd")
 const ID := "head_frame"
 var strokes := {}
@@ -72,9 +73,9 @@ func _unpack() -> void:
 	for side in ["left","right"]:
 		if strokes.has("push_"+side):loads.append("push_"+side)
 	var next := pending()
-	if next.begins_with("shell_"):loads.append(next)
+	if next.begins_with("shell_") or next.begins_with("offer_"):loads.append(next)
 	for uid in loose:
-		if stock[uid].sub in ["guards","bowl"] and (next.is_empty() or strokes[next].load!=uid):
+		if stock[uid].sub in ["guards","bowl","bridge"] and (next.is_empty() or strokes[next].load!=uid):
 			loose[uid].visible = false
 			solids[uid].disabled = true
 	for cmd in loads:
@@ -409,6 +410,9 @@ func pending() -> String:
 		if cmd.begins_with("shell_") and not made.has("shell_113_r"):
 			var finder = game.equipment.get_equipment("range_drive")
 			if finder==null or not finder.stored():return ""
+		if cmd=="offer_hd-701_001":
+			var second = game.equipment.get_equipment("second_drive")
+			if second==null or not second.made.has("shelve"):return ""
 		var sid: String = strokes[cmd].after
 		return cmd if sid.is_empty() or not game.model.assemblies[ID].slots[sid].is_empty() else ""
 	return ""
@@ -426,6 +430,8 @@ func _moving_pose(sid: String) -> Transform3D:
 	var number: String = stock[sid].family
 	var side := "left" if seat.origin.x<0 else "right"
 	var at := Transform3D.IDENTITY
+	if groups[sid]=="bridge":
+		return Bridge.pose(self,sid,game.model.slot_definition(ID,sid),seat,number)
 	if stock[sid].sub in ["guards","bowl"]:
 		var slot: Dictionary = game.model.slot_definition(ID,sid)
 		if slot.has("stroke"):
@@ -567,10 +573,35 @@ func _bend() -> void:
 		shape.position = [p.x,p.y,p.z]
 	node.set_meta("moving_solids",shapes)
 
+func _bridge_motion() -> void:
+	for owner in ["head_eye","head_second","head_range"]:
+		if game.model.assemblies[owner].parent!=ID:continue
+		var root: String = game.runtime.definition(owner).root_slot
+		game.runtime.node(owner).transform = pose(root)
+		var drive = game.equipment.get_equipment(game.runtime.definition(owner).drive)
+		if owner=="head_range":
+			drive.bridge_fold = _stroke("fold_mast")-_stroke("mast_up")
+			drive.bridge_pull = _stroke("pull_mast")*(1-smoothstep(.87,1,_stroke("fold_mast")))
+			drive.show_motion()
+		else:
+			var cmd := "lock_right" if owner=="head_eye" else "lock_left"
+			var pin: String = drive.seats["HD-603"][0]
+			drive._mesh(pin).transform = drive.pose(pin).translated(Vector3.UP*.012*(1-smoothstep(.89,1,_stroke(cmd))))
+	for number in ["HD-723","HD-724"]:
+		for sid in seats[number]:
+			var cable := _mesh(sid)
+			if not cable:continue
+			var plug := 0 if number=="HD-724" else int(sid.right(3))
+			var drop := 1-_stroke("connect_"+str(plug))
+			if cable.get_meta("drop",-1.0)!=drop:
+				_deform(cable,sid,Bridge.bend,drop)
+				cable.set_meta("drop",drop)
+
 func show_motion() -> void:
 	poses.clear()
 	_bend()
 	_unpack()
+	if made.has("offer_hd-701_001"):_bridge_motion()
 	super()
 
 func direction(cmd: String) -> Vector3:return AssemblyRuntime.vec(strokes[cmd].axis).normalized()
@@ -581,6 +612,7 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 	super(action,motion*1.35 if cmd.begins_with("shell_") and cmd.ends_with("_l") else motion,reset)
 
 func turns_needed(cmd: String) -> float:
+	if cmd in ["lock_left","lock_right"]:return 1.0/12
 	if cmd=="crest_stud":return 2
 	if cmd.begins_with("post_"):return 1.25
 	if cmd.begins_with("nut_"):return .5
@@ -593,6 +625,15 @@ func controls() -> Array[Dictionary]:
 	var cmd := pending()
 	if cmd.is_empty():return []
 	var stroke: Dictionary = strokes[cmd]
+	if stroke.has("child"):
+		var drive = game.equipment.get_equipment(game.runtime.definition(stroke.child).drive)
+		var held: MeshInstance3D = drive._mesh(drive.seats[stroke.part][0])
+		if not held:return []
+		var label := "Camera" if stroke.grip=="HD-601" else "Yellow knob" if cmd=="pull_mast" else "Mast"
+		var entry := control_entry(held,cmd+":"+ID,label,.085,{"allowed":[game.assembly_node(ID),game.assembly_node(stroke.child),bench],
+			"on_work":true,"point":held.global_position,"input":"drag","manual_command":cmd,"drag_verb":labels[cmd].get_slice(" ",0)})
+		entry.guide_grip = false
+		return [entry]
 	var borrowed: bool = stroke.grip=="HD-303"
 	var sid: String = STUD if stroke.grip=="HD-208" else M.LOAN if borrowed else seats[stroke.grip][0]
 	if (cmd.ends_with("_left") or cmd in ["plug_lower","slide_lower"]) and seats[stroke.grip].size()>1:sid = seats[stroke.grip][1]
@@ -604,6 +645,7 @@ func controls() -> Array[Dictionary]:
 	# The tub origin is inside the closed box. Use the front rim,
 	# visible both above the bench and from below during the lift.
 	var point := node.global_position
+	if stroke.grip=="HD-705":point = node.to_global(Vector3.UP*.111)
 	if stroke.has("handle"):point = node.to_global(AssemblyRuntime.vec(stroke.handle)-Core.seat(sid).origin)
 	# The rear casting has open webs. Grip its post flange.
 	if stroke.grip in ["HD-573","HD-574"]:
@@ -649,6 +691,7 @@ func placement_error(owner: String, sid: String) -> String:
 func physics(delta: float) -> void:
 	if game.paused or not _on_stand():return
 	# The finder settles on its shelf after the restore notification.
+	if pending()=="offer_hd-701_001" and not loose.has(strokes[pending()].load):_unpack()
 	if made.has("brow_5") and not made.has("shell_113_r"):
 		var uid: String = strokes.shell_113_r.load
 		if (pending()=="shell_113_r")!=(loose.has(uid) and loose[uid].visible):_unpack()

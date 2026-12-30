@@ -7670,3 +7670,9 @@ Load Second eye (`./play.command -- --stage=head_second`). New picker text “Bu
 - [ ] Second eye · STEP 4 OF 6 · Focus slide. Can you tell when the board comes onto the rods? New goal “Fit the picture board, rods and focus screw.”
 - [ ] Second eye · STEP 5 OF 6 · Housing and lamps. Can you reach the saddle screws behind the housing? New goal “Fit the gears, housing and lamp carrier.”
 - [ ] Second eye · STEP 6 OF 6 · Second camera test. Does the second eye follow you after the iris opens? New goal “Test the eye and carry the eye to aisle 6.”
+
+### Sensor bridge · HS10
+
+Load Sensor bridge (`./play.command -- --stage=head_bridge`). New picker text “Fit the eyes and finder, then slide the bridge home.”
+
+- [ ] Sensor bridge · STEP 1 OF 13 · Ribs (at load). Can you reach all twelve rivets from the bench edge? New goal “Rivet the ribs to the plate.”

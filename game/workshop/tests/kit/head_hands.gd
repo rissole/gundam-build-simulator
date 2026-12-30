@@ -7,14 +7,14 @@ var survey: RefCounted
 
 func section(first: int, end: int, fixture := "", split := 0, start_row := 0, end_row := 9999) -> void:
 	started = Time.get_ticks_msec()
-	var base := 42 if first>=42 else 22 if first>=22 else 9 if first>=9 else 0
+	var base := 52 if first>=52 else 42 if first>=42 else 22 if first>=22 else 9 if first>=9 else 0
 	var prepared: Node = null
 	if not fixture.is_empty():prepared = await boot_fixture(fixture)
 	if prepared:
 		adopt(prepared)
 		base = first
 	else:
-		adopt(await boot_workshop("head_skull" if base==42 else "head_arms" if base==22 else "head_signals" if base==9 else "head_frame"))
+		adopt(await boot_workshop("head_bridge" if base==52 else "head_skull" if base==42 else "head_arms" if base==22 else "head_signals" if base==9 else "head_frame"))
 	build = "head_frame"
 	machine = game.equipment.get_equipment("head_hoist")
 	survey = Cue.new(game)
@@ -74,6 +74,8 @@ func sight(point: Vector3, field: String, value: String) -> bool:
 	return false
 
 func row_of_parts(ids: Array) -> bool:
+	var owner: String = game.model.slot_definition(build,ids[0]).get("assembly","")
+	if not owner.is_empty():return await carry_instrument(owner,ids[0])
 	var held := false
 	for sid in ids:
 		if not held and not await taken(sid):return false
@@ -149,3 +151,29 @@ func regrip(cmd: String, action: String) -> bool:
 	driver.click()
 	await frames(1)
 	return true
+
+func carry_instrument(owner: String, sid: String) -> bool:
+	var body: Node3D = game.bodies[owner]
+	var point: Vector3 = body.global_transform*SolidHandling.bounds(body).get_center()
+	for side in [1,-1]:
+		await aim("Aisle six, at the instrument deck",point,Vector3(point.x+side*1.25,.025,point.z))
+		if aimed("assembly","build",owner):break
+	expect(aimed("assembly","build",owner),"Take "+owner+" "+told())
+	driver.tap(KEY_E)
+	await frames(4)
+	expect(game.held_build()==owner,"Carry "+owner)
+	if game.held_build()!=owner:return false
+	point = game.mount_point(sid,build,owner)
+	for eye in survey._stands(point):
+		if eye.y>1.7:continue
+		driver.stage_pose("Head bench",eye-Vector3.UP*1.60)
+		driver.look(point)
+		if not aimed("mount","mount",sid):continue
+		await caught_up(body)
+		driver.look(point)
+		if not game.components.access().is_empty():continue
+		click()
+		await frames(4)
+		if at(owner)=="parent":break
+	expect(at(owner)=="parent","Seat "+owner+" "+told()+" "+toast())
+	return at(owner)=="parent"

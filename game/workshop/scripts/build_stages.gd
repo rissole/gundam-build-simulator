@@ -335,30 +335,32 @@ func stage_errors(stage: String) -> Array[String]:
 			for side in ["left","right"]:
 				_need(errors,model.milestone("chest",side+"_pauldron_closed"),"Retain and close the "+side+" pauldron.")
 				_need(errors,_equipment(side+"_pauldron_receiver").operations_released(),"Release the "+side+" arm's joint and digit restraints.")
-		"head_sensors","head_frame","head_signals","head_eye","head_arms","head_range","head_skull","head_second","arm_finger","complete":
+		"head_sensors","head_frame","head_signals","head_eye","head_arms","head_range","head_skull","head_second","head_bridge","arm_finger","complete":
 			for uid in ["head_baseplate","head_left","head_right","head_top"]:
 				_need(errors,model.milestone("chest",uid+"_retained") and _equipment(uid+"_receiver").state=="released","Retain "+uid+" and release its magnetic connectors.")
 				_need(errors,game.zones.holder(uid+"_rig").is_empty(),"Stow every magnetic connector of "+uid+".")
 			_need(errors,model.milestone("chest","head_baseplate_connected"),"Connect and clip the central head loom.")
 			_need(errors,model.support_occupant("bulky_fixture").is_empty(),"Clear the heavy module rig.")
-	if stage in ["head_arms","head_range","head_skull","head_second","arm_finger","complete"]:_need(errors,_equipment("eye_drive").stored(),"Carry the eye to aisle 6")
-	if stage in ["arm_finger","complete"]:_need(errors,_equipment("second_drive").stored(),"Carry the second eye to aisle 6")
-	if stage in ["head_second","arm_finger","complete"]:_need(errors,model.milestone("head_frame","ready"),"Fit the brow")
+	if stage in ["head_arms","head_range","head_skull","head_second","head_bridge"]:_need(errors,_equipment("eye_drive").stored(),"Carry the eye to aisle 6")
+	if stage=="head_bridge":_need(errors,_equipment("second_drive").stored(),"Carry the second eye to aisle 6")
+	if stage in ["head_second","head_bridge","arm_finger","complete"]:_need(errors,model.milestone("head_frame","skull"),"Fit the brow")
+	if stage in ["arm_finger","complete"]:
+		_need(errors,model.milestone("head_frame","ready") and _equipment("head_hoist").made.has("mast_up"),"Lift the mast")
 	if stage=="complete":_need(errors,_equipment("finger_drive").stored(),"Carry the finger to aisle 5")
-	if stage in ["head_skull","head_second","arm_finger","complete"]:_need(errors,_equipment("range_drive").stored(),"Carry the finder to aisle 6")
-	if stage in ["head_signals","head_eye","head_arms","head_range","head_skull","head_second","arm_finger","complete"]:
+	if stage in ["head_skull","head_second","head_bridge"]:_need(errors,_equipment("range_drive").stored(),"Carry the finder to aisle 6")
+	if stage in ["head_signals","head_eye","head_arms","head_range","head_skull","head_second","head_bridge","arm_finger","complete"]:
 		_need(errors,model.milestone("head_frame","frame"),"Build the head frame")
-	if stage in ["head_eye","head_arms","head_range","head_skull","head_second","arm_finger","complete"]:
+	if stage in ["head_eye","head_arms","head_range","head_skull","head_second","head_bridge","arm_finger","complete"]:
 		_need(errors,model.milestone("head_frame","signals"),"Fit the bridge keepers")
-	if stage in ["head_range","head_skull","head_second","arm_finger","complete"]:
+	if stage in ["head_range","head_skull","head_second","head_bridge","arm_finger","complete"]:
 		_need(errors,model.milestone("head_frame","arms"),"Fit the brow arms")
-	if stage in ["head_frame","head_signals","head_eye","head_arms","head_range","head_skull","head_second","arm_finger","complete"]:
+	if stage in ["head_frame","head_signals","head_eye","head_arms","head_range","head_skull","head_second","head_bridge","arm_finger","complete"]:
 		for uid in ["head_sensors","head_faceplate","head_mask","head_crown"]:
 			_need(errors,model.milestone("chest",uid+"_retained"),"Retain "+uid+".")
 		_need(errors,model.milestone("chest","head_sensors_connected"),"Connect the sensor carrier power/data.")
 		_need(errors,_equipment("head_crown_receiver").state=="released" and game.zones.holder("head_crown_rig").is_empty(),"Release and stow the final crown magnetic connectors.")
 		for side in ["upper","lower"]:_need(errors,model.milestone("left_leg",side+"_engine_secured"),"Secure the "+side+" calf engine.")
-	if stage in ["right_arm","pauldrons","head","head_sensors","head_frame","head_signals","head_eye","head_arms","head_range","head_skull","head_second","arm_finger","complete"]:
+	if stage in ["right_arm","pauldrons","head","head_sensors","head_frame","head_signals","head_eye","head_arms","head_range","head_skull","head_second","head_bridge","arm_finger","complete"]:
 		_need(errors,crane.endpoints.values().all(func(end):return end.state=="stowed"),"Stow every arm magnetic connector.")
 	# Supplied progress obeys slot state gates: no filled slot contradicts one.
 	errors.append_array(game.equipment.state_gate_errors())
@@ -452,6 +454,7 @@ func complete(stage: String) -> String:
 		"head_frame":return _supply_stand(0,9)
 		"head_signals":return _supply_stand(9,22)
 		"head_eye":return _supply_eye()
+		"head_bridge":return _supply_stand(52,65)
 		"head_second":return _supply_head_build("head_second")
 		"head_skull":return _supply_stand(42,52)
 		"head_arms":return _supply_stand(22,42)
@@ -1979,7 +1982,12 @@ func _supply_stand(first: int, end: int) -> String:
 	for page in game.runtime.definition("head_frame").manual.slice(first,end):
 		for objective in page.objectives:
 			if objective.op=="fit":
-				_fill("head_frame",objective.slots)
+				var sid: String = objective.slots[0]
+				var child: String = game.model.slot_definition("head_frame",sid).get("assembly","")
+				if child.is_empty():_fill("head_frame",objective.slots)
+				else:
+					var error := _mount_cylinder(child,"head_frame",sid)
+					if not error.is_empty():return error
 			elif not drive.made.has(objective.command):
 				if drive.pending()!=objective.command:return "Finish "+page.title
 				drive.work("head_frame",objective.command)

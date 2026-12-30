@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://oc3cpq1qggxi"
-path="res://.godot/imported/drawer.glb-e05097eb96e9ca0a21af3b2a9d23a041.scn"
+uid="uid://rsj1pgiwvkp1"
+path="res://.godot/imported/bridge.glb-cc27e357276cf6d636d3a397afbe0fb3.scn"
 
 [deps]
 
-source_file="res://assets/head/rest/drawer.glb"
-dest_files=["res://.godot/imported/drawer.glb-e05097eb96e9ca0a21af3b2a9d23a041.scn"]
+source_file="res://assets/head/bridge.glb"
+dest_files=["res://.godot/imported/bridge.glb-cc27e357276cf6d636d3a397afbe0fb3.scn"]
 
 [params]
 

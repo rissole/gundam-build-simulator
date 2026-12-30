@@ -644,6 +644,13 @@
       "you_do": "Build and test the second camera."
     },
     {
+      "id": "head_bridge",
+      "title": "Sensor bridge",
+      "group": "head",
+      "modules": ["head"],
+      "you_do": "Fit the eyes and finder, then slide the bridge home."
+    },
+    {
       "id": "arm_finger",
       "title": "Robot finger",
       "group": "arms",

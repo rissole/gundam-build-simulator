@@ -9,7 +9,7 @@ const Content = preload("res://scripts/workshop_content.gd")
 const SEAT = .0005
 # The faceplate pin and lid stud have meshes here, but are stocked on later pages.
 const TRIAL_PARTS = ["HD-303__HD_face_1_002", "HD-208__HD_bowl_1_001"]
-const HEAD_SOURCES = 85+291+37+42+60+152+96+139+40+2
+const HEAD_SOURCES = 85+291+37+42+60+152+96+139+127+40+2
 
 func _initialize() -> void:call_deferred("run")
 

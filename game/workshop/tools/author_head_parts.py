@@ -28,7 +28,7 @@ STOCK = {("camera", page) for page in "foot table worm saddle lens leaves iris i
 STOCK.update(("range", page) for page in "foot hinge catch mast sender receiver aim prism house window join".split())
 with (ROOT/"design/head/parts/build.csv").open() as stream:
     for row in csv.DictReader(stream):
-        if int(row["step"]) <= 22 or 39 <= int(row["step"]) <= 58 or 70 <= int(row["step"]) <= 85:
+        if int(row["step"]) <= 22 or 39 <= int(row["step"]) <= 58 or 70 <= int(row["step"]) <= 98:
             STOCK.add((row["file"], row["page"]))
 from author_core_parts import godot, text, to_quaternion
 from glb_io import read, refinish, subset
@@ -224,7 +224,7 @@ def author():
     rest.update(gear={}, stand=[], parked=[], motions=motions)
     stock.update(stand=[], drawer_cards=True, items=[], floor=[], motions={key: motions[key] for key in ("camera_1", "camera_2", "finder")})
     # The chest and boosters reserve these numbers but have no live drawer yet.
-    for number in ("L-06020", "L-06016", "L-06012",
+    for number in ("L-06020", "L-06016", "L-06012", "H-06010",
                    "R-16", "H-10100", "C-12030", "W-08", "L-08020", "H-06012", "L-08040"):
         existing.pop(number, None)
     nodes = defaultdict(set)
@@ -270,6 +270,9 @@ def author():
                     if number in ("HD-578-R", "HD-578-L") or (
                             sub in ("guards", "bowl") and rec["carry"] in ("hoist", "two-hand")):
                         item["location"] = "support:head_" + number[3:].lower().replace("-", "_")
+                    # Flat parts wider than the aisle drawers use the indexed bench supply.
+                    if sub == "bridge" and number in ("HD-701", "HD-702", "HD-703", "HD-705", "HD-723"):
+                        item["location"] = "support:head_" + number[3:] + "_" + uid[-3:]
                     stock["items"].append(item)
                 way = [flat(godot(q.turn(w))) for w in p.way[:-1]]
                 if way:
