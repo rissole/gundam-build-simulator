@@ -32,8 +32,9 @@ const KNOWN_HIP := ["core pickup","backpack_store seat","head_right pickup",
 ## stage's. The right shin's pickup platform hangs over the left spar's rack,
 ## and the left spar has left it by then (crane_ride_right_leg_test). The right
 ## arm's hangs over the right foot's stand, whose foot is on its leg by then
-## (crane_ride_arm_store_test).
-const OWN_STAGE := ["right_shin","right_arm_store"]
+## (crane_ride_arm_store_test). The engine cart's platform lands where the right
+## upper-leg beam lies until the right leg is built (flange_ride_test).
+const OWN_STAGE := ["right_shin","right_arm_store","flange_1"]
 
 ## Trips whose way down meets something in this world -> why it may, judged
 ## 2026-12-26 in the stage that makes the trip, drawn triangles against drawn
@@ -52,6 +53,7 @@ const WAY_OPEN := {
 	"left_arm":"the gantry stands in the way here; clear where it flies",
 	"right_arm":"the gantry stands in the way here; clear where it flies",
 	"front_plate":"the lower gantry is shut here; its page opens it (leg_armour_gantry_test)",
+	"flange_1":"the right upper-leg beam lies where its platform lands here; clear where it flies (flange_ride_test)",
 	"chest_store":JAWS,"backpack_store":JAWS,"head_baseplate_to_fixture":JAWS,
 	"head_left_to_fixture":JAWS,"head_right_to_fixture":JAWS,"head_top_to_fixture":JAWS,
 }

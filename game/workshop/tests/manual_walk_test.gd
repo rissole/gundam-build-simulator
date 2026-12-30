@@ -68,7 +68,7 @@ func perform(owner: String, objective: Dictionary, crane: WalkMachine) -> void:
 	# Bench controls prove each stop against its own build. Their unmatched
 	# effect ("unproven") must never enter the state reported by the walker:
 	# that would let the first pull tick both stands' untaken level stops.
-	var benches := {"chamber_build":"chambers","chamber_valve":"valves","mount_latch":"mounts","ring_catch":"rings","pump_drive":"pumps","band_handle":"bands","engine_crank":"engines","chamber_frames":"loads"}
+	var benches := {"chamber_build":"chambers","chamber_valve":"valves","mount_latch":"mounts","ring_catch":"rings","pump_drive":"pumps","band_handle":"bands","engine_crank":"engines","chamber_frames":"loads","engine_head":"loads","fuel_plug":"plugs","axle_nut":"axles"}
 	if machine_id=="core_controls":
 		walker.real.made[owner+":"+objective.completed_by.turned]=true
 		walker.state=walker.real.manual_state()
@@ -129,9 +129,16 @@ func run() -> void:
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("chamber"):chambers.real.chambers[owner]={"made":{},"drawn":{},"spec":game.runtime.definition(owner).chamber}
 	machine(preload("res://tests/kit/manual_frames.gd"),"chamber_frames").real.setup(game)
+	machine(preload("res://tests/kit/manual_frames.gd"),"engine_head").real.setup_head(game)
 	var valve := machine(preload("res://scripts/chamber_valve.gd"),"chamber_valve")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("valve"):valve.real.valves[owner]={"made":{}}
+	var plug := machine(preload("res://scripts/fuel_plug.gd"),"fuel_plug")
+	for owner in game.model.assemblies:
+		if game.runtime.definition(owner).has("plug"):plug.real.plugs[owner]={"made":{}}
+	var nut := machine(preload("res://scripts/axle_nut.gd"),"axle_nut")
+	for owner in game.model.assemblies:
+		if game.runtime.definition(owner).has("axle"):nut.real.axles[owner]={"made":{}}
 	var pump := machine(preload("res://scripts/pump_drive.gd"),"pump_drive")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("pump"):pump.real.pumps[owner]={"made":{}}

@@ -9,7 +9,7 @@ extends "res://scripts/equipment.gd"
 ## sling and the arm: where its bin shows it (part_storage.gd "ShelfPart") is `waiting`.
 const RigKit = preload("res://scripts/rig_kit.gd")
 const RigTarget = preload("res://scripts/rig_target.gd")
-const Turning = preload("res://scripts/chamber_build.gd")
+const WayArrows = preload("res://scripts/way_arrows.gd")
 const RigSounds = preload("res://scripts/rig_sounds.gd")
 const Hold = preload("res://scripts/equipment_button.gd")
 const Names = preload("res://scripts/player_names.gd")
@@ -203,7 +203,7 @@ func setup(workshop: Node3D, layout: Node) -> void:
 	_pin = RigKit.add(self,"lift_pin","Pin");_pin.top_level = true;_pin.name = "Pin"
 	_ways = RigTarget.new(game.runtime);_ways.name = "KnobWay";_ways.top_level = true;_ways.material.render_priority = 11
 	_ways.material.set_shader_parameter("dim_alpha",.95);_ways.material.set_shader_parameter("bright_alpha",1.0);add_child(_ways)
-	_head = Turning.arrowhead();add_child(_head)
+	_head = WayArrows.arrowhead();add_child(_head)
 	_mark = Node3D.new();_mark.name = "Landing";add_child(_mark);_mark.top_level = true
 	for i in 4:
 		var strip := MeshInstance3D.new();strip.mesh = BoxMesh.new();strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;_mark.add_child(strip)

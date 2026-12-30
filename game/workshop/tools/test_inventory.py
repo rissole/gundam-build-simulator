@@ -316,6 +316,7 @@ ROUTINE = (
     'test_pump_parts',
     'test_chamber_parts',
     'test_leg_engine_parts',
+    'test_thrust_parts',
     'test_core_parts',
     'test_foot_sources',  # FA-02 identity contract, part frames and placeholders (fa02-identity-switch-plan.md §8).
     'test_play_command',
@@ -364,8 +365,14 @@ ROUTINE = (
     'chamber_valve_test',  # The first chamber's main valve: its disc screwed in at the bed and swung open by hand, half way over a load, then the valve on the fuel elbow with staple and actuator.
     'chamber_turnover_test',  # The first chamber turned over by crane and its rings after it, with the rider's keys and the platform's held button; not turned, neither lands.
     'chamber_rings_on_test',  # The chamber rings turned level with R for the crane, and their sixteen screws from the floor, the hidden ones crouched.
+    'floor_way_test',  # A hole hidden from one side of the low bed: the arrow leads round over the floor to where it shows.
     'chamber_swap_built_test',  # The second chamber built by hand up to its valve, and swapped for the finished one on the page that turns it over.
     'chamber_finished_test',  # The second chamber's stage as it loads: its Swap lit and arrowed to, then pressed.
+    'axle_build_test',  # The first engine's first axle by real input: the nut spun down, half way over a load, its screws after it.
+    'axle_swap_test',  # The service bed out of its well round a player who stands on it, the axle block's empty place, the second axle by the Swap.
+    'flange_ride_test',  # The thrust frame's joint flange by crane from the plate rack onto the engine cart; two pins hold it there.
+    'frame_build_test',  # The fuel plug, its spring ring, the power plug and the air way into the flange by hand, from the floor round the cart.
+    'fuel_plug_test',  # The first engine's fuel plug: its spring holds the rest up until the seat ring is screwed down, half way over a load; the valve pressed and let go.
     'chamber_injector_test',  # The first chamber's air swirler, injectors and igniters by hand; the bare swirler and the early plate refused.
     'pump_carry_test',
     'pump_wheel_test',
@@ -482,8 +489,14 @@ STAGED = {
     'chamber_valve_test': 'booster_valve',
     'chamber_turnover_test': 'booster_turnover',
     'chamber_rings_on_test': 'booster_over',
+    'floor_way_test': 'booster_over',
     'chamber_swap_built_test': 'booster_valved',
     'chamber_finished_test': 'booster_chamber_second',
+    'axle_build_test': 'booster_axles',
+    'axle_swap_test': 'booster_axles',
+    'fuel_plug_test': 'booster_axles',
+    'flange_ride_test': 'booster_frame',
+    'frame_build_test': 'booster_flange',
     'chamber_ride_test': 'booster_rings',
     'chamber_wedge_test': 'booster_rings',
     'chamber_second_test': 'booster_rings',
@@ -850,6 +863,8 @@ CUE_WALKS = {
     'cue_booster_chamber_second_1': 'booster_chamber_second:1:10',
     'cue_booster_chamber_second_2': 'booster_chamber_second:11:17',
     'cue_booster_chamber_second_3': 'booster_chamber_second:18:9999:booster_valved',
+    'cue_booster_axles': 'booster_axles',
+    'cue_booster_frame': 'booster_frame',
     'cue_booster_bands': 'booster_bands',
     'cue_booster_pumps_1': 'booster_pumps:1:7',
     'cue_booster_pumps_2': 'booster_pumps:8:14',

@@ -87,4 +87,6 @@ func empty_hook_error() -> String:return ""
 ## it can be turned where it is.
 func turning_target() -> Variant:return null
 func turn_ready() -> bool:return false
+## Whether the manual's `row` asks for the crane up off what its trip `task` put down, and still does.
+func wants_raised(_row: Dictionary, _task: String, _id: String) -> bool:return false
 ## request/action_error and capture/validate/apply inherit equipment's safe defaults.
