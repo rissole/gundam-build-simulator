@@ -3,17 +3,19 @@ from itertools import groupby
 from chest_mounts import fit, bare
 
 WHEELS, FLOOR = "cockpit_wheels", "cockpit_floor"
-TRACK, EARS = "cockpit_frame", "cockpit_ears"
+TRACK = "cockpit_frame"
+EARS = ("ear_1", "ear_2")
 # Each rim goes straight from C to its own drive, leaving C free again.
 STANDS = {
     "drive_1": ("First drive", "prep7", [0, 0, -90]),
     "rim_1": ("First drive wheel", "prep3", [0, 0, 90]),
-    "drive_2": ("Second drive", "prep8", [0, 0, 90]),
-    "rim_2": ("Second drive wheel", "prep3", [0, 0, -90]),
+    "drive_2": ("Second drive", "prep8", [0, 0, -90]),
+    "rim_2": ("Second drive wheel", "prep3", [0, 0, 90]),
     "plain_1": ("First plain wheel", "prep9", [0, 0, 90]),
     "plain_2": ("Second plain wheel", "prep10", [0, 0, -90]),
     TRACK: ("Cockpit floor", "floor_track", [0, 0, 0]),
-    EARS: ("Cockpit ears", "bench_2_span", [0, 0, 180]),
+    "ear_1": ("First ear", "bench_2_span", [0, 90, 180]),
+    "ear_2": ("Second ear", "bench_1_span", [0, 90, 180]),
 }
 
 
@@ -40,11 +42,11 @@ def build(chest, chapters, builds, used):
         name, station, rotation = STANDS[owner]
         if owner not in definitions:
             root = lots[0][0]
-            position = [.81, 0, 0] if owner == EARS else [0, 0, 0]
+            position = [0, 0, 0]
             definitions[owner] = dict(title=name, carry_class="two_hand", interaction="components",
                 root_slot=root, frame_source=root, work_locations=["station"], only_station=station,
-                station_hold=dict(rotation_degrees=rotation, position=position), bench_span=owner == EARS,
-                handling=dict(distance=1.1 if owner == EARS else .8), slots={}, manual=[],
+                station_hold=dict(rotation_degrees=rotation, position=position), bench_span=owner in EARS,
+                handling=dict(distance=1.1 if owner in EARS else .8), slots={}, manual=[],
                 milestones={"ready": []}, cockpit_actions={}, cockpit_gates={})
             builds.append(dict(id=owner, definition=owner, label=name, base=root, home=[0]*3,
                                home_rotation_degrees=[0]*3, home_shelf=True, home_forward=0))
@@ -80,7 +82,7 @@ def build(chest, chapters, builds, used):
                     if uid == d["root_slot"]:
                         continue
                     x, y, _ = source["position"]
-                    if owner in (TRACK, EARS):
+                    if owner == TRACK or owner in EARS:
                         spec["target_offset"] = offset(source, 1, max(0, 12.68-y))
                     else:
                         sign = 1 if owner.endswith("1") else -1
