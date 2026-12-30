@@ -6712,3 +6712,12 @@ Load **Wrist** (`./play.command -- --stage=arm_wrist`). Chapter **Wrist** starts
 - [ ] STEP 16 OF 19 · Neck. Is the change from lowering to sliding clear?
 
 New [picker title and summary](../../game/workshop/assets/build-stages.json), 19 [titles and goals](../../game/workshop/assets/manual-chapters.json), part names from the ledger and actions Take, Grip, Hook, Plug, Slide, Torque, Fit, Press, Tap, Tighten, Key, Turn, Index, Lower, Pull and Crimp. Obstructions use Path blocked.
+
+## AL8 · Wrist ball
+
+Load **Wrist ball** (`./play.command -- --stage=arm_ball`). Chapter **Wrist ball** opens at STEP 1 OF 8 · Wrist ball.
+
+- [ ] STEP 4 OF 8 · Socket screws. Can you see the sideways entry above the flange?
+- [ ] STEP 8 OF 8 · Free movement. Does the flange follow your hand when you rock diagonally?
+
+New [picker title and summary](../../game/workshop/assets/build-stages.json), eight [titles and goals](../../game/workshop/assets/manual-chapters.json), ledger part names and actions Hook, Lower, Take, Clamp, Wind, Torque, Slide, Grip and Rock. The crane uses Path blocked.

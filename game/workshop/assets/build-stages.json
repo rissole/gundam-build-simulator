@@ -327,6 +327,14 @@
       "you_do": "Turn the vane by hand and fit the neck."
     },
     {
+      "id": "arm_ball",
+      "title": "Wrist ball",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Close the socket and rock the hand flange."
+    },
+    {
       "id": "arm_mast",
       "title": "Arm mast",
       "group": "arms",

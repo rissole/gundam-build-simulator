@@ -18,7 +18,8 @@ const Rams = preload("res://scripts/arm_rams.gd")
 const Oil = preload("res://scripts/arm_oil.gd")
 const Tray = preload("res://scripts/arm_tray.gd")
 const BENCHES = {"arm_tray":Tray,"arm_cooler":preload("res://scripts/arm_cooler.gd"),
-	"arm_wrist":preload("res://scripts/arm_wrist.gd")}
+	"arm_wrist":preload("res://scripts/arm_wrist.gd"),
+	"arm_ball":preload("res://scripts/arm_ball.gd")}
 
 func start_joint(rams := false, bench := "") -> void:
 	start_ring()
@@ -394,6 +395,7 @@ static func valid(state: Variant) -> bool:
 	if state.has("motor") and (not state.has("bone") or state.swap!=2 or not Motor.valid(state.motor)):return false
 	if state.has("job"):
 		if state.job is Dictionary and state.job.has("oil"):
+			if state.job.oil=="arm_ball":return BENCHES.arm_ball.valid_ball(state)
 			return BENCHES.has(state.job.oil) and Oil.oil_valid(state,BENCHES[state.job.oil].END)
 		if state.job is Dictionary and state.job.has("rams"):return Rams.rams_valid(state)
 		if state.job is Dictionary and state.job.has("joint"):return Joint.joint_valid(state)

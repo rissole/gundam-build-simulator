@@ -86,7 +86,7 @@ func jack_pose() -> void:
 	line.scale.y = line.position.y-hook.position.y-.55
 
 func path_blocked() -> bool:
-	if not held or not supported(current()):return false
+	if not held or tool() or not supported(current()):return false
 	var feet: Vector3 = mast.game.player.global_position
 	var sweep: AABB = dock*current().box
 	sweep = sweep.merge(Transform3D(Basis.IDENTITY,pick)*hook.get_aabb())

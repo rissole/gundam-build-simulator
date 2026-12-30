@@ -121,6 +121,11 @@
   {"id": "arm-wrist-forks", "title": "Indexed spider", "stage": "arm_wrist", "job": {"step": 20}, "eye": [23.64, 1.63, -2.14], "look": [23.29, 1.2, -3.17], "fov": 47},
   {"id": "arm-wrist-tube", "title": "Neck on the crane", "stage": "arm_wrist", "job": {"step": 20, "held": true, "stroke": 0.36}, "eye": [24.46, 1.63, -1.67], "look": [23.29, 1.55, -2.14], "fov": 56},
   {"id": "arm-wrist-lead", "title": "Hand lead in the bore", "stage": "arm_wrist", "job": {"step": 24}, "eye": [23.48, 1.63, -1.06], "look": [23.29, 1.2, -2.04], "fov": 38},
+  {"id": "arm-ball-block", "title": "Ball over the cradle", "stage": "arm_ball", "job": {"step": 0, "held": true, "stroke": 0.44}, "eye": [24.22, 1.63, -1.44], "look": [23.29, 1.2, -1.91], "fov": 46},
+  {"id": "arm-ball-seam", "title": "Closed socket", "stage": "arm_ball", "job": {"step": 3}, "eye": [24.22, 1.63, -1.44], "look": [23.29, 1.2, -1.91], "fov": 46},
+  {"id": "arm-ball-keys", "title": "Guide key shoulders", "stage": "arm_ball", "job": {"step": 5}, "eye": [24.22, 1.63, -1.44], "look": [23.29, 1.2, -1.91], "fov": 46},
+  {"id": "arm-ball-feet", "title": "Both feet fitted", "stage": "arm_ball", "job": {"step": 9}, "eye": [22.52, 1.63, -1.03], "look": [23.29, 1.2, -1.91], "fov": 46},
+  {"id": "arm-ball-rock", "title": "Flange at full tilt", "stage": "arm_ball", "job": {"step": 12, "held": true, "stroke": 0.2, "tilt": [1.0, 0.0]}, "eye": [22.52, 1.63, -1.03], "look": [23.29, 1.2, -1.91], "fov": 46},
   {
    "id": "arm-mast",
    "title": "Empty mast from the west aisle",

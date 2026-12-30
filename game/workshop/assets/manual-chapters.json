@@ -263,6 +263,15 @@
     {"cues": ["wrist.17"], "title": "Neck flange", "goal": "Torque the eight neck screws in opposite pairs.", "figure": false},
     {"cues": ["wrist.18"], "title": "Hand lead", "goal": "Pull the hand lead through the neck.", "figure": false},
     {"cues": ["splice"], "title": "Hand splice", "goal": "Close the splice on the hand lead.", "figure": false}
+  ]}, "arm_ball": {"title": "Wrist ball", "pages": [
+    {"cues": ["wrist.19"], "title": "Wrist ball", "goal": "Lower the ball and feed the hand lead through the bore.", "figure": false},
+    {"cues": ["wrist.20"], "title": "Split socket", "goal": "Close the socket halves around the ball.", "figure": false},
+    {"cues": ["wrist.21"], "title": "Guide keys", "goal": "Turn both guide keys into the slots.", "figure": false},
+    {"cues": ["wrist.22"], "title": "Socket screws", "goal": "Slide the screws sideways over the flange and tighten with the angle wrench.", "figure": false},
+    {"cues": ["wrist.23"], "title": "Ram feet", "goal": "Slide both ram feet onto the flange.", "figure": false},
+    {"cues": ["wrist.24"], "title": "Foot screws", "goal": "Tighten four screws on each foot.", "figure": false},
+    {"cues": ["wrist.25"], "title": "Ball pins", "goal": "Turn both ball pins into the angled seats.", "figure": false},
+    {"cues": ["wrist.26"], "title": "Free movement", "goal": "Rock the flange to both sides, up and down, then centre the flange.", "figure": false}
   ]}, "arm_mast": {"title": "Arm mast", "pages": [
     {"cues": ["dock"], "title": "Upper bone", "goal": "Push the loaded cart to the mast.", "figure": false},
     {"cues": ["jaws"], "title": "Shoulder ball", "goal": "Pull the jaw handle down to lock the ball.", "figure": false},
