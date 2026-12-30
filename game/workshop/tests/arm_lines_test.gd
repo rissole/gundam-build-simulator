@@ -56,6 +56,46 @@ func operate() -> bool:
 		expect(mast.cart.docked() and mast.cart.locked and mast.cart.bar.rotation.x< -1.34,"deck locked and grip folded")
 	return j.step==n+1
 
+func thread_line() -> bool:
+	var j = mast.job
+	var n: int = j.step
+	var label: String = j.current().name
+	expect(mast.guide.cue in game.manual_progress.tracked().definition.cues,label+" tracked")
+	expect(not mast.guide.lit.is_empty(),label+" lit")
+	await position_for_fit()
+	if not await press(mast,"fit",label):return false
+	for k in range(-1,5):
+		if k==2:
+			await position_for_fit()
+			await refused(mast,"groove","Wrong groove",label+" neighbouring shoe",true)
+		expect(j.held and j.section()==k and mast.guide.goal.visible,label+" next seat "+str(k))
+		await position_for_fit()
+		if not await approach(mast,"fit",label):return false
+		await frames(2,false)
+		expect(mast.guide.arrows.visible,label+" direction")
+		driver.key(KEY_E)
+		await frames(2)
+		var before: float = j.stroke
+		motion(-j.direction()*30)
+		await frames(2)
+		expect(j.stroke==before,label+" stays on previous groove")
+		if k==2 or (k==-1 and n==36):
+			motion(j.direction()*10)
+			await frames(2)
+			expect(j.stroke>before and j.section()==k,label+" partial")
+			await let_go()
+			if k==-1:await refused(mast,"short_cut","Too short","cutter before mark",true)
+			await reload_mast(label)
+			j = mast.job
+			if not await approach(mast,"fit",label):return false
+			driver.key(KEY_E)
+			await frames(2)
+		motion(j.direction()*185)
+		await let_go()
+		await frames(2)
+	expect(j.step==n+1,label+" home")
+	return j.step==n+1
+
 func section(first: int, end: int, stage := "arm_lines") -> void:
 	await prepare(first,stage)
 	while mast.job.step<end:
@@ -67,9 +107,11 @@ func section(first: int, end: int, stage := "arm_lines") -> void:
 			await reload_mast("deck crossing")
 			await roll_cart(KEY_W,mast.cart.END)
 			if mast.job.driving():break
+		elif stage=="arm_lines" and j.step in [36,37,38]:
+			if not await thread_line():break
 		elif j.direct():
 			if not await operate():break
-		elif not await fit(j.step in [0,4,11,28,36,37,38,41]):break
+		elif not await fit(j.step in [0,4,11,28,41]):break
 	expect(mast.job.step==end,stage+" reached "+str(end))
 	game.save.delete(game.save.path)
 	finish(stage.to_upper()+"_"+str(first))

@@ -19,6 +19,8 @@ var opening := 0.0
 var supply: MeshInstance3D
 var jaws := []
 var sleeve := []
+var preview := MeshInstance3D.new()
+var blade: MeshInstance3D
 const CUT = .08
 const BENDS = [[124,170,236,368,480],[134,179,255,391,480],[133,178,243,380,480]]
 
@@ -55,6 +57,13 @@ func setup(owner_mast: Node) -> void:
 	top_level = true
 	global_transform = Transform3D.IDENTITY
 	add_child(nozzle)
+	add_child(preview)
+	preview.hide()
+	var cutter := Shape.new()
+	cutter.box(Transform3D.IDENTITY,Vector3(.012,.058,.061),"steel")
+	cutter.rod(Vector3.UP*.029,Vector3.UP*.125,.014,"ochre")
+	blade = cutter.commit(self,"LineCutter")
+	blade.hide()
 	add_child(arm)
 	arm.load_arm(mast)
 	arm.step = Rams.LAST
@@ -233,6 +242,7 @@ func jack_pose() -> void:
 	mast.build._jog(Vector3(19.35,2.19,-2.75))
 
 func refresh() -> void:
+	blade.hide()
 	opening = stroke
 	reason = ""
 	angle = -1
@@ -243,6 +253,7 @@ func refresh() -> void:
 			if r.order>=step:r.mesh.mesh = hoses.full[i] if held and r.order==step else hoses.coils[i]
 	if not direct() or driving():
 		super.refresh()
+		if drawing():draw_cue()
 		return
 	for item in guide.lit:item.material_overlay = null
 	guide.lit.clear()
@@ -259,6 +270,48 @@ func refresh() -> void:
 	mast.game.manual_progress.mark_dirty()
 	Hold.set_hold_handler(nozzle,operate.bind(step))
 
+func drawing() -> bool:return not shells and held and step in [36,37,38]
+
+func section() -> int:
+	if stroke<CUT:return -1
+	return mini(4,floori(5*(stroke-CUT)/(1-CUT)+.00001))
+
+func draw_cue() -> void:
+	var r := current()
+	var i: int = r.index-42
+	var k := section()
+	var target := seated(r)
+	if k<0:
+		preview.mesh = hoses.coils[i]
+		target = stock(r)
+	else:
+		var path := hoses.path(i,0)
+		var start: int = 0 if k==0 else BENDS[i][k-1]
+		preview.mesh = hoses.body(path.slice(start,BENDS[i][k]+1),i)
+	preview.show()
+	guide.goal.show_parts([{"node":preview,"pose":target}],book()+str(step)+"/"+str(k))
+	preview.hide()
+	Hold.set_hold_handler(guide.goal,_hold)
+
+func controls() -> Array[Dictionary]:
+	var entries := super.controls()
+	if not drawing():return entries
+	var k := section()
+	if k==-1 and stroke>0:
+		entries.append(mast.control_entry(blade,"short_cut","Cutter",.04,
+			{"point":blade.global_position+Vector3.UP*.09,"verb":"Cut","outline":true,
+			"allowed":[mast.build.rack],"allow_body_hit":true}))
+	elif k in [2,3]:
+		var i: int = current().index-42
+		for other in 3:
+			if other==i:continue
+			var shoe: Dictionary = rows[[[11,14],[17,20],[23,25]][other][k-2]]
+			var tip := vec(hoses.samples[0].paths[other][BENDS[other][k]])
+			entries.append(mast.control_entry(shoe.mesh,"groove",shoe.name,.025,
+				{"point":seated(shoe)*tip,"verb":"Draw","outline":true,
+				"allowed":entries[0].allowed,"allow_body_hit":true}))
+	return entries
+
 func entry() -> Dictionary:
 	if direct():
 		var op: Dictionary = ops[step]
@@ -273,13 +326,16 @@ func entry() -> Dictionary:
 	if not held:e.point = stock(current())*current().mesh.get_aabb().get_center()
 	elif not shells and current().index>=42:
 		var i: int = current().index-42
-		var path := hoses.path(i,0)
+		var path: Array = hoses.samples[0].paths[i]
 		if i<3 and stroke<CUT:
 			e.verb = "Cut"
 			e.point = stock(current())*current().mesh.get_aabb().get_center()
 		else:
-			var j := mini(4,floori(5*(stroke-CUT)/(1-CUT)))
-			e.point = seated(current())*path[BENDS[i][j] if i<3 else 8]
+			var j := section()
+			var tip := 8
+			if i<3:
+				tip = BENDS[i][j] if j>0 else (31 if i==0 else 24)
+			e.point = seated(current())*vec(path[tip])
 	return e
 
 func point(marker: Node) -> void:
@@ -352,6 +408,13 @@ func drag(action_name: String, mouse: Vector2, reset := false) -> void:
 	if reset or not dragging:return
 	if supported(current()):
 		opening = clampf(opening+mouse.dot(direction())/530.0,stroke,1)
+	elif drawing():
+		if mouse.dot(direction())<=0:return
+		var k := section()
+		super(action_name,mouse,reset)
+		if drawing() and section()!=k:
+			mast.game.desktop_input.release_control()
+			draw_cue()
 	else:super(action_name,mouse,reset)
 
 func direction() -> Vector2:
@@ -361,11 +424,11 @@ func direction() -> Vector2:
 	if not shells and current().index>=42:
 		if current().index>=45:return Vector2.UP
 		if stroke<CUT:return Vector2.RIGHT
-		return [Vector2.DOWN,Vector2.DOWN,Vector2.RIGHT,Vector2.LEFT,Vector2.RIGHT][mini(4,floori(5*(stroke-CUT)/(1-CUT)+.00001))]
+		return [Vector2.DOWN,Vector2.DOWN,Vector2.RIGHT,Vector2.LEFT,Vector2.RIGHT][section()]
 	return super.direction()
 
 func stop() -> float:
-	if not shells and current().index in [42,43,44]:
+	if drawing():
 		for k in 5:
 			var mark := CUT+(1-CUT)*k/5.0
 			if stroke+.000001<mark:return mark
@@ -381,7 +444,13 @@ func follow() -> void:
 			if stroke<CUT:
 				r.mesh.mesh = hoses.coils[i]
 				r.mesh.global_transform = stock(r)
+				blade.show()
+				var mark := float([4.572,4.517,4.559][i])
+				var pitch := .045 if i==0 else .029
+				var a := TAU*4*mark/4.65
+				blade.global_position = r.mesh.global_transform*Vector3(.185*cos(a),pitch*(a/TAU-2)+.075-.045*stroke/CUT,.185*sin(a))
 				return
+			blade.hide()
 			var u := 5*(stroke-CUT)/(1-CUT)
 			var k := mini(4,floori(u))
 			var last := roundi(lerpf(0 if k==0 else BENDS[i][k-1],BENDS[i][k],u-k))

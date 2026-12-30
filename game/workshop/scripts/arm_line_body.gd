@@ -37,19 +37,43 @@ func travel(i: int, angle: float) -> float:
 static func body(points: PackedVector3Array, i: int) -> ArrayMesh:
 	var radii := [.020,.012,.012,.011,.011,.011,.011]
 	var colour := Color(["191f25","526379","343941","20292f","20292f","20292f","20292f"][i],.8)
+	var swept := points.duplicate()
+	# The moulded plugs enter straight. Keep the first ring of the free
+	# bend outside each socket even on the short return from the barrel.
+	var fitted := points.size()==481 or (i>=3 and points.size()==9)
+	if fitted and i>=3:
+		swept.insert(1,points[0].move_toward(points[1],.014))
+		swept.insert(swept.size()-1,points[-1].move_toward(points[-2],.014))
 	var vertices := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var indices := PackedInt32Array()
 	var colours := PackedColorArray()
 	var u := Vector3.ZERO
-	for j in points.size():
-		var axis := (points[mini(j+1,points.size()-1)]-points[maxi(j-1,0)]).normalized()
+	for j in swept.size():
+		var axis := (swept[mini(j+1,swept.size()-1)]-swept[maxi(j-1,0)]).normalized()
+		var radius: float = radii[i]
+		var centre := swept[j]
+		if fitted:
+			# Nominal dimensions outside the seats. The elastomer beds
+			# against polygonal bore flats and the crown of each shoe.
+			var back := swept.size()-1-j
+			if i>=3:
+				if j<=1 or back<=1:radius = .0106
+			elif i==0:
+				if j<38 or back<31:radius = .0195
+			elif j<4 or back<4:radius = .0116
+			elif (centre.y< -3.40 and centre.y> -3.86 and absf(centre.z-(.495 if i==1 else .548))<.001):
+				radius = .01155
+			# A small end chamfer leaves the jacket short of the bottom
+			# face. Keep the design stations at the stop for insertion.
+			if j==0:centre += axis*.0002
+			if back==0:centre -= axis*.0002
 		if j==0:u = axis.cross(Vector3.RIGHT if absf(axis.x)<.9 else Vector3.UP)
 		u = (u-axis*u.dot(axis)).normalized()
 		var v := axis.cross(u)
 		for k in 10:
 			var n := u*cos(TAU*k/10)+v*sin(TAU*k/10)
-			vertices.append(points[j]+n*float(radii[i]))
+			vertices.append(centre+n*radius)
 			normals.append(n)
 			colours.append(colour)
 			if j:

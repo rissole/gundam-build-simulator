@@ -171,6 +171,8 @@ func controls() -> Array[Dictionary]:
 
 func action_error(action: String) -> String:
 	if game.paused:return Refusal.PAUSED
+	if action=="groove":return "Wrong groove"
+	if action=="short_cut":return "Too short"
 	if action=="fit" and job is Rams and job.blocked:return "Path blocked"
 	if action=="swap:ram":return game.hands.error() if job!=null and job.book()=="arm_rams" and job.offer() else "Hands full"
 	if action=="swap:motor":return game.hands.error() if motor!=null and motor.offer() else "Fit the block"
