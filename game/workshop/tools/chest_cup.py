@@ -79,6 +79,7 @@ def build(chest, steps, trip):
 
 
 ROOT_GOALS = {
+    "lid": "Fit the fourth wall and tighten all four screws.",
     "hublead": "Plug the hub motor lead into the junction box and motor.",
     "cable": "Thread the arm cable through the shaft and screw the junction box to the plate.",
     "boxbolts": "Drive two screws from below the turning plate and two through the lid.",

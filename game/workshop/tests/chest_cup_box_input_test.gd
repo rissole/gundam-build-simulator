@@ -21,7 +21,7 @@ func root_page(number: int) -> void:
 
 func aim(label: String, point: Vector3, feet: Vector3) -> void:
 	await super(label,point,feet)
-	if label.ends_with("CH098") or label.ends_with("CH099"):
+	if label.ends_with("CH098") or label.ends_with("CH099") or label.ends_with("CH102") or label.ends_with("CH103"):
 		if not game.crouched:
 			driver.tap(KEY_C)
 			await frames(20)
