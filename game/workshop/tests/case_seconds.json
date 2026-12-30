@@ -237,6 +237,7 @@
  "cockpit_brake_input_test": 40,
  "cockpit_drive_input_test": 40,
  "cockpit_roll_input_test": 40,
+ "cockpit_stud_input_test": 40,
  "coil_bench_room_input_test": 32.9,
  "coil_cap_input_test": 43.0,
  "coil_leads_input_test": 36.7,

@@ -1,6 +1,7 @@
 ROUTINE = (
     'cockpit_brake_input_test',
     'cockpit_roll_input_test',
+    'cockpit_stud_input_test',
     'cockpit_drive_input_test',
     'chest_cup_box_input_test',
     'chest_cup_bolts_input_test',
@@ -130,6 +131,7 @@ ROUTINE_FRAME = (
 STAGED = {
     'cockpit_brake_input_test': 'cockpit_wheels',
     'cockpit_roll_input_test': 'cockpit_floor',
+    'cockpit_stud_input_test': 'cockpit_floor',
     'cockpit_drive_input_test': 'cockpit_wheels',
     'chest_cup_box_input_test': 'chest_cup',
     'chest_cup_bolts_input_test': 'chest_cup',

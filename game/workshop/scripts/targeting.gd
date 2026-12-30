@@ -232,6 +232,9 @@ func update_target() -> void:
 			# A place that answers for the hole aimed at counts as that hole.
 			var stands_in: bool = i == chosen and chosen != meant
 			if not on_work.is_empty() and candidate.get("discovery_only",false) and not stands_in:continue
+			# A selected stack can fit the next hole only after this control.
+			# Keep a usable connection and an aimed, unlit hole's refusal intact.
+			if i == chosen and not snap_candidate_valid(candidate,_valid_memo) and _required_control(scored,candidate.owner):continue
 			if control_ready and not candidate.get("compatible",true):continue
 			if control_aimed and candidate.type == "component" and (stands_in or not snap_candidate_valid(candidate,_valid_memo)):continue
 		if precise_snap and candidate.get("discovery_only",false):continue
@@ -284,6 +287,16 @@ func _later_step(place: Dictionary) -> bool:
 func _still_goes_on(build: String) -> bool:
 	var slots: Dictionary = game.model.assemblies[build].slots
 	return slots.keys().any(func(sid):return str(slots[sid]).is_empty() and game.model.slot_definition(build,sid).get("accepts","") == game.selected_kind)
+
+func _required_control(scored: Array[Dictionary], build: String) -> bool:
+	var guide = game.get("manual_control_guidance")
+	if not is_instance_valid(guide):return false
+	for entry in scored:
+		var control: Dictionary = entry.candidate
+		if control.type != "equipment" or control.get("on_build","") != build:continue
+		if game.camera.global_position.distance_to(control.point)>game.REACH or not _control_ready(control):continue
+		if guide.asked_entries().any(func(e):return e.controller==control.controller and e.action==control.action):return true
+	return false
 
 func _control_lit(build: String) -> bool:
 	var guide = game.get("manual_control_guidance")
