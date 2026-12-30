@@ -192,6 +192,20 @@
       "you_do": "Close ribs, rails and spine, and screw in the four posts the chest will hang from."
     },
     {
+      "id": "cockpit_seat",
+      "title": "Pilot's seat",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build the pilot's seat on the workbenches and buckle up."
+    },
+    {
+      "id": "cockpit_pedals",
+      "title": "Pilot's pedals",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build and test both pedals on the workbenches."
+    },
+    {
       "id": "core_shell",
       "title": "Power core shell",
       "group": "torso",
@@ -315,7 +329,21 @@
       "title": "Booster thrust frame",
       "group": "torso",
       "modules": ["backpack"],
-      "you_do": "Crane in the joint flange. Fit its two plugs and stand the air way on it."
+      "you_do": "Crane in the joint flange, fit its plugs and stand both axles on it."
+    },
+    {
+      "id": "booster_beams",
+      "title": "Booster cross beams",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Slide in both cross beams, then fit the fuel pipe and the rear socket."
+    },
+    {
+      "id": "booster_base",
+      "title": "Booster base plate",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Crane the base plate onto the frame, then fit the fuel elbow and the pump brackets."
     },
     {
       "id": "backpack",
@@ -363,6 +391,86 @@
       "standalone": true,
       "modules": [],
       "you_do": "Build the forearm on the parked cart."
+    },
+    {
+      "id": "arm_joint",
+      "title": "Elbow joint",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Join the forearm and turn the elbow wheel."
+    },
+    {
+      "id": "arm_rams",
+      "title": "Elbow rams",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Build and pin both elbow rams."
+    },
+    {
+      "id": "arm_lines",
+      "title": "Elbow lines",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Route the lines and power the elbow."
+    },
+    {
+      "id": "arm_shells",
+      "title": "Forearm shells",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Fit the shield, cheeks and gauntlet clamp."
+    },
+    {
+      "id": "arm_tray",
+      "title": "Valve tray",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Build and test the valves, then lower the tray onto the bridge."
+    },
+    {
+      "id": "arm_cooler",
+      "title": "Oil cooler",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Build the pump, spin the fan and dock the cooler."
+    },
+    {
+      "id": "arm_wrist",
+      "title": "Wrist",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Turn the vane by hand and fit the neck."
+    },
+    {
+      "id": "arm_ball",
+      "title": "Wrist ball",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Close the socket and rock the hand flange."
+    },
+    {
+      "id": "arm_wrist_rams",
+      "title": "Wrist rams",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Build the rams and pin both eyes to the forks."
+    },
+    {
+      "id": "arm_wrist_power",
+      "title": "Wrist power",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Connect the wrist lines and drive both rams."
     },
     {
       "id": "left_arm",

@@ -71,7 +71,9 @@ def discovered_cases() -> dict[str, Case]:
     }
     for name, arguments in launches.items():
         result[name] = Case(["--quit-after", "5", "--", *arguments], "launch")
-    from test_inventory import CUE_WALKS
+    from test_inventory import ARM_LIFTS, CUE_WALKS
+    for name, route in ARM_LIFTS.items():
+        result[name] = Case(["--script", "tests/kit/arm_lift_sweep.gd", "--", route])
     for name, walk in CUE_WALKS.items():
         result[name] = Case(["--script", "tests/kit/cue_walk_run.gd", "--", "--walk=" + walk])
     python_names = {"test_source_assets": "source_assets", "test_runner": "runner_contracts"}

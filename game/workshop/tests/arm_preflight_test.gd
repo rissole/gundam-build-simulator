@@ -13,20 +13,26 @@ var ignored: Array[RID]=[]
 func _initialize() -> void:call_deferred("run")
 
 func run() -> void:
-	game=await boot_workshop("pelvis")
+	game=await boot_workshop("left_arm")
 	var rail=game.equipment.get_equipment("leg_rail")
 	var stages=Stages.new(game)
 	# The empty holder indexes only released (release 5).
-	expect(stages.command(rail,"clamps").is_empty(),"release the empty holder before parking the leg rig")
+	expect(rail.release==5,"both legs mounted leave the empty holder released before parking")
 	var index_error: String=stages.index_to(rail,rail.spec.lanes.parking)
 	expect(index_error.is_empty(),"transfer table lever reaches parking: "+index_error)
 	set_front("upper",true)
+	# The empty hook stays parked while the supplied cassette rig sweeps.
+	var crane=game.equipment.get_equipment("service_crane")
+	expect(stages.command(crane,"task:cassette").is_empty(),"park on the cassette route before the geometric sweeps")
 	set_front("lower",true)
 	expect(is_equal_approx(rail.index_x,22) and not rail.moving,"parked leg cradle remains a live obstacle at X22: "+str(rail.capture()))
 	game.set_paused(true) # Geometry staging below deliberately supplies poses.
 	await cassette_preflight()
-	stage_torso()
-	stage_legs()
+	# Use the same completed build as delivery. The initial pelvis stage still
+	# has a leg in the clamps and cannot index an empty holder.
+	for uid in ["left_leg","right_leg","chest","backpack","power_core","foot","right_foot"]:
+		var owner={"foot":"left_leg","right_foot":"right_leg","backpack":"chest","power_core":"chest"}.get(uid,"pelvis")
+		expect(game.model.assemblies[uid].parent==owner,uid+" mounted on "+owner+" during preflight")
 	var access=game.equipment.get_equipment("workshop_access")
 	expect(access.front_open("upper") and access.front_open("lower"),"both explicitly opened fronts remain open for measured arm paths")
 	await frames(3)
@@ -155,6 +161,13 @@ func cassette_preflight() -> void:
 	expect(rig_error.is_empty(),"four cassette suspension cables and spreader clear their retained arm, frame and clamps: "+rig_error)
 	arm.collision_layer=layer
 	cassette.collision_layer=cassette_layer
+	# Wait clear of the lower leaves for the arm sweeps. At the pickup
+	# the platform would obstruct the simulated cassette crane above.
+	game.set_paused(false)
+	var stages=Stages.new(game)
+	var crane=game.equipment.get_equipment("service_crane")
+	expect(stages.command(crane,"go:source").is_empty(),"empty hook waits above the cassette pickup clear of the lower front")
+	game.set_paused(true)
 	# Leave the real cassette at the shared station, clamps folded. It remains
 	# a swept obstacle during both arms' upending; no source fixture disappears.
 	expect(game.model.transfer_supported_assembly("arm_cassette","cassette_park","cassette_station").is_empty(),"stage the same physical cassette on the cleared shared station")
@@ -190,43 +203,3 @@ func rig_self_error(path: Array[Transform3D]) -> String:
 		if not error.is_empty():break
 	arm.collision_layer=layer
 	return error
-
-func stage_torso() -> void:
-	var fixture=game.equipment.get_equipment("module_supports")
-	expect(game.model.transfer_supported_assembly("pelvis","bulky_fixture","pelvis_gantry").is_empty(),"stage pelvis on actual gantry bearings")
-	game.runtime.node("pelvis").global_transform=Layout.authored_pose(fixture.spec.receiver_pose)
-	var state: Dictionary=fixture.capture();state.jaws=[0,0,0,0];state.jaw_goals=[0,0,0,0];state.locks={"yaw":true,"lean":true};state.source_release=1;fixture.apply(state)
-	expect(game.model.transfer_supported_assembly("chest","chest_store","crane_rigging").is_empty(),"stage chest with declared crane ownership")
-	expect(game.model.install_supported("pelvis","chest","chest","crane_rigging").ok,"stage chest on the actual waist")
-	game.runtime.mount("pelvis","chest","chest");Staging.fill(game,"pelvis",game.runtime.definition("pelvis").milestones.chest_connected)
-	var build_core := preload("res://scripts/build_stages.gd").new(game)
-	var original: String = fixture.template
-	for chapter in ["core_shell","core_coils","core_door","core_heart","core_close"]:
-		var built: String = build_core.complete(chapter)
-		expect(built.is_empty(),chapter+" "+built)
-	expect(game.model.transfer_supported_assembly("power_core","core_saddles","core_guide").is_empty(),"stage core on declared guide")
-	expect(game.model.install_supported("chest","core","power_core","core_guide").ok,"stage core in the actual chest")
-	game.runtime.mount("chest","core","power_core")
-	fixture.template = original
-	fixture._pose()
-	expect(game.model.transfer_supported_assembly("backpack","backpack_store","crane_rigging").is_empty(),"stage backpack with crane support")
-	expect(game.model.install_supported("chest","backpack","backpack","crane_rigging").ok,"stage backpack on the actual chest hinge")
-	var hinge=game.equipment.get_equipment("backpack_hinge");var hs: Dictionary=hinge.capture()
-	hs.active=true;hs.angle=1.0;hs.goal=1.0;hs.struts=[1.0,1.0];hs.strut_goals=[1.0,1.0];hs.latches=[true,true];hs.covers=[true,true];hinge.apply(hs)
-	game.runtime.mount("chest","backpack","backpack")
-	game.refresh_assembly_collision("chest");game.refresh_assembly_collision("pelvis")
-
-func stage_legs() -> void:
-	for side in ["left","right"]:
-		var id=side+"_leg";var foot="foot" if side=="left" else "right_foot"
-		var foot_record: Dictionary=game.model.assemblies[foot]
-		var support: String=game.model.slot_definition(id,"foot").source_supports[0]
-		expect(game.model.transfer_supported_assembly(foot,foot_record.location.trim_prefix("support:"),support).is_empty(),"stage "+side+" prepared foot on declared support")
-		expect(game.model.install_supported(id,"foot",foot,support).ok,"stage "+side+" foot into structural leg")
-		game.runtime.mount(id,"foot",foot);Staging.fill(game,id)
-		var from: String=game.model.assemblies[id].location.trim_prefix("support:")
-		if from!="leg_holder":expect(game.model.transfer_supported_assembly(id,from,"leg_holder").is_empty(),"stage second leg through shared holder")
-		expect(game.model.install_supported("pelvis",id,id,"leg_holder").ok,"stage actual "+side+" leg on its hip")
-		game.runtime.mount("pelvis",id,id)
-	Staging.fill(game,"pelvis")
-	game.refresh_assembly_collision("pelvis")

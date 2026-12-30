@@ -12,7 +12,7 @@ Files in game/workshop/assets/rig-kit. Metres, Y up. Hall boxes give centre then
 | GLB and node | Hall origin and yaw | Solid or approach |
 |---|---|---|
 | engine_plate_rack.glb · PlateRack | (−3.60,0,33.65) +90° | (−3.60,.25,33.65) × (1.20,.50,1.70), against A east end |
-| engine_hand_rack.glb · HandRack | (−11.99,0,32.80) −90° | (−11.99,.86,32.80) × (.68,1.72,4.98), against C and A west faces |
+| engine_hand_rack.glb · HandRack | (−13.40,0,31.33) +90° | (−13.40,.86,31.33) × (.68,1.72,4.98), its back against the west wall (moved: it hid chest rack A's loads), its end tied to the wall column at z 28.30 |
 | engine_cart_pit.glb · Well | (−.65,0,18.50) 0° | Below floor only, lined envelope 1.48 × 3.59 × 1.48 down from floor |
 | Cover0 / Cover1 | Local (0,−.022,∓.354) box centres, node origins zero | Each 1.406 × .044 × .700, translate −Z / +Z .720 into pockets |
 | Platen | Node (0,−1.50,0), box centre .040 below node | 1.40 × .080 × 1.40, rise 1.50 with empty WM5 engine_cart at local zero |
@@ -20,7 +20,7 @@ Files in game/workshop/assets/rig-kit. Metres, Y up. Hall boxes give centre then
 
 Use rack boxes for walking only. Ignore them on stock aim and allow intentional docking. Give each item its own target.
 Headless scratch boot used layout_limits.gd with two trial static bodies. Both zone audits kept the six known exceptions.
-The west aisle is 1.52 wide at the hand rack, 1.31 to the column base beyond. The plate rack leaves 1.30 to head stock.
+The west aisle is 1.41 wide between the hand rack and chest rack A. The plate rack leaves 1.30 to head stock.
 The original BP pick strip is occupied. Head top rider underside at .55 sets the plate height limit. No accepted equipment moves.
 
 ## Seats and motion
@@ -36,7 +36,7 @@ Apply yaw to registered (P,−A,Q), add the listed rack-local translation, then 
 | BP-209__001 / 002 | (−.315,1.315 or .625,.425), 0° | Upper / lower |
 | BP-231__001 / 003 | (.900,.7895 or .0995,−.185), −30° | Upper / lower |
 | BP-231__002 / 004 | (1.920,.7895 or .0995,−.185), +150° | Upper / lower |
-| Hand approach | Local eye (bay X,1.63,1.28), facing east in hall | Lift .025 then draw .62 along local +Z |
+| Hand approach | Local eye (bay X,1.63,1.28), facing west in hall | Lift .025 then draw .62 along local +Z |
 | Crane approach | Directly above, plate_head and lift_bridge at chuck, deck 2.35 north | Beam Y chuck +.900, hook +.730 above beam, deck −.470 below beam |
 | Flight | Raise chuck to 10, turn load to hall yaw 0°, north to Z 18.50 then east to X −.65 | Lower chuck to .460 flange or .997 base. Beam range .505–21.8 with that deck |
 

@@ -151,7 +151,9 @@ static func set_mast(workshop: Node, place: Dictionary) -> void:
 		state.height = place.get("height",3.0)
 		if state.ring.step<mast.Ring.CLEAR:state.travel = mast.Cart.END
 	if place.has("job"):
-		mast.start_elbow(place.stage=="arm_frame")
+		if place.stage in ["arm_lines","arm_shells"]:mast.start_lines(place.stage=="arm_shells")
+		elif mast.BENCHES.has(place.stage):mast.start_joint(true,place.stage)
+		else:mast.start_elbow(place.stage=="arm_frame")
 		state = mast.capture()
 		state.job.merge(place.job,true)
 		if place.stage=="arm_elbow" and state.job.step<=mast.Elbow.RETURN:state.travel = mast.Cart.END
@@ -216,6 +218,12 @@ func work_to(place: Dictionary, stage: String) -> String:
 	for tick in 4:await physics_frame
 	await walk_of(stage).walk(stage,9999,number,row)
 	root.disable_3d = false
+	if place.get("finish_page",false):
+		var step: Dictionary = _walk._steps()[number-1]
+		_walk.work_page(step.owner,step.page,step.definition.slots)
+		if game.manual_progress.status(step.owner,step.page) != "done":return place.id+": page unfinished"
+		await settle_stock()
+		return ""
 	var at: Dictionary = _walk.current()
 	if at.is_empty() or _walk._number(at) != number or int(at.index) < row:
 		return "%s: the work stopped at %s, not at objective %d of \"%s\". %s" % [place.id,_walk.label(at) if not at.is_empty() else "the end",row,place.page,_walk.faults]
@@ -265,7 +273,7 @@ func take(place: Dictionary, stage: String) -> void:
 	if lift != null:lift.apply({"version":1,"height":float(place.get("lift",1.0)),"boom":0.0})
 	set_hoist(place.get("hoist",{}))
 	set_trolley(place.get("trolley",{}))
-	if stage in ["arm_mast","arm_bone","arm_ring","arm_elbow","arm_frame"]:set_mast(game,place)
+	if stage in ["arm_mast","arm_bone","arm_ring","arm_elbow","arm_frame","arm_lines","arm_shells","arm_tray","arm_cooler","arm_wrist","arm_ball","arm_wrist_rams","arm_wrist_power"]:set_mast(game,place)
 	player.global_position = feet
 	player.velocity = Vector3.ZERO
 	PhysicsServer3D.body_set_state(player.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,player.global_transform)
@@ -506,6 +514,11 @@ func feet_of(place: Dictionary) -> Vector3:
 	return Vector3(place.eye[0],0,place.eye[2]) if place.has("eye") else start.origin
 
 func aim(place: Dictionary) -> void:
+	if place.has("seated_pitch"):
+		var seat: Node = game.equipment.get_equipment("seat_work")
+		seat.pitch = deg_to_rad(float(place.seated_pitch))
+		seat._look()
+		return
 	var camera: Camera3D = game.camera
 	if not place.get("crouch",false):camera.position = Vector3(0,eye_height,0)
 	camera.fov = place.get("fov",field_of_view)

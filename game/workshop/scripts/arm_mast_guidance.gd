@@ -135,7 +135,7 @@ func directions(delta: float) -> void:
 	var trip = mast.trip
 	var pump := cue=="pump"
 	var chain := cue in ["lift","raise"]
-	var wheel: String = trip.wheel() if mast.swap==5 else ""
+	var wheel: String = trip.wheel() if mast.trip.active() else ""
 	var p: float = mast.height if chain else trip.progress
 	# A fresh half stroke or reversal needs its own cue straight away.
 	if cue!=last_step or not operating or (pump and trip.half_stroke()!=floori(last_progress*12+.000001)):
@@ -166,12 +166,12 @@ func directions(delta: float) -> void:
 	arrows.show_parts(parts,"direction")
 
 func refresh(delta := 0.0) -> void:
-	if mast.motor!=null:return
+	if mast.motor!=null and not (mast.trip.assembled() and mast.job.machine()):return
 	if mast.build!=null and mast.build.building():return
 	var next := "empty"
 	if not mast.empty:
-		if mast.build!=null and mast.swap==2:next = "done"
-		elif mast.swap==5:next = mast.trip.step
+		if mast.build!=null and mast.swap==2 and not mast.trip.active():next = "done"
+		elif mast.trip.active():next = mast.trip.step
 		elif cart.locked:next = "insert"+str(mast.swap)+str(held)
 		elif mast.height==3:next = "return"
 		elif not cart.docked():next = "dock"
@@ -215,7 +215,7 @@ func refresh(delta := 0.0) -> void:
 			rest.basis = Basis.IDENTITY
 			goal.show_node(active,fix,parked*active.get_parent().global_transform*rest)
 		return
-	if mast.swap==5:
+	if mast.trip.active():
 		mast.trip.light(self)
 	elif next=="dock" or next=="return":
 		_light(cart.bar,cart.bed,cart.bed_at(cart.route(cart.END if next=="dock" else 0)))
@@ -264,13 +264,14 @@ func follow() -> void:
 	pieces[mast.swap].global_transform = grip.translated_local(-CENTRES[mast.swap])
 
 func point(marker: Node) -> void:
-	if mast.job!=null:
+	if mast.trip.assembled() and mast.job.machine():pass
+	elif mast.job!=null:
 		mast.job.point(marker)
 		return
-	if mast.ring!=null:
+	elif mast.ring!=null:
 		mast.ring.point(marker)
 		return
-	if mast.motor!=null:
+	elif mast.motor!=null:
 		mast.motor.point(marker)
 		return
 	if mast.build!=null and mast.build.building():
@@ -301,5 +302,5 @@ func point(marker: Node) -> void:
 		"dock","return","in","out":target = cart.entry_for("bar").point
 		"lift","raise":target = mast.kit.grip_point("chain")
 		"jaws":target = mast.kit.grip_point("jaws")
-		_:target = mast.trip.point() if mast.swap==5 else entry().point
+		_:target = mast.trip.point() if mast.trip.active() else entry().point
 	marker.mark(target,AABB(),Transform3D.IDENTITY,cue,AABB(),ready)

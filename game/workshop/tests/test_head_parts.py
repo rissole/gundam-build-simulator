@@ -79,8 +79,8 @@ class HeadParts(unittest.TestCase):
         for path in ("chest/chest-parts", "chest/rest/chest-rest", "leg-engine/engine-parts",
                      "boosters/band", "boosters/pump", "boosters/chamber", "boosters/rest/booster-rest"):
             shared.update(json.loads((GAME/f"assets/{path}.json").read_text())["parts"])
-        shared -= {"l-06020", "l-06016", "l-06012", "n-08", "r-10",
-                   "h-08020", "r-16", "h-10100", "c-12030", "w-08", "l-08020", "h-06012", "l-08040"}  # Now live in the eye drawers.
+        shared -= {"l-06020", "l-06016", "l-06012",
+                   "r-16", "h-10100", "c-12030", "w-08", "l-08020", "h-06012", "l-08040"}  # Now live in the eye drawers.
         self.assertFalse(shared.intersection(d["parts"]))
         families = {r["family"] for r in self.records.values()}
         self.assertEqual(len(families), 416)
@@ -108,7 +108,7 @@ class HeadParts(unittest.TestCase):
         self.assertEqual(len(self.eye["items"]), 291+139+37+42+60+85)
         self.assertFalse({i["instance_id"] for i in self.eye["items"]} & {u for p in self.eye["stand"] for u in p["slots"]})
         self.assertFalse(self.eye["missing"])
-        self.assertEqual(len(self.eye["parts"]), 102+78+16+20+6+43)
+        self.assertEqual(len(self.eye["parts"]), 102+78+16+20+6+43-3)
         self.check_models(self.eye, REST.parent)
         self.check_models(self.rest, REST)
         d = self.rest

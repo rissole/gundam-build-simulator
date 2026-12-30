@@ -156,7 +156,7 @@ func drawn_stock() -> void:
 	for kind in hall_node.shelf_kinds:
 		var bin: Node3D = game.bins[kind]
 		var section: String = bin.get_meta("section")
-		if section in ["orientation","chest_racks"] or game.model.count_at(kind,"bin")==0:continue
+		if section in ["orientation","chest_racks","engine_hand_rack"] or game.model.count_at(kind,"bin")==0:continue
 		var prop: MeshInstance3D = bin.get_node("ShelfPart")
 		visited[section] = true
 		for distance in [1.5,-1.5]:
@@ -164,7 +164,7 @@ func drawn_stock() -> void:
 			game.camera.global_position = eye
 			hall_node._cull_stock()
 			if prop.layers==0 and (distance>0 or _sees_stock(eye,prop)):missed.append([kind,eye])
-	expect(visited.size()==12 and visited.has("booster_engines"),"Checked closed backs and open sides throughout the parts hall")
+	expect(visited.size()==13 and visited.has("cockpit") and visited.has("booster_engines"),"Checked closed backs and open sides throughout the parts hall")
 	expect(seen.size()==targets.size() and missed.is_empty(),"Visible stock around closed backs and end bays: seen %s, missing %s"%[seen.keys(),missed])
 	# Whoever stands in front of a shelf sees what lies on it, in every aisle.
 	var gone := []

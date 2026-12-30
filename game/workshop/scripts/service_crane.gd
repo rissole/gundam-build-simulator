@@ -590,10 +590,11 @@ func action_error(action: String) -> String:
 	return "Unknown crane command."
 
 ## Whether the load's support lets this attached connector go, ignoring reach.
-func _detach_rule_error(id: String) -> String:
+func _detach_rule_error(id: String, together: bool = false) -> String:
 	if endpoints[id].state != "attached":return "Magnet isn't attached"
 	if _guided_live():
-		var guide_error: String=_guide().rig_error("detach",endpoints[id].point)
+		var guide = _guide()
+		var guide_error: String = guide.release_all_error() if together and guide.has_method("release_all_error") else guide.rig_error("detach",endpoints[id].point)
 		if not guide_error.is_empty():return guide_error
 	if config.spec.has("source_equipment"):
 		var support_error: String=_source_station().release_error(uid)

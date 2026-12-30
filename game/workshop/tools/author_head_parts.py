@@ -224,8 +224,8 @@ def author():
     rest.update(gear={}, stand=[], parked=[], motions=motions)
     stock.update(stand=[], drawer_cards=True, items=[], floor=[], motions={key: motions[key] for key in ("camera_1", "finder")})
     # The chest and boosters reserve these numbers but have no live drawer yet.
-    for number in ("L-06020", "L-06016", "L-06012", "N-08", "R-10",
-                   "H-08020", "R-16", "H-10100", "C-12030", "W-08", "L-08020", "H-06012", "L-08040"):
+    for number in ("L-06020", "L-06016", "L-06012",
+                   "R-16", "H-10100", "C-12030", "W-08", "L-08020", "H-06012", "L-08040"):
         existing.pop(number, None)
     nodes = defaultdict(set)
     for section, sub, g, on, numbers in pages():

@@ -228,7 +228,7 @@ func run() -> void:
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("chamber"):chambers.chambers[owner]={"made":{"turn":true,"drive":true,"tighten":true},"drawn":{},"spec":game.runtime.definition(owner).chamber}
 	machine(preload("res://tests/kit/manual_frames.gd"),"chamber_frames").setup(game,["chamber","clear","rings","level"])
-	machine(preload("res://tests/kit/manual_frames.gd"),"engine_head").setup_head(game,["clear"])
+	machine(preload("res://tests/kit/manual_frames.gd"),"engine_head").setup_head(game,preload("res://scripts/engine_head.gd").LABELS.keys())
 	var valve=machine(preload("res://scripts/chamber_valve.gd"),"chamber_valve")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("valve"):valve.valves[owner]={"made":{"open":true}}
@@ -238,12 +238,24 @@ func run() -> void:
 	var nut=machine(preload("res://scripts/axle_nut.gd"),"axle_nut")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("axle"):nut.axles[owner]={"made":nut.DONE}
+	var frame=machine(preload("res://scripts/engine_frame.gd"),"engine_frame")
+	for owner in game.model.assemblies:
+		if game.runtime.definition(owner).has("engine"):
+			frame.engines[owner]={"moves":game.runtime.definition(owner).engine.moves,"made":{},"home":{},"drawn":{}}
+			for command in frame.engines[owner].moves:
+				frame.engines[owner].made[command]=true
+				for sid in frame.engines[owner].moves[command].pieces:frame.engines[owner].home[sid]=1.0;frame.engines[owner].drawn[sid]=1.0
 	var pump=machine(preload("res://scripts/pump_drive.gd"),"pump_drive")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("pump"):pump.pumps[owner]={"made":{"spin":true,"lock":true,"invert":true}}
 	var head=machine(preload("res://scripts/head_hoist.gd"),"head_hoist")
 	head.build_id="head_frame"
 	for cmd in game.runtime.definition("head_frame").strokes:head.made[cmd]=true
+	var seat=machine(preload("res://scripts/seat_work.gd"),"seat_work")
+	for owner in game.model.assemblies:
+		for command in game.runtime.definition(owner).get("hand_moves",{}):seat.done[command]=true
+	var pedal=machine(preload("res://scripts/pedal_bench.gd"),"pedal_bench")
+	for command in pedal.LABELS:pedal.made[command]=true
 	var eye=machine(preload("res://scripts/eye_drive.gd"),"eye_drive")
 	for cmd in eye.LABELS:eye.made[cmd]=true
 	var finder=machine(preload("res://scripts/range_drive.gd"),"range_drive")

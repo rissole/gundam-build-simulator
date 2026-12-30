@@ -12,6 +12,11 @@ func setup(workshop: Node, layout: Node) -> void:
 	for model in [["service_bed",drawn,Vector3.ZERO],["axle_block",["AxleBlock"],AssemblyRuntime.vec(data.block)]]:
 		RigKit.add(plate,model[0],model[1],Transform3D(Basis.IDENTITY,model[2])).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	for box in data.solids:_solid(plate,box)
+	# What the axles stand on: the crane's sweeps pass it over (guided_receiver.gd).
+	var block := StaticBody3D.new();block.name = "Block";block.set_meta("player_name","axle block")
+	plate.add_child(block)
+	for box in data.rests:_solid(block,box)
+	hardware = [block.get_rid()]
 	for index in AXLES.size():
 		if game.model.assemblies.has(AXLES[index]):_place(AXLES[index],AssemblyRuntime.vec(data.shoulders[index]))
 	_begin()
@@ -28,6 +33,11 @@ func _place(build: String, at: Vector3) -> void:
 	place.set_meta("work_volume",Vector3.ONE*3.0);place.set_meta("work_radius",1.5)
 	place.set_meta("station_error",func(_build: String) -> String:return "" if way == 1.0 else Refusal.MOVING)
 	game.stations[station] = place
+
+# ------------------------------------------------------------------ where the crane takes the axles
+func source_error(_uid: String = "") -> String:return "" if way == 1.0 else Refusal.MOVING
+## Nothing is gripped or lifted before the crane's head is down round it.
+func lift_error(_uid: String = "") -> String:return game.equipment.get_equipment("engine_head").frame_error()
 
 ## Wanted from the end of the chambers on, and by whoever begins with an axle.
 func needed() -> bool:

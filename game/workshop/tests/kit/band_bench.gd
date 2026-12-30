@@ -109,7 +109,6 @@ func swing(opening: bool, partial := false, tracked := true, grip := -1) -> bool
 	var action := "swing:"+build
 	var selected := false
 	var state: Dictionary = handle.bands[build]
-	if tracked:expect(guide_at(build,opening,false),build+" shows the next stop before the drag")
 	for i in 4:
 		for entry in handle.controls():
 			if entry.action!=action:continue
@@ -121,6 +120,7 @@ func swing(opening: bool, partial := false, tracked := true, grip := -1) -> bool
 		await turn(Vector2(PI/2,0))
 	expect(selected and game.player.is_on_floor() and game.automation.access_error().is_empty(),build+" grip from the floor at "+str(game.player.global_position)+": "+told()+" "+shown())
 	if not selected:return false
+	if tracked:expect(guide_at(build,opening,false),build+" shows the next stop before the drag")
 	driver.click()
 	await frames(1)
 	for tick in (8 if partial else 80):
