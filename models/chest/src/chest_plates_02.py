@@ -2,6 +2,7 @@
 import sys
 sys.path.insert(0, 'models/chest/src')
 from chest import *
+from neck_index import index_mark
 from curved import *
 from math import atan2, ceil, cos, hypot, pi, sin, tan
 
@@ -427,6 +428,7 @@ def underside_cover(o):
             a, b, c = wide+2*i, wide+2*i+1, wide+(2*i+2)%28
             faces += [(a,b,tight+i), (b,tight+k,tight+i), (b,c,tight+k)]
     r.cut(o, solid_mesh(o, points, faces))
+    index_mark(r, o, .151)
     sharp(o)
 
 
