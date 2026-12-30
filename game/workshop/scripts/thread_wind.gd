@@ -181,6 +181,14 @@ func _hold_from(eye: Vector3, key: String) -> Variant:
 	return null
 func _shows(eye: Vector3, key: String) -> bool:return _hold_from(eye,key) != null
 
+# Look across the gap from behind the ring. This is a preference for the
+# floor arrow only. Any clear sightline still works for a hand.
+func _draw_view(eye: Vector3, key: String) -> bool:
+	var hold: Variant=_hold_from(eye,key)
+	if hold==null:return false
+	var offset: Vector3=eye-hold
+	return offset.z>.12 and absf(offset.x)>.55 and absf(offset.x)>.5*offset.z and offset.y>-.5
+
 func _on(key: String, along: float, turned := 0.0, eye: Vector3 = game.camera.global_position) -> Vector3:
 	var at: Transform3D = game.runtime.node(places[key].owner).global_transform*_pose(key)
 	if places[key].spec.has("line"):
@@ -200,6 +208,7 @@ func controls() -> Array[Dictionary]:
 		if not piece.has_meta("hold_handler"):EquipmentButton.set_hold_handler(piece,_wind.bind(key))
 		result.append(control_entry(piece,"wind:"+key,game.model.slot_definition(places[key].owner,places[key].sid).label if game.model.slot_definition(places[key].owner,places[key].sid).has("assembly") else game.components.title(game.model.slot_definition(places[key].owner,places[key].sid).accepts),.09,{"verb":places[key].spec.get("verb","Screw in"),"input":"spin","drag_target":self,
 			"allowed":[game.assembly_node(game.model.top_level(places[key].owner))],"on_build":places[key].owner,"on_work":true,"outline":true,"point":spot,"seen_from":_shows.bind(key),"grip_segments":[[_on(key,0.0),_on(key,1.0)] if _up(key) > 0.0 else [spot,spot]]}))
+		if places[key].sid in draw_nuts:result.back()["guide_from"]=_draw_view.bind(key)
 	return result
 
 func action_error(action: String) -> String:

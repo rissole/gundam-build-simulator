@@ -29,7 +29,9 @@ func on_magnets() -> void:
 			expect(not wind._shows(hidden,key) and wind._shows(clear,key),"fork sight "+key)
 			game.player.global_position=hidden-Vector3.UP*1.61
 			await frames(4)
-			driver.look(wind._spot(key));await frames(4)
+			driver.look(wind._spot(key));await frames(36)
+			var path: Array=game.manual_control_guidance.floor_way.way
+			expect(not path.is_empty() and wind._draw_view(path.back()+Vector3.UP*1.63,key),"walkable oblique view for "+key)
 			driver.key(KEY_E);await frames(4);await driver.circle(.375)
 			driver.key(KEY_E,false);await frames(4)
 			expect(wind.home[key]==0,"no winding through fork")
