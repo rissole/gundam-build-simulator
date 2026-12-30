@@ -5,12 +5,12 @@ func put(owner: String, sid: String) -> void:
 	await super(owner,sid)
 	if not game.model.milestone(ID,"ready"):return
 	await frames(3)
-	# Both pairs belong to the neck. Finishing the joint must leave them there.
+	# The neck is on the chest. Its two pairs of trestles stay behind.
 	var gear: Node3D = game.runtime.node("chest_gear")
 	var builds: Dictionary = preload("res://scripts/hangar_layout.gd").layout().workshop.chest_trestles.builds
 	var east := AssemblyRuntime.vec(builds.chest_gear.at);var west := AssemblyRuntime.vec(builds.chest_nest.at)
 	expect(gear.global_position.is_equal_approx(east),"neck trestles stay in place")
-	expect(game.model.milestone("chest_neck","ready") and game.model.assemblies.chest_neck.location=="support:chest_neck_bed","neck box stays on the second pair")
+	expect(game.model.milestone("chest_neck","ready") and game.model.assemblies.chest_neck.parent=="chest_base" and game.model.assemblies.chest_base.slots.chest_neck=="chest_neck" and game.model.milestone("chest_base","necked"),"the finished neck stays mounted on the chest")
 	expect(game.model.assemblies[ID].location=="support:turn_stand","locked joint stays on its stand")
 	for i in 4:
 		var dz := -.36 if i%2==0 else .53
