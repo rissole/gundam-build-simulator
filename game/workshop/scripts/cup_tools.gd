@@ -44,6 +44,12 @@ func seat_holds(_uid: String = "") -> bool:return false
 func source_error(_uid: String = "") -> String:
 	return "" if game.equipment.get_equipment("socket_fork")._done("cup_up") else "Turn the saddle"
 
+func retention_error(_uid: String = "") -> String:
+	var crane: Node = game.equipment.get_equipment("service_crane")
+	if crane.fastener_slots.size()-crane.hardware_count()==1:
+		return preload("res://scripts/hoist_hold.gd").WORDS[1]
+	return ""
+
 func release_error(_uid: String = "") -> String:
 	return "Fasten the cup" if game.model.assemblies[ID].parent=="chest_turn" and not game.model.milestone("chest_turn","cup_set") else ""
 

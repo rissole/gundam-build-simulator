@@ -7436,6 +7436,7 @@ New wording in build order. Player feedback is still open.
 - New Shoulder cup step 10 goal “Lower the saddle and tighten all four screws before releasing the crane.”
 - New Shoulder cup step 11 goal “Turn the wheel and lower the cup by the crown eye.”
 - New wheel instruction “Turn the saddle to the side” and refusal “Turn the saddle”. New crane refusals “Fasten the saddle” and “Fasten the cup”.
+- Shoulder cup steps 10 and 12, “Fasten the saddle” and “Fasten the cup” → “One more screw” after the third screw.
 - New Shoulder cup step 12 goal “Crouch beside the cup and drive the four screws inside. Release the crane.”
 
 Load **Shoulder cup** (`./play.command -- --stage=chest_cup`). Go to each page in **Shoulder cup**.

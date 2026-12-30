@@ -43,7 +43,9 @@ func on_magnets() -> void:
 	ride.controls_ui.shut()
 	for sid in fasteners:
 		if not await fasten(sid):return
-		if sid!=fasteners.back():expect(ride.request("magnets")==refusal and not crane.secured(),"still held after "+sid)
+		if sid!=fasteners.back():
+			var expected := "One more screw" if sid==fasteners[-2] else refusal
+			expect(ride.request("magnets")==expected and not crane.secured(),"still held after "+sid+" — "+expected)
 	expect(crane.secured(),"four screws hold")
 	if task=="socket_saddle":
 		expect(game.equipment.get_equipment("socket_fork").controls().is_empty(),"no turning under the hook")
