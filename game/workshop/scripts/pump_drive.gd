@@ -82,7 +82,7 @@ func _show_motion(id: String) -> void:
 
 func busy_reason(subject: String) -> String:
 	var id := subject.trim_prefix("build:")
-	if pumps.has(id) and _station(id) and not game.model.assemblies[id].history.is_empty():
+	if pumps.has(id) and _station(id) and not game.model.assemblies[id].history.is_empty() and not game.model.milestone(id,"ready"):
 		return "Finish the pump"
 	return ""
 
@@ -400,8 +400,8 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 		var slots: Dictionary = model.assemblies[id].slots
 		var state: Variant = data.get(id)
 		if not state is Dictionary or not state.get("made") is Dictionary:return bad
-		# On its stand, or whole in the engine.
-		var supported: bool = model.assemblies[id].location=="station:"+pumps[id].stand or not str(model.assemblies[id].parent).is_empty()
+		# Unfinished it stays on its stand; whole, it goes in the engine.
+		var supported: bool = model.assemblies[id].location=="station:"+pumps[id].stand or model.milestone(id,"ready")
 		if not supported and (not state.made.is_empty() or not model.assemblies[id].history.is_empty()):return bad
 		for step in state.made:
 			if not LABELS.has(step) or state.made[step]!=true:return bad

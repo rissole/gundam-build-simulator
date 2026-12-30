@@ -196,6 +196,13 @@ def frame_solids(family):
                 dict(type="ring", radius=.33, far=.33, bore=.262, height=.045, position=[0, -.0105, z])]
     if family == "BP-219":
         return [dict(type="ring", radius=.019, far=.019, bore=.0145, height=.5024, position=[0, 0, 0])]
+    if family == "BP-227":
+        # Three quarters of a ring of wire, its socket and its three ends hanging from it.
+        at = lambda turn: (.385*math.cos(math.radians(turn)), .385*math.sin(math.radians(turn)))
+        ring = [box([min(a[0], b[0])-.008, .128, min(a[1], b[1])-.008], [max(a[0], b[0])+.008, .142, max(a[1], b[1])+.008])
+                for a, b in ((at(turn), at(turn+15)) for turn in range(0, 270, 15))]
+        return [*ring, box([.375, -.177, -.010], [.394, .128, .008]), box([-.026, -.249, .347], [.023, .249, .396]),
+                box([-.345, -.005, -.203], [-.327, .128, -.185]), box([-.011, -.249, -.396], [.008, .128, -.378])]
     if family == "BP-210":
         return [dict(type="ring", radius=.284, far=.284, bore=.262, height=.519, position=[0, 0, 0])]
     return []
@@ -390,7 +397,7 @@ def engine(reg, sources, parts):
     middle = sources[loom]["position"]
     # Its wire where it lies in each clip.
     wire = lambda uid: vec([1.022*sources[uid]["position"][0]-middle[0], sources[uid]["position"][1]-middle[1], 1.022*sources[uid]["position"][2]-middle[2]])
-    slots[loom].update(render="separate", target_offset=wire(clips[3]), collision_shapes=[])
+    slots[loom].update(render="separate", target_offset=wire(clips[3]), collision_shapes=frame_solids("BP-227"))
     slots[lead].update(target_offset=[-.129, .030, -.076], collision_shapes=[])
     moves["loom"] = dict(how="snap", pieces=[loom], name="Lower loom", out=[0, -1, 0], far=.012, spots=[wire(uid) for uid in clips])
     manual.append(dict(title="Wiring loom", goal="Push five wire clips onto the brackets. Lay the lower loom over them, press it into each clip and plug in the speed lead.",
