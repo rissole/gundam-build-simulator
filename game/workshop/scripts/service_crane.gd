@@ -1191,7 +1191,10 @@ func _connection_name() -> String:
 ## One refusal for a blocked release or lift. The manual already lists the work;
 ## this does not add a second progress count or change who may release.
 func _retention_block(lifting: bool) -> String:
-	if not lifting:return "Fasten the %s"%_connection_name()
+	if not lifting:
+		var receiver := _receiver_station()
+		var job: String = receiver.retention_error(uid) if receiver != null else ""
+		return job if not job.is_empty() else "Fasten the %s"%_connection_name()
 	return "Load is bolted" if END_IDS.any(func(id):return endpoints[id].state=="attached" and not _detach_rule_error(id).is_empty()) else Refusal.MAGNETS_OFF
 
 func next_route() -> String:

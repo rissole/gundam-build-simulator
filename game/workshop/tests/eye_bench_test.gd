@@ -36,7 +36,20 @@ func run() -> void:
 		if await hung("head_eye"):await fit_pages(0,1)
 	finish("EYE_BENCH")
 
+## The nearest workbench stand with nothing on it and nothing against it, worked out here and not asked of the cue.
+func nearest_empty() -> String:
+	var empty: Array = game.stations.keys().filter(func(id):
+		return id.begins_with("prep") and game.station_accepts(id,build) and game.station_error(id,build).is_empty() and not game.model.assemblies.values().any(func(state):return state.location=="station:"+id))
+	var eye: Vector3 = game.camera.global_position
+	empty.sort_custom(func(a,b):return eye.distance_to(game.stations[a].global_position)<eye.distance_to(game.stations[b].global_position))
+	return "" if empty.is_empty() else empty[0]
+
+## The first finished engine has its fuel pump, so Workbench 3 has an empty stand besides Workbench 4's two.
 func set_on_bench() -> bool:
+	station = nearest_empty()
+	expect(not station.is_empty(),"A stand is empty for "+build)
+	if station.is_empty():return false
+	bench = bench_of(station)
 	var places: Array = game.manual_placement_guidance.placements()
 	expect(places.size()==1 and places[0].get("station")==station,"Only the nearest free stand glows: "+str(places))
 	return await super()
