@@ -6,7 +6,7 @@ CABLES = "chest_dock_cables"
 STAGES = {CABLES: ("Core dock cables", "coil", "cabled")}
 PAGES = {
     "neck": [("Neck cable", [1], "Pull the neck cable up through the spine.", [.65, .4, 1], [0, 1, 0])],
-    "plug": [("The first plug", [1, 1, 1], "Slip on the collar, press the contact onto the wire and fit the body. Screw the collar up.", [.6, .45, 1], [0, 1, 0])],
+    "plug": [("The first plug", [1, 1, 1], "Slip on the collar, press the contact onto the wire and fit the body.", [.6, .45, 1], [0, 1, 0])],
     "sockets": [("Backpack sockets", [2, 2, 2, 2, 2, 2, 2], "Pull both backpack cables through. Fit the plugs, slide the sleeves in and snap the rings on. Turn each socket a quarter turn.", [.6, .45, 1], [0, 1, 0])],
     "shoulder": [("Shoulder cables", [10, 2, 2, 2, 2], "Press the magnet clips onto the spine and beam. Pull each shoulder cable out to the arm and fit the plug.", [.6, .45, 1], [0, 1, 0])],
     "frontpost": [("Front sockets", [4, 2, 2, 2, 2], "Fit both inner magnets. Drive the mobile platform behind the heavy module rig. Raise the deck and finish one socket at a time.", [.6, .45, -1], [0, 1, 0])],
@@ -36,8 +36,10 @@ def prepare(chest, uid, slot):
         work = dict(shift=[0,.178,0] if n==1 else [0,0,.146],
                     release="CH-199-C__001" if n==1 else "CH-197__%03d"%(n-1))
         slot.update(render="separate", work_end=work, target_offset=[0,0,0])
+    if source["family"] == "CH-199-C" and uid != "CH-199-C__001":
+        slot["pocket_group"] = [uid.replace("-C__", suffix) for suffix in ("-B__", "-A__")]
     if uid == "CH-199-C__001":
-        slot.update(render="separate", wind=dict(command="wind", rise=-.027, turns=1.5, at=[0, .005], radius=.014, verb="Screw up"))
+        slot.update(render="separate", wind=dict(command="collar", rise=-.027, turns=1.5, at=[0, .005], radius=.014, verb="Screw up"))
     if uid == "CH-199-B__001":
         slot.update(render="separate", wind=dict(command="press", rise=.026, turns=0, at=[0, .01], radius=.011, verb="Press on"))
     if source["family"] == "R-120":

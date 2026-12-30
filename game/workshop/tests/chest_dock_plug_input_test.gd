@@ -65,7 +65,11 @@ func run() -> void:
 					current=page.slots.find(sid)
 					if current>=span().y:break
 					if current<span().x:continue
+					if filled(BASE,sid):continue
+					var group: Array=game.model.slot_definition(BASE,sid).get("pocket_group",[])
+					for part in group:expect(await fetch(game.model.slot_definition(BASE,part).accepts),"stock "+part)
 					await put(BASE,sid)
+					if not group.is_empty():expect(group.all(func(part):return filled(BASE,part)),sid+" brings the whole plug")
 					if not filled(BASE,sid):finish(named());return
 			elif current>=span().x and current<span().y:
 				var key: String = row.completed_by.state.keys()[0].trim_prefix("wound:")

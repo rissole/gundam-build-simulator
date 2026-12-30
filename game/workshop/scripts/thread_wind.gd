@@ -255,10 +255,10 @@ func supplied(owner: String, sid: String) -> void:
 	var key := owner+"."+sid
 	if places.has(key):home[key] = 1.0;_draw(key)
 
-const MANUAL_COMMANDS = ["wind","coil","shut","pull","press","drive","slide","squeeze","across","quarter"]
+const MANUAL_COMMANDS = ["collar","wind","coil","shut","pull","press","drive","slide","squeeze","across","quarter"]
 func manual_commands() -> Array:return MANUAL_COMMANDS
 func command_label(action: String, _task: String = "") -> String:
-	return {"drive":"Drive","coil":"Wind","squeeze":"Squeeze","across":"Pull out","slide":"Slide in","press":"Press on","pull":"Pull up",
+	return {"collar":"Screw the collar up","drive":"Drive","coil":"Wind","squeeze":"Squeeze","across":"Pull out","slide":"Slide in","press":"Press on","pull":"Pull up",
 		"quarter":"Turn","shut":"Turn the cover"}.get(action,"Screw it in")
 func manual_by_hand(_objective: Dictionary) -> bool:return true
 # A single progress refresh can ask once for every threaded fastener.

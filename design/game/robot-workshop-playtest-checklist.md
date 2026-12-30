@@ -817,6 +817,14 @@ New stage text includes “Core dock cage” and “Raise the chest, close the h
 - [ ] **Go to** CORE DOCK CABLES · STEP 7 OF 8, "Branches". **Judge** Can you see the teeth close on both cables before you turn the knob?
 - [ ] **Go to** CORE DOCK CABLES · STEP 8 OF 8, "Cockpit coils". **Judge** Can you see the cable wind onto the clip?
 
+RVK1 reached Back hoop with all 88 pieces. The sideways pull, winding, sight refusal and recovery of a dropped coil worked. Crouching helped on the last plugs. The small contact, the dead aisle, the hidden magnet, repeated pocket selections, one-pixel strokes and the gap between the grip and cable need another look after the changes.
+
+- [ ] **Go to** CORE DOCK CABLES · STEP 1 OF 8, "Neck cable" at load. **Judge** Does the arrow lead through the cross-aisle to the drawer?
+- [ ] **Go to** CORE DOCK CABLES · STEP 5 OF 8, "Front sockets" after both inner magnets. **Judge** Can you follow Operate around the back of the heavy module rig?
+- [ ] **Go to** CORE DOCK CABLES · STEP 5 OF 8, "Front sockets" after tightening the first socket. **Judge** Can you reverse clear of the pit and turn before the stairs?
+
+“Screw it in” → “Screw the collar up” on the first plug. Removed the repeated last sentence from its goal. “Press two magnets into each foot. Fit the rubber feet and spring contacts, then screw the front sockets down.” → “Fit both inner magnets. Drive the mobile platform behind the heavy module rig. Raise the deck and finish one socket at a time.”
+
 New text includes the stage title and description, the eight titles and goals in `tools/chest_dock.py`, the matching drawer names, and the control verbs “Pull”, “Pull up”, “Pull out”, “Press on”, “Screw up”, “Slide in”, “Turn”, “Screw down”, “Plug in”, “Squeeze”, “Tighten” and “Wind”. The lift says “Hang both cockpit coils first”. Unfinished connections use the control verb and part name.
 
 ## Neck on — 2026-12-30
