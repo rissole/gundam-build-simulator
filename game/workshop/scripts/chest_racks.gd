@@ -194,12 +194,16 @@ func _bin(frame: Node3D, rack: Dictionary, place: Dictionary) -> Transform3D:
 	var mesh: MeshInstance3D = storage.game._mesh(storage.game.type_sources[place.kind])
 	var basis := turn.inverse()*Basis.from_euler(AssemblyRuntime.vec(place.turn)*PI/180.0)
 	record.turns = [];record.seats = []
+	var points := mesh.mesh.get_faces() if place.get("mesh_bounds",false) else PackedVector3Array()
 	for k in stock.size():
 		# `over`: that piece goes into the chest turned over about its own z, and lies here so.
 		var lies := basis*Basis(Vector3.BACK,PI) if place.get("over",-1) == k else basis
 		# `about`: that one lies half a turn round.
 		if place.get("about",-1) == k:lies = basis*Basis(Vector3.UP,PI)
 		var bounds: AABB = Transform3D(lies,Vector3.ZERO)*mesh.mesh.get_aabb()
+		if not points.is_empty():
+			bounds = AABB(lies*points[0],Vector3.ZERO)
+			for vertex in points:bounds = bounds.expand(lies*vertex)
 		record.turns.append(lies);record.seats.append(-Vector3(bounds.get_center().x,bounds.position.y,bounds.get_center().z))
 	for k in stock.size():
 		var prop: MeshInstance3D = mesh if k == 0 else mesh.duplicate()

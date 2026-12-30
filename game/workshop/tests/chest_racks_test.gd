@@ -7,7 +7,7 @@ const Hoist = preload("res://scripts/floor_hoist.gd")
 ## The floor hoist: from its hook to its back wheels and a walkway behind, and its width.
 const HOIST_GROUND := 2.01
 const HOIST_WIDE := .90
-const HOISTED := ["CH-802-R","CH-802-L","CH-816","CH-107","CH-363","CH-367-L","CH-367-R","CH-231"]
+const HOISTED := ["CH-812","CH-813","CH-802-R","CH-802-L","CH-816","CH-107","CH-363","CH-367-L","CH-367-R","CH-231"]
 
 func run() -> void:
 	setup()
@@ -20,7 +20,8 @@ func run() -> void:
 	var build: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/chest/chest-build.json"))
 	# A load that is a build of its own lies there as its first piece, if a rack holds it at all.
 	var firsts := {}
-	for parent in build.parents:firsts[parent.id] = parent.base
+	for parent in build.parents:
+		if parent.has("base"):firsts[parent.id] = parent.base
 	var base: Array = build.cranes.map(func(trip):return game.model.items[firsts.get(trip.load_uid,trip.load_uid)].kind)
 	var pieces := 0
 	var wrong := []
@@ -33,11 +34,17 @@ func run() -> void:
 		var bounds: Array = data.racks.filter(func(r):return r.id==place.rack)[0].bounds
 		for k in place.stock.size():
 			var box: AABB = frame.call(place.rack).affine_inverse()*held.props[k].global_transform*held.props[k].mesh.get_aabb()
+			if place.get("mesh_bounds",false):
+				var pose: Transform3D = frame.call(place.rack).affine_inverse()*held.props[k].global_transform
+				var vertices: PackedVector3Array = held.props[k].mesh.get_faces()
+				box = AABB(pose*vertices[0],Vector3.ZERO)
+				for v in vertices:box = box.expand(pose*v)
+				if (box.size-AssemblyRuntime.vec(place.size)).length()>.002:wrong.append([place.number,k,box.size])
 			var on: bool = absf(box.position.y-place.stock[k][1])<.003 and box.position.x>bounds[0]-.01 and box.end.x<bounds[1]+.01 and box.position.z>bounds[2]-.01 and box.end.z<bounds[3]+.01
 			if base.has(place.kind):on = not held.props[k].visible and held.solids[k].disabled
 			elif not held.props[k].visible:on = false
 			if not on:wrong.append([place.number,k,box])
-	expect(data.places.size()==34 and pieces==49 and wrong.is_empty(),"34 numbers, 49 pieces, each lying on its own rack: %d, %d %s"%[data.places.size(),pieces,str(wrong.slice(0,4))])
+	expect(data.places.size()==38 and pieces==61 and wrong.is_empty(),"38 numbers, 61 pieces, each lying on its own rack: %d, %d %s"%[data.places.size(),pieces,str(wrong.slice(0,4))])
 	# What it lies on is solid right under it: the floor hoist asks that of a part on its hook (floor_hoist.gd _carried).
 	await physics_frame
 	var afloat := [];var caught := []
@@ -56,7 +63,7 @@ func run() -> void:
 	expect(caught.is_empty(),"and nothing does once it is lifted: "+str(caught))
 	var cards := 0
 	for node in game.storage.racks.find_children("Cards","MultiMeshInstance3D",true,false):cards += node.multimesh.instance_count
-	expect(cards==34,"One card a number: %d"%cards)
+	expect(cards==38,"One card a number: %d"%cards)
 	var missed := []
 	for place in data.places.filter(func(p):return not base.has(p.kind)):
 		var bin: Node3D = game.bins[place.kind]

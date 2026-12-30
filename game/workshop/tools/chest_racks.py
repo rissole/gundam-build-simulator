@@ -31,15 +31,17 @@ RACKS = {
     "chest_rack_b1": [23.93, 26.82, 10.05, 11.50],
     "chest_rack_b2": [26.84, 30.27, 10.05, 11.65],
     "chest_rack_c": [30.29, 33.17, 10.05, 11.65],
+    "chest_rack_c2": [23.62, 29.97, 5.18, 6.18],
     "chest_rack_c1": [26.95, 33.17, 4.18, 5.16],
     "chest_rack_a": [-11.65, -4.20, 33.19, 34.18],
 }
-TURN = {"chest_rack_c1": -90, "chest_rack_a": 0, "chest_rack_b1": -90, "chest_rack_b2": -90, "chest_rack_c": -90}
+TURN = {"chest_rack_c2": -90, "chest_rack_c1": -90, "chest_rack_a": 0, "chest_rack_b1": -90, "chest_rack_b2": -90, "chest_rack_c": -90}
 # Racks of two lines: the rail between them, which the tall pieces stand against.
 RAILS = {"chest_rack_a": 33.685, "chest_rack_c": 10.465}
 LEAN = .05         # a tall piece's face from the middle of its rail
 # Where a rack is bolted to the next one: the middle of the gap, the flange's middle and its bolts (z).
-JOINS = {"chest_rack_c1": [[33.18, 4.67, 4.70], [33.18, 5.08, 5.10]],
+JOINS = {
+         "chest_rack_c1": [[33.18, 4.67, 4.70], [33.18, 5.08, 5.10]],
          "chest_rack_b1": [[26.83, 10.13, 10.17], [26.83, 10.81, 10.86]],
          "chest_rack_b2": [[30.28, 10.13, 10.17], [30.28, 11.57, 11.53]],
          "chest_rack_c": [[33.18, 10.13, 10.17], [33.18, 10.505, 10.545], [33.18, 11.57, 11.53]]}
@@ -254,8 +256,29 @@ def shoulder_row():
     return out
 
 
+def socket_row():
+    """The west face behind C1. Rotate the pitched cups back to level.
+    Use the extent of the turned vertices, since turning the box around
+    a curved petal would leave it floating over its pads.
+    """
+    result = []
+    x = 23.64
+    for number, turn, size, spacing, pad in [
+            ("CH-811", [0, 0, -15], [.930, .141, .930], .96, .30),
+            ("CH-805", [0, 0, 90], [.570, .140, .550], .60, .17),
+            ("CH-812", [0, 0, -15], [.364, .370, .604], .395, .113),
+            ("CH-813", [0, 90, -15], [.364, .370, .604], .395, .113)]:
+        count = parts()[number]["count"]
+        stock = [[x + (i + .5)*spacing, BED, 6.15-size[2]/2] for i in range(count)]
+        row = place(number, "chest_rack_c2", "back", stock, turn, "bearers", bearers=[-pad, pad])
+        row.update(size=size, mesh_bounds=True)
+        result.append(row)
+        x += count*spacing
+    return result
+
+
 def rows():
-    places = row_a() + rack_b1() + rack_b2() + rack_c() + shoulder_row()
+    places = row_a() + rack_b1() + rack_b2() + rack_c() + shoulder_row() + socket_row()
     assert sorted(p["number"] for p in places) == sorted(parts()), "every number once"
     for a in places:   # nothing overlaps, and all of it is over its rack
         for at in a["stock"]:
