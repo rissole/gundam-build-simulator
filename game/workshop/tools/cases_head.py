@@ -1,4 +1,5 @@
 ROUTINE = (
+    "head_second_84_input_test",
     "head_second_83_input_test",
     "head_second_82_input_test",
     "head_second_81_input_test",
@@ -77,6 +78,7 @@ ROUTINE_RANGE = (
 )
 
 STAGED = {
+    "head_second_84_input_test": "head_second",
     "head_second_83_input_test": "head_second",
     "head_second_82_input_test": "head_second",
     "head_second_81_input_test": "head_second",
@@ -153,6 +155,7 @@ STAGED_RANGE = {
 }
 
 CUE_WALKS = {
+    "cue_head_second_84": "head_second:5:5",
     "cue_head_second_83": "head_second:4:4",
     "cue_head_second_82": "head_second:3:3",
     "cue_head_second_81": "head_second:2:2",
