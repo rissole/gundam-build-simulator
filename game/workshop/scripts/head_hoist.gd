@@ -22,6 +22,7 @@ var solids := {}
 var wheel: MeshInstance3D
 var pickup: Node3D
 var rests: Node3D
+var packing: Node3D
 var rig_shapes := {}
 var pin_tray: Node3D
 var loan: MeshInstance3D
@@ -126,6 +127,13 @@ func _build_bench() -> void:
 	spreader = _piece("Spreader")
 	rests = _piece("Rests")
 	rests.position = M.BENCH
+	packing = Node3D.new()
+	bench.add_child(packing)
+	for z in [-.12,.32]:
+		game.primitives.box(packing,M.BENCH+Vector3(0,.046,z),Vector3(.65,.092,.06),Core.Finish.material("K.Steel"))
+	for side in [-1,1]:
+		for cap in [Vector3(.285,.015,-.36),Vector3(.15,.015,.58)]:
+			game.primitives.box(packing,M.BENCH+cap*Vector3(side,1,1),Vector3(.09,.03,.09),Core.Finish.material("K.Steel"))
 	var wire := CylinderMesh.new()
 	wire.top_radius = .008
 	wire.bottom_radius = .008
@@ -155,7 +163,8 @@ func _rig() -> void:
 	rests.visible = made.has("turn_base") and not made.has("lower_right")
 	pickup.visible = clamp.visible
 	wheel.visible = clamp.visible
-	spreader.visible = cmd in ["lower_left","lower_right"]
+	packing.visible = rests.visible and not made.has("lift_right")
+	spreader.visible = cmd in ["lower_left","lower_right","lift_left","lift_right"]
 	if clamp.visible:
 		var roll := .35*_stroke("tip")+.65*_stroke("turn_base")
 		var plate := _stroke("take_502")
@@ -170,8 +179,8 @@ func _rig() -> void:
 			fall.position = Vector3(end.x,(end.y+point.y)*.5,end.z)
 			fall.scale.y = point.y-end.y
 	elif spreader.visible:
-		var left := cmd=="lower_left"
-		point = M.gate_pick(left,amount)
+		var left := cmd.ends_with("_left")
+		point = M.rail_pick(left,amount) if cmd.begins_with("lift_") else M.gate_pick(left,amount)
 		spreader.position = point
 		spreader.rotation.y = atan2(.135,.85)*(1 if left else -1)
 	block.position = point
@@ -210,6 +219,8 @@ func _moving_pose(sid: String) -> Transform3D:
 			if number=="HD-502":at.origin.y += .43*(1-_stroke("take_502"))
 		"dress","feet","lintel","slide","brace":
 			at = M.gate(_stroke("lower_"+side))
+			if groups[sid]=="lintel" and number!="C-12030":
+				at *= M.lintel(side=="left",_stroke("lift_"+side))
 			if groups[sid]=="brace":
 				at *= M.brace(number,signf(seat.origin.x),_stroke("swing_"+side),_stroke("wind_"+side))
 		"tub","nose","inlet","boards","coils","rotor","fanon","lid":

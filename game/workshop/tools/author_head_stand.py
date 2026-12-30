@@ -15,6 +15,8 @@ GOALS = {
     "lugs": "Press in the bushes. Fit the click pins and springs, then wind in both plugs.",
     "hold": "Pin the hook. Press the yellow tab, then push the horn to reset the hook.",
     "posts": "Hang both lugs. Fit the seats and tighten the screws on each post.",
+    "dress": "Stand the front posts on the knees. Fit the strips, seats and collars.",
+    "lintel": "Cap both rails on the bench. Lift each rail onto the posts and tighten the screws.",
     "hub": "Lower the hub and baseplate. Bolt the plate, tip the hub and press in the cable ring.",
     "set": "Lift and turn the baseplate. Lower the hub over the yellow key.",
     "brace": "Swing both braces into the collars. Turn each turnbuckle four times.",
@@ -147,6 +149,9 @@ def build(stock):
                 action("take_"+kind[-3:], label, stock["sources"][uid]["family"], [0,-1,0] if kind!="hd-747" else [0,1,0], uid)
                 seat(uid,"head_"+kind[-3:])
                 continue
+            if key=="lintel" and kind=="c-12030":
+                for side in ("left","right"):
+                    action("lift_"+side, "Lift the "+side+" rail", "HD-514", [0,1,0])
             if kind == "hd-503":
                 action("tip", "Tip the hub", "HD-502", [0,1,0])
             runs = [pieces]

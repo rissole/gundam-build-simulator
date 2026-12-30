@@ -88,6 +88,20 @@ const PLATE_CENTRE := Vector3(-.000239,.014953,.053707)
 const DROP := 1.14
 const GATE_DROP := .205
 
+# Two packing strips support the tubes at cap shoulder height. Clear the
+# spigots over both post mouths before translating across the bench.
+const RAIL_CENTRE := Vector3(.67977,1.419233,.096024)
+static func lintel(left: bool, t: float) -> Transform3D:
+	var across := smoothstep(.64,.84,t)
+	var rise := lerpf(-1.308,.17,smoothstep(0,.64,t))-.17*smoothstep(.84,1,t)
+	var inward := (.46 if left else -.46)*(1-across)
+	return Transform3D(Basis.IDENTITY,Vector3(inward,rise,0))
+
+static func rail_pick(left: bool, t: float) -> Vector3:
+	var point := RAIL_CENTRE*Vector3(-1 if left else 1,1,1)
+	point.y = 1.46+GATE_DROP
+	return Transform3D(Basis.IDENTITY,BENCH)*lintel(left,t)*point
+
 static func gate_centre(left: bool) -> Vector3:
 	return RIGHT_CENTRE*Vector3(-1 if left else 1,1,1)
 
@@ -120,7 +134,7 @@ static func blocked(cmd: String, feet: Vector3) -> bool:
 		return feet.y<2.2 and route.grow(.27).has_point(Vector2(feet.x,feet.z))
 	var area := TRAVERSE
 	match cmd:
-		"take_501","take_502","tip":area = AT_BENCH
+		"take_501","take_502","tip","lift_left","lift_right":area = AT_BENCH
 		"turn_base","lower_left","lower_right":pass
 		"slide_upper","slide_lower":area = Rect2(-.82,-1.01,2.95,.81)
 		"hang_upper","hang_lower":area = Rect2(.66,-1.02,1.31,1.23)

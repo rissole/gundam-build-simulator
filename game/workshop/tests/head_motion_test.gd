@@ -20,6 +20,10 @@ func _initialize() -> void:
 		var pick := M.pick(t,1,true)
 		centred = centred and (pick-centre).is_equal_approx(Vector3.UP*M.DROP)
 		for left in [true,false]:
+			var rail := M.BENCH+M.lintel(left,t)*(M.RAIL_CENTRE*Vector3(-1 if left else 1,1,1))
+			var offset := M.rail_pick(left,t)-rail
+			centred = centred and offset.is_equal_approx(Vector3.UP*(1.46+M.GATE_DROP-M.RAIL_CENTRE.y))
+			guarded = guarded and M.blocked("lift_left" if left else "lift_right",rail)
 			var mass := M.gate(t)*M.gate_centre(left)
 			var hook := M.gate_pick(left,t)
 			centred = centred and hook.y>mass.y and absf(hook.x-mass.x)<.00001 and absf(hook.z-mass.z)<.00001
@@ -46,6 +50,8 @@ func _initialize() -> void:
 		expect((M.brace("HD-521",side,1,1)*b).is_equal_approx(b),"Upper eye reaches the pin")
 		var quarter := M.brace("HD-519",side,1,.0625)
 		expect(absf(quarter.basis.x.dot(Vector3.RIGHT))<.00001,"A sixteenth of the stroke turns a quarter")
+	for left in [true,false]:
+		expect(is_equal_approx((M.lintel(left,0)*Vector3(0,1.338,0)).y,.03) and M.lintel(left,1).is_equal_approx(Transform3D.IDENTITY),"Caps start on deck pads and end in posts")
 	var blade := C.seat("HD-792__HD_wiring_1_001").origin
 	var swept := M.fan(true,.25,1)*blade
 	expect(blade.distance_to(swept)>.10 and is_equal_approx(blade.z,swept.z),"Blade travels round the shaft")

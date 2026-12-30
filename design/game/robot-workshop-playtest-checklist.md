@@ -7066,3 +7066,9 @@ remains for the high collar and collet. No stool change.
 - “Build and test the hinges and catches. Fit the releases.” → “Test the catches and hang the hoop arms on both sides.”
 - New manual goals cover pinching the seats in the right and left hoop arms and hanging and tightening the arms on each side. New “Hang” drags name each front, double front, rear and double rear arm.
 - Load Head arms (`./play.command -- --stage=head_arms`). Go to Head arms, STEP 9 OF 11, Right arms. Is the rear flange easy to find for the third Hang?
+
+### Head stand repairs
+
+- Two front posts — “Clamp the collars round the front posts.” → “Stand the front posts on the knees. Fit the strips, seats and collars.”
+- Upper rails — “Screw the upper rails to the posts.” → “Cap both rails on the bench. Lift each rail onto the posts and tighten the screws.”
+- New grips — “Lift the left rail” and “Lift the right rail”.
