@@ -61,12 +61,12 @@ func fetched(key: String, label: String) -> bool:
 
 ## All the way down, open, the frame's own metal passes clear of the load, its supports and the bed.
 func comes_down_clear(label: String) -> void:
-	var own: Array = drawn(frames_.parts.frame)
-	var others: Array = drawn(game.assembly_node(crane.uid))
+	var own: Array = pieces_of(frames_.parts.frame)
+	var others: Array = pieces_of(game.assembly_node(crane.uid))
 	var latch: Node = game.equipment.get_equipment("ring_catch")
-	if latch.rings.has(crane.uid):others += drawn(latch.rings[crane.uid].support)
+	if latch.rings.has(crane.uid):others += pieces_of(latch.rings[crane.uid].support)
 	else:
-		for shown in game.leg_layout.blockout.get_children():others += drawn(shown).filter(func(piece):return (piece.global_position-crane.source_pose.origin).length() < 3.0)
+		for shown in game.leg_layout.blockout.get_children():others += pieces_of(shown).filter(func(piece):return (piece.global_position-crane.source_pose.origin).length() < 3.0)
 	expect(own.size() > 5 and others.size() > 5,label+"there are pieces to compare: %d %d"%[own.size(),others.size()])
 	var reel: float = frames_.reel
 	var met := {}
@@ -75,32 +75,6 @@ func comes_down_clear(label: String) -> void:
 		for hit in crossings(own,others)+crossings(others,own):met[hit] = at
 	expect(met.is_empty(),label+"the frame comes down clear of everything: "+str(met))
 	frames_.reel = reel;frames_.refresh_rig()
-
-func drawn(root: Node) -> Array:
-	return ([root] if root is MeshInstance3D else [])+root.find_children("*","MeshInstance3D",true,false).filter(func(piece):return piece.is_visible_in_tree() and piece.mesh != null)
-
-var _solid := {}
-var _corners := {}
-## Which of `ones`' edges go through which of `others`' faces.
-func crossings(ones: Array, others: Array) -> Array:
-	var result := []
-	for one: MeshInstance3D in ones:
-		var box: AABB = one.global_transform*one.get_aabb()
-		for other: MeshInstance3D in others:
-			if not box.intersects(other.global_transform*other.get_aabb()):continue
-			if not _corners.has(one.mesh):_corners[one.mesh] = one.mesh.get_faces()
-			if not _solid.has(other.mesh):_solid[other.mesh] = other.mesh.generate_triangle_mesh()
-			var into: Transform3D = other.global_transform.affine_inverse()*one.global_transform
-			var bounds: AABB = other.get_aabb()
-			var faces: PackedVector3Array = into*(_corners[one.mesh] as PackedVector3Array)
-			for i in range(0,faces.size(),3):
-				var hit := false
-				for j in 3:
-					var from: Vector3 = faces[i+j];var to: Vector3 = faces[i+(j+1)%3]
-					if from.is_equal_approx(to) or not bounds.intersects_segment(from,to):continue
-					if not _solid[other.mesh].intersect_segment(from,to).is_empty():hit = true;break
-				if hit:result.append("%s through %s"%[one.get_path().get_concatenated_names().right(60),other.get_path().get_concatenated_names().right(60)]);break
-	return result
 
 func bottom() -> float:
 	var low := INF
@@ -231,7 +205,7 @@ func seen_from_the_deck(label: String) -> void:
 func clear_of_rider(label: String) -> void:
 	var axis: Vector3 = frames_._axis(ride.load_frame)
 	var deck: Vector3 = ride._deck_world()
-	var pieces: Array = drawn(game.assembly_node(crane.uid))+drawn(frames_.parts.frame)
+	var pieces: Array = pieces_of(game.assembly_node(crane.uid))+pieces_of(frames_.parts.frame)
 	var reach := 0.0
 	for piece in pieces:
 		for i in 8:reach = maxf(reach,axis.distance_to(piece.global_transform*piece.get_aabb().get_endpoint(i)))

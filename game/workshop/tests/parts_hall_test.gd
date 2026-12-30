@@ -12,7 +12,7 @@ const PREFIX = {"FA":["foot_1","foot_2"],"PV":["hip_1","hip_2"],"LG":["limbs_tor
 ## What more than one of the foot, the hip, the legs and the power core has fetched,
 ## and the core's other screws.
 const Core = preload("res://scripts/core_parts.gd")
-const SHARED = ["D-08030","H-06016","H-06020","H-06025","H-06050","H-08020","H-08025","H-08030","H-08040","H-10020","H-10025","H-10030","H-10040","H-10050","H-12030","H-12040","H-12050","H-16060","H-20060","H-24070","H-24100","H-36140","OR-026","PC-D12025","PC-F12025","PC-F8016","PC-H16","PC-H16030","PC-H8020","R-12","R-44","W-10","W-12","W-16","W-20","W-24","W-36"]
+const SHARED = ["D-08030","D-12040","H-06016","H-06020","H-06025","H-06050","H-08020","H-08025","H-08030","H-08040","H-10020","H-10025","H-10030","H-10040","H-10050","H-12030","H-12040","H-12050","H-16060","H-20060","H-24070","H-24100","H-36140","OR-026","PC-D12025","PC-F12025","PC-F8016","PC-H16","PC-H16030","PC-H8020","R-12","R-44","W-10","W-12","W-16","W-20","W-24","W-36"]
 
 class Fixture extends "res://scripts/workshop.gd":
 	func _ready() -> void:pass
@@ -169,7 +169,7 @@ func _check_cards() -> void:
 	for kind in game.bins:
 		var bin: Node3D = game.bins[kind]
 		var section: String = bin.get_meta("section")
-		if section=="chest_racks":continue   # chest_racks_test
+		if section in ["chest_racks","engine_hand_rack"]:continue   # chest_racks_test, frame_beams_test
 		var family: String = game.model.definitions.parts[kind].family
 		if not sheets.has(section) or not game.storage.cards[section].has(family):
 			bad.append(family)
@@ -190,7 +190,7 @@ func stock() -> void:
 		if not node.has_meta("bin_kind"):continue
 		var kind: String = node.get_meta("bin_kind")
 		var part: Dictionary = game.model.definitions.parts[kind]
-		if node.get_meta("section")=="chest_racks":continue   # on the open floor: chest_racks_test
+		if node.get_meta("section") in ["chest_racks","engine_hand_rack"]:continue   # on the open floor: chest_racks_test, frame_beams_test
 		var bay: Array = hall.end_bays.filter(func(c):return part.family in c.families)
 		var allowed: Array = sections_of(part.family)
 		var section: String = node.get_meta("section")
@@ -259,6 +259,11 @@ func stock() -> void:
 	# The first thrust frame's joint flange is the root of its build and too wide for a shelf.
 	expect(game.model.assemblies.booster_engine_1.location=="support:plate_rack_1" and not game.bins.has("bp-201"),"the joint flange leans in the plate rack")
 	hall_kinds.erase("bp-201")
+	expect(game.model.items["BP-212__001"].location=="support:plate_rack_2" and not game.bins.has("bp-212"),"and the base plate under it")
+	hall_kinds.erase("bp-212")
+	for beam in ["bp-208","bp-209"]:
+		expect(game.bins.has(beam) and game.bins[beam].get_meta("section")=="engine_hand_rack",beam+" lies on the beam rack")
+		hall_kinds.erase(beam)
 	# The neck's trestles and their shoes wait on the floor behind chest rack B1.
 	for kind in ["wg-10","wg-11"]:
 		expect(game.bins.has(kind) and game.bins[kind].global_position.z>22.0 and not bins.has(kind),kind+" waits behind the chest racks")
@@ -526,7 +531,7 @@ func hardware_stock() -> void:
 		if stocked==0 or stocked*piece.x*piece.y*piece.z>room or range(3).any(func(i):return sides[i]>clear[i]):tight.append("%s x%d"%[drawer.family,stocked])
 	for screw in ["h-06016","h-08025"]:
 		var total: int = game.model.count_at(screw,"bin")
-		expect(total==(80 if screw=="h-06016" else 63),"%s includes both pumps, screw rings, chambers and the first thrust frame in the shared drawer: %d"%[screw,total])
+		expect(total==(80 if screw=="h-06016" else 69),"%s includes both pumps, screw rings, chambers and the first thrust frame in the shared drawer: %d"%[screw,total])
 	var kept: Array = hall.fasteners.drawers.map(func(d):return d.family).filter(func(f):return f!=null)
 	kept.sort()
 	expect(kept==SHARED and SHARED.all(func(f):return column_of(f).is_empty()),"The bank is the one home of the shared fasteners: "+str(kept))

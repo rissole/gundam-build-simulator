@@ -101,6 +101,10 @@ const CART_NEAR := 5.0
 const TURN_ROOM := .5
 ## A part let down from above comes over its place this share of its way up.
 const OVER_IT := .6
+## So far beside the side a level way in is come to from, in degrees, the pusher is led round to it: until within the first,
+## and again from the second. The spot is so far out, the part's middle that much before its place.
+const ROUND_SIDE := [35.0,20.0]
+const COME_OUT := [1.0,.7,1.3]
 const GOT_AWAY := .03
 ## No further under a part than this is what carries it: a rack's rubber is drawn, not solid.
 const CARRIED := .08
@@ -174,6 +178,7 @@ var _takes: Array = []
 var _takes_of := -1
 var _place: Dictionary = {}
 var _came_out := true
+var _coming_round := false
 
 func setup(workshop: Node3D, layout: Node) -> void:
 	game = workshop;equipment_id = "floor_hoist";name = "FloorHoist"
@@ -1076,13 +1081,32 @@ func _into() -> Array[RID]:
 	return result
 
 ## The turn a hand gives the hanging part, from the hoist's own: straight to the one with which the hoist stands
-## outside a level way in, or at work over its place to the one it goes in by; else a quarter.
+## outside a level way in, or at work over its place to the one it goes in by; else a quarter. A hoist that comes
+## from another side gets it in line from there: turned for the right side already, or with no room for that turn.
 func _turned_for() -> float:
 	if not _place.is_empty() and (not _down() or _flat(_place.to.origin-_hang().origin).length() < TURN_BY):
-		var stood := atan2(_place.stood.x,_place.stood.z) if not _down() else global_rotation.y
-		var wanted := wrapf(_place.to.basis.get_euler().y-stood,-PI,PI)
-		if absf(wrapf(wanted-_yaw_from,-PI,PI)) > .2:return wanted
+		var turns: Array = [global_rotation.y] if _down() else [atan2(_place.stood.x,_place.stood.z),global_rotation.y]
+		turns = turns.map(func(stood):return wrapf(_place.to.basis.get_euler().y-stood,-PI,PI)).filter(func(wanted):return absf(wrapf(wanted-_yaw_from,-PI,PI)) > .2)
+		var free: Array = turns if turns.size() < 2 else turns.filter(func(wanted):return _turn_error(wanted).is_empty())
+		if not turns.is_empty():return turns[0] if free.is_empty() else free[0]
 	return wrapf(_yaw_from+PI/2,-PI,PI)
+
+## Where on the floor the pusher comes from to a place it goes into level, while they push the hoist from another side; null
+## once they are round, or where there is no room for them.
+func come_round(owner: String, sid: String) -> Variant:
+	if not gripped or seated or _place.is_empty() or _down() or _place.owner != owner or _place.sid != sid:return null
+	var way := _flat(_place.stood).normalized();var home: Vector3 = _place.to.origin
+	var off := absf(way.angle_to(_flat(game.player.global_position-home)))
+	if off < deg_to_rad(ROUND_SIDE[int(_coming_round)]):
+		_coming_round = false
+		return null
+	_coming_round = true
+	var stands: Node = game.equipment.get_equipment("work_stands")
+	for out in COME_OUT:
+		var far: float = float(data.reach)+BAR.z+STAND_OFF+out
+		var spot := Vector3(home.x+way.x*far,global_position.y,home.z+way.y*far)
+		if stands == null or stands.stands_free(spot):return spot
+	return null
 
 ## Half the way across the part, over the floor: what it needs round its balance point to turn.
 func _round() -> float:

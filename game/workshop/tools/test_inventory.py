@@ -89,6 +89,30 @@ ROUTINE = (
     'arm_ring_cap_test',
     'arm_elbow_test',
     'arm_frame_test',
+    'arm_joint_test',
+    'arm_press_test',
+    'arm_bend_test',
+    'arm_ram_test',
+    'arm_tray_test',
+    'arm_tray_lift_test',
+    'arm_cooler_test',
+    'arm_matrix_test',
+    'arm_fan_test',
+    'arm_wrist_rams_test',
+    'arm_wrist_swap_test',
+    'arm_wrist_pivots_test',
+    'arm_wrist_sling_test',
+    'arm_wrist_outer_test',
+    'arm_wrist_rear_test',
+    'arm_ball_test',
+    'arm_wrist_power_test',
+    'arm_wrist_supply_test', 'arm_wrist_drive_test',
+    'arm_wrist_boot_test',
+    'arm_wrist_test',
+    'arm_ram_repeat_test',
+    'arm_ram_guard_test',
+    'arm_pin_test',
+    'arm_lines_test', 'arm_tail_test', 'arm_thread_test', 'arm_loop_test', 'arm_power_test', 'arm_shells_test',
     'shoulder_run_test',
     'shoulder_hang_test',
     'shoulder_repeat_test',
@@ -219,6 +243,7 @@ ROUTINE = (
     'chest_window_hand_input_test',  # The neck's underside cover and seal, the spoke's key and bush, the window by hand; saved.
     'chest_walls_hoist_input_test',  # The neck's east side plate against the box by the floor hoist, which holds it until four screws are in.
     'chest_second_wall_hoist_input_test',  # The west one, the hoist coming aslant past the empty trestles.
+    'chest_wall_aside_hoist_input_test',  # The same plate pushed up from another side: the arrow leads round, and what the place asks for brings it in.
     'chest_foot_hand_input_test',  # The neck's foot by trolley and hand, then the pins' screws and the earth strap on the chest; saved.
     'chest_foot_crane_input_test',  # The foot over in its straps and onto the chest by crane, held until its four big screws are in.
     'chest_neck_on_crane_input_test',  # The finished neck down over its foot, held until its four pins are in.
@@ -427,6 +452,11 @@ ROUTINE = (
     'axle_build_test',  # The first engine's first axle by real input: the nut spun down, half way over a load, its screws after it.
     'axle_swap_test',  # The service bed out of its well round a player who stands on it, the axle block's empty place, the second axle by the Swap.
     'flange_ride_test',  # The thrust frame's joint flange by crane from the plate rack onto the engine cart; two pins hold it there.
+    'axle_ride_test',  # Both finished axles by crane from their block onto the joint flange, laid down in the air on the way.
+    'frame_beams_test',  # The cross beams slid down their slots by hand, the dowels tapped in and the screws.
+    'frame_pipe_test',  # The fuel pipe pushed home on its seal and the rear socket screwed into its housing, each let go half way.
+    'frame_brackets_test',  # The fuel elbow pushed into the pipe on its seal, and the three pump brackets with their screws.
+    'base_ride_test',  # The base plate by crane from under the first flange's empty rests, over the air way's end onto the frame.
     'frame_build_test',  # The fuel plug, its spring ring, the power plug and the air way into the flange by hand, from the floor round the cart.
     'fuel_plug_test',  # The first engine's fuel plug: its spring holds the rest up until the seat ring is screwed down, half way over a load; the valve pressed and let go.
     'chamber_injector_test',  # The first chamber's air swirler, injectors and igniters by hand; the bare swirler and the early plate refused.
@@ -553,6 +583,11 @@ STAGED = {
     'fuel_plug_test': 'booster_axles',
     'flange_ride_test': 'booster_frame',
     'frame_build_test': 'booster_flange',
+    'axle_ride_test': 'booster_piped',
+    'frame_beams_test': 'booster_beams',
+    'frame_pipe_test': 'booster_beamed',
+    'base_ride_test': 'booster_sealed',
+    'frame_brackets_test': 'booster_based',
     'chamber_ride_test': 'booster_rings',
     'chamber_wedge_test': 'booster_rings',
     'chamber_second_test': 'booster_rings',
@@ -656,6 +691,7 @@ STAGED = {
     'chest_window_hand_input_test': 'chest_neck_walls',
     'chest_walls_hoist_input_test': 'chest_neck_walls',
     'chest_second_wall_hoist_input_test': 'chest_neck_walls',
+    'chest_wall_aside_hoist_input_test': 'chest_neck_walls',
     'chest_neck_cover_input_test': 'chest_neck_walls',
     'chest_foot_hand_input_test': 'chest_neck_on',
     'chest_foot_crane_input_test': 'chest_neck_on',
@@ -1007,6 +1043,8 @@ CUE_WALKS = {
     'cue_booster_chamber_second_3': 'booster_chamber_second:18:9999:booster_valved',
     'cue_booster_axles': 'booster_axles',
     'cue_booster_frame': 'booster_frame',
+    'cue_booster_beams': 'booster_beams',
+    'cue_booster_base': 'booster_base',
     'cue_booster_bands': 'booster_bands',
     'cue_booster_pumps_1': 'booster_pumps:1:7',
     'cue_booster_pumps_2': 'booster_pumps:8:14',
@@ -1025,3 +1063,14 @@ CUE_WALKS = {
 }
 ROUTINE += tuple(CUE_WALKS)
 STAGED |= {name: (walk.split(':')[3:] or walk.split(':'))[0] for name, walk in CUE_WALKS.items()}
+
+# Both barrel insertion and the slung transfer, split by ram.
+ARM_LIFTS = {
+    "lift_cooler": "arm_cooler:0,25",
+    "lift_joint": "arm_joint:10,11,25,26,27,28",
+    "lift_ram_inner": "arm_rams:5,26",
+    "lift_ram_outer": "arm_rams:32,53",
+    "lift_wrist_rear": "arm_wrist_rams:5,26",
+    "lift_wrist_outer": "arm_wrist_rams:35,56",
+}
+ROUTINE += tuple(ARM_LIFTS)

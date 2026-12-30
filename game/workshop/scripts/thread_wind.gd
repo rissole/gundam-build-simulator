@@ -3,7 +3,8 @@ extends "res://scripts/equipment.gd"
 ## the chest's lifting posts, the neck's ring nut. Its connection says so: `wind` {rise, turns, at}, how far over its place
 ## it stands before (under it, for a nut wound up from below), in how many turns it goes home, and `at`, from where to where
 ## along it a hand gets hold of it. What goes on after it
-## waits (`requires_state` on `wound:OWNER.SLOT`). It is drawn by itself (`render`: "separate").
+## waits (`requires_state` on `wound:OWNER.SLOT`). It is drawn by itself (`render`: "separate"). `verb`: what a hand does to it,
+## if it isn't screwed in; its page then asks for the command "shut" instead of "wind".
 const NutWind = preload("res://scripts/nut_wind.gd")
 const EquipmentButton = preload("res://scripts/equipment_button.gd")
 const WayArrows = preload("res://scripts/way_arrows.gd")
@@ -95,7 +96,7 @@ func controls() -> Array[Dictionary]:
 		if piece == null:continue
 		var spot := _spot(key)
 		if not piece.has_meta("hold_handler"):EquipmentButton.set_hold_handler(piece,_wind.bind(key))
-		result.append(control_entry(piece,"wind:"+key,game.components.title(game.model.slot_definition(places[key].owner,places[key].sid).accepts),.09,{"verb":"Screw in","input":"spin","drag_target":self,
+		result.append(control_entry(piece,"wind:"+key,game.components.title(game.model.slot_definition(places[key].owner,places[key].sid).accepts),.09,{"verb":places[key].spec.get("verb","Screw in"),"input":"spin","drag_target":self,
 			"allowed":[game.assembly_node(game.model.top_level(places[key].owner))],"on_build":places[key].owner,"on_work":true,"outline":true,"point":spot,"seen_from":_shows.bind(key),"grip_segments":[[_on(key,0.0),_on(key,1.0)] if _up(key) > 0.0 else [spot,spot]]}))
 	return result
 
@@ -137,9 +138,9 @@ func supplied(owner: String, sid: String) -> void:
 	var key := owner+"."+sid
 	if places.has(key):home[key] = 1.0;_draw(key)
 
-const MANUAL_COMMANDS = ["wind"]
+const MANUAL_COMMANDS = ["wind","shut"]
 func manual_commands() -> Array:return MANUAL_COMMANDS
-func command_label(_action: String, _task: String = "") -> String:return "Screw it in"
+func command_label(action: String, _task: String = "") -> String:return "Turn the cover" if action == "shut" else "Screw it in"
 func manual_by_hand(_objective: Dictionary) -> bool:return true
 func manual_state() -> Dictionary:
 	var state := {}

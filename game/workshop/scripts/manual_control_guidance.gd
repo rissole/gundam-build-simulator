@@ -193,8 +193,11 @@ func _restore_strokes() -> void:
 		if is_instance_valid(target):target.stroke_access(true)
 	_muted.clear()
 
+## Only on work in a bench's stand, which R turns round. What stands on the floor is walked round: its
+## control stays lit, and the arrow leads to where it shows (_come_to()).
 func _stroke(entry: Dictionary) -> bool:
-	return not entry.get("guide_grip",false) and entry.has("on_build") and entry.get("input","") in ["spin","drag"]
+	var stands = game.equipment.get_equipment("work_stands")
+	return not entry.get("guide_grip",false) and entry.has("on_build") and entry.get("input","") in ["spin","drag"] and stands != null and not stands.hold_of(entry.on_build).is_empty()
 
 func update() -> void:
 	stroke_step = null
