@@ -3,6 +3,11 @@
 Walk the complete wider workshop yourself. A stage jump only sets the scene.
 
 
+
+## Cables feel rigid (user, 2026-12-31)
+
+- [ ] Deferred by the user, queued as [cables from a coil](handoff/swarm/CABLES-task.md): pick every cable up as a coil, left-click the two places it connects to, a physical cable drapes and trails between them.
+
 ## Second player's playtest, 2026-12-29
 
 About 30 minutes in the browser, new player, trackpad, to roughly halfway through the left foot. Causes marked "code" were read in the scripts, not reproduced. Tasks in priority order.
@@ -7587,6 +7592,10 @@ Load **Shoulder cup** (`./play.command -- --stage=chest_cup`). Go to each page i
 - **STEP 10 OF 12**, **Saddle**. Can you see where to reach the last screw while the crane holds the saddle?
 - **STEP 11 OF 12**, **Cup on the root**. Can you tell where to line up for the sideways approach?
 - **STEP 12 OF 12**, **Four big screws inside**. Does crouching beside the bowl give a clear view of all four heads?
+
+The cup's rack stands beside the floor hoist's way. Load **Chest base legs** (`./play.command -- --stage=chest_base_legs`).
+
+- **STEP 1 OF 20**, **Rear feet**. With a foot on the hook, can you turn the hoist out of the rack without a fight? The player has to step in close to the bar first.
 
 
 ## Head arms, pages 50–58

@@ -18,7 +18,13 @@ extends "res://tests/kit/crane_ride_check.gd"
 ## Route end -> why it is blocked in this world. A listed end that comes up
 ## clear fails, so the list only shrinks. The arms' are out of scope until the
 ## arms are built (the look demo covers the foot, legs and hip).
+## Both cup flights need the fitted neck and locked joint. By then the forks
+## and their beams (including the braces attached to stock) are on the legs,
+## and the chest has left its store. Both cup input cases sweep every end and
+## the whole approach again in chest_cup before flying the route.
 const KNOWN := {
+	"socket_rim seat":"the stored knee fork occupies the future trestles",
+	"socket_saddle pickup":"the chest still waits in its store",
 	"left_arm pickup":"the left leg gallery stands there until the legs are docked; clear in the right_arm stage",
 	"right_arm pickup":"the right leg gallery stands there until the legs are docked; clear in the right_arm stage",
 }
@@ -51,6 +57,7 @@ const GRAZE := "its blocks graze the leg cart; what is drawn is clear"
 ## The right upper-leg beam lies where the engine cart's platform lands, until the right leg is built.
 const CART := "the right upper-leg beam lies there here; clear where it flies (flange_ride_test, axle_ride_test, base_ride_test)"
 const WAY_OPEN := {
+	"socket_rim":"the beam brace and knee fork still wait in stock",
 	"shin":GRAZE,"fork":GRAZE,"right_shin":GRAZE,"right_fork":GRAZE,
 	"outer_shell":"its blocks touch the leg cart, and the ankle brace at the seat; what is drawn is clear",
 	"right_foot":"the Foot cradle's toe carriage stands in the way here; clear where it flies",
