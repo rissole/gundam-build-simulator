@@ -14,7 +14,7 @@ func run() -> void:
 		expect(crane.markers.values().any(func(mark):return mark.visible),"it is lit there")
 		var seat: Vector3 = AssemblyRuntime.vec(crane.tasks.base_1.receiver_pose.position)
 		var home: Vector3 = AssemblyRuntime.vec(crane.tasks.base_1.source_pose.position)
-		if await ride_route("base_1",NAN,Vector3.ZERO,HIGH,[Vector2(home.x,seat.z)] as Array[Vector2]):
+		if await ride_route("base_1",NAN,Vector3.ZERO,HIGH,[Vector2(home.x,seat.z)] as Array[Vector2],[] as Array[String],back_again.bind(home,1)):
 			await travel(240,func():return rack.turned[1] == rack.TURN)
 			expect(rack.turned[1] == rack.TURN and game.model.items[PLATE].location == "installed","it lies on the frame and its rests swing away: %s"%[rack.turned])
 			expect(game.model.integrity_errors().is_empty(),"every piece is in one place: "+str(game.model.integrity_errors()))
@@ -22,3 +22,6 @@ func run() -> void:
 
 func on_magnets() -> void:
 	expect(game.model.items[PLATE].location == "installed" and not page_done(9),"it lies on the frame, the crane still over it")
+	# Its bore is as wide as the air way's end that it goes over: the two faces lie in one another, to a micron.
+	var there: Array = (pieces_of(cart)+pieces_of(game.runtime.node(ENGINE))).filter(func(piece):return piece.get_meta("slot_id","") != "BP-219__001")
+	lands_clear(game.equipment.get_equipment("engine_frame")._mesh(ENGINE,PLATE),there,"the base plate: ")

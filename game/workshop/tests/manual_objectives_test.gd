@@ -128,11 +128,13 @@ func run() -> void:
 	rig_commands.append_array(supports_script.template_commands(layout.workshop.bulky_fixture.templates.keys()))
 	var commands = {"service_crane":preload("res://scripts/service_crane.gd").MANUAL_COMMANDS,"foot_carrier":preload("res://scripts/foot_carrier.gd").MANUAL_COMMANDS,"module_supports":rig_commands,"leg_rail":preload("res://scripts/indexed_leg_rail.gd").MANUAL_COMMANDS,"captive_controls":preload("res://scripts/captive_controls.gd").lock_commands(lock_ids),"core_guide":preload("res://scripts/core_guide.gd").MANUAL_COMMANDS,"backpack_hinge":preload("res://scripts/backpack_hinge.gd").MANUAL_COMMANDS}
 	commands["workshop_access"] = preload("res://tests/kit/manual_fronts.gd").MANUAL_COMMANDS
+	commands["thread_wind"] = preload("res://scripts/thread_wind.gd").MANUAL_COMMANDS
 	commands["hip_rig"] = preload("res://scripts/hip_rig.gd").command_ids(JSON.parse_string(FileAccess.get_file_as_string("res://assets/hip-workshop.json")).equipment)
 	commands["orientation"] = preload("res://scripts/orientation_room.gd").MANUAL_COMMANDS
 	commands["foot_jig"] = preload("res://scripts/foot_jig.gd").MANUAL_COMMANDS
 	commands["joint_restraints"] = preload("res://scripts/passive_joint_restraints.gd").command_ids(layout.restraints)
 	commands["shin_latches"] = preload("res://scripts/shin_latches.gd").MANUAL_COMMANDS
+	commands["core_controls"] = preload("res://scripts/core_controls.gd").LABELS.keys()
 	commands["chamber_build"] = preload("res://scripts/chamber_build.gd").LABELS.keys()
 	commands["chamber_valve"] = preload("res://scripts/chamber_valve.gd").LABELS.keys()
 	commands["chamber_frames"] = preload("res://scripts/chamber_frames.gd").LABELS.keys()
@@ -188,7 +190,7 @@ func run() -> void:
 	var untasked = {"title":"Deliver","goal":"g","view":"components","slots":[],"objectives":[{"op":"operate","machine":"service_crane","command":"go:receiver"}]}
 	var untasked_errors = Objectives.errors(manual_of(untasked),commands)
 	expect(not untasked_errors.is_empty() and joined(untasked_errors).contains("go:receiver needs a task"),"go:receiver without a task is rejected: "+joined(untasked_errors))
-	var foreign_guard = {"title":"Park","goal":"g","view":"components","slots":[],"machine_scope":{"service_crane":{"task":"core_store"}},"objectives":[{"op":"detach","machine":"service_crane","requires_state":{"machine":"service_crane","task":"core","phase":"arrived"}}]}
+	var foreign_guard = {"title":"Park","goal":"g","view":"components","slots":[],"machine_scope":{"service_crane":{"task":"chest_store"}},"objectives":[{"op":"detach","machine":"service_crane","requires_state":{"machine":"service_crane","task":"core","phase":"arrived"}}]}
 	var foreign_errors = Objectives.errors(manual_of(foreign_guard),commands)
 	expect(joined(foreign_errors).contains("outside the page's crane scope"),"a crane guard on another trip is rejected: "+joined(foreign_errors))
 	var goalless = {"title":"Bolt","view":"components","slots":["a"],"objectives":[{"op":"fit","slots":["a"]}]}

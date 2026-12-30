@@ -69,7 +69,8 @@ RACK = [-3.60, 0, 33.65]
 # The plates lie on it as they go on the cart, a quarter turn round, their datum this high (the
 # drawing's own height is its A).
 TIERS = {"BP-201__001": .646, "BP-212__001": .002, "BP-201__002": .410, "BP-212__002": -.234}
-RACK_SOLID = [-.60, .60, 0, .50, -.85, .85]
+# What stands there, in the rack's own frame (a quarter turn round): its foot as one low step, its posts.
+RACK_SOLIDS = [[-.85, .85, 0, .05, -.60, .60], *[[x-.042, x+.042, .05, .481, z-.042, z+.042] for x in (-.755, .755) for z in (-.20, .20)]]
 
 
 def cart():
@@ -81,7 +82,8 @@ def cart():
 
 # The shelves for what is carried in both hands: X of a bay's middle, the shelf's two levels, the
 # pieces' datum over each and its Z, all in the rack's frame. The first engine's on the upper one.
-HAND = dict(origin=[-11.99, 0, 32.80], turn=-90, front=.34, solids=[[-2.49, 2.49, 0, 1.72, -.34, .34]])
+# Its back stands against the west wall's kerb, across the aisle from chest rack A.
+HAND = dict(origin=[-13.40, 0, 32.80], turn=90, front=.34, solids=[[-2.49, 2.49, 0, 1.72, -.34, .34]])
 SHELVES = (1.15, .46)
 # Its outside faces this way in the drawing; turned to the shelf's front.
 HALF = -30
@@ -108,7 +110,7 @@ def hand_rack():
 
 
 def rack():
-    return dict(origin=RACK, solid=RACK_SOLID)
+    return dict(origin=RACK, solids=RACK_SOLIDS)
 
 
 def on_cart(position):

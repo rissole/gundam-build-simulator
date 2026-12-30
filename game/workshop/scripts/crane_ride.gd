@@ -334,7 +334,22 @@ func target_beam() -> Variant:
 	# Once the player has been brought to it: the pickup is the next step's
 	# target. The snap (dock) glides straight onto it, so it stays up through it.
 	if phase in ["fly","dock"] and crane._waiting(crane.task):return _pickup_beam()
+	var up: Variant = raised_beam()
+	if up != null:return up
 	return clear_beam() if crane._installed() and not clear() else null
+
+## While the rider is at the controls: where the empty hook goes up to from what it put down, when the
+## manual's page wants it raised there or is on to another trip; at least over the rider's head. Else null.
+const RAISED_BY := 2.2
+func raised_beam() -> Variant:
+	if not controls_ui.is_open or not _let_go():return null
+	var guide = game.get("manual_control_guidance")
+	if not crane.still_down() and not (is_instance_valid(guide) and guide.machine == crane):return null
+	var now: Transform3D = crane._beam_pose()
+	return now.translated(Vector3.UP*maxf(RAISED_BY,crane._load_beam(landing()).origin.y-now.origin.y))
+
+## The hook hangs empty where it has just put its load down.
+func _let_go() -> bool:return phase.is_empty() and crane.station == "receiver" and not crane.raised and crane.motion.is_empty() and crane.attached_count() == 0
 
 ## Where a trip's empty hook waits out of the way of the work that goes on under it (route `clear`), or null.
 func clear_beam() -> Variant:
@@ -446,7 +461,8 @@ func held_up() -> String:return "" if _barred.is_empty() else Refusal.again(_bar
 func _way_down_error() -> String:
 	var loaded: bool = crane._crane_owned()
 	var frames: Array[Transform3D] = []
-	if not loaded:frames.append_array([crane._beam_pose(),_pickup_beam()])
+	if loaded and phase.is_empty() and crane.station=="source":frames.append_array([crane.load_pose(),crane.source_pose])
+	elif not loaded:frames.append_array([crane._beam_pose(),_pickup_beam()])
 	else:
 		frames.append(load_frame if phase == "fly" else crane.load_pose())
 		var next := landing_index() if phase == "fly" else maxi(landing_index(),ceili(crane.path-.001))
@@ -454,7 +470,7 @@ func _way_down_error() -> String:
 	if not _left_near(frames):return ""
 	for i in frames.size()-1:
 		if loaded:
-			crane._sweep(frames[i],frames[i+1])
+			crane._sweep(frames[i],frames[i+1],phase.is_empty() and crane.station=="source")
 			var met := _left_there(crane.motion_obstruction.get("collider"))
 			crane.motion_obstruction = {}
 			if not met.is_empty():return met
@@ -490,8 +506,10 @@ func _build_ghost() -> void:
 	if key == ghost_key:return
 	ghost_key = key
 	for child in ghost.get_children():child.free()
-	var inverse := root.global_transform.affine_inverse()
+	# The spreader where it hangs over the platform, wherever either stands now (a save just loaded).
+	var hung := _deck_transform(Transform3D.IDENTITY).affine_inverse()*Transform3D(Basis.IDENTITY,crane.rig_bar.position)
 	for source in [root,crane.rig_bar]:
+		var inverse: Transform3D = (Transform3D.IDENTITY if source == root else hung)*source.global_transform.affine_inverse()
 		for mesh in source.find_children("*","MeshInstance3D",true,false):
 			if lamp_model.is_ancestor_of(mesh) or not mesh.is_visible_in_tree() or mesh.mesh == null:continue
 			var copy := MeshInstance3D.new();copy.mesh = mesh.mesh;copy.material_override = ghost_material
@@ -514,14 +532,12 @@ func controls() -> Array[Dictionary]:
 	result.append(crane.control_entry(magnets_cap,"ride:magnets","Magnets · "+("Release" if crane.attached_count() > 0 else "Engage"),SWITCH_RADIUS,{"point":magnets_cap.global_position,"allowed":[body]}))
 	return result
 
-## The ghost target while the rider drives (the Operate cap is cued before that).
+## The ghost target while the rider drives (the Operate cap is cued before that): with a load on, where
+## the load goes, else where the platform and the empty spreader do.
 func manual_target() -> Variant:
 	if not controls_ui.is_open:return null
-	var Marker = preload("res://scripts/manual_cue_marker.gd")
-	var box: Variant = Marker.bounds_of(ghost)
 	var load_box: Variant = load_ghost.bounds()
-	if box == null:return load_box
-	return box if load_box == null else box.merge(load_box)
+	return load_box if load_box != null else preload("res://scripts/manual_cue_marker.gd").bounds_of(ghost)
 
 ## Whether the player cannot walk onto the platform from where they stand: off
 ## it while it hangs above the floor, unless they are on a deck beside it. The
@@ -566,7 +582,7 @@ func action_error(action: String) -> String:
 ## The magnets engage only with the empty spreader seated on the waiting load's
 ## lifting points, where the pickup glide leaves it (user, 2026-12-22).
 func engage_error() -> String:
-	if not docked():return Refusal.LOWER_CRANE
+	if not docked():return Refusal.RAISE_CRANE if _let_go() else Refusal.LOWER_CRANE
 	return _pickup_error()
 
 ## The empty spreader sits on the waiting load's lifting points, magnets off.
@@ -581,11 +597,8 @@ func over_landing() -> bool:
 ## The magnets let go only of a load landed on its receiver, once it holds there.
 func release_error() -> String:
 	if crane.attached_count() == 0:return "Nothing on the magnets"
-	# Still on the stand, the next move is the lift. Name the gate that holds it.
-	if crane.station == "source" and not crane.raised and crane.motion.is_empty():
-		var gate: String = crane._access_error(crane.path)
-		if not gate.is_empty():return gate
-	if crane.station != "receiver" or crane.raised or not crane.motion.is_empty():return Refusal.LOAD_DOWN
+	if crane.raised or not crane.motion.is_empty():return Refusal.LOAD_DOWN
+	if crane.station!="receiver" and (crane.station!="source" or not crane._waiting(crane.task)):return Refusal.LOAD_DOWN
 	for id in crane.END_IDS:
 		if crane.endpoints[id].state == "attached":
 			var error: String = crane._detach_rule_error(id)
@@ -832,7 +845,7 @@ func drive(input: Vector3, delta: float) -> void:
 	var rate_v: float = spec.get("braking",3.0) if is_zero_approx(input.y) else spec.get("acceleration",1.6)*1.5
 	velocity.x = move_toward(velocity.x,target.x,rate_h*dt);velocity.z = move_toward(velocity.z,target.z,rate_h*dt)
 	velocity.y = move_toward(velocity.y,target.y,rate_v*dt)
-	if input.y < 0 and _try_capture():return
+	if input.y < 0 and (_try_return(dt) or _try_capture()):return
 	if velocity.is_zero_approx():_refused = {};return
 	var step: Vector3 = velocity*dt
 	var from: Transform3D = crane._beam_pose()
@@ -1102,6 +1115,37 @@ func _platform_hit(from: Transform3D, to: Transform3D, past: Array[RID] = []) ->
 	var end := _deck_transform(to)
 	var samples := Sweep.steps(start,end,2.5,.04)
 	return EquipmentRegistry.Motion.sweep(crane,[{"shapes":shapes,"margin":.001,"linear":true}],samples,func(p: float) -> Transform3D:return start.interpolate_with(end,p),ignored)
+
+## Centre over the pickup at the current height, then reverse the first
+## vertical leg. The normal descent closes clamps and transfers ownership.
+func _try_return(dt: float) -> bool:
+	if not crane._crane_owned() or crane.station!="source":return false
+	var zone: Dictionary = route().get("pickup_capture",{})
+	var source: Transform3D = crane.source_pose
+	var offset := load_frame.origin-source.origin
+	var rise: float = crane.route[1].origin.y-source.origin.y
+	if zone.is_empty() or offset.y<0 or offset.y>minf(rise,zone.height):return false
+	offset.y = 0
+	if offset.length()>zone.radius:return false
+	velocity = Vector3.ZERO
+	if not load_frame.basis.is_equal_approx(source.basis):
+		blocked_reason = crane._adapter().ask("kit:over","Finish turning") if _turning() != null and crane._adapter().turn_ready() else Refusal.RAISE_CRANE
+		return true
+	blocked_reason = crane.action_error("down")
+	if not blocked_reason.is_empty():return true
+	if offset.length()>.0001:
+		blocked_reason = _move(-offset.limit_length(GLIDE_SPEED*dt))
+		return true
+	var fraction := (load_frame.origin.y-source.origin.y)/rise
+	phase = ""
+	held_motion = "down"
+	crane.motion = "down"
+	crane.progress = (1.0-fraction)*(.9 if crane.config.spec.has("source_equipment") else 1.0)
+	crane.moving = false
+	crane.blocked_reason = ""
+	_way_asked = false
+	crane._refresh()
+	return true
 
 ## Empty and lowering inside the pickup zone: glide onto the lifting points.
 ## Loaded and lowering inside the landing zone: glide to the final approach.

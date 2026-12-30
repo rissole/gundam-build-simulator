@@ -8,7 +8,7 @@ extends RefCounted
 const Stages = preload("res://scripts/build_stages.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
 ## Recipe -> the stage boundary it starts from.
-const BASES = {"pelvis_flight": "pelvis", "pelvis_seated": "pelvis",
+const BASES = {"door_latches":"core_door", "door_tails":"core_door", "door_star":"core_door", "pelvis_flight": "pelvis", "pelvis_seated": "pelvis",
 	"left_knee_axle": "left_leg_build", "right_knee_axle": "right_leg_build",
 	"left_leg_hung": "left_leg_dock", "left_leg_plated": "left_leg_dock", "left_leg_lugged": "left_leg_build",
 	"booster_over": "booster_turnover", "booster_valved": "booster_chamber_second",
@@ -21,6 +21,9 @@ static func known(name: String) -> bool:return is_recipe(name) or name in Stages
 ## Applies a recipe's moves to a workshop at its base boundary. Returns why not. Await it.
 static func make(game: Node, name: String) -> String:
 	match name:
+		"door_latches":return Stages.new(game).finish_door(23)
+		"door_tails":return Stages.new(game).finish_door(32)
+		"door_star":return Stages.new(game).finish_door(47)
 		"pelvis_flight":return _pelvis_flight(game)
 		"pelvis_seated":return _pelvis_seated(game)
 		"left_knee_axle":return _knee_axle(game,"left")
@@ -44,6 +47,12 @@ static func errors(game: Node, name: String) -> Array[String]:
 	if not is_recipe(name):return Stages.new(game).stage_errors(name)
 	var problems: Array[String] = []
 	match name:
+		"door_latches","door_tails","door_star":
+			game.manual_progress.refresh()
+			var index: int = {"door_latches":24,"door_tails":33,"door_star":48}[name]
+			var step: Dictionary = game.manual_progress.tracked()
+			if step.get("index")!=index or step.get("chapter",{}).get("id")!="core_door":
+				problems.append("Resume the pressure door at step %d, found %s"%[index,step.get("title","")])
 		"pelvis_flight":
 			var crane=game.equipment.get_equipment("service_crane")
 			if not (crane.ride.carrying() and crane._crane_owned() and crane.attached_count()==crane.required_ends and crane.task=="pelvis"):

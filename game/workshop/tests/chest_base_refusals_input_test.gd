@@ -133,10 +133,14 @@ func core_without_beams() -> void:
 	var manual: RefCounted=game.manual_progress
 	expect(crane.next_trip()=="side_beam_1","first the crane goes for the first beam: "+crane.next_trip())
 	var built: String=stages._core_shell()
-	expect(built.is_empty(),"the core's shell is built: "+built)
+	if built.is_empty():built=stages._core_coils()
+	if built.is_empty():built=stages.finish_door()
+	if built.is_empty():built=stages.finish_heart()
+	if built.is_empty():built=stages.finish_lid()
+	expect(built.is_empty(),"the core is ready for its trip: "+built)
 	manual.pin("chest",1);manual.refresh()
-	expect(page()==["chest",1] and crane._waiting("core_store"),"its shell built, the manual turns to the core's trip: %s, %s"%[page(),manual.status("chest",1)])
-	expect(crane.next_trip()=="core_store","and the crane with it, the beams still on the rack: "+crane.next_trip())
+	expect(page()==["chest",1] and crane._waiting("core"),"its shell built, the manual turns to the core's trip: %s, %s"%[page(),manual.status("chest",1)])
+	expect(crane.next_trip()=="core","and the crane with it, the beams still on the rack: "+crane.next_trip())
 	manual.unpin();manual.refresh()
 	expect(crane.next_trip()=="side_beam_1","turned back, it goes for the beam: "+crane.next_trip())
 
@@ -144,7 +148,7 @@ func core_without_beams() -> void:
 func turned_while_aboard() -> void:
 	var manual: RefCounted=game.manual_progress
 	expect(crane.task=="side_beam_1" and ride.flying(),"aboard for the first beam: "+crane.task)
-	for turn in [["chest",1,"core_store"],["chest_base",0,"side_beam_1"]]:
+	for turn in [["chest",1,"core"],["chest_base",0,"side_beam_1"]]:
 		manual.pin(turn[0],turn[1]);manual.refresh();await frames(4)
 		expect(page()==[turn[0],turn[1]] and ride.trip()==turn[2],"the manual turned to %s, the teleporter goes for its load: %s, %s"%[turn[2],page(),ride.trip()])
 		var error: String=await teleport_to_crane()

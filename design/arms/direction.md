@@ -85,7 +85,7 @@ The outline head study allowed 0.04 to 0.08 m between forearm and helmet. The [a
 
 ![The arm pulled apart](arm-apart.jpg)
 
-[Left-arm stock](parts/whole-stock.csv) now totals 2,406 pieces and 506 numbers. The 491 component pages take about 6 h 35 min by the kit estimate, plus rig moves. The turning joint and socket belong to the chest.
+[Left-arm stock](parts/whole-stock.csv) now totals 2,447 pieces and 527 numbers. The 502 component pages take about 6 h 41 min by the kit estimate, plus rig moves. The turning joint and socket belong to the chest.
 
 | Machine | How it works, and what is good to build | Pieces |
 | --- | --- | --- |
@@ -97,10 +97,11 @@ The outline head study allowed 0.04 to 0.08 m between forearm and helmet. The [a
 | **Forearm frame and services** | The 85-piece beam carries the 97-piece valve tray and 93-piece oil cooler | 275 |
 | **Lines** | Rolling guides, leads, branches, clips and gates for the moving runs | 79 |
 | **Wrist** | A ball in a split collar. Two rams, 0.24 thick, bend it; a turning ring twists it | 195 |
-| **Four fingers** | Three segments, each with its own small geared drive, bronze bushes, pins and rubber pads. Each curls with a hand crank before it goes on. | 4 × 107 |
+| **Four fingers** | Three segments, each with its own small geared drive, bronze bushes, pins and rubber pads. Each curls with a hand crank before it goes on. | 4 × 110 |
 | **Thumb** | Two segments on a base that sweeps and folds | 98 |
-| **Palm** | The frame the digits bolt to; wiring; the plate on its back | 99 |
+| **Palm** | The frame the digits bolt to; wiring; the plate on its back | 112 |
 | **Pauldron** | A welded-looking frame of ribs, panels hung on it, a round steel neck | 176 |
+| **Removable covers** | Clip the shells, cheeks and skirts around the elbow | 16 |
 | **Arm armour** | Upper arm shells; forearm shells that hinge shut round the arm | 241 |
 
 **Repeats:** each finger and motor is built in full. The first teaches it; the others differ in length or lean, and their order is free.
@@ -140,7 +141,7 @@ The table gives the approved outline. Follow the [interleaved order](parts/whole
 
 ## What others need to know
 
-- **Workshop:** a place for the mast (3.65 × 7.25 m with the arm bent, 8.86 m clear, a crane way out at the top); storage for 506 left-arm stock numbers; a pauldron of 2.25 × 1.90 × 2.40.
+- **Workshop:** a place for the mast (3.65 × 7.25 m with the arm bent, 8.86 m clear, a crane way out at the top); storage for 527 left-arm stock numbers; a pauldron of 2.25 × 1.90 × 2.40.
 - **Look:** the forearm's front edge starts about 0.7 below the elbow's middle; the upper arm's round seam sits 1.58 to 1.74 below the ball, under the motors' lower ends, and its armour starts at 1.78; in look B the bare wrist is 0.48 thick, with ram ears 0.50 from its middle; in A and C the ears are at 0.36, under a soft boot 0.86 across.
 - **Integration:** both arms now come from one loop as 22 supplied pieces each. The arm rig finds its balance from supplied pieces alone.
 - **Chest:** the socket changes as listed under the turning joint.

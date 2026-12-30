@@ -24,13 +24,13 @@ def pillar(o):
 
 def stator(o):
     # The outside seats in the tube. Keep full lands around both ends.
-    m = Mill(r,o,0)
+    m = Mill(r,o,1.35)
     for angle in (90,210,330):
         m.radial(217,251,36,42,-5,5,angle)
 
 
 def winding(o):
-    m = Mill(r,o,0)
+    m = Mill(r,o,1.35)
     for z in (225,):
         for a in (-13,10.4):
             m.box(28.3,32.5,a,a+2.6,z,z+16)
@@ -45,7 +45,7 @@ def disc(o):
 
 def brake(o):
     plate = o.name == 'AR-122'
-    m = Mill(r,o,0)
+    m = Mill(r,o,1.35)
     for angle in range(10,360,60):
         m.radial(185.05 if plate else 170,185.45 if plate else 180,38 if plate else 39,46,-4,4,angle)
     if not plate:

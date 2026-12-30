@@ -11,6 +11,102 @@
  ],
  "places": [
   {
+   "id": "bone-rack", "title": "Arm stock and jib", "stage": "arm_bone",
+   "mast_pose": "bay", "bone_count": 0,
+   "eye": [16.5, 1.58, -1.30], "look": [19.30, 1.10, -2.01], "fov": 60
+  },
+  {
+   "id": "bone-ribs", "title": "Open box on trestles", "stage": "arm_bone",
+   "mast_pose": "bay", "bone_count": 13,
+   "eye": [18.53, 1.61, -1.24], "look": [17.74, 0.97, -1.75], "fov": 64
+  },
+  {
+   "id": "bone-edges", "title": "Cradle and edge screws", "stage": "arm_bone",
+   "mast_pose": "bay", "bone_count": 38,
+   "eye": [18.53, 1.61, -2.18], "look": [17.80, 0.92, -1.95], "fov": 60
+  },
+  {
+   "id": "bone-wired", "title": "Open junction on the cart", "stage": "arm_bone",
+   "mast_pose": "bay", "bone_count": 165,
+   "eye": [16.49, 1.61, -1.21], "look": [17.74, 0.97, -2.04], "fov": 60
+  },
+  {
+   "id": "bone-plug", "title": "Parked lead at the junction", "stage": "arm_bone",
+   "mast_pose": "bay", "bone_count": 165,
+   "eye": [18.55, 1.48, -2.60], "look": [17.92, 1.02, -2.39], "fov": 46
+  },
+  {
+   "id": "bone-lifted", "title": "First lift with open junction", "stage": "arm_bone",
+   "mast_pose": "upright", "bone_count": 165,
+   "eye": [20.99, 1.95, -1.52], "look": [23.29, 2.35, -4.52], "fov": 58
+  },
+  {
+   "id": "motor-gears", "title": "Three twin gears", "stage": "arm_bone",
+   "mast_pose": "upright", "bone_count": 165, "motor": {"count": 20, "trial": true},
+   "eye": [18.52, 1.62, -2.55], "look": [18.89, 1.18, -2.56], "fov": 32
+  },
+  {
+   "id": "motor-brake", "title": "Brake on the bench", "stage": "arm_bone",
+   "mast_pose": "upright", "bone_count": 165, "motor": {"count": 61, "trial": true},
+   "eye": [18.53, 1.62, -2.32], "look": [18.89, 1.28, -2.56], "fov": 39
+  },
+  {
+   "id": "motor-run", "title": "Rod stopped with the plug out", "stage": "arm_bone",
+   "mast_pose": "upright", "bone_count": 165, "motor": {"count": 112, "run": 0.145},
+   "eye": [18.48, 1.62, -1.73], "look": [18.89, 1.31, -2.56], "fov": 67
+  },
+  {
+   "id": "motor-seat", "title": "Rear rod eye from the step", "stage": "arm_bone",
+   "mast_pose": "upright", "bone_count": 165, "motor": {"count": 112, "copy": 2, "run": 0.58, "step": 4},
+   "feet": [24.54, 0.51, -5.73], "eye": [24.54, 2.13, -5.73], "look": [23.16, 1.78, -5.11], "fov": 57
+  },
+  {
+   "id": "motor-trio", "title": "Three restrained motors", "stage": "arm_bone",
+   "mast_pose": "upright", "bone_count": 165, "motor": {"count": 112, "copy": 2, "run": 0.58, "step": 8},
+   "eye": [24.52, 1.64, -3.76], "look": [23.29, 2.02, -4.78], "fov": 62
+  },
+  {
+   "id": "ring-post", "title": "Post and stop block", "stage": "arm_ring",
+   "ring": {"step": 24}, "eye": [24.04, 1.63, -4.14], "look": [23.36, 1.34, -4.73], "fov": 45
+  },
+  {
+   "id": "ring-walk", "title": "Halfway round", "stage": "arm_ring",
+   "ring": {"step": 70, "angle": 20}, "eye": [22.65, 1.63, -3.51], "look": [23.29, 1.34, -4.04], "fov": 59
+  },
+  {
+   "id": "ring-poles", "title": "Wound sleeve and rotor", "stage": "arm_ring",
+   "ring": {"step": 108, "angle": 0}, "eye": [18.48, 1.63, -2.64], "look": [18.88, 1.32, -2.67], "fov": 66
+  },
+  {
+   "id": "ring-drive", "title": "Meshed drive and open box", "stage": "arm_ring",
+   "ring": {"step": 126, "angle": 0}, "eye": [22.34, 1.63, -4.15], "look": [22.98, 1.66, -4.78], "fov": 65
+  },
+  {
+   "id": "ring-raised", "title": "Capped ring at 4.50 m", "stage": "arm_ring",
+   "ring": {"step": 141, "angle": 0}, "height": 4.5,
+   "eye": [21.82, 1.63, -3.4], "look": [23.29, 3.38, -4.78], "fov": 49
+  },
+  {
+   "id": "elbow-plate", "title": "Plate bolted under the ring", "stage": "arm_elbow",
+   "job": {"step": 3}, "eye": [21.98, 1.63, -4.04], "look": [23.29, 2.74, -4.78], "fov": 40
+  },
+  {
+   "id": "elbow-gears", "title": "Fixed wheels on the blade", "stage": "arm_elbow",
+   "job": {"step": 19}, "eye": [22.22, 1.63, -4.1], "look": [23.29, 1.82, -4.78], "fov": 48
+  },
+  {
+   "id": "frame-rails", "title": "Rails clamped to the spine", "stage": "arm_frame",
+   "job": {"step": 8}, "eye": [16.49, 1.63, -1.05], "look": [17.74, 1.04, -0.825], "fov": 65
+  },
+  {
+   "id": "frame-bridge", "title": "Valve bridge bolted down", "stage": "arm_frame",
+   "job": {"step": 16}, "eye": [16.66, 1.63, -1.31], "look": [17.74, 1.30, -0.78], "fov": 52
+  },
+  {
+   "id": "frame-done", "title": "Forearm on both posts", "stage": "arm_frame",
+   "job": {"step": 47}, "eye": [16, 1.63, -0.56], "look": [17.74, 1, -1.46], "fov": 63
+  },
+  {
    "id": "arm-mast",
    "title": "Empty mast from the west aisle",
    "stage": "arm_mast",
@@ -2928,6 +3024,101 @@
    "lift": -1.1
   },
   {
+   "id": "frame-bands",
+   "title": "Both top bands finished on the floor stands, side by side",
+   "stage": "chest_frame",
+   "page": "First band on",
+   "row": 0,
+   "feet": [-5.2, 0, 17.3],
+   "look": [-7.1, 0.9, 15.4],
+   "lift": -1.1
+  },
+  {
+   "id": "frame-over",
+   "title": "The first top band on the crane, on its way to its ribs",
+   "stage": "chest_frame",
+   "page": "First band on",
+   "row": 4,
+   "ride": 0,
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "frame-bracket",
+   "title": "A lifting bracket in one strap on the floor hoist, beside its slot in the band",
+   "stage": "chest_frame",
+   "page": "Front brackets",
+   "row": 0,
+   "hoist": {"at": [-6.443, 8.2, 180], "height": 2.75, "load": "CH-243__001", "turned": -90},
+   "feet": [-7.7, 0, 8.3],
+   "look": [-6.4, 2.3, 9.7],
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "frame-halves",
+   "title": "A half of the front rail in two straps, on its way onto the floor stands",
+   "stage": "chest_frame",
+   "page": "Front rail",
+   "row": 1,
+   "hoist": {"at": [-9.95, 15.4, -90], "height": 1.55, "load": "CH-251__002", "turned": 90},
+   "feet": [-8.6, 0, 17.6],
+   "look": [-7.6, 0.95, 15.4],
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "frame-risers",
+   "title": "The front rail in one piece on the floor stands, its risers to come",
+   "stage": "chest_frame",
+   "page": "Rail risers",
+   "row": 0,
+   "feet": [-4.6, 0, 17.4],
+   "look": [-6.7, 0.85, 15.4],
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "frame-chest",
+   "title": "The chest's frame closed on top, the front rail across the way in",
+   "stage": "chest_frame",
+   "page": "Rail on",
+   "row": 6,
+   "feet": [-3.6, 0, 5.6],
+   "look": [-7.2, 1.5, 10.2],
+   "lift": -1.1
+  },
+  {
+   "id": "covers-post",
+   "title": "A lifting post in its thread, its way down shown by arrowheads",
+   "stage": "chest_covers",
+   "page": "First lifting post",
+   "row": 1,
+   "feet": [-9.6, 0, 6.6],
+   "look": [-8.4, 2.1, 8.6],
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "covers-rack",
+   "title": "The lifting posts on chest rack A, behind the band floors",
+   "stage": "chest_covers",
+   "page": "First lifting post",
+   "row": 0,
+   "feet": [-9.4, 0, 32.0],
+   "look": [-10.9, 0.9, 33.6]
+  },
+  {
+   "id": "covers-chest",
+   "title": "The skeleton closed: covers, pads, four lifting posts, column plates and lids",
+   "stage": "chest_covers",
+   "page": "Header lids",
+   "row": 1,
+   "feet": [-10.4, 0, 13.9],
+   "look": [-7.5, 1.4, 10.2],
+   "lift": -1.1
+  },
+  {
    "id": "core-shell-bench",
    "title": "Core shell: the heavy module rig as the player comes up to it",
    "stage": "core_shell",
@@ -2968,6 +3159,15 @@
    "feet": [3.9, 0, 11.2],
    "look": [3.1, 0.95, 13.2]
   },
+  {"id": "core-door-bench", "title": "Door before the lever test", "stage": "core_door", "feet": [1.35, 0, 0.35], "look": [0, 0, 0], "page": "Bench test", "by": "core_door"},
+  {"id": "core-door-hung", "title": "Door open on the ring", "stage": "core_heart", "feet": [4, 0, 15.7], "look": [3, 1.3, 14.35]},
+  {"id": "core-heart-bench", "title": "Heart before ignition", "stage": "core_heart", "feet": [0, 0, 1.4], "look": [0, 0, 0], "page": "First glow", "by": "core_heart"},
+  {"id": "core-first-glow", "title": "Starter turned, from the front", "stage": "core_heart", "feet": [-1.65, 0, 0.6], "look": [0, 0, 0], "page": "Push the heart", "by": "core_heart"},
+  {"id": "core-heart-stop-1", "title": "Heart at magnet 1", "stage": "core_heart", "feet": [4.4, 0, 15.45], "look": [3.25, 1.3, 14.35], "page": "Push the heart", "row": 1, "magnet": 1},
+  {"id": "core-heart-stop-2", "title": "Heart at magnet 2", "stage": "core_heart", "feet": [4.4, 0, 15.45], "look": [3.25, 1.3, 14.35], "page": "Push the heart", "row": 1, "magnet": 2},
+  {"id": "core-heart-stop-3", "title": "Heart at magnet 3", "stage": "core_heart", "feet": [4.4, 0, 15.45], "look": [3.25, 1.3, 14.35], "page": "Swing the door"},
+  {"id": "core-closed", "title": "Closed core on the rig", "stage": "core", "feet": [4.7, 0, 15.1], "look": [3.25, 1.3, 13.4]},
+  {"id": "core-mounted", "title": "Core seated in the chest", "stage": "booster_bands", "eye": [14.1, 13.75, 31.2], "fov": 58, "look": [13, 13.35, 29.3]},
   {
    "id": "racks-chest-beam",
    "title": "Chest rack A, front",
@@ -3801,7 +4001,7 @@
   {"id": "frame-air-way", "title": "The air way's place on the joint flange", "stage": "booster_frame", "page": "Air way", "row": 1, "feet": [-0.65, 0, 17.0], "look": [-0.65, 0.6, 18.5], "hud": "play"},
   {"id": "frame-axle", "title": "The first axle on the joint flange, its first screw's place lit", "stage": "booster_frame", "page": "First axle", "row": 8, "feet": [1.0, 0, 16.4], "look": [-0.4, 0.7, 18.5], "hud": "play"},
   {"id": "frame-beams", "title": "The front beam's place between the side plates, lit on the engine cart", "stage": "booster_beams", "page": "Cross beams", "row": 0, "feet": [-0.65, 0, 20.3], "look": [-0.65, 0.7, 18.6], "hud": "play"},
-  {"id": "beam-rack", "title": "The beam rack with the front and rear beams, the wanted one lit", "stage": "booster_beams", "page": "Cross beams", "row": 0, "feet": [-14.0, 0, 31.6], "look": [-12.0, 1.0, 31.1], "hud": "play"},
+  {"id": "beam-rack", "title": "The beam rack with the front and rear beams, the wanted one lit", "stage": "booster_beams", "page": "Cross beams", "row": 0, "feet": [-12.0, 0, 32.3], "look": [-13.4, 1.15, 33.8], "hud": "play"},
   {"id": "frame-pipe", "title": "The fuel pipe's place down through the frame", "stage": "booster_beams", "page": "Fuel pipe", "row": 1, "feet": [-0.65, 0, 20.2], "look": [-0.65, 0.8, 18.7], "hud": "play"},
   {"id": "frame-base", "title": "The thrust frame waiting for its base plate, the round seal's place lit", "stage": "booster_base", "page": "Base plate", "row": 0, "feet": [0.9, 0, 17.2], "look": [-0.6, 0.8, 18.5], "hud": "play"},
   {"id": "frame-elbow", "title": "The fuel elbow's place on the base plate", "stage": "booster_base", "page": "Fuel elbow", "row": 1, "feet": [-0.65, 0, 20.2], "look": [-0.65, 1.0, 18.7], "hud": "play"},

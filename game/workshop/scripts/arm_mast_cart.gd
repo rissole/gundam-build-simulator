@@ -213,7 +213,7 @@ func _advance(next: float) -> bool:
 	if not _clear(global_transform,to,ignored,0):return false
 	if mast.trip.active():
 		if not mast.trip.clear_cart(to):return false
-	elif not away:
+	elif not away and mast.ring==null:
 		for item in load_shapes:
 			if not preload("res://scripts/equipment_motion.gd").overlap(mast,item.shape,load_at(to)*item.transform,ignored).is_empty():
 				return false

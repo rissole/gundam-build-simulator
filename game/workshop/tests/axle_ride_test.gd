@@ -21,11 +21,21 @@ func run() -> void:
 	expect(game.model.integrity_errors().is_empty(),"every piece is in one place: "+str(game.model.integrity_errors()))
 	finish_as("AXLE_RIDE")
 
-func on_magnets() -> void:pass
+func on_magnets() -> void:
+	lands_clear(game.runtime.node(crane.uid),pieces_of(game.equipment.get_equipment("engine_cart"))+pieces_of(game.runtime.node(ENGINE)),crane.uid+": ")
 
 ## Held E on the platform's button swings it down; let go half way it stays, and it doesn't land like that.
 func turned(task: String) -> bool:
 	var label := task+": "
+	await board()
+	# Straight up off its shoulder, held C stands it back there.
+	var home: Vector3 = crane.source_pose.origin
+	leads_to(ride,label)
+	await hold_key(KEY_C,func():return on_rests(home),900)
+	expect(on_rests(home) and crane.attached_count() == 4,label+"held C stands it back on the block: %s '%s' '%s'"%[crane.load_pose().origin,ride.blocked_reason,crane.blocked_reason])
+	await hold_key(KEY_SPACE,func():return ride.phase == "fly",1500)
+	expect(ride.carrying(),label+"and it lifts off again: "+ride.blocked_reason+crane.blocked_reason)
+	if not ride.carrying():return false
 	await board()
 	expect(head.over < 1.0 and not ride.ghost_ready or not head.turn_ready(),label+"it isn't ready to land upright")
 	await hold_key(KEY_SPACE,func():return head.turn_ready())
@@ -45,6 +55,9 @@ func turned(task: String) -> bool:
 	await frames(2)
 	expect(ride.load_frame.is_equal_approx(hung) and is_equal_approx(head.over,half),label+"loaded, it hangs as it did")
 	await board()
+	var said: Array = await heard([KEY_C],240)
+	expect(said.back() == "Finish turning",label+"held C over the block says what comes first: "+str(said))
+	await hold_key(KEY_SPACE,func():return head.turn_ready())
 	if not await at_button(label):return false
 	driver.key(KEY_E)
 	await travel(600,func():return head.over == 1.0)

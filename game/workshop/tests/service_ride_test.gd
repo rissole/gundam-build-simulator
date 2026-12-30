@@ -27,11 +27,11 @@ func on_magnets() -> void:
 	refused_magnets("with the shoes out")
 	await frames(4)
 	expect(cued_bar() and bed.arrows.ghost.visible,"the bar is lit and arrowheads show its way")
-	await slide(.5)
+	await push_bar(.5)
 	var half: float = bed.pushed
 	expect(half > .2 and half < .8,"let go half way they stay: %.2f"%half)
 	refused_magnets("half way in")
-	await slide(1.4)
+	await push_bar(1.4)
 	await travel(120,func():return bed.pressed == 1.0)
 	expect(bed.pushed == 1.0 and bed.pressed == 1.0,"pushed on, they go home and take it: %.2f %.2f"%[bed.pushed,bed.pressed])
 
@@ -43,7 +43,7 @@ func refused_magnets(when: String) -> void:
 	expect(error == "Push the shoes in" and crane.attached_count() == crane.required_ends,when+" the magnets keep it: '"+error+"'")
 
 ## The bar pushed towards `share` of its way, as the rider looks there, and let go.
-func slide(share: float) -> void:
+func push_bar(share: float) -> void:
 	if not await take(bed,"shoes","the shoes' bar","Push"):return
 	await look_to(handle_frame(bed,"shoes")*(Vector3.LEFT*bed.PUSH*share),20)
 	await frames(30)

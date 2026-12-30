@@ -358,12 +358,11 @@ func manual_proves(condition: Dictionary) -> bool:
 	var id := str(condition.get("owner",""))
 	return mounts.has(id) and mounts[id].made.has(str(condition.get("turned","")))
 
-## The finished mount is lit, and arrowed to, while its page's first piece isn't in hand: then that piece's place is.
+## The finished mount is lit, and arrowed to, until its page's first piece is in hand or its pocket picked: then that piece's place is.
 func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 	var id := str(game.manual_progress.tracked().get("owner",""))
 	if objective.op == "fit":
-		var carried: Array = game.model.pockets+[str(game.model.items.get(game.model.held_item(),{}).get("kind",""))]
-		if not _can(id,"swap") or objective.slots.any(func(sid):return game.model.slot_definition(id,sid).accepts in carried) or not action_error("swap:"+id).is_empty():return []
+		if not _can(id,"swap") or objective.slots.any(func(sid):return game.model.slot_definition(id,sid).accepts in kinds_in_hand()) or not action_error("swap:"+id).is_empty():return []
 		var offered := controls().filter(func(entry):return entry.action == "swap:"+id)
 		for entry in offered:entry.leads = true
 		return offered

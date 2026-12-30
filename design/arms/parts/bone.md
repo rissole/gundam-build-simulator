@@ -1,12 +1,12 @@
 # Arm bone
 
-[bone.py](bone.py), [bone.csv](bone.csv). Pictures: [apart](bone-apart.jpg), [together](bone-together.jpg). One. 177 pieces, 53 part numbers, 16 pages, about 28 minutes of handling, about 760 kg by the kit’s weight sample.
+[bone.py](bone.py), [bone.csv](bone.csv). Pictures: [apart](bone-apart.jpg), [together](bone-together.jpg). One. 177 pieces, 53 part numbers, 16 pages, about 24 minutes of handling, about 760 kg by the kit’s weight sample.
 
 **How it works.** A crane jib or an excavator arm is a box like this: thin plates kept square by ribs. The ribs' **tabs** stand in slots of all four plates; pins and screws keep the plates from moving off them. The **neck** pulls from inside, its square foot under the thick **neck plate**. The **ball** uses two identical AR-164 half shells, each 676 × 676 × 338 mm, clamped between the neck's shoulder and a nut, with one long key against turning. The **foot rib** is thick because the motor lugs and the foot flange are screwed into it.
 
 ## Pages
 
-Build through the cable on two cart trestles, with the bone resting on its rear plate. Leave the cap off until the drive is seated on the mast. Raise AR-152 and both AR-164 halves by crane. The plate edges need a geared hand wheel and a positive lock at each quarter turn on the trestles. Lock the box rear down again before installing the foot. Verify this attachment with Workshop before implementation.
+Build through the cable on two cart trestles, with the bone resting on its rear plate. Leave the cap off until the drive is seated on the mast. Use the bay jib for AR-152 and both AR-164 halves. The game allows two-hand carries for the 41–60 kg plates and flange (AR-153 and AR-156 through AR-159). Keep the removable support until the flange bears, then drive both pins before tightening the eight screws. The plate edges need a geared hand wheel and a positive lock at each quarter turn on the trestles. Lock the box rear down again before installing the foot. Verify this attachment with Workshop before implementation.
 
 | Page | Pieces | Control | Joint | Held until then by | What you see |
 | --- | --- | --- | --- | --- | --- |
@@ -55,3 +55,12 @@ Nothing inside. The motor pins turn in their bushes. The ball turns in the chest
 ## Not proven
 
 Strength, and the weight, which is a sampled figure. Threads are plain rods. The hoses' way from the chest into the box isn't drawn: the neck has a bore of Ø0.08, less than the Ø0.16 below it. The cable is soft and drawn at rest only; its way through grommets and ribs is a planned pass in `fits`. Check terminal access, player reach, real load support and the final cable path in the mounted build.
+
+## Cart build in the workshop
+
+Follow whole.csv rows 1–16. Of 177 bone pieces, reserve six for the lid and seven for the cap. Add the return grommet before closing the front. That puts 165 pieces on the first trip. Use the lower shelf beneath the finished finger at the west end of aisle 5 for small stock. Collect consecutive matching small parts for one face together. Fit each separately. Stage long plates and castings beside the two trestles in the cart bay. A bay jib over that rack can reach the neck and both bowls without rolling the chest hoist through the bay.
+
+Use the rear pad and a removable foot support until the flange bears. Wind the box in quarter turns with a geared wheel. A detent catches each face and the wheel must return to rear down before the flange. The existing mast cart supplies the box and simple meshes and temporary castings. Replace its complete display with those same pieces, individual fasteners and AR-351 as fitted. Leave the lid off. Use the existing push bar, jaws and chain through the upright stop at 3 m. Keep Arm mast's supplied load and the delivery stages independent.
+
+
+On the edge page the ledger groups screws by drawing. Fit the same eight seats in face order, using the left, rear, right and front stops. The last turn restores rear down. The support cam rises by the extra half-width of the turning square. The free end of the cable follows the kit centreline during the pull, with an approximate loose tail. Regenerate game hardware from the arm ledger with `blender -b -P game/workshop/tools/author_bone.py`.

@@ -120,7 +120,8 @@ func _spot(id: String, sid: String, k := -1) -> Vector3:
 	var move := _move_of(id,sid)
 	var at: Transform3D = _frame(id)*_pose(id,sid)
 	if engines[id].clips.has(sid):return at*engines[id].clips[sid].spots[k if k >= 0 else _clip(id,sid)]
-	var point: Vector3 = at*AssemblyRuntime.vec(move.grips[sid] if move.has("grips") else move.get("grip",[0,0,0]))
+	# A dowel's end stands in a pocket whose lip hides its middle from close by: its lower rim shows there.
+	var point: Vector3 = at*AssemblyRuntime.vec(move.grips[sid] if move.has("grips") else move.get("grip",[0,0,0]))+Vector3.DOWN*float(move.get("low",0.0))
 	if not move.has("rim"):return point
 	return point+(game.camera.global_position-point).slide((_frame(id).basis*_out(id,sid)).normalized()).normalized()*float(move.rim)
 
@@ -146,7 +147,7 @@ func controls() -> Array[Dictionary]:
 					for k in engines[id].clips[sid].open():result.append(control_entry(piece,_action(id,sid,k),move.name,.05,{"verb":VERBS.snap,"allowed":[game.assembly_node(id)],"on_build":id,"on_work":true,"point":_spot(id,sid,k)}))
 					continue
 				var extra := {"verb":move.get("verb",VERBS[move.how]),"allowed":[game.assembly_node(_root(id))],"on_build":_root(id),"on_work":true,"point":_spot(id,sid)}
-				if move.how == "slide":extra.input = "drag"
+				if move.how == "slide":extra.merge({"input":"drag","drag_verb":"Down"})
 				if move.how == "spin":extra.merge({"input":"spin","drag_target":self})
 				if move.how in ["spin","push"] and not piece.has_meta("hold_handler"):EquipmentButton.set_hold_handler(piece,_hold.bind(id,sid))
 				result.append(control_entry(piece,_action(id,sid),move.name,float(move.get("near",.05)),extra))
@@ -225,7 +226,8 @@ func physics(delta: float) -> void:
 		if state.joined != _on(id):_join(id)
 		if not state.slid.is_empty() and not _dragged(id,state.slid):state.slid = ""
 		for sid in state.home:
-			if state.drawn[sid] >= state.home[sid]:continue
+			# Each clip by itself: the shares of a nearly closed one can round to the same number.
+			if state.drawn[sid] >= state.home[sid] and (not state.clips.has(sid) or state.clips[sid].drawn == state.clips[sid].home):continue
 			if state.clips.has(sid):
 				var clips: LoomClips = state.clips[sid]
 				for k in clips.home.size():clips.drawn[k] = move_toward(clips.drawn[k],clips.home[k],DROP/float(_move_of(id,sid).far)*delta)

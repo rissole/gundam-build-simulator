@@ -571,6 +571,21 @@ func _spot_for(owner: String, sid: String, child: String) -> Variant:
 			_stepped.spot = spot
 			_stepped.away = feet.distance_to(spot)
 			return spot
+	# Rolling a long shaft cannot expose an axial socket. Try looking
+	# along the bore from the aisle at the end of the work. Check direct
+	# sight as well as the walk before pointing there.
+	var axis: Variant = freedom(id)
+	if axis is Vector3 and axis.is_equal_approx(Vector3.RIGHT):
+		var centre: Vector3 = game.stations[id].global_position
+		var end := bench.x if bench.x.dot(found.point-centre)>0 else -bench.x
+		for inset in [0.0,.1,.2]:
+			var spot: Vector3 = found.point+end*(game.REACH-.35-inset)+back*.76
+			spot.y = feet.y
+			if (spot+eye).distance_to(found.point)>game.REACH-.05:continue
+			if not game.targeting.can_see(found.point,found.allowed,found.through,found.depth,spot+eye) or not walks_to(feet,spot):continue
+			_stepped.spot = spot
+			_stepped.away = feet.distance_to(spot)
+			return spot
 	return null
 
 ## What the player takes up standing, to ask the hall about.

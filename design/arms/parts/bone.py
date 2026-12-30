@@ -25,20 +25,20 @@ def big(s):                                                            # rear (-
     a, b = sorted((s*.134, s*.150)); o, i = s*.150, s*.134; e = o-s*.004
     return [prism([(-.150, i), (.150, i), (.150, e), (.146, o), (-.146, o), (-.150, e)], "z", -1.55, -.45)], [bx(-.03-SL, .03+SL, a-.002, b+.002, t0-SL, t1+SL) for t0, t1 in [(.44, .475), (1.515, 1.552)]+[(t-.008, t+.008) for t in RIBS]]
 TABS = (.58, .82, 1.08, 1.38)                                          # tabs of the side plates in the rear plate
-a, c = big(-1); rear = add("AR-153", "Rear plate", "ribs", a, "rear wall of the box; the cart carries the bone by it", "tabs, eight cross pins, screws", "lies on two trestles", way=[(0, -.3, 0)], cut=c+[bx(*sorted((s*(.130-SL), s*.151)), -.151, -.133, t-.03-SL, t+.03+SL) for s in (1, -1) for t in TABS], mat="frame", carry="crane", apart=(0, -.34, -.16))
+a, c = big(-1); rear = add("AR-153", "Rear plate", "ribs", a, "rear wall of the box; the cart carries the bone by it", "tabs, eight cross pins, screws", "lies on two trestles", way=[(0, -.3, 0)], cut=c+[bx(*sorted((s*(.130-SL), s*.151)), -.151, -.133, t-.03-SL, t+.03+SL) for s in (1, -1) for t in TABS], mat="frame", carry="two-hand", apart=(0, -.34, -.16))
 rib = lambda t0, t1: [bx(-.130, .130, -.134, .134, t0, t1)]+T4(t0, t1)
 add("AR-154", "Rib", "ribs", rib(RIBS[0]-.008, RIBS[0]+.008), "keeps the box square; hoses and cables pass through its hole", "a tab in each of the four plates", "its tab stands in the rear plate's slot", at=[(0, 0, RIBS[0]-t) for t in RIBS], way=[(0, .35, 0)], cut=[tcyl(.6, .7, .08)], mat="dark", carry="two-hand", apart=(0, .06, -.16))
 foot = add("AR-155", "Foot rib", "ribs", rib(1.515, 1.55), "thick, because the motors' lugs and the foot flange are screwed into it", "a tab in each plate, lug screws, flange screws", "its tab stands in the rear plate's slot", way=[(0, .35, 0)], cut=[tcyl(1.5, 1.6, .08)], mat="dark", carry="two-hand", apart=(0, .06, -.16))
 # 3 side plates
 def side(s): return [bx(*sorted((s*.130, s*.150)), -.134, .134, .45, 1.55)]+[bx(*sorted((s*.130, s*.150)), -.150, -.133, t-.03, t+.03) for t in TABS], [bx(*sorted((s*.129, s*.151)), -.03-SL, .03+SL, t0-SL, t1+SL) for t0, t1 in [(.44, .475), (1.515, 1.552)]+[(t-.008, t+.008) for t in RIBS]]
-a, c = side(-1); inner = add("AR-156", "Inner side plate", "sides", a, "wall on the chest's side", "tabs, cross pins, screws", "pushed on to the ribs' tabs", way=[(-.12, 0, 0)], cut=c, carry="crane", apart=(-.34, 0, -.16))
-a, c = side(1); outer = add("AR-157", "Outer side plate", "sides", a, "outer wall; bracket and junction box go on it", "tabs, cross pins, screws", "pushed on to the ribs' tabs", way=[(.12, 0, 0)], cut=c+[rod((.12, .05, -.925), X, .04, .0145)], carry="crane", apart=(.34, 0, -.16))
+a, c = side(-1); inner = add("AR-156", "Inner side plate", "sides", a, "wall on the chest's side", "tabs, cross pins, screws", "pushed on to the ribs' tabs", way=[(-.12, 0, 0)], cut=c, carry="two-hand", apart=(-.34, 0, -.16))
+a, c = side(1); outer = add("AR-157", "Outer side plate", "sides", a, "outer wall; bracket and junction box go on it", "tabs, cross pins, screws", "pushed on to the ribs' tabs", way=[(.12, 0, 0)], cut=c+[rod((.12, .05, -.925), X, .04, .0145)], carry="two-hand", apart=(.34, 0, -.16))
 # A3f. The gland lead returns through its own grommet below the junction box.
 outer.cut.append(rod((.129,.080,-1.125), X, .022, .007))
 add("D-08060", "Pin 8×60", "sides", [rod((.090, -.142, -t), X, .060, .004, m=10) for t in TABS[:1]], "run through a side plate's tab into the edge of the rear plate", "press fit, level with the plate", "the press fit", at=[(0, 0, TABS[0]-t) for t in TABS], mirror="x", way=[(.09, 0, 0)], mat="yellow", carry="pocket", tool="mallet", apart=(.44, 0, -.16))
 for h in (rear, inner, outer): h.cut += [rod((s*.0895, -.142, -t), (s, 0, 0), .07, .004) for s in (1, -1) for t in TABS]
 # 4 front plate
-a, c = big(1); front = add("AR-158", "Front plate", "front", a, "closes the box", "tabs and screws", "sits on tabs and side plates", way=[(0, .3, 0)], cut=c+[rod((-.05, .12, -.60), Y, .04, .0145)], carry="crane", apart=(0, .34, -.16))
+a, c = big(1); front = add("AR-158", "Front plate", "front", a, "closes the box", "tabs and screws", "sits on tabs and side plates", way=[(0, .3, 0)], cut=c+[rod((-.05, .12, -.60), Y, .04, .0145)], carry="two-hand", apart=(0, .34, -.16))
 screws("front", "front", [(x, .150, -t) for x in (-.138, .138) for t in (.53, .70, .98, 1.15, 1.40)], neg(Y), 10, .040, "pull the front plate on to the edges of the side plates", [front, inner, outer], apart=(0, .46, -.16))
 screws("neckfront", "front", [(x, .150, -.4625) for x in (-.06, .06)], neg(Y), 10, .040, "hold the neck plate", [front, nplate], apart=(0, .46, -.10))
 # 5–6 foot flange, screws all round
@@ -47,9 +47,9 @@ screws("neckside", "edges", [(-.150, y, -.4625) for y in (-.06, .06)]+[(.150, y,
 screws("footside", "edges", [(.150, .06, -1.5325), (.06, .150, -1.5325)], [neg(X), neg(Y)], 10, .040, "hold the foot rib at the corner that has no motor lug", [outer, front, foot])
 M16 = [pol(.21, 22.5+45*i, -1.58) for i in range(8)]                   # threads for the roll ring's long screws
 DOG, CLICK = [pol(.322, a, -1.58) for a in (131.5, 138.5)], [pol(.322, a, -1.58) for a in (311.5, 318.5)]      # threads for the ring's fixed stop and its click pin
-flange = add("AR-159", "Foot flange", "foot", [bx(-.25, .25, -.25, .25, 1.55, 1.58)], "the roll ring is screwed under it; its solid rear edge rolls on the cart", "eight screws up into the foot rib, two pins", "hangs on its two pins", way=[(0, 0, -.2)], cut=[tcyl(1.5, 1.6, .08)]+[rod(p, Z, .031, .008) for p in M16]+[rod(p, Z, .025, .005) for p in DOG+CLICK], mat="dark", carry="crane", apart=(0, 0, -.34))
-screws("flange", "foot", [(x, y, -1.568) for x, y in [(sx*.075, sy*.075) for sx in (1, -1) for sy in (1, -1)]+[(.104, 0), (-.104, 0), (0, .104), (0, -.104)]], Z, 12, .040, "carry the forearm's weight up into the box", [flange, foot], sunk=True, apart=(0, 0, -.50))
+flange = add("AR-159", "Foot flange", "foot", [bx(-.25, .25, -.25, .25, 1.55, 1.58)], "the roll ring is screwed under it; its solid rear edge rolls on the cart", "eight screws up into the foot rib, two pins", "hangs on its two pins", way=[(0, 0, -.2)], cut=[tcyl(1.5, 1.6, .08)]+[rod(p, Z, .031, .008) for p in M16]+[rod(p, Z, .025, .005) for p in DOG+CLICK], mat="dark", carry="two-hand", apart=(0, 0, -.34))
 dow = [(.10, .10), (-.10, -.10)]; add("D-12040", "Pin 12×40", "foot", [cyl(-1.570, -1.530, .006, c=dow[0], m=12)], "take the roll drive's twist off the screws", "press fit in the foot rib", "the press fit", at=[O, (-.2, -.2, 0)], way=[(0, 0, -.06)], mat="steel", carry="pocket", tool="mallet", apart=(0, 0, -.26))
+screws("flange", "foot", [(x, y, -1.568) for x, y in [(sx*.075, sy*.075) for sx in (1, -1) for sy in (1, -1)]+[(.104, 0), (-.104, 0), (0, .104), (0, -.104)]], Z, 12, .040, "carry the forearm's weight up into the box", [flange, foot], sunk=True, apart=(0, 0, -.50))
 for h in (flange, foot): h.cut += [cyl(-1.5810, -1.5295, .006, c=c) for c in dow]
 # 7 motor lugs: corner saddles with two cheeks; the outer two are one part, turned over
 PT, PR = 1.50, .34; LA = (145, 225, 305)

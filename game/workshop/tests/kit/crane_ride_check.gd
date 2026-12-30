@@ -47,6 +47,19 @@ func route_ends(key: String) -> Dictionary:
 	crane._select_route(keep);crane.station=station;ride._configure_route();crane._refresh()
 	return ends
 
+## Where the next pieces go up under the hook, the manual has the rider fly it off first. The platform shows where, any
+## place as far off will do, and its deck stands on the floor there.
+func flown_clear(trip: String, rise := 2.6) -> void:
+	var row: Dictionary=game.manual_placement_guidance.current_objective(game.manual_progress.tracked())
+	expect(row.get("command","")=="ride_clear" and crane.command_label("ride_clear",trip)=="Fly clear of the chest lift",trip+": the page has the hook flown off: "+str(row).left(120))
+	expect(not crane.manual_control_entries(row).is_empty(),trip+": and a control for it is lit")
+	await board();await frames(2)
+	expect(ride.ghost.visible and ride.ghost.global_position.distance_to(ride._deck_transform(ride.clear_beam()).origin)<.01,trip+": the platform's ghost stands where it goes")
+	var to: Vector3=ride.clear_beam().origin
+	if not await fly_legs([[Vector3(ride.hook.x,to.y+rise,ride.hook.z),"the empty rise"],[Vector3(to.x,to.y+rise,to.z),"the empty way off"],[to,"the empty way down to the floor"]],trip+" ride: "):return
+	expect(ride.clear() and not ride.ghost.visible and ride._deck_world().y<.08,trip+": clear, on the floor: "+str(ride._deck_world()))
+	ride.controls_ui.shut();await frames(3)
+
 ## Held C flies a landing on the crane's own last two route legs, up to 24 m,
 ## and there the game sweeps only the load and its rigging, and not against the
 ## leg rig: the right arm's trip drove its spreader and hook block through the
@@ -309,6 +322,11 @@ func ride_route(key: String, via_z: float = NAN, away: Vector3 = Vector3.ZERO, c
 		expect(crane.END_IDS.all(func(id):return not crane.tongues[id].visible),label+"retracts both tongues before withdrawing")
 	else:error=ride.request("magnets")
 	expect(error.is_empty() and crane.attached_count()==0,label+"the platform's magnet switch lets the load go: "+error)
+	expect(ride.engage_error()=="Raise the crane",label+"the switch says to raise the crane next: "+ride.engage_error())
+	await frames(3)
+	if crane.still_down() or game.manual_control_guidance.machine==crane:
+		var up: Variant=ride.manual_target()
+		expect(ride.ghost.visible and up is AABB and up.position.y>game.camera.global_position.y,label+"the hook's place over it is lit, and the arrow points up there: "+str(up))
 	var seat_y: float=ride._deck_world().y
 	await hold_key(KEY_SPACE,func():return ride.phase=="fly" and ride._deck_world().y>seat_y+1.0,400)
 	expect(ride.phase=="fly",label+"the empty hook lifts away: "+ride.blocked_reason)
@@ -322,6 +340,47 @@ func ride_route(key: String, via_z: float = NAN, away: Vector3 = Vector3.ZERO, c
 	game.player.global_position=PlayerDriver.on_pad(crane);game.player.velocity=Vector3.ZERO
 	await frames(3)
 	return true
+
+## The meshes under a node that show, each piece's own: a drawing batch has the same ones again.
+func pieces_of(root: Node) -> Array:
+	return ([root] if root is MeshInstance3D else [])+root.find_children("*","MeshInstance3D",true,false).filter(func(piece):return piece.is_visible_in_tree() and piece.mesh != null and not piece.has_meta("assembly_render_proxy"))
+
+var _solid := {}
+var _corners := {}
+## Which of `ones`' edges go through which of `others`' faces.
+func crossings(ones: Array, others: Array) -> Array:
+	var result := []
+	for one: MeshInstance3D in ones:
+		var box: AABB = one.global_transform*one.get_aabb()
+		for other: MeshInstance3D in others:
+			if not box.intersects(other.global_transform*other.get_aabb()):continue
+			if not _corners.has(one.mesh):_corners[one.mesh] = one.mesh.get_faces()
+			if not _solid.has(other.mesh):_solid[other.mesh] = other.mesh.generate_triangle_mesh()
+			var into: Transform3D = other.global_transform.affine_inverse()*one.global_transform
+			var bounds: AABB = other.get_aabb()
+			var faces: PackedVector3Array = into*(_corners[one.mesh] as PackedVector3Array)
+			for i in range(0,faces.size(),3):
+				var hit := false
+				for j in 3:
+					var from: Vector3 = faces[i+j];var to: Vector3 = faces[i+(j+1)%3]
+					if from.is_equal_approx(to) or not bounds.intersects_segment(from,to):continue
+					if not _solid[other.mesh].intersect_segment(from,to).is_empty():hit = true;break
+				if hit:result.append("%s through %s"%[_called(one),_called(other)]);break
+	return result
+
+func _called(piece: Node) -> String:return str(piece.get_meta("slot_id",piece.get_path().get_concatenated_names().right(60)))
+## The last of the way down onto its seat, drawn piece against drawn piece: nothing of `load` goes through `others`.
+func lands_clear(load: Node3D, others: Array, label: String) -> void:
+	var own: Array = pieces_of(load)
+	others = others.filter(func(piece):return piece not in own)
+	expect(own.size() > 0 and others.size() > 0,label+"there are pieces to compare: %d %d"%[own.size(),others.size()])
+	var seat: Vector3 = load.global_position
+	var met := {}
+	for up in [.2,.1,.05,.03,.02,.01,.005,.002,.0005]:
+		load.global_position = seat+Vector3.UP*up
+		for hit in crossings(own,others)+crossings(others,own):met[hit] = up
+	load.global_position = seat
+	expect(met.is_empty(),label+"it comes down clear of everything: "+str(met))
 
 ## A rider who has not read the way round takes the load off its stand low and
 ## straight to its landing. The ride stops it before anything solid and before a

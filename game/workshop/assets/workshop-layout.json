@@ -65,7 +65,17 @@
       "shoulder_beam",
       "front_rib_1",
       "front_rib_2",
-      "core_store",
+      "band_floor_1",
+      "band_floor_2",
+      "band_rack_r",
+      "band_rack_l",
+      "band_r",
+      "band_l",
+      "front_rail",
+      "post_1",
+      "post_2",
+      "post_3",
+      "post_4",
       "core",
       "wedge_1",
       "wedge_2",
@@ -370,40 +380,6 @@
             "height": 0.36
           },
           "lamp_offsets": []
-        },
-        "core_store": {
-          "side": [
-            1,
-            0,
-            0
-          ],
-          "offset": 4.35,
-          "deck_y": -1.72,
-          "boarding_offset": [
-            0.02,
-            0.035,
-            2.1
-          ],
-          "pickup_capture": {
-            "radius": 0.85,
-            "height": 1.1
-          },
-          "landing_capture": {
-            "radius": 0.85,
-            "height": 0.85
-          },
-          "lamp_offsets": [
-            [
-              0.85,
-              -1.06,
-              0.0
-            ],
-            [
-              0.85,
-              -1.06,
-              1.3
-            ]
-          ]
         },
         "core": {
           "side": [
@@ -1982,11 +1958,6 @@
             "radius": 0.4,
             "height": 0.95
           },
-          "clear": [
-            -3.4,
-            3.52,
-            11.36
-          ],
           "lamp_offsets": []
         },
         "front_rib_1": {
@@ -2221,6 +2192,264 @@
             ]
           ]
         },
+        "band_floor_1": {
+          "side": [
+            0.209231,
+            0,
+            0.977866
+          ],
+          "offset": 2.6,
+          "deck_y": -1.8225,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "band_floor_2": {
+          "side": [
+            0.209231,
+            0,
+            0.977866
+          ],
+          "offset": 2.6,
+          "deck_y": -1.7575,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "band_rack_r": {
+          "side": [
+            0.961524,
+            0,
+            0.274721
+          ],
+          "offset": 2.912044,
+          "deck_y": -1.815,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "band_rack_l": {
+          "side": [
+            0.961524,
+            0,
+            0.274721
+          ],
+          "offset": 2.912044,
+          "deck_y": -1.815,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "band_r": {
+          "side": [
+            0.83205,
+            0,
+            -0.5547
+          ],
+          "offset": 2.884441,
+          "deck_y": -2.385,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "band_l": {
+          "side": [
+            0.83205,
+            0,
+            -0.5547
+          ],
+          "offset": 2.884441,
+          "deck_y": -2.385,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "clear": [
+            -3.4,
+            2.42,
+            11.36
+          ],
+          "lamp_offsets": []
+        },
+        "front_rail": {
+          "side": [
+            -1.0,
+            0,
+            0.0
+          ],
+          "offset": 2.6,
+          "deck_y": -2.41,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "post_1": {
+          "side": [
+            0.461538,
+            0,
+            0.88712
+          ],
+          "offset": 2.6,
+          "deck_y": -1.925,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "post_2": {
+          "side": [
+            0.330769,
+            0,
+            0.943712
+          ],
+          "offset": 2.6,
+          "deck_y": -1.925,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "post_3": {
+          "side": [
+            0.209615,
+            0,
+            0.977784
+          ],
+          "offset": 2.6,
+          "deck_y": -1.925,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "post_4": {
+          "side": [
+            0.088462,
+            0,
+            0.99608
+          ],
+          "offset": 2.6,
+          "deck_y": -1.925,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
         "axle_1": {
           "side": [
             -1,
@@ -2438,12 +2667,6 @@
           "chest_store"
         ]
       },
-      "core_store": {
-        "title": "Core rig",
-        "supports": [
-          "core_store"
-        ]
-      },
       "backpack_store": {
         "title": "Backpack rig",
         "supports": [
@@ -2583,7 +2806,18 @@
           "chest_channel_rack",
           "chest_stands_bed",
           "chest_post_rack_1",
-          "chest_post_rack_2"
+          "chest_post_rack_2",
+          "chest_band_floor_rack_1",
+          "chest_band_floor_rack_2",
+          "chest_band_rack_r",
+          "chest_band_rack_l",
+          "chest_band_bed_r",
+          "chest_band_bed_l",
+          "chest_rail_bed",
+          "chest_lifting_post_rack_1",
+          "chest_lifting_post_rack_2",
+          "chest_lifting_post_rack_3",
+          "chest_lifting_post_rack_4"
         ]
       },
       "chest_lift": {
@@ -4184,156 +4418,9 @@
           "distance": 0.18
         }
       },
-      "core_store": {
-        "payload": "assembly",
-        "load_uid": "core",
-        "rig_adapter": "core_guide",
-        "support": "crane_rigging",
-        "endpoint_ids": [
-          "magnet_a",
-          "magnet_b"
-        ],
-        "magnetic_points": {
-          "core_front": [
-            0,
-            0.58,
-            -0.15
-          ],
-          "core_aft": [
-            0,
-            0.545,
-            1.245
-          ]
-        },
-        "point_ends": {
-          "core_front": "magnet_a",
-          "core_aft": "magnet_b"
-        },
-        "endpoint_labels": {
-          "magnet_a": "forward magnetic connector",
-          "magnet_b": "aft magnetic connector"
-        },
-        "handle_points": {
-          "core_front": [
-            0.42,
-            0.32,
-            -0.15
-          ],
-          "core_aft": [
-            0,
-            0.545,
-            1.245
-          ]
-        },
-        "spreader_points": [
-          [
-            0,
-            0,
-            -0.65
-          ],
-          [
-            0,
-            0,
-            0.65
-          ]
-        ],
-        "rig_center_offset": [
-          0,
-          0,
-          0.0525
-        ],
-        "rig_clearance": 1.17,
-        "up_y": 20.22,
-        "rack_contacts": [],
-        "console_position": [
-          7.4,
-          0,
-          23.6
-        ],
-        "overhead_y": 23.0,
-        "park_position": [
-          8.4,
-          0,
-          18
-        ],
-        "title": "Core to Heavy Module Bay",
-        "owner": "core",
-        "slot": "",
-        "source_support": "core_store",
-        "receiver_support": "bulky_fixture",
-        "receiver_equipment": "module_supports",
-        "receiver_contact": true,
-        "secured": {
-          "milestone": ""
-        },
-        "source_pose": {
-          "position": [
-            -7,
-            1.3,
-            31.3
-          ],
-          "rotation_degrees": [
-            0,
-            0,
-            0
-          ]
-        },
-        "receiver_pose": {
-          "position": [
-            3.25,
-            1.3,
-            13
-          ],
-          "rotation_degrees": [
-            0,
-            0,
-            0
-          ]
-        },
-        "route_positions": [
-          [
-            -7.0,
-            1.3,
-            31.3
-          ],
-          [
-            -7.0,
-            6.0,
-            31.3
-          ],
-          [
-            -7.0,
-            6.0,
-            13.0
-          ],
-          [
-            3.25,
-            6.0,
-            13.0
-          ],
-          [
-            3.25,
-            1.4,
-            13.0
-          ],
-          [
-            3.25,
-            1.3,
-            13.0
-          ]
-        ],
-        "approach": {
-          "axis": [
-            0,
-            -1,
-            0
-          ],
-          "distance": 0.1
-        }
-      },
       "core": {
         "payload": "assembly",
-        "load_uid": "core",
+        "load_uid": "power_core",
         "rig_adapter": "core_guide",
         "support": "crane_rigging",
         "endpoint_ids": [
@@ -4406,7 +4493,7 @@
         "title": "Core to rear dock",
         "owner": "chest",
         "slot": "core",
-        "source_support": "bulky_fixture",
+        "source_support": "core_saddles",
         "source_equipment": "module_supports",
         "guided_receiver": "core_guide",
         "receiver_equipment": "core_guide",
@@ -13127,6 +13214,1120 @@
           ]
         ]
       },
+      "band_floor_1": {
+        "title": "First band floor",
+        "payload": "part",
+        "load_uid": "CH-244__001",
+        "owner": "chest_base",
+        "slot": "CH-244__001",
+        "source_support": "chest_band_floor_rack_1",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "band_floor_1_set"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "floor_front": [
+            0,
+            0.005,
+            0.296
+          ],
+          "floor_rear": [
+            0,
+            0.005,
+            -0.304
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -10.844,
+            0.3575,
+            33.325
+          ],
+          "rotation_degrees": [
+            0,
+            90,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -5.86,
+            2.3525,
+            10.244
+          ],
+          "rotation_degrees": [
+            0,
+            0.0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -10.844,
+            0.3575,
+            33.325
+          ],
+          [
+            -10.844,
+            5.0,
+            33.325
+          ],
+          [
+            -5.86,
+            5.0,
+            10.244
+          ],
+          [
+            -5.86,
+            2.8525,
+            10.244
+          ],
+          [
+            -5.86,
+            2.3525,
+            10.244
+          ]
+        ]
+      },
+      "band_floor_2": {
+        "title": "Second band floor",
+        "payload": "part",
+        "load_uid": "CH-244__002",
+        "owner": "chest_base",
+        "slot": "CH-244__002",
+        "source_support": "chest_band_floor_rack_2",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "band_floor_2_set"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "floor_front": [
+            0,
+            -0.005,
+            0.296
+          ],
+          "floor_rear": [
+            0,
+            -0.005,
+            -0.304
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -10.844,
+            0.2925,
+            33.325
+          ],
+          "rotation_degrees": [
+            0,
+            90,
+            180
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -8.94,
+            2.3525,
+            10.244
+          ],
+          "rotation_degrees": [
+            0,
+            0.0,
+            180
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -10.844,
+            0.2925,
+            33.325
+          ],
+          [
+            -10.844,
+            5.0,
+            33.325
+          ],
+          [
+            -8.94,
+            5.0,
+            10.244
+          ],
+          [
+            -8.94,
+            2.8525,
+            10.244
+          ],
+          [
+            -8.94,
+            2.3525,
+            10.244
+          ]
+        ]
+      },
+      "band_rack_r": {
+        "title": "First top band",
+        "payload": "assembly",
+        "load_uid": "chest_band_r",
+        "owner": "chest_band_r",
+        "slot": "",
+        "source_support": "chest_band_rack_r",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_stands",
+        "receiver_support": "chest_band_bed_r",
+        "secured": {
+          "milestone": ""
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "band_front": [
+            0,
+            0.047,
+            0.305
+          ],
+          "band_rear": [
+            0,
+            0.047,
+            -0.335
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -11.517,
+            0.335,
+            29.305
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -7.1,
+            0.905,
+            15.58
+          ],
+          "rotation_degrees": [
+            0,
+            90,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -11.517,
+            0.335,
+            29.305
+          ],
+          [
+            -11.517,
+            5.0,
+            29.305
+          ],
+          [
+            -7.1,
+            5.0,
+            15.58
+          ],
+          [
+            -7.1,
+            1.405,
+            15.58
+          ],
+          [
+            -7.1,
+            0.905,
+            15.58
+          ]
+        ]
+      },
+      "band_rack_l": {
+        "title": "Second top band",
+        "payload": "assembly",
+        "load_uid": "chest_band_l",
+        "owner": "chest_band_l",
+        "slot": "",
+        "source_support": "chest_band_rack_l",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_stands",
+        "receiver_support": "chest_band_bed_l",
+        "secured": {
+          "milestone": ""
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "band_front": [
+            0,
+            0.047,
+            0.305
+          ],
+          "band_rear": [
+            0,
+            0.047,
+            -0.335
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -11.157,
+            0.335,
+            29.305
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -7.1,
+            0.905,
+            15.22
+          ],
+          "rotation_degrees": [
+            0,
+            90,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -11.157,
+            0.335,
+            29.305
+          ],
+          [
+            -11.157,
+            5.0,
+            29.305
+          ],
+          [
+            -7.1,
+            5.0,
+            15.22
+          ],
+          [
+            -7.1,
+            1.405,
+            15.22
+          ],
+          [
+            -7.1,
+            0.905,
+            15.22
+          ]
+        ]
+      },
+      "band_r": {
+        "title": "First top band",
+        "payload": "assembly",
+        "load_uid": "chest_band_r",
+        "owner": "chest_base",
+        "slot": "chest_band_r",
+        "source_support": "chest_band_bed_r",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "band_r_set"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "band_front": [
+            0,
+            0.047,
+            0.305
+          ],
+          "band_rear": [
+            0,
+            0.047,
+            -0.335
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -7.1,
+            0.905,
+            15.58
+          ],
+          "rotation_degrees": [
+            0,
+            90,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -5.86,
+            2.395,
+            10.255
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -7.1,
+            0.905,
+            15.58
+          ],
+          [
+            -7.1,
+            5.0,
+            15.58
+          ],
+          [
+            -5.86,
+            5.0,
+            10.255
+          ],
+          [
+            -5.86,
+            2.895,
+            10.255
+          ],
+          [
+            -5.86,
+            2.395,
+            10.255
+          ]
+        ],
+        "source_equipment": "chest_stands"
+      },
+      "band_l": {
+        "title": "Second top band",
+        "payload": "assembly",
+        "load_uid": "chest_band_l",
+        "owner": "chest_base",
+        "slot": "chest_band_l",
+        "source_support": "chest_band_bed_l",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "band_l_set"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "band_front": [
+            0,
+            0.047,
+            0.305
+          ],
+          "band_rear": [
+            0,
+            0.047,
+            -0.335
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -7.1,
+            0.905,
+            15.22
+          ],
+          "rotation_degrees": [
+            0,
+            90,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -8.94,
+            2.395,
+            10.255
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -7.1,
+            0.905,
+            15.22
+          ],
+          [
+            -7.1,
+            5.0,
+            15.22
+          ],
+          [
+            -8.94,
+            5.0,
+            10.255
+          ],
+          [
+            -8.94,
+            2.895,
+            10.255
+          ],
+          [
+            -8.94,
+            2.395,
+            10.255
+          ]
+        ],
+        "source_equipment": "chest_stands"
+      },
+      "front_rail": {
+        "title": "Front rail",
+        "payload": "assembly",
+        "load_uid": "chest_rail",
+        "owner": "chest_base",
+        "slot": "chest_rail",
+        "source_support": "chest_rail_bed",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "front_rail_set"
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "rail_left": [
+            -1.34,
+            0.08,
+            0
+          ],
+          "rail_right": [
+            1.34,
+            0.08,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -7.1,
+            0.93,
+            15.4
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -7.4,
+            2.64,
+            9.36
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -7.1,
+            0.93,
+            15.4
+          ],
+          [
+            -7.1,
+            5.0,
+            15.4
+          ],
+          [
+            -7.4,
+            5.0,
+            9.36
+          ],
+          [
+            -7.4,
+            3.14,
+            9.36
+          ],
+          [
+            -7.4,
+            2.64,
+            9.36
+          ]
+        ],
+        "source_equipment": "chest_stands"
+      },
+      "post_1": {
+        "title": "First lifting post",
+        "payload": "part",
+        "load_uid": "CH-261__001",
+        "owner": "chest_base",
+        "slot": "CH-261__001",
+        "source_support": "chest_lifting_post_rack_1",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "post_1_set"
+        },
+        "endpoint_ids": [
+          "magnet_a"
+        ],
+        "magnetic_points": {
+          "post_top": [
+            0,
+            0.365,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -11.5,
+            0.445,
+            33.55
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -6.25,
+            2.825,
+            9.75
+          ],
+          "rotation_degrees": [
+            0,
+            0.0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -11.5,
+            0.445,
+            33.55
+          ],
+          [
+            -11.5,
+            5.0,
+            33.55
+          ],
+          [
+            -6.25,
+            5.0,
+            9.75
+          ],
+          [
+            -6.25,
+            3.325,
+            9.75
+          ],
+          [
+            -6.25,
+            2.825,
+            9.75
+          ]
+        ]
+      },
+      "post_2": {
+        "title": "Second lifting post",
+        "payload": "part",
+        "load_uid": "CH-261__002",
+        "owner": "chest_base",
+        "slot": "CH-261__002",
+        "source_support": "chest_lifting_post_rack_2",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "post_2_set"
+        },
+        "endpoint_ids": [
+          "magnet_a"
+        ],
+        "magnetic_points": {
+          "post_top": [
+            0,
+            0.365,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -11.16,
+            0.445,
+            33.55
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -8.55,
+            2.825,
+            9.75
+          ],
+          "rotation_degrees": [
+            0,
+            0.0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -11.16,
+            0.445,
+            33.55
+          ],
+          [
+            -11.16,
+            5.0,
+            33.55
+          ],
+          [
+            -8.55,
+            5.0,
+            9.75
+          ],
+          [
+            -8.55,
+            3.325,
+            9.75
+          ],
+          [
+            -8.55,
+            2.825,
+            9.75
+          ]
+        ]
+      },
+      "post_3": {
+        "title": "Third lifting post",
+        "payload": "part",
+        "load_uid": "CH-261__003",
+        "owner": "chest_base",
+        "slot": "CH-261__003",
+        "source_support": "chest_lifting_post_rack_3",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "post_3_set"
+        },
+        "endpoint_ids": [
+          "magnet_a"
+        ],
+        "magnetic_points": {
+          "post_top": [
+            0,
+            0.365,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -10.845,
+            0.445,
+            33.55
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -6.25,
+            2.825,
+            11.05
+          ],
+          "rotation_degrees": [
+            0,
+            0.0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -10.845,
+            0.445,
+            33.55
+          ],
+          [
+            -10.845,
+            5.0,
+            33.55
+          ],
+          [
+            -6.25,
+            5.0,
+            11.05
+          ],
+          [
+            -6.25,
+            3.325,
+            11.05
+          ],
+          [
+            -6.25,
+            2.825,
+            11.05
+          ]
+        ]
+      },
+      "post_4": {
+        "title": "Fourth lifting post",
+        "payload": "part",
+        "load_uid": "CH-261__004",
+        "owner": "chest_base",
+        "slot": "CH-261__004",
+        "source_support": "chest_lifting_post_rack_4",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "post_4_set"
+        },
+        "endpoint_ids": [
+          "magnet_a"
+        ],
+        "magnetic_points": {
+          "post_top": [
+            0,
+            0.365,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -10.53,
+            0.445,
+            33.55
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -8.55,
+            2.825,
+            11.05
+          ],
+          "rotation_degrees": [
+            0,
+            0.0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -10.53,
+            0.445,
+            33.55
+          ],
+          [
+            -10.53,
+            5.0,
+            33.55
+          ],
+          [
+            -8.55,
+            5.0,
+            11.05
+          ],
+          [
+            -8.55,
+            3.325,
+            11.05
+          ],
+          [
+            -8.55,
+            2.825,
+            11.05
+          ]
+        ]
+      },
       "axle_1": {
         "payload": "assembly",
         "title": "Axle",
@@ -14201,7 +15402,18 @@
       "beam_channel",
       "shoulder_beam",
       "front_rib_1",
-      "front_rib_2"
+      "front_rib_2",
+      "band_floor_1",
+      "band_floor_2",
+      "band_rack_r",
+      "band_rack_l",
+      "band_r",
+      "band_l",
+      "front_rail",
+      "post_1",
+      "post_2",
+      "post_3",
+      "post_4"
     ]
   },
   "foot_carrier": {
@@ -15635,18 +16847,6 @@
         -7,
         0.85,
         27.5
-      ],
-      "rotation_degrees": [
-        0,
-        0,
-        0
-      ]
-    },
-    "core_storage": {
-      "position": [
-        -7,
-        1.3,
-        31.3
       ],
       "rotation_degrees": [
         0,
@@ -19723,7 +20923,7 @@
             "CH-375",
             null,
             null,
-            "CH-236",
+            null,
             null
           ],
           "x0": -12.1,
@@ -19972,7 +21172,7 @@
             "CH-128",
             "CH-129",
             "CH-135",
-            "CH-244",
+            null,
             "CH-272"
           ],
           "x0": -12.1,
@@ -20036,7 +21236,7 @@
           "type": "s",
           "label": null,
           "families": [
-            "CH-261",
+            "CH-236",
             null,
             null
           ],
@@ -21622,11 +22822,6 @@
           -90,
           -90
         ],
-        "CH-244": [
-          -90,
-          0,
-          -90
-        ],
         "CH-272": [
           0,
           -90,
@@ -21647,7 +22842,7 @@
           0,
           0
         ],
-        "CH-261": [
+        "CH-236": [
           0,
           0,
           -90
@@ -24546,6 +25741,756 @@
           ]
         },
         {
+          "name": "rim block 1",
+          "build": "core_rim_block_1",
+          "position": [
+            8.38,
+            1.81,
+            9.52
+          ],
+          "size": [
+            0.4,
+            0.15,
+            0.1
+          ],
+          "rest": 0,
+          "home": [
+            8.5176,
+            1.8525,
+            9.52
+          ],
+          "home_rotation_degrees": [
+            0,
+            -90,
+            0
+          ]
+        },
+        {
+          "name": "rim block 2",
+          "build": "core_rim_block_2",
+          "position": [
+            8.38,
+            1.81,
+            9.39
+          ],
+          "size": [
+            0.4,
+            0.15,
+            0.1
+          ],
+          "rest": 0,
+          "home": [
+            8.5176,
+            1.8525,
+            9.39
+          ],
+          "home_rotation_degrees": [
+            0,
+            -90,
+            0
+          ]
+        },
+        {
+          "name": "rim block 3",
+          "build": "core_rim_block_3",
+          "position": [
+            8.38,
+            1.81,
+            9.26
+          ],
+          "size": [
+            0.4,
+            0.15,
+            0.1
+          ],
+          "rest": 0,
+          "home": [
+            8.5176,
+            1.8525,
+            9.26
+          ],
+          "home_rotation_degrees": [
+            0,
+            -90,
+            0
+          ]
+        },
+        {
+          "name": "rim block 4",
+          "build": "core_rim_block_5",
+          "position": [
+            8.38,
+            1.81,
+            9.13
+          ],
+          "size": [
+            0.4,
+            0.15,
+            0.1
+          ],
+          "rest": 0,
+          "home": [
+            8.5176,
+            1.8525,
+            9.13
+          ],
+          "home_rotation_degrees": [
+            0,
+            -90,
+            0
+          ]
+        },
+        {
+          "name": "rim block 5",
+          "build": "core_rim_block_6",
+          "position": [
+            8.38,
+            1.81,
+            9.0
+          ],
+          "size": [
+            0.4,
+            0.15,
+            0.1
+          ],
+          "rest": 0,
+          "home": [
+            8.5176,
+            1.8525,
+            9.0
+          ],
+          "home_rotation_degrees": [
+            0,
+            -90,
+            0
+          ]
+        },
+        {
+          "name": "rim block 6",
+          "build": "core_rim_block_7",
+          "position": [
+            8.38,
+            1.81,
+            8.87
+          ],
+          "size": [
+            0.4,
+            0.15,
+            0.1
+          ],
+          "rest": 0,
+          "home": [
+            8.5176,
+            1.8525,
+            8.87
+          ],
+          "home_rotation_degrees": [
+            0,
+            -90,
+            0
+          ]
+        },
+        {
+          "name": "grab block",
+          "build": "core_grab_block",
+          "position": [
+            8.38,
+            1.81,
+            8.74
+          ],
+          "size": [
+            0.4,
+            0.15,
+            0.1
+          ],
+          "rest": 0.0,
+          "home": [
+            8.5176,
+            1.8525,
+            8.7389
+          ],
+          "home_rotation_degrees": [
+            0,
+            -90,
+            0
+          ]
+        },
+        {
+          "name": "hinge block",
+          "build": "core_hinge_block",
+          "position": [
+            8.38,
+            1.81,
+            8.595
+          ],
+          "size": [
+            0.4,
+            0.15,
+            0.13
+          ],
+          "rest": 0,
+          "home": [
+            8.5183,
+            1.8525,
+            8.57
+          ],
+          "home_rotation_degrees": [
+            0,
+            -90,
+            0
+          ]
+        },
+        {
+          "name": "barrel 1",
+          "build": "core_hinge_1",
+          "position": [
+            8.38,
+            1.81,
+            8.45
+          ],
+          "size": [
+            0.2,
+            0.15,
+            0.1
+          ],
+          "rest": 0,
+          "home": [
+            8.625,
+            1.835,
+            8.45
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "barrel 2",
+          "build": "core_hinge_2",
+          "position": [
+            8.38,
+            1.81,
+            8.32
+          ],
+          "size": [
+            0.2,
+            0.15,
+            0.1
+          ],
+          "rest": 0,
+          "home": [
+            8.625,
+            1.835,
+            8.32
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "lever",
+          "build": "core_lever",
+          "position": [
+            8.38,
+            1.81,
+            8.13
+          ],
+          "size": [
+            0.55,
+            0.19,
+            0.2
+          ],
+          "rest": 0.0,
+          "home": [
+            8.235,
+            1.752,
+            8.13
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "latch 1",
+          "build": "core_latch_1",
+          "position": [
+            8.38,
+            1.87,
+            7.8225
+          ],
+          "size": [
+            0.42,
+            0.13,
+            0.065
+          ],
+          "rest": 0,
+          "home": [
+            8.523,
+            1.892,
+            7.8225
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "latch 2",
+          "build": "core_latch_2",
+          "position": [
+            8.38,
+            1.87,
+            7.7275
+          ],
+          "size": [
+            0.42,
+            0.13,
+            0.065
+          ],
+          "rest": 0,
+          "home": [
+            8.523,
+            1.892,
+            7.7275
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "latch 3",
+          "build": "core_latch_3",
+          "position": [
+            8.38,
+            1.87,
+            7.6325
+          ],
+          "size": [
+            0.42,
+            0.13,
+            0.065
+          ],
+          "rest": 0,
+          "home": [
+            8.523,
+            1.892,
+            7.6325
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "latch 4",
+          "build": "core_latch_4",
+          "position": [
+            8.38,
+            1.87,
+            7.5375
+          ],
+          "size": [
+            0.42,
+            0.13,
+            0.065
+          ],
+          "rest": 0,
+          "home": [
+            8.523,
+            1.892,
+            7.5375
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "latch 5",
+          "build": "core_latch_5",
+          "position": [
+            8.38,
+            1.87,
+            7.4425
+          ],
+          "size": [
+            0.42,
+            0.13,
+            0.065
+          ],
+          "rest": 0,
+          "home": [
+            8.523,
+            1.892,
+            7.4425
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "latch 6",
+          "build": "core_latch_6",
+          "position": [
+            8.38,
+            1.87,
+            7.3475
+          ],
+          "size": [
+            0.42,
+            0.13,
+            0.065
+          ],
+          "rest": 0,
+          "home": [
+            8.523,
+            1.892,
+            7.3475
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "latch 7",
+          "build": "core_latch_7",
+          "position": [
+            8.38,
+            1.87,
+            7.2525
+          ],
+          "size": [
+            0.42,
+            0.13,
+            0.065
+          ],
+          "rest": 0,
+          "home": [
+            8.523,
+            1.892,
+            7.2525
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "latch 8",
+          "build": "core_latch_8",
+          "position": [
+            8.38,
+            1.87,
+            7.1575
+          ],
+          "size": [
+            0.42,
+            0.13,
+            0.065
+          ],
+          "rest": 0,
+          "home": [
+            8.523,
+            1.892,
+            7.1575
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "tail 1",
+          "build": "core_tail_1",
+          "position": [
+            8.38,
+            1.87,
+            7.0715
+          ],
+          "size": [
+            0.2,
+            0.13,
+            0.047
+          ],
+          "rest": 0,
+          "home": [
+            8.578,
+            1.8885,
+            7.0715
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "tail 2",
+          "build": "core_tail_2",
+          "position": [
+            8.38,
+            1.87,
+            6.9945
+          ],
+          "size": [
+            0.2,
+            0.13,
+            0.047
+          ],
+          "rest": 0.0,
+          "home": [
+            8.578,
+            1.8885,
+            6.9945
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "tail 3",
+          "build": "core_tail_3",
+          "position": [
+            8.38,
+            1.87,
+            6.9175
+          ],
+          "size": [
+            0.2,
+            0.13,
+            0.047
+          ],
+          "rest": 0.0,
+          "home": [
+            8.578,
+            1.8885,
+            6.9175
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "tail 4",
+          "build": "core_tail_4",
+          "position": [
+            8.38,
+            1.87,
+            6.8405
+          ],
+          "size": [
+            0.2,
+            0.13,
+            0.047
+          ],
+          "rest": 0.0,
+          "home": [
+            8.578,
+            1.8885,
+            6.8405
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "tail 5",
+          "build": "core_tail_5",
+          "position": [
+            8.38,
+            1.87,
+            6.7635
+          ],
+          "size": [
+            0.2,
+            0.13,
+            0.047
+          ],
+          "rest": 0.0,
+          "home": [
+            8.578,
+            1.8885,
+            6.7635
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "tail 6",
+          "build": "core_tail_6",
+          "position": [
+            8.38,
+            1.87,
+            6.6865
+          ],
+          "size": [
+            0.2,
+            0.13,
+            0.047
+          ],
+          "rest": 0.0,
+          "home": [
+            8.578,
+            1.8885,
+            6.6865
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "tail 7",
+          "build": "core_tail_7",
+          "position": [
+            8.38,
+            1.87,
+            6.6095
+          ],
+          "size": [
+            0.2,
+            0.13,
+            0.047
+          ],
+          "rest": 0.0,
+          "home": [
+            8.578,
+            1.8885,
+            6.6095
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "tail 8",
+          "build": "core_tail_8",
+          "position": [
+            8.38,
+            1.87,
+            6.5325
+          ],
+          "size": [
+            0.2,
+            0.13,
+            0.047
+          ],
+          "rest": 0,
+          "home": [
+            8.578,
+            1.8885,
+            6.5325
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "strut 1",
+          "build": "core_strut_1",
+          "position": [
+            8.38,
+            1.87,
+            6.4565
+          ],
+          "size": [
+            0.2,
+            0.13,
+            0.045
+          ],
+          "rest": 0.0,
+          "home": [
+            8.586,
+            1.8788,
+            6.4565
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "strut 2",
+          "build": "core_strut_2",
+          "position": [
+            8.38,
+            1.87,
+            6.3815
+          ],
+          "size": [
+            0.2,
+            0.13,
+            0.045
+          ],
+          "rest": 0.0,
+          "home": [
+            8.586,
+            1.8788,
+            6.3815
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "shaft",
+          "build": "core_shaft",
+          "position": [
+            8.38,
+            1.87,
+            6.2885
+          ],
+          "size": [
+            0.26,
+            0.13,
+            0.081
+          ],
+          "rest": 0.0,
+          "home": [
+            8.432,
+            1.905,
+            6.2885
+          ],
+          "home_rotation_degrees": [
+            0,
+            0,
+            -90
+          ]
+        },
+        {
           "name": "pad 1",
           "build": "core_pad_near",
           "position": [
@@ -24709,6 +26654,94 @@
         26.82
       ],
       "places": [
+        {
+          "number": "CH-244",
+          "kind": "ch-244",
+          "rack": "chest_rack_a",
+          "facing": "front",
+          "size": [
+            1.512,
+            0.025,
+            0.21
+          ],
+          "turn": [
+            0,
+            90,
+            0
+          ],
+          "stock": [
+            [
+              -10.844,
+              0.345,
+              33.325
+            ],
+            [
+              -10.844,
+              0.28,
+              33.325
+            ]
+          ],
+          "bed": "bearers",
+          "bearers": [
+            -0.4536,
+            0.4536
+          ],
+          "trips": [
+            "band_floor_1",
+            "band_floor_2"
+          ]
+        },
+        {
+          "number": "CH-261",
+          "kind": "ch-261",
+          "rack": "chest_rack_a",
+          "facing": "front",
+          "size": [
+            0.16,
+            0.73,
+            0.16
+          ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              -11.5,
+              0.08,
+              33.55
+            ],
+            [
+              -11.16,
+              0.08,
+              33.55
+            ],
+            [
+              -10.845,
+              0.08,
+              33.55
+            ],
+            [
+              -10.53,
+              0.08,
+              33.55
+            ]
+          ],
+          "bed": "bearers",
+          "bearers": [
+            -0.06,
+            0.06
+          ],
+          "hangs": 0.2,
+          "aside": -0.25,
+          "trips": [
+            "post_1",
+            "post_2",
+            "post_3",
+            "post_4"
+          ]
+        },
         {
           "number": "CH-221",
           "kind": "ch-221",
@@ -25415,7 +27448,10 @@
             -0.7,
             0.7
           ],
-          "aside": -0.32
+          "aside": -0.32,
+          "trips": [
+            "band_rack_l"
+          ]
         },
         {
           "number": "CH-241-R",
@@ -25444,7 +27480,10 @@
             -0.7,
             0.7
           ],
-          "aside": 0.32
+          "aside": 0.32,
+          "trips": [
+            "band_rack_r"
+          ]
         },
         {
           "number": "CH-231",
@@ -26559,6 +28598,40 @@
       ],
       "rise": 0.844,
       "speed": 0.22,
+      "builds": {
+        "chest_beam": {
+          "bed": "chest_stands_bed",
+          "rack": "chest_channel_rack",
+          "task": "beam_channel",
+          "over": "shoulder_beam",
+          "name": "shoulder beam",
+          "short": "beam"
+        },
+        "chest_band_r": {
+          "bed": "chest_band_bed_r",
+          "rack": "chest_band_rack_r",
+          "task": "band_rack_r",
+          "over": "band_r",
+          "name": "top band",
+          "short": "band"
+        },
+        "chest_band_l": {
+          "bed": "chest_band_bed_l",
+          "rack": "chest_band_rack_l",
+          "task": "band_rack_l",
+          "over": "band_l",
+          "name": "top band",
+          "short": "band"
+        },
+        "chest_rail": {
+          "bed": "chest_rail_bed",
+          "rack": "",
+          "task": "",
+          "over": "front_rail",
+          "name": "front rail",
+          "short": "rail"
+        }
+      },
       "pedal": {
         "at": [
           0,
@@ -26926,6 +28999,105 @@
           },
           "kg": 170.0
         },
+        "ch-243": {
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "eyes": [
+            [
+              -0.083,
+              0.07,
+              0
+            ]
+          ],
+          "strap": {
+            "loop": 0.258,
+            "round": [
+              -0.07,
+              0.07,
+              -0.094,
+              0.094
+            ]
+          },
+          "kg": 57.0
+        },
+        "ch-236": {
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "eyes": [
+            [
+              0,
+              0.225,
+              0.03
+            ]
+          ],
+          "kg": 65.0
+        },
+        "ch-251": {
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "eyes": [
+            [
+              -0.195,
+              0.08,
+              0
+            ],
+            [
+              0.195,
+              0.08,
+              0
+            ]
+          ],
+          "strap": {
+            "loop": 0.1,
+            "round": [
+              -0.08,
+              0.08,
+              -0.08,
+              0.08
+            ]
+          },
+          "copies": {
+            "CH-251__002": {
+              "normal": [
+                0,
+                -1,
+                0
+              ],
+              "eyes": [
+                [
+                  -0.195,
+                  -0.08,
+                  0
+                ],
+                [
+                  0.195,
+                  -0.08,
+                  0
+                ]
+              ],
+              "strap": {
+                "loop": 0.1,
+                "round": [
+                  -0.08,
+                  0.08,
+                  -0.08,
+                  0.08
+                ]
+              },
+              "kg": 230.0
+            }
+          },
+          "kg": 230.0
+        },
         "ch-231": {
           "normal": [
             0,
@@ -27260,22 +29432,56 @@
         0,
         33.65
       ],
-      "solid": [
-        -0.6,
-        0.6,
-        0,
-        0.5,
-        -0.85,
-        0.85
+      "solids": [
+        [
+          -0.85,
+          0.85,
+          0,
+          0.05,
+          -0.6,
+          0.6
+        ],
+        [
+          -0.797,
+          -0.713,
+          0.05,
+          0.481,
+          -0.24200000000000002,
+          -0.158
+        ],
+        [
+          -0.797,
+          -0.713,
+          0.05,
+          0.481,
+          0.158,
+          0.24200000000000002
+        ],
+        [
+          0.713,
+          0.797,
+          0.05,
+          0.481,
+          -0.24200000000000002,
+          -0.158
+        ],
+        [
+          0.713,
+          0.797,
+          0.05,
+          0.481,
+          0.158,
+          0.24200000000000002
+        ]
       ]
     },
     "engine_hand_rack": {
       "origin": [
-        -11.99,
+        -13.4,
         0,
         32.8
       ],
-      "turn": -90,
+      "turn": 90,
       "front": 0.34,
       "solids": [
         [
@@ -27963,19 +30169,6 @@
         ],
         "enabled": false
       },
-      "core_store": {
-        "parent": "",
-        "position": [
-          -7,
-          0,
-          31.3
-        ],
-        "rotation_degrees": [
-          0,
-          0,
-          0
-        ]
-      },
       "bulky_insert_core_saddle_-0.35_-0.35": {
         "parent": "bulky_insert_core",
         "position": [
@@ -28017,58 +30210,6 @@
       },
       "bulky_insert_core_saddle_0.35_0.75": {
         "parent": "bulky_insert_core",
-        "position": [
-          0,
-          1.3,
-          0.75
-        ],
-        "rotation_degrees": [
-          0,
-          0,
-          -135
-        ]
-      },
-      "core_store_saddle_-0.35_-0.35": {
-        "parent": "core_store",
-        "position": [
-          0,
-          1.3,
-          -0.35
-        ],
-        "rotation_degrees": [
-          0,
-          0,
-          135
-        ]
-      },
-      "core_store_saddle_-0.35_0.75": {
-        "parent": "core_store",
-        "position": [
-          0,
-          1.3,
-          0.75
-        ],
-        "rotation_degrees": [
-          0,
-          0,
-          135
-        ]
-      },
-      "core_store_saddle_0.35_-0.35": {
-        "parent": "core_store",
-        "position": [
-          0,
-          1.3,
-          -0.35
-        ],
-        "rotation_degrees": [
-          0,
-          0,
-          -135
-        ]
-      },
-      "core_store_saddle_0.35_0.75": {
-        "parent": "core_store",
         "position": [
           0,
           1.3,
@@ -33328,6 +35469,22 @@
         "solid": true
       },
       {
+        "id": "core_rack_deck_0_1.81",
+        "parent": "",
+        "position": [
+          8.38,
+          1.79,
+          8.76
+        ],
+        "size": [
+          0.56,
+          0.032,
+          1.67
+        ],
+        "material": "dark",
+        "solid": true
+      },
+      {
         "id": "core_rack_deck_1_0.15",
         "parent": "",
         "position": [
@@ -33365,6 +35522,22 @@
         "position": [
           8.38,
           1.53,
+          7.04
+        ],
+        "size": [
+          0.56,
+          0.032,
+          1.67
+        ],
+        "material": "dark",
+        "solid": true
+      },
+      {
+        "id": "core_rack_deck_1_1.87",
+        "parent": "",
+        "position": [
+          8.38,
+          1.85,
           7.04
         ],
         "size": [
@@ -33844,6 +36017,486 @@
         "parent": "",
         "position": [
           8.38,
+          1.808,
+          9.52
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.1
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_23",
+        "parent": "",
+        "position": [
+          8.38,
+          1.808,
+          9.39
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.1
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_24",
+        "parent": "",
+        "position": [
+          8.38,
+          1.808,
+          9.26
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.1
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_25",
+        "parent": "",
+        "position": [
+          8.38,
+          1.808,
+          9.13
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.1
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_26",
+        "parent": "",
+        "position": [
+          8.38,
+          1.808,
+          9.0
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.1
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_27",
+        "parent": "",
+        "position": [
+          8.38,
+          1.808,
+          8.87
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.1
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_28",
+        "parent": "",
+        "position": [
+          8.38,
+          1.808,
+          8.74
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.1
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_29",
+        "parent": "",
+        "position": [
+          8.38,
+          1.808,
+          8.595
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.13
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_30",
+        "parent": "",
+        "position": [
+          8.38,
+          1.808,
+          8.45
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.1
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_31",
+        "parent": "",
+        "position": [
+          8.38,
+          1.808,
+          8.32
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.1
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_32",
+        "parent": "",
+        "position": [
+          8.38,
+          1.808,
+          8.13
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.2
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_33",
+        "parent": "",
+        "position": [
+          8.38,
+          1.868,
+          7.8225
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.065
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_34",
+        "parent": "",
+        "position": [
+          8.38,
+          1.868,
+          7.7275
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.065
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_35",
+        "parent": "",
+        "position": [
+          8.38,
+          1.868,
+          7.6325
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.065
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_36",
+        "parent": "",
+        "position": [
+          8.38,
+          1.868,
+          7.5375
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.065
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_37",
+        "parent": "",
+        "position": [
+          8.38,
+          1.868,
+          7.4425
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.065
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_38",
+        "parent": "",
+        "position": [
+          8.38,
+          1.868,
+          7.3475
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.065
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_39",
+        "parent": "",
+        "position": [
+          8.38,
+          1.868,
+          7.2525
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.065
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_40",
+        "parent": "",
+        "position": [
+          8.38,
+          1.868,
+          7.1575
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.065
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_41",
+        "parent": "",
+        "position": [
+          8.38,
+          1.868,
+          7.0715
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.047
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_42",
+        "parent": "",
+        "position": [
+          8.38,
+          1.868,
+          6.9945
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.047
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_43",
+        "parent": "",
+        "position": [
+          8.38,
+          1.868,
+          6.9175
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.047
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_44",
+        "parent": "",
+        "position": [
+          8.38,
+          1.868,
+          6.8405
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.047
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_45",
+        "parent": "",
+        "position": [
+          8.38,
+          1.868,
+          6.7635
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.047
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_46",
+        "parent": "",
+        "position": [
+          8.38,
+          1.868,
+          6.6865
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.047
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_47",
+        "parent": "",
+        "position": [
+          8.38,
+          1.868,
+          6.6095
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.047
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_48",
+        "parent": "",
+        "position": [
+          8.38,
+          1.868,
+          6.5325
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.047
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_49",
+        "parent": "",
+        "position": [
+          8.38,
+          1.868,
+          6.4565
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.045
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_50",
+        "parent": "",
+        "position": [
+          8.38,
+          1.868,
+          6.3815
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.045
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_51",
+        "parent": "",
+        "position": [
+          8.38,
+          1.868,
+          6.2885
+        ],
+        "size": [
+          0.53,
+          0.004,
+          0.081
+        ],
+        "material": "yellow",
+        "solid": false
+      },
+      {
+        "id": "core_rack_pad_52",
+        "parent": "",
+        "position": [
+          8.38,
           1.548,
           6.44
         ],
@@ -33856,7 +36509,7 @@
         "solid": false
       },
       {
-        "id": "core_rack_pad_23",
+        "id": "core_rack_pad_53",
         "parent": "",
         "position": [
           8.38,
@@ -34029,198 +36682,6 @@
           0.16
         ],
         "material": "yellow",
-        "solid": true
-      },
-      {
-        "id": "core_store_rail_-0.35",
-        "parent": "core_store",
-        "position": [
-          -0.35,
-          0.65,
-          0.2
-        ],
-        "size": [
-          0.12,
-          0.12,
-          1.35
-        ],
-        "material": "steel",
-        "solid": true
-      },
-      {
-        "id": "core_store_post_-0.35_-0.35",
-        "parent": "core_store",
-        "position": [
-          -0.35,
-          0.785,
-          -0.35
-        ],
-        "size": [
-          0.1,
-          0.33,
-          0.12
-        ],
-        "material": "steel",
-        "solid": true
-      },
-      {
-        "id": "core_store_saddle_-0.35_-0.35_pad",
-        "parent": "core_store_saddle_-0.35_-0.35",
-        "position": [
-          0,
-          0.468,
-          0
-        ],
-        "size": [
-          0.065,
-          0.04,
-          0.16
-        ],
-        "material": "yellow",
-        "solid": true
-      },
-      {
-        "id": "core_store_post_-0.35_0.75",
-        "parent": "core_store",
-        "position": [
-          -0.35,
-          0.785,
-          0.75
-        ],
-        "size": [
-          0.1,
-          0.33,
-          0.12
-        ],
-        "material": "steel",
-        "solid": true
-      },
-      {
-        "id": "core_store_saddle_-0.35_0.75_pad",
-        "parent": "core_store_saddle_-0.35_0.75",
-        "position": [
-          0,
-          0.468,
-          0
-        ],
-        "size": [
-          0.065,
-          0.04,
-          0.16
-        ],
-        "material": "yellow",
-        "solid": true
-      },
-      {
-        "id": "core_store_leg_-0.35",
-        "parent": "core_store",
-        "position": [
-          -0.35,
-          0.295,
-          0.2
-        ],
-        "size": [
-          0.18,
-          0.59,
-          1.35
-        ],
-        "material": "dark",
-        "solid": true
-      },
-      {
-        "id": "core_store_rail_0.35",
-        "parent": "core_store",
-        "position": [
-          0.35,
-          0.65,
-          0.2
-        ],
-        "size": [
-          0.12,
-          0.12,
-          1.35
-        ],
-        "material": "steel",
-        "solid": true
-      },
-      {
-        "id": "core_store_post_0.35_-0.35",
-        "parent": "core_store",
-        "position": [
-          0.35,
-          0.785,
-          -0.35
-        ],
-        "size": [
-          0.1,
-          0.33,
-          0.12
-        ],
-        "material": "steel",
-        "solid": true
-      },
-      {
-        "id": "core_store_saddle_0.35_-0.35_pad",
-        "parent": "core_store_saddle_0.35_-0.35",
-        "position": [
-          0,
-          0.468,
-          0
-        ],
-        "size": [
-          0.065,
-          0.04,
-          0.16
-        ],
-        "material": "yellow",
-        "solid": true
-      },
-      {
-        "id": "core_store_post_0.35_0.75",
-        "parent": "core_store",
-        "position": [
-          0.35,
-          0.785,
-          0.75
-        ],
-        "size": [
-          0.1,
-          0.33,
-          0.12
-        ],
-        "material": "steel",
-        "solid": true
-      },
-      {
-        "id": "core_store_saddle_0.35_0.75_pad",
-        "parent": "core_store_saddle_0.35_0.75",
-        "position": [
-          0,
-          0.468,
-          0
-        ],
-        "size": [
-          0.065,
-          0.04,
-          0.16
-        ],
-        "material": "yellow",
-        "solid": true
-      },
-      {
-        "id": "core_store_leg_0.35",
-        "parent": "core_store",
-        "position": [
-          0.35,
-          0.295,
-          0.2
-        ],
-        "size": [
-          0.18,
-          0.59,
-          1.35
-        ],
-        "material": "dark",
         "solid": true
       },
       {

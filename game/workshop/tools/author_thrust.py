@@ -228,6 +228,13 @@ def frame_solids(family):
         return out
     if family == "BP-219":
         return [dict(type="ring", radius=.019, far=.019, bore=.0145, height=.5024, position=[0, 0, 0])]
+    if family == "BP-227":
+        # Three quarters of a ring of wire, its socket and its three ends hanging from it.
+        at = lambda turn: (.385*math.cos(math.radians(turn)), .385*math.sin(math.radians(turn)))
+        ring = [box([min(a[0], b[0])-.008, .128, min(a[1], b[1])-.008], [max(a[0], b[0])+.008, .142, max(a[1], b[1])+.008])
+                for a, b in ((at(turn), at(turn+15)) for turn in range(0, 270, 15))]
+        return [*ring, box([.375, -.177, -.010], [.394, .128, .008]), box([-.026, -.249, .347], [.023, .249, .396]),
+                box([-.345, -.005, -.203], [-.327, .128, -.185]), box([-.011, -.249, -.396], [.008, .128, -.378])]
     if family == "BP-210":
         return [dict(type="ring", radius=.284, far=.284, bore=.262, height=.519, position=[0, 0, 0])]
     return []
@@ -274,7 +281,7 @@ def engine(reg, sources, parts):
                               + [ride("land", requires_state=dict(machine="service_crane", task=task, phase="arrived")), ride("release"), clear],
                    machine_scope=dict(service_crane=dict(task=task)), completed_by=dict(all=[done, clear["completed_by"]]),
                    diagram_views=view(planned["title"], [flange], [], {})),
-              dict(title="Joint plugs", goal="Set the fuel plug in the small hole and snap the spring ring in over it. Screw the power plug into the other.",
+              dict(title="Joint plugs", goal="Set the fuel plug in the small hole and snap the spring ring in over it. Fit the power plug and drive both screws.",
                    slots=joint, view="components", objectives=[dict(op="seat", slot="plug"), fit(ring), fit(plug), fit(*screws)],
                    diagram_views=view("Joint plugs", inside+joint[1:], [flange], {**{uid: .16 for uid in inside}, ring: .28, plug: .16, **{uid: .26 for uid in screws}})),
               dict(title="Air way", goal="Lay the round seal in its groove and stand the air way on it.", slots=[seal, air], view="components",
@@ -318,7 +325,7 @@ def engine(reg, sources, parts):
     # The way each piece still has to go once it is set in place: `far` off its seat along `out` in the
     # engine's axes (a dowel's is its own), and where the hand takes it.
     beam = lambda uid: dict(how="slide", pieces=[uid], name=parts[sources[uid]["family"].lower()]["short_title"], out=[0, -1, 0], far=.30, grip=[0, -.235, 0])
-    moves = dict(fore=beam(fore), aft=beam(aft), dowels=dict(how="tap", pieces=pins, name="Dowel", far=.022, grip=[0, .040, 0], near=.04))
+    moves = dict(fore=beam(fore), aft=beam(aft), dowels=dict(how="tap", pieces=pins, name="Dowel", far=.022, grip=[0, .040, 0], low=.0055, near=.04))
     move = lambda command: dict(op="operate", machine="engine_frame", command=command, completed_by=dict(machine="engine_frame", owner="@self", turned=command))
     manual.append(dict(title="Cross beams", goal="Set each beam in the slots of both side plates and slide it down.", slots=[fore, aft], view="components",
                        objectives=[fit(fore), move("fore"), fit(aft), move("aft")], diagram_views=view("Cross beams", [fore, aft], ready, {fore: .34, aft: .34})))
@@ -422,7 +429,7 @@ def engine(reg, sources, parts):
     middle = sources[loom]["position"]
     # Its wire where it lies in each clip.
     wire = lambda uid: vec([1.022*sources[uid]["position"][0]-middle[0], sources[uid]["position"][1]-middle[1], 1.022*sources[uid]["position"][2]-middle[2]])
-    slots[loom].update(render="separate", target_offset=wire(clips[3]), collision_shapes=[])
+    slots[loom].update(render="separate", target_offset=wire(clips[3]), collision_shapes=frame_solids("BP-227"))
     slots[lead].update(target_offset=[-.129, .030, -.076], collision_shapes=[])
     moves["loom"] = dict(how="snap", pieces=[loom], name="Lower loom", out=[0, -1, 0], far=.012, spots=[wire(uid) for uid in clips])
     manual.append(dict(title="Wiring loom", goal="Push five wire clips onto the brackets. Lay the lower loom over them, press it into each clip and plug in the speed lead.",
@@ -573,8 +580,6 @@ def generate():
         parts[kind] = reg["parts"][kind]
         if s["family"] in RENAMED:
             parts[kind] = dict(parts[kind], short_title=RENAMED[s["family"]], title=f'{s["family"]} · {RENAMED[s["family"]]}')
-    # By hand onto the axle block: the crane comes for the finished axle.
-    parts["bp-203"].update(carry="two-hand", carry_class="two_hand")
     for uid in list(sources):
         shaped = axle_solids(sources[uid]["family"], sources[uid]["position"])
         if shaped and sources[uid]["position"][0] > 0:

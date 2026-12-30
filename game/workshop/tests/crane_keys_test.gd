@@ -4,6 +4,8 @@ extends "res://tests/kit/crane_ride_section.gd"
 ## ride, none ever again. The hip's trip; the hook is placed over its pickup.
 var KEPT := "user://crane-keys-test-%d.json"%OS.get_process_id()
 const Keys := preload("res://scripts/crane_keys.gd")
+## The deck this high, the hip hangs clear of its rig and can go sideways.
+const CLEAR := 7.0
 
 func run() -> void:
 	summary_label="CRANE_KEYS"
@@ -35,7 +37,7 @@ func run() -> void:
 	await take_controls()
 	expect(shown()=="W A S D Space","the next ride shows the keys that are left: "+shown())
 	driver.look(ride.magnets_cap.global_position);driver.tap(KEY_E);await frames(2)
-	await until(KEY_SPACE,func():return ride.phase=="fly" and ride._deck_world().y>3.0)
+	await until(KEY_SPACE,func():return ride.phase=="fly" and ride._deck_world().y>CLEAR)
 	expect(shown()=="W A S D","Space lifted the hip, so its cap is gone: "+shown())
 	expect(ride.controls_ui.keys.groups[1][0].modulate.a<.01,"and the panel of the two with it")
 	var left := "W A S D"

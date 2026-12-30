@@ -185,11 +185,11 @@ func manual_proves(condition: Dictionary) -> bool:
 func _entries(action: String) -> Array[Dictionary]:return controls().filter(func(entry):return entry.action == action)
 func way_controls(way: Array) -> Array[Dictionary]:return _entries(str(way[0]))
 
-## The finished axle is lit, and arrowed to, until the page's first piece is in hand: then that piece's place is.
+## The finished axle is lit, and arrowed to, until the page's first piece is in hand or its pocket picked: then that
+## piece's place is. What only lies in another pocket (left from the first axle) doesn't hide it.
 func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 	if objective.op == "fit":
-		var carried: Array = game.model.pockets+[str(game.model.items.get(game.model.held_item(),{}).get("kind",""))]
-		if not _offer() or not action_error("swap:"+SECOND).is_empty() or objective.slots.any(func(sid):return game.model.slot_definition(SECOND,sid).accepts in carried):return []
+		if not _offer() or not action_error("swap:"+SECOND).is_empty() or objective.slots.any(func(sid):return game.model.slot_definition(SECOND,sid).accepts in kinds_in_hand()):return []
 		var offered := _entries("swap:"+SECOND)
 		for entry in offered:entry.leads = true
 		return offered

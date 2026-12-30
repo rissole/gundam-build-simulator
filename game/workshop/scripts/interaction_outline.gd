@@ -14,8 +14,9 @@ var grip_edge: Line2D
 ## depth. Its housing can hide even the whole inverted hull. Trace the outer
 ## edge in screen space, leaving the colour inside the line untouched.
 func trace_grip(camera: Camera3D, color: Color) -> void:
-	if not focused is MeshInstance3D or not copies.has(focused.get_instance_id()):return
-	var copy: Dictionary = copies[focused.get_instance_id()]
+	if not focused is MeshInstance3D or not focused.mesh:return
+	# Glass has no depth contour. Cache its projected grip source with the focus.
+	var copy: Dictionary = copies.get(focused.get_instance_id(),_cache[focused.get_instance_id()])
 	if not copy.has("vertices"):
 		var vertices := PackedVector3Array()
 		for i in focused.mesh.get_surface_count():
@@ -34,7 +35,7 @@ func trace_grip(camera: Camera3D, color: Color) -> void:
 	grip_edge.default_color = color
 	grip_edge.points = edge
 	grip_edge.show()
-	copy.outline.hide()
+	if copy.has("outline"):copy.outline.hide()
 
 
 func _init() -> void:
@@ -95,6 +96,7 @@ func _sources_changed(entry: Dictionary) -> bool:
 	return false
 
 func _rebuild(key: int, entry: Dictionary) -> void:
+	entry.erase("vertices")
 	_disconnect(entry)
 	var sources: Array[MeshInstance3D] = []
 	_collect(entry.object,sources,key,entry)

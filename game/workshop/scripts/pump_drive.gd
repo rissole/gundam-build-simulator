@@ -44,6 +44,11 @@ func setup(workshop: Node) -> void:
 		var state := {"spec":spec,"stand":d.only_station,"made":{},"spin":0.0,"lock":0.0,"last":0.0,
 			"drag":"","lamp":null,"flash":0.0,"dirty":false,"rise":0.0,"spring":0.0,"sensor":0.0}
 		pumps[id] = state
+		# Where it goes in the end, if any engine has a place for it yet.
+		state.place = []
+		for owner in game.model.assemblies:
+			for sid in game.model.assemblies[owner].slots:
+				if game.model.slot_definition(owner,sid).get("assembly","") == id:state.place = [owner,sid]
 		state.moving = spec.rotor+group["BP-126"]+group["BP-113"]+group["BP-132"]+group["BP-116"]
 		for sid in state.moving:
 			game.runtime.mounted_poses[id+"."+sid] = _pose.bind(id,sid)
@@ -89,11 +94,18 @@ func _show_motion(id: String) -> void:
 		if piece != null:piece.transform = _pose(id,sid)
 	state.dirty = true
 
+## Begun it stays on its stand until it is finished and the engine it goes in waits for it.
 func busy_reason(subject: String) -> String:
 	var id := subject.trim_prefix("build:")
-	if pumps.has(id) and _station(id) and not game.model.assemblies[id].history.is_empty():
+	if pumps.has(id) and _station(id) and not game.model.assemblies[id].history.is_empty() and not (game.model.milestone(id,"ready") and _awaited(id)):
 		return "Finish the pump"
 	return ""
+
+func _awaited(id: String) -> bool:
+	var place: Array = pumps[id].place
+	if place.is_empty():return false
+	var slots: Dictionary = game.model.assemblies[place[0]].slots
+	return str(slots[place[1]]).is_empty() and game.model.slot_definition(place[0],place[1]).get("requires",[]).all(func(sid):return not str(slots[sid]).is_empty())
 
 func _can_operate(id: String, work: String) -> bool:
 	if not pumps.has(id):return false
@@ -447,7 +459,8 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 		var state: Variant = data.get(id)
 		if not state is Dictionary or not state.get("made") is Dictionary:return bad
 		var inside: bool = not str(model.assemblies[id].parent).is_empty()
-		var supported: bool = inside or model.assemblies[id].location=="station:"+pumps[id].stand
+		# Unfinished it stays on its stand; whole, it goes in the engine.
+		var supported: bool = inside or model.assemblies[id].location=="station:"+pumps[id].stand or model.milestone(id,"ready")
 		if not supported and (not state.made.is_empty() or not model.assemblies[id].history.is_empty()):return bad
 		for step in state.made:
 			if not LABELS.has(step) or state.made[step]!=true:return bad
