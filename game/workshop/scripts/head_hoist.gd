@@ -30,6 +30,7 @@ var rig_shapes := {}
 const STUD := "HD-208__HD_bowl_1_001"
 var stud: MeshInstance3D
 var lifting_link: Node3D
+var shell_clamp: Node3D
 var brow_pad: MeshInstance3D
 var trestles: Node3D
 var pin_tray: Node3D
@@ -181,6 +182,14 @@ func _build_bench() -> void:
 	_block(Vector3(.70,-.683,0),Vector3(.46,.11,1.1))
 	_block(Vector3(2.47,.995,.82),Vector3(.13,3.49,.13))
 	_block(M.BENCH+Vector3(0,-.43,.05),Vector3(1.78,.64,1.30))
+	shell_clamp = Node3D.new()
+	bench.add_child(shell_clamp)
+	var jaw := Core.Finish.material("K.Steel")
+	game.primitives.box(shell_clamp,Vector3(.102,.049,0),Vector3(.014,.018,.112),jaw)
+	for z in [-.045,.045]:
+		game.primitives.box(shell_clamp,Vector3(.102,-.05,z),Vector3(.018,.205,.018),jaw)
+		game.primitives.box(shell_clamp,Vector3(0,-.14,z),Vector3(.22,.024,.018),jaw)
+		game.primitives.box(shell_clamp,Vector3(0,-.171,z),Vector3(.032,.05,.026),jaw)
 	trolley = _piece("Carriage")
 	clamp = _piece("Yoke")
 	pickup = _piece("Pickup")
@@ -307,6 +316,18 @@ func _rig() -> void:
 		point = M.rail_pick(left,amount) if cmd.begins_with("lift_") else M.gate_pick(left,amount)
 		spreader.position = point
 		spreader.rotation.y = atan2(.135,.85)*(1 if left else -1)
+	# Keep the hook outboard of the next hoop until the second fixing holds.
+	shell_clamp.visible = false
+	for key in strokes:
+		var job: Dictionary = strokes[key]
+		if not job.has("pick") or (key!=cmd and not made.has(key)):continue
+		if not game.model.assemblies[ID].slots[job.release].is_empty():continue
+		var pick := AssemblyRuntime.vec(job.pick)+pose(job.load).origin-Core.seat(job.load).origin
+		shell_clamp.visible = true
+		shell_clamp.position = pick+Vector3.UP*.17
+		shell_clamp.rotation.y = 0 if pick.x>0 else PI
+		point = shell_clamp.transform*Vector3(.102,0,0)
+		break
 	block.position = point
 	trolley.position = Vector3(point.x,2.385,.045)
 	line.scale.y = trolley.position.y-point.y-.17

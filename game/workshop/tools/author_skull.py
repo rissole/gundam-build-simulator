@@ -8,6 +8,7 @@ GRIPS = {
     "201": (.22, 1.66, .875), "202": (.568, 1.66, .69),
     "203": (.78, 1.66, .04), "204": (.6, 1.66, -.585),
     "205": (.24, 1.665, -.71),
+    "103": (1.052, .72, .045),
 }
 
 
@@ -65,5 +66,12 @@ def dress(page, ids, stock, homes, seat, action, slots, commands, objectives):
         action("crest_stud", "Wind in the crest stud", "HD-231")
         commands["crest_stud"]["contact"] = uid
         slots[uid].update(stroke="crest_stud", travel=[0, .008088, -.028887], turns=2)
+    elif page == "low":
+        for side in (0, 1):
+            uid = ids[side]
+            offer(uid, "Lower the guard", [.002, .064, -.006])
+            screws = ids[2+side::2]
+            commands[slots[uid]["stroke"]].update(pick=[1.04*(-1 if side else 1), .78, .045], release=screws[1])
+            fasten(screws)
     assert sorted(order) == sorted(ids)
     return order
