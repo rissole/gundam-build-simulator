@@ -6,6 +6,7 @@ const VIEW_TARGET := Vector3(23.29,1.22,-1.29)
 const RUN = 1.0264
 var glove: MeshInstance3D
 var rods := []
+var wheel: MeshInstance3D
 var rest: Transform3D
 var wear := 0.0
 var original_loom: Mesh
@@ -87,6 +88,15 @@ func setup(owner_mast: Node) -> void:
 	guides = ops.size()
 	run_of(123,"Snap",4)
 	run_of(127,"Wind")
+	var tool_wheel := Shape.new()
+	var ring := []
+	for i in 25:
+		var spoke := Vector3.UP.rotated(Vector3.RIGHT,i*TAU/24)*.105
+		ring.append(spoke)
+		if i%8==0:tool_wheel.rod(Vector3.ZERO,spoke,.007,"steel")
+	tool_wheel.tube(ring,.012,"ochre")
+	tool_wheel.rod(Vector3.LEFT*.075,Vector3.ZERO,.018,"steel")
+	wheel = tool_wheel.commit(self,"PlateWheel")
 	for i in range(128,132):
 		run_of(i,"Thread")
 		var rod := Shape.new()
@@ -135,6 +145,7 @@ func refresh() -> void:
 func entry() -> Dictionary:
 	if on_bar():return bench.entry_for("bar")
 	var e := super.entry()
+	if verb()=="Wind" and held:e.point = wheel.global_position
 	if step==transfer and not held:e.verb = "Take"
 	if on_glove():
 		e.point = glove.global_position
@@ -184,6 +195,18 @@ func stop() -> float:
 
 func path_blocked() -> bool:
 	if on_glove():return not at_view()
+	if held and verb()=="Thread" and stroke<.5:
+		var r := current()
+		var start := dock*Vector3(.44,r.at.y,r.at.z)
+		var end := dock*Vector3(1.49,r.at.y,r.at.z)
+		var player: Vector3 = mast.game.player.global_position
+		player.y = start.y
+		return Geometry3D.get_closest_point_to_segment(player,start,end).distance_to(player)<.28
+	if held and verb()=="Wind":
+		var box: AABB = (stock(current())*current().box).merge(dock*current().box).grow(.28)
+		var player: Vector3 = mast.game.player.global_position
+		player.y = box.get_center().y
+		return box.has_point(player)
 	if not held or step not in [transfer,transfer+1,transfer+2,transfer+3,transfer+8]:return false
 	var feet: Vector3 = mast.game.player.global_position
 	return feet.x>22.18 and feet.x<24.88 and feet.z> -1.96 and feet.z<.74
@@ -234,12 +257,17 @@ func jack_pose() -> void:
 	bench.state.bridge = RUN*(progress(transfer+2)-smoothstep(.4,.88,progress(transfer+8)))
 	bench.state.head = .45 if step<transfer else lerpf(-.626,.35,progress(transfer))-.35*progress(transfer+3)+.45*smoothstep(0,.4,progress(transfer+8))
 	bench._pose()
+	wheel.visible = verb()=="Wind"
+	if wheel.visible:
+		var plate: Dictionary = rows[127]
+		wheel.transform = motion(plate,stroke).translated_local(plate.at+Vector3.RIGHT*.092).rotated_local(Vector3.RIGHT,TAU*2*stroke)
 	for i in 4:
 		var screw: Dictionary = rows[128+i]
-		rods[i].visible = step>=guides and step<=screw.order
+		rods[i].visible = step>=guides and progress(screw.order)<.5
 		rods[i].transform = dock.translated_local(Vector3(.44+.55*minf(1,2*progress(screw.order)),screw.at.y,screw.at.z))
 
 func motion(r: Dictionary, u: float) -> Transform3D:
+	if r.index==127:return dock.translated_local(r.offset*(1-u))
 	if r.index>=128 and r.index<132:
 		if u<.5:return stock(r)
 		u = 2*u-1
