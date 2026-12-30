@@ -267,8 +267,8 @@ func refresh() -> void:
 	cart.locked = true
 	jack_pose()
 	for r in rows:r.mesh.visible = r.order<step
-	mast.game.manual_progress.mark_dirty()
 	Hold.set_hold_handler(nozzle,operate.bind(step))
+	if mast.game.manual_progress!=null:mast.game.manual_progress.mark_dirty()
 
 func drawing() -> bool:return not shells and held and step in [36,37,38]
 
