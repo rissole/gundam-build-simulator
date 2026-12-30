@@ -451,7 +451,7 @@ func _draws(entry: Dictionary) -> bool:
 			drawn=drawn and guide.marked==entry.node and _pointed(point)
 		else:
 			drawn=_work_marked(entry) and _follow_work(entry)
-	elif entry.has("on_build") and entry.get("input","") in ["spin","drag"] and not game.targeting.control_accessible(entry):
+	elif guide._stroke(entry) and not game.targeting.control_accessible(entry):
 		drawn=_stroke_from_floor(entry,point)
 	_camera(was)
 	return drawn
