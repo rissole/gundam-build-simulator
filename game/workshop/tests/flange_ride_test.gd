@@ -41,6 +41,11 @@ func engage(label: String) -> bool:
 	await travel(240,func():return head.grip == 1.0)
 	return head.grip == 1.0
 
+## Whether one of a machine's own controls is lit for the page.
+func cued_machine_control(id: String) -> bool:
+	var machine: Node = game.equipment.get_equipment(id)
+	return game.manual_control_guidance.asked_entries().any(func(entry):return machine.is_ancestor_of(entry.node) or machine.controls().any(func(own):return own.node == entry.node))
+
 func on_magnets() -> void:
 	expect(game.model.assemblies[ENGINE].location == "support:engine_cart" and not page_done(0),"it lies on the cart, the crane still over it")
 
