@@ -165,7 +165,8 @@ ROUTINE = (
     'chest_rear_posts_input_test',  # The rear pair of lifting posts.
     'chest_pads_hoist_input_test',  # Both upper backpack pads off the trolley onto their keys, by the floor hoist; saved.
     'chest_covers_trolley_input_test',  # The rail covers and the column's plates off the parts trolley into place.
-    'chest_covers_hand_input_test',  # Every cover, block, pin, key, pad, washer, nut and screw that closes the skeleton, by hand; saved.
+    'chest_covers_hand_input_test',  # Rib covers, rail blocks, rail covers and lower pads, every piece by hand.
+    'chest_lids_hand_input_test',  # The upper pads' keys, the posts' washers, nuts and pins, column plates and header lids by hand; saved.
     'chest_beam_hand_input_test',  # Every pin, web, wedge, cap and screw of the shoulder beam by hand, on the stands and on the chest; saved.
     'chest_base_ledges_input_test',  # The chest base's hand-built spine and ledge pages, from the spine nuts to the ledge pins, by real input.
     'chest_base_spine_input_test',  # The chest base's spine blocks and heads flown from the chest rack down over the tie rods, and its front floor, by real input.
@@ -526,6 +527,7 @@ STAGED = {
     'chest_pads_hoist_input_test': 'chest_covers',
     'chest_covers_trolley_input_test': 'chest_covers',
     'chest_covers_hand_input_test': 'chest_covers',
+    'chest_lids_hand_input_test': 'chest_covers',
     'swap_hands_mount_test': 'chest_mounts',
     "eye_start_test": "head_eye",
     "eye_bench_test": "head_sensors",

@@ -2987,7 +2987,7 @@
    "title": "The chest's frame closed on top, the front rail across the way in",
    "stage": "chest_frame",
    "page": "Rail on",
-   "row": 7,
+   "row": 6,
    "feet": [-3.6, 0, 5.6],
    "look": [-7.2, 1.5, 10.2],
    "lift": -1.1

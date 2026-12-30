@@ -727,7 +727,7 @@ New text, to object to in play: stage and chapter "Covers and posts"; every titl
 "First lifting post", "Crane the first lifting post into its bracket and screw it down. Then secure it from below: washer, nut, split pin."; crane loads
 "First lifting post" to "Fourth lifting post"; the verb "Screw in" on a post; the refusal "Screw in the lifting post" (its washer, too early).
 
-The four lifting posts moved from their shelf at the far end of aisle 6 to chest rack A, behind the band floors, where the crane reaches them.
+The four lifting posts moved from their shelf at the far end of aisle 6 to chest rack A, behind the band floors, where the crane reaches them. The two upper pads lie in their old bay now, no longer in a drawer: the trolley takes them there.
 
 ## Top frame — 2026-12-30
 
