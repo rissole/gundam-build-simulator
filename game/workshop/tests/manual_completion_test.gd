@@ -272,6 +272,7 @@ func run() -> void:
 	hub.made=hub.LABELS.size()
 	var fork=machine(preload("res://scripts/socket_fork.gd"),"socket_fork")
 	fork.made=fork.LABELS.size()
+	expect(game.model.transfer_supported_assembly("socket_ball","ball_cradle","ball_bowl").is_empty(),"the ball stays on the bearing")
 	var eye=machine(preload("res://scripts/eye_drive.gd"),"eye_drive")
 	for cmd in eye.LABELS:eye.made[cmd]=true
 	var finder=machine(preload("res://scripts/range_drive.gd"),"range_drive")
