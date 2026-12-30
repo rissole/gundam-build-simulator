@@ -51,7 +51,9 @@ func retention_error(_uid: String = "") -> String:
 	return ""
 
 func release_error(_uid: String = "") -> String:
-	return "Fasten the cup" if game.model.assemblies[ID].parent=="chest_turn" and not game.model.milestone("chest_turn","cup_set") else ""
+	if game.model.assemblies[ID].parent!="chest_turn" or game.model.milestone("chest_turn","cup_set"):return ""
+	var remaining := retention_error()
+	return "Fasten the cup" if remaining.is_empty() else remaining
 
 func _started(model: AssemblyModel) -> bool:
 	return not screws.is_empty() and not str(model.assemblies[ID].slots[screws[0]]).is_empty()
