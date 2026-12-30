@@ -1,4 +1,4 @@
-"""The thrust frame's playable pages against the registered build (thrust t1 to t8)."""
+"""The thrust frame's playable pages against the registered build (thrust t1 to t18)."""
 from collections import Counter
 import json
 from pathlib import Path
@@ -26,9 +26,9 @@ class ThrustParts(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
 
     def test_every_registered_piece_goes_on_once(self):
-        """Two axles, the fuel plug and the frame on its cart hold the first engine's t1 to t11, its chamber t12, none left over."""
+        """Two axles, the fuel plug and the frame on its cart hold the first engine's t1 to t18, its chamber t12 of them, none left over."""
         planned = Counter(family(uid) for page in self.reg["order"] if page["sub"] == "thrust" and page["unit"] == 1
-                          and page["page"] in ("t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "t9", "t10", "t11", "t12") for uid in page["slots"])
+                          for uid in page["slots"])
         chamber = json.loads((GAME / "assets/boosters/chamber.json").read_text())["assemblies"]["booster_chamber_1"]
         hung = [uid for uid in chamber["milestones"]["hung"] if uid not in chamber["milestones"]["ready"]]
         self.assertEqual(sorted(hung), sorted(chamber["manual"][-1]["slots"]))
@@ -62,13 +62,14 @@ class ThrustParts(unittest.TestCase):
         self.assertTrue(all(abs(pad[3]-(.640-.190)) < 1e-6 for pad in cart["pads"]))
 
     def test_chamber_stands_as_drawn(self):
-        """The crane lands the chamber on the service bed upside down, its flare's rib on the four soles."""
+        """The crane lands the chamber upside down on the service bed, its flare's rib on the four soles, and then on the pump."""
         layout = json.loads((GAME / "assets/workshop-layout.json").read_text())
-        task, bed = layout["crane"]["tasks"]["service_1"], layout["workshop"]["engine_bed"]["origin"]
         root = self.reg["sources"]["BP-157__001"]["position"]
-        self.assertEqual(task["receiver_pose"]["rotation_degrees"], [180, 0, 0])
-        for got, want in zip(task["receiver_pose"]["position"], (bed[0]+root[0], .800-root[1], bed[2]-root[2])):
-            self.assertAlmostEqual(got, want, places=4)
+        for trip, stand, axes in (("service_1", "engine_bed", .800), ("joined_1", "engine_cart", .640)):
+            task, at = layout["crane"]["tasks"][trip], layout["workshop"][stand]["origin"]
+            self.assertEqual(task["receiver_pose"]["rotation_degrees"], [180, 0, 0])
+            for got, want in zip(task["receiver_pose"]["position"], (at[0]+root[0], axes-root[1], at[2]-root[2])):
+                self.assertAlmostEqual(got, want, places=4)
 
     def test_axles_land_as_drawn(self):
         """The crane takes each axle off its shoulder and lays it where the drawing has it, its tongue outwards."""
@@ -83,7 +84,7 @@ class ThrustParts(unittest.TestCase):
             self.assertEqual(task["hanger"]["slew"], -90*side)
 
     def test_every_drawn_piece_is_registered(self):
-        known = {*self.doc["sources"], *json.loads((GAME / "assets/boosters/pump.json").read_text())["sources"]}
+        known = {uid for name in ("thrust", "pump", "chamber") for uid in json.loads((GAME / f"assets/boosters/{name}.json").read_text())["sources"]}
         for name, build in self.doc["assemblies"].items():
             for page in build["manual"]:
                 for view in page["diagram_views"]:
