@@ -256,7 +256,8 @@ STAGED_FRAME = {
 CUE_WALKS = {
     'cue_chest_neck_walls_1': 'chest_neck_walls:1:9999',
     'cue_chest_neck_on_1': 'chest_neck_on:1:9999',
-    'cue_chest_cup': 'chest_cup',
+    'cue_chest_cup': 'chest_cup:1:6',
+    'cue_chest_cup_later': 'chest_cup:7:9999',
     'cue_chest_hub_motor_end': 'chest_hub_motor:6:9999',
     'cue_chest_hub_motor': 'chest_hub_motor:1:5',
     'cue_chest_turn_4': 'chest_turn:15:9999',
@@ -313,6 +314,11 @@ CUE_WALKS_FRAME = {
 
 # Each section gets its own workshop and command line.
 PARTS = {
+    'chest_walls_hand_input_test': ('tray', 'first', 'plates'),
+    'chest_window_hand_input_test': ('cover', 'spoke', 'window'),
+    'chest_foot_hand_input_test': ('key', 'pins', 'strap'),
+    'chest_foot_crane_input_test': ('turn', 'landing'),
+    'chest_second_wall_hoist_input_test': ('pickup', 'fasten'),
     'chest_base_beams_input_test': ('first', 'last'),
     'chest_base_deck_input_test': ('first', 'last'),
     'chest_base_down_input_test': ('descent', 'hardware'),

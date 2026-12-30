@@ -161,3 +161,10 @@ CUE_WALKS_DELIVERY = {
     'cue_head_2': 'head:8:9999',
     'cue_head_sensors': 'head_sensors',
 }
+
+PARTS = {
+    'head_arches_input_test': ('first', 'last'),
+    'head_roof_input_test': ('first', 'last'),
+    'head_ring_input_test': ('first', 'last'),
+    'head_brow_input_test': ('first', 'last'),
+}

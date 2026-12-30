@@ -176,7 +176,7 @@ class RunnerTests(unittest.TestCase):
         available = runner.cases()
         seconds = runner.case_seconds()
         with tempfile.TemporaryDirectory() as empty:
-            for names, charged in runner.dealt(list(available), available, 18):
+            for names, charged in runner.dealt(list(available), available, 20):
                 stages = list(dict.fromkeys(available[n].stage for n in names if available[n].stage))
                 pending = runner.StageFixtures(Path(empty), stages).jobs()
                 ordered = sorted(names, key=lambda n: -seconds.get(n, float('inf')))

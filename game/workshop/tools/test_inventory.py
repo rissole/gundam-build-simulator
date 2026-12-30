@@ -425,7 +425,7 @@ PARTS = {
 }
 
 SECTIONS = {}
-for source, labels in {**PARTS, **legs.PARTS, **chest.PARTS, **core.PARTS, **boosters.PARTS}.items():
+for source, labels in {**PARTS, **legs.PARTS, **chest.PARTS, **head.PARTS, **core.PARTS, **boosters.PARTS}.items():
     names = [source] + [source.removesuffix("_test") + "_" + label + "_test" for label in labels[1:]]
     SECTIONS[source] = dict(zip(names, labels))
     ROUTINE += tuple(names[1:])
