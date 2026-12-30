@@ -110,7 +110,7 @@ Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645
 - Stage and chapter "Booster cross beams" (`booster_beams`), four pages: Cross beams, Beam dowels, Fuel pipe, Rear socket, all on `booster_engine_1` (`author_thrust.py BEAMS` is where the chapter begins).
 - **What has a way to go** once it is set in place is data: `moves` in the build's `engine` (how, how far, along what). `scripts/engine_frame.gd` does all four kinds: a beam dragged down, a dowel tapped, a pipe pushed with E held, a socket screwed in. Each stays where it is let go and is saved as a share of its way.
 - **The mallet** (`scripts/mallet.gd`) is the one of `chamber_build.gd` as a piece of its own; the chambers still have theirs.
-- **Beam rack** (`scripts/engine_hand_rack.gd`, WM6's model): one bin a number, at the next piece; the first engine's on the upper shelf. Its back stands against the west wall: beside chest rack A it hid the band floors and lifting posts (`chest_frame_crane_input_test`). Numbers in `engine_stands.py hand_rack()`. The barrel halves (t14) get a line in `BAYS`.
+- **Beam rack** (`scripts/engine_hand_rack.gd`, WM6's model): one bin a number, at the next piece; the first engine's on the upper shelf. Its back stands against the west wall, its end tied to the wall column (free it makes an island and a sliver, `layout_limits`): beside chest rack A it hid the band floors and lifting posts (`chest_frame_crane_input_test`). Numbers in `engine_stands.py hand_rack()`. The barrel halves (t14) get a line in `BAYS`.
 - Tests: `frame_beams_test`, `frame_pipe_test`, saves `booster_beams` and `booster_beamed`; cue case `cue_booster_beams`.
 
 ## The thrust frame's base plate and pump brackets: t8 and t9 of the first engine

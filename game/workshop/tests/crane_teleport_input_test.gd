@@ -154,4 +154,4 @@ func release_and_fasten() -> void:
 	stages._fill(OWNER,[bolt]);await frames(2)
 	var fitted: String=str(game.model.assemblies[OWNER].slots[bolt])
 	expect(not fitted.is_empty(),"a shin bolt is in: "+bolt)
-	expect(ride.request("magnets")=="Lower the crane","the magnets cannot take the shin again")
+	expect(ride.request("magnets")=="Raise the crane","the magnets cannot take the shin again: the hook goes up first")
