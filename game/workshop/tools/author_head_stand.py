@@ -44,7 +44,7 @@ def cable_shapes(origin):
 def build(stock):
     with (ROOT/"design/head/parts/build.csv").open() as stream:
         rows = list(csv.DictReader(stream))
-    stand = [*range(22), *range(38, 54)]
+    stand = [*range(22), *range(38, 55)]
     kinds = {i["instance_id"]: i["kind"] for i in stock["items"]}
     slots, commands, manual = {}, {}, []
     supports = {"head_stand": dict(assemblies=[OWNER], assembly_ids=[OWNER])}
@@ -129,6 +129,8 @@ def build(stock):
                 spec["collision_shapes"] = list(cable_shapes(stock["sources"][uid]["position"]))
             slots[uid] = spec
 
+        if key == "ledge":
+            ids = ids[::2] + ids[1::2]
         if key == "arches":
             # Secure each rib before fetching its neighbour.
             ids = [ids[i] for i in (0,4,6,1,5,7,2,8,10,3,9,11)] + ids[12:]

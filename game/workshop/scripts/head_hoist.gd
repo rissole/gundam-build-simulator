@@ -294,7 +294,7 @@ func _moving_pose(sid: String) -> Transform3D:
 	var side := "left" if seat.origin.x<0 else "right"
 	var at := Transform3D.IDENTITY
 	match groups[sid]:
-		"beams","arches","crest","sills","roof":
+		"beams","arches","crest","sills","roof","ledge":
 			at = M.top(_stroke("lower_top"))
 			if number=="N-16" and groups[sid]=="roof":
 				var turn := _stroke(game.model.slot_definition(ID,sid).nut)
