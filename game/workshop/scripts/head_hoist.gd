@@ -314,7 +314,7 @@ func controls() -> Array[Dictionary]:
 	var sid: String = M.LOAN if borrowed else seats[stroke.grip][0]
 	if (cmd.ends_with("_left") or cmd in ["plug_lower","slide_lower"]) and seats[stroke.grip].size()>1:sid = seats[stroke.grip][1]
 	if cmd.begins_with("hang_left_"):sid = seats[stroke.grip][1]
-	var node: MeshInstance3D = loan if borrowed else loose[sid] if not stroke.load.is_empty() else _mesh(sid)
+	var node: MeshInstance3D = loan if borrowed else loose.get(sid) if not stroke.load.is_empty() else _mesh(sid)
 	if node==null:return []
 	# The tub origin is inside the closed box. Use the front rim,
 	# visible both above the bench and from below during the lift.

@@ -258,6 +258,13 @@ func stock() -> void:
 	# The first thrust frame's joint flange is the root of its build and too wide for a shelf.
 	expect(game.model.assemblies.booster_engine_1.location=="support:plate_rack_1" and not game.bins.has("bp-201"),"the joint flange leans in the plate rack")
 	hall_kinds.erase("bp-201")
+	for number in ["501","502","747"]:
+		var kind: String = "hd-"+number
+		var copies := []
+		for item in game.model.items.values():
+			if item.kind==kind:copies.append(item.location)
+		expect(copies==["support:head_"+number] and not game.bins.has(kind),kind+" starts on its head bench support")
+		hall_kinds.erase(kind)
 	expect(bins.size()==hall_kinds.size() and hall_kinds.all(func(k):return bins.has(k)),"All stocked kinds have one physical location: missing "+str(hall_kinds.filter(func(k):return not bins.has(k))))
 	var racked: Array = ["or-110","or-120","h-12025"].filter(func(k):return game.bins.has(k) and game.bins[k].global_position.x<room.annex.x1 and game.bins[k].get_parent().get_parent().name=="OrientationRack")
 	expect(racked.size()==3 and room_kinds.all(func(k):return k in racked or k=="or-100"),"The orientation room's three stocked parts are in its own rack: "+str(racked))
@@ -521,7 +528,7 @@ func hardware_stock() -> void:
 		if stocked==0 or stocked*piece.x*piece.y*piece.z>room or range(3).any(func(i):return sides[i]>clear[i]):tight.append("%s x%d"%[drawer.family,stocked])
 	for screw in ["h-06016","h-08025"]:
 		var total: int = game.model.count_at(screw,"bin")
-		expect(total==(70 if screw=="h-06016" else 61),"%s includes both pumps, screw rings, chambers and the first thrust frame in the shared drawer: %d"%[screw,total])
+		expect(total==(70+4 if screw=="h-06016" else 61),"%s includes both pumps, screw rings, chambers and the first thrust frame in the shared drawer: %d"%[screw,total])
 	var kept: Array = hall.fasteners.drawers.map(func(d):return d.family).filter(func(f):return f!=null)
 	kept.sort()
 	expect(kept==SHARED and SHARED.all(func(f):return column_of(f).is_empty()),"The bank is the one home of the shared fasteners: "+str(kept))

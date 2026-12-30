@@ -303,6 +303,17 @@ def author():
         raise ValueError("STOCK must name build pages")
     if stock["missing"]:
         raise ValueError(("No model for stock", list(stock["missing"])))
+    # Open shelves must not load the camera or finder drawer hardware.
+    for model, path in list(files.items()):
+        records = [r for r in stock["sources"].values() if r["model"] == model]
+        drawer = [r for r in records if r["sub"] in ("camera", "range")]
+        if drawer and len(drawer) < len(records):
+            key = model + "_optics"
+            files[key] = path
+            for r in drawer:
+                r["model"] = key
+                nodes[id(stock), key].add(r["node"])
+            nodes[id(stock), model] = {r["node"] for r in records if r["model"] == model}
     out = {}
     for doc, folder in ((stock, OUT), (rest, REST)):
         for model, path in files.items():

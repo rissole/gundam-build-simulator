@@ -591,6 +591,10 @@ def parts_hall():
     assert opposite["families"][1] is None
     opposite["rests"] = {"1": "HD-661"}
     shelved = core_storage.shelved() | chest_storage.shelved() | leg_engine_storage.shelved()
+    # The open fork bears on its web, inside the overall bounding box.
+    if "HD-573" in shelved:
+        head = json.loads((ASSETS / "head/head-parts.json").read_text())
+        shelved["HD-573"]["rail"] = leg_engine_storage.bearing("HD-573", shelved["HD-573"], head)
     shelved.update(core_storage.shelved(json.loads((ASSETS / "boosters/band.json").read_text()),author_band.BAYS))
     pumps = json.loads((ASSETS / "boosters/pump.json").read_text())
     assert {p["family"] for p in pumps["parts"].values()} == set(pump_storage.STOCK)

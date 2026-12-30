@@ -106,6 +106,8 @@ class DeepAisles(unittest.TestCase):
     def test_the_chest_stands_where_the_plan_puts_it(self):
         import chest_storage
         plan = chest_storage.plan_with_eye()["bays"]
+        for side, column, index, family in chest_storage.head_places():
+            plan[side][column]["families"][index] = family
         columns = [c for c in json.loads(blockout.PATH.read_text())["workshop"]["parts_hall"]["columns"] if c["section"] == "chest"]
         at = {f: (c["face"], c["z1"] if c["face"] != "back" else "end wall", c["type"], i) for c in columns for i, f in enumerate(c["families"]) if f}
         want = {f: (side, b["z"], b["kind"], i) for side, bays in plan.items() for b in bays for i, f in enumerate(b["families"]) if f in at}

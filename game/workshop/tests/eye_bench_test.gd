@@ -10,7 +10,11 @@ func begin() -> void:
 	adopt(await boot_workshop("foot"))
 	work_on("head_eye")
 	var core = preload("res://scripts/core_parts.gd")
-	expect(not core._models.keys().any(func(f):return f.contains("/head/")),"Camera models stay closed until the drawer or manual is used")
+	var stock: Dictionary = core.data(core.EYE)
+	var optics := {}
+	for record in stock.sources.values():
+		if record.sub in ["camera","range"]:optics[stock.models[record.model]] = true
+	expect(not optics.is_empty() and not core._models.keys().any(func(f):return optics.has(f)),"Camera models stay closed until the drawer or manual is used")
 	latch = game.equipment.get_equipment("eye_drive")
 	for chapter in game.manual_progress._data.chapters:
 		if chapter.id == build:chapter.after = []
