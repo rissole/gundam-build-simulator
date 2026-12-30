@@ -440,7 +440,8 @@ ROUTINE = (
     'service_ride_test',  # The first chamber by crane onto the service bed, its four shoes slid in under it by hand before the magnets let go.
     'joined_ride_test',  # The first chamber by crane onto the pump, its shoes pulled out first, and on the magnets until the last big screw.
     'flange_screws_test',  # The chamber's six flange screws and the corner one wound in from the floor, the chamber on the crane.
-    'barrel_test',  # The barrel's halves pushed in, its seam pins, washers and twelve big screws.
+    'barrel_test',  # The barrel's halves pushed in and its seam pins.
+    'barrel_screws_test',  # Its washers and twelve big screws, the chamber on the crane.
     'engine_leads_test',  # The first engine's socket blocks, three leads plugged in, armour ring and its tapped dowels.
     'engine_covers_test',  # The turbine's last spin through a window, then both windows closed with quarter-turn studs.
     'chamber_ports_test',  # Six flange screws, the clip nut and the actuator lead into the hanging chamber's ports, from under it.
@@ -584,6 +585,7 @@ STAGED = {
     'joined_ride_test': 'booster_hung',
     'flange_screws_test': 'booster_landed',
     'barrel_test': 'booster_met',
+    'barrel_screws_test': 'booster_barrelled',
     'engine_leads_test': 'booster_covers',
     'engine_covers_test': 'booster_armoured',
     'chamber_ride_test': 'booster_rings',

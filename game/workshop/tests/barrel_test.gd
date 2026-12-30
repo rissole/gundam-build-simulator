@@ -1,22 +1,28 @@
 extends "res://tests/flange_screws_test.gd"
 ## The barrel closed round the pump by real input from the floor beside the engine cart: both halves set
-## beside it and pushed in, a seam pin slid down each side and locked, the twelve big screws' washers and
-## the screws themselves. The chamber stays on the crane throughout.
+## beside it and pushed in, a seam pin slid down each side and locked. The chamber stays on the crane
+## throughout. barrel_screws_test.gd drives the big screws.
 func run() -> void:
+	open_on(await boot_workshop("booster_met"))
+	expect(tracked() == [ENGINE,JOIN+1],"pump and chamber are joined and the barrel is next: "+str(tracked()))
+	if await half("near") and await half("far") and await pins():
+		expect(game.model.milestone(ENGINE,"barrelled") and tracked() == [ENGINE,JOIN+2],"the barrel is closed and the big screws are next: "+str(tracked()))
+		await kept("the closed barrel")
+	ended("BARREL")
+
+func open_on(booted: Node) -> void:
 	started = Time.get_ticks_msec()
-	adopt(await boot_workshop("booster_met"))
+	adopt(booted)
 	cart = game.equipment.get_equipment("engine_cart")
 	machine = game.equipment.get_equipment("engine_frame")
 	spec = game.runtime.definition(ENGINE).engine
 	work_on(ENGINE)
 	hung_at = game.runtime.node(CHAMBER).global_transform
-	expect(tracked() == [ENGINE,JOIN+1],"pump and chamber are joined and the barrel is next: "+str(tracked()))
-	if await half("near") and await half("far") and await pins() and await driven():
-		expect(game.model.milestone(ENGINE,"bolted"),"the barrel holds the chamber")
-		await kept("the thrust frame with its barrel")
+
+func ended(title: String) -> void:
 	expect(game.runtime.node(CHAMBER).global_transform.is_equal_approx(hung_at),"the chamber never moved")
 	expect(game.model.integrity_errors().is_empty(),"every piece is in one place: "+str(game.model.integrity_errors()))
-	finish("BARREL")
+	finish(title)
 
 func half(command: String) -> bool:
 	var sid: String = spec.moves[command].pieces[0]
@@ -36,11 +42,6 @@ func half(command: String) -> bool:
 	driver.key(KEY_E,false);await frames(3)
 	expect(out(sid) < .0005 and machine._done(ENGINE,command),"held again it closes: %.4f"%out(sid))
 	return machine._done(ENGINE,command)
-
-func driven() -> bool:
-	for objective in game.runtime.definition(ENGINE).manual[JOIN+2].objectives:
-		if objective.op == "fit" and not await fitted_in_order(objective.slots.duplicate()):return false
-	return true
 
 func pins() -> bool:
 	if not await fitted_in_order(spec.moves.pins.pieces.duplicate()):return false

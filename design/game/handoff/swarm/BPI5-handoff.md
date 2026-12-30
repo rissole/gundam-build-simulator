@@ -145,7 +145,7 @@ Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645
 - Saves `booster_hung`, `booster_landed`, `booster_met`; tests `joined_ride_test`, `flange_screws_test`, `barrel_test`, cue cases `cue_booster_engine_chamber_1` and `_2`.
 - A `seat` row that hand work follows on the same page needs its own `completed_by` (author_thrust.py, page t13), or the page goes back to it as soon as the crane leaves for its next trip.
 - The game saves the landed chamber's screws up even when it is saved before its first tick there (`engine_frame.gd capture`).
-- Proven locally, 30 Dec: joined_ride 49, flange_screws 30, barrel 67, service_ride 35, chamber_ports 20, crane_ride_clearance 136, manual_walk 863, manual_completion 58, both cue walks (22 and 12 objectives, 15 saves loaded). Not on GitHub yet.
+- `barrel_test` closes the barrel, `barrel_screws_test` (save `booster_barrelled`) drives the big screws.
 - **Open:** OR-080 overlaps BP-130 and BP-185 by 1.3 mm in the models (both port faces lie flat on each other).
 
 ## The first engine's covers: t16 to t18
@@ -154,7 +154,8 @@ Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645
 - Moves in `engine_frame.gd`: the leads hang 30 mm over their sockets and are plugged in (`grips`: each has its own place to hold), the ring's dowels are tapped, the studs are turned a quarter (`outs`: each its own way).
 - **The last spin** is `pump_drive.gd`'s: `last`, once the pump is in the engine and the armour ring is on, through the one window that shows it (`WINDOW`). The exhaust ring covers the turbine from above, so its rim only shows to a player who crouches 1.15 m or more before the window; standing, a press says "Crouch" and the cue's arrow points up at it.
 - **Shared, for that:** a control entry may carry `sight_depth` (`targeting.gd`, as a connection does) and `from_below` (`manual_control_guidance.gd`, the arrow under it). Entries without them behave as before.
-- Proven locally, 30 Dec: engine_leads 67, engine_covers 47 (at the stand it uses, nothing drawn is before the turbine), manual_walk 866, manual_completion 58, parts_hall 1294, core_parts 22, stage_picker 213, cue walk 3 pages. Not on GitHub yet.
+- **When the neck box joins** (`swarm/CP6-s6` changes the same line of `manual_control_guidance.gd`): its `_come_to()` finds out by itself that a control shows crouched, so take its line, drop `from_below` here and in `pump_drive.gd`, and let `_come_to()` see with `entry.get("sight_depth",.065)`, or the turbine is led round to instead of under.
+- A control that needs both hands isn't lit while a part is held (`manual_control_entries` of `engine_frame.gd`, `pump_drive.gd` `last`, `engine_bed.gd`).
 - Aisle 8: the arcs and window covers in a new bay on the east side behind the air way's; the small pieces in drawers left open in the first three cabinets.
 - Save `booster_armoured`; tests `engine_leads_test`, `engine_covers_test`, cue case `cue_booster_covers`.
 - **Next:** the second engine.
