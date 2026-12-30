@@ -15,7 +15,7 @@ Free lanes go to the chest until the chest is on the robot. Then this page is th
 | 39 to 49 | Head arms, first part | In main |
 | 50 to 58 | Head arms, top | Reviewed "merge"; joined on `swarm/chest-sockets`, waits for that branch's red tests (JN2) |
 | 59 to 69 | Range finder | In main |
-| 70 to 79 | Head skull | Built, commit `e1d165557` on `swarm/head-bowl`; review RVH5 running |
+| 70 to 79 | Head skull | Built, commit `e1d165557` on `swarm/head-bowl`; review: merge after two fixes, see [RVH5-handoff.md](RVH5-handoff.md) |
 | 80 to 85 | Second eye | Wired in on `swarm/head-bowl`, checks running (HS10) |
 | 86 to 98 | Sensor bridge | The same |
 | **99 to 113** | none yet | **Not started: the next work** |
@@ -25,7 +25,7 @@ On the robot the head is still a block.
 
 ## Next, in order
 
-1. **Finish what is built:** the findings of RVH5 and of a review of pages 80 to 98 (none has been ordered yet), then both into main. Until they are, `swarm/head-bowl` is the only place they exist: never delete that branch.
+1. **Finish what is built:** the two blocking findings of RVH5 (the jaws hold the brow in thin air; stock jumps across the head between two pieces), its two small ones, and those of a review of pages 80 to 98 (none has been ordered yet), then both into main. Until they are, `swarm/head-bowl` is the only place they exist: never delete that branch.
 2. **Pages 99 to 101, power:** coupling ring, neck plug, "Power": three lamps, the fan starts, both eyes turn to the player.
 3. **Pages 102 to 109, the face:** mask, cheeks, faceplate, strap, both hung on their hinges, stop rod, "Shut the face": the eyes become slits, the mask snaps shut.
 4. **Pages 110 to 113, roof and crest:** roof with its two lids, blade cores, skins, yoke.
@@ -46,6 +46,6 @@ Head A, on a stand. Look and outline of the whole head are final. No player undo
 
 - The finished frame catches the empty floor hoist near x -7, z 4: keep x -7.5 clear (tested from z 1 to 8).
 - HS9 moved the head's stand 350 mm toward the front aisle to keep the gap beside the chest lift. The user has been told, and hasn't objected or agreed.
-- The 26 large skull pieces wait on the stand's shelf and go to the hook by themselves. Whether that looks right is a question to RVH5.
+- The 26 large skull pieces wait on the stand's shelf and go to the hook by themselves. RVH5: they jump; the hoist has to be seen fetching them.
 - Small overlaps left alone on purpose: guards on their own hoops near the stop, the crest thread in HD-581, studs in their catches.
 - `swarm/head-full` and versions of `swarm/head-stand` from before 31 December hold private paths in `models/rigs/head-bench`. They are rewritten; never merge or push an old hash (`39ae66cd9`, `57628b3bf`, `ca5acdbb9`, `12e691e57`). Run `game/workshop/verification/tools/swarm-check-private.py origin/main..HEAD` before every push.
