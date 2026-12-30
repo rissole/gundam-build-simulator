@@ -814,7 +814,22 @@ func _depth(pose: Transform3D, rise := 0.0) -> float:return _deep(_hulls(pose,ri
 func _deep(hulls: Array) -> float:
 	_met = null
 	var deepest := 0.0;var space := get_world_3d().direct_space_state;var all := _own();var into := _into()
+	var services: Dictionary = game.get_meta("hall_services",{})
 	for hull in hulls:
+		# Project onto both sets of box axes. Exact for upright loads and
+		# conservative for a swinging load. Keep a depth for backing out.
+		var local := AABB(-.5*hull[0],hull[0])
+		var world: AABB = hull[1]*local
+		for fitting in services:
+			var box: AABB = services[fitting]
+			if not world.intersects(box):continue
+			var other: AABB = hull[1].affine_inverse()*box
+			if not local.intersects(other):continue
+			if _met==null:_met = fitting
+			var gap := (world.get_center()-box.get_center()).abs()
+			var offset := other.get_center().abs()
+			var overlap := ((world.size+box.size)*.5-gap).min((local.size+other.size)*.5-offset)
+			deepest = maxf(deepest,minf(overlap.x,minf(overlap.y,overlap.z)))
 		# The work lets in what is on its line; everything else keeps clear of it.
 		var own: Array[RID] = all+into if hull.size() > 2 and not into.is_empty() and _guided(hull[2]) else all
 		var query := PhysicsShapeQueryParameters3D.new();var shape := BoxShape3D.new();shape.size = hull[0]

@@ -10,8 +10,8 @@ extends RefCounted
 ## from both sides, on equipment alone, picks out bolts on black parts.
 ## Colours are authored as painted; linear tone mapping shows them so where the light
 ## adds up to 1, so a cue's or pilot's glow stays at or below 1.
-## The blockout keeps its floor and wall solids. Projecting wall services
-## also take part in the same collision queries as the hangar steel.
+## The blockout keeps its floor and wall solids. The floor hoist also
+## checks the projecting wall services along its routes.
 ## Compatibility draws at most 32 spots and 32 all-round lamps a frame and 8 a mesh,
 ## so floor and walls come in slabs and panels. It has no glow or probe.
 const Masks = preload("res://scripts/render_masks.gd")
@@ -462,20 +462,17 @@ func _walls() -> void:
 		for run in _kerb_runs(wall):_wall_box(wall,run[0],run[1],0,Shell.KERB,-.08,.16,mats.wall)
 		for run in _tray_runs(wall):_wall_box(wall,run[0],run[1],4.55,4.65,0,.35,mats.tray)
 
-# Use the same boxes for the visible services and the collision queries
-# made by every floor hoist route, including an empty return.
+# Keep the bounds of the projecting fittings with this hall. The hoist
+# checks these even where the wall itself is behind the service.
+var services := {}
+
 func _service(at: Vector3, size: Vector3, mat: Material) -> void:
-	_box(at,size,mat)
-	var body := StaticBody3D.new()
-	var solid := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = size
-	solid.shape = box
-	body.position = at
-	body.add_child(solid)
-	root.add_child(body)
+	var visual := _box(at,size,mat)
+	visual.set_meta("player_name","wall" if mat!=mats.hazard else "column")
+	services[visual] = AABB(at-size*.5,size)
 
 func _services() -> void:
+	game.set_meta("hall_services",services)
 	# Column hazard sleeves start on each foot plate.
 	for x in [-12.5,25.3]:
 		for z in [-7.0,1.0,19.0,37.0]:_service(Vector3(x,.84,z),Vector3(.44,1.2,.44),mats.hazard)
