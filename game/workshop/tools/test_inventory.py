@@ -38,6 +38,7 @@ ROUTINE = (
     'crane_teleport_test',  # The crane teleporter brings the player aboard from every phase of the hip's trip, live and reloaded (softlock, playtest 2026-12-24).
     'crane_teleport_input_test',  # The report itself by real input: the shin picked up, a jump off at height, the console, E, and the shin landed.
     'crane_console_refusal_test',  # The console names the place its hook needs, and tells a rolling leg to go on (teleport review, 2026-12-24).
+    'crane_neck_controls_test',  # The same view over the controls to what is built on the neck's trestles.
     'crane_controls_test',  # The platform's controls from the arrival spot on every trip: beside the rider, in reach, hiding neither load nor receiver (playtest 2026-12-24).
     'equipment_clearance_test',
     'foot_rig_test',
@@ -382,7 +383,7 @@ ROUTINE = (
     'backpack_struts_input_test',  # "Attach the backpack struts" from the rear ropes by keys and mouse; stands for the page's nine known reach findings.
     'calf_armour_outer_input_test',  # calf_armour_input_test's second half: the outer shell and hatch by real input, a half-fastened save.
     'manual_order_test',  # The whole robot manual followed row by row from a fresh workshop: the open page is always the first unfinished one.
-    'manual_order_2_test', 'manual_order_3_test', 'manual_order_4_test',  # Its later parts.
+    'manual_order_2_test', 'manual_order_3_test', 'manual_order_4_test', 'manual_order_5_test', 'manual_order_6_test',  # Its later parts.
     'knee_cylinder_bench_test',  # A knee cylinder built from its bare rod by real input: every place seen from the floor, the far side rolled round with R.
     'chamber_ride_test',
     'chamber_wedge_test',
@@ -701,6 +702,7 @@ STAGED = {
     'crane_keys_test': 'pelvis',
     'crane_console_refusal_test': 'left_leg_dock',
     'crane_controls_test': 'foot',
+    'crane_neck_controls_test': 'chest_neck',
     'parts_trolley_test': 'foot',
     'parts_trolley_look_test': 'foot',
     'parts_trolley_floor_test': 'foot',
@@ -816,6 +818,8 @@ STAGED = {
     'manual_order_2_test': 'foot',
     'manual_order_3_test': 'foot',
     'manual_order_4_test': 'foot',
+    'manual_order_5_test': 'foot',
+    'manual_order_6_test': 'foot',
     'empty_stands_test': 'complete',
 }
 

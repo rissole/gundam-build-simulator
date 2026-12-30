@@ -258,6 +258,10 @@ func stock() -> void:
 	# The first thrust frame's joint flange is the root of its build and too wide for a shelf.
 	expect(game.model.assemblies.booster_engine_1.location=="support:plate_rack_1" and not game.bins.has("bp-201"),"the joint flange leans in the plate rack")
 	hall_kinds.erase("bp-201")
+	# The neck's trestles and their shoes wait on the floor behind chest rack B1.
+	for kind in ["wg-10","wg-11"]:
+		expect(game.bins.has(kind) and game.bins[kind].global_position.z>22.0 and not bins.has(kind),kind+" waits behind the chest racks")
+		hall_kinds.erase(kind)
 	expect(bins.size()==hall_kinds.size() and hall_kinds.all(func(k):return bins.has(k)),"All stocked kinds have one physical location: missing "+str(hall_kinds.filter(func(k):return not bins.has(k))))
 	var racked: Array = ["or-110","or-120","h-12025"].filter(func(k):return game.bins.has(k) and game.bins[k].global_position.x<room.annex.x1 and game.bins[k].get_parent().get_parent().name=="OrientationRack")
 	expect(racked.size()==3 and room_kinds.all(func(k):return k in racked or k=="or-100"),"The orientation room's three stocked parts are in its own rack: "+str(racked))

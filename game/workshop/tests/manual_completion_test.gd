@@ -215,6 +215,12 @@ func run() -> void:
 		winder._read_definition(str(owner),game.runtime.definition(owner).get("slots",{}))
 		for sid in game.model.assemblies[owner].slots:winder.supplied(str(owner),str(sid))
 	for plug in winder.locked:game.model.assemblies[plug].parent="power_core"
+	# Every nut and post wound home in its thread.
+	var threads=machine(preload("res://scripts/thread_wind.gd"),"thread_wind")
+	for owner in game.model.assemblies:
+		for sid in game.model.assemblies[owner].slots:
+			if not game.model.slot_definition(owner,sid).has("wind"):continue
+			threads.places[owner+"."+sid]={"owner":owner,"sid":sid};threads.home[owner+"."+sid]=1.0
 	var hands=machine(preload("res://scripts/core_controls.gd"),"core_controls")
 	for owner in game.model.assemblies:
 		for step in game.runtime.definition(owner).get("manual",[]):

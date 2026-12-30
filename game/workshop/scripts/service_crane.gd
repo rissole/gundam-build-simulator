@@ -553,7 +553,7 @@ func action_error(action: String) -> String:
 			var held := _start_error(config.spec)
 			return action_error("go:source") if held.is_empty() else held
 		if not raised:return Refusal.RAISE_CRANE
-		return _ready_error(next)
+		return why_not(next)
 	if action == "down":
 		if station=="source" and config.spec.has("source_equipment"):
 			var source_error: String=_source_station().source_error(uid)
@@ -1323,11 +1323,31 @@ func _ready_error(key: String) -> String:
 	var error: String = _receiver_error(spec)
 	if error.is_empty():error = _slot_gate_error(spec)
 	if error.is_empty() and spec.get("receiver_support","").is_empty() and not spec.has("guided_receiver") and not spec.slot.is_empty():
-		for required in game.model.slot_definition(spec.owner,spec.slot).get("requires",[]):
-			if game.model.assemblies[spec.owner].slots[required].is_empty():
-				var dependency: Dictionary = game.model.slot_definition(spec.owner,required)
-				error = PlayerNames.line(PlayerNames.brief(str(dependency.get("label",required.replace("_"," ")))))+" first";break
+		var missing := _missing_before(spec.owner,spec.slot)
+		if not missing.is_empty():error = _first(spec.owner,missing)
 	return error if not error.is_empty() else _load_error(key)
+
+func _missing_before(owner: String, sid: String) -> String:
+	for required in game.model.slot_definition(owner,sid).get("requires",[]):
+		if game.model.assemblies[owner].slots[required].is_empty():return required
+	return ""
+
+func _first(owner: String, sid: String) -> String:
+	return PlayerNames.line(PlayerNames.brief(str(game.model.slot_definition(owner,sid).get("label",sid.replace("_"," ")))))+" first"
+
+## _ready_error() as the player reads it: of all that its place still waits for, what can be done now. Follows the whole
+## build back, so only for an answer that is shown.
+func why_not(key: String) -> String:
+	var error := _ready_error(key);var spec: Dictionary = tasks[key]
+	if error.is_empty() or str(spec.get("slot","")).is_empty():return error
+	var missing := _missing_before(spec.owner,spec.slot)
+	if missing.is_empty() or error != _first(spec.owner,missing):return error
+	while true:
+		var before := _missing_before(spec.owner,missing)
+		if before.is_empty():break
+		missing = before
+	var held: String = game.equipment.slot_state_error(spec.owner,missing)
+	return _first(spec.owner,missing) if held.is_empty() else held
 
 ## Why a trip's load isn't ready to leave where it waits.
 func _load_error(key: String) -> String:
