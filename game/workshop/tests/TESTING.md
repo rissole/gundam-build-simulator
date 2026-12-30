@@ -33,9 +33,9 @@ cases in `FULL_MESHES` (`tools/test_inventory.py`: `visual_models_test`,
 ## On GitHub
 
 `.github/workflows/tests.yml` runs on every push to `main` and `swarm/**`: the routine cases
-in fifteen parts side by side (`run_regressions.py --jobs 3 --shard 1/15` … `15/15`), dealt out by
+in eighteen parts side by side (`run_regressions.py --jobs 3 --shard 1/18` … `18/18`), dealt out by
 `tests/case_seconds.json` (`tools/ci_seconds.py <run id>` writes it from a finished run), and on `swarm/**` also
-`run_review.py origin/main...HEAD --no-regressions` in two parts. It uses the same Godot version as the Mac.
+`run_review.py origin/main...HEAD --no-regressions` in five parts. It uses the same Godot version as the Mac.
 
 ```sh
 git push -u origin swarm/<packet>
