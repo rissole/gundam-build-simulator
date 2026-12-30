@@ -22,6 +22,10 @@ func spun() -> bool:
 	var seal: String = game.runtime.definition(ENGINE).manual[LEADS+2].objectives[1].slots[0]
 	expect(pump.placement_error(ENGINE,seal) == "Spin the turbine","the windows stay open for it: "+pump.placement_error(ENGINE,seal))
 	var action := "last:"+PUMP
+	var other: String = game.model.definitions.parts.keys().filter(func(kind):return game.model.definitions.parts[kind].carry_class == "hand" and game.model.count_at(kind,"bin") > 0)[0]
+	game.components.collect(other);await frames(3)
+	expect(pump.action_error(action) == "Hands full" and game.manual_control_guidance.asked_entries().is_empty() and not pump.arrows.ghost.is_visible_in_tree(),"with a part in the hands it says so and isn't lit: "+pump.action_error(action))
+	game.model.set_item_location(game.model.held_item(),"bin");await frames(3)
 	var tried: Array = []
 	for feet in around(pump._last(PUMP).point):
 		await aim("beside the engine cart, at the turbine in the window",pump._last(PUMP).point,feet)

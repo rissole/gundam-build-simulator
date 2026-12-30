@@ -206,7 +206,8 @@ func manual_proves(condition: Dictionary) -> bool:
 	return false
 func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 	if ride == null:return []
-	return controls() if _hung() else ride.manual_control_entries("ride_engage" if objective.command == OUT else "ride_land") if not ride.out_of_reach() else _crane().console_entries()
+	if _hung():return controls() if not game.model.hands_occupied() else ([] as Array[Dictionary])
+	return ride.manual_control_entries("ride_engage" if objective.command == OUT else "ride_land") if not ride.out_of_reach() else _crane().console_entries()
 func manual_target(_objective: Dictionary) -> Variant:return Marker.bounds_of(ghost) if ghost != null and ghost.visible else null
 
 # ------------------------------------------------------------------ the save

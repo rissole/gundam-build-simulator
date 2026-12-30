@@ -402,12 +402,12 @@ func _entries(id: String, work: String) -> Array[Dictionary]:
 
 func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 	var id := _pump(str(game.manual_progress.tracked().get("owner","")))
-	if pumps.has(id):return _entries(id,objective.command)
+	if pumps.has(id) and not (objective.command == "last" and game.model.hands_occupied()):return _entries(id,objective.command)
 	return []
 
 ## The way round, in the window, until a hand is on the turbine.
 func _show_way() -> void:
-	if guided.is_empty() or goal != "last" or not _can_operate(guided,"last") or not pumps[guided].drag.is_empty():arrows.clear();return
+	if guided.is_empty() or goal != "last" or not _can_operate(guided,"last") or not pumps[guided].drag.is_empty() or game.model.hands_occupied():arrows.clear();return
 	arrows.along([-22.0,0.0,22.0].map(func(turn):return _rim(guided,turn)),game.camera.global_position,.5)
 
 func _follow() -> void:
