@@ -100,7 +100,8 @@ ROUTINE = (
     'chest_base_posts_input_test',  # The chest base's leg posts off their shelf in aisle 6 on the hoist's lift pin, out of the aisle, over their blades and home by real input.
     'chest_base_trolley_input_test',  # The chest base's keel and flange floors from their shelves over the parts trolley into the base by real input.
     'chest_base_legs_input_test',  # The chest base's hand-built leg pages, from the feet's pins to the tie rods, by real input.
-    'chest_base_track_input_test',  # The chest base's hand-built track pages, from the arms to the plank bearers, by real input.
+    'chest_base_track_input_test',  # The chest base's hand-built track pages, from the arms to the rails, by real input.
+    'chest_base_rails_input_test',  # The rails' screws, the wheel stops and the plank bearers.
     'chest_base_beams_input_test',  # The chest base's track beams from their shelf over the parts trolley onto the hoist's hook and down onto the arms by real input.
     'chest_base_deck_input_test',  # The chest base's hand-built floor pages over the player's head, from the side floors to the kerb screws, by real input.
     'chest_base_down_input_test',  # The finished chest base lowered by hand with the lift, walked on, its last pages from above, and up again with the player on it.
@@ -495,6 +496,7 @@ STAGED = {
     'chest_base_trolley_input_test': 'chest_base',
     'chest_base_hand_input_test': 'chest_base',
     'chest_base_track_input_test': 'chest_base',
+    'chest_base_rails_input_test': 'chest_base',
     'chest_base_beams_input_test': 'chest_base',
     'chest_base_deck_input_test': 'chest_base',
     'chest_base_down_input_test': 'chest_base',
