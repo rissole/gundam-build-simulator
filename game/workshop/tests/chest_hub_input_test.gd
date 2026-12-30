@@ -41,6 +41,7 @@ func tried(command: String) -> bool:
 		return false
 	expect(game.manual_control_guidance.objective.get("command","")==command,"guided "+command+" "+str(game.manual_control_guidance.objective)+" "+str(game.manual_progress.tracked().get("owner")))
 	if command=="power":
+		expect(is_instance_valid(drive.cable),"bench lead attached")
 		driver.tap(KEY_E)
 		await frames(8)
 		await reload_stroke()

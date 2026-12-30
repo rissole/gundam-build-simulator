@@ -6582,3 +6582,5 @@ New refusal on the fork and hand wheel when the turning space is occupied — �
 Shoulder joint wheel prompt changed from “Turn” to “Circle”. The brake release now springs back on letting go.
 
 New floor hoist refusal when the hook is outside the guide’s reach — “Move the hoist closer”.
+
+Shoulder joint, Twenty-four balls — “Turn the cage to feed the remaining balls.” → “Feed the remaining balls at the outer race.”

@@ -11,7 +11,7 @@ PAGES = {
     "teeth": "Turn the wheel three times. Seat the toothed ring and drive the three pins.",
     "drum": "Fit the ring screws. Lower the drum with the floor hoist and screw the drum down.",
     "outer": "Turn the wheel back. Lower the seal, ball cage and outer race.",
-    "balls": "Drop a ball through the filler hole. Turn the cage to feed the remaining balls.",
+    "balls": "Drop a ball through the filler hole. Feed the remaining balls at the outer race.",
     "shut": "Seat the filler plug and drive the pin.",
     "grease": "Fit the seal and grease nipple. Pump grease into the race.",
     "plate": "Fit the turning plate. Start one screw, tighten the ring and spin the plate.",

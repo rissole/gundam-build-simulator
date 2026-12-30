@@ -16,6 +16,7 @@ var stroke := 0.0
 var running := false
 var pressing := false
 var supply: MeshInstance3D
+var cable: MeshInstance3D
 
 func setup(workshop: Node) -> void:
 	game = workshop
@@ -100,6 +101,26 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 	if stroke>=1.0:work(ID,action)
 	_show()
 
+# CH-499 faces 150 degrees round the shaft. Keep the flexible
+# bench lead clear of the free end and unplug it after the test.
+func _bench_lead() -> void:
+	if not _here() or _next()!="power" or not _can_work():
+		if cable!=null:
+			cable.queue_free()
+			cable = null
+		return
+	if cable!=null:return
+	var body: Node3D = game.runtime.node(ID)
+	var normal := Vector3(0,.5,.8660254)
+	var tip := to_local(body.to_global(Vector3(.0955,0,0)+normal*.146))
+	var outer := tip+body.global_basis*normal*.044
+	var start := supply.position+Vector3.LEFT*.055
+	var bend := outer+body.global_basis*normal*.065
+	var lead := Shape.new()
+	lead.rod(tip,outer,.011,"graphite")
+	lead.tube([outer,bend,Vector3(bend.x,start.y+.06,bend.z),start+Vector3.LEFT*.08,start],.006,"rubber",8)
+	cable = lead.commit(self,"BenchLead")
+
 func physics(delta: float) -> void:
 	if recipe.is_empty() or game.paused:return
 	var grip: Dictionary = game.desktop_input.dragged()
@@ -108,6 +129,7 @@ func physics(delta: float) -> void:
 		pressing = down
 		_show()
 	supply.visible = _here()
+	_bench_lead()
 	if not running:return
 	stroke = minf(1.0,stroke+delta/2)
 	if stroke>=1:work(ID,"power")
