@@ -24,7 +24,7 @@ var saves:=0
 
 static func chapters_of(stage: String) -> Array:return CHAPTERS.get(stage,[stage])
 
-func walk(stage: String, from: int = 1, to: int = 9999, row: int = 9999) -> void:
+func walk(stage: String, from: int = 1, to: int = 9999, row: int = 9999, first_row: int = 0) -> void:
 	stages=Stages.new(game);chapters=chapters_of(stage);sync()
 	if _steps().is_empty():faults.append(stage+": the manual has no pages for it");return
 	# For a split seat walk, supply only the pages before the first one under
@@ -43,7 +43,7 @@ func walk(stage: String, from: int = 1, to: int = 9999, row: int = 9999) -> void
 			break
 		var number:=_number(at)
 		if number>to or (number==to and int(at.index)>=row):break
-		looking=number>=from and number<=to
+		looking=number>=from and number<=to and (number!=from or int(at.index)>=first_row)
 		_met(at)
 		var was:=_key()
 		await _settled(at)
@@ -61,7 +61,10 @@ func walk(stage: String, from: int = 1, to: int = 9999, row: int = 9999) -> void
 	for i in range(maxi(from-1,0),mini(to,steps.size())):
 		var step: Dictionary=steps[i]
 		var objectives: Array=step.definition.get("objectives",[])
-		for index in maxi(1,objectives.size()):
+		var begin := first_row if i==from-1 else 0
+		var end := maxi(1,objectives.size())
+		if i==to-1:end=mini(row,end)
+		for index in range(begin,end):
 			if not rows.has("%s %d %d"%[step.owner,step.page,index if not objectives.is_empty() else -1]):faults.append("%s p%d.%d %s: never reached"%[step.owner,step.page,index+1,step.definition.get("step",step.title)])
 
 ## What a machine does by itself before its objective can be worked (the knee ram coming in)

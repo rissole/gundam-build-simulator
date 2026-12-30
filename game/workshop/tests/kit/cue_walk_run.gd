@@ -15,7 +15,11 @@ func walk(part: PackedStringArray) -> void:
 	if not await start(part[3] if part.size()>3 else part[0]):return
 	var began:=Time.get_ticks_msec()
 	var walk_=Walk.new(game)
-	await walk_.walk(part[0],int(part[1]) if part.size()>1 else 1,int(part[2]) if part.size()>2 else 9999)
+	if part.size()==6:
+		# Two independent halves of one paired page, with an exclusive end.
+		await walk_.walk(part[0],int(part[1]),int(part[2]),int(part[5]),int(part[4]))
+		expect(walk_.rows.size()>=int(part[5])-int(part[4]),"All requested objectives visited")
+	else:await walk_.walk(part[0],int(part[1]) if part.size()>1 else 1,int(part[2]) if part.size()>2 else 9999)
 	for line in walk_.table():print(line)
 	for line in walk_.faults:expect(false,line)
 	expect(walk_.rows.size()>0 and walk_.saves>0,"%s: %d pages, %d objectives looked at, %d saves loaded, %d parts taken first in %d ms"%[part[0],walk_._steps().size(),walk_.rows.size(),walk_.saves,walk_.others,Time.get_ticks_msec()-began])

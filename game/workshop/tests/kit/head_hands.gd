@@ -5,7 +5,7 @@ const Cue = preload("res://tests/kit/cue_walk.gd")
 var machine: Node
 var survey: RefCounted
 
-func section(first: int, end: int, fixture := "") -> void:
+func section(first: int, end: int, fixture := "", start_row := 0, end_row := 9999) -> void:
 	started = Time.get_ticks_msec()
 	var base := 42 if first>=42 else 22 if first>=22 else 9 if first>=9 else 0
 	var prepared: Node = null
@@ -24,12 +24,20 @@ func section(first: int, end: int, fixture := "") -> void:
 	for index in range(first,end):
 		var page: Dictionary = game.runtime.definition(build).manual[index]
 		print("PAGE ",index+1," ",page.title)
-		for objective in page.objectives:
+		for i in mini(end_row,page.objectives.size()):
+			var objective: Dictionary = page.objectives[i]
+			if i<start_row:
+				if objective.op=="operate":machine.work(build,objective.command)
+				else:Stages.new(game)._fill(build,objective.slots)
+				continue
 			if objective.op=="operate":
 				if not await stroke(objective.command):return
 			elif not await row_of_parts(objective.slots):return
 		await frames(2)
-		expect(page_done(build,index),page.title+" finished")
+		if end_row<page.objectives.size():
+			var state: Dictionary = game.manual_progress.evaluation(build,index)
+			expect(state.current==end_row,page.title+" reaches the second half")
+		else:expect(page_done(build,index),page.title+" finished")
 	expect(game.model.integrity_errors().is_empty(),"Every piece accounted for")
 
 func aim(label: String, point: Vector3, feet: Vector3) -> void:
