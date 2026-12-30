@@ -41,6 +41,7 @@ func drawn_down(command: String, sid: String) -> bool:
 		if aimed("equipment","action",action):break
 		tried.append("%s: %s"%[feet,told()])
 	expect(aimed("equipment","action",action),"its top edge is offered: "+"; ".join(tried.slice(0,8)))
+	expect(key_line() == "Drag Down","the prompt says which way: "+key_line())
 	expect(machine.arrows.ghost.is_visible_in_tree(),"arrowheads show the way down")
 	await driver.drag(Vector2(0,90))
 	await frames(4)
@@ -71,8 +72,21 @@ func dowels() -> bool:
 			if aimed("equipment","action",action):break
 		expect(aimed("equipment","action",action),sid+" is offered: "+told())
 		if not aimed("equipment","action",action):return false
+		if sid.ends_with("4"):
+			# Close by and off to one side the end shows still, not only its glow through the side plate.
+			await aim("close by the dowel",machine._spot(ENGINE,sid),cart.global_position+Vector3(-1.2,.025,-.4))
+			expect(aimed("equipment","action",action) and hides(sid).is_empty(),sid+" is seen where it is aimed at: %s %s"%[told(),hides(sid)])
 		for tap in machine.TAPS:
 			driver.tap(KEY_E);await frames(30)
 		expect(out(sid) < .0002,"three taps send it home: %.4f"%out(sid))
 		if out(sid) > .0002:return false
 	return await rows(6)
+
+## What is drawn between the player's eye and the place `sid` is taken hold of.
+func hides(sid: String) -> Array:
+	var eye: Vector3 = game.camera.global_position
+	var spot: Vector3 = machine._spot(ENGINE,sid)
+	return game.runtime.node(ENGINE).find_children("*","MeshInstance3D",true,false).filter(func(piece):
+		if not piece.is_visible_in_tree() or piece.mesh == null or piece == machine._mesh(ENGINE,sid):return false
+		var into: Transform3D = piece.global_transform.affine_inverse()
+		return not piece.mesh.generate_triangle_mesh().intersect_segment(into*eye,into*spot.move_toward(eye,.0005)).is_empty()).map(func(piece):return str(piece.get_meta("slot_id",piece.name)))

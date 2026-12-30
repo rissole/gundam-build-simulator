@@ -21,7 +21,8 @@ func run() -> void:
 	expect(game.model.integrity_errors().is_empty(),"every piece is in one place: "+str(game.model.integrity_errors()))
 	finish_as("AXLE_RIDE")
 
-func on_magnets() -> void:pass
+func on_magnets() -> void:
+	lands_clear(game.runtime.node(crane.uid),pieces_of(game.equipment.get_equipment("engine_cart"))+pieces_of(game.runtime.node(ENGINE)),crane.uid+": ")
 
 ## Held E on the platform's button swings it down; let go half way it stays, and it doesn't land like that.
 func turned(task: String) -> bool:
@@ -54,6 +55,9 @@ func turned(task: String) -> bool:
 	await frames(2)
 	expect(ride.load_frame.is_equal_approx(hung) and is_equal_approx(head.over,half),label+"loaded, it hangs as it did")
 	await board()
+	var said: Array = await heard([KEY_C],240)
+	expect(said.back() == "Finish turning",label+"held C over the block says what comes first: "+str(said))
+	await hold_key(KEY_SPACE,func():return head.turn_ready())
 	if not await at_button(label):return false
 	driver.key(KEY_E)
 	await travel(600,func():return head.over == 1.0)

@@ -322,7 +322,8 @@ func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 	if turn_ready():return controls()
 	return ride.manual_control_entries("ride_carry")
 
-func manual_target(_objective: Dictionary) -> Variant:
+func manual_target(objective: Dictionary) -> Variant:
+	if ride != null and _labels()[objective.command] == RAISED:return ride.manual_target()
 	return ride.load_ghost.bounds() if ride != null and ride.load_ghost.visible else null
 
 func _manual_refusal(objective: Dictionary) -> String:return kit_error(BUTTON,1) if _labels()[objective.command] != RAISED else ""
