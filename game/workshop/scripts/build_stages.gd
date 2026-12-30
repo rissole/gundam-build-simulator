@@ -412,7 +412,7 @@ func _arm_ready(stage: String, cue: String) -> String:
 	if mast==null or mast.job==null or mast.job.book()!=stage or mast.guide.cue!=cue:
 		return "Set up the frame cart" if stage=="arm_frame" else "Set up the elbow"
 	if mast.height!=4.5 or mast.ring.step!=mast.Ring.END:return "Raise the mast"
-	if stage=="arm_shells" or mast.BENCHES.has(stage):return "" if mast.cart.docked() else "Dock the cart"
+	if stage=="arm_shells" or (mast.BENCHES.has(stage) and stage not in mast.HAND):return "" if mast.cart.docked() else "Dock the cart"
 	if not mast.cart.parked():return "Park the cart"
 	return mast.blocked_reason
 
