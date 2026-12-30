@@ -307,8 +307,10 @@ func _tracked() -> String:
 
 func _follow() -> void:
 	if guided.is_empty():return
-	if goal!="pull" and _levelling(guided)!=ghost.visible:refresh_ghost()
-	if guided.is_empty() or not ghost.visible:return
+	if goal!="pull" and _levelling(guided)!=ghost.requested():
+		refresh_ghost()
+		return
+	if not ghost.requested():return
 	var pose: Transform3D = game.runtime.node(guided).global_transform
 	if goal!="pull":
 		var stand: Node3D = game.stations[rings[guided].stand]
