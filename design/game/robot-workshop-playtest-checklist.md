@@ -766,7 +766,7 @@ All items: **Load** "Neck on" (`./play.command -- --stage=chest_neck_on`).
 
 - [ ] **Go to** NECK ON · STEP 1 OF 4, "Foot and key": it shows as soon as the stage loads. **Judge:** is it clear why the foot lies upside down?
 - [ ] **Go to** STEP 2 OF 4, "Foot on", on the crane. **Judge:** does the turn in the straps look heavy and believable, and do you see where it comes down?
-- [ ] **Go to** the same step, the foot seated. **Judge:** the crane keeps hold until the four big screws are in: do you find them, and drive them from the platform or from the floor?
+- [ ] **Go to** the same step, the foot seated. **Judge:** the crane keeps hold until the four big screws are in: do you find them from the platform you stand on?
 - [ ] **Go to** STEP 3 OF 4, "Neck on". **Judge:** is the box going down over its foot the payoff it should be?
 
 New text, to object to in play: stage "Neck on"; the titles and goals of its four pages in `game/workshop/tools/chest_neck.py`; crane loads "Neck foot" and
