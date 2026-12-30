@@ -11,6 +11,7 @@ var speed := 0.0
 var side := 0
 var reason := ""
 var guard := BoxShape3D.new()
+var shaft := StaticBody3D.new()
 
 func setup(owner: Node) -> void:
 	ring = owner
@@ -18,6 +19,12 @@ func setup(owner: Node) -> void:
 	bar = mast.rig.find_child("Rest_Bar",true,false).get_child(0)
 	hook = bar.global_transform
 	guard.size = Vector3(.94,.09,.09)
+	ring.add_child(shaft)
+	shaft.collision_mask = 0
+	shaft.collision_layer = 0
+	var col := CollisionShape3D.new()
+	col.shape = guard
+	shaft.add_child(col)
 	ring.rows.append({"mesh":bar,"name":"Capstan bar","uid":"capstan_bar"})
 
 func socket(a: float) -> Transform3D:
@@ -29,6 +36,8 @@ func destination() -> Transform3D:return hook if ring.step==73 else socket(angle
 func pose() -> void:
 	if bar.has_meta("hold_handler"):bar.remove_meta("hold_handler")
 	bar.global_transform = hook if ring.step<70 or ring.step>73 else socket(angle)
+	shaft.collision_layer = PhysicsLayers.WORLD if ring.step in [70,71,72] or (ring.step==73 and not ring.held) else 0
+	shaft.global_transform = socket(angle).translated_local(Vector3.RIGHT*.64)
 	if not ring.held or not ring.bar_step():return
 	if ring.stroke==0:
 		var eye: Transform3D = mast.game.camera.global_transform
@@ -41,15 +50,21 @@ func transfer() -> Dictionary:
 	return mast.control_entry(ring.guide.goal if ring.held else bar,"ring","Capstan bar",.12,
 		{"point":t*Vector3(.90,0,0),"verb":ring.ops[ring.step].verb if ring.held else "Take",
 		"input":"spin" if ring.held else "","drag_target":ring,"outline":true,
-		"allowed":[mast.rig.fixed],"allow_body_hit":true})
+		"allowed":[mast.rig.fixed,shaft],"allow_body_hit":true})
 
 func feet(a: float, flank: int) -> Vector3:
 	return socket(a)*Vector3(.95,-1.34,.45*flank)
 
+func flank() -> int:
+	if side!=0:return side
+	return 1 if (socket(angle).affine_inverse()*mast.game.player.global_position).z>=0 else -1
+
+func forward() -> bool:return (ring.step==70)==(flank()==1)
+
 func entry_for(_id: String) -> Dictionary:
-	var extra := {"point":socket(angle)*Vector3(.90,0,0),"verb":"Push" if ring.step==70 else "Pull",
-		"outline":true,"allowed":[],"allow_body_hit":false,"stands":true,"kit":self,"kit_id":"walk"}
-	if side!=0:extra.held_key = "W" if ring.step==70 else "S"
+	var extra := {"point":socket(angle)*Vector3(.90,0,0),"verb":"Push" if forward() else "Pull",
+		"outline":true,"allowed":[shaft],"allow_body_hit":false,"stands":true,"kit":self,"kit_id":"walk"}
+	if side!=0:extra.held_key = "W" if forward() else "S"
 	return mast.control_entry(bar,"kit:walk","Capstan bar",.16,extra)
 
 func error() -> String:
@@ -66,11 +81,11 @@ func hold(down: bool, delta: float) -> void:
 	var game = mast.game
 	var player: CharacterBody3D = game.player
 	var here := player.global_position
-	if side==0:side = 1 if (socket(angle).affine_inverse()*here).z>=0 else -1
+	if side==0:side = flank()
 	var keys = game.player_controller
 	var push := int(keys.movement_pressed(KEY_W))-int(keys.movement_pressed(KEY_S))
 	var back: bool = ring.step==72
-	var dir := -1 if back else 1
+	var dir := 1 if forward() else -1
 	reason = ""
 	if push*dir<0:
 		reason = "Other way"
@@ -93,7 +108,7 @@ func hold(down: bool, delta: float) -> void:
 	var next := move_toward(angle,stop,rad_to_deg(speed*delta/1.42))
 	var target := feet(next,side)
 	target.y = here.y
-	var hit := Motion.overlap(mast,guard,socket(next).translated_local(Vector3.RIGHT*.64),[player.get_rid()])
+	var hit := Motion.overlap(mast,guard,socket(next).translated_local(Vector3.RIGHT*.64),[shaft.get_rid()])
 	if not hit.is_empty() or player.test_move(player.global_transform.translated(Vector3.UP*.02),target-here):
 		speed = 0
 		reason = "Path blocked"
@@ -102,9 +117,11 @@ func hold(down: bool, delta: float) -> void:
 	player.rotate_y(deg_to_rad(next-angle))
 	angle = next
 	bar.global_transform = socket(angle)
+	shaft.global_transform = bar.global_transform.translated_local(Vector3.RIGHT*.64)
 	for i in 65:
 		if ring.rows[i].moving:ring.rows[i].mesh.transform = ring.base(i)
 	if angle==stop:
+		keys.ignore_until_up(KEY_W if forward() else KEY_S)
 		game.desktop_input.release_control()
 		ring.step += 1
 		ring.refresh()
