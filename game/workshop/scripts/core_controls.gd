@@ -227,6 +227,11 @@ func _offer(result: Array[Dictionary], key: String) -> void:
 	var label := "Heart bar" if hand=="lean" else "Door lever" if hand in ["throw","raise","lock","unlock"] else "Heavy door" if hand in ["hang","shove","open"] else game.model.slot_definition(id,key.get_slice(".",1)).get("label","Part") as String
 	var extra := {"point":point,"input":"spin","manual_command":hand,"on_build":id,"on_work":true,"verb":LABELS[hand],"allow_body_hit":not id.begins_with("core_latch_"),
 		"allowed":game.runtime.descendants(id).map(func(owner):return game.runtime.node(owner))}
+	if key in [OPEN,CLOSED,UNLOCK,LOCKED] and not game.model.assemblies[SHELL].parent.is_empty():
+		# Mounted solids belong to the robot. Resolve the grip against the
+		# actual door and shell, including the lever's current rotation.
+		piece.set_meta("sight_build",SHELL)
+		extra.allowed = [piece]
 	if hand=="lean":
 		extra.input = "hold"
 		extra.stands = true

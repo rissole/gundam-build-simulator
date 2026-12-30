@@ -160,6 +160,7 @@ ROUTINE = (
     'chest_base_hand_input_test',  # The chest base's hand-built pages by real input: every piece from its shelf into its place on the raised chest lift.
     'leg_engine_storage_test',  # Aisles 1 and 5: loose EA parts on their shelves, EB prepared on its stand.
     'core_coils_rig_input_test',
+    'core_ropes_test',
     'core_heart_input_test',
     'core_press_input_test',
     'core_lid_input_test',
@@ -472,6 +473,7 @@ STAGED = {
     'core_crane_ends_test': 'core',
     'core_clamps_input_test': 'core_shell',
     'core_coils_rig_input_test': 'core_coils',
+    'core_ropes_test': 'backpack',
     'core_heart_input_test': 'core_heart',
     'core_press_input_test': 'core_close',
     'core_lid_input_test': 'core_close',
