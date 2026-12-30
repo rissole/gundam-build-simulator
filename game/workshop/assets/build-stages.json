@@ -255,6 +255,13 @@
       "you_do": "Turn the cup over, fit the bronze liners and grease the bearing."
     },
     {
+      "id": "chest_halves",
+      "title": "Retaining ring",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Lower both halves onto the timbers, fit the liners and keys and press in the dust lips."
+    },
+    {
       "id": "core_shell",
       "title": "Power core shell",
       "group": "torso",

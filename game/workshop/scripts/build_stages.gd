@@ -240,6 +240,10 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,model.milestone("chest_base",BASE_BUILT[stage]),"Finish the chest's top frame.")
 			_need(errors,_equipment("chest_lift").manual_state().get("lowered",false),"Lower the chest lift.")
 
+		"chest_halves":
+			_location(errors,"socket_ball","support:ball_bowl")
+			_need(errors,_equipment("socket_fork")._done("glide"),"Push the ball handle")
+			for half in ["socket_half_1","socket_half_2"]:_location(errors,half,"support:"+half+"_rack")
 		"chest_bearing":
 			_location(errors,"chest_turn","support:turn_stand")
 			_need(errors,model.milestone("chest_turn","cup_set"),"Fasten the cup")
@@ -422,6 +426,7 @@ func complete(stage: String) -> String:
 		"chest_turn":return _shoulder_joint()
 		"chest_cup":return _finish_cup()
 		"chest_bearing":return _bearing()
+		"chest_halves":return _ring_halves()
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()
 		"core_door":return finish_door()
@@ -1073,6 +1078,17 @@ func _finish_cup() -> String:
 	game.refresh_assembly_collision("chest_turn")
 	_fill("chest_turn",game.runtime.definition("chest_turn").manual[24].slots)
 	return "" if game.model.milestone("chest_turn","cup_set") else "Fasten the cup"
+
+func _ring_halves() -> String:
+	for index in 3:
+		for id in ["socket_half_1","socket_half_2"]:
+			if index==0:
+				var error: String = game.model.transfer_supported_assembly(id,id+"_rack",id+"_bed")
+				if not error.is_empty():return error
+			_fill(id,game.runtime.definition(id).manual[index].slots)
+			game.refresh_assembly_collision(id)
+			if index==2 and not game.model.milestone(id,"ready"):return "Press in the dust lip"
+	return ""
 
 func _bearing() -> String:
 	var stand := _equipment("socket_fork")
