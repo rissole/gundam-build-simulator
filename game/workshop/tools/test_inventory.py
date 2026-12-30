@@ -162,6 +162,7 @@ ROUTINE = (
     'chest_ribs_crane_input_test',  # The header's halves flown from row A onto the lowered chest; the lift held down while the magnets hang in a load.
     'chest_forks_crane_input_test',  # Both rear forks and the spine's foot flown from row A onto the lowered chest.
     'chest_ribs_hoist_input_test',  # Rib feet from the shelf over the trolley onto the hoist and in from beside the pit; the pit's edge refused.
+    'chest_hoist_deck_input_test',  # A rib foot hooked on the trolley's deck: full hands, a save and Unhook leave it there.
     'chest_knees_hoist_input_test',  # The rib knees by the same way.
     'chest_spine_hoist_input_test',  # The spine's head by the same way, and the crane's hook over the lift in the hoist's way.
     'chest_ribs_trolley_input_test',  # The rib channels and both sides of the spine from their shelves over the trolley into place beside the pit.
@@ -578,6 +579,7 @@ STAGED = {
     'chest_ribs_crane_input_test': 'chest_ribs',
     'chest_forks_crane_input_test': 'chest_ribs',
     'chest_ribs_hoist_input_test': 'chest_ribs',
+    'chest_hoist_deck_input_test': 'chest_ribs',
     'chest_knees_hoist_input_test': 'chest_ribs',
     'chest_spine_hoist_input_test': 'chest_ribs',
     'chest_ribs_trolley_input_test': 'chest_ribs',
