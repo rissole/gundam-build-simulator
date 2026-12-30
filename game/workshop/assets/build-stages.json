@@ -367,6 +367,27 @@
       "you_do": "Crane the base plate onto the frame, then fit the fuel elbow and the pump brackets."
     },
     {
+      "id": "booster_engine_pump",
+      "title": "Booster pump mounting",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Stand the finished pump on its brackets and press the wiring loom into its clips."
+    },
+    {
+      "id": "booster_engine_chamber",
+      "title": "Booster chamber mounting",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Crane the first chamber onto its pump and close the barrel round them."
+    },
+    {
+      "id": "booster_covers",
+      "title": "Booster engine covers",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Plug in the outside leads, put on the armour ring and close both windows."
+    },
+    {
       "id": "backpack",
       "title": "Backpack delivery",
       "group": "torso",

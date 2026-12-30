@@ -445,7 +445,12 @@ func _draws(entry: Dictionary) -> bool:
 	_eye(point+Vector3(1.2,.6,1.2),point)
 	game.target={}
 	game.manual_cue_marker.clear();guide.update()
-	var drawn:=_glows(entry.node) or _led_down(entry)
+	# From here the nearest of a row of screws may be the one beside it: that one is asked for then.
+	var row_of:=func(one):return one.action.get_slice(":",0)
+	var asked: Array=guide.asked_entries().filter(func(one):return one.controller==entry.controller and row_of.call(one)==row_of.call(entry))
+	var node: Node3D=entry.node
+	if asked.size()==1:node=asked[0].node
+	var drawn:=_glows(node) or _led_down(entry)
 	if entry.get("guide_grip",false):
 		if game.targeting.control_accessible(entry):
 			drawn=drawn and guide.marked==entry.node and _pointed(point)

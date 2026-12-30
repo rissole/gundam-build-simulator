@@ -144,13 +144,13 @@ func manual_proves(condition: Dictionary) -> bool:
 		"chamber":return _is_over(id)
 		"rings":return _is_over(pairs[id])
 		"level":return game.equipment.get_equipment("ring_catch").lifting(pairs[id])
-		"clear":return _is_over(id) and not _carried(id) and (_crane().uid != id or _up())
+		"clear":return _is_over(id) and not _carried(id) and (_trip().is_empty() or _crane().uid != id or _up())
 	return false
 
 ## Whether the crane has brought `id` what its trips put on it and is out of the way of the screws.
 func _left(id: String) -> bool:
 	var trips: Array = _crane().tasks.values().filter(func(task):return task.owner == id and not str(task.slot).is_empty())
-	return not trips.is_empty() and trips.all(func(task):return not str(game.model.assemblies[id].slots[task.slot]).is_empty()) and (_crane().load_owner != id or _up())
+	return not trips.is_empty() and trips.all(func(task):return not str(game.model.assemblies[id].slots[task.slot]).is_empty()) and (_trip().is_empty() or _crane().load_owner != id or _up())
 
 ## A chamber turned over stands on the bed as it was put down.
 func stand(id: String) -> void:

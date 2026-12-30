@@ -339,7 +339,7 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 			return ""
 		"pump_drive":
 			if command=="invert":m._invert(owner)
-			else:m.turn(owner,command,1.0)
+			else:m.turn(m._pump(owner),command,1.0)
 			return ""
 		"core_clamps":
 			m.swing = 0 if command=="press" else 1
@@ -366,6 +366,9 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 			return ""
 		"fuel_plug","axle_nut","engine_frame":
 			m.work(owner,command)
+			return ""
+		"engine_bed":
+			m.supply(command != m.OUT)
 			return ""
 		"chamber_build":
 			m.turn(owner,1.0)
