@@ -143,7 +143,7 @@ func controls() -> Array[Dictionary]:
 	var result := super.controls()
 	if offer():
 		result.append(mast.control_entry(block,"swap:ram","Finished ram",.1,
-			{"point":BENCH+Vector3(0,-.40,.46),"verb":"Swap","outline":true,"allowed":[mast.build.rack],"allow_body_hit":true}))
+			{"point":BENCH+Vector3(0,-.40,.46),"verb":"Swap","outline":true,"allowed":[mast.build.rack,guard],"allow_body_hit":true}))
 	return result
 
 func point(marker: Node) -> void:
