@@ -7676,3 +7676,4 @@ Load Second eye (`./play.command -- --stage=head_second`). New picker text “Bu
 Load Sensor bridge (`./play.command -- --stage=head_bridge`). New picker text “Fit the eyes and finder, then slide the bridge home.”
 
 - [ ] Sensor bridge · STEP 1 OF 13 · Ribs (at load). Can you reach all twelve rivets from the bench edge? New goal “Rivet the ribs to the plate.”
+- [ ] Sensor bridge · STEP 2 OF 13 · Camera pads and handles. Can you find the handle screws below the plate? New goal “Fit the camera pads and handles.”
