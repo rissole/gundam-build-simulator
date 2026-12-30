@@ -9,6 +9,7 @@ const Stages = preload("res://scripts/build_stages.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
 ## Recipe -> the stage boundary it starts from.
 const BASES = {
+	"head_arms_p20": "head_arms",
 	"head_arms_p19": "head_arms",
 	"head_arms_p18": "head_arms",
 	"head_arms_p17": "head_arms",

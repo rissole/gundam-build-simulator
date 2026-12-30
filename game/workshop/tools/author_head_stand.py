@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[3]
 OWNER = "head_frame"
 DRIVE = "head_hoist"
 GOALS = {
+    "brow": "Start one screw in each brow arm on the bench. Hang the arm and fit the second screw.",
     "down": "Fit both locating pins. Lift the top, move the top over the posts and lower onto the pins. Tighten the screws.",
     "beams": "Bolt each block between two cheeks. Press in the bronze seats, then turn and return the lid stud.",
     "jaw": "Set the jaw on the sleeve. Turn the jaw open.",
@@ -45,7 +46,7 @@ def cable_shapes(origin):
 def build(stock):
     with (ROOT/"design/head/parts/build.csv").open() as stream:
         rows = list(csv.DictReader(stream))
-    stand = [*range(22), *range(38, 57)]
+    stand = [*range(22), *range(38, 58)]
     kinds = {i["instance_id"]: i["kind"] for i in stock["items"]}
     slots, commands, manual = {}, {}, []
     supports = {"head_stand": dict(assemblies=[OWNER], assembly_ids=[OWNER])}
@@ -130,6 +131,19 @@ def build(stock):
                 spec["collision_shapes"] = list(cable_shapes(stock["sources"][uid]["position"]))
             slots[uid] = spec
 
+        if key == "brow":
+            for i, arm in enumerate(ids[:6]):
+                first = 6 + (i//2)*4 + i%2
+                cmd = "brow_"+str(i)
+                for uid in (arm,ids[first]):
+                    seat(uid)
+                    slots[uid].update(brow=cmd, arm=arm)
+                    objectives.append(dict(op="fit", slots=[uid]))
+                action(cmd, "Hang the brow arm", stock["sources"][arm]["family"], [0,1,0])
+                commands[cmd]["contact"] = ids[first]
+                seat(ids[first+2])
+                objectives.append(dict(op="fit", slots=[ids[first+2]]))
+            ids = [sid for sid in slots if sid not in context]
         if key == "ring":
             ids = [uid for station in zip(ids[:6],ids[6:12],ids[12:18],ids[18:],strict=True)
                    for uid in station]
@@ -178,7 +192,7 @@ def build(stock):
         if key == "run":
             # Snap into the first baseplate clip before letting go of the formed cable.
             ids = ids[2:4] + ids[:2] + ids[4:]
-        for kind, group in groupby(ids, kinds.get):
+        for kind, group in groupby([] if key=="brow" else ids, kinds.get):
             pieces = list(group)
             if kind=="hd-588":
                 uid = pieces[0]

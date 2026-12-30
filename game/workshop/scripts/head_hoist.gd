@@ -30,6 +30,7 @@ var rig_shapes := {}
 const STUD := "HD-208__HD_bowl_1_001"
 var stud: MeshInstance3D
 var lifting_link: Node3D
+var brow_pad: MeshInstance3D
 var trestles: Node3D
 var pin_tray: Node3D
 var loan: MeshInstance3D
@@ -119,11 +120,13 @@ func _top_supports() -> void:
 			game.primitives.box(trestles,M.BENCH+Vector3(side*.42,.012,.56),Vector3(.09,.024,.08),steel)
 			for z in [-.35,.56]:
 				game.primitives.box(trestles,M.BENCH+Vector3(side*(.705 if z<0 else .65),.0101,z),Vector3(.06,.0202,.05),steel)
+		brow_pad = game.primitives.box(bench,M.BENCH+Vector3(0,.05,-.22),Vector3(.22,.10,.54),steel)
 		stud = MeshInstance3D.new()
 		stud.mesh = Core.mesh(STUD)
 		bench.add_child(stud)
 	if trestles:
 		trestles.visible = active
+		brow_pad.visible = made.has("post_006") and not made.has("brow_5")
 		stud.visible = pending() in ["try_stud","return_stud"]
 		if stud.visible:stud.transform = _stud_pose()
 
@@ -328,6 +331,14 @@ func _moving_pose(sid: String) -> Transform3D:
 	var side := "left" if seat.origin.x<0 else "right"
 	var at := Transform3D.IDENTITY
 	match groups[sid]:
+		"brow":
+			var spec: Dictionary = game.model.slot_definition(ID,sid)
+			if spec.has("brow"):
+				var arm := Core.seat(spec.arm).origin
+				var height: float = [.072414,.055,.07884][int(spec.brow.right(1))/2]
+				var t := _stroke(spec.brow)
+				at = M.brow(arm,height,t)
+				if number=="L-10020":seat.origin.z -= .005*(1-t)
 		"ring":
 			if number=="HD-588":
 				# The shank axis is 7 mm behind the socket centre.
@@ -498,6 +509,7 @@ func controls() -> Array[Dictionary]:
 	var extra := {"allowed":[game.assembly_node(ID),bench],"on_work":true,"point":point,
 		"input":"drag","manual_command":cmd,"drag_verb":labels[cmd].get_slice(" ",0)}
 	var label := "Lid stud" if sid==STUD else "Faceplate pin" if borrowed else Names.brief(Names.part(game.model,game.model.slot_definition(ID,sid).accepts))
+	if cmd.begins_with("brow_"):label = "Brow arm"
 	var entry := control_entry(node,cmd+":"+ID,label,.085,extra)
 	# This fixed bench has no turning stand. Mark the actual part from the aisle.
 	entry.guide_grip = false
