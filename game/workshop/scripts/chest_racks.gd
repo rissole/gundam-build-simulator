@@ -104,8 +104,9 @@ func _bed(rack: Dictionary, place: Dictionary, bearers: Dictionary) -> void:
 	# What stands on a shoulder hangs so far down between its two bearers.
 	var under: float = place.stock.map(func(at):return at[1]).min()+float(place.get("hangs",0.0))
 	# On the low bed the rubber is on the skid itself: its bearers lie level with the rails, between them.
-	# The two raised neck bearers still rest on the rails.
-	var deep: float = under-PAD-TOP if place.bed == "bearers" else minf(BEARER-.02,under-PAD-TOP)
+	# The full rail span stays low under the floor and bands behind the neck stock.
+	var rise := maxf(0.0,under-PAD-TOP-BEARER) if place.bed == "bearers" else 0.0
+	var deep: float = minf(BEARER if place.bed == "bearers" else BEARER-.02,under-PAD-TOP)
 	if deep < .001:
 		deep = DEEP-.008
 		if place.facing == "front":z0 = rack.bounds[2]+RAIL;z1 = float(rack.rail_z)-RAIL/2
@@ -116,12 +117,18 @@ func _bed(rack: Dictionary, place: Dictionary, bearers: Dictionary) -> void:
 			var x: float = at[0]+dx
 			if seen.has(Vector2(x,at[2])):continue
 			seen[Vector2(x,at[2])] = true
-			var key := "%s_%.3f_%.2f_%.2f"%[place.bed,x,z0,under]
+			var key := "%s_%.3f_%.2f_%.2f"%[place.bed,x,z0,under-rise]
 			if not bearers.has(key):
 				bearers[key] = "bearer_"+key
-				_member(bearers[key],Vector3(x,under-PAD-deep/2,(z0+z1)/2),Vector3(.07,deep,z1-z0),"frame","rail_0" if place.bed == "bearers" else "beam_front")
+				_member(bearers[key],Vector3(x,under-rise-PAD-deep/2,(z0+z1)/2),Vector3(.07,deep,z1-z0),"frame","rail_0" if place.bed == "bearers" else "beam_front")
 			var half: float = place.size[2]/2
-			_build.block("pad_%s_%.3f_%.2f"%[id,x,at[2]],Vector3(x,under-PAD/2,at[2]),Vector3(.056,PAD,half*2-.03),"pad",bearers[key])
+			var support: String = bearers[key]
+			if rise > .001:
+				# Raise only the length carrying this pad. Keep the collision on the drawn steel.
+				var riser := "riser_%s_%.3f"%[id,x]
+				_member(riser,Vector3(x,under-PAD-rise/2,at[2]),Vector3(.07,rise,half*2-.03),"frame",support)
+				support = riser
+			_build.block("pad_%s_%.3f_%.2f"%[id,x,at[2]],Vector3(x,under-PAD/2,at[2]),Vector3(.056,PAD,half*2-.03),"pad",support)
 			# A stop before what could slide off, where the rack has the room.
 			var out: float = -1.0 if place.facing == "front" else 1.0
 			var edge: float = at[2]+out*half
