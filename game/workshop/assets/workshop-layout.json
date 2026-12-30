@@ -72,6 +72,10 @@
       "band_r",
       "band_l",
       "front_rail",
+      "post_1",
+      "post_2",
+      "post_3",
+      "post_4",
       "core_store",
       "core",
       "wedge_1",
@@ -2348,6 +2352,98 @@
             "height": 0.85
           },
           "lamp_offsets": []
+        },
+        "post_1": {
+          "side": [
+            0.461538,
+            0,
+            0.88712
+          ],
+          "offset": 2.6,
+          "deck_y": -1.925,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "post_2": {
+          "side": [
+            0.330769,
+            0,
+            0.943712
+          ],
+          "offset": 2.6,
+          "deck_y": -1.925,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "post_3": {
+          "side": [
+            0.209615,
+            0,
+            0.977784
+          ],
+          "offset": 2.6,
+          "deck_y": -1.925,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
+        },
+        "post_4": {
+          "side": [
+            0.088462,
+            0,
+            0.99608
+          ],
+          "offset": 2.6,
+          "deck_y": -1.925,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
         }
       }
     },
@@ -2593,7 +2689,11 @@
           "chest_band_rack_l",
           "chest_band_bed_r",
           "chest_band_bed_l",
-          "chest_rail_bed"
+          "chest_rail_bed",
+          "chest_lifting_post_rack_1",
+          "chest_lifting_post_rack_2",
+          "chest_lifting_post_rack_3",
+          "chest_lifting_post_rack_4"
         ]
       },
       "chest_lift": {
@@ -13606,6 +13706,394 @@
           ]
         ],
         "source_equipment": "chest_stands"
+      },
+      "post_1": {
+        "title": "First lifting post",
+        "payload": "part",
+        "load_uid": "CH-261__001",
+        "owner": "chest_base",
+        "slot": "CH-261__001",
+        "source_support": "chest_lifting_post_rack_1",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "post_1_set"
+        },
+        "endpoint_ids": [
+          "magnet_a"
+        ],
+        "magnetic_points": {
+          "post_top": [
+            0,
+            0.365,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -11.5,
+            0.445,
+            33.55
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -6.25,
+            2.825,
+            9.75
+          ],
+          "rotation_degrees": [
+            0,
+            0.0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -11.5,
+            0.445,
+            33.55
+          ],
+          [
+            -11.5,
+            5.0,
+            33.55
+          ],
+          [
+            -6.25,
+            5.0,
+            9.75
+          ],
+          [
+            -6.25,
+            3.325,
+            9.75
+          ],
+          [
+            -6.25,
+            2.825,
+            9.75
+          ]
+        ]
+      },
+      "post_2": {
+        "title": "Second lifting post",
+        "payload": "part",
+        "load_uid": "CH-261__002",
+        "owner": "chest_base",
+        "slot": "CH-261__002",
+        "source_support": "chest_lifting_post_rack_2",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "post_2_set"
+        },
+        "endpoint_ids": [
+          "magnet_a"
+        ],
+        "magnetic_points": {
+          "post_top": [
+            0,
+            0.365,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -11.16,
+            0.445,
+            33.55
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -8.55,
+            2.825,
+            9.75
+          ],
+          "rotation_degrees": [
+            0,
+            0.0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -11.16,
+            0.445,
+            33.55
+          ],
+          [
+            -11.16,
+            5.0,
+            33.55
+          ],
+          [
+            -8.55,
+            5.0,
+            9.75
+          ],
+          [
+            -8.55,
+            3.325,
+            9.75
+          ],
+          [
+            -8.55,
+            2.825,
+            9.75
+          ]
+        ]
+      },
+      "post_3": {
+        "title": "Third lifting post",
+        "payload": "part",
+        "load_uid": "CH-261__003",
+        "owner": "chest_base",
+        "slot": "CH-261__003",
+        "source_support": "chest_lifting_post_rack_3",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "post_3_set"
+        },
+        "endpoint_ids": [
+          "magnet_a"
+        ],
+        "magnetic_points": {
+          "post_top": [
+            0,
+            0.365,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -10.845,
+            0.445,
+            33.55
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -6.25,
+            2.825,
+            11.05
+          ],
+          "rotation_degrees": [
+            0,
+            0.0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -10.845,
+            0.445,
+            33.55
+          ],
+          [
+            -10.845,
+            5.0,
+            33.55
+          ],
+          [
+            -6.25,
+            5.0,
+            11.05
+          ],
+          [
+            -6.25,
+            3.325,
+            11.05
+          ],
+          [
+            -6.25,
+            2.825,
+            11.05
+          ]
+        ]
+      },
+      "post_4": {
+        "title": "Fourth lifting post",
+        "payload": "part",
+        "load_uid": "CH-261__004",
+        "owner": "chest_base",
+        "slot": "CH-261__004",
+        "source_support": "chest_lifting_post_rack_4",
+        "support": "crane_rigging",
+        "receiver_equipment": "chest_lift",
+        "secured": {
+          "milestone": "post_4_set"
+        },
+        "endpoint_ids": [
+          "magnet_a"
+        ],
+        "magnetic_points": {
+          "post_top": [
+            0,
+            0.365,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -10.53,
+            0.445,
+            33.55
+          ],
+          "rotation_degrees": [
+            0,
+            0,
+            0
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -8.55,
+            2.825,
+            11.05
+          ],
+          "rotation_degrees": [
+            0,
+            0.0,
+            0
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -10.53,
+            0.445,
+            33.55
+          ],
+          [
+            -10.53,
+            5.0,
+            33.55
+          ],
+          [
+            -8.55,
+            5.0,
+            11.05
+          ],
+          [
+            -8.55,
+            3.325,
+            11.05
+          ],
+          [
+            -8.55,
+            2.825,
+            11.05
+          ]
+        ]
       }
     },
     "aside": [
@@ -13635,7 +14123,11 @@
       "band_rack_l",
       "band_r",
       "band_l",
-      "front_rail"
+      "front_rail",
+      "post_1",
+      "post_2",
+      "post_3",
+      "post_4"
     ]
   },
   "foot_carrier": {
@@ -19470,7 +19962,7 @@
           "type": "s",
           "label": null,
           "families": [
-            "CH-261",
+            null,
             null,
             null
           ],
@@ -21038,11 +21530,6 @@
           -90,
           0,
           0
-        ],
-        "CH-261": [
-          0,
-          0,
-          -90
         ],
         "CH-111": [
           0,
@@ -24090,6 +24577,57 @@
           ]
         },
         {
+          "number": "CH-261",
+          "kind": "ch-261",
+          "rack": "chest_rack_a",
+          "facing": "front",
+          "size": [
+            0.16,
+            0.73,
+            0.16
+          ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              -11.5,
+              0.08,
+              33.55
+            ],
+            [
+              -11.16,
+              0.08,
+              33.55
+            ],
+            [
+              -10.845,
+              0.08,
+              33.55
+            ],
+            [
+              -10.53,
+              0.08,
+              33.55
+            ]
+          ],
+          "bed": "bearers",
+          "bearers": [
+            -0.06,
+            0.06
+          ],
+          "hangs": 0.2,
+          "aside": -0.25,
+          "trips": [
+            "post_1",
+            "post_2",
+            "post_3",
+            "post_4"
+          ]
+        },
+        {
           "number": "CH-221",
           "kind": "ch-221",
           "rack": "chest_rack_a",
@@ -26369,6 +26907,21 @@
             ]
           },
           "kg": 57.0
+        },
+        "ch-236": {
+          "normal": [
+            0,
+            1,
+            0
+          ],
+          "eyes": [
+            [
+              0,
+              0.225,
+              0.03
+            ]
+          ],
+          "kg": 65.0
         },
         "ch-251": {
           "normal": [

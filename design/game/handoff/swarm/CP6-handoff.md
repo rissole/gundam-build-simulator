@@ -152,3 +152,10 @@ by the design's count, both of a pair counted (`design/torso/chest/parts/whole.c
   CH-261 (0, .365, 0); CH-354 (0, .005, .505) (0, .012, -.585); CH-355 (0, .014, +-.330). Eyes for the hoist: `design/torso/chest/parts/eyes.csv`.
 
 What cost time in slice 2: the manual asks every machine for its `manual_state()` on every check, so nothing that plans a trip may run in there or in a `controls()` row (`clear_beam()` called `route()`: 2.8 ms a check, and every long walk ran into its time limit); a rider's platform has to clear the floor and the pit's kerb (`beside`, `deck_y`); two loads on one trolley deck need the hoist's room on either side of the stair's posts (W of the lift, x -11.94, z 8.90 and 10.66); an aim point inside a pin is hidden, its outer end isn't (`AIMS`).
+
+## Slice 5, Covers and posts: how it is made
+- Recipe: `tools/chest_frame.py`, as slice 4. Pads are split by height (`LEVELS`): what the hoist brings has a page of its own.
+- **Wound by hand after the crane:** a slot with `wind` {rise, turns, at, radius} is set down `rise` over its place and screwed home by `scripts/thread_wind.gd`
+  (equipment `thread_wind`, the union nuts' shared motion). What goes on after it waits on `wound:OWNER.SLOT`. `chest_frame.WOUND` lists the kinds; the ring
+  nut of the neck (slice 6) can use it.
+- **The posts lie on chest rack A** behind the band floors (`POSTS_AT` in `chest_racks.py`), each hanging by its shoulder between two bearers.

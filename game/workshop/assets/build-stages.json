@@ -185,6 +185,13 @@
       "you_do": "Join the ribs over your head: two bands from the floor stands, lifting brackets and the front rail."
     },
     {
+      "id": "chest_covers",
+      "title": "Covers and posts",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Close ribs, rails and spine, and screw in the four posts the chest will hang from."
+    },
+    {
       "id": "core_shell",
       "title": "Power core shell",
       "group": "torso",

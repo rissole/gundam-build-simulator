@@ -2993,6 +2993,36 @@
    "lift": -1.1
   },
   {
+   "id": "covers-post",
+   "title": "A lifting post in its thread, its way down shown by arrowheads",
+   "stage": "chest_covers",
+   "page": "First lifting post",
+   "row": 1,
+   "feet": [-9.6, 0, 6.6],
+   "look": [-8.4, 2.1, 8.6],
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "covers-rack",
+   "title": "The lifting posts on chest rack A, behind the band floors",
+   "stage": "chest_covers",
+   "page": "First lifting post",
+   "row": 0,
+   "feet": [-9.4, 0, 32.0],
+   "look": [-10.9, 0.9, 33.6]
+  },
+  {
+   "id": "covers-chest",
+   "title": "The skeleton closed: covers, pads, four lifting posts, column plates and lids",
+   "stage": "chest_covers",
+   "page": "Header lids",
+   "row": 1,
+   "feet": [-10.4, 0, 13.9],
+   "look": [-7.5, 1.4, 10.2],
+   "lift": -1.1
+  },
+  {
    "id": "core-shell-bench",
    "title": "Core shell: the heavy module rig as the player comes up to it",
    "stage": "core_shell",

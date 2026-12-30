@@ -8,7 +8,7 @@ const Names=preload("res://scripts/player_names.gd")
 ## shared with play.command and the stage picker. Boundaries and work stay here.
 const DATA_PATH = "res://assets/build-stages.json"
 ## How far the chest's base is built where each of its later stages starts (author_chest_build.py STAGES).
-const BASE_BUILT = {"chest_base_legs":"flange","chest_base_floor":"legs","chest_mounts":"ready","chest_ribs":"mounted","chest_beam":"ribbed","chest_frame":"beamed"}
+const BASE_BUILT = {"chest_base_legs":"flange","chest_base_floor":"legs","chest_mounts":"ready","chest_ribs":"mounted","chest_beam":"ribbed","chest_frame":"beamed","chest_covers":"framed"}
 const MOUNTS = ["chest_mount_1","chest_mount_2","chest_mount_3","chest_mount_4"]
 ## {"groups": [{id, title}], "stages": [{id, title, group, modules, done, you_do}]}
 static var DATA: Dictionary = _read()
@@ -224,6 +224,11 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,model.milestone("chest_base",BASE_BUILT[stage]),"Close the frame round the shoulder beam.")
 			_need(errors,_equipment("chest_lift").manual_state().get("lowered",false),"Lower the chest lift.")
 			for id in ["chest_band_r","chest_band_l"]:_location(errors,id,"support:"+str(_equipment("chest_stands").data.builds[id].rack))
+		"chest_covers":
+			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
+			_location(errors,"chest_base","support:chest_lift_bed")
+			_need(errors,model.milestone("chest_base",BASE_BUILT[stage]),"Finish the chest's top frame.")
+			_need(errors,_equipment("chest_lift").manual_state().get("lowered",false),"Lower the chest lift.")
 		"core_shell":
 			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
 			_need(errors,model.assemblies.power_core.location=="loose" and model.assemblies.power_core.history.is_empty(),"Put the narrow keel rail back on its shelf.")
@@ -329,6 +334,7 @@ func complete(stage: String) -> String:
 		"chest_ribs":return _chest_grown("ribbed")
 		"chest_beam":return _shoulder_beam()
 		"chest_frame":return _top_frame()
+		"chest_covers":return _covers_and_posts()
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()
 		"core":return _core()
@@ -776,7 +782,14 @@ func _top_frame() -> String:
 		var error:=_flown_over(sid)
 		if not error.is_empty():return error
 	stands.apply({"height":0.0})
-	return _chest_grown("framed",true)
+	return _chest_grown("framed")
+
+## What closes it, the lifting posts wound down.
+func _covers_and_posts() -> String:
+	var threads:=_equipment("thread_wind")
+	var error:=_chest_grown("closed")
+	for key in threads.places:threads.supplied(threads.places[key].owner,threads.places[key].sid)
+	return _pass_base_over() if error.is_empty() else error
 
 ## The robot still gets its prepared chest, so later stages go on without the base: it leaves
 ## the lift, which goes up again empty, and the manual and the crane pass it over.

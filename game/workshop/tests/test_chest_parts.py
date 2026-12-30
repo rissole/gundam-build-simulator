@@ -107,7 +107,12 @@ class ChestParts(unittest.TestCase):
         self.assertCountEqual(grown, [slot for page in done for slot in page["slots"]])
         # Everything here goes on with the chest down, and a page asks for one crane load at most.
         for slot in grown:
-            self.assertEqual(base["slots"][slot]["requires_state"], {"machine": "chest_lift", "state": {"lowered": True}}, slot)
+            gate = base["slots"][slot]["requires_state"]
+            lowered, *more = [{"machine": one["machine"], "state": one["state"]} for one in gate.get("all", [gate])]
+            self.assertEqual(lowered, {"machine": "chest_lift", "state": {"lowered": True}}, slot)
+            # What goes on under a lifting post waits until that post is wound down.
+            under = next((page["slots"][0] for page in base["manual"] if slot in page["slots"][1:] and "wind" in base["slots"][page["slots"][0]]), None)
+            self.assertEqual(more, [{"machine": "thread_wind", "state": {f"wound:chest_base.{under}": True}}] if under else [], slot)
         flown = [sum(base["slots"][slot].get("source_supports") == ["crane_rigging"] for slot in page["slots"]) for page in base["manual"]]
         self.assertLessEqual(max(flown), 1)
 

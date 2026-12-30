@@ -710,6 +710,25 @@ Review changes
 - Send it down · “Lower the lift: the floor over your head becomes the one you stand on.” → “Lower the chest floor into the pit.”
 - New prompts include “Step clear of the chest base.”, “Look for the part on its shelf.”, “Load the part on the parts trolley.”, “Unhook the ….”, “Unhook the … first.” and “Pump the … clear, or unhook it.” (previously “Pump the … off the floor, or unhook it.”)
 
+## Covers and posts — 2026-12-30
+
+The skeleton is closed: 72 pieces on 11 pages. Covers over the leaning ribs and the backpack rails, blocks and pads for the backpack, four lifting posts
+by crane that you screw in yourself, and the column's plates and lids. Not played.
+
+All items: **Load** "Covers and posts" (`./play.command -- --stage=chest_covers`).
+
+- [ ] **Go to** COVERS AND POSTS · STEP 1 OF 11, "Rib covers": it shows as soon as the stage loads. **Judge:** do you see on which side of a rib its cover goes?
+- [ ] **Go to** STEP 5 OF 11, "Upper pads". **Judge:** does an upper pad go onto its key without a fight?
+- [ ] **Go to** STEP 6 OF 11, "First lifting post". **Judge:** once the crane has let go of the post, is it plain that you take hold of it and circle the mouse to screw it in?
+- [ ] **Go to** the same step. **Judge:** five turns by hand for each of the four posts: enough to feel its thread, or too many?
+- [ ] **Go to** STEP 10 OF 11, "Column plates". **Judge:** do you find the way round to the front of the column for its second plate?
+
+New text, to object to in play: stage and chapter "Covers and posts"; every title and goal of its pages in `game/workshop/tools/chest_frame.py`, such as
+"First lifting post", "Crane the first lifting post into its bracket and screw it down. Then secure it from below: washer, nut, split pin."; crane loads
+"First lifting post" to "Fourth lifting post"; the verb "Screw in" on a post; the refusal "Screw in the lifting post" (its washer, too early).
+
+The four lifting posts moved from their shelf at the far end of aisle 6 to chest rack A, behind the band floors, where the crane reaches them.
+
 ## Top frame — 2026-12-30
 
 The ribs are joined over your head: 42 pieces on 11 pages. Two band floors go by crane from rib to rib. Two top bands and the front rail are built on the

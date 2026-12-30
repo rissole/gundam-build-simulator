@@ -160,6 +160,11 @@ ROUTINE = (
     'chest_rear_hoist_input_test',  # The rear pair, from behind the chest.
     'chest_rail_hoist_input_test',  # Both front rail halves off the trolley's side rack in two straps, pushed together on the floor stands; saved.
     'chest_frame_hand_input_test',  # Every lug, riser, pin and screw of the top frame by hand, on the stands and on the chest; saved.
+    'chest_posts_input_test',  # The front lifting posts from rack A into their brackets, let go and screwed in, from the platform and the floor; saved halfway.
+    'chest_rear_posts_input_test',  # The rear pair of lifting posts.
+    'chest_pads_hoist_input_test',  # Both upper backpack pads off the trolley onto their keys, by the floor hoist; saved.
+    'chest_covers_trolley_input_test',  # The rail covers and the column's plates off the parts trolley into place.
+    'chest_covers_hand_input_test',  # Every cover, block, pin, key, pad, washer, nut and screw that closes the skeleton, by hand; saved.
     'chest_beam_hand_input_test',  # Every pin, web, wedge, cap and screw of the shoulder beam by hand, on the stands and on the chest; saved.
     'chest_base_ledges_input_test',  # The chest base's hand-built spine and ledge pages, from the spine nuts to the ledge pins, by real input.
     'chest_base_spine_input_test',  # The chest base's spine blocks and heads flown from the chest rack down over the tie rods, and its front floor, by real input.
@@ -514,6 +519,11 @@ STAGED = {
     'chest_rear_hoist_input_test': 'chest_frame',
     'chest_rail_hoist_input_test': 'chest_frame',
     'chest_frame_hand_input_test': 'chest_frame',
+    'chest_posts_input_test': 'chest_covers',
+    'chest_rear_posts_input_test': 'chest_covers',
+    'chest_pads_hoist_input_test': 'chest_covers',
+    'chest_covers_trolley_input_test': 'chest_covers',
+    'chest_covers_hand_input_test': 'chest_covers',
     'swap_hands_mount_test': 'chest_mounts',
     "eye_start_test": "head_eye",
     "eye_bench_test": "head_sensors",
@@ -772,6 +782,7 @@ CUE_WALKS = {
     'cue_chest_ribs': 'chest_ribs',
     'cue_chest_beam': 'chest_beam',
     'cue_chest_frame': 'chest_frame',
+    'cue_chest_covers': 'chest_covers',
     'cue_core_shell': 'core_shell',
     'cue_core_coils_1': 'core_coils:1:11',
     'cue_core_coils_2': 'core_coils:12:23',

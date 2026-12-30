@@ -843,6 +843,8 @@ def floor_hoist():
              # Round its thick end, and round the rail half's middle; the second of those goes on turned over.
              # The bracket's loop reaches the floor from the lowest hook and its slot from the highest.
              "ch-243": dict(normal=[0, 1, 0], eyes=[[-.083, .07, 0]], strap=dict(loop=.258, round=[-.07, .07, -.094, .094])),
+             # By an eye on its lip.
+             "ch-236": dict(normal=[0, 1, 0], eyes=[[0, .225, .03]]),
              "ch-251": rail(1) | dict(copies={"CH-251__002": rail(-1)}),
              "ch-231": dict(normal=[0, 1, 0], eyes=[[-.108, .975, -.0045], [.108, .975, -.0045]]),
              "ch-363": dict(normal=[0, 1, 0], eyes=[[-.192, .0125, .0125], [.192, .0125, .0125]]),
