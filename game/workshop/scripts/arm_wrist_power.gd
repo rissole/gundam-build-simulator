@@ -1,6 +1,6 @@
 extends "res://scripts/arm_oil.gd"
 ## The cart stays docked until the three centred drives have been vented,
-## the shaft lock and yoke removed, and the split form closed on the boot.
+## the shaft lock and yoke removed, and the split form removed from the seated lip.
 const Pair = preload("res://scripts/arm_wrist_rams.gd")
 const Hose = preload("res://scripts/arm_wrist_hose.gd")
 const Tube = preload("res://scripts/arm_line_body.gd")
@@ -139,6 +139,8 @@ func seated(r: Dictionary) -> Transform3D:
 
 func motion(r: Dictionary, u: float) -> Transform3D:
 	if r.index in [18,19]:
+		# Reserve the last part of the lip stroke for opening the two halves.
+		if r.index==19:u = minf(1,u/.8)
 		var radial := 1+.045*smoothstep(0,.16,u)*(1-smoothstep(.8,1,u))
 		return dock*Transform3D(Basis.from_scale(Vector3(radial,1,radial)),Vector3.DOWN*.8*(1-smoothstep(.12,.92,u)))
 	return super.motion(r,u)
@@ -219,9 +221,10 @@ func jack_pose() -> void:
 	var pose := drive()
 	lever.position = dock*Vector3(.66,-4,-.66)
 	lever.rotation = Vector3(pose.x,0,pose.y+pose.z)
+	var opening := 1-progress(25)+smoothstep(.8,1,progress(26))
 	for i in 2:
-		form[i].visible = step>=25
-		form[i].transform = dock.translated_local(Vector3.RIGHT*(2*i-1)*.22*(1-progress(25)))
+		form[i].visible = step in [25,26]
+		form[i].transform = dock.translated_local(Vector3.RIGHT*(2*i-1)*.22*opening)
 	knife.visible = step+1 in PLUGS
 	if knife.visible:knife.position = current().at+Vector3.DOWN*.08*stroke
 	if home[0]==null:articulate(Vector3.ZERO)
