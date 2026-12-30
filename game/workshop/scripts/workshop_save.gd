@@ -51,9 +51,10 @@ func snapshot() -> Dictionary:
 	var steady: Variant = game.equipment.steady_player
 	var player: Transform3D = steady if steady is Transform3D else game.player.global_transform
 	var rope = game.equipment.get_equipment("rope_access")
-	# The chest lift is saved where it is, and so is who rides it.
+	# The chest lift and the crane are saved where they are, and so is who rides them.
 	var lift = game.equipment.get_equipment("chest_lift")
-	if (rope!=null and rope.attached()) or (lift!=null and lift.rider()!=null):player = game.player.global_transform
+	var crane = game.equipment.get_equipment("service_crane")
+	if (rope!=null and rope.attached()) or (lift!=null and lift.rider()!=null) or (crane!=null and crane.ride!=null and crane.ride.rider()!=null):player = game.player.global_transform
 	return {"format":FORMAT,"model":normalised_model(),"equipment":_equipment_snapshot(),"standing":game.components.standing(),
 		"player":[player.origin.x,player.origin.y,player.origin.z,player.basis.get_euler().y,game.camera.rotation.x],
 		"given":_given_rows()}

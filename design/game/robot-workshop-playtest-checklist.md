@@ -238,7 +238,7 @@ Load **Booster thrust frame** (`./play.command -- --stage=booster_frame`). The c
 |---|---|---|
 | ☐ As the stage loads | (new) Beside the service bed two lids in the floor slide apart and the engine cart comes up between them. | Do you see where the frame will be built before you take the crane? |
 | ☐ STEP 1 OF 3 · Joint flange | (new) Take the crane and lay the joint flange on the engine cart. | A round head goes down into the flange's opening and grips it from inside: can you see that it holds? |
-| ☐ STEP 2 OF 3 · Joint plugs | (new) Set the fuel plug in the small hole and snap the spring ring in over it. Screw the power plug into the other. | Does the spring ring look as if it snaps open in its groove? |
+| ☐ STEP 2 OF 3 · Joint plugs | (new) Set the fuel plug in the small hole and snap the spring ring in over it. Fit the power plug and drive both screws. | Does the spring ring look as if it snaps open in its groove? |
 | ☐ STEP 3 OF 3 · Air way | (new) Lay the round seal in its groove and stand the air way on it. | The frame is built upside down: is that clear by now, or does it puzzle you? |
 
 New names: “Joint flange”, “Thrust frame”, “Spring ring Ø80”, “Power plug”, “Round seal Ø552”, “Air way”, “engine cart”, “plate rack”. New manual row and prompt: “Raise the crane” after the flange. New errors: “Wait for the head” while the crane's head still goes down or grips, “Finish the axles” and “Finish the fuel plug” for the crane taken too early.

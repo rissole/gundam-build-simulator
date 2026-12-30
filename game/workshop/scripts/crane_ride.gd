@@ -491,8 +491,10 @@ func _build_ghost() -> void:
 	if key == ghost_key:return
 	ghost_key = key
 	for child in ghost.get_children():child.free()
-	var inverse := root.global_transform.affine_inverse()
+	# The spreader where it hangs over the platform, wherever either stands now (a save just loaded).
+	var hung := _deck_transform(Transform3D.IDENTITY).affine_inverse()*Transform3D(Basis.IDENTITY,crane.rig_bar.position)
 	for source in [root,crane.rig_bar]:
+		var inverse: Transform3D = (Transform3D.IDENTITY if source == root else hung)*source.global_transform.affine_inverse()
 		for mesh in source.find_children("*","MeshInstance3D",true,false):
 			if lamp_model.is_ancestor_of(mesh) or not mesh.is_visible_in_tree() or mesh.mesh == null:continue
 			var copy := MeshInstance3D.new();copy.mesh = mesh.mesh;copy.material_override = ghost_material
@@ -515,14 +517,12 @@ func controls() -> Array[Dictionary]:
 	result.append(crane.control_entry(magnets_cap,"ride:magnets","Magnets · "+("Release" if crane.attached_count() > 0 else "Engage"),SWITCH_RADIUS,{"point":magnets_cap.global_position,"allowed":[body]}))
 	return result
 
-## The ghost target while the rider drives (the Operate cap is cued before that).
+## The ghost target while the rider drives (the Operate cap is cued before that): with a load on, where
+## the load goes, else where the platform and the empty spreader do.
 func manual_target() -> Variant:
 	if not controls_ui.is_open:return null
-	var Marker = preload("res://scripts/manual_cue_marker.gd")
-	var box: Variant = Marker.bounds_of(ghost)
 	var load_box: Variant = load_ghost.bounds()
-	if box == null:return load_box
-	return box if load_box == null else box.merge(load_box)
+	return load_box if load_box != null else preload("res://scripts/manual_cue_marker.gd").bounds_of(ghost)
 
 ## Whether the player cannot walk onto the platform from where they stand: off
 ## it while it hangs above the floor, unless they are on a deck beside it. The

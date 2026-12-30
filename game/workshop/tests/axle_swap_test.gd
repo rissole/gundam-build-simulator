@@ -18,7 +18,7 @@ func run() -> void:
 	await frames(6)
 	expect(machine.finished(AXLE) and tracked() == [SECOND,0],"setup: the first axle, and the manual asks for the second: "+str(tracked()))
 	work_on(SECOND)
-	if await hung(SECOND):await swapped()
+	if await hung(SECOND) and await stocked():await swapped()
 	expect(game.model.integrity_errors().is_empty(),"every piece is in one place: "+str(game.model.integrity_errors()))
 	finish("AXLE_SWAP")
 
@@ -49,6 +49,20 @@ func comes_up() -> void:
 	await frames(560)
 	expect(bed.way == 1.0 and not bed.moving and is_zero_approx(bed.plate.position.y),"and it comes all the way up: %.2f"%bed.way)
 	expect(game.station_error("axle_1",AXLE).is_empty(),"the block takes an axle: "+game.station_error("axle_1",AXLE))
+
+func lit() -> bool:return game.manual_control_guidance.visible_controls == [game.assembly_node(SECOND)]
+
+## The page's first piece lies in a pocket already: with it picked its place is lit, with another pocket the finished axle.
+func stocked() -> bool:
+	await frames(6)
+	expect(lit(),"with empty pockets the finished axle is lit")
+	var key: String = game.runtime.definition(SECOND).manual[0].slots[0]
+	if not await taken(key):return false
+	await frames(6)
+	expect(game.selected_kind == "bp-204" and not lit(),"the key picked, the finished axle is dark: "+str(game.selected_kind))
+	driver.tap(KEY_0);await frames(6)
+	expect(str(game.selected_kind).is_empty() and game.model.pockets.has("bp-204") and lit(),"another pocket picked, it is lit again: "+str(game.selected_kind))
+	return true
 
 func swapped() -> void:
 	await frames(6)

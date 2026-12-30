@@ -1,7 +1,9 @@
 extends "res://tests/kit/crane_ride_check.gd"
 ## The joint flange by crane with the rider's own keys: from the top of the plate rack onto the engine
 ## cart, which stands beside the axle block by then. The head that comes with the hook goes down through
-## the flange's round opening and grips it there; on the cart two pins hold it.
+## the flange's round opening and grips it there; on the cart two pins hold it. On the way the rider puts it
+## back on the rack, straight and from aside, and saves with it half way up.
+const Roundtrip = preload("res://tests/kit/save_roundtrip.gd")
 const Refusal = preload("res://scripts/refusal.gd")
 const ENGINE := "booster_engine_1"
 const HIGH := 10.0
@@ -18,7 +20,7 @@ func run() -> void:
 		waits()
 		var seat: Vector3 = AssemblyRuntime.vec(crane.tasks.flange_1.receiver_pose.position)
 		var home: Vector3 = AssemblyRuntime.vec(crane.tasks.flange_1.source_pose.position)
-		if await ride_route("flange_1",NAN,Vector3.ZERO,HIGH,[Vector2(home.x,seat.z)] as Array[Vector2]):await laid(seat)
+		if await ride_route("flange_1",NAN,Vector3.ZERO,HIGH,[Vector2(home.x,seat.z)] as Array[Vector2],[] as Array[String],back_again.bind(home)):await laid(seat)
 	finish_as("FLANGE_RIDE")
 
 func tracked() -> Array:
@@ -31,6 +33,62 @@ func waits() -> void:
 	var lies: Transform3D = game.assembly_node(ENGINE).global_transform
 	expect(lies.is_equal_approx(preload("res://scripts/hangar_layout.gd").authored_pose(crane.tasks.flange_1.source_pose)),"upside down, as the crane takes it: "+str(lies))
 	expect(crane.markers.values().any(func(mark):return mark.visible),"it is lit there")
+
+## Straight over the rack, and a little aside, held C lays it back on its rests; from further off the rack's own
+## posts and rests stop it. Nothing it carries goes through them.
+func back_again(home: Vector3) -> bool:
+	var over: Vector3 = ride.load_frame.origin
+	leads_to(ride,"with it on the magnets ")
+	for aside in [Vector3.ZERO,Vector3(.25,0,.3)]:
+		if not await fly_to(over+aside,"over the rack, %s aside"%aside):return false
+		await board()
+		await hold_key(KEY_C,func():return on_rests(home),900)
+		expect(on_rests(home) and crane.attached_count() == 4 and rack.turned[0] == 0.0,"%s aside, held C lays it back on the rests: %s '%s' '%s'"%[aside,crane.load_pose().origin,ride.blocked_reason,crane.blocked_reason])
+		if not on_rests(home):return false
+		await half_way_up()
+		await hold_key(KEY_SPACE,func():return ride.phase == "fly",1500)
+		expect(ride.carrying(),"and it lifts off them again: "+ride.blocked_reason+crane.blocked_reason)
+		if not ride.carrying():return false
+	var off := over-Vector3(0,0,.8)
+	if not await fly_to(off,"over the rack's end"):return false
+	await board()
+	var before: Transform3D = ride.load_frame
+	await hold_key(KEY_C,func():return not ride.blocked_reason.is_empty(),900)
+	var low: float = ride.load_frame.origin.y
+	expect(ride.phase == "fly" and low > home.y and low < off.y-.2 and "plate rack" in ride.blocked_reason,"too far aside, the rack stops it above its posts: %.3f '%s'"%[low,ride.blocked_reason])
+	expect(crane._sweep(before,ride.load_frame).is_empty(),"and it has gone through nothing")
+	return await fly_to(off,"up off the rack") and await fly_to(over,"back over it")
+
+func on_rests(home: Vector3) -> bool:
+	return crane.station == "source" and not crane.raised and crane.motion.is_empty() and crane.load_pose().origin.distance_to(home) < .001
+
+## Space still held, a save has the rider on the deck where the load hangs, and the arrow goes where the load does.
+func half_way_up() -> void:
+	game.scripted_controls[KEY_SPACE] = true
+	await travel(60,func():return crane.motion == "up" and crane.progress > .5)
+	var path := "user://flange-ride-%d.json"%OS.get_process_id()
+	game.save.path = path
+	var stood: Vector3 = game.player.global_position-ride._deck_world()
+	var error: String = game.save.save_now()
+	game.scripted_controls[KEY_SPACE] = false
+	var loaded: Node = await Roundtrip.boot_isolated(self,path)
+	var there: Node3D = loaded.equipment.get_equipment("service_crane").ride
+	var stands: Vector3 = loaded.player.global_position-there._deck_world()
+	expect(error.is_empty() and loaded.restored_save and stands.distance_to(stood) < .1 and there.crane.attached_count() == 4,"loaded half way up, the rider is on the deck again: %s for %s %s"%[stands,stood,error])
+	there.controls_ui.open()
+	await frames(6)
+	leads_to(there,"after a load ")
+	loaded.get_parent().free()
+	preload("res://scripts/workshop_save.gd").delete(path)
+	await frames(2)
+
+## The arrow goes to the load's own ghost, and the platform's hangs together beside it.
+func leads_to(on: Node3D, when: String) -> void:
+	var target: Variant = on.manual_target()
+	var goal: Vector3 = on.target_load().origin
+	expect(target is AABB and (target as AABB).grow(.05).has_point(goal) and target.size.length() < 3.0,when+"the arrow goes to where the load goes: %s for %s"%[target,goal])
+	var box: Variant = preload("res://scripts/manual_cue_marker.gd").bounds_of(on.ghost)
+	expect(box is AABB and box.size.length() < 8.0,when+"the platform's ghost hangs together: "+str(box))
 
 ## No grip while the head still comes down; then the chucks spread.
 func engage(label: String) -> bool:

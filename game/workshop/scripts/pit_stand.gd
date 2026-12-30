@@ -8,6 +8,7 @@ const RigKit = preload("res://scripts/rig_kit.gd")
 const Hangar = preload("res://scripts/hangar_dressing.gd")
 const Names = preload("res://scripts/player_names.gd")
 const Layout = preload("res://scripts/hangar_layout.gd")
+const Sweep = preload("res://scripts/motion_sweep.gd")
 ## Seconds for the lids to slide under the floor, and for the plate to come up after them.
 const LIDS := 3.0
 const RISE := 5.0
@@ -102,13 +103,15 @@ func _pose() -> void:
 ## The player, or something on the lids or over them, up to the bed's own height.
 func _in_the_way() -> String:
 	var found := ""
+	var own: Array[RID] = []
+	Sweep.collect_rids(self,own)
 	for hole in data.holes:
 		var query := PhysicsShapeQueryParameters3D.new()
 		query.shape = BoxShape3D.new()
 		query.shape.size = Vector3(hole[1]-hole[0]+MARGIN*2,head,hole[3]-hole[2]+MARGIN*2)
 		query.transform.origin = Vector3((hole[0]+hole[1])/2,head/2+.02,(hole[2]+hole[3])/2)
 		query.collision_mask = PhysicsLayers.ALL
-		query.exclude = [plate.get_rid()]
+		query.exclude = own
 		for hit in get_world_3d().direct_space_state.intersect_shape(query,32):
 			if hit.collider == game.player:return Refusal.STEP_BACK
 			var named: String = Names.obstacle(game.model,hit.collider)
