@@ -24,7 +24,7 @@ All on the bench, motor end up until the nut goes on.
 | 12 Nose and seals | 10 | Seal | Squeezed ring, pressed bush and seals | It sits on the tube | The rod comes out through a black nose |
 | 13 Rod eye, and a first run | 3 | Run | M24, cross pin, [quarter turn](#the-eyes) for the ball | The thread | The rod runs out 0.29 and back; pull the plug half way and it stands still |
 
-**Second and third motor.** The first one teaches the order. For the others, block, stator, brake and nose can be made in any order, two at a time, and only the first needs the run at the end to go on.
+**Second and third motor.** Use one vise and one tray for one motor at a time. Follow the same page order or swap the bare block for a finished motor. Only the first motor needs the bench run.
 
 ## The eyes
 

@@ -9,6 +9,7 @@ import kit
 kit._turn()
 import bone
 import elbow
+import covers
 import finger
 import frame_fit
 import lines
@@ -168,7 +169,7 @@ def glove(gesture):
     for y in finger.ROW:
         short = abs(y)>.3
         angles = ((7,80,74) if short else (7,90,62)) if gesture=='bar' else (
-            (66,84,84) if gesture=='fist' else O)
+            finger.FIST if gesture=='fist' else O)
         out.extend(q for _,q in finger.body(finger.sub(short,y),angles))
     out.extend(q for _,q in thumb.body({'bar':thumb.GRIP,'fist':thumb.FIST,'flat':O}[gesture]))
     return out
@@ -206,17 +207,19 @@ def check_motion(body):
             bare = Tree(parts(bone.SUB)+parts(ring.SUB)+list(pauldron.motors((a-15,0,0))))
             assert not (hit:=contact(bare,body,T)),(a,hit)
     # Check both hand outlines against the body during wrist work.
+    skins = Tree(list(covers.moving(0))+list(covers.installed(20)))
     digits = Tree(glove('flat')+glove('fist'))
     for twist in range(-45,46,15):
         for flex in (-45,0,45):
             for side in (-45,0,45):
                 T = wrist.frame(kit._mm(wrist.spin(twist),wrist.bend(flex,side)))
+                assert not (hit:=contact(digits,skins,T)),(twist,flex,side,hit)
                 assert not (hit:=contact(digits,body,after(RAISE,T))),(twist,flex,side,hit)
     print('Straight arrival to working splay and 63 wrist poses.',flush=True)
     for i in range(7):
         a = 18.5+.25*i
         T = (kit.turned(O,Y,-a)[0],CENTRE)
-        cap = Tree(head(splay=a)+lines_fit.HEAD[:2])
+        cap = Tree(head(splay=a)+list(covers.installed(a))+lines_fit.HEAD[:2])
         assert not (hit:=contact(cap,body,T)),(a,hit)
         if i==0:
             hit = contact(cap,body,after(kit.turned(CENTRE,X,114),T))
@@ -224,7 +227,7 @@ def check_motion(body):
             print('Blocked at 18.5 out, 114 up:',hit,flush=True)
     rotor = {"teeth","wheel","toothbolts","rim0","sockets","rim1"}
     shoulder = Tree([q for q in head() if q.piece not in ring.P or q.piece.page not in rotor]
-                    +lines_fit.HEAD[:2])
+                    +list(covers.installed(20))+lines_fit.HEAD[:2])
     for lift in range(131):
         T = after(kit.turned(CENTRE,X,lift),RAISE)
         assert not (hit:=contact(cap,body,T)),(lift,hit)
@@ -246,7 +249,7 @@ def check_motion(body):
             assert not (hit:=contact(wheel,body,A)),(roll,lift,hit)
     for bend in range(0,141,5):
         T = elbow.pose(bend)
-        arm = Tree([q for q in elbow.moving(bend) if elbow.group(q)!=0]+ram.moving(bend))
+        arm = Tree([q for q in elbow.moving(bend) if elbow.group(q)!=0]+ram.moving(bend)+list(covers.moving(bend)))
         fore = Tree(payload+[q for q in plumbing(bend)
                              if q.key not in {p.key for p in lines_fit.HEAD}])
         if bend<=100:

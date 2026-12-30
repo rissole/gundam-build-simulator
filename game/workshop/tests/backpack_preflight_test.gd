@@ -37,9 +37,16 @@ func run() -> void:
 	expect(game.model.transfer_supported_assembly("chest","chest_store","crane_rigging").is_empty(),"stage chest through declared crane support")
 	expect(game.model.install_supported("pelvis","chest","chest","crane_rigging").ok,"stage actual chest on waist")
 	game.runtime.mount("pelvis","chest","chest");Staging.fill(game,"pelvis",game.runtime.definition("pelvis").milestones.chest_connected)
-	expect(game.model.transfer_supported_assembly("core","core_store","core_guide").is_empty(),"stage core on captured guide")
-	expect(game.model.install_supported("chest","core","core","core_guide").ok,"stage actual seated core behind the backpack")
-	game.runtime.mount("chest","core","core");game.refresh_assembly_collision("chest");game.refresh_assembly_collision("pelvis")
+	var build_core := preload("res://scripts/build_stages.gd").new(game)
+	var original: String = fixture.template
+	for chapter in ["core_shell","core_coils","core_door","core_heart","core_close"]:
+		var built: String = build_core.complete(chapter)
+		expect(built.is_empty(),chapter+" "+built)
+	expect(game.model.transfer_supported_assembly("power_core","core_saddles","core_guide").is_empty(),"stage core on captured guide")
+	expect(game.model.install_supported("chest","core","power_core","core_guide").ok,"stage actual seated core behind the backpack")
+	game.runtime.mount("chest","core","power_core")
+	fixture.template = original
+	fixture._pose();game.refresh_assembly_collision("chest");game.refresh_assembly_collision("pelvis")
 	await frames(3)
 	# The page opens the upper gantry before the pack crosses it.
 	var opened: String=preload("res://scripts/build_stages.gd").new(game).gantry_front("upper",true)

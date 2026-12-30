@@ -28,9 +28,19 @@ func run() -> void:
 	expect(game.manual_placement_guidance.placements().any(func(place):return place.get("pickup","") == PLUG),"its body is lit in its drawer")
 	if await from_drawer() and await filled_up() and await screwed_down() and await pressed():
 		expect(game.build_finished(PLUG) and tracked() == ["booster_engine_1",0],"the plug is finished and the manual goes on: "+str(tracked()))
+		await cart_up()
 		await kept("the finished plug",1.0)
 	expect(game.model.integrity_errors().is_empty(),"every piece is in one place: "+str(game.model.integrity_errors()))
 	finish("FUEL_PLUG")
+
+## Nothing but the finished plug brings the engine cart up, its own pads on it, and the crane may start.
+func cart_up() -> void:
+	var cart: Node3D = game.equipment.get_equipment("engine_cart")
+	expect(cart.needed() and cart.way < .2 and cart.start_error() != "","the engine cart is on its way: %.2f '%s'"%[cart.way,cart.start_error()])
+	for i in 60:
+		if cart.way == 1.0:break
+		await frames(10)
+	expect(cart.way == 1.0 and cart.blocked_reason.is_empty() and cart.start_error().is_empty(),"it comes all the way up: %.3f '%s' '%s'"%[cart.way,cart.blocked_reason,cart.start_error()])
 
 func from_drawer() -> bool:
 	var drawer: Node3D = game.components.drawer_of(PLUG)

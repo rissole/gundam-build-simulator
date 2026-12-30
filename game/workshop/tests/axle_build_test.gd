@@ -31,6 +31,23 @@ func run() -> void:
 
 func turned(_title: String) -> bool:return false
 
+## Facing the block from the north the key's place is hidden: spot by spot the arrow leads round to where a click fits it.
+func round_to(sid: String) -> bool:
+	var cue: Node = game.manual_placement_guidance
+	var point: Vector3 = game.components.slot_point(AXLE,sid)
+	for from in [Vector3(-1.2,.025,19.95),Vector3(-1.2,.025,20.1),Vector3(-.9,.025,19.95)]:
+		await driver.stage_aim("north of the block",point,from)
+		await frames(90)
+		expect(not game.targeting.press_error().is_empty() and not cue.floor_way.way.is_empty(),"from %s it is hidden, and the arrow leads round: '%s'"%[from,shown().replace("\n"," | ")])
+		var hops := 0
+		while hops < 6 and not cue.floor_way.way.is_empty():
+			var spot: Vector3 = cue.floor_way.way[cue.floor_way._at]
+			expect(await driver.walk(spot,400,.12),"they can walk to %s"%spot)
+			driver.look(point);await frames(40)
+			hops += 1
+		expect(target().get("sid","") == sid and game.targeting.press_error().is_empty(),"and after %d steps, at %s, a click would fit it: '%s'"%[hops,game.player.global_position,shown().replace("\n"," | ")])
+	return true
+
 ## How far a piece stands off its seat, up along the axle.
 func off(sid: String) -> float:
 	return game.runtime.local_slot_pose(AXLE,sid,false).origin.x-(machine._mesh(AXLE,sid) as Node3D).transform.origin.x
@@ -42,7 +59,7 @@ func stood() -> bool:
 
 func plated() -> bool:
 	for sid in game.runtime.definition(AXLE).manual[0].slots:
-		if not await taken(sid) or (await fitted([sid],"Stub axle")).is_empty():return false
+		if not await taken(sid) or game.model.slot_definition(AXLE,sid).accepts == "bp-204" and not await round_to(sid) or (await fitted([sid],"Stub axle")).is_empty():return false
 	await frames(4)
 	expect(page_done(AXLE,0) and absf(off(spec.plate)-machine.PROUD) < .0002,"the side plate is on, a little up the cone: %.4f"%off(spec.plate))
 	return page_done(AXLE,0)

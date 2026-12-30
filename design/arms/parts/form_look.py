@@ -21,7 +21,8 @@ from PIL import Image, ImageDraw, ImageFilter
 import ar1_guides as guide
 
 PAINT = {"ivory": (214, 205, 192), "ochre": (214, 137, 30), "dark": (74, 76, 78), "frame": (96, 98, 100), "steel": (150, 155, 160), "rubber": (52, 53, 55), "brass": (150, 120, 70), "yellow": (214, 160, 30)}
-FINISH = {"K.Ivory": "ivory", "K.Ochre": "ochre", "K.Frame": "dark", "K.Dark": "dark", "K.Rubber": "rubber", "K.Steel": "steel"}
+PAINT.update(chrome=(214,219,222), red=(190,50,34))
+FINISH = {"K.Chrome":"chrome", "Steel":"steel", "K.Red":"red", "K.Ivory": "ivory", "K.Ochre": "ochre", "K.Frame": "dark", "K.Dark": "dark", "K.Rubber": "rubber", "K.Steel": "steel"}
 LINES = {1: (215, 25, 25), 2: (20, 90, 225), 3: (0, 140, 60), 4: (150, 40, 190), 5: (110, 110, 110)}
 
 
@@ -58,20 +59,32 @@ def glb(path):
             yield node["name"], FINISH.get(j["materials"][prim["material"]]["name"], "dark"), [[P[I[k]], P[I[k+1]], P[I[k+2]]] for k in range(0, len(I), 3)]
 
 
-def arm(models=(), bend=0):
+def arm(models=(), bend=0, hand=None):
     """Every piece at rest with a fist: (outline group, piece index, colour, polygons in arm axes, a test for its holes)."""
     import elbow, kit, lines_fit, ram, shells, whole_fit
+    import covers
     done, pieces = {}, []
     for f in models:
         for name, mat, faces in glb(f):
             if not 541 <= number(name) <= 619: done.setdefault(name.split("__")[0], []).append((mat, faces))     # models of digits are stretched flat, not in a fist
-    fore = whole_fit.lower(True)+whole_fit.glove("fist"); still = whole_fit.head(splay=18.5)+shells.upper()+lines_fit.HEAD[:2]
+    fore = whole_fit.lower(True)+([] if hand else whole_fit.glove("fist")); still = whole_fit.head(splay=18.5)+shells.upper()+lines_fit.HEAD[:2]
+    if hand:
+        assert not bend, "The installed hand comparison uses the straight arm"
+        from elbow_covers import socket
+        still += list(socket())
+        with open(hand) as stream:
+            for line in stream:
+                material, points, faces = json.loads(line)
+                colour = PAINT[FINISH.get(material,'dark')]
+                pieces.append((5,len(pieces),colour,[[points[i] for i in f] for f in faces],None))
+    still += list(covers.installed(18.5))+list(covers.moving(bend))
     T = elbow.pose(bend); have = {number(pn) for pn in done}
     moves = [(q, None) for q in still+elbow.moving(bend)+ram.moving(bend)]+[(q, T) for q in fore]
     for q, move in moves:
         if number(q.piece.pn) in have and q.piece.pn.startswith("AR-"): continue
         if move and bend: q = q.moved(move)
-        pieces.append((group(number(q.piece.pn)), len(pieces), PAINT.get(q.piece.mat, PAINT["dark"]), [f[0] for f in q.faces()], holes(q)))
+        paint = {134:'chrome',147:'chrome',672:'dark'}.get(number(q.key),q.piece.mat)
+        pieces.append((group(number(q.piece.pn)),len(pieces),PAINT.get(paint,PAINT["dark"]),[f[0] for f in q.faces()],holes(q)))
     for pn, meshes in done.items():
         n = number(pn); turned = bend and n >= 331 and not 671 <= n <= 724
         for mat, faces in meshes:

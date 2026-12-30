@@ -24,8 +24,12 @@ func approach(machine: Node, action: String, label: String) -> bool:
 	return aimed
 
 func exchange(interrupt: bool) -> void:
+	await fit_inserts(interrupt,5)
+	expect(mast.swap==5 and not mast.guide.goal.visible and not mast.guide.lit.is_empty() and mast.guide.active==mast.kit.parts.chain.grip,"all three inserts")
+
+func fit_inserts(interrupt: bool, amount: int) -> void:
 	await walk_to(18.65,.22)
-	for i in 5:
+	for i in amount:
 		cued(mast.guide.pieces[i],"insert"+str(i)+"false")
 		if i<2:await walk_to(18.65,-2.0 if i==0 else -1.05)
 		else:await walk_to(18.65,-3.15)
@@ -47,4 +51,3 @@ func exchange(interrupt: bool) -> void:
 		if i==0:await walk_to(18.65,-3.15)
 		if interrupt and i==1:await reload_mast("trestles out")
 		if interrupt and i==2:await reload_mast("V only")
-	expect(mast.swap==5 and not mast.guide.goal.visible and not mast.guide.lit.is_empty() and mast.guide.active==mast.kit.parts.chain.grip,"all three inserts")
