@@ -32,6 +32,15 @@ func walk(stage: String, from: int = 1, to: int = 9999, row: int = 9999, first_r
 	if stage=="chest_dock_cage" and from>1 and from<=to and _number(current())==1:
 		var error: String=stages.supply_cage(from-1)
 		if not error.is_empty():faults.append(error);return
+		# First cradle released, rods seated or first six bumpers pressed.
+		# Hanging is different: its prefix must leave the crane attached.
+		if first_row>0 and from in [2,4,8]:
+			var step: Dictionary=_steps()[from-1]
+			var prefix: Array=[]
+			for obj in step.definition.objectives.slice(0,first_row):
+				prefix.append_array(obj.get("slots",[]))
+			if from==2:prefix.push_front(step.definition.slots[0])
+			if not prefix.is_empty():stages._fill(step.owner,prefix)
 		await _ticks(3)
 		sync()
 	if stage=="chest_dock_cables" and from>1 and from<=to and _number(current())==1:
