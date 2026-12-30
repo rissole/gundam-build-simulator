@@ -240,6 +240,9 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,model.milestone("chest_base",BASE_BUILT[stage]),"Finish the chest's top frame.")
 			_need(errors,_equipment("chest_lift").manual_state().get("lowered",false),"Lower the chest lift.")
 
+		"chest_bearing":
+			_location(errors,"chest_turn","support:turn_stand")
+			_need(errors,model.milestone("chest_turn","cup_set"),"Fasten the cup")
 		"chest_cup":
 			_need(errors,model.assemblies.chest_neck.parent=="chest_base","Fit the neck")
 			_location(errors,"chest_turn","support:turn_stand")
@@ -418,6 +421,7 @@ func complete(stage: String) -> String:
 		"chest_hub_motor":return _shoulder_motor()
 		"chest_turn":return _shoulder_joint()
 		"chest_cup":return _finish_cup()
+		"chest_bearing":return _bearing()
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()
 		"core_door":return finish_door()
@@ -1069,6 +1073,16 @@ func _finish_cup() -> String:
 	game.refresh_assembly_collision("chest_turn")
 	_fill("chest_turn",game.runtime.definition("chest_turn").manual[24].slots)
 	return "" if game.model.milestone("chest_turn","cup_set") else "Fasten the cup"
+
+func _bearing() -> String:
+	var stand := _equipment("socket_fork")
+	for page in game.runtime.definition("chest_turn").manual.slice(25,30):
+		for row in page.objectives:
+			if row.op=="operate":
+				_observe(stand,row.command)
+				stand.work("chest_turn",row.command)
+			else:_fill("chest_turn",row.slots)
+	return "" if stand._done("bleed") else "Turn the bleed screw"
 
 func _shoulder_joint() -> String:
 	var id := "chest_turn"

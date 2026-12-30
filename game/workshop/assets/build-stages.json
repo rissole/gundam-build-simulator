@@ -248,6 +248,13 @@
       "you_do": "Build the cup on the trestles and bolt it to the shoulder joint."
     },
     {
+      "id": "chest_bearing",
+      "title": "Shoulder bearing",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Turn the cup over, fit the bronze liners and grease the bearing."
+    },
+    {
       "id": "core_shell",
       "title": "Power core shell",
       "group": "torso",

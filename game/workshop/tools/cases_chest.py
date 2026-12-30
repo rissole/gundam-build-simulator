@@ -3,6 +3,7 @@ ROUTINE = (
     'chest_spring_input_test',
     'chest_ports_input_test',
     'chest_pump_input_test',
+    'chest_bleed_input_test',
     'chest_cup_box_input_test',
     'chest_cup_bolts_input_test',
     'chest_cup_cable_input_test',
@@ -133,6 +134,7 @@ STAGED = {
     'chest_spring_input_test': 'chest_bearing',
     'chest_ports_input_test': 'chest_bearing',
     'chest_pump_input_test': 'chest_bearing',
+    'chest_bleed_input_test': 'chest_bearing',
     'chest_cup_box_input_test': 'chest_cup',
     'chest_cup_bolts_input_test': 'chest_cup',
     'chest_cup_cable_input_test': 'chest_cup',
@@ -264,6 +266,7 @@ STAGED_FRAME = {
 CUE_WALKS = {
     'cue_chest_neck_walls_1': 'chest_neck_walls:1:9999',
     'cue_chest_neck_on_1': 'chest_neck_on:1:9999',
+    'cue_chest_bearing': 'chest_bearing:1:9999',
     'cue_chest_cup': 'chest_cup:1:6',
     'cue_chest_cup_later': 'chest_cup:7:9999',
     'cue_chest_hub_motor_end': 'chest_hub_motor:6:9999',

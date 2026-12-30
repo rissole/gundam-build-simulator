@@ -9,9 +9,10 @@ GOALS = {
     "liners": "Turn the cup mouth up. Press in the crown button and lay in the four liners.",
     "ports": "Screw in the holder, nipple and sensor. Turn the lock nut.",
     "pump": "Pump grease to the open port.",
+    "bleed": "Fit the seal and turn the bleed screw to close the port.",
 }
 FIRST = {"liners": "mouth_up"}
-LAST = {"pump": "prime", "ports": "lock_sensor", }
+LAST = {"bleed": "bleed", "pump": "prime", "ports": "lock_sensor", }
 
 
 def on_stand(chest, joint, steps):
@@ -41,12 +42,14 @@ def on_stand(chest, joint, steps):
             lot = list(group)
             for uid in lot:
                 slot = dict(accepts=kind, label=chest["parts"][kind]["title"], pose_source=uid,
-                            requires=before, fitting_only=True, collision_shapes=[])
+                            requires=before, fitting_only=True, collision_shapes=[],
+                            requires_state=dict(machine="cup_tools", state=dict(closed=True)),
+                            state_refusal="Tighten the rim screws")
                 way = chest["ways"][before[0] if kind == "n-10" else uid][-1]
                 slot["way"] = way
-                if name == "ports":
+                if name in ("ports", "bleed"):
                     slot["target_offset"] = [round(.38*v, 6) for v in way]
-                if kind == "n-10":
+                if kind in ("n-10", "h-10050"):
                     mechanism["moving"].append(uid)
                 if name == "snap":
                     # Grasp the near edge of the split ring, clear of the empty bore.
