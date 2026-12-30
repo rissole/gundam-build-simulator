@@ -1,7 +1,7 @@
 """Where the chest's largest pieces and its build trestles stand on the open floor.
 
 Four low racks, bolted into one L in the assembly stores' west half, hold what the plan leaves out of aisle 6 (`floor` in
-chest-parts.json: 27 numbers, 39 pieces; W8-handoff.md has the reasons). A crane or hoist piece lies
+chest-parts.json: 29 numbers, 45 pieces; W8-handoff.md has the reasons, CP6-handoff.md those of the band floors and lifting posts). A crane or hoist piece lies
 or stands the way it is lifted, one level, open above; what hands and the trolley take stands on edge
 in slots. `author_workshop_blockout.py` writes `rows()` into the layout, `scripts/chest_racks.gd`
 draws the steel from it and puts the stock on it.
@@ -31,11 +31,10 @@ RACKS = {
     "chest_rack_b1": [23.93, 26.82, 10.05, 11.50],
     "chest_rack_b2": [26.84, 30.27, 10.05, 11.65],
     "chest_rack_c": [30.29, 33.17, 10.05, 11.65],
-    "chest_rack_c2": [23.62, 29.97, 5.18, 6.18],
     "chest_rack_c1": [26.95, 33.17, 4.18, 5.16],
     "chest_rack_a": [-11.65, -4.20, 33.19, 34.18],
 }
-TURN = {"chest_rack_c2": -90, "chest_rack_c1": -90, "chest_rack_a": 0, "chest_rack_b1": -90, "chest_rack_b2": -90, "chest_rack_c": -90}
+TURN = {"chest_rack_c1": -90, "chest_rack_a": 0, "chest_rack_b1": -90, "chest_rack_b2": -90, "chest_rack_c": -90}
 # Racks of two lines: the rail between them, which the tall pieces stand against.
 RAILS = {"chest_rack_a": 33.685, "chest_rack_c": 10.465}
 LEAN = .05         # a tall piece's face from the middle of its rail
@@ -45,13 +44,17 @@ JOINS = {
          "chest_rack_b1": [[26.83, 10.13, 10.17], [26.83, 10.81, 10.86]],
          "chest_rack_b2": [[30.28, 10.13, 10.17], [30.28, 11.57, 11.53]],
          "chest_rack_c": [[33.18, 10.13, 10.17], [33.18, 10.505, 10.545], [33.18, 11.57, 11.53]]}
+FLOORS_AT = -11.6  # the band floors lie in the corner west of it, open above
+# Behind the floors the lifting posts stand, each on its shoulder between two bearers, its stem hanging down between
+# them; so far apart that no bearer meets one of the floors'.
+POSTS_AT, POSTS_LINE, STEM = [-11.5, -11.16, -10.845, -10.53], 33.55, .20
 A_FRONT = -10.0    # row A's front line begins beside rack C, whose end stands against the row
 FRONT_LINE = [("CH-221", LIES), ("CH-227", AS_BUILT), ("CH-211", AS_BUILT)]
 # The spine first, west of the backpack's stand: its rider hangs over the walkway south of the row.
 BACK_LINE = ["CH-131", "CH-132", "CH-205-L", "CH-205-R", "CH-206-L", "CH-206-R", "CH-356", "CH-202"]
 # A module, or its rider, taken low and straight off its stand crosses these: nothing stands higher there.
 LOW_RIDES = [((-7.86, -4.20, 33.19, 34.18), 1.04)]
-PAIRS = {"CH-107"}   # one on top of the other
+PAIRS = {"CH-107", "CH-244"}   # one on top of the other
 # One behind the other on long bearers, so nothing lies between them on the crane's way up. The second
 # (`about`) lies half a turn round, as it goes on the chest lift.
 BESIDE = {"CH-101", "CH-102"}
@@ -65,7 +68,7 @@ TOE = .06          # the front one's face behind the rack's edge
 TRIPS = {"CH-101": ["side_beam_1", "side_beam_2"], "CH-102": ["cross_beam_1", "cross_beam_2"],
          "CH-131": ["spine_block_1", "spine_block_2", "spine_block_3", "spine_block_4"], "CH-132": ["spine_head_1", "spine_head_2"], "CH-127": ["front_floor"],
          "CH-202": ["header_1", "header_2"], "CH-205-R": ["rear_fork_1"], "CH-205-L": ["rear_fork_2"], "CH-211": ["spine_foot"],
-         "CH-221": ["beam_channel"], "CH-206-R": ["front_rib_1"], "CH-206-L": ["front_rib_2"]}
+         "CH-221": ["beam_channel"], "CH-244": ["band_floor_1", "band_floor_2"], "CH-241-R": ["band_rack_r"], "CH-241-L": ["band_rack_l"], "CH-206-R": ["front_rib_1"], "CH-206-L": ["front_rib_2"], "CH-261": ["post_1", "post_2", "post_3", "post_4"]}
 LEANS = {"CH-205-L": .72, "CH-205-R": .72, "CH-206-L": .72, "CH-206-R": .72, "CH-231": 1.30}  # the rail's height over the bed
 HOIST_BAY = (23.93, 25.32)
 UPPER = 1.38       # the bottom plate's underside: a sling and a lift clear over the feet below it
@@ -150,8 +153,12 @@ def row(rack, numbers, at, back, **extra):
     return out
 
 
+def posts():
+    return place("CH-261", "chest_rack_a", "front", [[x, BED-STEM, POSTS_LINE] for x in POSTS_AT], AS_BUILT, "bearers", bearers=[-.06, .06], hangs=STEM, aside=-.25)
+
+
 def row_a():
-    return row("chest_rack_a", FRONT_LINE, A_FRONT, False)+row("chest_rack_a", [(n, AS_BUILT) for n in BACK_LINE], RACKS["chest_rack_a"][0]+.03, True)
+    return row("chest_rack_a", [("CH-244", ALONG)], FLOORS_AT, False)+[posts()]+row("chest_rack_a", FRONT_LINE, A_FRONT, False)+row("chest_rack_a", [(n, AS_BUILT) for n in BACK_LINE], RACKS["chest_rack_a"][0]+.03, True)
 
 
 def rack_c():
@@ -256,29 +263,8 @@ def shoulder_row():
     return out
 
 
-def socket_row():
-    """The west face behind C1. Rotate the pitched cups back to level.
-    Use the extent of the turned vertices, since turning the box around
-    a curved petal would leave it floating over its pads.
-    """
-    result = []
-    x = 23.64
-    for number, turn, size, spacing, pad in [
-            ("CH-811", [0, 0, -15], [.930, .141, .930], .96, .30),
-            ("CH-805", [0, 0, 90], [.570, .140, .550], .60, .17),
-            ("CH-812", [0, 0, -15], [.364, .370, .604], .395, .113),
-            ("CH-813", [0, 90, -15], [.364, .370, .604], .395, .113)]:
-        count = parts()[number]["count"]
-        stock = [[x + (i + .5)*spacing, BED, 6.15-size[2]/2] for i in range(count)]
-        row = place(number, "chest_rack_c2", "back", stock, turn, "bearers", bearers=[-pad, pad])
-        row.update(size=size, mesh_bounds=True)
-        result.append(row)
-        x += count*spacing
-    return result
-
-
 def rows():
-    places = row_a() + rack_b1() + rack_b2() + rack_c() + shoulder_row() + socket_row()
+    places = row_a() + rack_b1() + rack_b2() + rack_c() + shoulder_row()
     assert sorted(p["number"] for p in places) == sorted(parts()), "every number once"
     for a in places:   # nothing overlaps, and all of it is over its rack
         for at in a["stock"]:

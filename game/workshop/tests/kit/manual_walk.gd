@@ -237,7 +237,9 @@ func _make_room(at: Dictionary) -> String:
 		var lit: Array=place.pickup_sources()
 		if lit.is_empty():lit=place.placements()
 		var wanted: Array=place.objective_slots(at.step).map(func(sid):return game.model.slot_definition(owner,sid).get("assembly",""))
-		lit=lit.filter(func(found):return found.has("pickup") and found.pickup!=owner and game.model.assemblies[found.pickup].definition not in wanted)
+		# A needed child may itself be occupying the long hold's stand.
+		var waiting: bool = game.model.assemblies[owner].location=="loose"
+		lit=lit.filter(func(found):return found.has("pickup") and found.pickup!=owner and (waiting or game.model.assemblies[found.pickup].definition not in wanted))
 		if lit.is_empty():return ""
 		var other: String=lit[0].pickup
 		var blocked: String=game.equipment.busy_reason("build:"+other)
@@ -332,19 +334,31 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 			if command=="invert":m._invert(owner)
 			else:m.turn(owner,command,1.0)
 			return ""
-		"mount_latch","hub_drive","socket_fork","eye_drive","range_drive","finger_drive":
+		"core_clamps":
+			m.swing = 0 if command=="press" else 1
+			m.lift = m.swing
+			if command=="press":m.press_lid()
+			m._pose()
+			return ""
+		"core_controls":
+			m.finish(owner+":"+objective.completed_by.turned)
+			return ""
+		"hub_drive","socket_fork","mount_latch","eye_drive","range_drive","finger_drive":
 			if command=="shelve":
 				var error := _sent_home(owner)
 				if not error.is_empty():return error
 				if not m.stored():return "The build missed its shelf"
 			m.work(owner,command)
 			return ""
-		"chamber_frames":
+		"chamber_frames","engine_head":
 			if command in ["away","clear"]:return await _held(stages._equipment("service_crane"),KEY_SPACE,func():return m.manual_proves({"owner":owner,"turned":command}))
 			return await _turned_over(m)
 		"chamber_valve":
 			m.turn(owner,1.0)
 			m.physics(0.0)
+			return ""
+		"fuel_plug","axle_nut":
+			m.work(owner,command)
 			return ""
 		"chamber_build":
 			m.turn(owner,1.0)
@@ -358,10 +372,21 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 			m._turn_to(owner,TAU if m.MOVES[command].to>0 else 0.0)
 			return ""
 		"coil_winder":
+			if owner=="power_core":
+				for plug in m.locked:
+					if (plug=="core_cap")== (command=="lock_cap"):m.seat_locks(plug,1.0)
+				return ""
 			if command=="wind_outer":Staging.fill(game,owner,objective.slots)
 			if command.begins_with("wind_"):m._set_turns(owner,command.trim_prefix("wind_"),m.TURNS)
 			else:
 				for lock in m.locked.get(owner,[]):m._set_lock(owner,lock.name,1.0)
+			return ""
+		"thread_wind":
+			for key in m.manual_effect(objective).keys().map(func(state):return str(state).trim_prefix("wound:")):
+				var error: String=game.equipment.control_error(m,"wind:"+key)
+				if not error.is_empty():return error
+				m.supplied(m.places[key].owner,m.places[key].sid)
+			game.model.changed.emit()
 			return ""
 		"line_couplings":
 			# An end at a time: the ones still to join stay lit.

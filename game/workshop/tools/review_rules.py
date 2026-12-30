@@ -194,10 +194,12 @@ def compose(source: Source) -> Content:
     apply_definitions(data, pumps, problems)
     chamber = source.json("assets/boosters/chamber.json") or {}
     apply_definitions(data, chamber, problems)
+    thrust = source.json("assets/boosters/thrust.json") or {}
+    apply_definitions(data, thrust, problems)
     foot = source.json("assets/foot-build-content.json")
-    builds = config["builds"] + extension.get("builds", []) + hip.get("builds", []) + knee.get("builds", []) + room.get("builds", []) + core.get("builds", []) + engine.get("builds", []) + fit.get("builds", []) + bands.get("builds", []) + pumps.get("builds", []) + chamber.get("builds", []) + chest.get("builds", []) + eye.get("builds", []) + finger.get("builds", [])
+    builds = config["builds"] + extension.get("builds", []) + hip.get("builds", []) + knee.get("builds", []) + room.get("builds", []) + core.get("builds", []) + engine.get("builds", []) + fit.get("builds", []) + bands.get("builds", []) + pumps.get("builds", []) + chamber.get("builds", []) + thrust.get("builds", []) + chest.get("builds", []) + eye.get("builds", []) + finger.get("builds", [])
     builds = [b for b in builds if b["id"] not in foot.get("remove_builds", [])] + foot.get("builds", [])
-    parents = [config["parent"]] + extension["parents"] + room.get("parents", []) + hip.get("parents", []) + chest.get("parents", []) + chamber.get("parents", [])
+    parents = [config["parent"]] + extension["parents"] + room.get("parents", []) + hip.get("parents", []) + chest.get("parents", []) + chamber.get("parents", []) + thrust.get("parents", [])
     instances = {record["id"]: record["definition"] for record in parents + builds}
     chapters = (source.json("assets/manual-chapters.json") or {}).get("chapters", [])
     stages = source.json("assets/build-stages.json")
@@ -467,7 +469,7 @@ stow swap swing switch take tap tighten tilt tip try turn twist unbolt unclamp u
 walk watch wear wire work
 apply cap clip couple dismount empty fill hinge jog land mark mind nest unclip unfasten unscrew refit retighten route teleport
 screw sleeve snap thread tie transfer unplug unstack wind
-complete isolate join reacquire reattach recover retain suspend
+complete crimp isolate join reacquire reattach recover retain suspend
 """.split())
 # Words after "this" that are not the noun it should name.
 NOT_NOUNS = set("""

@@ -49,6 +49,7 @@ func latch_control() -> Dictionary:
 		game.hud.toast(error)
 		return {}
 	var latched := {"node":game.target.node,"handler":handler,"controller":game.target.get("controller"),"action":game.target.get("action","")}
+	if game.target.get("stands",false):latched.stands = true
 	if game.target.has("kit"):latched.merge({"kit":game.target.kit,"kit_id":game.target.kit_id,"stands":game.target.get("stands",false)})
 	return latched
 
@@ -77,6 +78,8 @@ func update_target() -> void:
 			# held at mid-length) is aimed at its middle, where its ghost was.
 			var centred: bool = location=="loose" or (game.has_method("station_hold") and game.station_hold(id)!=Transform3D.IDENTITY)
 			var point: Vector3 = body.global_transform*SolidHandling.bounds(body).get_center() if centred else body.global_position
+			if location=="loose" and point.y>1.8 and id.begins_with("core_") and preload("res://scripts/waiting_rack.gd").holds(game,id):
+				point.x = (body.global_transform*SolidHandling.bounds(body)).end.x-.003
 			# In its own place in the parts hall it is aimed at like the stock beside it.
 			var shelf: Node3D = game.components.shelf_of(id)
 			if shelf != null:
@@ -599,6 +602,16 @@ func can_see(point: Vector3, allowed: Array = [], allow_body_hit: bool = false, 
 	if allow_body_hit:
 		for receiver in allowed:
 			if not is_instance_valid(receiver):continue
+			if receiver is MeshInstance3D and receiver.has_meta("sight_build"):
+				# Substitute the visible surfaces for this compound collider only.
+				# The grip itself must be the first surface on the robot.
+				var root: Node3D = game.runtime.node(game.model.top_level(receiver.get_meta("sight_build")))
+				var direction := eye.direction_to(point)
+				var grip: float = pickup_surfaces.mesh_hit(receiver.mesh,receiver.global_transform,eye,direction)
+				if grip>eye.distance_to(point)+.002:return false
+				if not pickup_surfaces.ray_hit(root,eye,direction,grip-.002).is_empty():return false
+				excluded.append(root.get_rid())
+				continue
 			if receiver is CollisionObject3D:excluded.append(receiver.get_rid())
 			for body in game.bodies.values():
 				if receiver.is_ancestor_of(body):excluded.append(body.get_rid())
@@ -881,19 +894,22 @@ func crouch_first(words: String) -> String:
 	var eye: Vector3 = game.camera.global_position+Vector3.UP*rise
 	if (rise <= 0 if low else rise >= 0) or eye.distance_to(game.target.point) > game.REACH:return words
 	if low and not Controller.room_to_stand(game):return words
-	# C lowers the rider on ropes and driven platforms.
-	var rope = game.equipment.get_equipment("rope_access")
-	if rope != null and rope.attached():return words
-	var crane = game.equipment.get_equipment("service_crane")
-	if crane != null and crane.ride != null and crane.ride.rider() != null:return words
-	var platform = game.equipment.get_equipment("mobile_platform")
-	if platform != null and platform.rider() != null:return words
+	if not on_foot():return words
 	var receivers := target_receivers()
 	var through := target_allows_body_hit()
 	var depth := target_sight_depth()
 	if not can_see(game.target.point,receivers,through,depth,eye):return words
 	if _pace_shows(game.target.point,receivers,through,depth):return words
 	return Refusal.STAND_UP if low else Refusal.CROUCH
+
+## Whether the player goes where their feet take them: C lowers them on ropes and driven platforms.
+func on_foot() -> bool:
+	var rope = game.equipment.get_equipment("rope_access")
+	if rope != null and rope.attached():return false
+	var crane = game.equipment.get_equipment("service_crane")
+	if crane != null and crane.ride != null and crane.ride.rider() != null:return false
+	var platform = game.equipment.get_equipment("mobile_platform")
+	return platform == null or platform.rider() == null
 
 ## Try just inside the reach they have now first, so a short step up to a lip counts.
 ## If the sight line is blocked, try a pace forward and a small move either way.

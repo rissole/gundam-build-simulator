@@ -41,6 +41,12 @@ func select(key: String, loaded: bool=true) -> void:
 	crane.station="source";crane.raised=true;crane.motion="go:receiver";crane.moving=true;crane.progress=0;crane.travel_from=null
 
 func source_bounds(uid: String) -> AABB:
+	if uid in ["core","power_core"]:
+		var core := preload("res://scripts/core_parts.gd")
+		var bounds := AABB()
+		for id in core.data().sources:
+			bounds = bounds.merge(core.seat(id)*core.mesh(id).get_aabb())
+		return bounds
 	var first=true;var result: AABB
 	for id in game.runtime.definition(uid).context_sources:
 		var source: Dictionary=content.sources[id]
@@ -90,7 +96,7 @@ func geometry() -> void:
 		expect(rig_clear,key+" every spreader, connector and cable segment clears rear walkway/booms")
 	# No robot delivery, nor a trip from the stands behind the gantry, takes its
 	# load over people on the high walks or through the left lift.
-	for key in ["core_store","backpack_store","head_baseplate_to_fixture","head_left_to_fixture","head_right_to_fixture","head_top_to_fixture","head_crown_to_fixture"]+DELIVERIES:
+	for key in ["backpack_store","head_baseplate_to_fixture","head_left_to_fixture","head_right_to_fixture","head_top_to_fixture","head_crown_to_fixture"]+DELIVERIES:
 		select(key)
 		var hit: Array[String]=through_walks(key)
 		expect(hit.is_empty(),key+" goes round the high walks and the left lift: "+", ".join(hit))
@@ -179,7 +185,7 @@ func interlocks() -> void:
 		expect(access.front_closed("upper"),"player Close succeeds after crane clears the band")
 
 func empty_journeys() -> void:
-	for key in ["core_store","backpack_store","head_crown","left_arm","core","backpack"]:
+	for key in ["backpack_store","head_crown","left_arm","core","backpack"]:
 		select(key,false)
 		var pickup=crane._station_beam("source",true)
 		var receiver=crane._station_beam("receiver",true)

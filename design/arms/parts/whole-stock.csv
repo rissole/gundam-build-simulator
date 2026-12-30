@@ -45,15 +45,16 @@ AR-143,Rod bush,3,pocket,bronze,part,,53x53x22,0.4234,motor100.12*1 motor180.12*
 AR-144,Rod seal,3,pocket,rubber,part,,58x58x6,0.0222,motor100.12*1 motor180.12*1 motor260.12*1
 AR-145,Dust ring,3,pocket,felt in a brass rim,part,,58x58x6,0.0064,motor100.12*1 motor180.12*1 motor260.12*1
 AR-146,Rod eye,3,hand,"steel, forged",part,,133x90x36,1.1910,motor100.13*1 motor180.13*1 motor260.13*1
+AR-147,Guide sleeves,3,hand,chrome faced lined plastic,part,,165x158x158,2.3058,covers.5*3
 AR-151,Neck plate,1,two-hand,steel,part,,300x300x25,7.2247,bone.1*1
 AR-152,Neck,1,crane,"steel, turned from one bar",part,,779x254x254,122.8305,bone.1*1
-AR-153,Rear plate,1,crane,steel,part,,1100x300x16,38.5070,bone.2*1
+AR-153,Rear plate,1,two-hand,steel,part,,1100x300x16,38.5070,bone.2*1
 AR-154,Rib,3,two-hand,steel,part,,300x300x16,19.6560,bone.2*3
 AR-155,Foot rib,1,two-hand,steel,part,,300x300x35,15.3153,bone.2*1
-AR-156,Inner side plate,1,crane,steel,part,,1100x284x20,44.9169,bone.3*1
-AR-157,Outer side plate,1,crane,steel,part,,1100x284x20,45.8103,bone.3*1
-AR-158,Front plate,1,crane,steel,part,,1100x300x16,39.9485,bone.4*1
-AR-159,Foot flange,1,crane,steel,part,,500x500x30,52.2600,bone.6*1
+AR-156,Inner side plate,1,two-hand,steel,part,,1100x284x20,44.9169,bone.3*1
+AR-157,Outer side plate,1,two-hand,steel,part,,1100x284x20,45.8103,bone.3*1
+AR-158,Front plate,1,two-hand,steel,part,,1100x300x16,39.9485,bone.4*1
+AR-159,Foot flange,1,two-hand,steel,part,,500x500x30,52.2600,bone.6*1
 AR-160,Corner lug,2,two-hand,"steel, forged",part,,261x245x92,11.6385,bone.7*2
 AR-161,Middle lug,1,two-hand,"steel, forged",part,,251x251x92,4.2272,bone.7*1
 AR-162,Lug bush,6,pocket,bronze,part,,51x48x44,0.5926,bone.8*6
@@ -125,6 +126,10 @@ AR-261,Drum cap,4,hand,aluminium,part,,360x360x75,31.8427,elbow.15*4
 AR-262,Ram pin,4,hand,hard chrome steel,part,,165x112x112,18.2967,elbow.16*2 elbow.17*2
 AR-263,Line guide,2,hand,aluminium,part,,360x125x30,2.7581,elbow.9*2
 AR-264,Arm isolation valve,2,hand,steel,sealed,"Sealed spring seat, balanced poppet and potted coil",99x90x67,2.9646,elbow.4*2
+AR-265,Drum half shells,4,two-hand,lined moulded plastic,part,,494x286x271,11.9538,covers.2*4
+AR-266,Twin gear guard,1,two-hand,lined moulded plastic,part,,1058x600x470,4.4631,covers.1*1
+AR-267,Oval cheeks,2,two-hand,lined moulded plastic,part,,934x434x10,7.0902,covers.3*2
+AR-268,Keeper caps,4,hand,lined moulded plastic,part,,316x316x35,8.6314,covers.4*4
 AR-301,Piston rod,2,two-hand,chrome plated steel,part,,880x66x66,44.3510,ramIn.1*1 ramOut.1*1
 AR-302,Piston,2,hand,steel,part,,148x148x32,6.9981,ramIn.1*1 ramOut.1*1
 AR-303,Wear band,4,hand,plastic composite,part,,150x150x6,0.1072,ramIn.2*2 ramOut.2*2
@@ -308,7 +313,7 @@ AR-553,"Side cheek, tip",10,hand,aluminium,part,,285x200x62,56.2012,finger+140.5
 AR-554,Ear bush,29,pocket,bronze,part,,60x60x33,7.1436,finger+140.5*6 finger-140.5*6 finger+420.5*6 finger-420.5*6 thumb.3*4 thumb.5*1
 AR-555,Finger foot,4,hand,steel,part,,278x264x235,88.7882,finger+140.7*1 finger-140.7*1 finger+420.7*1 finger-420.7*1
 AR-556,Hinge pin,14,pocket,steel,part,,262x44x44,23.7524,finger+140.7*3 finger-140.7*3 finger+420.7*3 finger-420.7*3 thumb.7*2
-AR-557,Finger lead,4,hand,copper in rubber,part,,1237x19x18 1268x19x18,0.8102,finger+140.9*1 finger-140.9*1 finger+420.9*1 finger-420.9*1
+AR-557,Finger lead,2,hand,copper in rubber,part,,1268x19x18,0.4127,finger+140.9*1 finger-140.9*1
 AR-558,"Shoe, first",4,hand,aluminium,part,,270x250x64,15.3965,finger+140.10*1 finger-140.10*1 finger+420.10*1 finger-420.10*1
 AR-559,Grip pad,19,pocket,rubber,part,,244x60x38,8.5684,finger+140.10*4 finger-140.10*4 finger+420.10*4 finger-420.10*4 thumb.9*3
 AR-560,"Shoe, middle",4,hand,aluminium,part,,250x182x34,9.5790,finger+140.10*1 finger-140.10*1 finger+420.10*1 finger-420.10*1
@@ -320,6 +325,7 @@ AR-565,Tip cover,4,hand,aluminium,part,,297x273x259,22.6800,finger+140.11*1 fing
 AR-566,Finger plug,5,pocket,"plastic, sealed contacts",sealed,five contacts cast in plastic,45x28x28,0.1283,finger+140.12*1 finger-140.12*1 finger+420.12*1 finger-420.12*1 thumb.10*1
 AR-567,Spring ring Ø16,15,pocket,spring steel,part,,26x26x1,0.0479,finger+140.3*3 finger-140.3*3 finger+420.3*3 finger-420.3*3 thumb.2*3
 AR-568,Knuckle cover,12,hand,composite,part,,273x200x198,12.7423,finger+140.11*3 finger-140.11*3 finger+420.11*3 finger-420.11*3
+AR-569,Short finger lead,2,hand,copper in rubber,part,,1237x19x18,0.3737,finger+420.9*1 finger-420.9*1
 AR-591,Sweep wheel,1,pocket,bronze,part,,94x84x84,2.1877,thumb.5*1
 AR-592,Base flange,1,hand,aluminium,part,,430x260x29,8.7713,thumb.5*1
 AR-593,Rear wall,1,hand,aluminium,part,,245x170x29,3.1405,thumb.5*1
@@ -383,6 +389,7 @@ AR-693,Rear tip,1,crane,composite,part,,598x496x240,12.8000,pauldron.33*1
 AR-694,Top plate,1,crane,composite,part,,1388x686x575,94.2000,pauldron.35*1
 AR-695,Sloping plate,1,crane,composite,part,,1388x1056x491,130.4000,pauldron.37*1
 AR-696,Nose plate,2,crane,composite,part,,477x334x159,26.6000,pauldron.41*2
+AR-697,Drum extensions,2,two-hand,lined moulded plastic,part,,729x493x222,8.1190,covers.6*2
 AR-721-L,Saddle jaw,1,crane,aluminium,part,,424x414x290,40.7753,shells.1*1
 AR-721-R,Saddle jaw,1,crane,aluminium,part,,424x414x290,40.7753,shells.1*1
 AR-722-L,Shield rail,1,two-hand,aluminium,part,,425x166x76,14.3080,shells.3*1

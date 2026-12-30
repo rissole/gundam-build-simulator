@@ -1,45 +1,46 @@
-"""Prepared core, captured guides and the two-ended rear delivery contract."""
+"""Power core, captured guides and the two-ended rear delivery contract."""
 import math
 
 
 def r(value):return round(value,4)
 
 
-def extend(trial, chest, layout, diagram):
-    sources=trial["sources"];context=[];dock=[]
-    def box(at,size):return dict(shape="box",center=at,size=size)
-    def tube(at,r,inside,length):return dict(shape="tube",center=at,outer=r,inner=inside,length=length,axis=[0,0,1])
-    def add(uid,at,shapes,owner=context,rotation=(0,0,0),motion=None):
-        sources[uid]=dict(family=uid.split("__")[0],position=at,rotation_degrees=list(rotation),primitives=shapes)
-        if motion is not None:sources[uid]["motion_shapes"]=motion
-        owner.append(uid)
-    def proxy(at,size):return dict(type="box",position=at,size=size)
-    add("PC-BODY__001",[0,0,0],[tube([0,0,.23],.42,0,1.6),tube([0,0,-.61],.09,0,.08),box([.095,0,-.61],[.03,.04,.08])],motion=[
-        dict(type="cylinder",radius=.42,height=1.6,position=[0,0,.23],rotation_degrees=[90,0,0]),
-        dict(type="cylinder",radius=.09,height=.08,position=[0,0,-.61],rotation_degrees=[90,0,0]),proxy([.095,0,-.61],[.03,.04,.08])])
-    # The lower two flange notches pass the diagonal guide rails, the upper two
-    # take the crane yoke's fingers. The center disc stops inside those channels;
-    # four annular sectors leave the mouths.
-    flange=[tube([0,0,1.085],.42,0,.11)]
-    proxies=[dict(type="cylinder",radius=.42,height=.109,position=[0,0,1.085],rotation_degrees=[90,0,0])]
+def mounted_shapes():
+    """Closed drum. The lower notches clear the guides, the upper two the yoke."""
+    def cylinder(radius, z, height):
+        return dict(type="cylinder",radius=radius,height=height,position=[0,0,z],rotation_degrees=[90,0,0])
+    shapes=[cylinder(.42,.23,1.6), cylinder(.09,-.61,.08),
+            dict(type="box",position=[.095,0,-.61],size=[.03,.04,.08]),
+            cylinder(.42,1.085,.109)]
     for start,end in [(-38,38),(52,128),(142,218),(232,308)]:
-        holes=[]
-        for angle in [0,90,180,270]:
-            if start<angle<end:holes.append([.445*math.cos(math.radians(angle)),.445*math.sin(math.radians(angle)),.0085])
-        flange.append(dict(shape="ring_plate",center=[0,0,1.085],outer=.47,inner=.42,length=.11,axis=[0,0,1],start_degrees=start,end_degrees=end,holes=holes))
         # Convex sectors retain the notches during moving collision queries.
         count=math.ceil((end-start)/5)
         for i in range(count):
             a=math.radians(start+(end-start)*i/count);b=math.radians(start+(end-start)*(i+1)/count)
             vertices=[[q*math.cos(t),-q*math.sin(t),z] for z in [1.0305,1.1395] for q,t in [(.42,a),(.47,a),(.47,b),(.42,b)]]
-            proxies.append(dict(type="convex",points=vertices))
-    add("PC-FLANGE__001",[0,0,0],flange,motion=proxies)
+            shapes.append(dict(type="convex",points=vertices))
+    for angle,width in [(135,.04),(-135,.06)]:
+        for radius,size in [(.424,[.020,.028,1.60]),(.441,[width,.012,1.60])]:
+            shapes.append(dict(type="box",rotation_degrees=[0,0,angle],size=size,
+                               position=[-radius*math.sin(math.radians(angle)),radius*math.cos(math.radians(angle)),.23]))
+    for a,b in [(-54,-39),(-141,-126)]:
+        shapes.append(dict(type="convex",points=[[r(q*math.cos(math.radians(t))),r(-q*math.sin(math.radians(t))),z]
+                                                for z in [-.25,-.05] for q in [.42,.455] for t in [a,b]]))
+    # The door furniture projects another 120 mm beyond the former bolt heads.
+    shapes += [cylinder(.36,1.175,.07),cylinder(.075,1.245,.07),
+               dict(type="box",position=[.212,-.088,1.243],rotation_degrees=[0,0,-22.5],size=[.38,.062,.074]),
+               dict(type="box",position=[-.42,0,1.16],size=[.025,.34,.04])]
+    return shapes
+
+
+def extend(trial, chest, layout, diagram):
+    sources=trial["sources"];dock=[]
+    def box(at,size):return dict(shape="box",center=at,size=size)
+    def add(uid,at,shapes,owner,rotation=(0,0,0)):
+        sources[uid]=dict(family=uid.split("__")[0],position=at,rotation_degrees=list(rotation),primitives=shapes)
+        owner.append(uid)
     for side,width in [(-1,.04),(1,.06)]:
         angle=135 if side<0 else -135
-        # Integral T keys and captured channels: narrow neck, broader head,
-        # different widths. Their undersides/side lips establish guide capture.
-        keys=[box([0,.424,.23],[.020,.028,1.60]),box([0,.441,.23],[width,.012,1.60])]
-        add(f"PC-KEY__{1 if side<0 else 2:03}",[0,0,0],keys,rotation=[0,0,angle],motion=[proxy(p["center"],p["size"]) for p in keys])
         channels=[box([0,.460,.275],[width+.038,.020,1.65])]
         for sign in [-1,1]:
             channels += [box([sign*(width/2+.010),.441,.275],[.012,.026,1.65]),
@@ -58,25 +59,11 @@ def extend(trial, chest, layout, diagram):
         dict(shape="ring_plate",center=[0,0,-.65],outer=.14,inner=.095,length=.14,axis=[0,0,1],start_degrees=17,end_degrees=343),
         dict(shape="ring_plate",center=[0,0,-.65],outer=.14,inner=.115,length=.14,axis=[0,0,1],start_degrees=343,end_degrees=377),box([0,-.49,-.65],[1.08,.035,.14])]+
         [box([x,-.25,.99],[.045,.50,.08]) for x in [-.53,.53]],dock)
-    # The crane bridge's shoes sit on two pads across the top of the drum. The
-    # rear has none: the crane's yoke hooks the flange's upper notches.
-    pads=[(-54,-39),(-141,-126)]   # drawn plates count their degrees clockwise from +x
-    add("PC-LIFT__001",[0,0,0],[dict(shape="ring_plate",center=[0,0,-.15],outer=.455,inner=.42,length=.20,axis=[0,0,1],start_degrees=a,end_degrees=b) for a,b in pads],
-        motion=[dict(type="convex",points=[[r(q*math.cos(math.radians(t))),r(-q*math.sin(math.radians(t))),z] for z in [-.25,-.05] for q in [.42,.455] for t in [a,b]]) for a,b in pads])
-    bolts=[]
-    for i,(x,y) in enumerate([(-.445,0),(.445,0),(0,-.445),(0,.445)],1):
-        uid=f"PC-H16-CAPTIVE__{i:03}"
-        add(uid,[x,y,1.15],[tube([0,0,-.055],.008,0,.11),tube([0,0,0],.012,0,.02)],owner=[])
-        bolts.append(dict(source=uid,position=[x,y,1.16]))
     chest["context_sources"]+=dock
-    core=dict(title="Prepared power core",carry_class="equipment",bounds=[.94,.94,1.81],work_locations=["support","parent"],interaction="components",
-        context_sources=context,slots={},supplied_milestones=["prepared","built"],milestones={"prepared":[],"built":[]},manual=[dict(title="Prepared core cartridge",view="overview",slots=[],
-        body="Supplied with its keyed rails and captive bolts. The chest manual covers mounting it.")])
-    trial["parents"].append(dict(id="core",definition="core",label=core["title"],location="support:core_store",home=layout["workshop"]["core_storage"]["position"]))
-    for name in ["core_store","core_guide"]:trial["supports"][name]=dict(assemblies=["core"],assembly_ids=["core"])
-    for name in ["bulky_fixture","crane_rigging"]:
-        trial["supports"][name]["assemblies"].append("core");trial["supports"][name]["assembly_ids"].append("core")
-    chest["slots"]["core"]=dict(assembly="core",milestone="prepared",requires=[],label=core["title"],pose_source="CH-CORE-DOCK__001",snap_position=[0,.65,0],
+    trial["supports"]["core_guide"]=dict(assemblies=["power_core"],assembly_ids=["power_core"])
+    trial["supports"]["crane_rigging"]["assemblies"].append("power_core")
+    trial["supports"]["crane_rigging"]["assembly_ids"].append("power_core")
+    chest["slots"]["core"]=dict(assembly="power_core",milestone="built",requires=[],label="Power core",pose_source="CH-CORE-DOCK__001",snap_position=[0,.65,0],
         support_required=True,source_supports=["core_guide"],access_policy="mounted",secured_equipment="core_guide")
     chest["milestones"]["core_seated"]=["core"]
     crane, rig, guide = "service_crane", "module_supports", "core_guide"
@@ -90,18 +77,14 @@ def extend(trial, chest, layout, diagram):
     def park():
         # The magnetic connectors release themselves once the load is retained.
         return [operate(crane, "up")]
-    chest["manual"] += [dict(title="Bring the core to the heavy module rig", view="components", slots=[],
-        goal="Fit the matching inserts, then crane it onto the rig.",
-        # The shell's first page has usually fitted them.
-        objectives=[dict(operate(rig, "template:core"), hide_when_met=True)] + crane_to("core_store") + park()),
-        dict(title="Deliver and guide the core", view="components", slots=["core"],
+    chest["manual"] += [dict(title="Deliver and guide the core", view="components", slots=["core"],
         goal="Crane the core into the chest's rear dock.",
         # Hidden unless the clamps were left over the core: then they come first.
         objectives=[dict(operate("core_clamps", "clear"), hide_when_met=True)] + crane_to("core") + [operate(guide, "next:capture"),
             dict(op="detach", machine=crane, point="core_front"),
             dict(op="seat", slot="core", via=dict(machine=guide, command="next:seat"))],
         note=dict(at=8, text="Use an exit-side rope from the right lift's ROPE ACCESS stop."),
-        diagram_views=[diagram("Core and captured guides", context, dock, offsets={uid: [0, .65, 0] for uid in context})]),
+        diagram_views=[diagram("Core dock", dock, [])]),
         dict(title="Retain and connect the core", view="components", slots=[],
         goal="Bolt the core in and connect it.",
         objectives=[operate(guide, "secure_bolts"), operate(guide, "connection")] + park())]
@@ -109,11 +92,11 @@ def extend(trial, chest, layout, diagram):
     trial["robot"]["controlled_mount_slots"].append("chest.core")
     # An unsecured core keeps the chest's rear work area open; a seated
     # backpack covers it (author_backpack.py).
-    trial["equipment"]["core_guide"]=dict(owner="chest",uid="core",slot="core",support="core_guide",travel=2.20,capture=.85,
+    trial["equipment"]["core_guide"]=dict(owner="chest",uid="power_core",crane_task="core",slot="core",support="core_guide",travel=2.20,capture=.85,
         requires=[dict(milestone="pelvis:chest_secured",error="Secure the chest")],
         clear_zones=[dict(zone="chest_rear_work",error="Blocked by the backpack")],
         claims=[dict(zone="chest_rear_work",**{"while":"unsecured"})],
-        panel=[1.9,-.30,1.80],seat=[0,.65,0],bolts=bolts,connection=[.50,.88,1.16],isolation=[-.50,.88,1.16],
+        panel=[1.9,-.30,1.80],seat=[0,.65,0],connection=[.50,.88,1.16],isolation=[-.50,.88,1.16],
         front_point="core_front",aft_point="core_aft",rig=dict(full_center=[0,1.75,.60],aft_center=[0,1.39,1.35],
             full_size=[.28,.18,1.64],aft_size=[.28,.18,.34],full_anchors=[[0,0,-.65],[0,0,.65]],aft_anchors=[[0,0,-.08],[0,0,0]],
             contacts=[[0,.58,-.15],[0,.545,1.245]],overhead_y=23,stow_drop=.55),
@@ -128,4 +111,3 @@ def extend(trial, chest, layout, diagram):
             [dict(at=[r(.445*math.cos(t)),r(.445*math.sin(t)),1.10],size=[.042,.099,.12],turn=d) for d in [45,135] for t in [math.radians(d)]]+
             [dict(at=[r(.462*math.cos(t)),r(.462*math.sin(t)),1.18],size=[.076,.103,.04],turn=d) for d in [45,135] for t in [math.radians(d)]]+
             [dict(at=[r(.545*math.cos(t)),r(.545*math.sin(t)),1.18],size=[.09,.164,.04],turn=d) for d in [47.16,64.28,81.4,98.6,115.72,132.84] for t in [math.radians(d)]]))
-    return core

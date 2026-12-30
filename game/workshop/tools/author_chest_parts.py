@@ -57,7 +57,7 @@ REST = OUT / "rest"
 # NOT TESTED: the way in of every piece that still waits in REST. After adding a page here, run
 # `python3 game/workshop/tools/chest_assembly_check.py` before its step is built. A waiting piece is
 # not in the web pack either: no step may ask for one that isn't in STOCK.
-STOCK = {"base": None, "mounts": None, "neck": None, "skeleton": "lids", "hubmotor": None, "turn": None, "sockets": "inside"}
+STOCK = {"base": None, "mounts": None, "neck": None, "skeleton": "lids", "hubmotor": None, "turn": None}
 # Numbers whose kind the game has already, and the catalogue's own.
 SHARED = {"W-12": "w-12", "W-24": "washer", "W-36": "lg-w36"}
 # One number in the design, but its right one is no left one and wouldn't fit there: -R and -L here.
@@ -251,11 +251,15 @@ def author():
     return found, files, gear, game, places, miss
 
 
+# The spine's column plate, 45 kg: the front one goes on from the chest's own floor, where the parts trolley can't roll over the seat's runner.
+BY_HAND = {"CH-272": "two-hand"}
+
+
 def kind(number, piece, mesh):
     spec = hardware.spec(kit.short(piece.pn), piece) if mesh.model == "hardware" else None; row = LIST[mesh.number]; name = re.sub(r"(?<=\d) x (?=\d)", " \u00d7 ", row["name"])
     size = [b - a for a, b in zip(mesh.low, mesh.high)]
     kg = mesh.solid()[0] * kit.density(piece) if mesh.model != "hardware" else kit.kg(piece, 12000)
-    carry = "hand" if piece.carry == "pocket" and kg > POCKET_KG else piece.carry
+    carry = BY_HAND.get(number, "hand" if piece.carry == "pocket" and kg > POCKET_KG else piece.carry)
     return dict(family=number, variant="chest", title=f"{number} \u00b7 {name}", short_title=name, finish=row["finish"], carry_class=CARRY[carry], carry=carry, kg=float("%.2g" % kg),
                 collision_shapes=[dict(type="box", position=[neat((a + b) / 2) for a, b in zip(mesh.low, mesh.high)], size=[neat(v) for v in size])],
                 **({"held": held} if (held := held_by_screws(piece)) else {}), **({"standard_hardware": spec} if spec else {}))
@@ -288,7 +292,7 @@ def write(found, files, gear, game, places):
     where = {**{n: f"res://assets/chest/{n.removeprefix('chest_')}.glb" for n in files}, **{f"rest_{n}": f"res://assets/chest/rest/{n.removeprefix('chest_')}.glb" for n in files}}
     where["engine_hardware"] = ENGINE_FILE
     plan = {f[0] for f in json.loads((ROOT / "design/game/workshop-upper-body/aisle-6.json").read_text())["floor"]}
-    plan.update({"CH-802-R", "CH-802-L", "CH-803", "CH-808", "CH-816", "CH-827-R", "CH-827-L", "CH-805", "CH-811", "CH-812", "CH-813"})
+    plan.update({"CH-802-R", "CH-802-L", "CH-803", "CH-808", "CH-816", "CH-827-R", "CH-827-L"})
     for name, mine in game.items():
         parts = {k.lower(): v for k, v in mine["kinds"].items()}; audit_standard_hardware(parts)
         subs = {o["sub"] for o in mine["order"]} - ({o["sub"] for o in stock["order"]} if name == "rest" else set())
