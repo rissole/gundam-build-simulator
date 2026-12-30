@@ -196,7 +196,8 @@ ROUTINE = (
     'chest_ring_nut_input_test',  # The ring nut wound up onto the spoke from below, crouched beside the trestles.
     'chest_walls_hand_input_test',  # The neck's cable tray, its side plates' screws and plugs by hand; saved.
     'chest_window_hand_input_test',  # The neck's underside cover and seal, the spoke's key and bush, the window by hand; saved.
-    'chest_walls_hoist_input_test',  # Both side plates against the neck by the floor hoist, which holds each until four screws are in.
+    'chest_walls_hoist_input_test',  # The neck's east side plate against the box by the floor hoist, which holds it until four screws are in.
+    'chest_second_wall_hoist_input_test',  # The west one, the hoist coming aslant past the empty trestles.
     'chest_neck_cover_input_test',  # The underside cover turned shut from below, then its seal.
     'chest_lids_hand_input_test',  # The upper pads' keys, the posts' washers, nuts and pins, column plates and header lids by hand; saved.
     'chest_beam_hand_input_test',  # Every pin, web and screw of the shoulder beam on its stands by hand; saved.
@@ -627,6 +628,7 @@ STAGED = {
     'chest_walls_hand_input_test': 'chest_neck_walls',
     'chest_window_hand_input_test': 'chest_neck_walls',
     'chest_walls_hoist_input_test': 'chest_neck_walls',
+    'chest_second_wall_hoist_input_test': 'chest_neck_walls',
     'chest_neck_cover_input_test': 'chest_neck_walls',
     'swap_hands_mount_test': 'chest_mounts',
     "eye_start_test": "head_eye",

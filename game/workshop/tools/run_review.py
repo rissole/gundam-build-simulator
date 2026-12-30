@@ -678,7 +678,7 @@ def recommend(content: review_rules.Content, aid: str, index: int, stages: list[
         return ROUTINE + (f"chest_neck_{by}_input_test " if by else "") + ("chest_ring_nut_input_test " if title == "Ring nut" else "") + "chest_neck_hand_input_test"
     if stage == "chest_neck_walls":
         title = page.get("title", "")
-        by = "chest_walls_hoist" if title.endswith("side plate") else "chest_neck_cover" if title == "Underside cover" else ""
+        by = {"First side plate": "chest_walls_hoist", "Second side plate": "chest_second_wall_hoist"}[title] if title.endswith("side plate") else "chest_neck_cover" if title == "Underside cover" else ""
         return ROUTINE + (by + "_input_test " if by else "") + ("chest_walls" if title in ("Cable tray", "First side plate", "Second side plate") else "chest_window") + "_hand_input_test"
     if stage == "chest_covers":
         title = page.get("title", "")
