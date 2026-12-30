@@ -8,3 +8,8 @@ func stage() -> String:return "chest_neck_walls"
 func way_in(sid: String) -> Vector3:return Vector3.RIGHT if sid.begins_with("CH-367-R") else Vector3(-1,0,1).normalized()
 func pages() -> Array:return ["First side plate","Second side plate"]
 func jobs() -> Array:return [["chest_neck","First side plate","side plate",{}],["chest_neck","Second side plate","side plate",{}]]
+
+func bring(sid: String, last: bool) -> bool:
+	# Further out, where it clears the box as it is turned.
+	off=.6 if sid.begins_with("CH-367-R") else 1.1
+	return await super(sid,last)
