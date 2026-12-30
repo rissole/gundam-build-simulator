@@ -50,7 +50,14 @@ static func brace(number: String, side: float, swing: float, wind: float) -> Tra
 ## Six coils and the housing remain still. The cup turns on the shaft.
 static func fan(rotor: bool, turns: float, insertion: float) -> Transform3D:
 	var rotation := about(FAN_AXIS,Vector3.FORWARD,TAU*turns) if rotor else Transform3D.IDENTITY
-	return rotation.translated(Vector3.BACK*.10*(1-insertion))
+	return rotation.translated(Vector3.BACK*.10*(1-minf(insertion/.8,1)))
+
+# Feed the free end through the opening ahead of the flange. Fold the
+# last 32 mm at the elbow without scaling the plug or moving the solder.
+static func fan_lead(p: Vector3, insertion: float) -> Vector3:
+	if p.y>=.79:return p
+	var angle := PI*.5*(1-smoothstep(.80,1.0,insertion))
+	return p+Vector3(0,.032*(1-cos(angle)),.032*sin(angle))
 
 ## With the shelf between the gates, come in from the open front. Keep
 ## the box clear of the rails until straight above all four feet.

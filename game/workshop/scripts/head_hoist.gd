@@ -73,6 +73,7 @@ func _unpack() -> void:
 				solids[uid].disabled = not show_piece
 				solids[uid].transform = pose(uid)
 
+	_fan_lead()
 	_loan()
 	_rig()
 
@@ -238,6 +239,29 @@ func _moving_pose(sid: String) -> Transform3D:
 			at.origin = M.cable(t)+Vector3.UP*.12*(1-_stroke("take_747"))
 			if seat.origin.y>.70:at.origin.x -= M.slack(t)
 	return at*seat
+
+func _fan_lead() -> void:
+	if not seats.has("HD-796"):return
+	var sid: String = seats["HD-796"][0]
+	var node := _mesh(sid)
+	if node==null:return
+	var t := _stroke("fan")
+	if node.get_meta("feed",-1.0)==t:return
+	node.set_meta("feed",t)
+	var source := Core.mesh(sid)
+	if t>=1:
+		node.mesh = source
+		return
+	var shaped := ArrayMesh.new()
+	var origin := Core.seat(sid).origin
+	for surface in source.get_surface_count():
+		var arrays := source.surface_get_arrays(surface)
+		var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+		for i in points.size():points[i] = M.fan_lead(origin+points[i],t)-origin
+		arrays[Mesh.ARRAY_VERTEX] = points
+		shaped.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
+		shaped.surface_set_material(surface,source.surface_get_material(surface))
+	node.mesh = shaped
 
 # Bend only the exposed return above the rear post. Each connector and
 # the cores inside it move as one. Never modify a shared source mesh.

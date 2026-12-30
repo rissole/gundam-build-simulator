@@ -62,6 +62,15 @@ func _initialize() -> void:
 	expect(guarded,"Keep the player out of both lug approaches")
 	expect((M.hold_hook(1)*M.HOOK_PIVOT).is_equal_approx(M.HOOK_PIVOT) and (M.hold_hook(1)*M.TAB).y<M.TAB.y,"The tab presses down around its pin")
 	expect(M.cable(.94).is_zero_approx() and M.slack(.94)>.059,"Seat the bracket before pushing the plug into the inlet")
+	var clear_lead := true
+	var corner := Vector3(-.028,.7626,.438)
+	for i in 101:
+		var t := i*.01
+		var plug := M.fan(false,0,t)*M.fan_lead(corner,t)
+		if plug.z>=.495 and plug.z-.012<=.5:
+			clear_lead = clear_lead and Vector2(plug.x,plug.y-M.FAN_AXIS.y).length()<.104
+	expect(clear_lead and M.fan_lead(corner,1).is_equal_approx(corner),"Plug corner passes inside the fan opening")
+	expect(M.fan(false,0,.8).is_equal_approx(Transform3D.IDENTITY) and M.fan_lead(corner,.8).y>corner.y+.03,"Seat the housing before lowering the plug")
 	_check_catches()
 	var passed := checks.all(func(row):return row.passed)
 	print("HEAD_MOTION ","PASS " if passed else "FAIL ",checks.size()," checks")
