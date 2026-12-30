@@ -1,0 +1,68 @@
+"""Mirrored cartridges on the long hold of Workbench 2."""
+from chest_mounts import bare, fit
+
+# Last hand movement of each page. The repeat keeps the tests and closures.
+PAGES = {
+    "frame": ("Lay the bottom rail on Workbench 2. Fit the sides and top, then slide the inner rail home.", "Slide", "slide"),
+}
+
+STAGES = [(10, "vanes", "vanes"), (24, "fan", "fan"), (28, "filter", "filter")]
+
+
+def build(chest, steps, builds):
+    result = {}
+    kinds = {p["instance_id"]: p["kind"] for p in chest["items"]}
+    for unit, side in enumerate(("right", "left"), 1):
+        owner = "intake_" + side
+        title = side.title() + " intake"
+        pages = [p for p in chest["order"] if p["sub"] == "intake" and p["unit"] == [unit]]
+        root = pages[0]["slots"][0]
+        slots, manual, trials, gates = {}, [], {}, {}
+        before = []
+        last = ""
+        for i, page in enumerate(pages[:len(PAGES)]):
+            key = page["page"]
+            goal, verb, motion = PAGES[key]
+            ids = page["slots"]
+            actions = []
+            context = list(slots)
+            for uid in ids:
+                kind = kinds[uid]
+                slot = dict(accepts=kind, label=chest["parts"][kind]["title"], pose_source=uid, requires=before)
+                if last:
+                    gates[uid] = last
+                if uid != root:
+                    slot["collision_shapes"] = []
+                    fit(actions, uid, kind)
+                slots[uid] = slot
+                before = [uid]
+            if unit == 1 or key in ("try-vanes", "try-fan", "guard", "seal"):
+                last = side + "_" + key
+                target = before[0]
+                if key in ("try-vanes", "try-fan", "seal"):
+                    family = {"try-vanes": "CH-858", "try-fan": "CH-878-B", "seal": "CH-879-B"}[key]
+                    target = next(s for s in slots if slots[s]["accepts"] == family.lower())
+                trials[last] = dict(target=target, requires=before, verb=verb, motion=motion)
+                actions.append(dict(op="operate", machine="intake_drive", command=last,
+                                    completed_by=dict(machine="intake_drive", owner="@self", turned=last)))
+            else:
+                goal = ""
+            name = page["title"]
+            view = dict(title=name, sources=ids or context, context=context if ids else [],
+                        offsets={}, direction=[.24, .28, 1], up=[0, 1, 0], context_padding=.025)
+            manual.append(dict(title=name, goal=goal, slots=[s for s in ids if s != root],
+                               view="components", objectives=bare(actions), diagram_views=[view]))
+        sign = 3 - 2*unit
+        result[owner] = dict(title=title, carry_class="two_hand", interaction="components",
+            root_slot=root, frame_source=root, work_locations=["station"], bench_span=True,
+            only_station="bench_2_span", station_hold=dict(rotation_degrees=[65, 0, -90+sign*8.4],
+            position=[-.49, 0, -.32]), handling=dict(distance=.8), slots=slots, manual=manual,
+            milestones=dict(ready=list(slots)), intake=dict(sign=sign, trials=trials, gates=gates))
+        builds.append(dict(id=owner, definition=owner, label=title, base=root, home=[0]*3,
+                           home_rotation_degrees=[0]*3, home_shelf=True, home_forward=0))
+        start = 0
+        for end, suffix, label in STAGES:
+            if start < len(manual):
+                steps[owner+"_"+suffix] = [title+" "+label, [[owner, i] for i in range(start, min(end, len(manual)))]]
+            start = end
+    return result
