@@ -7119,3 +7119,19 @@ Socket bar adds “Push the front post aside.” New Front post prompt uses Grip
 
 AL11 carry decision remains open for Fingers and Thumb and first grip. The bench design calls for a two-hand walk from Workbench 4. The completed finger and thumb exceed the coordinator's 60 kg condition even using the lower estimates of 148 and 138 kg. The existing transfer still skips the walk. A supported route needs a handling decision. The mast jib does not reach the workbench.
 Palm covers changes “slide in the thumb cover” → “Slide the thumb post cover across and lower it.” The bench stays parked until Knuckle guard.
+
+## AL13 · Floor hoist at Workbench 4
+
+Automated input reached all four posts with the same hoist and resumed a suspended digit halfway down. The empty return and parking before pulling the bench still need player feedback. [Handoff](handoff/swarm/AL13-handoff.md)
+
+- Load **Fingers** (`./play.command -- --stage=arm_fingers`). Go to **Fingers, STEP 1 OF 37, On the palm** at load. Judge whether the arrow makes the turn out of Workbench 4 clear.
+- Same stage, **Fingers, STEP 13 OF 37, On the palm**. Judge whether you can find the way back for the next finger.
+- Load **Thumb and first grip** (`./play.command -- --stage=arm_grip`). Go to **Thumb and first grip, STEP 13 OF 18, First grip**. Judge whether you know where to leave the empty hoist before pulling the bench.
+
+### Player wording
+
+- New actions “Hook on”, “Seat”, “Unhook” and “Grip”.
+- New refusals “Hook occupied”, “Align the hook”, “Lower the hook”, “Raise the hook”, “Seat the load” and “Unhook the strap”.
+- Fingers (1) “Seat the finished finger, plug the lead and tighten the foot screws.” → “Hook the finger to the floor hoist. Pump, back out and turn. Lower, seat and unhook the finger. Push home, plug the lead and tighten the foot screws.”
+- Fingers (13, 25, 37) “Push the finger home, plug the lead and tighten the foot screws.” → “Hoist the finger to the post. Lower, seat and unhook the finger. Push home, plug the lead and tighten the foot screws.”
+- Thumb and first grip (10) “Open the fingers, lower the thumb and plug the lead. Tighten both free screws before releasing the shoes.” → “Hoist the thumb to the shoes. Lower, seat and unhook the thumb. Lift, open the fingers and lower the thumb into the palm. Plug the lead and tighten both free screws before releasing the shoes.”
