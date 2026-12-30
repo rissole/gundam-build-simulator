@@ -295,6 +295,12 @@ ROUTINE = (
     'chest_walls_hoist_input_test',  # The neck's east side plate against the box by the floor hoist, which holds it until four screws are in.
     'chest_second_wall_hoist_input_test',  # The west one, the hoist coming aslant past the empty trestles.
     'chest_wall_aside_hoist_input_test',  # The same plate pushed up from another side: the arrow leads round, and what the place asks for brings it in.
+    'chest_dock_plug_input_test',  # Neck cable, The first plug by hand.
+    'chest_dock_sockets_input_test',  # Backpack sockets by hand.
+    'chest_dock_shoulder_input_test',  # Shoulder cables by hand.
+    'chest_dock_front_input_test',  # Front sockets, Front cables by hand.
+    'chest_dock_branches_input_test',  # Branches by hand.
+    'chest_dock_coils_input_test',  # Cockpit coils by hand.
     'chest_foot_hand_input_test',  # The neck's foot by trolley and hand, then the pins' screws and the earth strap on the chest; saved.
     'chest_foot_crane_input_test',  # The foot over in its straps and onto the chest by crane, held until its four big screws are in.
     'chest_neck_on_crane_input_test',  # The finished neck down over its foot, held until its four pins are in.
@@ -768,6 +774,12 @@ STAGED = {
     'chest_second_wall_hoist_input_test': 'chest_neck_walls',
     'chest_wall_aside_hoist_input_test': 'chest_neck_walls',
     'chest_neck_cover_input_test': 'chest_neck_walls',
+    'chest_dock_plug_input_test': 'chest_dock_cables',
+    'chest_dock_sockets_input_test': 'chest_dock_cables',
+    'chest_dock_shoulder_input_test': 'chest_dock_cables',
+    'chest_dock_front_input_test': 'chest_dock_cables',
+    'chest_dock_branches_input_test': 'chest_dock_cables',
+    'chest_dock_coils_input_test': 'chest_dock_cables',
     'chest_foot_hand_input_test': 'chest_neck_on',
     'chest_foot_crane_input_test': 'chest_neck_on',
     'chest_neck_on_crane_input_test': 'chest_neck_on',
@@ -1138,6 +1150,10 @@ CUE_WALKS = {
     'cue_chest_neck_1': 'chest_neck:1:6',
     'cue_chest_neck_2': 'chest_neck:7:9999',
     'cue_chest_neck_walls_1': 'chest_neck_walls:1:9999',
+    'cue_chest_dock_cables_1': 'chest_dock_cables:1:2',
+    'cue_chest_dock_cables_3': 'chest_dock_cables:3:4',
+    'cue_chest_dock_cables_5': 'chest_dock_cables:5:6',
+    'cue_chest_dock_cables_7': 'chest_dock_cables:7:8',
     'cue_chest_neck_on_1': 'chest_neck_on:1:9999',
     'cue_core_shell': 'core_shell:1:6',
     'cue_core_shell_beds': 'core_shell:7:11',

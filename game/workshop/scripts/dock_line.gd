@@ -17,8 +17,8 @@ static func distance_on(point: Vector3, line: PackedVector3Array) -> float:
 		length += start.distance_to(line[i])
 	return along / length
 
-static func feed(piece: MeshInstance3D, points: Array, fraction: float) -> void:
-	if fraction >= 1.0:
+static func feed(piece: MeshInstance3D, points: Array, fraction: float, slack: Vector3, length: float) -> void:
+	if fraction >= 1.0 and slack.is_zero_approx():
 		if piece.has_meta("unrolled"):
 			piece.mesh = piece.get_meta("unrolled")
 			piece.remove_meta("unrolled")
@@ -30,9 +30,16 @@ static func feed(piece: MeshInstance3D, points: Array, fraction: float) -> void:
 		var shader := Shader.new()
 		shader.code = """shader_type spatial;
 uniform float fed;
+uniform float cut;
+uniform float run;
+uniform vec3 slack;
+void vertex() {
+	// Feed past the last bend. Keep the bare tip and its boot rigid.
+	VERTEX += slack * smoothstep(0.0,0.060,0.105-(1.0-UV2.x)*run);
+}
 uniform vec4 tint : source_color;
 void fragment() {
-	if (UV2.x > fed) discard;
+	if (UV2.x > fed || UV2.x < cut) discard;
 	ALBEDO = tint.rgb;
 	ROUGHNESS = 0.65;
 }"""
@@ -51,7 +58,11 @@ void fragment() {
 		piece.set_meta("unrolled",piece.mesh)
 		piece.mesh = mesh
 	for i in piece.mesh.get_surface_count():
-		piece.mesh.surface_get_material(i).set_shader_parameter("fed",fraction)
+		var mat := piece.mesh.surface_get_material(i) as ShaderMaterial
+		mat.set_shader_parameter("fed",fraction)
+		mat.set_shader_parameter("run",length)
+		mat.set_shader_parameter("slack",slack)
+		mat.set_shader_parameter("cut",slack.length()/length)
 
 ## Loose cut lengths travel rolled in the hand. Each turn is 22 mm thick.
 static func rolled(length: float) -> ArrayMesh:

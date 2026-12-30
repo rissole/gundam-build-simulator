@@ -962,10 +962,14 @@ func _neck_on() -> String:
 			elif game.model.assemblies.chest_base.slots[sid].is_empty():_fill("chest_base",[sid])
 	return _chest_grown("necked")
 
+func supply_cables(count: int) -> void:
+	var chapter: Dictionary = game.manual_progress.chapters().filter(func(c):return c.id=="chest_dock_cables")[0]
+	for step in chapter.steps.slice(0,count):
+		_fill("chest_base",step.definition.slots)
+		for sid in step.definition.slots:_equipment("thread_wind").supplied("chest_base",sid)
+
 func _dock_cables() -> String:
-	for sid in game.runtime.definition("chest_base").milestones.cabled:
-		if game.model.assemblies.chest_base.slots[sid].is_empty():_fill("chest_base",[sid])
-		_equipment("thread_wind").supplied("chest_base",sid)
+	supply_cables(8)
 	return _chest_grown("cabled",true)
 
 func _seated(id: String) -> String:

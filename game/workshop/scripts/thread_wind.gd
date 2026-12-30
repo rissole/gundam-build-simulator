@@ -20,6 +20,7 @@ var pull := 0.0
 var grip: RefCounted
 var arrows: Node3D
 ## "owner.slot" -> {"owner","sid","spec"}, and how far home each is, 0 to 1.
+var ends := {}
 var jaws := {}
 var places := {}
 var home := {}
@@ -31,6 +32,10 @@ func setup(workshop: Node) -> void:
 	for owner in game.model.assemblies:
 		for sid in game.model.assemblies[owner].slots:
 			var slot: Dictionary = game.model.slot_definition(owner,sid)
+			if slot.has("work_end"):
+				var reference: String = owner+"."+sid
+				ends[reference] = slot.work_end
+				game.runtime.mounted_poses[reference] = _end_pose.bind(reference)
 			if slot.has("jaw"):
 				var lead: String = owner+"."+slot.jaw.leader
 				if not jaws.has(lead):jaws[lead] = []
@@ -54,13 +59,27 @@ func _jaw_pose(owner: String, sid: String, lead: String) -> Transform3D:
 	pose.origin.z += float(game.model.slot_definition(owner,sid).jaw.shift)*(1.0-home[lead])
 	return pose
 
+func _out(key: String) -> Vector3:
+	if not ends.has(key):return Vector3.ZERO
+	var spec: Dictionary = ends[key]
+	var done: float = home["chest_base."+spec.release]
+	# The neck plug drops back only after the collar grips.
+	if spec.release == "CH-199-C__001":done = smoothstep(.9,1.0,done)
+	return AssemblyRuntime.vec(spec.shift)*(1.0-done)
+
+func _end_pose(key: String) -> Transform3D:
+	var pair := key.split(".")
+	var pose: Transform3D = game.runtime.local_slot_pose(pair[0],pair[1],false)
+	if ends.has(key) and not ends[key].has("length"):pose.origin += _out(key)
+	return pose
+
 func _axis(key: String) -> Vector3:
 	var axis: Array = places[key].spec.get("axis",[0,1,0])
 	return Vector3(axis[0],axis[1],axis[2])
 
 func _pose(key: String) -> Transform3D:
 	var place: Dictionary = places[key];var left: float = 1.0-home[key]
-	var seat: Transform3D = game.runtime.local_slot_pose(place.owner,place.sid,false)
+	var seat := _end_pose(key)
 	return Transform3D(seat.basis*Basis(_axis(key),left*float(place.spec.turns)*TAU*_up(key)),seat.origin+seat.basis*_axis(key)*float(place.spec.rise)*left)
 
 ## 1 for what goes down into its thread, -1 for what goes up: clockwise is seen from over it, or from under it.
@@ -73,7 +92,7 @@ func _piece(key: String) -> MeshInstance3D:
 
 func _feed(key: String, piece: MeshInstance3D) -> void:
 	var spec: Dictionary = places[key].spec
-	if spec.has("line"):DockLine.feed(piece,spec.line,lerpf(.58,1.0,home[key]))
+	if spec.has("line"):DockLine.feed(piece,spec.line,lerpf(.58,1.0,home[key]),_out(key),ends.get(key,{}).get("length",1.0))
 
 func _draw(key: String) -> void:
 	var piece := _piece(key)
@@ -81,6 +100,13 @@ func _draw(key: String) -> void:
 	piece.transform = _pose(key)
 	_feed(key,piece)
 	var owner: Node3D = game.runtime.node(places[key].owner)
+	for other in ends:
+		if "chest_base."+ends[other].release == key and other != key:
+			var sid: String = other.get_slice(".",1)
+			for part in owner.get_children():
+				if part.get_meta("slot_id","") != sid:continue
+				part.transform = _pose(other) if places.has(other) else _end_pose(other)
+				if ends[other].has("length"):_feed(other,part)
 	if jaws.has(key):
 		for child in owner.get_children():
 			var sid: String = child.get_meta("slot_id","")
@@ -115,7 +141,7 @@ func _on(key: String, along: float, turned := 0.0, eye: Vector3 = game.camera.gl
 	var at: Transform3D = game.runtime.node(places[key].owner).global_transform*_pose(key)
 	if places[key].spec.has("line"):
 		var p: Array = places[key].spec.line.back()
-		return at*Vector3(p[0],p[1],p[2])
+		return at*(Vector3(p[0],p[1],p[2])+_out(key))
 	var middle: Vector3 = at*(_axis(key)*lerpf(places[key].spec.at[0],places[key].spec.at[1],along))
 	return middle+(eye-middle).slide((at.basis*_axis(key)).normalized()).normalized().rotated((at.basis*_axis(key)).normalized(),deg_to_rad(turned))*float(places[key].spec.radius)
 

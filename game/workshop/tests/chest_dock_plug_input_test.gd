@@ -1,0 +1,53 @@
+extends "res://tests/chest_ribs_hand_input_test.gd"
+## Use the real drawer, hand and mouse for these pages only.
+func pages() -> Array:return ["Neck cable","The first plug"]
+func named() -> String:return "CHEST_DOCK_PLUG_INPUT"
+
+func floors(point: Vector3) -> Array:
+	var found: Array = []
+	for radius in [1.25,1.6,.85,1.9]:
+		for turn in 16:
+			var at: Vector3 = point*Vector3(1,0,1)+Vector3.BACK.rotated(Vector3.UP,turn*TAU/16)*radius
+			at.y = .25 if absf(at.x+7.4)<1.5 and at.z>9 and at.z<12 else .05
+			found.append(at)
+	return found
+
+func run() -> void:
+	started = Time.get_ticks_msec()
+	adopt(await boot_workshop("chest_dock_cables"))
+	trolley = game.equipment.get_equipment("parts_trolley")
+	chest_lift = game.equipment.get_equipment("chest_lift")
+	var threads: Node = game.equipment.get_equipment("thread_wind")
+	var manual: Array = game.runtime.definition(BASE).manual
+	for index in range(manual.find_custom(func(row):return row.title=="Neck cable"),manual.size()):
+		var page: Dictionary = manual[index]
+		if page.title not in pages():
+			Staging.fill(game,BASE,page.slots)
+			for sid in page.slots:threads.supplied(BASE,sid)
+			continue
+		await frames(5)
+		for row in page.objectives:
+			if row.op == "fit":
+				for sid in row.slots:
+					await put(BASE,sid)
+					if not filled(BASE,sid):finish(named());return
+			else:
+				var key: String = row.completed_by.state.keys()[0].trim_prefix("wound:")
+				var reached := await aim_from_floor(key,func():return threads._spot(key),func():return target().get("action","")=="wind:"+key)
+				expect(reached,"reach "+key)
+				if not reached:finish(named());return
+				driver.key(KEY_E);await frames(4)
+				if row.command in ["pull","across","slide","press","squeeze"]:
+					for i in 16:
+						var event := InputEventMouseMotion.new()
+						event.relative = {"press":Vector2.DOWN,"squeeze":Vector2.RIGHT,"across":Vector2.RIGHT*float(threads.places[key].spec.get("side",1))}.get(row.command,Vector2.UP)*17
+						game.automation.send(event)
+						await frames(1)
+				else:await driver.circle(2.0)
+				driver.key(KEY_E,false);await frames(5)
+				expect(threads.home[key]==1.0,key+" at "+str(threads.home[key]))
+				if threads.home[key]!=1.0:finish(named());return
+		expect(page_done(BASE,index),page.title+" complete")
+		if page.title==pages().back():break
+	await saves(pages().back())
+	finish(named())

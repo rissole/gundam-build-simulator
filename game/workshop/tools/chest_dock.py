@@ -1,4 +1,6 @@
 """Dock pages on the lowered chest. The flexible parts follow their model's own line."""
+import math
+
 SUB = "dock"
 CABLES = "chest_dock_cables"
 STAGES = {CABLES: ("Core dock cables", "coil", "cabled")}
@@ -14,12 +16,32 @@ PAGES = {
 }
 
 
+def sleeves(line):
+    """One capsule per leg. Empty hand-part profiles fall back to a solid bounding box."""
+    for a, b in zip(line, line[1:]):
+        x, y, z = [v-u for u, v in zip(a, b)]
+        yield dict(type="capsule", radius=.011, height=round(math.dist(a, b)+.022, 6),
+                   position=[round((u+v)/2, 6) for u, v in zip(a, b)],
+                   rotation_degrees=[round(math.degrees(math.atan2(z, math.hypot(x, y))), 5), 0,
+                                     round(math.degrees(math.atan2(-x, y)), 5)])
+
+
 def prepare(chest, uid, slot):
     source = chest["sources"][uid]
+    # Draw slack through the bore to work on the exposed end. The cable
+    # goes back into its seat with the last turn or the incoming sleeve.
+    work = None
+    if source["family"] in {"CH-194", "CH-192"} or source["family"].startswith("CH-199-") and int(uid[-3:]) <= 3:
+        n = (1 if source["family"] == "CH-194" else int(uid[-3:])+1 if source["family"] == "CH-192" else int(uid[-3:]))
+        work = dict(shift=[0,.178,0] if n==1 else [0,0,.146],
+                    release="CH-199-C__001" if n==1 else "CH-197__%03d"%(n-1))
+        slot.update(render="separate", work_end=work, target_offset=[0,0,0])
     if uid == "CH-199-C__001":
         slot.update(render="separate", wind=dict(command="wind", rise=-.027, turns=1.5, at=[0, .005], radius=.014, verb="Screw up"))
     if uid == "CH-199-B__001":
         slot.update(render="separate", wind=dict(command="press", rise=.026, turns=0, at=[0, .01], radius=.011, verb="Press on"))
+    if source["family"] == "R-120":
+        slot["target_offset"] = [0, .061, 0]
     if source["family"] == "CH-197":
         slot.update(render="separate", wind=dict(command="slide", axis=[0, 0, 1], rise=.18, turns=0, at=[.12, .15], radius=.07, verb="Slide in"))
     if source["family"] == "CH-198":
@@ -45,10 +67,12 @@ def prepare(chest, uid, slot):
     if "line" not in source:
         return
     line = source["line"]
+    if work:
+        work["length"] = sum(math.dist(a,b) for a,b in zip(line,line[1:]))
     command = "across" if source["family"] == "CH-193" else "pull"
     if source["family"] == "CH-191":
         command = "coil"
-    slot.update(render="separate", collision_shapes=[], target_offset=line[-1],
+    slot.update(render="separate", collision_shapes=list(sleeves(line)), target_offset=[round(a+b,6) for a,b in zip(line[-1],work["shift"])] if work else line[-1],
                 wind=dict(command=command, line=line, side=1 if source["position"][0] > 0 else -1, rise=0, turns=1, at=[0, 0], radius=.011, verb="Wind" if command == "coil" else "Pull"))
 
 
