@@ -29236,11 +29236,11 @@
     },
     "engine_hand_rack": {
       "origin": [
-        -11.99,
+        -13.4,
         0,
         32.8
       ],
-      "turn": -90,
+      "turn": 90,
       "front": 0.34,
       "solids": [
         [
