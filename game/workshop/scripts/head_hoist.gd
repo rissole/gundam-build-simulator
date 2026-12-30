@@ -328,6 +328,12 @@ func _moving_pose(sid: String) -> Transform3D:
 	var side := "left" if seat.origin.x<0 else "right"
 	var at := Transform3D.IDENTITY
 	match groups[sid]:
+		"ring":
+			if number=="HD-588":
+				# The shank axis is 7 mm behind the socket centre.
+				var turn := _stroke(game.model.slot_definition(ID,sid).wind_post)
+				seat *= M.about(Vector3(0,0,.007),Vector3.UP,TAU*1.25*(turn-1))
+				seat.origin.y += .018*(1-turn)
 		"beams","arches","crest","sills","roof","ledge":
 			at = _top_pose()
 			if number=="N-16" and groups[sid]=="roof":
@@ -448,6 +454,7 @@ func show_motion() -> void:
 func direction(cmd: String) -> Vector3:return AssemblyRuntime.vec(strokes[cmd].axis)
 
 func turns_needed(cmd: String) -> float:
+	if cmd.begins_with("post_"):return 1.25
 	if cmd.begins_with("nut_"):return .5
 	if cmd.begins_with("wind_"):return 4
 	if cmd.begins_with("plug_"):return 1

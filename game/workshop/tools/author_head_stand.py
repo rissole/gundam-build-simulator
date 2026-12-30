@@ -45,7 +45,7 @@ def cable_shapes(origin):
 def build(stock):
     with (ROOT/"design/head/parts/build.csv").open() as stream:
         rows = list(csv.DictReader(stream))
-    stand = [*range(22), *range(38, 56)]
+    stand = [*range(22), *range(38, 57)]
     kinds = {i["instance_id"]: i["kind"] for i in stock["items"]}
     slots, commands, manual = {}, {}, []
     supports = {"head_stand": dict(assemblies=[OWNER], assembly_ids=[OWNER])}
@@ -130,6 +130,9 @@ def build(stock):
                 spec["collision_shapes"] = list(cable_shapes(stock["sources"][uid]["position"]))
             slots[uid] = spec
 
+        if key == "ring":
+            ids = [uid for station in zip(ids[:6],ids[6:12],ids[12:18],ids[18:],strict=True)
+                   for uid in station]
         if key == "down":
             pins = [uid for uid in ids if kinds[uid]=="d-1040"]
             ids = pins + [uid for uid in ids if uid not in pins]
@@ -177,6 +180,15 @@ def build(stock):
             ids = ids[2:4] + ids[:2] + ids[4:]
         for kind, group in groupby(ids, kinds.get):
             pieces = list(group)
+            if kind=="hd-588":
+                uid = pieces[0]
+                seat(uid)
+                objectives.append(dict(op="fit", slots=[uid]))
+                cmd = "post_"+uid[-3:]
+                slots[uid]["wind_post"] = cmd
+                action(cmd, "Wind in the ring post", "HD-588")
+                commands[cmd]["contact"] = uid
+                continue
             if key=="down" and kind=="c-12030":
                 action("raise_top", "Lift the top", "HD-576", [0,1,0])
                 action("cross_top", "Move the top", "HD-576", [-1,0,0])
