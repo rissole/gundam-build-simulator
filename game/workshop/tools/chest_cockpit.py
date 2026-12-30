@@ -147,4 +147,5 @@ def build(chest, chapters, builds, used):
          *((f"wedge{i}", f"wedge{i}", "Knock out the wedge") for i in range(4)),
          *((f"stand{i}", f"stand{i}", "Pull the stand") for i in range(2)))
     page(TRACK, "Battery", "Screw down the tray, link the four blocks and clamp the strap.", rows["f9"])
+    page(TRACK, "Drive cables", "Fit both boxes and plug in the motor cables and side leads.", rows["f10"])
     return definitions
