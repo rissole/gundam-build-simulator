@@ -62,3 +62,31 @@ class FingerParts(unittest.TestCase):
                                   [s["node"] for s in doc["sources"].values() if s["model"]==model])
         self.assertNotIn("drawings",doc["models"])
         self.assertEqual(len(doc["models"]),8)
+
+    def test_motor_copies(self):
+        from math import dist
+        ledger = json.loads((ASSETS/"rest/arm-rest.json").read_text())
+        motors = json.loads((ASSETS/"shoulder-motor.json").read_text())
+        bone = json.loads((ASSETS/"bone.json").read_text())
+        manual = json.loads((GAME/"assets/manual-chapters.json").read_text())["standalone"]["arm_bone"]
+        self.assertEqual([r["uid"] for r in bone], [u for p in ledger["order"][:16] for u in p["slots"]])
+        rows = motors["rows"]
+        self.assertEqual(len(rows), 112)
+        self.assertEqual(len({r["ids"][0].split("__")[0] for r in rows}), 61)
+        self.assertEqual(len(motors["mounts"]), 3)
+        for k, mount in enumerate(motors["mounts"]):
+            pages = ledger["order"][20+14*k:34+14*k]
+            self.assertEqual([p["key"] for p in pages],
+                             [p["cues"][0] for p in manual["pages"][21+14*k:35+14*k]])
+            self.assertEqual([(r["page"], r["ids"][k]) for r in rows],
+                             [(i, u) for i, p in enumerate(pages, 1) for u in p["slots"]])
+            for row in rows:
+                seat = ledger["pieces"][row["ids"][k]]
+                self.assertEqual((row["centre"], row["way"], row["name"]),
+                                 (seat["centre"], seat["way"], seat["name"]))
+            span = rows[111]["centre"][1] + mount["out"]
+            self.assertAlmostEqual(span, .900898, places=6)
+            lower = [a + span*d for a, d in zip(mount["at"], mount["axes"][1])]
+            self.assertLess(dist(lower, bone[77+k]["centre"]), .000001)
+            self.assertEqual([bone[j+k]["uid"].split("__")[0] for j in (77, 80, 83)],
+                             ["AR-163", "R-40", "R-40"])
