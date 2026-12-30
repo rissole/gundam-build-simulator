@@ -956,7 +956,7 @@ func _from_below(place: Dictionary, marked: bool = false) -> bool:
 ## wrong side is led to where it goes in from.
 func _walk_round(place: Dictionary) -> Variant:
 	var targeting = game.get("targeting")
-	var hoist = game.equipment.get_equipment("floor_hoist")
+	var hoist = game.equipment.get_equipment("floor_hoist") if game.equipment!=null else null
 	if hoist != null and hoist.gripped and not place.is_empty() and place["for"].has("sid") and place["for"].has("owner"):
 		var side: Variant = hoist.come_round(place["for"].owner,place["for"].sid)
 		if side != null:return side

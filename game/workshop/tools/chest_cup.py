@@ -53,6 +53,8 @@ def build(chest, steps, trip):
                     slot.update(requires_state=dict(machine="cup_tools",state=dict(landed=True)),
                                 state_refusal="Lower the rim", fitting_only=True)
                 if n == 1:
+                    # East of the trestles in the tilted rim frame.
+                    slot["stood"] = [-.965926, -.258819, 0]
                     slot.update(collision_shapes=shell(family,chest), support_required=True, source_supports=["floor_hoist"], way=chest["ways"][uid][-1])
                     if uid != lot[0]:
                         slot["requires"] = [lot[lot.index(uid)-1]]

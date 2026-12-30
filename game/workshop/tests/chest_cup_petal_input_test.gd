@@ -23,6 +23,35 @@ func petal(i: int) -> void:
 	finish("CUP_PETAL")
 func way_in(_sid: String) -> Vector3:return Vector3.RIGHT
 
+func fetch() -> void:
+	await super()
+	if hoist.load_uid!=uid:return
+	await aim("push",bar,behind())
+	driver.key(KEY_E)
+	await frames(4)
+	var home: Vector3=hoist._place.to.origin
+	var feet: Vector3=game.player.global_position
+	game.player.global_position=home+Vector3.LEFT*2
+	var side: Variant=hoist.come_round(BASE,hoist._place.sid)
+	expect(side is Vector3 and side.x>home.x+1 and absf(side.z-home.z)<.01,"west sends the pusher east of the trestles")
+	game.player.global_position=home+Vector3.RIGHT*2
+	expect(hoist.come_round(BASE,hoist._place.sid)==null,"already east")
+	game.player.global_position=feet
+	# Reproduce the shelf behind the pusher without depending on rack stock.
+	var shelf:=StaticBody3D.new()
+	shelf.set_meta("player_name","Shelf")
+	var solid:=CollisionShape3D.new()
+	solid.shape=BoxShape3D.new()
+	solid.shape.size=Vector3(.12,1,.12)
+	shelf.add_child(solid)
+	game.add_child(shelf)
+	shelf.global_position=feet+Vector3.UP*.6+hoist.global_basis.z*.45
+	await frames(2)
+	expect(hoist._clear_of(game.player)=="Blocked by the shelf","name the obstacle behind the bar")
+	shelf.free()
+	driver.key(KEY_E,false)
+	await frames(4)
+
 # The two trestles and the parked timbers leave a walkway on the east.
 # Look across the rim from that side and around the hanging load.
 func asks(sid: String, feet: Vector3) -> String:

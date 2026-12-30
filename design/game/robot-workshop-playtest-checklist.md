@@ -7429,6 +7429,7 @@ New wording in build order. Player feedback is still open.
 - New refusals “Fit the neck”, “Lock the shoulder joint”, “Lower the rim”, “Fit a rim screw” and save error “Invalid rim screw travel.”
 - New Shoulder cup step 5 goal “Stand the lower lid and both end plates around the motor.”
 - New Shoulder cup step 6 goal “Drive two screws from below the turning plate and two through the lid.”
+- Shoulder cup step 2, “Step back” → “Blocked by the shelf” when the shelf blocks the step. The cue leads east of the trestles.
 - New Shoulder cup step 7 goal “Thread the arm cable through the shaft and screw the junction box to the plate.”
 - New Shoulder cup step 8 goal “Plug the hub motor lead into the junction box and motor.”
 - New Shoulder cup step 9 goal “Fit the fourth wall and tighten all four screws.”
