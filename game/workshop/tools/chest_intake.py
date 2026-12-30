@@ -10,6 +10,7 @@ PAGES = {
     "vanes": ("Stand each vane on its arm and press the last vane down.", "Press", "press"),
     "vane-top": ("Push the bushes onto the upper pins and screw on the top rail.", "Tighten", "wrench"),
     "walls": ("Slide the four walls into the frame groove.", "Slide", "slide"),
+    "vane-motor": ("Bolt on the bracket and tighten the motor screws with the long wrench.", "Tighten", "long"),
 }
 
 STAGES = [(10, "vanes", "vanes"), (24, "fan", "fan"), (28, "filter", "filter")]
