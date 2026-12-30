@@ -241,10 +241,14 @@ func run() -> void:
 	var frame=machine(preload("res://scripts/engine_frame.gd"),"engine_frame")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("engine"):
-			frame.engines[owner]={"moves":game.runtime.definition(owner).engine.moves,"made":{},"home":{},"drawn":{}}
+			frame.engines[owner]={"moves":game.runtime.definition(owner).engine.moves,"made":{},"home":{},"drawn":{},"clips":{}}
 			for command in frame.engines[owner].moves:
 				frame.engines[owner].made[command]=true
 				for sid in frame.engines[owner].moves[command].pieces:frame.engines[owner].home[sid]=1.0;frame.engines[owner].drawn[sid]=1.0
+				if frame.engines[owner].moves[command].how=="snap":
+					for sid in frame.engines[owner].moves[command].pieces:
+						frame.engines[owner].clips[sid]=frame.LoomClips.new(frame.engines[owner].moves[command].spots)
+						frame.engines[owner].clips[sid].put(1.0)
 	var pump=machine(preload("res://scripts/pump_drive.gd"),"pump_drive")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("pump"):pump.pumps[owner]={"made":{"spin":true,"lock":true,"invert":true}}
