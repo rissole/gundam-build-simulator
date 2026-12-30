@@ -2596,6 +2596,156 @@
    "fov": 37
   },
   {
+   "id": "hub-crown",
+   "title": "Shoulder motor · Twelve coils",
+   "stage": "chest_hub_motor",
+   "page": "Twelve coils",
+   "row": 3,
+   "by": "chest_hub_motor",
+   "feet": [
+    0.3,
+    0,
+    1.02
+   ],
+   "look": [
+    0,
+    -0.14,
+    0
+   ],
+   "lift": -1.1,
+   "fov": 43
+  },
+  {
+   "id": "hub-rotor",
+   "title": "Shoulder motor · Brake housing",
+   "stage": "chest_hub_motor",
+   "page": "Brake housing",
+   "row": 2,
+   "by": "chest_hub_motor",
+   "feet": [
+    -0.3,
+    0,
+    1.02
+   ],
+   "look": [
+    0,
+    -0.14,
+    0
+   ],
+   "lift": -1.1,
+   "fov": 43
+  },
+  {
+   "id": "hub-release",
+   "title": "Shoulder motor · Brake magnet",
+   "stage": "chest_hub_motor",
+   "page": "Brake magnet",
+   "row": 5,
+   "by": "chest_hub_motor",
+   "feet": [
+    0.45,
+    0,
+    1.02
+   ],
+   "look": [
+    0,
+    -0.14,
+    0
+   ],
+   "lift": -1.1,
+   "fov": 43
+  },
+  {
+   "id": "hub-cap",
+   "title": "Shoulder motor · End cap",
+   "stage": "chest_hub_motor",
+   "page": "End cap",
+   "row": 2,
+   "by": "chest_hub_motor",
+   "feet": [
+    0.15,
+    0,
+    1.02
+   ],
+   "look": [
+    0,
+    -0.14,
+    0
+   ],
+   "lift": -1.1,
+   "fov": 43
+  },
+  {
+   "id": "hub-sun",
+   "title": "Shoulder motor · Bench power",
+   "stage": "chest_hub_motor",
+   "page": "Bench power",
+   "row": 0,
+   "by": "chest_hub_motor",
+   "feet": [
+    0.35,
+    0,
+    1.02
+   ],
+   "look": [
+    0,
+    -0.14,
+    0
+   ],
+   "lift": -1.1,
+   "fov": 43
+  },
+  {
+   "id": "turn-web",
+   "title": "Shoulder joint · Inner race",
+   "stage": "chest_turn",
+   "page": "Inner race",
+   "row": 0,
+   "feet": [0.125, 0, 6.3],
+   "look": [-0.975, 1.14, 5.65],
+   "fov": 54
+  },
+  {
+   "id": "turn-cage",
+   "title": "Shoulder joint · Twenty-four balls",
+   "stage": "chest_turn",
+   "page": "Twenty-four balls",
+   "row": 0,
+   "feet": [-0.075, 0, 6.31],
+   "look": [-0.975, 1.14, 5.65],
+   "fov": 54
+  },
+  {
+   "id": "turn-stops",
+   "title": "Shoulder joint · Stops",
+   "stage": "chest_turn",
+   "page": "Stops",
+   "row": 0,
+   "feet": [-2.075, 0, 6.05],
+   "look": [-0.975, 1.14, 5.65],
+   "fov": 54
+  },
+  {
+   "id": "turn-planets",
+   "title": "Shoulder joint · Tongue",
+   "stage": "chest_turn",
+   "page": "Tongue",
+   "row": 0,
+   "feet": [-0.075, 0, 6.29],
+   "look": [-0.975, 1.14, 5.65],
+   "fov": 54
+  },
+  {
+   "id": "turn-brake",
+   "title": "Shoulder joint · The brake holds",
+   "stage": "chest_turn",
+   "page": "The brake holds",
+   "row": 0,
+   "feet": [0.0, 0, 6.42],
+   "look": [-0.975, 1.14, 5.65],
+   "fov": 54
+  },
+  {
    "id": "mount-half",
    "title": "The first cockpit mount on its stand, slide and jaws in, the end cap to come",
    "stage": "chest_mounts",
@@ -3231,6 +3381,44 @@
    "feet": [-10.4, 0, 13.9],
    "look": [-7.5, 1.4, 10.2],
    "lift": -1.1
+  },
+  {
+   "id": "neck-gear",
+   "title": "The neck's trestles and shoes on the floor behind chest rack B",
+   "stage": "chest_neck",
+   "page": "Trestles",
+   "row": 0,
+   "feet": [-13.6, 0, 23.4],
+   "look": [-12.0, 0.6, 25.4]
+  },
+  {
+   "id": "neck-webs",
+   "title": "The nest of webs in its shoes on the west trestles, a cross web still missing",
+   "stage": "chest_neck",
+   "page": "Cross webs",
+   "row": 0,
+   "feet": [-10.0, 0, 21.3],
+   "look": [-8.0, 1.1, 19.6]
+  },
+  {
+   "id": "neck-ring",
+   "title": "Crouched beside the trestles: the ring nut on the spoke's thread, up between the webs",
+   "stage": "chest_neck",
+   "page": "Ring nut",
+   "row": 1,
+   "feet": [-8.92, 0, 19.68],
+   "look": [-8.05, 1.09, 19.6],
+   "crouch": true,
+   "hud": "play"
+  },
+  {
+   "id": "neck-box",
+   "title": "The finished neck box on the east trestles, the west pair empty beside it",
+   "stage": "chest_neck",
+   "page": "End plates",
+   "row": 3,
+   "feet": [-6.9, 0, 22.3],
+   "look": [-6.2, 1.1, 19.4]
   },
   {
    "id": "core-shell-bench",

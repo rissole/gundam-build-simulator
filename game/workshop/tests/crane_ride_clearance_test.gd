@@ -27,7 +27,7 @@ const KNOWN := {
 ## galleries_needed), so they are clear in their own stages.
 const HIP_GALLERIES := "the hip galleries stand there until the hip is on the gantry; put away by then"
 const KNOWN_HIP := ["core pickup","backpack_store seat","head_right pickup",
-	"head_baseplate_to_fixture seat","head_right_to_fixture seat","head_top_to_fixture seat"]
+	"head_right_to_fixture seat","head_top_to_fixture seat"]
 ## Trips judged only in their own stage: their world never matches the foot
 ## stage's. The right shin's pickup platform hangs over the left spar's rack,
 ## and the left spar has left it by then (crane_ride_right_leg_test). The right
@@ -35,6 +35,9 @@ const KNOWN_HIP := ["core pickup","backpack_store seat","head_right pickup",
 ## (crane_ride_arm_store_test). The engine cart's platform lands where the right
 ## upper-leg beam lies until the right leg is built (flange_ride_test, axle_ride_test, base_ride_test).
 const OWN_STAGE := ["right_shin","right_arm_store","flange_1","axle_1","axle_2","base_1"]
+## Both legs' knee forks and upper-leg beams wait where the neck's trestles stand later: the trestles say "Finish the legs
+## first" until those four are on. Judged and ridden in chest_neck_crane_input_test.
+const NECK := ["top_plate","neck_flange","neck_spoke","neck_nest"]
 
 ## Trips whose way down meets something in this world -> why it may, judged
 ## 2026-12-26 in the stage that makes the trip, drawn triangles against drawn
@@ -66,8 +69,8 @@ func run() -> void:
 	_check_knees()
 	var known: Dictionary=KNOWN.duplicate()
 	for end in KNOWN_HIP:known[end]=HIP_GALLERIES
-	ends_clear(crane.tasks.keys().filter(func(key):return ride.ridden(key) and key not in OWN_STAGE),"foot",known)
-	ways_clear(crane.tasks.keys().filter(func(key):return ride.ridden(key) and key!="right_arm_store"),"foot",WAY_OPEN.keys())
+	ends_clear(crane.tasks.keys().filter(func(key):return ride.ridden(key) and key not in OWN_STAGE+NECK),"foot",known)
+	ways_clear(crane.tasks.keys().filter(func(key):return ride.ridden(key) and key!="right_arm_store" and key not in NECK),"foot",WAY_OPEN.keys())
 	_off_the_racks()
 	for key in ["foot_cradle","right_foot","empty_pallet"]:expect(ride.ridden(key),key+" is ridden")
 	if fill_to_cradle():await ride_route("foot_cradle",NAN,Vector3(-2.0,0,0))

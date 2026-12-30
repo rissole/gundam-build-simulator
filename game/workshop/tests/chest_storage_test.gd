@@ -1,6 +1,6 @@
 extends "res://tests/core_storage_test.gd"
 ## The chest's first stage in the parts hall (tools/chest_storage.py): every number in
-## its place in aisle 6 or the hardware bank, seen between its neighbours, and taken from
+## its place in aisles 3, 4, 6 or the hardware bank, seen between its neighbours, and taken from
 ## the aisle by real input; what only a machine lifts shows its name until that machine takes it.
 var supply: Dictionary
 var chest: Array = []
@@ -23,7 +23,7 @@ func run() -> void:
 	straight_looks()
 	await past_a_build()
 	for kind in chest:
-		if not kind in ["h-06016","w-16","h-20060"] and game.bins[kind].get_meta("section") not in ["chest","cockpit"]:continue
+		if not kind in ["h-06016","w-16","h-20060"] and game.bins[kind].get_meta("section") not in ["chest","core_shell","cockpit"]:continue
 		taken(kind)
 		if chest.find(kind)%20==0:await frames(1)
 	var passed := checks.all(func(c):return c.passed)
@@ -35,8 +35,8 @@ func _carry(kind: String) -> String:return game.model.definitions.parts[kind].ca
 
 func homes() -> void:
 	var homeless := chest.filter(func(kind):return not game.bins.has(kind))
-	var elsewhere := chest.filter(func(kind):return game.bins.has(kind) and game.bins[kind].get_meta("section") not in ["chest","cockpit","fasteners","booster_engines"])
-	expect(chest.size()==223 and homeless.is_empty() and elsewhere.is_empty(),"223 chest numbers each have their one home, in the planned aisles or bank: %d %s %s"%[chest.size(),str(homeless),str(elsewhere)])
+	var elsewhere := chest.filter(func(kind):return game.bins.has(kind) and game.bins[kind].get_meta("section") not in ["chest","core_shell","cockpit","fasteners","booster_engines"])
+	expect(chest.size()==271 and homeless.is_empty() and elsewhere.is_empty(),"271 chest numbers each have their one home, in the planned aisles or bank: %d %s %s"%[chest.size(),str(homeless),str(elsewhere)])
 	var pieces := 0
 	var absent := []
 	# Every piece is in the game once: stock on its shelf or rack, or a piece the base is built from.
@@ -48,7 +48,7 @@ func homes() -> void:
 		if not supply.floor.has(item.part_id):pieces += 1
 		if held.count(item.instance_id)!=1 or not game.model.items.has(item.instance_id):absent.append(item.instance_id)
 		elif not built.has(item.instance_id) and game.model.items[item.instance_id].location!="bin":absent.append(item.instance_id)
-	expect(pieces==894 and absent.is_empty(),"894 pieces are stock on the shelves, and so is all on the racks (chest_racks_test) but the base's: %d %s"%[pieces,str(absent.slice(0,5))])
+	expect(pieces==1256 and absent.is_empty(),"1256 pieces are stock on the shelves, and so is all on the racks (chest_racks_test) but the base's: %d %s"%[pieces,str(absent.slice(0,5))])
 
 ## Every part on an open shelf stands inside its own place, on its floor, clear of the sheets beside it.
 func slots() -> void:

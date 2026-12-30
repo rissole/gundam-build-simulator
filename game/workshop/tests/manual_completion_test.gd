@@ -215,6 +215,12 @@ func run() -> void:
 		winder._read_definition(str(owner),game.runtime.definition(owner).get("slots",{}))
 		for sid in game.model.assemblies[owner].slots:winder.supplied(str(owner),str(sid))
 	for plug in winder.locked:game.model.assemblies[plug].parent="power_core"
+	# Every nut and post wound home in its thread.
+	var threads=machine(preload("res://scripts/thread_wind.gd"),"thread_wind")
+	for owner in game.model.assemblies:
+		for sid in game.model.assemblies[owner].slots:
+			if not game.model.slot_definition(owner,sid).has("wind"):continue
+			threads.places[owner+"."+sid]={"owner":owner,"sid":sid};threads.home[owner+"."+sid]=1.0
 	var hands=machine(preload("res://scripts/core_controls.gd"),"core_controls")
 	for owner in game.model.assemblies:
 		for step in game.runtime.definition(owner).get("manual",[]):
@@ -259,6 +265,10 @@ func run() -> void:
 		for command in game.runtime.definition(owner).get("hand_moves",{}):seat.done[command]=true
 	var pedal=machine(preload("res://scripts/pedal_bench.gd"),"pedal_bench")
 	for command in pedal.LABELS:pedal.made[command]=true
+	var hub=machine(preload("res://scripts/hub_drive.gd"),"hub_drive")
+	hub.made=hub.LABELS.size()
+	var fork=machine(preload("res://scripts/socket_fork.gd"),"socket_fork")
+	fork.made=fork.LABELS.size()
 	var eye=machine(preload("res://scripts/eye_drive.gd"),"eye_drive")
 	for cmd in eye.LABELS:eye.made[cmd]=true
 	var finder=machine(preload("res://scripts/range_drive.gd"),"range_drive")

@@ -26,6 +26,7 @@ const HEAD_REST = "res://assets/head/rest/head-rest.json"
 const VisualModels = preload("res://scripts/visual_models.gd")
 const RenderGroup = preload("res://scripts/assembly_render_group.gd")
 const Finish = preload("res://scripts/robot_kit_finish.gd")
+const Kit = preload("res://scripts/rig_kit.gd")
 ## A build's own source ids for a core-parts.json piece (core-build.json
 ## "sources"): the wound inner layer, whose own id there is a reel's stock item.
 const ALIASES = {"PC-307__wound":"PC-307__001","PC-307__wound2":"PC-307__002",
@@ -128,12 +129,20 @@ static func reel_mesh(discs: Array) -> ArrayMesh:
 		tool.commit(out)
 	return out
 
+## One of the rig kit's models as a piece the workshop lends a build, in the model's own frame.
+static func kit_mesh(model: String) -> ArrayMesh:
+	var names: Array = Kit.parts(model)
+	var out := SurfaceTool.new();out.begin(Mesh.PRIMITIVE_TRIANGLES)
+	out.append_from(Kit.mesh(model,names),0,Kit.at(model,names[0]))
+	out.set_material(Kit.material())
+	return out.commit()
+
 ## The playable pieces' sources (core-build.json "sources", `records`) into the
 ## workshop's own, as LegSourceGeometry.add_sources does the leg's.
 static func add_sources(destination: Dictionary, records: Dictionary) -> void:
 	for uid in records:
 		var record: Dictionary = records[uid]
-		var made: Mesh = reel_mesh(record.reel) if record.has("reel") else mesh(uid)
+		var made: Mesh = reel_mesh(record.reel) if record.has("reel") else kit_mesh(record.kit) if record.has("kit") else mesh(uid)
 		var size: Vector3 = made.get_aabb().size
 		var q: Array = record.quaternion
 		var p: Array = record.position

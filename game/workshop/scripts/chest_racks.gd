@@ -1,7 +1,7 @@
 extends Node3D
 ## The chest's largest pieces on four low racks in the assembly stores, bolted into
-## one L (each drawn in its own axes and turned), and its build trestles where they wait (workshop-layout.json chest_racks and
-## chest_trestles, from tools/chest_racks.py). A number is one bin (part_storage.gd)
+## one L (each drawn in its own axes and turned), and behind them the neck's trestles and shoes on the floor until they are
+## carried to their place (workshop-layout.json chest_racks and chest_trestles.stock, from tools/chest_racks.py). A number is one bin (part_storage.gd)
 ## with every piece of it in sight: the next one to go is the bin's ShelfPart, and
 ## the bin goes on to the piece after it as they leave.
 const Builder = preload("res://scripts/rig_builder.gd")
@@ -30,7 +30,9 @@ func setup(shelves: Node) -> void:
 	storage = shelves;name = "ChestRacks"
 	data = Layout.layout().workshop.chest_racks
 	for rack in data.racks:_rack(rack,data.places.filter(func(place):return place.rack == rack.id))
-	_trestles(Layout.layout().workshop.chest_trestles)
+	var gear: Dictionary = Layout.layout().workshop.chest_trestles.stock
+	var frame := Node3D.new();frame.name = "ChestGear";frame.rotation.y = deg_to_rad(gear.turn);add_child(frame)
+	for place in gear.places:_bin(frame,gear,place)
 
 ## A drawn member that is solid as it looks.
 func _member(id: String, at: Vector3, size: Vector3, role: String, by: String) -> void:
@@ -75,6 +77,14 @@ func _rack(rack: Dictionary, places: Array) -> void:
 		cards.append({"number":place.number,"pose":_bin(frame,rack,place)})
 	if places.any(func(place):return place.has("lean")):_lean_rails(places.filter(func(place):return place.has("lean")),rack.rail_z)
 	if places.any(func(place):return place.bed == "deck"):_hoist_bay(rack)
+	elif places.any(func(place):return place.bed == "slot"):
+		var hoops := []
+		for place in places:
+			if place.bed=="slot":
+				for at in place.stock:
+					if hoops.is_empty():hoops.append(at[0]-.165)
+					hoops.append(at[0]+.165)
+		_dividers(hoops,z0,z1)
 	_build.finish()
 	_draw_cards(frame,cards,Vector3((x0+x1)/2,0,(z0+z1)/2))
 
@@ -154,11 +164,7 @@ func _lean_rails(places: Array, z: float) -> void:
 func _hoist_bay(rack: Dictionary) -> void:
 	var z0: float = rack.bounds[2];var z1: float = rack.bounds[3]
 	var a: float = data.hoist_bay[0]+POST/2;var b: float = data.hoist_bay[1]-POST/2
-	for k in data.hoops.size():
-		var x: float = data.hoops[k]
-		var hoop := [Vector3(x,TOP-.01,z0+.05),Vector3(x,.58,z0+.05),Vector3(x,.62,z0+.09),Vector3(x,.62,z1-.09),Vector3(x,.58,z1-.05),Vector3(x,TOP-.01,z1-.05)]
-		_build.polyline("hoop_%d"%k,hoop,.012,"rail","rail_0")
-		storage._collision(_body,Vector3(x,(TOP+.632)/2,(z0+z1)/2),Vector3(.024,.632-TOP,z1-z0-.076))
+	_dividers(data.hoops,z0,z1)
 	var beam := 1.27
 	for z in [z0+POST/2,z1-POST/2]:
 		var end := "front" if z < (z0+z1)/2 else "back"
@@ -189,12 +195,16 @@ func _bin(frame: Node3D, rack: Dictionary, place: Dictionary) -> Transform3D:
 	var mesh: MeshInstance3D = storage.game._mesh(storage.game.type_sources[place.kind])
 	var basis := turn.inverse()*Basis.from_euler(AssemblyRuntime.vec(place.turn)*PI/180.0)
 	record.turns = [];record.seats = []
+	var points := mesh.mesh.get_faces() if place.get("mesh_bounds",false) else PackedVector3Array()
 	for k in stock.size():
 		# `over`: that piece goes into the chest turned over about its own z, and lies here so.
 		var lies := basis*Basis(Vector3.BACK,PI) if place.get("over",-1) == k else basis
 		# `about`: that one lies half a turn round.
 		if place.get("about",-1) == k:lies = basis*Basis(Vector3.UP,PI)
 		var bounds: AABB = Transform3D(lies,Vector3.ZERO)*mesh.mesh.get_aabb()
+		if not points.is_empty():
+			bounds = AABB(lies*points[0],Vector3.ZERO)
+			for vertex in points:bounds = bounds.expand(lies*vertex)
 		record.turns.append(lies);record.seats.append(-Vector3(bounds.get_center().x,bounds.position.y,bounds.get_center().z))
 	for k in stock.size():
 		var prop: MeshInstance3D = mesh if k == 0 else mesh.duplicate()
@@ -211,6 +221,11 @@ func _bin(frame: Node3D, rack: Dictionary, place: Dictionary) -> Transform3D:
 		record.packing = strips
 	bin.set_meta("stands",size.y);bin.set_meta("deck_x",(turn.inverse()*Vector3(-record.aside,0,0)).x)
 	bin.set_meta("opening",Vector2(size.x/2,size.y+.12))
+	stocked[place.kind] = record
+	if place.bed == "floor":
+		# No rack, no card.
+		record.card = Vector3(stock[0].x,.2,edge);restock(place.kind,stock.size())
+		return Transform3D.IDENTITY
 	# Its card: on the skid's face, or on the shelf's beam.
 	var width := .16 if place.bed == "slot" else .20
 	var high: bool = place.bed == "deck"
@@ -225,7 +240,6 @@ func _bin(frame: Node3D, rack: Dictionary, place: Dictionary) -> Transform3D:
 	if not high:_build.block("ledge_"+str(place.kind),Vector3(middle,.13,face)+out*.014,Vector3(width*.6,.02,.034),"foundation","rail_0" if north else "rail_2")
 	var card: Transform3D = clip*Transform3D(Basis.from_scale(Vector3(width,width/(3.0 if width < .20 else 2.0),1)),Kit.at("clip_200","Card").origin)
 	record.card = card.origin
-	stocked[place.kind] = record
 	restock(place.kind,stock.size())
 	return card
 
@@ -290,22 +304,9 @@ func _draw_cards(frame: Node3D, cards: Array[Dictionary], middle: Vector3) -> vo
 	node.set_meta("visual_only",true)
 	frame.add_child(node)
 
-## The pair of build trestles (models/rigs/chest-trestles) where they wait.
-func _trestles(place: Dictionary) -> void:
-	var root := Node3D.new();root.name = "ChestTrestles";add_child(root)
-	for k in place.trestles.size():
-		var body := _solid(root,"Trestle%d"%k,"trestle",Transform3D(Basis.IDENTITY,Vector3(place.trestles[k][0],0,place.trestles[k][1])))
-		for box in place.solids:storage._collision(body,Vector3(box[0]+box[1],box[2]+box[3],box[4]+box[5])/2,Vector3(box[1]-box[0],box[3]-box[2],box[5]-box[4]))
-	for k in place.timbers.size():
-		var body := _solid(root,"Timber%d"%k,"timber",Transform3D(Basis(Vector3.UP,PI/2),AssemblyRuntime.vec(place.timbers[k])))
-		storage._collision(body,Vector3(0,.05,0),Vector3(1.2,.1,.1))
-	for k in place.shoes.size():
-		var at: Array = place.shoes[k]
-		Kit.add(root,"trestle_shoe",Kit.parts("trestle_shoe"),Transform3D(Basis(Vector3.UP,deg_to_rad(at[3])),Vector3(at[0],at[1],at[2]))).name = "Shoe%d"%k
-
-func _solid(parent: Node3D, title: String, model: String, at: Transform3D) -> StaticBody3D:
-	var body := StaticBody3D.new();body.name = title;body.collision_layer = PhysicsLayers.WORLD;body.transform = at
-	body.set_meta("player_name","trestle")
-	parent.add_child(body)
-	Kit.add(body,model,Kit.parts(model)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-	return body
+func _dividers(hoops: Array, z0: float, z1: float) -> void:
+	for k in hoops.size():
+		var x: float = hoops[k]
+		var hoop := [Vector3(x,TOP-.01,z0+.05),Vector3(x,.58,z0+.05),Vector3(x,.62,z0+.09),Vector3(x,.62,z1-.09),Vector3(x,.58,z1-.05),Vector3(x,TOP-.01,z1-.05)]
+		_build.polyline("hoop_%d"%k,hoop,.012,"rail","rail_0")
+		storage._collision(_body,Vector3(x,(TOP+.632)/2,(z0+z1)/2),Vector3(.024,.632-TOP,z1-z0-.076))

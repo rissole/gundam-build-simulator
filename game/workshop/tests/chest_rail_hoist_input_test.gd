@@ -7,6 +7,8 @@ const RAIL := "chest_rail"
 
 func named() -> String:return "CHEST_RAIL_HOIST_INPUT"
 
+func lower_half() -> bool:return false
+
 func run() -> void:
 	if not await begin("chest_frame"):finish(named());return
 	hoist=game.equipment.get_equipment("floor_hoist");trolley=game.equipment.get_equipment("parts_trolley");stands=game.equipment.get_equipment("chest_stands")
@@ -23,9 +25,15 @@ func run() -> void:
 	stands.apply({"version":1,"height":float(stands.data.rise)});await frames(6)
 	expect(stands.action_error("down").is_empty(),"empty, they may go down again: "+stands.action_error("down"))
 	# The upper one on the rack goes first.
-	for sid in ["CH-251__002","CH-251__001"]:
-		if not await bring(sid,sid=="CH-251__001"):finish(named());return
-		if sid=="CH-251__002":expect(stands.action_error("down")=="Finish the front rail","a half on them, the stands stay up: "+stands.action_error("down"))
+	if not lower_half():
+		if not await bring("CH-251__002",false):finish(named());return
+		expect(stands.action_error("down")=="Finish the front rail","a half on them, the stands stay up: "+stands.action_error("down"))
+		expect(game.model.integrity_errors().is_empty(),"the model holds")
+		finish(named());return
+	await supplied(RAIL,["CH-251__002"])
+	first=false
+	brought={"ch-251":1}
+	if not await bring("CH-251__001",true):finish(named());return
 	await supplied(RAIL,manual[0].slots)
 	expect(game.manual_progress.status(RAIL,0)=="done",page_title+" is done")
 	expect(game.model.integrity_errors().is_empty(),"the model holds")

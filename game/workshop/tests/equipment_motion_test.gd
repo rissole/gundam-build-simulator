@@ -353,6 +353,20 @@ func crane_motion() -> void:
 	expect(crane._sweep(approach,crane.receiver_pose).is_empty(),"look-ahead may enter the authorized receiver contact zone without deadlocking outside it")
 	var unrelated = obstacle(game,Vector3(3,.15,3),Vector3(.1,.1,.1),Motion.PARTS);await frames(2)
 	expect(not crane._sweep(approach,crane.receiver_pose).is_empty() and crane.motion_obstruction.get("collider") == unrelated,"receiver contact excludes only its mating body, never an unrelated loose part")
+	unrelated.free()
+	# A load of many shapes, open in its middle, let down round something that stands there: its coarse box meets that, none
+	# of its shapes does. Nothing is in the way, and nothing may be named as if it were (the neck's nest over its plate).
+	crane.load_body.get_child(0).free()
+	for turn in 16:
+		var corner := CollisionShape3D.new();corner.shape = BoxShape3D.new();corner.shape.size = Vector3.ONE*.05
+		corner.position = Vector3.RIGHT.rotated(Vector3.UP,turn*TAU/16)*.3;crane.load_body.add_child(corner)
+	var inside := obstacle(game,Vector3(5,0,5),Vector3(.1,.4,.1),Motion.PARTS);await frames(2)
+	var over := Transform3D(Basis.IDENTITY,Vector3(5,.6,5));var down := Transform3D(Basis.IDENTITY,Vector3(5,0,5))
+	crane.motion_obstruction = {}
+	expect(not crane.load_geometry().proxy.is_empty() and Motion.sweep(crane,[{"shapes":crane.load_geometry().proxy,"margin":.001,"linear":true}],16,func(weight):return over.interpolate_with(down,weight),crane.load_geometry().rids).get("collider") == inside,"the coarse box round an open load meets what stands in its middle")
+	expect(crane._sweep(over,down).is_empty() and crane.motion_obstruction.is_empty(),"its shapes pass it, and the crane names nothing in the way: "+str(crane.motion_obstruction))
+	inside.position = Vector3(5.3,0,5);await frames(2)
+	expect(not crane._sweep(over,down).is_empty() and crane.motion_obstruction.get("collider") == inside,"under a shape of its own it stops the load")
 	game.free();await frames(1)
 func rail_motion() -> void:
 	var game = Game.new();root.add_child(game)

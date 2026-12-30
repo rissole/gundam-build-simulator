@@ -51,7 +51,7 @@ def plan_with_eye():
         assert row["kind"] == bank["kind"]
         for i, f in enumerate(bank["families"]):
             if f:
-                assert row["families"][i] not in {p["part_id"] for p in data()["items"]}
+                assert row["families"][i] == "OR-240" or row["families"][i] not in {p["part_id"] for p in data()["items"]}
                 row["families"][i] = f
                 numbers.remove(f)
     assert not numbers
@@ -90,12 +90,13 @@ def stocked():
     """The numbers with pieces in the game that have a place on these shelves."""
     placed = {f for side in bays().values() for _, fams in side for f in fams if f}
     placed.update(f for _, fs in cockpit() for f in fs if f)
+    placed.update(f for _, row in shoulder_bays() for f in row if f)
     eye = json.loads((core_storage.ASSETS / "head/head-parts.json").read_text())
     return sorted(placed & {i["part_id"] for i in data()["items"] + eye["items"]})
 
 
 def shelved():
-    poses = core_storage.shelved(data(), [v for side in bays().values() for v in side]+cockpit(), set(stocked()), FEW, PLUMB)
+    poses = core_storage.shelved(data(), [v for side in bays().values() for v in side]+cockpit()+shoulder_bays(), set(stocked()), FEW, PLUMB)
     # Undo the lean of the seat back before turning the thin edge across the slot.
     for family in ("CH-715", "CH-735"):
         poses[family] = dict(rotation=[-15, 90, 0], lean=0, rail=None)
@@ -117,3 +118,27 @@ def cockpit():
             if row["part_no"].lower() in data()["parts"]:
                 column[1][int(row["place_from"])-1] = row["part_no"]
     return [columns[z] for z in sorted(columns, reverse=True) if z >= min(k for k, (_, fs) in columns.items() if any(fs))]
+
+
+def shoulder_bays():
+    """Aisle 3 east starts at -9.85. Preserve the approach and unstocked bays."""
+    import csv
+    rows = [("L", [None, None]) for _ in range(3)]
+    for kind in "hhhmmcww":
+        rows.append((kind, [None] * len(core_storage.KINDS[kind][1])))
+    with PLAN.with_name("homes.csv").open() as file:
+        for row in csv.DictReader(file):
+            if row["aisle_side"] != "3E" or row["part_no"] not in {piece["part_id"] for piece in data()["items"]}:
+                continue
+            kind, places = rows[3 + round((-14.65 - float(row["front_z"])) / .8)]
+            assert kind == row["shelf"]
+            places[int(row["place_from"]) - 1] = row["part_no"]
+    # Adjacent rings in the narrow slots hide each other from oblique looks.
+    # Spread them across the same two top shelves with empty slots between.
+    first, second = rows[-2][1], rows[-1][1]
+    assert first[7:] == ["CH-807", "CH-817", "CH-809"] and not any(second)
+    second[8], second[5] = first[8:]
+    first[8:] = [None, None]
+    # The head's drawers now occupy the seal's old place. Use a wide bottom drawer.
+    rows[7][1][-1] = "OR-240"
+    return rows

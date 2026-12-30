@@ -1,4 +1,4 @@
-"""Where the chest's largest pieces and its build trestles stand on the open floor.
+"""Where the chest's largest pieces and its build trestles wait on the open floor.
 
 Four low racks, bolted into one L in the assembly stores' west half, hold what the plan leaves out of aisle 6 (`floor` in
 chest-parts.json: 29 numbers, 45 pieces; W8-handoff.md has the reasons, CP6-handoff.md those of the band floors and lifting posts). A crane or hoist piece lies
@@ -31,14 +31,17 @@ RACKS = {
     "chest_rack_b1": [23.93, 26.82, 10.05, 11.50],
     "chest_rack_b2": [26.84, 30.27, 10.05, 11.65],
     "chest_rack_c": [30.29, 33.17, 10.05, 11.65],
+    "chest_rack_c1": [26.95, 33.17, 4.18, 5.16],
     "chest_rack_a": [-11.65, -4.20, 33.19, 34.18],
 }
-TURN = {"chest_rack_a": 0, "chest_rack_b1": -90, "chest_rack_b2": -90, "chest_rack_c": -90}
+TURN = {"chest_rack_c1": -90, "chest_rack_a": 0, "chest_rack_b1": -90, "chest_rack_b2": -90, "chest_rack_c": -90}
 # Racks of two lines: the rail between them, which the tall pieces stand against.
 RAILS = {"chest_rack_a": 33.685, "chest_rack_c": 10.465}
 LEAN = .05         # a tall piece's face from the middle of its rail
 # Where a rack is bolted to the next one: the middle of the gap, the flange's middle and its bolts (z).
-JOINS = {"chest_rack_b1": [[26.83, 10.13, 10.17], [26.83, 10.81, 10.86]],
+JOINS = {
+         "chest_rack_c1": [[33.18, 4.67, 4.70], [33.18, 5.08, 5.10]],
+         "chest_rack_b1": [[26.83, 10.13, 10.17], [26.83, 10.81, 10.86]],
          "chest_rack_b2": [[30.28, 10.13, 10.17], [30.28, 11.57, 11.53]],
          "chest_rack_c": [[33.18, 10.13, 10.17], [33.18, 10.505, 10.545], [33.18, 11.57, 11.53]]}
 FLOORS_AT = -11.6  # the band floors lie in the corner west of it, open above
@@ -65,17 +68,18 @@ TOE = .06          # the front one's face behind the rack's edge
 TRIPS = {"CH-101": ["side_beam_1", "side_beam_2"], "CH-102": ["cross_beam_1", "cross_beam_2"],
          "CH-131": ["spine_block_1", "spine_block_2", "spine_block_3", "spine_block_4"], "CH-132": ["spine_head_1", "spine_head_2"], "CH-127": ["front_floor"],
          "CH-202": ["header_1", "header_2"], "CH-205-R": ["rear_fork_1"], "CH-205-L": ["rear_fork_2"], "CH-211": ["spine_foot"],
-         "CH-221": ["beam_channel"], "CH-244": ["band_floor_1", "band_floor_2"], "CH-241-R": ["band_rack_r"], "CH-241-L": ["band_rack_l"], "CH-206-R": ["front_rib_1"], "CH-206-L": ["front_rib_2"], "CH-261": ["post_1", "post_2", "post_3", "post_4"]}
+         "CH-221": ["beam_channel"], "CH-244": ["band_floor_1", "band_floor_2"], "CH-241-R": ["band_rack_r"], "CH-241-L": ["band_rack_l"], "CH-206-R": ["front_rib_1"], "CH-206-L": ["front_rib_2"], "CH-261": ["post_1", "post_2", "post_3", "post_4"],
+         "CH-354": ["top_plate"], "CH-355": ["neck_flange"], "CH-356": ["neck_spoke"]}
 LEANS = {"CH-205-L": .72, "CH-205-R": .72, "CH-206-L": .72, "CH-206-R": .72, "CH-231": 1.30}  # the rail's height over the bed
 HOIST_BAY = (23.93, 25.32)
 UPPER = 1.38       # the bottom plate's underside: a sling and a lift clear over the feet below it
 # B1's slots from the hoist bay on; the first two are the hoist's.
 SLOTS = ["CH-367-L", "CH-367-R", "CH-105", "CH-105", "CH-137", "CH-137", "CH-134", "CH-364"]
 
-TRESTLES = [[-12.04, 24.30], [-12.04, 25.00]]  # middles, against B1's back; beams along x
-TIMBERS_X = [-12.29, -11.79]
-SHOES_X = [-.17, .17]   # on the lower beams, at .45
-# x0, x1, y0, y1, z0, z1 in a trestle's frame (models/rigs/chest-trestles/spec.json): beams, legs and feet.
+# The neck's trestles wait behind B1, in the racks' turned axes, their shoes on the floor beside them.
+GEAR = dict(id="chest_gear", bounds=[24.0, 26.80, 11.54, 12.54], turn=-90)
+TRESTLES, SHOES = [[24.30, 12.04], [24.94, 12.04], [25.58, 12.04], [26.22, 12.04]], [[26.59, 11.76], [26.59, 11.94], [26.59, 12.12], [26.59, 12.30]]
+# x0, x1, y0, y1, z0, z1 in a trestle's frame (design/game/rig-redesign/chest_machines.py): beams, legs and feet.
 TRESTLE_SOLIDS = [[-.5, .5, .88, 1.0, -.05, .05], [-.29, .29, .33, .45, -.05, .05], [.29, .37, .02, .88, -.04, .04],
                   [-.37, -.29, .02, .88, -.04, .04], [.28, .38, 0, .11, -.3, .3], [-.38, -.28, 0, .11, -.3, .3]]
 
@@ -236,8 +240,32 @@ def hall(rack, box):
     return list(box) if TURN[rack] == 0 else [r(-box[3]), r(-box[2]), box[0], box[1]]
 
 
+def shoulder_row():
+    """C1 returns north from row A. Only low stock below the chest delivery."""
+    rack = "chest_rack_c1"
+    out = []
+    for number, at, angle in [("CH-802-R", [27.61], -90), ("CH-802-L", [28.87], 90),
+                              ("CH-816", [29.85, 30.51], -90)]:
+        x, y, z = parts()[number]["size"]
+        arm = .40 if z > 1 else .18
+        flat = place(number, rack, "front", [[v, BED, 4.25+y/2] for v in at],
+                     [0, 90, angle], "bearers", bearers=[-arm, arm])
+        flat["size"] = [z, x, y]
+        out.append(flat)
+    for number, at in [("CH-803", [31.10, 31.43]), ("CH-808", [31.76, 32.09]),
+                       ("CH-827-R", [32.42]), ("CH-827-L", [32.75])]:
+        x, y, z = parts()[number]["size"]
+        tilt = number == "CH-803"
+        plate = place(number, rack, "front", [[v, SLOT_BED, 4.22+(y if tilt else z)/2] for v in at],
+                      [90, 0, 0] if tilt else AS_BUILT, "slot")
+        if tilt:
+            plate["size"] = [x, z, y]
+        out.append(plate)
+    return out
+
+
 def rows():
-    places = row_a() + rack_b1() + rack_b2() + rack_c()
+    places = row_a() + rack_b1() + rack_b2() + rack_c() + shoulder_row()
     assert sorted(p["number"] for p in places) == sorted(parts()), "every number once"
     for a in places:   # nothing overlaps, and all of it is over its rack
         for at in a["stock"]:
@@ -255,17 +283,16 @@ def rows():
     return dict(racks=racks, hoist_bay=list(HOIST_BAY), hoops=[r(HOIST_BAY[1]+.02+SLOT*k) for k in range(len(SLOTS)+1)], places=places)
 
 
-def trestles():
-    """The pair of build trestles where they wait, their timbers across them and their shoes on the lower beams."""
-    z = [t[1] for t in TRESTLES]
-    return dict(trestles=TRESTLES, solids=TRESTLE_SOLIDS, timbers=[[x, 1.0, r(sum(z) / 2)] for x in TIMBERS_X],
-                shoes=[[r(x + dx), .45, tz, 0 if dx < 0 else 180] for x, tz in TRESTLES for dx in SHOES_X])
+def gear():
+    """Where they lie until the neck: a rack without a frame."""
+    return dict(GEAR, places=[dict(kind="wg-11", facing="back", bed="floor", turn=[0, 90, 0], size=[.6, 1.0, 1.0], stock=[[x, 0, z] for x, z in TRESTLES]),
+                              dict(kind="wg-10", facing="back", bed="floor", turn=[0, 0, 0], size=[.10, .20, .16], stock=[[x, .08, z] for x, z in SHOES])])
 
 
 def footprints():
     """{unit: [x0, x1, z0, z1]} for the zone check."""
-    x, z = TRESTLES[0]
-    return {**{key: hall(key, box) for key, box in RACKS.items()}, "chest_trestles": [x - .5, x + .5, z - .3, TRESTLES[1][1] + .3]}
+    x0, x1, z0, z1 = GEAR["bounds"]
+    return {**{key: hall(key, box) for key, box in RACKS.items()}, "chest_trestles": [-z1, -z0, x0, x1]}
 
 
 if __name__ == "__main__":

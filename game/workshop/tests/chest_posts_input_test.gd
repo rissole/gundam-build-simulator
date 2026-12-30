@@ -4,6 +4,8 @@ extends "res://tests/chest_frame_crane_input_test.gd"
 const Refusal = preload("res://scripts/refusal.gd")
 const RoundTrip = preload("res://tests/kit/save_roundtrip.gd")
 var threads: Node3D
+var looked:=false
+var down_there: Vector3
 
 func named() -> String:return "CHEST_POSTS_INPUT"
 func mine() -> Array:return [1,2]
@@ -41,6 +43,7 @@ func screwed(uid: String, after: Array, first: bool) -> void:
 	expect(game.equipment.slot_state_error(BASE,after[0])=="Screw in the lifting post","the washer waits until it is down: "+game.equipment.slot_state_error(BASE,after[0]))
 	var row: Dictionary=game.manual_placement_guidance.current_objective(game.manual_progress.tracked())
 	expect(row.get("command","")=="wind","the manual asks for it to be screwed in: "+str(row).left(200))
+	if first:await led(uid)
 	var from: Array=[];var stands: Array=stood_round(seat)
 	for feet in stands:
 		await driver.stage_aim("the post from the floor",threads._spot(key(uid)),feet);await frames(3)
@@ -71,6 +74,53 @@ func screwed(uid: String, after: Array, first: bool) -> void:
 	expect(threads.controls().is_empty() and not threads.arrows.ghost.visible,"and is no more offered")
 	expect(game.equipment.slot_state_error(BASE,after[0]).is_empty(),"now the washer goes on: "+game.equipment.slot_state_error(BASE,after[0]))
 	expect(not game.manual_placement_guidance.pickup_sources().is_empty(),"and glows")
+
+## Up on the crane's platform, too far off to turn it, it doesn't glow: the arrow stands on the floor it is turned from.
+func from_the_platform() -> void:
+	var uid:="CH-261__%03d"%mine()[0];var piece: Node3D=threads._piece(key(uid))
+	var guide: Node=game.manual_control_guidance;var post: Vector3=threads._on(key(uid),0.0)
+	ride.controls_ui.shut();driver.look(post);await frames(60)
+	var down: Variant=game.manual_cue_marker.pointed
+	expect(guide._comes=="down" and not guide.visible_controls.has(piece),"on the platform it doesn't glow: %s, %.2f m off, aboard %s"%[guide._comes,game.camera.global_position.distance_to(threads._spot(key(uid))),ride.rider()!=null])
+	expect(down is Vector3 and absf(down.y)<.1 and (down-post).slide(Vector3.UP).length()<1.6,"the arrow stands on the floor by it: "+str(down))
+	down_there=down if down is Vector3 else Vector3.ZERO
+	ride.controls_ui.open();await frames(3)
+
+func hold_key(code: int, until: Callable, limit: int = 900) -> bool:
+	if code==KEY_SPACE and not looked and crane.attached_count()==0 and not threads.controls().is_empty():
+		looked=true;await from_the_platform()
+	return await super(code,until,limit)
+
+## From there it is offered. Right under its bracket, which hides it, the arrow leads out to where it shows.
+func led(uid: String) -> void:
+	var guide: Node=game.manual_control_guidance;var post: Vector3=threads._on(key(uid),0.0);var down:=down_there
+	var turned := func() -> bool:return game.target.get("action","")=="wind:"+key(uid) and game.targeting.offered_key=="Hold E"
+	# Standing or, asked to by the prompt, crouched. Which side of it they look at is only known once they stand there.
+	var offered := func(at: Vector3) -> void:
+		for once in 2:await driver.stage_aim("where the arrow stood",threads._spot(key(uid)),at)
+		await frames(30)
+		if not turned.call():
+			expect(game.hud.target_label.text.ends_with("Crouch"),"there the prompt asks to crouch: "+game.hud.target_label.text)
+			driver.tap(KEY_C);await frames(20)
+			for once in 2:await driver.stage_aim("where the arrow stood",threads._spot(key(uid)),at)
+			await frames(4)
+		expect(turned.call(),"and from there it is offered: "+game.hud.target_label.text)
+		if game.crouched:driver.tap(KEY_C);await frames(20)
+	await offered.call(down+Vector3.UP*.05)
+	var hidden:=0;var middle: Vector3=threads._piece(key(uid)).global_position*Vector3(1,0,1)
+	for n in 64:
+		var feet: Vector3=middle+Vector3.BACK.rotated(Vector3.UP,n*TAU/16)*(.1+.1*(n/16))+Vector3.UP*.05
+		if [1.58,.88].any(func(up):return threads._shows(feet+Vector3.UP*up,key(uid))) or not game.equipment.get_equipment("work_stands").stands_free(feet):continue
+		for once in 2:await driver.stage_aim("under its bracket",threads._spot(key(uid)),feet)
+		await frames(60)
+		if guide._comes!="round":continue
+		hidden+=1
+		var way: Array=guide.floor_way.way
+		expect(not way.is_empty() and game.manual_cue_marker.pointed is Vector3 and game.manual_cue_marker.pointed.distance_to(way[guide.floor_way._at])<.01,"under its bracket the arrow leads out over the floor: "+str(way))
+		if way.is_empty():return
+		await offered.call(way.back())
+		if hidden==2:break
+	expect(hidden>0,"right under its bracket it is hidden")
 
 ## Floor under and round it, the nearest first.
 func stood_round(point: Vector3) -> Array:

@@ -7,7 +7,7 @@ const Clamps = preload("res://scripts/core_clamps.gd")
 const Sweep = preload("res://scripts/motion_sweep.gd")
 const Limits = preload("res://tests/kit/layout_limits.gd")
 ## The stage's floor once INSERT is pressed, measured 2026-12-26: lower only.
-const ISLANDS := 66
+const ISLANDS := 65
 const GAPS := 10
 var supports: Node
 var lid: Node

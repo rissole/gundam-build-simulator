@@ -330,7 +330,7 @@ func _arrow(at: Dictionary, state: String, asked: Array) -> void:
 			elif not _follow_work(entry):
 				fault(at,state,"no step or offered turn lights "+str(entry.action)+" with its arrow")
 			else:marks.append(entry)
-		elif _pointed(entry.get("point",entry.node.global_position)):
+		elif _pointed(entry.get("point",entry.node.global_position)) or _led_down(entry):
 			marks.append(entry)
 	var seen:=row(at)
 	if marks.is_empty():fault(at,state,"no verified control arrow: at %s, %s requested"%[marker.pointed,", ".join(on.map(func(entry):return str(entry.action)))])
@@ -351,6 +351,15 @@ func _arrow(at: Dictionary, state: String, asked: Array) -> void:
 func _pointed(point: Vector3) -> bool:
 	var marker: Node=game.manual_cue_marker
 	return (marker.marker.visible or marker.edge_arrow.visible) and marker.pointed is Vector3 and marker.pointed.is_equal_approx(point)
+
+## Still on the crane's platform, a control that can't be worked from there is dark: the arrow stands on a floor it can be
+## worked from.
+func _led_down(entry: Dictionary) -> bool:
+	if guide._comes!="down" or guide.marked!=entry.node or guide._down.get("spot")==null or not _pointed(guide._down.spot):return false
+	var point: Vector3=entry.get("point",entry.node.global_position)
+	return [guide.Controller.EYE,guide.Controller.CROUCHED_EYE].any(func(up):
+		var from: Vector3=guide._down.spot+Vector3.UP*up
+		return from.distance_to(point)<=game.REACH and (entry.seen_from.call(from) if entry.has("seen_from") else game.targeting.can_see(point,entry.get("allowed",[]),entry.get("allow_body_hit",false),.065,from)))
 
 func _leads_to_work(entry: Dictionary) -> bool:
 	if entry.get("guide_grip",false):return not game.targeting.control_accessible(entry)
@@ -441,13 +450,13 @@ func _draws(entry: Dictionary) -> bool:
 	var asked: Array=guide.asked_entries().filter(func(one):return one.controller==entry.controller and row_of.call(one)==row_of.call(entry))
 	var node: Node3D=entry.node
 	if asked.size()==1:node=asked[0].node
-	var drawn:=_glows(node)
+	var drawn:=_glows(node) or _led_down(entry)
 	if entry.get("guide_grip",false):
 		if game.targeting.control_accessible(entry):
 			drawn=drawn and guide.marked==entry.node and _pointed(point)
 		else:
 			drawn=_work_marked(entry) and _follow_work(entry)
-	elif entry.has("on_build") and entry.get("input","") in ["spin","drag"] and not game.targeting.control_accessible(entry):
+	elif guide._stroke(entry) and not game.targeting.control_accessible(entry):
 		drawn=_stroke_from_floor(entry,point)
 	_camera(was)
 	return drawn

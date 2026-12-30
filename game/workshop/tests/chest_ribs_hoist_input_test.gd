@@ -75,10 +75,12 @@ func loaded_again() -> void:
 	expect(not other.seated and other.request("unhook:"+uid)=="Lower the %s"%part and twin.model.items[uid].location=="support:floor_hoist","with nothing under it, it is lowered before it is let go: "+str(twin.model.items[uid].location))
 	twin.get_parent().free();DirAccess.remove_absolute(path)
 
-## The ribs from their own side of the pit, the spine from behind it.
+## The ribs from their own side of the pit, the spine from behind it. South-west a post of the walkway's stair stands
+## two centimetres in the hoist's way out, a metre behind it: there it comes in a little aside of that.
 func way_in(sid: String) -> Vector3:
 	var at: Vector3=game.components.slot_point(BASE,sid)
-	return Vector3.BACK if absf(at.x+7.4)<.5 else Vector3(signf(at.x+7.4),0,0)
+	if absf(at.x+7.4)<.5:return Vector3.BACK
+	return Vector3(signf(at.x+7.4),0,0).rotated(Vector3.UP,deg_to_rad(6) if at.x<-7.4 and at.z>10.4 else 0.0)
 func before(sid: String) -> Vector3:
 	var at: Vector3=game.components.slot_point(BASE,sid)
 	return at*Vector3(1,0,1)+way_in(sid)*.5+Vector3(0,.05,signf(at.z-10.4)*.95)
