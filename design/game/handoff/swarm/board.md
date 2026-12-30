@@ -15,10 +15,10 @@ An Astra lead does its whole packet alone and commits on its own branch: `bin/as
 
 | Lane | Worktree, branch | Doing now |
 | --- | --- | --- |
-| HS8, Astra | `HS1`, `swarm/head-stand` | Head arms and top (pages 39 to 58): reviewed "merge", findings being fixed |
+| HS9, Astra | `HS1`, `swarm/head-bowl` | Head skull: bowl, guards and brow (pages 70 to 79 of 113) |
 | JT3, Astra | `JT1`, `swarm/JT1` | Every test case under 100 s, fair shares; the clearance test with its 61 known contacts; `join_branch.py` |
 | DK1, Astra | `CP6`, `swarm/chest-dock` | Core dock: shelf places for 22 kinds, cables (pages 1 to 8), cage (9 to 17) of 37 |
-| CS5, Astra | `CS1`, `swarm/chest-sockets` | Shoulder cup, twelve pages: reviewed "merge", findings fixed; joined with the head's top and the test tools for one full run |
+| JN1, Astra | `CS1`, `swarm/chest-sockets` | Shoulder cup, head's arms and top (pages 39 to 58) and the split tests, joined for one full run |
 | Second engine, Astra (free) | from main | Starts once the lanes below are down to two; `BPI5-handoff.md`. First settle: the one engine cart is taken by engine 1 and no page moves it off; seals OR-080 and BP-230 overlap their faces |
 
 **Merge rule (user, 30 Dec: "yes"):** a batch that only adds build stages merges on its review plus the affected tests: the cases `run_review.py` picks for its diff, its own new cases, and the shared ones that keep going red (storage, shelf aim, stage picker, manual order, objectives, completion, smoke, `runner_contracts`), started with `gh workflow run tests.yml --ref BRANCH -f only="..."`. Main then gets the full run and the long tests twice a day, about 8:00 and 20:00; a red there goes ahead of everything else. A batch that changes shared controls, the crane, the floor hoist, targeting, guidance or saves still waits for its own green full run and long tests.
