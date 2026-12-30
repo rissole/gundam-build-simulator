@@ -249,11 +249,15 @@ def author():
     return found, files, gear, game, places, miss
 
 
+# The spine's column plate, 45 kg: the front one goes on from the chest's own floor, where the parts trolley can't roll over the seat's runner.
+BY_HAND = {"CH-272": "two-hand"}
+
+
 def kind(number, piece, mesh):
     spec = hardware.spec(kit.short(piece.pn), piece) if mesh.model == "hardware" else None; row = LIST[mesh.number]; name = re.sub(r"(?<=\d) x (?=\d)", " \u00d7 ", row["name"])
     size = [b - a for a, b in zip(mesh.low, mesh.high)]
     kg = mesh.solid()[0] * kit.density(piece) if mesh.model != "hardware" else kit.kg(piece, 12000)
-    carry = "hand" if piece.carry == "pocket" and kg > POCKET_KG else piece.carry
+    carry = BY_HAND.get(number, "hand" if piece.carry == "pocket" and kg > POCKET_KG else piece.carry)
     return dict(family=number, variant="chest", title=f"{number} \u00b7 {name}", short_title=name, finish=row["finish"], carry_class=CARRY[carry], carry=carry, kg=float("%.2g" % kg),
                 collision_shapes=[dict(type="box", position=[neat((a + b) / 2) for a, b in zip(mesh.low, mesh.high)], size=[neat(v) for v in size])],
                 **({"held": held} if (held := held_by_screws(piece)) else {}), **({"standard_hardware": spec} if spec else {}))
