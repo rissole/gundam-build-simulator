@@ -1,0 +1,104 @@
+"""Cockpit bench work and the floor on the flush track. Coordinates are installed poses."""
+from itertools import groupby
+from chest_mounts import fit, bare
+
+WHEELS, FLOOR = "cockpit_wheels", "cockpit_floor"
+TRACK, EARS = "cockpit_frame", "cockpit_ears"
+# Each rim goes straight from C to its own drive, leaving C free again.
+STANDS = {
+    "drive_1": ("First drive", "prep7", [0, 0, -90]),
+    "rim_1": ("First drive wheel", "prep3", [0, 0, 90]),
+    "drive_2": ("Second drive", "prep8", [0, 0, 90]),
+    "rim_2": ("Second drive wheel", "prep3", [0, 0, -90]),
+    "plain_1": ("First plain wheel", "prep9", [0, 0, 90]),
+    "plain_2": ("Second plain wheel", "prep10", [0, 0, -90]),
+    TRACK: ("Cockpit floor", "floor_track", [0, 0, 0]),
+    EARS: ("Cockpit ears", "bench_2_span", [0, 0, 180]),
+}
+
+
+def offset(source, axis, reach):
+    """A point on the entry side, in the piece's own axes."""
+    x, y, z, w = source["quaternion"]
+    row = ([1-2*(y*y+z*z), 2*(x*y-z*w), 2*(x*z+y*w)],
+           [2*(x*y+z*w), 1-2*(x*x+z*z), 2*(y*z-x*w)])[axis]
+    return [round(a*reach, 6) for a in row]
+
+
+def build(chest, chapters, builds, used):
+    rows = {r["page"]: r["slots"] for r in chest["order"] if r["sub"] in ("floor", "wheels")}
+    kinds = {item["instance_id"]: item["kind"] for item in chest["items"]}
+    definitions = {}
+    sources = chest["sources"]
+    steps = []
+    chapters[WHEELS] = ["Cockpit wheels", steps]
+
+    def side(n, *pages):
+        return [u for key in pages for u in rows[key][n-1::2]]
+
+    def page(owner, title, goal, *lots):
+        name, station, rotation = STANDS[owner]
+        if owner not in definitions:
+            root = lots[0][0]
+            position = [.81, 0, 0] if owner == EARS else [0, 0, 0]
+            definitions[owner] = dict(title=name, carry_class="two_hand", interaction="components",
+                root_slot=root, frame_source=root, work_locations=["station"], only_station=station,
+                station_hold=dict(rotation_degrees=rotation, position=position), bench_span=owner == EARS,
+                handling=dict(distance=1.1 if owner == EARS else .8), slots={}, manual=[],
+                milestones={"ready": []}, cockpit_actions={}, cockpit_gates={})
+            builds.append(dict(id=owner, definition=owner, label=name, base=root, home=[0]*3,
+                               home_rotation_degrees=[0]*3, home_shelf=True, home_forward=0))
+        d = definitions[owner]
+        specs = d["slots"]
+        prior = list(specs)
+        needs = prior
+        actions, slots, shown = [], [], []
+        for lot in lots:
+            if isinstance(lot, tuple):
+                cmd, target, verb = lot
+                d["cockpit_actions"][cmd] = dict(target=target, verb=verb, requires=list(specs))
+                actions.append(dict(op="operate", machine="cockpit_work", command=cmd,
+                                    completed_by=dict(machine="cockpit_work", owner="@self", turned=cmd)))
+                continue
+            if isinstance(lot, str):
+                child = definitions[lot]
+                specs[lot] = dict(assembly=lot, milestone="ready", label=child["title"],
+                                  pose_source=child["root_slot"], requires=needs)
+                actions.append(dict(op="seat", slot=lot))
+                slots.append(lot)
+                shown.extend(s for s in child["slots"] if s in sources)
+                needs = [lot]
+                continue
+            for kind, group in groupby(lot, key=kinds.get):
+                ids = list(group)
+                for uid in ids:
+                    source = sources[uid]
+                    spec = specs[uid] = dict(accepts=kind, label=chest["parts"][kind]["title"],
+                                             pose_source=uid, requires=needs)
+                    used.append(uid)
+                    shown.append(uid)
+                    if uid == d["root_slot"]:
+                        continue
+                    x, y, _ = source["position"]
+                    if owner in (TRACK, EARS):
+                        spec["target_offset"] = offset(source, 1, max(0, 12.68-y))
+                    else:
+                        sign = 1 if owner.endswith("1") else -1
+                        outer = abs(x) > .677 or owner.startswith("rim")
+                        face = max(.7, abs(x)) if outer else min(.641, abs(x))
+                        spec["target_offset"] = offset(source, 0, sign*face-x)
+                    if d["cockpit_actions"]:
+                        d["cockpit_gates"][uid] = next(reversed(d["cockpit_actions"]))
+                    fit(actions, uid, kind)
+                    slots.append(uid)
+                needs = ids
+        d["milestones"]["ready"].extend(slots)
+        context = [s for s in prior if s in sources]
+        view = dict(title=title, sources=shown or context, context=context if shown else [],
+                    offsets={}, direction=[.8, .9, 1], up=[0, 1, 0], context_padding=.025)
+        steps.append([owner, len(d["manual"])])
+        d["manual"].append(dict(title=title, goal=goal, slots=slots, view="components",
+                                objectives=bare(actions), diagram_views=[view]))
+
+    page("drive_1", "Drive housing", "Set the housing on E. Press the bearings, spacers and seal into the three bores.", side(1, "w1"))
+    return definitions
