@@ -5,6 +5,7 @@ from chest_mounts import bare, fit
 PAGES = {
     "frame": ("Lay the bottom rail on Workbench 2. Fit the sides and top, then slide the inner rail home.", "Slide", "slide"),
     "frame-keys": ("Fit a key across each corner and tighten both screws.", "Tighten", "wrench"),
+    "strap": ("Screw the pull strap to the lower rail.", "Screw in", "turn"),
 }
 
 STAGES = [(10, "vanes", "vanes"), (24, "fan", "fan"), (28, "filter", "filter")]
