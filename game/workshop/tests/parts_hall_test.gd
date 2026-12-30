@@ -12,7 +12,7 @@ const PREFIX = {"FA":["foot_1","foot_2"],"PV":["hip_1","hip_2"],"LG":["limbs_tor
 ## What more than one of the foot, the hip, the legs and the power core has fetched,
 ## and the core's other screws.
 const Core = preload("res://scripts/core_parts.gd")
-const SHARED = ["H-06012","H-06016","H-06020","H-06050","H-08025","H-08030","H-10020","H-10025","H-10030","H-10040","H-10050","H-12030","H-12040","H-12050","H-16060","H-20060","H-24070","H-24100","H-36140","OR-026","PC-D12025","PC-F12025","PC-F8016","PC-H16","PC-H16030","PC-H8020","R-12","R-44","W-10","W-12","W-16","W-20","W-24","W-36"]
+const SHARED = ["G-01","H-06012","H-06016","H-06020","H-06050","H-08025","H-08030","H-10020","H-10025","H-10030","H-10040","H-10050","H-12030","H-12040","H-12050","H-16060","H-20060","H-24070","H-24100","H-36140","OR-026","PC-D12025","PC-F12025","PC-F8016","PC-H16","PC-H16030","PC-H8020","R-12","R-44","W-10","W-12","W-16","W-20","W-24","W-36"]
 
 class Fixture extends "res://scripts/workshop.gd":
 	func _ready() -> void:pass
@@ -108,7 +108,7 @@ func setup() -> void:
 	game.paused = false
 
 func sections_of(family: String) -> Array:
-	if family.begins_with("CH-48") or family.begins_with("CH-49") or family=="OR-240":return ["core_shell"]
+	if family.begins_with("CH-8") or family.begins_with("CH-48") or family.begins_with("CH-49") or family=="OR-240":return ["core_shell"]
 	if family in SHARED:return ["fasteners"]
 	if Core.data(Core.FINGER).parts.has(family.to_lower()):return ["legs"]
 	# The chest's own screws, pins and seals stand with it, whatever their number starts with.

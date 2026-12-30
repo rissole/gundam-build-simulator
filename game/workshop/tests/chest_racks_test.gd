@@ -7,7 +7,7 @@ const Hoist = preload("res://scripts/floor_hoist.gd")
 ## The floor hoist: from its hook to its back wheels and a walkway behind, and its width.
 const HOIST_GROUND := 2.01
 const HOIST_WIDE := .90
-const HOISTED := ["CH-107","CH-363","CH-367-L","CH-367-R","CH-231"]
+const HOISTED := ["CH-802-R","CH-802-L","CH-816","CH-107","CH-363","CH-367-L","CH-367-R","CH-231"]
 
 func run() -> void:
 	setup()
@@ -37,7 +37,7 @@ func run() -> void:
 			if base.has(place.kind):on = not held.props[k].visible and held.solids[k].disabled
 			elif not held.props[k].visible:on = false
 			if not on:wrong.append([place.number,k,box])
-	expect(data.places.size()==27 and pieces==39 and wrong.is_empty(),"27 numbers, 39 pieces, each lying on its own rack: %d, %d %s"%[data.places.size(),pieces,str(wrong.slice(0,4))])
+	expect(data.places.size()==34 and pieces==49 and wrong.is_empty(),"34 numbers, 49 pieces, each lying on its own rack: %d, %d %s"%[data.places.size(),pieces,str(wrong.slice(0,4))])
 	# What it lies on is solid right under it: the floor hoist asks that of a part on its hook (floor_hoist.gd _carried).
 	await physics_frame
 	var afloat := [];var caught := []
@@ -56,7 +56,7 @@ func run() -> void:
 	expect(caught.is_empty(),"and nothing does once it is lifted: "+str(caught))
 	var cards := 0
 	for node in game.storage.racks.find_children("Cards","MultiMeshInstance3D",true,false):cards += node.multimesh.instance_count
-	expect(cards==27,"One card a number: %d"%cards)
+	expect(cards==34,"One card a number: %d"%cards)
 	var missed := []
 	for place in data.places.filter(func(p):return not base.has(p.kind)):
 		var bin: Node3D = game.bins[place.kind]

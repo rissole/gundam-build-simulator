@@ -86,7 +86,7 @@ def stocked():
 
 
 def shelved():
-    return core_storage.shelved(data(), [v for side in bays().values() for v in side], set(stocked()), FEW, PLUMB)
+    return core_storage.shelved(data(), [v for side in bays().values() for v in side]+shoulder_bays(), set(stocked()), FEW, PLUMB)
 
 
 def shoulder_bays():
@@ -97,7 +97,7 @@ def shoulder_bays():
         rows.append((kind, [None] * len(core_storage.KINDS[kind][1])))
     with PLAN.with_name("homes.csv").open() as file:
         for row in csv.DictReader(file):
-            if row["aisle_side"] != "3E" or not row["part_no"].startswith("CH-4"):
+            if row["aisle_side"] != "3E" or row["part_no"] not in {piece["part_id"] for piece in data()["items"]}:
                 continue
             kind, places = rows[3 + round((-14.65 - float(row["front_z"])) / .8)]
             assert kind == row["shelf"]

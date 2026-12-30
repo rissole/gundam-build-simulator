@@ -20,7 +20,7 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--check', action='store_true')
 parser.add_argument('--pixels', action='store_true', help='Also compare decoded pixels with --check (requires Pillow)')
 filters = parser.add_mutually_exclusive_group()
-for name in ('bands', 'pumps', 'chamber', 'eye', 'finger', 'models'):
+for name in ('bands', 'pumps', 'chamber', 'eye', 'finger', 'chest', 'models'):
     filters.add_argument('--'+name+'-only', action='store_true')
 parser.add_argument('--kinds', nargs='+', help='Registered kinds for a component recipe check')
 args = parser.parse_args()
@@ -242,14 +242,14 @@ def draw_registered(kind):
     if needs_draw(name,recipe,[geometry.getbuffer()[start:start+size]]):
         save(output/name,model_picture(record,name))
 
-if args.models_only or not (args.bands_only or args.pumps_only or args.chamber_only or args.eye_only or args.finger_only):
+if args.models_only or not (args.bands_only or args.pumps_only or args.chamber_only or args.eye_only or args.finger_only or args.chest_only):
     for kind in args.kinds or registered:
         draw_registered(kind)
     print(len(args.kinds or registered), 'registered model pictures')
 if args.models_only:
     finish()
     sys.exit()
-only = {"--finger-only":"arms/finger-parts.json", "--eye-only":"head/head-parts.json", "--bands-only":"boosters/band.json", "--pumps-only":"boosters/pump.json","--chamber-only":"boosters/chamber.json"}
+only = {"--chest-only":"chest/chest-parts.json", "--finger-only":"arms/finger-parts.json", "--eye-only":"head/head-parts.json", "--bands-only":"boosters/band.json", "--pumps-only":"boosters/pump.json","--chamber-only":"boosters/chamber.json"}
 selected = {path for flag,path in only.items() if flag in sys.argv}
 for kind,uid in source.items():
     if selected:break

@@ -31,7 +31,7 @@ func models() -> void:
 	var rebased := []
 	# The rest of the chest: ready for a shelf or a step, but nothing of it is among what the game loads.
 	var rest: Dictionary = Core.data(Core.REST).sources
-	expect(rest.size() == 3632 and rest.keys().all(func(uid):return not sources.has(uid)) and not Core._models.keys().any(func(glb):return glb.contains("/rest/")),"the rest of the chest isn't loaded with the game's pieces")
+	expect(rest.size() == 3404 and rest.keys().all(func(uid):return not sources.has(uid)) and not Core._models.keys().any(func(glb):return glb.contains("/rest/")),"the rest of the chest isn't loaded with the game's pieces")
 	head_models(sources)
 	for uid in rest:sources[uid] = {"mesh":Core.mesh(uid),"transform":Core.seat(uid),"family":rest[uid].family}
 	for path in Core.FILES+[Core.REST]:
@@ -82,7 +82,7 @@ func models() -> void:
 	# Two kits of 53 pieces plus a fitted view for each of six split pins.
 	expect(seated==68 and fitted_hardware==44 and hardware.size()==44 and rebased.is_empty(),"the band loads 68 seated models and 44 hardware views in their own frames: "+str(rebased))
 	expect(pump_seats==108 and pump_hardware==114 and rebased.is_empty(),"both pumps load all pieces and six alternate views: "+str(rebased))
-	expect(sources.size() == 105+139+85+770+843+3632+406+2*(53+3+108+3+13+146) and bare.is_empty(),"every piece of the core, chest, calf engines, clamp bands, pumps and chambers draws a model in the kit's finishes: %d %s"%[sources.size(),str(bare.slice(0,4))])
+	expect(sources.size() == 105+139+85+770+1071+3404+406+2*(53+3+108+3+13+146) and bare.is_empty(),"every piece of the core, chest, calf engines, clamp bands, pumps and chambers draws a model in the kit's finishes: %d %s"%[sources.size(),str(bare.slice(0,4))])
 	expect(odd.is_empty(),"every chest piece's mesh has its kind's size: %d %s"%[odd.size(),str(odd.slice(0,12))])
 	expect(off.is_empty(),"every seat lies on its model within 0.5 mm: %d %s"%[off.size(),str(off.slice(0,12))])
 	var seen := {}

@@ -75,6 +75,14 @@ func _rack(rack: Dictionary, places: Array) -> void:
 		cards.append({"number":place.number,"pose":_bin(frame,rack,place)})
 	if places.any(func(place):return place.has("lean")):_lean_rails(places.filter(func(place):return place.has("lean")),rack.rail_z)
 	if places.any(func(place):return place.bed == "deck"):_hoist_bay(rack)
+	elif places.any(func(place):return place.bed == "slot"):
+		var hoops := []
+		for place in places:
+			if place.bed=="slot":
+				for at in place.stock:
+					if hoops.is_empty():hoops.append(at[0]-.165)
+					hoops.append(at[0]+.165)
+		_dividers(hoops,z0,z1)
 	_build.finish()
 	_draw_cards(frame,cards,Vector3((x0+x1)/2,0,(z0+z1)/2))
 
@@ -153,11 +161,7 @@ func _lean_rails(places: Array, z: float) -> void:
 func _hoist_bay(rack: Dictionary) -> void:
 	var z0: float = rack.bounds[2];var z1: float = rack.bounds[3]
 	var a: float = data.hoist_bay[0]+POST/2;var b: float = data.hoist_bay[1]-POST/2
-	for k in data.hoops.size():
-		var x: float = data.hoops[k]
-		var hoop := [Vector3(x,TOP-.01,z0+.05),Vector3(x,.58,z0+.05),Vector3(x,.62,z0+.09),Vector3(x,.62,z1-.09),Vector3(x,.58,z1-.05),Vector3(x,TOP-.01,z1-.05)]
-		_build.polyline("hoop_%d"%k,hoop,.012,"rail","rail_0")
-		storage._collision(_body,Vector3(x,(TOP+.632)/2,(z0+z1)/2),Vector3(.024,.632-TOP,z1-z0-.076))
+	_dividers(data.hoops,z0,z1)
 	var beam := 1.27
 	for z in [z0+POST/2,z1-POST/2]:
 		var end := "front" if z < (z0+z1)/2 else "back"
@@ -308,3 +312,10 @@ func _solid(parent: Node3D, title: String, model: String, at: Transform3D) -> St
 	parent.add_child(body)
 	Kit.add(body,model,Kit.parts(model)).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	return body
+
+func _dividers(hoops: Array, z0: float, z1: float) -> void:
+	for k in hoops.size():
+		var x: float = hoops[k]
+		var hoop := [Vector3(x,TOP-.01,z0+.05),Vector3(x,.58,z0+.05),Vector3(x,.62,z0+.09),Vector3(x,.62,z1-.09),Vector3(x,.58,z1-.05),Vector3(x,TOP-.01,z1-.05)]
+		_build.polyline("hoop_%d"%k,hoop,.012,"rail","rail_0")
+		storage._collision(_body,Vector3(x,(TOP+.632)/2,(z0+z1)/2),Vector3(.024,.632-TOP,z1-z0-.076))

@@ -179,7 +179,7 @@ PAULDRON_STOCK = [("d",["PD-H20120-A","PD-H20120-B"],"Pauldrons"),("P",["PD-100-
 HARDWARE = [
  dict(size="large", clear=[.54,.25,.35], across=2, pitch=.28, rows=2, from_top=True, families=["H-24070","H-36140"]+chest_storage.BANK["large"]),
  dict(size="medium", clear=[.27,.12,.17], across=4, pitch=.14, rows=5, from_top=True, families=["H-12030","H-12040","H-12050","W-24","W-36"]+core_storage.SCREWS+chest_storage.BANK["medium"]+leg_engine_storage.BANK["medium"]),
- dict(size="small", clear=[.135,.06,.085], across=8, pitch=.07, rows=6, from_top=False, families=[None,None,None,"W-12"]+chest_storage.BANK["small"]+leg_engine_storage.BANK["small"]+["H-06012"]),
+ dict(size="small", clear=[.135,.06,.085], across=8, pitch=.07, rows=6, from_top=False, families=[None,None,None,"W-12"]+chest_storage.BANK["small"]+leg_engine_storage.BANK["small"]+["H-06012","G-01"]),
 ]
 SHARED = [f for d in HARDWARE for f in d["families"] if f]
 BANK_PLINTH, BANK_SHEET = .14, .018   # under the lowest drawers; each side
@@ -824,7 +824,12 @@ def floor_hoist():
     stock = chest_storage.data()["parts"]
     foot = lambda up: dict(normal=[0, up, 0], eyes=[[.016, up * .04, .083], [.016, up * .04, .243]])
     plate = lambda up: dict(normal=[0, up, 0], eyes=[[-.197, up * .22, 0], [.187, up * .22, 0]])
-    loads = {"ch-222": dict(normal=[0, 0, 1], eyes=[[.005, -.17, .19], [.005, .17, .19]]),
+    # The two eyes on the drum stand on opposite sides of the annulus. The
+    # long plates hang by their solid cheeks, the window between them.
+    loads = {"ch-816": dict(normal=[-1,0,0], eyes=[[-.06,-.242,0],[-.06,.242,0]]),
+             "ch-802-r": dict(normal=[-1,0,0], eyes=[[-.0125,0,-.46],[-.0125,0,.46]]),
+             "ch-802-l": dict(normal=[1,0,0], eyes=[[.0125,0,-.46],[.0125,0,.46]]),
+             "ch-222": dict(normal=[0, 0, 1], eyes=[[.005, -.17, .19], [.005, .17, .19]]),
              "ch-107": foot(1) | dict(copies={"CH-107__002": foot(-1)}),
              "ch-111": dict(normal=[0, 1, 0], eyes=[[0, .475, 0]], pin=.085),
              "ch-120-r": dict(normal=[0, 1, 0], eyes=[[0, .055, 0]]),
