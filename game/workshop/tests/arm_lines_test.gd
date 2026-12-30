@@ -32,6 +32,11 @@ func operate() -> bool:
 	driver.key(KEY_E)
 	await frames(6)
 	expect(j.stroke>0 and j.stroke<1,label+" started")
+	if n==52:
+		await travel(310,func():return j.degrees()>50)
+		expect(j.bearing() and j.degrees()>50 and j.degrees()<55,"first stroke held under oil")
+		var high: Vector3 = j.rows[2].mesh.global_transform*j.rows[2].at
+		expect((j.arm.frame.to_local(high)).x<.4,"high pin drawn in")
 	if n in [39,49,52,55]:
 		await let_go()
 		await reload_mast(label)
@@ -41,6 +46,14 @@ func operate() -> bool:
 	await travel(650 if n==52 else 120,func():return j.step!=n)
 	await let_go()
 	expect(j.step==n+1,label+" complete "+j.reason)
+	if n==49:expect(j.bearing(),"both rams carry load")
+	if n==52:expect(is_equal_approx(j.degrees(),100),"100 degree stop")
+	if n==53:expect(is_equal_approx(j.degrees(),90),"90 degree return")
+	if n==58:
+		var pad = mast.guide.pieces[3].find_child("Heel_Pad",true,false)
+		var top: AABB = pad.global_transform*pad.get_aabb()
+		expect(absf(top.end.y-.896447)<.001,"heel contact height "+str(top))
+		expect(mast.cart.docked() and mast.cart.locked and mast.cart.bar.rotation.x< -1.34,"deck locked and grip folded")
 	return j.step==n+1
 
 func section(first: int, end: int, stage := "arm_lines") -> void:

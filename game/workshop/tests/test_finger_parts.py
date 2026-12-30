@@ -167,3 +167,28 @@ class FingerParts(unittest.TestCase):
 
     def test_elbow_rams(self):
         self.check_pages("arm_rams", "elbow-rams.json", slice(137, 173))
+
+    def test_forearm_shells(self):
+        self.check_pages("arm_shells", "forearm-shells.json", slice(199, 210))
+
+    def test_elbow_lines(self):
+        ledger = json.loads((ASSETS/"rest/arm-rest.json").read_text())
+        book = json.loads((GAME/"assets/manual-chapters.json").read_text())["standalone"]["arm_lines"]
+        pages = ledger["order"][173:199]
+        self.assertEqual([p["cues"] for p in book["pages"]], [[p["key"]] for p in pages])
+        rows = json.loads((ASSETS/"elbow-lines.json").read_text())
+        self.assertEqual([(r["page"], r["uid"]) for r in rows],
+                         [(p["key"], u) for p in pages for u in p["slots"]])
+        for r in rows:
+            self.assertEqual(r["centre"], ledger["pieces"][r["uid"]]["centre"])
+        self.assertTrue(all(r["faces"] for r in rows[:42]))
+        samples = json.loads((ASSETS/"elbow-travel.json").read_text())
+        self.assertEqual(len(samples), 101)
+        import math
+        for sample in samples:
+            self.assertEqual(len(sample["paths"]), 7)
+            for path, length in zip(sample["paths"], [4.572,4.517,4.559,.664,.574,.664,.574]):
+                self.assertAlmostEqual(sum(map(math.dist,path,path[1:])),length,delta=.001)
+            for lane, pin in enumerate(sample["pins"]):
+                self.assertAlmostEqual(max(p[0] for p in sample["paths"][[1,2,0][lane]])-.084,
+                                       pin,delta=.0002)

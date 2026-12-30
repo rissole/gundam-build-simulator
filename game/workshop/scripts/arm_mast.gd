@@ -295,6 +295,7 @@ func _caught() -> bool:
 	return not moving and (height==.99 or is_zero_approx(fposmod(height,.25)))
 
 func kit_lamp(id: String) -> int:
+	if id=="up" and job is Lines:return int(job.bearing())
 	if id=="cradle":return int(not build.winding())
 	if id=="jaws":return int(phase==1)
 	if id in ["elbow","press"]:return int(trip.active() and trip.after("pump") and trip.wheel()!=id)

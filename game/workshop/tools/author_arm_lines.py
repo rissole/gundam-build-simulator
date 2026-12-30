@@ -49,7 +49,9 @@ def export(file, pages, groups):
             if page["key"] in ("lines.24","lines.25","lines.26","ramIn.18","ramOut.18"):
                 continue
             matches = [o for o in pool if o.name.startswith(seat["family"]+"__")]
-            if matches:
+            # Repeated stock has one source mesh. Spring payout and the
+            # follower lengths are different on each installed pin.
+            if matches and not uid.startswith(("AR-363__", "AR-377-B__")):
                 obj = min(matches, key=lambda o: math.dist(xyz(o.location), row["centre"]))
                 pool.remove(obj)
                 row["points"] = [xyz(obj.matrix_world @ v.co) for v in obj.data.vertices]
@@ -64,11 +66,21 @@ def export(file, pages, groups):
 def sample(i, angle):
     path = lines.run(i,angle)
     s = lines_move.along(path)
-    return [xyz(lines_move.at(path,s,s[-1]*j/480)) for j in range(481)]
+    # Keep every corner. Sampling across a corner shortens the installed
+    # cut and moves the jacket off the design's bearing surface.
+    stations = [0]
+    for distance in s[1:]:
+        stations.append(max(stations[-1]+1,round(distance*480/s[-1])))
+    assert stations[-1] == 480
+    points = []
+    for a,b,p,q in zip(stations,stations[1:],path,path[1:]):
+        for k in range(b-a):
+            points.append(xyz(tuple(x+(y-x)*k/(b-a) for x,y in zip(p,q))))
+    return points+[xyz(path[-1])]
 
 
 def motion(angle):
-    # Equal distances down each cut give matching vertices between degrees.
+    # Matched stations down each cut give matching vertices between degrees.
     paths = [sample(i,angle) for i in (2,0,1)]
     paths += [[xyz(v) for v in ram.hoses(side,angle,i)] for side in (1,-1) for i in (0,1)]
     pins = [round(lines.anchor(i,angle)[0],7) for i in range(3)]

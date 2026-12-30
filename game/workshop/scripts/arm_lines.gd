@@ -16,6 +16,11 @@ var angle := -1.0
 var reason := ""
 var nozzle := Node3D.new()
 var opening := 0.0
+var supply: MeshInstance3D
+var jaws := []
+var sleeve := []
+const CUT = .08
+const BENDS = [[124,170,236,368,480],[134,179,255,391,480],[133,178,243,380,480]]
 
 func book() -> String:return "arm_shells" if shells else "arm_lines"
 func driving() -> bool:return not shells and step==DOCK
@@ -61,6 +66,17 @@ func setup(owner_mast: Node) -> void:
 		if i in [2,3]:r.offset = Vector3.LEFT*signf(r.at.x)*.44
 		elif r.offset.length()>.3:r.offset = Vector3.BACK*.08
 	fittings = rows
+	var yoke := Shape.new()
+	for x in [-.05,.05]:
+		yoke.rod(Vector3(x,-2,.485),Vector3(x,-2,.935),.021,"steel",18)
+		yoke.rod(Vector3(x,-2,.90),Vector3(x,-2,.935),.031,"ochre",12)
+	yoke.box(Transform3D(Basis.IDENTITY,Vector3(0,-2,.957)),Vector3(.164,.065,.044),"slate")
+	supply = yoke.commit(self,"MastHead")
+	for side in [-1,1]:
+		var jaw := Shape.new()
+		jaw.box(Transform3D.IDENTITY,Vector3(.013,.042,.014),"steel")
+		jaws.append(jaw.commit(self,"Swage"))
+	for i in [4,5]:sleeve.append(rows[i].mesh.mesh)
 	if shells:
 		rows = []
 		read_parts("forearm-shells.json")
@@ -87,7 +103,7 @@ func setup(owner_mast: Node) -> void:
 	for i in [45,46]:action("checkLatches","Pull",rows[i].mesh,rows[i].name,i)
 	for i in [47,48]:run_of(i,"Plug")
 	action("charge","Test",rows[32].mesh,"Isolators",32)
-	action("charge","Connect",rows[36].mesh,"Mast head",36)
+	action("charge","Connect",supply,"Mast head")
 	action("charge","Charge",mast.kit.parts.up.grip,"Mast oil")
 	var h: Dictionary = mast.trip.holds.R
 	action("clearShoes","Pull",h.Pull,"Shoes")
@@ -124,6 +140,14 @@ func line_pose(r: Dictionary) -> Transform3D:
 	if i==37:return arm.links.global_transform
 	if i in [28,29,32,33,36,38,39] or i>=45:return cart.bone.global_transform
 	var t := arm.frame.global_transform
+	if i in [12,15,18,21]:
+		var lane := 2 if i<16 else 0
+		var pin := hoses.travel(1,angle)
+		var shoe := hoses.travel(lane,angle)
+		var box: AABB = r.mesh.get_aabb()
+		var factor := 1+(shoe-pin)/box.size.x
+		var inner := box.position.x if r.at.x>0 else box.end.x
+		return t*Transform3D(Basis.from_scale(Vector3(factor,1,1)),Vector3.RIGHT*(inner*(1-factor)+signf(inner)*pin))
 	if i in [2,3] or (i>=10 and i<=27):
 		var lane := 2 if i in [11,12,14,15] else (0 if i in [17,18,20,21] else 1)
 		t = t.translated_local(Vector3.RIGHT*signf(r.at.x)*hoses.travel(lane,angle))
@@ -140,9 +164,49 @@ func pose() -> void:
 	for r in fittings:
 		if not shells and r.order>=step:continue
 		r.mesh.global_transform = line_pose(r)
+		if r.index in [4,5]:
+			r.mesh.mesh = sleeve[r.index-4] if a==0 else hoses.spring(r.index-4,a)
 		if r.index>=42:
 			var i: int = r.index-42
 			r.mesh.mesh = hoses.full[i] if angle==0 else hoses.body(hoses.path(i,angle),i)
+
+# One mechanical sequence is also the save representation. A completed
+# charge persists through the bend and the transfer back to both pins.
+func pressure() -> float:return advance_of(49) if advance_of(48)==1 else 0.0
+
+func bearing() -> bool:
+	if pressure()!=1:return false
+	for side in 2:
+		var rod: Transform3D = arm.rows[side*46+41].mesh.global_transform
+		var barrel: Transform3D = arm.rows[side*46+8].mesh.global_transform
+		var offset := Vector3.LEFT*.64*side
+		if (rod*Rams.EYE).distance_to(arm.links.global_transform*(Rams.EYE+offset))>.0001:return false
+		if (barrel*Rams.HEAD).distance_to(cart.bone.global_transform*(Rams.HEAD+offset))>.0001:return false
+	return true
+
+func oil_pose() -> void:
+	supply.visible = shells or step>=48
+	supply.global_transform = cart.bone.global_transform.translated_local(Vector3.BACK*.14*(1-advance_of(48)))
+	for jaw in jaws:jaw.visible = not shells and step in [39,40]
+	if jaws[0].visible:
+		var k := mini(1,int(2*stroke))
+		var r: Dictionary = rows[38+2*(step-39)+k]
+		var gap := .022+.035*(1-sin(PI*(stroke*2-k)))
+		for i in 2:
+			jaws[i].global_transform = seated(r).translated_local(r.at+Vector3.RIGHT*gap*(1 if i else -1))
+	for i in 4:
+		var r: Dictionary = fittings[38+i]
+		if not shells and r.order>=step:continue
+		var locked := clampf(2*advance_of(39+int(i/2))-i%2,0,1)
+		var scale := 1+.085*(1-locked)
+		var b := Basis.from_scale(Vector3(scale,scale,1))
+		r.mesh.global_transform = line_pose(r)*Transform3D(b,r.at-b*r.at)
+	if not shells and step in [43,44]:
+		var i := step-40
+		var points := hoses.path(i,0)
+		points[1] += Vector3.BACK*.02*sin(stroke*PI)
+		points[6] += Vector3.LEFT*.01*sin(stroke*PI)
+		rows[i+42].mesh.mesh = hoses.body(points,i)
 
 func stock(r: Dictionary) -> Transform3D:
 	var p := Vector3(19.35,1.33,-1.51)
@@ -163,6 +227,7 @@ func jack_pose() -> void:
 		pair[1].hide()
 	cart.fixtures(5)
 	mast.trip._cart_pose(0)
+	oil_pose()
 	mast.build.rope.rotation.z = 0
 	cart.away = false
 	mast.build._jog(Vector3(19.35,2.19,-2.75))
@@ -209,18 +274,29 @@ func entry() -> Dictionary:
 	elif not shells and current().index>=42:
 		var i: int = current().index-42
 		var path := hoses.path(i,0)
-		e.point = seated(current())*path[mini(path.size()-1,roundi(stroke*path.size()))]
+		if i<3 and stroke<CUT:
+			e.verb = "Cut"
+			e.point = stock(current())*current().mesh.get_aabb().get_center()
+		else:
+			var j := mini(4,floori(5*(stroke-CUT)/(1-CUT)))
+			e.point = seated(current())*path[BENDS[i][j] if i<3 else 8]
 	return e
 
 func point(marker: Node) -> void:
-	if direct() and not driving():marker.mark(entry().point)
+	if direct() and not driving():
+		var ready: bool = mast.game.target.get("action")=="operate" and mast.game.targeting.press_error()==""
+		marker.mark(entry().point,AABB(),Transform3D.IDENTITY,"",AABB(),ready)
 	else:super.point(marker)
 
 func operate(down: bool, delta: float, n: int) -> void:
 	if not down or step!=n:return
+	if step in [50,51,UP,DOWN,54] and not bearing():
+		reason = "Charge the rams"
+		return
 	var before := stroke
 	stroke = move_toward(stroke,1,delta/(9.0 if step==UP else 1.15))
 	pose()
+	oil_pose()
 	mast.trip.pose()
 	if step in [UP,DOWN] and mast.trip.blocked():
 		stroke = before
@@ -284,16 +360,15 @@ func direction() -> Vector2:
 	if ops[step].verb=="Compress":return Vector2.DOWN
 	if not shells and current().index>=42:
 		if current().index>=45:return Vector2.UP
-		if stroke<.38:return Vector2.DOWN
-		if stroke<.52:return Vector2.RIGHT
-		if stroke<.82:return Vector2.LEFT
-		return Vector2.RIGHT
+		if stroke<CUT:return Vector2.RIGHT
+		return [Vector2.DOWN,Vector2.DOWN,Vector2.RIGHT,Vector2.LEFT,Vector2.RIGHT][mini(4,floori(5*(stroke-CUT)/(1-CUT)+.00001))]
 	return super.direction()
 
 func stop() -> float:
 	if not shells and current().index in [42,43,44]:
-		for mark in [.38,.52,.82]:
-			if stroke<mark:return mark
+		for k in 5:
+			var mark := CUT+(1-CUT)*k/5.0
+			if stroke+.000001<mark:return mark
 	return 1.0
 
 func follow() -> void:
@@ -302,12 +377,25 @@ func follow() -> void:
 		var r := current()
 		var i: int = r.index-42
 		var path := hoses.path(i,0)
-		path.resize(maxi(2,roundi(stroke*path.size())))
+		if i<3:
+			if stroke<CUT:
+				r.mesh.mesh = hoses.coils[i]
+				r.mesh.global_transform = stock(r)
+				return
+			var u := 5*(stroke-CUT)/(1-CUT)
+			var k := mini(4,floori(u))
+			var last := roundi(lerpf(0 if k==0 else BENDS[i][k-1],BENDS[i][k],u-k))
+			path.resize(maxi(2,last+1))
+		else:path.resize(maxi(2,roundi(stroke*path.size())))
 		r.mesh.mesh = hoses.body(path,i)
 		r.mesh.global_transform = seated(r)
 	else:super.follow()
 
 func motion(r: Dictionary, u: float) -> Transform3D:
+	if not shells and r.index in [4,5] and u>0:
+		var centre := Vector3(.581,-3.592,.402) if r.index==4 else Vector3(-.581,-3.734,.402)
+		var rot := Basis(Vector3.BACK,signf(centre.x)*TAU*2*u)
+		return seated(r)*Transform3D(rot,centre-rot*centre+Vector3.BACK*.06*(1-u))
 	if not supported(r):return hand_motion(r,u)
 	var at := lift_pose(r,u)
 	var centre: Vector3 = at*r.at

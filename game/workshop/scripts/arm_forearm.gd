@@ -352,21 +352,24 @@ func pose() -> void:
 	_hold_pose(travel,half)
 
 func _cart_pose(lift: float) -> void:
+	var heel: float = mast.job.advance_of(mast.job.END-1) if powered() else 0.0
+	if powered():lift = smoothstep(.60,.87,heel)
 	table.position = Vector3(0,DIAG,DIAG)*lift
 	var fold := clampf((amount("release")*3-1)*.5,0,1)
 	var angle := deg_to_rad(lerpf(-3,90,fold))
 	for i in [2,3]:
 		var post: Node3D = mast.guide.pieces[i]
 		post.global_transform = table.global_transform
-		if powered() and i==3:angle = lerpf(PI/2,0,mast.job.advance_of(mast.job.END-1))
+		if powered() and i==3:angle = lerpf(PI/2,deg_to_rad(-3),smoothstep(0,.6,heel))
 		for key in (["V_Post"] if i==2 else ["Heel_Front","Heel_Rear"]):
 			post.find_child(key,true,false).rotation.x = angle
 		if i==3:
 			var pad := post.find_child("Heel_Pad",true,false)
 			pad.position = Vector3(0,.1808,-1.8108)+Basis(Vector3.RIGHT,angle)*Vector3.UP*.604
-		cart.tool_solids[i-2].disabled = fold==1
+		cart.tool_solids[i-2].disabled = fold==1 and (i==2 or heel==0)
 	valve.position.x = .426 if step=="release" and progress>0 else .436
 	cart.bar.rotation.x = -deg_to_rad(35)*(1-absf(fposmod(amount("pump")*12,2)-1))
+	if powered():cart.bar.rotation.x = -deg_to_rad(77.3)*smoothstep(.87,1,heel)
 	for pair in rods:
 		for i in 2:
 			var eye: Node3D = pair[i]

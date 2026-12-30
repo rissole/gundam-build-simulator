@@ -50,6 +50,7 @@ func fit(resume: bool) -> bool:
 		await let_go()
 		await reload_mast(label)
 		j = mast.job
+		if j.book()=="arm_lines" and n in [36,37,38]:await position_for_fit()
 		expect(preload("res://tests/kit/arm_stock.gd").overlap(j)=="",label+" stock after restore")
 		if not await approach(mast,"fit",label):return false
 		driver.key(KEY_E)

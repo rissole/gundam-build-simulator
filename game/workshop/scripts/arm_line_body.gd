@@ -66,3 +66,18 @@ static func body(points: PackedVector3Array, i: int) -> ArrayMesh:
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,data)
 	mesh.surface_set_material(0,Kit.material())
 	return mesh
+
+# The pressure pin sets the strip payout. Preserve the strip section while
+# the wound diameter decreases, including the longer second installed tab.
+func spring(side: int, angle: float) -> ArrayMesh:
+	var x := .5351584-.04*side+travel(1,angle)
+	var radius := sqrt(.01575**2-(.536-x)*.00025/PI)
+	var z := radius-.013
+	var shape := preload("res://scripts/rig_kit_shape.gd").new()
+	shape.frame = Transform3D(Basis(Vector3.BACK,PI*side),Vector3(0,-3.579-.168*side,0))
+	shape.rod(Vector3(.581,-.013,.395),Vector3(.581,-.013,.409),radius,"steel",32)
+	shape.box(Transform3D(Basis.IDENTITY,Vector3((.593+x)/2,z-.000125,.402)),Vector3(.569-x,.00025,.014),"steel")
+	shape.box(Transform3D(Basis.IDENTITY,Vector3(x+.012125,(z-.005)/2,.402)),Vector3(.00025,z+.005,.014),"steel")
+	var mesh := shape.tool.commit()
+	mesh.surface_set_material(0,Kit.material())
+	return mesh
