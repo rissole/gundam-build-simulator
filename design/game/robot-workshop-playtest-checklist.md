@@ -6756,3 +6756,11 @@ Load **Palm** (`./play.command -- --stage=arm_palm`). New text includes the Palm
 
 - Palm, STEP 8 OF 12, Knuckle blocks. Can you choose a pocket and tell where the handle changes from turning to pushing?
 - Palm, STEP 12 OF 12, Wrist wire. Can you see the six sockets from the open back?
+
+### AL9 · Fingers
+
+Load **Fingers** (`./play.command -- --stage=arm_fingers`). New text includes the stage description, Fingers goals in manual-chapters.json, parts list names, Finished finger, Swap, Spin, Pin, Pull, Curl, Open, Fit and the Palm verbs.
+
+- Fingers, STEP 1 OF 37, On the palm, on load. Is the curled foot easy to line up?
+- Fingers, STEP 2 OF 37, Drive plates. Is the choice between building and swapping clear?
+- Fingers, STEP 37 OF 37, On the palm. Is the lowest plug visible?

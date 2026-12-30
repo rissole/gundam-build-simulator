@@ -21,7 +21,8 @@ const BENCHES = {"arm_tray":Tray,"arm_cooler":preload("res://scripts/arm_cooler.
 	"arm_wrist":preload("res://scripts/arm_wrist.gd"),
 	"arm_ball":preload("res://scripts/arm_ball.gd"),
 	"arm_wrist_rams":preload("res://scripts/arm_wrist_rams.gd"),
-	"arm_palm":preload("res://scripts/arm_palm.gd")}
+	"arm_palm":preload("res://scripts/arm_palm.gd"),
+	"arm_fingers":preload("res://scripts/arm_fingers.gd")}
 
 func start_joint(rams := false, bench := "") -> void:
 	start_ring()
@@ -167,7 +168,7 @@ func controls() -> Array[Dictionary]:
 
 func action_error(action: String) -> String:
 	if game.paused:return Refusal.PAUSED
-	if action=="swap:ram":return game.hands.error() if job!=null and job.book() in ["arm_rams","arm_wrist_rams"] and job.offer() else "Hands full"
+	if action=="swap:ram":return game.hands.error() if job!=null and job.book() in ["arm_rams","arm_wrist_rams","arm_fingers"] and job.offer() else "Hands full"
 	if action=="swap:motor":return game.hands.error() if motor!=null and motor.offer() else "Fit the block"
 	if action=="kit:walk":return ring.walk.error()
 	if action=="fit":

@@ -1,8 +1,7 @@
 extends "res://scripts/arm_oil.gd"
 ## The bench is already docked in row 356. All hand work uses the level
 ## wrist frame, including the two heights either side of the centreline.
-const TABLE = Vector3(23.29,.36,-.65)
-var table: MeshInstance3D
+var bench: Node
 
 func supply_arm() -> void:
 	# Integration point for the missing rim clips, feeds, power and boot.
@@ -20,20 +19,15 @@ func supply_arm() -> void:
 func setup(owner_mast: Node) -> void:
 	super.setup(owner_mast)
 	boom.hide()
-	var rails := Shape.new()
-	var bed := Shape.new()
-	bed.box(Transform3D.IDENTITY,Vector3(1.7,.09,1.98),"slate")
-	for x in [-.805,.805]:
-		rails.box(Transform3D(Basis.IDENTITY,Vector3(TABLE.x+x,.006,.50)),Vector3(.06,.012,4.56),"steel")
-		for z in [-.87,.87]:
-			var axle := Vector3(x,-.26,z)
-			bed.rod(axle-Vector3.RIGHT*.02,axle+Vector3.RIGHT*.02,.10,"rubber")
-			bed.rod(axle,Vector3(x,0,z),.034,"steel")
-		bed.rod(Vector3(x,0,.91),Vector3(x,.65,1.15),.022,"steel")
-	bed.rod(Vector3(-.805,.65,1.15),Vector3(.805,.65,1.15),.024,"ochre")
-	rails.commit(self,"HandRails")
-	table = bed.commit(self,"HandBench")
-	table.position = TABLE
+	bench = mast.get_node("HandBench")
+	var initial: Dictionary = bench.HOME.duplicate()
+	initial.away = 0.0
+	bench.apply(initial)
+
+func entry() -> Dictionary:
+	var e := super.entry()
+	e.allowed.append(bench.body)
+	return e
 
 func seated(_r: Dictionary) -> Transform3D:return dock
 func supported(_r: Dictionary) -> bool:return false

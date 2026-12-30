@@ -185,3 +185,22 @@ class FingerParts(unittest.TestCase):
 
     def test_arm_palm(self):
         self.check_pages("arm_palm", "palm.json", slice(356, 368))
+
+    def test_arm_fingers(self):
+        ledger = json.loads((ASSETS/"rest/arm-rest.json").read_text())
+        order = ledger["order"]
+        manual = json.loads((GAME/"assets/manual-chapters.json").read_text())["standalone"]["arm_fingers"]
+        self.assertEqual([p["cues"] for p in manual["pages"]], [[p["key"]] for p in order[379:416]])
+        for name, first in (("long", 368), ("short", 392)):
+            rows = json.loads((ASSETS/f"finger-{name}.json").read_text())
+            self.assertEqual(len(rows), 110)
+            for side in (first, first+12):
+                slots = [u for p in order[side:side+12] for u in p["slots"]]
+                self.assertEqual(len(slots), len(rows))
+                for r, uid in zip(rows, slots):
+                    seat = ledger["pieces"][uid]
+                    self.assertEqual(r["centre"], seat["centre"])
+                    self.assertEqual(r["uid"].split("__")[0], seat["family"])
+                    self.assertEqual(r["way"], seat["way"][0])
+                    self.assertTrue(r["faces"])
+                    self.assertIn(r["link"], range(4))

@@ -351,6 +351,14 @@
       "you_do": "Build the palm on the locked wrist."
     },
     {
+      "id": "arm_fingers",
+      "title": "Fingers",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Fit four curled fingers to the palm."
+    },
+    {
       "id": "arm_mast",
       "title": "Arm mast",
       "group": "arms",

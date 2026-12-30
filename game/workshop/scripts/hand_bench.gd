@@ -131,6 +131,7 @@ func cart_error() -> String:
 
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
+	if mast.job!=null and mast.job.get("bench")==self:return result
 	if visible:
 		for id in HANDLES:result.append(entry_for(id))
 	return result

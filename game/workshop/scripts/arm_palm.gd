@@ -70,6 +70,8 @@ func motion(r: Dictionary, u: float) -> Transform3D:
 	return super.motion(r,u)
 
 func jack_pose() -> void:
+	bench.state.front = lerpf(.06,.68,progress(22))
+	bench._pose()
 	for i in holders:
 		var r: Dictionary = rows[i]
 		var handle: MeshInstance3D = holders[i][0]
