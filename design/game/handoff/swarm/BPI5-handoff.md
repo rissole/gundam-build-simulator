@@ -88,7 +88,7 @@ Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645
 - **An axle is a build of its own,** both made as one drawing. It stands on its tongue, so gravity holds each piece as it goes on. BP-203 is carried by hand from the end wall of aisle 8 (52.8 kg; the design says crane): nothing may lie out of sight on a sunk machine.
 - **The nut** (`scripts/axle_nut.gd`): five free turns, on which it swings on by itself while held, then one that draws the side plate 6 mm home on the cone. The screws wait for it. Saved: `wound` and `made`.
 - **The fuel plug** (`scripts/fuel_plug.gd`) hangs on stand G of Workbench 4: the spring holds what lies on it up, the seat ring is wound down against it, and E held on the valve opens it.
-- OR-038 comes from its own model (`STOCK` in `author_thrust.py`), until `booster-rest.json` has it.
+- The seals and the spring ring come from `booster-rest.json`; `author_thrust.py NODES` and `SQUEEZED` name the nodes that aren't their number's.
 - Tests: `axle_build_test`, `axle_swap_test`, `fuel_plug_test`, `test_thrust_parts`; cue case `cue_booster_axles`.
 - **The way round** (`scripts/floor_way.gd`, asked by `manual_placement_guidance.gd _walk_round`): within 3.5 m of a place that shows neither from here nor crouched, nor lies straight ahead, the arrow leaves it and leads over the floor to the nearest spot that shows it within reach, with a hand's breadth to spare. For every place, not for work on a stand that a turn brings round. A flood of 24 cells a frame over the floor they stand on. Test: `floor_way_test`.
 - **The block's solid** ends under the axles' tongues (`engine_stands.py`): up to its drawn top it refused every axle ("Wrong side").
