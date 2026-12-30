@@ -259,6 +259,10 @@ func run() -> void:
 		for command in game.runtime.definition(owner).get("hand_moves",{}):seat.done[command]=true
 	var pedal=machine(preload("res://scripts/pedal_bench.gd"),"pedal_bench")
 	for command in pedal.LABELS:pedal.made[command]=true
+	var hub=machine(preload("res://scripts/hub_drive.gd"),"hub_drive")
+	hub.made=hub.LABELS.size()
+	var fork=machine(preload("res://scripts/socket_fork.gd"),"socket_fork")
+	fork.made=fork.LABELS.size()
 	var eye=machine(preload("res://scripts/eye_drive.gd"),"eye_drive")
 	for cmd in eye.LABELS:eye.made[cmd]=true
 	var finder=machine(preload("res://scripts/range_drive.gd"),"range_drive")

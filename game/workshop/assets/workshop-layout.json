@@ -593,7 +593,7 @@
             0,
             0
           ],
-          "offset": 3.65,
+          "offset": 2.3,
           "deck_y": -2.12,
           "boarding_offset": [
             1.0,
@@ -639,7 +639,7 @@
             0,
             0
           ],
-          "offset": 5.25,
+          "offset": 6.65,
           "deck_y": -1.72,
           "boarding_offset": [
             1.0,
@@ -2579,11 +2579,11 @@
         },
         "neck_spoke": {
           "side": [
-            0.707107,
+            0.182089,
             0,
-            -0.707107
+            -0.983282
           ],
-          "offset": 2.687006,
+          "offset": 2.745906,
           "deck_y": -2.0925,
           "boarding_offset": [
             -0.15,
@@ -15172,7 +15172,7 @@
         },
         "receiver_pose": {
           "position": [
-            -7.0,
+            -8.2,
             1.4525,
             19.835
           ],
@@ -15202,17 +15202,17 @@
             27.53
           ],
           [
-            -7.0,
+            -8.2,
             5.0,
             19.835
           ],
           [
-            -7.0,
+            -8.2,
             1.9525,
             19.835
           ],
           [
-            -7.0,
+            -8.2,
             1.4525,
             19.835
           ]
@@ -15275,7 +15275,7 @@
         },
         "receiver_pose": {
           "position": [
-            -7.0,
+            -8.2,
             1.495,
             19.6
           ],
@@ -15305,17 +15305,17 @@
             29.305
           ],
           [
-            -7.0,
+            -8.2,
             5.0,
             19.6
           ],
           [
-            -7.0,
+            -8.2,
             1.995,
             19.6
           ],
           [
-            -7.0,
+            -8.2,
             1.495,
             19.6
           ]
@@ -15378,7 +15378,7 @@
         },
         "receiver_pose": {
           "position": [
-            -7.0,
+            -8.2,
             1.3725,
             19.6
           ],
@@ -15408,17 +15408,17 @@
             33.955
           ],
           [
-            -7.0,
+            -8.2,
             5.0,
             19.6
           ],
           [
-            -7.0,
+            -8.2,
             2.1725,
             19.6
           ],
           [
-            -7.0,
+            -8.2,
             1.3725,
             19.6
           ]
@@ -15469,7 +15469,7 @@
         "up_y": 6.9,
         "source_pose": {
           "position": [
-            -7.0,
+            -8.2,
             1.0,
             19.6
           ],
@@ -15481,7 +15481,7 @@
         },
         "receiver_pose": {
           "position": [
-            -4.3,
+            -5.5,
             1.0255,
             19.6
           ],
@@ -15501,27 +15501,27 @@
         },
         "route_positions": [
           [
-            -7.0,
+            -8.2,
             1.0,
             19.6
           ],
           [
-            -7.0,
+            -8.2,
             5.0,
             19.6
           ],
           [
-            -4.3,
+            -5.5,
             5.0,
             19.6
           ],
           [
-            -4.3,
+            -5.5,
             1.5255,
             19.6
           ],
           [
-            -4.3,
+            -5.5,
             1.0255,
             19.6
           ]
@@ -15573,7 +15573,7 @@
         "up_y": 6.9,
         "source_pose": {
           "position": [
-            -7.0,
+            -8.2,
             1.0925,
             19.685
           ],
@@ -15605,22 +15605,22 @@
         },
         "route_positions": [
           [
-            -7.0,
+            -8.2,
             1.0925,
             19.685
           ],
           [
-            -7.0,
+            -8.2,
             1.9925,
             19.685
           ],
           [
-            -7.0,
+            -8.2,
             2.8925,
             19.685
           ],
           [
-            -7.0,
+            -8.2,
             5.0,
             19.685
           ],
@@ -15754,7 +15754,7 @@
         "up_y": 6.9,
         "source_pose": {
           "position": [
-            -4.3,
+            -5.5,
             1.0,
             19.6
           ],
@@ -15786,12 +15786,12 @@
         },
         "route_positions": [
           [
-            -4.3,
+            -5.5,
             1.0,
             19.6
           ],
           [
-            -4.3,
+            -5.5,
             5.0,
             19.6
           ],
@@ -21283,61 +21283,363 @@
         {
           "section": "core_shell",
           "face": "east",
-          "type": "L",
+          "type": "h",
           "label": null,
           "families": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "CH-481",
+            "CH-482",
+            "CH-484",
+            "CH-487",
+            "CH-490",
+            "CH-491",
+            "CH-492",
+            "CH-494",
+            "CH-495",
+            "CH-497",
+            "CH-498",
+            "CH-499",
+            "CH-486-A",
+            "CH-486-B",
+            "CH-486-C",
+            "CH-489-B",
+            "CH-810",
+            "CH-815",
+            "CH-828",
+            "CH-820",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
             null,
             null
           ],
           "x0": 3.5,
           "x1": 4.1,
-          "z0": -16.25,
+          "z0": -15.45,
           "z1": -14.65,
           "facing": "west"
         },
         {
           "section": "core_shell",
           "face": "east",
-          "type": "L",
+          "type": "h",
           "label": null,
           "families": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
             null,
             null
           ],
           "x0": 3.5,
           "x1": 4.1,
-          "z0": -17.85,
+          "z0": -16.25,
+          "z1": -15.45,
+          "facing": "west"
+        },
+        {
+          "section": "core_shell",
+          "face": "east",
+          "type": "h",
+          "label": null,
+          "families": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "x0": 3.5,
+          "x1": 4.1,
+          "z0": -17.05,
           "z1": -16.25,
           "facing": "west"
         },
         {
           "section": "core_shell",
           "face": "east",
-          "type": "L",
+          "type": "m",
           "label": null,
           "families": [
+            "CH-483",
+            "CH-485",
+            "CH-486",
+            "CH-488",
+            "CH-493",
+            "CH-496",
+            "CH-819",
             null,
-            null
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "CH-818",
+            "CH-801"
           ],
           "x0": 3.5,
           "x1": 4.1,
-          "z0": -19.45,
+          "z0": -17.85,
+          "z1": -17.05,
+          "facing": "west"
+        },
+        {
+          "section": "core_shell",
+          "face": "east",
+          "type": "m",
+          "label": null,
+          "families": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "OR-240"
+          ],
+          "x0": 3.5,
+          "x1": 4.1,
+          "z0": -18.65,
           "z1": -17.85,
           "facing": "west"
         },
         {
           "section": "core_shell",
           "face": "east",
-          "type": "L",
+          "type": "c",
           "label": null,
           "families": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "CH-480",
+            "CH-489",
+            "CH-489-A",
+            null
+          ],
+          "x0": 3.5,
+          "x1": 4.1,
+          "z0": -19.45,
+          "z1": -18.65,
+          "facing": "west"
+        },
+        {
+          "section": "core_shell",
+          "face": "east",
+          "type": "w",
+          "label": null,
+          "families": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            null,
+            "CH-807",
             null,
             null
           ],
           "x0": 3.5,
           "x1": 4.1,
-          "z0": -21.05,
+          "z0": -20.25,
           "z1": -19.45,
+          "facing": "west"
+        },
+        {
+          "section": "core_shell",
+          "face": "east",
+          "type": "w",
+          "label": null,
+          "families": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            "CH-809",
+            null,
+            null,
+            "CH-817",
+            null
+          ],
+          "x0": 3.5,
+          "x1": 4.1,
+          "z0": -21.05,
+          "z1": -20.25,
           "facing": "west",
           "left_end": true
         },
@@ -21678,33 +21980,33 @@
           "label": null,
           "families": [
             "P-06070",
+            "R-40",
+            "R-57",
             null,
-            null,
-            null,
-            null,
+            "OR-828",
             "D-30440",
-            null,
+            "D-40105",
             "D-40120",
             "D-40210",
+            "D-201",
             null,
-            null,
-            null,
+            "D-20170",
             "D-20240",
             "D-20260",
             "D-30220",
-            null,
+            "D-12080",
             null,
             "D-16250",
             "D-20060",
             "D-20080",
             null,
-            null,
+            "W-401",
             "D-06020",
             null,
             "D-08040",
             null,
             null,
-            null,
+            "C-12030",
             "C-12040",
             "C-12050",
             null,
@@ -21865,7 +22167,7 @@
             null,
             null,
             "OR-400",
-            null,
+            "OR-456",
             null,
             null,
             null
@@ -22571,7 +22873,7 @@
             "BP-127",
             "BP-128",
             "BP-130",
-            "BP-214"
+            null
           ],
           "x0": 16.25,
           "x1": 16.85,
@@ -22849,7 +23151,7 @@
           "label": null,
           "families": [
             null,
-            null
+            "BP-214"
           ],
           "x0": 19.7,
           "x1": 20.3,
@@ -23713,6 +24015,11 @@
           0,
           -90
         ],
+        "OR-456": [
+          0,
+          0,
+          0
+        ],
         "CH-113-R": [
           0,
           0,
@@ -23739,7 +24046,7 @@
           -90
         ],
         "CH-371": [
-          -90,
+          0,
           0,
           -90
         ],
@@ -24026,6 +24333,21 @@
         "CH-736": [
           0,
           -90,
+          0
+        ],
+        "CH-807": [
+          0,
+          0,
+          0
+        ],
+        "CH-809": [
+          0,
+          0,
+          0
+        ],
+        "CH-817": [
+          0,
+          0,
           0
         ],
         "LG-601": [
@@ -25510,7 +25832,10 @@
         "forward": {
           "PV-205": 0.135,
           "PV-502": 0.06,
-          "BP-151": -0.095
+          "BP-151": -0.095,
+          "CH-807": 0.04,
+          "CH-817": 0.06,
+          "CH-809": 0.028
         }
       },
       "fasteners": {
@@ -25867,7 +26192,7 @@
           },
           {
             "size": "small",
-            "family": null,
+            "family": "H-06012",
             "x": -0.36375,
             "y": 1.575,
             "w": 0.1365,
@@ -25875,7 +26200,7 @@
           },
           {
             "size": "small",
-            "family": null,
+            "family": "G-01",
             "x": -0.21825,
             "y": 1.575,
             "w": 0.1365,
@@ -27718,6 +28043,28 @@
           ]
         },
         {
+          "id": "chest_rack_c1",
+          "bounds": [
+            26.95,
+            33.17,
+            4.18,
+            5.16
+          ],
+          "turn": -90,
+          "joins": [
+            [
+              33.18,
+              4.67,
+              4.7
+            ],
+            [
+              33.18,
+              5.08,
+              5.1
+            ]
+          ]
+        },
+        {
           "id": "chest_rack_a",
           "bounds": [
             -11.65,
@@ -28695,6 +29042,201 @@
             "cross_beam_1",
             "cross_beam_2"
           ]
+        },
+        {
+          "number": "CH-802-R",
+          "kind": "ch-802-r",
+          "rack": "chest_rack_c1",
+          "facing": "front",
+          "size": [
+            1.15,
+            0.025,
+            0.62
+          ],
+          "turn": [
+            0,
+            90,
+            -90
+          ],
+          "stock": [
+            [
+              27.61,
+              0.28,
+              4.56
+            ]
+          ],
+          "bed": "bearers",
+          "bearers": [
+            -0.4,
+            0.4
+          ]
+        },
+        {
+          "number": "CH-802-L",
+          "kind": "ch-802-l",
+          "rack": "chest_rack_c1",
+          "facing": "front",
+          "size": [
+            1.15,
+            0.025,
+            0.62
+          ],
+          "turn": [
+            0,
+            90,
+            90
+          ],
+          "stock": [
+            [
+              28.87,
+              0.28,
+              4.56
+            ]
+          ],
+          "bed": "bearers",
+          "bearers": [
+            -0.4,
+            0.4
+          ]
+        },
+        {
+          "number": "CH-816",
+          "kind": "ch-816",
+          "rack": "chest_rack_c1",
+          "facing": "front",
+          "size": [
+            0.55,
+            0.12,
+            0.55
+          ],
+          "turn": [
+            0,
+            90,
+            -90
+          ],
+          "stock": [
+            [
+              29.85,
+              0.28,
+              4.525
+            ],
+            [
+              30.51,
+              0.28,
+              4.525
+            ]
+          ],
+          "bed": "bearers",
+          "bearers": [
+            -0.18,
+            0.18
+          ]
+        },
+        {
+          "number": "CH-803",
+          "kind": "ch-803",
+          "rack": "chest_rack_c1",
+          "facing": "front",
+          "size": [
+            0.025,
+            1.195,
+            0.73
+          ],
+          "turn": [
+            90,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              31.1,
+              0.22,
+              4.585
+            ],
+            [
+              31.43,
+              0.22,
+              4.585
+            ]
+          ],
+          "bed": "slot"
+        },
+        {
+          "number": "CH-808",
+          "kind": "ch-808",
+          "rack": "chest_rack_c1",
+          "facing": "front",
+          "size": [
+            0.042,
+            0.6,
+            0.6
+          ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              31.76,
+              0.22,
+              4.52
+            ],
+            [
+              32.09,
+              0.22,
+              4.52
+            ]
+          ],
+          "bed": "slot"
+        },
+        {
+          "number": "CH-827-R",
+          "kind": "ch-827-r",
+          "rack": "chest_rack_c1",
+          "facing": "front",
+          "size": [
+            0.022,
+            0.685,
+            0.55
+          ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              32.42,
+              0.22,
+              4.495
+            ]
+          ],
+          "bed": "slot"
+        },
+        {
+          "number": "CH-827-L",
+          "kind": "ch-827-l",
+          "rack": "chest_rack_c1",
+          "facing": "front",
+          "size": [
+            0.022,
+            0.685,
+            0.55
+          ],
+          "turn": [
+            0,
+            0,
+            0
+          ],
+          "stock": [
+            [
+              32.75,
+              0.22,
+              4.495
+            ]
+          ],
+          "bed": "slot"
         }
       ]
     },
@@ -28703,7 +29245,7 @@
         "chest_gear": {
           "bed": "chest_gear_floor",
           "at": [
-            -4.3,
+            -5.5,
             0,
             19.6
           ],
@@ -28717,7 +29259,7 @@
         "chest_nest": {
           "bed": "chest_nest_bed",
           "at": [
-            -7.0,
+            -8.2,
             1.0,
             19.6
           ],
@@ -28731,7 +29273,7 @@
         "chest_neck": {
           "bed": "chest_neck_bed",
           "at": [
-            -4.3,
+            -5.5,
             1.0,
             19.6
           ],
@@ -28745,7 +29287,7 @@
         "chest_foot": {
           "bed": "chest_foot_bed",
           "at": [
-            -7.0,
+            -8.2,
             1.0925,
             19.685
           ],
@@ -29857,6 +30399,22 @@
             0.614
           ],
           [
+            -0.37,
+            -0.33,
+            0.48,
+            0.95,
+            0.54,
+            0.61
+          ],
+          [
+            0.33,
+            0.37,
+            0.48,
+            0.95,
+            0.54,
+            0.61
+          ],
+          [
             0.13,
             0.27,
             0.48,
@@ -29911,6 +30469,66 @@
         ]
       },
       "loads": {
+        "ch-816": {
+          "normal": [
+            -1,
+            0,
+            0
+          ],
+          "eyes": [
+            [
+              -0.06,
+              -0.242,
+              0
+            ],
+            [
+              -0.06,
+              0.242,
+              0
+            ]
+          ],
+          "kg": 80.0
+        },
+        "ch-802-r": {
+          "normal": [
+            -1,
+            0,
+            0
+          ],
+          "eyes": [
+            [
+              -0.0125,
+              -0.18,
+              0
+            ],
+            [
+              -0.0125,
+              0.18,
+              0
+            ]
+          ],
+          "kg": 97.0
+        },
+        "ch-802-l": {
+          "normal": [
+            1,
+            0,
+            0
+          ],
+          "eyes": [
+            [
+              0.0125,
+              -0.18,
+              0
+            ],
+            [
+              0.0125,
+              0.18,
+              0
+            ]
+          ],
+          "kg": 97.0
+        },
         "ch-222": {
           "normal": [
             0,

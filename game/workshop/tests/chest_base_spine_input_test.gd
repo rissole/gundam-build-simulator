@@ -12,13 +12,16 @@ const TRIPS := {
 ## West of the left lift, the platform south of the hook clear of the closed gantry.
 const ROUND_Z := 17.0
 
+func trips() -> Array:return TRIPS.keys().slice(0,4)
+func summary_name() -> String:return "CHEST_BASE_SPINE_INPUT"
+
 func run() -> void:
-	if not await start(BASE):finish_as("CHEST_BASE_SPINE_INPUT");return
+	if not await start(BASE):finish_as(summary_name());return
 	bind()
 	expect(game.model.transfer_supported_assembly(BASE,"chest_beam_rack_1","chest_lift_bed").is_empty(),"the first side beam lies on the lift")
 	var manual: Array=game.runtime.definition(BASE).manual
 	var next_page := 0
-	for trip in TRIPS:
+	for trip in trips():
 		var uid: String=TRIPS[trip]
 		var at := manual.find_custom(func(row):return row.slots.has(uid))
 		var supplied: Array = []
@@ -31,4 +34,4 @@ func run() -> void:
 		ends_clear([trip],BASE);ways_clear([trip],BASE)
 		if not await ride_route(trip,ROUND_Z):break
 		expect(game.model.items[uid].location=="installed" and game.model.assemblies[BASE].slots[uid]==uid,uid+" is in its place")
-	finish_as("CHEST_BASE_SPINE_INPUT")
+	finish_as(summary_name())

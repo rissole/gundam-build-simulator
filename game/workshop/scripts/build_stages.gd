@@ -238,6 +238,9 @@ func stage_errors(stage: String) -> Array[String]:
 			_location(errors,"chest_base","support:chest_lift_bed")
 			_need(errors,model.milestone("chest_base",BASE_BUILT[stage]),"Finish the chest's top frame.")
 			_need(errors,_equipment("chest_lift").manual_state().get("lowered",false),"Lower the chest lift.")
+		"chest_turn":
+			_location(errors,"chest_hub_motor","station:prep4")
+			_need(errors,_equipment("hub_drive").manual_proves({"owner":"chest_hub_motor","turned":"power"}),"Run the shoulder motor")
 		"chest_neck","chest_neck_walls","chest_neck_on":
 			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
 			if stage=="chest_neck_walls":_need(errors,model.milestone("chest_neck","boxed"),"Screw the end plates to the neck's webs.")
@@ -391,6 +394,9 @@ func complete(stage: String) -> String:
 		"chest_neck_on":return _neck_on()
 		"cockpit_seat":return supply_seat()
 		"cockpit_pedals":return _equipment("pedal_bench").supply(self)
+
+		"chest_hub_motor":return _shoulder_motor()
+		"chest_turn":return _shoulder_joint()
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()
 		"core_door":return finish_door()
@@ -983,6 +989,38 @@ func _pass_base_over() -> String:
 	var state: Dictionary=lift.capture()
 	state.height=lift.data.head[1]
 	lift.apply(state)
+	return ""
+
+## Leave the tested motor on D until the stand takes it.
+func _shoulder_motor() -> String:
+	var id := "chest_hub_motor"
+	var drive := _equipment("hub_drive")
+	var error: String = game.automation.suspend_at_station(id,"prep4")
+	if not error.is_empty():return error
+	for page in game.runtime.definition(id).manual:
+		# A sweep installs the remaining coils or magnets before the next fit.
+		for row in page.objectives:
+			if row.op=="fit":_fill(id,row.slots)
+			elif row.op=="operate":
+				_observe(drive,row.command)
+				drive.work(id,row.command)
+	if not drive.manual_proves({"owner":id,"turned":"power"}):return "Run the shoulder motor"
+	return ""
+
+func _shoulder_joint() -> String:
+	var id := "chest_turn"
+	var stand := _equipment("socket_fork")
+	for page in game.runtime.definition(id).manual:
+		for row in page.objectives:
+			if row.op=="seat":
+				var error := _mount_cylinder("chest_hub_motor",id,"motor")
+				if not error.is_empty():return error
+			elif row.op=="operate":
+				_observe(stand,row.command)
+				if row.has("slots"):_fill(id,row.slots)
+				stand.work(id,row.command)
+			else:_fill(id,row.slots)
+	if not game.model.milestone(id,"ready"):return "Lock the shoulder joint"
 	return ""
 
 ## The core's shell, as far as it is built by hand, on the heavy module rig.

@@ -49,8 +49,9 @@ LATE = ("carry", "land", "footup", "strap")
 BOXED = "boxed"    # the milestone of the neck's own pages of the first
 # The chest's frame has its middle over the feet; each build's own frame is on its underside, and stands here in the hall.
 FRAMES = {GEAR: [0, 0, 0], NEST: [0, 14.875, 0], NECK: [0, 14.8495, 0], FOOT: [0, 14.7125, .8]}
+# West of where the crane's platform comes down for the booster's axles: with its zones it reaches x -4.88 (axle_ride_test).
 # The foot's frame is its own middle: it lies upside down across the west pair, a lug's tip on each end of both beams, between the shoes.
-PLACES = {GEAR: [-4.3, 0, 19.6], NEST: [-7.0, 1.0, 19.6], NECK: [-4.3, 1.0, 19.6], FOOT: [-7.0, 1.0925, 19.685]}
+PLACES = {GEAR: [-5.5, 0, 19.6], NEST: [-8.2, 1.0, 19.6], NECK: [-5.5, 1.0, 19.6], FOOT: [-8.2, 1.0925, 19.685]}
 LAID = {FOOT: [180, 90, 0]}
 BEDS = {GEAR: "chest_gear_floor", NEST: "chest_nest_bed", NECK: "chest_neck_bed", FOOT: "chest_foot_bed"}
 TITLES = {GEAR: "Trestles", NEST: "Neck nest", NECK: "Neck box", FOOT: "Neck foot"}

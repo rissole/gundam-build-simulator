@@ -169,13 +169,15 @@ What cost time in slice 2: the manual asks every machine for its `manual_state()
 ## Slice 6, Neck box: how it is made
 - Recipe: `tools/chest_neck.py`, three builds. `chest_gear`: the workshop's own four trestles and four shoes (`WG-11`, `WG-10`, drawn from the rig kit:
   a source with `kit` instead of `model`). They wait behind chest rack B1 (`GEAR` in `chest_racks.py`, a rack without a frame), the player carries them to
-  place Q, and they stay. `chest_nest`: webs, carrier, top plate, flange, spoke, ring nut, in the shoes on the west pair at (-7.0, 19.6). `chest_neck`: bottom
-  plate, nest and end plates on the east pair at (-4.3, 19.6).
+  place Q, and they stay. `chest_nest`: webs, carrier, top plate, flange, spoke, ring nut, in the shoes on the west pair at (-8.2, 19.6). `chest_neck`: bottom
+  plate, nest and end plates on the east pair at (-5.5, 19.6).
 - **Two pairs, not one.** In `neck.md` the nest hangs from the crane while the shoes come off and the bottom plate goes under it. The game has no such pause, so
   the nest flies from one pair to the other. The ring nut goes on before that, as in the design: over the bottom plate its underside is 75 mm up a 0.4 m hole,
   and a crouched player (eye 0.93, plate at 1.0) can't see it.
 - **Place Q is free only after the legs:** both legs' knee forks and upper-leg beams wait there for the crane, so the trestles say "Finish the legs first" until
   those four are fitted.
+- **The trestles' place ends where the crane's platform comes down for the booster:** with its zones it reaches x -4.88, at the first axle's pickup and the second one's landing
+  on the engine cart. The box stood 1.2 m further east at first, and the second axle could not be landed while it was there (`axle_ride_test`).
 - `scripts/chest_trestles.gd` keeps each build in its place and answers the crane; the floor hoist gets their bodies from its `hardware`.
 - **A turned part that can't be taken hold of from here** leads the player instead of glowing (`_come_to` in `manual_control_guidance.gd`, for every control that is a
   place on the work): off the crane's platform onto the floor it is turned from, round to where it shows, or, where crouching is enough, marked from below.
@@ -204,8 +206,8 @@ What cost time in slice 2: the manual asks every machine for its `manual_state()
 - **Turned, not screwed:** `verb` in a slot's `wind` and the command `shut` give the cover "Turn" and "Turn the cover".
 - A supplied wound part is left undone in the cue walk now (`placed` in `manual_walk.gd`), so the walk looks at its cue.
 - `LATE` and the asserts in `chest_neck.py` hold that the pages name exactly the design's pieces and each screw belongs to its own part.
-- **Open, a model:** from below the cover is a plain disc and rises 1 mm, so its quarter turn doesn't show. It wants a painted index mark on `CH-371` and one
-  on the bottom plate `CH-363`, in line when shut. Asked of the coordinator.
+- **The turn shows by two painted marks** (`MK1-handoff.md`): one on the cover, one on the bottom plate, in line when shut. The cover's lugs stand left and right then,
+  across the plate's slots at front and rear.
 - Tests: `chest_walls_hoist_`, `chest_second_wall_hoist_`, `chest_wall_aside_hoist_`, `chest_neck_cover_`, `chest_walls_hand_`, `chest_window_hand_input_test`,
   `cue_chest_neck_walls_1`.
 

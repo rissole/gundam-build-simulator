@@ -77,7 +77,9 @@ Nothing. Seals and the bush are plain rubber rings.
 ## Not proven
 
 - **The four M24** at Z14.69, 0.66 m above your eyes, are seen from the floor behind the chest from about 1.3 m away on, and are 2.3 m from the eye, at the end of the reach. Measured with the real foot on the crane (30 Dec): all four are driven from the crane's platform. Its deck hangs over the floor behind the chest, so from below they are in reach only at its west end.
-- The cover's quarter turn: the kit moves pieces straight only.
+- **Underside cover, page 9.** Lift CH-371 with the two lugs front and rear through the slots in CH-363. Turn clockwise as seen from below until the painted marks line up. The lugs then span left and right. Press OR-400 in last, since a fitted seal blocks the lugs on the way up.
+  - On the exported meshes, each 40 mm lug clears its slot by 1 mm at either side and at the tip. Shut, each overlaps solid plate across the full 40 mm for at least 11.5 mm. The lug undersides stand 1.5 mm above the plate at the recorded pose. They would bear after that much drop.
+  - **Open fit issue.** The kit only moves pieces straight. In a separate sweep from 1 mm low up to the recorded pose, the lugs and feet cleared the other 91 neck pieces at all 91 whole degrees. The disc and bore share a 401 mm diameter. Their flats coincide at the ends and interfere by up to 0.366 mm between them. The turn still needs running clearance.
 - Strength of the arm and the cone, of the foot, where only a hand sum says that 42CrMo4 holds the worst case, 530 of 650 MPa; what the head weighs.
 - Whether the crane reaches the trestles on pages 4, 7 and 10, and where they stand: the Workshop plans them at the booster stand.
 - The trestles, their shoes, the timbers, the straps, the shackles and the eyes M16 and M24 have no model.

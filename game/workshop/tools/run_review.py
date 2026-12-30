@@ -674,6 +674,13 @@ def recommend(content: review_rules.Content, aid: str, index: int, stages: list[
         by = "crane" if "service_crane" in machines else "trolley" if title == "Leaning ribs" or title.endswith("column side") else "hoist"
         hand = "chest_spine_hand_input_test" if title.startswith("Spine") or "olumn" in title else "chest_ribs_hand_input_test"
         return ROUTINE + ("chest_forks_crane_input_test" if by == "crane" and "eader" not in title else f"chest_ribs_{by}_input_test") + f" {hand}"
+    if stage == "chest_turn":
+        tests = ("chest_turn_input_test", "chest_turn_drum_input_test chest_turn_drum_hoist_input_test", "chest_turn_race_input_test",
+                 "chest_turn_stops_input_test", "chest_turn_planets_input_test", "chest_turn_tongue_input_test chest_turn_plate_hoist_input_test",
+                 "chest_turn_brake_input_test")
+        return ROUTINE + tests[sum(index >= first for first in (2, 4, 8, 10, 13, 15))]
+    if stage == "chest_hub_motor":
+        return ROUTINE + ("chest_hub_input_test" if index < 4 else "chest_hub_brake_input_test" if index < 7 else "chest_hub_power_input_test")
     if stage == "chest_beam":
         title = page.get("title", "")
         hoisted = {"Shoulder blocks": "hoist", "Neck pad": "pad"}.get(title) or ("back" if "plate" in title else "second_rail" if title.startswith("Second") else "rails" if "rail" in title else "")
