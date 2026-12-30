@@ -161,7 +161,7 @@ def build(chest, slots, manual, steps, built, gate, builds):
         done=dict(machine="thread_wind",state={"wound:"+BASE+"."+uid:True})
         wear["objectives"].insert(1 if uid.startswith("CH-167") else 3,dict(op="operate",machine="thread_wind",command="slide",completed_by=done))
         wear["completed_by"]["all"].append(done)
-        spec["requires_state"]=dict(all=[dict(gate[0],refusal=gate[1]),dict(machine="dock_gauge",state={"back_3":True},refusal="Pull the round gauge out first")])
+        spec["requires_state"]=dict(all=[dict(gate[0],refusal=gate[1]),dict(machine="dock_gauge",state={"back_3":True},refusal="Finish gauging")])
     strips=[u for u in rows["strips"] if u.startswith(("CH-167","CH-168"))]
     for uid in rows["strips"]:
         if uid.startswith("CH-169"):

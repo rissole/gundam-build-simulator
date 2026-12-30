@@ -804,7 +804,7 @@ Review changes
 - [ ] **Go to** CORE DOCK RAILS · STEP 10 OF 11, "Tighten by the gauge". **Judge** Can you tell which screws to tighten at each stop?
 - [ ] **Go to** CORE DOCK RAILS · STEP 11 OF 11, "Wear strips". **Judge** Do the bronze strips cover the rail screws all the way to the stops?
 
-New picker text includes “Core dock rails” and “Build the rails and nose socket. Align the rails with the round gauge.” The new titles above and step instructions come from `tools/chest_rails.py`. New part cards follow the parts list. New prompts and refusals include “Push the shutter”, “Round gauge”, “Pull back”, “Push the gauge”, “Draw the gauge back”, “Tighten the screw”, “Slide the rail in”, “Tighten the arm screws”, “Pull the round gauge out first” and “Slide the strips in”.
+New picker text includes “Core dock rails” and “Build the rails and nose socket. Align the rails with the round gauge.” The new titles above and step instructions come from `tools/chest_rails.py`. New part cards follow the parts list. New prompts and refusals include “Push the shutter”, “Round gauge”, “Pull back”, “Push the gauge”, “Draw the gauge back”, “Tighten the screw”, “Slide the rail in”, “Tighten the arm screws”, “Finish gauging” and “Slide the strips in”.
 
 Picture slots for review cover the rails in place, the shutter released and pressed, the gauge binding and seated, and the finished strips.
 

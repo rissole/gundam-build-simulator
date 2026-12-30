@@ -415,9 +415,7 @@ func complete(stage: String) -> String:
 		"chest_neck_on":return _neck_on()
 		"chest_dock_cables":return _dock_cables()
 		"chest_dock_cage":return _dock_cage()
-		"chest_dock_rails":
-			var error:=supply_rails(9999)
-			return _chest_grown("railed",true) if error.is_empty() else error
+		"chest_dock_rails":return _dock_rails()
 		"cockpit_seat":return supply_seat()
 		"cockpit_pedals":return _equipment("pedal_bench").supply(self)
 
@@ -999,6 +997,10 @@ func _dock_cage() -> String:
 	if not error.is_empty():return error
 	_equipment("chest_stands").apply({"height":0.0})
 	return _chest_grown("caged")
+
+func _dock_rails() -> String:
+	var error:=supply_rails(9999)
+	return _chest_grown("railed",true) if error.is_empty() else error
 
 func supply_rails(count: int) -> String:
 	var chapter: Dictionary=game.manual_progress.chapters().filter(func(c):return c.id=="chest_dock_rails")[0]
