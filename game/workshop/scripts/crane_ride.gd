@@ -586,7 +586,7 @@ func release_error() -> String:
 	if crane.station!="receiver" and (crane.station!="source" or not crane._waiting(crane.task)):return Refusal.LOAD_DOWN
 	for id in crane.END_IDS:
 		if crane.endpoints[id].state == "attached":
-			var error: String = crane._detach_rule_error(id)
+			var error: String = crane._detach_rule_error(id,true)
 			if not error.is_empty():return error
 	return ""
 
