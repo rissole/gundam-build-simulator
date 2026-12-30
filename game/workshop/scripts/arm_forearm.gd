@@ -256,6 +256,11 @@ func value(id: String) -> float:
 
 func goal(id: String, target: float) -> void:
 	if not active() or wheel()!=id or target==value(id):return
+	if assembled() and id=="elbow":
+		# A quick circle can load the screw, but cannot whip the wrist through
+		# the stroke. The existing quarter-turn of play bleeds off under load.
+		var rate := .085 if step=="straight" else .019
+		target = move_toward(value(id),target,rate*get_physics_process_delta_time())
 	match step:
 		"press_top","press_low":_move(target)
 		"bend":_move(target/TRIAL)

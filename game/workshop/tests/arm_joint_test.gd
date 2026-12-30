@@ -26,6 +26,7 @@ func fit(resume: bool) -> bool:
 	var j = mast.job
 	var n: int = j.step
 	var label: String = str(n)+" "+j.current().name
+	expect(preload("res://tests/kit/arm_stock.gd").overlap(j)=="",label+" separate stock")
 	var page: Dictionary = game.manual_progress.tracked()
 	expect(not page.is_empty() and mast.guide.cue in page.definition.cues,label+" tracked")
 	expect(not mast.guide.lit.is_empty() and mast.guide.active.is_visible_in_tree(),label+" lit")
@@ -48,6 +49,7 @@ func fit(resume: bool) -> bool:
 		await let_go()
 		await reload_mast(label)
 		j = mast.job
+		expect(preload("res://tests/kit/arm_stock.gd").overlap(j)=="",label+" stock after restore")
 		if not await approach(mast,"fit",label):return false
 		driver.key(KEY_E)
 		await frames(2)
