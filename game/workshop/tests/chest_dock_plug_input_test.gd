@@ -15,20 +15,26 @@ func floors(point: Vector3) -> Array:
 func stage() -> String:return "chest_dock_cables"
 func first_page() -> String:return "Neck cable"
 
+func span() -> Vector2i:return Vector2i(0,9999)
+func prepare() -> void:pass
+
 func run() -> void:
 	started = Time.get_ticks_msec()
 	adopt(await boot_workshop(stage()))
 	trolley = game.equipment.get_equipment("parts_trolley")
 	chest_lift = game.equipment.get_equipment("chest_lift")
+	prepare()
 	var threads: Node = game.equipment.get_equipment("thread_wind")
 	var manual: Array = game.runtime.definition(BASE).manual
 	for index in range(manual.find_custom(func(row):return row.title==first_page()),manual.size()):
 		var page: Dictionary = manual[index]
 		if page.title not in pages():
-			Staging.fill(game,BASE,page.slots)
-			for sid in page.slots:threads.supplied(BASE,sid)
+			for sid in page.slots:
+				Staging.fill(game,BASE,[sid])
+				threads.supplied(BASE,sid)
 			continue
 		await frames(5)
+		var current := -1
 		for row in page.objectives:
 			if row.get("machine","")=="chest_lift":
 				var post: Vector3=chest_lift.boom.global_position
@@ -41,25 +47,32 @@ func run() -> void:
 				expect(chest_lift._at_stop(1),"raise the chest: "+chest_lift.blocked_reason)
 			elif row.op == "fit":
 				for sid in row.slots:
+					current=page.slots.find(sid)
+					if current>=span().y:break
+					if current<span().x:
+						Staging.fill(game,BASE,[sid])
+						threads.supplied(BASE,sid)
+						continue
 					await put(BASE,sid)
 					if not filled(BASE,sid):finish(named());return
-			else:
+			elif current>=span().x and current<span().y:
 				var key: String = row.completed_by.state.keys()[0].trim_prefix("wound:")
 				var reached := await aim_from_floor(key,func():return threads._spot(key),func():return target().get("action","")=="wind:"+key and game.targeting.offered_key=="Hold E")
 				expect(reached,"reach "+key)
 				if not reached:finish(named());return
 				driver.key(KEY_E);await frames(4)
-				if row.command in ["pull","across","slide","press","squeeze"]:
+				if row.command in ["pull","across","slide","press","squeeze","drive"]:
 					for i in 16:
 						var event := InputEventMouseMotion.new()
-						event.relative = {"press":Vector2.DOWN,"squeeze":Vector2.RIGHT,"across":Vector2.RIGHT*float(threads.places[key].spec.get("side",1))}.get(row.command,Vector2.UP)*17
+						event.relative = {"drive":Vector2.DOWN,"press":Vector2.DOWN,"squeeze":Vector2.RIGHT,"across":Vector2.RIGHT*float(threads.places[key].spec.get("side",1))}.get(row.command,Vector2.UP)*17
 						game.automation.send(event)
 						await frames(1)
-				else:await driver.circle(2.0)
+						if threads.home[key]==1.0:break
+				else:await driver.circle(float(threads.places[key].spec.turns)+.5)
 				driver.key(KEY_E,false);await frames(5)
 				expect(threads.home[key]==1.0,key+" at "+str(threads.home[key]))
 				if threads.home[key]!=1.0:finish(named());return
-		expect(page_done(BASE,index),page.title+" complete")
+		if span().y>=page.slots.size():expect(page_done(BASE,index),page.title+" complete")
 		if page.title==pages().back():break
 	await saves(pages().back())
 	finish(named())

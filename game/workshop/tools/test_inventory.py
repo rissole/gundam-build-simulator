@@ -298,6 +298,8 @@ ROUTINE = (
     'chest_cage_shoes_input_test',
     'chest_cage_front_input_test',
     'chest_cage_rear_input_test',
+    'chest_cage_bows_input_test',
+    'chest_cage_trolley_input_test',
     'chest_dock_plug_input_test',  # Neck cable, The first plug by hand.
     'chest_dock_sockets_input_test',  # Backpack sockets by hand.
     'chest_dock_shoulder_input_test',  # Shoulder cables by hand.
@@ -781,6 +783,8 @@ STAGED = {
     'chest_cage_shoes_input_test': 'chest_dock_cables',
     'chest_cage_front_input_test': 'chest_dock_cables',
     'chest_cage_rear_input_test': 'chest_dock_cables',
+    'chest_cage_bows_input_test': 'chest_dock_cables',
+    'chest_cage_trolley_input_test': 'chest_dock_cables',
     'chest_dock_plug_input_test': 'chest_dock_cables',
     'chest_dock_sockets_input_test': 'chest_dock_cables',
     'chest_dock_shoulder_input_test': 'chest_dock_cables',
