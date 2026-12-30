@@ -280,6 +280,8 @@ def socket_row():
         stock = [[x + (i + .5)*spacing, BED, 6.15-size[2]/2] for i in range(count)]
         row = place(number, "chest_rack_c2", "back", stock, turn, "bearers", bearers=[-pad, pad])
         if number == "CH-811":
+            # Clear the 120 mm magnet on the first rim, leaving 6 mm to the back petal.
+            row["stock"][1][0] += .024
             row["trips"] = ["socket_rim"]
         row.update(size=size, mesh_bounds=True)
         result.append(row)

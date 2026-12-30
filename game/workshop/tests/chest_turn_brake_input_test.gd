@@ -10,7 +10,7 @@ func put(owner: String, sid: String) -> void:
 	var builds: Dictionary = preload("res://scripts/hangar_layout.gd").layout().workshop.chest_trestles.builds
 	var east := AssemblyRuntime.vec(builds.chest_gear.at);var west := AssemblyRuntime.vec(builds.chest_nest.at)
 	expect(gear.global_position.is_equal_approx(east),"neck trestles stay in place")
-	expect(game.model.milestone("chest_neck","ready") and game.model.assemblies.chest_neck.location=="support:chest_neck_bed","neck box stays on the second pair")
+	expect(game.model.milestone("chest_neck","ready") and game.model.assemblies.chest_neck.parent=="chest_base","neck box stays on the chest, leaving the east pair empty")
 	expect(game.model.assemblies[ID].location=="support:turn_stand","locked joint stays on its stand")
 	for i in 4:
 		var dz := -.36 if i%2==0 else .53

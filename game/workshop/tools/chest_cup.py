@@ -73,6 +73,6 @@ def build(chest, steps, trip):
     source = [round(-z+.000455,6),round(y+.071939,6),x]
     parent = dict(id=ID,definition=ID,label=TITLE,base=ROOT,location="support:"+RACK,home=source,home_rotation_degrees=TURN)
     crane = dict(task=TASK,title="Rim",load_uid=ID,owner=ID,slot="",secured="",support=RACK,position=source,rotation=TURN,
-                 seat=SEAT,seat_rotation=TURN,points={"rim_front":[-.018,.066,-.448],"rim_back":[-.018,.066,.448]},
+                 seat=SEAT,seat_rotation=TURN,points={"rim_front":[-.029081,.110293,-.448],"rim_back":[-.029081,.110293,.448]},
                  payload="assembly",receiver="cup_tools",receiver_support=BED)
     return definition, parent, crane
