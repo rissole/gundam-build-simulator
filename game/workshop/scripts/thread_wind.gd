@@ -15,6 +15,8 @@ const OFF := .03
 const HOLDS := 4
 ## From below, where round it, in degrees from the side towards the player: what stands over it may hide that side.
 const ROUND := [0.0,45.0,-45.0,90.0,-90.0,135.0,-135.0,180.0]
+const DockLine = preload("res://scripts/dock_line.gd")
+var pull := 0.0
 var grip: RefCounted
 var arrows: Node3D
 ## "owner.slot" -> {"owner","sid","spec"}, and how far home each is, 0 to 1.
@@ -53,10 +55,15 @@ func _piece(key: String) -> MeshInstance3D:
 		if child is MeshInstance3D and child.get_meta("slot_id","") == places[key].sid:return child
 	return null
 
+func _feed(key: String, piece: MeshInstance3D) -> void:
+	var spec: Dictionary = places[key].spec
+	if spec.has("line"):DockLine.feed(piece,spec.line,lerpf(.58,1.0,home[key]))
+
 func _draw(key: String) -> void:
 	var piece := _piece(key)
 	if piece == null:return
 	piece.transform = _pose(key)
+	_feed(key,piece)
 	var owner: Node3D = game.runtime.node(places[key].owner)
 	owner.set_meta("visual_revision",int(owner.get_meta("visual_revision",0))+1)
 
@@ -85,6 +92,9 @@ func _shows(eye: Vector3, key: String) -> bool:return _hold_from(eye,key) != nul
 
 func _on(key: String, along: float, turned := 0.0, eye: Vector3 = game.camera.global_position) -> Vector3:
 	var at: Transform3D = game.runtime.node(places[key].owner).global_transform*_pose(key)
+	if places[key].spec.has("line"):
+		var p: Array = places[key].spec.line.back()
+		return at*Vector3(p[0],p[1],p[2])
 	var middle: Vector3 = at*Vector3(0,lerpf(places[key].spec.at[0],places[key].spec.at[1],along),0)
 	return middle+(eye-middle).slide(at.basis.y.normalized()).normalized().rotated(at.basis.y.normalized(),deg_to_rad(turned))*float(places[key].spec.radius)
 
@@ -94,6 +104,7 @@ func controls() -> Array[Dictionary]:
 		if not _open(key):continue
 		var piece := _piece(key)
 		if piece == null:continue
+		_feed(key,piece)
 		var spot := _spot(key)
 		if not piece.has_meta("hold_handler"):EquipmentButton.set_hold_handler(piece,_wind.bind(key))
 		result.append(control_entry(piece,"wind:"+key,game.components.title(game.model.slot_definition(places[key].owner,places[key].sid).accepts),.09,{"verb":places[key].spec.get("verb","Screw in"),"input":"spin","drag_target":self,
@@ -114,21 +125,29 @@ func _wind(on: bool, delta: float, key: String) -> void:
 	if grip.held.is_empty():
 		if not action_error("wind:"+key).is_empty():return
 		grip.take(key)
+		pull = 0.0
 	if grip.held != key or grip.spent:return
 	if game.camera.global_position.distance_to(_on(key,0.0)) > float(game.REACH)+.2:grip.finish();return
-	var turned: float = grip.turns(delta,_spot(key))
+	var turned: float = pull if places[key].spec.get("command","") == "pull" else grip.turns(delta,_spot(key))
+	pull = 0.0
 	if turned == 0.0:return
 	home[key] = clampf(home[key]+turned/float(places[key].spec.turns),0.0,1.0)
 	_draw(key)
 	if home[key] == 1.0:grip.finish();game.refresh_assembly_collision(game.model.top_level(places[key].owner));game.model.changed.emit()
 
-func drag(_action: String, motion: Vector2, _reset := false) -> void:grip.move(motion)
+func drag(_action: String, motion: Vector2, _reset := false) -> void:
+	if places.has(grip.held) and places[grip.held].spec.get("command","") == "pull":
+		pull -= motion.y/220.0
+	else:grip.move(motion)
 
 ## Which way it goes home, from when E is offered at it until it turns.
 func physics(_delta: float) -> void:
 	var key := str(game.target.get("action","")).trim_prefix("wind:") if game.target.get("controller") == self else ""
 	if not places.has(key) or not _open(key) or grip.held == key and grip._shown:arrows.clear();return
 	var at: Transform3D = game.runtime.node(places[key].owner).global_transform*_pose(key)
+	if places[key].spec.get("command","") == "pull":
+		arrows.along([_spot(key)-Vector3.UP*.15,_spot(key)],game.camera.global_position,.8)
+		return
 	var up: Vector3 = at.basis.y.normalized();var middle: Vector3 = at.origin+up*up.dot(_spot(key)-at.origin)
 	var out: Vector3 = (_spot(key)-middle).normalized()*(float(places[key].spec.radius)+OFF)
 	arrows.along(HEADS.map(func(turned):return middle+out.rotated(up,-deg_to_rad(turned)*_up(key))),game.camera.global_position,.8)
@@ -138,9 +157,9 @@ func supplied(owner: String, sid: String) -> void:
 	var key := owner+"."+sid
 	if places.has(key):home[key] = 1.0;_draw(key)
 
-const MANUAL_COMMANDS = ["wind","shut"]
+const MANUAL_COMMANDS = ["wind","shut","pull"]
 func manual_commands() -> Array:return MANUAL_COMMANDS
-func command_label(action: String, _task: String = "") -> String:return "Turn the cover" if action == "shut" else "Screw it in"
+func command_label(action: String, _task: String = "") -> String:return "Pull up" if action == "pull" else "Turn the cover" if action == "shut" else "Screw it in"
 func manual_by_hand(_objective: Dictionary) -> bool:return true
 func manual_state() -> Dictionary:
 	var state := {}

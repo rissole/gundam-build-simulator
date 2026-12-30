@@ -57,7 +57,7 @@ REST = OUT / "rest"
 # NOT TESTED: the way in of every piece that still waits in REST. After adding a page here, run
 # `python3 game/workshop/tools/chest_assembly_check.py` before its step is built. A waiting piece is
 # not in the web pack either: no step may ask for one that isn't in STOCK.
-STOCK = {"base": None, "mounts": None, "neck": None, "skeleton": "lids", "seat": None, "pedals": None, "hubmotor": None, "turn": None}
+STOCK = {"dock": "neck", "base": None, "mounts": None, "neck": None, "skeleton": "lids", "seat": None, "pedals": None, "hubmotor": None, "turn": None}
 # Numbers whose kind the game has already, and the catalogue's own.
 SHARED = {"W-12": "w-12", "W-24": "washer", "W-36": "lg-w36"}
 # One number in the design, but its right one is no left one and wouldn't fit there: -R and -L here.
@@ -243,6 +243,14 @@ def author():
                     # The game's own washers keep their stock numbers: the chest's copies are __CH001.
                     uid = f'{number}__{"" if number.startswith("CH-") else "CH"}{count[number]:03}'; slots.append(uid)
                     mine["sources"][uid] = dict(family=number, model=mesh.model, node=mesh.node, position=flat(at), quaternion=to_quaternion(A), sub=sub); places[uid] = mesh
+                    if sub == "dock" and number in {"CH-194", "CH-192", "CH-193", "CH-193-F", "CH-191"}:
+                        # Same rods as models/chest/src/cables.py. Use the centre line
+                        # to order the vertices of the rounded, finished mesh.
+                        rods = [solid.rod for solid in piece.add if hasattr(solid, "rod")]
+                        o, d, length, _ = rods[-1]
+                        points = [r[0] for r in rods] + [[a + length*b for a, b in zip(o, d)]]
+                        side = -1 if at[0] < 0 else 1
+                        mine["sources"][uid]["line"] = [flat([side*x-at[0], z-at[1], -y-at[2]]) for x,y,z in points]
                     if way: mine["ways"][uid] = [flat(w) for w in way]
                     if number not in made: made[number] = kind(number, piece, mesh)
                     if number not in SHARED: mine["kinds"][number] = made[number]

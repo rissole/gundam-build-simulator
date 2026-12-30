@@ -15,6 +15,7 @@ from pathlib import Path
 
 import chest_bands
 import chest_beam
+import chest_dock
 import chest_frame
 import chest_mounts
 import chest_neck
@@ -316,6 +317,8 @@ def document():
                     slot["target_offset"] = outward(chest["sources"][uid], *WINDOW[kind])
                 if kind in chest_frame.THROUGH:
                     slot["collision_shapes"] = []
+                if sub == chest_dock.SUB:
+                    chest_dock.prepare(chest, uid, slot)
                 slots[uid] = slot
                 if uid in flown:
                     if uid == ROOT_UID:  # Once it lies there, the lift stays up.
@@ -342,6 +345,8 @@ def document():
                            **({} if shown else {"completed_by": {"any": [{"machine": "chest_lift", "state": {"lowered": True}}] + [{"owner": BUILD, "slot": uid} for uid in top]}}),
                            "diagram_views": [{"title": title, "sources": drawn(shown) or list(fitted), "context": list(fitted) if shown else [], "offsets": {},
                                               "direction": direction, "up": up, "context_padding": .08}]})
+            if sub == chest_dock.SUB:
+                chest_dock.controls(manual[-1], slots)
             fitted.extend(drawn(shown))
             if name in chest_frame.PILED:
                 before = before + shown
@@ -392,7 +397,16 @@ def document():
     steps[chest_neck.LANDS][1].extend([BUILD, len(manual) + n] for n in range(len(pages_onto)))
     manual += pages_onto
     built.update(sets)
+    grow(chest_dock.SUB, chest_dock.PAGES, chest_dock.STAGES, list(onto), GATES["seals"])
     used = [uid for uid in slots if uid in items and uid not in WHOLE and uid not in chest_neck.PAGES] + [uid for uid in mounts if uid not in slots] + [uid for uids in whole_pieces.values() for uid in uids] + chest_neck.uids()
+    for uid in used:
+        line = chest["sources"][uid].get("line")
+        if line:
+            kind = items[uid]["kind"]
+            length = sum(math.dist(a, b) for a, b in zip(line, line[1:]))
+            chest["parts"][kind]["rolled"] = round(length, 5)
+            half = .011*math.ceil(length/(math.tau*.14))
+            SOLIDS[kind] = solid([[-.152,.152,-half,half,-.152,.152]])
     seat_defs, bench, pieces = chest_seat.build(chest)
     pedal_defs, stands, tray = chest_pedals.build(chest)
     used += pieces + tray

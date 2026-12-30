@@ -953,6 +953,7 @@ func _neck_up_to(milestone: String) -> String:
 func _neck_on() -> String:
 	_fill("chest_foot")
 	for page in game.runtime.definition("chest_base").manual:
+		if game.model.milestone("chest_base","necked"):break
 		for sid in page.slots:
 			if sid in ["chest_foot","chest_neck"]:
 				var error:=_seated(sid)
