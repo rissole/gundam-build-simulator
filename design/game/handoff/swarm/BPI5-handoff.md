@@ -7,6 +7,7 @@ Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645
 - `swarm/BPI5k` is main (merge 62) with t10 to t18 of the first engine: stages Booster pump mounting, Booster chamber mounting, Booster engine covers. The coordinator pushes it; `swarm/BPI5g` to `j` are all in it.
 - **Next:** what the full run, the pictures and the Astra review find. No page beyond t18 before this is in main; then the second engine.
 - **Platforms:** no later trip's platform comes down where the finished engine stands (`engine_trips_test`, `crane_ride_arm_store_test`, `crane_ride_pauldrons_test`, `crane_ride_head_test`). The cart's own trips need x -4.55 to -1.45 free at z 17.7 to 19.3 and x -4.35 to -2.05 at z 20.0 to 21.65, above 1.2 m: the neck box's trestles were in the first.
+- **Workbench 3:** its first stand is empty once pump 1 is in the engine, so the eye, the range finder and the finger hang there: nearer than Workbench 4. `eye_bench_test` works out the nearest empty stand itself.
 
 ## From c7 to the chamber's end
 
