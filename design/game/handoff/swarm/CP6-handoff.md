@@ -1,6 +1,6 @@
 # CP6: the chest after its base
 
-Slices 1 to 5 are in main (merges 51, 55 and 60). Slice 6 is on `swarm/CP6-s6`, 7a ("Neck walls") on the local branch `swarm/CP6-s7`, 7b ("Neck on") on `swarm/CP6-s8`. Goes on from [CP1](CP1-handoff.md) (how the base's pages are written) and [CM1](CM1-handoff.md) (how a kind gets its shelf).
+Slices 1 to 5 are in main (merges 51, 55 and 60). Slice 6 is pushed as `swarm/CP6`, merged with main's pilot's seat (merge 61); in the stage order the neck stands between the skeleton and the seat. Slice 7a ("Neck walls") is on the local branch `swarm/CP6-s7`, 7b ("Neck on") on `swarm/CP6-s8`. Goes on from [CP1](CP1-handoff.md) (how the base's pages are written) and [CM1](CM1-handoff.md) (how a kind gets its shelf).
 
 ## The pages up to the end of the skeleton
 484 pieces. All of them are stocked, on shelves or racks, already: no shelf is missing. H hand, T parts trolley, F floor hoist, C crane. A number is pieces.
@@ -184,7 +184,8 @@ What cost time in slice 2: the manual asks every machine for its `manual_state()
   (`why_not` in `service_crane.gd`; it follows the whole build back, so only for an answer that is shown).
 - **What the first full run found:** the shoes stand against the last trestle (one island); the neck's trips are judged on their own stage, since the legs'
   beams stand on place Q until then (`crane_neck_controls_test`, `NECK` in `crane_ride_clearance_test`); the hoist's hook goes down 5 mm further, so that the
-  bottom plate reaches the floor; the walk through the whole manual is six cases now (`manual_order_4_` to `_6_test` a twelfth each).
+  bottom plate reaches the floor; the walk through the whole manual is six cases now (`manual_order_4_` to `_6_test` a twelfth each), and gets to its own pages
+  straight through (`through` in `manual_order_test.gd`).
 - **The crane's coarse shapes are only a first look:** what they touch and the real solids don't is no obstacle (`_sweep` in `service_crane.gd`). The nest is a cage
   over the cross webs' lugs and could not land before that. Case: a ring over a post, in `equipment_motion_test`.
 - **Wound from below:** `rise` below zero. `thread_wind.gd` then turns the other way, and takes hold wherever round the nut the player sees it.
