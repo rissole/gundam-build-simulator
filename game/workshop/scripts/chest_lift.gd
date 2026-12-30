@@ -662,6 +662,15 @@ func refresh_rig() -> void:
 		_arm(i*2+1,tail.lerp(nose,.52),nose,.055)
 	_arm(4,crosspoint[0],crosspoint[1],.09)
 
+# The telescoping arms are visual boxes. Use the actual extension and
+# crossbar for sight, independently of the crane's swept travel envelope.
+func fork_blocks(eye: Vector3, spot: Vector3) -> bool:
+	for arm in dock_arms:
+		if not arm.visible:continue
+		var local: Transform3D=arm.global_transform.affine_inverse()
+		if arm.mesh.get_aabb().intersects_segment(local*eye,local*spot)!=null:return true
+	return false
+
 func _retract_fork(delta: float) -> void:
 	if dock_arms.is_empty():return
 	var crane := _crane()

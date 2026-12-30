@@ -106,7 +106,11 @@ func _taken(id: String) -> String:
 ## Each build lies where the crane's trips say. On the magnets the crane moves it, on the chest it goes with that.
 func _sync() -> void:
 	for id in data.builds:_lay(id,data.builds[id])
-	bearer.visible = _on(DOCK_RING)
+	var waiting:=false
+	if data.builds.has(DOCK_RING) and not _begun(game.model,DOCK_RING):
+		var wind: Node=game.equipment.get_equipment("thread_wind")
+		waiting=wind!=null and range(1,5).all(func(i):return wind.home.get("chest_base.CH-156__%03d"%i)==1.0)
+	bearer.visible = waiting or _on(DOCK_RING)
 	bearer_shape.set_deferred("disabled",not bearer.visible)
 
 func _lay(id: String, build: Dictionary) -> void:

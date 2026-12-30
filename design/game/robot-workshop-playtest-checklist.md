@@ -802,6 +802,10 @@ Review changes
 - [ ] **Go to** CORE DOCK CAGE · STEP 8 OF 9, "Bumpers and seal". **Judge** Can you follow the seal groove past the bumpers?
 - [ ] **Go to** CORE DOCK CAGE · STEP 9 OF 9, "Hang the ring". **Judge** Can you see and feel the ring pull tight before you release the magnets?
 
+- [ ] **Go to** CORE DOCK CAGE · STEP 9 OF 9, "Hang the ring". **Judge** When the fork hides the upper nuts, does the arrow lead to a clear side view?
+
+The reviewer found the pendant easily, cleared the hoist at height and carried both bows together. The bearer fitted once present. The short tubes now slide in with a shorter push and the bearer comes up with the stands. The crane can offer “Go over the floor hoist” when the sweep clears. The review found the bosses and pins felt alike and the seal press was hard to see. The deck showed the approach better than the individual rod entries. The closing gap is still small.
+
 New stage text includes “Core dock cage” and “Raise the chest, close the hoops and hang the rear ring on four rods.” The nine new page titles and instructions are in `tools/chest_cage.py`. New drawer names follow the parts list. New controls and refusals include “Drive”, “Slide on”, “Push through”, “Press in”, “Wait for the fork”, “Drive the pins”, “Finish the rear ring” and “Tighten the nuts”.
 
 ## Core dock cables — 2026-12-31

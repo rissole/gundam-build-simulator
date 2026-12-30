@@ -43,6 +43,11 @@ func run() -> void:
 				if not errors.is_empty():break
 				var missing := preload("res://tests/kit/save_roundtrip.gd").missing_solids(game)
 				expect(missing.is_empty(),stage+" builds have their solids: "+str(missing))
+				if stage in ["chest_hub_motor","core","chest_dock_rails"]:
+					var ring: Node3D=game.runtime.node("chest_dock_ring")
+					var tight: Transform3D=game.runtime.local_slot_pose("chest_base","chest_dock_ring",false)
+					var anchor: Transform3D=game.runtime.local_slot_pose("chest_dock_ring","CH-157__001")
+					expect(ring.get_parent()==game.runtime.node("chest_base") and (ring.transform*anchor).origin.distance_to(tight.origin)<.00001,stage+" ring drawn against the tubes")
 				if stage in boundaries:
 					# Written beside the file, then renamed: a waiting test never reads half a save.
 					var error: String = Save.new(game,folder.path_join(stage+".json")).write(game.save.snapshot())

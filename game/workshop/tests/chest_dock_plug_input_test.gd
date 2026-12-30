@@ -109,6 +109,7 @@ func move_mouse(motion: Vector2) -> void:
 
 func stroke(threads: Node,key: String,command: String) -> void:
 	var pixels: float={"drive":85,"press":100,"squeeze":130,"across":150,"pull":220,"slide":220}[command]
+	if key.begins_with("chest_base.CH-156__"):pixels=110
 	var way: Vector2={"drive":Vector2.DOWN,"press":Vector2.DOWN,"squeeze":Vector2.RIGHT,"across":Vector2.RIGHT*float(threads.places[key].spec.get("side",1))}.get(command,Vector2.UP)
 	expect(threads.home[key]==0.0,key+" holding still")
 	if key=="chest_base.CH-194__001":tip(threads,key,0.0)

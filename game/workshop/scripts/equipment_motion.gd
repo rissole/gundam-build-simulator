@@ -96,7 +96,9 @@ static func describe(equipment: Node, hit: Dictionary) -> Dictionary:
 		var hit_name: String = Names.obstacle(game.get("model"),body) if is_instance_valid(body) and game.get("model") is AssemblyModel else ""
 		# A dock button runs its tower one way only: move what can move.
 		if hit_name == Names.EQUIPMENT.mobile_platform and str(equipment.get("jog")).begins_with("rise"):message = Refusal.move(hit_name)
-		elif hit_name in [Names.EQUIPMENT.parts_trolley,Names.EQUIPMENT.floor_hoist]:message = Refusal.move(hit_name)
+		elif hit_name in [Names.EQUIPMENT.parts_trolley,Names.EQUIPMENT.floor_hoist]:
+			message = Refusal.move(hit_name)
+			if hit_name==Names.EQUIPMENT.floor_hoist:hit_scenery=Names.inline(hit_name)
 		# Left hanging over the leg by a rider who got off: its console, which then glows, flies it to its next trip.
 		elif hit_name == Names.EQUIPMENT.service_crane and machine != hit_name:message = Refusal.move(hit_name)
 		else:

@@ -60,6 +60,7 @@ func _emptied() -> void:
 	_state={}
 	for key in home:
 		if home[key] > 0.0 and not _in(key):home[key] = 0.0
+	_sync_ring()
 
 func _jaw_pose(owner: String, sid: String, lead: String) -> Transform3D:
 	var pose: Transform3D = game.runtime.local_slot_pose(owner,sid,false)
@@ -121,8 +122,20 @@ func _feed(key: String, piece: MeshInstance3D) -> void:
 		var fed:=1.0 if key=="chest_base.CH-194__001" else lerpf(.58,1.0,home[key])
 		DockLine.feed(piece,spec.line,fed,_out(key),ends.get(key,{}).get("length",1.0))
 
+func _sync_ring() -> void:
+	if draw_nuts.is_empty():return
+	var owner: Node3D=game.runtime.node("chest_base")
+	var ring: Node3D=game.runtime.node("chest_dock_ring")
+	if ring.get_parent()==owner:
+		ring.global_transform=game.runtime.mount_pose("chest_base","chest_dock_ring","chest_dock_ring")
+		for child in owner.get_children():
+			var sid: String=child.get_meta("slot_id","")
+			if sid in drawn_slots and child is MeshInstance3D:
+				child.transform=game.runtime.local_slot_pose("chest_base",sid)
+
 func _draw(key: String) -> void:
 	_state={}
+	if places[key].sid in draw_nuts:_sync_ring()
 	var piece := _piece(key)
 	if piece == null:return
 	piece.transform = _pose(key)
@@ -139,14 +152,6 @@ func _draw(key: String) -> void:
 		for child in owner.get_children():
 			var sid: String = child.get_meta("slot_id","")
 			if sid in jaws[key]:child.transform = _jaw_pose(places[key].owner,sid,key)
-	if places[key].sid in draw_nuts:
-		var ring: Node3D=game.runtime.node("chest_dock_ring")
-		if ring.get_parent()==owner:
-			ring.global_transform=game.runtime.mount_pose("chest_base","chest_dock_ring","chest_dock_ring")
-			for child in owner.get_children():
-				var sid: String=child.get_meta("slot_id","")
-				if sid in drawn_slots and child is MeshInstance3D:
-					child.transform=game.runtime.local_slot_pose("chest_base",sid)
 	owner.set_meta("visual_revision",int(owner.get_meta("visual_revision",0))+1)
 
 ## Standing in its thread, the crane's hook off it.
@@ -213,6 +218,7 @@ func _wind(on: bool, delta: float, key: String) -> void:
 	# A long rod slides through the hand. Use the same grip segment that
 	# targeting offers, so the far tip can pass through the second hoop.
 	var eye: Vector3=game.camera.global_position
+	if places[key].sid in draw_nuts and not _shows(eye,key):grip.finish();return
 	var hand:=_on(key,0.0)
 	if places[key].spec.get("command","")=="slide":
 		hand=Geometry3D.get_closest_point_to_segment(eye,hand,_on(key,1.0))
@@ -234,6 +240,7 @@ func drag(_action: String, motion: Vector2, _reset := false) -> void:
 			"squeeze":pull += motion.x/130.0
 			"drive":pull += motion.y/85.0
 			"press":pull += motion.y/100.0
+			"slide":pull -= motion.y/(110.0 if spec.rise<1.0 else 220.0)
 			_:pull -= motion.y/220.0
 	else:grip.move(motion)
 
@@ -287,4 +294,5 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 		if not (value is float or value is int) or not is_finite(value) or value < 0.0 or value > 1.0 or value > 0.0 and not _in(key,candidate):return bad
 	return []
 func apply(data: Dictionary) -> void:
-	for key in home:home[key] = float(data.home[key]);_draw(key)
+	for key in home:home[key] = float(data.home[key])
+	for key in home:_draw(key)
