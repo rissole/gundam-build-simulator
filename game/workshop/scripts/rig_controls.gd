@@ -861,20 +861,26 @@ func drag(action: String, motion: Vector2, _reset: bool = false) -> void:
 	var id := action.trim_prefix("kit:")
 	if held_id()==id and own.has(id) and not grab.get("spent",false):own[id].drag(motion);return
 	if held_id()!=id or grab.get("spent",false) or not grab.has("cursor"):return
+	var travel := circle_travel(grab,motion)
+	grab.input = float(grab.input)+travel
+
+static func circle_travel(gesture: Dictionary, motion: Vector2) -> float:
 	# The turn is the rotation of the mouse's own heading, so one circle of any
 	# size anywhere on screen is one turn (screen y points down: a heading
 	# turning positive is clockwise as you see it). Motion gathers until it is
 	# 2 px long, so a jittery hand reads as a heading, not noise.
-	grab.idle = 0.0
-	var pending: Vector2 = grab.get("pending",Vector2.ZERO)+motion
-	if pending.length()<2.0:grab.pending = pending;return
-	grab.pending = Vector2.ZERO
+	gesture.idle = 0.0
+	var pending: Vector2 = gesture.get("pending",Vector2.ZERO)+motion
+	if pending.length()<2.0:gesture.pending = pending;return 0.0
+	gesture.pending = Vector2.ZERO
 	var heading: float = pending.angle()
 	# A heading flipping more than 120° is a reversal (a wiggle), not a turn.
-	if grab.has("heading"):
-		var turned: float = wrapf(heading-float(grab.heading),-PI,PI)
-		if absf(turned)<deg_to_rad(120.0):grab.input = float(grab.input)+turned
-	grab.heading = heading
+	var travel := 0.0
+	if gesture.has("heading"):
+		var turned: float = wrapf(heading-float(gesture.heading),-PI,PI)
+		if absf(turned)<deg_to_rad(120.0):travel = turned
+	gesture.heading = heading
+	return travel
 
 func _wheel_tick(id: String, delta: float) -> void:
 	var spec: Dictionary = specs[id];var lv: Dictionary = live[id]

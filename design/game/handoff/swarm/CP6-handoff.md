@@ -1,6 +1,6 @@
 # CP6: the chest after its base
 
-Slices 1 to 3 are in main (merges 51 and 55). Slices 4 and 5 are on `swarm/CP6`, merged with main's batches 57 to 59. Slice 6 is on the local branch `swarm/CP6-s6`. Goes on from [CP1](CP1-handoff.md) (how the base's pages are written) and [CM1](CM1-handoff.md) (how a kind gets its shelf).
+Slices 1 to 5 are in main (merges 51, 55 and 60). Slice 6 is pushed as `swarm/CP6`, merged with main's pilot's seat (merge 61); in the stage order the neck stands between the skeleton and the seat. Slice 7a ("Neck walls") is on the local branch `swarm/CP6-s7`, 7b ("Neck on") on `swarm/CP6-s8`. Goes on from [CP1](CP1-handoff.md) (how the base's pages are written) and [CM1](CM1-handoff.md) (how a kind gets its shelf).
 
 ## The pages up to the end of the skeleton
 484 pieces. All of them are stocked, on shelves or racks, already: no shelf is missing. H hand, T parts trolley, F floor hoist, C crane. A number is pieces.
@@ -12,8 +12,8 @@ Slices 1 to 3 are in main (merges 51 and 55). Slices 4 and 5 are on `swarm/CP6`,
 | **3 Shoulder beam** `chest_beam`, 66 | On two floor stands: beam 14 (C 1, F 3, H). Over to the ribs by crane, wedges 2, rib caps 8, front ribs 10 (C 2, H), beam back 14 (F 2, H), backpack rails 18 (F 2, H) | |
 | **4 Top frame** `chest_frame`, 42 | Band floors 2 (C), top bands 14 on the stands (C 2, H), bands on 2 (C 2 units, H), brackets 12 (F 4, H), front rail 10 on the stands (F 2, H), rail on 2 (C 1 unit, H) | |
 | **5 Skeleton closed** `chest_covers`, 72 | Rib covers 12, rail blocks 12, backpack pads 20 (T 2, F 2, H), lifting posts 16 (C 4, then wound), spine covers 12 (H) | |
-| **6 Neck box** `chest_neck`, 36 | On the trestles: nest 9 (F 5, H), top and flange 4 (C 2, H), flange screws 4, spoke 2 (C 1), ring nut 2 (wind), foot and key 4 (T 1, H), walls 11 (C the nest, F 1, T 2, H) | Trestles and shoes as something to build on; lifting bar |
-| **7 Neck on** `chest_neck_on`, 56 | Tray 3, side plates 22 (F 2, H), foot up 8 (C, twice), cover 3 (turn), strap 3, front key 3, window 6, over to the lift (C 1 unit), neck screws 8 | |
+| **6 Neck box** `chest_neck`, 32 and 8 of the workshop's | On the west trestles: nest 9 (F 5, H), top plate and flange 4 (C 2, H), flange screws 4, spoke 2 (C 1), ring nut 2 (wound from below). On the east ones: walls 11 (F 1, C the nest, T 2, H) | |
+| **7 Neck on** `chest_neck_on`, 60 | Foot and key 4 (T 1, H), tray 3, side plates 22 (F 2, H), foot up 8 (C, twice), cover 3 (turn), strap 3, front key 3, window 6, over to the lift (C 1 unit), neck screws 8 | |
 
 - **Neck last, not first** (agreed). Nothing waits for it until the spine covers are on, so the chest grows on the lift first.
 - **No test lines** (agreed 30 Dec): the skeleton's page 18 and the neck's page 14, "Cable line (test)", are left out, they build nothing. The pull belongs to the
@@ -165,3 +165,33 @@ What cost time in slice 2: the manual asks every machine for its `manual_state()
 - **A part on the floor hoist's hook goes to its place first**; pocket parts of the same row stay dark until then (`manual_placement_guidance.gd`).
 - Tests: `chest_posts_`, `chest_rear_posts_`, `chest_pads_hoist_`, `chest_covers_trolley_`, `chest_covers_hand_`, `chest_lids_hand_input_test`, `cue_chest_covers_1` and `_2`.
 - Every case of the chest stays under 120 s here and under 180 s on GitHub: a stage's hand test and its cue walk are split by pages (`--walk=stage:first:last`).
+
+## Slice 6, Neck box: how it is made
+- Recipe: `tools/chest_neck.py`, three builds. `chest_gear`: the workshop's own four trestles and four shoes (`WG-11`, `WG-10`, drawn from the rig kit:
+  a source with `kit` instead of `model`). They wait behind chest rack B1 (`GEAR` in `chest_racks.py`, a rack without a frame), the player carries them to
+  place Q, and they stay. `chest_nest`: webs, carrier, top plate, flange, spoke, ring nut, in the shoes on the west pair at (-8.2, 19.6). `chest_neck`: bottom
+  plate, nest and end plates on the east pair at (-5.5, 19.6).
+- **Two pairs, not one.** In `neck.md` the nest hangs from the crane while the shoes come off and the bottom plate goes under it. The game has no such pause, so
+  the nest flies from one pair to the other. The ring nut goes on before that, as in the design: over the bottom plate its underside is 75 mm up a 0.4 m hole,
+  and a crouched player (eye 0.93, plate at 1.0) can't see it.
+- **Place Q is free only after the legs:** both legs' knee forks and upper-leg beams wait there for the crane, so the trestles say "Finish the legs first" until
+  those four are fitted.
+- **The trestles' place ends where the crane's platform comes down for the booster:** with its zones it reaches x -4.88, at the first axle's pickup and the second one's landing
+  on the engine cart. The box stood 1.2 m further east at first, and the second axle could not be landed while it was there (`axle_ride_test`).
+- `scripts/chest_trestles.gd` keeps each build in its place and answers the crane; the floor hoist gets their bodies from its `hardware`.
+- **A turned part that can't be taken hold of from here** leads the player instead of glowing (`_come_to` in `manual_control_guidance.gd`, for every control that is a
+  place on the work): off the crane's platform onto the floor it is turned from, round to where it shows, or, where crouching is enough, marked from below.
+- **A lit control answers wherever the player stands:** hidden from here, the one with the arrow says "Crouch", "Stand up" or "Can't see from here"
+  (`_marked_on_work` in `targeting.gd`; `seen_from` where the side it is held by moves with the eye). The crane, sent too early, names what can be done now
+  (`why_not` in `service_crane.gd`; it follows the whole build back, so only for an answer that is shown).
+- **What the first full run found:** the shoes stand against the last trestle (one island); the neck's trips are judged on their own stage, since the legs'
+  beams stand on place Q until then (`crane_neck_controls_test`, `NECK` in `crane_ride_clearance_test`); the hoist's hook goes down 5 mm further, so that the
+  bottom plate reaches the floor; the walk through the whole manual is six cases now (`manual_order_4_` to `_6_test` a twelfth each), and gets to its own pages
+  straight through (`through` in `manual_order_test.gd`).
+- **The crane's coarse shapes are only a first look:** what they touch and the real solids don't is no obstacle (`_sweep` in `service_crane.gd`). The nest is a cage
+  over the cross webs' lugs and could not land before that. Case: a ring over a post, in `equipment_motion_test`.
+- **Wound from below:** `rise` below zero. `thread_wind.gd` then turns the other way, and takes hold wherever round the nut the player sees it.
+- `_pass_base_over` still ends the newest chest stage, now this one. The neck stays on its trestles after it.
+- **The order after this slice changed in the design** (`neck.md`, coordinator's yes): the neck's foot goes onto the chest first, the finished neck comes down over
+  its lugs last, held by the crane until all four pins are in. Hung on the neck from below, the foot's lugs would have to pass the plate.
+- Tests: `chest_neck_crane_`, `chest_neck_carrier_`, `chest_neck_hoist_`, `chest_neck_hand_`, `chest_nest_hand_`, `chest_cross_webs_hoist_`, `chest_neck_trolley_`, `chest_ring_nut_input_test`, `cue_chest_neck_1` and `_2`.

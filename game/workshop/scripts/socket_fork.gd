@@ -1,0 +1,273 @@
+extends WorkshopEquipment
+## Stand S. The web lies arm side up. The front-to-back shaft turns
+## the fork and its load as one. The plate can also turn on the web.
+const Kit = preload("res://scripts/rig_kit.gd")
+const MODEL = "socket_stand"
+const Copy = preload("res://scripts/finished_copy.gd")
+const ID = "chest_turn"
+const MOTOR = "chest_hub_motor"
+const CENTER = Vector3(-.975,1.10,6.03)
+const UP = Basis(Vector3.UP,Vector3.RIGHT,Vector3.FORWARD)
+const WHEEL = ["teeth_up","race_up","carrier_up","hub_up"]
+const LABELS = {"clamp":"Close the fork clamps","inner":"Tighten the inner race","teeth_up":"Turn the toothed side up",
+	"race_up":"Turn the races up","feed":"Feed the balls","pump":"Pump grease","bolts":"Tighten the turning plate",
+	"spin":"Spin the turning plate","stops":"Swing between the stops","carrier_up":"Turn the carrier side up",
+	"walk":"Turn the carrier","secure":"Bolt the tongue head to the stand","hub_up":"Turn the arm side up",
+	"push":"Push the turning plate","swing":"Hold the release and swing"}
+const PART = {"inner":"CH-807","feed":"CH-808","pump":"G-01","bolts":"CH-827-R","spin":"CH-827-R","stops":"CH-827-R",
+	"walk":"CH-818","push":"CH-827-R","swing":"CH-497"}
+const VERB = {"clamp":"Clamp","inner":"Tighten","feed":"Feed","pump":"Pump","bolts":"Tighten","spin":"Spin","stops":"Swing",
+	"walk":"Turn","secure":"Bolt","push":"Push","swing":"Press"}
+var recipe := {}
+var made := 0
+var stroke := 0.0
+var gesture := {}
+var pressing := false
+var wheel: MeshInstance3D
+var spindle: MeshInstance3D
+var arms: Array[MeshInstance3D] = []
+var screws: MeshInstance3D
+var fixed: StaticBody3D
+var moving_solids := {}
+var jaws: Array[MeshInstance3D] = []
+var body: Node3D
+
+
+func setup(workshop: Node) -> void:
+	game = workshop
+	equipment_id = "socket_fork"
+	if not game.model.assemblies.has(ID):return
+	recipe = game.runtime.definition(ID).joint
+	body = game.runtime.node(ID)
+	for sid in recipe.moving:game.runtime.mounted_poses[ID+"."+sid] = _pose.bind(sid)
+	position = CENTER
+	fixed = StaticBody3D.new()
+	add_child(fixed)
+	Kit.add(fixed,MODEL,"Pedestal")
+	for pair in [[Vector3(0,-1.04,-.43),Vector3(1.2,.12,1.85)],[Vector3(0,-.46,-1.17),Vector3(.36,1.04,.3)]]:
+		var solid := CollisionShape3D.new()
+		solid.shape = BoxShape3D.new()
+		solid.shape.size = pair[1]
+		solid.position = pair[0]
+		fixed.add_child(solid)
+	wheel = Kit.add(self,MODEL,"HandWheel",Kit.at(MODEL,"HandWheel"))
+	spindle = Kit.add(self,MODEL,"Spindle")
+	screws = Kit.add(spindle,MODEL,"HeadBolts")
+	for side in ["L","R"]:
+		var arm := Kit.add(spindle,MODEL,"Fork"+side)
+		arms.append(arm)
+		jaws.append(Kit.add(arm,MODEL,"Jaw"+side))
+	# Keep a single obstacle as the fork folds and the spindle rotates.
+	for part in [wheel,spindle,screws]+arms+jaws:
+		var solid := CollisionShape3D.new()
+		solid.shape = part.mesh.create_trimesh_shape() if part in arms or part in jaws else part.mesh.create_convex_shape()
+		fixed.add_child(solid)
+		moving_solids[part] = solid
+	visible = false
+	fixed.collision_layer = 0
+	_show()
+
+func _next() -> String:return LABELS.keys()[made] if made<LABELS.size() else ""
+func _done(command: String) -> bool:return LABELS.has(command) and LABELS.keys().find(command)<made
+func _on(slots: Array, model: AssemblyModel) -> bool:
+	return slots.all(func(sid):return not str(model.assemblies[ID].slots[sid]).is_empty())
+func _can_work() -> bool:return not recipe.is_empty() and visible and not _next().is_empty() and _on(recipe.trials[_next()],game.model)
+
+func _angle() -> float:
+	match _next():
+		"spin":return TAU*stroke
+		"stops","swing":return deg_to_rad(130)*2*minf(stroke,1.0-stroke)
+		"walk":return deg_to_rad(130)*sin(PI*stroke)
+	return 0
+
+func _pose(sid: String) -> Transform3D:
+	var at: Transform3D = game.runtime.local_slot_pose(ID,sid,false)
+	var angle := _angle()
+	if sid.begins_with("CH-810") or sid.begins_with("CH-809"):
+		angle = floorf(stroke*24)*TAU/24 if _next()=="feed" else .5*angle
+	elif sid.begins_with("CH-819"):
+		at.basis = Basis(Vector3.RIGHT,-angle*66/24)*at.basis
+	return at.rotated(Vector3.RIGHT,angle)
+
+func _show() -> void:
+	if recipe.is_empty():return
+	var count := 0
+	for command in WHEEL:count += int(_done(command))
+	var roll := float(count)
+	if _next() in WHEEL:roll += stroke
+	wheel.rotation.z = TAU*3*roll
+	var pivot := Basis(Vector3.BACK,PI*roll)
+	var secure := 1.0 if _done("secure") else (stroke if _next()=="secure" else 0.0)
+	var close := 1.0 if _done("clamp") else stroke
+	# Seat all four bolts before releasing the pads. Each arm then
+	# swings clear around its own pin, staying attached to the crosshead.
+	spindle.basis = pivot
+	screws.position = Vector3.FORWARD*.05*(1.0-minf(secure*2,1.0))
+	var lift := maxf(1.0-close,clampf((secure-.5)*8,0,1))
+	var fold := clampf((secure-.625)/.375,0,1)
+	for i in 2:
+		var side := 2*i-1
+		var pin := Vector3(side*.31,0,-.965)
+		var turn := Basis(Vector3.UP,side*PI*.5*fold)
+		arms[i].transform = Transform3D(turn,pin-turn*pin)
+		jaws[i].position = Vector3.UP*.06*lift
+	for part in moving_solids:
+		moving_solids[part].transform = fixed.global_transform.affine_inverse()*part.global_transform
+	body.global_transform = Transform3D(pivot*UP,CENTER)
+	for mesh in body.get_children():
+		var sid := str(mesh.get_meta("slot_id",""))
+		if mesh is MeshInstance3D and sid in recipe.moving:mesh.transform = _pose(sid)
+	if not game.model.assemblies[MOTOR].parent.is_empty():
+		var motor: Node3D = game.runtime.node(MOTOR)
+		motor.transform = _pose("motor")
+		game.equipment.get_equipment("hub_drive").joint_turn(_angle(),_next()=="swing" and pressing)
+
+func physics(_delta: float) -> void:
+	if recipe.is_empty():return
+	var grip: Dictionary = game.desktop_input.dragged()
+	var held: bool = grip.get("controller")==self and grip.get("action")==_next()
+	if not held:gesture.clear()
+	elif not gesture.is_empty():
+		gesture.idle += _delta
+		if gesture.idle>.16:gesture.clear()
+	var down: bool = held and _next()=="swing"
+	if pressing!=down:
+		pressing = down
+		_show()
+	var present: bool = game.model.assemblies[ID].location=="support:turn_stand" and (
+		not game.model.assemblies[ID].history.is_empty() or game.equipment.get_equipment("hub_drive")._done("power"))
+	if present!=visible:
+		visible = present
+		fixed.collision_layer = PhysicsLayers.WORLD if visible else 0
+		if visible:_show()
+
+func controls() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if not _can_work():return result
+	var key := _next()
+	var node: MeshInstance3D
+	var point: Vector3
+	var title := "Hand wheel"
+	if key in WHEEL:
+		node = wheel
+		point = wheel.global_position+Vector3.UP*.235
+	elif key=="clamp":
+		node = jaws[1]
+		point = node.global_transform*Vector3(.207,.0525,-.485)
+		title = "Fork clamps"
+	elif key=="secure":
+		node = screws
+		point = screws.global_transform*Vector3(.13,-.1175,-1.026)
+		title = "Tongue bolts"
+	else:
+		var owner := MOTOR if key=="swing" else ID
+		for mesh in game.runtime.node(owner).get_children():
+			var sid := str(mesh.get_meta("slot_id",""))
+			if mesh is MeshInstance3D and sid.get_slice("__",0)==PART[key]:
+				node = mesh
+				title = game.runtime.definition(owner).slots[sid].label
+				break
+		if node==null:return result
+		point = node.global_transform*node.mesh.get_aabb().get_center()
+		if key!="swing" and key!="pump":point += body.global_basis.y*(.295 if key=="walk" else .205)
+	result.append(control_entry(node,key,title,.07,{"input":"drag","drag_verb":VERB.get(key,"Circle"),"on_work":true,
+		"on_build":ID,"outline":true,"point":point,"allowed":[body,fixed,game.runtime.node(MOTOR)]}))
+	return result
+
+# Reserve the complete sweep before moving, including when regripping
+# a saved stroke. The wide folded arms only sweep beside the crosshead.
+func _sweep_blocked(action: String) -> bool:
+	if action != "secure" and action not in WHEEL:return false
+	var query := PhysicsShapeQueryParameters3D.new()
+	var shape := BoxShape3D.new()
+	query.shape = shape
+	query.collision_mask = PhysicsLayers.ALL
+	var own: Array[RID] = [fixed.get_rid()]
+	for node in [body,game.runtime.node(MOTOR)]:
+		if node is CollisionObject3D:own.append(node.get_rid())
+		for child in node.find_children("*","CollisionObject3D",true,false):
+			own.append(child.get_rid())
+	query.exclude = own
+	var space := get_world_3d().direct_space_state
+	var bounds := [[Vector3(0,0,-.75),Vector3(1.78,.42,.66)]]
+	if action in WHEEL:
+		bounds = [[Vector3(0,0,-.32),Vector3(.86,.86,1.52)]]
+		if _done("secure"):bounds.append([Vector3(0,0,-.92),Vector3(1.78,1.78,.36)])
+	for box in bounds:
+		shape.size = box[1]
+		query.transform = Transform3D(Basis.IDENTITY,CENTER+box[0])
+		if not space.intersect_shape(query,1).is_empty():return true
+	return false
+
+func action_error(action: String) -> String:
+	if not _can_work() or action!=_next():return "Finish the joint"
+	if _sweep_blocked(action):return "Path blocked"
+	if recipe.runs.has(action):return Copy.new(game,recipe.runs[action]).shortage(ID)
+	return ""
+
+func drag(action: String, motion: Vector2, reset := false) -> void:
+	if reset or action!=_next() or not _can_work() or _sweep_blocked(action):return
+	if action in WHEEL:
+		stroke = clampf(stroke+RigControls.circle_travel(gesture,motion)/(TAU*3),0,1)
+		if is_equal_approx(stroke,1.0):stroke = 1.0
+	elif action in ["swing","stops"]:
+		# Push to the far stop, then pull back. Backtracking before
+		# the stop gives back the same travel.
+		if stroke<.5:stroke = clampf(stroke+motion.x/240,0,.5)
+		else:stroke = clampf(stroke-motion.x/240,.5,1)
+	else:
+		var length := 540.0 if action=="feed" else (40.0 if action=="push" else 180.0)
+		stroke = minf(1.0,stroke+motion.length()/length)
+	if action=="feed":
+		var group: Array = recipe.runs.feed
+		var count := mini(group.size()-1,int(stroke*24))
+		if count>0 and not _on(group.slice(0,count),game.model):
+			var error := Copy.new(game,group.slice(0,count)).complete(ID)
+			if not error.is_empty():return
+	if stroke>=1:work(ID,action)
+	_show()
+
+func work(owner: String, command: String) -> void:
+	if owner!=ID or command!=_next() or not _on(recipe.trials[command],game.model):return
+	if recipe.runs.has(command) and not _on(recipe.runs[command],game.model):
+		if not Copy.new(game,recipe.runs[command]).complete(ID).is_empty():return
+	gesture.clear()
+	pressing = false
+	made += 1
+	stroke = 0
+	_show()
+
+func placement_error(owner: String, sid: String) -> String:
+	if owner!=ID or not recipe.gates.has(sid) or _done(recipe.gates[sid]):return ""
+	return ask(_next(),LABELS[_next()])
+
+func manual_commands() -> Array:return LABELS.keys()
+func command_label(action: String, _task: String = "") -> String:return LABELS.get(action,"")
+func manual_effect(_objective: Dictionary) -> Dictionary:return {"unproven":true}
+func manual_proves(condition: Dictionary) -> bool:return condition.get("owner","")==ID and _done(condition.get("turned",""))
+func manual_state() -> Dictionary:return {"made":made}
+func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
+	return controls().filter(func(entry):return entry.action==objective.get("command",""))
+
+func capture() -> Dictionary:return {"made":made,"stroke":stroke}
+func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
+	var bad: Array[String] = ["Invalid shoulder joint state."]
+	if not data is Dictionary or data.size()!=2:return bad
+	for key in ["made","stroke"]:
+		if not typeof(data.get(key)) in [TYPE_INT,TYPE_FLOAT] or not is_finite(data[key]):return bad
+	if data.made!=floor(data.made) or data.made<0 or data.made>LABELS.size() or data.stroke<0 or data.stroke>=1:return bad
+	if recipe.is_empty():return [] if data.made==0 and data.stroke==0 else bad
+	var model: AssemblyModel = game.model if candidate==null else candidate
+	if data.stroke>0 and data.made==LABELS.size():return bad
+	for i in int(data.made)+int(data.stroke>0):
+		var key: String = LABELS.keys()[i]
+		if not _on(recipe.trials[key],model):return bad
+		if i<data.made and recipe.runs.has(key) and not _on(recipe.runs[key],model):return bad
+	return []
+
+func apply(data: Dictionary) -> void:
+	gesture.clear()
+	pressing = false
+	made = int(data.made)
+	stroke = data.stroke
+	_show()

@@ -10,7 +10,11 @@ func run() -> void:
 	adopt(await opened())
 	machine = game.equipment.get_equipment("chamber_build")
 	build = FIRST
-	if await placed_all(8) and await knocked() and await placed_all(9) and await wound():
+	var ring: Array = game.runtime.definition(FIRST).manual[8].slots
+	preload("res://scripts/supplied_progress.gd").fill(game,FIRST,ring)
+	await frames(6)
+	expect(page_done(FIRST,8),"the mounting ring is supplied")
+	if await placed_all(9) and await wound():
 		expect(game.model.milestone(FIRST,"piped") and tracked() == ["booster_valve_1",0],"the manual goes on to the main valve: "+str(tracked()))
 		await kept("the first chamber with its pipes")
 	expect(game.model.integrity_errors().is_empty(),"every piece is in one place: "+str(game.model.integrity_errors()))

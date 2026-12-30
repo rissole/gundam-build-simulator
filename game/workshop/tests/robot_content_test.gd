@@ -301,6 +301,11 @@ func core_builds() -> Dictionary:
 		made.parents.append_array(Array(file.get("parents",[])))
 	return made
 
+## The workshop's own among the chest's stock, the neck's trestles and their shoes.
+func gear() -> Array:
+	var build := chest_build()
+	return build.items.filter(func(item):return build.sources[item.instance_id].has("kit"))
+
 func wiring() -> Dictionary:
 	return JSON.parse_string(FileAccess.get_file_as_string("res://assets/leg-wiring.json"))
 
@@ -314,7 +319,7 @@ func run() -> void:
 	for harness_first in [false, true]:
 		var t = robot_content()
 		# Plus the orientation room's five: hub, gear ring, power cell and two screws.
-		expect(t.model.items.size() == 1639+added().size()+core_stock().size() and t.content.parts.size() == 903+added().size()+core_builds().items.size()+chest_build().items.size(), "Workshop supplies 135 base foot identities, 601 frame-up foot identities, the audited 374 robot identities, the hip build's 524, 5 orientation identities, the left leg's armour and wiring and the power core's, the chest's, the calf engine's and the booster bands', pumps', chambers' and thrust frame's parts")
+		expect(t.model.items.size() == 1639+added().size()+core_stock().size()+gear().size() and t.content.parts.size() == 903+added().size()+core_builds().items.size()+chest_build().items.size(), "Workshop supplies 135 base foot identities, 601 frame-up foot identities, the audited 374 robot identities, the hip build's 524, 5 orientation identities, the left leg's armour and wiring and the power core's, the chest's, the calf engine's and the booster bands', pumps', chambers' and thrust frame's parts")
 		expect(t.model.items.values().filter(func(record): return record.kind == "washer").size() == 244+washers()+core_stock().filter(func(item): return item.kind == "washer").size(), "The M24 washers share one stock type across feet, legs and hips")
 		if not harness_first:
 			coverage(t)

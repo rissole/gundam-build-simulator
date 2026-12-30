@@ -7,7 +7,8 @@ const HIGH := 6.0
 const CAR := {"head_left":1,"head_right":2}
 ## What stops a piece taken low and straight. The two sides stand nested.
 const LIFT := "Go around the lift"
-const TOLD := {"head_left":["Go over the right wraparound side",LIFT]}
+# The crown platform meets C1 first on the deliberately low straight route.
+const TOLD := {"head_left":["Go over the right wraparound side",LIFT],"head_crown":["Go over the parts shelf",LIFT]}
 const BASE: Array[String]=["head_baseplate","head_left","head_right","head_top"]
 
 func run() -> void:

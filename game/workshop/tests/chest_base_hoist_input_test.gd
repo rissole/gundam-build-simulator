@@ -119,17 +119,19 @@ func screwed(sid: String, hold: Dictionary) -> void:
 	var short: Vector3=AssemblyRuntime.vec(hold.get("short",[0,0,0]))
 	var drawn := func() -> float:return hoist._hold.node().global_position.distance_to(seat.origin)
 	expect(absf(drawn.call()-short.length())<.001,"as far from its place as its screws draw it: %.4f"%drawn.call())
-	await kept("Two screws first");await saved("held with no screw in")
+	await kept(asked_for(int(hold.count)));await saved("held with no screw in")
 	var row: Dictionary=game.manual_placement_guidance.current_objective(game.manual_progress.tracked())
 	expect(row.get("op","")=="fit" and row.slots.size()==int(hold.count) and row.slots.all(func(one):return one in hold.screws),"the manual asks for the screws that hold it: "+str(row).left(200))
 	for n in row.slots.size():
 		await screw(row.slots[n])
-		if n==0:await kept("One more screw");await saved("held by one screw")
+		if n==0:await kept(asked_for(int(hold.count)-1));await saved("held by one screw")
 	await ticks(60)
 	expect(drawn.call()<.001 and hoist._bob.distance_to(hoist._home_in(BASE,sid,uid).origin)<.001,"they draw it home, and the hook goes along: %.4f"%drawn.call())
 	var lit: Dictionary=await cue()
 	expect(lit.fetch.is_empty() and game.manual_control_guidance.asked_entries().map(func(entry):return str(entry.action))==["unhook:"+uid],"now the hook's own control glows: %s %s"%[game.manual_control_guidance.asked_entries().size(),str(lit.fetch).left(200)])
 	await saved("held by its screws")
+
+func asked_for(left: int) -> String:return "One more screw" if left==1 else ["","","Two","Three","Four"][left]+" screws first"
 
 ## Neither Unhook, bar nor pump lets it go, and each says why.
 func kept(words: String) -> void:

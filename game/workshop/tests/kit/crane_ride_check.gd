@@ -201,12 +201,14 @@ func lands_at_ghost(label: String) -> bool:
 	expect(ride.in_landing_zone() and ride.ghost_ready and ride.lamp_state=="amber",label+"there the ghost goes green and the lamps amber: "+ride.lamp_state)
 	await board()
 	await hold_key(KEY_C,func():return crane._installed() and crane.motion.is_empty(),1500)
-	expect(crane._installed(),label+"held C lands it: "+ride.blocked_reason+" "+crane.blocked_reason)
+	expect(crane._installed(),label+"held C lands it: "+panel_said+" "+crane.blocked_reason)
 	return crane._installed()
 
+## The last thing the panel said while a key was held: letting go wipes it.
+var panel_said := ""
 func hold_key(code: int, until: Callable, limit: int = 900) -> bool:
-	game.scripted_controls[code]=true
-	await travel(limit,until)
+	game.scripted_controls[code]=true;panel_said=""
+	await travel(limit,until,func(_waited):if not ride.blocked_reason.is_empty():panel_said=ride.blocked_reason)
 	game.scripted_controls[code]=false;await frames(2)
 	return until.call()
 
@@ -307,7 +309,7 @@ func ride_route(key: String, via_z: float = NAN, away: Vector3 = Vector3.ZERO, c
 	await board()
 	expect(ride.in_landing_zone(),label+"the load hangs in its landing zone")
 	await hold_key(KEY_C,func():return crane._installed() and crane.motion.is_empty(),1500)
-	expect(crane._installed(),label+"held C seats the load: "+ride.blocked_reason+" "+crane.blocked_reason)
+	expect(crane._installed(),label+"held C seats the load: "+panel_said+" "+crane.blocked_reason)
 	if not crane._installed():return false
 	on_magnets()
 	expect(ride.lamps.all(func(lamp):return lamp.visible),label+"its landing lamps, if any, stand on something: "+str(ride.lamps.map(func(lamp):return lamp.global_position)))

@@ -123,8 +123,8 @@ need, into `verification/stage-fixtures/<key>/<stage>.json`. The runner prints
 `STAGE_FIXTURES <key>: making …` or `reused`.
 
 - So that no setup job nears the case time limit, also on a slow GitHub machine,
-  `stage_fixtures` walks to the left leg dock, `stage_fixtures_late` from that save
-  to the core's shell, `stage_fixtures_core` on to the backpack, `stage_fixtures_last` from there to the end
+  setup jobs hand over at left leg construction, left leg docking, the chest base,
+  the core shell, the booster bands and the backpack
   (`FIXTURE_HANDOVERS`), and each mid-stage state is a job of its own.
 
 - The key hashes the runtime inputs (scripts, scenes, assets and their
