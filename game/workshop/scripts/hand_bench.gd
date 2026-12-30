@@ -37,6 +37,7 @@ var reason := ""
 var moving := false
 var start := Vector3.ZERO
 var initial := 0.0
+var column_guard: CollisionShape3D
 var beam_guard: CollisionShape3D
 var track_guards := []
 var side_guards := {}
@@ -61,6 +62,7 @@ func build(owner_mast: Node3D) -> void:
 	add_child(body)
 	# Last two transit envelopes move with the bridge when working.
 	for box in _hulls().slice(0,-2):_solid(box)
+	column_guard = _solid(AABB(Vector3(-1.17,.365,-.85-Model.OUTSET),Vector3(.30,2.27,.10)))
 	beam_guard = _solid(AABB(Vector3.ZERO,Vector3(.65,.15,.11)))
 	for side in ["L","R"]:
 		track_guards.append(_solid(AABB(Vector3.ZERO,Vector3(.46,1.43,.09))))
@@ -97,12 +99,19 @@ func _at(away: float) -> Transform3D:
 	return mast.global_transform*Transform3D(TURN.inverse(),Vector3.FORWARD*(MID+away))
 
 func _pose() -> void:
+	var digits: bool = mast.job!=null and mast.job.book() in ["arm_fingers","arm_grip"]
+	var slide := model.clear_fingers(digits,state.away)
+	column_guard.disabled = slide==0
+	column_guard.position.z = -.80-slide
 	model.pose(state,held)
+	if mast.job!=null and mast.job.book()=="arm_fingers" and mast.job.pushes.size()==4:
+		model.select_length(mast.job.step>=mast.job.pushes[2],state.turn==0)
+	else:model.select_length(false,false)
 	beam_guard.position = Vector3(4.91-MID+maxf(0,state.feed),state.row+.075,state.post)
 	for i in track_guards.size():
 		track_guards[i].position = Vector3(5.02-MID-state.bridge,1.91,-.9475 if i==0 else .9475)
 	for side in side_guards:
-		side_guards[side].position = Vector3(3.45-MID,state[side]-.067,.913 if side=="R" else -.913)
+		side_guards[side].position = Vector3(3.45-MID,state[side]-.067,.913 if side=="R" else -.913-slide)
 	body.force_update_transform()
 
 func capture() -> Dictionary:
@@ -131,15 +140,24 @@ func cart_error() -> String:
 
 func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
+	if mast.job!=null and mast.job.book() in ["arm_palm","arm_fingers","arm_grip"]:
+		if _loading() or (mast.job.book()=="arm_grip" and mast.job.on_bar()):result.append(entry_for("bar"))
+		return result
 	if visible:
 		for id in HANDLES:result.append(entry_for(id))
 	return result
+
+func _loading() -> bool:
+	return mast.job!=null and mast.job.book() in ["arm_fingers","arm_grip"] and mast.job.rolling()
 
 func entry_for(id: String) -> Dictionary:
 	var h: Array = HANDLES[id]
 	var node: Node3D = model.parts[h[0]]
 	var extra := {"point":node.to_global(h[1]),"verb":h[3],"allowed":[body],"allow_body_hit":true,
 		"kit":self,"kit_id":id,"stands":id=="bar","outline":true}
+	if id=="bar" and mast.job!=null and mast.job.book()=="arm_grip" and mast.job.on_bar() and mast.job.step!=mast.job.return_bench:
+		extra.verb = "Pull"
+	if id=="bar" and _loading() and mast.job.pulling():extra.verb = "Pull"
 	if held=="bar" and id=="bar":extra.held_key = "W / S"
 	return control_entry(node,"kit:"+id,h[2],.18 if id=="bar" else .085,extra)
 
@@ -168,11 +186,16 @@ func _clearance() -> String:
 	if state.lift!=0:return "Lower the thumb post"
 	if state.L!=2.255 or state.R!=2.255:return "Raise both arms"
 	if state.bridge!=0:return "Return the bridge"
-	if state.head!=.45:return "Raise the head"
-	if state.open!=0:return "Close the shoes"
-	if state.feed!=0:return "Centre the beam"
-	if state.row!=.95:return "Centre the row"
-	if state.turn!=1:return "Stand bar upright"
+	# Only the active carrier may leave its transit detents. The other
+	# fixture, the bridge and both arms must still be parked.
+	var loading := _loading()
+	if not loading or not mast.job.thumb_load():
+		if state.head!=.45:return "Raise the head"
+		if state.open!=0:return "Close the shoes"
+	if not loading or mast.job.thumb_load():
+		if state.feed!=0:return "Centre the beam"
+		if state.row!=.95:return "Centre the row"
+		if state.turn!=1:return "Stand bar upright"
 	if state.post not in STOPS.post or state.front not in STOPS.front:return "Lock both posts"
 	return ""
 
@@ -281,7 +304,7 @@ func _push(delta: float) -> void:
 		_stand(to)
 		game.player.global_position = _feet
 		_place_player()
-		model.pose(state,held)
+		_pose()
 		if next in STOPS.away:
 			game.desktop_input.release_control()
 			return

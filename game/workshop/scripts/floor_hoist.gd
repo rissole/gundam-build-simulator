@@ -436,10 +436,12 @@ func controls() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	if gripped or game.camera.global_position.distance_to(to_global(Vector3(0,.9,-.5))) > NEAR:return result
 	var spun := {"allowed":[body],"allow_body_hit":true,"input":"spin","drag_target":self}
+	if is_instance_valid(fixture) and fixture.transferring():spun.outline = true
 	var stood := to_local(game.player.global_position)
 	if stood.z > .2:result.append(_bar())
 	if height < float(data.hook[1])-.001:result.append(control_entry(parts.Handle,"pump","Floor hoist",.09,spun.merged({"point":parts.Handle.global_transform*Vector3(0,.47,0),"verb":"Pump"})))
 	if height > float(data.hook[0])+.001 and not (seated and _slack() >= _give(load_uid)-.001):result.append(_knob(spun))
+	if carrying_fixture():return result
 	var uid := load_uid if not load_uid.is_empty() else _under()
 	if not uid.is_empty() and uid == load_uid and not seated:
 		result.append(control_entry(bodies[uid],"turn:"+uid,game.components.title(_kind(uid)),.2,{"point":bodies[uid].global_transform*Vector3(0,.03,0),"allowed":[bodies[uid],body],"allow_body_hit":true,"on_work":true,"manual_command":"turn","verb":"Turn","outline":true}))
@@ -519,6 +521,10 @@ func entry_for(_id: String) -> Dictionary:return _bar()
 
 func action_error(action: String) -> String:
 	if game.paused:return Refusal.PAUSED
+	if carrying_fixture():
+		if action not in ["pump","lower","push"]:return "Hook occupied"
+		var why: String = fixture.hoist_error(action)
+		if why!="":return why
 	var uid := action.get_slice(":",1)
 	match action.get_slice(":",0):
 		"push":
@@ -596,7 +602,14 @@ func drag(action: String, motion: Vector2, _reset := false) -> void:
 	elif action == "lower":opening = clampf(opening-motion.x*KNOB_PIXEL,0.0,KNOB)
 
 # Motion ----------------------------------------------------------------------
-func _heavy() -> int:return 1 if not load_uid.is_empty() and not seated else 0
+# Standalone fixtures keep their own work and save its attachment with the job.
+# The hoist still owns the handle, valve, wheels, driver and collision sweep.
+var fixture: Node
+
+func carrying_fixture() -> bool:
+	return is_instance_valid(fixture) and fixture.attached()
+
+func _heavy() -> int:return 1 if carrying_fixture() or (not load_uid.is_empty() and not seated) else 0
 func _slack() -> float:return _reach(load_uid)-(height-_bob.y) if not load_uid.is_empty() else 0.0
 
 func physics(delta: float) -> void:
@@ -635,6 +648,11 @@ func _work_valve(delta: float) -> void:
 		if not _centre_for_descent(delta):return
 	var sink := SINK*pow(opening/KNOB,1.5)
 	var room: float = height-float(data.hook[0])
+	if carrying_fixture():
+		room = minf(room,fixture.drop_room())
+		if room<=0:
+			blocked_reason = fixture.lower_error()
+			return
 	if seated:room = minf(room,_give(load_uid)-_slack())
 	elif not load_uid.is_empty():
 		var gap := _gap()
@@ -822,6 +840,7 @@ func _hulls(pose: Transform3D, rise: float) -> Array:
 			var size: Vector3 = solid.node.shape.size
 			if group!="base":size -= Vector3.ONE*.01
 			result.append([size,pose*Transform3D(Basis.IDENTITY,solid.at+Vector3.UP*up)])
+	if is_instance_valid(fixture) and fixture.transferring():fixture.add_load_hulls(result,pose,rise)
 	if not load_uid.is_empty() and not seated:result.append(_load_hull(pose*global_transform.affine_inverse()*_hang(),rise))
 	return result
 
@@ -839,14 +858,30 @@ func _depth(pose: Transform3D, rise := 0.0) -> float:return _deep(_hulls(pose,ri
 func _deep(hulls: Array) -> float:
 	_met = null
 	var deepest := 0.0;var space := get_world_3d().direct_space_state;var all := _own();var into := _into()
+	var services: Dictionary = game.get_meta("hall_services",{})
 	for hull in hulls:
+		# Project onto both sets of box axes. Exact for upright loads and
+		# conservative for a swinging load. Keep a depth for backing out.
+		var local := AABB(-.5*hull[0],hull[0])
+		var world: AABB = hull[1]*local
+		for fitting in services:
+			var box: AABB = services[fitting]
+			if not world.intersects(box):continue
+			var other: AABB = hull[1].affine_inverse()*box
+			if not local.intersects(other):continue
+			if _met==null:_met = fitting
+			var gap := (world.get_center()-box.get_center()).abs()
+			var offset := other.get_center().abs()
+			var overlap := ((world.size+box.size)*.5-gap).min((local.size+other.size)*.5-offset)
+			deepest = maxf(deepest,minf(overlap.x,minf(overlap.y,overlap.z)))
 		# The work lets in what is on its line; everything else keeps clear of it.
 		var own: Array[RID] = all+into if hull.size() > 2 and not into.is_empty() and _guided(hull[2]) else all
 		var query := PhysicsShapeQueryParameters3D.new();var shape := BoxShape3D.new();shape.size = hull[0]
 		query.shape = shape;query.transform = hull[1];query.collision_mask = PhysicsLayers.ALL;query.exclude = own
 		if hull.size() > 2:shape.margin = 0.0
+		if hull.size()==4:query.exclude = own+[hull[3]]
 		var hits := space.intersect_shape(query,1)
-		if hits.is_empty() and hull.size() > 2:hits = _edge_hits(hull,own)
+		if hits.is_empty() and hull.size() > 2:hits = _edge_hits(hull,query.exclude)
 		if hits.is_empty():continue
 		if _met == null:_met = hits[0].collider
 		var pairs := space.collide_shape(query,8);deepest = maxf(deepest,.0001)
@@ -1271,12 +1306,14 @@ func _pose() -> void:
 	parts.Handle.rotation.x = -deg_to_rad(stroke);parts.Plunger.position.y = .24-.05*sin(deg_to_rad(stroke))
 	parts.Knob.rotation.y = deg_to_rad(opening);parts.Brake.rotation.x = -deg_to_rad(30) if gripped else 0.0
 	var share := clampf(float(_spec(load_uid).kg)/500.0,0,1)*clampf(1-maxf(_slack(),0)/.02,0,1) if not load_uid.is_empty() else 0.0
+	if carrying_fixture():share = fixture.mass()/500.0
 	parts.Needle.basis = parts.Needle.basis.slerp(Basis(Vector3(0,1,1).normalized(),-share*deg_to_rad(270)*.5)*Basis(Vector3(0,1,1).normalized(),-share*deg_to_rad(270)*.5),.2).orthonormalized()
 	var over := 1.885+mast
 	for i in 4:
 		var x := -.125 if i < 2 else .125;var low: float = .60 if i%2 == 0 else height+.25
 		_belts[i].position = Vector3(x,(low+over)/2,-.514 if i%2 == 0 else -.586);_belts[i].scale.y = over-low
 	_pose_load()
+	if carrying_fixture():fixture.pose_load()
 
 func _pose_load() -> void:
 	var near := load_uid if not load_uid.is_empty() else _under()

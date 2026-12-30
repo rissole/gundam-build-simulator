@@ -3,6 +3,7 @@ extends "res://scripts/arm_wrist_cart.gd"
 const END = 13
 const BALL = Vector3(0,-5.60,0)
 const TARGETS = [Vector2.RIGHT,Vector2.LEFT,Vector2.UP,Vector2.DOWN,Vector2.ZERO]
+var tilt_start := Vector2.ZERO
 var tilt := Vector2.ZERO
 var cable := []
 
@@ -65,8 +66,9 @@ func drag(id: String, mouse: Vector2, reset := false) -> void:
 	if reset or not dragging:return
 	var index := roundi(stroke*5)
 	var target: Vector2 = TARGETS[index]
-	var next := tilt+mouse/105
-	if Geometry2D.get_closest_point_to_segment(target,tilt,next).distance_to(target)<.075:
+	if begin_tick():tilt_start = tilt
+	var next := tilt_start+(tilt+mouse/105-tilt_start).limit_length(MAX_TRAVEL)
+	if tilt_start.distance_to(target)<=MAX_TRAVEL and Geometry2D.get_closest_point_to_segment(target,tilt,next).distance_to(target)<.075:
 		tilt = target
 		stroke = (index+1)*.2
 		if index==4:

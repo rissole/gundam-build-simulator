@@ -159,6 +159,11 @@ static func set_mast(workshop: Node, place: Dictionary) -> void:
 		if place.stage=="arm_elbow" and state.job.step<=mast.Elbow.RETURN:state.travel = mast.Cart.END
 	mast.apply(state)
 	var bench = workshop.equipment.get_equipment("hand_bench")
+	if place.get("stage","")=="arm_grip" and mast.job.on_glove():
+		var parked: Dictionary = bench.capture()
+		parked.away = 2.3
+		bench.apply(parked)
+	if place.get("stage","") in ["arm_palm","arm_fingers","arm_grip"]:return
 	var setup: Dictionary = bench.HOME.duplicate()
 	setup.away = float(place.get("bench_away",2.3))
 	bench.apply(setup)
@@ -273,7 +278,7 @@ func take(place: Dictionary, stage: String) -> void:
 	if lift != null:lift.apply({"version":1,"height":float(place.get("lift",1.0)),"boom":0.0})
 	set_hoist(place.get("hoist",{}))
 	set_trolley(place.get("trolley",{}))
-	if stage in ["arm_mast","arm_bone","arm_ring","arm_elbow","arm_frame","arm_lines","arm_shells","arm_tray","arm_cooler","arm_wrist","arm_ball","arm_wrist_rams","arm_wrist_power"]:set_mast(game,place)
+	if stage in ["arm_mast","arm_bone","arm_ring","arm_elbow","arm_frame","arm_lines","arm_shells","arm_tray","arm_cooler","arm_wrist","arm_ball","arm_wrist_rams","arm_wrist_power","arm_palm","arm_fingers","arm_grip"]:set_mast(game,place)
 	player.global_position = feet
 	player.velocity = Vector3.ZERO
 	PhysicsServer3D.body_set_state(player.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,player.global_transform)
@@ -286,6 +291,9 @@ func take(place: Dictionary, stage: String) -> void:
 	# Walking sets the eye's height every tick; a painted view has its own.
 	if place.has("eye"):game.set_physics_process(false)
 	aim(place)
+	if stage=="arm_grip":
+		var hand = game.equipment.get_equipment("arm_mast").job
+		if hand.on_glove():hand.raise_glove(1)
 	if place.has("turning"):await turn_work(place.turning)
 	var row := {"stage":stage,"standing":standing(place),"meets":meets(),"held":game.hands.occupant(),"prompt":prompt()}
 	game.hud.visible = place.has("hud")
