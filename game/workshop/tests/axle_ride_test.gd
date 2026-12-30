@@ -1,7 +1,7 @@
 extends "res://tests/flange_ride_test.gd"
 ## Both finished axles by crane with the rider's own keys: the head's two grips take one over its
 ## shoulder on the axle block, the platform's button swings it from its tongue to lying in the air, and
-## it lands with its side plate on the joint flange. The screws are frame_axles_test's.
+## it lands with its side plate on the joint flange. The screws are supplied.
 
 func run() -> void:
 	if await begin("booster_piped"):
@@ -9,10 +9,14 @@ func run() -> void:
 		head = game.equipment.get_equipment("engine_head")
 		for unit in [1,2]:
 			var task := "axle_%d"%unit;var id := "booster_axle_%d"%unit
-			expect(tracked() == [ENGINE,2+unit] and crane.markers.values().any(func(mark):return mark.visible),task+": the manual asks for it and it is lit: "+str(tracked()))
+			# Between the two trips the way back up to the hook is lit, not the load.
+			var lit := func():return crane.markers.values().any(func(mark):return mark.visible) or cued_machine_control("service_crane")
+			await travel(120,lit)
+			expect(tracked() == [ENGINE,2+unit] and lit.call(),task+": the manual asks for it and it is lit: "+str(tracked()))
 			if not await ride_route(task,NAN,Vector3.ZERO,HIGH,[] as Array[Vector2],[] as Array[String],turned.bind(task)):break
 			expect(str(game.model.assemblies[ENGINE].slots[task]) == id and not page_done(2+unit),task+": it stands on the flange, its screws to come")
 			var error: String = Stages.new(game).fill_whole(ENGINE,game.runtime.definition(ENGINE).manual[2+unit].slots)
+			await frames(4)
 			expect(error.is_empty() and page_done(2+unit),task+": screwed on, its page is done: "+error)
 	expect(game.model.integrity_errors().is_empty(),"every piece is in one place: "+str(game.model.integrity_errors()))
 	finish_as("AXLE_RIDE")

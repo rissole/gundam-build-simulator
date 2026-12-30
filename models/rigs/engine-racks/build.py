@@ -23,13 +23,14 @@ def cart_pit():
         lid.box('deck',(0,-.022,.354*s),(1.406,.044,.7),.003)
         for x in (-.65,.65):
             for z in (.052,.655):
-                turn(lid,'worn',(x,-.004,z*s),Y,.004,.014,8)
-            turn(deck,'worn',(x,-.004,.65*s),Y,.004,.014,8)
+                # A millimetre proud: flush, the two paints would share a face.
+                turn(lid,'worn',(x,-.004,z*s),Y,.005,.014,8)
+            turn(deck,'worn',(x,-.004,.65*s),Y,.005,.014,8)
         obj('Cover%d'%int(s>0),lid)
         for x in (-.46,.46):
             with well.frame(move(x,0,s*.46)), deck.frame(move(x,0,s*.46)):
                 turn(well,'deep_slate',(0,-3.53,0),Y,1.84,.119,24,.091)
-                turn(well,'slate',(0,-1.79,0),Y,.09,.157,24,.091)
+                turn(well,'slate',(0,-1.79,0),Y,.09,.157,24,.118)
                 turn(well,'rubber',(0,-1.701,0),Y,.018,.116,24,.09)
                 for i in range(6):
                     with well.frame(kit.rot(Y,i*60)):
@@ -45,7 +46,7 @@ def plate_rack():
     frame = Part()
     for side in (-1,1):
         frame.box('deep_slate',(.755*side,.010,0),(.132,.020,1.2),.003)
-        frame.box('slate',(0,.024,.395*side),(1.42,.048,.064),.004)
+        frame.box('slate',(0,.0245,.395*side),(1.42,.047,.064),.004)
         for s in (-1,1):
             frame.box('slate',(.755*side,.028,.513*s),(.19,.016,.101),.002)
             for x in (-.056,.056):

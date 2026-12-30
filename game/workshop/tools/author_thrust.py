@@ -173,6 +173,29 @@ def frame_solids(family):
         # Its short leg goes down into the pipe; the nose stands up for the pump.
         return [box([-.0137, .026, -.099], [.0137, .059, -.0716]), box([-.0445, .010, -.107], [.0445, .026, -.064]), box([-.019, -.0175, -.107], [.019, .026, .050]),
                 box([-.034, .001, .045], [.034, .026, .1087]), dict(type="ring", radius=.0325, far=.0325, bore=.024, height=.060, position=[0, -.029, .0747])]
+    both = lambda a, b, *rest: [box([min(s*a, s*b), rest[0], rest[2]], [max(s*a, s*b), rest[1], rest[3]]) for s in (-1, 1)]
+    if family == "BP-208":
+        # A web outside with its shelf along the top and the foot its screws go through, open towards the
+        # frame's middle; the fuel pipe's groove down its front is open too.
+        return [*both(.05, .47, -.2525, .2527, -.085, -.056), *both(.03, .53, -.2525, .2527, -.056, -.044), *both(.03, .56, -.2525, -.2273, -.044, -.028),
+                *both(.05, .36, .2327, .2527, -.044, .013), *both(.182, .200, -.2273, .2327, -.044, 0), *both(.028, .05, -.2525, .2527, -.044, -.002),
+                box([-.05, -.2525, -.002], [.05, .2527, .022]),
+                *both(.585, .632, -.2525, .2027, .02, .087), *both(.54, .632, -.2525, .2027, -.01, .02), *both(.49, .56, -.2525, .2027, -.044, -.01)]
+    if family == "BP-209":
+        # The same the other way round, with the rear socket's opening in its web.
+        return [box([-.49, -.2525, .100], [.49, -.125, .144]), box([-.49, -.050, .100], [.49, .195, .144]), *both(.04, .49, -.125, -.050, .100, .144),
+                *both(.05, .53, -.2525, -.228, .084, .100), *both(.05, .42, .230, .2527, .047, .112),
+                *both(.605, .640, -.2525, .2127, -.146, -.07), *both(.565, .640, -.2525, .2127, -.07, -.03), *both(.53, .59, -.2525, .2127, -.03, .03), *both(.48, .55, -.2525, .2127, .03, .10)]
+    if family == "BP-212":
+        # Its round opening with a raised rim, and the fuel pipe's hole.
+        z = -.0275
+        return [*both(.275, .64, -.013, .012, z-.26, z+.265), *both(.15, .275, -.013, .012, z+.20, z+.265), *both(.15, .275, -.013, .012, z-.26, z-.20),
+                box([-.46, -.013, z+.265], [.46, .012, .4525]), *both(.46, .60, -.013, .012, z+.265, .34),
+                *both(.018, .46, -.013, .012, -.4525, z-.265), *both(.46, .58, -.013, .012, -.3525, z-.26),
+                box([-.018, -.013, -.4525], [.018, .012, -.3855]), box([-.018, -.013, -.3495], [.018, .012, z-.265]),
+                dict(type="ring", radius=.33, far=.33, bore=.262, height=.045, position=[0, -.0105, z])]
+    if family == "BP-219":
+        return [dict(type="ring", radius=.019, far=.019, bore=.0145, height=.5024, position=[0, 0, 0])]
     if family == "BP-210":
         return [dict(type="ring", radius=.284, far=.284, bore=.262, height=.519, position=[0, 0, 0])]
     return []
@@ -256,6 +279,8 @@ def engine(reg, sources, parts):
     for uid, before in {fore: ready, aft: [fore], **{uid: [aft] for uid in pins}, **{uid: pins for uid in screws}}.items():
         kind = sources[uid]["family"].lower()
         slots[uid] = dict(accepts=kind, label=SHARED.get(kind) or parts[kind]["title"], pose_source=uid, requires=before)
+        if frame_solids(sources[uid]["family"]):
+            slots[uid]["collision_shapes"] = frame_solids(sources[uid]["family"])
         if uid in (fore, aft, *pins):
             slots[uid]["render"] = "separate"     # each goes home on its own way (scripts/engine_frame.gd)
     # The way each piece still has to go once it is set in place: `far` off its seat along `out` in the
@@ -277,8 +302,11 @@ def engine(reg, sources, parts):
     for uid, before in order.items():
         kind = sources[uid]["family"].lower()
         slots[uid] = dict(accepts=kind, label=SHARED.get(kind) or parts[kind]["title"], pose_source=uid, requires=before)
+        if frame_solids(sources[uid]["family"]):
+            slots[uid]["collision_shapes"] = frame_solids(sources[uid]["family"])
         if uid in (pipe, rear):
             slots[uid]["render"] = "separate"
+    slots[loom]["target_offset"] = [0, -.25, -.042]     # its free end, over the beam
     slots[seal].update(target_offset=[.0125, .0015, 0], sight_depth=.03)
     moves["pipe"] = dict(how="push", pieces=[pipe], name="Fuel pipe", out=[0, -1, 0], far=.045, grip=[0, -.2512, 0], rim=.0165)
     moves["socket"] = dict(how="spin", pieces=[rear], name="Rear socket", out=[0, 0, 1], far=.012, turns=2.0, grip=[0, 0, .059], rim=.052)
@@ -296,7 +324,7 @@ def engine(reg, sources, parts):
         kind = sources[uid]["family"].lower()
         slots[uid] = dict(accepts=kind, label=SHARED.get(kind) or parts[kind]["title"], pose_source=uid, requires=before)
     slots[seal].update(target_offset=[.194, .001, .194], sight_depth=.03)
-    slots[plate].update(support_required=True, source_supports=["crane_rigging"])
+    slots[plate].update(support_required=True, source_supports=["crane_rigging"], collision_shapes=frame_solids("BP-212"))
     made["sealed"] = [*ready, seal]
     done = dict(machine="service_crane", task="base_1", phase="released")
     ride = lambda command: dict(op="operate", machine="service_crane", command="ride_"+command, task="base_1", completed_by=done)
