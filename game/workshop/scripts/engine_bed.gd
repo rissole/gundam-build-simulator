@@ -22,7 +22,7 @@ const RAIL := Vector3(-.72,1.15,.22)
 const PUSH := .174
 ## Half a shoe's way in is its slide's, half its ram's on it; then its sole rises, clear of the flare's screw heads until then.
 const REACH := .087
-const RISE := .014
+const LIFT := .014
 const PRESS := .5
 ## So near its end the bar goes home by itself.
 const HOME := .985
@@ -95,12 +95,12 @@ func _build_bar(crane: Node) -> void:
 	crane.changed.connect(_show_bar)
 	_show_bar()
 
-func _show_bar() -> void:kit.parts[BAR].root.visible = ride.visible and _crane().task in TRIPS
+func _show_bar() -> void:kit.parts[BAR].root.visible = ride.visible and ride.crane.task in TRIPS
 
 func _pose_shoes() -> void:
 	for shoe in shoes:
 		for part in ["Slide","Ram"]:shoe[part].transform = shoe.at[part].translated_local(Vector3.LEFT*REACH*pushed)
-		shoe.Sole.transform = shoe.at.Sole.translated_local(Vector3.DOWN*RISE*(1.0-pressed))
+		shoe.Sole.transform = shoe.at.Sole.translated_local(Vector3.DOWN*LIFT*(1.0-pressed))
 	for lamp in lamps:lamp.material_override = game.material(RigControls.GREEN if pressed == 1.0 else RigControls.LAMP_OFF,0,pressed == 1.0)
 
 func _laid() -> bool:return game.model.assemblies.has(CHAMBER) and game.model.assemblies[CHAMBER].location == SEAT

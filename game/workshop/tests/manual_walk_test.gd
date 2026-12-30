@@ -79,6 +79,10 @@ func perform(owner: String, objective: Dictionary, crane: WalkMachine) -> void:
 		walker.real.made[str(effect_objective.command)] = true
 		walker.state = walker.real.manual_state()
 		return
+	if machine_id == "engine_bed":
+		walker.real.supply()
+		walker.state = walker.real.manual_state()
+		return
 	if benches.has(machine_id):
 		walker.real.get(benches[machine_id])[owner].made[str(effect_objective.command)] = true
 		walker.state = walker.real.manual_state()

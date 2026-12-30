@@ -360,6 +360,9 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 		"fuel_plug","axle_nut","engine_frame":
 			m.work(owner,command)
 			return ""
+		"engine_bed":
+			m.supply()
+			return ""
 		"chamber_build":
 			m.turn(owner,1.0)
 			m.physics(0.0)

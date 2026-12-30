@@ -23,13 +23,13 @@ func all_hung(open: Array) -> bool:
 	while not open.is_empty():
 		await stand_up()
 		if not await taken(open[0]):return false
-		var sid := await hung(open)
+		var sid := await next_hung(open)
 		if sid.is_empty():return false
 		open.erase(sid)
 	return true
 
 ## Standing first, then crouched, from round the chamber's lower end.
-func hung(open: Array) -> String:
+func next_hung(open: Array) -> String:
 	var tried: Array = []
 	var mid: Vector3 = game.assembly_node(CHAMBER).global_position
 	for crouch in [false,true]:
