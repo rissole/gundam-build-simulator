@@ -44,7 +44,7 @@ def cable_shapes(origin):
 def build(stock):
     with (ROOT/"design/head/parts/build.csv").open() as stream:
         rows = list(csv.DictReader(stream))
-    stand = [*range(22), *range(38, 50)]
+    stand = [*range(22), *range(38, 51)]
     kinds = {i["instance_id"]: i["kind"] for i in stock["items"]}
     slots, commands, manual = {}, {}, []
     supports = {"head_stand": dict(assemblies=[OWNER], assembly_ids=[OWNER])}
@@ -129,6 +129,9 @@ def build(stock):
                 spec["collision_shapes"] = list(cable_shapes(stock["sources"][uid]["position"]))
             slots[uid] = spec
 
+        if key == "arches":
+            # Secure each rib before fetching its neighbour.
+            ids = [ids[i] for i in (0,4,6,1,5,7,2,8,10,3,9,11)] + ids[12:]
         if key == "beams":
             # Assemble one sandwich at a time, fastening both shoulders
             # before starting the next beam.
@@ -168,6 +171,16 @@ def build(stock):
             ids = ids[2:4] + ids[:2] + ids[4:]
         for kind, group in groupby(ids, kinds.get):
             pieces = list(group)
+            if kind == "hd-580":
+                for uid in pieces:
+                    seat(uid)
+                    objectives.append(dict(op="fit", slots=[uid]))
+                    cmd = "drive_"+uid[-3:]
+                    slots[uid]["drive_pin"] = cmd
+                    rear = stock["sources"][uid]["position"][2] > .2
+                    action(cmd, "Drive the taper pin", "HD-580", [0,0,-1 if rear else 1])
+                    commands[cmd]["contact"] = uid
+                continue
             if kind in ("hd-501","hd-502","hd-747"):
                 uid = pieces[0]
                 label = {"hd-501":"Lower the hub","hd-502":"Lower the baseplate","hd-747":"Draw the cable"}[kind]
@@ -203,7 +216,7 @@ def build(stock):
                         action("wind_"+side, "Turn the "+side+" turnbuckle", "HD-519")
                 for uid in run:
                     seat(uid)
-                if len(run) >= 4 and kind!="hd-570":
+                if len(run) >= 4 and kind!="hd-570" and stock["sources"][run[0]]["carry"]=="pocket":
                     for uid in run:
                         slots[uid]["sweep"] = run[0]
                 objectives.append(dict(op="fit", slots=run))

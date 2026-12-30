@@ -278,8 +278,11 @@ func _moving_pose(sid: String) -> Transform3D:
 	var side := "left" if seat.origin.x<0 else "right"
 	var at := Transform3D.IDENTITY
 	match groups[sid]:
-		"beams":
+		"beams","arches":
 			at = M.top(_stroke("lower_top"))
+			if number=="HD-580":
+				var cmd: String = game.model.slot_definition(ID,sid).drive_pin
+				seat.origin -= direction(cmd)*.026*(1-_stroke(cmd))
 		"hub":
 			at = M.base(.35*_stroke("tip")+.65*_stroke("turn_base"))
 			if number=="HD-501":at.origin.y += .16*(1-_stroke("take_501"))
@@ -402,6 +405,7 @@ func controls() -> Array[Dictionary]:
 	var sid: String = STUD if stroke.grip=="HD-208" else M.LOAN if borrowed else seats[stroke.grip][0]
 	if (cmd.ends_with("_left") or cmd in ["plug_lower","slide_lower"]) and seats[stroke.grip].size()>1:sid = seats[stroke.grip][1]
 	if cmd.begins_with("hang_left_"):sid = seats[stroke.grip][1]
+	if stroke.has("contact"):sid = stroke.contact
 	var node: MeshInstance3D = stud if sid==STUD else loan if borrowed else loose.get(sid) if not stroke.load.is_empty() else _mesh(sid)
 	if node==null:return []
 	# The tub origin is inside the closed box. Use the front rim,
