@@ -1,0 +1,290 @@
+"""The boosters' thrust frame, as far as it can be built (design/torso/backpack/parts/thrust.md).
+Run after author_chamber.py."""
+import argparse
+import json
+import re
+import sys
+from collections import defaultdict
+
+sys.dont_write_bytecode = True
+from author_chamber import angles, vec
+import engine_crane
+import engine_stands
+from author_pump import HERE, ROOT, ASSETS, OUT, text
+from glb_io import refinish, subset
+
+CHAPTERS = [("booster_axles", "Booster axles"), ("booster_frame", "Booster thrust frame")]
+AFTER = "booster_chamber_second"
+PLUG_STAND = "prep9"
+# The engine's axis over the axle block's shoulders (models/rigs/engine-stands).
+AXLE_TOP = .870
+# As the chamber's: K.Steel mirrors the dark hall.
+BRIGHT = {n: {"K.Steel": "K.Machined"} for n in ("BP-203", "BP-204", "BP-205", "BP-215", "BP-218")}
+# Screws the chest has brought already: kind and label are its own.
+SHARED = {"h-10040": "H-10040 · M10 × 40 screw", "h-06016": "H-06016 · M6 × 16 screw"}
+# Bought stock with a model of its own (models/boosters/src/thrust_hardware.py). By seat, the node that
+# isn't its number's: the flange's groove is shallower than the base plate's. The spring ring goes in squeezed.
+STOCK_MODEL, NODES, SQUEEZED = "boosters_thrust_hardware", {"OR-552": "OR-552__flange"}, {"R-80": "R-80__squeezed"}
+# In its bench stand the plug's mouth is up and leans 35 degrees to the player, 12 cm below the stand's middle.
+PLUG_HOLD = dict(rotation_degrees=[125, 0, 0], position=[0, 0, -.12])
+
+
+def box(low, high):
+    return dict(type="box", size=vec(b-a for a, b in zip(low, high)), position=vec((a+b)/2 for a, b in zip(low, high)))
+
+
+def round_solid(low, high, radius, middle, bore=None, far=None):
+    """A bar or a sleeve along the axle, between two heights on the engine's P axis."""
+    solid = dict(type="ring", radius=radius, far=far or radius, height=round(high-low, 4), position=vec([(low+high)/2-middle, 0, 0]), rotation_degrees=[0, 0, -90])
+    return dict(solid, bore=bore) if bore else solid
+
+
+def axle_solids(family, at):
+    """Slimmer than drawn, so that each goes down over the one before it, and its bore open."""
+    x, y, _ = at
+    span = lambda p, a, q: box([p[0]-x, a[0]-y, q[0]], [p[1]-x, a[1]-y, q[1]])
+    if family == "BP-203":
+        return [span([.870, .899], [-.140, .140], [-.049, .049]), round_solid(.636, .869, .145, x),
+                round_solid(.546, .635, .100, x, far=.130), round_solid(.477, .545, .090, x)]
+    if family == "BP-202":
+        # Clear of the ring, the nut and the lock plate on its inner side.
+        return [*[span([.505, .674], [-.330, .160], q) for q in ([-.250, -.200], [.200, .250])],
+                *[span([.548, .674], [-.330, .160], q) for q in ([-.200, -.165], [.165, .200])],
+                span([.548, .674], [-.340, -.205], [-.165, .165])]
+    if family == "BP-205":
+        return [round_solid(.5375, .5445, .146, x, bore=.106)]
+    if family == "BP-206":
+        return [round_solid(.4965, .5355, .144, x, bore=.106)]
+    return []
+
+
+def axle(reg, sources, parts, unit):
+    """A stub axle, stood on its tongue on the axle block: key, side plate and thrust ring go down over
+    it and the nut draws the plate home on the cone (scripts/axle_nut.gd). Both of an engine are one
+    drawing, the second turned round, and so are the pieces' places here."""
+    first, second = [page(reg, 1, name) for name in ("t1", "t2")]
+    mine = [uid for p in (first, second) for uid in p["slots"] if sources[uid]["position"][0] > 0]
+    root, key, plate, ring, nut, *screws, lock, lock_screw = mine
+    assert [sources[uid]["family"] for uid in mine] == ["BP-203", "BP-204", "BP-202", "BP-205", "BP-206", *["H-10040"]*5, "BP-207", "H-08040"]
+    before = {key: [root], plate: [key], ring: [plate], nut: [ring], **{uid: [nut] for uid in screws}, lock: screws, lock_screw: [lock]}
+    # Aimed at on the side towards the player, or where the nut leaves it in sight.
+    aim = {plate: [-.0445, .2275, 0], ring: [-.004, .125, 0], nut: [-.0205, .125, 0], lock: [-.0125, -.0188, 0]}
+    slots = {}
+    for uid in mine:
+        kind = sources[uid]["family"].lower()
+        slots[uid] = dict(accepts=kind, label=SHARED.get(kind) or parts[kind]["title"], pose_source=uid, requires=before.get(uid, []),
+                          collision_shapes=axle_solids(sources[uid]["family"], sources[uid]["position"]))
+        if uid in aim:
+            slots[uid]["target_offset"] = aim[uid]
+        if uid in (plate, ring, nut):
+            slots[uid]["render"] = "separate"     # drawn down by the nut
+    fit = lambda *uids: dict(op="fit", slots=list(uids))
+    spin = dict(op="operate", machine="axle_nut", command="spin", completed_by=dict(machine="axle_nut", owner="@self", turned="spin"))
+    # Drawn as it stands: the tongue down, the key to the player.
+    def view(title, shown, context, offsets):
+        return [dict(title=title, sources=shown, context=context, direction=[-.9, 1, .55], up=[-1, 0, 0], offsets={uid: [-up, 0, 0] for uid, up in offsets.items()}, context_padding=.04)]
+    start = dict(fit(key), **(dict(machine="axle_nut", command="swap") if unit == 2 else {}))
+    goal = ("Stand the stub axle on the axle block. Press the key into its slot and lower the side plate over both."
+            if unit == 1 else "Stand the second axle on the block. Swap in a finished one, or fit the key and the side plate.")
+    down = view("Stub axle", [root, key, plate], [], {plate: .22})
+    down[0]["offsets"][key] = [0, .12, 0]
+    manual = [dict(title="Stub axle", goal=goal, slots=[key, plate], view="components", objectives=[start, fit(plate)], diagram_views=down),
+              dict(title="Axle nut", goal="Lay the thrust ring on the plate and spin the axle nut down on it. Drive its five screws, then lock it.",
+                   slots=[ring, nut, *screws, lock, lock_screw], view="components",
+                   objectives=[fit(ring), fit(nut), spin, fit(*screws), fit(lock), fit(lock_screw)],
+                   diagram_views=view("Axle nut", [ring, nut, *screws, lock, lock_screw], [root, key, plate],
+                                      {ring: .06, nut: .13, **{uid: .22 for uid in screws}, lock: .10, lock_screw: .17}))]
+    # From the engine's axes to the block's: the tongue down, the key south.
+    upright = [[0, 0, -1], [-1, 0, 0], [0, 1, 0]]
+    return dict(title="Axle", carry_class="two_hand", crane_when_ready=True, interaction="components", root_slot=root, frame_source=root, work_locations=["station"],
+                only_station="axle_"+str(unit), milestones=dict(ready=mine), station_hold=dict(rotation_degrees=angles(upright), position=vec([0, AXLE_TOP-sources[root]["position"][0], 0])),
+                handling=dict(distance=1.0), slots=slots, manual=manual, axle=dict(plate=plate, ring=ring, nut=nut, screws=screws))
+
+
+def source(reg, uid):
+    """A piece's record: its model's node and its seat in the engine."""
+    s = dict(reg["sources"][uid])
+    if s["model"] == STOCK_MODEL:
+        # Round about its own axis: turned so that where it is aimed at is told in the engine's directions.
+        s.update(quaternion=[0, 0, 0, 1], node=NODES.get(s["seat"], s["node"]))
+        if s["family"] in SQUEEZED:
+            s["insertion_node"] = SQUEEZED[s["family"]]
+    return s
+
+
+def page(reg, unit, name):
+    return next(p for p in reg["order"] if p["sub"] == "thrust" and p["unit"] == unit and p["page"] == name)
+
+
+def plug(reg, sources, parts):
+    """The fuel plug, built on a workbench stand: spring, valve and seal go down its mouth and the seat
+    ring is screwed down on them. Then a fingertip opens the valve (scripts/fuel_plug.gd)."""
+    planned = page(reg, 1, "t3")
+    body, spring, valve, seal, ring = planned["slots"]
+    assert [sources[uid]["family"] for uid in planned["slots"]] == ["BP-215", "BP-217", "BP-216", "OR-038", "BP-218"]
+    slots, before = {}, []
+    # Aimed at in the plug's mouth, on what is seen there of each.
+    aim = {spring: [0, .0145, 0], valve: [0, .018, 0], seal: [.017, .0037, 0], ring: [.020, .0028, 0]}
+    for uid in planned["slots"]:
+        kind = sources[uid]["family"].lower()
+        slots[uid] = dict(accepts=kind, label=parts[kind]["title"], pose_source=uid, requires=before, collision_shapes=[])
+        if uid in aim:
+            # They move against each other: scripts/fuel_plug.gd.
+            slots[uid].update(render="separate", target_offset=aim[uid], sight_depth=.03)
+        before = [uid]
+    # The body's mouth is open: its rim in four pieces, and its stem.
+    slots[body]["collision_shapes"] = [box([-.0195, -.0465, -.0195], [.0195, 0, .0195]),
+                                       *[box([-.0398, .0275, z], [.0398, .0465, z+.012]) for z in (-.0398, .0278)],
+                                       *[box([x, .0275, -.0278], [x+.012, .0465, .0278]) for x in (-.0398, .0278)]]
+    work = lambda command: dict(op="operate", machine="fuel_plug", command=command, completed_by=dict(machine="fuel_plug", owner="@self", turned=command))
+    apart = {uid: [0, up, 0] for uid, up in zip([spring, valve, seal, ring], (.055, .095, .125, .150))}
+    manual = [dict(title=planned["title"], goal="Drop the spring, the valve and the seal into the plug body. Screw the seat ring down on them, then press the valve once.",
+                   slots=[spring, valve, seal, ring], view="components",
+                   objectives=[*[dict(op="fit", slots=[uid]) for uid in (spring, valve, seal, ring)], work("screw"), work("press")],
+                   diagram_views=[dict(title=planned["title"], sources=planned["slots"], context=[], direction=[.5, .8, 1], up=[0, 1, 0], offsets=apart, context_padding=.02)])]
+    return dict(title="Fuel plug", carry_class="hand", interaction="components", root_slot=body, frame_source=body, work_locations=["station"],
+                only_station=PLUG_STAND, milestones=dict(ready=list(planned["slots"])), station_hold=PLUG_HOLD, handling=dict(distance=.7), slots=slots, manual=manual,
+                plug=dict(spring=spring, valve=valve, seal=seal, ring=ring))
+
+
+def frame_solids(family):
+    """The joint flange with its round opening and its two plug holes open, and the air way as the pipe it is."""
+    if family == "BP-201":
+        # The engine's axis lies 60 mm off the piece's middle.
+        z = -.06
+        sides = [box([min(s*a, s*b), -.0125, low], [max(s*a, s*b), .0125, high]) for s in (-1, 1)
+                 for a, b, low, high in ((.275, .69, z-.15, z+.27), (.045, .43, z+.275, .47), (.045, .43, -.47, z-.275), (.275, .43, z-.275, z-.15))]
+        return sides
+    if family == "BP-210":
+        return [dict(type="ring", radius=.284, far=.284, bore=.262, height=.519, position=[0, 0, 0])]
+    return []
+
+
+def engine(reg, sources, parts):
+    """The thrust frame, upside down on the engine cart (scripts/engine_cart.gd): the crane brings the
+    joint flange, and everything else goes on it from above."""
+    planned = page(reg, 1, "t4")
+    flange, ring, plug, *screws, seal, air = planned["slots"]
+    assert [sources[uid]["family"] for uid in planned["slots"]] == ["BP-201", "R-80", "BP-222", "H-06016", "H-06016", "OR-552", "BP-210"]
+    frame = sources[flange]["position"]
+    body = page(reg, 1, "t3")["slots"][0]
+    here = lambda at: vec(a-b for a, b in zip(at, frame))
+    socket = here(sources[body]["position"])
+    slots = {"plug": dict(requires=[flange], assembly="booster_fuel_plug", milestone="ready", label="Fuel plug", snap_position=socket,
+                          snap_rotation_degrees=[0, 0, 0], target=vec([socket[0], socket[1]-.010, socket[2]]))}
+    before = {flange: [], ring: ["plug"], plug: [flange], **{uid: [plug] for uid in screws}, seal: [flange], air: [seal]}
+    # Aimed at on the metal and the rubber themselves: both are open rings.
+    aim = {ring: [.0395, .001, 0], seal: [.194, .001, .194]}
+    for uid in planned["slots"]:
+        kind = sources[uid]["family"].lower()
+        slots[uid] = dict(accepts=kind, label=SHARED.get(kind) or parts[kind]["title"], pose_source=uid, requires=before[uid])
+        if kind not in SHARED:
+            slots[uid]["collision_shapes"] = frame_solids(sources[uid]["family"])
+        if uid in aim:
+            slots[uid].update(target_offset=aim[uid], sight_depth=.03)
+    slots[ring]["render"] = "separate"            # springs open in its groove
+    task, name = "flange_1", "booster_engine_1"
+    done = dict(machine="service_crane", task=task, phase="released")
+    ride = lambda command, **more: dict(op="operate", machine="service_crane", command="ride_"+command, task=task, completed_by=done, **more)
+    clear = dict(op="operate", machine="engine_head", command="clear", task=task, completed_by=dict(machine="engine_head", owner="@self", turned="clear"))
+    fit = lambda *uids: dict(op="fit", slots=list(uids))
+    # Drawn as it stands, upside down.
+    def view(title, shown, context, up):
+        return [dict(title=title, sources=shown, context=context, direction=[.6, -1, -.7], up=[0, -1, 0],
+                     offsets={uid: [0, -by, 0] for uid, by in up.items()}, context_padding=.04)]
+    inside = page(reg, 1, "t3")["slots"]
+    joint = ["plug", ring, plug, *screws]
+    manual = [dict(title=planned["title"], goal="Take the crane and lay the joint flange on the engine cart.", slots=[], view="components",
+                   objectives=[ride(command) for command in ("call", "pickup", "engage", "carry")]
+                              + [ride("land", requires_state=dict(machine="service_crane", task=task, phase="arrived")), ride("release"), clear],
+                   machine_scope=dict(service_crane=dict(task=task)), completed_by=dict(all=[done, clear["completed_by"]]),
+                   diagram_views=view(planned["title"], [flange], [], {})),
+              dict(title="Joint plugs", goal="Set the fuel plug in the small hole and snap the spring ring in over it. Fit the power plug and drive both screws.",
+                   slots=joint, view="components", objectives=[dict(op="seat", slot="plug"), fit(ring), fit(plug), fit(*screws)],
+                   diagram_views=view("Joint plugs", inside+joint[1:], [flange], {**{uid: .16 for uid in inside}, ring: .28, plug: .16, **{uid: .26 for uid in screws}})),
+              dict(title="Air way", goal="Lay the round seal in its groove and stand the air way on it.", slots=[seal, air], view="components",
+                   objectives=[fit(seal), fit(air)], diagram_views=view("Air way", [seal, air], [flange, *inside, *joint[1:]], {seal: .10, air: .26}))]
+    home, turned = engine_stands.on_rack(flange, frame)
+    parent = dict(id=name, definition=name, label="Thrust frame", base=flange, location="support:plate_rack_1", home=home, home_rotation_degrees=turned)
+    ready = [flange, *joint, seal, air]
+    return parent, dict(title="Thrust frame", carry_class="equipment", interaction="components", root_slot=flange, frame_source=flange, render_groups=True,
+                        milestones=dict(joined=[flange, *joint], ready=ready), slots=slots, manual=manual, engine=dict(ring=ring))
+
+
+def generate():
+    reg = json.loads((OUT/"rest/booster-rest.json").read_text())
+    files, models, sources, parts, items = {}, {}, {}, {}, []
+    keep = defaultdict(dict)
+    pages = [page(reg, 1, name) for name in ("t1", "t2", "t3", "t4")]
+    for uid in (uid for p in pages for uid in p["slots"]):
+        s = sources[uid] = source(reg, uid)
+        keep[s["model"]][s["node"]] = s["node"]
+        kind = s["family"].lower()
+        items.append(dict(instance_id=uid, source_id=uid, part_id=s["family"], kind=kind, location="bin"))
+        if "insertion_node" in s:
+            keep[s["model"]][s["insertion_node"]] = s["insertion_node"]
+            sources[uid+"__insertion"] = dict(s, node=s["insertion_node"])
+        if kind in SHARED:
+            continue
+        parts[kind] = reg["parts"][kind]
+    for uid in list(sources):
+        shaped = axle_solids(sources[uid]["family"], sources[uid]["position"])
+        if shaped and sources[uid]["position"][0] > 0:
+            parts[sources[uid]["family"].lower()]["collision_shapes"] = shaped
+        shaped = frame_solids(sources[uid]["family"])
+        if shaped:
+            parts[sources[uid]["family"].lower()]["collision_shapes"] = shaped
+    parent, frame = engine(reg, sources, parts)
+    assemblies = dict(booster_fuel_plug=plug(reg, sources, parts))
+    builds = []
+    for unit in (1, 2):
+        name = "booster_axle_"+str(unit)
+        assemblies[name] = axle(reg, sources, parts, unit)
+        builds.append(dict(id=name, definition=name, label="Axle", base=pages[0]["slots"][unit-1], home=[0, 0, 0], home_rotation_degrees=[0, 0, 0],
+                           home_shelf=True, home_aside=round(.35*(2*unit-3), 2)))
+    builds += [dict(id="booster_fuel_plug_1", definition="booster_fuel_plug", label="Fuel plug", base=pages[2]["slots"][0],
+                   home=[0, 0, 0], home_rotation_degrees=[0, 0, 0], home_shelf=True, home_forward=0)]
+    assemblies[parent["id"]] = frame
+    for key, wanted in keep.items():
+        path = ROOT/reg["models"][key]
+        if key not in ("chest_hardware", "engine_hardware"):
+            path = OUT/(("thrust_fasteners" if key == "boosters" else key.replace("boosters_", "thrust_").replace("thrust_thrust_", "thrust_"))+".glb")
+            files[path] = refinish(subset(ROOT/reg["models"][key], wanted, stand=True), BRIGHT)
+        models[key] = "res://"+path.relative_to(HERE.parent).as_posix()
+    doc = dict(version=1, about="Generated by tools/author_thrust.py", parts=parts, models=models, sources=sources,
+               items=items, supports={}, assemblies=assemblies, builds=builds, parents=[parent])
+    engine_crane.register(doc)
+    files[OUT/"thrust.json"] = text(doc).encode()
+    steps = dict(booster_axles=[["booster_axle_1", 0], ["booster_axle_1", 1], ["booster_axle_2", 0], ["booster_axle_2", 1], ["booster_fuel_plug_1", 0]],
+                 booster_frame=[[parent["id"], i] for i in range(len(frame["manual"]))])
+    path = ASSETS/"manual-chapters.json"
+    chapters, after = path.read_text(), AFTER
+    for name, title in CHAPTERS:
+        chapters, after = chapter(chapters, name, title, after, steps[name]), name
+    files[path] = chapters.encode()
+    return files
+
+
+def chapter(chapters, name, title, after, steps):
+    """One chapter of these, right after another."""
+    lines = chapters.splitlines()
+    at = next((i for i, l in enumerate(lines) if l.startswith(f'    {{"id": "{name}"')), None)
+    if at is not None:
+        del lines[at:at+2]
+    at = 2+next(i for i, l in enumerate(lines) if l.startswith(f'    {{"id": "{after}"'))
+    lines[at] = re.sub(r'"after": \["\w+"\]', f'"after": ["{name}"]', lines[at])
+    lines[at:at] = [f'    {{"id": "{name}", "title": "{title}", "after": ["{after}"],', '     "steps": '+json.dumps(steps)+'},']
+    json.loads("\n".join(lines))
+    return "\n".join(lines)+"\n"
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    for path, data in generate().items():
+        if args.check:
+            assert path.exists() and path.read_bytes() == data, path
+        else:
+            path.write_bytes(data)
+    print("THRUST", "OK" if args.check else "written")

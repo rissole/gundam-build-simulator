@@ -1,5 +1,5 @@
 page,title,control,where,part_no,name,count,size_mm,material,job,joint,held_until_then_by,tool,carry,ready_made_because
-t1,Stub axles,lower over the taper,bench,BP-203,Stub axle,2,415x300x300,forged titanium,The whole engine hangs and pushes on these two; its flat tongue is what the swivel drive turns,Its cone is pulled into the side plate by the axle nut,Stands on its tongue on the bench,hand,crane,
+t1,Stub axles,lower over the taper,bench,BP-203,Stub axle,2,415x300x300,forged titanium,The whole engine hangs and pushes on these two; its flat tongue is what the swivel drive turns,Its cone is pulled into the side plate by the axle nut,Stands on its tongue on the bench,hand,two-hand,
 t1,Stub axles,lower over the taper,bench,BP-204,Axle key,2,59x32x24,hardened steel,Keeps the tongue upright: axle and plate can only go together one way,Trapped in its slot in axle and plate,Lies in its slot,hand,pocket,
 t1,Stub axles,lower over the taper,bench,BP-202,Side plate,2,505x500x169,forged titanium,"Carries an axle and ties flange, beams and base plate together",The cone of its axle; screws and slots to the rest,Sits on the cone,hand,two-hand,
 t2,Axle nuts,"spin on, then torque",bench,BP-205,Thrust ring,2,296x296x8,hardened steel,A hard face for the small screws to push on,Trapped under the axle nut,Lies on the side plate,hand,hand,

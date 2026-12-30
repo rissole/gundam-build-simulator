@@ -350,12 +350,15 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 				if not m.stored():return "The build missed its shelf"
 			m.work(owner,command)
 			return ""
-		"chamber_frames":
+		"chamber_frames","engine_head":
 			if command in ["away","clear"]:return await _held(stages._equipment("service_crane"),KEY_SPACE,func():return m.manual_proves({"owner":owner,"turned":command}))
 			return await _turned_over(m)
 		"chamber_valve":
 			m.turn(owner,1.0)
 			m.physics(0.0)
+			return ""
+		"fuel_plug","axle_nut":
+			m.work(owner,command)
 			return ""
 		"chamber_build":
 			m.turn(owner,1.0)
