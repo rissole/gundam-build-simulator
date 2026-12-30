@@ -63,6 +63,18 @@
     {"cues": ["motor260.12"], "title": "Nose and seals", "goal": "Press in the seals and tighten the nose screws.", "figure": false},
     {"cues": ["motor260.13"], "title": "Rod eye", "goal": "Wind in the rod eye, drive the pin and turn the ball.", "figure": false},
     {"cues": ["seat260"], "title": "260° motor", "goal": "Hang the fixed eye. Pull the rings and pin, swing the rod eye in and refit the hardware.", "figure": false}
+  ]}, "arm_ring": {"title": "Roll ring", "pages": [
+    {"cues": ["pad"], "title": "Split pad", "goal": "Push the split pad cart to the mast.", "figure": false},
+    {"cues": ["ring.1"], "title": "Hollow post", "goal": "Raise the hollow post and tighten eight screws from below.", "figure": false},
+    {"cues": ["ring.2"], "title": "Stop block", "goal": "Seat the stop block and tighten both screws.", "figure": false},
+    {"cues": ["ring.3"], "title": "Centre pin", "goal": "Drop the pin and spring into the block. Wind in the plug and thumb peg.", "figure": false},
+    {"cues": ["ring.4"], "title": "Pin block", "goal": "Fit the pin block and tighten both screws. Lift the peg and turn right.", "figure": false},
+    {"cues": ["ring.5"], "title": "Top thrust ring", "goal": "Slide the bronze ring up the post.", "figure": false},
+    {"cues": ["ring.6"], "title": "Roll gear", "goal": "Lift the gear onto the outer supports.", "figure": false},
+    {"cues": ["ring.7"], "title": "Turning plate", "goal": "Raise the turning plate and press in the bush.", "figure": false},
+    {"cues": ["ring.8"], "title": "Rim screws", "goal": "Tighten eight screws through the plate.", "figure": false},
+    {"cues": ["ring.9"], "title": "Lower collar", "goal": "Slide on the thrust ring and secure the collar with eight screws.", "figure": false},
+    {"cues": ["clearPad"], "title": "Withdraw the pad", "goal": "Pull the cart back to the bay.", "figure": false}
   ]}, "arm_mast": {"title": "Arm mast", "pages": [
     {"cues": ["dock"], "title": "Upper bone", "goal": "Push the loaded cart to the mast.", "figure": false},
     {"cues": ["jaws"], "title": "Shoulder ball", "goal": "Pull the jaw handle down to lock the ball.", "figure": false},

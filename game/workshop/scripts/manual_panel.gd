@@ -117,7 +117,7 @@ func build(root: Control) -> void:
 	column.add_child(footer)
 
 func manual_name(id: String) -> String:
-	if id=="arm_mast":return "Arm bone" if game.manual_progress.standalone().build!=null else "Arm mast"
+	if id=="arm_mast":return "Roll ring" if game.manual_progress.standalone().ring!=null else "Arm bone" if game.manual_progress.standalone().build!=null else "Arm mast"
 	return "FA-01 · Foot" if id == "foot" else game.build_label(id)
 
 func manual_title() -> String:

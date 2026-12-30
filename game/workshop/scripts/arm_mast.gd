@@ -4,6 +4,16 @@ const Bone = preload("res://scripts/arm_bone.gd")
 var build: Node
 const Motor = preload("res://scripts/shoulder_motor.gd")
 var motor: Node
+const Ring = preload("res://scripts/arm_ring.gd")
+var ring: Node
+
+func start_ring() -> void:
+	var state := HOME.duplicate()
+	state.merge({"height":3.0,"closed":true,"phase":1.0,"swap":2,
+		"bone":{"count":Bone.LIMIT,"turn":4,"held":false,"stroke":0},
+		"motor":{"count":Motor.LIMIT,"held":false,"stroke":0,"trial":false,"run":Motor.CYCLE,"powered":false,"copy":2,"step":8},
+		"ring":Ring.HOME},true)
+	apply(state)
 
 func start_motor(data: Dictionary = Motor.HOME) -> void:
 	if motor==null:
@@ -102,6 +112,7 @@ func _stow() -> void:
 func controls() -> Array[Dictionary]:
 	var entries := kit.controls()
 	for entry in entries:entry.outline = true
+	if ring!=null:return ring.controls()
 	if build!=null:
 		if height==3 and rate==0:
 			if swap==2:return [] if motor==null else motor.controls()
@@ -122,6 +133,7 @@ func controls() -> Array[Dictionary]:
 func action_error(action: String) -> String:
 	if game.paused:return Refusal.PAUSED
 	if action=="swap:motor":return game.hands.error() if motor!=null and motor.offer() else "Fit the block"
+	if action=="ring":return game.hands.error(equipment_id) if ring!=null else "At stop"
 	if action=="motor":return game.hands.error(equipment_id) if motor!=null and not motor.done() else "At stop"
 	if action=="bone":return game.hands.error(equipment_id) if build!=null and build.building() else "At stop"
 	if action=="insert":
@@ -143,6 +155,7 @@ func request(action: String) -> String:
 	var error := action_error(action)
 	if not error.is_empty():return error
 	if action=="swap:motor":motor.swap();return ""
+	if action=="ring":ring.take();return ""
 	if action=="motor":motor.take();return ""
 	if action=="bone":build.take();return ""
 	if action=="insert":guide.use();return ""
@@ -150,11 +163,15 @@ func request(action: String) -> String:
 	return kit.press(action.trim_prefix("kit:")) if action in ["kit:up","kit:down"] else ""
 
 func hand_payload() -> String:
+	if ring!=null and ring.held:return ring.current().name
 	if motor!=null and motor.held:return "Shoulder motor" if motor.hanging() else motor.current().name
 	if build!=null and build.held:return build.current().name
 	return guide.NAMES[swap] if guide.held else ""
 
 func drop() -> Dictionary:
+	if ring!=null and ring.held:
+		ring.drop()
+		return {"handled":true,"error":""}
 	if motor!=null and motor.held:
 		motor.drop()
 		return {"handled":true,"error":""}
@@ -245,7 +262,8 @@ func physics(delta: float) -> void:
 		cart.physics(delta)
 		if trip.active():trip.physics(delta)
 		if build!=null and build.building():build.follow()
-		if motor!=null:motor.physics(delta)
+		if ring!=null:ring.physics(delta)
+		elif motor!=null:motor.physics(delta)
 		guide.follow()
 		guide.refresh(delta)
 	var next := height
@@ -300,6 +318,7 @@ func capture() -> Dictionary:
 		"roll":roundf(cart.roll*1e6)/1e6,"steer":roundf(cart.steer*1e6)/1e6,"swap":swap,"empty":empty,
 		"trip":trip.capture()}
 	if build!=null:result.bone = build.capture()
+	if ring!=null:result.ring = ring.capture()
 	if motor!=null:result.motor = motor.capture()
 	return result
 
@@ -318,6 +337,7 @@ static func valid(state: Variant) -> bool:
 	if state.travel<0 or state.travel>Cart.END or state.swap!=floor(state.swap) or state.swap<0 or state.swap>5:return false
 	if state.has("bone") and not Bone.valid(state):return false
 	if state.has("motor") and (not state.has("bone") or state.swap!=2 or not Motor.valid(state.motor)):return false
+	if state.has("ring"):return Ring.valid(state)
 	if state.swap==5:
 		return not state.empty and state.closed and state.phase==1 and Trip.valid(state,Cart.END)
 	if state.trip!=Trip.HOME:return false
@@ -328,6 +348,9 @@ static func valid(state: Variant) -> bool:
 
 func apply(state: Dictionary) -> void:
 	if cart.grip!=0 or trip.held!="" or kit.held_id()!="":game.desktop_input.release_control()
+	if ring!=null and not state.has("ring"):
+		ring.free()
+		ring = null
 	if motor!=null and (not state.has("bone") or state.swap!=2):
 		for stay in motor.hang.stays:stay.free()
 		motor.free()
@@ -358,4 +381,10 @@ func apply(state: Dictionary) -> void:
 	if state.has("bone"):
 		start_bone(state.bone)
 		if swap==2:start_motor(state.get("motor",Motor.HOME))
+	if state.has("ring"):
+		if ring==null:
+			ring = Ring.new()
+			add_child(ring)
+			ring.setup(self)
+		ring.restore(state.ring)
 	for id in kit.specs:kit._pose_rest(id,true)

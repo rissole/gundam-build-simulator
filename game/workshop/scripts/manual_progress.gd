@@ -56,7 +56,7 @@ func standalone() -> Node:
 	return registry.get_equipment("arm_mast") if registry!=null else null
 
 func _machine_chapter(machine: Node) -> Dictionary:
-	var book: Dictionary = _data.standalone["arm_bone" if machine.build!=null else machine.equipment_id]
+	var book: Dictionary = _data.standalone["arm_ring" if machine.ring!=null else "arm_bone" if machine.build!=null else machine.equipment_id]
 	var steps := []
 	for page in book.pages:
 		steps.append({"owner":machine.equipment_id,"authored":machine.equipment_id,

@@ -6540,3 +6540,29 @@ Load **Arm bone** (`./play.command -- --stage=arm_bone`), chapter **Arm bone**. 
 | STEP 49 OF 63 · 180° motor | Hang the fixed eye. Pull the rings and pin, swing the rod eye in and refit the hardware. | Can you see the middle lug from the floor? |
 | STEP 50 OF 63 · Bearing block | Fit the block. Swap the bare block for a finished motor or press in the bearings. | Is the choice to swap still clear at the last block? |
 | STEP 63 OF 63 · 260° motor | Hang the fixed eye. Pull the rings and pin, swing the rod eye in and refit the hardware. | Does the low step give a clear view of the rear eye? |
+
+## AL3 · Roll ring
+
+Load **Roll ring** (`./play.command -- --stage=arm_ring`). Chapter **Roll ring**.
+The stage starts at the cart bar. Player feedback remains open.
+
+- [ ] STEP 1 OF 11 · Split pad. Can you tell where to push the split pad cart?
+- [ ] STEP 5 OF 11 · Pin block. Is the change from lifting to turning the peg clear?
+- [ ] STEP 10 OF 11 · Lower collar. Can you find all eight recessed screws from below?
+- [ ] STEP 11 OF 11 · Withdraw the pad. Does the wheel look supported as the pad leaves?
+
+New picker title and chapter **Roll ring**. New goals and page titles follow.
+
+- **Split pad** Push the split pad cart to the mast.
+- **Hollow post** Raise the hollow post and tighten eight screws from below.
+- **Stop block** Seat the stop block and tighten both screws.
+- **Centre pin** Drop the pin and spring into the block. Wind in the plug and thumb peg.
+- **Pin block** Fit the pin block and tighten both screws. Lift the peg and turn right.
+- **Top thrust ring** Slide the bronze ring up the post.
+- **Roll gear** Lift the gear onto the outer supports.
+- **Turning plate** Raise the turning plate and press in the bush.
+- **Rim screws** Tighten eight screws through the plate.
+- **Lower collar** Slide on the thrust ring and secure the collar with eight screws.
+- **Withdraw the pad** Pull the cart back to the bay.
+
+New prompts use part names and Take, Raise, Seat, Drop, Wind, Lift, Turn, Slide, Press and Tighten. The cart reuses Push and Pull.
