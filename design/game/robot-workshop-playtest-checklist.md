@@ -788,6 +788,22 @@ Review changes
 - Send it down · “Lower the lift: the floor over your head becomes the one you stand on.” → “Lower the chest floor into the pit.”
 - New prompts include “Step clear of the chest base.”, “Look for the part on its shelf.”, “Load the part on the parts trolley.”, “Unhook the ….”, “Unhook the … first.” and “Pump the … clear, or unhook it.” (previously “Pump the … off the floor, or unhook it.”)
 
+## Core dock cage — 2026-12-31
+
+**Load** "Core dock cage" (`./play.command -- --stage=chest_dock_cage`). Player feedback is open.
+
+- [ ] **Go to** CORE DOCK CAGE · STEP 1 OF 9, "Shoes" as soon as the stage loads. **Judge** Can you find the lift pendant from the starting position?
+- [ ] **Go to** CORE DOCK CAGE · STEP 2 OF 9, "Cradles". **Judge** Can you see both cradle feet enter the ears from the rider deck?
+- [ ] **Go to** CORE DOCK CAGE · STEP 3 OF 9, "Bows". **Judge** Can you judge where to park the trolley to slide each bow in?
+- [ ] **Go to** CORE DOCK CAGE · STEP 4 OF 9, "Tie rods". **Judge** Does pushing the rod feel like threading both hoops?
+- [ ] **Go to** CORE DOCK CAGE · STEP 5 OF 9, "Short tubes". **Judge** Can you distinguish the short sleeves from the long tubes on the shelf?
+- [ ] **Go to** CORE DOCK CAGE · STEP 6 OF 9, "Rear ring". **Judge** Can you see which lap takes the next screw?
+- [ ] **Go to** CORE DOCK CAGE · STEP 7 OF 9, "Bosses". **Judge** Is the front of the ring clear when you take a boss?
+- [ ] **Go to** CORE DOCK CAGE · STEP 8 OF 9, "Bumpers and seal". **Judge** Can you follow the seal groove past the bumpers?
+- [ ] **Go to** CORE DOCK CAGE · STEP 9 OF 9, "Hang the ring". **Judge** Can you see and feel the ring pull tight before you release the magnets?
+
+New stage text includes “Core dock cage” and “Raise the chest, close the hoops and hang the rear ring on four rods.” The nine new page titles and instructions are in `tools/chest_cage.py`. New drawer names follow the parts list. New controls and refusals include “Drive”, “Slide on”, “Push through”, “Press in”, “Wait for the fork”, “Drive the pins”, “Finish the rear ring” and “Tighten the nuts”.
+
 ## Core dock cables — 2026-12-31
 
 **Load** "Core dock cables" (`./play.command -- --stage=chest_dock_cables`). These eight questions still need player feedback.
