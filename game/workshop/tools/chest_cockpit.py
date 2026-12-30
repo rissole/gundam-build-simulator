@@ -101,4 +101,6 @@ def build(chest, chapters, builds, used):
                                 objectives=bare(actions), diagram_views=[view]))
 
     page("drive_1", "Drive housing", "Set the housing on E. Press the bearings, spacers and seal into the three bores.", side(1, "w1"))
+    page("drive_1", "Gear train", "Slide the layshaft through the big gear and mesh the motor pinion.", side(1, "w2"),
+         ("mesh", "CH-409", "Turn the pinion"))
     return definitions
