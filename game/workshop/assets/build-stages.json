@@ -311,6 +311,13 @@
       "you_do": "Crane the first chamber onto its pump and close the barrel round them."
     },
     {
+      "id": "booster_covers",
+      "title": "Booster engine covers",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Plug in the outside leads, put on the armour ring and close both windows."
+    },
+    {
       "id": "backpack",
       "title": "Backpack delivery",
       "group": "torso",

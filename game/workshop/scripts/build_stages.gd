@@ -236,8 +236,8 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,model.support_occupant("bulky_fixture").is_empty(),"Clear the heavy module rig.")
 			_location(errors,"core","support:core_store")
 			_need(errors,model.milestone("power_core","ready"),"Finish the core shell's end rims.")
-		"booster_bands","booster_pumps","booster_rings","booster_chambers","booster_injectors","booster_casing","booster_pipes","booster_valve","booster_turnover","booster_chamber_second","booster_axles","booster_frame","booster_beams","booster_base","booster_engine_pump","booster_engine_chamber","backpack":
-			var both: bool=stage in ["booster_axles","booster_frame","booster_beams","booster_base","booster_engine_pump","booster_engine_chamber","backpack"]
+		"booster_bands","booster_pumps","booster_rings","booster_chambers","booster_injectors","booster_casing","booster_pipes","booster_valve","booster_turnover","booster_chamber_second","booster_axles","booster_frame","booster_beams","booster_base","booster_engine_pump","booster_engine_chamber","booster_covers","backpack":
+			var both: bool=stage in ["booster_axles","booster_frame","booster_beams","booster_base","booster_engine_pump","booster_engine_chamber","booster_covers","backpack"]
 			var on_bed: bool=CHAMBER_BUILT.has(stage) or both
 			for id in BOOSTER_CHAMBERS:
 				var built: String="ready" if both else CHAMBER_BUILT.get(stage,"") if id==BOOSTER_CHAMBERS[0] else ""
@@ -252,7 +252,7 @@ func stage_errors(stage: String) -> Array[String]:
 				else:_location(errors,id,"loose")
 			for id in ["booster_pump_1","booster_pump_2"]:
 				if on_bed or stage=="booster_rings":
-					if not stage in ["booster_engine_chamber","backpack"] or id!="booster_pump_1":_location(errors,id,"station:"+game.runtime.definition(id).only_station)
+					if not stage in ["booster_engine_chamber","booster_covers","backpack"] or id!="booster_pump_1":_location(errors,id,"station:"+game.runtime.definition(id).only_station)
 					_need(errors,model.milestone(id,"ready"),"Finish the pump on Workbench 3.")
 				else:_location(errors,id,"loose")
 			for id in ["booster_band_1","booster_band_2"]:
@@ -266,9 +266,10 @@ func stage_errors(stage: String) -> Array[String]:
 			for id in BOOSTER_PLUGS:
 				if stage!="booster_axles" and both:_need(errors,model.milestone(id,"ready") and _equipment("fuel_plug").finished(id),"Finish the fuel plug on Workbench 4.")
 				else:_location(errors,id,"loose")
-			if stage in ["booster_engine_chamber","backpack"]:
+			if stage in ["booster_engine_chamber","booster_covers","backpack"]:
 				_need(errors,model.milestone(BOOSTER_ENGINE,"loomed"),"Finish the thrust frame on the engine cart.")
-				if stage=="backpack":_need(errors,model.milestone(BOOSTER_ENGINE,"bolted"),"Screw the first chamber onto the barrel.")
+				if stage!="booster_engine_chamber":_need(errors,model.milestone(BOOSTER_ENGINE,"bolted"),"Screw the first chamber onto the barrel.")
+				if stage=="backpack":_need(errors,model.milestone(BOOSTER_ENGINE,"ready"),"Finish the covers on the first engine.")
 			elif stage=="booster_beams":_need(errors,model.milestone(BOOSTER_ENGINE,"axled_2"),"Screw both axles onto the joint flange.")
 			elif stage=="booster_base":_need(errors,model.milestone(BOOSTER_ENGINE,"rear"),"Finish the rear socket on the thrust frame.")
 			elif stage=="booster_engine_pump":_need(errors,model.milestone(BOOSTER_ENGINE,"bracketed"),"Finish the pump brackets on the thrust frame.")
@@ -359,6 +360,7 @@ func complete(stage: String) -> String:
 		"booster_base":return _booster_base()
 		"booster_engine_pump":return _booster_engine_pump()
 		"booster_engine_chamber":return _booster_engine_chamber()
+		"booster_covers":return _booster_covers()
 		"backpack":return _backpack()
 		"left_arm":return _arm("left")
 		"right_arm":return _arm("right")
@@ -923,6 +925,12 @@ func _booster_engine_chamber() -> String:
 	if error.is_empty():error = _park()
 	if not error.is_empty():return error
 	return "" if game.model.milestone(BOOSTER_ENGINE,"bolted") else "Screw the first chamber onto the barrel."
+
+## The outside leads, the armour ring, and both windows closed after the turbine's last spin.
+func _booster_covers() -> String:
+	var error := fill_whole(BOOSTER_ENGINE)
+	if not error.is_empty():return error
+	return "" if game.model.milestone(BOOSTER_ENGINE,"ready") else "Finish the covers on the first engine."
 
 func _booster_hung() -> String:
 	var error := _booster_served()

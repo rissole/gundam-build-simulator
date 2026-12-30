@@ -12,7 +12,7 @@ const BASES = {"pelvis_flight": "pelvis", "pelvis_seated": "pelvis",
 	"left_knee_axle": "left_leg_build", "right_knee_axle": "right_leg_build",
 	"left_leg_hung": "left_leg_dock", "left_leg_plated": "left_leg_dock", "left_leg_lugged": "left_leg_build",
 	"booster_over": "booster_turnover", "booster_valved": "booster_chamber_second",
-	"booster_flange": "booster_frame", "booster_piped": "booster_frame", "booster_beamed": "booster_beams", "booster_sealed": "booster_base", "booster_based": "booster_base", "booster_served": "booster_engine_chamber", "booster_hung": "booster_engine_chamber", "booster_landed": "booster_engine_chamber", "booster_met": "booster_engine_chamber"}
+	"booster_flange": "booster_frame", "booster_piped": "booster_frame", "booster_beamed": "booster_beams", "booster_sealed": "booster_base", "booster_based": "booster_base", "booster_served": "booster_engine_chamber", "booster_hung": "booster_engine_chamber", "booster_landed": "booster_engine_chamber", "booster_met": "booster_engine_chamber", "booster_armoured": "booster_covers"}
 
 static func is_recipe(name: String) -> bool:return BASES.has(name)
 static func base(name: String) -> String:return BASES.get(name,name)
@@ -36,7 +36,7 @@ static func make(game: Node, name: String) -> String:
 		"booster_hung":return Stages.new(game)._booster_hung()
 		"booster_landed","booster_met":return _booster_on_pump(game,name)
 		"booster_piped":return _booster_flange(game,"piped")
-		"booster_beamed","booster_sealed":return Stages.new(game).fill_whole("booster_engine_1",game.runtime.definition("booster_engine_1").milestones[name.trim_prefix("booster_")])
+		"booster_beamed","booster_sealed","booster_armoured":return Stages.new(game).fill_whole("booster_engine_1",game.runtime.definition("booster_engine_1").milestones[name.trim_prefix("booster_")])
 	return ""
 
 ## Why a restored workshop is not in the named state (empty when it is).
@@ -75,7 +75,7 @@ static func errors(game: Node, name: String) -> Array[String]:
 		"booster_valved":
 			if not game.model.milestone("booster_chamber_2","valved") or game.model.assemblies.booster_chamber_2.location!="support:chamber_bed_2":
 				problems.append("The second chamber should be built up to its valve on its flare.")
-		"booster_piped","booster_beamed","booster_sealed","booster_based":
+		"booster_piped","booster_beamed","booster_sealed","booster_based","booster_armoured":
 			if not game.model.milestone("booster_engine_1",name.trim_prefix("booster_")) or game.model.milestone("booster_engine_1","ready"):
 				problems.append("The thrust frame should be built up to its air way, its beams or the base plate's seal.")
 		"booster_served":

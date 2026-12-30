@@ -143,7 +143,15 @@ Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645
 - The barrel halves stand on their rims in the beam rack (`engine_stands.py BAYS`) and are pushed in 0.30 m. The seam pins slide down 0.42 m.
 - Saves `booster_hung`, `booster_landed`, `booster_met`; tests `joined_ride_test`, `flange_screws_test`, `barrel_test`, cue cases `cue_booster_engine_chamber_1` and `_2`.
 - **Open:** OR-080 overlaps BP-130 and BP-185 by 1.3 mm in the models (both port faces lie flat on each other).
-- **Next:** t16, the outside leads.
+
+## The first engine's covers: t16 to t18
+
+- Stage and chapter "Booster engine covers" (`booster_covers`), three pages: Outside leads, Armour ring, Last spin and covers. The engine's `ready` is with these.
+- Moves in `engine_frame.gd`: the leads hang 30 mm over their sockets and are plugged in (`grips`: each has its own place to hold), the ring's dowels are tapped, the studs are turned a quarter (`outs`: each its own way).
+- **The last spin** is `pump_drive.gd`'s: `last`, once the pump is in the engine and the armour ring is on, through the window nearest to the player.
+- Aisle 8: the arcs and window covers in a new bay on the east side behind the air way's; the small pieces in drawers left open in the first three cabinets.
+- Save `booster_armoured`; tests `engine_leads_test`, `engine_covers_test`, cue case `cue_booster_covers`.
+- **Next:** the second engine.
 
 ## Slice three: pages c5 and c6 of both chambers
 

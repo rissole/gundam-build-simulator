@@ -3813,6 +3813,8 @@
   {"id": "pump-meets", "title": "The chamber on the crane over the pump, its flange screws to be wound in", "stage": "booster_engine_chamber", "page": "Pump meets chamber", "row": 8, "feet": [-2.1, 0, 19.3], "look": [-0.65, 1.5, 18.5], "hud": "play"},
   {"id": "barrel-half", "title": "The first barrel half's place beside the pump", "stage": "booster_engine_chamber", "page": "Barrel", "row": 0, "feet": [0.7, 0, 20.0], "look": [-0.6, 1.3, 18.5], "hud": "play"},
   {"id": "barrel-closed", "title": "The closed barrel under the chamber, the big screws' washers next", "stage": "booster_engine_chamber", "page": "Twelve big screws", "row": 0, "feet": [0.9, 0, 19.9], "look": [-0.6, 1.4, 18.5], "hud": "play"},
+  {"id": "engine-leads", "title": "The socket blocks' places on the closed barrel", "stage": "booster_covers", "page": "Outside leads", "row": 0, "feet": [-0.65, 0, 20.2], "look": [-0.65, 1.5, 18.6], "hud": "play"},
+  {"id": "engine-turbine", "title": "The turbine in the barrel's window, the armour ring on", "stage": "booster_covers", "page": "Last spin and covers", "row": 0, "feet": [0.4, 0, 19.9], "look": [-0.6, 1.45, 18.55], "hud": "play"},
   {
    "id": "flare-done",
    "title": "Both finished flares from the north end",

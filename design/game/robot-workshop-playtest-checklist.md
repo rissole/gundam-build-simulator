@@ -286,6 +286,16 @@ Load **Booster chamber mounting** (`./play.command -- --stage=booster_engine_cha
 
 New names: “Shoes” (the bar on the crane's platform), “Flange screw”, “Clip nut”, “Actuator lead”. “Barrel half”, “Seam pin”, “Gas seal”, “beam rack”. New prompts: “Screw in” at a flange screw, “Push in” at a barrel half. New refusals: “Push the shoes in”, “Pull the shoes out”, “Finish the wiring loom”, “Wind the flange screws in”, “Push the barrel half in”, “Slide the seam pins down”; at the magnets while the barrel is open: “Fasten the booster chamber”.
 
+Load **Booster engine covers** (`./play.command -- --stage=booster_covers`). The chapter **Booster engine covers** opens at STEP 1 OF 3; the first engine stands on its cart, the barrel closed, the crane gone. Stage text (new): “Plug in the outside leads, put on the armour ring and close both windows.”
+
+| Go to | New goal | Judge |
+|---|---|---|
+| ☐ STEP 1 OF 3 · Outside leads | (new) Screw a socket block on both sides of the barrel. Hang two igniter leads and the sensor lead over them and plug each one in. | Is it clear which end of a lead goes down into the socket? |
+| ☐ STEP 2 OF 3 · Armour ring | (new) Turn four armour posts into the barrel. Hang an arc on each, screw it on and tap a dowel through where two arcs meet. | Four posts, arcs, screws and dowels round the engine: a good round, or too much walking? |
+| ☐ STEP 3 OF 3 · Last spin and covers | (new) Spin the turbine once through a window. Then close both windows: seal, cover, and four studs a quarter turn each. | Do you find the turbine in the window, and is the last spin worth its place? |
+
+New names: “Socket block”, “Lead”, “Sensor lead”, “Armour post”, “Armour arc”, “Window seal”, “Window cover”, “Quarter-turn stud”, “Turbine”. New prompts: “Plug in”, “Turn”. New refusals: “Plug the leads in”, “Spin the turbine”.
+
 New names: “Wire clip”, “Lower loom”, “Speed lead”. New prompt: “Press in” at each clip; refused until all five are in: “Press the loom into its clips”.
 
 New names: “Air swirler”, “Swirler outer ring”, “Swirler inner ring”, “Swirler vane”, “Injector plate”, “Injector”, “Injector cover”, “Igniter”, “Air casing”, “Clamp band half”, “Crossover pipe”, “Round seal Ø37”, “Fuel elbow”, “Hot-gas elbow”, “Igniter lead”, “Mounting ring”, “Guide vane”, “Hot-gas tap”, “Copper ring”, “Union nut”, “Fuel pipe”, “Hot-gas pipe”, “Pressure sensor”, “Main valve”, “Valve body”, “Valve spindle”, “Valve disc”, “Staple”, “Valve actuator”, “Round seal Ø68”. New prompts: “E Tap” on a guide vane, “Hold E Tighten” on a union nut. New manual rows: “Tap in the guide vanes”, “Tighten the union nuts”, “Open the valve disc”. New errors: “Open the valve disc” for a valve held up to the chamber before its disc was opened, “Finish the air swirler” for the swirler lowered in without its vanes, “Air swirler first” for the plate before it, “Hands full” for a Swap with something in the hands that it can't use (chambers, pumps, clamp bands, coils).

@@ -10,7 +10,7 @@ const WayArrows = preload("res://scripts/way_arrows.gd")
 const NutWind = preload("res://scripts/nut_wind.gd")
 const Mallet = preload("res://scripts/mallet.gd")
 const LoomClips = preload("res://scripts/loom_clips.gd")
-const LABELS := {"fore":"Slide the front beam down","aft":"Slide the rear beam down","dowels":"Tap in the dowels","pipe":"Push the fuel pipe home","socket":"Screw the rear socket in","elbow":"Push the fuel elbow home","loom":"Press the loom into its clips","screws":"Wind the flange screws in","near":"Push the barrel half in","far":"Push the barrel half in","pins":"Slide the seam pins down"}
+const LABELS := {"fore":"Slide the front beam down","aft":"Slide the rear beam down","dowels":"Tap in the dowels","pipe":"Push the fuel pipe home","socket":"Screw the rear socket in","elbow":"Push the fuel elbow home","loom":"Press the loom into its clips","screws":"Wind the flange screws in","near":"Push the barrel half in","far":"Push the barrel half in","pins":"Slide the seam pins down","leads":"Plug the leads in","ring_pins":"Tap in the dowels","studs":"Turn the studs"}
 const VERBS := {"slide":"Slide down","tap":"Tap","push":"Push","spin":"Screw in","snap":"Press in"}
 ## A slide's metres a pixel, and the share of the way from which it drops home.
 const SPEED := .0012
@@ -21,7 +21,7 @@ const DROP := .12
 const PUSH := .05
 ## Turns between two arrowheads round a spun piece, and the heads' size on a slide and on a small piece.
 const APART := .07
-## A screw wound by the key in its tip has its heads round that, so far out and so many degrees apart.
+## A small piece that turns has its heads round it, so far out and at most so many degrees apart.
 const TIP := .034
 const STEP := 50.0
 const HEAD := {"slide":1.0,"tap":.4,"push":.5,"spin":.5,"snap":.5,"wind":.3}
@@ -70,6 +70,7 @@ func _move_of(id: String, sid: String) -> Dictionary:return engines[id].moves[_c
 ## Out of its seat; a dowel's way is its own axis.
 func _out(id: String, sid: String) -> Vector3:
 	var move := _move_of(id,sid)
+	if move.has("outs"):return AssemblyRuntime.vec(move.outs[sid])
 	return AssemblyRuntime.vec(move.out) if move.has("out") else game.runtime.local_slot_pose(id,sid,false).basis.y.normalized()
 func _filled(id: String, sid: String) -> bool:return not str(game.model.assemblies[id].slots[sid]).is_empty()
 func _frame(id: String) -> Transform3D:return game.runtime.node(id).global_transform
@@ -119,7 +120,7 @@ func _spot(id: String, sid: String, k := -1) -> Vector3:
 	var move := _move_of(id,sid)
 	var at: Transform3D = _frame(id)*_pose(id,sid)
 	if engines[id].clips.has(sid):return at*engines[id].clips[sid].spots[k if k >= 0 else _clip(id,sid)]
-	var point: Vector3 = at*AssemblyRuntime.vec(move.get("grip",[0,0,0]))
+	var point: Vector3 = at*AssemblyRuntime.vec(move.grips[sid] if move.has("grips") else move.get("grip",[0,0,0]))
 	if not move.has("rim"):return point
 	return point+(game.camera.global_position-point).slide((_frame(id).basis*_out(id,sid)).normalized()).normalized()*float(move.rim)
 
@@ -340,15 +341,16 @@ func _target() -> void:
 	var at: Transform3D = frame*_pose(guided,sid)
 	var eye: Vector3 = game.camera.global_position
 	var spot: Vector3 = at.affine_inverse()*_spot(guided,sid)
-	if move.how == "spin":
+	if move.how == "spin" and float(move.rim) > TIP:
 		arrows.along([-2,-1,0,1].map(func(step):return frame*_pose(guided,sid,state.home[sid]+step*APART/float(move.turns))*spot),eye,HEAD.spin)
 		return
 	# Down to its place, or for a small piece the way to it.
 	var out: Vector3 = (frame.basis*_out(guided,sid)).normalized()
 	var from: Vector3 = at*spot
-	if move.how == "push" and move.has("turns"):
+	if move.has("turns"):
 		var side: Vector3 = (eye-from).slide(out).normalized()*TIP
-		arrows.along([-1.5,-.5,.5,1.5].map(func(step):return from+side.rotated(-out,deg_to_rad(STEP)*step)),eye,HEAD.wind)
+		var apart := deg_to_rad(minf(STEP,120.0*float(move.turns)))
+		arrows.along([-1.5,-.5,.5,1.5].map(func(step):return from+side.rotated(-out,apart*step)),eye,HEAD.wind)
 		return
 	if move.how == "slide":arrows.along([0.0,.35,.7,1.0].map(func(share):return frame*_pose(guided,sid,lerpf(state.home[sid],1.0,share))*spot),eye,HEAD.slide)
 	else:arrows.along([.12,.08,.04].map(func(far):return from+out*far),eye,HEAD[move.how])

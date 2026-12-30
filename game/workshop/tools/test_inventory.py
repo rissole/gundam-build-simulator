@@ -342,6 +342,8 @@ ROUTINE = (
     'joined_ride_test',  # The first chamber by crane onto the pump, its shoes pulled out first, and on the magnets until the last big screw.
     'flange_screws_test',  # The chamber's six flange screws and the corner one wound in from the floor, the chamber on the crane.
     'barrel_test',  # The barrel's halves pushed in, its seam pins, washers and twelve big screws.
+    'engine_leads_test',  # The first engine's socket blocks, three leads plugged in, armour ring and its tapped dowels.
+    'engine_covers_test',  # The turbine's last spin through a window, then both windows closed with quarter-turn studs.
     'chamber_ports_test',  # Six flange screws, the clip nut and the actuator lead into the hanging chamber's ports, from under it.
     'frame_pump_test',  # The finished pump by hand onto its brackets, and the loom pressed into five clips.
     'frame_brackets_test',  # The fuel elbow pushed into the pipe on its seal, and the three pump brackets with their screws.
@@ -483,6 +485,8 @@ STAGED = {
     'joined_ride_test': 'booster_hung',
     'flange_screws_test': 'booster_landed',
     'barrel_test': 'booster_met',
+    'engine_leads_test': 'booster_covers',
+    'engine_covers_test': 'booster_armoured',
     'chamber_ride_test': 'booster_rings',
     'chamber_wedge_test': 'booster_rings',
     'chamber_second_test': 'booster_rings',
@@ -815,6 +819,7 @@ CUE_WALKS = {
     'cue_booster_engine_pump': 'booster_engine_pump',
     'cue_booster_engine_chamber_1': 'booster_engine_chamber:1:3',
     'cue_booster_engine_chamber_2': 'booster_engine_chamber:4:9999:booster_met',
+    'cue_booster_covers': 'booster_covers',
     'cue_booster_bands': 'booster_bands',
     'cue_booster_pumps_1': 'booster_pumps:1:7',
     'cue_booster_pumps_2': 'booster_pumps:8:14',
