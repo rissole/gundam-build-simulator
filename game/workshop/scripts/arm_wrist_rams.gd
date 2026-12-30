@@ -184,7 +184,7 @@ func route(side: int, u: float) -> Transform3D:
 	if side==0:
 		p.y += .30*smoothstep(0,.12,u)
 		p.x = lerpf(p.x,23.75,smoothstep(.12,.30,u))
-		p.y = lerpf(p.y,b.origin.y-.4,smoothstep(.30,.55,u))
+		p.y = lerpf(p.y,b.origin.y-.20,smoothstep(.30,.55,u))
 		p.x = lerpf(p.x,b.origin.x,smoothstep(.55,.78,u))
 		p.y = lerpf(p.y,b.origin.y,smoothstep(.78,1,u))
 	else:

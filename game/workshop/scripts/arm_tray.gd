@@ -81,7 +81,13 @@ func setup(owner_mast: Node) -> void:
 	forks = holder.commit(self,"SpringForks")
 	var rig := Shape.new()
 	for i in range(79,83):
-		rig.rod(rows[i].at+Vector3.FORWARD*.032,CENTRE+Vector3.FORWARD*.49,.009,"rubber")
+		# A spreader keeps each leg vertical past the winding collars.
+		var eye: Vector3 = rows[i].at+Vector3.FORWARD*.042
+		var corner := Vector3(eye.x,eye.y,-.59)
+		var hub := CENTRE+Vector3.FORWARD*.287
+		rig.rod(eye,corner,.009,"rubber")
+		rig.rod(corner,hub,.012,"steel")
+		rig.rod(corner,CENTRE+Vector3.FORWARD*.49,.009,"rubber")
 	harness = rig.commit(self,"EyeSlings")
 
 func bench() -> Transform3D:

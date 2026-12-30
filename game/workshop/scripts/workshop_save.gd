@@ -148,7 +148,11 @@ func place_builds() -> void:
 func place_player() -> void:
 	if _player.is_empty():return
 	var spawned: Transform3D = game.player.global_transform
-	game.player.global_position = Vector3(_player[0],_player[1],_player[2])
+	# Walking can settle a centimetre into the workshop floor. Test the
+	# saved footprint at floor level before searching the surrounding aisle.
+	var height: float = _player[1]
+	if height < 0 and height >= -.02:height = 0
+	game.player.global_position = Vector3(_player[0],height,_player[2])
 	if _player_blocked() and not _nearby_stance():
 		game.player.global_transform = spawned
 		_player = []
