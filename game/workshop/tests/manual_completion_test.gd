@@ -178,7 +178,7 @@ func run() -> void:
 	expect(page("pelvis",20).note==note,"mirrored cylinder receives the same lock note")
 	# Guided receivers have an arrival before the actual mounting operation.
 	var guide=machine(preload("res://scripts/core_guide.gd"),"core_guide")
-	machine(preload("res://scripts/core_clamps.gd"),"core_clamps")
+	machine(preload("res://scripts/core_clamps.gd"),"core_clamps").pressed=true
 	machine(preload("res://scripts/core_saddles.gd"),"core_saddles")
 	front.set_front("upper",1.0)
 	guide.spec={"capture":0.85,"travel":2.2};guide.travel=0.85
@@ -188,12 +188,12 @@ func run() -> void:
 	# The ridden crane drives the core into its dock (user, 2026-12-19): the seat
 	# waits for the physical mounting, then the rider releases the magnets
 	# (clamps clear, call, ride on, engage, upper gantry, carry, seat, release).
-	expect(evaluate("chest",2).current==6 and not evaluate("chest",2).fits_complete,"captured core waits for the crane to drive it into its seat")
+	expect(evaluate("chest",1).current==6 and not evaluate("chest",1).fits_complete,"captured core waits for the crane to drive it into its seat")
 	crane.endpoints.a={"state":"stowed","point":""}
-	game.model.assemblies.chest.slots.core="core";guide.travel=2.2
-	expect(evaluate("chest",2).current==7,"seated core waits for the rider to release the magnets")
+	game.model.assemblies.chest.slots.core="power_core";guide.travel=2.2
+	expect(evaluate("chest",1).current==7,"seated core waits for the rider to release the magnets")
 	crane.endpoints.b={"state":"stowed","point":""}
-	expect(evaluate("chest",2).current == -1,"released seated core completes its delivery")
+	expect(evaluate("chest",1).current == -1,"released seated core completes its delivery")
 	front.set_front("upper",0.0)
 	# A whole-robot state fixture exercises every authored chapter after all
 	# shared machines have moved on. No stage journey or rendering is involved.
@@ -214,6 +214,12 @@ func run() -> void:
 	for owner in game.model.assemblies:
 		winder._read_definition(str(owner),game.runtime.definition(owner).get("slots",{}))
 		for sid in game.model.assemblies[owner].slots:winder.supplied(str(owner),str(sid))
+	for plug in winder.locked:game.model.assemblies[plug].parent="power_core"
+	var hands=machine(preload("res://scripts/core_controls.gd"),"core_controls")
+	for owner in game.model.assemblies:
+		for step in game.runtime.definition(owner).get("manual",[]):
+			for objective in step.get("objectives",[]):
+				if objective.get("machine","")=="core_controls":hands.made[owner+":"+objective.completed_by.turned]=true
 	# The completed bench engine has passed the throttle check and indexed for lifting.
 	var rings=machine(preload("res://scripts/ring_catch.gd"),"ring_catch")
 	for owner in game.model.assemblies:
@@ -290,24 +296,24 @@ func run() -> void:
 			if progress.status(step.owner,step.page)!="done":unfinished.append(str(chapter.id)+" / "+str(step.title)+" "+str(progress.evaluation(step.owner,step.page).ticked))
 	expect(unfinished.is_empty() and progress.complete(),"all chapters complete from retained physical state: "+str(unfinished))
 	front.set_front("upper",1.0);progress.refresh()
-	expect(progress.complete() and evaluate("chest",56).current==-1,"the final crown page is complete with the upper leaves left open")
+	expect(progress.complete() and evaluate("chest",55).current==-1,"the final crown page is complete with the upper leaves left open")
 	front.set_front("upper",0.0);progress.refresh()
 	crane.task="backpack";crane.station="receiver";crane.raised=false
 	crane.endpoints.a.state="attached";crane.endpoints.b.state="attached"
 	pack.angle=0.0;pack.latches.fill(false);pack.covers.fill(false);pack.locks.fill(true)
-	expect(evaluate("chest",7).current == -1,"connected services preserve strut work when closing reacquires the crane")
+	expect(evaluate("chest",6).current == -1,"connected services preserve strut work when closing reacquires the crane")
 	pack.locks.fill(false)
-	expect(evaluate("chest",7).current == -1 and evaluate("chest",9).current == 1,"the struts unlocked to close it, the connected services keep the strut page done and the closing page open")
+	expect(evaluate("chest",6).current == -1 and evaluate("chest",8).current == 1,"the struts unlocked to close it, the connected services keep the strut page done and the closing page open")
 	var service: String=game.model.assemblies.chest.slots["backpack/service_2"]
 	game.model.assemblies.chest.slots["backpack/service_2"]=""
-	expect(evaluate("chest",7).current != -1,"with a service still to connect, unlocked struts reopen their page")
+	expect(evaluate("chest",6).current != -1,"with a service still to connect, unlocked struts reopen their page")
 	game.model.assemblies.chest.slots["backpack/service_2"]=service
 	pack.angle=1.0;pack.latches.fill(true);crane.endpoints.a.state="stowed";crane.endpoints.b.state="stowed"
 	crane.station="receiver";crane.raised=true;front.set_front("upper",1.0)
 	crane.task="backpack";pack.covers.fill(false)
-	expect(evaluate("chest",9).current==3,"latched backpack still requires its covers")
+	expect(evaluate("chest",8).current==3,"latched backpack still requires its covers")
 	pack.covers.fill(true)
-	expect(evaluate("chest",9).current == -1,"closed covers complete the latched backpack")
+	expect(evaluate("chest",8).current == -1,"closed covers complete the latched backpack")
 	crane.task="head_crown"
 	pins.locked.left_hip_2=false;progress.refresh()
 	expect(not progress.complete() and progress.status("pelvis",9)!="done" and not progress.evaluation("pelvis",9).ticked[2],"even a late robot state cannot hide an undone cylinder lock")

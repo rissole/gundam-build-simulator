@@ -568,14 +568,19 @@ func station_to_support(id: String, station: String, support_id: String) -> Stri
 ## The way back: a bare first piece lies on its station again,
 ## where a hand can take it.
 func support_to_station(id: String, support_id: String, station: String) -> String:
+	var error := station_return_error(id,support_id,station)
+	if not error.is_empty():return error
+	assemblies[id].location = "station:"+station
+	changed.emit()
+	return ""
+
+func station_return_error(id: String, support_id: String, station: String) -> String:
 	if not assemblies.has(id) or assemblies[id].location != "support:"+support_id:return _use_support(support_id)
 	var definition: Dictionary = definitions.assemblies[assemblies[id].definition]
 	var crane_return: bool = definition.get("crane_when_ready",false) and station == definition.only_station and support_id == "crane_rigging" and milestone(id,"ready")
 	if not assemblies[id].history.is_empty() and not crane_return:return Refusal.FITTED
 	for other in assemblies:
 		if assemblies[other].location == "station:"+station:return Refusal.STAND_TAKEN
-	assemblies[id].location = "station:"+station
-	changed.emit()
 	return ""
 
 func transfer_supported_item(uid: String, from_support: String, to_support: String) -> String:

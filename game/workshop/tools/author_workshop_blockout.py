@@ -46,7 +46,7 @@ HEAVY_BAY = zones.ANCHORS["module"]
 # Assembly Bay. The module stores beside the Heavy Module Bay can't take them:
 # the chest module is 5.8 m wide and 5.2 m tall, the orientation balcony
 # overhangs the zone's north-west corner and the hangar spawn stands in it.
-STORAGE = {"chest": at("torso_stores"), "core": at("torso_stores", 0, 3.8), "backpack": at("torso_stores", 0, 7.5)}
+STORAGE = {"chest": at("torso_stores"), "backpack": at("torso_stores", 0, 7.5)}
 FOOT_STORES = {"right_foot": at("right_foot")}
 # Leg holder Revision 3.3: the right foot waits on sole pallet #2 on its store's
 # pallet stand, and empty pallet #1 goes to a rest of four low pads beside it
@@ -948,7 +948,6 @@ def contract():
         # Its rails: from the face of the store's legs to 0.20 past the last pads.
         pallet_rest_rails=[r(FOOT_STORES["right_foot"][1]+.7+PALLET_PADS[2][1]+.06),r(PALLET_REST[1]+.7+PALLET_PADS[2][1]+.2)],
         chest_storage=pose([STORAGE["chest"][0],.85,STORAGE["chest"][1]]),
-        core_storage=pose([STORAGE["core"][0],1.3,STORAGE["core"][1]]),
         backpack_storage=pose([STORAGE["backpack"][0],.85,STORAGE["backpack"][1]]),
         backpack=dict(closed_rotation=[90,0,0]),
         cassette=dict(size=[2,.2,9], source_shoulder=[LIMB_X,1.55,ARM_STATION_Z],
@@ -1230,8 +1229,7 @@ def contract():
                 box(f"core_rack_block_{n}_{i}", [px, r(py+place["rest"]/2), r(pz+dz)], [.2, place["rest"], .1], "dark", solid=False)
 
     group("bulky_insert_core",parent="bulky_frame",enabled=False)
-    group("core_store",at=[STORAGE["core"][0],0,STORAGE["core"][1]])
-    for parent in ["bulky_insert_core","core_store"]:
+    for parent in ["bulky_insert_core"]:
         for x in [-.35,.35]:
             box(parent+f"_rail_{x}",[x,.65,.2],[.12,.12,1.35],parent=parent)
             for z in [-.35,.75]:
@@ -1239,7 +1237,6 @@ def contract():
                 key=parent+f"_saddle_{x}_{z}";group(key,parent=parent,at=[0,1.3,z],rotation=[0,0,135 if x<0 else -135])
                 # A millimetre under the keel rails' heads (R.447): the first rail is set down on two.
                 box(key+"_pad",[0,.468,0],[.065,.04,.16],"yellow",key)
-            if parent=="core_store":box(parent+f"_leg_{x}",[x,.295,.2],[.18,.59,1.35],"dark",parent)
     # The lid clamps over the core are models (scripts/core_clamps.gd).
 
     group("bulky_insert_backpack",parent="bulky_frame",enabled=False)
@@ -2327,7 +2324,7 @@ def chest_base_tasks(layout, data, park):
             route = layout["crane"]["ride"]["routes"][key]
             route["clear"] = [spec["clear"][0],r(.035-route["deck_y"]),spec["clear"][1]]
         if key in order:order.remove(key)
-        order.insert(order.index("core_store"),key)
+        order.insert(order.index("core"),key)
     layout["crane"]["aside"] = [spec["task"] for spec in build["cranes"]]  # service_crane.gd _passes_aside
     layout["crane"]["places"]["chest_beam_rack"] = dict(title="Chest rack",supports=[spec["support"] for spec in build["cranes"]])
     layout["crane"]["places"]["chest_lift"] = dict(title="Chest lift",supports=["chest_lift_bed",build["parents"][0]["id"]])
@@ -2567,7 +2564,7 @@ def delivery_inputs(layout, data):
         **plan(position(bulky["chest"]),robot["chest_seat"],lift=[up(12.03)],
             approach=[up(.18),up(.18),[0,0,0]],order="xz"),
         approach=dict(axis=[0,-1,0],distance=.18))
-    core_common=dict(payload="assembly",load_uid="core",rig_adapter="core_guide",support="crane_rigging",endpoint_ids=["magnet_a","magnet_b"],
+    core_common=dict(payload="assembly",load_uid="power_core",rig_adapter="core_guide",support="crane_rigging",endpoint_ids=["magnet_a","magnet_b"],
         magnetic_points={"core_front":[0,.58,-.15],"core_aft":[0,.545,1.245]},
         point_ends={"core_front":"magnet_a","core_aft":"magnet_b"},endpoint_labels={"magnet_a":"forward magnetic connector","magnet_b":"aft magnetic connector"},
         handle_points={"core_front":[.42,.32,-.15],"core_aft":[0,.545,1.245]},
@@ -2575,14 +2572,8 @@ def delivery_inputs(layout, data):
         console_position=data["crane"]["console"],overhead_y=23.,park_position=list(park))
     # The core guide's entry, 2.2 m behind the core's docked axis.
     core_entry=[robot["core_axis"][0],robot["core_axis"][1],r(robot["core_axis"][2]+2.2)]
-    layout["crane"]["tasks"]["core_store"]=dict(**deepcopy(core_common),title="Core to Heavy Module Bay",owner="core",slot="",
-        source_support="core_store",receiver_support="bulky_fixture",receiver_equipment="module_supports",receiver_contact=True,
-        secured=dict(milestone=""),source_pose=data["core_storage"],receiver_pose=bulky["core"],
-        **plan(position(data["core_storage"]),position(bulky["core"]),lift=[up(4.7)],
-            approach=[up(4.7),up(.1),[0,0,0]],order="zx"),
-        approach=dict(axis=[0,-1,0],distance=.10))
     layout["crane"]["tasks"]["core"]=dict(**deepcopy(core_common),title="Core to rear dock",owner="chest",slot="core",
-        source_support="bulky_fixture",source_equipment="module_supports",guided_receiver="core_guide",receiver_equipment="core_guide",
+        source_support="core_saddles",source_equipment="module_supports",guided_receiver="core_guide",receiver_equipment="core_guide",
         secured=dict(milestone="core_seated"),source_pose=bulky["core"],receiver_pose=pose(core_entry),
         # Prepared chest top is Y16.98, including its neck. Core bottom at
         # Y17.53 clears it by .55; the bridge/spreader stay below Y20.3.
@@ -2694,7 +2685,7 @@ def landing_lamps(layout, on_decks):
         # The platform hangs north of the stands: the floor before them.
         **{key:[[r(at+x),0,r(bay_z-1.05)] for x in (-.65,.65)] for key,at in (("socket_l",bay_x-1.1),("socket_r",bay_x+1.1))},
         # East and west of the rig, one foot carries both.
-        **{key:[[r(bay_x+.85),RIG_FOOT,r(bay_z+z)] for z in (0,1.3)] for key in ("core_store","backpack_store")},
+        **{key:[[r(bay_x+.85),RIG_FOOT,r(bay_z+z)] for z in (0,1.3)] for key in ("backpack_store",)},
         **{key:[[r(bay_x-.85),RIG_FOOT,r(bay_z+z)] for z in (0,1.3)] for key in layout["crane"]["tasks"] if key.startswith("head_") and key.endswith("_to_fixture")},
         **{key:[[x,LIFT_BAR["y"],LIFT_BAR["z"]] for x in LIFT_BAR["x"]] for key in ("side_beam_1","side_beam_2","cross_beam_1")},
         # On the floor beside the arm rig and the pallet rest, and on the Foot cradle's floor plate.
@@ -2719,7 +2710,7 @@ def module_store_rides(rides):
     pieces' platforms hang south of the rig at their old offsets: east of it
     they hung over the hip gallery's east deck and stalled the pickup. The
     torso stores keep their rides (east of the core and backpack)."""
-    for key in ["core_store", "backpack_store"]:rides[key].update(side=[1,0,0])
+    for key in ["backpack_store"]:rides[key].update(side=[1,0,0])
     for key in ["head_top_to_fixture", "head_crown_to_fixture"]:rides[key].update(side=[-1,0,0],offset=5.25)
     for key in ["backpack", "head_baseplate", "head_top", "head_crown"]:rides[key].update(side=[0,0,1])
     # Clear of the rope exit's floor: farther out the rider's head came through it.
