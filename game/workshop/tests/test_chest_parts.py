@@ -89,7 +89,7 @@ class ChestParts(unittest.TestCase):
         self.assertCountEqual(requested, list(base["slots"]))
         fitted = {slot for slot in requested if "accepts" in base["slots"][slot]}
         apart = self.mount_pieces(data) + [piece for ident in data["stands"] for piece in data["assemblies"][ident]["slots"]]
-        self.assertCountEqual([item["instance_id"] for item in data["items"]], sorted(fitted) + apart)
+        self.assertCountEqual([item["instance_id"] for item in data["items"]], sorted(fitted) + apart + self.seat_pieces() + self.pedal_pieces())
         for item in data["items"]:
             sid = item["instance_id"]
             self.assertEqual(data["sources"][sid], self.data["sources"][sid])
@@ -97,6 +97,43 @@ class ChestParts(unittest.TestCase):
                 continue
             self.assertEqual(base["slots"][sid]["accepts"], item["kind"])
             self.assertEqual(base["slots"][sid]["pose_source"], sid)
+
+    def pedal_pieces(self):
+        pages = [p for p in self.data["order"] if p["sub"] == "pedals"]
+        self.assertEqual(sum(len(p["slots"]) for p in pages), 69)
+        return [sid for p in pages[:15] for sid in p["slots"]]
+
+    def test_pedal_chapter(self):
+        data = json.loads((GAME / "assets/chest/chest-build.json").read_text())
+        chapters = json.loads((GAME / "assets/manual-chapters.json").read_text())["chapters"]
+        steps = next(c["steps"] for c in chapters if c["id"] == "cockpit_pedals")
+        self.assertEqual(len(steps), 15)
+        fitted = []
+        for owner, index in steps:
+            definition = data["assemblies"][owner]
+            if not index:
+                fitted.append(definition["root_slot"])
+            fitted.extend(s for s in definition["manual"][index]["slots"] if "accepts" in definition["slots"][s])
+        self.assertCountEqual(fitted, self.pedal_pieces())
+        self.assertEqual(len(fitted), 58)
+
+    def seat_pieces(self):
+        return [sid for p in self.data["order"] if p["sub"] == "seat" and p["page"] != "bolt" for sid in p["slots"]]
+
+    def test_seat_chapter(self):
+        data = json.loads((GAME / "assets/chest/chest-build.json").read_text())
+        steps = next(c["steps"] for c in json.loads((GAME / "assets/manual-chapters.json").read_text())["chapters"] if c["id"] == "cockpit_seat")
+        self.assertEqual(len(steps), 34)
+        fitted = []
+        for owner, index in steps:
+            definition = data["assemblies"][owner]
+            if not index:
+                fitted.append(definition["root_slot"])
+            for sid in definition["manual"][index]["slots"]:
+                if "accepts" in definition["slots"][sid]:
+                    fitted.append(sid)
+        self.assertCountEqual(fitted, self.seat_pieces())
+        self.assertEqual(len(fitted), 163)
 
     def test_the_skeleton_goes_on_as_the_design_has_it(self):
         base = json.loads((GAME / "assets/chest/chest-build.json").read_text())["assemblies"]["chest_base"]
@@ -166,9 +203,9 @@ class ChestParts(unittest.TestCase):
         mount, base = data["assemblies"]["chest_mount"], data["assemblies"]["chest_base"]
         kind = {item["instance_id"]: item["kind"] for item in data["items"]}
         places = {slot: row for slot, row in base["slots"].items() if row.get("assembly") == "chest_mount"}
-        self.assertEqual([build["definition"] for build in data["builds"]], ["chest_mount"] * len(places))
+        self.assertEqual([build["definition"] for build in data["builds"] if build["definition"] == "chest_mount"], ["chest_mount"] * len(places))
         # Each build's bare base is the one that lies at its place on the floor.
-        self.assertEqual([build["base"] for build in data["builds"]], [row["pose_source"] for row in places.values()])
+        self.assertEqual([build["base"] for build in data["builds"] if build["definition"] == "chest_mount"], [row["pose_source"] for row in places.values()])
         have = Counter(kind[sid] for sid in self.mount_pieces(data))
         self.assertEqual(have, Counter({k: n * len(places) for k, n in Counter(row["accepts"] for row in mount["slots"].values()).items()}))
         done = [mount["root_slot"]]

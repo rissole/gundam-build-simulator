@@ -27,6 +27,13 @@ static func chapters_of(stage: String) -> Array:return CHAPTERS.get(stage,[stage
 func walk(stage: String, from: int = 1, to: int = 9999, row: int = 9999) -> void:
 	stages=Stages.new(game);chapters=chapters_of(stage);sync()
 	if _steps().is_empty():faults.append(stage+": the manual has no pages for it");return
+	# For a split seat walk, supply only the pages before the first one under
+	# test. Picture runs (from=9999) continue from their previous page.
+	if stage=="cockpit_seat" and from>1 and from<=to and _number(current())==1:
+		var error: String=stages.supply_seat(from-1)
+		if not error.is_empty():faults.append(error);return
+		await _ticks(3)
+		sync()
 	var stirred:=true
 	for turn in 3000:
 		# Hand work on a page that is not looked at moves nothing: no frame, and no second reading.
@@ -343,7 +350,7 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 		"core_controls":
 			m.finish(owner+":"+objective.completed_by.turned)
 			return ""
-		"mount_latch","eye_drive","range_drive","finger_drive":
+		"mount_latch","seat_work","pedal_bench","eye_drive","range_drive","finger_drive":
 			if command=="shelve":
 				var error := _sent_home(owner)
 				if not error.is_empty():return error
@@ -351,13 +358,13 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 			m.work(owner,command)
 			return ""
 		"chamber_frames","engine_head":
-			if command in ["away","clear"]:return await _held(stages._equipment("service_crane"),KEY_SPACE,func():return m.manual_proves({"owner":owner,"turned":command}))
+			if command in ["away","clear"] or command.ends_with("_off"):return await _held(stages._equipment("service_crane"),KEY_SPACE,func():return m.manual_proves({"owner":owner,"turned":command}))
 			return await _turned_over(m)
 		"chamber_valve":
 			m.turn(owner,1.0)
 			m.physics(0.0)
 			return ""
-		"fuel_plug","axle_nut":
+		"fuel_plug","axle_nut","engine_frame":
 			m.work(owner,command)
 			return ""
 		"chamber_build":

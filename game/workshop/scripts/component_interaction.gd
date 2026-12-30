@@ -333,7 +333,12 @@ func wrong_part(owner: String, sid: String, uid: String) -> Dictionary:
 	# the sole asks for its sole carrier, not for the foot on its side.
 	if next != sid and (carry != "pocket" or selected == spec.accepts):return {"error":model.waits_for(spec,uid),"kind":""}
 	if carry not in ["pocket","hand","two_hand"] or selected == spec.accepts:return {}
-	if not model.held_item().is_empty():return {"error":Refusal.HANDS_FULL,"kind":""}
+	if not model.held_item().is_empty():
+		var family: String = model.definitions.parts[spec.accepts].family
+		var carried: String = model.definitions.parts[model.items[model.held_item()].kind].family
+		if family.left(-2)==carried.left(-2) and [family.right(2),carried.right(2)] in [["-L","-R"],["-R","-L"]]:
+			return {"error":Refusal.WRONG_SIDE,"kind":""}
+		return {"error":Refusal.HANDS_FULL,"kind":""}
 	if carry != "pocket":return {"error":"Get the %s" % Names.inline(Names.part(model,spec.accepts)),"kind":""}
 	var pocketed: bool = model.pocket_for(spec.accepts) >= 0
 	if pocketed:return {"error":"Wrong pocket" if selected.is_empty() else "Wrong part","kind":spec.accepts}
@@ -413,8 +418,7 @@ func collect(kind: String, all_stock: bool = false, uid: String = "") -> void:
 		held_body.freeze = true
 		held_body.linear_velocity = Vector3.ZERO
 		held_body.angular_velocity = Vector3.ZERO
-		held_body.add_collision_exception_with(game.player)
-		game.player.add_collision_exception_with(held_body)
+		_ignore_carried(held_body)
 	game.hud.refresh()
 
 ## Puts an already model-held identity into the hands, starting from `at`.
@@ -423,8 +427,17 @@ func hold_at(uid: String, at: Transform3D) -> void:
 	var body: WorkshopPart = game.loose[uid];game.loose.erase(uid)
 	body.global_transform = at;body.held = true;body.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC;body.freeze = true
 	body.linear_velocity = Vector3.ZERO;body.angular_velocity = Vector3.ZERO
-	body.add_collision_exception_with(game.player);game.player.add_collision_exception_with(body)
+	_ignore_carried(body)
 	held_body = body
+
+## Fitting or returning a carried part frees its loose body. Remove its
+## exception first so live player clearance queries never read a dead RID.
+func _ignore_carried(body: WorkshopPart) -> void:
+	var forget: Callable = game.player.remove_collision_exception_with.bind(body)
+	if body.tree_exiting.is_connected(forget):return
+	body.add_collision_exception_with(game.player)
+	game.player.add_collision_exception_with(body)
+	body.tree_exiting.connect(forget,CONNECT_ONE_SHOT)
 
 ## Kind -> its seats [owner, slot, degrees], for kinds with a seat that has
 ## `hand_turn_deg`.

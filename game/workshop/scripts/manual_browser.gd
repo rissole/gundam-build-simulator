@@ -467,6 +467,8 @@ func _show_detail() -> void:
 		# A met `hide_when_met` row hides only on the step in progress; previews
 		# and finished steps list every row, numbered as authored.
 		var indices=Objectives.display_indices(definition,hud.game.manual_progress.procedure(owner,at),state.get("ticked",[]) if live and state.get("ticked") is Array else [])
+		var grouped := Objectives.grouped_rows(hud.game,owner,objectives,indices,state.get("ticked",[]),current)
+		indices = indices.filter(func(i):return not grouped.has(i) or not grouped[i].is_empty())
 		detail_heading.visible=not indices.is_empty()
 		detail_heading.text = "OBJECTIVES (%d)"%indices.size()
 		for i in indices:
@@ -474,8 +476,11 @@ func _show_detail() -> void:
 			if not objective is Dictionary:continue
 			var ticked := false
 			if state.get("ticked") is Array and i < state.ticked.size():ticked = bool(state.ticked[i])
-			var kind := "done" if ticked else ("current" if i == current else "ready")
+			var group: Dictionary = grouped.get(i,{})
+			if not group.is_empty():ticked = group.met==group.total
+			var kind := "done" if ticked else ("current" if group.get("current",i==current) else "ready")
 			var word := "Done" if ticked else ("In progress" if i == current else "Pending")
+			if not group.is_empty():word = "%d/%d"%[group.met,group.total]
 			var row = PanelContainer.new()
 			row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			row.add_theme_stylebox_override("panel",hud.style(Color("453f33") if kind == "current" else Color("202d3500"),hud.tone if kind == "current" else Color("a6bac300"),6))
@@ -488,7 +493,7 @@ func _show_detail() -> void:
 			number.custom_minimum_size.x = 22
 			line.add_child(number)
 			line.add_child(_circle(kind))
-			var text = hud.label(Objectives.text(hud.game,owner,objective),15,hud.muted if ticked else (hud.tone if kind == "current" else Color("eeeae1")))
+			var text = hud.label(group.text if not group.is_empty() else Objectives.text(hud.game,owner,objective),15,hud.muted if ticked else (hud.tone if kind == "current" else Color("eeeae1")))
 			text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			text.custom_minimum_size.x = 180
 			text.size_flags_horizontal = Control.SIZE_EXPAND_FILL

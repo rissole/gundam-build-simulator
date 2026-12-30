@@ -22,6 +22,24 @@ static func display_indices(page: Dictionary, procedure: Dictionary, ticked: Arr
 		result.append(index)
 	return result
 
+## Repeated hand operations keep individual part proofs and one live count in both views.
+static func grouped_rows(game, owner: String, rows: Array, indices: Array, ticks: Array, current: int) -> Dictionary:
+	var shown := {}
+	var groups := {}
+	var moves: Dictionary = game.model.definitions.assemblies[game.model.assemblies[owner].definition].get("hand_moves",{})
+	for i in indices:
+		var move: Dictionary = moves.get(rows[i].get("command",""),{})
+		if not move.has("group"):continue
+		var first: int = groups.get_or_add(move.group,i)
+		if first==i:shown[i] = {"met":0,"total":0,"current":false,"text":move.label+"s"}
+		else:shown[i] = {}
+		shown[first].total += 1
+		# The checklist's sequential ticks stop at the first unfinished
+		# operation. An already latched later tongue still counts.
+		if (i<ticks.size() and ticks[i]) or proves(game,_bind(rows[i].completed_by,owner)):shown[first].met += 1
+		if i==current:shown[first].current = true
+	return shown
+
 static func machine_text(machine, objective: Dictionary, action: String) -> String:
 	var subject: String = machine.manual_subject(objective)
 	var hint: String = machine.manual_hint(objective)
@@ -416,7 +434,7 @@ static func _check_proof(value, definitions: Dictionary, machines: Dictionary, p
 	elif str(value.get("machine",""))=="core_controls" and value.has("state"):
 		var allowed := ["started","locked","tested","core_door_bench","core_hinge_block_bench"]
 		if value.size()!=2 or not value.state is Dictionary or value.state.size()!=1 or not value.state.keys()[0] in allowed or not value.state.values()[0] is bool:found.append(prefix+"invalid core gate")
-	elif str(value.get("machine","")) in ["engine_crank","band_handle","pump_drive","ring_catch","mount_latch","eye_drive","range_drive","finger_drive","chamber_build","chamber_valve","chamber_frames","fuel_plug","axle_nut","engine_head","core_controls"]:
+	elif str(value.get("machine","")) in ["engine_crank","band_handle","pump_drive","ring_catch","mount_latch","seat_work","pedal_bench","eye_drive","range_drive","finger_drive","chamber_build","chamber_valve","chamber_frames","fuel_plug","axle_nut","engine_head","engine_frame","core_controls"]:
 		# A definition that several builds share can't name one of them: that proof would never be true.
 		var builds: Dictionary = definitions.get("builds",{})
 		var own: Array = ["@self"]+builds.keys().filter(func(id):return str(builds[id])==def_id and builds.values().count(builds[id])==1)
