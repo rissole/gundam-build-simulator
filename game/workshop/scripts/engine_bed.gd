@@ -176,7 +176,8 @@ func controls() -> Array[Dictionary]:
 func action_error(action: String) -> String:
 	return kit_error(BAR,0) if action == "kit:"+BAR and kit != null else super(action)
 
-## Why the magnets keep the chamber.
+## Why the magnets keep the chamber: on the bed they do until all of it stands on the shoes, coming or going.
+func release_error(uid: String = "") -> String:return shoes_error() if uid == CHAMBER and _laid() else ""
 func shoes_error() -> String:return "" if pressed == 1.0 else Refusal.MOVING if pushed == 1.0 else ask("kit:"+BAR,"Push the shoes in")
 
 # ------------------------------------------------------------------ where the crane brings the chamber
@@ -212,8 +213,12 @@ func manual_target(_objective: Dictionary) -> Variant:return Marker.bounds_of(gh
 
 # ------------------------------------------------------------------ the save
 func capture() -> Dictionary:return {"pushed":pushed}
-func validate(data: Variant, _candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
-	return [] if data is Dictionary and data.size() == 1 and data.get("pushed") is float and data.pushed >= 0.0 and data.pushed <= 1.0 else ["Invalid service bed state."]
+func validate(data: Variant, candidate: AssemblyModel = null, world: Dictionary = {}) -> Array[String]:
+	if not (data is Dictionary and data.size() == 1 and data.get("pushed") is float and data.pushed >= 0.0 and data.pushed <= 1.0):return ["Invalid service bed state."]
+	# Off its shoes it only ever hangs on the crane.
+	var laid: bool = candidate != null and candidate.assemblies.has(CHAMBER) and candidate.assemblies[CHAMBER].location == SEAT
+	return ["Chamber on neither shoes nor crane."] if laid and data.pushed < 1.0 and world.has("equipment") and not _crane_has_it(world.equipment.service_crane) else []
+func _crane_has_it(crane: Dictionary) -> bool:return crane.task in TRIPS and crane.endpoints.values().all(func(end):return end.state == "attached")
 func apply(saved: Dictionary) -> void:
 	pushed = float(saved.pushed)
 	super(saved)

@@ -114,6 +114,7 @@ func kept(what: String) -> void:
 	expect(error.is_empty() and loaded.restored_save and differences.is_empty(),what+" is the same after a load: "+error+" "+"; ".join(differences))
 	var other: Node = loaded.equipment.get_equipment("service_crane")
 	expect(other.attached_count() == other.required_ends and loaded.runtime.node(CHAMBER).global_transform.is_equal_approx(game.runtime.node(CHAMBER).global_transform),what+": it still hangs in its place on every magnet")
+	expect(other.ride.release_error() == ride.release_error(),what+": and the magnets keep it for the same reason: '"+other.ride.release_error()+"'")
 	loaded.get_parent().free()
 	preload("res://scripts/workshop_save.gd").delete(path)
 	await frames(2)
