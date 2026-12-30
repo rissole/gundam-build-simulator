@@ -3,21 +3,29 @@ extends "res://tests/kit/harness.gd"
 func _initialize() -> void:call_deferred("run")
 
 func run() -> void:
-	var game := await boot_workshop("",8,{"include_head_arms":false})
+	var game := await boot_workshop()
 	var stages = preload("res://scripts/build_stages.gd").new(game)
 	var sequence: Array = stages.stages()
-	expect("head_arms" not in sequence and sequence[sequence.find("head_eye")+1]=="head_range","Range finder follows the eye")
+	expect(sequence.slice(sequence.find("head_eye"),sequence.find("head_range")+1)==["head_eye","head_arms","head_range"],"Head arms connects eye and finder")
 	var chapters: Array = game.manual_progress._data.chapters
-	expect(chapters.all(func(c):return c.id!="head_arms") and chapters.filter(func(c):return c.id=="head_range")[0].after==["head_eye"],"The manual skips the top")
+	var arms: Dictionary = chapters.filter(func(c):return c.id=="head_arms")[0]
+	expect(arms.steps.size()==20 and arms.after==["head_eye"] and chapters.filter(func(c):return c.id=="head_range")[0].after==["head_arms"],"Twenty pages before Range finder")
 	var frame: Dictionary = game.runtime.definition("head_frame")
-	expect(frame.manual.size()==22 and frame.milestones.ready==frame.milestones.signals and frame.strokes.keys().back()=="draw","The stand finishes at Keepers")
-	var absent := []
-	var stock = preload("res://scripts/core_parts.gd")
-	for page in stock.data(stock.EYE).order.slice(38,49):
+	expect(frame.manual.size()==42 and frame.manual.back().title=="Brow arms" and frame.milestones.ready.size()==frame.slots.size(),"Brow arms finishes the stand")
+	var data: Dictionary = game.save.snapshot()
+	var old: Dictionary = data.model
+	for page in frame.manual.slice(22):
 		for uid in page.slots:
-			if game.model.items.has(uid) or frame.slots.has(uid):absent.append(uid)
-	expect(absent.is_empty() and not game.bins.has("hd-571") and not game.bins.has("hd-541") and game.bins.has("hd-514"),"Only released head stock stands in the hall "+str(absent.slice(0,3)))
+			old.items.erase(uid)
+			old.assemblies.head_frame.slots.erase(uid)
+	var path := "user://head-release-%d.json"%OS.get_process_id()
+	var Save = preload("res://scripts/workshop_save.gd")
+	var slot = Save.new(game,path)
+	expect(slot.write(data).is_empty() and slot.load_saved(),"A Keepers save gains all head stock")
+	Save.delete(path)
+	expect(game.bins.has("hd-571") and game.bins.has("hd-591-l") and not game.bins.has("hd-578-r"),"Arm shelves and supported side beams")
+	expect(game.model.integrity_errors().is_empty(),"Head inventory restored once")
 	game.free()
-	var passed := checks.all(func(c):return c.passed)
+	var passed := checks.all(func(check):return check.passed)
 	print("HEAD_RELEASE ","PASS " if passed else "FAIL ",checks.size()," checks")
 	quit(0 if passed else 1)

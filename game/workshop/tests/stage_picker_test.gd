@@ -32,7 +32,7 @@ func run() -> void:
 	await frames(1,false)
 	picker.open_picker(true)
 	expect(picker.visible and game.paused and not hud.pause_panel.visible,"on load the picker pauses play over the workshop")
-	expect(picker.rows.slice(1).map(func(row):return row.id)==Stages.ALL.filter(func(id):return id!="head_arms") and picker.rows[0].title=="New workshop" and picker.selected==0,"on load without a save, New workshop leads all released stages and is selected")
+	expect(picker.rows.slice(1).map(func(row):return row.id)==Stages.ALL and picker.rows[0].title=="New workshop" and picker.selected==0,"on load without a save, New workshop leads all released stages and is selected")
 	expect(picker.diagram_column.visible and picker.diagram.states.values().all(func(v):return v=="later"),"a new workshop previews the orientation, before any robot work")
 	picker.handle_key(KEY_ENTER)
 	expect(not picker.visible and not game.paused and game.chosen==null,"Enter on what is loaded plays it without a reload")
@@ -45,7 +45,7 @@ func run() -> void:
 	var chest: Dictionary=Stages.info("chest")
 	expect(picker.preview_title.text==chest.title and picker.do_text.text==chest.you_do,"the preview shows the shared stage text")
 	var listed: Array=JSON.parse_string(FileAccess.get_file_as_string("res://assets/build-stages.json")).stages
-	expect(listed[17].id=="chest" and picker.preview_meta.text=="STAGE 18 OF %d · TORSO"%(listed.size()-1),"the preview places Chest delivery 18th in the full build")
+	expect(listed[17].id=="chest" and picker.preview_meta.text=="STAGE 18 OF %d · TORSO"%listed.size(),"the preview places Chest delivery 18th in the full build")
 	var order:=["chest_base_floor","chest_mounts","chest_ribs","chest_beam","chest_frame","chest_covers","chest_neck","cockpit_seat","cockpit_pedals","chest_hub_motor","chest_turn","core_shell","core_coils","core_door","core_heart","core_close","core","booster_bands","booster_pumps","booster_rings","booster_chambers","booster_injectors","booster_casing","booster_pipes","booster_valve","booster_turnover","booster_chamber_second","booster_axles","booster_frame","booster_beams","booster_base","booster_engine_pump","booster_engine_chamber","booster_covers","backpack"]
 	expect(listed.slice(20,20+order.size()).map(func(stage):return stage.id)==order,"the chest, the core and the boosters precede Backpack delivery, in that order: "+str(listed.slice(20,20+order.size()).map(func(stage):return stage.id)))
 	picker.handle_key(KEY_DOWN);picker.handle_key(KEY_ENTER)

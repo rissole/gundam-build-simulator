@@ -27,10 +27,6 @@ func _init(workshop: Node) -> void:
 	game = workshop
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string("res://assets/manual-chapters.json"))
 	if parsed is Dictionary:_data = parsed
-	if game.get("include_head_arms")==false:
-		_data.chapters = _data.chapters.filter(func(c):return c.id!="head_arms")
-		for chapter in _data.chapters:
-			if chapter.id=="head_range":chapter.after = ["head_eye"]
 	refresh()
 	game.model.changed.connect(mark_dirty)
 	if game.equipment.has_signal("manual_state_changed"):game.equipment.manual_state_changed.connect(mark_dirty)

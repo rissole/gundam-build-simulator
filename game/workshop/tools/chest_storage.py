@@ -130,7 +130,11 @@ def shelved():
     # Undo the lean of the seat back before turning the thin edge across the slot.
     for family in ("CH-715", "CH-735"):
         poses[family] = dict(rotation=[-15, 90, 0], lean=0, rail=None)
-    return poses | core_storage.shelved(head, rows, families)
+    stand = core_storage.shelved(head, rows, families)
+    # The arch foot sets the box depth. At rail height the web sits
+    # 16 mm farther forward, so bring the rubber up to the web.
+    stand["HD-579"]["rail"][1] = -.036
+    return poses | stand
 
 
 @lru_cache(None)

@@ -244,8 +244,8 @@ func _build_rows() -> void:
 		_add_label("YOUR WORKSHOP")
 		_add_row("saved","","Load saved workshop",0,false)
 	var group := ""
-	for i in Stages.PICKER.size():
-		var stage: Dictionary = Stages.info(Stages.PICKER[i])
+	for i in Stages.ALL.size():
+		var stage: Dictionary = Stages.info(Stages.ALL[i])
 		if stage.group != group:
 			group = stage.group
 			_add_label(Stages.group_title(group).to_upper())
@@ -305,8 +305,8 @@ func _show_preview() -> void:
 	var plain := ""
 	match row.kind:
 		"stage":
-			var number: int = Stages.PICKER.find(row.id)+1
-			preview_meta.text = "STAGE %d OF %d · %s"%[number,Stages.PICKER.size(),Stages.group_title(stage.group).to_upper()]
+			var number: int = Stages.ALL.find(row.id)+1
+			preview_meta.text = "STAGE %d OF %d · %s"%[number,Stages.ALL.size(),Stages.group_title(stage.group).to_upper()]
 			do_text.text = stage.you_do
 			start_button.text = "Start here"
 		"loaded":

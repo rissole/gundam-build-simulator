@@ -3,7 +3,7 @@ extends RefCounted
 ## Save & quit, or closing the window). It holds the assembly model, each
 ## machine's last stop (the crane is halted where it is, as its Stop leaves it)
 ## and where the player stands and looks, and where a build set down stands still.
-## Anything invalid is deleted: there are no migrations. Pockets are kept; hands, loose
+## Anything invalid is deleted: older stand saves gain the Head arms stock. Pockets are kept; hands, loose
 ## parts and the manual are not.
 const Mast = preload("res://scripts/arm_mast.gd")
 const Bench = preload("res://scripts/hand_bench.gd")
@@ -109,6 +109,24 @@ func discard(reason: String) -> void:
 	push_warning("Workshop save discarded: "+reason)
 	delete(path)
 
+# Player saves ended at Keepers. Accept only a wholly absent chapter,
+# leaving partial loss or conflicting stock for normal integrity checks.
+func _supply_head_arms(model: Dictionary) -> void:
+	if not model.get("assemblies") is Dictionary or not model.get("items") is Dictionary:return
+	var frame: Variant = model.assemblies.get("head_frame")
+	if not frame is Dictionary or not frame.get("slots") is Dictionary:return
+	var extra := {}
+	for page in game.runtime.definition("head_frame").manual.slice(22,42):
+		for sid in page.slots:
+			if frame.slots.has(sid) or model.items.has(sid):return
+			extra[sid] = ""
+	var core = preload("res://scripts/core_parts.gd")
+	for part in core.data(core.EYE).items:
+		if extra.has(part.instance_id):
+			model.items[part.instance_id] = {"source_id":part.source_id,"kind":part.kind,
+				"location":part.get("location","bin"),"owner":"","slot":"","pocket":-1}
+	frame.slots.merge(extra)
+
 ## Restores the saved workshop before stock and drawers are laid out. All checks
 ## run before anything live changes. Returns true when a save was restored.
 func load_saved() -> bool:
@@ -118,7 +136,9 @@ func load_saved() -> bool:
 		var json = JSON.new()
 		var data: Variant = json.data if json.parse(FileAccess.get_file_as_string(path)) == OK else null
 		var error: String = _check(data)
-		if error.is_empty():error = "; ".join(game.model.restore(data.model))
+		if error.is_empty():
+			_supply_head_arms(data.model)
+			error = "; ".join(game.model.restore(data.model))
 		if error.is_empty():
 			_rebuild(data.equipment)
 			# Slot state gates refuse actions; they are not save invariants. A
