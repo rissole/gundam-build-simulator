@@ -158,6 +158,7 @@ def cockpit():
 def shoulder_bays():
     """Aisle 3 east starts at -9.85. Preserve the approach and unstocked bays."""
     import csv
+    intake = {f for _, fs in intake_bays() for f in fs}
     rows = [("L", [None, None]) for _ in range(3)]
     for kind in "hhhmmcww":
         rows.append((kind, [None] * len(core_storage.KINDS[kind][1])))
@@ -165,7 +166,7 @@ def shoulder_bays():
         for row in csv.DictReader(file):
             if row["aisle_side"] != "3E" or row["part_no"] not in {piece["part_id"] for piece in data()["items"]}:
                 continue
-            if row["part_no"] in {f for _, fs in intake_bays() for f in fs}:
+            if row["part_no"] in intake:
                 continue
             kind, places = rows[3 + round((-14.65 - float(row["front_z"])) / .8)]
             assert kind == row["shelf"]

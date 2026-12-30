@@ -36,6 +36,26 @@ PAGES = {
 STAGES = [(10, "vanes", "vanes"), (24, "fan", "fan"), (28, "filter", "filter")]
 
 
+def approach(source, origin, page):
+    """Work from the open rear. Pick the edge of the receiver, clear of its
+    solid shipping bounds. The drawer and seal start on the upper edge."""
+    x, y, z = [a-b for a, b in zip(source["position"], origin)]
+    if page <= 6:
+        lip = .103
+    elif page <= 12:
+        lip = .31
+    elif page <= 15:
+        lip = .42
+    elif page <= 25:
+        lip = .55 if abs(y-.608)<.115 and abs(x)<.21 else .48
+    elif page == 26:
+        lip = .64
+    else:
+        y = .97
+        lip = .32
+    return [round(x, 5), round(y, 5), round(max(z, lip), 5)]
+
+
 def build(chest, steps, builds):
     result = {}
     kinds = {p["instance_id"]: p["kind"] for p in chest["items"]}
@@ -60,6 +80,7 @@ def build(chest, steps, builds):
                     gates[uid] = last
                 if uid != root:
                     slot["collision_shapes"] = []
+                    slot["target"] = approach(chest["sources"][uid], chest["sources"][root]["position"], i+1)
                     fit(actions, uid, kind)
                 slots[uid] = slot
                 before = [uid]
@@ -73,7 +94,13 @@ def build(chest, steps, builds):
                 actions.append(dict(op="operate", machine="intake_drive", command=last,
                                     completed_by=dict(machine="intake_drive", owner="@self", turned=last)))
             else:
-                goal = goal.split(". ")[0] + ("." if ". " in goal else "")
+                goal = {
+                    "frame": "Fit the left rails on Workbench 2.",
+                    "link": "Pin the bar to all four arms.",
+                    "rods": "Fasten the four tie rods.",
+                    "wiring": "Connect the pipe, wires and plug.",
+                    "drawer": "Fit the filter drawer and spring wire.",
+                }.get(key, goal)
             name = page["title"]
             view = dict(title=name, sources=ids or context, context=context if ids else [],
                         offsets={}, direction=[.24, .28, 1], up=[0, 1, 0], context_padding=.025)

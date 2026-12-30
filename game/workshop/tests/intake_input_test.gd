@@ -1,6 +1,6 @@
 extends "res://tests/kit/mount_bench.gd"
 
-const SECTIONS = {"frame":[0,5],"vanes":[6,9],"duct":[10,14],"fan":[15,23],"filter":[24,27]}
+const SECTIONS = {"frame": [0, 2], "rails": [3, 5], "vanes": [6, 9], "duct": [10, 11], "rods": [12, 14], "motor": [15, 19], "fan": [20, 23], "filter": [24, 27]}
 var drive: Node
 
 func run() -> void:
@@ -61,9 +61,18 @@ func tried(command: String) -> bool:
 	if command.ends_with("_seal"):
 		driver.tap(KEY_E)
 	else:
-		await driver.drag(Vector2(220,220),12)
-		if command.ends_with("try-vanes"):await driver.drag(Vector2(-220,0),12)
-		if command.ends_with("try-fan"):await frames(610)
+		await driver.drag(Vector2(220,220),4)
+		if command.ends_with("try-vanes"):await driver.drag(Vector2(-220,0),4)
+		if command.ends_with("try-fan"):
+			expect(drive.coast>0 and not drive.made.has(command),"fan runs on")
+			for tick in 101:drive.physics(.1)
 	await frames(4)
 	expect(drive.made.has(command),command+" done "+str(drive.capture())+" "+toast())
 	return drive.made.has(command)
+
+func aim(label: String, point: Vector3, feet: Vector3) -> void:
+	await driver.stage_aim(label,point,feet,2)
+	driver.look(point)
+	await frames(1)
+	await bring_carried()
+	game.hud.refresh()

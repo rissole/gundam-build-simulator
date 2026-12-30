@@ -256,16 +256,25 @@ STAGED_FRAME = {
 }
 
 CUE_WALKS = {
-    'cue_intake_right_frame': 'intake_right_vanes:1:5',
-    'cue_intake_right_vanes': 'intake_right_vanes:6:9999',
-    'cue_intake_right_duct': 'intake_right_fan:1:5',
-    'cue_intake_right_fan': 'intake_right_fan:6:9999',
-    'cue_intake_right_filter': 'intake_right_filter:1:9999',
-    'cue_intake_left_frame': 'intake_left_vanes:1:5',
-    'cue_intake_left_vanes': 'intake_left_vanes:6:9999',
-    'cue_intake_left_duct': 'intake_left_fan:1:5',
-    'cue_intake_left_fan': 'intake_left_fan:6:9999',
-    'cue_intake_left_filter': 'intake_left_filter:1:9999',
+    'cue_intake_right_frame': 'intake_right_vanes:1:3',
+    'cue_intake_right_rails': 'intake_right_vanes:4:6',
+    'cue_intake_right_vanes': 'intake_right_vanes:7:10',
+    'cue_intake_right_duct': 'intake_right_fan:1:2',
+    'cue_intake_right_rods': 'intake_right_fan:3:5',
+    'cue_intake_right_motor': 'intake_right_fan:6:9',
+    'cue_intake_right_fan': 'intake_right_fan:10:12',
+    'cue_intake_right_spin': 'intake_right_fan:13:14',
+    'cue_intake_right_filter': 'intake_right_filter:1:4',
+    'cue_intake_left_frame': 'intake_left_vanes:1:3',
+    'cue_intake_left_rails': 'intake_left_vanes:4:6',
+    'cue_intake_left_vanes': 'intake_left_vanes:7:10',
+    'cue_intake_left_duct': 'intake_left_fan:1:2',
+    'cue_intake_left_rods': 'intake_left_fan:3:5',
+    'cue_intake_left_motor': 'intake_left_fan:6:9',
+    'cue_intake_left_fan': 'intake_left_fan:10:12',
+    'cue_intake_left_spin': 'intake_left_fan:13:14',
+    'cue_intake_left_filter': 'intake_left_filter:1:4',
+
 
     'cue_chest_neck_walls_1': 'chest_neck_walls:1:9999',
     'cue_chest_neck_on_1': 'chest_neck_on:1:9999',
@@ -327,7 +336,7 @@ CUE_WALKS_FRAME = {
 
 # Each section gets its own workshop and command line.
 PARTS = {
-    'intake_input_test': ('right_frame', 'right_vanes', 'right_duct', 'right_fan', 'right_filter', 'left_frame', 'left_vanes', 'left_duct', 'left_fan', 'left_filter'),
+    'intake_input_test': ('right_frame', 'right_rails', 'right_vanes', 'right_duct', 'right_rods', 'right_motor', 'right_fan', 'right_filter', 'left_frame', 'left_rails', 'left_vanes', 'left_duct', 'left_rods', 'left_motor', 'left_fan', 'left_filter'),
     'chest_walls_hand_input_test': ('tray', 'first', 'plates'),
     'chest_window_hand_input_test': ('cover', 'spoke', 'window'),
     'chest_foot_hand_input_test': ('key', 'pins', 'strap'),

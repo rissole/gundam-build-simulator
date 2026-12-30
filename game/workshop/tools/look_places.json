@@ -2837,6 +2837,10 @@
    "crouch": true
   },
   {"id": "cup-box", "title": "Shoulder cup · Box round the motor", "stage": "chest_cup", "page": "Box round the motor", "row": 1, "feet": [0.05, 0, 6.5], "look": [-0.975, 1.25, 6.03], "fov": 52},
+  {"id": "intake-vanes", "title": "Right Vanes · Work the vanes", "stage": "intake_right_vanes", "page": "Work the vanes", "row": 0, "feet": [19.3, 0, 5.75], "look": [19.3, 1.65, 4.4], "fov": 52},
+  {"id": "intake-fan", "title": "Right Fan · Spin it", "stage": "intake_right_fan", "page": "Spin it", "row": 0, "feet": [19.3, 0, 5.75], "look": [19.3, 1.65, 4.4], "fov": 52},
+  {"id": "intake-filter", "title": "Right Filter · Filter drawer", "stage": "intake_right_filter", "page": "Filter drawer", "row": 3, "feet": [19.3, 0, 5.75], "look": [19.3, 1.65, 4.4], "fov": 52},
+  {"id": "intake-left", "title": "Left Filter · Seal", "stage": "intake_left_filter", "page": "Seal", "row": 1, "feet": [19.3, 0, 5.75], "look": [19.3, 1.65, 4.4], "fov": 52},
   {"id": "cup-bolts", "title": "Shoulder cup · Box screws", "stage": "chest_cup", "page": "Box screws", "row": 0, "feet": [-2, 0, 6.1], "look": [-1.26, 1.16, 6.03], "fov": 56, "crouch": true},
   {"id": "cup-cable", "title": "Shoulder cup · Arm cable", "stage": "chest_cup", "page": "Arm cable", "row": 2, "feet": [0.05, 0, 5.65], "look": [-0.85, 1.21, 5.86], "fov": 48},
   {"id": "cup-lead", "title": "Shoulder cup · Hub motor lead", "stage": "chest_cup", "page": "Hub motor lead", "row": 0, "feet": [0.05, 0, 5.65], "look": [-0.85, 1.21, 5.86], "fov": 48},

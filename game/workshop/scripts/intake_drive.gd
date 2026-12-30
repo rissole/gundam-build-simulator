@@ -20,7 +20,7 @@ func setup(workshop: Node) -> void:
 		# The two decks of the empty double bay at the back of aisle four.
 		var sign_x := float(recipe.sign)
 		var basis := Basis(Vector3.BACK,deg_to_rad(-90+8.4*sign_x))
-		var pos := Vector3(-2.865,.70 if sign_x>0 else 1.50,-21.48)
+		var pos := Vector3(-2.865,.7013 if sign_x>0 else 1.492,-21.48)
 		resting_place(id+"_rack",id,Transform3D(basis,pos),Vector3(1.59,.76,.56),_rack_error)
 		var index := 0
 		for sid in game.model.assemblies[id].slots:
@@ -87,12 +87,29 @@ func controls() -> Array[Dictionary]:
 		var trial: Dictionary = recipes[id].trials[key]
 		for mesh in game.runtime.node(id).get_children():
 			if not mesh is MeshInstance3D or mesh.get_meta("slot_id","")!=trial.target:continue
-			var point: Vector3 = mesh.global_transform*mesh.mesh.get_aabb().get_center()
+			var point: Vector3 = game.components.slot_point(id,trial.target)
+			# Grip the rim, away from the next fastener on the same axis.
+			if trial.motion in ["tap","wrench","long","turn","guard","store"]:
+				point += game.runtime.node(id).global_basis.y*.025
+			if trial.motion=="vanes":
+				point = game.runtime.node(id).to_global(Vector3(.07*recipes[id].sign,.47,.31))
 			var extra := {"point":point,"on_build":id,"on_work":true,"allowed":[game.assembly_node(id)],"outline":true}
 			if trial.motion=="store":extra.verb = trial.verb
 			else:extra.merge({"input":"drag","drag_verb":trial.verb})
 			result.append(control_entry(mesh,key,game.runtime.definition(id).slots[trial.target].label,.055,extra))
 	return result
+
+func refresh_ghost() -> void:
+	var guide = game.get("manual_control_guidance")
+	if guide!=null and guide.machine==self:
+		for entry in manual_control_entries(guide.objective):
+			var mode: String = recipes[entry.on_build].trials[entry.action].motion
+			if mode=="store":break
+			var way := Vector2.DOWN if mode in ["press","tap"] else Vector2.RIGHT
+			if mode=="vanes" and stroke>=.5:way = Vector2.LEFT
+			show_arrows(entry.point,way,mode in ["spin","guard","turn","wrench","long"],false)
+			return
+	clear_arrows()
 
 func action_error(action: String) -> String:
 	for id in recipes:
@@ -127,7 +144,7 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 		_show(id)
 
 func physics(delta: float) -> void:
-	if game.paused or coast==0:return
+	if coast==0 or game.paused:return
 	coast = minf(1,coast+delta/10)
 	for id in recipes:
 		if recipes[id].trials.has(active):
@@ -194,6 +211,8 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 				count += 1
 			if not data.made.has(key):pending = true
 	if count!=data.made.size()+int(data.active!=""):return bad
+	if data.active=="" and (data.stroke>0 or data.coast>0):return bad
+	if data.coast>0 and (not data.active.ends_with("try-fan") or data.stroke!=1):return bad
 	return []
 
 func apply(data: Dictionary) -> void:
