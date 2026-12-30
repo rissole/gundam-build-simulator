@@ -31,7 +31,7 @@ Add five or so places to `look_places.json` for each new stage, from the player'
 
 ## Your files
 
-files under `game/workshop/`, `models/`, `design/chest/`, `design/game/`, `design/game/robot-workshop-playtest-checklist.md`, `design/game/error-words.md` (only additions) and `design/game/handoff/swarm/MK1-handoff.md`.
+files under `game/workshop/`, `models/`, `design/torso/chest/`, `design/game/`, `design/game/robot-workshop-playtest-checklist.md`, `design/game/error-words.md` (only additions) and `design/game/handoff/swarm/MK1-handoff.md`.
 
 ## At the end
 
