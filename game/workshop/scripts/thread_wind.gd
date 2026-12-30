@@ -1,0 +1,144 @@
+extends "res://scripts/equipment.gd"
+## What the crane or the hands only stand in its thread, and the hands then wind home like a union nut (nut_wind.gd):
+## the chest's lifting posts. Its connection says so: `wind` {rise, turns, at}, how far over its place it stands
+## before, in how many turns it goes down, and `at`, from where to where along it a hand gets hold of it. What goes on after it
+## waits (`requires_state` on `wound:OWNER.SLOT`). It is drawn by itself (`render`: "separate").
+const NutWind = preload("res://scripts/nut_wind.gd")
+const EquipmentButton = preload("res://scripts/equipment_button.gd")
+const WayArrows = preload("res://scripts/way_arrows.gd")
+## Arrowheads round it, in degrees from the side towards the player, and how far off its skin.
+const HEADS := [-75.0,-45.0,-15.0,15.0]
+const OFF := .03
+## Heights a hold is looked for at, along `at`.
+const HOLDS := 4
+var grip: RefCounted
+var arrows: Node3D
+## "owner.slot" -> {"owner","sid","spec"}, and how far home each is, 0 to 1.
+var places := {}
+var home := {}
+
+func setup(workshop: Node) -> void:
+	game = workshop;equipment_id = "thread_wind";name = "ThreadWind"
+	grip = NutWind.new(game)
+	arrows = WayArrows.new();add_child(arrows);arrows.setup(game.runtime)
+	for owner in game.model.assemblies:
+		for sid in game.model.assemblies[owner].slots:
+			var spec: Dictionary = game.model.slot_definition(owner,sid).get("wind",{})
+			if spec.is_empty():continue
+			var key: String = owner+"."+sid
+			places[key] = {"owner":owner,"sid":sid,"spec":spec};home[key] = 0.0
+			game.runtime.mounted_poses[key] = _pose.bind(key)
+	game.model.changed.connect(_emptied)
+
+func _in(key: String, model: AssemblyModel = null) -> bool:
+	return not str((game.model if model == null else model).assemblies[places[key].owner].slots[places[key].sid]).is_empty()
+func _emptied() -> void:
+	for key in home:
+		if home[key] > 0.0 and not _in(key):home[key] = 0.0
+
+func _pose(key: String) -> Transform3D:
+	var place: Dictionary = places[key];var left: float = 1.0-home[key]
+	var seat: Transform3D = game.runtime.local_slot_pose(place.owner,place.sid,false)
+	return Transform3D(seat.basis*Basis(Vector3.UP,left*float(place.spec.turns)*TAU),seat.origin+seat.basis.y*float(place.spec.rise)*left)
+
+func _piece(key: String) -> MeshInstance3D:
+	for child in game.runtime.node(places[key].owner).get_children():
+		if child is MeshInstance3D and child.get_meta("slot_id","") == places[key].sid:return child
+	return null
+
+func _draw(key: String) -> void:
+	var piece := _piece(key)
+	if piece == null:return
+	piece.transform = _pose(key)
+	var owner: Node3D = game.runtime.node(places[key].owner)
+	owner.set_meta("visual_revision",int(owner.get_meta("visual_revision",0))+1)
+
+## Standing in its thread, the crane's hook off it.
+func _open(key: String) -> bool:
+	if not _in(key) or home[key] == 1.0 and grip.held != key:return false
+	var crane: Node = game.equipment.get_equipment("service_crane")
+	return crane == null or crane.attached_count() == 0 or crane.tasks[crane.task].load_uid != game.model.assemblies[places[key].owner].slots[places[key].sid]
+
+## Where it is taken hold of: on the side towards the player, as low as they see it.
+func _spot(key: String) -> Vector3:
+	var allowed: Array = [game.assembly_node(game.model.top_level(places[key].owner))]
+	for n in HOLDS:
+		if game.targeting.can_see(_on(key,float(n)/(HOLDS-1)),allowed):return _on(key,float(n)/(HOLDS-1))
+	return _on(key,0.0)
+
+func _on(key: String, along: float) -> Vector3:
+	var at: Transform3D = game.runtime.node(places[key].owner).global_transform*_pose(key)
+	var middle: Vector3 = at*Vector3(0,lerpf(places[key].spec.at[0],places[key].spec.at[1],along),0)
+	return middle+(game.camera.global_position-middle).slide(at.basis.y.normalized()).normalized()*float(places[key].spec.radius)
+
+func controls() -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for key in places:
+		if not _open(key):continue
+		var piece := _piece(key)
+		if piece == null:continue
+		if not piece.has_meta("hold_handler"):EquipmentButton.set_hold_handler(piece,_wind.bind(key))
+		result.append(control_entry(piece,"wind:"+key,game.components.title(game.model.slot_definition(places[key].owner,places[key].sid).accepts),.09,{"verb":"Screw in","input":"spin","drag_target":self,
+			"allowed":[game.assembly_node(game.model.top_level(places[key].owner))],"on_build":places[key].owner,"on_work":true,"outline":true,"point":_spot(key),"grip_segments":[[_on(key,0.0),_on(key,1.0)]]}))
+	return result
+
+func action_error(action: String) -> String:
+	var key := action.trim_prefix("wind:")
+	if not places.has(key):return super(action)
+	if game.paused:return Refusal.PAUSED
+	if game.model.hands_occupied():return Refusal.HANDS_FULL
+	return "" if _open(key) else Refusal.FITTED
+
+func _wind(on: bool, delta: float, key: String) -> void:
+	if not on:
+		if grip.held == key:grip.let_go()
+		return
+	if grip.held.is_empty():
+		if not action_error("wind:"+key).is_empty():return
+		grip.take(key)
+	if grip.held != key or grip.spent:return
+	if game.camera.global_position.distance_to(_on(key,0.0)) > float(game.REACH)+.2:grip.finish();return
+	var turned: float = grip.turns(delta,_spot(key))
+	if turned == 0.0:return
+	home[key] = clampf(home[key]+turned/float(places[key].spec.turns),0.0,1.0)
+	_draw(key)
+	if home[key] == 1.0:grip.finish();game.refresh_assembly_collision(game.model.top_level(places[key].owner));game.model.changed.emit()
+
+func drag(_action: String, motion: Vector2, _reset := false) -> void:grip.move(motion)
+
+## Which way it goes down, from when E is offered at it until it turns.
+func physics(_delta: float) -> void:
+	var key := str(game.target.get("action","")).trim_prefix("wind:") if game.target.get("controller") == self else ""
+	if not places.has(key) or not _open(key) or grip.held == key and grip._shown:arrows.clear();return
+	var at: Transform3D = game.runtime.node(places[key].owner).global_transform*_pose(key)
+	var up: Vector3 = at.basis.y.normalized();var middle: Vector3 = at.origin+up*up.dot(_spot(key)-at.origin)
+	var out: Vector3 = (game.camera.global_position-middle).slide(up).normalized()*(float(places[key].spec.radius)+OFF)
+	arrows.along(HEADS.map(func(turned):return middle+out.rotated(up,-deg_to_rad(turned))),game.camera.global_position,.8)
+
+func supplied(owner: String, sid: String) -> void:
+	# Whatever waits for it is in, or the stage gives it finished.
+	var key := owner+"."+sid
+	if places.has(key):home[key] = 1.0;_draw(key)
+
+const MANUAL_COMMANDS = ["wind"]
+func manual_commands() -> Array:return MANUAL_COMMANDS
+func command_label(_action: String, _task: String = "") -> String:return "Screw it in"
+func manual_by_hand(_objective: Dictionary) -> bool:return true
+func manual_state() -> Dictionary:
+	var state := {}
+	for key in places:state["wound:"+key] = home[key] == 1.0 and _in(key)
+	return state
+func manual_effect(objective: Dictionary) -> Dictionary:return objective.get("completed_by",{}).get("state",{})
+func action_effect(action: String) -> Dictionary:return {"wound:"+action.trim_prefix("wind:"):true} if places.has(action.trim_prefix("wind:")) else {}
+func manual_control_actions(objective: Dictionary) -> Array:return manual_effect(objective).keys().map(func(state):return "wind:"+str(state).trim_prefix("wound:"))
+
+func capture() -> Dictionary:return {"version":1,"home":home.duplicate()}
+func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
+	var bad: Array[String] = ["Invalid winding."]
+	if not data is Dictionary or data.get("version") != 1 or not data.get("home") is Dictionary or data.home.size() != home.size():return bad
+	for key in home:
+		var value: Variant = data.home.get(key)
+		if not (value is float or value is int) or not is_finite(value) or value < 0.0 or value > 1.0 or value > 0.0 and not _in(key,candidate):return bad
+	return []
+func apply(data: Dictionary) -> void:
+	for key in home:home[key] = float(data.home[key]);_draw(key)

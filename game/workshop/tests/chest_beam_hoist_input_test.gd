@@ -1,7 +1,7 @@
 extends "res://tests/chest_ribs_hoist_input_test.gd"
 ## What the floor hoist brings to the shoulder beam on its stands, by real input: both shoulder blocks, off the parts
-## trolley and pushed into the channel's ends, and the neck pad, let down into it. What it brings to the beam on the
-## chest: chest_beam_back_input_test and chest_beam_rails_input_test. Supplied: the crane's flights, what goes in by hand, and the drives.
+## trolley and pushed into the channel's ends. The neck pad: chest_beam_pad_input_test. What it brings to the beam on the
+## chest: chest_beam_back_, _rails_ and _second_rail_input_test. Supplied: the crane's flights, what goes in by hand, and the drives.
 const STANDS := Vector3(-7.1,0,15.4)
 const JOBS: Array = [
 	["chest_beam","Shoulder blocks","shoulder block",{"ch-222":2}],
@@ -14,7 +14,7 @@ var stands: Node3D
 
 func named() -> String:return "CHEST_BEAM_HOIST_INPUT"
 ## The pages this case brings parts to.
-func pages() -> Array:return ["Shoulder blocks","Neck pad"]
+func pages() -> Array:return ["Shoulder blocks"]
 
 func run() -> void:
 	if not await begin("chest_beam"):finish(named());return
@@ -85,6 +85,9 @@ func fetch() -> void:
 	stood_at=hoist.global_position;await push(KEY_W,func():return hoist.global_position.distance_to(stood_at)>2.0,400)
 	expect(hoist.global_position.distance_to(stood_at)>1.9 and said.is_empty(),"with little room behind it turns and drives out with it: %.2f %s"%[hoist.global_position.distance_to(stood_at),said])
 
+## Whether a long part's turn has something to meet at its place.
+func cramped() -> bool:return hoist._round()>.8
+
 ## Hung on, held level before its place, rolled in along its way, home and let go.
 func pushed(sid: String, last: bool) -> bool:
 	uid="";var lit: Dictionary=await cue()
@@ -101,7 +104,7 @@ func pushed(sid: String, last: bool) -> bool:
 	first=false
 	var home: Transform3D=hoist._home_in(BASE,sid,uid);var out:=way_in(sid)
 	# As it hung in the rack, first too near to turn it if it is long, then with room.
-	if hoist._round()>.8:
+	if cramped():
 		await stood(home.origin+out*.7,out,home.origin.y+hoist._reach(uid)+.12)
 		if absf(hoist._askew(hoist._hang()))>.3:
 			expect((await asks(sid,before(sid))).contains("No room to turn"),"across and too near, the place says so: "+shown())
@@ -134,6 +137,9 @@ func pushed(sid: String, last: bool) -> bool:
 	expect(hoist._flat(hoist.hook()-home.origin).length()>clear-.1 and said.is_empty(),"and the hoist rolls away empty: "+str(said))
 	return game.model.assemblies[BASE].slots[sid]==uid
 
+## Behind the stands, or east of there where the hoist itself has to stand behind them.
+func parking() -> Vector3:return STANDS+Vector3(0 if page_title=="Shoulder blocks" else 3.1,0,2.0)
+
 func loaded(sid: String) -> bool:
 	# The hoist takes it off its rack itself.
 	if brought.is_empty():return true
@@ -149,6 +155,5 @@ func loaded(sid: String) -> bool:
 			await driver.tap(KEY_E);await frames(100)
 			expect(trolley.kinds().get(kind,0)==n+1,"%d of %s on the deck: %s"%[n+1,kind,game.hud.toast_label.text])
 	if not sid.is_empty():expect((await asks(sid,before(sid))).contains("Bring the parts trolley"),"far off, the place asks for the trolley: "+shown())
-	# Behind the stands, or east of there where the hoist itself has to stand behind them.
-	await roll(STANDS+Vector3(0 if page_title=="Shoulder blocks" else 3.1,0,2.0),0)
+	await roll(parking(),0)
 	return trolley.pieces()>0
