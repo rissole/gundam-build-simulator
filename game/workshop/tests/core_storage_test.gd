@@ -7,6 +7,7 @@ const Rack = preload("res://scripts/waiting_rack.gd")
 func run() -> void:
 	setup()
 	shelves()
+	stock_core_test_bays()
 	await frames(2)
 	drawer_proof()
 	distant_colours()
@@ -16,7 +17,7 @@ func run() -> void:
 	aimed()
 	for family in ["PC-203","PC-501","PC-420","PC-207","PC-416"]:
 		await frames(1)
-		collect_from_shelf(family,family+"__001") if game.model.count_at(game.storage.by_family[family],"bin")==1 else take(family)
+		collect_from_shelf(family,game.model.find_item(game.storage.by_family[family],"bin")) if game.model.count_at(game.storage.by_family[family],"bin")==1 else take(family)
 	await waiting_rack()
 	var passed := checks.all(func(c):return c.passed)
 	print("CORE_STORAGE ","PASS " if passed else "FAIL ",checks.size()," checks")
@@ -204,10 +205,10 @@ func core_bins() -> Array:
 func shelves() -> void:
 	var stocked: Array = Core.data().items.filter(func(item):return game.model.items[item.instance_id].location=="bin")
 	var homeless: Array = Core.data().parts.keys().filter(func(kind):return not game.bins.has(kind))
-	# Each coil, lead and cap starts from its own first piece, which waits on the rack, and
+	# Each bench build starts from its own first piece, which waits on the rack, and
 	# the shell from its narrow keel rail, on its shelf.
 	var begun: int = game.config.builds.filter(func(build):return build.id.begins_with("core_") or build.id=="power_core").size()
-	expect(begun==10 and stocked.size()==770-begun and homeless==["pc-309"] and hall.same_stock=={"PC-309":"PC-307"},"All 770 pieces are stocked or begin a build, each number in its place; the outer winding is on the inner one's reel: %d %s"%[stocked.size(),str(homeless)])
+	expect(begun==54 and stocked.size()==770-begun and homeless==["pc-309"] and hall.same_stock=={"PC-309":"PC-307"},"All 770 pieces are stocked or begin a build, each number in its place; the outer winding is on the inner one's reel: %d %s"%[stocked.size(),str(homeless)])
 	var hidden := []
 	var loose := []
 	for kind in core_bins():
@@ -274,7 +275,7 @@ func waiting_rack() -> void:
 	var errors: Array = model.configure({"version":1,"parts":parts,"assemblies":core.assemblies},{"version":1,"parts":core.items,"parents":[whole],"builds":builds.filter(func(b):return b!=whole)})
 	expect(errors.is_empty(),"The core's builds configure "+str(errors.slice(0,3)))
 	var places: Dictionary = Rack.places()
-	expect(places.size()==23 and builds.filter(func(b):return b.get("parent","")=="power_core").all(func(b):return places.has(b.id)),"Every sub-assembly the rig takes has one of the rack's 23 places")
+	expect(places.size()==53 and builds.filter(func(b):return b!=whole).all(func(b):return places.has(b.id)),"Every sub-assembly the rig takes has one of the rack's 53 places")
 	# Finished: every piece in its slot and, below, every child on its parent.
 	for build in builds:
 		for slot in build.seats:
@@ -302,23 +303,27 @@ func waiting_rack() -> void:
 			var box: AABB = visual.transform*visual.mesh.get_aabb()
 			expect(box.get_center().is_equal_approx(piece.body.position) and box.size.is_equal_approx(piece.shape.shape.size),
 				id+" mat and rolled lip fit their solid")
-	expect(pads==23 and decks.size()==7 and decks.all(func(mesh):return mesh==decks[0]),"Seven repeated decks and all 23 places")
+	expect(pads==53 and decks.size()==9 and decks.all(func(mesh):return mesh==decks[0]),"Nine repeated decks and all 53 places")
 	for build in builds:
 		if build!=whole:game.builds[build.id] = build
 	game.runtime.register_node(whole.id,rack)
 	var waiting: Array = builds.filter(func(b):return places.has(b.id))
 	for build in waiting:game.components.make_build(build.id)
-	var children: Array = builds.filter(func(b):return b!=whole and not places.has(b.id))
-	for build in children:game.components.make_build(build.id)
-	for build in children:
-		model.assemblies[build.id].parent = build.parent
-		model.assemblies[build.id].parent_slot = build.slot
-		model.assemblies[build.id].location = "parent"
-		model.assemblies[build.parent].slots[build.slot] = build.id
-	children.sort_custom(func(a,b):return places.has(a.parent) and not places.has(b.parent))
-	for build in children:game.runtime.mount(build.parent,build.slot,build.id)
-	for build in builds:
-		if build!=whole:game.components.sync(build.id)
+	# Exercise the finished children before mounting them on the next tier.
+	for parents in [["core_hinge_block","core_latch_1","core_latch_2","core_latch_3","core_latch_4","core_latch_5","core_latch_6","core_latch_7","core_latch_8"],["core_door"],["power_core"]]:
+		var tier: Array = waiting.filter(func(b):return b.parent in parents)
+		await check_places(tier,places)
+		if parents.has("power_core"):break
+		for build in tier:
+			model.assemblies[build.id].parent = build.parent
+			model.assemblies[build.id].parent_slot = build.slot
+			model.assemblies[build.id].location = "parent"
+			model.assemblies[build.parent].slots[build.slot] = build.id
+			game.runtime.mount(build.parent,build.slot,build.id)
+	expect(Rack.put(game,"power_core")=="Use a workbench" and not Rack.holds(game,"power_core"),"The shell has no rack place")
+
+func check_places(waiting: Array, places: Dictionary) -> void:
+	for build in waiting:game.components.sync(build.id)
 	for build in waiting:
 		game.refresh_assembly_collision(build.id)
 		game.components.place_at_home(build.id)
@@ -344,7 +349,7 @@ func waiting_rack() -> void:
 			var hit: Array = space.intersect_shape(query,1)
 			if not hit.is_empty():
 				off.append("%s meets %s"%[build.id,hit[0].collider.name]);break
-	expect(off.is_empty(),"All 23 finished pieces stand in their places, clear of each other and the decks: "+str(off.slice(0,5)))
+	expect(off.is_empty(),"All 53 finished pieces stand in their places, clear of each other and the decks: "+str(off.slice(0,5)))
 	# Each comes off by hand from the walkway in front of the rack, and goes back.
 	var stuck := []
 	for build in waiting:
@@ -370,4 +375,3 @@ func waiting_rack() -> void:
 		var error: String = Rack.put(game,build.id)
 		if not error.is_empty() or not Rack.holds(game,build.id) or not game.held_build().is_empty():stuck.append(build.id+" doesn't go back "+error)
 	expect(stuck.is_empty(),"E takes each off the rack from the walkway, and it goes back to its own place: %d %s"%[stuck.size(),str(stuck.slice(0,6))])
-	expect(Rack.put(game,"core_strut_1")=="Use a workbench" and not Rack.holds(game,"core_strut_1"),"What has no place on the rack is refused: "+Rack.put(game,"core_strut_1"))

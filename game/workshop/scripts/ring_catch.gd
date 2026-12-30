@@ -1,13 +1,14 @@
 extends CraneParticipant
 ## A spring-loaded catch in each screw ring and a level landing on its dowel. Turned near enough
-## to level on its stand (work_stands.gd) the ring catches there, and holds still for the crane.
+## to level on its stand (work_stands.gd) the ring catches there, and holds still for the crane:
+## once for its wedge ring, and once more, finished, to be fetched for its chamber.
 const Target = preload("res://scripts/rig_target.gd")
 const FinishedCopy = preload("res://scripts/finished_copy.gd")
 const Shoes = preload("res://scripts/ring_shoes.gd")
 const Stand = preload("res://scripts/ring_stand.gd")
 const FIRST := "booster_ring_1"
 const SECOND := "booster_ring_2"
-const LABELS = {"pull":"Pull the catch knob and let go","level":"Turn the screw ring level"}
+const LABELS = {"pull":"Pull the catch knob and let go","level":"Turn the screw ring level","lift":"Turn the ring level"}
 const OUT := Vector3(.70710678,0,-.70710678)
 const TRAVEL := .0135
 const PULL := "Pull the catch knob"
@@ -69,9 +70,15 @@ func _show(id: String) -> void:
 		var mesh := _mesh(id,key)
 		if mesh!=null:mesh.transform = _pose(id,key)
 
+# The engine work keeps both pairs parked. Once the crown is retained,
+# the next workbench build may clear a completed pair by hand.
+func _released(model: AssemblyModel, id: String) -> bool:
+	return model.milestone(id,"ready") and model.milestone("chest","head_crown_retained")
+
 func busy_reason(subject: String) -> String:
 	var id := subject.trim_prefix("build:")
 	if rings.has(id) and _station(id) and not game.model.assemblies[id].history.is_empty():
+		if _released(game.model,id):return _crane_error(id)
 		return "Finish the chamber"
 	return ""
 
@@ -108,7 +115,9 @@ func action_error(action: String) -> String:
 	if action.begins_with("next:"):return ""
 	if action.begins_with("swap:"):return _copy().shortage(id) if _offer(id) else ask("next:"+FIRST,"Finish the first ring")
 	if action.begins_with("level:"):return "" if _can_level(id) else _unfinished(id)
-	return "" if _can_pull(id) else ask("next:"+id,"Fit the pull knob")
+	if action.begins_with("lift:"):return "" if _can_lift(id) else UNFINISHED
+	if not _can_pull(id):return ask("next:"+id,"Fit the pull knob")
+	return Refusal.HANDS_FULL if game.model.hands_occupied() else ""
 
 ## A screw ring that isn't ready for its wedge ring, with what comes next on it lit: the pull, else
 ## the place of its next piece, or the ring where it lies before it hangs on its stand.
@@ -145,6 +154,7 @@ func _held(id: String) -> bool:
 func physics(delta: float) -> void:
 	for id in rings:
 		var state: Dictionary = rings[id]
+		state.support.fetched = state.made.has("lift")
 		state.support.hold(_station(id))
 		if not state.support.visible:continue
 		if state.drag and not _held(id):
@@ -154,7 +164,8 @@ func physics(delta: float) -> void:
 			state.stroke = maxf(0.0,state.stroke-9*delta)
 			_show(id)
 		# Hung level and never turned, it catches as the dowel goes in.
-		if _can_level(id) and not state.made.has("level") and _pose_of(id).is_equal_approx(Basis.IDENTITY):state.made.level = true
+		for step in ["level","lift"]:
+			if (_can_level(id) if step=="level" else _can_lift(id)) and not state.made.has(step) and _pose_of(id).is_equal_approx(Basis.IDENTITY):state.made[step] = true
 	_follow()
 
 func _pose_of(id: String) -> Basis:return game.equipment.get_equipment("work_stands").stands[rings[id].stand].pose
@@ -162,6 +173,22 @@ func _pose_of(id: String) -> Basis:return game.equipment.get_equipment("work_sta
 ## The wedge ring may come down once the catch is proved, the dowel in and the ring level.
 func _can_level(id: String) -> bool:
 	return _station(id) and rings[id].made.has("pull") and game.model.milestone(id,"pilot") and not _filled(id,"BP-156")
+
+## The finished rings may be fetched: their chamber stands on the low bed the other way up.
+func _can_lift(id: String) -> bool:
+	return _station(id) and game.model.milestone(id,"ready") and _frames().manual_proves({"owner":_frames().pairs.find_key(id),"turned":"chamber"})
+
+func _frames() -> Node:return game.equipment.get_equipment("chamber_frames")
+
+## Whether the finished rings are caught level for the crane, or gone with it.
+func lifting(id: String) -> bool:return rings[id].made.has("lift") or not _station(id)
+
+## Why the crane can't take the finished rings off their stand yet.
+func source_error(id: String = "") -> String:
+	if not rings.has(id):return ""
+	if not game.model.milestone(id,"ready"):return "Finish the chamber rings"
+	return "" if lifting(id) else ask("lift:"+id,LEVEL)
+func lift_error(_id: String = "") -> String:return _frames().frame_error()
 
 ## The wedge ring rests on the dowel, its screws still to come.
 func _resting(id: String) -> bool:
@@ -185,22 +212,27 @@ func work_freedom(station: String) -> Variant:
 	var id := _on(station)
 	if id.is_empty():return Vector3.ZERO
 	if _resting(id):return Vector3.UP if _crane_error(id).is_empty() else null
+	if rings[id].made.has("lift"):return null
 	return null if _can_level(id) and rings[id].made.has("level") else Vector3.ZERO
 
 func seat_work(station: String, pose: Basis) -> Basis:
 	var id := _on(station)
 	if id.is_empty():return pose
 	if _resting(id):return Basis(Vector3.UP,pose.get_euler(EULER_ORDER_YXZ).y)
-	if not _can_level(id):return pose
-	if not rings[id].made.has("level"):
+	var step := "level" if _can_level(id) else "lift"
+	if step=="lift" and not _can_lift(id):return pose
+	if not rings[id].made.has(step):
 		if Basis.IDENTITY.get_rotation_quaternion().angle_to(pose.get_rotation_quaternion())>CATCH:return pose
-		rings[id].made.level = true
-		if guided==id and goal=="level":Target.show_ready(ghost.material,true)
+		rings[id].made[step] = true
+		if guided==id and goal==step:Target.show_ready(ghost.material,true)
 	return Basis.IDENTITY
 
 func work_goal(station: String) -> Variant:
 	var id := _on(station)
-	return Basis.IDENTITY if not id.is_empty() and guided==id and goal=="level" and _can_level(id) and not rings[id].made.has("level") else null
+	return Basis.IDENTITY if not id.is_empty() and guided==id and _levelling(id) and not rings[id].made.has(goal) else null
+
+## The page has this ring turned level now.
+func _levelling(id: String) -> bool:return goal=="level" and _can_level(id) or goal=="lift" and _can_lift(id)
 
 func placement_error(id: String, sid: String) -> String:
 	return _crane_error(id) if rings.has(id) and sid in rings[id].groups["H-12035@track"] and _filled(id,"BP-156") else ""
@@ -240,8 +272,8 @@ func manual_proves(condition: Dictionary) -> bool:
 
 func _entries(id: String, work: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	if work=="level":
-		result.append(control_entry(game.assembly_node(id),"level:"+id,"",0.0,{"point":game.stations[rings[id].stand].global_position}))
+	if work in ["level","lift"]:
+		result.append(control_entry(game.assembly_node(id),work+":"+id,"",0.0,{"point":game.stations[rings[id].stand].global_position}))
 	elif work=="next":
 		result.append(control_entry(game.assembly_node(id),"next:"+id,"",0.0,{"point":_next_place(id)}))
 	else:
@@ -269,19 +301,16 @@ func _manual_refusal(objective: Dictionary) -> String:
 
 func _tracked() -> String:
 	var id := str(game.manual_progress.tracked().get("owner",""))
+	# A chamber's own page has its rings fetched.
+	id = _frames().pairs.get(id,id) if _frames()!=null else id
 	return id if rings.has(id) else ""
 
 func _follow() -> void:
 	if guided.is_empty():return
-	if goal=="level" and _can_level(guided)!=ghost.requested():
-		refresh_ghost()
-		return
-	_position_ghost()
-
-func _position_ghost() -> void:
+	if goal!="pull" and _levelling(guided)!=ghost.visible:refresh_ghost()
 	if guided.is_empty() or not ghost.visible:return
 	var pose: Transform3D = game.runtime.node(guided).global_transform
-	if goal=="level":
+	if goal!="pull":
 		var stand: Node3D = game.stations[rings[guided].stand]
 		pose = Transform3D(stand.get_parent_node_3d().global_basis*game.PREP_BASIS,stand.global_position)*game.station_hold(guided)
 	ghost.global_transform = pose
@@ -294,10 +323,10 @@ func refresh_ghost() -> void:
 	if id.is_empty() or not _station(id):ghost.clear();return
 	guided = id
 	goal = guide.objective.command
-	if goal=="level" and not _can_level(id):ghost.clear();return
-	if goal=="level":
+	if goal!="pull" and not _levelling(id):ghost.clear();return
+	if goal!="pull":
 		ghost.show_target(id,game.runtime.node(id).global_transform)
-		Target.show_ready(ghost.material,rings[id].made.has("level"))
+		Target.show_ready(ghost.material,rings[id].made.has(goal))
 	else:
 		var parts := []
 		for key in ["BP-152","BP-155"]:
@@ -305,7 +334,7 @@ func refresh_ghost() -> void:
 			if piece!=null:parts.append({"node":piece,"pose":_pose(id,key,1.0)})
 		ghost.show_parts(parts,id+"/pull")
 		Target.show_ready(ghost.material,rings[id].stroke==1.0)
-	_position_ghost()
+	_follow()
 
 func supplied(id: String, sid: String) -> void:
 	if rings.has(id) and sid==rings[id].wedge:
@@ -329,7 +358,12 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 		if not saved is Dictionary or not saved.get("made") is Dictionary:return bad
 		if not saved.get("stroke") is float or not is_finite(saved.stroke) or saved.stroke<0.0 or saved.stroke>1.0:return bad
 		var a: Dictionary = model.assemblies[id]
-		if a.location!="station:"+rings[id].stand:
+		if saved.made.has("lift") and not model.milestone(id,"ready"):return bad
+		if a.location in ["held","loose"] and _released(model,id):
+			if saved.stroke!=0.0:return bad
+		elif a.location!="station:"+rings[id].stand:
+			# Finished, it goes to its chamber by crane.
+			if a.location in ["support:crane_rigging","parent"] and model.milestone(id,"ready") and saved.stroke==0.0:continue
 			if not saved.made.is_empty() or saved.stroke!=0.0 or not a.history.is_empty():return bad
 			continue
 		for key in saved.made:
@@ -345,7 +379,8 @@ func apply(data: Dictionary) -> void:
 		state.stroke = data[id].stroke
 		state.drag = false
 		state.made = data[id].made.duplicate()
+		state.support.fetched = state.made.has("lift")
 		state.support.hold(_station(id))
 		if not state.support.visible:continue
-		if state.made.has("level"):_settle(id)
+		if state.made.has("lift") or state.made.has("level") and not game.model.milestone(id,"ready"):_settle(id)
 		_show(id)

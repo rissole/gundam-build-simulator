@@ -1,11 +1,11 @@
 step,key,support,source_page,operation,control,where,release,pieces,kit_seconds,stock
 1,bone.1,trestles,neck,Neck,slide on,bench,A bright turned neck stands through a thick plate,8,107,AR-151*1 AR-152*1 H-16040*4 D-10035*2
-2,bone.2,trestles,ribs,Rear plate and ribs,slot in,bench,Five cross walls stand in their slots like the ribs of a boat,5,125,AR-153*1 AR-154*3 AR-155*1
-3,bone.3,trestles,sides,Side plates,mallet,bench,Tabs come through the slots; eight pins driven in from the sides end level,10,156,AR-156*1 AR-157*1 D-08060*8
+2,bone.2,trestles,ribs,Rear plate and ribs,slot in,bench,Five cross walls stand in their slots like the ribs of a boat,5,86,AR-153*1 AR-154*3 AR-155*1
+3,bone.3,trestles,sides,Side plates,mallet,bench,Tabs come through the slots; eight pins driven in from the sides end level,10,78,AR-156*1 AR-157*1 D-08060*8
 4,lines.1,trestles,entry,Gland return,press,arm bench,Both flanges sit against the side plate,1,11,AR-351*1
-5,bone.4,trestles,front,Front plate,bolts,bench,The box closes; two bare holes stay for cables,13,131,AR-158*1 H-10040*12
+5,bone.4,trestles,front,Front plate,bolts,bench,The box closes; two bare holes stay for cables,13,92,AR-158*1 H-10040*12
 6,bone.5,trestles,edges,Plate edges,wind the cradle,bench,The bone rolls on its trestles to expose the side and rear screws,8,66,H-10040*8
-7,bone.6,trestles,foot,Foot flange,pin and torque,bench,Two pins locate the flange while the eight screws go in,11,111,AR-159*1 C-12040*8 D-12040*2
+7,bone.6,trestles,foot,Foot flange,pin and torque,bench,Two pins locate the flange while the eight screws go in,11,72,AR-159*1 D-12040*2 C-12040*8
 8,bone.7,trestles,lugs,Motor lugs,hook on,bench,Three forks hug three corners; two are the same part turned over,15,114,AR-160*2 AR-161*1 H-12060*6 C-12040*6
 9,bone.8,trestles,pins,Bushes and motor pins,press,bench,"Bronze in black forks, yellow pins turn in them with a finger",15,101,AR-162*6 AR-163*3 R-40*6
 10,bone.9,trestles,ball,Ball,wind on,bench,"Two bowls close to a ball 0.68 across; the nut goes down inside, a cap makes the ball whole",10,199,AR-164*2 AR-165*1 D-08030*3 AR-166*1 AR-167*1 H-08020*1 AR-168*1
@@ -78,11 +78,11 @@ step,key,support,source_page,operation,control,where,release,pieces,kit_seconds,
 77,ring.13,mast 3,walk,Walk the ring,capstan,mast,The yellow peg drops at centre,0,34,
 78,stowBar,mast 3,,,hook bar,,Centre detent engaged and bar home,0,,
 79,ring.14,mast 3,drive,Drive foot,press,bench,A bright bearing in a dark foot,2,20,AR-214*1 AR-215*1
-80,ring.15,mast 3,field,Motor poles,slot,bench,Six copper windings line the case,13,130,AR-216*1 AR-217*6 AR-218*6
-81,ring.16,mast 3,rotor,Rotor,key,bench,Eight magnets pass six poles,11,105,AR-219*1 AR-220*1 AR-221*1 AR-222*8
+80,ring.15,mast 3,field,Motor poles,slot,bench,Six copper windings line the sleeve,13,138,AR-216*1 AR-218*6 AR-217*6
+81,ring.16,mast 3,rotor,Rotor,key,bench,"Red beside red, white beside white",11,105,AR-219*1 AR-220*1 AR-221*1 AR-222*8
 82,ring.17,mast 3,pinion,Roll pinion,lock,bench,Twenty teeth turn with the rotor,4,30,AR-224*1 AR-225*1 AR-226*1 L-10025*1
-83,ring.18,mast 3,spin,Spin the shaft,spin,mast,The drum spins inside the poles,0,12,
-84,ring.19,mast 3,lid,Top bearing,tie,bench,Four long screws pull the ends together,6,40,AR-215*1 AR-223*1 H-06436*4
+83,ring.18,mast 3,spin,Spin the shaft,spin,bench,The drum spins inside the poles,0,12,
+84,ring.19,mast 3,lid,Top bearing,tie,bench,White line over white line,6,40,AR-215*1 AR-223*1 H-06436*4
 85,ring.20,mast 3,mesh,Mesh the drive,lower,mast,The pinion meets the big teeth,4,26,H-08030*4
 86,ring.21,mast 3,wire,Drive lead,plug,mast,The lead bends into the rear gland,1,15,AR-227*1
 87,lines.2,mast 3,feed,Through the roll post,draw,arm mast,The lower end reaches the cable elbow,1,15,AR-352*1
@@ -194,13 +194,13 @@ step,key,support,source_page,operation,control,where,release,pieces,kit_seconds,
 193,checkLatches,drums pinned straight,,,pull back,,Both ends of each first ram loop held by their ball locks,0,,
 194,ramOut.18,drums pinned straight,hoses,Oil loops,plug,mast,Two loops behind the bone,2,24,AR-317*1 AR-318*1
 195,charge,mast oil,,,mate and charge,,"Both isolators shut, mast pressurised, both rams bearing",0,,
-196,clearShoes,mast oil,,,retract supports,,Pins free and both booms parked,0,,
+196,clearShoes,mast oil,,,retract supports,,"Retract both tongues 134 mm, run aft and nest both rails",0,,
 197,lines.28,mast oil,first,Line travel,swing test,arm mast,"Slides through 100 degrees and back to 90, mast head still connected",0,44,
-198,recapture,drums pinned level,,,screw and pin,,Both shoes loaded and pinned at 90 degrees before unloading drive,0,,
+198,recapture,drums pinned level,,,screw and pin,,"Advance both carriers, extend both tongues 134 mm, prove both rims loaded and pinned at 90 degrees before unloading drive",0,,
 199,redock,drums pinned level,,,dock screw,,"Empty deck locked, heel pinned and bearing, grip folded",0,,
 200,shells.1,both drums and heel,yoke,Upper saddle,clamp,rig,Pads meet the step,2,116,AR-721-R*1 AR-721-L*1
 201,shells.2,both drums and heel,draw,Saddle ties,bolt,rig,Jaws pull together,2,16,H-16490*2
-202,shells.3,both drums and heel,bridge,Front rails,guide,rig,Rails level with the shoulder seam,2,38,AR-722*2
+202,shells.3,both drums and heel,bridge,Front rails,guide,rig,Rails level with the shoulder seam,2,38,AR-722-R*1 AR-722-L*1
 203,shells.4,both drums and heel,rail,Rail locks,torque,rig,Four flush heads,4,26,H-12175*4
 204,shells.5,both drums and heel,shield,Front shield,lift,rig,Sloping lip above the drums,1,61,AR-723*1
 205,shells.6,both drums and heel,shieldbolts,Shield screws,bolt,rig,Two pairs of flush heads,4,26,H-12065*4
@@ -274,7 +274,7 @@ step,key,support,source_page,operation,control,where,release,pieces,kit_seconds,
 273,wrist.1,both drums and heel,oil,Oil feeds,plug,mast,Two brass rings in the frame,2,16,AR-462*2
 274,wrist.2,both drums and heel,plate,Frame flange,slide,mast,Two feeds level with the plate,1,22,AR-461*1
 275,wrist.3,both drums and heel,bolt,Flange screws,torque,mast,A clear centre bore,12,66,H-16045*12
-276,wrist.4,both drums and heel,seals,Face seals,bed,mast,Two black circles in the plate,2,24,AR-481*1 AR-482*1
+276,wrist.4,both drums and heel,seals,Face seals,bed,mast,A black ring round a white one,2,24,AR-481*1 AR-482*1
 277,wrist.5,both drums and heel,shell,Vane housing,press,mast,Two steel pins inside the drum,3,32,AR-463*1 AR-464*2
 278,wrist.6,both drums and heel,dam,Oil divider,screw,mast,A feed on either side,3,25,AR-465*1 H-06048*2
 279,wrist.7,both drums and heel,seam,Housing seal,press,mast,A dark circle surrounds the stops,1,15,AR-481*1
@@ -351,224 +351,235 @@ step,key,support,source_page,operation,control,where,release,pieces,kit_seconds,
 350,lines.32,both drums and heel,wrstroke,Wrist lines,sweep,arm mast,"Four turns witnessed during the same test, three axes locked at centre",0,28,
 351,ventTest,both drums and heel,,,vent and uncouple,,"Both sockets shut, shaft lock removed, wrist centred and locked",0,,
 352,cooler.42,both drums and heel,power,Cooler supply,plug,rig,Keyed plug flush,1,15,AR-459*1
-353,wrist.31,both drums and heel,boot,Dust boot,stretch,mast,The folds cover the ball pins,1,22,AR-480*1
+353,wrist.31,both drums and heel,boot,Wrist boot,stretch,mast,The folds cover the ball pins,1,22,AR-480*1
 354,form,both drums and heel,,,close split form,,Support ring takes the folds before the palm goes on,0,,
 355,shells.12,both drums and heel,lip,Boot lip,stretch,rig,Dark folds on the split support,1,22,AR-747*1
-356,clearHeel,drums pinned level,,,dock screw,,"Pinned shoes take heel load, pad down, folded cart withdrawn",0,,
-357,palm.1,both drums and hand fixture,wrist,Wrist plate,slide and torque,mast,Light through the centre of the wrist,9,62,AR-621*1 H-16050*8
-358,palm.2,both drums and hand fixture,heel,Heel post,hook and bolt,mast,The open rear post hangs from the lip,5,42,AR-622*1 C-12050*4
-359,palm.3,both drums and hand fixture,thumb,Thumb post,lift and screw,mast,The pocket faces up on the bent arm,8,68,AR-623*1 C-12050*4 AR-640*1 H-12160*2
-360,palm.4,both drums and hand fixture,liner,Grip liner,slide,mast,The dark grip liner bridges the two posts,7,45,AR-624*1 H-10040*6
-361,palm.5,both drums and hand fixture,pads,Heel pads,press,mast,Six studs snap into the liner,3,33,AR-625*3
-362,palm.6,both drums and hand fixture,rails,Knuckle rails,seat on cart,mast,Two rails under the posts,2,38,AR-626*1 AR-627*1
-363,palm.7,both drums and hand fixture,railbolts,Rail screws,torque,mast,All eight heads sink below the rail faces,8,46,H-12070*8
-364,palm.8,both drums and hand fixture,feet,Knuckle blocks,line up,mast,Four square pockets in a row,4,70,AR-628*4
-365,palm.9,both drums and hand fixture,footbolts,Block screws,wind and tighten,mast,Four flush heads round each pocket,16,86,H-12100*16
-366,palm.10,both drums and hand fixture,bus,Socket beam,slide and screw,mast,Six empty bores,3,25,AR-629*1 H-10110*2
-367,palm.11,both drums and hand fixture,strips,Contact strips,drop in,mast,Five copper edges slide into the beam,6,60,AR-641*5 AR-642*1
-368,palm.12,both drums and hand fixture,sockets,Wrist power,press and latch,mast,Six green sockets under the beam,7,45,AR-630*6 AR-631*1
+356,clearHeel,drums pinned level,,,dock screw,,"Check both rim switches and pins before lowering the heel, prove deck unloaded and withdraw folded cart",0,,
+357,palm.1,both drums and hand fixture,wrist,Wrist plate,push bar,mast,Light through the centre of the wrist,9,62,AR-621*1 H-16050*8
+358,palm.2,both drums and hand fixture,heel,Heel post,hand chain,mast,The open rear post hangs from the lip,5,42,AR-622*1 C-12050*4
+359,palm.3,both drums and hand fixture,thumb,Thumb post,hand wheel,mast,The pocket faces up on the bent arm,8,68,AR-623*1 C-12050*4 AR-640*1 H-12160*2
+360,palm.4,both drums and hand fixture,liner,Grip liner,clamp handle,mast,The dark grip liner bridges the two posts,7,45,AR-624*1 H-10040*6
+361,palm.5,both drums and hand fixture,pads,Palm pads,rubber mallet,mast,Six studs snap into the liner,3,33,AR-625*3
+362,palm.6,both drums and hand fixture,rails,Knuckle rails,push bar,mast,Two rails under the posts,2,38,AR-626*1 AR-627*1
+363,palm.7,both drums and hand fixture,railbolts,Rail screws,long wrench,mast,All eight heads sink below the rail faces,8,46,H-12070*8
+364,palm.8,both drums and hand fixture,feet,Knuckle blocks,T-handle,mast,Four square pockets in a row,4,70,AR-628*4
+365,palm.9,both drums and hand fixture,footbolts,Block screws,crank driver,mast,Four flush heads round each pocket,16,86,H-12100*16
+366,palm.10,both drums and hand fixture,bus,Socket bar,slide handle,mast,Six empty bores,3,25,AR-629*1 H-10110*2
+367,palm.11,both drums and hand fixture,strips,Copper strips,your hands,mast,Five copper edges slide into the bar,6,60,AR-641*5 AR-642*1
+368,palm.12,both drums and hand fixture,sockets,Wrist wire,push tool,mast,Six green sockets under the bar,7,45,AR-630*6 AR-631*1
 369,finger+140.1,both drums and hand fixture,plates,Drive plates,press,bench,"Three black plates, a gold bush and a green sensor in each",9,51,AR-541*3 AR-542*3 AR-543*3
 370,finger+140.2,both drums and hand fixture,motors,Motors,quarter turn,bench,"Three motors hang under their plates, shafts up",3,21,AR-544*3
 371,finger+140.3,both drums and hand fixture,worms,Worms and gears,push and snap,bench,Spin the brass gear with a finger: the worm turns under it,18,96,AR-545*3 AR-542*3 AR-541*3 AR-546*3 AR-547*3 AR-567*3
-372,finger+140.4,both drums and hand fixture,quads,Quadrants,bolts,bench,Two gold quarter wheels with a tail,10,64,AR-548*2 AR-550*2 H-10030*4 AR-549*2
+372,finger+140.4,both drums and hand fixture,quads,Quadrants,bolts,bench,Two dark quarter wheels with a tail,10,64,AR-548*2 AR-550*2 H-10030*4 AR-549*2
 373,finger+140.5,both drums and hand fixture,cheeks,Side cheeks,slide on,bench,"Tip first, then middle, then first segment: each pair closes over the knuckle before it",12,90,AR-553*2 AR-554*6 AR-552*2 AR-551*2
 374,finger+140.6,both drums and hand fixture,sides,Side screws,torque,bench,"Three stiff boxes in a row, still loose at the knuckles",16,96,H-08050*16
 375,finger+140.7,both drums and hand fixture,hinges,Foot and hinge pins,pin and ring,bench,"One pin a knuckle, a ring snaps on its end: now it is a finger",11,69,AR-548*1 AR-555*1 H-10030*2 AR-549*1 AR-556*3 R-32*3
 376,finger+140.8,both drums and hand fixture,curl,First curl,wind,bench,"Crank on the hexagon in the first knuckle: seven turns, 90 degrees, and it stays there",0,36,
 377,finger+140.9,both drums and hand fixture,lead,Lead,pull through,bench,"In at the tip, out at the foot; three clicks at the motors",1,23,AR-557*1
 378,finger+140.10,both drums and hand fixture,shoes,Shoes and grip pads,bolts and snap,bench,The rubber hides the screws,13,83,AR-558*1 H-10040*6 AR-559*4 AR-560*1 AR-562*1
-379,finger+140.11,both drums and hand fixture,backs,Back plates,drop in and bolt,bench,"Light plates over the works, one hole left for the crank",9,63,AR-563*1 H-10040*6 AR-564*1 AR-565*1
+379,finger+140.11,both drums and hand fixture,backs,Back plates,drop in and bolt,bench,"Light plates over the works, one hole left for the crank",12,90,AR-568*3 AR-563*1 H-10040*6 AR-564*1 AR-565*1
 380,finger+140.12,both drums and hand fixture,palm,On the palm,plug and bolts,palm,"Curled 90 degrees, the finger uncovers its four screws",5,43,AR-566*1 C-12040*4
 381,finger-140.1,both drums and hand fixture,plates,Drive plates,press,bench,"Three black plates, a gold bush and a green sensor in each",9,51,AR-541*3 AR-542*3 AR-543*3
 382,finger-140.2,both drums and hand fixture,motors,Motors,quarter turn,bench,"Three motors hang under their plates, shafts up",3,21,AR-544*3
 383,finger-140.3,both drums and hand fixture,worms,Worms and gears,push and snap,bench,Spin the brass gear with a finger: the worm turns under it,18,96,AR-545*3 AR-542*3 AR-541*3 AR-546*3 AR-547*3 AR-567*3
-384,finger-140.4,both drums and hand fixture,quads,Quadrants,bolts,bench,Two gold quarter wheels with a tail,10,64,AR-548*2 AR-550*2 H-10030*4 AR-549*2
+384,finger-140.4,both drums and hand fixture,quads,Quadrants,bolts,bench,Two dark quarter wheels with a tail,10,64,AR-548*2 AR-550*2 H-10030*4 AR-549*2
 385,finger-140.5,both drums and hand fixture,cheeks,Side cheeks,slide on,bench,"Tip first, then middle, then first segment: each pair closes over the knuckle before it",12,90,AR-553*2 AR-554*6 AR-552*2 AR-551*2
 386,finger-140.6,both drums and hand fixture,sides,Side screws,torque,bench,"Three stiff boxes in a row, still loose at the knuckles",16,96,H-08050*16
 387,finger-140.7,both drums and hand fixture,hinges,Foot and hinge pins,pin and ring,bench,"One pin a knuckle, a ring snaps on its end: now it is a finger",11,69,AR-548*1 AR-555*1 H-10030*2 AR-549*1 AR-556*3 R-32*3
 388,finger-140.8,both drums and hand fixture,curl,First curl,wind,bench,"Crank on the hexagon in the first knuckle: seven turns, 90 degrees, and it stays there",0,36,
 389,finger-140.9,both drums and hand fixture,lead,Lead,pull through,bench,"In at the tip, out at the foot; three clicks at the motors",1,23,AR-557*1
 390,finger-140.10,both drums and hand fixture,shoes,Shoes and grip pads,bolts and snap,bench,The rubber hides the screws,13,83,AR-558*1 H-10040*6 AR-559*4 AR-560*1 AR-562*1
-391,finger-140.11,both drums and hand fixture,backs,Back plates,drop in and bolt,bench,"Light plates over the works, one hole left for the crank",9,63,AR-563*1 H-10040*6 AR-564*1 AR-565*1
+391,finger-140.11,both drums and hand fixture,backs,Back plates,drop in and bolt,bench,"Light plates over the works, one hole left for the crank",12,90,AR-568*3 AR-563*1 H-10040*6 AR-564*1 AR-565*1
 392,finger-140.12,both drums and hand fixture,palm,On the palm,plug and bolts,palm,"Curled 90 degrees, the finger uncovers its four screws",5,43,AR-566*1 C-12040*4
 393,finger+420.1,both drums and hand fixture,plates,Drive plates,press,bench,"Three black plates, a gold bush and a green sensor in each",9,51,AR-541*3 AR-542*3 AR-543*3
 394,finger+420.2,both drums and hand fixture,motors,Motors,quarter turn,bench,"Three motors hang under their plates, shafts up",3,21,AR-544*3
 395,finger+420.3,both drums and hand fixture,worms,Worms and gears,push and snap,bench,Spin the brass gear with a finger: the worm turns under it,18,96,AR-545*3 AR-542*3 AR-541*3 AR-546*3 AR-547*3 AR-567*3
-396,finger+420.4,both drums and hand fixture,quads,Quadrants,bolts,bench,Two gold quarter wheels with a tail,10,64,AR-548*2 AR-550*2 H-10030*4 AR-549*2
+396,finger+420.4,both drums and hand fixture,quads,Quadrants,bolts,bench,Two dark quarter wheels with a tail,10,64,AR-548*2 AR-550*2 H-10030*4 AR-549*2
 397,finger+420.5,both drums and hand fixture,cheeks,Side cheeks,slide on,bench,"Tip first, then middle, then first segment: each pair closes over the knuckle before it",12,90,AR-553*2 AR-554*6 AR-552*2 AR-561*2
 398,finger+420.6,both drums and hand fixture,sides,Side screws,torque,bench,"Three stiff boxes in a row, still loose at the knuckles",16,96,H-08050*16
 399,finger+420.7,both drums and hand fixture,hinges,Foot and hinge pins,pin and ring,bench,"One pin a knuckle, a ring snaps on its end: now it is a finger",11,69,AR-548*1 AR-555*1 H-10030*2 AR-549*1 AR-556*3 R-32*3
 400,finger+420.8,both drums and hand fixture,curl,First curl,wind,bench,"Crank on the hexagon in the first knuckle: seven turns, 90 degrees, and it stays there",0,36,
-401,finger+420.9,both drums and hand fixture,lead,Lead,pull through,bench,"In at the tip, out at the foot; three clicks at the motors",1,23,AR-557*1
+401,finger+420.9,both drums and hand fixture,lead,Lead,pull through,bench,"In at the tip, out at the foot; three clicks at the motors",1,23,AR-569*1
 402,finger+420.10,both drums and hand fixture,shoes,Shoes and grip pads,bolts and snap,bench,The rubber hides the screws,13,83,AR-558*1 H-10040*6 AR-559*4 AR-560*1 AR-562*1
-403,finger+420.11,both drums and hand fixture,backs,Back plates,drop in and bolt,bench,"Light plates over the works, one hole left for the crank",9,63,AR-563*1 H-10040*6 AR-564*1 AR-565*1
+403,finger+420.11,both drums and hand fixture,backs,Back plates,drop in and bolt,bench,"Light plates over the works, one hole left for the crank",12,90,AR-568*3 AR-563*1 H-10040*6 AR-564*1 AR-565*1
 404,finger+420.12,both drums and hand fixture,palm,On the palm,plug and bolts,palm,"Curled 90 degrees, the finger uncovers its four screws",5,43,AR-566*1 C-12040*4
 405,finger-420.1,both drums and hand fixture,plates,Drive plates,press,bench,"Three black plates, a gold bush and a green sensor in each",9,51,AR-541*3 AR-542*3 AR-543*3
 406,finger-420.2,both drums and hand fixture,motors,Motors,quarter turn,bench,"Three motors hang under their plates, shafts up",3,21,AR-544*3
 407,finger-420.3,both drums and hand fixture,worms,Worms and gears,push and snap,bench,Spin the brass gear with a finger: the worm turns under it,18,96,AR-545*3 AR-542*3 AR-541*3 AR-546*3 AR-547*3 AR-567*3
-408,finger-420.4,both drums and hand fixture,quads,Quadrants,bolts,bench,Two gold quarter wheels with a tail,10,64,AR-548*2 AR-550*2 H-10030*4 AR-549*2
+408,finger-420.4,both drums and hand fixture,quads,Quadrants,bolts,bench,Two dark quarter wheels with a tail,10,64,AR-548*2 AR-550*2 H-10030*4 AR-549*2
 409,finger-420.5,both drums and hand fixture,cheeks,Side cheeks,slide on,bench,"Tip first, then middle, then first segment: each pair closes over the knuckle before it",12,90,AR-553*2 AR-554*6 AR-552*2 AR-561*2
 410,finger-420.6,both drums and hand fixture,sides,Side screws,torque,bench,"Three stiff boxes in a row, still loose at the knuckles",16,96,H-08050*16
 411,finger-420.7,both drums and hand fixture,hinges,Foot and hinge pins,pin and ring,bench,"One pin a knuckle, a ring snaps on its end: now it is a finger",11,69,AR-548*1 AR-555*1 H-10030*2 AR-549*1 AR-556*3 R-32*3
 412,finger-420.8,both drums and hand fixture,curl,First curl,wind,bench,"Crank on the hexagon in the first knuckle: seven turns, 90 degrees, and it stays there",0,36,
-413,finger-420.9,both drums and hand fixture,lead,Lead,pull through,bench,"In at the tip, out at the foot; three clicks at the motors",1,23,AR-557*1
+413,finger-420.9,both drums and hand fixture,lead,Lead,pull through,bench,"In at the tip, out at the foot; three clicks at the motors",1,23,AR-569*1
 414,finger-420.10,both drums and hand fixture,shoes,Shoes and grip pads,bolts and snap,bench,The rubber hides the screws,13,83,AR-558*1 H-10040*6 AR-559*4 AR-560*1 AR-562*1
-415,finger-420.11,both drums and hand fixture,backs,Back plates,drop in and bolt,bench,"Light plates over the works, one hole left for the crank",9,63,AR-563*1 H-10040*6 AR-564*1 AR-565*1
+415,finger-420.11,both drums and hand fixture,backs,Back plates,drop in and bolt,bench,"Light plates over the works, one hole left for the crank",12,90,AR-568*3 AR-563*1 H-10040*6 AR-564*1 AR-565*1
 416,finger-420.12,both drums and hand fixture,palm,On the palm,plug and bolts,palm,"Curled 90 degrees, the finger uncovers its four screws",5,43,AR-566*1 C-12040*4
 417,thumb.1,both drums and hand fixture,drives,Three drives,press and quarter turn,bench,"The finger's drive, three times: bush and sensor pressed in, motor turned fast",12,66,AR-541*3 AR-542*3 AR-543*3 AR-544*3
-418,thumb.2,both drums and hand fixture,worms,Worms and gears,push and snap,bench,Spin the brass gear with a finger: the worm turns under it,18,96,AR-545*3 AR-542*3 AR-541*3 AR-546*3 AR-547*3 AR-567*3
+418,thumb.2,both drums and hand fixture,worms,Worms and gears,push and snap,bench,Spin the brass gear with a finger: the worm turns under it,18,96,AR-545*3 AR-541*3 AR-542*3 AR-546*3 AR-547*3 AR-567*3
 419,thumb.3,both drums and hand fixture,cheeks,Side cheeks and knuckle,slide on,bench,"Tip first, then the knuckle, then the first segment's cheeks, a quarter turn round",13,95,AR-553*2 AR-554*4 AR-548*1 AR-595*1 H-10030*2 AR-549*1 AR-596*2
 420,thumb.4,both drums and hand fixture,sides,Side screws,torque,bench,Two stiff boxes,12,74,H-08050*12
 421,thumb.5,both drums and hand fixture,base,Sweep base,clap together,bench,"Two walls clap on the third drive, and between them the gold wheel in the worm's teeth",9,59,AR-591*1 AR-592*1 AR-554*1 AR-593*1 AR-542*1 H-08050*4
 422,thumb.6,both drums and hand fixture,yoke,Yoke,push through and snap,bench,"Its shaft goes through wall, wheel and wall, and a ring snaps on behind; its tines take the first segment",6,51,AR-548*1 AR-594*1 H-10030*2 AR-549*1 AR-601*1
 423,thumb.7,both drums and hand fixture,hinges,Hinge pins and lead,pin and pull through,bench,"Two pins at right angles; the lead goes down the middle of the shaft, so sweeping only twists it",5,45,AR-556*2 R-32*2 AR-597*1
 424,thumb.8,both drums and hand fixture,sweep,First sweep,wind,bench,"Crank on the hexagon: the base stands still, the whole thumb walks round and stays where it is left",0,31,
-425,thumb.9,both drums and hand fixture,covers,Shoes and plates,bolts and snap,bench,"Rubber on the inside, light plates on the outside",18,116,AR-598*1 H-10030*6 AR-559*3 AR-562*1 H-10040*4 AR-565*1 AR-599*1 AR-600*1
+425,thumb.9,both drums and hand fixture,covers,Shoes and plates,bolts and snap,bench,"Rubber on the inside, light plates on the outside",18,116,AR-598*1 H-10030*4 AR-559*3 AR-562*1 H-10040*6 AR-602*1 AR-599*1 AR-600*1
 426,thumb.10,both drums and hand fixture,palm,On the palm,plug and bolts,palm,"The drive disappears into the palm; pointing straight down, the thumb leaves all four screws free",5,43,AR-566*1 C-12050*4
-427,palm.13,both drums and hand fixture,digits,Five digits,dock on cart,mast,Five plugs face the open back,0,6,
-428,palm.14,both drums and hand fixture,wire,Digit leads,connect,mast,Five leads fan out to the fingers and thumb,5,51,AR-632*1 AR-633*1 AR-634*1 AR-635*1 AR-636*1
-429,palm.15,both drums and hand fixture,test,First grip,close the glove,mast,Curl the fingers and watch the leads through the open back,0,36,
-430,palm.16,both drums and hand fixture,guard,Knuckle guard,seat and torque,mast,An ochre rim stands clear of the knuckles,7,52,AR-639*1 H-12150*6
-431,palm.17,both drums and hand fixture,posts,Plate spacers,slide on pegs,mast,Four tubes over the post holes,4,42,AR-637*4
-432,palm.18,both drums and hand fixture,back,Palm back plate,cart and screw,mast,The last white panel closes the palm,5,42,AR-638*1 H-12160*4
-433,clearHand,both drums and split form,,,release fixtures,,"Back tight, digit tools clear, form still supporting gaiter",0,,
-434,shells.13,both drums and split form,arms,Hinge outriggers,sling,rig,Both arms on the slings at the stand with guides in place,2,38,AR-728-R*1 AR-728-L*1
-435,shells.14a,both drums and split form,armscrews,Load outriggers,feed screws,stand,Four screws in the guides with tips 5 mm through,4,26,H-10515*4
-436,hoistPair,both drums and split form,,,lift together,,Both outriggers on hooks with all four tips through,0,,
-437,shells.14b,both drums and split form,armscrews,Outrigger screws,bolt,rig,Four sunk heads,0,0,
-438,shells.15,both drums and split form,hoop,Cuff halves,clamp,rig,Both tie holes face the bar,2,116,AR-746*2
-439,shells.16,both drums and split form,hoopbolts,Cuff screws,bolt,rig,Two pairs of heads on top,4,26,H-12105*4
-440,shells.17,both drums and split form,skirt,Skirt sectors,cradle,rig,Outer gap faces the intake,2,116,AR-748-R*1 AR-748-L*1
-441,shells.18,both drums and split form,cuffs,Skirt screws,torque,rig,Heads below the running face,6,36,C-12050*6
-442,shells.19,both drums and split form,spring,Cuff detents,press,rig,Springs stand in the sockets,4,26,AR-755*4
-443,shells.20,both drums and split form,dogscrew,Lock pins,seat,rig,Shoulders land on the springs,4,26,AR-756*4
-444,shells.21,both drums and split form,glands,Lock glands,thread,rig,Pins spring out and stay captive,4,26,AR-757*4
-445,shells.22,both drums and split form,release,Cuff release,push,rig,The runner holds four heads back,0,6,
-446,shells.23,both drums and split form,cover,Wrist shutter,guide,rig,Two side slots align,1,61,AR-750*1
-447,shells.24,both drums and split form,buttons,Shutter buttons,thread,rig,Both heads enter the slots,2,16,AR-751*2
-448,shells.25,both drums and split form,apron,Intake apron,slide,rig,Narrow overlap at the wrist,1,61,AR-752*1
-449,shells.26,both drums and split form,apronbolts,Apron buttons,thread,rig,Heads clear the outer leaf,2,16,AR-753*2
-450,shells.27,both drums and split form,spine,Rear spine,hoist,rig,Spine up 150 mm with heel space clear,1,61,AR-729*1
-451,shells.28,both drums and split form,spinebolts,Spine bolts,torque,rig,Heads level with the rear plate,8,46,H-12065*8
-452,shells.29,both drums and split form,guard,Elbow shield,slide,rig,Key sits in the spine,1,61,AR-730*1
-453,shells.30,both drums and split form,lap,Shield lap,bolt,rig,Lap closes across the back,6,36,H-12060*6
-454,shells.31,both drums and split form,brow,Guard brow,key,rig,Top edge follows the ram heads,1,22,AR-731*1
-455,shells.32,both drums and split form,pinbrow,Brow screws,bolt,rig,Brow fixed at both corners,4,26,H-10040*4
-456,shells.33,both drums and split form,guards,Guard cheeks,guide,rig,Drum caps exposed,2,116,AR-732*1 AR-733*1
-457,shells.34,both drums and split form,guardbolts,Cheek bolts,bolt,rig,Drums turn between the cheeks,6,36,H-12065*6
-458,shells.35,both drums and split form,doors,Gauntlet leaves,hoist,rig,Window faces the cooler,2,116,AR-735*1 AR-736*1
-459,shells.36,both drums and split form,bush,Door bushes,press,rig,Oil bronze lips meet the ears,8,46,AR-737*8
-460,shells.37,both drums and split form,pivots,Rear hinges,slide,rig,Four pairs of ears,4,42,AR-734*4
-461,shells.38,both drums and split form,feet,Hinge screws,bolt,rig,Four pairs of heads per side,16,86,H-10060*16
-462,shells.39,both drums and split form,hang,Hinge alignment,hoist,rig,Eyes align,0,6,
-463,shells.40,both drums and split form,pins,Door pins,thread,rig,Pin shoulders reach the lower ears,4,42,AR-738*4
-464,shells.41,both drums and door stands,turn,Door travel,swing,rig,Daylight at the bevel,0,6,
-465,unloadLinks,both drums and door stands,,,withdraw stirrups,,Both stops loaded at 16 degrees and four hinges secure,0,,
-466,shells.42,both drums and door stands,rim,Intake rim,locate,rig,Upper lip bridges the window,1,22,AR-739*1
-467,shells.43,both drums and door stands,rimbolts,Rim screws,bolt,rig,Five screw heads per side,10,56,H-10050*10
-468,shells.44,both drums and door stands,vanes,Intake vanes,slide,rig,Three vanes over the fan,3,33,AR-740*3
-469,shells.45,both drums and door stands,clips,Vane clips,push,rig,Six tabs bridge the joints,6,36,AR-741*6
-470,shells.46,both drums and door stands,vanebolts,Clip screws,bolt,rig,Comb slides off,12,66,H-08035*12
-471,shells.47,both drums and door stands,keepers,Latch keepers,seat,rig,Sockets face the split,8,78,AR-742*4 AR-743*4
-472,shells.48,both drums and door stands,boltsinner,Case screws,bolt,rig,Two rows clear the slides,16,86,H-08045*16
-473,shells.49,both drums and door stands,boltsouter,Keeper screws,torque,rig,Two rows clear the slides,16,86,H-08045*16
-474,shells.50,both drums and door stands,slides,Latch bolts,slide,rig,Cross holes show in the slots,4,42,AR-744*4
-475,shells.51,both drums and door stands,rods,Crossheads,thread,rig,Heads slide together,4,26,AR-745*4
-476,shells.52,both drums and door stands,trial,Latch stroke,draw,rig,Tips withdraw into the cases,0,6,
-477,resling,both drums and door stands,,,take slings,,Both leaves supported with tongues back,0,,
-478,shells.53,both drums and door stands,lock,Door latch runner,latch runner,rig,Four slides reach the keepers,0,6,
-479,shells.54,both drums and door stands,dogs,Latch locks,bolt,rig,Four heads next to the slides,4,26,H-08035*4
-480,freeDoors,both drums and cuff runner,,,clear stands,,All four locks seated and both slings clear,0,,
-481,shells.55,both drums and cuff runner,shoes,Guide shoes,press,rig,Eight runners lie level,8,46,AR-749*8
-482,shells.56,both drums and cuff runner,studs,Shoulder screws,bolt,rig,Heads clear the tracks,8,46,H-16155*8
-483,shells.57,both drums and cuff runner,outerbolts,Outer guide,pin wrench,rig,Two long slots show the travel,2,16,AR-754*2
-484,shells.58,both drums and cuff runner,test,Cuff travel,runner,rig,All four pins seated at both stops and back at transport,0,6,
-485,thumbSet,drums pinned level,,,glove,,Tip at 30 degrees and sweep at 41,0,,
-486,holders,drums pinned level,,,pin holders,,Two cuff pins seated with all four transport locks in,0,,
-487,tie,drums pinned level,,,slide bar,,Both end seats keyed and bar held,0,,
-488,glove,drums pinned level,,,close glove,,"All pads on the bar, hand restrained",0,,
-489,loadRams,mast oil,,,transfer pressure,,"Rams bearing again, shoes parked and tools clear",0,,
-490,haul,mast oil,,,haul chain,,Ball at 7.80 m,0,,
-491,straighten,mast oil,,,hold Down,,Elbow straight and travel pin home,0,,
-492,ventMast,mast and travel pin,,,stop and vent,,Both galleries depressurised with head mated,0,,
-493,disconnect,mast and travel pin,,,withdraw head,,Both dry breaks shut and couplings parked,0,,
-494,armSupply,mast and travel pin,,,prove seats,,"Arm sealed and bled, pump inhibited pending chest power",0,,
-495,socket,mast and travel pin,,,prepare rim,,"Cap and three pins parked, four screw and washer pairs in carriers",0,,
-496,rack,mast and travel pin,,,ride bar,,"Rack low, truck braked at left dock, both gantries open",0,,
-497,ride,mast and travel pin,,,board and lower,,Folded yoke at the pickup stop,0,,
-498,grip,yoke and mast,,,grip switch,,"Two toes and two live shoes loaded, extensions locked",0,,
-499,release,yoke and mast,,,open handle,,Mast jaws clear on the rider side,0,,
-500,leave,four yoke seats,,,hold lift,,"Drop, advance, rise to 15 m",0,,
-501,station,four yoke seats,,,fly west then forward,,Braked at the turn station,0,,
-502,turn,four yoke seats,,,extend and yaw,,"Rider west, beam high, half turn locked",0,,
-503,tilt,four yoke seats,,,pitch,,15 degrees out and pitch locked,0,,
-504,approach,four yoke seats,,,fly in,,At guide entry with both gantries clear,0,,
-505,dock,four yoke seats,,,hold receiver stroke,,"Ball seated, cams and heels locked, travel braked",0,,
-506,shoes,locked tongs and heels,,,magnet switch,,Shoes reeled up and front rail shortened,0,,
-507,raiseRack,locked tongs and heels,,,dock button,,"Both saddles locked, clip in tray, peg at 17.12 m",0,,
-508,rear,locked tongs and heels,,,jog trunnion,,"Near half gripped, indexed and held at rear stop",0,,
-509,front,locked tongs and heels,,,index opposite,,"Deep half gripped, indexed and held at front stop",0,,
-510,lowerRack,locked tongs and heels,,,dock button,,"Track stowed, empty lift down and upper gantry shut",0,,
-511,keys,locked tongs and heels,,,advance slides,,Both halves in 590 mm with keys engaged,0,,
-512,rise,locked tongs and heels,,,lift together,,Both halves up 12 mm against cup,0,,
-513,bolts,locked tongs and heels,,,press four plungers,,Four separate 68 mm strokes seat four washers and bolts,0,,
-514,clearBeam,locked tongs and heels,,,withdraw carriers,,"Rope clear, upper gantry open, empty carriers down and folded",0,,
-515,connect,locked tongs and heels,,,mate leads,,Arm plug and all three motor plugs latched,0,,
-516,eye100,locked tongs and heels,,,hold extend,,100 degree eye up 20 mm into the fork,0,,
-517,pin100,locked tongs and heels,,,push and clip,,100 degree chest pin and both clips home,0,,
-518,eye180,locked tongs and heels,,,hold extend,,180 degree eye up 20 mm into the fork,0,,
-519,pin180,locked tongs and heels,,,push and clip,,180 degree chest pin and both clips home,0,,
-520,eye260,locked tongs and heels,,,hold extend,,260 degree eye up 20 mm into the fork,0,,
-521,pin260,locked tongs and heels,,,push and clip,,260 degree chest pin and both clips home,0,,
-522,clamp,locked shoulder and yoke,,,close draw clamp,,Runner locked and shaft supported,0,,
-523,strip,locked shoulder and yoke,,,open catches,,Both end seats in trays,0,,
-524,pins,locked shoulder and yoke,,,extract pins,,"Both holders supported, two pins in trays",0,,
-525,struts,locked shoulder and yoke,,,raise feet,,Both holders off the shaft,0,,
-526,open,locked shoulder and yoke,,,reverse grip,,Thumb clear and all digits open,0,,
-527,draw,locked shoulder and yoke,,,run clamp,,Bar forward 2.12 m with two lift saddles catching,0,,
-528,returnBar,locked shoulder and yoke,,,lower fork,,"Clamp clear, bar forward another 2.72 m, tools stowed",0,,
-529,tongs,locked shoulder,,,release grip,,"Sleeves restored, toes down and retracted",0,,
-530,backAway,locked shoulder,,,reverse guide,,"Yoke clear, crane and truck returned",0,,
-531,rest,locked shoulder,,,set shoulder,,"Arm straight at 18.5 degrees, roll centred and supported",0,,
-532,pauldron.1,shoulder and armour stand,hoop,Inner hoop,hoist,armour stand,Jaws close on both ends,1,61,AR-671*1
-533,pauldron.2,shoulder and armour stand,staves,Drum staves,slide,armour stand,Seven pairs of tabs line up,7,391,AR-672*7
-534,pauldron.3,shoulder and armour stand,outer,Outer hoop,clamp,armour stand,Both seams close,1,61,AR-673*1
-535,pauldron.4,shoulder and armour stand,innerbolts,Inner flange,bolts,armour stand,Fourteen yellow heads,14,76,C-12050*14
-536,pauldron.5,shoulder and armour stand,outerbolts,Outer flange,turn and bolt,armour stand,Outer seam tight,14,76,C-12050*14
-537,pauldron.6,shoulder and armour stand,cross,Drum crosshead,hoist,armour stand,Lands face both trusses,1,61,AR-674*1
-538,pauldron.7,shoulder and armour stand,crosslock,Crosshead screws,bolt,armour stand,Four screws seated,4,26,H-16065*4
-539,pauldron.8,shoulder and armour stand,feet,Ear feet,locate,armour stand,Four locators through the feet,2,116,AR-675*2
-540,pauldron.9,shoulder and armour stand,truss,Side trusses,hoist,armour stand,The open webs face each other,2,116,AR-676*2
-541,pauldron.10,shoulder and armour stand,headlock,Truss heads,bolt,armour stand,Both top corners flush,4,26,H-16080*4
-542,pauldron.11,shoulder and armour stand,footlock,Truss feet,draw tight,armour stand,Four heads down per foot,8,46,H-16080*8
-543,pauldron.12,shoulder and armour stand,beam,Crown beam,lower,armour stand,The cover threads face up,1,61,AR-677*1
-544,pauldron.13,shoulder and armour stand,nose,Nose rail,slide,armour stand,Four corners meet the trusses,1,61,AR-678*1
-545,pauldron.14,shoulder and armour stand,railbolts,Cross screws,bolt,armour stand,Eight heads flush,8,46,H-16065*8
-546,pauldron.15,shoulder and armour stand,front,Front leg rib,lift,armour stand,Rib on the truss,1,61,AR-679*1
-547,pauldron.16,shoulder and armour stand,frontlock,Front leg screws,bolt,armour stand,Four screws seated,4,26,H-12065*4
-548,pauldron.17,shoulder and armour stand,rear,Rear leg rib,lift,armour stand,Rib on the truss,1,61,AR-680*1
-549,pauldron.18,shoulder and armour stand,rearlock,Rear leg screws,bolt,armour stand,Four screws seated,4,26,H-12065*4
-550,pauldron.19,shoulder and armour stand,cheekpads,Cheek pillars,pin,armour stand,Ten exposed pilots,10,96,AR-682*10
-551,pauldron.20,shoulder and armour stand,rings,Cheek cushions,press,armour stand,Dark rings around the pilots,10,96,AR-687*10
-552,pauldron.21,shoulder and armour stand,cheeks,Cheek panels,hang,armour stand,Panels against the cushions,2,116,AR-681*2
-553,pauldron.22,shoulder and armour stand,cheekbolts,Cheek screws,bolt,armour stand,Five screws each side,10,56,H-12260*10
-554,pauldron.23,shoulder and armour stand,brows,Brow strips,hook,armour stand,Returns cover the end seam,2,116,AR-683-R*1 AR-683-L*1
-555,pauldron.24,shoulder and armour stand,browbolts,Brow screws,bolt,armour stand,Six screws down,6,36,H-12070*6
-556,pauldron.25,shoulder and armour stand,toepads,Short pillars,pin,armour stand,Pilots project,8,78,AR-689*4 AR-687*4
-557,pauldron.26,shoulder and armour stand,toeplate,Short skirt,hang,armour stand,Skirt over the rib,1,61,AR-688*1
-558,pauldron.27,shoulder and armour stand,toebolts,Short skirt screws,bolt,armour stand,Four screws down,4,26,H-12280*4
-559,pauldron.28,shoulder and armour stand,toetip,Short tip,hook,armour stand,Ochre covers the corner,1,61,AR-690*1
-560,pauldron.29,shoulder and armour stand,toetiplock,Short tip screws,bolt,armour stand,Three heads flush,3,21,H-12055*3
-561,pauldron.30,shoulder and armour stand,heelpads,Long pillars,pin,armour stand,Pilots project,8,78,AR-692*4 AR-687*4
-562,pauldron.31,shoulder and armour stand,heelplate,Long skirt,hang,armour stand,Skirt over the rib,1,61,AR-691*1
-563,pauldron.32,shoulder and armour stand,heelbolts,Long skirt screws,bolt,armour stand,Four screws down,4,26,H-12340*4
-564,pauldron.33,shoulder and armour stand,heeltip,Long tip,hook,armour stand,Ochre covers the corner,1,61,AR-693*1
-565,pauldron.34,shoulder and armour stand,heeltiplock,Long tip screws,bolt,armour stand,Three heads flush,3,21,H-12055*3
-566,pauldron.35,shoulder and armour stand,roof,Top plate,lower,armour stand,Lifting sockets visible,1,61,AR-694*1
-567,pauldron.36,shoulder and armour stand,rooflock,Top screws,bolt,armour stand,Four heads flush,4,26,H-16420*4
-568,pauldron.37,shoulder and armour stand,slope,Sloping plate,hoist,armour stand,Outer sockets visible,1,61,AR-695*1
-569,pauldron.38,shoulder and armour stand,slopelock,Slope screws,bolt,armour stand,Four heads seated,4,26,H-16270*4
-570,pauldron.39,shoulder and lifting stems,lift,Over the shoulder,crane,robot,The feet touch both ears,0,91,
-571,pauldron.40,shoulder and lifting stems,dock,Ear screws,socket wrench,robot,Four heads down before the sling goes slack,8,46,W-24*4 H-24080*4
-572,pauldron.41,shoulder,chin,Nose plates,hang,robot,Centre seam straight,2,116,AR-696*2
-573,pauldron.42,shoulder,chinlock,Nose screws,bolt,robot,Four heads seated,4,26,H-16090*4
+427,palm.13,both drums and hand fixture,digits,Fingers and thumb,hand chain,mast,Five plugs face the open back,0,6,
+428,palm.14,both drums and hand fixture,wire,Finger wires,your hands,mast,Five wires fan out to the fingers and thumb,5,51,AR-632*1 AR-633*1 AR-634*1 AR-635*1 AR-636*1
+429,palm.15,both drums and hand fixture,test,First grip,control glove,mast,Curl the fingers and watch the wires through the open back,0,36,
+430,palm.16,both drums and hand fixture,cases,Palm covers,short wrench,mast,The fold meets the liner,13,83,AR-643*1 H-10030*10 AR-644*1 AR-645*1
+431,palm.17,both drums and hand fixture,guard,Knuckle guard,clamp handle,mast,An ochre rim stands clear of the knuckles,7,52,AR-639*1 H-12150*6
+432,palm.18,both drums and hand fixture,posts,Spacer tubes,your hands,mast,Four tubes over the post holes,4,42,AR-637*4
+433,palm.19,both drums and hand fixture,back,Palm back plate,hand wheel,mast,The last white panel closes the palm,5,42,AR-638*1 H-12160*4
+434,clearHand,both drums and split form,,,release fixtures,,"Back tight, digit tools clear, form still supporting gaiter",0,,
+435,shells.13,both drums and split form,arms,Hinge outriggers,sling,rig,Both arms on the slings at the stand with guides in place,2,38,AR-728-R*1 AR-728-L*1
+436,shells.14a,both drums and split form,armscrews,Load outriggers,feed screws,stand,Four screws in the guides with tips 5 mm through,4,26,H-10515*4
+437,hoistPair,both drums and split form,,,lift together,,Both outriggers on hooks with all four tips through,0,,
+438,shells.14b,both drums and split form,armscrews,Outrigger screws,bolt,rig,Four sunk heads,0,0,
+439,shells.15,both drums and split form,hoop,Cuff halves,clamp,rig,Both tie holes face the bar,2,116,AR-746*2
+440,shells.16,both drums and split form,hoopbolts,Cuff screws,bolt,rig,Two pairs of heads on top,4,26,H-12105*4
+441,shells.17,both drums and split form,skirt,Skirt sectors,cradle,rig,Outer gap faces the intake,2,116,AR-748-R*1 AR-748-L*1
+442,shells.18,both drums and split form,cuffs,Skirt screws,torque,rig,Heads below the running face,6,36,C-12050*6
+443,shells.19,both drums and split form,spring,Cuff detents,press,rig,Springs stand in the sockets,4,26,AR-755*4
+444,shells.20,both drums and split form,dogscrew,Lock pins,seat,rig,Shoulders land on the springs,4,26,AR-756*4
+445,shells.21,both drums and split form,glands,Lock glands,thread,rig,Pins spring out and stay captive,4,26,AR-757*4
+446,shells.22,both drums and split form,release,Cuff release,push,rig,The runner holds four heads back,0,6,
+447,shells.23,both drums and split form,cover,Wrist shutter,guide,rig,Two side slots align,1,61,AR-750*1
+448,shells.24,both drums and split form,buttons,Shutter buttons,thread,rig,Both heads enter the slots,2,16,AR-751*2
+449,shells.25,both drums and split form,apron,Intake apron,slide,rig,Narrow overlap at the wrist,1,61,AR-752*1
+450,shells.26,both drums and split form,apronbolts,Apron buttons,thread,rig,Heads clear the outer leaf,2,16,AR-753*2
+451,shells.27,both drums and split form,spine,Rear spine,hoist,rig,Spine up 150 mm with heel space clear,1,61,AR-729*1
+452,shells.28,both drums and split form,spinebolts,Spine bolts,torque,rig,Heads level with the rear plate,8,46,H-12065*8
+453,shells.29,both drums and split form,guard,Elbow shield,slide,rig,Key sits in the spine,1,61,AR-730*1
+454,shells.30,both drums and split form,lap,Shield lap,bolt,rig,Lap closes across the back,6,36,H-12060*6
+455,shells.31,both drums and split form,brow,Guard brow,key,rig,Top edge follows the ram heads,1,22,AR-731*1
+456,shells.32,both drums and split form,pinbrow,Brow screws,bolt,rig,Brow fixed at both corners,2,16,H-10060*2
+457,shells.33,both drums and split form,guards,Guard cheeks,guide,rig,Drum caps exposed,2,116,AR-732*1 AR-733*1
+458,shells.34,both drums and split form,guardbolts,Cheek bolts,bolt,rig,Drums turn between the cheeks,4,26,H-12065*4
+459,shells.35,both drums and split form,doors,Gauntlet leaves,hoist,rig,Window faces the cooler,2,116,AR-735*1 AR-736*1
+460,shells.36,both drums and split form,bush,Door bushes,press,rig,Oil bronze lips meet the ears,8,46,AR-737*8
+461,shells.37,both drums and split form,pivots,Rear hinges,slide,rig,Four pairs of ears,4,42,AR-734-R*2 AR-734-L*2
+462,shells.38,both drums and split form,feet,Hinge screws,bolt,rig,Four pairs of heads per side,16,86,H-10060*16
+463,shells.39,both drums and split form,hang,Hinge alignment,hoist,rig,Eyes align,0,6,
+464,shells.40,both drums and split form,pins,Door pins,thread,rig,Pin shoulders reach the lower ears,4,42,AR-738*4
+465,shells.41,both drums and door stands,turn,Door travel,swing,rig,Daylight at the bevel,0,6,
+466,unloadLinks,both drums and door stands,,,withdraw stirrups,,Both stops loaded at 16 degrees and four hinges secure,0,,
+467,shells.42,both drums and door stands,rim,Intake rim,locate,rig,Upper lip bridges the window,1,22,AR-739*1
+468,shells.43,both drums and door stands,rimbolts,Rim screws,bolt,rig,Two corner heads per side,4,26,H-10050*4
+469,shells.44,both drums and door stands,vanes,Intake vanes,slide,rig,Three vanes over the fan,3,33,AR-740*3
+470,shells.45,both drums and door stands,clips,Vane clips,push,rig,Six tabs bridge the joints,6,36,AR-741*6
+471,shells.46,both drums and door stands,vanebolts,Clip screws,bolt,rig,Comb slides off,12,66,H-08035*12
+472,shells.47,both drums and door stands,keepers,Latch keepers,seat,rig,Sockets face the split,8,78,AR-742*4 AR-743*4
+473,shells.48,both drums and door stands,boltsinner,Case screws,bolt,rig,Two rows clear the slides,16,86,H-08045*16
+474,shells.49,both drums and door stands,boltsouter,Keeper screws,torque,rig,Two rows clear the slides,16,86,H-08045*16
+475,shells.50,both drums and door stands,slides,Latch bolts,slide,rig,Cross holes show in the slots,4,42,AR-744*4
+476,shells.51,both drums and door stands,rods,Crossheads,thread,rig,Heads slide together,4,26,AR-745*4
+477,shells.52,both drums and door stands,trial,Latch stroke,draw,rig,Tips withdraw into the cases,0,6,
+478,resling,both drums and door stands,,,take slings,,Both leaves supported with tongues back,0,,
+479,shells.53,both drums and door stands,lock,Door latch runner,latch runner,rig,Four slides reach the keepers,0,6,
+480,shells.54,both drums and door stands,dogs,Latch locks,bolt,rig,Four heads next to the slides,4,26,H-08035*4
+481,freeDoors,both drums and cuff runner,,,clear stands,,All four locks seated and both slings clear,0,,
+482,shells.55,both drums and cuff runner,shoes,Guide shoes,press,rig,Eight runners lie level,8,46,AR-749*8
+483,shells.56,both drums and cuff runner,studs,Shoulder screws,bolt,rig,Heads clear the tracks,8,46,H-16115*8
+484,shells.57,both drums and cuff runner,outerbolts,Outer guide,pin wrench,rig,Heads seat in the guides,2,16,AR-754*2
+485,shells.58,both drums and cuff runner,test,Cuff travel,runner,rig,All four pins seated at both stops and back at transport,0,6,
+486,shells.59,both drums and cuff runner,trim,Wrist ring,locate,rig,Joint caps meet,2,38,AR-758*2
+487,shells.60,both drums and cuff runner,trimbolts,Ring screws,bolt,rig,Tie holes clear,4,26,H-10110*4
+488,shells.61,both drums and cuff runner,covers,Service covers,slide,rig,Both covers flush,2,77,AR-759*1 AR-760*1
+489,shells.62,both drums and cuff runner,coverbolts,Cover screws,torque,rig,Both locks seated,2,16,H-10032*1 H-08036*1
+490,thumbSet,drums pinned level,,,glove,,"Keep both rim supports pinned, tip at 30 degrees and sweep at 41",0,,
+491,holders,drums pinned level,,,pin holders,,Two cuff pins seated with all four transport locks in,0,,
+492,tie,drums pinned level,,,slide bar,,Both end seats keyed and bar held,0,,
+493,glove,drums pinned level,,,close glove,,"All pads on the bar, hand restrained",0,,
+494,loadRams,mast oil,,,transfer pressure,,"Prove ram load, unpin and retract both tongues 134 mm, run aft and nest both rails before hauling",0,,
+495,haul,mast oil,,,haul chain,,Ball at 7.80 m,0,,
+496,straighten,mast oil,,,hold Down,,Elbow straight and travel pin home,0,,
+497,ventMast,mast and travel pin,,,stop and vent,,Both galleries depressurised with head mated,0,,
+498,disconnect,mast and travel pin,,,withdraw head,,Both dry breaks shut and couplings parked,0,,
+499,armSupply,mast and travel pin,,,prove seats,,"Arm sealed and bled, pump inhibited pending chest power",0,,
+500,socket,mast and travel pin,,,prepare rim,,"Cap and three pins parked, four screw and washer pairs in carriers",0,,
+501,rack,mast and travel pin,,,ride bar,,"Rack low, truck braked at left dock, both gantries open",0,,
+502,ride,mast and travel pin,,,board and lower,,Folded yoke at the pickup stop,0,,
+503,grip,yoke and mast,,,grip switch,,"Two toes and two live shoes loaded, extensions locked",0,,
+504,release,yoke and mast,,,open handle,,Mast jaws clear on the rider side,0,,
+505,leave,four yoke seats,,,hold lift,,"Drop, advance, rise to 15 m",0,,
+506,station,four yoke seats,,,fly west then forward,,Braked at the turn station,0,,
+507,turn,four yoke seats,,,extend and yaw,,"Rider west, beam high, half turn locked",0,,
+508,tilt,four yoke seats,,,pitch,,15 degrees out and pitch locked,0,,
+509,approach,four yoke seats,,,fly in,,At guide entry with both gantries clear,0,,
+510,dock,four yoke seats,,,hold receiver stroke,,"Ball seated, cams and heels locked, travel braked",0,,
+511,shoes,locked tongs and heels,,,magnet switch,,Shoes reeled up and front rail shortened,0,,
+512,raiseRack,locked tongs and heels,,,dock button,,"Both saddles locked, clip in tray, peg at 17.12 m",0,,
+513,rear,locked tongs and heels,,,jog trunnion,,"Near half gripped, indexed and held at rear stop",0,,
+514,front,locked tongs and heels,,,index opposite,,"Deep half gripped, indexed and held at front stop",0,,
+515,lowerRack,locked tongs and heels,,,dock button,,"Track stowed, empty lift down and upper gantry shut",0,,
+516,keys,locked tongs and heels,,,advance slides,,Both halves in 590 mm with keys engaged,0,,
+517,rise,locked tongs and heels,,,lift together,,Both halves up 12 mm against cup,0,,
+518,bolts,locked tongs and heels,,,press four plungers,,Four separate 68 mm strokes seat four washers and bolts,0,,
+519,clearBeam,locked tongs and heels,,,withdraw carriers,,"Rope clear, upper gantry open, empty carriers down and folded",0,,
+520,connect,locked tongs and heels,,,mate leads,,Arm plug and all three motor plugs latched,0,,
+521,eye100,locked tongs and heels,,,hold extend,,100 degree eye up 20 mm into the fork,0,,
+522,pin100,locked tongs and heels,,,push and clip,,100 degree chest pin and both clips home,0,,
+523,eye180,locked tongs and heels,,,hold extend,,180 degree eye up 20 mm into the fork,0,,
+524,pin180,locked tongs and heels,,,push and clip,,180 degree chest pin and both clips home,0,,
+525,eye260,locked tongs and heels,,,hold extend,,260 degree eye up 20 mm into the fork,0,,
+526,pin260,locked tongs and heels,,,push and clip,,260 degree chest pin and both clips home,0,,
+527,clamp,locked shoulder and yoke,,,close draw clamp,,Runner locked and shaft supported,0,,
+528,strip,locked shoulder and yoke,,,open catches,,Both end seats in trays,0,,
+529,pins,locked shoulder and yoke,,,extract pins,,"Both holders supported, two pins in trays",0,,
+530,struts,locked shoulder and yoke,,,raise feet,,Both holders off the shaft,0,,
+531,open,locked shoulder and yoke,,,reverse grip,,Thumb clear and all digits open,0,,
+532,draw,locked shoulder and yoke,,,run clamp,,Bar forward 2.12 m with two lift saddles catching,0,,
+533,returnBar,locked shoulder and yoke,,,lower fork,,"Clamp clear, bar forward another 2.72 m, tools stowed",0,,
+534,tongs,locked shoulder,,,release grip,,"Sleeves restored, toes down and retracted",0,,
+535,backAway,locked shoulder,,,reverse guide,,"Yoke clear, crane and truck returned",0,,
+536,rest,locked shoulder,,,set shoulder,,"Arm straight at 18.5 degrees, roll centred and supported",0,,
+537,covers.1,locked shoulder and elbow lift,E1,Twin gear guard,spread,robot,Both returns behind the links,1,22,AR-266*1
+538,covers.2,locked shoulder and elbow lift,E2,Drum half shells,snap,robot,Both saddles over centre on each waist,4,70,AR-265*4
+539,covers.3,locked shoulder and elbow lift,E3,Oval cheeks,slide,robot,Both plates supported on the lift,2,38,AR-267*2
+540,covers.4,locked shoulder and elbow lift,E4,Keeper caps,press,robot,Four buttons bottomed before unloading pads,4,42,AR-268*4
+541,pauldron.1,shoulder and armour stand,hoop,Inner hoop,hoist,armour stand,Jaws close on both ends,1,61,AR-671*1
+542,pauldron.2,shoulder and armour stand,staves,Drum staves,slide,armour stand,Seven pairs of tabs line up,7,391,AR-672*7
+543,pauldron.3,shoulder and armour stand,outer,Outer hoop,clamp,armour stand,Both seams close,1,61,AR-673*1
+544,pauldron.4,shoulder and armour stand,innerbolts,Inner flange,bolts,armour stand,Fourteen yellow heads,14,76,C-12050*14
+545,pauldron.5,shoulder and armour stand,outerbolts,Outer flange,turn and bolt,armour stand,Outer seam tight,14,76,C-12050*14
+546,pauldron.6,shoulder and armour stand,cross,Drum crosshead,hoist,armour stand,Lands face both trusses,1,61,AR-674*1
+547,pauldron.7,shoulder and armour stand,crosslock,Crosshead screws,bolt,armour stand,Four screws seated,4,26,H-16065*4
+548,pauldron.8,shoulder and armour stand,feet,Ear feet,locate,armour stand,"Both feet the same part, one turned half round",2,116,AR-675*2
+549,pauldron.9,shoulder and armour stand,truss,Side trusses,hoist,armour stand,The channels face each other,2,116,AR-676-R*1 AR-676-L*1
+550,pauldron.10,shoulder and armour stand,headlock,Truss heads,bolt,armour stand,Both top corners flush,4,26,H-16080*4
+551,pauldron.11,shoulder and armour stand,footlock,Truss feet,draw tight,armour stand,Four heads down per foot,8,46,H-16080*8
+552,pauldron.12,shoulder and armour stand,beam,Crown beam,lower,armour stand,The cover threads face up,1,61,AR-677*1
+553,pauldron.13,shoulder and armour stand,nose,Nose rail,slide,armour stand,Four corners meet the trusses,1,61,AR-678*1
+554,pauldron.14,shoulder and armour stand,railbolts,Cross screws,bolt,armour stand,Eight heads flush,8,46,H-16065*8
+555,pauldron.15,shoulder and armour stand,front,Front leg rib,lift,armour stand,Rib on the truss,1,61,AR-679*1
+556,pauldron.16,shoulder and armour stand,frontlock,Front leg screws,bolt,armour stand,Four screws seated,4,26,H-12065*4
+557,pauldron.17,shoulder and armour stand,rear,Rear leg rib,lift,armour stand,Rib on the truss,1,61,AR-680*1
+558,pauldron.18,shoulder and armour stand,rearlock,Rear leg screws,bolt,armour stand,Four screws seated,4,26,H-12065*4
+559,pauldron.19,shoulder and armour stand,cheekpads,Cheek pillars,pin,armour stand,Ten exposed pilots,10,96,AR-682*10
+560,pauldron.20,shoulder and armour stand,rings,Cheek cushions,press,armour stand,Dark rings around the pilots,10,96,AR-687*10
+561,pauldron.21,shoulder and armour stand,cheeks,Cheek panels,hang,armour stand,Folded edges turn in over the cushions,2,116,AR-681-R*1 AR-681-L*1
+562,pauldron.22,shoulder and armour stand,cheekbolts,Cheek screws,bolt,armour stand,Five screws each side,10,56,H-12260*10
+563,pauldron.23,shoulder and armour stand,brows,Brow strips,hook,armour stand,Returns cover the end seam,2,116,AR-683-R*1 AR-683-L*1
+564,pauldron.24,shoulder and armour stand,browbolts,Brow screws,bolt,armour stand,Six screws down,6,36,H-12070*6
+565,pauldron.25,shoulder and armour stand,toepads,Short pillars,pin,armour stand,Pilots project,8,78,AR-689*4 AR-687*4
+566,pauldron.26,shoulder and armour stand,toeplate,Short skirt,hang,armour stand,Skirt over the rib,1,61,AR-688*1
+567,pauldron.27,shoulder and armour stand,toebolts,Short skirt screws,bolt,armour stand,Four screws down,4,26,H-12280*4
+568,pauldron.28,shoulder and armour stand,toetip,Short tip,hook,armour stand,Ochre covers the corner,1,61,AR-690*1
+569,pauldron.29,shoulder and armour stand,toetiplock,Short tip screws,bolt,armour stand,Three heads flush,3,21,H-12055*3
+570,pauldron.30,shoulder and armour stand,heelpads,Long pillars,pin,armour stand,Pilots project,8,78,AR-692*4 AR-687*4
+571,pauldron.31,shoulder and armour stand,heelplate,Long skirt,hang,armour stand,Skirt over the rib,1,61,AR-691*1
+572,pauldron.32,shoulder and armour stand,heelbolts,Long skirt screws,bolt,armour stand,Four screws down,4,26,H-12340*4
+573,pauldron.33,shoulder and armour stand,heeltip,Long tip,hook,armour stand,Ochre covers the corner,1,61,AR-693*1
+574,pauldron.34,shoulder and armour stand,heeltiplock,Long tip screws,bolt,armour stand,Three heads flush,3,21,H-12055*3
+575,pauldron.35,shoulder and armour stand,roof,Top plate,lower,armour stand,Lifting sockets visible,1,61,AR-694*1
+576,pauldron.36,shoulder and armour stand,rooflock,Top screws,bolt,armour stand,Four heads flush,4,26,H-16420*4
+577,pauldron.37,shoulder and armour stand,slope,Sloping plate,hoist,armour stand,Outer sockets visible,1,61,AR-695*1
+578,pauldron.38,shoulder and armour stand,slopelock,Slope screws,bolt,armour stand,Four heads seated,4,26,H-16270*4
+579,pauldron.39,shoulder and lifting stems,lift,Over the shoulder,crane,robot,The feet touch both ears,0,91,
+580,pauldron.40,shoulder and lifting stems,dock,Ear screws,socket wrench,robot,Four heads down before the sling goes slack,8,46,W-24*4 H-24080*4
+581,pauldron.41,shoulder,chin,Nose plates,hang,robot,Centre seam straight,2,116,AR-696*2
+582,pauldron.42,shoulder,chinlock,Nose screws,bolt,robot,Four heads seated,4,26,H-16090*4
+583,covers.5,locked shoulder and lift,S1,Guide sleeves,wrap,robot,All three splits clear the switch strips,3,33,AR-147*3
+584,covers.6,locked shoulder and lift,S2,Drum extensions,clip,robot,Both shoes home on each end,2,38,AR-697*2

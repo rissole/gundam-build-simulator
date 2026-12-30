@@ -56,6 +56,10 @@ func neutral_action(_action: String) -> bool:return false
 func manual_control_actions(objective: Dictionary) -> Array:
 	return [str(objective.get("command",""))]
 
+## What may be done here instead of this objective of `owner`'s page (a finished copy swapped in): it
+## glows too, and the arrow stays with what the page asks for.
+func manual_offers(_objective: Dictionary, _owner: String) -> Array[Dictionary]:return []
+
 ## What the player sets on this machine by hand for an objective no control of it
 ## performs: {"build","station"} (a build and the machine's own station that takes
 ## it), or {}. The guidance then cues the build where it lies, its place on the

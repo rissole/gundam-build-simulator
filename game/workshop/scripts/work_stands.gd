@@ -11,7 +11,7 @@ extends WorkshopEquipment
 const Finish = preload("res://scripts/control_finish.gd")
 const Outline = preload("res://scripts/interaction_outline.gd")
 const Names = preload("res://scripts/player_names.gd")
-const MACHINES = ["coil_winder","engine_crank","pump_drive","ring_catch"]
+const MACHINES = ["coil_winder","engine_crank","pump_drive","ring_catch","finger_drive"]
 const INK = Color("eef5f4")
 ## Radians a pixel: a comfortable swipe is about a quarter turn.
 const SPEED = .010
@@ -333,7 +333,7 @@ func controls_on(id: String) -> Array:
 	var guidance = game.get("manual_control_guidance")
 	if not is_instance_valid(guidance):return []
 	return guidance.asked_entries().filter(func(entry):return entry.has("on_build") and hold_of(entry.on_build) == id).map(func(entry):
-		return {"owner":entry.on_build,"sid":entry.action,"child":"","control":true,"point":entry.point,"depth":.065,"allowed":entry.get("allowed",[]),"through":entry.get("allow_body_hit",false)})
+		return {"owner":entry.on_build,"sid":entry.action,"child":"","control":true,"guide_grip":entry.get("guide_grip",false),"point":entry.point,"depth":.065,"allowed":entry.get("allowed",[]),"through":entry.get("allow_body_hit",false)})
 
 ## The player is to take a build to `station`, the one place it is made in: said, and lit.
 func send(station: String) -> String:
@@ -351,6 +351,7 @@ func way_controls(way: Array) -> Array[Dictionary]:
 	return result
 
 func seen(found: Dictionary) -> bool:
+	if found.get("guide_grip",false) and game.camera.global_position.distance_to(found.point)>game.REACH:return false
 	return game.targeting.can_see(found.point,found.allowed,found.through,found.depth)
 
 ## The shortest way round that shows the player one of `found`, all on `id`'s work:
@@ -376,8 +377,12 @@ func _way_to(id: String, found: Dictionary, from: Vector3 = game.camera.global_p
 	if free == null or body == null:return {}
 	var pivot: Vector3 = game.stations[id].global_position
 	var eye := from-pivot
-	# Only the work itself is worth turning out of the way.
-	if found.through or not covers(body,pivot+eye,found.point,found.depth):return {}
+	# A grip at the far end can also turn into reach. Further back,
+	# the marker on the work brings the player to the stand first.
+	var short: bool = found.get("guide_grip",false) and from.distance_to(found.point)>game.REACH
+	if short:
+		if eye.length()-(found.point-pivot).length()>game.REACH:return {}
+	elif found.through or not covers(body,pivot+eye,found.point,found.depth):return {}
 	var kept: Vector3 = _kept.axis if _kept.get("key","") == found.owner+"/"+found.sid else Vector3.ZERO
 	# Looked for from another spot (_spot_for()), every other turn is enough.
 	var ways: Array = _about(_bench(id)*(free as Vector3),kept,1 if from == game.camera.global_position else 2) if free != Vector3.ZERO else _any_way(id,body,found,eye,kept)
@@ -392,7 +397,7 @@ func _way_to(id: String, found: Dictionary, from: Vector3 = game.camera.global_p
 ## goes round the work instead; then everything but the work, from where the eye is.
 func _shows(body: CollisionObject3D, found: Dictionary, pivot: Vector3, eye: Vector3, turn: Quaternion) -> bool:
 	var point: Vector3 = pivot+turn*(found.point-pivot)
-	if point.distance_to(pivot+eye) > game.REACH-.02 or covers(body,pivot+turn.inverse()*eye,found.point,found.depth):return false
+	if point.distance_to(pivot+eye) > game.REACH-.02 or (not found.through and covers(body,pivot+turn.inverse()*eye,found.point,found.depth)):return false
 	var query := PhysicsRayQueryParameters3D.create(pivot+eye,point,game.WORLD_MASK)
 	var mine: Array[RID] = game.targeting._own_bodies()
 	mine.append(body.get_rid())
@@ -571,6 +576,21 @@ func _step_for(id: String, found: Dictionary) -> Variant:
 			var spot: Vector3 = feet+way*STEP
 			if (spot+eye).distance_to(found.point) > game.REACH-.05 or not walks_to(feet,spot):continue
 			if not game.targeting.can_see(found.point,found.allowed,found.through,found.depth,spot+eye) and (found.has("control") or _way_to(id,found,spot+eye).is_empty()):continue
+			_stepped.spot = spot
+			_stepped.away = feet.distance_to(spot)
+			return spot
+	# Rolling a long shaft cannot expose an axial socket. Try looking
+	# along the bore from the aisle at the end of the work. Check direct
+	# sight as well as the walk before pointing there.
+	var axis: Variant = freedom(id)
+	if axis is Vector3 and axis.is_equal_approx(Vector3.RIGHT):
+		var centre: Vector3 = game.stations[id].global_position
+		var end := bench.x if bench.x.dot(found.point-centre)>0 else -bench.x
+		for inset in [0.0,.1,.2]:
+			var spot: Vector3 = found.point+end*(game.REACH-.35-inset)+back*.76
+			spot.y = feet.y
+			if (spot+eye).distance_to(found.point)>game.REACH-.05:continue
+			if not game.targeting.can_see(found.point,found.allowed,found.through,found.depth,spot+eye) or not walks_to(feet,spot):continue
 			_stepped.spot = spot
 			_stepped.away = feet.distance_to(spot)
 			return spot

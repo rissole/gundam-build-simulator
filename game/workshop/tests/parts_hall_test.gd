@@ -70,6 +70,8 @@ func setup() -> void:
 	game.world._make_preparation_area()
 	game.leg_content.equipment = {}
 	game.equipment_factory.build(["work_stands"])
+	# A row that holds a lambda keeps the factory, and with it every machine's script, at exit.
+	expect(game.equipment_factory._rows.all(func(row):return row.setup.is_standard()),"every machine's row names its setup")
 	stands = game.equipment.get_equipment("work_stands")
 	stands.set_process(false)
 	game.hud = Prompt.new()
@@ -105,8 +107,26 @@ func setup() -> void:
 	game.started = true
 	game.paused = false
 
+## Keep testing the same pickup rays in the now-empty bays. Check the
+## production identities on their rack first, then stock one extra test piece
+## in each bay. The rack builds keep their own roots throughout.
+func stock_core_test_bays() -> void:
+	for id in ["core_nose","core_quarter_near","core_contact","core_nose_cover","core_door","core_hinge_1","core_rim_block_1","core_grab_block","core_hinge_block","core_latch_1","core_tail_1","core_shaft","core_strut_1","core_lever","core_heart","core_panel_near","core_lid","core_pad_far"]:
+		var assembly: Dictionary = game.model.assemblies[id]
+		var root_id: String = assembly.slots[game.runtime.definition(id).root_slot]
+		var item: Dictionary = game.model.items[root_id].duplicate()
+		expect(item.owner==id and game.model.count_at(item.kind,"bin")==0 and preload("res://scripts/waiting_rack.gd").has(id),id+" begins on the waiting rack with its shelf empty")
+		item.owner = ""
+		item.slot = ""
+		item.instance_id = root_id+"_test"
+		game.model.items[item.instance_id] = item
+		game.model.set_item_location(item.instance_id,"bin")
+	game.model.reindex()
+	game.storage.refresh()
+
 func sections_of(family: String) -> Array:
 	if family in SHARED:return ["fasteners"]
+	if Core.data(Core.FINGER).parts.has(family.to_lower()):return ["legs"]
 	# The chest's own screws, pins and seals stand with it, whatever their number starts with.
 	if column_of(family).get("section","")=="chest":return ["chest"]
 	if family.begins_with("CH-7") and Core.data(Core.CHEST).parts.has(family.to_lower()):return ["cockpit"]
@@ -177,7 +197,7 @@ func stock() -> void:
 		# Compact cabinets and the hardware bank keep small hand parts in drawers
 		# too; elsewhere a drawer holds exactly the pocket parts.
 		var column: Dictionary = column_of(part.family)
-		var drawer: bool = part.carry_class=="pocket" or column.get("type","") in ["c","m"] or part.family in SHARED
+		var drawer: bool = part.carry_class=="pocket" or column.get("type","") in ["c","m","d"] or part.family in SHARED
 		# The chest's long pocket strips stand on a shelf; its small drawers have a cabinet of their own.
 		# So do the calf engine's thin seals.
 		if section in ["chest","cockpit","booster_engines"] or Core.data(Core.ENGINE).parts.has(kind) and section!="fasteners":drawer = column.type in ["c","m","h"]
@@ -221,7 +241,7 @@ func stock() -> void:
 	expect(scaled.is_empty(),"Every shelf and bay displays its full-size source mesh. Scaled parts "+str(scaled))
 	# The orientation room's parts stay in its own rack; its hub starts on its bench.
 	var room: Dictionary = layout.workshop.orientation
-	var room_kinds: Array = game.type_sources.keys().filter(func(k):return game.model.definitions.parts[k].family.begins_with("OR-1") or game.model.definitions.parts[k].family=="H-12025")
+	var room_kinds: Array = game.type_sources.keys().filter(func(k):return game.model.definitions.parts[k].family in ["OR-100","OR-110","OR-120","H-12025"])
 	var hall_kinds: Array = game.type_sources.keys().filter(func(k):return k not in room_kinds)
 	# A coil's outer winding comes off the inner one's reel.
 	hall_kinds = hall_kinds.filter(func(k):return not hall.same_stock.has(game.model.definitions.parts[k].family))
@@ -423,6 +443,7 @@ func fitted_bays() -> void:
 					"LG-510":decks[1] = .99
 					"LG-330","PC-207":decks[2] = 1.35
 					"LG-320-L","LG-325-L":decks[1] = 1.05
+			if column.has("levels"):decks = column.levels
 			var model: String = {"s":"deck_80","L":"deck_160","X":"deck_240"}[column.type]
 			wanted[model] = []
 			for y in decks:wanted[model].append(Vector3(x,y,0))
@@ -498,7 +519,7 @@ func hardware_stock() -> void:
 		if stocked==0 or stocked*piece.x*piece.y*piece.z>room or range(3).any(func(i):return sides[i]>clear[i]):tight.append("%s x%d"%[drawer.family,stocked])
 	for screw in ["h-06016","h-08025"]:
 		var total: int = game.model.count_at(screw,"bin")
-		expect(total==(66 if screw=="h-06016" else 63),"%s includes both pumps, screw rings and chambers in the shared drawer: %d"%[screw,total])
+		expect(total==(78 if screw=="h-06016" else 63),"%s includes both pumps, screw rings and chambers in the shared drawer: %d"%[screw,total])
 	var kept: Array = hall.fasteners.drawers.map(func(d):return d.family).filter(func(f):return f!=null)
 	kept.sort()
 	expect(kept==SHARED and SHARED.all(func(f):return column_of(f).is_empty()),"The bank is the one home of the shared fasteners: "+str(kept))

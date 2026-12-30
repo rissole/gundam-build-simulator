@@ -9,6 +9,7 @@ import kit
 kit._turn()
 import bone
 import elbow
+import covers
 import finger
 import frame_fit
 import lines
@@ -168,7 +169,7 @@ def glove(gesture):
     for y in finger.ROW:
         short = abs(y)>.3
         angles = ((7,80,74) if short else (7,90,62)) if gesture=='bar' else (
-            (66,84,84) if gesture=='fist' else O)
+            finger.FIST if gesture=='fist' else O)
         out.extend(q for _,q in finger.body(finger.sub(short,y),angles))
     out.extend(q for _,q in thumb.body({'bar':thumb.GRIP,'fist':thumb.FIST,'flat':O}[gesture]))
     return out
@@ -206,17 +207,19 @@ def check_motion(body):
             bare = Tree(parts(bone.SUB)+parts(ring.SUB)+list(pauldron.motors((a-15,0,0))))
             assert not (hit:=contact(bare,body,T)),(a,hit)
     # Check both hand outlines against the body during wrist work.
+    skins = Tree(list(covers.moving(0))+list(covers.installed(20)))
     digits = Tree(glove('flat')+glove('fist'))
     for twist in range(-45,46,15):
         for flex in (-45,0,45):
             for side in (-45,0,45):
                 T = wrist.frame(kit._mm(wrist.spin(twist),wrist.bend(flex,side)))
+                assert not (hit:=contact(digits,skins,T)),(twist,flex,side,hit)
                 assert not (hit:=contact(digits,body,after(RAISE,T))),(twist,flex,side,hit)
     print('Straight arrival to working splay and 63 wrist poses.',flush=True)
     for i in range(7):
         a = 18.5+.25*i
         T = (kit.turned(O,Y,-a)[0],CENTRE)
-        cap = Tree(head(splay=a)+lines_fit.HEAD[:2])
+        cap = Tree(head(splay=a)+list(covers.installed(a))+lines_fit.HEAD[:2])
         assert not (hit:=contact(cap,body,T)),(a,hit)
         if i==0:
             hit = contact(cap,body,after(kit.turned(CENTRE,X,114),T))
@@ -224,7 +227,7 @@ def check_motion(body):
             print('Blocked at 18.5 out, 114 up:',hit,flush=True)
     rotor = {"teeth","wheel","toothbolts","rim0","sockets","rim1"}
     shoulder = Tree([q for q in head() if q.piece not in ring.P or q.piece.page not in rotor]
-                    +lines_fit.HEAD[:2])
+                    +list(covers.installed(20))+lines_fit.HEAD[:2])
     for lift in range(131):
         T = after(kit.turned(CENTRE,X,lift),RAISE)
         assert not (hit:=contact(cap,body,T)),(lift,hit)
@@ -246,7 +249,7 @@ def check_motion(body):
             assert not (hit:=contact(wheel,body,A)),(roll,lift,hit)
     for bend in range(0,141,5):
         T = elbow.pose(bend)
-        arm = Tree([q for q in elbow.moving(bend) if elbow.group(q)!=0]+ram.moving(bend))
+        arm = Tree([q for q in elbow.moving(bend) if elbow.group(q)!=0]+ram.moving(bend)+list(covers.moving(bend)))
         fore = Tree(payload+[q for q in plumbing(bend)
                              if q.key not in {p.key for p in lines_fit.HEAD}])
         if bend<=100:
@@ -281,6 +284,42 @@ def check_motion(body):
     print('Raise samples clear:',cleared,'paths stopped:',len(blocked),flush=True)
 
 
+def swept_gap(faces, hand, start, end, wall):
+    """Signed box expansion at contact with a translating surface, in metres.
+
+    A triangle swept along a line is a prism. Separating axes are the
+    box normals, prism face normals and edge cross products. Dividing
+    by the axis one-norm gives the same cubic clearance as gap().
+    A fan includes all of a concave face, conservatively filling recesses.
+    """
+    shift = F.M.sub(end,start)
+    centre = F.mid(wall)
+    extent = F.M.sub(wall[1::2],centre)
+    dot, cross = F.M.dot, F.M.cross
+    closest = math.inf
+    for face,*_ in faces:
+        points = [F.M.sub(add(F.world(hand,p),start),centre) for p in face]
+        for j in range(2,len(points)):
+            tri = points[0],points[j-1],points[j]
+            edges = [F.M.sub(tri[i],tri[i-1]) for i in range(3)]
+            axes = [X,Y,Z,cross(*edges[:2])]
+            axes.extend(cross(edge,shift) for edge in edges)
+            axes.extend(cross(edge,d) for edge in edges+[shift] for d in (X,Y,Z))
+            distance = -math.inf
+            for axis in axes:
+                norm = sum(map(abs,axis))
+                if not norm:
+                    continue
+                projected = [dot(axis,p) for p in tri]
+                step = dot(axis,shift)
+                reach = dot(tuple(map(abs,axis)),extent)
+                separation = max(min(projected)+min(step,0),-max(projected)-max(step,0))
+                distance = max(distance,(separation-reach)/norm)
+            closest = min(closest,distance)
+    assert math.isfinite(closest)
+    return closest
+
+
 def travel(body):
     # Payload only. The A5 tooling stays on the yoke.
     load = (head(True)+shells.upper()+elbow.moving(0)+ram.moving(0)
@@ -300,22 +339,29 @@ def travel(body):
                            (kit._mv(R,p) for p in corners(box(moving))))
             assert min(gap(span(pitch,F.STATION,F.STATION),w) for _,w in hall)>.02
         path = F.legs(hand)
-        envelopes = [(q.key,bounds(F.world(hand,p) for p in corners(box(q)))) for q in load]
+        envelopes = [(q.key,bounds(F.world(hand,p) for p in corners(box(q))),q.faces)
+                     for q in load]
         for n,faces in F.M.tie_parts().items():
-            envelopes.append((n,bounds(F.world(hand,p) for face,*_ in faces for p in face)))
+            faces = list(faces)
+            envelopes.append((n,bounds(F.world(hand,p) for face,*_ in faces for p in face),
+                              lambda faces=faces: faces))
         robot = list(F.robot(hand))
         least = (99.,)
-        region = bounds(p for _,b in envelopes for p in corners(b))
+        region = bounds(p for _,b,_ in envelopes for p in corners(b))
         for i,(a,z) in enumerate(zip(path,path[1:])):
             near = [(k,w) for k,w in hall+robot if gap(span(region,a,z),w)<.3]
-            for n,b in envelopes:
+            for n,b,surfaces in envelopes:
                 sweep = span(b,a,z)
                 for k,w in near:
-                    least = min(least,(gap(sweep,w),n,k,i))
+                    distance = gap(sweep,w)
+                    if distance <= .002:
+                        distance = swept_gap(surfaces(),hand,a,z,w)
+                        print('Swept faces',hand,n,k,i,distance,flush=True)
+                    least = min(least,(distance,n,k,i))
         assert least[0]>.002,least
         at = F.receiver(hand)
         lift = (at[0]-.9,at[0]+.9,.01,17.50,21.,22.23)
-        assert min(gap(span(b,at,at),lift) for _,b in envelopes)>1
+        assert min(gap(span(b,at,at),lift) for _,b,_ in envelopes)>1
         # At entry, the rack's half and its carrier intentionally enclose
         # the ball. A6 tests the bore, liner, neck and screw seats separately.
         targets = [(q.key,box(q)) for q in load if q.piece.page!="ball" and q.key!="AR-152"]

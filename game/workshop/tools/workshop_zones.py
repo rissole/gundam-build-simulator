@@ -106,6 +106,8 @@ KEEP_CLEAR = {
     "hangar_spawn": (SX - 1.0, SX + 1.0, SZ - 1.0, SZ + 1.0),
     # The chest's build lift, at (-7.4, 10.4), and the work round it.
     "chest_lift": (-11.6, -3.2, 5.3, 13.0),
+    # The floor stands behind it, the beam on them (3.4 long) and the way round it.
+    "chest_stands": (-9.5, -4.7, 14.1, 17.0),
     # The parts trolley (1.30 x 0.70): its home in front of the hall, where no end bay may stand,
     # its way past the parked arm rig, and its parking by the benches and by the core's rig.
     "trolley_home": (7.35, 8.95, -1.05, -.05), "trolley_way": (12.6, 16.3, -.45, .2),
@@ -214,7 +216,6 @@ SOLID_UNITS = [
     ("chamber_", "chamber_bed", "module"),
     ("core_rack_", "core_rack", "module"),
     ("chest_store_", "chest_store", "assembly_stores"),
-    ("core_store", "core_store", "assembly_stores"),
     ("backpack_store", "backpack_store", "assembly_stores"),
     ("arm_cassette", "arm_cassette", "staging"), ("arm_park_pedestal_", "arm_cassette", "staging"),
     ("right_arm_store", "right_arm_store", "staging"),

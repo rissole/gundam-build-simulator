@@ -5,7 +5,7 @@
 
 **Arm axes, metres:** t down the arm from the shoulder ball's centre, e outwards, f forward. Elbow t 3.00, wrist t 5.60. Angles about the arm: 0 along e, 90 along f. Finished, the arm hangs 18.5° out from (2.45, 0, 14.40); delivered at 15°.
 
-[Whole build and load transfers](whole.md) · [573 operations](whole.csv) · [2,406 pieces in 506 bins](whole-stock.csv) · [Motion and blocked combinations](whole_fit.md)
+[Whole build and load transfers](whole.md) · [584 operations](whole.csv) · [2,447 pieces in 527 bins](whole-stock.csv) · [Motion and blocked combinations](whole_fit.md)
 
 ## What the open points came to
 
@@ -33,11 +33,14 @@
 | `cooler` | Oil cooler with its fan and the arm's oil pump | AR-431..459 | 93, built |
 | `wrist` | Twist cage, ball in a split collar, boot | AR-461..509 | 91, built |
 | `wram` | Wrist ram, two of the same | AR-511..539 | 52 each, built |
-| `finger` | Finger, four of the same but for one length | AR-541..589 | 107 each, built |
+| `finger` | Finger, four of the same but for one length | AR-541..589 | 110 each, built |
 | `thumb` | Thumb on its base | AR-591..619 | 98, built |
-| `palm` | Palm frame, wiring, back plate | AR-621..669 | 99, built |
+| `palm` | Palm frame, wiring, back plate | AR-621..669 | 112, built |
 | [pauldron](pauldron.md) | Frame, round neck, panels | AR-671..719 | 176, built |
+| [covers](elbow_covers.md) | Removable shells, cheeks and skirts | AR-147, AR-265..268, AR-697 | 16, built |
 | [shells](shells.md) | Upper arm shells, forearm shells, guard, latches, sliding cuff | AR-721..819 | 241, built |
+
+One bench tool also needs a model and a home on the bench: the ring's [centre plug](ring.md#what-holds-the-poles), Ø79 × 480 mm, 5.7 kg.
 
 The turning shoulder is the chest's: [turn](../../torso/chest/parts/turn.md), `hubmotor` and [sockets](../../torso/chest/parts/sockets.md).
 
@@ -91,7 +94,7 @@ Use the seats in [frame.py](frame.py) and the assembled [services](services.md).
 
 **Tray to wrist.** Use the middle spool for the vane. The other two spools feed four Ø16 lines. At f 0.540 use t 3.870 for the rear ram and 4.130 for the outer. Connect e −0.028 to the pivot head side and +0.028 to the far side. Fit short swivels in the ram heads and long ones in the tray. Preserve the [rolling hose space](services.md#access-and-movement) around the flange, including the four planes between t 4.314 and 4.389. Fit [AR-373..376](lines.md#wrist-restraints) around the two fixed wrist plates before the cart test.
 
-**Across the elbow.** Run pressure from the heel at e +0.125 and return at +0.065, both at t 3.875 on f −0.30, to the two AR-264 valves on the lower bone at e +0.05 and −0.05 respectively, t 1.83 on f −0.476. Both ends take M24 tails 24 mm deep. Feed a Ø40 cable from e 0, f −0.36, t 2.30 to the rear of AR-331 at e 0, f −0.30, t 3.705. Pass the lines through AR-263 near f −0.515 in link coordinates. Fit the [dry branches and rolling returns](lines.md) before the first powered bend. AR-360-F holds the hoses between both withdrawal stems. Keep the tracks clear from e −0.608 to +0.608 and the four rear drivers clear at 90°. After allowing for the tails and both cable bores the trial cuts are 4.553, 4.593 and 4.604 m for return, pressure and cable. Verify the bend ratings and swaged seals on real stock.
+**Across the elbow.** Run pressure from the heel at e +0.125 and return at +0.065, both at t 3.875 on f −0.30, to the two AR-264 valves on the lower bone at e +0.05 and −0.05 respectively, t 1.83 on f −0.476. Both ends take M24 tails 24 mm deep. Feed a Ø40 cable from e 0, f −0.36, t 2.30 to the rear of AR-331 at e 0, f −0.30, t 3.705. Pass the lines through AR-263 near f −0.515 in link coordinates. Fit the [dry branches and rolling returns](lines.md) before the first powered bend. AR-360-F holds the hoses between both withdrawal stems. Keep the tracks clear from e −0.608 to +0.608 and the four rear drivers clear at 90°. After allowing for the tails and both cable bores the cuts are 4.517, 4.559 and 4.572 m for return, pressure and cable. Verify the bend ratings and swaged seals on real stock.
 
 **Cuff.** AR-746 carries the Ø40 transport pins at t 5.40. AR-747 connects the upper lip of AR-480 to the sliding race. Fit both flexible parts before fitting the palm. Release the tie bar, holders and pins before withdrawing the cuff and skirt 580 mm towards the elbow. Keep a clear bore of 1.16 m from t 4.72 to 4.92 when retracted. Confirm all four keys before enabling full wrist motion. Centre and lock the wrist before extending. See [the boot length and hand checks](armour.md#clearance-checks).
 

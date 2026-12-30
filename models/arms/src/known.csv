@@ -1,0 +1,50 @@
+part,kind,place,deep_mm,long_mm,why
+AR-681,square,"between [0.297, 0.625, -0.604] and [1.495, 0.625, 0.325]",,1531,"cut edge of folded sheet: the lower wall's free edge, one corner"
+AR-681,square,"between [0.32, 0.625, -0.587] and [1.506, 0.625, 0.33]",,1514,"cut edge of folded sheet: the lower wall's free edge, the other corner"
+AR-681,square,"between [1.09, 0.68, -0.315] and [1.57, 0.68, 0.585]",,1025,"cut edge of folded sheet: the sloping front wall's free edge, one corner"
+AR-681,square,"between [1.107, 0.68, -0.305] and [1.588, 0.68, 0.594]",,1024,"cut edge of folded sheet: the sloping front wall's free edge, the other corner"
+AR-681,square,"between [0.462, 0.68, 0.602] and [1.106, 0.68, 0.818]",,684,"cut edge of folded sheet: the top wall's free edge, one corner"
+AR-681,square,"between [0.474, 0.68, 0.588] and [1.086, 0.68, 0.792]",,650,"cut edge of folded sheet: the top wall's free edge, the other corner"
+AR-681,square,"between [0.296, 0.625, 0.329] and [0.455, 0.625, 0.805]",,507,"cut edge of folded sheet: the rear wall's free edge, one corner"
+AR-681,square,"between [0.319, 0.625, 0.334] and [0.474, 0.625, 0.798]",,494,"cut edge of folded sheet: the rear wall's free edge, the other corner"
+AR-688,back +Y,X 1520 Y 840,7.1,8,brief 07a: the front edge broken by 35
+AR-688,square,"between [0.887, 0.74, -1.351] and [1.051, 0.74, -0.388]",,982,"cut edge of folded sheet: the rear wall's free edge, inner corner"
+AR-688,square,"between [1.27, 0.61, -1.423] and [1.526, 0.61, -0.658]",,812,"cut edge of folded sheet: the front leg's long free edge, inner corner"
+AR-688,square,"between [1.053, 0.74, -0.668] and [1.52, 0.74, -0.387]",,550,"cut edge of folded sheet: the top wall's free edge, inner corner"
+AR-688,square,"between [1.024, 0.74, -1.564] and [1.273, 0.74, -1.411]",,297,"cut edge of folded sheet: the lower front wall's free edge, inner corner"
+AR-688,square,"between [0.888, 0.74, -1.564] and [1.021, 0.74, -1.356]",,252,"cut edge of folded sheet: the lower rear wall's free edge, inner corner"
+AR-688,square,"between [1.527, 0.612, -0.656] and [1.527, 0.744, -0.656]",,137,"cut edge of folded sheet: the front leg's upper end, inner corner"
+AR-691,back -Y,X 1518 Y -900,5.8,8,brief 07a: the front edge broken by 35
+AR-691,square,"between [0.852, -0.8, -1.456] and [1.05, -0.8, -0.388]",,1091,"cut edge of folded sheet: the rear wall's free edge, inner corner"
+AR-691,square,"between [1.235, -0.61, -1.527] and [1.526, -0.61, -0.658]",,922,"cut edge of folded sheet: the front leg's long free edge, inner corner"
+AR-691,square,"between [1.053, -0.8, -0.668] and [1.52, -0.8, -0.387]",,551,"cut edge of folded sheet: the top wall's free edge, inner corner"
+AR-691,square,"between [0.989, -0.8, -1.669] and [1.238, -0.8, -1.515]",,297,"cut edge of folded sheet: the lower front wall's free edge, inner corner"
+AR-691,square,"between [1.527, -0.804, -0.656] and [1.527, -0.612, -0.656]",,196,"cut edge of folded sheet: the front leg's upper end, inner corner"
+AR-691,square,"between [0.853, -0.8, -1.668] and [0.986, -0.8, -1.46]",,252,"cut edge of folded sheet: the lower rear wall's free edge, inner corner"
+AR-690,back +Y,X 1443 Y 880,8.9,13,brief 07a: the front edge broken by 20
+AR-690,back +Y,Y 880 Z -1632,6.3,8,"brief 07a: the lower edges broken by 20, at their lowest corner"
+AR-690,back +Y,Y 880 Z -1169,3.9,5,"brief 07a: the front edge broken by 20, at its upper end"
+AR-690,square,"between [1.023, 0.64, -1.633] and [1.34, 0.64, -1.468]",,362,"cut edge of folded sheet: the slanted lower wall's free edge, inner corner"
+AR-690,square,"between [1.343, 0.64, -1.464] and [1.44, 0.64, -1.174]",,311,"cut edge of folded sheet: the front wall's free edge, inner corner"
+AR-690,square,"between [0.866, 0.647, -1.51] and [0.866, 0.838, -1.51]",,195,"cut edge of folded sheet: the lower rear wall's end, which stops there"
+AR-690,square,"between [0.871, 0.64, -1.633] and [1.019, 0.64, -1.515]",,194,"cut edge of folded sheet: the lower rear wall's free edge, inner corner"
+AR-693,back -Y,X 1408 Y -940,8.9,13,brief 07a: the front edge broken by 20
+AR-693,back -Y,Y -940 Z -1737,6.3,8,"brief 07a: the lower edges broken by 20, at their lowest corner"
+AR-693,back -Y,Y -940 Z -1273,3.8,5,"brief 07a: the front edge broken by 20, at its upper end"
+AR-693,square,"between [0.988, -0.7, -1.738] and [1.305, -0.7, -1.572]",,362,"cut edge of folded sheet: the slanted lower wall's free edge, inner corner"
+AR-693,square,"between [1.308, -0.7, -1.569] and [1.405, -0.7, -1.278]",,311,"cut edge of folded sheet: the front wall's free edge, inner corner"
+AR-693,square,"between [0.831, -0.898, -1.614] and [0.831, -0.707, -1.614]",,195,"cut edge of folded sheet: the lower rear wall's end, which stops there"
+AR-693,square,"between [0.837, -0.7, -1.737] and [0.984, -0.7, -1.619]",,194,"cut edge of folded sheet: the lower rear wall's free edge, inner corner"
+AR-724,form,plain folds,,,The approved upper cheek has plain flanks turning back into the front mitres. The drawing includes those returns.
+AR-729,form,plain folds,,,The painted spine runs unbroken beneath the heel cover. The rear taper is drawn in full.
+AR-730,form,plain folds,,,The shield below the brow is a continuous plane in the painting. Its edges define the finished shape.
+AR-731,form,plain folds,,,The plain ochre brow already folds over the shield and both ends in the drawing.
+AR-732,form,plain folds,,,The inner cheek has a single plain sweep beside the drums and its return is drawn.
+AR-733,form,plain folds,,,The outer cheek has a single plain sweep beside the drums and its return is drawn.
+AR-735,form,plain folds,,,The front and inner faces are plain between corner fasteners. Both changes of slope are part of the drawing.
+AR-736,form,plain folds,,,The intake interrupts an otherwise plain flank. The drawing includes both mitres and slopes.
+AR-739,form,plain folds,,,The ochre rim has only its drawn mitres and the continuous land around the intake.
+AR-748,form,plain folds,,,The skirt tapers directly to the cuff in the picture. The drawing already includes all diagonal folds.
+AR-750,form,plain folds,,,The shutter has a plain double taper and a painted stripe without a change of depth.
+AR-752,form,plain folds,,,The apron under the intake has only its drawn slope in the painting.
+AR-760,form,plain folds,,,The heel cover hides the screws behind a plain rear plane exactly as drawn.

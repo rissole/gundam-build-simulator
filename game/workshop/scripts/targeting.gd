@@ -49,6 +49,7 @@ func latch_control() -> Dictionary:
 		game.hud.toast(error)
 		return {}
 	var latched := {"node":game.target.node,"handler":handler,"controller":game.target.get("controller"),"action":game.target.get("action","")}
+	if game.target.get("stands",false):latched.stands = true
 	if game.target.has("kit"):latched.merge({"kit":game.target.kit,"kit_id":game.target.kit_id,"stands":game.target.get("stands",false)})
 	return latched
 
@@ -77,6 +78,8 @@ func update_target() -> void:
 			# held at mid-length) is aimed at its middle, where its ghost was.
 			var centred: bool = location=="loose" or (game.has_method("station_hold") and game.station_hold(id)!=Transform3D.IDENTITY)
 			var point: Vector3 = body.global_transform*SolidHandling.bounds(body).get_center() if centred else body.global_position
+			if location=="loose" and point.y>1.8 and id.begins_with("core_") and preload("res://scripts/waiting_rack.gd").holds(game,id):
+				point.x = (body.global_transform*SolidHandling.bounds(body)).end.x-.003
 			# In its own place in the parts hall it is aimed at like the stock beside it.
 			var shelf: Node3D = game.components.shelf_of(id)
 			if shelf != null:
@@ -155,6 +158,11 @@ func update_target() -> void:
 		else:
 			if game.camera.global_position.distance_to(candidate.point) > game.SNAP_DISCOVERY_RANGE:continue
 			score = aim_score(candidate.point,candidate.radius)
+			if candidate.has("grip_segments"):
+				var ray_end: Vector3 = eye-game.camera.global_basis.z*game.REACH
+				for segment in candidate.grip_segments:
+					var points := Geometry3D.get_closest_points_between_segments(eye,ray_end,segment[0],segment[1])
+					score = minf(score,aim_score(points[1],candidate.radius))
 			if score == INF and candidate.type == "component":score = aim_score(candidate.point,candidate.radius+minf(0.02,candidate.radius*0.25))
 			if candidate.type == "bin" and score != INF and _drawer_hidden(game.bins[candidate.kind],candidate.point):continue
 		# A landing rail can mask the centre while leaving the rim of
@@ -219,6 +227,7 @@ func update_target() -> void:
 			if control_aimed and candidate.type == "component" and (stands_in or not snap_candidate_valid(candidate,_valid_memo)):continue
 		if precise_snap and candidate.get("discovery_only",false):continue
 		if candidate.type == "component" and i != chosen:continue
+		if candidate.type == "component" and held.is_empty() and not fitting_part and _later_step(candidate):continue
 		# While the manual lights a control on a build, a connection there that takes something else
 		# only answers a part that still has a place on that build.
 		if candidate.type == "component" and not candidate.get("compatible",false) and (not fitting_part or candidate.get("discovery_only",false) or not _still_goes_on(candidate.owner)) and _control_lit(candidate.owner):continue
@@ -248,6 +257,15 @@ func update_target() -> void:
 	_valid_memo = {}
 	present_target(access_error)
 	update_ghost(access_error)
+
+## Whether a place isn't what the manual is at on that build now. Empty hands get no word from it: only a part
+## tried there is told what comes first.
+func _later_step(place: Dictionary) -> bool:
+	var guidance = game.get("manual_placement_guidance")
+	var open: Dictionary = guidance.open_connections() if is_instance_valid(guidance) else {}
+	if open.has(str(place.owner)+"/"+str(place.sid)):return false
+	var build: String = game.model.top_level(place.owner)
+	return open.keys().any(func(one):return game.model.top_level(one.get_slice("/",0)) == build)
 
 ## Whether the part chosen for the hands has an open place left on `build`.
 func _still_goes_on(build: String) -> bool:
@@ -386,6 +404,10 @@ func _off_box(pose: Transform3D, box: AABB) -> float:
 	var at := box.get_center()
 	for step in 6:at = (eye+way*maxf(0.0,(at-eye).dot(way))).clamp(box.position,box.end)
 	return way.angle_to(at-eye)
+
+## Match the reach and receiver rules of _access without changing the aim.
+func control_accessible(control: Dictionary) -> bool:
+	return game.camera.global_position.distance_to(control.point)<=game.REACH and can_see(control.point,control.get("allowed",[]),control.get("allow_body_hit",false))
 
 ## A control the player can see and work now.
 func _control_ready(control: Dictionary) -> bool:
@@ -582,6 +604,16 @@ func can_see(point: Vector3, allowed: Array = [], allow_body_hit: bool = false, 
 	if allow_body_hit:
 		for receiver in allowed:
 			if not is_instance_valid(receiver):continue
+			if receiver is MeshInstance3D and receiver.has_meta("sight_build"):
+				# Substitute the visible surfaces for this compound collider only.
+				# The grip itself must be the first surface on the robot.
+				var root: Node3D = game.runtime.node(game.model.top_level(receiver.get_meta("sight_build")))
+				var direction := eye.direction_to(point)
+				var grip: float = pickup_surfaces.mesh_hit(receiver.mesh,receiver.global_transform,eye,direction)
+				if grip>eye.distance_to(point)+.002:return false
+				if not pickup_surfaces.ray_hit(root,eye,direction,grip-.002).is_empty():return false
+				excluded.append(root.get_rid())
+				continue
 			if receiver is CollisionObject3D:excluded.append(receiver.get_rid())
 			for body in game.bodies.values():
 				if receiver.is_ancestor_of(body):excluded.append(body.get_rid())
@@ -854,12 +886,16 @@ func sight_refusal(point: Vector3, allowed: Array = [], allow_body_hit: bool = f
 func press_error() -> String:return crouch_first(access(target_receivers()))
 
 ## A refusal about to be shown for too far or no line of sight says "Crouch" where that alone reaches
-## and shows the place from here. Looked at only then, not while places are chosen.
+## and shows the place from here, and "Stand up" to a crouched player. Looked at only then, not while
+## places are chosen.
 func crouch_first(words: String) -> String:
-	if not words in [Refusal.CLOSER,Refusal.UNSEEN] or game.target.is_empty() or game.get("crouched"):return words
-	var drop: float = game.camera.position.y-preload("res://scripts/player_controller.gd").CROUCHED_EYE
-	var eye: Vector3 = game.camera.global_position+Vector3.DOWN*drop
-	if drop <= 0 or eye.distance_to(game.target.point) > game.REACH:return words
+	if not words in [Refusal.CLOSER,Refusal.UNSEEN] or game.target.is_empty():return words
+	var low: bool = game.get("crouched") == true
+	const Controller = preload("res://scripts/player_controller.gd")
+	var rise: float = (Controller.EYE if low else Controller.CROUCHED_EYE)-game.camera.position.y
+	var eye: Vector3 = game.camera.global_position+Vector3.UP*rise
+	if (rise <= 0 if low else rise >= 0) or eye.distance_to(game.target.point) > game.REACH:return words
+	if low and not Controller.room_to_stand(game):return words
 	# C lowers the rider on ropes and driven platforms.
 	var rope = game.equipment.get_equipment("rope_access")
 	if rope != null and rope.attached():return words
@@ -871,11 +907,12 @@ func crouch_first(words: String) -> String:
 	var through := target_allows_body_hit()
 	var depth := target_sight_depth()
 	if not can_see(game.target.point,receivers,through,depth,eye):return words
-	return words if _standing_step(game.target.point,receivers,through,depth) else Refusal.CROUCH
+	if _pace_shows(game.target.point,receivers,through,depth):return words
+	return Refusal.STAND_UP if low else Refusal.CROUCH
 
-## Try just inside standing reach first, so a short step up to a lip counts.
+## Try just inside the reach they have now first, so a short step up to a lip counts.
 ## If the sight line is blocked, try a pace forward and a small move either way.
-func _standing_step(point: Vector3, receivers: Array, through: bool, depth: float) -> bool:
+func _pace_shows(point: Vector3, receivers: Array, through: bool, depth: float) -> bool:
 	var stands = game.equipment.get_equipment("work_stands")
 	if stands == null:return false
 	var eye: Vector3 = game.camera.global_position

@@ -1,5 +1,46 @@
 extends WorkshopEquipment
 ## Standalone mast and first load. No crane handover in this stage.
+const Bone = preload("res://scripts/arm_bone.gd")
+var build: Node
+const Motor = preload("res://scripts/shoulder_motor.gd")
+var motor: Node
+const Ring = preload("res://scripts/arm_ring.gd")
+var ring: Node
+const Elbow = preload("res://scripts/arm_elbow.gd")
+var job: Node
+
+const Frame = preload("res://scripts/arm_frame.gd")
+
+func start_elbow(frame := false) -> void:
+	start_ring()
+	var state := capture()
+	state.height = 4.5
+	state.ring.merge({"step":Ring.END,"angle":0.0},true)
+	state.job = Frame.FRAME_HOME if frame else Elbow.HOME
+	apply(state)
+
+func start_ring() -> void:
+	var state := HOME.duplicate()
+	state.merge({"height":3.0,"closed":true,"phase":1.0,"swap":2,
+		"bone":{"count":Bone.LIMIT,"turn":4,"held":false,"stroke":0},
+		"motor":{"count":Motor.LIMIT,"held":false,"stroke":0,"trial":false,"run":Motor.CYCLE,"powered":false,"copy":2,"step":8},
+		"ring":Ring.HOME},true)
+	apply(state)
+
+func start_motor(data: Dictionary = Motor.HOME) -> void:
+	if motor==null:
+		motor = Motor.new()
+		add_child(motor)
+		motor.setup(self)
+	motor.restore(data)
+
+func start_bone(data: Dictionary = Bone.HOME) -> void:
+	if build==null:
+		build = Bone.new()
+		add_child(build)
+		build.build(self)
+	build.restore(data)
+
 const Cart = preload("res://scripts/arm_mast_cart.gd")
 const Trip = preload("res://scripts/arm_forearm.gd")
 var trip := Trip.new()
@@ -9,7 +50,7 @@ const Model = preload("res://scripts/arm_mast_model.gd")
 const Kit = preload("res://scripts/rig_kit.gd")
 const Motion = preload("res://scripts/equipment_motion.gd")
 const HEIGHTS = [.99,3.0,4.5,7.8]
-const HOME = {"height":.99,"phase":0.0,"closed":false,"travel":0.0,
+const HOME = {"fixture":false,"height":.99,"phase":0.0,"closed":false,"travel":0.0,
 	"roll":0.0,"steer":0.0,"swap":0,"empty":false,"trip":Trip.HOME}
 var empty := false
 var swap := 0
@@ -83,6 +124,16 @@ func _stow() -> void:
 func controls() -> Array[Dictionary]:
 	var entries := kit.controls()
 	for entry in entries:entry.outline = true
+	if job!=null:return job.controls()
+	if ring!=null:return ring.controls()
+	if build!=null:
+		if height==3 and rate==0:
+			if swap==2:return [] if motor==null else motor.controls()
+			return [guide.entry()] if cart.locked else [cart.entry_for("bar")]
+		if build.building():
+			if build.winding():return entries.filter(func(e):return e.action=="kit:cradle")
+			return build.entries()
+		entries = entries.filter(func(e):return e.action!="kit:cradle")
 	if not empty:
 		if trip.active():
 			if trip.handles.has(trip.step):entries.append(trip.entry())
@@ -94,6 +145,12 @@ func controls() -> Array[Dictionary]:
 
 func action_error(action: String) -> String:
 	if game.paused:return Refusal.PAUSED
+	if action=="swap:motor":return game.hands.error() if motor!=null and motor.offer() else "Fit the block"
+	if action=="kit:walk":return ring.walk.error()
+	if action=="fit":return game.hands.error(equipment_id) if job!=null else "At stop"
+	if action=="ring":return game.hands.error(equipment_id) if ring!=null else "At stop"
+	if action=="motor":return game.hands.error(equipment_id) if motor!=null and not motor.done() else "At stop"
+	if action=="bone":return game.hands.error(equipment_id) if build!=null and build.building() else "At stop"
 	if action=="insert":
 		if not cart.locked or swap>=5:return "Park the cart"
 		return game.hands.error(equipment_id)
@@ -112,20 +169,45 @@ func action_error(action: String) -> String:
 func request(action: String) -> String:
 	var error := action_error(action)
 	if not error.is_empty():return error
+	if action=="swap:motor":motor.swap();return ""
+	if action=="fit":job.take();return ""
+	if action=="ring":ring.take();return ""
+	if action=="motor":motor.take();return ""
+	if action=="bone":build.take();return ""
 	if action=="insert":guide.use();return ""
 	if action=="release":trip.release_table();return ""
 	return kit.press(action.trim_prefix("kit:")) if action in ["kit:up","kit:down"] else ""
 
-func hand_payload() -> String:return guide.NAMES[swap] if guide.held else ""
+func hand_payload() -> String:
+	if job!=null and job.held:return job.label()
+	if ring!=null and ring.held:return ring.current().name
+	if motor!=null and motor.held:return "Shoulder motor" if motor.hanging() else motor.current().name
+	if build!=null and build.held:return build.current().name
+	return guide.NAMES[swap] if guide.held else ""
 
 func drop() -> Dictionary:
+	if job!=null and job.held:
+		job.drop()
+		return {"handled":true,"error":""}
+	if ring!=null and ring.held:
+		ring.drop()
+		return {"handled":true,"error":""}
+	if motor!=null and motor.held:
+		motor.drop()
+		return {"handled":true,"error":""}
+	if build!=null and build.held:
+		build.drop()
+		return {"handled":true,"error":""}
 	if not guide.held:return super()
 	guide.sync()
 	return {"handled":true,"error":""}
 
 func kit_way(id: String) -> int:return 1 if id=="up" else -1
-func kit_goal(id: String, target: float) -> void:trip.goal(id,target)
+func kit_goal(id: String, target: float) -> void:
+	if id=="cradle":build.wind(target)
+	else:trip.goal(id,target)
 func kit_value(id: String) -> float:
+	if id=="cradle":return build.turn
 	if id in ["elbow","press"]:return trip.value(id)
 	return height-.99 if id=="chain" else float(closed)
 func kit_status(_id: String) -> String:return "stop" if stopped else ""
@@ -133,10 +215,15 @@ func kit_at_end(id: String, way: int) -> bool:
 	return id=="chain" and ((way>0 and height==7.8) or (way<0 and height==.99))
 
 func kit_error(id: String, way: int) -> String:
+	if build!=null and build.building() and id!="cradle":return "Finish the bone"
+	if id=="cradle":return "" if build.winding() and way>=0 else "Wheel locked"
 	if id in ["elbow","press"]:
 		if not trip.active() or trip.wheel()!=id:return "Wheel locked"
 		if way!=0 and (way<0)!=(trip.step=="level"):return "Other way"
 		return trip.reason if kit.held_id()==id else ""
+	if ring!=null and id=="chain":
+		if ring.step!=Ring.HAUL:return "At stop"
+		return "Raise the mast" if way<0 else ""
 	if trip.active() and id=="chain":
 		if trip.step!="raise":return "Mast locked"
 		if get_node("HandBench").state.away!=2.3:return "Park the bench"
@@ -177,6 +264,7 @@ func _caught() -> bool:
 	return not moving and (height==.99 or is_zero_approx(fposmod(height,.25)))
 
 func kit_lamp(id: String) -> int:
+	if id=="cradle":return int(not build.winding())
 	if id=="jaws":return int(phase==1)
 	if id in ["elbow","press"]:return int(trip.active() and trip.after("pump") and trip.wheel()!=id)
 	if id!="chain":return -1
@@ -196,6 +284,10 @@ func physics(delta: float) -> void:
 	if not empty:
 		cart.physics(delta)
 		if trip.active():trip.physics(delta)
+		if build!=null and build.building():build.follow()
+		if job!=null:job.physics()
+		elif ring!=null:ring.physics(delta)
+		elif motor!=null:motor.physics(delta)
 		guide.follow()
 		guide.refresh(delta)
 	var next := height
@@ -224,6 +316,7 @@ func physics(delta: float) -> void:
 		if not trip.active():cart.away = height==3
 		cart.pose()
 		if trip.active():trip.pose()
+		if ring!=null:ring.lifted()
 
 func _sweep(next: float, lock: float) -> Dictionary:
 	# Use the sweep parameter as the travel fraction. Each moving group has
@@ -237,7 +330,9 @@ func _sweep(next: float, lock: float) -> Dictionary:
 	if not empty and height!=next:
 		var load_frame := func(t: Transform3D) -> Transform3D:
 			return global_transform*Model.frames(lerpf(height,next,t.origin.x),1).head
-		groups.append({"frame":load_frame,"shapes":cart.load_shapes})
+		var payload: Array = cart.load_shapes
+		if ring!=null:payload = payload+ring.guards()
+		groups.append({"frame":load_frame,"shapes":payload})
 	var samples := maxi(1,ceili(maxf(absf(next-height)*3,absf(lock-phase)*2.5)/.025))
 	return Motion.sweep(self,groups,samples,func(p):return Transform3D(Basis.IDENTITY,Vector3.RIGHT*p),
 		[rig.fixed.get_rid(),rig.mobile.get_rid(),cart.load_body.get_rid(),cart.body.get_rid()])
@@ -246,9 +341,14 @@ func saves_in_motion() -> bool:return true
 func capture() -> Dictionary:
 	# Record cart coordinates to a micrometre and angles to a microradian.
 	# JSON drops digits on near-zero floats. Keep detents exact across restores.
-	return {"height":height,"phase":phase,"closed":closed,"travel":roundf(cart.travel*1e6)/1e6,
+	var result := {"fixture":guide.held,"height":height,"phase":phase,"closed":closed,"travel":roundf(cart.travel*1e6)/1e6,
 		"roll":roundf(cart.roll*1e6)/1e6,"steer":roundf(cart.steer*1e6)/1e6,"swap":swap,"empty":empty,
 		"trip":trip.capture()}
+	if build!=null:result.bone = build.capture()
+	if job!=null:result.job = job.capture()
+	if ring!=null:result.ring = ring.capture()
+	if motor!=null:result.motor = motor.capture()
+	return result
 
 static func valid(state: Variant) -> bool:
 	if not state is Dictionary:return false
@@ -256,13 +356,22 @@ static func valid(state: Variant) -> bool:
 		state.merge(HOME)
 		state.empty = true
 		state.swap = 0.0
+	if not state.has("fixture"):state.fixture = false
+	if not state.fixture is bool:return false
 	# AI2/HB1 saves end at the insert exchange.
 	if not state.has("trip") and state.has("height") and state.height is float and state.height<=3:state.trip = Trip.HOME.duplicate()
 	if not state.has_all(HOME.keys()) or not state.empty is bool or not state.closed is bool:return false
 	for key in ["height","phase","travel","roll","steer","swap"]:
 		if not state[key] is float or not is_finite(state[key]):return false
+	if state.fixture and (state.empty or state.height!=3 or state.travel!=0 or state.swap>=5 or (state.has("bone") and state.swap>=2)):return false
 	if state.height<.99 or state.height>7.8 or state.phase<0 or state.phase>1:return false
 	if state.travel<0 or state.travel>Cart.END or state.swap!=floor(state.swap) or state.swap<0 or state.swap>5:return false
+	if state.has("bone") and not Bone.valid(state):return false
+	if state.has("motor") and (not state.has("bone") or state.swap!=2 or not Motor.valid(state.motor)):return false
+	if state.has("job"):
+		if state.job is Dictionary and state.job.has("frame"):return Frame.frame_valid(state)
+		return Elbow.valid(state)
+	if state.has("ring"):return Ring.valid(state)
 	if state.swap==5:
 		return not state.empty and state.closed and state.phase==1 and Trip.valid(state,Cart.END)
 	if state.trip!=Trip.HOME:return false
@@ -273,6 +382,17 @@ static func valid(state: Variant) -> bool:
 
 func apply(state: Dictionary) -> void:
 	if cart.grip!=0 or trip.held!="" or kit.held_id()!="":game.desktop_input.release_control()
+	if job!=null and (not state.has("job") or (job.book()=="arm_frame")!=state.job.has("frame")):
+		guide.lit.clear()
+		job.free()
+		job = null
+	if ring!=null and not state.has("ring"):
+		ring.free()
+		ring = null
+	if motor!=null and (not state.has("bone") or state.swap!=2):
+		for stay in motor.hang.stays:stay.free()
+		motor.free()
+		motor = null
 	empty = state.empty
 	swap = int(state.swap)
 	cart.visible = not empty
@@ -296,4 +416,20 @@ func apply(state: Dictionary) -> void:
 	rig.pose(height,phase,_caught())
 	cart.pose()
 	guide.sync()
+	if state.get("fixture",false):guide.use()
+	if state.has("bone"):
+		start_bone(state.bone)
+		if swap==2:start_motor(state.get("motor",Motor.HOME))
+	if state.has("ring"):
+		if ring==null:
+			ring = Ring.new()
+			add_child(ring)
+			ring.setup(self)
+		ring.restore(state.ring)
+	if state.has("job"):
+		if job==null:
+			job = Frame.new() if state.job.has("frame") else Elbow.new()
+			add_child(job)
+			job.setup(self)
+		job.restore(state.job)
 	for id in kit.specs:kit._pose_rest(id,true)

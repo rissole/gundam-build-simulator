@@ -171,6 +171,13 @@
       "you_do": "Build the chest's ribs and spine up from its floor, with the hoist, the crane and the parts trolley."
     },
     {
+      "id": "chest_beam",
+      "title": "Shoulder beam",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build the shoulder beam on the floor stands, fly it onto the chest and close the frame round it."
+    },
+    {
       "id": "cockpit_seat",
       "title": "Pilot's seat",
       "group": "torso",
@@ -189,14 +196,35 @@
       "title": "Power core shell",
       "group": "torso",
       "modules": ["core"],
-      "you_do": "Lay the keel rails, bottom skin and end rims on the heavy module rig."
+      "you_do": "Build the shell on the heavy module rig and bolt in the front contact."
     },
     {
       "id": "core_coils",
       "title": "Power core coils",
       "group": "torso",
       "modules": ["core"],
-      "you_do": "Build the four coils, four leads and the earth cap on the workbenches."
+      "you_do": "Wind and seat four coils, lock the leads and earth cap, then fit the nose cover."
+    },
+    {
+      "id": "core_door",
+      "title": "Power core door",
+      "group": "torso",
+      "modules": ["core"],
+      "you_do": "Build the pressure door, test the eight bolts and hang the door on the ring."
+    },
+    {
+      "id": "core_heart",
+      "title": "Power core heart",
+      "group": "torso",
+      "modules": ["core"],
+      "you_do": "Build and light the heart, push the heart into the coils and lock the door."
+    },
+    {
+      "id": "core_close",
+      "title": "Power core lid",
+      "group": "torso",
+      "modules": ["core"],
+      "you_do": "Bolt on the near panel, press the lid and fit both lifting pads."
     },
     {
       "id": "core",
@@ -255,6 +283,20 @@
       "you_do": "Fit the mounting ring and its guide vanes, then join the fuel and hot-gas pipes."
     },
     {
+      "id": "booster_valve",
+      "title": "Booster main valve",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Build the main valve on the low bed, then fit the valve over the fuel elbow."
+    },
+    {
+      "id": "booster_turnover",
+      "title": "Booster turnover",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Turn the first chamber over by crane, fetch its rings and screw them on."
+    },
+    {
       "id": "booster_chamber_second",
       "title": "Second booster chamber",
       "group": "torso",
@@ -275,6 +317,38 @@
       "standalone": true,
       "modules": [],
       "you_do": "Try the empty mast’s jaws and hand chain."
+    },
+    {
+      "id": "arm_bone",
+      "title": "Arm bone",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Lift the upper bone into the mast and fit three shoulder motors."
+    },
+    {
+      "id": "arm_ring",
+      "title": "Roll ring",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Build the roll joint under the suspended arm bone."
+    },
+    {
+      "id": "arm_elbow",
+      "title": "Elbow",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Raise the lower bone to the roll plate and fit both fixed gears."
+    },
+    {
+      "id": "arm_frame",
+      "title": "Forearm frame",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Build the forearm on the parked cart."
     },
     {
       "id": "left_arm",
@@ -310,6 +384,27 @@
       "group": "head",
       "modules": ["head"],
       "you_do": "Fit the sensors and faceplate, connect them, then crane on the crown."
+    },
+    {
+      "id": "head_eye",
+      "title": "Robot's eye",
+      "group": "head",
+      "modules": ["head"],
+      "you_do": "Build and test the camera on a free stand."
+    },
+    {
+      "id": "head_range",
+      "title": "Range finder",
+      "group": "head",
+      "modules": ["head"],
+      "you_do": "Build the range finder and try the folding mast."
+    },
+    {
+      "id": "arm_finger",
+      "title": "Robot finger",
+      "group": "arms",
+      "modules": ["left_arm"],
+      "you_do": "Build a finger and curl it with the crank."
     },
     {
       "id": "complete",

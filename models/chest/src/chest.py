@@ -757,6 +757,8 @@ class Run:
                 if early: steps |= {tuple(o) for o in path}
                 if late: steps |= {tuple(-v for v in o) for o in D.kit._steps(bw)}
                 if hasattr(p, 'mates') and early and late: steps = {(0, 0, 0)}
+                elif early and late and hasattr(D, 'LISTED'):                            # on one page the pieces go on in the design's own order, as kit.check takes them: the later one moves, the earlier one stands
+                    steps = {(0, 0, 0)} | ({tuple(o) for o in path} if D.LISTED[id(b)] < D.LISTED[id(q)] else {tuple(-v for v in o) for o in D.kit._steps(bw)})
                 if early or late:                                                        # as kit.check: what is built off the lift goes together clear of what stands elsewhere, the saddle on its stand clear of the cup on the bench
                     here, there = D.WHERE[sub, q.piece.page], D.WHERE[n2, b.piece.page]; last = there if D.ORDER[n2, b.piece.page] > mine else here
                     if here != there and not last.startswith('lift'): steps = {(0, 0, 0)}

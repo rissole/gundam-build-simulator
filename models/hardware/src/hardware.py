@@ -1,7 +1,8 @@
 """Shared hardware for chest, boosters and calf engine: screws with a real socket or hex head, washers, nuts and dowels, one mesh a number, sizes read off each design's own drawing.
 
-  blender --background --factory-startup --python models/hardware/src/hardware.py -- boosters        (or chest, leg-engine)
+  blender --background --factory-startup --python models/hardware/src/hardware.py -- boosters        (or chest, leg-engine, head, arms)
 writes models/hardware/PROJECT.blend, output/PROJECT.glb and .jpg, and prints what it left alone: bearings, rings, seals and split pins are other shapes.
+For arms only the numbers that neither the chest nor the boosters have (design/arms/model-briefs/groups.csv), and among them its seal and spring rings (OR-, R-), by the chest's shapes: one mesh each, no __home.
 
     from hardware import measure, make        # with the project's `design` on the path first
     s = measure(piece); m = make(s)           # a mesh standing where the design draws the piece, or None
@@ -10,7 +11,7 @@ Family: the core's and the foot's bolts (game/workshop/assets/power-core/hardwar
 Two meshes a number: the whole one for the hand and the drawer with thread rings (LIMITS triangles), and NUMBER__home for a screw that is driven home (at most 76): the same outline and socket,
 without shank, underside and small bevels, which nobody can see there. It is open below: only for a piece that sits on its seat.
 """
-import math, os, sys
+import csv, math, os, sys
 sys.dont_write_bytecode = True
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../..'))
 sys.path[:0] = [p for p in (os.path.join(ROOT, 'models/kit/src'), os.path.join(ROOT, 'models/chest/src')) if p not in sys.path]
@@ -110,6 +111,15 @@ def make(s, name='hardware', home=False):
     return m
 
 
+def ring(D, p, pn):
+    """A round seal or a spring ring by the chest's shapes (models/chest/src/small.py), axis up, its seat at the origin."""
+    import small as S
+    from chest import boolean
+    line = D.solids(p)[0][0][3]; z = [a for a, _ in line]; q = [b for _, b in line]; a, b, h = min(q), max(q), max(z)-min(z)
+    if pn.startswith('OR-'): return S.seal(a, b, h)
+    m, holes = S.spring_ring(a, b, h, int(pn.split('-')[1])/1000); boolean(m, holes, 'DIFFERENCE'); return m
+
+
 def main(project):
     sys.path.insert(0, os.path.join(ROOT, 'models', project, 'src'))
     import design as D
@@ -120,16 +130,27 @@ def main(project):
     r = Shared(); bpy.ops.wm.read_factory_settings(use_empty=True); r.name = 'hardware_'+project; r.scene = bpy.context.scene
     with bpy.data.libraries.load(os.path.join(ROOT, 'models/kit/kit.blend')) as (src, dst): dst.materials = [m for m in src.materials if m.startswith('K.') and m not in EXTRA]
     r.group = bpy.data.collections.new(r.name); r.scene.collection.children.link(r.group); r.parts = {}; other = []; bad = full = least = 0; homes = bpy.data.collections.new('home'); r.scene.collection.children.link(homes)
-    pieces = D.PIECES if hasattr(D, 'PIECES') else [(None, p) for p in D.kit_pieces()]
+    if project == "head":
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from head_set import generate
+        return generate(D, r, homes, measure, make)
+    pieces = D.PIECES if hasattr(D, 'PIECES') else [(None, p) for p in D.kit_pieces()]; wanted = None
+    if project == 'arms':                                                 # its table says which hardware the chest or the boosters have made already
+        with open(os.path.join(ROOT, 'design/arms/model-briefs/groups.csv'), encoding='utf-8') as f: wanted = {q['part_no'] for q in csv.DictReader(f) if q['maker'] == 'hardware' and not q['made_already']}
     for _, p in pieces:
         pn = D.kit.short(p.pn)
-        if pn.startswith(D.PREFIX) or pn in r.parts or pn in other: continue
+        if pn.startswith(D.PREFIX) or pn in r.parts or pn in other or wanted is not None and pn not in wanted: continue
+        if wanted is not None and pn.split('-')[0] in ('OR', 'R'):
+            m = ring(D, p, pn); m.name = pn; m.materials.append(r.stuff(D.finish(p)[1])); o = bpy.data.objects.new(pn, m); r.group.objects.link(o); r.parts[pn] = m
+            ok = is_closed(m); bad += not ok; skin(o, fine=True, chips=False); o['part_id'] = pn; n = triangles(m)*D.count(pn); full += n; least += n
+            print('ok  ' if ok else 'NO  ', pn, p.name, triangles(m), 'triangles'); continue
         s = measure(D, p)
         if not s: other.append(pn); continue
         s |= dict(at=Vector((0, 0, 0)), way=Vector((0, 0, -1 if s['kind'] in 'HL' else 1))); m = make(s, pn); m.materials.append(r.stuff(STEEL.get(s['kind']) or D.finish(p)[1])); o = bpy.data.objects.new(pn, m); r.group.objects.link(o); r.parts[pn] = s
         ok = is_closed(m); bad += not ok; skin(o, fine=True, chips=False); o['part_id'] = pn
         g = make(s, pn+'__home', True); g.materials.append(m.materials[0]); w = bpy.data.objects.new(g.name, g); homes.objects.link(w); skin(w, fine=True, chips=False); w['part_id'] = pn; full += triangles(m)*D.count(pn) if hasattr(D, 'count') else 0; least += triangles(g)*D.count(pn) if hasattr(D, 'count') else 0
         print('ok  ' if ok else 'NO  ', pn, p.name, 'hex' if s['hex'] else '', triangles(m), 'triangles', ' '.join('%s %.1f' % (k, 1000*s[k]) for k in ('d', 'L', 'R', 'h')))
+    if wanted is not None and wanted-set(r.parts): bad += len(wanted-set(r.parts)); print('NO   not made:', *sorted(wanted-set(r.parts)))
     out = os.path.join(ROOT, 'models/hardware'); os.makedirs(out+'/output', exist_ok=True); path = os.path.join(out, project+'.blend'); save(path)
     bpy.ops.export_scene.gltf(filepath=os.path.join(out, 'output', project+'.glb'), export_format='GLB', export_extras=True, export_image_format='NONE')
     D.FOLDER = 'models/hardware'; r.gallery(os.path.join(out, 'output', project+'.jpg')); print('all copies: %d triangles whole, %d driven home' % (full, least)); print('left alone:', ' '.join(other)); print('FAIL %d' % bad if bad else 'PASS hardware '+project)

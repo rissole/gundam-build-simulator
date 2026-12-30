@@ -119,6 +119,11 @@ func preview_mesh(uid: String) -> Mesh:
 		piece.free()
 	return _previews[uid]
 
+func _seat_bounds(uid: String) -> AABB:
+	var record: Dictionary = game.source[uid]
+	if record.has("deferred"):game.resolve_source(uid)
+	return record.mesh.get_aabb()
+
 func slot_pose(owner: String, sid: String) -> Transform3D:
 	return game.slot_pose(owner,sid)
 
@@ -138,7 +143,7 @@ func slot_point(owner: String, sid: String) -> Vector3:
 	if d.has("target_offset"):
 		var offset: Array = d.target_offset
 		return slot_pose(owner,sid)*Vector3(offset[0],offset[1],offset[2])
-	return slot_pose(owner,sid)*game.source[game.source_uid(d.pose_source)].mesh.get_aabb().get_center()
+	return slot_pose(owner,sid)*_seat_bounds(d.pose_source).get_center()
 
 func selected_uid(kind: String) -> String:
 	var held: String = game.model.held_item()
@@ -252,12 +257,12 @@ func places(view: Object, slack: float) -> Array[Dictionary]:
 func _span(record: Dictionary) -> float:
 	if not record.has("span"):
 		var uid: String = record.spec.get("pose_source","")
-		record.span = 0.0 if uid.is_empty() else game.source[game.source_uid(uid)].mesh.get_aabb().size.length()*0.5
+		record.span = 0.0 if uid.is_empty() else _seat_bounds(uid).size.length()*0.5
 	return record.span
 
 ## The box the part fills once fitted: [its pose, its bounds there].
 func seat_box(owner: String, sid: String) -> Array:
-	return [slot_pose(owner,sid),game.source[game.model.slot_definition(owner,sid).pose_source].mesh.get_aabb()]
+	return [slot_pose(owner,sid),_seat_bounds(game.model.slot_definition(owner,sid).pose_source)]
 
 ## How far in front of a logical point the receiver surface may sit. The default
 ## matches a fastener head. A hollow seat with a solid collision proxy is larger.
@@ -616,15 +621,21 @@ func make_build(owner: String) -> void:
 	body.mass = 2.0
 	game.bodies[owner] = body
 	game.runtime.register_node(owner,body)
-	var visual: MeshInstance3D = game._mesh(uid)
-	body.add_child(visual)
-	visual.transform = game.runtime.local_slot_pose(owner,d.root_slot)
-	visual.set_meta("component_uid",uid);visual.set_meta("slot_id",d.root_slot)
+	if not d.get("drawer_root",false):draw_root(owner)
 	body.add_collision_exception_with(game.player);game.player.add_collision_exception_with(body)
 	# Prepared trees are synced together once every child body exists.
 	if game.builds[owner].has("prepared"):return
 	game.refresh_assembly_collision(owner)
 	place_at_home(owner)
+
+func draw_root(owner: String) -> void:
+	var root: String = definition(owner).root_slot
+	var uid: String = game.model.assemblies[owner].slots[root]
+	var visual: MeshInstance3D = game._mesh(uid)
+	game.bodies[owner].add_child(visual)
+	visual.transform = game.runtime.local_slot_pose(owner,root)
+	visual.set_meta("component_uid",uid)
+	visual.set_meta("slot_id",root)
 
 func place_at_home(owner: String) -> void:
 	if Rack.home(game,owner):return
@@ -635,9 +646,20 @@ func place_at_home(owner: String) -> void:
 	# Leaning on its shelf like the stock beside it, it stays as put.
 	if game.builds[owner].get("home_shelf",false):body.stand_still(body.global_transform)
 
-## Where a build stands when it is put back: on the waiting rack, or where its bare
-## piece first lay.
+## Open decks indexed by the drawing on the shelf.
+var rests := {}
+
+func finished_rest(owner: String) -> Node3D:
+	var family: String = game.builds[owner].get("finished_rest","")
+	if family.is_empty() or not game.model.milestone(owner,"ready"):return null
+	return rests.get(family)
+
+## A separate deck for finished work, the waiting rack, or the original stock location.
 func home_pose(owner: String) -> Transform3D:
+	var deck := finished_rest(owner)
+	if deck != null:
+		var pose := deck.global_transform.rotated_local(Vector3.UP,PI)
+		return pose.translated(Vector3.UP*(GAP-(Transform3D(pose.basis,Vector3.ZERO)*SolidHandling.bounds(game.bodies[owner])).position.y))
 	if Rack.has(owner):return Rack.pose(game,owner)
 	# A first piece with a place in the parts hall stands as that shelf shows it.
 	var shown: Node3D = _on_shelf(owner)
@@ -683,7 +705,7 @@ func drawer_of(owner: String) -> Node3D:
 
 ## The kind whose shelf a build's bare first piece stands on, or "".
 func shelf_kind(owner: String) -> String:
-	if not game.builds[owner].get("home_shelf",false):return ""
+	if finished_rest(owner)!=null or not game.builds[owner].get("home_shelf",false):return ""
 	var kind: String = definition(owner).slots[definition(owner).root_slot].accepts
 	return kind if game.bins.get(kind) != null else ""
 
@@ -866,6 +888,11 @@ func put_home(owner: String) -> String:
 	if body.get_parent() != game:body.reparent(game)
 	body.stand_still(pose)
 	game.refresh_assembly_collision(owner)
+	# Only a successful Place earns the trip. Load recovery also stands
+	# carried builds on their decks, without going through this action.
+	if finished_rest(owner)!=null and game.runtime.definition(owner).has("drive"):
+		var drive = game.equipment.get_equipment(game.runtime.definition(owner).drive)
+		if drive.pending()=="shelve" and drive.stored():drive.work(owner,"shelve")
 	return ""
 
 ## Whether a build off the waiting rack was set down and stands still where it was put,

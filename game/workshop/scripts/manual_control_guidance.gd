@@ -2,7 +2,8 @@ extends Node3D
 ## The tracked objective selects controls only on manual updates. Availability
 ## checks stay live, so undo and equipment motion cannot leave a cue. Like the
 ## held part's destination glow, a cue shows at any distance and through models;
-## operating the control still checks reach and sight. The manual's shared marker
+## a guide_grip instead points to the work until the grip is accessible.
+## The manual's shared marker
 ## (manual_cue_marker.gd) points at the nearest cued control until it is in hand,
 ## then at the machine's ghost, where it has one: the player finds what to take
 ## hold of first (playtest 2026-12-29: the arrow stood over the core prop's ghost
@@ -17,6 +18,7 @@ var objective: Dictionary = {}
 var machine: Node
 var objective_owner = ""
 var outlines: Array = []
+var grip_glow: ShaderMaterial
 var visible_controls: Array[Node3D] = []
 ## The workshop's shared marker, or this cue's own when it runs alone (tests).
 var cue_marker: Node3D
@@ -53,6 +55,12 @@ func setup(workshop: Node) -> void:
 	material.set_shader_parameter("rim_alpha",.35)
 	material.set_shader_parameter("brightness",1.4)
 	material.next_pass = contour
+	# The drag arrows sit over this surface. Keep the amber edge, with
+	# just a light wash beneath them on larger grips.
+	grip_glow = material.duplicate()
+	grip_glow.set_shader_parameter("dim_alpha",.04)
+	grip_glow.set_shader_parameter("bright_alpha",.18)
+	grip_glow.set_shader_parameter("rim_alpha",.12)
 	for i in MAX_CONTROLS:
 		var outline = Outline.new()
 		outline.outline_material = material
@@ -173,10 +181,7 @@ func _restore_strokes() -> void:
 	_muted.clear()
 
 func _stroke(entry: Dictionary) -> bool:
-	return entry.has("on_build") and entry.get("input","") in ["spin","drag"]
-
-func _reachable(entry: Dictionary) -> bool:
-	return game.camera.global_position.distance_to(entry.point)<=game.REACH and game.targeting.can_see(entry.point,entry.get("allowed",[]),entry.get("allow_body_hit",false))
+	return not entry.get("guide_grip",false) and entry.has("on_build") and entry.get("input","") in ["spin","drag"]
 
 func update() -> void:
 	stroke_step = null
@@ -185,6 +190,7 @@ func update() -> void:
 		clear()
 		return
 	var eligible: Array[Node3D] = []
+	var grip_materials := {}
 	var places: Array[Dictionary] = []
 	marked = null
 	leading = false
@@ -198,13 +204,13 @@ func update() -> void:
 	for entry in asked:
 		if not _stroke(entry):continue
 		# Multiple grips can share one action and one destination.
-		if stroke.is_empty() or (_same(entry,game.target) and not _same(stroke,game.target)) or (_same(entry,stroke) and _reachable(entry)):
+		if stroke.is_empty() or (_same(entry,game.target) and not _same(stroke,game.target)) or (_same(entry,stroke) and game.targeting.control_accessible(entry)):
 			stroke = entry
 		if _same(entry,drag) or _same(entry,held):
 			stroke = {}
 			break
 	var turn := {}
-	if not stroke.is_empty() and not _reachable(stroke):
+	if not stroke.is_empty() and not game.targeting.control_accessible(stroke):
 		var work = game.equipment.get_equipment("work_stands")
 		if work != null:
 			var offered: Dictionary = work.offer()
@@ -223,21 +229,40 @@ func update() -> void:
 	entries.append_array(asked)
 	var rope = game.equipment.get_equipment("rope_access")
 	if rope!=null and not objective.is_empty():entries.append_array(rope.access_control_entries(objective,objective_owner,machine))
-	for entry in entries:
+	var offers: Array = []
+	if not objective.is_empty():
+		for equipment in game.equipment.all():offers.append_array(equipment.manual_offers(objective,objective_owner))
+	for entry in entries+offers:
 		var node = entry.get("node") as Node3D
 		if not is_instance_valid(node) or not node.is_visible_in_tree():continue
 		# The marker points at one cued control, on screen or not: the aimed one,
 		# else the nearest.
 		if _same(entry,held):in_hand = true
-		places.append({"key":str(entry.get("controller"))+str(entry.get("action","")),"point":entry.get("point",node.global_position),"node":node,"kit":entry.has("kit"),"on_build":entry.get("on_build",""),"action":entry.action,"leads":entry.get("leads",false)})
-		if _same(entry,game.target):aimed = places[-1]
+		# What is only offered glows; the marker leads to what is asked for.
+		var offered: bool = entry in offers
+		if not offered:places.append({"key":str(entry.get("controller"))+str(entry.get("action","")),"point":entry.get("point",node.global_position),"node":node,"kit":entry.has("kit"),"on_build":entry.get("on_build",""),"action":entry.action,"leads":entry.get("leads",false)})
+		if _same(entry,game.target) and not offered:aimed = places[-1]
+		# Keep the grip in asked_entries for the stand's turn search. Until
+		# the hand can take it, point at the work and leave the grip dark.
+		if entry.get("guide_grip",false):
+			if not game.targeting.control_accessible(entry):
+				if not offered:places[-1].blocked = true
+				continue
+			# The drag chevrons take over from the amber pointer on aim.
+			if _same(entry,game.target):in_hand = true
+			# A tint over a few pixels hides the control's own colour.
+			if node is MeshInstance3D and game.camera.is_position_in_frustum(entry.point):
+				var size: Vector3 = (game.camera.global_transform.affine_inverse()*node.global_transform*node.get_aabb()).size
+				var width: Vector3 = game.camera.global_basis.x*maxf(size.x,size.y)
+				var pixels: float = game.camera.unproject_position(entry.point).distance_to(game.camera.unproject_position(entry.point+width))
+				grip_materials[node] = grip_glow.next_pass if pixels<32 else grip_glow
 		# Offscreen controls would only take a slot from visible ones.
 		if not game.camera.is_position_in_frustum(entry.get("point",node.global_position)):continue
 		# The cue rests while E holds this control, so the player knows they found it.
 		if _same(entry,held):continue
 		# A hidden handle identifies what to bring round with R.
 		# Its stop and stroke arrows stay dark until the hand can act.
-		if _stroke(entry) and not _reachable(entry) and not _same(entry,turn):continue
+		if _stroke(entry) and not game.targeting.control_accessible(entry) and not _same(entry,turn):continue
 		# Pickup/obstruction focus wins over the quieter manual cue, but for a control on
 		# the aimed build: only its glow tells where on it that is, through it if need be.
 		var focus: Node3D = game.interaction_outline.focused
@@ -255,14 +280,27 @@ func update() -> void:
 		var spot := marker_spot(place.node,place.point,place.kit)
 		# One the work on a workbench hides (work_stands.gd arrow_on()).
 		var stands = game.equipment.get_equipment("work_stands") if not place.on_build.is_empty() else null
-		match stands.arrow_on(place.on_build,place.action,place.point) if stands != null else "place":
+		var aim := "place"
+		if stands != null:
+			aim = "work" if place.get("blocked",false) else stands.arrow_on(place.on_build,place.action,place.point)
+		match aim:
 			"place":cue_marker.mark(place.point,spot.box,spot.frame,"control",spot.get("whole",AABB()))
 			"work":stands.mark_work(cue_marker,place.on_build,"control")
 		if turn.is_empty() and not stroke.is_empty() and stands != null and game.camera.global_position.distance_to(stroke.point)<=game.REACH:
 			stroke_step = stands.control_step(stroke)
 			if stroke_step is Vector3:cue_marker.step_to(stroke_step)
+		# Aimed at, and what it moves out of view: the edge arrow leads to that as well.
+		var way: Variant = machine.manual_way() if not aimed.is_empty() and is_instance_valid(machine) and machine.has_method("manual_way") else null
+		if way is Vector3:cue_marker.lead_also(way)
 	for i in outlines.size():
-		if i<eligible.size():outlines[i].focus(eligible[i])
+		if i<eligible.size():
+			var outline = outlines[i]
+			outline.focus(eligible[i])
+			if (outline.copies.is_empty() and eligible[i] is MeshInstance3D) or grip_materials.get(eligible[i])==grip_glow.next_pass:
+				outline.trace_grip(game.camera,Marker.AMBER)
+			elif grip_materials.has(eligible[i]):
+				for copy in outline.copies.values():
+					copy.outline.material_override = grip_materials[eligible[i]]
 		else:outlines[i].clear()
 
 ## What the arrow stands clear of at a cued control: its meshes, in their own axes.

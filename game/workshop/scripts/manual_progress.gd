@@ -56,7 +56,7 @@ func standalone() -> Node:
 	return registry.get_equipment("arm_mast") if registry!=null else null
 
 func _machine_chapter(machine: Node) -> Dictionary:
-	var book: Dictionary = _data.standalone[machine.equipment_id]
+	var book: Dictionary = _data.standalone[machine.job.book() if machine.job!=null else "arm_ring" if machine.ring!=null else "arm_bone" if machine.build!=null else machine.equipment_id]
 	var steps := []
 	for page in book.pages:
 		steps.append({"owner":machine.equipment_id,"authored":machine.equipment_id,
@@ -396,7 +396,8 @@ func _started(row: Dictionary, evaluation: Dictionary, waiting: bool) -> bool:
 func _trip_started(page: Dictionary, ticked: Array) -> bool:
 	var scope: Dictionary = page.get("machine_scope",{})
 	for i in ticked.size():
-		if ticked[i] and scope.get(str(page.objectives[i].get("machine","")),{}).has("task"):return true
+		var machine := str(page.objectives[i].get("machine",""))
+		if ticked[i] and scope.get(machine,{}).has("task"):return game.equipment.get_equipment(machine).trip_begun(str(scope[machine].task))
 	return false
 
 ## A build's first page is its preparation; hanging it at a station starts it.

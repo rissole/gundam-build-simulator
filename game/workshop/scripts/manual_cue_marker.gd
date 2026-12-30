@@ -179,7 +179,8 @@ func point_at(bounds: AABB, by: String = "") -> void:
 ## in the world, for one marked at a single point (a chain, a long lever): the arrow
 ## stands where it covers none of it, if it can. `ready`: a click fits the part now.
 ## Never beside the turn cue.
-func mark(point: Vector3, box: AABB = AABB(), frame: Transform3D = Transform3D.IDENTITY, by: String = "", whole: AABB = AABB(), ready: bool = false) -> void:
+## `under`: rather from below, for a place the player has to crouch to.
+func mark(point: Vector3, box: AABB = AABB(), frame: Transform3D = Transform3D.IDENTITY, by: String = "", whole: AABB = AABB(), ready: bool = false, under: bool = false) -> void:
 	clear()
 	pointed = point
 	var last: Dictionary = _last.get_or_add(by,{"off":false,"way":0})
@@ -193,13 +194,13 @@ func mark(point: Vector3, box: AABB = AABB(), frame: Transform3D = Transform3D.I
 		last.off = not rect.grow(-hold).has_point(screen) or _hud_box("manual").grow(hold).has_point(screen)
 		if not last.off:
 			marker.paint(READY if ready else AMBER)
-			_stand(point,ahead,box,frame,screen,rect,last,_drawn(whole))
+			_stand(point,ahead,box,frame,screen,rect,last,_drawn(whole),under)
 	if last.off:_lead_off_screen(point,ahead,rect,last)
 
 ## The arrow over the point as the player sees it, or beside or under it where there
 ## is no room. Its tip is just clear of the thing there, so it covers nothing of it,
 ## and its size on screen never changes.
-func _stand(point: Vector3, ahead: float, box: AABB, frame: Transform3D, screen: Vector2, rect: Rect2, last: Dictionary, whole: Rect2) -> void:
+func _stand(point: Vector3, ahead: float, box: AABB, frame: Transform3D, screen: Vector2, rect: Rect2, last: Dictionary, whole: Rect2, under: bool) -> void:
 	marker.fit(rect.size.y*MARKER_SCREEN_SHARE)
 	var axes: Basis = game.camera.global_basis.orthonormalized()
 	var view := 2.0*ahead*tan(deg_to_rad(game.camera.fov)*0.5)
@@ -213,7 +214,7 @@ func _stand(point: Vector3, ahead: float, box: AABB, frame: Transform3D, screen:
 		middles.append(screen-WAYS[i]*(_clearance(point,out,box,frame,view)/view*rect.size.y+marker.reach()))
 	# Clear of the whole thing, the prompt and the pocket bar; if one is in every way, of
 	# those two; at the least of the screen's edge and the step panel.
-	for tries in 3:
+	for tries in (0 if under else 3):
 		var kept_clear := whole if tries == 0 else Rect2()
 		for i in WAYS.size():
 			# Back to a better way only with room to spare.
@@ -226,11 +227,41 @@ func _stand(point: Vector3, ahead: float, box: AABB, frame: Transform3D, screen:
 			chosen = i
 			break
 		if chosen >= 0:break
+	if under:
+		# Up, whatever is there: beside the prompt or the step panel it steps aside.
+		chosen = WAYS.find(Vector2.UP)
+		middles[chosen] = _aside(middles[chosen],marker.reach()+bob,others+([panel] as Array[Rect2]),rect,last)
 	chosen = maxi(chosen,0)
 	last.way = chosen
 	marker.position = middles[chosen]-WAYS[chosen]*bob*(0.5-0.5*cos(Time.get_ticks_msec()*0.001*TAU/MARKER_BOB_SECONDS))
 	marker.rotation = WAYS[chosen].angle()
 	marker.visible = true
+
+## `middle` moved sideways off `boxes`, to the nearer side with room on screen; it stays on a side it took.
+func _aside(middle: Vector2, room: float, boxes: Array[Rect2], rect: Rect2, last: Dictionary) -> Vector2:
+	var inside := rect.grow(-room)
+	middle = middle.clamp(inside.position,inside.end)
+	var hit := boxes.filter(func(box):return box.has_area() and box.grow(room).has_point(middle))
+	if hit.is_empty():
+		last.erase("side")
+		return middle
+	var ways := [-1,1].map(func(side):
+		var at := middle
+		for tries in boxes.size():
+			for box in boxes:
+				if box.has_area() and box.grow(room).has_point(at):at.x = box.position.x-room-.5 if side < 0 else box.end.x+room+.5
+		return at).filter(func(at):return inside.grow(.01).has_point(at))
+	if ways.is_empty():return middle
+	ways.sort_custom(func(a,b):return absf(a.x-middle.x) < absf(b.x-middle.x))
+	for at in ways:
+		if signf(at.x-middle.x) == last.get("side",0.0):return at
+	last.side = signf(ways[0].x-middle.x)
+	return ways[0]
+
+## The edge arrow towards `point` besides the arrow that stands: something else to look at, out of view.
+func lead_also(point: Vector3) -> void:
+	if edge_arrow.visible:return
+	_lead_off_screen(point,-(game.camera.global_transform.affine_inverse()*point).z,game.camera.get_viewport().get_visible_rect(),_last.get_or_add("also",{}))
 
 ## From `point` to the arrow's tip along `way`: out of `box` where the line leaves
 ## it, within CLEAR_MIN and CLEAR_MAX of a view `view` metres tall.

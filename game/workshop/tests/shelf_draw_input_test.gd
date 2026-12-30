@@ -19,9 +19,7 @@ func taken_off(id: String) -> void:
 	var body: WorkshopPart = game.bodies[id]
 	var shelf: Node3D = game.components.shelf_of(id)
 	var home := body.global_transform
-	var point := middle(id)
-	# Drawer stock is taken at the drawer face, not through the case behind it.
-	if game.components.drawer_of(id)!=null:point = shelf.global_transform*Vector3(0,.02,.27)
+	var point := shelf.global_transform*Vector3(0,.02,.27) if shelf.get_meta("drawer",false) else middle(id)
 	# The one in front of it on a deep shelf is on its bench by then.
 	var earlier: Dictionary = game.model.assemblies.get(game.builds[id].get("behind",""),{})
 	if not earlier.is_empty():earlier.history.append("test")
@@ -29,10 +27,10 @@ func taken_off(id: String) -> void:
 	for away in [1.2,1.7]:
 		var feet: Vector3 = point+shelf.global_basis.z*away
 		await aim("in the aisle, %.1f m from %s"%[away,id],point,Vector3(feet.x,.025,feet.z))
-		driver.tap(KEY_E)
-		for tick in 45:
-			await frames(1)
-			if at(id)=="held" and (shelf.global_transform.affine_inverse()*middle(id)).z>FRONT and body.global_position.distance_to(body.carry_target)<.02:break
+		if target().get("build") != id:
+			expect(false,id+" aim selected "+str(target().get("build","")))
+			return
+		driver.tap(KEY_E);await frames(45)
 		if at(id) != "held":
 			expect(false,"%s is taken from %.1f m: %s '%s'"%[id,away,at(id),toast()]);return
 		var before: float = (shelf.global_transform.affine_inverse()*middle(id)).z-FRONT

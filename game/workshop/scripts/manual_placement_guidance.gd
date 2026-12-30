@@ -27,6 +27,8 @@ const MAX_COMPONENTS = 12
 ## The most pickup sources glowing at once (a trip's pocket kinds and one hand part).
 const MAX_SOURCES = 8
 const Marker = preload("res://scripts/manual_cue_marker.gd")
+const Controller = preload("res://scripts/player_controller.gd")
+const Refusal = preload("res://scripts/refusal.gd")
 const Outline = preload("res://scripts/interaction_outline.gd")
 const Storage = preload("res://scripts/part_storage.gd")
 const Rack = preload("res://scripts/waiting_rack.gd")
@@ -51,6 +53,8 @@ var turn_look_seconds := 0.1
 ## how many it looks at a frame (a look casts several rays).
 var sight_settle_seconds := 0.4
 const LOOKS_PER_FRAME = 2
+## A look from further off than this (metres) says nothing about where the player stands now.
+const SAME_SPOT = 0.25
 ## Seconds the aim must stay on another place before the marker goes there. It goes at
 ## once when the crosshair is this much nearer to it (a share of the way to the place
 ## marked): midway between two alike the aim hops with every step.
@@ -81,6 +85,11 @@ var _sight_clock := 0.0
 ## Which of a build's place's points the arrow is on (_seat_point()): {"key","at","other"}.
 var _outside: Dictionary = {}
 var _sight_turn := 0
+## Key -> {"looked","so"} of the places looked at from standing and crouched height (_from_below()).
+var _below: Dictionary = {}
+var _below_clock := 0.0
+var _below_frame := -1
+var _below_looks := 0
 var component_ghosts: Array[MeshInstance3D] = []
 var assembly_ghost: Node3D
 var assembly_signature := ""
@@ -164,6 +173,10 @@ func _places() -> Array[Dictionary]:
 	if step.is_empty() or game.manual_progress.status(str(step.owner),int(step.page))=="locked":return result
 	var owner := str(step.owner)
 	var held_build: String = game.held_build()
+	if current_objective(step).get("command")=="shelve":
+		return _back() if game.model.hands_occupied() else _lying(owner)
+	if not held_build.is_empty() and game.get("builds") is Dictionary and game.builds.get(held_build,{}).has("finished_rest") and game.components.finished_rest(held_build)!=null:
+		return _back()
 	var taken := machine_load(step)
 	if not taken.is_empty():
 		if held_build==taken.build and game.station_error(taken.station,taken.build).is_empty():result.append(taken)
@@ -240,11 +253,18 @@ func _aside(places: Array[Dictionary]) -> bool:
 	if _at_its_place():return false
 	# What the lit work takes stays in the hands, whatever still keeps it out or stands before it.
 	var batch := batch_slots(step)
-	if held!=str(step.owner) and batch.any(func(entry):return entry.objective==batch[0].objective and str(game.model.assemblies[step.owner].slots.get(entry.sid,"")).is_empty() and takes.call(entry.sid)):return false
+	if held!=str(step.owner) and not _waits(str(step.owner)) and batch.any(func(entry):return entry.objective==batch[0].objective and str(game.model.assemblies[step.owner].slots.get(entry.sid,"")).is_empty() and takes.call(entry.sid)):return false
 	var load := machine_load(step)
 	if not load.is_empty() and load.build==held:return false
-	if load.is_empty() and batch.is_empty() and not _waits(str(step.owner)):return false
+	if load.is_empty() and batch.is_empty() and not _waits(str(step.owner)):return _wants_hands(step)
 	return not _back().is_empty() or moves(held)
+
+## Whether the step's control wants the hands free: what is in them goes back first.
+func _wants_hands(step: Dictionary) -> bool:
+	var objective := current_objective(step)
+	if objective.get("op","") != "operate" or game.get("equipment") == null:return false
+	var machine = game.equipment.get_equipment(str(objective.get("machine","")))
+	return machine != null and machine.manual_refusal(objective) == Refusal.HANDS_FULL
 
 ## Whether the player is at an open place for what is in the hands, on any work: the aim is on it, or
 ## that work is turned to it. Then it goes in there, whatever page is lit.
@@ -279,7 +299,7 @@ func _back() -> Array[Dictionary]:
 	# The next of two alike goes on its own place beside the lit one (the crossover pipes' rests).
 	if held!=owner and game.model.assemblies[held].definition==game.model.assemblies[owner].definition and game.runtime.definition(held).has("only_station") and not _waits(owner):
 		station = _free_station(held)
-	if station.is_empty() and game.components.home_full(held):
+	if station.is_empty() and game.components.home_full(held) and not (held==_moved and _waits(owner)):
 		# Only what waits for a bench itself needs one kept free.
 		var wanted := _free_station(owner) if _waits(owner) else ""
 		var bench := _bench_of(owner)
@@ -692,6 +712,7 @@ func _clears_stand(build: String) -> String:
 	var best_score := INF
 	for id in game.builds:
 		if id==build or not benches.has(_bench_of(id)):continue
+		if game.get("equipment") is EquipmentRegistry and not game.equipment.busy_reason("build:"+id).is_empty():continue
 		var score: float = game.camera.global_position.distance_to(game.bodies[id].global_position)
 		if game.model.assemblies[id].slots.values().any(func(uid):return str(uid).is_empty()):score += 1000
 		if game.components.home_full(id):score += 2000
@@ -785,6 +806,9 @@ func update() -> void:
 	# The place a machine holds its load over is the one it goes in, whichever is nearest.
 	for each in places:
 		if each["for"].get("ready",false):place = Marker.take(each,_marked,eye)
+	# Refused with "Crouch", it stays on the place aimed at.
+	var low := places.find_custom(func(each):return _asks_crouch(each["for"]))
+	if low >= 0:place = Marker.take(places[low],_marked,eye)
 	if place.get("for") in sources:source = place["for"]
 	# Prefer the hidden place indicated by the turn cue.
 	var offered: Dictionary = _stands().offer() if _stands() != null else {}
@@ -799,7 +823,7 @@ func update() -> void:
 			place.merge({"box":box if box is AABB else AABB(),"frame":place["for"].node.global_transform})
 		# While the aim hops between places a click fits one or the other: it keeps its colour.
 		_fits = not aimed.is_empty() and not aimed["for"] in sources and (_fits or place.key == aimed.key) and game.ghost_material.albedo_color == game.SNAP_READY_COLOR or place["for"].get("ready",false)
-		cue_marker.mark(place.point,place.box,place.frame,"part",AABB(),_fits)
+		cue_marker.mark(place.point,place.box,place.frame,"part",AABB(),_fits,low >= 0 or _from_below(place,true))
 	if brought.has("spot"):cue_marker.step_to(brought.spot)
 	if offered.get("connection",false):_stands().point_way(cue_marker,offered)
 	elif turning:_stands().point_way(cue_marker,turn_way)
@@ -879,12 +903,38 @@ func _in_sight(places: Array[Dictionary]) -> Array[Dictionary]:
 		look.looked = _sight_clock
 		if look.other >= sight_settle_seconds:look.merge({"seen":not look.seen,"other":0.0},true)
 	var seen := places.filter(func(place):return _sight.get(place.key,{}).get("seen",false))
+	if seen.is_empty():seen = places.filter(_from_below)
 	return seen if not seen.is_empty() else places
 
-func _sees(place: Dictionary) -> bool:
+func _sees(place: Dictionary) -> bool:return game.targeting.can_see.callv(_look_at(place))
+
+func _look_at(place: Dictionary) -> Array:
 	var owner: String = place["for"].owner
 	var sid: String = place["for"].sid
-	return game.targeting.can_see(place.point,game.components.receiving_bodies(owner,sid),game.components.service_access(owner,sid),game.components.sight_depth(owner,sid))
+	return [place.point,game.components.receiving_bodies(owner,sid),game.components.service_access(owner,sid),game.components.sight_depth(owner,sid)]
+
+func _asks_crouch(found: Dictionary) -> bool:
+	var targeting = game.get("targeting")
+	return targeting != null and targeting.get("refusal") == Refusal.CROUCH and found.has("sid") and not found.has("build") and game.target.get("sid","") == found.sid and game.target.get("owner","") == found.owner
+
+## Whether a connection near them is hidden from the player standing here and shows crouched: the
+## arrow then points up at it, whichever they do. What was seen from another spot doesn't count;
+## `marked`, the arrow's own place is looked at again at once.
+func _from_below(place: Dictionary, marked: bool = false) -> bool:
+	if not game.get("crouched") is bool or not place["for"].has("sid") or place["for"].has("build"):return false
+	var up: Vector3 = game.camera.global_position-Vector3.UP*game.camera.position.y
+	if up.distance_to(place.point) > game.SNAP_DISCOVERY_RANGE:return false
+	var now := Engine.get_process_frames()
+	if now != _below_frame:
+		_below_frame = now;_below_looks = LOOKS_PER_FRAME;_below_clock += get_process_delta_time()
+	var known: Dictionary = _below.get(place.key,{})
+	var elsewhere: bool = known.is_empty() or up.distance_to(known.spot) > SAME_SPOT
+	if elsewhere and marked or _below_looks > 0 and (elsewhere or _below_clock-known.looked >= sight_settle_seconds):
+		_below_looks -= 1
+		var sees := func(height: float) -> bool:return game.targeting.can_see.callv(_look_at(place)+[up+Vector3.UP*height])
+		_below[place.key] = {"looked":_below_clock,"spot":up,"so":not sees.call(Controller.EYE) and sees.call(Controller.CROUCHED_EYE)}
+	elif elsewhere:return false
+	return _below[place.key].so
 
 ## Whether hands take `owner` to a stand to be worked on: any of the workbenches', or its own.
 func _bench_build(owner: String) -> bool:
@@ -994,9 +1044,12 @@ func _show_assembly(placement: Dictionary, glow: ShaderMaterial) -> void:
 			preview.set_meta("body_visual",piece.visual)
 			assembly_ghost.add_child(preview)
 		assembly_signature = key
+	var body: Node3D = game.assembly_node(build)
 	for child in assembly_ghost.get_children():
 		var visual = child.get_meta("body_visual")
 		child.visible = is_instance_valid(visual) and visual.visible
+		# A drive can move a part without replacing its mesh.
+		if child.visible and visual.get_parent()==body:child.transform = visual.transform
 		child.material_override = glow
 	if placement.has("pickup"):assembly_ghost.global_transform = game.assembly_node(build).global_transform
 	elif placement.has("home"):assembly_ghost.global_transform = game.components.set_down_pose(build)

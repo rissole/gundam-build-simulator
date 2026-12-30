@@ -67,7 +67,7 @@ func walk(stage: String, from: int = 1, to: int = 9999, row: int = 9999) -> void
 ## What a machine does by itself before its objective can be worked (the knee ram coming in)
 ## may take a moment, not leave the player with nothing lit.
 func _settled(at: Dictionary) -> void:
-	if at.objective.get("op","")!="operate":return
+	if at.objective.get("op","")!="operate" or at.objective.get("command")=="shelve":return
 	for tick in PATIENCE*60:
 		if not guide.asked_entries().is_empty() or place.fetching_first():return
 		await _ticks(1);sync()
@@ -141,7 +141,7 @@ func _asides(at: Dictionary, error: String) -> bool:
 ## A hand off the handle that met something: what it was driving stops where it is.
 func _let_go(objective: Dictionary) -> void:
 	var machine: Node=stages._equipment(str(objective.get("machine",objective.get("via",{}).get("machine",""))))
-	if machine==null or not machine.moving or not machine.has_method("_command_kit"):return
+	if machine==null or not machine.has_method("_command_kit") or not machine.moving:return
 	var handle: String=machine._command_kit(str(objective.get("command",objective.get("via",{}).get("command",""))))
 	if not handle.is_empty():machine.kit_goal(handle,machine.kit_value(handle))
 
@@ -244,9 +244,13 @@ func _make_room(at: Dictionary) -> String:
 		var lit: Array=place.pickup_sources()
 		if lit.is_empty():lit=place.placements()
 		var wanted: Array=place.objective_slots(at.step).map(func(sid):return game.model.slot_definition(owner,sid).get("assembly",""))
-		lit=lit.filter(func(found):return found.has("pickup") and found.pickup!=owner and game.model.assemblies[found.pickup].definition not in wanted)
+		# A needed child may itself be occupying the long hold's stand.
+		var waiting: bool = game.model.assemblies[owner].location=="loose"
+		lit=lit.filter(func(found):return found.has("pickup") and found.pickup!=owner and (waiting or game.model.assemblies[found.pickup].definition not in wanted))
 		if lit.is_empty():return ""
 		var other: String=lit[0].pickup
+		var blocked: String=game.equipment.busy_reason("build:"+other)
+		if not blocked.is_empty():return blocked
 		probe("opens")
 		var station:=_lit_station(other)
 		if station.is_empty() and not Rack.has(other):return "the %s is lit to be moved, and no place for it"%other
@@ -278,6 +282,7 @@ func _lit_station(build: String) -> String:
 ## A supplied piece leaves its machine work undone, as a hand does: a strip is on but
 ## not wound, a knob in but not turned, an axle in but not driven.
 func placed(owner: String, sid: String) -> void:
+	super(owner,sid)
 	var winder=stages._equipment("coil_winder")
 	if winder!=null:
 		if winder.coils.has(owner):
@@ -299,6 +304,11 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 	var verb:=command.get_slice(":",0);var arg:=command.trim_prefix(verb+":")
 	match id:
 		"service_crane":return await _ride(m,command)
+		"floor_hoist":
+			var error: String=m.request("unhook:"+m.load_uid)
+			# Rolled off for the next part.
+			if error.is_empty():m._stand(m._home(m.data.home))
+			return error
 		"chest_lift":
 			if command not in ["up","down"]:return "unknown chest lift command "+command
 			var error: String=game.equipment.control_error(m,command)
@@ -324,14 +334,35 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 				m.pull(owner,1.0)
 				m.physics(.2)
 			else:
-				stages._equipment("work_stands").set_pose(m.rings[owner].stand,Basis.IDENTITY)
+				# A chamber's page has its finished rings turned level.
+				stages._equipment("work_stands").set_pose(m.rings[m._frames().pairs.get(owner,owner)].stand,Basis.IDENTITY)
 			return ""
 		"pump_drive":
 			if command=="invert":m._invert(owner)
 			else:m.turn(owner,command,1.0)
 			return ""
-		"mount_latch","seat_work","pedal_bench":
+		"core_clamps":
+			m.swing = 0 if command=="press" else 1
+			m.lift = m.swing
+			if command=="press":m.press_lid()
+			m._pose()
+			return ""
+		"core_controls":
+			m.finish(owner+":"+objective.completed_by.turned)
+			return ""
+		"mount_latch","seat_work","pedal_bench","eye_drive","range_drive","finger_drive":
+			if command=="shelve":
+				var error := _sent_home(owner)
+				if not error.is_empty():return error
+				if not m.stored():return "The build missed its shelf"
 			m.work(owner,command)
+			return ""
+		"chamber_frames":
+			if command in ["away","clear"]:return await _held(stages._equipment("service_crane"),KEY_SPACE,func():return m.manual_proves({"owner":owner,"turned":command}))
+			return await _turned_over(m)
+		"chamber_valve":
+			m.turn(owner,1.0)
+			m.physics(0.0)
 			return ""
 		"chamber_build":
 			m.turn(owner,1.0)
@@ -345,6 +376,10 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 			m._turn_to(owner,TAU if m.MOVES[command].to>0 else 0.0)
 			return ""
 		"coil_winder":
+			if owner=="power_core":
+				for plug in m.locked:
+					if (plug=="core_cap")== (command=="lock_cap"):m.seat_locks(plug,1.0)
+				return ""
 			if command=="wind_outer":Staging.fill(game,owner,objective.slots)
 			if command.begins_with("wind_"):m._set_turns(owner,command.trim_prefix("wind_"),m.TURNS)
 			else:
@@ -403,7 +438,12 @@ func _ride(crane: Node, command: String) -> String:
 		"ride_pickup":
 			ride.hook=ride._pickup_beam().origin+Vector3.UP*.3
 			await _aboard(ride)
-			return await _held(crane,KEY_C,func():return ride.docked())
+			error=await _held(crane,KEY_C,func():return ride.docked())
+			# A frame that comes with the hook is still on its way down round the load.
+			for tick in 600:
+				if ride.engage_error()!="Wait for the frame":break
+				await _ticks(1)
+			return error
 		"ride_engage":
 			error=ride.engage_error()
 			if error.is_empty():ride._attach()
@@ -428,6 +468,21 @@ func _ride(crane: Node, command: String) -> String:
 			await _aboard(ride)
 			return "" if ride.clear() else "the hook is still over the work"
 	return "no way to ride "+command
+
+## The load up on held Space to where it may turn, and over with the button held.
+func _turned_over(frames: Node) -> String:
+	var crane: Node=stages._equipment("service_crane")
+	var error: String=await _held(crane,KEY_SPACE,func():return frames.turn_ready())
+	if not error.is_empty():return error
+	probe("up")
+	frames.kit_rate(frames.BUTTON,1.0)
+	Engine.time_scale=4
+	for tick in 900:
+		if frames.over==1.0 or not frames.blocked_reason.is_empty():break
+		await game.get_tree().physics_frame
+	Engine.time_scale=1
+	frames.kit_rate(frames.BUTTON,0.0)
+	return "" if frames.over==1.0 else "the load does not turn over: "+frames.blocked_reason
 
 ## The rider stands on the deck where the skipped flight ends.
 func _aboard(ride: Node3D) -> void:

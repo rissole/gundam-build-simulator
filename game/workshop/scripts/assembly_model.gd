@@ -9,7 +9,6 @@ var items: Dictionary = {}
 var assemblies: Dictionary = {}
 const POCKET_SLOTS = 10
 const STACK_LIMIT = 20
-const FINISH_ENGINE = "Finish the calf engine"
 const LAND_ENGINE = Refusal.LOAD_DOWN
 var pockets: Array[String] = []
 var selected_pocket: int = 0
@@ -404,9 +403,10 @@ func held_item() -> String:
 	var held: Array = uids_at("held")
 	return held[0] if not held.is_empty() else ""
 
-## Made on one machine only, a build is just its first piece until a second is on.
+## A dedicated machine or drawer supplies just the first piece until a second is on.
 func bare_piece(id: String) -> bool:
-	return definitions.assemblies.get(assemblies[id].definition,{}).has("only_station") and assemblies[id].history.is_empty() and assemblies[id].slots.values().filter(func(uid):return not uid.is_empty()).size()==1
+	var spec: Dictionary = definitions.assemblies.get(assemblies[id].definition,{})
+	return (spec.has("only_station") or spec.get("drawer_root",false)) and assemblies[id].history.is_empty() and assemblies[id].slots.values().filter(func(uid):return not uid.is_empty()).size()==1
 
 func hands_occupied() -> bool:
 	return not held_item().is_empty() or assemblies.values().any(func(a):return a.location == "held")
@@ -434,7 +434,7 @@ func move_assembly(id: String, location: String) -> String:
 	if definition.get("crane_when_ready",false) and milestone(id,"ready"):
 		return Refusal.use("crane")
 	if location.begins_with("station:") and definition.get("crane_when_ready",false) and definition.has("only_station") and location != "station:"+definition.only_station:
-		return "Use Workbench 2"
+		return "Use "+str(definition.get("own_bench","Workbench 2"))
 	if assemblies[id].location == "fixture":return "Can't be moved"
 	if assemblies[id].location.begins_with("support:") or definitions.assemblies[assemblies[id].definition].get("carry_class","") == "equipment":
 		var on: String = assemblies[id].location.trim_prefix("support:") if assemblies[id].location.begins_with("support:") else ""
@@ -551,11 +551,14 @@ func transfer_supported_assembly(id: String, from_support: String, to_support: S
 	if not assemblies[id].parent.is_empty() or assemblies[id].location != "support:"+from_support:return _use_support(from_support)
 	return _transfer_supported(id,from_support,to_support,true)
 
+## "Finish the calf engine": what the crane doesn't take before it is whole.
+func finish_error(id: String) -> String:return "Finish the "+Names.inline(str(definitions.assemblies[assemblies[id].definition].title))
+
 ## A rig station that holds its build (the foot jig's prop and toe carriage)
 ## takes a build set on it onto the support of the same machine.
 func station_to_support(id: String, station: String, support_id: String) -> String:
 	if not assemblies.has(id) or assemblies[id].location != "station:"+station:return Refusal.WRONG_PLACE
-	if support_id=="crane_rigging" and definitions.assemblies[assemblies[id].definition].get("crane_when_ready",false) and not milestone(id,"ready"):return FINISH_ENGINE
+	if support_id=="crane_rigging" and definitions.assemblies[assemblies[id].definition].get("crane_when_ready",false) and not milestone(id,"ready"):return finish_error(id)
 	var error = support_error(id,support_id)
 	if not error.is_empty():return error
 	if not support_occupant(support_id).is_empty():return occupied_error(support_id)
@@ -566,14 +569,19 @@ func station_to_support(id: String, station: String, support_id: String) -> Stri
 ## The way back: a bare first piece lies on its station again,
 ## where a hand can take it.
 func support_to_station(id: String, support_id: String, station: String) -> String:
+	var error := station_return_error(id,support_id,station)
+	if not error.is_empty():return error
+	assemblies[id].location = "station:"+station
+	changed.emit()
+	return ""
+
+func station_return_error(id: String, support_id: String, station: String) -> String:
 	if not assemblies.has(id) or assemblies[id].location != "support:"+support_id:return _use_support(support_id)
 	var definition: Dictionary = definitions.assemblies[assemblies[id].definition]
 	var crane_return: bool = definition.get("crane_when_ready",false) and station == definition.only_station and support_id == "crane_rigging" and milestone(id,"ready")
 	if not assemblies[id].history.is_empty() and not crane_return:return Refusal.FITTED
 	for other in assemblies:
 		if assemblies[other].location == "station:"+station:return Refusal.STAND_TAKEN
-	assemblies[id].location = "station:"+station
-	changed.emit()
 	return ""
 
 func transfer_supported_item(uid: String, from_support: String, to_support: String) -> String:

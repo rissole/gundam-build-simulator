@@ -253,7 +253,9 @@ func console_entries() -> Array[Dictionary]:
 
 ## A machine stopped by the crane sends the player to the teleporter that takes it away (refusal.gd).
 func way_controls(way: Array) -> Array[Dictionary]:
-	return console_entries() if way == ["ride:teleport"] else super(way)
+	if way == ["ride:teleport"]:return console_entries()
+	# With the platform's controls in hand, Operate would only take them away again.
+	return super(way).filter(func(entry):return entry.action != "ride:operate" or not ride.controls_ui.is_open)
 
 ## E at the button. A second one while it goes down adds nothing.
 func _press_teleporter() -> String:
@@ -562,7 +564,10 @@ func action_error(action: String) -> String:
 		if not raised:return Refusal.OTHER_WAY
 		if station == "park":return "Move the crane"
 		if _crane_owned():
-			if station == "source" and not game.model.support_occupant(source_support).is_empty():return game.model.occupied_error(source_support)
+			if station == "source":
+				if config.spec.get("source_station",false):return game.model.station_return_error(uid,support,source_support)
+				if not game.model.support_occupant(source_support).is_empty():return game.model.occupied_error(source_support)
+				return game.model.support_error(uid,source_support)
 			if station == "receiver":
 				var error: String = _placement_error()
 				if not error.is_empty():return error
@@ -947,7 +952,7 @@ func _route_error(from_path: float, destination: float) -> String:
 	var direction = 1 if destination>from_path else -1
 	while absf(cursor-destination)>.0001:
 		var next = minf(destination,floorf(cursor+.0001)+1) if direction>0 else maxf(destination,ceilf(cursor-.0001)-1)
-		var error = _sweep(load_pose(cursor),load_pose(next))
+		var error = _sweep(load_pose(cursor),load_pose(next),maxf(cursor,next)<=1)
 		if not error.is_empty():return error
 		cursor = next
 	return ""
@@ -957,7 +962,7 @@ func _level_over(frame: Transform3D, seat: Transform3D, height: float) -> bool:
 	var delta := frame.origin-seat.origin
 	return delta.y>=-.001 and delta.y<=height and Vector2(delta.x,delta.z).length()<.001 and frame.basis.is_equal_approx(seat.basis)
 
-func _sweep(from: Transform3D, to: Transform3D) -> String:
+func _sweep(from: Transform3D, to: Transform3D, source_leg := false) -> String:
 	var ignored: Array[RID] = excluded.duplicate();ignored.append(load_body.get_rid())
 	# The rider platform, its rider and their hand load travel with the hook.
 	if ride != null and ride.visible:
@@ -980,9 +985,14 @@ func _sweep(from: Transform3D, to: Transform3D) -> String:
 			Sweep.collect_rids(game.runtime.node(load_owner),ignored)
 			# Opt-in for parts into a nested owner: contact only near the receiver.
 			if config.spec.get("mate_top_level",false):mating_body = receiver_mating_body()
-	else:
+	elif _receiver_station()!=_source_station() or from.origin.distance_squared_to(receiver_pose.origin)<from.origin.distance_squared_to(source_pose.origin):
+		# A single machine may own both ends (the hip rig and gantry).
 		ignored.append_array(_receiver_station().hardware)
-	if config.spec.has("source_equipment"):ignored.append_array(_source_station().hardware)
+	# Only the guided first segment mates with the supports. Free flight
+	# must sweep them even when the crane still calls its station "source".
+	if source_leg:
+		ignored.append_array(config.get("rests",[]))
+		if config.spec.has("source_equipment"):ignored.append_array(_source_station().hardware)
 	# Captive source equipment is a real part of the moving stock envelope.
 	var solids: Array[Dictionary]=geometry.shapes.duplicate()
 	var proxy: Array[Dictionary]=geometry.proxy.duplicate()
@@ -1199,6 +1209,14 @@ func next_trip() -> String:
 	if _route_memo_depth>0:_route_memo = result
 	return result
 
+## Whether the hook is still down at what it put down and the manual's page has it raised before it goes on.
+func still_down() -> bool:
+	if station != "receiver" or raised:return false
+	var progress: Variant = game.get("manual_progress")
+	var page: Dictionary = progress.tracked() if progress != null else {}
+	var frames: Node = game.equipment.get_equipment("chamber_frames")
+	return frames != null and not page.is_empty() and page.definition.get("objectives",[]).any(func(row):return frames.wants_raised(row,task,str(page.owner)))
+
 ## The trip the manual's page asks for, while its load still waits; else "".
 func _page_trip() -> String:
 	var progress: Variant = game.get("manual_progress")
@@ -1286,7 +1304,8 @@ func _start_error(spec: Dictionary) -> String:
 	if spec.load_uid=="right_arm" and game.equipment.get_equipment("arm_mast")!=null:
 		return "Use the arm delivery stage"
 	if spec.get("source_station",false) and _record(game.model,spec.load_uid).location=="station:"+spec.source_support:
-		if not game.model.milestone(spec.load_uid,"ready"):return AssemblyModel.FINISH_ENGINE
+		if not game.model.milestone(spec.load_uid,"ready"):return game.model.finish_error(spec.load_uid)
+		if spec.has("source_equipment"):return (game.equipment.get_equipment(spec.source_equipment) as CraneParticipant).source_error(spec.load_uid)
 		var crank: Node = game.equipment.get_equipment("engine_crank")
 		if not crank.engines[spec.load_uid].made.has("index") or not game.runtime.node(spec.load_uid).global_transform.is_equal_approx(Layout.authored_pose(spec.source_pose)):
 			return "Turn the bell upright"
@@ -1306,8 +1325,21 @@ func _ready_error(key: String) -> String:
 			if game.model.assemblies[spec.owner].slots[required].is_empty():
 				var dependency: Dictionary = game.model.slot_definition(spec.owner,required)
 				error = PlayerNames.line(PlayerNames.brief(str(dependency.get("label",required.replace("_"," ")))))+" first";break
+	return error if not error.is_empty() else _load_error(key)
+
+## Why a trip's load isn't ready to leave where it waits.
+func _load_error(key: String) -> String:
+	var spec: Dictionary = tasks[key]
+	if spec.get("source_station",false) and not game.model.milestone(spec.load_uid,"ready"):return game.model.finish_error(spec.load_uid)
+	# A part of it still hangs on the floor hoist.
+	var hoist: Node = game.equipment.get_equipment("floor_hoist") if game.model.assemblies.has(spec.load_uid) else null
+	var error: String = hoist.keeps(spec.load_uid) if hoist != null else ""
 	if error.is_empty() and spec.has("source_equipment"):error = (game.equipment.get_equipment(spec.source_equipment) as CraneParticipant).source_error(spec.load_uid)
 	return error
+
+## Whether the crane being at a trip means that it has begun. Empty it may only have been moved out of
+## the way, before that load is finished.
+func trip_begun(key: String) -> bool:return attached_count() > 0 or not tasks.has(key) or _load_error(key).is_empty()
 
 ## The save shape and its validation live in crane_save.gd.
 func capture() -> Dictionary:
