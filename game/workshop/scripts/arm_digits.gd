@@ -174,12 +174,18 @@ func build_holder() -> void:
 	slide_handle = lever.commit(self,"SlideLever")
 	Hold.set_hold_handler(slide_handle,_seat_hold)
 	if not thumb_load():
-		var rest := Shape.new()
-		rest.box(Transform3D(Basis.IDENTITY,Vector3(0,.884,.005)),Vector3(.16,.068,.90),"slate")
-		for side in [-1,1]:
-			rest.box(Transform3D(Basis.IDENTITY,Vector3(0,.96575,.37*side)),Vector3(.21,.0955,.11),"ochre")
-		pickup_rest = rest.commit(self,"FingerRest")
-		pickup_rest.global_position = PICK
+		# Support the first and last knuckle along the bench. The strap
+		# passes through the gap between the pads.
+		bench_pads([Vector3(-.50,1.0135,-.025),Vector3(.41,1.0135,-.025)])
+
+func bench_pads(tops: Array) -> void:
+	var rest := Shape.new()
+	for top: Vector3 in tops:
+		var height := top.y-.8
+		rest.box(Transform3D(Basis.IDENTITY,top-Vector3.UP*(height+.024)*.5),Vector3(.16,height-.024,.18),"slate")
+		rest.box(Transform3D(Basis.IDENTITY,top-Vector3.UP*.012),Vector3(.16,.024,.18),"ochre")
+	pickup_rest = rest.commit(self,"PickupPads")
+	pickup_rest.global_position = PICK
 
 func transferring() -> bool:return false
 func thumb_load() -> bool:return book()=="arm_grip"
@@ -187,7 +193,7 @@ func attached() -> bool:return rigging==SLUNG and transferring()
 func mass() -> float:return 138.0 if thumb_load() else 149.0
 func depth() -> float:return .47 if thumb_load() else .70
 func pickup() -> Transform3D:
-	return Transform3D(RIGHT_ANGLE,PICK+Vector3.UP*(1.18 if thumb_load() else 1.15))
+	return Transform3D(RIGHT_ANGLE if thumb_load() else Basis.IDENTITY,PICK+Vector3.UP*(1.18 if thumb_load() else 1.15))
 
 func capture() -> Dictionary:
 	var saved := super.capture()
@@ -234,7 +240,13 @@ func aligned(pose: Transform3D) -> bool:
 func carry_height() -> float:return 2.40 if thumb_load() else 2.63
 
 func load_at(pose: Transform3D, rise := 0.0) -> Transform3D:
-	return pose.translated_local(Vector3(0,hoist.height+rise-depth(),-hoist.data.reach))
+	var height: float = hoist.height+rise
+	var at := pose.translated_local(Vector3(0,height-depth(),-hoist.data.reach))
+	# The swivel turns the long axis across the hoist only after lift-off.
+	# Finish before the lowest hook position on the receiving side.
+	if not thumb_load():
+		at.basis *= Basis(Vector3.UP,-PI/2*(1-smoothstep(1.86,2.03,height)))
+	return at
 
 func pulling() -> bool:
 	return rigging==SLUNG and aligned(hoist.global_transform) and hoist.height>=carry_height() and bench.state.away<2.3

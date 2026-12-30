@@ -132,10 +132,11 @@ func jack_pose() -> void:
 	bench._pose()
 
 func work(side: int) -> Transform3D:
-	var b := pickup().basis*dock.basis
-	var middle := Vector3(.06,-7.10,-.14)
+	# Keep the long links flat on both bench pads. Only the root swings
+	# during the trial and final curls. The short lot loses 31.2 mm.
 	var angle := progress(pushes[side]-1)+progress(bends[side-1])-progress(bends[side-1]+1)
-	var pivot := hinge(Vector3(.06,-6.6,-.14),Vector3.FORWARD,90*angle)*middle
-	var centre: Vector3 = mast.game.stations.bench_4_span.global_position
-	var to := pickup().origin+b*Vector3(.005, .026,0)
-	return Transform3D(b,centre.lerp(to,progress(pushes[side]-1))-b*pivot)
+	var half := .505 if side<2 else .4894
+	var pivot := Vector3(.06,-6.6,-.14)
+	var joint := pickup()*Vector3(-half,0,-.025)
+	var b := pickup().basis*dock.basis*Basis(Vector3.FORWARD,deg_to_rad(90*(1-angle)))
+	return Transform3D(b,joint-b*pivot)
