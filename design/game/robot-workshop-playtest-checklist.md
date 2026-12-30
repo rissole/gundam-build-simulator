@@ -7342,3 +7342,4 @@ New stage and chapter **Wrist power**. New picker line “Connect the wrist line
 New tool names include Pump shaft, Fill valves, Wrist drive, Split form and Dock screw. New drag prompts include Bleed, Cycle, Sweep and Vent. No player verdict recorded.
 
 - **Elbow joint** — New refusal “Step back” on Side links and Elbow drums. The floor cue marks the working side outside the approaching load. Automated checks only.
+- Head arms stage description — “Test the catches and hang the hoop arms on both sides.” → “Try the catches and hang the hoop arms on both sides.”
