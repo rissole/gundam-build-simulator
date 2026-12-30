@@ -7684,3 +7684,4 @@ Load Sensor bridge (`./play.command -- --stage=head_bridge`). New picker text �
 - [ ] Sensor bridge · STEP 7 OF 13 · Cables. Can you trace each cable to its plug? New goal “Put the plugs on the cables.”
 - [ ] Sensor bridge · STEP 8 OF 13 · Eyes on the bridge. Can you see the pin drop at the end of each turn? New goal “Lock both cameras on the bridge.”
 - [ ] Sensor bridge · STEP 9 OF 13 · Range finder on the bridge. Can you fold the mast before seating the finder? New goal “Lay the mast down, then screw on the range finder.”
+- [ ] Sensor bridge · STEP 10 OF 13 · Into the rails. Can you feel when the rails take the weight? New goal “Set the bridge in its rails.”
