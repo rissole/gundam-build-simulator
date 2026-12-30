@@ -5537,7 +5537,7 @@
         },
         "lower_top": {
           "label": "Lower the top",
-          "grip": "HD-576",
+          "grip": "HD-578-R",
           "after": "D-1040__HD_top_1_002",
           "axis": [
             0,
@@ -25835,7 +25835,7 @@
         },
         {
           "title": "Side beams",
-          "goal": "Shut the crest beam and the rear tie between the side beams.",
+          "goal": "Push both side beams in.",
           "slots": [
             "HD-584__HD_top_1_001",
             "HD-578-R__HD_top_1_001",
@@ -28370,7 +28370,7 @@
         },
         {
           "title": "Ring posts",
-          "goal": "Wind in the ring posts and turn the seats outwards.",
+          "goal": "Wind in the ring posts and fit the seats.",
           "slots": [
             "N-20__HD_top_1_001",
             "HD-588__HD_top_1_001",

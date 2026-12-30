@@ -495,7 +495,9 @@ func controls() -> Array[Dictionary]:
 	if cmd in ["press_tab","reset_hook"]:
 		var contact := M.TAB if cmd=="press_tab" else M.HORN
 		point = node.to_global(contact-Core.seat(sid).origin)
-	if cmd in ["raise_top","cross_top","lower_top"]:
+	# Guide the last stroke by the beam end beside the front pin.
+	if cmd=="lower_top":point = node.to_global(Vector3(.081,-.028,-.515))
+	if cmd in ["raise_top","cross_top"]:
 		point = node.to_global(Vector3(0,.12,-.044))
 	if cmd=="take_501":point = node.to_global(Vector3(0,0,.22))
 	if cmd in ["tip","turn_base"]:

@@ -9,6 +9,8 @@ ROOT = Path(__file__).resolve().parents[3]
 OWNER = "head_frame"
 DRIVE = "head_hoist"
 GOALS = {
+    "sills": "Push both side beams in.",
+    "ring": "Wind in the ring posts and fit the seats.",
     "brow": "Start one screw in each brow arm on the bench. Hang the arm and fit the second screw.",
     "down": "Fit both locating pins. Lift the top, move the top over the posts and lower onto the pins. Tighten the screws.",
     "beams": "Bolt each block between two cheeks. Press in the bronze seats, then turn and return the lid stud.",
@@ -206,7 +208,7 @@ def build(stock):
             if key=="down" and kind=="c-12030":
                 action("raise_top", "Lift the top", "HD-576", [0,1,0])
                 action("cross_top", "Move the top", "HD-576", [-1,0,0])
-                action("lower_top", "Lower the top", "HD-576", [0,-1,0])
+                action("lower_top", "Lower the top", "HD-578-R", [0,-1,0])
             if key=="roof" and kind=="n-16":
                 for uid in pieces:
                     seat(uid)

@@ -7547,10 +7547,16 @@ Player text changes
   - Two lifting beams — Bolt each block between two cheeks. Press in the bronze seats, then turn and return the lid stud.
   - Arches — Drive the pins through ribs and beams.
   - Crest beam — Pin the crest arms to the block.
-  - Side beams — Shut the crest beam and the rear tie between the side beams.
+  - Side beams — “Shut the crest beam and the rear tie between the side beams.” → “Push both side beams in.”
   - Front ribs and roof seats — Screw on the front ribs and nut the roof seats down.
   - Roof ledge — Hang the roof ledges between the beams and screw them on.
   - Set the top down — Fit both locating pins. Lift the top, move the top over the posts and lower onto the pins. Tighten the screws.
-  - Ring posts — Wind in the ring posts and turn the seats outwards.
+  - Ring posts — “Wind in the ring posts and turn the seats outwards.” → “Wind in the ring posts and fit the seats.”
   - Brow arms — Start one screw in each brow arm on the bench. Hang the arm and fit the second screw.
 - New grips — Lid stud, Brow arm. New actions — Turn the lid stud, Return the lid stud, Drive the taper pin, Drive the spring pin, Push the right beam, Push the left beam, Tighten the roof nut, Lift the top, Move the top, Lower the top, Wind in the ring post, Hang the brow arm.
+
+RVH4 follow-up
+
+- Step 18 lowering grip changes from Lifting block → Side beam. The last drag starts beside the front locating pin. The halfway gap looked closed from the old grip.
+- Steps 8, 10 and 19 still take 24 shelf trips for HD-570. A tray would need to carry hand parts and support picking them back up.
+- The reviewer completed all 20 steps, including the stud return and eight separate taper pins. The empty floor hoist passed at x = −7.5 and caught at x = −7 near z = 4. Loaded travel remains open.

@@ -12,6 +12,8 @@ func run() -> void:
 	expect(arms.steps.size()==20 and arms.after==["head_eye"] and chapters.filter(func(c):return c.id=="head_range")[0].after==["head_arms"],"Twenty pages before Range finder")
 	var frame: Dictionary = game.runtime.definition("head_frame")
 	expect(frame.manual.size()==42 and frame.manual.back().title=="Brow arms" and frame.milestones.ready.size()==frame.slots.size(),"Brow arms finishes the stand")
+	expect(frame.manual[36].goal=="Push both side beams in.","Side beams names both moving parts")
+	expect(frame.manual[40].goal=="Wind in the ring posts and fit the seats.","Ring posts only asks for turns on the posts")
 	var data: Dictionary = game.save.snapshot()
 	var old: Dictionary = data.model
 	for page in frame.manual.slice(22):
