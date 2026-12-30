@@ -145,3 +145,67 @@ class FingerParts(unittest.TestCase):
 
     def test_frame(self):
         self.check_pages("arm_frame", "forearm-frame.json", slice(98, 124))
+
+    def test_joint(self):
+        ledger = json.loads((ASSETS/"rest/arm-rest.json").read_text())
+        pages = ledger["order"][124:137]
+        book = json.loads((GAME/"assets/manual-chapters.json").read_text())["standalone"]["arm_joint"]
+        machine = {"elbow.6": ["elbow.6", "in", "pump"],
+                   "elbow.10": ["catch_top", "screw_top", "press_top", "catch_low", "screw_low", "press_low"],
+                   "bear": ["draw", "close_R", "close_L", "release"], "elbow.14": ["bend", "level"],
+                   "withdraw": ["out"], "lower": ["straight"]}
+        self.assertEqual([p["cues"] for p in book["pages"]],
+                         [machine.get(p["key"], [p["key"]]) for p in pages])
+        rows = json.loads((ASSETS/"elbow-joint.json").read_text())
+        self.assertEqual([(r["page"], r["uid"]) for r in rows],
+                         [(p["key"], uid) for p in pages for uid in p["slots"]])
+        for r in rows:
+            seat = ledger["pieces"][r["uid"]]
+            self.assertTrue(r["faces"], r["uid"])
+            self.assertEqual(r["centre"], seat["centre"])
+            self.assertEqual(r["way"], seat["way"][0])
+
+    def test_elbow_rams(self):
+        self.check_pages("arm_rams", "elbow-rams.json", slice(137, 173))
+
+    def test_forearm_shells(self):
+        self.check_pages("arm_shells", "forearm-shells.json", slice(199, 210))
+
+    def test_elbow_lines(self):
+        ledger = json.loads((ASSETS/"rest/arm-rest.json").read_text())
+        book = json.loads((GAME/"assets/manual-chapters.json").read_text())["standalone"]["arm_lines"]
+        pages = ledger["order"][173:199]
+        self.assertEqual([p["cues"] for p in book["pages"]], [[p["key"]] for p in pages])
+        rows = json.loads((ASSETS/"elbow-lines.json").read_text())
+        self.assertEqual([(r["page"], r["uid"]) for r in rows],
+                         [(p["key"], u) for p in pages for u in p["slots"]])
+        for r in rows:
+            self.assertEqual(r["centre"], ledger["pieces"][r["uid"]]["centre"])
+        self.assertTrue(all(r["faces"] for r in rows[:42]))
+        samples = json.loads((ASSETS/"elbow-travel.json").read_text())
+        self.assertEqual(len(samples), 101)
+        import math
+        for sample in samples:
+            self.assertEqual(len(sample["paths"]), 7)
+            for path, length in zip(sample["paths"], [4.572,4.517,4.559,.664,.574,.664,.574]):
+                self.assertAlmostEqual(sum(map(math.dist,path,path[1:])),length,delta=.001)
+            for lane, pin in enumerate(sample["pins"]):
+                self.assertAlmostEqual(max(p[0] for p in sample["paths"][[1,2,0][lane]])-.084,
+                                       pin,delta=.0002)
+    def test_wrist_power(self):
+        self.check_pages("arm_wrist_power", "wrist-power.json", slice(340, 356))
+
+    def test_arm_tray(self):
+        self.check_pages("arm_tray", "valve-tray.json", slice(210, 231))
+
+    def test_arm_cooler(self):
+        self.check_pages("arm_cooler", "oil-cooler.json", slice(231, 272))
+
+    def test_arm_wrist(self):
+        self.check_pages("arm_wrist", "wrist.json", slice(272, 291))
+
+    def test_arm_ball(self):
+        self.check_pages("arm_ball", "wrist-ball.json", slice(291, 299))
+
+    def test_arm_wrist_rams(self):
+        self.check_pages("arm_wrist_rams", "wrist-rams.json", slice(299, 340))
