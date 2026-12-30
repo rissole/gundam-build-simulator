@@ -58,6 +58,9 @@ Strength, and the weight, which is a sampled figure. Threads are plain rods. The
 
 ## Cart build in the workshop
 
-Follow whole.csv rows 1–16. Of 177 bone pieces, reserve six for the lid and seven for the cap. Add the return grommet before closing the front. That puts 165 pieces on the first trip. Use the lower shelf beneath the finished finger at the west end of aisle 5 for small stock. Stage long plates and castings beside the two trestles in the cart bay. A bay jib over that rack can reach the neck and both bowls without rolling the chest hoist through the bay.
+Follow whole.csv rows 1–16. Of 177 bone pieces, reserve six for the lid and seven for the cap. Add the return grommet before closing the front. That puts 165 pieces on the first trip. Use the lower shelf beneath the finished finger at the west end of aisle 5 for small stock. Collect consecutive matching small parts for one face together. Fit each separately. Stage long plates and castings beside the two trestles in the cart bay. A bay jib over that rack can reach the neck and both bowls without rolling the chest hoist through the bay.
 
 Use the rear pad and a removable foot support until the flange bears. Wind the box in quarter turns with a geared wheel. A detent catches each face and the wheel must return to rear down before the flange. The existing mast cart supplies the box and simple meshes and temporary castings. Replace its complete display with those same pieces, individual fasteners and AR-351 as fitted. Leave the lid off. Use the existing push bar, jaws and chain through the upright stop at 3 m. Keep Arm mast's supplied load and the delivery stages independent.
+
+
+On the edge page the ledger groups screws by drawing. Fit the same eight seats in face order, using the left, rear, right and front stops. The last turn restores rear down. The support cam rises by the extra half-width of the turning square. The free end of the cable follows the kit centreline during the pull, with an approximate loose tail. Regenerate game hardware from the arm ledger with `blender -b -P game/workshop/tools/author_bone.py`.

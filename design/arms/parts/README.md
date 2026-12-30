@@ -37,6 +37,7 @@
 | `thumb` | Thumb on its base | AR-591..619 | 98, built |
 | `palm` | Palm frame, wiring, back plate | AR-621..669 | 112, built |
 | [pauldron](pauldron.md) | Frame, round neck, panels | AR-671..719 | 176, built |
+| [covers](elbow_covers.md) | Removable shells, cheeks and skirts | AR-147, AR-265..268, AR-697 | 16, built |
 | [shells](shells.md) | Upper arm shells, forearm shells, guard, latches, sliding cuff | AR-721..819 | 241, built |
 
 One bench tool also needs a model and a home on the bench: the ring's [centre plug](ring.md#what-holds-the-poles), Ø79 × 480 mm, 5.7 kg.
