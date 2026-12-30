@@ -427,7 +427,7 @@ func complete(stage: String) -> String:
 		"chest_hub_motor":return _shoulder_motor()
 		"chest_turn":return _shoulder_joint()
 		"chest_cup":return _finish_cup()
-		"intake_right_vanes","intake_right_fan","intake_right_filter","intake_left_vanes","intake_left_fan","intake_left_filter":return _intake(stage)
+		"intake_right_vanes","intake_right_fan","intake_right_filter","intake_left_vanes","intake_left_fan","intake_left_filter":return supply_intake(stage)
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()
 		"core_door":return finish_door()
@@ -1080,20 +1080,22 @@ func _finish_cup() -> String:
 	_fill("chest_turn",game.runtime.definition("chest_turn").manual[24].slots)
 	return "" if game.model.milestone("chest_turn","cup_set") else "Fasten the cup"
 
-func _intake(stage: String) -> String:
+func supply_intake(stage: String, count: int = 28) -> String:
 	var id := "intake_"+stage.get_slice("_",1)
 	var drive := _equipment("intake_drive")
 	if stage.ends_with("_vanes"):
 		var error: String = game.automation.suspend_at_station(id,"bench_2_span")
 		if not error.is_empty():return error
 	var chapter: Dictionary = game.manual_progress.chapters().filter(func(c):return c.id==stage)[0]
-	for step in chapter.steps:
+	# Hand movements follow the fittings on each page. Supply the preceding
+	# fittings together, preserving both the slot dependencies and the test.
+	for step in chapter.steps.slice(0,count):
+		if not step.definition.slots.is_empty():_fill(id,step.definition.slots)
 		for row in step.definition.objectives:
-			if row.op=="fit":_fill(id,row.slots)
-			else:
-				_observe(drive,row.command)
-				drive.work(id,row.command)
-				if not drive.made.has(row.command):return "Finish "+row.command
+			if row.op!="operate":continue
+			_observe(drive,row.command)
+			drive.work(id,row.command)
+			if not drive.made.has(row.command):return "Finish "+row.command
 	return ""
 
 func _shoulder_joint() -> String:

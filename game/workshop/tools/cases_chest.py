@@ -255,25 +255,15 @@ STAGED_FRAME = {
     'chest_lift_input_test': 'foot',
 }
 
+# A fresh workshop and a second one to reload in for each page.
+INTAKE_CUES = {
+    f"cue_intake_{side}_{section}_{page}": f"intake_{side}_{section}:{page}:{9999 if page == length else page}"
+    for side in ("right", "left")
+    for section, length in (("vanes", 10), ("fan", 14), ("filter", 4))
+    for page in range(1, length+1)
+}
 CUE_WALKS = {
-    'cue_intake_right_frame': 'intake_right_vanes:1:3',
-    'cue_intake_right_rails': 'intake_right_vanes:4:6',
-    'cue_intake_right_vanes': 'intake_right_vanes:7:10',
-    'cue_intake_right_duct': 'intake_right_fan:1:2',
-    'cue_intake_right_rods': 'intake_right_fan:3:5',
-    'cue_intake_right_motor': 'intake_right_fan:6:9',
-    'cue_intake_right_fan': 'intake_right_fan:10:12',
-    'cue_intake_right_spin': 'intake_right_fan:13:14',
-    'cue_intake_right_filter': 'intake_right_filter:1:4',
-    'cue_intake_left_frame': 'intake_left_vanes:1:3',
-    'cue_intake_left_rails': 'intake_left_vanes:4:6',
-    'cue_intake_left_vanes': 'intake_left_vanes:7:10',
-    'cue_intake_left_duct': 'intake_left_fan:1:2',
-    'cue_intake_left_rods': 'intake_left_fan:3:5',
-    'cue_intake_left_motor': 'intake_left_fan:6:9',
-    'cue_intake_left_fan': 'intake_left_fan:10:12',
-    'cue_intake_left_spin': 'intake_left_fan:13:14',
-    'cue_intake_left_filter': 'intake_left_filter:1:4',
+    **INTAKE_CUES,
 
 
     'cue_chest_neck_walls_1': 'chest_neck_walls:1:9999',

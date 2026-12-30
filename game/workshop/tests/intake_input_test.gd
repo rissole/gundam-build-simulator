@@ -6,13 +6,13 @@ var drive: Node
 func run() -> void:
 	started = Time.get_ticks_msec()
 	for side in ["right","left"]:
-		for section in SECTIONS:
-			if test_part(side+"_"+section):
-				await check_pages("intake_"+side,SECTIONS[section][0],SECTIONS[section][1])
+		for part in SECTIONS:
+			if test_part(side+"_"+part):
+				await section("intake_"+side,SECTIONS[part][0],SECTIONS[part][1])
 				finish("INTAKE_INPUT")
 				return
 
-func check_pages(id: String, first: int, last: int) -> void:
+func section(id: String, first: int, last: int) -> void:
 	adopt(await boot_workshop("foot"))
 	for chapter in game.manual_progress._data.chapters:
 		if chapter.id.begins_with(id):chapter.after = []
