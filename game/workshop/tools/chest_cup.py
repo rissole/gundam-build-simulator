@@ -1,0 +1,77 @@
+"""Right socket, pages 1–4. The same rim frame goes on to the saddle."""
+from itertools import groupby
+import chest_racks
+
+ID, ROOT, TITLE = "chest_cup", "CH-811__001", "Shoulder cup"
+TASK, RACK, BED = "socket_rim", "cup_rack", "cup_trestles"
+TURN = [0, 180, -15]
+# The mesh origin is 71.939 mm above the lip and .455 mm off centre.
+SEAT = [-4.299545, 1.071939, 19.75]
+GOALS = [
+    "Lower the rim onto the trestles with the crane.",
+    "Lower the back petal and three side petals into the rim with the floor hoist.",
+    "Fit the crown and tighten the four screws.",
+    "Fit one screw from below and tighten the remaining rim screws.",
+]
+
+
+def build(chest, steps, trip):
+    pages = [p for p in chest["order"] if p["sub"] == "sockets" and p["unit"] == [1]][:4]
+    slots, manual, shown, before = {}, [], [], []
+    for n, page in enumerate(pages):
+        pieces = page["slots"]
+        rows = []
+        for family, group in groupby(pieces, lambda k: chest["sources"][k]["family"]):
+            lot = list(group)
+            part = chest["parts"][family.lower()]
+            for uid in lot:
+                slot = dict(accepts=family.lower(), label=part["title"], pose_source=uid, requires=before)
+                if n == 0:
+                    # The chest-frame box cuts through the rack when the rim is
+                    # level. Keep its bore and both lips open on the trestles.
+                    slot["collision_shapes"] = [
+                        dict(type="ring", height=round(b-a,6), radius=r, bore=h, rotation_degrees=[0,0,15],
+                             position=[round(.00044-.258819*(a+b)/2,6),round(.000118+.965926*(a+b)/2,6),0])
+                        for a,b,r,h in [(-.071939,-.065939,.455,.445),(-.065939,.054061,.465,.366),(.054061,.069061,.465,.431)]]
+                if n:
+                    slot.update(requires_state=dict(machine="cup_tools",state=dict(landed=True)),
+                                state_refusal="Lower the rim", fitting_only=True)
+                if n == 1:
+                    slot.update(support_required=True, source_supports=["floor_hoist"], way=chest["ways"][uid][-1])
+                    if uid != lot[0]:
+                        slot["requires"] = [lot[lot.index(uid)-1]]
+                # Aim at the exposed face rather than through the bowl.
+                if family == "CH-814":
+                    slot["target_offset"] = [-.02459, .09176, 0]
+                if family == "C-12040":
+                    slot["target_offset"] = [0, .014, 0]
+                if n == 3:
+                    slot["target_offset"] = [0, .077, 0]
+                slots[uid] = slot
+            if n == 0:
+                rows = trip(TASK)
+            elif n == 3:
+                rows = [dict(op="fit",slots=lot[:1]),dict(op="operate",machine="cup_tools",command="tighten",
+                        slots=lot[1:], completed_by=dict(machine="cup_tools",owner="@self",turned="tighten"))]
+            else:
+                rows.append(dict(op="fit",slots=lot))
+            before = lot
+        title = page["title"]
+        diagram = dict(title=title, sources=pieces, context=shown[:], offsets={}, direction=[-.45,-1 if n==3 else 1,.7],
+                       up=[0,0,-1],context_padding=.06)
+        entry = dict(title=title,goal=GOALS[n],slots=pieces if n else [],view="components",objectives=rows,diagram_views=[diagram])
+        if not n:
+            entry.update(machine_scope={"service_crane":{"task":TASK}},
+                         completed_by={"all":[dict(machine="service_crane",task=TASK,phase="released")]})
+        manual.append(entry)
+        shown += pieces
+    steps[ID] = [TITLE,[[ID,n] for n in range(len(manual))]]
+    definition = dict(title=TITLE,root_slot=ROOT,frame_source=ROOT,carry_class="equipment",work_locations=["support"],
+                      slots=slots,manual=manual,milestones={"ready":shown})
+    x,y,z = chest_racks.socket_row()[0]["stock"][0]
+    source = [round(-z+.000455,6),round(y+.071939,6),x]
+    parent = dict(id=ID,definition=ID,label=TITLE,base=ROOT,location="support:"+RACK,home=source,home_rotation_degrees=TURN)
+    crane = dict(task=TASK,title="Rim",load_uid=ID,owner=ID,slot="",secured="",support=RACK,position=source,rotation=TURN,
+                 seat=SEAT,seat_rotation=TURN,points={"rim_front":[-.018,.066,-.448],"rim_back":[-.018,.066,.448]},
+                 payload="assembly",receiver="cup_tools",receiver_support=BED)
+    return definition, parent, crane

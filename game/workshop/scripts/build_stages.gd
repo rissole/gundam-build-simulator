@@ -234,6 +234,10 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,model.milestone("chest_base",BASE_BUILT[stage]),"Finish the chest's top frame.")
 			_need(errors,_equipment("chest_lift").manual_state().get("lowered",false),"Lower the chest lift.")
 
+		"chest_cup":
+			_location(errors,"chest_turn","support:turn_stand")
+			_need(errors,model.milestone("chest_turn","ready"),"Lock the shoulder joint")
+			_location(errors,"chest_cup","support:cup_rack")
 		"chest_turn":
 			_location(errors,"chest_hub_motor","station:prep4")
 			_need(errors,_equipment("hub_drive").manual_proves({"owner":"chest_hub_motor","turned":"power"}),"Run the shoulder motor")
@@ -369,6 +373,12 @@ func complete(stage: String) -> String:
 
 		"chest_hub_motor":return _shoulder_motor()
 		"chest_turn":return _shoulder_joint()
+		"chest_cup":
+			var error: String = game.model.transfer_supported_assembly("chest_cup","cup_rack","cup_trestles")
+			if not error.is_empty():return error
+			_fill("chest_cup")
+			_equipment("cup_tools").work("chest_cup","tighten")
+			return ""
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()
 		"core_door":return finish_door()

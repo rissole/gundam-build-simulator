@@ -76,6 +76,7 @@
       "post_2",
       "post_3",
       "post_4",
+      "socket_rim",
       "core",
       "wedge_1",
       "wedge_2",
@@ -2444,6 +2445,29 @@
             "height": 0.85
           },
           "lamp_offsets": []
+        },
+        "socket_rim": {
+          "side": [
+            -0.544988,
+            0,
+            -0.838444
+          ],
+          "offset": 2.385372,
+          "deck_y": -1.665939,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 0.85
+          },
+          "lamp_offsets": []
         }
       }
     },
@@ -2687,7 +2711,8 @@
           "chest_lifting_post_rack_1",
           "chest_lifting_post_rack_2",
           "chest_lifting_post_rack_3",
-          "chest_lifting_post_rack_4"
+          "chest_lifting_post_rack_4",
+          "cup_rack"
         ]
       },
       "chest_lift": {
@@ -14182,6 +14207,110 @@
             11.05
           ]
         ]
+      },
+      "socket_rim": {
+        "title": "Rim",
+        "payload": "assembly",
+        "load_uid": "chest_cup",
+        "owner": "chest_cup",
+        "slot": "",
+        "source_support": "cup_rack",
+        "support": "crane_rigging",
+        "receiver_equipment": "cup_tools",
+        "receiver_support": "cup_trestles",
+        "secured": {
+          "milestone": ""
+        },
+        "endpoint_ids": [
+          "magnet_a",
+          "magnet_b"
+        ],
+        "magnetic_points": {
+          "rim_front": [
+            -0.018,
+            0.066,
+            -0.448
+          ],
+          "rim_back": [
+            -0.018,
+            0.066,
+            0.448
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -5.684545,
+            0.351939,
+            24.12
+          ],
+          "rotation_degrees": [
+            0,
+            180,
+            -15
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -4.299545,
+            1.071939,
+            19.75
+          ],
+          "rotation_degrees": [
+            0,
+            180,
+            -15
+          ]
+        },
+        "approach": {
+          "axis": [
+            0,
+            -1,
+            0
+          ],
+          "distance": 0.5
+        },
+        "route_positions": [
+          [
+            -5.684545,
+            0.351939,
+            24.12
+          ],
+          [
+            -5.684545,
+            5.0,
+            24.12
+          ],
+          [
+            -4.299545,
+            5.0,
+            19.75
+          ],
+          [
+            -4.299545,
+            1.571939,
+            19.75
+          ],
+          [
+            -4.299545,
+            1.071939,
+            19.75
+          ]
+        ]
       }
     },
     "aside": [
@@ -14215,7 +14344,8 @@
       "post_1",
       "post_2",
       "post_3",
-      "post_4"
+      "post_4",
+      "socket_rim"
     ]
   },
   "foot_carrier": {
@@ -19337,7 +19467,7 @@
             "CH-480",
             "CH-489",
             "CH-489-A",
-            null
+            "CH-814"
           ],
           "x0": 3.5,
           "x1": 4.1,
@@ -25708,6 +25838,17 @@
           ]
         },
         {
+          "id": "chest_rack_c2",
+          "bounds": [
+            23.62,
+            29.97,
+            5.18,
+            6.18
+          ],
+          "turn": -90,
+          "joins": []
+        },
+        {
           "id": "chest_rack_c1",
           "bounds": [
             26.95,
@@ -26893,6 +27034,131 @@
             ]
           ],
           "bed": "slot"
+        },
+        {
+          "number": "CH-811",
+          "kind": "ch-811",
+          "rack": "chest_rack_c2",
+          "facing": "back",
+          "size": [
+            0.93,
+            0.141,
+            0.93
+          ],
+          "turn": [
+            0,
+            -90,
+            -15
+          ],
+          "stock": [
+            [
+              24.12,
+              0.28,
+              5.685
+            ],
+            [
+              25.08,
+              0.28,
+              5.685
+            ]
+          ],
+          "bed": "bearers",
+          "bearers": [
+            -0.3,
+            0.3
+          ],
+          "trips": [
+            "socket_rim"
+          ],
+          "mesh_bounds": true
+        },
+        {
+          "number": "CH-812",
+          "kind": "ch-812",
+          "rack": "chest_rack_c2",
+          "facing": "back",
+          "size": [
+            0.364,
+            0.37,
+            0.604
+          ],
+          "turn": [
+            0,
+            0,
+            -15
+          ],
+          "stock": [
+            [
+              25.7575,
+              0.28,
+              5.848
+            ],
+            [
+              26.1525,
+              0.28,
+              5.848
+            ]
+          ],
+          "bed": "bearers",
+          "bearers": [
+            -0.113,
+            0.113
+          ],
+          "mesh_bounds": true
+        },
+        {
+          "number": "CH-813",
+          "kind": "ch-813",
+          "rack": "chest_rack_c2",
+          "facing": "back",
+          "size": [
+            0.364,
+            0.37,
+            0.604
+          ],
+          "turn": [
+            0,
+            90,
+            -15
+          ],
+          "stock": [
+            [
+              26.5475,
+              0.28,
+              5.848
+            ],
+            [
+              26.9425,
+              0.28,
+              5.848
+            ],
+            [
+              27.3375,
+              0.28,
+              5.848
+            ],
+            [
+              27.7325,
+              0.28,
+              5.848
+            ],
+            [
+              28.1275,
+              0.28,
+              5.848
+            ],
+            [
+              28.5225,
+              0.28,
+              5.848
+            ]
+          ],
+          "bed": "bearers",
+          "bearers": [
+            -0.113,
+            0.113
+          ],
+          "mesh_bounds": true
         }
       ]
     },
@@ -28079,6 +28345,46 @@
         ]
       },
       "loads": {
+        "ch-812": {
+          "normal": [
+            -0.25881904510252074,
+            0.9659258262890683,
+            0
+          ],
+          "eyes": [
+            [
+              -0.059944,
+              0.056943,
+              -0.12
+            ],
+            [
+              -0.059944,
+              0.056943,
+              0.12
+            ]
+          ],
+          "kg": 100.0
+        },
+        "ch-813": {
+          "normal": [
+            -0.25881904510252074,
+            0.9659258262890683,
+            0
+          ],
+          "eyes": [
+            [
+              -0.179028,
+              0.070571,
+              -0.033458
+            ],
+            [
+              0.052794,
+              0.132687,
+              -0.033458
+            ]
+          ],
+          "kg": 95.0
+        },
         "ch-816": {
           "normal": [
             -1,

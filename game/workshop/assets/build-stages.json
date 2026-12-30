@@ -206,6 +206,13 @@
       "you_do": "Build the shoulder joint on the socket stand, fit the motor and try the brake."
     },
     {
+      "id": "chest_cup",
+      "title": "Shoulder cup",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build the shoulder cup on the trestles."
+    },
+    {
       "id": "core_shell",
       "title": "Power core shell",
       "group": "torso",

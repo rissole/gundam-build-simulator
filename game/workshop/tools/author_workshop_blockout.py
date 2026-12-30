@@ -832,7 +832,16 @@ def floor_hoist():
     plate = lambda up: dict(normal=[0, up, 0], eyes=[[-.197, up * .22, 0], [.187, up * .22, 0]])
     # The two eyes on the drum stand on opposite sides of the annulus. The
     # long plates hang by the solid bridge behind the window.
-    loads = {"ch-816": dict(normal=[-1,0,0], eyes=[[-.06,-.242,0],[-.06,.242,0]]),
+    # CH-812 and CH-813 lie mouth down, so their lifting eyes share
+    # the 15 degree inclination of the cup axis in chest coordinates.
+    c, s = math.cos(math.pi/12), math.sin(math.pi/12)
+    def petal(x, y, z):
+        return [round(c*x-s*y,6), round(s*x+c*y,6), z]
+    # Halfway between the eyes is the projected volume centroid. The
+    # roots sit on the cast skin at the two 120 mm offsets.
+    loads = {"ch-812": dict(normal=[-s,c,0], eyes=[petal(-.043164,.070517,z) for z in (-.12,.12)]),
+             "ch-813": dict(normal=[-s,c,0], eyes=[petal(x,.114502,-.033458) for x in (-.154663,.085337)]),
+             "ch-816": dict(normal=[-1,0,0], eyes=[[-.06,-.242,0],[-.06,.242,0]]),
              "ch-802-r": dict(normal=[-1,0,0], eyes=[[-.0125,-.18,0],[-.0125,.18,0]]),
              "ch-802-l": dict(normal=[1,0,0], eyes=[[.0125,-.18,0],[.0125,.18,0]]),
              "ch-222": dict(normal=[0, 0, 1], eyes=[[.005, -.17, .19], [.005, .17, .19]]),
@@ -2325,7 +2334,7 @@ def chest_base_tasks(layout, data, park):
         # The rider of the header and of the spine foot hangs south of row A, past the backpack's stand, and
         # behind the lowered chest: (east, south) of the load. The first front rib's hangs before the chest, and at the rack
         # between the side beams' end and the rib. The top bands' hangs east of them, clear of the stairs and the knee fork.
-        beside = {"header_1":(2.15,2.7),"header_2":(.73,2.7),"spine_foot":(1.55,2.27),"front_rib_1":(-.4,-2.45),
+        beside = {"socket_rim":(-1.3,-2.0),"header_1":(2.15,2.7),"header_2":(.73,2.7),"spine_foot":(1.55,2.27),"front_rib_1":(-.4,-2.45),
                   "band_rack_r":(2.8,.8),"band_rack_l":(2.8,.8),"band_r":(2.4,-1.6),"band_l":(2.4,-1.6)}.get(key)
         if beside:turn, offset = math.degrees(math.atan2(beside[0],-beside[1])), r(math.hypot(*beside))
         side = [r(math.sin(math.radians(turn))),0,r(-math.cos(math.radians(turn)))]

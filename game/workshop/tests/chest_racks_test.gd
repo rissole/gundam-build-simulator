@@ -7,7 +7,7 @@ const Hoist = preload("res://scripts/floor_hoist.gd")
 ## The floor hoist: from its hook to its back wheels and a walkway behind, and its width.
 const HOIST_GROUND := 2.01
 const HOIST_WIDE := .90
-const HOISTED := ["CH-802-R","CH-802-L","CH-816","CH-107","CH-363","CH-367-L","CH-367-R","CH-231"]
+const HOISTED := ["CH-812","CH-813","CH-802-R","CH-802-L","CH-816","CH-107","CH-363","CH-367-L","CH-367-R","CH-231"]
 
 func run() -> void:
 	setup()
@@ -29,7 +29,7 @@ func run() -> void:
 		pieces += place.stock.size()
 		var bin: Node3D = game.bins.get(place.kind)
 		var held: Dictionary = game.storage.racks.stocked[place.kind]
-		var stock: int = 0 if base.has(place.kind) else place.stock.size()
+		var stock: int = place.stock.size()-place.get("trips",[]).size()
 		if bin==null or game.model.count_at(place.kind,"bin")!=stock or not place.number in supply.floor:wrong.append(place.number);continue
 		var bounds: Array = data.racks.filter(func(r):return r.id==place.rack)[0].bounds
 		for k in place.stock.size():
@@ -41,10 +41,11 @@ func run() -> void:
 				for v in vertices:box = box.expand(pose*v)
 				if (box.size-AssemblyRuntime.vec(place.size)).length()>.002:wrong.append([place.number,k,box.size])
 			var on: bool = absf(box.position.y-place.stock[k][1])<.003 and box.position.x>bounds[0]-.01 and box.end.x<bounds[1]+.01 and box.position.z>bounds[2]-.01 and box.end.z<bounds[3]+.01
-			if base.has(place.kind):on = not held.props[k].visible and held.solids[k].disabled
+			if k>=stock:on = not held.props[k].visible and held.solids[k].disabled
+			elif stock<place.stock.size():on = on and held.props[k].visible and not held.solids[k].disabled and absf(box.get_center().x-place.stock[place.stock.size()-stock+k][0])<.002
 			elif not held.props[k].visible:on = false
 			if not on:wrong.append([place.number,k,box])
-	expect(data.places.size()==36 and pieces==55 and wrong.is_empty(),"36 numbers, 55 pieces, each lying on its own rack: %d, %d %s"%[data.places.size(),pieces,str(wrong.slice(0,4))])
+	expect(data.places.size()==39 and pieces==65 and wrong.is_empty(),"39 numbers, 65 pieces, each lying on its own rack: %d, %d %s"%[data.places.size(),pieces,str(wrong.slice(0,4))])
 	# What it lies on is solid right under it: the floor hoist asks that of a part on its hook (floor_hoist.gd _carried).
 	await physics_frame
 	var afloat := [];var caught := []
@@ -64,7 +65,7 @@ func run() -> void:
 	expect(caught.is_empty(),"and nothing does once it is lifted: "+str(caught))
 	var cards := 0
 	for node in game.storage.racks.find_children("Cards","MultiMeshInstance3D",true,false):cards += node.multimesh.instance_count
-	expect(cards==36,"One card a number: %d"%cards)
+	expect(cards==39,"One card a number: %d"%cards)
 	var missed := []
 	for place in data.places.filter(func(p):return not base.has(p.kind)):
 		var bin: Node3D = game.bins[place.kind]

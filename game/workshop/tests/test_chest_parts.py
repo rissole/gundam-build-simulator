@@ -99,6 +99,11 @@ class ChestParts(unittest.TestCase):
         self.assertEqual([p["title"] for p in joint["manual"]], [p["title"] for p in design])
         self.assertCountEqual(joint["slots"], ["motor"]+[s for p in design for s in p["slots"]])
         apart.extend(s for s in joint["slots"] if s!="motor")
+        cup = data["assemblies"]["chest_cup"]
+        pages = [p for p in self.data["order"] if p["sub"]=="sockets" and p["unit"]==[1]][:4]
+        self.assertEqual(list(cup["slots"]), [uid for page in pages for uid in page["slots"]])
+        self.assertEqual([p["title"] for p in cup["manual"]], [p["title"] for p in pages])
+        apart.extend(cup["slots"])
         self.assertCountEqual([item["instance_id"] for item in data["items"]], sorted(fitted) + apart)
         for item in data["items"]:
             sid = item["instance_id"]

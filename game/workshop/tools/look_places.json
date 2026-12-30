@@ -2587,18 +2587,16 @@
    "stage": "chest_turn",
    "page": "Inner race",
    "row": 0,
-   "by": "chest_turn",
    "feet": [
-    1.1,
+    0.125,
     0,
-    0.65
+    6.68
    ],
    "look": [
-    0,
-    0.06,
-    0
+    -0.975,
+    1.16,
+    6.03
    ],
-   "lift": -1.1,
    "fov": 54
   },
   {
@@ -2607,18 +2605,16 @@
    "stage": "chest_turn",
    "page": "Twenty-four balls",
    "row": 0,
-   "by": "chest_turn",
    "feet": [
-    0.9,
+    -0.075,
     0,
-    0.66
+    6.69
    ],
    "look": [
-    0,
-    0.06,
-    0
+    -0.975,
+    1.16,
+    6.03
    ],
-   "lift": -1.1,
    "fov": 54
   },
   {
@@ -2627,18 +2623,16 @@
    "stage": "chest_turn",
    "page": "Stops",
    "row": 0,
-   "by": "chest_turn",
    "feet": [
-    -1.1,
+    -2.075,
     0,
-    0.4
+    6.43
    ],
    "look": [
-    0,
-    0.06,
-    0
+    -0.975,
+    1.16,
+    6.03
    ],
-   "lift": -1.1,
    "fov": 54
   },
   {
@@ -2647,18 +2641,16 @@
    "stage": "chest_turn",
    "page": "Tongue",
    "row": 0,
-   "by": "chest_turn",
    "feet": [
-    0.9,
+    -0.075,
     0,
-    0.64
+    6.67
    ],
    "look": [
-    0,
-    0.06,
-    0
+    -0.975,
+    1.16,
+    6.03
    ],
-   "lift": -1.1,
    "fov": 54
   },
   {
@@ -2667,19 +2659,108 @@
    "stage": "chest_turn",
    "page": "The brake holds",
    "row": 0,
-   "by": "chest_turn",
    "feet": [
-    0.65,
+    -0.325,
     0,
-    0.9
+    6.93
    ],
    "look": [
-    0,
-    0.06,
-    0
+    -0.975,
+    1.16,
+    6.03
    ],
-   "lift": -1.1,
    "fov": 54
+  },
+  {
+   "id": "cup-stock",
+   "title": "Shoulder cup · Rim",
+   "stage": "chest_cup",
+   "page": "Rim",
+   "row": 0,
+   "feet": [
+    -7.25,
+    0,
+    24.1
+   ],
+   "look": [
+    -5.68,
+    0.4,
+    24.12
+   ],
+   "fov": 56
+  },
+  {
+   "id": "cup-lip",
+   "title": "Shoulder cup · Four petals",
+   "stage": "chest_cup",
+   "page": "Four petals",
+   "row": 0,
+   "feet": [
+    -5.52,
+    0,
+    19.6
+   ],
+   "look": [
+    -4.3,
+    1.08,
+    19.75
+   ],
+   "fov": 56
+  },
+  {
+   "id": "cup-back",
+   "title": "Shoulder cup · Four petals",
+   "stage": "chest_cup",
+   "page": "Four petals",
+   "row": 1,
+   "feet": [
+    -4.9,
+    0,
+    20.85
+   ],
+   "look": [
+    -4.26,
+    1.23,
+    19.75
+   ],
+   "fov": 56
+  },
+  {
+   "id": "cup-crown",
+   "title": "Shoulder cup · Crown",
+   "stage": "chest_cup",
+   "page": "Crown",
+   "row": 1,
+   "feet": [
+    -3.32,
+    0,
+    19.33
+   ],
+   "look": [
+    -4.3,
+    1.46,
+    19.75
+   ],
+   "fov": 56
+  },
+  {
+   "id": "cup-under",
+   "title": "Shoulder cup · Rim screws",
+   "stage": "chest_cup",
+   "page": "Rim screws",
+   "row": 1,
+   "feet": [
+    -5.19,
+    0,
+    19.75
+   ],
+   "look": [
+    -4.3,
+    1.06,
+    19.75
+   ],
+   "fov": 56,
+   "crouch": true
   },
   {
    "id": "mount-half",

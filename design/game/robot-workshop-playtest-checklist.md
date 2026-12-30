@@ -7003,3 +7003,17 @@ Shoulder joint wheel prompt changed from “Turn” to “Circle”. The brake r
 New floor hoist refusal when the hook is outside the guide’s reach — “Move the hoist closer”.
 
 Shoulder joint, Twenty-four balls — “Turn the cage to feed the remaining balls.” → “Feed the remaining balls at the outer race.”
+
+### Shoulder cup, pages 1–4
+
+New wording in build order. Player feedback is still open.
+
+- Picker and chapter “Shoulder cup” with “Build the shoulder cup on the trestles.”
+- “Rim” — “Lower the rim onto the trestles with the crane.”
+- “Four petals” — “Lower the back petal and three side petals into the rim with the floor hoist.”
+- “Crown” — “Fit the crown and tighten the four screws.”
+- “Rim screws” — “Fit one screw from below and tighten the remaining rim screws.”
+- New equipment and action words “trestles”, “Rim screws”, “Tighten” and “Tighten the rim screws”.
+- New refusals “Lock the shoulder joint”, “Lower the rim”, “Fit a rim screw” and save error “Invalid rim screw travel.”
+
+Load **Shoulder cup** (`./play.command -- --stage=chest_cup`). Go to **Shoulder cup**, **STEP 4 OF 4**, **Rim screws**. Judge whether the first screw is easy to find from below. In the model render the screw heads are hard to pick out. The in-game outline still needs a player judgement.

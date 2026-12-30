@@ -53,8 +53,6 @@ func _init(workshop: Node) -> void:
 		_row("chamber_frames",preload("res://scripts/chamber_frames.gd"),39,39,_setup_with_crane),
 		_row("eye_drive",preload("res://scripts/eye_drive.gd"),40,40,_setup_plain),
 		_row("range_drive",preload("res://scripts/range_drive.gd"),41,41,_setup_plain),
-		_row("hub_drive",preload("res://scripts/hub_drive.gd"),43,43,_setup_plain),
-		_row("socket_fork",preload("res://scripts/socket_fork.gd"),44,44,_setup_plain),
 		_row("finger_drive",preload("res://scripts/finger_drive.gd"),42,42,_setup_plain),
 		_row("core_controls",preload("res://scripts/core_controls.gd"),43,43,_setup_plain),
 		_row("fuel_plug",preload("res://scripts/fuel_plug.gd"),44,44,_setup_plain),
@@ -64,6 +62,9 @@ func _init(workshop: Node) -> void:
 		_row("engine_rack",preload("res://scripts/engine_rack.gd"),48,48,_setup_with_layout),
 		_row("engine_head",preload("res://scripts/engine_head.gd"),49,49,_setup_with_crane),
 		_row("thread_wind",preload("res://scripts/thread_wind.gd"),50,50,_setup_plain),
+		_row("hub_drive",preload("res://scripts/hub_drive.gd"),51,51,_setup_plain),
+		_row("socket_fork",preload("res://scripts/socket_fork.gd"),52,52,_setup_plain),
+		_row("cup_tools",preload("res://scripts/cup_tools.gd"),53,53,_setup_plain),
 	]
 	_rows.sort_custom(func(a,b):return a.build_order < b.build_order)
 

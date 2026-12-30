@@ -268,7 +268,8 @@ func _slung(uid: String) -> Transform3D:
 func _box(uid: String) -> AABB:
 	var box: Variant = null;var slung := _slung(uid)
 	for shape in game.model.definitions.parts[_kind(uid)].collision_shapes:
-		var one: AABB = slung*AABB(_vec(shape.position)-_vec(shape.size)/2,_vec(shape.size))
+		var local := Transform3D(Basis.from_euler(_vec(shape.get("rotation_degrees",[0,0,0]))*PI/180),_vec(shape.position))
+		var one: AABB = (slung*local)*AABB(-_vec(shape.size)/2,_vec(shape.size))
 		box = one if box == null else box.merge(one)
 	return box
 
