@@ -143,7 +143,9 @@ class ChestParts(unittest.TestCase):
         design = {page["page"]: page["slots"] for page in self.data["order"] if page["sub"] == "neck"}
         made = lambda ident: [slot for page in data["assemblies"][ident]["manual"] for slot in page["slots"]]
         self.assertEqual(made("chest_nest"), [slot for page in ("nest", "flange", "flangebolts", "spoke", "ring") for slot in design[page]])
-        self.assertCountEqual(made("chest_neck"), design["plates"] + ["chest_nest"])
+        # Side by side, its walls first; the foot goes on later.
+        self.assertCountEqual(made("chest_neck"), ["chest_nest"] + [slot for page in ("plates", "tray", "sides", "cover", "frontkey", "window") for slot in design[page]])
+        self.assertCountEqual(data["assemblies"]["chest_neck"]["milestones"]["boxed"], design["plates"] + ["chest_nest"])
         for ident in ("chest_gear", "chest_nest", "chest_neck"):
             before = []
             for slot in made(ident):

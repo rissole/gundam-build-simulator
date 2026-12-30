@@ -8,14 +8,17 @@ var trestles: Node3D
 func named() -> String:return "CHEST_NECK_HAND_INPUT"
 ## The builds this case puts together.
 func builds() -> Array:return ["chest_gear","chest_nest","chest_neck"]
+func stage() -> String:return "chest_neck"
+func end() -> String:return "boxed"
 
 func run() -> void:
 	started = Time.get_ticks_msec()
-	adopt(await boot_workshop("chest_neck"))
+	adopt(await boot_workshop(stage()))
 	trestles = game.equipment.get_equipment("chest_trestles")
 	for id in ["chest_gear","chest_nest","chest_neck"]:
 		var manual: Array = game.runtime.definition(id).manual
 		for page in manual.size():
+			if game.model.milestone("chest_neck",end()):break
 			for sid in manual[page].slots:
 				if filled(id,sid):continue
 				if id in builds() and game.model.slot_definition(id,sid).get("source_supports",[]).is_empty() and sid != "chest_nest":await put(id,sid)
@@ -25,8 +28,8 @@ func run() -> void:
 					else:Staging.fill(game,id,[sid])
 				game.equipment.get_equipment("thread_wind").supplied(id,sid);await frames(4)
 			expect(page_done(id,page),manual[page].title+" is done")
-	expect(game.model.milestone("chest_neck","ready"),"the neck box is finished")
-	await saves("the neck box")
+	expect(game.model.milestone("chest_neck",end()),"the neck is finished as far as this")
+	await saves("the neck")
 	finish(named())
 
 ## Round the place, standing, then crouched.

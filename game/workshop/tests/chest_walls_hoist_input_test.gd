@@ -1,0 +1,8 @@
+extends "res://tests/chest_neck_hoist_input_test.gd"
+## Both side plates of the neck by the floor hoist and real input: out of their slots in rack B1, pushed against the box
+## and held there until four of their screws are in. The rest is supplied.
+
+func named() -> String:return "CHEST_WALLS_HOIST_INPUT"
+func stage() -> String:return "chest_neck_walls"
+func pages() -> Array:return ["First side plate","Second side plate"]
+func jobs() -> Array:return [["chest_neck","First side plate","side plate",{}],["chest_neck","Second side plate","side plate",{}]]

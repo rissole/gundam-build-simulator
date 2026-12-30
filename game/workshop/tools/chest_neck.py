@@ -7,13 +7,13 @@ first, as there: over the bottom plate nobody would see it."""
 import chest_racks
 import hoist_hold
 
-STAGE, CHAPTER, MILESTONE = "chest_neck", "Neck box", "ready"
 GEAR, NEST, NECK = "chest_gear", "chest_nest", "chest_neck"
 # What the workshop owns, drawn from the rig kit: a shoe that keeps a web upright, a trestle.
 SHOE, TRESTLE = "wg-10", "wg-11"
 UP = [0, 1, 0]
 OVER, UNDER, SIDE, REAR = [.7, .9, 1], [.8, -.5, .9], [1, .6, .7], [.4, .6, 1]
 NEST_ON, LAND = "neck_nest", "neck_nest_set"
+screws = lambda first, last: [f"C-12050__CH{n:03d}" for n in range(first, last, 2)]
 # Each build's pages: (title, its lots of pieces, goal, how the picture looks at it). A lot waits for the one before it.
 PAGES = {
     GEAR: [("Trestles", [[f"WG-11__{n:03d}" for n in range(1, 5)], [f"WG-10__{n:03d}" for n in range(1, 5)]], "Carry the four trestles from behind the chest racks to their places and clip the shoes on one pair.", OVER)],
@@ -27,7 +27,16 @@ PAGES = {
     NECK: [("Bottom plate", [["CH-363__001"]], "Lay the bottom plate on the other pair of trestles with the floor hoist.", OVER),
            ("Nest on", [[NEST]], "Crane the finished nest onto the bottom plate.", OVER),
            ("End plates", [["CH-364__001"], [f"C-12050__CH{n:03d}" for n in range(21, 25)], ["CH-365__001"], [f"C-12050__CH{n:03d}" for n in range(25, 29)]],
-            "Slide the front plate and the rear plate against the webs from the parts trolley and screw them on.", REAR)]}
+            "Slide the front plate and the rear plate against the webs from the parts trolley and screw them on.", REAR),
+           ("Cable tray", [["CH-366__001"], ["H-06020__CH001", "H-06020__CH002"]], "Lay the cable tray on the bottom plate, up to the spoke, and screw it down.", OVER),
+           ("First side plate", [["CH-367-R__001"], screws(29, 45), ["L-12016__CH003", "L-12016__CH004"]], "Hold the side plate against the box with the floor hoist and screw it on. Close its eyes' holes with the plugs.", SIDE),
+           ("Second side plate", [["CH-367-L__001"], screws(30, 45), ["L-12016__CH001", "L-12016__CH002"]], "Hold the other side plate against the box, screw it on and plug its holes.", [-1, .6, .7]),
+           ("Underside cover", [["CH-371__001"], ["OR-400__CH001"]], "Push the cover up into the bottom plate, turn it a quarter and press its seal in.", UNDER),
+           ("Spoke's top", [["CH-375__001"], ["H-08060__CH005", "H-08060__CH006"], ["CH-372__001"]], "Set the yellow key into the front of the spoke, screw it on and press the rubber bush into the bore.", [.5, .7, -1]),
+           ("Window", [["OR-280__CH001"], ["CH-373__001"], [f"H-08030__CH{n:03d}" for n in range(1, 5)]], "Close the rear plate's window: seal, cover and four screws.", REAR)]}
+# The game's stages: their chapter and the pages of each build in it.
+STAGES = {"chest_neck": ("Neck box", {GEAR: (0, 1), NEST: (0, 7), NECK: (0, 3)}), "chest_neck_walls": ("Neck walls", {NECK: (3, 9)})}
+BOXED = "boxed"    # the milestone of the neck's own pages of the first
 # The chest's frame has its middle over the feet; each build's own frame is on its underside, and stands here in the hall.
 FRAMES = {GEAR: [0, 0, 0], NEST: [0, 14.875, 0], NECK: [0, 14.8495, 0]}
 PLACES = {GEAR: [-4.3, 0, 19.6], NEST: [-7.0, 1.0, 19.6], NECK: [-4.3, 1.0, 19.6]}
@@ -56,8 +65,9 @@ POINTS = {"CH-354__001": {"plate_front": [0, .0125, .505], "plate_rear": [0, .01
 STRAIGHT = {"CH-356__001": .8}
 # Laid from above, the nest not yet there.
 WAYS = {"ch-363": [0, .4, 0]}
-# Wound up from below: it starts a thread's length lower.
-WOUND = {"ch-358": dict(rise=-.05, turns=4, at=[-.0175, -.0175], radius=.17)}
+# Wound up from below: it starts a thread's length lower. The cover is pushed right up and only turned.
+WOUND = {"ch-358": dict(rise=-.05, turns=4, at=[-.0175, -.0175], radius=.17), "ch-371": dict(rise=-.001, turns=.25, at=[-.017, -.017], radius=.15)}
+WIND_FIRST = {"ch-358": "Screw on the ring nut", "ch-371": "Turn the cover"}
 RELAYED = ["ch-351", "ch-352", "ch-353"]
 AIMS = {SHOE: [0, .06, 0], TRESTLE: [0, .94, 0]}
 
@@ -68,7 +78,8 @@ def ring(x, z, y0, y1, hole, at=0):
 
 
 # As [x0, x1, y0, y1, z0, z1] in a piece's own frame. The spoke goes down through flange, top plate and carrier.
-SOLIDS = {"ch-353": ring(.238, .218, -.02, .02, .16), "ch-354": ring(.455, .69, -.0105, .0125, .2, -.235), "ch-355": ring(.40, .40, -.028, .03, .21),
+SIDE_PLATE = [[-.0125, .0125, -.15, .34, -.715, .715], [-.0125, .0125, -.34, -.15, .415, .715]]
+SOLIDS = {"ch-367-r": SIDE_PLATE, "ch-367-l": SIDE_PLATE, "ch-353": ring(.238, .218, -.02, .02, .16), "ch-354": ring(.455, .69, -.0105, .0125, .2, -.235), "ch-355": ring(.40, .40, -.028, .03, .21),
           "ch-356": [[-.17, .17, -.245, .15, -.17, .17], [-.14, .14, -.3325, -.245, -.14, .14], [-.14, .14, .15, .3325, -.14, .14]],
           "ch-358": ring(.18, .18, -.0175, .0175, .15), "ch-363": ring(.455, .5525, -.0105, .0125, .2, -.0975)}
 
@@ -123,7 +134,7 @@ def build(chest, trip, ident):
                     if kind in WOUND:
                         slots[uid].update(wind=WOUND[kind], render="separate")
                     if before and items.get(before[0]) in WOUND:
-                        slots[uid].update(requires_state={"machine": "thread_wind", "state": {f"wound:{ident}.{before[0]}": True}}, state_refusal="Screw on the ring nut", fitting_only=True)
+                        slots[uid].update(requires_state={"machine": "thread_wind", "state": {f"wound:{ident}.{before[0]}": True}}, state_refusal=WIND_FIRST[items[before[0]]], fitting_only=True)
                     aim = AIMS.get(uid, AIMS.get(kind))
                     if aim:
                         slots[uid]["target_offset"] = aim
@@ -145,12 +156,15 @@ def build(chest, trip, ident):
                            "completed_by": {"all": [{"machine": "service_crane", "task": flown, "phase": "released"}] + [{"owner": ident, "slot": uid} for lot in lots[1:] for uid in lot]}} if flown else {}),
                        "diagram_views": [{"title": title, "sources": drawn(lots), "context": list(shown), "offsets": {}, "direction": direction, "up": UP, "context_padding": .06}]})
         shown += drawn(lots)
-    return {"title": TITLES[ident], "carry_class": "equipment", "milestones": {"ready": list(slots), **{task + "_set": [load] for task, (load, _, _, onto) in CRANES.items() if onto == ident}},
+    boxed = {BOXED: [uid for page in manual[:STAGES["chest_neck"][1][NECK][1]] for uid in page["slots"]]} if ident == NECK else {}
+    return {"title": TITLES[ident], "carry_class": "equipment", "milestones": {"ready": list(slots), **boxed, **{task + "_set": [load] for task, (load, _, _, onto) in CRANES.items() if onto == ident}},
             "work_locations": ["support"], "render_groups": True, "slots": slots, "manual": manual}
 
 
 def steps():
-    return [[ident, n] for ident in PAGES for n in range(len(PAGES[ident]))]
+    """stage -> [chapter, its pages], as author_chest_build.py has them."""
+    assert [(ident, n) for _, span in STAGES.values() for ident in span for n in range(*span[ident])] == [(ident, n) for ident in PAGES for n in range(len(PAGES[ident]))]
+    return {stage: [chapter, [[ident, n] for ident, ends in span.items() for n in range(*ends)]] for stage, (chapter, span) in STAGES.items()}
 
 
 def held():

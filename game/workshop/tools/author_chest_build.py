@@ -379,7 +379,7 @@ def document():
         chapter[at:at] = [[ident, i] for ident, whole in WHOLE.items() if whole["land"] == land for i in range(len(wholes[ident]["manual"]))]
     # The neck box is built beside it, once the skeleton is closed.
     neck = {ident: chest_neck.build(chest, trip, ident) for ident in chest_neck.PAGES}
-    steps[chest_neck.STAGE] = [chest_neck.CHAPTER, chest_neck.steps()]
+    steps.update(chest_neck.steps())
     used = [uid for uid in slots if uid in items and uid not in WHOLE] + [uid for uid in mounts if uid not in slots] + [uid for uids in whole_pieces.values() for uid in uids] + chest_neck.uids()
     assert len(used) == len(set(used)), "A piece goes on twice"
     kinds = sorted({items[uid]["kind"] for uid in used} - shared)
