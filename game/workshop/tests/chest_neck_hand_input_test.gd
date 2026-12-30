@@ -1,7 +1,7 @@
 extends "res://tests/chest_covers_hand_input_test.gd"
-## The neck box by hand and real input: the trestles from behind the chest racks and the shoes clipped on, then the screws,
-## dowels, key and lock screw of the nest and of the end plates. Supplied: what the crane, the hoist and the trolley bring,
-## and the ring nut's winding (chest_ring_nut_input_test).
+## The neck box by hand and real input: the trestles from behind the chest racks and the shoes clipped on, then the spoke
+## carrier's screws. Supplied: what the crane, the hoist and the trolley bring, and the pages after it
+## (chest_nest_hand_input_test).
 const Stages = preload("res://scripts/build_stages.gd")
 var trestles: Node3D
 
@@ -10,8 +10,8 @@ func named() -> String:return "CHEST_NECK_HAND_INPUT"
 func builds() -> Array:return ["chest_gear","chest_nest","chest_neck"]
 func stage() -> String:return "chest_neck"
 func end() -> String:return "boxed"
-## Its pages by hand, all of them if empty; the others are supplied.
-func mine() -> Array:return []
+## Its pages by hand; the others are supplied.
+func mine() -> Array:return ["Trestles","Spoke carrier"]
 
 func run() -> void:
 	started = Time.get_ticks_msec()
@@ -21,7 +21,7 @@ func run() -> void:
 		var manual: Array = game.runtime.definition(id).manual
 		for page in manual.size():
 			if game.model.milestone("chest_neck",end()):break
-			var by_hand: bool=id in builds() and (mine().is_empty() or manual[page].title in mine())
+			var by_hand: bool=id in builds() and manual[page].title in mine()
 			for sid in manual[page].slots:
 				if filled(id,sid):continue
 				if by_hand and game.model.slot_definition(id,sid).get("source_supports",[]).is_empty() and sid != "chest_nest":await put(id,sid)

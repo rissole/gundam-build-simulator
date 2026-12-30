@@ -188,8 +188,10 @@ ROUTINE = (
     'chest_pads_hoist_input_test',  # Both upper backpack pads off the trolley onto their keys, by the floor hoist; saved.
     'chest_covers_trolley_input_test',  # Both rail covers off the parts trolley into place.
     'chest_covers_hand_input_test',  # Rib covers, rail blocks, rail covers and lower pads, every piece by hand.
-    'chest_neck_hand_input_test',  # The neck's trestles and shoes carried to their places, every screw, dowel and key of its box by hand; saved.
-    'chest_neck_hoist_input_test',  # Both long webs into their shoes and both cross webs into their slots, off the trolley by the floor hoist.
+    'chest_neck_hand_input_test',  # The neck's trestles and shoes carried to their places, the spoke carrier's screws by hand; saved.
+    'chest_nest_hand_input_test',  # Every other screw, dowel and key of the neck box by hand; saved.
+    'chest_neck_hoist_input_test',  # Both long webs of the neck into their shoes, off the trolley by the floor hoist.
+    'chest_cross_webs_hoist_input_test',  # Both cross webs of the neck into the long ones' slots, off the trolley by the floor hoist.
     'chest_neck_carrier_input_test',  # The spoke carrier held between the webs by the floor hoist, the bottom plate from its rack onto the trestles.
     'chest_neck_crane_input_test',  # Top plate, flange and spoke from the chest racks onto the nest, the nest onto the bottom plate.
     'chest_neck_trolley_input_test',  # Both end plates off the parts trolley against the webs.
@@ -620,7 +622,9 @@ STAGED = {
     'chest_covers_hand_input_test': 'chest_covers',
     'chest_lids_hand_input_test': 'chest_covers',
     'chest_neck_hand_input_test': 'chest_neck',
+    'chest_nest_hand_input_test': 'chest_neck',
     'chest_neck_hoist_input_test': 'chest_neck',
+    'chest_cross_webs_hoist_input_test': 'chest_neck',
     'chest_neck_carrier_input_test': 'chest_neck',
     'chest_neck_crane_input_test': 'chest_neck',
     'chest_neck_trolley_input_test': 'chest_neck',
