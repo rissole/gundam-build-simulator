@@ -7666,3 +7666,4 @@ Load Second eye (`./play.command -- --stage=head_second`). New picker text “Bu
 
 - [ ] Second eye · STEP 1 OF 6 · Second camera foot (at load). Can you follow the glow from the lock pin to the worm without the first camera’s instructions? New goal “Fit the lock pin, table and worm.”
 - [ ] Second eye · STEP 2 OF 6 · Saddle and glass. Does the seat stay visible when changing from the saddle to the glasses? New goal “Fit the saddle, glass and board plate.”
+- [ ] Second eye · STEP 3 OF 6 · Iris and barrel. Can you distinguish the next leaf as the iris fills? New goal “Fit the iris and barrel.”
