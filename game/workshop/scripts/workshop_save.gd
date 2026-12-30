@@ -3,7 +3,7 @@ extends RefCounted
 ## Save & quit, or closing the window). It holds the assembly model, each
 ## machine's last stop (the crane is halted where it is, as its Stop leaves it)
 ## and where the player stands and looks, and where a build set down stands still.
-## Anything invalid is deleted: there are no migrations. Pockets are kept; hands, loose
+## Anything invalid is deleted: older stand saves gain the Head arms stock. Pockets are kept; hands, loose
 ## parts and the manual are not.
 const Mast = preload("res://scripts/arm_mast.gd")
 const Bench = preload("res://scripts/hand_bench.gd")
@@ -118,7 +118,8 @@ func load_saved() -> bool:
 		var json = JSON.new()
 		var data: Variant = json.data if json.parse(FileAccess.get_file_as_string(path)) == OK else null
 		var error: String = _check(data)
-		if error.is_empty():error = "; ".join(game.model.restore(data.model))
+		if error.is_empty():
+			error = "; ".join(game.model.restore(data.model))
 		if error.is_empty():
 			_rebuild(data.equipment)
 			# Slot state gates refuse actions; they are not save invariants. A

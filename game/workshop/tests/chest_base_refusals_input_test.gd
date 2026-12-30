@@ -12,16 +12,19 @@ var pickup: Vector3
 func run() -> void:
 	if not await start("chest_base"):finish_as("CHEST_BASE_REFUSALS_INPUT");return
 	bind();chest_lift=game.equipment.get_equipment("chest_lift");guide=game.manual_control_guidance;driver=PlayerDriver.new(game)
-	core_without_beams()
-	await lift_first()
+	if test_part("route"):
+		core_without_beams()
+		await lift_first()
 	var error: String=await teleport_to_crane()
 	expect(error.is_empty() and ride.rider()!=null,"the teleporter puts the rider aboard: "+error)
-	await turned_while_aboard()
+	if test_part("route"):await turned_while_aboard()
 	await board();pickup=ride._pickup_beam().origin
-	await round_the_lift()
+	if test_part("route"):await round_the_lift()
+	if test_part("route") and not test_part("rack"):finish_as("CHEST_BASE_REFUSALS_INPUT");return
 	await place_hook(pickup+Vector3.UP*.8)
 	expect(ride.in_pickup_zone() and ride.ghost_ready,"over the rack the platform's place is green")
-	await nothing_under("chest rack",func():return ride._deck_transform(ride._pickup_beam())*ride.platform.position)
+	if test_part("rack"):await nothing_under("chest rack",func():return ride._deck_transform(ride._pickup_beam())*ride.platform.position)
+	if not test_part("landing"):finish_as("CHEST_BASE_REFUSALS_INPUT");return
 	await hold_key(KEY_C,func():return ride.docked())
 	expect(ride.docked(),"with the floor clear, held C sets the magnets down: "+ride.blocked_reason)
 	if ride.docked() and await engage(""):await at_the_lift()

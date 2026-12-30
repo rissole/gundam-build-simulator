@@ -15,6 +15,8 @@ from functools import lru_cache
 
 import chest_storage
 
+# Keep the platform hanger 20 mm above the floor on these two low pickups.
+NECK_RISE = {"CH-354": .08, "CH-355": .07}
 BED = .28          # the underside of what lies on bearers
 LOW_BED = .20      # of the tall rail halves, on rubber on the skid itself: the hoist lifts them by the top
 GROUP = .12        # between two numbers
@@ -31,10 +33,11 @@ RACKS = {
     "chest_rack_b1": [23.93, 26.82, 10.05, 11.50],
     "chest_rack_b2": [26.84, 30.27, 10.05, 11.65],
     "chest_rack_c": [30.29, 33.17, 10.05, 11.65],
+    "chest_rack_c2": [23.62, 29.97, 5.18, 6.18],
     "chest_rack_c1": [26.95, 33.17, 4.18, 5.16],
     "chest_rack_a": [-11.65, -4.20, 33.19, 34.18],
 }
-TURN = {"chest_rack_c1": -90, "chest_rack_a": 0, "chest_rack_b1": -90, "chest_rack_b2": -90, "chest_rack_c": -90}
+TURN = {"chest_rack_c2": -90, "chest_rack_c1": -90, "chest_rack_a": 0, "chest_rack_b1": -90, "chest_rack_b2": -90, "chest_rack_c": -90}
 # Racks of two lines: the rail between them, which the tall pieces stand against.
 RAILS = {"chest_rack_a": 33.685, "chest_rack_c": 10.465}
 LEAN = .05         # a tall piece's face from the middle of its rail
@@ -204,7 +207,7 @@ def rack_b2():
         wide = max(turned(n, t)[0] for n, t in [(front, ALONG if front == "CH-354" else AS_BUILT)] + [(b, AS_BUILT if b == "CH-127" else ALONG) for b in behind])
         x = at + wide / 2
         w, h, d = turned(front, ALONG if front == "CH-354" else AS_BUILT)
-        out.append(place(front, "chest_rack_b2", "front", [[x, BED, z0 + d / 2]], ALONG if front == "CH-354" else AS_BUILT, "bearers", bearers=bearers))
+        out.append(place(front, "chest_rack_b2", "front", [[x, BED + NECK_RISE[front], z0 + d / 2]], ALONG if front == "CH-354" else AS_BUILT, "bearers", bearers=bearers))
         z = z0 + d + PIECE
         for number in behind:
             turn = AS_BUILT if number == "CH-127" else ALONG
@@ -264,8 +267,35 @@ def shoulder_row():
     return out
 
 
+def socket_row():
+    """The west face behind C1. Rotate the pitched cups back to level.
+    Use the extent of the turned vertices, since turning the box around
+    a curved petal would leave it floating over its pads.
+    """
+    result = []
+    x = 23.64
+    for number, turn, size, spacing, pad in [
+            ("CH-811", [0, -90, -15], [.930, .141, .930], .96, .30),
+            ("CH-812", [0, 0, -15], [.364, .370, .604], .395, .113),
+            ("CH-813", [0, 90, -15], [.364, .370, .604], .395, .113),
+            ("CH-805", [0, -90, 90], [.55, .14, .57], .60, .18)]:
+        count = parts()[number]["count"]
+        stock = [[x + (i + .5)*spacing, BED, 6.15-size[2]/2] for i in range(count)]
+        row = place(number, "chest_rack_c2", "back", stock, turn, "bearers", bearers=[-pad, pad])
+        if number == "CH-805":
+            row["trips"] = ["socket_saddle"]
+        if number == "CH-811":
+            # Clear the 120 mm magnet on the first rim, leaving 6 mm to the back petal.
+            row["stock"][1][0] += .024
+            row["trips"] = ["socket_rim"]
+        row.update(size=size, mesh_bounds=True)
+        result.append(row)
+        x += count*spacing
+    return result
+
+
 def rows():
-    places = row_a() + rack_b1() + rack_b2() + rack_c() + shoulder_row()
+    places = row_a() + rack_b1() + rack_b2() + rack_c() + shoulder_row() + socket_row()
     assert sorted(p["number"] for p in places) == sorted(parts()), "every number once"
     for a in places:   # nothing overlaps, and all of it is over its rack
         for at in a["stock"]:

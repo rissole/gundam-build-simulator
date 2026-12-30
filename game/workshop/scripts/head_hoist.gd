@@ -27,6 +27,11 @@ var packing: Node3D
 var fan_rest: Node3D
 var cable_rest: Node3D
 var rig_shapes := {}
+const STUD := "HD-208__HD_bowl_1_001"
+var stud: MeshInstance3D
+var lifting_link: Node3D
+var brow_pad: MeshInstance3D
+var trestles: Node3D
 var pin_tray: Node3D
 var loan: MeshInstance3D
 const Kit = preload("res://scripts/rig_kit.gd")
@@ -57,9 +62,13 @@ func _unpack() -> void:
 		add_child(bench)
 		bench.global_transform = game.runtime.node(ID).global_transform
 		_build_bench()
-	for cmd in ["take_501","take_502","take_747"]:
+	var loads := ["take_501","take_502","take_747"]
+	for side in ["left","right"]:
+		if strokes.has("push_"+side):loads.append("push_"+side)
+	for cmd in loads:
 		var uid: String = strokes[cmd].load
 		var show_piece: bool = not made.has(cmd) and (cmd!="take_747" or made.has("shelf"))
+		if cmd.begins_with("push_"):show_piece = pending()==cmd
 		if show_piece and not loose.has(uid):
 			var node := MeshInstance3D.new()
 			node.mesh = Core.mesh(uid)
@@ -89,10 +98,45 @@ func _unpack() -> void:
 			spring.set_meta("snap",true)
 			_deform(spring,clip,M.clip_lip,t)
 	_loan()
+	_top_supports()
 	_rig()
 
 # The pin belongs to the later faceplate page. Only that mesh travels
 # from its tray and back, without creating a second stock item.
+func _top_supports() -> void:
+	var active := made.has("hang_left_3") and not made.has("lower_top")
+	if active and not trestles:
+		trestles = Node3D.new()
+		bench.add_child(trestles)
+		var steel := Core.Finish.material("K.Steel")
+		for z in [-.02,.42]:
+			for side in [-1,1]:
+				game.primitives.box(trestles,M.BENCH+Vector3(.22*side,.1875,z),Vector3(.055,.375,.065),steel)
+		# The crest block and arms lie below the arch feet.
+		for x in [-.38,0,.38]:
+			var h := .012 if x==0 else .020
+			game.primitives.box(trestles,M.BENCH+Vector3(x,h*.5,-.54+absf(x)*.23),Vector3(.09,h,.09),steel)
+		for side in [-1,1]:
+			game.primitives.box(trestles,M.BENCH+Vector3(side*.42,.012,.56),Vector3(.09,.024,.08),steel)
+			for z in [-.35,.56]:
+				game.primitives.box(trestles,M.BENCH+Vector3(side*(.705 if z<0 else .65),.0101,z),Vector3(.06,.0202,.05),steel)
+		brow_pad = game.primitives.box(bench,M.BENCH+Vector3(0,.05,-.22),Vector3(.22,.10,.54),steel)
+		stud = MeshInstance3D.new()
+		stud.mesh = Core.mesh(STUD)
+		bench.add_child(stud)
+	if trestles:
+		trestles.visible = active
+		brow_pad.visible = made.has("post_006") and not made.has("brow_5")
+		stud.visible = pending() in ["try_stud","return_stud"]
+		if stud.visible:stud.transform = _stud_pose()
+
+func _stud_pose() -> Transform3D:
+	var back := _stroke("return_stud")
+	var seat := Core.seat(STUD)
+	seat.basis = Basis(Vector3.UP,PI*.5*(_stroke("try_stud")-1-minf(1,back*2)))
+	seat.origin.y += maxf(0,back-.5)*.24
+	return M.top(0)*seat
+
 func _loan() -> void:
 	var active := pending() in ["test_pin","trip_hook","return_pin"]
 	if active and not pin_tray:
@@ -188,6 +232,33 @@ func _block(at: Vector3, size: Vector3) -> void:
 	solid.position = at
 	bench.add_child(solid)
 
+func _top_pose() -> Transform3D:
+	return M.top(_stroke("raise_top"),_stroke("cross_top"),_stroke("lower_top"))
+
+# A low link between the M30 lifting holes leaves the hook below the drum
+# at the upper stop. The cross pin bears in the throat of the hook.
+func _link() -> void:
+	lifting_link = Node3D.new()
+	bench.add_child(lifting_link)
+	var steel := Core.Finish.material("K.Steel")
+	for z in [-.02,.42]:
+		var shank := CylinderMesh.new()
+		shank.top_radius = .014
+		shank.bottom_radius = .014
+		shank.height = .065
+		shank.material = steel
+		var node := MeshInstance3D.new()
+		node.mesh = shank
+		lifting_link.add_child(node)
+		node.position = Vector3(0,2.1325,z)
+		game.primitives.box(lifting_link,Vector3(0,2.155,z),Vector3(.126,.022,.03),steel)
+	for side in [-1,1]:
+		game.primitives.box(lifting_link,Vector3(.054*side,2.155,.20),Vector3(.018,.022,.44),steel)
+		var z: float = .10+.056*side
+		game.primitives.box(lifting_link,Vector3(0,2.155,z),Vector3(.11,.022,.016),steel)
+		game.primitives.box(lifting_link,Vector3(0,2.105,z),Vector3(.022,.101,.016),steel)
+	game.primitives.box(lifting_link,Vector3(0,2.060,.10),Vector3(.010,.010,.112),steel)
+
 func _rig() -> void:
 	var cmd := pending()
 	var point := Vector3(2.31,2.07,.045)
@@ -201,8 +272,14 @@ func _rig() -> void:
 	cable_rest.visible = made.has("shelf") and not made.has("draw")
 	seat_pad.visible = made.has("hang_lower") and not made.has("seat_lower")
 	packing.visible = rests.visible and not made.has("lift_right")
-	spreader.visible = cmd in ["lower_left","lower_right","lift_left","lift_right"]
-	if clamp.visible:
+	spreader.visible = cmd in ["lower_left","lower_right","lift_left","lift_right","push_left","push_right"]
+	var lifting := cmd in ["raise_top","cross_top","lower_top"]
+	if lifting and not lifting_link:_link()
+	if lifting_link:lifting_link.visible = lifting
+	if lifting:
+		lifting_link.transform = _top_pose()
+		point = _top_pose()*Vector3(0,2.010,.10)
+	elif clamp.visible:
 		var roll := .35*_stroke("tip")+.65*_stroke("turn_base")
 		var plate := _stroke("take_502")
 		point = M.pick(roll,plate,made.has("take_501"))
@@ -215,6 +292,10 @@ func _rig() -> void:
 			var end := M.base(0)*M.HUB_CENTRE+Vector3.UP*.16*(1-_stroke("take_501"))
 			fall.position = Vector3(end.x,(end.y+point.y)*.5,end.z)
 			fall.scale.y = point.y-end.y
+	elif cmd in ["push_left","push_right"]:
+		point = pose(strokes[cmd].load).origin+Vector3(.005 if cmd=="push_right" else -.005,.2449,-.062)
+		spreader.position = point
+		spreader.rotation.y = 0
 	elif spreader.visible:
 		var left := cmd.ends_with("_left")
 		point = M.rail_pick(left,amount) if cmd.begins_with("lift_") else M.gate_pick(left,amount)
@@ -250,6 +331,31 @@ func _moving_pose(sid: String) -> Transform3D:
 	var side := "left" if seat.origin.x<0 else "right"
 	var at := Transform3D.IDENTITY
 	match groups[sid]:
+		"brow":
+			var spec: Dictionary = game.model.slot_definition(ID,sid)
+			if spec.has("brow"):
+				var arm := Core.seat(spec.arm).origin
+				var height: float = [.072414,.055,.07884][int(spec.brow.right(1))/2]
+				var t := _stroke(spec.brow)
+				at = M.brow(arm,height,t)
+				if number=="L-10020":seat.origin.z -= .005*(1-t)
+		"ring":
+			if number=="HD-588":
+				# The shank axis is 7 mm behind the socket centre.
+				var turn := _stroke(game.model.slot_definition(ID,sid).wind_post)
+				seat *= M.about(Vector3(0,0,.007),Vector3.UP,TAU*1.25*(turn-1))
+				seat.origin.y += .018*(1-turn)
+		"beams","arches","crest","sills","roof","ledge":
+			at = _top_pose()
+			if number=="N-16" and groups[sid]=="roof":
+				var turn := _stroke(game.model.slot_definition(ID,sid).nut)
+				seat.origin.y -= .008*(1-turn)
+				seat.basis = Basis(Vector3.UP,PI*(turn-1))*seat.basis
+			if number.begins_with("HD-578"):
+				seat.origin.x += signf(seat.origin.x)*.098*(1-_stroke("push_"+side))
+			if number in ["HD-580","HD-583"]:
+				var cmd: String = game.model.slot_definition(ID,sid).drive_pin
+				seat.origin -= direction(cmd)*.026*(1-_stroke(cmd))
 		"hub":
 			at = M.base(.35*_stroke("tip")+.65*_stroke("turn_base"))
 			if number=="HD-501":at.origin.y += .16*(1-_stroke("take_501"))
@@ -359,6 +465,8 @@ func show_motion() -> void:
 func direction(cmd: String) -> Vector3:return AssemblyRuntime.vec(strokes[cmd].axis)
 
 func turns_needed(cmd: String) -> float:
+	if cmd.begins_with("post_"):return 1.25
+	if cmd.begins_with("nut_"):return .5
 	if cmd.begins_with("wind_"):return 4
 	if cmd.begins_with("plug_"):return 1
 	return .25
@@ -369,10 +477,11 @@ func controls() -> Array[Dictionary]:
 	if cmd.is_empty():return []
 	var stroke: Dictionary = strokes[cmd]
 	var borrowed: bool = stroke.grip=="HD-303"
-	var sid: String = M.LOAN if borrowed else seats[stroke.grip][0]
+	var sid: String = STUD if stroke.grip=="HD-208" else M.LOAN if borrowed else seats[stroke.grip][0]
 	if (cmd.ends_with("_left") or cmd in ["plug_lower","slide_lower"]) and seats[stroke.grip].size()>1:sid = seats[stroke.grip][1]
 	if cmd.begins_with("hang_left_"):sid = seats[stroke.grip][1]
-	var node: MeshInstance3D = loan if borrowed else loose.get(sid) if not stroke.load.is_empty() else _mesh(sid)
+	if stroke.has("contact"):sid = stroke.contact
+	var node: MeshInstance3D = stud if sid==STUD else loan if borrowed else loose.get(sid) if not stroke.load.is_empty() else _mesh(sid)
 	if node==null:return []
 	# The tub origin is inside the closed box. Use the front rim,
 	# visible both above the bench and from below during the lift.
@@ -386,6 +495,10 @@ func controls() -> Array[Dictionary]:
 	if cmd in ["press_tab","reset_hook"]:
 		var contact := M.TAB if cmd=="press_tab" else M.HORN
 		point = node.to_global(contact-Core.seat(sid).origin)
+	# Guide the last stroke by the beam end beside the front pin.
+	if cmd=="lower_top":point = node.to_global(Vector3(.081,-.028,-.515))
+	if cmd in ["raise_top","cross_top"]:
+		point = node.to_global(Vector3(0,.12,-.044))
 	if cmd=="take_501":point = node.to_global(Vector3(0,0,.22))
 	if cmd in ["tip","turn_base"]:
 		node = wheel
@@ -397,7 +510,8 @@ func controls() -> Array[Dictionary]:
 	if cmd in ["take_747","draw"]:point = node.to_global(Vector3(-.0757,.0002,-.2429))
 	var extra := {"allowed":[game.assembly_node(ID),bench],"on_work":true,"point":point,
 		"input":"drag","manual_command":cmd,"drag_verb":labels[cmd].get_slice(" ",0)}
-	var label := "Faceplate pin" if borrowed else Names.brief(Names.part(game.model,game.model.slot_definition(ID,sid).accepts))
+	var label := "Lid stud" if sid==STUD else "Faceplate pin" if borrowed else Names.brief(Names.part(game.model,game.model.slot_definition(ID,sid).accepts))
+	if cmd.begins_with("brow_"):label = "Brow arm"
 	var entry := control_entry(node,cmd+":"+ID,label,.085,extra)
 	# This fixed bench has no turning stand. Mark the actual part from the aisle.
 	entry.guide_grip = false
@@ -455,6 +569,8 @@ func refresh_ghost() -> void:
 		if not target.is_equal_approx(start):pieces.append({"node":node,"pose":bench.global_transform*target})
 	var uid: String = strokes[cmd].load
 	amount = 1
+	if cmd in ["try_stud","return_stud"]:
+		pieces.append({"node":stud,"pose":bench.global_transform*_stud_pose()})
 	if cmd in ["test_pin","trip_hook","return_pin"]:
 		pieces.append({"node":loan,"pose":bench.global_transform*_pin_pose()})
 	if not uid.is_empty():pieces.append({"node":loose[uid],"pose":bench.global_transform*_moving_pose(uid)})

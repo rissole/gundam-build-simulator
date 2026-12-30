@@ -1,5 +1,6 @@
 """Runner contracts: tiny Python subprocesses, never recursive game suites."""
 import contextlib
+import heapq
 import io
 import json
 from pathlib import Path
@@ -29,6 +30,47 @@ class RunnerTests(unittest.TestCase):
         with patch.object(runner, 'discovered_cases', return_value={}):
             with self.assertRaisesRegex(ValueError, 'missing='):
                 runner.cases()
+
+    def test_every_section_runs_its_source_from_a_fresh_start(self):
+        from test_inventory import SECTIONS
+        available = runner.cases()
+        self.assertEqual(len(ROUTINE), len(set(ROUTINE)))
+        for source, sections in SECTIONS.items():
+            self.assertIn(source, sections)
+            self.assertGreater(len(sections), 1)
+            self.assertEqual(len(sections), len(set(sections.values())))
+            script = 'tests/' + source + '.gd'
+            code = (runner.PROJECT / script).read_text()
+            for name, section in sections.items():
+                self.assertEqual(available[name].arguments, ['--script', script, '--', '--part=' + section])
+                self.assertEqual(available[name].timeout, available[source].timeout)
+                self.assertEqual(available[name].lean, available[source].lean)
+                self.assertTrue('"' + section + '"' in code or 'section(' in code, name)
+
+    def test_trip_groups_use_disjoint_picker_ranges(self):
+        from test_inventory import TRIPS, TRIP_GROUPS
+        order = list(runner.stage_order())
+        self.assertLessEqual(len(TRIP_GROUPS), 12)
+        self.assertEqual(list(TRIPS.values()), list(TRIP_GROUPS))
+        stages = [stage for group in TRIP_GROUPS for stage in group]
+        self.assertEqual(stages, [stage for stage in order if stage in stages])
+        cases = runner.cases()
+        for name, group in TRIPS.items():
+            self.assertEqual(cases[name].stage, group[0])
+            self.assertEqual(cases[name].arguments[3:5], [group[0], group[-1]])
+
+    def test_known_contacts_identify_one_trip_and_obstacle(self):
+        from test_inventory import TRIP_GROUPS
+        registered = {stage for group in TRIP_GROUPS for stage in group}
+        rows = json.loads((runner.PROJECT / 'tests/trip_contacts.json').read_text())
+        keys = set()
+        for row in rows:
+            key = tuple(row[field] for field in ('stage', 'trip', 'phase', 'obstacle'))
+            self.assertIn(row['stage'], registered)
+            self.assertTrue(all(key))
+            self.assertNotIn(key, keys)
+            self.assertGreaterEqual(row['depth_m'], 0)
+            keys.add(key)
 
     def test_every_stage_has_its_pages_walked(self):
         """Orientation has its own manual and tests (orientation_test); `complete` has no pages."""
@@ -128,6 +170,38 @@ class RunnerTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 runner.shard_of(names, available, bad)
 
+    def test_cold_shards_include_fixture_waits(self):
+        # Simulate the pool's two queues. Conservatively publish every save
+        # together at the end of the job that writes it.
+        available = runner.cases()
+        seconds = runner.case_seconds()
+        with tempfile.TemporaryDirectory() as empty:
+            for names, charged in runner.dealt(list(available), available, 24):
+                stages = list(dict.fromkeys(available[n].stage for n in names if available[n].stage))
+                pending = runner.StageFixtures(Path(empty), stages).jobs()
+                ordered = sorted(names, key=lambda n: -seconds.get(n, float('inf')))
+                pending.extend((n, available[n].stage, []) for n in ordered)
+                active = []
+                ready = {''}
+                now = work = 0.0
+                while pending or active:
+                    while len(active) < 4:
+                        job = next((j for j in pending if j[1] and j[1] in ready), None)
+                        if not job:
+                            job = next((j for j in pending if not j[1]), None)
+                        if not job:
+                            break
+                        pending.remove(job)
+                        name, stage, makes = job
+                        duration = seconds.get(name, 40 if stage or makes else 5)
+                        work += duration
+                        heapq.heappush(active, (now + duration, name, makes))
+                    self.assertTrue(active, pending)
+                    now, _, made = heapq.heappop(active)
+                    ready.update(made)
+                self.assertAlmostEqual(work, charged)
+                self.assertLessEqual(now, 13 * 60, names)
+
     def test_shards_keep_cases_of_one_staged_save_together(self):
         case = lambda stage='': runner.Case([], stage=stage)
         available = {'long': case(), 'late_a': case('right_leg_dock'), 'late_b': case('right_leg_dock')}
@@ -204,9 +278,10 @@ class RunnerTests(unittest.TestCase):
                 ('stage_fixtures_chest', 'chest_base', ['core_shell']),
                 ('stage_fixtures_core', 'core_shell', ['booster_bands']),
                 ('stage_fixtures_boosters', 'booster_bands', ['backpack']),
-                ('stage_fixtures_last', 'backpack', ['complete'])])
+                ('stage_fixtures_last', 'backpack', ['head_frame']),
+                ('stage_fixtures_head', 'head_frame', ['complete'])])
             (Path(folder) / 'backpack.json').write_text('{}')
-            self.assertEqual(fixtures.jobs(), [('stage_fixtures_last', '', ['complete'])])
+            self.assertEqual(fixtures.jobs(), [('stage_fixtures_last', '', ['head_frame']), ('stage_fixtures_head', 'head_frame', ['complete'])])
             (Path(folder) / 'backpack.json').unlink()
             fixtures = runner.StageFixtures(Path(folder), ['foot', 'right_leg_build', 'right_knee_axle'])
             for stage in ('foot', 'left_leg_dock', 'right_leg_build'):
@@ -244,6 +319,44 @@ class RunnerTests(unittest.TestCase):
                 results = runner.run_pool(['staged'], {'staged': staged}, Path(folder), 2, 5, None, fixtures)
             self.assertFalse(results[0]['passed'])
             self.assertTrue(results[1]['passed'])
+
+
+class JoinTests(unittest.TestCase):
+    def test_sources_only_need_no_ownership_probe(self):
+        from join_branch import ownership
+        self.assertEqual(ownership(["game/workshop/scripts/workshop.gd",
+                                    "game/workshop/assets/manual-chapters.json"]), set())
+
+    def test_identity_and_conflicting_additions(self):
+        from join_lists import join
+        path = "game/workshop/tools/look_places.json"
+        empty = '{"places":[]}'
+        first = '{"places":[{"id":"a"}]}'
+        second = '{"places":[{"id":"b"}]}'
+        self.assertEqual(json.loads(join(path, empty, first, first)), json.loads(first))
+        self.assertEqual(len(json.loads(join(path, empty, first, second))["places"]), 2)
+        with self.assertRaises(ValueError):
+            join(path, empty, first, '{"places":[{"id":"a","title":"changed"}]}')
+
+    def test_additions_to_one_group_and_one_mapping(self):
+        from join_lists import join_inventory, inventory
+        base = "ROUTINE = (\n    'a',\n)\nSTAGED = {\n}\n"
+        def add(k):
+            return base.replace("'a',", "'a', '"+k+"',").replace("}", "    '"+k+"': 'foot',\n}")
+        joined = inventory(join_inventory(base, add("b"), add("c")))
+        self.assertEqual(list(joined["ROUTINE"][1]), ["a", "b", "c"])
+        self.assertEqual(joined["STAGED"][1], {"b": "foot", "c": "foot"})
+        with self.assertRaises(ValueError):
+            join_inventory(add("b"), add("c"), add("d"))
+
+    def test_checklist_section_identity(self):
+        from join_lists import join
+        path = "design/game/robot-workshop-playtest-checklist.md"
+        base = "# Review\n"
+        first, second = "## Left\nA\n", "## Right\nB\n"
+        self.assertEqual(join(path, base, base+first, base+second), base+first+second)
+        with self.assertRaises(ValueError):
+            join(path, base, base+first, base+first+"C\n")
 
 
 if __name__ == '__main__':

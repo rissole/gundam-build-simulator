@@ -100,7 +100,9 @@ func stands_for(_point: Vector3) -> Array:
 ## Stop in the straps and finish the turn by hand in the reloaded workshop.
 func engage(label: String) -> bool:
 	if not await super(label):return false
-	if ride._lift_through() <= 1:return true
+	if load_id!="chest_foot" or not test_part("turn"):return true
+	expect(ride._lift_through()>1,"the foot turns in its straps")
+	if ride._lift_through()<=1:return false
 	if not await hold_key(KEY_SPACE,func():return ride.phase=="lift" and ride.weight>=.45,1500):
 		expect(false,"the load turns halfway");return false
 	var pose: Transform3D=ride.load_pose()
@@ -120,4 +122,5 @@ func engage(label: String) -> bool:
 		twin.scripted_controls[KEY_SPACE]=false
 		expect(hook.ride.phase=="fly" and hook.ride.load_pose().basis.y.dot(Vector3.UP)>.999,"held Space finishes the loaded turn upright")
 	twin.get_parent().free();DirAccess.remove_absolute(path)
-	return true
+	# A separate ride goes all the way to fastening. Direct runs do both.
+	return test_part("landing")

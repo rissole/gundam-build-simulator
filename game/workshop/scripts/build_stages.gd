@@ -15,8 +15,6 @@ const MOUNTS = ["chest_mount_1","chest_mount_2","chest_mount_3","chest_mount_4"]
 static var DATA: Dictionary = _read()
 ## Every stage name, in build order.
 static var ALL: Array = DATA.stages.map(func(s):return str(s.id))
-## Keep the unfinished top addressable by name until page 58 lands.
-static var PICKER: Array = ALL.filter(func(id):return id!="head_arms")
 ## The orientation room comes first; it leaves through the hangar's west wall.
 static var ORIENTATION_STAGES: Array = DATA.stages.filter(func(s):return s.group=="orientation").map(func(s):return str(s.id))
 ## The left foot is built before the robot structure's first stage.
@@ -84,7 +82,6 @@ static func stage_flag(user_args: Array) -> String:
 	return ""
 
 func stages() -> Array:
-	if game.get("include_head_arms")==false:return SEQUENCE.filter(func(id):return id!="head_arms")
 	return SEQUENCE
 
 ## Errors describing why the workshop is not at the start of stage.
@@ -242,6 +239,12 @@ func stage_errors(stage: String) -> Array[String]:
 			_location(errors,"chest_base","support:chest_lift_bed")
 			_need(errors,model.milestone("chest_base",BASE_BUILT[stage]),"Finish the chest's top frame.")
 			_need(errors,_equipment("chest_lift").manual_state().get("lowered",false),"Lower the chest lift.")
+
+		"chest_cup":
+			_need(errors,model.assemblies.chest_neck.parent=="chest_base","Fit the neck")
+			_location(errors,"chest_turn","support:turn_stand")
+			_need(errors,model.milestone("chest_turn","ready"),"Lock the shoulder joint")
+			_location(errors,"chest_cup","support:cup_rack")
 		"chest_turn":
 			_location(errors,"chest_hub_motor","station:prep4")
 			_need(errors,_equipment("hub_drive").manual_proves({"owner":"chest_hub_motor","turned":"power"}),"Run the shoulder motor")
@@ -345,8 +348,8 @@ func stage_errors(stage: String) -> Array[String]:
 		_need(errors,model.milestone("head_frame","frame"),"Build the head frame")
 	if stage in ["head_eye","head_arms","head_range","arm_finger","complete"]:
 		_need(errors,model.milestone("head_frame","signals"),"Fit the bridge keepers")
-	if stage in ["head_range","arm_finger","complete"] and game.get("include_head_arms")!=false:
-		_need(errors,model.milestone("head_frame","ready"),"Hang the hoop arms")
+	if stage in ["head_range","arm_finger","complete"]:
+		_need(errors,model.milestone("head_frame","ready"),"Fit the brow arms")
 	if stage in ["head_frame","head_signals","head_eye","head_arms","head_range","arm_finger","complete"]:
 		for uid in ["head_sensors","head_faceplate","head_mask","head_crown"]:
 			_need(errors,model.milestone("chest",uid+"_retained"),"Retain "+uid+".")
@@ -414,6 +417,7 @@ func complete(stage: String) -> String:
 
 		"chest_hub_motor":return _shoulder_motor()
 		"chest_turn":return _shoulder_joint()
+		"chest_cup":return _finish_cup()
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()
 		"core_door":return finish_door()
@@ -446,7 +450,7 @@ func complete(stage: String) -> String:
 		"head_frame":return _supply_stand(0,9)
 		"head_signals":return _supply_stand(9,22)
 		"head_eye":return _supply_eye()
-		"head_arms":return _supply_stand(22,33)
+		"head_arms":return _supply_stand(22,42)
 		"arm_finger":return _supply_head_build("arm_finger")
 		"head_range":return _supply_head_build("head_range")
 		"leg_engine":return _bench_engine()
@@ -1037,10 +1041,39 @@ func _shoulder_motor() -> String:
 	if not drive.manual_proves({"owner":id,"turned":"power"}):return "Run the shoulder motor"
 	return ""
 
+func close_cup() -> String:
+	var error: String = game.model.transfer_supported_assembly("chest_cup","cup_rack","cup_trestles")
+	if not error.is_empty():return error
+	_fill("chest_cup")
+	_equipment("cup_tools").work("chest_cup","tighten")
+	return ""
+
+func cup_saddle() -> String:
+	var error := close_cup()
+	if not error.is_empty():return error
+	for page in game.runtime.definition("chest_turn").manual.slice(17,23):
+		_fill("chest_turn",page.slots)
+	return "" if game.model.milestone("chest_turn","saddle_set") else "Fasten the saddle"
+
+func _finish_cup() -> String:
+	var error := cup_saddle()
+	if not error.is_empty():return error
+	var stand := _equipment("socket_fork")
+	_observe(stand,"cup_up")
+	stand.work("chest_turn","cup_up")
+	error = game.model.transfer_supported_assembly("chest_cup","cup_trestles","crane_rigging")
+	if not error.is_empty():return error
+	var result: Dictionary = game.model.install_supported("chest_turn","chest_cup","chest_cup","crane_rigging")
+	if not result.ok:return result.error
+	game.runtime.mount("chest_turn","chest_cup","chest_cup")
+	game.refresh_assembly_collision("chest_turn")
+	_fill("chest_turn",game.runtime.definition("chest_turn").manual[24].slots)
+	return "" if game.model.milestone("chest_turn","cup_set") else "Fasten the cup"
+
 func _shoulder_joint() -> String:
 	var id := "chest_turn"
 	var stand := _equipment("socket_fork")
-	for page in game.runtime.definition(id).manual:
+	for page in game.runtime.definition(id).manual.slice(0,17):
 		for row in page.objectives:
 			if row.op=="seat":
 				var error := _mount_cylinder("chest_hub_motor",id,"motor")

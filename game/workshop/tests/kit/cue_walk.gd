@@ -18,7 +18,6 @@ extends RefCounted
 ## evidence: nobody walks here and no press is made.
 const Staging=preload("res://scripts/supplied_progress.gd")
 const EYE:=1.62
-const CROUCH:=.7
 const RADII:=[1.2,1.7,.8,2.1]
 const BEARINGS:=12
 var game: Node
@@ -610,14 +609,15 @@ func _across(at: Dictionary, owner: String, sid: String, uid: String, state: Str
 	game.camera.global_transform=eye
 
 ## Stands the floor hoist where the part on its hook hangs in line with a connection. False when it can't.
-static func hang_beside(workshop: Node, owner: String, sid: String, uid: String) -> bool:
+static func hang_beside(workshop: Node, owner: String, sid: String, uid: String, direction := Vector3.ZERO) -> bool:
 	var hoist: Node3D=workshop.equipment.get_equipment("floor_hoist")
 	var home: Transform3D=hoist._home_in(owner,sid,uid);var way: Vector3=hoist._out_of(owner,sid)
 	var at: Vector3=home.origin+way.normalized()*minf(.15,way.length()/2);var level:=absf(way.normalized().y)<.5
 	# From where the hoist stands for it, which for some isn't the end of their way in.
 	var stood: Vector3=hoist._placed(owner,sid,home).stood*Vector3(1,0,1)
-	for turn in 16:
+	for turn in (16 if direction==Vector3.ZERO else 1):
 		var back:=stood.normalized() if level else Vector3.BACK.rotated(Vector3.UP,turn*TAU/16)
+		if direction!=Vector3.ZERO:back=direction
 		var yaw:=atan2(back.x,back.z);var foot: Vector3=at*Vector3(1,0,1)+back*float(hoist.data.reach)
 		hoist.apply({"version":1,"at":[foot.x,foot.z,yaw],"height":clampf(at.y+hoist._reach(uid),hoist.data.hook[0],hoist.data.hook[1]),"load":uid,"seated":false,
 			"turned":wrapf(home.basis.get_euler().y-yaw,-PI,PI),"laid":[{"uid":uid,"at":[at.x,at.y,at.z,home.basis.get_euler().y]}],"holds":[]})
@@ -674,7 +674,9 @@ func _green(at: Dictionary, _state: String, aimed: Callable, point: Vector3, nam
 	_t("stands",t)
 	var low: int=eyes.size()
 	# Crouched on the same floors, then on the mobile platform's deck.
-	eyes.append_array(eyes.map(func(eye):return eye-Vector3.UP*CROUCH))
+	eyes.append_array(eyes.map(func(eye):
+		var feet: Vector3=eye-Vector3.UP*EYE
+		return feet+Vector3.UP*guide.Controller.crouch_eye(game,feet)))
 	var lifted: int=eyes.size()
 	eyes.append_array(_decks(point))
 	var n:=-1

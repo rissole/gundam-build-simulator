@@ -28,7 +28,7 @@ STOCK = {("camera", page) for page in "foot table worm saddle lens leaves iris i
 STOCK.update(("range", page) for page in "foot hinge catch mast sender receiver aim prism house window join".split())
 with (ROOT/"design/head/parts/build.csv").open() as stream:
     for row in csv.DictReader(stream):
-        if int(row["step"]) <= 22 or 39 <= int(row["step"]) <= 49:
+        if int(row["step"]) <= 22 or 39 <= int(row["step"]) <= 58:
             STOCK.add((row["file"], row["page"]))
 from author_core_parts import godot, text, to_quaternion
 from glb_io import read, refinish, subset
@@ -75,7 +75,7 @@ def shared():
                  "boosters/pump", "boosters/chamber", "chest/rest/chest-rest", "boosters/rest/booster-rest"):
         doc = json.loads((GAME / f"assets/{name}.json").read_text())
         for key, row in doc["parts"].items():
-            if row["family"] not in LOCAL:
+            if row["family"] not in LOCAL and row["family"] not in ("N-16", "N-20"):
                 kinds.setdefault(row["family"], key)
     return kinds
 
@@ -267,6 +267,8 @@ def author():
                     item = dict(instance_id=uid, source_id=uid, part_id=number, kind=key)
                     if number in ("HD-501", "HD-502", "HD-747"):
                         item["location"] = "support:head_" + number[-3:]
+                    if number in ("HD-578-R", "HD-578-L"):
+                        item["location"] = "support:head_" + number[3:].lower().replace("-", "_")
                     stock["items"].append(item)
                 way = [flat(godot(q.turn(w))) for w in p.way[:-1]]
                 if way:
@@ -292,6 +294,12 @@ def author():
         if sub == "camera":
             page["unit"] = [unit]
         doc[section].append(page)
+    # Try the actual lid stud, leaving its stock item on the bowl page.
+    stud = "HD-208__HD_bowl_1_001"
+    if ("top", "beams") in STOCK and stud in rest["sources"]:
+        pin = stock["sources"][stud] = rest["sources"].pop(stud)
+        nodes[id(rest), pin["model"]].remove(pin["node"])
+        nodes[id(stock), pin["model"]].add(pin["node"])
     # Page 43 uses the left faceplate pin before the faceplate is built.
     # Export that exact mesh once. Its inventory slot still belongs to hangf.
     loan = "HD-303__HD_face_1_002"

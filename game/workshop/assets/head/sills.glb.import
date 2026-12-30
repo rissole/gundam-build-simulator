@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://buu8jewlgksed"
-path="res://.godot/imported/sills.glb-be20f7e67239abc57315192063ad4b9d.scn"
+uid="uid://ceorwxoclvgia"
+path="res://.godot/imported/sills.glb-8fe1146de52867b85be410ed0c269a05.scn"
 
 [deps]
 
-source_file="res://assets/head/rest/sills.glb"
-dest_files=["res://.godot/imported/sills.glb-be20f7e67239abc57315192063ad4b9d.scn"]
+source_file="res://assets/head/sills.glb"
+dest_files=["res://.godot/imported/sills.glb-8fe1146de52867b85be410ed0c269a05.scn"]
 
 [params]
 

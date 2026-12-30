@@ -674,6 +674,19 @@ def recommend(content: review_rules.Content, aid: str, index: int, stages: list[
         by = "crane" if "service_crane" in machines else "trolley" if title == "Leaning ribs" or title.endswith("column side") else "hoist"
         hand = "chest_spine_hand_input_test" if title.startswith("Spine") or "olumn" in title else "chest_ribs_hand_input_test"
         return ROUTINE + ("chest_forks_crane_input_test" if by == "crane" and "eader" not in title else f"chest_ribs_{by}_input_test") + f" {hand}"
+    if stage == "chest_cup":
+        if index == 5:return ROUTINE + "chest_cup_bolts_input_test"
+        if index == 6:return ROUTINE + "chest_cup_cable_input_test"
+        if index == 7:return ROUTINE + "chest_cup_lead_input_test"
+        if index == 8:return ROUTINE + "chest_cup_lid_input_test"
+        if index == 9:return ROUTINE + "chest_cup_saddle_input_test"
+        if index == 10:return ROUTINE + "chest_cup_marry_input_test"
+        if index == 11:return ROUTINE + "chest_cup_inside_input_test"
+        if index >= 4:
+            return ROUTINE + "chest_cup_box_input_test"
+        return ROUTINE + ("chest_cup_rim_input_test" if index == 0 else
+                          "chest_cup_petal_input_test chest_cup_side_1_input_test chest_cup_side_2_input_test chest_cup_side_3_input_test"
+                          if index == 1 else "chest_cup_crown_input_test")
     if stage == "chest_turn":
         tests = ("chest_turn_input_test", "chest_turn_drum_input_test chest_turn_drum_hoist_input_test", "chest_turn_race_input_test",
                  "chest_turn_stops_input_test", "chest_turn_planets_input_test", "chest_turn_tongue_input_test chest_turn_plate_hoist_input_test",

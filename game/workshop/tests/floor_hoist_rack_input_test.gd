@@ -109,13 +109,26 @@ func out_and_down() -> void:
 		var next: Transform3D=hoist._stands(FEET[1])
 		expect(hoist.waiting.has(FEET[1]) and absf(next.origin.y-.36)<.002 and (hoist._slung(FEET[1]).affine_inverse()*Vector3.ZERO).y<0,"the rack offers the next foot, by the eyes on its other face")
 
-## Unhooked, back from the foot, round, and off along the way it came to stand in.
+## With the foot on the floor, the usual 1.15 m stance would put the
+## operator's heels in C2. Take the bar a little closer for the first turn.
+func behind() -> Vector3:
+	if hoist.laid.has(FEET[0]) and hoist.global_position.x > -7.6:
+		return hoist.to_global(Vector3(0,0,1.0))
+	return super()
+
+## Start the turn before backing so the operator clears C2. Pull forward
+## again to leave room for the handles to swing past the stored chest.
 func away() -> void:
 	said.clear()
 	await pump(func():return hoist.height>hoist._stands(uid).origin.y+hoist._reach(uid)+.1)
+	await push(KEY_D,func():return absf(wrapf(hoist.global_rotation.y-home.basis.get_euler().y,-PI,PI))>.87)
 	var from: Vector3=hoist.global_position
 	await push(KEY_S,func():return hoist.global_position.distance_to(from)>.5)
+	expect(hoist.global_position.distance_to(from)>.5 and said.is_empty(),"backs along the aisle: "+str(said))
+	from=hoist.global_position
+	await push(KEY_W,func():return hoist.global_position.distance_to(from)>.30)
 	await push(KEY_D,func():return absf(wrapf(hoist.global_rotation.y-home.basis.get_euler().y,-PI,PI))>1.4)
+	expect(absf(wrapf(hoist.global_rotation.y-home.basis.get_euler().y,-PI,PI))>1.4 and said.is_empty(),"turned clear of the foot and C2: "+str(said))
 	from=hoist.global_position
 	await push(KEY_W,func():return hoist.global_position.distance_to(from)>1.5)
 	expect(hoist.global_position.distance_to(from)>1.45 and said.is_empty(),"turned, it drives off %.2f m from %s, nothing in its way %s"%[hoist.global_position.distance_to(from),from,said])

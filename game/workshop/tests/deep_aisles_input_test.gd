@@ -25,7 +25,12 @@ func run() -> void:
 	finish()
 
 ## The aisles this case walks; deep_aisles_longest_input_test has the longest part's.
-func walked() -> Array:return TRIPS.keys().filter(func(aisle):return TRIPS[aisle]!=LONGEST)
+func walked() -> Array:
+	var aisles:=TRIPS.keys().filter(func(aisle):return TRIPS[aisle]!=LONGEST)
+	var selected: Array=[]
+	for i in 3:
+		if test_part(["west","middle","east"][i]):selected.append_array(aisles.slice(i*2,i*2+2))
+	return selected
 
 func hall_checks(hall: Dictionary) -> void:
 	lights(hall)

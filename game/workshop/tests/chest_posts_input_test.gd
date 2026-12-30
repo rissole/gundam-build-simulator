@@ -8,7 +8,10 @@ var looked:=false
 var down_there: Vector3
 
 func named() -> String:return "CHEST_POSTS_INPUT"
-func mine() -> Array:return [1,2]
+func mine() -> Array:
+	if not test_part("second"):return [1]
+	if not test_part("first"):return [2]
+	return [1,2]
 
 func run() -> void:
 	if not await start("chest_covers"):finish_as(named());return
