@@ -12,10 +12,10 @@ func stack_section(index: int) -> void:
 	elif not await hung(build):
 		return
 	var page: Dictionary = pages()[index]
-	var cuts: Array = [[9],[9],[5],[5,8],[6,9],[4,8]][index]
+	var cuts: Array = [[9],[9],[5],[5,7,8],[6,9],[4,8,10]][index]
 	var start := 0
 	for i in cuts.size()+1:
-		var label := "first" if i==0 else "last" if i==cuts.size() else "middle"
+		var label := "first" if i==0 else "last" if i==cuts.size() else "middle" if i==1 else "late"
 		var end: int = cuts[i] if i<cuts.size() else page.objectives.size()
 		var rows: Array = page.objectives.slice(start,end)
 		if test_part(label):
