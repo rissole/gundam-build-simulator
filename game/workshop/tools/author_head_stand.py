@@ -1,0 +1,101 @@
+"""The first 22 Head A pages. Positions stay in the exported neck frame."""
+import csv
+from itertools import groupby
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[3]
+OWNER = "head_frame"
+DRIVE = "head_hoist"
+GOALS = {
+    "hub": "Lower the hub and baseplate. Bolt the plate, tip the hub and press in the cable ring.",
+    "set": "Lift and turn the baseplate. Lower the hub over the yellow key.",
+    "brace": "Swing both braces into the collars. Turn each turnbuckle four times.",
+    "stand": "Lower both sides onto the pins. Hold the mouse button and aim along each row of screws.",
+    "rotor": "Fit the rotor and spin the fan.",
+    "run": "Draw the cable up the left post and fit the clips.",
+}
+
+
+def build(stock):
+    with (ROOT/"design/head/parts/build.csv").open() as stream:
+        rows = list(csv.DictReader(stream))[:22]
+    kinds = {i["instance_id"]: i["kind"] for i in stock["items"]}
+    slots, commands, manual = {}, {}, []
+    supports = {"head_stand": dict(assemblies=[OWNER], assembly_ids=[OWNER])}
+    for index, (row, page) in enumerate(zip(rows, stock["order"][:22], strict=True)):
+        key, ids = page["page"], page["slots"]
+        assert row["page"] == key
+        objectives, context = [], list(slots)
+
+        def action(cmd, verb, grip, axis=None, load=None):
+            commands[cmd] = dict(label=verb, grip=grip, after=next(reversed(slots), ""), axis=axis or [0, 0, 0], load=load or "")
+            objectives.append(dict(op="operate", machine=DRIVE, command=cmd,
+                                   completed_by=dict(machine=DRIVE, owner="@self", turned=cmd)))
+            if load:
+                objectives[-1]["slots"] = [load]
+
+        def seat(uid, source=None):
+            kind = kinds[uid]
+            spec = dict(accepts=kind, pose_source=uid, requires=list(slots)[-1:], page=key)
+            if kind == "d-12030":
+                spec["target_offset"] = [0, .025, 0]
+            if kind in stock["parts"]:
+                spec["label"] = stock["parts"][kind]["title"]
+            if source:
+                supports[source] = dict(parts=[kind], item_ids=[uid])
+                spec.update(support_required=True, source_supports=[source])
+            if stock["sources"][uid]["kg"] < .5 or kind in ("hd-747","hd-501"):
+                spec["collision_shapes"] = []
+            slots[uid] = spec
+
+        if key == "set":
+            action("turn_base", "Turn the baseplate", "HD-502", [0, 1, 0])
+        if key == "stand":
+            for side in ("left", "right"):
+                action("lower_"+side, "Lower the "+side+" side", "HD-517-"+side[0].upper(), [0,-1,0])
+        if key == "fanon":
+            action("fan", "Push the fan", "HD-785", [0,0,-1])
+        if key == "mount":
+            action("shelf", "Lift the signal box", "HD-755", [0,1,0])
+        if key == "run":
+            action("draw", "Draw the head cable", "HD-747", [0,1,0])
+        for kind, group in groupby(ids, kinds.get):
+            pieces = list(group)
+            if kind in ("hd-501","hd-502","hd-747"):
+                uid = pieces[0]
+                label = {"hd-501":"Lower the hub","hd-502":"Lower the baseplate","hd-747":"Draw the cable"}[kind]
+                action("take_"+kind[-3:], label, stock["sources"][uid]["family"], [0,-1,0] if kind!="hd-747" else [0,1,0], uid)
+                seat(uid,"head_"+kind[-3:])
+                continue
+            if kind == "hd-503":
+                action("tip", "Tip the hub", "HD-502", [0,1,0])
+            runs = [pieces]
+            if kind=="hd-522":
+                runs = [pieces[:2],pieces[2:]]
+            for num, run in enumerate(runs):
+                if num:
+                    for side in ("left","right"):
+                        action("swing_"+side, "Swing the "+side+" brace", "HD-521", [0,0,-1])
+                        action("wind_"+side, "Turn the "+side+" turnbuckle", "HD-519")
+                for uid in run:
+                    seat(uid)
+                if len(run) >= 4:
+                    for uid in run:
+                        slots[uid]["sweep"] = run[0]
+                objectives.append(dict(op="fit", slots=run))
+        if key=="rotor":
+            action("spin", "Spin the fan", "HD-792")
+        if key=="lid":
+            action("lock", "Turn the lid knobs", "HD-782")
+        title = row["title"]
+        view = dict(title=title, sources=ids or context, context=context if ids else [], offsets={},
+                    direction=[.45,.55,1 if key in ("rotor","coils","fanon","mount") else -1], up=[0,1,0])
+        manual.append(dict(title=title, goal=GOALS.get(key,row["goal"]), slots=ids,
+                           view="components", objectives=objectives, diagram_views=[view]))
+        if index==8:
+            frame = list(slots)
+    definition = dict(title="Head frame", interaction="components", carry_class="equipment", work_locations=["support"],
+                      milestones=dict(frame=frame, ready=list(slots)), drive=DRIVE, strokes=commands,
+                      slots=slots, manual=manual)
+    parent = dict(id=OWNER, definition=OWNER, label="Head frame", location="support:head_stand", home=[-5.8,.75,4.25])
+    return dict(assemblies={OWNER:definition}, builds=[], supports=supports, parents=[parent], items=[], sources={})
