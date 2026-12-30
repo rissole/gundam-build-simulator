@@ -31,6 +31,7 @@ func setup(owner_mast: Node) -> void:
 func entry() -> Dictionary:
 	var e := super.entry()
 	e.allowed.append(bench.body)
+	if not held and supported(current()):e.verb = "Grip"
 	return e
 
 func seated(_r: Dictionary) -> Transform3D:return dock

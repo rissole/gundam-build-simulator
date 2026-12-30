@@ -12,7 +12,11 @@ func fit(resume: bool) -> bool:
 
 func position_for_fit() -> void:
 	var j = mast.job
-	if j.verb()=="Push":
+	if j.verb()=="Pull" and not j.held:
+		# The distant actuator rack is directly behind the lead here.
+		driver.stage_pose("lead",Vector3(20.22,.04,1.01))
+		await frames(4)
+	elif j.verb()=="Push":
 		driver.stage_pose("push",Vector3(22.06,.04,-.46))
 		await frames(4)
 	else:await super.position_for_fit()

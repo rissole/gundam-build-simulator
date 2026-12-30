@@ -180,6 +180,7 @@ func entry() -> Dictionary:
 		if not held:
 			e.node = h.node
 			e.input = "pickup"
+			e.verb = "Grip"
 	if verb()=="Wind":e.point = wheel.global_position
 	if transferring() and not held and rigging==FREE:e.verb = "Grip"
 	if on_glove():

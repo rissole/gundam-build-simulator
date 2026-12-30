@@ -18,7 +18,7 @@ func position_for_fit() -> void:
 	var p: Vector3 = mast.job.entry().point
 	var feet := Vector3(18.45,.04,p.z+.24)
 	if p.x>21:feet = Vector3(23.29+(-1.16 if p.x<23.29 else 1.16),.04,p.z+.13)
-	if p.z>.8 and p.x<22:feet = Vector3(p.x,.04,1.01)
+	if p.z>.8 and p.x<22.5:feet = Vector3(minf(p.x,21.94),.04,1.01)
 	driver.stage_pose("hand",feet)
 	await frames(4)
 
@@ -94,7 +94,12 @@ func hang_digit(j: Node) -> bool:
 	at.at[1] += 1.2
 	h.apply(at)
 	await frames(3)
+	driver.stage_pose("slide",Vector3(24.38,.04,4.12))
+	await frames(4)
 	if not await approach(mast,"fit","slide to fixture"):return false
+	expect(game.camera.is_position_in_frustum(j.saddle.global_position),"pads in view")
+	for piece in j.lift_frames:
+		expect(game.camera.is_position_in_frustum(piece.node.global_transform*piece.node.get_aabb().get_center()),"load in view")
 	driver.key(KEY_E)
 	await frames(2)
 	for k in 26:

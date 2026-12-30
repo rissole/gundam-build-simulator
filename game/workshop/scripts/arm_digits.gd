@@ -167,10 +167,10 @@ func build_holder() -> void:
 	post.rod(Vector3.ZERO,Vector3.UP,.033,"steel")
 	stem = post.commit(self,"SlideJack")
 	var lever := Shape.new()
-	lever.rod(Vector3.DOWN*.61,Vector3.ZERO,.018,"steel")
+	lever.rod(Vector3.DOWN*.97,Vector3.ZERO,.018,"steel")
 	lever.rod(Vector3.UP*-.07,Vector3.UP*.07,.03,"ochre")
-	lever.rod(Vector3.DOWN*.61,Vector3(-.22,-.61,-.51),.024,"slate")
-	lever.rod(Vector3(-.22,-.61,-.51),Vector3(-.22,-.735,-.51),.035,"slate")
+	lever.rod(Vector3.DOWN*.97,Vector3(-.22,-.97,-.51),.024,"slate")
+	lever.rod(Vector3(-.22,-.97,-.51),Vector3(-.22,-1.095,-.51),.035,"slate")
 	slide_handle = lever.commit(self,"SlideLever")
 	Hold.set_hold_handler(slide_handle,_seat_hold)
 	if thumb_load():
@@ -341,7 +341,7 @@ func pose_load() -> void:
 			bench._pose()
 	elif rigging==FREE:at = receive.translated(Vector3.BACK*bench.state.away)
 	for piece in lift_frames:piece.node.global_transform = at*piece.pose
-	slide_handle.global_position = Vector3(24.29,1.1,.44+bench.state.away)
+	slide_handle.global_position = Vector3(24.29,1.46,.44+bench.state.away)
 	slide_handle.rotation.y = -.14*seat
 	var out: bool = bench.state.away>1.9 and rigging!=FREE
 	for part in [saddle,rail,stem,slide_handle]:part.visible = out

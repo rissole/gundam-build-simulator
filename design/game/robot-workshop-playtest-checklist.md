@@ -7265,3 +7265,4 @@ New refusals “Pull the bench” and “Back the hoist away”. “Seat” → 
 ### AL17 · East aisle clearance
 
 - The four fingers struck the distribution board at east station 3.0. The westward drive trial stopped against the engine stand. A straight line past the lamp needs the 695 mm half-load centred west of 24.745 m, with room still needed for steering. At the stand the 900 mm base and 520 mm player need a centre east of 25.03 m to walk past on the bench side. The opposite passage narrows again between the uprights and the board. Keep the receiving mark. Board and lamp moved one bay to station 12.0. The fire point stays at 4.6. All hoist trips now test the wall services.
+- Fixed controls on the front post, thumb shoes, lifting head and bridge change Carry → Grip. Palm stock already held in bench shoes changes Hook → Grip. The floor hoist strap keeps Hook on.
