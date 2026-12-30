@@ -125,21 +125,27 @@ func _head(s: Dictionary, held: String) -> void:
 		parts[key].set_blend_shape_value(0,draw)
 
 # Once the palm shoes are parked, slide the left column out on the
-# sill and header before the first trip. Keep it there for every return.
+# sill and header. Retract past the fingertips to reopen the east walk.
 const OUTSET := .43
 var outrigger: MeshInstance3D
 var ways: MeshInstance3D
 var fixed_frame: ArrayMesh
 var original: ArrayMesh
 
-func clear_fingers(out: bool) -> void:
+func clear_fingers(out: bool, away: float) -> float:
+	var slide := OUTSET*(1-smoothstep(1.35,1.95,away)) if out else 0.0
 	if out and not outrigger:_split_column()
-	if not outrigger or outrigger.visible==out:return
-	parts.Bench.mesh = fixed_frame if out else original
-	outrigger.visible = out
-	ways.visible = out
+	if not outrigger:return slide
+	if outrigger.visible!=out:
+		parts.Bench.mesh = fixed_frame if out else original
+		outrigger.visible = out
+	if outrigger.position.x== -slide:return slide
+	outrigger.position.x = -slide
+	ways.visible = slide>0
+	if slide>0:ways.scale.x = slide/OUTSET
 	for key in ["Arm_L","Chain_L"]:
-		parts[key].position.x = rest[key].x-(OUTSET if out else 0.0)
+		parts[key].position.x = rest[key].x-slide
+	return slide
 
 func _split_column() -> void:
 	# The casting is one imported node. Separate the front left post and
@@ -174,11 +180,12 @@ func _split_column() -> void:
 	outrigger.name = "LeftColumn"
 	outrigger.mesh = _section(arrays,post)
 	parts.Bench.add_child(outrigger)
-	outrigger.position.x = -OUTSET
 	var slides := preload("res://scripts/rig_kit_shape.gd").new()
 	for y in [.325,2.67]:
-		slides.box(Transform3D(Basis.IDENTITY,Vector3(-.845-OUTSET*.5,y,-3.03)),Vector3(OUTSET,.08,.1),"slate")
+		slides.box(Transform3D(Basis.IDENTITY,Vector3(-OUTSET*.5,y,-3.03)),Vector3(OUTSET,.08,.1),"slate")
 	ways = slides.commit(parts.Bench,"ColumnSlides")
+	ways.position.x = -.845
+	ways.hide()
 
 func _section(arrays: Array, indices: PackedInt32Array) -> ArrayMesh:
 	var mesh := ArrayMesh.new()

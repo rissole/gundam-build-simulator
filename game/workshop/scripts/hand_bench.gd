@@ -100,8 +100,9 @@ func _at(away: float) -> Transform3D:
 
 func _pose() -> void:
 	var digits: bool = mast.job!=null and mast.job.book() in ["arm_fingers","arm_grip"]
-	model.clear_fingers(digits)
-	column_guard.disabled = not digits
+	var slide := model.clear_fingers(digits,state.away)
+	column_guard.disabled = slide==0
+	column_guard.position.z = -.80-slide
 	model.pose(state,held)
 	if mast.job!=null and mast.job.book()=="arm_fingers" and mast.job.pushes.size()==4:
 		model.select_length(mast.job.step>=mast.job.pushes[2],state.turn==0)
@@ -110,7 +111,7 @@ func _pose() -> void:
 	for i in track_guards.size():
 		track_guards[i].position = Vector3(5.02-MID-state.bridge,1.91,-.9475 if i==0 else .9475)
 	for side in side_guards:
-		side_guards[side].position = Vector3(3.45-MID,state[side]-.067,.913 if side=="R" else -.913-(Model.OUTSET if digits else 0.0))
+		side_guards[side].position = Vector3(3.45-MID,state[side]-.067,.913 if side=="R" else -.913-slide)
 	body.force_update_transform()
 
 func capture() -> Dictionary:
@@ -303,7 +304,7 @@ func _push(delta: float) -> void:
 		_stand(to)
 		game.player.global_position = _feet
 		_place_player()
-		model.pose(state,held)
+		_pose()
 		if next in STOPS.away:
 			game.desktop_input.release_control()
 			return
