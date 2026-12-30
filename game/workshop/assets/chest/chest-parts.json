@@ -3761,7 +3761,7 @@
 "CH-862-L__001":{"family":"CH-862-L","model":"chest_intake","node":"CH-862-L__001","position":[-1.5019,13.7665,-1.8943],"quaternion":[0.0,0.0,0.0,1.0],"sub":"intake"},
 "H-06060__CH009":{"family":"H-06060","model":"hardware","node":"H-06060","position":[-1.530318,13.785646,-1.877338],"quaternion":[0.0769472,0.0668985,0.7507314,0.6526914],"sub":"intake"},
 "H-06060__CH010":{"family":"H-06060","model":"hardware","node":"H-06060","position":[-1.535019,13.784471,-1.900843],"quaternion":[0.0769472,0.0668985,0.7507314,0.6526914],"sub":"intake"},
-"CH-863__002":{"family":"CH-863","model":"chest_sealed_b","node":"CH-863__001","position":[-1.555323,13.730195,-1.879666],"quaternion":[0.0,0.9805884,-0.0386005,-0.1923023],"sub":"intake"},
+"CH-863__002":{"family":"CH-863","model":"chest_sealed_b","node":"CH-863__001","position":[-1.553519,13.730427,-1.882573],"quaternion":[0.0,0.2008912,0.1390371,0.9696966],"sub":"intake"},
 "H-06050__CH011":{"family":"H-06050","model":"hardware","node":"H-06050","position":[-1.575032,13.720184,-1.888095],"quaternion":[0.0769472,0.0668985,0.7507314,0.6526914],"sub":"intake"},
 "H-06050__CH012":{"family":"H-06050","model":"hardware","node":"H-06050","position":[-1.575299,13.750885,-1.868135],"quaternion":[0.0769472,0.0668985,0.7507314,0.6526914],"sub":"intake"},
 "CH-857__008":{"family":"CH-857","model":"chest_intake","node":"CH-857__004","position":[-1.541522,13.702331,-1.844098],"quaternion":[0.0,0.2006054,0.1391037,0.9697739],"sub":"intake"},

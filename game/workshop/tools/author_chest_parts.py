@@ -211,6 +211,17 @@ class Seats:
         A, at = mul(D, mesh.A), [a + b for a, b in zip(act(D, mesh.at), shift)]
         if f[0] * f[1] * f[2] < 0 and number in BENT:
             assert mesh.node.endswith("__001"), mesh.node; mesh = copy.copy(mesh); mesh.node = f"{number}__mirrored"; A = mul(A, [[-1, 0, 0], [0, 1, 0], [0, 0, 1]])
+        elif number == "CH-863":
+            # Turn the motor over across the mounting face. Matching the
+            # casing outline instead swaps its diagonally opposed bores.
+            # The plane through the shaft normal to the through-bolts
+            # preserves both the shaft centre and each bolt axis.
+            assert mesh.A == IDENTITY
+            axis = godot(q.piece.cut[0].rod[1])
+            shaft = godot(q.piece.add[1].rod[0])
+            delta = sum((a-b)*n for a,b,n in zip(mesh.at, shaft, axis))
+            at = [a-2*delta*b for a,b in zip(at, act(A, axis))]
+            A = mul(A, [[float(i == j)-2*x*y for j,y in enumerate(axis)] for i,x in enumerate(axis)])
         elif f[0] * f[1] * f[2] < 0:
             if (number, mesh.mirrored) not in IMAGES: IMAGES[number, mesh.mirrored] = own_image(mesh, q)
             S, c, _ = IMAGES[number, mesh.mirrored]

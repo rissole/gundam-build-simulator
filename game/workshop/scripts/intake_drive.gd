@@ -61,9 +61,11 @@ func _pose(id: String, sid: String, index: int) -> Transform3D:
 		if family in ["CH-864-R","CH-864-L","CH-879-L","P-02016"]:
 			var arm := Vector3(-.195881*s,.048970,.979404)*.08
 			return pose.translated(turn*arm-arm)
+	# The mesh, paper and wire ride the drawer along the inclined runs.
+	if trial.motion=="drawer" and family in ["CH-873-R","CH-873-L","CH-879-G","CH-879-H","CH-879-J"]:
+		return pose.translated(Vector3(.138739*s,.939815,0)*(1-stroke))
 	if sid!=trial.target:return pose
 	match trial.motion:
-		"drawer":pose.origin.y += .32*(1-stroke)
 		"slide":pose.origin.x += .035*s*(1-stroke)
 		"press","tap":pose.origin.z += .018*(1-stroke)
 		"guard":
