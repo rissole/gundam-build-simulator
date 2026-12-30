@@ -133,7 +133,7 @@ func stock(r: Dictionary) -> Transform3D:
 		1:return t.translated_local(Vector3.UP*3.50)
 		3:return t.translated_local(Vector3.UP*3.31)
 		14,15:return t.translated_local(Vector3(0,3.35,-1.12))
-	var p := Vector3(19.12+.08*(r.slot%4),1.36,-1.48-.11*floori(r.slot/4.0))
+	var p := Vector3(19.12+.115*(r.slot%4),1.36,-1.48-.11*floori(r.slot/4.0))
 	if r.page=="lines.4":p.y += .23
 	return Transform3D(Basis.IDENTITY,p-r.at)
 
@@ -160,19 +160,24 @@ func jack_pose() -> void:
 func progress(n: int) -> float:return stroke if step==n else float(step>n)
 func supported(r: Dictionary) -> bool:return r.order in [1,3,14,15]
 
+func available(r: Dictionary) -> bool:return supported(r)
+func landing(r: Dictionary) -> Transform3D:return seated(r)
+func label() -> String:return "Valve leads" if current().page=="lines.4" else current().name
+
 func refresh() -> void:
 	for item in guide.lit:item.material_overlay = null
 	guide.lit.clear()
 	guide.active = null
 	guide.operating = false
 	guide.goal.clear()
+	guide.Target.show_ready(guide.goal.material,false)
 	guide.arrows.clear()
 	guide.cue = "done" if step==ops.size() else ops[step].cue
 	if mast.game.manual_progress!=null:mast.game.manual_progress.mark_dirty()
 	cart.locked = not driving()
 	cart.away = step>=RETURN
 	for r in rows:
-		r.mesh.visible = r.order<=step or supported(r)
+		r.mesh.visible = r.order<=step or available(r)
 		r.mesh.global_transform = seated(r) if r.order<step else stock(r)
 	jack_pose()
 	if step==ops.size():return
@@ -190,7 +195,7 @@ func refresh() -> void:
 	for i in ops[step].members:
 		var r: Dictionary = rows[i]
 		if not held:guide._colour(r.mesh)
-		copies.append({"node":r.mesh,"pose":seated(r)})
+		copies.append({"node":r.mesh,"pose":landing(r)})
 	if held:
 		guide.goal.show_parts(copies,book()+str(step))
 		Hold.set_hold_handler(guide.goal,_hold)
@@ -249,11 +254,11 @@ func controls() -> Array[Dictionary]:
 
 func entry() -> Dictionary:
 	var r := current()
-	var p: Vector3 = (seated(r) if held else stock(r))*r.at
+	var p: Vector3 = (landing(r) if held else stock(r))*r.at
 	var extra := {"point":p,"verb":ops[step].verb if held else ("Hook" if supported(r) else "Take"),
 		"outline":true,"allowed":[mast.build.rack,guide.shelf,cart.body,cart.load_body],"allow_body_hit":true}
 	if held:extra.merge({"input":"spin","drag_target":self})
-	return mast.control_entry(guide.goal if held else r.mesh,"fit",r.name,.075,extra)
+	return mast.control_entry(guide.goal if held else r.mesh,"fit",label(),.075,extra)
 
 func point(marker: Node) -> void:
 	if step==ops.size():return

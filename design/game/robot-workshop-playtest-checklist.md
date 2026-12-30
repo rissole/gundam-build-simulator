@@ -6643,3 +6643,11 @@ Jack → Raise, both torque goals and Arm bolts change Torque → Tighten, and
 Isolation contacts changes Crimp → Use the crimper. Cart inserts changes Key →
 Lock, both pipe pages change Grease → Fit the greased seals, Two dry leads
 changes Draw → Pull, and Trunk sockets changes Bond → Apply adhesive and seat.
+
+### RVE1 · Elbow and Forearm frame
+
+Elbow STEP 6 OF 8 · Isolation contacts. “Inner valve lead” → “Valve leads”
+for the carried pair and pickup. “Use the crimper to seat each contact pair.”
+→ “Crimp each pair of valve leads.” Same load commands as AL4 above.
+Tray order applies to seats, rails, pipes and sockets. The through-metal cue
+remains for the high collar and collet. No stool change.
