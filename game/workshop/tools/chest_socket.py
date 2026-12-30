@@ -8,9 +8,10 @@ GOALS = {
     "snap": "Snap the spring ring into the rim groove.",
     "liners": "Turn the cup mouth up. Press in the crown button and lay in the four liners.",
     "ports": "Screw in the holder, nipple and sensor. Turn the lock nut.",
+    "pump": "Pump grease to the open port.",
 }
 FIRST = {"liners": "mouth_up"}
-LAST = {"ports": "lock_sensor", }
+LAST = {"pump": "prime", "ports": "lock_sensor", }
 
 
 def on_stand(chest, joint, steps):
@@ -56,8 +57,10 @@ def on_stand(chest, joint, steps):
             before = lot
         if name in LAST:
             operate(LAST[name])
+        if name == "pump":
+            mechanism["nipple"] = next(uid for uid in context if uid.startswith("G-01__"))
         title = page["title"]
-        diagram = dict(title=title, sources=pieces or before, context=context[:], offsets={},
+        diagram = dict(title=title, sources=pieces or [mechanism["nipple"]], context=[uid for uid in context if pieces or uid != mechanism["nipple"]], offsets={},
                        direction=[.55,-1,.28], up=[0,0,-1], context_padding=.05)
         chapter.append([chest_turn.ID, len(joint["manual"])])
         joint["manual"].append(dict(title=title, goal=GOALS[name], slots=pieces, view="components",

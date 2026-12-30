@@ -14,10 +14,10 @@ const LABELS = {"clamp":"Close the fork clamps","inner":"Tighten the inner race"
 	"spin":"Spin the turning plate","stops":"Swing between the stops","carrier_up":"Turn the carrier side up",
 	"walk":"Turn the carrier","secure":"Bolt the tongue head to the stand","hub_up":"Turn the arm side up",
 	"push":"Push the turning plate","swing":"Hold the release and swing","cup_up":"Turn the saddle to the side",
-	"mouth_up":"Turn the cup mouth up","lock_sensor":"Turn the lock nut"}
+	"mouth_up":"Turn the cup mouth up","lock_sensor":"Turn the lock nut","prime":"Pump grease"}
 const PART = {"lock_sensor":"N-10","inner":"CH-807","feed":"CH-808","pump":"G-01","bolts":"CH-827-R","spin":"CH-827-R","stops":"CH-827-R",
 	"walk":"CH-818","push":"CH-827-R","swing":"CH-497"}
-const VERB = {"clamp":"Clamp","inner":"Tighten","feed":"Feed","pump":"Pump","bolts":"Tighten","spin":"Spin","stops":"Swing",
+const VERB = {"prime":"Pump","clamp":"Clamp","inner":"Tighten","feed":"Feed","pump":"Pump","bolts":"Tighten","spin":"Spin","stops":"Swing",
 	"walk":"Turn","secure":"Bolt","push":"Push","swing":"Press"}
 # A momentary brake test when the motor receives power. The pin stays in.
 const LEAD := "CH-829__001"
@@ -36,6 +36,8 @@ var fixed: StaticBody3D
 var moving_solids := {}
 var jaws: Array[MeshInstance3D] = []
 var body: Node3D
+var film: MeshInstance3D
+var fill := -1.0
 
 
 func setup(workshop: Node) -> void:
@@ -133,6 +135,7 @@ func _show() -> void:
 	for part in moving_solids:
 		moving_solids[part].transform = fixed.global_transform.affine_inverse()*part.global_transform
 	body.global_transform = Transform3D(pivot*UP,CENTER)
+	_grease(1.0 if _done("prime") else (stroke if _next()=="prime" else 0.0))
 	for mesh in body.get_children():
 		var sid := str(mesh.get_meta("slot_id",""))
 		if mesh is MeshInstance3D and sid in recipe.moving:mesh.transform = _pose(sid)
@@ -190,13 +193,14 @@ func controls() -> Array[Dictionary]:
 		var owner := MOTOR if key=="swing" else ID
 		for mesh in game.runtime.node(owner).get_children():
 			var sid := str(mesh.get_meta("slot_id",""))
-			if mesh is MeshInstance3D and sid.get_slice("__",0)==PART[key]:
+			if not mesh is MeshInstance3D:continue
+			if sid==recipe.nipple if key=="prime" else sid.get_slice("__",0)==PART[key]:
 				node = mesh
 				title = game.runtime.definition(owner).slots[sid].label
 				break
 		if node==null:return result
 		point = node.global_transform*node.mesh.get_aabb().get_center()
-		if key not in ["swing","pump","lock_sensor"]:point += body.global_basis.y*(.295 if key=="walk" else .205)
+		if key not in ["swing","pump","lock_sensor","prime"]:point += body.global_basis.y*(.295 if key=="walk" else .205)
 	result.append(control_entry(node,key,title,.07,{"input":"drag","drag_verb":VERB.get(key,"Circle"),"on_work":true,
 		"on_build":ID,"outline":true,"point":point,"allowed":[body,fixed,game.runtime.node(MOTOR)]}))
 	return result
@@ -242,6 +246,8 @@ func drag(action: String, motion: Vector2, reset := false) -> void:
 	if action in WHEEL:
 		stroke = clampf(stroke+RigControls.circle_travel(gesture,motion)/(TAU*(1.75 if action=="cup_up" else 3.0)),0,1)
 		if is_equal_approx(stroke,1.0):stroke = 1.0
+	elif action=="prime":
+		stroke = minf(1.0,stroke+absf(motion.y)/240.0)
 	elif action=="lock_sensor":
 		stroke = clampf(stroke+RigControls.circle_travel(gesture,motion)/TAU,0,1)
 	elif action in ["swing","stops"]:
@@ -307,3 +313,45 @@ func apply(data: Dictionary) -> void:
 	made = int(data.made)
 	stroke = data.stroke
 	_show()
+
+# Four 8 mm gaps on the 345 mm spherical seat. Stop at the tab ring.
+# The open bleed port is .434 m from the centre of the ball.
+func _grease(progress: float) -> void:
+	if fill==progress:return
+	fill = progress
+	if film==null:
+		if fill==0:return
+		film = MeshInstance3D.new()
+		var oil := StandardMaterial3D.new()
+		oil.albedo_color = Color("db9227")
+		oil.roughness = .13
+		oil.cull_mode = BaseMaterial3D.CULL_DISABLED
+		film.material_override = oil
+		add_child(film)
+	film.visible = fill>0
+	if not film.visible:return
+	var centre := Vector3(.7625,0,0)
+	film.global_transform = body.global_transform*Transform3D(Basis(Vector3.BACK,deg_to_rad(15)),centre)
+	var mesh := ImmediateMesh.new()
+	film.mesh = mesh
+	for i in 4:
+		var radial := Vector3.RIGHT.rotated(Vector3.UP,i*PI/2)
+		var across := radial.cross(Vector3.UP)*.0038
+		mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+		for j in 25:
+			var angle := lerpf(.22,1.54,minf(1,progress/.93)*j/24)
+			var point := .344*(Vector3.UP*cos(angle)+radial*sin(angle))
+			mesh.surface_set_normal(-point.normalized())
+			mesh.surface_add_vertex(point-across)
+			mesh.surface_add_vertex(point+across)
+		mesh.surface_end()
+	if progress>.93:
+		var bead := SphereMesh.new()
+		bead.radius = .007*(progress-.93)/.07
+		bead.height = 2*bead.radius
+		var drop := Vector3(.403,.172,0)
+		mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+		for v in bead.get_faces():
+			mesh.surface_set_normal(v.normalized())
+			mesh.surface_add_vertex(drop+v)
+		mesh.surface_end()
