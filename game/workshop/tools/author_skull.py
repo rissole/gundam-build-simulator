@@ -116,7 +116,9 @@ def dress(page, ids, stock, homes, seat, action, slots, commands, objectives):
 
     elif page == "skull_brow":
         offer(ids[0], "Slide the brow", [0, 0, -.24])
-        commands[slots[ids[0]]["stroke"]].update(pick=[.34, 1.475, -.968], release=ids[3])
+        commands[slots[ids[0]]["stroke"]].update(
+            # At 340 mm from centre, midway through the 14 mm folded sheet.
+            pick=[.34, 1.456, -.859], release=ids[3])
         fasten(ids[2:])
         fasten(ids[1:2])
     assert sorted(order) == sorted(ids)

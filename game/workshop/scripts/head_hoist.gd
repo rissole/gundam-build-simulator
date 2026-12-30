@@ -32,6 +32,7 @@ const STUD := "HD-208__HD_bowl_1_001"
 var stud: MeshInstance3D
 var lifting_link: Node3D
 var shell_clamp: Node3D
+var brow_clamp: Node3D
 var corner_driver: MeshInstance3D
 var supply_shelf: Node3D
 var shelf_load: MeshInstance3D
@@ -280,6 +281,19 @@ func _build_bench() -> void:
 		game.primitives.box(shell_clamp,Vector3(.102,-.05,z),Vector3(.018,.205,.018),jaw)
 		game.primitives.box(shell_clamp,Vector3(0,-.14,z),Vector3(.22,.024,.018),jaw)
 		game.primitives.box(shell_clamp,Vector3(0,-.171,z),Vector3(.032,.05,.026),jaw)
+	# HD-221 folds back towards the crown. Follow its two parallel faces
+	# (0.08 x + 0.30 y - z constant) and bridge the jaws above the lip.
+	brow_clamp = Node3D.new()
+	bench.add_child(brow_clamp)
+	var normal := Vector3(.08,.30,-1).normalized()
+	var along := Vector3(1,0,.08).normalized()
+	brow_clamp.basis = Basis(along,along.cross(normal),-normal)
+	var red := Core.Finish.material("K.Red")
+	var half := .007/Vector3(.08,.30,-1).length()
+	for side in [-1,1]:
+		game.primitives.box(brow_clamp,Vector3(0,.015,side*(half+.006)),Vector3(.068,.054,.012),red)
+	game.primitives.box(brow_clamp,Vector3(0,.048,0),Vector3(.068,.012,.04),jaw)
+	game.primitives.box(brow_clamp,Vector3(0,.101,0),Vector3(.018,.102,.018),jaw)
 	trolley = _piece("Carriage")
 	clamp = _piece("Yoke")
 	pickup = _piece("Pickup")
@@ -408,6 +422,7 @@ func _rig() -> void:
 		spreader.rotation.y = atan2(.135,.85)*(1 if left else -1)
 	# Keep the hook outboard of the next hoop until the second fixing holds.
 	shell_clamp.visible = false
+	brow_clamp.visible = false
 	for key in strokes:
 		var job: Dictionary = strokes[key]
 		if not job.has("pick") or (key!=cmd and not made.has(key)):continue
@@ -415,6 +430,11 @@ func _rig() -> void:
 			if made.has(job.lock):continue
 		elif not game.model.assemblies[ID].slots[job.release].is_empty():continue
 		var pick := AssemblyRuntime.vec(job.pick)+pose(job.load).origin-Core.seat(job.load).origin
+		if key=="shell_221":
+			brow_clamp.visible = true
+			brow_clamp.position = pick
+			point = brow_clamp.transform*(Vector3.UP*.145)
+			break
 		shell_clamp.visible = true
 		shell_clamp.position = pick+Vector3.UP*.17
 		shell_clamp.rotation.y = 0 if pick.x>0 else PI
