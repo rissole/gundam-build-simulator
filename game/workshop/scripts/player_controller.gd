@@ -131,15 +131,20 @@ static func room_to_stand(workshop: Node) -> bool:
 	var at = Transform3D(workshop.player.global_basis,workshop.player.global_position+Vector3.UP*0.87)
 	return Sweep.overlap(workshop.get_world_3d().direct_space_state,shape,at,workshop.WORLD_MASK,excluded,0.001).is_empty()
 
-## On the floor beside the mounted bowl, lean down to look under its
-## 817 mm lip. Keep the normal capsule so nobody can crawl into the rig.
+## A page may lower the eye near a mounted opening while its slots
+## still need work. Only the view moves, never the collision capsule.
 static func crouch_eye(workshop: Node, feet: Vector3) -> float:
-	if feet.y>.15 or workshop.get("model")==null:return CROUCHED_EYE
-	var cup: Dictionary = workshop.model.assemblies.get("chest_cup",{})
-	if cup.get("parent","")!="chest_turn":return CROUCHED_EYE
-	var mouth: Vector3 = workshop.runtime.node("chest_cup").global_position
-	var distance := Vector2(mouth.x-feet.x,mouth.z-feet.z).length()
-	return lerpf(.45,CROUCHED_EYE,smoothstep(1.05,1.55,distance))
+	if feet.y>.15 or workshop.get("manual_progress")==null:return CROUCHED_EYE
+	var tracked: Dictionary = workshop.manual_progress.tracked()
+	var page: Dictionary = tracked.get("definition",{})
+	var view: Dictionary = page.get("look_under",{})
+	if view.is_empty():return CROUCHED_EYE
+	var slots: Dictionary = workshop.model.assemblies[tracked.owner].slots
+	var anchor: String = slots[view.point]
+	if anchor.is_empty() or not page.slots.any(func(sid):return slots[sid].is_empty()):return CROUCHED_EYE
+	var point: Vector3 = workshop.runtime.node(anchor).global_position
+	var distance := Vector2(point.x-feet.x,point.z-feet.z).length()
+	return lerpf(view.eye,CROUCHED_EYE,smoothstep(view.full,view.reach,distance))
 
 func update_crouch(wants_crouch: bool, delta: float) -> void:
 	if game.crouched and not wants_crouch:wants_crouch = not room_to_stand(game)

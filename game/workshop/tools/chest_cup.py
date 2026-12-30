@@ -188,7 +188,8 @@ def on_stand(chest, joint, steps, trip):
         if name == "inside":
             joint["milestones"]["cup_set"] = [ID] + pieces
             rows.append(trip(MARRY)[-1])
-            flight = dict(machine_scope={"service_crane":{"task":MARRY}},
+            flight = dict(look_under=dict(point=ID, eye=.45, reach=1.55, full=1.05),
+                          machine_scope={"service_crane":{"task":MARRY}},
                           completed_by={"all":[dict(machine="service_crane",task=MARRY,phase="released"),
                                                *[dict(owner=chest_turn.ID,slot=uid) for uid in pieces]]})
             diagram.update(direction=[.65,-1,.22], context=joint["manual"][-1]["diagram_views"][0]["sources"])
