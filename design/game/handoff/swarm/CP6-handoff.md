@@ -1,6 +1,6 @@
 # CP6: the chest after its base
 
-Slices 1 to 3 are in main (merges 51 and 55). Slices 4 and 5 are on `swarm/CP6`, merged with main's batches 57 to 59. Slice 6 is on the local branch `swarm/CP6-s6`. Goes on from [CP1](CP1-handoff.md) (how the base's pages are written) and [CM1](CM1-handoff.md) (how a kind gets its shelf).
+Slices 1 to 5 are in main (merges 51, 55 and 60). Slice 6 is on `swarm/CP6-s6`, slice 7a ("Neck walls") on the local branch `swarm/CP6-s7`. Goes on from [CP1](CP1-handoff.md) (how the base's pages are written) and [CM1](CM1-handoff.md) (how a kind gets its shelf).
 
 ## The pages up to the end of the skeleton
 484 pieces. All of them are stocked, on shelves or racks, already: no shelf is missing. H hand, T parts trolley, F floor hoist, C crane. A number is pieces.
@@ -177,5 +177,12 @@ What cost time in slice 2: the manual asks every machine for its `manual_state()
 - **Place Q is free only after the legs:** both legs' knee forks and upper-leg beams wait there for the crane, so the trestles say "Finish the legs first" until
   those four are fitted.
 - `scripts/chest_trestles.gd` keeps each build in its place and answers the crane; the floor hoist gets their bodies from its `hardware`.
+- **A turned part that can't be taken hold of from here** leads the player instead of glowing (`_come_to` in `manual_control_guidance.gd`, for every control that is a
+  place on the work): off the crane's platform onto the floor it is turned from, round to where it shows, or, where crouching is enough, marked from below.
+- **The crane's coarse shapes are only a first look:** what they touch and the real solids don't is no obstacle (`_sweep` in `service_crane.gd`). The nest is a cage
+  over the cross webs' lugs and could not land before that. Case: a ring over a post, in `equipment_motion_test`.
 - **Wound from below:** `rise` below zero. `thread_wind.gd` then turns the other way, and takes hold wherever round the nut the player sees it.
 - `_pass_base_over` still ends the newest chest stage, now this one. The neck stays on its trestles after it.
+- **The order after this slice changed in the design** (`neck.md`, coordinator's yes): the neck's foot goes onto the chest first, the finished neck comes down over
+  its lugs last, held by the crane until all four pins are in. Hung on the neck from below, the foot's lugs would have to pass the plate.
+- Tests: `chest_neck_crane_`, `chest_neck_carrier_`, `chest_neck_hoist_`, `chest_neck_hand_`, `chest_neck_trolley_`, `chest_ring_nut_input_test`, `cue_chest_neck_1` and `_2`.
