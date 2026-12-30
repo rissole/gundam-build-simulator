@@ -87,6 +87,26 @@
    "eye": [21.82, 1.63, -3.4], "look": [23.29, 3.38, -4.78], "fov": 49
   },
   {
+   "id": "elbow-plate", "title": "Plate bolted under the ring", "stage": "arm_elbow",
+   "job": {"step": 3}, "eye": [21.98, 1.63, -4.04], "look": [23.29, 2.74, -4.78], "fov": 40
+  },
+  {
+   "id": "elbow-gears", "title": "Fixed wheels on the blade", "stage": "arm_elbow",
+   "job": {"step": 19}, "eye": [22.22, 1.63, -4.1], "look": [23.29, 1.82, -4.78], "fov": 48
+  },
+  {
+   "id": "frame-rails", "title": "Rails clamped to the spine", "stage": "arm_frame",
+   "job": {"step": 8}, "eye": [16.49, 1.63, -1.05], "look": [17.74, 1.04, -1.46], "fov": 65
+  },
+  {
+   "id": "frame-bridge", "title": "Valve bridge bolted down", "stage": "arm_frame",
+   "job": {"step": 13}, "eye": [16.66, 1.63, -1.91], "look": [17.74, 1.23, -1.46], "fov": 52
+  },
+  {
+   "id": "frame-done", "title": "Forearm on both posts", "stage": "arm_frame",
+   "job": {"step": 47}, "eye": [16, 1.63, -0.56], "look": [17.74, 1, -1.46], "fov": 63
+  },
+  {
    "id": "arm-mast",
    "title": "Empty mast from the west aisle",
    "stage": "arm_mast",
