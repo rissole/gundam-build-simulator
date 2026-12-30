@@ -61,15 +61,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3]
+        part: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
           filter: blob:none
       - uses: ./.github/actions/godot
-      - name: Text rules and geometry, part ${{ matrix.part }} of 3 (the routine job has the regressions)
-        run: python3 game/workshop/tools/run_review.py origin/main...HEAD --no-regressions --shard ${{ matrix.part }}/3
+      - name: Text rules and geometry, part ${{ matrix.part }} of 5 (the routine job has the regressions)
+        run: python3 game/workshop/tools/run_review.py origin/main...HEAD --no-regressions --shard ${{ matrix.part }}/5
       - uses: actions/upload-artifact@v4
         if: always()
         with:
