@@ -178,7 +178,7 @@ func entry() -> Dictionary:
 		if not held:
 			e.node = h.node
 			e.input = "pickup"
-	if verb()=="Wind" and held:e.point = wheel.global_position
+	if verb()=="Wind":e.point = wheel.global_position
 	if step==transfer and not held:e.verb = "Take"
 	if on_glove():
 		e.point = glove.global_position
@@ -231,14 +231,14 @@ func stop() -> float:
 
 func path_blocked() -> bool:
 	if on_glove():return not at_view()
-	if held and verb()=="Thread" and stroke<.5:
+	if held and verb()=="Thread":
 		var r := current()
 		var start := dock*Vector3(.44,r.at.y,r.at.z)
 		var end := dock*Vector3(1.49,r.at.y,r.at.z)
 		var player: Vector3 = mast.game.player.global_position
 		player.y = start.y
 		return Geometry3D.get_closest_point_to_segment(player,start,end).distance_to(player)<.28
-	if held and verb()=="Wind":
+	if verb()=="Wind":
 		var box: AABB = (stock(current())*current().box).merge(dock*current().box).grow(.28)
 		var player: Vector3 = mast.game.player.global_position
 		player.y = box.get_center().y

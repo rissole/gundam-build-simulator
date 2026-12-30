@@ -98,6 +98,9 @@ func _at(away: float) -> Transform3D:
 
 func _pose() -> void:
 	model.pose(state,held)
+	if mast.job!=null and mast.job.book()=="arm_fingers" and mast.job.pushes.size()==4:
+		model.select_length(mast.job.step>=mast.job.pushes[2],state.turn==0)
+	else:model.select_length(false,false)
 	beam_guard.position = Vector3(4.91-MID+maxf(0,state.feed),state.row+.075,state.post)
 	for i in track_guards.size():
 		track_guards[i].position = Vector3(5.02-MID-state.bridge,1.91,-.9475 if i==0 else .9475)

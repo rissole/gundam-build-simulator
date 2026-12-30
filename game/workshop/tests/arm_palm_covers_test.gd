@@ -11,7 +11,7 @@ func fit(resume: bool) -> bool:
 		j.bench.apply(data)
 	if j.step!=j.return_bench:return await super.fit(resume)
 	var bar: Dictionary = j.entry()
-	await driver.stage_aim("parked",Vector3(23.29,.04,3.47),bar.point)
+	await driver.stage_aim("parked",bar.point,Vector3(23.29,.04,3.47))
 	driver.key(KEY_E)
 	await frames(3)
 	driver.key(KEY_W)

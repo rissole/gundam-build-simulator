@@ -8,6 +8,7 @@ func position_for_fit() -> void:
 		return
 	var feet := Vector3(22.03,.04,p.z+.09)
 	if j.on_glove():feet = Vector3(25.48,.04,-.27)
+	elif j.verb() in ["Wind","Thread"]:feet.z = -.72
 	elif j.step==60:feet = Vector3(22.79,.04,.99)
 	elif p.x>23.29 and j.step not in [51,52,53,54,59]:feet.x = 24.67
 	feet.y = .04

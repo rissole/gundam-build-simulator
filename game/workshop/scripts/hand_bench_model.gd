@@ -85,7 +85,6 @@ func select_length(short: bool, selected: bool) -> void:
 	feelers.position.z = .020*(1-feelers.scale.z)
 
 func _finger(s: Dictionary, held: String) -> void:
-	select_length(false,false)
 	parts.Finger_Post.position.x = s.post
 	parts.Post_Lever.rotation.z = deg_to_rad(35) if held=="post" else 0
 	shift("Place_Pin",Vector3.UP*.016*float(held=="post" or s.post not in [-.30,.62]))

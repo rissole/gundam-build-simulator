@@ -174,7 +174,7 @@ func action_error(action: String) -> String:
 	if action=="kit:walk":return ring.walk.error()
 	if action=="fit":
 		if job==null:return "At stop"
-		if job!=null and job.book()=="arm_grip" and job.on_glove() and not job.at_view():return "Stand on marker"
+		if job.book()=="arm_grip" and job.on_glove() and not job.at_view():return "Stand on marker"
 		if job is Oil and job.path_blocked():return "Path blocked"
 		return game.hands.error(equipment_id)
 	if action=="ring":return game.hands.error(equipment_id) if ring!=null else "At stop"
