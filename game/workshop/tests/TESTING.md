@@ -33,7 +33,7 @@ cases in `FULL_MESHES` (`tools/test_inventory.py`: `visual_models_test`,
 ## On GitHub
 
 `.github/workflows/tests.yml` runs on every push to `main` and `swarm/**`: the routine cases
-in eight parts side by side (`run_regressions.py --shard 1/8` … `8/8`), dealt out by
+in twelve parts side by side (`run_regressions.py --jobs 3 --shard 1/12` … `12/12`), dealt out by
 `tests/case_seconds.json` (`tools/ci_seconds.py <run id>` writes it from a finished run), and on `swarm/**` also
 `run_review.py origin/main...HEAD --no-regressions` in two parts. It uses the same Godot version as the Mac.
 
@@ -124,7 +124,7 @@ need, into `verification/stage-fixtures/<key>/<stage>.json`. The runner prints
 
 - So that no setup job nears the case time limit, also on a slow GitHub machine,
   `stage_fixtures` walks to the left leg dock, `stage_fixtures_late` from that save
-  to the backpack, `stage_fixtures_last` from there to the end
+  to the core's shell, `stage_fixtures_core` on to the backpack, `stage_fixtures_last` from there to the end
   (`FIXTURE_HANDOVERS`), and each mid-stage state is a job of its own.
 
 - The key hashes the runtime inputs (scripts, scenes, assets and their
