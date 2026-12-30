@@ -965,3 +965,12 @@ CUE_WALKS = {
 }
 ROUTINE += tuple(CUE_WALKS)
 STAGED |= {name: (walk.split(':')[3:] or walk.split(':'))[0] for name, walk in CUE_WALKS.items()}
+
+# Both barrel insertion and the slung transfer, split by ram.
+ARM_LIFTS = {
+    "lift_ram_inner": "arm_rams:5,26",
+    "lift_ram_outer": "arm_rams:32,53",
+    "lift_wrist_rear": "arm_wrist_rams:5,26",
+    "lift_wrist_outer": "arm_wrist_rams:35,56",
+}
+ROUTINE += tuple(ARM_LIFTS)
