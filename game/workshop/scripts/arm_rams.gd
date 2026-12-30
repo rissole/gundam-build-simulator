@@ -2,7 +2,7 @@ extends "res://scripts/arm_elbow.gd"
 ## Both sets use the ledger's inner ram coordinates. Roll the outer set
 ## half a turn around its own bore so both pairs of ports face inwards.
 const Joint = preload("res://scripts/arm_joint.gd")
-const INITIAL = {"step":0,"held":false,"stroke":0.0,"rams":true}
+const INITIAL = {"step":0,"held":false,"stroke":0.0,"rams":true,"bend":0.0}
 const HEAD = Vector3(.32,-1.86,.44)
 const EYE = Vector3(.32,-3.02,.68)
 const BENCH = Vector3(19.35,1.55,-2.10)
@@ -14,6 +14,7 @@ var straps := []
 var frame := Node3D.new()
 var links := Node3D.new()
 var demand := 0.0
+var bend := 0.0
 
 static func rams_valid(state: Dictionary) -> bool:
 	var s = state.job
@@ -21,6 +22,8 @@ static func rams_valid(state: Dictionary) -> bool:
 	if not s.step is float or not is_finite(s.step) or s.step!=floor(s.step) or s.step<0 or s.step>LAST:return false
 	if not s.held is bool or not s.stroke is float or not is_finite(s.stroke) or s.stroke<0 or s.stroke>=1:return false
 	if (s.step==LAST and s.held) or (not s.held and s.stroke!=0):return false
+	if not s.bend is float or not is_finite(s.bend) or s.bend<0 or s.bend>Joint.Trip.RUN:return false
+	if s.step<LAST and s.bend!=0:return false
 	var prior := state.duplicate()
 	prior.job = {"joint":true,"step":45.0,"held":false,"stroke":0.0}
 	return Joint.joint_valid(prior)
@@ -30,7 +33,12 @@ func driving() -> bool:return false
 func capture() -> Dictionary:
 	var data := super.capture()
 	data.rams = true
+	data.bend = bend
 	return data
+
+func restore(data: Dictionary) -> void:
+	bend = data.bend
+	super(data)
 
 func setup(owner_mast: Node) -> void:
 	mast = owner_mast
@@ -96,6 +104,10 @@ func swap() -> void:
 	refresh()
 
 func controls() -> Array[Dictionary]:
+	if step==LAST:
+		var wheel: Dictionary = mast.kit.entry_for("elbow")
+		wheel.outline = true
+		return [wheel]
 	var result := super.controls()
 	if offer():
 		result.append(mast.control_entry(block,"swap:ram","Finished ram",.1,
@@ -144,6 +156,8 @@ func stock(r: Dictionary) -> Transform3D:
 	if ops[r.order].members.size()>1:p.x += (r.slot-3.5)*.055
 	return Transform3D(b,p-box.get_center())
 
+func label() -> String:return "Elbow ram" if lifting() else super.label()
+
 func entry() -> Dictionary:
 	var e := super.entry()
 	e.allowed.append(mast.trip.guard)
@@ -156,6 +170,10 @@ func entry() -> Dictionary:
 
 func refresh() -> void:
 	demand = stroke
+	# Resolve the pin frames before placing either set, including on a cold restore.
+	mast.trip.pose()
+	frame.global_transform = mast.trip.frame.global_transform
+	links.global_transform = mast.trip.links.global_transform
 	super.refresh()
 	if offer():guide._colour(block)
 	if held and (lifting() or glide()):
@@ -174,9 +192,6 @@ func jack_pose() -> void:
 		pair[1].hide()
 	cart.fixtures(5)
 	mast.build._jog(Vector3(19.35,2.19,-2.75))
-	mast.trip.pose()
-	frame.global_transform = mast.trip.frame.global_transform
-	links.global_transform = mast.trip.links.global_transform
 	for i in 2:
 		var u := progress(5 if step<SPAN else 32)
 		inserts[i].visible = step<54 and u<1
@@ -251,6 +266,24 @@ func drag(action: String, mouse: Vector2, reset := false) -> void:
 	if not (glide() or lifting()):super(action,mouse,reset);return
 	if reset or not dragging:return
 	demand = clampf(demand+mouse.dot(direction())/530.0,stroke,stop())
+
+# The dry trial is optional. The shoes still take the load and the circuit
+# stays shut. Derive both extensions from the two pin centres on every tick.
+func crank(target: float) -> void:
+	var before := bend
+	var next := move_toward(bend,target,.073*get_physics_process_delta_time())
+	for i in range(1,3):
+		bend = lerpf(before,next,.5*i)
+		mast.trip.pose()
+		if mast.trip.blocked():
+			bend = before
+			mast.trip.pose()
+			mast.trip.reason = "Path blocked"
+			return
+	mast.trip.reason = ""
+	frame.global_transform = mast.trip.frame.global_transform
+	links.global_transform = mast.trip.links.global_transform
+	for r in rows:r.mesh.global_transform = seated(r)
 
 func physics() -> void:
 	if dragging and (glide() or lifting()):

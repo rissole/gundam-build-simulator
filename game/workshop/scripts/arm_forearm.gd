@@ -78,11 +78,12 @@ func restore(data: Dictionary) -> void:
 		_hold_pose(0,PI/4)
 
 func assembled() -> bool:return mast.job!=null and mast.job.book() in ["arm_joint","arm_rams"]
+func hand_trial() -> bool:return assembled() and mast.job.book()=="arm_rams" and mast.job.step==mast.job.LAST
 func active() -> bool:return mast!=null and (mast.swap==5 or assembled())
 func after(id: String) -> bool:return ORDER.find(step)>ORDER.find(id)
 func amount(id: String) -> float:return progress if step==id else float(after(id))
 func wheel() -> String:
-	if step in ["bend","level","straight"]:return "elbow"
+	if hand_trial() or step in ["bend","level","straight"]:return "elbow"
 	if step.begins_with("press"):return "press"
 	return ""
 
@@ -252,10 +253,14 @@ func _next() -> void:
 
 func value(id: String) -> float:
 	if id=="press":return progress if wheel()=="press" else 0.0
+	if hand_trial():return RUN-mast.job.bend
 	return TRIAL*(amount("bend")-amount("level"))+RUN*amount("straight")
 
 func goal(id: String, target: float) -> void:
 	if not active() or wheel()!=id or target==value(id):return
+	if hand_trial():
+		mast.job.crank(RUN-target)
+		return
 	if assembled() and id=="elbow":
 		# A quick circle can load the screw, but cannot whip the wrist through
 		# the stroke. The existing quarter-turn of play bleeds off under load.

@@ -92,6 +92,8 @@ ROUTINE = (
     'arm_press_test',
     'arm_bend_test',
     'arm_ram_test',
+    'arm_ram_repeat_test',
+    'arm_pin_test',
     'shoulder_run_test',
     'shoulder_hang_test',
     'shoulder_repeat_test',

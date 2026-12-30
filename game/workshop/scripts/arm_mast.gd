@@ -234,7 +234,7 @@ func kit_error(id: String, way: int) -> String:
 	if id=="cradle":return "" if build.winding() and way>=0 else "Wheel locked"
 	if id in ["elbow","press"]:
 		if not trip.active() or trip.wheel()!=id:return "Wheel locked"
-		if way!=0 and (way<0)!=(trip.step=="level"):return "Other way"
+		if not trip.hand_trial() and way!=0 and (way<0)!=(trip.step=="level"):return "Other way"
 		return trip.reason if kit.held_id()==id else ""
 	if ring!=null and id=="chain":
 		if ring.step!=Ring.HAUL:return "At stop"
