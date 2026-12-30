@@ -20,7 +20,7 @@ const MARGIN := .25
 var data: Dictionary
 ## Kept clear this high.
 var head := 2.75
-var plate: AnimatableBody3D
+var plate: StaticBody3D
 var lids: Array[MeshInstance3D] = []
 ## 0 with the lids shut, 1 with the plate up.
 var way := 0.0
@@ -33,8 +33,8 @@ func _pit(workshop: Node, id: String, numbers: Dictionary, model: String, player
 	position = AssemblyRuntime.vec(data.origin)
 	RigKit.add(self,model,"Well",Transform3D(Basis.IDENTITY,Vector3.DOWN*UNDER),[],{},Hangar.Shell.LAYER)
 	for lid in ["Cover0","Cover1"]:lids.append(RigKit.add(self,model,lid,Transform3D.IDENTITY,[],{},Hangar.Shell.LAYER))
-	plate = AnimatableBody3D.new()
-	plate.name = name+"Plate";plate.sync_to_physics = false
+	plate = StaticBody3D.new()
+	plate.name = name+"Plate"
 	plate.set_meta("player_name",player_name)
 	add_child(plate)
 	RigKit.add(plate,model,"Platen",Transform3D.IDENTITY,[],{},Hangar.Shell.LAYER)
@@ -72,6 +72,8 @@ func apply(_data: Dictionary) -> void:settle()
 func settle() -> void:
 	blocked_reason = ""
 	_move(1.0 if needed() else 0.0)
+	# Solid where it now is, for whoever asks within the same step.
+	for body in [plate]+plate.find_children("*","StaticBody3D",true,false):body.force_update_transform()
 
 func physics(delta: float) -> void:
 	if game.paused:return

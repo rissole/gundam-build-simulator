@@ -945,9 +945,10 @@ func _from_below(place: Dictionary, marked: bool = false) -> bool:
 
 ## Where to step for the arrow's place while they are near it and neither see it, standing or crouched, nor
 ## get to it straight ahead: on the way round, to the nearest spot that shows it within reach. Else null.
+## Not for what the floor hoist brings to its place ("ready"): nobody has to step there.
 func _walk_round(place: Dictionary) -> Variant:
 	var targeting = game.get("targeting")
-	if floor_way == null or targeting == null or place.is_empty() or not place["for"].has("sid") or place["for"].has("build") \
+	if floor_way == null or targeting == null or place.is_empty() or not place["for"].has("sid") or place["for"].has("build") or place["for"].has("ready") \
 			or game.camera.global_position.distance_to(place.point) > AROUND or not targeting.on_foot():
 		_around = false;_around_other = 0.0
 		if floor_way != null:floor_way.forget()
