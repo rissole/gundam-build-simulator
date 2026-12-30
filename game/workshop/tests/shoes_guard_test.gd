@@ -1,6 +1,6 @@
 extends "res://tests/joined_ride_test.gd"
-## Over the service bed the first chamber never hangs on nothing: the magnets keep it until it stands on all
-## four shoes again, in a loaded game too.
+## Over the service bed the first chamber never hangs on nothing: its shoes wait until the crane's head has closed on it,
+## and the magnets keep it until it stands on all four again, in a loaded game too.
 
 func run() -> void:
 	if await begin("booster_hung"):
@@ -19,9 +19,19 @@ func engage(label: String) -> bool:
 	var home: Vector3 = game.runtime.node(CHAMBER).global_position
 	await hold_key(KEY_W,func():return head.reel == 0.0,240)
 	await press_magnets()
+	expect(crane.attached_count() == crane.required_ends and head.grip < .2,label+"every magnet is on and the head's fingers are closing: %.2f"%head.grip)
+	expect(bed.kit_error("shoes",-1) == "Wait for the head","the shoes wait for them: "+bed.kit_error("shoes",-1))
+	var hand = PlayerDriver.new(game)
+	hand.look(bed.kit.parts.shoes.grip.global_position);await frames(2)
+	expect(game.target.get("action") == "kit:shoes" and prompt().detail == "Wait for the head","the bar says so: "+str(prompt()))
+	expect(not cued_bar() and not bed.arrows.ghost.visible and not bed.ghost.visible,"and is dark, no arrowheads on it")
+	hand.key(KEY_E);await frames(2)
+	await look_to(handle_frame(bed,"shoes")*(Vector3.LEFT*bed.PUSH*.4),10)
+	expect(head.grip < 1.0 and bed.pushed == 1.0 and bed.pressed == 1.0,"pulled at too early nothing moves: %.2f %.2f %.2f"%[head.grip,bed.pushed,bed.pressed])
+	hand.key(KEY_E,false);await frames(1)
 	await travel(240,func():return head.grip == 1.0)
 	await frames(4)
-	expect(cued_bar() and bed.arrows.ghost.visible,"the bar is lit and shows its way")
+	expect(cued_bar() and bed.arrows.ghost.visible,"closed, the bar is lit and shows its way")
 	await pull_bar(.4)
 	expect(bed.pushed > .1 and bed.pushed < .9,"the shoes half out: %.2f"%bed.pushed)
 	await stays_on("half out")

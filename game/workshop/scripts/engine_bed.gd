@@ -108,6 +108,8 @@ func _pose_shoes() -> void:
 func _laid() -> bool:return game.model.assemblies.has(CHAMBER) and game.model.assemblies[CHAMBER].location == SEAT
 ## It stands on them, or still hangs over them on the magnets.
 func _hung() -> bool:return ride != null and _laid() and _crane().uid == CHAMBER and _crane().attached_count() > 0 and not _crane().raised and _crane().motion.is_empty()
+## Hanging there, and the head's fingers have closed on it: only then may the shoes go.
+func _gripped() -> bool:return _hung() and game.equipment.get_equipment("engine_head").grip == 1.0
 
 ## The crane fetches it, so the shoes come out; and it has been fetched.
 func _leaves() -> bool:return ride != null and ride.crane.task == TRIPS[1]
@@ -168,6 +170,7 @@ func kit_error(_id: String, direction: int) -> String:
 	if direction != 0 and kit_at_end(BAR,direction):return ""
 	if not _laid():return Refusal.to("service_crane","ride:operate",Refusal.LOWER_CRANE)
 	if not _hung():return Refusal.to("service_crane","ride:magnets","Engage the magnets")
+	if not _gripped():return game.equipment.get_equipment("engine_head")._wait()
 	return Refusal.HANDS_FULL if game.model.hands_occupied() else ""
 
 func controls() -> Array[Dictionary]:
@@ -207,7 +210,7 @@ func manual_proves(condition: Dictionary) -> bool:
 	return false
 func manual_control_entries(objective: Dictionary) -> Array[Dictionary]:
 	if ride == null:return []
-	if _hung():return controls() if not game.model.hands_occupied() else ([] as Array[Dictionary])
+	if _hung():return controls() if _gripped() and not game.model.hands_occupied() else ([] as Array[Dictionary])
 	return ride.manual_control_entries("ride_engage" if objective.command == OUT else "ride_land") if not ride.out_of_reach() else _crane().console_entries()
 func manual_target(_objective: Dictionary) -> Variant:return Marker.bounds_of(ghost) if ghost != null and ghost.visible else null
 

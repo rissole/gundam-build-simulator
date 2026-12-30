@@ -440,7 +440,7 @@ ROUTINE = (
     'service_ride_test',  # The first chamber by crane onto the service bed, its four shoes slid in under it by hand before the magnets let go.
     'engine_trips_test',  # No later trip's platform comes down where the finished first engine stands.
     'joined_ride_test',  # The first chamber by crane onto the pump, its shoes pulled out first, and on the magnets until the last big screw.
-    'shoes_guard_test',  # Over the service bed the chamber never hangs on nothing: the magnets keep it until it stands on its shoes again.
+    'shoes_guard_test',  # Over the service bed the chamber never hangs on nothing: shoes only after the grip, magnets until it stands on them again.
     'flange_screws_test',  # The chamber's six flange screws and the corner one wound in from the floor, the chamber on the crane.
     'barrel_test',  # The barrel's halves pushed in and its seam pins.
     'barrel_screws_test',  # Its washers and twelve big screws, the chamber on the crane.
