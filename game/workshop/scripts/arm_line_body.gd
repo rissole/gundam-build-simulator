@@ -34,13 +34,13 @@ func path(i: int, angle: float) -> PackedVector3Array:
 func travel(i: int, angle: float) -> float:
 	return lerpf(samples[floori(angle)].pins[i],samples[ceili(angle)].pins[i],angle-floorf(angle))-samples[0].pins[i]
 
-static func body(points: PackedVector3Array, i: int) -> ArrayMesh:
+static func body(points: PackedVector3Array, i: int, jacket := 0.0) -> ArrayMesh:
 	var radii := [.020,.012,.012,.011,.011,.011,.011]
 	var colour := Color(["191f25","526379","343941","20292f","20292f","20292f","20292f"][i],.8)
 	var swept := points.duplicate()
 	# The moulded plugs enter straight. Keep the first ring of the free
 	# bend outside each socket even on the short return from the barrel.
-	var fitted := points.size()==481 or (i>=3 and points.size()==9)
+	var fitted := jacket==0 and (points.size()==481 or (i>=3 and points.size()==9))
 	if fitted and i>=3:
 		swept.insert(1,points[0].move_toward(points[1],.014))
 		swept.insert(swept.size()-1,points[-1].move_toward(points[-2],.014))
@@ -51,7 +51,7 @@ static func body(points: PackedVector3Array, i: int) -> ArrayMesh:
 	var u := Vector3.ZERO
 	for j in swept.size():
 		var axis := (swept[mini(j+1,swept.size()-1)]-swept[maxi(j-1,0)]).normalized()
-		var radius: float = radii[i]
+		var radius: float = jacket if jacket>0 else radii[i]
 		var centre := swept[j]
 		if fitted:
 			# Nominal dimensions outside the seats. The elastomer beds

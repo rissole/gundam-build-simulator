@@ -141,6 +141,11 @@
   {"id": "arm-wrist-rams-rear", "title": "Rear ram below the fork", "stage": "arm_wrist_rams", "job": {"step": 26, "held": true, "stroke": 0.79}, "eye": [24.23, 1.63, -1.58], "look": [23.37, 0.74, -2.69], "fov": 62},
   {"id": "arm-wrist-rams-outer", "title": "Outer ram descending", "stage": "arm_wrist_rams", "job": {"step": 56, "held": true, "stroke": 0.74}, "eye": [22.12, 1.63, -1.88], "look": [22.78, 1.48, -2.67], "fov": 56},
   {"id": "arm-wrist-rams-pins", "title": "Two upper pivots", "stage": "arm_wrist_rams", "job": {"step": 64}, "eye": [22.08, 1.63, -2.13], "look": [23.05, 1.02, -3.01], "fov": 48},
+  {"id": "arm-power-clips", "title": "Paired rim jaws", "stage": "arm_wrist_power", "job": {"step": 2, "stroke": 0, "held": false}, "eye": [22.08, 1.63, -2.13], "look": [23.29, 1.19, -3.17], "fov": 60},
+  {"id": "arm-power-tails", "title": "Rear collets", "stage": "arm_wrist_power", "job": {"step": 10, "stroke": 0, "held": false}, "eye": [22.08, 1.63, -2.13], "look": [23.29, 1.72, -3.6], "fov": 60},
+  {"id": "arm-power-drive", "title": "First stroke", "stage": "arm_wrist_power", "job": {"step": 20, "stroke": 0.166667, "held": true}, "eye": [22.08, 1.63, -2.13], "look": [23.29, 1.1, -2.29], "fov": 60},
+  {"id": "arm-power-bends", "title": "Rolling returns", "stage": "arm_wrist_power", "job": {"step": 21, "stroke": 0.25, "held": true}, "eye": [24.13, 1.63, -2.45], "look": [23.29, 1.2, -3.17], "fov": 60},
+  {"id": "arm-power-boot", "title": "Boot and lip", "stage": "arm_wrist_power", "job": {"step": 27, "stroke": 0, "held": false}, "eye": [24.13, 1.63, -0.71], "look": [23.29, 1.2, -1.86], "fov": 60},
   {
    "id": "arm-mast",
    "title": "Empty mast from the west aisle",

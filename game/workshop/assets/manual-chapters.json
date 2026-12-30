@@ -353,6 +353,23 @@
     {"cues": ["wramRear.19"], "title": "Tray ports", "goal": "Thread the rear swivels into the valve tray.", "figure": false},
     {"cues": ["swivel"], "title": "Rear swivels", "goal": "Turn the rear swivel tails clear.", "figure": false},
     {"cues": ["wramOuter.19"], "title": "Tray ports", "goal": "Thread the outer swivels into the valve tray.", "figure": false}
+  ]}, "arm_wrist_power": {"title": "Wrist power", "pages": [
+    {"cues": ["lines.29"], "title": "Rim clips", "goal": "Clamp the short clips by the cooler and the deep clips behind the wrist.", "figure": false},
+    {"cues": ["lines.30"], "title": "Rolling bends", "goal": "Thread each wrist oil line through a bend guide.", "figure": false},
+    {"cues": ["wramRear.20"], "title": "Rear oil lines", "goal": "Cut both rear lines at the marks and plug both ends of each line.", "figure": false},
+    {"cues": ["proveRear"], "title": "Rear collets", "goal": "Pull back on both rear lines.", "figure": false},
+    {"cues": ["wramOuter.20"], "title": "Outer oil lines", "goal": "Cut both outer lines at the marks and plug both ends of each line.", "figure": false},
+    {"cues": ["lines.31"], "title": "Hose gates", "goal": "Slide the gates over each pair of wrist lines.", "figure": false},
+    {"cues": ["wrist.29"], "title": "Jumper socket", "goal": "Crimp the jumper socket into the flange.", "figure": false},
+    {"cues": ["testSupply"], "title": "Test supply", "goal": "Lock the pump shaft and bleed both fill valves.", "figure": false},
+    {"cues": ["wrist.30"], "title": "First stroke", "goal": "Drive each wrist ram to both stops and back to centre.", "figure": false},
+    {"cues": ["lines.32"], "title": "Wrist lines", "goal": "Turn the wrist both ways and centre the vane.", "figure": false},
+    {"cues": ["ventTest"], "title": "Vent", "goal": "Vent both valves and release the shaft lock.", "figure": false},
+    {"cues": ["cooler.42"], "title": "Cooler supply", "goal": "Plug the cooler lead into the tray.", "figure": false},
+    {"cues": ["wrist.31"], "title": "Wrist boot", "goal": "Stretch the wrist boot over the ball pins.", "figure": false},
+    {"cues": ["form"], "title": "Split form", "goal": "Close the split form around the boot.", "figure": false},
+    {"cues": ["shells.12"], "title": "Boot lip", "goal": "Stretch the rolling gaiter onto the boot lip.", "figure": false},
+    {"cues": ["clearHeel"], "title": "Dock screw", "goal": "Lower the heel and pull the folded cart back to the bay.", "figure": false}
   ]}, "arm_mast": {"title": "Arm mast", "pages": [
     {"cues": ["dock"], "title": "Upper bone", "goal": "Push the loaded cart to the mast.", "figure": false},
     {"cues": ["jaws"], "title": "Shoulder ball", "goal": "Pull the jaw handle down to lock the ball.", "figure": false},

@@ -6989,3 +6989,26 @@ New [picker title and summary](../../game/workshop/assets/build-stages.json), 41
 ## AL10 · First elbow stroke
 
 “Oil Up” and “Oil Down” with Hold → “Mast oil” with Raise and Lower. “Hold Oil Up to 100° and Oil Down to 90°.” → “Raise the forearm to 100° and lower the forearm to 90°.” Only the working grip lights during paired shoe motion.
+
+## AL10 · Wrist power
+
+New stage and chapter **Wrist power**. New picker line “Connect the wrist lines and drive both rams.” New pages and goals in order.
+
+- **Rim clips** — Clamp the short clips by the cooler and the deep clips behind the wrist.
+- **Rolling bends** — Thread each wrist oil line through a bend guide.
+- **Rear oil lines** — Cut both rear lines at the marks and plug both ends of each line.
+- **Rear collets** — Pull back on both rear lines.
+- **Outer oil lines** — Cut both outer lines at the marks and plug both ends of each line.
+- **Hose gates** — Slide the gates over each pair of wrist lines.
+- **Jumper socket** — Crimp the jumper socket into the flange.
+- **Test supply** — Lock the pump shaft and bleed both fill valves.
+- **First stroke** — Drive each wrist ram to both stops and back to centre.
+- **Wrist lines** — Turn the wrist both ways and centre the vane.
+- **Vent** — Vent both valves and release the shaft lock.
+- **Cooler supply** — Plug the cooler lead into the tray.
+- **Wrist boot** — Stretch the wrist boot over the ball pins.
+- **Split form** — Close the split form around the boot.
+- **Boot lip** — Stretch the rolling gaiter onto the boot lip.
+- **Dock screw** — Lower the heel and pull the folded cart back to the bay.
+
+New tool names include Pump shaft, Fill valves, Wrist drive, Split form and Dock screw. New drag prompts include Bleed, Cycle, Sweep and Vent. No player verdict recorded.

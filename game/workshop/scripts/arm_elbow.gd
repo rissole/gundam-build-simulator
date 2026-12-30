@@ -185,6 +185,7 @@ func refresh() -> void:
 	cart.locked = not driving()
 	cart.away = step>=RETURN
 	for r in rows:
+		if r.has("fixture"):continue
 		r.mesh.visible = r.order<=step or available(r)
 		r.mesh.global_transform = seated(r) if r.order<step else stock(r)
 	jack_pose()

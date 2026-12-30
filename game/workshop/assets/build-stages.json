@@ -409,6 +409,14 @@
       "you_do": "Build the rams and pin both eyes to the forks."
     },
     {
+      "id": "arm_wrist_power",
+      "title": "Wrist power",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Connect the wrist lines and drive both rams."
+    },
+    {
       "id": "left_arm",
       "title": "Left-arm delivery",
       "group": "arms",
