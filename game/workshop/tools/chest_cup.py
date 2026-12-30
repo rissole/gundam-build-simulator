@@ -1,5 +1,6 @@
 """Right socket, rim and root. The same rim frame goes on to the saddle."""
 from itertools import groupby
+from math import cos, radians, sin
 import chest_racks, chest_neck, chest_turn
 
 ID, ROOT, TITLE = "chest_cup", "CH-811__001", "Shoulder cup"
@@ -79,6 +80,7 @@ def build(chest, steps, trip):
 
 
 ROOT_GOALS = {
+    "marry": "Turn the wheel and lower the cup by the crown eye.",
     "saddle": "Lower the saddle and tighten all four screws before releasing the crane.",
     "lid": "Fit the fourth wall and tighten all four screws.",
     "hublead": "Plug the hub motor lead into the junction box and motor.",
@@ -93,12 +95,40 @@ SUPPORT = "socket_saddle_rack"
 LIFT = "socket_saddle"
 
 
+MARRY = "socket_crown"
+
+
+def crown_trip(chest):
+    # The stand maps X to up and Y to right before the 105 degree wheel move.
+    dx, dy, dz = [v+w for v,w in zip(chest["sources"][ROOT]["position"], chest_turn.OFFSET)]
+    x, y, z = chest_turn.CENTER
+    c, s = cos(radians(105)), sin(radians(105))
+    seat = [round(x+c*dy-s*dx,6), round(y+s*dy+c*dx,6), z-dz]
+    return dict(task=MARRY, title=TITLE, load_uid=ID, owner=chest_turn.ID, slot=ID, secured="cup_set",
+                support=BED, position=SEAT, rotation=TURN, seat=seat, seat_rotation=TURN,
+                receiver="cup_tools", source="cup_tools", payload="assembly", held=True,
+                points={"crown_eye":[-.129,.483,0]}, straight=.65, side_entry=True)
+
+
 def saddle_trip():
     x, y, z = chest_racks.socket_row()[-1]["stock"][0]
     return dict(task=LIFT, title="Saddle", load_uid=SADDLE, owner=chest_turn.ID, slot=SADDLE,
                 secured="saddle_set", support=SUPPORT, position=[-z, y+.07, x], rotation=[0,180,90],
                 seat=[-.965,1.4425,6.03], seat_rotation=[0,180,90], receiver="cup_tools", held=True,
                 points={"front":[.115,0,-.21],"back":[.115,0,.21]})
+
+
+def arm_cable(origin):
+    """Bound each straight run in sockets.py AF, AM and AT separately.
+    A single box across the bends fills the air in front of the saddle.
+    """
+    path = [(1.615,14.165,.55), (1.615,14.225,.55), (1.615,14.36,.55), (1.584,14.4,.42),
+            (1.584,14.4,0), (1.945,14.4,0), (1.945,14.51,.14), (1.897,14.605,.25),
+            (1.897,14.605,.11), (1.897,14.63,0), (1.855,14.575,-.24), (1.855,14.575,-.385),
+            (2.10,14.575,-.385), (2.25,14.545,-.40), (2.25,14.46,-.40)]
+    return [dict(type="box", position=[round((x+y)/2-z,6) for x,y,z in zip(a,b,origin)],
+                 size=[round(abs(x-y)+(.05 if i in (0, len(path)-2) else .024),6) for x,y in zip(a,b)])
+            for i,(a,b) in enumerate(zip(path,path[1:]))]
 
 
 def on_stand(chest, joint, steps, trip):
@@ -128,6 +158,7 @@ def on_stand(chest, joint, steps, trip):
                 if family == "CH-829":
                     slot["target"] = [.2575,.175,.195]  # plug approach above the junction
                 if family == "CH-847":
+                    slot["collision_shapes"] = arm_cable(chest["sources"][uid]["position"])
                     slot["target"] = [.2575,0,0]  # shaft mouth
                 joint["slots"][uid] = slot
             rows.append(dict(op="fit", slots=lot))
@@ -135,6 +166,23 @@ def on_stand(chest, joint, steps, trip):
         diagram = dict(title=title, sources=pieces, context=shown[:], offsets={},
                        direction=[1,.65,-.45], up=[0,1,0], context_padding=.05)
         flight = {}
+        if name == "marry":
+            joint["joint"]["trials"]["cup_up"] = joint["milestones"]["saddle_set"]
+            joint["joint"]["gates"][ID] = "cup_up"
+            joint["slots"][ID] = dict(assembly=ID, milestone="ready", label=TITLE, pose_source=ROOT,
+                                      child_anchor_slot=ROOT, requires=before, support_required=True,
+                                      source_supports=["crane_rigging"])
+            pieces = before = [ID]
+            joint["milestones"]["cup_set"] = [ID]
+            diagram["sources"] = [uid for p in chest["order"] if p["sub"]=="sockets" and p["unit"]==[1]
+                                  and p["page"] in ("rim","petals","crown","rimscrews") for uid in p["slots"]]
+            rows = [dict(op="operate",machine="socket_fork",command="cup_up",
+                         completed_by=dict(machine="socket_fork",owner="@self",turned="cup_up"))]
+            delivered = dict(machine="service_crane",task=MARRY,phase="delivered")
+            for action in trip(MARRY, ID)[:-1]:
+                action["completed_by"] = delivered
+                rows.append(action)
+            flight = dict(machine_scope={"service_crane":{"task":MARRY}},completed_by={"all":[delivered]})
         if name == "saddle":
             joint["slots"][SADDLE].update(support_required=True, source_supports=["crane_rigging"])
             joint["milestones"]["saddle_set"] = pieces

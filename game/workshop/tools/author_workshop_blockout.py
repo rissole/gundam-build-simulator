@@ -2335,6 +2335,10 @@ def chest_base_tasks(layout, data, park):
             console_position=data["crane"]["console"],park_position=list(park),overhead_y=23.0,rig_clearance=1.5,up_y=6.9,
             source_pose=pose(source,spec["rotation"]),receiver_pose=pose(seat,spec["seat_rotation"]),approach=dict(axis=[0,-1,0],distance=straight),
             **plan(source,seat,lift=lift,approach=[[0,r(5.0-seat[1]),0],[0,straight,0],[0,0,0]],**turned))
+        if spec.get("side_entry"):
+            task = layout["crane"]["tasks"][key]
+            task.update(approach=dict(axis=[1,0,0], distance=straight),
+                        **plan(source, seat, lift=lift, approach=[[-straight,r(5.0-seat[1]),0],[-straight,0,0],[0,0,0]]))
         if spec.get("payload") == "assembly":layout["crane"]["tasks"][key]["payload"] = "assembly"
         if "source" in spec:layout["crane"]["tasks"][key]["source_equipment"] = spec["source"]
         # The beam comes down between the plates of both forks: it touches them all along its straight way.
@@ -2350,7 +2354,7 @@ def chest_base_tasks(layout, data, park):
         # The rider of the header and of the spine foot hangs south of row A, past the backpack's stand, and
         # behind the lowered chest: (east, south) of the load. The first front rib's hangs before the chest, and at the rack
         # between the side beams' end and the rib. The top bands' hangs east of them, clear of the stairs and the knee fork.
-        beside = {"socket_rim":(-1.3,-2.0),"socket_saddle":(2.6,0),"header_1":(2.15,2.7),"header_2":(.73,2.7),"spine_foot":(1.55,2.27),"front_rib_1":(-.4,-2.45),
+        beside = {"socket_rim":(-1.3,-2.0),"socket_saddle":(2.6,0),"socket_crown":(0,-2.6),"header_1":(2.15,2.7),"header_2":(.73,2.7),"spine_foot":(1.55,2.27),"front_rib_1":(-.4,-2.45),
                   "band_rack_r":(2.8,.8),"band_rack_l":(2.8,.8),"band_r":(2.4,-1.6),"band_l":(2.4,-1.6),
                   # South of the trestles. The spoke rider hangs north of A between B and C1.
                   "top_plate":(1.9,2.3),"neck_nest":(0,2.7),"neck_foot":(0,2.3),"neck_on":(0,2.7),"neck_flange":(1.9,2.3),"neck_spoke":(.5,-2.7)}.get(key)

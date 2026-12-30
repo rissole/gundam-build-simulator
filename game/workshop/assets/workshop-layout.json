@@ -84,6 +84,7 @@
       "neck_on",
       "socket_rim",
       "socket_saddle",
+      "socket_crown",
       "core",
       "wedge_1",
       "wedge_2",
@@ -2770,6 +2771,30 @@
           },
           "seat_holds": false,
           "lamp_offsets": []
+        },
+        "socket_crown": {
+          "side": [
+            0.0,
+            0,
+            -1.0
+          ],
+          "offset": 2.6,
+          "deck_y": -1.968939,
+          "boarding_offset": [
+            -0.15,
+            0.035,
+            2.0
+          ],
+          "pickup_capture": {
+            "radius": 0.6,
+            "height": 1.1
+          },
+          "landing_capture": {
+            "radius": 0.4,
+            "height": 1.0
+          },
+          "seat_holds": false,
+          "lamp_offsets": []
         }
       }
     },
@@ -3021,7 +3046,8 @@
           "chest_foot_bed",
           "chest_neck_bed",
           "cup_rack",
-          "socket_saddle_rack"
+          "socket_saddle_rack",
+          "cup_trestles"
         ]
       },
       "chest_lift": {
@@ -16498,6 +16524,104 @@
             6.03
           ]
         ]
+      },
+      "socket_crown": {
+        "title": "Shoulder cup",
+        "payload": "assembly",
+        "load_uid": "chest_cup",
+        "owner": "chest_turn",
+        "slot": "chest_cup",
+        "source_support": "cup_trestles",
+        "support": "crane_rigging",
+        "receiver_equipment": "cup_tools",
+        "secured": {
+          "milestone": "cup_set"
+        },
+        "endpoint_ids": [
+          "magnet_a"
+        ],
+        "magnetic_points": {
+          "crown_eye": [
+            -0.129,
+            0.483,
+            0
+          ]
+        },
+        "rack_contacts": [],
+        "sign": false,
+        "console_position": [
+          7.4,
+          0,
+          23.6
+        ],
+        "park_position": [
+          8.4,
+          0,
+          18
+        ],
+        "overhead_y": 23.0,
+        "rig_clearance": 1.5,
+        "up_y": 6.9,
+        "source_pose": {
+          "position": [
+            -5.499545,
+            1.071939,
+            19.685000000000002
+          ],
+          "rotation_degrees": [
+            0,
+            180,
+            -15
+          ]
+        },
+        "receiver_pose": {
+          "position": [
+            -1.711064,
+            0.888589,
+            6.03
+          ],
+          "rotation_degrees": [
+            0,
+            180,
+            -15
+          ]
+        },
+        "approach": {
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "distance": 0.65
+        },
+        "route_positions": [
+          [
+            -5.499545,
+            1.071939,
+            19.685
+          ],
+          [
+            -5.499545,
+            5.0,
+            19.685
+          ],
+          [
+            -2.361064,
+            5.0,
+            6.03
+          ],
+          [
+            -2.361064,
+            0.888589,
+            6.03
+          ],
+          [
+            -1.711064,
+            0.888589,
+            6.03
+          ]
+        ],
+        "source_equipment": "cup_tools"
       }
     },
     "aside": [
@@ -16539,7 +16663,8 @@
       "neck_foot",
       "neck_on",
       "socket_rim",
-      "socket_saddle"
+      "socket_saddle",
+      "socket_crown"
     ]
   },
   "foot_carrier": {

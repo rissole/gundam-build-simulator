@@ -39,7 +39,13 @@ func receiving_error(_uid: String = "", _destination: String = "") -> String:
 	if game.model.assemblies.chest_neck.parent!="chest_base":return "Fit the neck"
 	return "" if game.model.milestone("chest_turn","ready") else "Lock the shoulder joint"
 
-func seat_holds(uid: String = "") -> bool:return uid==ID
+func seat_holds(_uid: String = "") -> bool:return false
+
+func source_error(_uid: String = "") -> String:
+	return "" if game.equipment.get_equipment("socket_fork")._done("cup_up") else "Turn the saddle"
+
+func release_error(_uid: String = "") -> String:
+	return "Fasten the cup" if game.model.assemblies[ID].parent=="chest_turn" else ""
 
 func _started(model: AssemblyModel) -> bool:
 	return not screws.is_empty() and not str(model.assemblies[ID].slots[screws[0]]).is_empty()

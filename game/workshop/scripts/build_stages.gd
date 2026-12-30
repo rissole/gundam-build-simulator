@@ -1037,6 +1037,13 @@ func close_cup() -> String:
 	_equipment("cup_tools").work("chest_cup","tighten")
 	return ""
 
+func cup_saddle() -> String:
+	var error := close_cup()
+	if not error.is_empty():return error
+	for page in game.runtime.definition("chest_turn").manual.slice(17,23):
+		_fill("chest_turn",page.slots)
+	return "" if game.model.milestone("chest_turn","saddle_set") else "Fasten the saddle"
+
 func _shoulder_joint() -> String:
 	var id := "chest_turn"
 	var stand := _equipment("socket_fork")

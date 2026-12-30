@@ -7428,7 +7428,7 @@ New wording in build order. Player feedback is still open.
 - New equipment and action words “trestles”, “Rim screws”, “Tighten” and “Tighten the rim screws”.
 - New refusals “Fit the neck”, “Lock the shoulder joint”, “Lower the rim”, “Fit a rim screw” and save error “Invalid rim screw travel.”
 
-The picker entry is withdrawn until the chapter is complete. Load **Shoulder joint** (`./play.command -- --stage=chest_turn`). Finish that chapter and go to **Shoulder cup**, **STEP 4 OF 10**, **Rim screws**. Judge whether the first screw is easy to find from below. In the model render the screw heads are hard to pick out. The in-game outline still needs a player judgement.
+The picker entry is withdrawn until the chapter is complete. Load **Shoulder joint** (`./play.command -- --stage=chest_turn`). Finish that chapter and go to **Shoulder cup**, **STEP 4 OF 11**, **Rim screws**. Judge whether the first screw is easy to find from below. In the model render the screw heads are hard to pick out. The in-game outline still needs a player judgement.
 
 - New Shoulder cup step 5 goal “Stand the lower lid and both end plates around the motor.”
 
@@ -7441,3 +7441,6 @@ The picker entry is withdrawn until the chapter is complete. Load **Shoulder joi
 - New Shoulder cup step 9 goal “Fit the fourth wall and tighten all four screws.”
 
 - New Shoulder cup step 10 goal “Lower the saddle and tighten all four screws before releasing the crane.”
+
+- New Shoulder cup step 11 goal “Turn the wheel and lower the cup by the crown eye.”
+- New wheel instruction “Turn the saddle to the side” and refusal “Turn the saddle”. New crane refusals “Fasten the saddle” and “Fasten the cup”.

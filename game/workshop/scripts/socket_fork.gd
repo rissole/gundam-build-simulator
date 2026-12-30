@@ -8,12 +8,12 @@ const ID = "chest_turn"
 const MOTOR = "chest_hub_motor"
 const CENTER = Vector3(-.975,1.10,6.03)
 const UP = Basis(Vector3.UP,Vector3.RIGHT,Vector3.FORWARD)
-const WHEEL = ["teeth_up","race_up","carrier_up","hub_up"]
+const WHEEL = ["teeth_up","race_up","carrier_up","hub_up","cup_up"]
 const LABELS = {"clamp":"Close the fork clamps","inner":"Tighten the inner race","teeth_up":"Turn the toothed side up",
 	"race_up":"Turn the races up","feed":"Feed the balls","pump":"Pump grease","bolts":"Tighten the turning plate",
 	"spin":"Spin the turning plate","stops":"Swing between the stops","carrier_up":"Turn the carrier side up",
 	"walk":"Turn the carrier","secure":"Bolt the tongue head to the stand","hub_up":"Turn the arm side up",
-	"push":"Push the turning plate","swing":"Hold the release and swing"}
+	"push":"Push the turning plate","swing":"Hold the release and swing","cup_up":"Turn the saddle to the side"}
 const PART = {"inner":"CH-807","feed":"CH-808","pump":"G-01","bolts":"CH-827-R","spin":"CH-827-R","stops":"CH-827-R",
 	"walk":"CH-818","push":"CH-827-R","swing":"CH-497"}
 const VERB = {"clamp":"Clamp","inner":"Tighten","feed":"Feed","pump":"Pump","bolts":"Tighten","spin":"Spin","stops":"Swing",
@@ -96,9 +96,11 @@ func _pose(sid: String) -> Transform3D:
 func _show() -> void:
 	if recipe.is_empty():return
 	var count := 0
-	for command in WHEEL:count += int(_done(command))
+	for command in WHEEL:count += int(command!="cup_up" and _done(command))
 	var roll := float(count)
-	if _next() in WHEEL:roll += stroke
+	if _done("cup_up"):roll += 105.0/180
+	elif _next()=="cup_up":roll += stroke*105.0/180
+	elif _next() in WHEEL:roll += stroke
 	wheel.rotation.z = TAU*3*roll
 	var pivot := Basis(Vector3.BACK,PI*roll)
 	var secure := 1.0 if _done("secure") else (stroke if _next()=="secure" else 0.0)
@@ -204,6 +206,7 @@ func _sweep_blocked(action: String) -> bool:
 	var bounds := [[Vector3(0,0,-.75),Vector3(1.78,.42,.66)]]
 	if action in WHEEL:
 		bounds = [[Vector3(0,0,-.32),Vector3(.86,.86,1.52)]]
+		if action=="cup_up":bounds = [[Vector3(0,0,-.05),Vector3(1.5,1.5,1.25)]]
 		if _done("secure"):bounds.append([Vector3(0,0,-.92),Vector3(1.78,1.78,.36)])
 	for box in bounds:
 		shape.size = box[1]
@@ -220,7 +223,7 @@ func action_error(action: String) -> String:
 func drag(action: String, motion: Vector2, reset := false) -> void:
 	if reset or action!=_next() or not _can_work() or _sweep_blocked(action):return
 	if action in WHEEL:
-		stroke = clampf(stroke+RigControls.circle_travel(gesture,motion)/(TAU*3),0,1)
+		stroke = clampf(stroke+RigControls.circle_travel(gesture,motion)/(TAU*(1.75 if action=="cup_up" else 3.0)),0,1)
 		if is_equal_approx(stroke,1.0):stroke = 1.0
 	elif action in ["swing","stops"]:
 		# Push to the far stop, then pull back. Backtracking before
