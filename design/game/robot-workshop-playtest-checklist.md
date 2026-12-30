@@ -6683,3 +6683,25 @@ The remaining verbs reuse earlier fittings and rig actions. No player verdict ye
 ### RVJ1 · Ram handling
 
 Elbow rams, STEP 18 OF 36, Piston and rod. “Take the finished ram at the V blocks or build the second ram from the rod.” → “Swap at the V blocks or build the second ram from the rod.” Both choices stay lit. The arrow follows the aimed choice. A blocked sling uses the existing “Path blocked” refusal.
+
+### AL6 · Elbow lines and Forearm shells
+
+Headless input and mesh checks are separate from these open player questions.
+
+Load **Elbow lines** (`./play.command -- --stage=arm_lines`). In Elbow lines
+
+- STEP 1 OF 26 · Take-up tracks (on load). Can you find both track seats from the stock?
+- STEP 15 OF 26 · Elbow cable. Does the next groove stand out after each pull?
+- STEP 24 OF 26 · Line travel. Can you follow the slides and hose bends from the oil controls through the full swing?
+- STEP 26 OF 26 · Heel support. Is the moment the heel takes the weight clear?
+
+Load **Forearm shells** (`./play.command -- --stage=arm_shells`). In Forearm shells
+
+- STEP 5 OF 11 · Front shield. Can you see the shield engage the rails from the lifting position?
+- STEP 11 OF 11 · Clamp screws. Can you tell which screws still need tightening?
+
+New text includes both picker titles and summaries, 37 page titles and goals in
+[the manual](../../game/workshop/assets/manual-chapters.json), part and tool names,
+Wind, Compress, Cut, Draw, Crimp, Test, Connect, Charge, Retract, Advance, Pin,
+Isolators, Mast head, Mast oil, Oil Up, Oil Down, Shoes, Carriers, Shoe pins, Arm cart,
+Heel, “Wrong groove”, “Too short” and “Charge the rams”. Blocked lifts reuse “Path blocked”.
