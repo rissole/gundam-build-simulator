@@ -28,11 +28,11 @@ PAGES = {
            ("Nest on", [[NEST]], "Crane the finished nest onto the bottom plate.", OVER),
            ("End plates", [["CH-364__001"], [f"C-12050__CH{n:03d}" for n in range(21, 25)], ["CH-365__001"], [f"C-12050__CH{n:03d}" for n in range(25, 29)]],
             "Slide the front plate and the rear plate against the webs from the parts trolley and screw them on.", REAR),
-           ("Cable tray", [["CH-366__001"], ["H-06020__CH001", "H-06020__CH002"]], "Lay the cable tray on the bottom plate, up to the spoke, and screw it down.", OVER),
-           ("First side plate", [["CH-367-R__001"], screws(29, 45), ["L-12016__CH003", "L-12016__CH004"]], "Hold the side plate against the box with the floor hoist and screw it on. Close its eyes' holes with the plugs.", SIDE),
-           ("Second side plate", [["CH-367-L__001"], screws(30, 45), ["L-12016__CH001", "L-12016__CH002"]], "Hold the other side plate against the box, screw it on and plug its holes.", [-1, .6, .7]),
+           ("Cable tray", [["CH-366__001"], ["H-06020__CH001", "H-06020__CH002"]], "Slide the cable tray in through the rear window, up to the spoke, and screw it down.", OVER),
+           ("First side plate", [["CH-367-R__001"], screws(29, 45), ["L-12016__CH003", "L-12016__CH004"]], "Hold the side plate against the box with the floor hoist and screw it on. Close its two lifting holes with low screws.", SIDE),
+           ("Second side plate", [["CH-367-L__001"], screws(30, 45), ["L-12016__CH001", "L-12016__CH002"]], "Hold the other side plate against the box, screw it on and close its lifting holes.", [-1, .6, .7]),
            ("Underside cover", [["CH-371__001"], ["OR-400__CH001"]], "Push the cover up into the bottom plate, turn it a quarter and press its seal in.", UNDER),
-           ("Spoke's top", [["CH-375__001"], ["H-08060__CH001", "H-08060__CH002"], ["CH-372__001"]], "Set the yellow key into the front of the spoke, screw it on and press the rubber bush into the bore.", [.5, .7, -1]),
+           ("Spoke's top", [["CH-375__001"], ["H-08060__CH001", "H-08060__CH002"], ["CH-372__001"]], "Set the yellow front key into the spoke, screw it on and press the bore bush into its top.", [.5, .7, -1]),
            ("Window", [["OR-280__CH001"], ["CH-373__001"], [f"H-08030__CH{n:03d}" for n in range(1, 5)]], "Close the rear plate's window: seal, cover and four screws.", REAR)]}
 # The game's stages: their chapter and the pages of each build in it.
 STAGES = {"chest_neck": ("Neck box", {GEAR: (0, 1), NEST: (0, 7), NECK: (0, 3)}), "chest_neck_walls": ("Neck walls", {NECK: (3, 9)})}
@@ -70,7 +70,7 @@ WAYS = {"ch-363": [0, .4, 0]}
 # The west side plate: straight out from it stands the empty pair of trestles, so the hoist comes from beside them.
 STOOD = {"ch-367-l": [-1, 0, 1]}
 # Wound up from below: it starts a thread's length lower. The cover is pushed right up and only turned.
-WOUND = {"ch-358": dict(rise=-.05, turns=4, at=[-.0175, -.0175], radius=.17), "ch-371": dict(rise=-.001, turns=.25, at=[-.017, -.017], radius=.15)}
+WOUND = {"ch-358": dict(rise=-.05, turns=4, at=[-.0175, -.0175], radius=.17), "ch-371": dict(rise=-.001, turns=.25, at=[-.017, -.017], radius=.15, verb="Turn")}
 WIND_FIRST = {"ch-358": "Screw on the ring nut", "ch-371": "Turn the cover"}
 RELAYED = ["ch-351", "ch-352", "ch-353"]
 # The spoke carrier lies deep between the webs: it is aimed at where their upper edges are. The bush lies in the spoke's bore, over
@@ -159,7 +159,7 @@ def build(chest, trip, ident):
             if lot[0] not in task_of:
                 objectives.append({"op": "fit", "slots": lot})
             if items.get(lot[0]) in WOUND:
-                objectives.append({"op": "operate", "machine": "thread_wind", "command": "wind", "completed_by": {"machine": "thread_wind", "state": {f"wound:{ident}.{lot[0]}": True}}})
+                objectives.append({"op": "operate", "machine": "thread_wind", "command": "shut" if "verb" in WOUND[items[lot[0]]] else "wind", "completed_by": {"machine": "thread_wind", "state": {f"wound:{ident}.{lot[0]}": True}}})
             before = lot
         objectives = hoist_hold.page(chest, {uid: {"kind": kind} for uid, kind in items.items()}, slots, objectives, ident)
         flown = task_of.get(lots[0][0])

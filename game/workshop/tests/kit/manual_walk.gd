@@ -290,6 +290,8 @@ func placed(owner: String, sid: String) -> void:
 				if sid==winder.coils[owner][layer]:winder._set_turns(owner,layer,0.0)
 		for lock in winder.locked.get(owner,[]):
 			if sid==lock.knob:winder._set_lock(owner,lock.name,0.0)
+	var threads=stages._equipment("thread_wind")
+	if threads!=null and threads.home.get(owner+"."+sid,0.0)>0.0:threads.home[owner+"."+sid]=0.0;threads._draw(owner+"."+sid)
 	var crank=stages._equipment("engine_crank")
 	if crank!=null and crank.engines.has(owner):
 		var spec: Dictionary=crank.engines[owner].spec
@@ -358,13 +360,13 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 			m.work(owner,command)
 			return ""
 		"chamber_frames","engine_head":
-			if command in ["away","clear"]:return await _held(stages._equipment("service_crane"),KEY_SPACE,func():return m.manual_proves({"owner":owner,"turned":command}))
+			if command in ["away","clear"] or command.ends_with("_off"):return await _held(stages._equipment("service_crane"),KEY_SPACE,func():return m.manual_proves({"owner":owner,"turned":command}))
 			return await _turned_over(m)
 		"chamber_valve":
 			m.turn(owner,1.0)
 			m.physics(0.0)
 			return ""
-		"fuel_plug","axle_nut":
+		"fuel_plug","axle_nut","engine_frame":
 			m.work(owner,command)
 			return ""
 		"chamber_build":

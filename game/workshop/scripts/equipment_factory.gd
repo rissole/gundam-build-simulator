@@ -65,6 +65,7 @@ func _init(workshop: Node) -> void:
 		_row("thread_wind",preload("res://scripts/thread_wind.gd"),50,50,_setup_plain),
 		_row("seat_work",preload("res://scripts/seat_work.gd"),51,51,_setup_plain),
 		_row("pedal_bench",preload("res://scripts/pedal_bench.gd"),52,52,_setup_plain),
+		_row("engine_frame",preload("res://scripts/engine_frame.gd"),53,53,_setup_with_cart),
 	]
 	_rows.sort_custom(func(a,b):return a.build_order < b.build_order)
 
@@ -134,6 +135,9 @@ func _setup_crane(item: Node3D, _id: String, _made: Dictionary) -> void:
 ## Rows name a method: a lambda that uses `game` holds this factory, and it holds the row.
 func _setup_with_crane(item: Node3D, _id: String, made: Dictionary) -> void:
 	item.setup(game,made.get("service_crane"))
+
+func _setup_with_cart(item: Node3D, _id: String, made: Dictionary) -> void:
+	item.setup(game,made.get("engine_cart"))
 
 func _setup_lift(item: Node3D, id: String, _made: Dictionary) -> void:
 	var side: String = id.trim_suffix("_lift")

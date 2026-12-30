@@ -1,0 +1,15 @@
+# J61 handoff
+- Merge 4028cfab8 joins the seat and pedals from a4e24d24b with thrust frame a8b59454b.
+- Both stage pairs, chapters, prompts, checklist sections, tests and look places remain. Each booster stage now has five viewpoints.
+- The crane keeps the frame’s way up. The seat keeps its belt and stroke cues. Both parents had identical restraints and case timings.
+- Regenerated layout, catalogue images and lettering with two headless imports. No equipment moved or limit changed.
+- The completed pedal tray rests on the cockpit rack after the seat build.
+- Next in picker order is Power core shell, STEP 1 OF 30, “Keel rails”.
+- The first thrust frame ends on the engine cart with cross beams, base plate, fuel elbow and three pump brackets fitted.
+- Next is Backpack delivery, STEP 1 OF 6, “Bring the backpack to the heavy module rig”.
+- Data and text review passed, including 14 generator checks. Inventory and all 18 selected cases plus four fixture jobs passed.
+- The routine budget warning fired. No case reached the 180-second limit.
+- Opening input cases passed. The base plate case starts with the seal fitted. The manual walk uses simulated state.
+- No pictures, rendered review, full-stage run or player playtest. Presentation and full play remain unverified.
+- Next, run the full routine on GitHub before integration.
+- Questions — none.

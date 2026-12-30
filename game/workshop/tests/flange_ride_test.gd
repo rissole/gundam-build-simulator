@@ -36,14 +36,15 @@ func waits() -> void:
 
 ## Straight over the rack, and a little aside, held C lays it back on its rests; from further off the rack's own
 ## posts and rests stop it. Nothing it carries goes through them.
-func back_again(home: Vector3) -> bool:
+func back_again(home: Vector3, tier := 0) -> bool:
 	var over: Vector3 = ride.load_frame.origin
 	leads_to(ride,"with it on the magnets ")
-	for aside in [Vector3.ZERO,Vector3(.25,0,.3)]:
-		if not await fly_to(over+aside,"over the rack, %s aside"%aside):return false
+	# Up first: the base plate hangs down between the posts yet when it is off its rests.
+	for aside in [Vector3.ZERO,Vector3(.25,.4,.3)]:
+		if not await fly_to(over+Vector3.UP*aside.y,"straight up") or not await fly_to(over+aside,"over the rack, %s aside"%aside):return false
 		await board()
 		await hold_key(KEY_C,func():return on_rests(home),900)
-		expect(on_rests(home) and crane.attached_count() == 4 and rack.turned[0] == 0.0,"%s aside, held C lays it back on the rests: %s '%s' '%s'"%[aside,crane.load_pose().origin,ride.blocked_reason,crane.blocked_reason])
+		expect(on_rests(home) and crane.attached_count() == 4 and rack.turned[tier] == 0.0,"%s aside, held C lays it back on the rests: %s '%s' '%s'"%[aside,crane.load_pose().origin,ride.blocked_reason,crane.blocked_reason])
 		if not on_rests(home):return false
 		await half_way_up()
 		await hold_key(KEY_SPACE,func():return ride.phase == "fly",1500)
@@ -92,21 +93,30 @@ func leads_to(on: Node3D, when: String) -> void:
 
 ## No grip while the head still comes down; then the chucks spread.
 func engage(label: String) -> bool:
-	expect(head.frame.visible and head.reel > 0.0 and ride.action_error("magnets") == head.WAIT,label+"no grip while the head comes down: "+ride.action_error("magnets"))
+	expect(head.frame.visible and head.reel > 0.0 and ride.action_error("magnets") == head._wait(),label+"no grip while the head comes down: "+ride.action_error("magnets"))
 	await hold_key(KEY_W,func():return head.reel == 0.0,240)
 	expect(head.reel == 0.0,label+"it is down in the flange")
 	if not await super(label):return false
 	await travel(240,func():return head.grip == 1.0)
 	return head.grip == 1.0
 
+## Whether one of a machine's own controls is lit for the page.
+func cued_machine_control(id: String) -> bool:
+	var machine: Node = game.equipment.get_equipment(id)
+	return game.manual_control_guidance.asked_entries().any(func(entry):return machine.is_ancestor_of(entry.node) or machine.controls().any(func(own):return own.node == entry.node))
+
 func on_magnets() -> void:
 	expect(game.model.assemblies[ENGINE].location == "support:engine_cart" and not page_done(0),"it lies on the cart, the crane still over it")
+	lands_clear(game.runtime.node(ENGINE),pieces_of(cart),"the joint flange: ")
 
 func page_done(page: int) -> bool:return game.manual_progress.status(ENGINE,page) == "done"
 
 func laid(seat: Vector3) -> void:
 	await travel(240,func():return cart.pins == 1.0 and rack.turned[0] == rack.TURN)
 	expect(cart.pins == 1.0,"two pins hold it: %.2f"%cart.pins)
+	var pad: float = cart.plate.global_position.y+cart.data.pads[0][3]
+	var tips: Array = cart.draws.map(func(draw):return (draw.node.global_transform*draw.node.get_aabb()).end.y-pad)
+	expect(tips.all(func(tip):return absf(tip-.020) < .0005),"20 mm into its 25: "+str(tips))
 	expect(rack.turned[0] == rack.TURN,"the rack's empty rests swing away: %.0f"%rack.turned[0])
 	expect(game.runtime.node(ENGINE).global_position.distance_to(seat) < .0005,"it lies where the drawing has it")
 	expect(page_done(0) and tracked() == [ENGINE,1],"the page is done and the plugs are next: "+str(tracked()))

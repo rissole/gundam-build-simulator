@@ -33,8 +33,8 @@ const KNOWN_HIP := ["core pickup","backpack_store seat","head_right pickup",
 ## and the left spar has left it by then (crane_ride_right_leg_test). The right
 ## arm's hangs over the right foot's stand, whose foot is on its leg by then
 ## (crane_ride_arm_store_test). The engine cart's platform lands where the right
-## upper-leg beam lies until the right leg is built (flange_ride_test).
-const OWN_STAGE := ["right_shin","right_arm_store","flange_1"]
+## upper-leg beam lies until the right leg is built (flange_ride_test, axle_ride_test, base_ride_test).
+const OWN_STAGE := ["right_shin","right_arm_store","flange_1","axle_1","axle_2","base_1"]
 ## Both legs' knee forks and upper-leg beams wait where the neck's trestles stand later: the trestles say "Finish the legs
 ## first" until those four are on. Judged and ridden in chest_neck_crane_input_test.
 const NECK := ["top_plate","neck_flange","neck_spoke","neck_nest"]
@@ -48,6 +48,8 @@ const NECK := ["top_plate","neck_flange","neck_spoke","neck_nest"]
 const JAWS := "a real clash: the heavy module rig's jaws open straight up, into the load's way"
 ## The load's collision blocks touch the leg cart by under 10 mm.
 const GRAZE := "its blocks graze the leg cart; what is drawn is clear"
+## The right upper-leg beam lies where the engine cart's platform lands, until the right leg is built.
+const CART := "the right upper-leg beam lies there here; clear where it flies (flange_ride_test, axle_ride_test, base_ride_test)"
 const WAY_OPEN := {
 	"shin":GRAZE,"fork":GRAZE,"right_shin":GRAZE,"right_fork":GRAZE,
 	"outer_shell":"its blocks touch the leg cart, and the ankle brace at the seat; what is drawn is clear",
@@ -56,7 +58,7 @@ const WAY_OPEN := {
 	"left_arm":"the gantry stands in the way here; clear where it flies",
 	"right_arm":"the gantry stands in the way here; clear where it flies",
 	"front_plate":"the lower gantry is shut here; its page opens it (leg_armour_gantry_test)",
-	"flange_1":"the right upper-leg beam lies where its platform lands here; clear where it flies (flange_ride_test)",
+	"flange_1":CART,"axle_1":CART,"axle_2":CART,"base_1":CART,
 	"chest_store":JAWS,"backpack_store":JAWS,"head_baseplate_to_fixture":JAWS,
 	"head_left_to_fixture":JAWS,"head_right_to_fixture":JAWS,"head_top_to_fixture":JAWS,
 }
