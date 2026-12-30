@@ -194,6 +194,9 @@ ROUTINE = (
     'chest_neck_crane_input_test',  # Top plate, flange and spoke from the chest racks onto the nest, the nest onto the bottom plate.
     'chest_neck_trolley_input_test',  # Both end plates off the parts trolley against the webs.
     'chest_ring_nut_input_test',  # The ring nut wound up onto the spoke from below, crouched beside the trestles.
+    'chest_walls_hand_input_test',  # The neck's tray, side plate screws and plugs, spoke's key and bush and its window by hand; saved.
+    'chest_walls_hoist_input_test',  # Both side plates against the neck by the floor hoist, which holds each until four screws are in.
+    'chest_neck_cover_input_test',  # The underside cover turned shut from below, then its seal.
     'chest_lids_hand_input_test',  # The upper pads' keys, the posts' washers, nuts and pins, column plates and header lids by hand; saved.
     'chest_beam_hand_input_test',  # Every pin, web and screw of the shoulder beam on its stands by hand; saved.
     'chest_beam_fixings_input_test',  # Every wedge, cap, pin and screw round the shoulder beam on the chest by hand; saved.
@@ -620,6 +623,9 @@ STAGED = {
     'chest_neck_crane_input_test': 'chest_neck',
     'chest_neck_trolley_input_test': 'chest_neck',
     'chest_ring_nut_input_test': 'chest_neck',
+    'chest_walls_hand_input_test': 'chest_neck_walls',
+    'chest_walls_hoist_input_test': 'chest_neck_walls',
+    'chest_neck_cover_input_test': 'chest_neck_walls',
     'swap_hands_mount_test': 'chest_mounts',
     "eye_start_test": "head_eye",
     "eye_bench_test": "head_sensors",
@@ -887,6 +893,7 @@ CUE_WALKS = {
     'cue_chest_covers_2': 'chest_covers:7:9999',
     'cue_chest_neck_1': 'chest_neck:1:6',
     'cue_chest_neck_2': 'chest_neck:7:9999',
+    'cue_chest_neck_walls_1': 'chest_neck_walls:1:9999',
     'cue_core_shell': 'core_shell:1:6',
     'cue_core_shell_beds': 'core_shell:7:11',
     'cue_core_shell_panel': 'core_shell:12:15',
