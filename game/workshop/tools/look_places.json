@@ -4423,6 +4423,7 @@
   {"id": "head-box-boards", "title": "Boards before the lid", "stage": "head_signals", "page": "Fan coils", "row": 1, "feet": [-4.088, 0, 5.028], "look": [-4.088, 1.01, 4.158]},
   {"id": "head-fan-spin", "title": "First fan spin", "stage": "head_signals", "page": "Fan rotor", "row": 6, "feet": [-4.088, 0, 5.068], "look": [-4.088, 0.889, 4.508]},
   {"id": "head-box-seated", "title": "Box on the shelf", "stage": "head_signals", "page": "Box on the shelf", "row": 2, "feet": [-5.708, 0, 5.348], "look": [-5.728, 1.62, 4.208]},
+  {"id": "head-first-clip", "title": "First baseplate clip before the cable drops", "stage": "head_signals", "page": "Cable run", "row": 2, "feet": [-6.928, 0, 3.958], "look": [-6.208, 0.812, 3.948], "fov": 32},
   {"id": "head-post-clips", "title": "Cable clips", "stage": "head_signals", "page": "Keepers", "row": 1, "feet": [-6.898, 0, 4.448], "look": [-6.208, 1.2, 4.308]},
   {"id": "head-hinge-bushes", "title": "Bushes and click pins", "stage": "head_arms", "page": "Hinge lugs", "row": 7, "feet": [-4.288, 0, 2.778], "look": [-4.308, 0.85, 3.818], "fov": 36},
   {"id": "head-hinge-pivot", "title": "Hook pivot", "stage": "head_arms", "page": "Hold-open hook", "row": 3, "feet": [-3.768, 0, 2.818], "look": [-3.868, 0.83, 3.818], "fov": 31},
