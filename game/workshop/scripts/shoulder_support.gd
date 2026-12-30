@@ -73,8 +73,15 @@ func rig_changed() -> void:
 		_model_changed()
 func rig_error(action: String,_point: String) -> String:
 	if not motion.is_empty():return "Finish the shoulder"
-	if action=="detach" and not secured() and not _self_held():return "Finish the shoulder"
+	if action=="detach" and not secured():return "Finish the shoulder"
 	return ""
+
+## Only the platform switch transfers all four ends to the seated cup at once.
+## A single loose magnet would leave the other three sharing the full load.
+func release_all_error() -> String:
+	if _self_held() and rigged() and motion.is_empty() and tension==1 and game.model.assemblies[spec.uid].parent==spec.owner:return ""
+	return rig_error("detach","")
+
 const MANUAL_COMMANDS=["check_brakes","transfer_weight"]
 # Both commands run from the crane (guide:), which gets no cue.
 func manual_control_entries(_objective: Dictionary) -> Array[Dictionary]:
