@@ -572,7 +572,7 @@ Run them only when explicitly requested, naming the relevant cases:
 
 ```sh
 python3 game/workshop/tools/run_diagnostics.py --list
-python3 game/workshop/tools/run_diagnostics.py --only arm_preflight_test
+python3 game/workshop/tools/run_diagnostics.py --only arm_delivery_test
 ```
 
 Diagnostics have no default/run-all selection and cannot be selected through the
