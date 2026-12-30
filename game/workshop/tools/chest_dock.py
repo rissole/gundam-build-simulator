@@ -1,12 +1,13 @@
 """Dock pages on the lowered chest. The flexible parts follow their model's own line."""
 SUB = "dock"
 CABLES = "chest_dock_cables"
-STAGES = {CABLES: ("Core dock cables", "shoulder", "cabled")}
+STAGES = {CABLES: ("Core dock cables", "frontpost", "cabled")}
 PAGES = {
     "neck": [("Neck cable", [1], "Pull the neck cable up through the spine.", [.65, .4, 1], [0, 1, 0])],
     "plug": [("The first plug", [1, 1, 1], "Slip on the collar, press the contact onto the wire and fit the body. Screw the collar up.", [.6, .45, 1], [0, 1, 0])],
     "sockets": [("Backpack sockets", [2, 2, 2, 2, 2, 2, 2], "Pull both backpack cables through. Fit the plugs, slide the sleeves in and snap the rings on. Turn each socket a quarter turn.", [.6, .45, 1], [0, 1, 0])],
     "shoulder": [("Shoulder cables", [10, 2, 2, 2, 2], "Press the magnet clips onto the spine and beam. Pull each shoulder cable out to the arm and fit the plug.", [.6, .45, 1], [0, 1, 0])],
+    "frontpost": [("Front sockets", [4, 2, 2, 2, 2], "Press two magnets into each foot. Fit the rubber feet and spring contacts, then screw the front sockets down.", [.6, .45, -1], [0, 1, 0])],
 }
 
 
@@ -19,7 +20,12 @@ def prepare(chest, uid, slot):
     if source["family"] == "CH-197":
         slot.update(render="separate", wind=dict(command="slide", axis=[0, 0, 1], rise=.18, turns=0, at=[.12, .15], radius=.07, verb="Slide in"))
     if source["family"] == "CH-198":
-        slot.update(render="separate", wind=dict(command="shut", axis=[0, 0, 1], rise=.003, turns=.25, at=[.02, .035], radius=.045, verb="Turn"))
+        slot.update(render="separate", wind=dict(command="quarter", axis=[0, 0, 1], rise=.003, turns=.25, at=[.02, .035], radius=.045, verb="Turn"))
+    if source["family"] == "CH-198-E":
+        slot.update(render="separate", wind=dict(command="wind", rise=.022, turns=.75, at=[0, .06], radius=.031, verb="Screw down"))
+    if source["family"] == "CH-198-A":
+        slot["requires"] += [n for n, other in chest["sources"].items() if other["family"] == "CH-198-B"
+                             and other["position"][0]*source["position"][0] > 0 and n not in slot["requires"]]
     if "line" not in source:
         return
     line = source["line"]

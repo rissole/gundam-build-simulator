@@ -168,9 +168,11 @@ func supplied(owner: String, sid: String) -> void:
 	var key := owner+"."+sid
 	if places.has(key):home[key] = 1.0;_draw(key)
 
-const MANUAL_COMMANDS = ["wind","shut","pull","press","slide","across"]
+const MANUAL_COMMANDS = ["wind","shut","pull","press","slide","across","quarter"]
 func manual_commands() -> Array:return MANUAL_COMMANDS
-func command_label(action: String, _task: String = "") -> String:return "Pull out" if action == "across" else "Slide in" if action == "slide" else "Press on" if action == "press" else "Pull up" if action == "pull" else "Turn" if action == "shut" else "Screw it in"
+func command_label(action: String, _task: String = "") -> String:
+	return {"across":"Pull out","slide":"Slide in","press":"Press on","pull":"Pull up",
+		"quarter":"Turn","shut":"Turn the cover"}.get(action,"Screw it in")
 func manual_by_hand(_objective: Dictionary) -> bool:return true
 func manual_state() -> Dictionary:
 	var state := {}
