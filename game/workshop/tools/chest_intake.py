@@ -20,6 +20,7 @@ PAGES = {
     "rods": ("Fit the long rods inside and the short rods outside. Add washers and torque the nuts.", "Torque", "long"),
     "coils": ("Push the six coils onto the iron core.", "Push", "press"),
     "case": ("Fit the motor case and tap in the bearing.", "Tap", "tap"),
+    "drum": ("Key the drum to the shaft and clip on the ring.", "Clip", "slide"),
 }
 
 STAGES = [(10, "vanes", "vanes"), (24, "fan", "fan"), (28, "filter", "filter")]
