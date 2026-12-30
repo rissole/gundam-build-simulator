@@ -233,17 +233,38 @@ def engine(reg, sources, parts):
                            machine_scope=dict(service_crane=dict(task=sid)), completed_by=dict(all=[dict(owner=name, slot=sid), done]),
                            diagram_views=view(title, [*whole, *its], ready, {**{uid: .22 for uid in whole}, **{uid: .34 for uid in its}})))
         ready = made[f"axled_{unit}"] = ready+[sid, *its]
+    fore, aft, *pins = planned = page(reg, 1, "t6")["slots"]
+    pins, screws = pins[:4], pins[4:]
+    assert [sources[uid]["family"] for uid in planned] == ["BP-208", "BP-209", *["D-12040"]*4, *["H-12040"]*4]
+    for uid, before in {fore: ready, aft: [fore], **{uid: [aft] for uid in pins}, **{uid: pins for uid in screws}}.items():
+        kind = sources[uid]["family"].lower()
+        slots[uid] = dict(accepts=kind, label=SHARED.get(kind) or parts[kind]["title"], pose_source=uid, requires=before)
+        if uid in (fore, aft, *pins):
+            slots[uid]["render"] = "separate"     # each goes home on its own way (scripts/engine_frame.gd)
+    # The way each piece still has to go once it is set in place: `far` off its seat along `out` in the
+    # engine's axes (a dowel's is its own), and where the hand takes it.
+    beam = lambda uid: dict(how="slide", pieces=[uid], name=parts[sources[uid]["family"].lower()]["short_title"], out=[0, -1, 0], far=.30, grip=[0, -.235, 0])
+    moves = dict(fore=beam(fore), aft=beam(aft), dowels=dict(how="tap", pieces=pins, name="Dowel", far=.022, grip=[0, .040, 0], near=.04))
+    move = lambda command: dict(op="operate", machine="engine_frame", command=command, completed_by=dict(machine="engine_frame", owner="@self", turned=command))
+    manual.append(dict(title="Cross beams", goal="Set each beam in the slots of both side plates and slide it down.", slots=[fore, aft], view="components",
+                       objectives=[fit(fore), move("fore"), fit(aft), move("aft")], diagram_views=view("Cross beams", [fore, aft], ready, {fore: .34, aft: .34})))
+    out = lambda uid, by: [by if sources[uid]["position"][0] > 0 else -by, 0, 0]
+    manual.append(dict(title="Beam dowels", goal="Tap a dowel into each end of both beams. Drive the four screws down into the joint flange.", slots=[*pins, *screws], view="components",
+                       objectives=[fit(*pins), move("dowels"), fit(*screws)],
+                       diagram_views=view("Beam dowels", [*pins, *screws], [*ready, fore, aft], {uid: .34 for uid in screws})))
+    manual[-1]["diagram_views"][0]["offsets"].update({uid: out(uid, .14) for uid in pins})
+    ready = made["beamed"] = ready+planned
     home, turned = engine_stands.on_rack(flange, frame)
     parent = dict(id=name, definition=name, label="Thrust frame", base=flange, location="support:plate_rack_1", home=home, home_rotation_degrees=turned)
     return parent, dict(title="Thrust frame", carry_class="equipment", interaction="components", root_slot=flange, frame_source=flange, render_groups=True,
-                        milestones=dict(made, ready=ready), slots=slots, manual=manual, engine=dict(ring=ring))
+                        milestones=dict(made, ready=ready), slots=slots, manual=manual, engine=dict(ring=ring, moves=moves))
 
 
 def generate():
     reg = json.loads((OUT/"rest/booster-rest.json").read_text())
     files, models, sources, parts, items = {}, {}, {}, {}, []
     keep = defaultdict(dict)
-    pages = [page(reg, 1, name) for name in ("t1", "t2", "t3", "t4", "t5")]
+    pages = [page(reg, 1, name) for name in ("t1", "t2", "t3", "t4", "t5", "t6")]
     for uid in (uid for p in pages for uid in p["slots"]):
         s = sources[uid] = source(reg, uid)
         keep[s["model"]][s["node"]] = s["node"]

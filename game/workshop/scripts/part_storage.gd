@@ -38,6 +38,8 @@ var kept_back: Dictionary = {}
 var _kept: Dictionary = {}
 ## The chest's largest pieces, on the open floor (chest_racks.gd).
 var racks: Node3D
+## The boosters' beams, on the open floor (engine_hand_rack.gd).
+var beam_rack: Node3D
 
 func _init(workshop: Node) -> void:
 	game = workshop
@@ -71,6 +73,9 @@ func setup() -> void:
 	racks = preload("res://scripts/chest_racks.gd").new()
 	add_child(racks)
 	racks.setup(self)
+	beam_rack = preload("res://scripts/engine_hand_rack.gd").new()
+	add_child(beam_rack)
+	beam_rack.setup(self)
 	add_child(preload("res://scripts/engine_stand.gd").new(self))
 	_draw_fittings()
 	_see_steel()
@@ -809,6 +814,7 @@ func refresh() -> void:
 		var prop = game.bins[kind].get_node_or_null("ShelfPart")
 		if prop:prop.visible = count>0 and not kept_back.has(kind)
 		if racks != null:racks.restock(kind,count)
+		if beam_rack != null:beam_rack.restock(kind,count)
 		var standing: CollisionShape3D = game.bins[kind].get_node_or_null("Standing")
 		if standing:standing.disabled = count==0 or kept_back.has(kind)
 	_kept = kept_back.duplicate()

@@ -328,13 +328,13 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 			m.work(owner,command)
 			return ""
 		"chamber_frames","engine_head":
-			if command in ["away","clear"]:return await _held(stages._equipment("service_crane"),KEY_SPACE,func():return m.manual_proves({"owner":owner,"turned":command}))
+			if command in ["away","clear"] or command.ends_with("_off"):return await _held(stages._equipment("service_crane"),KEY_SPACE,func():return m.manual_proves({"owner":owner,"turned":command}))
 			return await _turned_over(m)
 		"chamber_valve":
 			m.turn(owner,1.0)
 			m.physics(0.0)
 			return ""
-		"fuel_plug","axle_nut":
+		"fuel_plug","axle_nut","engine_frame":
 			m.work(owner,command)
 			return ""
 		"chamber_build":

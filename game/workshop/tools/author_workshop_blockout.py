@@ -948,6 +948,7 @@ def contract():
         engine_bed=engine_stands.bed(),
         engine_cart=engine_stands.cart(),
         engine_rack=engine_stands.rack(),
+        engine_hand_rack=engine_stands.hand_rack(),
         mobile_platform=dict(size=[1.6,3.6], deck_size=[1.2,2.2], heights=[.45,2.4],
                              speed=.8, lift_speed=.5, parking=[MOBILE_PARKING[0],0,MOBILE_PARKING[1]]),
         crane=dict(runways=[-12.5,25.3], columns=[-7,1,19,37],

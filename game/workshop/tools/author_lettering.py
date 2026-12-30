@@ -231,6 +231,8 @@ def bake(prefix, check):
     # The chest's racks on the open floor: a slot has the narrow card.
     for place in workshop['chest_racks']['places']:
         orders['chest'][place['number']] = 120 if place['bed'] == 'slot' else 200
+    for place in workshop['engine_hand_rack']['places']:
+        orders['booster_engines'][place['number']] = 200
     for drawer in hall['fasteners']['drawers']:
         if drawer['family']:
             orders['fasteners'][drawer['family']] = {'small': 120, 'medium': 160, 'large': 300}[drawer['size']]

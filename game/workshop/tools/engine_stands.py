@@ -2,6 +2,10 @@
 the axle block as its end piece, and the engine cart beside it, each on a plate that comes up out of
 the floor (scripts/pit_stand.gd). And the rack the crane takes the thrust frame's plates from
 (models/rigs/engine-racks)."""
+import json
+from math import cos, radians, sin
+
+from workshop_zones import ASSETS
 
 ORIGIN = [1.60, 0, 18.50]
 # In the bed's frame. The block is one with it, so its place is this one number.
@@ -56,6 +60,9 @@ PADS = [(x, z) for x in (-.5, .5) for z in (-.27, .17)]
 PAD, PAD_TOP = .055, .450
 CHASSIS = [[-.70, .70, .04, .29, -.70, .70], [-.70, -.36, .29, .42, -.33, .23], [.36, .70, .29, .42, -.33, .23]]
 
+# The mallet stands on its face on the chassis, beside the frame.
+MALLET = [.53, .29, .40]
+
 RACK = [-3.60, 0, 33.65]
 # The plates lie on it as they go on the cart, a quarter turn round, their datum this high (the
 # drawing's own height is its A).
@@ -67,7 +74,31 @@ def cart():
     x, _, z = CART
     a, b, c, d = CART_HOLE
     return dict(origin=CART, holes=[rounded([x+a, x+b, z+c, z+d])], stroke=CART_STROKE, lids=CART_LIDS, solids=[rounded(box) for box in CHASSIS],
-                pads=[rounded([px-PAD, px+PAD, CHASSIS[1][3], PAD_TOP, pz-PAD, pz+PAD]) for px, pz in PADS])
+                mallet=MALLET, pads=[rounded([px-PAD, px+PAD, CHASSIS[1][3], PAD_TOP, pz-PAD, pz+PAD]) for px, pz in PADS])
+
+
+# The shelves for what is carried in both hands: X of a bay's middle, the shelf's two levels, the
+# pieces' datum over each and its Z, all in the rack's frame. The first engine's on the upper one.
+HAND = dict(origin=[-11.99, 0, 32.80], turn=-90, front=.34, solids=[[-2.49, 2.49, 0, 1.72, -.34, .34]])
+SHELVES = (1.15, .46)
+BAYS = {"BP-208": [(-1.715, .165, -.260, 0)], "BP-209": [(-.315, .165, .425, 0)]}
+
+
+# As they stand there, on their edge.
+SIZES = {"BP-208": [1.264, .505, .171], "BP-209": [1.281, .505, .290]}
+
+
+def hand_rack():
+    drawn = json.loads((ASSETS/"boosters/rest/booster-rest.json").read_text())["sources"]
+    places = []
+    for number, bays in BAYS.items():
+        # Upside down, as on the cart.
+        px, py, pz = drawn[number+"__001"]["position"]
+        seats = [dict(at=rounded([x+cos(radians(yaw))*px-sin(radians(yaw))*pz, level+up-py, z-sin(radians(yaw))*px-cos(radians(yaw))*pz]),
+                      turn=[180, yaw, 0]) for level in SHELVES for x, up, z, yaw in bays]
+        # Its card hangs from the upper shelf, under the piece.
+        places.append(dict(kind=number.lower(), number=number, seats=seats, size=SIZES[number], card=rounded([bays[0][0], SHELVES[0]-.10, .222])))
+    return dict(HAND, places=places)
 
 
 def rack():

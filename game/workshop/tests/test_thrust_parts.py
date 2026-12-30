@@ -1,4 +1,4 @@
-"""The thrust frame's playable pages against the registered build (thrust t1 to t4)."""
+"""The thrust frame's playable pages against the registered build (thrust t1 to t6)."""
 from collections import Counter
 import json
 from pathlib import Path
@@ -26,9 +26,9 @@ class ThrustParts(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
 
     def test_every_registered_piece_goes_on_once(self):
-        """Two axles, the fuel plug and the frame on its cart hold the first engine's t1 to t4, none left over."""
+        """Two axles, the fuel plug and the frame on its cart hold the first engine's t1 to t6, none left over."""
         planned = Counter(family(uid) for page in self.reg["order"] if page["sub"] == "thrust" and page["unit"] == 1
-                          and page["page"] in ("t1", "t2", "t3", "t4") for uid in page["slots"])
+                          and page["page"] in ("t1", "t2", "t3", "t4", "t5", "t6") for uid in page["slots"])
         built = Counter()
         for assembly in self.doc["assemblies"].values():
             slots, seen = assembly["slots"], {assembly["root_slot"]}
@@ -57,6 +57,29 @@ class ThrustParts(unittest.TestCase):
             self.assertAlmostEqual(got, want, places=4)
         # Its pads carry it: the joint face lies on them.
         self.assertTrue(all(abs(pad[3]-(.640-.190)) < 1e-6 for pad in cart["pads"]))
+
+    def test_axles_land_as_drawn(self):
+        """The crane takes each axle off its shoulder and lays it where the drawing has it, its tongue outwards."""
+        layout = json.loads((GAME / "assets/workshop-layout.json").read_text())
+        cart = layout["workshop"]["engine_cart"]["origin"]
+        for i, side in ((1, 1), (2, -1)):
+            task, axle = layout["crane"]["tasks"][f"axle_{i}"], self.doc["assemblies"][f"booster_axle_{i}"]
+            root = self.reg["sources"][f"BP-203__00{i}"]["position"]
+            for got, want in zip(task["receiver_pose"]["position"], (cart[0]+root[0], .640-root[1], cart[2]-root[2])):
+                self.assertAlmostEqual(got, want, places=4)
+            self.assertEqual(task["source_pose"]["rotation_degrees"], axle["station_hold"]["rotation_degrees"])
+            self.assertEqual(task["hanger"]["slew"], -90*side)
+
+    def test_beams_go_down_their_slots(self):
+        """What still has to go home once it is set in stands off its seat along the registered way."""
+        engine = self.doc["assemblies"]["booster_engine_1"]
+        for command, move in engine["engine"]["moves"].items():
+            for uid in move["pieces"]:
+                way = self.reg["ways"][uid][0]
+                self.assertEqual(engine["slots"][uid]["render"], "separate")
+                self.assertLessEqual(move["far"], sum(abs(v) for v in way))
+                if "out" in move:
+                    self.assertGreater(sum(a*b for a, b in zip(move["out"], way)), 0, command)
 
     def test_axles_stand_on_the_block(self):
         """Each has its own shoulder, and stands on its tongue with the engine's axis over it."""

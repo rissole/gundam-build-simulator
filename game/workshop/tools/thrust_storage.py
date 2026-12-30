@@ -16,7 +16,7 @@ SHARED = {9: "OR-038", 10: "R-80"}
 # The axles low: they are the heaviest thing here that is carried.
 SHELF = ("L", ["BP-203", "BP-202"])
 # Screws no other section has, in the hardware bank.
-BANK = dict(small=["H-08040"])
+BANK = dict(small=["H-08040", "D-12040"])
 assert len(WALL) == 23
 
 
@@ -33,8 +33,8 @@ AIR = ("L", ["BP-210", None])
 SEALS = ("s", [None, "OR-552", None])
 RUN = dict(chamber_storage.RUN, west=chamber_storage.RUN["west"]+[SEALS], east=[SMALL, cabinet(PUMPS)]+REST+[AIR], back=[("m", WALL), SHELF])
 PLACES = {pn for pn in WALL+list(SHARED.values())+SHELF[1]+AIR[1]+SEALS[1]+BANK["small"] if pn}
-# The crane takes these from the plate rack (engine_stands.py).
-RACKED = {"BP-201"}
+# The crane takes these from the plate rack, and both hands these from the beam rack (engine_stands.py).
+RACKED = {"BP-201", "BP-208", "BP-209"}
 
 
 def stock(doc):

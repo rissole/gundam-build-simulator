@@ -56,6 +56,7 @@ func _init(workshop: Node) -> void:
 		_row("engine_cart",preload("res://scripts/engine_cart.gd"),43,43,_setup_with_layout),
 		_row("engine_rack",preload("res://scripts/engine_rack.gd"),44,44,_setup_with_layout),
 		_row("engine_head",preload("res://scripts/engine_head.gd"),45,45,_setup_with_crane),
+		_row("engine_frame",preload("res://scripts/engine_frame.gd"),46,46,_setup_plain),
 	]
 	_rows.sort_custom(func(a,b):return a.build_order < b.build_order)
 
