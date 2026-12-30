@@ -70,6 +70,13 @@ class ThrustParts(unittest.TestCase):
             self.assertEqual(task["source_pose"]["rotation_degrees"], axle["station_hold"]["rotation_degrees"])
             self.assertEqual(task["hanger"]["slew"], -90*side)
 
+    def test_every_drawn_piece_is_registered(self):
+        known = {*self.doc["sources"], *json.loads((GAME / "assets/boosters/pump.json").read_text())["sources"]}
+        for name, build in self.doc["assemblies"].items():
+            for page in build["manual"]:
+                for view in page["diagram_views"]:
+                    self.assertLessEqual({*view["sources"], *view["context"], *view["offsets"]}, known, (name, page["title"]))
+
     def test_beams_go_down_their_slots(self):
         """What still has to go home once it is set in stands off its seat along the registered way."""
         engine = self.doc["assemblies"]["booster_engine_1"]

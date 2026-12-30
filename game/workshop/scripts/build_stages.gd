@@ -884,11 +884,12 @@ func _booster_axles() -> String:
 func _booster_frame() -> String:
 	var built: Dictionary = game.runtime.definition(BOOSTER_ENGINE).milestones
 	var error := _transfer("flange_1")
+	if error.is_empty():error = _park()
 	if error.is_empty():error = fill_whole(BOOSTER_ENGINE,built.piped)
 	for unit in [1,2]:
 		if error.is_empty():error = _transfer("axle_%d"%unit)
+		if error.is_empty():error = _park()
 		if error.is_empty():error = fill_whole(BOOSTER_ENGINE,built["axled_%d"%unit])
-	if error.is_empty():error = _park()
 	if not error.is_empty():return error
 	return "" if game.model.milestone(BOOSTER_ENGINE,"axled_2") else "Screw both axles onto the joint flange."
 
