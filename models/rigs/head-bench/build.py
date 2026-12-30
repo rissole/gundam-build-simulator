@@ -50,6 +50,8 @@ def frame():
     p.box(S,(2.47,2.67,.37),(.13,.14,.77),.005)
     p.prism(S,[(.35,2.60),(.755,2.60),(.755,2.18),(.69,2.18),(.35,2.54)],'x',2.44,2.50,.004)
     p.box(D,(2.47,2.695,.82),(.16,.115,.165),.004)
+    add("Bed",p)
+    p = kit.Part()
     # Rolled section with bolted stops and two running surfaces.
     p.box(S,(.825,2.53,.045),(3.42,.114,.018))
     for dy in (-.063,.063):
@@ -59,7 +61,7 @@ def frame():
         for i in sides:
             p.rod(B,(x,2.50,.045+i*.04),(x+(.022 if x<0 else -.022),2.50,.045+i*.04),.017)
             p.bolt((x,2.54,.045+i*.081),(0,0,i))
-    add("Bed",p)
+    add("Rail",p)
 
 
 def carriage():

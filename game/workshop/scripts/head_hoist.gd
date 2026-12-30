@@ -85,6 +85,7 @@ func _piece(part: String) -> MeshInstance3D:
 
 func _build_bench() -> void:
 	_piece("Bed")
+	_piece("Rail")
 	_block(Vector3(.70,-.683,0),Vector3(.46,.11,1.1))
 	_block(Vector3(2.47,.995,.82),Vector3(.13,3.49,.13))
 	_block(M.BENCH+Vector3(0,-.43,.05),Vector3(1.78,.64,1.30))
