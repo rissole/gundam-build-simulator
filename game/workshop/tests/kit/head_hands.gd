@@ -5,7 +5,7 @@ const Cue = preload("res://tests/kit/cue_walk.gd")
 var machine: Node
 var survey: RefCounted
 
-func section(first: int, end: int, fixture := "", split := 0, start_row := 0, end_row := 9999) -> void:
+func section(first: int, end: int, fixture := "", split := 0, start_row := 0, end_row := 9999, last := 0) -> void:
 	started = Time.get_ticks_msec()
 	var base := 52 if first>=52 else 42 if first>=42 else 22 if first>=22 else 9 if first>=9 else 0
 	var prepared: Node = null
@@ -28,7 +28,8 @@ func section(first: int, end: int, fixture := "", split := 0, start_row := 0, en
 		# Supply the other rows just as the picker does for earlier pages.
 		for i in mini(page.objectives.size(),end_row):
 			var objective: Dictionary=page.objectives[i]
-			if i<start_row or split and not test_part("first" if i<split else "last"):
+			var part := "first" if i<split else "middle" if i<last else "last"
+			if i<start_row or split and not test_part(part):
 				if objective.op=="fit":Stages.new(game)._fill(build,objective.slots)
 				else:
 					expect(machine.pending()==objective.command,"Supply "+objective.command)
@@ -36,6 +37,15 @@ func section(first: int, end: int, fixture := "", split := 0, start_row := 0, en
 				await frames(2)
 				continue
 			if objective.op=="operate":
+				if machine.feed<1:
+					if objective.command=="shell_102_l":await save_transfer()
+					# Step the automatic return, pickup, roll, crossing and handoff.
+					for tick in 16:
+						if machine.feed>=1:break
+						expect(machine.controls().is_empty(),"No grip during transfer")
+						machine.physics(.2)
+					await frames(2)
+					expect(machine.feed==1,"Load offered after travel "+objective.command)
 				if not await stroke(objective.command):return
 			elif not await row_of_parts(objective.slots):return
 		await frames(2)
@@ -103,6 +113,22 @@ func row_of_parts(ids: Array) -> bool:
 	if held:driver.click(MOUSE_BUTTON_LEFT,false,false)
 	if game.model.selected_kind()!="":driver.tap(KEY_B)
 	return true
+
+func save_transfer() -> void:
+	for tick in 120:
+		if machine.feed>=.56:break
+		await frames(1)
+	var uid: String = machine.strokes.shell_102_l.load
+	var before: Transform3D = machine.loose[uid].transform
+	var hook: Transform3D = machine.block.transform
+	expect(machine.feed<.75 and machine.controls().is_empty() and machine.shelf_uid==uid,"No grip or index during crossing")
+	var slot := preload("res://scripts/workshop_save.gd").new(game,path)
+	var error := slot.write(game.save.snapshot())
+	await frames(6)
+	expect(not machine.loose[uid].transform.is_equal_approx(before),"Guard travels during feed")
+	expect(error.is_empty() and slot.load_saved(),"Load during automatic feed "+error)
+	preload("res://scripts/workshop_save.gd").delete(path)
+	expect(machine.loose[uid].transform.is_equal_approx(before) and machine.block.transform.is_equal_approx(hook) and machine.controls().is_empty(),"Restore moving guard and hook")
 
 func stroke(cmd: String) -> bool:
 	var entries: Array = machine.controls()

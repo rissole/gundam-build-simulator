@@ -9,6 +9,11 @@ const Stages = preload("res://scripts/build_stages.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
 ## Recipe -> the stage boundary it starts from.
 const BASES = {
+	"head_second_p2": "head_second",
+	"head_second_p3": "head_second",
+	"head_second_p4": "head_second",
+	"head_second_p5": "head_second",
+	"head_second_p6": "head_second",
 	"head_bridge_p2": "head_bridge",
 	"head_bridge_p3": "head_bridge",
 	"head_bridge_p4": "head_bridge",
@@ -66,6 +71,13 @@ static func known(name: String) -> bool:return is_recipe(name) or name in Stages
 
 ## Applies a recipe's moves to a workshop at its base boundary. Returns why not. Await it.
 static func make(game: Node, name: String) -> String:
+	if base(name)=="head_second":
+		var stages := Stages.new(game)
+		var error := stages._on_stand("head_second")
+		if not error.is_empty():return error
+		for page in game.runtime.definition("head_second").manual.slice(0,int(name.get_slice("_p",1))-1):
+			for row in page.objectives:stages._fill("head_second",row.slots)
+		return ""
 	if name.begins_with("head_"):
 		var first := 52 if base(name)=="head_bridge" else 42 if base(name)=="head_skull" else 22 if base(name)=="head_arms" else 9 if base(name)=="head_signals" else 0
 		return Stages.new(game)._supply_stand(first,first+int(name.get_slice("_p",1))-1)
@@ -95,6 +107,13 @@ static func make(game: Node, name: String) -> String:
 static func errors(game: Node, name: String) -> Array[String]:
 	if not is_recipe(name):return Stages.new(game).stage_errors(name)
 	var problems: Array[String] = []
+	if base(name)=="head_second":
+		var next := int(name.get_slice("_p",1))-1
+		var pages: Array = game.runtime.definition("head_second").manual
+		for index in pages.size():
+			for sid in pages[index].slots:
+				if game.model.assemblies.head_second.slots[sid].is_empty()!=(index>=next):problems.append("Unexpected camera seat "+sid)
+		return problems
 	if name.begins_with("head_"):
 		var first := 52 if base(name)=="head_bridge" else 42 if base(name)=="head_skull" else 22 if base(name)=="head_arms" else 9 if base(name)=="head_signals" else 0
 		var next := first+int(name.get_slice("_p",1))-1

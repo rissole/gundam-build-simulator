@@ -12,16 +12,20 @@ func stack_section(index: int) -> void:
 	elif not await hung(build):
 		return
 	var page: Dictionary = pages()[index]
-	var split: int = [9,9,5,6,6,7][index]
-	if test_part("first"):
-		if not await fit_rows(page,page.objectives.slice(0,split)):return
-		expect(game.manual_progress.evaluation(build,index).current==split,"First half of "+page.title)
-	else:
-		for row in page.objectives.slice(0,split):Stages.new(game)._fill(build,row.slots)
-		await frames(3)
-	if test_part("last"):
-		if not await fit_rows(page,page.objectives.slice(split)):return
-		expect(page_done(build,index),page.title+" finished")
+	var cuts: Array = [[9],[9],[5],[5,8],[6,9],[4,8]][index]
+	var start := 0
+	for i in cuts.size()+1:
+		var label := "first" if i==0 else "last" if i==cuts.size() else "middle"
+		var end: int = cuts[i] if i<cuts.size() else page.objectives.size()
+		var rows: Array = page.objectives.slice(start,end)
+		if test_part(label):
+			if not await fit_rows(page,rows):return
+			if end==page.objectives.size():expect(page_done(build,index),page.title+" finished")
+			else:expect(game.manual_progress.evaluation(build,index).current==end,"Reached row %d of "%end+page.title)
+		elif i<cuts.size():
+			for row in rows:Stages.new(game)._fill(build,row.slots)
+			await frames(3)
+		start = end
 
 # One stack spans several of the first eye's pages. A turn to reach
 # the focus gears must not use up the turn for fitting the housing.

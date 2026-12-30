@@ -1,7 +1,7 @@
 extends "res://tests/kit/head_hands.gd"
 
 func run() -> void:
-	await section(42,43,"head_skull")
+	await section(42,43,"head_skull",3)
 	finish("HEAD_SKULL_70")
 
 func stroke(cmd: String) -> bool:
