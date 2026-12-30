@@ -40,7 +40,7 @@ func restore(data: Dictionary) -> void:
 	bend = data.bend
 	super(data)
 
-func setup(owner_mast: Node) -> void:
+func load_arm(owner_mast: Node) -> void:
 	mast = owner_mast
 	cart = mast.cart
 	guide = mast.guide
@@ -59,6 +59,10 @@ func setup(owner_mast: Node) -> void:
 	rows.clear()
 	read_parts("elbow-rams.json")
 	for i in rows.size():rows[i].index = i
+
+
+func setup(owner_mast: Node) -> void:
+	load_arm(owner_mast)
 	for base in [0,46]:
 		for i in 6:run_of(base+i,["Lower","Thread","Wrap","Stretch","Wrap","Slide"][i])
 		ops.append({"cue":("ramIn" if base==0 else "ramOut")+".4","members":[base],"verb":"Pull"})

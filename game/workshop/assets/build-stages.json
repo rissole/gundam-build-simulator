@@ -303,6 +303,22 @@
       "you_do": "Build and pin both elbow rams."
     },
     {
+      "id": "arm_lines",
+      "title": "Elbow lines",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Route the lines and power the elbow."
+    },
+    {
+      "id": "arm_shells",
+      "title": "Forearm shells",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Fit the shield, cheeks and gauntlet clamp."
+    },
+    {
       "id": "arm_mast",
       "title": "Arm mast",
       "group": "arms",
