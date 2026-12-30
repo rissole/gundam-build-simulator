@@ -400,7 +400,8 @@ func validate(data: Variant, candidate: AssemblyModel = null, _world: Dictionary
 		var slots: Dictionary = model.assemblies[id].slots
 		var state: Variant = data.get(id)
 		if not state is Dictionary or not state.get("made") is Dictionary:return bad
-		var supported: bool = model.assemblies[id].location=="station:"+pumps[id].stand
+		# On its stand, or whole in the engine.
+		var supported: bool = model.assemblies[id].location=="station:"+pumps[id].stand or not str(model.assemblies[id].parent).is_empty()
 		if not supported and (not state.made.is_empty() or not model.assemblies[id].history.is_empty()):return bad
 		for step in state.made:
 			if not LABELS.has(step) or state.made[step]!=true:return bad
