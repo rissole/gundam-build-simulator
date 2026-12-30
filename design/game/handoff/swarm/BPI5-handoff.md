@@ -8,6 +8,12 @@ Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645
 - **Next:** what the full run, the pictures and the Astra review find. No page beyond t18 before this is in main; then the second engine.
 - **Platforms:** no later trip's platform comes down where the finished engine stands (`engine_trips_test`, `crane_ride_arm_store_test`, `crane_ride_pauldrons_test`, `crane_ride_head_test`). The cart's own trips need x -4.55 to -1.45 free at z 17.7 to 19.3 and x -4.35 to -2.05 at z 20.0 to 21.65, above 1.2 m: the neck box's trestles were in the first.
 - **Workbench 3:** its first stand is empty once pump 1 is in the engine, so the eye, the range finder and the finger hang there: nearer than Workbench 4. `eye_bench_test` works out the nearest empty stand itself.
+- **Shoes and magnets:** with the chamber on the bed `engine_bed.release_error()` answers for every trip: full sole pressure, or the magnets stay. The shoes wait for the head's grip (`shoes_guard_test`). None of the engine's other loads is lifted off a support that moves under it.
+- **Joining the neck box branch:** it brings its own `_come_to()` in `manual_control_guidance.gd`. Take that one, drop `_step_round()` and `from_below`, and have it look with `entry.get("sight_depth",.065)`; `turbine_way_test` says whether it still leads.
+- **Later, from review RVB3:**
+  - The shoes' bar is dragged almost along the line of sight, so half the way looked at moves it 12%. Project the drag onto its rail, or turn the handle across the rider.
+  - The bar's clamp stands in the rail block over its last 5 mm.
+  - The two flat port seals (OR-080 and BP-230) stand 2.6 mm into the faces they lie between. A question for the models, before the second engine: compressed, or recessed?
 
 ## From c7 to the chamber's end
 
