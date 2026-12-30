@@ -6719,6 +6719,8 @@ Refusals changed in this stage. “Plug both oil hoses in first.” → “Conne
 
 Load Power core lid (`./play.command -- --stage=core_close`). The door starts locked.
 
+**Look settled.** The user on the finished core's picture, 30 Dec 2026: "looks fucking awesome bro". Change nothing about its shape or colours. The build itself is not played yet.
+
 - [ ] At load, Power core lid · STEP 1 OF 12, “Panel skin and rims”, can you find the near panel on the rack?
 - [ ] Power core lid · STEP 6 OF 12, “First catch”, does flicking the hook make the spring action clear?
 - [ ] Power core lid · STEP 9 OF 12, “Lid”, can you follow the bar to Down and see the lid snap home?
