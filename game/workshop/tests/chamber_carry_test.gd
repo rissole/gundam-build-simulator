@@ -26,7 +26,8 @@ func carry(id: String) -> bool:
 	var shelf: Node3D = game.bins["bp-151"]
 	var point: Vector3 = game.storage.aim_point(shelf)
 	game.manual_progress.pin(id,0)
-	await frames(4)
+	# Guidance updates in _process. Several physics ticks can share one view.
+	await frames(2,false)
 	var cue: Node = game.manual_placement_guidance
 	expect(cue.placements()==[{"pickup":id,"build":id}] and cue.assembly_ghost.visible and cue.assembly_ghost.global_position.distance_to(game.bodies[id].global_position)<.01,"the manual lights "+id+" on its card: "+str([cue.placements(),cue.assembly_ghost.visible]))
 	await aim("in aisle 8 at the screw rings",point,Vector3(18.275,.025,point.z))
@@ -36,11 +37,12 @@ func carry(id: String) -> bool:
 	await frames(6)
 	expect(game.held_build()==id,"Take "+id+" from the aisle: "+toast())
 	if game.held_build()!=id:return false
-	expect(cue.placements()==[{"station":station,"build":id}] and cue.assembly_ghost.visible,"in hand, its stand is the only cue: "+str(cue.placements()))
 	var body: WorkshopPart = game.bodies[id]
 	# Level the grip and step away from the rack before turning south.
 	driver.look_angles(PI/2)
 	await caught_up(body)
+	await frames(2,false)
+	expect(cue.placements()==[{"station":station,"build":id}] and cue.assembly_ghost.visible,"in hand, its stand is the only cue: "+str(cue.placements()))
 	if not await stride(body,KEY_S,Vector3.AXIS_X,18.375):return false
 	driver.look_angles(PI)
 	await caught_up(body)

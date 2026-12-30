@@ -63,7 +63,7 @@ func goes_back(what: String, point: Vector3, out: Vector3, beside: Array, next: 
 	var marker: Node = game.manual_cue_marker
 	var off: float = (marker.pointed-point).length() if marker.pointed is Vector3 else INF
 	expect(key_line() == "Click Place" and off < .25,"the arrow is on it and a click puts it back: %.2f %s"%[off,shown().replace("\n"," | ")])
-	click();await frames(6)
+	click();await frames(2,false)
 	drawers = guide.sources.map(func(found):return str(found.get("bin",found.get("build",""))).to_upper())
 	drawers.append_array(guide.placements().map(func(found):return str(found.get("pickup",""))))
 	expect(not game.model.hands_occupied() and next.to_upper() in drawers,"back on its shelf, and the next part is lit: %s %s"%[drawers,toast()])

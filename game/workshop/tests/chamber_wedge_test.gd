@@ -62,10 +62,11 @@ func stand_follows() -> void:
 				var ring := Basis(Vector3.UP,way*i*TAU/64)*Basis(Vector3.RIGHT,tip)
 				# Resumed as a frame begins, so that the stand has had one frame for each pose.
 				if i==0:await process_frame
+				# The stand consumes this frame’s delta before the next process_frame.
+				var most: float = stand.SWING*maxf(root.get_process_delta_time(),1.0/60)
 				work.set_pose(station,ring)
 				await process_frame
 				if i==0:continue
-				var most: float = stand.SWING*maxf(root.get_process_delta_time(),1.0/60)
 				jump = maxf(jump,before.get_rotation_quaternion().angle_to(stand.arm.basis.get_rotation_quaternion())/most)
 				front = maxf(front,(stand.arm.basis*Vector3.LEFT).z)
 				apart = maxf(apart,stand.cradle.basis.get_rotation_quaternion().angle_to(work.stands[station].pose.get_rotation_quaternion()))
