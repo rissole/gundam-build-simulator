@@ -169,6 +169,8 @@ static func evaluate(game, owner: String, page: Dictionary) -> Dictionary:
 		if not proves(game,_bind(objective.get("completed_by",{}),owner)):
 			expected.merge(machine.manual_effect(effect_objective),true)
 			expected.merge(scope.get(machine_id,{}))
+		else:
+			for key in scope.get(machine_id,{}):expected.erase(key)
 		cumulative[machine_id] = expected
 		if blind.is_empty() and _machines_match(game,cumulative) and guards.all(func(guard):return proves(game,guard)):latest = k
 	for k in sequence.size():
@@ -411,7 +413,7 @@ static func _check_proof(value, definitions: Dictionary, machines: Dictionary, p
 	if str(value.get("machine","")) == "coil_winder":
 		var wound: bool = value.get("winding") in ["inner","outer"] or value.get("locks") == "shut"
 		if value.size()!=3 or value.get("owner")!="@self" or not wound:found.append(prefix+"invalid winder evidence")
-	elif str(value.get("machine","")) in ["engine_crank","band_handle","pump_drive","ring_catch","mount_latch","eye_drive","range_drive","chamber_build"]:
+	elif str(value.get("machine","")) in ["engine_crank","band_handle","pump_drive","ring_catch","mount_latch","eye_drive","range_drive","finger_drive","chamber_build","chamber_valve","chamber_frames"]:
 		# A definition that several builds share can't name one of them: that proof would never be true.
 		var builds: Dictionary = definitions.get("builds",{})
 		var own: Array = ["@self"]+builds.keys().filter(func(id):return str(builds[id])==def_id and builds.values().count(builds[id])==1)

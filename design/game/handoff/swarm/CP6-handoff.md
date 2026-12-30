@@ -102,7 +102,10 @@ Slices 1 to 3 are in main (merges 51 and 55). Slice 4 is on the local branch `sw
 - **One webbing for long and flat loads:** `scripts/load_straps.gd`, drawn from the hoist's own strap, used by the hoist (one strap for a bracket, two for a
   rail half) and by the beam's lifting bar. A load gets it by its row in `floor_hoist()` of `author_workshop_blockout.py` (`eyes`, `loop`, `round`).
 - **From the trolley's side rack to the hook:** long parts ride there; a mirrored one (`copies`) lies face up (`parts_trolley.gd` `_turned_over`). Of two,
-  only the upper one is offered to the hook. Hooked and let go, it is the trolley's again.
+  the lower one is offered only with room over it for sling and arm (`_over_on_rack`); a light part in the way is named and lit (`_buried`). Hooked and
+  let go, it is the trolley's again.
+- **Every load reaches the floor from the lowest hook** (tested for all of them), so the hook always comes free. `keeps()` holds chest lift, stands and
+  crane while a part is home on the hook.
 - **`stood`** in a slot: from which side the hoist stands before it, where that isn't its way in (brackets: before and behind the chest). `chest_frame.STOOD`.
 - **The pit's edge** counts for the hoist's wheels only (`WHEELS`), its toes may reach a hand's width over. The rear brackets need that.
 - **Unhook at the rear brackets** is in sight only from the hoist's outer side, 1.2 behind and 1.3 out (map of the floor: `chest_frame_hoist_input_test` `beside`).
@@ -111,7 +114,7 @@ Slices 1 to 3 are in main (merges 51 and 55). Slice 4 is on the local branch `sw
   hand work after it on its page (both in `test_chest_parts.py`). `ends_clear` looks at the place it is flown to as well.
 - **Aim points of sunk heads** lie in the mouth of the bore (`AIMS`): buried ones say "Can't see from here" from nearly everywhere.
 - The neck cable's way stays open: `test_chest_parts.py` runs it past every fitted piece's own model.
-- Tests: `chest_frame_crane_` (floors), `chest_bands_crane_`, `chest_rail_crane_`, `chest_frame_hoist_` (brackets; `-- --rear` starts behind), `chest_rail_hoist_`,
+- Tests: `chest_frame_crane_` (floors), `chest_bands_crane_`, `chest_rail_crane_`, `chest_frame_hoist_`, `chest_rear_hoist_` (brackets), `chest_rail_hoist_`,
   `chest_frame_hand_input_test`, `cue_chest_frame`.
 
 ## From here to the chest on the robot

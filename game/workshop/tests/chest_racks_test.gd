@@ -20,9 +20,9 @@ func run() -> void:
 	var build: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/chest/chest-build.json"))
 	# A load that is a build of its own lies there as its first piece, if a rack holds it at all.
 	var firsts := {}
-	for parent in build.parents:
-		if parent.has("base"):firsts[parent.id] = parent.base
-	var base: Array = build.cranes.map(func(trip):return game.model.items[firsts.get(trip.load_uid,trip.load_uid)].kind)
+	for parent in build.parents:firsts[parent.id] = parent.get("base","")
+	# The front rail has none: its halves come from a shelf.
+	var base: Array = build.cranes.map(func(trip):return game.model.items.get(firsts.get(trip.load_uid,trip.load_uid),{}).get("kind",""))
 	var pieces := 0
 	var wrong := []
 	for place in data.places:

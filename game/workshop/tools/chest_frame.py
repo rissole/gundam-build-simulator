@@ -30,10 +30,10 @@ PAGES = {
     "floors": [("First band floor", [1], "Crane the first band floor from rib to rib.", RIGHT, UP),
                ("Second band floor", [1], "Crane the second band floor onto the other side.", [-1, .7, .9], UP)],
     # The bands are built on the floor stands (chest_bands.py), a load each.
-    "bandpins": [("First band on", [1, 1], "Crane the first top band over its floor and drive the pin behind.", RIGHT, UP),
-                 ("Second band on", [1, 1], "Crane the second top band over its floor and drive the pin behind.", [-1, .7, .9], UP)],
+    "bandpins": [("First band on", [1, 1], "Crane the first top band over its floor and drive the pin in behind it.", RIGHT, UP),
+                 ("Second band on", [1, 1], "Crane the second top band over its floor and drive the pin in behind it.", [-1, .7, .9], UP)],
     "brackets": [("Front brackets", [1, 2, 1, 2], "Swing a lifting bracket into each band from the front with the floor hoist, then screw it from below.", [.5, .8, -1], UP),
-                 ("Rear brackets", [1, 2, 1, 2], "Swing the other two in from behind and screw them.", [.5, .8, 1], UP)],
+                 ("Rear brackets", [1, 2, 1, 2], "Swing the other two lifting brackets in from behind and screw them from below.", [.5, .8, 1], UP)],
     # The rail is built on the floor stands (chest_rail.py).
     "railland": [("Rail on", [1, 2], "Crane the front rail onto both bands and drive its pins.", [.5, .7, -1], UP)],
 }

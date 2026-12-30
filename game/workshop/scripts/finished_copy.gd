@@ -50,15 +50,16 @@ func look(build: String) -> Mesh:
 	return _looks[definition]
 
 ## Why the bare build, and what goes into it whole (`inner`), can't be filled from what is free, ""
-## when they can. What the hands hold of it goes in too; anything else there is in the way.
-func shortage(build: String, inner: Array = []) -> String:
+## when they can. What the hands hold of it goes in too; anything else there is in the way of a hand
+## piece, or with `empties` of the exchange itself.
+func shortage(build: String, inner: Array = [], empties: bool = false) -> String:
 	var needed := _needed(build)
 	for id in inner:
 		var more := _needed(id)
 		for kind in more:needed[kind] = needed.get(kind,0)+more[kind]
 	var item: String = str(game.model.items.get(game.model.held_item(),{}).get("kind",""))
 	var other: String = game.held_build()
-	var by_hand: bool = needed.keys().any(func(kind):return game.model.definitions.parts[kind].carry_class != "pocket")
+	var by_hand: bool = empties or needed.keys().any(func(kind):return game.model.definitions.parts[kind].carry_class != "pocket")
 	if by_hand and (not item.is_empty() and not needed.has(item) or not other.is_empty() and other != build and other not in inner):return Refusal.HANDS_FULL
 	for kind in needed:
 		var free: int = game.model.count_at(kind,"bin")+game.model.count_at(kind,"pocket")+_lying(kind,needed[kind]).size()+int(kind == item)

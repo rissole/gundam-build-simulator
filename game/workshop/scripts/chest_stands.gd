@@ -187,6 +187,11 @@ func _obstruction(run: int) -> String:
 	motion_obstruction = {}
 	if run > 0 and _up() or run < 0 and _down():return ""
 	if run < 0:
+		# On the floor hoist's hook still, home here: it isn't fitted yet.
+		var hoist: Node = game.equipment.get_equipment("floor_hoist")
+		for id in data.builds:
+			var kept: String = hoist.keeps(id) if hoist != null and _at(id) == data.builds[id].bed else ""
+			if not kept.is_empty():return kept
 		var here: Array = data.builds.keys().filter(_on)
 		if here.is_empty():return ""
 		for id in here:
@@ -215,7 +220,7 @@ func capture() -> Dictionary:return {"version":1,"height":height}
 func validate(saved: Variant, candidate: AssemblyModel = null, _world: Dictionary = {}) -> Array[String]:
 	if not saved is Dictionary or not saved.get("height") is float and not saved.get("height") is int:return ["Floor stands have no height."]
 	if saved.height < 0 or saved.height > float(data.rise):return ["Floor stands are off their travel."]
-	if candidate != null and data.builds.keys().any(func(id):return candidate.assemblies.get(id,{}).get("location","") == "support:"+str(data.builds[id].bed) and _begun(candidate,id)) and absf(float(saved.height)-float(data.rise)) > AT_STOP:return ["The shoulder beam lies on sunken floor stands."]
+	if candidate != null and data.builds.keys().any(func(id):return candidate.assemblies.get(id,{}).get("location","") == "support:"+str(data.builds[id].bed) and _begun(candidate,id)) and absf(float(saved.height)-float(data.rise)) > AT_STOP:return ["A build lies on sunken floor stands."]
 	return []
 
 func apply(saved: Dictionary) -> void:

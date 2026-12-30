@@ -3,6 +3,7 @@
 robot X,Y,Z at 18.5 degrees out. All parts, seats and paths use e,f,-t."""
 import math
 import os
+import random
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -50,6 +51,39 @@ def sides(tag,page,sites,y,size,n,job,hosts,apart,**kw):
         bolts(tag+end,page,[point(x,s*y,z) for x,z in sites],(0,-s,0),size,n,
               job,hosts,(0,s*apart,0),**kw)
 
+# The armour is folded, not flat: walls turn in behind each plate. Their
+# lines and depths come from the accepted models. z is level, y0..y1 the depth.
+def wall(a,b,t,y0,y1):
+    """From a to b, t thick on the left hand of that direction."""
+    e = math.dist(a,b)
+    n = (a[1]-b[1])*t/e,(b[0]-a[0])*t/e
+    return plate([a,b,(b[0]+n[0],b[1]+n[1]),(a[0]+n[0],a[1]+n[1])],*sorted((y0,y1)))
+
+def rim(line,thick,y0,y1):
+    """Mitred walls inside a closed anticlockwise outline, one thickness for
+    each side and 0 where there is none."""
+    n = len(line)
+    sides = []
+    for a,b,t in zip(line,line[1:]+line[:1],thick):
+        e = math.dist(a,b)
+        u = (b[0]-a[0])/e,(b[1]-a[1])/e
+        sides.append((a[0]-u[1]*t,a[1]+u[0]*t,*u))
+    def corner(i):
+        (x,z,a,b),(p,q,c,d) = sides[i-1],sides[i]
+        k = ((p-x)*d-(q-z)*c)/(a*d-b*c)
+        return x+a*k,z+b*k
+    return [plate([line[i],line[(i+1)%n],corner((i+1)%n),corner(i)],*sorted((y0,y1)))
+            for i in range(n) if thick[i]]
+
+def fields(outline):
+    """Three raised panels on the first edge of a roof plate, 9 proud."""
+    (x0,z0),(x1,z1) = outline[:2]
+    e = math.hypot(x1-x0,z1-z0)
+    u = (x1-x0)/e,(z1-z0)/e
+    q = lambda t,h: (x0+u[0]*t-u[1]*h,z0+u[1]*t+u[0]*h)
+    return [plate([q(.045,.009),q(e-.045,.009),q(e-.045,-.002),q(.045,-.002)],a,b)
+            for a,b in ((-.14,.14),(.43,.65),(-.65,-.43))]
+
 def armour(no,name,page,solids,job,joint,hold,way,apart,mat='frame',
            made='aluminium forging',both=False,**kw):
     return add('AR-'+str(no),name,page,solids,job,joint,hold,way=[way],apart=apart,
@@ -71,12 +105,15 @@ def sector(x0,x1,start,end,ri,ro,n):
     def depth(p):
         x,y,z = world(p)
         return min(x-x0,x1-x,profile(y,z-14.4))
-    facets = [convert(prism([polar(r,a+(end-start)*j/n)
+    turn = [start+(end-start)*k/n for k in range(n+1)]
+    facets = [convert(prism([polar(r,turn[k+j])
                              for r,j in ((ri,0),(ro,0),(ro,1),(ri,1))],
-                            'x',x0,x1)) for a in
-              [start+(end-start)*k/n for k in range(n)]]
-    return [kit._hull([p for f in facets for face in f.faces for p in face],
-                     depth,[face for f in facets for face in f.faces])]
+                            'x',x0,x1)) for k in range(n)]
+    # One closed skin. A chord's faces 2 and 4 are its two radial walls, which
+    # only show at the ends of the section.
+    faces = [face for k,f in enumerate(facets) for i,face in enumerate(f.faces)
+             if not (i==2 and k or i==4 and k<n-1)]
+    return [kit._hull([p for face in faces for p in face],depth,faces)]
 
 inside = armour(671,'Inner hoop','hoop',sector(1.95,1.98,-15,195,.883,1.020,28),
     'keeps the inboard seam round as the arm turns','two screws in each stave',
@@ -110,7 +147,8 @@ bolts('drum','crosslock',[point(2.66,s*y,15.19) for s in (-1,1) for y in (.44,.4
       v(-1,0,0),16,.065,'fasten the crosshead to the hoop',[cross,outside],v(.48,0,.36))
 
 # Two separate feet face the M24 sleeves. A deeper land outside the washer
-# circle accepts the side screws without entering a driver lane.
+# circle accepts the side screws without entering a driver lane. Every hole
+# pairs up about t 0.98, so half a turn makes the front foot the rear one.
 feet = armour(675,'Ear foot','feet',
     [box(.30,.34,.318,.51,-1.21,-.75),box(.34,.402,.418,.51,-1.21,-.75)],
     'brings each truss back to the two threads in one ear',
@@ -134,7 +172,7 @@ rail = armour(676,'Side truss','truss',
 sides('head','headlock',[(2.735,15.106),(2.865,15.106)],.55,16,.080,
       'join the side trusses to the crosshead',[rail,cross],.56)
 sides('foot','footlock',[(x,z) for x,_,z in
-      [world((e,0,-t)) for e in (.325,.374) for t in (.861,1.10)]],
+      [world((e,0,-t)) for e in (.325,.374) for t in (.86,1.10)]],
       .55,16,.080,'hold both feet against the trusses',[rail,feet],.62)
 
 # Head beam, nose rail and hoist crossbeam tie the open frame together.
@@ -197,7 +235,12 @@ def mounts(first,name,stem,points,hosts,a,b,thick,face,fast,sign=1,both=False):
 
 face = armour(681,'Cheek panel','cheeks',
     [plate([(2.626,15.335),(3.323,15.34),(4.067,14.672),
-            (4.067,14.30),(3.31,14.474),(2.626,14.803)],.74,.782)],
+            (4.067,14.30),(3.31,14.474),(2.626,14.803)],.74,.782)]
+    +[wall((2.626,14.803),(3.31,14.474),.020,.625,.745),
+      wall((3.31,14.474),(4.067,14.30),.020,.625,.745),
+      wall((2.646,14.803),(2.646,15.31),.020,.625,.745),
+      plate([(2.626,15.322),(3.31,15.322),(3.31,15.302),(2.626,15.302)],.680,.745),
+      plate([(3.298,15.322),(3.31,15.316),(4.055,14.613),(4.041,14.598),(3.296,15.302)],.680,.745)],
     'protects the upper chords and leaves the motors open','five screws through pillars',
     'hoist and stand pilot pins',(0,.6,0),(0,.98,0),'ivory','composite',True)
 mounts(682,'Cheek','cheek',[(2.797,15.110),(3.016,14.954),(3.365,14.679),
@@ -208,16 +251,28 @@ mounts(682,'Cheek','cheek',[(2.797,15.110),(3.016,14.954),(3.365,14.679),
 visor = armour(683,'Brow strip','brows',
     [plate([(3.29,15.42),(3.47,15.42),(4.20,14.72),(4.20,14.39),
             (3.956,14.59),(3.434,15.04)],.782,.824),
-     block(4.070,4.20,.51,.82,14.43,14.66)],
+     block(3.29,3.47,.695,.95,15.42,15.46),
+     plate([(3.47,15.42),(3.47,15.46),(4.20,14.76),(4.20,14.72)],.695,.95),
+     block(4.070,4.20,.51,.82,14.43,14.66),
+     plate([(4.151,14.43),(4.20,14.43),(4.20,14.39)],.51,.79)],
     'protects the top corner and breaks the sloping seam','three screws in the cheek',
     'side fingers on the stand',(0,.64,0),(0,1.4,.16),'ochre','composite',True)
 sides('brow','browbolts',[(3.39,15.225),(3.676,14.93),(3.998,14.637)],.824,12,.070,
       'hold the replaceable brow strip',[visor,face],1.58)
 
 for s,key,lift,edge,no in ((1,'toe',.11,.84,688),(-1,'heel',0,.90,691)):
+    top,out,low,foot,inn = ((3.563,14.316),(4.126,14.19),(4.126,13.36+lift),
+                            (3.918,13.11+lift),(3.707,13.28+lift))
+    skin = sorted((s*edge,s*(edge-.04)))
+    # The plate runs on up behind the brow. Its outer side turns in 230 deep
+    # in front and 290 behind, the other four edges 100.
     blade = armour(no,('Short' if s>0 else 'Long')+' skirt',key+'plate',
-        [plate([(3.563,14.316),(4.126,14.19),(4.126,13.36+lift),
-                (3.918,13.11+lift),(3.707,13.28+lift)],*sorted((s*edge,s*(edge-.04))))],
+        [plate([top,out,low,foot,inn],*skin),
+         plate([top,(3.552,14.386),(4.126,14.258),out],*skin),
+         plate([(4.106,low[1]-.020*(low[1]-foot[1])/(low[0]-foot[0])),low,(4.126,14.258),
+                (4.106,14.2625)],*sorted((s*.61,s*(edge-.035))))]
+        +rim([(4.126,14.258),(3.552,14.386),inn,foot,low],[.014]*4+[0],
+             s*(edge-.10),s*(edge-.035)),
         'covers the leg without closing the driver lane','four screws through pillars',
         'hoist and stand pilot pins',(0,s*.55,0),(0,s*.97,-.26),'ivory','composite')
     mounts(no+1,('Short skirt' if s>0 else 'Long skirt'),key,
@@ -225,7 +280,12 @@ for s,key,lift,edge,no in ((1,'toe',.11,.84,688),(-1,'heel',0,.90,691)):
         [legs[s]],.59,edge-.04,.04,blade,round(edge-.56,3),s)
     shoe = armour(no+2,('Front' if s>0 else 'Rear')+' tip',key+'tip',
         [plate([(3.75,13.32+lift),(4.20,13.66+lift),(4.20,13.32+lift),
-                (3.94,13.05+lift),(3.75,13.12+lift)],*sorted((s*edge,s*(edge+.04))))],
+                (3.94,13.05+lift),(3.75,13.12+lift)],*sorted((s*edge,s*(edge+.04))))]
+        +rim([(3.75,13.12+lift),(3.94,13.05+lift),(4.20,13.32+lift),(4.20,13.66+lift),
+              (3.75,13.32+lift)],[.012]*3+[0,0],s*(edge-.20),s*(edge+.005))
+        # The outer end of the slope keeps a 60 mm lid.
+        +[plate([(4.14,13.5996+lift),(4.20,13.6449+lift),(4.20,13.66+lift),(4.14,13.6147+lift)],
+                *sorted((s*(edge-.20),s*(edge+.005))))],
         'takes strikes at the lower corner','three flush screws into the skirt',
         'stand grips at the bottom seam',(0,s*.55,0),(0,s*1.28,-.52),'ochre','composite')
     bolts(key+'shoe',key+'tiplock',
@@ -240,7 +300,7 @@ def roof(no,name,key,outline,columns,beam,top,seat):
     axis, level = (2.76,15.216) if key=='roof' else (sum(columns)/2,top)
     eyes = [point(axis,y,level) for y in (-.21,.21)]
     carrying.cut.extend(rod(a,v(0,0,-1),.073,.012) for a in eyes)
-    slab = armour(no,name,key,[plate(outline,-.694,.694)]+[
+    slab = armour(no,name,key,[plate(outline,-.694,.694)]+fields(outline)+[
         rod(point(x,y,t),v(0,0,-1),t-top,.033) for x in columns for y in (-.36,.36)
         for t in [seat if key=='roof' else 15.349-(x-3.335)*.673/.713]],
         'bridges the trusses above the lifting sockets','four screws down to the beam',
@@ -279,6 +339,33 @@ for item in P:
         all(b.lo[i]<a.hi[i] and b.hi[i]>a.lo[i] for i in range(3))
         for a in item.add)]
 
+# The accepted armour models: kilograms each, the box they fill in arm axes and
+# a level point (x,y,z) in the middle of every wall and raised field.
+MODEL = {
+    681:(64.5,(.2949,1.6197,.625,.782,-.6041,.8307),[(2.972,.66,14.648),(3.691,.66,14.397),
+         (2.636,.66,15.05),(2.97,.71,15.312),(3.672,.71,14.959)]),
+    688:(36.1,(.8726,1.5424,.61,.84,-1.5817,-.3666),[(4.116,.66,13.90),(3.838,.76,14.315),
+         (3.642,.76,13.854),(3.817,.76,13.310),(4.017,.76,13.350),(3.84,.82,14.29)]),
+    690:(12.8,(.8635,1.4568,.64,.88,-1.6459,-1.1556),[(3.847,.70,13.201),(4.066,.70,13.299),
+         (4.194,.70,13.60),(4.16,.70,13.732)]),
+    691:(41.5,(.8378,1.5424,-.90,-.61,-1.686,-.3666),[(4.116,-.66,13.80),(3.838,-.82,14.315),
+         (3.642,-.82,13.799),(3.817,-.82,13.200),(4.017,-.82,13.240),(3.84,-.88,14.29)]),
+    693:(12.8,(.8286,1.4219,-.94,-.70,-1.7502,-1.2599),[(3.847,-.76,13.091),(4.066,-.76,13.189),
+         (4.194,-.76,13.49),(4.16,-.76,13.622)]),
+    694:(94.2,(.4649,1.1471,-.694,.694,.3114,.8846),[(2.978,y,15.400) for y in (0,-.54,.54)]),
+    695:(130.4,(1.128,1.6157,-.694,.694,-.3923,.654),[(3.695,y,15.062) for y in (0,-.54,.54)]),
+    696:(13.3,(1.4075,1.5606,.003,.48,-.6053,-.2775),[]),
+}
+NUMBER = {int(p.pn[3:6]):p for p in P if p.pn.startswith('AR-')}
+for no,(kg,_,_) in MODEL.items():
+    NUMBER[no].kg = kg
+# These two differ between front and rear only in their walls, channels and
+# countersinks, too little for the kit's samples: a -R and a -L.
+kit.HANDED_ALSO |= {'AR-676','AR-681'}
+# The front one of each pair is -R, the rear one -L.
+kit.SIDES.update({'AR-%d-%s'%(no,hand): side+' '+NUMBER[no].name.lower()
+                  for no in (676,681,683) for hand,side in (('R','Front'),('L','Rear'))})
+
 LATE = {'dock', 'chin', 'chinlock'}
 pages = []
 def page(key,title,control,tell,see,kind='build',extra=0):
@@ -292,8 +379,8 @@ page('innerbolts','Inner flange','bolts','Bolt each stave to the inner hoop.','F
 page('outerbolts','Outer flange','turn and bolt','Bolt each stave to the outer hoop.','Outer seam tight')
 page('cross','Drum crosshead','hoist','Raise the crosshead to the hoop.','Lands face both trusses')
 page('crosslock','Crosshead screws','bolt','Fasten the crosshead.','Four screws seated')
-page('feet','Ear feet','locate','Pin both feet on the stand.','Four locators through the feet')
-page('truss','Side trusses','hoist','Fit both side trusses.','The open webs face each other')
+page('feet','Ear feet','locate','Pin both feet on the stand.','Both feet the same part, one turned half round')
+page('truss','Side trusses','hoist','Fit both side trusses.','The channels face each other')
 page('headlock','Truss heads','bolt','Bolt the trusses to the crosshead.','Both top corners flush')
 page('footlock','Truss feet','draw tight','Secure the feet to the trusses.','Four heads down per foot')
 page('beam','Crown beam','lower','Lower the crown beam between the trusses.','The cover threads face up')
@@ -304,7 +391,7 @@ for key,name in (('front','Front'),('rear','Rear')):
     page(key+'lock',name+' leg screws','bolt','Fasten the '+key+' leg rib.','Four screws seated')
 page('cheekpads','Cheek pillars','pin','Fit the cheek pillars.','Ten exposed pilots')
 page('rings','Cheek cushions','press','Fit the cushions onto the cheek pillars.','Dark rings around the pilots')
-page('cheeks','Cheek panels','hang','Hang both cheeks on the pillars.','Panels against the cushions')
+page('cheeks','Cheek panels','hang','Hang both cheeks on the pillars.','Folded edges turn in over the cushions')
 page('cheekbolts','Cheek screws','bolt','Secure both cheeks.','Five screws each side')
 page('brows','Brow strips','hook','Fit the brow strips over the cheeks.','Returns cover the end seam')
 page('browbolts','Brow screws','bolt','Fasten the brow strips.','Six screws down')
@@ -328,6 +415,108 @@ SUB = Sub('pauldron','Open shoulder',(671,719),(-1,2.2,-1.02,1.02,-1.94,1.32),pa
 
 def all_parts(pieces):
     return [q for p in pieces for q in p.placed]
+
+def folded(parts=None):
+    """The drawing fills the accepted model's box and has every one of its walls."""
+    failures = []
+    for no,(kg,size,walls) in MODEL.items():
+        q = (parts or {}).get(no) or NUMBER[no].placed[0]
+        drawn = [f(getattr(a,k)[i] for a in q.piece.add) for i in range(3) for f,k in ((min,'lo'),(max,'hi'))]
+        # A model may round a corner off by 12 mm. Its depth is exact.
+        for i,(a,b) in enumerate(zip(drawn,size)):
+            over = (b-a)*(-1 if i%2 else 1)
+            if not -.002<over<(.002 if i in (2,3) else .012):
+                failures.append((no,'box',round(a,4),b))
+        failures += [(no,'wall',w) for w in walls if q.depth(point(*w))<.002]
+        assert q.piece.kg==kg
+    return failures
+
+def twin(piece):
+    """Is its mirror image the same part turned round? Compared to 0.4 mm,
+    holes included, against the planes through its middle."""
+    r = random.Random(3)
+    one = kit.Placed(piece,O)
+    faces = [f for g in piece.add+piece.cut for f in (h[1] if h[0]=='soft' else h for h in g.faces)]
+    probes = []
+    for _ in range(9000):
+        f = r.choice(faces)
+        i = r.randrange(len(f))
+        a,b,c = f[i-1],f[i],[sum(p[j] for p in f)/len(f) for j in range(3)]
+        t,w = r.random(),r.choice((0,0,.5))
+        probes.append(tuple((a[j]+(b[j]-a[j])*t)*(1-w)+c[j]*w+r.choice((-.0004,.0004)) for j in range(3)))
+    corners = [p for g in piece.add for f in g.faces for p in (f[1] if f[0]=='soft' else f)]
+    for n in (X,Y,Z,v(1,0,0),v(0,0,1)):
+        d = [kit._dot(n,p) for p in corners]
+        middle = min(d)+max(d)
+        if all((one.depth(p)>0)==(one.depth(tuple(x-(2*kit._dot(n,p)-middle)*e for x,e in zip(p,n)))>0) for p in probes):
+            return True
+    return False
+
+def both_hands():
+    """Numbers fitted in front and behind: one number only if one part does for
+    both, and a wrong one never goes in, straight or turned round."""
+    failures = []
+    for piece in P:
+        q = piece.placed
+        if len({kit._dot(p.rot[0],kit._cross(*p.rot[1:]))>0 for p in q})<2:
+            continue
+        one = twin(piece)
+        if one==kit.handed(piece):
+            failures.append(('should be one number' if one else 'needs -R and -L',piece.pn))
+        if not one:
+            failures += [(piece.pn,'-L fits the -R place',k) for k,bad in wrong(piece).items() if not bad]
+    return failures
+
+def wrong(piece):
+    """The -L part put where the -R one goes, slid across or turned half round."""
+    right,left = piece.placed
+    rest = [q for q in all_parts(P) if q is not right and q is not left]
+    centre = lambda q: tuple((a+b)/2 for a,b in zip(q.lo,q.hi))
+    found = {}
+    for name,axis,deg in (('slid',X,0),('about e',X,180),('about f',Y,180),('about t',Z,180)):
+        q = left.moved(kit.turned(centre(left),axis,deg))
+        q = q.moved(tuple(a-b for a,b in zip(centre(right),centre(q))))
+        found[name] = next((b.key for b in rest if kit.meet(q,b,budget=400)),None)
+    return found
+
+def refusals():
+    """The checks above must refuse the faults they were written for."""
+    import copy
+    def drawn(no,shapes,cut=None):
+        p = copy.copy(NUMBER[no])
+        p.add,p.cut = shapes,p.cut if cut is None else cut
+        return kit.Placed(p,O)
+    boards = {no:drawn(no,NUMBER[no].add[:n]) for no,n in
+              ((681,1),(688,1),(690,1),(691,1),(693,1))}
+    for no in (694,695):
+        boards[no] = drawn(no,[a for i,a in enumerate(NUMBER[no].add) if not 1<=i<=3])
+    refused = {f[0] for f in folded(boards)}
+    assert refused==set(boards), ('flat boards pass',set(boards)-refused)
+    # The ear foot as it was, one row of side screws 1 mm lower.
+    foot = NUMBER[675]
+    moved = []
+    for g in foot.cut:
+        low = abs((g.lo[2]+g.hi[2])/2+.86)<.002 and g.hi[1]-g.lo[1]>.05
+        moved.append(kit._put([g],(kit.I3,(0,0,-.001)))[0] if low else g)
+    assert moved!=foot.cut and twin(foot) and not twin(drawn(675,foot.add,moved).piece)
+    for no in (676,681,683):
+        assert all(wrong(NUMBER[no]).values()), no
+    print('Refused: flat armour in',len(boards),'parts, an ear foot 1 mm out, a -L truss, cheek or brow in the -R place.')
+
+def open_solids(pieces=P):
+    """Every edge of a solid belongs to two faces, or no modelling tool takes it."""
+    from collections import Counter
+    found = []
+    for piece in pieces:
+        for i,shape in enumerate(piece.add):
+            edges = Counter()
+            for face in shape.faces:
+                pts = [tuple(round(c,6) for c in p) for p in (face[1] if face[0]=='soft' else face)]
+                edges.update(frozenset(e) for e in zip(pts,pts[1:]+pts[:1]) if e[0]!=e[1])
+            bad = sum(c!=2 for c in edges.values())
+            if bad:
+                found.append((piece.pn,i,bad))
+    return found
 
 def hardware():
     import bone
@@ -499,6 +688,10 @@ def lean():
 if __name__=='__main__':
     if not kit.ONLY:
         assert all(0 < len(all_parts(SUB.on(g))) <= 18 or g.kind=='carry' for g in pages)
+        assert not folded(), folded()
+        assert not both_hands(), both_hands()
+        refusals()
+        assert not open_solids(), open_solids()
         assert not hardware()
         assert not lift()
         assert not elbow_sweep()

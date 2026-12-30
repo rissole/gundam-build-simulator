@@ -201,11 +201,15 @@ func work_to(place: Dictionary, stage: String) -> String:
 	var at: Dictionary = _walk.current()
 	if at.is_empty() or _walk._number(at) != number or int(at.index) < row:
 		return "%s: the work stopped at %s, not at objective %d of \"%s\". %s" % [place.id,_walk.label(at) if not at.is_empty() else "the end",row,place.page,_walk.faults]
+	if place.has("finger_amount"):
+		var finger: Node = game.equipment.get_equipment("finger_drive")
+		finger.amount = float(place.finger_amount)
+		finger.show_motion()
 	if place.get("shelved",false):
 		var error: String = _walk._sent_home(at.step.owner)
 		if not error.is_empty():return error
 		await physics_frame
-		if not game.equipment.get_equipment("eye_drive").stored():return "No eye on the shelf"
+		if not game.equipment.get_equipment(game.runtime.definition(at.step.owner).drive).stored():return "No build on the shelf"
 	if place.get("hung",false):
 		var owner := str(at.step.owner)
 		var error: String = game.automation.suspend_at_station(owner,game.runtime.definition(owner).only_station)

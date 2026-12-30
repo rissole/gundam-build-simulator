@@ -61,8 +61,11 @@ func perform(owner: String, objective: Dictionary, crane: WalkMachine) -> void:
 	# Bench controls prove each stop against its own build. Their unmatched
 	# effect ("unproven") must never enter the state reported by the walker:
 	# that would let the first pull tick both stands' untaken level stops.
-	var benches := {"chamber_build":"chambers","mount_latch":"mounts","ring_catch":"rings","pump_drive":"pumps","band_handle":"bands","engine_crank":"engines"}
-	if machine_id in ["eye_drive","range_drive"]:
+	var benches := {"chamber_build":"chambers","chamber_valve":"valves","mount_latch":"mounts","ring_catch":"rings","pump_drive":"pumps","band_handle":"bands","engine_crank":"engines","chamber_frames":"loads"}
+	# A chamber's rings turned level for the crane are the frames' to prove (chamber_frames.gd).
+	if machine_id == "ring_catch" and effect_objective.command == "lift":
+		walker = game.equipment.get_equipment("chamber_frames");machine_id = "chamber_frames";effect_objective = {"command":"level"}
+	if machine_id in ["eye_drive","range_drive","finger_drive"]:
 		walker.real.made[str(effect_objective.command)] = true
 		walker.state = walker.real.manual_state()
 		return
@@ -114,11 +117,16 @@ func run() -> void:
 	var chambers := machine(preload("res://scripts/chamber_build.gd"),"chamber_build")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("chamber"):chambers.real.chambers[owner]={"made":{},"drawn":{},"spec":game.runtime.definition(owner).chamber}
+	machine(preload("res://tests/kit/manual_frames.gd"),"chamber_frames").real.setup(game)
+	var valve := machine(preload("res://scripts/chamber_valve.gd"),"chamber_valve")
+	for owner in game.model.assemblies:
+		if game.runtime.definition(owner).has("valve"):valve.real.valves[owner]={"made":{}}
 	var pump := machine(preload("res://scripts/pump_drive.gd"),"pump_drive")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("pump"):pump.real.pumps[owner]={"made":{}}
 	machine(preload("res://scripts/eye_drive.gd"),"eye_drive")
 	machine(preload("res://scripts/range_drive.gd"),"range_drive")
+	machine(preload("res://scripts/finger_drive.gd"),"finger_drive")
 	var latch := machine(preload("res://scripts/mount_latch.gd"),"mount_latch")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("latch"):latch.real.mounts[owner]={"made":{}}

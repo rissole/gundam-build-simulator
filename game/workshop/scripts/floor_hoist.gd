@@ -8,8 +8,7 @@ extends "res://scripts/equipment.gd"
 ## A part on a shelf is taken from there if it lies eyes up with room over it for the
 ## sling and the arm: where its bin shows it (part_storage.gd "ShelfPart") is `waiting`.
 const RigKit = preload("res://scripts/rig_kit.gd")
-const RigTarget = preload("res://scripts/rig_target.gd")
-const Turning = preload("res://scripts/chamber_build.gd")
+const WayArrows = preload("res://scripts/way_arrows.gd")
 const RigSounds = preload("res://scripts/rig_sounds.gd")
 const Hold = preload("res://scripts/equipment_button.gd")
 const Names = preload("res://scripts/player_names.gd")
@@ -49,7 +48,7 @@ const KNOB_PIXEL := .5
 ## Open this far it lets the hook down. Before that arrowheads on its far rim show which way it opens:
 ## degrees round it, how far out of its middle, over it, and their size.
 const OPENS := 6.0
-const HEADS := {"round":[-45.0,0.0,45.0],"out":.075,"over":.03,"size":.5}
+const HEADS := {"round":[-90.0,-45.0,0.0,45.0],"out":.075,"over":.03,"size":.5}
 const SINK := .32
 const EASE := .10
 ## The sling: ring to leg, a leg's length, a leg's root beside the middle, and an eye's height.
@@ -123,8 +122,7 @@ var lowering := false
 var stroke := 8.0
 var pull := 8.0
 var opening := 0.0
-var _ways: RigTarget
-var _head: MeshInstance3D
+var _ways: WayArrows
 var moving: bool:
 	get:return speed != 0.0 or spin != 0.0 or lowering or pumping
 ## Where each part it set down stands: uid -> its balance point's transform, eyes up.
@@ -207,9 +205,7 @@ func setup(workshop: Node3D, layout: Node) -> void:
 		var eye := RigKit.add(self,"eye_bolt","Eye");eye.top_level = true;eye.name = "Eye_%d"%i;_eyes.append(eye)
 	_pin = RigKit.add(self,"lift_pin","Pin");_pin.top_level = true;_pin.name = "Pin"
 	_straps = Straps.new();_straps.setup(game,2);_straps.top_level = true;_strap_look = _straps.material_override;add_child(_straps)
-	_ways = RigTarget.new(game.runtime);_ways.name = "KnobWay";_ways.top_level = true;_ways.material.render_priority = 11
-	_ways.material.set_shader_parameter("dim_alpha",.95);_ways.material.set_shader_parameter("bright_alpha",1.0);add_child(_ways)
-	_head = Turning.arrowhead();add_child(_head)
+	_ways = WayArrows.new();add_child(_ways);_ways.setup(game.runtime);_ways.top_level = true
 	_mark = Node3D.new();_mark.name = "Landing";add_child(_mark);_mark.top_level = true
 	for i in 4:
 		var strip := MeshInstance3D.new();strip.mesh = BoxMesh.new();strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF;_mark.add_child(strip)
@@ -337,11 +333,28 @@ func _look_on_shelves() -> void:
 		for entry in cart.cargo:
 			var uid: String = entry.uids.back()
 			if not _of_kind.has(entry.kind) or laid.has(uid):continue
-			# On the side rack only the uppermost has room over it.
-			if entry.at == "rack" and cart.cargo.any(func(other):return other.at == "rack" and other.cell[0] > entry.cell[0]):continue
+			if not _over_on_rack(entry).is_empty():continue
 			var at: Transform3D = cart.holders[uid].global_transform*_slung(uid).affine_inverse()
 			if at.basis.y.y >= .999:waiting[uid] = at.orthonormalized()
 	game.model.support_definitions[SUPPORT].out_of_reach = beyond
+
+## On the trolley's side rack, the topmost part too low over `entry` for the arm and the sling to come in, or "".
+func _over_on_rack(entry: Dictionary) -> String:
+	var cart := _cart()
+	if entry.at != "rack":return ""
+	var face: float = (cart._pose(entry,0,entry.uids[0])*_slung(entry.uids[0]).affine_inverse()).origin.y+_reach(entry.uids[0])+OVER
+	var over: Array = cart.cargo.filter(func(other):return other.at == "rack" and other.cell[0] > entry.cell[0])
+	if not over.any(func(other):return cart._box_of(other).position.y < face):return ""
+	over.sort_custom(func(a,b):return a.cell[0] > b.cell[0])
+	return over[0].uids.back()
+
+## What lies too low over the only part of `kinds` there is on the side rack, or "": it comes off first.
+func _buried(kinds: Array) -> String:
+	var cart := _cart()
+	if cart == null or (laid.keys()+waiting.keys()).any(func(uid):return _kind(uid) in kinds):return ""
+	for entry in cart.cargo:
+		if entry.kind in kinds and _of_kind.has(entry.kind) and not _over_on_rack(entry).is_empty():return _over_on_rack(entry)
+	return ""
 
 func _cart() -> Node3D:return game.equipment.get_equipment("parts_trolley")
 func _on_cart(uid: String) -> bool:return _cart() != null and _cart().holders.has(uid)
@@ -428,7 +441,7 @@ func controls() -> Array[Dictionary]:
 	if height > float(data.hook[0])+.001 and not (seated and _slack() >= _give(load_uid)-.001):result.append(_knob(spun))
 	var uid := load_uid if not load_uid.is_empty() else _under()
 	if not uid.is_empty() and uid == load_uid and not seated:
-		result.append(control_entry(bodies[uid],"turn:"+uid,game.components.title(_kind(uid)),.2,{"point":bodies[uid].global_transform*Vector3(0,.03,0),"allowed":[bodies[uid],body],"allow_body_hit":true,"on_work":true,"verb":"Turn","outline":true}))
+		result.append(control_entry(bodies[uid],"turn:"+uid,game.components.title(_kind(uid)),.2,{"point":bodies[uid].global_transform*Vector3(0,.03,0),"allowed":[bodies[uid],body],"allow_body_hit":true,"on_work":true,"manual_command":"turn","verb":"Turn","outline":true}))
 	elif not uid.is_empty():result.append(_hook_entry(uid))
 	return result
 
@@ -471,7 +484,9 @@ func _held_error() -> String:
 	return _hold.error() if not _hold.error().is_empty() else ask(["unhook"],"Unhook the %s"%_named(load_uid))
 
 ## The same for a machine that would move `build` (chest_lift.gd, service_crane.gd).
-func keeps(build: String) -> String:return _held_error() if not _hold.at.is_empty() and game.model.top_level(_hold.at[0]) == build else ""
+func keeps(build: String) -> String:
+	if not _hold.at.is_empty():return _held_error() if game.model.top_level(_hold.at[0]) == build else ""
+	return ask(["unhook"],"Unhook the %s"%_named(load_uid)) if home_in() and game.model.top_level(_place.owner) == build else ""
 
 func _knob(spun: Dictionary) -> Dictionary:return control_entry(parts.Knob,"lower","Floor hoist",.07,spun.merged({"point":parts.Knob.global_transform*Vector3(0,.02,0),"verb":"Lower"}))
 
@@ -521,6 +536,8 @@ func action_error(action: String) -> String:
 		"unhook":
 			if game.model.hands_occupied():return Refusal.HANDS_FULL
 			if not _hold.at.is_empty():return _hold.error()
+			# Home in the work, letting go fits it: what the place waits for comes first.
+			if home_in():return game.equipment.slot_state_error(_place.owner,_place.sid)
 			return "" if seated and _carried() else ask(["lower"],"Lower the %s"%_named(load_uid))
 	return "Unknown floor hoist control."
 
@@ -1090,6 +1107,7 @@ func fetch_error(owner: String, sid: String) -> String:
 	if cart != null and cart.heavy(kind) and _kind(load_uid) != kind and not laid.keys().any(func(uid):return _kind(uid) == kind):
 		if cart.heavy_piece(kind).is_empty():return cart.fetch_error(owner,sid)
 		if _cart_far(owner,sid):return cart._roll_up()
+		if load_uid.is_empty() and not _buried([kind]).is_empty():return "Take off the %s"%_named(_buried([kind]))
 	return Refusal.WRONG_SIDE if _kind(load_uid) == kind else "Hook on the %s"%named
 
 static func _either_side(kind: String) -> String:return kind.trim_suffix("-l").trim_suffix("-r")
@@ -1149,6 +1167,8 @@ func heavy_sources(owner: String, sids: Array) -> Array[Dictionary]:
 			if asked.has(control[0]):result.append({"push":true,"node":control[1],"point":control[1].global_position})
 		break
 	if not result.is_empty():return result
+	var buried := _buried(sids.map(func(sid):return game.model.slot_definition(owner,sid).accepts))
+	if not buried.is_empty() and not _cart_far(owner,sids[0]):return [{"hook":buried,"node":_shown(buried),"point":_shown(buried).global_position}] as Array[Dictionary]
 	if _cart() != null and sids.any(func(sid):return _cart().heavy(game.model.slot_definition(owner,sid).accepts)):result = _cart().heavy_sources(owner,sids)
 	# With nothing on the hook the page is never dark: the part itself shows, however it lies.
 	for uid in _known():
@@ -1181,13 +1201,7 @@ func _show_way() -> void:
 	var eye: Vector3 = game.camera.global_position
 	var middle: Vector3 = parts.Knob.global_position+Vector3.UP*HEADS.over
 	var far: Vector3 = (middle-eye).slide(Vector3.UP).normalized()*HEADS.out
-	var heads := []
-	for turned in HEADS.round:
-		var out := far.rotated(Vector3.UP,deg_to_rad(turned))
-		var way := Vector3.UP.cross(out).normalized()
-		var face := (eye-middle-out).slide(way).normalized()
-		heads.append({"node":_head,"pose":Transform3D(Basis(way,face,way.cross(face)).scaled_local(Vector3.ONE*HEADS.size),middle+out)})
-	_ways.show_parts(heads,"knob")
+	_ways.along(HEADS.round.map(func(turned):return middle+far.rotated(Vector3.UP,deg_to_rad(turned))),eye,HEADS.size)
 
 func _pose() -> void:
 	var mast: float = (height-float(data.hook[0]))/2
