@@ -94,7 +94,9 @@ func controls() -> Array[Dictionary]:
 	var entries := kit.controls()
 	for entry in entries:entry.outline = true
 	if build!=null:
-		if height==3 and rate==0:return []
+		if height==3 and rate==0:
+			if swap>=2:return []
+			return [guide.entry()] if cart.locked else [cart.entry_for("bar")]
 		if build.building():
 			if build.winding():return entries.filter(func(e):return e.action=="kit:cradle")
 			return [build.entry()]

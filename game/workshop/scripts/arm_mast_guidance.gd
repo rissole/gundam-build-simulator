@@ -169,7 +169,7 @@ func refresh(delta := 0.0) -> void:
 	if mast.build!=null and mast.build.building():return
 	var next := "empty"
 	if not mast.empty:
-		if mast.build!=null and mast.height==3:next = "done"
+		if mast.build!=null and mast.swap==2:next = "done"
 		elif mast.swap==5:next = mast.trip.step
 		elif cart.locked:next = "insert"+str(mast.swap)+str(held)
 		elif mast.height==3:next = "return"

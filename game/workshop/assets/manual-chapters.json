@@ -18,7 +18,9 @@
     {"cues": ["bone.15a"], "title": "Arm cable", "goal": "Slide the grommet right. Pull the cable left, park the plug and press the clips down.", "figure": false},
     {"cues": ["dock"], "title": "Upper bone", "goal": "Push the loaded cart to the mast.", "figure": false},
     {"cues": ["jaws"], "title": "Shoulder ball", "goal": "Pull the jaw handle down to lock the ball.", "figure": false},
-    {"cues": ["lift"], "title": "First lift", "goal": "Pull the mast chain to raise the upper bone.", "figure": false}
+    {"cues": ["lift"], "title": "First lift", "goal": "Pull the mast chain to raise the upper bone.", "figure": false},
+    {"cues": ["return"], "title": "Empty cart", "goal": "Walk the cart back to the bay.", "figure": false},
+    {"cues": ["insert0", "insert1"], "title": "Trestles", "goal": "Move both trestles to the tool rest.", "figure": false}
   ]}, "arm_mast": {"title": "Arm mast", "pages": [
     {"cues": ["dock"], "title": "Upper bone", "goal": "Push the loaded cart to the mast.", "figure": false},
     {"cues": ["jaws"], "title": "Shoulder ball", "goal": "Pull the jaw handle down to lock the ball.", "figure": false},

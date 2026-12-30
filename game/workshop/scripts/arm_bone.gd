@@ -38,7 +38,7 @@ static func valid(state: Dictionary) -> bool:
 	if b.count==LIMIT and b.held:return false
 	var stop := detent(int(b.count))
 	if b.turn<0 or b.turn>stop or b.turn<stop-1 or (b.turn!=stop and (b.held or int(b.count) not in [37,39,41,43])):return false
-	return not state.empty and state.swap==0 and (b.count==LIMIT or (state.travel==0 and state.height==.99))
+	return not state.empty and state.swap<=2 and (b.count==LIMIT or (state.travel==0 and state.height==.99))
 
 func capture() -> Dictionary:
 	return {"count":count,"held":held,"stroke":minf(.999999,roundf(stroke*1e6)/1e6),"turn":roundf(turn*1e6)/1e6}
