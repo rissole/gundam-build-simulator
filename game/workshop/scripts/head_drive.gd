@@ -29,7 +29,7 @@ func setup_drive(workshop: Node, source := Core.EYE) -> void:
 	add_child(arrows)
 	arrows.material.render_priority = 11
 	arrows.material.set_shader_parameter("dim_alpha",.95)
-	head = preload("res://scripts/chamber_build.gd").arrowhead()
+	head = preload("res://scripts/way_arrows.gd").arrowhead()
 	add_child(head)
 
 func _unpack() -> void:

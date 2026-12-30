@@ -20,7 +20,7 @@ Keep the back down. Set the eye in V blocks with a removable mandrel through the
 | 17–18 Cooler arms | 2 + 8 | Fit each arm with two hands. Clamp by the web and tighten four M12 screws from outside. The end pads line up. |
 | 19–20 Pump lines | 4 + 2 | Hold each packing with grease. Start each pipe by hand and tighten its shoulder with an open spanner. Snap a lip into each outer socket. |
 
-Build the second arm in full. Once the first rail shows the bolt pattern, either rail, pipe or pair of sockets can lead within its page. Only AR-342 comes as a sealed unit. Its five insulated contacts are potted against oil in a 108 mm block. The galleries are cored into their individual castings.
+Build the second arm in full. Fit seats, rails, pipes and sockets in tray order. Only AR-342 comes as a sealed unit. Its five insulated contacts are potted against oil in a 108 mm block. The galleries are cored into their individual castings.
 
 ## First movement
 

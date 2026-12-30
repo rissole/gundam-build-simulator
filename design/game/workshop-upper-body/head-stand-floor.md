@@ -18,7 +18,7 @@ Settled on 29 December 2026, not in the game yet. Hall metres, x east, z towards
 
 - **Chest lift:** stays, empty, the chest is on the robot. Two fixed ground stops are closer than the power pack. They stand 0.10 m high at x −8.11 to −7.96 and −6.84 to −6.69, z 5.50–5.60. The east stop is only 0.65 m diagonally from the plate corner. Its work room begins at z 5.3; the stand's ends at 5.25.
 - **Thigh plate's stand:** stays, x −9.90 to −8.66, clear of the head's working room. A second one at (−8.0, 3.15), as the old plan had for the right leg, would stand in it: it needs another place.
-- **Chest's trestles:** not here. In the game they stand at (−12.04, 24.3 and 25.0).
+- **Chest's trestles and timbers:** never here. They wait at (−12.04, 24.3 and 25.0), and from the neck on they stand at Q, x −7.6 to −3.8, z 18.9 to 20.6 ([plan](plan.md)).
 
 **To change with it:** the place kept clear for the player's start, x −7 to −5, z 2.4–4.4, lies on the plate. Move it to x −8.6 to −6.6, z 1.4–3.4, and the start with it.
 

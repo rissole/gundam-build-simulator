@@ -67,7 +67,7 @@ DEMO_FIRST, DEMO_END = "foot", "chest"
 MACHINE_STAGES = {"joint_restraints": ("left_leg_dock", "right_leg_dock")}
 CANARY = "foot"
 DEFINITIONS = {"assembly-definitions.json", "pitch-actuator-definitions.json", "leg-prototype-definitions.json",
-               "robot-definitions.json", "foot-build-definitions.json", "leg-armour.json", "leg-wiring.json", "knee-cylinders.json", "core-build.json", "chest-build.json", "engine-build.json", "engine-fit.json", "band.json", "pump.json", "chamber.json"}
+               "robot-definitions.json", "foot-build-definitions.json", "leg-armour.json", "leg-wiring.json", "knee-cylinders.json", "core-build.json", "chest-build.json", "engine-build.json", "engine-fit.json", "band.json", "pump.json", "chamber.json", "thrust.json"}
 
 
 def git(*args: str) -> str:
@@ -406,7 +406,7 @@ def walk_result(name: str, tier: dict) -> str:
 
 GENERATORS = ("author_foot_sources", "author_workshop_blockout", "author_pitch_actuator", "author_leg_prototype",
               "author_foot_build", "author_hip_build", "author_orientation", "author_visual_models",
-              "author_core_build", "author_chest_build", "author_engine_build", "author_booster_parts", "author_band", "author_pump", "author_chamber")
+              "author_core_build", "author_chest_build", "author_engine_build", "author_booster_parts", "author_band", "author_pump", "author_chamber", "author_thrust")
 
 
 def code_strings(path: Path) -> str:
@@ -666,10 +666,21 @@ def recommend(content: review_rules.Content, aid: str, index: int, stages: list[
         title = page.get("title", "")
         by = "crane" if "service_crane" in machines else "trolley" if title == "Leaning ribs" or title.endswith("column side") else "hoist"
         hand = "chest_spine_hand_input_test" if title.startswith("Spine") or "olumn" in title else "chest_ribs_hand_input_test"
-        return ROUTINE + f"chest_ribs_{by}_input_test {hand}"
+        return ROUTINE + ("chest_forks_crane_input_test" if by == "crane" and "eader" not in title else f"chest_ribs_{by}_input_test") + f" {hand}"
     if stage == "chest_beam":
-        by = "crane" if "service_crane" in machines else "hoist" if any(word in page.get("title", "") for word in ("blocks", "pad", "plate", "rail")) else ""
-        return ROUTINE + ("chest_stands_input_test " if index == 0 and aid == "chest_beam" else "") + (f"chest_beam_{by if by != 'hoist' or aid == 'chest_beam' else 'back' if 'plate' in page.get('title', '') else 'rails'}_input_test " if by else "") + "chest_beam_hand_input_test"
+        title = page.get("title", "")
+        hoisted = {"Shoulder blocks": "hoist", "Neck pad": "pad"}.get(title) or ("back" if "plate" in title else "second_rail" if title.startswith("Second") else "rails" if "rail" in title else "")
+        by = "crane" if "service_crane" in machines else hoisted
+        return ROUTINE + ("chest_stands_input_test " if index == 0 and aid == "chest_beam" else "") + (f"chest_beam_{by}_input_test " if by else "") + ("chest_beam_hand_input_test" if aid == "chest_beam" else "chest_beam_fixings_input_test")
+    if stage == "chest_covers":
+        title = page.get("title", "")
+        by = ("chest_posts" if title[:5] in ("First", "Secon") else "chest_rear_posts") if "service_crane" in machines else {"Upper pads": "chest_pads_hoist", "Rail covers": "chest_covers_trolley"}.get(title, "")
+        hand = "covers" if title in ("Rib covers", "Rail blocks", "Rail covers", "Lower pads") else "lids"
+        return ROUTINE + (by + "_input_test " if by else "") + f"chest_{hand}_hand_input_test"
+    if stage == "chest_frame":
+        title = page.get("title", "")
+        by = "chest_rail_hoist" if title == "Front rail" else "chest_frame_hoist" if title == "Front brackets" else "chest_rear_hoist" if title == "Rear brackets" else ("chest_rail" if title == "Rail on" else "chest_bands" if "band" in title and "floor" not in title else "chest_frame") + "_crane" if "service_crane" in machines else ""
+        return ROUTINE + (by + "_input_test " if by else "") + ("" if title.endswith("band floor") else "chest_rail_hand_input_test" if "ail" in title else "chest_frame_hand_input_test")
     if machines & RIG_MACHINES and stage == "left_leg_build":
         return ROUTINE + "leg_rig_input_test leg_rig_dock_input_test  (every leg and foot rig control by desktop input)"
     if machines & RIG_MACHINES and stage == "right_leg_build":

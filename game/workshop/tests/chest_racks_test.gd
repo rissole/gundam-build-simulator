@@ -20,8 +20,9 @@ func run() -> void:
 	var build: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/chest/chest-build.json"))
 	# A load that is a build of its own lies there as its first piece, if a rack holds it at all.
 	var firsts := {}
-	for parent in build.parents:firsts[parent.id] = parent.base
-	var base: Array = build.cranes.map(func(trip):return game.model.items[firsts.get(trip.load_uid,trip.load_uid)].kind)
+	for parent in build.parents:firsts[parent.id] = parent.get("base","")
+	# The front rail has none: its halves come from a shelf.
+	var base: Array = build.cranes.map(func(trip):return game.model.items.get(firsts.get(trip.load_uid,trip.load_uid),{}).get("kind",""))
 	var pieces := 0
 	var wrong := []
 	for place in data.places:
@@ -37,14 +38,15 @@ func run() -> void:
 			if base.has(place.kind):on = not held.props[k].visible and held.solids[k].disabled
 			elif not held.props[k].visible:on = false
 			if not on:wrong.append([place.number,k,box])
-	expect(data.places.size()==27 and pieces==39 and wrong.is_empty(),"27 numbers, 39 pieces, each lying on its own rack: %d, %d %s"%[data.places.size(),pieces,str(wrong.slice(0,4))])
+	expect(data.places.size()==29 and pieces==45 and wrong.is_empty(),"29 numbers, 45 pieces, each lying on its own rack: %d, %d %s"%[data.places.size(),pieces,str(wrong.slice(0,4))])
 	# What it lies on is solid right under it: the floor hoist asks that of a part on its hook (floor_hoist.gd _carried).
 	await physics_frame
 	var afloat := [];var caught := []
 	var space: PhysicsDirectSpaceState3D = game.get_world_3d().direct_space_state;var stock: Array[RID] = []
 	for bin in game.bins.values():
 		if bin is CollisionObject3D:stock.append(bin.get_rid())
-	for place in data.places:
+	# What hangs in its bearers by a shoulder is the crane's, never the floor hoist's.
+	for place in data.places.filter(func(p):return not p.has("hangs")):
 		# The upper one of a pile lies on the one below it.
 		for at in place.stock.filter(func(one):return not place.stock.any(func(low):return low[1]<one[1]-.01 and absf(low[0]-one[0])<.01 and absf(low[2]-one[2])<.01)):
 			var stands: Transform3D = frame.call(place.rack)*Transform3D(Basis.IDENTITY,Vector3(at[0],at[1],at[2]))
@@ -56,7 +58,7 @@ func run() -> void:
 	expect(caught.is_empty(),"and nothing does once it is lifted: "+str(caught))
 	var cards := 0
 	for node in game.storage.racks.find_children("Cards","MultiMeshInstance3D",true,false):cards += node.multimesh.instance_count
-	expect(cards==27,"One card a number: %d"%cards)
+	expect(cards==29,"One card a number: %d"%cards)
 	var missed := []
 	for place in data.places.filter(func(p):return not base.has(p.kind)):
 		var bin: Node3D = game.bins[place.kind]

@@ -564,7 +564,10 @@ func action_error(action: String) -> String:
 		if not raised:return Refusal.OTHER_WAY
 		if station == "park":return "Move the crane"
 		if _crane_owned():
-			if station == "source" and not game.model.support_occupant(source_support).is_empty():return game.model.occupied_error(source_support)
+			if station == "source":
+				if config.spec.get("source_station",false):return game.model.station_return_error(uid,support,source_support)
+				if not game.model.support_occupant(source_support).is_empty():return game.model.occupied_error(source_support)
+				return game.model.support_error(uid,source_support)
 			if station == "receiver":
 				var error: String = _placement_error()
 				if not error.is_empty():return error
@@ -949,7 +952,7 @@ func _route_error(from_path: float, destination: float) -> String:
 	var direction = 1 if destination>from_path else -1
 	while absf(cursor-destination)>.0001:
 		var next = minf(destination,floorf(cursor+.0001)+1) if direction>0 else maxf(destination,ceilf(cursor-.0001)-1)
-		var error = _sweep(load_pose(cursor),load_pose(next))
+		var error = _sweep(load_pose(cursor),load_pose(next),maxf(cursor,next)<=1)
 		if not error.is_empty():return error
 		cursor = next
 	return ""
@@ -959,7 +962,7 @@ func _level_over(frame: Transform3D, seat: Transform3D, height: float) -> bool:
 	var delta := frame.origin-seat.origin
 	return delta.y>=-.001 and delta.y<=height and Vector2(delta.x,delta.z).length()<.001 and frame.basis.is_equal_approx(seat.basis)
 
-func _sweep(from: Transform3D, to: Transform3D) -> String:
+func _sweep(from: Transform3D, to: Transform3D, source_leg := false) -> String:
 	var ignored: Array[RID] = excluded.duplicate();ignored.append(load_body.get_rid())
 	# The rider platform, its rider and their hand load travel with the hook.
 	if ride != null and ride.visible:
@@ -982,9 +985,14 @@ func _sweep(from: Transform3D, to: Transform3D) -> String:
 			Sweep.collect_rids(game.runtime.node(load_owner),ignored)
 			# Opt-in for parts into a nested owner: contact only near the receiver.
 			if config.spec.get("mate_top_level",false):mating_body = receiver_mating_body()
-	else:
+	elif _receiver_station()!=_source_station() or from.origin.distance_squared_to(receiver_pose.origin)<from.origin.distance_squared_to(source_pose.origin):
+		# A single machine may own both ends (the hip rig and gantry).
 		ignored.append_array(_receiver_station().hardware)
-	if config.spec.has("source_equipment"):ignored.append_array(_source_station().hardware)
+	# Only the guided first segment mates with the supports. Free flight
+	# must sweep them even when the crane still calls its station "source".
+	if source_leg:
+		ignored.append_array(config.get("rests",[]))
+		if config.spec.has("source_equipment"):ignored.append_array(_source_station().hardware)
 	# Captive source equipment is a real part of the moving stock envelope.
 	var solids: Array[Dictionary]=geometry.shapes.duplicate()
 	var proxy: Array[Dictionary]=geometry.proxy.duplicate()
@@ -1206,8 +1214,8 @@ func still_down() -> bool:
 	if station != "receiver" or raised:return false
 	var progress: Variant = game.get("manual_progress")
 	var page: Dictionary = progress.tracked() if progress != null else {}
-	var frames: Node = game.equipment.get_equipment("chamber_frames")
-	return frames != null and not page.is_empty() and page.definition.get("objectives",[]).any(func(row):return frames.wants_raised(row,task,str(page.owner)))
+	var rig := _adapter()
+	return rig != null and not page.is_empty() and page.definition.get("objectives",[]).any(func(row):return rig.wants_raised(row,task,str(page.owner)))
 
 ## The trip the manual's page asks for, while its load still waits; else "".
 func _page_trip() -> String:

@@ -40,6 +40,7 @@
 "H-06016":"h-06016",
 "H-06010":"h-06010",
 "W-10":"w-10",
+"OR-080":"or-080",
 "L-08050":"l-08050"},
 "parts":{
 "hd-551":{"family":"HD-551","variant":"head","title":"HD-551 · Lower side plate","short_title":"Lower side plate","finish":"dark steel","carry_class":"hand","carry":"hand","kg":0.402,"collision_shapes":[{"type":"box","position":[-5e-05,0.0,0.0],"size":[0.1255,0.006,0.095]}]},
@@ -167,7 +168,6 @@
 "hd-741":{"family":"HD-741","variant":"head","title":"HD-741 · Grip","short_title":"Grip","finish":"ochre","carry_class":"hand","carry":"hand","kg":0.145,"collision_shapes":[{"type":"box","position":[0.0,0.0,-5e-05],"size":[0.0898,0.0898,0.0573]}]},
 "hd-731":{"family":"HD-731","variant":"head","title":"HD-731 · Neck cable","short_title":"Neck cable","finish":"black rubber","carry_class":"hand","carry":"hand","kg":0.825,"collision_shapes":[{"type":"box","position":[-7.5e-05,0.0,2.9e-05],"size":[0.523313,0.503,0.688762]}]},
 "hd-732":{"family":"HD-732","variant":"head","title":"HD-732 · Cable boot","short_title":"Cable boot","finish":"dark steel","carry_class":"pocket","carry":"pocket","kg":0.0375,"collision_shapes":[{"type":"box","position":[0.0,0.0,5e-05],"size":[0.046,0.046,0.0525]}]},
-"or-080":{"family":"OR-080","variant":"head","title":"OR-080 · Face seal Ø80","short_title":"Face seal Ø80","finish":"black rubber","carry_class":"pocket","carry":"pocket","kg":0.00172,"collision_shapes":[{"type":"box","position":[0.0,0.0,0.0],"size":[0.0834,0.0834,0.0022]}]},
 "hd-311":{"family":"HD-311","variant":"head","title":"HD-311 · Mask","short_title":"Mask","finish":"dark steel","carry_class":"two_hand","carry":"two-hand","kg":147.0,"collision_shapes":[{"type":"box","position":[0.0,0.0,-0.002669],"size":[1.624,0.752,0.570338]}]},
 "hd-312-r":{"family":"HD-312-R","variant":"head","title":"HD-312-R · Mask fork","short_title":"Mask fork","finish":"dark steel","carry_class":"hand","carry":"hand","kg":5.29,"collision_shapes":[{"type":"box","position":[0.0,0.0,0.000587],"size":[0.227,0.196,0.174826]}]},
 "hd-312-l":{"family":"HD-312-L","variant":"head","title":"HD-312-L · Mask fork","short_title":"Mask fork","finish":"dark steel","carry_class":"hand","carry":"hand","kg":5.29,"collision_shapes":[{"type":"box","position":[0.0,0.0,0.000587],"size":[0.227,0.196,0.174826]}]},
