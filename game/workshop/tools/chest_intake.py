@@ -17,6 +17,7 @@ PAGES = {
     "catches": ("Fit each nose and spring, then wind in the cap.", "Wind", "turn"),
     "ring": ("Fit the duct ring and tighten the six screws around the rim.", "Tighten", "wrench"),
     "ring-rubbers": ("Squeeze the four rubber mounts into the ring.", "Squeeze", "press"),
+    "rods": ("Fit the long rods inside and the short rods outside. Add washers and torque the nuts.", "Torque", "long"),
 }
 
 STAGES = [(10, "vanes", "vanes"), (24, "fan", "fan"), (28, "filter", "filter")]
