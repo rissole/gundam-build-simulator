@@ -73,7 +73,7 @@ def build(chest, steps, builds):
                 actions.append(dict(op="operate", machine="intake_drive", command=last,
                                     completed_by=dict(machine="intake_drive", owner="@self", turned=last)))
             else:
-                goal = ""
+                goal = goal.split(". ")[0] + ("." if ". " in goal else "")
             name = page["title"]
             view = dict(title=name, sources=ids or context, context=context if ids else [],
                         offsets={}, direction=[.24, .28, 1], up=[0, 1, 0], context_padding=.025)
@@ -83,7 +83,7 @@ def build(chest, steps, builds):
         result[owner] = dict(title=title, carry_class="two_hand", interaction="components",
             root_slot=root, frame_source=root, work_locations=["station"], bench_span=True,
             only_station="bench_2_span", station_hold=dict(rotation_degrees=[65, 0, -90+sign*8.4],
-            position=[-.49, 0, -.32]), handling=dict(distance=.8), slots=slots, manual=manual,
+            position=[-.49, .28, -.14], turns=False), handling=dict(distance=.8), slots=slots, manual=manual,
             milestones=dict(ready=list(slots)), intake=dict(sign=sign, trials=trials, gates=gates))
         builds.append(dict(id=owner, definition=owner, label=title, base=root, home=[0]*3,
                            home_rotation_degrees=[0]*3, home_shelf=True, home_forward=0))

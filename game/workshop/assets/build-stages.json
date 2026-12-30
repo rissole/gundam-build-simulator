@@ -248,6 +248,48 @@
       "you_do": "Build the cup on the trestles and bolt it to the shoulder joint."
     },
     {
+      "id": "intake_right_vanes",
+      "title": "Right intake vanes",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build the frame on Workbench 2 and work the vanes."
+    },
+    {
+      "id": "intake_right_fan",
+      "title": "Right intake fan",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Fit the duct and spin the fan."
+    },
+    {
+      "id": "intake_right_filter",
+      "title": "Right intake filter",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Fit the guard and filter, then send the intake to the rack."
+    },
+    {
+      "id": "intake_left_vanes",
+      "title": "Left intake vanes",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build the frame on Workbench 2 and work the vanes."
+    },
+    {
+      "id": "intake_left_fan",
+      "title": "Left intake fan",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Fit the duct and spin the fan."
+    },
+    {
+      "id": "intake_left_filter",
+      "title": "Left intake filter",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Fit the guard and filter, then send the intake to the rack."
+    },
+    {
       "id": "core_shell",
       "title": "Power core shell",
       "group": "torso",

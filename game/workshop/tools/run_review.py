@@ -692,6 +692,10 @@ def recommend(content: review_rules.Content, aid: str, index: int, stages: list[
                  "chest_turn_stops_input_test", "chest_turn_planets_input_test", "chest_turn_tongue_input_test chest_turn_plate_hoist_input_test",
                  "chest_turn_brake_input_test")
         return ROUTINE + tests[sum(index >= first for first in (2, 4, 8, 10, 13, 15))]
+    if stage.startswith("intake_"):
+        label = ("frame" if index < 6 else "vanes" if index < 10 else "duct" if index < 15 else "fan" if index < 24 else "filter")
+        section = stage.split("_")[1] + "_" + label
+        return ROUTINE + ("intake_input_test" if section == "right_frame" else "intake_input_" + section + "_test")
     if stage == "chest_hub_motor":
         return ROUTINE + ("chest_hub_input_test" if index < 4 else "chest_hub_brake_input_test" if index < 7 else "chest_hub_power_input_test")
     if stage == "chest_beam":

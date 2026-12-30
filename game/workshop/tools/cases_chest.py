@@ -1,4 +1,5 @@
 ROUTINE = (
+    'intake_input_test',
     'chest_cup_box_input_test',
     'chest_cup_bolts_input_test',
     'chest_cup_cable_input_test',
@@ -125,6 +126,7 @@ ROUTINE_FRAME = (
 )
 
 STAGED = {
+    'intake_input_test': 'foot',
     'chest_cup_box_input_test': 'chest_cup',
     'chest_cup_bolts_input_test': 'chest_cup',
     'chest_cup_cable_input_test': 'chest_cup',
@@ -254,6 +256,17 @@ STAGED_FRAME = {
 }
 
 CUE_WALKS = {
+    'cue_intake_right_frame': 'intake_right_vanes:1:5',
+    'cue_intake_right_vanes': 'intake_right_vanes:6:9999',
+    'cue_intake_right_duct': 'intake_right_fan:1:5',
+    'cue_intake_right_fan': 'intake_right_fan:6:9999',
+    'cue_intake_right_filter': 'intake_right_filter:1:9999',
+    'cue_intake_left_frame': 'intake_left_vanes:1:5',
+    'cue_intake_left_vanes': 'intake_left_vanes:6:9999',
+    'cue_intake_left_duct': 'intake_left_fan:1:5',
+    'cue_intake_left_fan': 'intake_left_fan:6:9999',
+    'cue_intake_left_filter': 'intake_left_filter:1:9999',
+
     'cue_chest_neck_walls_1': 'chest_neck_walls:1:9999',
     'cue_chest_neck_on_1': 'chest_neck_on:1:9999',
     'cue_chest_cup': 'chest_cup:1:6',
@@ -314,6 +327,7 @@ CUE_WALKS_FRAME = {
 
 # Each section gets its own workshop and command line.
 PARTS = {
+    'intake_input_test': ('right_frame', 'right_vanes', 'right_duct', 'right_fan', 'right_filter', 'left_frame', 'left_vanes', 'left_duct', 'left_fan', 'left_filter'),
     'chest_walls_hand_input_test': ('tray', 'first', 'plates'),
     'chest_window_hand_input_test': ('cover', 'spoke', 'window'),
     'chest_foot_hand_input_test': ('key', 'pins', 'strap'),

@@ -240,6 +240,15 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,model.milestone("chest_base",BASE_BUILT[stage]),"Finish the chest's top frame.")
 			_need(errors,_equipment("chest_lift").manual_state().get("lowered",false),"Lower the chest lift.")
 
+		"intake_right_vanes","intake_right_fan","intake_right_filter","intake_left_vanes","intake_left_fan","intake_left_filter":
+			var owner := stage.get_slice("_",1)
+			var id := "intake_"+owner
+			var section := stage.get_slice("_",2)
+			_location(errors,id,"loose" if section=="vanes" else "station:bench_2_span")
+			if owner=="left":_location(errors,"intake_right","station:intake_right_rack")
+			if section!="vanes":
+				var test := "try-vanes" if section=="fan" else "try-fan"
+				_need(errors,_equipment("intake_drive").manual_proves({"owner":id,"turned":owner+"_"+test}),"Test the intake")
 		"chest_cup":
 			_need(errors,model.assemblies.chest_neck.parent=="chest_base","Fit the neck")
 			_location(errors,"chest_turn","support:turn_stand")
@@ -418,6 +427,7 @@ func complete(stage: String) -> String:
 		"chest_hub_motor":return _shoulder_motor()
 		"chest_turn":return _shoulder_joint()
 		"chest_cup":return _finish_cup()
+		"intake_right_vanes","intake_right_fan","intake_right_filter","intake_left_vanes","intake_left_fan","intake_left_filter":return _intake(stage)
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()
 		"core_door":return finish_door()
@@ -1069,6 +1079,22 @@ func _finish_cup() -> String:
 	game.refresh_assembly_collision("chest_turn")
 	_fill("chest_turn",game.runtime.definition("chest_turn").manual[24].slots)
 	return "" if game.model.milestone("chest_turn","cup_set") else "Fasten the cup"
+
+func _intake(stage: String) -> String:
+	var id := "intake_"+stage.get_slice("_",1)
+	var drive := _equipment("intake_drive")
+	if stage.ends_with("_vanes"):
+		var error: String = game.automation.suspend_at_station(id,"bench_2_span")
+		if not error.is_empty():return error
+	var chapter: Dictionary = game.manual_progress.chapters().filter(func(c):return c.id==stage)[0]
+	for step in chapter.steps:
+		for row in step.definition.objectives:
+			if row.op=="fit":_fill(id,row.slots)
+			else:
+				_observe(drive,row.command)
+				drive.work(id,row.command)
+				if not drive.made.has(row.command):return "Finish "+row.command
+	return ""
 
 func _shoulder_joint() -> String:
 	var id := "chest_turn"
