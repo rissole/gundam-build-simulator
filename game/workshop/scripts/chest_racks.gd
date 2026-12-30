@@ -25,6 +25,8 @@ var data: Dictionary
 var stocked := {}
 var _build := Builder.new()
 var _body: StaticBody3D
+var _at_socket := false
+var _stored := {}
 
 func setup(shelves: Node) -> void:
 	storage = shelves;name = "ChestRacks"
@@ -305,6 +307,27 @@ func _trestles(place: Dictionary) -> void:
 	for k in place.shoes.size():
 		var at: Array = place.shoes[k]
 		Kit.add(root,"trestle_shoe",Kit.parts("trestle_shoe"),Transform3D(Basis(Vector3.UP,deg_to_rad(at[3])),Vector3(at[0],at[1],at[2]))).name = "Shoe%d"%k
+
+	for node in root.get_children():_stored[node] = node.transform
+
+## Reuse the neck trestles and their shoes. The 880 mm centres leave
+## both rows of rim screws accessible between the 100 mm wide beams.
+func socket_trestles(deployed: bool) -> void:
+	if deployed==_at_socket:return
+	_at_socket = deployed
+	for node in _stored:node.transform = _stored[node]
+	if not deployed:return
+	var root := get_node("ChestTrestles")
+	for i in 2:
+		var side := 2*i-1
+		var beam := root.get_node("Trestle%d"%i) as Node3D
+		var at := Vector3(-4.30,0,19.75+side*.44)
+		for j in 2:
+			var shoe := root.get_node("Shoe%d"%(2*i+j)) as Node3D
+			shoe.position += at-beam.position
+		beam.position = at
+		var timber := root.get_node("Timber%d"%i) as Node3D
+		timber.position = Vector3(-7.0+side*.27,0,19.8)
 
 func _solid(parent: Node3D, title: String, model: String, at: Transform3D) -> StaticBody3D:
 	var body := StaticBody3D.new();body.name = title;body.collision_layer = PhysicsLayers.WORLD;body.transform = at
