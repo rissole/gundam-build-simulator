@@ -7,6 +7,9 @@ var at_stage := "chest_neck"
 var nut := "CH-358__001"
 var under := .05
 var asks := "Screw on the ring nut"
+## What its page asks for, and a word crouched players get somewhere round it.
+var command:="wind"
+var crouched:="Stand up"
 
 func named() -> String:return "CHEST_RING_NUT_INPUT"
 
@@ -27,11 +30,11 @@ func run() -> void:
 	expect(absf(seat.y-piece.global_position.y-under)<.002,"before it is turned it hangs %.3f under its seat: %.3f"%[under,seat.y-piece.global_position.y])
 	expect(game.equipment.slot_state_error(nest,after)==asks,"the lock screw waits until it is home: "+game.equipment.slot_state_error(nest,after))
 	var row: Dictionary=game.manual_placement_guidance.current_objective(game.manual_progress.tracked())
-	expect(row.get("command","")=="wind","the manual asks for it to be screwed on: "+str(row).left(200))
+	expect(row.get("command","")==command,"the manual asks for it to be screwed on: "+str(row).left(200))
 	var stands: Array=stood_round(seat)
 	await answers(name,stands,"standing","Crouch")
 	driver.tap(KEY_C);await frames(20)
-	await answers(name,stands,"crouched","Stand up")
+	await answers(name,stands,"crouched",crouched)
 	var from: Array=[]
 	for feet in stands:
 		await driver.stage_aim("the nut from below",threads._spot(name),feet);await frames(3)
