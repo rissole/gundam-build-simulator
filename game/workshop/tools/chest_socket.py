@@ -41,7 +41,7 @@ def on_stand(chest, joint, steps):
             for uid in lot:
                 slot = dict(accepts=kind, label=chest["parts"][kind]["title"], pose_source=uid,
                             requires=before, fitting_only=True, collision_shapes=[])
-                way = chest["ways"][uid][-1]
+                way = chest["ways"][before[0] if kind == "n-10" else uid][-1]
                 slot["way"] = way
                 if name == "ports":
                     slot["target_offset"] = [round(.38*v, 6) for v in way]

@@ -97,7 +97,7 @@ class ChestParts(unittest.TestCase):
         apart.extend(hub["slots"])
         joint = data["assemblies"]["chest_turn"]
         design = [p for p in self.data["order"] if p.get("unit")==[1] and (p["sub"]=="turn" or (p["sub"],p["page"])==("hubmotor","m11"))]
-        design.extend([p for p in self.data["order"] if p["sub"]=="sockets" and p["unit"]==[1]][4:14])
+        design.extend([p for p in self.data["order"] if p["sub"]=="sockets" and p["unit"]==[1]][4:15])
         self.assertEqual([p["title"] for p in joint["manual"]], [p["title"] for p in design])
         self.assertCountEqual(joint["slots"], ["motor","chest_cup"]+[s for p in design for s in p["slots"]])
         apart.extend(s for s in joint["slots"] if s not in ("motor","chest_cup"))
