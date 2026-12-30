@@ -2,7 +2,7 @@ extends "res://scripts/arm_wrist_cart.gd"
 ## Local Y runs along each bore. The rear lift uses a side yoke so the
 ## vertical fall stays beside the neck during the last 400 mm of travel.
 const SPAN = 30
-const END = 68
+const END = 69
 const BENCH = Vector3(24.55,1.22,-3.126447)
 const SLACK = 1.25255738-1.010
 var guard := StaticBody3D.new()
@@ -52,7 +52,7 @@ func setup(owner_mast: Node) -> void:
 		run_of(i+48,"Torque",4)
 		arrange([2,3,0,1])
 		build_rig(side)
-	action("wrist.27",21,"Check")
+	for i in [21,73]:action("wrist.27",i,"Check")
 	run_of(105,"Thread")
 	run_of(104,"Thread")
 	for j in [44,45]:action("wramRear.19",j,"Thread")
@@ -147,6 +147,9 @@ func controls() -> Array[Dictionary]:
 	return result
 
 func point(marker: Node) -> void:
+	if verb()=="Hoist" and held and not dragging and path_blocked():
+		marker.mark(Vector3(23.72,1,-1.32))
+		return
 	if offer() and mast.game.target.get("action")=="swap:ram":
 		marker.mark(controls()[1].point)
 	else:super(marker)
@@ -207,7 +210,7 @@ func stock(r: Dictionary) -> Transform3D:
 func tray_pose(r: Dictionary) -> Transform3D:
 	var p := Vector3(-.028 if r.index%2==0 else .028,-3.87 if r.index<52 else -4.13,-.54)
 	var rot := Basis(Vector3.RIGHT,PI*.5)
-	if r.index<52:rot = Basis(Vector3.BACK,PI*.5*progress(65))*rot
+	if r.index<52:rot = Basis(Vector3.BACK,PI*.5*progress(66))*rot
 	return dock*Transform3D(rot,p-rot*Vector3(.22,.10,r.at.z))
 
 func seated(r: Dictionary) -> Transform3D:
@@ -215,7 +218,7 @@ func seated(r: Dictionary) -> Transform3D:
 	var side := int(r.index>=52)
 	var k: int = r.index%52
 	if k in [42,43,44,45]:
-		if k>=44 and step>63+side*3+k-44:return tray_pose(r)
+		if k>=44 and step>64+side*3+k-44:return tray_pose(r)
 		var p := Vector3(25.34+side*.44,1.18,-2.7+(k%2)*.23)
 		if k>=44:p = Vector3(p.x,1.235,-3.08+(k%2)*.10)
 		var b := bench(0).basis
@@ -224,7 +227,7 @@ func seated(r: Dictionary) -> Transform3D:
 
 func landing(r: Dictionary) -> Transform3D:
 	if verb()=="Hoist":return ram_pose(int(r.index>=52),r.index%52,1)
-	if step>=63 and r.index%52 in [44,45]:return tray_pose(r)
+	if step>=64 and r.index%52 in [44,45]:return tray_pose(r)
 	if verb()=="Pull":return bench(int(r.index>=52)).translated(Vector3.BACK*.510)
 	return seated(r)
 
@@ -259,7 +262,7 @@ func jack_pose() -> void:
 		posts[i].scale.y = .244-depth
 	for j in 2:
 		var k := step-j*SPAN
-		var active := (k==5 or (k>=26 and step<63))
+		var active := (k==5 or (k>=26 and step<64))
 		for node in [rigs[j],falls[j],hoists[j]]:node.visible = active
 		supports[j].visible = active and k>=26
 		if not active:continue
@@ -275,6 +278,11 @@ func jack_pose() -> void:
 	if verb()=="Pull":
 		var first := side*52
 		for i in range(first,first+5):rows[i].mesh.global_transform = bench(side).translated(Vector3.BACK*extension())
+	if verb()=="Check":
+		# The eye pivots about its centre. Bring each bore onto its
+		# own pin axis, with both slings still engaged.
+		var eye := int(current().index>=52)
+		current().mesh.global_transform = hung(eye).rotated_local(Vector3.RIGHT,deg_to_rad(10)*(1-stroke))
 	if verb()=="Tip":
 		var angle := deg_to_rad(10)*sin(TAU*stroke)
 		current().mesh.global_transform = bench(side)*Transform3D(Basis(Vector3.RIGHT,angle),Vector3.ZERO)
@@ -286,7 +294,7 @@ func follow() -> void:
 	if verb()=="Hoist":
 		var first := 52 if step>=SPAN else 0
 		for i in range(first,first+42):rows[i].mesh.global_transform = seated(rows[i])
-	elif step>=63 and verb()=="Thread":
+	elif step>=64 and verb()=="Thread":
 		var r := current()
 		var rot := Basis(Vector3.UP,TAU*2*stroke)
 		r.mesh.global_transform = tray_pose(r)*Transform3D(rot,r.at-rot*r.at+Vector3.DOWN*.12*(1-stroke))

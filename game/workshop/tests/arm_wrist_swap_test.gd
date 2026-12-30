@@ -1,7 +1,7 @@
 extends "res://tests/arm_wrist_rams_test.gd"
 
 func run() -> void:
-	await exercise("arm_wrist_rams",30,63,[56,61])
+	await exercise("arm_wrist_rams",30,64,[56,62])
 
 func fit(resume: bool) -> bool:
 	if mast.job.step!=30:return await super.fit(resume)
