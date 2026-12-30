@@ -296,7 +296,7 @@ func chamber_over() -> bool:
 	await board()
 	var said: Array = await heard([KEY_C],60)
 	expect("Turn the chamber over" in said and not crane._installed() and ride.phase == "fly",label+"not turned, it doesn't land: "+str(said))
-	await fly_to(crane.source_pose.origin,label+"back down over its pads")
+	await fly_to(crane.source_pose.origin+Vector3.UP*.3,label+"back down over its pads")
 	if not await turned(CHAMBER,label):return false
 	await fly_to(ride.landing().origin,label+"down to the landing")
 	if not await landed(CHAMBER,label):return false

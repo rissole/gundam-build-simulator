@@ -121,10 +121,10 @@ LEAN_ENV = "GUNDAM_LEAN_MESHES"
 FIXTURE_STAGES_ENV = "GUNDAM_STAGE_FIXTURE_STAGES"
 FIXTURE_SCRIPT = "tests/kit/stage_fixtures.gd"
 FIXTURE_JOB = "stage_fixtures"
-# The stage walk is made by three setup jobs so none nears the case time limit on a
+# The stage walk is made by four setup jobs so none nears the case time limit on a
 # slow machine: each later one, named here, carries on from its boundary's save.
 # Each mid-stage state is a job of its own, from its boundary's save.
-FIXTURE_HANDOVERS = {"left_leg_dock": FIXTURE_JOB + "_late", "backpack": FIXTURE_JOB + "_last"}
+FIXTURE_HANDOVERS = {"left_leg_dock": FIXTURE_JOB + "_late", "core_shell": FIXTURE_JOB + "_core", "backpack": FIXTURE_JOB + "_last"}
 
 
 def stage_order() -> list[str]:
