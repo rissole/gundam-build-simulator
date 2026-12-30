@@ -114,4 +114,10 @@ def build(chest, chapters, builds, used):
                 (f"spin{n}", "CH-413", "Turn the wheel"))
     page("drive_1", "Turn it by hand", "Rock the wheel into mesh. Push the key and axle through, fit the washer, nut and rings, then turn the wheel.", *axle(1))
     page("drive_1", "Motor", "Bolt on the bracket. Sandwich the rubber star between the coupling halves and screw on the motor.", side(1, "w8"))
+    def brake(n):
+        parts = side(n, "w9")
+        return (parts[:6], (f"press{n}", "CH-425", "Squeeze the springs"), parts[6:],
+                (f"lock{n}", "CH-413", "Try the braked wheel"), (f"pull{n}", "CH-426", "Pull the ring"),
+                side(n, "w10"))
+    page("drive_1", "Brake and covers", "Fit the brake and squeeze the springs under the magnet. Screw down the magnet, fit the ring and try the wheel. Pull the ring before closing the drive.", *brake(1))
     return definitions
