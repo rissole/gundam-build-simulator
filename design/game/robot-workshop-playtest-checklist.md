@@ -7416,31 +7416,34 @@ New refusals “Pull the bench” and “Back the hoist away”. “Seat” → 
 - The four fingers struck the distribution board at east station 3.0. The westward drive trial stopped against the engine stand. A straight line past the lamp needs the 695 mm half-load centred west of 24.745 m, with room still needed for steering. At the stand the 900 mm base and 520 mm player need a centre east of 25.03 m to walk past on the bench side. The opposite passage narrows again between the uprights and the board. Keep the receiving mark. Board and lamp moved one bay to station 12.0. The fire point stays at 4.6. All hoist trips now test the wall services.
 - Fixed controls on the front post, thumb shoes, lifting head and bridge change Carry → Grip. Palm stock already held in bench shoes changes Hook → Grip. The floor hoist strap keeps Hook on.
 
-### Shoulder cup, pages 1–4
+### Shoulder cup, pages 1–12
 
 New wording in build order. Player feedback is still open.
 
-- Picker and chapter “Shoulder cup” with “Build the shoulder cup on the trestles.”
+- Picker and chapter “Shoulder cup”. “Build the shoulder cup on the trestles.” → “Build the cup on the trestles and bolt it to the shoulder joint.”
 - “Rim” — “Lower the rim onto the trestles with the crane.”
 - “Four petals” — “Lower the back petal and three side petals into the rim with the floor hoist.”
 - “Crown” — “Fit the crown and tighten the four screws.”
 - “Rim screws” — “Fit one screw from below and tighten the remaining rim screws.”
 - New equipment and action words “trestles”, “Rim screws”, “Tighten” and “Tighten the rim screws”.
 - New refusals “Fit the neck”, “Lock the shoulder joint”, “Lower the rim”, “Fit a rim screw” and save error “Invalid rim screw travel.”
-
-The picker entry is withdrawn until the chapter is complete. Load **Shoulder joint** (`./play.command -- --stage=chest_turn`). Finish that chapter and go to **Shoulder cup**, **STEP 4 OF 11**, **Rim screws**. Judge whether the first screw is easy to find from below. In the model render the screw heads are hard to pick out. The in-game outline still needs a player judgement.
-
 - New Shoulder cup step 5 goal “Stand the lower lid and both end plates around the motor.”
-
 - New Shoulder cup step 6 goal “Drive two screws from below the turning plate and two through the lid.”
-
 - New Shoulder cup step 7 goal “Thread the arm cable through the shaft and screw the junction box to the plate.”
-
 - New Shoulder cup step 8 goal “Plug the hub motor lead into the junction box and motor.”
-
 - New Shoulder cup step 9 goal “Fit the fourth wall and tighten all four screws.”
-
 - New Shoulder cup step 10 goal “Lower the saddle and tighten all four screws before releasing the crane.”
-
 - New Shoulder cup step 11 goal “Turn the wheel and lower the cup by the crown eye.”
 - New wheel instruction “Turn the saddle to the side” and refusal “Turn the saddle”. New crane refusals “Fasten the saddle” and “Fasten the cup”.
+- New Shoulder cup step 12 goal “Drive the four screws inside the cup and release the crane.”
+
+Load **Shoulder cup** (`./play.command -- --stage=chest_cup`). Go to each page in **Shoulder cup**.
+
+- **STEP 2 OF 12**, **Four petals**. Can you find the turn from C2 to the trestles while pushing the loaded hoist?
+- **STEP 4 OF 12**, **Rim screws**. Is the first screw easy to find from below? The screw heads are hard to pick out in projection.
+- **STEP 6 OF 12**, **Box screws**. Can you find the two underside holes from beside the stand?
+- **STEP 7 OF 12**, **Arm cable**. Does the glow lead you to the far junction screw first?
+- **STEP 8 OF 12**, **Hub motor lead**. Can you see the brake move when the lead goes in?
+- **STEP 10 OF 12**, **Saddle**. Can you see where to reach the last screw while the crane holds the saddle?
+- **STEP 11 OF 12**, **Cup on the root**. Can you tell where to line up for the sideways approach?
+- **STEP 12 OF 12**, **Four big screws inside**. Does crouching beside the bowl give a clear view of all four heads?

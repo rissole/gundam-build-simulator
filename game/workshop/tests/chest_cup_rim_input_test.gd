@@ -3,7 +3,7 @@ const CUP := "chest_cup"
 const TASK := "socket_rim"
 
 func run() -> void:
-	if not await start("core_shell"):finish_as("CUP_RIM");return
+	if not await start("chest_cup"):finish_as("CUP_RIM");return
 	bind()
 	var builds: Dictionary = game.model.assemblies
 	expect(builds.chest_turn.location=="support:turn_stand" and game.model.milestone("chest_turn","ready"),"locked on S")

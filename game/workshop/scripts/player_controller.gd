@@ -131,12 +131,22 @@ static func room_to_stand(workshop: Node) -> bool:
 	var at = Transform3D(workshop.player.global_basis,workshop.player.global_position+Vector3.UP*0.87)
 	return Sweep.overlap(workshop.get_world_3d().direct_space_state,shape,at,workshop.WORLD_MASK,excluded,0.001).is_empty()
 
+## On the floor beside the mounted bowl, lean down to look under its
+## 817 mm lip. Keep the normal capsule so nobody can crawl into the rig.
+static func crouch_eye(workshop: Node, feet: Vector3) -> float:
+	if feet.y>.15 or workshop.get("model")==null:return CROUCHED_EYE
+	var cup: Dictionary = workshop.model.assemblies.get("chest_cup",{})
+	if cup.get("parent","")!="chest_turn":return CROUCHED_EYE
+	var mouth: Vector3 = workshop.runtime.node("chest_cup").global_position
+	var distance := Vector2(mouth.x-feet.x,mouth.z-feet.z).length()
+	return lerpf(.45,CROUCHED_EYE,smoothstep(1.05,1.55,distance))
+
 func update_crouch(wants_crouch: bool, delta: float) -> void:
 	if game.crouched and not wants_crouch:wants_crouch = not room_to_stand(game)
 	game.crouched = wants_crouch
 	game.player_collision.shape.height = 1.0 if game.crouched else 1.7
 	game.player_collision.position.y = 0.51 if game.crouched else 0.86
-	game.camera.position.y = move_toward(game.camera.position.y,CROUCHED_EYE if game.crouched else EYE,delta*4.5)
+	game.camera.position.y = move_toward(game.camera.position.y,crouch_eye(game,game.player.global_position) if game.crouched else EYE,delta*4.5)
 
 ## Rope movement uses the same capsule and collision mask as walking. No pose
 ## assignment, platform carrying or hand-load exception is involved.

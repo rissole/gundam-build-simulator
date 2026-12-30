@@ -6,7 +6,7 @@ var task := "socket_saddle"
 var fasteners: Array
 
 func run() -> void:
-	if not await start("core_shell"):finish_as("CUP_SADDLE");return
+	if not await start("chest_cup"):finish_as("CUP_SADDLE");return
 	bind()
 	driver=PlayerDriver.new(game)
 	expect(stages.close_cup().is_empty(),"closed bowl")
@@ -61,8 +61,14 @@ func fasten(sid: String) -> bool:
 		var at:=center+Vector3.BACK.rotated(Vector3.UP,i*TAU/16)*1.08
 		if absf(at.x-center.x)>.55 or at.z>center.z:feet.append(at)
 	feet.sort_custom(func(a,b):return a.distance_to(point)<b.distance_to(point))
+	if task=="socket_crown":
+		feet=[Vector3(-2.57,.04,6.03),Vector3(-2.52,.04,5.78),Vector3(-2.52,.04,6.28)]
 	for at in feet:
 		await driver.stage_aim(sid,point,at)
+		if task=="socket_crown":
+			if not game.crouched:driver.tap(KEY_C)
+			await frames(22)
+			driver.look(point)
 		await frames(4)
 		if game.target.get("sid","")!=sid or not game.automation.access_error().is_empty():continue
 		expect(game.ghost.visible,"ghost "+sid)

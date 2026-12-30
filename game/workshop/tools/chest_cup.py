@@ -17,6 +17,20 @@ GOALS = [
 ]
 
 
+def shell(family, chest):
+    """Four bands of the spherical casting. Each copy of the side petal
+    turns with its source mesh. Keep the opening clear for the M20s."""
+    x, y, z = chest["sources"][family+"__001"]["position"]
+    heights = [.04,.16,.27,.34,.41]
+    def radius(r, h):
+        return round(max(.09, max(0,r*r-h*h)**.5),6)
+    return [dict(type="ring", height=round(b-a,6), arc=[6 if family=="CH-812" else 10,4],
+                 rotation_degrees=[0,0,15], radius=radius(.43,a), far=radius(.43,b),
+                 bore=radius(.366,a), bore_far=radius(.366,b),
+                 position=[round(2.45-x-.258819*(a+b)/2,6),round(14.4-y+.965926*(a+b)/2,6),-z])
+            for a,b in zip(heights,heights[1:])]
+
+
 def build(chest, steps, trip):
     pages = [p for p in chest["order"] if p["sub"] == "sockets" and p["unit"] == [1]][:4]
     slots, manual, shown, before = {}, [], [], []
@@ -39,7 +53,7 @@ def build(chest, steps, trip):
                     slot.update(requires_state=dict(machine="cup_tools",state=dict(landed=True)),
                                 state_refusal="Lower the rim", fitting_only=True)
                 if n == 1:
-                    slot.update(support_required=True, source_supports=["floor_hoist"], way=chest["ways"][uid][-1])
+                    slot.update(collision_shapes=shell(family,chest), support_required=True, source_supports=["floor_hoist"], way=chest["ways"][uid][-1])
                     if uid != lot[0]:
                         slot["requires"] = [lot[lot.index(uid)-1]]
                 # Aim at the exposed face rather than through the bowl.
@@ -80,6 +94,7 @@ def build(chest, steps, trip):
 
 
 ROOT_GOALS = {
+    "inside": "Drive the four screws inside the cup and release the crane.",
     "marry": "Turn the wheel and lower the cup by the crown eye.",
     "saddle": "Lower the saddle and tighten all four screws before releasing the crane.",
     "lid": "Fit the fourth wall and tighten all four screws.",
@@ -155,6 +170,8 @@ def on_stand(chest, joint, steps, trip):
                 if name == "cable" and family == "H-08020":
                     # Entry of the straight 160 mm wrench run above the clip.
                     slot["target"] = [.2455, round(chest["sources"][uid]["position"][1]-14.4, 4), .172]
+                if family == "H-20100":
+                    slot["target_offset"] = [0,.055,0]
                 if family == "CH-829":
                     slot["target"] = [.2575,.175,.195]  # plug approach above the junction
                 if family == "CH-847":
@@ -166,6 +183,13 @@ def on_stand(chest, joint, steps, trip):
         diagram = dict(title=title, sources=pieces, context=shown[:], offsets={},
                        direction=[1,.65,-.45], up=[0,1,0], context_padding=.05)
         flight = {}
+        if name == "inside":
+            joint["milestones"]["cup_set"] = [ID] + pieces
+            rows.append(trip(MARRY)[-1])
+            flight = dict(machine_scope={"service_crane":{"task":MARRY}},
+                          completed_by={"all":[dict(machine="service_crane",task=MARRY,phase="released"),
+                                               *[dict(owner=chest_turn.ID,slot=uid) for uid in pieces]]})
+            diagram.update(direction=[.65,-1,.22], context=joint["manual"][-1]["diagram_views"][0]["sources"])
         if name == "marry":
             joint["joint"]["trials"]["cup_up"] = joint["milestones"]["saddle_set"]
             joint["joint"]["gates"][ID] = "cup_up"
@@ -173,7 +197,6 @@ def on_stand(chest, joint, steps, trip):
                                       child_anchor_slot=ROOT, requires=before, support_required=True,
                                       source_supports=["crane_rigging"])
             pieces = before = [ID]
-            joint["milestones"]["cup_set"] = [ID]
             diagram["sources"] = [uid for p in chest["order"] if p["sub"]=="sockets" and p["unit"]==[1]
                                   and p["page"] in ("rim","petals","crown","rimscrews") for uid in p["slots"]]
             rows = [dict(op="operate",machine="socket_fork",command="cup_up",

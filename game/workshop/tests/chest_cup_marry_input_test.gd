@@ -2,7 +2,7 @@ extends "res://tests/chest_cup_saddle_input_test.gd"
 ## The gear ratio is three turns per half turn. A turn and three quarters
 ## brings the saddle to the mouth-down bowl without turning the crane load.
 func run() -> void:
-	if not await start("core_shell"):finish_as("CUP_ON");return
+	if not await start("chest_cup"):finish_as("CUP_ON");return
 	bind()
 	driver=PlayerDriver.new(game)
 	task="socket_crown"

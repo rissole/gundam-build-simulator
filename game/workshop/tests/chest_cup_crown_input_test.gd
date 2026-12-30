@@ -5,7 +5,7 @@ func _initialize() -> void:call_deferred("run")
 const CUP = "chest_cup"
 func run() -> void:
 	started = Time.get_ticks_msec()
-	adopt(await boot_workshop("core_shell"))
+	adopt(await boot_workshop("chest_cup"))
 	expect(game.model.transfer_supported_assembly(CUP,"cup_rack","cup_trestles").is_empty(),"rim on trestles")
 	var pages=game.runtime.definition(CUP).manual
 	Staging.fill(game,CUP,pages[1].slots)

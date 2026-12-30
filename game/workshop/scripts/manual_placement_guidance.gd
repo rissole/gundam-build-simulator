@@ -946,7 +946,7 @@ func _from_below(place: Dictionary, marked: bool = false) -> bool:
 	if elsewhere and marked or _below_looks > 0 and (elsewhere or _below_clock-known.looked >= sight_settle_seconds):
 		_below_looks -= 1
 		var sees := func(height: float) -> bool:return game.targeting.can_see.callv(_look_at(place)+[up+Vector3.UP*height])
-		_below[place.key] = {"looked":_below_clock,"spot":up,"so":not sees.call(Controller.EYE) and sees.call(Controller.CROUCHED_EYE)}
+		_below[place.key] = {"looked":_below_clock,"spot":up,"so":not sees.call(Controller.EYE) and sees.call(Controller.crouch_eye(game,up))}
 	elif elsewhere:return false
 	return _below[place.key].so
 

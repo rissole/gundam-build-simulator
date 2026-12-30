@@ -4,7 +4,7 @@ func run() -> void:await root_page(5)
 
 func root_page(number: int) -> void:
 	started = Time.get_ticks_msec()
-	adopt(await boot_workshop("core_shell"))
+	adopt(await boot_workshop("chest_cup"))
 	drive = game.equipment.get_equipment("socket_fork")
 	var stages = Stages.new(game)
 	expect(stages.close_cup().is_empty(),"closed cup on the neck trestles")

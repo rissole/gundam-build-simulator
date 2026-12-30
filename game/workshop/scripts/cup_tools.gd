@@ -45,7 +45,7 @@ func source_error(_uid: String = "") -> String:
 	return "" if game.equipment.get_equipment("socket_fork")._done("cup_up") else "Turn the saddle"
 
 func release_error(_uid: String = "") -> String:
-	return "Fasten the cup" if game.model.assemblies[ID].parent=="chest_turn" else ""
+	return "Fasten the cup" if game.model.assemblies[ID].parent=="chest_turn" and not game.model.milestone("chest_turn","cup_set") else ""
 
 func _started(model: AssemblyModel) -> bool:
 	return not screws.is_empty() and not str(model.assemblies[ID].slots[screws[0]]).is_empty()

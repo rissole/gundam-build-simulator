@@ -5,7 +5,7 @@ func run() -> void:await petal(0)
 
 func petal(i: int) -> void:
 	BASE="chest_cup"
-	if not await begin("core_shell"):finish("CUP_PETAL");return
+	if not await begin("chest_cup"):finish("CUP_PETAL");return
 	hoist=game.equipment.get_equipment("floor_hoist")
 	trolley=game.equipment.get_equipment("parts_trolley")
 	expect(game.model.transfer_supported_assembly(BASE,"cup_rack","cup_trestles").is_empty(),"rim on trestles")
