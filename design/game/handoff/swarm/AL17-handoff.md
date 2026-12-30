@@ -19,6 +19,6 @@
 - Smoke 62 islands / 8 gaps, with inserts 64 / 9. `rulesfinal.log` passed with three existing long errors. No native lighting, unaided player verdict or complete five-trip replay.
 ## Next
 - End of Thumb and first grip, STEP 18 OF 18 “Hand bench”. The completed hand is exposed with the bench 2.30 m out. No next page in this standalone chapter.
-- Review the four pictures, then integrate and repeat the affected cases on the combined branch. No new stage or save migration.
+- Review the five pictures, then integrate and repeat the affected cases on the combined branch. No new stage or save migration.
 ## Questions
 - Keep Robot finger independent. Picker order and any future physical stock handoff remain with the coordinator.
