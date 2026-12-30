@@ -83,13 +83,22 @@ func refresh() -> void:
 
 func seated(r: Dictionary) -> Transform3D:
 	var side: int = r.side
-	if side>0 and step<pushes[side]:return work(side)
+	if side>0 and (step<pushes[side] or (step==pushes[side] and not held)):return work(side)
 	var local := 0.0 if step>pushes[side] else .706*(1-progress(pushes[side]))
 	return links(side,Vector3.ZERO)[0].translated(Vector3.BACK*local)
 
 func landing(r: Dictionary) -> Transform3D:
 	if verb()=="Push":return links(r.side,Vector3(90,0,0))[r.link]
 	return seated(r)
+
+func entry() -> Dictionary:
+	var e := super.entry()
+	if verb()=="Push" and not held and step>0:e.verb = "Take"
+	return e
+
+func label() -> String:
+	if verb()=="Push":return "Finger"
+	return super.label()
 
 func path_blocked() -> bool:
 	if verb()!="Push" or not held:return false
@@ -106,7 +115,7 @@ func jack_pose() -> void:
 		var frames := links(side,Vector3(90*curl,0,0))
 		var offset := Vector3.BACK*.706*(1-progress(n))
 		for i in 4:frames[i] = frames[i].translated(offset)
-		if step<n:
+		if step<n or (side>0 and step==n and not held):
 			var placement: Transform3D = work(side)*links(side,Vector3.ZERO)[0].affine_inverse()
 			for i in 4:frames[i] = placement*frames[i].translated(-offset)
 		finger_pose(side,frames)
@@ -121,9 +130,9 @@ func jack_pose() -> void:
 	bench._pose()
 	bench.model.shift("Fork_Out",Vector3.RIGHT*(.0312 if step>=pushes[2] else 0.0))
 
-func work(_side: int) -> Transform3D:
+func work(side: int) -> Transform3D:
 	var b := Basis(Vector3.FORWARD,Vector3.LEFT,Vector3.UP)
 	var middle := Vector3(.06,-7.10,-.14)
-	var angle := progress(pushes[_side]-1)+progress(bends[_side-1])-progress(bends[_side-1]+1)
+	var angle := progress(pushes[side]-1)+progress(bends[side-1])-progress(bends[side-1]+1)
 	var pivot := hinge(Vector3(.06,-6.6,-.14),Vector3.FORWARD,90*angle)*middle
 	return Transform3D(b,mast.game.stations.bench_4_span.global_position-b*pivot)

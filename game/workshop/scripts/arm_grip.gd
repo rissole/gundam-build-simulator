@@ -97,7 +97,7 @@ func on_glove() -> bool:return step in [close,close+1]
 func seated(r: Dictionary) -> Transform3D:
 	if r.has("side"):return links(r.side,Vector3.ZERO)[r.link]
 	if r.index>=93:return dock
-	if step<transfer:
+	if step<transfer or (step==transfer and not held):
 		var b := Basis(Vector3.BACK,Vector3.LEFT,Vector3.DOWN)
 		return Transform3D(b,mast.game.stations.bench_4_span.global_position-b*Vector3(-.04,-6.44,-.62))
 	return dock.translated(Vector3(0,lerpf(-.626,.35,progress(transfer))-.35*progress(transfer+3),RUN*(1-progress(transfer+2))))
@@ -125,6 +125,7 @@ func refresh() -> void:
 func entry() -> Dictionary:
 	if step==release:return bench.entry_for("bar")
 	var e := super.entry()
+	if step==transfer and not held:e.verb = "Take"
 	if on_glove():
 		e.point = glove.global_position
 		e.allowed.append(mast.rig.fixed)

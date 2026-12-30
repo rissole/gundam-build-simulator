@@ -17,8 +17,13 @@ func supply_arm() -> void:
 		rows.clear()
 
 func setup(owner_mast: Node) -> void:
-	super.setup(owner_mast)
-	boom.hide()
+	# The supplied wrist already owns the jib and its column.
+	mast = owner_mast
+	cart = mast.cart
+	guide = mast.guide
+	top_level = true
+	global_transform = Transform3D.IDENTITY
+	supply_arm()
 	bench = mast.get_node("HandBench")
 	var initial: Dictionary = bench.HOME.duplicate()
 	initial.away = 0.0
