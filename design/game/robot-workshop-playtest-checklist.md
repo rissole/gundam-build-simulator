@@ -7560,3 +7560,36 @@ RVH4 follow-up
 - Step 18 lowering grip changes from Lifting block → Side beam. The last drag starts beside the front locating pin. The halfway gap looked closed from the old grip.
 - Steps 8, 10 and 19 still take 24 shelf trips for HD-570. A tray would need to carry hand parts and support picking them back up.
 - The reviewer completed all 20 steps, including the stud return and eight separate taper pins. The empty floor hoist passed at x = −7.5 and caught at x = −7 near z = 4. Loaded travel remains open.
+
+## Head skull
+
+Load **Head skull** with `./play.command -- --stage=head_skull`. Follow **Head skull** in order. Hoops opens on load. All ten questions are open.
+
+- [ ] STEP 1 OF 10 · Hoops — Can you tell where the first hoop rests before letting go?
+- [ ] STEP 2 OF 10 · Bowl rings — Does the upper ring clearly slide under the ledge after the downward lower ring drag?
+- [ ] STEP 3 OF 10 · Bowl, back — Can you see the highest rear screw from the floor?
+- [ ] STEP 4 OF 10 · Bowl, sides — Can you feel the lip catch before the plate drops?
+- [ ] STEP 5 OF 10 · Bowl, front — Does the front plate clear the brow arms visibly as you press?
+- [ ] STEP 6 OF 10 · Crest stud — Can you see the stud advance as you turn?
+- [ ] STEP 7 OF 10 · Lower guard — Does the hook stay visible until the second screw seats?
+- [ ] STEP 8 OF 10 · Middle guard — Can you tell when a quarter turn has caught?
+- [ ] STEP 9 OF 10 · Upper guard — Can you reach the high flanged bolts without losing the row?
+- [ ] STEP 10 OF 10 · Brow — Does the red marker have a clear landing place after the sixth screw?
+
+New picker text — Hang the hoops, close the bowl and fit the guards and brow.
+
+New manual goals and control actions
+
+- Hoops — Hang the hoops. Actions — Hang the hoop.
+- Bowl rings — Lower the bowl rings. Slide the upper rings under the ledges. Actions — Lower the bowl ring, Slide the upper ring.
+- Bowl, back — Lower each back plate and tighten the three screws. Actions — Lower the back plate.
+- Bowl, sides — Hook each side plate over the rings and tighten the screws. Actions — Hook the side plate.
+- Bowl, front — Press in the front plate and fit both screws. Actions — Press the front plate.
+- Crest stud — Screw the crest stud into the frame. Actions — Wind in the crest stud.
+- Lower guard — Lower each guard and tighten the screws. Actions — Lower the guard.
+- Middle guard — Lower each guard. Give each stud a quarter turn. Actions — Lower the guard, Turn the stud.
+- Upper guard — Lower each guard. Fit the low screws, then the flanged bolts. Actions — Lower the guard.
+- Brow — Slide the brow onto the arms. Tighten the screws and press on the marker. Actions — Slide the brow.
+
+New part cards and grip names — Brow, Brow marker, Crest stud, Front bowl plate, Front corner plate, Lower bowl ring, Lower guard, Lower guard hoop, M10 flanged bolt, M10×20 low screw, M10×30 low screw, M8×20 low screw, Middle guard, Middle guard hoop, Quarter-turn stud, Rear bowl plate, Rear corner plate, Side bowl plate, Upper bowl ring, Upper guard, Upper guard hoop.
+New stage refusal — Fit the brow.
