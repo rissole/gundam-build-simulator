@@ -39,14 +39,17 @@ def mast_heads():
             for x in (-.05,.05)]
 
 
-def ease(path, radius):
-    """Roll each sharp bend around a fixed former, retaining tangent straights."""
-    out = [path[0]]
-    for prev, corner, end in zip(path,path[1:],path[2:]):
+def curve(path, radii):
+    """Roll each corner round its own radius, retaining tangent straights.
+    Gives the points and, for each corner, the first and last point of its arc.
+    """
+    out, arcs = [path[0]], []
+    for prev, corner, end, radius in zip(path,path[1:],path[2:],radii):
         u = kit._unit(wrist.sub(corner,prev))
         v = kit._unit(wrist.sub(end,corner))
         angle = math.acos(max(-1,min(1,kit._dot(u,v))))
         if angle < .01:
+            arcs.append(None)
             continue
         trim = radius*math.tan(angle/2)
         entry = add(corner,scale(u,-trim))
@@ -54,15 +57,37 @@ def ease(path, radius):
         normal = kit._unit(kit._cross(u,v))
         centre = add(entry,scale(kit._cross(normal,u),radius))
         n = math.ceil(angle/math.radians(10))
+        arcs.append((len(out),len(out)+n))
         out.extend(put(kit.turned(centre,normal,math.degrees(angle)*i/n),entry)
                    for i in range(n+1))
     assert kit._dot(v,wrist.sub(path[-1],out[-1]))>0
-    return out+[path[-1]]
+    return out+[path[-1]], arcs
 
 
-def elbow_line(i, bend, travel):
+def ease(path, radius):
+    """One radius for every corner."""
+    return curve(path,[radius]*len(path))[0]
+
+
+# Centre radii of the three elbow lines, from the upper end down. A line bears
+# on a shoe or saddle at CARRIED. In the open it takes FREE. Only a bend whose
+# ends are both held still may be tighter, and only where there is no room.
+CARRIED, FREE, PORT, BORE = .084, .200, .045, .060
+HOSE = (("upper port",PORT), ("bridge in",CARRIED), ("bridge out",CARRIED),
+        ("below bridge",CARRIED), ("upper arm",FREE), ("comb in",FREE),
+        ("comb",FREE), ("comb out",FREE), ("over saddle",FREE), ("saddle",CARRIED))
+BENDS = (HOSE, HOSE, (("upper port",CARRIED),)+HOSE[4:])
+FOOT = ((CARRIED,)*2, (CARRIED,)*2, (BORE,)*2)
+# Lengths as cut: return, pressure, cable. The seats take a little of each
+# hose; the cable runs on into both bores.
+CUTS = (4.517, 4.559, 4.572)
+SEATS = (-.032, -.032, .507)
+
+
+def elbow_route(i, bend, travel, bends=BENDS):
     """Three S loops in parallel planes, in the straight forearm's own axes.
     The two return bends run apart by twice the travel. AR-263 slides.
+    Gives the points and [(name, radius, first, last)] for every bend.
     """
     tag, r, path = list(fit.lines(bend))[i]
     x = path[0][0]
@@ -74,33 +99,49 @@ def elbow_line(i, bend, travel):
     R, d = elbow.pose(bend)
     local = [kit._mv(tuple(zip(*R)), wrist.sub(p,d)) for p in entry]
     f = (-.495,-.548,-.443)[i]
-    level, radius = 3.495,.084
-    local += [(x,f,-3.40),(x,f,-level)]
+    level, radius = 3.495,CARRIED
+    local += [(x,f,-3.335),(x,f,-level)]
+    loops = []
     for n, side in enumerate((1,-1)):
         y = (-.01 if i==2 else .02)+side*(.119+travel)
         for j in range(21):
             a = j*math.pi/20
-            local.append((y+side*radius*math.sin(a), f,
+            loops.append((y+side*radius*math.sin(a), f,
                           -level-radius*(2*n+1-math.cos(a))))
     e = (.065,.125,0)[i]
     t = 3.705 if i==2 else 3.875
-    local += [(e,f,-level-radius*4),(e,-.423 if i==2 else -.374,-t),(e,-.30,-t)]
-    # Leave the two semicircles unchanged. Fillet the entry, port turns and exits.
-    bend_radius = .055 if i==2 else .045
-    return tag,r,ease(local[:-44],bend_radius) + local[-44:-4] + ease(local[-4:],bend_radius)
+    foot = [(e,f,-level-radius*4),(e,-.423 if i==2 else -.374,-t),(e,-.30,-t)]
+    down, arcs = curve(local+loops[:1],[r for _,r in bends[i]])
+    up, ends = curve(loops[-1:]+foot,FOOT[i])
+    n = len(down)-1
+    named = [(name,r,*arc) for (name,r),arc in zip(bends[i],arcs) if arc]
+    named += [("upper shoe",radius,n,n+20),("lower shoe",radius,n+21,n+41)]
+    named += [(name,r,n+41+a,n+41+b) for name,r,(a,b) in zip(("lower turn","lower port"),FOOT[i],ends)]
+    return down[:-1]+loops+up[1:], named
+
+
+def elbow_line(i, bend, travel, bends=BENDS):
+    return ("return","pressure","cable")[i], (.012,.012,.020)[i], elbow_route(i,bend,travel,bends)[0]
 
 
 def total(path):
     return sum(map(math.dist,path,path[1:]))
 
 
+def travel(i, a, cut=None, bends=BENDS):
+    """How far each pin stands out from its innermost place, for a line cut to this length."""
+    tag, _, line = elbow_line(i,a,0,bends)
+    room = (cut or CUTS[i])-SEATS[i]-total(line)
+    if room < 0:
+        raise ValueError(f"{tag} line cut {-room*1000:.1f} mm too short to bend to {a} degrees")
+    if room > 4*.409:
+        raise ValueError(f"{tag} line cut too long: its pin leaves the track at {a} degrees")
+    return room/4
+
+
 def feed(i, a):
-    target = round(total(elbow_line(i,140,0)[2])+.004,3)
-    tag, r, line = elbow_line(i,a,0)
-    travel = (target-total(line))/4
-    assert 0 <= travel < .4
-    tag, r, line = elbow_line(i,a,travel)
-    assert abs(total(line)-target)<1e-6
+    tag, r, line = elbow_line(i,a,travel(i,a))
+    assert abs(total(line)-CUTS[i]+SEATS[i])<1e-6
     return tag,r,line
 
 
@@ -214,7 +255,7 @@ def open_work(near):
     built = [q for q in built if q not in latches]
     for q in latches:
         check(q,[O,q.turn(scale(g.U,-.076))],"trial")
-    assert (pieces,drivers,len(latches))==(80,54,8)
+    assert (pieces,drivers,len(latches))==(74,48,8)
     assert max(reaches)<2.35,max(reaches)
     for family in limits.values():
         assert max(family)[0]<1.70,max(family)
@@ -350,8 +391,8 @@ def boot_room(rom, moving):
     R = kit._mm(wrist.spin(twist),wrist.bend(flex,side))
     normal = kit._mv(R,Z)
     # Signed distance from the nearest point of the circular bead to
-    # the plane 178 mm below the ball, measured along the tilted hand.
-    gap = .738*normal[2]-.57*math.hypot(*normal[:2])+.178
+    # the plane of the boot's foot below the ball, measured along the tilted hand.
+    gap = .738*normal[2]-.57*math.hypot(*normal[:2])+wrist.SEATED
     assert gap>.015, (rom,gap)
     outer = 0
     for q in moving:
@@ -363,7 +404,7 @@ def boot_room(rom, moving):
             outer = max(outer,r)
             key = kit._dot(v,normal)
             # The palm flange and its screws sit in the central opening.
-            if key<-.175:
+            if key<wrist.WALL-wrist.SEATED:
                 assert math.dist(v,scale(normal,key))<.426, (rom,q.key,p)
     assert outer < .567, (rom,outer)
     return gap,.57-outer
@@ -376,6 +417,12 @@ def sleeve(extended):
     gaiter, = [q for q in extended if q.key=="AR-747"]
     boot, = [q for q in parts(wrist.SUB) if q.key=="AR-480"]
     exposed = parts(wrist.SUB) + wram.moving(0,0,0)
+    # The bonded lip goes on over the boot's folds. Its narrowest edge, radius 424, has to pass the widest of them.
+    narrow = min(math.hypot(x,y) for s in gaiter.piece.add for face in s.faces
+                 for x,y,_ in (face[1] if face[0]=="soft" else face))
+    stretch = boot.hi[0]/narrow-1
+    assert stretch < .11, f"AR-747's lip has to stretch {stretch:.1%} to pass the folds of AR-480"
+    exposed.remove(boot)
     for j in range(26):
         clash([gaiter],exposed,"gaiter before palm",(0,0,-.02*j))
     import shells
@@ -423,12 +470,12 @@ def sleeve(extended):
             assert boot.depth(p)*tol < 0 and gaiter.depth(p)*tol > 0
     assert boot.depth((.429,0,-5.769))>0
     tilt = math.acos(math.cos(math.radians(45))**2)
-    radius, seat = .570,.178
+    radius, seat = wrist.SLEEVE,wrist.SEATED
     arc = radius*(tilt+math.asin(seat/radius))
     face = math.sqrt(radius**2-seat**2)-.430
     need = .738+arc+face
     # Ignore the length in the turns and the small radial annulus at the lip.
-    available = min(lengths)+.270
+    available = min(lengths)+wrist.FLAT
     assert available > need
     print(f"Boot and sleeve: {need:.3f} m long-side allowance, {available:.3f} m in flats.",flush=True)
 

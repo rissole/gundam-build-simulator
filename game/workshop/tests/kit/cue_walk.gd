@@ -344,7 +344,7 @@ func _arrow(at: Dictionary, state: String, asked: Array) -> void:
 			else:fault(at,state,"with %s in hand the arrow is not on the ghost: %s"%[marks[0].action,marker.pointed])
 		if ride!=null:ride.controls_ui.is_open=false
 	game.desktop_input._held_control=held
-	marker.clear();game.camera.global_transform=was
+	marker.clear();_camera(was)
 
 func _pointed(point: Vector3) -> bool:
 	var marker: Node=game.manual_cue_marker
@@ -369,7 +369,6 @@ func _follow_work(entry: Dictionary) -> bool:
 	var stands: Node=game.equipment.get_equipment("work_stands")
 	var id: String=stands.hold_of(entry.on_build)
 	var hand: Basis=stands.stands[id].hand
-	var away: Dictionary=stands._away
 	var was: Transform3D=game.camera.global_transform
 	var shown:=false
 	var work: Vector3=game.manual_cue_marker.pointed
@@ -377,7 +376,6 @@ func _follow_work(entry: Dictionary) -> bool:
 	eyes.sort_custom(func(a,b):return a.distance_squared_to(was.origin)<b.distance_squared_to(was.origin))
 	for eye in eyes:
 		_eye(eye,work)
-		stands._away={}
 		game.manual_cue_marker.clear();guide.update()
 		var way: Dictionary={}
 		if _leads_to_work(entry):
@@ -394,14 +392,14 @@ func _follow_work(entry: Dictionary) -> bool:
 		for moved in guide.asked_entries():
 			if moved.controller!=entry.controller or moved.action!=entry.action:continue
 			_eye(eye,moved.point)
-			stands._away={}
 			game.manual_cue_marker.clear();guide.update()
 			shown=game.targeting.control_accessible(moved) and _glows(moved.node) and guide.marked==moved.node and _pointed(moved.point)
+			# Two handles do the same: the arrow is on one of them.
+			if shown:break
 		if not way.is_empty():stands.set_pose(id,hand)
 		break
-	stands._away=away
 	stands._ways_age=INF
-	game.camera.global_transform=was
+	_camera(was)
 	return shown
 
 ## Why a lit control refuses a player who has gone to it: some only answer from their own
@@ -431,7 +429,7 @@ func _draws(entry: Dictionary) -> bool:
 			drawn=drawn and guide.marked==entry.node and _pointed(point)
 		else:
 			drawn=_work_marked(entry) and _follow_work(entry)
-	game.camera.global_transform=was
+	_camera(was)
 	return drawn
 
 func _glows(node: Node3D) -> bool:
@@ -603,7 +601,7 @@ func _green(at: Dictionary, _state: String, aimed: Callable, point: Vector3, nam
 			if brings!=null and brings.lets_in(game.target.owner,game.target.sid) and why==brings.away_error(game.target.owner,game.target.sid):why=""
 		if why.is_empty():ready=true;break
 		reasons[why]=int(reasons.get(why,0))+1
-	game.camera.global_transform=was
+	_camera(was)
 	game.target={}
 	var roped:=not ready and _hangs(point)
 	if roped:ready=true;seen.roped=int(seen.get("roped",0))+1
@@ -629,7 +627,13 @@ func _hangs(point: Vector3, allowed: Array = [], body_hit: bool = true) -> bool:
 
 func _eye(eye: Vector3, point: Vector3) -> void:
 	var forward:=(point-eye).normalized()
-	game.camera.global_transform=Transform3D(Basis.looking_at(forward,Vector3.UP if absf(forward.y)<.99 else Vector3.FORWARD),eye)
+	_camera(Transform3D(Basis.looking_at(forward,Vector3.UP if absf(forward.y)<.99 else Vector3.FORWARD),eye))
+
+## The camera jumps faster than the stands look again (work_stands.gd _faces_away): no answer outlives its spot.
+func _camera(frame: Transform3D) -> void:
+	game.camera.global_transform=frame
+	var stands: Node=game.equipment.get_equipment("work_stands")
+	if stands!=null:stands._away={}
 
 ## Eyes of people standing round `point` within reach, on whatever floor is there now.
 func _stands(point: Vector3) -> Array[Vector3]:

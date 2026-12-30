@@ -3653,6 +3653,97 @@
    "hud": "play"
   },
   {
+   "id": "valve-disc",
+   "title": "The disc screwed to the spindle in the main valve, to be swung open",
+   "stage": "booster_valve",
+   "page": "Valve disc",
+   "row": 3,
+   "hung": true,
+   "feet": [
+    2.28,
+    0,
+    1.04
+   ],
+   "look": [
+    2.28,
+    0.35,
+    1.64
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "valve-staple",
+   "title": "The staple's place in the main valve, seen across the chamber",
+   "stage": "booster_valve",
+   "page": "Main valve",
+   "row": 2,
+   "feet": [
+    2.6,
+    0,
+    3.05
+   ],
+   "look": [
+    3.18,
+    1.4,
+    1.87
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "valve-actuator",
+   "title": "The actuator's screws, the disc hidden behind it",
+   "stage": "booster_valve",
+   "page": "Main valve",
+   "row": 4,
+   "feet": [
+    2.6,
+    0,
+    3.05
+   ],
+   "look": [
+    3.14,
+    1.42,
+    1.91
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "chamber-over",
+   "title": "The first chamber turned over on its guide vanes, its rings level on Workbench 4",
+   "stage": "booster_turnover",
+   "page": "Chamber rings",
+   "row": 2,
+   "feet": [
+    3.0,
+    0,
+    3.6
+   ],
+   "look": [
+    3.0,
+    1.1,
+    2.05
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "chamber-rings-on",
+   "title": "The chamber's rings on the flare, the screws' places lit under it",
+   "stage": "booster_turnover",
+   "page": "Chamber rings",
+   "row": 9,
+   "feet": [
+    3.0,
+    0,
+    3.4
+   ],
+   "look": [
+    3.0,
+    1.4,
+    2.05
+   ],
+   "hud": "play"
+  },
+  {
    "id": "chamber-swap",
    "title": "The second flare as its stage loads, a finished chamber on offer",
    "stage": "booster_chamber_second",
@@ -3929,6 +4020,9 @@
    "look": [16.4, 1.4, 20],
    "hud": "play"
   },
+  {"id": "finger-start", "title": "Robot finger", "stage": "arm_finger", "feet": [-6.2, 0, -16.65], "look": [-7.7, 1.42, -16.65], "hud": "play"},
+  {"id": "finger-motor", "title": "Motors", "stage": "arm_finger", "page": "Motors", "row": 1, "by": "arm_finger", "feet": [-0.3047, 0, 1.12], "look": [-0.554, 0, 0.015], "fov": 21, "hud": "play", "turned": [0, 180]},
+  {"id": "finger-spin", "title": "Worms and gears", "stage": "arm_finger", "page": "Worms and gears", "row": 6, "by": "arm_finger", "feet": [0.23540000000000003, 0, 1.12], "look": [0.428, 0, 0.085], "fov": 19, "hud": "play"},
   {"id": "range-start", "title": "Range finder foot", "stage": "head_range", "feet": [-10.35, 0, -14.25], "look": [-11.53, 1.86, -14.5], "hud": "play"},
   {"id": "range-press", "title": "Hinge · press", "stage": "head_range", "page": "Hinge", "row": 6, "by": "head_range", "feet": [0.25, 0, 0.96], "look": [0.158, -0.164, 0], "fov": 42, "turned": [-90, 0], "hud": "play"},
   {"id": "range-lower", "title": "Catch · lower", "stage": "head_range", "page": "Catch", "row": 0, "by": "head_range", "feet": [0.25, 0, 0.96], "look": [0.158, -0.164, 0], "fov": 42, "turned": [-90, 0], "hud": "play"},
@@ -3947,7 +4041,18 @@
   {"id": "range-lying", "title": "Range finder on its mast, and a first swing · lying", "stage": "head_range", "page": "Range finder on its mast, and a first swing", "row": 8, "by": "head_range", "feet": [-0.2, 0, 0.96], "look": [-0.09, -0.162, 0], "fov": 60, "turned": [-90, 0], "hud": "play"},
   {"id": "range-up", "title": "Range finder on its mast, and a first swing · up", "stage": "head_range", "page": "Range finder on its mast, and a first swing", "row": 9, "by": "head_range", "feet": [-0.24, 0, 0.96], "look": [-0.35, -0.15, 0], "fov": 56, "turned": [-90, 0], "hud": "play"},
   {"id": "range-upright", "title": "Range finder on its mast, and a first swing · upright", "stage": "head_range", "page": "Range finder on its mast, and a first swing", "row": 10, "by": "head_range", "feet": [-0.24, 0, 0.96], "look": [0, 0.025, 0.02], "fov": 54, "turned": [150, 0], "hud": "play"},
-  {"id": "eye-start", "title": "Clear a stand on Workbench 4", "stage": "head_eye", "feet": [21.25, 0, 2.98], "look": [21.25, 1.45, 1.75], "hud": "play"},
+  {"id": "finger-cheek", "title": "Side cheeks", "stage": "arm_finger", "page": "Side cheeks", "row": 1, "by": "arm_finger", "feet": [-0.044000000000000004, 0, 1.12], "look": [-0.08, 0, 0.1], "fov": 43, "hud": "play", "turned": [0, 90]},
+  {"id": "finger-crank", "title": "First curl", "stage": "arm_finger", "page": "First curl", "row": 0, "by": "arm_finger", "feet": [0.198, 0, 1.12], "look": [0.552, 0, 0.36], "fov": 32, "hud": "play"},
+  {"id": "finger-half", "title": "First curl", "stage": "arm_finger", "page": "First curl", "row": 0, "by": "arm_finger", "feet": [0.0, 0, 1.12], "look": [-0.0396, 0, 0.46952], "fov": 55, "hud": "play", "finger_amount": 0.5},
+  {"id": "finger-closed", "title": "First curl", "stage": "arm_finger", "page": "First curl", "row": 1, "by": "arm_finger", "feet": [0.0, 0, 1.12], "look": [0, 0, 0], "fov": 58, "hud": "play"},
+  {"id": "finger-lead", "title": "Lead", "stage": "arm_finger", "page": "Lead", "row": 1, "by": "arm_finger", "feet": [-0.2805, 0, 1.12], "look": [-0.51, 0.045, 0.024], "fov": 28, "hud": "play"},
+  {"id": "finger-pull", "title": "Lead", "stage": "arm_finger", "page": "Lead", "row": 1, "by": "arm_finger", "feet": [0.0, 0, 1.12], "look": [0, 0.045, 0.024], "fov": 55, "hud": "play", "finger_amount": 0.57},
+  {"id": "finger-pads", "title": "Shoes and grip pads", "stage": "arm_finger", "page": "Shoes and grip pads", "row": 4, "by": "arm_finger", "feet": [0.0, 0, 1.12], "look": [0, 0, 0.15], "fov": 54, "hud": "play", "turned": [0, 180]},
+  {"id": "finger-armour", "title": "Back plates", "stage": "arm_finger", "page": "Back plates", "row": 5, "by": "arm_finger", "feet": [0.0, 0, 1.12], "look": [0, 0, 0], "fov": 55, "hud": "play"},
+  {"id": "finger-last-half", "title": "Back plates", "stage": "arm_finger", "page": "Back plates", "row": 5, "by": "arm_finger", "feet": [0.0, 0, 1.12], "look": [-0.0396, 0, 0.46952], "fov": 60, "hud": "play", "finger_amount": 0.5},
+  {"id": "finger-finished", "title": "Back plates", "stage": "arm_finger", "page": "Back plates", "row": 6, "by": "arm_finger", "feet": [0.63, 0, 1.35], "look": [0, 0, 0], "fov": 64, "hud": "play"},
+  {"id": "finger-shelf", "title": "Back plates", "stage": "arm_finger", "page": "Back plates", "row": 6, "feet": [-6.25, 0, -20.25], "look": [-7.75, 1.38, -20.25], "fov": 50, "hud": "play", "shelved": true},
+  {"id": "eye-start", "title": "A free stand on Workbench 4", "stage": "head_eye", "feet": [21.25, 0, 2.98], "look": [21.25, 1.45, 1.75], "hud": "play"},
   {"id": "eye-lift", "title": "Camera foot with its lock pin", "stage": "head_eye", "page": "Camera foot with its lock pin", "row": 7, "by": "head_eye", "feet": [0.25, 0, 0.95], "look": [0, 0.2, 0.08], "fov": 23, "turned": [0, -98]},
   {"id": "eye-turn", "title": "Turning table", "stage": "head_eye", "page": "Turning table", "row": 5, "by": "head_eye", "feet": [0.25, 0, 0.95], "look": [0, 0.2, 0.08], "fov": 23, "turned": [0, -98]},
   {"id": "eye-wind", "title": "Worm drive", "stage": "head_eye", "page": "Worm drive", "row": 9, "by": "head_eye", "feet": [0.25, 0, 0.95], "look": [0, 0.2, 0.08], "fov": 23, "turned": [0, -98]},

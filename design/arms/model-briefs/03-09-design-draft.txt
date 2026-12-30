@@ -1,0 +1,57 @@
+# Proposed lines for models/arms/src/design.py. Not applied. The three briefs quote these triangle numbers.
+
+# In RUNS: '527' is no number, the jaws are two. With it, design.py, facts.py and so the run stop with IndexError.
+    ('arms_wrist_ram', 'The wrist ram: rod, piston, barrel, fork head, pivot, jaws, line', '511 512 515 517 518 519 526 527-A 527-B'),
+
+# After the existing tables (FORGED, TIGHT, SQUARE_LEFT, SQUARE, LOOSE).
+
+copies.FORGED.update({
+    'AR-126': 1600,     # six fins on a plain tube
+    'AR-135': 2800,     # 26 holes and grooves before four long pockets
+    'AR-142': 1600,     # scalloped rim and waisted boss
+    'AR-118': 1800,     # 14 holes before its pockets
+    'AR-110': 2000,     # 18 holes, pockets both faces
+    'AR-128': 1800,     # round seat, two notches, waist, thread
+    'AR-129': 900,      # a ball at 24 sides alone passes 300
+    'AR-131': 1400,     # pockets both faces
+    'AR-139': 1000,     # eight holes and three pockets
+    'AR-108': 1800,     # 54 real teeth
+    'AR-109': 480,      # waisted at 24 sides; stands 9 times
+    'AR-112': 2400,     # channels and sheet lines
+    'AR-113': 400,      # winding grooves; stands 18 times
+    'AR-115': 1000,     # 24 sides and 12 teeth
+    'AR-121': 700,      # twelve lining slots
+    'AR-123': 1800,     # 11 holes before its flutes
+    'AR-124': 640,      # ring grooves
+    'AR-512': 1800,     # seal lands use up 700 before any pocket
+    'AR-515': 6000,     # big cast barrel, 27 holes, on view
+    'AR-517': 5600,     # 29 holes, ports and pockets
+    'AR-518': 900,      # spherical bore and a groove
+    'AR-526': 4000,     # 96 chords of hose with a bore; estimate, not measured
+    'AR-527-A': 2600,   # ball seat and two waists
+    'AR-527-B': 3000,   # the same with four counterbores
+})
+
+# The motor swings close past the bone and its neighbours; the ram's parts slide, turn or lie in a boot.
+TIGHT.update({pn: .0005 for pn in ('AR-135', 'AR-142', 'AR-139', 'AR-128', 'AR-129', 'AR-131', 'AR-118', 'AR-110',
+                                   'AR-108', 'AR-109', 'AR-112', 'AR-113', 'AR-115', 'AR-120', 'AR-121', 'AR-122', 'AR-123', 'AR-124',
+                                   'AR-511', 'AR-512', 'AR-515', 'AR-517', 'AR-518', 'AR-519')})
+TIGHT['AR-126'] = .0027                                 # its fins stand 2.5 out, inside its own screw heads
+TIGHT.update({'AR-527-A': .0002, 'AR-527-B': .0002})    # a boot fold lies 0.4 beside the jaws
+
+SQUARE_LEFT.update({'AR-108': 1, 'AR-115': 1,           # toothed
+                    'AR-512': 1,                        # its rim is all seal and guide lands
+                    'AR-120': 1})                       # a small hex, drawn as it is
+
+SQUARE.update({
+    'AR-128': [_box((-.0085, .0085), (-.0395, .0395), (-.0395, .0395))],            # the eye's seat and notches
+    'AR-129': [_box(.031), _box(-.031)],                                            # the ball's flats
+    'AR-139': [_box(y=.0665)],                                                      # the strip's inner edges sit in the groove
+    'AR-112': [_box((-.0385, .0385), (-.0385, .0385))],                             # the coils press over these teeth
+    'AR-517': [_box((-.0405, .0405), y, (-.0405, .0405)) for y in (-.016, .016)],   # the eye's wall is 3
+    'AR-518': [_box(y=0)],                                                          # the two races meet here
+    'AR-527-A': [_box(y=0)], 'AR-527-B': [_box(y=0)],                               # the jaws close flush round the ball
+})
+
+LOOSE |= {'AR-112', 'AR-118', 'AR-142',   # stator, brake and nose are started alone on the bench
+          'AR-515'}                       # the barrel lies in its blocks before either plate

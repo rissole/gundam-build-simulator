@@ -106,6 +106,17 @@ ROUTINE = (
     'chest_base_down_input_test',  # The finished chest base lowered by hand with the lift, walked on, its last pages from above, and up again with the player on it.
     "eye_start_test",
     "eye_bench_test",
+    "finger_motors_test",
+    "finger_gears_test",
+    "finger_wheels_test",
+    "finger_cheeks_test",
+    "finger_screws_test",
+    "finger_pins_test",
+    "finger_curl_test",
+    "finger_lead_test",
+    "finger_pads_test",
+    "finger_finish_test",
+    "finger_plates_test",
     "range_foot_test",
     "range_swing_test",
     "range_window_test",
@@ -263,6 +274,7 @@ ROUTINE = (
     'wrong_part_refusal_test',  # Every page's pocket parts clicked with each lookalike: the refusal names the right part (playtest 2026-12-24).
     'wrong_part_input_test',  # The wrong screw at a highlighted hole on the live game: prompt, click, card mark, lit control.
     'test_chest_parts',
+    'test_finger_parts',
     'test_head_parts',
     'test_band_parts',
     'test_pump_parts',
@@ -313,6 +325,10 @@ ROUTINE = (
     'chamber_jacket_test',  # The first chamber's cooling jacket and copper liner by hand: seals on the low bed, the jacket turned home, half turned over a load.
     'chamber_casing_test',  # The first chamber's air casing, its band drawn shut, and both crossover pipes by hand, their seals rolled on at the bed.
     'chamber_pipes_test',  # The first chamber's mounting ring, its guide vanes knocked home, and both pipes by hand, their nuts wound tight, one half wound over a load.
+    'chamber_valve_test',  # The first chamber's main valve: its disc screwed in at the bed and swung open by hand, half way over a load, then the valve on the fuel elbow with staple and actuator.
+    'chamber_turnover_test',  # The first chamber turned over by crane and its rings after it, with the rider's keys and the platform's held button; not turned, neither lands.
+    'chamber_rings_on_test',  # The chamber rings turned level with R for the crane, and their sixteen screws from the floor, the hidden ones crouched.
+    'chamber_swap_built_test',  # The second chamber built by hand up to its valve, and swapped for the finished one on the page that turns it over.
     'chamber_finished_test',  # The second chamber's stage as it loads: its Swap lit and arrowed to, then pressed.
     'chamber_injector_test',  # The first chamber's air swirler, injectors and igniters by hand; the bare swirler and the early plate refused.
     'pump_carry_test',
@@ -427,6 +443,10 @@ STAGED = {
     'chamber_injector_test': 'booster_injectors',
     'chamber_casing_test': 'booster_casing',
     'chamber_pipes_test': 'booster_pipes',
+    'chamber_valve_test': 'booster_valve',
+    'chamber_turnover_test': 'booster_turnover',
+    'chamber_rings_on_test': 'booster_over',
+    'chamber_swap_built_test': 'booster_valved',
     'chamber_finished_test': 'booster_chamber_second',
     'chamber_ride_test': 'booster_rings',
     'chamber_wedge_test': 'booster_rings',
@@ -483,6 +503,17 @@ STAGED = {
     'swap_hands_mount_test': 'chest_mounts',
     "eye_start_test": "head_eye",
     "eye_bench_test": "head_sensors",
+    "finger_motors_test": "arm_finger",
+    "finger_gears_test": "arm_finger",
+    "finger_wheels_test": "arm_finger",
+    "finger_cheeks_test": "arm_finger",
+    "finger_screws_test": "arm_finger",
+    "finger_pins_test": "arm_finger",
+    "finger_curl_test": "arm_finger",
+    "finger_lead_test": "arm_finger",
+    "finger_pads_test": "arm_finger",
+    "finger_finish_test": "arm_finger",
+    "finger_plates_test": "arm_finger",
     "range_foot_test": "head_range",
     "range_swing_test": "head_range",
     "range_window_test": "head_range",
@@ -713,6 +744,9 @@ CUE_WALKS = {
     'cue_chest_mounts_1': 'chest_mounts:1:8',
     'cue_chest_mounts_2': 'chest_mounts:9:16',
     'cue_chest_mounts_3': 'chest_mounts:17:9999',
+    "cue_finger_1": "arm_finger:1:4",
+    "cue_finger_2": "arm_finger:5:8",
+    "cue_finger_3": "arm_finger:9:9999",
     "cue_head_eye_1": "head_eye:1:7",
     "cue_head_eye_2": "head_eye:8:13",
     "cue_head_eye_3": "head_eye:14:9999",
@@ -734,7 +768,11 @@ CUE_WALKS = {
     'cue_booster_injectors': 'booster_injectors',
     'cue_booster_casing': 'booster_casing',
     'cue_booster_pipes': 'booster_pipes',
-    'cue_booster_chamber_second': 'booster_chamber_second',
+    'cue_booster_valve': 'booster_valve',
+    'cue_booster_turnover': 'booster_turnover',
+    'cue_booster_chamber_second_1': 'booster_chamber_second:1:10',
+    'cue_booster_chamber_second_2': 'booster_chamber_second:11:17',
+    'cue_booster_chamber_second_3': 'booster_chamber_second:18:9999:booster_valved',
     'cue_booster_bands': 'booster_bands',
     'cue_booster_pumps_1': 'booster_pumps:1:7',
     'cue_booster_pumps_2': 'booster_pumps:8:14',

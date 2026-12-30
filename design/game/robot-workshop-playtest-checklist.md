@@ -191,15 +191,36 @@ Load **Booster engine pipes** (`./play.command -- --stage=booster_pipes`). The c
 | ☐ STEP 1 OF 2 · Mounting ring | Lay both elbows and both igniter leads in the casing's notches. Screw the mounting ring down over them and set in the six guide vanes. Tap each guide vane three times. | Are three taps for each vane right, or do they drag by the sixth? |
 | ☐ STEP 2 OF 2 · Fuel and hot gas | Screw in the tap and the sensor. Start a union nut over each copper ring, push both pipes through and wind the nuts tight. | Do you see from the picture that the copper ring goes on before its nut? |
 
-Load **Second booster chamber** (`./play.command -- --stage=booster_chamber_second`). The chapter **Second booster chamber** opens at STEP 1 OF 15; the first chamber stands finished. Stage text (new): “Swap in a finished second chamber, or build it.”
+Load **Booster main valve** (`./play.command -- --stage=booster_valve`). The chapter **Booster main valve** opens at STEP 1 OF 2; the first chamber's pipes are on. Stage text (new): “Build the main valve on the low bed, then fit the valve over the fuel elbow.”
 
 | Go to | New goal | Judge |
 |---|---|---|
-| ☐ STEP 1 OF 15 · Flare | Swap in a finished chamber, or fit the throat ring. | Do you see the swap offered on the second flare's neck without looking for it? |
+| ☐ STEP 1 OF 2 · Valve disc | Stand the valve body on the low bed. Slide the spindle through, screw the disc to it and swing the disc open. | Do you see the disc open far enough to look through the valve? |
+| ☐ STEP 2 OF 2 · Main valve | Stretch the round seal onto the fuel elbow. Seat the main valve over it, push in the staple and screw the actuator on. | Do you find the side to push the staple in from without trying the wrong one? |
 
-Steps 2 to 15 are the second chamber's own pages, the same as the first's. The second flare glows as the stage loads, until you pick up its first piece, and its neck offers “E Swap · Finished chamber”.
+Load **Booster turnover** (`./play.command -- --stage=booster_turnover`). The chapter **Booster turnover** opens at STEP 1 OF 2; the first chamber is built up to its main valve and the crane may fetch it. Stage text (new): “Turn the first chamber over by crane, fetch its rings and screw them on.”
 
-New names: “Air swirler”, “Swirler outer ring”, “Swirler inner ring”, “Swirler vane”, “Injector plate”, “Injector”, “Injector cover”, “Igniter”, “Air casing”, “Clamp band half”, “Crossover pipe”, “Round seal Ø37”, “Fuel elbow”, “Hot-gas elbow”, “Igniter lead”, “Mounting ring”, “Guide vane”, “Hot-gas tap”, “Copper ring”, “Union nut”, “Fuel pipe”, “Hot-gas pipe”, “Pressure sensor”. New prompts: “E Tap” on a guide vane, “Hold E Tighten” on a union nut. New manual rows: “Tap in the guide vanes”, “Tighten the union nuts”. New errors: “Finish the air swirler” for the swirler lowered in without its vanes, “Air swirler first” for the plate before it, “Hands full” for a Swap with something in the hands that it can't use (chambers, pumps, clamp bands, coils).
+| Go to | New goal | Judge |
+|---|---|---|
+| ☐ STEP 1 OF 2 · Turn it over | Take the crane, turn the chamber over in the air and stand it on its guide vanes. | Is holding the button while the chamber rolls over a good moment, or a wait? |
+| ☐ STEP 1 OF 2 · Turn it over, on the crane's platform | (new) A round button stands on the platform's corner while a frame hangs from the hook. | Do you find the button by its glow without searching the platform? |
+| ☐ STEP 2 OF 2 · Chamber rings | Turn the finished rings level on their stand. Turn the rings over on the crane. Drive the sixteen screws up from below: crouch for the hidden ones. | At the last four screws the arrow points up from below: does that tell you to crouch? |
+
+The frame comes with the hook, like the steel shoes of the wedge rings, and is gone after the trip. New prompts: “Hold E Turn over” on the button, “Engage the magnets”, “Raise the crane”, “Wait for the frame”, “Turn the chamber over” and “Turn the rings over” for a load landed the wrong way up, “Turn the ring level” for rings the crane can't have yet. New manual rows: “Turn the ring level”, “Turn the chamber over”, “Turn the rings over”. New everywhere: a place that shows only from a crouch says “Crouch” instead of “Can't see from here”, and one that shows only standing says “Stand up”.
+
+Changed on every chamber page: with a part in the hands the cooling jacket, guide vanes, union nuts, valve disc and the rings' pull knob say “Hands full”, and that part's own shelf is lit. Arrowheads show which way the valve disc and the load in the crane's frame turn before you start them. “Raise the crane” is a manual row of its own before the screws, on Chamber rings and on both Wedge ring pages, and the last row of Turn it over. Until the hook is up, the teleporter brings you back to it. Everywhere: the arrow points up at a place that shows only from a crouch, beside the prompt if that is in its way. On the crane's platform the arrowheads on the load stand where you can see them from wherever you stand; the arrow at the screen's edge leads there if you look away from the load.
+
+Load **Second booster chamber** (`./play.command -- --stage=booster_chamber_second`). The chapter **Second booster chamber** opens at STEP 1 OF 19; the first chamber stands finished. Stage text (new): “Swap in a finished second chamber, or build it.”
+
+| Go to | New goal | Judge |
+|---|---|---|
+| ☐ STEP 1 OF 19 · Flare | Swap in a finished chamber, or fit the throat ring. | Do you see the swap offered on the second flare's neck without looking for it? |
+| ☐ STEP 1 OF 19 · Flare, after the swap | (changed) The swap finishes the whole second chamber: turned over, its rings on and their sixteen screws in. Until now it stopped at the main valve. | Is it right that the swap also saves you the second turn in the crane, or do you want to fly that yourself? |
+| ☐ STEP 18 OF 19 · Turn it over | Take the crane, turn the chamber over in the air and stand it on its guide vanes. Or swap in a finished chamber. | Only if you built the second chamber by hand: does the swap still make sense to you here? |
+
+Steps 2 to 19 are the second chamber's own pages, the same as the first's. The second flare glows as the stage loads, until you pick up its first piece, and its neck offers “E Swap · Finished chamber”.
+
+New names: “Air swirler”, “Swirler outer ring”, “Swirler inner ring”, “Swirler vane”, “Injector plate”, “Injector”, “Injector cover”, “Igniter”, “Air casing”, “Clamp band half”, “Crossover pipe”, “Round seal Ø37”, “Fuel elbow”, “Hot-gas elbow”, “Igniter lead”, “Mounting ring”, “Guide vane”, “Hot-gas tap”, “Copper ring”, “Union nut”, “Fuel pipe”, “Hot-gas pipe”, “Pressure sensor”, “Main valve”, “Valve body”, “Valve spindle”, “Valve disc”, “Staple”, “Valve actuator”, “Round seal Ø68”. New prompts: “E Tap” on a guide vane, “Hold E Tighten” on a union nut. New manual rows: “Tap in the guide vanes”, “Tighten the union nuts”, “Open the valve disc”. New errors: “Open the valve disc” for a valve held up to the chamber before its disc was opened, “Finish the air swirler” for the swirler lowered in without its vanes, “Air swirler first” for the plate before it, “Hands full” for a Swap with something in the hands that it can't use (chambers, pumps, clamp bands, coils).
 
 The manual's pictures draw rubber lighter everywhere, so a seal shows on the dark panel. The two seal pages show the whole jacket or liner upside down.
 
@@ -437,7 +458,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Second player's playtest](#second-players-playtest-2026-12-29): 15 tasks in priority order.
 - [Calf engine connections](#calf-engine-connections-2026-12-27) has four open checks.
 - [Knee crossover and cable guard](#knee-crossover-and-cable-guard-2026-12-27) has three open reach checks.
-- [Booster chambers](#booster-chambers-2026-12-29) has fifteen open checks on five stages.
+- [Booster chambers](#booster-chambers-2026-12-29) has twenty-four open checks on seven stages.
 - [Booster chamber rings](#booster-chamber-rings-2026-12-29) has six open checks.
 - [Booster pumps](#booster-pumps-2026-12-27) has 28 open bench checks.
 - [Left leg closures](#left-leg-closures-2026-12-27) covers the rear lug and the second turnover.
@@ -6323,11 +6344,9 @@ Mechanical test passes are separate from these playtest results.
 
 Load **Robot's eye** (`./play.command -- --stage=head_eye`). Go to **Robot's eye**. The first page opens on load. The questions below are for play. Automated checks do not answer them.
 
-HP4 start update. **Robot's eye** now starts with one set of rings already on the floor. On **Robot's eye**, **STEP 1 OF 16 · Camera foot with its lock pin**, does the light lead straight to the foot drawer?
+Workbench 4 is free by now: the finished chamber rings went onto their chambers by crane. On **Robot's eye**, **STEP 1 OF 16 · Camera foot with its lock pin**, does the light lead straight to the foot drawer? The two questions about taking a ring off first no longer come up and are dropped.
 
-For the two ring questions below only, load **Head sensor fitting** (`./play.command -- --stage=head_sensors`) and finish the crown. Go to **Robot's eye**, **STEP 1 OF 16 · Camera foot with its lock pin**. In those two rows, “on load” means as this page first opens in continuous play.
-
-The previous stages leave the clamp bands on Workbenches 1 and 2, the pumps on 3 and the chamber rings on 4. Once the crown is retained and the crane is clear, either finished ring can come off. The light leads to one, then its place in front of the shelf, the foot drawer and a free stand. Keep the short drawer prompts. The first review found the table and focus controls easiest to read, and the small screws, plugs and pin hardest. Identical rods may trade places. The glasses snap to orientation.
+The previous stages leave the clamp bands on Workbenches 1 and 2 and the pumps on 3. Keep the short drawer prompts. The first review found the table and focus controls easiest to read, and the small screws, plugs and pin hardest. Identical rods may trade places. The glasses snap to orientation.
 
 Player text changes
 - “Build and test the camera on Workbench 2.” → “Build and test the camera on a free stand.”
@@ -6337,8 +6356,6 @@ Player text changes
 
 | Go to | Judge | New page goal and control rows |
 |---|---|---|
-| STEP 1 OF 16 · Camera foot with its lock pin, on load | Does the light show which ring to take off first? | E Carry |
-| STEP 1 OF 16 · Camera foot with its lock pin | Can you find the foot drawer after putting the ring down? | E Carry |
 | STEP 1 OF 16 · Camera foot with its lock pin | Does the lift arrow agree with the drag after turning the foot? | Hang the camera foot on a free stand. Fit and lift the lock pin. Lift the lock pin |
 | STEP 2 OF 16 · Turning table | Can you see both stops as the table swings? | Fit the bearings and turn the table. Turn the table |
 | STEP 3 OF 16 · Worm drive | Does the worm turn far enough for you to see the table creep? | Fit the drive and spin the worm. Scroll to zoom in on the pin. Spin the worm |
@@ -6421,6 +6438,39 @@ New drawer cards and part names, also used in fit prompts and manual parts lists
 - HD-698 · Front frame, HD-696 · Window seal, HD-697 · Window
 - OR-1502 · Round seal 150, HD-663 · Mast cable, HD-699 · Finder cap
 
+## FG1 · Robot finger
+
+**Load** Robot finger (`./play.command -- --stage=arm_finger`). Step 1 appears at load. New stage description “Build a finger and curl it with the crank.”
+
+**Go to** the Robot finger chapter. These player checks remain open.
+
+| Go to | Judge | New titles, goals and controls |
+|---|---|---|
+| STEP 1 OF 11 · Drive plates | Does the first glow lead you from the plate drawer to the nearest free stand? | Hang a drive plate on a free stand. Fit the other plates, bushes and sensors. |
+| STEP 2 OF 11 · Motors | Can you tell which way to turn each motor before touching it? | Fit the motors. Give each motor a quarter turn. / Turn the tip motor / Turn the middle motor / Turn the first motor / Finger motor · Drag |
+| STEP 3 OF 11 · Worms and gears | Can you see the worm turn under the brass gear? | Fit the worms and gears. Scroll to zoom in on the rings. Spin the brass gear. / Spin the brass gear / Brass gear · Drag |
+| STEP 4 OF 11 · Quadrants | Can you distinguish the two quarter wheels from their bridges? | Bolt the quarter wheels to the bridges and fit the lead rings. |
+| STEP 5 OF 11 · Side cheeks | Does the turn cue lead you to the opposite cheek? | Roll the finger to fit the cheeks and bushes on both sides, tip first. |
+| STEP 6 OF 11 · Side screws | Can you pick out each screw seat with scroll zoom? | Fit the side screws. Scroll to zoom in. |
+| STEP 7 OF 11 · Foot and hinge pins | Can you find the ring seat on the other end of each pin? | Fit the foot and push the pins through the hinges. Snap on the rings. |
+| STEP 8 OF 11 · First curl | Does letting go partway make the worm’s hold clear? | Wind the crank to curl the finger. Wind it back to open the finger. / Curl the finger / Open the finger / Crank · Drag |
+| STEP 9 OF 11 · Lead | Can you feel where each of the three motor clips engages? | Feed the lead into the tip. Pull it through to the foot. / Pull the lead / Finger lead · Drag |
+| STEP 10 OF 11 · Shoes and grip pads | Can you see how the pads attach after fitting the screws? | Bolt on the shoes and fingertip. Press on the pads. |
+| STEP 11 OF 11 · Back plates | Does the finished finger follow the crank clearly through the last turn? | Snap on the knuckle covers. Bolt on the back plates. Curl the finger and carry it to aisle 5. / Curl the finger / Carry the finger to aisle 5 / Crank · Drag |
+| STEP 11 OF 11 · Back plates | Does the glow lead you to the finger’s shelf in aisle 5? | Robot finger · Carry |
+| STEP 11 OF 11 · Back plates | Can you take the finger back from the shelf after reloading? | |
+
+New refusals “Fit the finger parts” and “Roll the finger flat”. Existing “Hands full” and “Wrong side” apply. New drawer cards and part names also appear in the fit prompts and parts list.
+
+- AR-541 · Drive plate, AR-542 · Worm bush, AR-543 · Turn sensor
+- AR-544 · Finger motor, AR-545 · Worm, AR-546 · Motor gear
+- AR-547 · Worm gear, AR-567 · Spring ring Ø16, AR-548 · Dark quadrant
+- AR-550 · Bridge, AR-549 · Lead ring, AR-553 · Side cheek, tip
+- AR-554 · Ear bush, AR-552 · Side cheek, middle, AR-551 · Side cheek, first
+- AR-555 · Finger foot, AR-556 · Hinge pin, R-32 · Spring ring Ø32
+- AR-557 · Finger lead, AR-558 · Shoe, first, AR-559 · Grip pad
+- AR-560 · Shoe, middle, AR-562 · Fingertip, AR-568 · Knuckle cover
+- AR-563 · Back plate, first, AR-564 · Back plate, middle, AR-565 · Tip cover
 
 ## Arm mast direction cues · AI5
 
@@ -6460,3 +6510,11 @@ Load **Arm mast** (`./play.command -- --stage=arm_mast`). New pages in chapter *
 | j | STEP 17 OF 17 · Hold return | Lift each pin and pull the shoe clear. Walk the elbow hold home. | Can you tell when to push the hold home? |
 
 Refusals changed in this stage. “Plug both oil hoses in first.” → “Connect both oil hoses”, “Haul the arm to the top first.” → “Raise the arm fully”, “Close the jaw handle first.” → “Close the jaws”, “Parked” → “Cart parked”, “Blocked” → “Path blocked”, “Posts moving” → “Still moving”. Oil operation remains unavailable in this trial.
+
+## FG2 · Robot finger
+
+Load **Robot finger** (`./play.command -- --stage=arm_finger`), chapter **Robot finger**.
+
+- **STEP 8 OF 11 · First curl** and **STEP 11 OF 11 · Back plates**. Aiming at the handle, arm or shaft offers the existing crank drag. Does the crank stay easy to find after you release it halfway?
+- **STEP 11 OF 11 · Back plates**. “Robot structure complete” → panel folds when the last job is done. Is putting the finger on the shelf clear enough to end the chapter?
+- **New words after the review (RVF1):** Finger motor · Drag Tip / Middle / Base → Drag Spin. Finger lead · Drag Thread → Drag Pull.

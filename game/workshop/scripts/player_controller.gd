@@ -9,7 +9,8 @@ var crouch_on := false
 var _arriving := false
 ## Keys a control was worked with, ignored until they and E are up (ignore_until_up).
 var _worked: Array = []
-## The eye's height over the feet, crouched.
+## The eye's height over the feet, standing and crouched.
+const EYE = 1.63
 const CROUCHED_EYE = 0.93
 const MOVE_KEYS = [KEY_W,KEY_A,KEY_S,KEY_D]
 
@@ -116,23 +117,26 @@ func look(relative: Vector2) -> void:
 	game.player.rotate_y(-relative.x*0.0022)
 	game.camera.rotation.x = clampf(game.camera.rotation.x-relative.y*0.0022,-1.35,1.35)
 
+## Whether nothing over a crouched player keeps them down.
+static func room_to_stand(workshop: Node) -> bool:
+	var shape = CapsuleShape3D.new()
+	shape.radius = 0.26
+	# Leave a small floor clearance in this occupancy query. The movement
+	# capsule remains full height; floor contact must not prevent standing.
+	shape.height = 1.68
+	var excluded: Array[RID] = [workshop.player.get_rid()]
+	for body in workshop.bodies.values():
+		if body.held:excluded.append(body.get_rid())
+	if is_instance_valid(workshop.components.held_body):excluded.append(workshop.components.held_body.get_rid())
+	var at = Transform3D(workshop.player.global_basis,workshop.player.global_position+Vector3.UP*0.87)
+	return Sweep.overlap(workshop.get_world_3d().direct_space_state,shape,at,workshop.WORLD_MASK,excluded,0.001).is_empty()
+
 func update_crouch(wants_crouch: bool, delta: float) -> void:
-	if game.crouched and not wants_crouch:
-		var shape = CapsuleShape3D.new()
-		shape.radius = 0.26
-		# Leave a small floor clearance in this occupancy query. The movement
-		# capsule remains full height; floor contact must not prevent standing.
-		shape.height = 1.68
-		var excluded: Array[RID] = [game.player.get_rid()]
-		for body in game.bodies.values():
-			if body.held:excluded.append(body.get_rid())
-		if is_instance_valid(game.components.held_body):excluded.append(game.components.held_body.get_rid())
-		var at = Transform3D(game.player.global_basis,game.player.global_position+Vector3.UP*0.87)
-		wants_crouch = not Sweep.overlap(game.get_world_3d().direct_space_state,shape,at,game.WORLD_MASK,excluded,0.001).is_empty()
+	if game.crouched and not wants_crouch:wants_crouch = not room_to_stand(game)
 	game.crouched = wants_crouch
 	game.player_collision.shape.height = 1.0 if game.crouched else 1.7
 	game.player_collision.position.y = 0.51 if game.crouched else 0.86
-	game.camera.position.y = move_toward(game.camera.position.y,CROUCHED_EYE if game.crouched else 1.63,delta*4.5)
+	game.camera.position.y = move_toward(game.camera.position.y,CROUCHED_EYE if game.crouched else EYE,delta*4.5)
 
 ## Rope movement uses the same capsule and collision mask as walking. No pose
 ## assignment, platform carrying or hand-load exception is involved.

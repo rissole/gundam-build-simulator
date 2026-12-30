@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import chamber_storage  # noqa: E402  screw rings and wedge bed
 import pump_storage  # noqa: E402  aisle 8 behind staging
 import author_band  # noqa: E402  clamp bands on the end wall of aisle 2
+import finger_storage as fingers
 import chest_storage  # noqa: E402  aisle 6's new half
 import chest_racks  # noqa: E402  the chest's largest pieces, on the open floor
 import leg_engine_storage  # noqa: E402  the calf engines, in aisles 1 and 5
@@ -217,8 +218,9 @@ DEEP_AISLES = {
  "foot_2": dict(id="core_works", title="Power core", codes="PC", colour=core_storage.COLOUR, west=core_storage.STOCK["2W"][1], east=[], back=author_band.BAYS),
  "hip_1": dict(id="core_shell", title="Core shell", codes="PC", colour=core_storage.COLOUR, west=core_storage.STOCK["3W"][1], east=[]),
  "limbs_torso": dict(id="legs", title="Legs", codes="LG", colour=LEGS_COLOUR,
-     west=[("L",["LG-444","LG-460-A"]),("X",["LG-503-L","LG-510"]),("X",["LG-506-B","LG-480"]),*leg_engine_storage.LEGS],
-     east=[("L",["LG-250-L","LG-255"]),("L",["LG-501-L","LG-230"]),("c",["LG-502-A","LG-502-B","LG-506-A","LG-520-A","LG-520-B","LG-520-C"]),("X",["LG-504","LG-511"]),("d",["LG-H12230",None,None]),("L",["LG-244-L","LG-430"]),("L",["LG-470",None])], back=[("X",["LG-260-A","LG-260-B"])]),
+     west=[("L",["LG-444","LG-460-A"]),("X",["LG-503-L","LG-510"]),("X",["LG-506-B","LG-480"]),leg_engine_storage.LEGS[0],("m",fingers.M),("c",fingers.C),leg_engine_storage.LEGS[2],("L",[None,None])],
+     back=[("X",["LG-260-A","LG-260-B"])],
+     east=[("L",["LG-250-L","LG-255"]),("L",["LG-501-L","LG-230"]),("c",["LG-502-A","LG-502-B","LG-506-A","LG-520-A","LG-520-B","LG-520-C"]),("X",["LG-504","LG-511"]),("d",["LG-H12230",*fingers.OTHER]),("L",["LG-244-L","LG-430"]),("L",["LG-470",None]),("d",fingers.D)]),
  # The chest's screws and frame (chest_storage.py), its end wall too.
  "head": chest_storage.deep(),
 }
@@ -537,7 +539,7 @@ def parts_hall():
     out["deep"] = []
     knee = json.loads((ASSETS / "knee-cylinders.json").read_text())
     engines = json.loads((ASSETS / "leg-engine" / "engine-fit.json").read_text())
-    stocked = armour.get("hall_bays", [])+wiring.get("hall_bays", [])+knee["hall_bays"]+engines["hall_bays"]+author_band.STOCK
+    stocked = armour.get("hall_bays", [])+wiring.get("hall_bays", [])+knee["hall_bays"]+engines["hall_bays"]+author_band.STOCK+fingers.STOCK
     planned = [f for deep in DEEP_AISLES.values() for side in ("west","east","back") for _, families in deep.get(side, []) for f in families]
     assert set(stocked) <= set(planned), ("no place kept in a deep aisle", set(stocked)-set(planned))
     for aisle, deep in DEEP_AISLES.items():
@@ -577,6 +579,8 @@ def parts_hall():
         if column["type"] == "P" and column["families"][0]:
             # Panel fronts face source -Z. Turn them toward the aisle and lean back.
             out["rotations"][column["families"][0]] = wiring.get("rack_rotations", {}).get(column["families"][0], [out["panel_lean_degrees"],180,0])
+    deck = next(c for c in out["columns"] if c["section"]=="legs" and c["face"]=="west" and c["families"]==[None,None])
+    deck["rests"] = {"1":"AR-541"}
     # The completed eye stands above the sensors in the same aisle as its drawers.
     sensors = next(c for c in out["columns"] if "HD-120" in c["families"])
     assert sensors["families"][1] is None
@@ -2690,6 +2694,8 @@ def landing_lamps(layout, on_decks):
         **{key:[[r(LIMB_X-.98),.012,z] for z in (4.4,5.4)] for key in ("foot_cradle","right_foot")},
         # On the front corners of Workbench 4, outside the rings.
         **{f"wedge_{i}":[[r(at["x"]+x),bench["top"],r(at["z"]+.34)] for x in (-.55,.55)] for bench in layout["workshop"]["parts_hall"]["benches"] if bench["id"]=="bench_4" for i,at in enumerate(bench["stations"],1)},
+        # On the low bed's near corners by the chamber, clear of its stools.
+        **{f"{trip}_{i}":[[r(at+x),chamber_storage.DECK,2.5] for x in (-.45,.45)] for trip in ("chamber_over","rings_over") for i,at in enumerate(chamber_storage.FLARES,1)},
         empty_pallet=[[r(PALLET_REST[0]-1.25),0,r(PALLET_REST[1]+z)] for z in (-1,1)])
     for key, ride in layout["crane"]["ride"]["routes"].items():
         seat = layout["crane"]["tasks"][key]["receiver_pose"]["position"]

@@ -19,6 +19,7 @@ not both. The shared ones are constants in `game/workshop/scripts/refusal.gd`.
 | You are in the way | Step back |
 | Too far / no line of sight | Get closer / Can't see from here |
 | Crouching on this spot reaches it and shows it | Crouch |
+| Crouched, and standing up on this spot reaches it and shows it | Stand up |
 | No line of sight from a rope | Go lower, Go higher / Try another rope |
 | What you carry is caught | Stuck: step back, Stuck: step closer |
 | Click where E is meant / nothing aimed at | Press E / Nothing there |

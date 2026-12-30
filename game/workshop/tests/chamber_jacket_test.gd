@@ -56,7 +56,7 @@ func liner_early() -> void:
 
 ## The second jacket in the hands goes into the finished second chamber with the rest.
 func swapped_with_jacket() -> void:
-	var error: String = Stages.new(game).fill_whole(FIRST)
+	var error: String = Stages.new(game)._booster_whole(0)
 	game.refresh_assembly_collision(FIRST)
 	await frames(6)
 	expect(error.is_empty() and game.model.milestone(FIRST,"ready"),"setup: the first chamber is built: "+error)
@@ -159,6 +159,7 @@ func turned_home() -> void:
 	expect(lit(false) and is_equal_approx(way_left(),30.0) and machine.ghost.get_child_count() == 3,"arrowheads show the turn left: %.1f in %d"%[way_left(),machine.ghost.get_child_count()])
 	expect(await grip(NORTH-.45),"its rim is in reach from the north side: "+told())
 	expect(await grip(SOUTH+.45),"and from the south side: "+told())
+	await hands_full("the jacket")
 	await pull(.4)
 	driver.click(MOUSE_BUTTON_LEFT,false,false);await frames(4)
 	expect(state.turn > .3 and state.turn < .9 and not state.made.has("turn") and absf(angle()+30.0*(1.0-state.turn)) < .01,"let go half way, it stays there: %.2f"%angle())

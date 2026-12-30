@@ -358,7 +358,11 @@ func target_load() -> Variant:
 		var seat: Variant = guide.ride_target()
 		if seat != null:return seat
 	if seating():return crane.route.back()
-	return landing()
+	var turning: Variant = _turning()
+	return landing() if turning == null else turning
+
+## Where a load its frame has still to turn over goes for that, or null.
+func _turning() -> Variant:return crane._adapter().turning_target() if crane._adapter() != null else null
 
 ## The route point the rider flies the load to: over its receiver, from where the
 ## crane's own final approach has only to set it down. That is two points before
@@ -392,6 +396,10 @@ func _update_ghost() -> void:
 	var ready: bool = (in_landing_zone() and not seating()) if loaded else in_pickup_zone()
 	if not ready:_asked_tick = -ASK_TICKS
 	elif phase == "fly":ready = _capture_error().is_empty()
+	# High enough for its turn, the load alone shows the way on: the platform stays where it is.
+	if loaded and _turning() != null:
+		ready = crane._adapter().turn_ready()
+		ghost.visible = not ready
 	if ready != ghost_ready:
 		ghost_ready = ready
 		RigTarget.show_ready(ghost_material,ready);RigTarget.show_ready(load_ghost.material,ready)
@@ -627,10 +635,11 @@ func _boarding_beam(data: Dictionary) -> Transform3D:
 	return Transform3D(Basis.IDENTITY,_boarding(data)-_deck_offset(data))
 
 ## The trip the teleporter brings the player to: the one the hook is on, while it
-## holds a load, a magnet is in hand or its load can still be fetched and the
-## manual wasn't turned to another; else the next one. With no load left, the hook where it is.
+## holds a load, a magnet is in hand, the manual still wants it up off what it put
+## down, or its load can still be fetched and the manual wasn't turned to another;
+## else the next one. With no load left, the hook where it is.
 func trip() -> String:
-	if not crane._empty():return crane.task
+	if not crane._empty() or crane.still_down():return crane.task
 	var turned: String = crane.turned_to()
 	if ridden(turned):return turned
 	if flying() and crane._waiting(crane.task) and crane._ready_error(crane.task).is_empty():return crane.task
@@ -1076,6 +1085,8 @@ func _platform_hit(from: Transform3D, to: Transform3D, past: Array[RID] = []) ->
 	if not crane._crane_owned() and phase != "approach" and is_instance_valid(crane.rig_bar):
 		var bar = BoxShape3D.new();bar.size = crane.rig_size
 		shapes.append({"shape":bar,"transform":start.affine_inverse()*Transform3D(Basis.IDENTITY,from.origin+crane.rig_bar.position)})
+		if crane._adapter() != null:
+			for own in crane._adapter().hanging():shapes.append({"shape":own.shape,"transform":start.affine_inverse()*Transform3D(Basis.IDENTITY,from.origin)*own.transform})
 	var person = rider()
 	if person != null:Sweep.collect_shapes(person,body.global_transform.affine_inverse(),shapes)
 	var carried = crane.carried_body()
@@ -1237,6 +1248,8 @@ func _route_hold(input: Vector3, _dt: float) -> void:
 			var error := release_error()
 			blocked_reason = Refusal.to(crane.equipment_id,"ride:magnets",Refusal.MAGNETS_OFF) if error.is_empty() else error
 			return
+		if crane._adapter() != null:blocked_reason = crane._adapter().empty_hook_error()
+		if not blocked_reason.is_empty():return
 		hook = crane._beam_pose().origin;crane.raised = true;phase = "fly";velocity = Vector3.UP*.2
 		return
 	take_over()

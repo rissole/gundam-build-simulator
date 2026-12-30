@@ -17,14 +17,25 @@ All on the bench, motor end up until the nut goes on.
 | 5 Stator | 8 | Push in | Coils pressed over iron teeth | A snug fit | Six copper coils in a ring |
 | 6 Rotor | 8 | Snap | Magnets under a sleeve | The magnets' own pull | Magnets jump on to the shaft; its teeth find the three gears |
 | 7 Brake | 17 | Stack | Bolts, flats, spring ring, springs | Each lies on the last | Before, a flick of the shaft runs the screw. After, nothing turns |
-| 8 Motor tube and fixed eye | 11 | Screw in | Wide thread, M24, one pin through all | The threads | The motor disappears into a black tube |
+| 8 Motor tube and fixed eye | 11 | Screw in | Wide thread, M24, one pin through all; the ball behind the eye's lip | The threads | The motor disappears into a black tube. The [ball](#the-eyes) goes into the eye edge-on, its hole along the shaft, then turns a quarter until the hole faces out |
 | 9 Travelling nut and rod | 9 | Wind down | Thread, clamp screws, sprung ring | The screw's thread | The bronze nut goes down the thread, the bright rod on it |
 | 10 Guide tube | 8 | Slide over | Key and slot, screws from below | It stands on the block | The key finds its slot |
 | 11 End switches and lead | 10 | Click in | Spring lips, contacts, sunk screws | Lips and groove | Two green windows, a strip over them, a yellow plug |
 | 12 Nose and seals | 10 | Seal | Squeezed ring, pressed bush and seals | It sits on the tube | The rod comes out through a black nose |
-| 13 Rod eye, and a first run | 3 | Run | M24, cross pin, quarter turn for the ball | The thread | The rod runs out 0.29 and back; pull the plug half way and it stands still |
+| 13 Rod eye, and a first run | 3 | Run | M24, cross pin, [quarter turn](#the-eyes) for the ball | The thread | The rod runs out 0.29 and back; pull the plug half way and it stands still |
 
 **Second and third motor.** The first one teaches the order. For the others, block, stator, brake and nose can be made in any order, two at a time, and only the first needs the run at the end to go on.
+
+## The eyes
+
+AR-128 and AR-146 end in the same ring: Ø90, 16 wide, with a round seat Ø78 in it. The seat closes to Ø76.3 at both faces and the ball is Ø77.8, so a lip of 0.7 mm holds it. On the closed face the lip runs all round. On the open face two notches interrupt it to let the ball in. That leaves two arcs of 74°, in line with the shaft.
+
+- **Open face.** The same side on both eyes: your right with the motor end up and the yellow cross pins going in from the front.
+- **Notches.** Cut from the open face to the middle of the ring, 8 deep. They stop there: the closed face stays whole. Each is 62.4 wide and reaches radius 39.05, which is 0.88 into the lip. They lie across the shaft, one on each side. The motor's push and pull run along the shaft, through whole metal.
+- **In.** Hold the ball with its Ø40 hole in line with the shaft. Its two flats, 62 apart, then face along the shaft and its round edge fits the notches. Push it in to the middle, then turn it a quarter so the hole faces out.
+- **Held.** The way out opens only at more than 52° of lean. The pins never lean past 32.0°, and at that lean the ball still fills the whole seat.
+
+`check_eyes` in [motor.py](motor.py) turns the ball in on the solids to 0.05 mm, in both eyes.
 
 ## What moves
 
@@ -57,4 +68,4 @@ The brake holds length only. The temporary restraints must hold direction and bo
 
 ## Not proven
 
-Strength, heat, efficiency, switch calibration under load or continuous clearance between samples. The balls are drawn going straight in sideways. The two notches are omitted. Threads and springs are plain rods and tubes. Only the overlap at rest is checked for gear teeth.
+Strength, heat, efficiency, switch calibration under load or continuous clearance between samples. Threads and springs are plain rods and tubes. Only the overlap at rest is checked for gear teeth.
