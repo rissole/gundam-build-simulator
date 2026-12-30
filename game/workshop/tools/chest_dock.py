@@ -1,11 +1,12 @@
 """Dock pages on the lowered chest. The flexible parts follow their model's own line."""
 SUB = "dock"
 CABLES = "chest_dock_cables"
-STAGES = {CABLES: ("Core dock cables", "sockets", "cabled")}
+STAGES = {CABLES: ("Core dock cables", "shoulder", "cabled")}
 PAGES = {
     "neck": [("Neck cable", [1], "Pull the neck cable up through the spine.", [.65, .4, 1], [0, 1, 0])],
     "plug": [("The first plug", [1, 1, 1], "Slip on the collar, press the contact onto the wire and fit the body. Screw the collar up.", [.6, .45, 1], [0, 1, 0])],
     "sockets": [("Backpack sockets", [2, 2, 2, 2, 2, 2, 2], "Pull both backpack cables through. Fit the plugs, slide the sleeves in and snap the rings on. Turn each socket a quarter turn.", [.6, .45, 1], [0, 1, 0])],
+    "shoulder": [("Shoulder cables", [10, 2, 2, 2, 2], "Press the magnet clips onto the spine and beam. Pull each shoulder cable out to the arm and fit the plug.", [.6, .45, 1], [0, 1, 0])],
 }
 
 
@@ -22,8 +23,9 @@ def prepare(chest, uid, slot):
     if "line" not in source:
         return
     line = source["line"]
+    command = "across" if source["family"] == "CH-193" else "pull"
     slot.update(render="separate", collision_shapes=[], target_offset=line[-1],
-                wind=dict(command="pull", line=line, rise=0, turns=1, at=[0, 0], radius=.011, verb="Pull"))
+                wind=dict(command=command, line=line, side=1 if source["position"][0] > 0 else -1, rise=0, turns=1, at=[0, 0], radius=.011, verb="Pull"))
 
 
 def controls(page, slots):
