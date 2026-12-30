@@ -220,6 +220,20 @@
       "you_do": "Build and test both pedals on the workbenches."
     },
     {
+      "id": "chest_hub_motor",
+      "title": "Shoulder motor",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build the shoulder motor on stand D, try the brake and run the sun gear."
+    },
+    {
+      "id": "chest_turn",
+      "title": "Shoulder joint",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build the shoulder joint on the socket stand, fit the motor and try the brake."
+    },
+    {
       "id": "core_shell",
       "title": "Power core shell",
       "group": "torso",

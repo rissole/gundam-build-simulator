@@ -85,10 +85,13 @@ def ensure_fixture(stage: str, key: str, logs: Path) -> tuple[Path, float]:
     if fixtures.ready(stage):
         return fixtures.folder / (stage + ".json"), 0.0
     started = time.monotonic()
-    log = logs / f"stage-fixture-{stage}.log"
-    code = godot(["--script", rs.FIXTURE_SCRIPT], log, fixtures.environment(), timeout=900)
-    if code != 0 or not fixtures.ready(stage):
-        raise SystemExit(f"GEOMETRY_REVIEW cannot make the {stage} staged save (exit {code}); see {log}")
+    # Use the same bounded handovers as routine cases on a cold cache.
+    for name, _, boundaries in fixtures.jobs():
+        job = rs.StageFixtures(fixtures.folder, boundaries)
+        log = logs / f"stage-fixture-{stage}-{name}.log"
+        code = godot(["--script", rs.FIXTURE_SCRIPT], log, job.environment(), timeout=180)
+        if code != 0 or job.missing():
+            raise SystemExit(f"GEOMETRY_REVIEW cannot make {boundaries} (exit {code}); see {log}")
     return fixtures.folder / (stage + ".json"), time.monotonic() - started
 
 

@@ -636,6 +636,10 @@ func _work_pump(delta: float) -> void:
 
 func _work_valve(delta: float) -> void:
 	if not lowering or opening < OPENS:blocked_reason = "" if lowering else blocked_reason;return
+	# Align the actual carriage before opening the valve over a seat.
+	# A green target alone only proves that the guide has caught the load.
+	if not seated and not load_uid.is_empty() and _down() and _guided(_hang()):
+		if not _centre_for_descent(delta):return
 	var sink := SINK*pow(opening/KNOB,1.5)
 	var room: float = height-float(data.hook[0])
 	if seated:room = minf(room,_give(load_uid)-_slack())
@@ -654,6 +658,27 @@ func _work_valve(delta: float) -> void:
 	if fall <= 0.0:return
 	blocked_reason = _in_the_way(global_transform,-fall)
 	if blocked_reason.is_empty():height -= fall
+
+func _centre_for_descent(delta: float) -> bool:
+	var offset: Vector3 = (_place.to.origin-hook())*Vector3(1,0,1)
+	if offset.length()>GUIDE+SWING_MOST:
+		blocked_reason = ask("push","Move the hoist closer")
+		return false
+	if offset.length()>.0001:
+		var shift := offset.limit_length(minf(.008,.24*delta))
+		var to := global_transform.translated(shift)
+		if _depth(to)>0:
+			blocked_reason = _clear_of(_met)
+			return false
+		for wheel in [Vector3(-.395,0,AXLE),Vector3(.395,0,AXLE),Vector3(-.33,0,.47),Vector3(.33,0,.47)]:
+			if not _floored(to*wheel,0.0):
+				blocked_reason = _no_floor(to)
+				return false
+		_trail(global_transform,to,-shift.dot(global_basis.z))
+		_stand(to)
+		return false
+	blocked_reason = ""
+	return _flat(hook()-_bob).length()<.0005 and absf(_askew(_hang()))<.001
 
 ## How far the hanging part is over what is under it.
 func _gap() -> float:
@@ -768,6 +793,9 @@ func _drawn(lean: float) -> Transform3D:
 	return Transform3D(Basis(Quaternion(Vector3.UP,Vector3.UP.slerp(chain,lean) if lean > 0.0 else Vector3.UP))*Basis(Vector3.UP,_yaw),_bob)
 
 func _find_lean(delta: float) -> void:
+	if _guided(_hang()):
+		_lean = 0.0
+		return
 	var most := 0.0 if _bob.y > _hung(_flat(_bob),_yaw).origin.y+.002 else minf(_lean+LEAN_BACK*delta,1.0)
 	while most > .01 and _load_depth(_drawn(most)) > 0.0:most *= .6
 	_lean = most if most > .01 else 0.0
@@ -784,7 +812,10 @@ func _hulls(pose: Transform3D, rise: float) -> Array:
 	for group in solids:
 		var up: float = 0.0 if group == "base" else (height+rise-float(data.hook[0]))/2 if group == "mast" else height+rise
 		for solid in solids[group]:
-			if is_zero_approx(rise) or group != "base":result.append([solid.node.shape.size-Vector3.ONE*.01,pose*Transform3D(Basis.IDENTITY,solid.at+Vector3.UP*up+(Vector3.UP*.04 if solid.at.y < .15 else Vector3.ZERO))])
+			if not is_zero_approx(rise) and group=="base":continue
+			var size: Vector3 = solid.node.shape.size
+			if group!="base":size -= Vector3.ONE*.01
+			result.append([size,pose*Transform3D(Basis.IDENTITY,solid.at+Vector3.UP*up)])
 	if not load_uid.is_empty() and not seated:result.append(_load_hull(pose*global_transform.affine_inverse()*_hang(),rise))
 	return result
 
@@ -900,6 +931,11 @@ func _moved(along: float, yaw: float) -> Transform3D:
 
 func _try(along: float, yaw: float, stuck: float) -> bool:
 	var from := global_transform;var to := _moved(along,yaw)
+	# Include the handle ends and the hook between frames when turning.
+	var steps := ceili((absf(along)+absf(yaw)*2.0)/.012)
+	for i in range(1,steps):
+		var fraction := float(i)/steps
+		if _depth(_moved(along*fraction,yaw*fraction))>stuck:return _held_by(_clear_of(_met))
 	var deep := _depth(to)
 	if deep > 0.0 and (stuck <= 0.0 or deep >= stuck):
 		if not _why.is_empty():return false
@@ -911,7 +947,9 @@ func _try(along: float, yaw: float, stuck: float) -> bool:
 		var feet: Vector3 = game.player.global_position
 		_feet = _slide(to*(from.affine_inverse()*feet)-feet)
 		var was := _strain(from,feet);var now := _strain(to,_feet)
-		if (now.x > 0.0 and now.x > was.x+.0005) or (now.y > ARM and now.y > was.y+.0005) or not _floored(_feet,feet.y):
+		if (now.x>0.0 and now.x>=was.x) or (now.y>ARM and now.y>=was.y):
+			return _held_by(_clear_of(_brushed) if _brushed!=null else Refusal.STEP_BACK)
+		if not _floored(_feet,feet.y):
 			return _held_by(_clear_of(_brushed) if _brushed != null else _no_floor(to))
 	_trail(from,to,along)
 	_stand(to)
@@ -940,7 +978,7 @@ func _no_floor(to: Transform3D) -> String:
 
 func _strain(pose: Transform3D, feet: Vector3) -> Vector2:
 	var stood: Vector3 = pose.affine_inverse()*feet
-	return Vector2(.61+ELBOW-stood.z,Vector2(stood.x,stood.z-BAR.z-STAND_OFF).length())
+	return Vector2(.614+ELBOW-stood.z,Vector2(stood.x,stood.z-BAR.z-STAND_OFF).length())
 
 ## Where a step takes the pusher, slid along what they brush against.
 func _slide(step: Vector3) -> Vector3:
@@ -1052,6 +1090,12 @@ func _drawn_in(at: Transform3D, delta: float) -> Transform3D:
 	var high := beside.y*clampf(along/.15,0.0,1.0) if not _down() else beside.y
 	_drift -= _flat(Vector3(_drift.x,0,_drift.y)-_place.way*Vector3(_drift.x,0,_drift.y).dot(_place.way))
 	_yaw_speed = 0.0
+	# A flush shoulder slides along the head. Once centred, use the
+	# seat's actual line instead of easing forever against its edge.
+	if _down() and _flat(beside).length()<.0005 and absf(_askew(at))<.001:
+		var seat: Transform3D = _place.to
+		seat.origin.y = maxf(seat.origin.y,at.origin.y)
+		return seat
 	return Transform3D(Basis(Vector3.UP,at.basis.get_euler().y-_askew(at)*pull),_place.to.origin+_place.way*along+Vector3(beside.x,0,beside.z)*(1-pull)+Vector3.UP*high)
 
 func _go_home() -> void:

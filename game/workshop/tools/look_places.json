@@ -2580,6 +2580,206 @@
    "fov": 37
   },
   {
+   "id": "hub-crown",
+   "title": "Shoulder motor · Twelve coils",
+   "stage": "chest_hub_motor",
+   "page": "Twelve coils",
+   "row": 3,
+   "by": "chest_hub_motor",
+   "feet": [
+    0.3,
+    0,
+    1.02
+   ],
+   "look": [
+    0,
+    -0.14,
+    0
+   ],
+   "lift": -1.1,
+   "fov": 43
+  },
+  {
+   "id": "hub-rotor",
+   "title": "Shoulder motor · Brake housing",
+   "stage": "chest_hub_motor",
+   "page": "Brake housing",
+   "row": 2,
+   "by": "chest_hub_motor",
+   "feet": [
+    -0.3,
+    0,
+    1.02
+   ],
+   "look": [
+    0,
+    -0.14,
+    0
+   ],
+   "lift": -1.1,
+   "fov": 43
+  },
+  {
+   "id": "hub-release",
+   "title": "Shoulder motor · Brake magnet",
+   "stage": "chest_hub_motor",
+   "page": "Brake magnet",
+   "row": 5,
+   "by": "chest_hub_motor",
+   "feet": [
+    0.45,
+    0,
+    1.02
+   ],
+   "look": [
+    0,
+    -0.14,
+    0
+   ],
+   "lift": -1.1,
+   "fov": 43
+  },
+  {
+   "id": "hub-cap",
+   "title": "Shoulder motor · End cap",
+   "stage": "chest_hub_motor",
+   "page": "End cap",
+   "row": 2,
+   "by": "chest_hub_motor",
+   "feet": [
+    0.15,
+    0,
+    1.02
+   ],
+   "look": [
+    0,
+    -0.14,
+    0
+   ],
+   "lift": -1.1,
+   "fov": 43
+  },
+  {
+   "id": "hub-sun",
+   "title": "Shoulder motor · Bench power",
+   "stage": "chest_hub_motor",
+   "page": "Bench power",
+   "row": 0,
+   "by": "chest_hub_motor",
+   "feet": [
+    0.35,
+    0,
+    1.02
+   ],
+   "look": [
+    0,
+    -0.14,
+    0
+   ],
+   "lift": -1.1,
+   "fov": 43
+  },
+  {
+   "id": "turn-web",
+   "title": "Shoulder joint · Inner race",
+   "stage": "chest_turn",
+   "page": "Inner race",
+   "row": 0,
+   "by": "chest_turn",
+   "feet": [
+    1.1,
+    0,
+    0.65
+   ],
+   "look": [
+    0,
+    0.06,
+    0
+   ],
+   "lift": -1.1,
+   "fov": 54
+  },
+  {
+   "id": "turn-cage",
+   "title": "Shoulder joint · Twenty-four balls",
+   "stage": "chest_turn",
+   "page": "Twenty-four balls",
+   "row": 0,
+   "by": "chest_turn",
+   "feet": [
+    0.9,
+    0,
+    0.66
+   ],
+   "look": [
+    0,
+    0.06,
+    0
+   ],
+   "lift": -1.1,
+   "fov": 54
+  },
+  {
+   "id": "turn-stops",
+   "title": "Shoulder joint · Stops",
+   "stage": "chest_turn",
+   "page": "Stops",
+   "row": 0,
+   "by": "chest_turn",
+   "feet": [
+    -1.1,
+    0,
+    0.4
+   ],
+   "look": [
+    0,
+    0.06,
+    0
+   ],
+   "lift": -1.1,
+   "fov": 54
+  },
+  {
+   "id": "turn-planets",
+   "title": "Shoulder joint · Tongue",
+   "stage": "chest_turn",
+   "page": "Tongue",
+   "row": 0,
+   "by": "chest_turn",
+   "feet": [
+    0.9,
+    0,
+    0.64
+   ],
+   "look": [
+    0,
+    0.06,
+    0
+   ],
+   "lift": -1.1,
+   "fov": 54
+  },
+  {
+   "id": "turn-brake",
+   "title": "Shoulder joint · The brake holds",
+   "stage": "chest_turn",
+   "page": "The brake holds",
+   "row": 0,
+   "by": "chest_turn",
+   "feet": [
+    0.65,
+    0,
+    0.9
+   ],
+   "look": [
+    0,
+    0.06,
+    0
+   ],
+   "lift": -1.1,
+   "fov": 54
+  },
+  {
    "id": "mount-half",
    "title": "The first cockpit mount on its stand, slide and jaws in, the end cap to come",
    "stage": "chest_mounts",
@@ -3231,8 +3431,8 @@
    "stage": "chest_neck",
    "page": "Cross webs",
    "row": 0,
-   "feet": [-8.8, 0, 21.3],
-   "look": [-6.8, 1.1, 19.6]
+   "feet": [-10.0, 0, 21.3],
+   "look": [-8.0, 1.1, 19.6]
   },
   {
    "id": "neck-ring",
@@ -3240,8 +3440,8 @@
    "stage": "chest_neck",
    "page": "Ring nut",
    "row": 1,
-   "feet": [-7.72, 0, 19.68],
-   "look": [-6.85, 1.09, 19.6],
+   "feet": [-8.92, 0, 19.68],
+   "look": [-8.05, 1.09, 19.6],
    "crouch": true,
    "hud": "play"
   },
@@ -3251,8 +3451,8 @@
    "stage": "chest_neck",
    "page": "End plates",
    "row": 3,
-   "feet": [-5.7, 0, 22.3],
-   "look": [-5.0, 1.1, 19.4]
+   "feet": [-6.9, 0, 22.3],
+   "look": [-6.2, 1.1, 19.4]
   },
   {
    "id": "neck-side",
@@ -3260,8 +3460,8 @@
    "stage": "chest_neck_walls",
    "page": "First side plate",
    "finish_page": true,
-   "feet": [-5.4, 0, 22.3],
-   "look": [-3.9, 1.2, 19.4]
+   "feet": [-6.6, 0, 22.3],
+   "look": [-5.1, 1.2, 19.4]
   },
   {
    "id": "neck-cover",
@@ -3269,8 +3469,8 @@
    "stage": "chest_neck_walls",
    "page": "Underside cover",
    "row": 1,
-   "feet": [-5.05, 0, 19.7],
-   "look": [-4.3, 1.02, 19.6],
+   "feet": [-6.25, 0, 19.7],
+   "look": [-5.5, 1.02, 19.6],
    "crouch": true,
    "hud": "play"
   },
@@ -3280,8 +3480,8 @@
    "stage": "chest_neck_walls",
    "page": "Window",
    "finish_page": true,
-   "feet": [-3.0, 0, 17.4],
-   "look": [-4.4, 1.2, 19.5]
+   "feet": [-4.2, 0, 17.4],
+   "look": [-5.6, 1.2, 19.5]
   },
   {
    "id": "core-shell-bench",
