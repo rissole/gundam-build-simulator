@@ -918,6 +918,7 @@ func _move(from: Transform3D, to: Transform3D, yaw: float) -> void:
 func way_controls(_way: Array) -> Array[Dictionary]:
 	var bars_to_push: Array[Dictionary] = []
 	if grip==0:bars_to_push.assign([_bar(1),_bar(-1)])
+	for bar in bars_to_push:bar.grip_group = "push"
 	return bars_to_push
 
 
