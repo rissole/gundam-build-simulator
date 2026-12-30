@@ -176,7 +176,7 @@ func _rim(id: String, turn := 0.0) -> Vector3:
 	return disc.global_transform*disc.mesh.get_aabb().get_center()+down*DROP+way.rotated(down,deg_to_rad(turn))*RIM
 
 func _last(id: String) -> Dictionary:
-	return control_entry(_piece(id,"BP-101"),"last:"+id,"Turbine",.05,{"allowed":[game.assembly_node(ENGINE)],"on_build":ENGINE,"on_work":true,"input":"drag",
+	return control_entry(_piece(id,"BP-101"),"last:"+id,"Turbine",.05,{"allowed":[game.assembly_node(ENGINE)],"on_build":ENGINE,"on_work":true,"input":"drag","drag_verb":"Spin",
 		"sight_depth":.13, # The exhaust ring's collision is solid where the ring is open.
 		"from_below":true,
 		"point":_rim(id)})

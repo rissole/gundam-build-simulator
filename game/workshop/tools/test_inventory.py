@@ -446,6 +446,7 @@ ROUTINE = (
     'barrel_screws_test',  # Its washers and twelve big screws, the chamber on the crane.
     'engine_leads_test',  # The first engine's socket blocks, three leads plugged in, armour ring and its tapped dowels.
     'engine_covers_test',  # The turbine's last spin through a window, then both windows closed with quarter-turn studs.
+    'turbine_way_test',  # From every side of the cart the arrow leads to where the last spin's turbine shows, then points up at it.
     'chamber_ports_test',  # Six flange screws, the clip nut and the actuator lead into the hanging chamber's ports, from under it.
     'frame_pump_test',  # The finished pump by hand onto its brackets, and the loom pressed into five clips.
     'frame_brackets_test',  # The fuel elbow pushed into the pipe on its seal, and the three pump brackets with their screws.
@@ -592,6 +593,7 @@ STAGED = {
     'barrel_screws_test': 'booster_barrelled',
     'engine_leads_test': 'booster_covers',
     'engine_covers_test': 'booster_armoured',
+    'turbine_way_test': 'booster_armoured',
     'chamber_ride_test': 'booster_rings',
     'chamber_wedge_test': 'booster_rings',
     'chamber_second_test': 'booster_rings',

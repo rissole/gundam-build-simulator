@@ -292,9 +292,9 @@ Load **Booster engine covers** (`./play.command -- --stage=booster_covers`). The
 |---|---|---|
 | ☐ STEP 1 OF 3 · Outside leads | (new) Screw a socket block on both sides of the barrel. Hang two igniter leads and the sensor lead over them and plug each one in. | Is it clear which end of a lead goes down into the socket? |
 | ☐ STEP 2 OF 3 · Armour ring | (new) Turn four armour posts into the barrel. Hang an arc on each, screw it on and tap a dowel through where two arcs meet. | Four posts, arcs, screws and dowels round the engine: a good round, or too much walking? |
-| ☐ STEP 3 OF 3 · Last spin and covers | (new) Crouch at a window and spin the turbine once. Then close both windows: seal, cover, and four studs a quarter turn each. | Do you find the turbine from the arrow that points up at it, and is the last spin worth its place? |
+| ☐ STEP 3 OF 3 · Last spin and covers | (new) Crouch at a window and spin the turbine once. Then close both windows: seal, cover, and four studs a quarter turn each. | Does the arrow bring you to the window and up to the turbine, and is the last spin worth its place? |
 
-New names: “Socket block”, “Lead”, “Sensor lead”, “Armour post”, “Armour arc”, “Window seal”, “Window cover”, “Quarter-turn stud”, “Turbine”. New prompts: “Plug in”, “Turn”. New refusals: “Plug the leads in”, “Spin the turbine”.
+New names: “Socket block”, “Lead”, “Sensor lead”, “Armour post”, “Armour arc”, “Window seal”, “Window cover”, “Quarter-turn stud”, “Turbine”. New prompts: “Plug in”, “Turn”, “Spin”. New refusals: “Plug the leads in”, “Spin the turbine”.
 
 New names: “Wire clip”, “Lower loom”, “Speed lead”. New prompt: “Press in” at each clip; refused until all five are in: “Press the loom into its clips”.
 
