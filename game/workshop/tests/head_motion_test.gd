@@ -62,6 +62,30 @@ func _initialize() -> void:
 	expect(guarded,"Keep the player out of both lug approaches")
 	expect((M.hold_hook(1)*M.HOOK_PIVOT).is_equal_approx(M.HOOK_PIVOT) and (M.hold_hook(1)*M.TAB).y<M.TAB.y,"The tab presses down around its pin")
 	expect(M.cable(.94).is_zero_approx() and M.slack(.94)>.059,"Seat the bracket before pushing the plug into the inlet")
+	_check_catches()
 	var passed := checks.all(func(row):return row.passed)
 	print("HEAD_MOTION ","PASS " if passed else "FAIL ",checks.size()," checks")
 	quit(0 if passed else 1)
+
+func _check_catches() -> void:
+	for upper in [true,false]:
+		var pivot := M.JAW+Vector3.UP*(.807 if upper else .6175)
+		expect(is_zero_approx((M.catch_frame(upper,0)*pivot).y),"Lower side plate rests on the deck")
+		expect((M.catch_frame(upper,.8)*pivot).is_equal_approx(pivot+Vector3.RIGHT*.13),"Approach the groove from inboard")
+		expect(M.catch_frame(upper,1).is_equal_approx(Transform3D.IDENTITY),"Dovetail returns to its drawing seat")
+	var pin := M.trial_pin(1,0,0)
+	expect(pin.origin.is_equal_approx(M.catch_frame(true,0)*M.PIN_HOME),"Borrowed faceplate pin inside the closed jaw")
+	expect(M.trial_pin(1,1,1).is_equal_approx(M.trial_pin(0,0,0)),"Return the same pin to the tray")
+	var joined := true
+	var clear := true
+	for i in 201:
+		var push := minf(i*.01,1)
+		var trip := maxf(i*.01-1,0)
+		var jaw := M.latch_piece("HD-554",1,push,trip)
+		var hook := M.latch_piece("HD-556",1,push,trip)
+		var spring := M.latch_piece("HD-557",1,push,trip)
+		joined = joined and (spring*M.JAW_PEG).is_equal_approx(jaw*M.JAW_PEG) and (spring*M.HOOK_PEG).is_equal_approx(hook*M.HOOK_PEG)
+		var point := M.trial_pin(push,trip,0).origin
+		clear = clear and (point.y>=.081 or point.z+.0125<-.60)
+	expect(joined,"Spring follows both moving pegs through snap and release")
+	expect(clear,"The 25 mm pin clears the deck edge")

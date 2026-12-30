@@ -23,6 +23,8 @@ var wheel: MeshInstance3D
 var pickup: Node3D
 var rests: Node3D
 var rig_shapes := {}
+var pin_tray: Node3D
+var loan: MeshInstance3D
 const Kit = preload("res://scripts/rig_kit.gd")
 
 func setup(workshop: Node) -> void:
@@ -71,7 +73,32 @@ func _unpack() -> void:
 				solids[uid].disabled = not show_piece
 				solids[uid].transform = pose(uid)
 
+	_loan()
 	_rig()
+
+# The pin belongs to the later faceplate page. Only that mesh travels
+# from its tray and back, without creating a second stock item.
+func _loan() -> void:
+	var active := pending() in ["test_pin","trip_hook","return_pin"]
+	if active and not pin_tray:
+		pin_tray = Node3D.new()
+		bench.add_child(pin_tray)
+		pin_tray.position = Vector3(1.71,0,-.39)
+		var steel := Core.Finish.material("K.Steel")
+		game.primitives.box(pin_tray,Vector3(0,.002,0),Vector3(.12,.004,.12),steel)
+		for side in [-1,1]:
+			game.primitives.box(pin_tray,Vector3(.058*side,.01,0),Vector3(.004,.012,.12),steel)
+			game.primitives.box(pin_tray,Vector3(0,.01,.058*side),Vector3(.112,.012,.004),steel)
+		loan = MeshInstance3D.new()
+		loan.mesh = Core.mesh(M.LOAN)
+		bench.add_child(loan)
+	if pin_tray:
+		pin_tray.visible = active
+		loan.visible = active
+		if active:loan.transform = _pin_pose()
+
+func _pin_pose() -> Transform3D:
+	return M.trial_pin(_stroke("test_pin"),_stroke("trip_hook"),_stroke("return_pin"))
 
 func _piece(part: String) -> MeshInstance3D:
 	var node := Kit.add(bench,"head_bench",part)
@@ -190,6 +217,11 @@ func _moving_pose(sid: String) -> Transform3D:
 				var spin := _stroke("spin")+2*(1-coast)*(1-coast) if made.has("spin") else _stroke("spin")
 				at *= M.fan(groups[sid]=="rotor",spin,_stroke("fan"))
 			if number=="HD-782":seat.basis = Basis(Vector3.UP,PI*.5*_stroke("lock"))*seat.basis
+		"jaw","pawl","second":
+			var upper: bool = groups[sid]!="second"
+			at = M.catch_frame(upper,_stroke("slide_upper" if upper else "slide_lower"))
+			if number=="D-04016":number = "jaw_peg" if seat.origin.x<-.728 else "hook_peg"
+			at *= M.latch_piece(number,_stroke("open_jaw"),_stroke("test_pin") if upper else 0.0,_stroke("trip_hook") if upper else 0.0)
 		"lugs","hold":
 			var upper := seat.origin.y>.75
 			at = M.hinge(upper,_stroke("hang_upper" if upper else "hang_lower"))
@@ -251,13 +283,16 @@ func controls() -> Array[Dictionary]:
 	var cmd := pending()
 	if cmd.is_empty():return []
 	var stroke: Dictionary = strokes[cmd]
-	var sid: String = seats[stroke.grip][0]
-	if (cmd.ends_with("_left") or cmd=="plug_lower") and seats[stroke.grip].size()>1:sid = seats[stroke.grip][1]
-	var node: MeshInstance3D = loose[sid] if not stroke.load.is_empty() else _mesh(sid)
+	var borrowed: bool = stroke.grip=="HD-303"
+	var sid: String = M.LOAN if borrowed else seats[stroke.grip][0]
+	if (cmd.ends_with("_left") or cmd in ["plug_lower","slide_lower"]) and seats[stroke.grip].size()>1:sid = seats[stroke.grip][1]
+	var node: MeshInstance3D = loan if borrowed else loose[sid] if not stroke.load.is_empty() else _mesh(sid)
 	if node==null:return []
 	# The tub origin is inside the closed box. Use the front rim,
 	# visible both above the bench and from below during the lift.
 	var point := node.global_position
+	if borrowed:point = node.to_global(Vector3.UP*.073)
+	if cmd=="trip_hook":point = node.to_global(Vector3(.0071,.0255,.010))
 	if cmd in ["press_tab","reset_hook"]:
 		var contact := M.TAB if cmd=="press_tab" else M.HORN
 		point = node.to_global(contact-Core.seat(sid).origin)
@@ -272,8 +307,8 @@ func controls() -> Array[Dictionary]:
 	if cmd in ["take_747","draw"]:point = node.to_global(Vector3(-.0757,.0002,-.2429))
 	var extra := {"allowed":[game.assembly_node(ID),bench],"on_work":true,"point":point,
 		"input":"drag","manual_command":cmd,"drag_verb":labels[cmd].get_slice(" ",0)}
-	var kind: String = game.model.slot_definition(ID,sid).accepts
-	var entry := control_entry(node,cmd+":"+ID,Names.brief(Names.part(game.model,kind)),.085,extra)
+	var label := "Faceplate pin" if borrowed else Names.brief(Names.part(game.model,game.model.slot_definition(ID,sid).accepts))
+	var entry := control_entry(node,cmd+":"+ID,label,.085,extra)
 	# This fixed bench has no turning stand. Mark the actual part from the aisle.
 	entry.guide_grip = false
 	return [entry]
@@ -330,6 +365,8 @@ func refresh_ghost() -> void:
 		if not target.is_equal_approx(start):pieces.append({"node":node,"pose":bench.global_transform*target})
 	var uid: String = strokes[cmd].load
 	amount = 1
+	if cmd in ["test_pin","trip_hook","return_pin"]:
+		pieces.append({"node":loan,"pose":bench.global_transform*_pin_pose()})
 	if not uid.is_empty():pieces.append({"node":loose[uid],"pose":bench.global_transform*_moving_pose(uid)})
 	amount = before
 	if not pieces.is_empty():

@@ -28,7 +28,7 @@ STOCK = {("camera", page) for page in "foot table worm saddle lens leaves iris i
 STOCK.update(("range", page) for page in "foot hinge catch mast sender receiver aim prism house window join".split())
 with (ROOT/"design/head/parts/build.csv").open() as stream:
     for row in csv.DictReader(stream):
-        if int(row["step"]) <= 22 or 39 <= int(row["step"]) <= 41:
+        if int(row["step"]) <= 22 or 39 <= int(row["step"]) <= 45:
             STOCK.add((row["file"], row["page"]))
 from author_core_parts import godot, text, to_quaternion
 from glb_io import read, refinish, subset
@@ -292,6 +292,13 @@ def author():
         if sub == "camera":
             page["unit"] = [unit]
         doc[section].append(page)
+    # Page 43 uses the left faceplate pin before the faceplate is built.
+    # Export that exact mesh once. Its inventory slot still belongs to hangf.
+    loan = "HD-303__HD_face_1_002"
+    if ("latch", "pawl") in STOCK and loan in rest["sources"]:
+        pin = stock["sources"][loan] = rest["sources"].pop(loan)
+        nodes[id(rest), pin["model"]].remove(pin["node"])
+        nodes[id(stock), pin["model"]].add(pin["node"])
     if STOCK != {(g["sub"], g["page"]) for g in stock["order"]}:
         raise ValueError("STOCK must name build pages")
     if stock["missing"]:

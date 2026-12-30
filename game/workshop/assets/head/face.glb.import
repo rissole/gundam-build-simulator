@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://dvy6ume0bgbqg"
-path="res://.godot/imported/hinges.glb-af842480e0b0cffbc115a5c2392069d5.scn"
+uid="uid://cvdf2l7mv8wnw"
+path="res://.godot/imported/face.glb-2f0965d594c828d35931a2f8e8f5afdb.scn"
 
 [deps]
 
-source_file="res://assets/head/rest/hinges.glb"
-dest_files=["res://.godot/imported/hinges.glb-af842480e0b0cffbc115a5c2392069d5.scn"]
+source_file="res://assets/head/face.glb"
+dest_files=["res://.godot/imported/face.glb-2f0965d594c828d35931a2f8e8f5afdb.scn"]
 
 [params]
 

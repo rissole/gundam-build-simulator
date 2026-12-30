@@ -9,6 +9,9 @@ ROOT = Path(__file__).resolve().parents[3]
 OWNER = "head_frame"
 DRIVE = "head_hoist"
 GOALS = {
+    "jaw": "Set the jaw on the sleeve. Turn the jaw open.",
+    "pawl": "Hook the spring over both pegs. Push in HD-303, turn the hook and return the pin.",
+    "catches": "Slide each catch into its seat and drive the taper pin. Fit the releases.",
     "lugs": "Press in the bushes. Fit the click pins and springs, then wind in both plugs.",
     "hold": "Pin the hook. Press the yellow tab, then push the horn to reset the hook.",
     "posts": "Hang both lugs. Fit the seats and tighten the screws on each post.",
@@ -38,7 +41,7 @@ def cable_shapes(origin):
 def build(stock):
     with (ROOT/"design/head/parts/build.csv").open() as stream:
         rows = list(csv.DictReader(stream))
-    stand = [*range(22), *range(38, 41)]
+    stand = [*range(22), *range(38, 45)]
     kinds = {i["instance_id"]: i["kind"] for i in stock["items"]}
     slots, commands, manual = {}, {}, []
     supports = {"head_stand": dict(assemblies=[OWNER], assembly_ids=[OWNER])}
@@ -74,6 +77,10 @@ def build(stock):
                 spec["collision_shapes"] = [
                     dict(type="box", position=[-.037, 0, round(-.416-z, 6)], size=[.057, height, .012]),
                     dict(type="box", position=[-.0515, 0, round(-.4435-z, 6)], size=[.028, height, .043])]
+            if kind == "hd-554":
+                # Keep the sleeve bore open for the bush.
+                spec["collision_shapes"] = [dict(type="ring", position=[.0218,0,.0111],
+                                                 height=.0384, radius=.0135, bore=.0102)]
             if kind == "hd-785":
                 spec["collision_shapes"] = [dict(type="ring", position=[0,0,0], rotation_degrees=[90,0,0],
                                                    height=.092, radius=.108, bore=.104)]
@@ -99,6 +106,8 @@ def build(stock):
                 spec["collision_shapes"] = list(cable_shapes(stock["sources"][uid]["position"]))
             slots[uid] = spec
 
+        if key == "catches":
+            action("slide_upper", "Slide the faceplate catch", "HD-560", [-1, 0, 0])
         if key == "posts":
             action("hang_upper", "Hang the faceplate lug", "HD-541", [0, 1, 0])
             action("hang_lower", "Hang the mask lug", "HD-542", [0, 1, 0])
@@ -126,9 +135,13 @@ def build(stock):
             runs = [pieces]
             if key=="posts" and kind=="l-08040":
                 runs = [pieces[:8], pieces[8:]]
+            if key=="catches" and kind=="d-08110":
+                runs = [[uid] for uid in pieces]
             if kind=="hd-522":
                 runs = [pieces[:2],pieces[2:]]
             for num, run in enumerate(runs):
+                if num and kind=="d-08110":
+                    action("slide_lower", "Slide the mask catch", "HD-560", [-1, 0, 0])
                 if num and kind=="hd-522":
                     for side in ("left","right"):
                         action("swing_"+side, "Swing the "+side+" brace", "HD-521", [0,0,-1])
@@ -139,6 +152,12 @@ def build(stock):
                     for uid in run:
                         slots[uid]["sweep"] = run[0]
                 objectives.append(dict(op="fit", slots=run))
+        if key=="jaw":
+            action("open_jaw", "Turn the jaw", "HD-554")
+        if key=="pawl":
+            action("test_pin", "Push the faceplate pin", "HD-303", [-1, 0, 0])
+            action("trip_hook", "Turn the catch hook", "HD-556")
+            action("return_pin", "Return the faceplate pin", "HD-303", [1, 0, 0])
         if key=="lugs":
             action("plug_upper", "Turn the upper plug", "HD-546")
             action("plug_lower", "Turn the lower plug", "HD-546")

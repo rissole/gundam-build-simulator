@@ -6853,7 +6853,7 @@ New drawer cards
 - HD-562 · Mask catch seat, HD-568 · Long click spring, HD-569 · Pivot pin
 - L-08040 · M8×40 low screw
 
-- Load Head arms (`./play.command -- --stage=head_arms`). Go to Head arms, STEP 2 OF 3, Hold-open hook. Can you find the horn to reset the hook after pressing the yellow tab?
+- Load Head arms (`./play.command -- --stage=head_arms`). Go to Head arms, STEP 2 OF 7, Hold-open hook. Can you find the horn to reset the hook after pressing the yellow tab?
 
 Drag prompts now use the action in the manual.
 
@@ -7052,3 +7052,11 @@ for the carried pair and pickup. “Use the crimper to seat each contact pair.�
 → “Crimp each pair of valve leads.” Same load commands as AL4 above.
 Tray order applies to seats, rails, pipes and sockets. The through-metal cue
 remains for the high collar and collet. No stool change.
+
+
+## Head arms, pages 42–45
+
+- Stage description “Build the hinges, try the hook and fit the lugs and seats.” → “Build and test the hinges and catches. Fit the releases.”
+- New goals “Set the jaw on the sleeve. Turn the jaw open.”, “Hook the spring over both pegs. Push in HD-303, turn the hook and return the pin.”, “Build the second catch.” and “Slide each catch into its seat and drive the taper pin. Fit the releases.”
+- New drags “Turn the jaw”, “Push the faceplate pin”, “Turn the catch hook”, “Return the faceplate pin”, “Slide the faceplate catch” and “Slide the mask catch”. New grip name “Faceplate pin”.
+- Load Head arms (`./play.command -- --stage=head_arms`). Go to Head arms, STEP 5 OF 7, Catch hook and spring. Can you see the hook drop when the pin goes home?

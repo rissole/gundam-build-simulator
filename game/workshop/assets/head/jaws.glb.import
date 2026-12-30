@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://btbaksqcr2gcb"
-path="res://.godot/imported/jaws.glb-71d04dd1b60c3c52c84dc83437539f8a.scn"
+uid="uid://byu78alvlad78"
+path="res://.godot/imported/jaws.glb-c6ee2b65ac727144717a3714bb254a5f.scn"
 
 [deps]
 
-source_file="res://assets/head/rest/jaws.glb"
-dest_files=["res://.godot/imported/jaws.glb-71d04dd1b60c3c52c84dc83437539f8a.scn"]
+source_file="res://assets/head/jaws.glb"
+dest_files=["res://.godot/imported/jaws.glb-c6ee2b65ac727144717a3714bb254a5f.scn"]
 
 [params]
 

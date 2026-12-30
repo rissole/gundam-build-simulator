@@ -425,7 +425,7 @@
       "title": "Head arms",
       "group": "head",
       "modules": ["head"],
-      "you_do": "Build the hinges, try the hook and fit the lugs and seats."
+      "you_do": "Build and test the hinges and catches. Fit the releases."
     },
     {
       "id": "head_range",

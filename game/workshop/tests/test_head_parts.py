@@ -28,7 +28,7 @@ class HeadParts(unittest.TestCase):
         cls.rest = load(REST / "head-rest.json")
         cls.eye = load(REST.parent / "head-parts.json")
         cls.doc = dict(cls.rest, stand=cls.eye["stand"])
-        cls.doc["order"] = cls.eye["order"][:41]+cls.rest["order"][:17]+cls.eye["order"][41:]+cls.rest["order"][17:]
+        cls.doc["order"] = cls.eye["order"][:45]+cls.rest["order"][:13]+cls.eye["order"][45:]+cls.rest["order"][13:]
         for field in ("parts", "sources", "ways", "shared_kinds"):
             cls.doc[field] = cls.rest[field] | cls.eye[field]
         cls.records = cls.doc["sources"] | cls.doc["missing"]
@@ -104,11 +104,11 @@ class HeadParts(unittest.TestCase):
             self.assertTrue({number+"-R", number+"-L"} <= families)
 
     def test_model_files(self):
-        self.assertEqual(len(self.eye["sources"]), 291+139+37+85+40)
-        self.assertEqual(len(self.eye["items"]), 291+139+37+85)
+        self.assertEqual(len(self.eye["sources"]), 291+139+37+42+85+40+1)
+        self.assertEqual(len(self.eye["items"]), 291+139+37+42+85)
         self.assertFalse({i["instance_id"] for i in self.eye["items"]} & {u for p in self.eye["stand"] for u in p["slots"]})
         self.assertFalse(self.eye["missing"])
-        self.assertEqual(len(self.eye["parts"]), 102+78+16+43)
+        self.assertEqual(len(self.eye["parts"]), 102+78+16+20+43)
         self.check_models(self.eye, REST.parent)
         self.check_models(self.rest, REST)
         d = self.rest

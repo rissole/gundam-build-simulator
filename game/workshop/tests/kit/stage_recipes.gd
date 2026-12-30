@@ -9,6 +9,9 @@ const Stages = preload("res://scripts/build_stages.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
 ## Recipe -> the stage boundary it starts from.
 const BASES = {
+	"head_arms_p4": "head_arms",
+	"head_arms_p6": "head_arms",
+	"head_arms_p7": "head_arms",
 	"head_frame_p5": "head_frame",
 	"head_frame_p7": "head_frame",
 	"head_frame_p8": "head_frame",
@@ -30,7 +33,7 @@ static func known(name: String) -> bool:return is_recipe(name) or name in Stages
 ## Applies a recipe's moves to a workshop at its base boundary. Returns why not. Await it.
 static func make(game: Node, name: String) -> String:
 	if name.begins_with("head_"):
-		var first := 9 if base(name)=="head_signals" else 0
+		var first := 22 if base(name)=="head_arms" else 9 if base(name)=="head_signals" else 0
 		return Stages.new(game)._supply_stand(first,first+int(name.get_slice("_p",1))-1)
 	match name:
 		"door_latches":return Stages.new(game).finish_door(23)
@@ -53,7 +56,7 @@ static func errors(game: Node, name: String) -> Array[String]:
 	if not is_recipe(name):return Stages.new(game).stage_errors(name)
 	var problems: Array[String] = []
 	if name.begins_with("head_"):
-		var first := 9 if base(name)=="head_signals" else 0
+		var first := 22 if base(name)=="head_arms" else 9 if base(name)=="head_signals" else 0
 		var next := first+int(name.get_slice("_p",1))-1
 		var manual: Array = game.runtime.definition("head_frame").manual
 		var slots: Dictionary = game.model.assemblies.head_frame.slots

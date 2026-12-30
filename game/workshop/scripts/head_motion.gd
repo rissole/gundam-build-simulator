@@ -111,6 +111,7 @@ static func blocked(cmd: String, feet: Vector3) -> bool:
 	match cmd:
 		"take_501","take_502","tip":area = AT_BENCH
 		"turn_base","lower_left","lower_right":pass
+		"slide_upper","slide_lower":area = Rect2(-.82,-1.01,2.95,.81)
 		"hang_upper","hang_lower":area = Rect2(.66,-1.02,1.31,1.23)
 		"draw":area = Rect2(-.56,-.30,2.4,2.0)
 		"shelf":area = Rect2(-.31,-1.5,2.26,2.2)
@@ -138,3 +139,61 @@ const HORN := Vector3(.711,.571,-.48)
 static func hold_hook(t: float) -> Transform3D:
 	var a := deg_to_rad(39.07)
 	return about(HOOK_PIVOT,Vector3(-sin(a),0,-cos(a)),deg_to_rad(13)*t)
+
+# latch.py A, B and PEGS in the neck frame. The faceplate catch stands
+# sideways at the front edge so the bottom of HD-303 clears the deck.
+const JAW := Vector3(-.728,0,-.470)
+const PAWL := Vector3(-.6855,0,-.4585)
+const JAW_PEG := Vector3(-.75628427,0,-.49828427)
+const HOOK_PEG := Vector3(-.701,0,-.4825)
+const PIN_HOME := Vector3(-.770,.837,-.470)
+const LOAN := "HD-303__HD_face_1_002"
+
+static func catch_frame(upper: bool, t: float) -> Transform3D:
+	var pivot := JAW+Vector3.UP*(.807 if upper else .6175)
+	# Exported plate centres round down by one micron. Keep the deck face clear.
+	var start := Vector3(1.36 if upper else 2.02,.000005,-.58 if upper else -.32)
+	var angle := -PI*.5*(1-smoothstep(.18,.4,t))
+	var rot := Basis(Vector3.UP,angle)
+	var p := start.lerp(Vector3(start.x,pivot.y,-.90),minf(t/.25,1))
+	p = p.lerp(Vector3(pivot.x+.13,pivot.y,-.90),clampf((t-.25)/.35,0,1))
+	p = p.lerp(pivot+Vector3.RIGHT*.13,clampf((t-.6)/.2,0,1))
+	p = p.lerp(pivot,clampf((t-.8)/.2,0,1))
+	return Transform3D(rot,p-rot*pivot)
+
+# The trial pin follows the last 60 mm of the faceplate arc, on release
+# following the jaw back out. The hook falls in the last millimetre.
+static func pin_distance(push: float, trip: float) -> float:
+	return .060*(1-push+smoothstep(.35,.85,trip))
+
+static func trial_pin(push: float, trip: float, put_back: float) -> Transform3D:
+	var d := pin_distance(clampf((push-.55)/.45,0,1),trip)
+	var pin := PIN_HOME+Vector3(1.54-sqrt(1.54*1.54-d*d),0,-d)
+	var on_edge := catch_frame(true,0)*Transform3D(Basis.IDENTITY,pin)
+	var rest := Vector3(1.71,.0851,-.39)
+	var t := minf(push/.55,1)*(1-put_back)
+	var pos := rest.lerp(Vector3(rest.x,.13,-.68),minf(t*2.5,1))
+	pos = pos.lerp(Vector3(1.50,.030,-.68),clampf((t-.4)/.35,0,1))
+	on_edge.origin = pos.lerp(on_edge.origin,clampf((t-.75)*4,0,1))
+	return on_edge
+
+static func latch_piece(part: String, opening: float, push: float, trip: float) -> Transform3D:
+	var d := pin_distance(clampf((push-.55)/.45,0,1),trip)
+	var angle := minf(deg_to_rad(50),atan2(d,sqrt(1.54*1.54-d*d)-1.498))
+	var jaw := about(JAW,Vector3.UP,-angle*opening)
+	var lift := 14.5 if d>.001 else 0.0
+	if trip>0:
+		lift = 22*smoothstep(0,.35,trip)-7.5*smoothstep(.85,1,trip)
+	var hook := about(PAWL,Vector3.UP,-deg_to_rad(lift))
+	match part:
+		"HD-554","HD-555","jaw_peg":return jaw
+		"HD-556","hook_peg":return hook
+		"HD-557":
+			var a := jaw*JAW_PEG
+			var b := hook*HOOK_PEG
+			var from := HOOK_PEG-JAW_PEG
+			var to := b-a
+			var axes := Basis(from.normalized(),Vector3.UP,from.normalized().cross(Vector3.UP))
+			var basis := Basis(to/from.length(),Vector3.UP,to.normalized().cross(Vector3.UP))*axes.transposed()
+			return Transform3D(basis,a-basis*JAW_PEG)
+	return Transform3D.IDENTITY

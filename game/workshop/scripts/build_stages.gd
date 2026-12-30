@@ -321,7 +321,7 @@ func stage_errors(stage: String) -> Array[String]:
 	if stage in ["head_eye","head_arms","head_range","arm_finger","complete"]:
 		_need(errors,model.milestone("head_frame","signals"),"Fit the bridge keepers")
 	if stage in ["head_range","arm_finger","complete"]:
-		_need(errors,model.milestone("head_frame","ready"),"Fit the lugs and seats")
+		_need(errors,model.milestone("head_frame","ready"),"Fit the catch releases")
 	if stage in ["head_frame","head_signals","head_eye","head_arms","head_range","arm_finger","complete"]:
 		for uid in ["head_sensors","head_faceplate","head_mask","head_crown"]:
 			_need(errors,model.milestone("chest",uid+"_retained"),"Retain "+uid+".")
@@ -395,7 +395,7 @@ func complete(stage: String) -> String:
 		"head_frame":return _supply_stand(0,9)
 		"head_signals":return _supply_stand(9,22)
 		"head_eye":return _supply_eye()
-		"head_arms":return _supply_stand(22,25)
+		"head_arms":return _supply_stand(22,29)
 		"arm_finger":return _supply_head_build("arm_finger")
 		"head_range":return _supply_head_build("head_range")
 		"leg_engine":return _bench_engine()
