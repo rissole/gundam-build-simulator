@@ -122,5 +122,8 @@ func jack_pose() -> void:
 	bench.model.shift("Fork_Out",Vector3.RIGHT*(.0312 if step>=pushes[2] else 0.0))
 
 func work(_side: int) -> Transform3D:
-	var b := Basis(Vector3.RIGHT,PI*.5)
-	return Transform3D(b,Vector3(19.21,1.25,-1.44)-b*Vector3(.06,-7.10,-.14))
+	var b := Basis(Vector3.FORWARD,Vector3.LEFT,Vector3.UP)
+	var middle := Vector3(.06,-7.10,-.14)
+	var angle := progress(pushes[_side]-1)+progress(bends[_side-1])-progress(bends[_side-1]+1)
+	var pivot := hinge(Vector3(.06,-6.6,-.14),Vector3.FORWARD,90*angle)*middle
+	return Transform3D(b,mast.game.stations.bench_4_span.global_position-b*pivot)

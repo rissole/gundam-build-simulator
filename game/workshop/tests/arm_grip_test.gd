@@ -3,7 +3,7 @@ extends "res://tests/arm_palm_test.gd"
 func position_for_fit() -> void:
 	var j = mast.job
 	var p: Vector3 = j.entry().point
-	if p.x<21:
+	if p.x<21 or (p.z>.8 and p.x<22):
 		await super.position_for_fit()
 		return
 	var feet := Vector3(22.03,.04,p.z+.09)

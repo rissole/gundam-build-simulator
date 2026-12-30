@@ -370,7 +370,7 @@
     {"cues": ["thumb.2"], "title": "Worms and gears", "goal": "Fit the worms and gears and spin each brass gear.", "figure": false},
     {"cues": ["thumb.3"], "title": "Side cheeks and knuckle", "goal": "Slide the knuckle between the cheeks and bolt on the quadrant.", "figure": false},
     {"cues": ["thumb.4"], "title": "Side screws", "goal": "Tighten the side screws.", "figure": false},
-    {"cues": ["thumb.5"], "title": "Sweep base", "goal": "Mesh the sweep wheel and close both walls.", "figure": false},
+    {"cues": ["thumb.5"], "title": "Sweep base", "goal": "Fit the sweep wheel between the two walls.", "figure": false},
     {"cues": ["thumb.6"], "title": "Yoke", "goal": "Press the yoke through the wheel and fit the shaft ring.", "figure": false},
     {"cues": ["thumb.7"], "title": "Hinge pins and lead", "goal": "Pin both hinges and pull the lead through the rings.", "figure": false},
     {"cues": ["thumb.8"], "title": "First sweep", "goal": "Wind the sweep drive and return the thumb to straight.", "figure": false},

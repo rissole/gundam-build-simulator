@@ -18,6 +18,7 @@ func position_for_fit() -> void:
 	var p: Vector3 = mast.job.entry().point
 	var feet := Vector3(18.45,.04,p.z+.24)
 	if p.x>21:feet = Vector3(23.29+(-1.16 if p.x<23.29 else 1.16),.04,p.z+.13)
+	if p.z>.8 and p.x<22:feet = Vector3(p.x,.04,1.01)
 	driver.stage_pose("hand",feet)
 	await frames(4)
 

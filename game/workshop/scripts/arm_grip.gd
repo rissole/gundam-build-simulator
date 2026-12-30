@@ -98,7 +98,8 @@ func seated(r: Dictionary) -> Transform3D:
 	if r.has("side"):return links(r.side,Vector3.ZERO)[r.link]
 	if r.index>=93:return dock
 	if step<transfer:
-		return Transform3D(Basis.IDENTITY,Vector3(19.21,1.31,-1.42)-Vector3(-.04,-6.44,-.62))
+		var b := Basis(Vector3.BACK,Vector3.LEFT,Vector3.DOWN)
+		return Transform3D(b,mast.game.stations.bench_4_span.global_position-b*Vector3(-.04,-6.44,-.62))
 	return dock.translated(Vector3(0,lerpf(-.626,.35,progress(transfer))-.35*progress(transfer+3),RUN*(1-progress(transfer+2))))
 
 func landing(r: Dictionary) -> Transform3D:

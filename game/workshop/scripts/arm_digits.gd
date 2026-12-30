@@ -83,7 +83,10 @@ func stock(r: Dictionary) -> Transform3D:
 			b = rot
 			start = span+width*.5
 		span += width+.012
-	var p := Vector3(19.21+start-(span-.012)*.5,.99+r.box.size.y*.5,-2.64)
+	var p := Vector3(19.21,.99+r.box.size.y*.5,-2.64)
+	if (r.has("side") and r.index%110<105) or (not r.has("side") and r.index<93):
+		p = Vector3(20.34,.85+r.box.size.y*.5,1.75)
+	p.x += start-(span-.012)*.5
 	return Transform3D(b,p-b*r.box.get_center())
 
 func direction() -> Vector2:
