@@ -120,7 +120,8 @@ func supplied(owner: String, sid: String) -> void:
 	var key := owner+"."+sid
 	if places.has(key):home[key] = 1.0;_draw(key)
 
-func manual_commands() -> Array:return ["wind"]
+const MANUAL_COMMANDS = ["wind"]
+func manual_commands() -> Array:return MANUAL_COMMANDS
 func command_label(_action: String, _task: String = "") -> String:return "Screw it in"
 func manual_by_hand(_objective: Dictionary) -> bool:return true
 func manual_state() -> Dictionary:
