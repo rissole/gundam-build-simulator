@@ -41,7 +41,7 @@ def cable_shapes(origin):
 def build(stock):
     with (ROOT/"design/head/parts/build.csv").open() as stream:
         rows = list(csv.DictReader(stream))
-    stand = [*range(22), *range(38, 45)]
+    stand = [*range(22), *range(38, 49)]
     kinds = {i["instance_id"]: i["kind"] for i in stock["items"]}
     slots, commands, manual = {}, {}, []
     supports = {"head_stand": dict(assemblies=[OWNER], assembly_ids=[OWNER])}
@@ -77,6 +77,23 @@ def build(stock):
                 spec["collision_shapes"] = [
                     dict(type="box", position=[-.037, 0, round(-.416-z, 6)], size=[.057, height, .012]),
                     dict(type="box", position=[-.0515, 0, round(-.4435-z, 6)], size=[.028, height, .043])]
+            if kind in ("hd-573", "hd-574"):
+                # The rear arms fork around the post. Preserve the gap
+                # between the two ribs for the two perpendicular screws.
+                h = .11 if kind == "hd-573" else .255
+                spec["collision_shapes"] = [
+                    dict(type="box", position=[round(x-.6294,6),0,round(z-.72,6)], size=[w,h,d])
+                    for x,z,w,d in ((.6145,.627,.119,.014),(.667,.5895,.014,.089),
+                                    (.467,.8725,.062,.065),(.787,.58,.072,.09))]
+                for x,z,u,v in ((.566,.630,.446,.845),(.652,.630,.474,.845),
+                                (.666,.627,.787,.600),(.668,.562,.779,.556)):
+                    spec["collision_shapes"].append(dict(type="box",
+                        position=[round((x+u)/2-.6294,6),0,round((z+v)/2-.72,6)],
+                        size=[round(math.hypot(x-u,z-v),6),h,.012],
+                        rotation_degrees=[0,round(math.degrees(math.atan2(z-v,u-x)),5),0]))
+            if kind == "hd-570":
+                # The round nose stays outside while the shank slides into the socket.
+                spec["target_offset"] = [.097, 0, 0]
             if kind == "hd-554":
                 # Keep the sleeve bore open for the bush.
                 spec["collision_shapes"] = [dict(type="ring", position=[.0218,0,.0111],
@@ -133,6 +150,8 @@ def build(stock):
             if kind == "hd-503":
                 action("tip", "Tip the hub", "HD-502", [0,1,0])
             runs = [pieces]
+            if key in ("hangr","hangl"):
+                runs = [pieces[i:i+2] for i in range(0,8,2)]
             if key=="posts" and kind=="l-08040":
                 runs = [pieces[:8], pieces[8:]]
             if key=="catches" and kind=="d-08110":
@@ -140,6 +159,10 @@ def build(stock):
             if kind=="hd-522":
                 runs = [pieces[:2],pieces[2:]]
             for num, run in enumerate(runs):
+                if key in ("hangr","hangl"):
+                    side = "right" if key=="hangr" else "left"
+                    name = ("front arm", "double front arm", "rear arm", "double rear arm")[num]
+                    action(f"hang_{side}_{num}", f"Hang the {side} {name}", f"HD-{571+num}", [-1 if side=="right" else 1,0,-1 if num>=2 else 0])
                 if num and kind=="d-08110":
                     action("slide_lower", "Slide the mask catch", "HD-560", [-1, 0, 0])
                 if num and kind=="hd-522":
@@ -148,7 +171,7 @@ def build(stock):
                         action("wind_"+side, "Turn the "+side+" turnbuckle", "HD-519")
                 for uid in run:
                     seat(uid)
-                if len(run) >= 4:
+                if len(run) >= 4 and kind!="hd-570":
                     for uid in run:
                         slots[uid]["sweep"] = run[0]
                 objectives.append(dict(op="fit", slots=run))
@@ -180,5 +203,5 @@ def build(stock):
     definition = dict(title="Head frame", interaction="components", carry_class="equipment", work_locations=["support"],
                       milestones=dict(frame=frame, signals=signals, ready=list(slots)), drive=DRIVE, strokes=commands,
                       slots=slots, manual=manual)
-    parent = dict(id=OWNER, definition=OWNER, label="Head frame", location="support:head_stand", home=[-5.774,.75,4.156])
+    parent = dict(id=OWNER, definition=OWNER, label="Head frame", location="support:head_stand", home=[-5.728,.75,3.858])
     return dict(assemblies={OWNER:definition}, builds=[], supports=supports, parents=[parent], items=[], sources={})

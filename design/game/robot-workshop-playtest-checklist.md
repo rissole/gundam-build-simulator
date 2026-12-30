@@ -6853,7 +6853,7 @@ New drawer cards
 - HD-562 · Mask catch seat, HD-568 · Long click spring, HD-569 · Pivot pin
 - L-08040 · M8×40 low screw
 
-- Load Head arms (`./play.command -- --stage=head_arms`). Go to Head arms, STEP 2 OF 7, Hold-open hook. Can you find the horn to reset the hook after pressing the yellow tab?
+- Load Head arms (`./play.command -- --stage=head_arms`). Go to Head arms, STEP 2 OF 11, Hold-open hook. Can you find the horn to reset the hook after pressing the yellow tab?
 
 Drag prompts now use the action in the manual.
 
@@ -7059,4 +7059,10 @@ remains for the high collar and collet. No stool change.
 - Stage description “Build the hinges, try the hook and fit the lugs and seats.” → “Build and test the hinges and catches. Fit the releases.”
 - New goals “Set the jaw on the sleeve. Turn the jaw open.”, “Hook the spring over both pegs. Push in HD-303, turn the hook and return the pin.”, “Build the second catch.” and “Slide each catch into its seat and drive the taper pin. Fit the releases.”
 - New drags “Turn the jaw”, “Push the faceplate pin”, “Turn the catch hook”, “Return the faceplate pin”, “Slide the faceplate catch” and “Slide the mask catch”. New grip name “Faceplate pin”.
-- Load Head arms (`./play.command -- --stage=head_arms`). Go to Head arms, STEP 5 OF 7, Catch hook and spring. Can you see the hook drop when the pin goes home?
+- Load Head arms (`./play.command -- --stage=head_arms`). Go to Head arms, STEP 5 OF 11, Catch hook and spring. Can you see the hook drop when the pin goes home?
+
+## Head arms, pages 46–49
+
+- “Build and test the hinges and catches. Fit the releases.” → “Test the catches and hang the hoop arms on both sides.”
+- New manual goals cover pinching the seats in the right and left hoop arms and hanging and tightening the arms on each side. New “Hang” drags name each front, double front, rear and double rear arm.
+- Load Head arms (`./play.command -- --stage=head_arms`). Go to Head arms, STEP 9 OF 11, Right arms. Is the rear flange easy to find for the third Hang?

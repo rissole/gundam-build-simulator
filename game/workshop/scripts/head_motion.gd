@@ -107,6 +107,10 @@ const TRAVERSE := Rect2(-.82,-.62,3.33,1.34)
 const AT_BENCH := Rect2(.82,-.62,1.69,1.34)
 
 static func blocked(cmd: String, feet: Vector3) -> bool:
+	if cmd.begins_with("hang_right_") or cmd.begins_with("hang_left_"):
+		var rear := int(cmd.right(1))>=2
+		var route := Rect2(-1.23,-.12,3.56,1.82) if rear else Rect2(-1.22,-1,3.55,.85)
+		return feet.y<2.2 and route.grow(.27).has_point(Vector2(feet.x,feet.z))
 	var area := TRAVERSE
 	match cmd:
 		"take_501","take_502","tip":area = AT_BENCH
@@ -197,3 +201,23 @@ static func latch_piece(part: String, opening: float, push: float, trip: float) 
 			var basis := Basis(to/from.length(),Vector3.UP,to.normalized().cross(Vector3.UP))*axes.transposed()
 			return Transform3D(basis,a-basis*JAW_PEG)
 	return Transform3D.IDENTITY
+
+# Four separate castings per side. The lower pair takes one tier of
+# seats, the double pair takes two. Each rear arm wraps round a corner.
+static func hoop_arm(p: Vector3) -> int:
+	return (2 if p.z>0 else 0)+(1 if p.y>1 else 0)
+
+static func hoop(index: int, side: float, t: float) -> Transform3D:
+	var rear := index>=2
+	var high := index%2==1
+	var home := Vector3(.6294*side if rear else .822*side,1.2115 if high else .739,.72 if rear else -.32)
+	var height := .1275 if high else .055 if rear else .06
+	var start := Vector3(1.96 if high else 1.24,height+.000005,.10 if rear else -.37)
+	var clear_z := 1.31 if rear else -.88
+	var entry := home+(Vector3(side,0,1)*.09 if rear else Vector3.RIGHT*side*.10)
+	var at := start.lerp(Vector3(start.x,home.y,start.z),minf(t*5,1))
+	at = at.lerp(Vector3(start.x,home.y,clear_z),clampf((t-.2)*5,0,1))
+	at = at.lerp(Vector3(entry.x,home.y,clear_z),clampf((t-.4)*4,0,1))
+	at = at.lerp(entry,clampf((t-.65)/.20,0,1))
+	at = at.lerp(home,clampf((t-.85)/.15,0,1))
+	return Transform3D(Basis.IDENTITY,at-home)

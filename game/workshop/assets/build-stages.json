@@ -425,7 +425,7 @@
       "title": "Head arms",
       "group": "head",
       "modules": ["head"],
-      "you_do": "Build and test the hinges and catches. Fit the releases."
+      "you_do": "Test the catches and hang the hoop arms on both sides."
     },
     {
       "id": "head_range",

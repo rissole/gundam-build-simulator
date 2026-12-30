@@ -4621,7 +4621,67 @@
           "HD-567__HD_latch_1_001",
           "HD-566__HD_latch_1_001",
           "H-04016__HD_latch_1_002",
-          "HD-567__HD_latch_1_002"
+          "HD-567__HD_latch_1_002",
+          "HD-571__HD_top_1_001",
+          "HD-572__HD_top_1_001",
+          "HD-573__HD_top_1_001",
+          "HD-574__HD_top_1_001",
+          "HD-570__HD_top_1_001",
+          "HD-570__HD_top_1_002",
+          "HD-570__HD_top_1_003",
+          "HD-570__HD_top_1_004",
+          "HD-570__HD_top_1_005",
+          "HD-570__HD_top_1_006",
+          "HD-570__HD_top_1_007",
+          "HD-570__HD_top_1_008",
+          "HD-570__HD_top_1_009",
+          "H-10025__HD_top_1_001",
+          "H-10025__HD_top_1_002",
+          "H-10025__HD_top_1_003",
+          "H-10025__HD_top_1_004",
+          "H-10025__HD_top_1_005",
+          "H-10025__HD_top_1_006",
+          "H-10025__HD_top_1_007",
+          "H-10025__HD_top_1_008",
+          "H-10025__HD_top_1_009",
+          "L-10020__HD_top_1_001",
+          "L-10020__HD_top_1_002",
+          "L-10020__HD_top_1_003",
+          "L-10020__HD_top_1_004",
+          "L-10020__HD_top_1_005",
+          "L-10020__HD_top_1_006",
+          "L-10020__HD_top_1_007",
+          "L-10020__HD_top_1_008",
+          "HD-571__HD_top_1_002",
+          "HD-572__HD_top_1_002",
+          "HD-573__HD_top_1_002",
+          "HD-574__HD_top_1_002",
+          "HD-570__HD_top_1_010",
+          "HD-570__HD_top_1_011",
+          "HD-570__HD_top_1_012",
+          "HD-570__HD_top_1_013",
+          "HD-570__HD_top_1_014",
+          "HD-570__HD_top_1_015",
+          "HD-570__HD_top_1_016",
+          "HD-570__HD_top_1_017",
+          "HD-570__HD_top_1_018",
+          "H-10025__HD_top_1_010",
+          "H-10025__HD_top_1_011",
+          "H-10025__HD_top_1_012",
+          "H-10025__HD_top_1_013",
+          "H-10025__HD_top_1_014",
+          "H-10025__HD_top_1_015",
+          "H-10025__HD_top_1_016",
+          "H-10025__HD_top_1_017",
+          "H-10025__HD_top_1_018",
+          "L-10020__HD_top_1_009",
+          "L-10020__HD_top_1_010",
+          "L-10020__HD_top_1_011",
+          "L-10020__HD_top_1_012",
+          "L-10020__HD_top_1_013",
+          "L-10020__HD_top_1_014",
+          "L-10020__HD_top_1_015",
+          "L-10020__HD_top_1_016"
         ]
       },
       "drive": "head_hoist",
@@ -4931,6 +4991,94 @@
             -1,
             0,
             0
+          ],
+          "load": ""
+        },
+        "hang_right_0": {
+          "label": "Hang the right front arm",
+          "grip": "HD-571",
+          "after": "H-10025__HD_top_1_009",
+          "axis": [
+            -1,
+            0,
+            0
+          ],
+          "load": ""
+        },
+        "hang_right_1": {
+          "label": "Hang the right double front arm",
+          "grip": "HD-572",
+          "after": "L-10020__HD_top_1_002",
+          "axis": [
+            -1,
+            0,
+            0
+          ],
+          "load": ""
+        },
+        "hang_right_2": {
+          "label": "Hang the right rear arm",
+          "grip": "HD-573",
+          "after": "L-10020__HD_top_1_004",
+          "axis": [
+            -1,
+            0,
+            -1
+          ],
+          "load": ""
+        },
+        "hang_right_3": {
+          "label": "Hang the right double rear arm",
+          "grip": "HD-574",
+          "after": "L-10020__HD_top_1_006",
+          "axis": [
+            -1,
+            0,
+            -1
+          ],
+          "load": ""
+        },
+        "hang_left_0": {
+          "label": "Hang the left front arm",
+          "grip": "HD-571",
+          "after": "H-10025__HD_top_1_018",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "load": ""
+        },
+        "hang_left_1": {
+          "label": "Hang the left double front arm",
+          "grip": "HD-572",
+          "after": "L-10020__HD_top_1_010",
+          "axis": [
+            1,
+            0,
+            0
+          ],
+          "load": ""
+        },
+        "hang_left_2": {
+          "label": "Hang the left rear arm",
+          "grip": "HD-573",
+          "after": "L-10020__HD_top_1_012",
+          "axis": [
+            1,
+            0,
+            -1
+          ],
+          "load": ""
+        },
+        "hang_left_3": {
+          "label": "Hang the left double rear arm",
+          "grip": "HD-574",
+          "after": "L-10020__HD_top_1_014",
+          "axis": [
+            1,
+            0,
+            -1
           ],
           "load": ""
         }
@@ -9748,6 +9896,1174 @@
           ],
           "page": "catches",
           "label": "HD-567 · Face release knob",
+          "collision_shapes": []
+        },
+        "HD-571__HD_top_1_001": {
+          "accepts": "hd-571",
+          "pose_source": "HD-571__HD_top_1_001",
+          "requires": [
+            "HD-567__HD_latch_1_002"
+          ],
+          "page": "right",
+          "label": "HD-571 · Front arm"
+        },
+        "HD-572__HD_top_1_001": {
+          "accepts": "hd-572",
+          "pose_source": "HD-572__HD_top_1_001",
+          "requires": [
+            "HD-571__HD_top_1_001"
+          ],
+          "page": "right",
+          "label": "HD-572 · Double front arm"
+        },
+        "HD-573__HD_top_1_001": {
+          "accepts": "hd-573",
+          "pose_source": "HD-573__HD_top_1_001",
+          "requires": [
+            "HD-572__HD_top_1_001"
+          ],
+          "page": "right",
+          "collision_shapes": [
+            {
+              "type": "box",
+              "position": [
+                -0.0149,
+                0,
+                -0.093
+              ],
+              "size": [
+                0.119,
+                0.11,
+                0.014
+              ]
+            },
+            {
+              "type": "box",
+              "position": [
+                0.0376,
+                0,
+                -0.1305
+              ],
+              "size": [
+                0.014,
+                0.11,
+                0.089
+              ]
+            },
+            {
+              "type": "box",
+              "position": [
+                -0.1624,
+                0,
+                0.1525
+              ],
+              "size": [
+                0.062,
+                0.11,
+                0.065
+              ]
+            },
+            {
+              "type": "box",
+              "position": [
+                0.1576,
+                0,
+                -0.14
+              ],
+              "size": [
+                0.072,
+                0.11,
+                0.09
+              ]
+            },
+            {
+              "type": "box",
+              "position": [
+                -0.1234,
+                0,
+                0.0175
+              ],
+              "size": [
+                0.246221,
+                0.11,
+                0.012
+              ],
+              "rotation_degrees": [
+                0,
+                -119.16761,
+                0
+              ]
+            },
+            {
+              "type": "box",
+              "position": [
+                -0.0664,
+                0,
+                0.0175
+              ],
+              "size": [
+                0.279122,
+                0.11,
+                0.012
+              ],
+              "rotation_degrees": [
+                0,
+                -129.62159,
+                0
+              ]
+            },
+            {
+              "type": "box",
+              "position": [
+                0.0971,
+                0,
+                -0.1065
+              ],
+              "size": [
+                0.123976,
+                0.11,
+                0.012
+              ],
+              "rotation_degrees": [
+                0,
+                12.57894,
+                0
+              ]
+            },
+            {
+              "type": "box",
+              "position": [
+                0.0941,
+                0,
+                -0.161
+              ],
+              "size": [
+                0.111162,
+                0.11,
+                0.012
+              ],
+              "rotation_degrees": [
+                0,
+                3.09406,
+                0
+              ]
+            }
+          ],
+          "label": "HD-573 · Rear arm"
+        },
+        "HD-574__HD_top_1_001": {
+          "accepts": "hd-574",
+          "pose_source": "HD-574__HD_top_1_001",
+          "requires": [
+            "HD-573__HD_top_1_001"
+          ],
+          "page": "right",
+          "collision_shapes": [
+            {
+              "type": "box",
+              "position": [
+                -0.0149,
+                0,
+                -0.093
+              ],
+              "size": [
+                0.119,
+                0.255,
+                0.014
+              ]
+            },
+            {
+              "type": "box",
+              "position": [
+                0.0376,
+                0,
+                -0.1305
+              ],
+              "size": [
+                0.014,
+                0.255,
+                0.089
+              ]
+            },
+            {
+              "type": "box",
+              "position": [
+                -0.1624,
+                0,
+                0.1525
+              ],
+              "size": [
+                0.062,
+                0.255,
+                0.065
+              ]
+            },
+            {
+              "type": "box",
+              "position": [
+                0.1576,
+                0,
+                -0.14
+              ],
+              "size": [
+                0.072,
+                0.255,
+                0.09
+              ]
+            },
+            {
+              "type": "box",
+              "position": [
+                -0.1234,
+                0,
+                0.0175
+              ],
+              "size": [
+                0.246221,
+                0.255,
+                0.012
+              ],
+              "rotation_degrees": [
+                0,
+                -119.16761,
+                0
+              ]
+            },
+            {
+              "type": "box",
+              "position": [
+                -0.0664,
+                0,
+                0.0175
+              ],
+              "size": [
+                0.279122,
+                0.255,
+                0.012
+              ],
+              "rotation_degrees": [
+                0,
+                -129.62159,
+                0
+              ]
+            },
+            {
+              "type": "box",
+              "position": [
+                0.0971,
+                0,
+                -0.1065
+              ],
+              "size": [
+                0.123976,
+                0.255,
+                0.012
+              ],
+              "rotation_degrees": [
+                0,
+                12.57894,
+                0
+              ]
+            },
+            {
+              "type": "box",
+              "position": [
+                0.0941,
+                0,
+                -0.161
+              ],
+              "size": [
+                0.111162,
+                0.255,
+                0.012
+              ],
+              "rotation_degrees": [
+                0,
+                3.09406,
+                0
+              ]
+            }
+          ],
+          "label": "HD-574 · Double rear arm"
+        },
+        "HD-570__HD_top_1_001": {
+          "accepts": "hd-570",
+          "pose_source": "HD-570__HD_top_1_001",
+          "requires": [
+            "HD-574__HD_top_1_001"
+          ],
+          "page": "right",
+          "target_offset": [
+            0.097,
+            0,
+            0
+          ],
+          "label": "HD-570 · Seat"
+        },
+        "HD-570__HD_top_1_002": {
+          "accepts": "hd-570",
+          "pose_source": "HD-570__HD_top_1_002",
+          "requires": [
+            "HD-570__HD_top_1_001"
+          ],
+          "page": "right",
+          "target_offset": [
+            0.097,
+            0,
+            0
+          ],
+          "label": "HD-570 · Seat"
+        },
+        "HD-570__HD_top_1_003": {
+          "accepts": "hd-570",
+          "pose_source": "HD-570__HD_top_1_003",
+          "requires": [
+            "HD-570__HD_top_1_002"
+          ],
+          "page": "right",
+          "target_offset": [
+            0.097,
+            0,
+            0
+          ],
+          "label": "HD-570 · Seat"
+        },
+        "HD-570__HD_top_1_004": {
+          "accepts": "hd-570",
+          "pose_source": "HD-570__HD_top_1_004",
+          "requires": [
+            "HD-570__HD_top_1_003"
+          ],
+          "page": "right",
+          "target_offset": [
+            0.097,
+            0,
+            0
+          ],
+          "label": "HD-570 · Seat"
+        },
+        "HD-570__HD_top_1_005": {
+          "accepts": "hd-570",
+          "pose_source": "HD-570__HD_top_1_005",
+          "requires": [
+            "HD-570__HD_top_1_004"
+          ],
+          "page": "right",
+          "target_offset": [
+            0.097,
+            0,
+            0
+          ],
+          "label": "HD-570 · Seat"
+        },
+        "HD-570__HD_top_1_006": {
+          "accepts": "hd-570",
+          "pose_source": "HD-570__HD_top_1_006",
+          "requires": [
+            "HD-570__HD_top_1_005"
+          ],
+          "page": "right",
+          "target_offset": [
+            0.097,
+            0,
+            0
+          ],
+          "label": "HD-570 · Seat"
+        },
+        "HD-570__HD_top_1_007": {
+          "accepts": "hd-570",
+          "pose_source": "HD-570__HD_top_1_007",
+          "requires": [
+            "HD-570__HD_top_1_006"
+          ],
+          "page": "right",
+          "target_offset": [
+            0.097,
+            0,
+            0
+          ],
+          "label": "HD-570 · Seat"
+        },
+        "HD-570__HD_top_1_008": {
+          "accepts": "hd-570",
+          "pose_source": "HD-570__HD_top_1_008",
+          "requires": [
+            "HD-570__HD_top_1_007"
+          ],
+          "page": "right",
+          "target_offset": [
+            0.097,
+            0,
+            0
+          ],
+          "label": "HD-570 · Seat"
+        },
+        "HD-570__HD_top_1_009": {
+          "accepts": "hd-570",
+          "pose_source": "HD-570__HD_top_1_009",
+          "requires": [
+            "HD-570__HD_top_1_008"
+          ],
+          "page": "right",
+          "target_offset": [
+            0.097,
+            0,
+            0
+          ],
+          "label": "HD-570 · Seat"
+        },
+        "H-10025__HD_top_1_001": {
+          "accepts": "h-10025",
+          "pose_source": "H-10025__HD_top_1_001",
+          "requires": [
+            "HD-570__HD_top_1_009"
+          ],
+          "page": "right",
+          "collision_shapes": [],
+          "sweep": "H-10025__HD_top_1_001"
+        },
+        "H-10025__HD_top_1_002": {
+          "accepts": "h-10025",
+          "pose_source": "H-10025__HD_top_1_002",
+          "requires": [
+            "H-10025__HD_top_1_001"
+          ],
+          "page": "right",
+          "collision_shapes": [],
+          "sweep": "H-10025__HD_top_1_001"
+        },
+        "H-10025__HD_top_1_003": {
+          "accepts": "h-10025",
+          "pose_source": "H-10025__HD_top_1_003",
+          "requires": [
+            "H-10025__HD_top_1_002"
+          ],
+          "page": "right",
+          "collision_shapes": [],
+          "sweep": "H-10025__HD_top_1_001"
+        },
+        "H-10025__HD_top_1_004": {
+          "accepts": "h-10025",
+          "pose_source": "H-10025__HD_top_1_004",
+          "requires": [
+            "H-10025__HD_top_1_003"
+          ],
+          "page": "right",
+          "collision_shapes": [],
+          "sweep": "H-10025__HD_top_1_001"
+        },
+        "H-10025__HD_top_1_005": {
+          "accepts": "h-10025",
+          "pose_source": "H-10025__HD_top_1_005",
+          "requires": [
+            "H-10025__HD_top_1_004"
+          ],
+          "page": "right",
+          "collision_shapes": [],
+          "sweep": "H-10025__HD_top_1_001"
+        },
+        "H-10025__HD_top_1_006": {
+          "accepts": "h-10025",
+          "pose_source": "H-10025__HD_top_1_006",
+          "requires": [
+            "H-10025__HD_top_1_005"
+          ],
+          "page": "right",
+          "collision_shapes": [],
+          "sweep": "H-10025__HD_top_1_001"
+        },
+        "H-10025__HD_top_1_007": {
+          "accepts": "h-10025",
+          "pose_source": "H-10025__HD_top_1_007",
+          "requires": [
+            "H-10025__HD_top_1_006"
+          ],
+          "page": "right",
+          "collision_shapes": [],
+          "sweep": "H-10025__HD_top_1_001"
+        },
+        "H-10025__HD_top_1_008": {
+          "accepts": "h-10025",
+          "pose_source": "H-10025__HD_top_1_008",
+          "requires": [
+            "H-10025__HD_top_1_007"
+          ],
+          "page": "right",
+          "collision_shapes": [],
+          "sweep": "H-10025__HD_top_1_001"
+        },
+        "H-10025__HD_top_1_009": {
+          "accepts": "h-10025",
+          "pose_source": "H-10025__HD_top_1_009",
+          "requires": [
+            "H-10025__HD_top_1_008"
+          ],
+          "page": "right",
+          "collision_shapes": [],
+          "sweep": "H-10025__HD_top_1_001"
+        },
+        "L-10020__HD_top_1_001": {
+          "accepts": "l-10020",
+          "pose_source": "L-10020__HD_top_1_001",
+          "requires": [
+            "H-10025__HD_top_1_009"
+          ],
+          "page": "hangr",
+          "label": "L-10020 · M10×20 low screw",
+          "collision_shapes": []
+        },
+        "L-10020__HD_top_1_002": {
+          "accepts": "l-10020",
+          "pose_source": "L-10020__HD_top_1_002",
+          "requires": [
+            "L-10020__HD_top_1_001"
+          ],
+          "page": "hangr",
+          "label": "L-10020 · M10×20 low screw",
+          "collision_shapes": []
+        },
+        "L-10020__HD_top_1_003": {
+          "accepts": "l-10020",
+          "pose_source": "L-10020__HD_top_1_003",
+          "requires": [
+            "L-10020__HD_top_1_002"
+          ],
+          "page": "hangr",
+          "label": "L-10020 · M10×20 low screw",
+          "collision_shapes": []
+        },
+        "L-10020__HD_top_1_004": {
+          "accepts": "l-10020",
+          "pose_source": "L-10020__HD_top_1_004",
+          "requires": [
+            "L-10020__HD_top_1_003"
+          ],
+          "page": "hangr",
+          "label": "L-10020 · M10×20 low screw",
+          "collision_shapes": []
+        },
+        "L-10020__HD_top_1_005": {
+          "accepts": "l-10020",
+          "pose_source": "L-10020__HD_top_1_005",
+          "requires": [
+            "L-10020__HD_top_1_004"
+          ],
+          "page": "hangr",
+          "label": "L-10020 · M10×20 low screw",
+          "collision_shapes": []
+        },
+        "L-10020__HD_top_1_006": {
+          "accepts": "l-10020",
+          "pose_source": "L-10020__HD_top_1_006",
+          "requires": [
+            "L-10020__HD_top_1_005"
+          ],
+          "page": "hangr",
+          "label": "L-10020 · M10×20 low screw",
+          "collision_shapes": []
+        },
+        "L-10020__HD_top_1_007": {
+          "accepts": "l-10020",
+          "pose_source": "L-10020__HD_top_1_007",
+          "requires": [
+            "L-10020__HD_top_1_006"
+          ],
+          "page": "hangr",
+          "label": "L-10020 · M10×20 low screw",
+          "collision_shapes": []
+        },
+        "L-10020__HD_top_1_008": {
+          "accepts": "l-10020",
+          "pose_source": "L-10020__HD_top_1_008",
+          "requires": [
+            "L-10020__HD_top_1_007"
+          ],
+          "page": "hangr",
+          "label": "L-10020 · M10×20 low screw",
+          "collision_shapes": []
+        },
+        "HD-571__HD_top_1_002": {
+          "accepts": "hd-571",
+          "pose_source": "HD-571__HD_top_1_002",
+          "requires": [
+            "L-10020__HD_top_1_008"
+          ],
+          "page": "left",
+          "label": "HD-571 · Front arm"
+        },
+        "HD-572__HD_top_1_002": {
+          "accepts": "hd-572",
+          "pose_source": "HD-572__HD_top_1_002",
+          "requires": [
+            "HD-571__HD_top_1_002"
+          ],
+          "page": "left",
+          "label": "HD-572 · Double front arm"
+        },
+        "HD-573__HD_top_1_002": {
+          "accepts": "hd-573",
+          "pose_source": "HD-573__HD_top_1_002",
+          "requires": [
+            "HD-572__HD_top_1_002"
+          ],
+          "page": "left",
+          "collision_shapes": [
+            {
+              "type": "box",
+              "position": [
+                -0.0149,
+                0,
+                -0.093
+              ],
+              "size": [
+                0.119,
+                0.11,
+                0.014
+              ]
+            },
+            {
+              "type": "box",
+              "position": [
+                0.0376,
+                0,
+                -0.1305
+              ],
+              "size": [
+                0.014,
+                0.11,
+                0.089
+              ]
+            },
+            {
+              "type": "box",
+              "position": [
+                -0.1624,
+                0,
+                0.1525
+              ],
+              "size": [
+                0.062,
+                0.11,
+                0.065
+              ]
+            },
+            {
+              "type": "box",
+              "position": [
+                0.1576,
+                0,
+                -0.14
+              ],
+              "size": [
+                0.072,
+                0.11,
+                0.09
+              ]
+            },
+            {
+              "type": "box",
+              "position": [
+                -0.1234,
+                0,
+                0.0175
+              ],
+              "size": [
+                0.246221,
+                0.11,
+                0.012
+              ],
+              "rotation_degrees": [
+                0,
+                -119.16761,
+                0
+              ]
+            },
+            {
+              "type": "box",
+              "position": [
+                -0.0664,
+                0,
+                0.0175
+              ],
+              "size": [
+                0.279122,
+                0.11,
+                0.012
+              ],
+              "rotation_degrees": [
+                0,
+                -129.62159,
+                0
+              ]
+            },
+            {
+              "type": "box",
+              "position": [
+                0.0971,
+                0,
+                -0.1065
+              ],
+              "size": [
+                0.123976,
+                0.11,
+                0.012
+              ],
+              "rotation_degrees": [
+                0,
+                12.57894,
+                0
+              ]
+            },
+            {
+              "type": "box",
+              "position": [
+                0.0941,
+                0,
+                -0.161
+              ],
+              "size": [
+                0.111162,
+                0.11,
+                0.012
+              ],
+              "rotation_degrees": [
+                0,
+                3.09406,
+                0
+              ]
+            }
+          ],
+          "label": "HD-573 · Rear arm"
+        },
+        "HD-574__HD_top_1_002": {
+          "accepts": "hd-574",
+          "pose_source": "HD-574__HD_top_1_002",
+          "requires": [
+            "HD-573__HD_top_1_002"
+          ],
+          "page": "left",
+          "collision_shapes": [
+            {
+              "type": "box",
+              "position": [
+                -0.0149,
+                0,
+                -0.093
+              ],
+              "size": [
+                0.119,
+                0.255,
+                0.014
+              ]
+            },
+            {
+              "type": "box",
+              "position": [
+                0.0376,
+                0,
+                -0.1305
+              ],
+              "size": [
+                0.014,
+                0.255,
+                0.089
+              ]
+            },
+            {
+              "type": "box",
+              "position": [
+                -0.1624,
+                0,
+                0.1525
+              ],
+              "size": [
+                0.062,
+                0.255,
+                0.065
+              ]
+            },
+            {
+              "type": "box",
+              "position": [
+                0.1576,
+                0,
+                -0.14
+              ],
+              "size": [
+                0.072,
+                0.255,
+                0.09
+              ]
+            },
+            {
+              "type": "box",
+              "position": [
+                -0.1234,
+                0,
+                0.0175
+              ],
+              "size": [
+                0.246221,
+                0.255,
+                0.012
+              ],
+              "rotation_degrees": [
+                0,
+                -119.16761,
+                0
+              ]
+            },
+            {
+              "type": "box",
+              "position": [
+                -0.0664,
+                0,
+                0.0175
+              ],
+              "size": [
+                0.279122,
+                0.255,
+                0.012
+              ],
+              "rotation_degrees": [
+                0,
+                -129.62159,
+                0
+              ]
+            },
+            {
+              "type": "box",
+              "position": [
+                0.0971,
+                0,
+                -0.1065
+              ],
+              "size": [
+                0.123976,
+                0.255,
+                0.012
+              ],
+              "rotation_degrees": [
+                0,
+                12.57894,
+                0
+              ]
+            },
+            {
+              "type": "box",
+              "position": [
+                0.0941,
+                0,
+                -0.161
+              ],
+              "size": [
+                0.111162,
+                0.255,
+                0.012
+              ],
+              "rotation_degrees": [
+                0,
+                3.09406,
+                0
+              ]
+            }
+          ],
+          "label": "HD-574 · Double rear arm"
+        },
+        "HD-570__HD_top_1_010": {
+          "accepts": "hd-570",
+          "pose_source": "HD-570__HD_top_1_010",
+          "requires": [
+            "HD-574__HD_top_1_002"
+          ],
+          "page": "left",
+          "target_offset": [
+            0.097,
+            0,
+            0
+          ],
+          "label": "HD-570 · Seat"
+        },
+        "HD-570__HD_top_1_011": {
+          "accepts": "hd-570",
+          "pose_source": "HD-570__HD_top_1_011",
+          "requires": [
+            "HD-570__HD_top_1_010"
+          ],
+          "page": "left",
+          "target_offset": [
+            0.097,
+            0,
+            0
+          ],
+          "label": "HD-570 · Seat"
+        },
+        "HD-570__HD_top_1_012": {
+          "accepts": "hd-570",
+          "pose_source": "HD-570__HD_top_1_012",
+          "requires": [
+            "HD-570__HD_top_1_011"
+          ],
+          "page": "left",
+          "target_offset": [
+            0.097,
+            0,
+            0
+          ],
+          "label": "HD-570 · Seat"
+        },
+        "HD-570__HD_top_1_013": {
+          "accepts": "hd-570",
+          "pose_source": "HD-570__HD_top_1_013",
+          "requires": [
+            "HD-570__HD_top_1_012"
+          ],
+          "page": "left",
+          "target_offset": [
+            0.097,
+            0,
+            0
+          ],
+          "label": "HD-570 · Seat"
+        },
+        "HD-570__HD_top_1_014": {
+          "accepts": "hd-570",
+          "pose_source": "HD-570__HD_top_1_014",
+          "requires": [
+            "HD-570__HD_top_1_013"
+          ],
+          "page": "left",
+          "target_offset": [
+            0.097,
+            0,
+            0
+          ],
+          "label": "HD-570 · Seat"
+        },
+        "HD-570__HD_top_1_015": {
+          "accepts": "hd-570",
+          "pose_source": "HD-570__HD_top_1_015",
+          "requires": [
+            "HD-570__HD_top_1_014"
+          ],
+          "page": "left",
+          "target_offset": [
+            0.097,
+            0,
+            0
+          ],
+          "label": "HD-570 · Seat"
+        },
+        "HD-570__HD_top_1_016": {
+          "accepts": "hd-570",
+          "pose_source": "HD-570__HD_top_1_016",
+          "requires": [
+            "HD-570__HD_top_1_015"
+          ],
+          "page": "left",
+          "target_offset": [
+            0.097,
+            0,
+            0
+          ],
+          "label": "HD-570 · Seat"
+        },
+        "HD-570__HD_top_1_017": {
+          "accepts": "hd-570",
+          "pose_source": "HD-570__HD_top_1_017",
+          "requires": [
+            "HD-570__HD_top_1_016"
+          ],
+          "page": "left",
+          "target_offset": [
+            0.097,
+            0,
+            0
+          ],
+          "label": "HD-570 · Seat"
+        },
+        "HD-570__HD_top_1_018": {
+          "accepts": "hd-570",
+          "pose_source": "HD-570__HD_top_1_018",
+          "requires": [
+            "HD-570__HD_top_1_017"
+          ],
+          "page": "left",
+          "target_offset": [
+            0.097,
+            0,
+            0
+          ],
+          "label": "HD-570 · Seat"
+        },
+        "H-10025__HD_top_1_010": {
+          "accepts": "h-10025",
+          "pose_source": "H-10025__HD_top_1_010",
+          "requires": [
+            "HD-570__HD_top_1_018"
+          ],
+          "page": "left",
+          "collision_shapes": [],
+          "sweep": "H-10025__HD_top_1_010"
+        },
+        "H-10025__HD_top_1_011": {
+          "accepts": "h-10025",
+          "pose_source": "H-10025__HD_top_1_011",
+          "requires": [
+            "H-10025__HD_top_1_010"
+          ],
+          "page": "left",
+          "collision_shapes": [],
+          "sweep": "H-10025__HD_top_1_010"
+        },
+        "H-10025__HD_top_1_012": {
+          "accepts": "h-10025",
+          "pose_source": "H-10025__HD_top_1_012",
+          "requires": [
+            "H-10025__HD_top_1_011"
+          ],
+          "page": "left",
+          "collision_shapes": [],
+          "sweep": "H-10025__HD_top_1_010"
+        },
+        "H-10025__HD_top_1_013": {
+          "accepts": "h-10025",
+          "pose_source": "H-10025__HD_top_1_013",
+          "requires": [
+            "H-10025__HD_top_1_012"
+          ],
+          "page": "left",
+          "collision_shapes": [],
+          "sweep": "H-10025__HD_top_1_010"
+        },
+        "H-10025__HD_top_1_014": {
+          "accepts": "h-10025",
+          "pose_source": "H-10025__HD_top_1_014",
+          "requires": [
+            "H-10025__HD_top_1_013"
+          ],
+          "page": "left",
+          "collision_shapes": [],
+          "sweep": "H-10025__HD_top_1_010"
+        },
+        "H-10025__HD_top_1_015": {
+          "accepts": "h-10025",
+          "pose_source": "H-10025__HD_top_1_015",
+          "requires": [
+            "H-10025__HD_top_1_014"
+          ],
+          "page": "left",
+          "collision_shapes": [],
+          "sweep": "H-10025__HD_top_1_010"
+        },
+        "H-10025__HD_top_1_016": {
+          "accepts": "h-10025",
+          "pose_source": "H-10025__HD_top_1_016",
+          "requires": [
+            "H-10025__HD_top_1_015"
+          ],
+          "page": "left",
+          "collision_shapes": [],
+          "sweep": "H-10025__HD_top_1_010"
+        },
+        "H-10025__HD_top_1_017": {
+          "accepts": "h-10025",
+          "pose_source": "H-10025__HD_top_1_017",
+          "requires": [
+            "H-10025__HD_top_1_016"
+          ],
+          "page": "left",
+          "collision_shapes": [],
+          "sweep": "H-10025__HD_top_1_010"
+        },
+        "H-10025__HD_top_1_018": {
+          "accepts": "h-10025",
+          "pose_source": "H-10025__HD_top_1_018",
+          "requires": [
+            "H-10025__HD_top_1_017"
+          ],
+          "page": "left",
+          "collision_shapes": [],
+          "sweep": "H-10025__HD_top_1_010"
+        },
+        "L-10020__HD_top_1_009": {
+          "accepts": "l-10020",
+          "pose_source": "L-10020__HD_top_1_009",
+          "requires": [
+            "H-10025__HD_top_1_018"
+          ],
+          "page": "hangl",
+          "label": "L-10020 · M10×20 low screw",
+          "collision_shapes": []
+        },
+        "L-10020__HD_top_1_010": {
+          "accepts": "l-10020",
+          "pose_source": "L-10020__HD_top_1_010",
+          "requires": [
+            "L-10020__HD_top_1_009"
+          ],
+          "page": "hangl",
+          "label": "L-10020 · M10×20 low screw",
+          "collision_shapes": []
+        },
+        "L-10020__HD_top_1_011": {
+          "accepts": "l-10020",
+          "pose_source": "L-10020__HD_top_1_011",
+          "requires": [
+            "L-10020__HD_top_1_010"
+          ],
+          "page": "hangl",
+          "label": "L-10020 · M10×20 low screw",
+          "collision_shapes": []
+        },
+        "L-10020__HD_top_1_012": {
+          "accepts": "l-10020",
+          "pose_source": "L-10020__HD_top_1_012",
+          "requires": [
+            "L-10020__HD_top_1_011"
+          ],
+          "page": "hangl",
+          "label": "L-10020 · M10×20 low screw",
+          "collision_shapes": []
+        },
+        "L-10020__HD_top_1_013": {
+          "accepts": "l-10020",
+          "pose_source": "L-10020__HD_top_1_013",
+          "requires": [
+            "L-10020__HD_top_1_012"
+          ],
+          "page": "hangl",
+          "label": "L-10020 · M10×20 low screw",
+          "collision_shapes": []
+        },
+        "L-10020__HD_top_1_014": {
+          "accepts": "l-10020",
+          "pose_source": "L-10020__HD_top_1_014",
+          "requires": [
+            "L-10020__HD_top_1_013"
+          ],
+          "page": "hangl",
+          "label": "L-10020 · M10×20 low screw",
+          "collision_shapes": []
+        },
+        "L-10020__HD_top_1_015": {
+          "accepts": "l-10020",
+          "pose_source": "L-10020__HD_top_1_015",
+          "requires": [
+            "L-10020__HD_top_1_014"
+          ],
+          "page": "hangl",
+          "label": "L-10020 · M10×20 low screw",
+          "collision_shapes": []
+        },
+        "L-10020__HD_top_1_016": {
+          "accepts": "l-10020",
+          "pose_source": "L-10020__HD_top_1_016",
+          "requires": [
+            "L-10020__HD_top_1_015"
+          ],
+          "page": "hangl",
+          "label": "L-10020 · M10×20 low screw",
           "collision_shapes": []
         }
       },
@@ -18342,6 +19658,2066 @@
               ]
             }
           ]
+        },
+        {
+          "title": "Hoop arms, right",
+          "goal": "Pinch the seats in the right hoop arms.",
+          "slots": [
+            "HD-571__HD_top_1_001",
+            "HD-572__HD_top_1_001",
+            "HD-573__HD_top_1_001",
+            "HD-574__HD_top_1_001",
+            "HD-570__HD_top_1_001",
+            "HD-570__HD_top_1_002",
+            "HD-570__HD_top_1_003",
+            "HD-570__HD_top_1_004",
+            "HD-570__HD_top_1_005",
+            "HD-570__HD_top_1_006",
+            "HD-570__HD_top_1_007",
+            "HD-570__HD_top_1_008",
+            "HD-570__HD_top_1_009",
+            "H-10025__HD_top_1_001",
+            "H-10025__HD_top_1_002",
+            "H-10025__HD_top_1_003",
+            "H-10025__HD_top_1_004",
+            "H-10025__HD_top_1_005",
+            "H-10025__HD_top_1_006",
+            "H-10025__HD_top_1_007",
+            "H-10025__HD_top_1_008",
+            "H-10025__HD_top_1_009"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "HD-571__HD_top_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-572__HD_top_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-573__HD_top_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-574__HD_top_1_001"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-570__HD_top_1_001",
+                "HD-570__HD_top_1_002",
+                "HD-570__HD_top_1_003",
+                "HD-570__HD_top_1_004",
+                "HD-570__HD_top_1_005",
+                "HD-570__HD_top_1_006",
+                "HD-570__HD_top_1_007",
+                "HD-570__HD_top_1_008",
+                "HD-570__HD_top_1_009"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "H-10025__HD_top_1_001",
+                "H-10025__HD_top_1_002",
+                "H-10025__HD_top_1_003",
+                "H-10025__HD_top_1_004",
+                "H-10025__HD_top_1_005",
+                "H-10025__HD_top_1_006",
+                "H-10025__HD_top_1_007",
+                "H-10025__HD_top_1_008",
+                "H-10025__HD_top_1_009"
+              ]
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Hoop arms, right",
+              "sources": [
+                "HD-571__HD_top_1_001",
+                "HD-572__HD_top_1_001",
+                "HD-573__HD_top_1_001",
+                "HD-574__HD_top_1_001",
+                "HD-570__HD_top_1_001",
+                "HD-570__HD_top_1_002",
+                "HD-570__HD_top_1_003",
+                "HD-570__HD_top_1_004",
+                "HD-570__HD_top_1_005",
+                "HD-570__HD_top_1_006",
+                "HD-570__HD_top_1_007",
+                "HD-570__HD_top_1_008",
+                "HD-570__HD_top_1_009",
+                "H-10025__HD_top_1_001",
+                "H-10025__HD_top_1_002",
+                "H-10025__HD_top_1_003",
+                "H-10025__HD_top_1_004",
+                "H-10025__HD_top_1_005",
+                "H-10025__HD_top_1_006",
+                "H-10025__HD_top_1_007",
+                "H-10025__HD_top_1_008",
+                "H-10025__HD_top_1_009"
+              ],
+              "context": [
+                "HD-501__HD_frame_1_001",
+                "HD-502__HD_frame_1_001",
+                "H-10040__HD_frame_1_001",
+                "H-10040__HD_frame_1_002",
+                "H-10040__HD_frame_1_003",
+                "H-10040__HD_frame_1_004",
+                "H-10040__HD_frame_1_005",
+                "H-10040__HD_frame_1_006",
+                "H-10040__HD_frame_1_007",
+                "HD-503__HD_frame_1_001",
+                "HD-504-R__HD_frame_1_001",
+                "HD-504-L__HD_frame_1_001",
+                "HD-505-R__HD_frame_1_001",
+                "HD-505-L__HD_frame_1_001",
+                "L-08020__HD_frame_1_001",
+                "L-08020__HD_frame_1_002",
+                "L-08020__HD_frame_1_003",
+                "L-08020__HD_frame_1_004",
+                "HD-506-R__HD_frame_1_001",
+                "HD-506-L__HD_frame_1_001",
+                "H-10030__HD_frame_1_001",
+                "H-10030__HD_frame_1_002",
+                "H-10030__HD_frame_1_003",
+                "H-10030__HD_frame_1_004",
+                "HD-507__HD_frame_1_001",
+                "HD-507__HD_frame_1_002",
+                "HD-508__HD_frame_1_001",
+                "HD-508__HD_frame_1_002",
+                "H-10100__HD_frame_1_001",
+                "H-10100__HD_frame_1_002",
+                "H-10100__HD_frame_1_003",
+                "H-10100__HD_frame_1_004",
+                "HD-509-R__HD_frame_1_001",
+                "HD-509-L__HD_frame_1_001",
+                "HD-511-R__HD_frame_1_001",
+                "HD-511-L__HD_frame_1_001",
+                "HD-510-R__HD_frame_1_001",
+                "HD-510-L__HD_frame_1_001",
+                "HD-512__HD_frame_1_001",
+                "HD-512__HD_frame_1_002",
+                "HD-513__HD_frame_1_001",
+                "HD-513__HD_frame_1_002",
+                "D-12030__HD_frame_1_001",
+                "D-12030__HD_frame_1_002",
+                "D-12030__HD_frame_1_003",
+                "D-12030__HD_frame_1_004",
+                "HD-514__HD_frame_1_001",
+                "HD-514__HD_frame_1_002",
+                "HD-515-R__HD_frame_1_001",
+                "HD-515-L__HD_frame_1_001",
+                "HD-516-R__HD_frame_1_001",
+                "HD-516-L__HD_frame_1_001",
+                "L-08020__HD_frame_1_005",
+                "L-08020__HD_frame_1_006",
+                "L-08020__HD_frame_1_007",
+                "L-08020__HD_frame_1_008",
+                "L-08020__HD_frame_1_009",
+                "L-08020__HD_frame_1_010",
+                "L-08020__HD_frame_1_011",
+                "L-08020__HD_frame_1_012",
+                "C-12030__HD_frame_1_001",
+                "C-12030__HD_frame_1_002",
+                "C-12030__HD_frame_1_003",
+                "C-12030__HD_frame_1_004",
+                "C-12030__HD_frame_1_005",
+                "C-12030__HD_frame_1_006",
+                "C-12030__HD_frame_1_007",
+                "C-12030__HD_frame_1_008",
+                "HD-517-R__HD_frame_1_001",
+                "HD-517-L__HD_frame_1_001",
+                "HD-513__HD_frame_1_003",
+                "HD-513__HD_frame_1_004",
+                "H-10040__HD_frame_1_008",
+                "H-10040__HD_frame_1_009",
+                "H-10040__HD_frame_1_010",
+                "H-10040__HD_frame_1_011",
+                "HD-518__HD_frame_1_001",
+                "HD-518__HD_frame_1_002",
+                "H-08020__HD_frame_1_001",
+                "H-08020__HD_frame_1_002",
+                "H-08020__HD_frame_1_003",
+                "H-08020__HD_frame_1_004",
+                "H-08020__HD_frame_1_005",
+                "H-08020__HD_frame_1_006",
+                "H-08020__HD_frame_1_007",
+                "H-08020__HD_frame_1_008",
+                "HD-519__HD_frame_1_001",
+                "HD-519__HD_frame_1_002",
+                "N-24019__HD_frame_1_001",
+                "N-24019__HD_frame_1_002",
+                "HD-520__HD_frame_1_001",
+                "HD-520__HD_frame_1_002",
+                "HD-521__HD_frame_1_001",
+                "HD-521__HD_frame_1_002",
+                "HD-522__HD_frame_1_001",
+                "HD-522__HD_frame_1_002",
+                "HD-522__HD_frame_1_003",
+                "HD-522__HD_frame_1_004",
+                "R-16__HD_frame_1_001",
+                "R-16__HD_frame_1_002",
+                "R-16__HD_frame_1_003",
+                "R-16__HD_frame_1_004",
+                "C-12040__HD_frame_1_001",
+                "C-12040__HD_frame_1_002",
+                "C-12040__HD_frame_1_003",
+                "C-12040__HD_frame_1_004",
+                "C-12040__HD_frame_1_005",
+                "C-12040__HD_frame_1_006",
+                "C-12040__HD_frame_1_007",
+                "C-12040__HD_frame_1_008",
+                "C-12040__HD_frame_1_009",
+                "C-12040__HD_frame_1_010",
+                "C-12040__HD_frame_1_011",
+                "C-12040__HD_frame_1_012",
+                "C-12040__HD_frame_1_013",
+                "C-12040__HD_frame_1_014",
+                "C-12040__HD_frame_1_015",
+                "C-12040__HD_frame_1_016",
+                "HD-523__HD_frame_1_001",
+                "HD-523__HD_frame_1_002",
+                "H-10030__HD_frame_1_005",
+                "H-10030__HD_frame_1_006",
+                "H-10030__HD_frame_1_007",
+                "H-10030__HD_frame_1_008",
+                "HD-524__HD_frame_1_001",
+                "HD-524__HD_frame_1_002",
+                "L-08020__HD_frame_1_013",
+                "L-08020__HD_frame_1_014",
+                "L-08020__HD_frame_1_015",
+                "L-08020__HD_frame_1_016",
+                "L-08020__HD_frame_1_017",
+                "L-08020__HD_frame_1_018",
+                "L-08020__HD_frame_1_019",
+                "L-08020__HD_frame_1_020",
+                "HD-755__HD_wiring_1_001",
+                "HD-758__HD_wiring_1_001",
+                "HD-758__HD_wiring_1_002",
+                "HD-758__HD_wiring_1_003",
+                "HD-758__HD_wiring_1_004",
+                "HD-756__HD_wiring_1_001",
+                "HD-757__HD_wiring_1_001",
+                "HD-757__HD_wiring_1_002",
+                "HD-757__HD_wiring_1_003",
+                "HD-757__HD_wiring_1_004",
+                "HD-759__HD_wiring_1_001",
+                "HD-760__HD_wiring_1_001",
+                "HD-760__HD_wiring_1_002",
+                "HD-760__HD_wiring_1_003",
+                "HD-760__HD_wiring_1_004",
+                "HD-760__HD_wiring_1_005",
+                "HD-760__HD_wiring_1_006",
+                "HD-770__HD_wiring_1_001",
+                "H-06016__HD_wiring_1_001",
+                "H-06016__HD_wiring_1_002",
+                "HD-775__HD_wiring_1_001",
+                "HD-773__HD_wiring_1_001",
+                "HD-773__HD_wiring_1_002",
+                "HD-771__HD_wiring_1_001",
+                "HD-772__HD_wiring_1_001",
+                "HD-772__HD_wiring_1_002",
+                "HD-774__HD_wiring_1_001",
+                "HD-743__HD_wiring_1_001",
+                "HD-744__HD_wiring_1_001",
+                "HD-744__HD_wiring_1_002",
+                "HD-744__HD_wiring_1_003",
+                "HD-744__HD_wiring_1_004",
+                "HD-744__HD_wiring_1_005",
+                "R-75__HD_wiring_1_001",
+                "HD-776__HD_wiring_1_001",
+                "HD-777__HD_wiring_1_001",
+                "HD-761__HD_wiring_1_001",
+                "HD-761__HD_wiring_1_002",
+                "HD-762__HD_wiring_1_001",
+                "HD-763__HD_wiring_1_001",
+                "HD-763__HD_wiring_1_002",
+                "HD-764__HD_wiring_1_001",
+                "HD-765__HD_wiring_1_001",
+                "HD-765__HD_wiring_1_002",
+                "HD-765__HD_wiring_1_003",
+                "HD-767__HD_wiring_1_001",
+                "HD-768__HD_wiring_1_001",
+                "HD-766__HD_wiring_1_001",
+                "HD-769__HD_wiring_1_001",
+                "H-06016__HD_wiring_1_003",
+                "H-06016__HD_wiring_1_004",
+                "HD-785__HD_wiring_1_001",
+                "HD-788__HD_wiring_1_001",
+                "HD-788__HD_wiring_1_002",
+                "HD-786__HD_wiring_1_001",
+                "HD-787__HD_wiring_1_001",
+                "HD-787__HD_wiring_1_002",
+                "HD-787__HD_wiring_1_003",
+                "HD-787__HD_wiring_1_004",
+                "HD-787__HD_wiring_1_005",
+                "HD-787__HD_wiring_1_006",
+                "HD-796__HD_wiring_1_001",
+                "HD-789__HD_wiring_1_001",
+                "HD-790__HD_wiring_1_001",
+                "HD-791__HD_wiring_1_001",
+                "HD-791__HD_wiring_1_002",
+                "HD-791__HD_wiring_1_003",
+                "HD-791__HD_wiring_1_004",
+                "HD-791__HD_wiring_1_005",
+                "HD-791__HD_wiring_1_006",
+                "HD-791__HD_wiring_1_007",
+                "HD-791__HD_wiring_1_008",
+                "HD-792__HD_wiring_1_001",
+                "HD-792__HD_wiring_1_002",
+                "HD-792__HD_wiring_1_003",
+                "HD-792__HD_wiring_1_004",
+                "HD-792__HD_wiring_1_005",
+                "HD-793__HD_wiring_1_001",
+                "R-08__HD_wiring_1_001",
+                "HD-794__HD_wiring_1_001",
+                "HD-795__HD_wiring_1_001",
+                "HD-795__HD_wiring_1_002",
+                "HD-795__HD_wiring_1_003",
+                "HD-795__HD_wiring_1_004",
+                "HD-778__HD_wiring_1_001",
+                "HD-778__HD_wiring_1_002",
+                "HD-778__HD_wiring_1_003",
+                "HD-779__HD_wiring_1_001",
+                "HD-781__HD_wiring_1_001",
+                "HD-783__HD_wiring_1_001",
+                "HD-780__HD_wiring_1_001",
+                "HD-782__HD_wiring_1_001",
+                "HD-782__HD_wiring_1_002",
+                "W-08__HD_wiring_1_001",
+                "W-08__HD_wiring_1_002",
+                "W-08__HD_wiring_1_003",
+                "W-08__HD_wiring_1_004",
+                "H-08020__HD_wiring_1_001",
+                "H-08020__HD_wiring_1_002",
+                "H-08020__HD_wiring_1_003",
+                "H-08020__HD_wiring_1_004",
+                "HD-751__HD_wiring_1_001",
+                "L-08016__HD_wiring_1_001",
+                "L-08016__HD_wiring_1_002",
+                "HD-747__HD_wiring_1_001",
+                "HD-733__HD_wiring_1_001",
+                "HD-745__HD_wiring_1_001",
+                "HD-746__HD_wiring_1_001",
+                "HD-742__HD_wiring_1_001",
+                "HD-733__HD_wiring_1_002",
+                "HD-748__HD_wiring_1_001",
+                "HD-744__HD_wiring_1_006",
+                "HD-744__HD_wiring_1_007",
+                "HD-744__HD_wiring_1_008",
+                "HD-744__HD_wiring_1_009",
+                "HD-744__HD_wiring_1_010",
+                "HD-743__HD_wiring_1_002",
+                "HD-735__HD_wiring_1_001",
+                "HD-735__HD_wiring_1_002",
+                "HD-735__HD_wiring_1_003",
+                "HD-735__HD_wiring_1_004",
+                "HD-735__HD_wiring_1_005",
+                "HD-736__HD_wiring_1_001",
+                "R-75__HD_wiring_1_002",
+                "HD-734__HD_wiring_1_001",
+                "HD-734__HD_wiring_1_002",
+                "R-75__HD_wiring_1_003",
+                "HD-734__HD_wiring_1_003",
+                "HD-734__HD_wiring_1_004",
+                "H-10025__HD_wiring_1_001",
+                "H-10025__HD_wiring_1_002",
+                "HD-750__HD_wiring_1_001",
+                "H-06012__HD_wiring_1_001",
+                "HD-750__HD_wiring_1_002",
+                "H-06012__HD_wiring_1_002",
+                "HD-750__HD_wiring_1_003",
+                "H-06012__HD_wiring_1_003",
+                "HD-750__HD_wiring_1_004",
+                "H-06012__HD_wiring_1_004",
+                "HD-750__HD_wiring_1_005",
+                "H-06012__HD_wiring_1_005",
+                "HD-750__HD_wiring_1_006",
+                "H-06012__HD_wiring_1_006",
+                "HD-727-R__HD_bridge_1_001",
+                "HD-727-L__HD_bridge_1_001",
+                "HD-729__HD_bridge_1_001",
+                "HD-729__HD_bridge_1_002",
+                "L-06020__HD_bridge_1_001",
+                "L-06020__HD_bridge_1_002",
+                "L-06020__HD_bridge_1_003",
+                "L-06020__HD_bridge_1_004",
+                "L-06020__HD_bridge_1_005",
+                "L-06020__HD_bridge_1_006",
+                "L-06020__HD_bridge_1_007",
+                "L-06020__HD_bridge_1_008",
+                "L-06020__HD_bridge_1_009",
+                "L-06020__HD_bridge_1_010",
+                "HD-541__HD_latch_1_001",
+                "HD-542__HD_latch_1_001",
+                "HD-543__HD_latch_1_001",
+                "HD-543__HD_latch_1_002",
+                "HD-543__HD_latch_1_003",
+                "HD-543__HD_latch_1_004",
+                "HD-544__HD_latch_1_001",
+                "HD-544__HD_latch_1_002",
+                "HD-545__HD_latch_1_001",
+                "HD-568__HD_latch_1_001",
+                "HD-546__HD_latch_1_001",
+                "HD-546__HD_latch_1_002",
+                "HD-549__HD_latch_1_001",
+                "HD-548__HD_latch_1_001",
+                "HD-569__HD_latch_1_001",
+                "R-10__HD_latch_1_001",
+                "B-008__HD_latch_1_001",
+                "HD-550__HD_latch_1_001",
+                "G-10008__HD_latch_1_001",
+                "HD-561__HD_latch_1_001",
+                "HD-562__HD_latch_1_001",
+                "L-08040__HD_latch_1_001",
+                "L-08040__HD_latch_1_002",
+                "L-08040__HD_latch_1_003",
+                "L-08040__HD_latch_1_004",
+                "L-08040__HD_latch_1_005",
+                "L-08040__HD_latch_1_006",
+                "L-08040__HD_latch_1_007",
+                "L-08040__HD_latch_1_008",
+                "L-08040__HD_latch_1_009",
+                "L-08040__HD_latch_1_010",
+                "L-08040__HD_latch_1_011",
+                "L-08040__HD_latch_1_012",
+                "L-08040__HD_latch_1_013",
+                "L-08040__HD_latch_1_014",
+                "L-08040__HD_latch_1_015",
+                "L-08040__HD_latch_1_016",
+                "HD-551__HD_latch_1_001",
+                "HD-552__HD_latch_1_001",
+                "HD-553__HD_latch_1_001",
+                "HD-554__HD_latch_1_001",
+                "HD-555__HD_latch_1_001",
+                "D-04016__HD_latch_1_001",
+                "HD-556__HD_latch_1_001",
+                "D-04016__HD_latch_1_002",
+                "HD-557__HD_latch_1_001",
+                "HD-558__HD_latch_1_001",
+                "HD-559__HD_latch_1_001",
+                "HD-560__HD_latch_1_001",
+                "L-08045__HD_latch_1_001",
+                "L-06045__HD_latch_1_001",
+                "L-06045__HD_latch_1_002",
+                "L-06045__HD_latch_1_003",
+                "HD-551__HD_latch_1_002",
+                "HD-552__HD_latch_1_002",
+                "HD-553__HD_latch_1_002",
+                "HD-554__HD_latch_1_002",
+                "HD-555__HD_latch_1_002",
+                "D-04016__HD_latch_1_003",
+                "HD-556__HD_latch_1_002",
+                "D-04016__HD_latch_1_004",
+                "HD-557__HD_latch_1_002",
+                "HD-558__HD_latch_1_002",
+                "HD-559__HD_latch_1_002",
+                "HD-560__HD_latch_1_002",
+                "L-08045__HD_latch_1_002",
+                "L-06045__HD_latch_1_004",
+                "L-06045__HD_latch_1_005",
+                "L-06045__HD_latch_1_006",
+                "D-08110__HD_latch_1_001",
+                "D-08110__HD_latch_1_002",
+                "HD-563__HD_latch_1_001",
+                "HD-564__HD_latch_1_001",
+                "HD-565__HD_latch_1_001",
+                "H-04016__HD_latch_1_001",
+                "HD-567__HD_latch_1_001",
+                "HD-566__HD_latch_1_001",
+                "H-04016__HD_latch_1_002",
+                "HD-567__HD_latch_1_002"
+              ],
+              "offsets": {},
+              "direction": [
+                0.45,
+                0.55,
+                -1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Right arms",
+          "goal": "Hang the right arms on the posts and tighten the screws.",
+          "slots": [
+            "L-10020__HD_top_1_001",
+            "L-10020__HD_top_1_002",
+            "L-10020__HD_top_1_003",
+            "L-10020__HD_top_1_004",
+            "L-10020__HD_top_1_005",
+            "L-10020__HD_top_1_006",
+            "L-10020__HD_top_1_007",
+            "L-10020__HD_top_1_008"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "operate",
+              "machine": "head_hoist",
+              "command": "hang_right_0",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "hang_right_0"
+              }
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "L-10020__HD_top_1_001",
+                "L-10020__HD_top_1_002"
+              ]
+            },
+            {
+              "op": "operate",
+              "machine": "head_hoist",
+              "command": "hang_right_1",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "hang_right_1"
+              }
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "L-10020__HD_top_1_003",
+                "L-10020__HD_top_1_004"
+              ]
+            },
+            {
+              "op": "operate",
+              "machine": "head_hoist",
+              "command": "hang_right_2",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "hang_right_2"
+              }
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "L-10020__HD_top_1_005",
+                "L-10020__HD_top_1_006"
+              ]
+            },
+            {
+              "op": "operate",
+              "machine": "head_hoist",
+              "command": "hang_right_3",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "hang_right_3"
+              }
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "L-10020__HD_top_1_007",
+                "L-10020__HD_top_1_008"
+              ]
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Right arms",
+              "sources": [
+                "L-10020__HD_top_1_001",
+                "L-10020__HD_top_1_002",
+                "L-10020__HD_top_1_003",
+                "L-10020__HD_top_1_004",
+                "L-10020__HD_top_1_005",
+                "L-10020__HD_top_1_006",
+                "L-10020__HD_top_1_007",
+                "L-10020__HD_top_1_008"
+              ],
+              "context": [
+                "HD-501__HD_frame_1_001",
+                "HD-502__HD_frame_1_001",
+                "H-10040__HD_frame_1_001",
+                "H-10040__HD_frame_1_002",
+                "H-10040__HD_frame_1_003",
+                "H-10040__HD_frame_1_004",
+                "H-10040__HD_frame_1_005",
+                "H-10040__HD_frame_1_006",
+                "H-10040__HD_frame_1_007",
+                "HD-503__HD_frame_1_001",
+                "HD-504-R__HD_frame_1_001",
+                "HD-504-L__HD_frame_1_001",
+                "HD-505-R__HD_frame_1_001",
+                "HD-505-L__HD_frame_1_001",
+                "L-08020__HD_frame_1_001",
+                "L-08020__HD_frame_1_002",
+                "L-08020__HD_frame_1_003",
+                "L-08020__HD_frame_1_004",
+                "HD-506-R__HD_frame_1_001",
+                "HD-506-L__HD_frame_1_001",
+                "H-10030__HD_frame_1_001",
+                "H-10030__HD_frame_1_002",
+                "H-10030__HD_frame_1_003",
+                "H-10030__HD_frame_1_004",
+                "HD-507__HD_frame_1_001",
+                "HD-507__HD_frame_1_002",
+                "HD-508__HD_frame_1_001",
+                "HD-508__HD_frame_1_002",
+                "H-10100__HD_frame_1_001",
+                "H-10100__HD_frame_1_002",
+                "H-10100__HD_frame_1_003",
+                "H-10100__HD_frame_1_004",
+                "HD-509-R__HD_frame_1_001",
+                "HD-509-L__HD_frame_1_001",
+                "HD-511-R__HD_frame_1_001",
+                "HD-511-L__HD_frame_1_001",
+                "HD-510-R__HD_frame_1_001",
+                "HD-510-L__HD_frame_1_001",
+                "HD-512__HD_frame_1_001",
+                "HD-512__HD_frame_1_002",
+                "HD-513__HD_frame_1_001",
+                "HD-513__HD_frame_1_002",
+                "D-12030__HD_frame_1_001",
+                "D-12030__HD_frame_1_002",
+                "D-12030__HD_frame_1_003",
+                "D-12030__HD_frame_1_004",
+                "HD-514__HD_frame_1_001",
+                "HD-514__HD_frame_1_002",
+                "HD-515-R__HD_frame_1_001",
+                "HD-515-L__HD_frame_1_001",
+                "HD-516-R__HD_frame_1_001",
+                "HD-516-L__HD_frame_1_001",
+                "L-08020__HD_frame_1_005",
+                "L-08020__HD_frame_1_006",
+                "L-08020__HD_frame_1_007",
+                "L-08020__HD_frame_1_008",
+                "L-08020__HD_frame_1_009",
+                "L-08020__HD_frame_1_010",
+                "L-08020__HD_frame_1_011",
+                "L-08020__HD_frame_1_012",
+                "C-12030__HD_frame_1_001",
+                "C-12030__HD_frame_1_002",
+                "C-12030__HD_frame_1_003",
+                "C-12030__HD_frame_1_004",
+                "C-12030__HD_frame_1_005",
+                "C-12030__HD_frame_1_006",
+                "C-12030__HD_frame_1_007",
+                "C-12030__HD_frame_1_008",
+                "HD-517-R__HD_frame_1_001",
+                "HD-517-L__HD_frame_1_001",
+                "HD-513__HD_frame_1_003",
+                "HD-513__HD_frame_1_004",
+                "H-10040__HD_frame_1_008",
+                "H-10040__HD_frame_1_009",
+                "H-10040__HD_frame_1_010",
+                "H-10040__HD_frame_1_011",
+                "HD-518__HD_frame_1_001",
+                "HD-518__HD_frame_1_002",
+                "H-08020__HD_frame_1_001",
+                "H-08020__HD_frame_1_002",
+                "H-08020__HD_frame_1_003",
+                "H-08020__HD_frame_1_004",
+                "H-08020__HD_frame_1_005",
+                "H-08020__HD_frame_1_006",
+                "H-08020__HD_frame_1_007",
+                "H-08020__HD_frame_1_008",
+                "HD-519__HD_frame_1_001",
+                "HD-519__HD_frame_1_002",
+                "N-24019__HD_frame_1_001",
+                "N-24019__HD_frame_1_002",
+                "HD-520__HD_frame_1_001",
+                "HD-520__HD_frame_1_002",
+                "HD-521__HD_frame_1_001",
+                "HD-521__HD_frame_1_002",
+                "HD-522__HD_frame_1_001",
+                "HD-522__HD_frame_1_002",
+                "HD-522__HD_frame_1_003",
+                "HD-522__HD_frame_1_004",
+                "R-16__HD_frame_1_001",
+                "R-16__HD_frame_1_002",
+                "R-16__HD_frame_1_003",
+                "R-16__HD_frame_1_004",
+                "C-12040__HD_frame_1_001",
+                "C-12040__HD_frame_1_002",
+                "C-12040__HD_frame_1_003",
+                "C-12040__HD_frame_1_004",
+                "C-12040__HD_frame_1_005",
+                "C-12040__HD_frame_1_006",
+                "C-12040__HD_frame_1_007",
+                "C-12040__HD_frame_1_008",
+                "C-12040__HD_frame_1_009",
+                "C-12040__HD_frame_1_010",
+                "C-12040__HD_frame_1_011",
+                "C-12040__HD_frame_1_012",
+                "C-12040__HD_frame_1_013",
+                "C-12040__HD_frame_1_014",
+                "C-12040__HD_frame_1_015",
+                "C-12040__HD_frame_1_016",
+                "HD-523__HD_frame_1_001",
+                "HD-523__HD_frame_1_002",
+                "H-10030__HD_frame_1_005",
+                "H-10030__HD_frame_1_006",
+                "H-10030__HD_frame_1_007",
+                "H-10030__HD_frame_1_008",
+                "HD-524__HD_frame_1_001",
+                "HD-524__HD_frame_1_002",
+                "L-08020__HD_frame_1_013",
+                "L-08020__HD_frame_1_014",
+                "L-08020__HD_frame_1_015",
+                "L-08020__HD_frame_1_016",
+                "L-08020__HD_frame_1_017",
+                "L-08020__HD_frame_1_018",
+                "L-08020__HD_frame_1_019",
+                "L-08020__HD_frame_1_020",
+                "HD-755__HD_wiring_1_001",
+                "HD-758__HD_wiring_1_001",
+                "HD-758__HD_wiring_1_002",
+                "HD-758__HD_wiring_1_003",
+                "HD-758__HD_wiring_1_004",
+                "HD-756__HD_wiring_1_001",
+                "HD-757__HD_wiring_1_001",
+                "HD-757__HD_wiring_1_002",
+                "HD-757__HD_wiring_1_003",
+                "HD-757__HD_wiring_1_004",
+                "HD-759__HD_wiring_1_001",
+                "HD-760__HD_wiring_1_001",
+                "HD-760__HD_wiring_1_002",
+                "HD-760__HD_wiring_1_003",
+                "HD-760__HD_wiring_1_004",
+                "HD-760__HD_wiring_1_005",
+                "HD-760__HD_wiring_1_006",
+                "HD-770__HD_wiring_1_001",
+                "H-06016__HD_wiring_1_001",
+                "H-06016__HD_wiring_1_002",
+                "HD-775__HD_wiring_1_001",
+                "HD-773__HD_wiring_1_001",
+                "HD-773__HD_wiring_1_002",
+                "HD-771__HD_wiring_1_001",
+                "HD-772__HD_wiring_1_001",
+                "HD-772__HD_wiring_1_002",
+                "HD-774__HD_wiring_1_001",
+                "HD-743__HD_wiring_1_001",
+                "HD-744__HD_wiring_1_001",
+                "HD-744__HD_wiring_1_002",
+                "HD-744__HD_wiring_1_003",
+                "HD-744__HD_wiring_1_004",
+                "HD-744__HD_wiring_1_005",
+                "R-75__HD_wiring_1_001",
+                "HD-776__HD_wiring_1_001",
+                "HD-777__HD_wiring_1_001",
+                "HD-761__HD_wiring_1_001",
+                "HD-761__HD_wiring_1_002",
+                "HD-762__HD_wiring_1_001",
+                "HD-763__HD_wiring_1_001",
+                "HD-763__HD_wiring_1_002",
+                "HD-764__HD_wiring_1_001",
+                "HD-765__HD_wiring_1_001",
+                "HD-765__HD_wiring_1_002",
+                "HD-765__HD_wiring_1_003",
+                "HD-767__HD_wiring_1_001",
+                "HD-768__HD_wiring_1_001",
+                "HD-766__HD_wiring_1_001",
+                "HD-769__HD_wiring_1_001",
+                "H-06016__HD_wiring_1_003",
+                "H-06016__HD_wiring_1_004",
+                "HD-785__HD_wiring_1_001",
+                "HD-788__HD_wiring_1_001",
+                "HD-788__HD_wiring_1_002",
+                "HD-786__HD_wiring_1_001",
+                "HD-787__HD_wiring_1_001",
+                "HD-787__HD_wiring_1_002",
+                "HD-787__HD_wiring_1_003",
+                "HD-787__HD_wiring_1_004",
+                "HD-787__HD_wiring_1_005",
+                "HD-787__HD_wiring_1_006",
+                "HD-796__HD_wiring_1_001",
+                "HD-789__HD_wiring_1_001",
+                "HD-790__HD_wiring_1_001",
+                "HD-791__HD_wiring_1_001",
+                "HD-791__HD_wiring_1_002",
+                "HD-791__HD_wiring_1_003",
+                "HD-791__HD_wiring_1_004",
+                "HD-791__HD_wiring_1_005",
+                "HD-791__HD_wiring_1_006",
+                "HD-791__HD_wiring_1_007",
+                "HD-791__HD_wiring_1_008",
+                "HD-792__HD_wiring_1_001",
+                "HD-792__HD_wiring_1_002",
+                "HD-792__HD_wiring_1_003",
+                "HD-792__HD_wiring_1_004",
+                "HD-792__HD_wiring_1_005",
+                "HD-793__HD_wiring_1_001",
+                "R-08__HD_wiring_1_001",
+                "HD-794__HD_wiring_1_001",
+                "HD-795__HD_wiring_1_001",
+                "HD-795__HD_wiring_1_002",
+                "HD-795__HD_wiring_1_003",
+                "HD-795__HD_wiring_1_004",
+                "HD-778__HD_wiring_1_001",
+                "HD-778__HD_wiring_1_002",
+                "HD-778__HD_wiring_1_003",
+                "HD-779__HD_wiring_1_001",
+                "HD-781__HD_wiring_1_001",
+                "HD-783__HD_wiring_1_001",
+                "HD-780__HD_wiring_1_001",
+                "HD-782__HD_wiring_1_001",
+                "HD-782__HD_wiring_1_002",
+                "W-08__HD_wiring_1_001",
+                "W-08__HD_wiring_1_002",
+                "W-08__HD_wiring_1_003",
+                "W-08__HD_wiring_1_004",
+                "H-08020__HD_wiring_1_001",
+                "H-08020__HD_wiring_1_002",
+                "H-08020__HD_wiring_1_003",
+                "H-08020__HD_wiring_1_004",
+                "HD-751__HD_wiring_1_001",
+                "L-08016__HD_wiring_1_001",
+                "L-08016__HD_wiring_1_002",
+                "HD-747__HD_wiring_1_001",
+                "HD-733__HD_wiring_1_001",
+                "HD-745__HD_wiring_1_001",
+                "HD-746__HD_wiring_1_001",
+                "HD-742__HD_wiring_1_001",
+                "HD-733__HD_wiring_1_002",
+                "HD-748__HD_wiring_1_001",
+                "HD-744__HD_wiring_1_006",
+                "HD-744__HD_wiring_1_007",
+                "HD-744__HD_wiring_1_008",
+                "HD-744__HD_wiring_1_009",
+                "HD-744__HD_wiring_1_010",
+                "HD-743__HD_wiring_1_002",
+                "HD-735__HD_wiring_1_001",
+                "HD-735__HD_wiring_1_002",
+                "HD-735__HD_wiring_1_003",
+                "HD-735__HD_wiring_1_004",
+                "HD-735__HD_wiring_1_005",
+                "HD-736__HD_wiring_1_001",
+                "R-75__HD_wiring_1_002",
+                "HD-734__HD_wiring_1_001",
+                "HD-734__HD_wiring_1_002",
+                "R-75__HD_wiring_1_003",
+                "HD-734__HD_wiring_1_003",
+                "HD-734__HD_wiring_1_004",
+                "H-10025__HD_wiring_1_001",
+                "H-10025__HD_wiring_1_002",
+                "HD-750__HD_wiring_1_001",
+                "H-06012__HD_wiring_1_001",
+                "HD-750__HD_wiring_1_002",
+                "H-06012__HD_wiring_1_002",
+                "HD-750__HD_wiring_1_003",
+                "H-06012__HD_wiring_1_003",
+                "HD-750__HD_wiring_1_004",
+                "H-06012__HD_wiring_1_004",
+                "HD-750__HD_wiring_1_005",
+                "H-06012__HD_wiring_1_005",
+                "HD-750__HD_wiring_1_006",
+                "H-06012__HD_wiring_1_006",
+                "HD-727-R__HD_bridge_1_001",
+                "HD-727-L__HD_bridge_1_001",
+                "HD-729__HD_bridge_1_001",
+                "HD-729__HD_bridge_1_002",
+                "L-06020__HD_bridge_1_001",
+                "L-06020__HD_bridge_1_002",
+                "L-06020__HD_bridge_1_003",
+                "L-06020__HD_bridge_1_004",
+                "L-06020__HD_bridge_1_005",
+                "L-06020__HD_bridge_1_006",
+                "L-06020__HD_bridge_1_007",
+                "L-06020__HD_bridge_1_008",
+                "L-06020__HD_bridge_1_009",
+                "L-06020__HD_bridge_1_010",
+                "HD-541__HD_latch_1_001",
+                "HD-542__HD_latch_1_001",
+                "HD-543__HD_latch_1_001",
+                "HD-543__HD_latch_1_002",
+                "HD-543__HD_latch_1_003",
+                "HD-543__HD_latch_1_004",
+                "HD-544__HD_latch_1_001",
+                "HD-544__HD_latch_1_002",
+                "HD-545__HD_latch_1_001",
+                "HD-568__HD_latch_1_001",
+                "HD-546__HD_latch_1_001",
+                "HD-546__HD_latch_1_002",
+                "HD-549__HD_latch_1_001",
+                "HD-548__HD_latch_1_001",
+                "HD-569__HD_latch_1_001",
+                "R-10__HD_latch_1_001",
+                "B-008__HD_latch_1_001",
+                "HD-550__HD_latch_1_001",
+                "G-10008__HD_latch_1_001",
+                "HD-561__HD_latch_1_001",
+                "HD-562__HD_latch_1_001",
+                "L-08040__HD_latch_1_001",
+                "L-08040__HD_latch_1_002",
+                "L-08040__HD_latch_1_003",
+                "L-08040__HD_latch_1_004",
+                "L-08040__HD_latch_1_005",
+                "L-08040__HD_latch_1_006",
+                "L-08040__HD_latch_1_007",
+                "L-08040__HD_latch_1_008",
+                "L-08040__HD_latch_1_009",
+                "L-08040__HD_latch_1_010",
+                "L-08040__HD_latch_1_011",
+                "L-08040__HD_latch_1_012",
+                "L-08040__HD_latch_1_013",
+                "L-08040__HD_latch_1_014",
+                "L-08040__HD_latch_1_015",
+                "L-08040__HD_latch_1_016",
+                "HD-551__HD_latch_1_001",
+                "HD-552__HD_latch_1_001",
+                "HD-553__HD_latch_1_001",
+                "HD-554__HD_latch_1_001",
+                "HD-555__HD_latch_1_001",
+                "D-04016__HD_latch_1_001",
+                "HD-556__HD_latch_1_001",
+                "D-04016__HD_latch_1_002",
+                "HD-557__HD_latch_1_001",
+                "HD-558__HD_latch_1_001",
+                "HD-559__HD_latch_1_001",
+                "HD-560__HD_latch_1_001",
+                "L-08045__HD_latch_1_001",
+                "L-06045__HD_latch_1_001",
+                "L-06045__HD_latch_1_002",
+                "L-06045__HD_latch_1_003",
+                "HD-551__HD_latch_1_002",
+                "HD-552__HD_latch_1_002",
+                "HD-553__HD_latch_1_002",
+                "HD-554__HD_latch_1_002",
+                "HD-555__HD_latch_1_002",
+                "D-04016__HD_latch_1_003",
+                "HD-556__HD_latch_1_002",
+                "D-04016__HD_latch_1_004",
+                "HD-557__HD_latch_1_002",
+                "HD-558__HD_latch_1_002",
+                "HD-559__HD_latch_1_002",
+                "HD-560__HD_latch_1_002",
+                "L-08045__HD_latch_1_002",
+                "L-06045__HD_latch_1_004",
+                "L-06045__HD_latch_1_005",
+                "L-06045__HD_latch_1_006",
+                "D-08110__HD_latch_1_001",
+                "D-08110__HD_latch_1_002",
+                "HD-563__HD_latch_1_001",
+                "HD-564__HD_latch_1_001",
+                "HD-565__HD_latch_1_001",
+                "H-04016__HD_latch_1_001",
+                "HD-567__HD_latch_1_001",
+                "HD-566__HD_latch_1_001",
+                "H-04016__HD_latch_1_002",
+                "HD-567__HD_latch_1_002",
+                "HD-571__HD_top_1_001",
+                "HD-572__HD_top_1_001",
+                "HD-573__HD_top_1_001",
+                "HD-574__HD_top_1_001",
+                "HD-570__HD_top_1_001",
+                "HD-570__HD_top_1_002",
+                "HD-570__HD_top_1_003",
+                "HD-570__HD_top_1_004",
+                "HD-570__HD_top_1_005",
+                "HD-570__HD_top_1_006",
+                "HD-570__HD_top_1_007",
+                "HD-570__HD_top_1_008",
+                "HD-570__HD_top_1_009",
+                "H-10025__HD_top_1_001",
+                "H-10025__HD_top_1_002",
+                "H-10025__HD_top_1_003",
+                "H-10025__HD_top_1_004",
+                "H-10025__HD_top_1_005",
+                "H-10025__HD_top_1_006",
+                "H-10025__HD_top_1_007",
+                "H-10025__HD_top_1_008",
+                "H-10025__HD_top_1_009"
+              ],
+              "offsets": {},
+              "direction": [
+                0.45,
+                0.55,
+                -1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Hoop arms, left",
+          "goal": "Pinch the seats in the left hoop arms.",
+          "slots": [
+            "HD-571__HD_top_1_002",
+            "HD-572__HD_top_1_002",
+            "HD-573__HD_top_1_002",
+            "HD-574__HD_top_1_002",
+            "HD-570__HD_top_1_010",
+            "HD-570__HD_top_1_011",
+            "HD-570__HD_top_1_012",
+            "HD-570__HD_top_1_013",
+            "HD-570__HD_top_1_014",
+            "HD-570__HD_top_1_015",
+            "HD-570__HD_top_1_016",
+            "HD-570__HD_top_1_017",
+            "HD-570__HD_top_1_018",
+            "H-10025__HD_top_1_010",
+            "H-10025__HD_top_1_011",
+            "H-10025__HD_top_1_012",
+            "H-10025__HD_top_1_013",
+            "H-10025__HD_top_1_014",
+            "H-10025__HD_top_1_015",
+            "H-10025__HD_top_1_016",
+            "H-10025__HD_top_1_017",
+            "H-10025__HD_top_1_018"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "fit",
+              "slots": [
+                "HD-571__HD_top_1_002"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-572__HD_top_1_002"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-573__HD_top_1_002"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-574__HD_top_1_002"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "HD-570__HD_top_1_010",
+                "HD-570__HD_top_1_011",
+                "HD-570__HD_top_1_012",
+                "HD-570__HD_top_1_013",
+                "HD-570__HD_top_1_014",
+                "HD-570__HD_top_1_015",
+                "HD-570__HD_top_1_016",
+                "HD-570__HD_top_1_017",
+                "HD-570__HD_top_1_018"
+              ]
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "H-10025__HD_top_1_010",
+                "H-10025__HD_top_1_011",
+                "H-10025__HD_top_1_012",
+                "H-10025__HD_top_1_013",
+                "H-10025__HD_top_1_014",
+                "H-10025__HD_top_1_015",
+                "H-10025__HD_top_1_016",
+                "H-10025__HD_top_1_017",
+                "H-10025__HD_top_1_018"
+              ]
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Hoop arms, left",
+              "sources": [
+                "HD-571__HD_top_1_002",
+                "HD-572__HD_top_1_002",
+                "HD-573__HD_top_1_002",
+                "HD-574__HD_top_1_002",
+                "HD-570__HD_top_1_010",
+                "HD-570__HD_top_1_011",
+                "HD-570__HD_top_1_012",
+                "HD-570__HD_top_1_013",
+                "HD-570__HD_top_1_014",
+                "HD-570__HD_top_1_015",
+                "HD-570__HD_top_1_016",
+                "HD-570__HD_top_1_017",
+                "HD-570__HD_top_1_018",
+                "H-10025__HD_top_1_010",
+                "H-10025__HD_top_1_011",
+                "H-10025__HD_top_1_012",
+                "H-10025__HD_top_1_013",
+                "H-10025__HD_top_1_014",
+                "H-10025__HD_top_1_015",
+                "H-10025__HD_top_1_016",
+                "H-10025__HD_top_1_017",
+                "H-10025__HD_top_1_018"
+              ],
+              "context": [
+                "HD-501__HD_frame_1_001",
+                "HD-502__HD_frame_1_001",
+                "H-10040__HD_frame_1_001",
+                "H-10040__HD_frame_1_002",
+                "H-10040__HD_frame_1_003",
+                "H-10040__HD_frame_1_004",
+                "H-10040__HD_frame_1_005",
+                "H-10040__HD_frame_1_006",
+                "H-10040__HD_frame_1_007",
+                "HD-503__HD_frame_1_001",
+                "HD-504-R__HD_frame_1_001",
+                "HD-504-L__HD_frame_1_001",
+                "HD-505-R__HD_frame_1_001",
+                "HD-505-L__HD_frame_1_001",
+                "L-08020__HD_frame_1_001",
+                "L-08020__HD_frame_1_002",
+                "L-08020__HD_frame_1_003",
+                "L-08020__HD_frame_1_004",
+                "HD-506-R__HD_frame_1_001",
+                "HD-506-L__HD_frame_1_001",
+                "H-10030__HD_frame_1_001",
+                "H-10030__HD_frame_1_002",
+                "H-10030__HD_frame_1_003",
+                "H-10030__HD_frame_1_004",
+                "HD-507__HD_frame_1_001",
+                "HD-507__HD_frame_1_002",
+                "HD-508__HD_frame_1_001",
+                "HD-508__HD_frame_1_002",
+                "H-10100__HD_frame_1_001",
+                "H-10100__HD_frame_1_002",
+                "H-10100__HD_frame_1_003",
+                "H-10100__HD_frame_1_004",
+                "HD-509-R__HD_frame_1_001",
+                "HD-509-L__HD_frame_1_001",
+                "HD-511-R__HD_frame_1_001",
+                "HD-511-L__HD_frame_1_001",
+                "HD-510-R__HD_frame_1_001",
+                "HD-510-L__HD_frame_1_001",
+                "HD-512__HD_frame_1_001",
+                "HD-512__HD_frame_1_002",
+                "HD-513__HD_frame_1_001",
+                "HD-513__HD_frame_1_002",
+                "D-12030__HD_frame_1_001",
+                "D-12030__HD_frame_1_002",
+                "D-12030__HD_frame_1_003",
+                "D-12030__HD_frame_1_004",
+                "HD-514__HD_frame_1_001",
+                "HD-514__HD_frame_1_002",
+                "HD-515-R__HD_frame_1_001",
+                "HD-515-L__HD_frame_1_001",
+                "HD-516-R__HD_frame_1_001",
+                "HD-516-L__HD_frame_1_001",
+                "L-08020__HD_frame_1_005",
+                "L-08020__HD_frame_1_006",
+                "L-08020__HD_frame_1_007",
+                "L-08020__HD_frame_1_008",
+                "L-08020__HD_frame_1_009",
+                "L-08020__HD_frame_1_010",
+                "L-08020__HD_frame_1_011",
+                "L-08020__HD_frame_1_012",
+                "C-12030__HD_frame_1_001",
+                "C-12030__HD_frame_1_002",
+                "C-12030__HD_frame_1_003",
+                "C-12030__HD_frame_1_004",
+                "C-12030__HD_frame_1_005",
+                "C-12030__HD_frame_1_006",
+                "C-12030__HD_frame_1_007",
+                "C-12030__HD_frame_1_008",
+                "HD-517-R__HD_frame_1_001",
+                "HD-517-L__HD_frame_1_001",
+                "HD-513__HD_frame_1_003",
+                "HD-513__HD_frame_1_004",
+                "H-10040__HD_frame_1_008",
+                "H-10040__HD_frame_1_009",
+                "H-10040__HD_frame_1_010",
+                "H-10040__HD_frame_1_011",
+                "HD-518__HD_frame_1_001",
+                "HD-518__HD_frame_1_002",
+                "H-08020__HD_frame_1_001",
+                "H-08020__HD_frame_1_002",
+                "H-08020__HD_frame_1_003",
+                "H-08020__HD_frame_1_004",
+                "H-08020__HD_frame_1_005",
+                "H-08020__HD_frame_1_006",
+                "H-08020__HD_frame_1_007",
+                "H-08020__HD_frame_1_008",
+                "HD-519__HD_frame_1_001",
+                "HD-519__HD_frame_1_002",
+                "N-24019__HD_frame_1_001",
+                "N-24019__HD_frame_1_002",
+                "HD-520__HD_frame_1_001",
+                "HD-520__HD_frame_1_002",
+                "HD-521__HD_frame_1_001",
+                "HD-521__HD_frame_1_002",
+                "HD-522__HD_frame_1_001",
+                "HD-522__HD_frame_1_002",
+                "HD-522__HD_frame_1_003",
+                "HD-522__HD_frame_1_004",
+                "R-16__HD_frame_1_001",
+                "R-16__HD_frame_1_002",
+                "R-16__HD_frame_1_003",
+                "R-16__HD_frame_1_004",
+                "C-12040__HD_frame_1_001",
+                "C-12040__HD_frame_1_002",
+                "C-12040__HD_frame_1_003",
+                "C-12040__HD_frame_1_004",
+                "C-12040__HD_frame_1_005",
+                "C-12040__HD_frame_1_006",
+                "C-12040__HD_frame_1_007",
+                "C-12040__HD_frame_1_008",
+                "C-12040__HD_frame_1_009",
+                "C-12040__HD_frame_1_010",
+                "C-12040__HD_frame_1_011",
+                "C-12040__HD_frame_1_012",
+                "C-12040__HD_frame_1_013",
+                "C-12040__HD_frame_1_014",
+                "C-12040__HD_frame_1_015",
+                "C-12040__HD_frame_1_016",
+                "HD-523__HD_frame_1_001",
+                "HD-523__HD_frame_1_002",
+                "H-10030__HD_frame_1_005",
+                "H-10030__HD_frame_1_006",
+                "H-10030__HD_frame_1_007",
+                "H-10030__HD_frame_1_008",
+                "HD-524__HD_frame_1_001",
+                "HD-524__HD_frame_1_002",
+                "L-08020__HD_frame_1_013",
+                "L-08020__HD_frame_1_014",
+                "L-08020__HD_frame_1_015",
+                "L-08020__HD_frame_1_016",
+                "L-08020__HD_frame_1_017",
+                "L-08020__HD_frame_1_018",
+                "L-08020__HD_frame_1_019",
+                "L-08020__HD_frame_1_020",
+                "HD-755__HD_wiring_1_001",
+                "HD-758__HD_wiring_1_001",
+                "HD-758__HD_wiring_1_002",
+                "HD-758__HD_wiring_1_003",
+                "HD-758__HD_wiring_1_004",
+                "HD-756__HD_wiring_1_001",
+                "HD-757__HD_wiring_1_001",
+                "HD-757__HD_wiring_1_002",
+                "HD-757__HD_wiring_1_003",
+                "HD-757__HD_wiring_1_004",
+                "HD-759__HD_wiring_1_001",
+                "HD-760__HD_wiring_1_001",
+                "HD-760__HD_wiring_1_002",
+                "HD-760__HD_wiring_1_003",
+                "HD-760__HD_wiring_1_004",
+                "HD-760__HD_wiring_1_005",
+                "HD-760__HD_wiring_1_006",
+                "HD-770__HD_wiring_1_001",
+                "H-06016__HD_wiring_1_001",
+                "H-06016__HD_wiring_1_002",
+                "HD-775__HD_wiring_1_001",
+                "HD-773__HD_wiring_1_001",
+                "HD-773__HD_wiring_1_002",
+                "HD-771__HD_wiring_1_001",
+                "HD-772__HD_wiring_1_001",
+                "HD-772__HD_wiring_1_002",
+                "HD-774__HD_wiring_1_001",
+                "HD-743__HD_wiring_1_001",
+                "HD-744__HD_wiring_1_001",
+                "HD-744__HD_wiring_1_002",
+                "HD-744__HD_wiring_1_003",
+                "HD-744__HD_wiring_1_004",
+                "HD-744__HD_wiring_1_005",
+                "R-75__HD_wiring_1_001",
+                "HD-776__HD_wiring_1_001",
+                "HD-777__HD_wiring_1_001",
+                "HD-761__HD_wiring_1_001",
+                "HD-761__HD_wiring_1_002",
+                "HD-762__HD_wiring_1_001",
+                "HD-763__HD_wiring_1_001",
+                "HD-763__HD_wiring_1_002",
+                "HD-764__HD_wiring_1_001",
+                "HD-765__HD_wiring_1_001",
+                "HD-765__HD_wiring_1_002",
+                "HD-765__HD_wiring_1_003",
+                "HD-767__HD_wiring_1_001",
+                "HD-768__HD_wiring_1_001",
+                "HD-766__HD_wiring_1_001",
+                "HD-769__HD_wiring_1_001",
+                "H-06016__HD_wiring_1_003",
+                "H-06016__HD_wiring_1_004",
+                "HD-785__HD_wiring_1_001",
+                "HD-788__HD_wiring_1_001",
+                "HD-788__HD_wiring_1_002",
+                "HD-786__HD_wiring_1_001",
+                "HD-787__HD_wiring_1_001",
+                "HD-787__HD_wiring_1_002",
+                "HD-787__HD_wiring_1_003",
+                "HD-787__HD_wiring_1_004",
+                "HD-787__HD_wiring_1_005",
+                "HD-787__HD_wiring_1_006",
+                "HD-796__HD_wiring_1_001",
+                "HD-789__HD_wiring_1_001",
+                "HD-790__HD_wiring_1_001",
+                "HD-791__HD_wiring_1_001",
+                "HD-791__HD_wiring_1_002",
+                "HD-791__HD_wiring_1_003",
+                "HD-791__HD_wiring_1_004",
+                "HD-791__HD_wiring_1_005",
+                "HD-791__HD_wiring_1_006",
+                "HD-791__HD_wiring_1_007",
+                "HD-791__HD_wiring_1_008",
+                "HD-792__HD_wiring_1_001",
+                "HD-792__HD_wiring_1_002",
+                "HD-792__HD_wiring_1_003",
+                "HD-792__HD_wiring_1_004",
+                "HD-792__HD_wiring_1_005",
+                "HD-793__HD_wiring_1_001",
+                "R-08__HD_wiring_1_001",
+                "HD-794__HD_wiring_1_001",
+                "HD-795__HD_wiring_1_001",
+                "HD-795__HD_wiring_1_002",
+                "HD-795__HD_wiring_1_003",
+                "HD-795__HD_wiring_1_004",
+                "HD-778__HD_wiring_1_001",
+                "HD-778__HD_wiring_1_002",
+                "HD-778__HD_wiring_1_003",
+                "HD-779__HD_wiring_1_001",
+                "HD-781__HD_wiring_1_001",
+                "HD-783__HD_wiring_1_001",
+                "HD-780__HD_wiring_1_001",
+                "HD-782__HD_wiring_1_001",
+                "HD-782__HD_wiring_1_002",
+                "W-08__HD_wiring_1_001",
+                "W-08__HD_wiring_1_002",
+                "W-08__HD_wiring_1_003",
+                "W-08__HD_wiring_1_004",
+                "H-08020__HD_wiring_1_001",
+                "H-08020__HD_wiring_1_002",
+                "H-08020__HD_wiring_1_003",
+                "H-08020__HD_wiring_1_004",
+                "HD-751__HD_wiring_1_001",
+                "L-08016__HD_wiring_1_001",
+                "L-08016__HD_wiring_1_002",
+                "HD-747__HD_wiring_1_001",
+                "HD-733__HD_wiring_1_001",
+                "HD-745__HD_wiring_1_001",
+                "HD-746__HD_wiring_1_001",
+                "HD-742__HD_wiring_1_001",
+                "HD-733__HD_wiring_1_002",
+                "HD-748__HD_wiring_1_001",
+                "HD-744__HD_wiring_1_006",
+                "HD-744__HD_wiring_1_007",
+                "HD-744__HD_wiring_1_008",
+                "HD-744__HD_wiring_1_009",
+                "HD-744__HD_wiring_1_010",
+                "HD-743__HD_wiring_1_002",
+                "HD-735__HD_wiring_1_001",
+                "HD-735__HD_wiring_1_002",
+                "HD-735__HD_wiring_1_003",
+                "HD-735__HD_wiring_1_004",
+                "HD-735__HD_wiring_1_005",
+                "HD-736__HD_wiring_1_001",
+                "R-75__HD_wiring_1_002",
+                "HD-734__HD_wiring_1_001",
+                "HD-734__HD_wiring_1_002",
+                "R-75__HD_wiring_1_003",
+                "HD-734__HD_wiring_1_003",
+                "HD-734__HD_wiring_1_004",
+                "H-10025__HD_wiring_1_001",
+                "H-10025__HD_wiring_1_002",
+                "HD-750__HD_wiring_1_001",
+                "H-06012__HD_wiring_1_001",
+                "HD-750__HD_wiring_1_002",
+                "H-06012__HD_wiring_1_002",
+                "HD-750__HD_wiring_1_003",
+                "H-06012__HD_wiring_1_003",
+                "HD-750__HD_wiring_1_004",
+                "H-06012__HD_wiring_1_004",
+                "HD-750__HD_wiring_1_005",
+                "H-06012__HD_wiring_1_005",
+                "HD-750__HD_wiring_1_006",
+                "H-06012__HD_wiring_1_006",
+                "HD-727-R__HD_bridge_1_001",
+                "HD-727-L__HD_bridge_1_001",
+                "HD-729__HD_bridge_1_001",
+                "HD-729__HD_bridge_1_002",
+                "L-06020__HD_bridge_1_001",
+                "L-06020__HD_bridge_1_002",
+                "L-06020__HD_bridge_1_003",
+                "L-06020__HD_bridge_1_004",
+                "L-06020__HD_bridge_1_005",
+                "L-06020__HD_bridge_1_006",
+                "L-06020__HD_bridge_1_007",
+                "L-06020__HD_bridge_1_008",
+                "L-06020__HD_bridge_1_009",
+                "L-06020__HD_bridge_1_010",
+                "HD-541__HD_latch_1_001",
+                "HD-542__HD_latch_1_001",
+                "HD-543__HD_latch_1_001",
+                "HD-543__HD_latch_1_002",
+                "HD-543__HD_latch_1_003",
+                "HD-543__HD_latch_1_004",
+                "HD-544__HD_latch_1_001",
+                "HD-544__HD_latch_1_002",
+                "HD-545__HD_latch_1_001",
+                "HD-568__HD_latch_1_001",
+                "HD-546__HD_latch_1_001",
+                "HD-546__HD_latch_1_002",
+                "HD-549__HD_latch_1_001",
+                "HD-548__HD_latch_1_001",
+                "HD-569__HD_latch_1_001",
+                "R-10__HD_latch_1_001",
+                "B-008__HD_latch_1_001",
+                "HD-550__HD_latch_1_001",
+                "G-10008__HD_latch_1_001",
+                "HD-561__HD_latch_1_001",
+                "HD-562__HD_latch_1_001",
+                "L-08040__HD_latch_1_001",
+                "L-08040__HD_latch_1_002",
+                "L-08040__HD_latch_1_003",
+                "L-08040__HD_latch_1_004",
+                "L-08040__HD_latch_1_005",
+                "L-08040__HD_latch_1_006",
+                "L-08040__HD_latch_1_007",
+                "L-08040__HD_latch_1_008",
+                "L-08040__HD_latch_1_009",
+                "L-08040__HD_latch_1_010",
+                "L-08040__HD_latch_1_011",
+                "L-08040__HD_latch_1_012",
+                "L-08040__HD_latch_1_013",
+                "L-08040__HD_latch_1_014",
+                "L-08040__HD_latch_1_015",
+                "L-08040__HD_latch_1_016",
+                "HD-551__HD_latch_1_001",
+                "HD-552__HD_latch_1_001",
+                "HD-553__HD_latch_1_001",
+                "HD-554__HD_latch_1_001",
+                "HD-555__HD_latch_1_001",
+                "D-04016__HD_latch_1_001",
+                "HD-556__HD_latch_1_001",
+                "D-04016__HD_latch_1_002",
+                "HD-557__HD_latch_1_001",
+                "HD-558__HD_latch_1_001",
+                "HD-559__HD_latch_1_001",
+                "HD-560__HD_latch_1_001",
+                "L-08045__HD_latch_1_001",
+                "L-06045__HD_latch_1_001",
+                "L-06045__HD_latch_1_002",
+                "L-06045__HD_latch_1_003",
+                "HD-551__HD_latch_1_002",
+                "HD-552__HD_latch_1_002",
+                "HD-553__HD_latch_1_002",
+                "HD-554__HD_latch_1_002",
+                "HD-555__HD_latch_1_002",
+                "D-04016__HD_latch_1_003",
+                "HD-556__HD_latch_1_002",
+                "D-04016__HD_latch_1_004",
+                "HD-557__HD_latch_1_002",
+                "HD-558__HD_latch_1_002",
+                "HD-559__HD_latch_1_002",
+                "HD-560__HD_latch_1_002",
+                "L-08045__HD_latch_1_002",
+                "L-06045__HD_latch_1_004",
+                "L-06045__HD_latch_1_005",
+                "L-06045__HD_latch_1_006",
+                "D-08110__HD_latch_1_001",
+                "D-08110__HD_latch_1_002",
+                "HD-563__HD_latch_1_001",
+                "HD-564__HD_latch_1_001",
+                "HD-565__HD_latch_1_001",
+                "H-04016__HD_latch_1_001",
+                "HD-567__HD_latch_1_001",
+                "HD-566__HD_latch_1_001",
+                "H-04016__HD_latch_1_002",
+                "HD-567__HD_latch_1_002",
+                "HD-571__HD_top_1_001",
+                "HD-572__HD_top_1_001",
+                "HD-573__HD_top_1_001",
+                "HD-574__HD_top_1_001",
+                "HD-570__HD_top_1_001",
+                "HD-570__HD_top_1_002",
+                "HD-570__HD_top_1_003",
+                "HD-570__HD_top_1_004",
+                "HD-570__HD_top_1_005",
+                "HD-570__HD_top_1_006",
+                "HD-570__HD_top_1_007",
+                "HD-570__HD_top_1_008",
+                "HD-570__HD_top_1_009",
+                "H-10025__HD_top_1_001",
+                "H-10025__HD_top_1_002",
+                "H-10025__HD_top_1_003",
+                "H-10025__HD_top_1_004",
+                "H-10025__HD_top_1_005",
+                "H-10025__HD_top_1_006",
+                "H-10025__HD_top_1_007",
+                "H-10025__HD_top_1_008",
+                "H-10025__HD_top_1_009",
+                "L-10020__HD_top_1_001",
+                "L-10020__HD_top_1_002",
+                "L-10020__HD_top_1_003",
+                "L-10020__HD_top_1_004",
+                "L-10020__HD_top_1_005",
+                "L-10020__HD_top_1_006",
+                "L-10020__HD_top_1_007",
+                "L-10020__HD_top_1_008"
+              ],
+              "offsets": {},
+              "direction": [
+                0.45,
+                0.55,
+                -1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "title": "Left arms",
+          "goal": "Hang the left arms and tighten the screws.",
+          "slots": [
+            "L-10020__HD_top_1_009",
+            "L-10020__HD_top_1_010",
+            "L-10020__HD_top_1_011",
+            "L-10020__HD_top_1_012",
+            "L-10020__HD_top_1_013",
+            "L-10020__HD_top_1_014",
+            "L-10020__HD_top_1_015",
+            "L-10020__HD_top_1_016"
+          ],
+          "view": "components",
+          "objectives": [
+            {
+              "op": "operate",
+              "machine": "head_hoist",
+              "command": "hang_left_0",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "hang_left_0"
+              }
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "L-10020__HD_top_1_009",
+                "L-10020__HD_top_1_010"
+              ]
+            },
+            {
+              "op": "operate",
+              "machine": "head_hoist",
+              "command": "hang_left_1",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "hang_left_1"
+              }
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "L-10020__HD_top_1_011",
+                "L-10020__HD_top_1_012"
+              ]
+            },
+            {
+              "op": "operate",
+              "machine": "head_hoist",
+              "command": "hang_left_2",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "hang_left_2"
+              }
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "L-10020__HD_top_1_013",
+                "L-10020__HD_top_1_014"
+              ]
+            },
+            {
+              "op": "operate",
+              "machine": "head_hoist",
+              "command": "hang_left_3",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "hang_left_3"
+              }
+            },
+            {
+              "op": "fit",
+              "slots": [
+                "L-10020__HD_top_1_015",
+                "L-10020__HD_top_1_016"
+              ]
+            }
+          ],
+          "diagram_views": [
+            {
+              "title": "Left arms",
+              "sources": [
+                "L-10020__HD_top_1_009",
+                "L-10020__HD_top_1_010",
+                "L-10020__HD_top_1_011",
+                "L-10020__HD_top_1_012",
+                "L-10020__HD_top_1_013",
+                "L-10020__HD_top_1_014",
+                "L-10020__HD_top_1_015",
+                "L-10020__HD_top_1_016"
+              ],
+              "context": [
+                "HD-501__HD_frame_1_001",
+                "HD-502__HD_frame_1_001",
+                "H-10040__HD_frame_1_001",
+                "H-10040__HD_frame_1_002",
+                "H-10040__HD_frame_1_003",
+                "H-10040__HD_frame_1_004",
+                "H-10040__HD_frame_1_005",
+                "H-10040__HD_frame_1_006",
+                "H-10040__HD_frame_1_007",
+                "HD-503__HD_frame_1_001",
+                "HD-504-R__HD_frame_1_001",
+                "HD-504-L__HD_frame_1_001",
+                "HD-505-R__HD_frame_1_001",
+                "HD-505-L__HD_frame_1_001",
+                "L-08020__HD_frame_1_001",
+                "L-08020__HD_frame_1_002",
+                "L-08020__HD_frame_1_003",
+                "L-08020__HD_frame_1_004",
+                "HD-506-R__HD_frame_1_001",
+                "HD-506-L__HD_frame_1_001",
+                "H-10030__HD_frame_1_001",
+                "H-10030__HD_frame_1_002",
+                "H-10030__HD_frame_1_003",
+                "H-10030__HD_frame_1_004",
+                "HD-507__HD_frame_1_001",
+                "HD-507__HD_frame_1_002",
+                "HD-508__HD_frame_1_001",
+                "HD-508__HD_frame_1_002",
+                "H-10100__HD_frame_1_001",
+                "H-10100__HD_frame_1_002",
+                "H-10100__HD_frame_1_003",
+                "H-10100__HD_frame_1_004",
+                "HD-509-R__HD_frame_1_001",
+                "HD-509-L__HD_frame_1_001",
+                "HD-511-R__HD_frame_1_001",
+                "HD-511-L__HD_frame_1_001",
+                "HD-510-R__HD_frame_1_001",
+                "HD-510-L__HD_frame_1_001",
+                "HD-512__HD_frame_1_001",
+                "HD-512__HD_frame_1_002",
+                "HD-513__HD_frame_1_001",
+                "HD-513__HD_frame_1_002",
+                "D-12030__HD_frame_1_001",
+                "D-12030__HD_frame_1_002",
+                "D-12030__HD_frame_1_003",
+                "D-12030__HD_frame_1_004",
+                "HD-514__HD_frame_1_001",
+                "HD-514__HD_frame_1_002",
+                "HD-515-R__HD_frame_1_001",
+                "HD-515-L__HD_frame_1_001",
+                "HD-516-R__HD_frame_1_001",
+                "HD-516-L__HD_frame_1_001",
+                "L-08020__HD_frame_1_005",
+                "L-08020__HD_frame_1_006",
+                "L-08020__HD_frame_1_007",
+                "L-08020__HD_frame_1_008",
+                "L-08020__HD_frame_1_009",
+                "L-08020__HD_frame_1_010",
+                "L-08020__HD_frame_1_011",
+                "L-08020__HD_frame_1_012",
+                "C-12030__HD_frame_1_001",
+                "C-12030__HD_frame_1_002",
+                "C-12030__HD_frame_1_003",
+                "C-12030__HD_frame_1_004",
+                "C-12030__HD_frame_1_005",
+                "C-12030__HD_frame_1_006",
+                "C-12030__HD_frame_1_007",
+                "C-12030__HD_frame_1_008",
+                "HD-517-R__HD_frame_1_001",
+                "HD-517-L__HD_frame_1_001",
+                "HD-513__HD_frame_1_003",
+                "HD-513__HD_frame_1_004",
+                "H-10040__HD_frame_1_008",
+                "H-10040__HD_frame_1_009",
+                "H-10040__HD_frame_1_010",
+                "H-10040__HD_frame_1_011",
+                "HD-518__HD_frame_1_001",
+                "HD-518__HD_frame_1_002",
+                "H-08020__HD_frame_1_001",
+                "H-08020__HD_frame_1_002",
+                "H-08020__HD_frame_1_003",
+                "H-08020__HD_frame_1_004",
+                "H-08020__HD_frame_1_005",
+                "H-08020__HD_frame_1_006",
+                "H-08020__HD_frame_1_007",
+                "H-08020__HD_frame_1_008",
+                "HD-519__HD_frame_1_001",
+                "HD-519__HD_frame_1_002",
+                "N-24019__HD_frame_1_001",
+                "N-24019__HD_frame_1_002",
+                "HD-520__HD_frame_1_001",
+                "HD-520__HD_frame_1_002",
+                "HD-521__HD_frame_1_001",
+                "HD-521__HD_frame_1_002",
+                "HD-522__HD_frame_1_001",
+                "HD-522__HD_frame_1_002",
+                "HD-522__HD_frame_1_003",
+                "HD-522__HD_frame_1_004",
+                "R-16__HD_frame_1_001",
+                "R-16__HD_frame_1_002",
+                "R-16__HD_frame_1_003",
+                "R-16__HD_frame_1_004",
+                "C-12040__HD_frame_1_001",
+                "C-12040__HD_frame_1_002",
+                "C-12040__HD_frame_1_003",
+                "C-12040__HD_frame_1_004",
+                "C-12040__HD_frame_1_005",
+                "C-12040__HD_frame_1_006",
+                "C-12040__HD_frame_1_007",
+                "C-12040__HD_frame_1_008",
+                "C-12040__HD_frame_1_009",
+                "C-12040__HD_frame_1_010",
+                "C-12040__HD_frame_1_011",
+                "C-12040__HD_frame_1_012",
+                "C-12040__HD_frame_1_013",
+                "C-12040__HD_frame_1_014",
+                "C-12040__HD_frame_1_015",
+                "C-12040__HD_frame_1_016",
+                "HD-523__HD_frame_1_001",
+                "HD-523__HD_frame_1_002",
+                "H-10030__HD_frame_1_005",
+                "H-10030__HD_frame_1_006",
+                "H-10030__HD_frame_1_007",
+                "H-10030__HD_frame_1_008",
+                "HD-524__HD_frame_1_001",
+                "HD-524__HD_frame_1_002",
+                "L-08020__HD_frame_1_013",
+                "L-08020__HD_frame_1_014",
+                "L-08020__HD_frame_1_015",
+                "L-08020__HD_frame_1_016",
+                "L-08020__HD_frame_1_017",
+                "L-08020__HD_frame_1_018",
+                "L-08020__HD_frame_1_019",
+                "L-08020__HD_frame_1_020",
+                "HD-755__HD_wiring_1_001",
+                "HD-758__HD_wiring_1_001",
+                "HD-758__HD_wiring_1_002",
+                "HD-758__HD_wiring_1_003",
+                "HD-758__HD_wiring_1_004",
+                "HD-756__HD_wiring_1_001",
+                "HD-757__HD_wiring_1_001",
+                "HD-757__HD_wiring_1_002",
+                "HD-757__HD_wiring_1_003",
+                "HD-757__HD_wiring_1_004",
+                "HD-759__HD_wiring_1_001",
+                "HD-760__HD_wiring_1_001",
+                "HD-760__HD_wiring_1_002",
+                "HD-760__HD_wiring_1_003",
+                "HD-760__HD_wiring_1_004",
+                "HD-760__HD_wiring_1_005",
+                "HD-760__HD_wiring_1_006",
+                "HD-770__HD_wiring_1_001",
+                "H-06016__HD_wiring_1_001",
+                "H-06016__HD_wiring_1_002",
+                "HD-775__HD_wiring_1_001",
+                "HD-773__HD_wiring_1_001",
+                "HD-773__HD_wiring_1_002",
+                "HD-771__HD_wiring_1_001",
+                "HD-772__HD_wiring_1_001",
+                "HD-772__HD_wiring_1_002",
+                "HD-774__HD_wiring_1_001",
+                "HD-743__HD_wiring_1_001",
+                "HD-744__HD_wiring_1_001",
+                "HD-744__HD_wiring_1_002",
+                "HD-744__HD_wiring_1_003",
+                "HD-744__HD_wiring_1_004",
+                "HD-744__HD_wiring_1_005",
+                "R-75__HD_wiring_1_001",
+                "HD-776__HD_wiring_1_001",
+                "HD-777__HD_wiring_1_001",
+                "HD-761__HD_wiring_1_001",
+                "HD-761__HD_wiring_1_002",
+                "HD-762__HD_wiring_1_001",
+                "HD-763__HD_wiring_1_001",
+                "HD-763__HD_wiring_1_002",
+                "HD-764__HD_wiring_1_001",
+                "HD-765__HD_wiring_1_001",
+                "HD-765__HD_wiring_1_002",
+                "HD-765__HD_wiring_1_003",
+                "HD-767__HD_wiring_1_001",
+                "HD-768__HD_wiring_1_001",
+                "HD-766__HD_wiring_1_001",
+                "HD-769__HD_wiring_1_001",
+                "H-06016__HD_wiring_1_003",
+                "H-06016__HD_wiring_1_004",
+                "HD-785__HD_wiring_1_001",
+                "HD-788__HD_wiring_1_001",
+                "HD-788__HD_wiring_1_002",
+                "HD-786__HD_wiring_1_001",
+                "HD-787__HD_wiring_1_001",
+                "HD-787__HD_wiring_1_002",
+                "HD-787__HD_wiring_1_003",
+                "HD-787__HD_wiring_1_004",
+                "HD-787__HD_wiring_1_005",
+                "HD-787__HD_wiring_1_006",
+                "HD-796__HD_wiring_1_001",
+                "HD-789__HD_wiring_1_001",
+                "HD-790__HD_wiring_1_001",
+                "HD-791__HD_wiring_1_001",
+                "HD-791__HD_wiring_1_002",
+                "HD-791__HD_wiring_1_003",
+                "HD-791__HD_wiring_1_004",
+                "HD-791__HD_wiring_1_005",
+                "HD-791__HD_wiring_1_006",
+                "HD-791__HD_wiring_1_007",
+                "HD-791__HD_wiring_1_008",
+                "HD-792__HD_wiring_1_001",
+                "HD-792__HD_wiring_1_002",
+                "HD-792__HD_wiring_1_003",
+                "HD-792__HD_wiring_1_004",
+                "HD-792__HD_wiring_1_005",
+                "HD-793__HD_wiring_1_001",
+                "R-08__HD_wiring_1_001",
+                "HD-794__HD_wiring_1_001",
+                "HD-795__HD_wiring_1_001",
+                "HD-795__HD_wiring_1_002",
+                "HD-795__HD_wiring_1_003",
+                "HD-795__HD_wiring_1_004",
+                "HD-778__HD_wiring_1_001",
+                "HD-778__HD_wiring_1_002",
+                "HD-778__HD_wiring_1_003",
+                "HD-779__HD_wiring_1_001",
+                "HD-781__HD_wiring_1_001",
+                "HD-783__HD_wiring_1_001",
+                "HD-780__HD_wiring_1_001",
+                "HD-782__HD_wiring_1_001",
+                "HD-782__HD_wiring_1_002",
+                "W-08__HD_wiring_1_001",
+                "W-08__HD_wiring_1_002",
+                "W-08__HD_wiring_1_003",
+                "W-08__HD_wiring_1_004",
+                "H-08020__HD_wiring_1_001",
+                "H-08020__HD_wiring_1_002",
+                "H-08020__HD_wiring_1_003",
+                "H-08020__HD_wiring_1_004",
+                "HD-751__HD_wiring_1_001",
+                "L-08016__HD_wiring_1_001",
+                "L-08016__HD_wiring_1_002",
+                "HD-747__HD_wiring_1_001",
+                "HD-733__HD_wiring_1_001",
+                "HD-745__HD_wiring_1_001",
+                "HD-746__HD_wiring_1_001",
+                "HD-742__HD_wiring_1_001",
+                "HD-733__HD_wiring_1_002",
+                "HD-748__HD_wiring_1_001",
+                "HD-744__HD_wiring_1_006",
+                "HD-744__HD_wiring_1_007",
+                "HD-744__HD_wiring_1_008",
+                "HD-744__HD_wiring_1_009",
+                "HD-744__HD_wiring_1_010",
+                "HD-743__HD_wiring_1_002",
+                "HD-735__HD_wiring_1_001",
+                "HD-735__HD_wiring_1_002",
+                "HD-735__HD_wiring_1_003",
+                "HD-735__HD_wiring_1_004",
+                "HD-735__HD_wiring_1_005",
+                "HD-736__HD_wiring_1_001",
+                "R-75__HD_wiring_1_002",
+                "HD-734__HD_wiring_1_001",
+                "HD-734__HD_wiring_1_002",
+                "R-75__HD_wiring_1_003",
+                "HD-734__HD_wiring_1_003",
+                "HD-734__HD_wiring_1_004",
+                "H-10025__HD_wiring_1_001",
+                "H-10025__HD_wiring_1_002",
+                "HD-750__HD_wiring_1_001",
+                "H-06012__HD_wiring_1_001",
+                "HD-750__HD_wiring_1_002",
+                "H-06012__HD_wiring_1_002",
+                "HD-750__HD_wiring_1_003",
+                "H-06012__HD_wiring_1_003",
+                "HD-750__HD_wiring_1_004",
+                "H-06012__HD_wiring_1_004",
+                "HD-750__HD_wiring_1_005",
+                "H-06012__HD_wiring_1_005",
+                "HD-750__HD_wiring_1_006",
+                "H-06012__HD_wiring_1_006",
+                "HD-727-R__HD_bridge_1_001",
+                "HD-727-L__HD_bridge_1_001",
+                "HD-729__HD_bridge_1_001",
+                "HD-729__HD_bridge_1_002",
+                "L-06020__HD_bridge_1_001",
+                "L-06020__HD_bridge_1_002",
+                "L-06020__HD_bridge_1_003",
+                "L-06020__HD_bridge_1_004",
+                "L-06020__HD_bridge_1_005",
+                "L-06020__HD_bridge_1_006",
+                "L-06020__HD_bridge_1_007",
+                "L-06020__HD_bridge_1_008",
+                "L-06020__HD_bridge_1_009",
+                "L-06020__HD_bridge_1_010",
+                "HD-541__HD_latch_1_001",
+                "HD-542__HD_latch_1_001",
+                "HD-543__HD_latch_1_001",
+                "HD-543__HD_latch_1_002",
+                "HD-543__HD_latch_1_003",
+                "HD-543__HD_latch_1_004",
+                "HD-544__HD_latch_1_001",
+                "HD-544__HD_latch_1_002",
+                "HD-545__HD_latch_1_001",
+                "HD-568__HD_latch_1_001",
+                "HD-546__HD_latch_1_001",
+                "HD-546__HD_latch_1_002",
+                "HD-549__HD_latch_1_001",
+                "HD-548__HD_latch_1_001",
+                "HD-569__HD_latch_1_001",
+                "R-10__HD_latch_1_001",
+                "B-008__HD_latch_1_001",
+                "HD-550__HD_latch_1_001",
+                "G-10008__HD_latch_1_001",
+                "HD-561__HD_latch_1_001",
+                "HD-562__HD_latch_1_001",
+                "L-08040__HD_latch_1_001",
+                "L-08040__HD_latch_1_002",
+                "L-08040__HD_latch_1_003",
+                "L-08040__HD_latch_1_004",
+                "L-08040__HD_latch_1_005",
+                "L-08040__HD_latch_1_006",
+                "L-08040__HD_latch_1_007",
+                "L-08040__HD_latch_1_008",
+                "L-08040__HD_latch_1_009",
+                "L-08040__HD_latch_1_010",
+                "L-08040__HD_latch_1_011",
+                "L-08040__HD_latch_1_012",
+                "L-08040__HD_latch_1_013",
+                "L-08040__HD_latch_1_014",
+                "L-08040__HD_latch_1_015",
+                "L-08040__HD_latch_1_016",
+                "HD-551__HD_latch_1_001",
+                "HD-552__HD_latch_1_001",
+                "HD-553__HD_latch_1_001",
+                "HD-554__HD_latch_1_001",
+                "HD-555__HD_latch_1_001",
+                "D-04016__HD_latch_1_001",
+                "HD-556__HD_latch_1_001",
+                "D-04016__HD_latch_1_002",
+                "HD-557__HD_latch_1_001",
+                "HD-558__HD_latch_1_001",
+                "HD-559__HD_latch_1_001",
+                "HD-560__HD_latch_1_001",
+                "L-08045__HD_latch_1_001",
+                "L-06045__HD_latch_1_001",
+                "L-06045__HD_latch_1_002",
+                "L-06045__HD_latch_1_003",
+                "HD-551__HD_latch_1_002",
+                "HD-552__HD_latch_1_002",
+                "HD-553__HD_latch_1_002",
+                "HD-554__HD_latch_1_002",
+                "HD-555__HD_latch_1_002",
+                "D-04016__HD_latch_1_003",
+                "HD-556__HD_latch_1_002",
+                "D-04016__HD_latch_1_004",
+                "HD-557__HD_latch_1_002",
+                "HD-558__HD_latch_1_002",
+                "HD-559__HD_latch_1_002",
+                "HD-560__HD_latch_1_002",
+                "L-08045__HD_latch_1_002",
+                "L-06045__HD_latch_1_004",
+                "L-06045__HD_latch_1_005",
+                "L-06045__HD_latch_1_006",
+                "D-08110__HD_latch_1_001",
+                "D-08110__HD_latch_1_002",
+                "HD-563__HD_latch_1_001",
+                "HD-564__HD_latch_1_001",
+                "HD-565__HD_latch_1_001",
+                "H-04016__HD_latch_1_001",
+                "HD-567__HD_latch_1_001",
+                "HD-566__HD_latch_1_001",
+                "H-04016__HD_latch_1_002",
+                "HD-567__HD_latch_1_002",
+                "HD-571__HD_top_1_001",
+                "HD-572__HD_top_1_001",
+                "HD-573__HD_top_1_001",
+                "HD-574__HD_top_1_001",
+                "HD-570__HD_top_1_001",
+                "HD-570__HD_top_1_002",
+                "HD-570__HD_top_1_003",
+                "HD-570__HD_top_1_004",
+                "HD-570__HD_top_1_005",
+                "HD-570__HD_top_1_006",
+                "HD-570__HD_top_1_007",
+                "HD-570__HD_top_1_008",
+                "HD-570__HD_top_1_009",
+                "H-10025__HD_top_1_001",
+                "H-10025__HD_top_1_002",
+                "H-10025__HD_top_1_003",
+                "H-10025__HD_top_1_004",
+                "H-10025__HD_top_1_005",
+                "H-10025__HD_top_1_006",
+                "H-10025__HD_top_1_007",
+                "H-10025__HD_top_1_008",
+                "H-10025__HD_top_1_009",
+                "L-10020__HD_top_1_001",
+                "L-10020__HD_top_1_002",
+                "L-10020__HD_top_1_003",
+                "L-10020__HD_top_1_004",
+                "L-10020__HD_top_1_005",
+                "L-10020__HD_top_1_006",
+                "L-10020__HD_top_1_007",
+                "L-10020__HD_top_1_008",
+                "HD-571__HD_top_1_002",
+                "HD-572__HD_top_1_002",
+                "HD-573__HD_top_1_002",
+                "HD-574__HD_top_1_002",
+                "HD-570__HD_top_1_010",
+                "HD-570__HD_top_1_011",
+                "HD-570__HD_top_1_012",
+                "HD-570__HD_top_1_013",
+                "HD-570__HD_top_1_014",
+                "HD-570__HD_top_1_015",
+                "HD-570__HD_top_1_016",
+                "HD-570__HD_top_1_017",
+                "HD-570__HD_top_1_018",
+                "H-10025__HD_top_1_010",
+                "H-10025__HD_top_1_011",
+                "H-10025__HD_top_1_012",
+                "H-10025__HD_top_1_013",
+                "H-10025__HD_top_1_014",
+                "H-10025__HD_top_1_015",
+                "H-10025__HD_top_1_016",
+                "H-10025__HD_top_1_017",
+                "H-10025__HD_top_1_018"
+              ],
+              "offsets": {},
+              "direction": [
+                0.45,
+                0.55,
+                -1
+              ],
+              "up": [
+                0,
+                1,
+                0
+              ]
+            }
+          ]
         }
       ]
     },
@@ -20724,9 +24100,9 @@
       "label": "Head frame",
       "location": "support:head_stand",
       "home": [
-        -5.774,
+        -5.728,
         0.75,
-        4.156
+        3.858
       ]
     }
   ]

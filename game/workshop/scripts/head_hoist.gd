@@ -217,6 +217,9 @@ func _moving_pose(sid: String) -> Transform3D:
 				var spin := _stroke("spin")+2*(1-coast)*(1-coast) if made.has("spin") else _stroke("spin")
 				at *= M.fan(groups[sid]=="rotor",spin,_stroke("fan"))
 			if number=="HD-782":seat.basis = Basis(Vector3.UP,PI*.5*_stroke("lock"))*seat.basis
+		"right","left":
+			var index := M.hoop_arm(seat.origin)
+			at = M.hoop(index,signf(seat.origin.x),_stroke("hang_"+side+"_"+str(index)))
 		"jaw","pawl","second":
 			var upper: bool = groups[sid]!="second"
 			at = M.catch_frame(upper,_stroke("slide_upper" if upper else "slide_lower"))
@@ -286,11 +289,16 @@ func controls() -> Array[Dictionary]:
 	var borrowed: bool = stroke.grip=="HD-303"
 	var sid: String = M.LOAN if borrowed else seats[stroke.grip][0]
 	if (cmd.ends_with("_left") or cmd in ["plug_lower","slide_lower"]) and seats[stroke.grip].size()>1:sid = seats[stroke.grip][1]
+	if cmd.begins_with("hang_left_"):sid = seats[stroke.grip][1]
 	var node: MeshInstance3D = loan if borrowed else loose[sid] if not stroke.load.is_empty() else _mesh(sid)
 	if node==null:return []
 	# The tub origin is inside the closed box. Use the front rim,
 	# visible both above the bench and from below during the lift.
 	var point := node.global_position
+	# The rear casting has open webs. Grip its post flange.
+	if stroke.grip in ["HD-573","HD-574"]:
+		var top := .055 if stroke.grip=="HD-573" else .1275
+		point = node.to_global(Vector3(-.0194,-top if cmd.begins_with("hang_left_") else top,-.093))
 	if borrowed:point = node.to_global(Vector3.UP*.073)
 	if cmd=="trip_hook":point = node.to_global(Vector3(.0071,.0255,.010))
 	if cmd in ["press_tab","reset_hook"]:

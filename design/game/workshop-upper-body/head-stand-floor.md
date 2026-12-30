@@ -4,19 +4,19 @@ Updated 30 December 2026. The plan picture shows the original seat. Hall metres,
 
 ![The ground in front of the chest lift](head-stand-floor.jpg)
 
-**The stand's middle is at (−5.774, 4.156), the face to the front aisle.** Aisle 6 with the head's shelves is 5 m away.
+**The stand's middle is at (−5.728, 3.858), the face to the front aisle.** Aisle 6 with the head's shelves is 5 m away.
 
 | Room | Where |
 | --- | --- |
-| Plate | x −6.424 to −5.124, z 3.506–4.806 |
-| Working room | x −7.974 to −3.374, z 1.556–5.156 |
-| Open face | Out to z 2.116, about a metre short of the front aisle |
+| Plate | x −6.378 to −5.078, z 3.208–4.508 |
+| Working room | x −7.928 to −3.328, z 1.258–4.858 |
+| Open face | Out to z 1.818, about 0.6 m short of the front aisle |
 | Mobile platform, once | On the left, x −8.25 to −6.65: 2.21 free to the thigh plate's stand. Avoid the two chest lift stops behind the stand |
 | Above | Nothing: 3.35 high and 0.20 to lift off |
 
 **What stands there by then**
 
-- **Chest lift:** stays, empty, the chest is on the robot. Two fixed ground stops are closer than the power pack. They stand 0.10 m high at x −8.11 to −7.96 and −6.84 to −6.69, z 5.50–5.60. The east stop lies 0.750061 m diagonally from the installed baseplate. The lift needs z 5.3 onwards. The stand's room ends at 5.156.
+- **Chest lift:** stays, empty, the chest is on the robot. Two fixed ground stops are closer than the power pack. They stand 0.10 m high at x −8.11 to −7.96 and −6.84 to −6.69, z 5.50–5.60. The east stop lies over 0.75 m diagonally from the rear hoop arm. The lift needs z 5.3 onwards. The stand's room ends at 4.858.
 - **Thigh plate's stand:** stays, x −9.90 to −8.66, clear of the head's working room. A second one at (−8.0, 3.15), as the old plan had for the right leg, would stand in it: it needs another place.
 - **Chest's trestles and timbers:** never here. They wait at (−12.04, 24.3 and 25.0), and from the neck on they stand at Q, x −7.6 to −3.8, z 18.9 to 20.6 ([plan](plan.md)).
 
@@ -61,3 +61,8 @@ After batch 60 the empty stand, finished frame, wired frame and frame with
 hinges all gave 60 islands and 10 narrow gaps. With the lift idle, walk from
 spawn to x −2.65, back to z 6.12, across to x −7.40 and forward to z 2.4.
 The four legs passed by keyboard in each state.
+
+Page 49 puts the lower rear arm beyond the foot. Its original rectangular
+envelope required a shift of 72 mm east and 392 mm forward from the WS7 seat.
+Use that position through all stages. The actual open ribs leave more room
+for a driver than the envelope. The player start stays at (−7.6, 2.4).
