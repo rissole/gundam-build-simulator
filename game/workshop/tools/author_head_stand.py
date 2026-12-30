@@ -9,13 +9,13 @@ ROOT = Path(__file__).resolve().parents[3]
 OWNER = "head_frame"
 DRIVE = "head_hoist"
 GOALS = {
-    "skull_brow": "Slide the brow onto the arms. Tighten the screws and press on the marker.",
+    "skull_brow": "Slide the brow onto the arms. Fit the screws and press on the marker.",
     "top": "Lower each guard. Fit the low screws, then the flanged bolts.",
     "mid": "Lower each guard. Give each stud a quarter turn.",
-    "low": "Lower each guard and tighten the screws.",
+    "low": "Lower each guard and fit the screws.",
     "front": "Press in the front plate and fit both screws.",
-    "flank": "Hook each side plate over the rings and tighten the screws.",
-    "back": "Lower each back plate and tighten the three screws.",
+    "flank": "Hook each side plate over the rings and fit the screws. Push the driver on the upper side screws.",
+    "back": "Lower each back plate and fit the screws. Push the driver on the corner screws.",
     "rings": "Lower the bowl rings. Slide the upper rings under the ledges.",
     "sills": "Push both side beams in.",
     "ring": "Wind in the ring posts and fit the seats.",

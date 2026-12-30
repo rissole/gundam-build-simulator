@@ -7648,14 +7648,14 @@ New manual goals and control actions
 
 - Hoops — Hang the hoops. Actions — Hang the hoop.
 - Bowl rings — Lower the bowl rings. Slide the upper rings under the ledges. Actions — Lower the bowl ring, Slide the upper ring.
-- Bowl, back — Lower each back plate and tighten the three screws. Actions — Lower the back plate, Drive the corner screw.
-- Bowl, sides — Hook each side plate over the rings and tighten the screws. Actions — Hook the side plate.
+- Bowl, back — Lower each back plate and tighten the three screws. → Lower each back plate and fit the screws. Push the driver on the corner screws. Actions — Lower the back plate, Drive the corner screw.
+- Bowl, sides — Hook each side plate over the rings and tighten the screws. → Hook each side plate over the rings and fit the screws. Push the driver on the upper side screws. Actions — Hook the side plate, Drive the side screw (new).
 - Bowl, front — Press in the front plate and fit both screws. Actions — Press the front plate.
 - Crest stud — Screw the crest stud into the frame. Actions — Wind in the crest stud.
-- Lower guard — Lower each guard and tighten the screws. Actions — Lower the guard.
+- Lower guard — Lower each guard and tighten the screws. → Lower each guard and fit the screws. Actions — Lower the guard.
 - Middle guard — Lower each guard. Give each stud a quarter turn. Actions — Lower the guard, Turn the stud.
 - Upper guard — Lower each guard. Fit the low screws, then the flanged bolts. Actions — Lower the guard.
-- Brow — Slide the brow onto the arms. Tighten the screws and press on the marker. Actions — Slide the brow.
+- Brow — Slide the brow onto the arms. Tighten the screws and press on the marker. → Slide the brow onto the arms. Fit the screws and press on the marker. Actions — Slide the brow.
 
 New part cards and grip names — Brow, Brow marker, Crest stud, Front bowl plate, Front corner plate, Lower bowl ring, Lower guard, Lower guard hoop, M10 flanged bolt, M10×20 low screw, M10×30 low screw, M8×20 low screw, Middle guard, Middle guard hoop, Quarter-turn stud, Rear bowl plate, Rear corner plate, Side bowl plate, Upper bowl ring, Upper guard, Upper guard hoop.
 New stage refusal — Fit the brow.

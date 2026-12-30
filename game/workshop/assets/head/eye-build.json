@@ -7444,6 +7444,18 @@
             0.04
           ]
         },
+        "corner_017": {
+          "label": "Drive the side screw",
+          "grip": "L-08020",
+          "after": "L-08020__HD_bowl_1_017",
+          "axis": [
+            -0.033577,
+            -0.070403,
+            -0.0
+          ],
+          "load": "",
+          "contact": "L-08020__HD_bowl_1_017"
+        },
         "shell_203_l": {
           "label": "Hook the side plate",
           "grip": "HD-203-L",
@@ -7459,6 +7471,18 @@
             1.66,
             0.04
           ]
+        },
+        "corner_018": {
+          "label": "Drive the side screw",
+          "grip": "L-08020",
+          "after": "L-08020__HD_bowl_1_018",
+          "axis": [
+            0.033577,
+            -0.070403,
+            -0.0
+          ],
+          "load": "",
+          "contact": "L-08020__HD_bowl_1_018"
         },
         "shell_204_r": {
           "label": "Hook the side plate",
@@ -17207,12 +17231,13 @@
           "page": "flank",
           "label": "L-08020 · M8×20 low screw",
           "collision_shapes": [],
-          "target": [
-            0.424008,
-            2.110554,
-            0.105058
-          ],
-          "sweep": "L-08020__HD_bowl_1_013"
+          "sweep": "L-08020__HD_bowl_1_013",
+          "stroke": "corner_017",
+          "travel": [
+            0.033577,
+            0.070403,
+            0.0
+          ]
         },
         "HD-203-L__HD_bowl_1_001": {
           "accepts": "hd-203-l",
@@ -17302,12 +17327,13 @@
           "page": "flank",
           "label": "L-08020 · M8×20 low screw",
           "collision_shapes": [],
-          "target": [
-            -0.424008,
-            2.110554,
-            0.104968
-          ],
-          "sweep": "L-08020__HD_bowl_1_014"
+          "sweep": "L-08020__HD_bowl_1_014",
+          "stroke": "corner_018",
+          "travel": [
+            -0.033577,
+            0.070403,
+            0.0
+          ]
         },
         "HD-204-R__HD_bowl_1_001": {
           "accepts": "hd-204-r",
@@ -38545,7 +38571,7 @@
         },
         {
           "title": "Bowl, back",
-          "goal": "Lower each back plate and tighten the three screws.",
+          "goal": "Lower each back plate and fit the screws. Push the driver on the corner screws.",
           "slots": [
             "HD-201-R__HD_bowl_1_001",
             "L-08020__HD_bowl_1_001",
@@ -39302,7 +39328,7 @@
         },
         {
           "title": "Bowl, sides",
-          "goal": "Hook each side plate over the rings and tighten the screws.",
+          "goal": "Hook each side plate over the rings and fit the screws. Push the driver on the upper side screws.",
           "slots": [
             "HD-203-R__HD_bowl_1_001",
             "L-08020__HD_bowl_1_013",
@@ -39347,6 +39373,16 @@
             {
               "op": "operate",
               "machine": "head_hoist",
+              "command": "corner_017",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "corner_017"
+              }
+            },
+            {
+              "op": "operate",
+              "machine": "head_hoist",
               "command": "shell_203_l",
               "completed_by": {
                 "machine": "head_hoist",
@@ -39364,6 +39400,16 @@
                 "L-08020__HD_bowl_1_016",
                 "L-08020__HD_bowl_1_018"
               ]
+            },
+            {
+              "op": "operate",
+              "machine": "head_hoist",
+              "command": "corner_018",
+              "completed_by": {
+                "machine": "head_hoist",
+                "owner": "@self",
+                "turned": "corner_018"
+              }
             },
             {
               "op": "operate",
@@ -41408,7 +41454,7 @@
         },
         {
           "title": "Lower guard",
-          "goal": "Lower each guard and tighten the screws.",
+          "goal": "Lower each guard and fit the screws.",
           "slots": [
             "HD-103-R__HD_guards_1_001",
             "L-10020__HD_guards_1_001",
@@ -43793,7 +43839,7 @@
         },
         {
           "title": "Brow",
-          "goal": "Slide the brow onto the arms. Tighten the screws and press on the marker.",
+          "goal": "Slide the brow onto the arms. Fit the screws and press on the marker.",
           "slots": [
             "HD-221__HD_bowl_1_001",
             "L-10030__HD_bowl_1_001",

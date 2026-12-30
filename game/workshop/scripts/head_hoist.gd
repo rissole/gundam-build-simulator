@@ -466,7 +466,7 @@ func _moving_pose(sid: String) -> Transform3D:
 			var travel := AssemblyRuntime.vec(slot.travel)
 			if slot.has("turns"):
 				seat.basis = Basis(travel.normalized(),TAU*slot.turns*(1-t))*seat.basis
-			if groups[sid]=="flank":
+			if groups[sid]=="flank" and cmd.begins_with("shell_"):
 				# Bring the lip over the ring before dropping it into the seam.
 				travel.x *= 1-smoothstep(0,.45,t)
 				travel.y *= 1-smoothstep(.35,1,t)

@@ -56,7 +56,9 @@ def dress(page, ids, stock, homes, seat, action, slots, commands, objectives):
                 if len(run) >= 3:
                     slots[uid]["sweep"] = run[0]
             objectives.append(dict(op="fit", slots=run))
-            if page == "back" and abs(sources[run[-1]]["position"][0]) > .3:
+            rear = page == "back" and abs(sources[run[-1]]["position"][0]) > .3
+            side = page == "flank" and run[-1].endswith(("017", "018"))
+            if rear or side:
                 # Start the high corner screw on its insertion line where
                 # the player can still see the head over the fold.
                 uid = run[-1]
@@ -64,7 +66,7 @@ def dress(page, ids, stock, homes, seat, action, slots, commands, objectives):
                 del slots[uid]["target"]
                 travel = [round(v*.65, 6) for v in stock["ways"][uid][0]]
                 slots[uid].update(stroke=cmd, travel=travel)
-                action(cmd, "Drive the corner screw", family, [-v for v in travel])
+                action(cmd, "Drive the side screw" if side else "Drive the corner screw", family, [-v for v in travel])
                 commands[cmd]["contact"] = uid
 
     if page == "hoops":
