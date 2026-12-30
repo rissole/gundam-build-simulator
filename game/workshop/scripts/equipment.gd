@@ -56,6 +56,13 @@ func neutral_action(_action: String) -> bool:return false
 func manual_control_actions(objective: Dictionary) -> Array:
 	return [str(objective.get("command",""))]
 
+## What may be done here instead of this objective of `owner`'s page (a finished copy swapped in): it
+## glows too, and the arrow stays with what the page asks for.
+func manual_offers(_objective: Dictionary, _owner: String) -> Array[Dictionary]:return []
+
+## The kinds a click would place now: the picked pocket's and what is in the hands.
+func kinds_in_hand() -> Array:return [game.selected_kind,str(game.model.items.get(game.model.held_item(),{}).get("kind",""))]
+
 ## What the player sets on this machine by hand for an objective no control of it
 ## performs: {"build","station"} (a build and the machine's own station that takes
 ## it), or {}. The guidance then cues the build where it lies, its place on the

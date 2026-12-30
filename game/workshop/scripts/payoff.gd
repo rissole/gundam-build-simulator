@@ -32,7 +32,7 @@ const WIDTH_METRES = [.02,.7]
 const MOST_DRAWS := 340
 ## Chapters whose last step finishes a whole section, and what it is.
 const SECTIONS = {"left_foot_sole":"foot","hip_armour":"pelvis","left_calf":"left_leg","right_leg_build":"right_leg",
-	"chest_base_floor":"chest_base","core":"core","face":"pelvis"}
+	"chest_base_floor":"chest_base","core":"power_core","face":"pelvis"}
 ## What marks a mesh as part of a build: a part, a supplied module's part, or a
 ## merged drawing of several (hardware, an armour shell).
 const PIECE_METAS = ["component_uid","source_uid","assembly_render_proxy","merge_group"]

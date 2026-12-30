@@ -171,18 +171,60 @@
       "you_do": "Build the chest's ribs and spine up from its floor, with the hoist, the crane and the parts trolley."
     },
     {
+      "id": "chest_beam",
+      "title": "Shoulder beam",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Build the shoulder beam on the floor stands, fly it onto the chest and close the frame round it."
+    },
+    {
+      "id": "chest_frame",
+      "title": "Top frame",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Join the ribs over your head: two bands from the floor stands, lifting brackets and the front rail."
+    },
+    {
+      "id": "chest_covers",
+      "title": "Covers and posts",
+      "group": "torso",
+      "modules": ["chest"],
+      "you_do": "Close ribs, rails and spine, and screw in the four posts the chest will hang from."
+    },
+    {
       "id": "core_shell",
       "title": "Power core shell",
       "group": "torso",
       "modules": ["core"],
-      "you_do": "Lay the keel rails, bottom skin and end rims on the heavy module rig."
+      "you_do": "Build the shell on the heavy module rig and bolt in the front contact."
     },
     {
       "id": "core_coils",
       "title": "Power core coils",
       "group": "torso",
       "modules": ["core"],
-      "you_do": "Build the four coils, four leads and the earth cap on the workbenches."
+      "you_do": "Wind and seat four coils, lock the leads and earth cap, then fit the nose cover."
+    },
+    {
+      "id": "core_door",
+      "title": "Power core door",
+      "group": "torso",
+      "modules": ["core"],
+      "you_do": "Build the pressure door, test the eight bolts and hang the door on the ring."
+    },
+    {
+      "id": "core_heart",
+      "title": "Power core heart",
+      "group": "torso",
+      "modules": ["core"],
+      "you_do": "Build and light the heart, push the heart into the coils and lock the door."
+    },
+    {
+      "id": "core_close",
+      "title": "Power core lid",
+      "group": "torso",
+      "modules": ["core"],
+      "you_do": "Bolt on the near panel, press the lid and fit both lifting pads."
     },
     {
       "id": "core",
@@ -241,6 +283,20 @@
       "you_do": "Fit the mounting ring and its guide vanes, then join the fuel and hot-gas pipes."
     },
     {
+      "id": "booster_valve",
+      "title": "Booster main valve",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Build the main valve on the low bed, then fit the valve over the fuel elbow."
+    },
+    {
+      "id": "booster_turnover",
+      "title": "Booster turnover",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Turn the first chamber over by crane, fetch its rings and screw them on."
+    },
+    {
       "id": "booster_chamber_second",
       "title": "Second booster chamber",
       "group": "torso",
@@ -248,11 +304,33 @@
       "you_do": "Swap in a finished second chamber, or build it."
     },
     {
+      "id": "booster_axles",
+      "title": "Booster axles",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Build the first engine's two axles and its fuel plug."
+    },
+    {
+      "id": "booster_frame",
+      "title": "Booster thrust frame",
+      "group": "torso",
+      "modules": ["backpack"],
+      "you_do": "Crane in the joint flange. Fit its two plugs and stand the air way on it."
+    },
+    {
       "id": "backpack",
       "title": "Backpack delivery",
       "group": "torso",
       "modules": ["backpack"],
       "you_do": "Hinge the backpack on, connect services, then close and latch it."
+    },
+    {
+      "id": "arm_mast",
+      "title": "Arm mast",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Try the empty mast’s jaws and hand chain."
     },
     {
       "id": "arm_bone",
@@ -303,6 +381,22 @@
       "you_do": "Build and pin both elbow rams."
     },
     {
+      "id": "arm_lines",
+      "title": "Elbow lines",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Route the lines and power the elbow."
+    },
+    {
+      "id": "arm_shells",
+      "title": "Forearm shells",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Fit the shield, cheeks and gauntlet clamp."
+    },
+    {
       "id": "arm_tray",
       "title": "Valve tray",
       "group": "arms",
@@ -343,6 +437,14 @@
       "you_do": "Build the rams and pin both eyes to the forks."
     },
     {
+      "id": "arm_wrist_power",
+      "title": "Wrist power",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Connect the wrist lines and drive both rams."
+    },
+    {
       "id": "arm_palm",
       "title": "Palm",
       "group": "arms",
@@ -365,14 +467,6 @@
       "standalone": true,
       "modules": [],
       "you_do": "Build the thumb and close the hand with the glove."
-    },
-    {
-      "id": "arm_mast",
-      "title": "Arm mast",
-      "group": "arms",
-      "standalone": true,
-      "modules": [],
-      "you_do": "Try the empty mast’s jaws and hand chain."
     },
     {
       "id": "left_arm",

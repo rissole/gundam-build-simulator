@@ -77,4 +77,16 @@ func lifted_visuals() -> Array:return []
 func sweep_exclusions(_from: Transform3D, _to: Transform3D) -> Array[RID]:return []
 ## Follow a crane refresh.
 func refresh_rig() -> void:pass
+## Its own motion run out, for a supplied crane.
+func settle() -> void:pass
+## What hangs from the empty spreader, as {"shape", "transform"} from the beam, for the platform's sweep.
+func hanging() -> Array[Dictionary]:return []
+## Why the emptied hook may not rise off its load yet.
+func empty_hook_error() -> String:return ""
+## Where a carried load is wanted before its landing (turned over in the air), or null, and whether
+## it can be turned where it is.
+func turning_target() -> Variant:return null
+func turn_ready() -> bool:return false
+## Whether the manual's `row` asks for the crane up off what its trip `task` put down, and still does.
+func wants_raised(_row: Dictionary, _task: String, _id: String) -> bool:return false
 ## request/action_error and capture/validate/apply inherit equipment's safe defaults.

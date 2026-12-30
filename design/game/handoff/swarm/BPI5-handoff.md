@@ -1,6 +1,6 @@
 # BPI5 booster chambers: handoff
 
-Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645d65`. Pages c1 to c6 are done and reviewed; c7 to c13 are built (below).
+Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645d65`. Pages c1 to c6 are done and reviewed; c7 to c15 are built (below).
 
 ## From c7 to the chamber's end
 
@@ -13,12 +13,12 @@ Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645
 | 2 | c11 Crossover pipes | 8 | Two seals rolled onto each pipe on the low bed, pipe pushed in, one screw | Nothing |
 | 3 | c12 Mounting ring | 17 | Elbows and leads in the notches, ring over them, guide vanes driven with the mallet | Nothing |
 | 3 | c13 Fuel and hot gas | 12 | Tap and sensor screwed in, nuts and copper rings loose, pipes pushed in, nuts tightened | Nothing |
-| 4 | c14 Main valve | 10 | Valve over the elbow, staple, disc turned by hand, actuator | Nothing |
-| 4 | c15 Turn it over | 16 | Crane turns the chamber, then brings the wedge pair | Both lifting frames and the turn button on the crane ([WB4](../../workshop-upper-body/WB4.md)), six small pads per flare, the flare's two paint marks |
+| 4 | c14 Main valve | 10 | Valve built on the low bed, its disc swung open by hand; then over the elbow, staple, actuator | Nothing |
+| 4 | c15 Turn it over | 16 | Crane turns the chamber, then brings the wedge pair turned over; sixteen screws from below | The flare's two paint marks aren't used: the frame finds its own way round |
 
 - **Shelves:** every number has its place kept in aisle 8 by WB3's plan. No limit goes up.
 - **Order:** all of chamber 1 first, then chamber 2, which its Swap finishes in one go, as in `chamber.md`. Each slice gets its own stage, so c7 can be played without building c3 to c6, and chamber 2 gets a stage where the Swap shows at once.
-- **Agreed with the coordinator:** "Booster chambers" still starts in the picker and ends on a finished page; the checklist's items get their new stage, step and title in the same commit; the Swap glows on the second chamber when its stage loads. The frames, pads and paint marks for c15 are being modelled. The turn button is ours: the kit's hold button, and say so before slice 4 if the platform's panel has no room.
+- **Agreed with the coordinator:** "Booster chambers" still starts in the picker and ends on a finished page; the checklist's items get their new stage, step and title in the same commit; the Swap glows on the second chamber when its stage loads. The turning frames come with the hook; none is parked on the floor. The second chamber's Swap finishes all of it, c15 included.
 
 ## Injector pages: c7 to c9 of chamber 1, and chamber 2's own stage
 
@@ -52,6 +52,57 @@ Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645
 - A proof (`completed_by`) of a machine that works on builds names `@self`. A build's own id is only good where no other is made from the same definition (`manual_objectives.gd _check_proof`).
 - Pieces that move on the chamber need `render` = `separate` in `chamber.json`, or the drawing batches hold them still.
 - Test: `chamber_pipes_test`; cue case `cue_booster_pipes`.
+
+## Main valve: c14
+
+- Stage "Booster main valve" (`booster_valve`), starts with both pipes on. The milestone is `piped`. The second chamber has 19 steps with c15.
+- **Two pages, not one.** On the chamber the bore is at eye level, so the disc can't be seen there. The valve is a build of its own (`booster_valve_1/2`): body, spindle, disc and two screws on the low bed, on the crossover pipes' places, where the player looks down into the bore. All workbench stands are taken in this stage.
+- **The disc** (`scripts/chamber_valve.gd`): E held and dragged swings it, either way round. It stays where it is let go; within the last twentieth it stands edge-on, and let go there it is open. Saved as `open` and `made`.
+- A valve that hasn't been opened is refused at the elbow: "Open the valve disc". A supplied or swapped valve is open (`finish()`).
+- The staple goes in from the engine's axis, under the actuator, so both are seen from the bed's far long side.
+- Test: `chamber_valve_test`; cue case `cue_booster_valve`.
+
+## Turn it over: c15
+
+- Stage "Booster turnover" (`booster_turnover`), starts with the main valve on. Two pages: "Turn it over" (a crane trip) and "Chamber rings" (the rings level on their stand, a crane trip, sixteen screws). The milestones are `valved` (up to the valve), `ringed` (the rings landed) and `ready`.
+- **Four trips** in `chamber_crane.py turning_tasks()`: `chamber_over_1/2`, `rings_over_1/2`. The chamber lands where it stood, on six guide pads (`chamber_storage.py GUIDES`), on a second support `chamber_bed_over_1/2`.
+- **The frames** (`scripts/chamber_frames.gd`, WM2's models): a crane participant that is rig adapter, receiver and, for the chamber, source. Everything it draws follows from the load's pose, so nothing of it is saved. Empty, it hangs folded and high under the hook (`reel`), opens on the way down, grips once the magnets are on, and the hook waits for it on both ends ("Wait for the frame").
+- **The button** is the kit's `press` on a post on the platform's free corner; its collision goes along with the platform. It turns the load only over a least height (`clear`) and sweeps every step. The crane asks its adapter four new things, all with empty defaults in `guided_receiver.gd`: `hanging`, `empty_hook_error`, `turning_target`, `turn_ready`.
+- **The rings' stand** swings its arm into the frame's gap once the finished rings are caught level (`ring_stand.gd FETCHED`); from the player's left the collar would come down through it.
+- **The screws' holes** are 1.47 m up under the flare. From beside the bed or a pace along it, twelve show standing; the four at the outer end only from a crouch. The holes are all round, so a turn of the chamber wouldn't change that.
+- **"Crouch" and "Stand up"** instead of "Can't see from here" come from swarm/L8 (`targeting.gd crouch_first`), "Stand up" is new here.
+- **The Swap** (`chamber_build.gd _swap`) is offered on the bare flare and on a chamber built up to its valve, not while the crane is down on it. It leaves the chamber on `chamber_bed_over_2`. An offer beside a page's own control glows without the arrow (`manual_offers`, `equipment.gd`).
+- **The arrow from below:** a place hidden from a standing eye and shown to a crouched one has the arrow under it, pointing up (`manual_placement_guidance.gd _from_below`, any page). It never turns round for the prompt: it steps aside, to the prompt's nearer side (`manual_cue_marker.gd _aside`). A look from another spot than where the player stands now doesn't count.
+- **Which way it turns** is shown before the hand starts: `scripts/way_arrows.gd`, arrowheads along points the machine gives, as long as the control goes; near the end the last one stands alone (the hoop's own way in `chamber_frames.gd _show_way`, the disc's in `chamber_valve.gd _way`). On the hoop they stand where a whole arrowhead is on the screen; if none can be, the edge arrow leads there while the button is aimed at (`manual_way`). The jacket draws its own.
+- **Hands full**: jacket, vanes, nuts, valve disc and pull knob refuse with a part in the hands. `manual_placement_guidance.gd _wants_hands` then lights that part's own shelf, for any machine whose `manual_refusal` is `Refusal.HANDS_FULL`.
+- **Raise the crane** is an objective (`chamber_frames` "away", for the chamber itself "clear") after the release, on c2 as well: until it is up the holes refuse, and nothing was lit. The row names its trip, so the teleporter comes back to that hook until it is up (`service_crane.gd still_down`: it asks for an open row "Raise the crane" of that trip; without one, as after the hip, the console serves the next trip at once). Once the trip is over the crane may go on to its next one without the page asking for it again (`manual_objectives.gd evaluate`).
+- **Driving**, nothing points at Operate, whatever a refusal names (`service_crane.gd way_controls`).
+- **Which rings go on which chamber** comes from the builds' own data (`chamber_frames.gd pairs_in`), what a trip puts on a build from the crane's tasks.
+- Tests: `chamber_turnover_test` flies both trips; `chamber_rings_on_test`; `chamber_swap_built_test`; stage saves `booster_over` and `booster_valved` (`tests/kit/stage_recipes.gd`); cue case `cue_booster_turnover`.
+
+## The thrust frame: axles and fuel plug, t1 to t3 of the first engine
+
+- Stage "Booster axles" (`booster_axles`), starts with both chambers finished. Five pages: Stub axle and Axle nut twice, then Fuel plug. Sources: `tools/author_thrust.py`, `thrust_storage.py`, `engine_stands.py`; run `author_thrust.py` after `author_chamber.py`, then `author_workshop_blockout.py`.
+- **The service bed** (`scripts/engine_bed.gd`, WM5's models) carries the axle block as its end piece and comes up out of the floor by itself: once both chambers are finished, or as soon as an axle is anywhere but on its shelf. Nothing of it is saved. It waits while anyone or anything is over it ("Step back"). The floor the player walks on stays whole; only the drawn floor has the two holes (`hangar_dressing.gd _round_holes`).
+- **Places are data:** `tools/engine_stands.py` ORIGIN moves all of it, SHOULDERS has four for both engines, of which 0 and 1 are used.
+- **An axle is a build of its own,** both made as one drawing. It stands on its tongue, so gravity holds each piece as it goes on. BP-203 is carried by hand from the end wall of aisle 8 (52.8 kg, under the parts kit's 60 kg for two hands): nothing may lie out of sight on a sunk machine.
+- **The nut** (`scripts/axle_nut.gd`): five free turns, on which it swings on by itself while held, then one that draws the side plate 6 mm home on the cone. The screws wait for it. Saved: `wound` and `made`.
+- **The fuel plug** (`scripts/fuel_plug.gd`) hangs on stand G of Workbench 4: the spring holds what lies on it up, the seat ring is wound down against it, and E held on the valve opens it.
+- The seals and the spring ring come from `booster-rest.json`; `author_thrust.py NODES` and `SQUEEZED` name the nodes that aren't their number's.
+- Tests: `axle_build_test`, `axle_swap_test`, `fuel_plug_test`, `test_thrust_parts`; cue case `cue_booster_axles`.
+- **The way round** (`scripts/floor_way.gd`, asked by `manual_placement_guidance.gd _walk_round`): within 3.5 m of a place that shows neither from here nor crouched, nor lies straight ahead, the arrow leaves it and leads over the floor to the nearest spot that shows it within reach, with a hand's breadth to spare. For every place, not for work on a stand that a turn brings round. A flood of 24 cells a frame over the floor they stand on; each step is walked through, and once they stand on a spot the arrow goes on to the next. Tests: `floor_way_test`, the axle key in `axle_build_test`.
+- **The block's solid** ends under the axles' tongues (`engine_stands.py`): up to its drawn top it refused every axle ("Wrong side").
+
+## The thrust frame on its cart: t4 of the first engine
+
+- Stage "Booster thrust frame" (`booster_frame`), three pages: Joint flange, Joint plugs, Air way. The frame is one parent, `booster_engine_1`, that starts as its joint flange (BP-201) on the plate rack and stands upside down on the engine cart. Later pages go on this build (`author_thrust.py engine()`).
+- **Pit stands** (`scripts/pit_stand.gd`): lids, plate, and the wait while anyone is over them, for the service bed (`engine_bed.gd`) and the cart (`engine_cart.gd`). The cart comes up when both axles and the plug are finished. Two pins rise into the flange once it lies there. Nothing of a stand's own stands in its way (`fuel_plug_test` waits for the cart straight after the plug).
+- **Crane:** task `flange_1` from `tools/engine_crane.py`; its head is `scripts/engine_head.gd` (bridge, plate head with six chucks). The flight goes up to 10 m, north to the cart's z, then east.
+- **Plate rack** (`scripts/engine_rack.gd`): the rests of a taken plate swing back for the one below. Its foot, posts and rests are solid each by itself, so a plate goes back onto its rests with C held near its place, and is stopped by them further off (`flange_ride_test`). The hand rack comes with t6.
+- **Spring ring** R-80 goes in squeezed (`insertion_node`) and springs open (`engine_cart.gd fitted`). BP-222 lies in the end wall's cabinet, R-80 in drawer 10, the air way and its seal in two new bays of aisle 8 (`thrust_storage.py`).
+- **Where the crane's loads lie:** a parent's `home_rotation_degrees` isn't used by the game. `pit_stand.gd lay()` puts the flange where its trip says, on the rack and on the cart, at the start and after a load.
+- Tests: `flange_ride_test`, `frame_build_test`, `test_thrust_parts`; cue case `cue_booster_frame`; save `booster_flange`.
+- **Next:** t5, the two axles by crane (WM5's axle head turns each from its tongue to lying) and their eight screws.
 
 ## Slice three: pages c5 and c6 of both chambers
 
@@ -106,10 +157,6 @@ Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645
 - The flare's three shelves add 76 right picks of 84 looks to aisle 8. Looked at one by one, all 273 other shelves answer as on main.
 - Flares aren't stock: they are counted as `parents` of `chamber.json` in `robot_content_test`, `core_parts_test`, `parts_hall_test` and `review_rules.py`. Later parents need nothing more.
 - `chamber_haul_test` walks both wide rings from aisle 8. The parts trolley parks across WB3's way at z -0.22, so the walk goes west at z 0.5.
-
-## Next: c12
-
-Page 12 in `design/torso/backpack/parts/chamber.md`. Each new page adds its slots after the crossover pipes'.
 
 ## Dead ends
 

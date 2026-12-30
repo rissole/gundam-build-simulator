@@ -1,7 +1,7 @@
 extends "res://scripts/arm_elbow.gd"
 ## Both benches use the same pinned 90 degree arm. A run has one pickup
 ## and a continuous stroke, with a separate seat and entry vector per part.
-const Rams = preload("res://scripts/arm_rams.gd")
+const Lines = preload("res://scripts/arm_lines.gd")
 const PIVOT = Vector3(21.25,2.86,-1.95)
 var arm: Node
 var boom: MeshInstance3D
@@ -20,8 +20,8 @@ static func oil_valid(state: Dictionary, last: int) -> bool:
 	if not s.held is bool or not s.stroke is float or not is_finite(s.stroke) or s.stroke<0 or s.stroke>=1:return false
 	if (s.step==last and s.held) or (not s.held and s.stroke!=0):return false
 	var prior := state.duplicate()
-	prior.job = {"step":62.0,"stroke":0.0,"held":false,"rams":true,"bend":0.0}
-	return Rams.rams_valid(prior)
+	prior.job = {"step":float(Lines.SHELL_END),"stroke":0.0,"held":false,"lines":true,"shells":true}
+	return Lines.lines_valid(prior)
 
 func capture() -> Dictionary:
 	var data := super.capture()
@@ -32,16 +32,17 @@ func driving() -> bool:return false
 func available(_r: Dictionary) -> bool:return false
 func supported(r: Dictionary) -> bool:return r.index==0
 
+func advance_of(_index: int) -> float:return 1.0
+func degrees() -> float:return 90.0
+
 func supply_arm() -> void:
-	# AL6 joins here with lines, power, shells and the returned heel.
-	arm = Rams.new()
+	arm = Lines.new()
+	arm.shells = true
 	add_child(arm)
 	arm.setup(mast)
-	arm.step = arm.LAST
+	arm.step = Lines.SHELL_END
 	arm.refresh()
-	arm.block.hide()
-	for strap in arm.straps:strap.hide()
-	dock = arm.frame.global_transform
+	dock = arm.arm.frame.global_transform
 
 func setup(owner_mast: Node) -> void:
 	mast = owner_mast

@@ -12,7 +12,7 @@ const PREFIX = {"FA":["foot_1","foot_2"],"PV":["hip_1","hip_2"],"LG":["limbs_tor
 ## What more than one of the foot, the hip, the legs and the power core has fetched,
 ## and the core's other screws.
 const Core = preload("res://scripts/core_parts.gd")
-const SHARED = ["H-06016","H-06020","H-06050","H-08025","H-08030","H-10020","H-10025","H-10030","H-10040","H-10050","H-12030","H-12040","H-12050","H-16060","H-20060","H-24070","H-24100","H-36140","OR-026","PC-D12025","PC-F12025","PC-F8016","PC-H16","PC-H16030","PC-H8020","R-12","R-44","W-10","W-12","W-16","W-20","W-24","W-36"]
+const SHARED = ["H-06016","H-06020","H-06050","H-08025","H-08030","H-08040","H-10020","H-10025","H-10030","H-10040","H-10050","H-12030","H-12040","H-12050","H-16060","H-20060","H-24070","H-24100","H-36140","OR-026","PC-D12025","PC-F12025","PC-F8016","PC-H16","PC-H16030","PC-H8020","R-12","R-44","W-10","W-12","W-16","W-20","W-24","W-36"]
 
 class Fixture extends "res://scripts/workshop.gd":
 	func _ready() -> void:pass
@@ -70,6 +70,8 @@ func setup() -> void:
 	game.world._make_preparation_area()
 	game.leg_content.equipment = {}
 	game.equipment_factory.build(["work_stands"])
+	# A row that holds a lambda keeps the factory, and with it every machine's script, at exit.
+	expect(game.equipment_factory._rows.all(func(row):return row.setup.is_standard()),"every machine's row names its setup")
 	stands = game.equipment.get_equipment("work_stands")
 	stands.set_process(false)
 	game.hud = Prompt.new()
@@ -105,13 +107,30 @@ func setup() -> void:
 	game.started = true
 	game.paused = false
 
+## Keep testing the same pickup rays in the now-empty bays. Check the
+## production identities on their rack first, then stock one extra test piece
+## in each bay. The rack builds keep their own roots throughout.
+func stock_core_test_bays() -> void:
+	for id in ["core_nose","core_quarter_near","core_contact","core_nose_cover","core_door","core_hinge_1","core_rim_block_1","core_grab_block","core_hinge_block","core_latch_1","core_tail_1","core_shaft","core_strut_1","core_lever","core_heart","core_panel_near","core_lid","core_pad_far"]:
+		var assembly: Dictionary = game.model.assemblies[id]
+		var root_id: String = assembly.slots[game.runtime.definition(id).root_slot]
+		var item: Dictionary = game.model.items[root_id].duplicate()
+		expect(item.owner==id and game.model.count_at(item.kind,"bin")==0 and preload("res://scripts/waiting_rack.gd").has(id),id+" begins on the waiting rack with its shelf empty")
+		item.owner = ""
+		item.slot = ""
+		item.instance_id = root_id+"_test"
+		game.model.items[item.instance_id] = item
+		game.model.set_item_location(item.instance_id,"bin")
+	game.model.reindex()
+	game.storage.refresh()
+
 func sections_of(family: String) -> Array:
 	if family in SHARED:return ["fasteners"]
 	if Core.data(Core.FINGER).parts.has(family.to_lower()):return ["legs"]
 	# The chest's own screws, pins and seals stand with it, whatever their number starts with.
 	if column_of(family).get("section","")=="chest":return ["chest"]
 	if Core.data(Core.BAND).parts.has(family.to_lower()):return ["core_works"]
-	if Core.data(Core.PUMP).parts.has(family.to_lower()) or Core.data(Core.CHAMBER).parts.has(family.to_lower()):return ["booster_engines"]
+	if Core.data(Core.PUMP).parts.has(family.to_lower()) or Core.data(Core.CHAMBER).parts.has(family.to_lower()) or Core.data(Core.THRUST).parts.has(family.to_lower()):return ["booster_engines"]
 	# So do the calf engine's, in aisle 1.
 	if Core.data(Core.ENGINE).parts.has(family.to_lower()) and not family.begins_with("LG-"):return ["leg_drives"]
 	if family in ["H-24060","H-24120","S-12050"]:return PREFIX.FA
@@ -236,6 +255,9 @@ func stock() -> void:
 	# The flares are the roots of their builds, on the same bed from the start.
 	for i in [1,2]:expect(game.model.assemblies["booster_chamber_%d"%i].location=="support:chamber_bed_%d"%i and not game.bins.has("bp-157"),"flare %d stands on the low bed"%i)
 	hall_kinds.erase("bp-157")
+	# The first thrust frame's joint flange is the root of its build and too wide for a shelf.
+	expect(game.model.assemblies.booster_engine_1.location=="support:plate_rack_1" and not game.bins.has("bp-201"),"the joint flange leans in the plate rack")
+	hall_kinds.erase("bp-201")
 	expect(bins.size()==hall_kinds.size() and hall_kinds.all(func(k):return bins.has(k)),"All stocked kinds have one physical location: missing "+str(hall_kinds.filter(func(k):return not bins.has(k))))
 	var racked: Array = ["or-110","or-120","h-12025"].filter(func(k):return game.bins.has(k) and game.bins[k].global_position.x<room.annex.x1 and game.bins[k].get_parent().get_parent().name=="OrientationRack")
 	expect(racked.size()==3 and room_kinds.all(func(k):return k in racked or k=="or-100"),"The orientation room's three stocked parts are in its own rack: "+str(racked))
@@ -499,7 +521,7 @@ func hardware_stock() -> void:
 		if stocked==0 or stocked*piece.x*piece.y*piece.z>room or range(3).any(func(i):return sides[i]>clear[i]):tight.append("%s x%d"%[drawer.family,stocked])
 	for screw in ["h-06016","h-08025"]:
 		var total: int = game.model.count_at(screw,"bin")
-		expect(total==(60 if screw=="h-06016" else 61),"%s includes both pumps, screw rings and chambers in the shared drawer: %d"%[screw,total])
+		expect(total==(70 if screw=="h-06016" else 61),"%s includes both pumps, screw rings, chambers and the first thrust frame in the shared drawer: %d"%[screw,total])
 	var kept: Array = hall.fasteners.drawers.map(func(d):return d.family).filter(func(f):return f!=null)
 	kept.sort()
 	expect(kept==SHARED and SHARED.all(func(f):return column_of(f).is_empty()),"The bank is the one home of the shared fasteners: "+str(kept))

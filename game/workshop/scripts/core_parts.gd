@@ -15,7 +15,8 @@ const PUMP = "res://assets/boosters/pump.json"
 const CHAMBER = "res://assets/boosters/chamber.json"
 const EYE = "res://assets/head/head-parts.json"
 const FINGER = "res://assets/arms/finger-parts.json"
-const FILES = [PARTS,CHEST,ENGINE,BAND,PUMP,CHAMBER,EYE,FINGER]
+const THRUST = "res://assets/boosters/thrust.json"
+const FILES = [PARTS,CHEST,ENGINE,BAND,PUMP,CHAMBER,THRUST,EYE,FINGER]
 ## The chest's pieces the game doesn't have yet. Nothing loads it at the start, and it isn't in the
 ## web build: a stage's pieces belong in CHEST (author_chest_parts.py, STOCK).
 const REST = "res://assets/chest/rest/chest-rest.json"
@@ -27,7 +28,8 @@ const RenderGroup = preload("res://scripts/assembly_render_group.gd")
 const Finish = preload("res://scripts/robot_kit_finish.gd")
 ## A build's own source ids for a core-parts.json piece (core-build.json
 ## "sources"): the wound inner layer, whose own id there is a reel's stock item.
-const ALIASES = {"PC-307__wound":"PC-307__001"}
+const ALIASES = {"PC-307__wound":"PC-307__001","PC-307__wound2":"PC-307__002",
+	"PC-307__wound3":"PC-307__003","PC-307__wound4":"PC-307__004"}
 
 static var _data: Dictionary = {}
 static var _models: Dictionary = {}

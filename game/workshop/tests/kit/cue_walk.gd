@@ -135,7 +135,9 @@ func work_page(owner: String, page: int, allowed: Array) -> void:
 		if not moved:break
 	_busy=false
 
-func placed(_owner: String, _sid: String) -> void:pass
+## A supplied piece leaves its machine work undone: what only its screws hold still hangs on the floor hoist.
+func placed(owner: String, sid: String) -> void:
+	if game.model.slot_definition(owner,sid).has("hold"):hang_fitted(game,owner,sid)
 
 ## Whether pieces are still what the page asks for: machine work is looked at once its machine
 ## has come to it (manual_walk.gd _settled()).
@@ -342,7 +344,7 @@ func _arrow(at: Dictionary, state: String, asked: Array) -> void:
 			else:fault(at,state,"with %s in hand the arrow is not on the ghost: %s"%[marks[0].action,marker.pointed])
 		if ride!=null:ride.controls_ui.is_open=false
 	game.desktop_input._held_control=held
-	marker.clear();game.camera.global_transform=was
+	marker.clear();_camera(was)
 
 func _pointed(point: Vector3) -> bool:
 	var marker: Node=game.manual_cue_marker
@@ -367,7 +369,6 @@ func _follow_work(entry: Dictionary) -> bool:
 	var stands: Node=game.equipment.get_equipment("work_stands")
 	var id: String=stands.hold_of(entry.on_build)
 	var hand: Basis=stands.stands[id].hand
-	var away: Dictionary=stands._away
 	var was: Transform3D=game.camera.global_transform
 	var shown:=false
 	var work: Vector3=game.manual_cue_marker.pointed
@@ -375,7 +376,6 @@ func _follow_work(entry: Dictionary) -> bool:
 	eyes.sort_custom(func(a,b):return a.distance_squared_to(was.origin)<b.distance_squared_to(was.origin))
 	for eye in eyes:
 		_eye(eye,work)
-		stands._away={}
 		game.manual_cue_marker.clear();guide.update()
 		var way: Dictionary={}
 		if _leads_to_work(entry):
@@ -392,14 +392,14 @@ func _follow_work(entry: Dictionary) -> bool:
 		for moved in guide.asked_entries():
 			if moved.controller!=entry.controller or moved.action!=entry.action:continue
 			_eye(eye,moved.point)
-			stands._away={}
 			game.manual_cue_marker.clear();guide.update()
 			shown=game.targeting.control_accessible(moved) and _glows(moved.node) and guide.marked==moved.node and _pointed(moved.point)
+			# Two handles do the same: the arrow is on one of them.
+			if shown:break
 		if not way.is_empty():stands.set_pose(id,hand)
 		break
-	stands._away=away
 	stands._ways_age=INF
-	game.camera.global_transform=was
+	_camera(was)
 	return shown
 
 ## Why a lit control refuses a player who has gone to it: some only answer from their own
@@ -429,7 +429,7 @@ func _draws(entry: Dictionary) -> bool:
 			drawn=drawn and guide.marked==entry.node and _pointed(point)
 		else:
 			drawn=_work_marked(entry) and _follow_work(entry)
-	game.camera.global_transform=was
+	_camera(was)
 	return drawn
 
 func _glows(node: Node3D) -> bool:
@@ -510,23 +510,52 @@ func _hold_on_hoist(at: Dictionary, owner: String, sid: String, kind: String, st
 		if place.placements().any(func(goal):return goal.get("sid","")==sid):row(at).place="lit"
 		else:fault(at,state,"with %s on the hook its place %s is not lit: '%s'"%[kind,sid,game.components.placement_error(owner,sid,uid)])
 		_green(at,state,func(target):return target.get("type","")=="component" and target.get("owner","")==owner and target.get("sid","")==sid,game.components.slot_point(owner,sid),kind+" at "+sid)
+		_across(at,owner,sid,uid,state)
 	else:fault(at,state,"the floor hoist has no room beside the place of %s: %s"%[kind,hoist._met])
 	game.model.set_item_location(uid,"bin");hoist.apply(was)
+
+## The same part hanging across: whatever the place asks for then is lit from beside the hoist.
+func _across(at: Dictionary, owner: String, sid: String, uid: String, state: String) -> void:
+	var hoist: Node3D=game.equipment.get_equipment("floor_hoist");var hung: Dictionary=hoist.capture()
+	hung.laid[0].at[3]+=PI/2;hung.turned=wrapf(hung.turned+PI/2,-PI,PI);hoist.apply(hung);hoist._find_place()
+	var eye: Transform3D=game.camera.global_transform
+	for beside in [Vector3(0,1.6,1.1),Vector3(-.85,1.6,-.2),Vector3(.85,1.6,-.2)]:
+		game.camera.global_position=hoist.to_global(beside)
+		var words: String=hoist.away_error(owner,sid)
+		if hoist.next_controls().is_empty():fault(at,state,"with %s hanging across, nothing lights for '%s' from %s: place %s, home %s, offered %s"%[game.model.items[uid].kind,words,beside,hoist._place.get("sid",""),hoist.home_in(),hoist.controls().map(func(entry):return entry.action)])
+	game.camera.global_transform=eye
 
 ## Stands the floor hoist where the part on its hook hangs in line with a connection. False when it can't.
 static func hang_beside(workshop: Node, owner: String, sid: String, uid: String) -> bool:
 	var hoist: Node3D=workshop.equipment.get_equipment("floor_hoist")
 	var home: Transform3D=hoist._home_in(owner,sid,uid);var way: Vector3=hoist._out_of(owner,sid)
 	var at: Vector3=home.origin+way.normalized()*minf(.15,way.length()/2);var level:=absf(way.normalized().y)<.5
+	# From where the hoist stands for it, which for some isn't the end of their way in.
+	var stood: Vector3=hoist._placed(owner,sid,home).stood*Vector3(1,0,1)
 	for turn in 16:
-		var back:=way.normalized().rotated(Vector3.UP,turn*TAU/16) if level else Vector3.BACK.rotated(Vector3.UP,turn*TAU/16)
+		var back:=stood.normalized() if level else Vector3.BACK.rotated(Vector3.UP,turn*TAU/16)
 		var yaw:=atan2(back.x,back.z);var foot: Vector3=at*Vector3(1,0,1)+back*float(hoist.data.reach)
 		hoist.apply({"version":1,"at":[foot.x,foot.z,yaw],"height":clampf(at.y+hoist._reach(uid),hoist.data.hook[0],hoist.data.hook[1]),"load":uid,"seated":false,
-			"turned":wrapf(home.basis.get_euler().y-yaw,-PI,PI),"laid":[{"uid":uid,"at":[at.x,at.y,at.z,home.basis.get_euler().y]}]})
+			"turned":wrapf(home.basis.get_euler().y-yaw,-PI,PI),"laid":[{"uid":uid,"at":[at.x,at.y,at.z,home.basis.get_euler().y]}],"holds":[]})
 		hoist._find_place()
 		if hoist._depth(hoist.global_transform)<=0.0 and hoist.lets_in(owner,sid):return true
 		if level and turn==0:return false
 	return false
+
+## A part fitted by a supply, back on the hook that lets it go only once its screws hold it. False with no room there.
+static func hang_fitted(workshop: Node, owner: String, sid: String) -> bool:
+	var hoist: Node3D=workshop.equipment.get_equipment("floor_hoist");var slots: Dictionary=workshop.model.assemblies[owner].slots
+	var uid: String=slots[sid];var was: Dictionary=hoist.capture()
+	workshop.model.set_block_signals(true)
+	slots[sid]="";workshop.model._set_location(uid,"support:floor_hoist")
+	var fits:=hang_beside(workshop,owner,sid,uid)
+	workshop.model._set_location(uid,"installed");slots[sid]=uid
+	workshop.model.set_block_signals(false)
+	if not fits:hoist.apply(was);return false
+	var hung: Dictionary=hoist.capture();var short: Vector3=hoist._home_in(owner,sid,uid).origin-hoist._hang().origin
+	hung.at[0]+=short.x;hung.at[1]+=short.z;hung.load="";hung.seated=false;hung.holds=[owner,sid]
+	hoist.apply(hung);hoist._find_place();hoist._pose()
+	return true
 
 ## Whether the guide's glow is on a place in the world now: the held build's, or a part's at `at`.
 func _place_drawn(at: Vector3=Vector3.INF) -> bool:
@@ -586,7 +615,7 @@ func _green(at: Dictionary, _state: String, aimed: Callable, point: Vector3, nam
 			if brings!=null and brings.lets_in(game.target.owner,game.target.sid) and why==brings.away_error(game.target.owner,game.target.sid):why=""
 		if why.is_empty():ready=true;break
 		reasons[why]=int(reasons.get(why,0))+1
-	game.camera.global_transform=was
+	_camera(was)
 	game.target={}
 	var roped:=not ready and _hangs(point)
 	if roped:ready=true;seen.roped=int(seen.get("roped",0))+1
@@ -612,7 +641,13 @@ func _hangs(point: Vector3, allowed: Array = [], body_hit: bool = true) -> bool:
 
 func _eye(eye: Vector3, point: Vector3) -> void:
 	var forward:=(point-eye).normalized()
-	game.camera.global_transform=Transform3D(Basis.looking_at(forward,Vector3.UP if absf(forward.y)<.99 else Vector3.FORWARD),eye)
+	_camera(Transform3D(Basis.looking_at(forward,Vector3.UP if absf(forward.y)<.99 else Vector3.FORWARD),eye))
+
+## The camera jumps faster than the stands look again (work_stands.gd _faces_away): no answer outlives its spot.
+func _camera(frame: Transform3D) -> void:
+	game.camera.global_transform=frame
+	var stands: Node=game.equipment.get_equipment("work_stands")
+	if stands!=null:stands._away={}
 
 ## Eyes of people standing round `point` within reach, on whatever floor is there now.
 func _stands(point: Vector3) -> Array[Vector3]:

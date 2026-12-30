@@ -91,7 +91,8 @@ func _bed(rack: Dictionary, place: Dictionary, bearers: Dictionary) -> void:
 		else:z0 = float(rack.rail_z)+.025
 		# Pieces one behind the other lie on one bearer, over the middle rail to the far side.
 		if place.has("about"):z0 = rack.bounds[2]+.01;z1 = rack.bounds[3]-.01
-	var under: float = place.stock.map(func(at):return at[1]).min()
+	# What stands on a shoulder hangs so far down between its two bearers.
+	var under: float = place.stock.map(func(at):return at[1]).min()+float(place.get("hangs",0.0))
 	# On the low bed the rubber is on the skid itself: its bearers lie level with the rails, between them.
 	var deep: float = minf(BEARER if place.bed == "bearers" else BEARER-.02,under-PAD-TOP)
 	if deep < .001:
@@ -115,6 +116,11 @@ func _bed(rack: Dictionary, place: Dictionary, bearers: Dictionary) -> void:
 			var edge: float = at[2]+out*half
 			if rack.has("rail_z") and absf((rack.bounds[2] if out < 0 else rack.bounds[3])-edge) > .045:
 				_build.box("stop_%s_%.3f_%.2f"%[id,x,at[2]],Vector3(x,under+.012,edge+out*.017),Vector3(.056,.064,.03),"moving",bearers[key])
+			# What stands on edge leans on a post behind it, rubber to the piece.
+			if place.has("stays"):
+				var post := "stay_%s_%.3f_%.2f"%[id,x,at[2]];var back: float = at[2]-out*half
+				_build.box(post,Vector3(x,under-PAD+place.stays/2,back-out*.030),Vector3(.056,place.stays,.036),"frame",bearers[key])
+				_build.block(post+"_face",Vector3(x,under+place.stays*.72,back-out*.007),Vector3(.044,place.stays*.36,.010),"pad",post)
 
 ## The rail between a rack's two lines: tall pieces stand against its rubber, a finger either side of each.
 func _lean_rails(places: Array, z: float) -> void:

@@ -23,16 +23,17 @@ func run() -> void:
 	await frames(4)
 	latch = game.equipment.get_equipment("eye_drive")
 	var guide: Node = game.manual_placement_guidance
-	expect(guide._free_station("head_eye").is_empty(),"Two long holds, two pumps and two chamber rings occupy all eight stands")
+	# The booster chambers took their rings off Workbench 4 by crane, so nothing has to be cleared.
+	var free: String = guide._free_station("head_eye")
+	expect(not free.is_empty(),"A free stand after the crown")
+	for id in ["booster_ring_1","booster_ring_2"]:expect(at(id)=="parent",id+" is on its chamber: "+at(id))
 	var lit: Array = guide.placements()
-	var ring: String = lit[0].get("pickup","") if lit.size()==1 else ""
-	expect(ring in ["booster_ring_1","booster_ring_2"],"Only a removable ring glows: "+str(lit))
-	if not ring.is_empty():
-		work_on(ring)
-		if await grasped() and await put_away(ring):
-			expect(guide._free_station("head_eye")==station,"The vacated stand accepts the foot")
-			expect(at("booster_band_1")=="station:bench_2_span" and at("booster_band_2")=="station:bench_1_span","Both bands stay on their spans")
-			if await hung("head_eye"):await fit_pages(0,1)
+	expect(lit.size()==1 and lit[0].get("pickup")=="head_eye","Only the camera foot glows: "+str(lit))
+	expect(at("booster_band_1")=="station:bench_2_span" and at("booster_band_2")=="station:bench_1_span","Both bands stay on their spans")
+	if not free.is_empty():
+		work_on("head_eye")
+		station = free;bench = bench_of(free)
+		if await hung("head_eye"):await fit_pages(0,1)
 	finish("EYE_BENCH")
 
 func set_on_bench() -> bool:

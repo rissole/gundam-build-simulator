@@ -194,11 +194,12 @@ class RunnerTests(unittest.TestCase):
                 ('stage_fixtures', '', ['foot', 'left_leg_dock']),
                 ('stage_fixtures_late', 'left_leg_dock', ['right_leg_build']),
                 ('stage_fixtures_right_knee_axle', 'right_leg_build', ['right_knee_axle'])])
-            # The last stages alone still need both walks before theirs.
+            # The last stages alone still need every walk before theirs.
             fixtures = runner.StageFixtures(Path(folder), ['complete'])
             self.assertEqual(fixtures.jobs(), [
                 ('stage_fixtures', '', ['left_leg_dock']),
-                ('stage_fixtures_late', 'left_leg_dock', ['backpack']),
+                ('stage_fixtures_late', 'left_leg_dock', ['core_shell']),
+                ('stage_fixtures_core', 'core_shell', ['backpack']),
                 ('stage_fixtures_last', 'backpack', ['complete'])])
             (Path(folder) / 'backpack.json').write_text('{}')
             self.assertEqual(fixtures.jobs(), [('stage_fixtures_last', '', ['complete'])])

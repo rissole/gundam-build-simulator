@@ -24,13 +24,13 @@ func run() -> void:
 			if id==CHAMBERS[0] and page==0:await reload()
 		expect(sides.size()==2,id+" is built from both long sides of the bed: "+str(sides))
 		# The jacket and the liner are chamber_jacket_test's.
-		var error: String = Stages.new(game).fill_whole(id)
+		var error: String = Stages.new(game)._booster_whole(CHAMBERS.find(id))
 		game.refresh_assembly_collision(id)
 		await frames(4)
 		expect(error.is_empty() and game.model.milestone(id,"ready"),"setup: "+id+" is filled: "+error)
 		sides.clear()
 	expect(game.model.integrity_errors().is_empty(),"every piece is in one place: "+str(game.model.integrity_errors()))
-	expect(tracked()[0]=="chest","the manual goes on to the backpack: "+str(tracked()))
+	expect(tracked()==["booster_axle_1",0],"the manual goes on to the first axle: "+str(tracked()))
 	finish("CHAMBER_BED")
 
 ## The flare stays on its bed: hands are offered nothing there, and nothing without a name. The second
@@ -103,3 +103,21 @@ func reload() -> void:
 	loaded.get_parent().free()
 	preload("res://scripts/workshop_save.gd").delete(path)
 	await frames(2)
+
+## Aimed at a control that wants both hands, with a part in them: it says so, stays dark, and the
+## part's own shelf is lit instead.
+func hands_full(label: String) -> void:
+	var guide: Node = game.manual_control_guidance
+	expect(not guide.visible_controls.is_empty() or guide.marked != null,label+": with free hands it is lit")
+	var uid := ""
+	for other in game.model.items:
+		var item: Dictionary = game.model.items[other]
+		if item.location == "bin" and str(game.model.definitions.parts[item.kind].carry_class) == "hand" and not game.components.shelf_place(other).is_empty():uid = other;break
+	var error: String = game.model.carry_item(uid)
+	await frames(6)
+	expect(error.is_empty() and "Hands full" in game.hud.target_label.text.split("\n"),"%s: with %s in the hands it says so: %s %s"%[label,uid,game.hud.target_label.text.split("\n"),error])
+	expect(guide.asked_entries().is_empty(),label+": and isn't lit: "+str(guide.visible_controls))
+	expect(game.manual_placement_guidance.placements().any(func(place):return place.get("home","") == uid),label+": its shelf is: "+str(game.manual_placement_guidance.placements()))
+	game.model.release_item("bin")
+	await frames(6)
+	expect(not guide.asked_entries().is_empty(),label+": the hands free, it is lit again")

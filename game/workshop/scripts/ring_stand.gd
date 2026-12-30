@@ -6,6 +6,8 @@ extends Node3D
 const RigKit = preload("res://scripts/rig_kit.gd")
 const World = preload("res://scripts/workshop_world.gd")
 const HUNG := Vector3.LEFT
+## Where the arm waits for the crane to fetch the finished rings: in the gap of their frame.
+const FETCHED := Vector3(-.70710678,0,-.70710678)
 ## How far to the front the arm's end comes before it changes sides.
 const FRONT := .35
 ## Radians a second: half round in a fifth of a second.
@@ -17,6 +19,7 @@ var cradle: MeshInstance3D
 ## The side the arm belongs on, and the turn from the back it has now.
 var _side := HUNG
 var _at := 0.0
+var fetched := false
 
 func setup(at: Node3D) -> void:
 	station = at
@@ -49,7 +52,7 @@ func _follow(delta: float) -> void:
 		side = side.normalized()
 		_side = side if side.dot(_side) >= 0.0 else -side
 		if _side.z > FRONT:_side = -_side
-	elif up.is_equal_approx(Vector3.UP):_side = HUNG
+	elif up.is_equal_approx(Vector3.UP):_side = FETCHED if fetched else HUNG
 	var to := atan2(-_side.x,-_side.z)
 	_at = to if delta == INF else move_toward(_at,to,SWING*delta)
 	arm.basis = Basis(Vector3.UP,_at-PI/2)

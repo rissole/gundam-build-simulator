@@ -4,8 +4,7 @@ extends "res://scripts/arm_oil.gd"
 var bench: Node
 
 func supply_arm() -> void:
-	# Integration point for the missing rim clips, feeds, power and boot.
-	arm = preload("res://scripts/arm_wrist_rams.gd").new()
+	arm = preload("res://scripts/arm_wrist_power.gd").new()
 	add_child(arm)
 	arm.setup(mast)
 	arm.step = arm.END

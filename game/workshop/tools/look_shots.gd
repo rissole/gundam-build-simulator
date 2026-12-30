@@ -109,11 +109,11 @@ func settle_stock() -> void:
 			stock_settled = true;return
 
 ## The floor hoist at its home, or where a place wants it: "at" x, z and turn, the hook's "height", the part on it
-## ("load"), which hangs, or "stands" on the floor with its chain slack.
+## ("load"), which hangs "turned" so many degrees from the hoist, or "stands" on the floor with its chain slack.
 func set_hoist(wanted: Dictionary) -> void:
 	var hoist: Node3D = game.equipment.get_equipment("floor_hoist")
 	if hoist == null:return
-	var at: Array = wanted.get("at",hoist.data.home);var uid: String = wanted.get("load","");var laid := []
+	var at: Array = wanted.get("at",hoist.data.home);var uid: String = wanted.get("load","");var laid := [];var turned: float = deg_to_rad(wanted.get("turned",0))
 	if not hoist.load_uid.is_empty():
 		var was: String = hoist.load_uid
 		hoist.load_uid = "";game.model.set_item_location(was,"bin")
@@ -121,9 +121,9 @@ func set_hoist(wanted: Dictionary) -> void:
 	if not uid.is_empty():
 		game.model.set_item_location(uid,"support:floor_hoist")
 		var low: float = -hoist._box(uid).position.y if wanted.has("stands") else hoist.height-hoist._reach(uid)
-		laid = [{"uid":uid,"at":[hoist.hook().x,low,hoist.hook().z,deg_to_rad(at[2])]}]
+		laid = [{"uid":uid,"at":[hoist.hook().x,low,hoist.hook().z,deg_to_rad(at[2])+turned]}]
 	game.model.changed.emit()
-	hoist.apply({"version":1,"at":[at[0],at[1],deg_to_rad(at[2])],"height":hoist.height,"load":uid,"seated":wanted.has("stands"),"turned":0.0,"laid":laid})
+	hoist.apply({"version":1,"at":[at[0],at[1],deg_to_rad(at[2])],"height":hoist.height,"load":uid,"seated":wanted.has("stands"),"turned":turned,"laid":laid,"holds":[]})
 
 static func set_mast(workshop: Node, place: Dictionary) -> void:
 	var mast = workshop.equipment.get_equipment("arm_mast")
@@ -151,7 +151,8 @@ static func set_mast(workshop: Node, place: Dictionary) -> void:
 		state.height = place.get("height",3.0)
 		if state.ring.step<mast.Ring.CLEAR:state.travel = mast.Cart.END
 	if place.has("job"):
-		if mast.BENCHES.has(place.stage):mast.start_joint(true,place.stage)
+		if place.stage in ["arm_lines","arm_shells"]:mast.start_lines(place.stage=="arm_shells")
+		elif mast.BENCHES.has(place.stage):mast.start_joint(true,place.stage)
 		else:mast.start_elbow(place.stage=="arm_frame")
 		state = mast.capture()
 		state.job.merge(place.job,true)
@@ -225,6 +226,10 @@ func work_to(place: Dictionary, stage: String) -> String:
 	var at: Dictionary = _walk.current()
 	if at.is_empty() or _walk._number(at) != number or int(at.index) < row:
 		return "%s: the work stopped at %s, not at objective %d of \"%s\". %s" % [place.id,_walk.label(at) if not at.is_empty() else "the end",row,place.page,_walk.faults]
+	if place.has("magnet"):
+		var controls := game.equipment.get_equipment("core_controls") as Node
+		controls.lean.restore(int(place.magnet))
+		controls._draw()
 	if place.has("finger_amount"):
 		var finger: Node = game.equipment.get_equipment("finger_drive")
 		finger.amount = float(place.finger_amount)
@@ -267,7 +272,7 @@ func take(place: Dictionary, stage: String) -> void:
 	if lift != null:lift.apply({"version":1,"height":float(place.get("lift",1.0)),"boom":0.0})
 	set_hoist(place.get("hoist",{}))
 	set_trolley(place.get("trolley",{}))
-	if stage in ["arm_mast","arm_bone","arm_ring","arm_elbow","arm_frame","arm_tray","arm_cooler","arm_wrist","arm_ball","arm_wrist_rams","arm_palm","arm_fingers","arm_grip"]:set_mast(game,place)
+	if stage in ["arm_mast","arm_bone","arm_ring","arm_elbow","arm_frame","arm_lines","arm_shells","arm_tray","arm_cooler","arm_wrist","arm_ball","arm_wrist_rams","arm_wrist_power","arm_palm","arm_fingers","arm_grip"]:set_mast(game,place)
 	player.global_position = feet
 	player.velocity = Vector3.ZERO
 	PhysicsServer3D.body_set_state(player.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,player.global_transform)

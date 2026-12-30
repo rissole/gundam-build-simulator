@@ -22,7 +22,7 @@ func run() -> void:
 		expect(game.equipment.placement_error(SECOND,RING%2).is_empty(),"with its page picked in the manual, the second flare takes its own")
 		game.manual_progress.unpin()
 	expect(game.equipment.get_equipment("chamber_build").controls().is_empty(),"no swap before the first chamber is built")
-	var error: String = Stages.new(game).fill_whole(FIRST)
+	var error: String = Stages.new(game)._booster_whole(0)
 	game.refresh_assembly_collision(FIRST)
 	await frames(6)
 	expect(error.is_empty() and game.model.milestone(FIRST,"ready") and lit() == SECOND,"setup: the first chamber is built: "+error+" "+lit())
@@ -56,6 +56,17 @@ func found_all_over(heights: Array, how: String) -> void:
 			game.hud.refresh()
 			if key_line() != "E Swap":missed.append("%.2f, %.2f: %s"%[up,across,told()])
 	expect(missed.is_empty(),"the swap answers all over the flare "+how+": "+"; ".join(missed))
+
+## It stands turned over on its guide vanes, its rings on, as the crane leaves the first, and the crane
+## has no more to do for it.
+func whole() -> void:
+	var there: Dictionary = game.model.assemblies[SECOND]
+	expect(there.location == "support:chamber_bed_over_2" and there.slots.ring == "booster_ring_2" and game.assembly_node(SECOND).global_basis.y.y < -.999,"it stands on its guide vanes, its rings on: "+there.location)
+	var seat: Transform3D = preload("res://scripts/hangar_layout.gd").authored_pose(game.equipment.get_equipment("service_crane").tasks.rings_over_2.receiver_pose)
+	expect(game.runtime.node("booster_ring_2").global_transform.is_equal_approx(seat),"and they lie where the crane lays them: %s %s"%[game.runtime.node("booster_ring_2").global_transform,seat])
+	expect(game.equipment.get_equipment("chamber_build").controls().is_empty(),"it isn't offered again")
+	var crane: Node = game.equipment.get_equipment("service_crane")
+	expect(crane.next_route() not in ["chamber_over_2","rings_over_2"] and crane.validate(crane.capture()).is_empty(),"the crane has no trip left for it: "+crane.next_route())
 
 ## The point aimed at is the neck's nearest to the player, so walk there first.
 func at_swap() -> void:
@@ -108,12 +119,12 @@ func swapped() -> void:
 	await frames(6)
 	expect(not game.model.hands_occupied() and not is_instance_valid(game.components.held_body),"the ring in the hands is used")
 	expect(game.model.milestone(SECOND,"ready") and game.model.integrity_errors().is_empty() and toast().is_empty(),"E swaps in the finished chamber: "+toast()+str(game.model.integrity_errors()))
-	expect(game.model.assemblies[SECOND].location == "support:chamber_bed_2" and game.equipment.get_equipment("chamber_build").controls().is_empty(),"it stands on its pads and isn't offered again")
+	whole()
 	for sid in ["jacket","liner"]:
 		var inner: String = game.model.assemblies[SECOND].slots[sid]
 		var same: Transform3D = game.runtime.node(game.model.assemblies[FIRST].slots[sid]).transform
 		expect(game.model.milestone(inner,"ready") and game.runtime.node(inner).transform.is_equal_approx(same),"its "+sid+" is in, as in the first chamber")
-	expect(lit() == "chest","the manual goes on to the backpack: "+lit())
+	expect(lit() == "booster_axle_1","the manual goes on to the first axle: "+lit())
 	path = "user://chamber-swap-%d.json"%OS.get_process_id()
 	game.save.path = path
 	var error: String = game.save.save_now()

@@ -19,6 +19,8 @@ func run() -> void:
 	if await press(mast,"swap:ram","second ram","Swap"):
 		expect(mast.job.step==51,"block sockets still loose")
 		while mast.job.step<62:
+			if mast.job.step>=54:
+				expect(mast.job.straps.all(func(t):return t.visible),"supported through pin locks")
 			if not await fit(mast.job.step in [53,54,58]):break
 	expect(mast.job.step==62 and mast.guide.cue=="done","four pins locked")
 	if mast.job.step==62:

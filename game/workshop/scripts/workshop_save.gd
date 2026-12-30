@@ -51,9 +51,10 @@ func snapshot() -> Dictionary:
 	var steady: Variant = game.equipment.steady_player
 	var player: Transform3D = steady if steady is Transform3D else game.player.global_transform
 	var rope = game.equipment.get_equipment("rope_access")
-	# The chest lift is saved where it is, and so is who rides it.
+	# The chest lift and the crane are saved where they are, and so is who rides them.
 	var lift = game.equipment.get_equipment("chest_lift")
-	if (rope!=null and rope.attached()) or (lift!=null and lift.rider()!=null):player = game.player.global_transform
+	var crane = game.equipment.get_equipment("service_crane")
+	if (rope!=null and rope.attached()) or (lift!=null and lift.rider()!=null) or (crane!=null and crane.ride!=null and crane.ride.rider()!=null):player = game.player.global_transform
 	return {"format":FORMAT,"model":normalised_model(),"equipment":_equipment_snapshot(),"standing":game.components.standing(),
 		"player":[player.origin.x,player.origin.y,player.origin.z,player.basis.get_euler().y,game.camera.rotation.x],
 		"given":_given_rows()}
@@ -238,6 +239,7 @@ func _check(data: Variant) -> String:
 	if not data.equipment.has("service_crane") and fresh.has("service_crane"):data.equipment.service_crane = fresh.service_crane
 	if not data.equipment.has("parts_trolley") and fresh.has("parts_trolley"):data.equipment.parts_trolley = fresh.parts_trolley
 	elif data.equipment.get("parts_trolley") is Dictionary and not data.equipment.parts_trolley.has("taken"):data.equipment.parts_trolley.taken = {}
+	if data.equipment.get("floor_hoist") is Dictionary and not data.equipment.floor_hoist.has("holds"):data.equipment.floor_hoist.holds = []
 	if fresh.has("finger_drive") and not data.equipment.has("finger_drive"):data.equipment.finger_drive = fresh.finger_drive
 	if fresh.has("range_drive") and not data.equipment.has("range_drive"):data.equipment.range_drive = fresh.range_drive
 	if data.equipment.get("eye_drive") is Dictionary:

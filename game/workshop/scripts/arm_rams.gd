@@ -11,6 +11,13 @@ const LAST = 62
 var block: Node3D
 var inserts := []
 var straps := []
+var stays := []
+var return_line: MeshInstance3D
+var blocked := false
+const Lift = preload("res://scripts/arm_lift.gd")
+const SHEAVE = Vector3(23.12,3.118,-6.14)
+var reeving := Lift.new()
+const PICKUP = Vector3(0,.235,.58)
 var frame := Node3D.new()
 var links := Node3D.new()
 var demand := 0.0
@@ -40,7 +47,7 @@ func restore(data: Dictionary) -> void:
 	bend = data.bend
 	super(data)
 
-func setup(owner_mast: Node) -> void:
+func load_arm(owner_mast: Node) -> void:
 	mast = owner_mast
 	cart = mast.cart
 	guide = mast.guide
@@ -59,6 +66,10 @@ func setup(owner_mast: Node) -> void:
 	rows.clear()
 	read_parts("elbow-rams.json")
 	for i in rows.size():rows[i].index = i
+
+
+func setup(owner_mast: Node) -> void:
+	load_arm(owner_mast)
 	for base in [0,46]:
 		for i in 6:run_of(base+i,["Lower","Thread","Wrap","Stretch","Wrap","Slide"][i])
 		ops.append({"cue":("ramIn" if base==0 else "ramOut")+".4","members":[base],"verb":"Pull"})
@@ -85,17 +96,22 @@ func setup(owner_mast: Node) -> void:
 		rest.box(Transform3D(Basis.IDENTITY,Vector3(0,-.17,z)),Vector3(.32,.10,.086),"slate")
 		for side in [-1,1]:
 			var rot := Basis(Vector3.BACK,side*PI/4)
-			rest.box(Transform3D(rot,Vector3(side*.084,-.08005,z)),Vector3(.174,.026,.086),"ochre")
+			rest.box(Transform3D(rot,Vector3(side*.084,-.0949,z)),Vector3(.135,.026,.086),"ochre")
 	block = rest.commit(self,"RamBlocks")
 	block.position = BENCH
+	reeving.mount(self,SHEAVE)
+	return_line = Lift.line(self,"ReevedFall")
 	for side in 2:
 		var rig := Shape.new()
 		for z in [.46,.72]:
-			for x in [-.108,.108]:
-				rig.rod(Vector3(x,-.105,z),Vector3(x,.12,z),.011,"rubber")
-				rig.rod(Vector3(x,.12,z),Vector3(0,.46,.58),.011,"rubber")
-			rig.rod(Vector3(-.108,-.105,z),Vector3(.108,-.105,z),.011,"rubber")
+			for x in [-.1237,.1237]:
+				rig.rod(Vector3(x,-.1237,z),Vector3(x,.1237,z),.011,"rubber")
+				rig.rod(Vector3(x,.1237,z),PICKUP,.011,"rubber")
+			rig.rod(Vector3(-.1237,-.1237,z),Vector3(.1237,-.1237,z),.011,"rubber")
 		straps.append(rig.commit(self,"RamSling"))
+		var stay := Shape.new()
+		stay.rod(Vector3.ZERO,Vector3.DOWN,.009,"steel")
+		stays.append(stay.commit(self,"MastStay"))
 
 func offer() -> bool:return step==SPAN and not held
 func swap() -> void:
@@ -142,7 +158,7 @@ func seated(r: Dictionary) -> Transform3D:
 	var side := int(i>=46)
 	var k := i%46
 	if k in [43,45]:return cart.bone.global_transform.translated_local(Vector3.LEFT*.29*side)
-	if step>=26+side*SPAN:return hung(side,k<5 or k in [39,40,41])
+	if step>26+side*SPAN or (step==26+side*SPAN and held):return hung(side,k<5 or k in [39,40,41])
 	return bench()
 
 func stock(r: Dictionary) -> Transform3D:
@@ -158,6 +174,12 @@ func stock(r: Dictionary) -> Transform3D:
 
 func label() -> String:return "Elbow ram" if lifting() else super.label()
 
+func point(marker: Node) -> void:
+	if offer() and mast.game.target.get("action")=="swap:ram":
+		marker.mark(BENCH+Vector3(0,-.16,.34))
+		return
+	super.point(marker)
+
 func entry() -> Dictionary:
 	var e := super.entry()
 	e.allowed.append(mast.trip.guard)
@@ -169,6 +191,7 @@ func entry() -> Dictionary:
 	return e
 
 func refresh() -> void:
+	blocked = false
 	demand = stroke
 	# Resolve the pin frames before placing either set, including on a cold restore.
 	mast.trip.pose()
@@ -191,17 +214,65 @@ func jack_pose() -> void:
 		pair[0].hide()
 		pair[1].hide()
 	cart.fixtures(5)
+	return_line.hide()
+	reeving.clear_wrap()
+	mast.build.rope.rotation = Vector3.ZERO
+	mast.build.rope.scale = Vector3.ONE
 	mast.build._jog(Vector3(19.35,2.19,-2.75))
 	for i in 2:
 		var u := progress(5 if step<SPAN else 32)
 		inserts[i].visible = step<54 and u<1
 		inserts[i].position = BENCH+Vector3(0,-.103*smoothstep(.19+.38*(1-i),.31+.38*(1-i),u),.34+.48*i)
 	for side in 2:
-		straps[side].visible = (step==5+SPAN*side and held) or (step>=26+SPAN*side and step<60)
-		if step>=26+SPAN*side:strap(side,hung(side,false))
+		var n := 26+SPAN*side
+		var secured := step>=LAST
+		straps[side].visible = (step==5+SPAN*side and held) or (step>=n and not secured)
+		stays[side].visible = step>n and not secured and side==0
+		if step<n or secured:continue
+		if step==n:
+			strap(side,hoist(side,stroke))
+			jib(straps[side].to_global(PICKUP))
+		else:
+			strap(side,hung(side,false))
+			var end: Vector3 = straps[side].to_global(PICKUP)
+			if side==1 or (step<53 and not (step==32 and held)):jib(end)
+			var anchor := Vector3(23.1045+.371*side,4.1051,-5.411)
+			var line := end-anchor
+			var down := Basis(Quaternion(Vector3.DOWN,line.normalized()))
+			stays[side].global_transform = Transform3D(down.scaled_local(Vector3(1,line.length(),1)),anchor)
+
+func jib(tip: Vector3) -> void:
+	var rig = mast.build
+	if lifting() or (step>26 and not (step==32 and held)):
+		var hook := hook_at(SHEAVE)+Vector3(0,.115,0)
+		rig._jog(hook)
+		reeving.reeve(rig.rope,return_line,hook,tip)
+	else:
+		var hook := hook_at(tip)
+		rig._jog(hook)
+		Lift.span(rig.rope,hook,tip)
+
+func hook_at(end: Vector3) -> Vector3:
+	var base := Vector3(19.6,2.55,-2.75)
+	var r := Vector3(end.x,base.y,end.z)-base
+	if r.length()<=2.48:return base+r
+	var yoke := r.limit_length(2.48)
+	if end.x<21.5:
+		var x := lerpf(r.x,yoke.x,smoothstep(2.45,2.75,-r.z))
+		yoke = Vector3(x,0,-sqrt(2.48*2.48-x*x))
+	return base+yoke
+
+func sling_frame(side: int, t: Transform3D, u: float) -> Transform3D:
+	var cradle := t*bench().affine_inverse()*Transform3D(Basis.IDENTITY,BENCH)
+	if side==0:return cradle
+	# The outer barrel rolls over under the sling. Pay the two loops
+	# around the bore so the apex keeps facing the beam during the turn.
+	var angle := -deg_to_rad(60)*smoothstep(.19,.31,u)-deg_to_rad(152)*smoothstep(.31,.365,u)
+	angle -= deg_to_rad(148)*smoothstep(.49,.715,u)
+	return cradle.rotated_local(Vector3.BACK,angle)
 
 func strap(side: int, t: Transform3D) -> void:
-	straps[side].global_transform = t*bench().affine_inverse()*Transform3D(Basis.IDENTITY,BENCH)
+	straps[side].global_transform = sling_frame(side,t,progress(26+SPAN*side))
 
 func hoist(side: int, u: float) -> Transform3D:
 	var start := bench()
@@ -209,12 +280,18 @@ func hoist(side: int, u: float) -> Transform3D:
 	var pivot := HEAD.lerp(EYE,.5)
 	var a := start*pivot
 	var b := target*pivot
-	var rear := b+Vector3.FORWARD*.36
-	var from := Vector3(a.x,2.07,a.z)
-	var to := Vector3(b.x,2.07,rear.z)
-	var p := a.lerp(from,smoothstep(0,.2,u)).lerp(to,smoothstep(.2,.75,u))
-	p = p.lerp(rear,smoothstep(.75,.84,u)).lerp(b,smoothstep(.84,1,u))
-	var basis := start.basis.slerp(target.basis,smoothstep(.32,.73,u))
+	var lane := -5.53 if side==0 else -5.835
+	var lift := Vector3(a.x,2.09,a.z)
+	var clear := Vector3(21.26,1.62,a.z)
+	var turn := Vector3(21.26,1.62,-5.51)
+	var across := Vector3(b.x,2.24,-5.51)
+	var p := a.lerp(lift,smoothstep(0,.13,u)).lerp(clear,smoothstep(.13,.27,u))
+	p = p.lerp(turn,smoothstep(.27,.46,u))
+	p = p.lerp(Vector3(22.0 if side==0 else 22.84,2.24,-5.51),smoothstep(.46,.59,u))
+	p = p.lerp(across,smoothstep(.61,.75,u))
+	p.z = lerpf(p.z,lane,smoothstep(22.6,22.84,p.x))
+	p = p.lerp(Vector3(b.x,b.y,lane),smoothstep(.75,.82,u)).lerp(b,smoothstep(.82,1,u))
+	var basis := start.basis.slerp(target.basis,smoothstep(.29,.414,u))
 	return Transform3D(basis,p-basis*pivot)
 
 func follow() -> void:
@@ -223,7 +300,9 @@ func follow() -> void:
 		return
 	var side := int(step>=SPAN)
 	var t := hoist(side,stroke) if lifting() else bench().translated(Vector3.BACK*.36*sin(PI*stroke))
-	if lifting():strap(side,t)
+	if lifting():
+		strap(side,t)
+		jib(straps[side].to_global(PICKUP))
 	for k in (46 if lifting() else 5):
 		if k not in [43,45]:rows[46*side+k].mesh.global_transform = t
 
@@ -242,7 +321,7 @@ func motion(r: Dictionary, u: float) -> Transform3D:
 	var pose := t*Transform3D(rot,r.at-rot*r.at+r.offset*(1-u))
 	if supported(r):
 		strap(int(step>=SPAN),pose)
-		mast.build._jog(straps[int(step>=SPAN)].to_global(Vector3(0,.46,.58)))
+		jib(straps[int(step>=SPAN)].to_global(PICKUP))
 	return pose
 
 func direction() -> Vector2:
@@ -285,11 +364,42 @@ func crank(target: float) -> void:
 	links.global_transform = mast.trip.links.global_transform
 	for r in rows:r.mesh.global_transform = seated(r)
 
+# The ram fits inside a 180 mm envelope about its bore. The strap apex
+# stands beyond it. Check both, including the fall, before accepting a move.
+func obstructed(u: float) -> bool:
+	var side := int(step>=SPAN)
+	var pose := hoist(side,u)
+	var eye: Vector3 = mast.game.player.global_position+Vector3.UP*1.50
+	var feet := eye-Vector3.UP*1.25
+	var line := Geometry3D.get_closest_points_between_segments(feet,eye,pose*HEAD,pose*EYE)
+	if line[0].distance_to(line[1])<.47:return true
+	var lift := sling_frame(side,pose,u)
+	var tip := lift*PICKUP
+	var bend_at := SHEAVE
+	var hook := hook_at(bend_at)
+	line = Geometry3D.get_closest_points_between_segments(feet,eye,tip,bend_at)
+	if line[0].distance_to(line[1])<.30+Lift.RADIUS:return true
+	line = Geometry3D.get_closest_points_between_segments(feet,eye,bend_at,hook)
+	if line[0].distance_to(line[1])<.30:return true
+	for z in [.46,.72]:
+		for x in [-.1237,.1237]:
+			line = Geometry3D.get_closest_points_between_segments(feet,eye,tip,lift*Vector3(x,.1237,z))
+			if line[0].distance_to(line[1])<.30:return true
+	return false
+
 func physics() -> void:
+	if lifting() and held and blocked:blocked = obstructed(minf(1,stroke+.001))
 	if dragging and (glide() or lifting()):
 		var rate := .29 if glide() else .19
 		var last := stroke
-		stroke = move_toward(stroke,demand,rate*get_physics_process_delta_time())
+		var goal := move_toward(stroke,demand,rate*get_physics_process_delta_time())
+		while stroke!=goal:
+			var next := move_toward(stroke,goal,.001)
+			if lifting() and obstructed(next):
+				blocked = true
+				demand = stroke
+				return
+			stroke = next
 		if stroke==1:
 			step+=1
 			drop()

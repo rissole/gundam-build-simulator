@@ -305,8 +305,17 @@ func _middle(entry: Dictionary, index: int) -> Vector3:
 	return Vector3(middle.x,DECKS[entry.at].y+size.y*(index+.5),DECK_Z+middle.y)
 
 func _pose(entry: Dictionary, index: int, uid: String) -> Transform3D:
-	var basis: Basis = attitude(entry.kind,entry.at).basis
+	var basis: Basis = attitude(entry.kind,entry.at).basis*_turned_over(entry.kind,uid)
 	return Transform3D(basis,_middle(entry,index)-basis*_drawn(uid).box.get_center())
+
+## A copy the floor hoist hangs by another face than its kind lies with that one up.
+func _turned_over(kind: String, uid: String) -> Basis:
+	var hung: Dictionary = preload("res://scripts/hangar_layout.gd").layout().workshop.floor_hoist.loads.get(kind,{})
+	if not hung.get("copies",{}).has(uid):return Basis.IDENTITY
+	var up := AssemblyRuntime.vec(hung.normal);var own := AssemblyRuntime.vec(hung.copies[uid].normal)
+	if up.is_equal_approx(own):return Basis.IDENTITY
+	var eyes: Array = hung.eyes.map(func(at):return AssemblyRuntime.vec(at))
+	return Basis((eyes[-1]-eyes[0]).normalized(),PI)
 
 func _box_of(entry: Dictionary) -> AABB:
 	var lies := attitude(entry.kind,entry.at)
@@ -570,11 +579,15 @@ func request(action: String) -> String:
 func heavy(kind: String) -> bool:
 	return game.model.support_definitions.get(SUPPORT,{}).get("parts",[]).has(kind)
 
-## The heavy piece of a kind that lies on top of its pile here, or "".
+## The heavy piece of a kind that lies on top of its pile here, or "": on the side rack the uppermost.
 func heavy_piece(kind: String) -> String:
+	var best := "";var high := -INF
+	if not heavy(kind):return best
 	for entry in cargo:
-		if entry.kind==kind and heavy(kind):return entry.uids.back()
-	return ""
+		if entry.kind!=kind:continue
+		if entry.at!="rack":return entry.uids.back()
+		if entry.cell[0] > high:high = entry.cell[0];best = entry.uids.back()
+	return best
 
 func piece_for(owner: String, sid: String) -> String:return heavy_piece(game.model.slot_definition(owner,sid).accepts)
 

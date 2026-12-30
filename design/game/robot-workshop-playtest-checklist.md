@@ -57,7 +57,7 @@ About 30 minutes in the browser, new player, trackpad, to roughly halfway throug
   Playtest:
   1. **Orientation** (`./play.command -- --stage=orientation`), chapter Orientation, STEP 2 OF 3, "Build the drive cog". With the hub on its stand, turn the cog with R. Does it go the way your hand does?
   2. **Left-leg construction** (`./play.command -- --stage=left_leg_build`), STEP 32 OF 58, "Eye bearings". Is rolling the long cylinder with R clear?
-  3. **Power core coils** (`./play.command -- --stage=core_coils`), STEP 3 OF 41, "Inner layer". Does the winding crank feel as good as the dial did?
+  3. **Power core coils** (`./play.command -- --stage=core_coils`), STEP 3 OF 45, "Inner layer". Does the winding crank feel as good as the dial did?
 - [ ] **PT8 Error messages of two or three words, impossible to miss.** Decided (user, 2026-12-29): two words are fine when clear, in human language. An agent audits and rewrites them all. Also a stronger look and a small shake on a refused click; its look goes on a visual page. Rule updated in `AGENTS.md`.
   - **Words done, not played yet** (shared words: [error-words.md](error-words.md)). 661 texts were audited; errors keep to five words, most have two or three. Old → new, by situation:
     - full hands: "Set down the ‹part› first.", "Both hands are occupied. Set down the carried component first." → "Hands full"
@@ -191,15 +191,59 @@ Load **Booster engine pipes** (`./play.command -- --stage=booster_pipes`). The c
 | ☐ STEP 1 OF 2 · Mounting ring | Lay both elbows and both igniter leads in the casing's notches. Screw the mounting ring down over them and set in the six guide vanes. Tap each guide vane three times. | Are three taps for each vane right, or do they drag by the sixth? |
 | ☐ STEP 2 OF 2 · Fuel and hot gas | Screw in the tap and the sensor. Start a union nut over each copper ring, push both pipes through and wind the nuts tight. | Do you see from the picture that the copper ring goes on before its nut? |
 
-Load **Second booster chamber** (`./play.command -- --stage=booster_chamber_second`). The chapter **Second booster chamber** opens at STEP 1 OF 15; the first chamber stands finished. Stage text (new): “Swap in a finished second chamber, or build it.”
+Load **Booster main valve** (`./play.command -- --stage=booster_valve`). The chapter **Booster main valve** opens at STEP 1 OF 2; the first chamber's pipes are on. Stage text (new): “Build the main valve on the low bed, then fit the valve over the fuel elbow.”
 
 | Go to | New goal | Judge |
 |---|---|---|
-| ☐ STEP 1 OF 15 · Flare | Swap in a finished chamber, or fit the throat ring. | Do you see the swap offered on the second flare's neck without looking for it? |
+| ☐ STEP 1 OF 2 · Valve disc | Stand the valve body on the low bed. Slide the spindle through, screw the disc to it and swing the disc open. | Do you see the disc open far enough to look through the valve? |
+| ☐ STEP 2 OF 2 · Main valve | Stretch the round seal onto the fuel elbow. Seat the main valve over it, push in the staple and screw the actuator on. | Do you find the side to push the staple in from without trying the wrong one? |
 
-Steps 2 to 15 are the second chamber's own pages, the same as the first's. The second flare glows as the stage loads, until you pick up its first piece, and its neck offers “E Swap · Finished chamber”.
+Load **Booster turnover** (`./play.command -- --stage=booster_turnover`). The chapter **Booster turnover** opens at STEP 1 OF 2; the first chamber is built up to its main valve and the crane may fetch it. Stage text (new): “Turn the first chamber over by crane, fetch its rings and screw them on.”
 
-New names: “Air swirler”, “Swirler outer ring”, “Swirler inner ring”, “Swirler vane”, “Injector plate”, “Injector”, “Injector cover”, “Igniter”, “Air casing”, “Clamp band half”, “Crossover pipe”, “Round seal Ø37”, “Fuel elbow”, “Hot-gas elbow”, “Igniter lead”, “Mounting ring”, “Guide vane”, “Hot-gas tap”, “Copper ring”, “Union nut”, “Fuel pipe”, “Hot-gas pipe”, “Pressure sensor”. New prompts: “E Tap” on a guide vane, “Hold E Tighten” on a union nut. New manual rows: “Tap in the guide vanes”, “Tighten the union nuts”. New errors: “Finish the air swirler” for the swirler lowered in without its vanes, “Air swirler first” for the plate before it, “Hands full” for a Swap with something in the hands that it can't use (chambers, pumps, clamp bands, coils).
+| Go to | New goal | Judge |
+|---|---|---|
+| ☐ STEP 1 OF 2 · Turn it over | Take the crane, turn the chamber over in the air and stand it on its guide vanes. | Is holding the button while the chamber rolls over a good moment, or a wait? |
+| ☐ STEP 1 OF 2 · Turn it over, on the crane's platform | (new) A round button stands on the platform's corner while a frame hangs from the hook. | Do you find the button by its glow without searching the platform? |
+| ☐ STEP 2 OF 2 · Chamber rings | Turn the finished rings level on their stand. Turn the rings over on the crane. Drive the sixteen screws up from below: crouch for the hidden ones. | At the last four screws the arrow points up from below: does that tell you to crouch? |
+
+The frame comes with the hook, like the steel shoes of the wedge rings, and is gone after the trip. New prompts: “Hold E Turn over” on the button, “Engage the magnets”, “Raise the crane”, “Wait for the frame”, “Turn the chamber over” and “Turn the rings over” for a load landed the wrong way up, “Turn the ring level” for rings the crane can't have yet. New manual rows: “Turn the ring level”, “Turn the chamber over”, “Turn the rings over”. New everywhere: a place that shows only from a crouch says “Crouch” instead of “Can't see from here”, and one that shows only standing says “Stand up”.
+
+Changed on every chamber page: with a part in the hands the cooling jacket, guide vanes, union nuts, valve disc and the rings' pull knob say “Hands full”, and that part's own shelf is lit. Arrowheads show which way the valve disc and the load in the crane's frame turn before you start them. “Raise the crane” is a manual row of its own before the screws, on Chamber rings and on both Wedge ring pages, and the last row of Turn it over. Until the hook is up, the teleporter brings you back to it. Everywhere: the arrow points up at a place that shows only from a crouch, beside the prompt if that is in its way. Near a place that shows neither standing nor crouched, the arrow leaves it and leads over the floor to where it does. On the crane's platform the arrowheads on the load stand where you can see them from wherever you stand; the arrow at the screen's edge leads there if you look away from the load.
+
+Load **Second booster chamber** (`./play.command -- --stage=booster_chamber_second`). The chapter **Second booster chamber** opens at STEP 1 OF 19; the first chamber stands finished. Stage text (new): “Swap in a finished second chamber, or build it.”
+
+| Go to | New goal | Judge |
+|---|---|---|
+| ☐ STEP 1 OF 19 · Flare | Swap in a finished chamber, or fit the throat ring. | Do you see the swap offered on the second flare's neck without looking for it? |
+| ☐ STEP 1 OF 19 · Flare, after the swap | (changed) The swap finishes the whole second chamber: turned over, its rings on and their sixteen screws in. Until now it stopped at the main valve. | Is it right that the swap also saves you the second turn in the crane, or do you want to fly that yourself? |
+| ☐ STEP 18 OF 19 · Turn it over | Take the crane, turn the chamber over in the air and stand it on its guide vanes. Or swap in a finished chamber. | Only if you built the second chamber by hand: does the swap still make sense to you here? |
+
+Steps 2 to 19 are the second chamber's own pages, the same as the first's. The second flare glows as the stage loads, until you pick up its first piece, and its neck offers “E Swap · Finished chamber”.
+
+Load **Booster axles** (`./play.command -- --stage=booster_axles`). The chapter **Booster axles** opens at STEP 1 OF 5; both chambers stand finished. Stage text (new): “Build the first engine's two axles and its fuel plug.”
+
+| Go to | New goal | Judge |
+|---|---|---|
+| ☐ As the stage loads | (new) The axle block has risen out of the floor in the open hall, with the tall service bed behind it. It comes up by itself once the second chamber is finished, under two lids that slide away. | Coming from the second chamber: did you see it come up, or did you have to look for it? |
+| ☐ STEP 1 OF 5 · Stub axle | Stand the stub axle on the axle block. Press the key into its slot and lower the side plate over both. | You carry the axle from aisle 8 by hand: is the walk all right, or should it lie nearer? |
+| ☐ STEP 2 OF 5 · Axle nut | Lay the thrust ring on the plate and spin the axle nut down on it. Drive its five screws, then lock it. | Hold E and circle the mouse: does the nut feel heavy and swing on by itself? |
+| ☐ STEP 3 OF 5 · Stub axle | Stand the second axle on the block. Swap in a finished one, or fit the key and the side plate. | Do you see the swap offered on the bare axle? |
+| ☐ STEP 5 OF 5 · Fuel plug | Drop the spring, the valve and the seal into the plug body. Screw the seat ring down on them, then press the valve once. | Is it clear that the seat ring has to go down against the spring? |
+
+New names: “Stub axle”, “Axle key”, “Side plate”, “Thrust ring”, “Axle nut”, “Lock plate”, “Screw M8×40”, “Fuel plug body”, “Valve spring”, “Fuel valve”, “Round seal Ø38”, “Seat ring”, “axle block”. New prompts: “Hold E Spin” on the axle nut, “E Swap · Finished axle”. New manual rows: “Spin the axle nut down”, “Screw the seat ring down”, “Press the fuel valve”. New errors: “Spin the axle nut down” for a screw before it, “Finish the first axle” for an early swap, “Finish the axle” for lifting a half-built one, “Step back” while the bed can't come up under you. Stage checks “Clear the axle block”, “Finish the axles on the axle block.”, “Finish the fuel plug on Workbench 4.”
+
+Load **Booster thrust frame** (`./play.command -- --stage=booster_frame`). The chapter **Booster thrust frame** opens at STEP 1 OF 3; both axles stand on their block, the fuel plug hangs on stand G. Stage text (new): “Crane in the joint flange. Fit its two plugs and stand the air way on it.”
+
+| Go to | New goal | Judge |
+|---|---|---|
+| ☐ As the stage loads | (new) Beside the service bed two lids in the floor slide apart and the engine cart comes up between them. | Do you see where the frame will be built before you take the crane? |
+| ☐ STEP 1 OF 3 · Joint flange | (new) Take the crane and lay the joint flange on the engine cart. | A round head goes down into the flange's opening and grips it from inside: can you see that it holds? |
+| ☐ STEP 2 OF 3 · Joint plugs | (new) Set the fuel plug in the small hole and snap the spring ring in over it. Fit the power plug and drive both screws. | Does the spring ring look as if it snaps open in its groove? |
+| ☐ STEP 3 OF 3 · Air way | (new) Lay the round seal in its groove and stand the air way on it. | The frame is built upside down: is that clear by now, or does it puzzle you? |
+
+New names: “Joint flange”, “Thrust frame”, “Spring ring Ø80”, “Power plug”, “Round seal Ø552”, “Air way”, “engine cart”, “plate rack”. New manual row and prompt: “Raise the crane” after the flange. New errors: “Wait for the head” while the crane's head still goes down or grips, “Finish the axles” and “Finish the fuel plug” for the crane taken too early.
+
+New names: “Air swirler”, “Swirler outer ring”, “Swirler inner ring”, “Swirler vane”, “Injector plate”, “Injector”, “Injector cover”, “Igniter”, “Air casing”, “Clamp band half”, “Crossover pipe”, “Round seal Ø37”, “Fuel elbow”, “Hot-gas elbow”, “Igniter lead”, “Mounting ring”, “Guide vane”, “Hot-gas tap”, “Copper ring”, “Union nut”, “Fuel pipe”, “Hot-gas pipe”, “Pressure sensor”, “Main valve”, “Valve body”, “Valve spindle”, “Valve disc”, “Staple”, “Valve actuator”, “Round seal Ø68”. New prompts: “E Tap” on a guide vane, “Hold E Tighten” on a union nut. New manual rows: “Tap in the guide vanes”, “Tighten the union nuts”, “Open the valve disc”. New errors: “Open the valve disc” for a valve held up to the chamber before its disc was opened, “Finish the air swirler” for the swirler lowered in without its vanes, “Air swirler first” for the plate before it, “Hands full” for a Swap with something in the hands that it can't use (chambers, pumps, clamp bands, coils).
 
 The manual's pictures draw rubber lighter everywhere, so a seal shows on the dark panel. The two seal pages show the whole jacket or liner upside down.
 
@@ -437,7 +481,7 @@ Open "- [ ]" items per section. Sections where everything is ticked or supersede
 - [Second player's playtest](#second-players-playtest-2026-12-29): 15 tasks in priority order.
 - [Calf engine connections](#calf-engine-connections-2026-12-27) has four open checks.
 - [Knee crossover and cable guard](#knee-crossover-and-cable-guard-2026-12-27) has three open reach checks.
-- [Booster chambers](#booster-chambers-2026-12-29) has fifteen open checks on five stages.
+- [Booster chambers](#booster-chambers-2026-12-29) has twenty-four open checks on seven stages.
 - [Booster chamber rings](#booster-chamber-rings-2026-12-29) has six open checks.
 - [Booster pumps](#booster-pumps-2026-12-27) has 28 open bench checks.
 - [Left leg closures](#left-leg-closures-2026-12-27) covers the rear lug and the second turnover.
@@ -689,6 +733,82 @@ Review changes
 - Send it down · “Lower the lift: the floor over your head becomes the one you stand on.” → “Lower the chest floor into the pit.”
 - New prompts include “Step clear of the chest base.”, “Look for the part on its shelf.”, “Load the part on the parts trolley.”, “Unhook the ….”, “Unhook the … first.” and “Pump the … clear, or unhook it.” (previously “Pump the … off the floor, or unhook it.”)
 
+## Covers and posts — 2026-12-30
+
+The skeleton is closed: 72 pieces on 11 pages. Covers over the leaning ribs and the backpack rails, blocks and pads for the backpack, four lifting posts
+by crane that you screw in yourself, and the column's plates and lids. Not played.
+
+All items: **Load** "Covers and posts" (`./play.command -- --stage=chest_covers`).
+
+- [ ] **Go to** COVERS AND POSTS · STEP 1 OF 11, "Rib covers": it shows as soon as the stage loads. **Judge:** do you see on which side of a rib its cover goes?
+- [ ] **Go to** STEP 5 OF 11, "Upper pads". **Judge:** does an upper pad go onto its key without a fight?
+- [ ] **Go to** STEP 6 OF 11, "First lifting post". **Judge:** once the crane has let go of the post, is it plain that you take hold of it and circle the mouse to screw it in?
+- [ ] **Go to** the same step. **Judge:** five turns by hand for each of the four posts: enough to feel its thread, or too many?
+- [ ] **Go to** STEP 10 OF 11, "Column plates". **Judge:** do you find the way round to the front of the column for its second plate?
+
+New text, to object to in play: stage and chapter "Covers and posts"; every title and goal of its pages in `game/workshop/tools/chest_frame.py`, such as
+"First lifting post", "Crane the first lifting post into its bracket and screw it down. Then secure it from below: washer, nut, split pin."; crane loads
+"First lifting post" to "Fourth lifting post"; the verb "Screw in" on a post; the refusal "Screw in the lifting post" (its washer, too early).
+
+The four lifting posts moved from their shelf at the far end of aisle 6 to chest rack A, behind the band floors, where the crane reaches them. The two upper pads lie in their old bay now, no longer in a drawer: the trolley takes them there.
+
+## Top frame — 2026-12-30
+
+The ribs are joined over your head: 42 pieces on 11 pages. Two band floors go by crane from rib to rib. Two top bands and the front rail are built on the
+floor stands and flown over. Four lifting brackets hang in one strap from the floor hoist and swing in from the side. Not played.
+
+All items: **Load** "Top frame" (`./play.command -- --stage=chest_frame`).
+
+- [ ] **Go to** TOP FRAME · STEP 1 OF 11, "First band floor": it shows as soon as the stage loads. **Judge:** do you find the two band floors, one on the other at the front of chest rack A?
+- [ ] **Go to** STEP 3 OF 11, "First top band". **Judge:** is it plain that both bands lie on the stands at once, side by side?
+- [ ] **Go to** STEP 5 OF 11, "First band on", on the crane. **Judge:** the platform hangs to the east of the chest for both bands now, not before it. Do you see the ribs the band comes down on?
+- [ ] **Go to** STEP 7 OF 11, "Front brackets". **Judge:** does a bracket in its one strap swing in the way you expect when you turn it?
+- [ ] **Go to** STEP 8 OF 11, "Rear brackets". **Judge:** can you get at "Unhook" without searching? It is out of sight from most places behind the chest.
+- [ ] **Go to** STEP 9 OF 11, "Front rail". **Judge:** do you see that the two halves go in from the two ends of the stands?
+
+New text, to object to in play: stage and chapter "Top frame"; every title and goal of its pages in `game/workshop/tools/chest_frame.py`, `chest_bands.py`
+and `chest_rail.py`, such as "Front brackets", "Swing a lifting bracket into each band from the front with the floor hoist, then screw it from below.";
+crane loads "First band floor", "Second band floor", "First top band", "Second top band", "Front rail"; refusals "Finish the top band" and "Finish
+the front rail" (the stands sent down, or the crane, while it is half built), "Crane the band off" (a rail half brought to the stands while a band
+still lies there).
+
+Changed for every load: of two pieces on the trolley's side rack only the upper one is offered to the hook. The floor hoist's front feet may reach a hand's
+width over the edge of the chest's pit, its wheels may not (before, "Go round the pit" came as soon as a toe was over). STEP 6 "Second band on" has the
+row "Fly clear of the chest lift", because the platform would stand where the hoist comes next. The same row is gone from "Beam on top" in "Shoulder
+beam": that page was done before it was ever asked for. The crane offers its trips in the manual's order: after the second
+band floor it goes to the first top band, not to the second.
+
+Changed after the review: a part that hangs across lights itself to be turned, on every page with the floor hoist (before, only its place said "Turn the
+…"). "Take off the …" is new: it names a light part that lies too low over a heavy one on the trolley's side rack, and that part glows. The floor stands,
+the chest lift and the crane wait for a part that is home on the hook ("Unhook the …"): the stands sank away from under a rail half. A bracket's strap
+is longer, so a bracket can be let down on the floor as well.
+
+## Shoulder beam — 2026-12-30
+
+The chest's shoulder beam: 66 pieces on 13 pages. Its channel goes by crane onto two floor stands that rise from the hall's floor, is built out there,
+and flies over to the ribs in two straps. Then wedges, rib caps, both front ribs, the back plates and the backpack rails. Not played.
+
+All items: **Load** "Shoulder beam" (`./play.command -- --stage=chest_beam`).
+
+- [ ] **Go to** SHOULDER BEAM · STEP 1 OF 13, "Beam channel": it shows as soon as the stage loads. **Judge:** do you find the floor stands and their pedal without searching?
+- [ ] **Go to** STEP 2 OF 13, "Shoulder blocks". **Judge:** is there room for the hoist, the trolley and you around the raised stands?
+- [ ] **Go to** STEP 2 OF 13, with a shoulder block on the hook, and aim at the hoist's lowering knob. **Judge:** do the new arrowheads tell you which way to pull the mouse?
+- [ ] **Go to** STEP 4 OF 13, "Neck pad", with the pad down on the beam. **Judge:** is it plain that it stays on the hoist until two of its screws are in?
+- [ ] **Go to** STEP 5 OF 13, "Beam on top". **Judge:** does the beam hang in its straps as something heavy would?
+- [ ] **Go to** STEP 8 OF 13, "First front rib". **Judge:** from the platform before the chest, do you see the knee the rib comes down on?
+- [ ] **Go to** STEP 13 OF 13, "Second backpack rail". **Judge:** the hoist can back out only a hand's width there and has to turn: is that plain, or a nuisance?
+
+New text, to object to in play: stage and chapter "Shoulder beam"; every title and goal in `PAGES` of `game/workshop/tools/chest_beam.py` and
+`chest_frame.py`, such as "Beam webs", "Lower four webs into the beam."; crane loads "Beam channel", "Shoulder beam", "First front rib", "Second front
+rib"; refusals "Raise the floor stands" (the crane, with the channel, while they are down), "Step off the pads" (someone or a machine stands on one),
+"Finish the shoulder beam" (sent down, or craned away, half built), "Crane the beam off" (sent down under the finished beam), "Beam channel first".
+
+Changed after the review: the neck pad, both back plates and, in "Ribs and spine", the column head stay on the floor hoist's hook until two of their
+screws are in, and only then "Unhook" is offered (before, they stood there with no screw at all). New refusals at Unhook, bar and pump: "Two screws
+first", "One more screw". The neck pad hangs 20 mm short of its seat until then. Empty hands that look at a place of a later step get no word from it
+any more; the wrong part tried there still does. Moving the empty crane out of the way no longer turns the manual to that crane's next trip while its
+load is unfinished, in every section.
+
 ## Ribs and spine — 2026-12-29
 
 The chest grows up from its lowered floor: 80 pieces on 11 pages, by hoist, crane, parts trolley and hand. You stand on the chest's own floor. The
@@ -739,20 +859,139 @@ test stud is caught but not lifted: "Lift the mount". Unfinished work a bench ke
 ("Finish the mount", "Wind the inner layer") instead of "Unfinished" and an "E Carry" that was then refused. "Cable clip first" with that very clip in the hands is "Wrong place", on every build. A Swap that can't be finished puts all back
 and says what is missing ("M8 × 25 screw missing"). Open for you: the finished mounts are carried 26 to 28 m from the stand to the chest, four times.
 
+## Power core heart — 2026-12-30
+
+Load **Power core heart** (`./play.command -- --stage=core_heart`). Player feedback remains open.
+
+- [ ] Go to Power core heart · STEP 8 OF 21, “Glass tube”. Can you tell where the front seal goes once the glass is in place?
+- [ ] Go to Power core heart · STEP 18 OF 21, “First glow”. Can you see the first light through the glass when the cartridge turns?
+- [ ] Go to Power core heart · STEP 19 OF 21, “Push the heart”. Can you feel each of the three magnetic stops?
+- [ ] Go to Power core heart · STEP 20 OF 21, “Swing the door”. Does the glow still light the inside as the door swings shut?
+- [ ] Go to Power core heart · STEP 21 OF 21, “Throw the lever”. Can you tell when the bolts lock?
+
+New stage and chapter “Power core heart”. New prompts include “Heart bar”, “Lean”, “Push the arc tube”, “Slide the glass”, “Turn the cartridge”, “Swing the door” and “Throw the lever”. New refusals include “Turn the starter cartridge”, “Push the heart home” and “Shut the door”.
+
+New pages and goals in order
+
+1. **Rear drum** Bolt the copper carrier to the three lugs.
+2. **Rear electrode** Seat the electrode and capsule, then press the graphite ring home.
+3. **Three posts** Spin the three posts into the hub.
+4. **Rings and spacers** Slide three spacers between each ring and the getter.
+5. **Spring the stack** Fit the plate and springs. Tighten each nut to the shoulder.
+6. **Arc tube** Push the arc tube through the rings to the rear electrode.
+7. **Front electrode** Press the electrode into the ring and clip the sleeves onto the posts.
+8. **Glass tube** Fit the seal and walk the glass tube home. Fit the front seal and head.
+9. **Tie bars** Hook the bars into the drum and tighten the screws in opposite pairs.
+10. **Hoops** Snap the hoops over the bars and fasten each hoop.
+11. **Rear glass** Press the seal and glass into the drum. Turn the retaining ring home.
+12. **Feed-through** Seat the seal and bolt the ceramic feed-through to the head.
+13. **Starter socket** Press the socket onto the spring and squeeze the ring into the groove.
+14. **Grab bar** Push the grab bar into the rear drum and tighten the four screws.
+15. **Front sleeve** Thread the pillars into the head and push the sleeve home.
+16. **Gas flask** Spin the flask into the head beside the socket.
+17. **Ring contact** Screw the face onto the pillars and press the contact into the groove.
+18. **First glow** Push the starter cartridge in and turn clockwise a quarter turn.
+19. **Push the heart** Set the heart in the bore. Hold the grab bar and lean forward through three coils.
+20. **Swing the door** Shove the heavy door shut by the grab bar.
+21. **Throw the lever** Pull the lever down until the eight bolts snap home.
+
+## Power core door — 2026-12-30
+
+Load **Power core door** (`./play.command -- --stage=core_door`). Player feedback remains open.
+
+- [ ] Go to Power core door · STEP 1 OF 64, “Hinge barrels”. Can you pick the barrel off the upper deck when the stage opens?
+- [ ] Go to Power core door · STEP 9 OF 64, “Plate and rim”. Does the cue show which pieces to move to clear the long hold?
+- [ ] Go to Power core door · STEP 18 OF 64, “First latch”. Can you tell how the first latch sits in its gap?
+- [ ] Go to Power core door · STEP 57 OF 64, “Window frames”. Can you see which two frames each screw holds?
+- [ ] Go to Power core door · STEP 63 OF 64, “Bench test”. Can you feel the lever pass the point where the spring takes over?
+- [ ] Go to Power core door · STEP 64 OF 64, “Hang the door”. Can you see both barrels meet the ring as you push?
+
+New stage text reads “Build the pressure door, test the eight bolts and hang the door on the ring.”
+New controls and prompts include “Heavy door”, “Door lever”, “Tighten”, “Turn”, “Slide”, “Tap”, “Press”, “Seat the seal”, “Pinch”, “Squeeze”, “Bend the tab”, “Push the door”, “Haul the lever”, “Lift the lever”, “Test the door lever”, “Check the manual” and “Hang the door”. The smaller builds use the existing parts list names.
+
+New manual text, listed once per different page.
+
+- **Hinge barrels** — Load the spring and pins, screw in the studs and pinch the pins together.
+- **Rim dowels** — Tap both dowels into the rim block.
+- **Plate and rim** — Press the six rim blocks onto the plate.
+- **Grab bar** — Bolt the grab bar into the block and tap in the dowels.
+- **Grab block** — Press the grab block onto the free edge.
+- **Hinge side** — Bolt both barrels into the hinge block and tap in the dowels.
+- **Hinge block** — Press the hinge block onto the opposite edge.
+- **Latch guide** — Press the bush into the latch guide.
+- **Cam follower** — Spin the follower into the tail.
+- **Bolt and spring** — Slide in the bolt and spring. Squeeze the tail against the spring.
+- **Latch dowel** — Tap the dowel below the foot.
+- **First latch** — Seat the first latch and tighten both screws.
+- **Round the clock** — Seat the other seven latches and tighten their screws.
+- **Shaft key** — Press the key into the shaft.
+- **Lever shaft** — Press in the bush and slide the shaft through.
+- **Slotted disc** — Fit the disc over the rollers and squeeze the ring onto the shaft.
+- **Rim screws** — Turn the door over and tighten the ten rim screws.
+- **First window** — Press the panes and gasket into the recess and seat the frame.
+- **Spring strut** — Slide the spring and rod into the tube.
+- **Snatch springs** — Secure the crank, fit the dowels and squeeze both struts onto the pins.
+- **Glass and gaskets** — Press seven more pairs of panes around their gaskets.
+- **Window frames** — Seat seven frames and tighten the eight shared screws.
+- **Two rubbers** — Run a thumb around each seal.
+- **Front cover** — Lower the cover over the dowels and tighten the four screws.
+- **Lever arm** — Slide the arm into the boss and tighten both long screws.
+- **Grip** — Slide the sleeve and five rings onto the arm. Turn the collar home.
+- **Lever on** — Turn the door back. Fit the lever, washer and nut, then bend the tab.
+- **Bench test** — Haul the lever down, then lift the lever back up.
+- **Hang the door** — Push the open door into the hinge pockets on the rear ring.
+
 ## Power core shell — 2026-12-26
 
 New refusal on 27 December at the crane before the shell is complete — “Finish the core shell first.” This applies to forward pickup only. A core already on the magnets can still return. Older saves with the core delivered first move the shell to its stand intact.
 
-A new stage: the first half of the power core's shell, built by hand on the heavy module rig. Tests with real keys and mouse are green and pictures inspected; not played.
+The original three steps had input checks and pictures. The chapter now continues through the front contact. Player feedback is still open.
 
 All items: **Load** "Power core shell" (`./play.command -- --stage=core_shell`).
 
-- [ ] **Go to** POWER CORE SHELL · STEP 1 OF 3, "Keel rails": press INSERT, fetch both rails and set them on the rig. **Judge:** did you find where each rail goes without help?
-- [ ] **Go to** STEP 2 OF 3, "Bottom skin": lay the skin and bolt it down. **Judge:** does laying the curved skin feel like handling a big heavy sheet?
-- [ ] **Go to** STEP 3 OF 3, "End rims": stand both rims and close the rim cramps. **Judge:** are the cramps fun or fiddly?
+- [ ] **Go to** POWER CORE SHELL · STEP 1 OF 30, "Keel rails": press INSERT, fetch both rails and set them on the rig. **Judge:** did you find where each rail goes without help?
+- [ ] **Go to** STEP 2 OF 30, "Bottom skin": lay the skin and bolt it down. **Judge:** does laying the curved skin feel like handling a big heavy sheet?
+- [ ] **Go to** STEP 3 OF 30, "End rims": stand both rims and close the rim cramps. **Judge:** are the cramps fun or fiddly?
 - [ ] The dark slab with the yellow INSERT button beside the rig is still an old box; on the look list.
 
 New text, to object to in play: "Core shell" (was "PC-201 · Core shell"), "Set the narrow keel rail, then the wide keel rail, on the heavy module rig.", "Lay the bottom skin over both keel rails and bolt it down.", "Stand a bottom rim at each end of the bottom skin and fasten both rims with the rim cramps.", "Finish the core shell's end rims."
+
+### Shell through the front contact, 30 December
+
+Load “Power core shell” (`./play.command -- --stage=core_shell`). In POWER CORE SHELL the first three steps lead straight into the bench work.
+
+- [ ] Go to STEP 4 OF 30, “Keyed plug”. **Judge** Does the cue lead you from the end rims to the nose disc on the waiting rack?
+- [ ] Go to STEP 8 OF 30, “Cradle walls”. **Judge** Can you tell which way the cradle wedges go in?
+- [ ] Go to STEP 15 OF 30, “Far panel”. **Judge** Can you see where to land the panel across the shell?
+- [ ] Go to STEP 25 OF 30, “Rear ring”. **Judge** Can you find the hinge quarter first?
+- [ ] Go to STEP 30 OF 30, “Front contact”. **Judge** Can you see the blade meet the fork?
+
+Stage summary changed from “Lay the keel rails, bottom skin and end rims on the heavy module rig.” to “Build the shell on the heavy module rig and bolt in the front contact.”
+Stage refusal changed from “Finish the core shell's end rims.” to “Fit the front contact.”
+New build names include “Nose”, “Far panel”, “Hinge quarter”, “Ring quarter” and “Front contact”.
+New page titles and goals, with repeated quarter steps listed once.
+
+- **Keyed plug** Slide the nose plug into the disc, fit the key inside and tighten the ring nut.
+- **Plug contact** Push a bush into each end. Fit the stud from outside, then the fork and thin nut.
+- **Nose** Lower the nose inside the front rim and screw the nose down from inside.
+- **Coil saddles** Bolt down the four coil saddles and screw a dog into each saddle.
+- **Cradle walls** Slide the cradle walls over the saddle tabs and tap the wedges down.
+- **Coil rubbers** Press the rubber buttons into the cradle walls.
+- **Upstands** Screw the far and near upstands to the bottom skin.
+- **Red mark** Tap the red mark into the outer slot.
+- **Panel skin and rims** Set the side rims in the skin and fasten the rim cramps.
+- **Hoop ribs** Seat the hoop ribs and lock each rib with two quarter-turn studs.
+- **Catch keepers** Screw the catch keepers into the pockets.
+- **Far panel** Lift the panel over the shell and bolt the panel to the far upstands.
+- **Latch sleeves** Press both latch sleeves outwards from the well.
+- **Dock bolt** Insert the dock bolt from behind and snap the keeper onto the front.
+- **Hinge bushes** Press the hinge bushes into the two pockets.
+- **Rear ring** Fit the hinge quarter, then the bottom, near and top quarters. Pin and bolt the ring.
+- **Foot and plate** Bolt the contact plate to the contact foot.
+- **Holders and bars** Fit the holders from behind and secure the copper bars with four nuts.
+- **Sprung contacts** Load each holder with a spring and pin, then snap on the ring.
+- **Lead terminal** Screw the lead terminal to the end of the bar.
+- **Front contact** Lower the contact blade into the plug fork and bolt down the foot.
 
 ## Crane teleporter — 2026-12-26
 
@@ -898,16 +1137,31 @@ is offered there.
 All items: **Load** "Power core coils" (`./play.command -- --stage=core_coils`).
 
 - [ ] **Go to** the waiting rack between the workbenches and the hip rig, as soon as the stage loads. **Judge:** are the bare tubes and jackets on the rack easy to find and take?
-- [ ] **Go to** Power core coils, STEP 3 OF 41, "Inner layer". **Judge:** does holding TURN feel like winding something heavy?
-- [ ] **Go to** Power core coils, STEP 3 OF 41, "Inner layer". **Judge:** is it clear where the strip comes from once you clip it on?
-- [ ] **Go to** Power core coils, STEP 5 OF 41, "Outer layer". **Judge:** is it clear the outer layer is wound with empty hands, not fetched?
-- [ ] **Go to** Power core coils, STEP 9 OF 41, "Lead bar". **Judge:** does the lead held upside down on the stand read as something you drop parts into?
-- [ ] **Go to** Power core coils, STEP 10 OF 41, "Quarter-turn locks". **Judge:** does dragging a knob home feel like a lock shutting?
-- [ ] **Go to** Power core coils, STEP 8 OF 41, "Straps"; finish coil 1, then lift another bare tube off the waiting rack and look back at its place. **Judge:** does the finished coil standing there read as a swap for the tube in your hands?
-- [ ] **Go to** Power core coils, STEP 8 OF 41, "Straps"; lift the finished coil off its stand and take it to the rack. **Judge:** can you see the green ghost well enough with the coil in front of you?
-- [ ] **Go to** Power core coils, STEP 18 OF 41, "Inner layer". **Judge:** is three turns a second the right speed for the later coils?
+- [ ] **Go to** Power core coils, STEP 3 OF 45, "Inner layer". **Judge:** does holding TURN feel like winding something heavy?
+- [ ] **Go to** Power core coils, STEP 3 OF 45, "Inner layer". **Judge:** is it clear where the strip comes from once you clip it on?
+- [ ] **Go to** Power core coils, STEP 5 OF 45, "Outer layer". **Judge:** is it clear the outer layer is wound with empty hands, not fetched?
+- [ ] **Go to** Power core coils, STEP 9 OF 45, "Lead bar". **Judge:** does the lead held upside down on the stand read as something you drop parts into?
+- [ ] **Go to** Power core coils, STEP 10 OF 45, "Quarter-turn locks". **Judge:** does dragging a knob home feel like a lock shutting?
+- [ ] **Go to** Power core coils, STEP 8 OF 45, "Straps"; finish coil 1, then lift another bare tube off the waiting rack and look back at its place. **Judge:** does the finished coil standing there read as a swap for the tube in your hands?
+- [ ] **Go to** Power core coils, STEP 8 OF 45, "Straps"; lift the finished coil off its stand and take it to the rack. **Judge:** can you see the green ghost well enough with the coil in front of you?
+- [ ] **Go to** Power core coils, STEP 18 OF 45, "Inner layer". **Judge:** is three turns a second the right speed for the later coils?
 - [ ] **Go to** the waiting rack as the stage loads; lift a bare tube, then aim back at its place. **Judge:** is it clear that a click puts it back?
-- [ ] **Go to** Power core coils, STEP 3 OF 41, "Inner layer"; clip on the winding, then drag TILT. **Judge:** does the reel tipping with the coil look right?
+- [ ] **Go to** Power core coils, STEP 3 OF 45, "Inner layer"; clip on the winding, then drag TILT. **Judge:** does the reel tipping with the coil look right?
+
+- [ ] **Go to** Power core coils, STEP 42 OF 45, "Coils in". **Judge** Can you tell which cradle will take the coil in your hands?
+- [ ] **Go to** Power core coils, STEP 43 OF 45, "Plug in the leads". **Judge** Can you find every lock knob from the side of the rig?
+- [ ] **Go to** Power core coils, STEP 44 OF 45, "Nose cover". **Judge** Can you find the cover on the rack?
+- [ ] **Go to** Power core coils, STEP 45 OF 45, "Close the nose". **Judge** Can you see where the cover fits above the plug?
+
+On 30 December the stage summary changed from “Build the four coils, four leads and the earth cap on the workbenches.” to “Wind and seat four coils, lock the leads and earth cap, then fit the nose cover.”
+The delivery start refusal changed from “Fit the front contact.” to “Fit the nose cover.”
+New wording includes “Nose cover”, “Lock the plugs”, “Lock the leads” and “Put the bare nose cover back on the waiting rack.”
+The four new steps above have these goals, in order.
+
+- Lower each coil into a cradle with the terminals facing the open side.
+- Fit the four leads and turn their knobs a quarter turn. Plug in and lock the earth cap.
+- Press the gasket and both rubber buttons into the nose cover.
+- Slide the nose cover into the notch above the plug.
 
 New player text (object to any in play):
 
@@ -6297,11 +6551,9 @@ Mechanical test passes are separate from these playtest results.
 
 Load **Robot's eye** (`./play.command -- --stage=head_eye`). Go to **Robot's eye**. The first page opens on load. The questions below are for play. Automated checks do not answer them.
 
-HP4 start update. **Robot's eye** now starts with one set of rings already on the floor. On **Robot's eye**, **STEP 1 OF 16 · Camera foot with its lock pin**, does the light lead straight to the foot drawer?
+Workbench 4 is free by now: the finished chamber rings went onto their chambers by crane. On **Robot's eye**, **STEP 1 OF 16 · Camera foot with its lock pin**, does the light lead straight to the foot drawer? The two questions about taking a ring off first no longer come up and are dropped.
 
-For the two ring questions below only, load **Head sensor fitting** (`./play.command -- --stage=head_sensors`) and finish the crown. Go to **Robot's eye**, **STEP 1 OF 16 · Camera foot with its lock pin**. In those two rows, “on load” means as this page first opens in continuous play.
-
-The previous stages leave the clamp bands on Workbenches 1 and 2, the pumps on 3 and the chamber rings on 4. Once the crown is retained and the crane is clear, either finished ring can come off. The light leads to one, then its place in front of the shelf, the foot drawer and a free stand. Keep the short drawer prompts. The first review found the table and focus controls easiest to read, and the small screws, plugs and pin hardest. Identical rods may trade places. The glasses snap to orientation.
+The previous stages leave the clamp bands on Workbenches 1 and 2 and the pumps on 3. Keep the short drawer prompts. The first review found the table and focus controls easiest to read, and the small screws, plugs and pin hardest. Identical rods may trade places. The glasses snap to orientation.
 
 Player text changes
 - “Build and test the camera on Workbench 2.” → “Build and test the camera on a free stand.”
@@ -6311,8 +6563,6 @@ Player text changes
 
 | Go to | Judge | New page goal and control rows |
 |---|---|---|
-| STEP 1 OF 16 · Camera foot with its lock pin, on load | Does the light show which ring to take off first? | E Carry |
-| STEP 1 OF 16 · Camera foot with its lock pin | Can you find the foot drawer after putting the ring down? | E Carry |
 | STEP 1 OF 16 · Camera foot with its lock pin | Does the lift arrow agree with the drag after turning the foot? | Hang the camera foot on a free stand. Fit and lift the lock pin. Lift the lock pin |
 | STEP 2 OF 16 · Turning table | Can you see both stops as the table swings? | Fit the bearings and turn the table. Turn the table |
 | STEP 3 OF 16 · Worm drive | Does the worm turn far enough for you to see the table creep? | Fit the drive and spin the worm. Scroll to zoom in on the pin. Spin the worm |
@@ -6467,6 +6717,42 @@ Load **Arm mast** (`./play.command -- --stage=arm_mast`). New pages in chapter *
 | j | STEP 17 OF 17 · Hold return | Lift each pin and pull the shoe clear. Walk the elbow hold home. | Can you tell when to push the hold home? |
 
 Refusals changed in this stage. “Plug both oil hoses in first.” → “Connect both oil hoses”, “Haul the arm to the top first.” → “Raise the arm fully”, “Close the jaw handle first.” → “Close the jaws”, “Parked” → “Cart parked”, “Blocked” → “Path blocked”, “Posts moving” → “Still moving”. Oil operation remains unavailable in this trial.
+
+### Power core lid
+
+Load Power core lid (`./play.command -- --stage=core_close`). The door starts locked.
+
+**Look settled.** The user on the finished core's picture, 30 Dec 2026: "looks fucking awesome bro". Change nothing about its shape or colours. The build itself is not played yet.
+
+- [ ] At load, Power core lid · STEP 1 OF 12, “Panel skin and rims”, can you find the near panel on the rack?
+- [ ] Power core lid · STEP 6 OF 12, “First catch”, does flicking the hook make the spring action clear?
+- [ ] Power core lid · STEP 9 OF 12, “Lid”, can you follow the bar to Down and see the lid snap home?
+- [ ] Power core lid · STEP 12 OF 12, “Pads on”, can you see which seam takes each lifting pad?
+
+New stage “Power core lid”. New prompts “Flick the hook”, “Press the lid” and “Lift the lever”.
+New refusals include “Press the lid and park the clamps”, “Fit the lifting pads”, “Take off the backpack”, “Lift the door lever” and “Unhook the crane”.
+New step instructions cover sliding the panel in, tightening three bolts, fastening the lid rims, turning the rib studs, testing one catch, repeating seven, pressing the lid, raising and parking the clamps, and fitting both pad faces and pads.
+The first three steps repeat the far panel recipe. The two pad builds each get their own step.
+
+### PC3 · Carry the built core to the chest
+
+Load **Core delivery** (`./play.command -- --stage=core`). The old store pickup and spare core stand are gone. Earlier feedback on that pickup is historical.
+
+- [ ] At load, Core delivery · STEP 1 OF 2, “Deliver and guide the core”, can you line up the crane with both pads on the rig?
+- [ ] Core delivery · STEP 1 OF 2, “Deliver and guide the core”, after flying to the chest, can you find the guide from the right lift?
+- [ ] Core delivery · STEP 2 OF 2, “Retain and connect the core”, can you reach the four captive bolts around the door?
+
+New delivery goal “Crane the core into the chest's rear dock.” New refusals include “Power core first”, “Throw the door lever”, “Press lid and park clamps”, “Take off the backpack” and “Unhook the crane”. The backpack waits for the lever, bolts and connection.
+
+### PC4 · Core controls and returns
+
+Wording changes for the door, heart and delivery pages
+
+- “Part” → the stock screw title on the lever and heart. “Tighten” stays.
+- “Turn the cartridge” → “Push the cartridge” until half stroke, then “Turn the cartridge”.
+- “Core · E Use” → “Core bolt · E Fasten” or “Rear plug · E Connect”. Reverse actions use “Loosen” and “Disconnect”.
+- With the door open, “Throw the door lever” → “Shut the door” for core pickup and the backpack. The lever instruction follows once shut.
+- A hidden socket seal now uses “Step along the bench” with the floor arrow when the bench roll cannot expose the bore and a clear spot exists.
 
 ## FG2 · Robot finger
 
@@ -6680,6 +6966,31 @@ New text includes the picker title and summary, 36 titles and goals in
 Elbow ram, Finished ram, Swap, Wrap, Stretch, Stick, Grip, Pull and Push.
 The remaining verbs reuse earlier fittings and rig actions. No player verdict yet.
 
+### RVJ1 · Ram handling
+
+Elbow rams, STEP 18 OF 36, Piston and rod. “Take the finished ram at the V blocks or build the second ram from the rod.” → “Swap at the V blocks or build the second ram from the rod.” Both choices stay lit. The arrow follows the aimed choice. A blocked sling uses the existing “Path blocked” refusal.
+
+### AL6 · Elbow lines and Forearm shells
+
+Headless input and mesh checks are separate from these open player questions.
+
+Load **Elbow lines** (`./play.command -- --stage=arm_lines`). In Elbow lines
+
+- STEP 1 OF 26 · Take-up tracks (on load). Can you find both track seats from the stock?
+- STEP 15 OF 26 · Elbow cable. Does the next groove stand out after each pull?
+- STEP 24 OF 26 · Line travel. Can you follow the slides and hose bends from the oil controls through the full swing?
+- STEP 26 OF 26 · Heel support. Is the moment the heel takes the weight clear?
+
+Load **Forearm shells** (`./play.command -- --stage=arm_shells`). In Forearm shells
+
+- STEP 5 OF 11 · Front shield. Can you see the shield engage the rails from the lifting position?
+- STEP 11 OF 11 · Clamp screws. Can you tell which screws still need tightening?
+
+New text includes both picker titles and summaries, 37 page titles and goals in
+[the manual](../../game/workshop/assets/manual-chapters.json), part and tool names,
+Wind, Compress, Cut, Draw, Crimp, Test, Connect, Charge, Retract, Advance, Pin,
+Isolators, Mast head, Mast oil, Oil Up, Oil Down, Shoes, Carriers, Shoe pins, Arm cart,
+Heel, “Wrong groove”, “Too short” and “Charge the rams”. Blocked lifts reuse “Path blocked”.
 ## AL7 · Valve tray
 
 Load **Valve tray** (`./play.command -- --stage=arm_tray`). Chapter **Valve tray** starts with the bed on the stock shelf.
@@ -6750,6 +7061,32 @@ Load **Wrist rams** (`./play.command -- --stage=arm_wrist_rams`). Chapter **Wris
 
 New [picker title and summary](../../game/workshop/assets/build-stages.json), 41 [titles and goals](../../game/workshop/assets/manual-chapters.json), part names from the ledger, Wrist ram, Finished ram and actions Take, Grip, Hook, Lay, Thread, Wrap, Stretch, Slide, Pull, Push, Fit, Index, Torque, Press, Tip, Tap, Hang, Rack, Hoist, Close, Check, Turn and Swap. Obstructions use Path blocked. Wrist flange and neck goals changed “Torque” to “Tighten” for the shared wording check. The wrench action stays Torque.
 
+## AL10 · First elbow stroke
+
+“Oil Up” and “Oil Down” with Hold → “Mast oil” with Raise and Lower. “Hold Oil Up to 100° and Oil Down to 90°.” → “Raise the forearm to 100° and lower the forearm to 90°.” Only the working grip lights during paired shoe motion.
+
+## AL10 · Wrist power
+
+New stage and chapter **Wrist power**. New picker line “Connect the wrist lines and drive both rams.” New pages and goals in order.
+
+- **Rim clips** — Clamp the short clips by the cooler and the deep clips behind the wrist.
+- **Rolling bends** — Thread each wrist oil line through a bend guide.
+- **Rear oil lines** — Cut both rear lines at the marks and plug both ends of each line.
+- **Rear collets** — Pull back on both rear lines.
+- **Outer oil lines** — Cut both outer lines at the marks and plug both ends of each line.
+- **Hose gates** — Slide the gates over each pair of wrist lines.
+- **Jumper socket** — Crimp the jumper socket into the flange.
+- **Test supply** — Lock the pump shaft and bleed both fill valves.
+- **First stroke** — Drive each wrist ram to both stops and back to centre.
+- **Wrist lines** — Turn the wrist both ways and centre the vane.
+- **Vent** — Vent both valves and release the shaft lock.
+- **Cooler supply** — Plug the cooler lead into the tray.
+- **Wrist boot** — Stretch the wrist boot over the ball pins.
+- **Split form** — Close the split form around the boot.
+- **Boot lip** — Stretch the rolling gaiter onto the boot lip.
+- **Dock screw** — Lower the heel and pull the folded cart back to the bay.
+
+New tool names include Pump shaft, Fill valves, Wrist drive, Split form and Dock screw. New drag prompts include Bleed, Cycle, Sweep and Vent. No player verdict recorded.
 ### AL9 · Palm
 
 Load **Palm** (`./play.command -- --stage=arm_palm`). New text includes the Palm goals in manual-chapters.json, the stage description, parts list names and Hook, Push, Lift, Lower, Slide, Clamp, Tap, Turn, Torque, Snap, Press and Plug.

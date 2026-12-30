@@ -5,8 +5,8 @@ func start_job(stage := "arm_joint") -> void:
 	expect(await game.run_stage(stage)=="",stage+" starts")
 	driver = PlayerDriver.new(game)
 	mast = game.equipment.get_equipment("arm_mast")
-	var scratch := OS.get_environment("SWARM_SCRATCH")
-	game.save.path = (scratch+"/AL5/" if scratch!="" else "user://")+stage+"-%d.json"%OS.get_process_id()
+	var scratch := OS.get_environment("ARM_TEST_DIR")
+	game.save.path = (scratch+"/" if scratch!="" else "user://")+stage+"-%d.json"%OS.get_process_id()
 	await frames(4)
 
 func position_for_fit() -> void:
@@ -54,7 +54,54 @@ func fit(resume: bool) -> bool:
 		if not await approach(mast,"fit",label):return false
 		driver.key(KEY_E)
 		await frames(2)
-	if j.book()=="arm_cooler" and j.verb() in ["Turn","Spin"]:
+	if j.book()=="arm_rams" and j.lifting():
+		var saved_stroke: float = j.stroke
+		var side := int(j.step>=27)
+		var faces := PackedVector3Array()
+		for i in 46:
+			if i not in [43,45]:faces.append_array(j.rows[side*46+i].mesh.mesh.get_faces())
+		var load_mesh := TriangleMesh.new()
+		load_mesh.create_from_faces(faces)
+		for k in 101:
+			j.stroke = .01*k
+			j.follow()
+			var sling: Vector3 = j.straps[side].to_global(j.PICKUP)
+			var rope: Node3D = j.mast.build.rope
+			var local: Transform3D = j.rows[side*46].mesh.global_transform.affine_inverse()
+			for box in [j.mast.build.head,j.mast.build.jib.get_child(0)]:
+				var bounds: AABB = box.get_aabb()
+				var t: Transform3D = local*box.global_transform
+				for edge in 8:
+					for bit in [1,2,4]:
+						if edge&bit:continue
+						expect(not load_mesh.intersect_segment(t*bounds.get_endpoint(edge),t*bounds.get_endpoint(edge+bit)),"ram clear of "+box.name+" "+str(k))
+			for line in [rope,j.return_line]:
+				if not line.visible:continue
+				var t: Transform3D = local*line.global_transform
+				for i in 8:
+					var rim := Vector3.RIGHT.rotated(Vector3.UP,TAU*i/8)*.012
+					expect(not load_mesh.intersect_segment(t*rim,t*(rim+Vector3.DOWN)),"ram clear of fall "+str(k))
+			var tip := rope.to_global(Vector3.DOWN)
+			if j.return_line.visible:
+				for segment in j.reeving.wrap:
+					expect(tip.distance_to(segment.global_position)<.001,"continuous fall over beam")
+					expect(absf(tip.distance_to(j.SHEAVE)-j.Lift.RADIUS)<.00001,"groove radius")
+					expect(absf((tip-j.SHEAVE).dot(j.reeving.wheel.global_basis.z))<.00001,"between cheeks")
+					tip = segment.to_global(Vector3.DOWN)
+				expect(tip.distance_to(j.return_line.global_position)<.001,"continuous exit")
+				expect(absf((tip-j.SHEAVE).dot(j.return_line.global_basis.y.normalized()))<.00001,"tangent exit")
+				expect(absf((j.reeving.entry-j.SHEAVE).dot(rope.global_basis.y.normalized()))<.00001,"tangent entry")
+				tip = j.return_line.to_global(Vector3.DOWN)
+			expect(tip.distance_to(sling)<.001,"sling supported "+str(k))
+		j.stroke = saved_stroke
+		j.demand = saved_stroke
+		j.follow()
+	if j.book()=="arm_shells" and j.supported(j.current()):
+		motion(j.direction()*530)
+		await frames(4)
+		expect(j.stroke<.25,label+" load resists flick")
+		await travel(320,func():return j.step!=n)
+	elif j.book()=="arm_cooler" and j.verb() in ["Turn","Spin"]:
 		motion(j.direction()*650)
 		await frames(2)
 		expect(j.step==n and j.stroke<.5,label+" single flick cannot skip turn")
@@ -64,6 +111,16 @@ func fit(resume: bool) -> bool:
 		motion(j.direction()*530)
 		await frames(4)
 		expect(j.stroke<.25,label+" load resists flick")
+		if not trial:
+			await travel(240,func():return j.stroke>.58 or j.blocked)
+			await let_go()
+			expect(not j.blocked and j.stroke>.58,"crossing behind carrier")
+			await reload_mast("suspended crossing")
+			j = mast.job
+			if not await approach(mast,"fit",label):return false
+			driver.key(KEY_E)
+			await frames(2)
+			motion(j.direction()*530)
 		await travel(340,func():return j.step!=n or (trial and j.stroke==.5))
 		if trial:
 			expect(j.step==n and j.stroke==.5,label+" reversal")

@@ -77,7 +77,8 @@ func restore(data: Dictionary) -> void:
 			for i in 2:pair[i].rotation.x = 0
 		_hold_pose(0,PI/4)
 
-func assembled() -> bool:return mast.job!=null and mast.job.book() in ["arm_joint","arm_rams","arm_tray","arm_cooler","arm_wrist","arm_ball","arm_wrist_rams","arm_palm","arm_fingers","arm_grip"]
+func assembled() -> bool:return mast.job!=null and (mast.BENCHES.has(mast.job.book()) or mast.job.book() in ["arm_joint","arm_rams","arm_lines","arm_shells"])
+func powered() -> bool:return assembled() and (mast.BENCHES.has(mast.job.book()) or mast.job.book() in ["arm_lines","arm_shells"])
 func hand_trial() -> bool:return assembled() and mast.job.book()=="arm_rams" and mast.job.step==mast.job.LAST
 func active() -> bool:return mast!=null and (mast.swap==5 or assembled())
 func after(id: String) -> bool:return ORDER.find(step)>ORDER.find(id)
@@ -253,7 +254,7 @@ func _next() -> void:
 
 func value(id: String) -> float:
 	if id=="press":return progress if wheel()=="press" else 0.0
-	if assembled() and mast.BENCHES.has(mast.job.book()):return 0.0
+	if powered():return RUN-.5*sin(deg_to_rad(mast.job.degrees()*.5))
 	if hand_trial():return RUN-mast.job.bend
 	return TRIAL*(amount("bend")-amount("level"))+RUN*amount("straight")
 
@@ -263,10 +264,10 @@ func goal(id: String, target: float) -> void:
 		mast.job.crank(RUN-target)
 		return
 	if assembled() and id=="elbow":
-		# A quick circle can load the screw, but cannot whip the wrist through
-		# the stroke. The existing quarter-turn of play bleeds off under load.
+		# Discard any turn beyond the screw travel allowed on this tick.
 		var rate := .085 if step=="straight" else .019
 		target = move_toward(value(id),target,rate*get_physics_process_delta_time())
+		mast.kit.live[id].target = target
 	match step:
 		"press_top","press_low":_move(target)
 		"bend":_move(target/TRIAL)
@@ -351,20 +352,24 @@ func pose() -> void:
 	_hold_pose(travel,half)
 
 func _cart_pose(lift: float) -> void:
+	var heel: float = mast.job.advance_of(mast.job.END-1) if powered() else 0.0
+	if powered():lift = smoothstep(.60,.87,heel)
 	table.position = Vector3(0,DIAG,DIAG)*lift
 	var fold := clampf((amount("release")*3-1)*.5,0,1)
 	var angle := deg_to_rad(lerpf(-3,90,fold))
 	for i in [2,3]:
 		var post: Node3D = mast.guide.pieces[i]
 		post.global_transform = table.global_transform
+		if powered() and i==3:angle = lerpf(PI/2,deg_to_rad(-3),smoothstep(0,.6,heel))
 		for key in (["V_Post"] if i==2 else ["Heel_Front","Heel_Rear"]):
 			post.find_child(key,true,false).rotation.x = angle
 		if i==3:
 			var pad := post.find_child("Heel_Pad",true,false)
 			pad.position = Vector3(0,.1808,-1.8108)+Basis(Vector3.RIGHT,angle)*Vector3.UP*.604
-		cart.tool_solids[i-2].disabled = fold==1
+		cart.tool_solids[i-2].disabled = fold==1 and (i==2 or heel==0)
 	valve.position.x = .426 if step=="release" and progress>0 else .436
 	cart.bar.rotation.x = -deg_to_rad(35)*(1-absf(fposmod(amount("pump")*12,2)-1))
+	if powered():cart.bar.rotation.x = -deg_to_rad(77.3)*smoothstep(.87,1,heel)
 	for pair in rods:
 		for i in 2:
 			var eye: Node3D = pair[i]
@@ -434,16 +439,25 @@ func _press_pose() -> void:
 func _hold_pose(travel: float, half: float) -> void:
 	var distance := 1.046+RUN-travel
 	var extension := distance*amount("draw")*(1-amount("home"))
+	var parked := amount("home")
+	var retracted := 0.0
+	if powered():
+		parked = mast.job.advance_of(51)-mast.job.advance_of(54)
+		retracted = mast.job.advance_of(50)-mast.job.advance_of(55)
+		extension = (1-parked)*(1.046+minf(RUN,RUN-travel))
 	for side in holds:
 		var h: Dictionary = holds[side]
 		var shut := amount("close_"+side)-amount("open_"+side)
 		var unlocked := amount("pin_"+side)-amount("open_"+side)
+		if powered():
+			shut = 1-retracted
+			unlocked = mast.job.advance_of(50)-mast.job.advance_of(56)
 		h.Stage1.position.z = 1.30-extension*.74/(1.046+RUN)
 		h.Stage2.position.z = -.034-extension*(.306+RUN)/(1.046+RUN)
-		var drop := (.5*cos(half)-RUN)*(1-smoothstep(0,.2,amount("home")))
+		var drop := (.5*cos(half)-RUN)*(1-smoothstep(0,.2,parked))
 		h.Carrier.position.y = .43-RUN-drop
 		h.Spring.scale.y = 1+drop/.0996
-		h.Shoe.position.x = (.17 if side=="R" else -.17)*(1-shut)
+		h.Shoe.position.x = (1 if side=="R" else -1)*(.134 if powered() else .17)*(1-shut)
 		h.Pin.position.y = -.006+.02*maxf(unlocked,float(shut>0 and shut<1))
 		h.Reel.rotation.x = -extension/.062
 		h.Hose.scale.z = 1+extension/.149

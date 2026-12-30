@@ -571,33 +571,58 @@ func _spot_for(owner: String, sid: String, child: String) -> Variant:
 			_stepped.spot = spot
 			_stepped.away = feet.distance_to(spot)
 			return spot
+	# Rolling a long shaft cannot expose an axial socket. Try looking
+	# along the bore from the aisle at the end of the work. Check direct
+	# sight as well as the walk before pointing there.
+	var axis: Variant = freedom(id)
+	if axis is Vector3 and axis.is_equal_approx(Vector3.RIGHT):
+		var centre: Vector3 = game.stations[id].global_position
+		var end := bench.x if bench.x.dot(found.point-centre)>0 else -bench.x
+		for inset in [0.0,.1,.2]:
+			var spot: Vector3 = found.point+end*(game.REACH-.35-inset)+back*.76
+			spot.y = feet.y
+			if (spot+eye).distance_to(found.point)>game.REACH-.05:continue
+			if not game.targeting.can_see(found.point,found.allowed,found.through,found.depth,spot+eye) or not walks_to(feet,spot):continue
+			_stepped.spot = spot
+			_stepped.away = feet.distance_to(spot)
+			return spot
 	return null
+
+## What the player takes up standing, to ask the hall about.
+func _person(at: Vector3) -> PhysicsShapeQueryParameters3D:
+	var body: CapsuleShape3D = game.player_collision.shape
+	var person := CapsuleShape3D.new()
+	person.radius = body.radius+ELBOWS
+	person.height = game.player_collision.position.y+body.height/2-KERB
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = person
+	query.transform.origin = at+Vector3.UP*(KERB+person.height/2)
+	query.collision_mask = game.player.collision_mask
+	query.exclude = game.targeting._own_bodies()
+	return query
+
+func _floor_at(at: Vector3, asked: PhysicsShapeQueryParameters3D) -> bool:
+	var down := PhysicsRayQueryParameters3D.create(at+Vector3.UP*KERB,at+Vector3.DOWN*KERB,asked.collision_mask,asked.exclude)
+	var hit: Dictionary = game.get_world_3d().direct_space_state.intersect_ray(down)
+	return not hit.is_empty() and hit.normal.y >= cos(game.player.floor_max_angle)
+
+## Whether the player has room to stand at `at`, on a floor.
+func stands_free(at: Vector3) -> bool:
+	var query := _person(at)
+	return game.get_world_3d().direct_space_state.intersect_shape(query,1).is_empty() and _floor_at(at,query)
 
 ## Whether the player can walk straight from `from` to `to`, and stand there on the same floor.
 func walks_to(from: Vector3, to: Vector3) -> bool:
-	var body: CapsuleShape3D = game.player_collision.shape
-	var top: float = game.player_collision.position.y+body.height/2
-	var person := CapsuleShape3D.new()
-	person.radius = body.radius+ELBOWS
-	person.height = top-KERB
-	var query := PhysicsShapeQueryParameters3D.new()
-	query.shape = person
-	query.transform.origin = to+Vector3.UP*(KERB+person.height/2)
-	query.collision_mask = game.player.collision_mask
-	query.exclude = game.targeting._own_bodies()
+	var query := _person(to)
 	var space: PhysicsDirectSpaceState3D = game.get_world_3d().direct_space_state
 	if not space.intersect_shape(query,1).is_empty():return false
-	var floor_there := PhysicsRayQueryParameters3D.create(to+Vector3.UP*KERB,to+Vector3.DOWN*KERB,query.collision_mask,query.exclude)
 	# Sample the path too: a floor on the far side of a gap is no way off a deck.
-	var steps := ceili(from.distance_to(to)/body.radius)
+	var radius: float = game.player_collision.shape.radius
+	var steps := ceili(from.distance_to(to)/radius)
 	for i in range(steps,0,-1):
-		var feet := from.lerp(to,float(i)/steps)
-		floor_there.from = feet+Vector3.UP*KERB
-		floor_there.to = feet+Vector3.DOWN*KERB
-		var hit := space.intersect_ray(floor_there)
-		if hit.is_empty() or hit.normal.y < cos(game.player.floor_max_angle):return false
+		if not _floor_at(from.lerp(to,float(i)/steps),query):return false
 	# On the way, as wide as they are: they may well stand against the bench.
-	person.radius = body.radius-.01
+	query.shape.radius = radius-.01
 	query.transform.origin += from-to
 	query.motion = to-from
 	return space.cast_motion(query)[0] >= 1.0

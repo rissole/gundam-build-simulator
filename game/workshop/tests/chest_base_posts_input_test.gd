@@ -43,7 +43,8 @@ func bring(sid: String, last: bool) -> bool:
 		expect(said==[too_low%part],"rolled in too low, the hoist says so: "+str(said))
 		expect((await asks(sid,round)).contains(too_low%part),"and so does the place: "+shown())
 	await push(KEY_S,func():return hoist._flat(hoist._beside(hoist._hang())).length()>.55,240)
-	await pump(func():return hoist._along(hoist._hang())>.30,12)
+	# Stood as high as the pump goes, there is nothing to pump.
+	if hoist.height<float(hoist.data.hook[1])-.01:await pump(func():return hoist._along(hoist._hang())>.30,12)
 	said.clear();await ticks(120)
 	await push(KEY_W,func():return hoist.lets_in(BASE,sid),300)
 	expect(hoist.lets_in(BASE,sid) and (await cue()).place.any(func(row):return row.sid==sid and row.get("ready",false)),"over its blade, its place turns green: %.2f up, %s, %s"%[hoist._along(hoist._hang()),hoist._beside(hoist._hang()),said])
@@ -56,10 +57,9 @@ func bring(sid: String, last: bool) -> bool:
 	await let_down(func():return hoist.seated,1200)
 	expect(hoist.home_in() and said.is_empty(),"let down, it goes home: %s %s"%[hoist._hang().origin-home.origin,said])
 	lit=await cue()
-	expect(lit.fetch.size()==1 and lit.fetch[0].get("hook","")==uid,"home, the post itself glows to be unhooked: "+str(lit.fetch).left(200))
-	await let_down(func():return hoist._slack()>.05)
-	await aim("unhook:",eyes,beside());await driver.tap(KEY_E);await frames(5)
-	expect(hoist.load_uid.is_empty() and game.model.assemblies[BASE].slots[sid]==uid and game.model.items[uid].location=="installed","unhooked, it is fitted: "+shown())
+	# What its screws hold goes on with those (released()).
+	if not game.model.slot_definition(BASE,sid).has("hold"):expect(lit.fetch.size()==1 and lit.fetch[0].get("hook","")==uid,"home, the post itself glows to be unhooked: "+str(lit.fetch).left(200))
+	await released(sid)
 	said.clear();await push(KEY_S,func():return hoist._flat(hoist.hook()-home.origin).length()>1.2,300)
 	expect(hoist._flat(hoist.hook()-home.origin).length()>1.1 and said.is_empty(),"and the hoist rolls away empty: "+str(said))
 	return game.model.assemblies[BASE].slots[sid]==uid

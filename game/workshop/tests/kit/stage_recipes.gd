@@ -8,9 +8,11 @@ extends RefCounted
 const Stages = preload("res://scripts/build_stages.gd")
 const Codec = preload("res://scripts/pose_codec.gd")
 ## Recipe -> the stage boundary it starts from.
-const BASES = {"pelvis_flight": "pelvis", "pelvis_seated": "pelvis",
+const BASES = {"door_latches":"core_door", "door_tails":"core_door", "door_star":"core_door", "pelvis_flight": "pelvis", "pelvis_seated": "pelvis",
 	"left_knee_axle": "left_leg_build", "right_knee_axle": "right_leg_build",
-	"left_leg_hung": "left_leg_dock", "left_leg_plated": "left_leg_dock", "left_leg_lugged": "left_leg_build"}
+	"left_leg_hung": "left_leg_dock", "left_leg_plated": "left_leg_dock", "left_leg_lugged": "left_leg_build",
+	"booster_over": "booster_turnover", "booster_valved": "booster_chamber_second",
+	"booster_flange": "booster_frame"}
 
 static func is_recipe(name: String) -> bool:return BASES.has(name)
 static func base(name: String) -> String:return BASES.get(name,name)
@@ -19,6 +21,9 @@ static func known(name: String) -> bool:return is_recipe(name) or name in Stages
 ## Applies a recipe's moves to a workshop at its base boundary. Returns why not. Await it.
 static func make(game: Node, name: String) -> String:
 	match name:
+		"door_latches":return Stages.new(game).finish_door(23)
+		"door_tails":return Stages.new(game).finish_door(32)
+		"door_star":return Stages.new(game).finish_door(47)
 		"pelvis_flight":return _pelvis_flight(game)
 		"pelvis_seated":return _pelvis_seated(game)
 		"left_knee_axle":return _knee_axle(game,"left")
@@ -26,6 +31,9 @@ static func make(game: Node, name: String) -> String:
 		"left_leg_hung":return _left_leg_hung(game)
 		"left_leg_plated":return await _walked(game,"left_leg_dock",23)
 		"left_leg_lugged":return await _walked(game,"left_leg_build",22)
+		"booster_over":return _booster_over(game)
+		"booster_valved":return Stages.new(game)._booster_chamber(1,"valved")
+		"booster_flange":return _booster_flange(game)
 	return ""
 
 ## Why a restored workshop is not in the named state (empty when it is).
@@ -33,6 +41,12 @@ static func errors(game: Node, name: String) -> Array[String]:
 	if not is_recipe(name):return Stages.new(game).stage_errors(name)
 	var problems: Array[String] = []
 	match name:
+		"door_latches","door_tails","door_star":
+			game.manual_progress.refresh()
+			var index: int = {"door_latches":24,"door_tails":33,"door_star":48}[name]
+			var step: Dictionary = game.manual_progress.tracked()
+			if step.get("index")!=index or step.get("chapter",{}).get("id")!="core_door":
+				problems.append("Resume the pressure door at step %d, found %s"%[index,step.get("title","")])
 		"pelvis_flight":
 			var crane=game.equipment.get_equipment("service_crane")
 			if not (crane.ride.carrying() and crane._crane_owned() and crane.attached_count()==crane.required_ends and crane.task=="pelvis"):
@@ -58,7 +72,29 @@ static func errors(game: Node, name: String) -> Array[String]:
 			var slots: Dictionary=game.model.assemblies.left_leg.slots
 			if slots["rear_lug/bolt_2"].is_empty() or not slots.engine_cradle.is_empty():
 				problems.append("The inner rear hip lug should be bolted on, the engine cradle still to come.")
+		"booster_over":
+			if game.model.assemblies.booster_chamber_1.location!="support:chamber_bed_over_1" or game.equipment.get_equipment("ring_catch").lifting("booster_ring_1") or game.equipment.get_equipment("service_crane").station!="park":
+				problems.append("The first chamber should stand on its guide vanes, its rings tilted on their stand.")
+		"booster_valved":
+			if not game.model.milestone("booster_chamber_2","valved") or game.model.assemblies.booster_chamber_2.location!="support:chamber_bed_2":
+				problems.append("The second chamber should be built up to its valve on its flare.")
+		"booster_flange":
+			if game.model.assemblies.booster_engine_1.location!="support:engine_cart" or not str(game.model.assemblies.booster_engine_1.slots.plug).is_empty() or game.equipment.get_equipment("service_crane").station!="park":
+				problems.append("The joint flange should lie bare on the engine cart, the crane parked.")
 	return problems
+
+## The first chamber turned over by crane, its rings on Workbench 4 as they were last worked on.
+static func _booster_over(game: Node) -> String:
+	var stages = Stages.new(game)
+	game.equipment.get_equipment("work_stands").set_pose(game.runtime.definition("booster_ring_1").only_station,Basis(Vector3.RIGHT,1.1)*Basis(Vector3.UP,.8))
+	var error: String = stages._transfer("chamber_over_1")
+	return error if not error.is_empty() else stages._park()
+
+## The first engine's joint flange laid on the engine cart, the crane away.
+static func _booster_flange(game: Node) -> String:
+	var stages = Stages.new(game)
+	var error: String = stages._transfer("flange_1")
+	return error if not error.is_empty() else stages._park()
 
 ## The left leg pinned in the hip with the empty leg rig home, and none of the
 ## armour that goes on at the gantry.

@@ -1,6 +1,6 @@
 # CP6: the chest after its base
 
-Branch `swarm/CP6`, from main `1c620b21`. Goes on from [CP1](CP1-handoff.md) (how the base's pages are written) and [CM1](CM1-handoff.md) (how a kind gets its shelf).
+Slices 1 to 3 are in main (merges 51 and 55). Slices 4 and 5 are on `swarm/CP6`, merged with main's batches 57 to 59. Slice 6 is on the local branch `swarm/CP6-s6`. Goes on from [CP1](CP1-handoff.md) (how the base's pages are written) and [CM1](CM1-handoff.md) (how a kind gets its shelf).
 
 ## The pages up to the end of the skeleton
 484 pieces. All of them are stocked, on shelves or racks, already: no shelf is missing. H hand, T parts trolley, F floor hoist, C crane. A number is pieces.
@@ -9,13 +9,16 @@ Branch `swarm/CP6`, from main `1c620b21`. Goes on from [CP1](CP1-handoff.md) (ho
 | --- | --- | --- |
 | **1 Cockpit mounts** `chest_mounts`, 132 | On the workbench, one mount: base 3, rubber 4, latch body 4, slide and jaws 5, flag and cap 6, pull ring 2 and its first pull, cone 5 and the test stud. The other three the same, or by Swap. Then on the lowered base: 4 mounts, 16 deck screws. All H | Test stud, a small tool |
 | **2 Ribs and spine** `chest_ribs`, 80 | Rib feet 8 (F 4, H), spine header 14 (C 2, H), leaning ribs 8 (T 4, H), knees 12 (F 4, H), rear forks 4 (C 2, H), spine foot 17 (C 1, H), column 17 (T 2, F 1, H) | |
-| **3 Shoulder beam** `chest_beam`, 66 | On two floor stands: beam 14 (C 1, F 3, H). Over to the ribs by crane, wedges 2, rib caps 8, front ribs 10 (C 2, H), beam back 14 (F 2, H), backpack rails 18 (F 2, H) | **Floor stands, no model**; lifting bar and straps |
-| **4 Top frame** `chest_frame`, 42 | Band floors 2 (C), top bands 14 on the stands (C 2, H), bands on 2 (C 2 units, H), cable line (pull), brackets 12 (F 4, H), front rail 10 on the stands (F 2, H), rail on 2 (C 1 unit, H) | The hoist's strap |
-| **5 Skeleton closed** `chest_covers`, 72 | Rib covers 12, rail blocks 12, backpack pads 20 (T 2, F 2, H), lifting posts 16 (C 4, then wound), spine covers 12 (T 2, H) | |
+| **3 Shoulder beam** `chest_beam`, 66 | On two floor stands: beam 14 (C 1, F 3, H). Over to the ribs by crane, wedges 2, rib caps 8, front ribs 10 (C 2, H), beam back 14 (F 2, H), backpack rails 18 (F 2, H) | |
+| **4 Top frame** `chest_frame`, 42 | Band floors 2 (C), top bands 14 on the stands (C 2, H), bands on 2 (C 2 units, H), brackets 12 (F 4, H), front rail 10 on the stands (F 2, H), rail on 2 (C 1 unit, H) | |
+| **5 Skeleton closed** `chest_covers`, 72 | Rib covers 12, rail blocks 12, backpack pads 20 (T 2, F 2, H), lifting posts 16 (C 4, then wound), spine covers 12 (H) | |
 | **6 Neck box** `chest_neck`, 36 | On the trestles: nest 9 (F 5, H), top and flange 4 (C 2, H), flange screws 4, spoke 2 (C 1), ring nut 2 (wind), foot and key 4 (T 1, H), walls 11 (C the nest, F 1, T 2, H) | Trestles and shoes as something to build on; lifting bar |
-| **7 Neck on** `chest_neck_on`, 56 | Tray 3, side plates 22 (F 2, H), foot up 8 (C, twice), cover 3 (turn), strap 3, front key 3, cable line (pull), window 6, over to the lift (C 1 unit), neck screws 8 | |
+| **7 Neck on** `chest_neck_on`, 56 | Tray 3, side plates 22 (F 2, H), foot up 8 (C, twice), cover 3 (turn), strap 3, front key 3, window 6, over to the lift (C 1 unit), neck screws 8 | |
 
 - **Neck last, not first** (agreed). Nothing waits for it until the spine covers are on, so the chest grows on the lift first.
+- **No test lines** (agreed 30 Dec): the skeleton's page 18 and the neck's page 14, "Cable line (test)", are left out, they build nothing. The pull belongs to the
+  real "Neck cable", page 1 of the core dock (`dock.md`). Its way stays open in all that is built before: header holes (|X| 0.35, Z 12.82), spine foot, rungs,
+  the beam's top at (0, -0.90), diameter 0.10.
 - The front ties (14 pieces) wait for the cockpit's ride in, as designed: not in this packet.
 - **Models:** the lifting bar is finished on `swarm/R1` (never merge that branch: copy the file). Every magnet and eye place holds on main's final models (`eyes_on_models.py`).
 
@@ -48,8 +51,8 @@ Branch `swarm/CP6`, from main `1c620b21`. Goes on from [CP1](CP1-handoff.md) (ho
   its way it waits (`parts_trolley.gd` `_strikes`, `_draw_slides`). For every slide, in every stage.
 - What stands in the crane's way down has arrow and light as long as it does (`crane_ride.gd` `held_up`, looked at again twice a second, and only after C
   was refused).
-- **Still open:** the hoist's knob glows, but which way it opens shows only once it moves. The booster lane's `scripts/way_arrows.gd` is made for that: put
-  its heads on knob and handle once it is in main.
+- **Which way the hoist's knob opens** shows from when E is offered at it until it turns: arrowheads round its far rim (`floor_hoist.gd` `_show_way`). It is the
+  only valve worked that way. Once the booster lane's `scripts/way_arrows.gd` is in main, `_show_way` can call its `along()`.
 - Played on 2026-12-30 from the stage's start, by real input, 19 parts each from the save of the one before, nothing supplied: all 53 rows got done, each
   with its light and arrow. Five checks failed in three of the parts, all where the script put trolley or hoist or took the stairs west of the pit; the
   hoist left in the spine foot's way became a fix (`held_up`). That play is older than the last fixes: since then only the tests ran. Found on the way:
@@ -61,21 +64,104 @@ Branch `swarm/CP6`, from main `1c620b21`. Goes on from [CP1](CP1-handoff.md) (ho
   the hoist and both tests: `floor_hoist.gd` `rests`.
 - Judge a test on this Mac with `run_regressions.py --only NAME`, not by its own last line: that runner also fails a case for an `ERROR:` in its log. And
   look first who inherits a test you change (`grep -rn 'extends "res://tests/NAME' tests`).
-- Tests: `chest_ribs_crane_`, `_hoist_`, `_trolley_`, `_hand_input_test`, `chest_spine_hand_input_test`, `cue_chest_ribs`.
+- Tests: `chest_ribs_crane_` (header), `chest_forks_crane_`, `chest_ribs_hoist_`, `chest_hoist_deck_` (hooked, not lifted), `chest_ribs_trolley_`, `_hand_input_test`, `chest_spine_hand_input_test`, `cue_chest_ribs_1` and `_2`.
 - To try one on this Mac without the runner's limit: make the saves once with `tests/kit/stage_fixtures.gd` (its two environment variables) and start the test by itself.
 
-## Slice 3, Shoulder beam: start here
-Design: rows 8 to 14 of `design/torso/chest/parts/skeleton.md`, order in `chest-parts.json` `order` (`beam`, `land`, `wedges`, `caps`, `front`, `back`, `rails`). Nothing of it is written.
+## Slice 3, Shoulder beam: how it is made
+- **A build of its own** on the floor stands: `tools/chest_beam.py` (14 pieces, 4 pages), then one crane load onto the chest. The chest's own pages after it
+  are in `chest_frame.py`. Two trips have it for a load: `beam_channel` brings the bare channel, `shoulder_beam` takes the finished beam.
+- **The stands:** `scripts/chest_stands.gd`, model from `models/rigs/chest-stands`. One press of the pedal raises or lowers both. They don't rise with anyone
+  or anything on a pad, sink again under what comes in on the way, and stay up under a beam. The shafts are cut out of the floor's picture only.
+- **The lifting bar and its straps:** `scripts/beam_sling.gd`, model copied from `swarm/R1` (never merge that branch). It comes and goes with the crane, as the
+  gear of other trips does: `arm_cassette.gd`, `shoulder_support.gd`, `ring_shoes.gd`.
+- **The hook's height is the limit for the rail channels.** Over the beam the hoist has 8.9 cm left, their way in is 6 cm. A higher seat won't go.
+- The second rail channel comes out of its rack only a hand's width before something stands behind the hoist; it turns there and drives out.
+- The second CH-227 stands in its rack turned over, as it goes on (`chest_racks.py` `STAYS`, `over`).
+- `workshop-layout.json` in a merge conflict: start from the other side's file, then regenerate. The braces (`restraints`) are kept as the file has them, no script writes them.
+- `Staging.fill` with an empty list fills the whole build: a test that supplies a finished page has to ask first what is open.
+- A platform's side is chosen for the rack; look at the landing too (`beside` in `author_workshop_blockout.py`: the first front rib's hung over the chest).
+- **Fitted but still hooked:** a part that only its own screws hold stays on the hoist's hook until so many are in. The design's words ("the floor hoist
+  ... until two of its screws are in") become `held` in `chest-parts.json`; `tools/hoist_hold.py` writes `hold` {count, screws, short} into the connection
+  and the row "unhook" into the page; `scripts/hoist_hold.gd` is the game's side (state `holds:SLOT`, saved in the hoist as `holds`). `short` lets the part hang
+  short of its place until the screws draw it home. Hoist, crane, lift: `floor_hoist.gd` `keeps(build)`. A new page gets it by itself from the design's words;
+  the test is `chest_base_hoist_input_test.gd` `released()`, which every hoist test calls.
+- **An empty crane starts a trip in the manual only if that load is ready to leave** (`service_crane.gd` `trip_begun`): moved out of the hoist's way it
+  stands at the finished beam's trip while the beam is only begun. Holds for every trip with a load that is built first.
+- **Empty hands hear only of the current step** on the build it works on (`targeting.gd` `_later_step`); a part tried early is still told what comes first.
+- **One weight for each part:** `kg` in `chest-parts.json`; the hoist's loads take it from there.
+- Tests: `chest_stands_`, `chest_beam_crane_`, `_hoist_` and `_pad_` (on the stands), `_back_`, `_rails_` and `_second_rail_` (on the chest), `_hand_` (stands) and `_fixings_input_test` (chest), `cue_chest_beam_1` and `_2`.
 
-1. **The floor stands.** Model merged: `models/rigs/chest-stands/output/chest_stands.glb` (Ground, Stand_L, Stand_R, Pedal), data in its `spec.json`: middle at hall (-7.10, 0, 15.40), flush at rest, up 0.844 on one press of the pedal, which turns 4 degrees at its near end. Copy the file to `assets/rig-kit/`.
-   - Rules agreed: no rising with the player, the hoist, the trolley or any other machine on a pad ("Step off the pad." or the machine by name, and it lights); no sinking with a part on them.
-   - Floor: the two `holes` are cut out of the hall floor's **picture** only (split the `floor_rear` box in `author_workshop_blockout.py` round them), its collision stays whole. Seen from above the shaft must look real.
-   - Solids go on `ChestLiftFixed` or a body of the lift, so the island count stays at 65 and 2. No layout limit goes up.
-2. **A build of its own.** The beam is built on the stands from 14 pieces and flies over as one load (`land` has no pieces of its own): a second definition beside `chest_base`, as `chest_mount` is, and a crane trip with an assembly for its load (`assembly_payload` in `service_crane.gd`; the foot and the core fly that way).
-   - It lands on both forks and the column's head, where the empty hook then hangs: the page gets `ride_clear` (`chest_frame.CLEARED`).
-   - The bar and straps it hangs by: `git show swarm/R1:models/rigs/lifting-bar/output/lifting_bar.glb`. Never merge that branch.
-3. **What brings the pieces.** Crane: CH-221 (640 kg), CH-206 left and right. Hoist: CH-222 twice, CH-224, CH-227 twice, CH-231 twice; look first whether the hoist gets each by the top where it stands (`chest_racks_test`), else `RELAYED`. The caps and rib heads are two-hand parts.
-4. **Magnets**, in the piece's own frame, checked on the final models. Slice 3: CH-221 (+-.500, 0, -.182), CH-206 (0, .355, 0). Later: CH-241 (0, .047, .305) (0, .047, -.335); CH-244 (0, .005, .296) (0, .005, -.304); CH-261 (0, .365, 0); CH-354 (0, .005, .505) (0, .012, -.585); CH-355 (0, .014, +-.330). Eyes for the hoist: `design/torso/chest/parts/eyes.csv`.
-5. **Where it goes in:** pages into `PAGES`, a row into `STAGES` (title, last page, milestone), loads into `CRANES` and `POINTS` of `tools/chest_frame.py`, hoist loads into `floor_hoist()` of `author_workshop_blockout.py`. Then `author_chest_build.py`, `author_workshop_blockout.py`, `review_rules.py`, `tests/test_chest_parts.py`. Take the pass-over's `true` from `chest_ribs` (`build_stages.gd`), register the cases in `test_inventory.py` and `run_review.py`.
+## Slice 4, Top frame: how it is made
+- **Three builds of their own on the floor stands:** `tools/chest_bands.py` (`chest_band_r`, `_l`, two alike, side by side) and `tools/chest_rail.py`
+  (`chest_rail`). What lies there keeps every other build off: `chest_stands.gd` `_taken` ("Crane the band off"), manual state `ready_ID`.
+- **A build with no first piece** (`chest_rail`): the two halves go into each other, either may come first. It has no `root_slot`; its frame comes from the
+  parent's record (`frame_offset`), its place on the chest is known by the slot `child_anchor_slot`. Only a scenario's `parents` may do that.
+- **The band floors lie on the front end of chest rack A,** one on the other (moved there from row B; agreed; noted in the aisle plan). Proven by the sweep:
+  the flight from there, the beam channel and the spine blocks behind in any order with the pair there or gone (`crane_ride_clearance_test`
+  `_off_the_racks`), sight and glow from the floor (`chest_frame_crane_input_test` `seen`).
+- **One webbing for long and flat loads:** `scripts/load_straps.gd`, drawn from the hoist's own strap, used by the hoist (one strap for a bracket, two for a
+  rail half) and by the beam's lifting bar. A load gets it by its row in `floor_hoist()` of `author_workshop_blockout.py` (`eyes`, `loop`, `round`).
+- **From the trolley's side rack to the hook:** long parts ride there; a mirrored one (`copies`) lies face up (`parts_trolley.gd` `_turned_over`). Of two,
+  the lower one is offered only with room over it for sling and arm (`_over_on_rack`); a light part in the way is named and lit (`_buried`). Hooked and
+  let go, it is the trolley's again.
+- **Every load reaches the floor from the lowest hook** (tested for all of them), so the hook always comes free. `keeps()` holds chest lift, stands and
+  crane while a part is home on the hook.
+- **`stood`** in a slot: from which side the hoist stands before it, where that isn't its way in (brackets: before and behind the chest). `chest_frame.STOOD`.
+- **The pit's edge** counts for the hoist's wheels only (`WHEELS`), its toes may reach a hand's width over. The rear brackets need that.
+- **Unhook at the rear brackets** is in sight only from the hoist's outer side, 1.2 behind and 1.3 out (map of the floor: `chest_frame_hoist_input_test` `beside`).
+- The riser's tongue goes through a hole in band and rib head: `HOLE` in `chest_bands.py`, `RIB_HEAD` in `chest_frame.py`. A new solid over it shuts it.
+- **The crane's trips stand in the manual's order** in `author_chest_build.py`: the crane offers the first one that can go. A `ride_clear` row counts only with
+  hand work after it on its page (both in `test_chest_parts.py`). `ends_clear` looks at the place it is flown to as well.
+- **Aim points of sunk heads** lie in the mouth of the bore (`AIMS`): buried ones say "Can't see from here" from nearly everywhere.
+- The neck cable's way stays open: `test_chest_parts.py` runs it past every fitted piece's own model.
+- Tests: `chest_frame_crane_` (floors), `chest_bands_crane_`, `chest_rail_crane_`, `chest_frame_hoist_`, `chest_rear_hoist_` (brackets), `chest_rail_hoist_`,
+  `chest_frame_hand_`, `chest_rail_hand_input_test`, `cue_chest_frame_1` and `_2`.
+
+## From here to the chest on the robot
+**The user's rule (30 Dec):** a section's last step puts the built section onto the robot in place of the block, and not before the section is complete.
+Playable are 535 of the chest's 4,475 pieces (base, cockpit mounts, skeleton up to the front rail). Still to come are 634 pages, 3,940 pieces, 625 minutes
+by the design's count, both of a pair counted (`design/torso/chest/parts/whole.csv`). Steps as in `design/torso/chest/direction.md`, "How it goes together":
+
+| | What, in order | Pages | Pieces |
+| --- | --- | --- | --- |
+| B | Skeleton: rib covers to spine covers (slice 5) | 5 | 72 |
+| B | Neck box on the bench, then onto the skeleton (slices 6 and 7) | 17 | 92 |
+| C | Core dock and its power: neck cables with the skeleton down, the dock itself with it up | 38 | 333 |
+| D | Core frame round the core's door, without its corner covers | 22 | 210 |
+| 1, 2 | Down again; both shoulders: hub motors, turning joints, sockets | 137 | 652 |
+| 3 | Back plates | 14 | 92 |
+| 4 | Cockpit: wheels 12, floor 14, cage 15, seat 36, sticks 50, pedals 19, door 30. Seat and pedals are being built on `swarm/SE1` | 176 | 1,009 |
+| 5, 6 | Ride the cockpit in, plug it in, close the door; screens | 54 | 413 |
+| 7 to 11 | Front ties 3, chest front 28, both intakes 56, hatch 29, top 18, and the intakes into the front 2 | 136 | 825 |
+| 12, 13 | Up; try intakes and hatch; belly, under-chest panel and side covers | 30 | 242 |
+| **14 to 16** | **Fly it to the waist, four waist bolts, two service plugs, corner covers, pull the belly down** | 5 | 0 |
+
+- **Today it is the other way round:** the stage "Chest delivery" (`chest`, the pelvis's pages 26 to 29) hangs the finished block on the waist, and `chest_base`
+  comes after it. Steps 14 and 15 take that flight over when the chest is complete: then `chest` moves behind the last chest stage, and the block, its stand and
+  its trip go. The crane's landing, the four bolts and the two plugs stay as they are.
+- **What waits for `chest` today** moves with it: `core_shell`, `core_coils`, `core`, then the boosters, backpack, arms, pauldrons, head and face.
+- **Equipment first:** `design/torso/chest/parts/README.md`, "Equipment without a model", lists what the design had no model for (check it against `models/rigs`
+  first). The chest's socket stand is another one than the hip's socket stands in the game. Steps 15 and 16 also need the second line of front ropes.
+
+## The next slices: where things go
+- Design: `design/torso/chest/parts/skeleton.md`, order in `chest-parts.json` `order`.
+- Pages into `PAGES`, a row into `STAGES` (title, last page, milestone), loads into `CRANES` and `POINTS` of `tools/chest_frame.py`, hoist loads into
+  `floor_hoist()` of `author_workshop_blockout.py`. Then `author_chest_build.py`, `author_workshop_blockout.py`, `review_rules.py`,
+  `tests/test_chest_parts.py`. The pass-over's `true` goes on to the newest stage (`build_stages.gd`), the cases into `test_inventory.py` and `run_review.py`.
+- **Magnets**, in the piece's own frame, checked on the final models: CH-241 (0, .047, .305) (0, .047, -.335); CH-244 (0, .005, .296) (0, .005, -.304);
+  CH-261 (0, .365, 0); CH-354 (0, .005, .505) (0, .012, -.585); CH-355 (0, .014, +-.330). Eyes for the hoist: `design/torso/chest/parts/eyes.csv`.
 
 What cost time in slice 2: the manual asks every machine for its `manual_state()` on every check, so nothing that plans a trip may run in there or in a `controls()` row (`clear_beam()` called `route()`: 2.8 ms a check, and every long walk ran into its time limit); a rider's platform has to clear the floor and the pit's kerb (`beside`, `deck_y`); two loads on one trolley deck need the hoist's room on either side of the stair's posts (W of the lift, x -11.94, z 8.90 and 10.66); an aim point inside a pin is hidden, its outer end isn't (`AIMS`).
+
+## Slice 5, Covers and posts: how it is made
+- Recipe: `tools/chest_frame.py`, as slice 4. Pads are split by height (`LEVELS`): what the hoist brings has a page of its own.
+- **Wound by hand after the crane:** a slot with `wind` {rise, turns, at, radius} is set down `rise` over its place and screwed home by `scripts/thread_wind.gd`
+  (equipment `thread_wind`, the union nuts' shared motion). What goes on after it waits on `wound:OWNER.SLOT`. `chest_frame.WOUND` lists the kinds; the ring
+  nut of the neck (slice 6) can use it.
+- **The posts lie on chest rack A** behind the band floors (`POSTS_AT` in `chest_racks.py`), each hanging by its shoulder between two bearers.
+- **The column plates** (CH-272, 45 kg) go on by hand (`BY_HAND` in `author_chest_parts.py`): before the column the trolley's floor has the seat's runner on it,
+  70 mm high, and from behind the front plate would have slid through the column.
+- **The upper pads** (CH-236) lie in the bay at the far end of aisle 6 where the posts were: too heavy for a drawer, and the trolley needs the room before it.
+- **A part on the floor hoist's hook goes to its place first**; pocket parts of the same row stay dark until then (`manual_placement_guidance.gd`).
+- Tests: `chest_posts_`, `chest_rear_posts_`, `chest_pads_hoist_`, `chest_covers_trolley_`, `chest_covers_hand_`, `chest_lids_hand_input_test`, `cue_chest_covers_1` and `_2`.
+- Every case of the chest stays under 120 s here and under 180 s on GitHub: a stage's hand test and its cue walk are split by pages (`--walk=stage:first:last`).

@@ -55,6 +55,12 @@ func read_parts(file: String) -> void:
 		r.at = vec(r.centre)
 		r.offset = vec(r.way)
 		if r.offset.is_zero_approx():r.offset = Vector3.BACK*.38
+		if not r.has("points"):
+			r.mesh = MeshInstance3D.new()
+			r.mesh.name = r.uid
+			add_child(r.mesh)
+			rows.append(r)
+			continue
 		var shape := Shape.new()
 		shape.tool.set_color(Color(Color(Motor.PAINT.get(r.finish,"65778a")),.8))
 		var points := PackedVector3Array()
@@ -180,6 +186,7 @@ func refresh() -> void:
 	cart.locked = not driving()
 	cart.away = step>=RETURN
 	for r in rows:
+		if r.has("fixture"):continue
 		r.mesh.visible = r.order<=step or available(r)
 		r.mesh.global_transform = seated(r) if r.order<step else stock(r)
 	jack_pose()

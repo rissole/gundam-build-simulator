@@ -60,7 +60,16 @@ func mouse_by(step: Vector2, steps: int, wait: int) -> void:
 
 func let_down(done: Callable, most := 900) -> void:
 	if not await aim("lower",knob,behind()):return
-	driver.key(KEY_E);await frames(3);await mouse_by(Vector2(-20,0),10,1)
+	await frames(2)
+	var heads: Node3D=hoist._ways.ghost
+	expect(heads.visible and heads.get_child_count()==3,"arrowheads at the knob show which way it opens")
+	var arrow: Transform3D=heads.get_child(1).global_transform.orthonormalized() if heads.get_child_count()==3 else Transform3D.IDENTITY
+	var rim: Vector3=hoist.parts.Knob.global_transform.affine_inverse()*arrow.origin
+	driver.key(KEY_E);await frames(3)
+	expect(heads.visible,"and still do with the hand on it")
+	await mouse_by(Vector2(-20,0),10,1)
+	var turned: Vector3=hoist.parts.Knob.global_transform*rim-arrow.origin
+	expect(turned.dot(arrow.basis.x)>0.0 and arrow.basis.x.dot(game.camera.global_basis.x)<0.0 and not heads.visible,"the way they point it turned, to the left as the mouse went, and they are gone")
 	for i in most:
 		await ticks(1)
 		if done.call():break
@@ -70,7 +79,7 @@ func let_down(done: Callable, most := 900) -> void:
 func hook_on(feet: Vector3) -> void:
 	await aim("hook:",eyes,feet)
 	await driver.tap(KEY_E);await frames(5)
-	expect(hoist.load_uid==uid and hoist.seated and hoist._sling.visible,"one press brings the sling on: %s %s %s %s"%[hoist.action_error("hook:"+uid),hoist.load_uid,game.hud.toast_label.text,shown()])
+	expect(hoist.load_uid==uid and hoist.seated and (hoist._sling.visible or hoist._straps.visible),"one press brings the sling on: %s %s %s %s"%[hoist.action_error("hook:"+uid),hoist.load_uid,game.hud.toast_label.text,shown()])
 
 func unhook(feet: Vector3) -> void:
 	await let_down(func():return hoist._slack()>.05)

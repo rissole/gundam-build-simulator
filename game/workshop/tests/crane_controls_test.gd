@@ -32,6 +32,9 @@ func run() -> void:
 			"Single finished cap on the original centre "+str(pair[1]))
 	var hook: MeshInstance3D = ride.root.get_node("HookBlock")
 	expect(hook.mesh.get_surface_count()==1 and AABB(Vector3(-.301,-.501,-.301),Vector3(.602,.502,.602)).encloses(hook.mesh.get_aabb()),"Sheave stays in the hook block")
+	# The front rail has no first piece in stock: it hangs as nothing until it is built, on its raised stands.
+	var stands: Node3D=game.equipment.get_equipment("chest_stands")
+	stands.apply({"version":1,"height":float(stands.data.rise)});Staging.fill(game,"chest_rail");await frames(4)
 	for key in crane.tasks.keys():
 		if ride.ridden(key):clear_view(key)
 	crane.station="park";crane._select_route(ride.trip());ride._configure_route();crane._refresh();await frames(3)
