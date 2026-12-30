@@ -27,3 +27,20 @@ Settled on 29 December 2026, not in the game yet. Hall metres, x east, z towards
 **WS7 walk.** With a solid plate footprint and a player staged at the proposed start (−7.6, 2.4), the front, east side and return via z 6.12 and x −7.40 worked. A straight walk across z 5.60 stopped at the east ground stop. The return crosses the lift work area. Only use it while the lift is idle. The start and its live reservation stay together until integration moves them.
 
 **Still to check.** Count the gap to the stop with the ready-made head and shoulders removed. Check the mobile platform at the left, the open face and the lift off with real geometry before activating the stand.
+
+## HS1 decisions
+
+The stand arrives complete, including eight anchors and the yellow key. Use the
+40 exported seats at (−5.8, 0.75, 4.25), facing decreasing z. Move spawn and
+its derived reservation to (−7.6, 2.4). The old head stores are at z 31.45–36.3
+and the fitting rig at (3.25, 13), clear of the plate. Wait for crown retention
+anyway. The fresh layout ratchet is 61 plus two lift islands. A permanent stand
+would make 64 on that floor. Count again at the actual head boundary.
+
+The floor hoist's hook reaches 1.55 m ahead of the mast origin at 0.40–2.75 m
+high. Approaching from the front leaves 0.25 m between chassis and plate.
+With the 0.34 m legs, ring and eyes allow up to 0.425 m above a load.
+The 2.21 m gate tops plus that allowance leave only 0.115 m of travel.
+Use a short centred lifting attachment for the gates and a turning attachment
+for the 451 kg joined base. The standard sling alone cannot invert the base.
+Verify approaches with the actual attachment and load before relying on them.
