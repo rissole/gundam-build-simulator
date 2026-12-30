@@ -2732,8 +2732,9 @@ def module_store_rides(rides):
     pieces' platforms hang south of the rig at their old offsets: east of it
     they hung over the hip gallery's east deck and stalled the pickup. The
     torso stores keep their rides (east of the core and backpack)."""
-    # Drop the rider west of C1 on the two pickups beside the shoulder stock.
-    rides["left_pauldron"].update(offset=5.35)
+    # Keep the pauldron rider inside C1 to clear the gantry on approach.
+    # The wider baseplate pickup needs its rider outside the rack.
+    rides["left_pauldron"].update(offset=2.3)
     rides["head_baseplate_to_fixture"].update(offset=6.65)
     for key in ["backpack_store"]:rides[key].update(side=[1,0,0])
     for key in ["head_top_to_fixture", "head_crown_to_fixture"]:rides[key].update(side=[-1,0,0],offset=5.25)
