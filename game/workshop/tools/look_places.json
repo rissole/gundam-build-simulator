@@ -96,11 +96,11 @@
   },
   {
    "id": "frame-rails", "title": "Rails clamped to the spine", "stage": "arm_frame",
-   "job": {"step": 8}, "eye": [16.49, 1.63, -1.05], "look": [17.74, 1.04, -1.46], "fov": 65
+   "job": {"step": 8}, "eye": [16.49, 1.63, -1.05], "look": [17.74, 1.04, -0.825], "fov": 65
   },
   {
    "id": "frame-bridge", "title": "Valve bridge bolted down", "stage": "arm_frame",
-   "job": {"step": 13}, "eye": [16.66, 1.63, -1.91], "look": [17.74, 1.23, -1.46], "fov": 52
+   "job": {"step": 16}, "eye": [16.66, 1.63, -1.31], "look": [17.74, 1.30, -0.78], "fov": 52
   },
   {
    "id": "frame-done", "title": "Forearm on both posts", "stage": "arm_frame",
