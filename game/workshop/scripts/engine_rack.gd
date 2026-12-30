@@ -3,6 +3,7 @@ extends CraneParticipant
 ## above the other, the next one always on top. The rests of a taken plate swing back out of the way of
 ## the one below. Numbers from tools/engine_stands.py.
 const RigKit = preload("res://scripts/rig_kit.gd")
+const PitStand = preload("res://scripts/pit_stand.gd")
 ## The plate on each tier, from the top, and the build it goes with. The lowest one's rests stay.
 const TIERS := [["BP-201__001","booster_engine_1"],["BP-212__001",""]]
 ## A rest turns back this far, and how fast, degrees and degrees a second.
@@ -28,7 +29,7 @@ func setup(workshop: Node, layout: Node) -> void:
 	# Its posts stand round the plates: walked round, and passed over by the sweeps of what lies in it.
 	var body := StaticBody3D.new();body.name = "Rack";body.set_meta("player_name","plate rack")
 	add_child(body)
-	preload("res://scripts/pit_stand.gd")._solid(body,data.solid)
+	PitStand._solid(body,data.solid)
 	hardware = [body.get_rid()]
 	game.model.changed.connect(_model_changed)
 	_model_changed()
@@ -39,9 +40,14 @@ func _taken(tier: int) -> bool:
 	var record: Dictionary = game.model.assemblies.get(id,game.model.items.get(id,{}))
 	return record.get("location","") not in ["support:plate_rack_%d"%(tier+1),"support:crane_rigging"]
 
-## A save being restored or a stage being supplied has them where they belong.
+## A save being restored or a stage being supplied has all of it where it belongs.
 func _model_changed() -> void:
-	if game.started and not game.staging:return
+	if not game.started or game.staging:settle()
+
+func apply(_data: Dictionary) -> void:settle()
+
+func settle() -> void:
+	PitStand.lay(game,"flange_1","source")
 	for tier in TIERS.size():
 		turned[tier] = TURN if _taken(tier) else 0.0
 		_show(tier)

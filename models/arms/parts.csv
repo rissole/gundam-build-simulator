@@ -1,0 +1,522 @@
+part_id,name,subassembly,qty,drawn,finish,material,made_of,run,carry,size_mm
+AR-151,Neck plate,bone,1,1,dark steel,K.Frame,steel,arms_bone_box,two-hand,300x300x25
+AR-152,Neck,bone,1,1,machined steel,K.Steel,"steel, turned from one bar",arms_bone_box,crane,779x254x254
+H-16040,Screw M16×40,bone,4,4,machined steel,K.Steel,steel,Plain hardware,pocket,56x24x24
+D-10035,Pin 10×35,bone,2,2,machined steel,K.Steel,steel,Plain hardware,pocket,35x10x10
+AR-153,Rear plate,bone,1,1,dark steel,K.Frame,steel,arms_bone_box,crane,1100x300x16
+AR-154,Rib,bone,3,3,dark steel,K.Frame,steel,arms_bone_box,two-hand,300x300x16
+AR-155,Foot rib,bone,1,1,dark steel,K.Frame,steel,arms_bone_box,two-hand,300x300x35
+AR-156,Inner side plate,bone,1,1,dark steel,K.Frame,steel,arms_bone_box,crane,1100x284x20
+AR-157,Outer side plate,bone,1,1,dark steel,K.Frame,steel,arms_bone_box,crane,1100x284x20
+D-08060,Pin 8×60,bone,8,8,ochre,K.Ochre,steel,Plain hardware,pocket,60x8x8
+AR-158,Front plate,bone,1,1,dark steel,K.Frame,steel,arms_bone_box,crane,1100x300x16
+H-10040,Screw M10×40,bone,96,72,machined steel,K.Steel,steel,Plain hardware,pocket,50x15x15
+AR-159,Foot flange,bone,1,1,dark steel,K.Frame,steel,arms_bone_box,crane,500x500x30
+C-12040,Screw M12×40,bone,42,34,machined steel,K.Steel,steel,Plain hardware,pocket,52x18x18
+D-12040,Pin 12×40,bone,2,2,machined steel,K.Steel,steel,Plain hardware,pocket,40x12x12
+AR-160,Corner lug,bone,2,2,dark steel,K.Frame,"steel, forged",no run yet,two-hand,261x245x92
+AR-161,Middle lug,bone,1,1,dark steel,K.Frame,"steel, forged",no run yet,two-hand,251x251x92
+H-12060,Screw M12×60,bone,24,24,machined steel,K.Steel,steel,Plain hardware,pocket,72x18x18
+AR-162,Lug bush,bone,6,6,bronze,K.Bronze,bronze,no run yet,pocket,51x48x44
+AR-163,Motor pin,bone,3,3,bright steel,K.Chrome,hardened steel,no run yet,hand,117x99x40
+R-40,Spring ring 40,bone,6,6,bright steel,K.Chrome,spring steel,Plain hardware,pocket,52x44x31
+AR-164,Ball half,bone,2,2,machined steel,K.Steel,"steel, cast and ground",no run yet,crane,676x676x338
+AR-165,Ball key,bone,1,1,ochre,K.Ochre,steel,no run yet,hand,336x20x20
+D-08030,Pin 8×30,bone,3,3,machined steel,K.Steel,steel,Plain hardware,pocket,30x8x8
+AR-166,Ball washer,bone,1,1,machined steel,K.Steel,steel,no run yet,hand,196x196x8
+AR-167,Ball nut,bone,1,1,ochre,K.Ochre,steel,no run yet,two-hand,173x150x40
+H-08020,Screw M8×20,bone,5,5,machined steel,K.Steel,steel,Plain hardware,pocket,28x12x12
+AR-168,Pole cap,bone,1,1,machined steel,K.Steel,steel,no run yet,hand,220x220x39
+AR-169,Lifting lug,bone,2,2,ochre,K.Ochre,"steel, forged",no run yet,two-hand,200x180x156
+C-12030,Screw M12×30,bone,8,8,machined steel,K.Steel,steel,Plain hardware,pocket,42x18x18
+AR-170,Bracket ring,bone,1,1,dark steel,K.Frame,steel,no run yet,two-hand,520x520x22
+AR-171,Pauldron ear,bone,2,2,dark steel,K.Frame,"steel, forged",no run yet,two-hand,470x245x128
+C-12050,Screw M12×50,bone,66,66,machined steel,K.Steel,steel,Plain hardware,pocket,62x18x18
+AR-172,Cap block,bone,5,5,machined steel,K.Steel,steel,no run yet,pocket,63x60x56
+L-08065,Screw M8×65 low,bone,5,5,machined steel,K.Steel,steel,Plain hardware,pocket,71x13x13
+AR-173,Thread sleeve M24,bone,4,4,bright steel,K.Chrome,hardened steel,no run yet,pocket,46x44x44
+AR-174,Junction tub,bone,1,1,dark steel,K.Frame,"aluminium, cast",no run yet,hand,190x150x96
+AR-175,Clip rail,bone,1,1,machined steel,K.Steel,steel,no run yet,pocket,132x16x7
+H-06012,Screw M6×12,bone,2,2,machined steel,K.Steel,steel,Plain hardware,pocket,18x9x9
+AR-176,Wire clamp,bone,5,5,off-white,K.Ivory,plastic with a brass clamp,no run yet,pocket,50x37x18
+AR-177,Cable gland,bone,2,2,bronze,K.Bronze,steel,no run yet,pocket,28x24x22
+AR-187,Gland nut,bone,2,2,machined steel,K.Steel,steel,no run yet,pocket,30x26x6
+AR-178,Grommet,bone,1,1,black rubber,K.Rubber,rubber,no run yet,pocket,38x38x19
+AR-179,Arm cable,bone,1,1,black rubber,K.Rubber,copper in rubber,no run yet,hand,582x307x178
+AR-180,Arm plug,bone,1,1,ochre,K.Ochre,sealed plug,no run yet,pocket,90x54x54
+AR-181,Cable clip,bone,3,3,bright steel,K.Chrome,spring steel,no run yet,pocket,52x42x20
+L-06016,Screw M6×16 low,bone,3,3,machined steel,K.Steel,steel,Plain hardware,pocket,20x10x10
+AR-182,Lid seal,bone,1,1,black rubber,K.Rubber,rubber,no run yet,pocket,190x150x2
+AR-183,Junction lid,bone,1,1,off-white,K.Ivory,aluminium,no run yet,hand,190x150x5
+H-06020,Screw M6×20,bone,16,16,machined steel,K.Steel,steel,Plain hardware,pocket,26x9x9
+AR-184,Cap,bone,1,1,dark steel,K.Frame,"aluminium, spun",no run yet,two-hand,594x594x355
+AR-185,Quarter-turn screw,bone,5,5,ochre,K.Ochre,steel,no run yet,pocket,32x30x24
+AR-186,Cap edge,bone,1,1,black rubber,K.Rubber,rubber,no run yet,pocket,236x10x7
+AR-101,Bearing block,motor,3,1,dark steel,K.Frame,"steel, turned",no run yet,hand,140x140x29
+AR-102,Screw bearing,motor,6,2,machined steel,K.Steel,steel,no run yet,pocket,52x52x11
+R-52,Spring ring 52,motor,3,1,bright steel,K.Chrome,spring steel,Plain hardware,pocket,52x52x1
+AR-103,Lead screw,motor,3,1,machined steel,K.Steel,"steel, ground thread",no run yet,hand,402x29x29
+AR-104,Gear key,motor,3,1,ochre,K.Ochre,steel,no run yet,pocket,12x6x5
+AR-105,"Big gear, 42 teeth",motor,3,1,bright steel,K.Chrome,hardened steel,no run yet,hand,38x38x12
+AR-106,Ring nut,motor,3,1,ochre,K.Ochre,steel,no run yet,pocket,31x31x7
+D-10042,Gear pin,motor,9,3,machined steel,K.Steel,steel,Plain hardware,pocket,42x10x10
+AR-107,Gear bush,motor,9,3,bronze,K.Bronze,bronze,no run yet,pocket,32x14x13
+AR-108,Twin gear,motor,9,3,bright steel,K.Chrome,hardened steel,arms_motor_core,hand,41x41x32
+W-10,Washer 10,motor,9,3,machined steel,K.Steel,steel,Plain hardware,pocket,20x19x2
+AR-109,Pillar,motor,9,3,machined steel,K.Steel,steel,arms_motor_core,pocket,36x14x14
+AR-110,Gear plate,motor,3,1,dark steel,K.Frame,steel,arms_motor_body,hand,93x93x13
+AR-111,Front bearing,motor,3,1,machined steel,K.Steel,steel,no run yet,pocket,26x26x9
+H-06050,Screw M6×50,motor,9,3,machined steel,K.Steel,steel,Plain hardware,pocket,56x9x9
+AR-112,Stator core,motor,3,1,dark steel,K.Frame,"thin steel sheets, glued",arms_motor_core,hand,93x93x54
+AR-113,Coil,motor,18,6,copper,K.Copper,copper wire in tape,arms_motor_core,pocket,55x24x10
+AR-114,Motor wires,motor,3,1,black rubber,K.Rubber,copper in rubber,no run yet,pocket,91x21x5
+AR-115,Motor shaft,motor,3,1,bright steel,K.Chrome,hardened steel,arms_motor_core,hand,124x20x20
+AR-116,Magnet,motor,18,6,ochre,K.Ochre,magnet steel,no run yet,pocket,44x21x12
+AR-117,Magnet sleeve,motor,3,1,machined steel,K.Steel,"steel, thin",no run yet,pocket,47x47x46
+AR-119,Rear bearing,motor,3,1,machined steel,K.Steel,steel,no run yet,pocket,22x22x8
+AR-118,Rear plate,motor,3,1,dark steel,K.Frame,steel,arms_motor_body,hand,93x93x21
+L-06075,Screw M6×75 low,motor,9,3,machined steel,K.Steel,steel,Plain hardware,pocket,79x10x10
+AR-120,Brake hub,motor,3,1,machined steel,K.Steel,steel,arms_motor_core,pocket,16x14x6
+R-12,Spring ring 12,motor,3,1,bright steel,K.Chrome,spring steel,Plain hardware,pocket,19x19x1
+AR-121,Brake disc,motor,3,1,ochre,K.Ochre,steel with brake lining,arms_motor_core,pocket,68x68x5
+AR-122,Brake plate,motor,3,1,machined steel,K.Steel,steel,arms_motor_core,hand,89x89x4
+AR-125,Brake spring,motor,9,3,bright steel,K.Chrome,spring steel,no run yet,pocket,9x8x7
+AR-124,Brake coil,motor,3,1,copper,K.Copper,copper wire in resin,arms_motor_core,pocket,65x65x10
+AR-123,Brake pot,motor,3,1,dark steel,K.Frame,steel,arms_motor_core,hand,89x89x15
+H-06025,Screw M6×25,motor,9,3,machined steel,K.Steel,steel,Plain hardware,pocket,31x9x9
+AR-126,Motor tube,motor,3,1,dark steel,K.Frame,"steel tube, blackened",arms_motor_body,hand,184x100x100
+L-06012,Screw M6×12 low,motor,18,6,machined steel,K.Steel,steel,Plain hardware,pocket,16x10x10
+AR-127,End cap,motor,3,1,dark steel,K.Frame,steel,no run yet,hand,100x100x26
+AR-128,Fixed eye,motor,3,1,machined steel,K.Steel,"steel, forged",arms_motor_body,hand,211x90x28
+D-06070,Pin 6×70,motor,3,1,ochre,K.Ochre,steel,Plain hardware,pocket,70x6x6
+AR-129,Eye ball,motor,6,2,bright steel,K.Chrome,hardened steel,arms_motor_body,pocket,78x78x78
+AR-130,Travelling nut,motor,3,1,bronze,K.Bronze,bronze,no run yet,hand,72x72x44
+AR-131,Slide,motor,3,1,dark steel,K.Frame,steel,arms_motor_body,hand,108x108x16
+AR-132,Slide ring,motor,3,1,off-white,K.Ivory,plastic,no run yet,pocket,109x109x6
+AR-133,Switch magnet,motor,3,1,red,K.Red,magnet steel,no run yet,pocket,11x8x8
+AR-134,Output rod,motor,3,1,bright steel,K.Chrome,"steel, hard chrome",no run yet,hand,380x72x72
+H-08035,Screw M8×35,motor,32,24,machined steel,K.Steel,steel,Plain hardware,pocket,43x12x12
+AR-135,Guide tube,motor,3,1,dark steel,K.Frame,"aluminium, black",arms_motor_body,hand,347x140x140
+AR-136,Guide key,motor,3,1,machined steel,K.Steel,steel,no run yet,hand,337x11x10
+L-06010,Screw M6×10 low,motor,18,6,machined steel,K.Steel,steel,Plain hardware,pocket,14x10x10
+H-08025,Screw M8×25,motor,24,8,machined steel,K.Steel,steel,Plain hardware,pocket,33x12x12
+AR-137,End switch,motor,6,2,motor green,K.MotorGreen,"plastic, contacts inside",no run yet,pocket,24x13x10
+AR-138,Switch wire,motor,3,1,black rubber,K.Rubber,copper in rubber,no run yet,hand,301x4x4
+AR-139,Cover strip,motor,3,1,dark steel,K.Frame,"aluminium, black",arms_motor_body,hand,342x24x5
+AR-140,Motor lead,motor,3,1,black rubber,K.Rubber,copper in rubber,no run yet,hand,112x47x9
+AR-141,Lead plug,motor,3,1,ochre,K.Ochre,"plastic, contacts inside",no run yet,pocket,50x33x33
+OR-115,Round seal 115,motor,3,1,black rubber,K.Rubber,rubber,Plain hardware,pocket,116x116x3
+AR-143,Rod bush,motor,3,1,bronze,K.Bronze,bronze,no run yet,pocket,53x53x22
+AR-142,Nose,motor,3,1,dark steel,K.Frame,steel,arms_motor_body,hand,140x140x44
+AR-144,Rod seal,motor,3,1,black rubber,K.Rubber,rubber,no run yet,pocket,58x58x6
+AR-145,Dust ring,motor,3,1,leather,K.Leather,felt in a brass rim,no run yet,pocket,58x58x6
+G-01,Grease nipple,motor,3,1,ochre,K.Ochre,steel,Plain hardware,pocket,16x9x9
+AR-146,Rod eye,motor,3,1,machined steel,K.Steel,"steel, forged",no run yet,hand,133x90x36
+D-06040,Pin 6×40,motor,3,1,ochre,K.Ochre,steel,Plain hardware,pocket,40x6x6
+AR-201,Hollow post,ring,1,1,dark steel,K.Frame,aluminium alloy,no run yet,two-hand,654x462x114
+H-16045,Screw M16×45,ring,36,36,machined steel,K.Steel,steel,Plain hardware,pocket,61x24x24
+AR-202,Stop block,ring,1,1,bright steel,K.Chrome,hardened steel,no run yet,hand,72x72x66
+H-10075,Screw M10×75,ring,4,4,machined steel,K.Steel,steel,Plain hardware,pocket,85x15x15
+AR-203,Index block,ring,1,1,dark steel,K.Frame,steel,no run yet,hand,73x73x69
+AR-204,Index pin,ring,1,1,bright steel,K.Chrome,hardened steel,no run yet,pocket,40x20x20
+AR-205,Pin spring,ring,1,1,bright steel,K.Chrome,spring steel,no run yet,pocket,40x18x18
+AR-206,Spring plug,ring,1,1,machined steel,K.Steel,steel,no run yet,pocket,21x21x10
+AR-228,Thumb peg,ring,1,1,ochre,K.Ochre,steel,no run yet,pocket,36x36x18
+AR-210,Thrust ring,ring,2,2,bronze,K.Bronze,bronze,no run yet,two-hand,354x354x10
+AR-209,Roll gear,ring,1,1,bright steel,K.Chrome,hardened steel,no run yet,two-hand,551x551x40
+AR-207,Turning plate,ring,1,1,dark steel,K.Frame,aluminium alloy,no run yet,two-hand,688x688x74
+AR-208,Journal bush,ring,1,1,bronze,K.Bronze,bronze,no run yet,two-hand,256x256x74
+AR-211,Retaining collar,ring,1,1,dark steel,K.Frame,titanium alloy,no run yet,two-hand,356x356x38
+AR-212,Rim spoke,ring,6,6,dark steel,K.Frame,aluminium alloy,no run yet,two-hand,408x364x126
+H-12055,Screw M12×55,ring,30,30,machined steel,K.Steel,steel,Plain hardware,pocket,67x18x18
+AR-213,Capstan seat,ring,2,2,ochre,K.Ochre,aluminium alloy,no run yet,two-hand,408x364x126
+AR-214,Drive foot,ring,1,1,dark steel,K.Frame,aluminium alloy,no run yet,hand,174x174x36
+AR-215,Rotor bearing,ring,2,2,machined steel,K.Steel,steel,no run yet,pocket,64x64x18
+AR-216,Motor sleeve,ring,1,1,dark steel,K.Frame,soft iron,no run yet,two-hand,384x128x128
+AR-218,Field winding,ring,6,6,copper,K.Copper,copper in resin,no run yet,hand,396x55x16
+AR-217,Pole shoe,ring,6,6,machined steel,K.Steel,laminated iron,no run yet,hand,384x45x22
+AR-219,Rotor shaft,ring,1,1,bright steel,K.Chrome,hardened steel,no run yet,hand,503x42x42
+AR-220,Rotor key,ring,1,1,machined steel,K.Steel,steel,no run yet,hand,366x12x8
+AR-221,Magnet drum,ring,1,1,dark steel,K.Frame,iron,no run yet,hand,384x66x66
+AR-222,Rotor magnet,ring,8,8,dark steel,K.Frame,ceramic,no run yet,hand,384x30x8
+AR-224,Pinion key,ring,1,1,machined steel,K.Steel,steel,no run yet,pocket,43x8x8
+AR-225,Roll pinion,ring,1,1,bright steel,K.Chrome,hardened steel,no run yet,hand,131x131x43
+AR-226,End washer,ring,1,1,machined steel,K.Steel,steel,no run yet,pocket,50x50x4
+L-10025,Screw M10×25 low,ring,1,1,machined steel,K.Steel,steel,Plain hardware,pocket,32x16x16
+AR-223,Drive head,ring,1,1,dark steel,K.Frame,aluminium alloy,no run yet,hand,128x128x36
+H-06436,Screw M6×436,ring,4,4,machined steel,K.Steel,steel,Plain hardware,pocket,442x9x9
+H-08030,Screw M8×30,ring,4,4,machined steel,K.Steel,steel,Plain hardware,pocket,38x12x12
+AR-227,Drive lead,ring,1,1,black rubber,K.Rubber,copper in rubber,no run yet,hand,178x118x108
+AR-251,Roll plate,elbow,1,1,machined steel,K.Steel,steel,no run yet,crane,720x700x20
+AR-252,Forked lower bone,elbow,1,1,dark steel,K.Frame,cast titanium,arms_elbow_forged,crane,1180x895x790
+H-16315,Screw M16×315,elbow,8,8,machined steel,K.Steel,steel,Plain hardware,pocket,331x24x24
+AR-253,Breakaway socket,elbow,2,2,ochre,K.Ochre,steel,no run yet,hand,108x48x48
+AR-264,Arm isolation valve,elbow,2,2,dark steel,K.Frame,steel,no run yet,hand,99x90x67
+AR-254,Elbow gear,elbow,4,4,bright steel,K.Chrome,case hardened steel,arms_elbow_forged,crane,526x526x60
+H-16070,Screw M16×70,elbow,32,32,machined steel,K.Steel,steel,Plain hardware,pocket,86x24x24
+AR-255-R,Elbow link,elbow,1,1,dark steel,K.Frame,forged titanium,arms_elbow_forged,crane,1127x864x270
+AR-255-L,Elbow link,elbow,1,1,dark steel,K.Frame,forged titanium,arms_elbow_forged,crane,1127x864x270
+AR-263,Line guide,elbow,2,2,dark steel,K.Frame,aluminium,no run yet,hand,360x125x30
+AR-256,Link bush,elbow,4,4,bronze,K.Bronze,oil bronze,no run yet,hand,220x220x60
+AR-257,Hollow axle,elbow,2,2,machined steel,K.Steel,ground steel,arms_axle,crane,1200x160x160
+AR-258,Thrust washer,elbow,4,4,bronze,K.Bronze,oil bronze,no run yet,hand,230x230x5
+AR-259,Elbow drum,elbow,4,4,dark steel,K.Frame,cast aluminium,arms_elbow_forged,crane,500x500x375
+AR-260,Axle nut,elbow,4,4,machined steel,K.Steel,steel,no run yet,hand,216x216x40
+AR-261,Drum cap,elbow,4,4,dark steel,K.Frame,aluminium,arms_elbow_forged,hand,360x360x75
+AR-262,Ram pin,elbow,4,4,bright steel,K.Chrome,hard chrome steel,no run yet,hand,165x112x112
+H-12035,Screw M12×35,elbow,4,4,machined steel,K.Steel,steel,Plain hardware,pocket,47x18x18
+AR-331,Forearm eye,frame,1,1,dark steel,K.Frame,forged steel,arms_frame,crane,780x690x340
+AR-332,Heel block,frame,1,1,dark steel,K.Frame,steel,arms_frame,crane,370x340x72
+AR-336,Hose bush,frame,2,2,bronze,K.Bronze,bronze,no run yet,pocket,42x42x30
+AR-333-I,Inner rail,frame,1,1,dark steel,K.Frame,steel,arms_frame,crane,455x435x80
+H-16085,Screw M16×85,frame,16,16,machined steel,K.Steel,steel,Plain hardware,pocket,101x24x24
+AR-333-O,Outer rail,frame,1,1,dark steel,K.Frame,steel,arms_frame,crane,455x435x80
+AR-334,Elbow pipe seal,frame,4,4,black rubber,K.Rubber,nitrile rubber,no run yet,pocket,35x35x4
+AR-335,Elbow oil pipe,frame,2,2,machined steel,K.Steel,steel,no run yet,hand,391x36x36
+AR-337,Valve bridge,frame,1,1,dark steel,K.Frame,cast steel,arms_frame,crane,500x370x71
+H-16090,Screw M16×90,frame,12,12,machined steel,K.Steel,steel,Plain hardware,pocket,106x24x24
+AR-338,Tray pilot,frame,4,4,ochre,K.Ochre,steel,arms_frame,hand,121x51x44
+AR-339,Tray face packing,frame,4,4,black rubber,K.Rubber,fibre rubber,no run yet,pocket,52x52x3
+AR-340,Oil socket,frame,4,4,machined steel,K.Steel,steel,arms_frame,hand,61x57x53
+AR-341,Oil lip,frame,4,4,black rubber,K.Rubber,nitrile rubber,no run yet,pocket,28x28x6
+AR-342,Valve contact block,frame,1,1,ochre,K.Ochre,ceramic and copper,no run yet,hand,108x108x99
+H-08050,Screw M8×50,frame,90,54,machined steel,K.Steel,steel,Plain hardware,pocket,58x12x12
+AR-343,Wrist gallery seal,frame,2,2,black rubber,K.Rubber,nitrile rubber,no run yet,pocket,28x28x3
+AR-344,Heel dowel,frame,2,2,machined steel,K.Steel,steel,no run yet,pocket,40x18x18
+AR-345,Wrist seat,frame,1,1,dark steel,K.Frame,cast steel,arms_frame,crane,870x870x40
+H-20055,Screw M20×55,frame,8,8,machined steel,K.Steel,steel,Plain hardware,pocket,75x30x30
+AR-346,Cooler arm,frame,2,2,dark steel,K.Frame,steel,arms_frame,two-hand,390x316x52
+AR-347,Cooler seal,frame,2,2,black rubber,K.Rubber,nitrile rubber,no run yet,pocket,42x42x3
+AR-348,Cooler pipe,frame,2,2,machined steel,K.Steel,steel,no run yet,hand,412x50x46
+AR-349,Cooler lip,frame,2,2,black rubber,K.Rubber,nitrile rubber,no run yet,pocket,28x28x6
+AR-301,Piston rod,ram,2,1,bright steel,K.Chrome,chrome plated steel,no run yet,two-hand,880x66x66
+AR-302,Piston,ram,2,1,dark steel,K.Frame,steel,no run yet,hand,148x148x32
+AR-303,Wear band,ram,4,2,off-white,K.Ivory,plastic composite,no run yet,hand,150x150x6
+AR-304,Piston seal,ram,2,1,black rubber,K.Rubber,oil resistant rubber,no run yet,hand,150x150x10
+AR-305,Honed barrel,ram,2,1,dark steel,K.Frame,steel,no run yet,crane,780x233x206
+AR-306,Face gasket,ram,4,2,black rubber,K.Rubber,rubber coated steel,no run yet,hand,206x206x2
+AR-307,Cylinder head,ram,2,1,dark steel,K.Frame,steel,no run yet,two-hand,262x260x260
+AR-308,Pin bush,ram,4,2,bronze,K.Bronze,sintered bronze,no run yet,hand,92x92x80
+AR-309,Gland,ram,2,1,dark steel,K.Frame,steel,no run yet,two-hand,260x260x28
+AR-311,Rod seal,ram,2,1,black rubber,K.Rubber,oil resistant rubber,no run yet,hand,84x84x8
+AR-310,Rod bush,ram,2,1,bronze,K.Bronze,sintered bronze,no run yet,hand,84x84x9
+AR-315,Packing nut,ram,2,1,ochre,K.Ochre,steel,no run yet,hand,96x96x12
+AR-312,Dust lip,ram,2,1,black rubber,K.Rubber,oil resistant rubber,no run yet,hand,80x80x6
+AR-313,Tie rod,ram,16,8,machined steel,K.Steel,steel,no run yet,hand,855x16x16
+W-16,M16 washer,ram,16,8,machined steel,K.Steel,steel,Plain hardware,pocket,30x30x3
+N-16,M16 nut,ram,16,8,machined steel,K.Steel,steel,Plain hardware,pocket,27x23x13
+AR-314,Rod eye,ram,2,1,dark steel,K.Frame,steel,no run yet,hand,212x148x80
+D-10076,Lock pin,ram,2,1,machined steel,K.Steel,steel,Plain hardware,pocket,76x10x10
+AR-316,Quick coupling,ram,8,4,ochre,K.Ochre,steel,no run yet,hand,64x42x42
+AR-317,Head hose,ram,2,1,black rubber,K.Rubber,braided rubber,no run yet,hand,273x205x85
+AR-318,Gland hose,ram,2,1,black rubber,K.Rubber,braided rubber,no run yet,hand,262x206x40
+AR-351,Return grommet,lines,1,1,black rubber,K.Rubber,rubber,no run yet,pocket,24x20x20
+AR-352,Roll lead,lines,1,1,black rubber,K.Rubber,copper in rubber,no run yet,hand,1269x215x129
+AR-353,Valve branch block,lines,1,1,dark steel,K.Frame,potted copper contacts in plastic,no run yet,pocket,123x77x68
+AR-354,Inner valve lead,lines,2,2,black rubber,K.Rubber,copper in rubber,no run yet,pocket,489x374x27
+AR-355,Outer valve lead,lines,2,2,black rubber,K.Rubber,copper in rubber,no run yet,pocket,489x401x39
+AR-356,Wrist branch block,lines,1,1,dark steel,K.Frame,potted copper contacts in plastic,no run yet,pocket,123x86x86
+AR-357,Wrist feed,lines,1,1,black rubber,K.Rubber,copper in rubber,no run yet,hand,519x16x16
+AR-358,Tray feed,lines,1,1,black rubber,K.Rubber,copper in rubber,no run yet,hand,420x155x16
+AR-359-C,Upper block collar,lines,1,1,off-white,K.Ivory,plastic,no run yet,two-hand,160x160x22
+AR-359-D,Lower block collar,lines,1,1,off-white,K.Ivory,plastic,no run yet,two-hand,134x134x22
+AR-359-E,Hand ferrule,lines,1,1,machined steel,K.Steel,brass,no run yet,pocket,36x20x20
+AR-359-F,Tray ferrule,lines,1,1,machined steel,K.Steel,brass,no run yet,pocket,21x20x20
+AR-359-A,Upper cable boot,lines,1,1,black rubber,K.Rubber,rubber,no run yet,two-hand,178x178x56
+AR-360-A,Trunk collet,lines,2,2,machined steel,K.Steel,brass,no run yet,pocket,50x50x34
+AR-359-B,Lower cable boot,lines,1,1,black rubber,K.Rubber,rubber,no run yet,two-hand,152x152x56
+AR-361,Take-up track,lines,2,2,dark steel,K.Frame,aluminium,no run yet,two-hand,650x262x183
+AR-362,Travelling pin,lines,2,2,machined steel,K.Steel,steel,no run yet,pocket,181x24x14
+AR-363,Take-up spring,lines,2,2,bright steel,K.Chrome,spring steel,no run yet,pocket,32x32x14
+AR-364-A,Spring cover,lines,2,2,ochre,K.Ochre,aluminium,no run yet,pocket,36x36x5
+AR-364-B,Track stop,lines,2,2,bright steel,K.Chrome,spring steel,no run yet,pocket,30x20x16
+AR-379,Cable spacer,lines,2,2,machined steel,K.Steel,steel,no run yet,pocket,20x20x3
+AR-369,Cable upper shoe,lines,1,1,off-white,K.Ivory,filled plastic,no run yet,two-hand,140x140x44
+AR-377-B,Follower spring,lines,4,4,bright steel,K.Chrome,spring steel,no run yet,pocket,26x9x9
+AR-370,Cable lower shoe,lines,1,1,off-white,K.Ivory,filled plastic,no run yet,two-hand,140x140x44
+AR-377-A,Return spacer,lines,2,2,machined steel,K.Steel,steel,no run yet,pocket,20x20x16
+AR-365,Return upper shoe,lines,1,1,off-white,K.Ivory,filled plastic,no run yet,two-hand,156x156x28
+AR-366,Return lower shoe,lines,1,1,off-white,K.Ivory,filled plastic,no run yet,two-hand,156x156x28
+AR-378,Pump spacer,lines,2,2,machined steel,K.Steel,steel,no run yet,pocket,25x20x20
+AR-367,Pump upper shoe,lines,1,1,off-white,K.Ivory,filled plastic,no run yet,two-hand,156x156x28
+AR-368,Pump lower shoe,lines,1,1,off-white,K.Ivory,filled plastic,no run yet,two-hand,156x156x28
+AR-371,Shoe retainer,lines,2,2,ochre,K.Ochre,steel,no run yet,pocket,24x24x12
+AR-360-B,M24 bonded washer,lines,4,4,black rubber,K.Rubber,fibre rubber,no run yet,pocket,34x34x2
+AR-360-C,M24 hose tail,lines,4,4,bronze,K.Bronze,brass,no run yet,pocket,56x36x31
+AR-360-F,Breakaway bridge,lines,1,1,off-white,K.Ivory,plastic,no run yet,hand,156x137x56
+AR-360-D,Guide comb,lines,1,1,off-white,K.Ivory,plastic,no run yet,two-hand,180x128x48
+AR-360-E,Hose cuff,lines,4,4,machined steel,K.Steel,steel,no run yet,pocket,32x32x16
+AR-372-B,Elbow cable,lines,1,1,black rubber,K.Rubber,copper in rubber,no run yet,two-hand,410x410x180
+AR-372-A,Elbow oil hose,lines,2,2,black rubber,K.Rubber,rubber hose,no run yet,two-hand,394x394x116
+AR-373,Short rim clip,lines,2,2,bright steel,K.Chrome,spring steel,no run yet,hand,208x150x16
+AR-374,Deep rim clip,lines,4,4,bright steel,K.Chrome,spring steel,no run yet,hand,208x200x16
+AR-375,Bend guide,lines,4,4,dark steel,K.Frame,acetal plastic,no run yet,pocket,114x57x22
+AR-376,Hose gate,lines,6,6,bright steel,K.Chrome,spring steel,no run yet,pocket,51x20x8
+AR-721-R,Saddle jaw,shells,1,1,dark steel,K.Frame,aluminium,arms_shells_frame,crane,424x414x290
+AR-721-L,Saddle jaw,shells,1,1,dark steel,K.Frame,aluminium,arms_shells_frame,crane,424x414x290
+H-16490,Screw M16×490,shells,2,2,machined steel,K.Steel,steel,Plain hardware,pocket,506x24x24
+AR-722-R,Shield rail,shells,1,1,dark steel,K.Frame,aluminium,arms_shells_frame,two-hand,425x166x76
+AR-722-L,Shield rail,shells,1,1,dark steel,K.Frame,aluminium,arms_shells_frame,two-hand,425x166x76
+H-12175,Screw M12×175,shells,4,4,machined steel,K.Steel,steel,Plain hardware,pocket,187x18x18
+AR-723,Front shield,shells,1,1,off-white,K.Ivory,composite,arms_shells_upper,crane,800x630x150
+H-12065,Screw M12×65,shells,34,34,machined steel,K.Steel,steel,Plain hardware,pocket,77x18x18
+AR-724-R,Upper cheek,shells,1,1,off-white,K.Ivory,composite,arms_shells_upper,crane,1030x650x236
+AR-724-L,Upper cheek,shells,1,1,off-white,K.Ivory,composite,arms_shells_upper,crane,1030x650x236
+H-12225,Screw M12×225,shells,8,8,machined steel,K.Steel,steel,Plain hardware,pocket,237x18x18
+AR-725-R,Rail hook,shells,1,1,dark steel,K.Frame,aluminium,arms_shells_frame,crane,527x515x52
+AR-725-L,Rail hook,shells,1,1,dark steel,K.Frame,aluminium,arms_shells_frame,crane,527x515x52
+AR-726,Rear draw plate,shells,1,1,dark steel,K.Frame,aluminium,arms_shells_frame,two-hand,610x44x34
+AR-727,Front draw plate,shells,1,1,dark steel,K.Frame,aluminium,arms_shells_frame,two-hand,610x44x34
+AR-728-R,Hinge outrigger,shells,1,1,dark steel,K.Frame,aluminium,arms_shells_frame,two-hand,525x132x84
+AR-728-L,Hinge outrigger,shells,1,1,dark steel,K.Frame,aluminium,arms_shells_frame,two-hand,525x132x84
+H-10515,Screw M10×515,shells,4,4,machined steel,K.Steel,steel,Plain hardware,pocket,525x15x15
+AR-729,Hinge spine,shells,1,1,off-white,K.Ivory,composite,arms_gauntlet,crane,1460x1210x91
+AR-730,Elbow shield,shells,1,1,off-white,K.Ivory,composite,arms_gauntlet,crane,1745x1271x87
+AR-731,Guard brow,shells,1,1,ochre,K.Ochre,aluminium,arms_gauntlet,two-hand,1320x240x167
+H-10060,Screw M10×60,shells,18,18,machined steel,K.Steel,steel,Plain hardware,pocket,70x15x15
+AR-732,Inner guard cheek,shells,1,1,off-white,K.Ivory,composite,arms_gauntlet,crane,1245x1140x355
+AR-733,Outer guard cheek,shells,1,1,off-white,K.Ivory,composite,arms_gauntlet,crane,1245x1140x355
+AR-735,Inner leaf,shells,1,1,off-white,K.Ivory,composite,arms_gauntlet,crane,2000x1848x1190
+AR-736,Outer leaf,shells,1,1,off-white,K.Ivory,composite,arms_gauntlet,crane,1848x1190x482
+AR-737,Leaf bush,shells,8,8,bronze,K.Bronze,oil bronze,no run yet,pocket,61x46x46
+AR-734-R,Hinge foot,shells,2,2,dark steel,K.Frame,aluminium,arms_shells_frame,hand,200x155x84
+AR-734-L,Hinge foot,shells,2,2,dark steel,K.Frame,aluminium,arms_shells_frame,hand,200x155x84
+AR-738,Door pin,shells,4,4,machined steel,K.Steel,steel,no run yet,hand,216x44x38
+AR-739,Intake rim,shells,1,1,ochre,K.Ochre,aluminium,arms_gauntlet,two-hand,980x960x100
+H-10050,Screw M10×50,shells,4,4,machined steel,K.Steel,steel,Plain hardware,pocket,60x15x15
+AR-740,Intake vane,shells,3,3,dark steel,K.Frame,aluminium,arms_gauntlet,hand,780x264x125
+AR-741,Vane clip,shells,6,6,machined steel,K.Steel,steel,no run yet,pocket,96x46x10
+AR-742,Latch keeper,shells,4,4,dark steel,K.Frame,steel,no run yet,hand,123x108x93
+AR-743,Slide case,shells,4,4,dark steel,K.Frame,steel,arms_shells_frame,hand,186x186x108
+H-08045,Screw M8×45,shells,38,38,machined steel,K.Steel,steel,Plain hardware,pocket,45x45x12
+AR-744,Latch bolt,shells,4,4,machined steel,K.Steel,steel,no run yet,hand,134x134x24
+AR-745,Crosshead,shells,4,4,ochre,K.Ochre,steel,no run yet,pocket,66x66x38
+AR-746,Cuff half,shells,2,2,dark steel,K.Frame,aluminium,arms_shells_upper,crane,1308x610x200
+H-12105,Screw M12×105,shells,4,4,machined steel,K.Steel,steel,Plain hardware,pocket,117x18x18
+AR-747,Rolling gaiter,shells,1,1,black rubber,K.Rubber,rubber,arms_shells_upper,two-hand,1174x1174x91
+AR-748-R,Skirt sector,shells,1,1,off-white,K.Ivory,composite,arms_shells_upper,crane,1777x897x831
+AR-748-L,Skirt sector,shells,1,1,off-white,K.Ivory,composite,arms_shells_upper,crane,1777x897x831
+AR-749,Track shoe,shells,8,8,bronze,K.Bronze,oil bronze,no run yet,pocket,87x54x54
+H-16115,Screw M16×115,shells,8,8,machined steel,K.Steel,steel,Plain hardware,pocket,131x24x24
+AR-750,Wrist shutter,shells,1,1,off-white,K.Ivory,composite,arms_shells_upper,crane,904x292x247
+AR-751,Shutter button,shells,2,2,machined steel,K.Steel,steel,no run yet,pocket,62x27x27
+AR-752,Intake apron,shells,1,1,off-white,K.Ivory,composite,arms_shells_upper,crane,1024x334x256
+AR-753,Apron button,shells,2,2,machined steel,K.Steel,steel,no run yet,pocket,62x27x27
+AR-754,Guide button,shells,2,2,machined steel,K.Steel,steel,no run yet,pocket,62x27x27
+AR-755,Detent spring,shells,4,4,bright steel,K.Chrome,spring steel,no run yet,pocket,42x22x22
+AR-756,Cuff lock pin,shells,4,4,ochre,K.Ochre,steel,no run yet,pocket,80x24x24
+AR-757,Lock gland,shells,4,4,machined steel,K.Steel,steel,no run yet,pocket,109x51x44
+AR-758,Wrist ring,shells,2,2,ochre,K.Ochre,composite,arms_shells_upper,two-hand,1340x643x98
+H-10110,Screw M10×110,shells,6,6,machined steel,K.Steel,steel,Plain hardware,pocket,120x15x15
+AR-759,Latch slide,shells,1,1,off-white,K.Ivory,composite,arms_gauntlet,two-hand,516x294x274
+AR-760,Heel cover,shells,1,1,off-white,K.Ivory,composite,arms_gauntlet,crane,1458x875x55
+H-10032,Screw M10×32,shells,1,1,machined steel,K.Steel,steel,Plain hardware,pocket,42x15x15
+H-08036,Screw M8×36,shells,1,1,machined steel,K.Steel,steel,Plain hardware,pocket,38x38x12
+AR-381,Valve bed,tray,1,1,dark steel,K.Frame,cast aluminium,arms_tray,crane,595x412x106
+AR-382,Dock spigot,tray,4,4,machined steel,K.Steel,steel,arms_tray,pocket,63x36x36
+AR-383,Valve tray plug,tray,1,1,ochre,K.Ochre,ceramic and copper,no run yet,hand,113x97x82
+H-06030,Screw M6×30,tray,2,2,machined steel,K.Steel,steel,Plain hardware,pocket,36x9x9
+AR-384,Cooler power socket,tray,1,1,ochre,K.Ochre,ceramic and copper,no run yet,hand,80x80x42
+AR-385,Valve power strip,tray,1,1,motor green,K.MotorGreen,copper on glass laminate,arms_tray,hand,411x373x106
+H-06022,Screw M6×22,tray,4,4,machined steel,K.Steel,steel,Plain hardware,pocket,28x9x9
+AR-386,Gallery packing,tray,11,11,black rubber,K.Rubber,nitrile rubber,no run yet,pocket,22x22x2
+AR-387,Twist valve block,tray,1,1,dark steel,K.Frame,honed steel,arms_tray,two-hand,184x184x84
+AR-388,Ram valve block,tray,2,2,dark steel,K.Frame,honed steel,arms_tray,two-hand,184x184x84
+H-08205,Screw M8×205,tray,12,12,machined steel,K.Steel,steel,Plain hardware,pocket,213x12x12
+AR-389,Balance spool,tray,3,3,machined steel,K.Steel,ground magnetic steel,arms_tray,hand,250x24x24
+AR-390,Armature tube,tray,6,6,machined steel,K.Steel,nonmagnetic steel,arms_tray,hand,79x51x44
+AR-391,Centring spring,tray,6,6,bright steel,K.Chrome,spring steel,no run yet,pocket,25x20x20
+AR-397,Travel stop,tray,6,6,bronze,K.Bronze,bronze,no run yet,pocket,20x10x10
+AR-392,Magnet pole,tray,6,6,dark steel,K.Frame,soft magnetic steel,no run yet,pocket,36x36x23
+AR-393,Selector winding,tray,6,6,copper,K.Copper,enamelled copper on resin,arms_tray,hand,68x68x52
+AR-394,Winding collar,tray,6,6,dark steel,K.Frame,steel,no run yet,pocket,52x52x8
+AR-395,Tray lifting eye,tray,4,4,ochre,K.Ochre,forged steel,arms_tray,hand,97x54x30
+AR-396,Tray grab bar,tray,2,2,ochre,K.Ochre,forged aluminium,arms_tray,hand,368x205x90
+AR-431,Cooler casting,cooler,1,1,dark steel,K.Frame,cast aluminium,arms_cooler_pump,crane,602x426x149
+AR-432,Charge shuttle,cooler,1,1,machined steel,K.Steel,steel,arms_cooler_pump,pocket,139x26x26
+AR-433,Shuttle stop,cooler,1,1,ochre,K.Ochre,steel,arms_cooler_pump,pocket,40x40x29
+AR-434,Fill valve,cooler,2,2,bronze,K.Bronze,brass,no run yet,pocket,56x32x32
+AR-435,Pump bush,cooler,4,4,bronze,K.Bronze,sintered bronze,no run yet,pocket,26x26x17
+AR-436,Pump drive gear,cooler,1,1,machined steel,K.Steel,ground steel,arms_cooler_pump,hand,152x72x72
+AR-437,Pump idler,cooler,1,1,machined steel,K.Steel,ground steel,arms_cooler_pump,hand,72x72x68
+AR-438,Pump gasket,cooler,1,1,black rubber,K.Rubber,nitrile rubber,no run yet,pocket,170x129x2
+AR-439,Pump cover,cooler,1,1,dark steel,K.Frame,cast aluminium,arms_cooler_pump,hand,170x129x26
+AR-440,Pump shaft seal,cooler,1,1,black rubber,K.Rubber,nitrile rubber,no run yet,pocket,28x28x9
+AR-441,Magnet sleeve,cooler,2,2,ochre,K.Ochre,magnet steel,no run yet,pocket,56x42x42
+AR-442,Drive winding,cooler,2,2,copper,K.Copper,copper winding on laminated iron,arms_cooler_pump,hand,84x84x64
+H-06080,Screw M6×80,cooler,6,6,machined steel,K.Steel,steel,Plain hardware,pocket,86x9x9
+AR-443-A,Rear oil header,cooler,1,1,dark steel,K.Frame,cast aluminium,arms_cooler_core,hand,400x80x40
+AR-443-B,Front oil header,cooler,1,1,dark steel,K.Frame,cast aluminium,arms_cooler_core,hand,400x80x40
+AR-444,Finned tube,cooler,8,8,machined steel,K.Steel,extruded aluminium,arms_cooler_core,hand,310x60x32
+H-10350,Screw M10×350,cooler,2,2,machined steel,K.Steel,steel,Plain hardware,pocket,360x15x15
+AR-445,Cooler face seal,cooler,3,3,black rubber,K.Rubber,nitrile rubber,no run yet,pocket,30x30x3
+H-10035,Screw M10×35,cooler,7,7,machined steel,K.Steel,steel,Plain hardware,pocket,45x15x15
+AR-447,Oil tank,cooler,1,1,dark steel,K.Frame,forged aluminium,arms_cooler_core,two-hand,860x230x216
+AR-448,Tank bladder,cooler,1,1,black rubber,K.Rubber,rubber,arms_cooler_core,hand,823x194x194
+AR-449,Gas head,cooler,1,1,dark steel,K.Frame,cast aluminium,arms_cooler_core,hand,208x208x22
+AR-450,Gas valve,cooler,1,1,bronze,K.Bronze,brass,no run yet,pocket,36x26x26
+AR-451,Fan bridge,cooler,1,1,dark steel,K.Frame,cast aluminium,arms_cooler_core,hand,310x185x24
+AR-452,Fan bearing,cooler,2,2,machined steel,K.Steel,steel,no run yet,pocket,26x26x12
+AR-453,Fan spindle,cooler,1,1,machined steel,K.Steel,steel,arms_cooler_core,hand,138x14x14
+AR-454,Fan wheel,cooler,1,1,dark steel,K.Frame,aluminium,arms_cooler_core,hand,102x102x19
+AR-456,Fan locknut,cooler,1,1,ochre,K.Ochre,steel,arms_cooler_core,pocket,24x24x12
+AR-455,Fan blade,cooler,6,6,machined steel,K.Steel,aluminium,arms_cooler_core,hand,145x49x32
+AR-457,Cooler junction,cooler,1,1,dark steel,K.Frame,plastic,arms_cooler_pump,hand,90x53x52
+H-06105,Screw M6×105,cooler,2,2,machined steel,K.Steel,steel,Plain hardware,pocket,111x9x9
+AR-458,Drive loom,cooler,1,1,black rubber,K.Rubber,copper in rubber,no run yet,hand,450x259x74
+H-12045,Screw M12×45,cooler,4,4,machined steel,K.Steel,steel,Plain hardware,pocket,57x18x18
+AR-459,Cooler lead,cooler,1,1,black rubber,K.Rubber,copper in rubber,no run yet,hand,480x78x60
+AR-462,Oil ferrule,wrist,2,2,bronze,K.Bronze,brass,no run yet,pocket,38x22x22
+AR-461,Twist plate,wrist,1,1,dark steel,K.Frame,aluminium,arms_wrist_drive,two-hand,870x870x20
+AR-481,Gallery seal,wrist,2,2,black rubber,K.Rubber,nitrile rubber,no run yet,hand,444x444x3
+AR-482,Rotor face seal,wrist,1,1,off-white,K.Ivory,white PTFE plastic,no run yet,hand,248x248x3
+AR-463,Vane housing,wrist,1,1,dark steel,K.Frame,aluminium,arms_wrist_drive,two-hand,510x510x40
+AR-464,Stop dowel,wrist,2,2,machined steel,K.Steel,steel,no run yet,pocket,55x16x16
+AR-465,Oil divider,wrist,1,1,dark steel,K.Frame,steel,arms_wrist_drive,hand,58x58x40
+H-06048,Screw M6×48,wrist,2,2,machined steel,K.Steel,steel,Plain hardware,pocket,54x9x9
+AR-466,Rotor,wrist,1,1,machined steel,K.Steel,titanium,arms_wrist_drive,two-hand,272x272x82
+AR-467,Drive vane,wrist,1,1,bronze,K.Bronze,bronze,arms_wrist_drive,hand,68x68x40
+AR-468,Thrust liner,wrist,1,1,bronze,K.Bronze,bronze,arms_wrist_drive,hand,272x272x4
+AR-469,Gland,wrist,1,1,dark steel,K.Frame,aluminium,arms_wrist_drive,two-hand,510x510x24
+AR-483,Shaft seal,wrist,1,1,black rubber,K.Rubber,nitrile rubber,no run yet,hand,250x250x7
+H-12080,Screw M12×80,wrist,12,12,machined steel,K.Steel,steel,Plain hardware,pocket,92x18x18
+AR-470,Fork spider,wrist,1,1,dark steel,K.Frame,titanium,arms_wrist_joint,two-hand,700x700x80
+AR-471,Hollow neck,wrist,1,1,dark steel,K.Frame,aluminium,arms_wrist_joint,crane,1105x440x440
+AR-472,Wrist ball,wrist,1,1,machined steel,K.Steel,titanium,arms_wrist_joint,crane,440x440x322
+AR-473,Socket half,wrist,2,2,bronze,K.Bronze,bronze,arms_wrist_joint,two-hand,310x155x121
+AR-474,Guide key,wrist,2,2,ochre,K.Ochre,steel,no run yet,pocket,55x24x24
+H-10135,Screw M10×135,wrist,8,8,machined steel,K.Steel,steel,Plain hardware,pocket,145x15x15
+AR-475,Ram foot,wrist,2,2,dark steel,K.Frame,titanium,arms_wrist_joint,hand,243x88x81
+H-10045,Screw M10×45,wrist,8,8,machined steel,K.Steel,steel,Plain hardware,pocket,55x15x15
+AR-476,Ball pin,wrist,2,2,machined steel,K.Steel,steel,no run yet,hand,179x100x100
+AR-477,Upper pivot,wrist,2,2,machined steel,K.Steel,steel,arms_wrist_joint,hand,112x60x60
+AR-478,Hand lead,wrist,1,1,copper,K.Copper,copper,no run yet,hand,1524x115x16
+AR-479,Jumper socket,wrist,1,1,motor green,K.MotorGreen,plastic,no run yet,pocket,60x60x26
+AR-480,Wrist boot,wrist,1,1,black rubber,K.Rubber,rubber,arms_wrist_joint,two-hand,930x930x300
+AR-511,Mushroom rod,wram,2,1,bright steel,K.Chrome,chrome plated steel,arms_wrist_ram,two-hand,830x64x64
+AR-512,Short piston,wram,2,1,dark steel,K.Frame,steel,arms_wrist_ram,hand,139x139x12
+AR-513,Split guide,wram,4,2,off-white,K.Ivory,PTFE composite,no run yet,hand,140x140x2
+AR-514,Piston lip,wram,2,1,black rubber,K.Rubber,nitrile rubber,no run yet,hand,140x140x4
+AR-515,Drilled barrel,wram,2,1,dark steel,K.Frame,aluminium,arms_wrist_ram,crane,524x240x240
+AR-516,Barrel gasket,wram,4,2,black rubber,K.Rubber,rubber coated steel,no run yet,hand,204x204x2
+AR-517,Fork head,wram,2,1,dark steel,K.Frame,steel,arms_wrist_ram,hand,240x240x151
+L-08035,Screw M8×35 low,wram,48,24,machined steel,K.Steel,steel,Plain hardware,pocket,41x13x13
+AR-518,Pivot race,wram,4,2,bronze,K.Bronze,sintered bronze,arms_wrist_ram,hand,74x74x16
+AR-519,Pivot ball,wram,2,1,bright steel,K.Chrome,hardened steel,arms_wrist_ram,hand,68x68x52
+AR-520,Gland plate,wram,2,1,dark steel,K.Frame,steel,no run yet,hand,240x240x11
+AR-521,Guide bush,wram,2,1,bronze,K.Bronze,sintered bronze,no run yet,hand,78x78x2
+AR-522,Rod cup,wram,2,1,black rubber,K.Rubber,nitrile rubber,no run yet,hand,78x78x4
+AR-523,Dust wiper,wram,2,1,black rubber,K.Rubber,nitrile rubber,no run yet,hand,78x78x4
+AR-524,Head swivel,wram,4,2,ochre,K.Ochre,steel,no run yet,hand,58x24x24
+AR-525,Tray swivel,wram,4,2,ochre,K.Ochre,steel,no run yet,hand,66x24x24
+AR-526,Wrist oil line,wram,4,2,black rubber,K.Rubber,braided rubber,arms_wrist_ram,hand,335x335x96
+AR-527-A,Threaded jaw,wram,2,1,bronze,K.Bronze,hard bronze,arms_wrist_ram,two-hand,125x120x60
+AR-527-B,Counterbored jaw,wram,2,1,dark steel,K.Frame,hard bronze,arms_wrist_ram,two-hand,125x120x60
+AR-621,Wrist plate,palm,1,1,dark steel,K.Frame,aluminium,arms_palm_plate,two-hand,1030x795x65
+H-16050,Screw M16×50,palm,8,8,machined steel,K.Steel,steel,Plain hardware,pocket,66x24x24
+AR-622,Heel post,palm,1,1,dark steel,K.Frame,aluminium,arms_palm_plate,two-hand,805x526x95
+AR-623,Thumb post,palm,1,1,dark steel,K.Frame,aluminium,arms_palm_plate,two-hand,675x526x220
+AR-640,Slanted bracket,palm,1,1,dark steel,K.Frame,aluminium,arms_palm_frame,two-hand,294x245x135
+H-12160,Screw M12×160,palm,6,6,machined steel,K.Steel,steel,Plain hardware,pocket,172x18x18
+AR-624,Grip liner,palm,1,1,dark steel,K.Frame,aluminium,arms_hand_grip,hand,745x300x25
+AR-625,Palm pad,palm,3,3,black rubber,K.Rubber,rubber on composite,arms_hand_grip,hand,250x180x49
+AR-626,Inner rail,palm,1,1,dark steel,K.Frame,aluminium,arms_palm_frame,two-hand,1120x120x60
+AR-627,Back rail,palm,1,1,dark steel,K.Frame,aluminium,arms_palm_frame,two-hand,1120x150x60
+H-12070,Screw M12×70,palm,14,14,machined steel,K.Steel,steel,Plain hardware,pocket,82x18x18
+AR-628,Knuckle block,palm,4,4,dark steel,K.Frame,aluminium,arms_palm_frame,two-hand,500x278x90
+H-12100,Screw M12×100,palm,16,16,machined steel,K.Steel,steel,Plain hardware,pocket,112x18x18
+AR-629,Socket bar,palm,1,1,dark steel,K.Frame,glass-filled plastic,arms_palm_frame,hand,402x98x92
+AR-641,Copper strip,palm,5,5,copper,K.Copper,copper,no run yet,hand,320x34x4
+AR-642,End cap,palm,1,1,black rubber,K.Rubber,insulating plastic,no run yet,hand,44x40x35
+AR-630,Finger socket,palm,6,6,motor green,K.MotorGreen,"plastic, plated contacts",no run yet,pocket,50x34x34
+AR-631,Wrist wire,palm,1,1,black rubber,K.Rubber,copper in rubber,no run yet,hand,285x281x235
+AR-632,Rear finger wire,palm,1,1,black rubber,K.Rubber,copper in rubber,no run yet,hand,500x213x193
+AR-633,Rear middle finger wire,palm,1,1,black rubber,K.Rubber,copper in rubber,no run yet,hand,500x213x88
+AR-634,Front middle finger wire,palm,1,1,black rubber,K.Rubber,copper in rubber,no run yet,hand,500x313x213
+AR-635,Front finger wire,palm,1,1,black rubber,K.Rubber,copper in rubber,no run yet,hand,538x500x213
+AR-636,Thumb wire,palm,1,1,black rubber,K.Rubber,copper in rubber,no run yet,hand,337x251x156
+AR-643,Heel cover,palm,1,1,dark steel,K.Frame,composite,arms_palm_cases,hand,786x546x61
+H-10030,Screw M10×30,palm,42,30,machined steel,K.Steel,steel,Plain hardware,pocket,40x15x15
+AR-644,Thumb post cover,palm,1,1,dark steel,K.Frame,composite,arms_palm_cases,hand,650x482x94
+AR-645,Palm fold,palm,1,1,dark steel,K.Frame,composite,arms_palm_cases,hand,844x262x217
+AR-637,Spacer tube,palm,4,4,machined steel,K.Steel,aluminium,no run yet,hand,130x60x60
+AR-638,Palm back plate,palm,1,1,off-white,K.Ivory,composite,arms_hand_armour,two-hand,1240x640x146
+AR-639,Knuckle guard,palm,1,1,ochre,K.Ochre,aluminium,arms_hand_armour,two-hand,1240x274x270
+H-12150,Screw M12×150,palm,6,6,machined steel,K.Steel,steel,Plain hardware,pocket,162x18x18
+AR-541,Drive plate,finger,30,18,dark steel,K.Frame,aluminium,arms_hand_drive,pocket,159x150x15
+AR-542,Worm bush,finger,31,19,bronze,K.Bronze,bronze,arms_finger_fittings,pocket,38x38x19
+AR-543,Turn sensor,finger,15,9,motor green,K.MotorGreen,"plastic, sealed",arms_finger_electrics,pocket,35x19x19
+AR-544,Finger motor,finger,15,9,dark steel,K.Frame,"steel, sealed",arms_finger_electrics,pocket,122x62x56
+AR-545,Worm,finger,15,9,dark steel,K.Frame,steel,arms_hand_drive,pocket,187x50x50
+AR-546,Motor gear,finger,15,9,dark steel,K.Frame,steel,arms_hand_drive,pocket,40x40x11
+AR-547,Worm gear,finger,15,9,bronze,K.Bronze,brass,arms_hand_drive,pocket,92x92x11
+AR-567,Spring ring Ø16,finger,15,9,bright steel,K.Chrome,spring steel,arms_finger_rings,pocket,26x26x1
+AR-548,Dark quadrant,finger,14,8,dark steel,K.Frame,steel,arms_hand_drive,hand,173x110x60
+AR-550,Bridge,finger,8,4,dark steel,K.Frame,aluminium,arms_finger_ends,pocket,224x150x30
+AR-549,Lead ring,finger,14,8,black rubber,K.Rubber,rubber,arms_finger_rings,pocket,30x22x22
+AR-553,"Side cheek, tip",finger,10,6,dark steel,K.Frame,aluminium,arms_finger_bones,hand,285x200x62
+AR-554,Ear bush,finger,29,17,bronze,K.Bronze,bronze,arms_finger_fittings,pocket,60x60x33
+AR-552,"Side cheek, middle",finger,8,4,dark steel,K.Frame,aluminium,arms_finger_bones,hand,570x200x62
+AR-551,"Side cheek, first",finger,4,2,dark steel,K.Frame,aluminium,arms_finger_bones,hand,690x200x62
+AR-555,Finger foot,finger,4,2,dark steel,K.Frame,steel,arms_finger_ends,hand,278x264x235
+AR-556,Hinge pin,finger,14,8,dark steel,K.Frame,steel,arms_finger_fittings,pocket,262x44x44
+R-32,Spring ring Ø32,finger,14,8,bright steel,K.Chrome,spring steel,Plain hardware,pocket,44x44x1
+AR-557,Finger lead,finger,2,1,black rubber,K.Rubber,copper in rubber,arms_finger_electrics,hand,1268x19x18
+AR-558,"Shoe, first",finger,4,2,dark steel,K.Frame,aluminium,arms_hand_grip,hand,270x250x64
+AR-559,Grip pad,finger,19,11,black rubber,K.Rubber,rubber,arms_hand_grip,pocket,244x60x38
+AR-560,"Shoe, middle",finger,4,2,dark steel,K.Frame,aluminium,arms_hand_grip,hand,250x182x34
+AR-562,Fingertip,finger,5,3,dark steel,K.Frame,aluminium,arms_finger_ends,hand,256x226x171
+AR-568,Knuckle cover,finger,12,6,dark steel,K.Frame,composite,arms_finger_armour,hand,273x200x198
+AR-563,"Back plate, first",finger,4,2,off-white,K.Ivory,aluminium,arms_finger_armour,hand,484x236x148
+AR-564,"Back plate, middle",finger,4,2,off-white,K.Ivory,aluminium,arms_finger_armour,hand,371x236x68
+AR-565,Tip cover,finger,4,2,dark steel,K.Frame,aluminium,arms_finger_armour,hand,297x273x259
+AR-566,Finger plug,finger,5,3,motor green,K.MotorGreen,"plastic, sealed contacts",no run yet,pocket,45x28x28
+AR-595,Knuckle,thumb,1,1,dark steel,K.Frame,aluminium,arms_thumb,hand,264x250x207
+AR-596,Thumb cheek,thumb,2,2,dark steel,K.Frame,aluminium,arms_thumb,hand,424x200x62
+AR-591,Sweep wheel,thumb,1,1,bronze,K.Bronze,bronze,arms_hand_drive,pocket,94x84x84
+AR-592,Base flange,thumb,1,1,dark steel,K.Frame,aluminium,arms_thumb,hand,430x260x29
+AR-593,Rear wall,thumb,1,1,dark steel,K.Frame,aluminium,arms_thumb,hand,245x170x29
+AR-594,Yoke,thumb,1,1,dark steel,K.Frame,aluminium,arms_thumb,two-hand,498x430x264
+AR-601,Spring ring Ø20,thumb,1,1,bright steel,K.Chrome,spring steel,no run yet,pocket,32x32x1
+AR-597,Thumb lead,thumb,1,1,black rubber,K.Rubber,copper in rubber,no run yet,hand,877x518x194
+AR-598,Thumb shoe,thumb,1,1,dark steel,K.Frame,aluminium,arms_hand_grip,hand,250x112x18
+AR-602,Thumb tip cover,thumb,1,1,off-white,K.Ivory,aluminium,arms_hand_armour,hand,372x298x255
+AR-599,Thumb plate,thumb,1,1,off-white,K.Ivory,aluminium,arms_hand_armour,hand,315x281x268
+AR-600,Yoke cap,thumb,1,1,dark steel,K.Frame,composite,arms_hand_armour,hand,444x362x327
+AR-671,Inner hoop,pauldron,1,1,dark steel,K.Frame,rolled steel,arms_pauldron_drum,crane,2040x1227x436
+AR-672,Drum stave,pauldron,7,7,dark steel,K.Frame,formed aluminium,arms_pauldron_drum,crane,610x495x287
+AR-673,Outer hoop,pauldron,1,1,dark steel,K.Frame,rolled steel,arms_pauldron_drum,crane,2040x1227x436
+AR-674,Drum crosshead,pauldron,1,1,dark steel,K.Frame,aluminium forging,arms_pauldron_frame,crane,1020x287x230
+H-16065,Screw M16×65,pauldron,12,12,machined steel,K.Steel,steel,Plain hardware,pocket,83x44x24
+AR-675,Ear foot,pauldron,2,2,dark steel,K.Frame,forged steel,arms_pauldron_frame,crane,460x192x102
+AR-676-R,Front side truss,pauldron,1,1,dark steel,K.Frame,forged aluminium,arms_pauldron_frame,crane,1872x1179x40
+AR-676-L,Rear side truss,pauldron,1,1,dark steel,K.Frame,forged aluminium,arms_pauldron_frame,crane,1872x1179x40
+H-16080,Screw M16×80,pauldron,12,12,machined steel,K.Steel,steel,Plain hardware,pocket,96x24x24
+AR-677,Crown beam,pauldron,1,1,dark steel,K.Frame,aluminium forging,arms_pauldron_frame,crane,1020x212x206
+AR-678,Nose rail,pauldron,1,1,dark steel,K.Frame,aluminium forging,arms_pauldron_frame,crane,1020x237x231
+AR-679,Front leg rib,pauldron,1,1,dark steel,K.Frame,aluminium forging,arms_pauldron_frame,crane,1045x520x40
+AR-680,Rear leg rib,pauldron,1,1,dark steel,K.Frame,aluminium forging,arms_pauldron_frame,crane,1149x554x40
+AR-682,Cheek pillar,pauldron,10,10,dark steel,K.Frame,turned aluminium,arms_pauldron_drum,hand,200x52x52
+AR-687,Panel cushion,pauldron,18,18,black rubber,K.Rubber,rubber,arms_pauldron_drum,hand,52x52x4
+AR-681-R,Front cheek panel,pauldron,1,1,off-white,K.Ivory,composite,arms_pauldron_skins,crane,1439x1325x157
+AR-681-L,Rear cheek panel,pauldron,1,1,off-white,K.Ivory,composite,arms_pauldron_skins,crane,1439x1325x157
+H-12260,Screw M12×260,pauldron,10,10,machined steel,K.Steel,steel,Plain hardware,pocket,272x18x18
+AR-683-R,Front brow strip,pauldron,1,1,ochre,K.Ochre,composite,arms_pauldron_skins,crane,1303x654x440
+AR-683-L,Rear brow strip,pauldron,1,1,ochre,K.Ochre,composite,arms_pauldron_skins,crane,1303x654x440
+AR-689,Short skirt pillar,pauldron,4,4,dark steel,K.Frame,turned aluminium,arms_pauldron_drum,hand,220x52x52
+AR-688,Short skirt,pauldron,1,1,off-white,K.Ivory,composite,arms_pauldron_skins,crane,1222x673x230
+H-12280,Screw M12×280,pauldron,4,4,machined steel,K.Steel,steel,Plain hardware,pocket,292x18x18
+AR-690,Front tip,pauldron,1,1,ochre,K.Ochre,composite,arms_pauldron_skins,crane,598x496x240
+AR-692,Long skirt pillar,pauldron,4,4,dark steel,K.Frame,turned aluminium,arms_pauldron_drum,hand,280x52x52
+AR-691,Long skirt,pauldron,1,1,off-white,K.Ivory,composite,arms_pauldron_skins,crane,1326x708x290
+H-12340,Screw M12×340,pauldron,4,4,machined steel,K.Steel,steel,Plain hardware,pocket,352x18x18
+AR-693,Rear tip,pauldron,1,1,ochre,K.Ochre,composite,arms_pauldron_skins,crane,598x496x240
+AR-694,Top plate,pauldron,1,1,off-white,K.Ivory,composite,arms_pauldron_skins,crane,1388x686x575
+H-16420,Screw M16×420,pauldron,4,4,machined steel,K.Steel,steel,Plain hardware,pocket,420x157x24
+AR-695,Sloping plate,pauldron,1,1,off-white,K.Ivory,composite,arms_pauldron_skins,crane,1388x1056x491
+H-16270,Screw M16×270,pauldron,4,4,machined steel,K.Steel,steel,Plain hardware,pocket,278x110x24
+W-24,M24 washer,pauldron,4,4,machined steel,K.Steel,steel,Plain hardware,pocket,44x44x4
+H-24080,Screw M24×80,pauldron,4,4,machined steel,K.Steel,steel,Plain hardware,pocket,104x36x36
+AR-696,Nose plate,pauldron,2,2,off-white,K.Ivory,composite,arms_pauldron_skins,crane,477x334x159
+AR-561,"Side cheek, first, short",finger_short,4,2,dark steel,K.Frame,aluminium,arms_finger_bones,hand,659x200x62
+AR-569,Short finger lead,finger_short,2,1,black rubber,K.Rubber,copper in rubber,arms_finger_electrics,hand,1237x19x18

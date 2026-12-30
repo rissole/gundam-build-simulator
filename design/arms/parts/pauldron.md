@@ -2,10 +2,16 @@
 
 [Arm interfaces](README.md#interfaces) · [Approved C+B shoulder](../../visual-design/arm-sheets.md) · [Pieces and checks](pauldron.py) · [Parts list](pauldron.csv)
 
-176 pieces under 38 stock numbers, 42 pages, about 48 minutes and 1.47 tonnes per arm. Nothing arrives as a sealed assembly. The pressings, cast sections, forgings, formed staves and rubber cushions are individual stock. The player fits all 106 socket screws and four loose washers. The screws with the same number come from one bin, irrespective of approach angle. The CSV dimensions are the bounding box along the arm axes, so a tilted screw can have a wider box than one in a straight row. The nominal screw diameter and length are in the name.
+176 pieces under 40 stock numbers, 42 pages, about 48 minutes and 1.42 tonnes per arm. Nothing arrives as a sealed assembly. The pressings, cast sections, forgings, formed staves and rubber cushions are individual stock. The player fits all 106 socket screws and four loose washers. The screws with the same number come from one bin, irrespective of approach angle. The CSV dimensions are the bounding box along the arm axes, so a tilted screw can have a wider box than one in a straight row. The nominal screw diameter and length are in the name.
 
 ![Open shoulder separated by joint](pauldron-apart.jpg)
 ![Open shoulder on its own](pauldron-together.jpg)
+
+## Folded armour, front and rear parts
+
+The armour is folded, not flat. Behind each plate walls turn in: 157 mm deep on the cheeks, 230 and 290 on the outer side of the short and long skirt, 100 round their other edges, 200 on the tips. The top and sloping plates carry three fields 9 mm proud. The nine accepted models set the depths and weights in `MODEL` in [pauldron.py](pauldron.py).
+
+**The front one is -R, the rear one -L** for the side truss AR-676, cheek AR-681 and brow AR-683. Each has its own place on the shelf, on the side of the stand it goes to. The hollow side faces the middle: channels on a truss, folded edges on a cheek or brow. Only the matching place glows. The other says "Wrong part". The two ear feet AR-675, like the two nose plates, are one part turned half round.
 
 ## What moves
 
@@ -37,7 +43,7 @@ Clamp the hoops with the gap down. The stand holds the two feet separately throu
 | Inner | X 2.760, Y ±0.210, Z 15.216 | Crosshead lifting lugs |
 | Outer | X 3.8645, Y ±0.210, Z 14.490 | Nose rail |
 
-The preliminary lift estimate for the game is 1.43 tonnes excluding the washers, mount screws and nose plates. The sampled centre is near X 3.17, Y 0.03, Z 14.64. Static shares reach about 0.50 tonnes per stem before dynamic effects. Check the finished mass properties, ratings, spreader and equipment clearance before implementing the ride.
+The preliminary lift estimate for the game is 1.39 tonnes excluding the washers, mount screws and nose plates. The sampled centre is near X 3.16, Y 0.02, Z 14.62. Static shares reach about 0.49 tonnes per stem before dynamic effects. Check the finished mass properties, ratings, spreader and equipment clearance before implementing the ride.
 
 Keep the load 300 mm out along **e** while lowering vertically over the shoulder. At the last stop move 300 mm inward along the same line, about 284 mm in and 95 mm down. Hold tension while the two feet meet the ears. If the shoulder moves, stop the descent. Keep the slings until all four heads are home.
 
@@ -49,6 +55,7 @@ Keep the load 300 mm out along **e** while lowering vertically over the shoulder
 
 Run `python3 -B design/arms/parts/pauldron.py draw`. The kit checks fit and order, runs the tests below and writes the parts list and the two construction drawings. The arm axes are **e, f, −t**. Coordinates for the outline refer to the approved resting pose. Mirror the *complete* mounting frame for the opposite shoulder. Pool the compatible cheek, truss, shoe and fastener copies. Check the actual bores and pilot reliefs before sharing any mirrored mesh.
 
+- Compare the nine armour parts with their accepted models, wall by wall. Check that one number is one part, and that a -L truss, cheek or brow fits no -R place. The run proves each refusal on the flat boards, an ear foot 1 mm out and the swapped parts.
 - Probe the four AR-171 faces and AR-173 threads. Check all 106 screw head seats, receiving walls and straight tool lanes at the page where each screw goes in. Probe the four lift passages.
 - Check 133 landing stations against the bone, ring, motors and socket, with the seated retention package bounded by a cylinder. Check the 52 shoulder motor poses against the pauldron. The crown and root move together about the chest turning axis.
 - Sweep the [forearm and guard samples](../arm_fit.py) at 168 roll and elbow settings. Reach 140° at neutral and inward roll. Keep the outward stop at 125°. Repeat with the finished shells, hands and cuff. Check the full chest and backpack on the crane route and through the shoulder turn.

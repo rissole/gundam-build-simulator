@@ -1317,8 +1317,21 @@ func _ready_error(key: String) -> String:
 			if game.model.assemblies[spec.owner].slots[required].is_empty():
 				var dependency: Dictionary = game.model.slot_definition(spec.owner,required)
 				error = PlayerNames.line(PlayerNames.brief(str(dependency.get("label",required.replace("_"," ")))))+" first";break
+	return error if not error.is_empty() else _load_error(key)
+
+## Why a trip's load isn't ready to leave where it waits.
+func _load_error(key: String) -> String:
+	var spec: Dictionary = tasks[key]
+	if spec.get("source_station",false) and not game.model.milestone(spec.load_uid,"ready"):return game.model.finish_error(spec.load_uid)
+	# A part of it still hangs on the floor hoist.
+	var hoist: Node = game.equipment.get_equipment("floor_hoist") if game.model.assemblies.has(spec.load_uid) else null
+	var error: String = hoist.keeps(spec.load_uid) if hoist != null else ""
 	if error.is_empty() and spec.has("source_equipment"):error = (game.equipment.get_equipment(spec.source_equipment) as CraneParticipant).source_error(spec.load_uid)
 	return error
+
+## Whether the crane being at a trip means that it has begun. Empty it may only have been moved out of
+## the way, before that load is finished.
+func trip_begun(key: String) -> bool:return attached_count() > 0 or not tasks.has(key) or _load_error(key).is_empty()
 
 ## The save shape and its validation live in crane_save.gd.
 func capture() -> Dictionary:

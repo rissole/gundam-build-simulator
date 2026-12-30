@@ -18,8 +18,8 @@ const MAIN = {"foot_1":[244,0,448],"foot_2":[416,4,532],"hip_1":[530,19,756],"hi
 	# As stocked (EN3), without what begins a build; the wrong ones are looks from aside across its narrow ring slots.
 	"leg_engine":[551,35,644]}
 const DEEP = ["hip_1","hip_2","limbs_torso","core_shell","legs","booster_engines"]
-## Nothing to compare with: chest_storage_test and chest_racks_test take every piece there.
-const NO_BASELINE = ["orientation","chest","chest_racks"]
+## Nothing to compare with: chest_storage_test, chest_racks_test and frame_beams_test take every piece there.
+const NO_BASELINE = ["orientation","chest","chest_racks","engine_hand_rack"]
 
 func run() -> void:
 	setup()
@@ -42,7 +42,7 @@ func card_aim() -> void:
 	for kind in game.bins:
 		var bin: Node3D = game.bins[kind]
 		var section: String = bin.get_meta("section")
-		if section in ["orientation","chest_racks"] or game.model.count_at(kind,"bin")==0:continue
+		if section in ["orientation","chest_racks","engine_hand_rack"] or game.model.count_at(kind,"bin")==0:continue
 		var family: String = game.model.definitions.parts[kind].family
 		var centre: Vector3 = game.storage.cards[section][family].origin
 		var feet := centre+bin.global_basis.z*1.15
@@ -57,7 +57,13 @@ func card_aim() -> void:
 		if game.target.get("kind","")!=kind or game.targeting.offered_key!=key:
 			missed.append([kind,game.target.get("kind","")])
 	var stocked := {"foot_1":52,"foot_2":112,"hip_1":39,"hip_2":17,"limbs_torso":39,"head":25,
-		"leg_drives":83,"core_works":70,"core_shell":47,"legs":25,"chest":127,"fasteners":33,"booster_engines":76}
+		"leg_drives":83,"core_works":70,"core_shell":47,"legs":0,"chest":127+77+42,"fasteners":35,"booster_engines":76+13+5}
+	# Count the planned stock independently of the bins the scene built.
+	for column in hall.columns:
+		if column.section!="legs":continue
+		for family in column.families:
+			if family!=null and game.model.count_at(game.storage.by_family[family],"bin")>0:
+				stocked.legs += 1
 	expect(totals==stocked and missed.is_empty(),"First aim at each stocked card: %s missed %s"%[totals,missed.slice(0,10)])
 
 func shelf_aim(sections: Array) -> Dictionary:

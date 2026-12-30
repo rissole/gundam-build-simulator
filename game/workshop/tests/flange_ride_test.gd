@@ -28,6 +28,8 @@ func tracked() -> Array:
 func waits() -> void:
 	expect(tracked() == [ENGINE,0] and cart.way == 1.0 and cart.pins == 0.0,"the manual asks for the flange and the cart is up, its pins down: %s %.2f"%[tracked(),cart.way])
 	expect(game.model.assemblies[ENGINE].location == "support:plate_rack_1" and rack.turned[0] == 0.0,"it lies on the rack's top rests")
+	var lies: Transform3D = game.assembly_node(ENGINE).global_transform
+	expect(lies.is_equal_approx(preload("res://scripts/hangar_layout.gd").authored_pose(crane.tasks.flange_1.source_pose)),"upside down, as the crane takes it: "+str(lies))
 	expect(crane.markers.values().any(func(mark):return mark.visible),"it is lit there")
 
 ## No grip while the head still comes down; then the chucks spread.

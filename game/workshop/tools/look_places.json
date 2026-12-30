@@ -2768,6 +2768,166 @@
    "hud": "play"
   },
   {
+   "id": "ribs-knob",
+   "title": "The hoist's lowering knob in the player's sight, arrowheads the way it opens",
+   "stage": "chest_ribs",
+   "page": "Rib feet",
+   "row": 0,
+   "hoist": {
+    "at": [
+     -4.598,
+     9.4,
+     90
+    ],
+    "height": 1.17,
+    "load": "CH-201__001"
+   },
+   "feet": [
+    -3.4,
+    0,
+    9.61
+   ],
+   "look": [
+    -4.118,
+    0.98,
+    9.61
+   ],
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "beam-stands",
+   "title": "The floor stands flush in the floor, their pedal glowing",
+   "stage": "chest_beam",
+   "page": "Beam channel",
+   "row": 0,
+   "feet": [
+    -5.9,
+    0,
+    13.0
+   ],
+   "look": [
+    -7.0,
+    0.05,
+    15.0
+   ],
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "beam-ends",
+   "title": "The beam channel on the raised stands, its ends' places to come",
+   "stage": "chest_beam",
+   "page": "Shoulder blocks",
+   "row": 0,
+   "feet": [
+    -4.7,
+    0,
+    13.4
+   ],
+   "look": [
+    -6.9,
+    0.85,
+    15.4
+   ],
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "beam-done",
+   "title": "The finished shoulder beam on the stands, from its open side",
+   "stage": "chest_beam",
+   "page": "Beam on top",
+   "row": 0,
+   "feet": [
+    -6.0,
+    0,
+    17.2
+   ],
+   "look": [
+    -7.2,
+    0.9,
+    15.4
+   ],
+   "lift": -1.1
+  },
+  {
+   "id": "beam-straps",
+   "title": "The shoulder beam in its two straps, from the crane",
+   "stage": "chest_beam",
+   "page": "Beam on top",
+   "row": 4,
+   "ride": 0,
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "beam-wedges",
+   "title": "The beam on the chest from behind, the spine's tongues through it",
+   "stage": "chest_beam",
+   "page": "Beam wedges",
+   "row": 0,
+   "feet": [
+    -5.4,
+    0,
+    14.2
+   ],
+   "look": [
+    -7.2,
+    1.1,
+    11.4
+   ],
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "beam-rib",
+   "title": "The first front rib on the crane, on its way to its knee",
+   "stage": "chest_beam",
+   "page": "First front rib",
+   "row": 4,
+   "ride": 0,
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "beam-plates",
+   "title": "Both back plates on the beam, the first backpack rail to come",
+   "stage": "chest_beam",
+   "page": "First backpack rail",
+   "row": 0,
+   "feet": [
+    -4.9,
+    0,
+    14.6
+   ],
+   "look": [
+    -7.3,
+    1.2,
+    11.4
+   ],
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "beam-chest",
+   "title": "The chest's bones with beam, front ribs and one backpack rail",
+   "stage": "chest_beam",
+   "page": "Second backpack rail",
+   "row": 2,
+   "feet": [
+    -3.4,
+    0,
+    6.2
+   ],
+   "look": [
+    -7.2,
+    1.0,
+    10.5
+   ],
+   "lift": -1.1
+  },
+  {
    "id": "core-shell-bench",
    "title": "Core shell: the heavy module rig as the player comes up to it",
    "stage": "core_shell",
@@ -3900,6 +4060,50 @@
    "look": [16.4, 1.4, 20],
    "hud": "play"
   },
+  {"id": "finger-start", "title": "Robot finger", "stage": "arm_finger", "feet": [-6.2, 0, -16.65], "look": [-7.7, 1.42, -16.65], "hud": "play"},
+  {"id": "finger-motor", "title": "Motors", "stage": "arm_finger", "page": "Motors", "row": 1, "by": "arm_finger", "feet": [-0.3047, 0, 1.12], "look": [-0.554, 0, 0.015], "fov": 21, "hud": "play", "turned": [0, 180]},
+  {"id": "finger-spin", "title": "Worms and gears", "stage": "arm_finger", "page": "Worms and gears", "row": 6, "by": "arm_finger", "feet": [0.23540000000000003, 0, 1.12], "look": [0.428, 0, 0.085], "fov": 19, "hud": "play"},
+  {"id": "range-start", "title": "Range finder foot", "stage": "head_range", "feet": [-10.35, 0, -14.25], "look": [-11.53, 1.86, -14.5], "hud": "play"},
+  {"id": "range-press", "title": "Hinge · press", "stage": "head_range", "page": "Hinge", "row": 6, "by": "head_range", "feet": [0.25, 0, 0.96], "look": [0.158, -0.164, 0], "fov": 42, "turned": [-90, 0], "hud": "play"},
+  {"id": "range-lower", "title": "Catch · lower", "stage": "head_range", "page": "Catch", "row": 0, "by": "head_range", "feet": [0.25, 0, 0.96], "look": [0.158, -0.164, 0], "fov": 42, "turned": [-90, 0], "hud": "play"},
+  {"id": "range-raise", "title": "Catch · raise", "stage": "head_range", "page": "Catch", "row": 5, "by": "head_range", "feet": [0.25, 0, 0.96], "look": [0.078, -0.244, 0], "fov": 42, "turned": [-90, 0], "hud": "play"},
+  {"id": "range-pull", "title": "Catch · pull", "stage": "head_range", "page": "Catch", "row": 6, "by": "head_range", "feet": [0.25, 0, 0.96], "look": [0.158, -0.199, 0.064], "fov": 42, "turned": [-90, 0], "hud": "play"},
+  {"id": "range-fold", "title": "Catch · fold", "stage": "head_range", "page": "Catch", "row": 7, "by": "head_range", "feet": [0.25, 0, 0.96], "look": [0.158, -0.164, 0], "fov": 42, "turned": [-90, 0], "hud": "play"},
+  {"id": "range-release", "title": "Mast · release", "stage": "head_range", "page": "Mast", "row": 0, "by": "head_range", "feet": [0.25, 0, 0.96], "look": [0.113, -0.244, 0.064], "fov": 42, "turned": [-90, 0], "hud": "play"},
+  {"id": "range-lift", "title": "Mast · lift", "stage": "head_range", "page": "Mast", "row": 1, "by": "head_range", "feet": [0.25, 0, 0.96], "look": [0.078, -0.244, 0], "fov": 42, "turned": [-90, 0], "hud": "play"},
+  {"id": "range-filter", "title": "Receiver · filter", "stage": "head_range", "page": "Receiver", "row": 5, "by": "head_range", "feet": [-0.12, 0, 0.89], "look": [-0.12, -0.226, -0.031], "fov": 19, "turned": [0, 66], "hud": "play"},
+  {"id": "range-aim", "title": "Lens plate, and aiming · aim", "stage": "head_range", "page": "Lens plate, and aiming", "row": 6, "by": "head_range", "feet": [-0.4, 0, 1.35], "look": [-0.23, -0.065, 0.192], "fov": 70, "turned": [0, 0], "hud": "play"},
+  {"id": "range-centred", "title": "Turning prism · centred", "stage": "head_range", "page": "Turning prism", "row": 0, "by": "head_range", "feet": [-0.4, 0, 1.35], "look": [-0.23, -0.065, 0.192], "fov": 70, "turned": [0, 0], "hud": "play"},
+  {"id": "range-spin", "title": "Turning prism · spin", "stage": "head_range", "page": "Turning prism", "row": 7, "by": "head_range", "feet": [-0.22, 0, 0.96], "look": [-0.21, 0.25, -0.05], "fov": 42, "turned": [0, -126], "hud": "play"},
+  {"id": "range-seat", "title": "Range finder on its mast, and a first swing · seat", "stage": "head_range", "page": "Range finder on its mast, and a first swing", "row": 0, "by": "head_range", "feet": [-0.2, 0, 0.96], "look": [-0.16, -0.07, 0.19], "fov": 42, "turned": [0, 0], "hud": "play"},
+  {"id": "range-unlock", "title": "Range finder on its mast, and a first swing · unlock", "stage": "head_range", "page": "Range finder on its mast, and a first swing", "row": 6, "by": "head_range", "feet": [0.25, 0, 0.96], "look": [0.158, -0.199, 0.064], "fov": 42, "turned": [-90, 0], "hud": "play"},
+  {"id": "range-down", "title": "Range finder on its mast, and a first swing · down", "stage": "head_range", "page": "Range finder on its mast, and a first swing", "row": 7, "by": "head_range", "feet": [0.24, 0, 0.96], "look": [0.25, 0.266, 0], "fov": 42, "turned": [-90, 0], "hud": "play"},
+  {"id": "range-lying", "title": "Range finder on its mast, and a first swing · lying", "stage": "head_range", "page": "Range finder on its mast, and a first swing", "row": 8, "by": "head_range", "feet": [-0.2, 0, 0.96], "look": [-0.09, -0.162, 0], "fov": 60, "turned": [-90, 0], "hud": "play"},
+  {"id": "range-up", "title": "Range finder on its mast, and a first swing · up", "stage": "head_range", "page": "Range finder on its mast, and a first swing", "row": 9, "by": "head_range", "feet": [-0.24, 0, 0.96], "look": [-0.35, -0.15, 0], "fov": 56, "turned": [-90, 0], "hud": "play"},
+  {"id": "range-upright", "title": "Range finder on its mast, and a first swing · upright", "stage": "head_range", "page": "Range finder on its mast, and a first swing", "row": 10, "by": "head_range", "feet": [-0.24, 0, 0.96], "look": [0, 0.025, 0.02], "fov": 54, "turned": [150, 0], "hud": "play"},
+  {"id": "finger-cheek", "title": "Side cheeks", "stage": "arm_finger", "page": "Side cheeks", "row": 1, "by": "arm_finger", "feet": [-0.044000000000000004, 0, 1.12], "look": [-0.08, 0, 0.1], "fov": 43, "hud": "play", "turned": [0, 90]},
+  {"id": "finger-crank", "title": "First curl", "stage": "arm_finger", "page": "First curl", "row": 0, "by": "arm_finger", "feet": [0.198, 0, 1.12], "look": [0.552, 0, 0.36], "fov": 32, "hud": "play"},
+  {"id": "finger-half", "title": "First curl", "stage": "arm_finger", "page": "First curl", "row": 0, "by": "arm_finger", "feet": [0.0, 0, 1.12], "look": [-0.0396, 0, 0.46952], "fov": 55, "hud": "play", "finger_amount": 0.5},
+  {"id": "finger-closed", "title": "First curl", "stage": "arm_finger", "page": "First curl", "row": 1, "by": "arm_finger", "feet": [0.0, 0, 1.12], "look": [0, 0, 0], "fov": 58, "hud": "play"},
+  {"id": "finger-lead", "title": "Lead", "stage": "arm_finger", "page": "Lead", "row": 1, "by": "arm_finger", "feet": [-0.2805, 0, 1.12], "look": [-0.51, 0.045, 0.024], "fov": 28, "hud": "play"},
+  {"id": "finger-pull", "title": "Lead", "stage": "arm_finger", "page": "Lead", "row": 1, "by": "arm_finger", "feet": [0.0, 0, 1.12], "look": [0, 0.045, 0.024], "fov": 55, "hud": "play", "finger_amount": 0.57},
+  {"id": "finger-pads", "title": "Shoes and grip pads", "stage": "arm_finger", "page": "Shoes and grip pads", "row": 4, "by": "arm_finger", "feet": [0.0, 0, 1.12], "look": [0, 0, 0.15], "fov": 54, "hud": "play", "turned": [0, 180]},
+  {"id": "finger-armour", "title": "Back plates", "stage": "arm_finger", "page": "Back plates", "row": 5, "by": "arm_finger", "feet": [0.0, 0, 1.12], "look": [0, 0, 0], "fov": 55, "hud": "play"},
+  {"id": "finger-last-half", "title": "Back plates", "stage": "arm_finger", "page": "Back plates", "row": 5, "by": "arm_finger", "feet": [0.0, 0, 1.12], "look": [-0.0396, 0, 0.46952], "fov": 60, "hud": "play", "finger_amount": 0.5},
+  {"id": "finger-finished", "title": "Back plates", "stage": "arm_finger", "page": "Back plates", "row": 6, "by": "arm_finger", "feet": [0.63, 0, 1.35], "look": [0, 0, 0], "fov": 64, "hud": "play"},
+  {"id": "finger-shelf", "title": "Back plates", "stage": "arm_finger", "page": "Back plates", "row": 6, "feet": [-6.25, 0, -20.25], "look": [-7.75, 1.38, -20.25], "fov": 50, "hud": "play", "shelved": true},
+  {"id": "eye-start", "title": "A free stand on Workbench 4", "stage": "head_eye", "feet": [21.25, 0, 2.98], "look": [21.25, 1.45, 1.75], "hud": "play"},
+  {"id": "eye-lift", "title": "Camera foot with its lock pin", "stage": "head_eye", "page": "Camera foot with its lock pin", "row": 7, "by": "head_eye", "feet": [0.25, 0, 0.95], "look": [0, 0.2, 0.08], "fov": 23, "turned": [0, -98]},
+  {"id": "eye-turn", "title": "Turning table", "stage": "head_eye", "page": "Turning table", "row": 5, "by": "head_eye", "feet": [0.25, 0, 0.95], "look": [0, 0.2, 0.08], "fov": 23, "turned": [0, -98]},
+  {"id": "eye-wind", "title": "Worm drive", "stage": "head_eye", "page": "Worm drive", "row": 9, "by": "head_eye", "feet": [0.25, 0, 0.95], "look": [0, 0.2, 0.08], "fov": 23, "turned": [0, -98]},
+  {"id": "eye-close", "title": "Slot ring", "stage": "head_eye", "page": "Slot ring", "row": 2, "by": "head_eye", "feet": [0.13, 0, 0.97], "look": [0, 0.04, 0.23], "fov": 31},
+  {"id": "eye-focus", "title": "Focus drive", "stage": "head_eye", "page": "Focus drive", "row": 7, "by": "head_eye", "feet": [0.13, 0, 0.97], "look": [0, -0.015, -0.19], "fov": 31, "turned": [180, 0]},
+  {"id": "eye-run", "title": "Camera rear cap, and a first look", "stage": "head_eye", "page": "Camera rear cap, and a first look", "row": 3, "by": "head_eye", "feet": [0.13, 0, 0.97], "look": [0, 0.04, 0.23], "fov": 31},
+  {"id": "eye-running", "title": "Looking at the player", "stage": "head_eye", "page": "Camera rear cap, and a first look", "row": 3, "by": "head_eye", "feet": [0.13, 0, 0.95], "look": [0, 0.048, 0.23], "fov": 31, "camera_cycle": 3.23, "hud": "play"},
+  {"id": "eye-running-beside", "title": "Crosshair beside the eye", "stage": "head_eye", "page": "Camera rear cap, and a first look", "row": 3, "by": "head_eye", "feet": [0.13, 0, 0.95], "look": [0.24, 0.048, 0.23], "fov": 31, "camera_cycle": 3.23, "hud": "play"},
+  {"id": "eye-wide", "title": "Iris open", "stage": "head_eye", "page": "Camera rear cap, and a first look", "row": 3, "by": "head_eye", "feet": [0, 0, 0.95], "look": [0, 0.048, 0.23], "fov": 23, "camera_cycle": 0.31, "hud": "play"},
+  {"id": "eye-narrow", "title": "Iris stopped down", "stage": "head_eye", "page": "Camera rear cap, and a first look", "row": 3, "by": "head_eye", "feet": [0.135, 0, 0.95], "look": [0, 0.048, 0.23], "fov": 23, "camera_cycle": 1.04, "hud": "play"},
+  {"id": "eye-shelf", "stage": "head_eye", "title": "Eye on the upper deck", "page": "Camera rear cap, and a first look", "row": 4, "feet": [-10.45, 0, -5.05], "look": [-11.8, 1.32, -5.05], "fov": 34, "hud": "play", "shelved": true},
   {"id": "brace-parked", "title": "The outer beam brace parked, from the floor beside it", "stage": "left_leg_build", "page": "Fasten the Upper-leg beam flange", "row": 1, "feet": [12.6, 0.02, 14.4], "look": [13.45, 2.8, 15.3]},
   {"id": "brace-locked", "title": "The same brace locked", "stage": "left_leg_build", "page": "Fasten the Upper-leg beam flange", "row": 3, "feet": [12.6, 0.02, 14.4], "look": [13.45, 2.8, 15.3]},
   {"id": "brace-parked-deck", "title": "The outer beam brace parked, from the outer walkway", "stage": "left_leg_build", "page": "Fasten the Upper-leg beam flange", "row": 1, "feet": [11.5, 1.51, 15.3], "look": [13.45, 2.75, 15.35]},

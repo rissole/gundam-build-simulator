@@ -43,9 +43,28 @@ def screw(pn, name, pg, o, d, n, r, hr, hh, job, spots=((0, 0, 0),), app=(0, 0, 
 
 HEX = .0276
 FOUR = [(x, y) for x in (-.165, .215) for y in (-.105, .105)]          # four M12 in the palm: (x, s) from the sweep axis
+def crown(x0,x1,t0,t1,corner,base,top,dx,dt):
+    """Octagonal cap with straight draft on the four sides and both ends."""
+    def ring(y,u,v):
+        a,b,c,d = x0+u,x1-u,t0+v,t1-v
+        k = corner-.45*(u+v)
+        return [(x,y,t) for x,t in [(a+k,c),(b-k,c),(b,c+k),(b,d-k),
+                                    (b-k,d),(a+k,d),(a,d-k),(a,c+k)]]
+    return kit.loft(ring(base,0,0),ring(top,dx,dt))
+
+
 def build():
     P = []; W = []
     for i, T, sh in ((1, TB, (.16, -.30, .10)), (2, TF, (0, 0, 0)), (3, TT, (0, 0, -.10))): W += made(fg.works, T, i, 0, shift=sh, pg=("drives", "drives", "worms"))
+    # Page two. Press the second bush into the loose lower plate on the
+    # bench. With the worm in the motor half, lower that half onto the
+    # bush. In the motor frame both lower pieces approach together from
+    # below, hence the identical relative ways in the assembly check.
+    sweep = {p.pn: p for p in W}
+    lower, bush2 = sweep["AR-541@1b"], sweep["AR-542@1b"]
+    W.remove(lower)
+    W.insert(W.index(bush2), lower)
+    lower.holds = "lies flat on the bench under the sweep drive"
     P += W
     bush = dict(tool="mallet", mat="brass", made="bronze", carry="pocket")
     low2 = lambda sh, T: kit._put(low(sh), T)
@@ -105,14 +124,52 @@ def build():
     m10 = lambda tg, x, d, ap, job: screw(f"H-10030@{tg}", "Screw M10×30", "covers", (x, Y0+.080, D+.220), (d, 0, 0), .030, .005, .0075, .010, job, ((0, 0, 0), (0, -.160, 0)), ap)
     P.insert(-1, m10("s", .140, -1, (.40, 0, .0), "Holds the thumb shoe"))
     d, sp = fg.PADS[3]; P += made(fg.outer, TT, 3, "AR-562", "Fingertip", "covers", fg.TIP, fg.studs(d, sp)+fg.HOLLOW[3], -1, .111, "The thumb's flat end, with its rubber", "dark", (-.16, 0, .10), 0); P += made(fg.pad, TT, 3, "covers", sp, d, (-.30, 0, .10), 0)
-    P += made(fg.outer, TT, 3, "AR-565", "Tip cover", "covers", *fg.COVER, 1, .121, "Closes the last drive", "dark", (.26, 0, .06), 0)
-    a, b = D+.105, e-.100; q = [(-.132, .165), (-.150, .145), (-.150, -.145), (-.132, -.165)]; pr = lambda pts, s0, s1: prism([(x, Y0+y) for x, y in pts], "z", -s1, -s0)
-    shell = kit._put([pr(q, a, b)]+[pr([(-.133, v*.147), (-.133, v*.165), (.110, v*.165), (.128, v*.152), (.128, v*.147)], a, b) for v in (1, -1)], (kit.I3, (X0, 0, -T0)))
-    back = [g for h in (1, -1) for g in (rod((-.09, Y0+h*.080, D+.220), (-1, 0, 0), .3, .0053), rod((-.140, Y0+h*.080, D+.220), (-1, 0, 0), .2, .0095))]
-    P.append(Piece("AR-599", "Thumb plate", "covers", shell, "The thumb's armour, over the works from three sides", "two screws into the cheek", "two screws, started by hand", cut=at(back), way=[(-.30, 0, 0)], mat="ivory", made="aluminium", apart=(-.34, 0, 0)))
-    P.append(m10("p", -.140, 1, (-.46, 0, 0), "Holds the thumb plate"))
-    cap = prism([(-.132, y1), (-.132, y1+.015), (-.105, y1+.045), (.105, y1+.045), (.132, y1+.015), (.132, y1)], "z", -T0-.112, -T0+.100); cap = kit._put([cap], (kit.I3, (X0, 0, 0)))
-    P.append(Piece("AR-600", "Yoke cap", "covers", cap, "Closes the yoke over its lead", "two screws into the yoke", "sits on the yoke, two screws started by hand", cut=at([g for k in (1, -1) for g in (rod((k*.116, y1-.01, -.02), F, .1, .0053), rod((k*.116, y1+.010, -.02), F, .1, .0095))]), way=[(0, .2, 0)], mat="ivory", made="aluminium", apart=(0, .46, 0)))
+    # The lifting shoes sweep under the inner cheek. Carry the pin
+    # shield entirely on the outer wall of the bolted tip cover.
+    tip, recess = fg.tip_shell(.128)
+    cheek = [(-.094,.218),(-.094,.016),(-.082,-.045),(-.044,-.082),
+             (0,-.094),(.048,-.082),(.084,-.046),(.111,.052),
+             (.111,.260),(.074,.273),(-.052,.256)]
+    tip += [prism(cheek,"y",-.146,-.1375),
+            box(.104,.130,-.144,-.122,.078,.224)]
+    tip += [crown(-.094,.110,-.087,.246,.064,-.143,-.157,.032,.061)]
+    badge = crown(-.068,.081,.053,.216,.029,-.154,-.170,.012,.015)
+    P += made(fg.outer, TT, 3, "AR-602", "Thumb tip cover", "covers",
+              tip+[badge], recess, 1, .121, "Closes the last drive", "ivory", (.26, 0, .06), 0)
+    # The long cover slides on over the cheeks before the yoke hood.
+    # Leave the shoe clear on +x and the pin cover free at the far end.
+    a,b = D+.091, e-.101
+    def wall(profile):
+        return prism([(x,Y0+y) for x,y in profile],"z",a,b)
+    shell = [wall([(-.132,-.136),(-.153,-.136),(-.153,.140),(-.132,.140)]),
+             wall([(-.153,.137),(-.153,.140),(-.126,.147),(.100,.147),(.128,.146),(.128,.137)]),
+             wall([(-.153,-.134),(-.153,-.136),(-.132,-.145),(.109,-.145),(.128,-.134)]),
+             crown(-.152,.127,a,b,.052,.869,.888,.043,.042),
+             crown(-.110,.088,a+.036,b-.036,.026,.883,.900,.015,.015)]
+    back = [g for h in (1,-1) for g in (
+        rod((-.09,Y0+h*.080,D+.220),(-1,0,0),.3,.0053),
+        rod((-.150,Y0+h*.080,D+.220),(-1,0,0),.2,.0095))]
+    P.append(Piece("AR-599","Thumb plate","covers",at(shell),
+        "Closes three sides of the first link","two screws into the cheek",
+        "two screws, started by hand",cut=at(back),way=[(-.30,0,0)],
+        mat="ivory",made="aluminium",apart=(-.34,0,0)))
+    P.append(screw("H-10040@p","Screw M10×40","covers",(-.150,Y0+.080,D+.220),
+                   H,.040,.005,.0075,.010,"Holds the thumb plate",
+                   ((0,0,0),(0,-.160,0)),(-.46,0,0)))
+    # The stepped skirts straddle the yoke and shield the fold pin.
+    # A shallow hood over the pivot leaves its end free to fold inward.
+    cap = [box(-.148,.148,.815,.852,-.326,.118),
+           crown(-.148,.148,-.326,.118,.073,.841,.900,.069,.104)]
+    cap += [box(*sorted((v*.148,v*.134)),.538,.82,-.119,.118) for v in (-1,1)]
+    cap += [box(*sorted((v*.148,v*.134)),.700,.82,-.326,-.115) for v in (-1,1)]
+    cap += [box(-.145,.145,.538,.82,.103,.118)]
+    # Leave the screw side flush with the lifting head's foot bar.
+    flank = crown(.560,.846,-.118,.112,.082,.144,.179,.072,.051)
+    cap.append(kit._put(flank,(((0,1,0),(1,0,0),(0,0,1)),(0,0,0))))
+    cap = kit._put(cap,(kit.I3,(X0,0,-T0)))
+    P.append(Piece("AR-600", "Yoke cap", "covers", cap, "Closes the yoke over its lead", "two screws into the yoke", "sits on the yoke, two screws started by hand", made="composite",
+        cut=at([g for k in (1, -1) for g in (rod((k*.116, y1-.01, -.02), F, .1, .0053), rod((k*.116, y1+.010, -.02), F, .14, .0095))]
+               +[box(-.094,.094,.80,.849,-.086,.33)]), way=[(0, .34, 0)], mat="dark", apart=(0, .46, 0)))
     P.append(screw("H-10030@y", "Screw M10×30", "covers", (.116, y1+.010, -.02), (0, -1, 0), .030, .005, .0075, .010, "Holds the yoke cap", ((0, 0, 0), (-.232, 0, 0)), (0, .56, 0)))
     P.append(Piece("AR-566", "Finger plug", "palm", at([rod((0, .235, 0), F, .045, .0140, .0062)]), "The thumb's one connection", "clamped on the lead's end by its cap", "its tight fit", way=[(.55, -.08, 0), (0, -.08, 0)], mat="green", made="plastic, sealed contacts", carry="pocket", ready="five contacts cast in plastic", apart=(0, -.58, 0)))
     P.append(screw("C-12050", "Screw M12×50", "palm", (FOUR[0][0], f+.0295, FOUR[0][1]), (0, -1, 0), .050, .006, .009, .012, "Holds the thumb on the palm", [(x-FOUR[0][0], 0, y-FOUR[0][1]) for x, y in FOUR], (0, .20, 0)))
@@ -133,8 +190,8 @@ def segment(key):
     """0 the base, 1 the yoke, 2 the first segment, 3 the tip."""
     a, _, b = key.partition("@")
     if a in ("AR-594", "AR-591", "AR-600", "AR-601") or key == "H-10030@y": return 1
-    if a in ("AR-595", "AR-596", "AR-598", "AR-599") or key in ("H-10030@s", "H-10030@p"): return 2
-    if a in ("AR-562", "AR-565", "AR-553"): return 3
+    if a in ("AR-595", "AR-596", "AR-598", "AR-599") or key in ("H-10030@s", "H-10040@p"): return 2
+    if a in ("AR-562", "AR-602", "AR-553"): return 3
     if not b or not b[0].isdigit(): return 0
     n = int(b[0]); return 0 if n < 2 else n-(a in ("AR-548", "AR-549", "AR-556", "R-32", "H-10030"))
 def joint(i, deg): return turned((X0, 0, -T0), (0, 1, 0), deg) if i == 0 else turned((X0, Y0, -T0-D), (1, 0, 0), -deg) if i == 1 else turned((X0, 0, -T0-D-L1), (0, 1, 0), -deg)
@@ -147,7 +204,7 @@ def sub():
     mv = [(f"{n}, 0 to {RANGE[n]} degrees", [k for k in K if segment(k) > i], lambda q, i=i, n=n: joint(i, RANGE[n]*q), ["AR-597"]) for i, n in enumerate(RANGE)]
     return Sub("thumb", "Thumb", (541, 619), (-.36, .34, .22, .9001, -7.02, -5.85), pg, P, fits=fits, moves=mv, view=(-50, 14))
 SUB = sub()
-SOLID = ("AR-592", "AR-594", "AR-595", "AR-596", "AR-553", "AR-598", "AR-599", "AR-600", "AR-562", "AR-565", "AR-559", "AR-591", "AR-593")
+SOLID = ("AR-592", "AR-594", "AR-595", "AR-596", "AR-553", "AR-598", "AR-599", "AR-600", "AR-562", "AR-602", "AR-559", "AR-591", "AR-593")
 def body(bends): T = pose(bends); return [(segment(q.key), q.moved(T[segment(q.key)])) for p in SUB.pieces if p.pn.split("@")[0] in SOLID for q in p.placed]
 # The mast has a 160 mm bar from f -0.75 to +0.90. Its front strut is
 # centred at +0.95. Keep the earlier, more restrictive +0.92 keep-out.
@@ -192,7 +249,7 @@ def receiver(covered=True):
     return Piece("palm", "Palm", "palm", [skin,rim,boot]+([outer] if covered else []), "", "", "",
                  cut=[seat,feed,access]+holes).placed[0]
 
-FIST = (49, 2, 70)
+FIST = (50, 2.5, 74)
 GRIP = (35.18, 0, 30)
 OPPOSE = (80, 45, 70)
 
@@ -237,7 +294,7 @@ def on_palm():
                     break
     print("  Palm socket, boot and nearest finger: checked approach, four M12 seats and tool access.")
     palm = receiver()
-    close = fg.body(index,(66,84,84))
+    close = fg.body(index,fg.FIST)
     bar_hand = fg.body(index,(7,80,74))
     routes = [
         ("fist", close, [(0,0,0),(0,0,70),(49,0,70),FIST]),
@@ -272,7 +329,7 @@ def on_palm():
     return bad
 
 def more():
-    bad = on_palm()
+    bad = fg.open_solids(SUB.pieces)+on_palm()
     bounds = [(forward_bound(segment(q.key), q.hi), q.key) for p in SUB.pieces for q in p.placed]
     # Straight runs cannot project past both ends. Include bend and sleeve radii.
     bounds.extend((forward_bound(group, (X0+x,y,-T0-s))+.010, "AR-597")

@@ -60,7 +60,7 @@ func walk(stage: String, from: int = 1, to: int = 9999, row: int = 9999) -> void
 ## What a machine does by itself before its objective can be worked (the knee ram coming in)
 ## may take a moment, not leave the player with nothing lit.
 func _settled(at: Dictionary) -> void:
-	if at.objective.get("op","")!="operate":return
+	if at.objective.get("op","")!="operate" or at.objective.get("command")=="shelve":return
 	for tick in PATIENCE*60:
 		if not guide.asked_entries().is_empty() or place.fetching_first():return
 		await _ticks(1);sync()
@@ -134,7 +134,7 @@ func _asides(at: Dictionary, error: String) -> bool:
 ## A hand off the handle that met something: what it was driving stops where it is.
 func _let_go(objective: Dictionary) -> void:
 	var machine: Node=stages._equipment(str(objective.get("machine",objective.get("via",{}).get("machine",""))))
-	if machine==null or not machine.moving or not machine.has_method("_command_kit"):return
+	if machine==null or not machine.has_method("_command_kit") or not machine.moving:return
 	var handle: String=machine._command_kit(str(objective.get("command",objective.get("via",{}).get("command",""))))
 	if not handle.is_empty():machine.kit_goal(handle,machine.kit_value(handle))
 
@@ -240,6 +240,8 @@ func _make_room(at: Dictionary) -> String:
 		lit=lit.filter(func(found):return found.has("pickup") and found.pickup!=owner and game.model.assemblies[found.pickup].definition not in wanted)
 		if lit.is_empty():return ""
 		var other: String=lit[0].pickup
+		var blocked: String=game.equipment.busy_reason("build:"+other)
+		if not blocked.is_empty():return blocked
 		probe("opens")
 		var station:=_lit_station(other)
 		if station.is_empty() and not Rack.has(other):return "the %s is lit to be moved, and no place for it"%other
@@ -271,6 +273,7 @@ func _lit_station(build: String) -> String:
 ## A supplied piece leaves its machine work undone, as a hand does: a strip is on but
 ## not wound, a knob in but not turned, an axle in but not driven.
 func placed(owner: String, sid: String) -> void:
+	super(owner,sid)
 	var winder=stages._equipment("coil_winder")
 	if winder!=null:
 		if winder.coils.has(owner):
@@ -292,6 +295,11 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 	var verb:=command.get_slice(":",0);var arg:=command.trim_prefix(verb+":")
 	match id:
 		"service_crane":return await _ride(m,command)
+		"floor_hoist":
+			var error: String=m.request("unhook:"+m.load_uid)
+			# Rolled off for the next part.
+			if error.is_empty():m._stand(m._home(m.data.home))
+			return error
 		"chest_lift":
 			if command not in ["up","down"]:return "unknown chest lift command "+command
 			var error: String=game.equipment.control_error(m,command)
@@ -324,7 +332,11 @@ func operate(owner: String, objective: Dictionary, id: String, command: String) 
 			if command=="invert":m._invert(owner)
 			else:m.turn(owner,command,1.0)
 			return ""
-		"mount_latch":
+		"mount_latch","eye_drive","range_drive","finger_drive":
+			if command=="shelve":
+				var error := _sent_home(owner)
+				if not error.is_empty():return error
+				if not m.stored():return "The build missed its shelf"
 			m.work(owner,command)
 			return ""
 		"chamber_frames","engine_head":

@@ -29,10 +29,30 @@ def data():
     return json.loads((core_storage.ASSETS / "chest/chest-parts.json").read_text())
 
 
+def plan_with_eye():
+    """Overlay the live camera drawers on the longer-term aisle six plan."""
+    plan = json.loads(PLAN.read_text())
+    eye = json.loads((core_storage.ASSETS / "head/head-parts.json").read_text())
+    numbers = {p["family"] for p in eye["parts"].values()}
+    for bay in plan["bays"].values():
+        for row in bay:
+            row["families"] = [None if f in numbers else f for f in row["families"]]
+    for bank in json.loads((core_storage.ASSETS / "head/drawers.json").read_text()):
+        row = next(b for b in plan["bays"]["west"] if b["z"] == bank["z"])
+        assert row["kind"] == bank["kind"]
+        for i, f in enumerate(bank["families"]):
+            if f:
+                assert row["families"][i] not in {p["part_id"] for p in data()["items"]}
+                row["families"][i] = f
+                numbers.remove(f)
+    assert not numbers
+    return plan
+
+
 @lru_cache(None)
 def bays():
     """{side: [(kind, numbers)]} from the opening back; a number's second place stays empty."""
-    plan = json.loads(PLAN.read_text())
+    plan = plan_with_eye()
     assert set(plan["bank"]) - set(data()["shared_kinds"]) == {f for size in BANK.values() for f in size}, "the plan's bank changed"
     out = {side: [(b["kind"], list(b["families"])) for b in plan["bays"][side]] for side in ("west", "east", "back")}
     # The plan keeps the M36 nut with the leg engines in aisle 1, which has no shelf for it yet.
@@ -40,7 +60,7 @@ def bays():
     assert set(plan["elsewhere"]) == {"N-36"} and spare[21] is None
     spare[21] = "N-36"
     # The plan was drawn before the low plug screw: it takes the free place beside the other low screws.
-    low = next(fams for _, fams in out["west"] if "L-06012" in fams); at = low.index("L-06012") - 1
+    low = out["west"][0][1]; at = json.loads(PLAN.read_text())["bays"]["west"][0]["families"].index("L-06012") - 1
     assert low[at] is None
     low[at] = "L-12016"
     # N-24 shares the band drawer in aisle 2. Leave the planned duplicate front free.
@@ -60,7 +80,8 @@ def deep():
 def stocked():
     """The numbers with pieces in the game that have a place on these shelves."""
     placed = {f for side in bays().values() for _, fams in side for f in fams if f}
-    return sorted(placed & {i["part_id"] for i in data()["items"]})
+    eye = json.loads((core_storage.ASSETS / "head/head-parts.json").read_text())
+    return sorted(placed & {i["part_id"] for i in data()["items"] + eye["items"]})
 
 
 def shelved():

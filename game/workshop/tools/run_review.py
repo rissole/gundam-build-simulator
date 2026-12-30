@@ -341,16 +341,17 @@ def narrow(direct: list[str], changed: list[str], stages: dict, words: set[str])
         return direct, []
     changed_suites = {Path(p).stem for p in changed if p.startswith(PREFIX + "tests/")}
 
-    def names_it(name: str) -> bool:
+    def names_it(name: str) -> int:
+        """How often: the suite about the file comes before one that calls it once."""
         case = cases[name]
         if "--script" not in case.arguments:
-            return False
+            return 0
         text = (PROJECT / case.arguments[case.arguments.index("--script") + 1]).read_text(errors="replace")
-        return any(re.search(r"\b" + re.escape(word) + (r"\(" if "." not in word and word[:1].islower() else r"\b"), text)
+        return sum(len(re.findall(r"\b" + re.escape(word) + (r"\(" if "." not in word and word[:1].islower() else r"\b"), text))
                    for word in words)
 
     ranked = ([n for n in godot if n in changed_suites] + [n for n in godot if n == SMOKE]
-              + [n for n in godot if names_it(n)] + [n for n in godot if STAGED.get(n, "").split("_flight")[0] in stages])
+              + sorted(filter(names_it, godot), key=names_it, reverse=True) + [n for n in godot if STAGED.get(n, "").split("_flight")[0] in stages])
     keep = list(dict.fromkeys(ranked))[:CAP]
     for must in (CLEARANCE, SMOKE):
         if must in godot and must not in keep:
@@ -666,6 +667,9 @@ def recommend(content: review_rules.Content, aid: str, index: int, stages: list[
         by = "crane" if "service_crane" in machines else "trolley" if title == "Leaning ribs" or title.endswith("column side") else "hoist"
         hand = "chest_spine_hand_input_test" if title.startswith("Spine") or "olumn" in title else "chest_ribs_hand_input_test"
         return ROUTINE + f"chest_ribs_{by}_input_test {hand}"
+    if stage == "chest_beam":
+        by = "crane" if "service_crane" in machines else "hoist" if any(word in page.get("title", "") for word in ("blocks", "pad", "plate", "rail")) else ""
+        return ROUTINE + ("chest_stands_input_test " if index == 0 and aid == "chest_beam" else "") + (f"chest_beam_{by if by != 'hoist' or aid == 'chest_beam' else 'back' if 'plate' in page.get('title', '') else 'rails'}_input_test " if by else "") + "chest_beam_hand_input_test"
     if machines & RIG_MACHINES and stage == "left_leg_build":
         return ROUTINE + "leg_rig_input_test leg_rig_dock_input_test  (every leg and foot rig control by desktop input)"
     if machines & RIG_MACHINES and stage == "right_leg_build":

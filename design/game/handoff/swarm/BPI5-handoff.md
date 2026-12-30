@@ -100,6 +100,7 @@ Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645
 - **Crane:** task `flange_1` from `tools/engine_crane.py`; its head is `scripts/engine_head.gd` (bridge, plate head with six chucks). The flight goes up to 10 m, north to the cart's z, then east.
 - **Plate rack** (`scripts/engine_rack.gd`): the rests of a taken plate swing back for the one below.
 - **Spring ring** R-80 goes in squeezed (`insertion_node`) and springs open (`engine_cart.gd fitted`). BP-222 lies in the end wall's cabinet, R-80 in drawer 10, the air way and its seal in two new bays of aisle 8 (`thrust_storage.py`).
+- **Where the crane's loads lie:** a parent's `home_rotation_degrees` isn't used by the game. `pit_stand.gd lay()` puts the flange where its trip says, on the rack and on the cart, at the start and after a load.
 - Tests: `flange_ride_test`, `frame_build_test`, `test_thrust_parts`; cue case `cue_booster_frame`; save `booster_flange`.
 - **Axles by crane, t5** (pages First axle, Second axle, same stage): tasks `axle_1/2`; the head's second kind, an axle head, swings the load from its tongue to lying while the platform's button is held. Everything that turns a load under the hook shares `scripts/turn_rig.gd` (this head and `chamber_frames.gd`); a trip's numbers are its `hanger`. Test `axle_ride_test`, save `booster_piped`.
 
@@ -111,12 +112,14 @@ Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645
 - **Beam rack** (`scripts/engine_hand_rack.gd`, WM6's model): one bin a number, at the next piece; the first engine's on the upper shelf. Numbers in `engine_stands.py hand_rack()`. The barrel halves (t14) get a line in `BAYS`.
 - Tests: `frame_beams_test`, `frame_pipe_test`, saves `booster_beams` and `booster_beamed`; cue case `cue_booster_beams`.
 
-## The thrust frame's base plate: t8 of the first engine
+## The thrust frame's base plate and pump brackets: t8 and t9 of the first engine
 
-- Stage and chapter "Booster base plate" (`booster_base`), one page. The plate (BP-212) is a loose piece on tier 2 of the plate rack and flies as `base_1` with the flange's plate head, 5 mm off its middle.
-- The two large seals share a number and have a model each (`author_thrust.py AGAIN`).
+- Stage and chapter "Booster base plate" (`booster_base`), three pages: Base plate, Fuel elbow, Pump brackets. The plate (BP-212) is a loose piece on tier 2 of the plate rack and flies as `base_1` with the flange's plate head, 5 mm off its middle.
+- The two large seals share a number and have a model each (`author_thrust.py NODES`).
+- The fuel elbow is one more `push` of `engine_frame.gd`. The brackets are one part for three places; the first page row takes any of them.
 - Test `base_ride_test`, save `booster_sealed`, cue case `cue_booster_base`.
-- **Next:** t9, the pump brackets: three stirrups and the fuel elbow with two seals.
+- Test of t9: `frame_brackets_test`, save `booster_based`.
+- **Next:** t10, the finished pump by hand onto its three brackets, then the wiring loom (t11).
 
 ## Slice three: pages c5 and c6 of both chambers
 

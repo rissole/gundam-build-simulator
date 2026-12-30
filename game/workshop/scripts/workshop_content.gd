@@ -107,6 +107,8 @@ static func load_workshop() -> Dictionary:
 	_apply_core(data,leg_content,ENGINE_BUILD)
 	_apply_engine_fit(data,leg_content)
 	_apply_chest(data,leg_content)
+	_apply_core(data,leg_content,"res://assets/head/eye-build.json")
+	_apply_core(data,leg_content,"res://assets/arms/finger-build.json")
 	_apply_core(data,leg_content,CoreParts.BAND)
 	_apply_core(data,leg_content,CoreParts.PUMP)
 	_apply_core(data,leg_content,CoreParts.CHAMBER)

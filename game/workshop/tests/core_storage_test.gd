@@ -155,7 +155,7 @@ func drawn_stock() -> void:
 	for kind in hall_node.shelf_kinds:
 		var bin: Node3D = game.bins[kind]
 		var section: String = bin.get_meta("section")
-		if section in ["orientation","chest_racks"] or game.model.count_at(kind,"bin")==0:continue
+		if section in ["orientation","chest_racks","engine_hand_rack"] or game.model.count_at(kind,"bin")==0:continue
 		var prop: MeshInstance3D = bin.get_node("ShelfPart")
 		visited[section] = true
 		for distance in [1.5,-1.5]:

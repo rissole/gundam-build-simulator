@@ -187,6 +187,10 @@ func settle() -> void:
 	if not _held():over = 0.0
 	refresh_rig()
 
+## A save loaded into a running workshop.
+func apply(_data: Dictionary) -> void:
+	if ride != null:settle()
+
 func physics(delta: float) -> void:
 	if ride == null or game.paused:return
 	_show_way()

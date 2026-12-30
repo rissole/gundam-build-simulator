@@ -37,7 +37,8 @@ func around(point: Vector3) -> Array:
 	return result
 
 func plugged() -> bool:
-	expect(game.manual_placement_guidance.placements().any(func(place):return place.get("pickup","") == PLUG),"the fuel plug is lit on its stand")
+	await frames(4)
+	expect(game.manual_placement_guidance.sources.any(func(place):return place.get("pickup","") == PLUG),"the fuel plug is lit on its stand")
 	work_on(PLUG)
 	if not await grasped():return false
 	await frames(6)
@@ -101,6 +102,7 @@ func kept(what: String) -> void:
 	var differences: Array = Roundtrip.differences(before,Roundtrip.state(loaded))
 	expect(error.is_empty() and loaded.restored_save and differences.is_empty(),what+" is the same after a load: "+error+" "+"; ".join(differences))
 	expect(loaded.equipment.get_equipment("engine_cart").way == 1.0 and loaded.equipment.get_equipment("engine_cart").pins == 1.0,"and the cart holds it")
+	expect(loaded.assembly_node(ENGINE).global_transform.is_equal_approx(game.assembly_node(ENGINE).global_transform),"where it lay: "+str(loaded.assembly_node(ENGINE).global_transform))
 	loaded.get_parent().free()
 	preload("res://scripts/workshop_save.gd").delete(path)
 	await frames(2)

@@ -2,6 +2,7 @@
 Run after author_chamber.py."""
 import argparse
 import json
+import math
 import re
 import sys
 from collections import defaultdict
@@ -27,15 +28,9 @@ SHARED = {"h-08025": "H-08025 · M8 × 25 screw", "h-12035": "H-12035 · Screw M
 RENAMED = {"BP-208": "Front beam", "BP-209": "Rear beam"}
 # The crane takes it off its rack as a loose piece.
 RACKED = {"BP-212__001": "support:plate_rack_2"}
-# Bought stock modelled since booster-rest.json was written (models/boosters/src/thrust_hardware.py):
-# the part each is described like, and where its lower face lies in the engine. A line goes as soon as
-# its model is in there (asserted in source()).
-STOCK, STOCK_MODEL = {"OR-028": dict(like="OR-037", at=[0, .1035, -.34], box=[.028, .003, .028]),
-                      "OR-038": dict(like="OR-037", at=[0, .1775, -.34]),
-                      "R-80": dict(like="R-62", at=[0, .1657, -.34], insertion="R-80__squeezed", box=[.083, .0023, .084]),
-                      "OR-552": dict(like="OR-410", at=[0, .168, 0], node="OR-552__flange", box=[.5524, .0032, .5524])}, "boosters_thrust_hardware"
-# The same number again elsewhere: its own model and place, by its seat in booster-rest.json.
-AGAIN = {"OR-552@base": dict(node="OR-552", at=[0, -.354, 0])}
+# Bought stock with a model of its own (models/boosters/src/thrust_hardware.py). By seat, the node that
+# isn't its number's: the flange's groove is shallower than the base plate's. The spring ring goes in squeezed.
+STOCK_MODEL, NODES, SQUEEZED = "boosters_thrust_hardware", {"OR-552": "OR-552__flange"}, {"R-80": "R-80__squeezed"}
 # In its bench stand the plug's mouth is up and leans 35 degrees to the player, 12 cm below the stand's middle.
 PLUG_HOLD = dict(rotation_degrees=[125, 0, 0], position=[0, 0, -.12])
 
@@ -112,13 +107,13 @@ def axle(reg, sources, parts, unit):
 
 def source(reg, uid):
     """A piece's record: its model's node and its seat in the engine."""
-    if uid in reg["sources"]:
-        assert reg["sources"][uid]["family"] not in STOCK, "its model is there now"
-        return dict(reg["sources"][uid])
-    s = reg["missing"][uid]
-    here = dict(STOCK[s["family"]], **AGAIN.get(s["seat"], {}))
-    made = dict(s, model=STOCK_MODEL, node=here.get("node", s["family"]), quaternion=[0, 0, 0, 1], position=here["at"])
-    return dict(made, insertion_node=here["insertion"]) if "insertion" in here else made
+    s = dict(reg["sources"][uid])
+    if s["model"] == STOCK_MODEL:
+        # Round about its own axis: turned so that where it is aimed at is told in the engine's directions.
+        s.update(quaternion=[0, 0, 0, 1], node=NODES.get(s["seat"], s["node"]))
+        if s["family"] in SQUEEZED:
+            s["insertion_node"] = SQUEEZED[s["family"]]
+    return s
 
 
 def page(reg, unit, name):
@@ -168,6 +163,15 @@ def frame_solids(family):
         sides = [box([min(s*a, s*b), -.0125, low], [max(s*a, s*b), .0125, high]) for s in (-1, 1)
                  for a, b, low, high in ((.275, .69, z-.15, z+.27), (.045, .43, z+.275, .47), (.045, .43, -.47, z-.275), (.275, .43, z-.275, z-.15))]
         return sides
+    if family == "BP-214":
+        # An arch: two feet, two legs and the bridge the pump is screwed to.
+        return [box([-.035, -.1075, -.0625], [.035, -.0755, .0625]),
+                *[box([-.0335, -.0755, min(s*.043, s*.0625)], [.0335, .0925, max(s*.043, s*.0625)]) for s in (-1, 1)],
+                *[box([-.035, .0925, min(s*.045, s*.105)], [.035, .1075, max(s*.045, s*.105)]) for s in (-1, 1)]]
+    if family == "BP-220":
+        # Its short leg goes down into the pipe; the nose stands up for the pump.
+        return [box([-.0137, .026, -.099], [.0137, .059, -.0716]), box([-.0445, .010, -.107], [.0445, .026, -.064]), box([-.019, -.0175, -.107], [.019, .026, .050]),
+                box([-.034, .001, .045], [.034, .026, .1087]), dict(type="ring", radius=.0325, far=.0325, bore=.024, height=.060, position=[0, -.029, .0747])]
     if family == "BP-210":
         return [dict(type="ring", radius=.284, far=.284, bore=.262, height=.519, position=[0, 0, 0])]
     return []
@@ -302,6 +306,33 @@ def engine(reg, sources, parts):
                        machine_scope=dict(service_crane=dict(task="base_1")), completed_by=dict(all=[dict(owner=name, slot=plate), done]),
                        diagram_views=view("Base plate", planned, ready, {seal: .10, plate: .30, **{uid: .42 for uid in screws}})))
     ready = made["based"] = ready+planned
+    planned = page(reg, 1, "t9")["slots"]
+    (elbow, seal, *screws, nose), brackets, ends = planned[:5], planned[5:8], planned[8:]
+    assert [sources[uid]["family"] for uid in (seal, elbow, *screws, nose, *brackets, *ends)] == ["OR-028", "BP-220", "H-08025", "H-08025", "OR-066", *["BP-214"]*3, *["H-12035"]*6]
+    own = lambda uid: min(brackets, key=lambda b: math.dist(sources[b]["position"], sources[uid]["position"]))
+    order = {seal: ready, elbow: [seal], **{uid: [elbow] for uid in screws}, nose: [elbow], **{uid: [*screws, nose] for uid in brackets}, **{uid: [own(uid)] for uid in ends}}
+    for uid, before in order.items():
+        kind = sources[uid]["family"].lower()
+        slots[uid] = dict(accepts=kind, label=SHARED.get(kind) or parts[kind]["title"], pose_source=uid, requires=before)
+        if kind not in SHARED and frame_solids(sources[uid]["family"]):
+            slots[uid]["collision_shapes"] = frame_solids(sources[uid]["family"])
+    slots[elbow]["render"] = "separate"
+    slots[seal].update(target_offset=[.0125, .0015, 0], sight_depth=.03)
+    slots[nose].update(target_offset=[.031, .002, 0], sight_depth=.03)
+    for uid in brackets:
+        slots[uid]["target_offset"] = [0, -.1075, 0]
+    # Pressed where its short leg goes down into the pipe.
+    moves["elbow"] = dict(how="push", pieces=[elbow], name="Fuel elbow", out=[0, -1, 0], far=.035, grip=[0, -.0175, -.0853], rim=.012)
+    planned = [seal, elbow, *screws, nose]
+    manual.append(dict(title="Fuel elbow", goal="Lay the small seal in the fuel pipe's mouth and push the fuel elbow in. Drive its two screws and lay the large seal on its nose.",
+                       slots=planned, view="components", objectives=[fit(seal), fit(elbow), move("elbow"), fit(*screws), fit(nose)],
+                       diagram_views=view("Fuel elbow", planned, ready, {seal: .08, elbow: .20, **{uid: .32 for uid in screws}, nose: .32})))
+    ready = made["elbowed"] = ready+planned
+    planned = [*brackets, *ends]
+    manual.append(dict(title="Pump brackets", goal="Stand the three pump brackets on the base plate, one of them astride the fuel elbow. Drive two screws into each.",
+                       slots=planned, view="components", objectives=[fit(*brackets), fit(*ends)],
+                       diagram_views=view("Pump brackets", planned, ready, {**{uid: .24 for uid in brackets}, **{uid: .40 for uid in ends}})))
+    ready = made["bracketed"] = ready+planned
     home, turned = engine_stands.on_rack(flange, frame)
     parent = dict(id=name, definition=name, label="Thrust frame", base=flange, location="support:plate_rack_1", home=home, home_rotation_degrees=turned)
     return parent, dict(title="Thrust frame", carry_class="equipment", interaction="components", root_slot=flange, frame_source=flange, render_groups=True,
@@ -312,7 +343,7 @@ def generate():
     reg = json.loads((OUT/"rest/booster-rest.json").read_text())
     files, models, sources, parts, items = {}, {}, {}, {}, []
     keep = defaultdict(dict)
-    pages = [page(reg, 1, name) for name in ("t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8")]
+    pages = [page(reg, 1, name) for name in ("t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8", "t9")]
     for uid in (uid for p in pages for uid in p["slots"]):
         s = sources[uid] = source(reg, uid)
         keep[s["model"]][s["node"]] = s["node"]
@@ -323,16 +354,9 @@ def generate():
             sources[uid+"__insertion"] = dict(s, node=s["insertion_node"])
         if kind in SHARED:
             continue
-        like = STOCK.get(s["family"], {}).get("like")
-        parts[kind] = reg["parts"][like.lower() if like else kind]
+        parts[kind] = reg["parts"][kind]
         if s["family"] in RENAMED:
             parts[kind] = dict(parts[kind], short_title=RENAMED[s["family"]], title=f'{s["family"]} · {RENAMED[s["family"]]}')
-        if like:
-            number = lambda name: "Ø"+name.split("-")[1].lstrip("0")
-            parts[kind] = json.loads(json.dumps(parts[kind], ensure_ascii=False).replace(like, s["family"]).replace(number(like), number(s["family"])))
-            size = STOCK[s["family"]].get("box")
-            if size:
-                parts[kind]["collision_shapes"] = [dict(type="box", size=size, position=vec([0, size[1]/2, 0]))]
     # By hand onto the axle block: the crane comes for the finished axle.
     parts["bp-203"].update(carry="two-hand", carry_class="two_hand")
     for uid in list(sources):
@@ -353,12 +377,11 @@ def generate():
     builds += [dict(id="booster_fuel_plug_1", definition="booster_fuel_plug", label="Fuel plug", base=pages[2]["slots"][0],
                    home=[0, 0, 0], home_rotation_degrees=[0, 0, 0], home_shelf=True, home_forward=0)]
     assemblies[parent["id"]] = frame
-    where = {**reg["models"], STOCK_MODEL: f"models/boosters/output/{STOCK_MODEL}.glb"}
     for key, wanted in keep.items():
-        path = ROOT/where[key]
+        path = ROOT/reg["models"][key]
         if key not in ("chest_hardware", "engine_hardware"):
             path = OUT/(("thrust_fasteners" if key == "boosters" else key.replace("boosters_", "thrust_").replace("thrust_thrust_", "thrust_"))+".glb")
-            files[path] = refinish(subset(ROOT/where[key], wanted, stand=True), BRIGHT)
+            files[path] = refinish(subset(ROOT/reg["models"][key], wanted, stand=True), BRIGHT)
         models[key] = "res://"+path.relative_to(HERE.parent).as_posix()
     doc = dict(version=1, about="Generated by tools/author_thrust.py", parts=parts, models=models, sources=sources,
                items=items, supports={}, assemblies=assemblies, builds=builds, parents=[parent])
