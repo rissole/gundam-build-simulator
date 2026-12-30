@@ -107,12 +107,16 @@ func cued_machine_control(id: String) -> bool:
 
 func on_magnets() -> void:
 	expect(game.model.assemblies[ENGINE].location == "support:engine_cart" and not page_done(0),"it lies on the cart, the crane still over it")
+	lands_clear(game.runtime.node(ENGINE),pieces_of(cart),"the joint flange: ")
 
 func page_done(page: int) -> bool:return game.manual_progress.status(ENGINE,page) == "done"
 
 func laid(seat: Vector3) -> void:
 	await travel(240,func():return cart.pins == 1.0 and rack.turned[0] == rack.TURN)
 	expect(cart.pins == 1.0,"two pins hold it: %.2f"%cart.pins)
+	var pad: float = cart.plate.global_position.y+cart.data.pads[0][3]
+	var tips: Array = cart.draws.map(func(draw):return (draw.node.global_transform*draw.node.get_aabb()).end.y-pad)
+	expect(tips.all(func(tip):return absf(tip-.020) < .0005),"20 mm into its 25: "+str(tips))
 	expect(rack.turned[0] == rack.TURN,"the rack's empty rests swing away: %.0f"%rack.turned[0])
 	expect(game.runtime.node(ENGINE).global_position.distance_to(seat) < .0005,"it lies where the drawing has it")
 	expect(page_done(0) and tracked() == [ENGINE,1],"the page is done and the plugs are next: "+str(tracked()))

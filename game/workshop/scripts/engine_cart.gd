@@ -7,10 +7,11 @@ const ENGINE := "booster_engine_1"
 const CHAMBER := "booster_chamber_1"
 const FIRST := ["booster_axle_1","booster_axle_2","booster_fuel_plug_1"]
 const SEAT := "support:engine_cart"
-## Screwed down on its feet, the brakes trodden, the pins up in the flange and spread there (WM5).
+## Screwed down on its feet, the brakes trodden, the pins 20 mm up into the flange, their tips under its
+## upper face, and spread there (WM5).
 const FEET := .038
 const BRAKE := 16.0
-const PINS := .047
+const PINS := .027
 const SPREAD := .0002598
 ## How fast the pins come up, metres a second.
 const PIN_SPEED := .06
