@@ -246,7 +246,7 @@ func update() -> void:
 		if _same(entry,held):in_hand = true
 		# What is only offered glows; the marker leads to what is asked for.
 		var offered: bool = entry in offers
-		if not offered:places.append({"key":str(entry.get("controller"))+str(entry.get("action","")),"point":entry.get("point",node.global_position),"node":node,"kit":entry.has("kit"),"on_build":entry.get("on_build",""),"action":entry.action,"leads":entry.get("leads",false)})
+		if not offered:places.append({"key":str(entry.get("controller"))+str(entry.get("action","")),"point":entry.get("point",node.global_position),"node":node,"kit":entry.has("kit"),"on_build":entry.get("on_build",""),"action":entry.action,"leads":entry.get("leads",false),"entry":entry})
 		if _same(entry,game.target) and not offered:aimed = places[-1]
 		# Keep the grip in asked_entries for the stand's turn search. Until
 		# the hand can take it, point at the work and leave the grip dark.
@@ -290,7 +290,7 @@ func update() -> void:
 		if stands != null:
 			aim = "work" if place.get("blocked",false) else stands.arrow_on(place.on_build,place.action,place.point)
 		match aim:
-			"place":cue_marker.mark(place.point,spot.box,spot.frame,"control",spot.get("whole",AABB()))
+			"place":cue_marker.mark(place.point,spot.box,spot.frame,"control",spot.get("whole",AABB()),false,place.entry.get("from_below",false))
 			"work":stands.mark_work(cue_marker,place.on_build,"control")
 		if turn.is_empty() and not stroke.is_empty() and stands != null and game.camera.global_position.distance_to(stroke.point)<=game.REACH:
 			stroke_step = stands.control_step(stroke)

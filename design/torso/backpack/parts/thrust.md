@@ -10,7 +10,7 @@ The fire pushes up on the chamber's ring. The **barrel** carries that push round
 Air from the fan comes down the round **air way**, fuel down a pipe in the front beam, and every wire meets at the big **rear socket**. Real engines have the same part: a thrust structure between the turning axles and the chamber.
 
 ## Pages
-Built upside down, joint flange on the **engine cart**: 0.45 m high, on wheels, four padded arms under the flange's corners. It must carry 1.2 t, clamp the flange so the engine can't tip when the chamber lands off-centre, leave the air way and both plugs free, and let the axles stick out. The [engine cart and service forks](../../../game/rig-redesign/engine_cart.md) take the load before the rider releases the magnets. The picture shows the original low cart without the forks.
+Built upside down, joint flange on the **engine cart**: 0.45 m high, on wheels, four padded arms under the flange's corners. It must carry 1.2 t, clamp the flange so the engine can't tip when the chamber lands off-centre, leave the air way and both plugs free, and let the axles stick out. At the service bed four [service shoes](../../../game/rig-redesign/engine_cart.md) take the load before the rider releases the magnets. ~~On the cart two towers with forks do the same.~~ On the cart the crane holds the chamber until the barrel does (2026-12-30). The picture shows the original low cart without the forks.
 
 | Page | Control | Joint | What you see |
 | --- | --- | --- | --- |
@@ -26,14 +26,14 @@ Built upside down, joint flange on the **engine cart**: 0.45 m high, on wheels, 
 | 10 Pump in | Hoist and bolts | Plug-in seal, three M12 | Its inlet slides over the elbow's nose |
 | 11 Wiring loom | Press into clips | Pegs, clips, plugs | One loom right round the pump |
 | 12 Under the chamber | Reach up inside | Hanging screws, clip nut, plug | The service forks hold the chamber above the floor. Fit six screws from below |
-| 13 Pump meets chamber | Lower by crane, wind up | Two seals, seven screws | Four cart shoes catch the flare. Six tips find six threads |
+| 13 Pump meets chamber | Lower by crane, wind up | Two seals, seven screws | ~~Four cart shoes catch the flare.~~ The magnets hold it on the pump. Six tips find six threads |
 | 14 Barrel | Close from both sides | Groove on a rim, hinge pins | Last sight of the works |
 | 15 Twelve big screws | Torque in a star | Twelve M16 | The barrel takes the weight. The unloaded shoes draw back |
 | 16 Outside leads | Plug | Plugs | Short leads run past the big ring |
 | 17 Armour ring | Fit the arcs, drive pins | Thread, tongue and fork, dowels | Four arcs become a ring |
 | 18 Last spin and covers | Fingertip, quarter turns | Quarter-turn studs | The turbine still turns; then the windows close |
 
-**Close the barrel after joining pump and chamber.** This keeps the flanges and wiring in view. At the service bed, lower the flare onto four shoes and release the lifting frame. Fit the six captive screws, clip nut and actuator lead from below. Lay the two seals on the pump before the next ride. Lift the chamber clear, cross to the cart and land on a second set of shoes. Release the lifting frame before joining the flanges. Keep both supports pinned through the last M16. Transfer the load to the barrel and check both supports are free before drawing them back.
+**Close the barrel after joining pump and chamber.** This keeps the flanges and wiring in view. At the service bed, lower the flare onto four shoes and release the lifting frame. Fit the six captive screws, clip nut and actuator lead from below. Lay the two seals on the pump before the next ride. Lift the chamber clear, cross to the cart and lower it onto the pump. ~~Land on a second set of shoes. Release the lifting frame before joining the flanges. Keep both supports pinned through the last M16. Transfer the load to the barrel and check both supports are free before drawing them back.~~ The crane keeps hold of it while the flanges and the barrel go on, and lets go once the last M16 is in: two towers on the cart would have repeated what the magnets do and stood in the barrel's way.
 
 Page 5 goes with the finished axle units lowered by crane, about 100 kg each. On page 18 the crane lifts the engine off and turns it upright.
 ## What moves

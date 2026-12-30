@@ -2,6 +2,12 @@
 
 Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645d65`. Pages c1 to c6 are done and reviewed; c7 to c15 are built (below).
 
+## Where it stands, 30 Dec
+
+- `swarm/BPI5k` is main (merge 62) with t10 to t18 of the first engine: stages Booster pump mounting, Booster chamber mounting, Booster engine covers. The coordinator pushes it; `swarm/BPI5g` to `j` are all in it.
+- **Next:** what the full run, the pictures and the Astra review find. No page beyond t18 before this is in main; then the second engine.
+- **Platforms:** no later trip's platform comes down where the finished engine stands (`engine_trips_test`, `crane_ride_arm_store_test`, `crane_ride_pauldrons_test`, `crane_ride_head_test`). The cart's own trips need x -4.55 to -1.45 free at z 17.7 to 19.3 and x -4.35 to -2.05 at z 20.0 to 21.65, above 1.2 m: the neck box's trestles were in the first.
+
 ## From c7 to the chamber's end
 
 | Slice | Page | Pieces per chamber | How each gets there | Missing |
@@ -120,7 +126,45 @@ Worktree `.claude/worktrees/BPI5`, branch `swarm/BPI5`, from `swarm/BPI4` `2b645
 - The fuel elbow is one more `push` of `engine_frame.gd`. The brackets are one part for three places; the first page row takes any of them.
 - Test `base_ride_test`, save `booster_sealed`, cue case `cue_booster_base`.
 - Test of t9: `frame_brackets_test`, save `booster_based`.
-- **Next:** t10, the finished pump by hand onto its three brackets, then the wiring loom (t11).
+
+## The pump and its wiring loom: t10 and t11 of the first engine
+
+- Stage and chapter "Booster pump mounting" (`booster_engine_pump`), two pages: Pump, Wiring loom. The finished `booster_pump_1` goes by hand from its stand on Workbench 3 onto the three brackets, then a washer and a screw at each foot.
+- The loom is a move of its own kind in `engine_frame.gd` (`snap`, `scripts/loom_clips.gd`): a stiff piece that lies in the clips it has been pressed into and stands 12 mm off the others, tilted in between. Each open clip is a control. Which clips are in is saved.
+- Test `frame_pump_test`, cue case `cue_booster_engine_pump`.
+
+## The chamber on the service bed: t12 of the first engine
+
+- Stage and chapter "Booster chamber mounting" (`booster_engine_chamber`), five pages, the first two of `booster_chamber_1` after its own thirteen (`author_chamber.py served()`): Service bed, Under the chamber. The chamber's `ready` is as before, `hung` is with these. The pieces are the thrust frame's stock (`thrust.json`).
+- The trip is `service_1` (`engine_crane.py`), the head WM5's `transfer_head`, a third kind in `engine_head.gd`. It starts once the wiring loom is in.
+- **The shoes** (`scripts/engine_bed.gd`): the load lands at its own height and stays on the magnets (`seat_holds` false). The rider pushes the bar on the platform's inboard rail 174 mm; slide and ram each take half of it, then the soles rise 14 mm under the flare. Only then do the magnets let go. How far they are in is saved.
+- A load counts as turned over wherever a later trip takes it (`turn_rig.gd _is_over`).
+- Tests `service_ride_test` and `chamber_ports_test` (save `booster_served`), cue case `cue_booster_engine_chamber_1`.
+
+## The chamber on the pump, the barrel: t13 to t15 of the first engine
+
+- Pages 3 to 5 of the same chapter, on `booster_engine_1`: Pump meets chamber, Barrel, Twelve big screws. The engine's milestones go on: `sealed_ports`, `met`, `barrelled`, `bolted`. What waited for `ready` before asks for `loomed` now.
+- **No towers.** The trip is `joined_1`; the crane holds the chamber until `bolted` (`engine_cart.gd support_secured`), and says "Fasten the booster chamber" at the magnets until then. The reason is in [engine cart](../../rig-redesign/engine_cart.md).
+- **The shoes come out first:** with the chamber on the magnets the same bar pulls them back; until then it isn't lifted ("Pull the shoes out"). `engine_bed.gd _leaves()` turns the arrows round.
+- **The six flange screws** belong to the chamber. `chamber.json` gives them moves of their own (`engine.on`), and `engine_frame.gd` works them once the chamber hangs on that engine: the landing pushes all six up 12 mm, held E winds each in. The barrel halves wait for them (`engine.waits`).
+- The barrel halves stand on their rims in the beam rack (`engine_stands.py BAYS`) and are pushed in 0.30 m. The seam pins slide down 0.42 m.
+- Saves `booster_hung`, `booster_landed`, `booster_met`; tests `joined_ride_test`, `flange_screws_test`, `barrel_test`, cue cases `cue_booster_engine_chamber_1` and `_2`.
+- A `seat` row that hand work follows on the same page needs its own `completed_by` (author_thrust.py, page t13), or the page goes back to it as soon as the crane leaves for its next trip.
+- The game saves the landed chamber's screws up even when it is saved before its first tick there (`engine_frame.gd capture`).
+- `barrel_test` closes the barrel, `barrel_screws_test` (save `booster_barrelled`) drives the big screws.
+- **Open:** OR-080 overlaps BP-130 and BP-185 by 1.3 mm in the models (both port faces lie flat on each other).
+
+## The first engine's covers: t16 to t18
+
+- Stage and chapter "Booster engine covers" (`booster_covers`), three pages: Outside leads, Armour ring, Last spin and covers. The engine's `ready` is with these.
+- Moves in `engine_frame.gd`: the leads hang 30 mm over their sockets and are plugged in (`grips`: each has its own place to hold), the ring's dowels are tapped, the studs are turned a quarter (`outs`: each its own way).
+- **The last spin** is `pump_drive.gd`'s: `last`, once the pump is in the engine and the armour ring is on, through the one window that shows it (`WINDOW`). The exhaust ring covers the turbine from above, so its rim only shows to a player who crouches 1.15 m or more before the window; standing, a press says "Crouch" and the cue's arrow points up at it.
+- **Shared, for that:** a control entry may carry `sight_depth` (`targeting.gd`, as a connection does) and `from_below` (`manual_control_guidance.gd`, the arrow under it). Entries without them behave as before.
+- **When the neck box joins** (`swarm/CP6-s6` changes the same line of `manual_control_guidance.gd`): its `_come_to()` finds out by itself that a control shows crouched, so take its line, drop `from_below` here and in `pump_drive.gd`, and let `_come_to()` see with `entry.get("sight_depth",.065)`, or the turbine is led round to instead of under.
+- A control that needs both hands isn't lit while a part is held (`manual_control_entries` of `engine_frame.gd`, `pump_drive.gd` `last`, `engine_bed.gd`).
+- Aisle 8: the arcs and window covers in a new bay on the east side behind the air way's; the small pieces in drawers left open in the first three cabinets.
+- Save `booster_armoured`; tests `engine_leads_test`, `engine_covers_test`, cue case `cue_booster_covers`.
+- **Next:** the second engine.
 
 ## Slice three: pages c5 and c6 of both chambers
 

@@ -12,6 +12,8 @@ ORIGIN = [1.60, 0, 18.50]
 BLOCK = [-1.765, 0, 2.34]
 SHOULDERS = [-1.035, -.345, .345, 1.035]
 SHOULDER = .580
+# A chamber stands on its four shoes upside down, its axes (P, HANGS - A, Q) in the bed's frame.
+HANGS = .800
 # The engine's axis over the shoulders.
 AXLE_TOP = .870
 HOLES = [[-.86, .86, -.74, 1.95], [-3.18, .86, 1.95, 2.65]]
@@ -86,11 +88,15 @@ HAND = dict(origin=[-13.40, 0, 31.33], turn=90, front=.34,
             solids=[[-2.49, 2.49, 0, 1.72, -.34, .34], [2.46, 2.67, .775, .825, -.32, -.26], [2.46, 2.67, 1.245, 1.295, -.32, -.26],
                     [2.666, 2.68, .755, .845, -.447, .247], [2.666, 2.68, 1.225, 1.315, -.447, .247]])
 SHELVES = (1.15, .46)
-BAYS = {"BP-208": [(-1.715, .165, -.260, 0)], "BP-209": [(-.315, .165, .425, 0)]}
+# Its outside faces this way in the drawing; turned to the shelf's front.
+HALF = -30
+BAYS = {"BP-208": [(-1.715, .165, -.260, 0)], "BP-209": [(-.315, .165, .425, 0)],
+        # Half a barrel stands on its rim, its back to the front.
+        "BP-231": [(.95, .2874, 0, HALF), (1.95, .2874, 0, HALF)]}
 
 
 # As they stand there, on their edge.
-SIZES = {"BP-208": [1.264, .505, .171], "BP-209": [1.281, .505, .290]}
+SIZES = {"BP-208": [1.264, .505, .171], "BP-209": [1.281, .505, .290], "BP-231": [.880, .570, .452]}
 
 
 def hand_rack():
@@ -114,6 +120,12 @@ def on_cart(position):
     """Where the cart holds what the drawing has at `position` (models' axes), and how it is turned."""
     x, y, z = position
     return rounded([CART[0]+x, AXLES-y, CART[2]-z]), [180, 0, 0]
+
+
+def on_bed(position):
+    """The same for the service bed."""
+    x, y, z = position
+    return rounded([ORIGIN[0]+x, HANGS-y, ORIGIN[2]-z]), [180, 0, 0]
 
 
 def on_rack(uid, position):

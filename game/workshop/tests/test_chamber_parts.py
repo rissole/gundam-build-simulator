@@ -67,12 +67,12 @@ class ChamberParts(unittest.TestCase):
             assembly = self.doc["assemblies"][parent["definition"]]
             self.assertEqual(parent["location"], f"support:chamber_bed_{unit}")
             self.assertEqual(self.doc["supports"][f"chamber_bed_{unit}"]["assembly_ids"], [parent["id"]])
-            self.assertEqual(assembly["slots"].keys(), set(assembly["milestones"]["ready"]))
-            self.assertEqual(len(assembly["slots"]), 123)
+            self.assertEqual(assembly["slots"].keys(), set(assembly["milestones"].get("hung", assembly["milestones"]["ready"])))
+            self.assertEqual(len(assembly["milestones"]["ready"]), 123)
             self.assertEqual(len(assembly["milestones"]["valved"]), 106)
             pages = [p for p in self.reg["order"] if p["sub"]=="chamber" and p["unit"]==unit and p["page"] in ("c3","c4","c5","c6","c7","c8","c9","c10","c11","c12","c13","c14","c15")]
             # The swirler of c7 is a build of its own, lowered in on c8's page.
-            self.assertEqual([step["title"] for step in assembly["manual"]], [p["title"] for p in pages if p["page"]!="c7"]+["Chamber rings"])
+            self.assertEqual([step["title"] for step in assembly["manual"]], [p["title"] for p in pages if p["page"]!="c7"]+["Chamber rings"]+(["Service bed", "Under the chamber"] if unit==1 else []))
             self.assertEqual(assembly["milestones"]["lined"], [parent["base"]]+[uid for step in assembly["manual"][:4] for uid in step["slots"]])
             # What goes in whole: the jacket and the liner with their seals on, then the swirler.
             for step, planned, name in zip(assembly["manual"][2:5], (pages[2:3], pages[3:4], pages[4:6]), ("jacket", "liner", "swirler")):
@@ -131,7 +131,7 @@ class ChamberParts(unittest.TestCase):
             self.assertFalse(fitted & set(wanted))
             fitted.update(wanted)
             # Turned over whole, then its finished rings by crane and sixteen screws up into them.
-            over, rings_on = assembly["manual"][11:]
+            over, rings_on = assembly["manual"][11:13]
             self.assertEqual(over["slots"], [])
             self.assertEqual(rings_on["slots"], ["ring"]+pages[12]["slots"])
             self.assertEqual(assembly["slots"]["ring"]["assembly"], f"booster_ring_{unit}")

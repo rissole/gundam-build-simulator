@@ -83,10 +83,11 @@ func dowels() -> bool:
 	return await rows(6)
 
 ## What is drawn between the player's eye and the place `sid` is taken hold of.
-func hides(sid: String) -> Array:
+func hides(sid: String) -> Array:return before(machine._spot(ENGINE,sid),machine._mesh(ENGINE,sid))
+
+func before(spot: Vector3, own: MeshInstance3D) -> Array:
 	var eye: Vector3 = game.camera.global_position
-	var spot: Vector3 = machine._spot(ENGINE,sid)
 	return game.runtime.node(ENGINE).find_children("*","MeshInstance3D",true,false).filter(func(piece):
-		if not piece.is_visible_in_tree() or piece.mesh == null or piece == machine._mesh(ENGINE,sid):return false
+		if not piece.is_visible_in_tree() or piece.mesh == null or piece == own:return false
 		var into: Transform3D = piece.global_transform.affine_inverse()
 		return not piece.mesh.generate_triangle_mesh().intersect_segment(into*eye,into*spot.move_toward(eye,.0005)).is_empty()).map(func(piece):return str(piece.get_meta("slot_id",piece.name)))

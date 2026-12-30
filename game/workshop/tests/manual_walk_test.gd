@@ -18,6 +18,9 @@ class WalkMachine extends "res://scripts/equipment.gd":
 	func manual_effect(objective: Dictionary) -> Dictionary:return real.manual_effect(objective)
 	func manual_proves(condition: Dictionary) -> bool:return real.manual_proves(condition)
 
+class Ride extends Node3D:
+	var crane: Node
+
 func _initialize() -> void:call_deferred("run")
 
 func machine(script, id: String) -> WalkMachine:
@@ -87,7 +90,16 @@ func perform(owner: String, objective: Dictionary, crane: WalkMachine) -> void:
 		walker.real.made[str(effect_objective.command)] = true
 		walker.state = walker.real.manual_state()
 		return
+	if machine_id == "engine_bed":
+		if walker.real.ride == null:walker.real.ride = Ride.new();walker.real.add_child(walker.real.ride)
+		walker.real.ride.crane = game.equipment.get_equipment("service_crane").real
+		walker.real.supply(effect_objective.command != walker.real.OUT)
+		walker.state = walker.real.manual_state()
+		return
 	if benches.has(machine_id):
+		# The chamber's own screws are wound on the engine's page.
+		if machine_id == "engine_frame":owner = walker.real._build_of(owner,effect_objective.command)
+		if machine_id == "pump_drive":owner = walker.real._pump(owner)
 		walker.real.get(benches[machine_id])[owner].made[str(effect_objective.command)] = true
 		walker.state = walker.real.manual_state()
 		return
@@ -149,7 +161,9 @@ func run() -> void:
 		if game.runtime.definition(owner).has("axle"):nut.real.axles[owner]={"made":{}}
 	var frame := machine(preload("res://scripts/engine_frame.gd"),"engine_frame")
 	for owner in game.model.assemblies:
-		if game.runtime.definition(owner).has("engine"):frame.real.engines[owner]={"made":{}}
+		if game.runtime.definition(owner).has("engine"):
+			var engine: Dictionary = game.runtime.definition(owner).engine
+			frame.real.engines[owner]={"made":{},"moves":engine.moves,"on":str(engine.get("on",""))}
 	var pump := machine(preload("res://scripts/pump_drive.gd"),"pump_drive")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("pump"):pump.real.pumps[owner]={"made":{}}

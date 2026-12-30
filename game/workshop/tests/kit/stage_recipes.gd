@@ -28,7 +28,7 @@ const BASES = {
 	"left_knee_axle": "left_leg_build", "right_knee_axle": "right_leg_build",
 	"left_leg_hung": "left_leg_dock", "left_leg_plated": "left_leg_dock", "left_leg_lugged": "left_leg_build",
 	"booster_over": "booster_turnover", "booster_valved": "booster_chamber_second",
-	"booster_flange": "booster_frame", "booster_piped": "booster_frame", "booster_beamed": "booster_beams", "booster_sealed": "booster_base", "booster_based": "booster_base"}
+	"booster_flange": "booster_frame", "booster_piped": "booster_frame", "booster_beamed": "booster_beams", "booster_sealed": "booster_base", "booster_based": "booster_base", "booster_served": "booster_engine_chamber", "booster_hung": "booster_engine_chamber", "booster_landed": "booster_engine_chamber", "booster_met": "booster_engine_chamber", "booster_barrelled": "booster_engine_chamber", "booster_armoured": "booster_covers"}
 
 static func is_recipe(name: String) -> bool:return BASES.has(name)
 static func base(name: String) -> String:return BASES.get(name,name)
@@ -54,8 +54,11 @@ static func make(game: Node, name: String) -> String:
 		"booster_valved":return Stages.new(game)._booster_chamber(1,"valved")
 		"booster_flange":return _booster_flange(game)
 		"booster_based":return _booster_based(game)
+		"booster_served":return Stages.new(game)._booster_served()
+		"booster_hung":return Stages.new(game)._booster_hung()
+		"booster_landed","booster_met","booster_barrelled":return _booster_on_pump(game,name)
 		"booster_piped":return _booster_flange(game,"piped")
-		"booster_beamed","booster_sealed":return Stages.new(game).fill_whole("booster_engine_1",game.runtime.definition("booster_engine_1").milestones[name.trim_prefix("booster_")])
+		"booster_beamed","booster_sealed","booster_armoured":return Stages.new(game).fill_whole("booster_engine_1",game.runtime.definition("booster_engine_1").milestones[name.trim_prefix("booster_")])
 	return ""
 
 ## Why a restored workshop is not in the named state (empty when it is).
@@ -113,9 +116,21 @@ static func errors(game: Node, name: String) -> Array[String]:
 		"booster_valved":
 			if not game.model.milestone("booster_chamber_2","valved") or game.model.assemblies.booster_chamber_2.location!="support:chamber_bed_2":
 				problems.append("The second chamber should be built up to its valve on its flare.")
-		"booster_piped","booster_beamed","booster_sealed","booster_based":
+		"booster_piped","booster_beamed","booster_sealed","booster_based","booster_armoured":
 			if not game.model.milestone("booster_engine_1",name.trim_prefix("booster_")) or game.model.milestone("booster_engine_1","ready"):
 				problems.append("The thrust frame should be built up to its air way, its beams or the base plate's seal.")
+		"booster_served":
+			if game.model.assemblies.booster_chamber_1.location!="support:service_bed" or game.equipment.get_equipment("engine_bed").pressed<1.0 or game.model.milestone("booster_chamber_1","hung") or game.equipment.get_equipment("service_crane").station!="park":
+				problems.append("The first chamber should stand on the service bed's shoes, its port screws still to come, the crane parked.")
+		"booster_hung":
+			if game.model.assemblies.booster_chamber_1.location!="support:service_bed" or not game.model.milestone("booster_chamber_1","hung") or game.equipment.get_equipment("service_crane").station!="park":
+				problems.append("The first chamber should stand on the service bed with its port screws, the crane parked.")
+		"booster_landed","booster_met":
+			if game.model.assemblies.booster_chamber_1.parent!="booster_engine_1" or game.model.milestone("booster_engine_1","met")!=(name=="booster_met") or game.model.milestone("booster_engine_1","barrelled") or game.equipment.get_equipment("service_crane").attached_count()!=4:
+				problems.append("The first chamber should stand on the pump, on the crane's magnets still.")
+		"booster_barrelled":
+			if not game.model.milestone("booster_engine_1","barrelled") or game.model.milestone("booster_engine_1","bolted") or game.equipment.get_equipment("service_crane").attached_count()!=4:
+				problems.append("The barrel should be closed round the pump, the chamber on the crane's magnets still.")
 		"booster_flange":
 			if game.model.assemblies.booster_engine_1.location!="support:engine_cart" or not str(game.model.assemblies.booster_engine_1.slots.plug).is_empty() or game.equipment.get_equipment("service_crane").station!="park":
 				problems.append("The joint flange should lie bare on the engine cart, the crane parked.")
@@ -144,6 +159,13 @@ static func _booster_based(game: Node) -> String:
 	if error.is_empty():error = stages._transfer("base_1")
 	if error.is_empty():error = stages.fill_whole("booster_engine_1",made.based)
 	return error if not error.is_empty() else stages._park()
+
+## The first chamber on the pump, the crane still holding it.
+static func _booster_on_pump(game: Node, name: String) -> String:
+	var stages = Stages.new(game)
+	var error: String = stages._booster_hung()
+	if error.is_empty():error = stages.call("_booster_landed" if name=="booster_landed" else "_booster_met")
+	return error if not error.is_empty() or name!="booster_barrelled" else stages.fill_whole("booster_engine_1",game.runtime.definition("booster_engine_1").milestones.barrelled)
 
 ## The left leg pinned in the hip with the empty leg rig home, and none of the
 ## armour that goes on at the gantry.

@@ -463,6 +463,16 @@ ROUTINE = (
     'axle_ride_test',  # Both finished axles by crane from their block onto the joint flange, laid down in the air on the way.
     'frame_beams_test',  # The cross beams slid down their slots by hand, the dowels tapped in and the screws.
     'frame_pipe_test',  # The fuel pipe pushed home on its seal and the rear socket screwed into its housing, each let go half way.
+    'service_ride_test',  # The first chamber by crane onto the service bed, its four shoes slid in under it by hand before the magnets let go.
+    'engine_trips_test',  # No later trip's platform comes down where the finished first engine stands.
+    'joined_ride_test',  # The first chamber by crane onto the pump, its shoes pulled out first, and on the magnets until the last big screw.
+    'flange_screws_test',  # The chamber's six flange screws and the corner one wound in from the floor, the chamber on the crane.
+    'barrel_test',  # The barrel's halves pushed in and its seam pins.
+    'barrel_screws_test',  # Its washers and twelve big screws, the chamber on the crane.
+    'engine_leads_test',  # The first engine's socket blocks, three leads plugged in, armour ring and its tapped dowels.
+    'engine_covers_test',  # The turbine's last spin through a window, then both windows closed with quarter-turn studs.
+    'chamber_ports_test',  # Six flange screws, the clip nut and the actuator lead into the hanging chamber's ports, from under it.
+    'frame_pump_test',  # The finished pump by hand onto its brackets, and the loom pressed into five clips.
     'frame_brackets_test',  # The fuel elbow pushed into the pipe on its seal, and the three pump brackets with their screws.
     'base_ride_test',  # The base plate by crane from under the first flange's empty rests, over the air way's end onto the frame.
     'frame_build_test',  # The fuel plug, its spring ring, the power plug and the air way into the flange by hand, from the floor round the cart.
@@ -596,6 +606,16 @@ STAGED = {
     'frame_pipe_test': 'booster_beamed',
     'base_ride_test': 'booster_sealed',
     'frame_brackets_test': 'booster_based',
+    'frame_pump_test': 'booster_engine_pump',
+    'service_ride_test': 'booster_engine_chamber',
+    'chamber_ports_test': 'booster_served',
+    'joined_ride_test': 'booster_hung',
+    'engine_trips_test': 'backpack',
+    'flange_screws_test': 'booster_landed',
+    'barrel_test': 'booster_met',
+    'barrel_screws_test': 'booster_barrelled',
+    'engine_leads_test': 'booster_covers',
+    'engine_covers_test': 'booster_armoured',
     'chamber_ride_test': 'booster_rings',
     'chamber_wedge_test': 'booster_rings',
     'chamber_second_test': 'booster_rings',
@@ -1074,6 +1094,10 @@ CUE_WALKS = {
     'cue_booster_frame': 'booster_frame',
     'cue_booster_beams': 'booster_beams',
     'cue_booster_base': 'booster_base',
+    'cue_booster_engine_pump': 'booster_engine_pump',
+    'cue_booster_engine_chamber_1': 'booster_engine_chamber:1:3',
+    'cue_booster_engine_chamber_2': 'booster_engine_chamber:4:9999:booster_met',
+    'cue_booster_covers': 'booster_covers',
     'cue_booster_bands': 'booster_bands',
     'cue_booster_pumps_1': 'booster_pumps:1:7',
     'cue_booster_pumps_2': 'booster_pumps:8:14',
