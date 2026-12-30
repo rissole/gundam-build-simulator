@@ -41,6 +41,7 @@ func drive_leg(code: Key,axis: int,destination: float) -> bool:
 		await frames(1)
 		if not platform.blocked_reason.is_empty() or not platform.drive_controls.is_open:break
 		var value: float=platform.rotation.y if turn else platform.height if axis==1 else platform.position[axis]
+		if absf(destination-value)<.65:Engine.time_scale=1
 		var stop: float=platform.turn_speed**2/(2*platform.TURN_BRAKING) if turn else platform.speed**2/(2*platform.BRAKING)
 		if (destination-value)*direction<=stop+.001:break
 	var error: String=platform.blocked_reason
