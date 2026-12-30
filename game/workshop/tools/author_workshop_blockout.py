@@ -412,6 +412,8 @@ def aisle_furniture(hall):
     # Bring the two small bottom pieces forward under the lip. Keep
     # their card and the centre of the opening on the original pitch.
     hall["furniture"]["forward"] = {"PV-205": .135, "PV-502": .060, "BP-151": chamber_storage.BACK}
+    # Keep the shoulder rings inside the lip, visible between the dividers.
+    hall["furniture"]["forward"].update({"CH-807": .052, "CH-817": .070, "CH-809": .039})
     hall["furniture"]["shelves"].update(fresh["shelves"])
     hall["furniture"]["drawers"].update(fresh["drawers"])
     runs = {}
@@ -2730,6 +2732,9 @@ def module_store_rides(rides):
     pieces' platforms hang south of the rig at their old offsets: east of it
     they hung over the hip gallery's east deck and stalled the pickup. The
     torso stores keep their rides (east of the core and backpack)."""
+    # Drop the rider west of C1 on the two pickups beside the shoulder stock.
+    rides["left_pauldron"].update(offset=5.35)
+    rides["head_baseplate_to_fixture"].update(offset=6.65)
     for key in ["backpack_store"]:rides[key].update(side=[1,0,0])
     for key in ["head_top_to_fixture", "head_crown_to_fixture"]:rides[key].update(side=[-1,0,0],offset=5.25)
     for key in ["backpack", "head_baseplate", "head_top", "head_crown"]:rides[key].update(side=[0,0,1])

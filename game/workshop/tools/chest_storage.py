@@ -133,6 +133,12 @@ def shoulder_bays():
             kind, places = rows[3 + round((-14.65 - float(row["front_z"])) / .8)]
             assert kind == row["shelf"]
             places[int(row["place_from"]) - 1] = row["part_no"]
+    # Adjacent rings in the narrow slots hide each other from oblique looks.
+    # Spread them across the same two top shelves with empty slots between.
+    first, second = rows[-2][1], rows[-1][1]
+    assert first[7:] == ["CH-807", "CH-817", "CH-809"] and not any(second)
+    second[8], second[5] = first[8:]
+    first[8:] = [None, None]
     # The head's drawers now occupy the seal's old place. Use a wide bottom drawer.
     rows[7][1][-1] = "OR-240"
     return rows
