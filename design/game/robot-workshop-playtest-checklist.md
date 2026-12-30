@@ -3,6 +3,40 @@
 Walk the complete wider workshop yourself. A stage jump only sets the scene.
 
 
+## Chest intakes, 2026-12-31
+
+Open player checks. Input tests supply travel between the stock and the hold.
+
+Load **Right intake vanes** (`./play.command -- --stage=intake_right_vanes`).
+
+- [ ] **Right intake vanes**, **STEP 1 OF 10**, **The ochre frame** at load. Can you find both the bottom rail and the long hold without searching the other benches?
+- [ ] **Right intake vanes**, **STEP 10 OF 10**, **Work the vanes**. Does reversing the drag clearly open and close all three vanes?
+
+Load **Right intake fan** (`./play.command -- --stage=intake_right_fan`).
+
+- [ ] **Right intake fan**, **STEP 2 OF 14**, **Spring catches**. Can you tell which catch the spring belongs to?
+- [ ] **Right intake fan**, **STEP 14 OF 14**, **Spin it**. Can you see the blades run on after you let go?
+
+Load **Right intake filter** (`./play.command -- --stage=intake_right_filter`).
+
+- [ ] **Right intake filter**, **STEP 3 OF 4**, **Filter drawer**. Is the upper edge easy to aim at?
+- [ ] **Right intake filter**, **STEP 4 OF 4**, **Seal**. Does sending the finished intake leave you sure where to find it again?
+
+Load **Left intake vanes** (`./play.command -- --stage=intake_left_vanes`).
+
+- [ ] **Left intake vanes**, **STEP 1 OF 10**, **The ochre frame** at load. Can you identify the mirrored rails?
+- [ ] **Left intake vanes**, **STEP 10 OF 10**, **Work the vanes**. Is the second set quicker to build while keeping each pin distinct?
+
+Load **Left intake fan** (`./play.command -- --stage=intake_left_fan`).
+
+- [ ] **Left intake fan**, **STEP 10 OF 14**, **Hub**. Is the shaft key visible before the hub goes on?
+
+Load **Left intake filter** (`./play.command -- --stage=intake_left_filter`).
+
+- [ ] **Left intake filter**, **STEP 4 OF 4**, **Seal**. After sending the second intake and reloading, can you see both cartridges at the back of aisle four?
+
+New player text includes the six stage titles above, their picker descriptions, page titles and goals in [the intake recipe](../../game/workshop/tools/chest_intake.py), and stock names on the cards. New actions include Slide, Tighten, Screw in, Press, Push, Pull, Wind, Squeeze, Torque, Tap, Clip, Spin, Twist and Send. Refusals include “Finish the intake”, “Use the bench” and “Use the crane”.
+
 ## Second player's playtest, 2026-12-29
 
 About 30 minutes in the browser, new player, trackpad, to roughly halfway through the left foot. Causes marked "code" were read in the scripts, not reproduced. Tasks in priority order.
