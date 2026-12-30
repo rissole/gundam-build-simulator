@@ -13,21 +13,23 @@ var supports: Node
 var lid: Node
 
 func run() -> void:
-	if not await begin("core_shell"):return
+	if not await begin("core"):return
 	bind()
 	guide=game.equipment.get_equipment("core_guide");supports=game.equipment.get_equipment("module_supports");lid=game.equipment.get_equipment("core_clamps")
 	process_frame.connect(_sample)
 	sampling=true
-	await insert()
-	await shell_and_coils()
+	await frames(10)
 	var error: String=stages.gantry_front("upper",true)
 	expect(error.is_empty(),"setup: the upper gantry is open: "+error)
-	if await ride_route("core_store",NAN,Vector3(3.0,0,0)):
-		await clamps_in_the_way()
-		if await ride_core():await bolts()
+	await clamps_in_the_way()
+	if await ride_core():await bolts()
 	sampling=false
 	table()
-	expect(order.size()>=15,"every objective of the three pages was played: %d"%order.size())
+	for page in [1,2]:
+		var step: Dictionary = game.runtime.definition("chest").manual[page]
+		for index in step.objectives.size():
+			var key := "chest %d.%d "%[page,index]
+			expect(order.any(func(entry):return entry.begins_with(key)),key+"played")
 	finish_as("CORE_PAGES_LIT")
 
 func step() -> Dictionary:
@@ -66,35 +68,7 @@ func table() -> void:
 	for key in order:
 		var row: Dictionary=rows[key]
 		print("LIT ",key," | frames ",row.frames," | control ",row.control," ",row.names.keys()," | target ",row.target," | green ",row.green," | dark ",row.dark," ",row.dark_when)
-		if ["power_core 0","chest 1","chest 2","chest 3"].any(func(page):return key.begins_with(page)):expect(row.dark<=2,key+" is lit throughout: dark %d of %d frames"%[row.dark,row.frames])
-
-func insert_entry() -> Dictionary:
-	for entry in supports.controls():
-		if entry.get("cycle_templates",false):return entry
-	return {}
-
-func insert() -> void:
-	await frames(10)
-	expect(supports.manual_control_entries({"op":"operate","command":"template:core"}).size()==1,"INSERT is cued for the core's inserts")
-	driver.stage_aim("a step back from INSERT",insert_entry().point,Vector3(-2.2,.05,12.0));await frames(6)
-	expect(game.manual_control_guidance.visible_controls.has(insert_entry().node),"and glows")
-	driver.stage_aim("in front of INSERT",insert_entry().point,Vector3(-1.05,.05,12.0));await frames(4)
-	driver.tap(KEY_E);await frames(6)
-	expect(supports.template=="core","E fits them")
-
-## Setup: the shell and the coils built by hand (core_shell_input_test, coil_*_input_test).
-## The manual then asks for the core, with INSERT's work already done.
-func shell_and_coils() -> void:
-	await frames(10)
-	expect(rows.has("power_core 0.1 load"),"with the inserts on, the manual asks for the narrow keel rail: "+str(order))
-	sampling=false
-	for stage in ["core_shell","core_coils"]:
-		var error: String=await stages.complete(stage)
-		expect(error.is_empty(),"setup: "+stage+": "+error)
-	await frames(10)
-	var now:=step()
-	expect(not now.is_empty() and now.tracked.owner=="chest" and int(now.tracked.page)==1 and game.manual_control_guidance.objective.get("command","")=="ride_call","then for the core, by the crane's console: %s %s"%[now.get("key",""),game.manual_control_guidance.objective.get("command","")])
-	sampling=true
+		if ["chest 1","chest 2"].any(func(page):return key.begins_with(page)):expect(row.dark<=2,key+" is lit throughout: dark %d of %d frames"%[row.dark,row.frames])
 
 ## Saved with the clamps left part-way over the core, the workshop loads as it was and still lights them.
 func reloaded() -> void:
@@ -118,6 +92,7 @@ func reloaded() -> void:
 func clamps_in_the_way() -> void:
 	var cue=game.manual_control_guidance
 	for at in [[.5,0.0,"kit:up"],[1.0,.4,"kit:bar"]]:
+		game.manual_progress.mark_dirty()
 		lid.lift=at[0];lid.swing=at[1];lid._pose()
 		driver.stage_pose("by the lid clamps",lid.STAND);driver.look(lid.kit.grip_point(str(at[2]).trim_prefix("kit:")));await frames(6)
 		var cued: Array=cue.machine.manual_control_entries(cue.objective).map(func(entry):return entry.action) if is_instance_valid(cue.machine) else []

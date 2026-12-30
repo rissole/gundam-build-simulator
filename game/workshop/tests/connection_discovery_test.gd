@@ -6,6 +6,7 @@ class ConnectionEquipment extends Equipment:
 class ConnectionFixture extends Fixture:
 	var foot: Node3D
 	var prepared_flags = {}
+	var crouched := false
 	var completed_flags = {}
 	func equipment_access_error(_owner):return ""
 	func interactable_assembly(_owner):return true
@@ -24,6 +25,10 @@ class ReadyControl extends RefCounted:
 	func action_error(_action):return ""
 	func status_text():return ""
 func _initialize():run.call_deferred()
+## The crouched player with the eye at `eye`.
+func stand(game: ConnectionFixture, eye: Vector3) -> void:
+	game.camera.global_position = eye
+	game.player.global_position = Vector3(eye.x,eye.y-.93,eye.z)
 func click(game: ConnectionFixture):
 	var event = InputEventMouseButton.new();event.button_index = MOUSE_BUTTON_LEFT;event.pressed = true;game.input.handle(event)
 func run():
@@ -93,6 +98,19 @@ func run():
 		game.camera.global_position = Vector3(-.25,at[0],1.6)
 		if at[0] == 2.0:ledge_box.size.y = 2.0;await frames(2)
 		expect(game.targeting.press_error() == at[1],"Hidden from an eye %.2f m up, a press says %s: %s"%[at[0],at[1],game.targeting.press_error()])
+	# The other way round: crouched, too low for a place that standing up reaches and shows.
+	game.crouched = true;frame.position.y = 1.63;ledge.position.y = 1.28;ledge_box.size.y = .1
+	await frames(2)
+	for at in [[1.6,"Stand up"],[1.92,"Stand up"],[2.4,"Get closer"]]:
+		game.target.point = Vector3(-.25,1.63,0);stand(game,Vector3(-.25,.93,at[0]));await frames(1)
+		expect(game.targeting.press_error() == at[1],"Crouched %.2f m off, a press says %s: %s"%[at[0],at[1],game.targeting.press_error()])
+	stand(game,Vector3(-.25,.93,1.92))
+	# Straight over the eye, then beside it: the shoulders don't pass either.
+	for at in [[Vector3(0,1.28,1.92),Vector3(2,.1,.4)],[Vector3(-.02,1.37,1.92),Vector3(.14,.15,.5)]]:
+		ledge.position = at[0];ledge_box.size = at[1]
+		await frames(2)
+		expect(game.targeting.press_error() == "Get closer","With no room to stand up under %s it doesn't say so: %s"%[at,game.targeting.press_error()])
+	game.crouched = false
 	ledge.free();frame.position.y = 0
 	await frames(2)
 	# Proxy leniency cannot look through actual thick receiver material.

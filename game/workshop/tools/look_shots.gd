@@ -123,7 +123,7 @@ func set_hoist(wanted: Dictionary) -> void:
 		var low: float = -hoist._box(uid).position.y if wanted.has("stands") else hoist.height-hoist._reach(uid)
 		laid = [{"uid":uid,"at":[hoist.hook().x,low,hoist.hook().z,deg_to_rad(at[2])]}]
 	game.model.changed.emit()
-	hoist.apply({"version":1,"at":[at[0],at[1],deg_to_rad(at[2])],"height":hoist.height,"load":uid,"seated":wanted.has("stands"),"turned":0.0,"laid":laid})
+	hoist.apply({"version":1,"at":[at[0],at[1],deg_to_rad(at[2])],"height":hoist.height,"load":uid,"seated":wanted.has("stands"),"turned":0.0,"laid":laid,"holds":[]})
 
 static func set_mast(workshop: Node, place: Dictionary) -> void:
 	var mast = workshop.equipment.get_equipment("arm_mast")
@@ -220,6 +220,10 @@ func work_to(place: Dictionary, stage: String) -> String:
 	var at: Dictionary = _walk.current()
 	if at.is_empty() or _walk._number(at) != number or int(at.index) < row:
 		return "%s: the work stopped at %s, not at objective %d of \"%s\". %s" % [place.id,_walk.label(at) if not at.is_empty() else "the end",row,place.page,_walk.faults]
+	if place.has("magnet"):
+		var controls := game.equipment.get_equipment("core_controls") as Node
+		controls.lean.restore(int(place.magnet))
+		controls._draw()
 	if place.has("finger_amount"):
 		var finger: Node = game.equipment.get_equipment("finger_drive")
 		finger.amount = float(place.finger_amount)

@@ -23,6 +23,7 @@ const NO_BASELINE = ["orientation","chest","chest_racks"]
 
 func run() -> void:
 	setup()
+	stock_core_test_bays()
 	card_aim()
 	var totals := shelf_aim(MAIN.keys().filter(func(section):return section not in DEEP))
 	var right: int = totals.foot_2[0]+totals.core_works[0]
@@ -57,7 +58,7 @@ func card_aim() -> void:
 		if game.target.get("kind","")!=kind or game.targeting.offered_key!=key:
 			missed.append([kind,game.target.get("kind","")])
 	var stocked := {"foot_1":52,"foot_2":112,"hip_1":39,"hip_2":17,"limbs_torso":39,"head":25,
-		"leg_drives":83,"core_works":70,"core_shell":47,"legs":0,"chest":127+77+42,"fasteners":33,"booster_engines":71}
+		"leg_drives":83,"core_works":70,"core_shell":47,"legs":0,"chest":127+77+42,"fasteners":33,"booster_engines":76}
 	# Count the planned stock independently of the bins the scene built.
 	for column in hall.columns:
 		if column.section!="legs":continue

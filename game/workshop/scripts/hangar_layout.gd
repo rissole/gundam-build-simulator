@@ -12,7 +12,7 @@ var steel: Material
 var static_pieces: Array[Dictionary] = []
 var moving_pieces: Array[Dictionary] = []
 var hardware: Array[RID] = []
-var rack_hardware: Array[RID] = []
+var rack_hardware := {}
 var crane_bridge: Node3D
 var blockout: Node3D
 var cradle: Node3D
@@ -71,11 +71,13 @@ func crane_contract(task: String = "") -> Dictionary:
 		route.append(Transform3D(rotation,AssemblyRuntime.vec(spec.route_positions[index])))
 	# Endpoint poses are the same receiving/source frames as their supports.
 	route[0] = source_frame;route[route.size()-1] = receiver
-	var exclusions: Array[RID]=[];exclusions.assign(rack_hardware+hardware)
+	var exclusions: Array[RID] = hardware.duplicate()
+	var rests: Array[RID] = []
+	rests.assign(rack_hardware.get(crane.task if task.is_empty() else task,[]))
 	if spec.get("payload","")=="assembly":
 		for id in blockout.pieces:
-			if id.begins_with(spec.load_uid+"_store_"):exclusions.append(blockout.pieces[id].body.get_rid())
-	return {"spec":spec,"source_pose":source_frame,"receiver_pose":receiver,"route":route,"excluded":exclusions,"console_position":AssemblyRuntime.vec(spec.console_position),"console_yaw":float(layout().workshop.crane.console_yaw),"support":spec.support,"source_support":spec.source_support,"uid":spec.load_uid,"route_profile":layout().version}
+			if id.begins_with(spec.load_uid+"_store_"):rests.append(blockout.pieces[id].body.get_rid())
+	return {"spec":spec,"source_pose":source_frame,"receiver_pose":receiver,"route":route,"rests":rests,"excluded":exclusions,"console_position":AssemblyRuntime.vec(spec.console_position),"console_yaw":float(layout().workshop.crane.console_yaw),"support":spec.support,"source_support":spec.source_support,"uid":spec.load_uid,"route_profile":layout().version}
 
 func set_crane_anchor(point: Vector3) -> void:
 	if not is_instance_valid(crane_bridge):return
@@ -90,6 +92,8 @@ func _source_racks() -> void:
 		var spec: Dictionary = layout().crane.tasks[task]
 		if spec.get("payload","")=="assembly":continue
 		var frame = authored_pose(spec.source_pose)
+		var rests: Array[RID] = []
+		rack_hardware[task] = rests
 		var post: MeshInstance3D
 		for contact in spec.rack_contacts:
 			var top: Vector3 = frame*AssemblyRuntime.vec(contact)
@@ -100,11 +104,11 @@ func _source_racks() -> void:
 				var spacing: float = spec.rack_contacts[1][0]-spec.rack_contacts[0][0]
 				member.mesh = preload("res://scripts/low_stand.gd").thigh_saddle(top.y,signf(contact[0]),spacing)
 				member.material_override = null
-			rack_hardware.append(get_child(get_child_count()-1).get_rid())
+			rests.append(get_child(get_child_count()-1).get_rid())
 			if post == null or member.position.z < post.position.z:post = member
 		for tie in spec.get("rack_ties",[]):
 			box(self,"CraneRack_"+task+"_tie",AssemblyRuntime.vec(tie.center),AssemblyRuntime.vec(tie.size),steel)
-			rack_hardware.append(get_child(get_child_count()-1).get_rid())
+			rests.append(get_child(get_child_count()-1).get_rid())
 		if post != null and spec.get("sign",true):
 			var half := post.get_aabb().size/2
 			var at := Vector3(0,minf(half.y-.10,1.15-post.position.y),-half.z)

@@ -17,29 +17,42 @@ PAGES = {
     "column": [("First column side", [1, 2], "Slide the first side of the spine onto its foot and push both rungs into it.", REAR, UP),
                ("Column head", [1, 6], "Lower the spine's head into the side with the floor hoist. Secure the head and both rungs.", REAR, UP),
                ("Second column side", [1, 6], "Slide the second side of the spine against the rungs and screw it on.", REAR, UP)],
+    # The beam itself is built on the floor stands (chest_beam.py) and is one load.
+    "land": [("Beam on top", [1], "Crane the finished beam onto the rear forks and the spine.", REAR, UP)],
+    "wedges": [("Beam wedges", [2], "Drive a wedge through each tongue of the spine from behind.", REAR, UP)],
+    "caps": [("Rib caps", [2, 6], "Set a cap on each rear fork and screw it through from the front.", [1, .7, -.8], UP)],
+    "front": [("First front rib", [1, 1, 1, 2], "Crane the first front rib onto its knee and pin it, then screw a head on top.", [1, .7, -.8], UP),
+              ("Second front rib", [1, 1, 1, 2], "Crane the second front rib onto its knee and pin it, then screw a head on top.", [-1, .7, -.8], UP)],
+    "back": [("First back plate", [1, 6], "Push a back plate against the beam with the floor hoist and screw it on.", REAR, UP),
+             ("Second back plate", [1, 6], "Push the second back plate against the beam and screw it on.", REAR, UP)],
+    "rails": [("First backpack rail", [1, 4, 4], "Hang a rail over the beam with the floor hoist and bolt it down.", REAR, UP),
+              ("Second backpack rail", [1, 4, 4], "Hang the second rail over the beam and bolt it down.", REAR, UP)],
 }
 # Pages whose two loads each have their own screws: the right one's pieces first.
-SIDED = ["header", "forks"]
+SIDED = ["header", "forks", "front", "back", "rails"]
 # Stage -> (title, its last page, the milestone that page reaches).
-STAGES = {"chest_ribs": ("Ribs and spine", "column", "ribbed")}
+STAGES = {"chest_ribs": ("Ribs and spine", "column", "ribbed"), "chest_beam": ("Shoulder beam", "rails", "beamed")}
 CRANES = {"header_1": ("CH-202__001", "First header half", "chest_header_rack_1"),
           "header_2": ("CH-202__002", "Second header half", "chest_header_rack_2"),
           "rear_fork_1": ("CH-205-R__001", "First rear fork", "chest_fork_rack_1"),
           "rear_fork_2": ("CH-205-L__001", "Second rear fork", "chest_fork_rack_2"),
-          "spine_foot": ("CH-211__001", "Spine foot", "chest_foot_rack")}
+          "spine_foot": ("CH-211__001", "Spine foot", "chest_foot_rack"),
+          "front_rib_1": ("CH-206-R__001", "First front rib", "chest_post_rack_1"),
+          "front_rib_2": ("CH-206-L__001", "Second front rib", "chest_post_rack_2")}
 # The empty hook would hang where the spine goes up next: the rider flies it off to here (x, z in the hall) before the screws.
 CLEARED = {"spine_foot": [-3.4, 11.36]}
 # The magnets' places, on the final models (eyes.csv; design/torso/chest/parts/eyes_on_models.py).
 POINTS = {"CH-202": {"header_near": [-.26, -.093, 0], "header_far": [.34, -.093, 0]},
           "CH-205-R": {"fork_step": [-.07, -.05, 0], "fork_seat": [.06, -.13, 0]},
           "CH-205-L": {"fork_step": [.07, -.05, 0], "fork_seat": [-.06, -.13, 0]},
-          "CH-211": {"foot_left": [-.145, .18, 0], "foot_right": [.145, .18, 0]}}
+          "CH-211": {"foot_left": [-.145, .18, 0], "foot_right": [.145, .18, 0]},
+          "CH-206-R": {"rib_top": [0, .355, 0]}, "CH-206-L": {"rib_top": [0, .355, 0]}}
 # The spine foot goes down into the header's trough, 5 mm clear of its walls.
 STRAIGHT = {"CH-211": .6}
 # These stand in aisle 6, where the hoist can't get them by the top: the trolley brings them to it.
-RELAYED = ["ch-201", "ch-204-r", "ch-204-l", "ch-214"]
-# Aimed at where they still show: a drift pin's outer end.
-AIMS = {"d-40210": [0, .2, 0], "d-30220": [0, .01, 0]}
+RELAYED = ["ch-201", "ch-204-r", "ch-204-l", "ch-214", "ch-222", "ch-224"]
+# Aimed at where they still show: a drift pin's outer end, a rib head's face towards the chest, over the post it plugs into.
+AIMS = {"d-40210": [0, .2, 0], "d-30220": [0, .01, 0], "ch-207-r": [-.10, .075, 0], "ch-207-l": [.10, .075, 0]}
 
 # Solids as [x0, x1, y0, y1, z0, z1] in a piece's own frame. A rib leans 0.339 outwards for 1 up: in steps, without the
 # spigots, which stand inside the next piece.
@@ -53,7 +66,17 @@ REAR_FORK = [[-.13, .13, -.508, -.40, -.11, -.09], [-.13, .13, -.508, -.40, .09,
 # A trough with an end wall; its floor lies on the spine heads.
 HEADER = [[-.66, .66, -.113, -.088, -.138, .138], [-.66, .66, -.113, .115, -.138, -.116], [-.66, .66, -.113, .115, .116, .138], [.636, .66, -.113, .115, -.138, .138]]
 SPINE_FOOT = [[-.25, .25, -.178, .04, -.11, .11], [-.225, .225, .04, .18, -.11, .11]]
-SOLIDS = {"ch-201": RIB_FOOT, "ch-202": HEADER, "ch-203": RIB_CHANNEL, "ch-204-r": RIB_KNEE, "ch-205-r": REAR_FORK, "ch-211": SPINE_FOOT}
-MIRRORED = {"ch-204-l": "ch-204-r", "ch-205-l": "ch-205-r"}
+# The spine's head: its two tongues go up through the beam's floor.
+COLUMN_HEAD = [[-.225, .225, -.14, 0, -.115, .115], [-.184, -.116, 0, .14, -.08, .04], [.116, .184, 0, .14, -.08, .04]]
+# A square tube, open at both ends, with a plate across it for the magnet.
+FRONT_RIB = [[-.13, .13, -.508, .51, -.11, -.081], [-.13, .13, -.508, .51, .081, .11], [-.13, -.101, -.508, .51, -.11, .11], [.101, .13, -.508, .51, -.11, .11],
+             [-.10, .10, .33, .355, -.08, .08]]
+RIB_HEAD = [[-.105, .105, .035, .105, -.085, .085]]
+RIB_CAP = [[-.13, -.01, -.095, .025, -.04, .13], [-.01, .13, .005, .025, -.09, .13], [-.105, .105, .025, .095, -.09, .105]]
+# A channel, open to the rear, with a hook over the beam at the top.
+RAIL = [[-.12, .12, -.975, .975, -.086, -.058], [-.12, -.095, -.975, .975, -.086, .1475], [.095, .12, -.975, .975, -.086, .1475], [-.095, .095, .947, .975, -.1475, -.086]]
+SOLIDS = {"ch-201": RIB_FOOT, "ch-202": HEADER, "ch-203": RIB_CHANNEL, "ch-204-r": RIB_KNEE, "ch-205-r": REAR_FORK, "ch-211": SPINE_FOOT, "ch-214": COLUMN_HEAD,
+          "ch-206-r": FRONT_RIB, "ch-206-l": FRONT_RIB, "ch-207-r": RIB_HEAD, "ch-207-l": RIB_HEAD, "ch-226-r": RIB_CAP, "ch-231": RAIL}
+MIRRORED = {"ch-204-l": "ch-204-r", "ch-205-l": "ch-205-r", "ch-226-l": "ch-226-r"}
 # Pins that stand up through a crane load: it goes down over them.
 THROUGH = ["d-40120"]

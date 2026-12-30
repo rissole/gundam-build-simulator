@@ -2874,6 +2874,166 @@
    "hud": "play"
   },
   {
+   "id": "ribs-knob",
+   "title": "The hoist's lowering knob in the player's sight, arrowheads the way it opens",
+   "stage": "chest_ribs",
+   "page": "Rib feet",
+   "row": 0,
+   "hoist": {
+    "at": [
+     -4.598,
+     9.4,
+     90
+    ],
+    "height": 1.17,
+    "load": "CH-201__001"
+   },
+   "feet": [
+    -3.4,
+    0,
+    9.61
+   ],
+   "look": [
+    -4.118,
+    0.98,
+    9.61
+   ],
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "beam-stands",
+   "title": "The floor stands flush in the floor, their pedal glowing",
+   "stage": "chest_beam",
+   "page": "Beam channel",
+   "row": 0,
+   "feet": [
+    -5.9,
+    0,
+    13.0
+   ],
+   "look": [
+    -7.0,
+    0.05,
+    15.0
+   ],
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "beam-ends",
+   "title": "The beam channel on the raised stands, its ends' places to come",
+   "stage": "chest_beam",
+   "page": "Shoulder blocks",
+   "row": 0,
+   "feet": [
+    -4.7,
+    0,
+    13.4
+   ],
+   "look": [
+    -6.9,
+    0.85,
+    15.4
+   ],
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "beam-done",
+   "title": "The finished shoulder beam on the stands, from its open side",
+   "stage": "chest_beam",
+   "page": "Beam on top",
+   "row": 0,
+   "feet": [
+    -6.0,
+    0,
+    17.2
+   ],
+   "look": [
+    -7.2,
+    0.9,
+    15.4
+   ],
+   "lift": -1.1
+  },
+  {
+   "id": "beam-straps",
+   "title": "The shoulder beam in its two straps, from the crane",
+   "stage": "chest_beam",
+   "page": "Beam on top",
+   "row": 4,
+   "ride": 0,
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "beam-wedges",
+   "title": "The beam on the chest from behind, the spine's tongues through it",
+   "stage": "chest_beam",
+   "page": "Beam wedges",
+   "row": 0,
+   "feet": [
+    -5.4,
+    0,
+    14.2
+   ],
+   "look": [
+    -7.2,
+    1.1,
+    11.4
+   ],
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "beam-rib",
+   "title": "The first front rib on the crane, on its way to its knee",
+   "stage": "chest_beam",
+   "page": "First front rib",
+   "row": 4,
+   "ride": 0,
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "beam-plates",
+   "title": "Both back plates on the beam, the first backpack rail to come",
+   "stage": "chest_beam",
+   "page": "First backpack rail",
+   "row": 0,
+   "feet": [
+    -4.9,
+    0,
+    14.6
+   ],
+   "look": [
+    -7.3,
+    1.2,
+    11.4
+   ],
+   "lift": -1.1,
+   "hud": "play"
+  },
+  {
+   "id": "beam-chest",
+   "title": "The chest's bones with beam, front ribs and one backpack rail",
+   "stage": "chest_beam",
+   "page": "Second backpack rail",
+   "row": 2,
+   "feet": [
+    -3.4,
+    0,
+    6.2
+   ],
+   "look": [
+    -7.2,
+    1.0,
+    10.5
+   ],
+   "lift": -1.1
+  },
+  {
    "id": "core-shell-bench",
    "title": "Core shell: the heavy module rig as the player comes up to it",
    "stage": "core_shell",
@@ -2914,6 +3074,15 @@
    "feet": [3.9, 0, 11.2],
    "look": [3.1, 0.95, 13.2]
   },
+  {"id": "core-door-bench", "title": "Door before the lever test", "stage": "core_door", "feet": [1.35, 0, 0.35], "look": [0, 0, 0], "page": "Bench test", "by": "core_door"},
+  {"id": "core-door-hung", "title": "Door open on the ring", "stage": "core_heart", "feet": [4, 0, 15.7], "look": [3, 1.3, 14.35]},
+  {"id": "core-heart-bench", "title": "Heart before ignition", "stage": "core_heart", "feet": [0, 0, 1.4], "look": [0, 0, 0], "page": "First glow", "by": "core_heart"},
+  {"id": "core-first-glow", "title": "Starter turned, from the front", "stage": "core_heart", "feet": [-1.65, 0, 0.6], "look": [0, 0, 0], "page": "Push the heart", "by": "core_heart"},
+  {"id": "core-heart-stop-1", "title": "Heart at magnet 1", "stage": "core_heart", "feet": [4.4, 0, 15.45], "look": [3.25, 1.3, 14.35], "page": "Push the heart", "row": 1, "magnet": 1},
+  {"id": "core-heart-stop-2", "title": "Heart at magnet 2", "stage": "core_heart", "feet": [4.4, 0, 15.45], "look": [3.25, 1.3, 14.35], "page": "Push the heart", "row": 1, "magnet": 2},
+  {"id": "core-heart-stop-3", "title": "Heart at magnet 3", "stage": "core_heart", "feet": [4.4, 0, 15.45], "look": [3.25, 1.3, 14.35], "page": "Swing the door"},
+  {"id": "core-closed", "title": "Closed core on the rig", "stage": "core", "feet": [4.7, 0, 15.1], "look": [3.25, 1.3, 13.4]},
+  {"id": "core-mounted", "title": "Core seated in the chest", "stage": "booster_bands", "eye": [14.1, 13.75, 31.2], "fov": 58, "look": [13, 13.35, 29.3]},
   {
    "id": "racks-chest-beam",
    "title": "Chest rack A, front",
@@ -3599,6 +3768,97 @@
    "hud": "play"
   },
   {
+   "id": "valve-disc",
+   "title": "The disc screwed to the spindle in the main valve, to be swung open",
+   "stage": "booster_valve",
+   "page": "Valve disc",
+   "row": 3,
+   "hung": true,
+   "feet": [
+    2.28,
+    0,
+    1.04
+   ],
+   "look": [
+    2.28,
+    0.35,
+    1.64
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "valve-staple",
+   "title": "The staple's place in the main valve, seen across the chamber",
+   "stage": "booster_valve",
+   "page": "Main valve",
+   "row": 2,
+   "feet": [
+    2.6,
+    0,
+    3.05
+   ],
+   "look": [
+    3.18,
+    1.4,
+    1.87
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "valve-actuator",
+   "title": "The actuator's screws, the disc hidden behind it",
+   "stage": "booster_valve",
+   "page": "Main valve",
+   "row": 4,
+   "feet": [
+    2.6,
+    0,
+    3.05
+   ],
+   "look": [
+    3.14,
+    1.42,
+    1.91
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "chamber-over",
+   "title": "The first chamber turned over on its guide vanes, its rings level on Workbench 4",
+   "stage": "booster_turnover",
+   "page": "Chamber rings",
+   "row": 2,
+   "feet": [
+    3.0,
+    0,
+    3.6
+   ],
+   "look": [
+    3.0,
+    1.1,
+    2.05
+   ],
+   "hud": "play"
+  },
+  {
+   "id": "chamber-rings-on",
+   "title": "The chamber's rings on the flare, the screws' places lit under it",
+   "stage": "booster_turnover",
+   "page": "Chamber rings",
+   "row": 9,
+   "feet": [
+    3.0,
+    0,
+    3.4
+   ],
+   "look": [
+    3.0,
+    1.4,
+    2.05
+   ],
+   "hud": "play"
+  },
+  {
    "id": "chamber-swap",
    "title": "The second flare as its stage loads, a finished chamber on offer",
    "stage": "booster_chamber_second",
@@ -3907,7 +4167,7 @@
   {"id": "finger-last-half", "title": "Back plates", "stage": "arm_finger", "page": "Back plates", "row": 5, "by": "arm_finger", "feet": [0.0, 0, 1.12], "look": [-0.0396, 0, 0.46952], "fov": 60, "hud": "play", "finger_amount": 0.5},
   {"id": "finger-finished", "title": "Back plates", "stage": "arm_finger", "page": "Back plates", "row": 6, "by": "arm_finger", "feet": [0.63, 0, 1.35], "look": [0, 0, 0], "fov": 64, "hud": "play"},
   {"id": "finger-shelf", "title": "Back plates", "stage": "arm_finger", "page": "Back plates", "row": 6, "feet": [-6.25, 0, -20.25], "look": [-7.75, 1.38, -20.25], "fov": 50, "hud": "play", "shelved": true},
-  {"id": "eye-start", "title": "Clear a stand on Workbench 4", "stage": "head_eye", "feet": [21.25, 0, 2.98], "look": [21.25, 1.45, 1.75], "hud": "play"},
+  {"id": "eye-start", "title": "A free stand on Workbench 4", "stage": "head_eye", "feet": [21.25, 0, 2.98], "look": [21.25, 1.45, 1.75], "hud": "play"},
   {"id": "eye-lift", "title": "Camera foot with its lock pin", "stage": "head_eye", "page": "Camera foot with its lock pin", "row": 7, "by": "head_eye", "feet": [0.25, 0, 0.95], "look": [0, 0.2, 0.08], "fov": 23, "turned": [0, -98]},
   {"id": "eye-turn", "title": "Turning table", "stage": "head_eye", "page": "Turning table", "row": 5, "by": "head_eye", "feet": [0.25, 0, 0.95], "look": [0, 0.2, 0.08], "fov": 23, "turned": [0, -98]},
   {"id": "eye-wind", "title": "Worm drive", "stage": "head_eye", "page": "Worm drive", "row": 9, "by": "head_eye", "feet": [0.25, 0, 0.95], "look": [0, 0.2, 0.08], "fov": 23, "turned": [0, -98]},
