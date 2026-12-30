@@ -90,7 +90,8 @@ def on_stands(chest, ride, it):
                 objectives.append({"op": "fit", "slots": lot})
         objectives = hoist_hold.page(chest, items, slots, objectives, it["id"], it.get("short"), it.get("up", 1))
         first = lots[0] == [ROOT]
-        if not ROOT and not manual:
+        raised = not ROOT and not manual
+        if raised:
             objectives.insert(0, {"op": "operate", "machine": "chest_stands", "command": "up", "hide_when_met": True, "completed_by": {"any": [{"owner": it["id"], "slot": uid} for uid in lots[0]]}})
         if first:
             brought = [{"op": "operate", "machine": "chest_stands", "command": "up", "hide_when_met": True,
@@ -99,7 +100,8 @@ def on_stands(chest, ride, it):
         flat = [uid for lot in lots for uid in lot]
         manual.append({"title": title, "goal": goal, "slots": [uid for row in objectives for uid in row.get("slots", [])], "view": "components", "objectives": objectives,
                        **({"machine_scope": {"service_crane": {"task": it["task"]}},
-                           "completed_by": {"all": [{"machine": "service_crane", "task": it["task"], "phase": "released"}] + [{"owner": it["id"], "slot": uid} for lot in lots[1:] for uid in lot]}} if first else {}),
+                           "completed_by": {"all": [{"machine": "service_crane", "task": it["task"], "phase": "released"}] + [{"owner": it["id"], "slot": uid} for lot in lots[1:] for uid in lot]}} if first else
+                           {"completed_by": {"all": [{"owner": it["id"], "slot": uid} for uid in flat]}} if raised else {}),
                        "diagram_views": [{"title": title, "sources": flat, "context": list(shown), "offsets": {}, "direction": direction, "up": up, "context_padding": .06}]})
         shown += flat
         last = lots[-1]

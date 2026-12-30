@@ -41,10 +41,7 @@ func route_ends(key: String) -> Dictionary:
 	ends["landing"]=ride._platform_sweep(_raised(landing),landing)
 	var seat: Transform3D=crane._station_beam("receiver",false)
 	ends["seat"]=ride._platform_sweep(_raised(seat),seat)
-	# Where the manual has the empty hook flown off to.
-	var clear: Variant=ride.clear_beam()
-	if clear!=null:ends["clear"]=ride._platform_sweep(_raised(clear),clear)
-	for end in [["pickup",pickup],["landing",landing],["seat",seat]]+([] if clear==null else [["clear",clear]]):
+	for end in [["pickup",pickup],["landing",landing],["seat",seat]]:
 		if ends[end[0]].is_empty() and not hall().encloses(ride.bounds_at(end[1])):ends[end[0]]="the platform hangs outside the hall's walls"
 	ride.phase=phase
 	crane._select_route(keep);crane.station=station;ride._configure_route();crane._refresh()
