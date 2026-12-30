@@ -126,6 +126,11 @@
   {"id": "arm-ball-keys", "title": "Guide key shoulders", "stage": "arm_ball", "job": {"step": 5}, "eye": [24.22, 1.63, -1.44], "look": [23.29, 1.2, -1.91], "fov": 46},
   {"id": "arm-ball-feet", "title": "Both feet fitted", "stage": "arm_ball", "job": {"step": 9}, "eye": [22.52, 1.63, -1.03], "look": [23.29, 1.2, -1.91], "fov": 46},
   {"id": "arm-ball-rock", "title": "Flange at full tilt", "stage": "arm_ball", "job": {"step": 12, "held": true, "stroke": 0.2, "tilt": [1.0, 0.0]}, "eye": [22.52, 1.63, -1.03], "look": [23.29, 1.2, -1.91], "fov": 46},
+  {"id": "arm-wrist-rams-piston", "title": "Piston in the open bore", "stage": "arm_wrist_rams", "job": {"step": 6, "held": true, "stroke": 0.18}, "eye": [25.29, 1.63, -3.60], "look": [24.55, 1.22, -2.82], "fov": 36},
+  {"id": "arm-wrist-rams-eye", "title": "Pivot ball", "stage": "arm_wrist_rams", "job": {"step": 13, "held": true, "stroke": 0.25}, "eye": [25.33, 1.63, -3.46], "look": [24.55, 1.22, -3.13], "fov": 28},
+  {"id": "arm-wrist-rams-rear", "title": "Rear ram below the fork", "stage": "arm_wrist_rams", "job": {"step": 26, "held": true, "stroke": 0.79}, "eye": [24.23, 1.63, -1.58], "look": [23.37, 0.74, -2.69], "fov": 62},
+  {"id": "arm-wrist-rams-outer", "title": "Outer ram descending", "stage": "arm_wrist_rams", "job": {"step": 56, "held": true, "stroke": 0.74}, "eye": [22.12, 1.63, -1.88], "look": [22.78, 1.48, -2.67], "fov": 56},
+  {"id": "arm-wrist-rams-pins", "title": "Two upper pivots", "stage": "arm_wrist_rams", "job": {"step": 63}, "eye": [22.08, 1.63, -2.13], "look": [23.05, 1.02, -3.01], "fov": 48},
   {
    "id": "arm-mast",
    "title": "Empty mast from the west aisle",

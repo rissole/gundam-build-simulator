@@ -335,6 +335,14 @@
       "you_do": "Close the socket and rock the hand flange."
     },
     {
+      "id": "arm_wrist_rams",
+      "title": "Wrist rams",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Build the rams and pin both eyes to the forks."
+    },
+    {
       "id": "arm_mast",
       "title": "Arm mast",
       "group": "arms",

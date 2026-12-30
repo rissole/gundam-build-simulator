@@ -6737,3 +6737,15 @@ Load **Oil cooler** (`./play.command -- --stage=arm_cooler`). Chapter **Oil cool
 - [ ] STEP 41 OF 41 · Cooler feet. Can you see the pads drop before the table withdraws?
 
 Bridge pilots changed from “Hook all four eyes and pull the tray down onto the bridge pilots.” to “Grip a bar and pull the tray onto the bridge pilots.” Keep “Watch the idler reverse.” The reviewer liked the opposite screw order. The four hooks still attach together. The old 210 mm detour crossed the glove, loom and stand. Cart guards, withdrawal and interrupted pulses need player judgement separately from headless checks.
+
+## AL8 · Wrist rams
+
+Load **Wrist rams** (`./play.command -- --stage=arm_wrist_rams`). Chapter **Wrist rams** starts at STEP 1 OF 41 · Mushroom rod.
+
+- [ ] STEP 5 OF 41 · Open stroke. Can you see the piston return to the short stop?
+- [ ] STEP 16 OF 41 · Ram sling. Can you follow the rod as the eye rises between the cheeks?
+- [ ] STEP 19 OF 41 · Mushroom rod. Is the choice between the V blocks and the loose rod clear?
+- [ ] STEP 34 OF 41 · Ram sling. Is the inward slide clear after lowering?
+- [ ] STEP 38 OF 41 · Upper pivots. Can you see both supports release after the second pivot?
+
+New [picker title and summary](../../game/workshop/assets/build-stages.json), 41 [titles and goals](../../game/workshop/assets/manual-chapters.json), part names from the ledger, Wrist ram, Finished ram and actions Take, Grip, Hook, Lay, Thread, Wrap, Stretch, Slide, Pull, Push, Fit, Index, Torque, Press, Tip, Tap, Hang, Rack, Hoist, Close, Check, Turn and Swap. Obstructions use Path blocked. Wrist flange and neck goals changed “Torque” to “Tighten” for the shared wording check. The wrench action stays Torque.

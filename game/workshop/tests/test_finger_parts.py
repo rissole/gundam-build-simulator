@@ -179,3 +179,6 @@ class FingerParts(unittest.TestCase):
 
     def test_arm_ball(self):
         self.check_pages("arm_ball", "wrist-ball.json", slice(291, 299))
+
+    def test_arm_wrist_rams(self):
+        self.check_pages("arm_wrist_rams", "wrist-rams.json", slice(299, 340))
