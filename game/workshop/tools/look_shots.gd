@@ -151,7 +151,8 @@ static func set_mast(workshop: Node, place: Dictionary) -> void:
 		state.height = place.get("height",3.0)
 		if state.ring.step<mast.Ring.CLEAR:state.travel = mast.Cart.END
 	if place.has("job"):
-		mast.start_elbow(place.stage=="arm_frame")
+		if mast.BENCHES.has(place.stage):mast.start_joint(true,place.stage)
+		else:mast.start_elbow(place.stage=="arm_frame")
 		state = mast.capture()
 		state.job.merge(place.job,true)
 		if place.stage=="arm_elbow" and state.job.step<=mast.Elbow.RETURN:state.travel = mast.Cart.END
@@ -261,7 +262,7 @@ func take(place: Dictionary, stage: String) -> void:
 	if lift != null:lift.apply({"version":1,"height":float(place.get("lift",1.0)),"boom":0.0})
 	set_hoist(place.get("hoist",{}))
 	set_trolley(place.get("trolley",{}))
-	if stage in ["arm_mast","arm_bone","arm_ring","arm_elbow","arm_frame"]:set_mast(game,place)
+	if stage in ["arm_mast","arm_bone","arm_ring","arm_elbow","arm_frame","arm_tray"]:set_mast(game,place)
 	player.global_position = feet
 	player.velocity = Vector3.ZERO
 	PhysicsServer3D.body_set_state(player.get_rid(),PhysicsServer3D.BODY_STATE_TRANSFORM,player.global_transform)

@@ -167,3 +167,6 @@ class FingerParts(unittest.TestCase):
 
     def test_elbow_rams(self):
         self.check_pages("arm_rams", "elbow-rams.json", slice(137, 173))
+
+    def test_arm_tray(self):
+        self.check_pages("arm_tray", "valve-tray.json", slice(210, 231))

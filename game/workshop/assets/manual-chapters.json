@@ -179,6 +179,28 @@
     {"cues": ["ramOut.17"], "title": "Ram sling", "goal": "Lift the ram into the forks from behind.", "figure": false},
     {"cues": ["elbow.16"], "title": "Barrel pins", "goal": "Tap in both barrel pins and screw the heads down.", "figure": false},
     {"cues": ["elbow.17"], "title": "Rod pins", "goal": "Pin both rod eyes and lock the heads.", "figure": false}
+  ]}, "arm_tray": {"title": "Valve tray", "pages": [
+    {"cues": ["tray.1"], "title": "Valve bed", "goal": "Lower the valve bed into the end jaws with the pilot holes up.", "figure": false},
+    {"cues": ["tray.2"], "title": "Oil spigots", "goal": "Wind the four dock spigots flush.", "figure": false},
+    {"cues": ["tray.3"], "title": "Power feed", "goal": "Slide the keyed plug into the bed and sink both screws.", "figure": false},
+    {"cues": ["tray.4"], "title": "Pump socket and strip", "goal": "Turn the bed over. Tap in the socket and clip the strip flat.", "figure": false},
+    {"cues": ["tray.5"], "title": "Strip screws", "goal": "Tighten the four strip screws.", "figure": false},
+    {"cues": ["tray.6"], "title": "Oil galleries", "goal": "Press the eleven packings into the greased grooves.", "figure": false},
+    {"cues": ["tray.7"], "title": "Valve blocks", "goal": "Lower the twist block between the two ram seats. Fit both ram blocks with ports up.", "figure": false},
+    {"cues": ["tray.8"], "title": "Block screws", "goal": "Tighten opposite corners on each block.", "figure": false},
+    {"cues": ["tray.9"], "title": "Balance spools", "goal": "Slide the spools in from outside. Move the spools both ways.", "figure": false},
+    {"cues": ["tray.10"], "title": "Armature tubes", "goal": "Thread a tube over each plunger.", "figure": false},
+    {"cues": ["tray.11"], "title": "Centring springs", "goal": "Feed the springs into the tubes.", "figure": false},
+    {"cues": ["tray.12"], "title": "Travel stops", "goal": "Centre the stops on the forks.", "figure": false},
+    {"cues": ["tray.13"], "title": "Magnet poles", "goal": "Wind in the poles to compress the springs.", "figure": false},
+    {"cues": ["tray.14"], "title": "Selector windings", "goal": "Slide each winding against the wipers.", "figure": false},
+    {"cues": ["tray.15"], "title": "Winding collars", "goal": "Tighten the collars against the bobbins.", "figure": false},
+    {"cues": ["tray.16"], "title": "Spool travel", "goal": "Pulse each winding. Watch the oil flags swap and settle.", "figure": false},
+    {"cues": ["tray.17"], "title": "Lifting eyes", "goal": "Thread the four eyes into the bed.", "figure": false},
+    {"cues": ["tray.18"], "title": "Grab bars", "goal": "Clamp the grab bars to both sides.", "figure": false},
+    {"cues": ["tray.19"], "title": "Bar feet", "goal": "Tighten two screws beside each foot.", "figure": false},
+    {"cues": ["tray.20"], "title": "Bridge pilots", "goal": "Hook all four eyes and pull the tray down onto the bridge pilots.", "figure": false},
+    {"cues": ["tray.21"], "title": "Pilot screws", "goal": "Tighten the four pilot screws to release the sling.", "figure": false}
   ]}, "arm_mast": {"title": "Arm mast", "pages": [
     {"cues": ["dock"], "title": "Upper bone", "goal": "Push the loaded cart to the mast.", "figure": false},
     {"cues": ["jaws"], "title": "Shoulder ball", "goal": "Pull the jaw handle down to lock the ball.", "figure": false},

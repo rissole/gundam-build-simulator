@@ -15,12 +15,17 @@ const Joint = preload("res://scripts/arm_joint.gd")
 
 const Rams = preload("res://scripts/arm_rams.gd")
 
-func start_joint(rams := false) -> void:
+const Oil = preload("res://scripts/arm_oil.gd")
+const Tray = preload("res://scripts/arm_tray.gd")
+const BENCHES = {"arm_tray":Tray}
+
+func start_joint(rams := false, bench := "") -> void:
 	start_ring()
 	var state := capture()
 	state.height = 4.5
 	state.ring.merge({"step":Ring.END,"angle":0.0},true)
 	state.job = Rams.INITIAL if rams else Joint.START
+	if bench!="":state.job = Oil.initial(bench)
 	state.trip = {"step":"pin_R" if rams else "in","progress":0.0}
 	apply(state)
 
@@ -384,6 +389,8 @@ static func valid(state: Variant) -> bool:
 	if state.has("bone") and not Bone.valid(state):return false
 	if state.has("motor") and (not state.has("bone") or state.swap!=2 or not Motor.valid(state.motor)):return false
 	if state.has("job"):
+		if state.job is Dictionary and state.job.has("oil"):
+			return BENCHES.has(state.job.oil) and Oil.oil_valid(state,BENCHES[state.job.oil].END)
 		if state.job is Dictionary and state.job.has("rams"):return Rams.rams_valid(state)
 		if state.job is Dictionary and state.job.has("joint"):return Joint.joint_valid(state)
 		if state.job is Dictionary and state.job.has("frame"):return Frame.frame_valid(state)
@@ -399,7 +406,7 @@ static func valid(state: Variant) -> bool:
 
 func apply(state: Dictionary) -> void:
 	if cart.grip!=0 or trip.held!="" or kit.held_id()!="":game.desktop_input.release_control()
-	if job!=null and (not state.has("job") or (job.book()=="arm_rams")!=state.job.has("rams") or (job.book()=="arm_joint")!=state.job.has("joint") or (job.book()=="arm_frame")!=state.job.has("frame")):
+	if job!=null and (not state.has("job") or state.job.get("oil","")!=(job.book() if BENCHES.has(job.book()) else "") or (job.book()=="arm_rams")!=state.job.has("rams") or (job.book()=="arm_joint")!=state.job.has("joint") or (job.book()=="arm_frame")!=state.job.has("frame")):
 		guide.lit.clear()
 		job.free()
 		job = null
@@ -445,7 +452,7 @@ func apply(state: Dictionary) -> void:
 		ring.restore(state.ring)
 	if state.has("job"):
 		if job==null:
-			job = Rams.new() if state.job.has("rams") else Joint.new() if state.job.has("joint") else Frame.new() if state.job.has("frame") else Elbow.new()
+			job = BENCHES[state.job.oil].new() if state.job.has("oil") else Rams.new() if state.job.has("rams") else Joint.new() if state.job.has("joint") else Frame.new() if state.job.has("frame") else Elbow.new()
 			add_child(job)
 			job.setup(self)
 		job.restore(state.job)
