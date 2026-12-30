@@ -19,6 +19,11 @@ var fall: MeshInstance3D
 var block: Node3D
 var spreader: Node3D
 var solids := {}
+var wheel: MeshInstance3D
+var pickup: Node3D
+var rests: Node3D
+var rig_shapes := {}
+const Kit = preload("res://scripts/rig_kit.gd")
 
 func setup(workshop: Node) -> void:
 	equipment_id = "head_hoist"
@@ -68,63 +73,41 @@ func _unpack() -> void:
 
 	_rig()
 
+func _piece(part: String) -> MeshInstance3D:
+	var node := Kit.add(bench,"head_bench",part)
+	# The rail and attachments have open centres. Keep the actual
+	# clearance rather than spanning the space between the jaws.
+	var col := CollisionShape3D.new()
+	col.shape = node.mesh.create_trimesh_shape()
+	bench.add_child(col)
+	rig_shapes[node] = col
+	return node
+
 func _build_bench() -> void:
-	var builder = preload("res://scripts/rig_builder.gd").new()
-	builder.begin(bench,"HeadBench")
-	for x in [.87,2.41]:
-		for z in [-.52,.62]:
-			builder.box("leg"+str(x)+str(z),Vector3(x,-.4,z),Vector3(.09,.7,.09),"frame","floor")
-	builder.box("deck",M.BENCH+Vector3(0,-.025,.05),Vector3(1.78,.05,1.30),"deck","leg0.87-0.52")
-	builder.box("post",Vector3(2.47,.995,.82),Vector3(.13,3.49,.13),"frame","floor")
-	builder.box("arm",Vector3(2.47,2.67,.37),Vector3(.13,.14,.77),"frame","post")
-	builder.box("track",Vector3(.87,2.53,.045),Vector3(3.33,.14,.13),"foundation","arm")
-	# The bench bolts to the stand foot. A continuous sole closes the
-	# unusable gap under the load, leaving the front and rear aisles free.
-	builder.box("sole",Vector3(.70,-.683,0),Vector3(.46,.11,1.1),"foundation","floor")
-	builder.finish()
+	_piece("Bed")
 	_block(Vector3(.70,-.683,0),Vector3(.46,.11,1.1))
 	_block(Vector3(2.47,.995,.82),Vector3(.13,3.49,.13))
-	trolley = Node3D.new()
-	bench.add_child(trolley)
-	builder.begin(trolley,"HeadTrolley")
-	builder.box("motor",Vector3.ZERO,Vector3(.28,.15,.21),"moving","host")
-	builder.finish()
-	line = MeshInstance3D.new()
+	_block(M.BENCH+Vector3(0,-.43,.05),Vector3(1.78,.64,1.30))
+	trolley = _piece("Carriage")
+	clamp = _piece("Yoke")
+	pickup = _piece("Pickup")
+	wheel = _piece("Wheel")
+	hub_grab = _piece("Mandrel")
+	block = _piece("Hook")
+	spreader = _piece("Spreader")
+	rests = _piece("Rests")
+	rests.position = M.BENCH
 	var wire := CylinderMesh.new()
-	wire.top_radius = .009
-	wire.bottom_radius = .009
+	wire.top_radius = .008
+	wire.bottom_radius = .008
 	wire.height = 1
 	wire.material = Core.Finish.material("K.Steel")
+	line = MeshInstance3D.new()
 	line.mesh = wire
 	trolley.add_child(line)
-	clamp = Node3D.new()
-	bench.add_child(clamp)
-	builder.begin(clamp,"HeadClamp")
-	builder.box("beam",Vector3.ZERO,Vector3(1.53,.06,.065),"moving","host")
-	for side in [-1,1]:
-		builder.box("jaw"+str(side),Vector3(.75*side,-M.DROP*.5,0),Vector3(.06,M.DROP,.10),"metal","beam")
-	builder.finish()
-	hub_grab = Node3D.new()
-	bench.add_child(hub_grab)
-	builder.begin(hub_grab,"HubGrab")
-	builder.box("mandrel",Vector3.ZERO,Vector3(.316,.06,.04),"moving","host")
-	builder.finish()
 	fall = MeshInstance3D.new()
 	fall.mesh = wire
 	bench.add_child(fall)
-	block = Node3D.new()
-	bench.add_child(block)
-	builder.begin(block,"Hook")
-	builder.box("block",Vector3(0,.09,0),Vector3(.10,.16,.06),"moving","host")
-	builder.finish()
-	spreader = Node3D.new()
-	bench.add_child(spreader)
-	builder.begin(spreader,"Spreader")
-	builder.box("bar",Vector3.ZERO,Vector3(.055,.048,.54),"moving","host")
-	for side in [-1,1]:
-		builder.box("link"+str(side),Vector3(0,-M.GATE_DROP*.5,.205*side),Vector3(.03,M.GATE_DROP,.045),"metal","bar")
-	builder.finish()
-	_block(M.BENCH+Vector3(0,-.375,.05),Vector3(1.78,.75,1.30))
 
 func _block(at: Vector3, size: Vector3) -> void:
 	var shape := BoxShape3D.new()
@@ -140,12 +123,18 @@ func _rig() -> void:
 	hub_grab.visible = not made.has("take_501")
 	fall.visible = hub_grab.visible
 	clamp.visible = not made.has("turn_base")
+	rests.visible = made.has("turn_base") and not made.has("lower_right")
+	pickup.visible = clamp.visible
+	wheel.visible = clamp.visible
 	spreader.visible = cmd in ["lower_left","lower_right"]
 	if clamp.visible:
 		var roll := .35*_stroke("tip")+.65*_stroke("turn_base")
 		var plate := _stroke("take_502")
 		point = M.pick(roll,plate,made.has("take_501"))
 		clamp.position = M.base(roll)*M.BASE_CENTRE+Vector3.UP*(M.DROP+.43*(1-plate))
+		pickup.position = point
+		wheel.position = clamp.position+Vector3(.825,-M.DROP,0)
+		wheel.basis = M.base(roll).basis
 		if hub_grab.visible:
 			hub_grab.position = pose(strokes.take_501.load).origin
 			var end := M.base(0)*M.HUB_CENTRE+Vector3.UP*.16*(1-_stroke("take_501"))
@@ -160,6 +149,10 @@ func _rig() -> void:
 	trolley.position = Vector3(point.x,2.385,.045)
 	line.scale.y = trolley.position.y-point.y-.17
 	line.position = Vector3(0,-line.scale.y*.5,point.z-.045)
+	for part in rig_shapes:
+		var col: CollisionShape3D = rig_shapes[part]
+		if col.disabled==part.visible:col.disabled = not part.visible
+		if col.transform!=part.transform:col.transform = part.transform
 
 func pending() -> String:
 	for cmd in strokes:
@@ -256,7 +249,10 @@ func controls() -> Array[Dictionary]:
 	# visible both above the bench and from below during the lift.
 	var point := node.global_position
 	if cmd=="take_501":point = node.to_global(Vector3(0,0,.22))
-	if cmd in ["tip","turn_base","take_502"]:point = node.to_global(Vector3(0,0,.56))
+	if cmd in ["tip","turn_base"]:
+		node = wheel
+		point = wheel.to_global(Vector3(.028,0,0))
+	if cmd=="take_502":point = node.to_global(Vector3(0,0,.56))
 	if cmd=="shelf":point = node.to_global(Vector3(.013,.108,-.1975))
 	# The formed lead surrounds empty space. Grab the jacket just
 	# behind the socket nut, including when regripping in mid-air.

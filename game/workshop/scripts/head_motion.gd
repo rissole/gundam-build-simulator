@@ -103,8 +103,8 @@ static func gate_pick(left: bool, t: float) -> Vector3:
 
 # The entire stroke, including both cheeks of the turning clamp. The
 # guard is checked again on every motion event, even on reversal.
-const TRAVERSE := Rect2(-.82,-.62,3.29,1.34)
-const AT_BENCH := Rect2(.85,-.62,1.62,1.34)
+const TRAVERSE := Rect2(-.82,-.62,3.33,1.34)
+const AT_BENCH := Rect2(.82,-.62,1.69,1.34)
 
 static func blocked(cmd: String, feet: Vector3) -> bool:
 	var area := TRAVERSE
