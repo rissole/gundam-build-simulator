@@ -36,6 +36,15 @@ def head_places():
     return json.loads((core_storage.ASSETS / "head/stand-bays.json").read_text())
 
 
+DOCK_DRAWERS = {
+    10: "CH-199-C CH-199-B CH-199-A CH-195 CH-198 CH-198-A CH-198-B CH-198-C CH-198-D CH-198-E",
+    30: "CH-193-E CH-193-C CH-193-B N-10 CH-193-D D-16060 H-10060 CH-156 CH-159 CH-160 CH-161",
+}
+DOCK_SHOULDER = {8: "CH-194 CH-192 CH-193 CH-193-F CH-191 CH-197 CH-151 R-120",
+                 2: "CH-157 CH-158", 1: "CH-153"}
+RELOCATED = set(" ".join([*DOCK_DRAWERS.values(), *DOCK_SHOULDER.values(), "CH-154"]).split())
+
+
 def plan_with_eye():
     """Overlay the live camera drawers on the longer-term aisle six plan."""
     plan = json.loads(PLAN.read_text())
@@ -44,7 +53,7 @@ def plan_with_eye():
     numbers = {p["family"] for p in eye["parts"].values()} | {"N-08", "R-10"}
     for bay in plan["bays"].values():
         for row in bay:
-            row["families"] = [None if f in numbers else f for f in row["families"]]
+            row["families"] = [None if f in numbers or f in RELOCATED else f for f in row["families"]]
     # The camera fills the second cabinet. Keep the displaced cockpit
     # hardware together in the next small drawers in the same aisle.
     hardware = ["R-20", "OR-008", "OR-020", "P-03020", "D-06030"]
@@ -101,10 +110,7 @@ def bays():
         live.add(family)
     # Dock hardware beside the neck. Keep the head drawers in the middle clear.
     drawers = out["east"][9][1]
-    for start, numbers in (
-        (10, "CH-199-C CH-199-B CH-199-A CH-195 CH-198 CH-198-A CH-198-B CH-198-C CH-198-D CH-198-E"),
-        (30, "CH-193-E CH-193-C CH-193-B N-10 CH-193-D D-16060 H-10060 CH-156 CH-159 CH-160 CH-161"),
-    ):
+    for start, numbers in DOCK_DRAWERS.items():
         for index, family in enumerate(numbers.split(), start):
             assert drawers[index] is None
             drawers[index] = family
@@ -178,8 +184,7 @@ def shoulder_bays():
     rows[7][1][-1] = "OR-240"
     # Rolled lengths in the deep drawers with the shoulder stock. Keep
     # the two ring sections on separate levels of the last wide bay.
-    for column, numbers in ((8, "CH-194 CH-192 CH-193 CH-193-F CH-191 CH-197 CH-151 R-120"),
-                            (2, "CH-157 CH-158"), (1, "CH-153")):
+    for column, numbers in DOCK_SHOULDER.items():
         for index, family in enumerate(numbers.split()):
             assert rows[column][1][index] is None
             rows[column][1][index] = family
