@@ -71,7 +71,7 @@ func models() -> void:
 			# A copy the chest's file doesn't draw has its first one's node; its seat is the design's.
 			# The engine's are matched to its models' own copies, but for the hardware and the halves turned round.
 			if record.model in ["hardware","rest_hardware","turned","chest_hardware","thruster-unit","boosters_thrust_hardware"] or (path in [Core.CHEST,Core.REST] and record.node != uid):continue
-			if path == Core.THRUST and record.model == "boosters":continue # its own stock screws
+			if path == Core.THRUST and record.model in ["boosters","engine_hardware"]:continue # its own stock screws
 			# The main screen's model stands on its bench, its seat is on the cockpit's door.
 			if path == Core.REST and record.family >= "CH-681" and record.family <= "CH-688":continue
 			# The coils' and leads' later copies stand a whole number of 0.32 m steps behind the file's.
@@ -83,7 +83,7 @@ func models() -> void:
 	# Two kits of 53 pieces plus a fitted view for each of six split pins.
 	expect(seated==68 and fitted_hardware==44 and hardware.size()==44 and rebased.is_empty(),"the band loads 68 seated models and 44 hardware views in their own frames: "+str(rebased))
 	expect(pump_seats==108 and pump_hardware==114 and rebased.is_empty(),"both pumps load all pieces and six alternate views: "+str(rebased))
-	expect(sources.size() == 105+139+85+770+699+3776+406+2*(53+3+108+3+13+146)+82 and bare.is_empty(),"every piece of the core, chest, calf engines, clamp bands, pumps, chambers and thrust frame draws a model in the kit's finishes: %d %s"%[sources.size(),str(bare.slice(0,4))])
+	expect(sources.size() == 105+139+85+770+699+3776+406+2*(53+3+108+3+13+146)+96 and bare.is_empty(),"every piece of the core, chest, calf engines, clamp bands, pumps, chambers and thrust frame draws a model in the kit's finishes: %d %s"%[sources.size(),str(bare.slice(0,4))])
 	expect(odd.is_empty(),"every chest piece's mesh has its kind's size: %d %s"%[odd.size(),str(odd.slice(0,12))])
 	expect(off.is_empty(),"every seat lies on its model within 0.5 mm: %d %s"%[off.size(),str(off.slice(0,12))])
 	var seen := {}

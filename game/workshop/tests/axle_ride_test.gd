@@ -2,7 +2,6 @@ extends "res://tests/flange_ride_test.gd"
 ## Both finished axles by crane with the rider's own keys: the head's two grips take one over its
 ## shoulder on the axle block, the platform's button swings it from its tongue to lying in the air, and
 ## it lands with its side plate on the joint flange. The screws are frame_axles_test's.
-const Stages = preload("res://scripts/build_stages.gd")
 
 func run() -> void:
 	if await begin("booster_piped"):

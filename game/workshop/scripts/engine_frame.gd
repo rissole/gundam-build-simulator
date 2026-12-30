@@ -29,7 +29,7 @@ var mallet: Mallet
 var guided := ""
 var goal := ""
 
-func setup(workshop: Node) -> void:
+func setup(workshop: Node, cart: Node) -> void:
 	game = workshop
 	equipment_id = "engine_frame";name = "EngineFrame"
 	grip = NutWind.new(game)
@@ -48,7 +48,6 @@ func setup(workshop: Node) -> void:
 				engines[id].home[sid] = 0.0;engines[id].drawn[sid] = 0.0
 				game.runtime.mounted_poses[id+"."+sid] = _pose.bind(id,sid)
 	# It lies on the cart, beside the frame.
-	var cart: Node = game.equipment.get_equipment("engine_cart")
 	mallet = Mallet.new()
 	cart.plate.add_child(mallet)
 	mallet.setup(game,Transform3D(Basis.IDENTITY,AssemblyRuntime.vec(cart.data.mallet)),_face,_struck)
