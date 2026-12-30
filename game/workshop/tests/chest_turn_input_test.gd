@@ -93,7 +93,14 @@ func control(command: String) -> void:
 	expect(not active.is_empty() and active[0].action==command,"offered "+command)
 	if active.is_empty():return
 	var feet := floors(active[0].point)
-	if command in drive.WHEEL:feet.push_front(CENTER+Vector3(0,.05,-2.35))
+	if command=="secure" or command in drive.WHEEL:
+		var was: Dictionary = drive.capture()
+		driver.stage_pose("in the sweep",CENTER+Vector3(.79 if command=="secure" else .54,.05,-.79))
+		await frames(3)
+		expect(drive.action_error(command)=="Path blocked","stand brakes at the player")
+		drive.drag(command,Vector2(200,0))
+		expect(drive.capture()==was,"no travel into the player")
+		feet.push_front(CENTER+Vector3(0,.05,-2.35))
 	var seen := await aim_from_floor(command,func():return active[0].point,func():return target().get("action")==command and game.automation.access_error().is_empty(),feet)
 	expect(seen,command+" reachable "+shown())
 	if not seen:return
@@ -105,7 +112,7 @@ func control(command: String) -> void:
 		event.relative = Vector2.RIGHT.rotated(n*TAU/8)*24
 		game.automation.send(event)
 		await frames(1)
-		if n==3 and command in ["teeth_up","feed","swing"]:await saves(command+" in motion")
+		if n==3 and command in ["teeth_up","feed","swing","secure","hub_up"]:await saves(command+" in motion")
 		if drive._done(command):break
 	driver.click(MOUSE_BUTTON_LEFT,false,false)
 	await frames(4)

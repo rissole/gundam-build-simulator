@@ -152,13 +152,39 @@ func controls() -> Array[Dictionary]:
 		"on_build":ID,"outline":true,"point":point,"allowed":[body,fixed,game.runtime.node(MOTOR)]}))
 	return result
 
+# Reserve the complete sweep before moving, including when regripping
+# a saved stroke. The wide folded arms only sweep beside the crosshead.
+func _sweep_blocked(action: String) -> bool:
+	if action != "secure" and action not in WHEEL:return false
+	var query := PhysicsShapeQueryParameters3D.new()
+	var shape := BoxShape3D.new()
+	query.shape = shape
+	query.collision_mask = PhysicsLayers.ALL
+	var own: Array[RID] = [fixed.get_rid()]
+	for node in [body,game.runtime.node(MOTOR)]:
+		if node is CollisionObject3D:own.append(node.get_rid())
+		for child in node.find_children("*","CollisionObject3D",true,false):
+			own.append(child.get_rid())
+	query.exclude = own
+	var space := get_world_3d().direct_space_state
+	var bounds := [[Vector3(0,0,-.75),Vector3(1.78,.42,.66)]]
+	if action in WHEEL:
+		bounds = [[Vector3(0,0,-.32),Vector3(.86,.86,1.52)]]
+		if _done("secure"):bounds.append([Vector3(0,0,-.92),Vector3(1.78,1.78,.36)])
+	for box in bounds:
+		shape.size = box[1]
+		query.transform = Transform3D(Basis.IDENTITY,CENTER+box[0])
+		if not space.intersect_shape(query,1).is_empty():return true
+	return false
+
 func action_error(action: String) -> String:
 	if not _can_work() or action!=_next():return "Finish the joint"
+	if _sweep_blocked(action):return "Path blocked"
 	if recipe.runs.has(action):return Copy.new(game,recipe.runs[action]).shortage(ID)
 	return ""
 
 func drag(action: String, motion: Vector2, reset := false) -> void:
-	if reset or action!=_next() or not _can_work():return
+	if reset or action!=_next() or not _can_work() or _sweep_blocked(action):return
 	var length := 540.0 if action in WHEEL or action=="feed" else (40.0 if action=="push" else 180.0)
 	stroke = minf(1.0,stroke+motion.length()/length)
 	if action=="feed":

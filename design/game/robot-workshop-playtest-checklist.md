@@ -6576,3 +6576,5 @@ New controls use Hand wheel, Fork clamps, Tongue bolts and part names with Turn,
 - Shoulder joint, STEP 6 OF 17 · Twenty-four balls. Can you follow the balls filling the cage as you turn?
 - Shoulder joint, STEP 14 OF 17 · Tongue. Can you see when the bolts take the load from the fork?
 - Shoulder joint, STEP 17 OF 17 · The brake holds. Can you feel when the yellow release lets the plate swing?
+
+New refusal on the fork and hand wheel when the turning space is occupied — “Path blocked”.
