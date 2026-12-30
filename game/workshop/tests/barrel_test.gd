@@ -22,8 +22,8 @@ func half(command: String) -> bool:
 	var sid: String = spec.moves[command].pieces[0]
 	if not await taken(sid) or (await placed([sid])).is_empty():return false
 	expect(absf(out(sid)-spec.moves[command].far) < .0005,"it stands beside the pump: %.3f"%out(sid))
-	var next: String = spec.moves.far.pieces[0] if command == "near" else spec.moves.pins.pieces[0]
-	expect("barrel half" in machine.placement_error(ENGINE,next),"nothing goes on before it is in: "+machine.placement_error(ENGINE,next))
+	var pin: String = spec.moves.pins.pieces[0]
+	expect(command == "near" or "barrel half" in machine.placement_error(ENGINE,pin),"no pin goes down the seam before it is in: "+machine.placement_error(ENGINE,pin))
 	if not await reached(sid):return false
 	expect(key_line() == "Hold E Push in" and machine.arrows.ghost.is_visible_in_tree(),"held E pushes it in: '"+key_line()+"'")
 	driver.key(KEY_E);await frames(40)

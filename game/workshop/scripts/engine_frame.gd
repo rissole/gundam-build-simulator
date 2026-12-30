@@ -359,6 +359,8 @@ func _target() -> void:
 func capture() -> Dictionary:
 	var saved := {}
 	for id in engines:
+		# Just landed, before its first tick there.
+		if engines[id].joined != _on(id):_join(id)
 		saved[id] = {}
 		for sid in engines[id].home:
 			if _filled(id,sid):saved[id][sid] = engines[id].clips[sid].home.duplicate() if engines[id].clips.has(sid) else engines[id].home[sid]
