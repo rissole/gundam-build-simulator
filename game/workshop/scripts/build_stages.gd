@@ -211,6 +211,11 @@ func stage_errors(stage: String) -> Array[String]:
 			_need(errors,model.milestone("chest_base",BASE_BUILT[stage]),"Finish the chest base floor.")
 			_need(errors,_equipment("chest_lift").manual_state().get("lowered",false),"Lower the chest lift.")
 			for id in MOUNTS:_need(errors,model.assemblies[id].location=="loose" and model.assemblies[id].history.is_empty(),"Put the bare mount bases back in their drawer.")
+		"cockpit_seat":
+			_location(errors,"chest_base","support:chest_passed")
+			_location(errors,"seat_back","loose")
+		"cockpit_pedals":
+			for id in ["pedal_dampers","pedal_plate","pedal_pair"]:_location(errors,id,"loose")
 		"chest_ribs":
 			_need(errors,model.milestone("pelvis","chest_connected"),"Retain and connect the chest.")
 			_location(errors,"chest_base","support:chest_lift_bed")
@@ -372,6 +377,8 @@ func complete(stage: String) -> String:
 		"chest_neck":return _neck_up_to("boxed")
 		"chest_neck_walls":return _neck_up_to("ready")
 		"chest_neck_on":return _neck_on()
+		"cockpit_seat":return supply_seat()
+		"cockpit_pedals":return _equipment("pedal_bench").supply(self)
 		"core_shell":return _core_shell()
 		"core_coils":return _core_coils()
 		"core_door":return finish_door()
@@ -917,6 +924,35 @@ func nest_over() -> String:
 	if not error.is_empty():return "chest_nest: "+error
 	game.runtime.mount("chest_neck","chest_nest","chest_nest")
 	game.refresh_assembly_collision("chest_neck")
+	return ""
+
+## Supply a prefix of the seat chapter on the same stands used by hand.
+## The last page moves the seat to the floor.
+func supply_seat(count: int = 34) -> String:
+	var machine := _equipment("seat_work")
+	var chapter: Dictionary = game.manual_progress.chapters().filter(func(c):return c.id=="cockpit_seat")[0]
+	for step in chapter.steps.slice(0,count):
+		var id: String = step.owner
+		var station: String = game.runtime.definition(id).only_station
+		if game.model.assemblies[id].location=="loose":
+			var error: String = game.automation.suspend_at_station(id,station)
+			if not error.is_empty():return error
+		for obj in step.definition.objectives:
+			match obj.op:
+				"seat":
+					var error := _mount_cylinder(obj.slot,id,obj.slot)
+					if not error.is_empty():return error
+				"fit":_fill(id,obj.slots)
+				"operate":
+					if obj.command=="floor":
+						var error: String = game.automation.suspend_at_station(id,"seat_floor")
+						if not error.is_empty():return error
+						continue
+					_observe(machine,obj.command)
+					machine.work(id,obj.command)
+		for sid in step.definition.slots:
+			if game.model.assemblies[id].slots[sid].is_empty():return "Fit "+game.model.slot_definition(id,sid).label
+		game.refresh_assembly_collision(id)
 	return ""
 
 ## The robot still gets its prepared chest, so later stages go on without the base: it leaves

@@ -95,6 +95,7 @@ func _around_rests(whole: AABB) -> Array[AABB]:
 	for column in hall.columns:
 		var x := (float(column.x0)+float(column.x1))/2
 		var open: Array = column.get("rests",{}).keys().map(func(level):return hall.decks[int(level)])
+		if column.has("receives"):open.append(hall.decks[0])
 		if column.get("hoisted",false):open.append(hall.furniture.shelves[column.type][0])
 		var west: bool = column.facing == "east"
 		for deck in open:
