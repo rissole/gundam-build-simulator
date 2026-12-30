@@ -4100,7 +4100,11 @@
   {"id": "frame-axle", "title": "The first axle on the joint flange, its first screw's place lit", "stage": "booster_frame", "page": "First axle", "row": 8, "feet": [1.0, 0, 16.4], "look": [-0.4, 0.7, 18.5], "hud": "play"},
   {"id": "frame-beams", "title": "The front beam's place between the side plates, lit on the engine cart", "stage": "booster_beams", "page": "Cross beams", "row": 0, "feet": [-0.65, 0, 20.3], "look": [-0.65, 0.7, 18.6], "hud": "play"},
   {"id": "beam-rack", "title": "The beam rack with the front and rear beams, the wanted one lit", "stage": "booster_beams", "page": "Cross beams", "row": 0, "feet": [-12.0, 0, 30.83], "look": [-13.4, 1.15, 32.33], "hud": "play"},
+<<<<<<< HEAD
   {"id": "frame-dowels", "title": "Beam end dowels from beside the cart", "stage": "booster_beams", "page": "Beam dowels", "row": 0, "feet": [1.0, 0, 18.5], "look": [-0.4, 0.7, 18.5], "hud": "play"},
+=======
+  {"id": "beam-rack-ties", "title": "The beam rack's end tied to the wall column", "stage": "booster_beams", "feet": [-12.2, 0, 30.0], "look": [-13.55, 1.0, 28.85]},
+>>>>>>> swarm/BPI5j
   {"id": "frame-pipe", "title": "The fuel pipe's place down through the frame", "stage": "booster_beams", "page": "Fuel pipe", "row": 1, "feet": [-0.65, 0, 20.2], "look": [-0.65, 0.8, 18.7], "hud": "play"},
   {"id": "frame-socket", "title": "Socket housing on the rear beam", "stage": "booster_beams", "page": "Rear socket", "row": 0, "feet": [-0.65, 0, 20.3], "look": [-0.65, 0.8, 18.7], "hud": "play"},
   {"id": "frame-base", "title": "The thrust frame waiting for its base plate, the round seal's place lit", "stage": "booster_base", "page": "Base plate", "row": 0, "feet": [0.9, 0, 17.2], "look": [-0.6, 0.8, 18.5], "hud": "play"},
@@ -4108,6 +4112,15 @@
   {"id": "frame-elbow", "title": "The fuel elbow's place on the base plate", "stage": "booster_base", "page": "Fuel elbow", "row": 1, "feet": [-0.65, 0, 20.2], "look": [-0.65, 1.0, 18.7], "hud": "play"},
   {"id": "frame-elbow-seal", "title": "Seal on the nose of the fuel elbow", "stage": "booster_base", "page": "Fuel elbow", "row": 4, "feet": [0.9, 0, 17.2], "look": [-0.6, 1, 18.5], "hud": "play"},
   {"id": "frame-brackets", "title": "The three pump brackets' places on the base plate, one astride the elbow", "stage": "booster_base", "page": "Pump brackets", "row": 0, "feet": [0.8, 0, 19.8], "look": [-0.6, 1.0, 18.5], "hud": "play"},
+  {"id": "frame-pump", "title": "The finished pump's place on the three brackets", "stage": "booster_engine_pump", "page": "Pump", "row": 0, "feet": [0.8, 0, 19.8], "look": [-0.6, 1.2, 18.5], "hud": "play"},
+  {"id": "frame-loom", "title": "The wire clips' places on the pump brackets, the pump standing on them", "stage": "booster_engine_pump", "page": "Wiring loom", "row": 0, "feet": [-0.65, 0, 20.2], "look": [-0.65, 1.1, 18.6], "hud": "play"},
+  {"id": "service-shoes", "title": "The service bed from the hall, its shoes out", "stage": "booster_engine_chamber", "page": "Service bed", "row": 0, "feet": [3.4, 0, 21.0], "look": [1.6, 2.4, 18.5], "hud": "play"},
+  {"id": "chamber-ports", "title": "The flange screws' places in the hanging chamber's ports, from under it", "stage": "booster_engine_chamber", "page": "Under the chamber", "row": 0, "feet": [2.35, 0, 18.9], "look": [1.6, 1.75, 18.5], "hud": "play"},
+  {"id": "pump-meets", "title": "The chamber on the crane over the pump, its flange screws to be wound in", "stage": "booster_engine_chamber", "page": "Pump meets chamber", "row": 8, "feet": [-2.1, 0, 19.3], "look": [-0.65, 1.5, 18.5], "hud": "play"},
+  {"id": "barrel-half", "title": "The first barrel half's place beside the pump", "stage": "booster_engine_chamber", "page": "Barrel", "row": 0, "feet": [0.7, 0, 20.0], "look": [-0.6, 1.3, 18.5], "hud": "play"},
+  {"id": "barrel-closed", "title": "The closed barrel under the chamber, the big screws' washers next", "stage": "booster_engine_chamber", "page": "Twelve big screws", "row": 0, "feet": [0.9, 0, 19.9], "look": [-0.6, 1.4, 18.5], "hud": "play"},
+  {"id": "engine-leads", "title": "The socket blocks' places on the closed barrel", "stage": "booster_covers", "page": "Outside leads", "row": 0, "feet": [-0.65, 0, 20.2], "look": [-0.65, 1.5, 18.6], "hud": "play"},
+  {"id": "engine-turbine", "title": "The turbine in the barrel's window, the armour ring on", "stage": "booster_covers", "page": "Last spin and covers", "row": 0, "feet": [0.4, 0, 19.9], "look": [-0.6, 1.45, 18.55], "hud": "play"},
   {
    "id": "flare-done",
    "title": "Both finished flares from the north end",

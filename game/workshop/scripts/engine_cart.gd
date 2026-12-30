@@ -4,6 +4,7 @@ extends "res://scripts/pit_stand.gd"
 ## its fuel plug are finished, standing on its feet with the brakes on. Two pins come up into the joint
 ## flange as the crane lays it down, and hold it.
 const ENGINE := "booster_engine_1"
+const CHAMBER := "booster_chamber_1"
 const FIRST := ["booster_axle_1","booster_axle_2","booster_fuel_plug_1"]
 const SEAT := "support:engine_cart"
 ## Screwed down on its feet, the brakes trodden, the pins 20 mm up into the flange, their tips under its
@@ -104,4 +105,7 @@ func start_error(_uid: String = "") -> String:
 func receiving_error(_uid: String = "", _destination: String = "") -> String:
 	return "" if way == 1.0 else blocked_reason if not blocked_reason.is_empty() else Refusal.MOVING
 
-func seat_holds(_uid: String = "") -> bool:return true
+## The chamber stands on the pump's two ports: the magnets keep it until the barrel does.
+func seat_holds(uid: String = "") -> bool:return support_secured(uid)
+func support_secured(uid: String = "", model: AssemblyModel = null, _state: Dictionary = {}) -> bool:
+	return uid != CHAMBER or (game.model if model == null else model).milestone(ENGINE,"bolted")

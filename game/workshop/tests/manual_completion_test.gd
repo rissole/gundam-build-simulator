@@ -238,16 +238,22 @@ func run() -> void:
 	var nut=machine(preload("res://scripts/axle_nut.gd"),"axle_nut")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("axle"):nut.axles[owner]={"made":nut.DONE}
+	game.model.assemblies.booster_chamber_1.parent="booster_engine_1"
 	var frame=machine(preload("res://scripts/engine_frame.gd"),"engine_frame")
 	for owner in game.model.assemblies:
 		if game.runtime.definition(owner).has("engine"):
-			frame.engines[owner]={"moves":game.runtime.definition(owner).engine.moves,"made":{},"home":{},"drawn":{}}
+			frame.engines[owner]={"moves":game.runtime.definition(owner).engine.moves,"on":str(game.runtime.definition(owner).engine.get("on","")),"joined":true,"waits":{},"made":{},"home":{},"drawn":{},"clips":{}}
 			for command in frame.engines[owner].moves:
 				frame.engines[owner].made[command]=true
 				for sid in frame.engines[owner].moves[command].pieces:frame.engines[owner].home[sid]=1.0;frame.engines[owner].drawn[sid]=1.0
+				if frame.engines[owner].moves[command].how=="snap":
+					for sid in frame.engines[owner].moves[command].pieces:
+						frame.engines[owner].clips[sid]=frame.LoomClips.new(frame.engines[owner].moves[command].spots)
+						frame.engines[owner].clips[sid].put(1.0)
+	game.model.assemblies.booster_pump_1.parent="booster_engine_1"
 	var pump=machine(preload("res://scripts/pump_drive.gd"),"pump_drive")
 	for owner in game.model.assemblies:
-		if game.runtime.definition(owner).has("pump"):pump.pumps[owner]={"made":{"spin":true,"lock":true,"invert":true}}
+		if game.runtime.definition(owner).has("pump"):pump.pumps[owner]={"made":{"spin":true,"lock":true,"invert":true,"last":true}}
 	var seat=machine(preload("res://scripts/seat_work.gd"),"seat_work")
 	for owner in game.model.assemblies:
 		for command in game.runtime.definition(owner).get("hand_moves",{}):seat.done[command]=true
@@ -271,6 +277,8 @@ func run() -> void:
 			crank.engines[owner]={"made":{"open":true,"shut":true,"throttle":true,"let_go":true,"index":true} if owner=="leg_engine_1" else {}}
 	game.model.assemblies.arm_cassette.location="support:cassette_station"
 	for unit in ["1","2"]:game.model.assemblies["booster_chamber_"+unit].location="support:chamber_bed_over_"+unit
+	var bed=machine(preload("res://scripts/engine_bed.gd"),"engine_bed")
+	bed.pushed=0.0;bed.pressed=0.0
 	game.model.assemblies.booster_engine_1.location="support:engine_cart"
 	game.model.assemblies.right_foot.parent="right_leg"
 	game.model.assemblies.sole_pallet.location="support:pallet_rest"
