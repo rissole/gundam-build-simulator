@@ -8,6 +8,7 @@ POINTS = {"CH-152": {"left": [-.46, .11, .032], "right": [.46, .11, .032]}}
 PAGES = {
     "shoes": ("Raise the chest lift. Set the four shoes on the flange and screw them down.", [4, 4]),
     "cradles": ("Crane each cradle in from behind. Lower the feet between the ears and drive the pins through.", [2, 4]),
+    "bows": ("Slide the bows over the cradles from the parts trolley. Tap the joint pins in and tighten the screws.", [2, 4, 4]),
 }
 
 
@@ -44,7 +45,12 @@ def build(chest, slots, manual, steps, built, gate, trip):
                 if name == "shoes" and kind == "h-20060":
                     hand(slot, "wind", "Tighten", [0,1,0], .032, .75, .016)
                     slot["target_offset"] = [0,.04,0]
-                if kind == "d-20110":
+                if kind == "ch-153":
+                    slot.update(support_required=True, source_supports=["parts_trolley"], target_offset=[0,.18,.03])
+                if kind == "h-16050":
+                    hand(slot, "wind", "Tighten", [0,1,0], .035, .75, .015)
+                    slot["target_offset"] = [0,.015,0]
+                if kind in ("d-20110","d-16060"):
                     hand(slot, "drive", "Drive", [0,-1,0], .075, 0, .01)
                 if kind == "ch-152":
                     slot.update(support_required=True, source_supports=["crane_rigging"])
