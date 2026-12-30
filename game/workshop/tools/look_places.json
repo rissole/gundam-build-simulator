@@ -3162,8 +3162,8 @@
    "stage": "chest_neck_walls",
    "page": "First side plate",
    "row": 0,
-   "feet": [-2.6, 0, 21.6],
-   "look": [-4.2, 1.2, 19.4]
+   "feet": [-5.4, 0, 22.3],
+   "look": [-3.9, 1.2, 19.4]
   },
   {
    "id": "neck-cover",

@@ -1,7 +1,7 @@
 extends "res://tests/chest_beam_hoist_input_test.gd"
-## What the floor hoist brings to the neck, by real input: both long webs off the parts trolley, down into their shoes; both
-## cross webs, down into the long ones' slots. The spoke carrier and the bottom plate: chest_neck_carrier_input_test. The
-## rest is supplied.
+## What the floor hoist brings to the neck, by real input: both long webs off the parts trolley, down into their shoes. The
+## cross webs: chest_cross_webs_hoist_input_test. The spoke carrier and the bottom plate: chest_neck_carrier_input_test.
+## The rest is supplied.
 const TASKS: Array = [
 	["chest_nest","Long webs","long web",{"ch-351":2}],
 	["chest_nest","Cross webs","cross web",{"ch-352":2}],
@@ -10,7 +10,7 @@ const TASKS: Array = [
 var trestles: Node3D
 
 func named() -> String:return "CHEST_NECK_HOIST_INPUT"
-func pages() -> Array:return ["Long webs","Cross webs"]
+func pages() -> Array:return ["Long webs"]
 func stage() -> String:return "chest_neck"
 func jobs() -> Array:return TASKS
 

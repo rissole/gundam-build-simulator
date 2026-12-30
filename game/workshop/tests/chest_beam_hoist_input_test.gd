@@ -57,6 +57,8 @@ func flown(manual: Array) -> void:
 func way_in(sid: String) -> Vector3:
 	var out: Vector3=hoist._out_of(BASE,sid).normalized()
 	return Vector3.BACK if out.y>.5 else out
+## Whether the hoist comes aslant to its way in.
+func slanted(_sid: String) -> bool:return false
 func before(sid: String) -> Vector3:
 	var out:=way_in(sid)
 	return game.components.slot_point(BASE,sid)*Vector3(1,0,1)+out*.9+out.cross(Vector3.UP)*.7+Vector3.UP*.05
@@ -119,16 +121,19 @@ func pushed(sid: String, last: bool) -> bool:
 		expect((await asks(sid,before(sid))).contains("Turn the %s"%part),"hanging across, the place says to turn it: "+shown())
 		await aim("turn:",eyes,beside());await driver.tap(KEY_E);await ticks(240)
 	expect(absf(hoist._askew(hoist._hang()))<.05,"turned, it hangs as it goes in: %.2f"%hoist._askew(hoist._hang()))
-	if hoist._along(hoist._hang())>hoist.AT_WORK:
+	var away := func() -> float:return hoist._flat(hoist._hang().origin-home.origin).length()
+	if away.call()>hoist.AT_WORK:
 		expect((await asks(sid,before(sid))).contains("Bring the %s closer"%part),"turned with room round it, the place wants it closer: "+shown())
-		await push(KEY_W,func():return hoist._along(hoist._hang())<.7,300)
+		await push(KEY_W,func():return away.call()<.7,300)
 	expect((await asks(sid,before(sid))).contains("Lower the %s"%part),"too high, the place says to lower it: "+shown())
 	await let_down(func():return hoist._hang().origin.y<home.origin.y+.03)
 	said.clear();await ticks(120)
 	await push(KEY_W,func():return hoist._along(hoist._hang())<.2 and hoist.lets_in(BASE,sid),300)
-	expect(hoist.lets_in(BASE,sid) and (await cue()).place.any(func(row):return row.sid==sid and row.get("ready",false)),"level and in line, its place turns green: %.2f out, %s, %s"%[hoist._along(hoist._hang()),hoist._beside(hoist._hang()),said])
-	if last:await saved("it halfway in")
-	await push(KEY_W,func():return hoist.seated,300)
+	# Coming aslant it is on its line only for the last 10 cm, and rolls on home.
+	if not (slanted(sid) and hoist.home_in()):
+		expect(hoist.lets_in(BASE,sid) and (await cue()).place.any(func(row):return row.sid==sid and row.get("ready",false)),"level and in line, its place turns green: %.2f out, %s, %s"%[hoist._along(hoist._hang()),hoist._beside(hoist._hang()),said])
+		if last:await saved("it halfway in")
+		await push(KEY_W,func():return hoist.seated,300)
 	expect(hoist.home_in() and said.is_empty(),"rolled on, it goes home: %s %s"%[hoist._hang().origin-home.origin,said])
 	await released(sid)
 	# West of the stands the stairs of the walkway are near: it rolls back so far and turns there.

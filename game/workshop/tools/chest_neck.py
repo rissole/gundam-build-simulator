@@ -85,10 +85,11 @@ WOUND = {"ch-358": dict(rise=-.05, turns=4, at=[-.0175, -.0175], radius=.17), "c
 WIND_FIRST = {"ch-358": "Screw on the ring nut", "ch-371": "Turn the cover"}
 RELAYED = ["ch-351", "ch-352", "ch-353"]
 # The spoke carrier lies deep between the webs: it is aimed at where their upper edges are. The bush lies in the spoke's bore, over
-# the player's eyes: at the spoke's rim.
-AIMS = {SHOE: [0, .06, 0], TRESTLE: [0, .94, 0], "ch-353": [0, .33, 0], "ch-372": [0, .05, 0],
+# the player's eyes: at the spoke's rim. The ring nut's lock screw goes up between the webs: at the level of their lower edges, past
+# which a crouched player sees.
+AIMS = {SHOE: [0, .06, 0], TRESTLE: [0, .94, 0], "ch-352": [0, .19, 0], "ch-353": [0, .33, 0], "ch-372": [0, .05, 0], "H-08050__CH001": [0, .05, 0],
         # On the chest over their heads: what goes in from above at its upper end, the pins and their screws at their outer one.
-        "washer": [0, .026, 0], "h-24100": [0, .024, 0], "ch-368": [.031, 0, 0], "h-08060": [0, .012, 0], "H-08050__CH001": [0, 0, 0]}
+        "washer": [0, .026, 0], "h-24100": [0, .024, 0], "ch-368": [.031, 0, 0], "h-08060": [0, .012, 0]}
 
 
 def ring(x, z, y0, y1, hole, at=0):

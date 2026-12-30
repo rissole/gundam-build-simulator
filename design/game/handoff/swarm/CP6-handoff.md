@@ -185,7 +185,7 @@ What cost time in slice 2: the manual asks every machine for its `manual_state()
 - `_pass_base_over` still ends the newest chest stage, now this one. The neck stays on its trestles after it.
 - **The order after this slice changed in the design** (`neck.md`, coordinator's yes): the neck's foot goes onto the chest first, the finished neck comes down over
   its lugs last, held by the crane until all four pins are in. Hung on the neck from below, the foot's lugs would have to pass the plate.
-- Tests: `chest_neck_crane_`, `chest_neck_carrier_`, `chest_neck_hoist_`, `chest_neck_hand_`, `chest_neck_trolley_`, `chest_ring_nut_input_test`, `cue_chest_neck_1` and `_2`.
+- Tests: `chest_neck_crane_`, `chest_neck_carrier_`, `chest_neck_hoist_`, `chest_neck_hand_`, `chest_nest_hand_`, `chest_cross_webs_hoist_`, `chest_neck_trolley_`, `chest_ring_nut_input_test`, `cue_chest_neck_1` and `_2`.
 
 ## Slice 7a, Neck walls: how it is made
 - Same recipe, stage `chest_neck_walls`: cable tray, both side plates (floor hoist, held on the hook until four screws are in), underside cover (turned shut

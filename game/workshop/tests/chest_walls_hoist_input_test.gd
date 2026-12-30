@@ -1,12 +1,11 @@
 extends "res://tests/chest_neck_hoist_input_test.gd"
-## Both side plates of the neck by the floor hoist and real input: out of their slots in rack B1, pushed against the box
-## and held there until four of their screws are in. The rest is supplied.
+## The neck's east side plate by the floor hoist and real input: out of its slot in rack B1, pushed against the box and held
+## there until four of its screws are in. The west one: chest_second_wall_hoist_input_test. The rest is supplied.
 
 func named() -> String:return "CHEST_WALLS_HOIST_INPUT"
 func stage() -> String:return "chest_neck_walls"
-## The west plate from the south-west (`stood` in its slot): straight out from it stands the empty pair of trestles.
-func way_in(sid: String) -> Vector3:return Vector3.RIGHT if sid.begins_with("CH-367-R") else Vector3(-1,0,1).normalized()
-func pages() -> Array:return ["First side plate","Second side plate"]
+func way_in(_sid: String) -> Vector3:return Vector3.RIGHT
+func pages() -> Array:return ["First side plate"]
 func jobs() -> Array:return [["chest_neck","First side plate","side plate",{}],["chest_neck","Second side plate","side plate",{}]]
 ## Off to one side of the hoist, clear of the plate as it is turned.
 func before(sid: String) -> Vector3:

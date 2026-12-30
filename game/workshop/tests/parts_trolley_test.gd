@@ -94,7 +94,7 @@ func packing() -> void:
 ## Each refusal names the part or what is in the way, and what to do about it.
 ## Every part too heavy for the hands, on both decks: on its broadest side, as it always lay. Only these lie with the
 ## hoist's eyes up instead.
-const EYES_UP := ["ch-201","ch-204-l","ch-204-r","ch-214","ch-222","ch-224","ch-236"]
+const EYES_UP := ["ch-201","ch-204-l","ch-204-r","ch-214","ch-222","ch-224","ch-236","ch-352"]
 func heavy_lying() -> void:
 	var hung: Dictionary=preload("res://scripts/hangar_layout.gd").layout().workshop.floor_hoist.loads
 	var other: Array=[];var eyes_down: Array=[];var nowhere: Array=[]
