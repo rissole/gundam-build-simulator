@@ -151,6 +151,8 @@ func physics(delta: float) -> void:
 			if coast>=1:work(id,active)
 			_show(id)
 
+# Drag and coast refresh their own poses after advancing. Supplied progress
+# installs the meshes at rest, so it needs no pass over the fitted pieces.
 func work(id: String, key: String) -> void:
 	if key!=_next(id) or not _ready_for(id,key):return
 	if recipes[id].trials[key].motion=="store":
@@ -161,7 +163,6 @@ func work(id: String, key: String) -> void:
 	active = ""
 	stroke = 0
 	coast = 0
-	_show(id)
 
 func busy_reason(subject: String) -> String:
 	var id := subject.trim_prefix("build:")
