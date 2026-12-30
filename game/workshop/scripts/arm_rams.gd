@@ -10,6 +10,7 @@ const SPAN = 27
 const LAST = 62
 var block: Node3D
 var inserts := []
+var rear_pads := []
 var straps := []
 var stays := []
 var return_line: MeshInstance3D
@@ -89,14 +90,25 @@ func setup(owner_mast: Node) -> void:
 	for i in range(92,100):run_of(i,"Tap" if i%4<2 else "Tighten")
 	assert(ops.size()==LAST)
 	var rest := Shape.new()
+	# Both blocks sit on the shelf. The rod jacks telescope from their
+	# top faces, between the two halves of each barrel seat.
 	for z in [.34,.82]:
 		var insert := Shape.new()
-		insert.box(Transform3D(Basis.IDENTITY,Vector3(0,-.082,z)),Vector3(.073,.094,.055),"steel")
+		insert.box(Transform3D(Basis.IDENTITY,Vector3.UP*.5),Vector3(.044,1,.055),"steel")
 		inserts.append(insert.commit(self,"RodSupport"))
-		rest.box(Transform3D(Basis.IDENTITY,Vector3(0,-.17,z)),Vector3(.32,.10,.086),"slate")
+		inserts.back().position = BENCH+Vector3(0,-.15,z)
+		var width := .50 if z==.82 else .32
+		rest.box(Transform3D(Basis.IDENTITY,Vector3(0,-.185,z)),Vector3(width,.07,.086),"slate")
 		for side in [-1,1]:
-			var rot := Basis(Vector3.BACK,side*PI/4)
-			rest.box(Transform3D(rot,Vector3(side*.084,-.0949,z)),Vector3(.135,.026,.086),"ochre")
+			var pad := Shape.new()
+			# Keep the original 45 degree seat for the lower tie rods.
+			var tangent := .084+.0949-.013*sqrt(2)
+			pad.prism([Vector3(side*.03,0,-.043),Vector3(side*.13,0,-.043),
+				Vector3(side*.13,.28-tangent,-.043),Vector3(side*.03,.18-tangent,-.043)],
+				Vector3.BACK*.086,"ochre")
+			var shoe := pad.commit(self,"BarrelPad")
+			shoe.position = BENCH+Vector3(0,-.15,z)
+			if z==.82:rear_pads.append(shoe)
 	block = rest.commit(self,"RamBlocks")
 	block.position = BENCH
 	reeving.mount(self,SHEAVE)
@@ -219,10 +231,15 @@ func jack_pose() -> void:
 	mast.build.rope.rotation = Vector3.ZERO
 	mast.build.rope.scale = Vector3.ONE
 	mast.build._jog(Vector3(19.35,2.19,-2.75))
+	var u := progress(5 if step<SPAN else 32)
+	# Clear the leading lip before it reaches each jack. Open the rear
+	# seat for both sling loops, then close it under the barrel.
+	var opening := smoothstep(.48,.55,u)-smoothstep(.96,1,u)
 	for i in 2:
-		var u := progress(5 if step<SPAN else 32)
-		inserts[i].visible = step<54 and u<1
-		inserts[i].position = BENCH+Vector3(0,-.103*smoothstep(.19+.38*(1-i),.31+.38*(1-i),u),.34+.48*i)
+		var end := .30 if i==1 else .78
+		inserts[i].visible = step<54 and u<end
+		inserts[i].scale.y = maxf(.0001,.117*(1-smoothstep(end-.10,end,u)))
+		rear_pads[i].position.x = BENCH.x+(-.112 if i==0 else .112)*opening
 	for side in 2:
 		var n := 26+SPAN*side
 		var secured := step>=LAST
@@ -267,7 +284,7 @@ func sling_frame(side: int, t: Transform3D, u: float) -> Transform3D:
 	if side==0:return cradle
 	# The outer barrel rolls over under the sling. Pay the two loops
 	# around the bore so the apex keeps facing the beam during the turn.
-	var angle := -deg_to_rad(60)*smoothstep(.19,.31,u)-deg_to_rad(152)*smoothstep(.31,.365,u)
+	var angle := -deg_to_rad(60)*smoothstep(.27,.31,u)-deg_to_rad(152)*smoothstep(.31,.365,u)
 	angle -= deg_to_rad(148)*smoothstep(.49,.715,u)
 	return cradle.rotated_local(Vector3.BACK,angle)
 
