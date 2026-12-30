@@ -419,7 +419,8 @@ func _hook_error(uid: String) -> String:
 	if _flat(off).length() > BESIDE:
 		if off.y > _reach(uid)+.002 and _covered(uid):return ask(["lower"],"Lower the hook")
 		return ask(["push"],"Hook over the %s"%_named(uid))
-	if off.y > _reach(uid)+.002:return ask(["lower"],"Lower the hook")
+	# At its lowest a hair short of what lies on the floor will do.
+	if off.y > _reach(uid)+.002 and height > float(data.hook[0])+.001:return ask(["lower"],"Lower the hook")
 	if off.y < _reach(uid)-_give(uid)-.02:return ask(["pump"],"Raise the hook")
 	return ""
 

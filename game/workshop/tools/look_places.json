@@ -2953,7 +2953,7 @@
    "stage": "chest_frame",
    "page": "Front brackets",
    "row": 0,
-   "hoist": {"at": [-6.443, 8.2, 180], "height": 2.65, "load": "CH-243__001", "turned": -90},
+   "hoist": {"at": [-6.443, 8.2, 180], "height": 2.75, "load": "CH-243__001", "turned": -90},
    "feet": [-7.7, 0, 8.3],
    "look": [-6.4, 2.3, 9.7],
    "lift": -1.1,

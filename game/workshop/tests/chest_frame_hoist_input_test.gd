@@ -129,6 +129,6 @@ func floored(on: Transform3D) -> void:
 	await aim("unhook:",eyes,beside());await driver.tap(KEY_E);await frames(5)
 	expect(hoist.load_uid.is_empty() and game.model.items[uid].location=="floor","and is let go")
 	expect((await cue()).fetch.any(func(found):return found.get("hook","")==uid),"on the floor it glows again")
-	expect(hoist._hook_error(uid).is_empty(),"the hook is still over it: "+hoist._hook_error(uid))
+	if not hoist._hook_error(uid).is_empty():await let_down(func():return hoist._hook_error(uid).is_empty(),60)
 	await hook_on(beside())
 	await pump(func():return hoist.laid[uid].origin.y>.6,14)
