@@ -51,6 +51,14 @@ func fit(resume: bool) -> bool:
 		if not await approach(mast,"fit",label):return false
 		driver.key(KEY_E)
 		await frames(2)
+	if j.ops[n].verb=="Tap" or (j.book()=="arm_frame" and n==37):
+		motion(j.direction()*650)
+		await frames(1)
+		expect(j.stroke==.5,label+" first stop")
+		if n==37:
+			motion(j.direction()*650)
+			await frames(1)
+			expect(j.stroke==.8,label+" aligned with dowels")
 	motion(j.direction()*650)
 	await let_go()
 	await frames(2)

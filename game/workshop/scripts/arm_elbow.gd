@@ -281,9 +281,11 @@ func drop() -> void:
 
 func _hold(down: bool, _delta: float) -> void:dragging = held and down
 
+func stop() -> float:return 1.0
+
 func drag(_action: String, mouse: Vector2, reset := false) -> void:
 	if reset or not dragging:return
-	stroke = clampf(stroke+mouse.dot(direction())/(145+40*ops[step].members.size()),0,1)
+	stroke = clampf(stroke+mouse.dot(direction())/(145+40*ops[step].members.size()),0,stop())
 	if stroke==1:
 		step += 1
 		drop()

@@ -6608,3 +6608,20 @@ New text includes the picker title and summary, the eight page titles and goals 
 [the manual](../../game/workshop/assets/manual-chapters.json), ledger names and
 Take, Hook, Raise, Jack, Tighten, Torque, Plug, Crimp, Thread, Press and Slide.
 The cart reuses Push and Pull. Player findings remain open.
+
+## AL4 · Forearm frame
+
+Load **Forearm frame** (`./play.command -- --stage=arm_frame`). Chapter **Forearm frame** starts at the insert shelf.
+
+- [ ] STEP 1 OF 26 · Cart inserts. Can you find the V and heel posts?
+- [ ] STEP 3 OF 26 · Hose bushes. Can you see where each bush enters under the heel?
+- [ ] STEP 8 OF 26 · Valve bridge. Can you tell when both pipes enter the bridge?
+- [ ] STEP 16 OF 26 · Branch anchors. Can you follow the move from the hanging bone back to the cart?
+- [ ] STEP 20 OF 26 · Dowel seats. Do the two mallet taps feel distinct?
+- [ ] STEP 21 OF 26 · Wrist seat. Is the change from jib to jack clear?
+- [ ] STEP 26 OF 26 · Cooler lips. Can you see both lips snap open?
+
+New text includes the picker title and summary, the 26 page titles and goals in
+[the manual](../../game/workshop/assets/manual-chapters.json), insert and ledger names,
+Key, Lower, Clamp, Seal, Seat, Draw, Latch, Drive, Bond, Tap and Snap. The other
+actions reuse the elbow verbs. No player verdict yet.

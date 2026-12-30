@@ -120,7 +120,14 @@
     {"cues": ["lines.7"], "title": "Branch anchors", "goal": "Drive the collars into the upper and lower blocks. Crimp the hand and tray ferrules.", "figure": false},
     {"cues": ["frame.13"], "title": "Tray connector", "goal": "Plug the valve contact block into the bridge and tighten both screws.", "figure": false},
     {"cues": ["lines.8"], "title": "Trunk sockets", "goal": "Bond a trunk collet into each branch block.", "figure": false},
-    {"cues": ["lines.9"], "title": "Cable entry boots", "goal": "Press the boots into the lower bone and the forearm eye from behind.", "figure": false}
+    {"cues": ["lines.9"], "title": "Cable entry boots", "goal": "Press the boots into the lower bone and the forearm eye from behind.", "figure": false},
+    {"cues": ["frame.14"], "title": "Dowel seats", "goal": "Grease the wrist seals. Give each dowel two mallet taps.", "figure": false},
+    {"cues": ["frame.15"], "title": "Wrist seat", "goal": "Lower the wrist seat onto the end jack. Slide the seat across and jack the seat onto the dowels.", "figure": false},
+    {"cues": ["frame.16"], "title": "Flange bolts", "goal": "Tighten the flange bolts below the face.", "figure": false},
+    {"cues": ["frame.17"], "title": "Cooler arms", "goal": "Clamp both cooler arms by their webs.", "figure": false},
+    {"cues": ["frame.18"], "title": "Arm bolts", "goal": "Torque the screws from outside to release the clamps.", "figure": false},
+    {"cues": ["frame.19"], "title": "Pump lines", "goal": "Grease the cooler seals and thread both pipes into the bridge.", "figure": false},
+    {"cues": ["frame.20"], "title": "Cooler lips", "goal": "Snap the lips into both cooler sockets.", "figure": false}
   ]}, "arm_mast": {"title": "Arm mast", "pages": [
     {"cues": ["dock"], "title": "Upper bone", "goal": "Push the loaded cart to the mast.", "figure": false},
     {"cues": ["jaws"], "title": "Shoulder ball", "goal": "Pull the jaw handle down to lock the ball.", "figure": false},
