@@ -966,7 +966,7 @@ CUE_WALKS = {
     'cue_core_shell_ring_end': 'core_shell:21:25',
     'cue_core_shell_contact': 'core_shell:26:9999',
     'cue_chest_turn_1': 'chest_turn:1:8',
-    'cue_chest_turn_2': 'chest_turn:9:17',
+    'cue_chest_turn_2': 'chest_turn:9:9999',
     'cue_chest_hub_motor': 'chest_hub_motor',
     'cue_core_coils_1': 'core_coils:1:11',
     'cue_core_coils_2': 'core_coils:12:23',
