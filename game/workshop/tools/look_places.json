@@ -116,6 +116,11 @@
   {"id": "cooler-fan", "title": "Fan turning", "stage": "arm_cooler", "job": {"step": 42, "held": true, "stroke": 0.34}, "eye": [20.04, 1.63, -3.38], "look": [20.85, 1.22, -3.04], "fov": 54},
   {"id": "cooler-leads", "title": "Both branches clipped", "stage": "arm_cooler", "job": {"step": 46}, "eye": [20.04, 1.63, -3.38], "look": [20.93, 1.19, -3.24], "fov": 54},
   {"id": "cooler-feet", "title": "Cooler bolted to the ribs", "stage": "arm_cooler", "job": {"step": 48}, "eye": [21.3, 1.63, -3.48], "look": [22.53, 1.22, -3.24], "fov": 56},
+  {"id": "arm-wrist-rings", "title": "Concentric face seals", "stage": "arm_wrist", "job": {"step": 6}, "eye": [23.64, 1.63, -2.14], "look": [23.29, 1.2, -3.17], "fov": 47},
+  {"id": "arm-wrist-vane", "title": "Vane at the stop", "stage": "arm_wrist", "job": {"step": 13, "held": true, "stroke": 0.25}, "eye": [23.64, 1.63, -2.14], "look": [23.29, 1.2, -3.17], "fov": 47},
+  {"id": "arm-wrist-forks", "title": "Indexed spider", "stage": "arm_wrist", "job": {"step": 20}, "eye": [23.64, 1.63, -2.14], "look": [23.29, 1.2, -3.17], "fov": 47},
+  {"id": "arm-wrist-tube", "title": "Neck on the crane", "stage": "arm_wrist", "job": {"step": 20, "held": true, "stroke": 0.36}, "eye": [24.46, 1.63, -1.67], "look": [23.29, 1.55, -2.14], "fov": 56},
+  {"id": "arm-wrist-lead", "title": "Hand lead in the bore", "stage": "arm_wrist", "job": {"step": 24}, "eye": [23.48, 1.63, -1.06], "look": [23.29, 1.2, -2.04], "fov": 38},
   {
    "id": "arm-mast",
    "title": "Empty mast from the west aisle",

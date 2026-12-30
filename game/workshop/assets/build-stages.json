@@ -319,6 +319,14 @@
       "you_do": "Build the pump, spin the fan and dock the cooler."
     },
     {
+      "id": "arm_wrist",
+      "title": "Wrist",
+      "group": "arms",
+      "standalone": true,
+      "modules": [],
+      "you_do": "Turn the vane by hand and fit the neck."
+    },
+    {
       "id": "arm_mast",
       "title": "Arm mast",
       "group": "arms",

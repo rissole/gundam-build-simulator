@@ -17,7 +17,8 @@ const Rams = preload("res://scripts/arm_rams.gd")
 
 const Oil = preload("res://scripts/arm_oil.gd")
 const Tray = preload("res://scripts/arm_tray.gd")
-const BENCHES = {"arm_tray":Tray,"arm_cooler":preload("res://scripts/arm_cooler.gd")}
+const BENCHES = {"arm_tray":Tray,"arm_cooler":preload("res://scripts/arm_cooler.gd"),
+	"arm_wrist":preload("res://scripts/arm_wrist.gd")}
 
 func start_joint(rams := false, bench := "") -> void:
 	start_ring()

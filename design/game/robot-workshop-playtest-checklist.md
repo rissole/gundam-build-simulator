@@ -6703,3 +6703,12 @@ Tray grab bar, Headers and Cooler cart. The two stages use Hook, Take, Grip, Low
 Slide, Tighten, Roll, Tap, Clip, Torque, Press, Check, Thread, Feed, Centre, Pulse, Clamp,
 Pull, Mesh, Turn, Lay, Lift, Fit, Spin and Push. Path blocked reuses the mast refusal.
 No player verdict yet.
+
+## AL8 · Wrist
+
+Load **Wrist** (`./play.command -- --stage=arm_wrist`). Chapter **Wrist** starts at Oil feeds.
+
+- [ ] STEP 10 OF 19 · First turn. Can you tell when the vane reaches each stop?
+- [ ] STEP 16 OF 19 · Neck. Is the change from lowering to sliding clear?
+
+New [picker title and summary](../../game/workshop/assets/build-stages.json), 19 [titles and goals](../../game/workshop/assets/manual-chapters.json), part names from the ledger and actions Take, Grip, Hook, Plug, Slide, Torque, Fit, Press, Tap, Tighten, Key, Turn, Index, Lower, Pull and Crimp. Obstructions use Path blocked.

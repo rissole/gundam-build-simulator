@@ -173,3 +173,6 @@ class FingerParts(unittest.TestCase):
 
     def test_arm_cooler(self):
         self.check_pages("arm_cooler", "oil-cooler.json", slice(231, 272))
+
+    def test_arm_wrist(self):
+        self.check_pages("arm_wrist", "wrist.json", slice(272, 291))

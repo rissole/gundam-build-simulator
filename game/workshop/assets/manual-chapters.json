@@ -243,6 +243,26 @@
     {"cues": ["cooler.39"], "title": "Drive leads", "goal": "Clip the two branches to the winding rims.", "figure": false},
     {"cues": ["cooler.40"], "title": "Cooler cart", "goal": "Push the cart to the forearm and slide both spigots into the sockets.", "figure": false},
     {"cues": ["cooler.41"], "title": "Cooler feet", "goal": "Tighten two screws per rib to release the cart.", "figure": false}
+  ]}, "arm_wrist": {"title": "Wrist", "pages": [
+    {"cues": ["wrist.1"], "title": "Oil feeds", "goal": "Push both oil ferrules into the frame.", "figure": false},
+    {"cues": ["wrist.2"], "title": "Frame flange", "goal": "Slide the twist plate over the ferrules.", "figure": false},
+    {"cues": ["wrist.3"], "title": "Flange screws", "goal": "Torque the twelve flange screws in opposite pairs.", "figure": false},
+    {"cues": ["wrist.4"], "title": "Face seals", "goal": "Fit the black gallery seal and the white rotor face seal.", "figure": false},
+    {"cues": ["wrist.5"], "title": "Vane housing", "goal": "Press the housing home and tap in both stops.", "figure": false},
+    {"cues": ["wrist.6"], "title": "Oil divider", "goal": "Fit the oil divider between the feeds and tighten both screws.", "figure": false},
+    {"cues": ["wrist.7"], "title": "Housing seal", "goal": "Press the gallery seal into the housing.", "figure": false},
+    {"cues": ["wrist.8"], "title": "Rotor", "goal": "Slide the rotor onto the mandrel.", "figure": false},
+    {"cues": ["wrist.9"], "title": "Vane", "goal": "Fit the drive vane opposite the divider.", "figure": false},
+    {"cues": ["wrist.10"], "title": "First turn", "goal": "Turn the vane to both stops and back to centre.", "figure": false},
+    {"cues": ["wrist.11"], "title": "Thrust liner", "goal": "Fit the oiled thrust liner.", "figure": false},
+    {"cues": ["wrist.12"], "title": "Gland", "goal": "Slide the gland over the liner.", "figure": false},
+    {"cues": ["wrist.13"], "title": "Gland screws", "goal": "Tap in the shaft seal and torque the gland screws in opposite pairs.", "figure": false},
+    {"cues": ["wrist.14"], "title": "Fork spider", "goal": "Turn the spider with one fork down and one out.", "figure": false},
+    {"cues": ["wrist.15"], "title": "Spider screws", "goal": "Tighten the spider screws across the hub.", "figure": false},
+    {"cues": ["wrist.16"], "title": "Neck", "goal": "Lower the hollow neck and slide the flange against the spider.", "figure": false},
+    {"cues": ["wrist.17"], "title": "Neck flange", "goal": "Torque the eight neck screws in opposite pairs.", "figure": false},
+    {"cues": ["wrist.18"], "title": "Hand lead", "goal": "Pull the hand lead through the neck.", "figure": false},
+    {"cues": ["splice"], "title": "Hand splice", "goal": "Close the splice on the hand lead.", "figure": false}
   ]}, "arm_mast": {"title": "Arm mast", "pages": [
     {"cues": ["dock"], "title": "Upper bone", "goal": "Push the loaded cart to the mast.", "figure": false},
     {"cues": ["jaws"], "title": "Shoulder ball", "goal": "Pull the jaw handle down to lock the ball.", "figure": false},
