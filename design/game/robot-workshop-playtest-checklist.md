@@ -7679,3 +7679,4 @@ Load Sensor bridge (`./play.command -- --stage=head_bridge`). New picker text �
 - [ ] Sensor bridge · STEP 2 OF 13 · Camera pads and handles. Can you find the handle screws below the plate? New goal “Fit the camera pads and handles.”
 - [ ] Sensor bridge · STEP 3 OF 13 · Runners. Can you see the shoes press into the runners? New goal “Press the shoes into the runners.”
 - [ ] Sensor bridge · STEP 4 OF 13 · Latches. Does the wing snap back when you release the bolt? New goal “Build both latches.”
+- [ ] Sensor bridge · STEP 5 OF 13 · Rubber mounts. Can you see the plate settle on the rubber? New goal “Set the plate on its rubber mounts.”
