@@ -1,14 +1,19 @@
 """Dock pages on the lowered chest. The flexible parts follow their model's own line."""
 SUB = "dock"
 CABLES = "chest_dock_cables"
-STAGES = {CABLES: ("Core dock cables", "neck", "cabled")}
+STAGES = {CABLES: ("Core dock cables", "plug", "cabled")}
 PAGES = {
     "neck": [("Neck cable", [1], "Pull the neck cable up through the spine.", [.65, .4, 1], [0, 1, 0])],
+    "plug": [("The first plug", [1, 1, 1], "Slip on the collar, press the contact onto the wire and fit the body. Screw the collar up.", [.6, .45, 1], [0, 1, 0])],
 }
 
 
 def prepare(chest, uid, slot):
     source = chest["sources"][uid]
+    if uid == "CH-199-C__001":
+        slot.update(render="separate", wind=dict(command="wind", rise=-.027, turns=1.5, at=[0, .005], radius=.014, verb="Screw up"))
+    if uid == "CH-199-B__001":
+        slot.update(render="separate", wind=dict(command="press", rise=.026, turns=0, at=[0, .01], radius=.011, verb="Press on"))
     if "line" not in source:
         return
     line = source["line"]
@@ -18,13 +23,30 @@ def prepare(chest, uid, slot):
 
 def controls(page, slots):
     rows = []
+    collar = None
     for row in page["objectives"]:
         rows.append(row)
         for uid in row.get("slots", []):
             spec = slots[uid].get("wind")
+            if uid == "CH-199-C__001":
+                collar = uid
+                continue
+            if uid == "CH-199-A__001":
+                uid, spec = collar, slots[collar]["wind"]
             if spec:
                 rows.append(dict(op="operate", machine="thread_wind", command=spec.get("command", "pull"),
                                  completed_by=dict(machine="thread_wind", state={"wound:chest_base."+uid: True})))
+    # A part can be fitted out of manual order. Guard the actual seat as well.
+    for uid in page["slots"]:
+        slot = slots[uid]
+        for earlier in slot["requires"]:
+            spec = slots[earlier].get("wind")
+            if not spec or earlier == "CH-199-C__001":
+                continue
+            refusal = spec["verb"] + " the " + slots[earlier]["label"].split(" · ")[-1].lower()
+            old = slot["requires_state"]
+            gates = old["all"] if "all" in old else [dict(old, refusal=slot["state_refusal"])]
+            slot["requires_state"] = {"all": gates + [dict(machine="thread_wind", state={"wound:chest_base."+earlier: True}, refusal=refusal)]}
     page["objectives"] = rows
     page["completed_by"] = {"all": [{"owner": "chest_base", "slot": uid} for uid in page["slots"]] +
                             [row["completed_by"] for row in rows if "completed_by" in row]}
