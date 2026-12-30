@@ -103,4 +103,10 @@ def build(chest, chapters, builds, used):
     page("drive_1", "Drive housing", "Set the housing on E. Press the bearings, spacers and seal into the three bores.", side(1, "w1"))
     page("drive_1", "Gear train", "Slide the layshaft through the big gear and mesh the motor pinion.", side(1, "w2"),
          ("mesh", "CH-409", "Turn the pinion"))
+    def rim(n):
+        ring, rear, front, tyre, plain = side(n, "w3")
+        page(f"rim_{n}", "Tooth ring" if n == 1 else "Second tooth ring",
+             "Set the drive wheel on C. Tap the tyre on and screw the tooth ring to the shoulder.",
+             [rear, tyre], (f"tap{n}", "CH-413", "Tap the tyre"), [ring], side(n, "w4"))
+    rim(1)
     return definitions
