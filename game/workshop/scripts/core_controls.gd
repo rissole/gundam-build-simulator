@@ -176,7 +176,9 @@ func _show_hand(key: String, fraction: float) -> void:
 		_:piece.transform = seat.translated(Vector3.UP*.022*left)
 
 func manual_commands() -> Array:return LABELS.keys()
-func command_label(action: String, _task: String = "") -> String:return LABELS.get(action,"")
+func command_label(action: String, _task: String = "") -> String:
+	if action=="start" and partial.get(START,0.0)<.5:return "Push the cartridge"
+	return LABELS.get(action,"")
 func manual_effect(_objective: Dictionary) -> Dictionary:return {"unproven":true}
 func manual_state() -> Dictionary:
 	var state := {"done":",".join(made.keys()),"started":made.has(START),"locked":made.has(LOCKED),"tested":made.has("core_door:raise.lever")}
@@ -224,8 +226,11 @@ func _offer(result: Array[Dictionary], key: String) -> void:
 	var piece := _grip(key) as MeshInstance3D
 	if not piece or not piece.mesh:return
 	var point := piece.global_transform*piece.mesh.get_aabb().get_center()
-	var label := "Heart bar" if hand=="lean" else "Door lever" if hand in ["throw","raise","lock","unlock"] else "Heavy door" if hand in ["hang","shove","open"] else game.model.slot_definition(id,key.get_slice(".",1)).get("label","Part") as String
-	var extra := {"point":point,"input":"spin","manual_command":hand,"on_build":id,"on_work":true,"verb":LABELS[hand],"allow_body_hit":not id.begins_with("core_latch_"),
+	var label := "Heart bar" if hand=="lean" else "Door lever" if hand in ["throw","raise","lock","unlock"] else "Heavy door" if hand in ["hang","shove","open"] else ""
+	if label.is_empty():
+		var slot: Dictionary = game.model.slot_definition(id,key.get_slice(".",1))
+		label = slot.label if slot.has("label") else game.components.title(slot.accepts)
+	var extra := {"point":point,"input":"spin","manual_command":hand,"on_build":id,"on_work":true,"verb":command_label(hand),"allow_body_hit":not id.begins_with("core_latch_"),
 		"allowed":game.runtime.descendants(id).map(func(owner):return game.runtime.node(owner))}
 	if key in [OPEN,CLOSED,UNLOCK,LOCKED] and not game.model.assemblies[SHELL].parent.is_empty():
 		# Mounted solids belong to the robot. Resolve the grip against the
