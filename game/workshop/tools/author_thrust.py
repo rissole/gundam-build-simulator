@@ -293,7 +293,7 @@ def engine(reg, sources, parts):
     # The way each piece still has to go once it is set in place: `far` off its seat along `out` in the
     # engine's axes (a dowel's is its own), and where the hand takes it.
     beam = lambda uid: dict(how="slide", pieces=[uid], name=parts[sources[uid]["family"].lower()]["short_title"], out=[0, -1, 0], far=.30, grip=[0, -.235, 0])
-    moves = dict(fore=beam(fore), aft=beam(aft), dowels=dict(how="tap", pieces=pins, name="Dowel", far=.022, grip=[0, .040, 0], near=.04))
+    moves = dict(fore=beam(fore), aft=beam(aft), dowels=dict(how="tap", pieces=pins, name="Dowel", far=.022, grip=[0, .040, 0], low=.0055, near=.04))
     move = lambda command: dict(op="operate", machine="engine_frame", command=command, completed_by=dict(machine="engine_frame", owner="@self", turned=command))
     manual.append(dict(title="Cross beams", goal="Set each beam in the slots of both side plates and slide it down.", slots=[fore, aft], view="components",
                        objectives=[fit(fore), move("fore"), fit(aft), move("aft")], diagram_views=view("Cross beams", [fore, aft], ready, {fore: .34, aft: .34})))

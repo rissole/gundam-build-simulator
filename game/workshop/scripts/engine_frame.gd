@@ -107,7 +107,8 @@ func _spot(id: String, sid: String, k := -1) -> Vector3:
 	var move := _move_of(id,sid)
 	var at: Transform3D = _frame(id)*_pose(id,sid)
 	if engines[id].clips.has(sid):return at*engines[id].clips[sid].spots[k if k >= 0 else _clip(id,sid)]
-	var point: Vector3 = at*AssemblyRuntime.vec(move.get("grip",[0,0,0]))
+	# A dowel's end stands in a pocket whose lip hides its middle from close by: its lower rim shows there.
+	var point: Vector3 = at*AssemblyRuntime.vec(move.get("grip",[0,0,0]))+Vector3.DOWN*float(move.get("low",0.0))
 	if not move.has("rim"):return point
 	return point+(game.camera.global_position-point).slide((_frame(id).basis*_out(id,sid)).normalized()).normalized()*float(move.rim)
 
@@ -133,7 +134,7 @@ func controls() -> Array[Dictionary]:
 					for k in engines[id].clips[sid].open():result.append(control_entry(piece,_action(id,sid,k),move.name,.05,{"verb":VERBS.snap,"allowed":[game.assembly_node(id)],"on_build":id,"on_work":true,"point":_spot(id,sid,k)}))
 					continue
 				var extra := {"verb":VERBS[move.how],"allowed":[game.assembly_node(id)],"on_build":id,"on_work":true,"point":_spot(id,sid)}
-				if move.how == "slide":extra.input = "drag"
+				if move.how == "slide":extra.merge({"input":"drag","drag_verb":"Down"})
 				if move.how == "spin":extra.merge({"input":"spin","drag_target":self})
 				if move.how in ["spin","push"] and not piece.has_meta("hold_handler"):EquipmentButton.set_hold_handler(piece,_hold.bind(id,sid))
 				result.append(control_entry(piece,_action(id,sid),move.name,float(move.get("near",.05)),extra))

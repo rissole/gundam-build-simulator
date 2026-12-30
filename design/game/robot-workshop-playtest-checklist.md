@@ -255,7 +255,7 @@ Load **Booster cross beams** (`./play.command -- --stage=booster_beams`). The ch
 | ☐ STEP 3 OF 4 · Fuel pipe | (new) Lay the seal on the fuel plug's stem and push the fuel pipe down over it. | Can you see the pipe go over its seal? |
 | ☐ STEP 4 OF 4 · Rear socket | (new) Screw the socket housing to the rear beam and hang the upper loom beside it. Screw the rear socket into the housing. | Do you see at once which side of the frame this is? |
 
-New names: “Front beam”, “Rear beam”, “Dowel 12×40”, “Round seal Ø28”, “Fuel pipe”, “Socket housing”, “Upper loom”, “Rear socket”, “beam rack”. New prompts: “Slide down”, “Tap”, “Push”, “Screw in”. New manual rows: “Slide the front beam down”, “Slide the rear beam down”, “Tap in the dowels”, “Push the fuel pipe home”, “Screw the rear socket in”; the first three are also the errors for a piece that comes too early.
+New names: “Front beam”, “Rear beam”, “Dowel 12×40”, “Round seal Ø28”, “Fuel pipe”, “Socket housing”, “Upper loom”, “Rear socket”, “beam rack”. New prompts: “Drag Down”, “Tap”, “Push”, “Screw in”. New manual rows: “Slide the front beam down”, “Slide the rear beam down”, “Tap in the dowels”, “Push the fuel pipe home”, “Screw the rear socket in”; the first three are also the errors for a piece that comes too early.
 
 Load **Booster base plate** (`./play.command -- --stage=booster_base`). The chapter **Booster base plate** opens at STEP 1 OF 3; the frame stands on the engine cart with its beams, fuel pipe and rear socket. Stage text (new): “Crane the base plate onto the frame, then fit the fuel elbow and the pump brackets.”
 
@@ -265,7 +265,7 @@ Load **Booster base plate** (`./play.command -- --stage=booster_base`). The chap
 | ☐ STEP 2 OF 3 · Fuel elbow | (new) Lay the small seal in the fuel pipe's mouth and push the fuel elbow in. Drive its two screws and lay the large seal on its nose. | Do you see where the elbow's short leg goes before you carry it over? |
 | ☐ STEP 3 OF 3 · Pump brackets | (new) Stand the three pump brackets on the base plate, one of them astride the fuel elbow. Drive two screws into each. | Is it clear that any bracket fits any of the three places? |
 
-New names: “Base plate”, “Fuel elbow”, “Pump bracket”. New prompt: “Push” on the fuel elbow; refused until it is home: “Push the fuel elbow home”. New prompt on the crane platform: “Lay down” for the axles.
+New names: “Base plate”, “Fuel elbow”, “Pump bracket”. New prompt: “Push” on the fuel elbow; refused until it is home: “Push the fuel elbow home”. New prompt on the crane platform: “Lay down” for the axles. New errors on the crane: “Finish turning” for a half turned load let down over its stand; the magnets' switch says “Raise the crane” once a load is let go (it was “Lower the crane”), for every load.
 
 Load **Booster pump mounting** (`./play.command -- --stage=booster_engine_pump`). The chapter **Booster pump mounting** opens at STEP 1 OF 2; the thrust frame stands on the engine cart with its base plate, fuel elbow and pump brackets, both pumps are finished on Workbench 3. Stage text (new): “Stand the finished pump on its brackets and press the wiring loom into its clips.”
 
