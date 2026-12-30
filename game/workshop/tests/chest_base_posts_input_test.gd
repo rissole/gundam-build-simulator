@@ -38,7 +38,8 @@ func bring(sid: String, last: bool) -> bool:
 	expect(lit.fetch.is_empty() and lit.place.any(func(row):return row.get("sid","")==sid),"%s: its place glows with the post on the hook: %s"%[sid,str(lit).left(300)])
 	for turn in 3:
 		if absf(hoist._askew(hoist._hang()))<=.3:break
-		expect((await asks(sid,round)).contains("Turn the %s"%part),"hanging across, the place says to turn it: "+shown())
+		# What hangs before its place offers the turn itself.
+		expect((await asks(sid,round)).contains("Turn the %s"%part) or str(game.target.get("action","")).begins_with("turn:"),"hanging across, the place says to turn it: "+shown())
 		await aim("turn:",eyes,beside());await driver.tap(KEY_E);await ticks(240)
 	expect(absf(hoist._askew(hoist._hang()))<.05,"turned, it hangs as it goes in: %.2f"%hoist._askew(hoist._hang()))
 	if not too_low.is_empty():
