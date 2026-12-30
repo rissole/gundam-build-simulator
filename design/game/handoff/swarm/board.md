@@ -17,11 +17,11 @@ An Astra lead does its whole packet alone and commits on its own branch: `bin/as
 
 | Lane | Worktree, branch | Doing now |
 | --- | --- | --- |
-| HS10, Astra | `HS1`, `swarm/head-bowl` | Skull (pages 70 to 79) built, in review (RVH5); now second eye and sensor bridge (80 to 98 of 113). **Then this lane builds the chest; the head waits at page 98** |
+| HS11, Astra | `HS1`, `swarm/head-bowl` | Last head packet: pages 70 to 98 made right and green for main; then the head pauses ([HEAD-resume.md](HEAD-resume.md)) |
 | IN1, Astra | `JT1`, `swarm/chest-intakes` | Chest intakes, two alike, on the bench (28 pages) |
 | CK1, Astra | `CK1`, `swarm/cockpit` | Cockpit wheels (12 pages) and floor (14) |
 | JT3, Astra | `JT1`, `swarm/JT1` | Every test case under 100 s, fair shares; the clearance test with its 61 known contacts; `join_branch.py` |
-| DK2, Astra | `CP6`, `swarm/chest-dock` | Core dock cables (pages 1 to 8) built, in review (RVK1); now the cage (9 to 17 of 37) |
+| DK3, Astra | `CP6`, `swarm/chest-dock` | Core dock: cables and cage (1 to 17) built; the cables' three fixes, then rails, shutter and gauge (18 to 28 of 37); cage in review (RVK2) |
 | JN2, Astra | `CS1`, `swarm/chest-sockets` | Shoulder cup, head's arms and top, split tests: joined; full run complete with 13 red cases, being repaired; then the rest of the shoulder sockets |
 | Second engine, Astra (free) | from main | Starts once the lanes below are down to two; `BPI5-handoff.md`. First settle: the one engine cart is taken by engine 1 and no page moves it off; seals OR-080 and BP-230 overlap their faces |
 

@@ -3,7 +3,7 @@
 **Paused on purpose.** User, 31 December 2026: "i still want the chest and power core prioritised on the robot before the head", and "make sure checkpointing is clear and another agent can pick up the head later". Start here; you need no other history.
 Free lanes go to the chest until the chest is on the robot. Then this page is the next work.
 
-## State (31 December, 7:20 AEDT)
+## State (31 December, 8:50 AEDT)
 
 113 pages in all: `design/head/parts/build.csv`. One row, one page.
 
@@ -16,8 +16,8 @@ Free lanes go to the chest until the chest is on the robot. Then this page is th
 | 50 to 58 | Head arms, top | Reviewed "merge"; joined on `swarm/chest-sockets`, waits for that branch's red tests (JN2) |
 | 59 to 69 | Range finder | In main |
 | 70 to 79 | Head skull | Built, commit `e1d165557` on `swarm/head-bowl`; review: merge after two fixes, see [RVH5-handoff.md](RVH5-handoff.md); look accepted by the lead from four pictures of the running game |
-| 80 to 85 | Second eye | Wired in on `swarm/head-bowl`, checks running (HS10) |
-| 86 to 98 | Sensor bridge | The same |
+| 80 to 85 | Second eye | Built, `d0fc345f7` on `swarm/head-bowl`; not reviewed |
+| 86 to 98 | Sensor bridge | Built, the same commit. **Hold:** the bridge hits a guard on its way in, four checks red ([HS10-handoff.md](HS10-handoff.md)) |
 | **99 to 113** | none yet | **Not started: the next work** |
 | after 113 | none yet | **Onto the robot: the user designs it. Don't build it** |
 
@@ -25,7 +25,7 @@ On the robot the head is still a block.
 
 ## Next, in order
 
-1. **Finish what is built:** the two blocking findings of RVH5 (the jaws hold the brow in thin air; stock jumps across the head between two pieces), its two small ones, and those of a review of pages 80 to 98 (none has been ordered yet), then both into main. Until they are, `swarm/head-bowl` is the only place they exist: never delete that branch.
+1. **Finish what is built** (packet HS11 is doing it; its handoff explains how to work on the head): the two blocking findings of RVH5 (the jaws hold the brow in thin air; stock jumps across the head between two pieces), its two small ones, and those of a review of pages 80 to 98 (none has been ordered yet), then both into main. Until they are, `swarm/head-bowl` is the only place they exist: never delete that branch.
 2. **Pages 99 to 101, power:** coupling ring, neck plug, "Power": three lamps, the fan starts, both eyes turn to the player.
 3. **Pages 102 to 109, the face:** mask, cheeks, faceplate, strap, both hung on their hinges, stop rod, "Shut the face": the eyes become slits, the mask snaps shut.
 4. **Pages 110 to 113, roof and crest:** roof with its two lids, blade cores, skins, yoke.
